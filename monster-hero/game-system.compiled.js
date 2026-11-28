@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f02c85d3c2b4bfb2
+// source-sha256: 8b780e12b1be1f70
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -148661,7 +148661,7 @@ const XMAS_NOVEL_PROFILES = Object.freeze({
     say: '私のは、緑のリボンで2回結んでありまつ',
     who: 'ていねいな話し方で、細かいことによく気づく。決めたことは、きちんと書きとめておきたい性分',
     night: 'みんなが眠れない夜、ホールで見張りのノートをつけていた。その間に、白瀬と言葉を交わしている',
-    tie: '白瀬が「12年前」を打ち明けかけた相手。その言葉の続きを聞けなかったことを、気にかけている',
+    tie: 'ホールで、白瀬と言葉を交わした。その言葉の続きを聞けなかったことを、気にかけている',
     secret: '見張りのノートには、書かずにおいたことがある。だれかを疑わせないために、自分の胸にしまった一行'
   },
   momosuke: {
@@ -148677,22 +148677,22 @@ const XMAS_NOVEL_PROFILES = Object.freeze({
     say: 'ごはんの係！ もちまる、おで、おまえとは仲良くなれそうだ',
     who: '食いしん坊で、まっすぐ。むずかしいことを考えるより、目の前の人を大事にする',
     night: '事件のたびに、なぜかドラのそばに手がかりが残る。それでも「なにも見てない」とだけ言って、口をつぐんだ',
-    tie: 'もちまるとは、ごはんの話で一日目から意気投合した。きゅうこのことを、ずっと気にかけている',
+    tie: 'もちまるとは、ごはんの話で1日目から意気投合した。みんなのお皿が空になると、うれしそうにする',
     secret: '停電の夜、台所で、裏口から戻ってきた人とすれちがっていた。その人が泣いていたから、だれにも言わず、疑いを自分で引き受けようとした'
   },
   kyuko: {
     role: '招かれた客',
     say: 'ほい、それ、俺がやるよぉ。古い時計、好きなんだ',
-    who: 'ゆるい話し方の、のんびり屋。古い時計が好きで、ホールの柱時計のねじ巻き係を自分から引き受けた',
-    night: 'ペンションに着いたとき、少しの間だけ立ち止まって見上げていた。吹雪の中へ出て行き、そのあとには、リボンだけが残された',
+    who: 'ゆるい話し方の、のんびり屋。古い時計が好き',
+    night: 'ホールの柱時計のねじ巻き係を、自分から引き受けた。ペンションに着いたとき、少しの間だけ立ち止まって見上げていた。吹雪の中へ出て行き、そのあとには、リボンだけが残された',
     tie: 'ももすけにいつもくっつかれている。えるびんの子どもの頃の話を、スプーンを止めて聞いていた',
     secret: '「黒いサンタ」の正体。12年前の聖夜、閉ざされた裏口の外で母を亡くした息子。母を待った夜と同じ夜を、もう一度ここで作ろうとした'
   },
   erubin: {
     role: '招かれた客',
     say: '……静かだね。雪が、音を全部吸いこんでるみたい',
-    who: 'おだやかで、にぎやかな所では一歩うしろにいるのが落ち着くという。子どもの頃は、雪山のふもとに住んでいた',
-    night: '鏡の廊下で写真を撮り、そこに写った影を確かめに行った。そのあと、はしごの下で、足をくじいてうずくまっていた',
+    who: 'おだやかで、にぎやかな所では一歩うしろにいるのが落ち着くという',
+    night: '子どもの頃は、雪山のふもとに住んでいた。鏡の廊下で写真を撮り、そこに写った影を確かめに行った。そのあと、はしごの下で、足をくじいてうずくまっていた',
     tie: '白瀬と並んで食事をし、自分と似た遠慮を持つ人として話をした。ソラシドとは、静かに話の合う仲',
     secret: '生まれは、ふもとの薬屋。12年前の吹雪の夜、店は早く閉まっていた。戸を叩き続けた人の薬が遅れたことを、本人は覚えていない'
   },
@@ -148707,8 +148707,8 @@ const XMAS_NOVEL_PROFILES = Object.freeze({
   mochimaru: {
     role: 'ペンションの世話役',
     say: '世話役のもちまるだっちー！ ごはんと、暖炉と、夜の見回りは、ぼくに任せてっちー',
-    who: 'ペンションの世話役。うそがつけない。吹雪の夜は、外に出た人がすぐ戻れるよう、裏口のかんぬきを開けておく',
-    night: '鍵を全部あずかっているので、何かあるたびに真っ先に頼られる。夜の見回りも欠かさない',
+    who: 'ペンションの世話役。うそがつけない。ごはんと暖炉と、夜の見回りを受け持っている',
+    night: '鍵を全部あずかっているので、何かあるたびに真っ先に頼られる。吹雪の夜は、外に出た人がすぐ戻れるよう、裏口のかんぬきを開けておく',
     tie: 'イチーカの祖父の代から、このペンションで働いている。ドラとは、ごはんの話で特に気が合う',
     secret: '12年前の聖夜の帳面を書いた人。「0時の鐘、なんだか早かったっちー」。うそがつけないから、あの夜の本当がそのまま残っていた'
   },
@@ -148731,24 +148731,93 @@ const XMAS_NOVEL_PROFILES = Object.freeze({
     secret: '12年前の聖夜、黒羽に言われて、早く鳴った鐘で裏口のかんぬきを閉めた。外にまだ人がいるとは知らなかった。12年間、ずっと悔やんでいた'
   }
 });
+const XMAS_NOVEL_PROFILE_STAMPS = Object.freeze({
+  atsu: '協力者',
+  sorashido: '協力者',
+  myua: '容疑',
+  kiki: '参考人',
+  momosuke: '参考人',
+  dra: '容疑',
+  kyuko: '参考人',
+  erubin: '参考人',
+  ichika: '不明',
+  mochimaru: '参考人',
+  kuroba: '容疑',
+  shirase: '不明'
+});
+const XMAS_NOVEL_PROFILE_FACE_FIT = Object.freeze({
+  momosuke: [1.2, 8],
+  atsu: [1.12, 5],
+  kyuko: [1.08, 3],
+  ichika: [1.06, 2]
+});
+let xmasNovelProfileKeysCache = null;
+const xmasNovelProfileKeysOf = () => {
+  const S = typeof XMAS_NOVEL_SCRIPT !== 'undefined' ? XMAS_NOVEL_SCRIPT : null;
+  if (!S) return {};
+  if (xmasNovelProfileKeysCache && xmasNovelProfileKeysCache.S === S) return xmasNovelProfileKeysCache.map;
+  const map = {};
+  (S.scenes || []).forEach(sc => {
+    if (sc.outside) return;
+    (sc.rows || []).forEach(r => {
+      if (r && r.k && typeof r.w === 'string') {
+        if (!map[r.w]) map[r.w] = [];
+        if (map[r.w].length < 400) map[r.w].push(r.k);
+      }
+    });
+  });
+  xmasNovelProfileKeysCache = {
+    S,
+    map
+  };
+  return map;
+};
 const XmasNovelProfileFace = ({
   c,
   met
 }) => {
   const f = met && typeof xmasNovelFaceOf === 'function' ? xmasNovelFaceOf(c.id) : '';
+  const fit = XMAS_NOVEL_PROFILE_FACE_FIT[c.id];
   return f ? React.createElement("img", {
     src: f,
     alt: "",
-    draggable: false
+    draggable: false,
+    style: fit ? {
+      transform: `scale(${fit[0]}) translateX(${fit[1]}%)`,
+      transformOrigin: '50% 0'
+    } : undefined
   }) : React.createElement(XmasNovelShadow, {
-    tone: met ? c.tone : '#1a1210'
+    tone: "#0d0907"
   });
 };
+const XmasNovelProfilePhoto = ({
+  c,
+  met,
+  big
+}) => React.createElement("span", {
+  className: `mh-nv-prof-photo${big ? ' big' : ''}`,
+  "data-met": met ? '' : undefined
+}, React.createElement("span", {
+  className: "ph"
+}, React.createElement(XmasNovelProfileFace, {
+  c: c,
+  met: met
+})), React.createElement("svg", {
+  className: "clip",
+  viewBox: "0 0 14 34",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M4 30 V7 a3 3 0 0 1 6 0 V27 a5 5 0 0 1 -10 0 V9",
+  fill: "none",
+  strokeWidth: "1.6",
+  strokeLinecap: "round"
+})));
 const XmasNovelProfile = ({
   save,
   onBack
 }) => {
   const [pick, setPick] = useState('');
+  const [seal, setSeal] = useState({});
   useEffect(() => {
     if (typeof document === 'undefined' || document.getElementById('mh-xmas-novel-profile-css')) return;
     const tag = document.createElement('style');
@@ -148764,57 +148833,93 @@ const XmasNovelProfile = ({
       return false;
     }
   });
-  const met = open[0];
+  const met0 = open[0];
+  const readSet = new Set(Array.isArray(sv.read) ? sv.read : []);
+  const keysOf = xmasNovelProfileKeysOf();
+  const metOf = id => met0 && (!keysOf[id] || !keysOf[id].length || keysOf[id].some(k => readSet.has(k)));
   const cast = typeof XMAS_NOVEL_CAST !== 'undefined' ? XMAS_NOVEL_CAST : [];
   const c = pick ? cast.find(x => x.id === pick) : null;
   const p = c ? XMAS_NOVEL_PROFILES[c.id] || {} : null;
+  const no = x => `No.${String(cast.indexOf(x) + 1).padStart(2, '0')}`;
   if (c && p) {
+    const met = metOf(c.id);
     return React.createElement("div", {
       className: "my-auto w-full max-w-md",
       "data-xmas-novel-profile": c.id
     }, React.createElement("div", {
-      className: "mh-hr-tab mh-nv-serif"
-    }, "人物調書\u3000No.", String(cast.indexOf(c) + 1).padStart(2, '0')), React.createElement("div", {
-      className: "mh-hr-folder mh-hr-stain mh-nv-prof-card"
+      className: "mh-nv-prof-sheet"
     }, React.createElement("div", {
-      className: "mh-nv-prof-head"
+      className: "mh-nv-prof-top"
     }, React.createElement("span", {
-      className: "ph"
-    }, React.createElement(XmasNovelProfileFace, {
+      className: "mh-nv-prof-type"
+    }, "人物調書\u3000", no(c)), React.createElement("span", {
+      className: "mh-nv-prof-secret mh-nv-serif"
+    }, "極秘")), React.createElement("div", {
+      className: "mh-nv-prof-head"
+    }, React.createElement(XmasNovelProfilePhoto, {
       c: c,
-      met: met
-    })), React.createElement("div", {
+      met: met,
+      big: true
+    }), React.createElement("div", {
       className: "min-w-0 flex-1"
     }, p.role && React.createElement("div", {
-      className: "mh-nv-prof-role mh-nv-serif"
-    }, p.role), p.kana && React.createElement("div", {
-      className: "mh-nv-prof-kana",
+      className: "mh-nv-prof-type mh-nv-prof-role"
+    }, met ? p.role : '――――'), met && p.kana && React.createElement("div", {
+      className: "mh-nv-prof-type mh-nv-prof-kana",
       "data-xmas-novel-profile-kana": true
     }, p.kana), React.createElement("div", {
       className: "mh-nv-prof-name mh-nv-serif"
-    }, c.full || c.name))), p.say && React.createElement("p", {
-      className: "mh-nv-prof-say mh-nv-serif"
+    }, met ? c.full || c.name : React.createElement("span", {
+      className: "mh-nv-prof-black",
+      style: {
+        width: '4.5em'
+      }
+    })), React.createElement("span", {
+      className: "mh-nv-prof-stamp mh-nv-serif",
+      "data-xmas-novel-profile-stamp": true
+    }, XMAS_NOVEL_PROFILE_STAMPS[c.id] || '不明'))), met && p.say && React.createElement("p", {
+      className: "mh-nv-prof-say mh-nv-prof-type"
     }, xmasNovelWrap(`「${p.say}」`)), React.createElement("ul", {
       className: "mt-3 space-y-2"
     }, XMAS_NOVEL_PROFILE_STEPS.slice(1).map((st, i) => {
-      const ok = open[i + 1];
+      const ok = met && open[i + 1];
+      const sealed = ok && (st.key === 'night' || st.key === 'secret');
+      const shown = ok && (!sealed || seal[`${c.id}:${st.key}`]);
       return React.createElement("li", {
         key: st.key,
-        className: "mh-nv-clue mh-nv-prof-item",
+        className: "mh-nv-prof-item",
         "data-xmas-novel-profile-item": st.key,
         "data-open": ok ? '' : undefined
       }, React.createElement("div", {
         className: "mh-nv-serif mh-nv-prof-label"
-      }, st.label), React.createElement("div", {
-        className: "mh-nv-plain mh-nv-prof-text"
-      }, ok ? xmasNovelWrap(p[st.key] || '') : '？？？'), !ok && React.createElement("div", {
+      }, st.label), sealed && !shown ? React.createElement("button", {
+        type: "button",
+        className: "mh-nv-prof-seal",
+        "data-xmas-novel-profile-seal": st.key,
+        onClick: () => setSeal(o => ({
+          ...o,
+          [`${c.id}:${st.key}`]: true
+        }))
+      }, React.createElement("span", {
+        className: "mh-nv-serif"
+      }, "封"), "押すと開きます") : React.createElement("div", {
+        className: "mh-nv-prof-type mh-nv-prof-text"
+      }, ok ? xmasNovelWrap(p[st.key] || '') : React.createElement("span", {
+        className: "mh-nv-prof-black",
+        style: {
+          width: '11em'
+        }
+      })), !ok && React.createElement("div", {
         className: "mh-nv-prof-hint"
-      }, xmasNovelWrap(`${st.hint}、書き足されます`)));
+      }, xmasNovelWrap(met ? `${st.hint}、書き足されます` : 'この人物に会うと、書き足されます')));
     }))), React.createElement("button", {
       type: "button",
       className: "mh-nv-btn wide mt-4",
       "data-xmas-novel-profile-back": true,
-      onClick: () => setPick('')
+      onClick: () => {
+        setPick('');
+        setSeal({});
+      }
     }, "一覧へ"));
   }
   return React.createElement("div", {
@@ -148826,49 +148931,75 @@ const XmasNovelProfile = ({
     className: "mh-nv-rule"
   }), React.createElement("p", {
     className: "mh-nv-plain mb-3 text-center text-[11px] text-slate-300"
-  }, xmasNovelWrap(met ? '物語を読み進めるほど、調書が書き足されていきます' : '物語を読みはじめると、調書がひらきます')), React.createElement("div", {
+  }, xmasNovelWrap(met0 ? '物語を読み進めるほど、調書が書き足されていきます' : '物語を読みはじめると、調書がひらきます')), React.createElement("div", {
     className: "mh-nv-prof-grid"
-  }, cast.map(x => React.createElement("button", {
-    type: "button",
-    key: x.id,
-    className: "mh-nv-prof-cell active:scale-95",
-    "data-xmas-novel-profile-pick": x.id,
-    disabled: !met,
-    onClick: () => setPick(x.id)
-  }, React.createElement("span", {
-    className: "ph"
-  }, React.createElement(XmasNovelProfileFace, {
-    c: x,
-    met: met
-  })), React.createElement("span", {
-    className: "mh-nv-serif nm"
-  }, met ? x.name : '？？？')))), React.createElement("button", {
+  }, cast.map(x => {
+    const m = metOf(x.id);
+    return React.createElement("button", {
+      type: "button",
+      key: x.id,
+      className: "mh-nv-prof-cell active:scale-95",
+      "data-xmas-novel-profile-pick": x.id,
+      "data-met": m ? '' : undefined,
+      disabled: !met0,
+      onClick: () => setPick(x.id)
+    }, React.createElement(XmasNovelProfilePhoto, {
+      c: x,
+      met: m
+    }), React.createElement("span", {
+      className: "mh-nv-prof-type no"
+    }, no(x)), React.createElement("span", {
+      className: "mh-nv-serif nm"
+    }, m ? x.name : React.createElement("span", {
+      className: "mh-nv-prof-black",
+      style: {
+        width: '3.5em'
+      }
+    })), React.createElement("span", {
+      className: "mh-nv-prof-mini mh-nv-serif",
+      "data-xmas-novel-profile-stamp": true
+    }, XMAS_NOVEL_PROFILE_STAMPS[x.id] || '不明'));
+  })), React.createElement("button", {
     type: "button",
     className: "mh-nv-btn wide mt-4",
     onClick: onBack
   }, "戻る"));
 };
 const XMAS_NOVEL_PROFILE_CSS = `
-.mh-nv-prof-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-@media (min-width: 560px) { .mh-nv-prof-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.mh-nv-prof-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 7px; border-radius: 3px; background: rgba(14,9,8,.85); box-shadow: inset 0 -2px 0 var(--hr-red, #6d0b12), 0 0 0 1px rgba(109,11,18,.45); color: var(--hr-bone, #e6dcc6); }
+.mh-nv-prof-type { font-family: "Courier New", "BIZ UDMincho", "Noto Serif JP", "Hiragino Mincho ProN", monospace; letter-spacing: .04em; text-shadow: 0 0 .6px rgba(226,217,196,.55), .4px .3px 0 rgba(0,0,0,.6); }
+.mh-nv-prof-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 560px) { .mh-nv-prof-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mh-nv-prof-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px 8px; border-radius: 1px; color: var(--hr-bone, #e6dcc6);
+  background: linear-gradient(180deg, #2a2119, #19130e); box-shadow: 0 0 0 1px rgba(165,156,135,.18), 0 6px 14px rgba(0,0,0,.55), inset 0 0 18px rgba(0,0,0,.45); }
+.mh-nv-prof-cell:nth-child(3n+1) { transform: rotate(-.6deg); } .mh-nv-prof-cell:nth-child(3n) { transform: rotate(.5deg); }
 .mh-nv-prof-cell:disabled { opacity: .55; }
-.mh-nv-prof-cell .ph, .mh-nv-prof-head .ph { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: 2px; background: #0b0807; box-shadow: 0 0 0 1px rgba(165,156,135,.25); }
-.mh-nv-prof-cell .ph { width: 100%; aspect-ratio: 1; }
-.mh-nv-prof-cell .ph img, .mh-nv-prof-head .ph img { width: 100%; height: 100%; object-fit: cover; object-position: top; filter: sepia(.25) contrast(1.05); }
-.mh-nv-prof-cell .nm { font-size: 12px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
-.mh-nv-prof-card { padding: 18px 16px 16px; }
-.mh-nv-prof-head { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(109,11,18,.55); }
-.mh-nv-prof-head .ph { width: 84px; height: 84px; flex: none; }
-.mh-nv-prof-role { font-size: 11px; letter-spacing: .25em; color: var(--hr-bone2, #a59c87); }
-.mh-nv-prof-kana { margin-top: 4px; font-size: 11px; letter-spacing: .18em; color: var(--hr-bone2, #a59c87); }
-.mh-nv-prof-name { font-size: 24px; font-weight: 900; letter-spacing: .12em; line-height: 1.2; color: var(--hr-bone, #e6dcc6); }
-.mh-nv-prof-say { margin-top: 10px; padding-left: 1em; text-indent: -1em; font-size: 14px; font-weight: 700; line-height: 1.7; color: var(--hr-bone, #e6dcc6); }
-.mh-nv-prof-item { padding: 9px 12px; }
+.mh-nv-prof-cell .no { font-size: 10px; color: var(--hr-bone2, #a59c87); }
+.mh-nv-prof-cell .nm { font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.mh-nv-prof-photo { position: relative; display: block; width: 78%; padding: 4px 4px 9px; background: #cbbf9f; box-shadow: 0 3px 6px rgba(0,0,0,.6); transform: rotate(-1.5deg); }
+.mh-nv-prof-photo.big { width: 96px; flex: none; transform: rotate(-2.5deg); }
+.mh-nv-prof-photo .ph { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; aspect-ratio: 1; background: #1b1510; }
+.mh-nv-prof-photo .ph img { width: 100%; height: 100%; object-fit: cover; object-position: top; filter: grayscale(.55) sepia(.65) contrast(1.08) brightness(.86); }
+.mh-nv-prof-photo:not([data-met]) .ph { background: #0d0907; }
+.mh-nv-prof-photo .clip { position: absolute; left: 10px; top: -10px; width: 11px; height: 26px; stroke: #9a9488; filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
+.mh-nv-prof-black { display: inline-block; height: 1em; vertical-align: -.12em; max-width: 100%; background: #030202; border-radius: 1px; box-shadow: 0 0 0 1px rgba(165,156,135,.22), inset 0 0 4px rgba(60,50,40,.5); }
+.mh-nv-prof-mini { position: absolute; right: 4px; top: 6px; padding: 0 4px; border: 1.5px solid rgba(163,22,31,.9); color: #c01622; font-size: 10px; font-weight: 900; letter-spacing: .1em; transform: rotate(9deg); background: rgba(20,4,5,.35); }
+.mh-nv-prof-sheet { position: relative; padding: 14px 16px 16px; color: var(--hr-bone, #e6dcc6); background: linear-gradient(180deg, #261e16, #16110c); box-shadow: 0 0 0 1px rgba(165,156,135,.2), 0 24px 50px rgba(0,0,0,.6), inset 0 0 50px rgba(0,0,0,.5); }
+.mh-nv-prof-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px dashed rgba(165,156,135,.35); font-size: 11px; color: var(--hr-bone2, #a59c87); }
+.mh-nv-prof-secret { padding: 1px 8px; border: 2px solid var(--hr-red2, #a3161f); color: var(--hr-red2, #a3161f); font-weight: 900; letter-spacing: .3em; transform: rotate(-4deg); }
+.mh-nv-prof-head { display: flex; align-items: flex-end; gap: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(109,11,18,.55); }
+.mh-nv-prof-head > div { position: relative; }
+.mh-nv-prof-role { font-size: 11px; color: var(--hr-bone2, #a59c87); }
+.mh-nv-prof-kana { margin-top: 3px; font-size: 11px; color: var(--hr-bone2, #a59c87); }
+.mh-nv-prof-name { font-size: 24px; font-weight: 900; letter-spacing: .12em; line-height: 1.2; }
+.mh-nv-prof-stamp { position: absolute; right: 0; top: -6px; padding: 1px 8px; border: 2.5px solid rgba(163,22,31,.9); color: #c01622; font-size: 15px; font-weight: 900; letter-spacing: .2em; transform: rotate(10deg); opacity: .9; }
+.mh-nv-prof-say { margin-top: 10px; padding-left: 1em; text-indent: -1em; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
+.mh-nv-prof-item { padding: 8px 10px; background: rgba(0,0,0,.22); box-shadow: inset 2px 0 0 rgba(109,11,18,.8); }
 .mh-nv-prof-label { font-size: 11px; font-weight: 900; letter-spacing: .25em; color: var(--hr-red2, #b3121c); }
-.mh-nv-prof-text { margin-top: 3px; font-size: 13px; line-height: 1.7; color: var(--hr-bone, #e6dcc6); }
-.mh-nv-prof-item:not([data-open]) .mh-nv-prof-text { letter-spacing: .3em; color: #5d5448; }
+.mh-nv-prof-text { margin-top: 3px; font-size: 13px; line-height: 1.75; }
 .mh-nv-prof-hint { margin-top: 2px; font-size: 10px; color: var(--hr-bone2, #a59c87); }
+.mh-nv-prof-seal { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 12px; color: var(--hr-bone2, #a59c87); background: repeating-linear-gradient(135deg, #1d1711 0 8px, #191410 8px 16px); box-shadow: 0 0 0 1px rgba(165,156,135,.25); }
+.mh-nv-prof-seal span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hr-red2, #a3161f); color: #c01622; font-weight: 900; }
+@media (prefers-reduced-motion: reduce) { .mh-nv-prof-cell, .mh-nv-prof-photo { transform: none !important; } }
 `;
 const ASSISTANT_CHAT_URL = `${SUPABASE_URL}/functions/v1/assistant-chat`;
 const ASSISTANT_CHAT_LOG_KEY = 'mh_assistant_chat_log_v1';
