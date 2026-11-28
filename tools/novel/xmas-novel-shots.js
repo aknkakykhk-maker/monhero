@@ -299,6 +299,8 @@ const SHOTS_115TK = [
   { name: '78-t1-title', row: 'T1-2', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'END-T1 最後の一音(ツリーの星)' },
   { name: '79-t2', row: 'TK-6b-5', side: 2, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'TK-6b 宝の缶(END-T2 へ)' },
   { name: '80-out', row: 'OUT-TK-1', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'OUT-TK 画面の前で' },
+  { name: '81-tk3-10', row: 'TK-3-10', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'TK-3 宝の地図の1行目(折り返し・r1126-115 追記7④)' },
+  { name: '82-tk3-11', row: 'TK-3-11', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'TK-3 宝の地図の2行目(折り返し・r1126-115 追記7④)' },
 ];
 // r1126-115 視点の編 みゅあの編
 const SHOTS_115PM = [
