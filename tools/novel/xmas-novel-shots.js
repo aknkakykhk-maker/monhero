@@ -12,6 +12,7 @@
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-077   眠りのドラ(r1126-077)のルートを縦と横で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-108   分かれ道とエンド 第1弾(r1126-108)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-117   ふりがな(r1126-117)の組を縦・横・横小で撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115fx 読む画面の演出(紙・文字の出方・動きの途中)の組を撮る
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -352,7 +353,44 @@ const SHOTS_115W = [
   { name: '75-parcel', row: 'WP-2-15', side: 2, endings: W_SEEN, label: 'WP-2 玄関の小さな包み' },
   { name: '76-w1-card', row: 'W1-4', side: 1, tap: 4, endings: W_SEEN, label: 'END-W1 エンドの札' },
 ];
-const LIST_ALL = process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
+// r1126-115 追記10②③ 読む画面の演出: 書かれた物の紙(物ごと)・文字の出方(驚き・恐怖・囁き・独白)・動きの途中(wait を短くして撮る)
+const G = ['END-G'];
+const HJ_SEEN = ['END-G', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8'];
+const TK_SEEN = ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'];
+const SHOTS_115FX = [
+  { name: 'p01-invite', row: '0-29', side: 0, label: '紙 招待状(活字・金の二重線)' },
+  { name: 'p02-invite-black', row: '1-3-9', side: 1, label: '紙 黒い封筒の招待状' },
+  { name: 'p03-memo', row: '2-4-2b', side: 1, label: '紙 折った紙(手書き・破れ目)' },
+  { name: 'p04-diary', row: '4-Z1-3', side: 1, label: '紙 日記の頁(丸い字)' },
+  { name: 'p05-card-black', row: '5-3-4', side: 1, label: '紙 黒いカード' },
+  { name: 'p06-letter', row: '5-4-13', side: 2, label: '紙 書きかけの手紙(便箋)' },
+  { name: 'p07-memo-out', row: 'OUT-G-5', side: 1, endings: G, label: '紙 小包の底の紙' },
+  { name: 'p08-card-black-if', row: 'IF1-1-8', side: 2, endings: G, label: '紙 第4弾 黒いカード' },
+  { name: 'p09-letter-if', row: 'IF2-4-4', side: 1, endings: ['END-G', 'END-I1'], label: '紙 第4弾 1通だけの招待状' },
+  { name: 'p10-ledger', row: 'HJ-2-6', side: 1, endings: HJ_SEEN, label: '紙 宿帳の13行目' },
+  { name: 'p11-ledger-asa', row: 'HJ-6-4', side: 1, endings: HJ_SEEN, label: '紙 宿帳 ご出発の時刻' },
+  { name: 'p12-note', row: 'PK-1-14', side: 1, endings: G, label: '紙 ききのノート' },
+  { name: 'p13-memo-pq', row: 'PQ-4-6', side: 1, endings: ['END-G', 'END-PD1', 'END-PM1', 'END-PK1', 'END-PE1', 'END-PO1'], label: '紙 扉の下の紙' },
+  { name: 'p14-card', row: 'TK-3-9', side: 1, endings: TK_SEEN, label: '紙 封筒のカード(丸い字)' },
+  { name: 'p15-letter-mother', row: 'TK-6a-11', side: 1, endings: TK_SEEN, label: '紙 母のカード' },
+  { name: 'p16-page', row: 'WP-2-6', side: 2, endings: W_SEEN, label: '紙 白紙の頁に浮かぶ字' },
+  { name: 'p17-carve', row: 'YL-1-6', side: 2, endings: Y_SEEN, label: '紙 振り子の扉の彫り文字' },
+  { name: 'p18-invite-yoko', row: '0-29', side: 0, land: true, label: '紙 招待状(横)' },
+  { name: 'p19-letter-yoko', row: '5-4-13', side: 2, land: true, label: '紙 手紙(横)' },
+  { name: 'm01-invite-open', row: '1-3-9', side: 1, wait: 260, label: '動きの途中 紙が開いて寄る' },
+  { name: 'm02-letter-writing', row: '5-4-13', side: 2, wait: 700, label: '動きの途中 紙に字が書かれていく' },
+  { name: 'm03-page-rise', row: 'WP-2-6', side: 2, endings: W_SEEN, wait: 520, label: '動きの途中 白紙の頁に字が浮かぶ' },
+  { name: 't01-shock', row: 'PM-3-2', side: 1, endings: G, label: '字 驚き(PM-3 みゅあ)' },
+  { name: 't02-fear-voice', row: '1-M-5', side: 1, label: '字 恐怖(？？？の声)' },
+  { name: 't03-fear-band', row: '3-1-9', side: 1, label: '字 恐怖(赤の帯)' },
+  { name: 't04-whisper', row: 'PM-2-3', side: 1, endings: G, label: '字 囁き(小声で)' },
+  { name: 't05-mono', row: 'PM-1-6', side: 1, endings: G, label: '字 独白(心の中で)' },
+  { name: 'm04-ink', row: '1-M-10', side: 1, wait: 330, label: '動きの途中 字がにじんで浮かぶ(恐怖・震え)' },
+  { name: 'm05-shock-pop', row: 'PM-3-2', side: 1, endings: G, wait: 90, label: '動きの途中 驚きの字が大きく寄る' },
+  { name: 'm06-pageturn', row: 'PM-2-1', side: 1, endings: G, wait: 60, label: '動きの途中 場面の頭で頁がめくれる' },
+  { name: 'm07-mono-ink', row: 'PM-1-7', side: 1, endings: G, wait: 260, label: '動きの途中 独白の字がにじむ' },
+];
+const LIST_ALL = process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
 
 //  --only <語>: 名前にその語を含む物だけ撮る(例: --only kuroba)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
