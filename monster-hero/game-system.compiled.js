@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c67aaa65d3ace973
+// source-sha256: b45aad2ecd13c831
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -114220,6 +114220,11 @@ const RaidJackRankingRows = ({
     }, "ダメージ")));
   }));
 };
+const raidJackNowTierIndex = (ev, totals) => {
+  if (!totals || !totals.a) return null;
+  const i = ev.aTiers.findIndex((t, k) => (totals.a[k + 1] ? totals.a[k + 1].total : 0) < t.hp);
+  return i < 0 ? ev.aTiers.length - 1 : i;
+};
 const RaidJackRankingList = ({
   onClose,
   eventId,
@@ -114232,7 +114237,23 @@ const RaidJackRankingList = ({
   lockedOf = null
 }) => {
   const [tab, setTab] = useState(initialTab);
-  const [tierIdx, setTierIdx] = useState(Math.min(Math.max(initialTier, 0), ev.aTiers.length - 1));
+  const [nowIdx, setNowIdx] = useState(() => raidJackNowTierIndex(ev, raidJackCachedTotals(eventId)));
+  const touchedTier = React.useRef(false);
+  const [tierIdx, setTierIdx] = useState(() => nowIdx !== null ? nowIdx : Math.min(Math.max(initialTier, 0), ev.aTiers.length - 1));
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const t = await sbFetchRaidJackTierTotals(eventId);
+      if (!alive) return;
+      const n = raidJackNowTierIndex(ev, t);
+      if (n === null) return;
+      setNowIdx(n);
+      if (!touchedTier.current) setTierIdx(n);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [eventId]);
   const [allMode, setAllMode] = useState(false);
   const [maxHit, setMaxHit] = useState(false);
   const [rows, setRows] = useState(undefined);
@@ -114376,14 +114397,21 @@ const RaidJackRankingList = ({
     key: t.id,
     "data-raid-jack-ranking-tier": t.id,
     onClick: () => {
+      touchedTier.current = true;
       setTierIdx(i);
       setAllMode(false);
     },
     className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${!useAll && tierIdx === i ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
-  }, raidTierShortOf(ev, 'a', i, lockedOf))), React.createElement("button", {
+  }, raidTierShortOf(ev, 'a', i, lockedOf), nowIdx === i && React.createElement("span", {
+    "data-raid-jack-ranking-now": true,
+    className: "ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[8px] leading-none text-white"
+  }, "いま"))), React.createElement("button", {
     type: "button",
     "data-raid-jack-ranking-all": true,
-    onClick: () => setAllMode(true),
+    onClick: () => {
+      touchedTier.current = true;
+      setAllMode(true);
+    },
     className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${useAll ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, "累計ダメージ")), React.createElement("div", {
     className: "min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3"
