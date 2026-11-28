@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 584ad14e5a703dbe
+// source-sha256: 5e142f3417f0ffbf
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -160938,10 +160938,12 @@ function AssistantLifeHomeFacesV2({
   const step = size - 8;
   return React.createElement(React.Fragment, null, Object.entries(by).map(([f, list]) => {
     const r = rects[f];
-    const shown = list.slice(0, 3);
+    const shown = list.length <= 3 ? list : list.slice(0, 2);
     const extra = list.length - shown.length;
     void step;
-    const rowW = 24;
+    const fs = 24,
+      fstep = 15;
+    const rowW = fs + 4 + Math.max(0, shown.length - 1) * fstep + (extra > 0 ? 26 : 0);
     const left = r.x + r.w - rowW - 1;
     const top = r.y + 1;
     const names = list.map(id => {
@@ -160958,35 +160960,62 @@ function AssistantLifeHomeFacesV2({
         left,
         top,
         width: rowW,
-        height: rowW
+        height: fs + 4
       }
     }, React.createElement("span", {
       role: "img",
       "data-assistant-life-home-badge": f,
       "aria-label": `${names}がいます`,
-      className: "pointer-events-none relative flex items-center justify-center rounded-full",
+      className: "pointer-events-none relative flex items-center justify-end rounded-full",
       style: {
         width: rowW,
-        height: rowW
+        height: fs + 4
       }
-    }, (() => {
-      const who = assistantById(shown[0]);
+    }, React.createElement("span", {
+      "data-assistant-life-home-dot": true,
+      "data-assistant-life-home-dot-who": shown[0],
+      "data-assistant-life-home-dot-count": list.length,
+      "aria-hidden": "true",
+      className: "flex items-center rounded-full bg-slate-950/70 shadow",
+      style: {
+        height: fs + 4,
+        paddingLeft: 1,
+        paddingRight: 1
+      }
+    }, shown.map((id, i) => {
+      const who = assistantById(id);
+      if (!who) return null;
       return React.createElement("span", {
-        "data-assistant-life-home-dot": true,
-        "data-assistant-life-home-dot-who": shown[0],
-        "aria-hidden": "true",
-        className: "block overflow-hidden rounded-full border-2 border-white bg-slate-900 shadow",
+        key: id,
+        "data-assistant-life-home-dot-face": id,
+        className: "block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900",
         style: {
-          width: rowW,
-          height: rowW
+          width: fs,
+          height: fs,
+          marginLeft: i ? fstep - fs : 0
         }
-      }, who && React.createElement(AssistantFace, {
+      }, React.createElement(AssistantFace, {
         who: who,
-        size: rowW - 4,
+        size: fs - 4,
         accent: who.accent
       }));
-    })(), React.createElement("span", {
-      className: "sr-only"
+    }), extra > 0 && React.createElement("span", {
+      "data-assistant-life-home-dot-extra": extra,
+      className: "shrink-0 rounded-full bg-slate-100 px-1 font-black text-slate-900",
+      style: {
+        marginLeft: 2,
+        fontSize: 12,
+        lineHeight: "18px"
+      }
+    }, "+", extra)), React.createElement("span", {
+      style: {
+        position: 'absolute',
+        width: 1,
+        height: 1,
+        overflow: 'hidden',
+        clip: 'rect(0 0 0 0)',
+        whiteSpace: 'nowrap'
+      }
     }, shown.map((id, i) => {
       const who = assistantById(id);
       if (!who) return null;

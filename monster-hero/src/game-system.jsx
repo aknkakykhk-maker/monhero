@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b1f2a7cd1266f058
+// generated-sha256: e3c07011f235a703
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -81560,24 +81560,29 @@ function AssistantLifeHomeFacesV2({ metIds }) {
   return (<>
     {Object.entries(by).map(([f, list]) => {
       const r = rects[f];
-      const shown = list.slice(0, 3);
+      // 2026-11-29 社長「各コンテンツにいる助手の数がわからない。1人しか表示されてない」: 3人までは顔を重ねて全員、4人以上は顔2つ+「+N」
+      const shown = list.length <= 3 ? list : list.slice(0, 2);
       const extra = list.length - shown.length;
       // 2026-11-27 台帳 r1126-073(HOME の作り直し・すぐできる直し3): HOME では顔を並べず、入口の右上の内側に赤い点1つだけを出す
       //   (顔は助手ライフの中で見せる)。押すと今までどおり助手ライフを開く。顔の印(data-assistant-life-home-face)は見えない形で残す
       void step;
-      const rowW = 24;
+      const fs = 24, fstep = 15; // 顔の大きさと重ねた並びの間隔(顔の約1/3を重ねる)
+      const rowW = fs + 4 + Math.max(0, shown.length - 1) * fstep + (extra > 0 ? 26 : 0);
       const left = r.x + r.w - rowW - 1;
       const top = r.y + 1;
       const names = list.map(id => { const who = assistantById(id); return who ? who.name : id; }).join('・');
       return (
-        <div key={f} data-assistant-life-home-faces={f} data-assistant-life-home-faces-ids={list.join(',')} className="pointer-events-none fixed" style={{ zIndex: 40, left, top, width: rowW, height: rowW }}>
+        <div key={f} data-assistant-life-home-faces={f} data-assistant-life-home-faces-ids={list.join(',')} className="pointer-events-none fixed" style={{ zIndex: 40, left, top, width: rowW, height: fs + 4 }}>
           {/* 2026-11-27 台帳 r1126-073 追記2(入口の整理③): 点は押せない印にした。点のあたりを押しても、下の入口(ビート・バトルなど)が開く。
               助手ライフへは HOME の小さな丸「助手ライフ」1つから入る。開発部が窓口の判断で出し方だけ変えた */}
           <span role="img" data-assistant-life-home-badge={f} aria-label={`${names}がいます`}
-            className="pointer-events-none relative flex items-center justify-center rounded-full" style={{ width: rowW, height: rowW }}>
+            className="pointer-events-none relative flex items-center justify-end rounded-full" style={{ width: rowW, height: fs + 4 }}>
             {/* 2026-11-28 台帳 r1126-073 追記3: 赤い点は ☰ の赤い数字(お知らせ)と見分けがつかなかったので、そこにいる助手1人の小さい顔の丸を1つにした(何人いても1つ・押せない) */}
-            {(() => { const who = assistantById(shown[0]); return <span data-assistant-life-home-dot data-assistant-life-home-dot-who={shown[0]} aria-hidden="true" className="block overflow-hidden rounded-full border-2 border-white bg-slate-900 shadow" style={{ width: rowW, height: rowW }}>{who && <AssistantFace who={who} size={rowW - 4} accent={who.accent}/>}</span>; })()}
-            <span className="sr-only">{shown.map((id, i) => { const who = assistantById(id); if (!who) return null; const w = assistantLifeWhereOf(life, id); const lonely = w && w.reason === 'lonely';
+            <span data-assistant-life-home-dot data-assistant-life-home-dot-who={shown[0]} data-assistant-life-home-dot-count={list.length} aria-hidden="true" className="flex items-center rounded-full bg-slate-950/70 shadow" style={{ height: fs + 4, paddingLeft: 1, paddingRight: 1 }}>
+              {shown.map((id, i) => { const who = assistantById(id); if (!who) return null; return <span key={id} data-assistant-life-home-dot-face={id} className="block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900" style={{ width: fs, height: fs, marginLeft: i ? fstep - fs : 0 }}><AssistantFace who={who} size={fs - 4} accent={who.accent}/></span>; })}
+              {extra > 0 && <span data-assistant-life-home-dot-extra={extra} className="shrink-0 rounded-full bg-slate-100 px-1 font-black text-slate-900" style={{ marginLeft: 2, fontSize: 12, lineHeight: "18px" }}>+{extra}</span>}
+            </span>
+            <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{shown.map((id, i) => { const who = assistantById(id); if (!who) return null; const w = assistantLifeWhereOf(life, id); const lonely = w && w.reason === 'lonely';
               const spent = f === 'card' && !!assistantLifeCardSpent(id);
               return (
                 <span key={id} data-assistant-life-home-face={id} data-assistant-life-home-face-spent={spent ? '1' : undefined} className="relative shrink-0 rounded-full" style={{ marginLeft: i ? -8 : 0, boxShadow: lonely ? '0 0 0 1.5px #fbbf24,0 0 6px #fbbf24' : after.has(id) ? '0 0 0 1.5px #7dd3fc' : '0 0 0 1.5px #fff' }}>
