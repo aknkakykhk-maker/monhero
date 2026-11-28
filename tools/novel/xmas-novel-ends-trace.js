@@ -106,6 +106,11 @@ const ROUTES = [
   { name: 'I2 を見ていないと A2b に③は出ない', want: 'END-X4', from: 'A2b', picks: { A2b: 'danger' }, seen: ['END-G', 'END-I1'], noOpt: { A2b: 'IF3-1' }, short: true },
   { name: '真グッドの前は C5-2 の最後に選択が出ない', want: 'END-G', from: 'Q7a', picks: { Q7a: 'kyuko' }, short: true, noQ: 'A5i' },
   { name: '寄り道の2つめ(イチーカ・こっそり・ドラの声)を通って真グッドへ', want: 'END-G', from: 'A4y', picks: { A4y: 'opt:1', A6y: 'opt:1', A8y: 'go:C8-Z', Q7a: 'kyuko' }, short: true },
+  // r1126-115 追記16 第1章 A1 で、ほかの助手の推理を手伝う道(みゅあ → あつ派・きき → ソラシド派・えるびん → 話す相手で決まる)。C1-6 へ戻って真グッドまで通る
+  { name: 'A1 でみゅあを手伝い、あつのチームで真グッドへ', want: 'END-G', from: 'A1', picks: { A1: 'go:C1-JM1', Q7a: 'kyuko' }, only: 'atsu', short: true, side1: 1 },
+  { name: 'A1 でききを手伝い、ソラシドのチームで真グッドへ', want: 'END-G', from: 'A1', picks: { A1: 'go:C1-JK1', Q7a: 'kyuko' }, only: 'sorashido', short: true, side1: 2 },
+  { name: 'A1 でえるびんを手伝い、あつに話して真グッドへ', want: 'END-G', from: 'A1', picks: { A1: 'go:C1-JE1', A1j: 'opt:0', Q7a: 'kyuko' }, only: 'atsu', short: true, side1: 1 },
+  { name: 'A1 でえるびんを手伝い、ソラシドに話して真グッドへ', want: 'END-G', from: 'A1', picks: { A1: 'go:C1-JE1', A1j: 'opt:1', Q7a: 'kyuko' }, only: 'sorashido', short: true, side1: 2 },
 ];
 
 const run = (side, route) => {
@@ -124,7 +129,7 @@ const run = (side, route) => {
   for (let steps = 0; steps < 8000; steps += 1) {
     if (!st.row) {
       if (st.ending) lines.push({ t: 'ending', id: st.ending.id, x: st.ending.name || st.ending.id });
-      return { lines, asked, offered, end: st.ending ? st.ending.id : null, panel: (st.cur && st.cur.panel) || {} };
+      return { lines, asked, offered, end: st.ending ? st.ending.id : null, panel: (st.cur && st.cur.panel) || {}, side1: st.cur && st.cur.flags ? st.cur.flags.f_A1 : undefined };
     }
     const row = st.row;
     if (row.t !== 'q') { push(row, st.cur.scene); st = E.xmasNovelStep(S, E.xmasNovelApplyRow(st.cur, row), SEEN); continue; }
@@ -208,6 +213,8 @@ S.scenes.filter((sc) => sc.ending).forEach((sc) => {
     // エンディングの場面に入ったあとに出てよいのは、そのエンディングと外側(OUT-*)の場面の行だけ(r1126-108: END-K1 のあとに C10-L が流れていた)
     const endAt = res.lines.findIndex((l) => l.scene && /^END-/.test(l.scene));
     if (endAt >= 0) res.lines.slice(endAt).filter((l) => l.scene && !/^END-/.test(l.scene) && !/^OUT-/.test(l.scene)).slice(0, 1).forEach((l) => bad.push(`エンディングのあとに ${l.scene} の行 ${l.id} が出た(外側の場面だけのはず)`));
+    // side1 … ほかの助手の道から合流したあとの派(f_A1)。合流の印が効いているか(r1126-115 追記16)
+    if (r.side1 && res.side1 !== r.side1) bad.push(`合流のあとの f_A1 が ${res.side1}(${r.side1} のはず)`);
     Object.entries(r.panel || {}).forEach(([k, v]) => { const id = pq[k] || k; if ((res.panel || {})[id] !== v) bad.push(`パネル ${id} が ${(res.panel || {})[id] || 'ふつう'}(${v} のはず)`); });
     // 派の行: 相手の派の行(末尾 a / s)が混ざっていないか
     const other = side === 'atsu' ? /\d s$/ : /\d a$/;
