@@ -72,6 +72,13 @@ const XMAS_NOVEL_MAP_LANES = [
   { id: 'late', name: '当てられなかった道', chapters: ['C10', 'C11'] },
   { id: 'true', name: '真相への道', chapters: ['C8', 'C9'] },
 ];
+// 編の名前(台本の arcs/*.md の見出し)。入口の場面ID → 名前。無い編は入口の場面の題で出す
+const XMAS_NOVEL_MAP_ARC_NAMES = Object.freeze({
+  'RW-1': '仮面のワルツ', 'HJ-1': '十三番目の客', 'TK-1': '壁の中の宝の地図', 'YL-1': '鳴りやまない鐘', 'WP-1': '次の頁',
+  'PD-1': 'ドラの編「何も見てない」', 'PM-1': 'みゅあの編「編みかけの夜」', 'PK-1': 'ききの編「見張りのノート」',
+  'PE-1': 'えるびんの編「写真の影」', 'PO-1': 'ももすけの編「窓の外の影」', 'PQ-1': 'きゅうこの編「十三分」',
+  'IF1-1': 'もしもの道「離れない」', 'IF3-1': 'もしもの道「13分」', // 第4弾(r1126-108)。過去編から入る IF2 は過去編の道に出る
+});
 let xmasNovelMapModelCache = null;
 // 台本から、章ごとの分かれ道とその先のエンドを並べる(台本が同じなら作り直さない)
 const xmasNovelMapModel = (script) => {
@@ -86,6 +93,8 @@ const xmasNovelMapModel = (script) => {
     (q.options || []).forEach((o) => { if (o && o.to) tos.push(o.to); });
     Object.values(q.route || {}).forEach((t) => { if (typeof t === 'string') tos.push(t); });
     const out = [];
+    // 派で入れ替わる場面(C7-4a / C7-4b のように条件ちがいで同じ名前の物)の先も見る(ソラシド派の END-M5 が出ていなかった・r1126-115 追記7④)
+    [...tos].forEach((to) => { const base = xmasNovelSceneBase(to); scenes.forEach((x) => { if (x.id !== to && xmasNovelSceneBase(x.id) === base && !tos.includes(x.id)) tos.push(x.id); }); });
     tos.forEach((to) => {
       const sc = xmasNovelSceneById(script, to);
       if (!sc || (sc.chapter !== chId && laneChapters.has(sc.chapter))) return; // ほかの章へ続く道(真相・後半)は、地図の道で見せる。強制バッド・おまけ(章 END)は札で
@@ -103,7 +112,34 @@ const xmasNovelMapModel = (script) => {
     }));
     chapters[ch.id] = { ch, scenes: scs.map((s) => s.id), keys: new Set(scs.flatMap((s) => (s.rows || []).filter((r) => r && r.k).map((r) => r.k))), nodes };
   });
-  const model = { chapters, order, endInfo, endTotal: Object.keys(endInfo).length };
+  // もしもの話・助手の視点の編(r1126-115)。台本では章「エンディング」の中にあり、上の道には出ないので、本筋の問いから入る所ごとに1つの編として並べる(r1126-115 追記7④)。
+  //   入口 = 本筋(地図の道)の問いの選択肢が飛ぶ「エンディング」の章の場面。その先に問いがあるか、もしもの話・視点の編のエンドがある物だけ(強制バッド・おまけは今までどおり札で)
+  const arcs = [];
+  const endNodes = (chapters.END && chapters.END.nodes) || [];
+  XMAS_NOVEL_MAP_LANES.forEach((lane) => lane.chapters.forEach((chId) => ((chapters[chId] && chapters[chId].nodes) || []).forEach((n) => {
+    (n.q.options || []).forEach((o) => {
+      const first = o && o.to ? xmasNovelSceneById(script, o.to) : null;
+      if (!first || first.chapter !== 'END' || arcs.some((x) => x.id === first.id)) return;
+      const seen = new Set(); const todo = [first.id]; const ends = [];
+      while (todo.length && seen.size < 200) {
+        const sc = xmasNovelSceneById(script, todo.shift());
+        if (!sc || sc.chapter !== 'END' || seen.has(sc.id)) continue;
+        seen.add(sc.id);
+        if (sc.ending && sc.ending.id) { if (!ends.includes(sc.ending.id)) ends.push(sc.ending.id); continue; }
+        if (typeof sc.next === 'string') todo.push(sc.next);
+        (sc.rows || []).forEach((r) => { if (r && r.t === 'q') { (r.options || []).forEach((x) => { if (x && x.to) todo.push(x.to); }); Object.values(r.route || {}).forEach((t) => { if (typeof t === 'string') todo.push(t); }); } });
+      }
+      const nodes = endNodes.filter((x) => seen.has(x.scene));
+      if (!nodes.length && !ends.some((e) => endInfo[e] && (endInfo[e].kind === 'ifroute' || endInfo[e].kind === 'pov'))) return;
+      const inNodes = new Set(nodes.flatMap((x) => x.ends));
+      arcs.push({ id: first.id, from: n.id, fromCh: chId, title: XMAS_NOVEL_MAP_ARC_NAMES[first.id] || first.title || '', scenes: [...seen],
+        keys: new Set([...seen].flatMap((id) => ((xmasNovelSceneById(script, id) || {}).rows || []).filter((r) => r && r.k).map((r) => r.k))),
+        nodes, ends: ends.filter((e) => !inNodes.has(e)) });
+    });
+  })));
+  // 編の段に札を出すエンドは、入口の問いの札からは外す(同じ札を2回出さない)
+  const arcEnds = new Set(arcs.flatMap((x) => x.ends));
+  const model = { chapters, order, endInfo, endTotal: Object.keys(endInfo).length, arcs, arcEnds };
   xmasNovelMapModelCache = { script, model };
   return model;
 };
@@ -118,7 +154,8 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
   const endings = (save && save.endings) || [];
   const at = (route && route.at) || {};
   const keyOf = (id) => `${id}|${id === 'A1' ? 0 : side}`;
-  const nodeLit = (n) => !!at[keyOf(n.id)] || (!!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side));
+  const arcNode = (n) => model.arcs.some((x) => x.nodes.includes(n)); // 編の中の問いは、どちらの派で読んでも明るく
+  const nodeLit = (n) => !!at[keyOf(n.id)] || (!!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side || arcNode(n)));
   const chEntered = (c) => [...c.keys].some((k) => read.has(k));
   const chLit = (c) => {
     if (!c || !chEntered(c)) return false;
@@ -177,7 +214,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
         <div className="mh-nvm-lab">{lit ? xmasNovelWrap(q.label || '分かれ道') : '？？？'}{sub ? <small>{sub}</small> : null}</div>
         {isNow && <span className="mh-nvm-now" data-xmas-novel-map-now>いまここ</span>}
         {canRedo && !isNow && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-redo={n.id} aria-label="ここから読み直す" onClick={() => setPick(n)}>↺</button>}
-        {n.ends.length > 0 && <div className="mh-nvm-ends-list">{n.ends.map(endCard)}</div>}
+        {n.ends.some((e) => !model.arcEnds.has(e)) && <div className="mh-nvm-ends-list">{n.ends.filter((e) => !model.arcEnds.has(e)).map(endCard)}</div>}
       </div>
     );
   };
@@ -213,6 +250,19 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
           </div>
         )}
         {past && pastOpen && model.chapters[past.id] && model.chapters[past.id].nodes.map(nodeItem)}
+        {model.arcs.length > 0 && <div className="mh-nvm-lane" data-if="" data-xmas-novel-map-lane="arcs" data-dark={pastOpen ? undefined : ''}>{pastOpen ? 'もしもの話と視点の編' : '？？？へ続く道'}</div>}
+        {model.arcs.map((arc) => {
+          const lit = [...arc.keys].some((k) => read.has(k));
+          const fromCh = model.chapters[arc.fromCh];
+          return [
+            <div key={`arc-${arc.id}`} className="mh-nvm-it mh-nvm-chap" data-xmas-novel-map-arc={arc.id} data-dark={lit ? undefined : ''}>
+              <div className="mh-nvm-door">{lit ? '編' : '🔒'}</div>
+              <div className="mh-nvm-cname">{lit ? xmasNovelWrap(arc.title) : '？？？'}{lit && fromCh ? <small className="block text-[10.5px] font-semibold text-slate-400">{xmasNovelWrap(`${xmasNovelChapterLabel(fromCh.ch)}から`)}</small> : null}</div>
+              {arc.ends.length > 0 && <div className="mh-nvm-ends-list">{arc.ends.map(endCard)}</div>}
+            </div>,
+            ...arc.nodes.map(nodeItem),
+          ];
+        })}
         <div className="mh-nvm-foot">明るい所は読んだ所。↺ を押すと、その分かれ道の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。</div>
       </div>
       {pick && pickedSnap && (
