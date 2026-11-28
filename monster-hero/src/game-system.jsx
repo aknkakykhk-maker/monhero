@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a13e3d627b20b604
+// generated-sha256: 82417c1702edfa01
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -71103,7 +71103,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-HJ-4","t":"line","w":"mochimaru","x":"ゲームの中のぼく、ちょっとだけ、がんばってたっちー。……本物のぼくは、まだ足がふるえてるっちー","k":"OUT-HJ:OUT-HJ-4"},
 {"id":"OUT-HJ-5","t":"line","w":"dra","x":"おで、怖くないぞ。……もも、今夜は、おでが部屋の前で番をしてやる。えへへ","e":"happy","k":"OUT-HJ:OUT-HJ-5"},
 {"id":"OUT-HJ-6","t":"band","x":"みんなで、部屋の人数を数えた。ちゃんと、合っていた。……たぶん","k":"OUT-HJ:OUT-HJ-6"}],"frame":"far","outside":true},
-{"id":"PD-1","chapter":"END","title":"食料庫の暗闇","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(ろうそく","next":"PD-2","rows":[{"id":"PD-1-1","t":"band","x":"——これは、同じ夜を、ドラの目で見た話","k":"PD-1:PD-1-1"},
+{"id":"PD-1","chapter":"END","title":"食料庫の暗闇","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(雪明かり","next":"PD-2","rows":[{"id":"PD-1-1","t":"band","x":"——これは、同じ夜を、ドラの目で見た話","k":"PD-1:PD-1-1"},
 {"id":"PD-1-2","t":"band","x":"柱時計が0時を打つ少し前。みゅあが台所を出ていったあと、ドラは1人、台所の奥の食料庫で、クッキーの缶を探していた","k":"PD-1:PD-1-2"},
 {"id":"PD-1-3","t":"line","w":"dra","x":"(小声で)……もちまるが、この棚の上だって言ってたな。……あった","e":"happy","k":"PD-1:PD-1-3"},
 {"id":"PD-1-4","t":"band","x":"ボーン……ボーン……(遠く、ホールの柱時計)","fx":["se"],"se":"tap","k":"PD-1:PD-1-4"},
@@ -71143,14 +71143,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PD1-2","t":"band","x":"ドラは、ずっと「何も見てない」と言い続けた。本当のことを話せる、その夜が来るまで","k":"END-PD1:PD1-2"},
 {"id":"PD1-3","t":"band","x":"ただ、あの夜の台所の雪明かりと、濡れた頬の光を、ドラは一度も忘れなかった","k":"END-PD1:PD1-3"},
 {"id":"PD1-4","t":"band","x":"聖夜の名探偵 —— 視点の編、おしまい","k":"END-PD1:PD1-4"}],"ending":{"id":"END-PD1","kind":"pov","label":"視点の編","name":"何も見てない"}},
-{"id":"PD-Y","chapter":"END","title":"呼び止めた夜","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(ろうそく","next":"END-PD2","rows":[{"id":"PD-Y-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"PD-Y:PD-Y-1"},
+{"id":"PD-Y","chapter":"END","title":"呼び止めた夜","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(雪明かり","next":"END-PD2","rows":[{"id":"PD-Y-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"PD-Y:PD-Y-1"},
 {"id":"PD-Y-2","t":"line","w":"dra","x":"……きゅうこちゃん？","e":"surprise","k":"PD-Y:PD-Y-2"},
 {"id":"PD-Y-3","t":"band","x":"黒い服の背中が、びくりと止まった。振り向いた顔は、フードの影で見えない","k":"PD-Y:PD-Y-3"},
 {"id":"PD-Y-4","t":"line","w":"kyuko","x":"……っ","e":"crying","note":"息をのんで、暗がりへ走り去る","k":"PD-Y:PD-Y-4"},
 {"id":"PD-Y-5","t":"band","x":"黒い服は、暗がりに溶けた。ドラは、追いかけなかった。(心の中で)泣いてた。……おで、言わない","k":"PD-Y:PD-Y-5"},
 {"id":"PD-Y-6","t":"band","x":"次の朝から、きゅうこは、ドラと目を合わせなくなった。柱時計のねじを巻く夜も、ホールで隣になっても","k":"PD-Y:PD-Y-6"},
 {"id":"PD-Y-7","t":"line","w":"dra","x":"(心の中で)……呼ばなきゃ、よかったのかな。……呼んだのに、止められなかった","e":"crying","k":"PD-Y:PD-Y-7"}],"jumpOnly":true},
-{"id":"END-PD2","chapter":"END","title":"もしも「呼び止めた夜」","cond":null,"bgm":"melo_sad_song_short","bg":"夜の台所(ろうそく","next":"OUT-PD","rows":[{"id":"PD2-1","t":"band","x":"聖夜の名探偵 エンディング「呼び止めた夜」","k":"END-PD2:PD2-1"},
+{"id":"END-PD2","chapter":"END","title":"もしも「呼び止めた夜」","cond":null,"bgm":"melo_sad_song_short","bg":"夜の台所(雪明かり","next":"OUT-PD","rows":[{"id":"PD2-1","t":"band","x":"聖夜の名探偵 エンディング「呼び止めた夜」","k":"END-PD2:PD2-1"},
 {"id":"PD2-2","t":"band","x":"名前を呼んでも、届かない夜がある。呼んだことで、遠くなってしまう背中もある","k":"END-PD2:PD2-2"},
 {"id":"PD2-3","t":"band","x":"聖夜の名探偵 —— もしも、おしまい","k":"END-PD2:PD2-3"}],"ending":{"id":"END-PD2","kind":"pov","label":"もしも","name":"呼び止めた夜"}},
 {"id":"OUT-PD","chapter":"END","title":"画面の前で(ドラの編のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-PD-0","t":"band","x":"画面の前。ドラが、コントローラーを握ったまま、黙っている","k":"OUT-PD:OUT-PD-0"},
@@ -71561,7 +71561,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PQ-5-12","t":"band","x":"きい……","fx":["se"],"se":"tap","k":"PQ-5:PQ-5-12"},
 {"id":"PQ-5-13","t":"band","x":"長靴の下で、何かが、ぱきりと鳴った。振り返らなかった","k":"PQ-5:PQ-5-13"},
 {"id":"PQ-5-14","t":"band","x":"中へ入って、扉を閉める。手さぐりで、重いかんぬきに手をかけた。……指が、動かない","k":"PQ-5:PQ-5-14"},{"t":"q","id":"APQ1","kind":"action","x":"23時47分すぎ。かんぬきに手をかけたまま。扉の向こうは、12年前と同じ吹雪——","replies":{},"label":"行動の選択","options":[{"to":"PQ-6","x":"かんぬきを、下ろす"},{"to":"PQ-Y","x":"下ろせない"}],"k":"PQ-5:APQ1"}]},
-{"id":"PQ-6","chapter":"END","title":"にじんだ雪明かり","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(ろうそく","next":"PQ-6b","rows":[{"id":"PQ-6-1","t":"line","w":"kyuko","x":"(心の中で)……12年前、白瀬さんも、こうやって、ここに手をかけたんだ","e":"crying","k":"PQ-6:PQ-6-1"},
+{"id":"PQ-6","chapter":"END","title":"にじんだ雪明かり","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(雪明かり","next":"PQ-6b","rows":[{"id":"PQ-6-1","t":"line","w":"kyuko","x":"(心の中で)……12年前、白瀬さんも、こうやって、ここに手をかけたんだ","e":"crying","k":"PQ-6:PQ-6-1"},
 {"id":"PQ-6-2","t":"band","x":"……ガタン(重い木の落ちる音)","fx":["se"],"se":"impact","k":"PQ-6:PQ-6-2"},
 {"id":"PQ-6-3","t":"band","x":"かんぬきの落ちる音が、腕の骨まで響いた。思っていたより、ずっと重い音だった","k":"PQ-6:PQ-6-3"},
 {"id":"PQ-6-4","t":"band","x":"台所は、真っ暗だった。窓から入る雪明かりが、床に、白い四角を落としている","k":"PQ-6:PQ-6-4"},
@@ -71647,7 +71647,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PQ1-3","t":"band","x":"鐘が鳴ってから、本当の0時までの、13分。12年前、お母さんは、閉まった扉へ向かって歩いていた。停電の夜、自分は、ももすけの手を握って、階段を上っていた。きゅうこは、そのどちらも、一生忘れない","k":"END-PQ1:PQ1-3"},
 {"id":"PQ1-4","t":"band","x":"……でも、黒羽も、白瀬も、もう戻らない。きゅうこが閉めた扉は、2度と開かない","k":"END-PQ1:PQ1-4"},
 {"id":"PQ1-5","t":"band","x":"聖夜の名探偵 —— 視点の編、おしまい","k":"END-PQ1:PQ1-5"}],"ending":{"id":"END-PQ1","kind":"pov","label":"視点の編","name":"十三分"}},
-{"id":"PQ-Y","chapter":"END","title":"下ろせなかったかんぬき","cond":null,"bgm":"melo_sad_song_short","bg":"夜の台所(ろうそく","next":"END-PQ2","rows":[{"id":"PQ-Y-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"PQ-Y:PQ-Y-1"},
+{"id":"PQ-Y","chapter":"END","title":"下ろせなかったかんぬき","cond":null,"bgm":"melo_sad_song_short","bg":"夜の台所(雪明かり","next":"END-PQ2","rows":[{"id":"PQ-Y-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"PQ-Y:PQ-Y-1"},
 {"id":"PQ-Y-2","t":"band","x":"指が、かんぬきから離れなかった。下ろすことも、手を放すことも、できなかった","k":"PQ-Y:PQ-Y-2"},
 {"id":"PQ-Y-3","t":"line","w":"kyuko","x":"(心の中で)……お母さん。……できないよ。俺、あの夜と同じことは、できない","e":"crying","k":"PQ-Y:PQ-Y-3"},
 {"id":"PQ-Y-4","t":"band","x":"やっと、1本ずつ、指をはがした。暗い台所を、手さぐりで駆け抜けた。かんぬきは、上がったままだった","k":"PQ-Y:PQ-Y-4"},
@@ -71656,7 +71656,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PQ-Y-7","t":"band","x":"その声を、きゅうこは、ホールの暗がりで聞いていた。誰も、亡くならなかった。……12年前のことも、誰にも届かなかった","k":"PQ-Y:PQ-Y-7"},
 {"id":"PQ-Y-8","t":"band","x":"次の夜。柱時計のねじを巻きながら、きゅうこは、長い針を、そっと13分戻した","k":"PQ-Y:PQ-Y-8"},
 {"id":"PQ-Y-9","t":"line","w":"kyuko","x":"(心の中で)……これで、おしまい。……ごめんね、お母さん。俺、こっちを選んじゃった","e":"troubled","k":"PQ-Y:PQ-Y-9"}],"jumpOnly":true},
-{"id":"END-PQ2","chapter":"END","title":"もしも「上がったままのかんぬき」","cond":null,"bgm":"melo_sad_song_short","bg":"夜の台所(ろうそく","next":"OUT-PQ","rows":[{"id":"PQ2-1","t":"band","x":"聖夜の名探偵 エンディング「上がったままのかんぬき」","k":"END-PQ2:PQ2-1"},
+{"id":"END-PQ2","chapter":"END","title":"もしも「上がったままのかんぬき」","cond":null,"bgm":"melo_sad_song_short","bg":"夜の台所(雪明かり","next":"OUT-PQ","rows":[{"id":"PQ2-1","t":"band","x":"聖夜の名探偵 エンディング「上がったままのかんぬき」","k":"END-PQ2:PQ2-1"},
 {"id":"PQ2-2","t":"band","x":"その冬、ペンション・シュプールでは、誰も亡くならなかった。黒いサンタの話は、ただのいたずらとして、忘れられていった","k":"END-PQ2:PQ2-2"},
 {"id":"PQ2-3","t":"band","x":"楽譜の表紙の名前は、黒く塗りつぶされたまま。きゅうこは、あの夜のことを、誰にも話さなかった","k":"END-PQ2:PQ2-3"},
 {"id":"PQ2-4","t":"band","x":"止めたのは、自分の手だった。……止めてくれる人は、最後まで、いなかった","k":"END-PQ2:PQ2-4"},
@@ -71949,7 +71949,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"YL-5A-7","t":"band","x":"窓の外が、ゆっくり白んでいく。何度も見た朝の光とは、少しだけ色が違った","k":"YL-5A:YL-5A-7"},
 {"id":"YL-5A-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……明日が、来た","e":"troubled","k":"YL-5A:YL-5A-8a"},
 {"id":"YL-5A-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……明日が、来ました","e":"troubled","k":"YL-5A:YL-5A-8s"},
-{"id":"YL-5A-9","t":"band","x":"廊下の向こうで、誰かが叫んでいる。裏口の外の雪の上に、灰色のコートが、うつ伏せのまま動かずにいた。指の先の雪に、23時47分で止まった懐中時計が埋もれていた","fx":["fallen"],"k":"YL-5A:YL-5A-9"},
+{"id":"YL-5A-9","t":"band","x":"廊下の向こうで、誰かが叫んでいる。裏口から離れた雪原に、灰色のコートが、うつ伏せのまま動かずにいた。裏口の扉の真下の雪には、ガラスの踏み割られた懐中時計が、23時47分で止まって埋もれていた","fx":["fallen"],"k":"YL-5A:YL-5A-9"},
 {"id":"YL-5A-10","t":"band","x":"くり返しは、止まった。止まった時計の外で、夜は、あの夜の続きのほうへ流れていった","k":"YL-5A:YL-5A-10"}],"jumpOnly":true},
 {"id":"YL-5B","chapter":"END","title":"もう一度","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の2階の廊下","next":"END-Y2","rows":[{"id":"YL-5B-1","t":"band","x":"まだ、やり直せる。今度こそ、間に合う","k":"YL-5B:YL-5B-1"},
 {"id":"YL-5B-2","t":"band","x":"階段を駆け上がる。黒羽の部屋の扉に、手をかけた","k":"YL-5B:YL-5B-2"},

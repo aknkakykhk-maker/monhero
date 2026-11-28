@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 52a51742f7c8814b
+// source-sha256: e489e8cb118132b5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -134840,7 +134840,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "食料庫の暗闇",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "PD-2",
     "rows": [{
       "id": "PD-1-1",
@@ -135157,7 +135157,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "呼び止めた夜",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "END-PD2",
     "rows": [{
       "id": "PD-Y-1",
@@ -135209,7 +135209,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「呼び止めた夜」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "OUT-PD",
     "rows": [{
       "id": "PD2-1",
@@ -138196,7 +138196,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "にじんだ雪明かり",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "PQ-6b",
     "rows": [{
       "id": "PQ-6-1",
@@ -138800,7 +138800,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "下ろせなかったかんぬき",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "END-PQ2",
     "rows": [{
       "id": "PQ-Y-1",
@@ -138860,7 +138860,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「上がったままのかんぬき」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "OUT-PQ",
     "rows": [{
       "id": "PQ2-1",
@@ -141097,7 +141097,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "YL-5A-9",
       "t": "band",
-      "x": "廊下の向こうで、誰かが叫んでいる。裏口の外の雪の上に、灰色のコートが、うつ伏せのまま動かずにいた。指の先の雪に、23時47分で止まった懐中時計が埋もれていた",
+      "x": "廊下の向こうで、誰かが叫んでいる。裏口から離れた雪原に、灰色のコートが、うつ伏せのまま動かずにいた。裏口の扉の真下の雪には、ガラスの踏み割られた懐中時計が、23時47分で止まって埋もれていた",
       "fx": ["fallen"],
       "k": "YL-5A:YL-5A-9"
     }, {
