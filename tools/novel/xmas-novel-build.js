@@ -41,6 +41,18 @@ const BGM_MARKS = {
 const FX_TAGS = { 赤いにじみ: 'bleed', 倒れた影: 'fallen', 赤く光る: 'red', 幕が下りる: 'curtainDown', 幕がおりる: 'curtainDown', 幕が上がる: 'curtainUp', 幕があがる: 'curtainUp', 暗転: 'dark', 白転: 'white', 明転: 'light', ゆれ: 'shake', 揺れ: 'shake', 赤: 'red', 赤い一瞬: 'red', 題字: 'title', 章: 'chapter', 効果音: 'se', 悲鳴: 'se', 帯: 'band', 雪: 'snow', 手紙: 'letter' };
 // 音の印(〔音:鐘〕など・r1126-066)→ 画面の xmasNovelSe の種類
 const SOUND_MARKS = { 鐘: 'bell', 時計: 'tick', 柱時計: 'tick', 手紙: 'letter' };
+// 素材庫の音(r1126-115 追記7③・docs/progress/SE_LIBRARY.md)。L. = その場で合成(79-xmas-novel-se.jsx の MH_SE_SYNTH)/ F. = ファイル(monster-hero/audio/se-xmas-<名前>.mp3)
+//   〔音:ノック×3〕のように回数を書ける(ノック・足音・心臓・息は回数、時を打つは打つ回数(3まで)、不吉な鐘は 3 で三打)
+Object.assign(SOUND_MARKS, {
+  ノック: 'L.knock', 木の足音: 'L.stepWood', 雪の足音: 'L.stepSnow', 心臓: 'L.heartbeat', 息: 'L.breath', うなり: 'L.drone', 振り子: 'L.pendulum',
+  風: 'L.wind', 鍵束: 'L.keys', 鍵を回す: 'L.lockTurn', タイプ: 'L.typewriter', 判子: 'L.stamp', めくる: 'L.pageTurn', 決定: 'L.decide',
+  取り消し: 'L.cancel', 解放: 'L.unlock', 恋: 'L.loveSoft', 合成の鐘: 'L.bellToll', きしみ: 'L.doorCreak',
+  不吉な鐘: 'F.bell-toll-omen', 時を打つ: 'F.clock-strike', 遠い叫び: 'F.scream-distant', 霊の声: 'F.wail-ghost', 笑いの残響: 'F.laugh-echo',
+  逆さの笑い: 'F.laugh-reverse-swell', 迫る気配: 'F.swell-reverse', ガラスが割れる: 'F.glass-shatter', 倒れる: 'F.fall-heavy', 遠い扉: 'F.door-slam-far',
+  地の底: 'F.rumble-low', きらめき: 'F.love-shimmer', 余韻: 'F.love-afterglow', 回想: 'F.memory-in',
+  // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
+  カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
+});
 // (手紙) … 紙の手紙を赤い字で浮かべる(文の「／」で改行・r1126-058)
 const ENDING_KIND = { G: 'good', N: 'normal', B: 'bad', A: 'another', X: 'forced', M: 'accuse', K: 'accuse', O: 'omake', L: 'unsolved' }; // K・L は r1126-108(動機ちがいの名指し・迷宮入り)
 // ID で決まる種類(先頭の英字と違う物)。END-G2 は真ルートの終章の選びまちがい「真相のその先」(r1126-108 第3弾)

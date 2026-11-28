@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 55dd1b4d2589c6d0
+// source-sha256: a9def95a4e9f6822
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8806,7 +8806,17 @@ const Audio_ = (() => {
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
+    "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
+    "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
+    "audio/se-xmas-clock-strike.mp3": "bdf08d118303",
+    "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
+    "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
+    "audio/se-xmas-love-afterglow.mp3": "2f18719cf4d0",
+    "audio/se-xmas-love-shimmer.mp3": "3057940969cf",
+    "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
     "audio/se-xmas-novel-laugh.mp3": "3d471d7fc744",
+    "audio/se-xmas-scream-distant.mp3": "bd1155aab31e",
+    "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1"
   };
   const audioUrlWithKey = url => {
@@ -10449,6 +10459,21 @@ const Audio_ = (() => {
     }
     if (!nvClockBus) nvClockBus = new Tone.Gain(base * nvScale('clock')).toDestination();
     return nvClockBus;
+  };
+  const nvSynthOut = async k => {
+    if (!enabled) return null;
+    await ensure();
+    if (!Tone || !enabled || pageHidden) return null;
+    const bus = k === 'clock' || k === 'amb' ? nvBusOf(k) : seBus;
+    try {
+      const ctx = Tone.getContext().rawContext;
+      return ctx && bus && bus.input ? {
+        ctx,
+        out: bus.input
+      } : null;
+    } catch (e) {
+      return null;
+    }
   };
   const setNovelVolume = v => {
     nvVol = v && typeof v === 'object' ? {
@@ -12317,6 +12342,7 @@ const Audio_ = (() => {
   const videoGain = () => enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0;
   return {
     nvAmbient,
+    nvSynthOut,
     setNovelVolume,
     novelVolume: () => nvVol ? {
       ...nvVol
@@ -133826,6 +133852,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "HJ-1-4",
       "t": "band",
       "x": "その子守歌に、もう一つ、声が重なっていた。低く、かすれて、誰の声とも分からない。歌詞のない、ただの息のような声",
+      "se": "F.wail-ghost",
       "k": "HJ-1:HJ-1-4"
     }, {
       "id": "HJ-1-5",
@@ -134402,7 +134429,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ふっ(ろうそくの火が、消える)",
       "fx": ["dark", "se"],
-      "se": "tap",
+      "se": "L.breath",
       "k": "HJ-5:HJ-5-6"
     }, {
       "id": "HJ-5-7",
@@ -134731,7 +134758,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(遠く、ホールの柱時計)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "F.clock-strike",
+      "seN": 2,
       "k": "PD-1:PD-1-4"
     }, {
       "id": "PD-1-5",
@@ -134756,13 +134784,14 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PD-1-8",
       "t": "band",
       "x": "冷たい風。雪のにおい。それから、扉の閉まる音と——",
+      "se": "F.door-slam-far",
       "k": "PD-1:PD-1-8"
     }, {
       "id": "PD-1-9",
       "t": "band",
       "x": "……ガタン(重い木の落ちる音。かんぬきの音だ)",
       "fx": ["se"],
-      "se": "impact",
+      "se": "F.fall-heavy",
       "k": "PD-1:PD-1-9"
     }, {
       "id": "PD-1-10",
@@ -135275,7 +135304,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "カシャ",
       "fx": ["se"],
-      "se": "tap",
+      "se": "S.lock",
       "k": "PE-3:PE-3-3"
     }, {
       "id": "PE-3-4",
@@ -135342,7 +135371,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ミシ……(足もとの板が鳴る)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "L.doorCreak",
       "k": "PE-4:PE-4-3"
     }, {
       "id": "PE-4-4",
@@ -135370,6 +135399,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PE-4-7",
       "t": "band",
       "x": "はしごの上の板の隙間から、細い風が吹き下りてくる。……行き止まりなら、風は来ない",
+      "se": "L.wind",
       "k": "PE-4:PE-4-7"
     }, {
       "id": "PE-4-8",
@@ -135437,7 +135467,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ドサッ……！",
       "fx": ["se"],
-      "se": "tap",
+      "se": "F.fall-heavy",
       "k": "PE-5:PE-5-4"
     }, {
       "id": "PE-5-5",
@@ -135501,7 +135531,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "……うわあっ……！(吹雪の向こうで、叫び声)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "F.scream-distant",
       "k": "PE-6:PE-6-3"
     }, {
       "id": "PE-6-4",
@@ -135766,7 +135796,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計の鐘)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "F.clock-strike",
+      "seN": 2,
       "k": "PK-1:PK-1-6"
     }, {
       "id": "PK-1-7",
@@ -135804,7 +135835,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "……ガタン(遠く、台所の奥で、重い木の落ちる音)",
       "fx": ["se"],
-      "se": "impact",
+      "se": "F.fall-heavy",
       "k": "PK-1:PK-1-12"
     }, {
       "id": "PK-1-13",
@@ -135909,6 +135940,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PK-2-14",
       "t": "band",
       "x": "白瀬が出ていく。廊下の足音が、ゆっくり2階へ上がっていった",
+      "se": "L.stepWood",
       "k": "PK-2:PK-2-14"
     }, {
       "id": "PK-2-15",
@@ -135989,7 +136021,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "……コン(頭の上で、小さな音。一度だけ)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "L.knock",
       "k": "PK-3:PK-3-6"
     }, {
       "id": "PK-3-7",
@@ -136302,14 +136334,15 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "……コン(奥の1枚の、向こうから)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "L.knock",
       "k": "PK-Y:PK-Y-7"
     }, {
       "id": "PK-Y-8",
       "t": "band",
       "x": "……コン、コン……コン(弱く、でも、拍子をとるように)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "L.knock",
+      "seN": 3,
       "k": "PK-Y:PK-Y-8"
     }, {
       "id": "PK-Y-9",
@@ -136336,7 +136369,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "……コン(一度だけ。返事のように)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "L.knock",
       "k": "PK-Y:PK-Y-12"
     }, {
       "id": "PK-Y-13",
@@ -136527,7 +136560,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "かち、かち、かち(編み棒の音)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "tick",
+      "seN": 3,
       "k": "PM-2:PM-2-2"
     }, {
       "id": "PM-2-3",
@@ -136560,7 +136594,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "……コン(窓ガラスを、何かが叩いた)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "S.glassKnock",
       "k": "PM-2:PM-2-7"
     }, {
       "id": "PM-2-8",
@@ -136572,7 +136606,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "……コン。……コン",
       "fx": ["se"],
-      "se": "tap",
+      "se": "S.glassKnock",
+      "seN": 2,
       "k": "PM-2:PM-2-9"
     }, {
       "id": "PM-2-10",
@@ -136734,6 +136769,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PM-4-4",
       "t": "band",
       "x": "息を止めて、耳を澄ます",
+      "se": "L.heartbeat",
       "k": "PM-4:PM-4-4"
     }, {
       "id": "PM-4-5",
@@ -136762,7 +136798,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(階下で、柱時計が鳴りはじめる)",
       "fx": ["se"],
-      "se": "bell",
+      "se": "F.clock-strike",
       "seN": 2,
       "k": "PM-4:PM-4-9"
     }, {
@@ -136808,7 +136844,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "……ガタン(ずっと下のほう。重い木の落ちるような音)",
       "fx": ["se"],
-      "se": "impact",
+      "se": "F.fall-heavy",
       "k": "PM-4:PM-4-16"
     }, {
       "id": "PM-4-17",
@@ -136922,7 +136958,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "かち、かち、かち",
       "fx": ["se"],
-      "se": "tap",
+      "se": "tick",
+      "seN": 3,
       "k": "END-PM1:PM1-3"
     }, {
       "id": "PM1-4",
@@ -137159,7 +137196,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、12回鳴る)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "F.clock-strike",
+      "seN": 3,
       "k": "PO-1:PO-1-4"
     }, {
       "id": "PO-1-5",
@@ -137774,6 +137812,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PQ-1-8",
       "t": "band",
       "x": "目を閉じると、浮かんでくるのは、最初の夜の、鍵のかかっていない扉だった",
+      "se": "F.memory-in",
       "k": "PQ-1:PQ-1-8"
     }],
     "jumpOnly": true
@@ -137825,6 +137864,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PQ-2-7",
       "t": "band",
       "x": "黒羽が、寝返りを打つ。いびきが止まる。息を止めて待つと……また、始まった。ケースを胸に抱えて、廊下へ出る",
+      "se": "L.heartbeat",
       "k": "PQ-2:PQ-2-7"
     }, {
       "id": "PQ-2-8",
@@ -137920,6 +137960,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PQ-4-2",
       "t": "band",
       "x": "1歩、足を出す。古い床が、ギシ、と鳴った",
+      "se": "L.doorCreak",
       "k": "PQ-4:PQ-4-2"
     }, {
       "id": "PQ-4-3",
@@ -137988,7 +138029,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(壁の向こうで、柱時計が鳴りはじめる)",
       "fx": ["se"],
-      "se": "bell",
+      "se": "F.clock-strike",
       "seN": 2,
       "k": "PQ-5:PQ-5-5"
     }, {
@@ -138029,7 +138070,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "きい……",
       "fx": ["se"],
-      "se": "tap",
+      "se": "L.doorCreak",
       "k": "PQ-5:PQ-5-12"
     }, {
       "id": "PQ-5-13",
@@ -138077,7 +138118,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "……ガタン(重い木の落ちる音)",
       "fx": ["se"],
-      "se": "impact",
+      "se": "F.fall-heavy",
       "k": "PQ-6:PQ-6-2"
     }, {
       "id": "PQ-6-3",
@@ -138326,7 +138367,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ドサッ……！",
       "fx": ["se"],
-      "se": "tap",
+      "se": "F.fall-heavy",
       "k": "PQ-9:PQ-9-8"
     }, {
       "id": "PQ-9-9",
@@ -138484,6 +138525,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PQ-12-2",
       "t": "band",
       "x": "足の下の通り道を、誰かが上ってくる。はしごの、きしむ音",
+      "se": "L.doorCreak",
       "k": "PQ-12:PQ-12-2"
     }, {
       "id": "PQ-12-3",
@@ -138552,7 +138594,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……(本当の0時の、鐘)",
       "fx": ["se"],
-      "se": "bell",
+      "se": "F.bell-toll-omen",
       "k": "PQ-13:PQ-13-6"
     }]
   }, {
@@ -138970,6 +139012,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "RW-2-14",
       "t": "band",
       "x": "食堂の入り口で、黒羽が、懐中時計のふたを、ぱちんと閉じた",
+      "se": "S.lock",
       "k": "RW-2:RW-2-14"
     }, {
       "id": "RW-2-15",
@@ -139117,6 +139160,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "RW-4-8",
       "t": "band",
       "x": "それでも、白瀬は、その手を取った。ピアノの音が、ほんの一瞬だけ乱れて、すぐに戻る",
+      "se": "L.loveSoft",
       "k": "RW-4:RW-4-8"
     }, {
       "id": "RW-4-9",
@@ -139217,6 +139261,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "RW-5a-6",
       "t": "band",
       "x": "灰谷は、手袋をしていない手を差し出した。鍵盤の形にくせのついた、長い指だった。白瀬は、その手と灰谷の顔を、何度も見比べた",
+      "se": "L.loveSoft",
       "k": "RW-5a:RW-5a-6"
     }, {
       "id": "RW-5a-7",
@@ -139234,6 +139279,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "RW-5a-9",
       "t": "band",
       "x": "二人は、ホールの真ん中で、ゆっくりと回り始めた。誰も、そのあいだに割って入らなかった",
+      "se": "F.love-shimmer",
       "k": "RW-5a:RW-5a-9"
     }, {
       "id": "RW-5a-10",
@@ -139355,6 +139401,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "R1-2",
       "t": "band",
       "x": "明け方。雪のやんだ窓辺に、仮面が2つ、並べて置いてあった",
+      "se": "F.love-afterglow",
       "k": "END-R1:R1-2"
     }, {
       "id": "R1-3",
@@ -139390,6 +139437,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "R2-2",
       "t": "band",
       "x": "白瀬の歌は、誰の名前も呼ばなかった。それでも、ピアノの音だけは、最後まで、ぴたりと寄り添っていた",
+      "se": "F.love-afterglow",
       "k": "END-R2:R2-2"
     }, {
       "id": "R2-3",
@@ -139826,6 +139874,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "TK-4-5",
       "t": "band",
       "x": "イチーカは、首にかけていた細い鎖をたぐり寄せた。先に、小さな古い鍵がひとつ",
+      "se": "L.keys",
       "k": "TK-4:TK-4-5"
     }, {
       "id": "TK-4-6",
@@ -139852,6 +139901,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "TK-5-1",
       "t": "band",
       "x": "きい、と扉が開く。ほこりの匂いと、木の匂い。カーテンのすきまから、雪の光が細く差していた",
+      "se": "L.doorCreak",
       "k": "TK-5:TK-5-1"
     }, {
       "id": "TK-5-2",
@@ -139920,6 +139970,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "TK-6a-1",
       "t": "band",
       "x": "{name}は、オルゴールのねじを、そっと巻いた。きり、きり、きり",
+      "se": "S.winding",
+      "seN": 2,
       "k": "TK-6a:TK-6a-1"
     }, {
       "id": "TK-6a-2",
@@ -139950,7 +140002,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "カチッ",
       "fx": ["se"],
-      "se": "tap",
+      "se": "S.lock",
       "k": "TK-6a:TK-6a-6"
     }, {
       "id": "TK-6a-7",
@@ -140475,7 +140527,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "キィ……(扉を開ける)",
       "fx": ["se"],
-      "se": "tap",
+      "se": "L.doorCreak",
       "k": "YL-1:YL-1-4"
     }, {
       "id": "YL-1-5",
@@ -140551,7 +140603,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……ボーン……",
       "fx": ["se"],
-      "se": "bell",
+      "se": "F.bell-toll-omen",
       "seN": 3,
       "k": "YL-1:YL-1-12"
     }, {
@@ -140713,8 +140765,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(0時の鐘)",
       "fx": ["se"],
-      "se": "bell",
-      "seN": 2,
+      "se": "F.bell-toll-omen",
       "k": "YL-3:YL-3-4"
     }, {
       "id": "YL-3-5",
@@ -140912,6 +140963,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "YL-5A-4",
       "t": "band",
       "x": "23時47分。鐘は、鳴らなかった。……台所の奥で、ガタン、と重い木の落ちるような音がした",
+      "se": "F.fall-heavy",
       "k": "YL-5A:YL-5A-4"
     }, {
       "id": "YL-5A-5",
@@ -140997,7 +141049,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……(0時の鐘)",
       "fx": ["se"],
-      "se": "bell",
+      "se": "F.bell-toll-omen",
       "k": "YL-5B:YL-5B-3"
     }, {
       "id": "YL-5B-4",
@@ -141086,11 +141138,13 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "YL-5C-5",
       "t": "band",
       "x": "かわりに、体の中で、鐘が鳴った。ボーン、と。骨の奥まで、冷たく響いた",
+      "se": "L.bellToll",
       "k": "YL-5C:YL-5C-5"
     }, {
       "id": "YL-5C-6",
       "t": "band",
       "x": "ホールが、遠くなる。台所の奥で、ガタン、と重い音がした。それが、ガラスの向こうの、最後の音だった",
+      "se": "F.fall-heavy",
       "k": "YL-5C:YL-5C-6"
     }, {
       "id": "YL-5C-7",
@@ -141168,6 +141222,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "Y2-4",
       "t": "band",
       "x": "——鐘は、今夜も鳴る。戻ってこない人のために",
+      "se": "F.bell-toll-omen",
       "k": "END-Y2:Y2-4"
     }],
     "ending": {
@@ -141272,6 +141327,931 @@ const XMAS_NOVEL_SCRIPT = {
     "frame": "far",
     "outside": true
   }]
+};
+(function (root) {
+  'use strict';
+  const cache = new WeakMap();
+  const store = ctx => {
+    let c = cache.get(ctx);
+    if (!c) {
+      c = {};
+      cache.set(ctx, c);
+    }
+    return c;
+  };
+  const rand = seed => () => {
+    seed = seed * 1664525 + 1013904223 >>> 0;
+    return seed / 4294967296;
+  };
+  const noiseBuf = ctx => {
+    const c = store(ctx);
+    if (c.noise) return c.noise;
+    const n = ctx.sampleRate * 2,
+      b = ctx.createBuffer(1, n, ctx.sampleRate),
+      d = b.getChannelData(0),
+      r = rand(12345);
+    for (let i = 0; i < n; i++) d[i] = r() * 2 - 1;
+    return c.noise = b;
+  };
+  const pinkBuf = ctx => {
+    const c = store(ctx);
+    if (c.pink) return c.pink;
+    const n = ctx.sampleRate * 4,
+      b = ctx.createBuffer(1, n, ctx.sampleRate),
+      d = b.getChannelData(0),
+      r = rand(777);
+    let b0 = 0,
+      b1 = 0,
+      b2 = 0,
+      b3 = 0,
+      b4 = 0,
+      b5 = 0,
+      b6 = 0;
+    for (let i = 0; i < n; i++) {
+      const w = r() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179;
+      b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.969 * b2 + w * 0.153852;
+      b3 = 0.8665 * b3 + w * 0.3104856;
+      b4 = 0.55 * b4 + w * 0.5329522;
+      b5 = -0.7616 * b5 - w * 0.016898;
+      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+      b6 = w * 0.115926;
+    }
+    return c.pink = b;
+  };
+  const reverbOf = (ctx, sec) => {
+    const c = store(ctx),
+      k = 'rv' + sec;
+    if (c[k]) return c[k];
+    const n = Math.floor(ctx.sampleRate * sec),
+      b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch),
+        r = rand(99 + ch);
+      for (let i = 0; i < n; i++) d[i] = (r() * 2 - 1) * Math.exp(-6.9 * i / n);
+    }
+    const cv = ctx.createConvolver();
+    cv.buffer = b;
+    return c[k] = cv;
+  };
+  const withReverb = (ctx, out, sec, wet) => {
+    const inp = ctx.createGain(),
+      dry = ctx.createGain(),
+      w = ctx.createGain(),
+      cv = ctx.createConvolver();
+    cv.buffer = reverbOf(ctx, sec).buffer;
+    dry.gain.value = 1 - wet * 0.5;
+    w.gain.value = wet;
+    inp.connect(dry).connect(out);
+    inp.connect(cv).connect(w).connect(out);
+    return inp;
+  };
+  const gainNode = (ctx, out, v) => {
+    const g = ctx.createGain();
+    g.gain.value = v;
+    g.connect(out);
+    return g;
+  };
+  const filter = (ctx, out, type, f, q) => {
+    const x = ctx.createBiquadFilter();
+    x.type = type;
+    x.frequency.value = f;
+    if (q != null) x.Q.value = q;
+    x.connect(out);
+    return x;
+  };
+  const noiseHit = (ctx, out, t, o) => {
+    const s = ctx.createBufferSource();
+    s.buffer = o.pink ? pinkBuf(ctx) : noiseBuf(ctx);
+    const g = ctx.createGain(),
+      f = filter(ctx, g, o.type || 'bandpass', o.f || 1000, o.q == null ? 1 : o.q);
+    g.connect(out);
+    const a = o.attack || 0.002,
+      d = o.dur || 0.05;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(o.peak || 0.5, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    if (o.sweep) {
+      f.frequency.setValueAtTime(o.f, t);
+      f.frequency.exponentialRampToValueAtTime(o.sweep, t + a + d);
+    }
+    s.connect(f);
+    s.start(t, (o.offset || 0) % 1.5);
+    s.stop(t + a + d + 0.05);
+    return t + a + d;
+  };
+  const tone = (ctx, out, t, o) => {
+    const osc = ctx.createOscillator(),
+      g = ctx.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(o.f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide || o.dur || 0.1));
+    if (o.detune) osc.detune.value = o.detune;
+    const a = o.attack || 0.003,
+      d = o.dur || 0.2;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(o.peak || 0.3, t + a);
+    if (o.hold) g.gain.setValueAtTime(o.peak || 0.3, t + a + o.hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + (o.hold || 0) + d);
+    osc.connect(g).connect(out);
+    osc.start(t);
+    osc.stop(t + a + (o.hold || 0) + d + 0.05);
+    return t + a + (o.hold || 0) + d;
+  };
+  const looper = (ctx, master, stoppers) => {
+    let stopped = false;
+    return {
+      dur: Infinity,
+      stop: (fade = 0.4) => {
+        if (stopped) return;
+        stopped = true;
+        const t = ctx.currentTime;
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(master.gain.value, t);
+        master.gain.linearRampToValueAtTime(0, t + fade);
+        setTimeout(() => stoppers.forEach(f => {
+          try {
+            f();
+          } catch (e) {}
+        }), (fade + 0.1) * 1000);
+      }
+    };
+  };
+  const S = {};
+  S.knock = (ctx, out, o = {}) => {
+    const n = o.count || 3,
+      t0 = ctx.currentTime + 0.02,
+      r = rand(31);
+    const bus = withReverb(ctx, out, 0.6, 0.25);
+    let t = t0;
+    for (let i = 0; i < n; i++) {
+      const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
+      tone(ctx, bus, t, {
+        f: 150,
+        to: 95,
+        glide: 0.06,
+        dur: 0.09,
+        peak: 0.55 * v
+      });
+      tone(ctx, bus, t, {
+        f: 420,
+        to: 300,
+        glide: 0.03,
+        dur: 0.04,
+        peak: 0.25 * v,
+        type: 'triangle'
+      });
+      noiseHit(ctx, bus, t, {
+        f: 900,
+        q: 1.2,
+        dur: 0.035,
+        peak: 0.45 * v,
+        offset: i * 0.3
+      });
+      t += 0.19 + r() * 0.05;
+    }
+    return {
+      dur: t - t0 + 0.6
+    };
+  };
+  S.stepWood = (ctx, out, o = {}) => {
+    const n = o.count || 4,
+      every = o.every || 0.55,
+      t0 = ctx.currentTime + 0.02,
+      r = rand(52);
+    const bus = withReverb(ctx, out, 0.9, 0.2);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every + r() * 0.04,
+        v = i % 2 ? 0.8 : 1;
+      tone(ctx, bus, t, {
+        f: 110,
+        to: 70,
+        glide: 0.05,
+        dur: 0.08,
+        peak: 0.5 * v
+      });
+      noiseHit(ctx, bus, t + 0.005, {
+        f: 650,
+        q: 0.9,
+        dur: 0.05,
+        peak: 0.25 * v,
+        offset: i * 0.21
+      });
+      noiseHit(ctx, bus, t + 0.06, {
+        f: 1800,
+        q: 1.5,
+        dur: 0.03,
+        peak: 0.08 * v,
+        offset: i * 0.37
+      });
+      if (o.creak !== false && i === 1) creak(ctx, bus, t + 0.04, {
+        len: 0.28,
+        from: 38,
+        to: 24,
+        peak: 0.08,
+        body: 900
+      });
+    }
+    return {
+      dur: n * every + 0.6
+    };
+  };
+  S.stepSnow = (ctx, out, o = {}) => {
+    const n = o.count || 4,
+      every = o.every || 0.6,
+      t0 = ctx.currentTime + 0.02,
+      r = rand(77);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every + r() * 0.05;
+      for (let k = 0; k < 26; k++) {
+        const tk = t + Math.pow(r(), 0.8) * 0.16;
+        noiseHit(ctx, out, tk, {
+          f: 1500 + r() * 3500,
+          q: 3 + r() * 4,
+          dur: 0.008 + r() * 0.012,
+          peak: 0.35 + r() * 0.45,
+          offset: r()
+        });
+      }
+      noiseHit(ctx, out, t, {
+        f: 300,
+        q: 0.7,
+        dur: 0.12,
+        peak: 0.8,
+        pink: true,
+        attack: 0.02
+      });
+    }
+    return {
+      dur: n * every + 0.3
+    };
+  };
+  S.heartbeat = (ctx, out, o = {}) => {
+    const bpm = o.bpm || 66,
+      gap = 60 / bpm,
+      master = gainNode(ctx, out, 1);
+    const lp = filter(ctx, master, 'lowpass', 260, 0.7);
+    const beat = (t, v) => {
+      tone(ctx, lp, t, {
+        f: 62,
+        to: 40,
+        glide: 0.1,
+        dur: 0.14,
+        peak: 0.7 * v,
+        attack: 0.008
+      });
+      tone(ctx, lp, t + 0.27, {
+        f: 70,
+        to: 46,
+        glide: 0.08,
+        dur: 0.11,
+        peak: 0.47 * v,
+        attack: 0.006
+      });
+    };
+    if (o.beats !== 0) {
+      const n = o.beats || 6,
+        t0 = ctx.currentTime + 0.02;
+      for (let i = 0; i < n; i++) beat(t0 + i * gap, 1);
+      return {
+        dur: n * gap + 0.4
+      };
+    }
+    let next = ctx.currentTime + 0.05;
+    const timer = setInterval(() => {
+      while (next < ctx.currentTime + 0.3) {
+        beat(next, 1);
+        next += gap;
+      }
+    }, 100);
+    return looper(ctx, master, [() => clearInterval(timer)]);
+  };
+  S.breath = (ctx, out, o = {}) => {
+    const n = o.count || 2,
+      inS = o.fast ? 0.35 : 0.9,
+      exS = o.fast ? 0.45 : 1.3,
+      t0 = ctx.currentTime + 0.02;
+    let t = t0;
+    for (let i = 0; i < n; i++) {
+      noiseHit(ctx, out, t, {
+        pink: true,
+        f: 1100,
+        sweep: 1600,
+        q: 0.9,
+        attack: inS * 0.7,
+        dur: inS * 0.4,
+        peak: 1.4
+      });
+      t += inS + 0.08;
+      noiseHit(ctx, out, t, {
+        pink: true,
+        f: 800,
+        sweep: 450,
+        q: 0.8,
+        attack: exS * 0.25,
+        dur: exS * 0.8,
+        peak: 1.6
+      });
+      t += exS + (o.fast ? 0.05 : 0.35);
+    }
+    return {
+      dur: t - t0
+    };
+  };
+  S.drone = (ctx, out, o = {}) => {
+    const f0 = o.f || 55,
+      t = ctx.currentTime + 0.02,
+      master = gainNode(ctx, out, 0);
+    const lp = filter(ctx, master, 'lowpass', 320, 2);
+    const lfo = ctx.createOscillator(),
+      lfoG = ctx.createGain();
+    lfo.frequency.value = 0.13;
+    lfoG.gain.value = 140;
+    lfo.connect(lfoG).connect(lp.frequency);
+    lfo.start(t);
+    const oscs = [[f0, 0], [f0, 9], [f0 * 1.5, -6], [f0 * 0.5, 0]].map(([f, d], i) => {
+      const x = ctx.createOscillator(),
+        g = ctx.createGain();
+      x.type = i === 3 ? 'sine' : 'sawtooth';
+      x.frequency.value = f;
+      x.detune.value = d;
+      g.gain.value = i === 3 ? 0.35 : 0.12;
+      x.connect(g).connect(lp);
+      x.start(t);
+      return x;
+    });
+    const stopAll = [() => {
+      oscs.forEach(x => x.stop());
+      lfo.stop();
+    }];
+    master.gain.setValueAtTime(0, t);
+    master.gain.linearRampToValueAtTime(0.7, t + 2.0);
+    if (o.sec !== 0) {
+      const sec = o.sec || 8;
+      master.gain.setValueAtTime(0.7, t + sec - 2.5);
+      master.gain.linearRampToValueAtTime(0, t + sec);
+      oscs.forEach(x => x.stop(t + sec + 0.1));
+      lfo.stop(t + sec + 0.1);
+      return {
+        dur: sec
+      };
+    }
+    return looper(ctx, master, stopAll);
+  };
+  S.pendulum = (ctx, out, o = {}) => {
+    const every = o.every || 0.5,
+      master = gainNode(ctx, out, 1),
+      bus = withReverb(ctx, master, 1.2, 0.35);
+    let i = 0;
+    const tick = (t, hi) => {
+      noiseHit(ctx, bus, t, {
+        f: hi ? 3400 : 2700,
+        q: 6,
+        dur: 0.018,
+        peak: 1.2
+      });
+      tone(ctx, bus, t, {
+        f: hi ? 1250 : 940,
+        dur: 0.05,
+        peak: 0.25,
+        type: 'triangle'
+      });
+      tone(ctx, bus, t, {
+        f: hi ? 210 : 180,
+        dur: 0.06,
+        peak: 0.25
+      });
+    };
+    if (o.beats) {
+      const t0 = ctx.currentTime + 0.02;
+      for (let k = 0; k < o.beats; k++) tick(t0 + k * every, k % 2 === 0);
+      return {
+        dur: o.beats * every + 1.2
+      };
+    }
+    let next = ctx.currentTime + 0.05;
+    const timer = setInterval(() => {
+      while (next < ctx.currentTime + 0.3) {
+        tick(next, i++ % 2 === 0);
+        next += every;
+      }
+    }, 100);
+    return looper(ctx, master, [() => clearInterval(timer)]);
+  };
+  S.wind = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02,
+      master = gainNode(ctx, out, 0),
+      r = rand(5);
+    const mk = (f, q, v) => {
+      const s = ctx.createBufferSource();
+      s.buffer = pinkBuf(ctx);
+      s.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = f;
+      bp.Q.value = q;
+      const g = ctx.createGain();
+      g.gain.value = v;
+      s.connect(bp).connect(g).connect(master);
+      s.start(t, r() * 3);
+      return {
+        s,
+        bp,
+        g,
+        f
+      };
+    };
+    const layers = [mk(o.strong ? 500 : 380, 0.8, 0.9), mk(o.strong ? 1300 : 900, 6, 0.35), mk(2200, 10, o.strong ? 0.18 : 0.08)];
+    let wob = t;
+    const sched = () => {
+      while (wob < ctx.currentTime + 1.2) {
+        const k = 0.35 + r() * 0.65;
+        layers.forEach((L, j) => {
+          L.bp.frequency.linearRampToValueAtTime(L.f * (0.7 + k * 0.7 + j * 0.05 * r()), wob + 0.8);
+          L.g.gain.linearRampToValueAtTime((j === 0 ? 0.9 : j === 1 ? 0.35 : 0.12) * k, wob + 0.8);
+        });
+        wob += 0.8;
+      }
+    };
+    sched();
+    const timer = setInterval(sched, 300);
+    const level = o.strong ? 2.6 : 1.8;
+    master.gain.setValueAtTime(0, t);
+    master.gain.linearRampToValueAtTime(level, t + 1.5);
+    const stops = [() => clearInterval(timer), () => layers.forEach(L => L.s.stop())];
+    if (o.sec !== 0) {
+      const sec = o.sec || 6;
+      master.gain.setValueAtTime(level, t + sec - 1.5);
+      master.gain.linearRampToValueAtTime(0, t + sec);
+      setTimeout(() => stops.forEach(f => f()), (sec + 0.2) * 1000);
+      return {
+        dur: sec
+      };
+    }
+    return looper(ctx, master, stops);
+  };
+  S.keys = (ctx, out, o = {}) => {
+    const t0 = ctx.currentTime + 0.02,
+      r = rand(404),
+      n = (o.shake || 1) * 7;
+    const bus = withReverb(ctx, out, 0.5, 0.2);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + Math.floor(i / 7) * 0.35 + r() * 0.3,
+        f = 2300 + r() * 1800;
+      [1, 1.62, 2.41].forEach((m, j) => tone(ctx, bus, t, {
+        f: f * m,
+        dur: 0.08 + r() * 0.12,
+        peak: (0.07 + r() * 0.05) / (j + 1)
+      }));
+      noiseHit(ctx, bus, t, {
+        type: 'highpass',
+        f: 5000,
+        dur: 0.01,
+        peak: 0.12,
+        offset: r()
+      });
+    }
+    return {
+      dur: (o.shake || 1) * 0.35 + 0.6
+    };
+  };
+  S.lockTurn = (ctx, out) => {
+    const t = ctx.currentTime + 0.02,
+      bus = withReverb(ctx, out, 0.5, 0.2);
+    const click = (tt, f, v) => {
+      noiseHit(ctx, bus, tt, {
+        type: 'highpass',
+        f: 2500,
+        dur: 0.006,
+        peak: 0.5 * v
+      });
+      tone(ctx, bus, tt, {
+        f,
+        dur: 0.05,
+        peak: 0.12 * v,
+        type: 'triangle'
+      });
+    };
+    click(t, 2100, 0.6);
+    click(t + 0.09, 1900, 0.5);
+    noiseHit(ctx, bus, t + 0.1, {
+      f: 3000,
+      q: 2,
+      dur: 0.18,
+      peak: 0.08,
+      attack: 0.05
+    });
+    click(t + 0.34, 1300, 1);
+    tone(ctx, bus, t + 0.34, {
+      f: 160,
+      to: 110,
+      dur: 0.1,
+      peak: 0.4
+    });
+    return {
+      dur: 1.0
+    };
+  };
+  S.typewriter = (ctx, out, o = {}) => {
+    const n = o.chars || 14,
+      t0 = ctx.currentTime + 0.02,
+      r = rand(88),
+      bus = withReverb(ctx, out, 0.4, 0.15);
+    let t = t0;
+    for (let i = 0; i < n; i++) {
+      const v = 0.7 + r() * 0.3;
+      noiseHit(ctx, bus, t, {
+        type: 'highpass',
+        f: 1800,
+        dur: 0.012,
+        peak: 0.45 * v,
+        offset: r()
+      });
+      tone(ctx, bus, t, {
+        f: 380 + r() * 60,
+        to: 250,
+        dur: 0.035,
+        peak: 0.25 * v,
+        type: 'square'
+      });
+      tone(ctx, bus, t + 0.012, {
+        f: 140,
+        dur: 0.04,
+        peak: 0.25 * v
+      });
+      t += 0.075 + r() * 0.09 + (r() < 0.15 ? 0.15 : 0);
+    }
+    if (o.bell !== false) {
+      t += 0.12;
+      tone(ctx, bus, t, {
+        f: 2093,
+        dur: 1.2,
+        peak: 0.22
+      });
+      tone(ctx, bus, t, {
+        f: 5274,
+        dur: 0.5,
+        peak: 0.05
+      });
+      noiseHit(ctx, bus, t + 0.25, {
+        f: 900,
+        sweep: 2600,
+        q: 2,
+        attack: 0.03,
+        dur: 0.38,
+        peak: 0.12
+      });
+      t += 0.8;
+    }
+    return {
+      dur: t - t0 + 0.4
+    };
+  };
+  S.stamp = (ctx, out) => {
+    const t = ctx.currentTime + 0.02,
+      bus = withReverb(ctx, out, 0.5, 0.15);
+    tone(ctx, bus, t, {
+      f: 120,
+      to: 60,
+      glide: 0.08,
+      dur: 0.12,
+      peak: 0.8
+    });
+    noiseHit(ctx, bus, t, {
+      f: 1100,
+      q: 0.8,
+      dur: 0.05,
+      peak: 0.4
+    });
+    noiseHit(ctx, bus, t + 0.22, {
+      f: 2400,
+      q: 2,
+      dur: 0.02,
+      peak: 0.08
+    });
+    return {
+      dur: 0.8
+    };
+  };
+  S.pageTurn = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02,
+      r = rand(o.seed || 9);
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf(ctx);
+    const bp = ctx.createBiquadFilter(),
+      g = ctx.createGain();
+    bp.type = 'bandpass';
+    bp.Q.value = 0.8;
+    s.connect(bp).connect(g).connect(out);
+    bp.frequency.setValueAtTime(1300, t);
+    bp.frequency.exponentialRampToValueAtTime(4800, t + 0.32);
+    g.gain.setValueAtTime(0.0001, t);
+    for (let k = 0; k < 9; k++) g.gain.linearRampToValueAtTime(0.12 + r() * 0.3, t + 0.04 + k * 0.035);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    s.start(t, r());
+    s.stop(t + 0.5);
+    noiseHit(ctx, out, t + 0.42, {
+      f: 600,
+      q: 0.7,
+      dur: 0.06,
+      peak: 0.12,
+      pink: true
+    });
+    return {
+      dur: 0.6
+    };
+  };
+  S.decide = (ctx, out) => {
+    const t = ctx.currentTime + 0.02,
+      bus = withReverb(ctx, out, 0.8, 0.2);
+    tone(ctx, bus, t, {
+      f: 988,
+      dur: 0.12,
+      peak: 0.25,
+      type: 'triangle'
+    });
+    tone(ctx, bus, t + 0.07, {
+      f: 1480,
+      dur: 0.25,
+      peak: 0.25,
+      type: 'triangle'
+    });
+    tone(ctx, bus, t + 0.07, {
+      f: 2960,
+      dur: 0.15,
+      peak: 0.04
+    });
+    return {
+      dur: 0.8
+    };
+  };
+  S.cancel = (ctx, out) => {
+    const t = ctx.currentTime + 0.02,
+      lp = filter(ctx, out, 'lowpass', 2200, 0.7);
+    tone(ctx, lp, t, {
+      f: 740,
+      dur: 0.09,
+      peak: 0.22,
+      type: 'triangle'
+    });
+    tone(ctx, lp, t + 0.08, {
+      f: 494,
+      to: 440,
+      dur: 0.18,
+      peak: 0.2,
+      type: 'triangle'
+    });
+    return {
+      dur: 0.4
+    };
+  };
+  S.unlock = (ctx, out) => {
+    const t = ctx.currentTime + 0.02,
+      bus = withReverb(ctx, out, 2.2, 0.4);
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      tone(ctx, bus, t + i * 0.07, {
+        f,
+        dur: 0.6,
+        peak: 0.16,
+        type: 'triangle'
+      });
+      tone(ctx, bus, t + i * 0.07, {
+        f: f * 2,
+        dur: 0.3,
+        peak: 0.04
+      });
+    });
+    tone(ctx, bus, t + 0.38, {
+      f: 2093,
+      dur: 1.3,
+      peak: 0.12
+    });
+    noiseHit(ctx, bus, t + 0.3, {
+      type: 'highpass',
+      f: 7000,
+      attack: 0.1,
+      dur: 0.6,
+      peak: 0.06
+    });
+    return {
+      dur: 2.6
+    };
+  };
+  S.loveSoft = (ctx, out) => {
+    const t = ctx.currentTime + 0.02,
+      bus = withReverb(ctx, out, 3, 0.55);
+    [349.23, 440, 523.25, 659.25, 880].forEach((f, i) => {
+      const tt = t + i * 0.12;
+      tone(ctx, bus, tt, {
+        f,
+        dur: 1.8,
+        peak: 0.13,
+        attack: 0.02
+      });
+      tone(ctx, bus, tt, {
+        f: f * 3,
+        dur: 0.6,
+        peak: 0.02
+      });
+    });
+    return {
+      dur: 4.2
+    };
+  };
+  S.bellToll = (ctx, out, o = {}) => {
+    const f0 = o.f || 98,
+      t = ctx.currentTime + 0.02,
+      bus = withReverb(ctx, out, 4, 0.45);
+    const lp = filter(ctx, bus, 'lowpass', 3000, 0.7);
+    [[0.5, 0.35, 7], [1, 0.3, 5], [1.19, 0.18, 3.5], [1.5, 0.12, 3], [2, 0.12, 2.6], [2.52, 0.06, 1.8], [3.01, 0.05, 1.4], [4.1, 0.03, 1]].forEach(([m, v, d]) => tone(ctx, lp, t, {
+      f: f0 * m,
+      dur: d,
+      peak: v,
+      attack: 0.004,
+      detune: m * 7 % 5 - 2
+    }));
+    noiseHit(ctx, lp, t, {
+      f: 1800,
+      q: 1,
+      dur: 0.05,
+      peak: 0.25
+    });
+    return {
+      dur: 7.5
+    };
+  };
+  const creak = (ctx, out, t, o) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    const f = o.from,
+      to = o.to,
+      len = o.len,
+      r = rand(17);
+    osc.frequency.setValueAtTime(f, t);
+    for (let k = 1; k <= 12; k++) osc.frequency.linearRampToValueAtTime((f + (to - f) * (k / 12)) * (0.85 + r() * 0.3), t + len * k / 12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(o.peak, t + 0.05);
+    g.gain.setValueAtTime(o.peak, t + len * 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    const b1 = filter(ctx, out, 'bandpass', o.body || 700, 7),
+      b2 = filter(ctx, out, 'bandpass', (o.body || 700) * 2.3, 9);
+    osc.connect(g);
+    g.connect(b1);
+    g.connect(b2);
+    osc.start(t);
+    osc.stop(t + len + 0.05);
+  };
+  S.doorCreak = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02,
+      len = o.len || 1.6,
+      bus = withReverb(ctx, out, 1.4, 0.3);
+    creak(ctx, bus, t, {
+      len,
+      from: o.high ? 70 : 45,
+      to: o.high ? 120 : 75,
+      peak: 0.55,
+      body: o.high ? 1100 : 650
+    });
+    creak(ctx, bus, t + len * 0.35, {
+      len: len * 0.5,
+      from: 90,
+      to: 60,
+      peak: 0.25,
+      body: 1500
+    });
+    return {
+      dur: len + 1.4
+    };
+  };
+  const LIST = [['knock', 'ノック「コン、コン、コン」', '事件簿: 部屋を訪ねる・夜中の訪問者。ほかのモード: 助手の部屋に入る', {
+    count: 3
+  }], ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', {
+    count: 4
+  }], ['stepSnow', '雪を踏む足音', '事件簿: 雪の庭・足跡を調べる', {
+    count: 4
+  }], ['heartbeat', '心臓の音「ドクン」', '事件簿: 緊張・推理の問いの直前(beats:0 で止めるまで続く)', {
+    beats: 6
+  }], ['breath', '息づかい', '事件簿: 隠れている・おびえる(fast:true で早い息)', {
+    count: 2
+  }], ['drone', '低いうなり', '事件簿: 不穏な場面の下敷き(sec:0 で止めるまで続く)', {
+    sec: 8
+  }], ['pendulum', '振り子時計「チク・タク」', '事件簿: 選択肢を待つ間・広間(止めるまで続く)', {
+    beats: 8
+  }], ['wind', '風「ヒュウゥ」', '事件簿: 外の風・吹雪(strong:true)。止めるまで続けるには sec:0', {
+    sec: 6
+  }], ['keys', '鍵束「チャリ」', '事件簿: 鍵を見つける・管理人が来る', {}], ['lockTurn', '鍵を回す「カチャ……ガチャン」', '事件簿: 扉を開ける・閉じこめられる', {}], ['typewriter', 'タイプライター「カタカタ……チーン」', '事件簿: 調書・手紙を打つ・章の題名', {
+    chars: 14
+  }], ['stamp', '判子を押す「ポン」', '事件簿: 証拠を確定・解決の印。ほかのモード: ミッション達成の判', {}], ['pageTurn', 'ページをめくる「パラッ」', '事件簿: 手帳・日記を読む。ほかのモード: ヘルプ・図鑑', {}], ['decide', '決定「ピコン」', 'どのモードでも: 決める・選ぶ', {}], ['cancel', '取り消し「ポゥ」', 'どのモードでも: やめる・戻る', {}], ['unlock', '解放「キラララン」', 'どのモードでも: 新しい章・物・機能がひらく', {}], ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}], ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}], ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}]];
+  root.MH_SE_SYNTH = {
+    list: LIST.map(([id, name, scene, demo]) => ({
+      id,
+      name,
+      scene,
+      demo
+    })),
+    play: (id, ctx, out, opts) => {
+      const f = S[id];
+      if (!f) throw new Error('MH_SE_SYNTH: 知らない音 ' + id);
+      return f(ctx, out || ctx.destination, opts || {}) || {
+        dur: 0
+      };
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+const XMAS_NOVEL_LIB_SYNTH = Object.freeze({
+  knock: n => ({
+    count: n || 3
+  }),
+  stepWood: n => ({
+    count: n > 1 ? n * 2 : 4
+  }),
+  stepSnow: n => ({
+    count: n > 1 ? n * 2 : 4
+  }),
+  heartbeat: n => ({
+    beats: n > 1 ? n * 2 : 4
+  }),
+  breath: n => ({
+    count: n || 1
+  }),
+  drone: () => ({
+    sec: 6
+  }),
+  pendulum: n => ({
+    beats: n > 1 ? n * 4 : 6
+  }),
+  wind: n => ({
+    sec: 5,
+    strong: n >= 2
+  }),
+  typewriter: () => ({
+    chars: 14
+  })
+});
+const XMAS_NOVEL_LIB_FILE_GAP = 1700;
+const xmasNovelLibFile = id => `audio/se-xmas-${id}.mp3`;
+let xmasNovelLibTimers = [];
+let xmasNovelLibHandles = [];
+const xmasNovelLibCancel = () => {
+  xmasNovelLibTimers.forEach(t => clearTimeout(t));
+  xmasNovelLibTimers = [];
+};
+const xmasNovelLibStopAll = () => {
+  xmasNovelLibCancel();
+  const hs = xmasNovelLibHandles;
+  xmasNovelLibHandles = [];
+  hs.forEach(h => {
+    try {
+      if (h && typeof h.stop === 'function') h.stop(0.25);
+    } catch (e) {}
+  });
+};
+const xmasNovelLibKeep = h => {
+  if (h) {
+    xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h];
+  }
+};
+const xmasNovelLibPlay = (kind, n, vol) => {
+  try {
+    if (typeof Audio_ === 'undefined' || !Audio_) return;
+    const id = String(kind || '').slice(2);
+    if (/^F\./.test(kind)) {
+      const play = typeof Audio_.fgPlaySeFile === 'function' ? Audio_.fgPlaySeFile : Audio_.playSeFile;
+      if (typeof play !== 'function') return;
+      const file = id === 'bell-toll-omen' && n >= 3 ? 'bell-toll-omen-x3' : id;
+      const times = id === 'clock-strike' ? Math.max(1, Math.min(3, n || 1)) : 1;
+      for (let i = 0; i < times; i += 1) {
+        const go = () => {
+          Promise.resolve(play(xmasNovelLibFile(file))).then(xmasNovelLibKeep).catch(() => {});
+        };
+        if (i === 0) go();else xmasNovelLibTimers.push(setTimeout(go, i * XMAS_NOVEL_LIB_FILE_GAP));
+      }
+      return;
+    }
+    if (/^L\./.test(kind) && typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      const opts = XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {};
+      Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then(o => {
+        if (!o || !o.ctx || !o.out) return;
+        let out = o.out;
+        if (Number.isFinite(vol) && vol >= 0 && vol < 1) {
+          const g = o.ctx.createGain();
+          g.gain.value = vol;
+          g.connect(o.out);
+          out = g;
+        }
+        xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
+      }).catch(() => {});
+    }
+  } catch (e) {}
+};
+let xmasNovelPageAt = 0;
+const xmasNovelPageSe = () => {
+  const now = Date.now();
+  if (now - xmasNovelPageAt < 120) return;
+  xmasNovelPageAt = now;
+  xmasNovelLibPlay('L.pageTurn', 0, 0.35);
 };
 const XMAS_NOVEL_CSS = `
 .mh-nv { position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
@@ -143357,6 +144337,7 @@ let xmasNovelSeLast = {
 const xmasNovelSeStop = () => {
   xmasNovelSeTimers.forEach(t => clearTimeout(t));
   xmasNovelSeTimers = [];
+  if (typeof xmasNovelLibCancel === 'function') xmasNovelLibCancel();
 };
 const xmasNovelSeFn = name => {
   try {
@@ -143386,7 +144367,11 @@ let xmasNovelSeQuiet = false;
 const xmasNovelRowSe = (kindIn, times, row) => {
   xmasNovelSeStop();
   if (xmasNovelSeQuiet) return;
-  const kind = xmasNovelSeKindOf(kindIn, row);
+  if (/^[LF]\./.test(String(kindIn))) {
+    xmasNovelLibPlay(kindIn, Number(times) || 0);
+    return;
+  }
+  const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) {
     xmasNovelSe(kind);
@@ -144309,6 +145294,7 @@ const XmasNovelScreen = ({
     return () => {
       alive = false;
       xmasNovelSeStop();
+      xmasNovelLibStopAll();
       if (storeTimer.current) clearTimeout(storeTimer.current);
     };
   }, []);
@@ -144341,7 +145327,10 @@ const XmasNovelScreen = ({
   };
   useEffect(() => {
     xmasNovelSeQuiet = !!skip;
-    if (skip) xmasNovelSeStop();
+    if (skip) {
+      xmasNovelSeStop();
+      xmasNovelLibStopAll();
+    }
   }, [skip]);
   const ambSceneId = st && st.scene ? st.scene.id : '';
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
@@ -144709,6 +145698,10 @@ const XmasNovelScreen = ({
       return;
     }
     goNext();
+  };
+  const tapAdvance = () => {
+    if (!card && !sheet && row && !typing && row.t !== 'q' && !(saveRef.current && saveRef.current.auto) && !skip) xmasNovelPageSe();
+    advance();
   };
   const goNext = () => {
     if (sheet || !row) return;
@@ -145198,7 +146191,7 @@ const XmasNovelScreen = ({
   }, React.createElement("div", {
     ref: stageRef,
     className: "mh-nv-stage",
-    onClick: advance
+    onClick: tapAdvance
   }, React.createElement("div", {
     className: `mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`,
     key: bgName || (scene ? scene.id : 'bg'),
