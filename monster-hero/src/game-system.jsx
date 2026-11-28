@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5d68ee0a81171ac0
+// generated-sha256: a414bce84adfd131
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -74862,7 +74862,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 ) : null; })}
                 {/* 真エンドを初めて見た時だけ、一言の予告(r1126-115 追記12②)。答えや仕掛けは書かない */}
                 {!card.replay && card.fresh && card.ending.id === 'END-G' && <div className="mh-nv-serif mh-nv-teaser mt-4 text-[13px]" data-xmas-novel-teaser style={JA_LABEL_STYLE}>{jaWrap('……もう一度読むと、あの夜が、違って見えるかもしれない')}</div>}
-                {!card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some((c) => c.past) && <div className="mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black" data-xmas-novel-past-open style={JA_LABEL_STYLE}>{jaWrap('過去編「12年前の聖夜」が、「章から」で読めるようになりました')}</div>}
+                {!card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some((c) => c.past) && <div className="mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black" data-xmas-novel-past-open style={JA_LABEL_STYLE}>{jaWrap('過去編「12年前の聖夜」が、「しおりから」で読めるようになりました')}</div>}
                 <div className="mt-5 space-y-2">
                   {card.retry && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-retry onClick={() => { setCard(null); start(saveRef.current.cur); }}>{card.ending && card.ending.kind === 'forced' ? '選択の直前からやり直す' : '選び直す'}</button>}
                   {card.replay
