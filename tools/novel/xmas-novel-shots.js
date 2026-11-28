@@ -11,6 +11,7 @@
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-062   足した選択肢とエンド(r1126-062)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-077   眠りのドラ(r1126-077)のルートを縦と横で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-108   分かれ道とエンド 第1弾(r1126-108)の組を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115j  第1章 A1 のほかの助手の道(r1126-115 追記16)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-117   ふりがな(r1126-117)の組を縦・横・横小で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115fx 読む画面の演出(紙・文字の出方・動きの途中)の組を撮る
 'use strict';
@@ -300,6 +301,8 @@ const SHOTS_115TK = [
   { name: '78-t1-title', row: 'T1-2', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'END-T1 最後の一音(ツリーの星)' },
   { name: '79-t2', row: 'TK-6b-5', side: 2, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'TK-6b 宝の缶(END-T2 へ)' },
   { name: '80-out', row: 'OUT-TK-1', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'OUT-TK 画面の前で' },
+  { name: '81-tk3-10', row: 'TK-3-10', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'TK-3 宝の地図の1行目(折り返し・r1126-115 追記7④)' },
+  { name: '82-tk3-11', row: 'TK-3-11', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'TK-3 宝の地図の2行目(折り返し・r1126-115 追記7④)' },
 ];
 // r1126-115 視点の編 みゅあの編
 const SHOTS_115PM = [
@@ -390,7 +393,20 @@ const SHOTS_115FX = [
   { name: 'm06-pageturn', row: 'PM-2-1', side: 1, endings: G, wait: 60, label: '動きの途中 場面の頭で頁がめくれる' },
   { name: 'm07-mono-ink', row: 'PM-1-7', side: 1, endings: G, wait: 260, label: '動きの途中 独白の字がにじむ' },
 ];
-const LIST_ALL = process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
+
+// r1126-115 追記16 第1章 A1 に、ほかの助手の推理を手伝う道(みゅあ・きき・えるびん)。選択肢が増えた A1(はじめて 5つ・全部開くと 8つ)と各道
+const SHOTS_115J = [
+  { name: '81-a1-first', row: 'A1', side: 0, label: 'はじめての A1(5つ)' },
+  { name: '82-a1-all', row: 'A1', side: 0, endings: W_SEEN, label: '全部開いた A1(8つ)' },
+  { name: '83-jm', row: '1-JM1-10', side: 0, label: 'みゅあの道 台所の聞きこみ' },
+  { name: '84-jm2', row: '1-JM2-4', side: 0, label: 'みゅあの道 イチーカのポケット' },
+  { name: '85-jk', row: '1-JK1-7', side: 0, label: 'ききの道 裏口の古い紙' },
+  { name: '86-jk2', row: '1-JK2-10', side: 0, label: 'ききの道 柱時計の時刻' },
+  { name: '87-je', row: '1-JE2-5', side: 0, label: 'えるびんの道 窓に映るホール' },
+  { name: '88-a1j', row: 'A1j', side: 0, label: 'えるびんの道 誰に話す？' },
+];
+
+const LIST_ALL = process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
 
 //  --only <語>: 名前にその語を含む物だけ撮る(例: --only kuroba)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';

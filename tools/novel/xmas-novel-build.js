@@ -20,9 +20,10 @@ const SPEAKERS = [
   ['あつ', 'atsu'], ['みゅあ', 'myua'], ['きき', 'kiki'], ['ももすけ', 'momosuke'], ['ドラ', 'dra'], ['きゅうこ', 'kyuko'],
   ['ソラシド', 'sorashido'], ['えるびん', 'erubin'], ['イチーカ', 'ichika'], ['もちまる', 'mochimaru'],
   ['黒羽', 'kuroba'], ['白瀬', 'shirase'], ['ワトソンくん', 'watson'],
+  ['灰谷', 'haitani'], // もしもの話「仮面のワルツ」の大人の客(絵なし・影の立ち絵。79-xmas-novel-engine.jsx の XMAS_NOVEL_SPEAKERS_EXTRA・r1126-115 追記7④)
 ];
 // 過去編(12年前の聖夜)だけに出る、立ち絵の無い話し手(名前だけ出す。注意に出さない・r1126-046)
-const PAST_SPEAKERS = ['カノン', '祖父', '幼いきゅうこ', '幼いイチーカ', '幼いももすけ', 'ももすけの母', '薬屋の主人', '幼いえるびん', '灰谷']; // 灰谷 … もしもの話「仮面のワルツ」の大人の客(絵なし・名前だけ・r1126-115)
+const PAST_SPEAKERS = ['カノン', '祖父', '幼いきゅうこ', '幼いイチーカ', '幼いももすけ', 'ももすけの母', '薬屋の主人', '幼いえるびん']; // 灰谷は人物の一覧へ移した(上の SPEAKERS・r1126-115 追記7④)
 // 返しの行の英字(-dora など) → 人のid
 const PERSON_KEYS = { dora: 'dra', dra: 'dra', mua: 'myua', myua: 'myua', miyua: 'myua', atsu: 'atsu', kiki: 'kiki', momo: 'momosuke', momosuke: 'momosuke',
   kyuko: 'kyuko', sorashido: 'sorashido', sora: 'sorashido', erubin: 'erubin', elvin: 'erubin', ichika: 'ichika', ichiika: 'ichika',
