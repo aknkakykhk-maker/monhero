@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5c31107dddbc23f1
+// generated-sha256: 10e9a5c082694b5d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -69220,7 +69220,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"C10","no":10,"label":"第8章","disp":"第八章","title":"消えていく灯"},
 {"id":"C11","no":11,"label":"第9章","disp":"第九章","title":"二度目の推理"},
 {"id":"END","no":99,"label":"エンディング","disp":"エンディング","title":""},
-{"id":"C12","no":12,"label":"過去編","disp":"過去編","title":"12年前の聖夜","past":true}],"ruby":[{"b":"黒羽","r":"くろば"},{"b":"宗一郎","r":"そういちろう"},{"b":"白瀬","r":"しらせ"},{"b":"雪絵","r":"ゆきえ"}],"scenes":[{"id":"OUT-0-1","chapter":"C0","title":"差出人のない小包","cond":null,"bgm":"kaze_ga_soyogu","bg":"monhero_plaza","next":"OUT-0-2","rows":[{"id":"0-1","t":"band","x":"聖夜の名探偵 序章 〜届いたゲーム〜","k":"OUT-0-1:0-1"},
+{"id":"C12","no":12,"label":"過去編","disp":"過去編","title":"12年前の聖夜","past":true}],"ruby":[{"b":"黒羽","r":"くろば"},{"b":"宗一郎","r":"そういちろう"},{"b":"白瀬","r":"しらせ"},{"b":"雪絵","r":"ゆきえ"},{"b":"懐中時計","r":"かいちゅうどけい"},{"b":"暖炉","r":"だんろ"},{"b":"子守歌","r":"こもりうた"},{"b":"宿帳","r":"やどちょう"},{"b":"屋根裏","r":"やねうら"},{"b":"薪小屋","r":"まきごや"},{"b":"燭台","r":"しょくだい"},{"b":"真鍮","r":"しんちゅう"},{"b":"伴奏屋","r":"ばんそうや"},{"b":"羽目板","r":"はめいた"},{"b":"世話役","r":"せわやく"},{"b":"仮面舞踏会","r":"かめんぶとうかい"},{"b":"食料庫","r":"しょくりょうこ"},{"b":"差出人","r":"さしだしにん"},{"b":"煙突","r":"えんとつ"}],"scenes":[{"id":"OUT-0-1","chapter":"C0","title":"差出人のない小包","cond":null,"bgm":"kaze_ga_soyogu","bg":"monhero_plaza","next":"OUT-0-2","rows":[{"id":"0-1","t":"band","x":"聖夜の名探偵 序章 〜届いたゲーム〜","k":"OUT-0-1:0-1"},
 {"id":"0-2","t":"band","x":"11月の終わり。モンヒロの広場","k":"OUT-0-1:0-2"},
 {"id":"0-3","t":"line","w":"myua","x":"ねえねえ、あつくん！ もうすぐクリスマスぢゃん！ 今年は何する？","e":"excited","k":"OUT-0-1:0-3"},
 {"id":"0-4","t":"line","w":"atsu","x":"みゅあ、気が早いって笑 ……ん？ ベンチの上に、なんか置いてある","e":"happy","k":"OUT-0-1:0-4"},
@@ -74025,11 +74025,16 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     else if (r.t !== 'panel') setPanelIntro(null);
     if (r.t === 'clue') { setGot({ n: r.clue, d: r.x, add: !!r.add }); xmasNovelSe('clue'); }
     if (r.t === 'line' && r.n === '？？？' && xmasNovelIsLaugh(r)) xmasNovelSe('laugh');
-    // ふりがな: この読み始めで初めて出た字だけ。名札と本文の両方にあれば名札に(同じ行は何度来ても同じ付け方)
+    // ふりがな(r1126-117 追記14): 章ごとに、その章で最初に出た所へ付ける。名札・選択肢・手がかり帳は付けたことにしない。
+    //  姓と名を続けて名乗る所(黒羽宗一郎など)は、どちらかがまだなら両方に付ける
     if ((r.t === 'line' || r.t === 'band') && !rubyRef.current.at.has(r)) {
       const R = rubyRef.current, nm = r.t === 'line' ? xmasNovelNameOf(r) : '', tx = xmasNovelFill(r.x, playerName);
-      const pick = (str) => (Array.isArray(S.ruby) ? S.ruby : []).filter((x) => x && x.b && !R.seen.has(x.b) && str.includes(x.b) && (R.seen.add(x.b), true));
-      const name = pick(nm), body = pick(tx);
+      const tbl = (Array.isArray(S.ruby) ? S.ruby : []).filter((x) => x && x.b);
+      const name = tbl.filter((x) => !R.seen.has(x.b) && nm.includes(x.b));
+      const want = new Set(tbl.filter((x) => !R.seen.has(x.b) && tx.includes(x.b)).map((x) => x.b));
+      tbl.forEach((x) => tbl.forEach((y) => { if (x !== y && (!R.seen.has(x.b) || !R.seen.has(y.b)) && tx.includes(x.b) && tx.includes(y.b) && new RegExp(`${x.b}[ 　・]?${y.b}`).test(tx)) { want.add(x.b); want.add(y.b); } }));
+      const body = tbl.filter((x) => want.has(x.b));
+      body.forEach((x) => R.seen.add(x.b));
       R.at.set(r, { name, text: body });
     }
     if (r.t === 'line') {
@@ -74081,6 +74086,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const ch = xmasNovelChapters(S).find((c) => c.id === scene.chapter);
       const opening = lastChapter.current !== null || next.cur.idx === 0;
       lastChapter.current = scene.chapter;
+      rubyRef.current = { seen: new Set(), at: new WeakMap() }; // ふりがなは章ごとに付け直す(r1126-117 追記14)
       if (ch && ch.id !== 'END' && !ch.outside) {
         if (!s.snaps[ch.id] || next.cur.idx === 0) s = { ...s, snaps: { ...s.snaps, [ch.id]: { scene: scene.id, idx: 0, flags: next.cur.flags, clues: next.cur.clues, ans: next.cur.ans, panel: next.cur.panel || {} } } };
         if (opening) { setCard({ kind: 'chapter', label: xmasNovelChapterLabel(ch), title: xmasNovelChapterTitle(S, ch, s.read) }); setSkip(false); chapterCard = true; }
