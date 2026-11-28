@@ -107,9 +107,10 @@ const CHANGELOG = [
     date: "2026-11-29 06:13", type:'update', group:'rhythm', title:'「Glass Crown」の MV が見られるようになりました', status:'new',
     image:'images/song-art/glass-crown.jpg?v=39bd7424289e',
     items:[
-      'モンヒロビートの曲選びで「Glass Crown short ver.」のジャケットを押すと、「🎬 MVを見る」が出ます。MV はメロソさんが作ってくれました。',
+      'モンヒロビートの曲選びで「Glass Crown」のジャケットを押すと、「🎬 MVを見る」が出ます。MV はメロソさんが作ってくれました。',
+      '原曲と short ver. で、それぞれの長さの MV が見られます。',
       'MV の音は、BGM の音量の設定に合わせて鳴ります。流しているあいだは、ゲームの曲は止まります。',
-      'MV は再生を押したときに読み込みます(約11MB)。通信量が気になるときは Wi-Fi のある所でどうぞ。',
+      'MV は再生を押したときに読み込みます(原曲 約28MB・short ver. 約11MB)。通信量が気になるときは Wi-Fi のある所でどうぞ。',
     ],
   },
   {

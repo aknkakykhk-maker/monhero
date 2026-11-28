@@ -27,5 +27,8 @@
 | 窓口「遊ぶ画面の邪魔をしない」 | ジャケットの窓の中だけ。曲えらび・演奏の画面の並びは変わらない |
 | 画面の文は漢字(閉じる) | mv-window の「閉じる」 |
 
-## 残り
-- 窓口の指示で、いまは short ver.(glass_crown_short)の画面だけに付ける。原曲版の MV(3分31秒・54.8MB)が届いたら、同じ作り直しをして `RHYTHM_SONG_MVS.glass_crown` に1行足すだけで原曲の画面にも出る
+## 原曲版(2つ目の PR・窓口 #8156 で原本が入った)
+- 元: `tools/art-sources/song-audio/glass_crown/glass_crown_mv_melosso.mp4`(HEVC・720×720・3分31秒・54.8MB)
+- 配る版: `monster-hero/movies/glass-crown-mv.mp4`(H.264・720×720・CRF 23・AAC 128k・+faststart・28.3MB)。音は原曲の曲(-14.0 LUFS)にそろえて +4.3dB → -14.2 LUFS・真のピーク -1.0dBTP。音と絵の始まりは 0 秒
+- 止め絵: `mv-panel-full-*.png`・`mv-window-full-*.png`・`mv-play-full-*.png`(曲 glass_crown)。窓を開いただけでは要求 0 件、再生で 1 件
+- 突き合わせは上の表と同じ(押したときだけ読む・作り手を出す・MV の音だけ鳴らしてゲームの音を絞る)
