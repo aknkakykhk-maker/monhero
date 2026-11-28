@@ -7,6 +7,10 @@
 // 見た目: 暗めの紺と雪・金の細い縁・明朝寄りの見出し。縦・横・タブレットで、立ち絵と文の箱の置き方を変える。動きは prefers-reduced-motion で止める
 
 const XMAS_NOVEL_CSS = `
+/* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
+   見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
+html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
+html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
 .mh-nv { position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
   font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
 .mh-nv-serif { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; }
@@ -1706,6 +1710,43 @@ const xmasNovelDateText = (iso) => {
 };
 
 // ---- 画面 ----
+// ---- 絵の先読み(台帳 r1126-115 追記11③・社長「ページ送りごとに画像の読み込み？か、なんかで流れが悪い。ダウンロードしてるのになんで？」) ----
+//  ゲーム内ダウンロードは端末に「ファイル」を置くだけで、画面に出すときの読み込み・decode(絵をほどく)は、その絵を初めて出す送りで起きていた。
+//  そこで、これから数行のうちに出る立ち絵・背景(場面の終わりでは次の場面の頭も)を、送りの合間に先に読んで decode しておく。
+//  置き場(ダウンロード済み)から読むのはブラウザと Service Worker のふだんの取り方のまま。見た目・演出は変えない
+const XMAS_NOVEL_WARM_MAX = 12; // 手元に持つ数(ほどいた絵はメモリを食うので、近いぶんだけ)
+const XMAS_NOVEL_WARM_AHEAD = 8; // 何行先まで見るか
+const xmasNovelWarmed = new Map(); // src → Image(古い順)
+const xmasNovelWarm = (src) => {
+  if (!src || typeof src !== 'string' || typeof Image === 'undefined') return;
+  const had = xmasNovelWarmed.get(src);
+  if (had) { xmasNovelWarmed.delete(src); xmasNovelWarmed.set(src, had); return; }
+  try {
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = src;
+    if (typeof im.decode === 'function') im.decode().catch(() => { /* 読めない絵は、出すときの今までの扱い(影の形)に任せる */ });
+    xmasNovelWarmed.set(src, im);
+  } catch (e) { return; }
+  while (xmasNovelWarmed.size > XMAS_NOVEL_WARM_MAX) xmasNovelWarmed.delete(xmasNovelWarmed.keys().next().value);
+};
+//  場面 scene の idx 行目から先で出る絵の src(出る順)
+const xmasNovelWarmList = (scene, idx, ahead = XMAS_NOVEL_WARM_AHEAD) => {
+  const out = [];
+  if (!scene || !Array.isArray(scene.rows)) return out;
+  const from = Math.max(0, Number(idx) || 0);
+  const add = (src) => { if (src && !out.includes(src)) out.push(src); };
+  for (let i = from; i < Math.min(scene.rows.length, from + ahead); i++) {
+    const r = scene.rows[i];
+    const bg = xmasNovelBgOf(xmasNovelSceneBgName(scene, i));
+    if (bg && bg.img) add(bg.img);
+    if (r && r.t === 'line' && r.w && r.n !== '？？？' && r.w !== 'watson') {
+      const f = xmasNovelFigureSrc(r.w, r.e);
+      if (f && f.src) add(f.src);
+    }
+  }
+  return out;
+};
 const XMAS_NOVEL_AUTO_MS = [0, 1800, 1000];
 // script … 検査で仮の台本を渡すときだけ(ふだんは渡さない)
 const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = null, rankOff = false }) => {
@@ -1913,11 +1954,16 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     else if (r.t !== 'panel') setPanelIntro(null);
     if (r.t === 'clue') { setGot({ n: r.clue, d: r.x, add: !!r.add }); xmasNovelSe('clue'); }
     if (r.t === 'line' && r.n === '？？？' && xmasNovelIsLaugh(r)) xmasNovelSe('laugh');
-    // ふりがな: この読み始めで初めて出た字だけ。名札と本文の両方にあれば名札に(同じ行は何度来ても同じ付け方)
+    // ふりがな(r1126-117 追記14): 章ごとに、その章で最初に出た所へ付ける。名札・選択肢・手がかり帳は付けたことにしない。
+    //  姓と名を続けて名乗る所(黒羽宗一郎など)は、どちらかがまだなら両方に付ける
     if ((r.t === 'line' || r.t === 'band') && !rubyRef.current.at.has(r)) {
       const R = rubyRef.current, nm = r.t === 'line' ? xmasNovelNameOf(r) : '', tx = xmasNovelFill(r.x, playerName);
-      const pick = (str) => (Array.isArray(S.ruby) ? S.ruby : []).filter((x) => x && x.b && !R.seen.has(x.b) && str.includes(x.b) && (R.seen.add(x.b), true));
-      const name = pick(nm), body = pick(tx);
+      const tbl = (Array.isArray(S.ruby) ? S.ruby : []).filter((x) => x && x.b);
+      const name = tbl.filter((x) => !R.seen.has(x.b) && nm.includes(x.b));
+      const want = new Set(tbl.filter((x) => !R.seen.has(x.b) && tx.includes(x.b)).map((x) => x.b));
+      tbl.forEach((x) => tbl.forEach((y) => { if (x !== y && (!R.seen.has(x.b) || !R.seen.has(y.b)) && tx.includes(x.b) && tx.includes(y.b) && new RegExp(`${x.b}[ 　・]?${y.b}`).test(tx)) { want.add(x.b); want.add(y.b); } }));
+      const body = tbl.filter((x) => want.has(x.b));
+      body.forEach((x) => R.seen.add(x.b));
       R.at.set(r, { name, text: body });
     }
     if (r.t === 'line') {
@@ -1969,6 +2015,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const ch = xmasNovelChapters(S).find((c) => c.id === scene.chapter);
       const opening = lastChapter.current !== null || next.cur.idx === 0;
       lastChapter.current = scene.chapter;
+      rubyRef.current = { seen: new Set(), at: new WeakMap() }; // ふりがなは章ごとに付け直す(r1126-117 追記14)
       if (ch && ch.id !== 'END' && !ch.outside) {
         if (!s.snaps[ch.id] || next.cur.idx === 0) s = { ...s, snaps: { ...s.snaps, [ch.id]: { scene: scene.id, idx: 0, flags: next.cur.flags, clues: next.cur.clues, ans: next.cur.ans, panel: next.cur.panel || {} } } };
         if (opening) { setCard({ kind: 'chapter', label: xmasNovelChapterLabel(ch), title: xmasNovelChapterTitle(S, ch, s.read) }); setSkip(false); chapterCard = true; }
@@ -2080,6 +2127,26 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const id = setTimeout(() => setShown((n) => Math.min(text.length, n + (skip ? 99999 : 2))), skip ? 0 : 38);
     return () => clearTimeout(id);
   }, [typing, shown, text, skip]);
+  // 絵の先読み(r1126-115 追記11③): 行が進んだら、送りの合間(描き終えたあと)に、この先の数行と次の場面の頭の絵を読んでほどいておく
+  const warmScene = st && st.scene ? st.scene : null;
+  const warmIdx = st && st.cur ? st.cur.idx : 0;
+  useEffect(() => {
+    if (mode !== 'read' || !warmScene) return undefined;
+    const run = () => {
+      const list = xmasNovelWarmList(warmScene, warmIdx);
+      if (warmScene.rows && warmIdx + XMAS_NOVEL_WARM_AHEAD >= warmScene.rows.length) {
+        try {
+          const sv = saveRef.current || save;
+          const nx = xmasNovelNextScene(S, warmScene, xmasNovelCtx(S, st.cur, sv && sv.endings, sv && sv.read));
+          xmasNovelWarmList(nx, 0, 4).forEach((u) => { if (!list.includes(u)) list.push(u); });
+        } catch (e) { /* 次の場面が分からなくても、今の場面の分は読む */ }
+      }
+      list.forEach(xmasNovelWarm);
+    };
+    const idle = typeof window !== 'undefined' && window.requestIdleCallback;
+    const id = idle ? idle(run, { timeout: 400 }) : setTimeout(run, 120);
+    return () => { if (idle && window.cancelIdleCallback) window.cancelIdleCallback(id); else clearTimeout(id); };
+  }, [mode, warmScene, warmIdx]);
   // 文が出きったら: 一拍おいて遺体の影を明ける / 様子の演出を出す
   const rowKey = row ? row.id : '';
   const revealDark = !!(reveal && reveal.id === rowKey && reveal.stage === 'dark');
@@ -2495,10 +2562,12 @@ const openXmasNovel = (opts = {}) => {
   const TOUCH_EVENTS = ['pointerdown', 'keydown', 'wheel'];
   TOUCH_EVENTS.forEach((t) => { try { document.addEventListener(t, touch, { capture: true, passive: true }); } catch (e) { /* 数えられなくても読める */ } });
   xmasNovelHost = { el, root };
+  try { document.documentElement.classList.add('mh-nv-open'); } catch (e) { /* 印が付かなくても読める */ }
   xmasNovelPresence.open = true; xmasNovelPresence.touchedAt = Date.now();
   xmasNovelPresenceEmit();
   const done = () => {
     const h = xmasNovelHost; xmasNovelHost = null;
+    try { document.documentElement.classList.remove('mh-nv-open'); } catch (e) { /* 同上 */ }
     TOUCH_EVENTS.forEach((t) => { try { document.removeEventListener(t, touch, { capture: true }); } catch (e) { /* 同上 */ } });
     xmasNovelPresence.open = false;
     xmasNovelPresenceEmit();
