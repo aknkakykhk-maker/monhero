@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b1f2a7cd1266f058
+// generated-sha256: 787a401dfa2e5682
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -67568,9 +67568,30 @@ const RaidJackRankingRows = ({ rows, myId, renderPlace, renderIcon, cardClass, l
 // ランキング画面(レイド画面の「ランキング」ボタンから開く)。モード別(レイドバトル/グランドスラム)・レイドバトルは段階別。
 //   レイドバトルは「累計ダメージ(全段階の合計)」もいつでも見られる(2026-10-15 社長「合計もいつでも累計を出す」。前は大王が倒れたあとだけ)。
 //   順位の報酬は、これまでどおり段階ごとの貢献で決まる。上位100位まで。自分の記録と順位は圏外でも出る
+// いま戦っている段階(0始まり)。HOME の帯と同じ決め方: 共有HPがまだ残っている最初の段階。全部倒していたら最後の段階。
+//   合計がまだ読めていないときは null(読み込み時に1回だけ決めず、開くたびに数え直す)
+const raidJackNowTierIndex = (ev, totals) => {
+  if (!totals || !totals.a) return null;
+  const i = ev.aTiers.findIndex((t, k) => (totals.a[k + 1] ? totals.a[k + 1].total : 0) < t.hp);
+  return i < 0 ? ev.aTiers.length - 1 : i;
+};
 const RaidJackRankingList = ({ onClose, eventId, initialTab = 'a', initialTier = 0, renderPlace, renderIcon, cardClass, ev = RAID_EVENT_JACK, lockedOf = null }) => {
   const [tab, setTab] = useState(initialTab);
-  const [tierIdx, setTierIdx] = useState(Math.min(Math.max(initialTier, 0), ev.aTiers.length - 1));
+  const [nowIdx, setNowIdx] = useState(() => raidJackNowTierIndex(ev, raidJackCachedTotals(eventId)));   // いま戦っている段階(開くたびに数え直す)
+  const touchedTier = React.useRef(false);
+  const [tierIdx, setTierIdx] = useState(() => (nowIdx !== null ? nowIdx : Math.min(Math.max(initialTier, 0), ev.aTiers.length - 1)));
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const t = await sbFetchRaidJackTierTotals(eventId);
+      if (!alive) return;
+      const n = raidJackNowTierIndex(ev, t);
+      if (n === null) return;
+      setNowIdx(n);
+      if (!touchedTier.current) setTierIdx(n);
+    })();
+    return () => { alive = false; };
+  }, [eventId]);
   const [allMode, setAllMode] = useState(false);   // A の「累計ダメージ(全段階の合計)」。合計・バトル・モンヒロビートのどれでもいつでも選べる
   const [maxHit, setMaxHit] = useState(false);     // 「1戦の最大ダメージ」ランキング(A・Bどちらでも・報酬なし)
   const [rows, setRows] = useState(undefined);     // undefined=読み込み中 / null=準備中 / 配列
@@ -67666,10 +67687,10 @@ const RaidJackRankingList = ({ onClose, eventId, initialTab = 'a', initialTier =
       {tab === 'a' && !maxHit && (
         <div data-raid-jack-ranking-tiers className="mb-2 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0">
           {ev.aTiers.map((t, i) => (
-            <button type="button" key={t.id} data-raid-jack-ranking-tier={t.id} onClick={() => { setTierIdx(i); setAllMode(false); }}
-              className={`min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${!useAll && tierIdx === i ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`}>{raidTierShortOf(ev, 'a', i, lockedOf)}</button>
+            <button type="button" key={t.id} data-raid-jack-ranking-tier={t.id} onClick={() => { touchedTier.current = true; setTierIdx(i); setAllMode(false); }}
+              className={`min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${!useAll && tierIdx === i ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`}>{raidTierShortOf(ev, 'a', i, lockedOf)}{nowIdx === i && <span data-raid-jack-ranking-now className="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[8px] leading-none text-white">いま</span>}</button>
           ))}
-          <button type="button" data-raid-jack-ranking-all onClick={() => setAllMode(true)}
+          <button type="button" data-raid-jack-ranking-all onClick={() => { touchedTier.current = true; setAllMode(true); }}
             className={`min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${useAll ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`}>累計ダメージ</button>
         </div>
       )}
