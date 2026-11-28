@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 98f31a6daa2aa705
+// source-sha256: 584ad14e5a703dbe
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117344,6 +117344,21 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "保存された日付は、読み取れません",
       "k": "OUT-0-2:0-15"
     }, {
+      "id": "0-15z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "watson",
+      "x": "……ただ、このデータには、最後の頁まで読まれた跡があります",
+      "k": "OUT-0-2:0-15z[end_G=1]"
+    }, {
       "id": "0-16",
       "t": "line",
       "w": "atsu",
@@ -117539,6 +117554,22 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "——遠い雪山の上。誰もいないホールで、古い柱時計が、1つ鳴った",
       "k": "C0-2:0-41"
+    }, {
+      "id": "0-41z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "……鳴り終えたあとも、振り子の音だけが、ほんの少し急いでいるように聞こえた",
+      "se": "tick",
+      "seN": 3,
+      "k": "C0-2:0-41z[end_G=1]"
     }]
   }, {
     "id": "OUT-1",
@@ -117654,6 +117685,23 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "何でもないって。……きれいだなって思っただけ笑",
       "e": "happy",
       "k": "C1-1:1-1-10"
+    }, {
+      "id": "1-1-10z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "kyuko",
+      "x": "(小さく鼻歌を口ずさみながら、先に玄関へ歩いていく)",
+      "f": "close",
+      "e": "normal",
+      "k": "C1-1:1-1-10z[end_G=1]"
     }],
     "frame": "far"
   }, {
@@ -142919,6 +142967,25 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-paper-light { 0% { filter: brightness(.1); } 100% { filter: none; } }
 /* 新聞(灰色の紙・活字) */
 .mh-nv-paper[data-kind='news'] .sheet { background: linear-gradient(180deg, #dcd8cc, #c6c0b0); color: #1c1c1c; }
+/* しおりを手に入れた瞬間(r1126-115 追記12①): 古い本へ、色のリボンが上から落ちて挟まり、ふっと光る。名前はそのあとに浮かぶ */
+.mh-nv-ribbon-got { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; text-align: left; }
+.mh-nv-ribbon-got .book { position: relative; flex: none; width: 46px; height: 60px; border-radius: 2px 4px 4px 2px; background: linear-gradient(90deg, #1a0f0c 0 6px, #2b1a14 6px 100%);
+  box-shadow: inset 0 0 0 1px rgba(170,130,60,.55), 0 6px 14px rgba(0,0,0,.6); opacity: 0; animation: mh-nv-rb-book .5s ease-out var(--rb-d) both; }
+.mh-nv-ribbon-got .book::after { content: ''; position: absolute; right: 3px; top: 3px; bottom: 3px; width: 3px; background: repeating-linear-gradient(180deg, #e7dcc0 0 1px, #b9a98a 1px 2px); }
+.mh-nv-ribbon-got .rb { position: absolute; left: 22px; top: -4px; width: 7px; height: 76px; background: var(--rb); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%);
+  box-shadow: 0 0 10px var(--rb); transform-origin: top; animation: mh-nv-rb-fall .9s cubic-bezier(.3,1.4,.5,1) calc(var(--rb-d) + .35s) both, mh-nv-rb-glow 1.6s ease-out calc(var(--rb-d) + 1.2s) both; }
+.mh-nv-ribbon-got .txt { opacity: 0; animation: mh-nv-rb-txt .7s ease-out calc(var(--rb-d) + 1.05s) both; }
+.mh-nv-ribbon-got .nm { color: var(--rb); color: color-mix(in srgb, var(--rb) 55%, #f3ead3); font-size: 15px; font-weight: 900; text-shadow: 0 0 8px rgba(0,0,0,.9); }
+.mh-nv-ribbon-got .sub { color: #c8bfab; font-size: 12px; margin-top: 2px; }
+@keyframes mh-nv-rb-book { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+@keyframes mh-nv-rb-fall { 0% { transform: translateY(-46px) scaleY(.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes mh-nv-rb-glow { 0% { box-shadow: 0 0 22px 4px var(--rb); } 100% { box-shadow: 0 0 6px var(--rb); } }
+@keyframes mh-nv-rb-txt { 0% { opacity: 0; transform: translateX(-6px); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
+/* 真エンドのあとの一言の予告: 少し遅れて、にじんで浮かぶ */
+.mh-nv-teaser { color: #c8bfab; letter-spacing: .06em; opacity: 0; animation: mh-nv-rb-txt 1.4s ease-out 1.6s both; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-nv-ribbon-got .book, .mh-nv-ribbon-got .rb, .mh-nv-ribbon-got .txt, .mh-nv-teaser { animation: none !important; opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .mh-nv-ink, .mh-nv-text[data-tx], .mh-nv-pageturn::before, .mh-nv-paper, .mh-nv-paper .sheet, .mh-nv-paper .sheet::after { animation: none !important; }
   .mh-nv-pageturn::before { display: none; }
@@ -146884,18 +146951,35 @@ const XmasNovelScreen = ({
       className: "text-[12px] text-slate-200"
     }, card.fresh ? 'エンドヒストリーに記録しました' : 'エンドヒストリーに記録ずみ'), !card.replay && React.createElement("div", {
       className: "mt-1 text-[11px] text-slate-300"
-    }, "推理の問い 一発で当てた数 ", card.count, " / ", card.total), !card.replay && (card.marks || []).map(id => {
+    }, "推理の問い 一発で当てた数 ", card.count, " / ", card.total), !card.replay && (card.marks || []).map((id, i) => {
       const b = xmasNovelBookmarkOf(id);
       return b ? React.createElement("div", {
         key: id,
-        className: "mh-nv-serif mt-3 text-[13px] font-black",
+        className: "mh-nv-ribbon-got",
         style: {
-          ...JA_LABEL_STYLE,
-          color: b.tone
+          '--rb': b.tone,
+          '--rb-d': `${0.5 + i * 1.3}s`
         },
         "data-xmas-novel-mark-got": id
-      }, jaWrap(`頁のあいだに、${b.color}リボンが挟まっていた`)) : null;
-    }), !card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some(c => c.past) && React.createElement("div", {
+      }, React.createElement("div", {
+        className: "book",
+        "aria-hidden": "true"
+      }, React.createElement("span", {
+        className: "rb"
+      })), React.createElement("div", {
+        className: "txt"
+      }, React.createElement("div", {
+        className: "mh-nv-serif nm",
+        style: JA_LABEL_STYLE
+      }, jaWrap(`${b.name}を手に入れた`)), React.createElement("div", {
+        className: "mh-nv-serif sub",
+        style: JA_LABEL_STYLE
+      }, jaWrap(`頁のあいだに、${b.color}リボンが挟まっていた`)))) : null;
+    }), !card.replay && card.fresh && card.ending.id === 'END-G' && React.createElement("div", {
+      className: "mh-nv-serif mh-nv-teaser mt-4 text-[13px]",
+      "data-xmas-novel-teaser": true,
+      style: JA_LABEL_STYLE
+    }, jaWrap('……もう一度読むと、あの夜が、違って見えるかもしれない')), !card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some(c => c.past) && React.createElement("div", {
       className: "mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black",
       "data-xmas-novel-past-open": true,
       style: JA_LABEL_STYLE
