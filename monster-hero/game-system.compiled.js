@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a6bb908757177389
+// source-sha256: 9cc2f3f4fc423ec0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -41126,11 +41126,13 @@ const RhythmSongSelect = ({
   }, []);
   const [artPage, setArtPage] = React.useState(0);
   const [lyricFull, setLyricFull] = React.useState(null);
+  const [mvOpen, setMvOpen] = React.useState(false);
   const artPagesRef = React.useRef(null);
   React.useEffect(() => {
     if (!artZoom) {
       setArtPage(0);
       setLyricFull(null);
+      setMvOpen(false);
     }
   }, [artZoom]);
   const goArtPage = i => {
@@ -42043,7 +42045,7 @@ const RhythmSongSelect = ({
     onClick: doBuy,
     className: "min-h-[44px] flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-sm font-black text-slate-950 disabled:opacity-40"
   }, buyBusy ? '買っています…' : '買う')))), artZoom && song && (() => {
-    const reserve = 150 + (song.credit && song.credit.text ? 44 : 0) + (song.credit && changelogSafeLink(song.credit.link) ? 52 : 0);
+    const reserve = 150 + (song.credit && song.credit.text ? 44 : 0) + (song.credit && changelogSafeLink(song.credit.link) ? 52 : 0) + (rhythmSongMv(song) ? 66 : 0);
     return React.createElement("div", {
       "data-rhythm-song-art-modal": true,
       role: "dialog",
@@ -42180,7 +42182,22 @@ const RhythmSongSelect = ({
       style: {
         minHeight: '44px'
       }
-    }, song.credit.link && song.credit.link.label || '詳しく見る', " ↗"), typeof onListen === 'function' && !lockedSong(song) && listenList.length > 0 && (() => {
+    }, song.credit.link && song.credit.link.label || '詳しく見る', " ↗"), rhythmSongMv(song) && React.createElement("div", {
+      "data-rhythm-song-mv-panel": true,
+      onClick: e => e.stopPropagation(),
+      className: "mt-2 flex flex-col items-center"
+    }, React.createElement("button", {
+      type: "button",
+      "data-rhythm-song-mv-open": true,
+      onClick: () => setMvOpen(true),
+      className: "inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-fuchsia-300/50 bg-fuchsia-500/20 px-5 text-sm font-black text-fuchsia-100",
+      style: {
+        minHeight: '44px'
+      }
+    }, "🎬 MVを見る"), React.createElement("p", {
+      "data-rhythm-song-mv-by": true,
+      className: "mt-0.5 text-[10px] font-bold text-slate-300"
+    }, "MV:", rhythmSongMv(song).by, rhythmSongMv(song).label ? `(${rhythmSongMv(song).label})` : '')), typeof onListen === 'function' && !lockedSong(song) && listenList.length > 0 && (() => {
       const pick = listenList.find(item => item.id === listenDiffId) || (difficulty && listenList.includes(difficulty) ? difficulty : listenList[0]);
       return React.createElement("div", {
         "data-rhythm-listen-panel": true,
@@ -42234,6 +42251,10 @@ const RhythmSongSelect = ({
   })(), artZoom && lyricFull && React.createElement(RhythmLyricZoomView, {
     src: lyricFull,
     onClose: () => setLyricFull(null)
+  }), artZoom && mvOpen && song && React.createElement(RhythmSongMvView, {
+    song: song,
+    wide: viewWide,
+    onClose: () => setMvOpen(false)
   }), genreOpen && React.createElement("div", {
     "data-rhythm-genre-sheet": true,
     className: "fixed inset-0 z-[9000] flex items-end justify-center",
@@ -42517,6 +42538,118 @@ const ChangelogVideo = ({
       background: '#000'
     }
   });
+};
+const RHYTHM_SONG_MVS = Object.freeze({
+  glass_crown_short: Object.freeze({
+    src: 'movies/glass-crown-mv-short.mp4?v=bcd72c812225',
+    by: 'メロソさん',
+    w: 720,
+    h: 720
+  })
+});
+const rhythmSongMv = song => {
+  try {
+    const v = song && song.songId ? RHYTHM_SONG_MVS[song.songId] : null;
+    return v && typeof v.src === 'string' && Number(v.w) > 0 && Number(v.h) > 0 ? v : null;
+  } catch (e) {
+    return null;
+  }
+};
+const RhythmSongMvView = ({
+  song,
+  onClose,
+  wide = false
+}) => {
+  const mv = rhythmSongMv(song);
+  const ref = useRef(null);
+  const [failed, setFailed] = useState(false);
+  const vol = useVideoVolume(ref, mv ? mv.src : '');
+  const hold = on => {
+    try {
+      if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setVideoHold === 'function') Audio_.setVideoHold(on);
+    } catch (e) {}
+  };
+  useEffect(() => () => {
+    try {
+      if (ref.current) ref.current.pause();
+    } catch (e) {}
+    hold(false);
+  }, []);
+  if (!mv) return null;
+  const poster = typeof rhythmSongArtSrc !== 'undefined' ? rhythmSongArtSrc(song) : song.artwork;
+  const name = typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName;
+  return React.createElement("div", {
+    "data-rhythm-song-mv": true,
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": `${name}のMV`,
+    className: "fixed inset-0 flex flex-col items-center justify-center overflow-y-auto p-4 landscape:flex-row landscape:gap-5",
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 9100,
+      backgroundColor: 'rgba(0,0,0,0.985)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      containerType: 'size'
+    },
+    onClick: e => {
+      e.stopPropagation();
+      onClose();
+    }
+  }, React.createElement("div", {
+    onClick: e => e.stopPropagation(),
+    className: "w-full shrink-0",
+    style: {
+      width: wide ? 'min(60cqw, calc(100cqh - 32px))' : 'min(92cqw, calc(100cqh - 150px))',
+      maxWidth: '560px'
+    }
+  }, failed ? React.createElement("p", {
+    style: JA_WRAP_STYLE,
+    className: "rounded-xl border border-white/20 bg-slate-900 p-4 text-center text-xs font-bold text-slate-200"
+  }, jaWrap('MVを読み込めませんでした。通信のよい所でもう一度お試しください')) : React.createElement("video", {
+    ref: ref,
+    src: mv.src,
+    poster: poster,
+    controls: true,
+    playsInline: true,
+    preload: "none",
+    onPointerDown: vol.wire,
+    onTouchEnd: vol.wire,
+    onClick: vol.wire,
+    onPlay: () => hold(true),
+    onPause: () => hold(false),
+    onEnded: () => hold(false),
+    onError: () => {
+      hold(false);
+      setFailed(true);
+    },
+    style: {
+      display: 'block',
+      width: '100%',
+      aspectRatio: `${mv.w} / ${mv.h}`,
+      borderRadius: '14px',
+      background: '#000',
+      border: '1px solid rgba(255,255,255,.2)'
+    }
+  })), React.createElement("div", {
+    onClick: e => e.stopPropagation(),
+    className: "mt-3 flex flex-col items-center landscape:mt-0 landscape:max-w-[34%]"
+  }, React.createElement("b", {
+    className: "max-w-full text-center text-sm font-black leading-tight text-white"
+  }, name, mv.label ? ` (${mv.label})` : ''), React.createElement("p", {
+    "data-rhythm-song-mv-credit": true,
+    className: "mt-1 text-center text-[12px] font-black text-sky-200"
+  }, "MV:", mv.by), React.createElement("button", {
+    type: "button",
+    "data-rhythm-song-mv-close": true,
+    onClick: onClose,
+    className: "mt-3 min-h-[44px] rounded-xl border border-white/25 bg-slate-800 px-6 text-sm font-black text-white",
+    style: {
+      minHeight: '44px'
+    }
+  }, "閉じる")));
 };
 const rhythmHellGuideVideo = id => {
   try {
@@ -88261,8 +88394,8 @@ const HOME_V2_CSS = `
 .mh-home-v2 .mh-home-menu-bars{display:flex;flex-direction:column;gap:3px}
 .mh-home-v2 .mh-home-menu-bars i{display:block;width:20px;height:2.5px;border-radius:2px;background:#fce6ab}
 .mh-home-v2 .mh-home-menu-lb{font-size:11px;font-weight:900;line-height:1}
-.mh-home-v2 .mh-home-menu-btn em,.mh-home-v2 .mh-home-menu .mh-home-side-btn em{display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:2px solid #fff;background:#e11d48;color:#fff;font-size:11px;font-style:normal;font-weight:900;line-height:1;box-shadow:0 2px 6px #0008}
-.mh-home-v2 .mh-home-menu-btn em{position:absolute;top:-7px;right:-6px}
+.mh-home-v2 .mh-home-menu-btn em,.mh-home-v2 .mh-home-menu .mh-home-side-btn em{display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:999px;border:2px solid #fff;background:#e11d48;color:#fff;font-size:14px;font-style:normal;font-weight:900;line-height:1;box-shadow:0 2px 6px #0008}
+.mh-home-v2 .mh-home-menu-btn em{position:absolute;top:-9px;right:-8px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;font-size:14px;white-space:nowrap}
 .mh-home-v2 .mh-home-menu-shade{position:absolute;inset:0;z-index:28;border:0;background:#0006;cursor:default}
 .mh-home-v2 .mh-home-menu{position:absolute;z-index:29;right:8px;top:58px;display:flex;flex-direction:column;gap:6px;width:min(240px,calc(100% - 16px));padding:8px;border:1px solid var(--v2-line);border-radius:16px;background:#0d1f1cf7;box-shadow:0 10px 30px #000c}
 /* 閉じているときは目に見えない形(読み上げには残す)。メニューの中の「設定」「ミッション」などを、読み上げの利用者と検査がいつでも見つけられるように */
@@ -88286,7 +88419,7 @@ const HOME_V2_CSS = `
 .mh-home-v2 .mh-home-menu .mh-home-side-lb{flex:1;font-size:14px;font-weight:900;text-shadow:none}
 .mh-home-v2 .mh-home-menu .mh-home-side-btn em{position:static;margin-left:auto}
 /* 更新履歴の未読の数(r1126-074)は「99+」まで出るので、丸を字の幅に合わせて伸ばす */
-.mh-home-v2 .mh-home-menu .mh-home-side-btn em.mh-unread-badge{width:auto!important;height:20px!important;min-width:20px;padding:0 6px!important;border-radius:999px!important;font-size:11px!important;line-height:1!important;white-space:nowrap}
+.mh-home-v2 .mh-home-menu .mh-home-side-btn em.mh-unread-badge{width:auto!important;height:24px!important;min-width:24px;padding:0 7px!important;border-radius:999px!important;font-size:14px!important;line-height:1!important;white-space:nowrap}
 .mh-home-v2 .mh-home-settings .mh-home-side-ic{border-color:#cbd5e1aa;background:#1e293be8;color:#e2e8f0}
 .mh-home-v2 .mh-home-band{position:relative;z-index:6;margin:6px 8px 0}
 /* イベントの札(r1126-088)。追記1(社長「横幅もう少し小さく」): 前(312×80)より少し小さく 278×74。札の右の空きは裏クイックの札の置き場。
@@ -115184,6 +115317,30 @@ const XMAS_EVENT_CSS = `
 [data-xmas-cast-stamp] { transform: rotate(-14deg); }
 [data-xmas-cast-face][data-newly] [data-xmas-cast-stamp] { animation: mh-xmas-cast-stamp .5s 1.1s ease-out both; }
 @media (prefers-reduced-motion: reduce) { [data-xmas-cast-face] img, [data-xmas-cast-stamp] { animation: none !important; } }
+/* 物語タブ(台帳 r1126-115 追記17): 事件簿の入口を、起動画面と同じ「傷んだ事件ファイル」と雪の夜のペンションの絵で */
+.mh-xmas-case { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 14px; text-align: left; color: #e2d9c4;
+  background: #050407; box-shadow: 0 0 0 1px rgba(155,28,40,.75), 0 0 0 3px rgba(5,4,7,.9), 0 0 0 4px rgba(226,217,196,.18), 0 10px 24px #000a; }
+.mh-xmas-case-bg { position: absolute; inset: 0; background-size: cover; background-position: 10% 35%; filter: saturate(.55) brightness(.55) hue-rotate(-8deg); }
+.mh-xmas-case-bg::after { content: ''; position: absolute; inset: 0;
+  background: radial-gradient(22% 18% at 15% 24%, rgba(220,40,40,.5), transparent 70%), linear-gradient(180deg, rgba(4,8,26,.55) 0%, rgba(6,6,14,.35) 40%, rgba(3,2,4,.92) 100%),
+    radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0,0,0,.85) 100%); }
+.mh-xmas-case-glow { position: absolute; left: 7%; top: 14%; width: 70px; height: 50px; border-radius: 50%; background: radial-gradient(circle, rgba(255,70,60,.55), transparent 70%); animation: mh-xmas-case-glow 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes mh-xmas-case-glow { 0%, 100% { opacity: .35; } 45% { opacity: .9; } 50% { opacity: .5; } 55% { opacity: .95; } }
+.mh-xmas-case-file { position: relative; margin: 0 12px; padding: 12px 14px 12px; background: linear-gradient(180deg, rgba(26,20,16,.92), rgba(14,11,9,.94));
+  box-shadow: 0 0 0 1px rgba(109,11,18,.65), inset 0 0 40px rgba(0,0,0,.55); clip-path: polygon(0 0, 100% 0, 100% 86%, 97% 100%, 0 100%); }
+.mh-xmas-case-tab { display: inline-block; margin: 0 0 -1px 12px; padding: 3px 10px; font-size: 10px; letter-spacing: .3em; color: #a59c87; background: #18120f; box-shadow: 0 0 0 1px rgba(109,11,18,.6); }
+.mh-xmas-case-series { color: #e2d9c4; text-shadow: 0 0 1px rgba(163,22,31,.85), 0 2px 6px rgba(109,11,18,.8); }
+.mh-xmas-case-rule { height: 1px; margin: 6px 0; background: linear-gradient(90deg, #a3161f, transparent); }
+.mh-xmas-case-seal { position: absolute; right: 12px; top: 10px; width: 46px; height: 46px; border: 2.5px solid #9b1c28; border-radius: 50%; display: grid; place-items: center; color: #c0242f; font-size: 12px; font-weight: 900; letter-spacing: .1em; transform: rotate(-12deg); opacity: .85; }
+.mh-xmas-case-go { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 900; color: #fff1e6;
+  background: linear-gradient(180deg, #a3161f, #5e0a10); box-shadow: 0 0 0 1px #e2d9c455, 0 0 14px rgba(200,30,40,.55); animation: mh-xmas-case-go 2.4s ease-in-out infinite; }
+@keyframes mh-xmas-case-go { 0%, 100% { box-shadow: 0 0 0 1px #e2d9c455, 0 0 8px rgba(200,30,40,.35); } 50% { box-shadow: 0 0 0 1px #e2d9c488, 0 0 20px rgba(220,40,50,.8); } }
+.mh-xmas-case:disabled .mh-xmas-case-go { animation: none; background: #2a2226; color: #8b8378; box-shadow: none; }
+.mh-xmas-paper { background: linear-gradient(180deg, rgba(20,15,13,.94), rgba(10,8,9,.96)); box-shadow: 0 0 0 1px rgba(109,11,18,.55), inset 0 0 30px rgba(0,0,0,.5); color: #e2d9c4; }
+.mh-xmas-mincho { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
+.mh-xmas-pip { display: grid; place-items: center; height: 22px; border-radius: 3px; font-size: 11px; font-weight: 900; color: #5b5048; background: #17110f; box-shadow: inset 0 0 0 1px rgba(226,217,196,.12); }
+.mh-xmas-pip[data-on] { color: #fff1e6; background: linear-gradient(180deg, #8f1520, #4a070d); box-shadow: inset 0 0 0 1px rgba(240,180,160,.35), 0 0 6px rgba(200,30,40,.45); }
+@media (prefers-reduced-motion: reduce) { .mh-xmas-case-glow, .mh-xmas-case-go { animation: none !important; } }
 `;
 const useXmasEventCss = () => {
   useEffect(() => {
@@ -115319,6 +115476,144 @@ const XmasTypeTag = ({
 }) : React.createElement(BookOpen, {
   size: 11
 }), type === 'fight' ? '戦う' : '読む');
+const XMAS_STORY_CASE_BG = 'images/story-bg/xmas_snowfield_cliff.jpg';
+const XMAS_STORY_SHADOWS_IMG = 'images/events/xmas-novel-cast-shadows.webp';
+const XMAS_STORY_SYNOPSIS = '差出人のない小包に入っていた、古いゲーム。セーブデータは1件だけ。画面の中の雪山のペンションで、聖夜の事件の幕が上がる。';
+const XMAS_STORY_PIPS = Object.freeze([{
+  label: '序',
+  ids: ['C0']
+}, {
+  label: '一',
+  ids: ['C1']
+}, {
+  label: '二',
+  ids: ['C2']
+}, {
+  label: '三',
+  ids: ['C3']
+}, {
+  label: '四',
+  ids: ['C4']
+}, {
+  label: '五',
+  ids: ['C5']
+}, {
+  label: '六',
+  ids: ['C6']
+}, {
+  label: '七',
+  ids: ['C7']
+}, {
+  label: '八',
+  ids: ['C8', 'C10']
+}, {
+  label: '終',
+  ids: ['C9', 'C11']
+}]);
+const xmasStoryNovelRecord = save => {
+  const S = typeof XMAS_NOVEL_SCRIPT !== 'undefined' ? XMAS_NOVEL_SCRIPT : null;
+  const sv = save && typeof save === 'object' ? save : {};
+  const read = Array.isArray(sv.read) ? sv.read : [];
+  const scenes = S && Array.isArray(S.scenes) ? S.scenes : [];
+  const chOfScene = {};
+  scenes.forEach(sc => {
+    if (sc && sc.id) chOfScene[sc.id] = sc.chapter;
+  });
+  const chRead = new Set();
+  read.forEach(k => {
+    const sid = String(k).split(':')[0];
+    if (chOfScene[sid]) chRead.add(chOfScene[sid]);
+  });
+  Object.keys(sv.snaps && typeof sv.snaps === 'object' ? sv.snaps : {}).forEach(k => chRead.add(k));
+  const pips = XMAS_STORY_PIPS.map(p => ({
+    label: p.label,
+    on: p.ids.some(id => chRead.has(id))
+  }));
+  let last = null;
+  const cur = sv.cur && typeof sv.cur === 'object' ? sv.cur : null;
+  const scene = cur && scenes.find(sc => sc && sc.id === cur.scene);
+  if (scene && S) {
+    const ch = (S.chapters || []).find(c => c && c.id === scene.chapter);
+    const chLabel = ch && typeof xmasNovelChapterLabel === 'function' ? xmasNovelChapterLabel(ch) : '';
+    const chTitle = ch && !ch.outside && typeof xmasNovelChapterTitle === 'function' ? xmasNovelChapterTitle(S, ch, read) : '';
+    const place = typeof xmasNovelPlaceLabel === 'function' ? xmasNovelPlaceLabel(scene.bg) : '';
+    last = {
+      chapter: [chLabel, chTitle ? `「${chTitle}」` : ''].filter(Boolean).join(' '),
+      place: place && place !== chTitle ? place : ''
+    };
+  }
+  const ends = sv.endAt && typeof sv.endAt === 'object' ? Object.values(sv.endAt).filter(t => typeof t === 'string' && Number.isFinite(Date.parse(t))) : [];
+  const lastEndAt = ends.length ? ends.reduce((a, b) => Date.parse(b) > Date.parse(a) ? b : a) : '';
+  const ribbons = typeof xmasNovelBookmarks === 'function' ? xmasNovelBookmarks(sv.endings).map(id => typeof xmasNovelBookmarkOf === 'function' ? xmasNovelBookmarkOf(id) : null).filter(Boolean) : [];
+  return {
+    started: read.length > 0 || !!cur,
+    pips,
+    last,
+    lastEndAt,
+    ribbons
+  };
+};
+const XmasStoryRecord = ({
+  save
+}) => {
+  const r = xmasStoryNovelRecord(save);
+  return React.createElement("section", {
+    "data-xmas-story-record": true,
+    className: "mh-xmas-paper rounded-xl px-3 pb-3 pt-2"
+  }, React.createElement("div", {
+    className: "mb-1.5 flex items-center gap-2"
+  }, React.createElement("span", {
+    className: "mh-xmas-mincho text-[13px] font-black tracking-[0.2em]"
+  }, "あなたの記録"), React.createElement("span", {
+    className: "h-px flex-1 bg-gradient-to-r from-[#a3161f] to-transparent",
+    "aria-hidden": "true"
+  })), !r.started ? React.createElement("p", {
+    "data-xmas-story-record-empty": true,
+    className: "mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#a59c87]",
+    style: JA_LABEL_STYLE
+  }, jaWrap('まだ一頁も開かれていない。この記録の最初の読み手は、あなたです。')) : React.createElement("div", {
+    className: "space-y-2"
+  }, React.createElement("div", {
+    "data-xmas-story-record-last": true
+  }, React.createElement("div", {
+    className: "text-[10px] font-bold tracking-[0.15em] text-[#8b8378]"
+  }, "最後に読んだ所"), r.last ? React.createElement("div", {
+    className: "mh-xmas-mincho mt-0.5 text-[13px] font-black leading-snug",
+    style: JA_LABEL_STYLE
+  }, jaWrap(r.last.chapter || '事件簿の外側'), r.last.place ? React.createElement("span", {
+    className: "ml-1.5 text-[11px] font-bold text-[#a59c87]"
+  }, r.last.place) : null) : React.createElement("div", {
+    className: "mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]"
+  }, "続きの頁はありません(結末まで読みました)"), r.lastEndAt && typeof xmasNovelDateText === 'function' ? React.createElement("div", {
+    className: "mt-0.5 text-[10px] font-bold text-[#8b8378]"
+  }, "最後に結末を見た日 ", xmasNovelDateText(r.lastEndAt)) : null), React.createElement("div", {
+    "data-xmas-story-record-chapters": true
+  }, React.createElement("div", {
+    className: "mb-1 text-[10px] font-bold tracking-[0.15em] text-[#8b8378]"
+  }, "読んだ章"), React.createElement("div", {
+    className: "grid grid-cols-10 gap-1"
+  }, r.pips.map(p => React.createElement("span", {
+    key: p.label,
+    className: "mh-xmas-pip mh-xmas-mincho",
+    "data-on": p.on ? '' : undefined
+  }, p.label)))), r.ribbons.length > 0 && React.createElement("div", {
+    "data-xmas-story-record-ribbons": true,
+    className: "flex items-end gap-1.5"
+  }, r.ribbons.map(b => React.createElement("span", {
+    key: b.id,
+    title: b.name,
+    style: {
+      display: 'block',
+      width: 8,
+      height: 28,
+      background: b.tone,
+      clipPath: 'polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)',
+      boxShadow: '0 2px 4px rgba(0,0,0,.6)'
+    }
+  })), React.createElement("span", {
+    className: "mh-xmas-mincho ml-1 text-[10px] tracking-[0.2em] text-[#a59c87]"
+  }, "挟まれたリボン"))));
+};
 const XmasStoryTab = ({
   version = 0,
   allOpen = false,
@@ -115328,12 +115623,16 @@ const XmasStoryTab = ({
 }) => {
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
+  const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
     let alive = true;
     xmasStoryLoad().then(p => {
       if (alive) setProgress(p);
     });
+    if (typeof xmasNovelLoad === 'function') xmasNovelLoad().then(sv => {
+      if (alive) setNovelSave(sv);
+    }).catch(() => {});
     return () => {
       alive = false;
     };
@@ -115357,7 +115656,10 @@ const XmasStoryTab = ({
     className: "space-y-3"
   }, !preMain && React.createElement("section", {
     "data-xmas-novel-entry": true
-  }, React.createElement("button", {
+  }, React.createElement("div", {
+    className: "mh-xmas-case-tab mh-xmas-mincho",
+    "aria-hidden": "true"
+  }, "事件記録\u3000No.13"), React.createElement("button", {
     type: "button",
     "data-xmas-novel-open": true,
     disabled: !novelOpen,
@@ -115366,17 +115668,67 @@ const XmasStoryTab = ({
         force: allOpen
       });
     },
-    className: "mh-xmas-frame relative flex w-full min-h-[92px] flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#0d0d16] to-[#050508] px-4 py-3 text-center active:scale-[0.99] disabled:opacity-60 disabled:active:scale-100"
+    "aria-label": "事件簿を開く",
+    className: "mh-xmas-case pb-3 pt-[84px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100"
   }, React.createElement("span", {
-    className: "text-[10px] font-black tracking-[0.3em] text-slate-400"
-  }, typeof XMAS_NOVEL_GAME !== 'undefined' ? `${XMAS_NOVEL_GAME.series} ―${XMAS_NOVEL_GAME.title}―` : ''), React.createElement("span", {
-    className: "mh-xmas-title mt-0.5 text-[24px] font-black leading-tight",
+    className: "mh-xmas-case-bg",
     style: {
-      fontFamily: "'Hiragino Mincho ProN', 'Yu Mincho', serif"
+      backgroundImage: `url(${XMAS_STORY_CASE_BG})`
+    },
+    "aria-hidden": "true"
+  }), React.createElement("span", {
+    className: "mh-xmas-case-glow",
+    "aria-hidden": "true"
+  }), React.createElement("span", {
+    className: "mh-xmas-case-file block"
+  }, React.createElement("span", {
+    className: "mh-xmas-case-seal mh-xmas-mincho",
+    "aria-hidden": "true"
+  }, "記録"), React.createElement("span", {
+    className: "mh-xmas-case-series mh-xmas-mincho block text-[22px] font-black leading-tight"
+  }, typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.series : '事件簿'), React.createElement("span", {
+    className: "mh-xmas-mincho mt-0.5 block text-[13px] font-bold text-[#a59c87]"
+  }, typeof XMAS_NOVEL_GAME !== 'undefined' ? `―${XMAS_NOVEL_GAME.title}―` : ''), React.createElement("span", {
+    className: "mh-xmas-case-rule block",
+    "aria-hidden": "true"
+  }), React.createElement("span", {
+    className: "mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]"
+  }, novelEnded ? '遊べる期間は終わりました(記録は残っています)' : typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.sub : ''), React.createElement("span", {
+    className: "mt-2.5 flex justify-end"
+  }, React.createElement("span", {
+    className: "mh-xmas-case-go mh-xmas-mincho text-[14px]"
+  }, "事件簿を開く", React.createElement(ChevronRight, {
+    size: 18
+  }))))), React.createElement("p", {
+    "data-xmas-story-synopsis": true,
+    className: "mh-xmas-mincho mt-2.5 px-1 text-[12px] font-bold leading-relaxed text-[#e2d9c4]",
+    style: JA_LABEL_STYLE
+  }, jaWrap(XMAS_STORY_SYNOPSIS))), !preMain && React.createElement("section", {
+    "data-xmas-story-shadows": true,
+    className: "mh-xmas-paper overflow-hidden rounded-xl pt-2"
+  }, React.createElement("div", {
+    className: "mb-1 flex items-center gap-2 px-3"
+  }, React.createElement("span", {
+    className: "mh-xmas-mincho text-[13px] font-black tracking-[0.2em]"
+  }, "その夜、ペンションにいた人たち")), React.createElement("div", {
+    className: "relative",
+    style: {
+      background: 'radial-gradient(70% 90% at 50% 100%, rgba(155,28,40,.35), transparent 70%), linear-gradient(180deg, transparent, rgba(30,44,80,.35))'
     }
-  }, "事件簿を開く"), React.createElement("span", {
-    className: "mt-0.5 text-[11px] font-bold text-amber-100/90"
-  }, novelEnded ? '遊べる期間は終わりました(記録は残っています)' : typeof XMAS_NOVEL_GAME !== 'undefined' ? `副題「${XMAS_NOVEL_GAME.sub}」` : ''))), React.createElement(XmasCastPanel, {
+  }, React.createElement("img", {
+    src: XMAS_STORY_SHADOWS_IMG,
+    alt: "登場人物の影",
+    loading: "lazy",
+    className: "block h-auto w-full",
+    style: {
+      filter: 'drop-shadow(0 0 1px rgba(226,217,196,.35))'
+    }
+  })), React.createElement("p", {
+    className: "px-3 pb-2 pt-1 text-[10px] font-bold text-[#8b8378]",
+    style: JA_LABEL_STYLE
+  }, jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます'))), !preMain && novelSave && React.createElement(XmasStoryRecord, {
+    save: novelSave
+  }), React.createElement(XmasCastPanel, {
     no: reached,
     compact: true
   }), React.createElement("section", null, React.createElement(XmasSectionTitle, null, preMain ? 'ミステリーノベル『モンヒロ事件簿』' : '序章を読み返す'), React.createElement("p", {
@@ -115890,6 +116242,11 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([{
   id: 'watson',
   name: 'ワトソンくん',
   kind: 'laptop'
+}, {
+  id: 'haitani',
+  name: '灰谷',
+  kind: 'shadow',
+  tone: '#4a4038'
 }]);
 const xmasNovelCastOf = id => XMAS_NOVEL_CAST.find(c => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find(c => c.id === id) || null;
 const XMAS_NOVEL_BOOKMARK_ACCUSE = ['END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-M6', 'END-M7', 'END-M8', 'END-M9', 'END-K1'];
@@ -116829,6 +117186,51 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "b": "雪絵",
     "r": "ゆきえ"
+  }, {
+    "b": "懐中時計",
+    "r": "かいちゅうどけい"
+  }, {
+    "b": "暖炉",
+    "r": "だんろ"
+  }, {
+    "b": "子守歌",
+    "r": "こもりうた"
+  }, {
+    "b": "宿帳",
+    "r": "やどちょう"
+  }, {
+    "b": "屋根裏",
+    "r": "やねうら"
+  }, {
+    "b": "薪小屋",
+    "r": "まきごや"
+  }, {
+    "b": "燭台",
+    "r": "しょくだい"
+  }, {
+    "b": "真鍮",
+    "r": "しんちゅう"
+  }, {
+    "b": "伴奏屋",
+    "r": "ばんそうや"
+  }, {
+    "b": "羽目板",
+    "r": "はめいた"
+  }, {
+    "b": "世話役",
+    "r": "せわやく"
+  }, {
+    "b": "仮面舞踏会",
+    "r": "かめんぶとうかい"
+  }, {
+    "b": "食料庫",
+    "r": "しょくりょうこ"
+  }, {
+    "b": "差出人",
+    "r": "さしだしにん"
+  }, {
+    "b": "煙突",
+    "r": "えんとつ"
   }],
   "scenes": [{
     "id": "OUT-0-1",
@@ -117047,6 +117449,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "0-29",
       "t": "band",
       "x": "招待状——『雪山のペンション・シュプールで、クリスマス会をいたしませんか。お1人1つ、プレゼントの箱をお持ちください。24日の夜に、みんなで開けましょう。——シュプールのオーナー イチーカ』",
+      "paper": {
+        "k": "invite"
+      },
       "k": "C0-1:0-29"
     }, {
       "id": "0-30",
@@ -117398,6 +117803,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "1-3-9",
       "t": "band",
       "x": "『12年前の聖夜の客へ。あの夜のクリスマス会を、もう1度。プレゼントの箱を1つ持って、ペンション・シュプールへお越しください。——黒いサンタ』",
+      "paper": {
+        "k": "invite-black"
+      },
       "k": "C1-3:1-3-9"
     }, {
       "id": "1-3-10",
@@ -117633,9 +118041,9 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "q",
       "id": "A1",
       "kind": "action",
-      "x": "{name}は、どっちの推理を手伝う？",
+      "x": "{name}は、誰の推理を手伝う？",
       "replies": {},
-      "label": "どっちを手伝う？",
+      "label": "誰を手伝う？",
       "options": [{
         "x": "あつ(勘で動く)"
       }, {
@@ -117651,7 +118059,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C1-O",
-        "x": "推理はお休み。クリスマス会の準備を手伝う"
+        "x": "推理はお休み。エプロンをつけて、ペンションのクリスマス会の飾りつけを手伝う"
       }, {
         "c": {
           "any": [{
@@ -117663,7 +118071,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C1-O4",
-        "x": "今日はゲームをやめて、みんなでクリスマスの準備をする"
+        "x": "ここで、手を止める。コントローラーを置いて、画面の外のクリスマスの準備へ"
       }, {
         "mark": 1,
         "c": {
@@ -117677,6 +118085,15 @@ const XMAS_NOVEL_SCRIPT = {
         },
         "to": "WP-1",
         "x": "4本のリボンを挟んで、本を閉じてみる"
+      }, {
+        "to": "C1-JM1",
+        "x": "みゅあ(人の話を聞いて回る)"
+      }, {
+        "to": "C1-JK1",
+        "x": "きき(数えて、書きとめる)"
+      }, {
+        "to": "C1-JE1",
+        "x": "えるびん(うしろから、みんなを見る)"
       }],
       "k": "C1-5:A1"
     }, {
@@ -118688,6 +119105,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "2-4-2b",
       "t": "band",
       "x": "黒羽の部屋の床に、折った紙が1枚。『楽譜を返す。0時の鐘で、裏口へ』",
+      "paper": {
+        "k": "memo"
+      },
       "k": "C2-4:2-4-2b"
     }, {
       "id": "2-4-3",
@@ -119757,6 +120177,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "4-Z1-3",
       "t": "band",
       "x": "12年前の、12月23日のページ。丸い字で、こう書いてある。『ホールで、オルゴールの子守歌。小さい子が、お母さんのひざで眠ったっちー』",
+      "paper": {
+        "k": "diary"
+      },
       "k": "C4-Z1:4-Z1-3"
     }, {
       "id": "4-Z1-4",
@@ -120308,6 +120731,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "5-3-4",
       "t": "band",
       "x": "白瀬のベッドの上に、黒いカード。『あの夜、扉を閉めた手に、同じ寒さを ——黒いサンタ』",
+      "paper": {
+        "k": "card-black"
+      },
       "k": "C5-3:5-3-4"
     }, {
       "id": "5-3-5",
@@ -120591,6 +121017,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "5-4-13",
       "t": "band",
       "x": "『12年前の夜。わたしは黒羽さんに言われて、0時の鐘で裏口を閉めました。外にカノンさんがいるとは知らずに。……「聖夜のロンド」は、カノンさんの曲です。ごめんなさい』",
+      "paper": {
+        "k": "letter"
+      },
       "k": "C5-4:5-4-13"
     }, {
       "id": "5-4-13c",
@@ -130295,6 +130724,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "OUT-G-5",
       "t": "band",
       "x": "小包の底に、小さな紙が1枚。『次の事件で、また会いましょう』",
+      "paper": {
+        "k": "memo"
+      },
       "k": "OUT-G:OUT-G-5"
     }, {
       "id": "OUT-G-6",
@@ -131858,7 +132290,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "IF1-1-8",
       "t": "band",
       "x": "『みなさんの前で話す前に、鏡の廊下へ。12年前の話の続きを、先に聞かせてほしい ——黒いサンタ』",
-      "fx": ["letter"],
+      "paper": {
+        "k": "card-black"
+      },
       "k": "IF1-1:IF1-1-8"
     }, {
       "id": "IF1-1-9",
@@ -131985,7 +132419,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "IF1-2-7",
       "t": "line",
       "w": "kiki",
-      "x": "今夜の見張りは、ここに決めまつ。当番表に書きまちた。……私も、1時間ごとに見に来まつね",
+      "x": "今夜の見張りは、ここに決めまつ。当番表に書きまちた。……私も、1時間ごとに見に来まつ。(扉に向かって、小さく)……白瀬さん、待ってまつ",
       "e": "normal",
       "k": "IF1-2:IF1-2-7"
     }, {
@@ -132200,7 +132634,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "IF1-3-14",
       "t": "line",
       "w": "shirase",
-      "x": "(息を飲む)……閉め出された、お母さん……。あなた、カノンさんの……",
+      "x": "(息を飲む)……あの夜の、お母さん……。あなた、カノンさんの……",
       "k": "IF1-3:IF1-3-14"
     }, {
       "id": "IF1-3-15",
@@ -132299,6 +132733,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "——失ったものは、戻らない。この夜、救えたのは、一人だけだった",
       "k": "END-I1:I1-5"
+    }, {
+      "id": "I1-6",
+      "t": "band",
+      "x": "聖夜の名探偵 —— もしも、おしまい",
+      "k": "END-I1:I1-6"
     }],
     "ending": {
       "id": "END-I1",
@@ -132581,6 +133020,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "IF2-4-4",
       "t": "band",
       "x": "『今年の聖夜、ホールで、子守歌を歌わせてください。0時の鐘が鳴ったら、2人で。 ——カノンと、その息子より』",
+      "paper": {
+        "k": "letter"
+      },
       "k": "IF2-4:IF2-4-4"
     }, {
       "id": "IF2-4-5",
@@ -132634,6 +133076,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "——あの夜、扉は開いていた。だから、12年後の招待状は、1通だけでよかった",
       "k": "END-I2:I2-4"
+    }, {
+      "id": "I2-5",
+      "t": "band",
+      "x": "聖夜の名探偵 —— もしも、おしまい",
+      "k": "END-I2:I2-5"
     }],
     "ending": {
       "id": "END-I2",
@@ -132706,7 +133153,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "IF3-1-2",
       "t": "band",
-      "x": "22時すぎ。みんなが部屋へ引き上げたあとの、誰もいないホール。暖炉の残り火と、振り子の音だけ",
+      "x": "22時半すぎ。ねじ巻きも終わり、みんなが部屋へ引き上げたあとの、誰もいないホール。暖炉の残り火と、振り子の音だけ",
       "k": "IF3-1:IF3-1-2"
     }, {
       "id": "IF3-1-3a",
@@ -133274,6 +133721,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "——起きなかった、一度きりの聖夜。名探偵が解いた謎は、1つも無かった",
       "k": "END-I3:I3-4"
+    }, {
+      "id": "I3-5",
+      "t": "band",
+      "x": "聖夜の名探偵 —— もしも、おしまい",
+      "k": "END-I3:I3-5"
     }],
     "ending": {
       "id": "END-I3",
@@ -133963,6 +134415,10 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "HJ-2-6",
       "t": "band",
       "x": "「ご到着の時刻」の欄には、ひとことだけ。——『まだ』",
+      "paper": {
+        "k": "ledger",
+        "x": "ご到着の時刻／まだ"
+      },
       "k": "HJ-2:HJ-2-6"
     }, {
       "id": "HJ-2-7",
@@ -134292,7 +134748,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "13行目",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "ペンションのホール(ろうそく",
+    "bg": "夜の食堂(ろうそく",
     "next": "END-H2",
     "rows": [{
       "id": "HJ-5-1a",
@@ -134377,6 +134833,10 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "最後の1字まで、あつの字だった。あつは、その名前を、声に出して読まなかった。「ご到着の時刻」の欄の『まだ』が、いつの間にか『今』に変わっていた",
+      "paper": {
+        "k": "ledger",
+        "x": "ご到着の時刻／今"
+      },
       "k": "HJ-5:HJ-5-5a"
     }, {
       "id": "HJ-5-5s",
@@ -134391,6 +134851,10 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "最後の1字まで、ソラシドの字だった。ソラシドは、その名前を、声に出して読まなかった。「ご到着の時刻」の欄の『まだ』が、いつの間にか『今』に変わっていた",
+      "paper": {
+        "k": "ledger",
+        "x": "ご到着の時刻／今"
+      },
       "k": "HJ-5:HJ-5-5s"
     }, {
       "id": "HJ-5-6",
@@ -134443,11 +134907,18 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "HJ-6-3",
       "t": "band",
       "x": "もちまるは、にじんで読めない名前の上に、丸い字で、こう書いた。『お客さま』",
+      "paper": {
+        "k": "ledger"
+      },
       "k": "HJ-6:HJ-6-3"
     }, {
       "id": "HJ-6-4",
       "t": "band",
       "x": "それから、「ご出発の時刻」の欄に。『朝』",
+      "paper": {
+        "k": "ledger",
+        "x": "ご出発の時刻／朝"
+      },
       "k": "HJ-6:HJ-6-4"
     }, {
       "id": "HJ-6-5",
@@ -134628,6 +135099,10 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "H3-3",
       "t": "band",
       "x": "暖炉のそばに置いたスープの器は、空になっていた。宿帳の13行目の「ご出発の時刻」の欄には、もちまるの字の『朝』の横に、小さな丸が、ひとつ付いていた",
+      "paper": {
+        "k": "ledger",
+        "x": "ご出発の時刻／朝　○"
+      },
       "k": "END-H3:H3-3"
     }, {
       "id": "H3-4",
@@ -134702,7 +135177,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "食料庫の暗闇",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "PD-2",
     "rows": [{
       "id": "PD-1-1",
@@ -134732,7 +135207,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PD-1-5",
       "t": "line",
       "w": "dra",
-      "x": "……もう0時か。もちまる、もう寝たかな",
+      "x": "……もう0時か。もちまるの見回り、まだかな",
       "e": "normal",
       "k": "PD-1:PD-1-5"
     }, {
@@ -135019,7 +135494,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "呼び止めた夜",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "END-PD2",
     "rows": [{
       "id": "PD-Y-1",
@@ -135071,7 +135546,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「呼び止めた夜」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "OUT-PD",
     "rows": [{
       "id": "PD2-1",
@@ -135300,7 +135775,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "PE-3-6c",
       "t": "band",
-      "x": "えるびんは、その場で、あの1枚を、ワトソンくんとソラシドのパソコンに送った",
+      "x": "えるびんは、その場で、あの1枚を、ワトソンくん(ソラシドのパソコン)に送った",
       "k": "PE-3:PE-3-6c"
     }, {
       "id": "PE-3-7",
@@ -135347,7 +135822,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "PE-4-5",
       "t": "band",
-      "x": "鏡の廊下の裏まで来ると、壁の1か所だけが、うっすら明るかった。もちまるが言っていた、ふちだけきれいな奥の1枚。その裏側だった",
+      "x": "鏡の廊下の裏まで来ると、壁の1か所だけが、うっすら明るかった。もちまるが言っていた、ふちだけきれいな奥の1枚。その裏側だった。今朝、白瀬さんが座りこんでいた場所。板には、まだ、赤い筋が残っていた",
       "k": "PE-4:PE-4-5"
     }, {
       "id": "PE-4-5b",
@@ -135414,7 +135889,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PE-5-1",
       "t": "line",
       "w": "erubin",
-      "x": "……これは、渡せない。……白瀬さんが話せなかったことに、繋がってるかもしれないから",
+      "x": "……これは、渡せない。……白瀬さんが、手紙に書ききれなかったことに、繋がってるかもしれないから",
       "e": "troubled",
       "k": "PE-5:PE-5-1"
     }, {
@@ -135754,7 +136229,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "PK-1-5",
       "t": "band",
-      "x": "ホールの話し声が、ときどき途切れる。暖炉の前で、ソラシドさんが、ノートパソコンに時刻を聞いている",
+      "x": "ホールの話し声が、ときどき途切れる。暖炉の前で、ソラシドが、ノートパソコンに時刻を聞いている",
       "k": "PK-1:PK-1-5"
     }, {
       "id": "PK-1-6",
@@ -135813,6 +136288,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PK-1-14",
       "t": "band",
       "x": "ろうそくが届いたあと、ききは、震える字で書いた。『鐘。時刻、書けず。玄関、誰も通らない』",
+      "paper": {
+        "k": "note"
+      },
       "k": "PK-1:PK-1-14"
     }],
     "jumpOnly": true
@@ -135835,10 +136313,23 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "12月21日の昼。柱時計の鐘で、白瀬が口をつぐんだ、あとの書斎",
       "k": "PK-2:PK-2-2"
     }, {
+      "id": "PK-2-2b",
+      "t": "line",
+      "w": "shirase",
+      "x": "……ごめんなさい。夜になったら、ちゃんと話します。みなさんの前で",
+      "k": "PK-2:PK-2-2b"
+    }, {
+      "id": "PK-2-2c",
+      "t": "line",
+      "w": "kiki",
+      "x": "……はい。待ってまつ",
+      "e": "troubled",
+      "k": "PK-2:PK-2-2c"
+    }, {
       "id": "PK-2-3",
       "t": "line",
       "w": "shirase",
-      "x": "……ごめんなさい。ききさんに、聞いてほしかったのに",
+      "x": "……ききさんには、いちばん先に、聞いてほしかったのに",
       "k": "PK-2:PK-2-3"
     }, {
       "id": "PK-2-4",
@@ -135921,13 +136412,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PK-2-17",
       "t": "line",
       "w": "kiki",
-      "x": "(……裏口。黒羽さんが倒れていたのも、裏口の外でつ)",
+      "x": "(……裏口。黒羽さんが倒れていたのも、裏口の外の雪原でつ)",
       "e": "troubled",
       "k": "PK-2:PK-2-17"
     }, {
       "id": "PK-2-18",
       "t": "band",
       "x": "ききは、ノートの端に、小さく書き足した。『裏口。12年前。白瀬さん、泣いていた』",
+      "paper": {
+        "k": "note"
+      },
       "k": "PK-2:PK-2-18"
     }, {
       "id": "PK-2-19",
@@ -135948,7 +136442,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "PK-3-1",
       "t": "band",
-      "x": "夕方。ききは、ホールの柱時計の前の席で、ノートを開いていた。鏡の廊下のほうから、みゅあたちの笑い声が、かすかに聞こえる",
+      "x": "夕方。ききは、ホールの柱時計の前の席で、手もとの時計を横に置いて、ノートを開いていた。鏡の廊下のほうから、みゅあたちの笑い声が、かすかに聞こえる",
       "k": "PK-3:PK-3-1"
     }, {
       "id": "PK-3-2",
@@ -136033,17 +136527,20 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "PK-4-1",
       "t": "band",
-      "x": "夜。ホールに、みんなが集まる。白瀬の席だけが、空いている",
+      "x": "夜。ホールにみんなが集まる。白瀬の席だけが、空いている",
       "k": "PK-4:PK-4-1"
     }, {
       "id": "PK-4-2",
       "t": "band",
       "x": "ききは、昼の頁を開いた。『白瀬さん、夜、みんなの前で話す』。自分の字が、急に、知らない人の字に見えた",
+      "paper": {
+        "k": "note"
+      },
       "k": "PK-4:PK-4-2"
     }, {
       "id": "PK-4-3",
       "t": "band",
-      "x": "イチーカが、白瀬の部屋から戻ってきた。手に、黒いカードが1枚",
+      "x": "イチーカが、白瀬の部屋から戻ってきた。白瀬のベッドの上に、黒いカードがあったという",
       "k": "PK-4:PK-4-3"
     }, {
       "id": "PK-4-4",
@@ -136152,15 +136649,22 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["bleed"],
       "k": "PK-6:PK-6-1b"
     }, {
+      "id": "PK-6-1d",
+      "t": "line",
+      "w": "kiki",
+      "x": "鏡のすぐ向こうに……私たち、一晩じゅう、ここにいたのに……！ 聞こえなかったでつ……何も……！",
+      "e": "crying",
+      "k": "PK-6:PK-6-1d"
+    }, {
       "id": "PK-6-1c",
       "t": "band",
-      "x": "鏡は、向こうの音を、1つも通さなかったのだ",
+      "x": "鏡は、内側の音を、1つも通さなかった",
       "k": "PK-6:PK-6-1c"
     }, {
       "id": "PK-6-2",
       "t": "line",
       "w": "kiki",
-      "x": "……一晩じゅう、ここにいて。一晩じゅう、書いてたのに。……何も聞こえない、って",
+      "x": "(心の中で)……ノートには、『何も聞こえない』って、それだけ。……それだけしか、書けなかったでつ",
       "e": "crying",
       "k": "PK-6:PK-6-2"
     }, {
@@ -136197,6 +136701,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PK-6-8",
       "t": "band",
       "x": "ききは、昼の頁を開いた。『白瀬さん、夜、みんなの前で話す』",
+      "paper": {
+        "k": "note"
+      },
       "k": "PK-6:PK-6-8"
     }, {
       "id": "PK-6-9",
@@ -136337,6 +136844,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PK-Y-13",
       "t": "band",
       "x": "ききは、震える手でノートに書いた。『21時24分。鏡の向こう。拍子』",
+      "paper": {
+        "k": "note"
+      },
       "k": "PK-Y:PK-Y-13"
     }, {
       "id": "PK-Y-14",
@@ -136475,7 +136985,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PM-1-4",
       "t": "line",
       "w": "myua",
-      "x": "(心の中で)……着いた日も、みんな、寒そうだった。きゅきゅなんて、玄関で、ずっと震えてたし",
+      "x": "(心の中で)……着いた日も、みんな、寒そうだった。きゅきゅなんて、ペンションの前で、しばらく固まってたし",
       "e": "troubled",
       "k": "PM-1:PM-1-4"
     }, {
@@ -136664,7 +137174,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "PM-3-6",
       "t": "band",
-      "x": "もちまるが、ランタンを提げて、台所をのぞいた",
+      "x": "もちまるが、電池の切れかけた懐中電灯を提げて、台所をのぞいた",
       "k": "PM-3:PM-3-6"
     }, {
       "id": "PM-3-7",
@@ -136675,7 +137185,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "PM-3-8",
       "t": "band",
-      "x": "ランタンの灯りが遠ざかる。台所の奥の暗がりから、冷たいすきま風が、すうっと足元へ流れてきた",
+      "x": "懐中電灯の、弱い灯りが遠ざかる。台所の奥の暗がりから、冷たいすきま風が、すうっと足元へ流れてきた",
       "k": "PM-3:PM-3-8"
     }, {
       "id": "PM-3-9",
@@ -137172,14 +137682,9 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "crying",
       "k": "PO-1:PO-1-6"
     }, {
-      "id": "PO-1-7",
-      "t": "band",
-      "x": "もちまるの声が、ろうそくを取りに遠ざかっていく。みんなの声が、暗闇のどこかで、物音のことを話している",
-      "k": "PO-1:PO-1-7"
-    }, {
       "id": "PO-1-8",
       "t": "band",
-      "x": "暖炉の火が、ぱち、とはぜた。窓の外は、灯りが消えたぶんだけ、かえって白く見えた",
+      "x": "灯りが消えたその瞬間。暖炉の火が、ぱち、とはぜた。窓の外は、灯りが消えたぶんだけ、かえって白く見えた",
       "k": "PO-1:PO-1-8"
     }, {
       "id": "PO-1-9",
@@ -137232,6 +137737,16 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "(心の中で)……見まちがいだよ。暗いから。……そうだよね",
       "e": "troubled",
       "k": "PO-1:PO-1-17"
+    }, {
+      "id": "PO-1-7",
+      "t": "band",
+      "x": "もちまるの声が、ろうそくを取りに遠ざかっていく。みんなの声が、暗闇のどこかで、物音のことを話している",
+      "k": "PO-1:PO-1-7"
+    }, {
+      "id": "PO-1-17b",
+      "t": "band",
+      "x": "暗闇の中で、ももすけの指が、誰かの手を探りあてた。誰の手かは、分からなかった。ただ、ひどく冷たかった",
+      "k": "PO-1:PO-1-17b"
     }, {
       "id": "PO-1-18",
       "t": "band",
@@ -137937,6 +138452,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PQ-4-6",
       "t": "band",
       "x": "23時すぎ。折りたたんだ紙を、扉の下の隙間から、すっと差しこむ。『楽譜を返す。0時の鐘で、裏口へ』",
+      "paper": {
+        "k": "memo"
+      },
       "k": "PQ-4:PQ-4-6"
     }, {
       "id": "PQ-4-7",
@@ -137960,7 +138478,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "PQ-5-1",
       "t": "band",
-      "x": "0時の鐘の、少し前。裏口の外の、軒の影。きゅうこは、黒い服の背中を、冷たい壁にぴたりとつけていた",
+      "x": "0時の鐘の、少し前。きゅうこは、薪小屋から、軒下の雪の積もらない縁を伝って、裏口の外の軒の影まで来た。黒い服の背中を、冷たい壁にぴたりとつける",
       "k": "PQ-5:PQ-5-1"
     }, {
       "id": "PQ-5-2",
@@ -138058,7 +138576,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "にじんだ雪明かり",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "PQ-6b",
     "rows": [{
       "id": "PQ-6-1",
@@ -138087,7 +138605,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "PQ-6-5",
       "t": "band",
-      "x": "歩き出してから、頬が濡れているのに気づいた。袖でこすっても、こすっても、前がにじんで、何も見えない",
+      "x": "歩き出してから、頬が濡れているのに気づいた。袖でこすっても、こすっても、前がにじんで、何も見えない。こするうちに、フードが、肩へずり落ちた",
       "k": "PQ-6:PQ-6-5"
     }, {
       "id": "PQ-6-6",
@@ -138160,7 +138678,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "PQ-7-1",
       "t": "band",
-      "x": "次の朝。雪原の端で、灰色のコートが見つかった。ももすけの悲鳴が、白い空に吸いこまれていく",
+      "x": "次の朝。雪原の端で、灰色のコートが見つかった",
       "k": "PQ-7:PQ-7-1"
     }, {
       "id": "PQ-7-2",
@@ -138168,6 +138686,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏口の扉の外側に、赤黒い手の跡が、いくつも、いくつも。上から下へ、引きずられていた",
       "fx": ["bleed"],
       "k": "PQ-7:PQ-7-2"
+    }, {
+      "id": "PQ-7-2b",
+      "t": "band",
+      "x": "ももすけの悲鳴が、白い空に吸いこまれていく",
+      "k": "PQ-7:PQ-7-2b"
     }, {
       "id": "PQ-7-3",
       "t": "line",
@@ -138182,6 +138705,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "(心の中で)……なのに。なんで、こんなに、足が震えるの",
       "e": "crying",
       "k": "PQ-7:PQ-7-4"
+    }, {
+      "id": "PQ-7-4b",
+      "t": "band",
+      "x": "みんなで、裏口の戸のまわりを調べはじめた",
+      "k": "PQ-7:PQ-7-4b"
     }, {
       "id": "PQ-7-5",
       "t": "band",
@@ -138303,7 +138831,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "PQ-9-5",
       "t": "line",
       "w": "erubin",
-      "x": "……これは、渡せない。……白瀬さんが話せなかったことに、繋がってるかもしれないから",
+      "x": "……これは、渡せない。……白瀬さんが、手紙に書ききれなかったことに、繋がってるかもしれないから",
       "e": "troubled",
       "k": "PQ-9:PQ-9-5"
     }, {
@@ -138355,7 +138883,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "PQ-10-1",
       "t": "band",
-      "x": "その夜。窓の外で、黒い影が動いた。……今だ、と思った",
+      "x": "その夜。窓の外で、木の枝の影が、大きく揺れた。みんなの目には、黒い影が動いたように見えたはずだ。……今だ、と思った",
       "k": "PQ-10:PQ-10-1"
     }, {
       "id": "PQ-10-2",
@@ -138662,7 +139190,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "下ろせなかったかんぬき",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "END-PQ2",
     "rows": [{
       "id": "PQ-Y-1",
@@ -138722,7 +139250,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「上がったままのかんぬき」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(雪明かり",
     "next": "OUT-PQ",
     "rows": [{
       "id": "PQ2-1",
@@ -138853,13 +139381,13 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-1-5",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "……起こしてしまいましたか。すみません。最終のバスが雪で途中で止まりまして。そこから歩いて、さっき、ここに",
       "k": "RW-1:RW-1-5"
     }, {
       "id": "RW-1-6",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "灰谷といいます。昔、ピアノを弾いていた者です。……ふもとの駅で、よく知っている人に似た人が、ここ行きのバスに乗るのを見かけまして。それで、つい",
       "k": "RW-1:RW-1-6"
     }, {
@@ -138870,7 +139398,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-1-8",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "このペンションに、白瀬という人が泊まっていませんか。……いえ。答えなくて、いいです",
       "k": "RW-1:RW-1-8"
     }],
@@ -138929,7 +139457,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-2-8",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "……それなら、わたしが弾きましょう。今夜の一宿一飯のお礼に",
       "k": "RW-2:RW-2-8"
     }, {
@@ -138946,7 +139474,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-2-11",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "15年ぶりですね、白瀬さん。……相変わらず、目を伏せて話す",
       "k": "RW-2:RW-2-11"
     }, {
@@ -138958,7 +139486,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-2-13",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "その口ぐせも、相変わらずだ",
       "k": "RW-2:RW-2-13"
     }, {
@@ -138975,7 +139503,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-2-16",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "ええ。ですから、今夜はただで弾きます",
       "k": "RW-2:RW-2-16"
     }, {
@@ -139199,7 +139727,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-5a-4",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "黒羽さん。次の曲は、わたしに譲っていただけますか",
       "k": "RW-5a:RW-5a-4"
     }, {
@@ -139216,7 +139744,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-5a-7",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "あの頃、言いそびれたことがあります。……今夜は仮面をしているので、言えそうです",
       "k": "RW-5a:RW-5a-7"
     }, {
@@ -139516,7 +140044,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "TK-1-2",
       "t": "band",
-      "x": "雪の日の昼。暖炉わきの板が軽い音を立てることに、みゅあが気づいた。開けると通り道があり、助手たちは、探検ごっこのように進んでいた",
+      "x": "雪の日の昼。暖炉わきの板の奥の通り道を、助手たちは、探検ごっこのように進んでいた",
       "k": "TK-1:TK-1-2"
     }, {
       "id": "TK-1-3",
@@ -139769,19 +140297,22 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "TK-3-9",
       "t": "band",
       "x": "封筒の中のカードには、鍵の絵と、短い文。『つぎは、おやすみの歌が聞こえるへや。かぎは、おへやのかぎをもっている人に、きいてね』",
+      "paper": {
+        "k": "card"
+      },
       "k": "TK-3:TK-3-9"
     }, {
       "id": "TK-3-10",
       "t": "line",
       "w": "myua",
-      "x": "『おやすみの歌が聞こえるへや』……って、どこ？",
+      "x": "……『おやすみの歌が聞こえるへや』って、どこ？",
       "e": "normal",
       "k": "TK-3:TK-3-10"
     }, {
       "id": "TK-3-11",
       "t": "line",
       "w": "atsu",
-      "x": "『おへやのかぎをもっている人』。……今、あの部屋の鍵を持ってるのって、1人しかいないよね",
+      "x": "……『おへやのかぎをもっている人』。今、あの部屋の鍵を持ってるのって、1人しかいないよね",
       "e": "normal",
       "k": "TK-3:TK-3-11"
     }]
@@ -139973,6 +140504,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "TK-6a-11",
       "t": "band",
       "x": "『小さな音楽家さんへ。ここまで来られたね。えらいね。メリークリスマス。——母より』",
+      "paper": {
+        "k": "letter"
+      },
       "k": "TK-6a:TK-6a-11"
     }, {
       "id": "TK-6a-12",
@@ -140193,7 +140727,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "OUT-TK-6",
       "t": "line",
       "w": "kyuko",
-      "x": "……本編だと、あのオルゴール、誰が巻いてたんだっけね",
+      "x": "……本編だと、俺の部屋のオルゴール、誰が巻いてたんだっけね",
       "e": "normal",
       "k": "OUT-TK:OUT-TK-6"
     }, {
@@ -140290,6 +140824,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WP-2-2",
       "t": "band",
       "x": "『聖夜の名探偵 —— おしまい。そして、次の頁へ』",
+      "paper": {
+        "k": "page"
+      },
       "k": "WP-2:WP-2-2"
     }, {
       "id": "WP-2-3",
@@ -140314,6 +140851,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WP-2-6",
       "t": "band",
       "x": "『雪がとけたら、次の事件で。名探偵と、その助手たちへ』",
+      "paper": {
+        "k": "page"
+      },
       "k": "WP-2:WP-2-6"
     }, {
       "id": "WP-2-7",
@@ -140351,6 +140891,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WP-2-11",
       "t": "band",
       "x": "『{name}へ。最後まで、一緒に考えてくれて、ありがとう』",
+      "paper": {
+        "k": "page"
+      },
       "k": "WP-2:WP-2-11"
     }, {
       "id": "WP-2-12",
@@ -140443,6 +140986,529 @@ const XMAS_NOVEL_SCRIPT = {
       "name": "次の頁"
     }
   }, {
+    "id": "C1-JM1",
+    "chapter": "C1",
+    "title": "聞きこみ",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "台所",
+    "next": "C1-JM2",
+    "rows": [{
+      "id": "1-JM1-1",
+      "t": "band",
+      "x": "夕ごはんのあと。{name}は、みゅあに袖を引っぱられて、台所へ",
+      "k": "C1-JM1:1-JM1-1"
+    }, {
+      "id": "1-JM1-2",
+      "t": "line",
+      "w": "myua",
+      "x": "{name}は、あたしの助手ね！ あつくんは勘、どれみふぁソラシド～♪は記録。……あたしは、人の話を聞くの",
+      "e": "excited",
+      "k": "C1-JM1:1-JM1-2"
+    }, {
+      "id": "1-JM1-3",
+      "t": "line",
+      "w": "myua",
+      "x": "顔を見て話してると、うそって、なんとなく分かるんだから。助手の目ってやつ笑",
+      "e": "wink",
+      "k": "C1-JM1:1-JM1-3"
+    }, {
+      "id": "1-JM1-4",
+      "t": "band",
+      "x": "台所。もちまるが、大きな鍋を洗っている。調理台の上に、さっきの帳面が開いたまま",
+      "k": "C1-JM1:1-JM1-4"
+    }, {
+      "id": "1-JM1-5",
+      "t": "line",
+      "w": "myua",
+      "x": "もちまるん、スープ、まぢおいしかった！ ねえ、ここで働いて、長いの？",
+      "e": "happy",
+      "k": "C1-JM1:1-JM1-5"
+    }, {
+      "id": "1-JM1-6",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "えへへ、ありがとうっちー。……うん。ごはんと暖炉の係は、ずっと、ぼくだっちー",
+      "k": "C1-JM1:1-JM1-6"
+    }, {
+      "id": "1-JM1-7",
+      "t": "line",
+      "w": "myua",
+      "x": "ぢゃあ、黒いサンタの言い伝えも、ずっと前から知ってるんだ？",
+      "e": "normal",
+      "k": "C1-JM1:1-JM1-7"
+    }, {
+      "id": "1-JM1-8",
+      "t": "band",
+      "x": "鍋を洗う手が、少しだけ止まった。蛇口の水の音だけが、台所に響く",
+      "k": "C1-JM1:1-JM1-8"
+    }, {
+      "id": "1-JM1-9",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "……言い伝えは、さっき話したとおりだっちー。ずっと前のことは……。それより、明日の朝ごはん、何がいいっちー？",
+      "k": "C1-JM1:1-JM1-9"
+    }, {
+      "id": "1-JM1-10",
+      "t": "line",
+      "w": "myua",
+      "x": "(小声で){name}、今の、見た？ もちまるん、うそがつけない顔してる。……知らないんぢゃなくて、言いたくないって顔",
+      "e": "normal",
+      "k": "C1-JM1:1-JM1-10"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C1-JM2",
+    "chapter": "C1",
+    "title": "階段の下で",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "ペンションのホール",
+    "next": "C1-6",
+    "rows": [{
+      "id": "1-JM2-1",
+      "t": "band",
+      "x": "ホール。階段の下で、イチーカが2階を見上げている",
+      "k": "C1-JM2:1-JM2-1"
+    }, {
+      "id": "1-JM2-2",
+      "t": "line",
+      "w": "myua",
+      "x": "イチーカさん！ 2階の奥の部屋って、なんで開けちゃだめなの？",
+      "e": "normal",
+      "k": "C1-JM2:1-JM2-2"
+    }, {
+      "id": "1-JM2-3",
+      "t": "line",
+      "w": "ichika",
+      "x": "……ふふっ。古い部屋なんです。床も傷んでいて、危ないので。お願いしますね",
+      "k": "C1-JM2:1-JM2-3"
+    }, {
+      "id": "1-JM2-4",
+      "t": "band",
+      "x": "イチーカは笑っている。けれど片手は、エプロンのポケットの上から、何かをぎゅっと押さえていた",
+      "k": "C1-JM2:1-JM2-4"
+    }, {
+      "id": "1-JM2-5",
+      "t": "band",
+      "x": "階段の上。白瀬が、手すりに指をかけたまま、こちらを見下ろしている",
+      "k": "C1-JM2:1-JM2-5"
+    }, {
+      "id": "1-JM2-6",
+      "t": "line",
+      "w": "myua",
+      "x": "白瀬さんも、あの部屋、気になるの？",
+      "e": "happy",
+      "k": "C1-JM2:1-JM2-6"
+    }, {
+      "id": "1-JM2-7",
+      "t": "line",
+      "w": "shirase",
+      "x": "……いいえ。ただ、この階段の、木の匂いが……。ごめんなさい。何でもないの",
+      "k": "C1-JM2:1-JM2-7"
+    }, {
+      "id": "1-JM2-8",
+      "t": "band",
+      "x": "白瀬は、それ以上何も言わずに、2階の廊下へ消えていった",
+      "k": "C1-JM2:1-JM2-8"
+    }, {
+      "id": "1-JM2-9",
+      "t": "line",
+      "w": "myua",
+      "x": "……イチーカさん、笑ってたけど、ポケットの上で何か押さえてた。白瀬さんは、何か言いかけて、やめた",
+      "e": "troubled",
+      "k": "C1-JM2:1-JM2-9"
+    }, {
+      "id": "1-JM2-10",
+      "t": "line",
+      "w": "myua",
+      "x": "分かったこと、1つだけ。このペンション、みんな、ちょっとずつ黙ってる。……もちまるんも、イチーカさんも、白瀬さんも",
+      "e": "normal",
+      "k": "C1-JM2:1-JM2-10"
+    }, {
+      "id": "1-JM2-11",
+      "t": "band",
+      "x": "暖炉の前。あつが、薪のはぜる音を聞きながら、手帳をめくっている",
+      "k": "C1-JM2:1-JM2-11"
+    }, {
+      "id": "1-JM2-12",
+      "t": "line",
+      "w": "myua",
+      "x": "あつくーん！ 聞きこみの結果、持ってきた！ {name}も、あつくんチームね！",
+      "e": "excited",
+      "k": "C1-JM2:1-JM2-12"
+    }, {
+      "id": "1-JM2-13",
+      "t": "line",
+      "w": "atsu",
+      "x": "お、みゅあ、{name}、おかえり笑 ……で、何が分かったの？",
+      "e": "happy",
+      "k": "C1-JM2:1-JM2-13"
+    }, {
+      "id": "1-JM2-13b",
+      "t": "band",
+      "x": "みゅあが、もちまるの止まった手、イチーカのポケット、白瀬の言いかけた言葉を、指を折って話す",
+      "k": "C1-JM2:1-JM2-13b"
+    }, {
+      "id": "1-JM2-14",
+      "t": "line",
+      "w": "atsu",
+      "x": "……黙ってる人が、いっぱい、か。うん。俺の勘も、同じこと言ってる。よし、3人で突っ走ろ笑",
+      "e": "normal",
+      "k": "C1-JM2:1-JM2-14"
+    }, {
+      "id": "1-JM2-15",
+      "t": "flag",
+      "set": [{
+        "k": "f_A1",
+        "op": "=",
+        "v": 1
+      }],
+      "k": "C1-JM2:1-JM2-15"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C1-JK1",
+    "chapter": "C1",
+    "title": "数えるノート",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "ペンションのホール",
+    "next": "C1-JK2",
+    "rows": [{
+      "id": "1-JK1-1",
+      "t": "band",
+      "x": "夕ごはんのあと。ききが、小さなノートを開いて、{name}を手招きした",
+      "k": "C1-JK1:1-JK1-1"
+    }, {
+      "id": "1-JK1-2",
+      "t": "line",
+      "w": "kiki",
+      "x": "{name}さん、手伝ってくれまつか？ 私、推理は得意じゃないでつけど……数えるのと、見張るのは、得意でつ",
+      "e": "normal",
+      "k": "C1-JK1:1-JK1-2"
+    }, {
+      "id": "1-JK1-3",
+      "t": "line",
+      "w": "kiki",
+      "x": "まず、木の下の箱でつ。私たちの8つと、黒羽さんと白瀬さんの2つで、10。……リボンの色も、1つずつ書きまつ",
+      "e": "normal",
+      "k": "C1-JK1:1-JK1-3"
+    }, {
+      "id": "1-JK1-4",
+      "t": "band",
+      "x": "ノートに、小さな四角が10。その横に、リボンの色。緑のリボンの四角にだけ、二重丸",
+      "k": "C1-JK1:1-JK1-4"
+    }, {
+      "id": "1-JK1-5",
+      "t": "line",
+      "w": "kiki",
+      "x": "二重丸は、私のでつ。2回結んであるから笑",
+      "e": "happy",
+      "k": "C1-JK1:1-JK1-5"
+    }, {
+      "id": "1-JK1-6",
+      "t": "line",
+      "w": "kiki",
+      "x": "次は、扉でつ。玄関。2階の奥の、開けちゃいけない部屋。それと、台所の奥の裏口",
+      "e": "normal",
+      "k": "C1-JK1:1-JK1-6"
+    }, {
+      "id": "1-JK1-7",
+      "t": "band",
+      "x": "台所の奥の裏口。もちまるが「吹雪の夜は開けておく」と言っていた扉。戸の隙間から、細い風が鳴った",
+      "k": "C1-JK1:1-JK1-7"
+    }, {
+      "id": "1-JK1-8",
+      "t": "line",
+      "w": "kiki",
+      "x": "ここが、裏口でつね。……すきま風、寒いでつ",
+      "e": "troubled",
+      "k": "C1-JK1:1-JK1-8"
+    }, {
+      "id": "1-JK1-9",
+      "t": "band",
+      "x": "ききは、ノートの扉の欄に『裏口』と書き足した。扉は3つ。木の下の箱は10",
+      "k": "C1-JK1:1-JK1-9"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C1-JK2",
+    "chapter": "C1",
+    "title": "柱時計の時刻",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "ペンションのホール(柱時計",
+    "next": "C1-6",
+    "rows": [{
+      "id": "1-JK2-1",
+      "t": "band",
+      "x": "ホールの柱時計の前。暖炉の火が、文字盤のガラスに揺れている",
+      "k": "C1-JK2:1-JK2-1"
+    }, {
+      "id": "1-JK2-3",
+      "t": "line",
+      "w": "kiki",
+      "x": "最後に、時刻も書いておきまつ。……数える物は、ぜんぶ書くのが、見張りでつ",
+      "e": "normal",
+      "k": "C1-JK2:1-JK2-3"
+    }, {
+      "id": "1-JK2-4",
+      "t": "band",
+      "x": "カチ、カチ(振り子が、ゆっくり揺れる)",
+      "fx": ["se"],
+      "se": "tick",
+      "seN": 2,
+      "k": "C1-JK2:1-JK2-4"
+    }, {
+      "id": "1-JK2-5",
+      "t": "band",
+      "x": "文字盤の針は、20時41分。ききは、その数字を、ノートのいちばん下に書いた",
+      "k": "C1-JK2:1-JK2-5"
+    }, {
+      "id": "1-JK2-7",
+      "t": "band",
+      "x": "ききはノートを抱えて、ホールの隅のソファへ。ソラシドが、ワトソンくんの画面を見ている",
+      "k": "C1-JK2:1-JK2-7"
+    }, {
+      "id": "1-JK2-8",
+      "t": "line",
+      "w": "kiki",
+      "x": "ソラシドさん。数えた物、ぜんぶ書きまちた。……でも私、これをどう繋げばいいか、分からないでつ",
+      "e": "normal",
+      "k": "C1-JK2:1-JK2-8"
+    }, {
+      "id": "1-JK2-9",
+      "t": "line",
+      "w": "sorashido",
+      "x": "見せてください。……箱が10、リボンの色、扉が3つ。時刻まで。ワトソンくん、写しておいてください",
+      "e": "normal",
+      "k": "C1-JK2:1-JK2-9"
+    }, {
+      "id": "1-JK2-10",
+      "t": "line",
+      "w": "watson",
+      "x": "記録しました。ききさんのノート、1頁",
+      "k": "C1-JK2:1-JK2-10"
+    }, {
+      "id": "1-JK2-11",
+      "t": "line",
+      "w": "sorashido",
+      "x": "ききさんの記録は、きれいですね。……ききさん、{name}、ありがとうございます",
+      "e": "happy",
+      "k": "C1-JK2:1-JK2-11"
+    }, {
+      "id": "1-JK2-12",
+      "t": "line",
+      "w": "sorashido",
+      "x": "繋ぐのは、自分とワトソンくんの係です。{name}も、こっちのチームで。記録から繋ぎましょう笑",
+      "e": "happy",
+      "k": "C1-JK2:1-JK2-12"
+    }, {
+      "id": "1-JK2-12b",
+      "t": "line",
+      "w": "sorashido",
+      "x": "ききさんも、何か数えて気づいたら、いつでも教えてください",
+      "e": "normal",
+      "k": "C1-JK2:1-JK2-12b"
+    }, {
+      "id": "1-JK2-12c",
+      "t": "line",
+      "w": "kiki",
+      "x": "はい。見張りは、任せてほしいでつ笑",
+      "e": "happy",
+      "k": "C1-JK2:1-JK2-12c"
+    }, {
+      "id": "1-JK2-13",
+      "t": "flag",
+      "set": [{
+        "k": "f_A1",
+        "op": "=",
+        "v": 2
+      }],
+      "k": "C1-JK2:1-JK2-13"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C1-JE1",
+    "chapter": "C1",
+    "title": "いちばんうしろの席",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "食堂",
+    "next": "C1-JE2",
+    "rows": [{
+      "id": "1-JE1-1",
+      "t": "band",
+      "x": "夕ごはんのあと。食堂の、いちばんうしろの席。えるびんが、空になったお皿を前に、まだ座っている",
+      "k": "C1-JE1:1-JE1-1"
+    }, {
+      "id": "1-JE1-2",
+      "t": "line",
+      "w": "erubin",
+      "x": "……{name}。俺の推理、手伝ってくれるの？",
+      "e": "surprise",
+      "k": "C1-JE1:1-JE1-2"
+    }, {
+      "id": "1-JE1-3",
+      "t": "line",
+      "w": "erubin",
+      "x": "推理っていうほどじゃ、ないんだけどね。うしろにいると、みんなの顔が、よく見えるってだけ",
+      "e": "normal",
+      "k": "C1-JE1:1-JE1-3"
+    }, {
+      "id": "1-JE1-4",
+      "t": "line",
+      "w": "erubin",
+      "x": "夕ごはんのあいだ、誰がどこを見てたか。……覚えてる分だけ、言うね",
+      "e": "normal",
+      "k": "C1-JE1:1-JE1-4"
+    }, {
+      "id": "1-JE1-5",
+      "t": "line",
+      "w": "erubin",
+      "x": "黒羽さんは、ずっと懐中時計。30分で済ませろって言ってたけど、ごはんより、時計の針ばっかり見てた",
+      "e": "normal",
+      "k": "C1-JE1:1-JE1-5"
+    }, {
+      "id": "1-JE1-6",
+      "t": "line",
+      "w": "erubin",
+      "x": "白瀬さんは、ときどき、階段のほうを見てた。……2階の、奥のほう",
+      "e": "normal",
+      "k": "C1-JE1:1-JE1-6"
+    }, {
+      "id": "1-JE1-7",
+      "t": "line",
+      "w": "erubin",
+      "x": "ドラちゃんは、おかわり3回。ももちゃんは、黒いサンタの話から、ずっとフォークを持ったまま止まってた",
+      "e": "happy",
+      "k": "C1-JE1:1-JE1-7"
+    }, {
+      "id": "1-JE1-8",
+      "t": "line",
+      "w": "erubin",
+      "x": "それと、きゅうこちゃんが、こっちを見てた。……目が合ったら、すぐスープに戻ったけど",
+      "e": "normal",
+      "k": "C1-JE1:1-JE1-8"
+    }, {
+      "id": "1-JE1-9",
+      "t": "line",
+      "w": "erubin",
+      "x": "(空のお皿を重ねて)……見てるだけで、何が分かるってわけでもないんだけどね",
+      "e": "happy",
+      "k": "C1-JE1:1-JE1-9"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C1-JE2",
+    "chapter": "C1",
+    "title": "窓に映るホール",
+    "cond": null,
+    "bgm": "melo_dullahan_clockwork",
+    "bg": "ペンションのホール",
+    "next": "C1-6",
+    "rows": [{
+      "id": "1-JE2-1",
+      "t": "band",
+      "x": "ホールの大きな窓。外は、もう真っ暗。雪が、さっきより強くなっている",
+      "k": "C1-JE2:1-JE2-1"
+    }, {
+      "id": "1-JE2-2",
+      "t": "line",
+      "w": "erubin",
+      "x": "夜の窓ってさ、鏡みたいになるでしょ。うしろの人の顔まで、映るんだ",
+      "e": "normal",
+      "k": "C1-JE2:1-JE2-2"
+    }, {
+      "id": "1-JE2-3",
+      "t": "band",
+      "x": "窓ガラスに、暖炉の火と、もみの木と、ホールのみんなが映っている",
+      "k": "C1-JE2:1-JE2-3"
+    }, {
+      "id": "1-JE2-4",
+      "t": "band",
+      "x": "カチ、カチ(柱時計の音)",
+      "fx": ["se"],
+      "se": "tick",
+      "seN": 2,
+      "k": "C1-JE2:1-JE2-4"
+    }, {
+      "id": "1-JE2-5",
+      "t": "band",
+      "x": "映ったホールの、いちばん奥。階段の上の暗がりに、誰かが立っていた気がした",
+      "k": "C1-JE2:1-JE2-5"
+    }, {
+      "id": "1-JE2-6",
+      "t": "band",
+      "x": "振り返る。階段の上には、誰もいない",
+      "k": "C1-JE2:1-JE2-6"
+    }, {
+      "id": "1-JE2-7",
+      "t": "line",
+      "w": "erubin",
+      "x": "……今、見えた？ ……便利だけど、ちょっと怖いね。うしろって",
+      "e": "troubled",
+      "k": "C1-JE2:1-JE2-7"
+    }, {
+      "id": "1-JE2-8",
+      "t": "line",
+      "w": "erubin",
+      "x": "俺、こういうの、誰かに話したほうがいいよね。来たばかりで、うまく言えるか分からないけど",
+      "e": "normal",
+      "k": "C1-JE2:1-JE2-8"
+    }, {
+      "t": "q",
+      "id": "A1j",
+      "kind": "action",
+      "x": "えるびんの見たことを、誰に話す？",
+      "replies": {
+        "1": [{
+          "id": "A1j-1",
+          "t": "line",
+          "w": "atsu",
+          "x": "エルちゃん、{name}、それ、すげー大事なやつだよ。……顔を見てた人と、見られてた人か。よし、みんなで勘で突っ走ろ笑",
+          "e": "happy"
+        }, {
+          "id": "A1j-1-2",
+          "t": "line",
+          "w": "myua",
+          "x": "えー、るびちんも、あつくんチーム！？ やった、にぎやかぢゃん！",
+          "e": "excited"
+        }],
+        "2": [{
+          "id": "A1j-2",
+          "t": "line",
+          "w": "sorashido",
+          "x": "えるさん、{name}、ありがとうございます。……誰が、どこを見ていたか。ワトソンくん、記録してください",
+          "e": "normal"
+        }, {
+          "id": "A1j-2-2",
+          "t": "line",
+          "w": "watson",
+          "x": "記録しました。12月18日、夕ごはんのあいだの、視線の向き"
+        }]
+      },
+      "label": "誰に話す？",
+      "options": [{
+        "set": [{
+          "k": "f_A1",
+          "op": "=",
+          "v": 1
+        }],
+        "x": "あつに話す(勘で拾ってくれそう)"
+      }, {
+        "set": [{
+          "k": "f_A1",
+          "op": "=",
+          "v": 2
+        }],
+        "x": "ソラシドに話す(記録にしてくれそう)"
+      }],
+      "k": "C1-JE2:A1j"
+    }],
+    "jumpOnly": true
+  }, {
     "id": "YL-1",
     "chapter": "END",
     "title": "振り子の扉",
@@ -140481,6 +141547,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "YL-1-6",
       "t": "band",
       "x": "『鐘は、戻る人のために鳴る』",
+      "paper": {
+        "k": "carve"
+      },
       "k": "YL-1:YL-1-6"
     }, {
       "id": "YL-1-7",
@@ -140621,7 +141690,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "YL-2-6",
       "t": "band",
-      "x": "ホールの奥で、黒羽が新聞を広げている。生きている。椅子の背に灰色のコートを掛け、懐中時計のふたを、ぱちんと閉じた",
+      "x": "ホールの奥で、黒羽が新聞を広げている。椅子の背に灰色のコートを掛け、懐中時計のふたを、ぱちんと閉じた",
       "k": "YL-2:YL-2-6"
     }, {
       "id": "YL-2-7",
@@ -140632,7 +141701,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "YL-2-8",
       "t": "band",
-      "x": "ゆうべ、『ひとり かえって こない』と書かれた夜の、その人が、そこにいた。誰も、ゆうべのことを覚えていない。……ただ1つ、ワトソンくんの記録をのぞいて",
+      "x": "ゆうべ、『ひとり かえって こない』と書かれた夜が、なかったことになっている。誰も、ゆうべのことを覚えていない。……ただ1つ、ワトソンくんの記録をのぞいて",
       "k": "YL-2:YL-2-8"
     }, {
       "id": "YL-2-9",
@@ -140691,7 +141760,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "YL-3-1",
       "t": "band",
-      "x": "二度目の夜。黒羽の部屋の前に、椅子を置いて座った。今夜は、誰もこの扉に近づけないつもりだった",
+      "x": "二度目の夜。ゆうべ、鐘の少し前に、灰色のコートの背中が、階段を下りていった。黒羽だ。だから、黒羽の部屋の前に、椅子を置いて座った。今夜は、誰もこの扉に近づけないつもりだった",
       "k": "YL-3:YL-3-1"
     }, {
       "id": "YL-3-2",
@@ -140731,6 +141800,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "四度目。五度目。……数えるのを、やめた",
       "k": "YL-3:YL-3-8"
+    }, {
+      "id": "YL-3-8b",
+      "t": "band",
+      "x": "くり返すうちに、ワトソンくんの時計の合わせ直しも終わった。柱時計が、その時計より進んでいるのに気づいて、針を戻した夜もあった。朝には、また同じだけ進んでいた",
+      "k": "YL-3:YL-3-8b"
     }, {
       "id": "YL-3-9",
       "t": "band",
@@ -140911,7 +141985,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "YL-5A-5",
       "t": "band",
-      "x": "本当の0時。止まった針は、23時59分を指したまま、もう動かなかった",
+      "x": "本当の0時。止まった針は、23時59分を指したまま、朝まで動かなかった",
       "k": "YL-5A:YL-5A-5"
     }, {
       "id": "YL-5A-6",
@@ -140959,7 +142033,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "YL-5A-9",
       "t": "band",
-      "x": "廊下の向こうで、誰かが叫んでいる。裏口の外の雪の上に、灰色のコートが、うつ伏せのまま動かずにいた。指の先の雪に、23時47分で止まった懐中時計が埋もれていた",
+      "x": "廊下の向こうで、誰かが叫んでいる。裏口から離れた雪原に、灰色のコートが、うつ伏せのまま動かずにいた。裏口の扉の真下の雪には、ガラスの踏み割られた懐中時計が、23時47分で止まって埋もれていた",
       "fx": ["fallen"],
       "k": "YL-5A:YL-5A-9"
     }, {
@@ -141100,7 +142174,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「明日が来た朝」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "朝の雪原",
+    "bg": "夜のホール(明け方",
     "next": "OUT-YL",
     "rows": [{
       "id": "Y1-1",
@@ -141110,7 +142184,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "Y1-2",
       "t": "band",
-      "x": "止まった柱時計は、二度と、同じ朝へは戻らなかった",
+      "x": "止まった柱時計は、もう、同じ朝へは戻らなかった",
       "k": "END-Y1:Y1-2"
     }, {
       "id": "Y1-3",
@@ -141125,10 +142199,20 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "crying",
       "k": "END-Y1:Y1-3b"
     }, {
+      "id": "Y1-3c",
+      "t": "band",
+      "x": "明るくなると、きゅうこは、黙ってねじを巻き直し、針を合わせた。合わせた針は、ワトソンくんの時計より、13分だけ進んでいた",
+      "k": "END-Y1:Y1-3c"
+    }, {
       "id": "Y1-4",
       "t": "band",
       "x": "——くり返しは、止められた。けれど、止めた先にあったのは、変えられなかった夜の、続きだった",
       "k": "END-Y1:Y1-4"
+    }, {
+      "id": "Y1-5",
+      "t": "band",
+      "x": "聖夜の名探偵 —— もしも、おしまい",
+      "k": "END-Y1:Y1-5"
     }],
     "ending": {
       "id": "END-Y1",
@@ -141164,6 +142248,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "——鐘は、今夜も鳴る。戻ってこない人のために",
       "k": "END-Y2:Y2-4"
+    }, {
+      "id": "Y2-5",
+      "t": "band",
+      "x": "聖夜の名探偵 —— もしも、おしまい",
+      "k": "END-Y2:Y2-5"
     }],
     "ending": {
       "id": "END-Y2",
@@ -141205,6 +142294,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "——ねじを巻くたび、きゅうこだけが、なぜか振り子に「おやすみ」と言う",
       "k": "END-Y3:Y3-5"
+    }, {
+      "id": "Y3-6",
+      "t": "band",
+      "x": "聖夜の名探偵 —— もしも、おしまい",
+      "k": "END-Y3:Y3-6"
     }],
     "ending": {
       "id": "END-Y3",
@@ -141268,7 +142362,12 @@ const XMAS_NOVEL_SCRIPT = {
     "outside": true
   }]
 };
+const XMAS_NOVEL_PAPER_FONT_V = 'f9532c42a9';
 const XMAS_NOVEL_CSS = `
+/* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
+   見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
+html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
+html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
 .mh-nv { position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
   font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
 .mh-nv-serif { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; }
@@ -141740,6 +142839,99 @@ const XMAS_NOVEL_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp { animation: none !important; }
   .mh-nv-next { animation: none !important; }
+}
+/* ---- 文字の出方(台帳 r1126-115 追記10②): 古い事件ファイルの墨が、紙ににじんで浮かぶように1字ずつ ----
+   出たばかりの字(.mh-nv-ink)だけ、にじみから浮かぶ。字送りの速さは今のまま。押したら全部出る(にじみも止まる) */
+.mh-nv-ink { animation: mh-nv-ink .3s ease-out backwards; }
+@keyframes mh-nv-ink { 0% { opacity: 0; text-shadow: 0 0 .45em currentColor, 0 0 .9em rgba(109,11,18,.85); } 55% { opacity: .9; } 100% { opacity: 1; } }
+/* 驚き: 出だしで字がぐっと大きく寄り、白く光って戻る */
+.mh-nv-text[data-tx='shock'] { transform-origin: 12% 60%; animation: mh-nv-tx-shock .46s cubic-bezier(.2,1.6,.4,1) both; font-weight: 800; }
+.mh-nv-text[data-tx='shock'] .mh-nv-ink { animation-name: mh-nv-ink-shock; animation-duration: .26s; }
+@keyframes mh-nv-tx-shock { 0% { transform: scale(1.16); } 100% { transform: none; } }
+@keyframes mh-nv-ink-shock { 0% { opacity: 0; text-shadow: 0 0 .5em #fff, 0 0 1em rgba(255,240,220,.8); } 100% { opacity: 1; } }
+/* 恐怖: 字が出ているあいだ小さく震え、赤い影がずれて重なる */
+.mh-nv-text[data-tx='fear'] { text-shadow: .06em 0 0 rgba(163,22,31,.42), -.04em 0 0 rgba(40,50,80,.35); }
+.mh-nv-text[data-tx='fear'][data-typing] { animation: mh-nv-tx-fear .13s steps(2) infinite; }
+.mh-nv-text[data-tx='fear'] .mh-nv-ink { animation-name: mh-nv-ink-fear; animation-duration: .42s; }
+@keyframes mh-nv-tx-fear { 0% { transform: translate(.6px, -.4px); } 50% { transform: translate(-.6px, .5px); } 100% { transform: translate(.3px, .3px); } }
+@keyframes mh-nv-ink-fear { 0% { opacity: 0; text-shadow: 0 0 .5em rgba(163,22,31,.95); } 40% { opacity: .55; } 100% { opacity: 1; } }
+/* 囁き: 色を落として、霧から浮かぶように遅れてにじむ */
+.mh-nv-text[data-tx='whisper'], .mh-nv-text.say[data-tx='whisper'] .mh-nv-say-lead.only { color: #b7ae9a; }
+.mh-nv-text[data-tx='whisper'] .mh-nv-ink { animation-name: mh-nv-ink-whisper; animation-duration: .55s; }
+@keyframes mh-nv-ink-whisper { 0% { opacity: 0; text-shadow: 0 0 .7em rgba(226,217,196,.7); } 100% { opacity: 1; } }
+/* 独白(心の中の声): 色を替え、左に細い縦の線 */
+.mh-nv-text[data-tx='mono'], .mh-nv-text.say[data-tx='mono'] .mh-nv-say-lead.only, .mh-nv-text.say[data-tx='mono'] .mh-nv-say-lead { color: #a9b8cf; }
+.mh-nv-text[data-tx='mono'] { border-left: 2px solid rgba(169,184,207,.38); padding-left: .55em; }
+.mh-nv-text[data-tx='mono'] .mh-nv-ink { animation-name: mh-nv-ink-mono; animation-duration: .45s; }
+@keyframes mh-nv-ink-mono { 0% { opacity: 0; text-shadow: 0 0 .5em rgba(150,175,215,.85); } 100% { opacity: 1; } }
+/* オート・既読の早送り中は控えめ(大きくならない・震えない)。スキップ中は動きなし */
+.mh-nv-text[data-pace='soft'][data-tx='shock'] { animation-duration: .22s; }
+.mh-nv-text[data-pace='soft'][data-tx='fear'][data-typing] { animation: none; }
+.mh-nv-text[data-pace='skip'], .mh-nv-text[data-pace='skip'] .mh-nv-ink { animation: none !important; }
+/* 場面が替わったら、文字の窓の頁がめくれる(右の端から古い紙がめくれて、左へ抜ける) */
+.mh-nv-pageturn { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden; z-index: 1; }
+.mh-nv-pageturn::before { content: ''; position: absolute; top: 0; bottom: 0; width: 46%; right: -50%; background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(30,22,16,.95) 30%, rgba(58,44,30,.96) 72%, rgba(120,98,66,.55) 92%, rgba(0,0,0,0) 100%);
+  box-shadow: -18px 0 22px rgba(0,0,0,.6); animation: mh-nv-pageturn .62s cubic-bezier(.55,.06,.4,1) both; }
+@keyframes mh-nv-pageturn { 0% { right: -50%; transform: skewX(-8deg); } 100% { right: 110%; transform: skewX(6deg); } }
+.mh-nv-pageturn.off::before { animation: none; display: none; }
+
+/* ---- 書かれた物を読む場面(台帳 r1126-115 追記10③): 紙が開いて手前に寄り、紙の上に字が書かれていく ----
+   台本の〔紙:招待状〕〔紙:手紙〕など。物で紙と字体を替える(手書き風 / 丸い字 / 活字)。字は文字の窓の字送りに合わせて書かれる */
+.mh-nv-paper { position: absolute; left: 50%; top: 13%; width: min(84vw, 430px); z-index: 4; pointer-events: none; perspective: 900px;
+  --pp-rot: -1.2deg; transform: translateX(-50%) rotate(var(--pp-rot)); animation: mh-nv-paper-in .78s cubic-bezier(.18,.85,.25,1) both; }
+.mh-nv-paper .sheet { position: relative; padding: 22px 22px 20px; border-radius: 2px; transform-origin: 50% 0%; animation: mh-nv-paper-open .78s cubic-bezier(.2,.8,.3,1) both;
+  box-shadow: 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.35); font-size: clamp(16px, 4.3vw, 20px); line-height: 1.9; white-space: pre-line; text-align: left; }
+.mh-nv-paper .sheet::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.18)); animation: mh-nv-paper-crease .9s ease-out both; }
+.mh-nv-paper .ln { display: block; min-height: 1.9em; }
+.mh-nv-paper .head { display: block; font-size: .7em; letter-spacing: .14em; opacity: .7; margin-bottom: .3em; }
+@keyframes mh-nv-paper-in { 0% { opacity: 0; transform: translate(-50%, 46px) scale(.8) rotate(calc(var(--pp-rot) * 3)); filter: brightness(.35); } 55% { opacity: 1; filter: brightness(.85); } 100% { opacity: 1; transform: translateX(-50%) rotate(var(--pp-rot)); filter: none; } }
+@keyframes mh-nv-paper-open { 0% { transform: rotateX(78deg); } 100% { transform: none; } }
+@keyframes mh-nv-paper-crease { 0% { opacity: 1; background-color: rgba(0,0,0,.35); } 100% { opacity: .55; background-color: rgba(0,0,0,0); } }
+.mh-nv-paper.fast, .mh-nv-paper.fast .sheet, .mh-nv-paper.fast .sheet::after { animation-duration: .32s; }
+.mh-nv-paper.still, .mh-nv-paper.still .sheet, .mh-nv-paper.still .sheet::after, .mh-nv-paper.still .mh-nv-ink { animation: none !important; }
+.mh-nv-paper .mh-nv-ink { animation-name: mh-nv-ink-paper; animation-duration: .5s; }
+@keyframes mh-nv-ink-paper { 0% { opacity: 0; text-shadow: 0 0 .35em currentColor; } 100% { opacity: 1; } }
+/* 字体: 手書き風 / 丸い字 / 活字 */
+@font-face { font-family: 'MH Paper Hand'; src: url('vendor/fonts/xmas-paper-hand.woff2?v=${XMAS_NOVEL_PAPER_FONT_V}') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'MH Paper Round'; src: url('vendor/fonts/xmas-paper-round.woff2?v=${XMAS_NOVEL_PAPER_FONT_V}') format('woff2'); font-weight: 700; font-display: swap; }
+.mh-nv-paper .sheet.hand { font-family: 'MH Paper Hand', 'Klee', 'Klee One', 'YuKyokasho', 'Yu Kyokasho', 'UD Digi Kyokasho NK-R', 'UD Digi Kyokasho N-R', 'Zen Kurenaido', 'Hiragino Mincho ProN', serif; font-weight: 600; }
+.mh-nv-paper .sheet.round { font-family: 'MH Paper Round', 'Hiragino Maru Gothic ProN', 'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Rounded Mplus 1c', 'BIZ UDGothic', 'Yu Gothic', sans-serif; font-weight: 700; }
+.mh-nv-paper .sheet.print { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; font-weight: 700; letter-spacing: .06em; }
+/* 紙: 招待状(生成りの厚紙・金の二重線) */
+.mh-nv-paper[data-kind='invite'] .sheet { background: radial-gradient(120% 90% at 50% 35%, #f3ead3 0%, #e2d2ad 75%, #c9b083 100%); color: #3b2a14; text-align: center; box-shadow: inset 0 0 0 6px rgba(0,0,0,0), inset 0 0 0 7px rgba(150,112,40,.8), inset 0 0 0 10px rgba(0,0,0,0), inset 0 0 0 11px rgba(150,112,40,.55), 0 18px 40px rgba(0,0,0,.7); padding: 28px 26px; }
+.mh-nv-paper[data-kind='invite-black'] .sheet { background: radial-gradient(120% 90% at 50% 35%, #1c1714 0%, #0b0908 80%); color: #e6dcc4; text-align: center; box-shadow: inset 0 0 0 7px rgba(150,112,40,.6), inset 0 0 0 10px rgba(0,0,0,0), inset 0 0 0 11px rgba(109,11,18,.85), 0 18px 40px rgba(0,0,0,.8); padding: 28px 26px; text-shadow: 0 0 6px rgba(163,22,31,.35); }
+/* 手紙(便箋の罫線・青みの墨) */
+.mh-nv-paper[data-kind='letter'] .sheet { background: repeating-linear-gradient(180deg, transparent 0 calc(1.9em - 1px), rgba(70,90,130,.32) calc(1.9em - 1px) 1.9em), linear-gradient(180deg, #f1e8d4, #e3d5b6); background-position: 0 22px; color: #1f2740; padding-left: 26px; }
+/* メモ(破いた紙切れ・折り目) */
+.mh-nv-paper[data-kind='memo'] { --pp-rot: 2.2deg; width: min(72vw, 340px); }
+.mh-nv-paper[data-kind='memo'] .sheet { background: linear-gradient(90deg, rgba(0,0,0,0) 49.6%, rgba(0,0,0,.12) 50%, rgba(0,0,0,0) 50.4%), linear-gradient(180deg, #e9dfc6, #d6c69f); color: #2a1d12;
+  clip-path: polygon(0 3%, 6% 0, 18% 2%, 31% 0, 46% 3%, 60% 0, 74% 2%, 88% 0, 100% 3%, 100% 96%, 92% 100%, 79% 97%, 65% 100%, 50% 97%, 36% 100%, 22% 97%, 9% 100%, 0 97%); }
+/* カード(白い封筒のカード・丸い字) / 黒いカード(黒地に骨の色の活字・赤い縁) */
+.mh-nv-paper[data-kind='card'] { width: min(76vw, 360px); }
+.mh-nv-paper[data-kind='card'] .sheet { background: #f4f0e6; color: #2b2a34; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), 0 18px 40px rgba(0,0,0,.7); }
+.mh-nv-paper[data-kind='card'] .sheet, .mh-nv-paper[data-kind='card-black'] .sheet { animation-name: mh-nv-paper-flip; }
+.mh-nv-paper[data-kind='card-black'] { --pp-rot: -2deg; width: min(76vw, 360px); }
+.mh-nv-paper[data-kind='card-black'] .sheet { background: linear-gradient(160deg, #15110f, #050404); color: #ddd3bd; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(163,22,31,.75), 0 0 22px rgba(109,11,18,.45), 0 18px 40px rgba(0,0,0,.85); text-shadow: 0 0 1px rgba(163,22,31,.8), 0 0 8px rgba(109,11,18,.6); }
+@keyframes mh-nv-paper-flip { 0% { transform: rotateY(84deg); } 100% { transform: none; } }
+/* ノート(方眼と赤い余白線) / 日記(同じ紙に丸い字) */
+.mh-nv-paper[data-kind='note'] .sheet, .mh-nv-paper[data-kind='diary'] .sheet { background: linear-gradient(90deg, transparent 0 18px, rgba(163,22,31,.45) 18px 19px, transparent 19px), repeating-linear-gradient(180deg, transparent 0 calc(1.9em - 1px), rgba(60,90,120,.28) calc(1.9em - 1px) 1.9em), linear-gradient(180deg, #ece4d0, #dccfb0); background-position: 0 0, 0 22px, 0 0; color: #23263a; padding-left: 30px; }
+.mh-nv-paper[data-kind='note'] .sheet { color: #2a2c3e; }
+/* 宿帳(縦の罫・古い墨。13行目の字はにじむ) */
+.mh-nv-paper[data-kind='ledger'] .sheet { background: repeating-linear-gradient(90deg, transparent 0 calc(33.3% - 1px), rgba(80,50,20,.35) calc(33.3% - 1px) 33.3%), repeating-linear-gradient(180deg, transparent 0 calc(1.9em - 1px), rgba(80,50,20,.3) calc(1.9em - 1px) 1.9em), linear-gradient(180deg, #e6d8b6, #cdb88a); background-position: 0 0, 0 22px, 0 0; color: #2d1a0c; }
+.mh-nv-paper[data-kind='ledger'] .sheet .ln:not(.head) { text-shadow: 0 0 2px rgba(45,26,12,.55), 0 0 7px rgba(60,30,20,.35); }
+/* 本の頁(白紙に字が浮かぶ) */
+.mh-nv-paper[data-kind='page'] .sheet { background: radial-gradient(110% 90% at 50% 45%, #efe6cf 0%, #d9c9a2 85%, #b99d6c 100%); color: #3a2a18; text-align: center; padding: 30px 26px; }
+.mh-nv-paper[data-kind='page'] .mh-nv-ink { animation-duration: .9s; }
+/* 彫り文字(古い板。字は彫った溝) */
+.mh-nv-paper[data-kind='carve'] { --pp-rot: 0deg; }
+.mh-nv-paper[data-kind='carve'] .sheet { background: repeating-linear-gradient(92deg, rgba(0,0,0,.12) 0 3px, rgba(0,0,0,0) 3px 11px), linear-gradient(180deg, #4a3220, #2a1b10); color: #1a0f07; text-align: center; padding: 26px; border-radius: 4px;
+  text-shadow: 0 1px 0 rgba(255,220,170,.28), 0 -1px 0 rgba(0,0,0,.6); animation-name: mh-nv-paper-light; }
+@keyframes mh-nv-paper-light { 0% { filter: brightness(.1); } 100% { filter: none; } }
+/* 新聞(灰色の紙・活字) */
+.mh-nv-paper[data-kind='news'] .sheet { background: linear-gradient(180deg, #dcd8cc, #c6c0b0); color: #1c1c1c; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-nv-ink, .mh-nv-text[data-tx], .mh-nv-pageturn::before, .mh-nv-paper, .mh-nv-paper .sheet, .mh-nv-paper .sheet::after { animation: none !important; }
+  .mh-nv-pageturn::before { display: none; }
 }
 `;
 const useXmasNovelCss = () => {
@@ -143840,11 +145032,37 @@ const xmasNovelPieceBody = (t, a, vis, marks) => {
   plain(p, t.length);
   return React.createElement(React.Fragment, null, out);
 };
+const XMAS_NOVEL_INK_N = 24;
+const xmasNovelInkBody = (t, a, vis, lim) => {
+  const from = Math.max(0, Math.min(vis, lim - XMAS_NOVEL_INK_N - a));
+  if (from >= vis) return vis >= t.length ? t : React.createElement(React.Fragment, null, t.slice(0, vis), React.createElement("span", {
+    style: XMAS_NOVEL_HIDE
+  }, t.slice(vis)));
+  const out = [];
+  if (from > 0) out.push(React.createElement(React.Fragment, {
+    key: "p"
+  }, t.slice(0, from)));
+  for (let j = from; j < vis;) {
+    const c = t.codePointAt(j);
+    const w = c > 0xffff ? 2 : 1;
+    out.push(React.createElement("span", {
+      key: `c${a + j}`,
+      className: "mh-nv-ink"
+    }, t.slice(j, j + w)));
+    j += w;
+  }
+  if (vis < t.length) out.push(React.createElement("span", {
+    key: "h",
+    style: XMAS_NOVEL_HIDE
+  }, t.slice(vis)));
+  return React.createElement(React.Fragment, null, out);
+};
 const XmasNovelWrap = ({
   text,
   shown,
   max,
-  ruby
+  ruby,
+  ink
 }) => {
   const plan = xmasNovelWrapPlan(text, max);
   const lim = typeof shown === 'number' && Number.isFinite(shown) ? shown : Infinity;
@@ -143854,7 +145072,8 @@ const XmasNovelWrap = ({
     const a = pos;
     pos += p.t.length;
     const vis = Math.max(0, Math.min(p.t.length, lim - a));
-    const body = marks.length ? xmasNovelPieceBody(p.t, a, vis, marks) : vis >= p.t.length ? p.t : React.createElement(React.Fragment, null, p.t.slice(0, vis), React.createElement("span", {
+    const inkHere = ink && lim !== Infinity && !(marks.length && marks.some(m => m.at >= a && m.at < a + p.t.length));
+    const body = inkHere ? xmasNovelInkBody(p.t, a, vis, lim) : marks.length ? xmasNovelPieceBody(p.t, a, vis, marks) : vis >= p.t.length ? p.t : React.createElement(React.Fragment, null, p.t.slice(0, vis), React.createElement("span", {
       style: XMAS_NOVEL_HIDE
     }, p.t.slice(vis)));
     const prev = plan[i - 1];
@@ -143906,7 +145125,8 @@ const xmasNovelSplitLead = s => {
 const XmasNovelSayText = ({
   text,
   shown,
-  ruby
+  ruby,
+  ink
 }) => {
   const [lead, body] = xmasNovelSplitLead(text);
   const vis = Math.max(0, shown);
@@ -143915,7 +145135,8 @@ const XmasNovelSayText = ({
   }, React.createElement(XmasNovelWrap, {
     text: text,
     shown: vis,
-    ruby: ruby
+    ruby: ruby,
+    ink: ink
   }));
   const rbL = (ruby || []).filter(x => lead.includes(x.b)),
     rbB = (ruby || []).filter(x => !lead.includes(x.b));
@@ -143925,14 +145146,106 @@ const XmasNovelSayText = ({
   }, React.createElement(XmasNovelWrap, {
     text: lead,
     shown: vis,
-    ruby: rbL
+    ruby: rbL,
+    ink: ink
   })), (bodyVis || !lead || vis > lead.length) && React.createElement("span", {
     className: "mh-nv-say-body"
   }, React.createElement(XmasNovelWrap, {
     text: `「${body}」`,
     shown: vis >= text.length ? Infinity : 1 + bodyVis.length,
-    ruby: rbB
+    ruby: rbB,
+    ink: ink
   })));
+};
+const xmasNovelTextFx = row => {
+  if (!row || row.t !== 'line' && row.t !== 'band') return '';
+  if (row.tx) return row.tx === 'plain' ? '' : row.tx;
+  if (row.t === 'band') return !xmasNovelIsSeRow(row) && (row.body || Array.isArray(row.fx) && row.fx.some(f => f === 'bleed' || f === 'red' || f === 'fallen')) ? 'fear' : '';
+  const x = String(row.x || '');
+  if (/^[(（]心の中/.test(x)) return 'mono';
+  if (/^[(（](小声|ささや|囁)/.test(x)) return 'whisper';
+  if (row.n === '？？？') return 'fear';
+  if (row.e === 'surprise' && /[！!]/.test(x)) return 'shock';
+  return '';
+};
+const XMAS_NOVEL_PAPER_FONT = {
+  invite: 'print',
+  'invite-black': 'print',
+  letter: 'hand',
+  memo: 'hand',
+  card: 'round',
+  'card-black': 'print',
+  note: 'hand',
+  diary: 'round',
+  ledger: 'hand',
+  page: 'print',
+  carve: 'print',
+  news: 'print'
+};
+const xmasNovelPaperLines = (row, text, shown, fill) => {
+  const p = row && row.paper;
+  if (!p || !p.k) return [];
+  const lim = typeof shown === 'number' && shown < text.length ? Math.max(0, shown) : Infinity;
+  if (p.x) {
+    const src = String(fill(p.x)).split('／');
+    const total = src.reduce((n, t) => n + t.length, 0);
+    let left = lim === Infinity ? Infinity : Math.floor(total * lim / Math.max(1, text.length));
+    return src.map((t, i) => {
+      const vis = left === Infinity ? Infinity : Math.max(0, Math.min(t.length, left));
+      if (left !== Infinity) left -= t.length;
+      return {
+        t,
+        vis,
+        head: p.k === 'ledger' && i === 0 && src.length > 1
+      };
+    });
+  }
+  const out = [];
+  for (const m of String(text).matchAll(/『([^』]*)』/g)) {
+    const at = m.index + 1;
+    m[1].split('／').reduce((pos, t) => {
+      out.push({
+        t,
+        vis: lim === Infinity ? Infinity : Math.max(0, Math.min(t.length, lim - pos))
+      });
+      return pos + t.length + 1;
+    }, at);
+  }
+  if (!out.length) String(text).split('／').reduce((pos, t) => {
+    out.push({
+      t,
+      vis: lim === Infinity ? Infinity : Math.max(0, Math.min(t.length, lim - pos))
+    });
+    return pos + t.length + 1;
+  }, 0);
+  return out;
+};
+const XmasNovelPaper = ({
+  row,
+  text,
+  shown,
+  fill,
+  fast,
+  still
+}) => {
+  const lines = xmasNovelPaperLines(row, text, shown, fill);
+  if (!lines.length) return null;
+  const k = row.paper.k;
+  return React.createElement("div", {
+    className: `mh-nv-paper${fast ? ' fast' : ''}${still ? ' still' : ''}`,
+    "data-kind": k,
+    "data-xmas-novel-paper": k,
+    "aria-hidden": "true"
+  }, React.createElement("div", {
+    className: `sheet ${XMAS_NOVEL_PAPER_FONT[k] || 'hand'}`
+  }, lines.map((ln, i) => React.createElement("span", {
+    key: i,
+    className: `ln${ln.head ? ' head' : ''}`
+  }, ln.t ? React.createElement(XmasNovelWrap, {
+    text: ln.t,
+    shown: ln.vis,
+    ink: true
+  }) : null))));
 };
 const XmasNovelIcon = ({
   d,
@@ -144194,6 +145507,46 @@ const xmasNovelDateText = iso => {
   const d = new Date(ms + 9 * 3600000);
   const p2 = n => String(n).padStart(2, '0');
   return `${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
+};
+const XMAS_NOVEL_WARM_MAX = 12;
+const XMAS_NOVEL_WARM_AHEAD = 8;
+const xmasNovelWarmed = new Map();
+const xmasNovelWarm = src => {
+  if (!src || typeof src !== 'string' || typeof Image === 'undefined') return;
+  const had = xmasNovelWarmed.get(src);
+  if (had) {
+    xmasNovelWarmed.delete(src);
+    xmasNovelWarmed.set(src, had);
+    return;
+  }
+  try {
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = src;
+    if (typeof im.decode === 'function') im.decode().catch(() => {});
+    xmasNovelWarmed.set(src, im);
+  } catch (e) {
+    return;
+  }
+  while (xmasNovelWarmed.size > XMAS_NOVEL_WARM_MAX) xmasNovelWarmed.delete(xmasNovelWarmed.keys().next().value);
+};
+const xmasNovelWarmList = (scene, idx, ahead = XMAS_NOVEL_WARM_AHEAD) => {
+  const out = [];
+  if (!scene || !Array.isArray(scene.rows)) return out;
+  const from = Math.max(0, Number(idx) || 0);
+  const add = src => {
+    if (src && !out.includes(src)) out.push(src);
+  };
+  for (let i = from; i < Math.min(scene.rows.length, from + ahead); i++) {
+    const r = scene.rows[i];
+    const bg = xmasNovelBgOf(xmasNovelSceneBgName(scene, i));
+    if (bg && bg.img) add(bg.img);
+    if (r && r.t === 'line' && r.w && r.n !== '？？？' && r.w !== 'watson') {
+      const f = xmasNovelFigureSrc(r.w, r.e);
+      if (f && f.src) add(f.src);
+    }
+  }
+  return out;
 };
 const XMAS_NOVEL_AUTO_MS = [0, 1800, 1000];
 const XmasNovelScreen = ({
@@ -144532,9 +145885,17 @@ const XmasNovelScreen = ({
       const R = rubyRef.current,
         nm = r.t === 'line' ? xmasNovelNameOf(r) : '',
         tx = xmasNovelFill(r.x, playerName);
-      const pick = str => (Array.isArray(S.ruby) ? S.ruby : []).filter(x => x && x.b && !R.seen.has(x.b) && str.includes(x.b) && (R.seen.add(x.b), true));
-      const name = pick(nm),
-        body = pick(tx);
+      const tbl = (Array.isArray(S.ruby) ? S.ruby : []).filter(x => x && x.b);
+      const name = tbl.filter(x => !R.seen.has(x.b) && nm.includes(x.b));
+      const want = new Set(tbl.filter(x => !R.seen.has(x.b) && tx.includes(x.b)).map(x => x.b));
+      tbl.forEach(x => tbl.forEach(y => {
+        if (x !== y && (!R.seen.has(x.b) || !R.seen.has(y.b)) && tx.includes(x.b) && tx.includes(y.b) && new RegExp(`${x.b}[ 　・]?${y.b}`).test(tx)) {
+          want.add(x.b);
+          want.add(y.b);
+        }
+      }));
+      const body = tbl.filter(x => want.has(x.b));
+      body.forEach(x => R.seen.add(x.b));
       R.at.set(r, {
         name,
         text: body
@@ -144652,6 +146013,10 @@ const XmasNovelScreen = ({
       const ch = xmasNovelChapters(S).find(c => c.id === scene.chapter);
       const opening = lastChapter.current !== null || next.cur.idx === 0;
       lastChapter.current = scene.chapter;
+      rubyRef.current = {
+        seen: new Set(),
+        at: new WeakMap()
+      };
       if (ch && ch.id !== 'END' && !ch.outside) {
         if (!s.snaps[ch.id] || next.cur.idx === 0) s = {
           ...s,
@@ -144893,6 +146258,31 @@ const XmasNovelScreen = ({
     const id = setTimeout(() => setShown(n => Math.min(text.length, n + (skip ? 99999 : 2))), skip ? 0 : 38);
     return () => clearTimeout(id);
   }, [typing, shown, text, skip]);
+  const warmScene = st && st.scene ? st.scene : null;
+  const warmIdx = st && st.cur ? st.cur.idx : 0;
+  useEffect(() => {
+    if (mode !== 'read' || !warmScene) return undefined;
+    const run = () => {
+      const list = xmasNovelWarmList(warmScene, warmIdx);
+      if (warmScene.rows && warmIdx + XMAS_NOVEL_WARM_AHEAD >= warmScene.rows.length) {
+        try {
+          const sv = saveRef.current || save;
+          const nx = xmasNovelNextScene(S, warmScene, xmasNovelCtx(S, st.cur, sv && sv.endings, sv && sv.read));
+          xmasNovelWarmList(nx, 0, 4).forEach(u => {
+            if (!list.includes(u)) list.push(u);
+          });
+        } catch (e) {}
+      }
+      list.forEach(xmasNovelWarm);
+    };
+    const idle = typeof window !== 'undefined' && window.requestIdleCallback;
+    const id = idle ? idle(run, {
+      timeout: 400
+    }) : setTimeout(run, 120);
+    return () => {
+      if (idle && window.cancelIdleCallback) window.cancelIdleCallback(id);else clearTimeout(id);
+    };
+  }, [mode, warmScene, warmIdx]);
   const rowKey = row ? row.id : '';
   const revealDark = !!(reveal && reveal.id === rowKey && reveal.stage === 'dark');
   useEffect(() => {
@@ -145241,6 +146631,7 @@ const XmasNovelScreen = ({
   const darkNow = fx && fx.kind === 'dark';
   const name = isLine ? xmasNovelNameOf(row) : '';
   const rowRuby = row && rubyRef.current.at.get(row) || null;
+  const textFx = xmasNovelTextFx(row);
   const q = sheet && typeof sheet === 'object' ? sheet.q : null;
   const picked = pick && q && pick.qid === q.id ? pick : null;
   const choose = (key, label) => setPick({
@@ -145312,6 +146703,14 @@ const XmasNovelScreen = ({
   }), fx && React.createElement("div", {
     key: fx.n,
     className: `mh-nv-fx ${fx.kind}`
+  }), (isBand || isLine) && row.paper && React.createElement(XmasNovelPaper, {
+    key: `paper-${row.id}`,
+    row: row,
+    text: text,
+    shown: shown,
+    fill: x => xmasNovelFill(x, playerName),
+    fast: fxFast(unreadRef.current),
+    still: skip
   }), isBand && Array.isArray(row.fx) && row.fx.includes('letter') && React.createElement("div", {
     key: `letter-${row.id}`,
     className: "mh-nv-letter mh-nv-serif",
@@ -145367,12 +146766,21 @@ const XmasNovelScreen = ({
       zIndex: 5
     },
     "data-xmas-novel-box": true
-  }, name && React.createElement("div", {
+  }, scene && React.createElement("div", {
+    key: `turn-${scene.id}`,
+    className: `mh-nv-pageturn${skip ? ' off' : ''}`,
+    "aria-hidden": "true",
+    "data-xmas-novel-pageturn": true
+  }), name && React.createElement("div", {
     className: "mh-nv-name mh-nv-serif"
   }, rowRuby && rowRuby.name.length ? xmasNovelRubyText(name, rowRuby.name) : name), React.createElement("div", {
     className: `mh-nv-text${isBand ? xmasNovelIsSeRow(row) ? ' se mh-nv-serif' : ` band mh-nv-serif${Array.isArray(row.fx) && row.fx.includes('letter') ? ' letter' : ''}` : ''}${isLine ? ' say' : ''}`,
     "data-xmas-novel-text": true,
-    "data-xmas-novel-kind": isBand ? xmasNovelIsSeRow(row) ? 'se' : 'band' : isLine ? 'line' : row.t
+    "data-xmas-novel-kind": isBand ? xmasNovelIsSeRow(row) ? 'se' : 'band' : isLine ? 'line' : row.t,
+    key: `text-${row.id}-${reply ? reply.i : ''}`,
+    "data-tx": textFx || undefined,
+    "data-typing": typing ? '' : undefined,
+    "data-pace": skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined
   }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(row.x || (row.stamp ? '……' : '登場人物')) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
     text: text,
     shown: shown,
@@ -145380,7 +146788,8 @@ const XmasNovelScreen = ({
   }) : isLine ? React.createElement(XmasNovelSayText, {
     text: text,
     shown: shown,
-    ruby: rowRuby && rowRuby.text
+    ruby: rowRuby && rowRuby.text,
+    ink: !skip
   }) : isBand && Array.isArray(row.fx) && row.fx.includes('letter') ? React.createElement(XmasNovelWrap, {
     text: text.replace(/／/g, '　'),
     shown: shown,
@@ -145388,7 +146797,8 @@ const XmasNovelScreen = ({
   }) : React.createElement(XmasNovelWrap, {
     text: text,
     shown: shown,
-    ruby: rowRuby && rowRuby.text
+    ruby: rowRuby && rowRuby.text,
+    ink: !skip
   })), isLine && row.note && !typing && React.createElement("div", {
     className: "mh-nv-note"
   }, "(", row.note, ")"), !typing && row.t !== 'q' && React.createElement("span", {
@@ -145825,12 +147235,18 @@ const openXmasNovel = (opts = {}) => {
     el,
     root
   };
+  try {
+    document.documentElement.classList.add('mh-nv-open');
+  } catch (e) {}
   xmasNovelPresence.open = true;
   xmasNovelPresence.touchedAt = Date.now();
   xmasNovelPresenceEmit();
   const done = () => {
     const h = xmasNovelHost;
     xmasNovelHost = null;
+    try {
+      document.documentElement.classList.remove('mh-nv-open');
+    } catch (e) {}
     TOUCH_EVENTS.forEach(t => {
       try {
         document.removeEventListener(t, touch, {
@@ -146329,6 +147745,21 @@ const XMAS_NOVEL_MAP_LANES = [{
   name: '真相への道',
   chapters: ['C8', 'C9']
 }];
+const XMAS_NOVEL_MAP_ARC_NAMES = Object.freeze({
+  'RW-1': '仮面のワルツ',
+  'HJ-1': '十三番目の客',
+  'TK-1': '壁の中の宝の地図',
+  'YL-1': '鳴りやまない鐘',
+  'WP-1': '次の頁',
+  'PD-1': 'ドラの編「何も見てない」',
+  'PM-1': 'みゅあの編「編みかけの夜」',
+  'PK-1': 'ききの編「見張りのノート」',
+  'PE-1': 'えるびんの編「写真の影」',
+  'PO-1': 'ももすけの編「窓の外の影」',
+  'PQ-1': 'きゅうこの編「十三分」',
+  'IF1-1': 'もしもの道「離れない」',
+  'IF3-1': 'もしもの道「13分」'
+});
 let xmasNovelMapModelCache = null;
 const xmasNovelMapModel = script => {
   if (xmasNovelMapModelCache && xmasNovelMapModelCache.script === script) return xmasNovelMapModelCache.model;
@@ -146351,6 +147782,12 @@ const xmasNovelMapModel = script => {
       if (typeof t === 'string') tos.push(t);
     });
     const out = [];
+    [...tos].forEach(to => {
+      const base = xmasNovelSceneBase(to);
+      scenes.forEach(x => {
+        if (x.id !== to && xmasNovelSceneBase(x.id) === base && !tos.includes(x.id)) tos.push(x.id);
+      });
+    });
     tos.forEach(to => {
       const sc = xmasNovelSceneById(script, to);
       if (!sc || sc.chapter !== chId && laneChapters.has(sc.chapter)) return;
@@ -146380,11 +147817,58 @@ const xmasNovelMapModel = script => {
       nodes
     };
   });
+  const arcs = [];
+  const endNodes = chapters.END && chapters.END.nodes || [];
+  XMAS_NOVEL_MAP_LANES.forEach(lane => lane.chapters.forEach(chId => (chapters[chId] && chapters[chId].nodes || []).forEach(n => {
+    (n.q.options || []).forEach(o => {
+      const first = o && o.to ? xmasNovelSceneById(script, o.to) : null;
+      if (!first || first.chapter !== 'END' || arcs.some(x => x.id === first.id)) return;
+      const seen = new Set();
+      const todo = [first.id];
+      const ends = [];
+      while (todo.length && seen.size < 200) {
+        const sc = xmasNovelSceneById(script, todo.shift());
+        if (!sc || sc.chapter !== 'END' || seen.has(sc.id)) continue;
+        seen.add(sc.id);
+        if (sc.ending && sc.ending.id) {
+          if (!ends.includes(sc.ending.id)) ends.push(sc.ending.id);
+          continue;
+        }
+        if (typeof sc.next === 'string') todo.push(sc.next);
+        (sc.rows || []).forEach(r => {
+          if (r && r.t === 'q') {
+            (r.options || []).forEach(x => {
+              if (x && x.to) todo.push(x.to);
+            });
+            Object.values(r.route || {}).forEach(t => {
+              if (typeof t === 'string') todo.push(t);
+            });
+          }
+        });
+      }
+      const nodes = endNodes.filter(x => seen.has(x.scene));
+      if (!nodes.length && !ends.some(e => endInfo[e] && (endInfo[e].kind === 'ifroute' || endInfo[e].kind === 'pov'))) return;
+      const inNodes = new Set(nodes.flatMap(x => x.ends));
+      arcs.push({
+        id: first.id,
+        from: n.id,
+        fromCh: chId,
+        title: XMAS_NOVEL_MAP_ARC_NAMES[first.id] || first.title || '',
+        scenes: [...seen],
+        keys: new Set([...seen].flatMap(id => ((xmasNovelSceneById(script, id) || {}).rows || []).filter(r => r && r.k).map(r => r.k))),
+        nodes,
+        ends: ends.filter(e => !inNodes.has(e))
+      });
+    });
+  })));
+  const arcEnds = new Set(arcs.flatMap(x => x.ends));
   const model = {
     chapters,
     order,
     endInfo,
-    endTotal: Object.keys(endInfo).length
+    endTotal: Object.keys(endInfo).length,
+    arcs,
+    arcEnds
   };
   xmasNovelMapModelCache = {
     script,
@@ -146413,7 +147897,8 @@ const XmasNovelMap = ({
   const endings = save && save.endings || [];
   const at = route && route.at || {};
   const keyOf = id => `${id}|${id === 'A1' ? 0 : side}`;
-  const nodeLit = n => !!at[keyOf(n.id)] || !!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side);
+  const arcNode = n => model.arcs.some(x => x.nodes.includes(n));
+  const nodeLit = n => !!at[keyOf(n.id)] || !!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side || arcNode(n));
   const chEntered = c => [...c.keys].some(k => read.has(k));
   const chLit = c => {
     if (!c || !chEntered(c)) return false;
@@ -146496,9 +147981,9 @@ const XmasNovelMap = ({
       "data-xmas-novel-map-redo": n.id,
       "aria-label": "ここから読み直す",
       onClick: () => setPick(n)
-    }, "↺"), n.ends.length > 0 && React.createElement("div", {
+    }, "↺"), n.ends.some(e => !model.arcEnds.has(e)) && React.createElement("div", {
       className: "mh-nvm-ends-list"
-    }, n.ends.map(endCard)));
+    }, n.ends.filter(e => !model.arcEnds.has(e)).map(endCard)));
   };
   const laneLit = lane => lane.chapters.some(id => model.chapters[id] && chLit(model.chapters[id]));
   const past = xmasNovelChapters(script).find(c => c.past);
@@ -146561,7 +148046,29 @@ const XmasNovelMap = ({
     className: "mh-nvm-door"
   }, pastOpen ? xmasNovelChapterLabel(past) : '🔒'), React.createElement("div", {
     className: "mh-nvm-cname"
-  }, pastOpen ? past.title : '？？？')), past && pastOpen && model.chapters[past.id] && model.chapters[past.id].nodes.map(nodeItem), React.createElement("div", {
+  }, pastOpen ? past.title : '？？？')), past && pastOpen && model.chapters[past.id] && model.chapters[past.id].nodes.map(nodeItem), model.arcs.length > 0 && React.createElement("div", {
+    className: "mh-nvm-lane",
+    "data-if": "",
+    "data-xmas-novel-map-lane": "arcs",
+    "data-dark": pastOpen ? undefined : ''
+  }, pastOpen ? 'もしもの話と視点の編' : '？？？へ続く道'), model.arcs.map(arc => {
+    const lit = [...arc.keys].some(k => read.has(k));
+    const fromCh = model.chapters[arc.fromCh];
+    return [React.createElement("div", {
+      key: `arc-${arc.id}`,
+      className: "mh-nvm-it mh-nvm-chap",
+      "data-xmas-novel-map-arc": arc.id,
+      "data-dark": lit ? undefined : ''
+    }, React.createElement("div", {
+      className: "mh-nvm-door"
+    }, lit ? '編' : '🔒'), React.createElement("div", {
+      className: "mh-nvm-cname"
+    }, lit ? xmasNovelWrap(arc.title) : '？？？', lit && fromCh ? React.createElement("small", {
+      className: "block text-[10.5px] font-semibold text-slate-400"
+    }, xmasNovelWrap(`${xmasNovelChapterLabel(fromCh.ch)}から`)) : null), arc.ends.length > 0 && React.createElement("div", {
+      className: "mh-nvm-ends-list"
+    }, arc.ends.map(endCard))), ...arc.nodes.map(nodeItem)];
+  }), React.createElement("div", {
     className: "mh-nvm-foot"
   }, "明るい所は読んだ所。↺ を押すと、その分かれ道の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。")), pick && pickedSnap && React.createElement("div", {
     className: "mh-nvm-sheet",
@@ -315363,7 +316870,7 @@ const createAnimationStyle = () => {
     .mh-home-gift .mh-home-side-ic{border-color:#67e8f9aa;background:#083344e8;color:#cffafe}
     .mh-home-mission .mh-home-side-ic{border-color:#fbbf24aa;background:#422006e8;color:#fef3c7}
     .mh-home-side-lb{font-size:8.5px;font-weight:900;text-shadow:0 1px 3px #000}
-    .mh-home-side-btn em{position:absolute;top:-3px;right:1px;display:flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-style:normal;font-size:9px;font-weight:900;box-shadow:0 1px 4px #0008}
+    .mh-home-side-btn em{position:absolute;top:-6px;right:-5px;display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:999px;border:2px solid #fff;background:#ef4444;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 1px 4px #0008}
     .mh-home-scene .mh-home-side-stack .mh-tod-clock{position:static}
     @media(max-width:380px){.mh-home-dock-card .mh-home-dock-name{font-size:8.5px}.mh-home-dock-card .mh-home-dock-txt{height:calc(8.5px*1.15 + 1px + 9px*1.1)}}
     @media(max-width:350px){.mh-home-dock{gap:5px;padding:5px 6px 7px}.mh-home-dock-row{gap:5px}.mh-home-dock-card .mh-home-dock-name{font-size:7.5px}.mh-home-dock-card .mh-home-dock-txt{height:calc(7.5px*1.15 + 1px + 9px*1.1)}.mh-home-side-ic{width:43px;height:43px}}
