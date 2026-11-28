@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b18f974d20fd15e3
+// source-sha256: d5800c497d6f5bfb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -115317,6 +115317,30 @@ const XMAS_EVENT_CSS = `
 [data-xmas-cast-stamp] { transform: rotate(-14deg); }
 [data-xmas-cast-face][data-newly] [data-xmas-cast-stamp] { animation: mh-xmas-cast-stamp .5s 1.1s ease-out both; }
 @media (prefers-reduced-motion: reduce) { [data-xmas-cast-face] img, [data-xmas-cast-stamp] { animation: none !important; } }
+/* 物語タブ(台帳 r1126-115 追記17): 事件簿の入口を、起動画面と同じ「傷んだ事件ファイル」と雪の夜のペンションの絵で */
+.mh-xmas-case { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 14px; text-align: left; color: #e2d9c4;
+  background: #050407; box-shadow: 0 0 0 1px rgba(155,28,40,.75), 0 0 0 3px rgba(5,4,7,.9), 0 0 0 4px rgba(226,217,196,.18), 0 10px 24px #000a; }
+.mh-xmas-case-bg { position: absolute; inset: 0; background-size: cover; background-position: 10% 35%; filter: saturate(.55) brightness(.55) hue-rotate(-8deg); }
+.mh-xmas-case-bg::after { content: ''; position: absolute; inset: 0;
+  background: radial-gradient(22% 18% at 15% 24%, rgba(220,40,40,.5), transparent 70%), linear-gradient(180deg, rgba(4,8,26,.55) 0%, rgba(6,6,14,.35) 40%, rgba(3,2,4,.92) 100%),
+    radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0,0,0,.85) 100%); }
+.mh-xmas-case-glow { position: absolute; left: 7%; top: 14%; width: 70px; height: 50px; border-radius: 50%; background: radial-gradient(circle, rgba(255,70,60,.55), transparent 70%); animation: mh-xmas-case-glow 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes mh-xmas-case-glow { 0%, 100% { opacity: .35; } 45% { opacity: .9; } 50% { opacity: .5; } 55% { opacity: .95; } }
+.mh-xmas-case-file { position: relative; margin: 0 12px; padding: 12px 14px 12px; background: linear-gradient(180deg, rgba(26,20,16,.92), rgba(14,11,9,.94));
+  box-shadow: 0 0 0 1px rgba(109,11,18,.65), inset 0 0 40px rgba(0,0,0,.55); clip-path: polygon(0 0, 100% 0, 100% 86%, 97% 100%, 0 100%); }
+.mh-xmas-case-tab { display: inline-block; margin: 0 0 -1px 12px; padding: 3px 10px; font-size: 10px; letter-spacing: .3em; color: #a59c87; background: #18120f; box-shadow: 0 0 0 1px rgba(109,11,18,.6); }
+.mh-xmas-case-series { color: #e2d9c4; text-shadow: 0 0 1px rgba(163,22,31,.85), 0 2px 6px rgba(109,11,18,.8); }
+.mh-xmas-case-rule { height: 1px; margin: 6px 0; background: linear-gradient(90deg, #a3161f, transparent); }
+.mh-xmas-case-seal { position: absolute; right: 12px; top: 10px; width: 46px; height: 46px; border: 2.5px solid #9b1c28; border-radius: 50%; display: grid; place-items: center; color: #c0242f; font-size: 12px; font-weight: 900; letter-spacing: .1em; transform: rotate(-12deg); opacity: .85; }
+.mh-xmas-case-go { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 900; color: #fff1e6;
+  background: linear-gradient(180deg, #a3161f, #5e0a10); box-shadow: 0 0 0 1px #e2d9c455, 0 0 14px rgba(200,30,40,.55); animation: mh-xmas-case-go 2.4s ease-in-out infinite; }
+@keyframes mh-xmas-case-go { 0%, 100% { box-shadow: 0 0 0 1px #e2d9c455, 0 0 8px rgba(200,30,40,.35); } 50% { box-shadow: 0 0 0 1px #e2d9c488, 0 0 20px rgba(220,40,50,.8); } }
+.mh-xmas-case:disabled .mh-xmas-case-go { animation: none; background: #2a2226; color: #8b8378; box-shadow: none; }
+.mh-xmas-paper { background: linear-gradient(180deg, rgba(20,15,13,.94), rgba(10,8,9,.96)); box-shadow: 0 0 0 1px rgba(109,11,18,.55), inset 0 0 30px rgba(0,0,0,.5); color: #e2d9c4; }
+.mh-xmas-mincho { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
+.mh-xmas-pip { display: grid; place-items: center; height: 22px; border-radius: 3px; font-size: 11px; font-weight: 900; color: #5b5048; background: #17110f; box-shadow: inset 0 0 0 1px rgba(226,217,196,.12); }
+.mh-xmas-pip[data-on] { color: #fff1e6; background: linear-gradient(180deg, #8f1520, #4a070d); box-shadow: inset 0 0 0 1px rgba(240,180,160,.35), 0 0 6px rgba(200,30,40,.45); }
+@media (prefers-reduced-motion: reduce) { .mh-xmas-case-glow, .mh-xmas-case-go { animation: none !important; } }
 `;
 const useXmasEventCss = () => {
   useEffect(() => {
@@ -115452,6 +115476,144 @@ const XmasTypeTag = ({
 }) : React.createElement(BookOpen, {
   size: 11
 }), type === 'fight' ? '戦う' : '読む');
+const XMAS_STORY_CASE_BG = 'images/story-bg/xmas_snowfield_cliff.jpg';
+const XMAS_STORY_SHADOWS_IMG = 'images/events/xmas-novel-cast-shadows.webp';
+const XMAS_STORY_SYNOPSIS = '差出人のない小包に入っていた、古いゲーム。セーブデータは1件だけ。画面の中の雪山のペンションで、聖夜の事件の幕が上がる。';
+const XMAS_STORY_PIPS = Object.freeze([{
+  label: '序',
+  ids: ['C0']
+}, {
+  label: '一',
+  ids: ['C1']
+}, {
+  label: '二',
+  ids: ['C2']
+}, {
+  label: '三',
+  ids: ['C3']
+}, {
+  label: '四',
+  ids: ['C4']
+}, {
+  label: '五',
+  ids: ['C5']
+}, {
+  label: '六',
+  ids: ['C6']
+}, {
+  label: '七',
+  ids: ['C7']
+}, {
+  label: '八',
+  ids: ['C8', 'C10']
+}, {
+  label: '終',
+  ids: ['C9', 'C11']
+}]);
+const xmasStoryNovelRecord = save => {
+  const S = typeof XMAS_NOVEL_SCRIPT !== 'undefined' ? XMAS_NOVEL_SCRIPT : null;
+  const sv = save && typeof save === 'object' ? save : {};
+  const read = Array.isArray(sv.read) ? sv.read : [];
+  const scenes = S && Array.isArray(S.scenes) ? S.scenes : [];
+  const chOfScene = {};
+  scenes.forEach(sc => {
+    if (sc && sc.id) chOfScene[sc.id] = sc.chapter;
+  });
+  const chRead = new Set();
+  read.forEach(k => {
+    const sid = String(k).split(':')[0];
+    if (chOfScene[sid]) chRead.add(chOfScene[sid]);
+  });
+  Object.keys(sv.snaps && typeof sv.snaps === 'object' ? sv.snaps : {}).forEach(k => chRead.add(k));
+  const pips = XMAS_STORY_PIPS.map(p => ({
+    label: p.label,
+    on: p.ids.some(id => chRead.has(id))
+  }));
+  let last = null;
+  const cur = sv.cur && typeof sv.cur === 'object' ? sv.cur : null;
+  const scene = cur && scenes.find(sc => sc && sc.id === cur.scene);
+  if (scene && S) {
+    const ch = (S.chapters || []).find(c => c && c.id === scene.chapter);
+    const chLabel = ch && typeof xmasNovelChapterLabel === 'function' ? xmasNovelChapterLabel(ch) : '';
+    const chTitle = ch && !ch.outside && typeof xmasNovelChapterTitle === 'function' ? xmasNovelChapterTitle(S, ch, read) : '';
+    const place = typeof xmasNovelPlaceLabel === 'function' ? xmasNovelPlaceLabel(scene.bg) : '';
+    last = {
+      chapter: [chLabel, chTitle ? `「${chTitle}」` : ''].filter(Boolean).join(' '),
+      place: place && place !== chTitle ? place : ''
+    };
+  }
+  const ends = sv.endAt && typeof sv.endAt === 'object' ? Object.values(sv.endAt).filter(t => typeof t === 'string' && Number.isFinite(Date.parse(t))) : [];
+  const lastEndAt = ends.length ? ends.reduce((a, b) => Date.parse(b) > Date.parse(a) ? b : a) : '';
+  const ribbons = typeof xmasNovelBookmarks === 'function' ? xmasNovelBookmarks(sv.endings).map(id => typeof xmasNovelBookmarkOf === 'function' ? xmasNovelBookmarkOf(id) : null).filter(Boolean) : [];
+  return {
+    started: read.length > 0 || !!cur,
+    pips,
+    last,
+    lastEndAt,
+    ribbons
+  };
+};
+const XmasStoryRecord = ({
+  save
+}) => {
+  const r = xmasStoryNovelRecord(save);
+  return React.createElement("section", {
+    "data-xmas-story-record": true,
+    className: "mh-xmas-paper rounded-xl px-3 pb-3 pt-2"
+  }, React.createElement("div", {
+    className: "mb-1.5 flex items-center gap-2"
+  }, React.createElement("span", {
+    className: "mh-xmas-mincho text-[13px] font-black tracking-[0.2em]"
+  }, "あなたの記録"), React.createElement("span", {
+    className: "h-px flex-1 bg-gradient-to-r from-[#a3161f] to-transparent",
+    "aria-hidden": "true"
+  })), !r.started ? React.createElement("p", {
+    "data-xmas-story-record-empty": true,
+    className: "mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#a59c87]",
+    style: JA_LABEL_STYLE
+  }, jaWrap('まだ一頁も開かれていない。この記録の最初の読み手は、あなたです。')) : React.createElement("div", {
+    className: "space-y-2"
+  }, React.createElement("div", {
+    "data-xmas-story-record-last": true
+  }, React.createElement("div", {
+    className: "text-[10px] font-bold tracking-[0.15em] text-[#8b8378]"
+  }, "最後に読んだ所"), r.last ? React.createElement("div", {
+    className: "mh-xmas-mincho mt-0.5 text-[13px] font-black leading-snug",
+    style: JA_LABEL_STYLE
+  }, jaWrap(r.last.chapter || '事件簿の外側'), r.last.place ? React.createElement("span", {
+    className: "ml-1.5 text-[11px] font-bold text-[#a59c87]"
+  }, r.last.place) : null) : React.createElement("div", {
+    className: "mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]"
+  }, "続きの頁はありません(結末まで読みました)"), r.lastEndAt && typeof xmasNovelDateText === 'function' ? React.createElement("div", {
+    className: "mt-0.5 text-[10px] font-bold text-[#8b8378]"
+  }, "最後に結末を見た日 ", xmasNovelDateText(r.lastEndAt)) : null), React.createElement("div", {
+    "data-xmas-story-record-chapters": true
+  }, React.createElement("div", {
+    className: "mb-1 text-[10px] font-bold tracking-[0.15em] text-[#8b8378]"
+  }, "読んだ章"), React.createElement("div", {
+    className: "grid grid-cols-10 gap-1"
+  }, r.pips.map(p => React.createElement("span", {
+    key: p.label,
+    className: "mh-xmas-pip mh-xmas-mincho",
+    "data-on": p.on ? '' : undefined
+  }, p.label)))), r.ribbons.length > 0 && React.createElement("div", {
+    "data-xmas-story-record-ribbons": true,
+    className: "flex items-end gap-1.5"
+  }, r.ribbons.map(b => React.createElement("span", {
+    key: b.id,
+    title: b.name,
+    style: {
+      display: 'block',
+      width: 8,
+      height: 28,
+      background: b.tone,
+      clipPath: 'polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)',
+      boxShadow: '0 2px 4px rgba(0,0,0,.6)'
+    }
+  })), React.createElement("span", {
+    className: "mh-xmas-mincho ml-1 text-[10px] tracking-[0.2em] text-[#a59c87]"
+  }, "挟まれたリボン"))));
+};
 const XmasStoryTab = ({
   version = 0,
   allOpen = false,
@@ -115461,12 +115623,16 @@ const XmasStoryTab = ({
 }) => {
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
+  const [novelSave, setNovelSave] = useState(null);
   const nowMs = Date.now();
   useEffect(() => {
     let alive = true;
     xmasStoryLoad().then(p => {
       if (alive) setProgress(p);
     });
+    if (typeof xmasNovelLoad === 'function') xmasNovelLoad().then(sv => {
+      if (alive) setNovelSave(sv);
+    }).catch(() => {});
     return () => {
       alive = false;
     };
@@ -115490,7 +115656,10 @@ const XmasStoryTab = ({
     className: "space-y-3"
   }, !preMain && React.createElement("section", {
     "data-xmas-novel-entry": true
-  }, React.createElement("button", {
+  }, React.createElement("div", {
+    className: "mh-xmas-case-tab mh-xmas-mincho",
+    "aria-hidden": "true"
+  }, "事件記録\u3000No.13"), React.createElement("button", {
     type: "button",
     "data-xmas-novel-open": true,
     disabled: !novelOpen,
@@ -115499,17 +115668,67 @@ const XmasStoryTab = ({
         force: allOpen
       });
     },
-    className: "mh-xmas-frame relative flex w-full min-h-[92px] flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#0d0d16] to-[#050508] px-4 py-3 text-center active:scale-[0.99] disabled:opacity-60 disabled:active:scale-100"
+    "aria-label": "事件簿を開く",
+    className: "mh-xmas-case pb-3 pt-[84px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100"
   }, React.createElement("span", {
-    className: "text-[10px] font-black tracking-[0.3em] text-slate-400"
-  }, typeof XMAS_NOVEL_GAME !== 'undefined' ? `${XMAS_NOVEL_GAME.series} ―${XMAS_NOVEL_GAME.title}―` : ''), React.createElement("span", {
-    className: "mh-xmas-title mt-0.5 text-[24px] font-black leading-tight",
+    className: "mh-xmas-case-bg",
     style: {
-      fontFamily: "'Hiragino Mincho ProN', 'Yu Mincho', serif"
+      backgroundImage: `url(${XMAS_STORY_CASE_BG})`
+    },
+    "aria-hidden": "true"
+  }), React.createElement("span", {
+    className: "mh-xmas-case-glow",
+    "aria-hidden": "true"
+  }), React.createElement("span", {
+    className: "mh-xmas-case-file block"
+  }, React.createElement("span", {
+    className: "mh-xmas-case-seal mh-xmas-mincho",
+    "aria-hidden": "true"
+  }, "記録"), React.createElement("span", {
+    className: "mh-xmas-case-series mh-xmas-mincho block text-[22px] font-black leading-tight"
+  }, typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.series : '事件簿'), React.createElement("span", {
+    className: "mh-xmas-mincho mt-0.5 block text-[13px] font-bold text-[#a59c87]"
+  }, typeof XMAS_NOVEL_GAME !== 'undefined' ? `―${XMAS_NOVEL_GAME.title}―` : ''), React.createElement("span", {
+    className: "mh-xmas-case-rule block",
+    "aria-hidden": "true"
+  }), React.createElement("span", {
+    className: "mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]"
+  }, novelEnded ? '遊べる期間は終わりました(記録は残っています)' : typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.sub : ''), React.createElement("span", {
+    className: "mt-2.5 flex justify-end"
+  }, React.createElement("span", {
+    className: "mh-xmas-case-go mh-xmas-mincho text-[14px]"
+  }, "事件簿を開く", React.createElement(ChevronRight, {
+    size: 18
+  }))))), React.createElement("p", {
+    "data-xmas-story-synopsis": true,
+    className: "mh-xmas-mincho mt-2.5 px-1 text-[12px] font-bold leading-relaxed text-[#e2d9c4]",
+    style: JA_LABEL_STYLE
+  }, jaWrap(XMAS_STORY_SYNOPSIS))), !preMain && React.createElement("section", {
+    "data-xmas-story-shadows": true,
+    className: "mh-xmas-paper overflow-hidden rounded-xl pt-2"
+  }, React.createElement("div", {
+    className: "mb-1 flex items-center gap-2 px-3"
+  }, React.createElement("span", {
+    className: "mh-xmas-mincho text-[13px] font-black tracking-[0.2em]"
+  }, "その夜、ペンションにいた人たち")), React.createElement("div", {
+    className: "relative",
+    style: {
+      background: 'radial-gradient(70% 90% at 50% 100%, rgba(155,28,40,.35), transparent 70%), linear-gradient(180deg, transparent, rgba(30,44,80,.35))'
     }
-  }, "事件簿を開く"), React.createElement("span", {
-    className: "mt-0.5 text-[11px] font-bold text-amber-100/90"
-  }, novelEnded ? '遊べる期間は終わりました(記録は残っています)' : typeof XMAS_NOVEL_GAME !== 'undefined' ? `副題「${XMAS_NOVEL_GAME.sub}」` : ''))), React.createElement(XmasCastPanel, {
+  }, React.createElement("img", {
+    src: XMAS_STORY_SHADOWS_IMG,
+    alt: "登場人物の影",
+    loading: "lazy",
+    className: "block h-auto w-full",
+    style: {
+      filter: 'drop-shadow(0 0 1px rgba(226,217,196,.35))'
+    }
+  })), React.createElement("p", {
+    className: "px-3 pb-2 pt-1 text-[10px] font-bold text-[#8b8378]",
+    style: JA_LABEL_STYLE
+  }, jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます'))), !preMain && novelSave && React.createElement(XmasStoryRecord, {
+    save: novelSave
+  }), React.createElement(XmasCastPanel, {
     no: reached,
     compact: true
   }), React.createElement("section", null, React.createElement(XmasSectionTitle, null, preMain ? 'ミステリーノベル『モンヒロ事件簿』' : '序章を読み返す'), React.createElement("p", {
