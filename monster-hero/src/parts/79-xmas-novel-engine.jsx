@@ -38,6 +38,8 @@ const XMAS_NOVEL_CAST = Object.freeze([
 // 話し手だけの人(パネルには出ない)
 const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
   { id: 'watson', name: 'ワトソンくん', kind: 'laptop' },
+  // 灰谷 … もしもの話「仮面のワルツ」の大人の客(絵なし)。影の立ち絵と名札で出す(名前だけの話し手だと文字の窓しか出なかった・r1126-115 追記7④)
+  { id: 'haitani', name: '灰谷', kind: 'shadow', tone: '#4a4038' },
 ]);
 const xmasNovelCastOf = (id) => XMAS_NOVEL_CAST.find((c) => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find((c) => c.id === id) || null;
 
