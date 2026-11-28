@@ -42,6 +42,20 @@ const FX_TAGS = { 赤いにじみ: 'bleed', 倒れた影: 'fallen', 赤く光る
 // 音の印(〔音:鐘〕など・r1126-066)→ 画面の xmasNovelSe の種類
 const SOUND_MARKS = { 鐘: 'bell', 時計: 'tick', 柱時計: 'tick', 手紙: 'letter' };
 // (手紙) … 紙の手紙を赤い字で浮かべる(文の「／」で改行・r1126-058)
+// 〔字:驚き〕〔字:恐怖〕〔字:囁き〕〔字:独白〕… 文字の出方(r1126-115 追記10②)。台詞にも帯にも書ける。
+//   印の無い行は画面が決める(？？？の声・(小声で)・(心の中で)・驚いた顔の「！」・遺体や赤の帯)。〔字:ふつう〕でその決めを外す
+const TX_MARKS = { 驚き: 'shock', 恐怖: 'fear', 怖い: 'fear', 囁き: 'whisper', ささやき: 'whisper', 独白: 'mono', 心の声: 'mono', ふつう: 'plain' };
+// 〔紙:招待状〕〔紙:手紙〕〔紙:メモ〕… 書かれた物を読む行(r1126-115 追記10③)。紙が開いて手前に寄り、『』の中の字が紙の上に書かれる。
+//   〔紙:宿帳｜ご到着の時刻／今〕のように「｜」(全角)のあとに書くと、紙にはその文を出す(「／」で改行)。物で紙の見た目と字体が替わる
+const PAPER_MARKS = { 招待状: 'invite', 黒い招待状: 'invite-black', 手紙: 'letter', 便箋: 'letter', メモ: 'memo', 紙切れ: 'memo', カード: 'card', 黒いカード: 'card-black',
+  ノート: 'note', 日記: 'diary', 宿帳: 'ledger', 本: 'page', 頁: 'page', 彫り文字: 'carve', 新聞: 'news' };
+const takeTextMarks = (s, where) => {
+  let tx = ''; let paper = null;
+  s = String(s || '').replace(/〔字\s*[:：]\s*([^〕]+)〕/g, (_, n) => { const k = TX_MARKS[n.trim()]; if (k) tx = k; else note(where, `知らない字の印「${n.trim()}」`); return ''; })
+    .replace(/〔紙\s*[:：]\s*([^〕|｜]+)(?:[|｜]([^〕]*))?〕/g, (_, n, x) => { const k = PAPER_MARKS[n.trim()]; if (k) paper = x && x.trim() ? { k, x: x.trim() } : { k }; else note(where, `知らない紙の印「${n.trim()}」`); return ''; })
+    .replace(/\s{2,}/g, ' ').trim();
+  return { s, tx, paper };
+};
 const ENDING_KIND = { G: 'good', N: 'normal', B: 'bad', A: 'another', X: 'forced', M: 'accuse', K: 'accuse', O: 'omake', L: 'unsolved' }; // K・L は r1126-108(動機ちがいの名指し・迷宮入り)
 // ID で決まる種類(先頭の英字と違う物)。END-G2 は真ルートの終章の選びまちがい「真相のその先」(r1126-108 第3弾)
 const ENDING_KIND_ID = { 'END-G2': 'truebad' }; // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
@@ -322,7 +336,8 @@ const parseRow = (cells, where) => {
   // 条件つきの選択の行(`A7[f_A1=2]`)は、問いのIDを条件の前まで(f_A7。保存の正規化 /^f_\w+$/ で消えない・r1126-077)
   if (who === '選択') return { ...parseQuestion(id, raw), ...(cond ? { c: cond } : {}), id: cm ? id : idCell };
   if (who === '帯' || who === '演出') {
-    let s = stripMd(raw); const fx = [];
+    const tm = takeTextMarks(stripMd(raw), where);
+    let s = tm.s; const fx = [];
     // 〔遺体:黒羽〕… 亡くなっているのが見つかる行。その人の立ち絵を黒い影にして倒し、血だまりを広げる(r1126-065)。
     //   〔遺体:主役〕〔遺体:相手〕は A1 で選んだ方 / 選ばなかった方(画面が f_A1 で決める)。行の頭か末尾に書く
     let body = '';
@@ -367,6 +382,8 @@ const parseRow = (cells, where) => {
     if (body) row.body = body;
     if (body && noBlood) row.noBlood = true;
     if (frame) row.f = frame;
+    if (tm.tx) row.tx = tm.tx;
+    if (tm.paper) row.paper = tm.paper;
     if (snd) { row.se = snd; const c = Math.max(1, Math.min(3, sndN || 1)); if (c > 1) row.seN = c; }
     else if (fx.includes('se')) row.se = /パチパチ|拍手/.test(s) ? 'clap' : /悲鳴|ドン|バタン|ガタン|ブツン|ザザッ/.test(s) ? 'impact' : /オルゴール|♪/.test(s) ? 'music' : 'tap';
     return row;
@@ -393,8 +410,11 @@ const parseRow = (cells, where) => {
   if (who === 'フラグ') return { ...row, t: 'flag', set: parseSets(stripMd(raw)) };
   // 台詞
   const sp = speakerOf(who);
-  const { text, note: memo } = cleanLine(stripMd(raw));
+  const lm = takeTextMarks(stripMd(raw), where);
+  const { text, note: memo } = cleanLine(lm.s);
   const line = { ...row, t: 'line', ...sp, x: text };
+  if (lm.tx) line.tx = lm.tx;
+  if (lm.paper) line.paper = lm.paper;
   if (frame) line.f = frame;
   if (sp.n && !sp.crowd && !PAST_SPEAKERS.includes(sp.n)) note(where, `知らない話し手「${sp.n}」(名前だけ出す)`);
   delete line.crowd;
