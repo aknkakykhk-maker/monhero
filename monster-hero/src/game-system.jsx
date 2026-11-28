@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4bf2b91329cb19a0
+// generated-sha256: 8efa6358e302cff5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -69363,6 +69363,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-0-2","chapter":"C0","title":"1件だけのセーブデータ","cond":null,"bgm":"melo_dullahan_clockwork","bg":"monhero_plaza_evening(ゲーム機をかこむ助手たち","next":"C0-1","rows":[{"id":"0-13","t":"band","x":"起動すると、セーブデータが1件だけ。名前の欄は、文字がにじんで読めない","k":"OUT-0-2:0-13"},
 {"id":"0-14","t":"line","w":"sorashido","x":"誰かが、途中まで遊んだデータ……でしょうか","e":"normal","k":"OUT-0-2:0-14"},
 {"id":"0-15","t":"line","w":"watson","x":"保存された日付は、読み取れません","k":"OUT-0-2:0-15"},
+{"id":"0-15z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"line","w":"watson","x":"……ただ、このデータには、最後の頁まで読まれた跡があります","k":"OUT-0-2:0-15z[end_G=1]"},
 {"id":"0-16","t":"line","w":"atsu","x":"じゃあ、新しく始めるか。……『はじめから』","e":"normal","k":"OUT-0-2:0-16"},
 {"id":"0-17","t":"band","x":"画面に、雪山のペンションと、登場人物の紹介が流れる","k":"OUT-0-2:0-17"},
 {"id":"0-18","t":"line","w":"myua","x":"……え、待って。この子、あたしにそっくり！","e":"surprise","k":"OUT-0-2:0-18"},
@@ -69389,7 +69390,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"0-38","t":"band","x":"出発の朝。町に、今年初めての雪が降り始めた","k":"C0-2:0-38"},
 {"id":"0-39","t":"line","w":"sorashido","x":"全員、そろいました。プレゼントは8つ。……ワトソンくん、出発の時刻を記録してください","e":"normal","k":"C0-2:0-39"},
 {"id":"0-40","t":"line","w":"watson","x":"記録しました。行き先、ペンション・シュプール","k":"C0-2:0-40"},
-{"id":"0-41","t":"band","x":"——遠い雪山の上。誰もいないホールで、古い柱時計が、1つ鳴った","k":"C0-2:0-41"}]},
+{"id":"0-41","t":"band","x":"——遠い雪山の上。誰もいないホールで、古い柱時計が、1つ鳴った","k":"C0-2:0-41"},
+{"id":"0-41z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"band","x":"……鳴り終えたあとも、振り子の音だけが、ほんの少し急いでいるように聞こえた","se":"tick","seN":3,"k":"C0-2:0-41z[end_G=1]"}]},
 {"id":"OUT-1","chapter":"OUT","title":"画面の前で","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ゲーム機をかこむ助手たち(夜","next":"C1-1","rows":[{"id":"OUT-1-1","t":"band","x":"画面の前。外は、もう暗い","k":"OUT-1:OUT-1-1"},
 {"id":"OUT-1-2","t":"line","w":"momosuke","x":"ねえ、ゲームの中のもも、ペンションに行くんだって","e":"normal","k":"OUT-1:OUT-1-2"},
 {"id":"OUT-1-3","t":"line","w":"sorashido","x":"……画面の隅に、『このデータは、上書きできません』と出ています","e":"troubled","k":"OUT-1:OUT-1-3"},
@@ -69404,7 +69406,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"1-1-7","t":"line","w":"watson","x":"記録しました。12月18日、15時12分。……電波は、ここから弱くなります","k":"C1-1:1-1-7"},
 {"id":"1-1-8","t":"line","w":"kyuko","x":"(ペンションを見上げて、少しの間、立ち止まっている)","e":"normal","k":"C1-1:1-1-8"},
 {"id":"1-1-9","t":"line","w":"momosuke","x":"きゅうちゃん、どしたの？ 寒い？w","e":"normal","k":"C1-1:1-1-9"},
-{"id":"1-1-10","t":"line","w":"kyuko","x":"何でもないって。……きれいだなって思っただけ笑","e":"happy","k":"C1-1:1-1-10"}]},
+{"id":"1-1-10","t":"line","w":"kyuko","x":"何でもないって。……きれいだなって思っただけ笑","e":"happy","k":"C1-1:1-1-10"},
+{"id":"1-1-10z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"line","w":"kyuko","x":"(小さく鼻歌を口ずさみながら、先に玄関へ歩いていく)","f":"close","e":"normal","k":"C1-1:1-1-10z[end_G=1]"}]},
 {"id":"C1-2","chapter":"C1","title":"ホールのもみの木","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"C1-3","rows":[{"id":"1-2-1","t":"line","w":"ichika","x":"ようこそ、ペンション・シュプールへ。オーナーのイチーカです。ふふっ、遠い所を、ありがとうございます","f":"close","k":"C1-2:1-2-1"},
 {"id":"1-2-2","t":"line","w":"mochimaru","x":"世話役のもちまるだっちー！ ごはんと、暖炉と、夜の見回りは、ぼくに任せてっちー","k":"C1-2:1-2-2"},
 {"id":"1-2-3","t":"line","w":"dra","x":"ごはんの係！ もちまる、おで、おまえとは仲良くなれそうだ","e":"excited","k":"C1-2:1-2-3"},
@@ -72765,6 +72768,25 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-paper-light { 0% { filter: brightness(.1); } 100% { filter: none; } }
 /* 新聞(灰色の紙・活字) */
 .mh-nv-paper[data-kind='news'] .sheet { background: linear-gradient(180deg, #dcd8cc, #c6c0b0); color: #1c1c1c; }
+/* しおりを手に入れた瞬間(r1126-115 追記12①): 古い本へ、色のリボンが上から落ちて挟まり、ふっと光る。名前はそのあとに浮かぶ */
+.mh-nv-ribbon-got { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; text-align: left; }
+.mh-nv-ribbon-got .book { position: relative; flex: none; width: 46px; height: 60px; border-radius: 2px 4px 4px 2px; background: linear-gradient(90deg, #1a0f0c 0 6px, #2b1a14 6px 100%);
+  box-shadow: inset 0 0 0 1px rgba(170,130,60,.55), 0 6px 14px rgba(0,0,0,.6); opacity: 0; animation: mh-nv-rb-book .5s ease-out var(--rb-d) both; }
+.mh-nv-ribbon-got .book::after { content: ''; position: absolute; right: 3px; top: 3px; bottom: 3px; width: 3px; background: repeating-linear-gradient(180deg, #e7dcc0 0 1px, #b9a98a 1px 2px); }
+.mh-nv-ribbon-got .rb { position: absolute; left: 22px; top: -4px; width: 7px; height: 76px; background: var(--rb); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%);
+  box-shadow: 0 0 10px var(--rb); transform-origin: top; animation: mh-nv-rb-fall .9s cubic-bezier(.3,1.4,.5,1) calc(var(--rb-d) + .35s) both, mh-nv-rb-glow 1.6s ease-out calc(var(--rb-d) + 1.2s) both; }
+.mh-nv-ribbon-got .txt { opacity: 0; animation: mh-nv-rb-txt .7s ease-out calc(var(--rb-d) + 1.05s) both; }
+.mh-nv-ribbon-got .nm { color: var(--rb); color: color-mix(in srgb, var(--rb) 55%, #f3ead3); font-size: 15px; font-weight: 900; text-shadow: 0 0 8px rgba(0,0,0,.9); }
+.mh-nv-ribbon-got .sub { color: #c8bfab; font-size: 12px; margin-top: 2px; }
+@keyframes mh-nv-rb-book { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+@keyframes mh-nv-rb-fall { 0% { transform: translateY(-46px) scaleY(.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes mh-nv-rb-glow { 0% { box-shadow: 0 0 22px 4px var(--rb); } 100% { box-shadow: 0 0 6px var(--rb); } }
+@keyframes mh-nv-rb-txt { 0% { opacity: 0; transform: translateX(-6px); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
+/* 真エンドのあとの一言の予告: 少し遅れて、にじんで浮かぶ */
+.mh-nv-teaser { color: #c8bfab; letter-spacing: .06em; opacity: 0; animation: mh-nv-rb-txt 1.4s ease-out 1.6s both; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-nv-ribbon-got .book, .mh-nv-ribbon-got .rb, .mh-nv-ribbon-got .txt, .mh-nv-teaser { animation: none !important; opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .mh-nv-ink, .mh-nv-text[data-tx], .mh-nv-pageturn::before, .mh-nv-paper, .mh-nv-paper .sheet, .mh-nv-paper .sheet::after { animation: none !important; }
   .mh-nv-pageturn::before { display: none; }
@@ -74792,7 +74814,18 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 <div className="mh-nv-rule" />
                 {!card.replay && <div className="text-[12px] text-slate-200">{card.fresh ? 'エンドヒストリーに記録しました' : 'エンドヒストリーに記録ずみ'}</div>}
                 {!card.replay && <div className="mt-1 text-[11px] text-slate-300">推理の問い 一発で当てた数 {card.count} / {card.total}</div>}
-                {!card.replay && (card.marks || []).map((id) => { const b = xmasNovelBookmarkOf(id); return b ? <div key={id} className="mh-nv-serif mt-3 text-[13px] font-black" style={{ ...JA_LABEL_STYLE, color: b.tone }} data-xmas-novel-mark-got={id}>{jaWrap(`頁のあいだに、${b.color}リボンが挟まっていた`)}</div> : null; })}
+                {/* しおりを手に入れた瞬間(台帳 r1126-115 追記12①): 事件簿の本に色のリボンが落ちて挟まり、名前が出る。見たエンドの前後の差で決まるので一度きり(保存は増やさない)。どこで何が開くかは書かない */}
+                {!card.replay && (card.marks || []).map((id, i) => { const b = xmasNovelBookmarkOf(id); return b ? (
+                  <div key={id} className="mh-nv-ribbon-got" style={{ '--rb': b.tone, '--rb-d': `${0.5 + i * 1.3}s` }} data-xmas-novel-mark-got={id}>
+                    <div className="book" aria-hidden="true"><span className="rb" /></div>
+                    <div className="txt">
+                      <div className="mh-nv-serif nm" style={JA_LABEL_STYLE}>{jaWrap(`${b.name}を手に入れた`)}</div>
+                      <div className="mh-nv-serif sub" style={JA_LABEL_STYLE}>{jaWrap(`頁のあいだに、${b.color}リボンが挟まっていた`)}</div>
+                    </div>
+                  </div>
+                ) : null; })}
+                {/* 真エンドを初めて見た時だけ、一言の予告(r1126-115 追記12②)。答えや仕掛けは書かない */}
+                {!card.replay && card.fresh && card.ending.id === 'END-G' && <div className="mh-nv-serif mh-nv-teaser mt-4 text-[13px]" data-xmas-novel-teaser style={JA_LABEL_STYLE}>{jaWrap('……もう一度読むと、あの夜が、違って見えるかもしれない')}</div>}
                 {!card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some((c) => c.past) && <div className="mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black" data-xmas-novel-past-open style={JA_LABEL_STYLE}>{jaWrap('過去編「12年前の聖夜」が、「章から」で読めるようになりました')}</div>}
                 <div className="mt-5 space-y-2">
                   {card.retry && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-retry onClick={() => { setCard(null); start(saveRef.current.cur); }}>{card.ending && card.ending.kind === 'forced' ? '選択の直前からやり直す' : '選び直す'}</button>}
