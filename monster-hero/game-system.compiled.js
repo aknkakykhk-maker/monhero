@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fb20c6fa9f492fd5
+// source-sha256: 1788e4419c5e989b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -142159,13 +142159,15 @@ const XMAS_NOVEL_MARKS = Object.freeze({
     chest: 0.22,
     waist: 0.42,
     l: 0.04,
-    r: 0.96
+    r: 0.96,
+    closeW: 1.9
   },
   shirase: {
     chest: 0.24,
     waist: 0.38,
     l: 0.03,
-    r: 0.97
+    r: 0.97,
+    closeW: 1.6
   },
   ichika: {
     chest: 0.42,
@@ -142239,7 +142241,7 @@ const xmasNovelPlaceFig = ({
   const avail = Math.max(60, cutY - top);
   const span = Math.max(0.2, m.r - m.l);
   let h = avail * fit.vis / cutF;
-  const maxH = stageW * fit.maxW / (ar * span);
+  const maxH = stageW * (frame === 'close' && m.closeW || fit.maxW) / (ar * span);
   if (h > maxH) h = maxH;
   if (h * cutF > avail) h = avail / cutF;
   const w = h * ar;

@@ -725,8 +725,10 @@ const XMAS_NOVEL_MARKS = Object.freeze({
   momosuke: { chest: 0.62, waist: 0.76, l: 0.12, r: 0.93 },
   kyuko: { chest: 0.6, waist: 0.77, l: 0.28, r: 0.9 },
   erubin: { chest: 0.65, waist: 0.94, l: 0.09, r: 0.76 },
-  kuroba: { chest: 0.22, waist: 0.42, l: 0.04, r: 0.96 }, // 謎の客2人は全身の絵(r1126-076。胸から上の *_stand.png は事件簿では使わない)
-  shirase: { chest: 0.24, waist: 0.38, l: 0.03, r: 0.97 },
+  // 謎の客2人は全身の絵1枚(r1126-076。胸から上の *_stand.png は事件簿では使わない)。表情の差分が無いので、助手と同じく寄り・ふだん・引きで切り分ける。
+  //   全身の幅(コート・杖・裾)で大きさが頭打ちになり、寄りでも顔が小さかった(r1126-115 追記15)→ 寄りは肩が置き場の外へはみ出してよい幅(closeW)まで大きくする
+  kuroba: { chest: 0.22, waist: 0.42, l: 0.04, r: 0.96, closeW: 1.9 },
+  shirase: { chest: 0.24, waist: 0.38, l: 0.03, r: 0.97, closeW: 1.6 },
   ichika: { chest: 0.42, waist: 0.66, l: 0.32, r: 0.68 },
   mochimaru: { chest: 0.5, waist: 0.75, l: 0.18, r: 0.82 },
   dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 },
@@ -753,7 +755,7 @@ const xmasNovelPlaceFig = ({ stageW, top, cutY, ar, mark, frame }) => {
   const avail = Math.max(60, cutY - top);
   const span = Math.max(0.2, (m.r - m.l)); // 透明な余白を除いた絵の幅(絵の幅に対する割合)
   let h = (avail * fit.vis) / cutF;
-  const maxH = (stageW * fit.maxW) / (ar * span);
+  const maxH = (stageW * ((frame === 'close' && m.closeW) || fit.maxW)) / (ar * span); // closeW … 寄りだけの幅の上限(全身の絵の人)
   if (h > maxH) h = maxH;
   if (h * cutF > avail) h = avail / cutF; // 頭が上のボタン列にかからない
   const w = h * ar;
