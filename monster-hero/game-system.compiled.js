@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b7ad4c40d5fc2668
+// source-sha256: 73b7bd91b5604e00
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -68997,7 +68997,7 @@ const jaKeepKanaRuns = (s, chunks, segs, {
   }
   return out.join('​');
 };
-const JA_WRAP_NO_BREAK = [/\d{1,4}\/\d{1,2}(?:\/\d{1,2})?(?:[(（][月火水木金土日](?:・祝)?[)）])?/g, /\d{1,2}:\d{2}/g, /聖夜の名探偵|名探偵|エンドヒストリー|手がかり帳|鐘が鳴る夜/g, /黒いサンタ|聖夜のロンド|十三番目の鐘|十二の鐘|招待状|ワトソンくん|ペンション・シュプール|クリスマス会|呪いのセーブデータ|モンヒロ事件簿/g, /—{2,}|―{2,}|…{2,}/g];
+const JA_WRAP_NO_BREAK = [/\d{1,4}\/\d{1,2}(?:\/\d{1,2})?(?:[(（][月火水木金土日](?:・祝)?[)）])?/g, /\d{1,2}:\d{2}/g, /聖夜の名探偵|名探偵|エンドヒストリー|綴じた結末|ほかの探偵たち|しおりから|手がかり帳|鐘が鳴る夜/g, /黒いサンタ|聖夜のロンド|十三番目の鐘|十二の鐘|招待状|ワトソンくん|ペンション・シュプール|クリスマス会|呪いのセーブデータ|モンヒロ事件簿/g, /—{2,}|―{2,}|…{2,}/g];
 const JA_WRAP_NAME_KEEP = /ペンション・シュプール|呪いのセーブデータ|聖夜の名探偵/;
 const JA_WRAP_NAME_SPLIT = /(ペンション・シュプール|呪いのセーブデータ|聖夜の名探偵)/;
 const jaWrapUnbreak = marked => {
@@ -116427,7 +116427,41 @@ const xmasNovelResolveScene = (script, id, ctx) => {
   if (first && (first.jumpOnly || xmasNovelCondOk(first.cond, ctx))) return first;
   const base = xmasNovelSceneBase(id);
   if (first && !scenes.some(s => s.id !== id && xmasNovelSceneBase(s.id) === base)) return first;
-  return scenes.find(s => xmasNovelSceneBase(s.id) === base && s.id !== id && xmasNovelCondOk(s.cond, ctx)) || null;
+  const sib = scenes.find(s => xmasNovelSceneBase(s.id) === base && s.id !== id && xmasNovelCondOk(s.cond, ctx));
+  if (sib) return sib;
+  if (first && xmasNovelDetFallback(first, ctx)) return first;
+  return null;
+};
+const XMAS_NOVEL_DETECTIVES = Object.freeze([{
+  v: 1,
+  w: 'myua',
+  name: 'みゅあ',
+  letter: 'm'
+}, {
+  v: 2,
+  w: 'kiki',
+  name: 'きき',
+  letter: 'k'
+}, {
+  v: 3,
+  w: 'erubin',
+  name: 'えるびん',
+  letter: 'e'
+}]);
+const xmasNovelDetectiveOf = cur => {
+  const v = cur && cur.flags && Number.isFinite(cur.flags.f_DET) ? cur.flags.f_DET : 0;
+  return XMAS_NOVEL_DETECTIVES.find(d => d.v === v) || null;
+};
+const xmasNovelCondUses = (cond, k) => !!(cond && Array.isArray(cond.any) && cond.any.some(g => g && Array.isArray(g.all) && g.all.some(a => a && a.k === k)));
+const xmasNovelDetFallback = (scene, ctx) => {
+  if (!scene || !xmasNovelCondUses(scene.cond, 'f_DET') || !ctx || !ctx.flags || !ctx.flags.f_DET) return false;
+  return xmasNovelCondOk(scene.cond, {
+    ...ctx,
+    flags: {
+      ...ctx.flags,
+      f_DET: 0
+    }
+  });
 };
 const xmasNovelNextScene = (script, scene, ctx) => {
   const scenes = xmasNovelScenes(script);
@@ -116448,6 +116482,10 @@ const xmasNovelNextScene = (script, scene, ctx) => {
     if (s.jumpOnly) continue;
     if (xmasNovelSceneBase(s.id) === base && s.id !== scene.id) continue;
     if (xmasNovelCondOk(s.cond, ctx)) return s;
+    if (xmasNovelCondUses(s.cond, 'f_DET')) {
+      const v = xmasNovelResolveScene(script, s.id, ctx);
+      if (v) return v;
+    }
   }
   return toEnding();
 };
@@ -116647,7 +116685,12 @@ const xmasNovelStep = (script, cur, seen) => xmasNovelSettle(script, {
   ...cur,
   idx: (Number(cur.idx) || 0) + 1
 }, seen);
-const xmasNovelPickReplies = (q, key) => q.replies && Array.isArray(q.replies[key]) ? q.replies[key] : [];
+const xmasNovelPickReplies = (q, key, ctx) => {
+  const list = q.replies && Array.isArray(q.replies[key]) ? q.replies[key] : [];
+  if (!list.some(r => r && r.c)) return list;
+  const alt = ctx ? list.filter(r => r && r.c && xmasNovelCondOk(r.c, ctx)) : [];
+  return alt.length ? alt : list.filter(r => !(r && r.c));
+};
 const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
   if (!q || q.t !== 'q') return {
     cur,
@@ -116655,6 +116698,7 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
     replies: [],
     then: 'next'
   };
+  const rc = xmasNovelCtx(script, cur, endings, read);
   const was = cur.ans && cur.ans[q.id] || null;
   const tries = (was ? was.t : 0) + 1;
   if (q.once) {
@@ -116679,7 +116723,7 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
       ...(cur.flags || {}),
       [`f_${q.id}`]: pick + 1
     };
-    const replies = ok && xmasNovelPickReplies(q, 'ok').length ? xmasNovelPickReplies(q, 'ok') : xmasNovelPickReplies(q, q.kind === 'action' ? String(pick + 1) : String(pick));
+    const replies = ok && xmasNovelPickReplies(q, 'ok', rc).length ? xmasNovelPickReplies(q, 'ok', rc) : xmasNovelPickReplies(q, q.kind === 'action' ? String(pick + 1) : String(pick), rc);
     const rto = xmasNovelRepliesTo(replies);
     return {
       cur: next,
@@ -116717,7 +116761,7 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
         }
       }
     };
-    const replies = xmasNovelPickReplies(q, String(opt.i + 1));
+    const replies = xmasNovelPickReplies(q, String(opt.i + 1), xmasNovelCtx(script, next, endings, read));
     const lastTo = xmasNovelRepliesTo(replies);
     return {
       cur: next,
@@ -116756,7 +116800,7 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
     }
   };
   if (ok) {
-    const replies = xmasNovelPickReplies(q, 'ok').length ? xmasNovelPickReplies(q, 'ok') : xmasNovelPickReplies(q, String(pick));
+    const replies = xmasNovelPickReplies(q, 'ok', rc).length ? xmasNovelPickReplies(q, 'ok', rc) : xmasNovelPickReplies(q, String(pick), rc);
     const to = xmasNovelRepliesTo(replies);
     return {
       cur: next,
@@ -116768,8 +116812,8 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
     };
   }
   if (q.pass && q.kind === 'present') {
-    const okRows = xmasNovelPickReplies(q, 'ok');
-    const why = Array.isArray(q.near) && q.near.includes(pick) && xmasNovelPickReplies(q, 'near').length ? xmasNovelPickReplies(q, 'near') : xmasNovelPickReplies(q, 'x1');
+    const okRows = xmasNovelPickReplies(q, 'ok', rc);
+    const why = Array.isArray(q.near) && q.near.includes(pick) && xmasNovelPickReplies(q, 'near', rc).length ? xmasNovelPickReplies(q, 'near', rc) : xmasNovelPickReplies(q, 'x1', rc);
     const by = okRows[0] && okRows[0].w ? xmasNovelCastOf(okRows[0].w) : null;
     const clue = answers[0] || '';
     const band = clue ? [{
@@ -116802,11 +116846,11 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
       } : 'next'
     };
   }
-  const personal = q.kind === 'person' ? xmasNovelPickReplies(q, String(pick)) : [];
-  const near = q.kind === 'present' && Array.isArray(q.near) && q.near.includes(pick) ? xmasNovelPickReplies(q, 'near') : [];
+  const personal = q.kind === 'person' ? xmasNovelPickReplies(q, String(pick), rc) : [];
+  const near = q.kind === 'present' && Array.isArray(q.near) && q.near.includes(pick) ? xmasNovelPickReplies(q, 'near', rc) : [];
   const n = Math.min(3, Math.max(1, wrongs));
   let counted = [];
-  for (let k = n; k >= 1 && !counted.length; k -= 1) counted = xmasNovelPickReplies(q, `x${k}`);
+  for (let k = n; k >= 1 && !counted.length; k -= 1) counted = xmasNovelPickReplies(q, `x${k}`, rc);
   const replies = personal.length ? personal : near.length ? near : counted;
   const to = xmasNovelRepliesTo(replies);
   return {
@@ -117011,6 +117055,10 @@ const XMAS_NOVEL_ENDING_KINDS = Object.freeze({
   pov: {
     label: '視点の編',
     tone: '#b6c98f'
+  },
+  detective: {
+    label: '助手の解決',
+    tone: '#f0c4a0'
   }
 });
 const XMAS_NOVEL_ROUTE_KEY = 'mh_xmas_novel_route_v1';
@@ -118179,12 +118227,27 @@ const XMAS_NOVEL_SCRIPT = {
         "to": "WP-1",
         "x": "4本のリボンを挟んで、本を閉じてみる"
       }, {
+        "set": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 1
+        }],
         "to": "C1-JM1",
         "x": "みゅあ(人の話を聞いて回る)"
       }, {
+        "set": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 2
+        }],
         "to": "C1-JK1",
         "x": "きき(数えて、書きとめる)"
       }, {
+        "set": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 3
+        }],
         "to": "C1-JE1",
         "x": "えるびん(うしろから、みんなを見る)"
       }],
@@ -122362,7 +122425,15 @@ const XMAS_NOVEL_SCRIPT = {
     "id": "C7-1",
     "chapter": "C7",
     "title": "名探偵の推理",
-    "cond": null,
+    "cond": {
+      "any": [{
+        "all": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 0
+        }]
+      }]
+    },
     "bgm": "melo_kiss_mystery",
     "bg": "ペンションのホール",
     "next": "C7-2",
@@ -124882,7 +124953,15 @@ const XMAS_NOVEL_SCRIPT = {
     "id": "C8-1",
     "chapter": "C8",
     "title": "ひとつずつ",
-    "cond": null,
+    "cond": {
+      "any": [{
+        "all": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 0
+        }]
+      }]
+    },
     "bgm": "melo_kiss_mystery",
     "bg": "ペンションのホール",
     "next": "C8-2",
@@ -125408,7 +125487,15 @@ const XMAS_NOVEL_SCRIPT = {
     "id": "C8-2",
     "chapter": "C8",
     "title": "屋根裏",
-    "cond": null,
+    "cond": {
+      "any": [{
+        "all": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 0
+        }]
+      }]
+    },
     "bgm": "melo_dullahan_clockwork",
     "bg": "屋根裏",
     "next": "C8-3",
@@ -125858,7 +125945,15 @@ const XMAS_NOVEL_SCRIPT = {
     "id": "C9-2",
     "chapter": "C9",
     "title": "子守歌",
-    "cond": null,
+    "cond": {
+      "any": [{
+        "all": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 0
+        }]
+      }]
+    },
     "bgm": "close_to_your_heart_alt",
     "bg": "夜の裏口(吹雪",
     "next": "END-G",
@@ -142936,6 +143031,16 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-boot-btn .no { width: 18px; color: var(--hr-red2); font-size: 13px; }
 .mh-nv-boot-btn .lead { flex: 1; align-self: center; border-bottom: 1px dotted rgba(165,156,135,.35); }
 .mh-nv-boot-btn .cnt { font-size: 12px; color: var(--hr-bone2); }
+/* 綴じた結末の背表紙(見た分だけ下から赤く染まる)と、一発で解いた鍵の印(r1126-112 追記5) */
+.mh-nv-spine { position: relative; flex: none; width: 15px; height: 34px; border-radius: 1px 1px 0 0; overflow: hidden; background: linear-gradient(90deg, #2a221c, #3a2f26 45%, #221b16); box-shadow: 0 0 0 1px rgba(165,156,135,.35), 2px 2px 4px rgba(0,0,0,.6); }
+.mh-nv-spine .ink { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(163,22,31,.75), var(--hr-red) 40%, #3a0508); box-shadow: 0 -2px 4px rgba(163,22,31,.45); }
+.mh-nv-spine .band { position: absolute; left: 0; right: 0; height: 1px; background: rgba(226,217,196,.35); }
+.mh-nv-spine .b1 { top: 5px; } .mh-nv-spine .b2 { bottom: 5px; }
+.mh-nv-keys { display: inline-flex; flex-direction: column; gap: 4px; }
+.mh-nv-keys .row { display: inline-flex; gap: 8px; }
+.mh-nv-keys .lbl { font-size: 10px; letter-spacing: .2em; color: var(--hr-bone2); }
+.mh-nv-key { stroke: rgba(165,156,135,.38); }
+.mh-nv-key.lit { stroke: #f0dcae; filter: drop-shadow(0 0 3px rgba(240,200,120,.75)) drop-shadow(0 0 6px rgba(163,22,31,.6)); }
 .mh-nv-boot-btn:disabled { opacity: .45; }
 .mh-nv-boot-press { color: var(--hr-bone2); }
 .mh-hr-scratch { position: absolute; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(226,217,196,.22), transparent); }
@@ -144932,7 +145037,7 @@ const xmasNovelBgm = keyIn => {
     if (typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(key, 700);else Audio_.playBGM(key);
   } catch (e) {}
 };
-const XMAS_NOVEL_KEEP_BASE = ['黒いサンタ', '聖夜のロンド', '十三番目の鐘', '十二の鐘', 'ペンション・シュプール', '聖夜の名探偵', '名探偵', '手がかり帳', '12年前の聖夜', '12年前', '12年後', 'ワトソンくん', 'エンドヒストリー', 'セーブデータ', 'ノートパソコン', 'メリークリスマス', 'クリスマス会', 'クリスマス', 'モンヒロ', 'オルゴール', 'ミステリーノベル', '呪いのセーブデータ', 'モンヒロ事件簿', 'ポロロン', 'ローズ色', '銀の音符', '懐中時計', '子守歌', '招待状', 'サンタの帽子', 'MFバトルカード', 'モンヒロビート', 'モンヒロバトル', 'ビートP', 'カードポイント'];
+const XMAS_NOVEL_KEEP_BASE = ['黒いサンタ', '聖夜のロンド', '十三番目の鐘', '十二の鐘', 'ペンション・シュプール', '聖夜の名探偵', '名探偵', '手がかり帳', '12年前の聖夜', '12年前', '12年後', 'ワトソンくん', 'エンドヒストリー', '綴じた結末', 'ほかの探偵たち', 'しおりから', 'セーブデータ', 'ノートパソコン', 'メリークリスマス', 'クリスマス会', 'クリスマス', 'モンヒロ', 'オルゴール', 'ミステリーノベル', '呪いのセーブデータ', 'モンヒロ事件簿', 'ポロロン', 'ローズ色', '銀の音符', '懐中時計', '子守歌', '招待状', 'サンタの帽子', 'MFバトルカード', 'モンヒロビート', 'モンヒロバトル', 'ビートP', 'カードポイント'];
 const XMAS_NOVEL_KEEP_MAX = 18;
 let _xmasNovelKeepWords = null;
 const xmasNovelKeepWords = () => {
@@ -145577,6 +145682,65 @@ const xmasNovelRouteStore = async (route, script = XMAS_NOVEL_SCRIPT) => {
     return false;
   }
 };
+const XmasNovelSpine = ({
+  seen,
+  total
+}) => {
+  const r = total > 0 ? Math.min(1, seen / total) : 0;
+  const fill = seen > 0 ? Math.max(0.08, r) : 0;
+  return React.createElement("span", {
+    className: "mh-nv-spine",
+    "aria-hidden": "true",
+    "data-xmas-novel-spine": Math.round(fill * 100)
+  }, React.createElement("span", {
+    className: "ink",
+    style: {
+      height: `${Math.round(fill * 100)}%`
+    }
+  }), React.createElement("span", {
+    className: "band b1"
+  }), React.createElement("span", {
+    className: "band b2"
+  }));
+};
+const XmasNovelKeyMark = ({
+  lit
+}) => React.createElement("svg", {
+  viewBox: "0 0 12 24",
+  width: "12",
+  height: "24",
+  className: `mh-nv-key${lit ? ' lit' : ''}`,
+  "aria-hidden": "true"
+}, React.createElement("circle", {
+  cx: "6",
+  cy: "5",
+  r: "3.6",
+  fill: "none",
+  strokeWidth: "1.6"
+}), React.createElement("path", {
+  d: "M6 8.6 V21.5 M6 15.5 H9.2 M6 19 H8.4",
+  fill: "none",
+  strokeWidth: "1.6",
+  strokeLinecap: "round"
+}));
+const XmasNovelKeys = ({
+  got,
+  total,
+  label = '一発で解いた鍵'
+}) => React.createElement("div", {
+  className: "mh-nv-keys",
+  "data-xmas-novel-keys": got,
+  "aria-label": `${label} ${got} / ${total}`
+}, React.createElement("span", {
+  className: "row"
+}, Array.from({
+  length: total
+}, (_, i) => React.createElement(XmasNovelKeyMark, {
+  key: i,
+  lit: i < got
+}))), React.createElement("span", {
+  className: "mh-nv-serif lbl"
+}, label));
 const xmasNovelRecordState = async () => {
   const save = await xmasNovelLoad();
   return {
@@ -146504,7 +146668,7 @@ const XmasNovelScreen = ({
         on: () => save.cur ? setConfirmNew(true) : start(xmasNovelFreshCur(S))
       }, {
         key: 'chapters',
-        label: '章から',
+        label: 'しおりから',
         attr: {
           'data-xmas-novel-chapters': ''
         },
@@ -146512,8 +146676,11 @@ const XmasNovelScreen = ({
         on: () => setMode('chapters')
       }, {
         key: 'endings',
-        label: 'エンドヒストリー',
-        cnt: `${seenCount} / ${endingsAll.length}`,
+        label: '綴じた結末',
+        spine: React.createElement(XmasNovelSpine, {
+          seen: seenCount,
+          total: endingsAll.length
+        }),
         attr: {
           'data-xmas-novel-endings': ''
         },
@@ -146527,7 +146694,7 @@ const XmasNovelScreen = ({
         on: () => setMode('profile')
       } : null, typeof XmasNovelRank === 'function' ? {
         key: 'ranking',
-        label: 'ランキング',
+        label: 'ほかの探偵たち',
         attr: {
           'data-xmas-novel-ranking': ''
         },
@@ -146546,11 +146713,14 @@ const XmasNovelScreen = ({
         className: "lead"
       }), it.cnt ? React.createElement("span", {
         className: "cnt"
-      }, it.cnt) : null));
+      }, it.cnt) : null, it.spine || null));
     })()), React.createElement("div", {
       "data-xmas-novel-perfect": true,
-      className: "mt-4 text-[10px] text-slate-400"
-    }, "推理の問い 一発で当てた数 ", xmasNovelPerfectCount(S, save), " / ", perfectTotal), xmasNovelBookmarks(save.endings).length > 0 && React.createElement("div", {
+      className: "mt-4"
+    }, React.createElement(XmasNovelKeys, {
+      got: xmasNovelPerfectCount(S, save),
+      total: perfectTotal
+    })), xmasNovelBookmarks(save.endings).length > 0 && React.createElement("div", {
       className: "mt-3 flex items-end gap-2",
       "data-xmas-novel-ribbons": true,
       "aria-label": "挟まれたリボン"
@@ -146581,7 +146751,7 @@ const XmasNovelScreen = ({
       className: "mh-nv-serif mh-nv-gold mb-2 text-[17px] font-black"
     }, "はじめから遊びますか？"), React.createElement("p", {
       className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
-    }, xmasNovelWrap('いまの続きの場所は消えます。エンドヒストリー・一発で当てた記録・読んだ印はそのまま残ります')), React.createElement("div", {
+    }, xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・鍵の灯り・読んだ印はそのまま残ります')), React.createElement("div", {
       className: "space-y-2"
     }, React.createElement("button", {
       type: "button",
@@ -146607,7 +146777,10 @@ const XmasNovelScreen = ({
       "data-xmas-novel-ending-list": true
     }, React.createElement("div", {
       className: "mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest"
-    }, "エンドヒストリー"), React.createElement("div", {
+    }, "綴じた結末"), React.createElement("div", {
+      className: "mh-nv-serif mt-1 text-center text-[12px] tracking-[0.2em] text-slate-300",
+      "data-xmas-novel-ending-count": true
+    }, seenCount, " / ", endingsAll.length), React.createElement("div", {
       className: "mh-nv-rule"
     }), React.createElement("ul", {
       className: "space-y-2"
@@ -146663,7 +146836,7 @@ const XmasNovelScreen = ({
       "data-xmas-novel-chapter-list": true
     }, React.createElement("div", {
       className: "mh-nv-serif mh-nv-gold text-center text-[22px] font-black"
-    }, "章から"), React.createElement("p", {
+    }, "しおりから"), React.createElement("p", {
       className: "mh-nv-plain mt-1 text-[11px] text-slate-300"
     }, xmasNovelWrap('その章に入ったときの手がかりと選んだことから、読み直せます')), React.createElement("div", {
       className: "mh-nv-rule"
@@ -147036,9 +147209,12 @@ const XmasNovelScreen = ({
       className: "mh-nv-rule"
     }), !card.replay && React.createElement("div", {
       className: "text-[12px] text-slate-200"
-    }, card.fresh ? 'エンドヒストリーに記録しました' : 'エンドヒストリーに記録ずみ'), !card.replay && React.createElement("div", {
-      className: "mt-1 text-[11px] text-slate-300"
-    }, "推理の問い 一発で当てた数 ", card.count, " / ", card.total), !card.replay && (card.marks || []).map((id, i) => {
+    }, card.fresh ? 'この結末を綴じました' : 'もう綴じてある結末'), !card.replay && React.createElement("div", {
+      className: "mt-2 flex justify-center"
+    }, React.createElement(XmasNovelKeys, {
+      got: card.count,
+      total: card.total
+    })), !card.replay && (card.marks || []).map((id, i) => {
       const b = xmasNovelBookmarkOf(id);
       return b ? React.createElement("div", {
         key: id,
@@ -147070,7 +147246,7 @@ const XmasNovelScreen = ({
       className: "mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black",
       "data-xmas-novel-past-open": true,
       style: JA_LABEL_STYLE
-    }, jaWrap('過去編「12年前の聖夜」が、「章から」で読めるようになりました')), React.createElement("div", {
+    }, jaWrap('過去編「12年前の聖夜」が、「しおりから」で読めるようになりました')), React.createElement("div", {
       className: "mt-5 space-y-2"
     }, card.retry && React.createElement("button", {
       type: "button",
@@ -147094,7 +147270,7 @@ const XmasNovelScreen = ({
         });
         setMode('endings');
       }
-    }, "エンドヒストリーへ") : React.createElement("button", {
+    }, "綴じた結末へ") : React.createElement("button", {
       type: "button",
       className: "mh-nv-btn wide mh-nv-serif",
       "data-xmas-novel-to-title": true,
@@ -147585,7 +147761,7 @@ const xmasNovelRankMine = async () => {
   });
   return r && r.ok ? r : null;
 };
-const XMAS_NOVEL_RANK_KIND_ORDER = ['good', 'truebad', 'normal', 'another', 'bad', 'forced', 'accuse', 'unsolved', 'pov', 'ifroute', 'omake'];
+const XMAS_NOVEL_RANK_KIND_ORDER = ['good', 'detective', 'truebad', 'normal', 'another', 'bad', 'forced', 'accuse', 'unsolved', 'pov', 'ifroute', 'omake'];
 const XmasNovelRankDots = ({
   list,
   kinds,
@@ -147690,7 +147866,7 @@ const XmasNovelRank = ({
     "data-xmas-novel-rank": tab
   }, React.createElement("div", {
     className: "mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest"
-  }, "事件簿ランキング"), React.createElement("div", {
+  }, "ほかの探偵たち"), React.createElement("div", {
     className: "mt-1 text-center text-[11px] text-slate-400"
   }, "全国 ・ 12/31 3:59 まで(そのあとも見られます)"), React.createElement("div", {
     className: "mh-nvr-tabs",
