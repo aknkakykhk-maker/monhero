@@ -37,7 +37,16 @@ const XMAS_NOVEL_CAST = Object.freeze([
 ]);
 // 話し手だけの人(パネルには出ない)
 const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
-  { id: 'watson', name: 'ワトソンくん', kind: 'laptop' },
+  // ワトソンくん(ノートパソコン)。表情差分6枚(r1126-115 追記11①・原本 tools/art-sources/promo/xmas-2026/received/watson/ を加工せず写した物)。
+  //   全枚で本体の角度・大きさ・位置が同じなので、表情を替えても絵は動かない。表情の指定が無い・知らない表情は normal
+  { id: 'watson', name: 'ワトソンくん', kind: 'laptop', faceArt: Object.freeze({
+    normal: 'images/story-guests/watson_normal.png', // ふつう(表情の指定が無い通常の会話)
+    recording: 'images/story-guests/watson_recording.png', // 記録中(時刻や出来事を記録する)
+    alert: 'images/story-guests/watson_alert.png', // 驚き・警告
+    thinking: 'images/story-guests/watson_thinking.png', // 考え中(記録の照合や推理)
+    idea: 'images/story-guests/watson_idea.png', // ひらめき
+    glitch: 'images/story-guests/watson_glitch.png', // 乱れ(画面の異常・ノイズの場面)
+  }) },
   // 灰谷 … もしもの話「仮面のワルツ」の大人の客(絵なし)。影の立ち絵と名札で出す(名前だけの話し手だと文字の窓しか出なかった・r1126-115 追記7④)
   { id: 'haitani', name: '灰谷', kind: 'shadow', tone: '#4a4038' },
 ]);
