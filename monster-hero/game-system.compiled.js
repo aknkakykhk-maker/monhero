@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3edea76b1188c275
+// source-sha256: af698b2cf99ba0f8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -116967,6 +116967,51 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "b": "雪絵",
     "r": "ゆきえ"
+  }, {
+    "b": "懐中時計",
+    "r": "かいちゅうどけい"
+  }, {
+    "b": "暖炉",
+    "r": "だんろ"
+  }, {
+    "b": "子守歌",
+    "r": "こもりうた"
+  }, {
+    "b": "宿帳",
+    "r": "やどちょう"
+  }, {
+    "b": "屋根裏",
+    "r": "やねうら"
+  }, {
+    "b": "薪小屋",
+    "r": "まきごや"
+  }, {
+    "b": "燭台",
+    "r": "しょくだい"
+  }, {
+    "b": "真鍮",
+    "r": "しんちゅう"
+  }, {
+    "b": "伴奏屋",
+    "r": "ばんそうや"
+  }, {
+    "b": "羽目板",
+    "r": "はめいた"
+  }, {
+    "b": "世話役",
+    "r": "せわやく"
+  }, {
+    "b": "仮面舞踏会",
+    "r": "かめんぶとうかい"
+  }, {
+    "b": "食料庫",
+    "r": "しょくりょうこ"
+  }, {
+    "b": "差出人",
+    "r": "さしだしにん"
+  }, {
+    "b": "煙突",
+    "r": "えんとつ"
   }],
   "scenes": [{
     "id": "OUT-0-1",
@@ -144720,9 +144765,17 @@ const XmasNovelScreen = ({
       const R = rubyRef.current,
         nm = r.t === 'line' ? xmasNovelNameOf(r) : '',
         tx = xmasNovelFill(r.x, playerName);
-      const pick = str => (Array.isArray(S.ruby) ? S.ruby : []).filter(x => x && x.b && !R.seen.has(x.b) && str.includes(x.b) && (R.seen.add(x.b), true));
-      const name = pick(nm),
-        body = pick(tx);
+      const tbl = (Array.isArray(S.ruby) ? S.ruby : []).filter(x => x && x.b);
+      const name = tbl.filter(x => !R.seen.has(x.b) && nm.includes(x.b));
+      const want = new Set(tbl.filter(x => !R.seen.has(x.b) && tx.includes(x.b)).map(x => x.b));
+      tbl.forEach(x => tbl.forEach(y => {
+        if (x !== y && (!R.seen.has(x.b) || !R.seen.has(y.b)) && tx.includes(x.b) && tx.includes(y.b) && new RegExp(`${x.b}[ 　・]?${y.b}`).test(tx)) {
+          want.add(x.b);
+          want.add(y.b);
+        }
+      }));
+      const body = tbl.filter(x => want.has(x.b));
+      body.forEach(x => R.seen.add(x.b));
       R.at.set(r, {
         name,
         text: body
@@ -144840,6 +144893,10 @@ const XmasNovelScreen = ({
       const ch = xmasNovelChapters(S).find(c => c.id === scene.chapter);
       const opening = lastChapter.current !== null || next.cur.idx === 0;
       lastChapter.current = scene.chapter;
+      rubyRef.current = {
+        seen: new Set(),
+        at: new WeakMap()
+      };
       if (ch && ch.id !== 'END' && !ch.outside) {
         if (!s.snaps[ch.id] || next.cur.idx === 0) s = {
           ...s,
