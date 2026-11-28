@@ -40,10 +40,24 @@ body{background:radial-gradient(90% 60% at 50% 20%,#1a1310,#030304 70%);color:va
 .back{margin-top:18px;width:100%;min-height:44px;border-radius:6px;background:rgba(6,4,4,.82);box-shadow:0 0 0 1px rgba(109,11,18,.75);color:var(--bone);font-size:15px;font-weight:700;border:0}
 `;
 const spine = (r) => `<span class="spine"><span class="ink" style="height:${Math.round(r * 100)}%"></span><span class="band" style="top:7px"></span><span class="band" style="bottom:7px"></span></span>`;
+// 綴じた結末を押したときの窓: 見返す・分かれ道へ飛ぶ(地図の ↺ と同じ読み直し・r1126-112 追記6)
+const FILE_CSS = `
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.file{position:relative;width:100%;max-width:360px;padding:26px 22px 20px 34px;background:linear-gradient(180deg,#1d1612,#0e0b09);box-shadow:0 0 0 1px rgba(109,11,18,.6),0 24px 50px rgba(0,0,0,.7)}
+.file::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(90deg,#4a0a10,#7a1018)}
+.file .k{font-size:12px;letter-spacing:.3em}
+.file .nm{margin:8px 0 6px;font-size:22px;font-weight:900}
+.file .at{font-size:11px;color:var(--bone2)}
+.file .stamp{position:absolute;right:16px;top:16px;padding:2px 8px;border:2px solid var(--red);color:var(--red2);font-weight:900;transform:rotate(-8deg)}
+.file .fork{margin-top:14px;padding:8px 10px;font-size:11px;line-height:1.6;color:var(--bone2);background:rgba(0,0,0,.35);box-shadow:inset 2px 0 0 var(--red2)}
+.file .btn{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:6px;background:var(--red);color:var(--bone);font-size:15px;font-weight:700}
+.file .btn.sub{margin-top:8px;background:rgba(6,4,4,.82);box-shadow:0 0 0 1px rgba(109,11,18,.75)}
+`;
+const fileSheet = (e, back) => `<div class="sheet"><div class="file"><span class="serif stamp">綴</span><div class="serif k" style="color:${e.tone}">${esc(e.label)}</div><div class="serif nm">「${NAME.replace(/[（）]/g, '')}」</div><div class="at">2026/12/03 21:15 に綴じた</div><div class="fork">分かれ道 … 第5章。手がかり帳・登場人物パネルはその時のままで読み直せます。いま読んでいた続きにも戻れます</div><button class="btn serif">分かれ道へ飛ぶ</button><button class="btn sub serif">結末だけ見返す</button><button class="btn sub serif">${back}</button></div></div>`;
 const header = `<div class="top">✕</div><div class="head"><div class="serif title">綴じた結末</div>${spine(seen / total)}</div><div class="serif sub">${total}のうち ${seen}を綴じた</div><div class="rule"></div>`;
 
 // 案1 種類ごとの綴じ札。veil=true … まだ1つも見ていない種類は見出しも数も伏せる
-const plan1 = (veil) => `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>綴じた結末 案1</title><style>${BASE_CSS}
+const plan1 = (veil, open) => `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>綴じた結末 案1</title><style>${BASE_CSS}
 .part{margin:18px 0 6px;font-size:11px;letter-spacing:.35em;color:var(--bone2)}
 .kind{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:14px;font-weight:900}
 .kind .dot{width:7px;height:7px;border-radius:50%}
@@ -63,13 +77,13 @@ const plan1 = (veil) => `<!doctype html><html lang="ja"><head><meta charset="utf
 .card.un{background:rgba(10,8,7,.6);box-shadow:0 0 0 1px rgba(109,11,18,.22)}
 .card.un .nm{color:#4f4639;letter-spacing:.3em}
 .card.un::after{content:"";position:absolute;left:30%;right:8%;top:58%;height:1px;background:linear-gradient(90deg,transparent,rgba(165,156,135,.18),transparent);transform:rotate(-9deg)}
-</style></head><body><div class="wrap">${header}
+${FILE_CSS}</style></head><body><div class="wrap">${header}
 ${['本編', '真エンドのあと'].map((part, pi) => `<div class="serif part">${part === '本編' ? '本　編' : '真エンドのあと'}</div>${groups.filter((g) => g.after === (pi === 1)).map((g) => {
   const n = g.list.filter((e) => e.seen).length;
   const hide = veil && n === 0;
   return `<div class="serif kind"><span class="dot" style="background:${hide ? '#4f4639' : g.list[0].tone}"></span><span style="color:${hide ? '#6b6150' : 'inherit'}">${hide ? '？？？' : esc(g.label)}</span><span class="n">${hide ? '' : `${n} / ${g.list.length}`}</span></div>${n ? `<div class="grid">${g.list.filter((e) => e.seen).map((e) => `<div class="card seen"><span class="holes"><i></i><i></i></span><span class="thread"></span><div class="serif k" style="color:${e.tone}">${esc(e.label)}</div><div class="serif nm">${NAME}</div><div class="at">2026/12/03 21:15</div><span class="serif stamp">綴</span></div>`).join('')}</div>` : ''}${g.list.length > n ? `<div class="blank">${g.list.filter((e) => !e.seen).map(() => '<i></i>').join('')}<span class="serif">まだ白紙</span></div>` : ''}`;
 }).join('')}`).join('')}
-<button class="back">戻る</button></div></body></html>`;
+<button class="back">${open ? '読んでいた所へ戻る' : '戻る'}</button></div>${open ? fileSheet(ends.find((e) => e.seen && e.label === '強制バッド'), '綴じた結末へ戻る') : ''}</body></html>`;
 
 // 案2 事件ファイルの棚。綴じた物は背表紙が赤く染まる(起動画面の背表紙と同じ)。押すと調書が開く(open=true の見本)
 const plan2 = (open) => {
@@ -101,19 +115,29 @@ const plan2 = (open) => {
 .file .at{font-size:11px;color:var(--bone2)}
 .file .stamp{position:absolute;right:16px;top:16px;padding:2px 8px;border:2px solid var(--red);color:var(--red2);font-weight:900;transform:rotate(-8deg)}
 .file .btn{margin-top:16px;width:100%;min-height:44px;border:0;border-radius:6px;background:var(--red);color:var(--bone);font-size:15px;font-weight:700}
-.file .btn.sub{margin-top:8px;background:rgba(6,4,4,.82);box-shadow:0 0 0 1px rgba(109,11,18,.75)}
-</style></head><body><div class="wrap">${header}${shelf(main, '本編の棚')}${shelf(after, '真エンドのあとの棚')}<button class="back">戻る</button></div>
-${open && pick ? `<div class="sheet"><div class="file"><span class="serif stamp">綴</span><div class="serif k" style="color:${pick.tone}">${esc(pick.label)}</div><div class="serif nm">「${NAME.replace(/[（）]/g, '')}」</div><div class="at">2026/12/03 21:15 に綴じた</div><button class="btn serif">見返す</button><button class="btn sub serif">棚へ戻す</button></div></div>` : ''}</body></html>`;
+${FILE_CSS}</style></head><body><div class="wrap">${header}${shelf(main, '本編の棚')}${shelf(after, '真エンドのあとの棚')}<button class="back">${open ? '読んでいた所へ戻る' : '戻る'}</button></div>
+${open && pick ? fileSheet(pick, '棚へ戻す') : ''}</body></html>`;
 };
 
+const menu = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>読んでいる途中のメニュー</title><style>${BASE_CSS}
+body{background:#000 url(read-bg.jpg) top center/390px auto no-repeat}
+.msheet{position:fixed;left:0;right:0;bottom:0;padding:22px 14px 24px;border-radius:18px 18px 0 0;background:linear-gradient(180deg,#19120f,#0b0807);box-shadow:0 0 0 1px rgba(109,11,18,.8)}
+.msheet h2{text-align:center;font-size:18px;margin-bottom:12px}
+.mb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:8px;border:0;border-radius:12px;background:rgba(6,4,4,.82);box-shadow:0 0 0 1px rgba(109,11,18,.75);color:var(--bone);font-size:15px;font-weight:700}
+.mb.new{box-shadow:0 0 0 2px var(--red2)}
+.mb .spine{width:13px;height:30px}
+.tag{position:absolute;right:22px;margin-top:-6px;font-size:10px;color:var(--red2);letter-spacing:.2em}
+</style></head><body><div class="msheet"><h2 class="serif">メニュー</h2><button class="mb">続きを読む</button><button class="mb new serif">綴じた結末${spine(seen / total)}</button><button class="mb">タイトルへ(続きは残ります)</button><button class="mb">閉じる(続きは残ります)</button></div></body></html>`;
 fs.mkdirSync(OUT, { recursive: true });
-const pages = { 'plan1.html': plan1(false), 'plan1-veil.html': plan1(true), 'plan2.html': plan2(false), 'plan2-open.html': plan2(true) };
+const pages = { 'menu.html': menu, 'plan1-open.html': plan1(false, true), 'plan1.html': plan1(false), 'plan1-veil.html': plan1(true), 'plan2.html': plan2(false), 'plan2-open.html': plan2(true) };
 Object.entries(pages).forEach(([f, h]) => fs.writeFileSync(path.join(OUT, f), h));
 
 (async () => {
   const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'));
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const shots = [
+    ['menu.html', 'read-menu.jpg', { width: 390, height: 844 }, false],
+    ['plan1-open.html', 'plan1-open.jpg', { width: 390, height: 844 }, false],
     ['plan1.html', 'plan1-tate.jpg', { width: 390, height: 844 }, false],
     ['plan1.html', 'plan1-full.jpg', { width: 390, height: 844 }, true],
     ['plan1-veil.html', 'plan1-veil-full.jpg', { width: 390, height: 844 }, true],
