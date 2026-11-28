@@ -194,7 +194,12 @@ const screen = fs.readFileSync(P('79-screen-xmas-novel.jsx'), 'utf8');
 if (!SAMPLE_MODE) {
   const FR = ['close', 'normal', 'far'];
   S.scenes.forEach((sc) => { if (sc.frame && !FR.includes(sc.frame)) fail(`${sc.id}: 立ち絵の見せ方の印がおかしい(${sc.frame})`); (sc.rows || []).forEach((r) => { if (r.f && !FR.includes(r.f)) fail(`${r.id}: 立ち絵の見せ方の印がおかしい(${r.f})`); }); });
-  if (!S.scenes.some((sc) => sc.frame === 'close') || !S.scenes.some((sc) => sc.frame === 'far')) fail('立ち絵の見せ方: 寄り・引きの場面が1つも無い(台本の〔立ち:寄り〕〔立ち:引き〕が読めていない)');
+  // 寄り・引きは台詞の行に付ける(場面まるごとの印はやめた・r1126-115 追記15)
+  const hasF = (f) => S.scenes.some((sc) => sc.frame === f || (sc.rows || []).some((r) => r.f === f));
+  if (!hasF('close') || !hasF('far')) fail('立ち絵の見せ方: 寄り・引きの行が1つも無い(台本の〔立ち:寄り〕〔立ち:引き〕が読めていない)');
+  // 当て方の決まり(CRAFT.md 9: 場面まるごとの印なし・寄りは場面で2行まで・引きは1行まで・寄りと引きを隣りあわせない・暗い場面で明るい差分なし)
+  try { execFileSync(process.execPath, [path.join(__dirname, 'xmas-novel-stand-list.js'), '--strict'], { stdio: 'pipe' }); }
+  catch (e) { fail(`立ち絵の当て方が決まりに合わない(node tools/novel/xmas-novel-stand-list.js --write で issues.tsv を見る)\n${String(e.stdout || '').trim().split('\n').slice(-1)[0]}`); }
   const cut = (a, b) => { const i = screen.indexOf(a); return i < 0 ? '' : screen.slice(i, screen.indexOf(b, i)); };
   const src = `${cut('const XMAS_NOVEL_FRAMES', 'const useXmasNovelPlace')}\nthis.F = { XMAS_NOVEL_MARKS, xmasNovelPlaceFig, xmasNovelFrameOf };`;
   const fx = vm.createContext({});
