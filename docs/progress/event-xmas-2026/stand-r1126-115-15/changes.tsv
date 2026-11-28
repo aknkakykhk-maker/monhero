@@ -1,0 +1,538 @@
+場面	行	人	表情(前→後)	見せ方(前→後)	理由	台詞
+OUT-0-2	0-14	sorashido	normal→normal	引き→normal		誰かが、途中まで遊んだデータ……でしょうか
+OUT-0-2	0-15	watson	normal→normal	引き→normal		保存された日付は、読み取れません
+OUT-0-2	0-16	atsu	normal→normal	引き→normal		じゃあ、新しく始めるか。……『はじめから』
+OUT-0-2	0-18	myua	surprise→surprise	引き→normal		……え、待って。この子、あたしにそっくり！
+OUT-0-2	0-19	dra	surprise→surprise	引き→normal		おでもいる！ 帽子まで同じだぞ！
+OUT-0-2	0-20	kyuko	happy→normal	引き→normal	不穏な場面で明るい差分	ほい、俺までいるじゃん笑 ……髪の色まで、そっくりだよぉ
+OUT-0-2	0-21	sorashido	normal→normal	引き→normal		……全員です。自分たちが、1人残らず
+OUT-0-2	0-22	erubin	troubled→troubled	引き→normal		俺のことまで、知ってるのかな……
+OUT-0-2	0-23	atsu	excited→normal	引き→normal	不穏な場面で明るい差分	面白そうじゃん！ みんなで解こうよ、この事件！
+OUT-0-2	0-24	myua	happy→normal	引き→normal	不穏な場面で明るい差分	あつくんが遊ぶなら、あたしも！ 助手として、隣で見てる！
+OUT-0-2	0-24b	sorashido	normal→normal	引き→normal		では、自分はワトソンくんと、記録を取りながら解きます。……どちらが先に解くか、勝負ですね笑
+C1-1	1-1-3	myua	excited→excited	引き→normal		見えた！ あつくん、あれぢゃない！？ 屋根まで雪で真っ白！
+C1-1	1-1-4	atsu	happy→happy	引き→normal		でっか！ 雪山のペンションって、それだけでワクワクする笑
+C1-1	1-1-5	erubin	normal→normal	引き→normal		……静かだね。雪が、音を全部吸いこんでるみたい
+C1-1	1-1-6	sorashido	normal→normal	引き→normal		ワトソンくん、到着の時刻を
+C1-1	1-1-7	watson	normal→normal	引き→normal		記録しました。12月18日、15時12分。……電波は、ここから弱くなります
+C1-1	1-1-8	kyuko	normal→normal	引き→normal		(ペンションを見上げて、少しの間、立ち止まっている)
+C1-1	1-1-9	momosuke	normal→normal	引き→normal		きゅうちゃん、どしたの？ 寒い？w
+C1-1	1-1-10	kyuko	happy→happy	引き→normal		何でもないって。……きれいだなって思っただけ笑
+C1-2	1-2-1	ichika	normal→normal	引き→close	名乗り	ようこそ、ペンション・シュプールへ。オーナーのイチーカです。ふふっ、遠い所を、ありがとうございます
+C1-2	1-2-2	mochimaru	normal→normal	引き→normal		世話役のもちまるだっちー！ ごはんと、暖炉と、夜の見回りは、ぼくに任せてっちー
+C1-2	1-2-3	dra	excited→excited	引き→normal		ごはんの係！ もちまる、おで、おまえとは仲良くなれそうだ
+C1-2	1-2-5	ichika	normal→normal	引き→normal		プレゼントは、木の下に置いてくださいね。24日の夜に、みんなで開けましょう
+C1-2	1-2-6	mochimaru	normal→normal	引き→normal		ぼくは世話役だから、箱はないっちー。その代わり、毎朝おいしいごはんを作るっちー
+C1-2	1-2-7	kiki	normal→normal	引き→normal		私のは、緑のリボンで2回結んでありまつ
+C1-2	1-2-9	atsu	wink→wink	引き→normal		で、ばこっちゃん。その格好、俺とかぶってるんだけど笑
+C1-2	1-2-10	sorashido	normal→normal	引き→normal		かぶっているのは、あつさんのほうです。自分は、先週から決めていました笑
+C1-2	1-2-11	watson	normal→normal	引き→normal		記録によれば、お2人は同じ日の同じ時刻に、同じ売り場にいました
+C1-2	1-2-12	myua	wink→wink	引き→normal		はいはい、名探偵が2人！ 助手のあたしは、あつくんのほうね！
+C1-3	1-3-5	kuroba	normal→normal	ふだん→close	名乗り	黒羽だ。黒羽宗一郎。こっちは白瀬。招待状をよこしたのは、そっちだろう
+C1-3	1-3-6	shirase	normal→normal	引き→normal		白瀬と申します。……突然、ごめんなさい
+C1-3	1-3-12	shirase	normal→normal	寄り→normal		(小さく)……12年前……
+C1-5	1-5-1	mochimaru	normal→normal	引き→normal		特製スープだっちー！ おかわりもあるっちー
+C1-5	1-5-2	dra	happy→happy	引き→normal		うまっ！ もちまる、天才だな！
+C1-5	1-5-3	kuroba	normal→normal	引き→normal		(懐中時計を見ながら)食事は30分で済ませたまえ。わたしは、無駄な時間がきらいでね
+C1-5	1-5-4	dra	angry→angry	引き→normal		な、なんだよ、あのおっちゃん……
+C1-5	1-5-5	kiki	troubled→troubled	引き→normal		ドラさん、聞こえまつ……
+C1-5	1-5-7	erubin	normal→normal	引き→normal		……俺、来たばかりでさ。にぎやかな所だと、まだ、後ろにいるほうが落ち着くんだ
+C1-5	1-5-8	shirase	normal→normal	引き→normal		分かります。……わたしも、ずっと、誰かの後ろにいました
+C1-5	1-5-9	erubin	happy→happy	引き→normal		白瀬さんは、何をしてる人？
+C1-5	1-5-10	shirase	normal→normal	引き→normal		昔は、歌を。……今は、子どもたちにピアノを教えています
+C1-5	1-5-10b	erubin	normal→normal	引き→normal		俺はね、子どもの頃、雪山のふもとに住んでたんだ。家が薬屋で。……すぐ引っ越したから、あんまり覚えてないんだけど
+C1-5	1-5-11	kyuko	normal→normal	引き→normal		(スプーンを止めて、えるびんのほうを見る)
+C1-5	1-5-12	atsu	excited→excited	引き→normal		よし、決めた！ ばこっちゃん、今回のクリスマス、どっちが上か勝負ね。何か事件が起きたら、先に解いたほうの勝ち笑
+C1-5	1-5-13	sorashido	normal→normal	引き→normal		事件なんて、起きないほうがいいですけど。……受けて立ちます笑
+C1-5	1-5-14a	atsu	excited→excited	引き→normal		よっしゃ、{name}は俺チームね！ みゅあと3人で、勘で突っ走ろ笑
+C1-5	1-5-14s	sorashido	happy→happy	引き→normal		ありがとうございます、{name}。ワトソンくんと3人で、記録から繋ぎましょう笑
+C1-6	1-6-3	boss	troubled→troubled	寄り→normal		……やっと、そろった。12年、かかったね
+C1-M	1-M-5	boss	troubled→troubled	寄り→normal		……鍵もかけないで、眠れるんだ。自分だけは大丈夫だって、思ってるんだね
+C1-M	1-M-9	boss	troubled→troubled	寄り→normal		(塗りつぶされた所を、指でそっとなぞる)……
+C1-M	1-M-10	boss	troubled→troubled	寄り→normal		……12年。こんな所に、しまいこまれてたんだね
+C1-M	1-M-15	boss	troubled→troubled	寄り→normal		(黒いカードを1枚、指に挟む)……これは、明日の夜。鐘と一緒に
+C2-1	2-1-3	kuroba	normal→normal	ふだん→close	怒りの爆発	ない！ わたしの楽譜のケースがない！ 誰だ、わたしの部屋に入ったのは！
+C2-1	2-1-9	kuroba	normal→normal	ふだん→far	去り際の一言	……ふん。くだらん。わたしは部屋にいる。鍵をかけて、朝まで出ない。それでいいだろう
+C2-L	2-L-2a	atsu	surprise→surprise	寄り→normal		みんな、これ……。俺の部屋の、枕の上に置いてあった
+C2-L	2-L-2s	sorashido	surprise→surprise	寄り→normal		みなさん、これを。……自分の部屋の、枕の上に置いてありました
+C2-L	2-L-10a	myua	crying→crying	寄り→normal		赤い字……。血みたい……
+C2-L	2-L-10s	watson	normal→normal	寄り→normal		……赤いインクです。血ではありません。ですが、わざと血のように見せています
+C2-L	2-L-11a	atsu	normal→normal	寄り→normal		……インクだ。わざと、血みたいに見せてる。……『かえってこない』って、どういう意味だ
+C2-L	2-L-11s	sorashido	normal→normal	寄り→normal		『かえってこない』……。誰かが、どこかから戻れなくなる、ということでしょうか
+C2-L	2-L-13a	atsu	normal→normal	寄り→normal		ばこっちゃん。今夜は0時まで、ここで柱時計を見張ろう。何かあったら、すぐ動けるように
+C2-L	2-L-13s	sorashido	normal→normal	寄り→normal		あつさん。今夜は0時まで、ここで柱時計を見ていましょう。ワトソンくんも一緒に
+C2-M	2-M-3	kuroba	normal→normal	寄り→normal		……くだらん。いたずらだ。誰かが、わたしをからかっているだけだ
+C2-M	2-M-5	kuroba	normal→normal	寄り→normal		(時計のふたを開け、閉じ、また開ける)……22時4分。0時まで、あと2時間もない
+C2-M	2-M-6	kuroba	normal→normal	寄り→normal		12年前の借り、だと？ 借りなど、ない。あれは仕事だ。わたしは、仕事をしただけだ
+C2-M	2-M-9	kuroba	normal→normal	寄り→normal		(耳をふさぐ)……やめろ。……あの夜も、こんな風が吹いていた……
+C2-M	2-M-11	kuroba	normal→normal	寄り→normal		誰だ！ ……白瀬か？ おい、返事をしろ！
+C2-M	2-M-16	kuroba	normal→normal	寄り→normal		(ベッドの端をつかんだまま、肩で息をしている)……やっぱり、あいつだ。……あいつの、仕返しなんだ
+C2-M	2-M-17	kuroba	normal→normal	寄り→normal		あいつが、わしに、借りを取り立てに来たんだ。あの夜の、あの雪の中から……
+C2-M	2-M-20	kuroba	normal→normal	寄り→normal		(震える手で拾い、開く)……『楽譜を返す。0時の鐘で、裏口へ』
+C2-M	2-M-21	kuroba	normal→normal	寄り→normal		……裏口……。よりによって、裏口か
+C2-M	2-M-23	kuroba	normal→normal	寄り→normal		……あの楽譜さえ戻れば、元どおりだ。時は金なり。取り返せる物は、取り返す
+C2-2	2-2-6	mochimaru	normal→normal	ふだん→far	去り際の一言	見回りに行ってくるっちー。吹雪だから、裏口のかんぬきは開けておくっちー
+C2-3	2-3-8	momosuke	crying→surprise	寄り→close	停電の悲鳴	きゃっ！ 停電！？ 真っ暗〜！
+C2-5	2-5-4	atsu	angry→troubled	寄り→close	呼ぶ叫び・怒りでない	おっさん！ 黒羽のおっさん！
+C2-5	2-5-5	sorashido	troubled→troubled	寄り→normal		……この吹雪では、外へ出たら、自分たちも戻れません……！
+C3-1	3-1-5	atsu	normal→normal	寄り→normal		みんなは、ここにいて。……ばこっちゃん、来て
+C3-1	3-1-8	sorashido	troubled→troubled	寄り→normal		……黒羽さんは、亡くなっています。……体の冷たさから見て、ゆうべの、鐘のすぐ後から、ずっと外にいたんだと思います
+C3-1	3-1-10	atsu	troubled→troubled	寄り→normal		……扉を、叩き続けてたんだ。指がこうなるまで。……中に、俺たちがいたのに
+C3-1	3-1-13	ichika	normal→normal	寄り→normal		……あの夜と、同じ場所……
+C3-1	3-1-15	watson	normal→normal	寄り→normal		……針は、23時47分で止まっています
+C3-1	3-1-16	shirase	normal→normal	寄り→normal		(雪の上に膝をつき、口を押さえたまま、声も出せずにいる)
+C3-3	3-3-3	kiki	crying→crying	寄り→normal		そんな……
+C3-4	3-4-6	dra	crying→crying	寄り→normal		そんなぁ……
+C3-5	3-5-8	boss	troubled→troubled	寄り→normal		……1人。……ううん。まだ、終わってない
+C4-1	4-1-5	ichika	normal→normal	寄り→normal		12年前のクリスマスに亡くなった方の部屋です。オルゴールを作る人で、カノンさんといいました。小さなお子さんと、毎年ここへ来てくださって
+C4-4	4-4-6	kyuko	happy→normal	ふだん→normal	不穏な場面で明るい差分	え？ ……ほい、どこにでもある子守歌だよぉ。昔から知ってるだけ笑
+C4-5	4-5-6	boss	troubled→troubled	寄り→normal		……次は、白い人
+C4-M	4-M-4	shirase	normal→normal	寄り→normal		(小さく読み上げる)……『12年前の夜。わたしは』……
+C4-M	4-M-6	shirase	normal→normal	寄り→normal		(首のペンダントに、そっと触れる)……さっき、廊下まで聞こえてきた、あのオルゴール。12年、1日も、忘れたことはなかった
+C4-M	4-M-7	shirase	normal→normal	寄り→normal		(かすれた声で、口ずさみかける)……♪……
+C4-M	4-M-9	shirase	normal→normal	寄り→normal		……やっぱり、歌えない。この歌だけは
+C4-M	4-M-11	shirase	normal→normal	寄り→normal		(びくりと肩をすくめる)……鐘の音を聞くと、今でも、手が勝手に震える
+C4-M	4-M-13	shirase	normal→normal	寄り→normal		明日。みなさんの前で、全部お話ししよう。……もう、誰かの後ろに隠れるのは、やめにしないと
+C5-3	5-3-7b	momosuke	crying→crying	寄り→normal		でも、白瀬さん、今も寒い所にいるかもしれないんだよ……！ 早く、探しに行こうよ……！
+C5-4	5-4-3	atsu	normal→normal	寄り→normal		……手袋の所、隙間がある。ここに指をかけて、引けば……
+C5-4	5-4-9	sorashido	troubled→troubled	寄り→normal		……えるさん、触らないでください。……もう、冷たくなっています。ここで、一晩じゅう、鏡をかいて……
+C5-4	5-4-14	erubin	crying→crying	寄り→normal		……1人で、ずっと持ってたんだね……
+C5-5	5-5-6	boss	troubled→troubled	寄り→normal		……あの手が、閉めたんだ。……これで、いいんだよね
+C6-4	6-4-3	erubin	normal→normal	ふだん→far	去り際の一言	俺は、後ろにいるのが得意だから。目立たないし、大丈夫だよ
+C6-5	6-5-5	erubin	troubled→troubled	寄り→normal		……大丈夫。……はしごの上で、黒いフードの人に、押されて……頭から……
+C6-6	6-6-3s	atsu	normal→normal	寄り→normal	推理の決め台詞	……分かった。全部、繋がった気がする
+C6-7	6-7-2	kyuko	surprise→surprise	ふだん→far	去り際の一言	……今の、黒いサンタ！ 俺、見てくる！
+C6-7	6-7-3	atsu	angry→troubled	ふだん→normal	心配で怒りでない	きゅうこちゃん、待って！ 1人で出ちゃだめだ！
+C6-7	6-7-4a	atsu	angry→troubled	ふだん→close	叫び・怒りでない	きゅうこちゃん！！ ……追いかける！ 足跡が消える前なら、まだ追える！
+C6-8	6-8-4	ichika	normal→normal	寄り→normal		……この下は、深い谷です。雪が溶けるまで、誰も下りられません……
+C6-8	6-8-5	sorashido	troubled→troubled	寄り→normal		(崖の下を、長い間見つめている)
+C7-1	7-1-3s	atsu	excited→excited	寄り→normal	推理の決め台詞	……分かった。黒いサンタは、この中にいる！
+C7-1	7-1-9a	myua	crying→crying	寄り→normal		……ありがと……
+C7-1	7-1-9s	myua	crying→crying	寄り→normal		……あつくん……
+C7-1	7-1-13s	atsu	normal→normal	寄り→normal	犯人の指名	黒いサンタは——ドラちゃんだ
+C7-1	7-1-14	dra	troubled→troubled	寄り→normal		(握ったリボンを見つめて、黙っている)……おで、は……
+C7-A	7-A-1s	atsu	normal→normal	寄り→normal	犯人の指名	……ドラちゃん。きみなんでしょ
+C7-A	7-A-2	dra	normal→normal	寄り→normal		(長い間、黙って、窓の外の雪を見ている)
+C7-A	7-A-4	momosuke	crying→crying	寄り→normal		うそ……ドラちゃん、うそでしょ……！
+C7-A	7-A-5	dra	troubled→troubled	寄り→normal		もも。……ごめんな
+C7-A	7-A-6a	atsu	surprise→surprise	寄り→normal		……ドラちゃん？
+C7-A	7-A-6s	sorashido	surprise→surprise	寄り→normal		……ドラさん？
+C7-P1	7-P1-6	momosuke	angry→angry	寄り→normal		……みんな、目が怖い。ももを見る目が、黒いサンタを見る目になってる
+C7-P1	7-P1-7	momosuke	crying→crying	寄り→far	去り際の一言	もう、いい。こんな所、いたくない！ ももは、ふもとまで歩いて帰る！
+C7-P2	7-P2-7	mochimaru	normal→normal	ふだん→far	去り際の一言	でも、疑われてるぼくの火じゃ、みなさん、安心して当たれないっちー。……今夜は、薪小屋で寝るっちー
+C7-P3	7-P3-5	momosuke	crying→crying	寄り→normal		やだ……おばけってこと……？
+C7-4a	7-4-7	atsu	normal→normal	寄り→normal		いいよ。俺を、部屋に閉じこめて。それで、みんなが今夜眠れるなら、そのほうがいい
+C7-4a	7-4-8	myua	crying→crying	寄り→normal		やだ……あつくん……
+C7-4a	7-4-9	atsu	normal→normal	寄り→far	去り際の一言	(探偵の帽子を、{name}の頭にのせて)……ここからは、{name}が探偵だ
+C7-4b	7-4b-7	atsu	normal→normal	寄り→normal		1人じゃなきゃ、証明になんないんだよ。……みゅあ、ここで待ってて
+C7-5a	7-5-7	sorashido	normal→normal	寄り→normal		自分を、部屋に閉じこめてください。それで、みなさんが今夜眠れるなら
+C7-5a	7-5-8	sorashido	normal→normal	ふだん→far	去り際の一言	(ノートパソコンを、{name}に渡して)……ワトソンくんを、お願いします。ここからは、{name}が探偵です
+C7-5b	7-5b-6	atsu	angry→troubled	ふだん→normal	心配で怒りでない	1人で行くなって！ 今、1人になったら——
+C7-W	7-W-3	sorashido	troubled→troubled	寄り→normal	小声の説明	(小声で)ドラさんは、何かを守るために、黙っています。……なら、ドラさんの口を、少しだけお借りします
+C7-W	7-W-14	dra	sleep→sleep	寄り→normal	前置きの説明	(ワトソンくんのスピーカーから、少し低い、ドラの声)……みんな、聞いてくれ。おでが黒いサンタじゃないわけを、今から話す
+C7-W	7-W-43	dra	surprise→surprise	寄り→normal	軽い驚き	お、おでが……解いたのか？
+C7-Q1	7-Q1-3a	sorashido	troubled→troubled	寄り→normal	説明	……停電の夜、みゅあさんは、台所にいました。黒い毛糸を持って。何をしていたのか、誰も見ていません
+C7-Q1	7-Q1-3s	atsu	troubled→troubled	寄り→normal	説明	……停電の夜、みゅあは台所にいた。黒い毛糸を持って。何してたのか、誰も見てない
+C7-Q1	7-Q1-5	kiki	troubled→troubled	寄り→normal	問いかけ	みゅあちん……。何を編んでいたのか、言えないのでつか？
+C7-Q1	7-Q1-6	myua	troubled→troubled	寄り→normal	ふつうの会話	……言えない。まだ、言いたくないの
+C7-Q1	7-Q1-7	ichika	normal→normal	寄り→normal	提案	……今夜だけ、お部屋で休んでもらうのは、どうでしょう。外から鍵をかけて。みゅあさんを守るためにも、ですよ
+C7-Q2	7-Q2-2	kiki	surprise→surprise	寄り→normal	静かな驚き	……私、でつか
+C7-Q2	7-Q2-3a	sorashido	troubled→troubled	寄り→normal	説明	見張りのノートを書いていたのは、ききさんです。……書かないでおくことも、できたはずです
+C7-Q2	7-Q2-3s	atsu	troubled→troubled	寄り→normal	説明	見張りのノートを書いてたのは、ききだ。……書かないでおくことも、できた
+C7-Q2	7-Q2-4	kiki	troubled→troubled	寄り→normal	ふつうの会話	……私のノートが信じてもらえないなら、何を言っても、同じでつ
+C7-Q2	7-Q2-5	dra	troubled→troubled	寄り→normal	つぶやき	靴下さん……
+C7-Q2	7-Q2-6	ichika	normal→normal	寄り→normal	提案	ききさん。今夜だけ、お部屋で休んでいただけますか。外から鍵をかけて
+C7-Q3	7-Q3-2	erubin	surprise→surprise	寄り→normal	ふつうの会話	……俺、かな？ 俺は、襲われた側だよ
+C7-Q3	7-Q3-3a	sorashido	troubled→troubled	寄り→normal	説明	……襲われたところを見た人は、いません。はしごの下で見つかった時、えるさんは1人でした
+C7-Q3	7-Q3-3s	atsu	troubled→troubled	寄り→normal	説明	……襲われたとこは、誰も見てない。はしごの下で見つかった時、エルちゃんは1人だった
+C7-Q3	7-Q3-4	erubin	troubled→troubled	寄り→normal	ふつうの会話	……そうだね。足をくじいたのが自分でやったことじゃないって、証明はできないかな
+C7-Q3	7-Q3-5	myua	troubled→troubled	寄り→normal	つぶやき	るびちん……
+C7-Q3	7-Q3-6	ichika	normal→normal	寄り→normal	提案	えるびんさんのお部屋に、外から鍵をかけましょうか。……足を怪我していますから、どちらにしても、遠くへは行けませんよ
+C7-R3	7-R3-4	erubin	surprise→surprise	ふだん→close	悲鳴	……誰か！ 窓の外に——開けて！ ここを開けて！
+C7-Q4	7-Q4-2	ichika	normal→normal	寄り→normal	ふつうの会話	……わたし、ですか
+C7-Q4	7-Q4-3a	sorashido	troubled→troubled	寄り→normal	説明	開かずの部屋の鍵を持っているのは、イチーカさんだけです。12年前のことを知っているのも
+C7-Q4	7-Q4-3s	atsu	troubled→troubled	寄り→normal	説明	開かずの部屋の鍵を持ってるのは、イチーカさんだけだ。12年前のことを知ってるのも
+C7-Q4	7-Q4-4	mochimaru	normal→normal	寄り→normal	ふつうの会話	オーナーは、そんなことしないっちー……！
+C7-Q4	7-Q4-5	ichika	normal→normal	寄り→normal	ふつうの会話	いいのよ、もちまる。……疑われたままでは、みなさんも休めませんものね
+C7-Q4	7-Q4-6	ichika	normal→normal	寄り→far	去り際の一言	わたしは、カノンさんのお部屋で休みます。宿の鍵の束は、もちまるに預けますね
+C7-R4	7-R4-2	mochimaru	normal→normal	ふだん→far	退場の一言	今夜は、ぼくが、オーナーの代わりだっちー。……見回り、行ってくるっちー
+C7-K1	7-K1-2	momosuke	angry→angry	ふだん→close	叫び	きゅうちゃん！ いるんでしょ！ 出てきてよ！ ……なんで、こんなことしたの！
+C8-1	8-1-15a	atsu	normal→normal	寄り→normal	寄りの連続回避	黒いサンタの正体は——きゅうこちゃんだ。……そして、きゅうこちゃんは、生きてる
+C8-1	8-1-16s	sorashido	normal→normal	寄り→normal	寄りの連続回避	黒いサンタの正体は——きゅうこちゃんです。……そして、きゅうこちゃんは、生きています
+C8-1	8-1-17	momosuke	crying→crying	寄り→normal	強い動揺	うそ……きゅうちゃんが……？
+C8-Z	8-Z-2	dra	troubled→troubled	寄り→normal	呼びかけ	きゅうこちゃん。……おでだ。ドラだ。……クッキー、持ってきたぞ。腹、減ってるだろ
+C8-Z	8-Z-6	dra	crying→crying	寄り→normal	ふつうの会話	えへへ……。おで、ずっと、こうやって呼びたかったんだ
+C8-Z	8-Z-8	myua	crying→crying	寄り→normal	つぶやき	……きゅきゅ。開かずの部屋の写真の、あの子……
+C8-2	8-2-2a	atsu	normal→normal	寄り→normal	呼びかけ	きゅうこちゃん。いるんでしょ。……開けて
+C8-2	8-2-2s	sorashido	normal→normal	寄り→normal	呼びかけ	きゅうこちゃん。そこにいますね。……開けてください
+C8-2	8-2-5s	kyuko	normal→normal	寄り→normal	正体を明かす	……ほい。ばれちゃった。さすがだね、ばこちゃん。……あつニキも
+C8-2	8-2-7	myua	crying→crying	寄り→normal	つぶやき	……きゅきゅ。開かずの部屋の写真の、あの子……
+C8-3	8-3-1	kyuko	troubled→troubled	寄り→normal	語り	あの夜、俺、熱を出してさ。お母さんは、薬をもらいに、吹雪の中へ出てった。『0時の鐘で戻るからね』って
+C8-3	8-3-2	kyuko	troubled→troubled	寄り→normal	語り	鐘は鳴った。でも、お母さんは戻らなかった。……朝、みんなが雪原へ走ってくのを、窓から見てた
+C8-3	8-3-3	kyuko	normal→normal	寄り→normal	語り	ずっと、忘れてたんだ。このペンションの名前も。……でも、ラジオで『聖夜のロンド』が流れた時、分かった。お母さんの子守歌だって
+C8-3	8-3-4	kyuko	normal→normal	寄り→normal	語り	調べたら、全部分かった。あの夜、鐘を進めた人。扉を閉めた人。お母さんの曲を、自分の物にした人
+C8-3	8-3-5a	atsu	troubled→troubled	寄り→normal	ふつうの会話	……黒羽のおっちゃんは、もう、何も答えられない
+C8-3	8-3-5s	sorashido	troubled→troubled	寄り→normal	ふつうの会話	……黒羽さんは、もう、何も答えられません
+C8-3	8-3-6	kiki	crying→crying	寄り→normal	ふつうの会話	白瀬さんは……手紙に、ごめんなさいって、書いてまちた……
+C8-3	8-3-7	kyuko	normal→troubled	寄り→normal	悲しい独白	だから、同じ夜を、もう1度作った。同じ鐘。同じ扉。同じ寒さ。……そうしたら、お母さんの寒さが、少しは分かってもらえると思った
+C8-3	8-3-7b	kyuko	troubled→troubled	寄り→normal	語り	探偵さんの部屋の手紙も、俺。……0時の鐘で、1人帰ってこない。あの夜のお母さんと、同じに。……本当は、誰かに止めてほしかったのかもしれない
+C8-3	8-3-8	erubin	troubled→troubled	寄り→normal	問いかけ	……『同じ夜』って。あの夜、ほかにも、誰かが……？
+C8-3	8-3-9	kyuko	troubled→troubled	寄り→normal	語り	お母さんは、ふもとの薬屋の戸を、ずっと叩いてたんだ。吹雪で、店は早く閉まってて。……やっと薬をもらえて、本当の0時には、ぎりぎり間に合うはずだった
+C8-3	8-3-10	kyuko	troubled→troubled	寄り→normal	語り	最初の夜、えるニキが白瀬さんに話してるの、聞こえちゃった。……えるニキの家、ふもとの薬屋だったんだ
+C8-3	8-3-11	erubin	surprise→surprise	寄り→normal	つぶやき	……俺の、家が……
+C8-3	8-3-13	momosuke	crying→crying	寄り→normal	ふつうの会話	……もも、が……？ ……そんなの、覚えてないよ……
+C8-3	8-3-14	kyuko	crying→crying	寄り→normal	語り	……うん。ももすけは、ちっちゃかった。えるニキも。……分かってたんだ。分かってたのに、止まれなかった
+C8-3	8-3-15	dra	crying→crying	寄り→normal	問いかけ	きゅうこちゃん……。おでのかばんに、服を入れたのも……
+C8-3	8-3-16	kyuko	troubled→troubled	寄り→normal	謝罪	……ごめん、ドラちゃん。服は、2着用意してたんだ。1着を、ドラちゃんのかばんに入れた。……1番、ひどいことした
+C8-3	8-3-18	dra	crying→crying	寄り→normal	語り	きゅうこちゃん、泣いてた。……だから、おで、何も見てないことにした。誰かが犯人にされるなら、おででいいって思ったんだ
+C8-3	8-3-19	momosuke	crying→crying	寄り→normal	上限超え	ドラちゃんの、ばか……！
+C8-3	8-3-20	kyuko	crying→crying	寄り→normal	つぶやき	……なんで、そこまで……
+C8-3	8-3-21	dra	normal→normal	寄り→normal	ふつうの会話	仲間だからだ。……でも、本当は、止めなきゃいけなかったんだな。ごめんな、みんな
+C8-3	8-3-22	kyuko	crying→crying	寄り→normal	語り	えるニキ。……押すつもりなんて、なかった。カメラだけ、取ろうとして……。ワトソンくんにも送ってあったなんて、知らなかった
+C8-3	8-3-23	erubin	normal→normal	寄り→normal	語り	……きゅうこちゃん。招待状が届いた日、『えるニキも、ちゃんと入ってる』って言ってくれたの、俺、嬉しかったんだ
+C8-3	8-3-23a	atsu	normal→normal	寄り→normal	呼びかけ	……きゅうこちゃん。0時まで、まだ少しある。今度の鐘は、正しい時刻で鳴らそう。みんなで
+C8-3	8-3-23s	sorashido	normal→normal	寄り→normal	呼びかけ	……きゅうこちゃん。0時まで、まだ時間があります。今度の鐘は、正しい時刻で鳴らしましょう。みんなで
+C9-1	9-1-3	kyuko	normal→normal	寄り→normal	語り	……お母さんはね、鐘を目印に、戻ってきたんだよ。だから、俺も、鐘の鳴る所へ行く
+C9-1	9-1-6	atsu	angry→surprise	寄り→close	悲鳴の叫び	きゅうこちゃん！！
+C9-2	9-2-1a	myua	crying→crying	寄り→normal	ふつうの会話	あつくん、これ！
+C9-2	9-2-1s	sorashido	troubled→troubled	寄り→normal	指示	みゅあさん、開かずの部屋のオルゴールを！ ……ワトソンくん、画面を1番明るくしてください。灯りの代わりです
+C9-2	9-2-4	kyuko	crying→crying	寄り→normal	つぶやき	……お母さん……？
+C9-2	9-2-6a	atsu	normal→normal	寄り→normal	呼びかけ	鐘を目印に戻ってくるんでしょ。……だったら、戻ってきて。ここに
+C9-2	9-2-6s	sorashido	normal→normal	寄り→normal	呼びかけ	お母さんは、鐘を目印に戻ってきた。……だったら、きゅうこちゃんも、戻ってきてください。ここに
+C9-2	9-2-9	kyuko	crying→crying	寄り→normal	謝罪	……ごめん。……ごめんね、みんな
+C9-2	9-2-10	mochimaru	normal→normal	寄り→far	駆けつけて登場	(毛布を抱えて、裏口へ駆けつける)……スープ、温めてあるっちー。今度は、ちゃんと、飲んでもらうっちー
+C10-1	10-1-3	myua	surprise→surprise	寄り→normal	呼びかけ	るびちん、朝ごはんだよ……るびちん？
+C10-1	10-1-7	sorashido	troubled→troubled	寄り→normal	説明	……みゅあさん、見ないで。……後ろから、頭を。眠っている間に……
+C10-1	10-1-8	atsu	angry→angry	寄り→normal	寄りの上限	足を怪我して、逃げられないって、分かってて……！
+C10-1	10-1-11	mochimaru	normal→normal	寄り→normal	報告	……もみの木の下の、えるびんさんの箱が、なくなってるっちー
+C10-1	10-1-12a	atsu	troubled→troubled	寄り→normal	説明	……おっちゃん、白瀬さん、それに、エルちゃん。亡くなるたびに、その人の箱が消えてる。黒いサンタは、箱を持ってる人を狙って、その箱を持ってくんだ
+C10-1	10-1-12s	sorashido	normal→normal	寄り→normal	説明	(メモ)黒羽さん、白瀬さん、そして、えるさん。亡くなるたびに、その人の箱が消えている。……黒いサンタは、箱を持つお客を狙って、その箱を持っていくのかもしれません
+C10-2	10-2-3	momosuke	angry→angry	寄り→normal	ふつうの会話	聞こえたもん！ ももは、うそつかないもん！
+C10-4	10-4-6	dra	crying→crying	寄り→normal	無言の仕草	(握ったリボンに、顔をうずめる)
+C11-1	11-1-4	sorashido	normal→normal	引き→normal	相づち	はい。……今度は、決めなければいけません
+C11-N	11-N-2a	atsu	troubled→troubled	寄り→normal	説明	崖で消えたのは、見せかけだった。……でも、どうしてこんなことしたのか。俺には、まだ、繋がりきってない
+C11-N	11-N-2s	sorashido	troubled→troubled	寄り→normal	説明	崖で消えたのは、見せかけでした。……でも、どうしてこんなことをしたのか。自分には、まだ、繋がりきっていません
+C11-N	11-N-4a	kyuko	crying→crying	寄り→normal	ふつうの会話	……ばれちゃった。……遅かったね、あつニキ。ばこちゃんも
+C11-N	11-N-4s	kyuko	crying→crying	寄り→normal	ふつうの会話	……ばれちゃった。……遅かったね、ばこちゃん。あつニキも
+C11-N	11-N-5	kyuko	crying→crying	寄り→normal	語り	……12年前の、あの夜のことだよ。……それだけの、はずだったのに
+C11-N	11-N-6	kyuko	crying→crying	寄り→normal	涙の告白	えるニキも、ももすけも……あの夜の中に、いたんだよ。もっちゃんは……時計の前で、見られちゃったから。……俺、何やってんだろ
+C11-N	11-N-7	dra	crying→crying	寄り→normal	口ごもり	……おで……。(何か言いかけて、口をつぐむ)
+C11-N	11-N-8	myua	troubled→troubled	寄り→normal	問いかけ	ドラケン……？
+C11-N	11-N-82a	atsu	troubled→troubled	寄り→normal	ふつうの会話	……もう、終わりにしよう。これ以上、誰も、いなくならないように
+C11-N	11-N-82s	sorashido	troubled→troubled	寄り→normal	ふつうの会話	……もう、終わりにしましょう。これ以上、誰も、いなくならないように
+C11-N	11-N-8d	kyuko	crying→crying	寄り→normal	ふつうの会話	……うん。……もう、鐘は、鳴らさない
+C11-A	11-A-1s	atsu	normal→normal	寄り→normal	犯人の指名	……ドラちゃん。きみなんでしょ
+C11-A	11-A-2	dra	normal→normal	寄り→normal	無言	(長い間、黙って、窓の外の雪を見ている)
+C11-A	11-A-4	myua	crying→crying	寄り→normal	寄りの連続回避	ドラケン……うそでしょ……
+C11-A	11-A-5a	atsu	surprise→surprise	寄り→normal	つぶやき	……ドラちゃん？
+C11-A	11-A-5s	sorashido	surprise→surprise	寄り→normal	つぶやき	……ドラさん？
+C2-X	2-X-3a	myua	troubled→troubled	寄り→normal	呼びかけ	あつくん……？ あつくん、返事して……！
+C2-X	2-X-3s	watson	normal→normal	寄り→normal	呼びかけ	ソラシドさん。応答してください。……ソラシドさん
+C2-X	2-X-5	dra	surprise→surprise	寄り→normal	説明	お、おで、食料庫にいて……。真っ暗で、何も、見えなかった……
+C2-X	2-X-10a	sorashido	troubled→troubled	寄り→normal	つぶやき	……あつさん……。うそでしょう……。勝負、まだ、ついてないじゃないですか……
+C2-X	2-X-10s	watson	normal→normal	寄り→normal	報告	……ソラシドさんの、応答がありません。……記録を、続けられません
+C5-X	5-X-2a	atsu	normal→normal	寄り→normal	独り言	……この影、もう少し大きくすれば、顔が……。あと、ちょっと……
+C5-X	5-X-2s	watson	normal→normal	寄り→normal	報告	写真を拡大します。……影の輪郭が、見えてきました。……ソラシドさん、後ろの本棚が——
+C5-X	5-X-8a	sorashido	troubled→troubled	寄り→normal	つぶやき	……あつさん。……あつさん！ ……1人で、行かせるんじゃなかった……
+C5-X	5-X-8s	atsu	crying→crying	寄り→normal	悲鳴	ばこっちゃん……！ ……さっきまで、画面、見てたじゃんか……！ なんで、1人で……！
+C5-X	5-X-9s	watson	normal→normal	寄り→normal	報告	……ソラシドさんの、応答がありません。……記録を、続けられません
+C6-X	6-X-3a	atsu	surprise→surprise	寄り→normal	寄りの上限	……うそだろ……。あの足跡……！
+C6-X	6-X-3s	sorashido	surprise→surprise	寄り→normal	寄りの上限	……足跡が……。戻って……！？
+C6-X	6-X-12a	myua	crying→crying	寄り→normal	泣き崩れる	……あつくん……。あたし、助手なのに……隣に、いなかった……
+C6-X	6-X-13a	sorashido	troubled→troubled	寄り→normal	つぶやき	……あつさん。……黒羽さんと、同じ扉で……
+C6-X	6-X-13s	watson	normal→normal	寄り→normal	報告	……ソラシドさんの、応答がありません。……記録を、続けられません
+C2-Y	2-Y-4a	atsu	normal→troubled	寄り→normal	息を殺す緊迫	(扉を細く開けて、息を止める)
+C2-Y	2-Y-4s	watson	normal→normal	寄り→normal	報告	(伏せた画面に、小さな文字だけが出る)……廊下に、誰かいます
+C2-Y	2-Y-6a	atsu	surprise→surprise	寄り→normal	小声	(声を殺して)……あれが、手紙の……
+C2-Y	2-Y-6s	sorashido	surprise→surprise	寄り→normal	小声	(声を殺して)……あれが、手紙の主……
+C2-Y	2-Y-12s	atsu	surprise→surprise	寄り→normal	叫び	今の……ばこっちゃん！？
+C2-Y	2-Y-16a	sorashido	troubled→troubled	寄り→normal	つぶやき	……『ひとり、かえってこない』。……あつさんが、1人に、なったから……
+C2-Y	2-Y-15s	atsu	crying→crying	寄り→normal	悲鳴	ばこっちゃん……！ なんで、1人で待ってたんだよ……！
+C2-Y	2-Y-16s	watson	normal→normal	寄り→normal	報告	……ソラシドさんの、応答がありません。……記録を、続けられません
+C10-X	10-X-4a	atsu	normal→troubled	寄り→normal	緊迫の場面	(板に手をかけて)……そこに、いるんだろ
+C10-X	10-X-4s	watson	normal→normal	寄り→normal	報告	……板の隙間から、灯りが漏れています。ソラシドさん、下りましょう
+C10-X	10-X-6s	sorashido	surprise→surprise	寄り→normal	強い驚き	……そんな。……あなた、だったんですか
+C10-X	10-X-9s	atsu	crying→crying	寄り→normal	悲鳴	ばこっちゃん！？ 返事しろよ、ばこっちゃん！！
+C10-X	10-X-12	momosuke	crying→crying	寄り→normal	つぶやき	……もものせいだ。ももが、声がしたなんて言ったから……
+C10-X	10-X-13	dra	troubled→troubled	寄り→normal	無言	(はしごの上の暗がりを見上げて、唇をかむ)
+C10-X	10-X-14a	sorashido	troubled→troubled	寄り→normal	つぶやき	……あつさん。あなたは、何を見たんですか……
+C10-X	10-X-14s	watson	normal→normal	寄り→normal	報告	……ソラシドさんの、応答がありません。……記録を、続けられません
+C1-X	1-X-3a	atsu	surprise→surprise	寄り→normal	小さな問い	……誰？
+C1-X	1-X-3s	sorashido	surprise→surprise	寄り→normal	小さな問い	……どなたですか
+C1-X	1-X-11	kuroba	normal→normal	寄り→normal	寄りの連続回避	……な、なんだ、これは。……わたしの楽譜は。楽譜のケースは、どこだ！
+C1-X	1-X-12s	atsu	crying→crying	寄り→normal	泣き崩れる	ばこっちゃん……！ 勝負、まだ始まってもないだろ……！
+C3-X	3-X-3a	myua	troubled→troubled	寄り→normal	呼びかけ	あつくん、すぐ戻ってきてね……！ ほんとに、すぐだよ……！
+C3-X	3-X-3s	watson	normal→normal	寄り→normal	報告	ソラシドさん。外の気温が下がっています。15分で戻ってください
+C3-X	3-X-5	mochimaru	normal→normal	寄り→normal	ふつうの会話	……裏口、開けておくっちー。灯りも、ここに置いておくっちー
+C3-X	3-X-10s	atsu	crying→crying	寄り→normal	泣き崩れる	ばこっちゃん……。1人で行かせるんじゃなかった……！
+C3-X	3-X-11	momosuke	crying→crying	寄り→normal	つぶやき	……吹雪の夜、黒いサンタが、連れていく……
+C3-D	3-D-3	dra	troubled→troubled	寄り→normal	ふつうの会話	いいんだ、もも。……おでがここにいれば、みんな、眠れるんだろ
+C3-D	3-D-6	myua	crying→crying	寄り→normal	寄りの連続回避	ドラケン……うそでしょ……？
+END-A2	A2-3	ichika	normal→normal	寄り→normal	呼びかけ	白瀬さま……？ 白瀬さま、どちらにいらっしゃるのですか……？
+END-A2	A2-5a	atsu	troubled→troubled	寄り→normal	説明	……ドラちゃんは、ずっとここにいた。じゃあ、白瀬さんを連れていったのは……
+END-A2	A2-5s	sorashido	troubled→troubled	寄り→normal	説明	……ドラさんは、一晩じゅう、ここにいました。では、白瀬さんを連れていったのは……
+END-A2	A2-6	dra	crying→crying	寄り→far	扉の向こうの声	(扉の向こうで、声を殺して泣いている)
+C4-X	4-X-9	ichika	normal→normal	寄り→normal	つぶやき	この部屋の鍵は、わたしが持っていたのに……。どうして、扉が……
+C4-X	4-X-10s	atsu	crying→crying	寄り→normal	泣き崩れる	ばこっちゃん……。なんで、1人で行ったんだよ……！
+END-M1	M1-4	mochimaru	normal→normal	寄り→normal	報告	……もみの木の下の、ももすけさんの箱が……なくなってるっちー……
+END-M3	M3-5	mochimaru	normal→normal	寄り→normal	報告	……もみの木の下の、えるびんさんの箱が、なくなってるっちー……
+END-M4	M4-8s	atsu	crying→crying	寄り→normal	悲嘆	ばこっちゃん……。ばこっちゃんの分まで、守れなかった……
+END-M5	M5-3a	watson	normal→normal	寄り→normal	呼びかけ	……ソラシドさん。応答してください。……ソラシドさん
+END-M5	M5-3s	myua	crying→crying	寄り→normal	呼びかけ	あつくん……？ あつくん、返事して……！
+END-M5	M5-8a	watson	normal→normal	寄り→normal	報告	……記録は、鏡の扉の前で、途切れています
+END-M5	M5-7s	sorashido	troubled→troubled	寄り→normal	つぶやき	……あつさん。……自分が、腕をつかんででも止めていれば……
+END-M6	M6-3	mochimaru	normal→normal	寄り→normal	報告	……ももすけさんの箱も、木の下から、なくなってるっちー……
+END-M7	M7-4	mochimaru	normal→normal	寄り→normal	報告	……もみの木の下の、えるびんさんの箱が、なくなってるっちー
+END-M7	M7-6	kiki	crying→crying	寄り→normal	語り	……窓の音、聞こえたんでつ。何時だったのか、書いておこうとして……ノートが、ここに無くて
+END-M8	M8-3	mochimaru	normal→normal	寄り→normal	つぶやき	……ぼくが、もっと早く、鍵を見つけていれば……っちー……
+END-M8	M8-5s	sorashido	crying→crying	寄り→normal	悔恨の告白	……鍵をかけたのは、自分たちです
+END-M8	M8-6	mochimaru	normal→normal	寄り→normal	報告	……もみの木の下の、えるびんさんの箱が、なくなってるっちー
+END-K1	K1-3	mochimaru	normal→normal	寄り→normal	報告	……えるびんさんと、ももすけさんの箱だっちー。……お2人とも、お部屋に、いないっちー……
+C10-L	10-L-7s	sorashido	angry→angry	寄り→normal	叫び	誰ですか！
+C11-L	11-L-1a	atsu	troubled→troubled	引き→normal	ふつうの会話	……決めない。決めて、また間違えたら……今度こそ、取り返しがつかない
+C11-L	11-L-1s	sorashido	troubled→troubled	引き→normal	ふつうの会話	……決めません。決めて、また間違えたら、今度こそ、取り返しがつきません
+C11-L	11-L-2	ichika	normal→normal	引き→normal	提案	では、みんなで、ここにいましょう。山道があくまで、誰も、1人にならないように
+C11-L	11-L-6	dra	troubled→troubled	引き→normal	無言	(眠らずに、窓の外の雪を見ている。握ったリボンを、離さない)
+END-L1	L1-6	dra	crying→crying	寄り→normal	無言の仕草	…………(リボンに、顔をうずめる)
+C9-X	9-X-2a	atsu	angry→troubled	寄り→normal	怒りではない	きゅうこちゃん！ 待って！！
+C9-X	9-X-2s	sorashido	angry→troubled	寄り→normal	怒りではない	きゅうこちゃん！ 待ってください！！
+C9-X	9-X-8	dra	crying→crying	寄り→normal	悲嘆	きゅうこちゃん……。おで、まだ、何も言えてないのに……！
+C9-X	9-X-9	mochimaru	normal→normal	寄り→normal	つぶやき	……スープ、温めてあったっちー。……今度こそ、飲んでもらうはずだったっちー
+C9-Y	9-Y-2a	atsu	angry→troubled	寄り→far	大勢の最初	きゅうこちゃーん！！ 戻ってこーい！！
+C9-Y	9-Y-2s	sorashido	angry→troubled	寄り→normal	大勢の最初	きゅうこちゃん！！ 戻ってきてください！！
+C9-Y	9-Y-3	myua	crying→crying	寄り→normal	引と隣接回避	きゅきゅー！！ ……きゅきゅってばー！！
+C9-Y	9-Y-8	dra	crying→crying	寄り→normal	悲嘆	きゅうこちゃん……。おで、まだ、何も言えてないのに……！
+END-G	G-9	momosuke	crying→crying	寄り→normal	寄りの上限	もも、待ってるから。ずっと。……ドラちゃんも、きゅうちゃんも
+END-G	G-11	myua	wink→wink	引き→normal	悲しい場面	……じゃーん。みんなに、マフラー。夜中に台所で編んでたの、ないしょだったの。あつくんのは、黒
+END-G	G-14	mochimaru	normal→normal	引き→normal	ふつうの会話	今日は、いっぱい食べてっちー。……みなさんがいてくれて、よかったっちー
+END-G	G-16	ichika	normal→normal	引き→normal	ふつうの会話	……12年ぶりの、歌声ですね。カノンさん、聞こえていますか
+OUT-G	OUT-G-2	myua	crying→crying	寄り→normal		……よかった。本当に、よかったぁ……
+OUT-G	OUT-G-3	dra	happy→happy	引き→normal	ふつうの会話	ゲームの中のおで、がんばってたな。えへへ
+OUT-G	OUT-G-3b	momosuke	happy→happy	引き→normal	ふつうの会話	ゲームの中のもも、最後、めっちゃ笑ってたw
+OUT-G	OUT-G-3c	kyuko	happy→happy	引き→normal	ふつうの会話	……ゲームの中の俺も、ちゃんと帰ってこられて、よかった笑
+OUT-G	OUT-G-4	sorashido	normal→normal	引き→normal	ふつうの会話	……それにしても。このゲーム、誰が送ってきたんでしょう
+OUT-G	OUT-G-6	atsu	surprise→surprise	引き→normal	ふつうの会話	次の事件……？
+END-N	N-8	myua	crying→crying	寄り→normal	寄りの上限	(マフラーを、もちまるの帳面の隣に置く)……みんなの分、編んだのに
+END-N	N-13c	kyuko	crying→crying	寄り→far	去り際の一言	(1度だけ振り返る)……ごめんね。……みんなのこと、ずっと、忘れないから
+OUT-N	OUT-N-2	momosuke	crying→crying	寄り→normal	寄りの連続回避	ゲームの中のもも……いなくなっちゃった……
+END-A	A-7	dra	normal→normal	寄り→normal	小声の独白	(小さく)……これで、いいんだ。……雪が溶けたら、遠くへ行けよ
+END-B	B-1b	ichika	normal→normal	寄り→normal		……雪が、このままやんでいれば。あと1日で、山道があくはずです
+END-B	B-6d	boss	troubled→troubled	寄り→normal		……山道があく前に。……全部、終わらせなきゃ
+END-B	B-17	boss	troubled→troubled	寄り→normal		……ふふ。……ふふふ、あはははは……
+OUT-B	OUT-B-2b	momosuke	crying→crying	寄り→normal		怖……怖すぎ……。もう、ゲームの中、誰もいないじゃん……
+OUT-B	OUT-B-5	sorashido	troubled→troubled	寄り→normal		……ワトソンくん、今のを記録——
+OUT-B	OUT-B-6	watson	normal→normal	寄り→normal		……記録が、残っていません
+C1-O	1-O-2	atsu	surprise→surprise	引き→normal		え、{name}、どっちも手伝わないの！？ 勝負は！？笑
+C1-O	1-O-3	sorashido	happy→happy	引き→normal		……では、勝負は、クリスマス会の飾りつけの速さで決めましょう笑
+C1-O	1-O-4	myua	excited→excited	引き→normal		まぢ！？ あたし、もみの木の係ね！
+C1-O	1-O-5	momosuke	excited→excited	引き→normal		ももは、ケーキのいちごの係〜♡
+C1-O	1-O-6	dra	happy→happy	引き→normal		おでは、味見の係だ
+C1-O	1-O-7	mochimaru	normal→normal	引き→normal		ドラさん、味見は一口ずつだっちー。……あっ、もう半分ないっちー
+C1-O	1-O-9	momosuke	happy→happy	引き→normal		あっ、きゅうちゃん！ その大きいケース、なに〜？ 開けて開けて♡
+C1-O	1-O-12	myua	excited→excited	引き→normal		なにこれ、黒いサンタ！？ かわいいぢゃん！ 仮装大会しよ！
+C1-O	1-O-14	atsu	happy→happy	引き→normal		黒いサンタ、多すぎない？笑
+C1-O	1-O-15	sorashido	happy→happy	引き→normal		記録します。黒いサンタ、7人。……記録の上限を超えました笑
+C1-O	1-O-16	kuroba	normal→normal	引き→normal		……なぜ、わたしまで、こんな物を着せられているのかね。時は金なり、だよ
+C1-O	1-O-17	shirase	normal→normal	引き→normal		……ふふ。とても、お似合いです
+C1-O	1-O-18	ichika	normal→normal	引き→normal		ふふっ。今年のシュプールは、にぎやかですね
+C1-O	1-O-20	kiki	happy→happy	引き→normal		きゅうこさん、柱時計は、さっきもちまるさんが合わせてくれたでつ。今夜は、きっちり0時に鳴りまつよ
+C1-O	1-O-21	kyuko	troubled→troubled	引き→normal		……あ、そう……なんだ。……ほい
+C1-O	1-O-24	erubin	happy→happy	引き→normal		きゅうこちゃん、ケーキ、ここ空いてるよ。一緒に食べようか
+C1-O	1-O-25	kyuko	happy→happy	引き→normal		(黒いサンタの帽子をかぶったまま、ケーキをほおばって)……なんか、もう、どうでもよくなっちゃったよぉ笑
+C1-O	1-O-26	dra	happy→happy	引き→normal		きゅうこちゃん、鼻にクリーム、ついてるぞ。えへへ
+C1-O	1-O-26b	kyuko	happy→happy	引き→normal		(鼻のクリームをぬぐって、みんなの顔を見回して)……みんなとこうしてるの、なんか、いいね。来年も、こうしてたいなぁ
+OUT-O	OUT-O-1	myua	happy→happy	引き→normal		なにこれ！ ゲームの中のみんな、ゆるすぎぢゃん！
+OUT-O	OUT-O-2	kyuko	happy→happy	引き→normal		ゲームの中の俺、計画、ケーキに負けてんじゃん笑
+OUT-O	OUT-O-3	dra	happy→happy	引き→normal		ゲームの中のおで、ケーキ半分食ってた。えへへ
+OUT-O	OUT-O-4	momosuke	happy→happy	引き→normal		ももだって、黒いサンタ着たかった〜w
+OUT-O	OUT-O-5	sorashido	happy→happy	引き→normal		……あれだけ怖い話の後に、こういう終わり方。作った人、分かってますね笑
+OUT-O	OUT-O-6	atsu	happy→happy	引き→normal		俺、こっちの終わり方も好きかも笑
+OUT-O2	OUT-O2-1	myua	excited→excited	引き→normal		待って、完全にコナンくんのやつぢゃん！ 腕時計じゃなくて、パソコンから針出るの、こわすぎｗ
+OUT-O2	OUT-O2-2	dra	happy→happy	引き→normal		ゲームの中のおで、寝てただけで、名探偵になってた。えへへ
+OUT-O2	OUT-O2-3	sorashido	troubled→troubled	引き→normal		……自分の声まね、あんなに低かったですか
+OUT-O2	OUT-O2-4	momosuke	happy→happy	引き→normal		ソラちゃんのいびきのまね、うますぎw
+OUT-O2	OUT-O2-5	kyuko	happy→happy	引き→normal		でもさ、推理はちゃんと合ってるのが、ずるいよねぇ笑
+OUT-O2	OUT-O2-6	atsu	happy→happy	引き→normal		ばこっちゃん、あの機能、本物のパソコンについてないよね？笑
+OUT-O2	OUT-O2-7	sorashido	happy→happy	引き→normal		……ノーコメントです笑
+C7-V	7-V-4	myua	excited→excited	寄り→normal		……分かった。あつくんの助手は、あたしだもん。助手の勘、なめないでよね！
+OUT-O3	OUT-O3-1	myua	angry→angry	引き→normal		ちょっと！ ゲームの中のあたし、ポンコツすぎぢゃん！
+OUT-O3	OUT-O3-2	atsu	happy→happy	引き→normal		いや、でも、ひげの所は、ちょっと説得力あった笑
+OUT-O3	OUT-O3-3	kiki	happy→happy	引き→normal		白いひげの手がかり、本当に1つも出てこないでつ……
+OUT-O3	OUT-O3-4	dra	happy→happy	引き→normal		クッキー食ったの、ゲームの中のおで、だよな。えへへ
+OUT-O3	OUT-O3-5	sorashido	happy→happy	引き→normal		サンタさんのアリバイの書き方、記録の参考にします笑
+OUT-O3	OUT-O3-6	myua	happy→happy	引き→normal		……でも、ゲームの中のみんな、ちょっとだけ笑えて、よかったかも
+C1-O4	1-O4-2	atsu	surprise→surprise	引き→normal		え、{name}、やめちゃうの！？ まだ第1章だよ笑
+C1-O4	1-O4-3	sorashido	normal→normal	引き→normal		……もう、最後まで見ましたからね。今日は、こっちのクリスマスの番かもしれません
+C1-O4	1-O4-4	myua	excited→excited	引き→normal		さんせー！ ねえ、窓に雪の結晶、貼ろ！
+C1-O4	1-O4-5	momosuke	excited→excited	引き→normal		ももは、ケーキの上のサンタさん、のせる係〜♡
+C1-O4	1-O4-6	dra	happy→happy	引き→normal		おでは、ゲームの中と同じ、味見の係だ
+C1-O4	1-O4-7	kiki	happy→happy	引き→normal		プレゼント交換の、くじを作りまつね
+C1-O4	1-O4-9	erubin	happy→happy	引き→normal		きゅうこちゃん、くじ、引いて。……あ、俺のプレゼントだ。耳あてだよ。外、寒いからね
+C1-O4	1-O4-10	kyuko	happy→happy	引き→normal		ほい、ありがと、えるニキ。……あったかそう
+C1-O4	1-O4-11	momosuke	happy→happy	引き→normal		ねえねえ、ゲームの中のきゅうちゃん、本物とそっくりだったよね〜♡ あの子さ——
+C1-O4	1-O4-13	atsu	happy→happy	引き→normal		きゅうこちゃん、顔、まっ赤笑
+C1-O4	1-O4-14	sorashido	happy→happy	引き→normal		記録しておきます。きゅうこちゃん、照れる、と笑
+C1-O4	1-O4-15	dra	happy→happy	引き→normal		ゲームの中のきゅうこちゃんも、こっちのきゅうこちゃんも、おでの仲間だ。えへへ
+IF1-1	IF1-1-10a	atsu	angry→troubled	ふだん→normal	怒りでなく懇願	だめだ。……行っちゃだめだ、白瀬さん。謝るなら、朝、みんなの前で。俺がここにいるから
+IF1-1	IF1-1-10s	sorashido	angry→troubled	ふだん→normal	怒りでなく懇願	行かないでください。謝るのなら、朝、明るい所で、みなさんの前で。……自分が、ここにいますから
+IF1-2	IF1-2-16	shirase	normal→normal	ふだん→far	扉の向こうの声	(扉の向こうから、小さな声で)……探偵さん。起きていますか
+IF1-3	IF1-3-9	boss	crying→crying	ふだん→far	壁の中からの声	……聞こえてたよ。全部
+OUT-IF1	OUT-IF1-2	kiki	crying→crying	引き→normal		……白瀬さん、ちゃんと話せたでつ。……ゲームの中の私、待っててよかったでつ
+OUT-IF1	OUT-IF1-3	dra	troubled→troubled	引き→normal		でも、黒羽のおっちゃんは、戻らなかったな
+OUT-IF1	OUT-IF1-4	sorashido	normal→normal	引き→normal		1人を守っても、もう1人は戻らない。……『もしも』でも、そこは変えなかったんですね
+OUT-IF1	OUT-IF1-5	kyuko	normal→normal	引き→normal		……手袋、あったかそうだったな。ゲームの中の俺、ちょっとだけ、救われてた。……ちょっとだけ、な
+IF2-2	IF2-2-11	shirase	normal→normal	ふだん→close	吹雪への叫び	……あそこ！ ……こっちです！ 灯りのほうへ！ こっちです！
+OUT-IF2	OUT-IF2-2	momosuke	crying→crying	引き→normal		……よかったぁ。カノンさん、帰ってこれたんだね……
+OUT-IF2	OUT-IF2-3	myua	happy→happy	引き→normal		イチーカさん、12年も見まちがえてたの、ちょっと笑っちゃったぢゃん
+OUT-IF2	OUT-IF2-4	erubin	normal→normal	引き→normal		ふもとの薬屋の戸は、どっちの夜も開いてたんだよね。……ここの扉が1つ開いてるだけで、こんなに変わるんだね
+OUT-IF2	OUT-IF2-5	kyuko	normal→normal	引き→normal		……この世界の俺は、黒い服、着なくてよかったんだな
+IF3-2	IF3-2-14	kuroba	normal→normal	ふだん→far	廊下から登場	……裏口は、ここか。……楽譜を返すというのは、どこのどいつだ
+IF3-2	IF3-2-16a	atsu	angry→normal	ふだん→normal	怒りでなく決意	裏口は、開けとく。……今夜は、誰も、閉め出させない
+IF3-2	IF3-2-16s	sorashido	angry→normal	ふだん→normal	怒りでなく決意	この扉は、開けておきます。……今夜は、誰も、外に置き去りにはさせません
+IF3-3	IF3-3-2b	myua	surprise→surprise	寄り→normal		きゅきゅ……？ なんで……なんで、黒い服なんか……
+IF3-3	IF3-3-3	kyuko	crying→crying	寄り→normal		……どうして。……鐘、鳴らなかった。……23時47分に、鳴るはずだったのに
+IF3-3	IF3-3-5	dra	crying→crying	寄り→normal		きゅうこちゃん……！
+IF3-3	IF3-3-7a	atsu	troubled→troubled	寄り→normal		……針を戻したの、俺なんだ。ごめん。……でも、その13分は、きゅうこちゃんのお母さんの物だよ。誰かを閉め出すための物じゃない
+IF3-3	IF3-3-7s	sorashido	troubled→troubled	寄り→normal		……針を戻したのは、自分です。すみません。……でも、その13分は、きゅうこちゃんのお母さんの物です。誰かを閉め出すために、使ってほしくなかった
+IF3-3	IF3-3-9	shirase	normal→normal	寄り→normal		……『お母さんが閉め出された』……。あなた、カノンさんの……
+IF3-3	IF3-3-13	kuroba	normal→normal	寄り→normal		……………
+IF3-3	IF3-3-15	mochimaru	normal→normal	寄り→normal		(鍋を抱えて)……スープ、あったまってるっちー。……12年前から、ずっと、飲んでもらいたかったっちー
+IF3-4	IF3-4-4	kyuko	happy→happy	引き→normal		でも、その前に、1回だけ。……お母さんの歌を、みんなに聞いてほしいんだ。ほい、オルゴール、巻くよぉ
+IF3-4	IF3-4-5	shirase	normal→normal	引き→normal		……わたしに、歌わせてもらえますか。今度は、カノンさんの名前で
+IF3-4	IF3-4-6	myua	wink→wink	引き→normal		じゃーん。マフラー、全員分！ 夜中に台所で編んでたの、これだから！ 黒羽さんと白瀬さんのも、ちゃんとあるよ
+IF3-4	IF3-4-7	kuroba	normal→normal	引き→normal		(受け取ったマフラーを、しばらく見つめて)……時は、金なり、か。……金では、買えん物も、あるらしい
+IF3-4	IF3-4-8	momosuke	happy→happy	引き→normal		ねえねえ、全員そろってるの、なんか、すっごくうれしい♡
+IF3-4	IF3-4-9	erubin	happy→happy	引き→normal		みんなで、写真、撮ろうか。……今日は、俺も、前に入るよ
+IF3-4	IF3-4-10	ichika	normal→normal	引き→normal		ふふっ。……あの聖夜から12年。この部屋で、やっと、誰も欠けていない聖夜ですね
+IF3-4	IF3-4-11	dra	happy→happy	引き→normal		おで、今日は、クッキー、数えない
+IF3-4	IF3-4-12	kiki	happy→happy	引き→normal		今夜は、見張りの当番、決めなくていいでつ。……みんなで、起きてまつ
+IF3-4	IF3-4-13a	atsu	normal→normal	引き→normal		ばこっちゃん。今回は、事件、起きなかったね
+IF3-4	IF3-4-14a	sorashido	happy→happy	引き→normal		……はい。推理はしていませんが。今回は、これでいいんです
+IF3-4	IF3-4-13s	sorashido	normal→normal	引き→normal		あつさん。今回は、事件が起きませんでしたね
+IF3-4	IF3-4-14s	atsu	happy→happy	引き→normal		うん。推理はしてないけど。……今回は、これでいい
+OUT-IF3	OUT-IF3-3	atsu	normal→normal	引き→normal		……本当の夜は、こうはならなかったんだよね。黒羽さんも、白瀬さんも
+OUT-IF3	OUT-IF3-4	sorashido	normal→normal	引き→normal		はい。本当の夜を最後まで見たから、この13分を戻せた。……戻せるのは、たぶん、一度きりです
+OUT-IF3	OUT-IF3-5	dra	normal→normal	引き→normal		おで、本当の夜のことも、忘れない。……でも、この写真も、好きだ
+OUT-IF3	OUT-IF3-6	kyuko	happy→happy	引き→normal		……ゲームの中の俺、泣いてばっかだったな笑。でも、最後、ちゃんと笑ってた
+C12-2	12-2-10	kuroba	normal→normal	寄り→normal		……少し、頭を冷やしてもらうだけだ。吹雪の中で、身の程を知ればいい
+C12-4	12-4-7	kuroba	normal→normal	寄り→normal		ああ、主人。あの女なら、さっき戻ってきたよ。雪を払って、2階へ上がっていった。だから、閉めさせたんだ
+C12-6	12-6-3	shirase	normal→normal	ふだん→close	罪に気づく衝撃	(裏口の前で、立ちつくす)……外に、いらしたんですか。……わたしが……わたしが、閉めた……
+C12-6	12-6-5	kuroba	normal→normal	寄り→normal		……あいつが悪いんだ。売れと言ったのに。……わたしは、何もしていない。鐘が鳴って、扉が閉まった。それだけだ
+HJ-3	HJ-3-10s	sorashido	surprise→surprise	寄り→normal	強い驚き	……自分の、字です
+HJ-5	HJ-5-3a	atsu	troubled→troubled	寄り→normal		……分かんないままの方が、怖いじゃん。……俺、探偵だし
+HJ-5	HJ-5-3s	sorashido	troubled→troubled	寄り→normal		……確かめないまま記録を閉じるのは、自分には、できません
+HJ-5	HJ-5-8	mochimaru	normal→normal	寄り→normal		……数えるっちー。……8、9、10。……ちゃんと、10人っちー
+HJ-6	HJ-6-8a	atsu	troubled→normal	ふだん→normal	称賛で困り顔は逆	……もちまる、今の、ちょっと名探偵よりかっこよかった
+HJ-6	HJ-6-8s	sorashido	troubled→normal	ふだん→normal	称賛で困り顔は逆	……もちまるさん。今のは、自分の推理より、ずっと正しい答えだったと思います
+OUT-HJ	OUT-HJ-1	momosuke	crying→crying	引き→normal		むりむりむり！ 今夜、もも、1人で寝られないんだけどw
+OUT-HJ	OUT-HJ-2	atsu	troubled→troubled	引き→normal		……ゲームの中の俺の字、ほんとに俺の字っぽかった。やめてほしい笑
+OUT-HJ	OUT-HJ-3	sorashido	troubled→troubled	引き→normal		記録が正しいほど、人がいなくなる。……推理で怖くなるのは、初めてです
+OUT-HJ	OUT-HJ-4	mochimaru	normal→normal	引き→normal		ゲームの中のぼく、ちょっとだけ、がんばってたっちー。……本物のぼくは、まだ足がふるえてるっちー
+OUT-HJ	OUT-HJ-5	dra	happy→happy	引き→normal		おで、怖くないぞ。……もも、今夜は、おでが部屋の前で番をしてやる。えへへ
+PD-1	PD-1-3	dra	happy→normal	ふだん→normal	怖い場面で明るい	(小声で)……もちまるが、この棚の上だって言ってたな。……あった
+PD-3	PD-3-2	momosuke	crying→crying	ふだん→close	悲痛な叫び	きゅうちゃん……！ きゅうちゃん！！
+OUT-PD	OUT-PD-1	dra	troubled→troubled	引き→normal		……ゲームの中のおで、呼んでも、呼ばなくても、つらかったんだな
+OUT-PD	OUT-PD-2	kyuko	troubled→troubled	引き→normal		……なんか、ゲームの中の俺のせいで、ごめんね、ドラちゃん
+OUT-PD	OUT-PD-3	dra	happy→happy	引き→normal		なんで本物のきゅうこちゃんが謝るんだ。えへへ。……おで、こっちのきゅうこちゃんとは、いっぱい話す
+OUT-PD	OUT-PD-4	myua	crying→crying	引き→normal		ドラケン、いいやつすぎぢゃん……
+OUT-PD	OUT-PD-5	sorashido	normal→normal	引き→normal		本編で、ドラさんが黙っていた場面を、もう一度読み返したくなりますね
+PE-5	PE-5-7	myua	surprise→surprise	ふだん→far	遠くからの声	るびちん！？
+OUT-PE	OUT-PE-1	erubin	normal→normal	引き→normal		……ゲームの中の俺、ずいぶん後ろにいたがるね。……まあ、本物の俺もかな
+OUT-PE	OUT-PE-2	myua	angry→angry	引き→normal		るびちん、1人で通り道に入るの、まぢでやめて！ 見てるこっちが心臓止まるぢゃん！
+OUT-PE	OUT-PE-3	kyuko	troubled→troubled	引き→normal		……えるニキ、ゲームの中の俺、ほんとにごめんね。カメラだけのつもりだったんだよぉ……
+OUT-PE	OUT-PE-4	erubin	happy→happy	引き→normal		うん、知ってるよ。だから、こっちのきゅうこちゃんには、前に出て言うね。……写真、一緒に撮ろうか
+OUT-PE	OUT-PE-5	kyuko	happy→happy	引き→normal		ほい！ じゃあ、えるニキが真ん中ね！
+OUT-PE	OUT-PE-6	sorashido	normal→normal	引き→normal		自分、本編の写真の影を、もう1度拡大してみたくなりました。……次は、えるさんが前の列で
+PK-1	PK-1-13	kiki	troubled→troubled	寄り→normal		(……上と、奥。……でも、玄関は、誰も。誰も、通ってないでつ)
+PK-3	PK-3-10	kiki	troubled→troubled	寄り→normal		……17時41分。上で、小さな音。……風、かもしれないでつ
+PK-Y	PK-Y-9	kiki	surprise→surprise	寄り→normal		(……この拍子。どこかで、聞いたことのある歌……？)
+PK-Y	PK-Y-11	kiki	crying→crying	ふだん→close	鏡への叫び	白瀬さん……！ 白瀬さんでつか！？ 今、みんなを……！
+OUT-PK	OUT-PK-1	kiki	troubled→troubled	引き→normal		……ゲームの中の私、書くだけで、動けなかったでつ
+OUT-PK	OUT-PK-2	myua	crying→crying	引き→normal		ひめちん、悪くないぢゃん……！ あたしだって、鏡の前で、なんも聞こえなかったし……
+OUT-PK	OUT-PK-3	sorashido	normal→normal	引き→normal		本編の第7章で、白瀬さんが消えた頃の居場所を確かめられたのは、ききさんのノートのおかげです。記録は、あとから効いてきます
+OUT-PK	OUT-PK-4	momosuke	happy→happy	引き→normal		ききちゃんのノート、ももの分も書いといて♡ もも、すぐ忘れるからw
+OUT-PK	OUT-PK-5	kiki	happy→happy	引き→normal		……はい。ももさんの分も、書いておきまつ。……今日は、楽しかった、って
+PM-2	PM-2-14	dra	surprise→normal	寄り→far	背後から登場	……お、みゅあ。こんな時間に、何してんだ？
+PM-3	PM-3-7	mochimaru	normal→normal	ふだん→far	見回りへ去る一言	見回りに行ってくるっちー。吹雪だから、裏口のかんぬきは開けておくっちー
+PM-Y	PM-Y-8	dra	happy→happy	ふだん→far	食料庫へ去る一言	お礼に、もちまるのクッキー、いちばんうまいやつを探してくる。食料庫の、棚の上のほうにあるんだ
+OUT-PM	OUT-PM-1	myua	crying→troubled	引き→far	照れで泣きではない	ゲームの中のあたし、ないしょ、ぜんぶバレてるぢゃん……！ 恥ずかしすぎ……
+OUT-PM	OUT-PM-2	dra	happy→happy	引き→normal		えへへ。でも、ゲームの中のみゅあ、かっこよかったぞ。疑われても、黙ってた
+OUT-PM	OUT-PM-3	kiki	normal→normal	引き→normal		みゅあちんは、怖いのに、1人で台所にいたのでつね。……私なら、無理でつ
+OUT-PM	OUT-PM-4	kyuko	happy→happy	引き→normal		ゲームの中のみゅあねぇ、俺の分、いちばん長く編んでくれてたんだね
+OUT-PM	OUT-PM-5	myua	wink→wink	引き→normal		……本物のみんなの分も、今、編んでるからね。まだ、ないしょだけど！
+OUT-PM	OUT-PM-6	atsu	happy→happy	引き→normal		それ、今言ったら、ないしょじゃないって
+PO-1	PO-1-6	momosuke	crying→surprise	寄り→close	停電への悲鳴	きゃっ！ 停電！？ 真っ暗〜！
+PO-6	PO-6-1	momosuke	troubled→troubled	ふだん→close	見たことの告白	……ももね、見たの。灯りが消えてすぐ。雪原の端に、黒い影が立ってた
+OUT-PO	OUT-PO-2	kyuko	troubled→normal	引き→normal	優しくなぐさめる	……ももすけは、悪くないよ。ゲームの中でも、こっちでも
+OUT-PO	OUT-PO-3	momosuke	happy→happy	引き→normal		きゅうちゃん……！ えへへ、本物のきゅうちゃんに言われると、なんか泣いちゃうw
+OUT-PO	OUT-PO-4	dra	happy→happy	引き→normal		もも、おでとのないしょ、こっちでもするか？ えへへ
+OUT-PO	OUT-PO-5	myua	excited→excited	引き→normal		えー、まぢずるいぢゃん！ あたしも入れてよ〜！
+OUT-PO	OUT-PO-6	momosuke	excited→excited	引き→normal		だめ〜♡ みゅあねぇに言ったら、すぐみんなに広まるもんw
+PQ-3	PQ-3-3	kyuko	troubled→troubled	ふだん→close	手紙を書いた告白	(心の中で)『こんや 0じの かねが なったら ひとり かえって こない』。……書いたのは、俺だ
+PQ-5	PQ-5-4	kuroba	normal→normal	ふだん→far	裏口から登場	……来てやったぞ。どこだ。楽譜は、どこにある
+PQ-5	PQ-5-9	kuroba	normal→normal	ふだん→close	雪原への叫び	……っ、なんだ……足跡……？ 待て！ そこにいるのか！ 楽譜を返せ！
+PQ-10	PQ-10-2	kyuko	surprise→surprise	ふだん→far	吹雪へ去る一言	……今の、黒いサンタ！ 俺、見てくる！
+PQ-Y	PQ-Y-6	kuroba	normal→normal	ふだん→far	暗がりで聞く声	……くだらん。いたずらだ。……誰だ、こんなことをしたのは……！
+OUT-PQ	OUT-PQ-2	momosuke	crying→crying	引き→normal		停電の時、もも、誰かの手につかまってた気がする……あれ、ゲームの中のきゅうちゃんだったんだ……
+OUT-PQ	OUT-PQ-3	kyuko	happy→happy	引き→normal		ほい。……こっちの俺の手は、あったかいでしょ
+OUT-PQ	OUT-PQ-4	dra	happy→happy	引き→normal		えへへ。おで、どっちのきゅうこちゃんとも、ちゃんと話したいぞ
+OUT-PQ	OUT-PQ-5	atsu	normal→normal	引き→normal		13分って、ただの数字だと思ってた。……重いね
+OUT-PQ	OUT-PQ-6	myua	crying→crying	引き→normal		……こっちでも、みんなで、正しい時刻のクリスマス会しよ。きゅきゅの分のマフラーも、ちゃんとあるからね
+RW-2	RW-2-4	myua	excited→excited	引き→normal		まぢ！？ 仮面舞踏会とか、映画でしか見たことないぢゃん！
+RW-2	RW-2-5	dra	happy→happy	引き→normal		おで、ごちそうを運ぶ係がいいな。運びながら、ちょっと食う
+RW-2	RW-2-6	mochimaru	normal→normal	引き→normal		ドラさん、運ぶ係は、食べない係でもあるっちー
+RW-2	RW-2-7	sorashido	normal→normal	引き→normal		音楽は、どうしましょう。ワトソンくんに流してもらうこともできますが
+RW-2	RW-2-10	shirase	normal→normal	引き→normal		……灰谷、さん
+RW-2	RW-2-12	shirase	normal→normal	引き→normal		……ごめんなさい
+RW-2	RW-2-15	kuroba	normal→normal	引き→normal		……伴奏屋が、何の用かね。時は金なり、だよ。きみの時間には、もう値がつかないと思っていたが
+RW-2	RW-2-17	kiki	troubled→troubled	引き→normal		(小声で)……空気が、ぴりぴりしてまつ
+RW-2	RW-2-18	atsu	normal→normal	引き→normal		(小声で)知り合い、みたいだね。……3人とも
+RW-4	RW-4-4	kyuko	happy→happy	引き→normal		ほい、ドラちゃんは分かるよぉ。仮面の下から、クッキーのくず、こぼれてるもん
+RW-4	RW-4-6	kuroba	normal→normal	引き→normal		一曲、どうかね。……昔は、わたしの言うことなら、何でも聞いたじゃないか
+RW-4	RW-4-7	shirase	normal→normal	引き→normal		……昔は、です
+RW-4	RW-4-10	kuroba	normal→normal	引き→normal		どこを見ている。……あの頃も、きみは、あの男のほうばかり見ていた
+RW-4	RW-4-11	shirase	normal→normal	引き→normal		……見ていません
+RW-4	RW-4-12	kuroba	normal→normal	引き→normal		うそが下手なのも、変わらんな
+RW-4	RW-4-13	myua	troubled→troubled	引き→normal		(小声で、給仕のトレイを抱えて)……なにこの空気。大人すぎぢゃん……
+RW-4	RW-4-14	sorashido	troubled→troubled	引き→normal		(小声で)……この曲、あと16小節です。次の曲で、相手が変わるかもしれません
+RW-5c	RW-5c-6	kuroba	normal→normal	ふだん→far	去り際の一言	伴奏屋。……時は金なり、だ。今夜の残りの時間は、きみにくれてやる。釣りはいらんよ
+OUT-RW	OUT-RW-2	mochimaru	normal→normal	引き→normal		……ゲームの中で、黒羽さまが、ちょっとだけかっこよかったっちー
+OUT-RW	OUT-RW-3	sorashido	normal→normal	引き→normal		事件が起きなかった夜も、ちゃんと何かが起きている。……そういう書き方ですね
+OUT-RW	OUT-RW-4	dra	happy→happy	引き→normal		ゲームの中のおで、仮面の下で、ずっと食ってた。えへへ
+OUT-RW	OUT-RW-5	kiki	happy→happy	引き→normal		白瀬さん、最後はちょっとだけ、前を向けた気がしまつ
+OUT-RW	OUT-RW-6	atsu	normal→normal	引き→normal		……本編だと、黒羽さんと白瀬さんに、こんな夜は来なかったんだよね
+TK-2	TK-2-2	kyuko	happy→happy	引き→normal		ソ・ラ・シ・ドって、もう名前そのままじゃん笑 宝、ソラシドの中にあるんじゃね？
+TK-2	TK-2-3	sorashido	troubled→troubled	引き→normal		自分の中には、何もしまっていません。……たぶん
+TK-2	TK-2-4	watson	normal→normal	引き→normal		念のため、ソラシドさんのポケットの中身を読み上げます。ハンカチ、のどあめ、ペンが2本
+TK-2	TK-2-5	sorashido	troubled→troubled	引き→normal		読み上げなくて、いいです
+TK-2	TK-2-6	atsu	happy→happy	引き→normal		でもさ、ソラシドって、音が上がっていく並びだよね。『のぼって』って、そういうことじゃない？笑
+TK-2	TK-2-7	kiki	normal→normal	引き→normal		のぼる物……。この家で、のぼる物といったら……
+TK-2b	TK-2b-4	sorashido	angry→excited	ふだん→normal	決め台詞で怒りなし	……真実はいつもひとつ! ワトソンくんの中にも、宝はありません
+TK-5	TK-5-5	kiki	normal→normal	引き→normal		『さいごの音で、おやすみ。宝は、そのあとに』……って書いてありまつ
+TK-5	TK-5-6	dra	excited→excited	引き→normal		おで、分かったぞ！ 宝は、おやすみの前に食べる、夜のおやつだ！ 台所の棚の一番上だ！
+TK-5	TK-5-7	sorashido	normal→normal	引き→normal		……ドラさん、自分たちは、いま、オルゴールの前にいます
+OUT-TK	OUT-TK-2	dra	happy→happy	引き→normal		ゲームの中のおで、クッキーのほう選ばれても、ちゃんと幸せそうだった。えへへ
+OUT-TK	OUT-TK-3	mochimaru	normal→normal	引き→normal		……ゲームの中のぼく、クッキーを焼き直してて、えらかったっちー
+OUT-TK	OUT-TK-4	sorashido	troubled→troubled	引き→normal		……ゲームの中で、自分の名前が暗号になっていたのは、少し恥ずかしかったです
+OUT-TK	OUT-TK-5	kiki	happy→happy	引き→normal		でも、ソ・ラ・シ・ドって、のぼっていく音で、明るくていい名前でつ
+OUT-TK	OUT-TK-6	kyuko	normal→normal	引き→normal		……本編だと、あのオルゴール、誰が巻いてたんだっけね
+OUT-TK	OUT-TK-7	atsu	normal→normal	引き→normal		……うん。本編を知ってると、あの宝の持ち主が誰なのか、ちょっとだけ分かっちゃうよね
+WP-1	WP-1-4	kiki	normal→normal	引き→normal		紅は名指しの夜、灰は終わってしまった夜、緑はおまけの夜、銀は、その先の夜と迷宮入りの夜……でつね。私、ぜんぶ数えてまちた
+WP-1	WP-1-5	sorashido	normal→normal	引き→normal		4本とも、本の同じ所に挟まっています。……最後の、まだ何も書かれていない頁です
+WP-1	WP-1-6	atsu	normal→normal	引き→normal		じゃあ、閉じてみよっか笑 {name}、いい？
+WP-2	WP-2-18	dra	happy→normal	ふだん→normal	不穏で明るい差分不可	おで、それまで、ケーキ食って待ってるんだ。えへへ
+WP-2	WP-2-19	atsu	happy→normal	ふだん→normal	不穏で明るい差分不可	……でも、ありがとうは、俺たちも言いたい。{name}、最後まで付き合ってくれて、ありがと笑
+YL-2	YL-2-3	mochimaru	normal→normal	引き→normal		おはようございますっちー。今日は12月19日っちー。朝ごはんは、かぼちゃのスープっちー
+YL-2	YL-2-4a	atsu	surprise→surprise	引き→normal		……19日？ 待って、それ、昨日も聞いた。……昨日も、かぼちゃのスープだった
+YL-2	YL-2-4s	sorashido	surprise→surprise	引き→normal		……19日、ですか。……昨日も、同じことを聞きました。スープも、同じです
+YL-2	YL-2-5	mochimaru	normal→normal	引き→normal		昨日は、カブのスープだったっちー。……寝ぼけてるっちー？
+YL-2	YL-2-7	kuroba	normal→normal	引き→normal		……何を見ている。時は金なりだ。用が無いなら、じろじろ見るな
+YL-2	YL-2-9	watson	normal→normal	引き→normal		……少し、おかしなことがあります。わたしの記録に、12月19日の夜が、2つあります。ひとつは、まだ来ていないはずの夜です
+YL-2	YL-2-10	watson	normal→normal	引き→normal		消してしまいましょうか
+YL-2	YL-2-11a	atsu	troubled→troubled	引き→normal		……消さないで。それ、たぶん、本当にあった夜だから
+YL-2	YL-2-11s	sorashido	troubled→troubled	引き→normal		……消さないでください。それは、たぶん、本当にあった夜です
+YL-4	YL-4-2a	atsu	normal→normal	ふだん→close	くり返しの告白	……きゅうこちゃん。変な話、してもいい？ 俺、この夜を、もう何回もやってる
+YL-5A	YL-5A-3c	kyuko	troubled→troubled	ふだん→far	暗がりへ去る一言	……ごめん。行かなきゃ
+OUT-YL	OUT-YL-3	sorashido	normal→normal	引き→normal		来ますよ。……記録、ちゃんと続いています
+OUT-YL	OUT-YL-4	kyuko	happy→happy	引き→normal		……ゲームの中の俺、時計のことばっかり見てたなぁ。ほい！ 今日のねじ巻き当番、誰かと代わってほしいよぉ
+OUT-YL	OUT-YL-5	atsu	normal→normal	引き→normal		何回やり直しても、本当の夜は、変わらなかったね。……だから、あの夜のことは、ちゃんと覚えておこう
