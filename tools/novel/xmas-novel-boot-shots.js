@@ -27,6 +27,7 @@ const SHOTS = [
   { name: 'boot-half-land', vp: 'land', ends: 28, perfect: 5, label: '横(結末28・鍵5)' },
   { name: 'boot-half-small', vp: 'small', ends: 28, perfect: 5, label: '横の小さい画面(結末28・鍵5)' },
   { name: 'ends-few-tall', vp: 'tall', ends: 6, perfect: 2, open: '[data-xmas-novel-endings]', label: '綴じた結末の中(いまの一覧・数はここで出す)' },
+  { name: 'read-menu-tall', vp: 'tall', ends: 6, perfect: 2, read: true, label: '読んでいる途中のメニュー(今の形)' },
   { name: 'rank-tall', vp: 'tall', ends: 6, perfect: 2, open: '[data-xmas-novel-ranking]', label: 'ほかの探偵たち(見出し)' },
 ];
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
@@ -55,7 +56,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_masu_migrated', true);
         put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
         put('mh_xmas_novel_v1', seed);
-      }, { cur: null, endings, endAt: Object.fromEntries(endings.map((e) => [e, '2026-12-03T12:15:00.000Z'])), first: firstOf(sh.perfect), snaps: sh.ends ? { C1: { scene: 'C1-1', idx: 0, flags: {}, clues: [], ans: {}, panel: {} } } : {} });
+      }, { cur: sh.read ? { scene: 'C1-1', idx: 2, flags: {}, clues: [], ans: {}, panel: {} } : null, endings, endAt: Object.fromEntries(endings.map((e) => [e, '2026-12-03T12:15:00.000Z'])), first: firstOf(sh.perfect), snaps: sh.ends ? { C1: { scene: 'C1-1', idx: 0, flags: {}, clues: [], ans: {}, panel: {} } } : {} });
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
@@ -64,6 +65,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
       await page.locator('[data-xmas-novel-title]').waitFor({ timeout: 8000 });
       if (sh.open) await page.locator(sh.open).click({ timeout: 8000 });
+      if (sh.read) { await page.locator('[data-xmas-novel-continue]').click({ timeout: 8000 }); await page.waitForTimeout(2500); await page.locator('[data-xmas-novel-menu]').click({ timeout: 8000 }); }
       await page.waitForTimeout(1800);
       const info = await page.evaluate(() => { const s = document.querySelector('[data-xmas-novel-spine]'); const k = document.querySelector('[data-xmas-novel-keys]'); return `背表紙 ${s ? s.getAttribute('data-xmas-novel-spine') : '-'}% / 鍵 ${k ? k.getAttribute('data-xmas-novel-keys') : '-'}`; });
       await page.screenshot({ path: path.join(OUT, `${sh.name}.jpg`), type: 'jpeg', quality: 82 });
