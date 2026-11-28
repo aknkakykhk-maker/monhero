@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9b837235e133d482
+// source-sha256: 078af792f248fc4a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -141274,6 +141274,10 @@ const XMAS_NOVEL_SCRIPT = {
   }]
 };
 const XMAS_NOVEL_CSS = `
+/* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
+   見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
+html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
+html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
 .mh-nv { position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
   font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
 .mh-nv-serif { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; }
@@ -144131,6 +144135,46 @@ const xmasNovelDateText = iso => {
   const p2 = n => String(n).padStart(2, '0');
   return `${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
 };
+const XMAS_NOVEL_WARM_MAX = 12;
+const XMAS_NOVEL_WARM_AHEAD = 8;
+const xmasNovelWarmed = new Map();
+const xmasNovelWarm = src => {
+  if (!src || typeof src !== 'string' || typeof Image === 'undefined') return;
+  const had = xmasNovelWarmed.get(src);
+  if (had) {
+    xmasNovelWarmed.delete(src);
+    xmasNovelWarmed.set(src, had);
+    return;
+  }
+  try {
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = src;
+    if (typeof im.decode === 'function') im.decode().catch(() => {});
+    xmasNovelWarmed.set(src, im);
+  } catch (e) {
+    return;
+  }
+  while (xmasNovelWarmed.size > XMAS_NOVEL_WARM_MAX) xmasNovelWarmed.delete(xmasNovelWarmed.keys().next().value);
+};
+const xmasNovelWarmList = (scene, idx, ahead = XMAS_NOVEL_WARM_AHEAD) => {
+  const out = [];
+  if (!scene || !Array.isArray(scene.rows)) return out;
+  const from = Math.max(0, Number(idx) || 0);
+  const add = src => {
+    if (src && !out.includes(src)) out.push(src);
+  };
+  for (let i = from; i < Math.min(scene.rows.length, from + ahead); i++) {
+    const r = scene.rows[i];
+    const bg = xmasNovelBgOf(xmasNovelSceneBgName(scene, i));
+    if (bg && bg.img) add(bg.img);
+    if (r && r.t === 'line' && r.w && r.n !== '？？？' && r.w !== 'watson') {
+      const f = xmasNovelFigureSrc(r.w, r.e);
+      if (f && f.src) add(f.src);
+    }
+  }
+  return out;
+};
 const XMAS_NOVEL_AUTO_MS = [0, 1800, 1000];
 const XmasNovelScreen = ({
   playerName: playerNameProp = '',
@@ -144829,6 +144873,31 @@ const XmasNovelScreen = ({
     const id = setTimeout(() => setShown(n => Math.min(text.length, n + (skip ? 99999 : 2))), skip ? 0 : 38);
     return () => clearTimeout(id);
   }, [typing, shown, text, skip]);
+  const warmScene = st && st.scene ? st.scene : null;
+  const warmIdx = st && st.cur ? st.cur.idx : 0;
+  useEffect(() => {
+    if (mode !== 'read' || !warmScene) return undefined;
+    const run = () => {
+      const list = xmasNovelWarmList(warmScene, warmIdx);
+      if (warmScene.rows && warmIdx + XMAS_NOVEL_WARM_AHEAD >= warmScene.rows.length) {
+        try {
+          const sv = saveRef.current || save;
+          const nx = xmasNovelNextScene(S, warmScene, xmasNovelCtx(S, st.cur, sv && sv.endings, sv && sv.read));
+          xmasNovelWarmList(nx, 0, 4).forEach(u => {
+            if (!list.includes(u)) list.push(u);
+          });
+        } catch (e) {}
+      }
+      list.forEach(xmasNovelWarm);
+    };
+    const idle = typeof window !== 'undefined' && window.requestIdleCallback;
+    const id = idle ? idle(run, {
+      timeout: 400
+    }) : setTimeout(run, 120);
+    return () => {
+      if (idle && window.cancelIdleCallback) window.cancelIdleCallback(id);else clearTimeout(id);
+    };
+  }, [mode, warmScene, warmIdx]);
   const rowKey = row ? row.id : '';
   const revealDark = !!(reveal && reveal.id === rowKey && reveal.stage === 'dark');
   useEffect(() => {
@@ -145749,12 +145818,18 @@ const openXmasNovel = (opts = {}) => {
     el,
     root
   };
+  try {
+    document.documentElement.classList.add('mh-nv-open');
+  } catch (e) {}
   xmasNovelPresence.open = true;
   xmasNovelPresence.touchedAt = Date.now();
   xmasNovelPresenceEmit();
   const done = () => {
     const h = xmasNovelHost;
     xmasNovelHost = null;
+    try {
+      document.documentElement.classList.remove('mh-nv-open');
+    } catch (e) {}
     TOUCH_EVENTS.forEach(t => {
       try {
         document.removeEventListener(t, touch, {
