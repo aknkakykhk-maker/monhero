@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ff91f49c43b1a010
+// generated-sha256: 4625b1c9780b1380
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -52585,8 +52585,8 @@ const HOME_V2_CSS = `
 .mh-home-v2 .mh-home-menu-bars{display:flex;flex-direction:column;gap:3px}
 .mh-home-v2 .mh-home-menu-bars i{display:block;width:20px;height:2.5px;border-radius:2px;background:#fce6ab}
 .mh-home-v2 .mh-home-menu-lb{font-size:11px;font-weight:900;line-height:1}
-.mh-home-v2 .mh-home-menu-btn em,.mh-home-v2 .mh-home-menu .mh-home-side-btn em{display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:2px solid #fff;background:#e11d48;color:#fff;font-size:11px;font-style:normal;font-weight:900;line-height:1;box-shadow:0 2px 6px #0008}
-.mh-home-v2 .mh-home-menu-btn em{position:absolute;top:-7px;right:-6px}
+.mh-home-v2 .mh-home-menu-btn em,.mh-home-v2 .mh-home-menu .mh-home-side-btn em{display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:999px;border:2px solid #fff;background:#e11d48;color:#fff;font-size:14px;font-style:normal;font-weight:900;line-height:1;box-shadow:0 2px 6px #0008}
+.mh-home-v2 .mh-home-menu-btn em{position:absolute;top:-9px;right:-8px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;font-size:14px;white-space:nowrap}
 .mh-home-v2 .mh-home-menu-shade{position:absolute;inset:0;z-index:28;border:0;background:#0006;cursor:default}
 .mh-home-v2 .mh-home-menu{position:absolute;z-index:29;right:8px;top:58px;display:flex;flex-direction:column;gap:6px;width:min(240px,calc(100% - 16px));padding:8px;border:1px solid var(--v2-line);border-radius:16px;background:#0d1f1cf7;box-shadow:0 10px 30px #000c}
 /* 閉じているときは目に見えない形(読み上げには残す)。メニューの中の「設定」「ミッション」などを、読み上げの利用者と検査がいつでも見つけられるように */
@@ -52610,7 +52610,7 @@ const HOME_V2_CSS = `
 .mh-home-v2 .mh-home-menu .mh-home-side-lb{flex:1;font-size:14px;font-weight:900;text-shadow:none}
 .mh-home-v2 .mh-home-menu .mh-home-side-btn em{position:static;margin-left:auto}
 /* 更新履歴の未読の数(r1126-074)は「99+」まで出るので、丸を字の幅に合わせて伸ばす */
-.mh-home-v2 .mh-home-menu .mh-home-side-btn em.mh-unread-badge{width:auto!important;height:20px!important;min-width:20px;padding:0 6px!important;border-radius:999px!important;font-size:11px!important;line-height:1!important;white-space:nowrap}
+.mh-home-v2 .mh-home-menu .mh-home-side-btn em.mh-unread-badge{width:auto!important;height:24px!important;min-width:24px;padding:0 7px!important;border-radius:999px!important;font-size:14px!important;line-height:1!important;white-space:nowrap}
 .mh-home-v2 .mh-home-settings .mh-home-side-ic{border-color:#cbd5e1aa;background:#1e293be8;color:#e2e8f0}
 .mh-home-v2 .mh-home-band{position:relative;z-index:6;margin:6px 8px 0}
 /* イベントの札(r1126-088)。追記1(社長「横幅もう少し小さく」): 前(312×80)より少し小さく 278×74。札の右の空きは裏クイックの札の置き場。
@@ -68706,6 +68706,8 @@ const XMAS_NOVEL_CAST = Object.freeze([
 // 話し手だけの人(パネルには出ない)
 const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
   { id: 'watson', name: 'ワトソンくん', kind: 'laptop' },
+  // 灰谷 … もしもの話「仮面のワルツ」の大人の客(絵なし)。影の立ち絵と名札で出す(名前だけの話し手だと文字の窓しか出なかった・r1126-115 追記7④)
+  { id: 'haitani', name: '灰谷', kind: 'shadow', tone: '#4a4038' },
 ]);
 const xmasNovelCastOf = (id) => XMAS_NOVEL_CAST.find((c) => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find((c) => c.id === id) || null;
 
@@ -71671,10 +71673,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"RW-1-2","t":"band","x":"真夜中のホール。柱時計の振り子の音と、残り火のはぜる音だけ。……その中に、低い音がひとつ混じった","k":"RW-1:RW-1-2"},
 {"id":"RW-1-3","t":"band","x":"♪……(古いピアノの、ゆっくりとしたワルツ。ピアノの前に、黒いコートの背中)","fx":["se"],"se":"music","k":"RW-1:RW-1-3"},
 {"id":"RW-1-4","t":"band","x":"振り向いた顔は、黒いサンタではなかった。白髪まじりの髪を無造作に後ろで束ねた、見知らぬ男。コートの肩に、まだ雪が残っていた","k":"RW-1:RW-1-4"},
-{"id":"RW-1-5","t":"line","n":"灰谷","x":"……起こしてしまいましたか。すみません。最終のバスが雪で途中で止まりまして。そこから歩いて、さっき、ここに","k":"RW-1:RW-1-5"},
-{"id":"RW-1-6","t":"line","n":"灰谷","x":"灰谷といいます。昔、ピアノを弾いていた者です。……ふもとの駅で、よく知っている人に似た人が、ここ行きのバスに乗るのを見かけまして。それで、つい","k":"RW-1:RW-1-6"},
+{"id":"RW-1-5","t":"line","w":"haitani","x":"……起こしてしまいましたか。すみません。最終のバスが雪で途中で止まりまして。そこから歩いて、さっき、ここに","k":"RW-1:RW-1-5"},
+{"id":"RW-1-6","t":"line","w":"haitani","x":"灰谷といいます。昔、ピアノを弾いていた者です。……ふもとの駅で、よく知っている人に似た人が、ここ行きのバスに乗るのを見かけまして。それで、つい","k":"RW-1:RW-1-6"},
 {"id":"RW-1-7","t":"band","x":"男は鍵盤から手を下ろすと、2階の廊下を一度だけ見上げた","k":"RW-1:RW-1-7"},
-{"id":"RW-1-8","t":"line","n":"灰谷","x":"このペンションに、白瀬という人が泊まっていませんか。……いえ。答えなくて、いいです","k":"RW-1:RW-1-8"}],"jumpOnly":true},
+{"id":"RW-1-8","t":"line","w":"haitani","x":"このペンションに、白瀬という人が泊まっていませんか。……いえ。答えなくて、いいです","k":"RW-1:RW-1-8"}],"jumpOnly":true},
 {"id":"RW-2","chapter":"END","title":"仮面の朝","cond":null,"bgm":"kaze_ga_soyogu","bg":"ペンションのホール","next":"RW-3","rows":[{"id":"RW-2-1","t":"band","x":"次の朝。ホールに、イチーカが箱を1つ抱えて現れた","k":"RW-2:RW-2-1"},
 {"id":"RW-2-2","t":"line","w":"ichika","x":"ふふっ。この吹雪では、今日はどなたも山を下りられそうにありませんね。……でしたら、今夜は、仮面舞踏会にしましょうね","k":"RW-2:RW-2-2"},
 {"id":"RW-2-3","t":"band","x":"箱の中には、古い仮面がいくつも入っていた。銀の縁どり、黒いレース、羽根飾り","k":"RW-2:RW-2-3"},
@@ -71682,15 +71684,15 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"RW-2-5","t":"line","w":"dra","x":"おで、ごちそうを運ぶ係がいいな。運びながら、ちょっと食う","e":"happy","k":"RW-2:RW-2-5"},
 {"id":"RW-2-6","t":"line","w":"mochimaru","x":"ドラさん、運ぶ係は、食べない係でもあるっちー","k":"RW-2:RW-2-6"},
 {"id":"RW-2-7","t":"line","w":"sorashido","x":"音楽は、どうしましょう。ワトソンくんに流してもらうこともできますが","e":"normal","k":"RW-2:RW-2-7"},
-{"id":"RW-2-8","t":"line","n":"灰谷","x":"……それなら、わたしが弾きましょう。今夜の一宿一飯のお礼に","k":"RW-2:RW-2-8"},
+{"id":"RW-2-8","t":"line","w":"haitani","x":"……それなら、わたしが弾きましょう。今夜の一宿一飯のお礼に","k":"RW-2:RW-2-8"},
 {"id":"RW-2-9","t":"band","x":"階段の途中で、白瀬が立ち止まっていた。手すりを握った指が、白くなっている","k":"RW-2:RW-2-9"},
 {"id":"RW-2-10","t":"line","w":"shirase","x":"……灰谷、さん","k":"RW-2:RW-2-10"},
-{"id":"RW-2-11","t":"line","n":"灰谷","x":"15年ぶりですね、白瀬さん。……相変わらず、目を伏せて話す","k":"RW-2:RW-2-11"},
+{"id":"RW-2-11","t":"line","w":"haitani","x":"15年ぶりですね、白瀬さん。……相変わらず、目を伏せて話す","k":"RW-2:RW-2-11"},
 {"id":"RW-2-12","t":"line","w":"shirase","x":"……ごめんなさい","k":"RW-2:RW-2-12"},
-{"id":"RW-2-13","t":"line","n":"灰谷","x":"その口ぐせも、相変わらずだ","k":"RW-2:RW-2-13"},
+{"id":"RW-2-13","t":"line","w":"haitani","x":"その口ぐせも、相変わらずだ","k":"RW-2:RW-2-13"},
 {"id":"RW-2-14","t":"band","x":"食堂の入り口で、黒羽が、懐中時計のふたを、ぱちんと閉じた","k":"RW-2:RW-2-14"},
 {"id":"RW-2-15","t":"line","w":"kuroba","x":"……伴奏屋が、何の用かね。時は金なり、だよ。きみの時間には、もう値がつかないと思っていたが","k":"RW-2:RW-2-15"},
-{"id":"RW-2-16","t":"line","n":"灰谷","x":"ええ。ですから、今夜はただで弾きます","k":"RW-2:RW-2-16"},
+{"id":"RW-2-16","t":"line","w":"haitani","x":"ええ。ですから、今夜はただで弾きます","k":"RW-2:RW-2-16"},
 {"id":"RW-2-17","t":"line","w":"kiki","x":"(小声で)……空気が、ぴりぴりしてまつ","e":"troubled","k":"RW-2:RW-2-17"},
 {"id":"RW-2-18","t":"line","w":"atsu","x":"(小声で)知り合い、みたいだね。……3人とも","e":"normal","k":"RW-2:RW-2-18"}],"frame":"far"},
 {"id":"RW-3","chapter":"END","title":"二人の昔","cond":null,"bgm":"melo_sad_song_short","bg":"食堂","next":"RW-4","rows":[{"id":"RW-3-1","t":"band","x":"夕方。食堂の窓辺で、白瀬が仮面を膝にのせて、雪を見ていた。給仕の練習をしていたえるびんが、お茶を置く","k":"RW-3:RW-3-1"},
@@ -71719,10 +71721,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"RW-5a","chapter":"END","title":"交代","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"END-R1","rows":[{"id":"RW-5a-1","t":"band","x":"{name}が耳打ちすると、灰谷の指が、最後の和音の上で止まった。少しのあいだ鍵盤を見つめてから、灰谷は立ち上がった。ピアノの前に、ソラシドが座る","k":"RW-5a:RW-5a-1"},
 {"id":"RW-5a-2","t":"line","w":"sorashido","x":"……ワトソンくん、楽譜を。三拍子でお願いします","e":"normal","k":"RW-5a:RW-5a-2"},
 {"id":"RW-5a-3","t":"line","w":"watson","x":"はい。……ゆっくりめに、しておきます","k":"RW-5a:RW-5a-3"},
-{"id":"RW-5a-4","t":"line","n":"灰谷","x":"黒羽さん。次の曲は、わたしに譲っていただけますか","k":"RW-5a:RW-5a-4"},
+{"id":"RW-5a-4","t":"line","w":"haitani","x":"黒羽さん。次の曲は、わたしに譲っていただけますか","k":"RW-5a:RW-5a-4"},
 {"id":"RW-5a-5","t":"line","w":"kuroba","x":"……ふん。伴奏屋が、表に出てくるとはな","k":"RW-5a:RW-5a-5"},
 {"id":"RW-5a-6","t":"band","x":"灰谷は、手袋をしていない手を差し出した。鍵盤の形にくせのついた、長い指だった。白瀬は、その手と灰谷の顔を、何度も見比べた","k":"RW-5a:RW-5a-6"},
-{"id":"RW-5a-7","t":"line","n":"灰谷","x":"あの頃、言いそびれたことがあります。……今夜は仮面をしているので、言えそうです","k":"RW-5a:RW-5a-7"},
+{"id":"RW-5a-7","t":"line","w":"haitani","x":"あの頃、言いそびれたことがあります。……今夜は仮面をしているので、言えそうです","k":"RW-5a:RW-5a-7"},
 {"id":"RW-5a-8","t":"line","w":"shirase","x":"……仮面を外してから、聞かせてください","k":"RW-5a:RW-5a-8"},
 {"id":"RW-5a-9","t":"band","x":"二人は、ホールの真ん中で、ゆっくりと回り始めた。誰も、そのあいだに割って入らなかった","k":"RW-5a:RW-5a-9"},
 {"id":"RW-5a-10","t":"band","x":"黒羽は懐中時計のふたを開けて、二人が回り終えるまで、閉じなかった","k":"RW-5a:RW-5a-10"}],"jumpOnly":true},
@@ -71795,8 +71797,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"TK-3-7","t":"line","w":"erubin","x":"浮いてるっていうより、外せるようにしてあるみたい。……ほら、ふちに小さな切れこみ","e":"normal","k":"TK-3:TK-3-7"},
 {"id":"TK-3-8","t":"band","x":"板を持ち上げると、段の中は空っぽの箱のようになっていて、白い封筒が1通、ほこりをかぶって眠っていた","k":"TK-3:TK-3-8"},
 {"id":"TK-3-9","t":"band","x":"封筒の中のカードには、鍵の絵と、短い文。『つぎは、おやすみの歌が聞こえるへや。かぎは、おへやのかぎをもっている人に、きいてね』","k":"TK-3:TK-3-9"},
-{"id":"TK-3-10","t":"line","w":"myua","x":"『おやすみの歌が聞こえるへや』……って、どこ？","e":"normal","k":"TK-3:TK-3-10"},
-{"id":"TK-3-11","t":"line","w":"atsu","x":"『おへやのかぎをもっている人』。……今、あの部屋の鍵を持ってるのって、1人しかいないよね","e":"normal","k":"TK-3:TK-3-11"}]},
+{"id":"TK-3-10","t":"line","w":"myua","x":"……『おやすみの歌が聞こえるへや』って、どこ？","e":"normal","k":"TK-3:TK-3-10"},
+{"id":"TK-3-11","t":"line","w":"atsu","x":"……『おへやのかぎをもっている人』。今、あの部屋の鍵を持ってるのって、1人しかいないよね","e":"normal","k":"TK-3:TK-3-11"}]},
 {"id":"TK-4","chapter":"END","title":"オーナーの鍵","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"TK-5","rows":[{"id":"TK-4-1","t":"band","x":"カードを見せると、イチーカは、しばらく黙っていた。暖炉の火が、ぱちりと鳴る","k":"TK-4:TK-4-1"},
 {"id":"TK-4-2","t":"line","w":"ichika","x":"……2階の、いちばん奥の部屋ですね。ずっと、閉めておいた部屋です","k":"TK-4:TK-4-2"},
 {"id":"TK-4-3","t":"line","w":"momosuke","x":"開けたら、いけない部屋……？","e":"troubled","k":"TK-4:TK-4-3"},
@@ -74813,6 +74815,13 @@ const XMAS_NOVEL_MAP_LANES = [
   { id: 'late', name: '当てられなかった道', chapters: ['C10', 'C11'] },
   { id: 'true', name: '真相への道', chapters: ['C8', 'C9'] },
 ];
+// 編の名前(台本の arcs/*.md の見出し)。入口の場面ID → 名前。無い編は入口の場面の題で出す
+const XMAS_NOVEL_MAP_ARC_NAMES = Object.freeze({
+  'RW-1': '仮面のワルツ', 'HJ-1': '十三番目の客', 'TK-1': '壁の中の宝の地図', 'YL-1': '鳴りやまない鐘', 'WP-1': '次の頁',
+  'PD-1': 'ドラの編「何も見てない」', 'PM-1': 'みゅあの編「編みかけの夜」', 'PK-1': 'ききの編「見張りのノート」',
+  'PE-1': 'えるびんの編「写真の影」', 'PO-1': 'ももすけの編「窓の外の影」', 'PQ-1': 'きゅうこの編「十三分」',
+  'IF1-1': 'もしもの道「離れない」', 'IF3-1': 'もしもの道「13分」', // 第4弾(r1126-108)。過去編から入る IF2 は過去編の道に出る
+});
 let xmasNovelMapModelCache = null;
 // 台本から、章ごとの分かれ道とその先のエンドを並べる(台本が同じなら作り直さない)
 const xmasNovelMapModel = (script) => {
@@ -74827,6 +74836,8 @@ const xmasNovelMapModel = (script) => {
     (q.options || []).forEach((o) => { if (o && o.to) tos.push(o.to); });
     Object.values(q.route || {}).forEach((t) => { if (typeof t === 'string') tos.push(t); });
     const out = [];
+    // 派で入れ替わる場面(C7-4a / C7-4b のように条件ちがいで同じ名前の物)の先も見る(ソラシド派の END-M5 が出ていなかった・r1126-115 追記7④)
+    [...tos].forEach((to) => { const base = xmasNovelSceneBase(to); scenes.forEach((x) => { if (x.id !== to && xmasNovelSceneBase(x.id) === base && !tos.includes(x.id)) tos.push(x.id); }); });
     tos.forEach((to) => {
       const sc = xmasNovelSceneById(script, to);
       if (!sc || (sc.chapter !== chId && laneChapters.has(sc.chapter))) return; // ほかの章へ続く道(真相・後半)は、地図の道で見せる。強制バッド・おまけ(章 END)は札で
@@ -74844,7 +74855,34 @@ const xmasNovelMapModel = (script) => {
     }));
     chapters[ch.id] = { ch, scenes: scs.map((s) => s.id), keys: new Set(scs.flatMap((s) => (s.rows || []).filter((r) => r && r.k).map((r) => r.k))), nodes };
   });
-  const model = { chapters, order, endInfo, endTotal: Object.keys(endInfo).length };
+  // もしもの話・助手の視点の編(r1126-115)。台本では章「エンディング」の中にあり、上の道には出ないので、本筋の問いから入る所ごとに1つの編として並べる(r1126-115 追記7④)。
+  //   入口 = 本筋(地図の道)の問いの選択肢が飛ぶ「エンディング」の章の場面。その先に問いがあるか、もしもの話・視点の編のエンドがある物だけ(強制バッド・おまけは今までどおり札で)
+  const arcs = [];
+  const endNodes = (chapters.END && chapters.END.nodes) || [];
+  XMAS_NOVEL_MAP_LANES.forEach((lane) => lane.chapters.forEach((chId) => ((chapters[chId] && chapters[chId].nodes) || []).forEach((n) => {
+    (n.q.options || []).forEach((o) => {
+      const first = o && o.to ? xmasNovelSceneById(script, o.to) : null;
+      if (!first || first.chapter !== 'END' || arcs.some((x) => x.id === first.id)) return;
+      const seen = new Set(); const todo = [first.id]; const ends = [];
+      while (todo.length && seen.size < 200) {
+        const sc = xmasNovelSceneById(script, todo.shift());
+        if (!sc || sc.chapter !== 'END' || seen.has(sc.id)) continue;
+        seen.add(sc.id);
+        if (sc.ending && sc.ending.id) { if (!ends.includes(sc.ending.id)) ends.push(sc.ending.id); continue; }
+        if (typeof sc.next === 'string') todo.push(sc.next);
+        (sc.rows || []).forEach((r) => { if (r && r.t === 'q') { (r.options || []).forEach((x) => { if (x && x.to) todo.push(x.to); }); Object.values(r.route || {}).forEach((t) => { if (typeof t === 'string') todo.push(t); }); } });
+      }
+      const nodes = endNodes.filter((x) => seen.has(x.scene));
+      if (!nodes.length && !ends.some((e) => endInfo[e] && (endInfo[e].kind === 'ifroute' || endInfo[e].kind === 'pov'))) return;
+      const inNodes = new Set(nodes.flatMap((x) => x.ends));
+      arcs.push({ id: first.id, from: n.id, fromCh: chId, title: XMAS_NOVEL_MAP_ARC_NAMES[first.id] || first.title || '', scenes: [...seen],
+        keys: new Set([...seen].flatMap((id) => ((xmasNovelSceneById(script, id) || {}).rows || []).filter((r) => r && r.k).map((r) => r.k))),
+        nodes, ends: ends.filter((e) => !inNodes.has(e)) });
+    });
+  })));
+  // 編の段に札を出すエンドは、入口の問いの札からは外す(同じ札を2回出さない)
+  const arcEnds = new Set(arcs.flatMap((x) => x.ends));
+  const model = { chapters, order, endInfo, endTotal: Object.keys(endInfo).length, arcs, arcEnds };
   xmasNovelMapModelCache = { script, model };
   return model;
 };
@@ -74859,7 +74897,8 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
   const endings = (save && save.endings) || [];
   const at = (route && route.at) || {};
   const keyOf = (id) => `${id}|${id === 'A1' ? 0 : side}`;
-  const nodeLit = (n) => !!at[keyOf(n.id)] || (!!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side));
+  const arcNode = (n) => model.arcs.some((x) => x.nodes.includes(n)); // 編の中の問いは、どちらの派で読んでも明るく
+  const nodeLit = (n) => !!at[keyOf(n.id)] || (!!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side || arcNode(n)));
   const chEntered = (c) => [...c.keys].some((k) => read.has(k));
   const chLit = (c) => {
     if (!c || !chEntered(c)) return false;
@@ -74918,7 +74957,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
         <div className="mh-nvm-lab">{lit ? xmasNovelWrap(q.label || '分かれ道') : '？？？'}{sub ? <small>{sub}</small> : null}</div>
         {isNow && <span className="mh-nvm-now" data-xmas-novel-map-now>いまここ</span>}
         {canRedo && !isNow && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-redo={n.id} aria-label="ここから読み直す" onClick={() => setPick(n)}>↺</button>}
-        {n.ends.length > 0 && <div className="mh-nvm-ends-list">{n.ends.map(endCard)}</div>}
+        {n.ends.some((e) => !model.arcEnds.has(e)) && <div className="mh-nvm-ends-list">{n.ends.filter((e) => !model.arcEnds.has(e)).map(endCard)}</div>}
       </div>
     );
   };
@@ -74954,6 +74993,19 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
           </div>
         )}
         {past && pastOpen && model.chapters[past.id] && model.chapters[past.id].nodes.map(nodeItem)}
+        {model.arcs.length > 0 && <div className="mh-nvm-lane" data-if="" data-xmas-novel-map-lane="arcs" data-dark={pastOpen ? undefined : ''}>{pastOpen ? 'もしもの話と視点の編' : '？？？へ続く道'}</div>}
+        {model.arcs.map((arc) => {
+          const lit = [...arc.keys].some((k) => read.has(k));
+          const fromCh = model.chapters[arc.fromCh];
+          return [
+            <div key={`arc-${arc.id}`} className="mh-nvm-it mh-nvm-chap" data-xmas-novel-map-arc={arc.id} data-dark={lit ? undefined : ''}>
+              <div className="mh-nvm-door">{lit ? '編' : '🔒'}</div>
+              <div className="mh-nvm-cname">{lit ? xmasNovelWrap(arc.title) : '？？？'}{lit && fromCh ? <small className="block text-[10.5px] font-semibold text-slate-400">{xmasNovelWrap(`${xmasNovelChapterLabel(fromCh.ch)}から`)}</small> : null}</div>
+              {arc.ends.length > 0 && <div className="mh-nvm-ends-list">{arc.ends.map(endCard)}</div>}
+            </div>,
+            ...arc.nodes.map(nodeItem),
+          ];
+        })}
         <div className="mh-nvm-foot">明るい所は読んだ所。↺ を押すと、その分かれ道の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。</div>
       </div>
       {pick && pickedSnap && (
@@ -168440,7 +168492,7 @@ const createAnimationStyle = () => {
     .mh-home-gift .mh-home-side-ic{border-color:#67e8f9aa;background:#083344e8;color:#cffafe}
     .mh-home-mission .mh-home-side-ic{border-color:#fbbf24aa;background:#422006e8;color:#fef3c7}
     .mh-home-side-lb{font-size:8.5px;font-weight:900;text-shadow:0 1px 3px #000}
-    .mh-home-side-btn em{position:absolute;top:-3px;right:1px;display:flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-style:normal;font-size:9px;font-weight:900;box-shadow:0 1px 4px #0008}
+    .mh-home-side-btn em{position:absolute;top:-6px;right:-5px;display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:999px;border:2px solid #fff;background:#ef4444;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 1px 4px #0008}
     .mh-home-scene .mh-home-side-stack .mh-tod-clock{position:static}
     @media(max-width:380px){.mh-home-dock-card .mh-home-dock-name{font-size:8.5px}.mh-home-dock-card .mh-home-dock-txt{height:calc(8.5px*1.15 + 1px + 9px*1.1)}}
     @media(max-width:350px){.mh-home-dock{gap:5px;padding:5px 6px 7px}.mh-home-dock-row{gap:5px}.mh-home-dock-card .mh-home-dock-name{font-size:7.5px}.mh-home-dock-card .mh-home-dock-txt{height:calc(7.5px*1.15 + 1px + 9px*1.1)}.mh-home-side-ic{width:43px;height:43px}}

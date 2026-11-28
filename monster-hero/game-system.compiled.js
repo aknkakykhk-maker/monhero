@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e19f3f457942d6d2
+// source-sha256: 2509cb5f2f91d3c0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -88394,8 +88394,8 @@ const HOME_V2_CSS = `
 .mh-home-v2 .mh-home-menu-bars{display:flex;flex-direction:column;gap:3px}
 .mh-home-v2 .mh-home-menu-bars i{display:block;width:20px;height:2.5px;border-radius:2px;background:#fce6ab}
 .mh-home-v2 .mh-home-menu-lb{font-size:11px;font-weight:900;line-height:1}
-.mh-home-v2 .mh-home-menu-btn em,.mh-home-v2 .mh-home-menu .mh-home-side-btn em{display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:2px solid #fff;background:#e11d48;color:#fff;font-size:11px;font-style:normal;font-weight:900;line-height:1;box-shadow:0 2px 6px #0008}
-.mh-home-v2 .mh-home-menu-btn em{position:absolute;top:-7px;right:-6px}
+.mh-home-v2 .mh-home-menu-btn em,.mh-home-v2 .mh-home-menu .mh-home-side-btn em{display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:999px;border:2px solid #fff;background:#e11d48;color:#fff;font-size:14px;font-style:normal;font-weight:900;line-height:1;box-shadow:0 2px 6px #0008}
+.mh-home-v2 .mh-home-menu-btn em{position:absolute;top:-9px;right:-8px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;font-size:14px;white-space:nowrap}
 .mh-home-v2 .mh-home-menu-shade{position:absolute;inset:0;z-index:28;border:0;background:#0006;cursor:default}
 .mh-home-v2 .mh-home-menu{position:absolute;z-index:29;right:8px;top:58px;display:flex;flex-direction:column;gap:6px;width:min(240px,calc(100% - 16px));padding:8px;border:1px solid var(--v2-line);border-radius:16px;background:#0d1f1cf7;box-shadow:0 10px 30px #000c}
 /* 閉じているときは目に見えない形(読み上げには残す)。メニューの中の「設定」「ミッション」などを、読み上げの利用者と検査がいつでも見つけられるように */
@@ -88419,7 +88419,7 @@ const HOME_V2_CSS = `
 .mh-home-v2 .mh-home-menu .mh-home-side-lb{flex:1;font-size:14px;font-weight:900;text-shadow:none}
 .mh-home-v2 .mh-home-menu .mh-home-side-btn em{position:static;margin-left:auto}
 /* 更新履歴の未読の数(r1126-074)は「99+」まで出るので、丸を字の幅に合わせて伸ばす */
-.mh-home-v2 .mh-home-menu .mh-home-side-btn em.mh-unread-badge{width:auto!important;height:20px!important;min-width:20px;padding:0 6px!important;border-radius:999px!important;font-size:11px!important;line-height:1!important;white-space:nowrap}
+.mh-home-v2 .mh-home-menu .mh-home-side-btn em.mh-unread-badge{width:auto!important;height:24px!important;min-width:24px;padding:0 7px!important;border-radius:999px!important;font-size:14px!important;line-height:1!important;white-space:nowrap}
 .mh-home-v2 .mh-home-settings .mh-home-side-ic{border-color:#cbd5e1aa;background:#1e293be8;color:#e2e8f0}
 .mh-home-v2 .mh-home-band{position:relative;z-index:6;margin:6px 8px 0}
 /* イベントの札(r1126-088)。追記1(社長「横幅もう少し小さく」): 前(312×80)より少し小さく 278×74。札の右の空きは裏クイックの札の置き場。
@@ -116023,6 +116023,11 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([{
   id: 'watson',
   name: 'ワトソンくん',
   kind: 'laptop'
+}, {
+  id: 'haitani',
+  name: '灰谷',
+  kind: 'shadow',
+  tone: '#4a4038'
 }]);
 const xmasNovelCastOf = id => XMAS_NOVEL_CAST.find(c => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find(c => c.id === id) || null;
 const XMAS_NOVEL_BOOKMARK_ACCUSE = ['END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-M6', 'END-M7', 'END-M8', 'END-M9', 'END-K1'];
@@ -138986,13 +138991,13 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-1-5",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "……起こしてしまいましたか。すみません。最終のバスが雪で途中で止まりまして。そこから歩いて、さっき、ここに",
       "k": "RW-1:RW-1-5"
     }, {
       "id": "RW-1-6",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "灰谷といいます。昔、ピアノを弾いていた者です。……ふもとの駅で、よく知っている人に似た人が、ここ行きのバスに乗るのを見かけまして。それで、つい",
       "k": "RW-1:RW-1-6"
     }, {
@@ -139003,7 +139008,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-1-8",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "このペンションに、白瀬という人が泊まっていませんか。……いえ。答えなくて、いいです",
       "k": "RW-1:RW-1-8"
     }],
@@ -139062,7 +139067,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-2-8",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "……それなら、わたしが弾きましょう。今夜の一宿一飯のお礼に",
       "k": "RW-2:RW-2-8"
     }, {
@@ -139079,7 +139084,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-2-11",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "15年ぶりですね、白瀬さん。……相変わらず、目を伏せて話す",
       "k": "RW-2:RW-2-11"
     }, {
@@ -139091,7 +139096,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-2-13",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "その口ぐせも、相変わらずだ",
       "k": "RW-2:RW-2-13"
     }, {
@@ -139108,7 +139113,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-2-16",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "ええ。ですから、今夜はただで弾きます",
       "k": "RW-2:RW-2-16"
     }, {
@@ -139332,7 +139337,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-5a-4",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "黒羽さん。次の曲は、わたしに譲っていただけますか",
       "k": "RW-5a:RW-5a-4"
     }, {
@@ -139349,7 +139354,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "RW-5a-7",
       "t": "line",
-      "n": "灰谷",
+      "w": "haitani",
       "x": "あの頃、言いそびれたことがあります。……今夜は仮面をしているので、言えそうです",
       "k": "RW-5a:RW-5a-7"
     }, {
@@ -139907,14 +139912,14 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "TK-3-10",
       "t": "line",
       "w": "myua",
-      "x": "『おやすみの歌が聞こえるへや』……って、どこ？",
+      "x": "……『おやすみの歌が聞こえるへや』って、どこ？",
       "e": "normal",
       "k": "TK-3:TK-3-10"
     }, {
       "id": "TK-3-11",
       "t": "line",
       "w": "atsu",
-      "x": "『おへやのかぎをもっている人』。……今、あの部屋の鍵を持ってるのって、1人しかいないよね",
+      "x": "……『おへやのかぎをもっている人』。今、あの部屋の鍵を持ってるのって、1人しかいないよね",
       "e": "normal",
       "k": "TK-3:TK-3-11"
     }]
@@ -146381,6 +146386,21 @@ const XMAS_NOVEL_MAP_LANES = [{
   name: '真相への道',
   chapters: ['C8', 'C9']
 }];
+const XMAS_NOVEL_MAP_ARC_NAMES = Object.freeze({
+  'RW-1': '仮面のワルツ',
+  'HJ-1': '十三番目の客',
+  'TK-1': '壁の中の宝の地図',
+  'YL-1': '鳴りやまない鐘',
+  'WP-1': '次の頁',
+  'PD-1': 'ドラの編「何も見てない」',
+  'PM-1': 'みゅあの編「編みかけの夜」',
+  'PK-1': 'ききの編「見張りのノート」',
+  'PE-1': 'えるびんの編「写真の影」',
+  'PO-1': 'ももすけの編「窓の外の影」',
+  'PQ-1': 'きゅうこの編「十三分」',
+  'IF1-1': 'もしもの道「離れない」',
+  'IF3-1': 'もしもの道「13分」'
+});
 let xmasNovelMapModelCache = null;
 const xmasNovelMapModel = script => {
   if (xmasNovelMapModelCache && xmasNovelMapModelCache.script === script) return xmasNovelMapModelCache.model;
@@ -146403,6 +146423,12 @@ const xmasNovelMapModel = script => {
       if (typeof t === 'string') tos.push(t);
     });
     const out = [];
+    [...tos].forEach(to => {
+      const base = xmasNovelSceneBase(to);
+      scenes.forEach(x => {
+        if (x.id !== to && xmasNovelSceneBase(x.id) === base && !tos.includes(x.id)) tos.push(x.id);
+      });
+    });
     tos.forEach(to => {
       const sc = xmasNovelSceneById(script, to);
       if (!sc || sc.chapter !== chId && laneChapters.has(sc.chapter)) return;
@@ -146432,11 +146458,58 @@ const xmasNovelMapModel = script => {
       nodes
     };
   });
+  const arcs = [];
+  const endNodes = chapters.END && chapters.END.nodes || [];
+  XMAS_NOVEL_MAP_LANES.forEach(lane => lane.chapters.forEach(chId => (chapters[chId] && chapters[chId].nodes || []).forEach(n => {
+    (n.q.options || []).forEach(o => {
+      const first = o && o.to ? xmasNovelSceneById(script, o.to) : null;
+      if (!first || first.chapter !== 'END' || arcs.some(x => x.id === first.id)) return;
+      const seen = new Set();
+      const todo = [first.id];
+      const ends = [];
+      while (todo.length && seen.size < 200) {
+        const sc = xmasNovelSceneById(script, todo.shift());
+        if (!sc || sc.chapter !== 'END' || seen.has(sc.id)) continue;
+        seen.add(sc.id);
+        if (sc.ending && sc.ending.id) {
+          if (!ends.includes(sc.ending.id)) ends.push(sc.ending.id);
+          continue;
+        }
+        if (typeof sc.next === 'string') todo.push(sc.next);
+        (sc.rows || []).forEach(r => {
+          if (r && r.t === 'q') {
+            (r.options || []).forEach(x => {
+              if (x && x.to) todo.push(x.to);
+            });
+            Object.values(r.route || {}).forEach(t => {
+              if (typeof t === 'string') todo.push(t);
+            });
+          }
+        });
+      }
+      const nodes = endNodes.filter(x => seen.has(x.scene));
+      if (!nodes.length && !ends.some(e => endInfo[e] && (endInfo[e].kind === 'ifroute' || endInfo[e].kind === 'pov'))) return;
+      const inNodes = new Set(nodes.flatMap(x => x.ends));
+      arcs.push({
+        id: first.id,
+        from: n.id,
+        fromCh: chId,
+        title: XMAS_NOVEL_MAP_ARC_NAMES[first.id] || first.title || '',
+        scenes: [...seen],
+        keys: new Set([...seen].flatMap(id => ((xmasNovelSceneById(script, id) || {}).rows || []).filter(r => r && r.k).map(r => r.k))),
+        nodes,
+        ends: ends.filter(e => !inNodes.has(e))
+      });
+    });
+  })));
+  const arcEnds = new Set(arcs.flatMap(x => x.ends));
   const model = {
     chapters,
     order,
     endInfo,
-    endTotal: Object.keys(endInfo).length
+    endTotal: Object.keys(endInfo).length,
+    arcs,
+    arcEnds
   };
   xmasNovelMapModelCache = {
     script,
@@ -146465,7 +146538,8 @@ const XmasNovelMap = ({
   const endings = save && save.endings || [];
   const at = route && route.at || {};
   const keyOf = id => `${id}|${id === 'A1' ? 0 : side}`;
-  const nodeLit = n => !!at[keyOf(n.id)] || !!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side);
+  const arcNode = n => model.arcs.some(x => x.nodes.includes(n));
+  const nodeLit = n => !!at[keyOf(n.id)] || !!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side || arcNode(n));
   const chEntered = c => [...c.keys].some(k => read.has(k));
   const chLit = c => {
     if (!c || !chEntered(c)) return false;
@@ -146548,9 +146622,9 @@ const XmasNovelMap = ({
       "data-xmas-novel-map-redo": n.id,
       "aria-label": "ここから読み直す",
       onClick: () => setPick(n)
-    }, "↺"), n.ends.length > 0 && React.createElement("div", {
+    }, "↺"), n.ends.some(e => !model.arcEnds.has(e)) && React.createElement("div", {
       className: "mh-nvm-ends-list"
-    }, n.ends.map(endCard)));
+    }, n.ends.filter(e => !model.arcEnds.has(e)).map(endCard)));
   };
   const laneLit = lane => lane.chapters.some(id => model.chapters[id] && chLit(model.chapters[id]));
   const past = xmasNovelChapters(script).find(c => c.past);
@@ -146613,7 +146687,29 @@ const XmasNovelMap = ({
     className: "mh-nvm-door"
   }, pastOpen ? xmasNovelChapterLabel(past) : '🔒'), React.createElement("div", {
     className: "mh-nvm-cname"
-  }, pastOpen ? past.title : '？？？')), past && pastOpen && model.chapters[past.id] && model.chapters[past.id].nodes.map(nodeItem), React.createElement("div", {
+  }, pastOpen ? past.title : '？？？')), past && pastOpen && model.chapters[past.id] && model.chapters[past.id].nodes.map(nodeItem), model.arcs.length > 0 && React.createElement("div", {
+    className: "mh-nvm-lane",
+    "data-if": "",
+    "data-xmas-novel-map-lane": "arcs",
+    "data-dark": pastOpen ? undefined : ''
+  }, pastOpen ? 'もしもの話と視点の編' : '？？？へ続く道'), model.arcs.map(arc => {
+    const lit = [...arc.keys].some(k => read.has(k));
+    const fromCh = model.chapters[arc.fromCh];
+    return [React.createElement("div", {
+      key: `arc-${arc.id}`,
+      className: "mh-nvm-it mh-nvm-chap",
+      "data-xmas-novel-map-arc": arc.id,
+      "data-dark": lit ? undefined : ''
+    }, React.createElement("div", {
+      className: "mh-nvm-door"
+    }, lit ? '編' : '🔒'), React.createElement("div", {
+      className: "mh-nvm-cname"
+    }, lit ? xmasNovelWrap(arc.title) : '？？？', lit && fromCh ? React.createElement("small", {
+      className: "block text-[10.5px] font-semibold text-slate-400"
+    }, xmasNovelWrap(`${xmasNovelChapterLabel(fromCh.ch)}から`)) : null), arc.ends.length > 0 && React.createElement("div", {
+      className: "mh-nvm-ends-list"
+    }, arc.ends.map(endCard))), ...arc.nodes.map(nodeItem)];
+  }), React.createElement("div", {
     className: "mh-nvm-foot"
   }, "明るい所は読んだ所。↺ を押すと、その分かれ道の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。")), pick && pickedSnap && React.createElement("div", {
     className: "mh-nvm-sheet",
@@ -315415,7 +315511,7 @@ const createAnimationStyle = () => {
     .mh-home-gift .mh-home-side-ic{border-color:#67e8f9aa;background:#083344e8;color:#cffafe}
     .mh-home-mission .mh-home-side-ic{border-color:#fbbf24aa;background:#422006e8;color:#fef3c7}
     .mh-home-side-lb{font-size:8.5px;font-weight:900;text-shadow:0 1px 3px #000}
-    .mh-home-side-btn em{position:absolute;top:-3px;right:1px;display:flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-style:normal;font-size:9px;font-weight:900;box-shadow:0 1px 4px #0008}
+    .mh-home-side-btn em{position:absolute;top:-6px;right:-5px;display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:999px;border:2px solid #fff;background:#ef4444;color:#fff;font-style:normal;font-size:14px;font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 1px 4px #0008}
     .mh-home-scene .mh-home-side-stack .mh-tod-clock{position:static}
     @media(max-width:380px){.mh-home-dock-card .mh-home-dock-name{font-size:8.5px}.mh-home-dock-card .mh-home-dock-txt{height:calc(8.5px*1.15 + 1px + 9px*1.1)}}
     @media(max-width:350px){.mh-home-dock{gap:5px;padding:5px 6px 7px}.mh-home-dock-row{gap:5px}.mh-home-dock-card .mh-home-dock-name{font-size:7.5px}.mh-home-dock-card .mh-home-dock-txt{height:calc(7.5px*1.15 + 1px + 9px*1.1)}.mh-home-side-ic{width:43px;height:43px}}
