@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d5800c497d6f5bfb
+// source-sha256: 539e2e812b3cf4b5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -116385,7 +116385,41 @@ const xmasNovelResolveScene = (script, id, ctx) => {
   if (first && (first.jumpOnly || xmasNovelCondOk(first.cond, ctx))) return first;
   const base = xmasNovelSceneBase(id);
   if (first && !scenes.some(s => s.id !== id && xmasNovelSceneBase(s.id) === base)) return first;
-  return scenes.find(s => xmasNovelSceneBase(s.id) === base && s.id !== id && xmasNovelCondOk(s.cond, ctx)) || null;
+  const sib = scenes.find(s => xmasNovelSceneBase(s.id) === base && s.id !== id && xmasNovelCondOk(s.cond, ctx));
+  if (sib) return sib;
+  if (first && xmasNovelDetFallback(first, ctx)) return first;
+  return null;
+};
+const XMAS_NOVEL_DETECTIVES = Object.freeze([{
+  v: 1,
+  w: 'myua',
+  name: 'みゅあ',
+  letter: 'm'
+}, {
+  v: 2,
+  w: 'kiki',
+  name: 'きき',
+  letter: 'k'
+}, {
+  v: 3,
+  w: 'erubin',
+  name: 'えるびん',
+  letter: 'e'
+}]);
+const xmasNovelDetectiveOf = cur => {
+  const v = cur && cur.flags && Number.isFinite(cur.flags.f_DET) ? cur.flags.f_DET : 0;
+  return XMAS_NOVEL_DETECTIVES.find(d => d.v === v) || null;
+};
+const xmasNovelCondUses = (cond, k) => !!(cond && Array.isArray(cond.any) && cond.any.some(g => g && Array.isArray(g.all) && g.all.some(a => a && a.k === k)));
+const xmasNovelDetFallback = (scene, ctx) => {
+  if (!scene || !xmasNovelCondUses(scene.cond, 'f_DET') || !ctx || !ctx.flags || !ctx.flags.f_DET) return false;
+  return xmasNovelCondOk(scene.cond, {
+    ...ctx,
+    flags: {
+      ...ctx.flags,
+      f_DET: 0
+    }
+  });
 };
 const xmasNovelNextScene = (script, scene, ctx) => {
   const scenes = xmasNovelScenes(script);
@@ -116406,6 +116440,10 @@ const xmasNovelNextScene = (script, scene, ctx) => {
     if (s.jumpOnly) continue;
     if (xmasNovelSceneBase(s.id) === base && s.id !== scene.id) continue;
     if (xmasNovelCondOk(s.cond, ctx)) return s;
+    if (xmasNovelCondUses(s.cond, 'f_DET')) {
+      const v = xmasNovelResolveScene(script, s.id, ctx);
+      if (v) return v;
+    }
   }
   return toEnding();
 };
@@ -116605,7 +116643,12 @@ const xmasNovelStep = (script, cur, seen) => xmasNovelSettle(script, {
   ...cur,
   idx: (Number(cur.idx) || 0) + 1
 }, seen);
-const xmasNovelPickReplies = (q, key) => q.replies && Array.isArray(q.replies[key]) ? q.replies[key] : [];
+const xmasNovelPickReplies = (q, key, ctx) => {
+  const list = q.replies && Array.isArray(q.replies[key]) ? q.replies[key] : [];
+  if (!list.some(r => r && r.c)) return list;
+  const alt = ctx ? list.filter(r => r && r.c && xmasNovelCondOk(r.c, ctx)) : [];
+  return alt.length ? alt : list.filter(r => !(r && r.c));
+};
 const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
   if (!q || q.t !== 'q') return {
     cur,
@@ -116613,6 +116656,7 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
     replies: [],
     then: 'next'
   };
+  const rc = xmasNovelCtx(script, cur, endings, read);
   const was = cur.ans && cur.ans[q.id] || null;
   const tries = (was ? was.t : 0) + 1;
   if (q.once) {
@@ -116637,7 +116681,7 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
       ...(cur.flags || {}),
       [`f_${q.id}`]: pick + 1
     };
-    const replies = ok && xmasNovelPickReplies(q, 'ok').length ? xmasNovelPickReplies(q, 'ok') : xmasNovelPickReplies(q, q.kind === 'action' ? String(pick + 1) : String(pick));
+    const replies = ok && xmasNovelPickReplies(q, 'ok', rc).length ? xmasNovelPickReplies(q, 'ok', rc) : xmasNovelPickReplies(q, q.kind === 'action' ? String(pick + 1) : String(pick), rc);
     const rto = xmasNovelRepliesTo(replies);
     return {
       cur: next,
@@ -116675,7 +116719,7 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
         }
       }
     };
-    const replies = xmasNovelPickReplies(q, String(opt.i + 1));
+    const replies = xmasNovelPickReplies(q, String(opt.i + 1), xmasNovelCtx(script, next, endings, read));
     const lastTo = xmasNovelRepliesTo(replies);
     return {
       cur: next,
@@ -116714,7 +116758,7 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
     }
   };
   if (ok) {
-    const replies = xmasNovelPickReplies(q, 'ok').length ? xmasNovelPickReplies(q, 'ok') : xmasNovelPickReplies(q, String(pick));
+    const replies = xmasNovelPickReplies(q, 'ok', rc).length ? xmasNovelPickReplies(q, 'ok', rc) : xmasNovelPickReplies(q, String(pick), rc);
     const to = xmasNovelRepliesTo(replies);
     return {
       cur: next,
@@ -116726,8 +116770,8 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
     };
   }
   if (q.pass && q.kind === 'present') {
-    const okRows = xmasNovelPickReplies(q, 'ok');
-    const why = Array.isArray(q.near) && q.near.includes(pick) && xmasNovelPickReplies(q, 'near').length ? xmasNovelPickReplies(q, 'near') : xmasNovelPickReplies(q, 'x1');
+    const okRows = xmasNovelPickReplies(q, 'ok', rc);
+    const why = Array.isArray(q.near) && q.near.includes(pick) && xmasNovelPickReplies(q, 'near', rc).length ? xmasNovelPickReplies(q, 'near', rc) : xmasNovelPickReplies(q, 'x1', rc);
     const by = okRows[0] && okRows[0].w ? xmasNovelCastOf(okRows[0].w) : null;
     const clue = answers[0] || '';
     const band = clue ? [{
@@ -116760,11 +116804,11 @@ const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
       } : 'next'
     };
   }
-  const personal = q.kind === 'person' ? xmasNovelPickReplies(q, String(pick)) : [];
-  const near = q.kind === 'present' && Array.isArray(q.near) && q.near.includes(pick) ? xmasNovelPickReplies(q, 'near') : [];
+  const personal = q.kind === 'person' ? xmasNovelPickReplies(q, String(pick), rc) : [];
+  const near = q.kind === 'present' && Array.isArray(q.near) && q.near.includes(pick) ? xmasNovelPickReplies(q, 'near', rc) : [];
   const n = Math.min(3, Math.max(1, wrongs));
   let counted = [];
-  for (let k = n; k >= 1 && !counted.length; k -= 1) counted = xmasNovelPickReplies(q, `x${k}`);
+  for (let k = n; k >= 1 && !counted.length; k -= 1) counted = xmasNovelPickReplies(q, `x${k}`, rc);
   const replies = personal.length ? personal : near.length ? near : counted;
   const to = xmasNovelRepliesTo(replies);
   return {
@@ -116969,6 +117013,10 @@ const XMAS_NOVEL_ENDING_KINDS = Object.freeze({
   pov: {
     label: '視点の編',
     tone: '#b6c98f'
+  },
+  detective: {
+    label: '助手の解決',
+    tone: '#f0c4a0'
   }
 });
 const XMAS_NOVEL_ROUTE_KEY = 'mh_xmas_novel_route_v1';
@@ -118080,12 +118128,27 @@ const XMAS_NOVEL_SCRIPT = {
         "to": "WP-1",
         "x": "4本のリボンを挟んで、本を閉じてみる"
       }, {
+        "set": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 1
+        }],
         "to": "C1-JM1",
         "x": "みゅあ(人の話を聞いて回る)"
       }, {
+        "set": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 2
+        }],
         "to": "C1-JK1",
         "x": "きき(数えて、書きとめる)"
       }, {
+        "set": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 3
+        }],
         "to": "C1-JE1",
         "x": "えるびん(うしろから、みんなを見る)"
       }],
@@ -122230,7 +122293,15 @@ const XMAS_NOVEL_SCRIPT = {
     "id": "C7-1",
     "chapter": "C7",
     "title": "名探偵の推理",
-    "cond": null,
+    "cond": {
+      "any": [{
+        "all": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 0
+        }]
+      }]
+    },
     "bgm": "melo_kiss_mystery",
     "bg": "ペンションのホール",
     "next": "C7-2",
@@ -124753,7 +124824,15 @@ const XMAS_NOVEL_SCRIPT = {
     "id": "C8-1",
     "chapter": "C8",
     "title": "ひとつずつ",
-    "cond": null,
+    "cond": {
+      "any": [{
+        "all": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 0
+        }]
+      }]
+    },
     "bgm": "melo_kiss_mystery",
     "bg": "ペンションのホール",
     "next": "C8-2",
@@ -125279,7 +125358,15 @@ const XMAS_NOVEL_SCRIPT = {
     "id": "C8-2",
     "chapter": "C8",
     "title": "屋根裏",
-    "cond": null,
+    "cond": {
+      "any": [{
+        "all": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 0
+        }]
+      }]
+    },
     "bgm": "melo_dullahan_clockwork",
     "bg": "屋根裏",
     "next": "C8-3",
@@ -125728,7 +125815,15 @@ const XMAS_NOVEL_SCRIPT = {
     "id": "C9-2",
     "chapter": "C9",
     "title": "子守歌",
-    "cond": null,
+    "cond": {
+      "any": [{
+        "all": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 0
+        }]
+      }]
+    },
     "bgm": "close_to_your_heart_alt",
     "bg": "夜の裏口(吹雪",
     "next": "END-G",
@@ -147094,7 +147189,7 @@ const xmasNovelRankMine = async () => {
   });
   return r && r.ok ? r : null;
 };
-const XMAS_NOVEL_RANK_KIND_ORDER = ['good', 'truebad', 'normal', 'another', 'bad', 'forced', 'accuse', 'unsolved', 'pov', 'ifroute', 'omake'];
+const XMAS_NOVEL_RANK_KIND_ORDER = ['good', 'detective', 'truebad', 'normal', 'another', 'bad', 'forced', 'accuse', 'unsolved', 'pov', 'ifroute', 'omake'];
 const XmasNovelRankDots = ({
   list,
   kinds,

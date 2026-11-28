@@ -47,6 +47,8 @@ const ENDING_KIND = { G: 'good', N: 'normal', B: 'bad', A: 'another', X: 'forced
 const ENDING_KIND_ID = { 'END-G2': 'truebad' }; // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
 // もしもの話(r1126-115): 別ジャンルの話は ifroute、助手の視点の編は pov。id の頭文字は if-routes-r1126-115/README.md の割り振り表で決める
 Object.assign(ENDING_KIND, { I: 'ifroute', R: 'ifroute', H: 'ifroute', T: 'ifroute', W: 'ifroute', Y: 'ifroute', PD: 'pov', PM: 'pov', PK: 'pov', PE: 'pov', PO: 'pov', PQ: 'pov' });
+// 助手が推理を引っ張る道(r1126-115 追記19): みゅあ DM・きき DK・えるびん DE。割り振りは docs/progress/event-xmas-2026/detective-routes/ALLOCATION.md
+Object.assign(ENDING_KIND, { DM: 'detective', DK: 'detective', DE: 'detective' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
@@ -409,7 +411,8 @@ const parseRow = (cells, where) => {
 // 返しの行(Q2a-x1 など)。頭の(…のとき)は外し、(もう一度選ぶ)(→…へ)は読み取って外す
 const parseReply = (q, cells, where) => {
   const idCell = stripMd(cells[0]);
-  let key = idCell.slice(q.id.length + 1);
+  // 条件つきの返し(`Q2a-ok[f_DET=1]`・主役の探偵の言い方・r1126-115 追記19)は、条件を外した名前で同じ返しの組へ入れる(条件は行の c)
+  let key = idCell.replace(/\[[^\]]*\]$/, '').slice(q.id.length + 1);
   const multi = key.match(/^([^-]+)-\d+$/); // 2行目からの返し(Q7a-dora-2 → dora)
   if (multi) key = multi[1];
   const raw = stripMd(cells[3]);
@@ -554,6 +557,22 @@ const lint = (data) => {
   }));
   const base = (id) => id.replace(/^(C\d+-\d+)[a-z]$/, '$1');
   const okTo = (to) => to === 'END' || sceneIds.has(to) || rowIds.has(to) || data.scenes.some((s) => base(s.id) === to);
+  // 主役の探偵(f_DET・r1126-115 追記19): 助手の版の場面は「次」を必ず書く(台本のうしろにあるので、並びの順では進めない)。
+  //   条件つきの返しは、条件の無い返しと同じ行き先にする(行き先が切れると、本編の続きへ進めない)
+  const usesDet = (c) => !!(c && c.any && c.any.some((g) => g && g.all && g.all.some((a) => a && a.k === 'f_DET')));
+  data.scenes.forEach((s) => {
+    if (usesDet(s.cond) && !s.jumpOnly && !s.next && !s.ending) note(s.id, '主役の探偵の版の場面に「次」が無い');
+    s.rows.forEach((r) => {
+      if (r.t !== 'q') return;
+      Object.keys(r.replies).forEach((key) => {
+        const list = r.replies[key]; const alt = list.filter((x) => x.c); const plain = list.filter((x) => !x.c);
+        if (!alt.length || !plain.length) return;
+        const toOf = (l) => { for (let i = l.length - 1; i >= 0; i -= 1) if (l[i].to) return l[i].to; return null; };
+        const conds = [...new Set(alt.map((x) => JSON.stringify(x.c)))];
+        conds.forEach((c) => { const set = alt.filter((x) => JSON.stringify(x.c) === c); if (toOf(set) !== toOf(plain)) note(r.id, `条件つきの返し(${key})の行き先「${toOf(set) || 'なし'}」が、条件の無い返しの「${toOf(plain) || 'なし'}」と違う`); });
+      });
+    });
+  });
   data.scenes.forEach((s) => {
     if (s.next && !okTo(s.next)) note(s.id, `次「${s.next}」が台本に無い`);
     s.rows.forEach((r) => {
@@ -596,6 +615,20 @@ const withArcs = (md) => {
   // 「選択を足す: C1-1 / | A1z[end_G=1] | 選択 | | … |」… 選択の無い場面の最後へ、新しい選択の行を1行足す(場面の途中には入れない・続きの場所はずれない)
   const rows = [];
   arcs = arcs.replace(/^選択を足す\s*[:：]\s*((?:C\d+|[A-Z]{2,}\d*)-[0-9A-Za-z]+)\s*\/\s*(\|.+\|)\s*$/gm, (_, sc, row) => { rows.push([sc, row.trim()]); return ''; });
+  // 「返しを足す: Q2a / | Q2a-ok[f_DET=1] | みゅあ | normal | 「…」(→C2-5 へ) |」… 本編の問いに、条件つきの返しを1行足す(r1126-115 追記19)。
+  //   返しは場面の行に数えないので、続きの場所はずれない。条件が合う時は、同じ組(ok・x1・near…)の条件の無い返しの代わりに出る
+  const reps = [];
+  arcs = arcs.replace(/^返しを足す\s*[:：]\s*([AQ]\d+[a-z]*)\s*\/\s*(\|.+\|)\s*$/gm, (_, q, row) => { reps.push([q, row.trim()]); return ''; });
+  reps.forEach(([q, row]) => {
+    const lines = md.split('\n');
+    const h = lines.findIndex((l) => new RegExp(`^\\| ${q}(?:\\[[^\\]]*\\])? \\| 選択 \\|`).test(l));
+    if (h < 0) { note(q, `返しを足す先の問いの行が無い(${row.slice(0, 24)}…)`); return; }
+    if (!row.startsWith(`| ${q}-`)) { note(q, `返しを足すの行の番号は「${q}-」で始める(${row.slice(0, 24)}…)`); return; }
+    let end = h;
+    while (end + 1 < lines.length && lines[end + 1].startsWith(`| ${q}-`)) end += 1;
+    lines.splice(end + 1, 0, row);
+    md = lines.join('\n');
+  });
   rows.forEach(([sc, row]) => {
     const lines = md.split('\n');
     const h = lines.findIndex((l) => /^\|\s*\|\s*\*\*/.test(l) && l.includes(`**${sc} `));

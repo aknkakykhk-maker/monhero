@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'docs/progress/xmas-novel/end-history-proposal-v2'));
 const ctx = vm.createContext({});
 vm.runInContext(`${fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-xmas-novel-script.jsx'), 'utf8')}\nthis.S = XMAS_NOVEL_SCRIPT;`, ctx);
-const KINDS = { good: ['真グッド', '#f5d27a'], normal: ['ノーマルグッド', '#b9c7e6'], bad: ['バッドエンド', '#e07a7a'], another: ['偽りエンド', '#e8a95b'], forced: ['強制バッド', '#b0303a'], accuse: ['名指しエンド', '#a78bd8'], unsolved: ['迷宮入り', '#8fa3c8'], truebad: ['真相のその先', '#8fd0e6'], omake: ['おまけ', '#7fd6a8'], pov: ['視点の編', '#b6c98f'], ifroute: ['もしも', '#d9a7c7'] };
+const KINDS = { good: ['真グッド', '#f5d27a'], normal: ['ノーマルグッド', '#b9c7e6'], bad: ['バッドエンド', '#e07a7a'], another: ['偽りエンド', '#e8a95b'], forced: ['強制バッド', '#b0303a'], accuse: ['名指しエンド', '#a78bd8'], unsolved: ['迷宮入り', '#8fa3c8'], truebad: ['真相のその先', '#8fd0e6'], omake: ['おまけ', '#7fd6a8'], pov: ['視点の編', '#b6c98f'], detective: ['助手の解決', '#f0c4a0'], ifroute: ['もしも', '#d9a7c7'] };
 const ORDER = ['真グッド', 'ノーマルグッド', 'バッドエンド', '偽りエンド', '強制バッド', '名指しエンド', '迷宮入り', '真相のその先', 'おまけ', '視点の編', 'もしも'];
 const AFTER = new Set(['視点の編', 'もしも']); // 真エンドのあとに開く物
 const ends = ctx.S.scenes.filter((s) => s.ending).map((s) => { const k = KINDS[s.ending.kind] || KINDS.normal; return { id: s.ending.id || s.id, label: s.ending.label || k[0], tone: KINDS[s.ending.kind] ? k[1] : '#b9c7e6' }; });
