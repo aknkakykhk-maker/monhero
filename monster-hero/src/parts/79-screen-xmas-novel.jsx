@@ -564,6 +564,25 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-paper-light { 0% { filter: brightness(.1); } 100% { filter: none; } }
 /* 新聞(灰色の紙・活字) */
 .mh-nv-paper[data-kind='news'] .sheet { background: linear-gradient(180deg, #dcd8cc, #c6c0b0); color: #1c1c1c; }
+/* しおりを手に入れた瞬間(r1126-115 追記12①): 古い本へ、色のリボンが上から落ちて挟まり、ふっと光る。名前はそのあとに浮かぶ */
+.mh-nv-ribbon-got { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; text-align: left; }
+.mh-nv-ribbon-got .book { position: relative; flex: none; width: 46px; height: 60px; border-radius: 2px 4px 4px 2px; background: linear-gradient(90deg, #1a0f0c 0 6px, #2b1a14 6px 100%);
+  box-shadow: inset 0 0 0 1px rgba(170,130,60,.55), 0 6px 14px rgba(0,0,0,.6); opacity: 0; animation: mh-nv-rb-book .5s ease-out var(--rb-d) both; }
+.mh-nv-ribbon-got .book::after { content: ''; position: absolute; right: 3px; top: 3px; bottom: 3px; width: 3px; background: repeating-linear-gradient(180deg, #e7dcc0 0 1px, #b9a98a 1px 2px); }
+.mh-nv-ribbon-got .rb { position: absolute; left: 22px; top: -4px; width: 7px; height: 76px; background: var(--rb); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%);
+  box-shadow: 0 0 10px var(--rb); transform-origin: top; animation: mh-nv-rb-fall .9s cubic-bezier(.3,1.4,.5,1) calc(var(--rb-d) + .35s) both, mh-nv-rb-glow 1.6s ease-out calc(var(--rb-d) + 1.2s) both; }
+.mh-nv-ribbon-got .txt { opacity: 0; animation: mh-nv-rb-txt .7s ease-out calc(var(--rb-d) + 1.05s) both; }
+.mh-nv-ribbon-got .nm { color: var(--rb); color: color-mix(in srgb, var(--rb) 55%, #f3ead3); font-size: 15px; font-weight: 900; text-shadow: 0 0 8px rgba(0,0,0,.9); }
+.mh-nv-ribbon-got .sub { color: #c8bfab; font-size: 12px; margin-top: 2px; }
+@keyframes mh-nv-rb-book { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+@keyframes mh-nv-rb-fall { 0% { transform: translateY(-46px) scaleY(.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes mh-nv-rb-glow { 0% { box-shadow: 0 0 22px 4px var(--rb); } 100% { box-shadow: 0 0 6px var(--rb); } }
+@keyframes mh-nv-rb-txt { 0% { opacity: 0; transform: translateX(-6px); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
+/* 真エンドのあとの一言の予告: 少し遅れて、にじんで浮かぶ */
+.mh-nv-teaser { color: #c8bfab; letter-spacing: .06em; opacity: 0; animation: mh-nv-rb-txt 1.4s ease-out 1.6s both; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-nv-ribbon-got .book, .mh-nv-ribbon-got .rb, .mh-nv-ribbon-got .txt, .mh-nv-teaser { animation: none !important; opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .mh-nv-ink, .mh-nv-text[data-tx], .mh-nv-pageturn::before, .mh-nv-paper, .mh-nv-paper .sheet, .mh-nv-paper .sheet::after { animation: none !important; }
   .mh-nv-pageturn::before { display: none; }
@@ -2589,7 +2608,18 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 <div className="mh-nv-rule" />
                 {!card.replay && <div className="text-[12px] text-slate-200">{card.fresh ? 'エンドヒストリーに記録しました' : 'エンドヒストリーに記録ずみ'}</div>}
                 {!card.replay && <div className="mt-1 text-[11px] text-slate-300">推理の問い 一発で当てた数 {card.count} / {card.total}</div>}
-                {!card.replay && (card.marks || []).map((id) => { const b = xmasNovelBookmarkOf(id); return b ? <div key={id} className="mh-nv-serif mt-3 text-[13px] font-black" style={{ ...JA_LABEL_STYLE, color: b.tone }} data-xmas-novel-mark-got={id}>{jaWrap(`頁のあいだに、${b.color}リボンが挟まっていた`)}</div> : null; })}
+                {/* しおりを手に入れた瞬間(台帳 r1126-115 追記12①): 事件簿の本に色のリボンが落ちて挟まり、名前が出る。見たエンドの前後の差で決まるので一度きり(保存は増やさない)。どこで何が開くかは書かない */}
+                {!card.replay && (card.marks || []).map((id, i) => { const b = xmasNovelBookmarkOf(id); return b ? (
+                  <div key={id} className="mh-nv-ribbon-got" style={{ '--rb': b.tone, '--rb-d': `${0.5 + i * 1.3}s` }} data-xmas-novel-mark-got={id}>
+                    <div className="book" aria-hidden="true"><span className="rb" /></div>
+                    <div className="txt">
+                      <div className="mh-nv-serif nm" style={JA_LABEL_STYLE}>{jaWrap(`${b.name}を手に入れた`)}</div>
+                      <div className="mh-nv-serif sub" style={JA_LABEL_STYLE}>{jaWrap(`頁のあいだに、${b.color}リボンが挟まっていた`)}</div>
+                    </div>
+                  </div>
+                ) : null; })}
+                {/* 真エンドを初めて見た時だけ、一言の予告(r1126-115 追記12②)。答えや仕掛けは書かない */}
+                {!card.replay && card.fresh && card.ending.id === 'END-G' && <div className="mh-nv-serif mh-nv-teaser mt-4 text-[13px]" data-xmas-novel-teaser style={JA_LABEL_STYLE}>{jaWrap('……もう一度読むと、あの夜が、違って見えるかもしれない')}</div>}
                 {!card.replay && card.ending.id === 'END-G' && xmasNovelChapters(S).some((c) => c.past) && <div className="mh-nv-serif mh-nv-gold mt-3 text-[13px] font-black" data-xmas-novel-past-open style={JA_LABEL_STYLE}>{jaWrap('過去編「12年前の聖夜」が、「章から」で読めるようになりました')}</div>}
                 <div className="mt-5 space-y-2">
                   {card.retry && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-retry onClick={() => { setCard(null); start(saveRef.current.cur); }}>{card.ending && card.ending.kind === 'forced' ? '選択の直前からやり直す' : '選び直す'}</button>}
