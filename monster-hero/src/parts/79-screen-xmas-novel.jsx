@@ -805,6 +805,11 @@ const xmasNovelFigureSrc = (who, e) => {
     return { src: art(`${dir.replace(/\/santa$/, '/stand-santa')}/${who}_${face}.png`), fallback: art(`${dir}/${who}_${face}.PNG`) };
   }
   if (c.kind === 'monster' || c.kind === 'guest') return { src: c.art };
+  // ワトソンくんの表情差分(記録中・驚き・考え中・ひらめき・乱れ)。指定が無い行は「ふつう」
+  if (c.kind === 'laptop' && c.faceArt && c.faceArt.normal) {
+    const wf = Object.prototype.hasOwnProperty.call(c.faceArt, e) ? e : 'normal';
+    return { src: c.faceArt[wf], fallback: wf === 'normal' ? '' : c.faceArt.normal };
+  }
   return null;
 };
 const XmasNovelShadow = ({ tone = '#2a3350', label = '', hat = false }) => (
@@ -852,7 +857,7 @@ const XMAS_NOVEL_MARKS = Object.freeze({
   dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 },
   shadow: { chest: 0.58, waist: 0.82, l: 0.1, r: 0.9 },
   boss: { chest: 0.5, waist: 0.72, l: 0.05, r: 0.95 },
-  watson: { chest: 1, waist: 1, l: 0.05, r: 0.95 },
+  watson: { chest: 0.62, waist: 0.94, l: 0.11, r: 0.915 }, // 絵(1024×1024)の描かれた範囲は左72〜右937・下959。左はキーボードの台だけが張り出すので、画面(ふた)が真ん中に来るよう 0.11。寄りは画面とちょうつがいまで、ふだんは本体の下の縁まで
 });
 // 見せ方ごとの「切れ目(絵の上から何割)」・見える高さ(箱の上の空きに対する割合)・絵の幅の上限(置き場の幅に対する割合)
 const XMAS_NOVEL_FRAME_FIT = Object.freeze({
@@ -952,10 +957,11 @@ const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', ente
   const key = `${row.w || row.n}-${row.e || ''}`;
   const laugh = row.n === '？？？' && xmasNovelIsLaugh(row);
   if (row.n === '？？？' || !row.w) return row.n === '？？？' ? <div ref={ref} className={`mh-nv-fig${dim ? ' dim' : ''}${laugh ? ' laugh' : ''}`} key={key}><XmasNovelBossShadow />{/* 名前を伏せた話し手は、いつも黒いサンタの影(丸い頭の影はやめた・台帳 r1126-094 追記2) */}</div> : null;
-  if (row.w === 'watson') return <div ref={ref} className="mh-nv-fig" key={key}><XmasNovelLaptop /></div>;
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? <XmasNovelIntro c={c} fast={enter.fast} ruby={enter.ruby} /> : null;
+  // ワトソンくんの絵が読めないときだけ、前の図形のノートパソコンで出す
+  if (row.w === 'watson' && (!fig || broken >= 2)) return <div ref={ref} className="mh-nv-fig" key={key}><XmasNovelLaptop /></div>;
   if (!fig || broken >= 2) return <div ref={ref} className={`mh-nv-fig${dim ? ' dim' : ''}`} key={key}><XmasNovelShadow tone={(c && c.tone) || '#2a3350'} label={c ? c.name : ''} />{intro}</div>;
   const src = broken === 1 && fig.fallback ? fig.fallback : fig.src;
   return (

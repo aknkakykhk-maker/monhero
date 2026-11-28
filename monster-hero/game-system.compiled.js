@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 27e8e97224cfcb52
+// source-sha256: b45aad2ecd13c831
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -116269,7 +116269,15 @@ const XMAS_NOVEL_CAST = Object.freeze([{
 const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([{
   id: 'watson',
   name: 'ワトソンくん',
-  kind: 'laptop'
+  kind: 'laptop',
+  faceArt: Object.freeze({
+    normal: 'images/story-guests/watson_normal.png',
+    recording: 'images/story-guests/watson_recording.png',
+    alert: 'images/story-guests/watson_alert.png',
+    thinking: 'images/story-guests/watson_thinking.png',
+    idea: 'images/story-guests/watson_idea.png',
+    glitch: 'images/story-guests/watson_glitch.png'
+  })
 }, {
   id: 'haitani',
   name: '灰谷',
@@ -117316,6 +117324,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "消印がありません。……誰かが、直接ここへ置いたようです",
+      "e": "thinking",
       "k": "OUT-0-1:0-8"
     }, {
       "id": "0-9",
@@ -117370,6 +117379,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "保存された日付は、読み取れません",
+      "e": "glitch",
       "k": "OUT-0-2:0-15"
     }, {
       "id": "0-15z[end_G=1]",
@@ -117385,6 +117395,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……ただ、このデータには、最後の頁まで読まれた跡があります",
+      "e": "thinking",
       "k": "OUT-0-2:0-15z[end_G=1]"
     }, {
       "id": "0-16",
@@ -117575,6 +117586,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "記録しました。行き先、ペンション・シュプール",
+      "e": "recording",
       "k": "C0-2:0-40"
     }, {
       "id": "0-41",
@@ -117690,6 +117702,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "記録しました。12月18日、15時12分。……電波は、ここから弱くなります",
+      "e": "recording",
       "k": "C1-1:1-1-7"
     }, {
       "id": "1-1-8",
@@ -117806,6 +117819,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "記録によれば、お2人は同じ日の同じ時刻に、同じ売り場にいました",
+      "e": "thinking",
       "k": "C1-2:1-2-11"
     }, {
       "id": "1-2-12",
@@ -118602,6 +118616,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……赤いインクです。血ではありません。ですが、わざと血のように見せています",
+      "e": "alert",
       "k": "C2-L:2-L-10s"
     }, {
       "id": "2-L-11a",
@@ -118997,6 +119012,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……すみません。山の中で、時刻の合わせが切れていました。合わせ直しています",
+      "e": "thinking",
       "k": "C2-3:2-3-3"
     }, {
       "id": "2-3-4",
@@ -119018,6 +119034,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "合わせ直しの途中で、鐘の時刻は記録できませんでした。……ただ、わたしの時計では、まだ0時になっていません。柱時計が、進んでいるようです",
+      "e": "idea",
       "k": "C2-3:2-3-6"
     }, {
       "id": "2-3-6c",
@@ -119221,6 +119238,7 @@ const XMAS_NOVEL_SCRIPT = {
           "t": "line",
           "w": "watson",
           "x": "その手がかりは、今、黒羽さんがいる場所とは結びつきません",
+          "e": "thinking",
           "note": "もう1度選ぶ"
         }],
         "x2": [{
@@ -119437,6 +119455,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……針は、23時47分で止まっています",
+      "e": "recording",
       "k": "C3-1:3-1-15"
     }, {
       "id": "3-1-15c",
@@ -119541,6 +119560,7 @@ const XMAS_NOVEL_SCRIPT = {
           "t": "line",
           "w": "watson",
           "x": "その手がかりは、雪原の足跡とは別の場所の物です。足跡そのものを、よく見てみましょう",
+          "e": "thinking",
           "note": "もう1度選ぶ"
         }],
         "x2": [{
@@ -119629,6 +119649,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "ありません。外と連絡する方法は、今はありません",
+      "e": "alert",
       "k": "C3-3:3-3-5"
     }, {
       "id": "3-3-6",
@@ -119708,6 +119729,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "撮りました。色は、ドラさんの帽子の色と近いです",
+      "e": "recording",
       "k": "C3-4:3-4-3"
     }, {
       "id": "3-4-3c",
@@ -120146,6 +120168,7 @@ const XMAS_NOVEL_SCRIPT = {
           "t": "line",
           "w": "watson",
           "x": "その手がかりは、12年前のことを示していません",
+          "e": "thinking",
           "note": "もう1度選ぶ"
         }],
         "x2": [{
@@ -120209,6 +120232,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "(画面の小さな字で)念のため、今日の夕方、みなさんのお部屋の様子も写真に残しておきました。何かが増えたり、なくなったりしたら、分かります",
+      "e": "recording",
       "k": "C4-3:4-3-8"
     }, {
       "t": "q",
@@ -120820,6 +120844,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "2階の廊下の温度が下がっています。どこかで、外の冷たい空気が入っています",
+      "e": "alert",
       "k": "C5-3:5-3-6"
     }, {
       "id": "5-3-6a",
@@ -120883,6 +120908,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "ソラシドさん。お1人で動くのは、危険です",
+      "e": "alert",
       "k": "C5-3:5-3-7s"
     }, {
       "id": "5-3-7b",
@@ -120946,6 +120972,7 @@ const XMAS_NOVEL_SCRIPT = {
           "t": "line",
           "w": "watson",
           "x": "その手がかりは、白瀬さんのいる場所とは結びつきません",
+          "e": "thinking",
           "note": "もう1度選ぶ"
         }],
         "x2": [{
@@ -121140,6 +121167,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "通り道は、外の空気と繋がっています。夜の間は、外と同じくらい冷えます",
+      "e": "normal",
       "k": "C5-5:5-5-3"
     }, {
       "id": "5-5-4",
@@ -121468,6 +121496,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……写真に残しておきます。12月20日の夕方に撮った、この部屋の写真とも、見比べておきます",
+      "e": "recording",
       "k": "C6-Z:6-Z-7"
     }, {
       "id": "6-Z-8a",
@@ -121552,6 +121581,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……写真に残しておきます。12月20日の夕方に撮った、この部屋の写真とも、見比べておきます",
+      "e": "recording",
       "k": "C6-2:6-2-5"
     }, {
       "id": "6-2-6",
@@ -121594,6 +121624,7 @@ const XMAS_NOVEL_SCRIPT = {
           "t": "line",
           "w": "watson",
           "x": "その手がかりには、時刻が書かれていません",
+          "e": "thinking",
           "note": "もう1度選ぶ"
         }],
         "x2": [{
@@ -121617,6 +121648,7 @@ const XMAS_NOVEL_SCRIPT = {
           "t": "line",
           "w": "watson",
           "x": "鐘が早かったことは分かっています。何分早かったかを示す物が、要ります",
+          "e": "thinking",
           "note": "もう1度選ぶ"
         }],
         "ok": [{
@@ -121783,6 +121815,7 @@ const XMAS_NOVEL_SCRIPT = {
           "t": "line",
           "w": "watson",
           "x": "その手がかりは、えるびんさんが持っていた物ではありません",
+          "e": "thinking",
           "note": "もう1度選ぶ"
         }],
         "x2": [{
@@ -121836,6 +121869,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "写真は、わたしの所に残っています",
+      "e": "idea",
       "k": "C6-5:6-5-8c"
     }, {
       "id": "6-5-9",
@@ -122048,6 +122082,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "ソラシドさん、外は吹雪です。黒羽さんの時と、同じです",
+      "e": "alert",
       "k": "C6-7:6-7-5s"
     }, {
       "t": "q",
@@ -123685,6 +123720,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……{name}さん。記録の上では、ソラシドさんが黒いサンタである見こみは、とても低いです",
+      "e": "thinking",
       "k": "C7-5a:7-5-3"
     }, {
       "id": "7-5-4",
@@ -123796,6 +123832,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……記録を始めます",
+      "e": "recording",
       "k": "C7-5b:7-5b-8"
     }, {
       "id": "7-5b-9",
@@ -123821,6 +123858,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……本当に、使うのですか。ソラシドさん",
+      "e": "alert",
       "k": "C7-W:7-W-2"
     }, {
       "id": "7-W-3",
@@ -123867,6 +123905,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "ノートパソコン型麻酔銃。……命中しました",
+      "e": "alert",
       "k": "C7-W:7-W-9"
     }, {
       "id": "7-W-10",
@@ -123972,12 +124011,14 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "はい。ドラさんのかばんから出た、黒いサンタの服です。袖・ポケット・フードの中まで、撮ってあります。……クッキーのくずは、0個です",
+      "e": "idea",
       "k": "C7-W:7-W-25"
     }, {
       "id": "7-W-26",
       "t": "line",
       "w": "watson",
       "x": "それから、通り道で撮った写真。裏口から暖炉わきまで、くずは1つも写っていません",
+      "e": "normal",
       "k": "C7-W:7-W-26"
     }, {
       "id": "7-W-27",
@@ -124913,6 +124954,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "それから、かばん。12月20日の夕方に撮った写真では、黒い服は入っていませんでした。後から入れられた物です",
+      "e": "idea",
       "k": "C8-1:8-1-4"
     }, {
       "id": "8-1-5a",
@@ -125192,6 +125234,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "{name}が印をつけた手がかりと、ソラシドさんが繋いだ手がかりが、一致しています",
+      "e": "idea",
       "k": "C8-1:8-1-13s"
     }, {
       "id": "8-1-14s",
@@ -126380,6 +126423,7 @@ const XMAS_NOVEL_SCRIPT = {
           "t": "line",
           "w": "watson",
           "x": "その手がかりは、前に見つけた物です。今朝、新しく分かったことを選んでください",
+          "e": "thinking",
           "note": "もう1度選ぶ"
         }],
         "x2": [{
@@ -126489,6 +126533,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "柱時計は、13分進んだままです。……きゅうこさんがいなくなってから、誰もねじを巻いていないはずなのに、止まっていません",
+      "e": "alert",
       "k": "C10-4:10-4-4"
     }, {
       "id": "10-4-5a",
@@ -127011,6 +127056,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "ソラシドさん。応答してください。……ソラシドさん",
+      "e": "alert",
       "note": "暗い台所から、ワトソンくんの声だけが聞こえる",
       "k": "C2-X:2-X-3s"
     }, {
@@ -127134,6 +127180,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……ソラシドさんの、応答がありません。……記録を、続けられません",
+      "e": "alert",
       "k": "C2-X:2-X-10s"
     }],
     "jumpOnly": true
@@ -127233,6 +127280,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "写真を拡大します。……影の輪郭が、見えてきました。……ソラシドさん、後ろの本棚が——",
+      "e": "alert",
       "k": "C5-X:5-X-2s"
     }, {
       "id": "5-X-3",
@@ -127356,6 +127404,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……ソラシドさんの、応答がありません。……記録を、続けられません",
+      "e": "alert",
       "k": "C5-X:5-X-9s"
     }],
     "jumpOnly": true
@@ -127603,6 +127652,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……ソラシドさんの、応答がありません。……記録を、続けられません",
+      "e": "alert",
       "k": "C6-X:6-X-13s"
     }],
     "jumpOnly": true
@@ -127715,6 +127765,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "(伏せた画面に、小さな文字だけが出る)……廊下に、誰かいます",
+      "e": "alert",
       "k": "C2-Y:2-Y-4s"
     }, {
       "id": "2-Y-5",
@@ -127916,6 +127967,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……ソラシドさんの、応答がありません。……記録を、続けられません",
+      "e": "alert",
       "k": "C2-Y:2-Y-16s"
     }, {
       "id": "2-Y-17",
@@ -128033,6 +128085,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……板の隙間から、灯りが漏れています。ソラシドさん、下りましょう",
+      "e": "thinking",
       "k": "C10-X:10-X-4s"
     }, {
       "id": "10-X-5",
@@ -128199,6 +128252,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……ソラシドさんの、応答がありません。……記録を、続けられません",
+      "e": "alert",
       "k": "C10-X:10-X-14s"
     }],
     "jumpOnly": true
@@ -128518,6 +128572,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "ソラシドさん。外の気温が下がっています。15分で戻ってください",
+      "e": "alert",
       "k": "C3-X:3-X-3s"
     }, {
       "id": "3-X-4",
@@ -129308,6 +129363,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……ソラシドさん。応答してください。……ソラシドさん",
+      "e": "alert",
       "note": "壁の奥から、ワトソンくんの声だけが聞こえる",
       "k": "END-M5:M5-3a"
     }, {
@@ -129409,6 +129465,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……記録は、鏡の扉の前で、途切れています",
+      "e": "alert",
       "k": "END-M5:M5-8a"
     }, {
       "id": "M5-7s",
@@ -131415,6 +131472,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……記録が、残っていません",
+      "e": "glitch",
       "k": "OUT-B:OUT-B-6"
     }, {
       "id": "OUT-B-7",
@@ -131740,6 +131798,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "麻酔の針は、残り0本です。……黒いサンタの正体は、まだ、誰も知りません",
+      "e": "normal",
       "k": "END-O2:O2-4"
     }, {
       "id": "O2-5",
@@ -134412,6 +134471,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "数えます。……10人です。ですが、壁に映っている影は、11あります",
+      "e": "alert",
       "k": "HJ-1:HJ-1-13"
     }, {
       "id": "HJ-1-14",
@@ -134507,6 +134567,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "0人です。ホールの10人は、日が暮れてから、ずっとここにいました。……扉も、窓も、開いていません",
+      "e": "thinking",
       "k": "HJ-2:HJ-2-9"
     }, {
       "id": "HJ-2-10a",
@@ -134674,6 +134735,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……宿帳の字が、1分ごとに濃くなっています。このままですと、あと十数分で、全部読めます",
+      "e": "alert",
       "k": "HJ-3:HJ-3-11"
     }, {
       "t": "q",
@@ -139769,6 +139831,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "はい。……ゆっくりめに、しておきます",
+      "e": "normal",
       "k": "RW-5a:RW-5a-3"
     }, {
       "id": "RW-5a-4",
@@ -140195,6 +140258,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "念のため、ソラシドさんのポケットの中身を読み上げます。ハンカチ、のどあめ、ペンが2本",
+      "e": "recording",
       "k": "TK-2:TK-2-4"
     }, {
       "id": "TK-2-5",
@@ -140272,6 +140336,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "記録しました。わたしの中にも、宝はありません。……少し、残念です",
+      "e": "recording",
       "k": "TK-2b:TK-2b-5"
     }, {
       "id": "TK-2b-6",
@@ -140927,6 +140992,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……消印も、差出人の記録も、ありません",
+      "e": "thinking",
       "k": "WP-2:WP-2-9b"
     }, {
       "id": "WP-2-10",
@@ -141335,6 +141401,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "記録しました。ききさんのノート、1頁",
+      "e": "recording",
       "k": "C1-JK2:1-JK2-10"
     }, {
       "id": "1-JK2-11",
@@ -141532,7 +141599,8 @@ const XMAS_NOVEL_SCRIPT = {
           "id": "A1j-2-2",
           "t": "line",
           "w": "watson",
-          "x": "記録しました。12月18日、夕ごはんのあいだの、視線の向き"
+          "x": "記録しました。12月18日、夕ごはんのあいだの、視線の向き",
+          "e": "recording"
         }]
       },
       "label": "誰に話す？",
@@ -141754,12 +141822,14 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……少し、おかしなことがあります。わたしの記録に、12月19日の夜が、2つあります。ひとつは、まだ来ていないはずの夜です",
+      "e": "glitch",
       "k": "YL-2:YL-2-9"
     }, {
       "id": "YL-2-10",
       "t": "line",
       "w": "watson",
       "x": "消してしまいましょうか",
+      "e": "thinking",
       "k": "YL-2:YL-2-10"
     }, {
       "id": "YL-2-11a",
@@ -141950,12 +142020,14 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……柱時計の振り子の揺れを、記録していました。0時の鐘の1分前、毎回、振り子が一度だけ、逆に揺れています",
+      "e": "thinking",
       "k": "YL-4:YL-4-9"
     }, {
       "id": "YL-4-10",
       "t": "line",
       "w": "watson",
       "x": "止めるなら、その1分です",
+      "e": "idea",
       "k": "YL-4:YL-4-10"
     }, {
       "id": "YL-4-11",
@@ -142039,6 +142111,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "w": "watson",
       "x": "……0時を過ぎました。12月20日です。わたしの記録の、続きの日です",
+      "e": "recording",
       "k": "YL-5A:YL-5A-6"
     }, {
       "id": "YL-5A-7",
@@ -143298,6 +143371,13 @@ const xmasNovelFigureSrc = (who, e) => {
   if (c.kind === 'monster' || c.kind === 'guest') return {
     src: c.art
   };
+  if (c.kind === 'laptop' && c.faceArt && c.faceArt.normal) {
+    const wf = Object.prototype.hasOwnProperty.call(c.faceArt, e) ? e : 'normal';
+    return {
+      src: c.faceArt[wf],
+      fallback: wf === 'normal' ? '' : c.faceArt.normal
+    };
+  }
   return null;
 };
 const XmasNovelShadow = ({
@@ -143487,10 +143567,10 @@ const XMAS_NOVEL_MARKS = Object.freeze({
     r: 0.95
   },
   watson: {
-    chest: 1,
-    waist: 1,
-    l: 0.05,
-    r: 0.95
+    chest: 0.62,
+    waist: 0.94,
+    l: 0.11,
+    r: 0.915
   }
 });
 const XMAS_NOVEL_FRAME_FIT = Object.freeze({
@@ -143665,11 +143745,6 @@ const XmasNovelFigureArt = ({
     className: `mh-nv-fig${dim ? ' dim' : ''}${laugh ? ' laugh' : ''}`,
     key: key
   }, React.createElement(XmasNovelBossShadow, null)) : null;
-  if (row.w === 'watson') return React.createElement("div", {
-    ref: ref,
-    className: "mh-nv-fig",
-    key: key
-  }, React.createElement(XmasNovelLaptop, null));
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? React.createElement(XmasNovelIntro, {
@@ -143677,6 +143752,11 @@ const XmasNovelFigureArt = ({
     fast: enter.fast,
     ruby: enter.ruby
   }) : null;
+  if (row.w === 'watson' && (!fig || broken >= 2)) return React.createElement("div", {
+    ref: ref,
+    className: "mh-nv-fig",
+    key: key
+  }, React.createElement(XmasNovelLaptop, null));
   if (!fig || broken >= 2) return React.createElement("div", {
     ref: ref,
     className: `mh-nv-fig${dim ? ' dim' : ''}`,

@@ -15,6 +15,7 @@
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115-15  立ち絵の当て直し(r1126-115 追記15)の組を縦で撮る(前と後を並べる用)
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115-15g 黒羽・白瀬の寄り・ふだん・引き(r1126-115 追記15)を縦で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-117   ふりがな(r1126-117)の組を縦・横・横小で撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115wt  ワトソンくんの表情6枚を寄り・ふだん・引きで縦に撮る(絵の位置も出す・r1126-115 追記11①)
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115bm 真エンドのあとの変化(しおりの瞬間・予告・序章の違い)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115fx 読む画面の演出(紙・文字の出方・動きの途中)の組を撮る
 'use strict';
@@ -368,6 +369,13 @@ const SHOTS_115W = [
   { name: '75-parcel', row: 'WP-2-15', side: 2, endings: W_SEEN, label: 'WP-2 玄関の小さな包み' },
   { name: '76-w1-card', row: 'W1-4', side: 1, tap: 4, endings: W_SEEN, label: 'END-W1 エンドの札' },
 ];
+// ワトソンくんの表情差分(r1126-115 追記11①)。表情ごとに代表の行を、見せ方3つ(frame で上書き)で撮り、絵の置き場所を並べて出す
+const SHOTS_115WT = [];
+[['normal', '5-5-3', 1, 'ふつう'], ['recording', '0-40', 0, '記録中'], ['alert', '3-3-5', 1, '驚き・警告'], ['thinking', '1-2-11', 1, '考え中'], ['idea', '2-3-6', 1, 'ひらめき'], ['glitch', '0-15', 0, '乱れ']].forEach(([face, row, side, label], n) => {
+  [['close', '寄り'], ['normal', 'ふだん'], ['far', '引き']].forEach(([frame, fl]) => {
+    SHOTS_115WT.push({ name: `${String(n + 1).padStart(2, '0')}-${face}-${frame}`, row, side, frame, rect: true, label: `ワトソンくん ${label}(${row}・${fl})` });
+  });
+});
 // r1126-115 追記10②③ 読む画面の演出: 書かれた物の紙(物ごと)・文字の出方(驚き・恐怖・囁き・独白)・動きの途中(wait を短くして撮る)
 const G = ['END-G'];
 const HJ_SEEN = ['END-G', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8'];
@@ -429,7 +437,7 @@ const SHOTS_115BM = [
   { name: 'b07-clock', row: '0-41z[end_G=1]', side: 0, endings: ['END-G'], label: '序章 真エンドのあとだけの一行(振り子の音)' },
   { name: 'b08-hum', row: '1-1-10z[end_G=1]', side: 1, endings: ['END-G'], label: '第1章 真エンドのあとだけ(きゅうこの鼻歌・寄り)' },
 ];
-const LIST_ALL = process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
+const LIST_ALL = process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
 
 //  --only <語>: 名前にその語を含む物だけ撮る(例: --only kuroba)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
@@ -460,6 +468,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       const page = await (await browser.newContext({ viewport: sh.vp || (sh.land ? { width: 844, height: 390 } : { width: 390, height: 844 }), hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
       const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
       await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      if (sh.frame) { // 見せ方を上書きして撮る(台本は変えない。配信JSの xmasNovelFrameOf の頭に1行足して返すだけ)
+        await page.route(/game-system\.compiled\.js/, async (route) => {
+          const res = await route.fetch();
+          const body = (await res.text()).replace('const xmasNovelFrameOf = (row, scene) => {', `const xmasNovelFrameOf = (row, scene) => { if (row && row.w === 'watson') return ${JSON.stringify(sh.frame)};`);
+          await route.fulfill({ response: res, body });
+        });
+      }
       await page.addInitScript((seed) => {
         const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
         put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
@@ -482,7 +497,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       if (!sh.wait) await page.waitForTimeout(1200);
       for (let t = 0; t < (sh.tap || 0); t += 1) { await page.mouse.click(195, 640); await page.waitForTimeout(t === sh.tap - 1 && sh.tapWait ? sh.tapWait : 1600); }
       await page.screenshot({ path: path.join(OUT, `${sh.name}.jpg`), type: 'jpeg', quality: 82 });
-      console.log(`${errors.length ? 'NG' : 'OK'}: ${sh.name} ${sh.label} — 画面の行 ${row}${errors.length ? ` エラー ${errors[0]}` : ''}`);
+      const rect = sh.rect ? await page.evaluate(() => {
+        const img = document.querySelector('.mh-nv-fig img'); const box = document.querySelector('[data-xmas-novel-box]');
+        if (!img) return 'の絵なし';
+        const r = img.getBoundingClientRect(); const b = box ? box.getBoundingClientRect() : null; const fig = img.parentElement.getBoundingClientRect();
+        return ` 絵 ${img.getAttribute('src').split('?')[0].split('/').pop()} 左${Math.round(r.left)} 上${Math.round(r.top)} 幅${Math.round(r.width)} 高${Math.round(r.height)} / 切れ目${Math.round(fig.bottom)} 文字の箱の上${b ? Math.round(b.top) : '-'}`;
+      }) : '';
+      console.log(`${errors.length ? 'NG' : 'OK'}: ${sh.name} ${sh.label} — 画面の行 ${row}${rect}${errors.length ? ` エラー ${errors[0]}` : ''}`);
       if (errors.length) bad += 1;
       await page.context().close();
     }
