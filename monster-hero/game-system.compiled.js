@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3eaccebfa293b2ad
+// source-sha256: 8560ea528cfcc270
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -41126,11 +41126,13 @@ const RhythmSongSelect = ({
   }, []);
   const [artPage, setArtPage] = React.useState(0);
   const [lyricFull, setLyricFull] = React.useState(null);
+  const [mvOpen, setMvOpen] = React.useState(false);
   const artPagesRef = React.useRef(null);
   React.useEffect(() => {
     if (!artZoom) {
       setArtPage(0);
       setLyricFull(null);
+      setMvOpen(false);
     }
   }, [artZoom]);
   const goArtPage = i => {
@@ -42043,7 +42045,7 @@ const RhythmSongSelect = ({
     onClick: doBuy,
     className: "min-h-[44px] flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-sm font-black text-slate-950 disabled:opacity-40"
   }, buyBusy ? '買っています…' : '買う')))), artZoom && song && (() => {
-    const reserve = 150 + (song.credit && song.credit.text ? 44 : 0) + (song.credit && changelogSafeLink(song.credit.link) ? 52 : 0);
+    const reserve = 150 + (song.credit && song.credit.text ? 44 : 0) + (song.credit && changelogSafeLink(song.credit.link) ? 52 : 0) + (rhythmSongMv(song) ? 66 : 0);
     return React.createElement("div", {
       "data-rhythm-song-art-modal": true,
       role: "dialog",
@@ -42180,7 +42182,22 @@ const RhythmSongSelect = ({
       style: {
         minHeight: '44px'
       }
-    }, song.credit.link && song.credit.link.label || '詳しく見る', " ↗"), typeof onListen === 'function' && !lockedSong(song) && listenList.length > 0 && (() => {
+    }, song.credit.link && song.credit.link.label || '詳しく見る', " ↗"), rhythmSongMv(song) && React.createElement("div", {
+      "data-rhythm-song-mv-panel": true,
+      onClick: e => e.stopPropagation(),
+      className: "mt-2 flex flex-col items-center"
+    }, React.createElement("button", {
+      type: "button",
+      "data-rhythm-song-mv-open": true,
+      onClick: () => setMvOpen(true),
+      className: "inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-fuchsia-300/50 bg-fuchsia-500/20 px-5 text-sm font-black text-fuchsia-100",
+      style: {
+        minHeight: '44px'
+      }
+    }, "🎬 MVを見る"), React.createElement("p", {
+      "data-rhythm-song-mv-by": true,
+      className: "mt-0.5 text-[10px] font-bold text-slate-300"
+    }, "MV:", rhythmSongMv(song).by, rhythmSongMv(song).label ? `(${rhythmSongMv(song).label})` : '')), typeof onListen === 'function' && !lockedSong(song) && listenList.length > 0 && (() => {
       const pick = listenList.find(item => item.id === listenDiffId) || (difficulty && listenList.includes(difficulty) ? difficulty : listenList[0]);
       return React.createElement("div", {
         "data-rhythm-listen-panel": true,
@@ -42234,6 +42251,10 @@ const RhythmSongSelect = ({
   })(), artZoom && lyricFull && React.createElement(RhythmLyricZoomView, {
     src: lyricFull,
     onClose: () => setLyricFull(null)
+  }), artZoom && mvOpen && song && React.createElement(RhythmSongMvView, {
+    song: song,
+    wide: viewWide,
+    onClose: () => setMvOpen(false)
   }), genreOpen && React.createElement("div", {
     "data-rhythm-genre-sheet": true,
     className: "fixed inset-0 z-[9000] flex items-end justify-center",
@@ -42517,6 +42538,118 @@ const ChangelogVideo = ({
       background: '#000'
     }
   });
+};
+const RHYTHM_SONG_MVS = Object.freeze({
+  glass_crown_short: Object.freeze({
+    src: 'movies/glass-crown-mv-short.mp4?v=bcd72c812225',
+    by: 'メロソさん',
+    w: 720,
+    h: 720
+  })
+});
+const rhythmSongMv = song => {
+  try {
+    const v = song && song.songId ? RHYTHM_SONG_MVS[song.songId] : null;
+    return v && typeof v.src === 'string' && Number(v.w) > 0 && Number(v.h) > 0 ? v : null;
+  } catch (e) {
+    return null;
+  }
+};
+const RhythmSongMvView = ({
+  song,
+  onClose,
+  wide = false
+}) => {
+  const mv = rhythmSongMv(song);
+  const ref = useRef(null);
+  const [failed, setFailed] = useState(false);
+  const vol = useVideoVolume(ref, mv ? mv.src : '');
+  const hold = on => {
+    try {
+      if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setVideoHold === 'function') Audio_.setVideoHold(on);
+    } catch (e) {}
+  };
+  useEffect(() => () => {
+    try {
+      if (ref.current) ref.current.pause();
+    } catch (e) {}
+    hold(false);
+  }, []);
+  if (!mv) return null;
+  const poster = typeof rhythmSongArtSrc !== 'undefined' ? rhythmSongArtSrc(song) : song.artwork;
+  const name = typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName;
+  return React.createElement("div", {
+    "data-rhythm-song-mv": true,
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": `${name}のMV`,
+    className: "fixed inset-0 flex flex-col items-center justify-center overflow-y-auto p-4 landscape:flex-row landscape:gap-5",
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 9100,
+      backgroundColor: 'rgba(0,0,0,0.985)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      containerType: 'size'
+    },
+    onClick: e => {
+      e.stopPropagation();
+      onClose();
+    }
+  }, React.createElement("div", {
+    onClick: e => e.stopPropagation(),
+    className: "w-full shrink-0",
+    style: {
+      width: wide ? 'min(60cqw, calc(100cqh - 32px))' : 'min(92cqw, calc(100cqh - 150px))',
+      maxWidth: '560px'
+    }
+  }, failed ? React.createElement("p", {
+    style: JA_WRAP_STYLE,
+    className: "rounded-xl border border-white/20 bg-slate-900 p-4 text-center text-xs font-bold text-slate-200"
+  }, jaWrap('MVを読み込めませんでした。通信のよい所でもう一度お試しください')) : React.createElement("video", {
+    ref: ref,
+    src: mv.src,
+    poster: poster,
+    controls: true,
+    playsInline: true,
+    preload: "none",
+    onPointerDown: vol.wire,
+    onTouchEnd: vol.wire,
+    onClick: vol.wire,
+    onPlay: () => hold(true),
+    onPause: () => hold(false),
+    onEnded: () => hold(false),
+    onError: () => {
+      hold(false);
+      setFailed(true);
+    },
+    style: {
+      display: 'block',
+      width: '100%',
+      aspectRatio: `${mv.w} / ${mv.h}`,
+      borderRadius: '14px',
+      background: '#000',
+      border: '1px solid rgba(255,255,255,.2)'
+    }
+  })), React.createElement("div", {
+    onClick: e => e.stopPropagation(),
+    className: "mt-3 flex flex-col items-center landscape:mt-0 landscape:max-w-[34%]"
+  }, React.createElement("b", {
+    className: "max-w-full text-center text-sm font-black leading-tight text-white"
+  }, name, mv.label ? ` (${mv.label})` : ''), React.createElement("p", {
+    "data-rhythm-song-mv-credit": true,
+    className: "mt-1 text-center text-[12px] font-black text-sky-200"
+  }, "MV:", mv.by), React.createElement("button", {
+    type: "button",
+    "data-rhythm-song-mv-close": true,
+    onClick: onClose,
+    className: "mt-3 min-h-[44px] rounded-xl border border-white/25 bg-slate-800 px-6 text-sm font-black text-white",
+    style: {
+      minHeight: '44px'
+    }
+  }, "閉じる")));
 };
 const rhythmHellGuideVideo = id => {
   try {
