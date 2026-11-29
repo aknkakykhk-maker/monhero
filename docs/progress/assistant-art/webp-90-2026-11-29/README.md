@@ -5,19 +5,17 @@
 ## やったこと
 
 - 顔アイコン(`face/`・`<服>/face/`)を除く全部の絵(全身 `fullbody/`・胸像の置き場・立ち絵 `stand-*/`)の PNG を WebP 画質90 にした。顔アイコンは PNG のまま。すでに WebP の物(クリスマス・きゅうこの冬服)は触っていない
-- **357枚: 387.5MB → 67.8MB(約320MB 減)**。助手の絵の合計は 519.5MB → 199.7MB
+- **379枚: 403.7MB → 71.0MB(約333MB 減)**。助手の絵の合計(顔アイコンを含む)は main の 519.1MB → 186.3MB(はじめの 357枚 387.5MB → 67.8MB と、縁直しのあとの 22枚 16.2MB → 3.2MB)
 - 道具: `python3 tools/assistant/art-webp-convert.py [--write]`。色と透け方をそのまま WebP にするだけ(縮小・ぼかし・縁の掃除はしない。r1126-095 追記2)。
   透け方は `alpha_quality=100`(可逆)で書き、書いたあと読み直して**透け方が1段も変わっていないこと**を1枚ずつ確かめる(357枚とも差 0)
 - どの絵を WebP にするかは1か所の決まり: ゲームは `data/assistants.js` の `assistantArtFile`(`ASSISTANT_WEBP_ART_RE`)、道具は `tools/assistant/art_webp.py`(同じ形)。
   絵を指すデータ(服・表情の表)は今までの名前(`.PNG`/`.png`)のまま書き、配信の名前は最後にこの決まりで読み替える
 - 保存データ・ランキングには絵のパスが入っていない(助手の id・服の id だけ)ので、読み替えは要らない
 
-## まだ PNG の 22 枚(縁を直している途中・r1126-095 追記3)
+## 縁を直していた 22 枚(r1126-095 追記3)
 
-別の会話が作り直している絵は今回は触っていない。その PR が main に入ったあと、`art_webp.py` の `HOLD` と `data/assistants.js` の `ASSISTANT_PNG_ART_HOLD` から外して、同じ道具で変換する。
-
-- 全身: ももすけの8表情 `fullbody/momosuke__*`・表情なし `atsu`・`kiki`・`kiki_halloween`・`momosuke`・`erubin_sekiyuou`・`momosuke_halloween`
-- 立ち絵: ももすけ `stand-normal/momosuke_*`(全身の作り直しで一緒に切り直される)
+別の会話が作り直していた絵(ももすけの全身8表情・表情なしの `atsu`・`kiki`・`kiki_halloween`・`momosuke`・`erubin_sekiyuou`・`momosuke_halloween`、ももすけの立ち絵8枚)は、
+その PR(#8223)が main に入るのを待ってから、同じ道具で変換した(16.2MB → 3.2MB)。比べ絵は `compare-late-01.png`・`compare-late-02.png`(PSNR 35.3〜43.6dB・透けの差 0)。
 
 ## 比べ絵(左=今の PNG・右=WebP。白い背景と暗い背景の上。頭の上の縁を2〜4倍に拡大)
 

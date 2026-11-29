@@ -1853,9 +1853,17 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 className={`min-h-[44px] min-w-0 flex-1 rounded-lg border-2 px-0.5 text-center leading-none ${on?'border-amber-300 bg-amber-900/70 text-white':'border-slate-500 bg-slate-900/80 text-slate-100'}`}>
                 <b className="block text-sm font-black">{lv}</b><small className="mt-0.5 block text-[9px] font-black">{item.id}</small></button>;})}
           </div>
-          <button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
+          {/* MV のある曲は「通常鑑賞」と「MV鑑賞」の2つに分ける(r1126-106 追記4・社長「通常鑑賞とMV鑑賞とわけるかんじ」)。MV の無い曲は今までどおり1つ */}
+          {rhythmSongMv(song)?<div data-rhythm-listen-starts className="mt-2 flex gap-1.5">
+            <button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
+              className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
+              style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 通常鑑賞</button>
+            <button type="button" data-rhythm-listen-start-mv onClick={()=>{setArtZoom(false);onListen(song,pick,{mv:true});}}
+              className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
+              style={{minHeight:'52px',background:'linear-gradient(90deg,#c026d3,#7c3aed)'}}>🎬 MV鑑賞</button>
+          </div>:<button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
             className="mt-2 min-h-[52px] w-full rounded-xl text-sm font-black text-white"
-            style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 この譜面を鑑賞する</button>
+            style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 この譜面を鑑賞する</button>}
           <p style={JA_WRAP_STYLE} className="mt-1 text-center text-[10px] font-bold text-teal-100/80">{jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')}</p>
         </div>;})()}
       <button type="button" data-rhythm-song-art-close onClick={()=>setArtZoom(false)}
@@ -2001,8 +2009,10 @@ const ChangelogVideo=({src,poster})=>{
 // 元の動画は tools/art-sources/song-audio/glass_crown/(HEVC。原曲版 54.8MB・short 23MB)。配るのは H.264 に作り直した版(どの端末でも再生でき、音の大きさはゲームの曲にそろえた)
 // 曲の id ごとに1本(label を書くと曲名の横と作り手の行に出る)。原曲版は 3分31秒・28MB、short ver. は 1分30秒・11MB
 const RHYTHM_SONG_MVS=Object.freeze({
-  glass_crown:Object.freeze({src:'movies/glass-crown-mv.mp4?v=3095ff0e7f7f',by:'メロソさん',w:720,h:720}),
-  glass_crown_short:Object.freeze({src:'movies/glass-crown-mv-short.mp4?v=bcd72c812225',by:'メロソさん',w:720,h:720}),
+  // lead … 曲の音源の頭にある前置き(ms)。MV の時刻 = 曲の時刻 − lead。MV鑑賞(r1126-106 追記4)で絵を曲に合わせるのに使う。
+  //   2026-11-29 に音どうしの相関で測った(原曲・short ver. とも 2067ms。曲の終わり近くでもずれ 0ms)
+  glass_crown:Object.freeze({src:'movies/glass-crown-mv.mp4?v=3095ff0e7f7f',by:'メロソさん',w:720,h:720,lead:2067}),
+  glass_crown_short:Object.freeze({src:'movies/glass-crown-mv-short.mp4?v=bcd72c812225',by:'メロソさん',w:720,h:720,lead:2067}),
 });
 const rhythmSongMv=(song)=>{try{const v=song&&song.songId?RHYTHM_SONG_MVS[song.songId]:null;return v&&typeof v.src==='string'&&Number(v.w)>0&&Number(v.h)>0?v:null;}catch(e){return null;}};
 const RhythmSongMvView=({song,onClose,wide=false})=>{ // wide … 見えている向きが横(🔄横も含む)。横は動画を高さいっぱいにして、曲名・閉じるを右へ

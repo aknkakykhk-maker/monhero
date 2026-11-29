@@ -5,6 +5,7 @@
   前の版の PNG と、いまある同じ名前の .webp を、頭の上の縁(白と暗い背景の上)で並べる。出す先: docs/progress/assistant-art/webp-90-2026-11-29/
   行ごとに PSNR(白い背景の上)と透けの差(最大の段)も出す
 """
+import io, json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -59,7 +60,7 @@ for rel in FILES:
     ad = int(np.abs(np.asarray(A)[..., 3].astype(int) - np.asarray(B)[..., 3].astype(int)).max())
     s0 = int(subprocess.run(['git', 'cat-file', '-s', '%s:%s' % (REV, rel)], cwd=ROOT, capture_output=True, text=True).stdout)
     s1 = os.path.getsize(os.path.join(ROOT, new_rel))
-    stats.append({'file': rel, 'psnr_db': round(pw, 1), 'alpha_max_diff': ad, 'png_kb': s0 // 1024, 'webp_kb': s1 // 1024, 'size': list(A.size)})
+    stats.append({'file': rel, 'psnr_db': float(round(pw, 1)), 'alpha_max_diff': ad, 'png_kb': s0 // 1024, 'webp_kb': s1 // 1024, 'size': list(A.size)})
     T = tiles[0].width
     row = Image.new('RGB', (T * 4 + 50, T + 40), (240, 240, 240))
     d = ImageDraw.Draw(row)
@@ -76,7 +77,7 @@ for k in range(0, len(rows), 6):
     for r in part:
         sheet.paste(r, (0, y))
         y += r.height + 10
-    sheet.save(os.path.join(OUT, 'compare-%02d.png' % (k // 6 + 1)), optimize=True)
-json.dump(stats, open(os.path.join(OUT, 'compare-stats.json'), 'w'), ensure_ascii=False, indent=1)
+    sheet.save(os.path.join(OUT, (os.environ.get('SHEET_PREFIX', 'compare-') + '%02d.png') % (k // 6 + 1)), optimize=True)
+json.dump(stats, open(os.path.join(OUT, os.environ.get('SHEET_PREFIX', 'compare-') + 'stats.json'), 'w'), ensure_ascii=False, indent=1)
 for s in stats:
     print(s)

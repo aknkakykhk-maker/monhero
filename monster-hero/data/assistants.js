@@ -832,10 +832,8 @@ const assistantExpressionName = (who, expression) => {
 //   はじめはサンタ服ときゅうこの冬服だけだった。顔アイコン(face/・santa/face/ など)は軽いので PNG のまま
 //   絵の道筋を作る所(assistantCostumeImage・assistantStandArt・assistantFullBodyImageOf・寝顔・事件簿)は、最後にこれを通す
 // 2026-11-29 r1126-119 追記1 社長「全助手画像を見た目変えずに軽くする」→ 選択「A 画質90の WebP」: 顔アイコン(…/face/)を除く全部の絵(全身・胸像・立ち絵)を WebP 画質90 に。
-//   ASSISTANT_PNG_ART_HOLD … 縁を作り直している途中の絵(r1126-095 追記3)。その作り直しが入ったら WebP にして、ここから外す(tools/assistant/art_webp.py の HOLD と同じ)
 const ASSISTANT_WEBP_ART_RE = /(images\/assistant\/(?!face\/)(?:[a-z0-9-]+\/)?[a-z0-9_-]+)\.(?:PNG|png)(?=$|[?#])/;
-const ASSISTANT_PNG_ART_HOLD = /images\/assistant\/(?:fullbody\/(?:momosuke__[a-z]+|atsu|kiki|kiki_halloween|momosuke|erubin_sekiyuou|momosuke_halloween)|stand-normal\/momosuke_[a-z]+)\.(?:PNG|png)(?=$|[?#])/;
-const assistantArtFile = (path) => (typeof path === 'string' && !ASSISTANT_PNG_ART_HOLD.test(path) ? path.replace(ASSISTANT_WEBP_ART_RE, '$1.webp') : path);
+const assistantArtFile = (path) => (typeof path === 'string' ? path.replace(ASSISTANT_WEBP_ART_RE, '$1.webp') : path);
 // 吹き出しの丸い顔に使う軽い画像
 // ★着替え(data/breeder.js の assistantCostumeImage)を着ているときは、その服の絵を返す。服の絵が決まらないときは元の服
 // ★大きい絵がまだ届いていない助手(tempImageDir を持つ)は、顔の絵を吹き出しにも大きい絵の場所にも使う(2026-10-22 あつ)

@@ -38,7 +38,7 @@ const reached = new Map();
 let paths = 0; let stuck = 0;
 const visited = new Set();
 const endBranchSeen = new Set();
-const MAX_PATHS = 20000; // r1126-108 で分かれ道が増え、4000 では A1 の③(おまけ)までたどり着けなくなった
+const MAX_PATHS = 80000; // r1126-108 で分かれ道が増え、4000 では A1 の③(おまけ)までたどり着けなくなった。r1126-115 追記19 の途中で主役が変わる道(M2 ははじめから出る)で 20000 では過去編の END-I2 まで届かなくなった
 
 // 返しを読んだあと then のとおりに進める(画面の XmasNovelScreen と同じ手順)
 const afterAnswer = (res, q) => {
@@ -82,6 +82,8 @@ const walk = (cur0, depth, log) => {
       opts.forEach((o) => {
         const sc = o.to ? S.scenes.find((x) => x.id === o.to) : null;
         if (sc && sc.chapter === 'END') { const key = `${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
+        // 主役の探偵が入れ替わる枝(f_DET を書く選択肢・r1126-115 追記19 の途中の分かれ道)も、同じ選択・同じ派で一度たどれば十分(その先は版の場面の1本道。3人分の枝で道が上限を超えるため)
+        if (JSON.stringify(o.set || '').includes('f_DET') && !/^A1$/.test(row.id)) { const key = `det|${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
         tries.push([o.i]);
       });
     } else {
@@ -179,6 +181,15 @@ let eh = E.xmasNovelNormalize({ endAt: { 'END-G': 'x', 'END-B': '2026-12-01T00:0
 if (eh.endAt['END-G'] || !eh.endAt['END-B'] || eh.endAt.bad) fail('正規化: エンドヒストリーの日時が直らない');
 eh = E.xmasNovelRecordEnding(eh, 'END-B', '2026-12-09T00:00:00Z');
 if (eh.endAt['END-B'] !== '2026-12-01T00:00:00Z' || eh.endings.length !== 1) fail('エンドヒストリー: 2回目に見た日時で上書きした');
+// 見たエンディングが 50 個で切れていた(エンドが57個に増えた)。上限で落とさない・はじめて見た日時が残っている物は戻す
+{
+  const ids = Array.from({ length: 70 }, (_, i) => `END-Z${i + 1}`);
+  const big = E.xmasNovelNormalize({ endings: ids }, null);
+  if (big.endings.length !== 70) fail(`正規化: 見たエンディングが ${big.endings.length} 個に切れた(70 個のはず)`);
+  const cut = E.xmasNovelNormalize({ endings: ids.slice(20), endAt: Object.fromEntries(ids.map((e) => [e, '2026-12-01T00:00:00Z'])) }, null);
+  if (cut.endings.length !== 70) fail(`正規化: 日時の残っている見たエンディングが戻らない(${cut.endings.length} 個)`);
+  if (E.xmasNovelNormalize(cut, null).endings.length !== 70) fail('正規化: 2回通すと数が変わる');
+}
 // 遊べる期間(11/28 10:00〜12/31 3:59・r1126-063)
 const at = (iso) => E.xmasNovelPlayableAt(Date.parse(iso));
 if (at('2026-11-28T09:59:00+09:00') || !at('2026-11-28T10:00:00+09:00') || !at('2026-12-31T03:59:00+09:00') || at('2026-12-31T04:00:00+09:00')) fail('遊べる期間の境目がちがう');

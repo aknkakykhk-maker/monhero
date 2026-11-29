@@ -14,14 +14,12 @@ import os
 import re
 
 RULE = re.compile(r'(images/assistant/(?!face/)(?:[a-z0-9-]+/)?[a-z0-9_-]+)\.(?:PNG|png)$')
-# 縁を作り直している途中の絵(r1126-095 追記3)。その作り直しが入ったら WebP にして、ここから外す(data/assistants.js の ASSISTANT_PNG_ART_HOLD と同じ)
-HOLD = re.compile(r'images/assistant/(?:fullbody/(?:momosuke__[a-z]+|atsu|kiki|kiki_halloween|momosuke|erubin_sekiyuou|momosuke_halloween)|stand-normal/momosuke_[a-z]+)\.(?:PNG|png)$')
 QUALITY = 90
 
 
 def served(path):
     p = path.replace(os.sep, '/')
-    return RULE.sub(r'\1.webp', p) if RULE.search(p) and not HOLD.search(p) else path
+    return RULE.sub(r'\1.webp', p) if RULE.search(p) else path
 
 
 def existing(path):

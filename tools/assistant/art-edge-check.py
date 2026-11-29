@@ -17,6 +17,7 @@
 落ちたら: 絵を手で直さない・線をゆるめない。tools/assistant/life-fullbody-art.py で作り直す(新しい服は art_edge.compose を通る)
 作り直し待ち: tools/assistant/art-edge-pending.json に載せた絵は、落ちても「待ち」と出すだけ(作り直すまでのあいだ)。
   一覧は減らすだけ。載せた絵が通るようになったら NG(一覧から外す)。新しい絵をここへ足して通すのは禁止
+  同じファイルの keep は、社長が「今のまま」と決めた絵(理由つき・台帳の行を書く)。落ちても数えない
 """
 import glob, importlib.util, json, os, sys
 import numpy as np
@@ -51,6 +52,13 @@ def pairs():
         if not os.path.exists(served):
             continue
         orig = fb.edge_source(key)[0]
+        if key in getattr(fb, 'CLEANED', {}):
+            # 汚れを取った写しから作る子(r1126-095 追記3)。白い縁取りを取ると輪郭が本当の髪の形になって長くなるので、
+            #   受け取った原本とはギザギザ・白い縁取りを比べない。作る道具は写しと全部の項目で、汚れ取りは原本と線・記号・ぼやけだけで比べる
+            cl = art_source.src(fb.CLEANED[key][0])
+            out.append((served, cl, os.path.relpath(cl, ROOT)))
+            out.append((cl, orig, os.path.relpath(orig, ROOT), ('line_loss', 'parts_lost', 'blur')))
+            continue
         out.append((served, orig, os.path.relpath(orig, ROOT)))
     # 表情のシートから切った1マス(切り方は道具と同じ関数で)
     cells = []
@@ -99,21 +107,30 @@ def pairs():
 def main():
     show_all = '--all' in sys.argv
     only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
-    pending = {}
+    pending, keep = {}, {}
     if os.path.exists(PENDING):
         with open(PENDING, encoding='utf-8') as fp:
-            pending = json.load(fp).get('files', {})
+            pj = json.load(fp)
+        pending = pj.get('files', {})
+        keep = pj.get('keep', {})
     rows, bad, waiting, cleared = [], [], [], []
-    for served, orig, label in pairs():
-        rel = os.path.relpath(served, IMG)
-        # 作り直し待ちの一覧は表の名前(.png)で書く。WebP にした絵(art_webp.py・r1126-119 追記1)も同じ名前で引く
+    for row in pairs():
+        served, orig, label = row[:3]
+        only_keys = row[3] if len(row) > 3 else None
+        rel = os.path.relpath(served, IMG) if served.startswith(IMG) else os.path.relpath(served, ROOT)
+        # 待ち・例外の一覧は表の名前(.png)で書く。WebP にした絵(art_webp.py・r1126-119 追記1)も同じ名前で引く
         key = rel[:-5] + '.png' if rel.endswith('.webp') else rel
         if only and only not in rel:
             continue
         d, s = M.compare(orig, served)
-        f = M.failures(d)
+        f = [k for k in M.failures(d) if not only_keys or k in only_keys]
         rows.append({'file': rel, 'source': label, 'scale': round(s, 3), **{k: round(v, 4) for k, v in d.items()}, 'fail': f})
         mark = 'NG' if f else 'ok'
+        if key in keep:
+            mark = '例外'
+            if show_all:
+                print('%s %-44s %s  理由 %s' % (mark, rel, M.fmt(d), keep[key]))
+            continue
         if f and key in pending:
             waiting.append(key)
             mark = '待ち'

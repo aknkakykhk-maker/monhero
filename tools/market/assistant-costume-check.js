@@ -31,7 +31,7 @@ let failed = 0;
 // 重い絵は WebP の服あり(2026-11-28 r1126-095)。ゲームと同じ決まり(data/assistants.js の ASSISTANT_WEBP_ART_RE)で配信の道筋へ直してから確かめる
 // 配信の道筋(WebP にした絵は .webp・r1126-095 / r1126-119 追記1)。ゲームと同じ assistantArtFile をそのまま動かす
 const servedArt = (() => {
-  const lines = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8').split('\n').filter(l => /^const (ASSISTANT_WEBP_ART_RE|ASSISTANT_PNG_ART_HOLD|assistantArtFile) /.test(l));
+  const lines = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8').split('\n').filter(l => /^const (ASSISTANT_WEBP_ART_RE|assistantArtFile) /.test(l));
   return new Function(`${lines.join('\n')}\nreturn assistantArtFile;`)();
 })();
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };

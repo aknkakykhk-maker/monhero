@@ -20,6 +20,9 @@
   全身は `tools/assistant/life-fullbody-art.py` が `tools/assistant/art_edge.py` を通して作る(新しい服は `LEGACY_CLEAN` に足さない)。
   入れたら `node tools/assistant/art-edge-check.js`(原本と比べて白い縁取り・外の線の消え・ギザギザ・ぼやけが悪ければ落ちる。`run-checks.js --changed` が選ぶ)
 - 道具の掃除が外の黒い線を肌色で塗って白い縁取りを作った前例: #8044(止め絵 `docs/progress/assistant-art/edge-fix-2026-11-28/`)
+- 原本に白い縁取り・もやが付いているときは `tools/assistant/art-source-clean.py` で写し(`cleaned-2026-11-29/*__cleaned.png`)を作り、`life-fullbody-art.py` の `CLEANED` に書く(原本は書き換えない・r1126-095 追記3)
+- 全身画を作り直して立ち絵・顔アイコンの寄りを前と同じにしたいときは `tools/assistant/art-recut-same-frame.py <名前> <前の rev> --write`(全身画は `same_canvas` で前と同じ位置にそろえておく)
+- 縁の検査は「記号の消え」(怒りマーク・びっくりの線・涙が残っているか)も見る。ごみ取りで記号を消さない
 
 ## 形式(2026-11-29 r1126-119 追記1・社長の選択「A 画質90の WebP」)
 
