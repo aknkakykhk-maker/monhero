@@ -4142,6 +4142,38 @@ const rhythmTapMissAltBreakdown=(notes,inputLog)=>{
   });
   return out;
 };
+// 【2026-11-29・r1117-002・社長の手がかり「両手で叩くと抜けるが、両手で滑らせる(指を離さない)と抜けない」】
+// 抜けたとき(交互の抜け候補)と、取れたとき(MISS でない単押し)それぞれで、ノーツの時刻の前後に指が離れていたかを数える。数えるだけ。
+// 抜けたときだけ「別の位置で、ちょうど同じ頃に指が離れていた」が多ければ、離す合図と押す合図が重なったときの取りこぼし(iPhone で言われている形)と分かる。
+//   releaseLog … [指を離した曲の時刻, サブレーンの位置] の並び(30-rhythm-play.jsx の inputEnds が足す。指の接触幅からの疑似タップは入れない)
+//   返す形 {alt:[…], hit:[…]}。並びは [別の位置だけ, 同じ位置だけ, 両方, どちらも無い]:
+//     別の位置 … その位置から離れた所で、ノーツの時刻の ±100ms に指が離れた / 同じ位置 … その位置の近くで、ノーツの 200ms 前〜50ms 後に指が離れた(同じ指で叩き直した形)
+const RHYTHM_TAP_REL_OTHER_MS=100,RHYTHM_TAP_REL_SAME_BEFORE_MS=200,RHYTHM_TAP_REL_SAME_AFTER_MS=50;
+const rhythmTapReleaseBreakdown=(notes,inputLog,releaseLog)=>{
+  const sorted=list=>(Array.isArray(list)?list:[]).filter(e=>Array.isArray(e)&&Number.isFinite(e[0])).slice().sort((a,b)=>a[0]-b[0]);
+  const log=sorted(inputLog),rel=sorted(releaseLog),out={alt:[0,0,0,0],hit:[0,0,0,0]};
+  const lower=(list,v)=>{let lo=0,hi=list.length;while(lo<hi){const m=(lo+hi)>>1;if(list[m][0]<v)lo=m+1;else hi=m;}return lo;};
+  (Array.isArray(notes)?notes:[]).forEach(note=>{
+    if(!note||note.type!=='TAP'||!note._rhythmFinalJudgment)return;
+    const t=Number(note.timeMs),from=Number(note.subLane),width=Number(note.subLaneWidth)||1;if(!Number.isFinite(t)||!Number.isFinite(from))return;
+    const nearX=x=>Number.isFinite(x)&&x>=from-RHYTHM_TAP_MISS_NEAR_SUB_LANES&&x<=from+width+RHYTHM_TAP_MISS_NEAR_SUB_LANES;
+    let bucket=out.hit;
+    if(note._rhythmFinalJudgment==='MISS'){
+      let any=false,near=false;
+      for(let i=lower(log,t-RHYTHM_TAP_MISS_WINDOW_MS);i<log.length&&log[i][0]<=t+RHYTHM_TAP_MISS_WINDOW_MS;i++){any=true;if(nearX(Number(log[i][1])))near=true;}
+      if(near||!any)return;   // 交互の抜け候補だけ
+      bucket=out.alt;
+    }
+    let other=false,same=false;
+    for(let i=lower(rel,t-RHYTHM_TAP_REL_SAME_BEFORE_MS);i<rel.length&&rel[i][0]<=t+RHYTHM_TAP_REL_OTHER_MS;i++){
+      const dt=rel[i][0]-t;
+      if(nearX(Number(rel[i][1]))){if(dt>=-RHYTHM_TAP_REL_SAME_BEFORE_MS&&dt<=RHYTHM_TAP_REL_SAME_AFTER_MS)same=true;}
+      else if(Math.abs(dt)<=RHYTHM_TAP_REL_OTHER_MS)other=true;
+    }
+    bucket[other&&same?2:other?0:same?1:3]++;
+  });
+  return out;
+};
 const rhythmTouchNoInputMisses=(notes,inputTimes)=>{
   const times=(Array.isArray(inputTimes)?inputTimes:[]).filter(Number.isFinite).slice().sort((a,b)=>a-b);
   let misses=0,noInput=0;

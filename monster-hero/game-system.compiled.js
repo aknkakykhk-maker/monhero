@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ac363d0c5f713fe3
+// source-sha256: b0e112becccc50b1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -44611,6 +44611,7 @@ const rhythmTouchDiagOf = ({
   notes,
   inputTimes,
   inputLog,
+  releaseLog,
   assist,
   mirror,
   cleared,
@@ -44637,6 +44638,7 @@ const rhythmTouchDiagOf = ({
       noInputMisses: miss.noInput,
       tapMiss: rhythmTapMissBreakdown(notes, inputLog),
       tapMissAlt: rhythmTapMissAltBreakdown(notes, inputLog),
+      tapRel: rhythmTapReleaseBreakdown(notes, inputLog, releaseLog),
       outside: perfTouch?.outside || 0,
       ignored: perfTouch?.ignored || 0,
       gestures: perfTouch?.gestures || 0,
@@ -47991,6 +47993,7 @@ const RhythmTapTest = ({
       notes: run.notes,
       inputTimes: run.inputTimes,
       inputLog: run.inputLog,
+      releaseLog: run.releaseLog,
       assist: assistOn,
       mirror: mirrorOn,
       cleared: !failed,
@@ -49739,6 +49742,11 @@ const RhythmTapTest = ({
     if (!run || run.finished || run.paused) return;
     const now = run.audio.songTimeMs();
     inputs.forEach(input => {
+      if (Array.isArray(run.inputTimes) && !RHYTHM_TOUCH_SPAN_RUNTIME.isSyntheticTapKey(input.inputKey)) {
+        const st = run.inputFeedbackState?.get(input.inputKey),
+          rl = run.releaseLog || (run.releaseLog = []);
+        if (st && rl.length < 20000) rl.push([now, Number(st.subLaneCoordinate)]);
+      }
       run.inputFeedbackState?.delete(input.inputKey);
       run.standbyPointers.delete(input.inputKey);
       const noteIndex = run.activePointers.get(input.inputKey);

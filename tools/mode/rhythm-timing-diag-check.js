@@ -384,5 +384,32 @@ check('端末の音の事情(info)を返す',/info:\(\)=>\(\{outLatMs:/.test(aud
   check('報告ツール: あとにも来ていないものが多ければ「届いていない」と出す',b.some(l=>/交互の抜け候補 24回の内訳/.test(l)&&/合図が届いていない/.test(l)));
 }
 
+// 11. r1117-002 その3(2026-11-29・社長の手がかり「両手で叩くと抜けるが、両手で滑らせると抜けない」): 抜けたとき・取れたときで、ノーツの前後に指が離れていたかを数える
+{
+  const blk=pick(/const RHYTHM_TAP_MISS_WINDOW_MS=200,[\s\S]*?const rhythmTapReleaseBreakdown=[\s\S]*?\n\};/);
+  const mc={};vm.createContext(mc);vm.runInContext(`${blk}\nthis.rel=rhythmTapReleaseBreakdown;`,mc);
+  const N=(t,sub,j='MISS',type='TAP')=>({type,timeMs:t,subLane:sub,subLaneWidth:2,_rhythmFinalJudgment:j});
+  const notes=[N(1000,2),N(3000,2),N(5000,2),N(7000,2),N(9000,2),N(11000,2,'GREAT'),N(13000,2,'GREAT'),N(15000,2,'MISS','HOLD')];
+  const log=[[1010,10,7,0],[3005,10,8,0],[5000,10,9,0],[7010,10,10,0],[9000,2.2,-1,0],[11000,2,5,0],[13000,2,6,0]];
+  const rel=[[1040,10],          // 1000: 別の位置で、同じ頃に指が離れた
+             [2850,2.5],         // 3000: 同じ位置で、150ms 前に指が離れた
+             [4960,10],[4900,3], // 5000: 両方
+                                 // 7000: どちらも無い
+             [9020,10],          // 9000: 交互の抜け候補ではない(近くに入力あり)ので数えない
+             [11060,9],          // 11000(取れた): 別の位置
+             [12500,9]];         // 13000(取れた): 500ms 前は数えない
+  const out=mc.rel(notes,log,rel);
+  check('抜けたとき(交互の抜け候補)を [別の位置だけ, 同じ位置だけ, 両方, どちらも無い] に分ける',JSON.stringify(out.alt)==='[1,1,1,1]',JSON.stringify(out.alt));
+  check('取れたとき(MISS でない単押し)も同じ分け方で数える(比べる土台)',JSON.stringify(out.hit)==='[1,0,0,1]',JSON.stringify(out.hit));
+  check('記録が無くても落ちない',JSON.stringify(mc.rel(notes,log,null).alt)==='[0,0,0,4]'&&JSON.stringify(mc.rel(null,null,null))==='{"alt":[0,0,0,0],"hit":[0,0,0,0]}');
+  check('指を離した時刻と位置を覚え(疑似タップは入れない)、診断の行へ入れる',/if\(Array\.isArray\(run\.inputTimes\)&&!RHYTHM_TOUCH_SPAN_RUNTIME\.isSyntheticTapKey\(input\.inputKey\)\)\{const st=run\.inputFeedbackState\?\.get\(input\.inputKey\),rl=run\.releaseLog\|\|\(run\.releaseLog=\[\]\);if\(st&&rl\.length<20000\)rl\.push\(\[now,Number\(st\.subLaneCoordinate\)\]\);\}/.test(play)&&/tapRel:rhythmTapReleaseBreakdown\(notes,inputLog,releaseLog\)/.test(play)&&/releaseLog:run\.releaseLog/.test(play));
+  const dd=require('./rhythm-touch-diag.js');
+  const row=tapRel=>({platform:'ios',device_key:'a',app_build:'2026-11-29 13:00',song_id:'haruka',difficulty:'MASTER',note_count:1000,created_at:new Date().toISOString(),stats:{touchStarts:1000,fixes:['lateStampTypical'],lateHist:[0,0,0,0],misses:10,endOnly:[0,0],routes:[900,20,0,300],tapMiss:[4,3,2,1],tapMissAlt:[0,1,3],tapRel,timing:{frames:5000,stalls:0,biasN:200,biasMs:-38,staleV:2}}});
+  const a=dd.syncLines(dd.syncSummary(Array.from({length:6},()=>row({alt:[3,0,0,1],hit:[100,300,20,580]}))));
+  check('報告ツール: 抜けたときだけ「別の位置で指が離れていた」が多ければ出す',a.some(l=>/^●/.test(l)&&/別の位置で指が離れていた/.test(l)&&/75\.0%/.test(l)&&/12\.0%/.test(l)),a.filter(l=>/指が離れていた/.test(l)).join(' | ').slice(0,300));
+  const b=dd.syncLines(dd.syncSummary(Array.from({length:6},()=>row({alt:[1,0,0,3],hit:[250,300,20,430]}))));
+  check('報告ツール: 差が無ければ疑わない',b.some(l=>/^・/.test(l)&&/別の位置で指が離れていた/.test(l)));
+}
+
 console.log(failed?`\n${failed}件のNGがあります`:'\nすべてOK');
 process.exit(failed?1:0);
