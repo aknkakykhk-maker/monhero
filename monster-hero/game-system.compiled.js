@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3c7defb4d82b600a
+// source-sha256: a3cbc1949e4380e8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -114698,8 +114698,16 @@ const RaidJackRankingList = ({
   }, "読み込み中…"), rows === null && React.createElement("div", {
     className: "py-3 text-center text-[10px] text-slate-400"
   }, "ランキングは準備中です"), Array.isArray(rows) && rows.length === 0 && React.createElement("div", {
-    className: "py-3 text-center text-[10px] text-slate-400"
-  }, "まだ記録がありません。1番乗りを目指そう！"), React.createElement(RaidJackRankingRows, {
+    "data-raid-ranking-empty": true,
+    className: "flex min-h-[260px] flex-col items-center justify-center gap-2 px-2 text-center [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[120px]"
+  }, React.createElement("span", {
+    className: "text-[36px] leading-none opacity-70",
+    "aria-hidden": "true"
+  }, "🏆"), React.createElement("p", {
+    className: "text-[13px] font-black text-slate-200"
+  }, "まだ記録がありません"), React.createElement("p", {
+    className: "text-[11px] font-bold leading-relaxed text-slate-300"
+  }, "挑戦してダメージを与えると、ここに名前が載ります。", React.createElement("br", null), "1番乗りを目指そう！")), React.createElement(RaidJackRankingRows, {
     rows: rows,
     myId: myId,
     renderPlace: renderPlace,
@@ -114940,7 +114948,7 @@ const RaidJackScreen = ({
     className: "text-white"
   }, "無制限"), "(デバッグ・全段階を選べます)") : React.createElement(React.Fragment, null, "今日の残り ", React.createElement("b", {
     className: "text-white"
-  }, remaining), " 回(無料", ev.freePerDay, "回+買い足し)"))), React.createElement("button", {
+  }, remaining), " 回(無料", ev.freePerDay, "回+買い足し・挑み方は問わず共通)"))), React.createElement("button", {
     type: "button",
     "data-raid-jack-buy": true,
     disabled: busy || !open || unlimited,
@@ -115078,7 +115086,12 @@ const RaidJackScreen = ({
   }))), React.createElement("div", {
     "data-raid-jack-footer": true,
     className: `${SCREEN_FOOTER_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:sticky [@media(orientation:landscape)_and_(max-height:520px)]:bottom-0 [@media(orientation:landscape)_and_(max-height:520px)]:z-20 [@media(orientation:landscape)_and_(max-height:520px)]:-mx-4 [@media(orientation:landscape)_and_(max-height:520px)]:-mb-4 [@media(orientation:landscape)_and_(max-height:520px)]:px-4 [@media(orientation:landscape)_and_(max-height:520px)]:pb-3 [@media(orientation:landscape)_and_(max-height:520px)]:bg-slate-950 [@media(orientation:landscape)_and_(max-height:520px)]:shadow-[0_32px_0_0_#020617]`
-  }, tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && Array.isArray(ways) && ways.length > 1 ? React.createElement("div", {
+  }, tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && Array.isArray(ways) && ways.length > 1 ? React.createElement(React.Fragment, null, React.createElement("div", {
+    "data-raid-ways-note": true,
+    className: "mb-1 text-center text-[11px] font-bold leading-snug text-slate-200 [@media(orientation:landscape)_and_(max-height:520px)]:hidden"
+  }, "どれで挑んでも、今日の残り ", React.createElement("b", {
+    className: "text-white"
+  }, remaining), " 回から1回使います"), React.createElement("div", {
     "data-raid-ways": ways.join(' '),
     className: `grid ${compact ? 'gap-1.5' : 'gap-2'} ${ways.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`
   }, ways.map(way => {
@@ -115094,7 +115107,7 @@ const RaidJackScreen = ({
     }), compact ? React.createElement("small", {
       className: "text-[9px] opacity-90"
     }, "挑戦する") : '挑戦する') : null;
-  })) : tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && !Array.isArray(ways) && (RELEASE_FLAGS.raidJackRhythm === true || forced) ? React.createElement("div", {
+  }))) : tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && !Array.isArray(ways) && (RELEASE_FLAGS.raidJackRhythm === true || forced) ? React.createElement("div", {
     className: "grid grid-cols-2 gap-2"
   }, React.createElement("button", {
     type: "button",
@@ -116158,31 +116171,54 @@ const XmasStoryTab = ({
     className: "w-full min-h-[44px] rounded-xl border border-white/15 bg-slate-800 text-[12px] font-black text-slate-200 active:scale-95"
   }, "閉じる"))));
 };
-const XmasBonusTab = () => React.createElement("div", {
+const XMAS_BONUS_GO = Object.freeze({
+  rhythm: 'モンヒロビートへ',
+  card: 'MFバトルカードへ',
+  battle: 'モンヒロバトルへ',
+  costume: 'ビートP交換所へ',
+  art: '設定を開く'
+});
+const XmasBonusTab = ({
+  onGo = null,
+  goable = []
+}) => React.createElement("div", {
   "data-xmas-bonus": true,
   className: "space-y-2"
 }, React.createElement(XmasSectionTitle, null, "期間中のボーナス"), React.createElement("p", {
   className: "px-0.5 text-[12px] font-bold leading-relaxed text-slate-200",
   style: JA_LABEL_STYLE
-}, jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')), XMAS_EVENT_BONUSES.map(b => React.createElement("div", {
-  key: b.id,
-  "data-xmas-bonus-item": b.id,
-  className: `flex items-center gap-3 rounded-2xl border-2 p-3 shadow-lg shadow-black/30 ${b.tone}`
-}, React.createElement("span", {
-  className: "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-200/40 bg-black/35"
-}, b.icon()), React.createElement("div", {
-  className: "min-w-0 flex-1"
-}, React.createElement("div", {
-  className: "flex items-baseline justify-between gap-2"
-}, React.createElement("span", {
-  className: "text-[13px] font-black text-white",
-  style: JA_LABEL_STYLE
-}, jaWrap(b.title)), b.big && React.createElement("b", {
-  className: "mh-xmas-title shrink-0 text-[20px] font-black"
-}, b.big)), React.createElement("p", {
-  className: "mt-0.5 text-[12px] font-bold leading-snug",
-  style: JA_LABEL_STYLE
-}, jaWrap(b.body))))));
+}, jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')), XMAS_EVENT_BONUSES.map(b => {
+  const can = typeof onGo === 'function' && goable.includes(b.id) && !!XMAS_BONUS_GO[b.id];
+  const Tag = can ? 'button' : 'div';
+  return React.createElement(Tag, _extends({
+    key: b.id
+  }, can ? {
+    type: 'button',
+    onClick: () => onGo(b.id),
+    'data-xmas-bonus-go': b.id
+  } : {}, {
+    "data-xmas-bonus-item": b.id,
+    className: `flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left shadow-lg shadow-black/30 ${can ? 'active:scale-[0.99]' : ''} ${b.tone}`
+  }), React.createElement("span", {
+    className: "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-200/40 bg-black/35"
+  }, b.icon()), React.createElement("div", {
+    className: "min-w-0 flex-1"
+  }, React.createElement("div", {
+    className: "flex items-baseline justify-between gap-2"
+  }, React.createElement("span", {
+    className: "text-[13px] font-black text-white",
+    style: JA_LABEL_STYLE
+  }, jaWrap(b.title)), b.big && React.createElement("b", {
+    className: "mh-xmas-title shrink-0 text-[20px] font-black"
+  }, b.big)), React.createElement("p", {
+    className: "mt-0.5 text-[12px] font-bold leading-snug",
+    style: JA_LABEL_STYLE
+  }, jaWrap(b.body)), can && React.createElement("span", {
+    className: "mt-1.5 flex items-center justify-end gap-0.5 text-[12px] font-black text-amber-100"
+  }, XMAS_BONUS_GO[b.id], React.createElement(ChevronRight, {
+    size: 16
+  }))));
+}));
 const xmasCardStarterReady = async () => {
   if (typeof CARD_SAVE_KEYS === 'undefined' || typeof cardNormalizeStarter !== 'function') return true;
   try {
@@ -116201,7 +116237,9 @@ const XmasEventScreen = ({
   storyVersion = 0,
   fightWays = [],
   onReadChapter,
-  onFightChapter
+  onFightChapter,
+  onGoBonus = null,
+  bonusGoable = []
 }) => {
   useXmasEventCss();
   const raidShown = tab === 'raid' && !!raid && !preOpen;
@@ -116344,7 +116382,10 @@ const XmasEventScreen = ({
   }, xmasEventDateLabel(RAID_XMAS_EVENT.startAt), " から"), React.createElement("p", {
     className: "mt-2 text-[12px] font-bold leading-relaxed text-slate-200",
     style: JA_LABEL_STYLE
-  }, jaWrap(tab === 'raid' ? 'レイドはイベントの開幕と同時に始まります。いまは「物語」の序章が読めます' : '期間中のボーナスは、イベントの開幕と同時にかかります(モンヒロビートの5倍は 11/30(月) 0:00 から)'))) : tab === 'bonus' ? React.createElement(XmasBonusTab, null) : React.createElement(XmasStoryTab, {
+  }, jaWrap(tab === 'raid' ? 'レイドはイベントの開幕と同時に始まります。いまは「物語」の序章が読めます' : '期間中のボーナスは、イベントの開幕と同時にかかります(モンヒロビートの5倍は 11/30(月) 0:00 から)'))) : tab === 'bonus' ? React.createElement(XmasBonusTab, {
+    onGo: onGoBonus,
+    goable: bonusGoable
+  }) : React.createElement(XmasStoryTab, {
     version: storyVersion,
     allOpen: forced,
     fightWays: fightWays,
@@ -313453,6 +313494,33 @@ function MonsterHeroGame() {
       onBack: () => {
         raidJackReturnTierRef.current = 0;
         setGameState(raidJackDebugForce && !RELEASE_FLAGS.raidXmas ? 'RAID_JACK_DEBUG' : 'HOME');
+      },
+      bonusGoable: ['rhythm', 'battle', 'costume', 'art', ...(EVENT_REPLAY_RELEASE_FLAGS.cardBattle && cardBattleIntroSeenFlag || cardBattleDebugHome ? ['card'] : [])],
+      onGoBonus: id => {
+        if (id === 'rhythm') {
+          if (RHYTHM_MODE_PUBLIC_RELEASE) openRhythmDemo();else setGameState('RHYTHM_INFO');
+          return;
+        }
+        if (id === 'battle') {
+          openBattleSystemSelect();
+          return;
+        }
+        if (id === 'card') {
+          setCardOrigin('home');
+          setGameState('CARD_TOP');
+          return;
+        }
+        if (id === 'costume') {
+          void (async () => {
+            setMarketExchangeError('');
+            setRhythmEventPoints(await loadRhythmEventPoints());
+            setGameState('BREEDER_MARKET');
+          })();
+          return;
+        }
+        if (id === 'art') {
+          setGameState('SETTINGS');
+        }
       },
       storyVersion: xmasStoryVersion,
       fightWays: xmasStoryFightWays,
