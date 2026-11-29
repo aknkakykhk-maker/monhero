@@ -89,6 +89,12 @@ const ROUTES = [
   { name: '視点の編 きゅうこ、かんぬきを下ろす', want: 'END-PQ1', from: 'A9', picks: { A9: 'go:PQ-1', APQ1: 'opt:0' }, seen: ['END-G', 'END-PD1', 'END-PM1', 'END-PK1', 'END-PE1', 'END-PO1'] },
   { name: '視点の編 きゅうこ、かんぬきを下ろせない(もしも)', want: 'END-PQ2', from: 'APQ1', picks: { A9: 'go:PQ-1', APQ1: 'go:PQ-Y' }, seen: ['END-G', 'END-PD1', 'END-PM1', 'END-PK1', 'END-PE1', 'END-PO1'], short: true },
   { name: '視点の編が1つ欠けると A9 に④は出ない', want: 'END-G', from: 'A9', picks: { A9: 'opt:0' }, seen: ['END-G', 'END-PD1', 'END-PM1', 'END-PK1', 'END-PE1'], noOpt: { A9: 'PQ-1' }, short: true },
+  // r1126-115 追記32 N12 別の犯人の道「十三人目の黒いサンタ」: 真グッドときゅうこの編(END-PQ1)のあと、第1章の幕間 C1-M の最後に AJ0
+  { name: 'もしも 十三人目の黒いサンタ、イチーカを当てる', want: 'END-J1', from: 'AJ0', picks: { AJ0: 'go:JS-1', AJ3: 'opt:0', AJ1: 'go:JS-6a', AJ2: 'opt:0' }, seen: ['END-G', 'END-PQ1'] },
+  { name: 'もしも 十三人目の黒いサンタ、当てられない(惨殺編)', want: 'END-J2', from: 'AJ1', picks: { AJ0: 'go:JS-1', AJ3: 'opt:0', AJ1: 'opt:0' }, seen: ['END-G', 'END-PQ1'], short: true },
+  { name: 'もしも 十三人目の黒いサンタ、イチーカの目で読む(犯人編)', want: 'END-J3', from: 'AJ2', picks: { AJ0: 'go:JS-1', AJ3: 'opt:0', AJ1: 'go:JS-6a', AJ2: 'go:JS-P1' }, seen: ['END-G', 'END-PQ1'], short: true },
+  { name: 'もしも 十三人目の黒いサンタ、1人で開かずの部屋へ', want: 'END-J4', from: 'AJ3', picks: { AJ0: 'go:JS-1', AJ3: 'danger' }, seen: ['END-G', 'END-PQ1'] },
+  { name: 'きゅうこの編を見ていないと C1-M に選択は出ない', want: 'END-G', from: 'A1b', picks: { A1b: 'opt:0' }, seen: ['END-G'], noQ: 'AJ0', short: true },
   // r1126-115 もしもの話 ② 十三番目の客: 灰のしおり(真グッド+強制バッド X1〜X8 を全部)を持っている人だけ、A4 に③が出る
   { name: 'もしも 十三番目の客、朝まで数え続ける', want: 'END-H1', from: 'A4', picks: { A4: 'go:HJ-1', AH1: 'opt:0' }, seen: ['END-G', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8'] },
   { name: 'もしも 十三番目の客、13行目を読む', want: 'END-H2', from: 'AH1', picks: { A4: 'go:HJ-1', AH1: 'opt:1' }, seen: ['END-G', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8'], short: true },
