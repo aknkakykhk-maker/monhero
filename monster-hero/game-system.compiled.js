@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 767b1f86329a934f
+// source-sha256: f95c1b4767de8f80
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -86423,6 +86423,7 @@ function PickHeroAllyScreen({
     className: "text-[10px] leading-none"
   }, mon.emoji));
   return (React.createElement("div", {
+      "data-pick-hero-wide": pickMode === 'hero' && !isProMode(runMode) ? '' : undefined,
       style: pickMode === 'ally' ? {
         position: "absolute",
         inset: 0,
@@ -86435,7 +86436,7 @@ function PickHeroAllyScreen({
         zIndex: 30000
       },
       className: `absolute inset-0 p-4 pt-6 flex flex-col justify-start overflow-hidden${pickMode === 'ally' ? ' mh-phase mh-ph-bg' : ''}`
-    }, React.createElement("div", {
+    }, pickMode === 'hero' && !isProMode(runMode) && React.createElement("style", null, '@media (orientation: landscape) and (max-height: 520px) { #root > div[data-mh-portrait-layout="true"]:has([data-pick-hero-wide]) { max-width: none !important; } }'), React.createElement("div", {
       className: "mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1 text-center flex items-center justify-between px-2 shrink-0"
     }, React.createElement("button", {
       type: "button",
@@ -86566,7 +86567,7 @@ function PickHeroAllyScreen({
         className: `block text-[12px] font-black font-mono leading-tight ${cur > 0 ? 'text-cyan-300' : cur < 0 ? 'text-red-300' : 'text-slate-400'}`
       }, formatAptPct(cur)));
     })))), pickMode === 'hero' && React.createElement("div", {
-      className: "shrink-0 w-full max-w-md mx-auto mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1"
+      className: `shrink-0 w-full max-w-md mx-auto mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1${!isProMode(runMode) ? ' [@media(orientation:landscape)_and_(max-height:520px)]:max-w-2xl' : ''}`
     }, !isProMode(runMode) && React.createElement("div", {
       className: "flex gap-1.5"
     }, [['roster', '編成'], ['base', 'ベースモン']].map(([key, label]) => React.createElement("button", {
@@ -86580,7 +86581,7 @@ function PickHeroAllyScreen({
     }, label))), React.createElement("div", {
       className: `text-[9px] text-slate-500 font-bold mt-1 px-1 text-center${isProMode(runMode) && !battleTutorial ? ' [@media(max-height:760px)]:hidden' : ''}${battleTutorial ? '' : ' [@media(orientation:landscape)_and_(max-height:520px)]:hidden'}`
     }, isProMode(runMode) ? 'プロモードはベースモンだけ(育てたマスモンは連れていけません)' : heroPickTab === 'base' ? '解放済みのベースモンから選べます。編成に入れていなくても、ラン終了時にマスモン登録できます' : 'M/B管理で組んだ編成から選びます')), React.createElement("div", {
-      className: `flex-1 ${pickMode === 'hero' && isProMode(runMode) ? 'overflow-hidden' : 'overflow-y-auto mh-scroll'} w-full max-w-md mx-auto pb-4 min-h-0 flex flex-col`
+      className: `flex-1 ${pickMode === 'hero' && isProMode(runMode) ? 'overflow-hidden' : 'overflow-y-auto mh-scroll'} w-full max-w-md mx-auto pb-4 min-h-0 flex flex-col${pickMode === 'hero' && !isProMode(runMode) ? ' [@media(orientation:landscape)_and_(max-height:520px)]:max-w-4xl' : ''}`
     }, React.createElement("div", {
       className: `w-full${pickMode === 'ally' ? ' m-auto' : ''}${pickMode === 'hero' && isProMode(runMode) ? ' flex-1 min-h-0 flex flex-col' : ''}`
     }, pickMode === 'ally' && !isProMode(runMode) && React.createElement("div", {
@@ -86657,7 +86658,7 @@ function PickHeroAllyScreen({
           });
           if (best !== allyCardIndex) setAllyCardIndex(best);
         } : undefined,
-        className: allyCarousel ? 'flex items-start gap-2.5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain py-1 mh-scroll' : `grid grid-cols-2 gap-2.5${pickMode === 'hero' ? ' [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-3 [@media(orientation:landscape)_and_(max-height:520px)]:gap-2' : ''}`,
+        className: allyCarousel ? 'flex items-start gap-2.5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain py-1 mh-scroll' : `grid grid-cols-2 gap-2.5${pickMode === 'hero' ? ' [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] [@media(orientation:landscape)_and_(max-height:520px)]:gap-2' : ''}`,
         style: allyCarousel ? {
           paddingLeft: '18%',
           paddingRight: '18%',
@@ -86800,7 +86801,7 @@ function PickHeroAllyScreen({
             style: {
               fontSize: '10px'
             }
-          }, "詳しく見る ", React.createElement(ChevronRight, {
+          }, pickMode === 'hero' ? '勇者にする' : '詳しく見る', " ", React.createElement(ChevronRight, {
             size: 11
           })))
         }));
@@ -95839,7 +95840,7 @@ function BattleScreen({
     className: "mh-enemy-move-hint"
   }, React.createElement("span", {
     "aria-hidden": "true"
-  }, "🏃"), React.createElement("span", null, RANGE_LABELS[enemyNextIntent.targetDist], "距離に移動しようとしている…？"))), document.body), !tacticsNewLayout && React.createElement(React.Fragment, null, slotSkill && ReactDOM.createPortal(slotSkill.aiCopy && copyFloat ? null : React.createElement("div", {
+  }, "🏃"), React.createElement("span", null, "このあと", RANGE_LABELS[enemyNextIntent.targetDist], "距離へ動きそう…？"))), document.body), !tacticsNewLayout && React.createElement(React.Fragment, null, slotSkill && ReactDOM.createPortal(slotSkill.aiCopy && copyFloat ? null : React.createElement("div", {
     className: "fixed -translate-x-1/2 pointer-events-none whitespace-nowrap",
     style: {
       left: `${12.5 + slotSkill.slotIndex * 25}%`,
@@ -97316,7 +97317,7 @@ function BattleScreen({
       "data-tactics-slot-marks": true,
       className: `${tacticsNewLayout ? `absolute left-full w-[150%] overflow-hidden items-stretch justify-start px-1.5 ${slotAimHit || previewDmg > 0 || previewGuard > 0 ? 'top-[15px] h-[calc(100%-46px)]' : 'top-px h-[calc(100%-31px)]'}` : 'absolute top-0 left-0 right-0 items-center px-0.5'} flex flex-col gap-px z-[60] pointer-events-none`
     }, !tacticsNewLayout && slotExEffects && React.createElement(ExEffectChips, {
-      items: slotExEffects,
+      items: slotExEffects.filter(e => e && e.key !== 'chip:autoHp' && e.key !== 'chip:autoGuts'),
       max: 2,
       className: "w-full"
     }), !tacticsNewLayout && !slotExEffects && React.createElement(BattleStackMarks, {
@@ -97433,7 +97434,7 @@ function BattleScreen({
       "data-slot-circle": true
     }), React.createElement("div", {
       "data-tactics-attack-image": tacticsNewLayout ? i : undefined,
-      className: `relative flex items-center justify-center${slotSoulStage > 0 ? ' mh-reincarnate-stack' : ''}`,
+      className: `relative flex items-center justify-center${slotSoulStage > 0 ? ' mh-reincarnate-stack' : ''}${!tacticsNewLayout ? ' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]' : ''}`,
       style: {
         ...(s ? slotArtBox : {}),
         ...(isAnimating && tacticsNewLayout && !pandoraArt ? {
@@ -309876,7 +309877,7 @@ function MonsterHeroGame() {
         }, React.createElement("span", {
           className: `shrink-0 whitespace-nowrap text-[10px] leading-tight font-black text-center ${species && speciesRewardClaimed(key) ? 'text-slate-500' : 'text-fuchsia-200'}`
         }, "クリア", React.createElement("br", null), "報酬"), React.createElement("div", {
-          className: "flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35]"
+          className: "flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35] [@media(orientation:landscape)_and_(max-height:520px)]:whitespace-normal"
         }, species ? (() => {
           const claimed = speciesRewardClaimed(key);
           return React.createElement(React.Fragment, null, React.createElement("b", {
@@ -309886,7 +309887,11 @@ function MonsterHeroGame() {
           }, claimed ? '✅ 受取済み（初回のみ）' : '初回クリアのみ'));
         })() : React.createElement(React.Fragment, null, React.createElement("b", {
           className: "block text-[10px] text-white"
-        }, "経験値：", quick && quickRewardPolicy !== QUICK_REWARD_POLICY_GROWTH ? '0' : quick ? bonusLabel(setting.xp || setting.score) : pro ? `絆×${PRO_BOND_XP_MULT}・ブリーダー×${PRO_BREEDER_XP_MULT}` : '通常'), React.createElement("b", {
+        }, "経験値：", quick && quickRewardPolicy !== QUICK_REWARD_POLICY_GROWTH ? '0' : quick ? bonusLabel(setting.xp || setting.score) : pro ? React.createElement(React.Fragment, null, React.createElement("span", {
+          className: "whitespace-nowrap"
+        }, `絆×${PRO_BOND_XP_MULT}・`), React.createElement("wbr", null), React.createElement("span", {
+          className: "whitespace-nowrap"
+        }, `ブリーダー×${PRO_BREEDER_XP_MULT}`)) : '通常'), React.createElement("b", {
           className: "block text-[10px] text-fuchsia-100"
         }, React.createElement("span", {
           "aria-hidden": "true"
