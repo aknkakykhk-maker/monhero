@@ -4,6 +4,8 @@
 //         node tools/novel/xmas-novel-profile-shots.js <出力ディレクトリ> --tate  縦だけ
 //  撮る物: 進み具合(未読 / 第一章 / 第七章+結末 / 真エンド)ごとに一覧と、黒羽・きゅうこの調書。
 //  あわせて、開いた項目の数が進み具合どおりか(未読 0 / 第一章 0 / 第七章+結末 3 / 真エンド 4)を確かめる
+//  顔・名前と項目は「その人の台詞を1行でも読んだ」ときだけ開く(r1126-115 追記9③)。なので保存の read に、
+//  進めた章の場面の行の印(場面ID:行ID)を、起動後に台本(XMAS_NOVEL_SCRIPT)から作って入れる(readTo = 読んだことにする章)
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -17,8 +19,8 @@ const snap = (id) => ({ scene: `${id}-1`, idx: 0, flags: {}, clues: [], ans: {},
 const STAGES = [
   { name: '0-none', save: {}, items: 0 },
   { name: '1-ch1', save: { snaps: { C1: snap('C1') }, read: ['C1-1:1-1-1'] }, items: 0 },
-  { name: '2-ch7', save: { snaps: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`C${n}`, snap(`C${n}`)])), endings: ['END-X1'] }, items: 3 },
-  { name: '3-true', save: { snaps: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`C${n}`, snap(`C${n}`)])), endings: ['END-G'] }, items: 4 },
+  { name: '2-ch7', save: { snaps: Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`C${n}`, snap(`C${n}`)])), endings: ['END-X1'] }, readTo: ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'], items: 3 },
+  { name: '3-true', save: { snaps: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`C${n}`, snap(`C${n}`)])), endings: ['END-G'] }, readTo: 'all', items: 4 },
 ];
 const VIEWS = process.argv.includes('--tate') ? [['tate', { width: 390, height: 844 }]]
   : [['tate', { width: 390, height: 844 }], ['yoko', { width: 844, height: 390 }], ['yokosmall', { width: 667, height: 375 }]];
@@ -29,7 +31,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
 
 (async () => {
-  const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'));
+  let pw; try { pw = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } catch (e) { pw = require('playwright'); }
+  const { chromium } = pw;
   fs.mkdirSync(OUT, { recursive: true });
   const server = await serve();
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
@@ -51,6 +54,14 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
       await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
+      if (st.readTo) {
+        await page.evaluate((readTo) => {
+          const sv = JSON.parse(localStorage.getItem('mh_xmas_novel_v1') || '{}');
+          const read = [];
+          (XMAS_NOVEL_SCRIPT.scenes || []).forEach((sc) => { if (readTo === 'all' || readTo.includes(sc.chapter)) (sc.rows || []).forEach((r) => { if (r && r.k) read.push(r.k); }); });
+          localStorage.setItem('mh_xmas_novel_v1', JSON.stringify({ ...sv, read }));
+        }, st.readTo);
+      }
       await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
       await page.locator('[data-xmas-novel-profile-open]').click({ timeout: 8000 });
       await page.waitForTimeout(500);
