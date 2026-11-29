@@ -55,7 +55,7 @@ fgKeys.forEach((k, i) => {
   const used = new RegExp(`(\\bfgSe|\\bse|\\|\\| \\{\\}\\))\\.${k.key}\\b|: '${k.key}'|\\[\\s*'${k.key}'|xmasNovelSeFn\\('${k.key}'\\)`).test(code(allNovel)) || new RegExp(`fgSe\\.${k.key}\\b`).test(tapLine);
   if (!used) return;
   const b = fgBody(i).replace(/nvBusOf\('clock'\) \|\| seBus/g, "nvBusOf('clock')");
-  const se = /\.connect\((seBus|reverb)\)/.test(b);
+  const se = /\.connect\((seBus|reverb|nvTrim\('\w+', (seBus|reverb)\))\)/.test(b); // nvTrim = 素材ごとの大きさの節(効果音の口・響きの手前)
   const clock = /nvBusOf\('clock'\)/.test(b);
   const bad = b.match(/toDestination\(|\.connect\((uiBus|bgmGain|masterOut)\)|stopOthers\(|playBGM\(|nvBusOf\('amb'\)/g);
   check(`② fgSe.${k.key} は1つの口だけへつながる`, !bad && (se !== clock), { se, clock, bad });
@@ -74,18 +74,33 @@ const synthCalls = novelSrc.flatMap(({ f, s }) => code(s).split('\n').filter((l)
 synthCalls.forEach(({ f, l }) => {
   const viaMap = /nvSynthOut\(xmasNovelLibBusOf\(id\)\)/.test(l);
   const lit = l.match(/nvSynthOut\('(\w+)'\)[\s\S]*MH_SE_SYNTH\.play\('(\w+)'/);
-  const ok = viaMap || (lit && ((lit[1] === 'clock') === clockIds.includes(lit[2])) && ['se', 'clock'].includes(lit[1]));
+  const clockPlay = /nvSynthOut\('clock'\)[\s\S]*xmasNovelClockPlay\(/.test(l); // 振り子(録音+胴鳴り)は時計の口だけ
+  const ok = viaMap || clockPlay || (lit && ((lit[1] === 'clock') === clockIds.includes(lit[2])) && ['se', 'clock'].includes(lit[1]));
   check(`③ 素材の音の口は名簿どおり(${path.basename(f)})`, !!ok, l.slice(0, 120));
 });
 const label = {};
 { const re = /\['(\w+)', '([^']+)'/g; let m; while ((m = re.exec(seJs))) if (!label[m[1]]) label[m[1]] = m[2]; }
 synthIds.forEach((id) => add(clockIds.includes(id) ? '時計' : '効果音', '素材庫の合成(L.)', id, label[id] || ''));
 
+// ③-2 振り子(xmasNovelClockPlay): 柱時計の録音(コッ・タッ)と胴鳴り(clockHeavy)・ときどき歯車のきしみ(clockWind)。呼ぶのは時計の口だけ
+const clockFilesM = seJs.match(/XMAS_NOVEL_CLOCK_FILES = Object\.freeze\(\{([^}]*)\}\)/);
+const clockFiles = clockFilesM ? (clockFilesM[1].match(/'F\.([\w-]+)'/g) || []).map((x) => x.slice(3, -1)) : [];
+const clockPlayCalls = [...novelSrc, { f: 'monster-hero/src/parts/14-audio.jsx', s: au }].flatMap(({ f, s }) => code(s).split('\n').filter((l) => /xmasNovelClockPlay\(/.test(l) && !/const xmasNovelClockPlay/.test(l)).map((l) => ({ f, l })));
+if (clockFiles.length) {
+  clockPlayCalls.forEach(({ f, l }) => {
+    const ok = /nvSynthOut\('clock'\)/.test(l) || (path.basename(f) === '14-audio.jsx' && /rawOut\(\)/.test(l) && /node: out\.input/.test(amb0()) && /=== 'clock' \? clockGain\(\) : g\)/.test(amb0()));
+    check(`③-2 振り子は時計の口だけで鳴る(${path.basename(f)})`, ok, l.trim().slice(0, 100));
+  });
+  clockFiles.forEach((id) => add('時計', '振り子の録音(xmasNovelClockPlay)', `se-xmas-${id}`, id === 'clock-tick' ? '柱時計の「コッ」' : id === 'clock-tock' ? '柱時計の「タッ」' : ''));
+  add('時計', '振り子の重ね(xmasNovelClockPlay)', 'clockHeavy・clockWind', '録音の下の胴鳴りと、ときどきの歯車のきしみ(素材庫の合成を時計の口で)');
+}
+function amb0() { return between(au, 'const nvAmbient = async', 'const nvAmbientResume'); }
+
 // ④ 音のファイル
 const fileBody = between(au, 'const playSeFileOn = async', '\n  };');
 check('④ 音のファイルは効果音の口だけへ', /new Tone\.Player\(buffer\)\.connect\(seBus\)/.test(fileBody) && !/toDestination|uiBus|bgmGain/.test(fileBody));
 const seFiles = fs.readdirSync(path.join(ROOT, 'monster-hero/audio')).filter((f) => /^se-xmas-.*\.mp3$/.test(f)).sort();
-seFiles.forEach((f) => add('効果音', '音のファイル(F.)', f.replace(/\.mp3$/, ''), ''));
+seFiles.filter((f) => !clockFiles.includes(f.replace(/^se-xmas-/, '').replace(/\.mp3$/, ''))).forEach((f) => add('効果音', '音のファイル(F.)', f.replace(/\.mp3$/, ''), ''));
 const laugh = (allNovel.match(/XMAS_NOVEL_LAUGH_SE = ['"]([^'"]+)['"]/) || [])[1];
 if (laugh) add('効果音', '音のファイル', path.basename(laugh), '笑い声');
 
@@ -97,7 +112,7 @@ check('⑤ 環境音の層は出口へじかにつながない', !/toDestination
 const layerNames = [...new Set([...amb.matchAll(/name === '(\w+)'/g)].map((m) => m[1]))];
 const usedLayers = [...new Set((between(amb, 'const NV_AMB_LAYERS = {', '};').match(/'(\w+)-?'/g) || []).map((x) => x.replace(/['-]/g, '')))];
 usedLayers.forEach((n) => check(`⑤ 環境音の層 ${n} に鳴らし方がある`, layerNames.includes(n)));
-const ambNote = { wind: '外の風', blizzard: '吹雪', room: '部屋のすきま風', gale: '低い風の胴', avalanche: '遠くの雪崩', storm: '窓を打つ嵐', roof: '屋根のきしみ', floor: '廊下の床鳴り', creak: '古い木のきしみ', drip: '水滴', hollow: '壁の中の空気の唸り', fire: '暖炉の薪', clock: '柱時計のチク・タク(表紙・館の中)' };
+const ambNote = { wind: '外の風', blizzard: '吹雪', room: '部屋のすきま風', gale: '低い風の胴', avalanche: '遠くの雪崩', storm: '窓を打つ嵐', roof: '屋根のきしみ', floor: '廊下の床鳴り', creak: '古い木のきしみ', drip: '水滴', hollow: '壁の中の空気の唸り', fire: '暖炉の薪', clock: '柱時計のチク・タク(時計に意味がある場面の環境音 …Clock だけ)' };
 layerNames.forEach((n) => add(n === 'clock' ? '時計' : '環境音', '環境音の層(nvAmbient)', n, ambNote[n] || ''));
 
 // ⑥ 入口の名簿と、じかに鳴らす所が無いか
