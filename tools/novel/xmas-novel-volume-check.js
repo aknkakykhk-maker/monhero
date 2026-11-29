@@ -27,6 +27,18 @@ check('① 100 は 1倍・0 は消す・50 は 1倍より小さい', lib.xmasNov
 check('① 保存のキーは新しい mh_xmas_novel_volume_v1', /XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1'/.test(src));
 check('① 事件簿の音量の部品は、ゲーム全体の音量のキーを書かない', !/storeSet\(\s*'mh_(se|bgm)_volume/.test(src.slice(src.indexOf('// ---- 事件簿の専用の音量'), src.indexOf('// ---- 保存 ----'))));
 
+// ⑤ 事件簿の音の出口の洗い出し(14-audio.jsx): 事件簿の合成の音(fgSe.nv*)・環境音は、効果音の口(seBus・reverb)か事件簿の口(nvBusOf)だけへつなぐ。
+//    じかに出口(toDestination)へつなぐと事件簿の音量が効かなくなる
+{
+  const au = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/14-audio.jsx'), 'utf8');
+  const nvLines = au.split('\n').filter((l) => /^\s*nv[A-Z]\w*: async/.test(l));
+  check('⑤ 事件簿の合成の音(fgSe.nv*)が見つかる', nvLines.length >= 10, nvLines.length);
+  const leak = nvLines.filter((l) => /toDestination\(/.test(l) || (/\.connect\(/.test(l) && !/\.connect\((seBus|reverb|bus|f|bp|dl|g|lg|out|[a-z]{1,3})\)/.test(l)));
+  check('⑤ 事件簿の合成の音は、効果音・事件簿の口だけを通る', leak.length === 0, leak.map((l) => l.trim().slice(0, 60)));
+  const amb = au.slice(au.indexOf('const nvAmbient = async'), au.indexOf('const nvAmbientResume'));
+  check('⑤ 環境音は事件簿の環境音の口・時計の口だけを通る(じかに出口へつながない)', amb.length > 0 && !/toDestination\(/.test(amb) && /nvBusOf\('amb'\)/.test(amb) && /nvBusOf\('clock'\)/.test(amb));
+}
+
 const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -64,8 +76,25 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.locator('[data-xmas-novel-title]').waitFor({ timeout: 10000 });
     check('② 起動画面の上の帯に「音量」がある', await page.locator('[data-xmas-novel-volume-open]').count() === 1);
     check('② 開いた直後は倍率 1(保存が無い=今までどおり)', JSON.stringify(await nvol()) === JSON.stringify({ bgm: 1, se: 1, amb: 1, clock: 1 }), await nvol());
+    // ④ 表紙の柱時計の「チッ、チッ」は「時計の音」の口を通る(2026-11-29 社長「ここの、ちっちっちっていってる音の音量が変わらない」)
+    //    前は環境音の口を通っていて、「時計」を動かしても変わらなかった。Tone.js が読めるときだけ口の値まで見る
+    await page.waitForTimeout(1500);
+    const amb0 = await page.evaluate(() => Audio_.novelOutLevels().ambient);
+    const toneOk = await page.evaluate(() => typeof window.Tone !== 'undefined');
+    if (toneOk) {
+      check('④ 表紙は柱時計の環境音が鳴っている', amb0.kind === 'clock', amb0);
+      check('④ 表紙の柱時計は「時計の音」の口を通る(環境音の口ではない)', amb0.clockOnClockBus === true, amb0);
+    } else console.log('SKIP: ④ Tone.js が読めないので表紙の柱時計の口は見ない(TONE_JS=<パス> で渡せる)');
     await page.locator('[data-xmas-novel-volume-open]').click();
     check('② 音量の窓に 曲・効果音・環境音・時計の音 の4つ', await page.locator('[data-xmas-novel-volume]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-volume')).join(',')) === 'bgm,se,amb,clock');
+    if (toneOk) {
+      await page.locator('[data-xmas-novel-volume-mute="clock"]').click(); await page.waitForTimeout(400);
+      const lc0 = await page.evaluate(() => Audio_.novelOutLevels());
+      check('④ 「時計」を消すと、表紙の柱時計の口が 0(環境音の口はそのまま)', lc0.node.clock === 0 && lc0.node.amb > 0, lc0.node);
+      await page.locator('[data-xmas-novel-volume-mute="clock"]').click(); await page.waitForTimeout(400);
+      const lc1 = await page.evaluate(() => Audio_.novelOutLevels());
+      check('④ 「戻す」で柱時計の口も戻る', lc1.node.clock > 0.9, lc1.node);
+    }
     await page.locator('[data-xmas-novel-volume-mute="amb"]').click();
     // ゲームの音量設定と同じ部品(VolumeSlider)。溝を押した所の値になり、−／＋で1ずつ動く
     const setTrack = async (k, pct) => { const t = page.locator(`[data-xmas-novel-volume="${k}"] [role="slider"]`); const bx = await t.boundingBox(); await page.mouse.click(bx.x + Math.min(bx.width - 1, Math.max(1, (bx.width * pct) / 100)), bx.y + bx.height / 2); };
