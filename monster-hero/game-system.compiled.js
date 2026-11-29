@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1f3bbaf776a0494b
+// source-sha256: b7bbd570d22d6084
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -131353,7 +131353,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-1-P-3",
       "t": "band",
       "x": "起き上がろうとして、包帯の足が、言うことを聞かない。枕もとで、燭台の影が、ふっと、もう1つ増えた",
-      "fx": ["pov-pulse"],
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "C10-1:10-1-P-3"
@@ -131361,15 +131361,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-1-P-4",
       "t": "band",
       "x": "ゴッ",
-      "fx": ["se", "shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "fx": ["se"],
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "C10-1:10-1-P-4"
     }, {
       "id": "10-1-P-5",
       "t": "band",
       "x": "……鍵じゃ、だめだったよ。……みんな、ひとりに、ならないで……",
-      "fx": ["pov-last"],
       "tx": "mono",
+      "ax": ["last"],
       "k": "C10-1:10-1-P-5"
     }, {
       "id": "10-1-2",
@@ -131692,7 +131693,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-2-P-3",
       "t": "band",
       "x": "暖炉の脇の板が、少しだけ開いていた。冷たい風。はしごの上の暗がりで、何かが、こちらを見下ろしている",
-      "fx": ["pov-pulse"],
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "C10-2:10-2-P-3"
@@ -131707,8 +131708,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-2-P-4",
       "t": "band",
       "x": "……ドラ、ちゃん……。もも、ちゃんと、見たよ……。うそじゃ、ないよ……",
-      "fx": ["pov-last"],
       "tx": "mono",
+      "ax": ["last"],
       "k": "C10-2:10-2-P-4"
     }, {
       "id": "10-2-6b",
@@ -131925,7 +131926,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-3-P-1",
       "t": "band",
       "x": "階段の陰。ランタンを向けた先で、柱時計の扉が開いていた。誰かの手が、文字盤の長い針に、そっと指をかけている",
-      "fx": ["pov-pulse"],
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "C10-3:10-3-P-1"
@@ -131944,15 +131945,15 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-3-P-4",
       "t": "band",
       "x": "手が、針から離れた。……ランタンの灯りの中に、黒い袖が、ふいに大きく入ってきた",
-      "fx": ["shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "C10-3:10-3-P-4"
     }, {
       "id": "10-3-P-5",
       "t": "band",
       "x": "……スープ、温めとくって、言ったっちー……。みなさん、朝ごはん……",
-      "fx": ["pov-last"],
       "tx": "mono",
+      "ax": ["last"],
       "k": "C10-3:10-3-P-5"
     }, {
       "id": "10-3-3e",
@@ -133220,9 +133221,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "2-X-P-3",
       "t": "band",
       "x": "……きしむ音が、もう1つ。自分のより、軽い。小さい。すぐ、後ろで",
-      "fx": ["pov-pulse"],
       "tx": "whisper",
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "C2-X:2-X-P-3"
@@ -133262,21 +133263,22 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "2-X-2",
       "t": "band",
       "x": "ゴッ——",
-      "fx": ["se", "shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "fx": ["se"],
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "C2-X:2-X-2"
     }, {
       "id": "2-X-P-5",
       "t": "band",
       "x": "頭の後ろが、熱い。気づいた時には、頬が床板にくっついていた。何が起きたのか、分からなかった",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "C2-X:2-X-P-5"
     }, {
       "id": "2-X-P-6",
       "t": "band",
       "x": "耳の奥で、自分の心臓だけが、どく、どく、と鳴っている。後ろの足音は、もう、どこにも無い",
-      "fx": ["pov-pulse"],
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 3,
       "k": "C2-X:2-X-P-6"
@@ -133317,16 +133319,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "2-X-P-9",
       "t": "band",
       "x": "冷たい鉄に、指先が触れかけて——そこで、腕が、言うことを聞かなくなった",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "C2-X:2-X-P-9"
     }, {
       "id": "2-X-P-10",
       "t": "band",
       "x": "……開けなきゃ。外に、まだ、誰か、いるのに……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C2-X:2-X-P-10"
     }, {
       "id": "2-X-P-11",
@@ -134368,23 +134370,24 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-X-P-3",
       "t": "band",
       "x": "背中で、雪を踏む音が1つ。吹雪の音に、まぎれるほど小さく",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.stepSnow",
       "k": "C6-X:6-X-P-3"
     }, {
       "id": "6-X-4",
       "t": "band",
       "x": "ゴッ(灯りが、雪の中で消えた)",
-      "fx": ["se", "shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "fx": ["se"],
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "C6-X:6-X-4"
     }, {
       "id": "6-X-P-4",
       "t": "band",
       "x": "……冷たい。顔の半分が、雪に埋まっている。引きずられていく。かかとが、雪に2本の筋を引いていく",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "C6-X:6-X-P-4"
     }, {
       "id": "6-X-P-5",
@@ -134442,7 +134445,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-X-P-8",
       "t": "band",
       "x": "叩くたびに、手が、重くなる。雪が、肩に積もっていく。歯が、かちかちと鳴って、止まらない",
-      "fx": ["pov-pulse"],
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "C6-X:6-X-P-8"
@@ -134450,15 +134453,15 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-X-P-9",
       "t": "band",
       "x": "叩いていたはずの手が、いつの間にか、扉にもたれているだけになっていた",
-      "fx": ["pov-fade"],
+      "ax": ["fade"],
       "k": "C6-X:6-X-P-9"
     }, {
       "id": "6-X-P-10",
       "t": "band",
       "x": "……泣いてる……？ なんで、閉めてるほうが、泣くんだよ……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C6-X:6-X-P-10"
     }, {
       "id": "6-X-P-11",
@@ -134856,15 +134859,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "2-Y-9",
       "t": "band",
       "x": "ゴッ",
-      "fx": ["se", "shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "fx": ["se"],
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "C2-Y:2-Y-9"
     }, {
       "id": "2-Y-10",
       "t": "band",
       "x": "頭の後ろに、重い衝撃。階段の板が、目の前に迫ってくる",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "C2-Y:2-Y-10"
     }, {
       "id": "2-Y-P-1",
@@ -134876,8 +134880,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "2-Y-P-2",
       "t": "band",
       "x": "いちばん下の板の上。すぐそばで、誰かが、こちらを見下ろしたまま動かない。……白い息だけが、暗がりに、細くのぼっている",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "C2-Y:2-Y-P-2"
     }, {
       "id": "2-Y-P-3a",
@@ -134892,9 +134896,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……みゅあ。すぐ戻るって、言ったのにな……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C2-Y:2-Y-P-3a"
     }, {
       "id": "2-Y-P-3s",
@@ -134909,9 +134913,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……あつさん。……確かめてから、と言ったのは、自分なのに……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C2-Y:2-Y-P-3s"
     }, {
       "id": "2-Y-11",
@@ -135401,8 +135405,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-X-P-1",
       "t": "band",
       "x": "フードの影は、何も言わなかった。灯りが、ふっと吹き消される",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "C10-X:10-X-P-1"
@@ -135410,8 +135414,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-X-7",
       "t": "band",
       "x": "真っ暗な中で、冷たい手が、はしごをつかむ探偵の指に触れた。……1本。はがされる",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["hand", "tunnel"],
       "k": "C10-X:10-X-7"
     }, {
       "id": "10-X-P-2",
@@ -135459,15 +135463,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-X-8",
       "t": "band",
       "x": "ガタン……ドサッ",
-      "fx": ["se", "shake", "red", "pov-impact"],
+      "fx": ["se"],
+      "ax": ["hit"],
       "se": "F.fall-heavy",
       "k": "C10-X:10-X-8"
     }, {
       "id": "10-X-P-5",
       "t": "band",
       "x": "背中から、冷たい板に落ちた。息が、吸えない。見上げた暗がりの、ずっと上で、板の隙間が細く光っている",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "C10-X:10-X-P-5"
     }, {
       "id": "10-X-P-6",
@@ -135487,9 +135492,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……泣いて、る……？ ……なんで、おまえが、泣くんだよ……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C10-X:10-X-P-7a"
     }, {
       "id": "10-X-P-7s",
@@ -135504,9 +135509,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……泣いて、いるんですか……？ ……どうして、あなたが……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C10-X:10-X-P-7s"
     }, {
       "id": "10-X-P-8",
@@ -135900,8 +135905,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "1-X-P-3",
       "t": "band",
       "x": "柱時計の横の壁から、細い、冷たい風。……背中で、楽器のケースの留め金が、かちり、と鳴った",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "C1-X:1-X-P-3"
@@ -135909,15 +135914,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "1-X-6",
       "t": "band",
       "x": "ゴッ",
-      "fx": ["se", "shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "fx": ["se"],
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "C1-X:1-X-6"
     }, {
       "id": "1-X-P-4",
       "t": "band",
       "x": "音が、全部、遠くなった。振り子の音だけが、すぐ耳もとで、やけに大きい。手も、足も、遠くにあるみたいに動かない",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "C1-X:1-X-P-4"
     }, {
       "id": "1-X-P-5",
@@ -135967,7 +135973,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "1-X-P-9",
       "t": "band",
       "x": "振り子の音を、数える。1つ。2つ。……数が、だんだん、遠くなる",
-      "fx": ["pov-fade"],
+      "ax": ["fade"],
       "k": "C1-X:1-X-P-9"
     }, {
       "id": "1-X-P-10a",
@@ -135982,9 +135988,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……みゅあに、言わなきゃ。……この宿の壁、中に、何か……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C1-X:1-X-P-10a"
     }, {
       "id": "1-X-P-10s",
@@ -135999,9 +136005,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……ワトソンくん。記録を。……この宿の壁の、中に……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C1-X:1-X-P-10s"
     }, {
       "id": "1-X-6b",
@@ -136980,8 +136986,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "4-X-4",
       "t": "band",
       "x": "足もとで、床板が、きしんだ。鼻歌が、ぴたりと止まる",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.doorCreak",
       "k": "C4-X:4-X-4"
     }, {
@@ -136993,15 +136999,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "4-X-5",
       "t": "band",
       "x": "ゴッ",
-      "fx": ["se", "shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "fx": ["se"],
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "C4-X:4-X-5"
     }, {
       "id": "4-X-P-4",
       "t": "band",
       "x": "目の前が、白く飛んだ。気がつくと、床の木目が、すぐ目の前にあった。暗がりのどこかで、オルゴールが、まだ鳴っている",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "C4-X:4-X-P-4"
     }, {
       "id": "4-X-P-5a",
@@ -137035,7 +137042,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "4-X-P-6",
       "t": "band",
       "x": "ジリ……ジリ……(すぐ近くで、また、ねじを巻く音)。止まりかけた子守歌が、はじめから、ゆっくり鳴りだす",
-      "fx": ["pov-fade"],
+      "ax": ["fade"],
       "se": "S.winding",
       "k": "C4-X:4-X-P-6"
     }, {
@@ -137051,9 +137058,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……この歌。……どこで、聞いたんだっけ……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C4-X:4-X-P-7a"
     }, {
       "id": "4-X-P-7s",
@@ -137068,9 +137075,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……ワトソンくん。……この旋律を、記録の中から——",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "C4-X:4-X-P-7s"
     }, {
       "id": "4-X-P-8",
@@ -145602,23 +145609,24 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DE-8-X-8",
       "t": "band",
       "x": "ドサッ……！",
-      "fx": ["se", "shake", "red", "pov-impact"],
+      "fx": ["se"],
       "hush": 1,
+      "ax": ["hit"],
       "se": "F.fall-heavy",
       "k": "DE-8-X:DE-8-X-8"
     }, {
       "id": "DE-8-X-P-1",
       "t": "band",
       "x": "背中から、板の上へ。額が、何かの角に当たった。温かい物が、まぶたの上を流れていく",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "DE-8-X:DE-8-X-P-1"
     }, {
       "id": "DE-8-X-P-2",
       "t": "band",
       "x": "見上げた、はしごのてっぺん。板の隙間が、細く開いていた。その暗がりに、頭が1つ、こちらをのぞいている",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "DE-8-X:DE-8-X-P-2"
@@ -145638,16 +145646,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DE-8-X-P-5",
       "t": "band",
       "x": "カメラに、手を伸ばそうとした。指が、どこにあるのか、もう分からない",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "DE-8-X:DE-8-X-P-5"
     }, {
       "id": "DE-8-X-P-6",
       "t": "band",
       "x": "……ピント、合ってたんだ。……あの写真、ちゃんと、見てもらえば……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "DE-8-X:DE-8-X-P-6"
     }],
     "jumpOnly": true
@@ -146525,7 +146533,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DE-6-X18-P-1",
       "t": "band",
       "x": "真っ暗。振り向く前に、後ろから、冷たい手が、口をふさいだ",
-      "fx": ["shake", "red", "pov-impact"],
+      "ax": ["hand", "hit"],
       "se": "F.swell-reverse",
       "k": "DE-6-X18:DE-6-X18-P-1"
     }, {
@@ -146539,16 +146547,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DE-6-X18-P-3",
       "t": "band",
       "x": "かかとが、床を滑っていく。奥の鏡が、きしんで開く音。背中が、鏡の向こうの、氷のような空気に入っていく",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "se": "F.door-creak",
       "k": "DE-6-X18:DE-6-X18-P-3"
     }, {
       "id": "DE-6-X18-P-4",
       "t": "band",
       "x": "口をふさぐ手に、爪を立てた。つるりとした、冷たい布の手袋。もがいた拍子に、ポケットから、編みかけの毛糸の玉がこぼれて、床を転がっていった",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 3,
       "k": "DE-6-X18:DE-6-X18-P-4"
@@ -146568,16 +146576,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DE-6-X18-P-7",
       "t": "band",
       "x": "板をかく。叩く。返事は無い。寒さで、指が、自分の物じゃないみたいに重い",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "DE-6-X18:DE-6-X18-P-7"
     }, {
       "id": "DE-6-X18-P-8",
       "t": "band",
       "x": "……マフラー、まだ、誰にも、渡してない……。みんなの分、あと、ちょっとだったのに……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "DE-6-X18:DE-6-X18-P-8"
     }],
     "jumpOnly": true
@@ -149023,7 +149031,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DK-1-Z-P-1",
       "t": "band",
       "x": "——その少し前。ガラスの筒の中で、白衣の影は思った。『99999。……あ。出るボタン、外につけちゃった』",
-      "fx": ["pov-last"],
+      "ax": ["last"],
       "k": "DK-1-Z:DK-1-Z-P-1"
     }, {
       "id": "DK-1-Z-9",
@@ -149245,7 +149253,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DK-2-X-P-1",
       "t": "band",
       "x": "前も、後ろも、白い。ききの声がしたほうへ戻ろうとして、足が、膝まで雪に沈む",
-      "fx": ["pov-pulse"],
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "DK-2-X:DK-2-X-P-1"
@@ -149299,22 +149307,22 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DK-2-X-P-5",
       "t": "band",
       "x": "足もとが、急に無くなった。吹きだまりの中へ、肩まで落ちる。冷たい雪が、襟の中へなだれこむ",
-      "fx": ["shake", "red", "pov-impact"],
+      "ax": ["hit"],
       "se": "F.fall-heavy",
       "k": "DK-2-X:DK-2-X-P-5"
     }, {
       "id": "DK-2-X-P-6",
       "t": "band",
       "x": "もがくほど、雪が崩れて、体が沈む。手袋の指が、もう、曲がらない。数える声は、すぐ上で、ゆっくり続いている",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "DK-2-X:DK-2-X-P-6"
     }, {
       "id": "DK-2-X-P-7",
       "t": "band",
       "x": "……61、62。寒さが、遠くなっていく。眠ってはいけない、と、誰かに言われた気がする",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "DK-2-X:DK-2-X-P-7"
     }, {
       "id": "DK-2-X-P-8a",
@@ -149329,9 +149337,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……きき、そっちじゃ、なかった……のか……。ごめん、数、まちがえた……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "DK-2-X:DK-2-X-P-8a"
     }, {
       "id": "DK-2-X-P-8s",
@@ -149346,9 +149354,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……ききさんの声では、なかった。……記録、して、おかないと……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "DK-2-X:DK-2-X-P-8s"
     }],
     "jumpOnly": true
@@ -149916,8 +149924,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DK-8-X-7",
       "t": "band",
       "x": "振り子の音が、止まった",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "DK-8-X:DK-8-X-7"
@@ -149932,35 +149940,36 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DK-8-X-P-2",
       "t": "band",
       "x": "柱時計の横の壁板の隙間から、黒い手袋の手が1本、伸びていた。細い指が、振り子の玉を、そっとつかんでいる",
+      "ax": ["hand"],
       "k": "DK-8-X:DK-8-X-P-2"
     }, {
       "id": "DK-8-X-P-3",
       "t": "band",
       "x": "ろうそくの火が、横に倒れて、消えた",
-      "fx": ["shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "DK-8-X:DK-8-X-P-3"
     }, {
       "id": "DK-8-X-P-4",
       "t": "band",
       "x": "倒れた背中に、床板の冷たさ。息が、吸っても吸っても、胸に入ってこない。暗がりの上で、文字盤のガラスだけが、ぼんやり白い",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "DK-8-X:DK-8-X-P-4"
     }, {
       "id": "DK-8-X-P-5",
       "t": "band",
       "x": "鉛筆を、握り直す。ノートは、胸の上。……書かなきゃ。今の時刻を",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "DK-8-X:DK-8-X-P-5"
     }, {
       "id": "DK-8-X-P-6",
       "t": "band",
       "x": "……1分……2分……。あと、何分で、みんな、戻ってきまつか……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "DK-8-X:DK-8-X-P-6"
     }, {
       "id": "DK-8-X-8",
@@ -150704,8 +150713,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DM-4-X-6",
       "t": "band",
       "x": "振り子の音が、ふっと止まる",
-      "fx": ["pov-pulse"],
       "hush": 1,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "DM-4-X:DM-4-X-6"
@@ -150725,16 +150734,17 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DM-4-X-7",
       "t": "band",
       "x": "ゴッ",
-      "fx": ["dark", "se", "shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "fx": ["dark", "se"],
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "DM-4-X:DM-4-X-7"
     }, {
       "id": "DM-4-X-P-3",
       "t": "band",
       "x": "……あつくん。時計、ちゃんと、見てた、よ……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "DM-4-X:DM-4-X-P-3"
     }, {
       "id": "DM-4-X-8",
@@ -154660,8 +154670,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "JS-X-P-1",
       "t": "band",
       "x": "黒い背中が、ランタンの灯りの輪の外へ、すっと消えた",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "JS-X:JS-X-P-1"
@@ -154675,15 +154685,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "JS-X-5",
       "t": "band",
       "x": "ゴッ",
-      "fx": ["se", "shake", "red", "pov-impact"],
-      "se": "L.thudHeavy",
+      "fx": ["se"],
+      "ax": ["hit"],
+      "se": "Q.assault",
       "k": "JS-X:JS-X-5"
     }, {
       "id": "JS-X-P-3",
       "t": "band",
       "x": "ランタンが手から離れて、ガラスの割れる音。それが、自分の倒れる音より先に聞こえた。後ろ頭が、どくどくと脈を打つ",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "JS-X:JS-X-P-3"
     }, {
       "id": "JS-X-P-4",
@@ -154695,7 +154706,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "JS-X-P-5",
       "t": "band",
       "x": "扉が閉まる。鍵の回る音。扉の向こうで、子守歌が、また、はじめから鳴りだした",
-      "fx": ["pov-fade"],
+      "ax": ["fade"],
       "se": "L.lockTurn",
       "k": "JS-X:JS-X-P-5"
     }, {
@@ -154711,9 +154722,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……この鍵の音。……ゆうべ、廊下で聞いた、あの音だ……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "JS-X:JS-X-P-6a"
     }, {
       "id": "JS-X-P-6s",
@@ -154728,9 +154739,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……鍵の音。……ゆうべの廊下の音と、同じ……。記録と、照らし……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "JS-X:JS-X-P-6s"
     }, {
       "id": "JS-X-6",
@@ -156463,7 +156474,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "IH-3-2-P-1",
       "t": "band",
       "x": "雪の中で、白衣の影は思った。『おおー、雪の中、意外とあったかーい……。あ、これ、寝ちゃうやつ……』",
-      "fx": ["pov-last"],
+      "ax": ["last"],
       "k": "IH-3-2:IH-3-2-P-1"
     }, {
       "id": "IH-3-2-9",
@@ -165149,8 +165160,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VK-1-7",
       "t": "band",
       "x": "背中で、かんぬきの落ちる音がした",
-      "fx": ["shake", "red", "pov-impact"],
       "wait": 1000,
+      "ax": ["hit"],
       "se": "S.lock",
       "k": "VK-1:VK-1-7"
     }, {
@@ -165171,7 +165182,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VK-1-10",
       "t": "band",
       "x": "扉の向こうに、誰かがいる。かんぬきのすぐ内側で、子どもが泣くような、細い息の音",
-      "fx": ["pov-pulse"],
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "VK-1:VK-1-10"
@@ -165179,8 +165190,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VK-1-11",
       "t": "band",
       "x": "叩く。叫ぶ。爪で、扉の板をかく。指先の皮が、板にもっていかれる。痛みは、すぐに、寒さに塗りつぶされた",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "VK-1:VK-1-11"
     }, {
       "id": "VK-1-12",
@@ -165197,16 +165208,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VK-1-14",
       "t": "band",
       "x": "膝が落ちる。横を向いた頬が、冷たい雪に埋まる。目だけが、まだ、裏口の灯りのほうを向いていた",
-      "fx": ["pov-fade"],
+      "ax": ["fade"],
       "se": "F.fall-heavy",
       "k": "VK-1:VK-1-14"
     }, {
       "id": "VK-1-15",
       "t": "band",
       "x": "……あいつの、仕返し……か。……売れと、言っただけなのに……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "VK-1:VK-1-15"
     }, {
       "id": "VK-1-16",
@@ -165297,8 +165308,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VS-1-4",
       "t": "band",
       "x": "手さぐりで、目の前の板を押す。動かない。指をかける所も無い。板1枚向こうで、ろうそくの灯りが、細く揺れている",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "VS-1:VS-1-4"
@@ -165328,8 +165339,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VS-1-9",
       "t": "band",
       "x": "素手で、板をかく。何度も。爪の間が熱くなって、すぐに、何も感じなくなる",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "VS-1:VS-1-9"
     }, {
       "id": "VS-1-10",
@@ -165346,16 +165357,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VS-1-12",
       "t": "band",
       "x": "寒さが、ぬくもりのように感じられてくる。板にかけた指が、そのまま、動かなくなった",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "VS-1:VS-1-12"
     }, {
       "id": "VS-1-13",
       "t": "band",
       "x": "……ききさん。……話すって、約束、したのに。……あの夜のこと、ちゃんと……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "VS-1:VS-1-13"
     }, {
       "id": "VS-1-14",
@@ -165453,8 +165464,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VC-1-5",
       "t": "band",
       "x": "鐘の音を目印に、雪をこぐ。灯りが見えた。裏口の扉。……手を伸ばす。押す",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "VC-1:VC-1-5"
@@ -165462,7 +165473,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VC-1-6",
       "t": "band",
       "x": "開かない。かんぬきが、内側から下りている",
-      "fx": ["shake", "red", "pov-impact"],
+      "ax": ["hit"],
       "se": "S.lock",
       "k": "VC-1:VC-1-6"
     }, {
@@ -165482,8 +165493,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VC-1-9",
       "t": "band",
       "x": "窓のほうへ回る。ガラスの向こうに、暖炉の灯り。小さな子が、こちらを指さして、泣きだした。……大人たちが、窓から、後ずさる",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "VC-1:VC-1-9"
     }, {
       "id": "VC-1-10",
@@ -165500,16 +165511,16 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "VC-1-12",
       "t": "band",
       "x": "裏口へ戻ろうとして、雪に足を取られる。膝をつく。包みだけは、胸に、しっかりと抱いたまま",
-      "fx": ["pov-fade"],
+      "ax": ["fade"],
       "se": "F.fall-heavy",
       "k": "VC-1:VC-1-12"
     }, {
       "id": "VC-1-13",
       "t": "band",
       "x": "……ねじ、巻いて、待っててね。……歌が止まらなければ、お母さん、ちゃんと、そっちへ……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "VC-1:VC-1-13"
     }, {
       "id": "VC-1-14",
@@ -167237,8 +167248,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "XB-11-1-P-1",
       "t": "band",
       "x": "どれくらい、たったのか。板をかいていた指が、もう、板を感じない。息を吐くたび、唇が、かちかちと鳴る",
-      "fx": ["pov-pulse"],
       "wait": 1000,
+      "ax": ["pulse"],
       "se": "L.heartbeat",
       "seN": 2,
       "k": "XB-11-1:XB-11-1-P-1"
@@ -167280,7 +167291,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "XB-11-1-P-3",
       "t": "band",
       "x": "鏡の裏の板の継ぎ目から、ほんのわずか、灯りが漏れている。手を伸ばせば、届きそうな所で",
-      "fx": ["pov-narrow"],
+      "ax": ["tunnel"],
       "k": "XB-11-1:XB-11-1-P-3"
     }, {
       "id": "XB-11-1-P-4",
@@ -167292,8 +167303,8 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "XB-11-1-P-5",
       "t": "band",
       "x": "振り向く力は、もう無かった。継ぎ目から漏れる灯りが、にじんで、ふくらんで、遠くなる",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "XB-11-1:XB-11-1-P-5"
     }, {
       "id": "XB-11-1-P-6a",
@@ -167308,9 +167319,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……みゅあ。ここだよ。……鏡の、すぐ、うしろ……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "XB-11-1:XB-11-1-P-6a"
     }, {
       "id": "XB-11-1-P-6s",
@@ -167325,9 +167336,9 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "band",
       "x": "……あつさん。ここです。……鏡の、すぐ、うしろに……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "XB-11-1:XB-11-1-P-6s"
     }],
     "jumpOnly": true
@@ -170079,7 +170090,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WZ-4-P-3",
       "t": "band",
       "x": "もう少し、身を乗り出す。凍った窓枠で、手のひらが、つるりと滑った",
-      "fx": ["shake", "red", "pov-impact"],
+      "ax": ["hit"],
       "se": "F.swell-reverse",
       "k": "WZ-4:WZ-4-P-3"
     }, {
@@ -170092,9 +170103,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WZ-4-P-4",
       "t": "band",
       "x": "……やっと、帰ってきてくれた。……今度は、ちゃんと、開けるから……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "WZ-4:WZ-4-P-4"
     }, {
       "id": "WZ-4-10",
@@ -170286,7 +170297,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WZ-5-P-1",
       "t": "band",
       "x": "扉の外。吹雪が、背中を叩く。ドラは、胸の薪を落とさないように抱えたまま、拳で、扉を叩き続けた",
-      "fx": ["pov-pulse"],
+      "ax": ["pulse"],
       "se": "F.knock-heavy-1",
       "k": "WZ-5:WZ-5-P-1"
     }, {
@@ -170319,23 +170330,23 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WZ-5-P-5",
       "t": "band",
       "x": "拳の皮が、裂けた。もう、痛くない。扉に額をつけると、向こうで、誰かが泣いている声がした",
-      "fx": ["pov-narrow"],
       "tx": "fear",
+      "ax": ["tunnel"],
       "k": "WZ-5:WZ-5-P-5"
     }, {
       "id": "WZ-5-P-6",
       "t": "band",
       "x": "膝が、雪に落ちる。薪だけは、まだ、胸にある。乾いたままの、3本",
-      "fx": ["pov-fade"],
-      "se": "L.breath",
+      "ax": ["fade"],
+      "se": "Q.fadeAway",
       "k": "WZ-5:WZ-5-P-6"
     }, {
       "id": "WZ-5-P-7",
       "t": "band",
       "x": "……おでの声で、おでが、開けてもらえないなんてな……。……薪、乾いてるのにな……",
-      "fx": ["pov-last"],
       "tx": "mono",
       "wait": 1500,
+      "ax": ["last"],
       "k": "WZ-5:WZ-5-P-7"
     }, {
       "id": "WZ-5-15",
