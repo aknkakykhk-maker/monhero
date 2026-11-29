@@ -147,8 +147,8 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-pr { display: flex; gap: 9px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(109,11,18,.45); }
 .mh-nvd-face { flex: none; width: 52px; text-align: center; }
 .mh-nvd-face .c { position: relative; width: 42px; height: 42px; margin: 0 auto; border-radius: 50%; overflow: hidden; background: #1a1412; box-shadow: 0 0 0 1px rgba(165,156,135,.4); display: flex; }
-.mh-nvd-face .c img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: 50% 0; filter: grayscale(1) brightness(.55); }
-.mh-nvd-face .c .x { position: absolute; inset: 4px; }
+.mh-nvd-face .c img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: 50% 0; filter: grayscale(1) sepia(.22) contrast(1.18) brightness(.6); }
+.mh-nvd-face .c .x { position: absolute; inset: 0; }
 .mh-nvd-face .c .q { margin: auto; font-size: 18px; font-weight: 900; color: #3a302a; }
 .mh-nvd-face .n { margin-top: 3px; font-size: 10.5px; line-height: 1.25; font-weight: 900; white-space: pre-line; }
 .mh-nvd-strip { flex: 1; min-width: 0; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; }
@@ -243,7 +243,7 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
 const XmasNovelDeathFace = ({ g, open }) => (
   <span className="c">
     {open && g.face.length ? g.face.map((id) => { const f = typeof xmasNovelFaceOf === 'function' ? xmasNovelFaceOf(id) : ''; return f ? <img key={id} src={f} alt="" draggable={false} /> : null; }) : <span className="q">？</span>}
-    {open && <span className="x">{typeof XmasNovelBloodCross === 'function' ? <XmasNovelBloodCross /> : null}</span>}
+    {open && <span className="x">{typeof XmasNovelMourn === 'function' ? <XmasNovelMourn rid={`d-${g.key || g.face.join('-')}`} /> : null}</span>}
   </span>
 );
 const XmasNovelDeaths = ({ script, save, route, inRead, onBack, onJump }) => {
