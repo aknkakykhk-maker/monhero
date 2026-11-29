@@ -37,7 +37,7 @@ const makeContext=(ua,store={})=>{
   vm.createContext(ctx);
   // ageBlock は rhythmInputAgeMs を、timingBlock は RHYTHM_TIMING_DIAG を持つ。順番は本体と同じ(定数→診断→上限→年齢)
   // ageBlock には、上限の定数・診断(RHYTHM_TIMING_DIAG)・上限の関数・rhythmInputAgeMs がこの順で入っている
-  vm.runInContext(`${ageBlock}\n${platformBlock}\n${fixBlock}\nthis.out={clock,rhythmInputAgeStaleMs,rhythmSmoothClockLiveCheck,rhythmInputAgeTypicalMs,rhythmRevealedAgeMs,rhythmTouchFixAutoSet,rhythmTouchFixAutoFrom,rhythmInputAgeMs,rhythmInputAgeResetFloor,RHYTHM_TIMING_DIAG,rhythmTouchFixOn,rhythmTouchFixSetOverride,rhythmTouchFixesActive,rhythmInputAgeCapMs,RHYTHM_TOUCH_FIXES};`,ctx);
+  vm.runInContext(`${ageBlock}\n${platformBlock}\n${fixBlock}\nthis.out={clock,rhythmInputRawExtraFor,rhythmInputAgeStaleMs,rhythmSmoothClockLiveCheck,rhythmInputAgeTypicalMs,rhythmRevealedAgeMs,rhythmTouchFixAutoSet,rhythmTouchFixAutoFrom,rhythmInputAgeMs,rhythmInputAgeResetFloor,RHYTHM_TIMING_DIAG,rhythmTouchFixOn,rhythmTouchFixSetOverride,rhythmTouchFixesActive,rhythmInputAgeCapMs,RHYTHM_TOUCH_FIXES};`,ctx);
   return ctx.out;
 };
 const IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15';
@@ -340,13 +340,75 @@ check('端末の音の事情(info)を返す',/info:\(\)=>\(\{outLatMs:/.test(aud
   // 演奏画面のつなぎ
   check('離しの合図だけ届いた接触を数える(一覧から消えていた指の遅れた離しは数えない)',/if\(e\.type==='touchend'\|\|e\.type==='touchcancel'\)Array\.from\(e\.changedTouches\|\|\[\]\)\.forEach\(t=>\{const key=rhythmInputKey\('touch',t\.identifier\);if\(current\.activeTouchInputs\.has\(key\)\)return;if\(current\.droppedNoEnd\?\.has\(key\)\)\{current\.droppedNoEnd\.delete\(key\);return;\}RHYTHM_TOUCH_BRIDGE\.endOnly\(/.test(play));
   check('入力の経路を数える(自分の touchstart・見えた指・取り戻し・疑似タップ)',/RHYTHM_TOUCH_BRIDGE\.route\(revealedStart\?'rev':'own'\)/.test(play)&&/RHYTHM_TOUCH_BRIDGE\.route\('rec'\)/.test(play)&&/RHYTHM_TOUCH_BRIDGE\.route\('syn'\)/.test(play));
-  check('入力の時刻・位置・取ったノーツを覚え、診断の行へ内訳を入れる',/log\.push\(\[now,Number\(input\.subLaneCoordinate\),target\?Number\(target\.index\):-1\]\)/.test(play)&&/tapMiss:rhythmTapMissBreakdown\(notes,inputLog\)/.test(play)&&/inputLog:run\.inputLog/.test(play));
+  check('入力の時刻・位置・取ったノーツを覚え、診断の行へ内訳を入れる',/log\.push\(\[now,Number\(input\.subLaneCoordinate\),target\?Number\(target\.index\):-1,/.test(play)&&/tapMiss:rhythmTapMissBreakdown\(notes,inputLog\)/.test(play)&&/inputLog:run\.inputLog/.test(play));
   // 報告ツール
   const dd=require('./rhythm-touch-diag.js');
   const row=(extra,timing={})=>({platform:'ios',device_key:'a',app_build:'2026-11-17 13:00',song_id:'haruka',difficulty:'MASTER',note_count:300,created_at:new Date().toISOString(),stats:{touchStarts:300,fixes:['lateStampTypical'],lateHist:[0,0,0,0],misses:10,...extra,timing:{frames:5000,stalls:0,biasN:200,biasMs:-38,staleV:2,...timing}}});
   const lines=dd.syncLines(dd.syncSummary(Array.from({length:6},()=>row({endOnly:[1,5],routes:[280,15,0,200],tapMiss:[4,1,2,1]}))));
   check('報告ツール: 離しの合図だけ届いた接触を 1000タッチあたりで出す',lines.some(l=>/離しの合図だけ届いた接触/.test(l)&&/20\.0/.test(l)),lines.join(' | ').slice(0,400));
   check('報告ツール: MISS の単押しの内訳と、入力の経路を出す',lines.some(l=>/MISS になった単押し/.test(l)&&/交互の抜け候補 24/.test(l))&&lines.some(l=>/入力の経路/.test(l)));
+}
+
+// 10. r1117-002 その2(2026-11-29): 交互の抜け候補になった MISS を「遅れて届いた・時刻は合う / 遅れて届いた・合わない / あとにも来ていない」に分ける(数えるだけ)
+//   11/24〜11/29 の記録(iPhone 5台・35曲)で、交互の抜け候補は iPhone 0.78 / Android 0.13(1000ノーツあたり)。合図が届いていないのか、0.2秒以上遅れて届いているのかを分ける
+{
+  const blk=pick(/const RHYTHM_TAP_MISS_WINDOW_MS=200,[\s\S]*?const rhythmTapMissAltBreakdown=[\s\S]*?\n\};/);
+  const mc={};vm.createContext(mc);vm.runInContext(`${blk}\nthis.alt=rhythmTapMissAltBreakdown;this.all=rhythmTapMissBreakdown;`,mc);
+  const N=(t,sub,j='MISS',type='TAP')=>({type,timeMs:t,subLane:sub,subLaneWidth:2,_rhythmFinalJudgment:j});
+  const notes=[N(1000,2),N(3000,2),N(5000,2),N(7000,2),N(9000,2),N(11000,2,'GREAT'),N(13000,2,'MISS','HOLD')];
+  const log=[
+    [1010,10,7,0],[1400,2.5,-1,390],        // 1000: 右は叩いた。同じ位置に 0.4秒あとの空打ち。合図の時刻まで戻すと 1010 → ぴったり
+    [3005,10,8,0],[3350,3,21,340],          // 3000: あとの入力は次のノーツを取ったが、合図の時刻まで戻すと 3010 → ぴったり(1つずれた形)
+    [5000,10,9,0],[5450,2,-1,20],           // 5000: あとに空打ちはあるが、合図の時刻まで戻しても 5430 → 合わない
+    [7010,10,10,0],                         // 7000: あとにも来ていない
+    [9000,2.2,-1,0],                        // 9000: 近くに入力がある(空打ち)= 交互の抜け候補ではない
+  ];
+  const out=mc.alt(notes,log);
+  check('交互の抜け候補を [遅れて届いた・時刻は合う, 遅れて届いた・合わない, あとにも来ていない] に分ける',JSON.stringify(out)==='[2,1,1]',JSON.stringify(out));
+  check('今までの内訳(tapMiss)は変わらない(4つ目の値を足しても同じ)',JSON.stringify(mc.all(notes,log))==='[4,0,1,0]'&&JSON.stringify(mc.all(notes,log.map(e=>e.slice(0,3))))==='[4,0,1,0]',JSON.stringify(mc.all(notes,log)));
+  check('古い形の記録(3つの値)・記録なしでも落ちない',JSON.stringify(mc.alt(notes,log.map(e=>e.slice(0,3))))==='[0,2,2]'&&JSON.stringify(mc.alt(notes,null))==='[0,0,0]'&&JSON.stringify(mc.alt(null,log))==='[0,0,0]',JSON.stringify(mc.alt(notes,log.map(e=>e.slice(0,3)))));
+  // 合図の時刻との差
+  const o=makeContext(IPHONE);o.rhythmInputAgeResetFloor();
+  o.clock.now=1010;const c1=o.rhythmInputAgeMs(1000,1010);
+  check('ふつうの入力は、合図の時刻との差が 0',o.rhythmInputRawExtraFor(c1)===0);
+  o.clock.now=5000;o.RHYTHM_TIMING_DIAG.frame(1);o.clock.now=5005;const c2=o.rhythmInputAgeMs(4605,5005);
+  check('遅れて届いた入力(400ms・コマは来ていた)は、戻した分(35ms)との差 365ms を残す。判定に使う値は変わらない',c2===35&&o.rhythmInputRawExtraFor(c2)===365,JSON.stringify([c2,o.rhythmInputRawExtraFor(c2)]));
+  o.clock.now=5020;
+  check('その合図の処理が終わったあと(4ms を超えたら)は使わない',o.rhythmInputRawExtraFor(c2)===0);
+  check('入力の記録に差を足し、診断の行へ内訳を入れる',/log\.push\(\[now,Number\(input\.subLaneCoordinate\),target\?Number\(target\.index\):-1,rhythmInputRawExtraFor\(ageMs\)\]\)/.test(play)&&/tapMissAlt:rhythmTapMissAltBreakdown\(notes,inputLog\)/.test(play));
+  const dd=require('./rhythm-touch-diag.js');
+  const row=extra=>({platform:'ios',device_key:'a',app_build:'2026-11-29 13:00',song_id:'haruka',difficulty:'MASTER',note_count:1000,created_at:new Date().toISOString(),stats:{touchStarts:1000,fixes:['lateStampTypical'],lateHist:[0,0,0,0],misses:10,endOnly:[0,0],routes:[900,20,0,300],tapMiss:[4,3,2,1],...extra,timing:{frames:5000,stalls:0,biasN:200,biasMs:-38,staleV:2}}});
+  const a=dd.syncLines(dd.syncSummary(Array.from({length:6},()=>row({tapMissAlt:[3,0,1]}))));
+  check('報告ツール: 遅れて届いて時刻が合うものが多ければ「拾える」と出す',a.some(l=>/^●/.test(l)&&/交互の抜け候補 24回の内訳/.test(l)&&/合図の時刻まで戻して拾う/.test(l)),a.filter(l=>/交互の抜け候補/.test(l)).join(' | ').slice(0,300));
+  const b=dd.syncLines(dd.syncSummary(Array.from({length:6},()=>row({tapMissAlt:[0,1,3]}))));
+  check('報告ツール: あとにも来ていないものが多ければ「届いていない」と出す',b.some(l=>/交互の抜け候補 24回の内訳/.test(l)&&/合図が届いていない/.test(l)));
+}
+
+// 11. r1117-002 その3(2026-11-29・社長の手がかり「両手で叩くと抜けるが、両手で滑らせると抜けない」): 抜けたとき・取れたときで、ノーツの前後に指が離れていたかを数える
+{
+  const blk=pick(/const RHYTHM_TAP_MISS_WINDOW_MS=200,[\s\S]*?const rhythmTapReleaseBreakdown=[\s\S]*?\n\};/);
+  const mc={};vm.createContext(mc);vm.runInContext(`${blk}\nthis.rel=rhythmTapReleaseBreakdown;`,mc);
+  const N=(t,sub,j='MISS',type='TAP')=>({type,timeMs:t,subLane:sub,subLaneWidth:2,_rhythmFinalJudgment:j});
+  const notes=[N(1000,2),N(3000,2),N(5000,2),N(7000,2),N(9000,2),N(11000,2,'GREAT'),N(13000,2,'GREAT'),N(15000,2,'MISS','HOLD')];
+  const log=[[1010,10,7,0],[3005,10,8,0],[5000,10,9,0],[7010,10,10,0],[9000,2.2,-1,0],[11000,2,5,0],[13000,2,6,0]];
+  const rel=[[1040,10],          // 1000: 別の位置で、同じ頃に指が離れた
+             [2850,2.5],         // 3000: 同じ位置で、150ms 前に指が離れた
+             [4960,10],[4900,3], // 5000: 両方
+                                 // 7000: どちらも無い
+             [9020,10],          // 9000: 交互の抜け候補ではない(近くに入力あり)ので数えない
+             [11060,9],          // 11000(取れた): 別の位置
+             [12500,9]];         // 13000(取れた): 500ms 前は数えない
+  const out=mc.rel(notes,log,rel);
+  check('抜けたとき(交互の抜け候補)を [別の位置だけ, 同じ位置だけ, 両方, どちらも無い] に分ける',JSON.stringify(out.alt)==='[1,1,1,1]',JSON.stringify(out.alt));
+  check('取れたとき(MISS でない単押し)も同じ分け方で数える(比べる土台)',JSON.stringify(out.hit)==='[1,0,0,1]',JSON.stringify(out.hit));
+  check('記録が無くても落ちない',JSON.stringify(mc.rel(notes,log,null).alt)==='[0,0,0,4]'&&JSON.stringify(mc.rel(null,null,null))==='{"alt":[0,0,0,0],"hit":[0,0,0,0]}');
+  check('指を離した時刻と位置を覚え(疑似タップは入れない)、診断の行へ入れる',/if\(Array\.isArray\(run\.inputTimes\)&&!RHYTHM_TOUCH_SPAN_RUNTIME\.isSyntheticTapKey\(input\.inputKey\)\)\{const st=run\.inputFeedbackState\?\.get\(input\.inputKey\),rl=run\.releaseLog\|\|\(run\.releaseLog=\[\]\);if\(st&&rl\.length<20000\)rl\.push\(\[now,Number\(st\.subLaneCoordinate\)\]\);\}/.test(play)&&/tapRel:rhythmTapReleaseBreakdown\(notes,inputLog,releaseLog\)/.test(play)&&/releaseLog:run\.releaseLog/.test(play));
+  const dd=require('./rhythm-touch-diag.js');
+  const row=tapRel=>({platform:'ios',device_key:'a',app_build:'2026-11-29 13:00',song_id:'haruka',difficulty:'MASTER',note_count:1000,created_at:new Date().toISOString(),stats:{touchStarts:1000,fixes:['lateStampTypical'],lateHist:[0,0,0,0],misses:10,endOnly:[0,0],routes:[900,20,0,300],tapMiss:[4,3,2,1],tapMissAlt:[0,1,3],tapRel,timing:{frames:5000,stalls:0,biasN:200,biasMs:-38,staleV:2}}});
+  const a=dd.syncLines(dd.syncSummary(Array.from({length:6},()=>row({alt:[3,0,0,1],hit:[100,300,20,580]}))));
+  check('報告ツール: 抜けたときだけ「別の位置で指が離れていた」が多ければ出す',a.some(l=>/^●/.test(l)&&/別の位置で指が離れていた/.test(l)&&/75\.0%/.test(l)&&/12\.0%/.test(l)),a.filter(l=>/指が離れていた/.test(l)).join(' | ').slice(0,300));
+  const b=dd.syncLines(dd.syncSummary(Array.from({length:6},()=>row({alt:[1,0,0,3],hit:[250,300,20,430]}))));
+  check('報告ツール: 差が無ければ疑わない',b.some(l=>/^・/.test(l)&&/別の位置で指が離れていた/.test(l)));
 }
 
 console.log(failed?`\n${failed}件のNGがあります`:'\nすべてOK');

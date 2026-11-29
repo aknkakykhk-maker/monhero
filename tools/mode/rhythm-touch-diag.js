@@ -283,7 +283,7 @@ const syncSummary=(rows,{days=null,now=Date.now()}={})=>{
     if(!st||!t||st.assist)continue;
     const key=row.platform||'other';
     if(!groups.has(key))groups.set(key,{key,plays:0,devices:new Map(),lateN:0,lateAct:[],lateFull:[],lateBias:[],lateEx:[],lateHist:[0,0,0,0],edgeAll:[0,0,0,0],edgeLate:[0,0,0,0],
-      multiAll:0,multiLate:0,taps:0,late:0,newPlays:0,afterN:0,afterAct:[],afterBias:[],eoPlays:0,eoTaps:0,endOnly:[0,0],routes:[0,0,0,0],tapMiss:[0,0,0,0],eoMisses:0,eoByDiff:new Map(),midMultiN:0,midMulti:[],midMultiBias:[],midSingleN:0,midSingle:[],midSingleBias:[],b2ByDev:new Map(),b2ByDiff:new Map(),b2MidN:0,b2Mid:[],b2MidBias:[],b2LateN:0,b2Late:[],b2LateBias:[],midN:0,midAct:[],midTyp:[],midBias:[],revN:0,revAct:[],revBias:[],smoothLive:0,lateStart:0,lsBack:0,lsBackGuard:0,lsByStart:0,lsByMove:0,lsByEnd:0,lsFollow:0,lsFollowEarlier:0,lsFollowMaxMs:0,shownFrames:0,shownStalls:0});
+      multiAll:0,multiLate:0,taps:0,late:0,newPlays:0,afterN:0,afterAct:[],afterBias:[],relAlt:[0,0,0,0],relHit:[0,0,0,0],altPlays:0,altNotes:0,tapMissAlt:[0,0,0],eoPlays:0,eoTaps:0,endOnly:[0,0],routes:[0,0,0,0],tapMiss:[0,0,0,0],eoMisses:0,eoByDiff:new Map(),midMultiN:0,midMulti:[],midMultiBias:[],midSingleN:0,midSingle:[],midSingleBias:[],b2ByDev:new Map(),b2ByDiff:new Map(),b2MidN:0,b2Mid:[],b2MidBias:[],b2LateN:0,b2Late:[],b2LateBias:[],midN:0,midAct:[],midTyp:[],midBias:[],revN:0,revAct:[],revBias:[],smoothLive:0,lateStart:0,lsBack:0,lsBackGuard:0,lsByStart:0,lsByMove:0,lsByEnd:0,lsFollow:0,lsFollowEarlier:0,lsFollowMaxMs:0,shownFrames:0,shownStalls:0});
     const g=groups.get(key);g.plays++;
     const dk=String(row.device_key||'?');
     if(!g.devices.has(dk))g.devices.set(dk,{on:0,off:0,offFrames:0,offStalls:0,onFrames:0,onStalls:0});
@@ -311,6 +311,9 @@ const syncSummary=(rows,{days=null,now=Date.now()}={})=>{
       const dk2=String(row.difficulty||'?');if(!g.eoByDiff.has(dk2))g.eoByDiff.set(dk2,{taps:0,eo:0,alt:0,notes:0});
       const e=g.eoByDiff.get(dk2);e.taps+=num(st.touchStarts);e.eo+=num(st.endOnly[0])+num(st.endOnly[1]);e.alt+=num(st.tapMiss[0]);e.notes+=num(row.note_count);
     }
+    // r1117-002 その2(2026-11-29): 交互の抜け候補の内訳(足した版の行だけ)
+    if(st.tapRel&&Array.isArray(st.tapRel.alt)&&Array.isArray(st.tapRel.hit)){st.tapRel.alt.forEach((v,i)=>{if(i<4)g.relAlt[i]+=num(v);});st.tapRel.hit.forEach((v,i)=>{if(i<4)g.relHit[i]+=num(v);});}
+    if(Array.isArray(st.tapMissAlt)){g.altPlays++;g.altNotes+=num(row.note_count);st.tapMissAlt.forEach((v,i)=>{if(i<3)g.tapMissAlt[i]+=num(v);});}
     if(b2&&biasOk){
       if(num(t.midMultiN)>=3&&Number.isFinite(Number(t.midMultiActMs))){g.midMultiN+=num(t.midMultiN);g.midMulti.push(Number(t.midMultiActMs));g.midMultiBias.push(Number(t.biasMs));}
       if(num(t.midSingleN)>=3&&Number.isFinite(Number(t.midSingleActMs))){g.midSingleN+=num(t.midSingleN);g.midSingle.push(Number(t.midSingleActMs));g.midSingleBias.push(Number(t.biasMs));}
@@ -342,6 +345,7 @@ const syncSummary=(rows,{days=null,now=Date.now()}={})=>{
       afterN:g.afterN,afterPlays:g.afterAct.length,afterDiff:median(g.afterAct.map((v,i)=>v-g.afterBias[i])),
       midN:g.midN,midPlays:g.midAct.length,midActDiff:median(g.midAct.map((v,i)=>v-g.midBias[i])),midTypDiff:median(g.midTyp.map((v,i)=>v-g.midBias[i])),
       revN:g.revN,revPlays:g.revAct.length,revDiff:median(g.revAct.map((v,i)=>v-g.revBias[i])),smoothLive:g.smoothLive,
+      relAlt:g.relAlt,relHit:g.relHit,altPlays:g.altPlays,altNotes:g.altNotes,tapMissAlt:g.tapMissAlt,
       eoPlays:g.eoPlays,eoTaps:g.eoTaps,eoMisses:g.eoMisses,endOnly:g.endOnly,routes:g.routes,tapMiss:g.tapMiss,
       eoByDiff:[...g.eoByDiff.entries()].map(([k,e])=>({key:k,...e})).sort((a,b)=>b.taps-a.taps),
       midMultiN:g.midMultiN,midMultiDiff:median(g.midMulti.map((v,i)=>v-g.midMultiBias[i])),midSingleN:g.midSingleN,midSingleDiff:median(g.midSingle.map((v,i)=>v-g.midSingleBias[i])),
@@ -396,6 +400,22 @@ const syncLines=summary=>{
       if(tm)lines.push(`・ [${g.key}] MISS になった単押し ${tm}回の内訳: 交互の抜け候補 ${g.tapMiss[0]}(その位置に入力なし・同じ頃ほかの位置に入力あり)/ 別のノーツを取った ${g.tapMiss[1]} / 空打ち ${g.tapMiss[2]} / どこにも入力なし ${g.tapMiss[3]}`);
       const rt=g.routes.reduce((a,b)=>a+b,0);
       if(rt)lines.push(`・ [${g.key}] 入力の経路: 自分の touchstart ${g.routes[0]} / 別の指の合図で見えた ${g.routes[1]} / ポインタで取り戻した ${g.routes[2]} / 指の接触幅からの疑似タップ ${g.routes[3]}`);
+    }
+    // 抜けたとき・取れたときで、ノーツの前後に指が離れていたか(2026-11-29・社長の手がかり「両手で叩くと抜けるが、滑らせると抜けない」)
+    {
+      const an=g.relAlt.reduce((a,b)=>a+b,0),hn=g.relHit.reduce((a,b)=>a+b,0);
+      if(an>=10&&hn>=100){
+        const ao=(g.relAlt[0]+g.relAlt[2])/an,ho=(g.relHit[0]+g.relHit[2])/hn,as=(g.relAlt[1]+g.relAlt[2])/an,hs=(g.relHit[1]+g.relHit[2])/hn,hot=ao>=ho*2&&ao>=.3;
+        lines.push(`${hot?'●':'・'} [${g.key}] ノーツの ±100ms に別の位置で指が離れていた割合: 抜けたとき ${(ao*100).toFixed(1)}%(${an}回)/ 取れたとき ${(ho*100).toFixed(1)}%(${hn}回)。同じ位置で直前に離れていた割合: 抜けたとき ${(as*100).toFixed(1)}% / 取れたとき ${(hs*100).toFixed(1)}%${hot?'。**抜けは、別の指を離す合図と押す合図が重なったときに起きている**(指を離さない滑らせでは起きない、という社長の手がかりと合う)':''}`);
+      }else if(an||hn)lines.push(`… [${g.key}] 抜けたとき・取れたときの「指が離れていたか」の比べは、抜け 10回・取れた 100回たまってから(いま ${an}回 / ${hn}回)`);
+    }
+    // 交互の抜け候補の内訳(2026-11-29)。10回たまってから読む
+    if(g.altPlays){
+      const [fit,other,never]=g.tapMissAlt,tot=fit+other+never;
+      if(tot>=10){
+        const verdict=fit>=tot*.5?'**0.2秒以上遅れて届いた合図の時刻が本当**。その合図だけ、合図の時刻まで戻して拾う直しの候補(判定の窓は変えない)':never>=tot*.6?'**合図が届いていない**(ゲームの中では拾えない)。叩く帯の位置・指の離し方の検証か、タッチの受け口の別方式へ':'どちらとも言えない(混ざっている)';
+        lines.push(`${fit>=tot*.5||never>=tot*.6?'●':'・'} [${g.key}] 交互の抜け候補 ${tot}回の内訳(足した版 ${g.altPlays}曲・1000ノーツに ${(g.altNotes?tot/g.altNotes*1000:0).toFixed(2)}回): 遅れて届いた・合図の時刻は合う ${fit} / 遅れて届いた・合わない ${other} / あとにも来ていない ${never}。${verdict}`);
+      }else lines.push(`… [${g.key}] 交互の抜け候補の内訳は、10回たまってから(いま ${tot}回・足した版 ${g.altPlays}曲): 遅れて届いた・時刻は合う ${fit} / 合わない ${other} / あとにも来ていない ${never}`);
     }
     if(g.smoothLive)lines.push(`・ [${g.key}] 曲の時計の直しを、その曲の中で入れた曲 ${g.smoothLive}曲`);
   }

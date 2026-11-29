@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2710ae0712ce175f
+// source-sha256: 15e63a2967e2aae2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -42223,7 +42223,36 @@ const RhythmSongSelect = ({
         }, lv), React.createElement("small", {
           className: "mt-0.5 block text-[9px] font-black"
         }, item.id));
-      })), React.createElement("button", {
+      })), rhythmSongMv(song) ? React.createElement("div", {
+        "data-rhythm-listen-starts": true,
+        className: "mt-2 flex gap-1.5"
+      }, React.createElement("button", {
+        type: "button",
+        "data-rhythm-listen-start": true,
+        onClick: () => {
+          setArtZoom(false);
+          onListen(song, pick);
+        },
+        className: "min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white",
+        style: {
+          minHeight: '52px',
+          background: 'linear-gradient(90deg,#14b8a6,#0ea5e9)'
+        }
+      }, "🎧 通常鑑賞"), React.createElement("button", {
+        type: "button",
+        "data-rhythm-listen-start-mv": true,
+        onClick: () => {
+          setArtZoom(false);
+          onListen(song, pick, {
+            mv: true
+          });
+        },
+        className: "min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white",
+        style: {
+          minHeight: '52px',
+          background: 'linear-gradient(90deg,#c026d3,#7c3aed)'
+        }
+      }, "🎬 MV鑑賞")) : React.createElement("button", {
         type: "button",
         "data-rhythm-listen-start": true,
         onClick: () => {
@@ -42544,13 +42573,15 @@ const RHYTHM_SONG_MVS = Object.freeze({
     src: 'movies/glass-crown-mv.mp4?v=3095ff0e7f7f',
     by: 'メロソさん',
     w: 720,
-    h: 720
+    h: 720,
+    lead: 2067
   }),
   glass_crown_short: Object.freeze({
     src: 'movies/glass-crown-mv-short.mp4?v=bcd72c812225',
     by: 'メロソさん',
     w: 720,
-    h: 720
+    h: 720,
+    lead: 2067
   })
 });
 const rhythmSongMv = song => {
@@ -44611,6 +44642,7 @@ const rhythmTouchDiagOf = ({
   notes,
   inputTimes,
   inputLog,
+  releaseLog,
   assist,
   mirror,
   cleared,
@@ -44636,6 +44668,8 @@ const rhythmTouchDiagOf = ({
       misses: miss.misses,
       noInputMisses: miss.noInput,
       tapMiss: rhythmTapMissBreakdown(notes, inputLog),
+      tapMissAlt: rhythmTapMissAltBreakdown(notes, inputLog),
+      tapRel: rhythmTapReleaseBreakdown(notes, inputLog, releaseLog),
       outside: perfTouch?.outside || 0,
       ignored: perfTouch?.ignored || 0,
       gestures: perfTouch?.gestures || 0,
@@ -45434,7 +45468,8 @@ const rhythmListenFlagWrite = (key, on) => {
 const RhythmListenSongTitle = ({
   song,
   difficulty,
-  isLandscape
+  isLandscape,
+  mv = null
 }) => {
   const ref = React.useRef(null);
   const text = `♪ ${rhythmSongFullName(song)}`;
@@ -45463,12 +45498,114 @@ const RhythmListenSongTitle = ({
   }, text), !isLandscape && React.createElement("span", {
     "data-rhythm-listen-badge": true,
     className: "max-w-full truncate rounded-full border border-teal-700 bg-slate-900/85 px-2 py-0.5 text-[10px] font-black leading-tight text-teal-200"
-  }, "🎧 鑑賞中・", difficulty && difficulty.id));
+  }, mv ? '🎬 MV鑑賞中' : '🎧 鑑賞中', "・", difficulty && difficulty.id), mv && React.createElement("span", {
+    "data-rhythm-listen-mv-credit": true,
+    className: "max-w-full truncate text-[10px] font-black leading-tight text-fuchsia-100",
+    style: {
+      textShadow: '0 1px 4px rgba(2,6,23,.92)'
+    }
+  }, "MV:", mv.by));
+};
+const RhythmListenMvBack = ({
+  runRef,
+  mv
+}) => {
+  const ref = useRef(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const lead = (Number(mv && mv.lead) || 0) / 1000;
+    const id = setInterval(() => {
+      const v = ref.current,
+        run = runRef.current,
+        a = run && run.audio;
+      if (!v || !a) return;
+      if (v.seeking) return;
+      const playing = !run.finished && !run.paused && !(typeof a.paused === 'function' && a.paused()) && !(typeof a.ended === 'function' && a.ended());
+      const target = (Number(a.songTimeMs && a.songTimeMs()) || 0) / 1000 - lead;
+      const dur = Number(v.duration);
+      if (target < 0) {
+        if (!v.paused) v.pause();
+        if (v.currentTime > 0.05) v.currentTime = 0;
+        return;
+      }
+      if (Number.isFinite(dur) && target >= dur - 0.05) {
+        if (!v.paused) v.pause();
+        return;
+      }
+      if (!playing) {
+        if (!v.paused) v.pause();
+        if (Math.abs(v.currentTime - target) > 0.1) v.currentTime = target;
+        return;
+      }
+      const diff = v.currentTime - target;
+      if (Math.abs(diff) > 0.15) {
+        v.currentTime = target;
+        v.playbackRate = 1;
+      } else v.playbackRate = Math.abs(diff) > 0.02 ? diff > 0 ? 0.95 : 1.05 : 1;
+      if (v.paused) {
+        try {
+          const p = v.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+      }
+    }, 100);
+    return () => {
+      clearInterval(id);
+      const v = ref.current;
+      if (v) {
+        try {
+          v.pause();
+        } catch (e) {}
+      }
+    };
+  }, [runRef, mv]);
+  if (!mv) return null;
+  return React.createElement("div", {
+    "data-rhythm-listen-mv": true,
+    "data-failed": failed ? '1' : undefined,
+    "aria-hidden": "true",
+    className: "pointer-events-none absolute inset-0 overflow-hidden",
+    style: {
+      zIndex: -1,
+      background: '#000'
+    }
+  }, !failed && React.createElement("video", {
+    ref: ref,
+    src: mv.src,
+    muted: true,
+    playsInline: true,
+    preload: "auto",
+    disablePictureInPicture: true,
+    onError: () => setFailed(true),
+    style: {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      objectFit: 'contain'
+    }
+  }), React.createElement("style", null, 'main[data-rhythm-listen-mv-on],main[data-rhythm-listen-mv-on] [data-rhythm-play-area]{background:none!important}main[data-rhythm-listen-mv-on] [data-rhythm-play-area]::before{opacity:.5}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.08}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.3}'), React.createElement("div", {
+    className: "absolute inset-0",
+    style: {
+      background: 'rgba(2,6,23,.12)'
+    }
+  }), React.createElement("p", {
+    "data-rhythm-listen-mv-by": true,
+    className: "absolute whitespace-nowrap text-[9px] font-black text-white/70",
+    style: {
+      right: 'calc(var(--mh-safe-right,0px) + 6px)',
+      bottom: 'calc(var(--mh-safe-bottom,0px) + 4px)',
+      textShadow: '0 1px 3px #000'
+    }
+  }, "MV:", mv.by), failed && React.createElement("p", {
+    className: "absolute inset-x-0 top-1/2 px-4 text-center text-[11px] font-bold text-slate-300"
+  }, "MVを読み込めませんでした"));
 };
 const RhythmListenBar = ({
   runRef,
   song,
   difficulty,
+  mv = null,
   onSeek,
   onPause,
   onClose,
@@ -45536,7 +45673,7 @@ const RhythmListenBar = ({
   }, isLandscape && React.createElement("span", {
     "data-rhythm-listen-badge": true,
     className: "max-w-[220px] truncate rounded-full border border-teal-700 bg-slate-900/85 px-2.5 py-1 text-[11px] font-black text-teal-200"
-  }, "🎧 鑑賞中・", difficulty && difficulty.id), React.createElement("button", {
+  }, mv ? '🎬 MV鑑賞中' : '🎧 鑑賞中', "・", difficulty && difficulty.id), React.createElement("button", {
     type: "button",
     "data-rhythm-listen-close": true,
     onClick: onClose,
@@ -45956,6 +46093,7 @@ const RhythmTapTest = ({
   const lineAdjustRef = useRef(lineAdjust);
   lineAdjustRef.current = lineAdjust;
   const listenMode = !!(lineAdjust && lineAdjust.listen);
+  const listenMv = listenMode && lineAdjust.mv && typeof rhythmSongMv === 'function' ? rhythmSongMv(song) : null;
   const previewHands = !!(lineAdjust && (lineAdjust.preview || lineAdjust.listen));
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
   const [effectCap, setEffectCap] = useState(() => rhythmAutoEffectMemory.level);
@@ -46508,7 +46646,7 @@ const RhythmTapTest = ({
   const lifeBoxRef = useRef(null),
     lifeDamageRef = useRef(null);
   const stageBaseLevel = rhythmStageLevel(settings);
-  const stageLevel = rhythmFxStageLevel(settings, stageBaseLevel);
+  const stageLevel = listenMv ? 'SIMPLE' : rhythmFxStageLevel(settings, stageBaseLevel);
   const stageArtRef = useRef(null),
     stagePulseRef = useRef(null);
   const stageGlWanted = useState(() => stageLevel !== 'SIMPLE' && (rhythmStageGlActive(webglWanted) || stageLevel === 'LIVE' && rhythmStageGlPreference() !== 'css' && rhythmWebglGpuUsable()))[0];
@@ -47990,6 +48128,7 @@ const RhythmTapTest = ({
       notes: run.notes,
       inputTimes: run.inputTimes,
       inputLog: run.inputLog,
+      releaseLog: run.releaseLog,
       assist: assistOn,
       mirror: mirrorOn,
       cleared: !failed,
@@ -49583,7 +49722,7 @@ const RhythmTapTest = ({
     }) => {
       if (Array.isArray(run.inputTimes) && !input?.rejudge) {
         const log = run.inputLog || (run.inputLog = []);
-        if (log.length < 20000) log.push([now, Number(input.subLaneCoordinate), target ? Number(target.index) : -1]);
+        if (log.length < 20000) log.push([now, Number(input.subLaneCoordinate), target ? Number(target.index) : -1, rhythmInputRawExtraFor(ageMs)]);
       }
       run.inputFeedbackState.set(input.inputKey, {
         subLane: Math.max(0, Math.min(RHYTHM_SUB_LANE_COUNT - 1, Math.floor(input.subLaneCoordinate))),
@@ -49738,6 +49877,11 @@ const RhythmTapTest = ({
     if (!run || run.finished || run.paused) return;
     const now = run.audio.songTimeMs();
     inputs.forEach(input => {
+      if (Array.isArray(run.inputTimes) && !RHYTHM_TOUCH_SPAN_RUNTIME.isSyntheticTapKey(input.inputKey)) {
+        const st = run.inputFeedbackState?.get(input.inputKey),
+          rl = run.releaseLog || (run.releaseLog = []);
+        if (st && rl.length < 20000) rl.push([now, Number(st.subLaneCoordinate)]);
+      }
       run.inputFeedbackState?.delete(input.inputKey);
       run.standbyPointers.delete(input.inputKey);
       const noteIndex = run.activePointers.get(input.inputKey);
@@ -51028,9 +51172,16 @@ const RhythmTapTest = ({
     "data-rhythm-counting": countdownStep !== null ? '1' : undefined,
     "data-rhythm-effect": settings.effectAmount
   }, rhythmFxAttrs(settings), {
-    style: {
+    "data-rhythm-listen-mv-on": listenMv ? '1' : undefined,
+    style: listenMv ? {
+      touchAction: 'none',
+      isolation: 'isolate'
+    } : {
       touchAction: 'none'
     }
+  }), listenMv && React.createElement(RhythmListenMvBack, {
+    runRef: runRef,
+    mv: listenMv
   }), songIntro && (() => {
     const introTitle = rhythmSongFullName(song),
       introTitleFont = (() => {
@@ -51247,7 +51398,8 @@ const RhythmTapTest = ({
   }), listenLook ? React.createElement(RhythmListenSongTitle, {
     song: song,
     difficulty: difficulty,
-    isLandscape: isLandscape
+    isLandscape: isLandscape,
+    mv: listenMv
   }) : React.createElement("div", {
     "data-rhythm-hud-song": true,
     className: "min-w-0 max-w-[31cqw] text-[10px] font-black text-slate-100 landscape:max-w-none",
@@ -51292,6 +51444,7 @@ const RhythmTapTest = ({
     runRef: runRef,
     song: song,
     difficulty: difficulty,
+    mv: listenMv,
     onSeek: listenSeek,
     onPause: pause,
     onClose: onExit,
@@ -116896,6 +117049,54 @@ const xmasNovelOptionsOf = (q, ctx) => (Array.isArray(q && q.options) ? q.option
   ...o,
   i
 })).filter(o => xmasNovelCondOk(o.c, ctx));
+const xmasNovelMergeCache = new WeakMap();
+const xmasNovelMergeScenes = script => {
+  if (!script || typeof script !== 'object') return new Set();
+  if (xmasNovelMergeCache.has(script)) return xmasNovelMergeCache.get(script);
+  const scenes = xmasNovelScenes(script);
+  const out = new Set();
+  const byQ = {};
+  const add = id => {
+    if (id) {
+      out.add(id);
+      out.add(xmasNovelSceneBase(id));
+    }
+  };
+  scenes.forEach((s, i) => {
+    if (s.next && s.next !== 'END') add(s.next);else if (!s.next && !s.past && !xmasNovelIsEnding(s)) {
+      const base = xmasNovelSceneBase(s.id);
+      for (let j = i + 1; j < scenes.length; j += 1) {
+        const t = scenes[j];
+        if (xmasNovelIsEnding(t)) break;
+        if (t.jumpOnly || xmasNovelSceneBase(t.id) === base && t.id !== s.id) continue;
+        add(t.id);
+        if (!t.cond) break;
+      }
+    }
+    (s.rows || []).forEach(r => {
+      if (r && r.t === 'q') (r.options || []).forEach(o => {
+        if (o && o.to) (byQ[o.to] = byQ[o.to] || new Set()).add(String(r.id).replace(/\[.*$/, ''));
+      });
+    });
+  });
+  Object.keys(byQ).forEach(to => {
+    if (byQ[to].size > 1) add(to);
+  });
+  xmasNovelMergeCache.set(script, out);
+  return out;
+};
+const xmasNovelReadScenes = read => new Set((Array.isArray(read) ? read : []).filter(k => typeof k === 'string').map(k => k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':'))));
+const xmasNovelOptionSeen = (script, cur, o, seen, readScenes) => {
+  if (!o || typeof o.to !== 'string' || !o.to || o.to === 'END') return '';
+  const jumped = xmasNovelJump(script, cur, o.to, seen);
+  if (!jumped || jumped === cur || jumped.idx !== 0) return '';
+  const sc = xmasNovelSceneById(script, jumped.scene);
+  if (!sc) return '';
+  const merge = xmasNovelMergeScenes(script);
+  if (merge.has(sc.id) || merge.has(xmasNovelSceneBase(sc.id))) return '';
+  const rs = readScenes || xmasNovelReadScenes(seen && seen.read);
+  return rs.has(sc.id) ? 'read' : 'new';
+};
 const xmasNovelAccusedOf = (script, cur) => {
   let found = null;
   xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
@@ -118047,6 +118248,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン(柱時計が、1回鳴る)",
       "fx": ["se"],
+      "wait": 1000,
       "se": "bell",
       "k": "C1-4:1-4-4"
     }, {
@@ -119219,6 +119421,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、12回鳴る)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C2-3:2-3-4"
@@ -119682,6 +119885,8 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "kuroba",
       "noBlood": true,
+      "wait": 1000,
+      "pace": "slow",
       "k": "C3-1:3-1-4"
     }, {
       "id": "3-1-5",
@@ -119737,6 +119942,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "3-1-12",
       "t": "band",
       "x": "ももすけの悲鳴が、雪原に吸いこまれる。誰も、何も言えない",
+      "pace": "fast",
       "k": "C3-1:3-1-12"
     }, {
       "id": "3-1-13",
@@ -121184,6 +121390,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン(ホールの柱時計が、1回鳴る)",
       "fx": ["se"],
+      "wait": 1000,
       "se": "bell",
       "k": "C4-M:4-M-10"
     }, {
@@ -121264,6 +121471,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン(柱時計が鳴り、白瀬が、びくりと口をつぐむ)",
       "fx": ["se"],
+      "hush": 1,
+      "wait": 1000,
       "se": "bell",
       "k": "C5-1:5-1-6"
     }, {
@@ -121763,6 +121972,8 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "shirase",
       "noBlood": true,
+      "wait": 1000,
+      "pace": "slow",
       "k": "C5-4:5-4-5"
     }, {
       "id": "5-4-6",
@@ -122640,6 +122851,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ドサッ……！(通り道の奥で、重い物が落ちる音)",
       "fx": ["se"],
+      "wait": 1000,
+      "pace": "fast",
       "se": "tap",
       "k": "C6-5:6-5-1"
     }, {
@@ -122949,6 +123162,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-7-1",
       "t": "band",
       "x": "その夜。窓の外で、黒い影が動いた",
+      "hush": 1,
+      "wait": 1000,
+      "pace": "slow",
       "k": "C6-7:6-7-1"
     }, {
       "id": "6-7-2",
@@ -124454,6 +124670,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、0時の鐘を打つ)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C7-P1:7-P1-13"
@@ -124737,6 +124954,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(0時の鐘)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C7-P3:7-P3-11"
@@ -125671,6 +125889,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、0時の鐘を打つ)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C7-R2:7-R2-4"
@@ -127093,6 +127312,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……(本当の0時の、鐘)",
       "fx": ["se"],
+      "hush": 1,
+      "wait": 1500,
       "se": "bell",
       "k": "C9-1:9-1-4"
     }, {
@@ -127330,6 +127551,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "吹きこんだ雪が、床に白く積もっている。ベッドの上で、えるびんは、毛布をかけたまま、横を向いて動かない",
       "body": "erubin",
+      "wait": 1000,
+      "pace": "slow",
       "k": "C10-1:10-1-4"
     }, {
       "id": "10-1-5",
@@ -127553,6 +127776,7 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。屋根裏へ上る通り道のはしごの下。ももすけが、仰向けに倒れていた",
       "fx": ["fallen"],
       "body": "momosuke",
+      "wait": 1000,
       "k": "C10-2:10-2-7"
     }, {
       "id": "10-2-8",
@@ -127705,6 +127929,7 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏口の外の雪の上。もちまるが、ランタンを探すように片手を伸ばしたまま、うつ伏せに倒れていた。後ろ頭の周りの雪だけが、赤く溶けて、くぼんでいる",
       "fx": ["fallen"],
       "body": "mochimaru",
+      "wait": 1000,
       "k": "C10-3:10-3-7"
     }, {
       "id": "10-3-8",
@@ -154493,6 +154718,7 @@ const xmasNovelBgmAt = (scene, idx) => {
     shifts.forEach(([rowId, k]) => {
       if (r && r.id === rowId) key = k;
     });
+    if (r && r.hush) key = 'silence';
   }
   return XMAS_NOVEL_VOCAL_BGM[key] || key;
 };
@@ -155391,6 +155617,8 @@ const XmasNovelScreen = ({
     at: new WeakMap()
   });
   const lastWhoRef = useRef('');
+  const [hold, setHold] = useState(null);
+  const holdFireRef = useRef(null);
   const [reveal, setReveal] = useState(null);
   const pendingFxRef = useRef(null);
   const lastBodyRef = useRef('');
@@ -155527,6 +155755,13 @@ const XmasNovelScreen = ({
   const row = reply ? reply.list[reply.i] : st && st.row;
   const text = row ? xmasNovelFill(row.x, playerName) : '';
   const typing = row && (row.t === 'line' || row.t === 'band') && shown < text.length;
+  const holding = !!(hold && row && hold.id === row.id && !reply);
+  const releaseHold = () => {
+    const fn = holdFireRef.current;
+    holdFireRef.current = null;
+    setHold(null);
+    if (fn) fn();
+  };
   const arriveRow = (r, base, opts = {}) => {
     if (!r) return base;
     let s = base;
@@ -155535,8 +155770,16 @@ const XmasNovelScreen = ({
       ...s,
       read: [...s.read, r.k]
     };
-    if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);else xmasNovelSeStop();
-    if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r);else if (!opts.quiet && !xmasNovelSeQuiet && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread');
+    const holdMs = !skip && !opts.quiet && !opts.held && !opts.instant && (r.t === 'line' || r.t === 'band') && Number.isFinite(r.wait) && r.wait > 0 ? Math.min(1500, r.wait) : 0;
+    const later = [];
+    const soon = fn => {
+      if (holdMs) later.push(fn);else fn();
+    };
+    xmasNovelSeStop();
+    soon(() => {
+      if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
+      if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r);else if (!opts.quiet && !xmasNovelSeQuiet && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread');
+    });
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) {
       if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id];else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]);
@@ -155551,7 +155794,10 @@ const XmasNovelScreen = ({
       };
       if (xmasNovelIsSeRow(r) || vis === 'dark' || skip || !vis && !p.shake) {
         pendingFxRef.current = null;
-        fireFx(p);
+        if (holdMs) {
+          setFx(null);
+          later.push(() => fireFx(p));
+        } else fireFx(p);
       } else {
         pendingFxRef.current = p;
         setFx(null);
@@ -155644,7 +155890,16 @@ const XmasNovelScreen = ({
       kind: r.kind,
       q: r
     });
-    setShown(opts.instant ? 99999 : 0);
+    setShown(opts.instant || r.pace === 'fast' && !holdMs ? 99999 : 0);
+    holdFireRef.current = holdMs ? () => {
+      later.forEach(fn => fn());
+      if (r.pace === 'fast') setShown(99999);
+    } : null;
+    setHold(holdMs ? {
+      id: r.id,
+      ms: holdMs,
+      n: Date.now()
+    } : null);
     return s;
   };
   const arrive = (next, baseSave) => {
@@ -155862,6 +156117,10 @@ const XmasNovelScreen = ({
   };
   const goNext = () => {
     if (sheet || !row) return;
+    if (holding) {
+      releaseHold();
+      return;
+    }
     if (typing) {
       setShown(text.length);
       if (sw && !sw.fast) setSw(null);
@@ -155974,11 +156233,21 @@ const XmasNovelScreen = ({
       quiet: true
     });
   };
+  const slowRow = !!(row && row.pace === 'slow');
   useEffect(() => {
-    if (!typing) return undefined;
-    const id = setTimeout(() => setShown(n => Math.min(text.length, n + (skip ? 99999 : 2))), skip ? 0 : 38);
+    if (!typing || holding) return undefined;
+    const id = setTimeout(() => setShown(n => Math.min(text.length, n + (skip ? 99999 : slowRow ? 1 : 2))), skip ? 0 : slowRow ? 110 : 38);
     return () => clearTimeout(id);
-  }, [typing, shown, text, skip]);
+  }, [typing, shown, text, skip, holding, slowRow]);
+  useEffect(() => {
+    if (!holding) return undefined;
+    if (skip) {
+      releaseHold();
+      return undefined;
+    }
+    const id = setTimeout(releaseHold, hold.ms);
+    return () => clearTimeout(id);
+  }, [holding, skip, hold && hold.n]);
   const warmScene = st && st.scene ? st.scene : null;
   const warmIdx = st && st.cur ? st.cur.idx : 0;
   useEffect(() => {
@@ -156517,6 +156786,7 @@ const XmasNovelScreen = ({
     key: `text-${row.id}-${reply ? reply.i : ''}`,
     "data-tx": textFx || undefined,
     "data-typing": typing ? '' : undefined,
+    "data-xmas-novel-hold": holding ? '' : undefined,
     "data-pace": skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined
   }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(row.x || (row.stamp ? '……' : '登場人物')) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
     text: text,
@@ -156897,37 +157167,61 @@ const XmasNovelScreen = ({
     className: "mh-nv-plain mh-nv-serif mh-nv-gold mb-3 text-[17px] font-black"
   }, xmasNovelWrap(xmasNovelFill(q.x, playerName))), React.createElement("div", {
     className: "space-y-2.5"
-  }, xmasNovelOptionsOf(q, xmasNovelCtx(S, st.cur, save.endings, save.read)).map(o => {
-    const endAhead = !q.once && o.to ? xmasNovelEndingAhead(S, o.to) : null;
-    const seenEnd = endAhead && Array.isArray(save.endings) && save.endings.includes(endAhead) ? xmasNovelSceneById(S, endAhead) : null;
-    return React.createElement("button", {
-      type: "button",
-      key: o.i,
-      className: "mh-nv-choice mh-nv-serif",
-      "data-xmas-novel-option": o.i,
-      "data-pick": picked && picked.key === o.i ? '' : undefined,
-      "aria-pressed": !!(picked && picked.key === o.i),
-      onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : answer(q, o.i)
-    }, o.mark ? React.createElement("span", {
-      "data-xmas-novel-option-mark": true,
-      className: "mr-1 text-[12px]",
-      style: {
-        color: '#e8c873'
-      },
-      "aria-label": "新しい選択肢"
-    }, "✦") : null, o.gold ? React.createElement("span", {
-      "data-xmas-novel-option-gold": true,
-      className: "mh-nv-gold"
-    }, xmasNovelWrap(xmasNovelFill(o.x, playerName))) : xmasNovelWrap(xmasNovelFill(o.x, playerName)), o.gold && React.createElement("span", {
-      className: "mh-nv-plain mt-1 block text-[11px] font-bold",
-      style: {
-        color: '#d8bd72'
-      }
-    }, "なぜか、そうしなければいけない気がする"), seenEnd && React.createElement("span", {
-      "data-xmas-novel-seen-end": endAhead,
-      className: "mh-nv-plain mt-1 block text-[11px] font-bold text-rose-200"
-    }, "見たエンド: ", seenEnd.ending && seenEnd.ending.name ? `「${seenEnd.ending.name}」` : 'バッドエンド'));
-  })), q.once && React.createElement("div", {
+  }, (() => {
+    const opts = xmasNovelOptionsOf(q, xmasNovelCtx(S, st.cur, save.endings, save.read));
+    const seen = xmasNovelSeenOf(save);
+    const rs = xmasNovelReadScenes(seen.read);
+    const marks = q.score || q.once ? {} : Object.fromEntries(opts.map(o => [o.i, xmasNovelOptionSeen(S, st.cur, o, seen, rs)]));
+    const anyRead = !unreadRef.current || Object.values(marks).includes('read');
+    return opts.map(o => {
+      const readMark = anyRead ? marks[o.i] : '';
+      const endAhead = !q.once && o.to ? xmasNovelEndingAhead(S, o.to) : null;
+      const seenEnd = endAhead && Array.isArray(save.endings) && save.endings.includes(endAhead) ? xmasNovelSceneById(S, endAhead) : null;
+      return React.createElement("button", {
+        type: "button",
+        key: o.i,
+        className: "mh-nv-choice mh-nv-serif",
+        "data-xmas-novel-option": o.i,
+        "data-pick": picked && picked.key === o.i ? '' : undefined,
+        "aria-pressed": !!(picked && picked.key === o.i),
+        "data-xmas-novel-option-seen": readMark || undefined,
+        style: readMark === 'read' ? {
+          opacity: 0.58
+        } : undefined,
+        onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : answer(q, o.i)
+      }, readMark === 'new' && !o.mark ? React.createElement("span", {
+        "data-xmas-novel-option-new": true,
+        className: "mr-1 inline-block align-middle",
+        style: {
+          width: 7,
+          height: 7,
+          borderRadius: 9,
+          background: '#8fd0ff',
+          boxShadow: '0 0 6px rgba(143,208,255,.8)',
+          transform: 'translateY(-2px)'
+        },
+        "aria-label": "まだ読んでいない先"
+      }) : null, o.mark ? React.createElement("span", {
+        "data-xmas-novel-option-mark": true,
+        className: "mr-1 text-[12px]",
+        style: {
+          color: '#e8c873'
+        },
+        "aria-label": "新しい選択肢"
+      }, "✦") : null, o.gold ? React.createElement("span", {
+        "data-xmas-novel-option-gold": true,
+        className: "mh-nv-gold"
+      }, xmasNovelWrap(xmasNovelFill(o.x, playerName))) : xmasNovelWrap(xmasNovelFill(o.x, playerName)), o.gold && React.createElement("span", {
+        className: "mh-nv-plain mt-1 block text-[11px] font-bold",
+        style: {
+          color: '#d8bd72'
+        }
+      }, "なぜか、そうしなければいけない気がする"), seenEnd && React.createElement("span", {
+        "data-xmas-novel-seen-end": endAhead,
+        className: "mh-nv-plain mt-1 block text-[11px] font-bold text-rose-200"
+      }, "見たエンド: ", seenEnd.ending && seenEnd.ending.name ? `「${seenEnd.ending.name}」` : 'バッドエンド'));
+    });
+  })()), q.once && React.createElement("div", {
     className: "mh-nv-plain mt-2 text-[11px] font-bold text-rose-200"
   }, "決定したら、やり直しはできません"), (q.score || q.once) && decideBar('に決める')), sheet === 'menu' && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-nv-serif mh-nv-gold mb-3 text-center text-[18px] font-black"
@@ -295718,15 +296012,17 @@ function MonsterHeroGame() {
       key: p.key + 1
     } : p)
   } : null;
-  const startRhythmListen = (song, difficulty) => {
+  const startRhythmListen = (song, difficulty, opts = null) => {
     if (!song || !difficulty) return;
     if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return;
     if (!rhythmChartPlayable(song, difficulty.id)) return;
     if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
+    const mv = !!(opts && opts.mv) && typeof rhythmSongMv === 'function' && !!rhythmSongMv(song);
     setRhythmPlay({
       song,
       difficulty,
-      from: 'listen'
+      from: 'listen',
+      mv
     });
     setGameState('RHYTHM_PLAY');
   };
@@ -295737,6 +296033,7 @@ function MonsterHeroGame() {
   const rhythmListenProps = {
     phase: 'try',
     listen: true,
+    mv: !!(rhythmPlay && rhythmPlay.mv),
     onEnd: leaveRhythmListen,
     onFix: leaveRhythmListen,
     onLoop: leaveRhythmListen
