@@ -7,6 +7,7 @@
 // 保存(mh_xmas_novel_v1)の形は xmasNovelNormalize を見る。
 
 const XMAS_NOVEL_STORAGE_KEY = 'mh_xmas_novel_v1';
+const XMAS_NOVEL_READ_MAX = 15000; // 保存する読んだ行の数の上限(台本の行の数の4倍ほど)
 
 // 届いたゲームの名前(社長 2026-11-26)。シリーズ名・副題は、次のお話でここだけ差し替えて使い回す
 const XMAS_NOVEL_GAME = Object.freeze({ series: 'モンヒロ事件簿', title: '呪いのセーブデータ', sub: '十三番目の鐘' });
@@ -516,7 +517,9 @@ const xmasNovelNormalize = (raw, script = null) => {
   return {
     v: 1,
     cur: xmasNovelNormalizeCur(r.cur, script),
-    read: strs(r.read, 6000),
+    // 読んだ行。前は 6000 で古い物から切っていた。台本が 3800 行を超え、遺された影(r1126-115 追記34)が読んだ行で開くので、
+    //   台本が増えても古い死が閉じないよう広げる(切る数を増やすだけ。前の保存はそのまま読める)
+    read: strs(r.read, XMAS_NOVEL_READ_MAX),
     // 見たエンディング。前は 50 個で切っていて、エンドが57個に増えて古い物から落ちていた(はじめて見た日時 endAt は全部残っている)。
     //   上限を広げ、endAt にあって endings から落ちた物は戻す(毎回同じ結果になるだけで、何かを足し増す処理ではない)
     endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
