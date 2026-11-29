@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2ef14530a7c63cf5
+// generated-sha256: 3d6792abfc76bcf4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6638,7 +6638,7 @@ const Audio_ = (() => {
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
-    "audio/se-xmas-clock-strike.mp3": "bdf08d118303",
+    "audio/se-xmas-clock-strike.mp3": "49f15c02e9fc",
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
     "audio/se-xmas-love-afterglow.mp3": "2f18719cf4d0",
@@ -74281,35 +74281,53 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   // ---- 音 ----------------------------------------------------------------
   const S = {};
 
-  // ノック。r1126-115 追記13(社長「ドアを叩く音がかるい。もっと重いどんどん！みたいなかんじに」)で、厚い木の扉を拳で叩く「ドン、ドン！」にした。
-  //   低い胴鳴り(胸に来る低音)+扉の板の鳴り+拳が当たるこもった音+枠のがたつき+廊下の響き。間は 0.62 秒(重い物は速く叩けない)。
-  //   count 回数 / hard いっそう強く / light 前の軽い「コン、コン」(木の扉を指で叩く)
+  // ノック(r1126-115 追記13・r1129 社長「ドアだか窓だかを叩く音もしょぼい」)。叩く物ごとに別の音にした。
+  //   kind: 'fist'(既定・木の扉を拳で「ドン、ドン！」)/ 'heavy'(玄関・古い戸など重く厚い扉。低く長く、金具がかすかに鳴る)/
+  //         'glass'(窓ガラスを指で「コン……コン」。ガラスの高い響きと、窓枠のかすかなびびり)/ 'soft'(壁・天井・板の向こうの小さな「コン」)
+  //   どれも 低い胴鳴り(叩いた物の大きさ)+材質の響き(木は 4 つ・ガラスは 3 つの固有の高さ)+当たった音+部屋の残り。
+  //   1打ごとに高さ・強さ・響きの混ざり方・間が少しずつ変わる(同じ ctx で鳴らすたびに数が進むので、1打ずつ呼んでも同じ音の繰り返しにならない)。
+  //   count 回数 / every 間 / hard いっそう強く / light は前の名前のまま 'soft' と同じ
+  const KNOCK = {
+    fist: { every: 0.62, room: [1.4, 0.34], out: 1.8, body: [105, 50, 0.12, 0.34, 0.42], modes: [[180, 0.22, 0.16], [310, 0.16, 0.11], [520, 0.1, 0.07], [880, 0.05, 0.05]], hit: [720, 0.12, 0.36], click: [2100, 0.09], rattle: [3300, 0.035] },
+    heavy: { every: 0.78, room: [2.1, 0.4], out: 1.7, body: [74, 36, 0.18, 0.5, 0.46], modes: [[132, 0.26, 0.26], [228, 0.18, 0.18], [395, 0.1, 0.11], [650, 0.05, 0.07]], hit: [520, 0.16, 0.4], click: [1500, 0.07], rattle: [2600, 0.05], metal: [1870, 2950] },
+    soft: { every: 0.36, room: [1.0, 0.3], out: 1.6, body: [150, 95, 0.06, 0.1, 0.4], modes: [[340, 0.16, 0.06], [610, 0.1, 0.04], [1020, 0.05, 0.03]], hit: [1300, 0.04, 0.3], click: [2600, 0.08], rattle: null },
+  };
   S.knock = (ctx, out, o = {}) => {
-    const n = o.count || 3, t0 = ctx.currentTime + 0.02, r = rand(31);
-    if (o.light) {
-      const bus = withReverb(ctx, out, 0.6, 0.25);
-      let t = t0;
-      for (let i = 0; i < n; i++) {
-        const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
-        tone(ctx, bus, t, { f: 150, to: 95, glide: 0.06, dur: 0.09, peak: 0.55 * v });
-        tone(ctx, bus, t, { f: 420, to: 300, glide: 0.03, dur: 0.04, peak: 0.25 * v, type: 'triangle' });
-        noiseHit(ctx, bus, t, { f: 900, q: 1.2, dur: 0.035, peak: 0.45 * v, offset: i * 0.3 });
-        t += 0.19 + r() * 0.05;
-      }
-      return { dur: t - t0 + 0.6 };
-    }
-    const room = withReverb(ctx, gainNode(ctx, out, 1.8), 1.4, 0.34), every = o.every || 0.62;
+    const kind = o.light ? 'soft' : (o.kind || 'fist');
+    if (kind === 'glass') return S.knockGlass(ctx, out, o);
+    const K = KNOCK[kind] || KNOCK.fist, n = o.count || 3, t0 = ctx.currentTime + 0.02;
+    const c = store(ctx); c.knockN = (c.knockN || 0) + 1; const r = rand(31 + c.knockN * 977);
+    const room = withReverb(ctx, gainNode(ctx, out, K.out), K.room[0], K.room[1]), every = o.every || K.every;
     let t = t0;
     for (let i = 0; i < n; i++) {
-      const v = (o.hard ? 1 : 0.85) * (i === n - 1 ? 1 : 0.92);
-      tone(ctx, room, t, { f: 105, to: 50, glide: 0.12, dur: 0.34, peak: 0.42 * v });
-      tone(ctx, room, t, { f: 200, to: 118, glide: 0.06, dur: 0.17, peak: 0.26 * v, type: 'triangle' });
-      noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 720, dur: 0.12, peak: 0.36 * v, offset: i * 0.37 });
-      noiseHit(ctx, room, t + 0.004, { f: 2100, q: 3, dur: 0.025, peak: 0.09 * v, offset: i * 0.21 });
-      noiseHit(ctx, room, t + 0.05, { f: 3300, q: 7, dur: 0.07, peak: 0.035 * v, offset: i * 0.53 });
-      t += every + (r() - 0.5) * 0.05;
+      const v = (o.hard ? 1 : 0.85) * (0.86 + r() * 0.14) * (i === n - 1 ? 1 : 0.94);
+      const k = 0.95 + r() * 0.1; // 叩く所が少しずつずれて、高さが変わる
+      const [f0, f1, gl, du, pk] = K.body;
+      tone(ctx, room, t, { f: f0 * k, to: f1 * k, glide: gl, dur: du, peak: pk * v });
+      K.modes.forEach(([f, p, d], j) => tone(ctx, room, t + 0.001 * j, { f: f * k * (0.98 + r() * 0.04), dur: d, peak: p * v * (0.7 + r() * 0.6), type: j ? 'sine' : 'triangle' }));
+      noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: K.hit[0] * (0.85 + r() * 0.3), dur: K.hit[1], peak: K.hit[2] * v, offset: r() * 1.4 });
+      noiseHit(ctx, room, t + 0.003, { f: K.click[0] * k, q: 3, dur: 0.022, peak: K.click[1] * v, offset: r() * 1.4 });
+      if (K.rattle) noiseHit(ctx, room, t + 0.04 + r() * 0.02, { f: K.rattle[0], q: 7, dur: 0.06 + r() * 0.04, peak: K.rattle[1] * v, offset: r() * 1.4 });
+      if (K.metal) K.metal.forEach((f) => tone(ctx, room, t + 0.03 + r() * 0.03, { f: f * (0.99 + r() * 0.02), dur: 0.22, peak: 0.018 * v, type: 'sine' }));
+      t += every + (r() - 0.5) * every * 0.12;
     }
-    return { dur: t - t0 + 1.4 };
+    return { dur: t - t0 + K.room[0] };
+  };
+  // 窓ガラスを指で叩く「コン……コン」(r1129)。指の先のやわらかい当たり+ガラスの3つの高い響き(すぐ消える)+窓枠のびびり+冷えた部屋の残り
+  S.knockGlass = (ctx, out, o = {}) => {
+    const n = o.count || 2, every = o.every || 0.55, t0 = ctx.currentTime + 0.02;
+    const c = store(ctx); c.knockN = (c.knockN || 0) + 1; const r = rand(53 + c.knockN * 613);
+    const room = withReverb(ctx, gainNode(ctx, out, 1.4), 1.2, 0.3);
+    let t = t0;
+    for (let i = 0; i < n; i++) {
+      const v = (o.hard ? 1 : 0.8) * (0.85 + r() * 0.15), k = 0.97 + r() * 0.06;
+      tone(ctx, room, t, { f: 260 * k, to: 190 * k, glide: 0.03, dur: 0.05, peak: 0.22 * v });
+      [[1870, 0.2, 0.16], [3140, 0.13, 0.1], [4710, 0.07, 0.06]].forEach(([f, p, d]) => tone(ctx, room, t, { f: f * k, dur: d * (0.8 + r() * 0.4), peak: p * v }));
+      noiseHit(ctx, room, t, { f: 5200, q: 2, dur: 0.012, peak: 0.12 * v, offset: r() * 1.4 });
+      noiseHit(ctx, room, t + 0.02, { f: 2400 * k, q: 9, dur: 0.05 + r() * 0.03, peak: 0.03 * v, offset: r() * 1.4 });
+      t += every + (r() - 0.5) * every * 0.2;
+    }
+    return { dur: t - t0 + 1.2 };
   };
 
   // 重い物がぶつかる・殴る「ゴッ」(r1126-115 追記13)。低い胴鳴りとこもった衝撃と、部屋の残り。hard 硬い物(骨に響く芯を足す)
@@ -74625,15 +74643,36 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
       // 歯車が当たる芯(こもった木の「コッ」)
       noiseHit(ctx, room, t, { f: 1100 * k, q: 2.2, dur: 0.03, peak: 0.36, offset: 0.17 * i });
       noiseHit(ctx, room, t + 0.004, { pink: true, type: 'lowpass', f: 600 * k, dur: 0.06, peak: 0.32, offset: 0.41 * i });
-      // ケースの中の短い響き(箱鳴り)
-      tone(ctx, room, t + 0.006, { f: 520 * k, dur: 0.09, peak: 0.07, type: 'triangle' });
+      // ケースの中の短い響き(箱鳴り)。r1129: 鐘(clockChime)と同じ 196Hz・392.5Hz にかすかに鳴らし、同じ柱時計の部品に聞こえるように
+      tone(ctx, room, t + 0.006, { f: 392.5, dur: 0.28, peak: 0.05 * k });
+      tone(ctx, room, t + 0.006, { f: 196, dur: 0.4, peak: 0.06 * k });
     }
     return { dur: n * every + 1.2 };
   };
 
+  // 柱時計の鐘「ゴォーン」(r1129 社長「なんで予告動画みたいないい感じの音にしないの？」)。予告編(docs/progress/xmas-trailer/make/build9.sh)と同じ作り方:
+  //   196Hz・392.5Hz・588Hz・1034Hz の4つの正弦波を 1 : 0.6 : 0.35 : 0.2 で重ね、exp(-1.4t) で 3.2 秒かけて減らす。
+  //   count 打 / every 間隔(既定 0.7 秒 = 予告編の三打の間。前の打の残りに次が重なる)
+  S.clockChime = (ctx, out, o = {}) => {
+    const n = o.count || 1, every = o.every || 0.7, t0 = ctx.currentTime + 0.02, len = 3.2;
+    const g = gainNode(ctx, out, 0.34); // 三打が重なっても -1dBFS を超えない大きさ
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every;
+      [[196, 1], [392.5, 0.6], [588, 0.35], [1034, 0.2]].forEach(([f, a]) => {
+        const osc = ctx.createOscillator(), e = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = f;
+        e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / 1.4);
+        osc.connect(e).connect(g); osc.start(t); osc.stop(t + len + 0.05);
+      });
+    }
+    return { dur: (n - 1) * every + len };
+  };
+
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
-    ['knock', 'ノック「ドン、ドン！」(重い扉を拳で)', '事件簿: 部屋を訪ねる・夜中の訪問者・扉を叩く(light:true で前の軽い「コン、コン」)', { count: 3 }],
+    ['knock', 'ノック「ドン、ドン！」(木の扉を拳で)', '事件簿: 扉を叩く(kind: heavy 重い扉 / glass 窓ガラス / soft 小さな「コン」)。1打ごとに少しずつ違う', { count: 3 }],
+    ['knockGlass', '窓ガラスを指で叩く「コン……コン」', '事件簿: 窓・鏡を叩く', { count: 2 }],
     ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}],
     ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}],
     ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', { count: 4 }],
@@ -74654,6 +74693,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}],
     ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}],
     ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}],
+    ['clockChime', '柱時計の鐘「ゴォーン」(予告編と同じ作り方)', '事件簿: 柱時計が鳴る・十二の鐘(count 打・0.7 秒おき)', { count: 3 }],
     ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', { count: 4 }],
   ];
 
@@ -74669,7 +74709,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 
 //  合成の音の、台本の回数(〔音:ノック×3〕の 3)の渡し方。書いていない物は素材庫の試し聴きと同じ設定
 const XMAS_NOVEL_LIB_SYNTH = Object.freeze({
-  knock: (n) => ({ count: n || 3 }), stepWood: (n) => ({ count: n > 1 ? n * 2 : 4 }), stepSnow: (n) => ({ count: n > 1 ? n * 2 : 4 }),
+  knock: (n) => ({ count: n || 3 }), knockGlass: (n) => ({ count: n || 2 }), stepWood: (n) => ({ count: n > 1 ? n * 2 : 4 }), stepSnow: (n) => ({ count: n > 1 ? n * 2 : 4 }),
   heartbeat: (n) => ({ beats: n > 1 ? n * 2 : 4 }), breath: (n) => ({ count: n || 1 }), drone: () => ({ sec: 6 }), pendulum: (n) => ({ beats: n > 1 ? n * 4 : 6 }),
   wind: (n) => ({ sec: 5, strong: n >= 2 }), typewriter: () => ({ chars: 14 }),
 });
@@ -76067,14 +76107,19 @@ const xmasNovelSe = (kind) => {
 //   効果音の音量(seBus)を通るので設定どおりの大きさ。BGM は止めない。
 //   連打しても重ねない: 次の行へ進んだら残りの回数は鳴らさず、同じ音を前の音のすぐあと(hold の間)には鳴らし直さない
 const XMAS_NOVEL_SE_SEQ = Object.freeze({
-  bell: { gap: 1150, hold: 900, play: ['guard', 'trainingFail'] },
+  //   r1129(社長「柱時計の音もしょぼい。なんで予告動画みたいないい感じの音にしないの？」): 鐘は予告編と同じ作り方の柱時計の鐘(素材庫の clockChime)。
+  //   打つ間は予告編と同じ 0.7 秒で、前の打の残りに次が重なる。前はゲームの効果音(guard・trainingFail)だった
+  bell: { gap: 700, hold: 1800, play: ['L.clockChime'] },
   //   r1126-093 追記2(雰囲気): 時計 = 柱時計のチク(nvTick)/ 手紙 = 不穏な一音(nvDread)。下は帯の文から選び直した音(xmasNovelSeKindOf)。
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
-  tick: { gap: 520, hold: 300, play: [['nvTick', true]] },
+  tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。待つ間と同じ重い振り子の「コッ……コッ」
   letter: { gap: 0, hold: 1500, play: ['nvDread'] },
   //   r1126-115 追記13(社長「SEのレベルがひくい。ドアを叩く音がかるい。もっと重いどんどん！」): 叩く・ぶつかる・倒れる・閉まる音は
   //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
   knock: { gap: 640, hold: 450, play: [['L.knock', 1]] },
+  knockHeavy: { gap: 800, hold: 600, play: [['L.knock', 1, 0, { kind: 'heavy' }]] },
+  knockSoft: { gap: 420, hold: 300, play: [['L.knock', 1, 0, { kind: 'soft' }]] },
+  knockGlass: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] },
   thud: { gap: 520, hold: 400, play: ['L.thudHeavy'] },
   impact: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] }, // 前はバトルの攻撃の音(enemyAttack)
   creak: { gap: 0, hold: 800, play: ['nvCreak'] },
@@ -76100,7 +76145,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   door: { gap: 0, hold: 1200, play: [['L.doorCreak', 0, 0, { len: 1.1, vol: 1.7 }]] },
   doorGust: { gap: 0, hold: 1500, play: [['L.doorCreak', 0, 0, { len: 0.9, vol: 1.7 }], ['nvGust', undefined, 200]] },
   gust: { gap: 0, hold: 1500, play: ['nvGust'] },
-  glassKnock: { gap: 380, hold: 300, play: ['nvGlass'] },
+  glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
   winding: { gap: 330, hold: 250, play: [['nvTick', true], ['nvTick', false, 120]] },
 });
 //  効果音の印の無い帯にも、文に合わせて1回鳴らす所(r1126-093 追記3)。行ID → [音, 回数]。a/s の2つある行は両方に書く
@@ -76113,6 +76158,15 @@ const XMAS_NOVEL_SE_ROW = Object.freeze({
   '12-2-9': ['lock'], '12-3-6': ['knock', 3], '12-5-3': ['glassKnock', 3],
 });
 //  帯の効果音を、文に合わせて選び直す(台本データの印は 物音(tap)・衝撃(impact)・拍手・オルゴールの4つだけで、どれも同じ音だった・r1126-093 追記2)
+//  叩く音を、叩いた物で選び分ける(r1129 社長「ドアだか窓だかを叩く音もしょぼい」)。窓・ガラスを「コン」= 窓ガラスを指で /
+//    「ドン」で玄関・戸・重い扉・扉の外・力いっぱい = 重い扉 / ほかの「ドン」= 木の扉を拳で / 「コン」だけ = 壁や板の向こうの小さな音
+const xmasNovelKnockKind = (text) => {
+  const x = String(text || '');
+  const hard = /ドン|どん/.test(x);
+  if (!hard && /窓|ガラス/.test(x)) return 'knockGlass';
+  if (hard) return /玄関|戸を|重い|扉の外|力いっぱい/.test(x) ? 'knockHeavy' : 'knock';
+  return 'knockSoft';
+};
 const xmasNovelSeKindOf = (kind, row) => {
   if (kind === 'bell' || kind === 'tick' || kind === 'letter') return kind;
   if (kind === 'music') return 'musicbox';
@@ -76124,11 +76178,12 @@ const xmasNovelSeKindOf = (kind, row) => {
   if (/(ギィ|ギシ)[\s\S]*(ガシャン|割れ)/.test(x)) return 'creakGlass';
   if (/吹雪[\s\S]*ガラス|ガラス[\s\S]*吹雪/.test(x)) return 'windGlass';
   if (/ギィ|ギシ|きしむ|開く音/.test(x)) return 'creak';
+  if ((/叩/.test(x) && /コン|ドン|どん/.test(x)) || (/コン|コツ/.test(x) && /窓|ガラス/.test(x))) return xmasNovelKnockKind(x); // 「ガラスを叩く」を割れる音にしない
   if (/ガシャン|ガラス|カシャ|割れ/.test(x)) return 'glass';
   if (/バタン[\s\S]*(カチャリ|鍵)/.test(x)) return 'slamLock';
   if (/カチリ|カチャリ|留め金|鍵の音/.test(x)) return 'lock';
   if (/封|カサ|プシュッ/.test(x)) return 'rustle';
-  if (/叩く|打ちつける|ドン、ドン|コン、コン/.test(x)) return 'knock';
+  if (/叩く|打ちつける|ドン、ドン|コン、コン|どん、どん/.test(x)) return xmasNovelKnockKind(x);
   if (/ガタッ[\s\S]*ゴッ/.test(x)) return 'hitFall';
   if (/ドサッ/.test(x)) return 'fall';
   if (/^ゴッ|ゴッ[(（]|鈍い音/.test(x)) return 'hit';
@@ -76138,9 +76193,10 @@ const xmasNovelSeKindOf = (kind, row) => {
 //  叩く音の回数は、文の「ドン」「コン」の数(3回まで)
 const xmasNovelSeTimesOf = (kind, row, times) => {
   if (Number.isFinite(times)) return times;
-  if (kind !== 'knock' && kind !== 'thud') return 1;
-  const m = String((row && row.x) || '').match(/ドン|コン/g);
-  return kind === 'knock' && m ? Math.min(3, m.length) : 1;
+  const knock = /^knock|^glassKnock/.test(kind);
+  if (!knock && kind !== 'thud') return 1;
+  const m = String((row && row.x) || '').match(/ドン|コン|コツ|どん/g);
+  return knock && m ? Math.min(3, m.length) : 1;
 };
 let xmasNovelSeTimers = [];
 let xmasNovelSeLast = { kind: '', at: 0 };
@@ -76167,6 +76223,8 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   xmasNovelSeStop();
   if (xmasNovelSeQuiet) return;
   // 素材庫の音(L. 合成・F. ファイル)は 79-xmas-novel-se.jsx が鳴らす。S. は手持ちの音を文から選び直さずにそのまま(r1126-115 追記7③)
+  // 台本の〔音:ノック〕も、文で叩いた物を選び分ける(r1129。小さな「……コン」が重い「ドン」で鳴っていた)
+  if (kindIn === 'L.knock') { const kk = xmasNovelKnockKind(row && row.x); if (XMAS_NOVEL_SE_SEQ[kk]) { xmasNovelRowSe('S.' + kk, Number(times) || undefined, row); return; } }
   if (/^[LF]\./.test(String(kindIn))) { xmasNovelLibPlay(kindIn, Number(times) || 0); return; }
   const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
   const seq = XMAS_NOVEL_SE_SEQ[kind];
