@@ -112,6 +112,10 @@ const ROUTES = [
   { name: 'もしも 鳴りやまない鐘、もう一度やり直す', want: 'END-Y2', from: 'AY1', picks: { A2b: 'go:YL-1', AY1: 'opt:1' }, seen: ['END-G', 'END-G2', 'END-L1', 'END-L2'], short: true },
   { name: 'もしも 鳴りやまない鐘、鐘の槌をつかむ', want: 'END-Y3', from: 'AY1', picks: { A2b: 'go:YL-1', AY1: 'opt:2' }, seen: ['END-G', 'END-G2', 'END-L1', 'END-L2'], short: true },
   { name: '銀のしおりが無いと A2b に④は出ない', want: 'END-X4', from: 'A2b', picks: { A2b: 'danger' }, seen: ['END-G'], noOpt: { A2b: 'YL-1' }, short: true },
+  // r1126-115 追記33 ワトソンくんの道「記録係の聖夜」(真グッドのあと・第2章 A2 に⑤。読み物・どちらも全滅)
+  { name: 'もしも 記録係の聖夜、ソラシドが画面の前に座る', want: 'END-Z1', from: 'A2', picks: { A2: 'go:WZ-1', AWZ1: 'opt:0' }, seen: ['END-G'] },
+  { name: 'もしも 記録係の聖夜、きゅうこが吹雪へ走る', want: 'END-Z2', from: 'AWZ1', picks: { A2: 'go:WZ-1', AWZ1: 'opt:1' }, seen: ['END-G'], short: true },
+  { name: '真グッドの前は A2 に⑤は出ない', want: 'END-X1', from: 'A2', picks: { A2: 'danger' }, noOpt: { A2: 'WZ-1' }, short: true },
   // r1126-108 第4弾 もしもの道(真グッドのあとだけ・金の選択肢)。I3 は I1・I2 を両方見たあとだけ A2b に出る。I2 は過去編(C12-1)から読む
   { name: 'もしも 白瀬のそばを離れない', want: 'END-I1', from: 'A5i', picks: { A5i: 'go:IF1-1' }, seen: ['END-G'] },
   { name: 'もしも 過去編、主人がもう一度裏口を開けに行く', want: 'END-I2', from: 'A12i', start: 'C12-1', picks: { A12i: 'go:IF2-1' }, seen: ['END-G'] },
