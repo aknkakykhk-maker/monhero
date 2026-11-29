@@ -52,9 +52,13 @@ Object.assign(SOUND_MARKS, {
   ノック: 'L.knock', 木の足音: 'L.stepWood', 雪の足音: 'L.stepSnow', 心臓: 'L.heartbeat', 息: 'L.breath', うなり: 'L.drone', 振り子: 'L.pendulum',
   風: 'L.wind', 鍵束: 'L.keys', 鍵を回す: 'L.lockTurn', タイプ: 'L.typewriter', 判子: 'L.stamp', めくる: 'L.pageTurn', 決定: 'L.decide',
   取り消し: 'L.cancel', 解放: 'L.unlock', 恋: 'L.loveSoft', 合成の鐘: 'L.bellToll', きしみ: 'L.doorCreak', 重い柱時計: 'L.clockHeavy',
+  重い衝撃: 'L.thudHeavy', 閉まる扉: 'L.slamHeavy', 窓を叩く: 'L.knockGlass', 柱時計の鐘: 'L.clockChime', // r1126-115 追記13・r1129
   不吉な鐘: 'F.bell-toll-omen', 時を打つ: 'F.clock-strike', 遠い叫び: 'F.scream-distant', 霊の声: 'F.wail-ghost', 笑いの残響: 'F.laugh-echo',
   逆さの笑い: 'F.laugh-reverse-swell', 迫る気配: 'F.swell-reverse', ガラスが割れる: 'F.glass-shatter', 倒れる: 'F.fall-heavy', 遠い扉: 'F.door-slam-far',
   地の底: 'F.rumble-low', きらめき: 'F.love-shimmer', 余韻: 'F.love-afterglow', 回想: 'F.memory-in',
+  // r1129 録音(CC0・tools/art-sources/se-library/opengameart/README.md)。帯の音の表からも、1打ごとに替えて鳴らす
+  扉を叩く録音: 'F.knock-wood-1', 扉を叩く録音2: 'F.knock-wood-2', 扉を叩く録音3: 'F.knock-wood-3', 重い扉を叩く録音: 'F.knock-heavy-1', 重い扉を叩く録音2: 'F.knock-heavy-2',
+  閉まる扉の録音: 'F.door-close', 閉まる扉の録音2: 'F.door-close-2', きしむ扉の録音: 'F.door-creak', 割れるガラスの録音: 'F.glass-break',
   // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
   カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
 });
@@ -763,6 +767,11 @@ const main = () => {
     const per = {};
     data.scenes.forEach((sc) => sc.rows.forEach((r) => { if (r.hush || r.wait || r.pace) (per[sc.chapter] = per[sc.chapter] || []).push(r.k); }));
     Object.entries(per).forEach(([ch, ks]) => { if (ks.length > 3) note(ch, `間と無音の札が${ks.length}か所(1章3か所まで): ${ks.join(' ')}`); });
+  }
+  { // 結末の名前・種類の札が空だと「綴じた結末」の題が「」になる(r1126-115 追記32 のあと・社長「このエンドよくわかんなかった」)
+    // 見出しを「**END-◯◯ 種類「名前」**」か、エンディングの章の「### END-◯◯ 種類「名前」」で書く
+    const bare = data.scenes.filter((sc) => sc.ending && (!sc.ending.label || !sc.ending.name)).map((sc) => sc.ending.id);
+    if (bare.length) { console.log(`NG: 結末の名前か種類の札が空 ${bare.length} 件: ${bare.join(' ')}(見出しを「**END-◯◯ 種類「名前」**」に)`); process.exit(1); }
   }
   const out = render(data);
   const rows = data.scenes.reduce((n, s) => n + s.rows.length, 0);

@@ -21,7 +21,7 @@
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115xb 本編に足した強制バッド6つ(r1126-115 追記20)の選択・場面・エンドを撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115u  上書きの聖夜(r1126-115 追記32 案 N13)の選択・場面・エンドを撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --trailer9     予告編 第9版に挟む画面を 360×640 の2倍で撮る
-//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115z  ワトソンくんの道「記録係の聖夜」(r1126-115 追記33)の組を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115z  ワトソンくんの道(r1126-115 追記33)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --past-cast    12年前の人5人の絵(過去編・もしもの道・上書きの聖夜)を縦と横で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115fx 読む画面の演出(紙・文字の出方・動きの途中)の組を撮る
 'use strict';
@@ -278,8 +278,8 @@ const SHOTS_115NS = [
   { name: 'ns03-glove', row: 'IH-3-2-9', side: 1, endings: ['END-G', 'END-O5', 'END-O6'], label: 'END-O7 吹きだまりの手袋' },
   { name: 'ns04-o7', row: 'O7-1', side: 1, endings: ['END-G', 'END-O5', 'END-O6'], label: 'END-O7 エンドの札' },
   { name: 'ns05-an20', row: 'AN20', side: 1, endings: ['END-G'], label: '序章 AN20 の選択(✦)' },
-  { name: 'ns06-letter', row: 'GH-0-2-6', side: 2, endings: ['END-G'], label: 'END-G3 きゅうこの書き置き' },
-  { name: 'ns07-g3', row: 'G3-2', side: 2, endings: ['END-G'], label: 'END-G3 結びの1行' },
+  { name: 'ns06-letter', row: 'G3-8', side: 2, endings: ['END-G'], label: 'END-G3 きゅうこの書き置き' },
+  { name: 'ns07-g3', row: 'G3-12', side: 2, endings: ['END-G'], label: 'END-G3 誰もいないホールの柱時計' },
   { name: 'ns08-an110', row: 'AN110', side: 1, endings: ['END-G'], label: '真ルート AN110 の選択(✦)' },
   { name: 'ns09-dora', row: 'KB-8-2-5', side: 2, endings: ['END-G'], label: 'END-B2 「おでのだ」' },
   { name: 'ns10-b2', row: 'B2-2', side: 1, endings: ['END-G'], label: 'END-B2 結びの1行' },
@@ -453,12 +453,12 @@ const SHOTS_115Y = [
   { name: '79-out', row: 'OUT-YL-2', side: 1, endings: Y_SEEN, label: 'OUT-YL 画面の前で' },
   { name: '80-y2-card', row: 'Y2-4', side: 1, tap: 10, endings: Y_SEEN, label: 'END-Y2 エンドの札(もしも)' },
 ];
-// r1126-115 追記33 ワトソンくんの道「記録係の聖夜」(真グッドのあと・第2章 A2 の⑤)
+// r1126-115 追記33 ワトソンくんの道「十二の灯り」(真グッドのあと・第2章 A2 の⑤)
 const Z_SEEN = ['END-G'];
 const SHOTS_115Z = [
   { name: 'z01-a2', row: 'A2', side: 1, endings: Z_SEEN, label: '真グッドのあと 第2章 A2 の⑤' },
-  { name: 'z02-list', row: 'WZ-1-4', side: 2, endings: Z_SEEN, label: 'WZ-1 青白い表' },
-  { name: 'z03-glitch', row: 'WZ-1-7', side: 2, endings: Z_SEEN, label: 'WZ-1 表示の乱れ(乱れ)' },
+  { name: 'z02-lights', row: 'WZ-1-3', side: 2, endings: Z_SEEN, label: 'WZ-1 小さな灯り' },
+  { name: 'z03-shelf', row: 'WZ-1-8', side: 2, endings: Z_SEEN, label: 'WZ-1 物置の段(先回り)' },
   { name: 'z04-mochi', row: 'WZ-2-11', side: 1, endings: Z_SEEN, label: 'WZ-2 階段の下(倒れた影)' },
   { name: 'z05-door', row: 'WZ-5-12', side: 1, endings: Z_SEEN, label: 'WZ-5 開かない扉' },
   { name: 'z06-dra', row: 'WZ-5-17', side: 2, endings: Z_SEEN, label: 'WZ-5 夜明けの扉' },
@@ -635,7 +635,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
-      await page.locator(sh.list ? '[data-xmas-novel-chapters]' : sh.history ? '[data-xmas-novel-endings]' : '[data-xmas-novel-continue]').click({ timeout: 8000 });
+      await page.locator(sh.list ? '[data-xmas-novel-map-open]' : sh.history ? '[data-xmas-novel-endings]' : '[data-xmas-novel-continue]').click({ timeout: 8000 });
       await page.waitForTimeout(sh.wait || 2600);
       // 文字送りを最後まで(1回だけ叩く。問いの行はそのまま)
       const row = await page.evaluate(() => { const r = document.querySelector('[data-xmas-novel]'); return r ? r.getAttribute('data-row') : null; });

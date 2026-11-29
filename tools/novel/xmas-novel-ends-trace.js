@@ -20,12 +20,13 @@ vm.runInContext(`${fs.readFileSync(P('79-xmas-novel-engine.jsx'), 'utf8')}\n${fs
 this.E = { XMAS_NOVEL_SCRIPT, xmasNovelFreshCur, xmasNovelSettle, xmasNovelStep, xmasNovelAnswer, xmasNovelApplyRow, xmasNovelJump, xmasNovelOptionsOf, xmasNovelCtx, xmasNovelCastOf };`, ctx);
 const E = ctx.E;
 const S = E.XMAS_NOVEL_SCRIPT;
-const isDanger = (o) => !!(o.to && /-[XY]$/.test(o.to));
+// 危ない方: 強制バッドの場面へ飛ぶ選択肢と、遅れて効く危ないフラグ(f_late_*=1)を立てる選択肢(2026-11-29 強制バッドの入口を散らす)
+const isDanger = (o) => !!((o.to && /-[XY]$/.test(o.to)) || (Array.isArray(o.set) && o.set.some((s) => /^f_late_/.test(s.k) && s.v === 1)));
 
 // 道: { name, want(着くはずのエンド), from(書き出しを始める問い), picks: {問いID: 選ぶ物}, seen(見たエンディング) , panel(終わりのパネルの確かめ) }
 //   picks の値: 'danger' … 危ない方 / 'opt:2' … 選択肢の番号 / 'P' 'Q' … 主役・相手 / ほかは人のID
 const ROUTES = [
-  { name: '予告の手紙のあと、一人で部屋に残る', want: 'END-X4', from: 'A2b', picks: { A2b: 'danger' } },
+  { name: '予告の手紙に、返事の紙を残す(1場面あとに効く)', want: 'END-X4', from: 'A2b', picks: { A2b: 'danger' } },
   { name: '後半、一人で屋根裏の声を確かめる', want: 'END-X5', from: 'A10', picks: { Q7a: 'miyu', A10: 'danger' } },
   { name: 'ももすけを名指し', want: 'END-M1', from: 'Q7a', picks: { Q7a: 'momosuke' }, panel: { momosuke: 'missing' } },
   { name: 'もちまるを名指し', want: 'END-M2', from: 'Q7a', picks: { Q7a: 'mochimaru' }, panel: { mochimaru: 'dead' } },
@@ -47,16 +48,19 @@ const ROUTES = [
   { name: '後半、もちまるの見回りについていく', want: 'END-L2', from: 'A10b', picks: { Q7a: 'kiki', A10b: 'go:C10-L' }, panel: { mochimaru: undefined } },
   { name: '後半、山道があくまで誰も選ばない', want: 'END-L1', from: 'A11', picks: { Q7a: 'ichika', A11: 'go:C11-L' } },
   // r1126-108 第2弾: 前半の行動の選択(①は今までの道のまま)
-  { name: '第1章の夜、一人で廊下の影を追う', want: 'END-X6', from: 'A1b', picks: { A1b: 'danger' } },
-  { name: '第3章、一人で切れた電話の線をたどる', want: 'END-X8', from: 'A3', picks: { A3: 'danger' } },
+  { name: '第1章の夜、廊下の影に声をかける', want: 'END-X6', from: 'A1b', picks: { A1b: 'danger' } },
+  { name: '第3章、助けを呼ぶために切れた電話の線をつなぎに出る', want: 'END-X8', from: 'A3', picks: { A3: 'danger' } },
   { name: '第3章、ドラを部屋に閉じこめる', want: 'END-A2', from: 'A3b', picks: { A3b: 'go:C3-D' }, panel: { shirase: 'missing' } },
-  { name: '第4章の夜、一人で子守歌を確かめに行く', want: 'END-X7', from: 'A4', picks: { A4: 'danger' } },
+  { name: '第4章の夜、早く鳴った鐘で見回りに合流しに行く', want: 'END-X7', from: 'A4', picks: { A4: 'danger' } },
   // r1126-115 追記20: 本編に足した強制バッド6つ(選択の無い場面の最後に足した選択・①が今までの道)
-  { name: '第2章、一人で黒羽の部屋の前に残る', want: 'END-X9', from: 'A2c', picks: { A2c: 'go:XB-9-1' } },
+  { name: '第2章、楽譜の切れ端をポケットにしまう(1場面あとに効く)', want: 'END-X9', from: 'A2c', picks: { A2c: 'danger' } },
+  { name: '第2章、切れ端と返事の両方 → 先に効く切れ端の方', want: 'END-X9', from: 'A2c', picks: { A2c: 'danger', A2b: 'danger' } },
   { name: '第4章、開かずの部屋の窓を開ける', want: 'END-X10', from: 'A4b', picks: { A4b: 'go:XB-10-1' } },
-  { name: '第5章、一人で鏡の裏の奥を調べる', want: 'END-X11', from: 'A5b', picks: { A5b: 'go:XB-11-1' } },
+  { name: '第5章、写真のことを話してから、鏡の裏の奥を調べる(組み合わせ)', want: 'END-X11', from: 'A5', picks: { A5: 'danger', A5b: 'go:XB-11-1' } },
+  { name: '第5章、写真のことを話して、みんなと戻る(2場面あとに効く)', want: 'END-X2', from: 'A5', picks: { A5: 'danger' } },
+  { name: '第5章、写真のことを話さずに奥を調べる → 生きて戻る', want: 'END-X3', from: 'A5b', picks: { A5b: 'go:XB-11-S', A6: 'danger' } },
   { name: '第6章、黒い服を暖炉で燃やす', want: 'END-X12', from: 'A6b', picks: { A6b: 'go:XB-12-1' } },
-  { name: '第6章、夕方の柱時計を止める', want: 'END-X13', from: 'A6c', picks: { A6c: 'go:XB-13-1' } },
+  { name: '第6章、夕方の柱時計の振り子を手で止める', want: 'END-X13', from: 'A6c', picks: { A6c: 'go:XB-13-1' } },
   { name: '後半、消えた箱の所に手を入れる', want: 'END-X14', from: 'A10c', picks: { Q7a: 'miyu', A10c: 'go:XB-14-1' } },
   // r1126-108 第3弾: 真ルートの終章の選びまちがい(真相のその先)・おまけ2つ・寄り道3つ(どれも①が今までの道)
   { name: '終章、走って追いかけて腕をつかむ', want: 'END-G2', from: 'A9', picks: { Q7a: 'kyuko', A9: 'danger' } },
@@ -112,9 +116,9 @@ const ROUTES = [
   { name: 'もしも 鳴りやまない鐘、もう一度やり直す', want: 'END-Y2', from: 'AY1', picks: { A2b: 'go:YL-1', AY1: 'opt:1' }, seen: ['END-G', 'END-G2', 'END-L1', 'END-L2'], short: true },
   { name: 'もしも 鳴りやまない鐘、鐘の槌をつかむ', want: 'END-Y3', from: 'AY1', picks: { A2b: 'go:YL-1', AY1: 'opt:2' }, seen: ['END-G', 'END-G2', 'END-L1', 'END-L2'], short: true },
   { name: '銀のしおりが無いと A2b に④は出ない', want: 'END-X4', from: 'A2b', picks: { A2b: 'danger' }, seen: ['END-G'], noOpt: { A2b: 'YL-1' }, short: true },
-  // r1126-115 追記33 ワトソンくんの道「記録係の聖夜」(真グッドのあと・第2章 A2 に⑤。読み物・どちらも全滅)
-  { name: 'もしも 記録係の聖夜、ソラシドが画面の前に座る', want: 'END-Z1', from: 'A2', picks: { A2: 'go:WZ-1', AWZ1: 'opt:0' }, seen: ['END-G'] },
-  { name: 'もしも 記録係の聖夜、きゅうこが吹雪へ走る', want: 'END-Z2', from: 'AWZ1', picks: { A2: 'go:WZ-1', AWZ1: 'opt:1' }, seen: ['END-G'], short: true },
+  // r1126-115 追記33 ワトソンくんの道「十二の灯り」(真グッドのあと・第2章 A2 に⑤。読み物・どちらも全滅)
+  { name: 'もしも 十二の灯り(ワトソンくん)、ソラシドが画面の前に座る', want: 'END-Z1', from: 'A2', picks: { A2: 'go:WZ-1', AWZ1: 'opt:0' }, seen: ['END-G'] },
+  { name: 'もしも 十二の灯り(ワトソンくん)、きゅうこが吹雪へ走る', want: 'END-Z2', from: 'AWZ1', picks: { A2: 'go:WZ-1', AWZ1: 'opt:1' }, seen: ['END-G'], short: true },
   { name: '真グッドの前は A2 に⑤は出ない', want: 'END-X1', from: 'A2', picks: { A2: 'danger' }, noOpt: { A2: 'WZ-1' }, short: true },
   // r1126-108 第4弾 もしもの道(真グッドのあとだけ・金の選択肢)。I3 は I1・I2 を両方見たあとだけ A2b に出る。I2 は過去編(C12-1)から読む
   { name: 'もしも 白瀬のそばを離れない', want: 'END-I1', from: 'A5i', picks: { A5i: 'go:IF1-1' }, seen: ['END-G'] },
