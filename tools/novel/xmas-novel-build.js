@@ -274,7 +274,8 @@ const parseRoutes = (note, where) => {
   return route;
 };
 const notes = (where, msg) => note(where, msg);
-const NOSCORE = /2回目|推理の問い⑦|数えない/;
+// 1回目の推理の3段目・4段目(手口・決め手・r1126-115 追記37)は成績に数えない(今までの「一発で当てた数」と保存の first の意味を変えない)
+const NOSCORE = /2回目|推理の問い⑦|数えない|3段目|4段目/;
 const parseQuestion = (id, raw) => {
   const text = stripMd(raw);
   let segs = text.split(/\s+\/\s+/);
