@@ -11,6 +11,7 @@
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-062   足した選択肢とエンド(r1126-062)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-077   眠りのドラ(r1126-077)のルートを縦と横で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-108   分かれ道とエンド 第1弾(r1126-108)の組を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115de 主役の探偵 えるびん(r1126-115 追記19)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115j  第1章 A1 のほかの助手の道(r1126-115 追記16)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115-15  立ち絵の当て直し(r1126-115 追記15)の組を縦で撮る(前と後を並べる用)
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115-15g 黒羽・白瀬の寄り・ふだん・引き(r1126-115 追記15)を縦で撮る
@@ -263,6 +264,21 @@ const SHOTS_115PE = [
   { name: '75-camera', row: 'PE-Y-6', side: 1, endings: ['END-G'], label: 'PE-Y 差し出したカメラ(もしも)' },
   { name: '76-out', row: 'OUT-PE-4', side: 2, endings: ['END-G'], label: 'OUT-PE 画面の前で' },
 ];
+// r1126-115 追記19 主役の探偵 えるびん(DE-erubin.md)
+const SHOTS_115DE = [
+  { name: '81-c7e', row: 'DE-7-1-14', side: 1, label: 'あつ派 第7章の版 C7-1e えるびんの引っかかり' },
+  { name: '82-ade1', row: 'ADE1', side: 2, label: 'ソラシド派 C7-1e の最後の選択' },
+  { name: '83-c8e', row: 'DE-8-1-17', side: 2, label: 'ソラシド派 第8章の版 決め台詞「……やっと、ピントが合った」' },
+  { name: '84-ade2', row: 'ADE2', side: 1, label: 'はしごの下の選択' },
+  { name: '85-c9e', row: 'DE-9-2-7', side: 1, label: '終章の版 窓に映る雪' },
+  { name: '86-end', row: 'DE1-18', side: 2, label: 'END-DE1 ピントが合う' },
+  { name: '87-out', row: 'OUT-DE1-2', side: 1, label: 'OUT-DE1 画面の前で' },
+  { name: '88-de2', row: 'DE2-7', side: 1, label: 'END-DE2 空いた椅子' },
+  { name: '89-adx20', row: 'ADX20', side: 2, label: 'M2 第3章 C3-5 の最後 見回りの組' },
+  { name: '90-m4', row: 'DE-6-M4-7', side: 1, label: 'M4 ベッドの横で「俺に、推理させて」' },
+  { name: '91-m5', row: 'DE-7-M5-2', side: 2, label: 'M5 いちばん後ろの席から手が挙がる' },
+  { name: '92-x18', row: 'DE-6-X18-6', side: 1, label: 'END-X18 の場面 鏡の奥の影' },
+];
 // r1126-115 視点の編 ききの編
 const SHOTS_115PK = [
   { name: '71-apk0', row: 'APK0', side: 1, endings: ['END-G'], label: '真グッドのあと 第5章 C5-1 の最後に出る新しい選択(✦)' },
@@ -437,7 +453,7 @@ const SHOTS_115BM = [
   { name: 'b07-clock', row: '0-41z[end_G=1]', side: 0, endings: ['END-G'], label: '序章 真エンドのあとだけの一行(振り子の音)' },
   { name: 'b08-hum', row: '1-1-10z[end_G=1]', side: 1, endings: ['END-G'], label: '第1章 真エンドのあとだけ(きゅうこの鼻歌・寄り)' },
 ];
-const LIST_ALL = process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
+const LIST_ALL = process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115de') ? SHOTS_115DE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
 
 //  --only <語>: 名前にその語を含む物だけ撮る(例: --only kuroba)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
