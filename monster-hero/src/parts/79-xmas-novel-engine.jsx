@@ -106,6 +106,8 @@ const xmasNovelValueOf = (k, ctx) => {
   if (/^rd_[A-Za-z0-9_]+$/.test(k)) { const sc = `${k.slice(3).replace(/_/g, '-')}:`; return Array.isArray(ctx.read) && ctx.read.some((m) => typeof m === 'string' && m.startsWith(sc)) ? 1 : 0; }
   // acc_kiki … いちばんあとの「人を選ぶ」推理で、その人を選んでいれば 1(台詞の {犯人にした人} と同じ人。END-B で消えた人が後で話さないように・r1129 通し点検)
   if (/^acc_[a-z]+$/.test(k)) return ctx.acc === k.slice(4) ? 1 : 0;
+  // cl_ねじ巻きの鼻歌 … いまの読み進めの手がかり帳に、その名前の手がかりがあれば 1(拾い損ねた手がかりで解決の台詞が言い切らないように・r1129 通し点検)
+  if (/^cl_./.test(k)) return Array.isArray(ctx.clues) && ctx.clues.some((c) => c && c.n === k.slice(3)) ? 1 : 0;
   const v = ctx.flags ? ctx.flags[k] : undefined;
   return Number.isFinite(v) ? v : 0;
 };
