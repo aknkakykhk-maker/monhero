@@ -2145,6 +2145,13 @@ const RHYTHM_INPUT_AGE_STALL_SHARE=.6;
 const rhythmInputAgeCapMs=()=>rhythmTouchFixOn('inputAgeCap')?RHYTHM_INPUT_AGE_CAP_WIDE_MS:RHYTHM_INPUT_AGE_MAX_MS;
 // 【2026-10-08】直前の rhythmInputAgeMs が覚えた「本当の遅れ」を、同じ入力の inputStarts が1回だけ受け取る(上の rhythmSetMatchNow と組で使う)
 let rhythmInputMatchAgeHint=null;
+// 【2026-11-29・r1117-002】直前の合図の「合図の時刻から見た遅れ」(戻した長さとは別)。入力の記録(inputLog)に「合図の時刻まで戻したら、あと何ms 古かったか」を残すためだけに使う。判定には使わない
+let rhythmInputRawAgeLast=null;
+const rhythmInputRawExtraFor=ageMs=>{
+  const last=rhythmInputRawAgeLast,now=typeof performance!=='undefined'&&performance.now?performance.now():0;
+  if(!last||now-last.at>4||!(last.age>0))return 0;
+  return Math.max(0,Math.round(last.age-(Number(ageMs)>0?Number(ageMs):0)));
+};
 const rhythmInputMatchAgeFor=ageMs=>{
   const hint=rhythmInputMatchAgeHint;rhythmInputMatchAgeHint=null;
   if(Number.isFinite(hint)&&hint>(Number(ageMs)||0)){RHYTHM_TIMING_DIAG.matchByAge();return hint;}
@@ -2187,6 +2194,7 @@ const rhythmInputAgeMs=(eventTimeStamp,nowPerfMs)=>{
   const comp=rhythmInputAgeCompMs(eventTimeStamp,nowPerfMs);
   // 診断(2026-11-11): 基準のそろった端末で、戻し切れなかった分(遅れ − 戻した分)を覚える。判定に使う値(comp)は変えない
   const lateAge=Number(nowPerfMs)-Number(eventTimeStamp);
+  rhythmInputRawAgeLast=lateAge>0&&lateAge<5000?{age:lateAge,at:Number(nowPerfMs)}:null;
   RHYTHM_TIMING_DIAG.lateExcess(lateAge>RHYTHM_INPUT_AGE_MAX_MS&&lateAge<2000&&rhythmInputAgeFloorMs<=RHYTHM_INPUT_AGE_BASE_ALIGNED_MS?lateAge-comp:0);
   // 50〜80ms 遅れた入力(いまは合図の時刻まで戻している)。ふだんの遅れだけ戻したとしたら、との差を覚える(数えるだけ・2026-11-14)
   // (2026-11-17 から: 実際に戻した分 − ふだんの遅れ。案B のあとは +10ms 前後になる)
@@ -4099,6 +4107,70 @@ const rhythmTapMissBreakdown=(notes,inputLog)=>{
     for(let i=lo;i<log.length&&log[i][0]<=t+RHYTHM_TAP_MISS_WINDOW_MS;i++){any=true;const x=Number(log[i][1]);
       if(Number.isFinite(from)&&Number.isFinite(x)&&x>=from-RHYTHM_TAP_MISS_NEAR_SUB_LANES&&x<=from+width+RHYTHM_TAP_MISS_NEAR_SUB_LANES){near=true;if(Number(log[i][2])>=0)nearHit=true;}}
     out[near?(nearHit?1:2):any?0:3]++;
+  });
+  return out;
+};
+// 【2026-11-29・r1117-002】交互の抜け候補(上の alt)になった MISS を、さらに3つに分ける。数えるだけ。
+// 11/24〜11/29 の記録(iPhone 5台・35曲)で、alt は iPhone 0.78 / Android 0.13(1000ノーツあたり)と約6倍だった。これが
+//   ①合図が 0.2秒以上遅れて届いていて、合図の時刻まで戻せばノーツに合う(=遅れて届いた合図の時刻が本当。ゲームの中で拾える)のか、
+//   ②合図が1つも届いていない(ゲームでは拾えない)のか、を分ける。これまで「遅れて届いた合図の時刻は当てにならない」と確かめたのは、取れた単押しだけだった
+//   inputLog の4つ目 … その入力の合図の時刻まで戻したら、判定に使った時刻よりあと何ms 古かったか(0 以上)
+//   返す並び [lateTrue, lateOther, never]:
+//     lateTrue  … 同じ位置に、ノーツの 0.2〜0.8秒あとに入力が来ていて、合図の時刻まで戻すとノーツの ±0.1秒に入る
+//     lateOther … 同じ位置に、0.2〜0.8秒あとに何も取れなかった入力(空打ち)は来ていたが、合図の時刻まで戻しても合わない
+//     never     … あとにも来ていない
+const RHYTHM_TAP_MISS_LATE_TO_MS=800,RHYTHM_TAP_MISS_LATE_FIT_MS=100,RHYTHM_TAP_MISS_LATE_MIN_EXTRA_MS=100;
+const rhythmTapMissAltBreakdown=(notes,inputLog)=>{
+  const log=(Array.isArray(inputLog)?inputLog:[]).filter(e=>Array.isArray(e)&&Number.isFinite(e[0])).slice().sort((a,b)=>a[0]-b[0]);
+  const out=[0,0,0];
+  (Array.isArray(notes)?notes:[]).forEach(note=>{
+    if(!note||note.type!=='TAP'||note._rhythmFinalJudgment!=='MISS')return;
+    const t=Number(note.timeMs),from=Number(note.subLane),width=Number(note.subLaneWidth)||1;if(!Number.isFinite(t)||!Number.isFinite(from))return;
+    const nearX=x=>Number.isFinite(x)&&x>=from-RHYTHM_TAP_MISS_NEAR_SUB_LANES&&x<=from+width+RHYTHM_TAP_MISS_NEAR_SUB_LANES;
+    let lo=0,hi=log.length;while(lo<hi){const m=(lo+hi)>>1;if(log[m][0]<t-RHYTHM_TAP_MISS_WINDOW_MS)lo=m+1;else hi=m;}
+    let any=false,near=false,i=lo;
+    for(;i<log.length&&log[i][0]<=t+RHYTHM_TAP_MISS_WINDOW_MS;i++){any=true;if(nearX(Number(log[i][1])))near=true;}
+    if(near||!any)return;   // 交互の抜け候補(alt)だけを見る
+    let fit=false,other=false;
+    for(;i<log.length&&log[i][0]<=t+RHYTHM_TAP_MISS_LATE_TO_MS;i++){
+      if(!nearX(Number(log[i][1])))continue;
+      const extra=Number(log[i][3])||0;
+      if(extra>=RHYTHM_TAP_MISS_LATE_MIN_EXTRA_MS&&Math.abs(log[i][0]-extra-t)<=RHYTHM_TAP_MISS_LATE_FIT_MS)fit=true;
+      else if(!(Number(log[i][2])>=0))other=true;
+    }
+    out[fit?0:other?1:2]++;
+  });
+  return out;
+};
+// 【2026-11-29・r1117-002・社長の手がかり「両手で叩くと抜けるが、両手で滑らせる(指を離さない)と抜けない」】
+// 抜けたとき(交互の抜け候補)と、取れたとき(MISS でない単押し)それぞれで、ノーツの時刻の前後に指が離れていたかを数える。数えるだけ。
+// 抜けたときだけ「別の位置で、ちょうど同じ頃に指が離れていた」が多ければ、離す合図と押す合図が重なったときの取りこぼし(iPhone で言われている形)と分かる。
+//   releaseLog … [指を離した曲の時刻, サブレーンの位置] の並び(30-rhythm-play.jsx の inputEnds が足す。指の接触幅からの疑似タップは入れない)
+//   返す形 {alt:[…], hit:[…]}。並びは [別の位置だけ, 同じ位置だけ, 両方, どちらも無い]:
+//     別の位置 … その位置から離れた所で、ノーツの時刻の ±100ms に指が離れた / 同じ位置 … その位置の近くで、ノーツの 200ms 前〜50ms 後に指が離れた(同じ指で叩き直した形)
+const RHYTHM_TAP_REL_OTHER_MS=100,RHYTHM_TAP_REL_SAME_BEFORE_MS=200,RHYTHM_TAP_REL_SAME_AFTER_MS=50;
+const rhythmTapReleaseBreakdown=(notes,inputLog,releaseLog)=>{
+  const sorted=list=>(Array.isArray(list)?list:[]).filter(e=>Array.isArray(e)&&Number.isFinite(e[0])).slice().sort((a,b)=>a[0]-b[0]);
+  const log=sorted(inputLog),rel=sorted(releaseLog),out={alt:[0,0,0,0],hit:[0,0,0,0]};
+  const lower=(list,v)=>{let lo=0,hi=list.length;while(lo<hi){const m=(lo+hi)>>1;if(list[m][0]<v)lo=m+1;else hi=m;}return lo;};
+  (Array.isArray(notes)?notes:[]).forEach(note=>{
+    if(!note||note.type!=='TAP'||!note._rhythmFinalJudgment)return;
+    const t=Number(note.timeMs),from=Number(note.subLane),width=Number(note.subLaneWidth)||1;if(!Number.isFinite(t)||!Number.isFinite(from))return;
+    const nearX=x=>Number.isFinite(x)&&x>=from-RHYTHM_TAP_MISS_NEAR_SUB_LANES&&x<=from+width+RHYTHM_TAP_MISS_NEAR_SUB_LANES;
+    let bucket=out.hit;
+    if(note._rhythmFinalJudgment==='MISS'){
+      let any=false,near=false;
+      for(let i=lower(log,t-RHYTHM_TAP_MISS_WINDOW_MS);i<log.length&&log[i][0]<=t+RHYTHM_TAP_MISS_WINDOW_MS;i++){any=true;if(nearX(Number(log[i][1])))near=true;}
+      if(near||!any)return;   // 交互の抜け候補だけ
+      bucket=out.alt;
+    }
+    let other=false,same=false;
+    for(let i=lower(rel,t-RHYTHM_TAP_REL_SAME_BEFORE_MS);i<rel.length&&rel[i][0]<=t+RHYTHM_TAP_REL_OTHER_MS;i++){
+      const dt=rel[i][0]-t;
+      if(nearX(Number(rel[i][1]))){if(dt>=-RHYTHM_TAP_REL_SAME_BEFORE_MS&&dt<=RHYTHM_TAP_REL_SAME_AFTER_MS)same=true;}
+      else if(Math.abs(dt)<=RHYTHM_TAP_REL_OTHER_MS)other=true;
+    }
+    bucket[other&&same?2:other?0:same?1:3]++;
   });
   return out;
 };
