@@ -43,7 +43,7 @@
 | END-H3 | H3-3 | ledger | mochimaru | 暖炉のそばに置いたスープの器は、空になっていた。宿帳の13行目の「ご出発の時刻」の欄には | 暖炉だんろのそばに置いたスープの器は、空になっていた。宿帳やどちょうの13行目の | [OK](port-END-H3-H3-3.jpg) 20px | [OK](land-END-H3-H3-3.jpg) 21px | [OK](low-END-H3-H3-3.jpg) 21px |
 | JS-6a | JS-6a-7 | memo | thin | 細い字。『カノンと、息子。聖夜に』 | 細い字。 | [OK](port-JS-6a-JS-6a-7.jpg) 20px | [OK](land-JS-6a-JS-6a-7.jpg) 21px | [OK](low-JS-6a-JS-6a-7.jpg) 21px |
 | JS-6b | JS-6b-3 | memo | kyuko | ケースの底には、きゅうこの字で書いた紙が1枚。4人の名前が並んでいた。……書いた子は、そ | ケースの底には、きゅうこの字で書いた紙が1枚。4人の名前が並んでいた。……書いた | [OK](port-JS-6b-JS-6b-3.jpg) 20px | [OK](land-JS-6b-JS-6b-3.jpg) 21px | [OK](low-JS-6b-JS-6b-3.jpg) 21px |
-| GH-0-2 | GH-0-2-6 | memo | kyuko | きゅうこの字だった。『先に行って、待ってるね。鐘は、ちゃんと鳴らしておくから』 | きゅうこの字だった。 | [OK](port-GH-0-2-GH-0-2-6.jpg) 20px | [OK](land-GH-0-2-GH-0-2-6.jpg) 21px | [OK](low-GH-0-2-GH-0-2-6.jpg) 21px |
+| END-G3 | G3-8 | memo | - | きゅうこの字だった。『先に行って、待ってるね。鐘は、ちゃんと鳴らしておくから』 | きゅうこの字だった。 | [OK](port-END-G3-G3-8.jpg) 20px | [OK](land-END-G3-G3-8.jpg) 21px | [OK](low-END-G3-G3-8.jpg) 21px |
 | PK-1 | PK-1-14 | note | kiki | ろうそくが届いたあと、ききは、震える字で書いた。『鐘。時刻、書けず。玄関、誰も通らない』 | ろうそくが届いたあと、ききは、震える字で書いた。 | [OK](port-PK-1-PK-1-14.jpg) 20px | [OK](land-PK-1-PK-1-14.jpg) 21px | [OK](low-PK-1-PK-1-14.jpg) 21px |
 | PK-2 | PK-2-18 | note | kiki | ききは、ノートの端に、小さく書き足した。『裏口。12年前。白瀬さん、泣いていた』 | ききは、ノートの端に、小さく書き足した。 | [OK](port-PK-2-PK-2-18.jpg) 20px | [OK](land-PK-2-PK-2-18.jpg) 21px | [OK](low-PK-2-PK-2-18.jpg) 21px |
 | PK-4 | PK-4-2 | note | kiki | ききは、昼の頁を開いた。『白瀬さん、夜、みんなの前で話す』。自分の字が、急に、知らない人 | ききは、昼の頁を開いた。自分の字が、急に、知らない人の字に見えた | [OK](port-PK-4-PK-4-2.jpg) 20px | [OK](land-PK-4-PK-4-2.jpg) 21px | [OK](low-PK-4-PK-4-2.jpg) 21px |
