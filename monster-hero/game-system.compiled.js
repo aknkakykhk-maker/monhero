@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3380ec8455851038
+// source-sha256: 6135cd2f725b0377
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -65652,6 +65652,63 @@ const raidXmasStoryCandidates = (totals, nowMs) => {
   }
   return out.filter(Boolean);
 };
+const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.2, 1.4, 1.6, 1.8, 2.0]);
+const RAID_XMAS_CHAIN = Object.freeze({
+  perStage: 0.10,
+  max: 15
+});
+const RAID_XMAS_CHAIN_KIND_LABELS = Object.freeze({
+  melee: '近い攻撃',
+  range: '距離の攻撃',
+  unique: '固有技',
+  teaching: 'アシカ'
+});
+const raidXmasChainInitial = () => ({
+  stage: 0,
+  last: null
+});
+const raidXmasIsChainEnemy = enemy => !!enemy && enemy.raidXmas === true && /^a[1-6]$/.test(String(enemy.raidJackTier || ''));
+const raidXmasChainStageOf = chain => {
+  const n = Math.floor(Number(chain && chain.stage) || 0);
+  return Math.min(RAID_XMAS_CHAIN.max, Math.max(0, n));
+};
+const raidXmasBattleTierMult = enemy => {
+  if (!raidXmasIsChainEnemy(enemy)) return 1;
+  const i = Math.min(RAID_XMAS_BATTLE_TIER_MULTS.length, Math.max(1, Number(String(enemy.raidJackTier).slice(1)) || 1)) - 1;
+  return RAID_XMAS_BATTLE_TIER_MULTS[i];
+};
+const raidXmasBattleDamageMult = (enemy, chain) => {
+  if (!raidXmasIsChainEnemy(enemy)) return 1;
+  return raidXmasBattleTierMult(enemy) * (1 + RAID_XMAS_CHAIN.perStage * raidXmasChainStageOf(chain));
+};
+const raidXmasChainStep = (chain, attacks, downed = false) => {
+  let stage = raidXmasChainStageOf(chain);
+  let prev = chain && chain.last && typeof chain.last === 'object' ? chain.last : null;
+  let gained = 0,
+    broke = false;
+  (Array.isArray(attacks) ? attacks : []).forEach(a => {
+    if (!a || !a.monId || !RAID_XMAS_CHAIN_KIND_LABELS[a.kind]) return;
+    const cur = {
+      monId: String(a.monId),
+      kind: a.kind
+    };
+    if (prev) {
+      if (prev.monId === cur.monId && prev.kind === cur.kind) broke = true;else if (prev.monId !== cur.monId && prev.kind !== cur.kind) gained += 1;
+    }
+    prev = cur;
+  });
+  stage = Math.min(RAID_XMAS_CHAIN.max, stage + gained);
+  if (broke) stage = Math.floor(stage / 2);
+  const halvedByDown = downed === true && stage > 0;
+  if (halvedByDown) stage = Math.floor(stage / 2);
+  return {
+    stage,
+    last: prev,
+    gained,
+    broke,
+    halvedByDown
+  };
+};
 const XMAS_BATTLE_BONUS_RATE = 1.5;
 const xmasBattleBonusRateAt = nowMs => raidXmasWindowAt(nowMs) === 'open' ? XMAS_BATTLE_BONUS_RATE : 1;
 const XMAS_STORY_LIST = Object.freeze([['招待状', 'read'], ['雪の音', 'fight'], ['夜中の足音', 'read'], ['開かずの部屋', 'read'], ['窓の外の影', 'fight'], ['柱時計', 'read'], ['十二の鐘', 'read'], ['足あとの先', 'fight'], ['ふたつめの空箱', 'read'], ['見張り番', 'fight'], ['閉じたノート', 'read'], ['ふたりの探偵助手', 'read'], ['鏡の中', 'read'], ['影の行進', 'fight'], ['みんなで眠る夜', 'read'], ['見回りのランタン', 'read'], ['雪の上の砂', 'fight'], ['13の鐘', 'fight'], ['そろう手がかり', 'read'], ['謎は全て解けた!', 'read'], ['おでじゃない', 'read'], ['そろいすぎた手がかり', 'read'], ['最後の手がかり', 'fight'], ['真実はいつもひとつ!', 'read'], ['やり直しのクリスマス会', 'read']]);
@@ -94513,7 +94570,8 @@ function BattleScreen({
   enemyDefeating,
   unifiedSpecialDefense,
   useEmergency,
-  wave
+  wave,
+  raidXmasChain = null
 }) {
   const [buffDetail, setBuffDetail] = useState(false);
   const battleBuffChips = () => {
@@ -95622,7 +95680,38 @@ function BattleScreen({
     className: "min-w-0 flex-1 truncate text-right text-slate-300"
   }, raidGrowth.nextLevelUpTurn ? `次の技強化 ${raidGrowth.nextLevelUpTurn}ターン目` : '技強化は出そろった'), React.createElement("span", {
     className: "shrink-0 text-slate-400"
-  }, "詳細›"))), raidGrowth && raidGrowthBanner && React.createElement("div", {
+  }, "詳細›")), raidXmasChain && React.createElement("div", {
+    key: `raid-xmas-chain-${raidXmasChain.pulse || 0}`,
+    "data-raid-xmas-chain": raidXmasChain.stage,
+    "data-raid-xmas-chain-anim": raidXmasChain.pulse > 0 && raidXmasChain.dir ? raidXmasChain.dir : undefined,
+    "aria-label": `連携 ${raidXmasChain.stage}段。与えるダメージ ${raidXmasChain.mult.toFixed(2)}倍`,
+    className: `relative mt-1 flex w-full min-w-0 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-md border px-1.5 max-[359px]:px-1 py-0.5 text-[9px] max-[359px]:text-[8px] font-black leading-tight not-italic normal-case tracking-normal ${raidXmasChain.stage >= raidXmasChain.max ? 'border-amber-300/70 bg-amber-950/60 text-amber-50' : raidXmasChain.stage > 0 ? 'border-sky-300/60 bg-sky-950/60 text-sky-50' : 'border-white/15 bg-slate-950/50 text-slate-200'}`
+  }, React.createElement("span", {
+    "aria-hidden": "true",
+    "data-raid-xmas-chain-glow": true,
+    className: "pointer-events-none absolute inset-0 opacity-0",
+    style: {
+      background: 'linear-gradient(90deg,rgba(56,189,248,0),rgba(125,211,252,.55),rgba(56,189,248,0))'
+    }
+  }), React.createElement("span", {
+    className: "relative shrink-0 text-sky-300"
+  }, "🔗 連携"), React.createElement("span", {
+    className: "relative shrink-0"
+  }, React.createElement("b", {
+    className: raidXmasChain.stage >= raidXmasChain.max ? 'text-amber-200' : 'text-sky-100'
+  }, raidXmasChain.stage), "/", raidXmasChain.max, "段"), React.createElement("span", {
+    className: "relative flex shrink-0 items-center gap-px",
+    "aria-hidden": "true"
+  }, Array.from({
+    length: raidXmasChain.max
+  }, (_, i) => React.createElement("i", {
+    key: i,
+    className: `block h-1.5 w-[3px] rounded-sm ${i < raidXmasChain.stage ? raidXmasChain.stage >= raidXmasChain.max ? 'bg-amber-300' : 'bg-sky-300' : 'bg-white/15'}`
+  }))), React.createElement("span", {
+    className: "relative shrink-0 text-amber-200"
+  }, "与ダメ ×", raidXmasChain.mult.toFixed(2)), React.createElement("span", {
+    className: "relative min-w-0 flex-1 truncate text-right text-slate-300"
+  }, "違う味方・違う技でつなぐ"))), raidGrowth && raidGrowthBanner && React.createElement("div", {
     key: raidGrowthBanner.key,
     "data-raid-growth-banner": true,
     "data-battle-float": true,
@@ -114228,7 +114317,17 @@ const RaidJackDebugScreen = ({
         pumpkin: true
       }) : onStartBattle(fightKind, fightTier - 1)) === false) say('編成できるモンスターがいません');
     }
-  }, "この条件でジャックと戦う")), React.createElement("section", {
+  }, "この条件でジャックと戦う"), fightKind === 'a' && React.createElement("button", {
+    "data-raid-xmas-fight-start": true,
+    className: `${btn} mt-1 w-full border-rose-400/60 bg-rose-950/40`,
+    onClick: () => {
+      const pk = fightTier === RAID_XMAS_A_TIERS.length + 1;
+      if (onStartBattle) onStartBattle('a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, {
+        ev: 'xmas',
+        pumpkin: pk
+      });
+    }
+  }, "🎅 黒いサンタの段階", Math.min(fightTier, RAID_XMAS_A_TIERS.length), "で戦う", fightTier === RAID_XMAS_A_TIERS.length + 1 ? '(倒したあとのサンタ)' : '')), React.createElement("section", {
     className: "space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3"
   }, React.createElement("div", {
     className: "text-[11px] font-black text-amber-200"
@@ -292427,6 +292526,11 @@ function MonsterHeroGame() {
   const raidXmasClaimingRef = useRef(false);
   const raidXmasLastClaimRef = useRef(0);
   const raidJackLastClaimRef = useRef(0);
+  const [raidXmasChain, setRaidXmasChain] = useState(() => ({
+    ...raidXmasChainInitial(),
+    pulse: 0,
+    change: null
+  }));
   const raidJackDamageRef = useRef(0);
   const tacticsRaidPresentLevel = turn => Math.max(0, Math.floor((Number(turn) || 0) / 2));
   const raidExDefOf = monId => {
@@ -305764,7 +305868,7 @@ function MonsterHeroGame() {
     const soulAttack = attackBoostProfile(mon?.masuId ? getMasuMon(mon.masuId) : null, card, slotIdx, uniqueBoostCtxFor(mon, slotIdx, attackStartDist));
     const totalBuffMult = traitMult * cookieEffectNow().dmgMult * blackNoteEffectAt(slotIdx, mon?.id).dmgMult * kyubiAttackAt(slotIdx, mon?.id, card).dmgMult * orihimeDmgMultAt(slotIdx) * bowAtkMultAt(slotIdx) * tacticsExMultiBuffNow(slotIdx).dmg * (card.type === 'unique' ? tacticsExPandoraDevilNow(slotIdx, false).dmg : 1) * getTurnBuff('atkMult', 1.0) * tacticsSlotAtkMult(slotIdx) * (1.0 + getPermaBuff('atkPct') + getPermaBuff('muaAtkPct') + additionalOryo) * distBonusMult * soulAttack.damageMultiplier;
     const attackerAtk = (isTacticsMode(runMode) && tacticsUnitsRef.current[slotIdx] ? Math.max(0, normalizeTacticsUnit(tacticsBattleUnit(slotIdx)).atk) : atk) * trickStartAtkMult(trickStartStacksAt(slotIdx)) * fateAtkMult(livePermaBuff('fateStacks', null), slotIdx);
-    let finalDmg = Math.floor(attackerAtk * distMult * baseDmgMult * (Number(skillDmgMult) > 0 ? Number(skillDmgMult) : 1) * totalBuffMult * (1.0 + getWaveBuff('enemyTakenDmgBonus') + fateWheelEnemyTakenBonus(fateWheelRef.current) + tacticsExPsychoLockNow().enemyTakenBonus + additionalDmgMod + dreamPainTakenBonus(dreamPainRef.current)));
+    let finalDmg = Math.floor(attackerAtk * distMult * baseDmgMult * (Number(skillDmgMult) > 0 ? Number(skillDmgMult) : 1) * totalBuffMult * (1.0 + getWaveBuff('enemyTakenDmgBonus') + fateWheelEnemyTakenBonus(fateWheelRef.current) + tacticsExPsychoLockNow().enemyTakenBonus + additionalDmgMod + dreamPainTakenBonus(dreamPainRef.current)) * raidXmasBattleDamageMult(enemy, raidXmasChain));
     if (isSecondOrLaterAtk) finalDmg = Math.floor(finalDmg * 0.5);
     const specialRuleDifficulty = specialRuleDifficultyForRun(runMode, difficulty, extremeRunRef.current, extremeDifficulty);
     const elapsedTotalTurns = totalTurnCount + Math.max(0, turnCount - 1);
@@ -305776,7 +305880,7 @@ function MonsterHeroGame() {
       distanceBrokenDmg = applyUltimateDistanceBreak(turnPressedDmg, slotIdx, ultimateDistanceBreakLevels, specialRuleDifficulty, card.type);
     }
     return applyExtremeIntegerRule(distanceBrokenDmg, specialRuleDifficulty, 'damageDealt');
-  }, [enemyDist, mainHero, atk, turnBuffs, permaBuffs, waveBuffs, distDmgBonus, distAptPct, ultimateDistanceBreakLevels, totalTurnCount, turnCount, wave, runMode, difficulty, extremeDifficulty, enemy, enemyIntent]);
+  }, [enemyDist, mainHero, atk, turnBuffs, permaBuffs, waveBuffs, distDmgBonus, distAptPct, ultimateDistanceBreakLevels, totalTurnCount, turnCount, wave, runMode, difficulty, extremeDifficulty, enemy, enemyIntent, raidXmasChain]);
   const getAttackPredictedDmg = useCallback((card, mon, baseDmg, additionalGlobalCombo = 0, slotIdx = null, halved = false) => {
     if (baseDmg <= 0) return 0;
     const soulAttack = attackBoostProfile(mon?.masuId ? getMasuMon(mon.masuId) : null, card, null);
@@ -306723,6 +306827,7 @@ function MonsterHeroGame() {
         finishRaidJack('turns');
         return;
       }
+      if (raidJackRunRef.current.ev === 'xmas' && raidJackRunRef.current.kind === 'a' && nextTurn !== turnCount) advanceRaidXmasChain();
       if (raidJackRunRef.current.kind === 'a' && nextTurn >= 2 && nextTurn !== turnCount) raidJackTurnGrowth(nextTurn);
       if (raidJackRunRef.current.kind === 'a' && RAID_JACK_LEVEL_UP_TURNS.includes(nextTurn) && nextTurn !== turnCount) raidJackLevelUp(nextTurn);
     } else if (nextTurn > 20) {
@@ -307374,6 +307479,20 @@ function MonsterHeroGame() {
       if (!payable) return;
     }
     setIsBusy(true);
+    if (raidJackRunRef.current && raidJackRunRef.current.ev === 'xmas' && raidJackRunRef.current.kind === 'a') {
+      const run = raidJackRunRef.current;
+      const turnAttacks = usedCardEntries.filter(entry => isAttackCard(entry.card)).map(entry => {
+        const idx = entry.slotIdx != null ? entry.slotIdx : defaultSlot;
+        const mon = (isTacticsMode(runMode) ? tacticsUnitsRef.current[idx] : null) || slots[idx];
+        const c = entry.card;
+        return {
+          monId: mon?.id || null,
+          kind: isAssistCard(c) ? 'teaching' : c.type === 'unique' ? 'unique' : c.type === 'range_atk' ? 'range' : 'melee'
+        };
+      });
+      run.chainAttacks = [...(Array.isArray(run.chainAttacks) ? run.chainAttacks : []), ...turnAttacks];
+      if (!Array.isArray(run.chainDownedBefore)) run.chainDownedBefore = (tacticsUnitsRef.current || []).map(u => !!(u && normalizeTacticsUnit(u).downed));
+    }
     if (tacticsHateOnFor(runMode)) {
       const usesBySlot = {};
       usedCardEntries.forEach(entry => {
@@ -309920,6 +310039,11 @@ function MonsterHeroGame() {
       pumpkin: !isB && req.pumpkin === true
     };
     raidJackDamageRef.current = 0;
+    setRaidXmasChain({
+      ...raidXmasChainInitial(),
+      pulse: 0,
+      change: null
+    });
     setRaidJackResult(null);
     speciesChallengeBattleRunRef.current = null;
     battleScenarioRef.current = null;
@@ -309975,6 +310099,39 @@ function MonsterHeroGame() {
     setRaidJackStartRequest(null);
     startRaidJackBattle(req);
   }, [raidJackStartRequest, runMode]);
+  const advanceRaidXmasChain = () => {
+    const run = raidJackRunRef.current;
+    if (!run || run.ev !== 'xmas' || run.kind !== 'a') return;
+    const before = Array.isArray(run.chainDownedBefore) ? run.chainDownedBefore : [];
+    const downed = (tacticsUnitsRef.current || []).some((u, i) => !!(u && normalizeTacticsUnit(u).downed) && !before[i]);
+    const attacks = Array.isArray(run.chainAttacks) ? run.chainAttacks : [];
+    run.chainAttacks = [];
+    run.chainDownedBefore = null;
+    const prev = raidXmasChain;
+    const was = raidXmasChainStageOf(prev);
+    const step = raidXmasChainStep(prev, attacks, downed);
+    const dir = step.stage > was ? 'up' : step.stage < was ? 'down' : null;
+    run.chainMax = Math.max(run.chainMax || 0, step.stage);
+    setRaidXmasChain({
+      stage: step.stage,
+      last: step.last,
+      pulse: dir ? (Number(prev.pulse) || 0) + 1 : Number(prev.pulse) || 0,
+      change: dir ? {
+        dir,
+        from: was,
+        to: step.stage,
+        broke: step.broke,
+        down: step.halvedByDown
+      } : prev.change || null
+    });
+    if (dir === 'up') {
+      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1 + RAID_XMAS_CHAIN.perStage * step.stage).toFixed(1)}`, 'up');
+      addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
+    } else if (dir === 'down') {
+      pushBattleLog(`連携が途切れた…(${step.broke ? '同じ技を続けた' : '味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');
+      addPopup(`連携 ${step.stage}段に…`, 'ally', 'text-slate-300 font-black text-xl');
+    }
+  };
   const raidJackTurnGrowth = turn => {
     const before = tacticsUnitsRef.current || [];
     const grown = before.map(unit => {
@@ -320555,14 +320712,18 @@ function MonsterHeroGame() {
         setRunMode(mode);
         setDifficulty('Normal');
         setExtremeRun(false);
+        const xmasFight = !isB && !!opts && opts.ev === 'xmas';
         setRaidJackStartRequest({
           mode,
           kind,
           tierIndex,
           party: list.slice(0, 1 + RAID_JACK_ALLY_MAX),
           teachingIds,
-          eventId: RAID_JACK_DEBUG_EVENT_ID,
-          pumpkin: !isB && opts && opts.pumpkin === true
+          eventId: xmasFight ? RAID_XMAS_EVENT.debugId : RAID_JACK_DEBUG_EVENT_ID,
+          pumpkin: !isB && opts && opts.pumpkin === true,
+          ...(xmasFight ? {
+            ev: 'xmas'
+          } : {})
         });
         return true;
       }
@@ -324718,6 +324879,14 @@ function MonsterHeroGame() {
       fateWheelView: fateWheelView,
       enemyConfuseTurns: enemyConfuseTurns,
       luckBanners: luckBanners,
+      raidXmasChain: raidXmasIsChainEnemy(enemy) ? {
+        stage: raidXmasChainStageOf(raidXmasChain),
+        max: RAID_XMAS_CHAIN.max,
+        mult: raidXmasBattleDamageMult(enemy, raidXmasChain),
+        tierMult: raidXmasBattleTierMult(enemy),
+        pulse: raidXmasChain.pulse || 0,
+        dir: raidXmasChain.change?.dir || null
+      } : null,
       tacticsExTurnUsed: tacticsExTurnUsed,
       passTacticsTurn: passTacticsTurn,
       tacticsHate: tacticsHate,
@@ -332096,6 +332265,14 @@ const createAnimationStyle = () => {
     [data-enemy-motion="jack"] { --em-c: 251,146,60; }
     [data-enemy-motion="pumpkin"] { --em-c: 253,186,116; }
     [data-enemy-motion="santa"] { --em-c: 239,68,68; }
+    /* 黒いサンタのレイドバトルの連携の札(r1129 レイド 追記3)。段が上がると跳ねて光り、下がると揺れる。動くのは transform / opacity だけ */
+    @keyframes raidXmasChainUp { 0% { transform: scale(1); } 30% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    @keyframes raidXmasChainGlow { 0% { opacity: .95; } 100% { opacity: 0; } }
+    @keyframes raidXmasChainDown { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+    [data-raid-xmas-chain-anim="up"] { animation: raidXmasChainUp .5s ease-out; }
+    [data-raid-xmas-chain-anim="up"] > [data-raid-xmas-chain-glow] { animation: raidXmasChainGlow .9s ease-out forwards; }
+    [data-raid-xmas-chain-anim="down"] { animation: raidXmasChainDown .4s ease-in-out; }
+    @media (prefers-reduced-motion: reduce) { [data-raid-xmas-chain-anim] { animation: none !important; } [data-raid-xmas-chain-anim] > [data-raid-xmas-chain-glow] { animation: none !important; opacity: 0; } }
     /* ジャックのオーラ(段階1〜5でどんどん派手に)。色: 橙 → 金橙 → 紫 → 赤 → 虹金。動くのは transform / opacity だけ */
     [data-jack-aura-el] { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
     [data-jack-aura-el] > i { position: absolute; inset: 10% 8% 6%; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
