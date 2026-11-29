@@ -8,7 +8,7 @@ const CASE = opt('--case'), TYPE = opt('--type'), STRAT = opt('--strat'), P = +o
 const D = +opt('--d', 1), FITON = opt('--fit', '0') === '1';
 const lab = makeLab(); const { SUC } = lab;
 const fitOf = (sp) => K.slice().sort((x, y) => (SUC.aptMult(sp, y) - SUC.aptMult(sp, x)) || (K.indexOf(x) - K.indexOf(y))).slice(0, 3);
-const counted = (m, k, fit) => { const v = m.stats[k]; if (v <= 999) return v; return 999 + (v - 999) * (FITON ? (fit.includes(k) ? 1 : 0) : 1) * Math.pow(D, m.uses || 0); };
+const counted = (m, k, fit) => { const v = m.stats[k]; if (v <= 999) return v; return 999 + (v - 999) * (FITON ? (fit.includes(k) ? 1 : 0) : 1) * Math.pow(D, m.uses || 0) * (process.env.SAMESP0 && m.species === globalThis.__SP ? 0 : 1); };
 const fd = fs.openSync(OUT, 'w');
 let box = lab.teamOf('real-S').map((m) => ({ ...m, uses: 0, power: 14500, id: 'seed' + Math.random() }));
 const MONO = lab.species[(P * 7) % lab.species.length];
