@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ae2fde7dcae5f1f1
+// source-sha256: b46c41301d962e08
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -200153,7 +200153,7 @@ function AssistantMasmonRanchBand() {
     onClick: () => assistantMasmonRanchOpen(open[0]),
     "data-amgr-band-open": true,
     className: "mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95"
-  }, "🎫 助手のマスモンにチケットを使う(あと", open.length, "人)") : React.createElement("p", {
+  }, "🎫 助手マスモンにチケットを使う(あと", open.length, "人)") : React.createElement("p", {
     className: "mt-1 text-[11px] font-bold text-slate-300"
   }, "この時間帯はみんなに使いました")), React.createElement(AssistantMasmonRanchHost, null));
 }
