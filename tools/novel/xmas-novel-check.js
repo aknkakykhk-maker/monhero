@@ -82,6 +82,8 @@ const walk = (cur0, depth, log) => {
       opts.forEach((o) => {
         const sc = o.to ? S.scenes.find((x) => x.id === o.to) : null;
         if (sc && sc.chapter === 'END') { const key = `${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
+        // 主役の探偵が入れ替わる枝(f_DET を書く選択肢・r1126-115 追記19 の途中の分かれ道)も、同じ選択・同じ派で一度たどれば十分(その先は版の場面の1本道。3人分の枝で道が上限を超えるため)
+        if (JSON.stringify(o.set || '').includes('f_DET') && !/^A1$/.test(row.id)) { const key = `det|${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
         tries.push([o.i]);
       });
     } else {
