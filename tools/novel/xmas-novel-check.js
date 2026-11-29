@@ -179,6 +179,15 @@ let eh = E.xmasNovelNormalize({ endAt: { 'END-G': 'x', 'END-B': '2026-12-01T00:0
 if (eh.endAt['END-G'] || !eh.endAt['END-B'] || eh.endAt.bad) fail('正規化: エンドヒストリーの日時が直らない');
 eh = E.xmasNovelRecordEnding(eh, 'END-B', '2026-12-09T00:00:00Z');
 if (eh.endAt['END-B'] !== '2026-12-01T00:00:00Z' || eh.endings.length !== 1) fail('エンドヒストリー: 2回目に見た日時で上書きした');
+// 見たエンディングが 50 個で切れていた(エンドが57個に増えた)。上限で落とさない・はじめて見た日時が残っている物は戻す
+{
+  const ids = Array.from({ length: 70 }, (_, i) => `END-Z${i + 1}`);
+  const big = E.xmasNovelNormalize({ endings: ids }, null);
+  if (big.endings.length !== 70) fail(`正規化: 見たエンディングが ${big.endings.length} 個に切れた(70 個のはず)`);
+  const cut = E.xmasNovelNormalize({ endings: ids.slice(20), endAt: Object.fromEntries(ids.map((e) => [e, '2026-12-01T00:00:00Z'])) }, null);
+  if (cut.endings.length !== 70) fail(`正規化: 日時の残っている見たエンディングが戻らない(${cut.endings.length} 個)`);
+  if (E.xmasNovelNormalize(cut, null).endings.length !== 70) fail('正規化: 2回通すと数が変わる');
+}
 // 遊べる期間(11/28 10:00〜12/31 3:59・r1126-063)
 const at = (iso) => E.xmasNovelPlayableAt(Date.parse(iso));
 if (at('2026-11-28T09:59:00+09:00') || !at('2026-11-28T10:00:00+09:00') || !at('2026-12-31T03:59:00+09:00') || at('2026-12-31T04:00:00+09:00')) fail('遊べる期間の境目がちがう');
