@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: fe1554300d435e14
+// generated-sha256: 39b49fb77fb8fb42
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -82929,10 +82929,14 @@ function AssistantLifeHomeFacesV2({ metIds }) {
         if (!el || !el.offsetParent) continue;
         const r = rectOf(el);
         o[k] = { x: r.left, y: r.top, w: r.width, h: r.height, right: r.left + r.width / 2 > vw / 2 };
+        // 下の段の丸いボタン(絵が丸く、札の左右があいている)は、顔を絵の横の空きへ出すので、絵の位置も測る(2026-11-29 社長「下のボタンは小さいから右とか左があいてる」)
+        const pic = el.closest('.mh-home-dock-bottom') ? el.querySelector('.mh-home-dock-pic') : null;
+        if (pic) { const pr = rectOf(pic); o[k].p = { left: pr.left, right: pr.left + pr.width, top: pr.top, h: pr.height }; }
       }
       // フレンドの帯の置き場所用に、ドック全体の上端も測る(帯はドックの上に出す)
       const dk = document.querySelector('.mh-home-dock');
       if (dk && dk.offsetParent) o.__dockTop = rectOf(dk).top;
+      o.__vw = vw;
       setRects(prev => (JSON.stringify(prev) === JSON.stringify(o) ? prev : o));
     };
     measure();
@@ -82969,6 +82973,38 @@ function AssistantLifeHomeFacesV2({ metIds }) {
       // 2026-11-27 台帳 r1126-073(HOME の作り直し・すぐできる直し3): HOME では顔を並べず、入口の右上の内側に赤い点1つだけを出す
       //   (顔は助手ライフの中で見せる)。押すと今までどおり助手ライフを開く。顔の印(data-assistant-life-home-face)は見えない形で残す
       void step;
+      // 下の段(丸いボタン): 顔を絵の横の空きへ縦に重ねて出す。絵と名前にはかけない。右があいていれば右、なければ左
+      // 絵の左右の空き(となりの絵・画面の端までの半分ずつ。となりと取り合わない)の広いほうへ、入る大きさで出す。顔が13px も入らないときだけ従来の右上(絵に重なる形)
+      const sp = r.p && (() => {
+        const gap = 2, vwm = (rects.__vw || 9999) - 3;
+        const pics = Object.entries(rects).filter(([k2, x]) => x && x.p && x !== r).map(([k2, x]) => ({ ...x.p, has: !!by[k2] }));
+        const nextQ = pics.filter(q => q.left >= r.p.right - 1).sort((m, n) => m.left - n.left)[0];
+        const prevQ = pics.filter(q => q.right <= r.p.left + 1).sort((m, n) => n.right - m.right)[0];
+        // となりに顔が出ないときは、あいだの空きを全部使える(となりも顔を出すときは半分ずつ)
+        const rightRoom = (nextQ ? (nextQ.left - r.p.right) / (nextQ.has ? 2 : 1) : vwm - r.p.right) - gap;
+        const leftRoom = (prevQ ? (r.p.left - prevQ.right) / (prevQ.has ? 2 : 1) : r.p.left - 3) - gap;
+        const side = rightRoom >= leftRoom ? 'right' : 'left';
+        const room = Math.floor(Math.max(rightRoom, leftRoom));
+        // 空きが13pxに満たない狭い画面(320幅・横・タブレット)は、顔16pxを絵のふちに6pxだけかけて出す(絵の上に載せる形はやめる)
+        return room >= 13 ? { ...r.p, gap, side, size: Math.min(20, room) } : { ...r.p, gap: -6, side, size: 16 };
+      })();
+      if (sp) {
+        const gap = sp.gap, sfs = sp.size, sstep = Math.round(sfs * 0.65);
+        const toRight = sp.side === 'right';
+        const sShown = list.length <= 3 ? list : list.slice(0, 2);
+        const sExtra = list.length - sShown.length;
+        const sNames = list.map(id => { const who = assistantById(id); return who ? who.name : id; }).join('・');
+        const sLeft = toRight ? sp.right + gap : sp.left - gap - sfs;
+        return (
+          <div key={f} data-assistant-life-home-faces={f} data-assistant-life-home-faces-ids={list.join(',')} data-assistant-life-home-faces-side={toRight ? 'right' : 'left'} className="pointer-events-none fixed" style={{ zIndex: 40, left: sLeft, top: sp.top, width: sfs }}>
+            <span role="img" data-assistant-life-home-badge={f} aria-label={`${sNames}がいます`} className="pointer-events-none flex flex-col items-center">
+              <span data-assistant-life-home-dot data-assistant-life-home-dot-who={sShown[0]} data-assistant-life-home-dot-count={list.length} aria-hidden="true" className="flex flex-col items-center">
+                {sShown.map((id, i) => { const who = assistantById(id); if (!who) return null; return <span key={id} data-assistant-life-home-dot-face={id} className="block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900" style={{ width: sfs, height: sfs, marginTop: i ? sstep - sfs : 0 }}><AssistantFace who={who} size={sfs - 4} accent={who.accent}/></span>; })}
+                {sExtra > 0 && <span data-assistant-life-home-dot-extra={sExtra} className="shrink-0 rounded-full bg-slate-100 text-center font-black text-slate-900" style={{ marginTop: 2, width: sfs, fontSize: sfs < 18 ? 10 : 11, lineHeight: '16px' }}>+{sExtra}</span>}
+              </span>
+            </span>
+          </div>);
+      }
       const fs = 24, fstep = 15; // 顔の大きさと重ねた並びの間隔(顔の約1/3を重ねる)
       const rowW = fs + 4 + Math.max(0, shown.length - 1) * fstep + (extra > 0 ? 26 : 0);
       const left = r.x + r.w - rowW - 1;
