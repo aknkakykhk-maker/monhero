@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d20290141e5c3688
+// source-sha256: de674b9e87e3f4d1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -151938,8 +151938,18 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-top { flex-wrap: wrap; row-gap: 4px; }
   .mh-nv-top > .mh-nv-where { order: 2; flex: 0 0 100%; font-size: 12px; padding: 0 2px; }
   .mh-nv-top > .mh-nv-where + .mh-nv-btn { margin-left: auto; }
+  /* 読む画面の縦(総点検 AT-2611E-349・425・427): メニューと章の題を1段目に、道具6つを2段目に。
+     前はメニューだけが2段目に落ちて1段を使い、題は3段目だった。ボタンは44px・すき間4px(375幅に6つ入る) */
+  .mh-nv-top[data-xmas-novel-readbar] { column-gap: 4px; }
+  .mh-nv-top[data-xmas-novel-readbar] > [data-xmas-novel-menu] { order: -2; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-where { order: -1; flex: 1 1 0; align-self: center; white-space: normal; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .mh-nv-top[data-xmas-novel-readbar]::after { content: ''; order: 0; flex: 0 0 100%; height: 0; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn:not([data-xmas-novel-menu]) { order: 1; }
 }
-.mh-nv-btn { min-height: 38px; min-width: 38px; padding: 0 10px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 800;
+/* メニューのボタンは字を添える(ログの「≡」と見分けがつかなかった・総点検 AT-2611E-349・425)。背の低い横は場所が無いので印だけ */
+.mh-nv-menu-lbl { display: inline; }
+@media (orientation: landscape) and (max-height: 560px) { .mh-nv-menu-lbl { display: none; } }
+.mh-nv-btn { min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 800;
   color: #f3e3b0; background: rgba(8,16,40,.82); box-shadow: 0 0 0 1px rgba(232,196,106,.55); }
 .mh-nv-btn[data-on] { background: #b8892e; color: #1a1205; }
 .mh-nv-btn:active { transform: scale(.95); }
@@ -151961,7 +151971,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-vol-range { flex: 1 1 auto; min-width: 0; height: 30px; accent-color: #e8c46a; }
 .mh-nv-vol-row { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(232,196,106,.25); }
 .mh-nv-sheet { position: absolute; inset: 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.6); animation: mh-nv-fade .2s ease both; }
-.mh-nv-panel { width: min(100%, 720px); max-height: 92%; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; padding: 14px 14px max(14px, env(safe-area-inset-bottom));
+.mh-nv-panel { width: min(100%, 720px); max-height: 92%; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, #13214a, #070e26); box-shadow: 0 0 0 1px rgba(232,196,106,.7); }
 @media (min-width: 700px), (orientation: landscape) { .mh-nv-sheet { align-items: center; } .mh-nv-panel { border-radius: 16px; max-height: 88%; } }
 .mh-nv-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
@@ -152089,7 +152099,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-boot .mh-nv-rule { margin: 6px auto; }
   .mh-nv-boot-sub { font-size: 20px; }
   .mh-nv-boot [data-xmas-novel-title] .mh-nv-boot-press { margin-top: 8px; }
-  .mh-nv-boot [data-xmas-novel-title] .mh-nv-btn.wide { min-height: 40px; }
+  .mh-nv-boot [data-xmas-novel-title] .mh-nv-btn.wide { min-height: 44px; }
   .mh-nv-boot [data-xmas-novel-perfect] { margin-top: 8px; }
 }
 @media (min-width: 900px) and (min-height: 700px) { .mh-nv-text { font-size: 19px; } .mh-nv-box { min-height: 150px; } }
@@ -152183,7 +152193,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-sheet .mh-nv-panel { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .mh-nv-sheet .mh-nv-panel > .mh-nv-scroll { flex: none; overflow: visible; }
   .mh-nv-decide { position: sticky; bottom: calc(-1 * max(14px, env(safe-area-inset-bottom))); z-index: 2; margin-left: -14px; margin-right: -14px; padding: 8px 14px 10px; background: #0b1430; }
-  .mh-nv-decide .mh-nv-btn.wide { min-height: 42px; }
+  .mh-nv-decide .mh-nv-btn.wide { min-height: 44px; }
 }
 .mh-nv-decide .mh-nv-btn:not(:disabled) { background: #8f1d24; color: #fff3e0; box-shadow: 0 0 0 1px #e8c46a; }
 /* 人物の並びの置き場(登場人物の行・カーテンコール): 上の帯(ボタンと章の題)と文字の箱のあいだの、まん中(台帳 r1126-094 追記4。上に寄せた枠が章の題の帯にかぶっていた) */
@@ -152256,7 +152266,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 /* 上の帯のボタン */
 .mh-nv-btn { color: var(--hr-bone); background: rgba(6,4,4,.82); box-shadow: 0 0 0 1px rgba(109,11,18,.75); }
 .mh-nv-btn[data-on] { background: var(--hr-red); color: var(--hr-bone); }
-.mh-nv-where { color: var(--hr-bone2); }
+/* 章の題: 暗い背景や影絵に埋もれて読めなかった(総点検 AT-2611E-136・350・372・429)。明るい骨色・13px・濃い影で縁どる */
+.mh-nv-where { color: var(--hr-bone); font-size: 13px; font-weight: 700; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 1px 2px #000, 0 0 12px rgba(0,0,0,.9); }
 /* 文字の窓: 墨の黒、上だけ暗い赤の細い線。名札は左に赤い刻み */
 .mh-nv-box { border-radius: 4px; background: linear-gradient(180deg, rgba(16,11,10,.95), rgba(4,3,3,.97));
   box-shadow: 0 -1px 0 rgba(109,11,18,.95), inset 0 1px 0 rgba(0,0,0,.6), 0 3px 0 -2px rgba(109,11,18,.35), 0 18px 40px rgba(0,0,0,.75); }
@@ -152329,7 +152340,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-keys .lbl { font-size: 10px; letter-spacing: .2em; color: var(--hr-bone2); }
 .mh-nv-key { stroke: rgba(165,156,135,.38); }
 .mh-nv-key.lit { stroke: #f0dcae; filter: drop-shadow(0 0 3px rgba(240,200,120,.75)) drop-shadow(0 0 6px rgba(163,22,31,.6)); }
-.mh-nv-boot-btn:disabled { opacity: .45; }
+.mh-nv-boot-btn:disabled { opacity: .55; }
+.mh-nv-boot-btn [data-xmas-novel-off-hint] { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
 .mh-nv-boot-press { color: var(--hr-bone2); }
 .mh-hr-scratch { position: absolute; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(226,217,196,.22), transparent); }
 .mh-nv .overflow-y-auto, .mh-nv-scroll, .mh-nv-card { overflow-x: hidden; } /* 影がはみ出して横に動くのを止める */
@@ -152337,7 +152349,18 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @media (orientation: landscape) and (max-height: 560px) {
   .mh-hr-folder { padding: 14px 16px 14px; }
   .mh-hr-seal { width: 48px; height: 48px; font-size: 12px; }
-  .mh-nv-boot-stalker { left: 55%; top: 5%; width: min(50vw, 330px); }
+  .mh-nv-boot-stalker { left: -6%; top: 34%; width: min(34vw, 260px); opacity: .7; }
+  /* 横では表紙(左)と目次(右)の2列にする。縦積みだと「人物調書」から下と鍵の欄が画面の外に出て、続きがあるとも分からなかった
+     (総点検 AT-2611E-130・340)。右上の音と閉じるに目次がかぶらないよう、右に 120px あける */
+  .mh-nv-boot [data-xmas-novel-title] { max-width: min(calc(100% - 120px), 720px); margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "tab sel" "folder list" "keys list" "rib list"; grid-template-rows: auto auto auto 1fr; column-gap: 24px; align-items: start; }
+  .mh-nv-boot [data-xmas-novel-title] > .mh-hr-tab { grid-area: tab; justify-self: start; }
+  .mh-nv-boot [data-xmas-novel-title] > .mh-hr-folder { grid-area: folder; }
+  .mh-nv-boot [data-xmas-novel-title] > .mh-nv-boot-press { grid-area: sel; margin-top: 0; align-self: end; }
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-menu-list] { grid-area: list; margin-top: 4px; }
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-menu-list] > * + * { margin-top: 4px !important; }
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-perfect] { grid-area: keys; }
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-ribbons] { grid-area: rib; }
 }
 @media (orientation: landscape) and (max-height: 420px) {
   .mh-hr-tab { display: none; }
@@ -154810,7 +154833,7 @@ const XMAS_NOVEL_ICONS = {
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="12" cy="10" r="3"/><line x1="14.2" y1="12.2" x2="16.5" y2="14.5"/>',
   map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>',
   vol: '<polygon points="4 9 8 9 13 5 13 19 8 15 4 15 4 9"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
-  menu: '<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>'
+  menu: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
 };
 const XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1';
 const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([{
@@ -155983,7 +156006,8 @@ const XmasNovelScreen = ({
     }, "記録")), React.createElement("div", {
       className: "mh-nv-boot-press mt-5 text-[11px] tracking-[0.3em]"
     }, "SELECT"), React.createElement("div", {
-      className: "mt-3 space-y-2.5"
+      className: "mt-3 space-y-2.5",
+      "data-xmas-novel-menu-list": true
     }, (() => {
       const items = [save.cur ? {
         key: 'continue',
@@ -156006,6 +156030,7 @@ const XmasNovelScreen = ({
           'data-xmas-novel-chapters': ''
         },
         off: !Object.keys(save.snaps).length,
+        offHint: '章を読むと挟まります',
         on: () => setMode('chapters')
       }, {
         key: 'endings',
@@ -156025,6 +156050,7 @@ const XmasNovelScreen = ({
           'data-xmas-novel-map-open': ''
         },
         off: !(save.read && save.read.length),
+        offHint: '1度読むと開きます',
         on: () => setMode('map')
       } : null, typeof XmasNovelProfile === 'function' ? {
         key: 'profile',
@@ -156052,7 +156078,10 @@ const XmasNovelScreen = ({
         className: "no"
       }, i + 1), React.createElement("span", null, it.label), React.createElement("span", {
         className: "lead"
-      }), it.cnt ? React.createElement("span", {
+      }), it.off && it.offHint ? React.createElement("span", {
+        className: "cnt",
+        "data-xmas-novel-off-hint": true
+      }, it.offHint) : it.cnt ? React.createElement("span", {
         className: "cnt"
       }, it.cnt) : null, it.spine || null));
     })()), React.createElement("div", {
@@ -156403,7 +156432,8 @@ const XmasNovelScreen = ({
   }, "(", row.note, ")"), !typing && row.t !== 'q' && React.createElement("span", {
     className: "mh-nv-next"
   }))), React.createElement("div", {
-    className: "mh-nv-top"
+    className: "mh-nv-top",
+    "data-xmas-novel-readbar": true
   }, React.createElement("span", {
     className: "mh-nv-where mh-nv-serif",
     "data-xmas-novel-where": true
@@ -156478,7 +156508,9 @@ const XmasNovelScreen = ({
     "aria-label": "メニュー"
   }, React.createElement(XmasNovelIcon, {
     d: XMAS_NOVEL_ICONS.menu
-  }))), got && React.createElement("div", {
+  }), React.createElement("span", {
+    className: "mh-nv-menu-lbl"
+  }, "メニュー"))), got && React.createElement("div", {
     className: "mh-nv-get",
     "data-xmas-novel-got": got.n,
     onClick: () => setGot(null)
@@ -157313,13 +157345,13 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-head { flex: none; padding: calc(max(10px, env(safe-area-inset-top)) + 2px) 16px 8px; background: linear-gradient(#0b1430 75%, rgba(11,20,48,0)); }
 .mh-nvm-ttl { display: flex; align-items: center; gap: 8px; }
 .mh-nvm-ttl h2 { font-size: 19px; font-weight: 900; color: #e8c873; letter-spacing: .06em; }
-.mh-nvm-x { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; display: grid; place-items: center; font-weight: 900; }
+.mh-nvm-x { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; display: grid; place-items: center; font-weight: 900; }
 .mh-nvm-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
-.mh-nvm-tab { flex: 1; min-width: 0; text-align: center; padding: 6px 0; border-radius: 999px; font-size: 13px; font-weight: 900; border: 1px solid #b8913a; color: #e8c873; }
+.mh-nvm-tab { flex: 1; min-width: 0; min-height: 44px; text-align: center; padding: 6px 0; border-radius: 999px; font-size: 13px; font-weight: 900; border: 1px solid #b8913a; color: #e8c873; }
 .mh-nvm-tab[data-on] { background: linear-gradient(#e8c873, #b8913a); color: #2a1a05; }
 .mh-nvm-ends { flex: none; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(200,50,60,.25); border: 1px solid rgba(232,120,120,.6); white-space: nowrap; }
-.mh-nvm-back { display: block; width: 100%; margin-top: 8px; padding: 7px 0; border-radius: 10px; font-size: 13px; font-weight: 900; color: #fff; background: rgba(200,50,60,.55); border: 1px solid #f0a0a0; }
-.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 10px; color: #9fb0d8; }
+.mh-nvm-back { display: block; width: 100%; margin-top: 8px; min-height: 44px; padding: 7px 0; border-radius: 10px; font-size: 13px; font-weight: 900; color: #fff; background: rgba(200,50,60,.55); border: 1px solid #f0a0a0; }
+.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 11px; color: #b4c2e4; }
 .mh-nvm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
 .mh-nvm-it { position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 0 4px 52px; }
 .mh-nvm-it::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: linear-gradient(#e8c873, #b8913a); box-shadow: 0 0 8px rgba(232,200,115,.45); }
@@ -157328,7 +157360,7 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-it[data-dark] .mh-nvm-door { background: #1a2342; border-color: #3a4670; color: #5d6a90; box-shadow: none; }
 .mh-nvm-chap { padding-left: 76px; min-height: 50px; margin-top: 6px; }
 .mh-nvm-cname { font-size: 15px; font-weight: 900; line-height: 1.3; }
-.mh-nvm-it[data-dark] .mh-nvm-cname { color: #5d6a90; }
+.mh-nvm-it[data-dark] .mh-nvm-cname { color: #8290b8; }
 .mh-nvm-mk { position: absolute; left: 18px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 12px; font-weight: 900; z-index: 1; }
 .mh-nvm-mk[data-k="action"] { transform: rotate(45deg) scale(.86); background: #7a1f28; border: 2px solid #f0a0a0; border-radius: 4px; }
 .mh-nvm-mk[data-k="action"] > span { transform: rotate(-45deg); }
@@ -157339,26 +157371,29 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-it[data-now] .mh-nvm-mk { box-shadow: 0 0 0 3px #fff, 0 0 16px 4px rgba(255,90,90,.9); }
 .mh-nvm-lab { min-width: 0; flex: 1; font-size: 12.5px; font-weight: 800; line-height: 1.35; }
 .mh-nvm-lab small { display: block; font-size: 10.5px; font-weight: 600; color: #9fb0d8; }
-.mh-nvm-it[data-dark] .mh-nvm-lab { color: #5d6a90; }
-.mh-nvm-it[data-dark] .mh-nvm-lab small { color: #3f4b70; }
+.mh-nvm-it[data-dark] .mh-nvm-lab { color: #8290b8; }
+.mh-nvm-it[data-dark] .mh-nvm-lab small { color: #66739a; }
 .mh-nvm-fold { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 44px; text-align: left; color: inherit; }
 .mh-nvm-fold:disabled { cursor: default; }
 .mh-nvm-cnt { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #9fb0d8; }
 .mh-nvm-folded { display: flex; justify-content: flex-end; padding: 2px 0 6px 52px; }
 .mh-nvm-folded .mh-nvm-ends-list { max-width: 100%; }
-button.mh-nvm-orn { text-align: left; cursor: pointer; padding-right: 18px; }
-button.mh-nvm-orn::after { content: "↺"; position: absolute; right: 6px; top: 4px; font-size: 10px; color: #ffe0e0; }
-.mh-nvm-redo { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; background: rgba(232,200,115,.08); display: grid; place-items: center; font-size: 15px; font-weight: 900; }
+button.mh-nvm-orn { text-align: left; cursor: pointer; padding-right: 22px; min-height: 40px; }
+button.mh-nvm-orn::after { content: "↺"; position: absolute; right: 6px; top: 50%; margin-top: -8px; font-size: 11px; line-height: 16px; color: #ffe0e0; }
+/* 読み直しの↻: 見た目は32pxのまま、押せる範囲を44pxに広げる(総点検 AT-2611E-376) */
+.mh-nvm-redo::after { content: ""; position: absolute; inset: -6px; }
+.mh-nvm-redo { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; background: rgba(232,200,115,.08); display: grid; place-items: center; font-size: 15px; font-weight: 900; }
 .mh-nvm-now { flex: none; padding: 3px 8px; font-size: 10px; font-weight: 900; color: #fff; background: #c8323c; border-radius: 3px; box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(255,80,80,.9); white-space: nowrap; }
 .mh-nvm-ends-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; max-width: 52%; }
-.mh-nvm-orn { position: relative; min-width: 96px; max-width: 150px; padding: 5px 8px 5px 24px; border-radius: 13px; font-size: 10.5px; font-weight: 800; line-height: 1.3; background: linear-gradient(135deg, #8a1c26, #4a0f15); border: 1px solid #f0a0a0; color: #ffe9e9; }
+.mh-nvm-orn { position: relative; min-width: 96px; max-width: 150px; padding: 5px 8px 5px 24px; border-radius: 13px; font-size: 11.5px; font-weight: 800; line-height: 1.3; background: linear-gradient(135deg, #8a1c26, #4a0f15); border: 1px solid #f0a0a0; color: #ffe9e9; }
 .mh-nvm-orn::before { content: ""; position: absolute; left: 7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd2d2, #c8323c 60%, #6a1018); box-shadow: 0 0 6px rgba(255,120,120,.8); }
-.mh-nvm-orn small { display: block; font-size: 9.5px; font-weight: 600; color: #f7c2c2; }
+.mh-nvm-orn small { display: block; font-size: 10.5px; font-weight: 600; color: #f7c2c2; }
 .mh-nvm-orn[data-good] { background: linear-gradient(135deg, #7a5a14, #3d2c08); border-color: #e8c873; }
 .mh-nvm-orn[data-good]::before { background: radial-gradient(circle at 35% 30%, #fff3c0, #e8c873 60%, #7a5a14); }
-.mh-nvm-orn[data-unseen] { background: #151d38; border-color: #3a4670; color: #5d6a90; }
+/* まだ見ていない札も紺に溶けないように(総点検 AT-2611E-386) */
+.mh-nvm-orn[data-unseen] { background: #1b2546; border-color: #5a6893; border-style: dashed; color: #9aa7cc; }
 .mh-nvm-orn[data-unseen]::before { background: #2a3456; box-shadow: none; }
-.mh-nvm-orn[data-unseen] small { color: #3f4b70; }
+.mh-nvm-orn[data-unseen] small { color: #7f8cb3; }
 .mh-nvm-lane { margin: 14px 0 0; padding: 4px 10px; border-left: 3px solid #b8913a; font-size: 11px; font-weight: 900; color: #e8c873; letter-spacing: .08em; }
 .mh-nvm-lane[data-dark] { border-left-color: #3a4670; color: #5d6a90; }
 .mh-nvm-lane[data-if] { border-left-style: dashed; } /* もしもの道(真グッドのあとだけ・r1126-108 第4弾)は金の点線 */
@@ -157815,9 +157850,7 @@ const XmasNovelMap = ({
     className: "mh-nvm-ttl"
   }, React.createElement("h2", {
     className: "mh-nv-serif"
-  }, "聖夜の見取り図"), React.createElement("span", {
-    className: "text-[11px] text-slate-400"
-  }, "分岐の地図"), React.createElement("button", {
+  }, "見取り図"), React.createElement("button", {
     type: "button",
     className: "mh-nvm-x",
     "data-xmas-novel-map-close": true,
