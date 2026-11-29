@@ -172,9 +172,9 @@ const parseSceneHead = (cells, chapter, seq) => {
   const nextRaw = (kv['次'] || '').trim();
   // 「G-10(そのままクリスマス会へ)」のように、ID のうしろの覚え書きは読み飛ばす
   // 「「選択の直前からやり直す」で A2 へ」… やり直しの行き先(選択の行)
-  const retryM = nextRaw.match(/やり直す[^A-Z]*?([AQ]\d+[a-z]*)\s*へ/);
+  const retryM = nextRaw.match(/やり直す[^A-Z]*?([AQ][A-Z]*\d+[a-z]*)\s*へ/); // ADM2・ADX31 など頭が2字以上の選択も(r1126-115 追記19)
   const nextTok = retryM ? retryM[1] : (nextRaw.match(/^([A-Za-z0-9][0-9A-Za-z-]*)/) || [])[1] || '';
-  const next = /^(C\d+-[0-9A-Za-z]+|END-[A-Z]+\d*(?:-[0-9A-Za-z]+)*|END|Q\d+[a-z]+|A\d+[a-z]*|[A-Z]{2,}\d*-[0-9A-Za-z-]+|[A-Z]-\d+[a-z0-9]*)$/.test(nextTok) ? nextTok : null;
+  const next = /^(C\d+-[0-9A-Za-z]+|END-[A-Z]+\d*(?:-[0-9A-Za-z]+)*|END|Q\d+[a-z]+|A[A-Z]*\d+[a-z]*|[A-Z]{2,}\d*-[0-9A-Za-z-]+|[A-Z]-\d+[a-z0-9]*)$/.test(nextTok) ? nextTok : null;
   // カーテンコールの差しこみ: 「END-G の G-9 のあと」「END-N のあと」
   const afterM = condSrc.match(/(END-[A-Z]+)(?:\s*の\s*([A-Z]-[0-9a-z]+))?\s*のあと/);
   const bgRaw = (kv['背景'] || '').split(/→/)[0].trim();
@@ -635,7 +635,7 @@ const readArcs = () => (fs.existsSync(ARCS) ? fs.readdirSync(ARCS).filter((f) =>
 const withArcs = (md) => {
   let arcs = readArcs();
   const adds = [];
-  arcs = arcs.replace(/^選択肢を足す\s*[:：]\s*([A-Z]\d+[a-z]*)\s*\/\s*(.+)$/gm, (_, q, opt) => { adds.push([q, opt.trim()]); return ''; });
+  arcs = arcs.replace(/^選択肢を足す\s*[:：]\s*([A-Z]+\d+[a-z]*)\s*\/\s*(.+)$/gm, (_, q, opt) => { adds.push([q, opt.trim()]); return ''; });
   // 「選択を足す: C1-1 / | A1z[end_G=1] | 選択 | | … |」… 選択の無い場面の最後へ、新しい選択の行を1行足す(場面の途中には入れない・続きの場所はずれない)
   const rows = [];
   arcs = arcs.replace(/^選択を足す\s*[:：]\s*((?:C\d+|[A-Z]{2,}\d*)-[0-9A-Za-z]+)\s*\/\s*(\|.+\|)\s*$/gm, (_, sc, row) => { rows.push([sc, row.trim()]); return ''; });
