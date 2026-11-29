@@ -107,7 +107,20 @@ const ROUTES = [
   { name: '真グッドの前は C5-2 の最後に選択が出ない', want: 'END-G', from: 'Q7a', picks: { Q7a: 'kyuko' }, short: true, noQ: 'A5i' },
   { name: '寄り道の2つめ(イチーカ・こっそり・ドラの声)を通って真グッドへ', want: 'END-G', from: 'A4y', picks: { A4y: 'opt:1', A6y: 'opt:1', A8y: 'go:C8-Z', Q7a: 'kyuko' }, short: true },
   // r1126-115 追記16 第1章 A1 で、ほかの助手の推理を手伝う道(みゅあ → あつ派・きき → ソラシド派・えるびん → 話す相手で決まる)。C1-6 へ戻って真グッドまで通る
-  { name: 'A1 でみゅあを手伝い、あつのチームで真グッドへ', want: 'END-G', from: 'A1', picks: { A1: 'go:C1-JM1', Q7a: 'kyuko' }, only: 'atsu', short: true, side1: 1 },
+  { name: 'A1 でみゅあを手伝い、主役の探偵 みゅあで真相へ', want: 'END-DM1', from: 'A1', picks: { A1: 'go:C1-JM1', Q7a: 'kyuko' }, only: 'atsu', side1: 1 },
+  // r1126-115 追記19・20 みゅあが解く道の失敗と、途中でみゅあが引き継ぐ道(M2 見回り・M3 託す夜・M5 手が挙がる)
+  { name: 'みゅあが解く道、第7章でドラのないしょをほどく', want: 'END-DM2', from: 'ADM1', picks: { A1: 'go:C1-JM1', ADM1: 'go:DM-7-X' }, only: 'atsu', short: true, side1: 1 },
+  { name: 'みゅあが解く道、終章できゅうこへ駆けよる', want: 'END-DM3', from: 'ADM2', picks: { A1: 'go:C1-JM1', Q7a: 'kyuko', ADM2: 'go:DM-9-X' }, only: 'atsu', short: true, side1: 1 },
+  { name: 'M2 見回りでみゅあと組み、みゅあの解決へ', want: 'END-DM1', from: 'ADX20', picks: { ADX20: 'go:DM-3-1', Q7a: 'kyuko' } },
+  { name: 'M2 見回りでみゅあと二手に分かれる', want: 'END-X16', from: 'ADX22', picks: { ADX20: 'go:DM-3-1', ADX22: 'go:DM-3-X' }, short: true },
+  { name: 'M3 第4章でみゅあに託し、みゅあの解決へ', want: 'END-DM1', from: 'ADX30', picks: { ADX30: 'go:DM-4-1', Q7a: 'kyuko' }, seen: ['END-G'] },
+  { name: 'M3 柱時計の前で見張る', want: 'END-X17', from: 'ADX31', picks: { ADX30: 'go:DM-4-1', ADX31: 'go:DM-4-X' }, seen: ['END-G'], short: true },
+  { name: 'M5 第7章でみゅあが手を挙げ、みゅあの解決へ', want: 'END-DM1', from: 'A7', picks: { A7: 'go:DM-7-5', A7b: 'go:DM-7-5', Q7a: 'kyuko' }, seen: ['END-G'] },
+  { name: 'M5 手を挙げたみゅあが、ドラのないしょをほどく', want: 'END-DM2', from: 'ADX51', picks: { A7: 'go:DM-7-5', A7b: 'go:DM-7-5', ADX51: 'go:DM-7-X' }, seen: ['END-G'], short: true },
+  { name: 'M7 後半でみゅあが灯りを集め、みゅあのノーマルグッドへ', want: 'END-DMN1', from: 'A11', picks: { Q7a: 'ichika', A11: 'go:DM-10-7', Q11a: 'kyuko' } },
+  { name: 'A1 でみゅあを手伝い、後半でみゅあが2回目の推理を当てる', want: 'END-DMN1', from: 'Q11a', picks: { A1: 'go:C1-JM1', Q7a: 'ichika', Q11a: 'kyuko' }, only: 'atsu', short: true, side1: 1 },
+  { name: 'M7 みゅあが灯りを集め、2回目の推理でドラを選ぶ', want: 'END-A', from: 'Q11a', picks: { Q7a: 'ichika', A11: 'go:DM-10-7', Q11a: 'dra' }, short: true },
+  { name: '真グッドの前は C4-4 に ADX30 は出ない', want: 'END-X7', from: 'A4', picks: { A4: 'danger' }, noQ: 'ADX30', short: true },
   { name: 'A1 でききを手伝い、ソラシドのチームで主役の探偵きき、真相へ', want: 'END-DK1', from: 'A1', picks: { A1: 'go:C1-JK1', Q7a: 'kyuko' }, only: 'sorashido', short: true, side1: 2 },
   // r1126-115 追記19・20 助手が謎を解く道 ききの道(f_DET=2)。失敗のエンド・途中で主役が変わる分かれ道(M1・M2・M5・M6)
   { name: 'ききの道 合わない数を書きまちがいにする(名指し)', want: 'END-DK2', from: 'ADK1', picks: { A1: 'go:C1-JK1', ADK1: 'go:DK-7-X' }, only: 'sorashido', short: true },
