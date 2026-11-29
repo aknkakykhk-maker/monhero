@@ -1,0 +1,59 @@
+# もしもの書き足し 2回目(600字に届かなかった物。最後の一文の手前に、残された人と後味を足す)
+docs/progress/event-xmas-2026/SCRIPT.md || I1-16 || I1-17 || 帯 ||  || (帯)見送ったあと、ホールに戻ったみんなは、しばらく、誰も暖炉の前から動かなかった。2人ぶん空いた椅子と、1人ぶん空いた椅子。数え方が、ひとつ違うだけだった
+docs/progress/event-xmas-2026/SCRIPT.md || I1-17 || I1-18 || もちまる || — || 「……黒羽さんの席にも、スープ、置いておくっちー。……冷めたら、ぼくが飲むっちー」
+docs/progress/event-xmas-2026/SCRIPT.md || I1-18 || I1-19 || みゅあ || troubled || 「……あたし、ほっとしていいのか、分かんない。……でも、白瀬さんが手袋してるの見て、ちょっとだけ、泣きそうになった」
+docs/progress/event-xmas-2026/SCRIPT.md || I2-15 || I2-16 || 帯 ||  || (帯)歌い終えたカノンは、ホールの客たちに、小さく頭を下げた。子どもが、その袖を引いて、もう1回、とせがむ
+docs/progress/event-xmas-2026/SCRIPT.md || I2-16 || I2-17 || カノン ||  || 「……もう1回だけね。0時の鐘は、もう鳴ったから。今夜は、どこにも行かなくていいの」
+docs/progress/event-xmas-2026/SCRIPT.md || I2-17 || I2-18 || 帯 ||  || (帯)暖炉のそばで、もちまるが鍋をかき混ぜている。12年前と、同じ匂いのスープ。12年前と違うのは、それが、温かいうちに飲まれることだった
+docs/progress/event-xmas-2026/SCRIPT.md || I2-18 || I2-19 || 帯 ||  || (帯)台所の柱時計は、正しい時刻を刻んでいる。進めようとする手も、それを見張る目も、この宿には、はじめから無かった
+docs/progress/event-xmas-2026/SCRIPT.md || I3-16 || I3-17 || 帯 ||  || (帯)春になって、ふもとから手紙が届いた。きゅうこの字で、ひとこと。『オルゴール、聞こえてる？』
+docs/progress/event-xmas-2026/SCRIPT.md || I3-17 || I3-18 || イチーカ || — || 「ふふっ。……ええ、聞こえていますとも。毎晩、0時の鐘のあとに」
+docs/progress/event-xmas-2026/SCRIPT.md || I3-18 || I3-19 || 帯 ||  || (帯)イチーカは、返事の手紙に、写真を1枚入れた。暖炉の上の、誰も欠けていない1枚。裏には、12人と1台ぶんの名前が、小さな字で並んでいた
+docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H1-17 || H1-18 || 帯 ||  || (帯)器を洗い終えたもちまるは、受付の机に宿帳を戻しに行った。頁を開かずに、表紙の上から、そっと手を置いた
+docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H1-18 || H1-19 || ももすけ || troubled || 「……もちちゃん、宿帳、もう見ないの？」
+docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H1-19 || H1-20 || もちまる || — || 「見ないっちー。……来た人がいたら、ちゃんと書く。来なかったら、何も書かない。それだけっちー」
+docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H2-13 || H2-14 || 帯 ||  || (帯)夜になると、ももすけは、なぜか1人ぶん多く、おやすみと言った。誰に向けたのか、自分でも分からないまま
+docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H2-14 || H2-15 || ももすけ || troubled || 「……ねえ。ももたち、前は、もっと、にぎやかじゃなかった？ ……気のせい、かな」
+docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H2-15 || H2-16 || 帯 ||  || (帯)誰も答えなかった。答えを持っている人は、もう、この宿の宿帳の中にしかいなかった
+docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H2-16 || H2-17 || 帯 ||  || (帯)受付の机の上で、宿帳の13行目のインクだけが、毎朝、少しずつ乾いていった
+docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H3-15 || H3-17 || 帯 ||  || (帯)ゆうべのことを、誰も怖い話として話さなかった。ももすけだけが、昼ごはんのあいだに3回、「もちちゃん、すごかった」と言った
+docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H3-17 || H3-18 || ドラ || normal || 「うん。……おで、もちまるの丸い字、好きだ。……おばけも、たぶん、好きだったと思う」
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J1-15 || J1-17 || 帯 ||  || (帯)ドラは、ほどかれたリボンを、写真の横に、まっすぐに伸ばして置いた。結べないなら、せめて、しわが付かないように
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J1-17 || J1-18 || ももすけ || crying || 「……きゅきゅ、うそついてなかったんだね。……ずっと、自分のお母さんの部屋、見たかっただけなんだね」
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J1-18 || J1-19 || 帯 ||  || (帯)きゅうこの楽器のケースには、黒いサンタの服が2着、使われないまま、きちんとたたまれていた。その意味を問う人は、この世界には、もういない
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J2-13 || J2-15 || 帯 ||  || (帯)ホールのテーブルには、12の器が並んでいたという。どれにも、凍りついたスープが半分ずつ残っていた。誰も、最後の夕食を、食べ終えられなかったのだ
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J2-15 || J2-16 || 帯 ||  || (帯)宿帳の最後の頁には、12人ぶんの名前の下に、細く丁寧な字で、1行だけ書き足されていた。『お客さまは、どなたも、お帰りになりませんでした』
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R1-16 || R1-18 || みゅあ || troubled || 「(小声で)……ねえ、2人、なに話してたんだろ。……いや、聞かない。聞いたら、なんか、もったいない」
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R1-18 || R1-19 || ソラシド || normal || 「同感です。……記録しない夜も、あっていいと思います」
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R1-19 || R1-20 || 帯 ||  || (帯)ピアノのふたの上には、楽譜が1枚だけ残っていた。灰谷が昔、白瀬のために書いて、渡しそびれた曲。題の欄は、まだ空いたままだった
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R2-14 || R2-16 || 帯 ||  || (帯)みゅあは、空になったグラスを、ひとつずつトレイに集めた。黒羽のグラスは、一口も減っていなかった
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R2-16 || R2-17 || 帯 ||  || (帯)階段を上がる白瀬の背中を、誰も呼び止めなかった。呼び止める言葉を持っていたのは、ピアノの前の1人だけで、その人は、黙って見送った
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R2-17 || R2-18 || ソラシド || troubled || 「(小声で)……いい歌でした。……なのに、どうして、こんなに寂しいんでしょう」
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R3-15 || R3-17 || 灰谷 ||  || 「……黒羽さん。昨夜の時間は、お返しできませんが、お礼は言わせてください」
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R3-17 || R3-18 || 黒羽 || — || 「(新聞から目を上げずに)……礼など要らん。釣りはいらんと言った」
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R3-18 || R3-19 || 帯 ||  || (帯)それでも、黒羽のコーヒーには、その朝だけ、角砂糖が1つ添えてあった。誰が添えたのかは、白瀬だけが知っていた
+docs/progress/event-xmas-2026/arcs/R-kamen-no-waltz.md || R3-19 || R3-20 || みゅあ || troubled || 「(トレイを抱えて)……もう、大人、ややこしすぎぢゃん……。でも、ちょっとだけ、いいなって思った」
+docs/progress/event-xmas-2026/arcs/T-takara.md || T1-16s || T1-17 || 帯 ||  || (帯)夕ごはんのあと、みゅあは、宝の地図を丁寧に折りたたんで、オルゴールの引き出しの上に置いた。次の小さな音楽家が、また見つけられるように
+docs/progress/event-xmas-2026/arcs/T-takara.md || T1-17 || T1-18 || ドラ || happy || 「おで、今日、クッキー1枚も食べてないぞ。……宝さがし、楽しかったからな」
+docs/progress/event-xmas-2026/arcs/T-takara.md || T1-18 || T1-19 || もちまる || — || 「ドラ、ポケットからクッキーのかけらが出てるっちー」
+docs/progress/event-xmas-2026/arcs/T-takara.md || T1-19 || T1-20 || ドラ || troubled || 「……これは、地図の、目印だ」
+docs/progress/event-xmas-2026/arcs/T-takara.md || T2-15 || T2-17 || ももすけ || happy || 「ねえ、地図の屋根の上の星、まだ見つかってないよ？ 明日、またやろうよ！」
+docs/progress/event-xmas-2026/arcs/T-takara.md || T2-17 || T2-18 || ドラ || happy || 「うん。……明日は、おやつの前に、上を探す。……たぶん」
+docs/progress/event-xmas-2026/arcs/T-takara.md || T2-18 || T2-19 || 帯 ||  || (帯)けれど次の日は、クリスマス会の準備で、誰も地図のことを思い出さなかった。焼き直したクッキーは、前のよりも少しだけ、こげていた
+docs/progress/event-xmas-2026/arcs/U-uwagaki.md || U1-14 || U1-16 || 帯 ||  || (帯)ワトソンくんは、その夜の記録の最後に、1行だけ書き足した。『広場で、知らない親子の歌を聞いた。理由は分からないが、記録しておきたかった』
+docs/progress/event-xmas-2026/arcs/U-uwagaki.md || U1-16 || U1-17 || ドラ || normal || 「……おで、なんか、クッキーを1枚、誰かに分けたい気分だ。……誰にだろうな」
+docs/progress/event-xmas-2026/arcs/U-uwagaki.md || U2-6 || U2-16 || 帯 ||  || (帯)ランプを下げるのは、イチーカの役目になった。祖父から聞いた話を、彼女は、毎年、新しく来た客に話して聞かせる
+docs/progress/event-xmas-2026/arcs/U-uwagaki.md || U2-16 || U2-17 || イチーカ || — || 「昔、吹雪の夜に、知らないお客さまが、ある人を送り届けてくださったのです。……そのお客さまだけは、戻られませんでした」
+docs/progress/event-xmas-2026/arcs/U-uwagaki.md || U3-14 || U3-15 || 帯 ||  || (帯)12年後の聖夜。ペンションの暖炉の前では、大きくなった子が、窓の外を見ながら、小さな子たちにココアを配っている
+docs/progress/event-xmas-2026/arcs/U-uwagaki.md || U3-15 || U3-16 || 帯 ||  || (帯)窓の外は、静かな雪。誰も立っていない。それを確かめてから、その人は、ようやく自分のココアに口をつけた
+docs/progress/event-xmas-2026/arcs/W-tsugi.md || W1-15 || W1-16 || あつ || normal || 「……おやすみ、ワトソンくん。次の頁も、一緒に読もうな」
+docs/progress/event-xmas-2026/arcs/Y-kane.md || Y1-14 || Y1-15 || 帯 ||  || (帯)きゅうこは、その日、ずっとホールの隅に座っていた。止まった振り子の前で、誰とも目を合わせずに
+docs/progress/event-xmas-2026/arcs/Y-kane.md || Y1-15 || Y1-16 || 帯 ||  || (帯)ワトソンくんの記録には、19日の夜が、何十も重なって残っている。どの夜にも、鐘の1分前に、振り子へ伸びる小さな手が写っていた
+docs/progress/event-xmas-2026/arcs/Y-kane.md || Y1-16 || Y1-17 || ワトソンくん || thinking || 「……止めようとしたのは、わたしたちだけでは、なかったのかもしれません」
+docs/progress/event-xmas-2026/arcs/Y-kane.md || Y2-4 || Y2-17 || 帯 ||  || (帯)台所の柱時計が、23時47分を指す。また、階段を駆け上がる。扉に、指が届く……その1歩手前で
+docs/progress/event-xmas-2026/arcs/Y-kane.md || Y3-14 || Y3-15 || 帯 ||  || (帯)きゅうこは、ねじを巻き終えると、文字盤のガラスに、そっと額をつける。誰にも聞こえない声で、何かを話しかけていた
+docs/progress/event-xmas-2026/arcs/Y-kane.md || Y3-15 || Y3-16 || きゅうこ || troubled || 「……ほい、今日も、ちゃんと動いてるね。……押さえててくれて、ありがと」
+docs/progress/event-xmas-2026/arcs/Z-watson.md || Z1-5 || Z1-17 || ワトソンくん || normal || 「次の記録の準備を、始めます。……登場人物は、8人。外は、雪」
+docs/progress/event-xmas-2026/arcs/Z-watson.md || Z1-17 || Z1-18 || 帯 ||  || (帯)新しい表の行が、1つずつ埋まっていく。名前。場所。時刻。……どの行も、まだ、灰色にはなっていなかった
+docs/progress/event-xmas-2026/arcs/Z-watson.md || Z2-5 || Z2-16 || 帯 ||  || (帯)包みを開けた人が最初に見るのは、名前を入れる欄。にじんだ字で、もう1つ、名前が入っている
+docs/progress/event-xmas-2026/arcs/Z-watson.md || Z2-16 || Z2-17 || ワトソンくん || glitch || 「……はじめまして。記録を、続けますか」

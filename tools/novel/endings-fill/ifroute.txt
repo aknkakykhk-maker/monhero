@@ -1,4 +1,4 @@
-# もしも(22個)の書き足しの下書き。再開したら、前の会話の書き換えのあとの台本と突き合わせてから流す(差しこむ所の行が変わっていないか)
+# もしも(22個)の書き足し。何が起きたか → そのあと → 残された人 → 最後の一文(元からある行)
 docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H1-1 || H1-10 || 帯 ||  || (帯)手を離したのは、窓の外がすっかり明るくなってからだった。指に赤い跡が残っていて、誰の手がどこにあったのか、しばらく、みんなで見比べた
 docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H1-1 || H1-11 || ももすけ || troubled || 「……もも、ずっと、もちちゃんとドラちゃんの手、握ってたよね？ ……ね？」
 docs/progress/event-xmas-2026/arcs/H-juusanbanme.md || H1-1 || H1-12 || ドラ || troubled || 「うん。おでの左は、ももだった。……右は、もちまるだ。……たぶん」
@@ -27,7 +27,7 @@ docs/progress/event-xmas-2026/SCRIPT.md || I1-3 || I1-11 || 帯 ||  || (帯)誰�
 docs/progress/event-xmas-2026/SCRIPT.md || I1-3 || I1-12 || ドラ || troubled || 「……おで、ふもとまで、ついてく。……それくらいは、させてくれ」
 docs/progress/event-xmas-2026/SCRIPT.md || I1-3 || I1-13 || 白瀬 || — || 「わたしも、話します。12年前の聖夜のこと。わたしが閉めた扉のこと。……今度は、黙っていません」
 docs/progress/event-xmas-2026/SCRIPT.md || I1-3 || I1-14a || あつ || troubled || 「……きゅうこちゃんが黒羽さんにしたことは、なくならない。白瀬さんが閉めた扉も。……でも、話す人が、2人になった」
-docs/progress/event-xmas-2026/SCRIPT.md || I1-3 || I1-14s || ソラシド || troubled || 「きゅうこちゃんのしたことも、白瀬さんの閉めた扉も、消えません。……それでも、語る人が、2人になりました」
+docs/progress/event-xmas-2026/SCRIPT.md || I1-3 || I1-14s || ソラシド || troubled || 「きゅうこさんのしたことも、白瀬さんの閉めた扉も、消えません。……それでも、語る人が、2人になりました」
 docs/progress/event-xmas-2026/SCRIPT.md || I1-4 || I1-15 || 帯 ||  || (帯)ききは、見張りの当番表の最後の頁に、小さく書き足した。『12月21日の夜。白瀬さん、無事』。その1行だけは、何度も指でなぞった
 docs/progress/event-xmas-2026/SCRIPT.md || I1-4 || I1-16 || 帯 ||  || (帯)えるびんのカメラには、山道を下りていく2人の背中が残った。並んだ手は、片方ずつ、赤かった
 docs/progress/event-xmas-2026/SCRIPT.md || I2-2 || I2-10 || 帯 ||  || (帯)カノンの声に、まだ少し幼さの残る声が重なる。12年前、オルゴールを巻いて待っていた子の声だった

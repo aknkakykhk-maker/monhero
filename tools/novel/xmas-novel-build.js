@@ -448,7 +448,7 @@ const parseRow = (cells, where) => {
     if (/幕が(上|あ)がる/.test(s)) fx.push('curtainUp');
     // 終わりの(…)は書いた人への覚え(画面に出さない)。「出す」「画面」「声の主」「確認」「幕が」を含むものだけ外す
     s = s.replace(/[(（][^)）]*(出す|画面|声の主|確認|ここ|幕が|やり直す)[^)）]*[)）]\s*$/, '').trim();
-    if (!s && !fx.length) return null; // 書いた人への覚えだけの帯は出さない
+    if (!s && !fx.some((f) => f !== 'band')) return null; // 書いた人への覚えだけの帯は出さない(「(帯)」の印だけ残った空の帯も出さない)
     row.t = 'band'; row.x = s;
     const uniq = [...new Set(fx.filter((f) => f !== 'band'))];
     if (uniq.length) row.fx = uniq;
