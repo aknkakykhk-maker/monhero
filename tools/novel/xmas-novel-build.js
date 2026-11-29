@@ -67,6 +67,8 @@ const ENDING_KIND_ID = { 'END-G2': 'truebad',
 Object.assign(ENDING_KIND, { I: 'ifroute', R: 'ifroute', H: 'ifroute', T: 'ifroute', W: 'ifroute', Y: 'ifroute', PD: 'pov', PM: 'pov', PK: 'pov', PE: 'pov', PO: 'pov', PQ: 'pov' });
 // 助手が推理を引っ張る道(r1126-115 追記19): みゅあ DM・きき DK・えるびん DE。割り振りは docs/progress/event-xmas-2026/detective-routes/ALLOCATION.md
 Object.assign(ENDING_KIND, { DM: 'detective', DK: 'detective', DE: 'detective' });
+// 途中で主役が変わる道 M7(後半の2回目の推理を助手が引っ張る): ノーマルグッドの助手版 END-DMN1・END-DKN1
+Object.assign(ENDING_KIND, { DMN: 'normal', DKN: 'normal' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
@@ -580,7 +582,7 @@ const lint = (data) => {
     if (r.t === 'clue') clueNames.add(r.clue);
     if (r.t === 'q') Object.values(r.replies).forEach((list) => list.forEach((x) => { if (x.t === 'clue') clueNames.add(x.clue); }));
   }));
-  const base = (id) => id.replace(/^(C\d+-\d+)[a-z]$/, '$1');
+  const base = (id) => id.replace(/^(C\d+-(?:\d+|[A-Z]+\d*))[a-z]$/, '$1'); // C11-Nm も C11-N の仲間(r1126-115 M7)
   const okTo = (to) => to === 'END' || sceneIds.has(to) || rowIds.has(to) || data.scenes.some((s) => base(s.id) === to);
   // 主役の探偵(f_DET・r1126-115 追記19): 助手の版の場面は「次」を必ず書く(台本のうしろにあるので、並びの順では進めない)。
   //   条件つきの返しは、条件の無い返しと同じ行き先にする(行き先が切れると、本編の続きへ進めない)
