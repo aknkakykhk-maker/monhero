@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7b79ce4e9e652e52
+// source-sha256: 40f16e88e08d4295
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -174602,6 +174602,39 @@ const xmasNovelBodyWho = (body, flags) => {
   if (body === 'partner') return lead === 'atsu' ? 'sorashido' : 'atsu';
   return body || '';
 };
+const xmasNovelBodiesOf = (rows, i0, flags) => {
+  const row = Array.isArray(rows) ? rows[i0] : null;
+  if (!row || !row.body) return [];
+  const res = b => xmasNovelBodyWho(b, flags);
+  const own = r => [r.body, ...(Array.isArray(r.bodyWith) ? r.bodyWith : [])].map(res).filter(Boolean);
+  const list = [];
+  own(row).forEach(w => {
+    if (!list.includes(w)) list.push(w);
+  });
+  const cs = JSON.stringify(row.c || null);
+  const tx = String(row.x || '');
+  for (let j = Math.max(0, i0 - 3); j <= Math.min(rows.length - 1, i0 + 3); j += 1) {
+    const r = rows[j];
+    if (j === i0 || !r || r.t !== 'band' || !r.body) continue;
+    if (r.c && JSON.stringify(r.c) !== cs) continue;
+    own(r).forEach(w => {
+      const c = xmasNovelCastOf(w);
+      if (c && c.name && tx.includes(c.name) && !list.includes(w)) list.push(w);
+    });
+  }
+  const first = w => {
+    for (let j = Math.max(0, i0 - 3); j <= Math.min(rows.length - 1, i0 + 3); j += 1) {
+      const r = rows[j];
+      if (r && r.body && (j === i0 || !r.c || JSON.stringify(r.c) === cs) && own(r).includes(w)) return j;
+    }
+    return i0;
+  };
+  return list.map((w, k) => ({
+    w,
+    k,
+    at: first(w)
+  })).sort((a, b) => a.at - b.at || a.k - b.k).map(x => x.w).slice(0, 4);
+};
 const xmasNovelBodySrc = who => {
   const c = xmasNovelCastOf(who);
   if (!c) return '';
@@ -174817,7 +174850,9 @@ const XmasNovelBody = ({
   scene = '',
   at = 0,
   bg = null,
-  noBlood = false
+  noBlood = false,
+  slot = null,
+  dim = true
 }) => {
   const k = `${scene}:${who}`;
   const [again] = useState(() => xmasNovelBodyLast.k === k && Math.abs(at - xmasNovelBodyLast.at) <= 4);
@@ -174850,7 +174885,7 @@ const XmasNovelBody = ({
   const sit = pose === 'sit';
   const prone = slump || !sit && bust;
   const r = ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4);
-  const p = xmasNovelBodyPlace({
+  let p = xmasNovelBodyPlace({
     W: vp.W,
     H: vp.H,
     bg,
@@ -174858,6 +174893,31 @@ const XmasNovelBody = ({
     kind,
     ar: r
   });
+  if (slot && slot.n > 1) {
+    const n = slot.n;
+    const i = slot.i;
+    const k2 = (n === 2 ? 0.84 : n === 3 ? 0.72 : 0.62) * (i === 0 ? 1 : 0.92);
+    const w2 = p.w * k2;
+    const h2 = p.h * k2;
+    const cx = p.left + p.w / 2;
+    let dx = 0;
+    let dy = 0;
+    if (sit || slump) dx = (i - (n - 1) / 2) * w2 * 1.05;else if (i > 0) {
+      dx = (i % 2 === 1 ? 1 : -1) * Math.min(vp.W * 0.26, w2 * 0.55);
+      dy = Math.max(h2 * 0.85, 34) * Math.ceil(i / 2);
+    } else {
+      dx = -Math.min(vp.W * 0.05, w2 * 0.1);
+      dy = 10;
+    }
+    const left = Math.max(8, Math.min(vp.W - w2 - 8, cx + dx - w2 / 2));
+    p = {
+      ...p,
+      left,
+      bottom: p.bottom + dy,
+      w: w2,
+      h: h2
+    };
+  }
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round((p.left + p.w / 2) / vp.W * 100)}%`;
   const fy = `${Math.round((vp.H - p.bottom) / vp.H * 100)}%`;
@@ -174872,7 +174932,7 @@ const XmasNovelBody = ({
       '--fx': fx,
       '--fy': fy
     }
-  }, React.createElement("div", {
+  }, dim && React.createElement("div", {
     className: "mh-nv-body-dim"
   }), React.createElement("div", {
     className: `mh-nv-body-lie${sit ? ' sit' : prone ? ' sit prone' : ''}`,
@@ -177719,6 +177779,14 @@ const XmasNovelScreen = ({
     setHold(null);
     if (fn) fn();
   };
+  const bodyKeyOf = (r, s0) => {
+    if (!r || r.t !== 'band') return '';
+    if (!r.body) return Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '';
+    const sc0 = s0 && s0.cur ? xmasNovelSceneById(S, s0.cur.scene) : null;
+    const rows0 = sc0 && Array.isArray(sc0.rows) ? sc0.rows : [];
+    const ws = xmasNovelBodiesOf(rows0, rows0.indexOf(r), s0 && s0.cur && s0.cur.flags);
+    return ws.length ? [...ws].sort().join('+') : r.body;
+  };
   const arriveRow = (r, base, opts = {}) => {
     if (!r) return base;
     let s = base;
@@ -177732,7 +177800,7 @@ const XmasNovelScreen = ({
     const soon = fn => {
       if (holdMs) later.push(fn);else fn();
     };
-    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!(r.body || Array.isArray(r.fx) && r.fx.includes('fallen')) && (r.body || `fallen-${r.id}`) !== lastBodyRef.current;
+    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!bodyKeyOf(r, s) && bodyKeyOf(r, s) !== lastBodyRef.current;
     xmasNovelSeStop();
     soon(() => {
       if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
@@ -177795,7 +177863,7 @@ const XmasNovelScreen = ({
       }
     }
     {
-      const bodyKey = r.t === 'band' ? r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '') : '';
+      const bodyKey = bodyKeyOf(r, s);
       if (bodyKey && bodyKey !== lastBodyRef.current) {
         setReveal({
           id: r.id,
@@ -178599,14 +178667,30 @@ const XmasNovelScreen = ({
     key: `place-${sw.n}`,
     className: `mh-nv-place mh-nv-serif${sw.kind === 'past' ? ' past' : ''}${sw.fast ? ' fast' : ''}`,
     "data-xmas-novel-place": true
-  }, sw.place), isBand && row.body && !revealDark && React.createElement(XmasNovelBody, {
-    key: `body-${row.body}`,
-    bg: bg,
-    who: xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags),
-    scene: scene ? scene.id : '',
-    at: st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0,
-    noBlood: !!row.noBlood
-  }), isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && React.createElement(XmasNovelFallen, null), reveal && reveal.id === rowKey && React.createElement("div", {
+  }, sw.place), isBand && row.body && !revealDark && (() => {
+    const rows = scene && Array.isArray(scene.rows) ? scene.rows : [];
+    const ws = xmasNovelBodiesOf(rows, rows.indexOf(row), st && st.cur && st.cur.flags);
+    const list = ws.length ? ws : [xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)];
+    return list.map((w, i) => ({
+      w,
+      i
+    })).reverse().map(({
+      w,
+      i
+    }) => React.createElement(XmasNovelBody, {
+      key: `body-${w}`,
+      bg: bg,
+      who: w,
+      scene: scene ? scene.id : '',
+      at: st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0,
+      noBlood: !!row.noBlood,
+      slot: {
+        i,
+        n: list.length
+      },
+      dim: i === list.length - 1
+    }));
+  })(), isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && React.createElement(XmasNovelFallen, null), reveal && reveal.id === rowKey && React.createElement("div", {
     key: `veil-${reveal.n}`,
     className: `mh-nv-veil ${reveal.stage}${reveal.fast ? ' fast' : ''}`,
     "data-xmas-novel-veil": reveal.stage
@@ -181634,6 +181718,14 @@ const xmasNovelDeathEntries = script => {
         title: String(s.title || ''),
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : s.bg || '') || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
+        mates: r.body && typeof xmasNovelBodiesOf === 'function' ? {
+          1: xmasNovelBodiesOf(s.rows, idx, {
+            f_A1: 1
+          }),
+          2: xmasNovelBodiesOf(s.rows, idx, {
+            f_A1: 2
+          })
+        } : null,
         noBlood: !!r.noBlood || d.w === 'issa'
       });
     });
@@ -181783,7 +181875,10 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-ph .pool { position: absolute; left: 50%; bottom: 5%; width: 74%; height: 20%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, #7d0a12 0%, #5c070d 45%, rgba(58,5,8,.85) 70%, rgba(58,5,8,0) 100%); animation: mh-nvd-pool 1.4s ease-out both; }
 .mh-nvd-ph[data-snow] .pool { background: radial-gradient(closest-side, #8a0f17 0%, rgba(122,12,20,.8) 40%, rgba(90,8,14,.35) 70%, rgba(90,8,14,0) 100%); }
 @keyframes mh-nvd-pool { from { transform: translateX(-50%) scale(.4); opacity: .3; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
-.mh-nvd-ph .lie { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); }
+.mh-nvd-ph .lie { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); width: calc(var(--len, 70) * 1%); height: 0; padding-bottom: calc(var(--len, 70) * var(--r, .4) * 1%); }
+/* 横長の写真(横の画面の頁)では、体の厚みを写真の高さの46%までにする(上が切れていた・2026-11-29) */
+.mh-nvd-ph { container-type: size; }
+@supports (width: 1cqh) { .mh-nvd-ph .lie { width: min(calc(var(--len, 70) * 1cqw), calc(46cqh / var(--r, .4))); height: calc(min(calc(var(--len, 70) * 1cqw), calc(46cqh / var(--r, .4))) * var(--r, .4)); padding-bottom: 0; } }
 .mh-nvd-ph .lie img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); filter: brightness(0) drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .mh-nvd-ph .sit { position: absolute; left: 50%; bottom: -34%; height: 118%; transform: translateX(-50%) rotate(-8deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 62%,transparent 78%); mask-image: linear-gradient(180deg,#000 62%,transparent 78%); }
 .mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
@@ -181870,7 +181965,11 @@ const XmasNovelDeathPhoto = ({
   const pose = typeof XMAS_NOVEL_BODY_POSE !== 'undefined' && XMAS_NOVEL_BODY_POSE[e.sc] || 'lie';
   const monster = !!(c && c.kind === 'monster');
   const r = ar || (monster ? 1 : 0.4);
-  const len = monster ? 46 : 70;
+  const len0 = monster ? 46 : 70;
+  const side = who === 'sorashido' && e.w === 'lead' ? 2 : 1;
+  const mates = e.pose === 'body' && e.mates && Array.isArray(e.mates[side]) ? e.mates[side].filter(m => m && m !== who).slice(0, 3) : [];
+  const len = mates.length ? Math.round(len0 * (mates.length === 1 ? 0.82 : 0.7)) : len0;
+  const mateSrc = m => typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(m) : '';
   return React.createElement("span", {
     className: "mh-nvd-ph",
     "data-snow": bg.snow ? '' : undefined,
@@ -181914,7 +182013,46 @@ const XmasNovelDeathPhoto = ({
     who: who
   }))), e.pose === 'fallen' && React.createElement("span", {
     className: "fallen"
-  }, typeof XmasNovelFallen === 'function' ? React.createElement(XmasNovelFallen, null) : null), e.pose === 'body' && src && !broken && (pose === 'sit' || pose === 'slump' ? React.createElement("img", {
+  }, typeof XmasNovelFallen === 'function' ? React.createElement(XmasNovelFallen, null) : null), e.pose === 'body' && mates.map((m, j) => {
+    const ms = mateSrc(m);
+    if (!ms) return null;
+    if (pose === 'sit' || pose === 'slump') return React.createElement("img", {
+      key: m,
+      className: pose,
+      src: ms,
+      alt: "",
+      draggable: false,
+      style: {
+        left: `${50 + (j % 2 === 0 ? 26 : -26)}%`,
+        height: '96%',
+        bottom: '-28%'
+      }
+    });
+    return React.createElement("span", {
+      key: m,
+      className: "lie",
+      style: {
+        '--len': len * 0.92,
+        '--r': 0.4,
+        left: `${50 + (j % 2 === 0 ? 24 : -24)}%`,
+        bottom: `${13 + 10 * (Math.floor(j / 2) + 1)}%`
+      }
+    }, React.createElement("img", {
+      src: ms,
+      alt: "",
+      draggable: false,
+      ref: im => {
+        if (im) {
+          const box = im.parentElement;
+          if (box) {
+            const W = box.clientWidth;
+            im.style.height = `${W}px`;
+            im.style.width = `${Math.round(W * 0.4)}px`;
+          }
+        }
+      }
+    }));
+  }), e.pose === 'body' && src && !broken && (pose === 'sit' || pose === 'slump' ? React.createElement("img", {
     className: pose,
     src: src,
     alt: "",
@@ -181923,11 +182061,13 @@ const XmasNovelDeathPhoto = ({
   }) : React.createElement("span", {
     className: "lie",
     style: {
-      width: `${len}%`,
-      height: 0,
-      paddingBottom: `${len * r}%`,
+      '--len': len,
+      '--r': r,
       ...(monster ? {
         bottom: '2%'
+      } : {}),
+      ...(mates.length ? {
+        left: '42%'
       } : {})
     }
   }, React.createElement("img", {

@@ -101,7 +101,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         if (news !== want) ng(`${st.name} ${vn}: 初めて開いたのに「新」が ${news}(見込み ${want})`);
         await page.screenshot({ path: path.join(OUT, `${st.name}-list-${vn}.jpg`), type: 'jpeg', quality: 80 });
         const picks = [...new Set(await page.locator('[data-xmas-novel-death][data-open]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death'))))];
-        const shots = st.name === '2-all' ? picks.filter((id, i) => i % 3 === 0 || /^C12-6:/.test(id)) : picks; // 12年前の人(カノンの影・2026-11-29)はいつも撮る
+        const shots = st.name === '2-all' ? picks.filter((id, i) => i % 3 === 0 || /^C12-6:|^WZ-8A:(atsu|kyuko)/.test(id)) : picks; // 12年前の人(カノンの影・2026-11-29)と、2人が並ぶ頁(WZ-8A のあつ・きゅうこ)はいつも撮る
         for (const id of shots) {
           await page.locator(`[data-xmas-novel-death="${id}"]`).first().click();
           await page.locator('[data-xmas-novel-death-page]').waitFor({ timeout: 5000 });

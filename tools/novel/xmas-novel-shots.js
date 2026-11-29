@@ -608,11 +608,13 @@ const SHOTS_DL = [];
 [['p1-wz4', 'WZ-4-19', 1, ['END-G'], { kuroba: 'dead', mochimaru: 'dead' }, '登場人物の窓(記録係の聖夜・4人)'],
  ['p2-c3', '3-1-17', 1, null, {}, '登場人物の窓(第3章・黒羽)'],
  ['p3-intro', '1-6-4', 1, null, {}, '登場人物の窓(第1章・最初の夜の紹介)'],
+ ['m1-wz8a-7b', 'WZ-8A-7b', 1, ['END-G'], {}, '2人の遺体(あつ・きゅうこ)'],
+ ['m2-wz8a-7c', 'WZ-8A-7c', 1, ['END-G'], {}, '2人の遺体(続く行・暗転し直さない)'],
  ['b1-kuroba', '3-1-4', 1, null, {}, '倒れた帯(第3章・黒羽)'],
  ['b2-mochi', '10-3-7', 1, null, {}, '倒れた帯(第10章・もちまる)']].forEach(([name, row, side, endings, panel, label]) => {
-  SHOTS_DL.push({ name: `${name}-tate`, row, side, endings, panel, wait: name[0] === 'b' ? 7000 : 0, label: `${label}(縦)` });
+  SHOTS_DL.push({ name: `${name}-tate`, row, side, endings, panel, wait: name[0] === 'b' || name[0] === 'm' ? 7000 : 0, label: `${label}(縦)` });
   if (name === 'p1-wz4' || name === 'b2-mochi') SHOTS_DL.push({ name: `${name}-move`, row, side, endings, panel, frames: name[0] === 'p' ? [400, 900, 1500, 2100, 2800, 3600, 4800] : [600, 2500, 4200, 4900, 5600, 7000], label: `${label}(動きの途中・縦)` });
-  SHOTS_DL.push({ name: `${name}-yoko`, row, side, endings, panel, wait: name[0] === 'b' ? 7000 : 0, land: true, label: `${label}(横)` });
+  SHOTS_DL.push({ name: `${name}-yoko`, row, side, endings, panel, wait: name[0] === 'b' || name[0] === 'm' ? 7000 : 0, land: true, label: `${label}(横)` });
 });
 // 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/)。台本は変えず、END-B の行に撮るときだけ差し込む
 const AX_DEMO = { 'B-3': ['hit', 'splat'], 'B-4': ['tunnel', 'pulse'], 'B-5': ['blur', 'tilt', 'hand'], 'B-8': ['fade'], 'B-9': ['tunnel', 'fade', 'culprit'], 'B-13': ['last'] };
@@ -706,7 +708,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         const r = img.getBoundingClientRect(); const b = box ? box.getBoundingClientRect() : null; const fig = img.parentElement.getBoundingClientRect();
         return ` 絵 ${img.getAttribute('src').split('?')[0].split('/').pop()} 左${Math.round(r.left)} 上${Math.round(r.top)} 幅${Math.round(r.width)} 高${Math.round(r.height)} / 切れ目${Math.round(fig.bottom)} 文字の箱の上${b ? Math.round(b.top) : '-'}`;
       }) : '';
-      console.log(`${errors.length ? 'NG' : 'OK'}: ${sh.name} ${sh.label} — 画面の行 ${row}${rect}${errors.length ? ` エラー ${errors[0]}` : ''}`);
+      const probe = process.argv.includes('--probe') ? await page.evaluate(() => [...document.querySelectorAll('[data-xmas-novel-body]')].map((el) => { const lie = el.querySelector('.mh-nv-body-lie'); const r = lie ? lie.getBoundingClientRect() : null; return `${el.getAttribute('data-xmas-novel-body')}:${r ? `左${Math.round(r.left)} 上${Math.round(r.top)} 幅${Math.round(r.width)} 高${Math.round(r.height)}` : '-'}`; }).join(' / ')) : '';
+      console.log(`${errors.length ? 'NG' : 'OK'}: ${sh.name} ${sh.label} — 画面の行 ${row}${rect}${probe ? ` 遺体 ${probe}` : ''}${errors.length ? ` エラー ${errors[0]}` : ''}`);
       if (errors.length) bad += 1;
       await page.context().close();
     }
