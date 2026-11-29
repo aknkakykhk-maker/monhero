@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ad5e775855245696
+// generated-sha256: f62572bf4dde25e3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -74245,19 +74245,57 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   // ---- 音 ----------------------------------------------------------------
   const S = {};
 
-  // ノック「コン、コン、コン」(木の扉)。count 回数 / hard 強く叩く
+  // ノック。r1126-115 追記13(社長「ドアを叩く音がかるい。もっと重いどんどん！みたいなかんじに」)で、厚い木の扉を拳で叩く「ドン、ドン！」にした。
+  //   低い胴鳴り(胸に来る低音)+扉の板の鳴り+拳が当たるこもった音+枠のがたつき+廊下の響き。間は 0.62 秒(重い物は速く叩けない)。
+  //   count 回数 / hard いっそう強く / light 前の軽い「コン、コン」(木の扉を指で叩く)
   S.knock = (ctx, out, o = {}) => {
     const n = o.count || 3, t0 = ctx.currentTime + 0.02, r = rand(31);
-    const bus = withReverb(ctx, out, 0.6, 0.25);
+    if (o.light) {
+      const bus = withReverb(ctx, out, 0.6, 0.25);
+      let t = t0;
+      for (let i = 0; i < n; i++) {
+        const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
+        tone(ctx, bus, t, { f: 150, to: 95, glide: 0.06, dur: 0.09, peak: 0.55 * v });
+        tone(ctx, bus, t, { f: 420, to: 300, glide: 0.03, dur: 0.04, peak: 0.25 * v, type: 'triangle' });
+        noiseHit(ctx, bus, t, { f: 900, q: 1.2, dur: 0.035, peak: 0.45 * v, offset: i * 0.3 });
+        t += 0.19 + r() * 0.05;
+      }
+      return { dur: t - t0 + 0.6 };
+    }
+    const room = withReverb(ctx, gainNode(ctx, out, 1.8), 1.4, 0.34), every = o.every || 0.62;
     let t = t0;
     for (let i = 0; i < n; i++) {
-      const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
-      tone(ctx, bus, t, { f: 150, to: 95, glide: 0.06, dur: 0.09, peak: 0.55 * v });
-      tone(ctx, bus, t, { f: 420, to: 300, glide: 0.03, dur: 0.04, peak: 0.25 * v, type: 'triangle' });
-      noiseHit(ctx, bus, t, { f: 900, q: 1.2, dur: 0.035, peak: 0.45 * v, offset: i * 0.3 });
-      t += 0.19 + r() * 0.05;
+      const v = (o.hard ? 1 : 0.85) * (i === n - 1 ? 1 : 0.92);
+      tone(ctx, room, t, { f: 105, to: 50, glide: 0.12, dur: 0.34, peak: 0.42 * v });
+      tone(ctx, room, t, { f: 200, to: 118, glide: 0.06, dur: 0.17, peak: 0.26 * v, type: 'triangle' });
+      noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 720, dur: 0.12, peak: 0.36 * v, offset: i * 0.37 });
+      noiseHit(ctx, room, t + 0.004, { f: 2100, q: 3, dur: 0.025, peak: 0.09 * v, offset: i * 0.21 });
+      noiseHit(ctx, room, t + 0.05, { f: 3300, q: 7, dur: 0.07, peak: 0.035 * v, offset: i * 0.53 });
+      t += every + (r() - 0.5) * 0.05;
     }
-    return { dur: t - t0 + 0.6 };
+    return { dur: t - t0 + 1.4 };
+  };
+
+  // 重い物がぶつかる・殴る「ゴッ」(r1126-115 追記13)。低い胴鳴りとこもった衝撃と、部屋の残り。hard 硬い物(骨に響く芯を足す)
+  S.thudHeavy = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.8), 1.5, 0.3);
+    tone(ctx, room, t, { f: 88, to: 40, glide: 0.16, dur: 0.45, peak: 0.45 });
+    tone(ctx, room, t, { f: 165, to: 90, glide: 0.07, dur: 0.2, peak: 0.26, type: 'triangle' });
+    noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 520, dur: 0.2, peak: 0.42, offset: 0.61 });
+    if (o.hard) noiseHit(ctx, room, t + 0.002, { f: 1300, q: 2, dur: 0.035, peak: 0.16, offset: 0.27 });
+    return { dur: 1.6 };
+  };
+
+  // 重く閉まる扉「バタン……ガチャ」(r1126-115 追記13)。扉の板がぶつかる低い音のあとに、留め金が落ちる金具の音
+  S.slamHeavy = (ctx, out) => {
+    const t = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.7), 1.6, 0.34);
+    tone(ctx, room, t, { f: 95, to: 45, glide: 0.14, dur: 0.42, peak: 0.44 });
+    tone(ctx, room, t, { f: 230, to: 130, glide: 0.05, dur: 0.16, peak: 0.24, type: 'triangle' });
+    noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 900, dur: 0.16, peak: 0.4, offset: 0.33 });
+    noiseHit(ctx, room, t + 0.03, { f: 2600, q: 5, dur: 0.1, peak: 0.05, offset: 0.71 });
+    tone(ctx, room, t + 0.14, { f: 1650, dur: 0.05, peak: 0.07, type: 'triangle' });
+    noiseHit(ctx, room, t + 0.14, { f: 4200, q: 8, dur: 0.03, peak: 0.08, offset: 0.12 });
+    return { dur: 1.8 };
   };
 
   // 木の床の足音(ゆっくり歩く)。count 歩 / every 間隔 / creak ときどき床がきしむ
@@ -74559,7 +74597,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
-    ['knock', 'ノック「コン、コン、コン」', '事件簿: 部屋を訪ねる・夜中の訪問者。ほかのモード: 助手の部屋に入る', { count: 3 }],
+    ['knock', 'ノック「ドン、ドン！」(重い扉を拳で)', '事件簿: 部屋を訪ねる・夜中の訪問者・扉を叩く(light:true で前の軽い「コン、コン」)', { count: 3 }],
+    ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}],
+    ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}],
     ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', { count: 4 }],
     ['stepSnow', '雪を踏む足音', '事件簿: 雪の庭・足跡を調べる', { count: 4 }],
     ['heartbeat', '心臓の音「ドクン」', '事件簿: 緊張・推理の問いの直前(beats:0 で止めるまで続く)', { beats: 6 }],
@@ -74612,8 +74652,9 @@ const xmasNovelLibStopAll = () => {
 };
 const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h]; } };
 //  kind = 'L.knock' / 'F.clock-strike' など、n = 台本の回数(0 は書いていない)
-//  vol … 0〜1 の小さめにする倍率(台詞送りの音など。書かなければ素材庫の大きさのまま)
-const xmasNovelLibPlay = (kind, n, vol) => {
+//  vol … 0〜2 の倍率(台詞送りの音などは小さく・帯の足音や扉は大きく。書かなければ素材庫の大きさのまま)
+//  more … 合成の音へ足す設定(帯の音の表 XMAS_NOVEL_SE_SEQ から { hard: true } などを渡す・r1126-115 追記13)
+const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
     const id = String(kind || '').slice(2);
@@ -74629,11 +74670,11 @@ const xmasNovelLibPlay = (kind, n, vol) => {
       return;
     }
     if (/^L\./.test(kind) && typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      const opts = XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {};
+      const opts = { ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}), ...(more && typeof more === 'object' ? more : {}) };
       Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then((o) => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
-        if (Number.isFinite(vol) && vol >= 0 && vol < 1) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
+        if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
         xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
       }).catch(() => {});
     }
@@ -75995,30 +76036,33 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
   tick: { gap: 520, hold: 300, play: [['nvTick', true]] },
   letter: { gap: 0, hold: 1500, play: ['nvDread'] },
-  knock: { gap: 460, hold: 300, play: ['nvThud'] },
-  thud: { gap: 420, hold: 250, play: ['nvThud'] },
+  //   r1126-115 追記13(社長「SEのレベルがひくい。ドアを叩く音がかるい。もっと重いどんどん！」): 叩く・ぶつかる・倒れる・閉まる音は
+  //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
+  knock: { gap: 640, hold: 450, play: [['L.knock', 1]] },
+  thud: { gap: 520, hold: 400, play: ['L.thudHeavy'] },
+  impact: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] }, // 前はバトルの攻撃の音(enemyAttack)
   creak: { gap: 0, hold: 800, play: ['nvCreak'] },
   creakGlass: { gap: 0, hold: 1200, play: ['nvCreak', ['nvGlass', undefined, 650]] },
   glass: { gap: 0, hold: 500, play: ['nvGlass'] },
   windGlass: { gap: 0, hold: 1500, play: ['nvWind', ['nvGlass', undefined, 500], ['nvGlass', undefined, 1100]] },
-  slamLock: { gap: 0, hold: 700, play: ['nvThud', ['nvTick', true, 380], ['nvTick', false, 470]] },
+  slamLock: { gap: 0, hold: 900, play: ['L.slamHeavy', ['nvTick', true, 520], ['nvTick', false, 610]] },
   lock: { gap: 0, hold: 400, play: [['nvTick', true], ['nvTick', false, 90]] },
   rustle: { gap: 0, hold: 400, play: ['nvRustle'] },
   dread: { gap: 0, hold: 1500, play: ['nvDread'] },
-  lightsOut: { gap: 0, hold: 1500, play: ['nvThud', ['nvDread', undefined, 120]] },
+  lightsOut: { gap: 0, hold: 1500, play: ['L.thudHeavy', ['nvDread', undefined, 120]] },
   musicbox: { gap: 0, hold: 1800, play: ['nvMusicBox'] },
   clap: { gap: 0, hold: 1200, play: ['nvRustle', ['nvRustle', undefined, 650]] },
   fire: { gap: 0, hold: 1500, play: ['nvFire'] },
   wind: { gap: 0, hold: 2500, play: ['nvWind'] },
   //   r1126-093 追記3: 足音・駆ける・殴られる・倒れる・悲鳴の手前の息・扉・吹きこむ風
-  steps: { gap: 0, hold: 1500, play: ['nvStep'] },
+  steps: { gap: 0, hold: 1700, play: [['L.stepWood', 2, 0, { vol: 1.6 }]] },
   run: { gap: 0, hold: 1300, play: ['nvRun'] },
-  hit: { gap: 0, hold: 500, play: ['nvHit'] },
-  hitFall: { gap: 0, hold: 1200, play: ['nvHit', ['nvFall', undefined, 420]] },
-  fall: { gap: 0, hold: 1000, play: ['nvFall'] },
+  hit: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] },
+  hitFall: { gap: 0, hold: 1400, play: [['L.thudHeavy', 0, 0, { hard: true }], ['F.fall-heavy', 0, 420]] },
+  fall: { gap: 0, hold: 1200, play: ['F.fall-heavy'] },
   scream: { gap: 0, hold: 1500, play: ['nvGasp', ['nvDread', undefined, 260]] },
-  door: { gap: 0, hold: 900, play: ['nvDoor'] },
-  doorGust: { gap: 0, hold: 1500, play: ['nvDoor', ['nvGust', undefined, 200]] },
+  door: { gap: 0, hold: 1200, play: [['L.doorCreak', 0, 0, { len: 1.1, vol: 1.7 }]] },
+  doorGust: { gap: 0, hold: 1500, play: [['L.doorCreak', 0, 0, { len: 0.9, vol: 1.7 }], ['nvGust', undefined, 200]] },
   gust: { gap: 0, hold: 1500, play: ['nvGust'] },
   glassKnock: { gap: 380, hold: 300, play: ['nvGlass'] },
   winding: { gap: 330, hold: 250, play: [['nvTick', true], ['nvTick', false, 120]] },
@@ -76073,7 +76117,8 @@ const xmasNovelSeHit = (kind) => {
     xmasNovelSeLast = { kind, at: Date.now() };
     // 表の画面の口(fgSe)から鳴らす(裏クイックの音を止める印を受けない・r1126-072。上の xmasNovelSe と同じ)
     seq.play.forEach((item) => {
-      const [name, arg, delay] = Array.isArray(item) ? item : [item];
+      const [name, arg, delay, opts] = Array.isArray(item) ? item : [item];
+      if (/^[LF]\./.test(name)) { const go = () => xmasNovelLibPlay(name, Number(arg) || 0, opts && opts.vol, opts); if (delay > 0) xmasNovelSeTimers.push(setTimeout(go, delay)); else go(); return; }
       const fn = xmasNovelSeFn(name);
       if (!fn) return;
       if (delay > 0) xmasNovelSeTimers.push(setTimeout(() => fn(arg), delay)); else fn(arg);

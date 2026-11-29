@@ -113,19 +113,57 @@
   // ---- 音 ----------------------------------------------------------------
   const S = {};
 
-  // ノック「コン、コン、コン」(木の扉)。count 回数 / hard 強く叩く
+  // ノック。r1126-115 追記13(社長「ドアを叩く音がかるい。もっと重いどんどん！みたいなかんじに」)で、厚い木の扉を拳で叩く「ドン、ドン！」にした。
+  //   低い胴鳴り(胸に来る低音)+扉の板の鳴り+拳が当たるこもった音+枠のがたつき+廊下の響き。間は 0.62 秒(重い物は速く叩けない)。
+  //   count 回数 / hard いっそう強く / light 前の軽い「コン、コン」(木の扉を指で叩く)
   S.knock = (ctx, out, o = {}) => {
     const n = o.count || 3, t0 = ctx.currentTime + 0.02, r = rand(31);
-    const bus = withReverb(ctx, out, 0.6, 0.25);
+    if (o.light) {
+      const bus = withReverb(ctx, out, 0.6, 0.25);
+      let t = t0;
+      for (let i = 0; i < n; i++) {
+        const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
+        tone(ctx, bus, t, { f: 150, to: 95, glide: 0.06, dur: 0.09, peak: 0.55 * v });
+        tone(ctx, bus, t, { f: 420, to: 300, glide: 0.03, dur: 0.04, peak: 0.25 * v, type: 'triangle' });
+        noiseHit(ctx, bus, t, { f: 900, q: 1.2, dur: 0.035, peak: 0.45 * v, offset: i * 0.3 });
+        t += 0.19 + r() * 0.05;
+      }
+      return { dur: t - t0 + 0.6 };
+    }
+    const room = withReverb(ctx, gainNode(ctx, out, 1.8), 1.4, 0.34), every = o.every || 0.62;
     let t = t0;
     for (let i = 0; i < n; i++) {
-      const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
-      tone(ctx, bus, t, { f: 150, to: 95, glide: 0.06, dur: 0.09, peak: 0.55 * v });
-      tone(ctx, bus, t, { f: 420, to: 300, glide: 0.03, dur: 0.04, peak: 0.25 * v, type: 'triangle' });
-      noiseHit(ctx, bus, t, { f: 900, q: 1.2, dur: 0.035, peak: 0.45 * v, offset: i * 0.3 });
-      t += 0.19 + r() * 0.05;
+      const v = (o.hard ? 1 : 0.85) * (i === n - 1 ? 1 : 0.92);
+      tone(ctx, room, t, { f: 105, to: 50, glide: 0.12, dur: 0.34, peak: 0.42 * v });
+      tone(ctx, room, t, { f: 200, to: 118, glide: 0.06, dur: 0.17, peak: 0.26 * v, type: 'triangle' });
+      noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 720, dur: 0.12, peak: 0.36 * v, offset: i * 0.37 });
+      noiseHit(ctx, room, t + 0.004, { f: 2100, q: 3, dur: 0.025, peak: 0.09 * v, offset: i * 0.21 });
+      noiseHit(ctx, room, t + 0.05, { f: 3300, q: 7, dur: 0.07, peak: 0.035 * v, offset: i * 0.53 });
+      t += every + (r() - 0.5) * 0.05;
     }
-    return { dur: t - t0 + 0.6 };
+    return { dur: t - t0 + 1.4 };
+  };
+
+  // 重い物がぶつかる・殴る「ゴッ」(r1126-115 追記13)。低い胴鳴りとこもった衝撃と、部屋の残り。hard 硬い物(骨に響く芯を足す)
+  S.thudHeavy = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.8), 1.5, 0.3);
+    tone(ctx, room, t, { f: 88, to: 40, glide: 0.16, dur: 0.45, peak: 0.45 });
+    tone(ctx, room, t, { f: 165, to: 90, glide: 0.07, dur: 0.2, peak: 0.26, type: 'triangle' });
+    noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 520, dur: 0.2, peak: 0.42, offset: 0.61 });
+    if (o.hard) noiseHit(ctx, room, t + 0.002, { f: 1300, q: 2, dur: 0.035, peak: 0.16, offset: 0.27 });
+    return { dur: 1.6 };
+  };
+
+  // 重く閉まる扉「バタン……ガチャ」(r1126-115 追記13)。扉の板がぶつかる低い音のあとに、留め金が落ちる金具の音
+  S.slamHeavy = (ctx, out) => {
+    const t = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.7), 1.6, 0.34);
+    tone(ctx, room, t, { f: 95, to: 45, glide: 0.14, dur: 0.42, peak: 0.44 });
+    tone(ctx, room, t, { f: 230, to: 130, glide: 0.05, dur: 0.16, peak: 0.24, type: 'triangle' });
+    noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 900, dur: 0.16, peak: 0.4, offset: 0.33 });
+    noiseHit(ctx, room, t + 0.03, { f: 2600, q: 5, dur: 0.1, peak: 0.05, offset: 0.71 });
+    tone(ctx, room, t + 0.14, { f: 1650, dur: 0.05, peak: 0.07, type: 'triangle' });
+    noiseHit(ctx, room, t + 0.14, { f: 4200, q: 8, dur: 0.03, peak: 0.08, offset: 0.12 });
+    return { dur: 1.8 };
   };
 
   // 木の床の足音(ゆっくり歩く)。count 歩 / every 間隔 / creak ときどき床がきしむ
@@ -427,7 +465,9 @@
 
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
-    ['knock', 'ノック「コン、コン、コン」', '事件簿: 部屋を訪ねる・夜中の訪問者。ほかのモード: 助手の部屋に入る', { count: 3 }],
+    ['knock', 'ノック「ドン、ドン！」(重い扉を拳で)', '事件簿: 部屋を訪ねる・夜中の訪問者・扉を叩く(light:true で前の軽い「コン、コン」)', { count: 3 }],
+    ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}],
+    ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}],
     ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', { count: 4 }],
     ['stepSnow', '雪を踏む足音', '事件簿: 雪の庭・足跡を調べる', { count: 4 }],
     ['heartbeat', '心臓の音「ドクン」', '事件簿: 緊張・推理の問いの直前(beats:0 で止めるまで続く)', { beats: 6 }],
@@ -480,8 +520,9 @@ const xmasNovelLibStopAll = () => {
 };
 const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h]; } };
 //  kind = 'L.knock' / 'F.clock-strike' など、n = 台本の回数(0 は書いていない)
-//  vol … 0〜1 の小さめにする倍率(台詞送りの音など。書かなければ素材庫の大きさのまま)
-const xmasNovelLibPlay = (kind, n, vol) => {
+//  vol … 0〜2 の倍率(台詞送りの音などは小さく・帯の足音や扉は大きく。書かなければ素材庫の大きさのまま)
+//  more … 合成の音へ足す設定(帯の音の表 XMAS_NOVEL_SE_SEQ から { hard: true } などを渡す・r1126-115 追記13)
+const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
     const id = String(kind || '').slice(2);
@@ -497,11 +538,11 @@ const xmasNovelLibPlay = (kind, n, vol) => {
       return;
     }
     if (/^L\./.test(kind) && typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      const opts = XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {};
+      const opts = { ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}), ...(more && typeof more === 'object' ? more : {}) };
       Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then((o) => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
-        if (Number.isFinite(vol) && vol >= 0 && vol < 1) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
+        if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
         xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
       }).catch(() => {});
     }

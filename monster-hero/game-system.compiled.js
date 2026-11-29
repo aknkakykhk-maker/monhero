@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e68b31f38b4f2c32
+// source-sha256: 9f708bac56c59971
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -157957,36 +157957,172 @@ const XMAS_NOVEL_SCRIPT = {
     const n = o.count || 3,
       t0 = ctx.currentTime + 0.02,
       r = rand(31);
-    const bus = withReverb(ctx, out, 0.6, 0.25);
+    if (o.light) {
+      const bus = withReverb(ctx, out, 0.6, 0.25);
+      let t = t0;
+      for (let i = 0; i < n; i++) {
+        const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
+        tone(ctx, bus, t, {
+          f: 150,
+          to: 95,
+          glide: 0.06,
+          dur: 0.09,
+          peak: 0.55 * v
+        });
+        tone(ctx, bus, t, {
+          f: 420,
+          to: 300,
+          glide: 0.03,
+          dur: 0.04,
+          peak: 0.25 * v,
+          type: 'triangle'
+        });
+        noiseHit(ctx, bus, t, {
+          f: 900,
+          q: 1.2,
+          dur: 0.035,
+          peak: 0.45 * v,
+          offset: i * 0.3
+        });
+        t += 0.19 + r() * 0.05;
+      }
+      return {
+        dur: t - t0 + 0.6
+      };
+    }
+    const room = withReverb(ctx, gainNode(ctx, out, 1.8), 1.4, 0.34),
+      every = o.every || 0.62;
     let t = t0;
     for (let i = 0; i < n; i++) {
-      const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
-      tone(ctx, bus, t, {
-        f: 150,
-        to: 95,
-        glide: 0.06,
-        dur: 0.09,
-        peak: 0.55 * v
+      const v = (o.hard ? 1 : 0.85) * (i === n - 1 ? 1 : 0.92);
+      tone(ctx, room, t, {
+        f: 105,
+        to: 50,
+        glide: 0.12,
+        dur: 0.34,
+        peak: 0.42 * v
       });
-      tone(ctx, bus, t, {
-        f: 420,
-        to: 300,
-        glide: 0.03,
-        dur: 0.04,
-        peak: 0.25 * v,
+      tone(ctx, room, t, {
+        f: 200,
+        to: 118,
+        glide: 0.06,
+        dur: 0.17,
+        peak: 0.26 * v,
         type: 'triangle'
       });
-      noiseHit(ctx, bus, t, {
-        f: 900,
-        q: 1.2,
-        dur: 0.035,
-        peak: 0.45 * v,
-        offset: i * 0.3
+      noiseHit(ctx, room, t, {
+        pink: true,
+        type: 'lowpass',
+        f: 720,
+        dur: 0.12,
+        peak: 0.36 * v,
+        offset: i * 0.37
       });
-      t += 0.19 + r() * 0.05;
+      noiseHit(ctx, room, t + 0.004, {
+        f: 2100,
+        q: 3,
+        dur: 0.025,
+        peak: 0.09 * v,
+        offset: i * 0.21
+      });
+      noiseHit(ctx, room, t + 0.05, {
+        f: 3300,
+        q: 7,
+        dur: 0.07,
+        peak: 0.035 * v,
+        offset: i * 0.53
+      });
+      t += every + (r() - 0.5) * 0.05;
     }
     return {
-      dur: t - t0 + 0.6
+      dur: t - t0 + 1.4
+    };
+  };
+  S.thudHeavy = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02,
+      room = withReverb(ctx, gainNode(ctx, out, 1.8), 1.5, 0.3);
+    tone(ctx, room, t, {
+      f: 88,
+      to: 40,
+      glide: 0.16,
+      dur: 0.45,
+      peak: 0.45
+    });
+    tone(ctx, room, t, {
+      f: 165,
+      to: 90,
+      glide: 0.07,
+      dur: 0.2,
+      peak: 0.26,
+      type: 'triangle'
+    });
+    noiseHit(ctx, room, t, {
+      pink: true,
+      type: 'lowpass',
+      f: 520,
+      dur: 0.2,
+      peak: 0.42,
+      offset: 0.61
+    });
+    if (o.hard) noiseHit(ctx, room, t + 0.002, {
+      f: 1300,
+      q: 2,
+      dur: 0.035,
+      peak: 0.16,
+      offset: 0.27
+    });
+    return {
+      dur: 1.6
+    };
+  };
+  S.slamHeavy = (ctx, out) => {
+    const t = ctx.currentTime + 0.02,
+      room = withReverb(ctx, gainNode(ctx, out, 1.7), 1.6, 0.34);
+    tone(ctx, room, t, {
+      f: 95,
+      to: 45,
+      glide: 0.14,
+      dur: 0.42,
+      peak: 0.44
+    });
+    tone(ctx, room, t, {
+      f: 230,
+      to: 130,
+      glide: 0.05,
+      dur: 0.16,
+      peak: 0.24,
+      type: 'triangle'
+    });
+    noiseHit(ctx, room, t, {
+      pink: true,
+      type: 'lowpass',
+      f: 900,
+      dur: 0.16,
+      peak: 0.4,
+      offset: 0.33
+    });
+    noiseHit(ctx, room, t + 0.03, {
+      f: 2600,
+      q: 5,
+      dur: 0.1,
+      peak: 0.05,
+      offset: 0.71
+    });
+    tone(ctx, room, t + 0.14, {
+      f: 1650,
+      dur: 0.05,
+      peak: 0.07,
+      type: 'triangle'
+    });
+    noiseHit(ctx, room, t + 0.14, {
+      f: 4200,
+      q: 8,
+      dur: 0.03,
+      peak: 0.08,
+      offset: 0.12
+    });
+    return {
+      dur: 1.8
     };
   };
   S.stepWood = (ctx, out, o = {}) => {
@@ -158648,9 +158784,9 @@ const XMAS_NOVEL_SCRIPT = {
       dur: n * every + 1.2
     };
   };
-  const LIST = [['knock', 'ノック「コン、コン、コン」', '事件簿: 部屋を訪ねる・夜中の訪問者。ほかのモード: 助手の部屋に入る', {
+  const LIST = [['knock', 'ノック「ドン、ドン！」(重い扉を拳で)', '事件簿: 部屋を訪ねる・夜中の訪問者・扉を叩く(light:true で前の軽い「コン、コン」)', {
     count: 3
-  }], ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', {
+  }], ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}], ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}], ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', {
     count: 4
   }], ['stepSnow', '雪を踏む足音', '事件簿: 雪の庭・足跡を調べる', {
     count: 4
@@ -158738,7 +158874,7 @@ const xmasNovelLibKeep = h => {
     xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h];
   }
 };
-const xmasNovelLibPlay = (kind, n, vol) => {
+const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
     const id = String(kind || '').slice(2);
@@ -158756,11 +158892,14 @@ const xmasNovelLibPlay = (kind, n, vol) => {
       return;
     }
     if (/^L\./.test(kind) && typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      const opts = XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {};
+      const opts = {
+        ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}),
+        ...(more && typeof more === 'object' ? more : {})
+      };
       Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then(o => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
-        if (Number.isFinite(vol) && vol >= 0 && vol < 1) {
+        if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) {
           const g = o.ctx.createGain();
           g.gain.value = vol;
           g.connect(o.out);
@@ -160862,14 +161001,21 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
     play: ['nvDread']
   },
   knock: {
-    gap: 460,
-    hold: 300,
-    play: ['nvThud']
+    gap: 640,
+    hold: 450,
+    play: [['L.knock', 1]]
   },
   thud: {
-    gap: 420,
-    hold: 250,
-    play: ['nvThud']
+    gap: 520,
+    hold: 400,
+    play: ['L.thudHeavy']
+  },
+  impact: {
+    gap: 0,
+    hold: 600,
+    play: [['L.thudHeavy', 0, 0, {
+      hard: true
+    }]]
   },
   creak: {
     gap: 0,
@@ -160893,8 +161039,8 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   slamLock: {
     gap: 0,
-    hold: 700,
-    play: ['nvThud', ['nvTick', true, 380], ['nvTick', false, 470]]
+    hold: 900,
+    play: ['L.slamHeavy', ['nvTick', true, 520], ['nvTick', false, 610]]
   },
   lock: {
     gap: 0,
@@ -160914,7 +161060,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   lightsOut: {
     gap: 0,
     hold: 1500,
-    play: ['nvThud', ['nvDread', undefined, 120]]
+    play: ['L.thudHeavy', ['nvDread', undefined, 120]]
   },
   musicbox: {
     gap: 0,
@@ -160938,8 +161084,10 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   steps: {
     gap: 0,
-    hold: 1500,
-    play: ['nvStep']
+    hold: 1700,
+    play: [['L.stepWood', 2, 0, {
+      vol: 1.6
+    }]]
   },
   run: {
     gap: 0,
@@ -160948,18 +161096,22 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   hit: {
     gap: 0,
-    hold: 500,
-    play: ['nvHit']
+    hold: 600,
+    play: [['L.thudHeavy', 0, 0, {
+      hard: true
+    }]]
   },
   hitFall: {
     gap: 0,
-    hold: 1200,
-    play: ['nvHit', ['nvFall', undefined, 420]]
+    hold: 1400,
+    play: [['L.thudHeavy', 0, 0, {
+      hard: true
+    }], ['F.fall-heavy', 0, 420]]
   },
   fall: {
     gap: 0,
-    hold: 1000,
-    play: ['nvFall']
+    hold: 1200,
+    play: ['F.fall-heavy']
   },
   scream: {
     gap: 0,
@@ -160968,13 +161120,19 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   door: {
     gap: 0,
-    hold: 900,
-    play: ['nvDoor']
+    hold: 1200,
+    play: [['L.doorCreak', 0, 0, {
+      len: 1.1,
+      vol: 1.7
+    }]]
   },
   doorGust: {
     gap: 0,
     hold: 1500,
-    play: ['nvDoor', ['nvGust', undefined, 200]]
+    play: [['L.doorCreak', 0, 0, {
+      len: 0.9,
+      vol: 1.7
+    }], ['nvGust', undefined, 200]]
   },
   gust: {
     gap: 0,
@@ -161077,7 +161235,12 @@ const xmasNovelSeHit = kind => {
       at: Date.now()
     };
     seq.play.forEach(item => {
-      const [name, arg, delay] = Array.isArray(item) ? item : [item];
+      const [name, arg, delay, opts] = Array.isArray(item) ? item : [item];
+      if (/^[LF]\./.test(name)) {
+        const go = () => xmasNovelLibPlay(name, Number(arg) || 0, opts && opts.vol, opts);
+        if (delay > 0) xmasNovelSeTimers.push(setTimeout(go, delay));else go();
+        return;
+      }
       const fn = xmasNovelSeFn(name);
       if (!fn) return;
       if (delay > 0) xmasNovelSeTimers.push(setTimeout(() => fn(arg), delay));else fn(arg);
