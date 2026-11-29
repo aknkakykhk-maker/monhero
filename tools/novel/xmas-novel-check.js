@@ -240,6 +240,43 @@ if (!SAMPLE_MODE) {
     if (F.xmasNovelFrameOf({ f: 'close' }, { frame: 'far' }) !== 'close' || F.xmasNovelFrameOf({}, { frame: 'far' }) !== 'far' || F.xmasNovelFrameOf({}, {}) !== 'normal') fail('立ち絵の見せ方: 行の印 > 場面の印 > ふだん の順になっていない');
   }
 }
+// 5. 12年前の人の絵(2026-11-29): 名札だけの行の立ち絵は「12年前」の背景の場面でだけ出る。
+//    幼いきゅうこ(kyuko_child)の絵は、早い章の写真の手がかり・人物調書・遺された影・予告編(イベントの画面)に使わない(真相が割れる)
+if (!SAMPLE_MODE) {
+  const cutS = (a, b) => { const i = screen.indexOf(a); return i < 0 ? '' : screen.slice(i, screen.indexOf(b, i)); };
+  const eng = fs.readFileSync(P('79-xmas-novel-engine.jsx'), 'utf8');
+  const pc = vm.createContext({});
+  try {
+    vm.runInContext(`${cutS('const XMAS_NOVEL_BG_SHIFT', '\n});\n')}\n});\n${cutS('const xmasNovelSceneBgName', '\n};\n')}\n};\n${cutS('const xmasNovelRowWho', '\n};\n')}\n};\n`
+      + `${eng.slice(eng.indexOf('const XMAS_NOVEL_PAST_FIGURES'), eng.indexOf('\n', eng.indexOf('const XMAS_NOVEL_PAST_FIGURES')))}\n`
+      + 'this.R = { xmasNovelRowWho, XMAS_NOVEL_PAST_FIGURES };', pc);
+  } catch (e) { fail(`12年前の人: 名札から立ち絵を引く部品が読めない ${e.message}`); }
+  const R = pc.R;
+  if (R) {
+    const ids = Object.values(R.XMAS_NOVEL_PAST_FIGURES);
+    ids.forEach((id) => {
+      ['full', 'face'].forEach((k) => { const f = path.join(ROOT, 'monster-hero/images/story-guests', `${id}_${k}.png`); if (!fs.existsSync(f)) fail(`12年前の人の絵が無い: ${path.relative(ROOT, f)}`); });
+      if (!eng.includes(`id: '${id}'`)) fail(`12年前の人 ${id} が人物の表(XMAS_NOVEL_SPEAKERS_EXTRA)に無い`);
+    });
+    let shown = 0;
+    S.scenes.forEach((sc) => (sc.rows || []).forEach((r, i) => {
+      if (ids.includes(r.body) && !/12年前/.test(sc.bg || '')) fail(`${sc.id}:${r.id}: 12年前の人の影(〔遺体〕)が12年前の場面の外にある`);
+      if (r.body === 'kyuko_child') fail(`${sc.id}:${r.id}: 幼いきゅうこの絵を影にしている`);
+      if (r.t === 'clue' && /kyuko_child|story-guests/.test(JSON.stringify(r))) fail(`${sc.id}:${r.id}: 手がかりに人物の絵を使っている`);
+      const w = R.xmasNovelRowWho(r, sc);
+      if (!ids.includes(w)) return;
+      shown += 1;
+      if (!/^(C12|IF2|UW)-/.test(sc.id)) fail(`${sc.id}:${r.id}: 12年前の人(${w})の立ち絵が過去編・もしもの道・上書きの聖夜の外で出る`);
+    }));
+    if (!shown) fail('12年前の人: 立ち絵の出る行が1つも無い(名札から引けていない)');
+    // 名札が「12年前」の背景の外にあるときは出さない(作った行で確かめる)
+    if (R.xmasNovelRowWho({ t: 'line', n: '幼いきゅうこ', id: 'x' }, { id: 'C4-1', bg: '開かずの部屋', rows: [] }) !== '') fail('12年前の人: 今の場面でも幼いきゅうこの絵が出てしまう');
+  }
+  // 人物調書・遺された影・イベントの画面(予告編)・写真の手がかりで幼いきゅうこの絵を引いていない
+  ['79-xmas-novel-profile.jsx', '79-xmas-novel-deaths.jsx', '79-screen-xmas-event.jsx', '79-xmas-novel-map.jsx', '79-xmas-novel-ends.jsx'].forEach((f) => {
+    const p = P(f); if (fs.existsSync(p) && /kyuko_child/.test(fs.readFileSync(p, 'utf8'))) fail(`${f}: 幼いきゅうこの絵(kyuko_child)を使っている`);
+  });
+}
 ['const openXmasNovel', 'const XmasNovelScreen', 'XMAS_NOVEL_STORAGE_KEY', 'xmasNovelPlayableAt(Date.now())'].forEach((w) => { if (!screen.includes(w)) fail(`画面の部品に ${w} が無い`); });
 const parts = JSON.parse(fs.readFileSync(P('parts.json'), 'utf8')).parts.map((p) => p.file);
 ['79-xmas-novel-engine.jsx', '79-xmas-novel-script.jsx', '79-screen-xmas-novel.jsx'].forEach((f) => { if (!parts.includes(f)) fail(`parts.json に ${f} が無い`); });
