@@ -403,12 +403,17 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
 };
 
 // ---- ボーナスタブ ----
-const XmasBonusTab = () => (
+// 札を押すと、その遊び・画面へ行ける(総点検 AT-2611E-313・393)。行き先の無い札は今までどおりの説明だけ
+const XMAS_BONUS_GO = Object.freeze({ rhythm: 'モンヒロビートへ', card: 'MFバトルカードへ', battle: 'モンヒロバトルへ', costume: 'ビートP交換所へ', art: '設定を開く' });
+const XmasBonusTab = ({ onGo = null, goable = [] }) => (
   <div data-xmas-bonus className="space-y-2">
     <XmasSectionTitle>期間中のボーナス</XmasSectionTitle>
     <p className="px-0.5 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')}</p>
-    {XMAS_EVENT_BONUSES.map((b) => (
-      <div key={b.id} data-xmas-bonus-item={b.id} className={`flex items-center gap-3 rounded-2xl border-2 p-3 shadow-lg shadow-black/30 ${b.tone}`}>
+    {XMAS_EVENT_BONUSES.map((b) => {
+      const can = typeof onGo === 'function' && goable.includes(b.id) && !!XMAS_BONUS_GO[b.id];
+      const Tag = can ? 'button' : 'div';
+      return (
+      <Tag key={b.id} {...(can ? { type: 'button', onClick: () => onGo(b.id), 'data-xmas-bonus-go': b.id } : {})} data-xmas-bonus-item={b.id} className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left shadow-lg shadow-black/30 ${can ? 'active:scale-[0.99]' : ''} ${b.tone}`}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-200/40 bg-black/35">{b.icon()}</span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
@@ -416,9 +421,11 @@ const XmasBonusTab = () => (
             {b.big && <b className="mh-xmas-title shrink-0 text-[20px] font-black">{b.big}</b>}
           </div>
           <p className="mt-0.5 text-[12px] font-bold leading-snug" style={JA_LABEL_STYLE}>{jaWrap(b.body)}</p>
+          {can && <span className="mt-1.5 flex items-center justify-end gap-0.5 text-[12px] font-black text-amber-100">{XMAS_BONUS_GO[b.id]}<ChevronRight size={16} /></span>}
         </div>
-      </div>
-    ))}
+      </Tag>
+      );
+    })}
   </div>
 );
 
@@ -432,7 +439,7 @@ const xmasCardStarterReady = async () => {
   if (typeof CARD_SAVE_KEYS === 'undefined' || typeof cardNormalizeStarter !== 'function') return true;
   try { return !!cardNormalizeStarter(await storeGet(CARD_SAVE_KEYS.starter, null)); } catch (e) { return true; }
 };
-const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter }) => {
+const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
   useXmasEventCss();
   // レイドの中身を出しているか(開幕の前は「11/28 10:00 から」の札だけ)
   const raidShown = tab === 'raid' && !!raid && !preOpen;
@@ -504,7 +511,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
               <div className="mh-xmas-title text-[18px] font-black">{xmasEventDateLabel(RAID_XMAS_EVENT.startAt)} から</div>
               <p className="mt-2 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap(tab === 'raid' ? 'レイドはイベントの開幕と同時に始まります。いまは「物語」の序章が読めます' : '期間中のボーナスは、イベントの開幕と同時にかかります(モンヒロビートの5倍は 11/30(月) 0:00 から)')}</p>
             </div>
-          ) : tab === 'bonus' ? <XmasBonusTab />
+          ) : tab === 'bonus' ? <XmasBonusTab onGo={onGoBonus} goable={bonusGoable} />
             : <XmasStoryTab version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
         </div>
       </div>

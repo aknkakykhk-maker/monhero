@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 15f55855ee00131b
+// generated-sha256: 69e0d33ff1ff95b5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -67843,7 +67843,13 @@ const RaidJackRankingList = ({ onClose, eventId, initialTab = 'a', initialTier =
         <div className="mb-2 text-[11px] leading-snug text-slate-300">{useSrc && maxHit ? `${src === 'rhythm' ? '1曲' : '1回の戦い'}で出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。` : useSrc ? `${srcName}だけで与えたダメージで競います。順位報酬はありません(報酬は全体の貢献ランキングで決まります)。` : maxHit ? '1回の戦いで出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。' : useAll ? '全段階へ与えたダメージの合計です。この順位に報酬はありません(報酬は段階ごとの貢献で決まります)。' : tab === 'a' ? `貢献は、その段階のボスへ与えたダメージの合計です。1〜5位に報酬があります。${ev.rankNote}(報酬一覧)。` : '1〜5位に報酬があります。期間の終わりに順位が決まります(報酬一覧)。'}</div>
         {rows === undefined && <div className="py-3 text-center text-[10px] text-slate-400">読み込み中…</div>}
         {rows === null && <div className="py-3 text-center text-[10px] text-slate-400">ランキングは準備中です</div>}
-        {Array.isArray(rows) && rows.length === 0 && <div className="py-3 text-center text-[10px] text-slate-400">まだ記録がありません。1番乗りを目指そう！</div>}
+        {Array.isArray(rows) && rows.length === 0 && (
+          <div data-raid-ranking-empty className="flex min-h-[260px] flex-col items-center justify-center gap-2 px-2 text-center [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[120px]">
+            <span className="text-[36px] leading-none opacity-70" aria-hidden="true">🏆</span>
+            <p className="text-[13px] font-black text-slate-200">まだ記録がありません</p>
+            <p className="text-[11px] font-bold leading-relaxed text-slate-300">挑戦してダメージを与えると、ここに名前が載ります。<br />1番乗りを目指そう！</p>
+          </div>
+        )}
         <RaidJackRankingRows rows={rows} myId={myId} renderPlace={renderPlace} renderIcon={renderIcon} cardClass={cardClass} />
       </div>
     </div>
@@ -68008,7 +68014,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
         <div className="mb-2 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[11px] text-slate-100">
           <div>
             <div className="font-black text-orange-200">{tab === 'a' ? 'ベースモンで挑戦' : 'マスモンで挑戦'}</div>
-            <div data-raid-jack-remaining>{unlimited ? <>今日の残り <b className="text-white">無制限</b>(デバッグ・全段階を選べます)</> : <>今日の残り <b className="text-white">{remaining}</b> 回(無料{ev.freePerDay}回+買い足し)</>}</div>
+            <div data-raid-jack-remaining>{unlimited ? <>今日の残り <b className="text-white">無制限</b>(デバッグ・全段階を選べます)</> : <>今日の残り <b className="text-white">{remaining}</b> 回(無料{ev.freePerDay}回+買い足し・挑み方は問わず共通)</>}</div>
           </div>
           <button type="button" data-raid-jack-buy disabled={busy || !open || unlimited} onClick={buy}
             className="min-h-[44px] shrink-0 rounded-xl border border-amber-400/60 bg-amber-950/40 px-3 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:border-white/15 disabled:bg-slate-900 disabled:text-slate-400">
@@ -68106,6 +68112,9 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
         {/* レイドバトルは「バトル」と「モンヒロビート」の2つの挑み方(2026-10-06・ユーザー指示)。回数は同じものを使う。
             挑めないとき(開始前・未解放・倒された・回数切れ)は、これまでどおり理由を出す1つのボタンにする */}
         {tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && Array.isArray(ways) && ways.length > 1 ? (
+          <>
+          {/* 挑み方がいくつあっても回数は共通(総点検 AT-2611E-399) */}
+          <div data-raid-ways-note className="mb-1 text-center text-[11px] font-bold leading-snug text-slate-200 [@media(orientation:landscape)_and_(max-height:520px)]:hidden">どれで挑んでも、今日の残り <b className="text-white">{remaining}</b> 回から1回使います</div>
           <div data-raid-ways={ways.join(' ')} className={`grid ${compact ? 'gap-1.5' : 'gap-2'} ${ways.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {ways.map((way) => {
               const w = RAID_WAY_BUTTONS[way];
@@ -68115,6 +68124,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
               ) : null;
             })}
           </div>
+          </>
         ) : tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && !Array.isArray(ways) && (RELEASE_FLAGS.raidJackRhythm === true || forced) ? (
           <div className="grid grid-cols-2 gap-2">
             <button type="button" data-raid-jack-challenge onClick={() => onChallenge(tab, current, 'battle')}
@@ -68787,12 +68797,17 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
 };
 
 // ---- ボーナスタブ ----
-const XmasBonusTab = () => (
+// 札を押すと、その遊び・画面へ行ける(総点検 AT-2611E-313・393)。行き先の無い札は今までどおりの説明だけ
+const XMAS_BONUS_GO = Object.freeze({ rhythm: 'モンヒロビートへ', card: 'MFバトルカードへ', battle: 'モンヒロバトルへ', costume: 'ビートP交換所へ', art: '設定を開く' });
+const XmasBonusTab = ({ onGo = null, goable = [] }) => (
   <div data-xmas-bonus className="space-y-2">
     <XmasSectionTitle>期間中のボーナス</XmasSectionTitle>
     <p className="px-0.5 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')}</p>
-    {XMAS_EVENT_BONUSES.map((b) => (
-      <div key={b.id} data-xmas-bonus-item={b.id} className={`flex items-center gap-3 rounded-2xl border-2 p-3 shadow-lg shadow-black/30 ${b.tone}`}>
+    {XMAS_EVENT_BONUSES.map((b) => {
+      const can = typeof onGo === 'function' && goable.includes(b.id) && !!XMAS_BONUS_GO[b.id];
+      const Tag = can ? 'button' : 'div';
+      return (
+      <Tag key={b.id} {...(can ? { type: 'button', onClick: () => onGo(b.id), 'data-xmas-bonus-go': b.id } : {})} data-xmas-bonus-item={b.id} className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left shadow-lg shadow-black/30 ${can ? 'active:scale-[0.99]' : ''} ${b.tone}`}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-200/40 bg-black/35">{b.icon()}</span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
@@ -68800,9 +68815,11 @@ const XmasBonusTab = () => (
             {b.big && <b className="mh-xmas-title shrink-0 text-[20px] font-black">{b.big}</b>}
           </div>
           <p className="mt-0.5 text-[12px] font-bold leading-snug" style={JA_LABEL_STYLE}>{jaWrap(b.body)}</p>
+          {can && <span className="mt-1.5 flex items-center justify-end gap-0.5 text-[12px] font-black text-amber-100">{XMAS_BONUS_GO[b.id]}<ChevronRight size={16} /></span>}
         </div>
-      </div>
-    ))}
+      </Tag>
+      );
+    })}
   </div>
 );
 
@@ -68816,7 +68833,7 @@ const xmasCardStarterReady = async () => {
   if (typeof CARD_SAVE_KEYS === 'undefined' || typeof cardNormalizeStarter !== 'function') return true;
   try { return !!cardNormalizeStarter(await storeGet(CARD_SAVE_KEYS.starter, null)); } catch (e) { return true; }
 };
-const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter }) => {
+const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
   useXmasEventCss();
   // レイドの中身を出しているか(開幕の前は「11/28 10:00 から」の札だけ)
   const raidShown = tab === 'raid' && !!raid && !preOpen;
@@ -68888,7 +68905,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
               <div className="mh-xmas-title text-[18px] font-black">{xmasEventDateLabel(RAID_XMAS_EVENT.startAt)} から</div>
               <p className="mt-2 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap(tab === 'raid' ? 'レイドはイベントの開幕と同時に始まります。いまは「物語」の序章が読めます' : '期間中のボーナスは、イベントの開幕と同時にかかります(モンヒロビートの5倍は 11/30(月) 0:00 から)')}</p>
             </div>
-          ) : tab === 'bonus' ? <XmasBonusTab />
+          ) : tab === 'bonus' ? <XmasBonusTab onGo={onGoBonus} goable={bonusGoable} />
             : <XmasStoryTab version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
         </div>
       </div>
@@ -161179,6 +161196,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
           onBack={()=>{raidJackReturnTierRef.current=0;setGameState(raidJackDebugForce&&!RELEASE_FLAGS.raidXmas?'RAID_JACK_DEBUG':'HOME');}}
+          /* ボーナスの札から、その遊び・画面へ(総点検 AT-2611E-313・393)。HOME の入口と同じ開き方。MFバトルカードは HOME に入口が出る人だけ */
+          bonusGoable={['rhythm','battle','costume','art',...(((EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&cardBattleIntroSeenFlag)||cardBattleDebugHome)?['card']:[])]}
+          onGoBonus={(id)=>{if(id==='rhythm'){if(RHYTHM_MODE_PUBLIC_RELEASE)openRhythmDemo();else setGameState('RHYTHM_INFO');return;}if(id==='battle'){openBattleSystemSelect();return;}if(id==='card'){setCardOrigin('home');setGameState('CARD_TOP');return;}if(id==='costume'){void (async()=>{setMarketExchangeError('');setRhythmEventPoints(await loadRhythmEventPoints());setGameState('BREEDER_MARKET');})();return;}if(id==='art'){setGameState('SETTINGS');}}}
           storyVersion={xmasStoryVersion} fightWays={xmasStoryFightWays} onReadChapter={openXmasStoryChapter} onFightChapter={(chapter,way)=>{void xmasQuickSettleThen(()=>fightXmasStoryChapter(chapter,way));}}
           /* レイドのタブの中身(今までのクリスマスのレイド画面そのまま) */
           raid={{ev:RAID_EVENT_XMAS,
