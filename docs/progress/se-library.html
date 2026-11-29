@@ -29,7 +29,7 @@ audio { width:100%; height:36px; }
 <p class="lead">ゲームにはまだ入れていない、試し聴き用のページです(台帳 r1126-121)。作り方と一覧は SE_LIBRARY.md。</p>
 <div class="vol">音量 <input id="vol" type="range" min="0" max="100" value="70"></div>
 
-<h2>その場で合成する音(24)</h2>
+<h2>その場で合成する音(25)</h2>
 <div class="grid">
 <div class="card"><div class="name">ノック「ドン、ドン！」(木の扉を拳で)</div><div class="id">knock</div><div class="scene">事件簿: 扉を叩く(kind: heavy 重い扉 / glass 窓ガラス / soft 小さな「コン」)。1打ごとに少しずつ違う</div><div class="row"><button data-synth="knock" data-demo="{&quot;count&quot;:3}">▶ 鳴らす</button></div></div>
 <div class="card"><div class="name">窓ガラスを指で叩く「コン……コン」</div><div class="id">knockGlass</div><div class="scene">事件簿: 窓・鏡を叩く</div><div class="row"><button data-synth="knockGlass" data-demo="{&quot;count&quot;:2}">▶ 鳴らす</button></div></div>
@@ -53,7 +53,8 @@ audio { width:100%; height:36px; }
 <div class="card"><div class="name">恋の場面のやわらかな和音</div><div class="id">loveSoft</div><div class="scene">事件簿: 心が動く一言。ほかのモード: 好感度が上がる</div><div class="row"><button data-synth="loveSoft" data-demo="{}">▶ 鳴らす</button></div></div>
 <div class="card"><div class="name">鐘「ゴォーン」(合成版)</div><div class="id">bellToll</div><div class="scene">事件簿: 時を告げる・死の知らせ(f で高さ)</div><div class="row"><button data-synth="bellToll" data-demo="{}">▶ 鳴らす</button></div></div>
 <div class="card"><div class="name">扉のきしみ「ギィィ」</div><div class="id">doorCreak</div><div class="scene">事件簿: 古い扉が開く・地下室への扉(high:true で高め)</div><div class="row"><button data-synth="doorCreak" data-demo="{}">▶ 鳴らす</button></div></div>
-<div class="card"><div class="name">柱時計の鐘「ゴォーン」(予告編と同じ作り方)</div><div class="id">clockChime</div><div class="scene">事件簿: 柱時計が鳴る・十二の鐘(count 打・0.7 秒おき)</div><div class="row"><button data-synth="clockChime" data-demo="{&quot;count&quot;:3}">▶ 鳴らす</button></div></div>
+<div class="card"><div class="name">柱時計の鐘「ゴォーン……」(低く長く不気味に)</div><div class="id">clockChime</div><div class="scene">事件簿: 柱時計が鳴る・十二の鐘(count 打・1.6 秒おき。style:trailer で予告編と同じ音)</div><div class="row"><button data-synth="clockChime" data-demo="{&quot;count&quot;:3}">▶ 鳴らす</button></div></div>
+<div class="card"><div class="name">柱時計のねじを巻く「ジリ……ジリ……」</div><div class="id">clockWind</div><div class="scene">事件簿: ねじを巻く・時計を止める</div><div class="row"><button data-synth="clockWind" data-demo="{&quot;count&quot;:7}">▶ 鳴らす</button></div></div>
 <div class="card"><div class="name">重い振り子の柱時計「コッ……コッ……」</div><div class="id">clockHeavy</div><div class="scene">事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)</div><div class="row"><button data-synth="clockHeavy" data-demo="{&quot;count&quot;:4}">▶ 鳴らす</button></div></div>
 </div>
 
@@ -61,7 +62,7 @@ audio { width:100%; height:36px; }
 <div class="grid">
 <div class="card"><div class="name">不吉な鐘(一打)</div><div class="id">bell-toll-omen.mp3 ・ 6.47秒</div><div class="scene">事件簿: 夜の訪れ・死の知らせ・章の終わり</div><audio controls preload="none" src="../../tools/art-sources/se-library/bell-toll-omen.mp3"></audio></div>
 <div class="card"><div class="name">不吉な鐘(三打)</div><div class="id">bell-toll-omen-x3.mp3 ・ 11.61秒</div><div class="scene">事件簿: 真夜中を告げる・犠牲者が見つかる前</div><audio controls preload="none" src="../../tools/art-sources/se-library/bell-toll-omen-x3.mp3"></audio></div>
-<div class="card"><div class="name">柱時計が時を打つ「ゴォーン」</div><div class="id">clock-strike.mp3 ・ 3.18秒</div><div class="scene">事件簿: 時刻が進む・屋敷の広間。ほかのモード: 夜になる</div><audio controls preload="none" src="../../tools/art-sources/se-library/clock-strike.mp3"></audio></div>
+<div class="card"><div class="name">柱時計が時を打つ「ゴォーン……」</div><div class="id">clock-strike.mp3 ・ 6.96秒</div><div class="scene">事件簿: 時刻が進む・屋敷の広間。ほかのモード: 夜になる</div><audio controls preload="none" src="../../tools/art-sources/se-library/clock-strike.mp3"></audio></div>
 <div class="card"><div class="name">遠い叫び</div><div class="id">scream-distant.mp3 ・ 5.96秒</div><div class="scene">事件簿: 屋敷のどこかで悲鳴・事件の始まり</div><audio controls preload="none" src="../../tools/art-sources/se-library/scream-distant.mp3"></audio></div>
 <div class="card"><div class="name">すすり泣くような声(霊の気配)</div><div class="id">wail-ghost.mp3 ・ 9.67秒</div><div class="scene">事件簿: 誰もいない部屋・幻・回想の悪夢</div><audio controls preload="none" src="../../tools/art-sources/se-library/wail-ghost.mp3"></audio></div>
 <div class="card"><div class="name">笑い声の残響</div><div class="id">laugh-echo.mp3 ・ 6.41秒</div><div class="scene">事件簿: 犯人の影・闇の奥から笑う声</div><audio controls preload="none" src="../../tools/art-sources/se-library/laugh-echo.mp3"></audio></div>

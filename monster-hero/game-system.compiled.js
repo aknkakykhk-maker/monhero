@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 17de4d3b9f654c61
+// source-sha256: 0c7375c80801a527
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8829,7 +8829,7 @@ const Audio_ = (() => {
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
-    "audio/se-xmas-clock-strike.mp3": "49f15c02e9fc",
+    "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -163666,78 +163666,144 @@ const XMAS_NOVEL_SCRIPT = {
     const n = o.count || 1,
       every = o.every || 1.0,
       t0 = ctx.currentTime + 0.02;
-    const room = withReverb(ctx, out, 1.6, 0.32);
+    const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every,
         low = (o.tock ? 1 : 0) ^ i % 2;
-      const k = low ? 0.86 : 1;
+      const k = low ? 0.88 : 1;
       tone(ctx, room, t, {
-        f: 210 * k,
-        to: 150 * k,
+        f: 150 * k,
+        to: 104 * k,
         glide: 0.05,
-        dur: 0.16,
+        dur: 0.2,
         peak: 0.42
       });
       tone(ctx, room, t, {
-        f: 95 * k,
-        to: 70 * k,
-        glide: 0.07,
-        dur: 0.22,
-        peak: 0.3
+        f: 70 * k,
+        to: 48 * k,
+        glide: 0.08,
+        dur: 0.3,
+        peak: 0.34
       });
       noiseHit(ctx, room, t, {
-        f: 1100 * k,
-        q: 2.2,
-        dur: 0.03,
-        peak: 0.36,
+        f: 1600 * k,
+        q: 3,
+        dur: 0.014,
+        peak: 0.16,
         offset: 0.17 * i
       });
-      noiseHit(ctx, room, t + 0.004, {
+      noiseHit(ctx, room, t + 0.003, {
         pink: true,
         type: 'lowpass',
-        f: 600 * k,
-        dur: 0.06,
-        peak: 0.32,
+        f: 450 * k,
+        dur: 0.07,
+        peak: 0.34,
         offset: 0.41 * i
       });
       tone(ctx, room, t + 0.006, {
-        f: 392.5,
-        dur: 0.28,
-        peak: 0.05 * k
+        f: 131 * k,
+        dur: 0.55,
+        peak: 0.05
       });
       tone(ctx, room, t + 0.006, {
-        f: 196,
-        dur: 0.4,
-        peak: 0.06 * k
+        f: 262.4 * k,
+        dur: 0.35,
+        peak: 0.03
       });
     }
     return {
-      dur: n * every + 1.2
+      dur: n * every + 2.4
     };
   };
+  const CHIME_DARK = [[65.5, 0.45, 0.5], [131, 1, 0.85], [131.4, 0.55, 0.85], [155.8, 0.28, 1.15], [262, 0.45, 1.3], [263.1, 0.3, 1.3], [392.4, 0.26, 1.8], [707, 0.14, 2.6], [1131, 0.06, 3.4]];
+  const CHIME_TRAILER = [[196, 1, 1.4], [392.5, 0.6, 1.4], [588, 0.35, 1.4], [1034, 0.2, 1.4]];
   S.clockChime = (ctx, out, o = {}) => {
+    const trailer = o.style === 'trailer';
     const n = o.count || 1,
-      every = o.every || 0.7,
+      every = o.every || (trailer ? 0.7 : 1.6),
       t0 = ctx.currentTime + 0.02,
-      len = 3.2;
-    const g = gainNode(ctx, out, 0.34);
+      len = trailer ? 3.2 : 6;
+    const g = gainNode(ctx, out, trailer ? 0.34 : 0.3);
+    const bus = trailer ? g : withReverb(ctx, g, 2.8, 0.36);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every;
-      [[196, 1], [392.5, 0.6], [588, 0.35], [1034, 0.2]].forEach(([f, a]) => {
+      (trailer ? CHIME_TRAILER : CHIME_DARK).forEach(([f, a, d]) => {
         const osc = ctx.createOscillator(),
           e = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.value = f;
         e.gain.setValueAtTime(0.0001, t);
         e.gain.linearRampToValueAtTime(a, t + 0.004);
-        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / 1.4);
-        osc.connect(e).connect(g);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / d);
+        osc.connect(e).connect(bus);
         osc.start(t);
         osc.stop(t + len + 0.05);
       });
+      if (!trailer) {
+        tone(ctx, bus, t, {
+          f: 92,
+          to: 52,
+          glide: 0.1,
+          dur: 0.25,
+          peak: 0.6
+        });
+        noiseHit(ctx, bus, t, {
+          pink: true,
+          type: 'lowpass',
+          f: 320,
+          dur: 0.08,
+          peak: 0.5,
+          offset: 0.37 * i
+        });
+      }
     }
     return {
-      dur: (n - 1) * every + len
+      dur: (n - 1) * every + len + (trailer ? 0 : 2.8)
+    };
+  };
+  S.clockWind = (ctx, out, o = {}) => {
+    const n = o.count || 7,
+      every = o.every || 0.13,
+      t0 = ctx.currentTime + 0.02,
+      r = rand(71);
+    const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every + (r() - 0.5) * 0.02,
+        v = 0.8 + r() * 0.2;
+      noiseHit(ctx, room, t, {
+        f: 2300 + r() * 500,
+        q: 5,
+        dur: 0.012,
+        peak: 0.22 * v,
+        offset: r() * 1.4
+      });
+      tone(ctx, room, t, {
+        f: 360 - i * 6,
+        to: 290 - i * 6,
+        glide: 0.02,
+        dur: 0.035,
+        peak: 0.12 * v,
+        type: 'triangle'
+      });
+      noiseHit(ctx, room, t + 0.004, {
+        pink: true,
+        type: 'lowpass',
+        f: 500,
+        dur: 0.03,
+        peak: 0.16 * v,
+        offset: r() * 1.4
+      });
+    }
+    tone(ctx, room, t0, {
+      f: 62,
+      to: 70,
+      glide: n * every,
+      hold: n * every,
+      dur: 0.3,
+      peak: 0.08
+    });
+    return {
+      dur: n * every + 1.4
     };
   };
   const LIST = [['knock', 'ノック「ドン、ドン！」(木の扉を拳で)', '事件簿: 扉を叩く(kind: heavy 重い扉 / glass 窓ガラス / soft 小さな「コン」)。1打ごとに少しずつ違う', {
@@ -163760,8 +163826,10 @@ const XMAS_NOVEL_SCRIPT = {
     sec: 6
   }], ['keys', '鍵束「チャリ」', '事件簿: 鍵を見つける・管理人が来る', {}], ['lockTurn', '鍵を回す「カチャ……ガチャン」', '事件簿: 扉を開ける・閉じこめられる', {}], ['typewriter', 'タイプライター「カタカタ……チーン」', '事件簿: 調書・手紙を打つ・章の題名', {
     chars: 14
-  }], ['stamp', '判子を押す「ポン」', '事件簿: 証拠を確定・解決の印。ほかのモード: ミッション達成の判', {}], ['pageTurn', 'ページをめくる「パラッ」', '事件簿: 手帳・日記を読む。ほかのモード: ヘルプ・図鑑', {}], ['decide', '決定「ピコン」', 'どのモードでも: 決める・選ぶ', {}], ['cancel', '取り消し「ポゥ」', 'どのモードでも: やめる・戻る', {}], ['unlock', '解放「キラララン」', 'どのモードでも: 新しい章・物・機能が開く', {}], ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}], ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}], ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}], ['clockChime', '柱時計の鐘「ゴォーン」(予告編と同じ作り方)', '事件簿: 柱時計が鳴る・十二の鐘(count 打・0.7 秒おき)', {
+  }], ['stamp', '判子を押す「ポン」', '事件簿: 証拠を確定・解決の印。ほかのモード: ミッション達成の判', {}], ['pageTurn', 'ページをめくる「パラッ」', '事件簿: 手帳・日記を読む。ほかのモード: ヘルプ・図鑑', {}], ['decide', '決定「ピコン」', 'どのモードでも: 決める・選ぶ', {}], ['cancel', '取り消し「ポゥ」', 'どのモードでも: やめる・戻る', {}], ['unlock', '解放「キラララン」', 'どのモードでも: 新しい章・物・機能が開く', {}], ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}], ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}], ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}], ['clockChime', '柱時計の鐘「ゴォーン……」(低く長く不気味に)', '事件簿: 柱時計が鳴る・十二の鐘(count 打・1.6 秒おき。style:trailer で予告編と同じ音)', {
     count: 3
+  }], ['clockWind', '柱時計のねじを巻く「ジリ……ジリ……」', '事件簿: ねじを巻く・時計を止める', {
+    count: 7
   }], ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', {
     count: 4
   }]];
@@ -163999,7 +164067,6 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   background: radial-gradient(120% 70% at 50% 45%, rgba(18,32,72,.9), rgba(2,5,14,.97)); animation: mh-nv-fade .6s ease both; }
 .mh-nv-rule { width: min(70vw, 360px); height: 1px; background: linear-gradient(90deg, transparent, #e8c46a, transparent); margin: 14px auto; }
 .mh-nv-gold { color: #f3d98e; text-shadow: 0 0 12px rgba(232,196,106,.35), 0 2px 2px rgba(0,0,0,.6); }
-.mh-nv-vol-range { flex: 1 1 auto; min-width: 0; height: 30px; accent-color: #e8c46a; }
 .mh-nv-vol-row { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(232,196,106,.25); }
 .mh-nv-sheet { position: absolute; inset: 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.6); animation: mh-nv-fade .2s ease both; }
 .mh-nv-panel { width: min(100%, 720px); max-height: 92%; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
@@ -166212,9 +166279,9 @@ const xmasNovelSeRotate = name => {
 };
 const XMAS_NOVEL_SE_SEQ = Object.freeze({
   bell: {
-    gap: 700,
-    hold: 1800,
-    play: ['L.clockChime']
+    gap: 1600,
+    hold: 3200,
+    play: [['L.clockChime', 1, 450]]
   },
   tick: {
     gap: 1000,
@@ -166401,9 +166468,11 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
     play: [['L.knockGlass', 1]]
   },
   winding: {
-    gap: 330,
-    hold: 250,
-    play: [['nvTick', true], ['nvTick', false, 120]]
+    gap: 900,
+    hold: 800,
+    play: [['L.clockWind', 0, 0, {
+      count: 5
+    }]]
   }
 });
 const XMAS_NOVEL_SE_ROW = Object.freeze({
@@ -167577,19 +167646,31 @@ const XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1';
 const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([{
   k: 'bgm',
   label: '曲',
-  note: '流れる曲'
+  icon: '🎵',
+  note: '流れる曲',
+  gradient: 'from-fuchsia-500 to-pink-500',
+  ring: 'border-fuchsia-400'
 }, {
   k: 'se',
   label: '効果音',
-  note: '扉・足音・鐘などの1回の音'
+  icon: '🔔',
+  note: '扉・足音・鐘などの1回の音',
+  gradient: 'from-cyan-500 to-indigo-500',
+  ring: 'border-indigo-400'
 }, {
   k: 'amb',
   label: '環境音',
-  note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音'
+  icon: '🌬️',
+  note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音',
+  gradient: 'from-emerald-500 to-teal-500',
+  ring: 'border-emerald-400'
 }, {
   k: 'clock',
-  label: '時計の音',
-  note: '選ぶのを待つ間のチクタク'
+  label: '時計',
+  icon: '🕰️',
+  note: '時計の音(選ぶのを待つ間のチクタク)',
+  gradient: 'from-amber-500 to-orange-500',
+  ring: 'border-amber-400'
 }]);
 const xmasNovelVolumeNormalize = raw => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -167664,35 +167745,30 @@ const XmasNovelVolumeSheet = ({
   }, XMAS_NOVEL_VOLUME_KINDS.map(({
     k,
     label,
-    note
+    icon,
+    note,
+    gradient,
+    ring
   }) => React.createElement("div", {
     key: k,
     "data-xmas-novel-volume": k,
     className: "mh-nv-vol-row"
   }, React.createElement("div", {
-    className: "flex items-baseline justify-between gap-2"
-  }, React.createElement("span", {
-    className: "mh-nv-serif text-[14px] font-black text-amber-100"
-  }, label), React.createElement("span", {
     className: "mh-nv-plain text-[11px] font-bold text-slate-400"
-  }, note)), React.createElement("div", {
-    className: "mt-1 flex items-center gap-2"
-  }, React.createElement("input", {
-    type: "range",
-    min: "0",
-    max: "100",
-    step: "5",
+  }, note), React.createElement("div", {
+    className: "mt-1 flex items-center gap-1.5"
+  }, React.createElement("div", {
+    className: "min-w-0 flex-1"
+  }, React.createElement(VolumeSlider, {
+    label: label,
+    icon: icon,
     value: v[k],
-    "aria-label": `${label}の音量`,
-    className: "mh-nv-vol-range",
-    "data-xmas-novel-volume-range": k,
-    onChange: e => set(k, Math.round(Number(e.target.value) || 0))
-  }), React.createElement("span", {
-    className: "mh-nv-plain w-9 text-right text-[12px] font-black text-amber-100",
-    "data-xmas-novel-volume-value": k
-  }, v[k] <= 0 ? '0' : v[k]), React.createElement("button", {
+    onChange: n => set(k, Math.max(0, Math.min(100, Math.round(Number(n) || 0)))),
+    gradient: gradient,
+    thumbRing: ring
+  })), React.createElement("button", {
     type: "button",
-    className: "mh-nv-btn",
+    className: "mh-nv-btn shrink-0",
     "data-xmas-novel-volume-mute": k,
     "data-on": v[k] <= 0 ? '' : undefined,
     onClick: () => set(k, v[k] > 0 ? 0 : last.current[k] || 100)
