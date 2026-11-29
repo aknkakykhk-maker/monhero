@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 309378601c4c87ab
+// generated-sha256: d715a91cce5e27ef
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6494,7 +6494,7 @@ const Audio_ = (() => {
         //   Tone の時計は効果音を鳴らしていないあいだもずっと本体を起こし続けていた。
         //   効果音は Tone.now() から直接鳴らしていて時計の予定表(Transport)を使わないので、音の出方は変わらない
         try { const toneCtx = Tone.getContext && Tone.getContext(); if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25; } catch (e) {}
-        seBus = new Tone.Gain(_gainFromPct(seVolumePct) * nvScale('se')).toDestination();
+        seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
         uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
         reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(seBus);
         try { await reverb.ready; } catch (e) {}
@@ -6687,6 +6687,11 @@ const Audio_ = (() => {
   };
   const _gainFromPct = (pct) => pct <= 0 ? 0 : Math.pow(10, (-40 + (Math.min(100, pct) / 100) * 40) / 20);
   const _bgmGain = (pct) => pct <= 0 ? 0 : Math.pow(10, (-55 + (Math.min(100, pct) / 100) * 55) / 20) * 0.55;
+  // 曲・効果音の口の土台の大きさ。事件簿が開いているあいだ(nvVol がある)は、ゲーム全体の音量を掛けない別枠にする
+  //   (2026-11-29 社長「ゲーム内音量が小さいとここが100でもちいさい」→「別枠にする」・台帳 r1126-116 追記1)。
+  //   事件簿の 100 = ゲームの音量 100 と同じ大きさ。ただしゲーム全体の音量が 0(=消音・超省エネなどで 0 にしている画面も含む)のときは鳴らさない
+  const nvBgmBase = () => (nvVol ? (bgmVolumePct > 0 ? _bgmGain(100) : 0) : _bgmGain(bgmVolumePct));
+  const nvSeBase = () => (nvVol ? (seVolumePct > 0 ? _gainFromPct(100) : 0) : _gainFromPct(seVolumePct));
 
   // HTMLAudioElementはiOSの消音スイッチを無視するため使用しない。mp3を取得・デコードし、
   // BGMもジングルもAudioBufferSourceNodeだけで出力する。
@@ -6704,7 +6709,7 @@ const Audio_ = (() => {
     masterOut.connect(analyser);
     analyser.connect(ctx.destination);
     bgmGain = ctx.createGain();
-    bgmGain.gain.value = _bgmGain(bgmVolumePct) * nvScale('bgm');
+    bgmGain.gain.value = nvBgmBase() * nvScale('bgm');
     bgmGain.connect(masterOut);
   };
   const getAudioCtx = () => {
@@ -6874,7 +6879,7 @@ const Audio_ = (() => {
   const resolveTrack = key => BGM_TRACK_BY_ID[key] || BGM_TRACK_BY_KEY[key] || null;
   const safeTrackGain = track => Math.max(0, Math.min(1.25, Number.isFinite(track?.gain) ? track.gain : 1));
   // ★fadeToBGM で下げている途中でも、次の曲を鳴らすときは予定を消してから音量を戻す(0のまま止まらないように)
-  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, _bgmGain(bgmVolumePct) * safeTrackGain(track) * nvScale('bgm')); } };
+  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm')); } };
 
   const startBgmBuffer = (key, track, buffer, request) => {
     const ctx = getAudioCtx();
@@ -7616,22 +7621,23 @@ const Audio_ = (() => {
   const setUiSeVolume = (pct) => { uiSeVolumePct = pct; if (uiBus && Tone) { try { uiBus.gain.rampTo(_gainFromPct(pct), 0.05); } catch (e) {} } };
   const uiSeVolume = () => uiSeVolumePct; // 検査が「ボタンの音の口が0でないか」を見る口
   const setSeVolume = (pct) => { seVolumePct = pct; nvApplyBuses(); };
-  // 効果音の口と、事件簿の環境音・時計の口の大きさを、いまの効果音の音量 × 事件簿の倍率にそろえる(どの口もゲームの効果音の音量の決まり=0にする画面などに従う)
+  // 効果音の口と、事件簿の環境音・時計の口の大きさを、土台(nvSeBase)× 事件簿の倍率にそろえる。
+  //   事件簿の中はゲームの効果音の音量を掛けない(別枠)。ゲームの効果音の音量が 0(消音・0 にする画面など)のときだけ鳴らさない
   const nvApplyBuses = () => {
     if (!Tone) return;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (seBus) { try { seBus.gain.rampTo(base * nvScale('se'), 0.05); } catch (e) {} }
     if (nvAmbBus) { try { nvAmbBus.gain.rampTo(base * nvScale('amb'), 0.05); } catch (e) {} }
     if (nvClockBus) { try { nvClockBus.gain.rampTo(base * nvScale('clock'), 0.05); } catch (e) {} }
   };
   const nvBusOf = (k) => {
     if (!Tone) return null;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (k === 'amb') { if (!nvAmbBus) nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination(); return nvAmbBus; }
     if (!nvClockBus) nvClockBus = new Tone.Gain(base * nvScale('clock')).toDestination(); return nvClockBus;
   };
   // 事件簿の効果音の素材庫(r1126-115 追記7③・79-xmas-novel-se.jsx)の合成の音の出口。WebAudio の部品で作る音を、Tone の音の世界の口へつなぐ。
-  //   k: 'se'(効果音の口 seBus)/ 'clock'(時計の音の口)/ 'amb'(環境音の口)。どれもゲームの効果音の音量 × 事件簿の倍率。鳴らせないときは null
+  //   k: 'se'(効果音の口 seBus)/ 'clock'(時計の音の口)/ 'amb'(環境音の口)。どれも土台(事件簿の中はゲームの音量を掛けない)× 事件簿の倍率。鳴らせないときは null
   const nvSynthOut = async (k) => {
     if (!enabled) return null;
     await ensure();
@@ -7931,7 +7937,16 @@ const Audio_ = (() => {
   // 動画は曲と同じ扱いにして、BGM の音量と同じ曲線(_gainFromPct)で返す。音を切っている・BGM が 0 なら 0
   const videoGain = () => (enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0);
   // novelVolume … 事件簿の音量の倍率をいま入れているか(検査が見る口。null = 事件簿の外 = 1倍)
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  // novelOutLevels … 曲・効果音・環境音・時計の音の口に入れる大きさ(計算の値と、作ってある口の実際の値)と、ゲームの音量 100 のときの大きさ(検査が見る口。音は変えない)
+  const nodeGain = (n) => { try { const g = n && n.gain; const v = g && (typeof g.value === 'number' ? g.value : null); return Number.isFinite(v) ? v : null; } catch (e) { return null; } };
+  const novelOutLevels = () => ({
+    want: { bgm: nvBgmBase() * nvScale('bgm'), se: nvSeBase() * nvScale('se'), amb: nvSeBase() * nvScale('amb'), clock: nvSeBase() * nvScale('clock') },
+    node: { bgm: nodeGain(bgmGain), se: nodeGain(seBus), amb: nodeGain(nvAmbBus), clock: nodeGain(nvClockBus) },
+    game100: { bgm: _bgmGain(100), se: _gainFromPct(100) },
+    gamePct: { bgm: bgmVolumePct, se: seVolumePct },
+    enabled,
+  });
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // ---- part: 14-success-sound.jsx ----
@@ -69302,7 +69317,17 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
   { id: 'haitani', name: '灰谷', kind: 'shadow', tone: '#4a4038' },
   // 白衣の影 … おまけ「かぞえかぞえ装置」の博士。モンサクのイッサ博士の絵を真っ黒の影(sil)にして出し、名前は伏せる(r1126-115 追記26)
   { id: 'issa', name: '白衣の影', kind: 'monster', art: 'images/success/issa-hakase.png', sil: true },
+  // 12年前の人(2026-11-29 社長がチャッピーで作った絵。原本 tools/art-sources/promo/xmas-2026/received/past-cast/ の透けの余白だけ切った物・縮小なし)。
+  //   台本では名札(n)だけで書かれている。XMAS_NOVEL_PAST_FIGURES の名札の行が「12年前」の背景の場面にあるときだけ、この絵を出す(xmasNovelRowWho)。
+  //   幼いきゅうこ(kyuko_child)は早い章の写真の手がかり・人物調書・予告編には使わない(真相が割れる。xmas-novel-check.js の 5 が見張る)
+  { id: 'kanon', name: 'カノン', kind: 'guest', past: true, art: 'images/story-guests/kanon_full.png', face: 'images/story-guests/kanon_face.png', tone: '#7a4a52' },
+  { id: 'kyuko_child', name: '幼いきゅうこ', kind: 'guest', past: true, art: 'images/story-guests/kyuko_child_full.png', face: 'images/story-guests/kyuko_child_face.png', tone: '#7a4a52' },
+  { id: 'grandfather', name: '祖父', kind: 'guest', past: true, art: 'images/story-guests/grandfather_full.png', face: 'images/story-guests/grandfather_face.png', tone: '#5a6a86' },
+  { id: 'momosuke_child', name: '幼いももすけ', kind: 'guest', past: true, art: 'images/story-guests/momosuke_child_full.png', face: 'images/story-guests/momosuke_child_face.png', tone: '#7a3a3a' },
+  { id: 'momosuke_mother', name: 'ももすけの母', kind: 'guest', past: true, art: 'images/story-guests/momosuke_mother_full.png', face: 'images/story-guests/momosuke_mother_face.png', tone: '#6a5038' },
 ]);
+// 台本の名札 → 12年前の人の id(名札はそのまま出し、立ち絵だけをこの人の絵にする)
+const XMAS_NOVEL_PAST_FIGURES = Object.freeze({ カノン: 'kanon', 幼いきゅうこ: 'kyuko_child', 祖父: 'grandfather', 幼いももすけ: 'momosuke_child', ももすけの母: 'momosuke_mother' });
 const xmasNovelCastOf = (id) => XMAS_NOVEL_CAST.find((c) => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find((c) => c.id === id) || null;
 
 // ---- 条件 ----
@@ -71946,7 +71971,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"12-5-6","t":"band","x":"大人たちは、泣きじゃくる子を抱いて、暖炉の前から動かなかった。誰も、扉を開けに行かなかった","k":"C12-5:12-5-6"},
 {"id":"12-5-7","t":"band","x":"影は、しばらく窓の外に立っていた。それから、よろめくように、裏口のほうへ消えていった","k":"C12-5:12-5-7"},
 {"id":"12-5-8","t":"band","x":"2階の部屋。熱にうかされた子が、銀の音符のオルゴールを抱きしめていた。……お母さんの歌が止まらないように、何度も、何度も、ねじを巻いて","k":"C12-5:12-5-8"}],"jumpOnly":true,"past":true},
-{"id":"C12-6","chapter":"C12","title":"雪原の朝","cond":null,"bgm":"melo_sad_song_short","bg":"12年前の朝の雪原","next":"C12-7","rows":[{"id":"12-6-1","t":"band","x":"朝。裏口から少し離れた雪の上に、ローズ色の髪の人が、うつ伏せに倒れていた。胸に抱いた薬の包みを、最後まで、しっかりと握ったまま","fx":["fallen"],"death":{"n":"12年前の人","p":"裏口から少し離れた雪原","h":"薬の包みを胸に抱いたまま、うつ伏せに倒れていた"},"k":"C12-6:12-6-1"},
+{"id":"C12-6","chapter":"C12","title":"雪原の朝","cond":null,"bgm":"melo_sad_song_short","bg":"12年前の朝の雪原","next":"C12-7","rows":[{"id":"12-6-1","t":"band","x":"朝。裏口から少し離れた雪の上に、ローズ色の髪の人が、うつ伏せに倒れていた。胸に抱いた薬の包みを、最後まで、しっかりと握ったまま","fx":["fallen"],"body":"kanon","noBlood":true,"death":{"n":"12年前の人","p":"裏口から少し離れた雪原","h":"薬の包みを胸に抱いたまま、うつ伏せに倒れていた"},"k":"C12-6:12-6-1"},
 {"id":"12-6-2","t":"line","n":"祖父","x":"カノンさん……！ 戻られたと……戻られたと、聞いたのに……！","k":"C12-6:12-6-2"},
 {"id":"12-6-3","t":"line","w":"shirase","x":"(裏口の前で、立ちつくす)……外に、いらしたんですか。……わたしが……わたしが、閉めた……","f":"close","k":"C12-6:12-6-3"},
 {"id":"12-6-4","t":"band","x":"黒羽は、雪原に背を向けた。誰にも聞こえない声で、つぶやく","k":"C12-6:12-6-4"},
@@ -76093,7 +76118,8 @@ const xmasNovelFirstLines = (script) => {
   if (XMAS_NOVEL_FIRST_LINE_CACHE.has(script)) return XMAS_NOVEL_FIRST_LINE_CACHE.get(script);
   const out = {};
   (Array.isArray(script.scenes) ? script.scenes : []).forEach((s) => (Array.isArray(s.rows) ? s.rows : []).forEach((r) => {
-    if (r && r.t === 'line' && r.w && r.n !== '？？？' && !out[r.w]) out[r.w] = r.id;
+    const w = xmasNovelRowWho(r, s); // 12年前の人(名札だけの行)も、12年前の場面で初めて出る行に名札を出す
+    if (w && !out[w]) out[w] = r.id;
   }));
   XMAS_NOVEL_FIRST_LINE_CACHE.set(script, out);
   return out;
@@ -76152,6 +76178,16 @@ const xmasNovelQuake = (el, lv) => {
 // ---- 立ち絵 ----
 //  助手はサンタのきせかえの立ち絵(stand-santa。ドラは顔の絵なので santa の顔)。イチーカ・もちまるは絵が1枚。謎の客2人・？？？は影
 const XMAS_NOVEL_FACES = Object.freeze(['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited']);
+// 台詞の行の立ち絵の人。ふだんは w。名札(n)だけの12年前の人(カノン・祖父など)は、その行の背景が「12年前」のときだけ絵を出す
+//   (12年前の場面の外では名札だけ。幼いきゅうこの絵を早い章で出さない)。scene が無いときは出さない
+const xmasNovelRowWho = (row, scene) => {
+  if (!row || row.t !== 'line' || row.n === '？？？') return '';
+  if (row.w) return row.w;
+  const id = typeof XMAS_NOVEL_PAST_FIGURES !== 'undefined' ? XMAS_NOVEL_PAST_FIGURES[row.n] : '';
+  if (!id || !scene || !Array.isArray(scene.rows)) return '';
+  const i = scene.rows.indexOf(row);
+  return /12年前/.test(xmasNovelSceneBgName(scene, i >= 0 ? i : 0)) ? id : '';
+};
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
@@ -76212,6 +76248,12 @@ const XMAS_NOVEL_MARKS = Object.freeze({
   //   全身の幅(コート・杖・裾)で大きさが頭打ちになり、寄りでも顔が小さかった(r1126-115 追記15)→ 寄りは肩が置き場の外へはみ出してよい幅(closeW)まで大きくする
   kuroba: { chest: 0.22, waist: 0.42, l: 0.04, r: 0.96, closeW: 1.9 },
   shirase: { chest: 0.24, waist: 0.38, l: 0.03, r: 0.97, closeW: 1.6 },
+  // 12年前の人(全身の絵1枚・2026-11-29)。s … 大きさ(子どもは元の絵でも大人の7〜8割の背で描かれているので、その比で小さく出す。切れ目の高さはそのまま)
+  kanon: { chest: 0.24, waist: 0.42, l: 0.03, r: 0.97, closeW: 1.6 },
+  kyuko_child: { chest: 0.3, waist: 0.52, l: 0.03, r: 0.97, closeW: 1.5, s: 0.76 },
+  grandfather: { chest: 0.25, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.4 },
+  momosuke_child: { chest: 0.32, waist: 0.52, l: 0.03, r: 0.97, closeW: 1.5, s: 0.8 },
+  momosuke_mother: { chest: 0.22, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.6 },
   ichika: { chest: 0.42, waist: 0.66, l: 0.32, r: 0.68 },
   mochimaru: { chest: 0.5, waist: 0.75, l: 0.18, r: 0.82 },
   dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 },
@@ -76241,6 +76283,7 @@ const xmasNovelPlaceFig = ({ stageW, top, cutY, ar, mark, frame }) => {
   const maxH = (stageW * ((frame === 'close' && m.closeW) || fit.maxW)) / (ar * span); // closeW … 寄りだけの幅の上限(全身の絵の人)
   if (h > maxH) h = maxH;
   if (h * cutF > avail) h = avail / cutF; // 頭が上のボタン列にかからない
+  if (m.s > 0 && m.s < 1) h *= m.s; // 子どもは小さく(切れ目は同じ高さのまま、頭が下がる)
   const w = h * ar;
   const left = stageW / 2 - w * ((m.l + m.r) / 2); // 描かれている所の真ん中を置き場の真ん中に
   return { w: Math.round(w), h: Math.round(h), left: Math.round(left), top: Math.round(cutY - h * cutF) };
@@ -76296,8 +76339,10 @@ const useXmasNovelPlace = (who, frame, artKey) => {
 };
 const XmasNovelFigure = (props) => {
   const { row } = props;
-  const who = !row ? '' : (row.t === 'band' ? 'boss' : (row.n === '？？？' ? 'boss' : (row.w || '')));
-  return <XmasNovelFigureArt {...props} who={who} frame={xmasNovelFrameOf(row, props.scene)} key={`${who}-${(row && row.e) || ''}`} />;
+  const pw = row && row.t === 'line' && !row.w ? xmasNovelRowWho(row, props.scene) : ''; // 名札だけの12年前の人
+  const r2 = pw ? { ...row, w: pw } : row;
+  const who = !row ? '' : (row.t === 'band' ? 'boss' : (row.n === '？？？' ? 'boss' : (r2.w || '')));
+  return <XmasNovelFigureArt {...props} row={r2} who={who} frame={xmasNovelFrameOf(row, props.scene)} key={`${who}-${(row && row.e) || ''}`} />;
 };
 //  初めて出る人の名札。肩書きは台本で本人や周りが名乗る物だけ(助手たちは名前だけ)。名前は名札と同じ呼び名(フルネームは本人が名乗るまで出さない)
 const XMAS_NOVEL_INTRO_ROLE = Object.freeze({ ichika: 'ペンションのオーナー', mochimaru: 'ペンションの世話役', kuroba: '招かれざる客', shirase: '招かれざる客' });
@@ -77452,7 +77497,8 @@ const XMAS_NOVEL_ICONS = {
 
 // ---- 事件簿の専用の音量(2026-11-28 社長「読んでる最中に専用の音量設定がほしい」・台帳 r1126-116) ----
 //  新しいキー mh_xmas_novel_volume_v1 に { v:1, bgm, se, amb, clock }(どれも 0〜100 の整数)。無い・壊れているときは 100(今までの聞こえ方)。
-//  ゲーム全体の音量(mh_bgm_volume・mh_se_volume など)は読まない・書かない。ここの値は、その上に掛ける倍率(14-audio.jsx の setNovelVolume)
+//  ゲーム全体の音量(mh_bgm_volume・mh_se_volume など)は読まない・書かない。ここの値は倍率(14-audio.jsx の setNovelVolume)。
+//  事件簿の中はゲーム全体の音量を掛けない別枠(r1126-116 追記1): 100 = ゲームの音量 100 の大きさ。ゲーム側が 0(消音)のときだけ鳴らさない
 const XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1';
 const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([
   { k: 'bgm', label: '曲', note: '流れる曲' },
@@ -77481,7 +77527,7 @@ const XmasNovelVolumeSheet = ({ vol, onChange, onClose }) => {
     <div className="mh-nv-sheet" data-xmas-novel-sheet="volume" onClick={onClose}>
       <div className="mh-nv-panel" onClick={(e) => e.stopPropagation()}>
         <div className="mh-nv-serif mh-nv-gold mb-1 text-center text-[18px] font-black">音量</div>
-        <div className="mh-nv-plain mb-3 text-center text-[11px] font-bold text-slate-300">事件簿の中だけの音量です(ゲーム全体の音量の設定に掛かります)</div>
+        <div className="mh-nv-plain mb-3 text-center text-[11px] font-bold text-slate-300">事件簿の中だけの音量です(ゲーム全体の音量とは別。100 でゲームの音量 100 と同じ大きさ)</div>
         <div className="space-y-3">
           {XMAS_NOVEL_VOLUME_KINDS.map(({ k, label, note }) => (
             <div key={k} data-xmas-novel-volume={k} className="mh-nv-vol-row">
@@ -77617,8 +77663,9 @@ const xmasNovelWarmList = (scene, idx, ahead = XMAS_NOVEL_WARM_AHEAD) => {
     const r = scene.rows[i];
     const bg = xmasNovelBgOf(xmasNovelSceneBgName(scene, i));
     if (bg && bg.img) add(bg.img);
-    if (r && r.t === 'line' && r.w && r.n !== '？？？' && r.w !== 'watson') {
-      const f = xmasNovelFigureSrc(r.w, r.e);
+    const rw = xmasNovelRowWho(r, scene);
+    if (rw && rw !== 'watson') {
+      const f = xmasNovelFigureSrc(rw, r.e);
       if (f && f.src) add(f.src);
     }
   }
@@ -77921,7 +77968,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     }
     if (r.t === 'line') {
       // 立ち絵の出かた: その人が初めて出る / 話し手が替わる / 表情だけ替わる。スキップ中は演出なし
-      const who = r.n === '？？？' ? '？？？' : (r.w || '');
+      const rs = s && s.cur ? xmasNovelSceneById(S, s.cur.scene) : null; // この行の場面(名札だけの12年前の人を引くため)
+      const who = r.n === '？？？' ? '？？？' : xmasNovelRowWho(r, rs && Array.isArray(rs.rows) && rs.rows.includes(r) ? rs : null);
       const first = !!(who && who !== '？？？' && who !== 'watson' && !seenWhoRef.current.has(who) && xmasNovelFirstLines(S)[who] === r.id);
       if (who) seenWhoRef.current.add(who);
       const kind = first ? 'first' : who !== lastWhoRef.current ? 'swap' : 'face';

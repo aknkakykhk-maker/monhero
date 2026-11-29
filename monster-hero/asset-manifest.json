@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "53a8505eb35b",
-  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":318909717,"count":1896},"card":{"bytes":38085297,"count":1046},"all":{"bytes":701282692,"count":3122},"core":{"bytes":28863449,"count":25}},
+  "id": "5cc29461076e",
+  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":330035771,"count":1906},"card":{"bytes":38085297,"count":1046},"all":{"bytes":712408746,"count":3132},"core":{"bytes":28868691,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -2677,8 +2677,18 @@
     "images/story-bg/xmas_snowfield_cliff.jpg": {"v":"f6dac2b4cae6","size":252687,"pack":"battle"},
     "images/story-bg/xmas_stairs_candle.jpg": {"v":"05bf310c9084","size":223881,"pack":"battle"},
     "images/story-bg/xmas_study.jpg": {"v":"49774cc57804","size":282660,"pack":"battle"},
+    "images/story-guests/grandfather_face.png": {"v":"a752f5ac369f","size":1391471,"pack":"battle"},
+    "images/story-guests/grandfather_full.png": {"v":"925c9125f91b","size":1409354,"pack":"battle"},
+    "images/story-guests/kanon_face.png": {"v":"a6a3c4135fe0","size":1290435,"pack":"battle"},
+    "images/story-guests/kanon_full.png": {"v":"d8ca37ca41d4","size":942735,"pack":"battle"},
     "images/story-guests/kuroba_face.png": {"v":"577ec9801d27","size":677091,"pack":"battle"},
     "images/story-guests/kuroba_full.png": {"v":"7aaba2138bb1","size":821023,"pack":"battle"},
+    "images/story-guests/kyuko_child_face.png": {"v":"4f50be73d13d","size":1294935,"pack":"battle"},
+    "images/story-guests/kyuko_child_full.png": {"v":"8acfbb90db0a","size":580005,"pack":"battle"},
+    "images/story-guests/momosuke_child_face.png": {"v":"02fbe72359c0","size":1270625,"pack":"battle"},
+    "images/story-guests/momosuke_child_full.png": {"v":"0284260bee7e","size":764549,"pack":"battle"},
+    "images/story-guests/momosuke_mother_face.png": {"v":"f8b1d9db05a7","size":1284378,"pack":"battle"},
+    "images/story-guests/momosuke_mother_full.png": {"v":"97a84e4eb459","size":897567,"pack":"battle"},
     "images/story-guests/shirase_face.png": {"v":"dc615e671884","size":1092889,"pack":"battle"},
     "images/story-guests/shirase_full.png": {"v":"afb59d263b63","size":805407,"pack":"battle"},
     "images/story-guests/watson_alert.png": {"v":"61c9cb498733","size":845504,"pack":"battle"},
@@ -3127,7 +3137,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"c1d9eea835e9","size":325236,"pack":"core"},
+    "tailwind.css": {"v":"b49b3ef4bd45","size":325236,"pack":"core"},
     "data/images/images-ally.js": {"v":"7fcc9331d4b6","size":92225,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3140,8 +3150,8 @@
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"e53ba09412ad","size":2118935,"pack":"core"},
-    "data/help.js": {"v":"1316595e22ec","size":938097,"pack":"core"},
+    "data/changelog.js": {"v":"9f40d3a2568a","size":2120416,"pack":"core"},
+    "data/help.js": {"v":"188f28734aba","size":938397,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
     "data/assistants.js": {"v":"4be757d1a35e","size":2305274,"pack":"core"},
@@ -3149,6 +3159,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"565575cab395","size":14568042,"pack":"core"}
+    "game-system.compiled.js": {"v":"3b562c15de6d","size":14571503,"pack":"core"}
   }
 }

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: df587f4038063c36
+// source-sha256: 4e26f9b63420b052
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8665,7 +8665,7 @@ const Audio_ = (() => {
           const toneCtx = Tone.getContext && Tone.getContext();
           if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25;
         } catch (e) {}
-        seBus = new Tone.Gain(_gainFromPct(seVolumePct) * nvScale('se')).toDestination();
+        seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
         uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
         reverb = new Tone.Reverb({
           decay: 2.4,
@@ -8855,6 +8855,8 @@ const Audio_ = (() => {
   };
   const _gainFromPct = pct => pct <= 0 ? 0 : Math.pow(10, (-40 + Math.min(100, pct) / 100 * 40) / 20);
   const _bgmGain = pct => pct <= 0 ? 0 : Math.pow(10, (-55 + Math.min(100, pct) / 100 * 55) / 20) * 0.55;
+  const nvBgmBase = () => nvVol ? bgmVolumePct > 0 ? _bgmGain(100) : 0 : _bgmGain(bgmVolumePct);
+  const nvSeBase = () => nvVol ? seVolumePct > 0 ? _gainFromPct(100) : 0 : _gainFromPct(seVolumePct);
   const buildAudioGraph = ctx => {
     masterOut = ctx.createGain();
     masterOut.gain.value = videoHold ? 0 : 1;
@@ -8869,7 +8871,7 @@ const Audio_ = (() => {
     masterOut.connect(analyser);
     analyser.connect(ctx.destination);
     bgmGain = ctx.createGain();
-    bgmGain.gain.value = _bgmGain(bgmVolumePct) * nvScale('bgm');
+    bgmGain.gain.value = nvBgmBase() * nvScale('bgm');
     bgmGain.connect(masterOut);
   };
   const getAudioCtx = () => {
@@ -9125,7 +9127,7 @@ const Audio_ = (() => {
       try {
         bgmGain.gain.cancelScheduledValues(0);
       } catch (e) {}
-      bgmGain.gain.value = Math.min(1, _bgmGain(bgmVolumePct) * safeTrackGain(track) * nvScale('bgm'));
+      bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm'));
     }
   };
   const startBgmBuffer = (key, track, buffer, request) => {
@@ -10526,7 +10528,7 @@ const Audio_ = (() => {
   };
   const nvApplyBuses = () => {
     if (!Tone) return;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (seBus) {
       try {
         seBus.gain.rampTo(base * nvScale('se'), 0.05);
@@ -10545,7 +10547,7 @@ const Audio_ = (() => {
   };
   const nvBusOf = k => {
     if (!Tone) return null;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (k === 'amb') {
       if (!nvAmbBus) nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination();
       return nvAmbBus;
@@ -12642,10 +12644,43 @@ const Audio_ = (() => {
     }
   };
   const videoGain = () => enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0;
+  const nodeGain = n => {
+    try {
+      const g = n && n.gain;
+      const v = g && (typeof g.value === 'number' ? g.value : null);
+      return Number.isFinite(v) ? v : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  const novelOutLevels = () => ({
+    want: {
+      bgm: nvBgmBase() * nvScale('bgm'),
+      se: nvSeBase() * nvScale('se'),
+      amb: nvSeBase() * nvScale('amb'),
+      clock: nvSeBase() * nvScale('clock')
+    },
+    node: {
+      bgm: nodeGain(bgmGain),
+      se: nodeGain(seBus),
+      amb: nodeGain(nvAmbBus),
+      clock: nodeGain(nvClockBus)
+    },
+    game100: {
+      bgm: _bgmGain(100),
+      se: _gainFromPct(100)
+    },
+    gamePct: {
+      bgm: bgmVolumePct,
+      se: seVolumePct
+    },
+    enabled
+  });
   return {
     nvAmbient,
     nvSynthOut,
     setNovelVolume,
+    novelOutLevels,
     novelVolume: () => nvVol ? {
       ...nvVol
     } : null,
@@ -117182,7 +117217,54 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([{
   kind: 'monster',
   art: 'images/success/issa-hakase.png',
   sil: true
+}, {
+  id: 'kanon',
+  name: 'カノン',
+  kind: 'guest',
+  past: true,
+  art: 'images/story-guests/kanon_full.png',
+  face: 'images/story-guests/kanon_face.png',
+  tone: '#7a4a52'
+}, {
+  id: 'kyuko_child',
+  name: '幼いきゅうこ',
+  kind: 'guest',
+  past: true,
+  art: 'images/story-guests/kyuko_child_full.png',
+  face: 'images/story-guests/kyuko_child_face.png',
+  tone: '#7a4a52'
+}, {
+  id: 'grandfather',
+  name: '祖父',
+  kind: 'guest',
+  past: true,
+  art: 'images/story-guests/grandfather_full.png',
+  face: 'images/story-guests/grandfather_face.png',
+  tone: '#5a6a86'
+}, {
+  id: 'momosuke_child',
+  name: '幼いももすけ',
+  kind: 'guest',
+  past: true,
+  art: 'images/story-guests/momosuke_child_full.png',
+  face: 'images/story-guests/momosuke_child_face.png',
+  tone: '#7a3a3a'
+}, {
+  id: 'momosuke_mother',
+  name: 'ももすけの母',
+  kind: 'guest',
+  past: true,
+  art: 'images/story-guests/momosuke_mother_full.png',
+  face: 'images/story-guests/momosuke_mother_face.png',
+  tone: '#6a5038'
 }]);
+const XMAS_NOVEL_PAST_FIGURES = Object.freeze({
+  カノン: 'kanon',
+  幼いきゅうこ: 'kyuko_child',
+  祖父: 'grandfather',
+  幼いももすけ: 'momosuke_child',
+  ももすけの母: 'momosuke_mother'
+});
 const xmasNovelCastOf = id => XMAS_NOVEL_CAST.find(c => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find(c => c.id === id) || null;
 const XMAS_NOVEL_BOOKMARK_ACCUSE = ['END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-M6', 'END-M7', 'END-M8', 'END-M9', 'END-K1'];
 const XMAS_NOVEL_BOOKMARKS = Object.freeze([{
@@ -138589,6 +138671,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "朝。裏口から少し離れた雪の上に、ローズ色の髪の人が、うつ伏せに倒れていた。胸に抱いた薬の包みを、最後まで、しっかりと握ったまま",
       "fx": ["fallen"],
+      "body": "kanon",
+      "noBlood": true,
       "death": {
         "n": "12年前の人",
         "p": "裏口から少し離れた雪原",
@@ -162765,7 +162849,8 @@ const xmasNovelFirstLines = script => {
   if (XMAS_NOVEL_FIRST_LINE_CACHE.has(script)) return XMAS_NOVEL_FIRST_LINE_CACHE.get(script);
   const out = {};
   (Array.isArray(script.scenes) ? script.scenes : []).forEach(s => (Array.isArray(s.rows) ? s.rows : []).forEach(r => {
-    if (r && r.t === 'line' && r.w && r.n !== '？？？' && !out[r.w]) out[r.w] = r.id;
+    const w = xmasNovelRowWho(r, s);
+    if (w && !out[w]) out[w] = r.id;
   }));
   XMAS_NOVEL_FIRST_LINE_CACHE.set(script, out);
   return out;
@@ -162866,6 +162951,14 @@ const xmasNovelQuake = (el, lv) => {
   } catch (e) {}
 };
 const XMAS_NOVEL_FACES = Object.freeze(['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited']);
+const xmasNovelRowWho = (row, scene) => {
+  if (!row || row.t !== 'line' || row.n === '？？？') return '';
+  if (row.w) return row.w;
+  const id = typeof XMAS_NOVEL_PAST_FIGURES !== 'undefined' ? XMAS_NOVEL_PAST_FIGURES[row.n] : '';
+  if (!id || !scene || !Array.isArray(scene.rows)) return '';
+  const i = scene.rows.indexOf(row);
+  return /12年前/.test(xmasNovelSceneBgName(scene, i >= 0 ? i : 0)) ? id : '';
+};
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
   if (!c) return null;
@@ -163051,6 +163144,43 @@ const XMAS_NOVEL_MARKS = Object.freeze({
     r: 0.97,
     closeW: 1.6
   },
+  kanon: {
+    chest: 0.24,
+    waist: 0.42,
+    l: 0.03,
+    r: 0.97,
+    closeW: 1.6
+  },
+  kyuko_child: {
+    chest: 0.3,
+    waist: 0.52,
+    l: 0.03,
+    r: 0.97,
+    closeW: 1.5,
+    s: 0.76
+  },
+  grandfather: {
+    chest: 0.25,
+    waist: 0.4,
+    l: 0.03,
+    r: 0.97,
+    closeW: 1.4
+  },
+  momosuke_child: {
+    chest: 0.32,
+    waist: 0.52,
+    l: 0.03,
+    r: 0.97,
+    closeW: 1.5,
+    s: 0.8
+  },
+  momosuke_mother: {
+    chest: 0.22,
+    waist: 0.4,
+    l: 0.03,
+    r: 0.97,
+    closeW: 1.6
+  },
   ichika: {
     chest: 0.42,
     waist: 0.66,
@@ -163126,6 +163256,7 @@ const xmasNovelPlaceFig = ({
   const maxH = stageW * (frame === 'close' && m.closeW || fit.maxW) / (ar * span);
   if (h > maxH) h = maxH;
   if (h * cutF > avail) h = avail / cutF;
+  if (m.s > 0 && m.s < 1) h *= m.s;
   const w = h * ar;
   const left = stageW / 2 - w * ((m.l + m.r) / 2);
   return {
@@ -163210,8 +163341,14 @@ const XmasNovelFigure = props => {
   const {
     row
   } = props;
-  const who = !row ? '' : row.t === 'band' ? 'boss' : row.n === '？？？' ? 'boss' : row.w || '';
+  const pw = row && row.t === 'line' && !row.w ? xmasNovelRowWho(row, props.scene) : '';
+  const r2 = pw ? {
+    ...row,
+    w: pw
+  } : row;
+  const who = !row ? '' : row.t === 'band' ? 'boss' : row.n === '？？？' ? 'boss' : r2.w || '';
   return React.createElement(XmasNovelFigureArt, _extends({}, props, {
+    row: r2,
     who: who,
     frame: xmasNovelFrameOf(row, props.scene),
     key: `${who}-${row && row.e || ''}`
@@ -165553,7 +165690,7 @@ const XmasNovelVolumeSheet = ({
     className: "mh-nv-serif mh-nv-gold mb-1 text-center text-[18px] font-black"
   }, "音量"), React.createElement("div", {
     className: "mh-nv-plain mb-3 text-center text-[11px] font-bold text-slate-300"
-  }, "事件簿の中だけの音量です(ゲーム全体の音量の設定に掛かります)"), React.createElement("div", {
+  }, "事件簿の中だけの音量です(ゲーム全体の音量とは別。100 でゲームの音量 100 と同じ大きさ)"), React.createElement("div", {
     className: "space-y-3"
   }, XMAS_NOVEL_VOLUME_KINDS.map(({
     k,
@@ -165797,8 +165934,9 @@ const xmasNovelWarmList = (scene, idx, ahead = XMAS_NOVEL_WARM_AHEAD) => {
     const r = scene.rows[i];
     const bg = xmasNovelBgOf(xmasNovelSceneBgName(scene, i));
     if (bg && bg.img) add(bg.img);
-    if (r && r.t === 'line' && r.w && r.n !== '？？？' && r.w !== 'watson') {
-      const f = xmasNovelFigureSrc(r.w, r.e);
+    const rw = xmasNovelRowWho(r, scene);
+    if (rw && rw !== 'watson') {
+      const f = xmasNovelFigureSrc(rw, r.e);
       if (f && f.src) add(f.src);
     }
   }
@@ -166257,7 +166395,8 @@ const XmasNovelScreen = ({
       });
     }
     if (r.t === 'line') {
-      const who = r.n === '？？？' ? '？？？' : r.w || '';
+      const rs = s && s.cur ? xmasNovelSceneById(S, s.cur.scene) : null;
+      const who = r.n === '？？？' ? '？？？' : xmasNovelRowWho(r, rs && Array.isArray(rs.rows) && rs.rows.includes(r) ? rs : null);
       const first = !!(who && who !== '？？？' && who !== 'watson' && !seenWhoRef.current.has(who) && xmasNovelFirstLines(S)[who] === r.id);
       if (who) seenWhoRef.current.add(who);
       const kind = first ? 'first' : who !== lastWhoRef.current ? 'swap' : 'face';
