@@ -74,8 +74,18 @@ ART = {
 #   2026-11-28 r1126-095 追記2(社長「新着替えでまた同じ現象だから実装の仕方が悪い」): この掃除が外の黒い線を肌色で塗り、
 #   頬〜あごの白い縁取り・外の線の消え・髪先のガタガタを作っていた。ここに無いキー(これから足す服も全部)は
 #   art_edge.compose(透けは原本を Lanczos で広げる・色だけ AI 拡大・縁は削らない)で作る。ここへキーを足さない
-LEGACY_CLEAN = {'atsu', 'kiki', 'kiki:halloween', 'kyuko', 'momosuke', 'momosuke:halloween', 'mua', 'mua:halloween', 'mua:card-master',
-                'sorashido:hosei', 'erubin', 'erubin:sekiyuou'} | {'kiki@%s' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink')}
+LEGACY_CLEAN = {'kyuko', 'mua', 'mua:halloween', 'mua:card-master', 'sorashido:hosei', 'erubin'} | {'kiki@%s' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink')}
+# 原本の外側の汚れ(白い縁取り・もや)を取った写しから作る子(2026-11-29 r1126-095 追記3 社長「クロードでにじみやゴミ取りして」)。
+#   写しは tools/assistant/art-source-clean.py が原本の隣の cleaned-2026-11-29/ に作る(原本は書き換えない)。縁の検査は原本と比べる。
+#   キー → (汚れを取った写しの名前, AI 拡大した色の名前か None)。今の配信の絵の方が原本より大きい子(きき 1.89 倍・ききハロウィン 1.62 倍)は色を AI 拡大
+CLEANED = {
+    'atsu': ('atsu_transparent_fixed__cleaned.png', None),
+    'kiki': ('kiki_transparent_fixed__cleaned.png', 'kiki_transparent_fixed__cleaned_up.webp'),
+    'kiki:halloween': ('kiki_halloween_transparent_fixed__cleaned.png', 'kiki_halloween_transparent_fixed__cleaned_up.webp'),
+    'momosuke': ('msg1-pink-bunny__cleaned.png', None),
+    'erubin:sekiyuou': ('msg8-curly-man-robe__cleaned.png', None),
+    'momosuke:halloween': ('msg5-pink-bunny-devil-halloween__cleaned.png', None),
+}
 UPSCALED = '_x2.webp'  # AI 拡大した色の絵の名前の終わり(原本の名前 + _x2.webp。tools/image/upscale-anime/upscale.py で作る)
 
 
@@ -177,9 +187,46 @@ def seam_path(al, x0, x1, bias=0.02):
 #   ほかの子は今までの作り方のまま(社長「ほかの助手はいい」)
 RAW_SHEETS = {'atsu'}
 # 表情シートのうち、art_edge.compose(縁を削らない口)で作る子。2026-11-28 r1126-095 追記2: ももすけ(ふだん)の8表情は clean() の掃除で
-#   髪の外の線が消えて白っぽい縁取りが出ている(tools/assistant/art-edge-check.py で白い縁取り +30〜54)。こちらで作ると縁は直るが、
-#   立ち絵の重ね合わせが変わって困り顔の顔アイコンが横に寄った(assistant-face-check.js)ので、顔の位置合わせを決めるまで入れない(窓口の判断待ち)
-EDGE_SHEETS = set()
+#   髪の外の線が消えて白っぽい縁取りが出ていた(tools/assistant/art-edge-check.py で白い縁取り +30〜54)。
+#   2026-11-29 r1126-095 追記3(社長「作り直して顔アイコンの寄りも合わせる」): 作り直した絵は前の絵と同じキャンバス・同じ位置にそろえ(same_canvas)、
+#   立ち絵・顔アイコンは前の物と同じ範囲・倍率で切り直す(tools/assistant/art-recut-same-frame.py)
+EDGE_SHEETS = {'momosuke'}
+
+
+def same_height(im, prev_path):
+    """体の高さ(不透明度 24 より濃い所)を前の絵にそろえる(高品質の補間 Lanczos・透明の縁が黒ずまないよう不透明さを掛けてから)"""
+    def bh(a):
+        ys = np.nonzero((a[..., 3] > 24).any(axis=1))[0]
+        return ys.max() - ys.min() + 1
+    s = bh(np.array(Image.open(prev_path).convert('RGBA'))) / float(bh(np.array(im)))
+    if abs(s - 1.0) < 0.002:
+        return im
+    return im.convert('RGBa').resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS).convert('RGBA')
+
+
+def same_canvas(im, prev_path, r=10):
+    """作り直した絵 im を、前の絵(prev_path)と同じ大きさ・同じ位置に置き直す(体の不透明な所が いちばん重なる ずらしを ±r 画素で探す)。
+    元の絵の同じ所から作るので、違うのは切り詰めの箱だけ。前の絵の位置で測った立ち絵の目印・顔アイコンの枠がそのまま使える"""
+    prev = np.array(Image.open(prev_path).convert('RGBA'))[..., 3] >= 128
+    cur = np.array(im)
+    a = cur[..., 3] >= 128
+    H, W = prev.shape
+    best = None
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            c = np.zeros((H, W), bool)
+            y0, x0 = max(0, dy), max(0, dx)
+            y1, x1 = min(H, a.shape[0] + dy), min(W, a.shape[1] + dx)
+            if y1 <= y0 or x1 <= x0:
+                continue
+            c[y0:y1, x0:x1] = a[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+            sc = int((c & prev).sum()) - int((c ^ prev).sum())
+            if best is None or sc > best[0]:
+                best = (sc, dx, dy)
+    _, dx, dy = best
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    out.paste(im, (dx, dy))
+    return out
 SELF_BASE = {'sorashido'}  # 表情なしの元絵が無く、ふつうの体を大きさの基準にするシート
 
 
@@ -779,7 +826,10 @@ def main():
     made = {}
 
     def make_art(key):
-        if key not in made and key.split('@')[0] not in LEGACY_CLEAN and key not in LEGACY_CLEAN:
+        if key not in made and key in CLEANED:
+            orig, color = art_source.src(CLEANED[key][0]), (art_source.src(CLEANED[key][1]) if CLEANED[key][1] else None)
+            made[key] = art_edge.compose(orig, color, min_frac=0.03)
+        if key not in made and key not in LEGACY_CLEAN:
             orig, color = edge_source(key)
             made[key] = art_edge.compose(orig, color, min_frac=0.004 if '@' in key else 0.03)
         if key not in made:
@@ -859,6 +909,10 @@ def main():
         im = fit(make(), scale=scale() if scale else None)
         if '__' in name and scale:  # 表情の絵(1枚ずつの元絵・2×2のシート)だけ
             im = drop_specks(im)
+        if name in {k.replace(':', '_') for k in CLEANED} and os.path.exists(os.path.join(OUT, name + '.png')):
+            im = same_canvas(same_height(im, os.path.join(OUT, name + '.png')), os.path.join(OUT, name + '.png'), r=16)
+        if name.split('__')[0] in {k.replace(':', '_') for k in EDGE_SHEETS} and '__' in name and os.path.exists(os.path.join(OUT, name + '.png')):
+            im = same_canvas(im, os.path.join(OUT, name + '.png'))
         n = save(im, os.path.join(OUT, name + '.png'))
         total += n
         tiles.append(Image.open(art_webp.existing(os.path.join(OUT, name + '.png'))).convert('RGBA'))
