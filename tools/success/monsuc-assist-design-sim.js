@@ -30,7 +30,7 @@ let src = fs.readFileSync(CORE, 'utf8');
 src = rep(src, 'r2(fitEff(stats[k], k, fit) / 40 * POS_COEF[i]', "r2(globalThis.__MSX_E('bonus', stats[k], k, o) / 40 * POS_COEF[i]");
 src = rep(src, 'v: Math.floor(fitEff(stats[top[0]], top[0], fit) / START_STAT_DIV) }', "v: Math.floor(globalThis.__MSX_E('start', stats[top[0]], top[0], o) / START_STAT_DIV) }");
 src = rep(src, 'Math.floor(fitEff(num(m.stats[k]), k, fit) * rate + 1e-9)', "Math.floor(globalThis.__MSX_E('cap', num(m.stats[k]), k, m.__src) * rate + 1e-9)");
-src = rep(src, "      return {\n        ...(so ? { none:", "      return {\n        __src: { __uses: o.__uses, __gen: o.__gen },\n        ...(so ? { none:");
+src = rep(src, "      return {\n        ...(so ? { none:", "      return {\n        __src: { __uses: o.__uses, __gen: o.__gen, __dan: o.__dan },\n        ...(so ? { none:");
 const TMP = fs.mkdtempSync(path.join(process.env.SCRATCH || os.tmpdir(), 'monsuc-design-'));
 const f = path.join(TMP, 'core.js'); fs.writeFileSync(f, src);
 globalThis.__MSX_E = (ch, v) => v;
@@ -55,6 +55,18 @@ const VARIANTS = {
   fit90: { name: '相性(厳しめ)+ 薄れ ×0.90', E: (ch, v, k, o) => under(v) + (CTX.apt.includes(k) ? over(v) : 0) * Math.pow(0.90, (o && o.__uses) || 0) },
   fit93: { name: '相性(厳しめ)+ 薄れ ×0.93', E: (ch, v, k, o) => under(v) + (CTX.apt.includes(k) ? over(v) : 0) * Math.pow(0.93, (o && o.__uses) || 0) },
   fit95: { name: '相性(厳しめ)+ 薄れ ×0.95', E: (ch, v, k, o) => under(v) + (CTX.apt.includes(k) ? over(v) : 0) * Math.pow(0.95, (o && o.__uses) || 0) },
+  fit85: { name: '相性(厳しめ)・合ったときの効き ×0.85', E: (ch, v, k) => under(v) + (CTX.apt.includes(k) ? over(v) * 0.85 : 0) },
+  fit90m: { name: '相性(厳しめ)・合ったときの効き ×0.9', E: (ch, v, k) => under(v) + (CTX.apt.includes(k) ? over(v) * 0.9 : 0) },
+  apt2: { name: '相性(厳しめ)・得意は2つ', aptN: 2, E: (ch, v, k) => under(v) + (CTX.apt.includes(k) ? over(v) : 0) },
+  apt2b: { name: '相性(厳しめ)・得意は2つ・合ったら ×1.2', aptN: 2, E: (ch, v, k) => under(v) + (CTX.apt.includes(k) ? over(v) * 1.2 : 0) },
+  // 根本案「得意の段」: 能力の数値は上限へ効かせない(999 までは今のまま)。上限は相性の合う子の段で決まる(段1つ = 999 × 10%)。
+  //   段は子から子へ受け継ぐ(編成でいちばん高い段)。育てた子がその能力で上限の 95% に届いたら +1。1回に1つずつしか上がらない(一直線で伸びる)
+  dan: { name: '根本案「得意の段」(数値でなく段を受け継ぐ)', E: (ch, v, k, o) => {
+    if (ch !== 'cap') return under(v);
+    const d = (o && o.__dan && o.__dan[k]) || 0; return CTX.apt.includes(k) && d > 0 ? under(v) + 999 * 0.1 * d / 0.2 : under(v);
+  }, child: (child, r, team) => {
+    child.__dan = {}; K.forEach(k => { const inh = Math.max(0, ...team.map(m => (m.__dan && m.__dan[k]) || 0)); const reach = r.s.cap && r.s.stats[k] >= r.s.cap[k] * 0.95 && r.s.cap[k] > 999 * 0.95 ? 1 : 0; child.__dan[k] = inh + (CTX.apt.includes(k) ? Math.max(reach, inh === 0 && r.s.stats[k] >= 950 ? 1 : 0) : 0); });
+  } },
   combo: { name: '相性 + 使い回すと薄れる', E: (ch, v, k, o) => under(v) + over(v) * (CTX.apt.includes(k) ? 1 : 0.2) * Math.pow(0.6, (o && o.__uses) || 0) },
 };
 const vlist = String(opt('--variant', Object.keys(VARIANTS).join(','))).split(',').filter(k => VARIANTS[k]);
@@ -109,11 +121,11 @@ for (const vk of vlist) {
       const box = realS().map(m => ({ ...m, __p: powOf(m) }));
       for (let i = 0; i < RUNS; i++) {
         const species = SP[(i + p) % SP.length];
-        CTX.apt = SUC.memberOf({ kind: 'base', species }).top.slice(0, 3);
+        CTX.apt = SUC.memberOf({ kind: 'base', species }).top.slice(0, VARIANTS[vk].aptN || 3);
         const team = who === 'clever' ? cleverTeam(box, species) : naiveTeam(box, species);
         const r = playRun(SUC, { id: `dz-${p}-${i}`, species, team: team.map(strip), ...st, seed: 1000 * p + i + 1, fight });
         team.forEach(m => { m.__uses += 1; });
-        const child = childOf(r, team); box.push(child);
+        const child = childOf(r, team); if (VARIANTS[vk].child) VARIANTS[vk].child(child, r, team); box.push(child);
         rows.push({ v: vk, who, player: p, run: i + 1, power: r.ev.power, top: Math.max(...K.map(k => r.s.stats[k])), cap: Math.max(...K.map(k => r.s.cap[k])), wins: r.wins, losses: r.losses, gen: child.__gen, uses: team.reduce((a, m) => a + m.__uses - 1, 0) / Math.max(1, team.length) });
       }
     }
