@@ -13,19 +13,28 @@
 
 | 種類 | ゲームで使っているファイル | 枚数 | 最後に作った日・PR | 正本(最新の原本) | 作り方 |
 | --- | --- | ---: | --- | --- | --- |
-| 全身絵 | `monster-hero/images/assistant/fullbody/erubin[__<表情>].png` | 9 | 2026-11-23 5459e3f5(9枚・うち表情なし1) | `tools/art-sources/assistants/erubin/normal/fullbody/erubin-normal-sheet*.png`<br>`tools/art-sources/assistants/erubin/normal/fullbody/msg7-curly-man-casual.png` | `tools/assistant/life-fullbody-art.py` |
-| 立ち絵 | `monster-hero/images/assistant/stand-normal/erubin_<表情>.png` | 8 | 2026-11-23 7a174343(8枚) | `tools/art-sources/assistants/erubin/normal/fullbody/erubin-normal-sheet*.png` | `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す) |
-| バスト絵 | `monster-hero/images/assistant/erubin_<表情>.PNG` | 8 | 2026-11-05 #4592(8枚) | `tools/art-sources/assistants/erubin/normal/bust/erubin-expressions-sheet.png` | `tools/assistant/refine-assistant-cutout.py`(切り出した減色前の物は `tools/art-sources/assistants/erubin/normal/bust/cut/`)→ 256色 |
-| 顔アイコン | `monster-hero/images/assistant/face/erubin_<表情>.PNG` | 8 | 2026-11-23 69cee4cd(8枚) | `monster-hero/images/assistant/erubin_*.PNG` | `tools/make-assistant-faces.js`(バスト絵から) |
+| 全身絵 | `monster-hero/images/assistant/fullbody/erubin.webp[__<表情>].png` | 9 | 2026-11-23 5459e3f5(9枚・うち表情なし1) | `tools/art-sources/assistants/erubin/normal/fullbody/erubin-normal-sheet*.png`<br>`tools/art-sources/assistants/erubin/normal/fullbody/msg7-curly-man-casual.png` | `tools/assistant/life-fullbody-art.py` |
+| 立ち絵 | `monster-hero/images/assistant/stand-normal/erubin_angry.webp<表情>.webp` | 8 | 2026-11-23 7a174343(8枚) | `tools/art-sources/assistants/erubin/normal/fullbody/erubin-normal-sheet*.png` | `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す) |
+| バスト絵 | `monster-hero/images/assistant/erubin_angry.webp<表情>.webp` | 8 | 2026-11-05 #4592(8枚) | `tools/art-sources/assistants/erubin/normal/bust/erubin-expressions-sheet.png` | `tools/assistant/refine-assistant-cutout.py`(切り出した減色前の物は `tools/art-sources/assistants/erubin/normal/bust/cut/`)→ 256色 |
+| 顔アイコン | `monster-hero/images/assistant/face/erubin_<表情>.PNG` | 8 | 2026-11-25 4430e0b8(8枚) | `monster-hero/images/assistant/erubin_*.webp` | `tools/make-assistant-faces.js`(バスト絵から) |
 
 ## 服「石油王」(sekiyuou)
 
 | 種類 | ゲームで使っているファイル | 枚数 | 最後に作った日・PR | 正本(最新の原本) | 作り方 |
 | --- | --- | ---: | --- | --- | --- |
-| 全身絵 | `monster-hero/images/assistant/fullbody/erubin_sekiyuou[__<表情>].png` | 9 | 2026-11-23 70aa3c0c(9枚・うち表情なし1) | `tools/art-sources/assistants/erubin/sekiyuou/fullbody/erubin-sekiyuou-sheet*.png`<br>`tools/art-sources/assistants/erubin/sekiyuou/fullbody/msg8-curly-man-robe.png` | `tools/assistant/life-fullbody-art.py` |
-| 立ち絵 | `monster-hero/images/assistant/stand-sekiyuou/erubin_<表情>.png` | 8 | 2026-11-23 69cee4cd(8枚) | `tools/art-sources/assistants/erubin/sekiyuou/fullbody/erubin-sekiyuou-sheet*.png` | `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す) |
-| バスト絵 | `monster-hero/images/assistant/sekiyuou/erubin_<表情>.PNG` | 8 | 2026-11-05 #4592(8枚) | `tools/art-sources/assistants/erubin/sekiyuou/bust/erubin-costume-sekiyuou-sheet.png` | `tools/assistant/refine-assistant-cutout.py … --cloth`(減色前の物は `tools/art-sources/assistants/erubin/sekiyuou/bust/cut/`)→ 256色 |
-| 顔アイコン | `monster-hero/images/assistant/sekiyuou/face/erubin_<表情>.PNG` | 8 | 2026-11-23 69cee4cd(8枚) | `monster-hero/images/assistant/sekiyuou/erubin_*.PNG` | `tools/make-assistant-faces.js monster-hero/images/assistant/sekiyuou` |
+| 全身絵 | `monster-hero/images/assistant/fullbody/erubin_sekiyuou.webp[__<表情>].png` | 9 | 未コミット (1枚・うち表情なし1) / 2026-11-25 47ea7585(8枚) | `tools/art-sources/assistants/erubin/sekiyuou/fullbody/erubin-sekiyuou-sheet*.png`<br>`tools/art-sources/assistants/erubin/sekiyuou/fullbody/msg8-curly-man-robe.png` | `tools/assistant/life-fullbody-art.py` |
+| 立ち絵 | `monster-hero/images/assistant/stand-sekiyuou/erubin_angry.webp<表情>.webp` | 8 | 2026-11-28 a810a1c3(8枚) | `tools/art-sources/assistants/erubin/sekiyuou/fullbody/erubin-sekiyuou-sheet*.png` | `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す) |
+| バスト絵 | `monster-hero/images/assistant/sekiyuou/erubin_angry.webp<表情>.webp` | 8 | 2026-11-05 #4592(8枚) | `tools/art-sources/assistants/erubin/sekiyuou/bust/erubin-costume-sekiyuou-sheet.png` | `tools/assistant/refine-assistant-cutout.py … --cloth`(減色前の物は `tools/art-sources/assistants/erubin/sekiyuou/bust/cut/`)→ 256色 |
+| 顔アイコン | `monster-hero/images/assistant/sekiyuou/face/erubin_<表情>.PNG` | 8 | 2026-11-25 928a833c(8枚) | `monster-hero/images/assistant/sekiyuou/erubin_*.webp` | `tools/make-assistant-faces.js monster-hero/images/assistant/sekiyuou` |
+
+## 服「クリスマス」(santa)
+
+| 種類 | ゲームで使っているファイル | 枚数 | 最後に作った日・PR | 正本(最新の原本) | 作り方 |
+| --- | --- | ---: | --- | --- | --- |
+| 全身絵 | `monster-hero/images/assistant/fullbody/erubin_santa.webp[__<表情>].png` | 10 | 2026-11-29 #8148(10枚・うち表情なし1) | `tools/art-sources/assistants/erubin/santa/received/erubin_santa_*.png` | 2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py`(受け取った全身の10枚。received は加工せずに保管) |
+| 立ち絵 | `monster-hero/images/assistant/stand-santa/erubin_angry.webp<表情>.webp` | 8 | 2026-11-29 #8148(8枚) | `tools/art-sources/assistants/erubin/santa/received/erubin_santa_*.png` | 2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す) |
+| バスト絵 | `monster-hero/images/assistant/santa/erubin_angry.webp<表情>.webp` | 9 | 2026-11-29 #8148(9枚・うち寝顔1) | `tools/art-sources/assistants/erubin/santa/received/erubin_santa_*.png` | 2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py` の全身絵をそのまま写す(ほかの助手のクリスマスの衣装と同じく、全身の絵をバスト絵の置き場に置く) |
+| 顔アイコン | `monster-hero/images/assistant/santa/face/erubin_<表情>.PNG` | 9 | 2026-11-29 #8148(9枚・うち寝顔1) | `tools/art-sources/assistants/erubin/santa/received/erubin_santa_*.png` | 2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(顔の切り方は life-stand-cut.json の erubin:santa。えるびん(ふだん)・石油王の顔に大きさ・目の高さをそろえた) |
 
 ## 旧版(正本ではない・保管庫)
 

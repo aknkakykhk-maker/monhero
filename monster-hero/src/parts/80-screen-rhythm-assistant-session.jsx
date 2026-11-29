@@ -142,8 +142,10 @@ const rhythmAssistSessionTalk = ({ assistantId, kind, songId = '', score = 0, di
     const sp = mode === 'few' ? '' : special();
     if (sp) return sp;
     const sid = songId || roomSong();
-    const special = rhythmAssistSessionSongScene(assistantId, sid);
-    if (special && rand() < 0.5) return say(special);
+    // 好きな曲・苦手な曲の専用の場面。名前を special にすると、上の special() がこの塊の const を指して
+    // 「初期化の前に使った」エラーになり、結果への反応が毎回黙っていた(2026-11-28 r1126-111)
+    const songScene = rhythmAssistSessionSongScene(assistantId, sid);
+    if (songScene && rand() < 0.5) return say(songScene);
     if (rhythmAssistSessionTaste(assistantId, sid) === 'dislike' && rand() < 0.5) return say('overcome');
     if (Number(fc) > 0) return say('fc');
     const ratio = rhythmAssistSessionRatio(score, diffId);
@@ -708,7 +710,7 @@ const RHYTHM_ASSIST_SESSION_GUIDE_LINES = Object.freeze({
   kiki: '{name}、私たち助手も、ここから呼べるようになりました♪ 一緒に演奏しまつ',
   momosuke: 'ももたち助手も呼べるようになったよ！！{name}、ステージ一緒に立と♡',
   dra: 'おでたち助手も、ここから呼べるようになったんだ。{name}、一緒に叩こうな',
-  atsu: 'てか、俺たち助手もここから呼べるようになったぞ！{name}、一曲いくか笑',
+  atsu: 'てか、俺たち助手もここから呼べるようになったぞ！{name}、1曲いくか笑',
   kyuko: 'ほい！俺たち助手も、ここから呼べるようになったよぉ。{name}、一緒にやろぉ',
   sorashido: 'うぉぉぉ！ 自分たち助手も呼べるようになりました！ {name}、一緒に演奏しましょう笑',
   erubin: '俺たち助手も、ここから呼べるようになったんだ。{name}、よかったら一緒にね',

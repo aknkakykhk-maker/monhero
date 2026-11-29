@@ -297,13 +297,15 @@ check('モンビーからクイックのバトルへ戻れる',
 check('ランを片付けるときに「実行中の印」も下ろす',
   /const abandonRunAnimations = \(\) => \{[\s\S]{0,400}?runGenerationRef\.current \+= 1;[\s\S]{0,400}?autoTurnRunningRef\.current = false;[\s\S]{0,400}?autoPostWaveRunningRef\.current = false;/.test(source));
 check('モンビーを開いている間はバトルのSEを鳴らさない',
-  source.includes('Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmScreenOpen) ? 0 : seVolume);'));
+  /Audio_\.setSeVolume\(\(\(ultraEcoSession && !cardScreenOpen\) \|\| rhythmScreenOpen(?: \|\| assistantLifeRunMuted)?\) \? 0 : seVolume\);/.test(source)); // 助手ライフの裏クイック中も0(2026-11-24 r1119-164 で戻す条件を揃えた)
 // (2026-11-12 モンヒロサクセスの育成の画面 successScreenOpen も同じ印で止める・14-success-sound.jsx)
 // MFバトルカードは同じ効果音を使うので、音量ではなく「裏の周回の効果音だけ止める印」で止める。カードの画面は印を受けない fgSe で鳴らす
 check('MFバトルカードにいる間は、裏の周回の効果音だけを止める',
   source.includes('Audio_.setBackgroundSeQuiet(cardScreenOpen || quickAnywhereScreenOpen || rhythmRunBackgroundQuiet || successScreenOpen);')
   && source.includes('(...args) => (backgroundSeQuiet ? Promise.resolve() : play(...args))')
-  && source.includes('if (!enabled || !src || backgroundSeQuiet) return null;'));
+  // playSeFile(ボスの登場の音など)は印が立っていると鳴らさない。印を見ないのは表の画面の口 fgPlaySeFile(事件簿の音・r1126-072)だけ
+  && source.includes('if (!enabled || !src || (backgroundSeQuiet && !fg)) return null;')
+  && source.includes('const playSeFile = (src) => playSeFileOn(src, false);'));
 // 2026-11-12 社長「モンビー中の演奏後に裏クイックの音が表に出てきてる」: 結果のランク演出のあいだ効果音の音量を戻すため、裏のバトルの音まで鳴っていた
 check('モンビーで周回が残っているあいだは、効果音の音量を戻す演出中も裏の周回の効果音だけ止める',
   source.includes('const rhythmRunBackgroundQuiet = rhythmScreenOpen && runStage !== null;')
