@@ -1886,7 +1886,8 @@ const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
   catch (e) { return xmasNovelRouteNormalize(null, script); }
 };
 const xmasNovelRouteStore = async (route, script = XMAS_NOVEL_SCRIPT) => {
-  try { await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRouteNormalize(route, script), false); return true; } catch (e) { return false; }
+  // 書くのは軽くした形 v2(読むのは v1・v2 とも)
+  try { await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRoutePack(xmasNovelRouteNormalize(route, script)), false); return true; } catch (e) { return false; }
 };
 // 起動画面の物(台帳 r1126-112 追記5「静かな言葉+物で見せる」): 数は出さず、背表紙の赤と鍵の灯りで集めた量を見せる
 //   背表紙 … 見た結末の割合だけ下から赤く染まる(1つでも見たら少しは染まる)。数は「綴じた結末」の中で出す

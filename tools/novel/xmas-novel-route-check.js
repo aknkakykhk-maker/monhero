@@ -5,6 +5,7 @@
 //   ③ 正規化: 壊れた値・台本に無い場面・問いの行でなくなった物・形の違うキーを捨てる。back も cur と同じ正規化
 //   ④ 大きさ: 両方の派で全部通っても 9万字以下(r1126-108 で 6万字から上げた)
 //   ⑤ mh_xmas_novel_v1 の正規化(xmasNovelNormalize)は route のキーを持たない(今の保存の形を変えていない)
+//   ⑥ 軽くした形 v2: 古い形 v1 と同じ所・同じ手がかり帳へ戻れる / 書き直しても変わらない / 大きさ / 壊れた番号を捨てる / 古い版のゲームが v2 を読んでも場所には戻れる
 // 使い方: node tools/novel/xmas-novel-route-check.js
 'use strict';
 const fs = require('fs');
@@ -16,7 +17,7 @@ const P = (f) => path.join(ROOT, 'monster-hero/src/parts', f);
 const ctx = vm.createContext({});
 vm.runInContext(`${fs.readFileSync(P('79-xmas-novel-engine.jsx'), 'utf8')}\n${fs.readFileSync(P('79-xmas-novel-script.jsx'), 'utf8')}
 this.E = { S: XMAS_NOVEL_SCRIPT, xmasNovelFreshCur, xmasNovelSettle, xmasNovelStep, xmasNovelAnswer, xmasNovelJump, xmasNovelOptionsOf, xmasNovelCtx, xmasNovelApplyRow,
-  xmasNovelEndingAhead, xmasNovelNormalize, xmasNovelRouteSeed, xmasNovelRouteRecord, xmasNovelRouteNormalize, XMAS_NOVEL_ROUTE_KEY };`, ctx);
+  xmasNovelEndingAhead, xmasNovelNormalize, xmasNovelRouteSeed, xmasNovelRouteRecord, xmasNovelRouteNormalize, xmasNovelRoutePack, XMAS_NOVEL_ROUTE_KEY };`, ctx);
 const E = ctx.E;
 const S = E.S;
 let bad = 0;
@@ -70,6 +71,27 @@ let total = 0;
   const n = JSON.stringify(E.xmasNovelRouteNormalize(all, S)).length;
   // 上限は r1126-108(分かれ道を弾ごとに足す)で 6万字 → 9万字。端末の保存(数MB)に対して十分小さい
   check('④ 両方の派で全部通っても 9万字以下', n <= 90000, `${Object.keys(all.at).length}か所 ${n}字`);
+}
+// ⑥ 軽くした形 v2(書くのは v2・読むのは v1 と v2)
+{
+  const a = play(0, true, null).route; const b = play(1, true, null).route; const c = play(0, false, null).route; const d = play(1, false, null).route;
+  const v1 = { v: 1, at: { ...a.at, ...b.at, ...c.at, ...d.at }, back: c.at[Object.keys(c.at)[3]], seeded: 1 };
+  const fromV1 = E.xmasNovelRouteNormalize(JSON.parse(JSON.stringify(v1)), S);
+  const packed = JSON.parse(JSON.stringify(E.xmasNovelRoutePack(fromV1))); // 端末に書いて読み直すのと同じ
+  const fromV2 = E.xmasNovelRouteNormalize(packed, S);
+  check('⑥ v1 と v2 で、読んだ中身が同じ(全部の分かれ道・読み直す前の続き)', JSON.stringify(fromV1) === JSON.stringify(fromV2), `${Object.keys(fromV2.at).length}か所`);
+  const same = Object.keys(fromV1.at).filter((k) => { const x = E.xmasNovelSettle(S, fromV1.at[k]); const y = E.xmasNovelSettle(S, fromV2.at[k]); return x && y && x.row && y.row && x.row.id === y.row.id && JSON.stringify(x.cur.clues) === JSON.stringify(y.cur.clues); });
+  check('⑥ v1 と v2 で、↺ の飛ぶ先が同じ行・同じ手がかり帳', same.length === Object.keys(fromV1.at).length, `${same.length}/${Object.keys(fromV1.at).length}`);
+  check('⑥ v2 を読んで書き直しても変わらない', JSON.stringify(E.xmasNovelRoutePack(fromV2)) === JSON.stringify(packed));
+  const n1 = JSON.stringify(fromV1).length; const n2 = JSON.stringify(packed).length;
+  check('⑥ v2 は v1 の3分の1以下', n2 * 3 <= n1, `v1 ${n1}字 → v2 ${n2}字`);
+  const k = Object.keys(packed.at)[5];
+  const broken = JSON.parse(JSON.stringify(packed)); broken.at[k].c = [0, 99999, 'x', -1, 1.5]; broken.at[k].a = [99999, null];
+  const nb = E.xmasNovelRouteNormalize(broken, S);
+  check('⑥ v2 の壊れた番号は捨て、正しい番号だけ読む', nb.at[k] && nb.at[k].clues.length === 1 && Object.keys(nb.at[k].ans).length === 0);
+  // 古い版のゲーム(v2 を知らない)が v2 を読んだとき: 場所・フラグ・パネルは残る(手がかり帳と答えは空になる)
+  const legacy = E.xmasNovelRouteNormalize({ ...packed, v: 1 }, S);
+  check('⑥ 古い版のゲームが v2 を読んでも、全部の分かれ道の場所には戻れる', Object.keys(legacy.at).length === Object.keys(fromV1.at).length && Object.keys(legacy.at).every((x) => legacy.at[x].scene === fromV1.at[x].scene && legacy.at[x].idx === fromV1.at[x].idx && JSON.stringify(legacy.at[x].flags) === JSON.stringify(fromV1.at[x].flags)));
 }
 // ③ 正規化
 {
