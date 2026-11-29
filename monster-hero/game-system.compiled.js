@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9903914527491e68
+// source-sha256: 87a1347907f5187e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -233068,6 +233068,19 @@ function MsxSay({
     className: "bub"
   }, text));
 }
+const MSX_DBG_FIT_KEY = 'mh_monsuc_dbg_fit_v1';
+const msxDbgFitRead = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_FIT_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgFitWrite = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_FIT_KEY, '1');else localStorage.removeItem(MSX_DBG_FIT_KEY);
+  } catch (_) {}
+};
 function MonheroSuccessScreen({
   onClose,
   callNameOf,
@@ -233219,6 +233232,7 @@ function MonheroSuccessScreen({
     } catch (_) {
       rivals = [];
     }
+    const fitOn = !!debug && msxDbgFitRead();
     const s = SUC.newRun({
       id,
       rivals,
@@ -233240,7 +233254,10 @@ function MonheroSuccessScreen({
       ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? {
         startSt: fromMon.st
       } : {}),
-      wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : []
+      wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [],
+      ...(fitOn ? {
+        assistFit: true
+      } : {})
     });
     const r = {
       v: 1,
@@ -233707,7 +233724,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null))));
+}
+function MsxDbgFitToggle() {
+  const [on, setOn] = useState(msxDbgFitRead);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-fit": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgFitWrite(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " アシモンの効き方: 相性(厳しめ)×0.85(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxPlay({
   run,
@@ -249631,6 +249660,7 @@ const monsucRankRowOf = ({
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
+  if (run.afit !== undefined) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => {
