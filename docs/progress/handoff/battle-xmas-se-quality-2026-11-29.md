@@ -1,4 +1,4 @@
-# 引き継ぎメモ: バトル部 事件簿の効果音の質(2026-11-29 夜)
+# 引き継ぎメモ: バトル部 事件簿の効果音の質(2026-11-29 夜・2026-11-30 朝に書き足し)
 
 次の会話は、CLAUDE.md → `docs/depts/battle.md` → このメモ、の順に読んで始める。前の会話の中身は読みに行かない。
 受け持ちは**効果音の質だけ**(曲と環境音は別の会話 session_0113GBaCZs25ba2VZaTPdb7z)。
@@ -9,6 +9,9 @@
 - #8336 扉を叩く・ぶつかる・殴る・倒れる・閉まる・足音・扉を重く / #8339 柱時計の鐘を予告編と同じ式 / #8341 叩く音を4つに分けて1打ごとに変える
 - #8348 OpenGameArt の CC0 の録音9つ(出どころ `tools/art-sources/se-library/opengameart/README.md`)
 - その次の PR(枝 `battle/xmas-novel-se-audit`): 手がかり・推理の正解とはずれ・場面の出入り・調書の判・きしみ・鍵・紙の音を素材庫へ
+- #8380 柱時計の鐘・振り子・ねじを低く重く不気味に(131Hz の暗い鐘・ねじ clockWind)
+- #8412 振り子を CC0 の柱時計の録音(bart「Ticking Clock」)から(`xmasNovelClockPlay`・時計の音の口と環境音の時計の層の口へ流す。音量の経路は変えていない)
+- #8413 時計をずっと鳴らすのをやめ、時計に意味がある所だけ(`xmasNovelClockAt`・一覧 `docs/progress/event-xmas-2026/CLOCK-SCENES.md`・検査 `tools/novel/xmas-novel-clock-scenes.js`)
 - 全部の一覧と前後の音・数字: `docs/progress/event-xmas-2026/se-quality/README.md`(一覧の「まだ」の行が残り)
 
 ## 残り(一覧の「まだ」)

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1250026a58236bdd
+// source-sha256: 5712c2001d27b99d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12253,10 +12253,13 @@ const Audio_ = (() => {
         room: ['room'],
         fire: ['fire'],
         clock: ['clock'],
-        hall: ['clock', 'fire-'],
-        hallNight: ['clock', 'storm', 'roof-'],
-        hearth: ['fire', 'clock-'],
+        hall: ['fire-'],
+        hallNight: ['storm', 'roof-'],
+        hearth: ['fire'],
         stormIn: ['storm', 'gale-'],
+        hallClock: ['clock', 'fire-'],
+        hallNightClock: ['clock', 'storm', 'roof-'],
+        hearthClock: ['fire', 'clock-'],
         roomNight: ['room-', 'storm', 'creak', 'roof-'],
         attic: ['wind-', 'gale-', 'creak', 'roof'],
         passage: ['hollow', 'drip'],
@@ -173273,11 +173276,36 @@ const xmasNovelAmbientOf = (scene, bgName) => {
   if (/廊下|階段/.test(bg)) return night ? 'corridorNight' : 'corridor';
   return night ? 'roomNight' : 'room';
 };
+const XMAS_NOVEL_CLOCK_SPAN = 5;
+const XMAS_NOVEL_CLOCK_SE = /^(bell|tick)$|winding|clock|pendulum/;
+const XMAS_NOVEL_CLOCK_TEXT = /柱時計|振り子|ねじを巻|時を打/;
+const xmasNovelClockRowsCache = new WeakMap();
+const xmasNovelClockRows = scene => {
+  let set = xmasNovelClockRowsCache.get(scene);
+  if (set) return set;
+  set = new Set();
+  (scene.rows || []).forEach((r, i) => {
+    if (!r) return;
+    if (typeof r.se === 'string' && XMAS_NOVEL_CLOCK_SE.test(r.se) || XMAS_NOVEL_CLOCK_TEXT.test(String(r.x || ''))) for (let k = i; k <= i + XMAS_NOVEL_CLOCK_SPAN; k += 1) set.add(k);
+  });
+  xmasNovelClockRowsCache.set(scene, set);
+  return set;
+};
+const xmasNovelClockAt = (scene, idx, bgName) => {
+  if (!scene || scene.outside) return false;
+  if (/柱時計/.test(String(bgName || scene.bg || ''))) return true;
+  return xmasNovelClockRows(scene).has(Number.isFinite(idx) ? idx : 0);
+};
+const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({
+  hall: 'hallClock',
+  hallNight: 'hallNightClock',
+  hearth: 'hearthClock'
+});
 const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({
   clock: 'none',
-  hall: 'fire',
-  hallNight: 'stormIn',
-  hearth: 'fire'
+  hallClock: 'hall',
+  hallNightClock: 'hallNight',
+  hearthClock: 'hearth'
 });
 const xmasNovelSetAmbient = kind => {
   try {
@@ -174678,8 +174706,10 @@ const XmasNovelScreen = ({
   const card = cards[0] || null;
   const setCard = c => setCards(list => c ? [...list, c] : []);
   const [sheet, setSheet] = useState(null);
+  const clockHereRef = useRef(false);
   useEffect(() => {
     if (!sheet || typeof sheet !== 'object' || !sheet.q) return undefined;
+    if (!clockHereRef.current) return undefined;
     let high = true;
     const tick = () => {
       xmasNovelClockTick(!high);
@@ -174900,17 +174930,20 @@ const XmasNovelScreen = ({
   const ambSceneId = st && st.scene ? st.scene.id : '';
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
+  const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
+  clockHereRef.current = ambClock;
   const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip);
   const ambHushWas = useRef(false);
   useEffect(() => {
-    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
+    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'stormIn' : 'none';
+    if (mode === 'read' && ambClock && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_WITH_CLOCK[kind];
     if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
     if (ambHush && mode === 'read') kind = 'none';
     const back = ambHushWas.current && !ambHush;
     ambHushWas.current = ambHush;
     const id = setTimeout(() => xmasNovelSetAmbient(kind), ambHush ? 0 : back ? 1600 : 350);
     return () => clearTimeout(id);
-  }, [mode, ambSceneId, ambBg, ambWait, ambHush]);
+  }, [mode, ambSceneId, ambBg, ambWait, ambHush, ambClock]);
   useEffect(() => () => {
     xmasNovelSeQuiet = false;
     xmasNovelSetAmbient('none');
