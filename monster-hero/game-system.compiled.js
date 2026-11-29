@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fd0d41a13d8fe520
+// source-sha256: be909d063dd35a3d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -114652,8 +114652,8 @@ const RaidJackRankingList = ({
     "data-raid-jack-ranking-mine": true,
     className: "shrink-0 text-[10px] text-slate-200"
   }, "あなた ", myTotal.toLocaleString(), ahead !== null ? `(${ahead + 1}位)` : '')), React.createElement("div", {
-    className: "mb-2 text-[9px] text-slate-400"
-  }, useSrc && maxHit ? `${src === 'rhythm' ? '1曲' : '1回の戦い'}で出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。` : useSrc ? `${srcName}だけで与えたダメージで競います。順位報酬はありません(報酬は全体の貢献ランキングで決まります)。` : maxHit ? '1回の戦いで出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。' : useAll ? '全段階へ与えたダメージの合計です。この順位に報酬はありません(報酬は段階ごとの貢献で決まります)。' : tab === 'a' ? `1〜5位に報酬があります。${ev.rankNote}(報酬一覧)。` : '1〜5位に報酬があります。期間の終わりに順位が決まります(報酬一覧)。'), rows === undefined && React.createElement("div", {
+    className: "mb-2 text-[11px] leading-snug text-slate-300"
+  }, useSrc && maxHit ? `${src === 'rhythm' ? '1曲' : '1回の戦い'}で出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。` : useSrc ? `${srcName}だけで与えたダメージで競います。順位報酬はありません(報酬は全体の貢献ランキングで決まります)。` : maxHit ? '1回の戦いで出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。' : useAll ? '全段階へ与えたダメージの合計です。この順位に報酬はありません(報酬は段階ごとの貢献で決まります)。' : tab === 'a' ? `貢献は、その段階のボスへ与えたダメージの合計です。1〜5位に報酬があります。${ev.rankNote}(報酬一覧)。` : '1〜5位に報酬があります。期間の終わりに順位が決まります(報酬一覧)。'), rows === undefined && React.createElement("div", {
     className: "py-3 text-center text-[10px] text-slate-400"
   }, "読み込み中…"), rows === null && React.createElement("div", {
     className: "py-3 text-center text-[10px] text-slate-400"
@@ -116200,7 +116200,7 @@ const XmasEventScreen = ({
     size: 32,
     className: "mx-auto mb-1"
   }), React.createElement("p", {
-    className: "mb-3 text-[13px] font-bold leading-relaxed text-amber-50",
+    className: "mb-3 text-left text-[13px] font-bold leading-relaxed text-amber-50",
     style: JA_LABEL_STYLE
   }, jaWrap(typeof notice === 'string' ? notice : notice.text)), typeof notice === 'object' && typeof notice.go === 'function' && React.createElement("button", {
     type: "button",
@@ -152567,6 +152567,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-choice { width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 12px; font-size: 15px; font-weight: 800; color: #fff3d0; text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap;
   background: linear-gradient(180deg, rgba(27,44,92,.95), rgba(10,20,52,.95)); box-shadow: 0 0 0 1px #e8c46a, 0 6px 16px rgba(0,0,0,.45); }
 .mh-nv-choice:active { transform: scale(.98); }
+.mh-nv-choice-hint { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; line-height: 1.5; opacity: .78; }
 .mh-nv-curtain { position: absolute; inset: 0; z-index: 4; pointer-events: none; transform: translateY(-102%);
   background: repeating-linear-gradient(90deg, #5a0710 0px, #9e1424 22px, #c62a3a 34px, #9e1424 46px, #5a0710 68px);
   box-shadow: inset 0 -26px 0 #c99a3c, inset 0 -30px 0 #6b4a14, 0 10px 30px rgba(0,0,0,.6); }
@@ -157380,14 +157381,21 @@ const XmasNovelScreen = ({
       }, "✦") : null, o.gold ? React.createElement("span", {
         "data-xmas-novel-option-gold": true,
         className: "mh-nv-gold"
-      }, xmasNovelWrap(xmasNovelFill(o.x, playerName))) : xmasNovelWrap(xmasNovelFill(o.x, playerName)), o.gold && React.createElement("span", {
+      }, xmasNovelWrap(xmasNovelFill(o.x, playerName))) : (() => {
+        const full = xmasNovelFill(o.x, playerName);
+        const m = /^([\s\S]*?[^\s])\s*([(（][^()（）]+[)）])$/.exec(String(full || ''));
+        return m ? React.createElement(React.Fragment, null, xmasNovelWrap(m[1]), React.createElement("span", {
+          className: "mh-nv-choice-hint",
+          "data-xmas-novel-option-hint": true
+        }, xmasNovelWrap(m[2]))) : xmasNovelWrap(full);
+      })(), o.gold && React.createElement("span", {
         className: "mh-nv-plain mt-1 block text-[11px] font-bold",
         style: {
           color: '#d8bd72'
         }
       }, "なぜか、そうしなければいけない気がする"), seenEnd && React.createElement("span", {
         "data-xmas-novel-seen-end": endAhead,
-        className: "mh-nv-plain mt-1 block text-[11px] font-bold text-rose-200"
+        className: "mh-nv-plain mt-1 block text-[12px] font-bold text-rose-100"
       }, "見たエンド: ", seenEnd.ending && seenEnd.ending.name ? `「${seenEnd.ending.name}」` : 'バッドエンド'));
     });
   })()), q.once && React.createElement("div", {
@@ -157399,6 +157407,7 @@ const XmasNovelScreen = ({
   }, React.createElement("button", {
     type: "button",
     className: "mh-nv-btn wide",
+    "data-on": "",
     onClick: () => setSheet(null)
   }, "続きを読む"), typeof XmasNovelEndShelf === 'function' && React.createElement("button", {
     type: "button",
@@ -157418,12 +157427,14 @@ const XmasNovelScreen = ({
       setSt(null);
       setMode('title');
     }
-  }, "タイトルへ(続きは残ります)"), React.createElement("button", {
+  }, "事件簿のタイトルへ"), React.createElement("button", {
     type: "button",
     className: "mh-nv-btn wide",
     "data-xmas-novel-menu-close": true,
     onClick: close
-  }, "閉じる(続きは残ります)"))))));
+  }, "事件簿を閉じる(イベントの画面へ)")), React.createElement("div", {
+    className: "mh-nv-plain mt-2 text-center text-[12px] text-slate-300"
+  }, "どれを選んでも、読んでいた所は残ります")))));
 };
 let xmasNovelHost = null;
 const xmasNovelPresence = {
@@ -158536,7 +158547,7 @@ const XmasNovelMap = ({
     "data-sub": "",
     onClick: () => setPick(null)
   }, "やめる"), React.createElement("div", {
-    className: "mt-2 text-[10.5px] leading-relaxed text-slate-400"
+    className: "mt-2 text-[13px] font-bold leading-relaxed text-amber-100"
   }, "いまの続きは残ります。地図の「読み直す前の続きへ戻る」で、いつでも戻れます。"))));
 };
 const XMAS_NOVEL_ENDS_CSS = `
@@ -159383,7 +159394,7 @@ const XMAS_NOVEL_PROFILE_CSS = `
   background: linear-gradient(180deg, #2a2119, #19130e); box-shadow: 0 0 0 1px rgba(165,156,135,.18), 0 6px 14px rgba(0,0,0,.55), inset 0 0 18px rgba(0,0,0,.45); }
 .mh-nv-prof-cell:nth-child(3n+1) { transform: rotate(-.6deg); } .mh-nv-prof-cell:nth-child(3n) { transform: rotate(.5deg); }
 .mh-nv-prof-cell:disabled { opacity: .55; }
-.mh-nv-prof-cell .no { font-size: 10px; color: var(--hr-bone2, #a59c87); }
+.mh-nv-prof-cell .no { font-size: 11px; color: #c9bfa8; }
 .mh-nv-prof-cell .nm { font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 .mh-nv-prof-photo { position: relative; display: block; width: 78%; padding: 4px 4px 9px; background: #cbbf9f; box-shadow: 0 3px 6px rgba(0,0,0,.6); transform: rotate(-1.5deg); }
 .mh-nv-prof-photo.big { width: 96px; flex: none; transform: rotate(-2.5deg); }
@@ -159402,7 +159413,8 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-name { font-size: 24px; font-weight: 900; letter-spacing: .12em; line-height: 1.2; }
 .mh-nv-prof-say { margin-top: 10px; padding-left: 1em; text-indent: -1em; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
 .mh-nv-prof-item { padding: 8px 10px; background: rgba(0,0,0,.22); box-shadow: inset 2px 0 0 rgba(109,11,18,.8); }
-.mh-nv-prof-label { font-size: 11px; font-weight: 900; letter-spacing: .25em; color: var(--hr-red2, #b3121c); }
+/* 欄の見出しが暗い赤で茶色地に埋もれていた(総点検 AT-2611E-358・369) */
+.mh-nv-prof-label { font-size: 13px; font-weight: 900; letter-spacing: .2em; color: #e0534f; text-shadow: 0 1px 2px #000; }
 .mh-nv-prof-text { margin-top: 3px; font-size: 13px; line-height: 1.75; }
 .mh-nv-prof-hint { margin-top: 2px; font-size: 10px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-seal { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 12px; color: var(--hr-bone2, #a59c87); background: repeating-linear-gradient(135deg, #1d1711 0 8px, #191410 8px 16px); box-shadow: 0 0 0 1px rgba(165,156,135,.25); }
@@ -171953,9 +171965,20 @@ function AssistantLifeHomeFacesV2({
           h: r.height,
           right: r.left + r.width / 2 > vw / 2
         };
+        const pic = el.closest('.mh-home-dock-bottom') ? el.querySelector('.mh-home-dock-pic') : null;
+        if (pic) {
+          const pr = rectOf(pic);
+          o[k].p = {
+            left: pr.left,
+            right: pr.left + pr.width,
+            top: pr.top,
+            h: pr.height
+          };
+        }
       }
       const dk = document.querySelector('.mh-home-dock');
       if (dk && dk.offsetParent) o.__dockTop = rectOf(dk).top;
+      o.__vw = vw;
       setRects(prev => JSON.stringify(prev) === JSON.stringify(o) ? prev : o);
     };
     measure();
@@ -171989,6 +172012,94 @@ function AssistantLifeHomeFacesV2({
     const shown = list.length <= 3 ? list : list.slice(0, 2);
     const extra = list.length - shown.length;
     void step;
+    const sp = r.p && (() => {
+      const gap = 2,
+        vwm = (rects.__vw || 9999) - 3;
+      const pics = Object.entries(rects).filter(([k2, x]) => x && x.p && x !== r).map(([k2, x]) => ({
+        ...x.p,
+        has: !!by[k2]
+      }));
+      const nextQ = pics.filter(q => q.left >= r.p.right - 1).sort((m, n) => m.left - n.left)[0];
+      const prevQ = pics.filter(q => q.right <= r.p.left + 1).sort((m, n) => n.right - m.right)[0];
+      const rightRoom = (nextQ ? (nextQ.left - r.p.right) / (nextQ.has ? 2 : 1) : vwm - r.p.right) - gap;
+      const leftRoom = (prevQ ? (r.p.left - prevQ.right) / (prevQ.has ? 2 : 1) : r.p.left - 3) - gap;
+      const side = rightRoom >= leftRoom ? 'right' : 'left';
+      const room = Math.floor(Math.max(rightRoom, leftRoom));
+      return room >= 13 ? {
+        ...r.p,
+        gap,
+        side,
+        size: Math.min(20, room)
+      } : {
+        ...r.p,
+        gap: -6,
+        side,
+        size: 16
+      };
+    })();
+    if (sp) {
+      const gap = sp.gap,
+        sfs = sp.size,
+        sstep = Math.round(sfs * 0.65);
+      const toRight = sp.side === 'right';
+      const sShown = list.length <= 3 ? list : list.slice(0, 2);
+      const sExtra = list.length - sShown.length;
+      const sNames = list.map(id => {
+        const who = assistantById(id);
+        return who ? who.name : id;
+      }).join('・');
+      const sLeft = toRight ? sp.right + gap : sp.left - gap - sfs;
+      return React.createElement("div", {
+        key: f,
+        "data-assistant-life-home-faces": f,
+        "data-assistant-life-home-faces-ids": list.join(','),
+        "data-assistant-life-home-faces-side": toRight ? 'right' : 'left',
+        className: "pointer-events-none fixed",
+        style: {
+          zIndex: 40,
+          left: sLeft,
+          top: sp.top,
+          width: sfs
+        }
+      }, React.createElement("span", {
+        role: "img",
+        "data-assistant-life-home-badge": f,
+        "aria-label": `${sNames}がいます`,
+        className: "pointer-events-none flex flex-col items-center"
+      }, React.createElement("span", {
+        "data-assistant-life-home-dot": true,
+        "data-assistant-life-home-dot-who": sShown[0],
+        "data-assistant-life-home-dot-count": list.length,
+        "aria-hidden": "true",
+        className: "flex flex-col items-center"
+      }, sShown.map((id, i) => {
+        const who = assistantById(id);
+        if (!who) return null;
+        return React.createElement("span", {
+          key: id,
+          "data-assistant-life-home-dot-face": id,
+          className: "block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900",
+          style: {
+            width: sfs,
+            height: sfs,
+            marginTop: i ? sstep - sfs : 0
+          }
+        }, React.createElement(AssistantFace, {
+          who: who,
+          size: sfs - 4,
+          accent: who.accent
+        }));
+      }), sExtra > 0 && React.createElement("span", {
+        "data-assistant-life-home-dot-extra": sExtra,
+        className: "shrink-0 rounded-full bg-slate-100 text-center font-black text-slate-900",
+        style: {
+          marginTop: 2,
+          width: sfs,
+          fontSize: sfs < 18 ? 10 : 11,
+          lineHeight: '16px'
+        }
+      }, "+", sExtra))));
+    }
     const fs = 24,
       fstep = 15;
     const rowW = fs + 4 + Math.max(0, shown.length - 1) * fstep + (extra > 0 ? 26 : 0);
