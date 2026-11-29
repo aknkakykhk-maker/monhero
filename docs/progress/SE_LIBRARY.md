@@ -137,6 +137,8 @@
 | `door-close-2.mp3` | 扉が閉まる(録音 2) | 1.86秒 | `door-04.flac` の 0秒から終わりまで | 終わり0.1秒で消す → 残響 1.6秒(混ぜ 0.3) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
 | `door-creak.mp3` | 古い扉がきしんで開く(録音) | 3.3秒 | `creaky_door_hinge.wav` の 0秒から 2.6秒 | 頭0.02秒で出す・終わり0.5秒で消す → 残響 1.4秒(混ぜ 0.25) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
 | `glass-break.mp3` | ガラスが割れる(録音) | 1.9秒 | `glass_breaking.wav` の 0秒から終わりまで | 終わり0.2秒で消す → 残響 1.2秒(混ぜ 0.22) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
+| `clock-tick.mp3` | 柱時計の振り子「コッ」(録音) | 2.41秒 | `ticking_clock.wav` の 5.14秒から 0.6秒 | 音程 -3 半音(長さそのまま) → 2600Hz より上を削る(こもらせる) → 頭0.002秒で出す・終わり0.3秒で消す → 残響 2.4秒(混ぜ 0.32) | 事件簿: 選ぶのを待つ間・帯の時計・起動画面の柱時計(r1129・録音 CC0 bart「Ticking Clock」) |
+| `clock-tock.mp3` | 柱時計の振り子「タッ」(録音) | 2.19秒 | `ticking_clock.wav` の 0.13秒から 0.6秒 | 音程 -4 半音(長さそのまま) → 2600Hz より上を削る(こもらせる) → 頭0.002秒で出す・終わり0.3秒で消す → 残響 2.4秒(混ぜ 0.32) | 事件簿: 選ぶのを待つ間・帯の時計・起動画面の柱時計(r1129・録音 CC0 bart「Ticking Clock」) |
 <!-- /se-library:files -->
 
 ### 素材に使った場所(探し方)

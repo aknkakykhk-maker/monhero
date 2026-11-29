@@ -52,6 +52,10 @@ const screen = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-screen
 const seqPart = (() => { const a = screen.indexOf('const XMAS_NOVEL_SE_ROTATE'); const b = screen.indexOf('\n});', screen.indexOf('const XMAS_NOVEL_SE_SEQ')); return a >= 0 && b > a ? screen.slice(a, b) : ''; })();
 const seqFiles = [...new Set([...seqPart.matchAll(/'F\.([a-z0-9-]+)'/g)].map((m) => m[1]))];
 seqFiles.forEach((id) => need.add(id));
+// 振り子の録音(79-xmas-novel-se.jsx の XMAS_NOVEL_CLOCK_FILES)も使っている物に数える
+const seSrc = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-xmas-novel-se.jsx'), 'utf8');
+const clockPart = (seSrc.match(/const XMAS_NOVEL_CLOCK_FILES = [^\n]*/) || [''])[0];
+[...clockPart.matchAll(/'F\.([a-z0-9-]+)'/g)].forEach((m) => need.add(m[1]));
 check('③ 帯の音の表から鳴らすファイルの音を数えた', seqFiles.length > 0, `${seqFiles.length}ファイル`);
 const noFile = [...need].filter((id) => !fs.existsSync(path.join(ROOT, `monster-hero/audio/se-xmas-${id}.mp3`)));
 check('③ 台本のファイルの音は monster-hero/audio/se-xmas-*.mp3 にある', !noFile.length, noFile.join(' ') || `${used.filter((u) => u.se[0] === 'F').length}か所・${need.size}ファイル`);
