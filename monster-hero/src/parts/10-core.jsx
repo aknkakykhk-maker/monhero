@@ -333,7 +333,7 @@ const BATTLE_FX_SETTING_ITEMS = Object.freeze([
       { id:'RICH', label:'豪華', note:'全ての飾りと演出' },
       { id:'STANDARD', label:'標準', note:'飾りの動きを止める' },
       { id:'LIGHT', label:'軽め', note:'待機の動きも止める' },
-      { id:'MINIMAL', label:'最軽量', note:'一番軽い表示' },
+      { id:'MINIMAL', label:'最軽量', note:'1番軽い表示' },
     ] },
   { key:'autoLoad', title:'重いときは自動で軽く',
     desc:'タクティクス新画面で動きのかくつきが続いたとき、画面の軽さを一段ずつ自動で下げます（「軽め」まで）。下げたぶんは、アプリを開き直すか画面の軽さを選び直すと元に戻ります。ダメージや進行は変わりません。',
@@ -519,6 +519,10 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get monsucStoryEp2() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monheroSuccess === true; },
   // 個人杯のお話(2026-10-31)。公開の印は 99-card-cup.jsx の cardCupOpen(あとの部品なので見るたびに引く)
   get cardCup() { return typeof cardCupOpen === 'function' && cardCupOpen() === true; },
+  // クリスマスのひとりで進める物語の序章(xmas_story_00・台帳 r1126-013)。11/27 13:00 から読める(r1126-060 で前倒し)(17-release の RELEASE_FLAGS.xmasStoryPrologue)
+  get xmasStoryPrologue() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.xmasStoryPrologue === true; },
+  // クリスマスのレイド「もうひとつの聖夜」のお話(raid_xmas_story_*・r1126-026)。レイドの開始 11/28 10:00 から(17-release の RELEASE_FLAGS.raidXmas・見るたびに時刻で決める)
+  get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
 // 画面に並べるイベント回想。3か所(プロフィール・回想一覧・再生)が同じ並びを見るための唯一の入口
@@ -554,23 +558,25 @@ const eventReplayAllList = () => eventReplaySorted(() => true);
 // ★この並びを使うのは一覧の画面だけ。再生・着替え・デバッグ一覧は今までの eventReplayList / eventReplayAllList(id で引くだけ)。
 const EVENT_REPLAY_GROUPS = Object.freeze([
   // 花の女3人のイベント(2026-11-23〜11-30・台帳 r1119-101)。お話の本文は社長の OK のあと data/assistants.js へ group:'flower3' で入れる
-  { id:'flower3', emoji:'🌸', label:'花の女3人の新曲', note:'みゅあ・きき・ももの曲作りのお話', color:'#f9a8d4' },
-  { id:'pandora_wings', emoji:'🗝️', label:'鍵の向こう側へ', note:'パンドラとふたつの翼のお話', color:'#c084fc' },
+  { id:'flower3', genre:'event', emoji:'🌸', label:'花の女3人の新曲', note:'みゅあ・きき・ももの曲作りのお話', color:'#f9a8d4' },
+  { id:'pandora_wings', genre:'event', emoji:'🗝️', label:'鍵の向こう側へ', note:'パンドラとふたつの翼のお話', color:'#c084fc' },
   // モンヒロサクセスのお話(2026-11-14 第1話・β版の前の予告から)
-  { id:'monsuc', emoji:'🌱', label:'モンヒロサクセス', note:'新しい育成場のお話', color:'#4ade80' },
+  { id:'monsuc', genre:'play', emoji:'🌱', label:'モンヒロサクセス', note:'新しい育成場のお話', color:'#4ade80' },
   // ききが初めて作った曲のお話(2026-11-15 社長 r1115-102。新曲 Sparkling Pink Overture と一緒に出る)
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076。新曲 Beyond the Same Sky と一緒に出る)
-  { id:'wof_song', emoji:'🌌', label:'あつとみゅあの歌', note:'W.o.F のころの思い出の歌のお話', color:'#a78bfa' },
+  { id:'wof_song', genre:'song', emoji:'🌌', label:'あつとみゅあの歌', note:'W.o.F のころの思い出の歌のお話', color:'#a78bfa' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079。新曲 Desert Crown と一緒に出る)
-  { id:'erubin_song', emoji:'🏜️', label:'えるびんの歌', note:'えるびんが初めて作った曲のお話', color:'#d6b47a' },
-  { id:'kiki_song', emoji:'🎹', label:'ききの初めての曲', note:'ききが初めて作った曲のお話', color:'#f9a8d4' },
-  { id:'halloween', emoji:'🎃', label:'ハロウィン・ナイト', note:'レイドバトルとジャックのお話', color:'#fb923c' },
-  { id:'update', emoji:'✨', label:'新しい遊びのお話', note:'新しい遊びができたときの案内', color:'#e879f9' },
-  { id:'beat_point', emoji:'🎵', label:'ビートP', note:'ビートPと交換所のお話', color:'#34d399' },
-  { id:'symphony', emoji:'🎼', label:'異世界交響祭', note:'モンヒロビートの大会', color:'#38bdf8' },
-  { id:'cup', emoji:'🏆', label:'週末ゲリラ杯', note:'モンヒロビートの大会', color:'#fbbf24' },
+  { id:'erubin_song', genre:'song', emoji:'🏜️', label:'えるびんの歌', note:'えるびんが初めて作った曲のお話', color:'#d6b47a' },
+  { id:'kiki_song', genre:'song', emoji:'🎹', label:'ききの初めての曲', note:'ききが初めて作った曲のお話', color:'#f9a8d4' },
+  // クリスマスのイベント「聖夜の名探偵」(2026-11-28 序章から・台帳 r1126-013)。読む所はイベントページの「物語」タブ。回想には読んだ話だけ並ぶ
+  { id:'xmas', genre:'event', emoji:'🎄', label:'聖夜の名探偵', note:'雪山のペンションのお話', color:'#f0c96c' },
+  { id:'halloween', genre:'event', emoji:'🎃', label:'ハロウィン・ナイト', note:'レイドバトルとジャックのお話', color:'#fb923c' },
+  { id:'update', genre:'play', emoji:'✨', label:'新しい遊びのお話', note:'新しい遊びができたときの案内', color:'#e879f9' },
+  { id:'beat_point', genre:'event', emoji:'🎵', label:'ビートP', note:'ビートPと交換所のお話', color:'#34d399' },
+  { id:'symphony', genre:'event', emoji:'🎼', label:'異世界交響祭', note:'モンヒロビートの大会', color:'#38bdf8' },
+  { id:'cup', genre:'event', emoji:'🏆', label:'週末ゲリラ杯', note:'モンヒロビートの大会', color:'#fbbf24' },
   // あつ・きゅうこの加入のお話も、ここへ並べる(2026-10-23 社長「あつときゅうこは助手のお話のほうがいいんじゃない？」。前は「新しい遊びのお話」)
-  { id:'assistant', emoji:'💬', label:'助手のお話', note:'きき・ももすけ・あつ・きゅうことの出会い', color:'#f472b6' },
+  { id:'assistant', genre:'assistant', emoji:'💬', label:'助手のお話', note:'きき・ももすけ・あつ・きゅうことの出会い', color:'#f472b6' },
 ]);
 const EVENT_REPLAY_GROUP_FALLBACK = 'update';
 const eventReplayGroups = (keep = eventReplayReleased) => {
@@ -585,6 +591,69 @@ const eventReplayGroups = (keep = eventReplayReleased) => {
     .map(group => ({ ...group, events: asc.filter(event => groupOf(event) === group.id) }))
     .filter(group => group.events.length > 0);
 };
+// ── イベント回想のジャンル(2026-11-23 社長が案Bを選んだ・台帳 r1119-027) ──
+// 一覧の1ページ目はジャンルの扉4枚。まとまり(EVENT_REPLAY_GROUPS)の genre で分け、まとまりと違うジャンルへ入れる話だけ下の表で個別に決める。
+// 期間イベントはまとまり(シリーズ)の札、助手のお話は助手の顔、曲のお話はジャケット、遊びの案内は遊びごとの見出しで並べる。
+// 保存はしない(見たかどうかは今までの回想の印を読むだけ)。まとまりを足すときは genre を書く(無ければ期間イベント)
+const EVENT_REPLAY_GENRES = Object.freeze([
+  { id:'event', emoji:'📅', label:'期間イベント', note:'開催したイベントのお話', color:'#fb923c' },
+  { id:'assistant', emoji:'💬', label:'助手のお話', note:'出会いと季節の小話', color:'#f472b6' },
+  { id:'song', emoji:'🎵', label:'曲のお話', note:'新しい曲ができるまで', color:'#a78bfa' },
+  { id:'play', emoji:'🆕', label:'遊びの案内', note:'新しい遊びができた日', color:'#38bdf8' },
+]);
+const EVENT_REPLAY_GENRE_OF_EVENT = Object.freeze({
+  // 「新しい遊びのお話」に入っていた助手の小話
+  kyuko_winter_2026_11:'assistant', kiki_twintail_2026_11:'assistant',
+  // ビートPのまとまりのうち、交換所の案内は遊びの案内(もう1話のキャンペーンは期間イベント)
+  beat_point_always_2026_09_24:'play',
+});
+// 曲のお話: どの曲か(ジャケットは曲の絵をそのまま使う)と、歌った助手
+const EVENT_REPLAY_SONG_STORIES = Object.freeze({
+  sparkling_pink_kiki_story:{ songId:'sparkling_pink_overture', who:['kiki'] },
+  desert_crown_story:{ songId:'desert_crown', who:['erubin'] },
+  beyond_same_sky_story:{ songId:'beyond_the_same_sky', who:['atsu','mua'] },
+});
+// 遊びの案内の見出し(話の id の頭で決める。知らない物は「そのほか」)
+const EVENT_REPLAY_PLAY_AREAS = Object.freeze([
+  { id:'beat', test:/^(rhythm_|beat_point_)/, label:'🎵 モンヒロビート' },
+  { id:'tactics', test:/^tactics_/, label:'⚔️ タクティクスバトル' },
+  { id:'card', test:/^card_/, label:'🃏 MFバトルカード' },
+  { id:'monsuc', test:/^monsuc_/, label:'🌱 モンヒロサクセス' },
+  { id:'assistant', test:/^assistant_/, label:'🤝 助手と遊ぶ' },
+  { id:'other', test:/.*/, label:'✨ そのほか' },
+]);
+const eventReplayGenreOf = (event) => {
+  if (!event) return 'event';
+  if (EVENT_REPLAY_GENRE_OF_EVENT[event.id]) return EVENT_REPLAY_GENRE_OF_EVENT[event.id];
+  const group = EVENT_REPLAY_GROUPS.find(g => g.id === event.group) || EVENT_REPLAY_GROUPS.find(g => g.id === EVENT_REPLAY_GROUP_FALLBACK);
+  return (group && group.genre) || 'event';
+};
+const eventReplayPlayAreaOf = (event) => EVENT_REPLAY_PLAY_AREAS.find(a => a.test.test(String((event && event.id) || ''))) || EVENT_REPLAY_PLAY_AREAS[EVENT_REPLAY_PLAY_AREAS.length - 1];
+// 助手のお話・曲のお話に出す顔(話の id の頭の助手名・曲の表の助手)。分からなければ空
+const eventReplayWhoOf = (event) => {
+  const song = event && EVENT_REPLAY_SONG_STORIES[event.id];
+  const ids = song ? song.who : [String((event && event.id) || '').split('_')[0]];
+  const list = (typeof ASSISTANT_LIST !== 'undefined' && Array.isArray(ASSISTANT_LIST)) ? ASSISTANT_LIST.filter(a => typeof assistantReleased !== 'function' || assistantReleased(a.id)) : [];
+  return ids.map(id => list.find(a => a.id === id)).filter(Boolean);
+};
+// ジャンルごとのまとまりと話(どちらも古い順)。話の無いジャンルは出さない。
+// 期間イベントは「まとまりごと」に、それ以外は話を1列に並べる(まとまりの中の話がジャンルをまたぐときは、その話だけ別のジャンルへ)
+const eventReplayGenreList = (keep = eventReplayReleased) => {
+  const groups = eventReplayGroups(keep);
+  return EVENT_REPLAY_GENRES.map(genre => {
+    const events = [];
+    const series = [];
+    groups.forEach(group => {
+      const mine = group.events.filter(event => eventReplayGenreOf(event) === genre.id);
+      if (!mine.length) return;
+      events.push(...mine);
+      series.push({ ...group, events: mine });
+    });
+    const ms = (event) => eventReplayDateMs(event) || 0;
+    events.sort((a, b) => ms(a) - ms(b));
+    return { ...genre, series, events };
+  }).filter(genre => genre.events.length > 0);
+};
 // 解放条件。チャレンジモードで Master / Grand Master / Hell / Legend のどれかを1回以上
 // クリアしていること。判定には既存の mh_clears_<難易度> をそのまま読むので、新しい解放フラグは
 // 作らない(旧セーブのプレイヤーもログインした時点で解放済みとして扱われる)。
@@ -597,7 +666,7 @@ const isSpeciesChallengeUnlocked = (clearCounts) => SPECIES_CHALLENGE_UNLOCK_DIF
 // ここへ書かない(カード側のDEBUGバッジで分ける)。
 const SPECIES_CHALLENGE_MODE = Object.freeze({
   id:BATTLE_MODE_SPECIES_CHALLENGE, label:'種族チャレンジ', short:'種族', emoji:'🧬', color:'#67e8f9',
-  tagline:'一つの種族だけで挑む、しばりプレイのモード',
+  tagline:'1つの種族だけで挑む、しばりプレイのモード',
   highlights:[
     ['🧬','ひとつの種族だけでWAVE1〜10'],
     ['🔓','種族別に難易度を解放していく'],
@@ -658,7 +727,7 @@ const TACTICS_SPECIES_MODE = Object.freeze({
   id:BATTLE_MODE_TACTICS_SPECIES, label:'タクティクス種族チャレンジ', cardLabel:'種族チャレンジ', short:'種族', emoji:'🧬', color:'#67e8f9',
   // ★「敵の予告を読んで誰を守るか」はタクティクスの3モードすべてにあるので売りに書かない。
   //   クラシックの種族チャレンジと同じ3行にそろえる(見比べる列をそろえるため)
-  tagline:'一つの種族だけで挑む、しばりプレイのモード',
+  tagline:'1つの種族だけで挑む、しばりプレイのモード',
   highlights:[
     ['🧬','ひとつの種族だけでWAVE1〜10'],
     ['🔓','種族別に難易度を解放していく'],
@@ -691,7 +760,7 @@ const TACTICS_PRO_MODE = Object.freeze({
     ['⚔️','編成','育てたマスモンは1体も連れていけません。全員が素のベースモンです。積み上げたステータス・強化ポイント・固有技レベル・限界突破は、このモードでは一切使えません。'],
     ['❤️','ステータスの持ち方','ライフ・ちから・丈夫さ・ガッツを1体ずつ持ちます(クラシックバトルはパーティ全員ぶんの合計)。倒れたモンスターはその場では戦えなくなり、ライフが満タンまで戻ると立ち上がります。全員が倒れたときだけ負けです。'],
     ['📈','WAVEのあいだの強化','WAVEをクリアするたびに強化フェーズがあります。素の状態から始まるぶん、誰をどこまで伸ばすかの判断がそのまま結果に出ます。'],
-    ['👹','難しさ','難易度は通常9段階と極限5段階です。敵は間合い攻撃・連撃・貫通撃・攻撃力アップなどを使い分け、どの技が来るかは1ターン前に予告されます。育てた個体に頼れないぶん、読み合いの比重が一番大きいモードです。'],
+    ['👹','難しさ','難易度は通常9段階と極限5段階です。敵は間合い攻撃・連撃・貫通撃・攻撃力アップなどを使い分け、どの技が来るかは1ターン前に予告されます。育てた個体に頼れないぶん、読み合いの比重が1番大きいモードです。'],
     ['💎','もらえる経験値とダイヤ','絆経験値が3倍、ブリーダー経験値が1.5倍になります（難易度の倍率にさらにかかります）。ダイヤとスコアの倍率は難易度の設定どおりです。'],
     ['🏆','スコアと記録','スコアはこのモード専用の全国ランキングに反映されます。自己ベスト・最高到達WAVE・クリア回数も専用の場所に残り、ほかのモードの記録は書き換わりません。'],
     ['🤝','供モンの加入','始める前に供モンの候補を5体選びます。実際に加入候補として出るのは、その5体からランダムに選ばれた3体です。加わるとそのぶん敵も強くなります。'],
@@ -980,7 +1049,7 @@ const BATTLE_MODES = [
     points: [
       ['⚔️', '編成', 'ベースモンもマスモンも自由に連れていけます。勇者モン1体と供モンで挑みます。'],
       ['📈', 'WAVEのあいだの強化', 'WAVEをクリアするたびに強化フェーズがあります。ちから・丈夫さ・ライフ・ガッツのどれを伸ばすかを自分で選べるので、編成のかみ合わせを考えながら組み立てられます。ブリーダーの教えもここで選びます。'],
-      ['👹', '難しさ', '9段階の難易度から選べます。強化を自分で選べるぶん、うまく組み立てれば高い難易度でも十分に戦えます。育てたマスモンをそのまま活かせる、一番素直な難しさです。'],
+      ['👹', '難しさ', '9段階の難易度から選べます。強化を自分で選べるぶん、うまく組み立てれば高い難易度でも十分に戦えます。育てたマスモンをそのまま活かせる、1番素直な難しさです。'],
       ['💎', 'もらえる経験値とダイヤ', 'ブリーダー経験値・絆経験値・ダイヤは、どれも難易度の設定どおりの倍率です。モードによる上乗せはありません。'],
       ['🏆', 'スコアと記録', 'スコアは難易度ごとの全国ランキングに反映されます。自己ベストスコア・最高到達WAVE・クリア回数も難易度ごとに残ります。'],
       ['🤝', '供モンの加入', '決まったWAVEで供モンが加わります。加わるモンスターは所持しているモンスターから選べます。'],
@@ -998,10 +1067,10 @@ const BATTLE_MODES = [
       ['🚫', 'スコアランキングは無し'],
     ],
     points: [
-      ['⚔️', '編成', 'ベースモンもマスモンも自由に連れていけます。育てたいモンスターを勇者モンにすると、そのモンスターの絆経験値が一番多く貯まります。'],
+      ['⚔️', '編成', 'ベースモンもマスモンも自由に連れていけます。育てたいモンスターを勇者モンにすると、そのモンスターの絆経験値が1番多く貯まります。'],
       ['📈', 'WAVEのあいだの強化', '強化を選ぶ画面は出ません。かわりにWAVEをクリアするたび、味方全員の全ステータス（ライフ・ちから・丈夫さ・ガッツ）がそのときの値から10%上がり、ライフとガッツが満タンまで回復します。'],
       ['👹', '難しさ', '9段階の難易度から選べます。強化を選べないぶん苦手をふさぎにくく、チャレンジモードとは違う難しさがあります。育成が目的なので、無理のない難易度で回すのが向いています。'],
-      ['💎', 'もらえる経験値とダイヤ', 'ブリーダー経験値・絆経験値・ダイヤが、難易度の倍率にさらに1.5倍かかります。同じ時間で一番多く育つのがこのモードです。'],
+      ['💎', 'もらえる経験値とダイヤ', 'ブリーダー経験値・絆経験値・ダイヤが、難易度の倍率にさらに1.5倍かかります。同じ時間で1番多く育つのがこのモードです。'],
       ['🏆', 'スコアと記録', 'スコアは競いません。ランキングには載らず、チャレンジモードの自己ベストも書き換わりません。記録はクイック専用の場所に、最高到達WAVEとクリア回数として残ります。'],
       ['🤝', '供モンの加入', '決まったWAVEで供モンが加わります。加わったあと、味方の誰か1体の固有技がランダムで1レベル上がります（上限Lv.8）。技を選ぶ画面は出ません。'],
       ['⭐', 'マスモン登録', '勇者モンにしたモンスターは、プレイが終わったあとマスモンとして登録できます。'],
@@ -1079,7 +1148,7 @@ const BATTLE_SYSTEMS = Object.freeze([
       Object.freeze(['✨', '勇者特性', '勇者モンにしたモンスターの特性だけが、パーティ全体へ効きます。供モンが同じ特性を持っていても効かないので、誰を勇者モンにするかが編成の要になります。']),
       Object.freeze(['📈', 'WAVEのあいだの強化', 'WAVEをクリアするたびに強化フェーズがあります。ちから・丈夫さ・ライフ・ガッツのどれを伸ばすかを自分で選び、ブリーダーの教えもここで選びます。編成のかみ合わせを考えながら組み立てられます。']),
       Object.freeze(['👹', '難しさ', '通常の9段階に加えて、その上に極限の段があります。難易度選びの「極限」タブから挑め、段ごとに特殊ルールが付きます。']),
-      Object.freeze(['🎮', '中にあるモード', 'チャレンジモード（基本）、種族チャレンジ（一つの種族だけで挑む）、プロモード（ベースモンだけで挑む）の3つです。']),
+      Object.freeze(['🎮', '中にあるモード', 'チャレンジモード（基本）、種族チャレンジ（1つの種族だけで挑む）、プロモード（ベースモンだけで挑む）の3つです。']),
       Object.freeze(['🏆', 'スコアと記録', 'スコアは難易度ごとの全国ランキングに反映されます。自己ベスト・最高到達WAVE・クリア回数はモードごとに別々に残ります。']),
       Object.freeze(['🎯', 'こんな人におすすめ', 'じっくり考えて攻略したい人、ランキング上位や自己ベスト更新を狙いたい人向けです。']),
     ]),
@@ -1118,7 +1187,7 @@ const BATTLE_SYSTEMS = Object.freeze([
     ]),
     note: '中のモードは1つだけなので、選ぶとそのまま難易度選びへ進みます',
     points: Object.freeze([
-      Object.freeze(['💎', 'もらえるもの', 'ブリーダー経験値・絆経験値・ダイヤが、難易度の倍率にさらに1.5倍かかります。同じ時間で一番多く育つのがこのモードです。']),
+      Object.freeze(['💎', 'もらえるもの', 'ブリーダー経験値・絆経験値・ダイヤが、難易度の倍率にさらに1.5倍かかります。同じ時間で1番多く育つのがこのモードです。']),
       Object.freeze(['📈', '強化のかわり', '強化を選ぶ画面は出ません。かわりにWAVEをクリアするたび、味方全員のライフ・ちから・丈夫さ・ガッツがそのときの値から10%上がり、ライフとガッツが満タンまで回復します。']),
       Object.freeze(['🔁', '放置で周回する', 'AUTO∞を使うと、10WAVEをクリアしたあとそのまま次の周へ入ります。置いておくだけで育つので、育成の周回と相性がいい遊び方です。']),
       Object.freeze(['⏩', 'スキップチケット', 'このモードでだけ使えます。チケットのある難易度は、戦わずに一気にクリアぶんの報酬を受け取れます。']),

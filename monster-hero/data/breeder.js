@@ -13,15 +13,15 @@ const GEZUDERO_ICON = "images/breeder-icons/gezudero.png?v=d79a38ee0679";
 const MELOPANMAN_ICON = "images/breeder-icons/melopanman.png?v=1eba631f1832";
 const CADMIUM_FACE_ICON = "images/breeder-icons/cadmium.png?v=bfaf6e5ecfad";
 // ももすけのカード用の顔アイコン。助手の表情画像(小さい)をそのまま使う
-const MOMOSUKE_FACE_ICON = "images/assistant/face/momosuke_happy.PNG?v=26508bc26c81";
+const MOMOSUKE_FACE_ICON = "images/assistant/face/momosuke_happy.PNG?v=0bfd697a5d1f";
 const KIKI_FACE_ICON = "images/breeder-icons/kiki.PNG?v=35362d7b6e3e";
 const POLTZ_FACE_ICON = "images/breeder-icons/poltz.PNG?v=a17ca7fa2869";
 // きゅうこ(2026-10-22)。顔アイコン(案B)をそのまま使う
-const KYUKO_FACE_ICON = "images/assistant/face/kyuko_happy.PNG?v=23c208ab892e";
+const KYUKO_FACE_ICON = "images/assistant/face/kyuko_happy.PNG?v=38cc7a61a4ea";
 // ソラシド(2026-10-27)。顔アイコンをそのまま使う(きゅうこと同じ形。字のアイコンのままだと、マーケットで「?」の箱になった)
-const SORASHIDO_FACE_ICON = "images/assistant/face/sorashido_happy.PNG?v=63697ba8a884";
+const SORASHIDO_FACE_ICON = "images/assistant/face/sorashido_happy.PNG?v=ad0afb356c2c";
 // えるびん(2026-11-05)。顔アイコンをそのまま使う(きゅうこ・ソラシドと同じ形)
-const ERUBIN_FACE_ICON = "images/assistant/face/erubin_happy.PNG?v=cff970be9e3f";
+const ERUBIN_FACE_ICON = "images/assistant/face/erubin_happy.PNG?v=b54a78f745e0";
 // お話の背景絵(2026-11-05 社長「背景絵がない」「今後のイベントや今のパンドラのイベントにも使いたい」)。どのお話からも使える共通の背景。台本の行の bg:'<名前>' で切り替える(次に bg を書いた行まで続き、bg:'none' で消す。一覧は docs/progress/story-bg/README.md)。
 //   1080×1080 の正方形で、大事なものは真ん中に寄せてある(縦の画面は左右、横の低い画面は上下が切れても見える)。ほかのお話でも使ってよい
 const STORY_BG_DESERT_PALACE = "images/story-bg/desert_palace.jpg?v=890ff3607962";     // 石油王の世界: 砂漠の夕方と白い宮殿・ラクダ
@@ -461,6 +461,43 @@ const HALLOWEEN_MARKET_ICONS = HALLOWEEN_ICON_SETS.flatMap(set => set.items.map(
   get shop() { return halloweenIconSale() === 'breederPoint' ? undefined : false; },
 })));
 
+// クリスマスのサンタ服の助手の顔アイコン(2026-11-28 社長「顔アイコンの販売ないから出しといて」・台帳 r1126-096)。ハロウィンと同じ仕様。
+//   ・ふだんのアイコン・ハロウィンとは別のまとまり(mua_santa など)・別の id(myua_santa_happy など)。持っているかも別々に数える
+//   ・イベント中(ASSISTANT_COSTUME_XMAS_START_AT〜ASSISTANT_COSTUME_XMAS_END_AT。12/31 3:59 まで)はビートP交換所で1000P、
+//     終わったあとはブリーダーP交換所で1pt(下の xmasIconSale が決める。時刻はクリスマスの服と同じ定数を読む)
+//   ・どちらで買っても8表情ぜんぶ手に入る(まとめの中身が mh_market_icons に全部入る。新しい保存キーは作らない)
+//   ・絵はサンタ服の顔アイコンをそのまま使う(images/assistant/santa/face/)。別のファイルを作らない(絵が作り直されても同じパスで替わる)
+// ★1つずつの名前は16文字まで。名前を _ICON で終わらせない(ハロウィンと同じ)
+const XMAS_ICON_SETS = Object.freeze([
+  ['mua', 'myua', 'みゅあ'],
+  ['kiki', 'kiki', 'きき'],
+  ['momosuke', 'momosuke', 'ももすけ'],
+  ['dra', 'dra', 'ドラ'],
+  ['atsu', 'atsu', 'あつ'],
+  ['kyuko', 'kyuko', 'きゅうこ'],
+  ['sorashido', 'sorashido', 'ソラシド'],
+  ['erubin', 'erubin', 'えるびん'],
+].map(([assistantId, prefix, who]) => {
+  const items = Object.freeze(MYUA_ICON_EXPRESSIONS.map(([key, label]) => Object.freeze({
+    id: `${prefix}_santa_${key}`, name: `クリスマス${who}（${label}）`, icon: `images/assistant/santa/face/${prefix}_${key}.PNG`,
+  })));
+  return Object.freeze({ groupId: `${assistantId}_santa`, assistantId, name: `${who}（クリスマス）`, items, memberIds: Object.freeze(items.map(item => item.id)) });
+}));
+// いまの売り場。'beatPoint'(ビートP交換所)・'breederPoint'(ブリーダーP交換所)・null(まだ売らない)。見るたびに数え直す
+const xmasIconSale = (nowMs = Date.now()) => {
+  if (nowMs < Date.parse(ASSISTANT_COSTUME_XMAS_START_AT)) return null;
+  return nowMs < Date.parse(ASSISTANT_COSTUME_XMAS_END_AT) ? 'beatPoint' : 'breederPoint';
+};
+const XMAS_MARKET_ICONS = XMAS_ICON_SETS.flatMap(set => set.items.map(item => ({
+  id: item.id,
+  name: item.name,
+  type: 'icon',
+  icon: item.icon,
+  cost: 1,
+  // ブリーダーP交換所に並ぶのはイベントが終わってから(それまでは false で出ない)
+  get shop() { return xmasIconSale() === 'breederPoint' ? undefined : false; },
+})));
+
 // きゅうこのカードが交換所に並ぶか。公開の印と「加入のお話を見たか」を見るたびに読む。
 // 見たかどうかは、ゲーム側が「見終えたお話の id」(mh_rhythm_event_story_v1。新しいキーは作らない)を読んだときに
 // setKyukoJoinSeenForShop で知らせる(保存の読み書きは Claude アプリの保存場所も通るので、ここでは直接読まない)
@@ -711,7 +748,8 @@ const BREEDER_MARKET_ITEMS = [
   ...KYUKO_MARKET_ICONS,
   ...SORASHIDO_MARKET_ICONS,
   ...ERUBIN_MARKET_ICONS,
-  ...HALLOWEEN_MARKET_ICONS
+  ...HALLOWEEN_MARKET_ICONS,
+  ...XMAS_MARKET_ICONS
 ];
 // ==================== アイコンのまとめ売り(2026-10-03・ユーザー指示) ====================
 // 同じキャラのアイコンが何種類もある(助手の8表情・モンスターの顔と円盤石など)。
@@ -729,6 +767,9 @@ const breederIconGroupKeyOf = (id) => {
   const halloween = /^(myua|kiki|momosuke)_halloween_/.exec(key);
   if (halloween) return `${halloween[1] === 'myua' ? 'mua' : halloween[1]}_halloween`;
   if (/^snegurochka_halloween_/.test(key)) return 'snegurochka_halloween';
+  // クリスマスのアイコンも通常・ハロウィンと混ぜない
+  const xmas = /^(myua|kiki|momosuke|dra|atsu|kyuko|sorashido|erubin)_santa_/.exec(key);
+  if (xmas) return `${xmas[1] === 'myua' ? 'mua' : xmas[1]}_santa`;
   if (key === 'mua' || /^myua_/.test(key)) return 'mua';
   if (key === 'dra' || /^dra_/.test(key)) return 'dra';
   if (key === 'kiki_icon' || /^kiki_/.test(key)) return 'kiki';
@@ -741,7 +782,8 @@ const breederIconGroupKeyOf = (id) => {
   return key.replace(/_disc_icon$/, '').replace(/_awakened_icon$/, '').replace(/_icon$/, '');
 };
 const BREEDER_ICON_GROUP_NAMES = Object.freeze({ mua:'みゅあ', dra:'ドラ', kiki:'きき', momosuke:'ももすけ', atsu:'あつ', kyuko:'きゅうこ', sorashido:'ソラシド', erubin:'えるびん',
-  mua_halloween:'みゅあ（ハロウィン）', kiki_halloween:'きき（ハロウィン）', momosuke_halloween:'ももすけ（ハロウィン）', snegurochka_halloween:'スネグーラチカ（ハロウィン）' });
+  mua_halloween:'みゅあ（ハロウィン）', kiki_halloween:'きき（ハロウィン）', momosuke_halloween:'ももすけ（ハロウィン）', snegurochka_halloween:'スネグーラチカ（ハロウィン）',
+  ...Object.fromEntries(XMAS_ICON_SETS.map(set => [set.groupId, set.name])) });
 // 中身が2つ以上あるキャラだけがまとまる(1つしかないアイコンは今までどおり1枚で売る)。並びは商品の並びのまま
 const BREEDER_ICON_GROUPS = (() => {
   const order = [];
@@ -1235,7 +1277,7 @@ const halloweenCostume = (assistantId, imagePrefix, name, desc) => ({
 //   (2026-10-27 社長「解放されるまでマーケットに出ない？ 出てないなら出して入手条件かくようにして」。前は勝つまで並べなかった)
 const ASSISTANT_COSTUME_MUA_MASTER_RELEASE = true;
 // 商品の絵(顔アイコン)。画像のパスはデータの中に直接書かず、定数にして指す(image/data-image-source-check.js)
-const MUA_CARD_MASTER_COSTUME_ART = "images/assistant/card-master/face/myua_happy.PNG?v=ece421b1dd7c";
+const MUA_CARD_MASTER_COSTUME_ART = "images/assistant/card-master/face/myua_happy.PNG?v=6572cd5ff0a7";
 const muaCardMasterCostume = Object.freeze({
   id: 'mua_card_master_v1', assistantId: 'mua',
   name: 'デュエルマスター', desc: 'MFバトルカードの決闘者ふうの衣装。黒い服に白と青のマント、赤い指なし手袋と金の三角のペンダントです。',
@@ -1254,7 +1296,7 @@ const muaCardMasterCostume = Object.freeze({
 //   売り場は無い(price も saleWindows も持たない)。starter:true の服は、はじめから持っている扱いにする
 //   (normalizeOwnedAssistantCostumes が足す。保存キーは増やさず、読み込みで書き戻さない)。
 //   絵は登場のお話と同じ images/assistant/sekiyuou/。えるびんの公開の印(assistantErubin)と一緒に出る
-const ERUBIN_SEKIYUOU_COSTUME_ART = "images/assistant/sekiyuou/face/erubin_happy.PNG?v=f73323a07081";
+const ERUBIN_SEKIYUOU_COSTUME_ART = "images/assistant/sekiyuou/face/erubin_happy.PNG?v=6a05720f4d4a";
 const erubinSekiyuouCostume = Object.freeze({
   id: 'erubin_sekiyuou_v1', assistantId: 'erubin',
   name: '石油王', desc: 'えるびんが砂漠から着てきた服。白い頭布と、金の刺しゅうの入った民族衣装です。',
@@ -1266,7 +1308,7 @@ const erubinSekiyuouCostume = Object.freeze({
 // ソラシドの服『補正』(2026-11-15 社長「新しい絵をデフォルト=馬骨、今の物を補正」)。いままでのソラシドの絵。はじめから全員が持っている(starter)。
 //   保存は増やさない: 持っている服(owned)には書かない(starter は読み込みのたびに足される)・着ている服(worn)は選んだ人だけ { sorashido: 'sorashido_hosei_v1' }。
 //   既定の服(worn に何も無い)は新しい絵『馬骨』。移行の処理は無い(いままでソラシドの服を持っていた人はいない)
-const SORASHIDO_HOSEI_COSTUME_ART = "images/assistant/hosei/face/sorashido_happy.PNG?v=582960b1b0a7";
+const SORASHIDO_HOSEI_COSTUME_ART = "images/assistant/hosei/face/sorashido_happy.PNG?v=ff99ef65869f";
 const sorashidoHoseiCostume = Object.freeze({
   id: 'sorashido_hosei_v1', assistantId: 'sorashido',
   name: '補正', desc: 'いままでのソラシドの服。着物の姿です。',
@@ -1280,7 +1322,7 @@ const ASSISTANT_DEFAULT_OUTFIT_NAMES = Object.freeze({ sorashido: '馬骨' });
 const assistantDefaultOutfitName = (assistantId) => ASSISTANT_DEFAULT_OUTFIT_NAMES[assistantId] || '元の服';
 // きゅうこの冬服(2026-11-16 社長「これを実装して販売してほしい」)。売り場はダイヤショップ 100,000(ほかの衣装と同じ)。
 //   絵は images/assistant/winter/(立ち絵は stand-winter、全身画は fullbody/kyuko_winter)。お話「冬支度」でも着る(STORY_OUTFIT_DIRS の winter)
-const KYUKO_WINTER_COSTUME_ART = "images/assistant/winter/face/kyuko_happy.PNG?v=7dc991931f72";
+const KYUKO_WINTER_COSTUME_ART = "images/assistant/winter/face/kyuko_happy.PNG?v=dfbdc00e64c9";
 const kyukoWinterCostume = Object.freeze({
   id: 'kyuko_winter_v1', assistantId: 'kyuko',
   name: '冬の装い', desc: 'きゅうこの冬服。淡いピンクのケーブル編みカーディガンとおそろいのマフラー、ファー付きの冬ブーツです。',
@@ -1291,7 +1333,7 @@ const kyukoWinterCostume = Object.freeze({
 });
 // ききのツインテール(2026-11-20 社長)。売り場はダイヤショップ 100,000(ほかの衣装と同じ。買い物の出し分けは無い)。
 //   絵は images/assistant/twintail/(立ち絵は stand-twintail、全身画は fullbody/kiki_twintail)。お話「イメチェン」でも着る(STORY_OUTFIT_DIRS の twintail)
-const KIKI_TWINTAIL_COSTUME_ART = "images/assistant/twintail/face/kiki_happy.PNG?v=f2e519677acb";
+const KIKI_TWINTAIL_COSTUME_ART = "images/assistant/twintail/face/kiki_happy.PNG?v=60275453d6b6";
 const kikiTwintailCostume = Object.freeze({
   id: 'kiki_twintail_v1', assistantId: 'kiki',
   name: 'ツインテール', desc: 'ききの新しい髪型の着せ替え。曲「僕たちのページは晴れ模様」のジャケット絵で結んでもらった、大きなうさ耳リボンのツインテールです。',
@@ -1299,6 +1341,127 @@ const kikiTwintailCostume = Object.freeze({
   icon: KIKI_TWINTAIL_COSTUME_ART,
   imageDir: 'images/assistant/twintail',
   price: Object.freeze({ diamond: 100000 }),
+});
+// みゅあのサンタ(2026-11-25 社長・クリスマスイベント r1119-172「ハロウィンと同じ売り方」「イベントとストーリーはみんなこれを着ている」)。
+//   イベント中(11/28 10:00〜12/31 3:59)はビートP交換所で1000P、終わったあとはダイヤショップで100000ダイヤ。開始の前は released が偽で、着替えにもマーケットにも出ない。
+//   絵は images/assistant/santa/(全身の絵をバスト絵の置き場に置く・face/ の顔アイコン・寝顔 myua_sleep.PNG)。立ち絵は stand-santa、全身画は fullbody/mua_santa。
+//   原本は tools/art-sources/assistants/mua/santa/received/(加工せずに保管)。作り方は life-fullbody-art.py → life-stand-from-fullbody.py
+// ★期間はクリスマスイベントの期間(docs/progress/event-xmas-2026/PLAN.md)。イベントの定義を足したら、そちらと食い違わないように検査で見張る
+const ASSISTANT_COSTUME_XMAS_START_AT = '2026-11-28T10:00:00+09:00';
+const ASSISTANT_COSTUME_XMAS_END_AT = '2026-12-31T04:00:00+09:00';
+const MUA_SANTA_COSTUME_ART = "images/assistant/santa/face/myua_happy.PNG?v=255c087ac0a1";
+const muaSantaCostume = Object.freeze({
+  id: 'mua_santa_2026', assistantId: 'mua',
+  name: 'クリスマス', desc: 'クリスマスの衣装。白いファーのピンクのサンタ服と、ぽんぽんのついたサンタ帽です。',
+  get released() { return Date.now() >= Date.parse(ASSISTANT_COSTUME_XMAS_START_AT); },
+  icon: MUA_SANTA_COSTUME_ART,
+  imageDir: 'images/assistant/santa',
+  saleWindows: Object.freeze([
+    Object.freeze({ shop:'beatPoint', cost:1000, from:ASSISTANT_COSTUME_XMAS_START_AT, until:ASSISTANT_COSTUME_XMAS_END_AT }),
+    Object.freeze({ shop:'diamond', cost:100000, from:ASSISTANT_COSTUME_XMAS_END_AT }),
+  ]),
+});
+// ききのサンタ(2026-11-25 クリスマスイベント r1119-172)。みゅあのサンタと同じ売り方・同じ期間。絵は images/assistant/santa/kiki_*(立ち絵は stand-santa、全身画は fullbody/kiki_santa)。
+//   原本は tools/art-sources/assistants/kiki/santa/received/(加工せずに保管)。スカートは指示の緑と違って赤だが、社長はこのままでよい
+const KIKI_SANTA_COSTUME_ART = "images/assistant/santa/face/kiki_happy.PNG?v=1821fa482d58";
+const kikiSantaCostume = Object.freeze({
+  id: 'kiki_santa_2026', assistantId: 'kiki',
+  name: 'クリスマス', desc: 'クリスマスの衣装。白いファーの真っ赤なサンタケープとスカートに、柊の飾りのサンタ帽です。',
+  get released() { return Date.now() >= Date.parse(ASSISTANT_COSTUME_XMAS_START_AT); },
+  icon: KIKI_SANTA_COSTUME_ART,
+  imageDir: 'images/assistant/santa',
+  saleWindows: Object.freeze([
+    Object.freeze({ shop:'beatPoint', cost:1000, from:ASSISTANT_COSTUME_XMAS_START_AT, until:ASSISTANT_COSTUME_XMAS_END_AT }),
+    Object.freeze({ shop:'diamond', cost:100000, from:ASSISTANT_COSTUME_XMAS_END_AT }),
+  ]),
+});
+// ももすけのサンタ(2026-11-25 クリスマスイベント r1119-172)。みゅあ・ききのサンタと同じ売り方・同じ期間。絵は images/assistant/santa/momosuke_*(立ち絵は stand-santa、全身画は fullbody/momosuke_santa)。
+//   原本は tools/art-sources/assistants/momosuke/santa/received/(加工せずに保管)。服は指示の真っ赤ではなく濃いピンク(社長「このまま」)。寝顔は座った姿の絵
+const MOMOSUKE_SANTA_COSTUME_ART = "images/assistant/santa/face/momosuke_happy.PNG?v=cc09b5c7b764";
+const momosukeSantaCostume = Object.freeze({
+  id: 'momosuke_santa_2026', assistantId: 'momosuke',
+  name: 'クリスマス', desc: 'クリスマスの衣装。白いファーの濃いピンクのサンタ服に、雪の結晶と柊の飾りのサンタ帽です。',
+  get released() { return Date.now() >= Date.parse(ASSISTANT_COSTUME_XMAS_START_AT); },
+  icon: MOMOSUKE_SANTA_COSTUME_ART,
+  imageDir: 'images/assistant/santa',
+  saleWindows: Object.freeze([
+    Object.freeze({ shop:'beatPoint', cost:1000, from:ASSISTANT_COSTUME_XMAS_START_AT, until:ASSISTANT_COSTUME_XMAS_END_AT }),
+    Object.freeze({ shop:'diamond', cost:100000, from:ASSISTANT_COSTUME_XMAS_END_AT }),
+  ]),
+});
+// ソラシドのクリスマス(探偵の衣装・2026-11-25 クリスマスイベント r1119-172。お話では名探偵役)。みゅあ・きき・ももすけのサンタと同じ売り方・同じ期間。
+//   絵は images/assistant/santa/sorashido_*(立ち絵は stand-santa、全身画は fullbody/sorashido_santa)。原本は tools/art-sources/assistants/sorashido/santa/received/(加工せずに保管)。
+//   紺のブレザー・赤い蝶ネクタイ・丸い眼鏡・紺の半ズボン・サンタ帽の猫2匹。虫めがねは無く手の小物はノートPCだけ(社長「このまま」)
+const SORASHIDO_XMAS_COSTUME_ART = "images/assistant/santa/face/sorashido_happy.PNG?v=ac25b141d8f2";
+const sorashidoXmasCostume = Object.freeze({
+  id: 'sorashido_santa_2026', assistantId: 'sorashido',
+  name: '探偵', desc: 'クリスマスの衣装。紺のブレザーに赤い蝶ネクタイ、丸い眼鏡の探偵の姿です。腰の猫のキーホルダーもサンタ帽をかぶっています。',
+  get released() { return Date.now() >= Date.parse(ASSISTANT_COSTUME_XMAS_START_AT); },
+  icon: SORASHIDO_XMAS_COSTUME_ART,
+  imageDir: 'images/assistant/santa',
+  saleWindows: Object.freeze([
+    Object.freeze({ shop:'beatPoint', cost:1000, from:ASSISTANT_COSTUME_XMAS_START_AT, until:ASSISTANT_COSTUME_XMAS_END_AT }),
+    Object.freeze({ shop:'diamond', cost:100000, from:ASSISTANT_COSTUME_XMAS_END_AT }),
+  ]),
+});
+// あつのクリスマス(探偵の衣装・2026-11-25 クリスマスイベント r1119-172。お話ではソラシドのライバルの探偵役)。ほかの助手のクリスマスの衣装と同じ売り方・同じ期間。
+//   絵は images/assistant/santa/atsu_*(立ち絵は stand-santa、全身画は fullbody/atsu_santa)。原本は tools/art-sources/assistants/atsu/santa/received/(加工せずに保管)。
+//   王冠は指示の銀ではなく金・マフラーはグレーのチェック(社長「このまま」)。顔アイコンの切り方は tools/assistant/life-stand-cut.json の atsu:santa
+const ATSU_XMAS_COSTUME_ART = "images/assistant/santa/face/atsu_happy.PNG?v=5674170813a4";
+const atsuXmasCostume = Object.freeze({
+  id: 'atsu_santa_2026', assistantId: 'atsu',
+  name: '探偵', desc: 'クリスマスの衣装。黒いコートにグレーのチェックのマフラー、柊の飾りをつけた探偵の姿です。頭には金の王冠。',
+  get released() { return Date.now() >= Date.parse(ASSISTANT_COSTUME_XMAS_START_AT); },
+  icon: ATSU_XMAS_COSTUME_ART,
+  imageDir: 'images/assistant/santa',
+  saleWindows: Object.freeze([
+    Object.freeze({ shop:'beatPoint', cost:1000, from:ASSISTANT_COSTUME_XMAS_START_AT, until:ASSISTANT_COSTUME_XMAS_END_AT }),
+    Object.freeze({ shop:'diamond', cost:100000, from:ASSISTANT_COSTUME_XMAS_END_AT }),
+  ]),
+});
+// えるびんのサンタ(2026-11-25 クリスマスイベント r1119-172)。ほかの助手のクリスマスの衣装と同じ売り方・同じ期間。絵は images/assistant/santa/erubin_*(立ち絵は stand-santa、全身画は fullbody/erubin_santa)。
+//   原本は tools/art-sources/assistants/erubin/santa/received/(加工せずに保管・大きさがばらばら・寝顔はプレゼント箱に座った横長)。顔アイコンの切り方は life-stand-cut.json の erubin:santa
+const ERUBIN_SANTA_COSTUME_ART = "images/assistant/santa/face/erubin_happy.PNG?v=608d258c975c";
+const erubinSantaCostume = Object.freeze({
+  id: 'erubin_santa_2026', assistantId: 'erubin',
+  name: 'クリスマス', desc: 'クリスマスの衣装。白いファーの赤いサンタのマントと頭巾に、金の刺しゅうの白い衣です。',
+  get released() { return Date.now() >= Date.parse(ASSISTANT_COSTUME_XMAS_START_AT); },
+  icon: ERUBIN_SANTA_COSTUME_ART,
+  imageDir: 'images/assistant/santa',
+  saleWindows: Object.freeze([
+    Object.freeze({ shop:'beatPoint', cost:1000, from:ASSISTANT_COSTUME_XMAS_START_AT, until:ASSISTANT_COSTUME_XMAS_END_AT }),
+    Object.freeze({ shop:'diamond', cost:100000, from:ASSISTANT_COSTUME_XMAS_END_AT }),
+  ]),
+});
+// きゅうこのサンタ(2026-11-25 クリスマスイベント r1119-172)。ほかの助手のクリスマスの衣装と同じ売り方・同じ期間。絵は images/assistant/santa/kyuko_*(立ち絵は stand-santa、全身画は fullbody/kyuko_santa)。
+//   原本は tools/art-sources/assistants/kyuko/santa/received/(加工せずに保管)。服は指示のローズピンクではなく黄色(社長「このまま」)。顔アイコンの切り方は life-stand-cut.json の kyuko:santa
+// ★冬の装い(kyuko_winter_v1)とは別の服。imageDir が違う(winter / santa)
+const KYUKO_SANTA_COSTUME_ART = "images/assistant/santa/face/kyuko_happy.PNG?v=d9b436878578";
+const kyukoSantaCostume = Object.freeze({
+  id: 'kyuko_santa_2026', assistantId: 'kyuko',
+  name: 'クリスマス', desc: 'クリスマスの衣装。白いファーの黄色いサンタケープと、音符と柊の飾りのサンタ帽です。',
+  get released() { return Date.now() >= Date.parse(ASSISTANT_COSTUME_XMAS_START_AT); },
+  icon: KYUKO_SANTA_COSTUME_ART,
+  imageDir: 'images/assistant/santa',
+  saleWindows: Object.freeze([
+    Object.freeze({ shop:'beatPoint', cost:1000, from:ASSISTANT_COSTUME_XMAS_START_AT, until:ASSISTANT_COSTUME_XMAS_END_AT }),
+    Object.freeze({ shop:'diamond', cost:100000, from:ASSISTANT_COSTUME_XMAS_END_AT }),
+  ]),
+});
+// ドラのサンタ(2026-11-25 クリスマスイベント r1119-172)。ほかの助手のクリスマスの衣装と同じ売り方・同じ期間。
+//   ドラは全身の絵が無く、ふだんも顔だけ。社長の選択で、クリスマスも顔だけのまま(全身の決まりの例外)。絵は images/assistant/santa/dra_*(384×384・ふだんと同じ大きさ)と face/(256×256)。
+//   立ち絵・全身画は無いので、ふだんと同じく顔の絵が立ち絵の代わりに出る。原本は tools/art-sources/assistants/dra/santa/received/(加工せずに保管)
+const DRA_SANTA_COSTUME_ART = "images/assistant/santa/face/dra_happy.PNG?v=c8bb49e5ae4e";
+const draSantaCostume = Object.freeze({
+  id: 'dra_santa_2026', assistantId: 'dra',
+  name: 'クリスマス', desc: 'クリスマスの衣装。緑のサンタ帽に、星の形のめがねと赤い鼻、もこもこのつけひげです。',
+  get released() { return Date.now() >= Date.parse(ASSISTANT_COSTUME_XMAS_START_AT); },
+  icon: DRA_SANTA_COSTUME_ART,
+  imageDir: 'images/assistant/santa',
+  saleWindows: Object.freeze([
+    Object.freeze({ shop:'beatPoint', cost:1000, from:ASSISTANT_COSTUME_XMAS_START_AT, until:ASSISTANT_COSTUME_XMAS_END_AT }),
+    Object.freeze({ shop:'diamond', cost:100000, from:ASSISTANT_COSTUME_XMAS_END_AT }),
+  ]),
 });
 const ASSISTANT_COSTUMES = Object.freeze([
   halloweenCostume('mua', 'myua', 'ハロウィンの魔女', 'ハロウィン・ナイトの衣装。大きな魔女帽子とカボチャのステッキのコスプレです。'),
@@ -1309,6 +1472,14 @@ const ASSISTANT_COSTUMES = Object.freeze([
   sorashidoHoseiCostume,
   kyukoWinterCostume,
   kikiTwintailCostume,
+  muaSantaCostume,
+  kikiSantaCostume,
+  momosukeSantaCostume,
+  sorashidoXmasCostume,
+  atsuXmasCostume,
+  erubinSantaCostume,
+  kyukoSantaCostume,
+  draSantaCostume,
 ]);
 // ---- 解放が要る服(unlock を持つ服)の覚え方(2026-10-27) ----
 // 新しいキー mh_assistant_costume_unlocked_v1 … 解放された服のidの配列。足すだけで消さない(CLAUDE.md ⑦)。
@@ -1450,14 +1621,22 @@ const setAssistantCostumeWornNow = (worn) => { ASSISTANT_COSTUME_WORN_NOW = (wor
 // 会話を閉じたら空へ戻る。アプリが描くたびに入れ直す(2026-10-04・ユーザー指摘「コスプレ版になってない」)
 let ASSISTANT_COSTUME_STORY_NOW = {};
 const setAssistantCostumeStoryNow = (map) => { ASSISTANT_COSTUME_STORY_NOW = (map && typeof map === 'object') ? map : {}; };
-const assistantCostumeWornFor = (assistantId) => assistantCostumeById(ASSISTANT_COSTUME_STORY_NOW[assistantId] || ASSISTANT_COSTUME_WORN_NOW[assistantId]);
+// 会話のあいだだけ着る服は、売り出しの前でも着る(2026-11-26 クリスマスの序章は 11/28 から読めて、サンタの服の売り出しは 11/28 10:00・台帳 r1126-013/063)。
+//   その助手の服であることは確かめる。着替え・ショップの判定(assistantCostumeById)は今までどおり売り出しのあとだけ
+const assistantCostumeStoryFor = (assistantId) => {
+  const id = ASSISTANT_COSTUME_STORY_NOW[assistantId];
+  const costume = id ? ASSISTANT_COSTUMES.find(c => c && c.id === id) : null;
+  return costume && costume.assistantId === assistantId ? costume : null;
+};
+const assistantCostumeWornFor = (assistantId) => assistantCostumeStoryFor(assistantId) || assistantCostumeById(ASSISTANT_COSTUME_WORN_NOW[assistantId]);
 // 服の絵のパス。kind は 'face'(吹き出しの丸い顔)か 'full'(立ち絵)。服の絵が決まらないときは null(呼ぶ側が元の服へ落とす)
 const assistantCostumeImage = (who, expression, kind) => {
   const costume = who && assistantCostumeWornFor(who.id);
   if (!costume || !costume.imageDir || !who.imagePrefix) return null;
   const list = Array.isArray(who.expressions) ? who.expressions : [];
   if (!list.includes(expression)) return null;
-  return `${costume.imageDir}/${kind === 'face' ? 'face/' : ''}${who.imagePrefix}_${expression}.PNG`;
+  const file = `${costume.imageDir}/${kind === 'face' ? 'face/' : ''}${who.imagePrefix}_${expression}.PNG`;
+  return typeof assistantArtFile === 'function' ? assistantArtFile(file) : file; // 重い絵を WebP にした服(data/assistants.js)
 };
 // ダイヤショップに並べる服は、ASSISTANT_COSTUMES の売り値(price.diamond)から**自動で**作る(手で書き写さない)。
 // type:'costume' が着替えの商品。買う処理(buyMarketItem)・所持の判定(isMarketItemOwned)・見た目はこの type を扱う。

@@ -189,6 +189,7 @@ const browser = async () => {
     await page.route(/functions\/v1\/(?!assistant-chat)/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await toHome(page); await page.waitForTimeout(1200); await finishTalk(page);
+    await page.evaluate(() => { try { HOME_ASSISTANT_COMMENT_STORE.setOn(true); } catch (_) {} }); await page.waitForTimeout(400); // 2026-11-27 r1126-073: HOME の吹き出しは顔だけが既定。開いてからメニューを出す
     await page.locator('.mh-home-assistant [data-bubble-menu-toggle]').first().dispatchEvent('click').catch(() => {}); await page.waitForTimeout(200); // おしゃべりは吹き出しのメニューの中(r1119-050)
     await page.locator('[data-home-assistant-chat]').dispatchEvent('click');
     await page.locator('[data-assistant-chat]').waitFor({ timeout: 10000 });
@@ -227,6 +228,9 @@ const browser = async () => {
       await page.waitForTimeout(800);
       check('⑨ つぎの画面で、呼び方が変わった知らせが1回出る', await page.locator('[data-assistant-callname-toast]').count() === 1);
       // ⑫ プロフィール
+      // 2026-11-23 プロフィール案B: 名刺のページから扉「助手」を押して進む
+      await page.evaluate(() => document.querySelector('[data-profile-door="assistant"]')?.click());
+      await page.waitForTimeout(700);
       await page.locator('[data-profile-call-style]').first().waitFor({ timeout: 8000 }).catch(() => {});
       // プロフィールで1回だけ出る案内(飾り枠など)を読み進めてから押す
       for (let i = 0; i < 12; i++) { const n = page.getByRole('button', { name: /^(次へ|閉じる|OK|(?:分|わ)かった！?)$/ }).first(); if (!(await n.count()) || !(await n.isVisible().catch(() => false))) break; await n.click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(250); }

@@ -13,7 +13,19 @@
 
 // 正規表現の並びを、HOME から順に押す
 // ★小さい横(568×320)ではボタンが画面の下に隠れていることが多いので、見えていなければスクロールして出してから押す
+// HOME の作り直し(2026-11-27 r1126-073)で、ミッション・ギフト・更新履歴・設定はメニュー☰の中、助手の吹き出しは顔だけが既定になった。
+//   見つからないときは、HOME の閉じた物(メニュー☰・吹き出し)を開いてから、もう一度だけ探す
+//   (閉じたメニューの中のボタンは読み上げには残るので「見つかった」ことになるが、目に見えないので押せない。先に開く)
+const openHomeFolds = (s, re) => s.page.evaluate((src) => {
+  const r = new RegExp(src); let did = false;
+  const label = (el) => (el.getAttribute('aria-label') || el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+  const menu = document.querySelector('[data-home-menu-btn]');
+  if (menu && menu.getAttribute('aria-expanded') !== 'true' && [...document.querySelectorAll('.mh-home-menu button')].some((b) => r.test(label(b)))) { menu.click(); did = true; }
+  if (/のメニューを開く|詳しく/.test(src) && document.querySelector('[data-home-assistant-toggle="show"]') && typeof HOME_ASSISTANT_COMMENT_STORE !== 'undefined') { HOME_ASSISTANT_COMMENT_STORE.setOn(true); did = true; }
+  return did;
+}, re.source).catch(() => false);
 const tapAny = async (s, re) => {
+  if (await openHomeFolds(s, re)) await s.wait(600);
   if (await s.tapLabel(re, 1500)) return true;
   const hit = await s.page.evaluate((src) => {
     const re = new RegExp(src);
@@ -42,8 +54,10 @@ const via = (steps, { keepLast = false } = {}) => async (s) => {
 const openReplay = async (s, end) => {
   if (!(await via([/^プロフィールを開く$/])(s))) return false;
   const click = (sel, re) => s.page.evaluate(([q, r]) => { const b = [...document.querySelectorAll(q)].find((x) => !r || new RegExp(r).test(x.innerText || '')); if (!b) return false; b.scrollIntoView({ block: 'center' }); b.click(); return true; }, [sel, re]).catch(() => false);
-  if (!(await click('button', 'イベント回想'))) return false;
+  // 2026-11-23 プロフィール案B: 扉「思い出」→ ジャンル「期間イベント」→ シリーズ。案B より前の版(撮り比べの main 側)は一番下の「イベント回想」から
+  if (!(await click('[data-profile-door="memories"]')) && !(await click('button', 'イベント回想'))) return false;
   await s.wait(900);
+  if (await click('[data-event-replay-genre="event"]')) await s.wait(700);
   if (!(await click('[data-event-replay-group]'))) return false;
   await s.wait(900);
   if (!end) return true;
@@ -349,7 +363,9 @@ const SCENES = [
   { id: 'beat-result-close', area: 'モンヒロビート', name: '結果(ランクアップを閉じたあと)', group: 'beat-extra', go: async (s) => {
     const r = SCENES.find((x) => x.id === 'beat-result');
     if (!(await r.go(s))) return false;
-    await s.page.mouse.click(Math.round(s.viewport ? s.viewport.width / 2 : 195), 585).catch(() => {});
+    // 横(高さ390・320)では y=585 が画面の外で押せず、演出が閉じないまま撮っていた(2026-11-29 AT-2611E-005 は撮り方の誤り)。画面の中を押す
+    const vp = s.page.viewportSize() || { width: 390, height: 844 };
+    await s.page.mouse.click(Math.round(vp.width / 2), Math.round(Math.min(585, vp.height * 0.6))).catch(() => {});
     await s.page.evaluate(() => { const e = [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && /押すと閉じる/.test(x.textContent)); if (e) e.click(); });
     await s.page.waitForTimeout(1500);
     return true;

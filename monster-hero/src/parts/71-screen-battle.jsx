@@ -8,6 +8,8 @@
 // 画面の真ん中に出す札(data-battle-float)は左の列の真ん中へ、列の右端に寄せる札
 // (data-battle-float-right="右からの余白")は左の列の右端へ寄せる(右の手札にかからないように)。
 // 右の列の幅は MFバトルカードの横向き(カード部ブレイブくん)にそろえて、画面の幅の42%・最大420px(844 で約354px)。
+// 助手の案内(EXの案内・モンビーの案内)は右の手札の列の下に重ねる。左の下に重ねると自分の4枠の下半分が隠れていた
+// (API 総点検③ r1123-006。手札にかぶるのは社長の決めごと「コメントはカードなどにかぶらせてよい」の範囲。×で閉じる)。
 const BATTLE_LANDSCAPE_HAND_W = 'min(42vw, 420px)';
 const BATTLE_LANDSCAPE_CSS = `@media (orientation: landscape) and (max-height: 520px) {
 #root > div[data-mh-portrait-layout="true"]:has([data-battle-speed]) { max-width: none !important; }
@@ -20,7 +22,7 @@ const BATTLE_LANDSCAPE_CSS = `@media (orientation: landscape) and (max-height: 5
 [data-battle-speed] > [data-battle-stage] { grid-row: 3; min-height: 0 !important; overflow: hidden !important; }
 [data-battle-speed] > [data-battle-buffs] { grid-row: 4; }
 [data-battle-speed] > [data-tactics-board-band] { grid-row: 5; padding-top: 2px !important; padding-bottom: 2px !important; }
-[data-battle-speed] > [data-tactics-ex-intro] { grid-row: 6; }
+[data-battle-speed] > [data-tactics-ex-intro], [data-battle-speed] > [data-quick-rhythm-intro] { grid-column: 2; grid-row: 6; position: relative; z-index: 45; border-left: 1px solid rgba(255,255,255,.14); }
 [data-tactics-board-band] .grid.grid-cols-4, [data-tactics-debug-layout] { height: 112px !important; }
 [data-tactics-debug-layout] { grid-template-columns: repeat(4,minmax(0,1fr)) !important; grid-template-rows: minmax(0,1fr) !important; }
 [data-battle-speed] > [data-battle-hand] { grid-column: 2; grid-row: 1 / -1; height: auto !important; min-height: 0;
@@ -398,7 +400,11 @@ const TACTICS_ENEMY_MOTIONS = Object.freeze({
   AwakenedMoo: 'awakenedMoo',
   // イベント・レイドボス「ジャック」(ドクドクと同じネンドロ種。ぴょこぴょこ跳ねる)
   Jack: 'jack',
+  // クリスマスのレイドボス「覚醒サンタ」(enemy.raidXmas のときだけ。id は Jack のまま・数字と当たり方はジャックと同じ)
+  Santa: 'santa',
 });
+// 動きの表を引くときの敵の名前。ぱんぷきん・クリスマスのボスは id が Jack のままなので、ここで分ける
+const tacticsEnemyMotionKey = (enemy) => (!enemy ? null : enemy.raidJackPumpkin ? 'Pumpkin' : enemy.raidXmas ? 'Santa' : enemy.id);
 // 技ごとの動きの長さ(ミリ秒)。ここに無い技は今までどおり(通常攻撃 450 / 必殺技 1100)。
 // 戦闘の待ち時間(60-app)もこの値を使うので、CSS の --em-dur / animation の長さと必ずそろえる。
 // ★ムー(覚醒ムー)は攻撃の待ちが 900 で決まっているので、ここは通らない(CSS も 900 にしてある)
@@ -413,7 +419,7 @@ const tacticsEnemyMotionMs = (enemyId, skill, fallbackMs) => {
 };
 // 体の動きのうち「当たる瞬間」が全体の何割のところにあるか(攻撃が味方に届く時刻・ムーの揺れの時刻)
 const TACTICS_ENEMY_BODY_HIT = Object.freeze({
-  jab: .5, lunge: .55, dash: .58, flurry: .7, spin: .8, windup: .68, swing: .58, leap: .7, press: .7, rise: .74, sway: .55,
+  jab: .5, toot: .58, lunge: .55, dash: .58, flurry: .7, spin: .8, windup: .68, swing: .58, leap: .7, press: .7, rise: .74, sway: .55,
 });
 const tacticsEnemyHitFrac = (enemyId, skill) => {
   const motion = enemyId ? TACTICS_ENEMY_MOTIONS[enemyId] : null;
@@ -487,6 +493,15 @@ const TACTICS_ENEMY_MOTION_SETS = Object.freeze({
     normal:['lunge','burst','🎃','shoot'], sweep:['lunge',null,'👻','shoot'], rush:['flurry','burst','🎃','shoot'], pierce:['spin','slash'],
     special:['leap','ring','🍬','rain'], allout:['dash','widebeam','👻','shoot'], roar:['rise','aura','🌙','rise'],
     regen:['heal','sparkle'], charge:['power','aura'], pierceCharge:['stance','lock'] } },
+  // 覚醒サンタ(クリスマスのレイドボス・r1126-075): 重く息をして構える。雪・黒いプレゼント・鐘・ソリ
+  //   正拳・闇 … 突いて雪の拳を飛ばす / 瞬黒撃 … 一瞬で踏み込み、黒い十字の斬り跡と雪が散る
+  //   超宝屁 … 後ろを向いてお尻を突き出し、ぷぅっと膨らむ(toot)。おならの💨が飛び、緑〜紫のガスの雲が味方の列を包む(星と雪が混じる・r1126-075 追記1) / 超飛び蹴り … 跳んで蹴り落とす
+  //   超暗けい … 溜めて黒い掌の気を通す / 怪しこの夜 … 力を解き放ち、鐘が鳴りながら立ちのぼる
+  //   X’マスプレデター … 横へ駆け、ソリが味方全員へ突っ込み、黒いプレゼントと雪が散る
+  santa: { idle:'menace', skills:{
+    normal:['jab','burst','❄️','shoot'], sweep:['toot','sparkle','💨','shoot'], rush:['leap','burst','🦵','shoot'], pierce:['windup','beam','🖤','rise'],
+    special:['dash','slash'], allout:['dash','widebeam','🛷','shoot'], roar:['rise','aura','🔔','rise'],
+    regen:['heal','sparkle'], charge:['power','aura'], pierceCharge:['stance','lock'] } },
   // 覚醒ムー(竜): 待機は今までの浮遊のまま。技ごとの動きだけ付ける
   awakenedMoo: { idle:null, skills:{
     normal:['swing','slash'], sweep:['dash','arc'], rush:['flurry','burst'], pierce:['windup','beam'],
@@ -510,6 +525,7 @@ const TACTICS_ENEMY_STRIKE_LOOK = Object.freeze({
   awakenedMoo: { impact:'nova' },
   jack: { impact:'stamp', mark:'🎃' },
   pumpkin: { impact:'stamp', mark:'🎃' },
+  santa: { impact:'stamp', mark:'❄️' },
 });
 const TACTICS_ENEMY_NO_STRIKE_SKILLS = Object.freeze(['roar','charge','pierceCharge','regen']);
 // 覚醒ムーの全画面の演出で、技の名前を大きく出す技(2026-09-24 ユーザー指示「技名のカットイン」)
@@ -707,6 +723,9 @@ const TACTICS_ENEMY_FINISH = Object.freeze({
   // ぱんぷきん: ジャックと同じ飾り(めいどのトリート=お菓子の星とカボチャの火 / おばけパレード=おばけの行列)
   pumpkin:      { special:[{t:'bits',n:14,shape:'star',dist:140,d:280},{t:'bits',n:12,shape:'flame',dist:110,d:330,fall:true},{t:'ring',d:300,r:3.4}],
                   allout:[{t:'blade',a:0,len:420,w:16,d:240},{t:'bits',n:16,shape:'spark',dist:130,d:260},{t:'wave',d:300},{t:'ring',d:340,r:3.6,flat:.45}] },
+  // 覚醒サンタ: 瞬黒撃=交差する黒い斬り跡と雪 / X’マスプレデター=横切る光・黒いプレゼントと雪が降る
+  santa:        { special:[{t:'blade',a:-35,len:380,w:12,d:220},{t:'blade',a:35,len:380,w:12,d:280},{t:'bits',n:12,shape:'snow',dist:140,d:300},{t:'ring',d:320,r:3.6,void:true}],
+                  allout:[{t:'blade',a:0,len:440,w:16,d:240},{t:'bits',n:10,shape:'gift',dist:140,d:270},{t:'bits',n:12,shape:'snow',dist:120,d:320,fall:true},{t:'ring',d:340,r:3.8,flat:.45}] },
   // スプラッター(斧の処刑人): エクスキューション=巨大な斧の一閃と血しぶき / デスエナジー=赤い炎
   splatter:     { special:[{t:'blade',a:-58,len:440,w:16,d:240},{t:'col',w:44,h:440,d:320,sky:true},{t:'bits',n:12,shape:'drop',dist:130,d:340},{t:'ring',d:340,r:3.6}],
                   allout:[{t:'col',w:60,h:400,d:260,flame:true},{t:'bits',n:14,shape:'spark',dist:120,d:300},{t:'ring',d:300,r:3.8,flat:.45}] },
@@ -742,6 +761,9 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
   const trail = skill === 'pierce' ? 'beam' : (skill === 'sweep' && !isMoo) ? 'wave' : (look.trail || 'orb');
   const shot = spec && spec[3] === 'shoot' ? spec[2] : (isMoo && skill === 'sweep' ? '👊' : (look.shot || null));
   const big = skill === 'special' || skill === 'allout' || isMoo;
+  // 覚醒サンタ(id は Jack なのでムーと同じ全画面の演出を通る)だけ、降る物・横切る物・稲妻を雪・ソリ・鐘に替え、
+  //   瞬黒撃・X’マスプレデターの締めの飾り(TACTICS_ENEMY_FINISH.santa)も出す。ジャック・ムーは今までどおり
+  const santa = motion === 'santa';
   const at = (frac) => `${Math.round(ms * Math.max(0, frac))}ms`;
   const { sx, sy, sr } = geo;
   return ReactDOM.createPortal(
@@ -769,8 +791,8 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
       {!isMoo && !lite && TACTICS_ENEMY_FLASH_SKILLS.includes(skill) && (
         <div data-enemy-flash style={{ animationDelay: at(hit) }}/>
       )}
-      {!isMoo && !lite && strikes && (() => {
-        const parts = skill === 'pierce' ? TACTICS_ENEMY_PIERCE_FINISH : ((TACTICS_ENEMY_FINISH[motion] || {})[skill] || null);
+      {(!isMoo || santa) && !lite && strikes && (() => {
+        const parts = (skill === 'pierce' && !isMoo) ? TACTICS_ENEMY_PIERCE_FINISH : ((TACTICS_ENEMY_FINISH[motion] || {})[skill] || null);
         if (!parts) return null;
         const hitMs = Math.round(ms * hit);
         return geo.slots.map((t) => (
@@ -791,13 +813,18 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
           animationDelay: at(0.25 + k * 0.07), animationDuration: '380ms' }}/>
       ))}
       {isMoo && !lite && !afterMovie && skill === 'special' && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
-        <i key={k} data-moo-meteor style={{ left: `${8 + ((k * 29) % 90)}%`, animationDelay: at(0.18 + k * 0.07) }}>☄️</i>
+        <i key={k} data-moo-meteor style={{ left: `${8 + ((k * 29) % 90)}%`, animationDelay: at(0.18 + k * 0.07) }}>{santa ? '❄️' : '☄️'}</i>
+      ))}
+      {santa && !lite && skill === 'sweep' && geo.all.map((t, k) => (
+        <i key={`gas-${k}`} data-santa-gas style={{ left: t.x, top: t.y, '--w': `${Math.round(Math.max(t.w, t.h) * 1.6)}px`, animationDelay: at(0.48 + k * 0.04), animationDuration: at(0.52) }}>
+          <b>{k % 2 ? '❄️' : '✨'}</b><b>{k % 2 ? '✨' : '❄️'}</b>
+        </i>
       ))}
       {isMoo && !lite && skill === 'allout' && [0, 1, 2].map((k) => (
-        <i key={k} data-moo-tornado style={{ top: `${44 + k * 14}%`, animationDelay: at(0.22 + k * 0.1) }}>🌪️</i>
+        <i key={k} data-moo-tornado style={{ top: `${44 + k * 14}%`, animationDelay: at(0.22 + k * 0.1) }}>{santa ? '🛷' : '🌪️'}</i>
       ))}
       {isMoo && !lite && skill === 'roar' && [0, 1, 2, 3, 4, 5].map((k) => (
-        <i key={k} data-moo-bolt style={{ left: `${6 + ((k * 41) % 86)}%`, top: `${8 + ((k * 53) % 70)}%`, animationDelay: at(0.18 + k * 0.08) }}>⚡</i>
+        <i key={k} data-moo-bolt style={{ left: `${6 + ((k * 41) % 86)}%`, top: `${8 + ((k * 53) % 70)}%`, animationDelay: at(0.18 + k * 0.08) }}>{santa ? '🔔' : '⚡'}</i>
       ))}
       {isMoo && !lite && skill === 'regen' && <><i data-moo-heaven/>{[0, 1, 2, 3, 4, 5].map((k) => (
         <i key={k} data-moo-feather style={{ left: `${20 + k * 12}%`, animationDelay: at(0.1 + k * 0.08) }}>{k % 2 ? '✨' : '🪶'}</i>
@@ -1558,7 +1585,7 @@ function BattleScreen({
   tacticsExInfo, activateTacticsEx, tacticsExCutin, hamCounterFx, skipHamCounterFx, tacticsExTurnUsed, passTacticsTurn, tacticsCoverSlot, tacticsHate, tacticsHateOn, aiCopy, aiCopyPreviewDmg = 0, tacticsExEffectsAt, tacticsExEnemyEffects, aiCopyHitting = false,
   tacticsExIntroVisible, dismissTacticsExIntro, tacticsPandoraForms, trickStartView, kyubiOrihimeStackMarks, sweetStackView, bowStackView, fateWheelView, tacticsShields, enemyConfuseTurns, luckBanners,
   teachingFx, totalTurnCount, turnCount, ultimateDistanceBreakLevels, ultraBattleView, enemyDefeating,
-  unifiedSpecialDefense, useEmergency, wave,
+  unifiedSpecialDefense, useEmergency, wave, raidXmasChain = null,
 }) {
   // 強化の札を「アイコン1行」と「数値つきの一覧」で切り替える(2026-09-20 ユーザー指摘)。
   // ★いくつ付いても高さが変わらないようにするための状態。ここが無いと、
@@ -1846,7 +1873,7 @@ function BattleScreen({
   // 敵ごとの動き方(2026-09-24 ユーザー指示「敵のグラフィックを攻撃時にアニメーション化」「待機時間も動いてるように」
   // 「まずはカワズモーで」「タクティクスだけ」)。絵は1枚のまま、待機・攻撃・ためる・やられの動きを CSS で付ける。
   // ★ここに無い敵は今までどおり。足すときは TACTICS_ENEMY_MOTIONS に1行と、70-bootstrap の CSS を足す
-  const enemyMotion = tacticsNewLayout && !ecoBattleView ? (TACTICS_ENEMY_MOTIONS[enemy?.raidJackPumpkin ? 'Pumpkin' : enemy?.id] || null) : null;
+  const enemyMotion = tacticsNewLayout && !ecoBattleView ? (TACTICS_ENEMY_MOTIONS[tacticsEnemyMotionKey(enemy)] || null) : null;
   // 必殺技ムービーを持つ敵との戦いに入ったら、読み込みを始めておく(流すのは 60-app が決める)。
   // ★設定で「流さない」にしている人・省エネの軽量表示では読まない(通信量を使わせない)
   const bossMovieSrc = battleFx.specialMovie === 'ON' && !ecoBattleView && typeof enemy?.specialMovie === 'string' ? enemy.specialMovie : null;
@@ -1943,7 +1970,7 @@ function BattleScreen({
   const PUMPKIN_BATTLE_STYLE = { width:`${RAID_JACK_PUMPKIN_ART_SCALE * 100}%`, height:`${RAID_JACK_PUMPKIN_ART_SCALE * 100}%`, marginLeft:`${(1 - RAID_JACK_PUMPKIN_ART_SCALE) * 50}%`, marginTop:`${(1 - RAID_JACK_PUMPKIN_ART_SCALE) * 50}%` };
   // ジャックは「腕を振る・両腕を上げる・必殺技」のとき、両腕を上げたポーズの絵に切り替わる
   // ジャックのオーラ: 段階(a1〜a5 / b1〜b5)の数字が大きいほど派手になる。見た目は CSS(data-jack-aura)
-  const jackAuraTier = (enemy?.id === 'Jack' && !enemy.raidJackPumpkin) ? (Number(String(enemy.raidJackTier || '').slice(1)) || 0) : 0;
+  const jackAuraTier = (enemy?.id === 'Jack' && !enemy.raidJackPumpkin && !enemy.raidXmas) ? (Number(String(enemy.raidJackTier || '').slice(1)) || 0) : 0;
   const enemyBossImgSrc = (enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(enemySkillNow)) ? enemy.poseImgUrl : enemy?.imgUrl;
   const emFxStyle = emSpec && emSpec[2] ? { '--em-e': JSON.stringify(emSpec[2]) } : undefined;
   const enemyHurtNow = !!(enemyMotion && attackAnim && !enemyAttackAnim);
@@ -2204,7 +2231,8 @@ function BattleScreen({
           ].join(',')}}/>
         {liteBattleView&&<div data-lite-eco-dimmer className="absolute inset-0 bg-black/20 pointer-events-none" style={{zIndex:89999}} aria-hidden="true"/>}
         <header data-battle-header className="h-[5%] min-h-[40px] shrink-0 bg-slate-900 px-1.5 flex items-center border-b border-white/5 z-[6500] overflow-hidden">
-          <div className={`flex flex-1 min-w-0 items-center gap-0.5 overflow-hidden${battleTutorialSpotClass('waveInfo')}`}>{debugBattle&&<span className="text-[7px] font-black text-fuchsia-300 border border-fuchsia-500/40 rounded px-1 py-0.5 tracking-widest">DEBUG</span>}{!isRaidJackMode(runMode)&&<span className={`text-[8px] font-black bg-opacity-10 px-1 py-0.5 rounded border tracking-tight whitespace-nowrap ${difficulty==='Hard'?'text-red-400 bg-red-500 border-red-500':'text-indigo-400 bg-indigo-500 border-indigo-500'}`}>WAVE {wave}/10</span>}{/* 狭い幅ではモード名だけを縮め、ターン・スコアと右側の操作領域は動かさない。389以下は「…」で切らず「/」のあとで2行に(320 で「Beg…」。2026-10-27 ジン) */}<span className="min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:whitespace-normal max-[389px]:leading-tight" style={{color:battleModeInfo(runMode).color,borderColor:`${battleModeInfo(runMode).color}66`,backgroundColor:'rgba(0,0,0,.35)'}}>{extremeRun?`極限チャレンジ / ${extremeDifficulty}`:isRaidJackMode(runMode)?<><span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{enemy?.name||''}</span></>:<>{battleModeInfo(runMode).short} / {QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</>}</span></div>
+          <div className={`flex flex-1 min-w-0 items-center gap-0.5 overflow-hidden${battleTutorialSpotClass('waveInfo')}`}>{debugBattle&&<span className="text-[7px] font-black text-fuchsia-300 border border-fuchsia-500/40 rounded px-1 py-0.5 tracking-widest">DEBUG</span>}{!isRaidJackMode(runMode)&&<span className={`text-[10px] font-black bg-opacity-10 px-1 py-0.5 rounded border tracking-tight whitespace-nowrap ${difficulty==='Hard'?'text-red-400 bg-red-500 border-red-500':'text-indigo-400 bg-indigo-500 border-indigo-500'}`}>WAVE {wave}/10</span>}{/* 狭い幅ではモード名だけを縮め、ターン・スコアと右側の操作領域は動かさない。389以下は「…」で切らず「/」のあとで2行に(320 で「Beg…」。2026-10-27 ジン)。
+              WAVE を 10px にした(API 総点検③ r1123-006)ので、横の小さい画面(左の列が約330px)も同じく2行に */}<span className="min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:whitespace-normal max-[389px]:leading-tight [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:leading-tight" style={{color:battleModeInfo(runMode).color,borderColor:`${battleModeInfo(runMode).color}66`,backgroundColor:'rgba(0,0,0,.35)'}}>{extremeRun?`極限チャレンジ / ${extremeDifficulty}`:isRaidJackMode(runMode)?<><span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{enemy?.name||''}</span></>:<>{battleModeInfo(runMode).short} / {QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</>}</span></div>
           <div data-battle-metrics className="shrink-0 flex items-center gap-1 px-1 leading-none">
             <div data-battle-turn className="flex flex-col items-center justify-center whitespace-nowrap font-black text-blue-400"><span className="flex items-center gap-0.5 text-[10px] tracking-wide"><Timer size={7}/>TURN</span><span className="mt-0.5 text-[10px] font-mono">{turnCount}/20</span></div>
             {!isQuickMode(runMode)&&<div data-battle-score className="flex min-w-[64px] flex-col items-end justify-center whitespace-nowrap font-mono font-black text-amber-500"><span className="flex items-center gap-0.5 text-[10px] tracking-wide"><Award size={7}/>SCORE</span><span data-battle-score-value className="mt-0.5 text-[10px] tabular-nums">{score.toLocaleString()}</span></div>}
@@ -2318,6 +2346,20 @@ function BattleScreen({
                 <span className="min-w-0 flex-1 truncate text-right text-slate-300">{raidGrowth.nextLevelUpTurn?`次の技強化 ${raidGrowth.nextLevelUpTurn}ターン目`:'技強化は出そろった'}</span>
                 <span className="shrink-0 text-slate-400">詳細›</span>
               </button>
+            )}
+            {/* 黒いサンタのレイドバトルの連携(r1129 レイド 追記3)。違う味方・違う種類の技でつなぐと1段上がり、与えるダメージが伸びる。
+                段が動いたターンだけ跳ねる(上がる)・揺れる(下がる)。key に pulse を入れて、動くたびに演出を出し直す */}
+            {raidXmasChain&&(
+              <div key={`raid-xmas-chain-${raidXmasChain.pulse||0}`} data-raid-xmas-chain={raidXmasChain.stage} data-raid-xmas-chain-anim={raidXmasChain.pulse>0&&raidXmasChain.dir?raidXmasChain.dir:undefined}
+                aria-label={`連携 ${raidXmasChain.stage}段。与えるダメージ ${raidXmasChain.mult.toFixed(2)}倍`}
+                className={`relative mt-1 flex w-full min-w-0 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-md border px-1.5 max-[359px]:px-1 py-0.5 text-[9px] max-[359px]:text-[8px] font-black leading-tight not-italic normal-case tracking-normal ${raidXmasChain.stage>=raidXmasChain.max?'border-amber-300/70 bg-amber-950/60 text-amber-50':raidXmasChain.stage>0?'border-sky-300/60 bg-sky-950/60 text-sky-50':'border-white/15 bg-slate-950/50 text-slate-200'}`}>
+                <span aria-hidden="true" data-raid-xmas-chain-glow className="pointer-events-none absolute inset-0 opacity-0" style={{background:'linear-gradient(90deg,rgba(56,189,248,0),rgba(125,211,252,.55),rgba(56,189,248,0))'}}></span>
+                <span className="relative shrink-0 text-sky-300">🔗 連携</span>
+                <span className="relative shrink-0"><b className={raidXmasChain.stage>=raidXmasChain.max?'text-amber-200':'text-sky-100'}>{raidXmasChain.stage}</b>/{raidXmasChain.max}段</span>
+                <span className="relative flex shrink-0 items-center gap-px" aria-hidden="true">{Array.from({length:raidXmasChain.max},(_,i)=>(<i key={i} className={`block h-1.5 w-[3px] rounded-sm ${i<raidXmasChain.stage?(raidXmasChain.stage>=raidXmasChain.max?'bg-amber-300':'bg-sky-300'):'bg-white/15'}`}></i>))}</span>
+                <span className="relative shrink-0 text-amber-200">与ダメ ×{raidXmasChain.mult.toFixed(2)}</span>
+                <span className="relative min-w-0 flex-1 truncate text-right text-slate-300">違う味方・違う技でつなぐ</span>
+              </div>
             )}
           </div>
         )}
@@ -2486,14 +2528,14 @@ function BattleScreen({
             {/* ★body の直下へ出す(ReactDOM.createPortal)。画面の揺れ(screenShake)は transform で作ってあり、
                 transform の掛かった要素の中の position:fixed は、揺れているあいだだけ基準がその要素へ切り替わる。
                 そのため敵の攻撃が当たった瞬間に技名の札が飛ぶように「ずれ」ていた(2026-09-24 ユーザー指摘
-                「大回転落としとか技名表示がずれる」)。バトル中の設定メニューで一度直したのと同じ原因 */}
+                「大回転落としとか技名表示がずれる」)。バトル中の設定メニューで1度直したのと同じ原因 */}
             {/* 敵の技の全画面の演出(攻撃が味方の枠まで届く・必殺技で暗くなる・覚醒ムーのカットインなど) */}
             {/* ボスの必殺技ムービー(画面を切り替えて流す)。流すかどうかは 60-app が playBossMovie で決める */}
             <BossMovieLayer shake={battleFx.shake!=='OFF'}/>
-            {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={enemy?.raidJackPumpkin?'Pumpkin':enemy?.id} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'}/>}
+            {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={tacticsEnemyMotionKey(enemy)} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'}/>}
             {/* ★覚醒ムーのカットインが出ている技は、上の小さな技名の札を出さない(同じ名前が2か所に出る) */}
             {enemySkillName&&!(enemyIsMoo&&emSet&&enemyAttackFx?.skill&&TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill))&&ReactDOM.createPortal(
-              <div data-battle-float className="fixed left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap" style={{top:'14%',zIndex:65000,animation:liteBattleView?undefined:'skillNamePop 350ms ease-out forwards'}}>
+              <div data-battle-float data-enemy-skill-pill className="fixed left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap" style={{top:'14%',zIndex:65000,animation:liteBattleView?undefined:'skillNamePop 350ms ease-out forwards'}}>
                 <div className="px-4 py-1.5 rounded-xl font-black text-[13px] bg-red-700 border-2 border-red-200 text-white shadow-[0_2px_16px_rgba(0,0,0,0.9)] flex items-center gap-2"><span>{cardIconNode(enemySkillName.icon,16)}</span>{enemySkillName.label}</div>
               </div>,document.body
             )}
@@ -2551,7 +2593,7 @@ function BattleScreen({
               <div data-battle-float-right="8" className="fixed left-1/2 pointer-events-none" style={{top:'22%',transform:'translateX(calc(min(50vw, 300px) - 100% - 8px))',zIndex:65000}}>
                 <div className="mh-enemy-move-hint">
                   <span aria-hidden="true">🏃</span>
-                  <span>{RANGE_LABELS[enemyNextIntent.targetDist]}距離に移動しようとしている…？</span>
+                  {/* 右の「次の行動」はこのターンの行動、こちらはその次のターンの移動。並べると食い違って見えたので「このあと」と順番を書く(AT-2611E-120) */}<span>このあと{RANGE_LABELS[enemyNextIntent.targetDist]}距離へ動きそう…？</span>
                 </div>
               </div>,document.body
             )}
@@ -3054,7 +3096,7 @@ function BattleScreen({
           {/* ライフ・ガッツのポップアップ(吸収・ガードの余り・回復カードなど)。
               ★1体ずつの帯は**カードの中へ入れた**(2026-09-22 ユーザー指摘「距離いれると縦が
                 狭くなりすぎる」)。同じ4列が2段あるだけで枠1つぶんと余白を丸ごと使っていたため。
-              ★帯を消すときに、出す場所ごと消してはいけない(2026-09-20 に一度やって、回復も
+              ★帯を消すときに、出す場所ごと消してはいけない(2026-09-20 に1度やって、回復も
                 ガードの余りもどこにも出なくなった)。入れ物だけここに残す */}
           {Array.isArray(tacticsUnits)?(
             <div data-tactics-party-popups className="absolute inset-x-0 top-0 flex flex-col items-center gap-0.5 pointer-events-none" style={{zIndex:210}}>
@@ -3202,6 +3244,8 @@ function BattleScreen({
               // 体当たりだった初期モンスターは、種族ごとの攻撃(ThemedAttackMotion)で見せる。枠は飛ばさない
               const themedAttack = isAnimating ? themedAttackKindOf(attackAnim, s?.id) : null;
               const slotArtBox = {width:tacticsNewLayout?'58px':'64px', height:tacticsNewLayout?'58px':'64px', flexShrink:0};
+              // 横の背の低い画面(844×390 など)のクラシックの枠は、絵の欄が約72pxしかなく、揺れの分で足先が「零距離」の帯に切れ、右下の「0.0%」にも掛かっていた。
+              //   その大きさだけ絵を 0.82 倍に縮める(下の data-tactics-attack-image の箱。AT-2611E-121)
               // このスロットに固有技カードが割り当てられているか（セット中は常時エフェクト）
               const hasUniqueSet = selectedCards.some(idx=>cardAssignments[idx]===i && hand[idx]?.type==='unique');
               // このスロットに表示する選択中カード: 攻撃系は割当先スロット、全体系(ガード/バフ/回復等)は全スロット
@@ -3486,7 +3530,9 @@ function BattleScreen({
                           1枚1段ではライフ・ガッツの行まで届いていた。高さはライフの行の上までに切ってある。
                           🎯は枠の横幅をまるごと使う上の段(data-tactics-slot-top-row)へ出す */}
                       {/* 縦長の枠(本編・タクティクス旧)は縦積みの欄の先頭。枠の高さに収まるよう2つまで+「+N」(全部は枠を押した詳細で見る) */}
-                      {!tacticsNewLayout&&slotExEffects&&<ExEffectChips items={slotExEffects} max={2} className="w-full"/>}
+                      {/* いつも付いている基本の回復(ライフ回復・ガッツ回復)は全員に効き、上の強化の列にも出ているので、枠の中には出さない。
+                          勇者モンの顔の上半分を隠していた(AT-2611E-121)。枠を押した詳細には今までどおり出る */}
+                      {!tacticsNewLayout&&slotExEffects&&<ExEffectChips items={slotExEffects.filter(e=>e&&e.key!=='chip:autoHp'&&e.key!=='chip:autoGuts')} max={2} className="w-full"/>}
                       {!tacticsNewLayout&&!slotExEffects&&<BattleStackMarks counts={allyStackCounts[i]} side="ally" full={SWEET_STACK_MAX} className="mh-stack-marks-flow"/>}
                       {!tacticsNewLayout&&slotExInfo&&(<div data-tactics-ex-mark={i} data-tactics-ex-state={slotExInfo.badge.text}
                         className={`flex max-w-full items-center gap-0.5 rounded px-1 py-0.5 leading-none shadow ${slotExInfo.badge.active?'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200':'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`}>
@@ -3549,7 +3595,7 @@ function BattleScreen({
                       大きくなって飛び、名前の行を隠していた。古い盤面は今までどおり枠ごと動かす */}
                   {/* 足元の魔法陣(新しい盤面の飾り)。絵と一緒に跳ねないよう、動く絵の外に置く */}
                   {tacticsNewLayout&&s&&<span aria-hidden="true" data-slot-circle/>}
-                  <div data-tactics-attack-image={tacticsNewLayout?i:undefined} className={`relative flex items-center justify-center${slotSoulStage>0?' mh-reincarnate-stack':''}`} style={{...(s?slotArtBox:{}),...(isAnimating&&tacticsNewLayout&&!pandoraArt?{zIndex:9999,animation:themedAttack?undefined:attackMotionAnimation(attackAnim),...attackAimStyle}:{}),...(pandoraArt&&isAnimating?{zIndex:9999}:{})}}>{/* 魂格オーラ(一覧・詳細・HOMEと同じ部品)を、バトルでも絵の後ろに小さく出す(2026-10-29 社長「魂格オーラがバトルに反映されてない」)。軽め・最軽量・省エネ表示では出さず、標準では動きを止める(is-still) */}{slotSoulStage>0&&<SoulRankAura soulRankStage={slotSoulStage} className={`is-battle${fxLoad==='STANDARD'?' is-still':''}`}/>}{pandoraArt?pandoraArt:s?.imgUrl?(isAnimating&&s.id==='Pandora'&&attackAnim.motion==='pandoraDualThunder'
+                  <div data-tactics-attack-image={tacticsNewLayout?i:undefined} className={`relative flex items-center justify-center${slotSoulStage>0?' mh-reincarnate-stack':''}${!tacticsNewLayout?' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]':''}`} style={{...(s?slotArtBox:{}),...(isAnimating&&tacticsNewLayout&&!pandoraArt?{zIndex:9999,animation:themedAttack?undefined:attackMotionAnimation(attackAnim),...attackAimStyle}:{}),...(pandoraArt&&isAnimating?{zIndex:9999}:{})}}>{/* 魂格オーラ(一覧・詳細・HOMEと同じ部品)を、バトルでも絵の後ろに小さく出す(2026-10-29 社長「魂格オーラがバトルに反映されてない」)。軽め・最軽量・省エネ表示では出さず、標準では動きを止める(is-still) */}{slotSoulStage>0&&<SoulRankAura soulRankStage={slotSoulStage} className={`is-battle${fxLoad==='STANDARD'?' is-still':''}`}/>}{pandoraArt?pandoraArt:s?.imgUrl?(isAnimating&&s.id==='Pandora'&&attackAnim.motion==='pandoraDualThunder'
                     ?<PandoraDualThunder image={<DyedMonsterImage baseId={s.id} src={s.imgUrl} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="object-contain drop-shadow-md"/>}/>
                     :isAnimating&&attackAnim.motion==='arkHolyRain'
                       ?<ArkHolyRainMotion

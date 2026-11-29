@@ -14,40 +14,57 @@
     8枚とも同じ大きさ・同じ顔の位置になる(広がった分は透明の余白で吸い、場面は見えている体の範囲で置くので余白で絵は動かない)
   ・色を減らさない・縮めない・引き伸ばさない(2026-11-15 r1115-143)。顔アイコンも全身画の画素のまま切る
   ・顔の表(ASSISTANT_LIFE_STAND_FACE_OUTFIT)の1行を出す(--write で書きこむ)。表情ごとに見えている体の範囲が違って場面で顔がずれるときは「顔のずれ」を出す
-使い方: python3 tools/assistant/life-stand-from-fullbody.py [--only キー] [--write] [--marks]   (--marks … 確かめ絵を docs/progress/assistant-art/stand-marks/ へ)
+使い方: python3 tools/assistant/life-stand-from-fullbody.py [--only キー] [--write] [--marks] [--face-only | --stand-only]   (--marks … 確かめ絵を docs/progress/assistant-art/stand-marks/ へ)
 足すときは下の HEADS に1つ足し、life-stand-marks.json に点を足す(初めの1回だけ手で測る。--marks の絵で確かめる)。
 """
-import os, sys, json, re, io, subprocess
+import os, sys, json, re, io, subprocess, hashlib
 import numpy as np
 from PIL import Image, ImageDraw
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import art_webp  # 重い絵(サンタ服の全身・立ち絵)は WebP(2026-11-28 r1126-095)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 FB = os.path.join(ROOT, 'monster-hero/images/assistant/fullbody')
 MARKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'life-stand-marks.json')
 HOUSE = os.path.join(ROOT, 'monster-hero/src/parts/56-assistant-life-house.jsx')
+# 切り出したときの全身画と立ち絵の指紋(2026-11-23 r1119-153: えるびんの全身画を差し替えたのに立ち絵が古いままだった)。
+#   life-stand-stale-check.js が今の絵と比べ、全身画だけ替わっている(切り出し直し忘れ)を見つける。この道具を回すたびに書く
+MADE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'life-stand-made.json')
+# 切り方の数字の表(2026-11-23 r1119-153: 位置の細かい調整は Muse が触るので、数字はここ1か所にまとめる)。
+#   default に全組の既定、キーごとに上書き。face … 顔アイコン(head・up・px・dx・dy)、stand_max … 立ち絵の長い辺の上限。
+#   使い方・確かめ方は docs/progress/assistant-art/r1119-153-switch/MUSE.md
+CUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'life-stand-cut.json')
 EXPR = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited']
 # key … 助手id(服があれば id:服)。name … 全身画の名前。stand … 立ち絵の置き場。prefix … 画像の接頭辞。chin_frac … 切った絵の高さのうち顎の位置
 # above … 顔の表の above(大きい飾りが場面の枠で切れないように)。face … 顔アイコンも作る(side=辺が目から顎の何倍か・down=顔を丸の真ん中よりどれだけ下へ)
 HEADS = {
-    'kiki': dict(name='kiki', stand='stand-normal', prefix='kiki', chin_frac=0.43, above=None),
-    'kiki:halloween': dict(name='kiki_halloween', stand='stand-halloween', prefix='kiki', chin_frac=0.43, above=0.95),
-    'momosuke': dict(name='momosuke', stand='stand-normal', prefix='momosuke', chin_frac=0.43, above=0.7),
-    'momosuke:halloween': dict(name='momosuke_halloween', stand='stand-halloween', prefix='momosuke', chin_frac=0.43, above=0.95),
-    'erubin': dict(name='erubin', stand='stand-normal', prefix='erubin', chin_frac=0.43, above=None),
-    'erubin:sekiyuou': dict(name='erubin_sekiyuou', stand='stand-sekiyuou', prefix='erubin', chin_frac=0.43, above=None),
-    'atsu': dict(name='atsu', stand='stand-normal', prefix='atsu', chin_frac=0.43, above=None),
-    'kyuko': dict(name='kyuko', stand='stand-normal', prefix='kyuko', chin_frac=0.43, above=None),
-    'kyuko:winter': dict(name='kyuko_winter', stand='stand-winter', prefix='kyuko', chin_frac=0.43, above=None),
-    'kiki:twintail': dict(name='kiki_twintail', stand='stand-twintail', prefix='kiki', chin_frac=0.43, above=0.95),
-    # hold … まだこの道具で作っていない(--only で名指ししたときだけ作る)。表情ごとに姿勢が違い(上げた腕)、場面は表情ごとの見えている体の範囲で置くので、
-    #   作り直すと顔がずれる表情がある(2026-11-23 窓口に相談中: 場面が同じ組の normal の範囲で置くようにするか)
-    'sorashido:hosei': dict(name='sorashido_hosei', stand='stand-hosei', prefix='sorashido', chin_frac=0.43, above=None, hold=True),
-    # カードマスター(2026-11-23 r1119-137 全身画を作り直した)。normal だけ手を頭の上へ上げているので、場面はどの表情も normal の見えている範囲で置く
-    #   (56-assistant-life-house.jsx の ASSISTANT_LIFE_STAND_SAME_FRAME)。same_frame … 顔のずれを normal の範囲で測る
+    # 2026-11-23 r1119-153 社長「助手絵は最新の全身絵に切り替えて」: 全身画がある組は、立ち絵も顔アイコンも全身画から切る。
+    #   表情ごとに全身画の大きさ・ポーズが違うので match_scale(いちばん小さい表情へ縮めてそろえる)、
+    #   場面はどの表情も normal の範囲で置く(scene_same_frame・56-assistant-life-house.jsx の assistantLifeStandFrameSrc)
+    'mua': dict(name='mua', stand='stand-normal', prefix='myua', chin_frac=0.43, above=0.7, match_scale=True, scene_same_frame=True),
+    'mua:halloween': dict(name='mua_halloween', stand='stand-halloween', prefix='myua', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True),
+    # カードマスター(2026-11-23 r1119-137)。normal だけ手を頭の上へ上げているので、重ね合わせは横だけ(same_frame)
     'mua:card-master': dict(name='mua_card-master', stand='stand-card-master', prefix='myua', chin_frac=0.43, above=0.75, same_frame=True),
-    # 馬骨。補正(いままでの絵)は stand-hosei。顔アイコンは sorashido-umahone-busts.py で作った物のまま(2026-11-23 表情の全身画は元の版に戻ったので作り直さない)。
-    #   表情の全身画を作り直したら face=dict(side=3.4, down=0.04) を足して顔アイコンも作る
-    'sorashido': dict(name='sorashido', stand='stand-normal', prefix='sorashido', chin_frac=0.43, above=None),
+    # サンタ(2026-11-25 クリスマスイベント r1119-172)。表情も全身で届いた(大きさは表情ごとに少し違う)。寝顔の全身(mua_santa__sleep.png)は sleep で、ふつうの顔と同じ枠で顔アイコンを切る
+    'mua:santa': dict(name='mua_santa', stand='stand-santa', prefix='myua', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True, sleep=True),
+    'kiki': dict(name='kiki', stand='stand-normal', prefix='kiki', chin_frac=0.43, above=None, match_scale=True, scene_same_frame=True),
+    'kiki:halloween': dict(name='kiki_halloween', stand='stand-halloween', prefix='kiki', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True),
+    'kiki:twintail': dict(name='kiki_twintail', stand='stand-twintail', prefix='kiki', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True),
+    'kiki:santa': dict(name='kiki_santa', stand='stand-santa', prefix='kiki', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True, sleep=True),  # ききのサンタ(2026-11-25)
+    'momosuke': dict(name='momosuke', stand='stand-normal', prefix='momosuke', chin_frac=0.43, above=0.7, match_scale=True, scene_same_frame=True),
+    'momosuke:halloween': dict(name='momosuke_halloween', stand='stand-halloween', prefix='momosuke', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True),
+    'momosuke:santa': dict(name='momosuke_santa', stand='stand-santa', prefix='momosuke', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True, sleep=True),  # ももすけのサンタ(2026-11-25)
+    'atsu': dict(name='atsu', stand='stand-normal', prefix='atsu', chin_frac=0.43, above=None, match_scale=True, scene_same_frame=True),
+    'atsu:santa': dict(name='atsu_santa', stand='stand-santa', prefix='atsu', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True, sleep=True),  # あつのクリスマス(探偵・2026-11-25)
+    'kyuko': dict(name='kyuko', stand='stand-normal', prefix='kyuko', chin_frac=0.43, above=None, match_scale=True, scene_same_frame=True),
+    'kyuko:winter': dict(name='kyuko_winter', stand='stand-winter', prefix='kyuko', chin_frac=0.43, above=None, match_scale=True, scene_same_frame=True),
+    'kyuko:santa': dict(name='kyuko_santa', stand='stand-santa', prefix='kyuko', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True, sleep=True),  # きゅうこのサンタ(2026-11-25)
+    'sorashido': dict(name='sorashido', stand='stand-normal', prefix='sorashido', chin_frac=0.43, above=None, match_scale=True, scene_same_frame=True),
+    'sorashido:hosei': dict(name='sorashido_hosei', stand='stand-hosei', prefix='sorashido', chin_frac=0.43, above=None, match_scale=True, scene_same_frame=True),
+    'sorashido:santa': dict(name='sorashido_santa', stand='stand-santa', prefix='sorashido', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True, sleep=True),  # ソラシドのクリスマス(探偵・2026-11-25)
+    'erubin': dict(name='erubin', stand='stand-normal', prefix='erubin', chin_frac=0.43, above=None, match_scale=True, scene_same_frame=True),
+    'erubin:sekiyuou': dict(name='erubin_sekiyuou', stand='stand-sekiyuou', prefix='erubin', chin_frac=0.43, above=None, match_scale=True, scene_same_frame=True),
+    'erubin:santa': dict(name='erubin_santa', stand='stand-santa', prefix='erubin', chin_frac=0.43, above=0.95, match_scale=True, scene_same_frame=True, sleep=True),  # えるびんのサンタ(2026-11-25)
 }
 ALPHA = 40  # これより濃い画素を「体」とみなす(端の検査 life-stand-edge-check.js と同じ考え)
 
@@ -121,8 +138,13 @@ def remeasure(key, mk, cur):
     fp = fingerprint(cur)
     if mk['fp'] == fp:
         return mk, None
-    rel = os.path.relpath(os.path.join(FB, '%s__normal.png' % HEADS[key]['name']), ROOT)
-    old = git_old_normal(rel, mk['fp'])
+    # 2026-11-28: サンタ服・冬服の全身は WebP(art_webp.py)。履歴は WebP の名前で探し、無ければ PNG の名前で探す
+    old = None
+    for ext in ('webp', 'png'):
+        rel = os.path.relpath(os.path.join(FB, '%s__normal.%s' % (HEADS[key]['name'], ext)), ROOT)
+        old = git_old_normal(rel, mk['fp'])
+        if old is not None:
+            break
     if old is None:
         sys.exit('%s: 全身画が替わったが、測ったときの絵(目印 %s)が git の履歴に無い。--marks の確かめ絵を見て life-stand-marks.json の top・eye・chin・fp を手で直す' % (key, mk['fp']))
     bo, bn = bbox(old), bbox(cur)
@@ -174,6 +196,15 @@ def align(base, a, mk, cx, from_bottom=False):
     return (int(round(ax - cx)), int(round(ay - eye))), 1.0 / s
 
 
+def shrink(a, r):
+    """絵を r 倍に縮める(r>=1 ならそのまま)。透明の縁が黒ずまないよう、色に不透明さを掛けてから縮める。"""
+    if r >= 0.999:
+        return a
+    im = Image.fromarray(a).convert('RGBa')
+    im = im.resize((max(1, int(round(im.width * r))), max(1, int(round(im.height * r)))), Image.LANCZOS)
+    return np.asarray(im.convert('RGBA'))
+
+
 def head_cx(a, top, rows):
     """頭の横の真ん中。上げた腕・こぶし(肌色)に引かれないよう、髪(暗い色)の重心を使う。"""
     sub = (a[top:top + rows, :, 3] > ALPHA) & (a[top:top + rows, :, :3].astype(int).sum(axis=2) < 3 * 90)
@@ -191,10 +222,24 @@ def place(a, frame, d):
     return out
 
 
+def files_hash(paths):
+    h = hashlib.sha1()
+    for p in paths:
+        with open(p, 'rb') as fp:
+            h.update(fp.read())
+    return h.hexdigest()[:12]
+
+
+def write_made(key, cfg):
+    made = json.load(open(MADE, encoding='utf-8')) if os.path.exists(MADE) else {}
+    made[key] = dict(fullbody=files_hash([art_webp.existing(os.path.join(FB, '%s__%s.png' % (cfg['name'], e))) for e in EXPR]),
+                     stand=files_hash([art_webp.existing(os.path.join(ROOT, 'monster-hero/images/assistant', cfg['stand'], '%s_%s.png' % (cfg['prefix'], e))) for e in EXPR]))
+    with open(MADE, 'w', encoding='utf-8') as fp:
+        fp.write('{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in sorted(made.items())) + '\n}\n')
+
+
 def save_png(im, path):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    im.save(path, optimize=True)  # 色を減らさない(2026-11-15 r1115-143)
-    return os.path.getsize(path) // 1024
+    return os.path.getsize(art_webp.save(im, path)) // 1024  # 色を減らさない(r1115-143)。サンタ服の立ち絵は WebP(r1126-095)
 
 
 def write_face_row(stand, pid, row):
@@ -231,8 +276,22 @@ def marks_image(key, a, mk, frame):
     return os.path.relpath(p, ROOT)
 
 
+def with_cut(key, cfg):
+    """切り方の表(life-stand-cut.json)の既定と、そのキーの上書きを混ぜる。face が null の組は顔アイコンを作らない。"""
+    cut = json.load(open(CUT, encoding='utf-8')) if os.path.exists(CUT) else {}
+    d, o = dict(cut.get('default') or {}), dict(cut.get(key) or {})
+    out = dict(cfg)
+    if 'stand_max' in d or 'stand_max' in o:
+        out['stand_max'] = o.get('stand_max', d.get('stand_max'))
+    if 'face' in o and o['face'] is None:
+        out.pop('face', None)
+    elif d.get('face') or o.get('face'):
+        out['face'] = dict(d.get('face') or {}, **(o.get('face') or {}))
+    return out
+
+
 def run(key, cfg, marks, opts):
-    ims = [load(os.path.join(FB, '%s__%s.png' % (cfg['name'], e))) for e in EXPR]
+    ims = [load(art_webp.existing(os.path.join(FB, '%s__%s.png' % (cfg['name'], e)))) for e in EXPR]
     base = ims[0]
     mk, note = remeasure(key, marks[key], base)
     if note:
@@ -243,7 +302,20 @@ def run(key, cfg, marks, opts):
     cx = head_cx(base, nb[1], int(max(8, (mk['chin'] - nb[1]) * 0.8)))
     # 下の切れ目: 顎の位置が chin_frac になる高さ(normal の体のてっぺんから測る)
     bottom = int(round(nb[1] + (mk['chin'] - nb[1]) / cfg['chin_frac']))
-    al = [((0, 0), 1.0)] + [align(base, a, mk, cx, from_bottom=cfg.get('same_frame', False)) for a in ims[1:]]
+    al = al0 = [((0, 0), 1.0)] + [align(base, a, mk, cx, from_bottom=cfg.get('same_frame', False)) for a in ims[1:]]
+    if cfg.get('match_scale'):
+        # 表情ごとに全身画の大きさが違う組(えるびん・2026-11-23 r1119-153 社長「表情ごとに顔の位置と大きさがそろう」)。
+        #   いちばん小さい表情の大きさへ、ほかを縮めてそろえる(引き伸ばさない・r1115-143)。縮めたら重ね合わせを測り直す
+        T = min([1.0] + [k for _, k in al])
+        ims = [shrink(a, T / k) for a, (_, k) in zip(ims, al)]
+        base = ims[0]
+        mk = dict(mk, top=mk['top'] * T, eye=mk['eye'] * T, chin=mk['chin'] * T)
+        nb = bbox(base)
+        f = mk['chin'] - mk['eye']
+        cx = head_cx(base, nb[1], int(max(8, (mk['chin'] - nb[1]) * 0.8)))
+        bottom = int(round(nb[1] + (mk['chin'] - nb[1]) / cfg['chin_frac']))
+        al = [((0, 0), 1.0)] + [align(base, a, mk, cx) for a in ims[1:]]
+        print('   大きさをそろえた: normal×%.3f %s' % (T, ' '.join('%s×%.3f' % (e[:2], T / k) for e, (_, k) in zip(EXPR[1:], al0[1:]))))
     ds = [d for d, _ in al]
     big = [(e, k) for e, (_, k) in zip(EXPR, al) if abs(k - 1) > 0.04]
     # 枠: 8表情ぶんの不透明な画素(切れ目より上)が上・左・右の端に触れない所まで。余白 g
@@ -262,19 +334,32 @@ def run(key, cfg, marks, opts):
     outs = []
     for e, a, d in zip(EXPR, ims, ds):
         c = place(a, frame, d)
+        if cfg.get('stand_max') and max(c.size) > cfg['stand_max']:
+            # 場面の大きさに合う細かさへ縮める(引き伸ばさない・r1119-153 社長「重くしすぎない」)
+            c = Image.fromarray(shrink(np.asarray(c), cfg['stand_max'] / float(max(c.size))))
         outs.append(c)
-        tot += save_png(c, os.path.join(ROOT, 'monster-hero/images/assistant', cfg['stand'], '%s_%s.png' % (cfg['prefix'], e)))
+        if not opts.get('face_only'):
+            tot += save_png(c, os.path.join(ROOT, 'monster-hero/images/assistant', cfg['stand'], '%s_%s.png' % (cfg['prefix'], e)))
     # 顔の表(見えている体の上を0・下を1)。normal の絵で測る
     vb = [bbox(np.asarray(c)) for c in outs]
     by0, by1 = vb[0][1], vb[0][3]
     vh = by1 - by0
-    fy = lambda y: round(float((y - frame[1] - by0) / vh), 4)
-    row = dict(top=fy(mk['top']), eye=fy(mk['eye']), chin=fy(mk['chin']), m=round(float(f / vh / (0.82 * 0.1639)), 3))
+    # 立ち絵を stand_max へ縮めたときは、点(全身画の座標)も同じ割合で縮める(2026-11-24 r1119-153 追記4: 縮めた組だけ目・顎が下へずれていた)
+    k = outs[0].size[0] / float(frame[2] - frame[0])
+    fy = lambda y: round(float(((y - frame[1]) * k - by0) / vh), 4)
+    row = dict(top=fy(mk['top']), eye=fy(mk['eye']), chin=fy(mk['chin']), m=round(float(f * k / vh / (0.82 * 0.1639)), 3))
+    # 顔の横の真ん中(見えている体の左を0・右を1)。モードえらびの枠が顔で寄せるのに使う(r1119-153 追記4・life-stand-face-cx.py と同じ測り方)
+    _np = art_webp.existing(os.path.join(ROOT, 'monster-hero/images/assistant', cfg['stand'], '%s_normal.png' % cfg['prefix']))
+    if os.path.exists(_np):
+        import importlib.util
+        _sp = importlib.util.spec_from_file_location('life_stand_face_cx', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'life-stand-face-cx.py'))
+        _mod = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_mod)
+        row['cx'] = _mod.face_cx(_np, row['eye'])
     if cfg.get('above'):
         row['above'] = cfg['above']
     # 顔のずれ: 場面は見えている体の範囲で置くので、表情ごとに範囲が違うと顔が動く。顔の長さ(目から顎)の何割かで出す
     worst = (0.0, '')
-    for e, (l, t, r, b) in zip(EXPR, [vb[0]] * len(vb) if cfg.get('same_frame') else vb):
+    for e, (l, t, r, b) in zip(EXPR, [vb[0]] * len(vb) if (cfg.get('same_frame') or cfg.get('scene_same_frame')) else vb):
         ey = ((mk['eye'] - frame[1]) - t) / float(b - t) - row['eye']
         exn = ((l + r) / 2.0 - (vb[0][0] + vb[0][2]) / 2.0) / float(b - t) * vh
         dv = max(abs(ey * vh), abs(exn)) / f
@@ -286,31 +371,90 @@ def run(key, cfg, marks, opts):
     if worst[0] > 0.1:
         print('   注意: %s は場面で顔が 顔の長さの%d%% ずれる(見えている体の範囲が normal と違う)' % (worst[1], round(worst[0] * 100)))
     print('   顔の表(%s): %s: %s' % (cfg['stand'], key.split(':')[0], row))
+    if not opts.get('face_only'):
+        write_made(key, cfg)
     if opts['write']:
         ok = write_face_row(cfg['stand'], key.split(':')[0], row)
         print('   → 56-assistant-life-house.jsx に%s' % ('書いた' if ok else '書けなかった(手で足す)'))
     if opts['marks']:
         print('   確かめ絵: %s' % marks_image(key, base, mk, frame))
-    if cfg.get('face'):
+    # --stand-only … 立ち絵だけ書く(顔アイコンは書かない。2026-11-28 r1126-095: きゅうこの冬服の顔は #7943 で直した物を残す)
+    if cfg.get('face') and not opts.get('stand_only'):
         fc = cfg['face']
-        side = int(round(f * fc['side']))
-        cy = mk['eye'] + 0.35 * f  # 目と鼻のあいだ
-        fx0, fy0 = int(round(cx - side / 2.0)), int(round(cy - side * (0.5 + fc['down'])))
+        if fc.get('head'):
+            # 頭で決める(2026-11-23 r1119-153): 一辺 = 頭のてっぺんから顎までの head 倍。上は てっぺんより up だけ上。
+            #   横は、目の高さで いちばん長くつながった不透明な所(頭)の真ん中(目の大きい絵柄・上げた腕・羽に引かれない)
+            hh = mk['chin'] - mk['top']
+            side = int(round(hh * fc['head']))
+            row = base[int(round(mk['eye'])), :, 3] > ALPHA
+            best, run0 = (0, 0, 0), None
+            for x in range(len(row) + 1):
+                on = x < len(row) and row[x]
+                if on and run0 is None:
+                    run0 = x
+                if not on and run0 is not None:
+                    if x - run0 > best[0]:
+                        best = (x - run0, run0, x)
+                    run0 = None
+            hx = (best[1] + best[2]) / 2.0 if best[0] else cx
+            fx0, fy0 = int(round(hx - side / 2.0 + side * fc.get('dx', 0))), int(round(mk['top'] - hh * fc.get('up', 0.12) + side * fc.get('dy', 0)))
+        else:
+            side = int(round(f * fc['side']))
+            cy = mk['eye'] + 0.35 * f  # 目と鼻のあいだ
+            fx0, fy0 = int(round(cx - side / 2.0)), int(round(cy - side * (0.5 + fc['down'])))
         ft = 0
+
+        def ebox(e):
+            # 表情ごとの上書き(2026-11-25 r1125-040 社長「根本的にずれとサイズ感が悪い」: 表情ごとに全身画の大きさ・ポーズが違う)。
+            #   face.expr.<表情> = {zoom: 一辺を何倍に(大きいほど引く), dx, dy: 一辺の何割ずらす(+は右・下)}。真ん中を基準に変える
+            o = (fc.get('expr') or {}).get(e) or {}
+            sd2 = int(round(side * o.get('zoom', 1.0)))
+            mx = fx0 + side / 2.0 + side * o.get('dx', 0)
+            my = fy0 + side / 2.0 + side * o.get('dy', 0)
+            x0, y0 = int(round(mx - sd2 / 2.0)), int(round(my - sd2 / 2.0))
+            return (x0, y0, x0 + sd2, y0 + sd2), sd2
+
         for e, a, d in zip(EXPR, ims, ds):
-            ft += save_png(place(a, (fx0, fy0, fx0 + side, fy0 + side), d), os.path.join(ROOT, 'monster-hero/images/assistant/face', '%s_%s.PNG' % (cfg['prefix'], e)))
+            box, sd2 = ebox(e)
+            fim = place(a, box, d)
+            if fc.get('px') and sd2 > fc['px']:
+                # 吹き出しの顔は 48〜72px で出る。重くしないよう px へ縮める(引き伸ばしはしない・r1119-153 社長「場面の大きさに合う解像度で」)
+                fim = Image.fromarray(shrink(np.asarray(fim), fc['px'] / float(sd2)))
+            # 服の顔は images/assistant/<服>/face/(assistantCostumeImage と同じ置き場)
+            fdir = '%s/face' % key.split(':')[1] if ':' in key else 'face'
+            ft += save_png(fim, os.path.join(ROOT, 'monster-hero/images/assistant', fdir, '%s_%s.PNG' % (cfg['prefix'], e)))
         print('   顔アイコン: 一辺 %d 計%dKB' % (side, ft))
+        if cfg.get('sleep'):
+            # 寝顔の全身画(<名前>__sleep.png。ききのツインテール・みゅあのサンタ)があれば、ふつう(normal)と同じ枠で寝顔の顔アイコンを切る。
+            #   寝顔は normal と同じ立ち姿なので、normal と同じ倍率(match_scale のときは T)で縮め、重ね合わせは normal に合わせる
+            sp = art_webp.existing(os.path.join(FB, '%s__sleep.png' % cfg['name']))
+            if os.path.exists(sp):
+                sa = load(sp)
+                # 寝顔の絵は大きさが normal と違うことがある(ききのサンタは頭が約1割大きい)。ほかの表情と同じく、normal(縮めたあと)に
+                #   重ねたときの倍率を測って縮める。引き伸ばしはしない(r1115-143)
+                k = align(ims[0], sa, mk, cx)[1]
+                if k > 1.0001:
+                    sa = shrink(sa, 1.0 / k)
+                sd = align(ims[0], sa, mk, cx)[0]
+                box, sd2 = ebox('sleep')
+                fim = place(sa, box, sd)
+                if fc.get('px') and sd2 > fc['px']:
+                    fim = Image.fromarray(shrink(np.asarray(fim), fc['px'] / float(sd2)))
+                fdir = '%s/face' % key.split(':')[1] if ':' in key else 'face'
+                save_png(fim, os.path.join(ROOT, 'monster-hero/images/assistant', fdir, '%s_sleep.PNG' % cfg['prefix']))
+                print('   寝顔の顔アイコン: %s/%s_sleep.PNG(重ね位置 %+d%+d)' % (fdir, cfg['prefix'], sd[0], sd[1]))
 
 
 if __name__ == '__main__':
     only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
-    opts = dict(write='--write' in sys.argv, marks='--marks' in sys.argv)
+    # --face-only … 顔アイコンだけ書く(立ち絵・life-stand-made.json は書かない。2026-11-25 r1125-023: 顔の位置合わせで立ち絵を動かさない)
+    opts = dict(write='--write' in sys.argv, marks='--marks' in sys.argv, face_only='--face-only' in sys.argv, stand_only='--stand-only' in sys.argv)
     marks = json.load(open(MARKS, encoding='utf-8'))
     before = json.dumps(marks, sort_keys=True)
     for k, c in HEADS.items():
         if (only and k != only) or (not only and c.get('hold')):
             continue
-        run(k, c, marks, opts)
+        run(k, with_cut(k, c), marks, opts)
     if json.dumps(marks, sort_keys=True) != before:
         with open(MARKS, 'w', encoding='utf-8') as fp:
             fp.write('{\n' + ',\n'.join('  %s: %s' % (json.dumps(k, ensure_ascii=False), json.dumps(v, ensure_ascii=False)) for k, v in marks.items()) + '\n}\n')

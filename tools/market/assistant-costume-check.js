@@ -28,6 +28,12 @@ const purchase = read('monster-hero/src/parts/11-masu-progression.jsx');
 const saveSpec = read('docs/spec/SAVE_DATA.md');
 
 let failed = 0;
+// 重い絵は WebP の服あり(2026-11-28 r1126-095)。ゲームと同じ決まり(data/assistants.js の ASSISTANT_WEBP_ART_RE)で配信の道筋へ直してから確かめる
+// 配信の道筋(WebP にした絵は .webp・r1126-095 / r1126-119 追記1)。ゲームと同じ assistantArtFile をそのまま動かす
+const servedArt = (() => {
+  const lines = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8').split('\n').filter(l => /^const (ASSISTANT_WEBP_ART_RE|assistantArtFile) /.test(l));
+  return new Function(`${lines.join('\n')}\nreturn assistantArtFile;`)();
+})();
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 
 // 着替えの定義(画像の定数に頼らない範囲)を取り出して動かす
@@ -88,13 +94,79 @@ for (const [id, prefix] of [['mua', 'myua'], ['kiki', 'kiki'], ['momosuke', 'mom
   if (!dir) { missingArt.push(`${id}: imageDir`); continue; }
   if (!fs.existsSync(path.join(ROOT, 'monster-hero', costume.icon))) missingArt.push(costume.icon);
   for (const e of EXPRESSIONS) for (const sub of ['', 'face/']) {
-    const rel = `${dir}/${sub}${prefix}_${e}.PNG`;
+    const rel = servedArt(`${dir}/${sub}${prefix}_${e}.PNG`);
     if (!fs.existsSync(path.join(ROOT, 'monster-hero', rel))) missingArt.push(rel);
   }
 }
 check('ハロウィンの衣装の絵(立ち絵と顔アイコン・8表情ぶん)が全部ある', missingArt.length === 0, missingArt.slice(0, 4).join(' / '));
 check('ビートP交換所に3着が並び、いま売れるかは見るたびに数え直す(available)',
   /get available\(\)/.test(rhythmEvent) && /assistantCostumeEverSellsIn\(costume, 'beatPoint'\)/.test(rhythmEvent));
+
+// みゅあのサンタ(2026-11-25 クリスマスイベント r1119-172・ハロウィンと同じ売り方)
+const XS = '2026-11-28T10:00:00+09:00', XE = '2026-12-31T04:00:00+09:00';
+const santaOf = (x) => x.releasedAssistantCostumes().filter(c => c.id === 'mua_santa_2026');
+const kikiSantaOf = (x) => x.releasedAssistantCostumes().filter(c => c.id === 'kiki_santa_2026');
+const xBefore = load('', jst(XS) - 1), xDuring = load('', jst(XS)), xLast = load('', jst(XE) - 1), xAfter = load('', jst(XE));
+check('サンタ: 開始(11/28 10:00)の前は見えず、開始の時刻から見える', santaOf(xBefore).length === 0 && santaOf(xDuring).length === 1);
+check('ももすけのサンタ: 開始の前は見えず、開始から見える・期間中はビートP1000・終わりからダイヤ100000',
+  xBefore.releasedAssistantCostumes().every(c => c.id !== 'momosuke_santa_2026') && xDuring.releasedAssistantCostumes().some(c => c.id === 'momosuke_santa_2026')
+  && xDuring.assistantCostumeSaleIn(xDuring.assistantCostumeById('momosuke_santa_2026'), 'beatPoint')?.cost === 1000
+  && xAfter.assistantCostumeSaleIn(xAfter.assistantCostumeById('momosuke_santa_2026'), 'diamond')?.cost === 100000);
+check('ソラシドの探偵の衣装: 開始の前は見えず、開始から見える・期間中はビートP1000・終わりからダイヤ100000',
+  xBefore.releasedAssistantCostumes().every(c => c.id !== 'sorashido_santa_2026') && xDuring.releasedAssistantCostumes().some(c => c.id === 'sorashido_santa_2026')
+  && xDuring.assistantCostumeSaleIn(xDuring.assistantCostumeById('sorashido_santa_2026'), 'beatPoint')?.cost === 1000
+  && xAfter.assistantCostumeSaleIn(xAfter.assistantCostumeById('sorashido_santa_2026'), 'diamond')?.cost === 100000);
+check('あつの探偵の衣装: 開始の前は見えず、開始から見える・期間中はビートP1000・終わりからダイヤ100000',
+  xBefore.releasedAssistantCostumes().every(c => c.id !== 'atsu_santa_2026') && xDuring.releasedAssistantCostumes().some(c => c.id === 'atsu_santa_2026')
+  && xDuring.assistantCostumeSaleIn(xDuring.assistantCostumeById('atsu_santa_2026'), 'beatPoint')?.cost === 1000
+  && xAfter.assistantCostumeSaleIn(xAfter.assistantCostumeById('atsu_santa_2026'), 'diamond')?.cost === 100000);
+check('えるびんのサンタ: 開始の前は見えず、開始から見える・期間中はビートP1000・終わりからダイヤ100000',
+  xBefore.releasedAssistantCostumes().every(c => c.id !== 'erubin_santa_2026') && xDuring.releasedAssistantCostumes().some(c => c.id === 'erubin_santa_2026')
+  && xDuring.assistantCostumeSaleIn(xDuring.assistantCostumeById('erubin_santa_2026'), 'beatPoint')?.cost === 1000
+  && xAfter.assistantCostumeSaleIn(xAfter.assistantCostumeById('erubin_santa_2026'), 'diamond')?.cost === 100000);
+check('きゅうこのサンタ: 開始の前は見えず、開始から見える・期間中はビートP1000・終わりからダイヤ100000',
+  xBefore.releasedAssistantCostumes().every(c => c.id !== 'kyuko_santa_2026') && xDuring.releasedAssistantCostumes().some(c => c.id === 'kyuko_santa_2026')
+  && xDuring.assistantCostumeSaleIn(xDuring.assistantCostumeById('kyuko_santa_2026'), 'beatPoint')?.cost === 1000
+  && xAfter.assistantCostumeSaleIn(xAfter.assistantCostumeById('kyuko_santa_2026'), 'diamond')?.cost === 100000);
+check('ドラのサンタ: 開始の前は見えず、開始から見える・期間中はビートP1000・終わりからダイヤ100000',
+  xBefore.releasedAssistantCostumes().every(c => c.id !== 'dra_santa_2026') && xDuring.releasedAssistantCostumes().some(c => c.id === 'dra_santa_2026')
+  && xDuring.assistantCostumeSaleIn(xDuring.assistantCostumeById('dra_santa_2026'), 'beatPoint')?.cost === 1000
+  && xAfter.assistantCostumeSaleIn(xAfter.assistantCostumeById('dra_santa_2026'), 'diamond')?.cost === 100000);
+{
+  // ドラは顔だけ(立ち絵・全身画は無い)。顔の絵と顔アイコンが8表情+寝顔そろっていること
+  const miss = [];
+  for (const e of [...EXPRESSIONS, 'sleep']) for (const sub of ['', 'face/']) {
+    const rel = servedArt(`images/assistant/santa/${sub}dra_${e}.PNG`);
+    if (!fs.existsSync(path.join(ROOT, 'monster-hero', rel))) miss.push(rel);
+  }
+  check('ドラのサンタ: 顔の絵と顔アイコン(8表情+寝顔)が全部ある', miss.length === 0, miss.slice(0, 4).join(' / '));
+}
+check('ききのサンタ: 開始の前は見えず、開始から見える・期間中はビートP1000・終わりからダイヤ100000',
+  kikiSantaOf(xBefore).length === 0 && kikiSantaOf(xDuring).length === 1
+  && xDuring.assistantCostumeSaleIn(xDuring.assistantCostumeById('kiki_santa_2026'), 'beatPoint')?.cost === 1000
+  && xAfter.assistantCostumeSaleIn(xAfter.assistantCostumeById('kiki_santa_2026'), 'diamond')?.cost === 100000);
+check('サンタ: 期間中はビートP交換所の1000Pだけ・終わりの直前もビートP',
+  xDuring.assistantCostumeSaleIn(xDuring.assistantCostumeById('mua_santa_2026'), 'beatPoint')?.cost === 1000 && !xDuring.assistantCostumeSaleIn(xDuring.assistantCostumeById('mua_santa_2026'), 'diamond')
+  && xLast.assistantCostumeSaleIn(xLast.assistantCostumeById('mua_santa_2026'), 'beatPoint')?.cost === 1000);
+check('サンタ: 終わり(12/31 4:00)からはダイヤショップの100000ダイヤ', !xAfter.assistantCostumeSaleIn(xAfter.assistantCostumeById('mua_santa_2026'), 'beatPoint') && xAfter.assistantCostumeSaleIn(xAfter.assistantCostumeById('mua_santa_2026'), 'diamond')?.cost === 100000);
+check('サンタ: 期間が breeder.js と公開フラグ(17-release…jsx の XMAS_COSTUME_START_AT)で同じ',
+  block.includes(`ASSISTANT_COSTUME_XMAS_START_AT = '${XS}'`) && block.includes(`ASSISTANT_COSTUME_XMAS_END_AT = '${XE}'`)
+  && read('monster-hero/src/parts/17-release-changelog-login-missions.jsx').includes(`XMAS_COSTUME_START_AT = '${XS}'`));
+{
+  const miss = [];
+  for (const [cid, pre, fb] of [['mua_santa_2026', 'myua', 'mua_santa'], ['kiki_santa_2026', 'kiki', 'kiki_santa'], ['momosuke_santa_2026', 'momosuke', 'momosuke_santa'], ['sorashido_santa_2026', 'sorashido', 'sorashido_santa'], ['atsu_santa_2026', 'atsu', 'atsu_santa'], ['erubin_santa_2026', 'erubin', 'erubin_santa'], ['kyuko_santa_2026', 'kyuko', 'kyuko_santa']]) {
+  const c = xDuring.assistantCostumeById(cid);
+  if (!c || !fs.existsSync(path.join(ROOT, 'monster-hero', String(c.icon).split('?')[0]))) miss.push(cid + ' icon');
+  for (const e of [...EXPRESSIONS, 'sleep']) for (const sub of ['', 'face/']) {
+    const rel = servedArt(`images/assistant/santa/${sub}${pre}_${e}.PNG`);
+    if (!fs.existsSync(path.join(ROOT, 'monster-hero', rel))) miss.push(rel);
+  }
+  for (const e of EXPRESSIONS) {
+    for (const rel of [`images/assistant/stand-santa/${pre}_${e}.png`, `images/assistant/fullbody/${fb}__${e}.png`].map(servedArt)) if (!fs.existsSync(path.join(ROOT, 'monster-hero', rel))) miss.push(rel);
+  }
+  }
+  check('クリスマスの衣装(みゅあ・きき・ももすけ・ソラシド・あつ・えるびん・きゅうこ): 絵(バスト・顔アイコン・寝顔・立ち絵・全身画)が全部ある', miss.length === 0, miss.slice(0, 4).join(' / '));
+}
 
 // ② 売り値
 const t = load(FAKE);

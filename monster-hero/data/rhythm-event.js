@@ -412,6 +412,21 @@ const RHYTHM_EVENT_POINT_CAMPAIGNS = Object.freeze([
     targetBoost: FLOWER3_TARGET_POINT_BOOST,
     banner: Object.freeze({ emoji: '🌸', title: FLOWER3_EVENT_TITLE, title2: FLOWER3_EVENT_SUBTITLE, sub: '開催中 〜11/29 23:59' }),
   })] : []),
+  // クリスマスイベント(イベント本体は 2026-11-28 10:00〜12-31 3:59・ビートの5倍は 11-30 0:00〜12-31 3:59)。台帳 r1119-172 追記(期間中のボーナス)・追跡 r1125-044。
+  // 社長「本オープン記念・パンドライベントと同じ形」= 周回5倍(どの曲でも)・ビートP5倍。ランキングのイベントを足したときは、ビートPはそちらの計算が先に効く(重ねがけしない)。
+  // 開幕は 11/28 10:00 に早めたが(台帳 r1126-063)、5倍は咲かせて！ハナウタ・ノートが終わる 11/30 0:00 から(社長「重複無し」)。
+  // 名前・帯の題はイベントの正式な名前が決まったら直す(id は既読の記録にも使うので変えない)。開始の前は数えないので外に出ない
+  Object.freeze({
+    id: 'xmas_2026',
+    name: 'クリスマスイベント',
+    startAt: '2026-11-30T00:00:00+09:00',
+    endAt: '2026-12-31T04:00:00+09:00',
+    displayEndAt: '2026-12-31T03:59:00+09:00',
+    boost: 5,
+    loopScale: 10,
+    loopBoost: 5,
+    banner: Object.freeze({ emoji: '🎄', title: 'クリスマスイベント', sub: '開催中 〜12/31 3:59' }),
+  }),
 ]);
 // ハロウィン・ナイトのストーリー(2026-10-03・ユーザー指示「開始と終了にストーリーイベントあり(長め)、
 // 週ごとに更新の5部構成」)。時刻で出すのは第1部(開幕)だけ。第2部以降は、ジャックのストーリーとしてレイドの進み具合で開く(assistants.js)。
@@ -440,17 +455,17 @@ const PANDORA_WINGS_STORIES = Object.freeze([
   Object.freeze({ id: 'pandora_wings_2026_ep7', part: 7, at: '2026-11-08T04:00:00+09:00' }),
   Object.freeze({ id: 'pandora_wings_2026_ep8', part: 8, at: '2026-11-09T04:00:00+09:00' }),
 ]);
-// 花の女3人のイベントのお話(パンドラと同じ形: 第1話は開幕・第2〜7話は毎朝4:00・第8話は閉幕)。
+// 花の女3人のイベントのお話(パンドラと同じ形: 第1話は開幕・第2〜7話は各日の4:00(ゲームの日付変更線)・第8話は閉幕)。
 //   id は assistants.js の EVENT_REPLAYS の id と同じ。あとから変えない。本文は社長の「この文で」をもらった話から EVENT_REPLAYS へ入れる
 //   (入っていない話は流れない)
 const FLOWER3_STORIES = Object.freeze([
   Object.freeze({ id: 'flower3_2026_ep1', part: 1, at: FLOWER3_START_AT }),
-  Object.freeze({ id: 'flower3_2026_ep2', part: 2, at: '2026-11-24T10:00:00+09:00' }),
-  Object.freeze({ id: 'flower3_2026_ep3', part: 3, at: '2026-11-25T10:00:00+09:00' }),
-  Object.freeze({ id: 'flower3_2026_ep4', part: 4, at: '2026-11-26T10:00:00+09:00' }),
-  Object.freeze({ id: 'flower3_2026_ep5', part: 5, at: '2026-11-27T10:00:00+09:00' }),
-  Object.freeze({ id: 'flower3_2026_ep6', part: 6, at: '2026-11-28T10:00:00+09:00' }),
-  Object.freeze({ id: 'flower3_2026_ep7', part: 7, at: '2026-11-29T10:00:00+09:00' }),
+  Object.freeze({ id: 'flower3_2026_ep2', part: 2, at: '2026-11-24T04:00:00+09:00' }),
+  Object.freeze({ id: 'flower3_2026_ep3', part: 3, at: '2026-11-25T04:00:00+09:00' }),
+  Object.freeze({ id: 'flower3_2026_ep4', part: 4, at: '2026-11-26T04:00:00+09:00' }),
+  Object.freeze({ id: 'flower3_2026_ep5', part: 5, at: '2026-11-27T04:00:00+09:00' }),
+  Object.freeze({ id: 'flower3_2026_ep6', part: 6, at: '2026-11-28T04:00:00+09:00' }),
+  Object.freeze({ id: 'flower3_2026_ep7', part: 7, at: '2026-11-29T04:00:00+09:00' }),
   Object.freeze({ id: 'flower3_2026_ep8', part: 8, at: FLOWER3_END_AT }),
 ]);
 // 本文が回想の一覧に入っているお話か(静的なデータ。時刻ではない)
@@ -728,7 +743,14 @@ const RHYTHM_EVENT_POINT_SHOP_ICON_OFFERS = Object.freeze(
     ? HALLOWEEN_ICON_SETS.map(set => Object.freeze({ id:`icon_${set.groupId}`, name:`${set.name}のアイコン`, kind:'icon', groupId:set.groupId, assistantId:set.assistantId,
         memberIds:set.memberIds, grantAmount:1, unit:'セット', cost:1000,
         get available() { return halloweenIconSale() === 'beatPoint'; } }))
+    : []).concat(
+  // クリスマスのサンタ服の助手の顔アイコン(2026-11-28・台帳 r1126-096)。ハロウィンと同じ形で、売る期間は data/breeder.js の xmasIconSale が決める
+  (typeof XMAS_ICON_SETS !== 'undefined' && typeof xmasIconSale === 'function')
+    ? XMAS_ICON_SETS.map(set => Object.freeze({ id:`icon_${set.groupId}`, name:`${set.name}のアイコン`, kind:'icon', groupId:set.groupId, assistantId:set.assistantId,
+        memberIds:set.memberIds, grantAmount:1, unit:'セット', cost:1000,
+        get available() { return xmasIconSale() === 'beatPoint'; } }))
     : []);
+Object.freeze(RHYTHM_EVENT_POINT_SHOP_ICON_OFFERS);
 // 近日公開予定の商品(交換ボタンは出さず「先行公開予定」と出す)。いまは無い。
 // 次に新しいモンスターを先に予告するときは、ここへ available:false で並べ、本体が入ったら上の一覧へ移す
 const RHYTHM_EVENT_POINT_SHOP_COMING_SOON = Object.freeze([]);

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>遺された影 止め絵</title>
+<style>
+:root{--ink:#e2d9c4;--dim:#a59c87;--mute:#6b6150;--red:#a3161f;--red2:#6d0b12;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden;background:#050304;color:var(--ink);font-family:"Noto Serif CJK JP","Noto Serif JP",serif}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(80% 45% at 50% 12%,rgba(90,30,20,.22),transparent 70%),radial-gradient(120% 80% at 50% 30%,#17110d,#050304 72%)}
+.bar{flex:none;padding:14px 12px 6px;background:linear-gradient(#0b0807 82%,rgba(11,8,7,0))}
+.row{display:flex;align-items:center;gap:8px}
+.back{flex:none;display:flex;align-items:center;gap:3px;height:44px;padding:0 12px 0 8px;border-radius:8px;background:rgba(6,4,4,.85);box-shadow:0 0 0 1px rgba(163,22,31,.8);font-size:14px;font-weight:800}
+.back b{font-size:21px;margin-top:-2px}
+.ttl{flex:1;text-align:center;font-size:22px;font-weight:900;letter-spacing:.2em;text-shadow:0 0 1px rgba(163,22,31,.85),0 2px 6px rgba(109,11,18,.8)}
+.cnt{flex:none;font-size:12px;color:var(--dim);min-width:52px;text-align:right}
+.cnt b{color:#e05a5a;font-size:16px}
+.sub{margin-top:6px;display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.1em;color:var(--dim)}
+.sub .ln{flex:1;height:1px;background:linear-gradient(90deg,#a3161f,transparent)}
+.tabs{display:flex;gap:6px;margin-top:8px}
+.tabs span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:6px 0;border-radius:6px;background:rgba(20,14,12,.9);box-shadow:0 0 0 1px rgba(165,156,135,.25);color:var(--dim)}
+.tabs span.on{color:var(--ink);box-shadow:0 0 0 1px rgba(163,22,31,.9);background:rgba(60,10,14,.55)}
+.body{flex:1;min-height:0;overflow:hidden;padding:4px 14px 14px}
+/* 写真(死の場面) */
+.ph{position:relative;overflow:hidden;background:#0a0808}
+.ph .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(.7) brightness(.78) contrast(1.05) saturate(.6)}
+.ph .cold{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,22,44,.5),rgba(10,14,28,.15) 50%,rgba(60,6,10,.25)),radial-gradient(60% 34% at 50% 82%,rgba(200,205,220,.38),rgba(200,205,220,0) 70%)}
+.ph .pool{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#7d0a12 0%,#5c070d 45%,rgba(58,5,8,.85) 70%,rgba(58,5,8,0) 100%);filter:blur(.6px)}
+.ph .pool.snow{background:radial-gradient(closest-side,#8a0f17 0%,rgba(122,12,20,.8) 40%,rgba(90,8,14,.35) 70%,rgba(90,8,14,0) 100%)}
+.ph .who{position:absolute;left:50%;filter:brightness(0) drop-shadow(0 0 1px rgba(0,0,0,.9));transform-origin:center}
+.ph .vig{position:absolute;inset:0;box-shadow:inset 0 0 26px 8px rgba(0,0,0,.85)}
+.ph .lostitem{position:absolute;left:50%;transform:translateX(-50%)}
+.ph .drag{position:absolute;height:2px;background:linear-gradient(90deg,rgba(110,10,16,0),rgba(110,10,16,.75),rgba(110,10,16,0));border-radius:2px}
+/* 伏せた札 */
+.lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:repeating-linear-gradient(135deg,#0e0b0a 0 6px,#120e0c 6px 12px)}
+.lock .q{font-size:30px;font-weight:900;color:#3a302a;text-shadow:0 1px 0 rgba(0,0,0,.8)}
+.lock .h{font-size:10px;color:var(--mute);letter-spacing:.08em}
+/* 案A: 調書のカード */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px}
+.card{position:relative;background:#d9cfb6;color:#2a211b;padding:6px 6px 7px;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.7);transform:rotate(var(--r,0deg))}
+.card.off{background:#2a231e;color:var(--mute)}
+.card .ph{height:80px;border:1px solid rgba(0,0,0,.6)}
+.card .no{position:absolute;top:2px;right:4px;z-index:3;font-size:9px;font-weight:900;color:#e2d9c4;background:rgba(0,0,0,.6);padding:1px 4px;border-radius:2px}
+.card .nm{margin-top:5px;font-size:13px;font-weight:900;display:flex;align-items:center;gap:4px}
+.card .nm i{display:inline-block;width:13px;height:13px;position:relative}
+.card .nm i::before,.card .nm i::after{content:"";position:absolute;left:6px;top:-1px;width:2.5px;height:15px;background:#8e0d16;border-radius:1px}
+.card .nm i::before{transform:rotate(45deg)}.card .nm i::after{transform:rotate(-45deg)}
+.card .pl{font-size:10.5px;color:#5a4a3c;margin-top:1px;line-height:1.3}
+.card.off .pl{color:var(--mute)}
+.card .tape{position:absolute;top:-5px;left:50%;width:46px;height:12px;margin-left:-23px;background:rgba(220,210,180,.45);transform:rotate(-3deg)}
+.card .kd{position:absolute;left:6px;bottom:7px;width:6px;height:6px;border-radius:50%;background:var(--k)}
+/* 案A 詳細 */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.72)}
+.sheet{position:absolute;left:14px;right:14px;top:92px;background:#d9cfb6;color:#2a211b;border-radius:3px;padding:12px 12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.9)}
+.sheet .hd{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #2a211b;padding-bottom:4px}
+.sheet .hd b{font-size:17px;letter-spacing:.3em}
+.sheet .hd span{font-size:11px;font-weight:800}
+.sheet .ph{height:200px;margin-top:10px;border:1px solid #000}
+.tbl{margin-top:10px;width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{width:74px;text-align:left;vertical-align:top;font-size:11px;color:#5a4a3c;padding:5px 0;border-bottom:1px dashed rgba(42,33,27,.35)}
+.tbl td{padding:5px 0;line-height:1.5;border-bottom:1px dashed rgba(42,33,27,.35);font-weight:700}
+.stamp{position:absolute;right:16px;top:250px;width:76px;height:76px;border:3px solid rgba(142,13,22,.85);border-radius:50%;color:rgba(142,13,22,.9);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;letter-spacing:.1em;transform:rotate(-14deg);text-align:center;line-height:1.1}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;text-align:center;padding:10px 0;border-radius:6px;font-size:13px;font-weight:900;background:#1a1311;color:var(--ink);box-shadow:0 0 0 1px rgba(163,22,31,.8)}
+.btn.lt{background:transparent;color:#2a211b;box-shadow:0 0 0 1px rgba(42,33,27,.6)}
+/* 案B: 人ごとの黒い頁 */
+.prow{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(109,11,18,.45)}
+.face{flex:none;width:46px;text-align:center}
+.face .c{width:42px;height:42px;margin:0 auto;border-radius:50%;overflow:hidden;background:#1a1412;box-shadow:0 0 0 1px rgba(165,156,135,.4);position:relative}
+.face .c img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.55)}
+.face .c::before,.face .c::after{content:"";position:absolute;left:19px;top:3px;width:4px;height:36px;background:#8e0d16;border-radius:2px;opacity:.9}
+.face .c::before{transform:rotate(45deg)}.face .c::after{transform:rotate(-45deg)}
+.face .n{font-size:10.5px;font-weight:900;margin-top:3px;white-space:nowrap}
+.face .k{font-size:9.5px;color:var(--dim)}
+.strip{flex:1;display:flex;gap:5px;overflow:hidden}
+.mini{position:relative;flex:none;width:62px;height:62px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(165,156,135,.3)}
+.mini.new::after{content:"新";position:absolute;top:2px;left:2px;z-index:4;font-size:9px;font-weight:900;background:#a3161f;color:#fff;padding:0 3px;border-radius:2px}
+.secH{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:12px;font-weight:900;letter-spacing:.3em}
+.secH .ln{flex:1;height:1px;background:rgba(109,11,18,.55)}
+.secH .n{font-size:10.5px;letter-spacing:.06em;color:var(--dim)}
+/* 案B 詳細 */
+.page{position:absolute;inset:0;display:flex;flex-direction:column;background:#0b0807}
+.page .big{position:relative;height:420px}
+.page .big .ph{position:absolute;inset:0}
+.page .cap{position:absolute;left:14px;bottom:10px;z-index:4;font-size:11px;letter-spacing:.2em;color:var(--dim)}
+.paper{flex:1;margin:-14px 12px 0;position:relative;z-index:5;background:linear-gradient(#1a1411,#120d0b);border-radius:6px 6px 0 0;box-shadow:0 0 0 1px rgba(109,11,18,.7),0 -10px 24px rgba(0,0,0,.8);padding:14px 16px}
+.paper .t{display:flex;align-items:baseline;gap:8px}
+.paper .t b{font-size:24px;letter-spacing:.12em}
+.paper .t span{font-size:11px;color:var(--dim)}
+.paper .say{margin-top:10px;font-size:14.5px;line-height:1.9;color:#d8ceb8}
+.paper .meta{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:12px}
+.paper .meta dt{color:var(--mute);font-weight:800}
+.paper .meta dd{color:var(--ink);font-weight:700}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:var(--dim)}
+.pager .dots{display:flex;gap:5px}.pager .dots i{width:7px;height:7px;border-radius:50%;background:#3a2f26}.pager .dots i.on{background:#a3161f}
+.chip{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:9px;background:var(--k);color:#120d0b;margin-left:4px}
+/* 起動画面の目次 */
+.boot{position:absolute;inset:0;padding:40px 22px;background:radial-gradient(70% 40% at 50% 18%,rgba(120,20,24,.25),transparent 70%),#070505}
+.boot h1{text-align:center;font-size:30px;letter-spacing:.25em;margin-top:30px;text-shadow:0 0 10px rgba(163,22,31,.7)}
+.boot .s{text-align:center;font-size:12px;color:var(--dim);letter-spacing:.3em;margin-top:6px}
+.boot .press{text-align:center;font-size:11px;letter-spacing:.3em;color:var(--mute);margin:26px 0 10px}
+.mi{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;margin-bottom:9px;border-radius:8px;background:rgba(14,10,9,.92);box-shadow:0 0 0 1px rgba(165,156,135,.25);font-size:15px;font-weight:800}
+.mi .no{width:18px;color:var(--mute);font-size:12px}
+.mi .ld{flex:1;border-bottom:1px dotted rgba(165,156,135,.35);margin:0 4px}
+.mi .c{font-size:12px;color:var(--dim)}
+.mi.new{box-shadow:0 0 0 1.5px rgba(163,22,31,.95),0 0 14px rgba(163,22,31,.35)}
+.mi .sk{width:16px;height:16px;flex:none}
+.note{position:absolute;left:14px;right:14px;bottom:14px;font-family:sans-serif;font-size:11.5px;line-height:1.55;background:rgba(255,236,160,.95);color:#2a2200;border-radius:6px;padding:7px 9px}
+</style></head><body>
+<div id="root"></div>
+<script>
+const IMG='../../../../monster-hero/images/';
+const BG=k=>`${IMG}story-bg/xmas_${k}.jpg`;
+const ART={atsu:'assistant/santa/atsu_normal.webp',sorashido:'assistant/santa/sorashido_normal.webp',erubin:'assistant/santa/erubin_normal.webp',momosuke:'assistant/santa/momosuke_normal.webp',kiki:'assistant/santa/kiki_normal.webp',myua:'assistant/santa/myua_normal.webp',kuroba:'story-guests/kuroba_full.png',shirase:'story-guests/shirase_full.png',mochimaru:'monsters/mocchi.png',issa:'success/issa-hakase.png'};
+const FACE={atsu:'assistant/santa/face/atsu_normal.PNG',sorashido:'assistant/santa/face/sorashido_normal.PNG',kuroba:'story-guests/kuroba_face.png',shirase:'story-guests/shirase_face.png',mochimaru:'monster-icons/face/mocchi.png',erubin:'assistant/santa/face/erubin_normal.PNG',momosuke:'assistant/santa/face/momosuke_normal.PNG'};
+const K={main:'#b5a07a',forced:'#a3161f',accuse:'#c0722a',if:'#b04a8a',omake:'#5f8fb0',lost:'#555'};
+// 写真: who, bg, pose(lie/sit/slump/lost/none), snow
+function photo(o,h){
+  const W=o.w||170;
+  let s=`<div class="ph" style="height:${h}px"><div class="bg" style="background-image:url('${BG(o.bg)}')"></div><div class="cold"></div>`;
+  if(o.pose==='lost'){
+    s+=`<div class="drag" style="left:20%;width:60%;bottom:${h*0.2}px;transform:rotate(-4deg)"></div><div class="drag" style="left:26%;width:52%;bottom:${h*0.17}px;transform:rotate(-3deg)"></div>`;
+    s+=`<svg class="lostitem" style="bottom:${h*0.12}px;width:${W*0.22}px" viewBox="0 0 60 34"><path d="M6 28 C6 14 18 6 30 6 C42 6 54 14 54 28 Z" fill="#000"/><rect x="0" y="26" width="60" height="6" rx="3" fill="#000"/></svg>`;
+  } else if(o.pose!=='none'){
+    const pw=o.pool||0.62;
+    s+=`<div class="pool ${o.snow?'snow':''}" style="width:${W*pw}px;height:${h*0.2}px;bottom:${h*0.06}px;${o.px?`left:${o.px}%`:''}"></div>`;
+    if(o.pose==='sit'){
+      s+=`<img class="who" src="${IMG}${ART[o.who]}" style="height:${h*1.25}px;bottom:${-h*0.55}px;transform:translateX(-50%) rotate(-12deg)">`;
+    } else if(o.pose==='slump'){
+      s+=`<img class="who" src="${IMG}${ART[o.who]}" style="height:${h*1.6}px;bottom:${-h*1.05}px;transform:translateX(-30%) rotate(-70deg)">`;
+    } else {
+      const L=W*(o.len||0.7);
+      s+=`<img class="who" src="${IMG}${ART[o.who]}" style="height:${L}px;bottom:${h*0.1 - L/2 + L*0.13}px;transform:translateX(-50%) rotate(${o.rot||-90}deg)">`;
+    }
+  }
+  return s+`<div class="vig"></div></div>`;
+}
+const E=[
+ {no:1,who:'kuroba',nm:'黒羽',bg:'snowfield_cliff',pl:'裏口の外の雪原',snow:true,k:'main',r:'-1.5deg',len:.75},
+ {no:2,who:'shirase',nm:'白瀬',bg:'secret_passage',pl:'鏡の裏の通り道',pose:'sit',k:'main',r:'1deg'},
+ {no:3,who:'erubin',nm:'えるびん',bg:'guest_room',pl:'客室のベッドの上',k:'main',r:'1.2deg',len:.6},
+ {no:4,off:true,h:'第八章',k:'main',r:'-1deg'},
+ {no:5,who:'mochimaru',nm:'もちまる',bg:'backdoor',pl:'裏口の外の雪の上',snow:true,k:'main',r:'-.8deg',len:.5,rot:-80},
+ {no:6,who:'atsu',nm:'あつ',bg:'kitchen',pl:'夜の台所の裏口の前',k:'forced',r:'1.4deg',len:.72},
+ {no:7,off:true,h:'第五章',k:'forced',r:'-1.2deg'},
+ {no:8,who:'sorashido',nm:'ソラシド',bg:'stairs_candle',pl:'裏の階段の下',k:'forced',r:'.8deg',len:.72,rot:-100},
+ {no:9,off:true,h:'第六章',k:'forced',r:'1deg'},
+ {no:10,who:'mochimaru',nm:'もちまる',bg:'kitchen',pl:'薪小屋の中',k:'accuse',r:'-1.4deg',len:.5,rot:-80},
+ {no:11,off:true,h:'？？？',k:'lost',r:'1deg'},
+ {no:12,lost:true,nm:'行方知れず',bg:'locked_room',pl:'開かずの部屋の窓',k:'lost',r:'-1deg'},
+];
+const views={};
+views.A=()=>`<div class="scr"><div class="bar"><div class="row"><div class="back"><b>‹</b>戻る</div><div class="ttl">遺された影</div><div class="cnt"><b>8</b> / 34</div></div>
+<div class="sub"><span>見た死だけが、ここに綴じられる</span><span class="ln"></span></div>
+<div class="tabs"><span class="on">すべて</span><span>本編</span><span>結末</span><span>もしも</span></div></div>
+<div class="body"><div class="grid">${E.map(e=>`<div class="card ${e.off?'off':''}" style="--r:${e.r};--k:${K[e.k]}"><div class="tape"></div><div class="no">No.${String(e.no).padStart(2,'0')}</div>
+${e.off?`<div class="ph" style="height:80px"><div class="lock"><div class="q">？</div><div class="h">${e.h}</div></div></div><div class="nm" style="color:#5a4e42">— 未確認 —</div><div class="pl">まだ見ていない</div>`
+:`${photo({who:e.who,bg:e.bg,pose:e.lost?'lost':(e.pose||'lie'),snow:e.snow,len:e.len,rot:e.rot,w:166},80)}<div class="nm">${e.lost?'':'<i></i>'}${e.nm}</div><div class="pl">${e.pl}</div>`}</div>`).join('')}</div></div></div>
+<div class="note">案A「調書の束」: 古い捜査資料に写真を貼った札。2列で1画面に12件。耳の色=どの結末の種類で見たか(本編は生成り・強制バッドは赤・名指しは橙…)。まだの物は章だけ。</div>`;
+views.Ad=()=>views.A()+`<div class="dim"></div><div class="sheet"><div class="hd"><b>死亡調書</b><span>No.06</span></div>
+${photo({who:'atsu',bg:'kitchen',pose:'lie',len:.72,w:340},200)}
+<table class="tbl"><tr><th>氏名</th><td>あつ</td></tr><tr><th>場所</th><td>夜の台所・裏口の前</td></tr>
+<tr><th>様子</th><td>裏口へ手を伸ばしたまま、うつ伏せに倒れていた。そばに薪が一本</td></tr>
+<tr><th>見た結末</th><td>強制の結末「名探偵の消えた夜」<span class="chip" style="--k:#e05a5a">強制</span></td></tr>
+<tr><th>綴じた日</th><td>12月 2日 23:41</td></tr></table>
+<div class="stamp">確認<br>済</div>
+<div class="btns"><div class="btn">分かれ道へ飛ぶ</div><div class="btn lt">閉じる</div></div></div>
+<div class="note" style="top:14px;bottom:auto">押すと調書の窓。写真は今の「倒れた黒い影＋赤い血」を背景の絵の上で小さく組んだ物。様子の文は台本より一段やわらかく(傷は書かない)。</div>`;
+const P=[
+ {id:'atsu',n:'あつ',k:'主人公',got:3,all:9,m:[{who:'atsu',bg:'kitchen',len:.8},{who:'atsu',bg:'corridor_2f',len:.8,rot:-95},{who:'atsu',bg:'study',pose:'sit'},{off:1},{off:1}]},
+ {id:'sorashido',n:'ソラシド',k:'主人公',got:1,all:9,m:[{who:'sorashido',bg:'stairs_candle',len:.8,new:1},{off:1},{off:1},{off:1},{off:1}]},
+ {id:'kuroba',n:'黒羽',k:'客',got:1,all:2,m:[{who:'kuroba',bg:'snowfield_cliff',snow:1,len:.8},{off:1,h:'もしも'}]},
+ {id:'shirase',n:'白瀬',k:'客',got:1,all:1,m:[{who:'shirase',bg:'secret_passage',pose:'sit'}]},
+ {id:'mochimaru',n:'もちまる',k:'宿の主',got:2,all:3,m:[{who:'mochimaru',bg:'backdoor',snow:1,len:.55,rot:-80},{who:'mochimaru',bg:'kitchen',len:.55,rot:-80},{off:1}]},
+ {id:'erubin',n:'えるびん',k:'客',got:1,all:2,m:[{who:'erubin',bg:'guest_room',len:.7},{off:1}]},
+];
+views.B=()=>`<div class="scr"><div class="bar"><div class="row"><div class="back"><b>‹</b>戻る</div><div class="ttl">遺された影</div><div class="cnt"><b>9</b> / 34</div></div>
+<div class="tabs"><span class="on">人ごと</span><span>場所ごと</span></div></div>
+<div class="body">${P.map(p=>`<div class="prow"><div class="face"><div class="c"><img src="${IMG}${FACE[p.id]}"></div><div class="n">${p.n}</div><div class="k">${p.got} / ${p.all}</div></div>
+<div class="strip">${p.m.map(m=>m.off?`<div class="mini"><div class="lock"><div class="q" style="font-size:20px">？</div>${m.h?`<div class="h">${m.h}</div>`:''}</div></div>`:`<div class="mini ${m.new?'new':''}">${photo({who:m.who,bg:m.bg,pose:m.pose||'lie',snow:m.snow,len:m.len,rot:m.rot,w:62,pool:.8},62)}</div>`).join('')}</div></div>`).join('')}
+<div class="secH">行方知れず<span class="ln"></span><span class="n">1 / 12</span></div>
+<div class="strip" style="margin-top:6px"><div class="mini">${photo({bg:'locked_room',pose:'lost',w:62},62)}</div>${[1,2,3,4].map(()=>`<div class="mini"><div class="lock"><div class="q" style="font-size:20px">？</div></div></div>`).join('')}</div></div></div>
+<div class="note">案B「人ごとの黒い頁」: 1人1行。顔は灰色に赤いばつ(r1126-053 と同じ印)、横にその人の死の写真が並ぶ。「あつは9通り」のように、集める楽しみが人ごとに見える。</div>`;
+views.Bd=()=>`<div class="page"><div class="big">${photo({who:'mochimaru',bg:'kitchen',pose:'lie',len:.36,rot:-80,w:390},420)}<div class="cap">— No.10 —</div>
+<div style="position:absolute;left:12px;top:14px;z-index:6" class="back"><b>‹</b>もちまるの頁</div></div>
+<div class="paper"><div class="t"><b>もちまる</b><span>薪小屋の中</span></div>
+<div class="say">最後の一抱えの薪を抱いたまま、うつ伏せに倒れていた。<br>みんなのぶんの火を、絶やさないように。</div>
+<dl class="meta"><dt>見た結末</dt><dd>名指しの結末「火の消えた夜」<span class="chip" style="--k:#e09a4a">名指し</span></dd><dt>綴じた日</dt><dd>12月 3日 00:12</dd></dl>
+<div class="btns"><div class="btn">分かれ道へ飛ぶ</div><div class="btn" style="background:transparent">結末だけ見返す</div></div>
+<div class="pager"><span>‹ 裏口の外</span><span class="dots"><i></i><i class="on"></i><i></i></span><span>柱時計の前 ›</span></div></div>
+<div class="note" style="top:auto;bottom:14px">開くと1頁。上半分に写真を大きく、下に短い文。左右でその人の次の死へめくる。</div></div>`;
+views.Entry=()=>`<div class="boot"><h1>聖夜の名探偵</h1><div class="s">— 事件簿 —</div><div class="press">SELECT</div>
+${['つづきから','はじめから','しおりから','綴じた結末','見取り図','人物調書','遺された影','ほかの探偵たち'].map((t,i)=>`<div class="mi ${i===6?'new':''}"><span class="no">${i+1}</span><span>${t}</span><span class="ld"></span>${i===3?'<span class="c">31 / 81</span>':i===6?'<span class="c">8 / 34</span>':''}</div>`).join('')}
+<div class="note">入口: 目次の「人物調書」の下(7番目)に足す(推し)。1つも見ていない間は押せず「死を見ると綴じられます」の小さな字。読む画面の「≡」からも開ける(綴じた結末と同じ)。死を新しく見たら、次に目次へ戻ったとき項目のふちが一度だけ赤く灯る。</div></div>`;
+document.getElementById('root').innerHTML=views[location.hash.slice(1)||'A']();
+</script></body></html>

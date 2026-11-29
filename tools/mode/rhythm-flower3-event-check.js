@@ -24,7 +24,7 @@ const make = (published, { versions = null, replays = [] } = {}) => {
     RHYTHM_SONGS: published.map(songId => ({ songId })), storeGet: async (k, d) => d };
   vm.createContext(ctx);
   const ev = versions ? eventSrc.replace('const FLOWER3_SONG_VERSIONS = Object.freeze({});', `const FLOWER3_SONG_VERSIONS = Object.freeze(${JSON.stringify(versions)});`) : eventSrc;
-  vm.runInContext(`${releasedSrc}\n${ev}\n${ownedSrc}\nthis.api = { RHYTHM_EVENTS, RHYTHM_EVENT_POINT_CAMPAIGNS, rhythmLimitedEventAt, rhythmEventPointCampaignAt, rhythmSongReleased, rhythmSongPrice, rhythmSongLocked, rhythmEventHasSong, flower3StoryIdsAt, FLOWER3_SONG_SLOTS, FLOWER3_EVENT_ID, rhythmWeekStartMs, rhythmEventPointAwardAt };`, ctx);
+  vm.runInContext(`${releasedSrc}\n${ev}\n${ownedSrc}\nthis.api = { RHYTHM_EVENTS, RHYTHM_EVENT_POINT_CAMPAIGNS, rhythmLimitedEventAt, rhythmEventPointCampaignAt, rhythmSongReleased, rhythmSongPrice, rhythmSongLocked, rhythmEventHasSong, flower3StoryIdsAt, FLOWER3_STORIES, FLOWER3_SONG_SLOTS, FLOWER3_EVENT_ID, rhythmWeekStartMs, rhythmEventPointAwardAt };`, ctx);
   return ctx.api;
 };
 const T = (s) => Date.parse(s);
@@ -50,7 +50,7 @@ check('B. 参加報酬の曲数は入っている曲の数', ev.participationRew
 check('B. 帯(周回5倍・ビートP5倍)が期間中だけ出る', all.rhythmEventPointCampaignAt(T('2026-11-25T10:00:00+09:00'))?.id === 'flower3_2026'
   && all.rhythmEventPointCampaignAt(T('2026-11-30T00:00:00+09:00'))?.id !== 'flower3_2026');
 check('B. 本オープン記念の5倍は 11/23 4:00〜10:00 も続き、11/30 0:00 で終わる', all.rhythmEventPointCampaignAt(T('2026-11-23T05:00:00+09:00'))?.id === 'grand_open_2026'
-  && !all.rhythmEventPointCampaignAt(T('2026-11-30T00:00:00+09:00')));
+  && all.rhythmEventPointCampaignAt(T('2026-11-30T00:00:00+09:00'))?.id !== 'grand_open_2026');
 const one = make([ids[0]]);
 const ev1 = one.RHYTHM_EVENTS.find(e => e.id === one.FLOWER3_EVENT_ID);
 check('B. 1曲だけ入っていても、その1曲でイベントが開く', !!ev1 && ev1.songIds.length === 1 && ev1.participationReward.songs === 1);
@@ -70,8 +70,10 @@ check('D. 終わったらビートPで買う曲(500)', all.rhythmSongPrice(ids[2
 check('D. ふつうの無料曲は無料のまま', all.rhythmSongPrice('monster_hero', T('2026-12-01T00:00:00+09:00')) === 0);
 
 // E
-check('E. 本文の入っている話だけ・時刻が来たら流す', all.flower3StoryIdsAt(T('2026-11-24T09:59:00+09:00')).length === 0
+check('E. 本文の入っている話だけ・時刻(各日の4:00)が来たら流す', all.flower3StoryIdsAt(T('2026-11-24T03:59:00+09:00')).length === 0
+  && all.flower3StoryIdsAt(T('2026-11-24T04:00:00+09:00')).join() === 'flower3_2026_ep2'
   && all.flower3StoryIdsAt(T('2026-11-26T05:00:00+09:00')).join() === 'flower3_2026_ep2');
+check('E. 第2〜7話は各日の4:00(10:00ではない)', all.FLOWER3_STORIES.filter(s => s.part >= 2 && s.part <= 7).every(s => /T04:00:00\+09:00$/.test(s.at)));
 
 // F(100万点=200P・2分以内の曲。いつもの貯まり方は 200×0.2=40P)
 const mid = T('2026-11-26T12:00:00+09:00');
@@ -80,7 +82,7 @@ const na = all.rhythmEventPointAwardAt(mid, 'monster_hero', 1000000, 100000);
 check('F. イベント曲はいつもの7倍(280P)', ta && ta.target && ta.amount === 280, ta && String(ta.amount));
 check('F. ほかの公開曲はいつもの5倍(200P)', na && !na.target && na.amount === 200, na && String(na.amount));
 check('F. イベント前(11/23 5:00)は本オープン記念の5倍', all.rhythmEventPointAwardAt(T('2026-11-23T05:00:00+09:00'), 'monster_hero', 1000000, 100000)?.amount === 200);
-check('F. 終わったあとは、いつもの貯まり方(40P)', all.rhythmEventPointAwardAt(T('2026-11-30T00:00:00+09:00'), 'monster_hero', 1000000, 100000)?.amount === 40);
+check('F. 終わったあと(どのキャンペーンも無い時刻)は、いつもの貯まり方(40P)', all.rhythmEventPointAwardAt(T('2026-12-31T04:00:00+09:00'), 'monster_hero', 1000000, 100000)?.amount === 40);
 
 // G. お話の BGM(社長「新曲3曲を演出でうまく使って」)。行の bgm で切り替え、曲がまだ入っていなければお話の曲のまま(止まらない)
 {
