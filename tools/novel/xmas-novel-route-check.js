@@ -51,6 +51,16 @@ const play = (side, late, stopAt) => {
   return { save: { read: [...read], snaps, cur: null, endings: [] }, route };
 };
 
+// やり直しの無い推理(once)より後ろにある、同じ章の問いの ID(古い保存から地図を作る xmasNovelRouteSeed は once で止まる)
+const AFTER_ONCE = new Set();
+{
+  const onceAt = {};
+  S.scenes.forEach((sc) => (sc.rows || []).forEach((r) => {
+    if (r.t !== 'q') return;
+    if (onceAt[sc.chapter] && !r.once) AFTER_ONCE.add(r.id);
+    if (r.once) onceAt[sc.chapter] = true;
+  }));
+}
 let total = 0;
 [[0, false, 'Q6b'], [0, false, null], [0, true, null], [1, false, null], [1, true, null]].forEach(([side, late, stop]) => {
   const label = `${side ? 'ソラシド派' : 'あつ派'}${late ? '・後半' : ''}${stop ? `・${stop}で止め` : ''}`;
@@ -58,7 +68,8 @@ let total = 0;
   const seeded = E.xmasNovelRouteSeed(S, save, null);
   // 1回目の推理(やり直しなし)の先(2段目 Q7m・3段目 Q7h・4段目 Q7k)は機械では作らない(1回目の推理から読み直せば着く。
   //   地図より前の古い保存に Q7h・Q7k の記録はありえない・r1126-115 追記37)
-  const want = Object.keys(route.at).filter((k) => !/^Q7[mhk]\|/.test(k)).sort();
+  //   2回目の推理(Q11a)の先の段(Q11b など・解決編の書き足し)も同じ。やり直しの無い推理より後ろの、同じ章の問いは機械では作らない
+  const want = Object.keys(route.at).filter((k) => !/^Q7[mhk]\|/.test(k) && !AFTER_ONCE.has(k.split('|')[0])).sort();
   const extra = Object.keys(route.at).filter((k) => /^Q7[hk]\|/.test(k) && !seeded.at[k]);
   if (process.env.ROUTE_VERBOSE) console.log(`  ${label}: 機械で作らない先の問い ${extra.join(' ')}`);
   const got = Object.keys(seeded.at).sort();
