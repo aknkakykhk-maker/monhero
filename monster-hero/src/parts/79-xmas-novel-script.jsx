@@ -1965,7 +1965,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK1-18","t":"band","x":"窓の外。雪の空を、赤いサンタのそりが、鈴を鳴らして横切っていった","k":"END-DK1:DK1-18"},
 {"id":"DK1-19","t":"band","x":"聖夜の名探偵 —— おしまい","k":"END-DK1:DK1-19"}],"ending":{"id":"END-DK1","kind":"detective","label":"助手の解決","name":"数は、うそをつかない"}},
 {"id":"OUT-DK1","chapter":"END","title":"画面の前で(ききの道のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-DK1-1","t":"band","x":"画面の前。ききが、自分の手帳で、顔を半分かくしている","k":"OUT-DK1:OUT-DK1-1"},
-{"id":"OUT-DK1-2","t":"line","w":"myua","x":"ひめちん、まぢ名探偵ぢゃん！ 『数は、うそをつかないでつ！』って！","e":"excited","k":"OUT-DK1:OUT-DK1-2"},
+{"id":"OUT-DK1-2","t":"line","w":"myua","x":"ひめちん、まぢ名探偵ぢゃん！ 決め台詞まで、かっこよかったし！","e":"excited","k":"OUT-DK1:OUT-DK1-2"},
 {"id":"OUT-DK1-3","t":"line","w":"kiki","x":"……真似しないでほしいでつ……。ゲームの中の私、ちょっと、かっこつけすぎでつ","e":"troubled","k":"OUT-DK1:OUT-DK1-3"},
 {"id":"OUT-DK1-4","t":"line","w":"sorashido","x":"表にして、はみ出しを指す。……自分の推理より、筋がきれいでした","e":"happy","k":"OUT-DK1:OUT-DK1-4"},
 {"id":"OUT-DK1-5","t":"line","w":"atsu","x":"次の事件、ききに探偵の帽子、取られちゃうかも笑","e":"happy","k":"OUT-DK1:OUT-DK1-5"},
