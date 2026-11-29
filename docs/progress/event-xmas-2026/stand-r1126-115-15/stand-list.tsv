@@ -1114,6 +1114,10 @@ C1-O	END	温	1-O-24	erubin	happy	くまのぬいぐるみを掲げて笑う	ふ�
 C1-O	END	温	1-O-25	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	(黒いサンタの帽子をかぶったまま、ケーキをほおばって)……なんか、もう、どうでもよくなっちゃったよぉ笑
 C1-O	END	温	1-O-26	dra	happy		ふだん	既定	きゅうこちゃん、鼻にクリーム、ついてるぞ。えへへ
 C1-O	END	温	1-O-26b	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	(鼻のクリームをぬぐって、みんなの顔を見回して)……みんなとこうしてるの、なんか、いいね。来年も、こうしてたいなぁ
+END-O	END	温	O-11	mochimaru	normal		ふだん	既定	……朝ごはんだっちー。……黒いサンタさんたち、起きるっちー
+END-O	END	温	O-13	dra	happy		ふだん	既定	……おでじゃないぞ。おで、2皿だけだ
+END-O	END	温	O-14	kuroba	normal		ふだん	既定	(フードを脱ぎながら)……二度と着ないからな。……写真は、撮っていないだろうね
+END-O	END	温	O-15	erubin	happy	くまのぬいぐるみを掲げて笑う	ふだん	既定	……ごめん、7枚撮った
 OUT-O	END	温	OUT-O-1	myua	happy	両手を高く上げる・笑う	ふだん	既定	なにこれ！ ゲームの中のみんな、ゆるすぎぢゃん！
 OUT-O	END	温	OUT-O-2	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	ゲームの中の俺、計画、ケーキに負けてんじゃん笑
 OUT-O	END	温	OUT-O-3	dra	happy		ふだん	既定	ゲームの中のおで、ケーキ半分食ってた。えへへ
@@ -1122,11 +1126,15 @@ OUT-O	END	温	OUT-O-5	sorashido	happy	こぶしを上げて笑う	ふだん	既�
 OUT-O	END	温	OUT-O-6	atsu	happy	片手を大きく振る・笑う	ふだん	既定	俺、こっちの終わり方も好きかも笑
 END-O2	END	温	O2-3	dra	happy		ふだん	既定	よし。今夜の謎も、おでに任せろ。……ソラシド、あのちくっとするやつ、もう1本くれ
 END-O2	END	温	O2-4	watson	normal		ふだん	既定	麻酔の針は、残り0本です。……黒いサンタの正体は、まだ、誰も知りません
-OUT-O2	END	温	OUT-O2-1	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	待って、完全にコナンくんのやつぢゃん！ 腕時計じゃなくて、パソコンから針出るの、こわすぎｗ
+END-O2	END	温	O2-11	dra	troubled		ふだん	既定	……針がないと、おで、眠れないぞ
+END-O2	END	温	O2-12	sorashido	normal	ノートPCを打つ	ふだん	既定	では、子守歌で。……ワトソンくん、お願いします
+END-O2	END	温	O2-13	watson	normal		ふだん	既定	了解しました。……ぐぅ……ぐぅ……
+END-O2	END	温	O2-14	atsu	happy	片手を大きく振る・笑う	ふだん	既定	それ、ばこっちゃんのいびきのまねじゃん！笑
+OUT-O2	END	温	OUT-O2-1	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	待って、パソコンから針出るの、こわすぎw
 OUT-O2	END	温	OUT-O2-2	dra	happy		ふだん	既定	ゲームの中のおで、寝てただけで、名探偵になってた。えへへ
 OUT-O2	END	温	OUT-O2-3	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……自分の声まね、あんなに低かったですか
 OUT-O2	END	温	OUT-O2-4	momosuke	happy	目を閉じて大笑い・杖	ふだん	既定	ソラちゃんのいびきのまね、うますぎw
-OUT-O2	END	温	OUT-O2-5	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	でもさ、推理はちゃんと合ってるのが、ずるいよねぇ笑
+OUT-O2	END	温	OUT-O2-5	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	でもさ、寝たまましゃべってるのに、ちょっと名探偵っぽいの、ずるいよねぇ笑
 OUT-O2	END	温	OUT-O2-6	atsu	happy	片手を大きく振る・笑う	ふだん	既定	ばこっちゃん、あの機能、本物のパソコンについてないよね？笑
 OUT-O2	END	温	OUT-O2-7	sorashido	happy	こぶしを上げて笑う	ふだん	既定	……ノーコメントです笑
 C7-V	END	日	7-V-2	myua	surprise	両手でほほを押さえる	ふだん	既定	えっ、あたし！？ ……ま、まぢ？
@@ -1146,6 +1154,10 @@ C7-V	END	日	7-V-17	ichika	normal		ふだん	既定	ふふっ。……では、�
 C7-V	END	日	7-V-18	atsu	happy	片手を大きく振る・笑う	ふだん	既定	……っ、ははっ。みゅあ、それは、さすがに無理あるって笑
 C7-V	END	日	7-V-19	myua	angry	腰に手・ふくれる	ふだん	既定	え〜！ 勘は、当たってるはずなのに〜！
 C7-V	END	日	7-V-21	sorashido	happy	こぶしを上げて笑う	ふだん	既定	……記録します。容疑者、サンタさん。アリバイは、毎年12月24日の夜だけ、ありません笑
+END-O3	END	温	O3-10	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	ほら！ クッキー、なくなってるぢゃん！ サンタさん、来たんだよ！ 勘、当たってたぢゃん！
+END-O3	END	温	O3-11	dra	troubled		ふだん	既定	(口のまわりのくずを、そっとぬぐう)……おで、何も知らない
+END-O3	END	温	O3-12	kiki	troubled	ほおに手・困る	ふだん	既定	……ドラさんの帽子から、また、くずが落ちてまつ
+END-O3	END	温	O3-14	myua	surprise	両手でほほを押さえる	ふだん	既定	……ほらね！？ サンタさんぢゃん！！
 OUT-O3	END	温	OUT-O3-1	myua	angry	腰に手・ふくれる	ふだん	既定	ちょっと！ ゲームの中のあたし、ポンコツすぎぢゃん！
 OUT-O3	END	温	OUT-O3-2	atsu	happy	片手を大きく振る・笑う	ふだん	既定	いや、でも、ひげの所は、ちょっと説得力あった笑
 OUT-O3	END	温	OUT-O3-3	kiki	happy	箱を胸に笑う	ふだん	既定	白いひげの手がかり、本当に1つも出てこないでつ……
@@ -1165,6 +1177,8 @@ C1-O4	END	温	1-O4-12	kyuko	surprise	鈴と箱・驚く	寄り	行	わーっ！ 
 C1-O4	END	温	1-O4-13	atsu	happy	片手を大きく振る・笑う	ふだん	既定	きゅうこちゃん、顔、まっ赤笑
 C1-O4	END	温	1-O4-14	sorashido	happy	こぶしを上げて笑う	ふだん	既定	記録しておきます。きゅうこちゃん、照れる、と笑
 C1-O4	END	温	1-O4-15	dra	happy		ふだん	既定	ゲームの中のきゅうこちゃんも、こっちのきゅうこちゃんも、おでの仲間だ。えへへ
+END-O4	END	温	O4-11	momosuke	happy	目を閉じて大笑い・杖	ふだん	既定	ねえ、来年も、こうしようね！ ゲームの中じゃなくて、こっちで！
+END-O4	END	温	O4-12	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	……ほい。来年も、耳あて、持ってくるよ
 IF1-1	END	切	IF1-1-3a	atsu	normal	胸に手・ほほえみ	ふだん	既定	白瀬さん。……夜まで、俺、そばにいてもいい？
 IF1-1	END	切	IF1-1-3s	sorashido	normal	ノートPCを打つ	ふだん	既定	白瀬さん。夜まで、自分がおそばにいても、いいですか
 IF1-1	END	切	IF1-1-4	shirase	normal		ふだん	既定	……どうして、ですか
@@ -1527,6 +1541,7 @@ END-DKN1	END	切	DKN1-7	dra	normal		ふだん	既定	おでも、ついていく
 END-DKN1	END	切	DKN1-9	kiki	crying	目をぬぐう	寄り	行	……数は、うそをつかないでつ。……でも、数えるのが遅かったら、間に合わないんでつね
 END-DKN1	END	切	DKN1-10	ichika	normal		ふだん	既定	もちまるの見回りの帳面……最後のページを、読みましょうね
 END-DKN1	END	切	DKN1-12	myua	crying	涙ぐむ	ふだん	既定	(マフラーを、もちまるの帳面の隣に置く)……みんなの分、編んだのに
+END-DKN1	END	切	DKN1-18	kiki	troubled	ほおに手・困る	ふだん	既定	……次は、数えるのを、もっと早く始めまつ。……線を、引かなくていいように
 OUT-DKN1	END	切	OUT-DKN1-2	kiki	troubled	ほおに手・困る	ふだん	既定	……ゲームの中の私、数えるのが、遅かったでつ
 OUT-DKN1	END	切	OUT-DKN1-3	myua	troubled	胸の前で手・困る	ふだん	既定	ひめちんのせいぢゃないよ。……あたしだって、ゲームの中で、マフラー編んでただけだし
 OUT-DKN1	END	切	OUT-DKN1-4	sorashido	normal	ノートPCを打つ	ふだん	既定	1回目の推理の時に、ききさんの表があれば。……もう1度、読み直しましょう
@@ -1540,6 +1555,7 @@ DK-1-Y	END	日	DK-1-Y-13	kiki	surprise	手を振るように開いて驚く	寄�
 DK-1-Y	END	日	DK-1-Y-14	issa	normal		ふだん	既定	おおー、大成功！ ……あれ？ 止めるボタン、どこにつけたっけ
 DK-1-Y	END	日	DK-1-Y-15	kiki	troubled	ほおに手・困る	ふだん	既定	……10万……数えすぎて……頭が、あつい、でつ……
 DK-1-Y	END	日	DK-1-Y-18	issa	normal		ふだん	既定	……あちゃー。……えっと。ネジが1本、余ってるんだけど。……これ、どこのだろ
+END-O5	END	日	O5-11	myua	troubled	胸の前で手・困る	ふだん	既定	ひめちん、どこ行ったの……？ サンタの帽子とノートだけ、テーブルに置いてあるんだけど……
 OUT-O5	END	温	OUT-O5-2	kiki	troubled	ほおに手・困る	ふだん	既定	……ゲームの中の私、10万まで数えて、ボンってなりまちた……
 OUT-O5	END	温	OUT-O5-3	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	ひめちん、ボンって！ 帽子だけ残ってたの、まぢ笑った笑
 OUT-O5	END	温	OUT-O5-4	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……あの白衣の人。どこかで見たような気がします。あのピースの形に、見覚えが……
@@ -1549,6 +1565,7 @@ DK-1-Z	END	日	DK-1-Z-3	kiki	troubled	ほおに手・困る	ふだん	既定	…
 DK-1-Z	END	日	DK-1-Z-7	kiki	surprise	手を振るように開いて驚く	ふだん	既定	……自分で、入ったんでつか……！
 DK-1-Z	END	日	DK-1-Z-9	kiki	troubled	ほおに手・困る	ふだん	既定	……あと1つ、でつ。あと1つで、大成功だったのに
 DK-1-Z	END	日	DK-1-Z-13	kiki	troubled	ほおに手・困る	ふだん	既定	……ネジは、数えないでおきまつ
+END-O6	END	日	O6-11	kiki	troubled	ほおに手・困る	ふだん	既定	……博士さん。大成功でつ。……でも、もう、自分で入っちゃだめでつ
 OUT-O6	END	温	OUT-O6-2	atsu	troubled	頭に手・困る	ふだん	既定	……あの博士、自分で入ったんだ笑
 OUT-O6	END	温	OUT-O6-3	myua	troubled	胸の前で手・困る	ふだん	既定	ピースのまま倒れてるの、ずるい。笑っていいのか分かんないぢゃん笑
 OUT-O6	END	温	OUT-O6-4	sorashido	normal	ノートPCを打つ	ふだん	既定	あのピースの影……やはり、どこかで会った気がします
@@ -1898,6 +1915,8 @@ IH-3-2	END	日	IH-3-2-4	issa	normal		ふだん	既定	おおー、スケート�
 IH-3-2	END	日	IH-3-2-6	issa	normal		引き	行	わーっ！ 救助隊が、救助されたーい！
 IH-3-2	END	日	IH-3-2-10	ichika	normal		ふだん	既定	……山道が、さっきより、高く塞がりましたね
 IH-3-2	END	日	IH-3-2-11	dra	troubled		ふだん	既定	おで、掘ったほうがいいか？ ……ピースしてるから、元気なのか？
+END-O7	END	日	O7-11	dra	troubled		ふだん	既定	……掘ったほうが、いいか？
+END-O7	END	日	O7-12	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……掘ると、山道が、また塞がる気がします
 OUT-O7	END	温	OUT-O7-2	atsu	troubled	頭に手・困る	ふだん	既定	……また博士だ。前に倒れてたよね？ なんで元気に来てんの笑
 OUT-O7	END	温	OUT-O7-3	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	『救助されたーい』って言ってた笑 救助隊ぢゃないぢゃん笑
 OUT-O7	END	温	OUT-O7-4	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……博士の出てきた回数、数えておきまつ。……3回目、でつ
