@@ -106,21 +106,23 @@ def main():
     rows, bad, waiting, cleared = [], [], [], []
     for served, orig, label in pairs():
         rel = os.path.relpath(served, IMG)
+        # 作り直し待ちの一覧は表の名前(.png)で書く。WebP にした絵(art_webp.py・r1126-119 追記1)も同じ名前で引く
+        key = rel[:-5] + '.png' if rel.endswith('.webp') else rel
         if only and only not in rel:
             continue
         d, s = M.compare(orig, served)
         f = M.failures(d)
         rows.append({'file': rel, 'source': label, 'scale': round(s, 3), **{k: round(v, 4) for k, v in d.items()}, 'fail': f})
         mark = 'NG' if f else 'ok'
-        if f and rel in pending:
-            waiting.append(rel)
+        if f and key in pending:
+            waiting.append(key)
             mark = '待ち'
         elif f:
             bad.append(rows[-1])
-        elif rel in pending:
-            cleared.append(rel)
+        elif key in pending:
+            cleared.append(key)
             mark = '外す'
-        if (f and rel not in pending) or show_all or rel in cleared:
+        if (f and key not in pending) or show_all or key in cleared:
             print('%s %-44s %s  原本 %s' % (mark, rel, M.fmt(d), label))
     if '--json' in sys.argv:
         with open(sys.argv[sys.argv.index('--json') + 1], 'w', encoding='utf-8') as fp:

@@ -20,3 +20,9 @@
   全身は `tools/assistant/life-fullbody-art.py` が `tools/assistant/art_edge.py` を通して作る(新しい服は `LEGACY_CLEAN` に足さない)。
   入れたら `node tools/assistant/art-edge-check.js`(原本と比べて白い縁取り・外の線の消え・ギザギザ・ぼやけが悪ければ落ちる。`run-checks.js --changed` が選ぶ)
 - 道具の掃除が外の黒い線を肌色で塗って白い縁取りを作った前例: #8044(止め絵 `docs/progress/assistant-art/edge-fix-2026-11-28/`)
+
+## 形式(2026-11-29 r1126-119 追記1・社長の選択「A 画質90の WebP」)
+
+- 顔アイコンを除く助手の絵(全身・胸像の置き場・立ち絵)は **WebP 画質90**(透け方は可逆 `alpha_quality=100`)。顔アイコンは PNG のまま
+- 道具は `tools/assistant/art_webp.py` の `save()` で書く(決まりはゲームの `assistantArtFile` と同じ)。データには今までの名前(`.PNG`/`.png`)を書けば、配信の名前はゲームが読み替える
+- PNG で入ってしまった絵は `python3 tools/assistant/art-webp-convert.py --write`(縮小・ぼかし・縁の掃除なし)。比べ絵は `tools/assistant/art-webp-compare.py`

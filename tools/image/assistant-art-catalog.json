@@ -164,7 +164,7 @@
   },
   "dra/normal/face": {
    "master": [
-    "monster-hero/images/assistant/dra_*.PNG"
+    "monster-hero/images/assistant/dra_*.webp"
    ],
    "how": "`tools/make-assistant-faces.js`(バスト絵から)"
   },
@@ -200,7 +200,7 @@
   },
   "erubin/normal/face": {
    "master": [
-    "monster-hero/images/assistant/erubin_*.PNG"
+    "monster-hero/images/assistant/erubin_*.webp"
    ],
    "how": "`tools/make-assistant-faces.js`(バスト絵から)"
   },
@@ -225,7 +225,7 @@
   },
   "erubin/sekiyuou/face": {
    "master": [
-    "monster-hero/images/assistant/sekiyuou/erubin_*.PNG"
+    "monster-hero/images/assistant/sekiyuou/erubin_*.webp"
    ],
    "how": "`tools/make-assistant-faces.js monster-hero/images/assistant/sekiyuou`"
   },
@@ -340,7 +340,7 @@
   },
   "kyuko/normal/stand": {
    "master": [
-    "monster-hero/images/assistant/fullbody/kyuko__*.png"
+    "monster-hero/images/assistant/fullbody/kyuko__*.webp"
    ],
    "how": "`tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す)"
   },
