@@ -198,7 +198,7 @@ const run = (side, route) => {
   // start … その場面から読み始める(過去編など、並びでは入らない章・r1126-108 第4弾)
   let st = route.start ? E.xmasNovelSettle(S, E.xmasNovelJump(S, E.xmasNovelFreshCur(S), route.start, SEEN), SEEN) : E.xmasNovelSettle(S, E.xmasNovelFreshCur(S), SEEN);
   const deaths = []; // 道の上で亡くなった人(〔遺体〕〔死〕の印・r1129 死の印の突き合わせ)
-  const push = (r, scene) => { if (r.body || r.death) deaths.push(r.body || r.death.w || r.death.n); if (rec) lines.push({ id: r.id, scene, t: r.t, w: r.w || null, n: r.n || null, e: r.e || null, x: r.x || '' }); };
+  const push = (r, scene) => { if (r.body || r.death) deaths.push({ w: r.body || r.death.w || r.death.n, body: !!r.body }); if (rec) lines.push({ id: r.id, scene, t: r.t, w: r.w || null, n: r.n || null, e: r.e || null, x: r.x || '' }); };
   for (let steps = 0; steps < 8000; steps += 1) {
     if (!st.row) {
       if (st.ending) lines.push({ t: 'ending', id: st.ending.id, x: st.ending.name || st.ending.id });
@@ -306,10 +306,13 @@ S.scenes.filter((sc) => sc.ending).forEach((sc) => {
     const endAt = res.lines.findIndex((l) => l.scene && /^END-/.test(l.scene));
     if (endAt >= 0) res.lines.slice(endAt).filter((l) => l.scene && !/^END-/.test(l.scene) && !/^OUT-/.test(l.scene)).slice(0, 1).forEach((l) => bad.push(`エンディングのあとに ${l.scene} の行 ${l.id} が出た(外側の場面だけのはず)`));
     // side1 … ほかの助手の道から合流したあとの派(f_A1)。合流の印が効いているか(r1126-115 追記16)
-    (res.deaths || []).map((d) => (d === 'lead' ? pq.P : d === 'partner' ? pq.Q : d)).filter((d, j, a) => PANEL_CAST.test(d) && a.indexOf(d) === j).forEach((d) => {
-      if ((res.panel || {})[d] === 'dead') return;
+    // 〔遺体〕の人は「亡くなった」、〔死〕だけの人(姿を消す)は「亡くなった」か「行方不明」(文で遺体が見つからない道)
+    const bodySeen = new Set((res.deaths || []).filter((d) => d.body).map((d) => (d.w === 'lead' ? pq.P : d.w === 'partner' ? pq.Q : d.w)));
+    (res.deaths || []).map((d) => (d.w === 'lead' ? pq.P : d.w === 'partner' ? pq.Q : d.w)).filter((d, j, a) => PANEL_CAST.test(d) && a.indexOf(d) === j).forEach((d) => {
+      const st = (res.panel || {})[d];
+      if (st === 'dead' || (st === 'missing' && !bodySeen.has(d))) return;
       if (DEATH_PANEL_KNOWN.has(`${res.end}:${d}`)) { deathKnownLeft += 1; return; }
-      bad.push(`${d} は文と死の印で亡くなるのに、エンドの登場人物の窓で「亡くなった」になっていない(並びの行に名前を)`);
+      bad.push(`${d} は文と死の印で亡くなる(消える)のに、エンドの登場人物の窓で「${bodySeen.has(d) ? '亡くなった' : '亡くなった・行方不明'}」になっていない(並びの行に名前を)`);
     });
     if (r.side1 && res.side1 !== r.side1) bad.push(`合流のあとの f_A1 が ${res.side1}(${r.side1} のはず)`);
     Object.entries(r.panel || {}).forEach(([k, v]) => { const id = pq[k] || k; if ((res.panel || {})[id] !== v) bad.push(`パネル ${id} が ${(res.panel || {})[id] || 'ふつう'}(${v} のはず)`); });
