@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: dd147d5e0dfc509d
+// source-sha256: fb4dc57331a2c25d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -118336,7 +118336,8 @@ const xmasNovelRouteSeed = (script, save, route) => {
           if (!o) break;
           pick = o.i;
         } else {
-          const safe = opts.find(o => !(o.to && xmasNovelEndingAhead(script, o.to)));
+          const late = o => (o.set || []).some(x => /^f_late_/.test(x.k) && x.v === 1);
+          const safe = opts.find(o => !(o.to && xmasNovelEndingAhead(script, o.to)) && !late(o));
           if (!safe) break;
           pick = safe.i;
         }

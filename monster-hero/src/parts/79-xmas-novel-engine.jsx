@@ -728,7 +728,11 @@ const xmasNovelRouteSeed = (script, save, route) => {
       else if (r.kind === 'action') {
         const opts = xmasNovelOptionsOf(r, xmasNovelCtx(script, st.cur, (save && save.endings) || []));
         if (r.id === 'A1') { const o = opts.find((x) => x.i === sideOfSave - 1); if (!o) break; pick = o.i; }
-        else { const safe = opts.find((o) => !(o.to && xmasNovelEndingAhead(script, o.to))); if (!safe) break; pick = safe.i; }
+        else {
+          // 遅れて効く危ない選択(f_late_*=1 を書く・行き先は書かない)も避ける。避けないと第2章の A2b から強制バッドへ入り、その先の分かれ目ができなかった
+          const late = (o) => (o.set || []).some((x) => /^f_late_/.test(x.k) && x.v === 1);
+          const safe = opts.find((o) => !(o.to && xmasNovelEndingAhead(script, o.to)) && !late(o)); if (!safe) break; pick = safe.i;
+        }
       }
       if (pick === null || pick === undefined) break;
       const a = xmasNovelAnswer(script, st.cur, r, pick, (save && save.endings) || []);
