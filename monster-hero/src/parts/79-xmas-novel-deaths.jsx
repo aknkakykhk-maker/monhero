@@ -50,7 +50,7 @@ const xmasNovelDeathEntries = (script) => {
       const fallen = Array.isArray(r.fx) && r.fx.includes('fallen');
       list.push({
         id: key, sc: s.id, rows: [{ id: r.id, body: r.body || '' }], w: d.w || '', n: d.n || '', p: String(d.p || ''), h: String(d.h || ''),
-        end: endOf(s), ch: s.chapter || '',
+        end: endOf(s), ch: s.chapter || '', title: String(s.title || ''),
         // 背景: その行の場面の背景。結末の札だけの場面(背景の指定が無い)は、場所の文から選ぶ(「薪小屋」→ 通り道の絵 など)
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : (s.bg || '')) || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
@@ -109,6 +109,8 @@ const xmasNovelDeathWhere = (script, e) => {
   }
   const chs = typeof xmasNovelChapters === 'function' ? xmasNovelChapters(script) : [];
   const ch = chs.find((c) => c.id === e.ch) || null;
+  // 結末の手前で分かれる道の途中の死(その先の結末が1つに決まらない)は、場面の題で出す
+  if (!ch || ch.id === 'END' || ch.outside) return { text: e.title ? `「${e.title}」で` : '道の中で', kind: '道の中', tone: '#7a6a8a' };
   const name = typeof xmasNovelEndsChName === 'function' ? xmasNovelEndsChName(ch) : (ch ? ch.label : '');
   return { text: name ? `${name}で` : '本編で', kind: ch && ch.past ? '過去編' : '本編', tone: '#9b8a66' };
 };
@@ -228,7 +230,7 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
       {e.pose === 'body' && src && !broken && (pose === 'sit' || pose === 'slump'
         ? <img className={pose} src={src} alt="" draggable={false} onError={() => setBroken(true)} />
         : (
-          <span className="lie" style={{ width: `${len}%`, height: 0, paddingBottom: `${len * r}%` }}>
+          <span className="lie" style={{ width: `${len}%`, height: 0, paddingBottom: `${len * r}%`, ...(monster ? { bottom: '2%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}
             <img src={src} alt="" draggable={false} ref={(im) => { if (im) { const box = im.parentElement; if (box) { const W = box.clientWidth; im.style.height = `${W}px`; im.style.width = `${Math.round(W * r)}px`; } } }}
               onLoad={(ev) => { const im = ev.currentTarget; if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight); }} onError={() => setBroken(true)} />
           </span>

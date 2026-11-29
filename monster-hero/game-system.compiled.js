@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b788d40ce07ef528
+// source-sha256: 285fabd555c237e8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -144574,6 +144574,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "カーテンの閉まった、薄暗い部屋。作業机の脚のそばに、きゅうこが、横向きに倒れていた",
       "fx": ["fallen"],
       "body": "kyuko",
+      "death": {
+        "w": "kyuko",
+        "p": "カーテンの閉まった部屋",
+        "h": "作業机の脚のそばで、横向きに倒れていた"
+      },
       "k": "JS-2:JS-2-12"
     }, {
       "id": "JS-2-13",
@@ -144870,6 +144875,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。開かずの部屋の扉は、また、鍵がかかっていた。扉の前の廊下に、名探偵が、うつ伏せに倒れていた",
       "fx": ["fallen"],
       "body": "lead",
+      "death": {
+        "w": "lead",
+        "p": "開かずの部屋の前の廊下",
+        "h": "鍵のかかった扉の前で、うつ伏せに倒れていた"
+      },
       "k": "JS-X:JS-X-6"
     }, {
       "id": "JS-X-7",
@@ -145149,6 +145159,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "kuroba",
       "noBlood": true,
+      "death": {
+        "w": "kuroba",
+        "p": "裏口の外の雪の上",
+        "h": "懐中時計を握ったまま、うつ伏せに倒れていた"
+      },
       "k": "JS-6b:JS-6b-5"
     }, {
       "id": "JS-6b-6",
@@ -145156,6 +145171,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "次の夜。鏡の廊下で、白瀬が、赤い手袋の片方を握ったまま、座りこんで動かなかった",
       "body": "shirase",
       "noBlood": true,
+      "death": {
+        "w": "shirase",
+        "p": "鏡の廊下",
+        "h": "赤い手袋の片方を握ったまま、座りこんで動かなかった"
+      },
       "k": "JS-6b:JS-6b-6"
     }, {
       "id": "JS-6b-7",
@@ -145163,12 +145183,22 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "その次の夜。はしごの下で、えるびんのカメラのレンズが割れていた。そばの床に、赤黒い血だまりが広がっていた",
       "fx": ["red"],
       "body": "erubin",
+      "death": {
+        "w": "erubin",
+        "p": "はしごの下",
+        "h": "レンズの割れたカメラのそばで、倒れていた"
+      },
       "k": "JS-6b:JS-6b-7"
     }, {
       "id": "JS-6b-8",
       "t": "band",
       "x": "その次の夜。ももすけのお気に入りの髪飾りが、階段のいちばん下に落ちていた。持ち主は、そのすぐ横に倒れていた",
       "body": "momosuke",
+      "death": {
+        "w": "momosuke",
+        "p": "階段のいちばん下",
+        "h": "落ちた髪飾りのすぐ横に、倒れていた"
+      },
       "k": "JS-6b:JS-6b-8"
     }, {
       "id": "JS-6b-9",
@@ -145370,6 +145400,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "きゅうこは、作業机の脚のそばで、動かなくなった。こめかみから流れた血が、床板に、ゆっくりと広がっていく",
       "fx": ["red"],
       "body": "kyuko",
+      "death": {
+        "w": "kyuko",
+        "p": "開かずの部屋の作業机のそば",
+        "h": "作業机の脚のそばで、動かなくなった"
+      },
       "k": "JS-P1:JS-P1-12"
     }],
     "jumpOnly": true
@@ -146042,6 +146077,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "issa",
       "noBlood": true,
+      "death": {
+        "w": "issa",
+        "p": "雪原の吹きだまり",
+        "h": "ピースの形の手袋が、片方だけ雪から突き出ていた"
+      },
       "k": "IH-3-2:IH-3-2-9"
     }, {
       "id": "IH-3-2-10",
@@ -156491,6 +156531,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "ソラシドの画面の灯りで照らす。階段の一番下に、もちまるが、横向きに倒れていた。抱えていた箱から、白いろうそくが散らばっている",
       "fx": ["fallen"],
       "body": "mochimaru",
+      "death": {
+        "w": "mochimaru",
+        "p": "階段の一番下",
+        "h": "散らばった白いろうそくのそばで、横向きに倒れていた"
+      },
       "k": "WZ-2:WZ-2-10"
     }, {
       "id": "WZ-2-11",
@@ -156547,6 +156592,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏口の扉に、内側からは見えなかった跡が残っていた。何度も、何度も叩いた手の跡。……雪の上に、赤い点が、ぽつぽつと続いている",
       "fx": ["red"],
       "body": "kuroba",
+      "death": {
+        "w": "kuroba",
+        "p": "裏口の扉の外",
+        "h": "内側から何度も叩いた手の跡だけが、扉に残っていた"
+      },
       "k": "WZ-3:WZ-3-2"
     }, {
       "id": "WZ-3-3",
@@ -156685,6 +156735,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "開かずの部屋の窓の真下。積もった雪の上に、イチーカが倒れていた。髪をまとめていた紐がほどけ、雪に、赤い色がにじんでいく",
       "fx": ["fallen", "bleed"],
       "body": "ichika",
+      "death": {
+        "w": "ichika",
+        "p": "開かずの部屋の窓の真下",
+        "h": "積もった雪の上に、髪の紐がほどけたまま倒れていた"
+      },
       "k": "WZ-4:WZ-4-10"
     }, {
       "id": "WZ-4-11",
@@ -156727,6 +156782,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "割れた鏡の破片の中に、白瀬が倒れていた。破片の一枚一枚に、赤い色が映っている",
       "fx": ["red", "fallen"],
       "body": "shirase",
+      "death": {
+        "w": "shirase",
+        "p": "割れた鏡の前",
+        "h": "散らばった鏡の破片の中に、倒れていた"
+      },
       "k": "WZ-4:WZ-4-17"
     }, {
       "id": "WZ-4-18",
@@ -156869,6 +156929,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪には、足あとが、1つしか無かった",
       "fx": ["fallen", "bleed"],
       "body": "dra",
+      "death": {
+        "w": "dra",
+        "p": "吹雪の裏口",
+        "h": "扉を叩き続けた手のまま、動かなくなっていた"
+      },
       "k": "WZ-5:WZ-5-17"
     }, {
       "id": "WZ-5-18",
@@ -156928,6 +156993,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "はしごの下で、えるびんが、仰向けに倒れていた。開いた目に、天井の暗がりが映っている。後ろ頭の下の床に、赤い色",
       "fx": ["fallen", "red"],
       "body": "erubin",
+      "death": {
+        "w": "erubin",
+        "p": "はしごの下",
+        "h": "天井の暗がりを見上げたまま、仰向けに倒れていた"
+      },
       "k": "WZ-6:WZ-6-5"
     }, {
       "id": "WZ-6-6",
@@ -156940,6 +157010,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "足あとは、崖の縁で終わっていた。ずっと下の雪の中で、ピンクのスマホの画面が、ぽつんと光っていた。その横に、小さな倒れた影。雪が、赤くにじんでいる",
       "fx": ["fallen", "bleed"],
       "body": "momosuke",
+      "death": {
+        "w": "momosuke",
+        "p": "崖の下の雪の中",
+        "h": "光るスマホの横で、小さく倒れていた"
+      },
       "k": "WZ-6:WZ-6-7"
     }, {
       "id": "WZ-6-8",
@@ -156978,6 +157053,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "倒れた柱時計の下から、小さな手と、数を書きとめていたノートが、のぞいていた。割れた文字盤の針は、23時47分で止まっている。床板の隙間に、赤い色がしみこんでいく",
       "fx": ["fallen", "bleed"],
       "body": "kiki",
+      "death": {
+        "w": "kiki",
+        "p": "倒れた柱時計の下",
+        "h": "数を書きとめていたノートと一緒に、柱時計の下にいた"
+      },
       "k": "WZ-6:WZ-6-13"
     }, {
       "id": "WZ-6-14",
@@ -156995,6 +157075,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝、通り道の奥で、みゅあが、うずくまったまま冷たくなっていた。胸に、編みかけの黒いマフラーを抱いて。壁をかいた指先が、赤く染まっていた",
       "fx": ["fallen", "red"],
       "body": "myua",
+      "death": {
+        "w": "myua",
+        "p": "壁の中の通り道の奥",
+        "h": "編みかけの黒いマフラーを胸に抱いて、うずくまったまま冷たくなっていた"
+      },
       "k": "WZ-6:WZ-6-16"
     }, {
       "id": "WZ-6-17",
@@ -157213,6 +157298,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "あとで見つかったのは、階段の上で折り重なって倒れた2人だった。あつは、きゅうこの手を、最後まで離していなかった",
       "fx": ["fallen"],
       "body": "atsu",
+      "death": {
+        "w": "atsu",
+        "p": "階段の上",
+        "h": "きゅうこの手を最後まで離さずに、折り重なって倒れていた"
+      },
       "k": "WZ-8A:WZ-8A-7b"
     }, {
       "id": "WZ-8A-7c",
@@ -157220,6 +157310,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "2人の下の床板に、赤い色が、ひとつの水たまりになって広がっていた",
       "fx": ["bleed"],
       "body": "kyuko",
+      "death": {
+        "w": "kyuko",
+        "p": "階段の上",
+        "h": "あつと折り重なって、倒れていた"
+      },
       "k": "WZ-8A:WZ-8A-7c"
     }, {
       "id": "WZ-8A-8",
@@ -157267,6 +157362,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "暖炉の前で、ソラシドが、横向きに倒れていた。火の消えた部屋で、眠るように凍えて、そのまま暖炉の石に額を打ったのだった。冷たくなった頬の下、暖炉の石に、赤い色が細く流れている。膝の上で、画面だけが、まだ温かかった",
       "fx": ["fallen", "bleed"],
       "body": "sorashido",
+      "death": {
+        "w": "sorashido",
+        "p": "暖炉の前",
+        "h": "火の消えた部屋で、眠るように横向きに倒れていた"
+      },
       "k": "WZ-8A:WZ-8A-14"
     }, {
       "id": "WZ-8A-15",
@@ -157317,6 +157417,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝、あつは、宿から百歩も離れていない雪の中で、うつ伏せになって冷たくなっていた。凍った岩に打った額の下の雪が、赤い",
       "fx": ["fallen", "red"],
       "body": "atsu",
+      "death": {
+        "w": "atsu",
+        "p": "宿から百歩の雪の中",
+        "h": "宿のすぐ近くの雪の中で、うつ伏せに冷たくなっていた"
+      },
       "k": "WZ-8B:WZ-8B-4b"
     }, {
       "id": "WZ-8B-4c",
@@ -157324,6 +157429,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "ソラシドは、そこから反対の方角の雪だまりで、ポケットのスマホを握ったまま、横向きに倒れていた。雪に、細く赤い筋が残っている",
       "fx": ["fallen"],
       "body": "sorashido",
+      "death": {
+        "w": "sorashido",
+        "p": "反対の方角の雪だまり",
+        "h": "スマホを握ったまま、横向きに倒れていた"
+      },
       "k": "WZ-8B:WZ-8B-4c"
     }, {
       "id": "WZ-8B-5",
@@ -157366,6 +157476,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。吹雪が、やんでいた。裏口から崖へ続く雪の上に、小さな倒れた影が、丸くなっていた。白いリボンが、半分、雪に埋もれている。凍った岩で切った膝のまわりの雪だけが、うっすら赤い",
       "fx": ["fallen", "bleed"],
       "body": "kyuko",
+      "death": {
+        "w": "kyuko",
+        "p": "裏口から崖へ続く雪の上",
+        "h": "白いリボンを半分雪に埋めて、丸くなっていた"
+      },
       "k": "WZ-8B:WZ-8B-11"
     }, {
       "id": "WZ-8B-12",
@@ -165789,6 +165904,7 @@ const xmasNovelDeathEntries = script => {
         h: String(d.h || ''),
         end: endOf(s),
         ch: s.chapter || '',
+        title: String(s.title || ''),
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : s.bg || '') || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
         noBlood: !!r.noBlood || d.w === 'issa'
@@ -165860,6 +165976,11 @@ const xmasNovelDeathWhere = (script, e) => {
   }
   const chs = typeof xmasNovelChapters === 'function' ? xmasNovelChapters(script) : [];
   const ch = chs.find(c => c.id === e.ch) || null;
+  if (!ch || ch.id === 'END' || ch.outside) return {
+    text: e.title ? `「${e.title}」で` : '道の中で',
+    kind: '道の中',
+    tone: '#7a6a8a'
+  };
   const name = typeof xmasNovelEndsChName === 'function' ? xmasNovelEndsChName(ch) : ch ? ch.label : '';
   return {
     text: name ? `${name}で` : '本編で',
@@ -166060,7 +166181,10 @@ const XmasNovelDeathPhoto = ({
     style: {
       width: `${len}%`,
       height: 0,
-      paddingBottom: `${len * r}%`
+      paddingBottom: `${len * r}%`,
+      ...(monster ? {
+        bottom: '2%'
+      } : {})
     }
   }, React.createElement("img", {
     src: src,
