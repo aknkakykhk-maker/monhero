@@ -83,13 +83,19 @@ const ENDING_KIND = { G: 'good', N: 'normal', B: 'bad', A: 'another', X: 'forced
 // ID で決まる種類(先頭の英字と違う物)。END-G2 は真ルートの終章の選びまちがい「真相のその先」(r1126-108 第3弾)
 const ENDING_KIND_ID = { 'END-G2': 'truebad',
   // 助手が解く道の失敗(r1126-115 追記20): …2 = 推理を外す(名指し)・…3 = 倒れる / 間に合わない
-  'END-DM2': 'accuse', 'END-DM3': 'truebad', 'END-DK2': 'accuse', 'END-DK3': 'forced', 'END-DE2': 'accuse', 'END-DE3': 'forced' }; // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
+  'END-DM2': 'accuse', 'END-DM3': 'truebad', 'END-DK2': 'accuse', 'END-DK3': 'forced', 'END-DE2': 'accuse', 'END-DE3': 'forced',
+  'END-G3': 'truebad' }; // END-G3 … 序章の真相のその先(r1126-115 追記32) // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
 // もしもの話(r1126-115): 別ジャンルの話は ifroute、助手の視点の編は pov。id の頭文字は if-routes-r1126-115/README.md の割り振り表で決める
-Object.assign(ENDING_KIND, { I: 'ifroute', R: 'ifroute', H: 'ifroute', T: 'ifroute', W: 'ifroute', Y: 'ifroute', PD: 'pov', PM: 'pov', PK: 'pov', PE: 'pov', PO: 'pov', PQ: 'pov' });
+Object.assign(ENDING_KIND, { I: 'ifroute', R: 'ifroute', H: 'ifroute', T: 'ifroute', W: 'ifroute', Y: 'ifroute', U: 'ifroute', PD: 'pov', PM: 'pov', PK: 'pov', PE: 'pov', PO: 'pov', PQ: 'pov' });
 // 助手が推理を引っ張る道(r1126-115 追記19): みゅあ DM・きき DK・えるびん DE。割り振りは docs/progress/event-xmas-2026/detective-routes/ALLOCATION.md
 Object.assign(ENDING_KIND, { DM: 'detective', DK: 'detective', DE: 'detective' });
 // 途中で主役が変わる道 M7(後半の2回目の推理を助手が引っ張る): ノーマルグッドの助手版 END-DMN1・END-DKN1
 Object.assign(ENDING_KIND, { DMN: 'normal', DKN: 'normal' });
+// 別の犯人の道「十三人目の黒いサンタ」(r1126-115 追記32 N12): J1・J2 はもしも、J3 は犯人編(イチーカの視点の編)、J4 はこの世界の強制バッド
+Object.assign(ENDING_KIND, { J: 'ifroute' });
+Object.assign(ENDING_KIND_ID, { 'END-J3': 'pov', 'END-J4': 'forced' });
+// ワトソンくんが犯人の道「記録係の聖夜」(r1126-115 追記33): END-Z1・Z2(どちらも全滅)。台本は arcs/Z-watson.md
+Object.assign(ENDING_KIND, { Z: 'ifroute' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
