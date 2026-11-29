@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 77e337a94ff037fd
+// source-sha256: f313798b3699c849
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -225792,15 +225792,19 @@ function MsxPlay({
       className: "e"
     }, "🎈"), "遊ぶ", React.createElement("small", null, "体力+・甘え+")), (() => {
       const sh = v.shugyo && v.shugyo.short || 0;
+      const nt = !!(v.shugyo && Array.isArray(v.shugyo.techs) && !v.shugyo.techs.length);
       return React.createElement("button", {
         type: "button",
-        className: `v-p${sh ? ' off' : ''}`,
-        disabled: sh > 0,
+        className: `v-p${sh || nt ? ' off' : ''}`,
+        disabled: sh > 0 || nt,
         onClick: () => setSub('shugyo'),
-        "data-msx-shugyo-hp": sh || undefined
+        "data-msx-shugyo-hp": sh || undefined,
+        "data-msx-shugyo-notech": nt || undefined
       }, React.createElement("div", {
         className: "e"
-      }, "⚔"), "修行", sh ? React.createElement("small", {
+      }, "⚔"), "修行", nt ? React.createElement("small", {
+        className: "hpng"
+      }, "覚えられる", React.createElement("br", null), "技がない") : sh ? React.createElement("small", {
         className: "hpng"
       }, "体力があと", React.createElement("b", null, sh), React.createElement("br", null), "足りない") : React.createElement("small", null, "技を覚える"));
     })(), React.createElement("button", {
@@ -227184,6 +227188,7 @@ const MSX_R3_CSS = `
 .msx .r3 .q-note.y{color:#fde047}
 .msx .r3 .q-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .msx .r3 .q-slot{min-height:56px;border-radius:12px;padding:5px 8px;border:2px dashed #ffffff40;font-size:11px;font-weight:800;color:#cbd5e1;display:flex;flex-direction:column;justify-content:center;gap:0;cursor:pointer}
+.msx .r3 .q-want.need .q-slot{border-color:#fde047;color:#fef9c3;background:#fde0470f}
 .msx .r3 .q-slot.on{border:2px solid #fde047;background:#fde04718;color:#fff}
 .msx .r3 .q-slot small{font-size:9px;color:#cbd5e1}
 .msx .r3 .q-slot .n{font-size:13px;font-weight:900;line-height:1.2}
@@ -230708,6 +230713,7 @@ function MsxR3Shugyo({
     return rest.length ? [rest[0], id] : [id];
   });
   const go = () => {
+    if (!want.length) return;
     const r = SUC.act(s0, {
       kind: 'shugyo',
       course,
@@ -231053,12 +231059,14 @@ function MsxR3Shugyo({
       className: "vv"
     }, b ? `威力+${b.pow}%・命中+${b.hit}%` : 'まだ無し')));
   })() : null);
-  const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」' : '「覚えたい技を｜1つ選んでね。｜2つ選ぶと｜超修行!｜選ばなくても｜能力は｜上がるよ」');
+  const noTech = !list.length;
+  const noTechWhy = full || all.every(x => (s0.techs || []).includes(x.id)) ? '覚えられる技がもうありません' : 'いま覚えられる技がありません(能力や熟練を上げると増える)';
+  const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」' : noTech ? '「いまは｜覚えられる技が｜ないみたい」' : '「まず｜覚えたい技を｜枠に入れてね。｜2つ入れると｜超修行!」');
   const slot = id => {
     if (!id) return React.createElement("div", {
       className: "q-slot msx-kp",
       "data-msx-r3-qslot": "0"
-    }, want.length ? superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行' : '+ 下の緑の技のカードから 技を選ぶ');
+    }, want.length ? superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行' : noTech ? 'いま覚えられる技がない' : '+ 「3 覚えられる技」の緑の技を押して入れる');
     const t = all.find(x => x.id === id) || {};
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
     const rate = typeof SUC.techRate === 'function' ? SUC.techRate(s0, t, {
@@ -231126,8 +231134,21 @@ function MsxR3Shugyo({
     className: "msx-kp",
     "data-msx-r3-qsay": true
   }, say)), React.createElement("div", {
+    className: `q-sec q-want${want.length ? '' : ' need'}`,
+    "data-msx-r3-qwant": true
+  }, React.createElement("h3", null, React.createElement("i", null, "1"), "覚えたい技", React.createElement("span", {
+    className: "tk"
+  }, "2つで🔥超修行・残り", superLeft, "回")), React.createElement("div", {
+    className: "q-slots"
+  }, slot(want[0]), slot(want[1])), isSuper ? React.createElement("div", {
+    className: "q-note y msx-kp",
+    "data-msx-r3-super": true
+  }, "🔥 超修行: チケット", superTk, "枚・2つとも覚えることがある・覚える率 +", SH.superAdd || 15, "%・能力の上がりと疲れは2回分") : null, superWhy && want.length ? React.createElement("div", {
+    className: "q-note msx-kp",
+    "data-msx-r3-superwhy": true
+  }, "🔥 ", superWhy, "ので、技は1つだけ選べる(別の技を押すと入れ替わる)") : null), React.createElement("div", {
     className: "q-sec"
-  }, React.createElement("h3", null, React.createElement("i", null, "1"), "行き先", React.createElement("span", {
+  }, React.createElement("h3", null, React.createElement("i", null, "2"), "行き先", React.createElement("span", {
     className: "tk"
   }, "🎫 チケット ", tickets, "枚")), React.createElement("div", {
     className: "r3-bar q-dest"
@@ -231186,18 +231207,6 @@ function MsxR3Shugyo({
     className: "q-note msx-kp",
     "data-msx-r3-qapt": true
   }, "📏 「", MSX_R3_DIST[SUC.DIST_UP.course[course]], "」の間合いの修行。ときどき、その間合い適性が1段上がる", typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : '') : null), React.createElement("div", {
-    className: "q-sec"
-  }, React.createElement("h3", null, React.createElement("i", null, "2"), "覚えたい技", React.createElement("span", {
-    className: "tk"
-  }, "2つで🔥超修行・残り", superLeft, "回")), React.createElement("div", {
-    className: "q-slots"
-  }, slot(want[0]), slot(want[1])), isSuper ? React.createElement("div", {
-    className: "q-note y msx-kp",
-    "data-msx-r3-super": true
-  }, "🔥 超修行: チケット", superTk, "枚・2つとも覚えることがある・覚える率 +", SH.superAdd || 15, "%・能力の上がりと疲れは2回分") : null, superWhy && want.length ? React.createElement("div", {
-    className: "q-note msx-kp",
-    "data-msx-r3-superwhy": true
-  }, "🔥 ", superWhy, "ので、技は1つだけ選べる(別の技を押すと入れ替わる)") : null), React.createElement("div", {
     className: "q-sec q-list",
     "data-msx-r3-techlist": true
   }, React.createElement("h3", null, React.createElement("i", null, "3"), "覚えられる技", React.createElement("span", {
@@ -231320,18 +231329,22 @@ function MsxR3Shugyo({
     className: "q-note msx-kp"
   }, "ランクが高い技ほど覚えにくい。能力・忠誠度・人気がよく仕上がっているほど、行き先の旬の季節ほど覚えやすい。外した技は、その技だけ次から覚えやすくなる。", typeof msxBetaAidOk !== 'function' || msxBetaAidOk('dra') ? '助手がドラだと、さらに覚えやすい' : '')));
   const hpShort = shortOf(isSuper);
-  const foot = React.createElement(React.Fragment, null, hpShort ? React.createElement("div", {
+  const pickWhy = noTech ? noTechWhy : want.length ? '' : '覚えたい技を枠に入れてください';
+  const foot = React.createElement(React.Fragment, null, pickWhy ? React.createElement("div", {
+    className: "q-hpng msx-kp",
+    "data-msx-r3-qpick": true
+  }, "📝 ", pickWhy) : null, hpShort ? React.createElement("div", {
     className: "q-hpng msx-kp",
     "data-msx-r3-qhp": true
   }, "💔 ", isSuper ? '超修行' : '修行', "は体力を ", hpOf(isSuper), " 使う。体力があと ", React.createElement("b", null, hpShort), " 足りない(休む・遊ぶで回復)") : null, React.createElement("div", {
     className: "v-ft"
   }, React.createElement("button", {
     type: "button",
-    className: `go${hpShort ? ' off' : ''}`,
-    disabled: tickets <= 0 || hpShort > 0,
+    className: `go${hpShort || pickWhy ? ' off' : ''}`,
+    disabled: tickets <= 0 || hpShort > 0 || !!pickWhy,
     onClick: go,
     "data-msx-r3-shugyo": true
-  }, hpShort ? `体力があと${hpShort}足りない` : React.createElement(React.Fragment, null, isSuper ? '🔥 超修行する' : '⚔ 修行する', "(🎫 ", tickets, " → ", Math.max(0, tickets - (isSuper ? superTk : 1)), ")"))));
+  }, pickWhy ? noTech ? '修行できない' : '技を枠に入れると修行できる' : hpShort ? `体力があと${hpShort}足りない` : React.createElement(React.Fragment, null, isSuper ? '🔥 超修行する' : '⚔ 修行する', "(🎫 ", tickets, " → ", Math.max(0, tickets - (isSuper ? superTk : 1)), ")"))));
   return React.createElement(MsxR3Frame, {
     run: run,
     onBack: onBack,
