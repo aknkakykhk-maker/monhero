@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0f311c5bf7484e94
+// source-sha256: 38fe621c854ea40a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -106568,11 +106568,13 @@ const RHYTHM_MODE_SELECT_CSS = `
 @supports (width:1cqh){.mhms-art-img{width:min(max(var(--mhms-w),var(--mhms-cover)),var(--mhms-cap))}}
 @container (max-height:120px){.mhms-art-img{left:30%!important}}
 /* 顔で寄せる立ち絵(stand-*)は、顔の真ん中を --mhms-fx に置く。背の低い枠では左へ寄せて、右下の「立ち絵ON」「コメントON」とぶつけない */
-.mhms-art-box{--mhms-fx:50%}
+.mhms-art-box{--mhms-fx:50%;--mhms-fxw:50cqw}
+/* PC(アプリが600pxの幅で、高さが十分ある横向き)は左の列が縦に細く高いので、少し広げて頭が入る大きさを稼ぐ(右のボタンは今の約9割の幅。2026-11-29 AT-2611E-119) */
+@media (orientation:landscape) and (min-height:560px){[data-rhythm-mode-assistant]{width:38%!important}}
 /* 横持ちは立ち絵の枠の右がそのまま札の並びに接していて、枠より幅の広い絵(みゅあのうさ耳・腕)が右の端でまっすぐ切られて見えた
    (2026-11-29 API総点検 AT-2611E-004)。顔の大きさ・位置は変えず、右の端だけ溶かして切り口を見せない */
 @media (orientation:landscape){[data-rhythm-mode-assistant-art-box]>.mhms-float{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent 100%);mask-image:linear-gradient(to right,#000 80%,transparent 100%)}}
-@container (max-height:120px){.mhms-art-face{--mhms-fx:34%}}
+@container (max-height:120px){.mhms-art-face{--mhms-fx:34%;--mhms-fxw:34cqw}}
 /* 細い枠(縦持ちの375幅まで)では「立ち絵ON」「コメントON」を右の端に縦に並べ、体にかかる幅を狭くする(2026-10-26 カゲあつ「あつの手と胸に乗る」) */
 @container (max-width:360px){.mhms-art-toggles{flex-direction:column;align-items:flex-end;gap:4px}.mhms-art-toggles>button{min-height:28px;padding-left:8px;padding-right:8px}}
 .mhms-card{position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18)}
@@ -106954,11 +106956,16 @@ const rhythmModeStandFacePlace = (face, box, natH) => {
   const eyeI = box.t + vis * face.eye,
     cxI = box.l + (box.r - box.l) * face.cx;
   const cap = natH > 0 ? ` ${(natH * faceI * R.upMax).toFixed(1)}px,` : '';
-  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${(R.w * 100).toFixed(1)}cqw), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh), min(${(faceI * 100).toFixed(3)}cqh, ${(R.w * 100).toFixed(1)}cqw))`;
+  const hw = Number.isFinite(face.hl) && Number.isFinite(face.hr) && face.hl + face.hr > 0.5 ? {
+    l: face.hl,
+    r: face.hr
+  } : null;
+  const wCap = hw ? `min(${(R.w * 100).toFixed(1)}cqw, min(var(--mhms-fxw), 100cqw - var(--mhms-fxw)) * ${(2 / (hw.l + hw.r)).toFixed(4)})` : `${(R.w * 100).toFixed(1)}cqw`;
+  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${wCap}), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh${hw ? ', ' + wCap : ''}), min(${(faceI * 100).toFixed(3)}cqh, ${wCap}))`;
   const wK = box.ar / faceI;
   return {
     width: `calc(${F} * ${wK.toFixed(4)})`,
-    left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK).toFixed(4)})`,
+    left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK + (hw ? (hw.r - hw.l) / 2 : 0)).toFixed(4)})`,
     top: `max(calc(min(${F} * ${eyeK.toFixed(4)}, 100cqh - ${F} * ${(1 + R.lowBelow).toFixed(2)}) - ${F} * ${(eyeI / faceI).toFixed(4)}), calc(100cqh - ${F} * ${(1 / faceI).toFixed(4)}))`
   };
 };
@@ -177353,6 +177360,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4305,
       m: 0.58,
       cx: 0.5339,
+      hl: 3.60,
+      hr: 4.30,
       above: 0.7
     },
     momosuke: {
@@ -177361,6 +177370,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4296,
       m: 0.78,
       cx: 0.5051,
+      hl: 3.02,
+      hr: 3.14,
       above: 0.7
     },
     kiki: {
@@ -177368,35 +177379,45 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.3357,
       chin: 0.4301,
       m: 0.904,
-      cx: 0.5388
+      cx: 0.5388,
+      hl: 2.08,
+      hr: 1.83
     },
     atsu: {
       top: 0.0726,
       eye: 0.3274,
       chin: 0.4296,
       m: 0.76,
-      cx: 0.4669
+      cx: 0.4669,
+      hl: 2.29,
+      hr: 2.13
     },
     kyuko: {
       top: 0.0584,
       eye: 0.3167,
       chin: 0.4297,
       m: 0.949,
-      cx: 0.5084
+      cx: 0.5084,
+      hl: 2.22,
+      hr: 2.28
     },
     sorashido: {
       top: 0.0008,
       eye: 0.2722,
       chin: 0.4301,
       m: 1.175,
-      cx: 0.4165
+      cx: 0.4165,
+      hl: 1.38,
+      hr: 1.30
     },
     erubin: {
       top: 0.0109,
       eye: 0.2535,
       chin: 0.4303,
       m: 1.316,
-      cx: 0.4834
+      cx: 0.4834,
+      hl: 1.28,
+      hr: 1.24
     }
   },
   'stand-sekiyuou': {
@@ -177405,7 +177426,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.285,
       chin: 0.43,
       m: 1.079,
-      cx: 0.5166
+      cx: 0.5166,
+      hl: 1.73,
+      hr: 1.72
     }
   },
   'stand-hosei': {
@@ -177414,7 +177437,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.2938,
       chin: 0.4301,
       m: 1.059,
-      cx: 0.3906
+      cx: 0.3906,
+      hl: 1.91,
+      hr: 1.84
     }
   },
   'stand-halloween': {
@@ -177424,6 +177449,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 0.541,
       cx: 0.5108,
+      hl: 4.20,
+      hr: 4.20,
       above: 0.95
     },
     momosuke: {
@@ -177432,6 +177459,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4303,
       m: 0.88,
       cx: 0.5274,
+      hl: 2.99,
+      hr: 2.61,
       above: 0.95
     },
     kiki: {
@@ -177440,6 +177469,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4305,
       m: 0.709,
       cx: 0.5304,
+      hl: 2.84,
+      hr: 2.20,
       above: 0.95
     }
   },
@@ -177450,6 +177481,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4298,
       m: 1.01,
       cx: 0.4725,
+      hl: 3.80,
+      hr: 3.65,
       above: 0.75
     }
   },
@@ -177467,7 +177500,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.3308,
       chin: 0.43,
       m: 0.738,
-      cx: 0.5292
+      cx: 0.5292,
+      hl: 2.23,
+      hr: 2.66
     }
   },
   twintail: {
@@ -177486,6 +177521,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.664,
       cx: 0.5227,
+      hl: 1.84,
+      hr: 1.80,
       above: 0.95
     }
   },
@@ -177547,6 +177584,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4297,
       m: 0.654,
       cx: 0.4593,
+      hl: 2.80,
+      hr: 3.27,
       above: 0.95
     },
     kiki: {
@@ -177555,6 +177594,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4302,
       m: 0.727,
       cx: 0.5748,
+      hl: 2.90,
+      hr: 1.82,
       above: 0.95
     },
     momosuke: {
@@ -177563,6 +177604,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 0.686,
       cx: 0.5627,
+      hl: 3.60,
+      hr: 3.01,
       above: 0.95
     },
     sorashido: {
@@ -177571,6 +177614,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 1.054,
       cx: 0.579,
+      hl: 1.65,
+      hr: 1.52,
       above: 0.95
     },
     atsu: {
@@ -177579,6 +177624,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.931,
       cx: 0.455,
+      hl: 1.70,
+      hr: 1.78,
       above: 0.95
     },
     erubin: {
@@ -177587,6 +177634,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 1.007,
       cx: 0.5504,
+      hl: 2.02,
+      hr: 1.99,
       above: 0.95
     },
     kyuko: {
@@ -177595,6 +177644,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.921,
       cx: 0.4356,
+      hl: 1.70,
+      hr: 2.82,
       above: 0.95
     }
   }
