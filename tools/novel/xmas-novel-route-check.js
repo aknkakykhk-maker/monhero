@@ -3,8 +3,9 @@
 //   ① 通しで遊んだ時に問いの行で残す状態と、地図より前の保存(章の頭 snaps・読んだ印 read)から機械で作る状態が、中身まで同じ
 //   ② 機械で作るのは1回だけ(seeded の印があれば何もしない)
 //   ③ 正規化: 壊れた値・台本に無い場面・問いの行でなくなった物・形の違うキーを捨てる。back も cur と同じ正規化
-//   ④ 大きさ: 両方の派で全部通っても 20万字以下(r1126-108 で 6万字から9万字、r1126-115 追記20 で20万字へ上げた)
+//   ④ 大きさ: 両方の派で全部通っても、端末に書く形(v2)で 20万字以下(r1126-108 で 6万字から9万字、r1126-115 追記20 で20万字へ上げた)
 //   ⑤ mh_xmas_novel_v1 の正規化(xmasNovelNormalize)は route のキーを持たない(今の保存の形を変えていない)
+//   ⑥ 軽くした形 v2: 古い形 v1 と同じ所・同じ手がかり帳へ戻れる / 書き直しても変わらない / 大きさ / 壊れた番号を捨てる / 古い版のゲームが v2 を読んでも場所には戻れる
 // 使い方: node tools/novel/xmas-novel-route-check.js
 'use strict';
 const fs = require('fs');
@@ -16,7 +17,7 @@ const P = (f) => path.join(ROOT, 'monster-hero/src/parts', f);
 const ctx = vm.createContext({});
 vm.runInContext(`${fs.readFileSync(P('79-xmas-novel-engine.jsx'), 'utf8')}\n${fs.readFileSync(P('79-xmas-novel-script.jsx'), 'utf8')}
 this.E = { S: XMAS_NOVEL_SCRIPT, xmasNovelFreshCur, xmasNovelSettle, xmasNovelStep, xmasNovelAnswer, xmasNovelJump, xmasNovelOptionsOf, xmasNovelCtx, xmasNovelApplyRow,
-  xmasNovelEndingAhead, xmasNovelNormalize, xmasNovelRouteSeed, xmasNovelRouteRecord, xmasNovelRouteNormalize, XMAS_NOVEL_ROUTE_KEY };`, ctx);
+  xmasNovelEndingAhead, xmasNovelNormalize, xmasNovelRouteSeed, xmasNovelRouteRecord, xmasNovelRouteNormalize, xmasNovelRoutePack, XMAS_NOVEL_ROUTE_KEY };`, ctx);
 const E = ctx.E;
 const S = E.S;
 let bad = 0;
@@ -55,8 +56,11 @@ let total = 0;
   const label = `${side ? 'ソラシド派' : 'あつ派'}${late ? '・後半' : ''}${stop ? `・${stop}で止め` : ''}`;
   const { save, route } = play(side, late, stop);
   const seeded = E.xmasNovelRouteSeed(S, save, null);
-  // 1回目の推理(やり直しなし)の先(2段目 Q7m)は機械では作らない(1回目の推理から読み直せば着く)
-  const want = Object.keys(route.at).filter((k) => !/^Q7m\|/.test(k)).sort();
+  // 1回目の推理(やり直しなし)の先(2段目 Q7m・3段目 Q7h・4段目 Q7k)は機械では作らない(1回目の推理から読み直せば着く。
+  //   地図より前の古い保存に Q7h・Q7k の記録はありえない・r1126-115 追記37)
+  const want = Object.keys(route.at).filter((k) => !/^Q7[mhk]\|/.test(k)).sort();
+  const extra = Object.keys(route.at).filter((k) => /^Q7[hk]\|/.test(k) && !seeded.at[k]);
+  if (process.env.ROUTE_VERBOSE) console.log(`  ${label}: 機械で作らない先の問い ${extra.join(' ')}`);
   const got = Object.keys(seeded.at).sort();
   const same = want.filter((k) => JSON.stringify(route.at[k]) === JSON.stringify(seeded.at[k]));
   check(`① ${label}: 機械で作った分かれ道が、通しの状態と中身まで同じ`, same.length === want.length && got.length === want.length, `通し${want.length} 機械${got.length} 同じ${same.length}`);
@@ -67,10 +71,32 @@ let total = 0;
 {
   const a = play(0, true, null).route; const b = play(1, true, null).route; const c = play(0, false, null).route; const d = play(1, false, null).route;
   const all = { v: 1, at: { ...a.at, ...b.at, ...c.at, ...d.at }, back: null, seeded: 1 };
-  const n = JSON.stringify(E.xmasNovelRouteNormalize(all, S)).length;
+  // 測るのは端末に実際に書く形(軽くした形 v2)。古い形 v1 を読めることは ⑥ で別に確かめる(2026-11-29 窓口の判断)
+  const n = JSON.stringify(E.xmasNovelRoutePack(E.xmasNovelRouteNormalize(all, S))).length;
   // 上限は r1126-108(分かれ道を弾ごとに足す)で 6万字 → 9万字。端末の保存(数MB)に対して十分小さい
   // 2026-11-29 r1126-115 追記20(本編に強制バッド6つの選択を足して 11万字)で 9万字 → 20万字(窓口の判断。保存の形は変えない・端末の保存枠 5MB に対して十分小さい。1か所ごとを軽くする直しは開発部の別の仕事)
-  check('④ 両方の派で全部通っても 20万字以下', n <= 200000, `${Object.keys(all.at).length}か所 ${n}字`);
+  check('④ 両方の派で全部通っても 20万字以下(書く形 v2 で測る)', n <= 200000, `${Object.keys(all.at).length}か所 ${n}字`);
+}
+// ⑥ 軽くした形 v2(書くのは v2・読むのは v1 と v2)
+{
+  const a = play(0, true, null).route; const b = play(1, true, null).route; const c = play(0, false, null).route; const d = play(1, false, null).route;
+  const v1 = { v: 1, at: { ...a.at, ...b.at, ...c.at, ...d.at }, back: c.at[Object.keys(c.at)[3]], seeded: 1 };
+  const fromV1 = E.xmasNovelRouteNormalize(JSON.parse(JSON.stringify(v1)), S);
+  const packed = JSON.parse(JSON.stringify(E.xmasNovelRoutePack(fromV1))); // 端末に書いて読み直すのと同じ
+  const fromV2 = E.xmasNovelRouteNormalize(packed, S);
+  check('⑥ v1 と v2 で、読んだ中身が同じ(全部の分かれ道・読み直す前の続き)', JSON.stringify(fromV1) === JSON.stringify(fromV2), `${Object.keys(fromV2.at).length}か所`);
+  const same = Object.keys(fromV1.at).filter((k) => { const x = E.xmasNovelSettle(S, fromV1.at[k]); const y = E.xmasNovelSettle(S, fromV2.at[k]); return x && y && x.row && y.row && x.row.id === y.row.id && JSON.stringify(x.cur.clues) === JSON.stringify(y.cur.clues); });
+  check('⑥ v1 と v2 で、↺ の飛ぶ先が同じ行・同じ手がかり帳', same.length === Object.keys(fromV1.at).length, `${same.length}/${Object.keys(fromV1.at).length}`);
+  check('⑥ v2 を読んで書き直しても変わらない', JSON.stringify(E.xmasNovelRoutePack(fromV2)) === JSON.stringify(packed));
+  const n1 = JSON.stringify(fromV1).length; const n2 = JSON.stringify(packed).length;
+  check('⑥ v2 は v1 の3分の1以下', n2 * 3 <= n1, `v1 ${n1}字 → v2 ${n2}字`);
+  const k = Object.keys(packed.at)[5];
+  const broken = JSON.parse(JSON.stringify(packed)); broken.at[k].c = [0, 99999, 'x', -1, 1.5]; broken.at[k].a = [99999, null];
+  const nb = E.xmasNovelRouteNormalize(broken, S);
+  check('⑥ v2 の壊れた番号は捨て、正しい番号だけ読む', nb.at[k] && nb.at[k].clues.length === 1 && Object.keys(nb.at[k].ans).length === 0);
+  // 古い版のゲーム(v2 を知らない)が v2 を読んだとき: 場所・フラグ・パネルは残る(手がかり帳と答えは空になる)
+  const legacy = E.xmasNovelRouteNormalize({ ...packed, v: 1 }, S);
+  check('⑥ 古い版のゲームが v2 を読んでも、全部の分かれ道の場所には戻れる', Object.keys(legacy.at).length === Object.keys(fromV1.at).length && Object.keys(legacy.at).every((x) => legacy.at[x].scene === fromV1.at[x].scene && legacy.at[x].idx === fromV1.at[x].idx && JSON.stringify(legacy.at[x].flags) === JSON.stringify(fromV1.at[x].flags)));
 }
 // ③ 正規化
 {

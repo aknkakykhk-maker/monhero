@@ -41,7 +41,7 @@ const make = (nowIso) => {
     },
   };
   vm.createContext(ctx);
-  vm.runInContext(`${src}\nthis.o={story:{XMAS_STORY_CHAPTERS,XMAS_STORY_CAST,xmasStoryStatusOf,xmasStoryNormalize,xmasStoryCastAt,xmasStoryMarkSeen,xmasStoryMarkCleared},RAID_XMAS_EVENT,RAID_XMAS_SOURCES,RAID_XMAS_A_TIERS,RAID_XMAS_B_TIERS,RAID_XMAS_STORY_IDS,raidXmasWindowAt,raidXmasUseTry,raidXmasAddDamage,raidXmasLoadState,raidXmasSetDebug,raidXmasStoryCandidates,raidJackNormalizePending,sbSendRaidJackHit,RAID_XMAS_SKILL_NAMES,RAID_JACK_SKILL_NAMES,xmasBattleBonusRateAt,raidJackCollectDueRewards,raidXmasRewardRules,raidXmasGiftId,RAID_JACK_A_TIERS};`, ctx);
+  vm.runInContext(`${src}\nthis.o={story:{XMAS_STORY_CHAPTERS,XMAS_STORY_CAST,xmasStoryStatusOf,xmasStoryNormalize,xmasStoryCastAt,xmasStoryMarkSeen,xmasStoryMarkCleared},RAID_XMAS_EVENT,RAID_XMAS_SOURCES,RAID_XMAS_A_TIERS,RAID_XMAS_B_TIERS,RAID_XMAS_STORY_IDS,raidXmasWindowAt,raidXmasUseTry,raidXmasAddDamage,raidXmasLoadState,raidXmasSetDebug,raidXmasStoryCandidates,raidJackNormalizePending,sbSendRaidJackHit,RAID_XMAS_SKILL_NAMES,RAID_JACK_SKILL_NAMES,xmasBattleBonusRateAt,raidJackCollectDueRewards,raidXmasRewardRules,raidXmasGiftId,RAID_JACK_A_TIERS,RAID_XMAS_BATTLE_TIER_MULTS,RAID_XMAS_CHAIN,raidXmasIsChainEnemy,raidXmasBattleTierMult,raidXmasBattleDamageMult,raidXmasChainStep,raidXmasChainInitial};`, ctx);
   return { o: ctx.o, calls, store, setResponder: (f) => { responder = f; } };
 };
 const OPEN = '2026-12-01T12:00:00+09:00';
@@ -250,6 +250,50 @@ const totalsBody = (a1) => JSON.stringify([{ kind: 'a', tier: 1, total_damage: a
       && scr.includes("santa && !lite && skill === 'sweep' && geo.all.map(") && css.includes('@keyframes santaGas'));
     check('技の見せ方: 技の長さは全員共通の表のまま(サンタ専用の長さを作らない=待ち時間・進行はジャックと同じ)',
       scr.includes("const ms = !motion ? null : motion === 'awakenedMoo' ? TACTICS_MOO_SKILL_MS[skill] : TACTICS_ENEMY_SKILL_MS_DEFAULT[skill];"));
+  }
+  // ⑦ モンヒロバトルの伸び方(r1129 レイド 追記3・案3「段階の伸び＋連携」)
+  {
+    const o = make(OPEN).o;
+    const A = (t, extra = {}) => ({ id: 'Jack', raidXmas: true, raidJackTier: t, ...extra });
+    check('伸び方: 段階の倍率は 1.2 / 1.4 / 1.6 / 1.8 / 2.0・連携は1段 +10%・15段まで',
+      JSON.stringify(o.RAID_XMAS_BATTLE_TIER_MULTS) === '[1.2,1.4,1.6,1.8,2]' && o.RAID_XMAS_CHAIN.perStage === 0.1 && o.RAID_XMAS_CHAIN.max === 15);
+    check('伸び方: 黒いサンタのレイドバトル(A)だけに効く(B・ジャック・ふつうの敵は1倍)',
+      o.raidXmasBattleTierMult(A('a1')) === 1.2 && o.raidXmasBattleTierMult(A('a5')) === 2 && o.raidXmasBattleDamageMult(A('b5'), { stage: 9 }) === 1
+      && o.raidXmasBattleDamageMult({ id: 'Jack', raidJackTier: 'a5' }, { stage: 9 }) === 1 && o.raidXmasBattleDamageMult(null, { stage: 9 }) === 1
+      && o.raidXmasBattleDamageMult({ id: 'Dino' }, { stage: 15 }) === 1);
+    check('伸び方: 最後の段階を倒したあとのサンタ(a5 のまま)も 2.0 倍',
+      o.raidXmasBattleTierMult(A('a5', { name: 'サンタ' })) === 2);
+    check('伸び方: 倍率 = 段階 × (1 + 0.1 × 段)。段は 0〜15 に収める',
+      Math.abs(o.raidXmasBattleDamageMult(A('a3'), { stage: 5 }) - 1.6 * 1.5) < 1e-9
+      && Math.abs(o.raidXmasBattleDamageMult(A('a2'), { stage: 99 }) - 1.4 * 2.5) < 1e-9
+      && o.raidXmasBattleDamageMult(A('a1'), { stage: -3 }) === 1.2 && o.raidXmasBattleDamageMult(A('a1'), null) === 1.2);
+    const S = o.raidXmasChainStep;
+    const a = (monId, kind) => ({ monId, kind });
+    const s1 = S(o.raidXmasChainInitial(), [a('Zan', 'melee'), a('Mia', 'range'), a('Eiki', 'unique')]);
+    check('連携: 違う味方・違う種類でつなぐと1段ずつ(最初の1枚は数えない)', s1.stage === 2 && s1.gained === 2 && !s1.broke && s1.last.monId === 'Eiki');
+    const s2 = S(s1, [a('Zan', 'teaching')]);
+    check('連携: ターンをまたいでも前の攻撃とつなぐ', s2.stage === 3);
+    const s3 = S({ stage: 6, last: a('Zan', 'melee') }, [a('Mia', 'melee'), a('Mia', 'range')]);
+    check('連携: 味方か種類のどちらかが同じなら、上がらないし下がらない', s3.stage === 6 && !s3.broke);
+    const s4 = S({ stage: 7, last: a('Mia', 'range') }, [a('Mia', 'range')]);
+    check('連携: 同じ味方が同じ種類の技を続けると半分(切り捨て)', s4.stage === 3 && s4.broke);
+    const s5 = S({ stage: 9, last: a('Zan', 'melee') }, [], true);
+    check('連携: 味方が倒れると半分・攻撃しないターンは段がそのまま', s5.stage === 4 && s5.halvedByDown && S({ stage: 9, last: a('Zan', 'melee') }, []).stage === 9);
+    let c = o.raidXmasChainInitial();
+    for (let i = 0; i < 10; i++) c = S(c, [a('Zan', 'melee'), a('Mia', 'range'), a('Eiki', 'unique'), a('Pixie', 'teaching')]);
+    check('連携: 15段で止まる', c.stage === 15);
+    check('連携: 形のおかしい攻撃(名前・種類なし)は数えない', S({ stage: 2, last: null }, [null, { monId: 'Zan' }, a('', 'melee'), a('Zan', 'melee')]).stage === 2);
+    const app3 = read(P + '60-app.jsx'); const scr3 = read(P + '71-screen-battle.jsx');
+    check('組み込み: getDmg の最後の掛け算に段階×連携の倍率が入る(予測も実際も同じ getDmg)',
+      app3.includes('+dreamPainTakenBonus(dreamPainRef.current))*raidXmasBattleDamageMult(enemy,raidXmasChain));')
+      && /extremeDifficulty, enemy, enemyIntent, raidXmasChain\]\);/.test(app3));
+    check('組み込み: 段はターンの終わりにだけ動く(時間停止のターンは動かさない)・レイドの始めに 0 へ戻す',
+      app3.includes("if(raidJackRunRef.current.ev==='xmas'&&raidJackRunRef.current.kind==='a'&&nextTurn!==turnCount) advanceRaidXmasChain();")
+      && app3.includes('setRaidXmasChain({ ...raidXmasChainInitial(), pulse: 0, change: null });'));
+    check('組み込み: 戦闘画面に連携の札(data-raid-xmas-chain)を出す', scr3.includes('data-raid-xmas-chain={raidXmasChain.stage}') && app3.includes('raidXmasChain={raidXmasIsChainEnemy(enemy)?'));
+    check('組み込み: ハロウィン(ジャック)の式は変えない(換算・段階の表は元のまま)',
+      read(P + '35-raid-jack.jsx').includes("const RAID_JACK_RHYTHM_DIFFICULTY_FACTORS = Object.freeze({ EASY: 0.25, NORMAL: 0.40, HARD: 0.55, EXPERT: 0.75, MASTER: 1.0, HELL: 1.5 });")
+      && !read(P + '35-raid-jack.jsx').includes('raidXmasChain'));
   }
   console.log(failed ? `\nNG ${failed} 件` : '\nOK: クリスマスのレイドの定義と回数・与ダメージの口');
   process.exit(failed ? 1 : 0);

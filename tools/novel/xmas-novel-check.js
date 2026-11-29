@@ -58,9 +58,9 @@ const walk = (cur0, depth, log) => {
       paths += 1;
       if (st.ending) {
         const e = st.ending.id; reached.set(e, (reached.get(e) || 0) + 1);
-        // パネル: バッドエンドの終わりは12人みんな暗い / 真グッド・ノーマルグッドは、きゅうこの「死んだと見せかけ」が外れている
+        // パネル: 全滅のバッドエンド(END-B)の終わりは12人みんな暗い(END-B2 は全滅しないバッド・r1126-115 追記32) / 真グッド・ノーマルグッドは、きゅうこの「死んだと見せかけ」が外れている
         const pn = st.cur.panel || {};
-        if (st.ending.kind === 'bad' && S.src.includes('SCRIPT') && Object.keys(pn).filter((k) => pn[k] === 'dead' || pn[k] === 'santa').length !== 12) fail(`${e}: 終わりのパネルが12人みんな暗くなっていない ${JSON.stringify(pn)}`);
+        if (st.ending.kind === 'bad' && e === 'END-B' && S.src.includes('SCRIPT') && Object.keys(pn).filter((k) => pn[k] === 'dead' || pn[k] === 'santa').length !== 12) fail(`${e}: 終わりのパネルが12人みんな暗くなっていない ${JSON.stringify(pn)}`);
         if ((e === 'END-G' || e === 'END-N') && pn.kyuko) fail(`${e}: きゅうこのパネルが戻っていない(${pn.kyuko})`);
         // あつルートなどの「選び直す」(次: 問いの行)は、選び直したあとも先へ進めるか、1回だけ見る
         if (st.scene.next && !S.scenes.some((x) => x.id === st.scene.next) && depth < 3) walk(E.xmasNovelJump(S, st.cur, st.scene.next), depth + 1, [...log, `${e}→${st.scene.next}`]);
@@ -84,11 +84,22 @@ const walk = (cur0, depth, log) => {
         if (sc && sc.chapter === 'END') { const key = `${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
         // 主役の探偵が入れ替わる枝(f_DET を書く選択肢・r1126-115 追記19 の途中の分かれ道)も、同じ選択・同じ派で一度たどれば十分(その先は版の場面の1本道。3人分の枝で道が上限を超えるため)
         if (JSON.stringify(o.set || '').includes('f_DET') && !/^A1$/.test(row.id)) { const key = `det|${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
+        // 遅れて効く危ない選択(f_late_*=1 を書く・2026-11-29 強制バッドの入口を散らす)も、同じ選択・同じ派で一度たどれば十分(数場面先で強制バッドへ入って戻るだけ)
+        if ((o.set || []).some((x) => /^f_late_/.test(x.k) && x.v === 1)) { const key = `late|${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
         tries.push([o.i]);
       });
     } else {
       const ans = row.answer || [];
-      if (row.kind === 'present') {
+      if (row.kind === 'present' && row.once) {
+        // やり直しのない突きつけ(1回目の推理の3段目・4段目・r1126-115 追記37): 正解と外れを1回ずつ。
+        //   正解の手がかりを拾い損ねた道では選べないので、外れの行き先(後半)だけをたどる(拾い損ねは台本どおりの道)
+        const have = clueNames(st.cur);
+        const okClue = ans.find((a) => have.includes(a));
+        const wrong = have.find((n) => !ans.includes(n));
+        if (okClue) tries.push([okClue]);
+        if (wrong) tries.push([wrong]);
+        if (!okClue && !wrong) { fail(`${row.id}: 手がかり帳が空で、突きつけられない`); return; }
+      } else if (row.kind === 'present') {
         const have = clueNames(st.cur);
         if (!ans.some((a) => have.includes(a))) { fail(`${row.id}: 正解の手がかり(${ans.join(' / ')})が、この問いまでに手がかり帳にたまっていない(道: ${log.slice(-4).join(' > ')})`); return; }
         const wrong = have.find((n) => !ans.includes(n));
@@ -181,6 +192,15 @@ let eh = E.xmasNovelNormalize({ endAt: { 'END-G': 'x', 'END-B': '2026-12-01T00:0
 if (eh.endAt['END-G'] || !eh.endAt['END-B'] || eh.endAt.bad) fail('正規化: エンドヒストリーの日時が直らない');
 eh = E.xmasNovelRecordEnding(eh, 'END-B', '2026-12-09T00:00:00Z');
 if (eh.endAt['END-B'] !== '2026-12-01T00:00:00Z' || eh.endings.length !== 1) fail('エンドヒストリー: 2回目に見た日時で上書きした');
+// 見たエンディングが 50 個で切れていた(エンドが57個に増えた)。上限で落とさない・はじめて見た日時が残っている物は戻す
+{
+  const ids = Array.from({ length: 70 }, (_, i) => `END-Z${i + 1}`);
+  const big = E.xmasNovelNormalize({ endings: ids }, null);
+  if (big.endings.length !== 70) fail(`正規化: 見たエンディングが ${big.endings.length} 個に切れた(70 個のはず)`);
+  const cut = E.xmasNovelNormalize({ endings: ids.slice(20), endAt: Object.fromEntries(ids.map((e) => [e, '2026-12-01T00:00:00Z'])) }, null);
+  if (cut.endings.length !== 70) fail(`正規化: 日時の残っている見たエンディングが戻らない(${cut.endings.length} 個)`);
+  if (E.xmasNovelNormalize(cut, null).endings.length !== 70) fail('正規化: 2回通すと数が変わる');
+}
 // 遊べる期間(11/28 10:00〜12/31 3:59・r1126-063)
 const at = (iso) => E.xmasNovelPlayableAt(Date.parse(iso));
 if (at('2026-11-28T09:59:00+09:00') || !at('2026-11-28T10:00:00+09:00') || !at('2026-12-31T03:59:00+09:00') || at('2026-12-31T04:00:00+09:00')) fail('遊べる期間の境目がちがう');
