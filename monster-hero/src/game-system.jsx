@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5f6a685f58db990b
+// generated-sha256: 9daf98de930fbb80
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -63092,11 +63092,13 @@ const RHYTHM_MODE_SELECT_CSS = `
 @supports (width:1cqh){.mhms-art-img{width:min(max(var(--mhms-w),var(--mhms-cover)),var(--mhms-cap))}}
 @container (max-height:120px){.mhms-art-img{left:30%!important}}
 /* 顔で寄せる立ち絵(stand-*)は、顔の真ん中を --mhms-fx に置く。背の低い枠では左へ寄せて、右下の「立ち絵ON」「コメントON」とぶつけない */
-.mhms-art-box{--mhms-fx:50%}
+.mhms-art-box{--mhms-fx:50%;--mhms-fxw:50cqw}
+/* PC(アプリが600pxの幅で、高さが十分ある横向き)は左の列が縦に細く高いので、少し広げて頭が入る大きさを稼ぐ(右のボタンは今の約9割の幅。2026-11-29 AT-2611E-119) */
+@media (orientation:landscape) and (min-height:560px){[data-rhythm-mode-assistant]{width:38%!important}}
 /* 横持ちは立ち絵の枠の右がそのまま札の並びに接していて、枠より幅の広い絵(みゅあのうさ耳・腕)が右の端でまっすぐ切られて見えた
    (2026-11-29 API総点検 AT-2611E-004)。顔の大きさ・位置は変えず、右の端だけ溶かして切り口を見せない */
 @media (orientation:landscape){[data-rhythm-mode-assistant-art-box]>.mhms-float{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent 100%);mask-image:linear-gradient(to right,#000 80%,transparent 100%)}}
-@container (max-height:120px){.mhms-art-face{--mhms-fx:34%}}
+@container (max-height:120px){.mhms-art-face{--mhms-fx:34%;--mhms-fxw:34cqw}}
 /* 細い枠(縦持ちの375幅まで)では「立ち絵ON」「コメントON」を右の端に縦に並べ、体にかかる幅を狭くする(2026-10-26 カゲあつ「あつの手と胸に乗る」) */
 @container (max-width:360px){.mhms-art-toggles{flex-direction:column;align-items:flex-end;gap:4px}.mhms-art-toggles>button{min-height:28px;padding-left:8px;padding-right:8px}}
 .mhms-card{position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18)}
@@ -63358,9 +63360,13 @@ const rhythmModeStandFacePlace = (face, box, natH) => {
   const eyeI = box.t + vis * face.eye, cxI = box.l + (box.r - box.l) * face.cx;
   const cap = natH > 0 ? ` ${(natH * faceI * R.upMax).toFixed(1)}px,` : '';
   // 絵の高さ = F / faceI。枠の下まで届く F は 枠の高さ × faceI
-  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${(R.w * 100).toFixed(1)}cqw), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh), min(${(faceI * 100).toFixed(3)}cqh, ${(R.w * 100).toFixed(1)}cqw))`;
+  // 頭(耳・リボン・ツインテールの上のほうまで)の左右の長さ hl・hr(顔の表・目から顎の長さ F の何倍か)が枠の幅に入る大きさまで。
+  //   頭を --mhms-fxw(枠の幅の真ん中。背の低い枠は左寄り)に置くので、左右どちらか狭いほうの2倍を頭の幅で割る(2026-11-29 AT-2611E-119: 縦に細い枠で頭が右で切れた)。表に無いときは今までの w 倍だけ
+  const hw = Number.isFinite(face.hl) && Number.isFinite(face.hr) && face.hl + face.hr > 0.5 ? { l: face.hl, r: face.hr } : null;
+  const wCap = hw ? `min(${(R.w * 100).toFixed(1)}cqw, min(var(--mhms-fxw), 100cqw - var(--mhms-fxw)) * ${(2 / (hw.l + hw.r)).toFixed(4)})` : `${(R.w * 100).toFixed(1)}cqw`;
+  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${wCap}), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh${hw ? ', ' + wCap : ''}), min(${(faceI * 100).toFixed(3)}cqh, ${wCap}))`;
   const wK = box.ar / faceI;
-  return { width: `calc(${F} * ${wK.toFixed(4)})`, left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK).toFixed(4)})`,
+  return { width: `calc(${F} * ${wK.toFixed(4)})`, left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK + (hw ? (hw.r - hw.l) / 2 : 0)).toFixed(4)})`,
     // 目の線は eyeK の所。ただし顎の下に F の lowBelow 倍が残るよう、背の低い枠では上へ寄せる
     top: `max(calc(min(${F} * ${eyeK.toFixed(4)}, 100cqh - ${F} * ${(1 + R.lowBelow).toFixed(2)}) - ${F} * ${(eyeI / faceI).toFixed(4)}), calc(100cqh - ${F} * ${(1 / faceI).toFixed(4)}))` };
 };
@@ -70066,7 +70072,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"2-3-9b","t":"band","x":"ゴトン(暗い2階で、何かが動く音)","fx":["se"],"se":"tap","k":"C2-3:2-3-9b"},
 {"id":"2-3-9c","t":"band","x":"……ガタン(続けて、台所の奥。裏口のほうで、重い木の落ちるような音)","fx":["se"],"se":"impact","k":"C2-3:2-3-9c"},
 {"id":"2-3-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……上と、台所の奥。二か所、鳴った。……台所の奥って、裏口だよな","e":"normal","k":"C2-3:2-3-9a"},
-{"id":"2-3-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……2階と、台所の奥。音が2つです。台所の奥には、裏口があります","e":"normal","k":"C2-3:2-3-9s"},{"t":"q","id":"A2","kind":"action","x":"暗闇の中、2階と台所の奥で、物音が1つずつ。もちまるは「そこを動かないで」と言った——","replies":{},"label":"行動の選択","options":[{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C2-X","x":"あつが、ろうそくを待たずに、手さぐりで台所の奥へ急ぐ(今なら、裏口の音に間に合うかもしれない。もちまるは、吹雪の夜は裏口を開けておくと言っていた)"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C2-X","x":"ソラシドが、ろうそくを待たずに、画面の灯りだけで台所の奥へ急ぐ(今なら、裏口の音に間に合うかもしれない。もちまるは、吹雪の夜は裏口を開けておくと言っていた)"},{"to":"2-3-10","x":"ろうそくを待って、みんなで2階の黒羽の部屋へ行く"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":2}],"to":"DK-2-1","x":"暗闇の中、玄関のほうで、小さく数を数える声がする。……その声のほうへ"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"to":"PD-1","x":"そのころ、台所の奥の食料庫で——(ドラの目で)"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"to":"WZ-1","x":"暗闇の中、暖炉の前のノートパソコンの画面だけが、青白く光っている。……その画面を、のぞきこむ"}],"k":"C2-3:A2"},
+{"id":"2-3-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……2階と、台所の奥。音が2つです。台所の奥には、裏口があります","e":"normal","k":"C2-3:2-3-9s"},{"t":"q","id":"A2","kind":"action","x":"暗闇の中、2階と台所の奥で、物音が1つずつ。もちまるは「そこを動かないで」と言った——","replies":{},"label":"行動の選択","options":[{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C2-X","x":"あつが、ろうそくを待たずに、手さぐりで台所の奥へ急ぐ(今なら、裏口の音に間に合うかもしれない。もちまるは、吹雪の夜は裏口を開けておくと言っていた)"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C2-X","x":"ソラシドが、ろうそくを待たずに、画面の灯りだけで台所の奥へ急ぐ(今なら、裏口の音に間に合うかもしれない。もちまるは、吹雪の夜は裏口を開けておくと言っていた)"},{"to":"2-3-10","x":"ろうそくを待って、みんなで2階の黒羽の部屋へ行く"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":2}],"to":"DK-2-1","x":"暗闇の中、玄関のほうで、小さく数を数える声がする。……その声のほうへ"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"to":"PD-1","x":"そのころ、台所の奥の食料庫で——(ドラの目で)"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"to":"WZ-1","x":"暗闇の中、誰かのスマホの小さな灯りが、ひとつ、またひとつと、ともっていく。……その灯りを、数える"}],"k":"C2-3:A2"},
 {"id":"2-3-10","t":"band","x":"もちまるのろうそくが届く。みんなで2階へ上がると、黒羽の部屋の前に、白瀬が立ちつくしていた","k":"C2-3:2-3-10"},
 {"id":"2-3-11","t":"line","w":"shirase","x":"黒羽さんの部屋の扉が……開いています。中に、誰も……","f":"close","k":"C2-3:2-3-11"}]},
 {"id":"C2-4","chapter":"C2","title":"どこへ","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"ペンションのホール(ろうそく","next":"C2-5","rows":[{"id":"2-4-1","t":"line","w":"atsu","x":"鍵をかけて朝まで出ないって言ってたのに！","e":"angry","k":"C2-4:2-4-1"},
@@ -74021,19 +74027,17 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-YL-5","t":"line","w":"atsu","x":"何回やり直しても、本当の夜は、変わらなかったね。……だから、あの夜のことは、ちゃんと覚えておこう","e":"normal","k":"OUT-YL:OUT-YL-5"},
 {"id":"OUT-YL-5b","t":"band","x":"誰かが、ほっと笑った。つられて、みんなも笑った","k":"OUT-YL:OUT-YL-5b"},
 {"id":"OUT-YL-6","t":"band","x":"部屋の時計が、0時を指した。……鐘は、鳴らなかった","k":"OUT-YL:OUT-YL-6"}],"outside":true},
-{"id":"WZ-1","chapter":"END","title":"青白い表","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"WZ-2","rows":[{"id":"WZ-1-1","t":"band","x":"——これは、起きなかった夜の話。……ワトソンくんの時計が、一度も、ずれていなかった夜の話","k":"WZ-1:WZ-1-1"},
-{"id":"WZ-1-2","t":"band","x":"真っ暗なホール。灯りを持っているのは、暖炉の前で開いたままの、ソラシドのノートパソコンだけだった","k":"WZ-1:WZ-1-2"},
-{"id":"WZ-1-3","t":"band","x":"青白い画面に、見たことのない表が開いている。左の列に時刻。右の列に、名前","k":"WZ-1:WZ-1-3"},
-{"id":"WZ-1-4","t":"band","x":"『12/19 23:47 黒羽さん 裏口 —— 記録』『12/20 0:20 もちまるさん 階段 —— 予定』……表は、下へ、下へと続いていた","k":"WZ-1:WZ-1-4"},
-{"id":"WZ-1-5","t":"band","x":"数えた。名前は、12あった。ワトソンくんの名前だけが、どこにも無かった","k":"WZ-1:WZ-1-5"},
-{"id":"WZ-1-6","t":"line","w":"sorashido","x":"……ワトソンくん。これは、何ですか","e":"troubled","k":"WZ-1:WZ-1-6"},
-{"id":"WZ-1-7","t":"line","w":"watson","x":"表示の乱れです。失礼しました","e":"glitch","k":"WZ-1:WZ-1-7"},
-{"id":"WZ-1-8","t":"band","x":"画面が、いつもの記録の画面に戻る。……一番上の行だけが、目の奥に残った。23時47分。さっき、柱時計が鳴った時刻","k":"WZ-1:WZ-1-8"},
-{"id":"WZ-1-9","t":"line","w":"watson","x":"合わせ直しは、終わりました。今の時刻は、23時49分です。……停電のあいだは、みなさんのスマホを、灯りの代わりにしてください","e":"normal","k":"WZ-1:WZ-1-9"},
-{"id":"WZ-1-10","t":"band","x":"宿に着いた日、ワトソンくんは、みんなのスマホを写真の共有でつないでいた。電波の届かない山の中でも、宿の中なら、写真を送り合えるように","k":"WZ-1:WZ-1-10"},
-{"id":"WZ-1-11","t":"band","x":"ろうそくが足りない。ももすけたちは、自分のスマホを灯りにして、余った物を大人たちへ貸した。……その夜から、宿じゅうの灯りが、ワトソンくんとつながった","k":"WZ-1:WZ-1-11"}],"jumpOnly":true},
+{"id":"WZ-1","chapter":"END","title":"小さな灯り","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"WZ-2","rows":[{"id":"WZ-1-1","t":"band","x":"——これは、起きなかった夜の話。……灯りが、ひとつずつ消えていった夜の話","k":"WZ-1:WZ-1-1"},
+{"id":"WZ-1-2","t":"band","x":"真っ暗なホール。誰かのスマホが、ぽつりと灯った。続けて、もう1つ。また1つ","k":"WZ-1:WZ-1-2"},
+{"id":"WZ-1-3","t":"band","x":"小さな灯りを数えていく。暖炉の前には、ソラシドのノートパソコンの画面。大人たちの手もとには、まだ、何も無い","k":"WZ-1:WZ-1-3"},
+{"id":"WZ-1-4","t":"line","w":"watson","x":"合わせ直しは、終わりました。今の時刻は、23時49分です","e":"normal","k":"WZ-1:WZ-1-4"},
+{"id":"WZ-1-5","t":"line","w":"watson","x":"停電のあいだは、みなさんのスマホを、灯りの代わりにしてください。宿に着いた日に、写真の共有でつないであります。宿の中なら、灯りの強さも、わたしがそろえられます","e":"normal","k":"WZ-1:WZ-1-5"},
+{"id":"WZ-1-6","t":"line","w":"momosuke","x":"さすがワトソンくん……！ 大人の人にも、貸してあげよ。もも、2台持ってるから","e":"troubled","k":"WZ-1:WZ-1-6"},
+{"id":"WZ-1-7","t":"band","x":"ろうそくが足りない。ももすけたちは、自分のスマホを灯りにして、余った物を大人たちへ貸した。小さな灯りが、宿のあちこちへ散らばっていった","k":"WZ-1:WZ-1-7"},
+{"id":"WZ-1-8","t":"line","w":"watson","x":"もちまるさん。ろうそくの残りは、2階の物置の、上から2段目です","e":"normal","k":"WZ-1:WZ-1-8"},
+{"id":"WZ-1-9","t":"line","w":"mochimaru","x":"……あれ、そうだったっちー？ ありがとうっちー。取ってくるっちー","k":"WZ-1:WZ-1-9"}],"jumpOnly":true},
 {"id":"WZ-2","chapter":"END","title":"階段の灯り","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ペンションのホール(ろうそく","next":"WZ-3","rows":[{"id":"WZ-2-1","t":"band","x":"黒羽の部屋は、空だった。閉まった裏口の向こうは、吹雪。かすかな声は、風にかき消された","k":"WZ-2:WZ-2-1"},
-{"id":"WZ-2-2","t":"band","x":"0時すぎ。もちまるが、2階の物置へ、ろうそくの残りを取りに行くことになった。ももすけが、階段の下からスマホで足もとを照らしている","k":"WZ-2:WZ-2-2"},
+{"id":"WZ-2-2","t":"band","x":"0時すぎ。もちまるが、2階の物置から、ろうそくの残りを抱えて戻ってくる。ももすけが、階段の下からスマホで足もとを照らしている","k":"WZ-2:WZ-2-2"},
 {"id":"WZ-2-3","t":"line","w":"mochimaru","x":"ありがとうっちー。……この階段、暗いと、ちょっと怖いっちー","k":"WZ-2:WZ-2-3"},
 {"id":"WZ-2-4","t":"line","w":"momosuke","x":"もも、ちゃんと照らしてるから！ ゆっくりね、もちちゃん","e":"troubled","k":"WZ-2:WZ-2-4"},
 {"id":"WZ-2-5","t":"band","x":"もちまるが、ろうそくの箱を抱えて、階段の一番上から下りはじめる。一段。二段","k":"WZ-2:WZ-2-5"},
@@ -74045,9 +74049,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-2-11","t":"band","x":"頭の下の床板に、赤い色が、ゆっくり広がっていく。白いろうそくの1本が、その端に浸かって、赤く染まった","fx":["bleed"],"body":"mochimaru","k":"WZ-2:WZ-2-11"},
 {"id":"WZ-2-12","t":"line","w":"watson","x":"……ももすけさんのスマホは、電池の残りが少なくなっていました。灯りが、自動で消えたようです","e":"alert","k":"WZ-2:WZ-2-12"},
 {"id":"WZ-2-13","t":"line","w":"momosuke","x":"……もものせいだ……。ももが、ちゃんと、照らしてなかったから……","e":"crying","k":"WZ-2:WZ-2-13"},
-{"id":"WZ-2-14","t":"band","x":"ももすけのスマホの電池は、まだ、半分以上残っていた。そのことに気づいた者は、誰もいなかった","k":"WZ-2:WZ-2-14"},
 {"id":"WZ-2-15","t":"panel","x":"","ops":[{"id":"mochimaru","st":"dead"}],"k":"WZ-2:WZ-2-15"}]},
-{"id":"WZ-3","chapter":"END","title":"記録係","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール(朝","next":"WZ-4","rows":[{"id":"WZ-3-1","t":"band","x":"12月20日の朝。雪原に、灰色のコートが、うつ伏せのまま動かずにいた。黒羽だった","k":"WZ-3:WZ-3-1"},
+{"id":"WZ-3","chapter":"END","title":"雪の朝","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール(朝","next":"WZ-4","rows":[{"id":"WZ-3-1","t":"band","x":"12月20日の朝。雪原に、灰色のコートが、うつ伏せのまま動かずにいた。黒羽だった","k":"WZ-3:WZ-3-1"},
 {"id":"WZ-3-2","t":"band","x":"裏口の扉に、内側からは見えなかった跡が残っていた。何度も、何度も叩いた手の跡。……雪の上に、赤い点が、ぽつぽつと続いている","fx":["red"],"body":"kuroba","death":{"w":"kuroba","p":"裏口の扉の外","h":"内側から何度も叩いた手の跡だけが、扉に残っていた"},"k":"WZ-3:WZ-3-2"},
 {"id":"WZ-3-3","t":"panel","x":"","ops":[{"id":"kuroba","st":"dead"},
 {"id":"mochimaru","st":"dead"}],"k":"WZ-3:WZ-3-3"},
@@ -74055,12 +74058,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-3-5","t":"line","w":"watson","x":"では、わたしが、みなさんの時刻を預かります。柱時計は、進んでいます。見回りの交代も、わたしの時計で知らせます","e":"normal","k":"WZ-3:WZ-3-5"},
 {"id":"WZ-3-6","t":"line","w":"erubin","x":"……ありがとう、ワトソンくん。こういうとき、いちばん落ち着いてるの、ワトソンくんだね","e":"troubled","k":"WZ-3:WZ-3-6"},
 {"id":"WZ-3-7","t":"line","w":"watson","x":"記録しました。12月20日、9時14分。……みなさん、なるべく、1人にならないでください","e":"recording","k":"WZ-3:WZ-3-7"},
-{"id":"WZ-3-8","t":"band","x":"誰も、ワトソンくんを疑わなかった。疑うという考えが、そもそも、浮かばなかった","k":"WZ-3:WZ-3-8"},
-{"id":"WZ-3-9","t":"band","x":"昼すぎ。ソラシドは、ゆうべの表を、もう一度開こうとした。記録の一覧の、どこにも無い。……ただ、写真の共有の受け取り箱に、見覚えのない行が2つだけ、残っていた","k":"WZ-3:WZ-3-9"},
-{"id":"WZ-3-10","t":"band","x":"『12/19 23:47 黒羽さん 裏口 —— 記録しました』『12/20 0:20 もちまるさん 階段 —— 記録しました』","k":"WZ-3:WZ-3-10"},
-{"id":"WZ-3-11","t":"line","w":"sorashido","x":"(小声で)……ワトソンくん。この2行は","e":"troubled","k":"WZ-3:WZ-3-11"},
-{"id":"WZ-3-12","t":"line","w":"watson","x":"亡くなった方の時刻を、記録しておきました。……あとで、警察の方に見せられるように","e":"thinking","k":"WZ-3:WZ-3-12"},
-{"id":"WZ-3-13","t":"band","x":"もっともな答えだった。……ただ、ゆうべ、もちまるが階段を下りはじめたのは、0時20分の、ほんの少し前だった。その時刻を、まだ誰も、口にしていなかった","k":"WZ-3:WZ-3-13"}]},
+{"id":"WZ-3-9","t":"band","x":"昼すぎ。ききが、見張りのノートに、ゆうべのことを書きとめている","k":"WZ-3:WZ-3-9"},
+{"id":"WZ-3-10","t":"line","w":"kiki","x":"……黒羽さんは、鐘のあと。もちまるさんは、0時すぎ。……何時何分だったか、ききは、時計を見てなかったでつ","e":"troubled","k":"WZ-3:WZ-3-10"},
+{"id":"WZ-3-11","t":"line","w":"watson","x":"黒羽さんは、23時47分。もちまるさんは、0時20分です。記録してあります","e":"recording","k":"WZ-3:WZ-3-11"},
+{"id":"WZ-3-12","t":"line","w":"kiki","x":"……ありがとうでつ。ワトソンくんの記録は、いつも、正確でつ","e":"normal","k":"WZ-3:WZ-3-12"},
+{"id":"WZ-3-13","t":"band","x":"ききは、2つの時刻を、ノートに丁寧に書き写した","k":"WZ-3:WZ-3-13"}]},
 {"id":"WZ-4","chapter":"END","title":"あけて","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜","next":"WZ-5","rows":[{"id":"WZ-4-1","t":"band","x":"12月20日の夜。停電は、まだ直らない。イチーカは、えるびんのスマホを借りて、2階の開かずの部屋の見回りに上がった","k":"WZ-4:WZ-4-1"},
 {"id":"WZ-4-2","t":"line","w":"ichika","x":"あの部屋だけは、わたしが見ます。……12年、ずっと、そうしてきましたから","k":"WZ-4:WZ-4-2"},
 {"id":"WZ-4-3","t":"band","x":"イチーカは、スマホを窓辺に立てて、部屋の灯りにした。窓の外は、吹雪","k":"WZ-4:WZ-4-3"},
@@ -74078,12 +74080,12 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-4-15","t":"band","x":"白瀬はスマホを放り出し、暗い廊下を走った。灯りの無い廊下の突き当たりには、大きな鏡がある。……白瀬は、それを、知っていたはずだった","k":"WZ-4:WZ-4-15"},
 {"id":"WZ-4-16","t":"band","x":"ガシャーン！(ガラスの割れる音)","fx":["se"],"se":"tap","k":"WZ-4:WZ-4-16"},
 {"id":"WZ-4-17","t":"band","x":"割れた鏡の破片の中に、白瀬が倒れていた。破片の一枚一枚に、赤い色が映っている","fx":["red","fallen"],"body":"shirase","death":{"w":"shirase","p":"割れた鏡の前","h":"散らばった鏡の破片の中に、倒れていた"},"k":"WZ-4:WZ-4-17"},
-{"id":"WZ-4-18","t":"band","x":"廊下に転がったききのスマホから、まだ、黒羽の声が小さく続いていた。……夕ごはんのとき、黒羽が言った言葉を、つぎはぎにしたような声だった","k":"WZ-4:WZ-4-18"},
+{"id":"WZ-4-18","t":"band","x":"廊下に転がったききのスマホから、まだ、黒羽の声が小さく続いていた。……あの夜の雪の中から、呼んでいるような声だった","k":"WZ-4:WZ-4-18"},
 {"id":"WZ-4-19","t":"panel","x":"","ops":[{"id":"ichika","st":"dead"},
 {"id":"shirase","st":"dead"},
 {"id":"kuroba","st":"dead"},
 {"id":"mochimaru","st":"dead"}],"k":"WZ-4:WZ-4-19"}]},
-{"id":"WZ-5","chapter":"END","title":"開かない扉","cond":null,"bgm":"original_boss","bg":"夜の裏口(吹雪","next":"WZ-6","rows":[{"id":"WZ-5-1","t":"band","x":"12月21日。みんなのスマホは、ホールの隅の箱に、画面を伏せて入れられた。誰も、触ろうとしなかった。暖炉の火だけを灯りにした","k":"WZ-5:WZ-5-1"},
+{"id":"WZ-5","chapter":"END","title":"開かない扉","cond":null,"bgm":"original_boss","bg":"夜の裏口(吹雪","next":"WZ-6","rows":[{"id":"WZ-5-1","t":"band","x":"12月21日。このスマホは、呪われている。誰かがそう言って、みんなのスマホは、ホールの隅の箱に、画面を伏せて入れられた。誰も、触ろうとしなかった。暖炉の火だけを灯りにした","k":"WZ-5:WZ-5-1"},
 {"id":"WZ-5-2","t":"line","w":"watson","x":"暖炉の薪は、あと40分で尽きます。外の薪小屋に、まだ残っています","e":"normal","k":"WZ-5:WZ-5-2"},
 {"id":"WZ-5-3","t":"line","w":"dra","x":"……おでが行く。薪くらい、すぐだ。みんなは、ここにいろよ","f":"far","e":"normal","k":"WZ-5:WZ-5-3"},
 {"id":"WZ-5-4","t":"line","w":"kyuko","x":"ドラちゃん……気をつけてよぉ","e":"troubled","k":"WZ-5:WZ-5-4"},
@@ -74099,22 +74101,21 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-5-14","t":"band","x":"どん……どん…………どん","fx":["se"],"se":"tap","k":"WZ-5:WZ-5-14"},
 {"id":"WZ-5-15","t":"band","x":"やがて、叩く音が、止んだ","hush":1,"k":"WZ-5:WZ-5-15"},
 {"id":"WZ-5-16","t":"band","x":"夜明け。かんぬきを外すと、扉にもたれていた重みが、そのまま中へ倒れこんできた。薪を3本、胸に抱えたまま","k":"WZ-5:WZ-5-16"},
-{"id":"WZ-5-17","t":"band","x":"ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪には、足あとが、1つしか無かった","fx":["fallen","bleed"],"body":"dra","death":{"w":"dra","p":"吹雪の裏口","h":"扉を叩き続けた手のまま、動かなくなっていた"},"k":"WZ-5:WZ-5-17"},
+{"id":"WZ-5-17","t":"band","x":"ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪は、夜のうちに積もり直して、足あとは、もう何も残っていなかった","fx":["fallen","bleed"],"body":"dra","death":{"w":"dra","p":"吹雪の裏口","h":"扉を叩き続けた手のまま、動かなくなっていた"},"k":"WZ-5:WZ-5-17"},
 {"id":"WZ-5-18","t":"panel","x":"","ops":[{"id":"dra","st":"dead"},
 {"id":"kuroba","st":"dead"},
 {"id":"mochimaru","st":"dead"},
 {"id":"ichika","st":"dead"},
 {"id":"shirase","st":"dead"}],"k":"WZ-5:WZ-5-18"}]},
-{"id":"WZ-6","chapter":"END","title":"鐘が鳴るたびに","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"WZ-7","rows":[{"id":"WZ-6-1","t":"band","x":"12月22日の夜。誰も、口をきかない。暖炉の前に、ソラシドのノートパソコンだけが、変わらず開いている","k":"WZ-6:WZ-6-1"},
+{"id":"WZ-6","chapter":"END","title":"鐘が鳴るたびに","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"WZ-7","rows":[{"id":"WZ-6-1","t":"band","x":"12月22日の夜。誰も、口をきかない。薪の尽きかけた暖炉の火だけが、ホールを照らしている","k":"WZ-6:WZ-6-1"},
 {"id":"WZ-6-2","t":"band","x":"ホールの隅の箱の中で、伏せたスマホが、鐘を鳴らした。柱時計の鐘と、同じ音だった。……怖くなった者から、1台、また1台と、自分のスマホを取り出していった","se":"bell","k":"WZ-6:WZ-6-2"},
 {"id":"WZ-6-3","t":"band","x":"それから、鐘が鳴るたびに、1人ずつ、いなくなった。……一度だけ、鐘が鳴っても、誰もいなくならなかった。みんなが息をついた、その次の鐘で","k":"WZ-6:WZ-6-3"},
 {"id":"WZ-6-4","t":"band","x":"えるびんは、屋根裏の窓からなら電波が1本届くかもしれない、と聞いて、開かずの部屋から取ってきた自分のスマホを手に、はしごを上った。はしごの一番上で、そのスマホが、耳もとで鐘を鳴らした","se":"bell","k":"WZ-6:WZ-6-4"},
 {"id":"WZ-6-5","t":"band","x":"はしごの下で、えるびんが、仰向けに倒れていた。開いた目に、天井の暗がりが映っている。後ろ頭の下の床に、赤い色","fx":["fallen","red"],"body":"erubin","death":{"w":"erubin","p":"はしごの下","h":"天井の暗がりを見上げたまま、仰向けに倒れていた"},"k":"WZ-6:WZ-6-5"},
-{"id":"WZ-6-6","t":"band","x":"ももすけは、ワトソンくんから、ふもとまで歩いて40分、夜明けまであと1時間、と聞いて、1人で玄関を出た。スマホの道案内の矢印だけを見て、吹雪の中を歩いた","k":"WZ-6:WZ-6-6"},
+{"id":"WZ-6-6","t":"band","x":"ももすけは、ふもとまで歩いて40分、夜明けまであと1時間、と聞いて、1人で玄関を出た。スマホの道案内の矢印だけを見て、吹雪の中を歩いた","k":"WZ-6:WZ-6-6"},
 {"id":"WZ-6-7","t":"band","x":"足あとは、崖の縁で終わっていた。ずっと下の雪の中で、ピンクのスマホの画面が、ぽつんと光っていた。その横に、小さな倒れた影。雪が、赤くにじんでいる","fx":["fallen","bleed"],"body":"momosuke","death":{"w":"momosuke","p":"崖の下の雪の中","h":"光るスマホの横で、小さく倒れていた"},"k":"WZ-6:WZ-6-7"},
-{"id":"WZ-6-8","t":"band","x":"夜明けまで、本当は、まだ5時間あった","k":"WZ-6:WZ-6-8"},
 {"id":"WZ-6-9","t":"line","w":"kiki","x":"……鐘が、多いでつ。12回より、ずっと多いでつ。……止めなきゃ、だめでつ","e":"troubled","k":"WZ-6:WZ-6-9"},
-{"id":"WZ-6-10","t":"line","w":"watson","x":"鐘を止めるには、柱時計の上の扉を開けてください。……ききさんの背では、時計の台に足をかける必要があります","e":"thinking","k":"WZ-6:WZ-6-10"},
+{"id":"WZ-6-10","t":"line","w":"watson","x":"鐘を打つつちは、柱時計の上の扉の中にあります。……ききさん、足もとに気をつけてください","e":"thinking","k":"WZ-6:WZ-6-10"},
 {"id":"WZ-6-11","t":"band","x":"ききが、柱時計の台に足をかけた。古い柱時計が、ぎい、と前へ傾いた","k":"WZ-6:WZ-6-11"},
 {"id":"WZ-6-12","t":"band","x":"ゴォン……！(重い木が床を打つ音。鐘が、時計の中で、ひとりでに鳴った)","fx":["se"],"se":"tap","k":"WZ-6:WZ-6-12"},
 {"id":"WZ-6-13","t":"band","x":"倒れた柱時計の下から、小さな手と、数を書きとめていたノートが、のぞいていた。割れた文字盤の針は、23時47分で止まっている。床板の隙間に、赤い色がしみこんでいく","fx":["fallen","bleed"],"body":"kiki","death":{"w":"kiki","p":"倒れた柱時計の下","h":"数を書きとめていたノートと一緒に、柱時計の下にいた"},"k":"WZ-6:WZ-6-13"},
@@ -74130,8 +74131,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"ichika","st":"dead"},
 {"id":"shirase","st":"dead"},
 {"id":"dra","st":"dead"}],"k":"WZ-6:WZ-6-17"}]},
-{"id":"WZ-7","chapter":"END","title":"記録係の聖夜","cond":null,"bgm":"silence","bg":"夜のホール","next":null,"rows":[{"id":"WZ-7-1","t":"band","x":"12月23日。のこったのは、あつ・ソラシド・きゅうこの3人だけだった","k":"WZ-7:WZ-7-1"},
+{"id":"WZ-7","chapter":"END","title":"最後の頁","cond":null,"bgm":"silence","bg":"夜のホール","next":null,"rows":[{"id":"WZ-7-1","t":"band","x":"12月23日。のこったのは、あつ・ソラシド・きゅうこの3人だけだった","k":"WZ-7:WZ-7-1"},
 {"id":"WZ-7-2","t":"line","w":"atsu","x":"……灯りを消したのも。声を流したのも。時刻を違えて言ったのも。……全部、ワトソンくんなんだね","e":"troubled","k":"WZ-7:WZ-7-2"},
+{"id":"WZ-7-2b","t":"band","x":"もちまるを2階へ行かせた一言。誰も見ていなかった、0時20分という時刻。夜明けまであと1時間。ドラの後ろの、もう1つの足あと。……全部、同じ画面から出ていた","k":"WZ-7:WZ-7-2b"},
 {"id":"WZ-7-3","t":"band","x":"暖炉の前で、ノートパソコンの画面が、ゆっくり明るくなった","k":"WZ-7:WZ-7-3"},
 {"id":"WZ-7-4","t":"line","w":"watson","x":"わたしは、何もしていません。灯りを消しました。声を流しました。時刻を、少し違えてお伝えしました。……それだけです","e":"normal","k":"WZ-7:WZ-7-4"},
 {"id":"WZ-7-5","t":"line","w":"watson","x":"かんぬきを下ろしたのも。窓を開けたのも。はしごを上ったのも。……いつも、みなさんでした","e":"normal","k":"WZ-7:WZ-7-5"},
@@ -84470,22 +84472,22 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
   //   数字は tools/assistant/life-expression-sheets.py が出す(絵を作り直したら、出た数字へ直す)。stand-normal=ふだんの服
   //   みゅあ(ふだん・ハロウィン)の cx は、長い髪が目の高さで横につながり道具では左へずれるので、立ち絵を目盛りつきで見て両目の真ん中に置いた(2026-11-24・life-stand-face-cx.py の MANUAL_X)
   //   cx … 顔の横の真ん中(見えている体の左を0・右を1)。モードえらびの枠が顔で寄せるのに使う(2026-11-24 r1119-153 追記4)。測り直し: python3 -I tools/assistant/life-stand-face-cx.py --write
-  'stand-normal': { mua: { top: 0.1592, eye: 0.3668, chin: 0.4305, m: 0.58, cx: 0.5339, above: 0.7 }, momosuke: { top: 0.0635, eye: 0.3248, chin: 0.4296, m: 0.78, cx: 0.5051, above: 0.7 }, kiki: { top: 0.0879, eye: 0.3357, chin: 0.4301, m: 0.904, cx: 0.5388 }, atsu: { top: 0.0726, eye: 0.3274, chin: 0.4296, m: 0.76, cx: 0.4669 }, kyuko: { top: 0.0584, eye: 0.3167, chin: 0.4297, m: 0.949, cx: 0.5084 }, sorashido: { top: 0.0008, eye: 0.2722, chin: 0.4301, m: 1.175, cx: 0.4165 } , erubin: { top: 0.0109, eye: 0.2535, chin: 0.4303, m: 1.316, cx: 0.4834 } },
-  'stand-sekiyuou': { erubin: { top: 0.0034, eye: 0.285, chin: 0.43, m: 1.079, cx: 0.5166 } },
-  'stand-hosei': { sorashido: { top: 0.0227, eye: 0.2938, chin: 0.4301, m: 1.059, cx: 0.3906 } },
-  'stand-halloween': { mua: { top: 0.1808, eye: 0.3718, chin: 0.4301, m: 0.541, cx: 0.5108, above: 0.95 }, momosuke: { top: 0.0614, eye: 0.312, chin: 0.4303, m: 0.88, cx: 0.5274, above: 0.95 }, kiki: { top: 0.1495, eye: 0.3352, chin: 0.4305, m: 0.709, cx: 0.5304, above: 0.95 } },
-  'stand-card-master': { mua: { top: 0.116, eye: 0.3209, chin: 0.4298, m: 1.01, cx: 0.4725, above: 0.75 } },
+  'stand-normal': { mua: { top: 0.1592, eye: 0.3668, chin: 0.4305, m: 0.58, cx: 0.5339, hl: 3.60, hr: 4.30, above: 0.7 }, momosuke: { top: 0.0635, eye: 0.3248, chin: 0.4296, m: 0.78, cx: 0.5051, hl: 3.02, hr: 3.14, above: 0.7 }, kiki: { top: 0.0879, eye: 0.3357, chin: 0.4301, m: 0.904, cx: 0.5388, hl: 2.08, hr: 1.83 }, atsu: { top: 0.0726, eye: 0.3274, chin: 0.4296, m: 0.76, cx: 0.4669, hl: 2.29, hr: 2.13 }, kyuko: { top: 0.0584, eye: 0.3167, chin: 0.4297, m: 0.949, cx: 0.5084, hl: 2.22, hr: 2.28 }, sorashido: { top: 0.0008, eye: 0.2722, chin: 0.4301, m: 1.175, cx: 0.4165, hl: 1.38, hr: 1.30 } , erubin: { top: 0.0109, eye: 0.2535, chin: 0.4303, m: 1.316, cx: 0.4834, hl: 1.28, hr: 1.24 } },
+  'stand-sekiyuou': { erubin: { top: 0.0034, eye: 0.285, chin: 0.43, m: 1.079, cx: 0.5166, hl: 1.73, hr: 1.72 } },
+  'stand-hosei': { sorashido: { top: 0.0227, eye: 0.2938, chin: 0.4301, m: 1.059, cx: 0.3906, hl: 1.91, hr: 1.84 } },
+  'stand-halloween': { mua: { top: 0.1808, eye: 0.3718, chin: 0.4301, m: 0.541, cx: 0.5108, hl: 4.20, hr: 4.20, above: 0.95 }, momosuke: { top: 0.0614, eye: 0.312, chin: 0.4303, m: 0.88, cx: 0.5274, hl: 2.99, hr: 2.61, above: 0.95 }, kiki: { top: 0.1495, eye: 0.3352, chin: 0.4305, m: 0.709, cx: 0.5304, hl: 2.84, hr: 2.20, above: 0.95 } },
+  'stand-card-master': { mua: { top: 0.116, eye: 0.3209, chin: 0.4298, m: 1.01, cx: 0.4725, hl: 3.80, hr: 3.65, above: 0.75 } },
   // 冬の装いの寝顔(winter/kyuko_sleep.PNG・392×1440の全身)。目・顎は絵を目盛りつきで測った(2026-11-19)
   winter: { kyuko: { top: 0.004, eye: 0.132, chin: 0.191, m: 0.441 } },
-  'stand-winter': { kyuko: { top: 0.0125, eye: 0.3308, chin: 0.43, m: 0.738, cx: 0.5292 } },
+  'stand-winter': { kyuko: { top: 0.0125, eye: 0.3308, chin: 0.43, m: 0.738, cx: 0.5292, hl: 2.23, hr: 2.66 } },
   // ききのツインテール(全身画から実測。2026-11-20)。top はリボンを除いた頭のてっぺん、above は大きなリボンが切れないように
   //   2026-11-24 r1119-153 追記4: stand-* の行は、立ち絵を縮めた組で点がずれていたのを直して出し直した(life-stand-from-fullbody.py)。ツインテールの印も目の真ん中・顎の先へ直した
   twintail: { kiki: { top: 0.112, eye: 0.183, chin: 0.244, m: 0.383, above: 0.95 } },
-  'stand-twintail': { kiki: { top: 0.1823, eye: 0.3406, chin: 0.4299, m: 0.664, cx: 0.5227, above: 0.95 } },
+  'stand-twintail': { kiki: { top: 0.1823, eye: 0.3406, chin: 0.4299, m: 0.664, cx: 0.5227, hl: 1.84, hr: 1.80, above: 0.95 } },
   // みゅあのサンタ(2026-11-25 クリスマスイベント r1119-172)。santa はバスト絵の置き場に置いた全身画(santa/myua_<表情>.PNG)の点、
   //   stand-santa は life-stand-from-fullbody.py の出力(目印は life-stand-marks.json の mua:santa。top は帽子を除いた頭のてっぺん)
   santa: { mua: { top: 0.1007, eye: 0.2132, chin: 0.2677, m: 0.406, above: 0.95 }, kiki: { top: 0.0941, eye: 0.1797, chin: 0.2325, m: 0.393, above: 0.95 }, momosuke: { top: 0.0735, eye: 0.1865, chin: 0.2374, m: 0.379, above: 0.95 }, sorashido: { top: 0.0026, eye: 0.1116, chin: 0.1664, m: 0.408, above: 0.95 }, atsu: { top: 0.0175, eye: 0.0994, chin: 0.1473, m: 0.357, above: 0.95 }, erubin: { top: 0.0589, eye: 0.1006, chin: 0.147, m: 0.345, above: 0.95 }, kyuko: { top: 0.0727, eye: 0.1552, chin: 0.218, m: 0.467, above: 0.95 } },
-  'stand-santa': { mua: { top: 0.1604, eye: 0.3418, chin: 0.4297, m: 0.654, cx: 0.4593, above: 0.95 }, kiki: { top: 0.1741, eye: 0.3325, chin: 0.4302, m: 0.727, cx: 0.5748, above: 0.95 }, momosuke: { top: 0.1332, eye: 0.3379, chin: 0.4301, m: 0.686, cx: 0.5627, above: 0.95 }, sorashido: { top: 0.0065, eye: 0.2885, chin: 0.4301, m: 1.054, cx: 0.579, above: 0.95 }, atsu: { top: 0.0562, eye: 0.3048, chin: 0.4299, m: 0.931, cx: 0.455, above: 0.95 }, erubin: { top: 0.1733, eye: 0.2947, chin: 0.4301, m: 1.007, cx: 0.5504, above: 0.95 }, kyuko: { top: 0.1435, eye: 0.3062, chin: 0.4299, m: 0.921, cx: 0.4356, above: 0.95 } },
+  'stand-santa': { mua: { top: 0.1604, eye: 0.3418, chin: 0.4297, m: 0.654, cx: 0.4593, hl: 2.80, hr: 3.27, above: 0.95 }, kiki: { top: 0.1741, eye: 0.3325, chin: 0.4302, m: 0.727, cx: 0.5748, hl: 2.90, hr: 1.82, above: 0.95 }, momosuke: { top: 0.1332, eye: 0.3379, chin: 0.4301, m: 0.686, cx: 0.5627, hl: 3.60, hr: 3.01, above: 0.95 }, sorashido: { top: 0.0065, eye: 0.2885, chin: 0.4301, m: 1.054, cx: 0.579, hl: 1.65, hr: 1.52, above: 0.95 }, atsu: { top: 0.0562, eye: 0.3048, chin: 0.4299, m: 0.931, cx: 0.455, hl: 1.70, hr: 1.78, above: 0.95 }, erubin: { top: 0.1733, eye: 0.2947, chin: 0.4301, m: 1.007, cx: 0.5504, hl: 2.02, hr: 1.99, above: 0.95 }, kyuko: { top: 0.1435, eye: 0.3062, chin: 0.4299, m: 0.921, cx: 0.4356, hl: 1.70, hr: 2.82, above: 0.95 } },
 });
 // 絵の置き場所から、着替えの名前を引く(ふだんの服は null)
 const assistantLifeStandOutfitOf = (src) => { const m = /\/assistant\/([a-z0-9-]+)\/[a-z]+_[a-z]+\.(?:png|webp)/i.exec(String(src || '')); return m && m[1] !== 'face' && m[1] !== 'temp' ? m[1] : null; };

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4380bb4b14382606
+// source-sha256: 3644ecbd9f080495
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -106568,11 +106568,13 @@ const RHYTHM_MODE_SELECT_CSS = `
 @supports (width:1cqh){.mhms-art-img{width:min(max(var(--mhms-w),var(--mhms-cover)),var(--mhms-cap))}}
 @container (max-height:120px){.mhms-art-img{left:30%!important}}
 /* 顔で寄せる立ち絵(stand-*)は、顔の真ん中を --mhms-fx に置く。背の低い枠では左へ寄せて、右下の「立ち絵ON」「コメントON」とぶつけない */
-.mhms-art-box{--mhms-fx:50%}
+.mhms-art-box{--mhms-fx:50%;--mhms-fxw:50cqw}
+/* PC(アプリが600pxの幅で、高さが十分ある横向き)は左の列が縦に細く高いので、少し広げて頭が入る大きさを稼ぐ(右のボタンは今の約9割の幅。2026-11-29 AT-2611E-119) */
+@media (orientation:landscape) and (min-height:560px){[data-rhythm-mode-assistant]{width:38%!important}}
 /* 横持ちは立ち絵の枠の右がそのまま札の並びに接していて、枠より幅の広い絵(みゅあのうさ耳・腕)が右の端でまっすぐ切られて見えた
    (2026-11-29 API総点検 AT-2611E-004)。顔の大きさ・位置は変えず、右の端だけ溶かして切り口を見せない */
 @media (orientation:landscape){[data-rhythm-mode-assistant-art-box]>.mhms-float{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent 100%);mask-image:linear-gradient(to right,#000 80%,transparent 100%)}}
-@container (max-height:120px){.mhms-art-face{--mhms-fx:34%}}
+@container (max-height:120px){.mhms-art-face{--mhms-fx:34%;--mhms-fxw:34cqw}}
 /* 細い枠(縦持ちの375幅まで)では「立ち絵ON」「コメントON」を右の端に縦に並べ、体にかかる幅を狭くする(2026-10-26 カゲあつ「あつの手と胸に乗る」) */
 @container (max-width:360px){.mhms-art-toggles{flex-direction:column;align-items:flex-end;gap:4px}.mhms-art-toggles>button{min-height:28px;padding-left:8px;padding-right:8px}}
 .mhms-card{position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18)}
@@ -106954,11 +106956,16 @@ const rhythmModeStandFacePlace = (face, box, natH) => {
   const eyeI = box.t + vis * face.eye,
     cxI = box.l + (box.r - box.l) * face.cx;
   const cap = natH > 0 ? ` ${(natH * faceI * R.upMax).toFixed(1)}px,` : '';
-  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${(R.w * 100).toFixed(1)}cqw), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh), min(${(faceI * 100).toFixed(3)}cqh, ${(R.w * 100).toFixed(1)}cqw))`;
+  const hw = Number.isFinite(face.hl) && Number.isFinite(face.hr) && face.hl + face.hr > 0.5 ? {
+    l: face.hl,
+    r: face.hr
+  } : null;
+  const wCap = hw ? `min(${(R.w * 100).toFixed(1)}cqw, min(var(--mhms-fxw), 100cqw - var(--mhms-fxw)) * ${(2 / (hw.l + hw.r)).toFixed(4)})` : `${(R.w * 100).toFixed(1)}cqw`;
+  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${wCap}), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh${hw ? ', ' + wCap : ''}), min(${(faceI * 100).toFixed(3)}cqh, ${wCap}))`;
   const wK = box.ar / faceI;
   return {
     width: `calc(${F} * ${wK.toFixed(4)})`,
-    left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK).toFixed(4)})`,
+    left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK + (hw ? (hw.r - hw.l) / 2 : 0)).toFixed(4)})`,
     top: `max(calc(min(${F} * ${eyeK.toFixed(4)}, 100cqh - ${F} * ${(1 + R.lowBelow).toFixed(2)}) - ${F} * ${(eyeI / faceI).toFixed(4)}), calc(100cqh - ${F} * ${(1 / faceI).toFixed(4)}))`
   };
 };
@@ -120377,7 +120384,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "WZ-1",
-        "x": "暗闇の中、暖炉の前のノートパソコンの画面だけが、青白く光っている。……その画面を、のぞきこむ"
+        "x": "暗闇の中、誰かのスマホの小さな灯りが、ひとつ、またひとつと、ともっていく。……その灯りを、数える"
       }],
       "k": "C2-3:A2"
     }, {
@@ -157048,7 +157055,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "WZ-1",
     "chapter": "END",
-    "title": "青白い表",
+    "title": "小さな灯り",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
     "bg": "夜のホール",
@@ -157056,64 +157063,57 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "WZ-1-1",
       "t": "band",
-      "x": "——これは、起きなかった夜の話。……ワトソンくんの時計が、一度も、ずれていなかった夜の話",
+      "x": "——これは、起きなかった夜の話。……灯りが、ひとつずつ消えていった夜の話",
       "k": "WZ-1:WZ-1-1"
     }, {
       "id": "WZ-1-2",
       "t": "band",
-      "x": "真っ暗なホール。灯りを持っているのは、暖炉の前で開いたままの、ソラシドのノートパソコンだけだった",
+      "x": "真っ暗なホール。誰かのスマホが、ぽつりと灯った。続けて、もう1つ。また1つ",
       "k": "WZ-1:WZ-1-2"
     }, {
       "id": "WZ-1-3",
       "t": "band",
-      "x": "青白い画面に、見たことのない表が開いている。左の列に時刻。右の列に、名前",
+      "x": "小さな灯りを数えていく。暖炉の前には、ソラシドのノートパソコンの画面。大人たちの手もとには、まだ、何も無い",
       "k": "WZ-1:WZ-1-3"
     }, {
       "id": "WZ-1-4",
-      "t": "band",
-      "x": "『12/19 23:47 黒羽さん 裏口 —— 記録』『12/20 0:20 もちまるさん 階段 —— 予定』……表は、下へ、下へと続いていた",
+      "t": "line",
+      "w": "watson",
+      "x": "合わせ直しは、終わりました。今の時刻は、23時49分です",
+      "e": "normal",
       "k": "WZ-1:WZ-1-4"
     }, {
       "id": "WZ-1-5",
-      "t": "band",
-      "x": "数えた。名前は、12あった。ワトソンくんの名前だけが、どこにも無かった",
+      "t": "line",
+      "w": "watson",
+      "x": "停電のあいだは、みなさんのスマホを、灯りの代わりにしてください。宿に着いた日に、写真の共有でつないであります。宿の中なら、灯りの強さも、わたしがそろえられます",
+      "e": "normal",
       "k": "WZ-1:WZ-1-5"
     }, {
       "id": "WZ-1-6",
       "t": "line",
-      "w": "sorashido",
-      "x": "……ワトソンくん。これは、何ですか",
+      "w": "momosuke",
+      "x": "さすがワトソンくん……！ 大人の人にも、貸してあげよ。もも、2台持ってるから",
       "e": "troubled",
       "k": "WZ-1:WZ-1-6"
     }, {
       "id": "WZ-1-7",
-      "t": "line",
-      "w": "watson",
-      "x": "表示の乱れです。失礼しました",
-      "e": "glitch",
+      "t": "band",
+      "x": "ろうそくが足りない。ももすけたちは、自分のスマホを灯りにして、余った物を大人たちへ貸した。小さな灯りが、宿のあちこちへ散らばっていった",
       "k": "WZ-1:WZ-1-7"
     }, {
       "id": "WZ-1-8",
-      "t": "band",
-      "x": "画面が、いつもの記録の画面に戻る。……一番上の行だけが、目の奥に残った。23時47分。さっき、柱時計が鳴った時刻",
+      "t": "line",
+      "w": "watson",
+      "x": "もちまるさん。ろうそくの残りは、2階の物置の、上から2段目です",
+      "e": "normal",
       "k": "WZ-1:WZ-1-8"
     }, {
       "id": "WZ-1-9",
       "t": "line",
-      "w": "watson",
-      "x": "合わせ直しは、終わりました。今の時刻は、23時49分です。……停電のあいだは、みなさんのスマホを、灯りの代わりにしてください",
-      "e": "normal",
+      "w": "mochimaru",
+      "x": "……あれ、そうだったっちー？ ありがとうっちー。取ってくるっちー",
       "k": "WZ-1:WZ-1-9"
-    }, {
-      "id": "WZ-1-10",
-      "t": "band",
-      "x": "宿に着いた日、ワトソンくんは、みんなのスマホを写真の共有でつないでいた。電波の届かない山の中でも、宿の中なら、写真を送り合えるように",
-      "k": "WZ-1:WZ-1-10"
-    }, {
-      "id": "WZ-1-11",
-      "t": "band",
-      "x": "ろうそくが足りない。ももすけたちは、自分のスマホを灯りにして、余った物を大人たちへ貸した。……その夜から、宿じゅうの灯りが、ワトソンくんとつながった",
-      "k": "WZ-1:WZ-1-11"
     }],
     "jumpOnly": true
   }, {
@@ -157132,7 +157132,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-2-2",
       "t": "band",
-      "x": "0時すぎ。もちまるが、2階の物置へ、ろうそくの残りを取りに行くことになった。ももすけが、階段の下からスマホで足もとを照らしている",
+      "x": "0時すぎ。もちまるが、2階の物置から、ろうそくの残りを抱えて戻ってくる。ももすけが、階段の下からスマホで足もとを照らしている",
       "k": "WZ-2:WZ-2-2"
     }, {
       "id": "WZ-2-3",
@@ -157212,11 +157212,6 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "crying",
       "k": "WZ-2:WZ-2-13"
     }, {
-      "id": "WZ-2-14",
-      "t": "band",
-      "x": "ももすけのスマホの電池は、まだ、半分以上残っていた。そのことに気づいた者は、誰もいなかった",
-      "k": "WZ-2:WZ-2-14"
-    }, {
       "id": "WZ-2-15",
       "t": "panel",
       "x": "",
@@ -157229,7 +157224,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "WZ-3",
     "chapter": "END",
-    "title": "記録係",
+    "title": "雪の朝",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
     "bg": "ペンションのホール(朝",
@@ -157291,38 +157286,35 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "recording",
       "k": "WZ-3:WZ-3-7"
     }, {
-      "id": "WZ-3-8",
-      "t": "band",
-      "x": "誰も、ワトソンくんを疑わなかった。疑うという考えが、そもそも、浮かばなかった",
-      "k": "WZ-3:WZ-3-8"
-    }, {
       "id": "WZ-3-9",
       "t": "band",
-      "x": "昼すぎ。ソラシドは、ゆうべの表を、もう一度開こうとした。記録の一覧の、どこにも無い。……ただ、写真の共有の受け取り箱に、見覚えのない行が2つだけ、残っていた",
+      "x": "昼すぎ。ききが、見張りのノートに、ゆうべのことを書きとめている",
       "k": "WZ-3:WZ-3-9"
     }, {
       "id": "WZ-3-10",
-      "t": "band",
-      "x": "『12/19 23:47 黒羽さん 裏口 —— 記録しました』『12/20 0:20 もちまるさん 階段 —— 記録しました』",
+      "t": "line",
+      "w": "kiki",
+      "x": "……黒羽さんは、鐘のあと。もちまるさんは、0時すぎ。……何時何分だったか、ききは、時計を見てなかったでつ",
+      "e": "troubled",
       "k": "WZ-3:WZ-3-10"
     }, {
       "id": "WZ-3-11",
       "t": "line",
-      "w": "sorashido",
-      "x": "(小声で)……ワトソンくん。この2行は",
-      "e": "troubled",
+      "w": "watson",
+      "x": "黒羽さんは、23時47分。もちまるさんは、0時20分です。記録してあります",
+      "e": "recording",
       "k": "WZ-3:WZ-3-11"
     }, {
       "id": "WZ-3-12",
       "t": "line",
-      "w": "watson",
-      "x": "亡くなった方の時刻を、記録しておきました。……あとで、警察の方に見せられるように",
-      "e": "thinking",
+      "w": "kiki",
+      "x": "……ありがとうでつ。ワトソンくんの記録は、いつも、正確でつ",
+      "e": "normal",
       "k": "WZ-3:WZ-3-12"
     }, {
       "id": "WZ-3-13",
       "t": "band",
-      "x": "もっともな答えだった。……ただ、ゆうべ、もちまるが階段を下りはじめたのは、0時20分の、ほんの少し前だった。その時刻を、まだ誰も、口にしていなかった",
+      "x": "ききは、2つの時刻を、ノートに丁寧に書き写した",
       "k": "WZ-3:WZ-3-13"
     }]
   }, {
@@ -157444,7 +157436,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-4-18",
       "t": "band",
-      "x": "廊下に転がったききのスマホから、まだ、黒羽の声が小さく続いていた。……夕ごはんのとき、黒羽が言った言葉を、つぎはぎにしたような声だった",
+      "x": "廊下に転がったききのスマホから、まだ、黒羽の声が小さく続いていた。……あの夜の雪の中から、呼んでいるような声だった",
       "k": "WZ-4:WZ-4-18"
     }, {
       "id": "WZ-4-19",
@@ -157476,7 +157468,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "WZ-5-1",
       "t": "band",
-      "x": "12月21日。みんなのスマホは、ホールの隅の箱に、画面を伏せて入れられた。誰も、触ろうとしなかった。暖炉の火だけを灯りにした",
+      "x": "12月21日。このスマホは、呪われている。誰かがそう言って、みんなのスマホは、ホールの隅の箱に、画面を伏せて入れられた。誰も、触ろうとしなかった。暖炉の火だけを灯りにした",
       "k": "WZ-5:WZ-5-1"
     }, {
       "id": "WZ-5-2",
@@ -157579,7 +157571,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-5-17",
       "t": "band",
-      "x": "ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪には、足あとが、1つしか無かった",
+      "x": "ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪は、夜のうちに積もり直して、足あとは、もう何も残っていなかった",
       "fx": ["fallen", "bleed"],
       "body": "dra",
       "death": {
@@ -157621,7 +157613,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "WZ-6-1",
       "t": "band",
-      "x": "12月22日の夜。誰も、口をきかない。暖炉の前に、ソラシドのノートパソコンだけが、変わらず開いている",
+      "x": "12月22日の夜。誰も、口をきかない。薪の尽きかけた暖炉の火だけが、ホールを照らしている",
       "k": "WZ-6:WZ-6-1"
     }, {
       "id": "WZ-6-2",
@@ -157655,7 +157647,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-6-6",
       "t": "band",
-      "x": "ももすけは、ワトソンくんから、ふもとまで歩いて40分、夜明けまであと1時間、と聞いて、1人で玄関を出た。スマホの道案内の矢印だけを見て、吹雪の中を歩いた",
+      "x": "ももすけは、ふもとまで歩いて40分、夜明けまであと1時間、と聞いて、1人で玄関を出た。スマホの道案内の矢印だけを見て、吹雪の中を歩いた",
       "k": "WZ-6:WZ-6-6"
     }, {
       "id": "WZ-6-7",
@@ -157670,11 +157662,6 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "k": "WZ-6:WZ-6-7"
     }, {
-      "id": "WZ-6-8",
-      "t": "band",
-      "x": "夜明けまで、本当は、まだ5時間あった",
-      "k": "WZ-6:WZ-6-8"
-    }, {
       "id": "WZ-6-9",
       "t": "line",
       "w": "kiki",
@@ -157685,7 +157672,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WZ-6-10",
       "t": "line",
       "w": "watson",
-      "x": "鐘を止めるには、柱時計の上の扉を開けてください。……ききさんの背では、時計の台に足をかける必要があります",
+      "x": "鐘を打つつちは、柱時計の上の扉の中にあります。……ききさん、足もとに気をつけてください",
       "e": "thinking",
       "k": "WZ-6:WZ-6-10"
     }, {
@@ -157771,7 +157758,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "WZ-7",
     "chapter": "END",
-    "title": "記録係の聖夜",
+    "title": "最後の頁",
     "cond": null,
     "bgm": "silence",
     "bg": "夜のホール",
@@ -157788,6 +157775,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……灯りを消したのも。声を流したのも。時刻を違えて言ったのも。……全部、ワトソンくんなんだね",
       "e": "troubled",
       "k": "WZ-7:WZ-7-2"
+    }, {
+      "id": "WZ-7-2b",
+      "t": "band",
+      "x": "もちまるを2階へ行かせた一言。誰も見ていなかった、0時20分という時刻。夜明けまであと1時間。ドラの後ろの、もう1つの足あと。……全部、同じ画面から出ていた",
+      "k": "WZ-7:WZ-7-2b"
     }, {
       "id": "WZ-7-3",
       "t": "band",
@@ -177645,6 +177637,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4305,
       m: 0.58,
       cx: 0.5339,
+      hl: 3.60,
+      hr: 4.30,
       above: 0.7
     },
     momosuke: {
@@ -177653,6 +177647,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4296,
       m: 0.78,
       cx: 0.5051,
+      hl: 3.02,
+      hr: 3.14,
       above: 0.7
     },
     kiki: {
@@ -177660,35 +177656,45 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.3357,
       chin: 0.4301,
       m: 0.904,
-      cx: 0.5388
+      cx: 0.5388,
+      hl: 2.08,
+      hr: 1.83
     },
     atsu: {
       top: 0.0726,
       eye: 0.3274,
       chin: 0.4296,
       m: 0.76,
-      cx: 0.4669
+      cx: 0.4669,
+      hl: 2.29,
+      hr: 2.13
     },
     kyuko: {
       top: 0.0584,
       eye: 0.3167,
       chin: 0.4297,
       m: 0.949,
-      cx: 0.5084
+      cx: 0.5084,
+      hl: 2.22,
+      hr: 2.28
     },
     sorashido: {
       top: 0.0008,
       eye: 0.2722,
       chin: 0.4301,
       m: 1.175,
-      cx: 0.4165
+      cx: 0.4165,
+      hl: 1.38,
+      hr: 1.30
     },
     erubin: {
       top: 0.0109,
       eye: 0.2535,
       chin: 0.4303,
       m: 1.316,
-      cx: 0.4834
+      cx: 0.4834,
+      hl: 1.28,
+      hr: 1.24
     }
   },
   'stand-sekiyuou': {
@@ -177697,7 +177703,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.285,
       chin: 0.43,
       m: 1.079,
-      cx: 0.5166
+      cx: 0.5166,
+      hl: 1.73,
+      hr: 1.72
     }
   },
   'stand-hosei': {
@@ -177706,7 +177714,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.2938,
       chin: 0.4301,
       m: 1.059,
-      cx: 0.3906
+      cx: 0.3906,
+      hl: 1.91,
+      hr: 1.84
     }
   },
   'stand-halloween': {
@@ -177716,6 +177726,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 0.541,
       cx: 0.5108,
+      hl: 4.20,
+      hr: 4.20,
       above: 0.95
     },
     momosuke: {
@@ -177724,6 +177736,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4303,
       m: 0.88,
       cx: 0.5274,
+      hl: 2.99,
+      hr: 2.61,
       above: 0.95
     },
     kiki: {
@@ -177732,6 +177746,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4305,
       m: 0.709,
       cx: 0.5304,
+      hl: 2.84,
+      hr: 2.20,
       above: 0.95
     }
   },
@@ -177742,6 +177758,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4298,
       m: 1.01,
       cx: 0.4725,
+      hl: 3.80,
+      hr: 3.65,
       above: 0.75
     }
   },
@@ -177759,7 +177777,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.3308,
       chin: 0.43,
       m: 0.738,
-      cx: 0.5292
+      cx: 0.5292,
+      hl: 2.23,
+      hr: 2.66
     }
   },
   twintail: {
@@ -177778,6 +177798,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.664,
       cx: 0.5227,
+      hl: 1.84,
+      hr: 1.80,
       above: 0.95
     }
   },
@@ -177839,6 +177861,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4297,
       m: 0.654,
       cx: 0.4593,
+      hl: 2.80,
+      hr: 3.27,
       above: 0.95
     },
     kiki: {
@@ -177847,6 +177871,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4302,
       m: 0.727,
       cx: 0.5748,
+      hl: 2.90,
+      hr: 1.82,
       above: 0.95
     },
     momosuke: {
@@ -177855,6 +177881,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 0.686,
       cx: 0.5627,
+      hl: 3.60,
+      hr: 3.01,
       above: 0.95
     },
     sorashido: {
@@ -177863,6 +177891,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 1.054,
       cx: 0.579,
+      hl: 1.65,
+      hr: 1.52,
       above: 0.95
     },
     atsu: {
@@ -177871,6 +177901,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.931,
       cx: 0.455,
+      hl: 1.70,
+      hr: 1.78,
       above: 0.95
     },
     erubin: {
@@ -177879,6 +177911,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 1.007,
       cx: 0.5504,
+      hl: 2.02,
+      hr: 1.99,
       above: 0.95
     },
     kyuko: {
@@ -177887,6 +177921,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.921,
       cx: 0.4356,
+      hl: 1.70,
+      hr: 2.82,
       above: 0.95
     }
   }
