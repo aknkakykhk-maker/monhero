@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 474c79e9311a8d36
+// generated-sha256: 24ad504bec22647f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -74407,6 +74407,26 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     return { dur: len + 1.4 };
   };
 
+  // 重い振り子の柱時計「コッ……コッ……」(r1126-115 追記13・社長「時計の音もしょぼい」)。低い木の箱が鳴る一打と、広間の短い残り。
+  //   tock:true で少し低い方(振り子の行き・帰り)。count 打 / every 間隔(既定 1 秒 = 柱時計の振り子の速さ)
+  S.clockHeavy = (ctx, out, o = {}) => {
+    const n = o.count || 1, every = o.every || 1.0, t0 = ctx.currentTime + 0.02;
+    const room = withReverb(ctx, out, 1.6, 0.32);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every, low = (o.tock ? 1 : 0) ^ (i % 2);
+      const k = low ? 0.86 : 1;
+      // 木の箱の胴鳴り(低い・少し長い)
+      tone(ctx, room, t, { f: 210 * k, to: 150 * k, glide: 0.05, dur: 0.16, peak: 0.42 });
+      tone(ctx, room, t, { f: 95 * k, to: 70 * k, glide: 0.07, dur: 0.22, peak: 0.3 });
+      // 歯車が当たる芯(こもった木の「コッ」)
+      noiseHit(ctx, room, t, { f: 1100 * k, q: 2.2, dur: 0.03, peak: 0.36, offset: 0.17 * i });
+      noiseHit(ctx, room, t + 0.004, { pink: true, type: 'lowpass', f: 600 * k, dur: 0.06, peak: 0.32, offset: 0.41 * i });
+      // ケースの中の短い響き(箱鳴り)
+      tone(ctx, room, t + 0.006, { f: 520 * k, dur: 0.09, peak: 0.07, type: 'triangle' });
+    }
+    return { dur: n * every + 1.2 };
+  };
+
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
     ['knock', 'ノック「コン、コン、コン」', '事件簿: 部屋を訪ねる・夜中の訪問者。ほかのモード: 助手の部屋に入る', { count: 3 }],
@@ -74428,6 +74448,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}],
     ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}],
     ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}],
+    ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', { count: 4 }],
   ];
 
   root.MH_SE_SYNTH = {
@@ -74496,6 +74517,21 @@ const xmasNovelPageSe = () => {
   if (now - xmasNovelPageAt < 120) return;
   xmasNovelPageAt = now;
   xmasNovelLibPlay('L.pageTurn', 0, 0.35);
+};
+//  選ぶのを待つ間の時計の音(r1126-115 追記13・社長「時計の音もしょぼい。ちくちく鳴るのがテンポがはやい」)。
+//    重い振り子の柱時計の低い木の「コッ……コッ……」(素材庫の clockHeavy)を、時計の音の口(事件簿の「時計の音」の音量)から1打ずつ。
+//    合成の口が無い古い作りなら、今までのチクタク(nvClockTick)で
+const XMAS_NOVEL_CLOCK_EVERY = 1000; // 1秒に1打(柱時計の振り子の速さ。前は 0.64 秒)
+const xmasNovelClockTick = (tock) => {
+  try {
+    if (typeof Audio_ === 'undefined' || !Audio_) return;
+    if (typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) window.MH_SE_SYNTH.play('clockHeavy', o.ctx, o.out, { count: 1, tock: !!tock }); }).catch(() => {});
+      return;
+    }
+    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick || (Audio_.fgSe || Audio_.se || {}).nvTick;
+    if (typeof fn === 'function') fn(!tock);
+  } catch (e) { /* 鳴らせなくても選べる */ }
 };
 
 // ---- part: 79-screen-xmas-novel.jsx ----
@@ -76578,8 +76614,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   useEffect(() => {
     if (!sheet || typeof sheet !== 'object' || !sheet.q) return undefined;
     let high = true;
-    const tick = () => { const fn = xmasNovelSeFn('nvClockTick') || xmasNovelSeFn('nvTick'); if (fn) fn(high); high = !high; };
-    const id = setInterval(tick, 640);
+    // 重い振り子の柱時計を1秒に1打(79-xmas-novel-se.jsx の xmasNovelClockTick・r1126-115 追記13。前は 0.64 秒おきのチクタク)
+    const tick = () => { xmasNovelClockTick(!high); high = !high; };
+    const id = setInterval(tick, XMAS_NOVEL_CLOCK_EVERY);
     const first = setTimeout(tick, 250);
     return () => { clearInterval(id); clearTimeout(first); };
   }, [sheet]);

@@ -395,6 +395,26 @@
     return { dur: len + 1.4 };
   };
 
+  // 重い振り子の柱時計「コッ……コッ……」(r1126-115 追記13・社長「時計の音もしょぼい」)。低い木の箱が鳴る一打と、広間の短い残り。
+  //   tock:true で少し低い方(振り子の行き・帰り)。count 打 / every 間隔(既定 1 秒 = 柱時計の振り子の速さ)
+  S.clockHeavy = (ctx, out, o = {}) => {
+    const n = o.count || 1, every = o.every || 1.0, t0 = ctx.currentTime + 0.02;
+    const room = withReverb(ctx, out, 1.6, 0.32);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every, low = (o.tock ? 1 : 0) ^ (i % 2);
+      const k = low ? 0.86 : 1;
+      // 木の箱の胴鳴り(低い・少し長い)
+      tone(ctx, room, t, { f: 210 * k, to: 150 * k, glide: 0.05, dur: 0.16, peak: 0.42 });
+      tone(ctx, room, t, { f: 95 * k, to: 70 * k, glide: 0.07, dur: 0.22, peak: 0.3 });
+      // 歯車が当たる芯(こもった木の「コッ」)
+      noiseHit(ctx, room, t, { f: 1100 * k, q: 2.2, dur: 0.03, peak: 0.36, offset: 0.17 * i });
+      noiseHit(ctx, room, t + 0.004, { pink: true, type: 'lowpass', f: 600 * k, dur: 0.06, peak: 0.32, offset: 0.41 * i });
+      // ケースの中の短い響き(箱鳴り)
+      tone(ctx, room, t + 0.006, { f: 520 * k, dur: 0.09, peak: 0.07, type: 'triangle' });
+    }
+    return { dur: n * every + 1.2 };
+  };
+
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
     ['knock', 'ノック「コン、コン、コン」', '事件簿: 部屋を訪ねる・夜中の訪問者。ほかのモード: 助手の部屋に入る', { count: 3 }],
@@ -416,6 +436,7 @@
     ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}],
     ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}],
     ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}],
+    ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', { count: 4 }],
   ];
 
   root.MH_SE_SYNTH = {

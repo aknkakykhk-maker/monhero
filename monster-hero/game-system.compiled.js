@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0a97fdc89c510907
+// source-sha256: 3380ec8455851038
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -157880,6 +157880,55 @@ const XMAS_NOVEL_SCRIPT = {
       dur: len + 1.4
     };
   };
+  S.clockHeavy = (ctx, out, o = {}) => {
+    const n = o.count || 1,
+      every = o.every || 1.0,
+      t0 = ctx.currentTime + 0.02;
+    const room = withReverb(ctx, out, 1.6, 0.32);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every,
+        low = (o.tock ? 1 : 0) ^ i % 2;
+      const k = low ? 0.86 : 1;
+      tone(ctx, room, t, {
+        f: 210 * k,
+        to: 150 * k,
+        glide: 0.05,
+        dur: 0.16,
+        peak: 0.42
+      });
+      tone(ctx, room, t, {
+        f: 95 * k,
+        to: 70 * k,
+        glide: 0.07,
+        dur: 0.22,
+        peak: 0.3
+      });
+      noiseHit(ctx, room, t, {
+        f: 1100 * k,
+        q: 2.2,
+        dur: 0.03,
+        peak: 0.36,
+        offset: 0.17 * i
+      });
+      noiseHit(ctx, room, t + 0.004, {
+        pink: true,
+        type: 'lowpass',
+        f: 600 * k,
+        dur: 0.06,
+        peak: 0.32,
+        offset: 0.41 * i
+      });
+      tone(ctx, room, t + 0.006, {
+        f: 520 * k,
+        dur: 0.09,
+        peak: 0.07,
+        type: 'triangle'
+      });
+    }
+    return {
+      dur: n * every + 1.2
+    };
+  };
   const LIST = [['knock', 'ノック「コン、コン、コン」', '事件簿: 部屋を訪ねる・夜中の訪問者。ほかのモード: 助手の部屋に入る', {
     count: 3
   }], ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', {
@@ -157898,7 +157947,9 @@ const XMAS_NOVEL_SCRIPT = {
     sec: 6
   }], ['keys', '鍵束「チャリ」', '事件簿: 鍵を見つける・管理人が来る', {}], ['lockTurn', '鍵を回す「カチャ……ガチャン」', '事件簿: 扉を開ける・閉じこめられる', {}], ['typewriter', 'タイプライター「カタカタ……チーン」', '事件簿: 調書・手紙を打つ・章の題名', {
     chars: 14
-  }], ['stamp', '判子を押す「ポン」', '事件簿: 証拠を確定・解決の印。ほかのモード: ミッション達成の判', {}], ['pageTurn', 'ページをめくる「パラッ」', '事件簿: 手帳・日記を読む。ほかのモード: ヘルプ・図鑑', {}], ['decide', '決定「ピコン」', 'どのモードでも: 決める・選ぶ', {}], ['cancel', '取り消し「ポゥ」', 'どのモードでも: やめる・戻る', {}], ['unlock', '解放「キラララン」', 'どのモードでも: 新しい章・物・機能が開く', {}], ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}], ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}], ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}]];
+  }], ['stamp', '判子を押す「ポン」', '事件簿: 証拠を確定・解決の印。ほかのモード: ミッション達成の判', {}], ['pageTurn', 'ページをめくる「パラッ」', '事件簿: 手帳・日記を読む。ほかのモード: ヘルプ・図鑑', {}], ['decide', '決定「ピコン」', 'どのモードでも: 決める・選ぶ', {}], ['cancel', '取り消し「ポゥ」', 'どのモードでも: やめる・戻る', {}], ['unlock', '解放「キラララン」', 'どのモードでも: 新しい章・物・機能が開く', {}], ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}], ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}], ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}], ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', {
+    count: 4
+  }]];
   root.MH_SE_SYNTH = {
     list: LIST.map(([id, name, scene, demo]) => ({
       id,
@@ -158007,6 +158058,23 @@ const xmasNovelPageSe = () => {
   if (now - xmasNovelPageAt < 120) return;
   xmasNovelPageAt = now;
   xmasNovelLibPlay('L.pageTurn', 0, 0.35);
+};
+const XMAS_NOVEL_CLOCK_EVERY = 1000;
+const xmasNovelClockTick = tock => {
+  try {
+    if (typeof Audio_ === 'undefined' || !Audio_) return;
+    if (typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      Promise.resolve(Audio_.nvSynthOut('clock')).then(o => {
+        if (o && o.ctx && o.out) window.MH_SE_SYNTH.play('clockHeavy', o.ctx, o.out, {
+          count: 1,
+          tock: !!tock
+        });
+      }).catch(() => {});
+      return;
+    }
+    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick || (Audio_.fgSe || Audio_.se || {}).nvTick;
+    if (typeof fn === 'function') fn(!tock);
+  } catch (e) {}
 };
 const XMAS_NOVEL_PAPER_FONT_V = 'f9532c42a9';
 const XMAS_NOVEL_CSS = `
@@ -161384,11 +161452,10 @@ const XmasNovelScreen = ({
     if (!sheet || typeof sheet !== 'object' || !sheet.q) return undefined;
     let high = true;
     const tick = () => {
-      const fn = xmasNovelSeFn('nvClockTick') || xmasNovelSeFn('nvTick');
-      if (fn) fn(high);
+      xmasNovelClockTick(!high);
       high = !high;
     };
-    const id = setInterval(tick, 640);
+    const id = setInterval(tick, XMAS_NOVEL_CLOCK_EVERY);
     const first = setTimeout(tick, 250);
     return () => {
       clearInterval(id);
