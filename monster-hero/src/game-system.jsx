@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b81c358ad52d1ef5
+// generated-sha256: 3a22456abbed8fcb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -74981,24 +74981,50 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-person .ph { width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #0b1533; display: flex; align-items: center; justify-content: center; }
 .mh-nv-person .ph img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .mh-nv-person[data-st='missing'] .ph { filter: grayscale(1) brightness(.75); }
-.mh-nv-person[data-st='dead'] .ph { filter: grayscale(1) brightness(.3); }
 .mh-nv-person .stamp { position: absolute; top: 34%; left: 50%; transform: translateX(-50%) rotate(-12deg); padding: 0 4px; border: 2px solid #d33; color: #f55; font-size: 9px; background: rgba(0,0,0,.4); white-space: nowrap; }
 .mh-nv-person .tag { position: absolute; top: 4px; right: 4px; padding: 0 4px; border-radius: 4px; background: #f0f0f0; color: #a11; font-size: 9px; }
 .mh-nv-person[data-st='santa'] .ph { filter: grayscale(1) brightness(.25); }
 .mh-nv-person .santa { position: absolute; top: 12%; left: 50%; width: 70%; transform: translateX(-50%) rotate(-10deg); }
-.mh-nv-person[data-fresh] { animation: mh-nv-fresh 1.1s ease; box-shadow: 0 0 0 2px #e8c46a; }
+.mh-nv-person[data-fresh=''] { animation: mh-nv-fresh 1.1s ease; }
 .mh-nv-person[data-fresh] .stamp, .mh-nv-person[data-fresh] .santa { animation: mh-nv-stamp .5s cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes mh-nv-fresh { 0% { transform: scale(1); } 30% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @keyframes mh-nv-stamp { from { opacity: 0; scale: 2.2; } to { opacity: 1; scale: 1; } }
 .mh-nv-fig.laugh svg, .mh-nv-fig.laugh .mh-nv-boss { animation: mh-nv-laugh .25s ease-in-out 6; }
 @keyframes mh-nv-laugh { 50% { transform: translateY(-4px) scaleY(1.03); } }
-.mh-nv-person .cross { position: absolute; left: 4%; top: 3%; width: 92%; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
-.mh-nv-person[data-fresh] .cross .s1, .mh-nv-person[data-fresh] .cross .s2 { stroke-dasharray: 100; stroke-dashoffset: 100; animation: mh-nv-cross-draw .38s ease-out forwards; }
-.mh-nv-person[data-fresh] .cross .s2 { animation-delay: .42s; }
-.mh-nv-person[data-fresh] .cross .drip { opacity: 0; animation: mh-nv-cross-drip .9s ease-in .85s forwards; }
-@keyframes mh-nv-cross-draw { to { stroke-dashoffset: 0; } }
-@keyframes mh-nv-cross-drip { 0% { opacity: 0; transform: translateY(-4px); } 40% { opacity: 1; } 100% { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .mh-nv-person[data-fresh] .cross .s1, .mh-nv-person[data-fresh] .cross .s2, .mh-nv-person[data-fresh] .cross .drip { animation: none; stroke-dashoffset: 0; opacity: 1; } }
+/* 亡くなった人: 遺影の形(死の見せ方の作り直し)。顔は本人のまま、色が抜けて冷たく沈む。名前の字はかすれる。枠は黒く */
+.mh-nv-person[data-st='dead'] { background: rgba(6,5,8,.85); box-shadow: 0 0 0 1px rgba(70,62,58,.55); }
+.mh-nv-person[data-st='dead'] .ph { position: relative; filter: none; background: #121114; }
+.mh-nv-person[data-st='dead'] .ph img { filter: grayscale(1) sepia(.2) contrast(1.2) brightness(.52); }
+.mh-nv-person[data-st='dead'] > .mh-nv-serif { color: #8d8475; text-shadow: 0 0 2px rgba(0,0,0,.9), 0 0 4px rgba(141,132,117,.35); letter-spacing: .04em; }
+.mh-nv-person .mourn { position: absolute; left: 0; top: 0; right: 0; aspect-ratio: 1; margin: 4px 2px 0; border-radius: 8px; overflow: hidden; pointer-events: none; }
+.mh-nv-cast.big .mh-nv-person .mourn { margin: 5px 3px 0; }
+.mh-nv-person .mourn svg { display: block; }
+/* 亡くなった人が並びにいる間は、生きている人の顔も明るすぎないように少し沈める(サンタ服の明るさとの落差を詰める) */
+.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) .ph { filter: saturate(.4) brightness(.7) contrast(1.06); }
+.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) { box-shadow: 0 0 0 1px rgba(150,140,120,.25); }
+/* 新しく亡くなった人(金の枠の代わり): 枠が赤黒くにじみ、写真の明かりがまたたいて消え → ひび → 血の指の跡が上から下へ → 喪章が落ちる。音は鳴らさない */
+.mh-nv-person[data-fresh='dead'] { animation: mh-nv-mourn-frame 3.6s ease-out both; box-shadow: 0 0 0 1px rgba(122,10,20,.85), inset 0 0 14px rgba(110,0,10,.45); }
+.mh-nv-person[data-fresh='dead'] .ph img { animation: mh-nv-mourn-out 1.5s steps(1, end) both, mh-nv-mourn-drain 1.1s ease-in .9s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .dim { animation: mh-nv-mourn-show .8s ease-in 1.2s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .crack { animation: mh-nv-mourn-crack .18s ease-out 1.9s both; }
+.mh-nv-person[data-fresh='dead'] .ph { animation: mh-nv-mourn-jolt .28s ease-out 1.9s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .blood { animation: mh-nv-mourn-drag 1.2s cubic-bezier(.45,.1,.6,1) 2.35s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .drip { animation: mh-nv-mourn-drip 1.4s ease-in 3.2s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .ribbon { animation: mh-nv-mourn-ribbon .5s cubic-bezier(.3,1.3,.5,1) 3.9s both; }
+.mh-nv-person[data-fresh='dead'] > .mh-nv-serif { animation: mh-nv-mourn-name 1.6s ease-in 1s both; }
+/* 亡くなった人以外で変わった人(行方不明・けが・戻ってきた): 金でなく、冷たい白い縁 */
+.mh-nv-person[data-fresh=''] { box-shadow: 0 0 0 2px rgba(200,206,222,.75); }
+@keyframes mh-nv-mourn-drag { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes mh-nv-mourn-out { 0% { filter: none; } 22% { filter: brightness(.25); } 30% { filter: none; } 44% { filter: brightness(.18); } 50% { filter: brightness(.85); } 58% { filter: brightness(.08); } 100% { filter: brightness(.08); } }
+@keyframes mh-nv-mourn-drain { from { filter: grayscale(1) brightness(.08); } to { filter: grayscale(1) sepia(.2) contrast(1.2) brightness(.52); } }
+@keyframes mh-nv-mourn-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mh-nv-mourn-crack { 0% { opacity: 0; transform: scale(.94); transform-origin: 86% 84%; } 100% { opacity: 1; transform: none; } }
+@keyframes mh-nv-mourn-jolt { 0% { transform: none; } 30% { transform: translate(-1.5px, 1px); } 60% { transform: translate(1px, -1px); } 100% { transform: none; } }
+@keyframes mh-nv-mourn-drip { 0% { opacity: 0; transform: translateY(-6px); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes mh-nv-mourn-ribbon { 0% { opacity: 0; transform: translate(14%, -14%); } 100% { opacity: 1; transform: none; } }
+@keyframes mh-nv-mourn-name { from { color: #f3e7cf; text-shadow: none; } to { color: #8d8475; text-shadow: 0 0 2px rgba(0,0,0,.9), 0 0 4px rgba(141,132,117,.35); } }
+@keyframes mh-nv-mourn-frame { 0% { box-shadow: 0 0 0 1px rgba(232,196,106,.3); } 45% { box-shadow: 0 0 0 1px rgba(60,50,45,.6); } 70% { box-shadow: 0 0 0 1px rgba(150,14,24,.95), inset 0 0 18px rgba(130,0,12,.55); } 100% { box-shadow: 0 0 0 1px rgba(122,10,20,.85), inset 0 0 14px rgba(110,0,10,.45); } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-person[data-fresh='dead'], .mh-nv-person[data-fresh='dead'] * { animation: none !important; } }
 .mh-nv-choice { width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 12px; font-size: 15px; font-weight: 800; color: #fff3d0; text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap;
   background: linear-gradient(180deg, rgba(27,44,92,.95), rgba(10,20,52,.95)); box-shadow: 0 0 0 1px #e8c46a, 0 6px 16px rgba(0,0,0,.45); }
 .mh-nv-choice:active { transform: scale(.98); }
@@ -75177,7 +75203,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-veil.dark { animation: mh-nv-fade .35s ease both; }
 .mh-nv-veil.show { animation: mh-nv-veil-lift 1.8s ease-in both; }
 .mh-nv-veil.fast.show { animation-duration: .5s; }
-@keyframes mh-nv-veil-lift { 0%, 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes mh-nv-veil-lift { 0%, 12% { opacity: 1; } 16% { opacity: .55; } 19% { opacity: 1; } 27% { opacity: .7; } 30% { opacity: .96; } 100% { opacity: 0; } }
 /* 血を見せない影(白瀬など)は、真っ黒で見えなかった(社長「白瀬の死亡シーンって出てた？」)。冷たい光を当て、縁を白く光らせて形を見せる */
 .mh-nv-body.noblood .mh-nv-body-dim { background: radial-gradient(42% 30% at var(--fx, 50%) var(--fy, 74%), rgba(150,180,235,.30), rgba(150,180,235,0) 75%), radial-gradient(120% 90% at 50% 40%, rgba(6,10,34,.35), rgba(0,0,4,.88)) !important; }
 .mh-nv-body.noblood .mh-nv-body-lie img { filter: brightness(0) drop-shadow(0 0 1.5px rgba(225,235,255,.95)) drop-shadow(0 0 3px rgba(200,215,250,.6)) drop-shadow(0 0 20px rgba(140,170,230,.55)) !important; }
@@ -75203,6 +75229,9 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-panelhead { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5em; padding-left: .5em; }
 .mh-nv-panelrule { height: 1px; margin: 8px auto 10px; width: 70%; background: linear-gradient(90deg, transparent, #e8c46a, transparent); }
 .mh-nv-cast.big .mh-nv-person { font-size: 11px; }
+.mh-nv-panelbox:has(.mh-nv-cast[data-mourn]) { box-shadow: 0 0 0 1px rgba(110,16,24,.8), 0 18px 40px rgba(0,0,0,.7); background: radial-gradient(120% 90% at 50% 30%, rgba(14,14,22,.94), rgba(2,2,6,.97)); }
+.mh-nv-panelbox:has(.mh-nv-cast[data-mourn]) .mh-nv-panelhead { color: #cfc6b4; text-shadow: 0 2px 2px rgba(0,0,0,.7); }
+.mh-nv-panelbox:has(.mh-nv-cast[data-mourn]) .mh-nv-panelrule { background: linear-gradient(90deg, transparent, rgba(140,20,28,.9), transparent); }
 @media (orientation: portrait) {
   .mh-nv-cast.big { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .mh-nv-cast.big .mh-nv-person { font-size: 12px; padding: 5px 3px 6px; }
@@ -75213,9 +75242,9 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-panelbox.intro .mh-nv-panelhead { animation: mh-nv-card-label 1.1s ease-out both; }
 .mh-nv-panelbox.intro .mh-nv-panelrule { animation: mh-nv-card-rule .9s ease-out .25s both; }
 .mh-nv-panelbox.intro .mh-nv-person { animation: mh-nv-cast-in .75s cubic-bezier(.2,.7,.3,1) calc(.55s + var(--i, 0) * .16s) both, mh-nv-cast-glow 1.2s ease-out 2.75s both; }
-.mh-nv-panelbox.intro .mh-nv-person .ph img { animation: mh-nv-cast-face .75s ease-out calc(.55s + var(--i, 0) * .16s) both; }
+.mh-nv-panelbox.intro .mh-nv-person:not([data-st]) .ph img { animation: mh-nv-cast-face .75s ease-out calc(.55s + var(--i, 0) * .16s) both; }
 .mh-nv-panelbox.intro.fast .mh-nv-person { animation: mh-nv-cast-in .3s ease-out calc(.1s + var(--i, 0) * .04s) both, mh-nv-cast-glow .8s ease-out .7s both; }
-.mh-nv-panelbox.intro.fast .mh-nv-person .ph img { animation: mh-nv-cast-face .3s ease-out calc(.1s + var(--i, 0) * .04s) both; }
+.mh-nv-panelbox.intro.fast .mh-nv-person:not([data-st]) .ph img { animation: mh-nv-cast-face .3s ease-out calc(.1s + var(--i, 0) * .04s) both; }
 .mh-nv-panelbox.intro.fast, .mh-nv-panelbox.intro.fast .mh-nv-panelhead, .mh-nv-panelbox.intro.fast .mh-nv-panelrule { animation-duration: .3s; animation-delay: 0s; }
 .mh-nv-panelbox.intro.done, .mh-nv-panelbox.intro.done *, .mh-nv-panelbox.intro.done .mh-nv-person .ph img { animation: none !important; }
 @keyframes mh-nv-panel-open { from { opacity: 0; transform: scale(.96); filter: brightness(.3); } to { opacity: 1; transform: none; filter: none; } }
@@ -76147,33 +76176,52 @@ const XmasNovelSantaStamp = () => (
     <circle cx="20" cy="20" r="5" fill="#0a0a0a" /><path d="M11 33 C12 25 16 24 20 24 C24 24 28 25 29 33 Z" fill="#0a0a0a" />
   </svg>
 );
-// 亡くなった人の印: 暗いパネルに、血でなぞったような赤いバツ(台帳 r1126-053・追記1)。色は赤いにじみ(.mh-nv-fx.bleed)にそろえる。
-//  かすれ・にじみは SVG のゆらぎで、線の端から滴が垂れる。付いた行では1本ずつ引かれる(.mh-nv-person[data-fresh])
-const XmasNovelBloodCross = () => (
-  <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+// 亡くなった人の印: 遺影の形(死の見せ方の作り直し・docs/progress/event-xmas-2026/death-look/)。
+//  社長「死んだときの演出もなんか怖さが足りない。いわかんもある」(赤いバツが落書き・記号に見え、灰色ののっぺりした顔で誰か分からない)。
+//  顔は本人のまま色が抜けて沈み(.mh-nv-person[data-st='dead'] の CSS)、その上に 額のガラスのひび・血の指の跡(上から引きずった4本と滴)・角に喪章の黒いリボン。
+//  血は赤黒い・かすれ・にじみ・端から垂れる滴(台帳 r1126-053 追記1 の血の見せ方)。傷や遺体は描かない(全年齢)。
+//  新しく亡くなった行では、写真の明かりがまたたいて消え → ひびが入り → 指の跡が上から下へ引かれ → リボンが落ちる(.mh-nv-person[data-fresh])
+const XmasNovelMourn = ({ rid = 'a' }) => (
+  <svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <filter id="mh-nv-blood-rough" x="-10%" y="-10%" width="120%" height="130%">
+      <filter id={`mh-nv-blood-rough-${rid}`} x="-10%" y="-10%" width="120%" height="130%">
         <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d" />
-        <feGaussianBlur in="d" stdDeviation="0.5" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feGaussianBlur in="d" stdDeviation="0.45" />
       </filter>
+      <linearGradient id={`mh-nv-blood-g-${rid}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="rgba(92,0,8,.95)" /><stop offset="45%" stopColor="rgba(112,4,12,.85)" /><stop offset="80%" stopColor="rgba(100,2,10,.55)" /><stop offset="100%" stopColor="rgba(90,0,8,.25)" />
+      </linearGradient>
+      <linearGradient id={`mh-nv-mourn-dark-${rid}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="rgba(4,6,14,0)" /><stop offset="62%" stopColor="rgba(4,6,14,.25)" /><stop offset="100%" stopColor="rgba(2,2,6,.8)" />
+      </linearGradient>
     </defs>
-    <g filter="url(#mh-nv-blood-rough)" strokeLinecap="round" fill="none">
-      <path className="s1" pathLength="100" d="M15 15 C 30 28, 44 44, 52 52 S 74 72, 84 83" stroke="rgba(110,0,8,.92)" strokeWidth="11" />
-      <path className="s1" pathLength="100" d="M17 17 C 32 30, 45 45, 53 53 S 73 71, 82 81" stroke="rgba(160,6,16,.75)" strokeWidth="4.5" />
-      <path className="s2" pathLength="100" d="M85 14 C 72 28, 58 42, 50 50 S 28 72, 16 85" stroke="rgba(110,0,8,.92)" strokeWidth="10" />
-      <path className="s2" pathLength="100" d="M83 16 C 70 30, 57 43, 49 51 S 29 71, 18 83" stroke="rgba(160,6,16,.75)" strokeWidth="4" />
+    <rect className="dim" x="0" y="0" width="100" height="100" fill={`url(#mh-nv-mourn-dark-${rid})`} />
+    <g className="crack" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M90 88 L83 77 L80 66 L74 58 M90 88 L77 86 L66 91 L56 100 M90 88 L100 79 M90 88 L94 100 M83 77 L76 76 M77 86 L74 96 M80 66 L86 60 M87 85 L91 83 L93 88 L89 91 Z" stroke="rgba(0,0,0,.5)" strokeWidth="1.3" />
+      <path d="M90 88 L83 77 L80 66 L74 58 M90 88 L77 86 L66 91 L56 100 M90 88 L100 79 M90 88 L94 100 M83 77 L76 76 M77 86 L74 96 M80 66 L86 60 M87 85 L91 83 L93 88 L89 91 Z" stroke="rgba(210,216,228,.4)" strokeWidth=".55" />
     </g>
-    <g className="drip" fill="rgba(110,0,8,.95)" filter="url(#mh-nv-blood-rough)">
-      <path d="M82 84 C 82 88, 84 92, 83.5 96 C 83 99, 80.5 99, 80.6 96 C 80.8 92, 80 88, 80 84 Z" />
-      <circle cx="82" cy="97" r="2.6" />
-      <path d="M15 86 C 15 89, 16.5 92, 16 94 C 15.6 96, 13.6 96, 13.8 94 C 14 91, 13 89, 13 86 Z" />
-      <path d="M50 52 C 50.5 56, 51.5 59, 51 61 C 50.6 63, 48.8 63, 49 61 C 49.2 59, 48.6 56, 48.5 53 Z" />
+    <g className="blood" filter={`url(#mh-nv-blood-rough-${rid})`} fill={`url(#mh-nv-blood-g-${rid})`}>
+      <path d="M4.4 6.0 L5.6 14.7 L6.9 23.3 L7.8 32.0 L9.9 40.7 L11.3 49.3 L12.0 58.0 Q13.0 60.4 13.9 58.0 L14.2 49.3 L14.3 40.7 L13.3 32.0 L14.2 23.3 L14.3 14.7 L13.9 6.0 Q9.0 -0.3 4.4 6.0 Z" />
+      <path d="M14.2 3.0 L15.5 14.2 L16.6 25.3 L19.1 36.5 L20.5 47.7 L21.8 58.8 L22.4 70.0 Q23.5 72.4 24.6 70.0 L24.8 58.8 L24.7 47.7 L24.4 36.5 L24.3 25.3 L23.2 14.2 L23.9 3.0 Q19.0 -3.6 14.2 3.0 Z" />
+      <path d="M24.7 5.0 L26.1 13.2 L26.6 21.3 L28.3 29.5 L29.1 37.7 L30.9 45.8 L32.5 54.0 Q33.4 56.4 34.3 54.0 L34.2 45.8 L33.6 37.7 L33.7 29.5 L33.6 21.3 L34.2 13.2 L32.7 5.0 Q29.0 -0.9 24.7 5.0 Z" />
+      <path d="M34.6 10.0 L35.4 14.0 L36.1 18.0 L36.8 22.0 L38.2 26.0 L39.6 30.0 L40.0 34.0 Q40.8 36.4 41.6 34.0 L42.0 30.0 L41.4 26.0 L41.2 22.0 L41.5 18.0 L40.9 14.0 L41.1 10.0 Q38.0 5.1 34.6 10.0 Z" />
+    </g>
+    <g className="drip" fill="rgba(96,0,8,.9)" filter={`url(#mh-nv-blood-rough-${rid})`}>
+      <path d="M24.2 70 C 24.2 75, 25.8 79, 25.4 82 C 25 84.6, 22.8 84.6, 23 82 C 23.2 79, 23.4 75, 23.6 70 Z" />
+      <circle cx="24.3" cy="83" r="1.9" />
+      <path d="M13.2 58 C 13.3 62, 14.4 65, 14 67 C 13.6 69, 12 69, 12.2 67 C 12.4 65, 12.6 62, 12.8 58 Z" />
+    </g>
+    <g className="ribbon">
+      <path d="M50 0 L74 0 L100 26 L100 50 Z" fill="#060506" />
+      <path d="M50 0 L52 0 L100 48 L100 50 Z M72 0 L74 0 L100 26 L100 28 Z" fill="rgba(170,166,176,.32)" />
     </g>
   </svg>
 );
+// 遺影の印の読み上げ
+const XMAS_NOVEL_MOURN_LABEL = '亡くなった(写真に喪章)';
 const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, picked = '' }) => (
-  <div className={`mh-nv-cast${big ? ' big' : ''}`}>
+  <div className={`mh-nv-cast${big ? ' big' : ''}`} data-mourn={Object.values(states).some((v) => v === 'dead' || v === 'santa') ? '' : undefined}>
     {XMAS_NOVEL_CAST.map((c, i) => {
       const st = states[c.id] || '';
       const fresh = changed.includes(c.id);
@@ -76184,13 +76232,13 @@ const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, 
           <span className="mh-nv-serif" style={{ lineHeight: 1.2 }}>{c.name}</span>
           {st === 'missing' && <span className="stamp">行方不明</span>}
           {st === 'hurt' && <span className="tag">けが</span>}
-          {st === 'dead' && <span className="cross" aria-label="赤いバツ"><XmasNovelBloodCross /></span>}
+          {st === 'dead' && <span className="mourn" aria-label={XMAS_NOVEL_MOURN_LABEL}><XmasNovelMourn rid={c.id} /></span>}
           {st === 'santa' && <span className="santa" aria-label="黒いサンタの判"><XmasNovelSantaStamp /></span>}
         </>
       );
       return onPick
         ? <button type="button" key={c.id} data-xmas-novel-person={c.id} data-st={st || undefined} data-pick={picked === c.id ? '' : undefined} aria-pressed={picked === c.id} className="mh-nv-person active:scale-95" onClick={() => onPick(c.id)}>{inner}</button>
-        : <div key={c.id} data-xmas-novel-cast={c.id} data-st={st || undefined} data-fresh={fresh ? '' : undefined} className="mh-nv-person" style={{ '--i': i }}>{inner}</div>;
+        : <div key={c.id} data-xmas-novel-cast={c.id} data-st={st || undefined} data-fresh={fresh ? (st === 'dead' ? 'dead' : '') : undefined} className="mh-nv-person" style={{ '--i': i }}>{inner}</div>;
     })}
   </div>
 );
@@ -76202,6 +76250,26 @@ const xmasNovelPanelStates = (panel, row) => {
   (row.hurt || []).forEach((id) => { s[id] = 'hurt'; });
   (row.dead || []).forEach((id) => { s[id] = 'dead'; });
   return s;
+};
+// 登場人物の窓の下の文の枠(行の文が空のとき)。前は「登場人物」とだけ出て、文が空に見えた(死の見せ方の作り直し)。
+//  その行で変わった人を書き、のこった人数で締める。変わった人がいなければ、のこった人数だけ。窓に出ていることしか書かない(ネタバレにしない)
+const xmasNovelNamesJoin = (ids) => {
+  const n = ids.map((id) => { const c = xmasNovelCastOf(id); return c ? c.name : ''; }).filter(Boolean);
+  return n.length <= 1 ? (n[0] || '') : `${n.slice(0, -1).join('、')}と${n[n.length - 1]}`;
+};
+const xmasNovelPanelLine = (states, changed) => {
+  const s = states || {};
+  const ch = Array.isArray(changed) ? changed : [];
+  const of = (st) => ch.filter((id) => (s[id] || '') === st);
+  const parts = [];
+  if (of('dead').length) parts.push(`${xmasNovelNamesJoin(of('dead'))}の写真から、色が消えた`);
+  if (of('santa').length) parts.push(`${xmasNovelNamesJoin(of('santa'))}の写真に、黒いサンタの判`);
+  if (of('missing').length) parts.push(`${xmasNovelNamesJoin(of('missing'))}が、どこにもいない`);
+  if (of('hurt').length) parts.push(`${xmasNovelNamesJoin(of('hurt'))}が、けがをした`);
+  if (of('').length) parts.push(`${xmasNovelNamesJoin(of(''))}が、戻ってきた`);
+  const left = XMAS_NOVEL_CAST.filter((c) => !['dead', 'santa', 'missing'].includes(s[c.id])).length;
+  parts.push(left > 0 ? `ここにのこったのは、${left}人` : 'ここには、もう誰もいない');
+  return parts.join('。');
 };
 
 // ---- 小さな部品 ----
@@ -76367,6 +76435,15 @@ const xmasNovelSeHit = (kind) => {
       if (delay > 0) xmasNovelSeTimers.push(setTimeout(() => fn(arg), delay)); else fn(arg);
     });
   } catch (e) { /* 音が出せなくても読み進める */ }
+};
+// 死の瞬間の合図(死の見せ方の作り直し・docs/progress/event-xmas-2026/death-look/)。
+//  'dark' … 遺体・倒れた影を見つける行に着き、画面が暗転した(文が出る間。環境音はこの間消える)
+//  'show' … 文が出きって一拍(既読でなければ 1.1 秒)おき、明ける瞬間。ここで低い一音(dread)と画面のかすかな揺れ
+//  行に自分の音(se・文に合わせた1回の音)がある行は、一音を足さない。音の中身は効果音の会話が、曲・環境音は曲の会話が受け持つ。
+//  ほかの所から聞けるよう、窓へ 'mh-xmas-novel-death-cue' を出す(detail: { stage, row })
+const xmasNovelDeathCue = (stage, row) => {
+  if (stage === 'show' && row && !row.se && !(typeof XMAS_NOVEL_SE_ROW !== 'undefined' && XMAS_NOVEL_SE_ROW[row.id]) && !xmasNovelSeQuiet) xmasNovelSeHit('dread');
+  try { if (typeof window !== 'undefined' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-xmas-novel-death-cue', { detail: { stage, row: row ? row.id : '' } })); } catch (e) { /* 合図が出せなくても読み進める */ }
 };
 //  既読飛ばしの間は、帯の1回の音を鳴らさない(つぎつぎ重なるため・r1126-093 追記3)。画面が skip に合わせて立てる
 let xmasNovelSeQuiet = false;
@@ -77369,12 +77446,18 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const ambSceneId = st && st.scene ? st.scene.id : '';
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
+  //  遺体・倒れた影を見つける行の暗転のあいだは、環境音も消して無音の間にする(死の見せ方の作り直し)。明けて低い一音が鳴ったあと、1.6 秒おいて戻す
+  const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip);
+  const ambHushWas = useRef(false);
   useEffect(() => {
     let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
     if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
-    const id = setTimeout(() => xmasNovelSetAmbient(kind), 350);
+    if (ambHush && mode === 'read') kind = 'none';
+    const back = ambHushWas.current && !ambHush;
+    ambHushWas.current = ambHush;
+    const id = setTimeout(() => xmasNovelSetAmbient(kind), ambHush ? 0 : back ? 1600 : 350);
     return () => clearTimeout(id);
-  }, [mode, ambSceneId, ambBg, ambWait]);
+  }, [mode, ambSceneId, ambBg, ambWait, ambHush]);
   useEffect(() => () => { xmasNovelSeQuiet = false; xmasNovelSetAmbient('none'); }, []);
   const persist = (next, now = false) => {
     saveRef.current = next; setSave(next);
@@ -77423,11 +77506,13 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const holdMs = !skip && !opts.quiet && !opts.held && !opts.instant && (r.t === 'line' || r.t === 'band') && Number.isFinite(r.wait) && r.wait > 0 ? Math.min(1500, r.wait) : 0;
     const later = [];
     const soon = (fn) => { if (holdMs) later.push(fn); else fn(); };
+    // 遺体・倒れた影が初めて出る行(暗転して明ける行)は、一音を明ける瞬間へ回す(死の瞬間の間・下の xmasNovelDeathCue)
+    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!(r.body || (Array.isArray(r.fx) && r.fx.includes('fallen'))) && (r.body || `fallen-${r.id}`) !== lastBodyRef.current;
     xmasNovelSeStop();
     soon(() => {
       if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
       if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r); // 文に合わせた1回の音(r1126-093 追記3)
-      else if (!opts.quiet && !xmasNovelSeQuiet && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread'); // 倒れた人が見つかった帯に、不穏な一音(r1126-093 追記2)
+      else if (!opts.quiet && !xmasNovelSeQuiet && !deathReveal && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread'); // 倒れた人が見つかった帯に、不穏な一音(r1126-093 追記2)
     });
     // 章の札の下で着いた行は、札を閉じてから揺らす(札に隠れて見えなかった)
     pendingQuakeRef.current = 0;
@@ -77444,7 +77529,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     // 遺体・倒れた影が初めて出る行: 文のあいだは暗転、出きってから明けて出す(同じ人が続く行はそのまま)
     {
       const bodyKey = r.t === 'band' ? (r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '')) : '';
-      if (bodyKey && bodyKey !== lastBodyRef.current) setReveal({ id: r.id, stage: skip ? 'show' : 'dark', fast: !unreadRef.current, n: Date.now() });
+      if (bodyKey && bodyKey !== lastBodyRef.current) { setReveal({ id: r.id, stage: skip ? 'show' : 'dark', fast: !unreadRef.current, n: Date.now() }); if (!skip && !opts.quiet) xmasNovelDeathCue('dark', r); }
       else setReveal(null);
       if (bodyKey) lastBodyRef.current = bodyKey; // 台詞をはさんで同じ人の影に戻るときは、暗転させない(場面が替わったら忘れる)
     }
@@ -77584,7 +77669,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (holding) { releaseHold(); return; } // 一拍はタップで抜ける
     if (typing) { setShown(text.length); if (sw && !sw.fast) setSw(null); return; }
     if (panelIntro && row && panelIntro.id === row.id && !panelIntro.done && Date.now() - panelIntro.at < (panelIntro.fast ? 900 : 3200)) { setPanelIntro({ ...panelIntro, done: true }); return; } // 人物紹介の途中は、まず全員そろえる
-    if (!reply && reveal && row && reveal.id === row.id && reveal.stage === 'dark') { setReveal({ ...reveal, stage: 'show' }); xmasNovelQuake(stageRef.current, 1); return; } // 暗いままで進めない(見つける所を必ず見せる)
+    if (!reply && reveal && row && reveal.id === row.id && reveal.stage === 'dark') { setReveal({ ...reveal, stage: 'show' }); xmasNovelQuake(stageRef.current, 1); xmasNovelDeathCue('show', row); return; } // 暗いままで進めない(見つける所を必ず見せる)
     if (got) setGot(null);
     if (reply) {
       if (reply.i + 1 < reply.list.length) {
@@ -77667,7 +77752,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   useEffect(() => {
     if (mode !== 'read' || !rowKey || typing) return undefined;
     if (revealDark) {
-      const id = setTimeout(() => { setReveal((v) => (v && v.id === rowKey && v.stage === 'dark' ? { ...v, stage: 'show' } : v)); if (!skip) xmasNovelQuake(stageRef.current, 1); }, reveal.fast || skip ? 150 : 700);
+      const id = setTimeout(() => { setReveal((v) => (v && v.id === rowKey && v.stage === 'dark' ? { ...v, stage: 'show' } : v)); if (!skip) { xmasNovelQuake(stageRef.current, 1); xmasNovelDeathCue('show', row); } }, reveal.fast || skip ? 150 : 1100);
       return () => clearTimeout(id);
     }
     const p = pendingFxRef.current;
@@ -77842,7 +77927,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div className={`mh-nv-text${isBand ? (xmasNovelIsSeRow(row) ? ' se mh-nv-serif' : ` band mh-nv-serif${Array.isArray(row.fx) && row.fx.includes('letter') ? ' letter' : ''}`) : ''}${isLine ? ' say' : ''}`} data-xmas-novel-text data-xmas-novel-kind={isBand ? (xmasNovelIsSeRow(row) ? 'se' : 'band') : isLine ? 'line' : row.t}
               key={`text-${row.id}-${reply ? reply.i : ''}`} data-tx={textFx || undefined} data-typing={typing ? '' : undefined} data-xmas-novel-hold={holding ? '' : undefined} data-pace={skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined}>
               {row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`)
-                : row.t === 'panel' ? xmasNovelWrap(row.x || (row.stamp ? '……' : '登場人物'))
+                : row.t === 'panel' ? xmasNovelWrap(row.x || xmasNovelPanelLine(xmasNovelPanelStates(st && st.cur && st.cur.panel, row), (st && st.panelChanged) || []))
                 : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName))
                 : isBand && xmasNovelIsSeRow(row) ? <XmasNovelSeText text={text} shown={shown} ruby={rowRuby && rowRuby.text} />
                 : isLine ? <XmasNovelSayText text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />
@@ -79560,8 +79645,8 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-pr { display: flex; gap: 9px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(109,11,18,.45); }
 .mh-nvd-face { flex: none; width: 52px; text-align: center; }
 .mh-nvd-face .c { position: relative; width: 42px; height: 42px; margin: 0 auto; border-radius: 50%; overflow: hidden; background: #1a1412; box-shadow: 0 0 0 1px rgba(165,156,135,.4); display: flex; }
-.mh-nvd-face .c img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: 50% 0; filter: grayscale(1) brightness(.55); }
-.mh-nvd-face .c .x { position: absolute; inset: 4px; }
+.mh-nvd-face .c img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: 50% 0; filter: grayscale(1) sepia(.22) contrast(1.18) brightness(.6); }
+.mh-nvd-face .c .x { position: absolute; inset: 0; }
 .mh-nvd-face .c .q { margin: auto; font-size: 18px; font-weight: 900; color: #3a302a; }
 .mh-nvd-face .n { margin-top: 3px; font-size: 10.5px; line-height: 1.25; font-weight: 900; white-space: pre-line; }
 .mh-nvd-strip { flex: 1; min-width: 0; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; }
@@ -79656,7 +79741,7 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
 const XmasNovelDeathFace = ({ g, open }) => (
   <span className="c">
     {open && g.face.length ? g.face.map((id) => { const f = typeof xmasNovelFaceOf === 'function' ? xmasNovelFaceOf(id) : ''; return f ? <img key={id} src={f} alt="" draggable={false} /> : null; }) : <span className="q">？</span>}
-    {open && <span className="x">{typeof XmasNovelBloodCross === 'function' ? <XmasNovelBloodCross /> : null}</span>}
+    {open && <span className="x">{typeof XmasNovelMourn === 'function' ? <XmasNovelMourn rid={`d-${g.key || g.face.join('-')}`} /> : null}</span>}
   </span>
 );
 const XmasNovelDeaths = ({ script, save, route, inRead, onBack, onJump }) => {
