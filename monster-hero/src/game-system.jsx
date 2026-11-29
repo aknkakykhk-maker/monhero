@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 36251ae23ccddd41
+// generated-sha256: 781057e488d62cd6
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6659,7 +6659,7 @@ const Audio_ = (() => {
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
-    "audio/se-xmas-clock-strike.mp3": "49f15c02e9fc",
+    "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -75364,44 +75364,65 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     return { dur: len + 1.4 };
   };
 
-  // 重い振り子の柱時計「コッ……コッ……」(r1126-115 追記13・社長「時計の音もしょぼい」)。低い木の箱が鳴る一打と、広間の短い残り。
-  //   tock:true で少し低い方(振り子の行き・帰り)。count 打 / every 間隔(既定 1 秒 = 柱時計の振り子の速さ)
+  // 重い振り子の柱時計「コッ……コッ……」(r1126-115 追記13・r1129 社長「とけいの音も全然怖い感じの音じゃないね」)。
+  //   静かな広間に響く、乾いた重い一打: 低い木の箱の胴鳴り+脱進機(歯止め)の小さく硬い芯+こもった木の音+暗く長い広間の残り。
+  //   箱の響きは鐘(clockChime)と同じ 131Hz の家族(同じ柱時計の部品に聞こえる)。tock:true で低い方。count 打 / every 間隔(既定 1 秒)
   S.clockHeavy = (ctx, out, o = {}) => {
     const n = o.count || 1, every = o.every || 1.0, t0 = ctx.currentTime + 0.02;
-    const room = withReverb(ctx, out, 1.6, 0.32);
+    const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every, low = (o.tock ? 1 : 0) ^ (i % 2);
-      const k = low ? 0.86 : 1;
-      // 木の箱の胴鳴り(低い・少し長い)
-      tone(ctx, room, t, { f: 210 * k, to: 150 * k, glide: 0.05, dur: 0.16, peak: 0.42 });
-      tone(ctx, room, t, { f: 95 * k, to: 70 * k, glide: 0.07, dur: 0.22, peak: 0.3 });
-      // 歯車が当たる芯(こもった木の「コッ」)
-      noiseHit(ctx, room, t, { f: 1100 * k, q: 2.2, dur: 0.03, peak: 0.36, offset: 0.17 * i });
-      noiseHit(ctx, room, t + 0.004, { pink: true, type: 'lowpass', f: 600 * k, dur: 0.06, peak: 0.32, offset: 0.41 * i });
-      // ケースの中の短い響き(箱鳴り)。r1129: 鐘(clockChime)と同じ 196Hz・392.5Hz にかすかに鳴らし、同じ柱時計の部品に聞こえるように
-      tone(ctx, room, t + 0.006, { f: 392.5, dur: 0.28, peak: 0.05 * k });
-      tone(ctx, room, t + 0.006, { f: 196, dur: 0.4, peak: 0.06 * k });
+      const k = low ? 0.88 : 1;
+      tone(ctx, room, t, { f: 150 * k, to: 104 * k, glide: 0.05, dur: 0.2, peak: 0.42 });
+      tone(ctx, room, t, { f: 70 * k, to: 48 * k, glide: 0.08, dur: 0.3, peak: 0.34 });
+      noiseHit(ctx, room, t, { f: 1600 * k, q: 3, dur: 0.014, peak: 0.16, offset: 0.17 * i });
+      noiseHit(ctx, room, t + 0.003, { pink: true, type: 'lowpass', f: 450 * k, dur: 0.07, peak: 0.34, offset: 0.41 * i });
+      tone(ctx, room, t + 0.006, { f: 131 * k, dur: 0.55, peak: 0.05 });
+      tone(ctx, room, t + 0.006, { f: 262.4 * k, dur: 0.35, peak: 0.03 });
     }
-    return { dur: n * every + 1.2 };
+    return { dur: n * every + 2.4 };
   };
 
-  // 柱時計の鐘「ゴォーン」(r1129 社長「なんで予告動画みたいないい感じの音にしないの？」)。予告編(docs/progress/xmas-trailer/make/build9.sh)と同じ作り方:
-  //   196Hz・392.5Hz・588Hz・1034Hz の4つの正弦波を 1 : 0.6 : 0.35 : 0.2 で重ね、exp(-1.4t) で 3.2 秒かけて減らす。
-  //   count 打 / every 間隔(既定 0.7 秒 = 予告編の三打の間。前の打の残りに次が重なる)
+  // 柱時計の鐘「ゴォーン……」。r1129 社長「とけいの音も全然怖い感じの音じゃないね」で、予告編(build9.sh の 196Hz の鐘)より低く・長く・不気味にした:
+  //   131Hz を土台に、半分の高さのうなり(65.5Hz)、すぐ隣の高さ(131.4Hz・263.1Hz)を重ねてゆっくりした「わんわん」といううねり、
+  //   短調の響き(1.19 倍)、少しずれた高い倍音。低い物ほどゆっくり消える(6 秒)。打った瞬間の鈍い「ゴッ」と、暗く長い広間の残響。
+  //   style:'trailer' で予告編と同じ音(196・392.5・588・1034Hz・exp(-1.4t)・3.2 秒)。count 打 / every 間隔(既定 1.6 秒・ゆっくり)
+  const CHIME_DARK = [[65.5, 0.45, 0.5], [131, 1, 0.85], [131.4, 0.55, 0.85], [155.8, 0.28, 1.15], [262, 0.45, 1.3], [263.1, 0.3, 1.3], [392.4, 0.26, 1.8], [707, 0.14, 2.6], [1131, 0.06, 3.4]];
+  const CHIME_TRAILER = [[196, 1, 1.4], [392.5, 0.6, 1.4], [588, 0.35, 1.4], [1034, 0.2, 1.4]];
   S.clockChime = (ctx, out, o = {}) => {
-    const n = o.count || 1, every = o.every || 0.7, t0 = ctx.currentTime + 0.02, len = 3.2;
-    const g = gainNode(ctx, out, 0.34); // 三打が重なっても -1dBFS を超えない大きさ
+    const trailer = o.style === 'trailer';
+    const n = o.count || 1, every = o.every || (trailer ? 0.7 : 1.6), t0 = ctx.currentTime + 0.02, len = trailer ? 3.2 : 6;
+    const g = gainNode(ctx, out, trailer ? 0.34 : 0.3); // 打が重なっても -1dBFS を超えない大きさ
+    const bus = trailer ? g : withReverb(ctx, g, 2.8, 0.36);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every;
-      [[196, 1], [392.5, 0.6], [588, 0.35], [1034, 0.2]].forEach(([f, a]) => {
+      (trailer ? CHIME_TRAILER : CHIME_DARK).forEach(([f, a, d]) => {
         const osc = ctx.createOscillator(), e = ctx.createGain();
         osc.type = 'sine'; osc.frequency.value = f;
         e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004);
-        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / 1.4);
-        osc.connect(e).connect(g); osc.start(t); osc.stop(t + len + 0.05);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / d);
+        osc.connect(e).connect(bus); osc.start(t); osc.stop(t + len + 0.05);
       });
+      if (!trailer) {
+        tone(ctx, bus, t, { f: 92, to: 52, glide: 0.1, dur: 0.25, peak: 0.6 });
+        noiseHit(ctx, bus, t, { pink: true, type: 'lowpass', f: 320, dur: 0.08, peak: 0.5, offset: 0.37 * i });
+      }
     }
-    return { dur: (n - 1) * every + len };
+    return { dur: (n - 1) * every + len + (trailer ? 0 : 2.8) };
+  };
+
+  // 柱時計のねじを巻く「ジリ……ジリ……」(r1129)。歯止めが1歯ずつ落ちる硬い音と、ばねが締まる低い唸り。count 歯 / every 間(既定 0.13 秒)
+  S.clockWind = (ctx, out, o = {}) => {
+    const n = o.count || 7, every = o.every || 0.13, t0 = ctx.currentTime + 0.02, r = rand(71);
+    const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every + (r() - 0.5) * 0.02, v = 0.8 + r() * 0.2;
+      noiseHit(ctx, room, t, { f: 2300 + r() * 500, q: 5, dur: 0.012, peak: 0.22 * v, offset: r() * 1.4 });
+      tone(ctx, room, t, { f: 360 - i * 6, to: 290 - i * 6, glide: 0.02, dur: 0.035, peak: 0.12 * v, type: 'triangle' });
+      noiseHit(ctx, room, t + 0.004, { pink: true, type: 'lowpass', f: 500, dur: 0.03, peak: 0.16 * v, offset: r() * 1.4 });
+    }
+    tone(ctx, room, t0, { f: 62, to: 70, glide: n * every, hold: n * every, dur: 0.3, peak: 0.08 });
+    return { dur: n * every + 1.4 };
   };
 
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
@@ -75428,7 +75449,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}],
     ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}],
     ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}],
-    ['clockChime', '柱時計の鐘「ゴォーン」(予告編と同じ作り方)', '事件簿: 柱時計が鳴る・十二の鐘(count 打・0.7 秒おき)', { count: 3 }],
+    ['clockChime', '柱時計の鐘「ゴォーン……」(低く長く不気味に)', '事件簿: 柱時計が鳴る・十二の鐘(count 打・1.6 秒おき。style:trailer で予告編と同じ音)', { count: 3 }],
+    ['clockWind', '柱時計のねじを巻く「ジリ……ジリ……」', '事件簿: ねじを巻く・時計を止める', { count: 7 }],
     ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', { count: 4 }],
   ];
 
@@ -77028,7 +77050,8 @@ const xmasNovelSeRotate = (name) => { const list = XMAS_NOVEL_SE_ROTATE[name]; i
 const XMAS_NOVEL_SE_SEQ = Object.freeze({
   //   r1129(社長「柱時計の音もしょぼい。なんで予告動画みたいないい感じの音にしないの？」): 鐘は予告編と同じ作り方の柱時計の鐘(素材庫の clockChime)。
   //   打つ間は予告編と同じ 0.7 秒で、前の打の残りに次が重なる。前はゲームの効果音(guard・trainingFail)だった
-  bell: { gap: 700, hold: 1800, play: ['L.clockChime'] },
+  //   r1129 追記(社長「とけいの音も全然怖い感じの音じゃないね」): 低く長い鐘を、鳴る前に 0.45 秒の間を置いて、1.6 秒おきにゆっくり打つ
+  bell: { gap: 1600, hold: 3200, play: [['L.clockChime', 1, 450]] },
   //   r1126-093 追記2(雰囲気): 時計 = 柱時計のチク(nvTick)/ 手紙 = 不穏な一音(nvDread)。下は帯の文から選び直した音(xmasNovelSeKindOf)。
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
   tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。待つ間と同じ重い振り子の「コッ……コッ」
@@ -77068,7 +77091,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   glassBreak: { gap: 0, hold: 1500, play: ['F.glass-break'] },
   gust: { gap: 0, hold: 1500, play: ['nvGust'] },
   glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
-  winding: { gap: 330, hold: 250, play: [['nvTick', true], ['nvTick', false, 120]] },
+  winding: { gap: 900, hold: 800, play: [['L.clockWind', 0, 0, { count: 5 }]] }, // r1129: 前は時計のチクを2つ。ねじの歯止めが落ちる「ジリ……」
 });
 //  効果音の印の無い帯にも、文に合わせて1回鳴らす所(r1126-093 追記3)。行ID → [音, 回数]。a/s の2つある行は両方に書く
 const XMAS_NOVEL_SE_ROW = Object.freeze({
