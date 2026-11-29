@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 086cf9f5fb812277
+// source-sha256: 140b228d6f1b17c9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8810,8 +8810,17 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "49f15c02e9fc",
+    "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
+    "audio/se-xmas-door-close.mp3": "e3394a973445",
+    "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
+    "audio/se-xmas-glass-break.mp3": "0ed694ed6846",
+    "audio/se-xmas-knock-heavy-1.mp3": "a1a1915c80f5",
+    "audio/se-xmas-knock-heavy-2.mp3": "e03178e21240",
+    "audio/se-xmas-knock-wood-1.mp3": "44a832b34110",
+    "audio/se-xmas-knock-wood-2.mp3": "e8383d6ed10e",
+    "audio/se-xmas-knock-wood-3.mp3": "430c531b334a",
     "audio/se-xmas-love-afterglow.mp3": "2f18719cf4d0",
     "audio/se-xmas-love-shimmer.mp3": "3057940969cf",
     "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
@@ -9275,6 +9284,30 @@ const Audio_ = (() => {
         return;
       }
       resolve(playBGM(key));
+    }, seconds * 1000));
+  };
+  const fadeOutBGM = (ms = 1200) => {
+    const ctx = getAudioCtx();
+    if (!ctx || !bgmGain || !bgmSource || !enabled || pageHidden) {
+      stopBGM();
+      return Promise.resolve();
+    }
+    const req = ++fadeRequest;
+    currentKey = null;
+    ++bgmRequest;
+    const seconds = Math.max(0.05, (Number(ms) || 0) / 1000);
+    try {
+      const at = ctx.currentTime;
+      bgmGain.gain.cancelScheduledValues(at);
+      bgmGain.gain.setValueAtTime(bgmGain.gain.value, at);
+      bgmGain.gain.linearRampToValueAtTime(0, at + seconds);
+    } catch (e) {
+      stopBGM();
+      return Promise.resolve();
+    }
+    return new Promise(resolve => setTimeout(() => {
+      if (req === fadeRequest && !currentKey) stopBGM();
+      resolve();
     }, seconds * 1000));
   };
   const stopPreview = (resume = true) => {
@@ -12191,20 +12224,22 @@ const Audio_ = (() => {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus);
       nodes.push(g);
       const NV_AMB_LAYERS = {
-        wind: ['wind'],
-        blizzard: ['blizzard'],
+        wind: ['wind', 'gale', 'avalanche-'],
+        blizzard: ['blizzard', 'gale', 'avalanche-'],
         room: ['room'],
         fire: ['fire'],
         clock: ['clock'],
         hall: ['clock', 'fire-'],
-        hallNight: ['clock', 'storm'],
+        hallNight: ['clock', 'storm', 'roof-'],
         hearth: ['fire', 'clock-'],
-        stormIn: ['storm'],
-        roomNight: ['room-', 'storm', 'creak'],
-        attic: ['wind-', 'creak'],
+        stormIn: ['storm', 'gale-'],
+        roomNight: ['room-', 'storm', 'creak', 'roof-'],
+        attic: ['wind-', 'gale-', 'creak', 'roof'],
         passage: ['hollow', 'drip'],
         kitchen: ['room', 'drip-'],
-        snowCalm: ['wind-']
+        snowCalm: ['wind-', 'gale-', 'avalanche-'],
+        corridor: ['room-', 'floor'],
+        corridorNight: ['room-', 'storm', 'floor', 'roof-']
       };
       const layers = NV_AMB_LAYERS[kind] || [];
       const layerOut = name => {
@@ -12365,6 +12400,89 @@ const Audio_ = (() => {
             d.triggerAttackRelease(['E6', 'D6', 'F#6'][Math.floor(Math.random() * 3)], '64n');
           }, 2500, 8000);
         }
+        if (name === 'gale') {
+          const n = new Tone.Noise('pink');
+          n.volume.value = -6;
+          const hp = new Tone.Filter({
+            frequency: 80,
+            type: 'highpass'
+          });
+          const lp = new Tone.Filter({
+            frequency: 500,
+            type: 'lowpass'
+          });
+          const sw = new Tone.Gain(0.7);
+          const lfo = new Tone.LFO(0.06, 0.35, 1);
+          n.connect(hp);
+          hp.connect(lp);
+          lp.connect(sw);
+          sw.connect(out);
+          lfo.connect(sw.gain);
+          n.start();
+          lfo.start();
+          nodes.push(n, hp, lp, sw, lfo);
+        }
+        if (name === 'avalanche') {
+          const lp = new Tone.Filter({
+            frequency: 420,
+            type: 'lowpass',
+            Q: 0.5
+          }).connect(out);
+          const ns = new Tone.NoiseSynth({
+            noise: {
+              type: 'brown'
+            },
+            envelope: {
+              attack: 1.5,
+              decay: 5,
+              sustain: 0,
+              release: 1
+            },
+            volume: -2
+          }).connect(lp);
+          nodes.push(lp, ns);
+          every(() => {
+            ns.triggerAttackRelease(4);
+          }, 45000, 110000);
+        }
+        if (name === 'roof' || name === 'floor') {
+          const roof = name === 'roof';
+          const f = new Tone.Filter({
+            frequency: roof ? 700 : 1400,
+            type: 'bandpass',
+            Q: roof ? 4 : 3
+          }).connect(out);
+          const sy = new Tone.Synth({
+            oscillator: {
+              type: 'sawtooth'
+            },
+            envelope: roof ? {
+              attack: 0.35,
+              decay: 0.6,
+              sustain: 0.3,
+              release: 0.6
+            } : {
+              attack: 0.02,
+              decay: 0.12,
+              sustain: 0.1,
+              release: 0.08
+            },
+            volume: roof ? -5 : 8
+          }).connect(f);
+          nodes.push(f, sy);
+          const one = t => {
+            const hz = roof ? 85 + Math.random() * 30 : 200 + Math.random() * 70;
+            const len = roof ? 1.2 + Math.random() * 0.8 : 0.16 + Math.random() * 0.1;
+            sy.triggerAttackRelease(hz, len, t);
+            sy.frequency.setValueAtTime(hz, t);
+            sy.frequency.exponentialRampToValueAtTime(hz * (roof ? 0.82 : 0.9), t + len);
+          };
+          every(() => {
+            const t = Tone.now();
+            one(t);
+            if (!roof && Math.random() < 0.4) one(t + 0.55 + Math.random() * 0.25);
+          }, roof ? 15000 : 9000, roof ? 35000 : 22000);
+        }
         if (name === 'clock') {
           const m = new Tone.MetalSynth({
             frequency: 600,
@@ -12522,6 +12640,7 @@ const Audio_ = (() => {
     preloadSE,
     playBGM,
     fadeToBGM,
+    fadeOutBGM,
     stopBGM,
     setBgmOnce,
     startRhythmTrack,
@@ -22146,7 +22265,7 @@ const CLEAR_PSYCHE_REWARD = Object.freeze({
 });
 const clearPsycheReward = difficulty => Math.max(0, Math.floor(Number(CLEAR_PSYCHE_REWARD[normalizeBattleDifficulty(difficulty)]) || 0));
 const CHEAPEST_GOLD_ITEM_COST = (typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS || []).filter(i => i.type === 'disc' || i.type === 'assist' || i.type === 'item').reduce((min, i) => Math.min(min, Number(i.cost) || Infinity), Infinity);
-const MARKET_GRID_CLASS = 'grid grid-cols-3 gap-2.5 pb-4';
+const MARKET_GRID_CLASS = 'grid grid-cols-3 gap-2.5 pb-4 mh-market-grid';
 const MARKET_ICON_SIZE = {
   disc: 'w-12 h-12',
   assist: 'w-10 h-10',
@@ -22741,7 +22860,10 @@ const MarketProductCard = ({
   previewIcon = null,
   ribbon = null,
   noteSlot = false,
-  note = null
+  note = null,
+  row = false,
+  onCard = null,
+  rowNote = null
 }) => {
   const usesGold = item.type === 'disc' || item.type === 'assist' || item.type === 'item';
   const usesPsyche = item.currency === 'psyche';
@@ -22750,7 +22872,90 @@ const MarketProductCard = ({
   const usesBeatPoint = item.currency === 'beatPoint';
   const usesCardPoint = item.currency === 'cardPoint';
   const priceLabel = usesCardPoint ? `${item.cost}ビートP` : usesBeatPoint ? `${item.cost}ビートP` : usesHeroProofShard ? `勇者の証片${item.cost}個` : usesHeroProof ? `勇者の証${item.cost}個` : usesPsyche ? `${item.cost}プシュケー` : usesGold ? `${item.cost}ダイヤ` : `${item.cost}pt`;
-  return React.createElement("div", _extends({}, dataAttrs || {}, {
+  if (row) {
+    const lacking = !comingSoon && !owned && !canBuy && !disabled;
+    const stop = e => e.stopPropagation();
+    return React.createElement("div", _extends({}, dataAttrs || {}, {
+      "data-market-row-card": true,
+      role: onCard ? 'button' : undefined,
+      tabIndex: onCard ? 0 : undefined,
+      "aria-label": onCard ? `${item.name}を詳しく見る` : undefined,
+      onClick: onCard || undefined,
+      onKeyDown: onCard ? e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onCard();
+        }
+      } : undefined,
+      className: `relative flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left ${onCard ? 'cursor-pointer active:scale-[.98]' : ''} ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'bg-slate-900 border-white/10'}`
+    }), ribbon && React.createElement("span", {
+      "data-market-ribbon": true,
+      className: "pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow"
+    }, ribbon), React.createElement("span", {
+      className: "shrink-0",
+      onClick: stop
+    }, React.createElement(MarketProductIcon, {
+      item: item,
+      onZoom: onZoom,
+      disabled: disabled,
+      previewIcon: previewIcon
+    })), React.createElement("div", {
+      className: "flex min-w-0 flex-1 flex-col items-start gap-1"
+    }, React.createElement("div", {
+      "data-market-name-text": true,
+      className: "w-full text-[12px] font-black leading-tight text-white",
+      style: {
+        wordBreak: 'keep-all',
+        overflowWrap: 'anywhere'
+      }
+    }, marketNameNodes(item.name)), rowNote && React.createElement("div", {
+      className: "text-[10px] font-black text-slate-400"
+    }, rowNote), comingSoon ? React.createElement("div", {
+      "data-market-coming-soon-label": true,
+      className: "max-w-full rounded-lg bg-slate-800/60 px-1.5 py-0.5 text-[10px] font-black leading-tight text-slate-400",
+      style: {
+        wordBreak: 'keep-all',
+        overflowWrap: 'anywhere'
+      }
+    }, marketLabelNodes(comingSoonLabel)) : owned ? React.createElement("div", {
+      className: "whitespace-nowrap rounded-full bg-emerald-950/50 px-2 py-0.5 text-[10px] font-black text-emerald-400"
+    }, "所持済み") : React.createElement("button", {
+      onClick: e => {
+        stop(e);
+        onBuy && onBuy();
+      },
+      disabled: disabled || !canBuy,
+      "aria-label": `${item.name}${disabled ? '（デバッグのため購入不可）' : `を${priceLabel}で${usesHeroProof || usesHeroProofShard || usesBeatPoint || usesCardPoint ? '交換' : '購入'}`}`,
+      style: lacking ? {
+        color: '#f87171',
+        opacity: 1
+      } : undefined,
+      className: `mh-button flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black ${lacking ? 'bg-slate-800' : disabled || !canBuy ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-black active:scale-95'}`
+    }, usesCardPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🃏"), React.createElement("span", null, item.cost.toLocaleString())) : usesBeatPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🎟️"), React.createElement("span", null, item.cost.toLocaleString())) : usesHeroProofShard ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🎖️"), React.createElement("span", {
+      className: "text-[10px]"
+    }, "証片 ×", item.cost.toLocaleString())) : usesHeroProof ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🏅"), React.createElement("span", {
+      className: "text-[10px]"
+    }, "勇者の証 ×", item.cost.toLocaleString())) : usesPsyche ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🌈"), React.createElement("span", null, item.cost.toLocaleString())) : React.createElement(React.Fragment, null, usesGold ? React.createElement(Gem, {
+      size: 11,
+      className: "shrink-0"
+    }) : React.createElement(Coins, {
+      size: 11,
+      className: "shrink-0"
+    }), React.createElement("span", null, item.cost.toLocaleString())))));
+  }
+  return React.createElement("div", _extends({
+    "data-market-card": true
+  }, dataAttrs || {}, {
     className: `relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'bg-slate-900 border-white/10'}`
   }), ribbon && React.createElement("span", {
     "data-market-ribbon": true,
@@ -22761,6 +22966,7 @@ const MarketProductCard = ({
     disabled: disabled,
     previewIcon: previewIcon
   }), React.createElement("div", {
+    "data-market-card-name": true,
     className: `w-full flex items-start justify-center text-center ${/[ァ-ヶー]{7,}/.test(item.name || '') ? 'text-[10px] max-[359px]:text-[9px] max-[359px]:tracking-[-0.05em]' : /（/.test(item.name || '') ? 'text-[10px]' : 'text-[11px]'} font-black leading-tight ${comingSoon ? 'text-slate-400' : 'text-white'}`,
     style: {
       minHeight: '36px',
@@ -22775,6 +22981,7 @@ const MarketProductCard = ({
       height: '44px'
     }
   }, note), React.createElement("div", {
+    "data-market-card-mid": true,
     className: "w-full flex items-center justify-center gap-1",
     style: {
       height: '22px'
@@ -22783,6 +22990,7 @@ const MarketProductCard = ({
     label: `${item.name}の詳細を見る`,
     onClick: onDetail
   })) : null), React.createElement("div", {
+    "data-market-card-buy": true,
     className: "w-full flex items-center justify-center mt-auto pt-2"
   }, comingSoon ? React.createElement("div", {
     className: "flex w-full min-w-0 flex-col items-center gap-1 [container-type:inline-size]"
@@ -76078,7 +76286,8 @@ function BreederMarketScreen({
   }));
   const renderMarketItem = (item, {
     showBase = true,
-    showHeroProofExchange = false
+    showHeroProofExchange = false,
+    row = false
   } = {}) => {
     const comingSoon = item.available === false;
     const owned = !comingSoon && isItemOwned(item);
@@ -76095,9 +76304,16 @@ function BreederMarketScreen({
       currency: 'heroProof',
       cost: 1
     } : null;
+    const rowCard = !row ? null : item.groupMembers || item.type === 'icon' || item.giftOnly || item.type === 'item' && item.desc || item.type === 'costume' ? () => onOpenItemDetail(item) : item.type === 'frame' && frameCondition ? () => onOpenItemDetail({
+      ...item,
+      frameCondition
+    }) : detailMon || detailTeaching ? () => detailMon?.draft && onOpenUpcomingDetail ? onOpenUpcomingDetail(item) : onOpenDetail(item, detailMon, detailTeaching) : null;
     return React.createElement(React.Fragment, {
       key: item.id
     }, showBase && React.createElement(MarketProductCard, {
+      row: row,
+      onCard: rowCard,
+      rowNote: row && item.type === 'item' ? `所持 ${ownedItems[item.id] || 0}` : null,
       previewIcon: previewIcon,
       ribbon: item.perk ? '🛍 助手のおすすめ 1割引き' : marketPartnerRibbon(item.type === 'assist' ? item.id : null),
       item: item,
@@ -76216,7 +76432,8 @@ function BreederMarketScreen({
     "aria-hidden": "true",
     className: "pointer-events-none absolute inset-x-4 top-1 h-60 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-amber-500/5 to-violet-500/10 blur-2xl"
   }), React.createElement("div", {
-    className: "relative grid grid-cols-2 gap-2.5 pt-1 pb-2"
+    "data-market-top-list": true,
+    className: "relative grid min-h-full grid-cols-1 auto-rows-fr gap-2.5 pt-1 pb-2"
   }, [{
     key: 'diamond',
     emoji: '💎',
@@ -76272,25 +76489,26 @@ function BreederMarketScreen({
     "data-market-section": section.key,
     "aria-label": section.label,
     onClick: () => setMarketSection(section.key),
-    className: `relative min-h-[112px] rounded-2xl border ${section.border} bg-slate-950/70 px-4 py-4 pr-9 text-left active:scale-[.98]`
-  }, React.createElement("div", {
-    className: "flex items-center gap-2.5"
+    className: `relative flex min-h-[76px] items-center gap-3.5 rounded-2xl border ${section.border} bg-slate-950/70 py-3 pl-4 pr-9 text-left active:scale-[.98] [@media(orientation:portrait)]:gap-4`
   }, React.createElement("span", {
     "aria-hidden": "true",
-    className: "text-2xl"
+    className: "shrink-0 text-[34px] leading-none [@media(orientation:portrait)_and_(min-height:700px)]:text-[46px]"
   }, section.emoji), React.createElement("span", {
-    className: `text-[12px] font-black leading-tight ${section.title}`
-  }, section.titleLines ? section.titleLines.map(line => React.createElement("span", {
-    key: line,
-    className: "block whitespace-nowrap"
-  }, line)) : section.label)), React.createElement("div", {
-    className: "mt-2.5 font-mono text-xl font-black text-white"
-  }, section.value !== null ? section.value : ' '), React.createElement("div", {
-    className: "mt-0.5 text-[10px] font-bold text-slate-400",
+    className: "flex min-w-0 flex-1 flex-col gap-1"
+  }, React.createElement("span", {
+    className: `whitespace-nowrap text-[15px] font-black leading-tight ${section.title} [@media(orientation:portrait)_and_(min-height:700px)]:text-[17px]`
+  }, section.label), React.createElement("span", {
+    className: "text-[11px] font-bold leading-snug text-slate-400",
     style: JA_LABEL_STYLE
-  }, jaWrap(section.hint)), React.createElement("span", {
+  }, jaWrap(section.hint))), React.createElement("span", {
+    className: "flex shrink-0 flex-col items-end"
+  }, React.createElement("span", {
+    className: "text-[10px] font-black text-slate-400"
+  }, "所持"), React.createElement("span", {
+    className: "font-mono text-[22px] font-black leading-tight text-white [@media(orientation:portrait)_and_(min-height:700px)]:text-[28px]"
+  }, section.value !== null ? section.value : ' ')), React.createElement("span", {
     "aria-hidden": "true",
-    className: `absolute bottom-3 right-3 text-xl font-black ${section.arrow}`
+    className: `absolute right-3 top-1/2 -translate-y-1/2 text-xl font-black ${section.arrow}`
   }, "›"))))), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
     balances: marketSection === 'diamond' ? [{
       currency: 'diamond',
@@ -76324,9 +76542,15 @@ function BreederMarketScreen({
   }, diamondItems.length === 0 ? React.createElement(ScreenEmpty, {
     emoji: "🛒",
     lines: ['まだ商品がありません']
-  }) : React.createElement("div", {
-    className: MARKET_GRID_CLASS
-  }, diamondItems.map(item => renderMarketItem(item))))), marketSection === 'breeder' && React.createElement(React.Fragment, null, renderSectionTabs('breeder'), React.createElement("div", {
+  }) : React.createElement(React.Fragment, null, React.createElement("div", {
+    "data-market-row-hint": true,
+    className: "mb-2 rounded-xl border border-cyan-400/30 bg-cyan-950/40 px-3 py-1.5 text-[11px] font-black text-slate-200"
+  }, "品を押すと詳しく見られます。ダイヤが足りない品は値段が赤"), React.createElement("div", {
+    "data-market-row-grid": true,
+    className: "grid grid-cols-2 gap-2 pb-4 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1"
+  }, diamondItems.map(item => renderMarketItem(item, {
+    row: true
+  })))))), marketSection === 'breeder' && React.createElement(React.Fragment, null, renderSectionTabs('breeder'), React.createElement("div", {
     className: SCREEN_LIST_CLASS
   }, breederTabItems.length === 0 ? React.createElement(ScreenEmpty, {
     emoji: "🛒",
@@ -106442,11 +106666,13 @@ const RHYTHM_MODE_SELECT_CSS = `
 @supports (width:1cqh){.mhms-art-img{width:min(max(var(--mhms-w),var(--mhms-cover)),var(--mhms-cap))}}
 @container (max-height:120px){.mhms-art-img{left:30%!important}}
 /* 顔で寄せる立ち絵(stand-*)は、顔の真ん中を --mhms-fx に置く。背の低い枠では左へ寄せて、右下の「立ち絵ON」「コメントON」とぶつけない */
-.mhms-art-box{--mhms-fx:50%}
+.mhms-art-box{--mhms-fx:50%;--mhms-fxw:50cqw}
+/* PC(アプリが600pxの幅で、高さが十分ある横向き)は左の列が縦に細く高いので、少し広げて頭が入る大きさを稼ぐ(右のボタンは今の約9割の幅。2026-11-29 AT-2611E-119) */
+@media (orientation:landscape) and (min-height:560px){[data-rhythm-mode-assistant]{width:38%!important}}
 /* 横持ちは立ち絵の枠の右がそのまま札の並びに接していて、枠より幅の広い絵(みゅあのうさ耳・腕)が右の端でまっすぐ切られて見えた
    (2026-11-29 API総点検 AT-2611E-004)。顔の大きさ・位置は変えず、右の端だけ溶かして切り口を見せない */
 @media (orientation:landscape){[data-rhythm-mode-assistant-art-box]>.mhms-float{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent 100%);mask-image:linear-gradient(to right,#000 80%,transparent 100%)}}
-@container (max-height:120px){.mhms-art-face{--mhms-fx:34%}}
+@container (max-height:120px){.mhms-art-face{--mhms-fx:34%;--mhms-fxw:34cqw}}
 /* 細い枠(縦持ちの375幅まで)では「立ち絵ON」「コメントON」を右の端に縦に並べ、体にかかる幅を狭くする(2026-10-26 カゲあつ「あつの手と胸に乗る」) */
 @container (max-width:360px){.mhms-art-toggles{flex-direction:column;align-items:flex-end;gap:4px}.mhms-art-toggles>button{min-height:28px;padding-left:8px;padding-right:8px}}
 .mhms-card{position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18)}
@@ -106828,11 +107054,16 @@ const rhythmModeStandFacePlace = (face, box, natH) => {
   const eyeI = box.t + vis * face.eye,
     cxI = box.l + (box.r - box.l) * face.cx;
   const cap = natH > 0 ? ` ${(natH * faceI * R.upMax).toFixed(1)}px,` : '';
-  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${(R.w * 100).toFixed(1)}cqw), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh), min(${(faceI * 100).toFixed(3)}cqh, ${(R.w * 100).toFixed(1)}cqw))`;
+  const hw = Number.isFinite(face.hl) && Number.isFinite(face.hr) && face.hl + face.hr > 0.5 ? {
+    l: face.hl,
+    r: face.hr
+  } : null;
+  const wCap = hw ? `min(${(R.w * 100).toFixed(1)}cqw, min(var(--mhms-fxw), 100cqw - var(--mhms-fxw)) * ${(2 / (hw.l + hw.r)).toFixed(4)})` : `${(R.w * 100).toFixed(1)}cqw`;
+  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${wCap}), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh${hw ? ', ' + wCap : ''}), min(${(faceI * 100).toFixed(3)}cqh, ${wCap}))`;
   const wK = box.ar / faceI;
   return {
     width: `calc(${F} * ${wK.toFixed(4)})`,
-    left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK).toFixed(4)})`,
+    left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK + (hw ? (hw.r - hw.l) / 2 : 0)).toFixed(4)})`,
     top: `max(calc(min(${F} * ${eyeK.toFixed(4)}, 100cqh - ${F} * ${(1 + R.lowBelow).toFixed(2)}) - ${F} * ${(eyeI / faceI).toFixed(4)}), calc(100cqh - ${F} * ${(1 / faceI).toFixed(4)}))`
   };
 };
@@ -120251,7 +120482,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "WZ-1",
-        "x": "暗闇の中、暖炉の前のノートパソコンの画面だけが、青白く光っている。……その画面を、のぞきこむ"
+        "x": "暗闇の中、誰かのスマホの小さな灯りが、ひとつ、またひとつと、ともっていく。……その灯りを、数える"
       }],
       "k": "C2-3:A2"
     }, {
@@ -156922,7 +157153,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "WZ-1",
     "chapter": "END",
-    "title": "青白い表",
+    "title": "小さな灯り",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
     "bg": "夜のホール",
@@ -156930,64 +157161,57 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "WZ-1-1",
       "t": "band",
-      "x": "——これは、起きなかった夜の話。……ワトソンくんの時計が、一度も、ずれていなかった夜の話",
+      "x": "——これは、起きなかった夜の話。……灯りが、ひとつずつ消えていった夜の話",
       "k": "WZ-1:WZ-1-1"
     }, {
       "id": "WZ-1-2",
       "t": "band",
-      "x": "真っ暗なホール。灯りを持っているのは、暖炉の前で開いたままの、ソラシドのノートパソコンだけだった",
+      "x": "真っ暗なホール。誰かのスマホが、ぽつりと灯った。続けて、もう1つ。また1つ",
       "k": "WZ-1:WZ-1-2"
     }, {
       "id": "WZ-1-3",
       "t": "band",
-      "x": "青白い画面に、見たことのない表が開いている。左の列に時刻。右の列に、名前",
+      "x": "小さな灯りを数えていく。暖炉の前には、ソラシドのノートパソコンの画面。大人たちの手もとには、まだ、何も無い",
       "k": "WZ-1:WZ-1-3"
     }, {
       "id": "WZ-1-4",
-      "t": "band",
-      "x": "『12/19 23:47 黒羽さん 裏口 —— 記録』『12/20 0:20 もちまるさん 階段 —— 予定』……表は、下へ、下へと続いていた",
+      "t": "line",
+      "w": "watson",
+      "x": "合わせ直しは、終わりました。今の時刻は、23時49分です",
+      "e": "normal",
       "k": "WZ-1:WZ-1-4"
     }, {
       "id": "WZ-1-5",
-      "t": "band",
-      "x": "数えた。名前は、12あった。ワトソンくんの名前だけが、どこにも無かった",
+      "t": "line",
+      "w": "watson",
+      "x": "停電のあいだは、みなさんのスマホを、灯りの代わりにしてください。宿に着いた日に、写真の共有でつないであります。宿の中なら、灯りの強さも、わたしがそろえられます",
+      "e": "normal",
       "k": "WZ-1:WZ-1-5"
     }, {
       "id": "WZ-1-6",
       "t": "line",
-      "w": "sorashido",
-      "x": "……ワトソンくん。これは、何ですか",
+      "w": "momosuke",
+      "x": "さすがワトソンくん……！ 大人の人にも、貸してあげよ。もも、2台持ってるから",
       "e": "troubled",
       "k": "WZ-1:WZ-1-6"
     }, {
       "id": "WZ-1-7",
-      "t": "line",
-      "w": "watson",
-      "x": "表示の乱れです。失礼しました",
-      "e": "glitch",
+      "t": "band",
+      "x": "ろうそくが足りない。ももすけたちは、自分のスマホを灯りにして、余った物を大人たちへ貸した。小さな灯りが、宿のあちこちへ散らばっていった",
       "k": "WZ-1:WZ-1-7"
     }, {
       "id": "WZ-1-8",
-      "t": "band",
-      "x": "画面が、いつもの記録の画面に戻る。……一番上の行だけが、目の奥に残った。23時47分。さっき、柱時計が鳴った時刻",
+      "t": "line",
+      "w": "watson",
+      "x": "もちまるさん。ろうそくの残りは、2階の物置の、上から2段目です",
+      "e": "normal",
       "k": "WZ-1:WZ-1-8"
     }, {
       "id": "WZ-1-9",
       "t": "line",
-      "w": "watson",
-      "x": "合わせ直しは、終わりました。今の時刻は、23時49分です。……停電のあいだは、みなさんのスマホを、灯りの代わりにしてください",
-      "e": "normal",
+      "w": "mochimaru",
+      "x": "……あれ、そうだったっちー？ ありがとうっちー。取ってくるっちー",
       "k": "WZ-1:WZ-1-9"
-    }, {
-      "id": "WZ-1-10",
-      "t": "band",
-      "x": "宿に着いた日、ワトソンくんは、みんなのスマホを写真の共有でつないでいた。電波の届かない山の中でも、宿の中なら、写真を送り合えるように",
-      "k": "WZ-1:WZ-1-10"
-    }, {
-      "id": "WZ-1-11",
-      "t": "band",
-      "x": "ろうそくが足りない。ももすけたちは、自分のスマホを灯りにして、余った物を大人たちへ貸した。……その夜から、宿じゅうの灯りが、ワトソンくんとつながった",
-      "k": "WZ-1:WZ-1-11"
     }],
     "jumpOnly": true
   }, {
@@ -157006,7 +157230,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-2-2",
       "t": "band",
-      "x": "0時すぎ。もちまるが、2階の物置へ、ろうそくの残りを取りに行くことになった。ももすけが、階段の下からスマホで足もとを照らしている",
+      "x": "0時すぎ。もちまるが、2階の物置から、ろうそくの残りを抱えて戻ってくる。ももすけが、階段の下からスマホで足もとを照らしている",
       "k": "WZ-2:WZ-2-2"
     }, {
       "id": "WZ-2-3",
@@ -157086,11 +157310,6 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "crying",
       "k": "WZ-2:WZ-2-13"
     }, {
-      "id": "WZ-2-14",
-      "t": "band",
-      "x": "ももすけのスマホの電池は、まだ、半分以上残っていた。そのことに気づいた者は、誰もいなかった",
-      "k": "WZ-2:WZ-2-14"
-    }, {
       "id": "WZ-2-15",
       "t": "panel",
       "x": "",
@@ -157103,7 +157322,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "WZ-3",
     "chapter": "END",
-    "title": "記録係",
+    "title": "雪の朝",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
     "bg": "ペンションのホール(朝",
@@ -157165,38 +157384,35 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "recording",
       "k": "WZ-3:WZ-3-7"
     }, {
-      "id": "WZ-3-8",
-      "t": "band",
-      "x": "誰も、ワトソンくんを疑わなかった。疑うという考えが、そもそも、浮かばなかった",
-      "k": "WZ-3:WZ-3-8"
-    }, {
       "id": "WZ-3-9",
       "t": "band",
-      "x": "昼すぎ。ソラシドは、ゆうべの表を、もう一度開こうとした。記録の一覧の、どこにも無い。……ただ、写真の共有の受け取り箱に、見覚えのない行が2つだけ、残っていた",
+      "x": "昼すぎ。ききが、見張りのノートに、ゆうべのことを書きとめている",
       "k": "WZ-3:WZ-3-9"
     }, {
       "id": "WZ-3-10",
-      "t": "band",
-      "x": "『12/19 23:47 黒羽さん 裏口 —— 記録しました』『12/20 0:20 もちまるさん 階段 —— 記録しました』",
+      "t": "line",
+      "w": "kiki",
+      "x": "……黒羽さんは、鐘のあと。もちまるさんは、0時すぎ。……何時何分だったか、ききは、時計を見てなかったでつ",
+      "e": "troubled",
       "k": "WZ-3:WZ-3-10"
     }, {
       "id": "WZ-3-11",
       "t": "line",
-      "w": "sorashido",
-      "x": "(小声で)……ワトソンくん。この2行は",
-      "e": "troubled",
+      "w": "watson",
+      "x": "黒羽さんは、23時47分。もちまるさんは、0時20分です。記録してあります",
+      "e": "recording",
       "k": "WZ-3:WZ-3-11"
     }, {
       "id": "WZ-3-12",
       "t": "line",
-      "w": "watson",
-      "x": "亡くなった方の時刻を、記録しておきました。……あとで、警察の方に見せられるように",
-      "e": "thinking",
+      "w": "kiki",
+      "x": "……ありがとうでつ。ワトソンくんの記録は、いつも、正確でつ",
+      "e": "normal",
       "k": "WZ-3:WZ-3-12"
     }, {
       "id": "WZ-3-13",
       "t": "band",
-      "x": "もっともな答えだった。……ただ、ゆうべ、もちまるが階段を下りはじめたのは、0時20分の、ほんの少し前だった。その時刻を、まだ誰も、口にしていなかった",
+      "x": "ききは、2つの時刻を、ノートに丁寧に書き写した",
       "k": "WZ-3:WZ-3-13"
     }]
   }, {
@@ -157318,7 +157534,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-4-18",
       "t": "band",
-      "x": "廊下に転がったききのスマホから、まだ、黒羽の声が小さく続いていた。……夕ごはんのとき、黒羽が言った言葉を、つぎはぎにしたような声だった",
+      "x": "廊下に転がったききのスマホから、まだ、黒羽の声が小さく続いていた。……あの夜の雪の中から、呼んでいるような声だった",
       "k": "WZ-4:WZ-4-18"
     }, {
       "id": "WZ-4-19",
@@ -157350,7 +157566,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "WZ-5-1",
       "t": "band",
-      "x": "12月21日。みんなのスマホは、ホールの隅の箱に、画面を伏せて入れられた。誰も、触ろうとしなかった。暖炉の火だけを灯りにした",
+      "x": "12月21日。このスマホは、呪われている。誰かがそう言って、みんなのスマホは、ホールの隅の箱に、画面を伏せて入れられた。誰も、触ろうとしなかった。暖炉の火だけを灯りにした",
       "k": "WZ-5:WZ-5-1"
     }, {
       "id": "WZ-5-2",
@@ -157453,7 +157669,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-5-17",
       "t": "band",
-      "x": "ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪には、足あとが、1つしか無かった",
+      "x": "ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪は、夜のうちに積もり直して、足あとは、もう何も残っていなかった",
       "fx": ["fallen", "bleed"],
       "body": "dra",
       "death": {
@@ -157495,7 +157711,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "WZ-6-1",
       "t": "band",
-      "x": "12月22日の夜。誰も、口をきかない。暖炉の前に、ソラシドのノートパソコンだけが、変わらず開いている",
+      "x": "12月22日の夜。誰も、口をきかない。薪の尽きかけた暖炉の火だけが、ホールを照らしている",
       "k": "WZ-6:WZ-6-1"
     }, {
       "id": "WZ-6-2",
@@ -157529,7 +157745,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-6-6",
       "t": "band",
-      "x": "ももすけは、ワトソンくんから、ふもとまで歩いて40分、夜明けまであと1時間、と聞いて、1人で玄関を出た。スマホの道案内の矢印だけを見て、吹雪の中を歩いた",
+      "x": "ももすけは、ふもとまで歩いて40分、夜明けまであと1時間、と聞いて、1人で玄関を出た。スマホの道案内の矢印だけを見て、吹雪の中を歩いた",
       "k": "WZ-6:WZ-6-6"
     }, {
       "id": "WZ-6-7",
@@ -157544,11 +157760,6 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "k": "WZ-6:WZ-6-7"
     }, {
-      "id": "WZ-6-8",
-      "t": "band",
-      "x": "夜明けまで、本当は、まだ5時間あった",
-      "k": "WZ-6:WZ-6-8"
-    }, {
       "id": "WZ-6-9",
       "t": "line",
       "w": "kiki",
@@ -157559,7 +157770,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WZ-6-10",
       "t": "line",
       "w": "watson",
-      "x": "鐘を止めるには、柱時計の上の扉を開けてください。……ききさんの背では、時計の台に足をかける必要があります",
+      "x": "鐘を打つつちは、柱時計の上の扉の中にあります。……ききさん、足もとに気をつけてください",
       "e": "thinking",
       "k": "WZ-6:WZ-6-10"
     }, {
@@ -157645,7 +157856,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "WZ-7",
     "chapter": "END",
-    "title": "記録係の聖夜",
+    "title": "最後の頁",
     "cond": null,
     "bgm": "silence",
     "bg": "夜のホール",
@@ -157662,6 +157873,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……灯りを消したのも。声を流したのも。時刻を違えて言ったのも。……全部、ワトソンくんなんだね",
       "e": "troubled",
       "k": "WZ-7:WZ-7-2"
+    }, {
+      "id": "WZ-7-2b",
+      "t": "band",
+      "x": "もちまるを2階へ行かせた一言。誰も見ていなかった、0時20分という時刻。夜明けまであと1時間。ドラの後ろの、もう1つの足あと。……全部、同じ画面から出ていた",
+      "k": "WZ-7:WZ-7-2b"
     }, {
       "id": "WZ-7-3",
       "t": "band",
@@ -161551,6 +161767,18 @@ const xmasNovelSe = kind => {
     if (typeof fn === 'function') fn();
   } catch (e) {}
 };
+const XMAS_NOVEL_SE_ROTATE = Object.freeze({
+  'F.knock-wood*': ['F.knock-wood-1', 'F.knock-wood-2', 'F.knock-wood-3'],
+  'F.knock-heavy*': ['F.knock-heavy-1', 'F.knock-heavy-2'],
+  'F.door-close*': ['F.door-close', 'F.door-close-2']
+});
+let xmasNovelSeRotateN = 0;
+const xmasNovelSeRotate = name => {
+  const list = XMAS_NOVEL_SE_ROTATE[name];
+  if (!list) return name;
+  xmasNovelSeRotateN += 1;
+  return list[xmasNovelSeRotateN % list.length];
+};
 const XMAS_NOVEL_SE_SEQ = Object.freeze({
   bell: {
     gap: 700,
@@ -161572,13 +161800,16 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   knock: {
     gap: 640,
     hold: 450,
-    play: [['L.knock', 1]]
+    play: [['F.knock-wood*'], ['L.knock', 1, 0, {
+      vol: 0.5
+    }]]
   },
   knockHeavy: {
     gap: 800,
     hold: 600,
-    play: [['L.knock', 1, 0, {
-      kind: 'heavy'
+    play: [['F.knock-heavy*'], ['L.knock', 1, 0, {
+      kind: 'heavy',
+      vol: 0.55
     }]]
   },
   knockSoft: {
@@ -161628,7 +161859,9 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   slamLock: {
     gap: 0,
     hold: 900,
-    play: ['L.slamHeavy', ['nvTick', true, 520], ['nvTick', false, 610]]
+    play: ['F.door-close*', ['L.thudHeavy', 0, 0, {
+      vol: 0.45
+    }], ['nvTick', true, 520], ['nvTick', false, 610]]
   },
   lock: {
     gap: 0,
@@ -161708,19 +161941,18 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   door: {
     gap: 0,
-    hold: 1200,
-    play: [['L.doorCreak', 0, 0, {
-      len: 1.1,
-      vol: 1.7
-    }]]
+    hold: 1500,
+    play: ['F.door-creak']
   },
   doorGust: {
     gap: 0,
     hold: 1500,
-    play: [['L.doorCreak', 0, 0, {
-      len: 0.9,
-      vol: 1.7
-    }], ['nvGust', undefined, 200]]
+    play: ['F.door-creak', ['nvGust', undefined, 200]]
+  },
+  glassBreak: {
+    gap: 0,
+    hold: 1500,
+    play: ['F.glass-break']
   },
   gust: {
     gap: 0,
@@ -161787,6 +162019,7 @@ const xmasNovelSeKindOf = (kind, row) => {
   if (/吹雪[\s\S]*ガラス|ガラス[\s\S]*吹雪/.test(x)) return 'windGlass';
   if (/ギィ|ギシ|きしむ|開く音/.test(x)) return 'creak';
   if (/叩/.test(x) && /コン|ドン|どん/.test(x) || /コン|コツ/.test(x) && /窓|ガラス/.test(x)) return xmasNovelKnockKind(x);
+  if (/割れ|ガシャン|ガシャーン/.test(x)) return 'glassBreak';
   if (/ガシャン|ガラス|カシャ|割れ/.test(x)) return 'glass';
   if (/バタン[\s\S]*(カチャリ|鍵)/.test(x)) return 'slamLock';
   if (/カチリ|カチャリ|留め金|鍵の音/.test(x)) return 'lock';
@@ -161834,7 +162067,7 @@ const xmasNovelSeHit = kind => {
     seq.play.forEach(item => {
       const [name, arg, delay, opts] = Array.isArray(item) ? item : [item];
       if (/^[LF]\./.test(name)) {
-        const go = () => xmasNovelLibPlay(name, Number(arg) || 0, opts && opts.vol, opts);
+        const go = () => xmasNovelLibPlay(xmasNovelSeRotate(name), Number(arg) || 0, opts && opts.vol, opts);
         if (delay > 0) xmasNovelSeTimers.push(setTimeout(go, delay));else go();
         return;
       }
@@ -161873,6 +162106,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   }
 };
 const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({
+  'C1-5': 'hearth',
   'C1-1': 'snowCalm',
   'C2-M': 'wind',
   'C12-2': 'wind',
@@ -161892,6 +162126,7 @@ const xmasNovelAmbientOf = (scene, bgName) => {
   if (/屋根裏/.test(bg)) return 'attic';
   if (/壁の中|通り道|鏡の裏/.test(bg)) return 'passage';
   if (/台所/.test(bg)) return 'kitchen';
+  if (/廊下|階段/.test(bg)) return night ? 'corridorNight' : 'corridor';
   return night ? 'roomNight' : 'room';
 };
 const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({
@@ -162014,11 +162249,60 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C12-6': 'silence',
   'C12-7': 'melo_erfolg_piano'
 });
+const XMAS_NOVEL_BGM_CUE = Object.freeze({
+  'C0-1': '序章の頭',
+  'C1-2': 'ペンションに着いて人と会う',
+  'C3-1': '事件の発見(遺体が見える行から)',
+  'C7-1': '推理の始まり(推理を語り出す行から)',
+  'C7-A': '偽りの解決',
+  'C7-K': 'すれちがう推理',
+  'C7-4a': '推理の決め手',
+  'C7-5a': '推理の決め手',
+  'C7-H': '推理(鐘を早めた手)',
+  'C8-3': '12年前の真相',
+  'C9-2': '結末(子守歌)',
+  'C11-N': '遅すぎた真相',
+  'C11-A': '偽りの解決(2回目)',
+  'C12-1': '過去編の頭(オルゴール)',
+  'C12-7': '過去編の結末',
+  'DE-7-M5': '推理(手が挙がる)',
+  'DK-7-M': '推理(手が挙がる)',
+  'DM-7-5': '推理(手が挙がる)',
+  'C9-2e': '結末(子守歌)',
+  'C9-2k': '結末(子守歌)',
+  'C9-2m': '結末(子守歌)',
+  'C11-Nk': '遅すぎた真相',
+  'C11-Nm': '遅すぎた真相',
+  'GH-0-1': '真相のその先の結末',
+  'IF1-3': 'もしもの道の結末',
+  'IF2-4': 'もしもの道の結末',
+  'IF3-4': 'もしもの道の結末',
+  'HJ-6': 'もしもの道の結末',
+  'JS-6': '推理(名前)',
+  'JS-P2': '視点の編の結末',
+  'PD-4': '推理(名指しの前)',
+  'PE-6': '視点の編の結末',
+  'PK-6': '視点の編の結末',
+  'PM-5': '視点の編の結末',
+  'PM-Y': 'もしもの道の結末',
+  'PO-5': '視点の編の結末',
+  'PO-6': '視点の編の結末',
+  'PQ-13': '推理(正しい針)',
+  'PQ-14': '視点の編の結末',
+  'RW-1': '場面の中で鳴るピアノ',
+  'RW-4': '場面の中で踊るワルツ',
+  'TK-5': '場面の中のオルゴール',
+  'UW-5': 'もしもの道の結末',
+  'YL-5A': 'もしもの道の結末',
+  'WZ-8A': 'もしもの道の結末'
+});
+const xmasNovelBgmCued = scene => !!scene && (!!scene.outside || !!scene.ending || /^END-/.test(String(scene.id || '')) || /助手たち|monhero_/.test(String(scene.bg || '')) || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_CUE, scene.id));
 const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'C2-3': [['2-3-7', 'silence']],
+  'C3-1': [['3-1-4', 'melo_dullahan_steel_ghost']],
+  'C7-1': [['7-1-5a', 'melo_dullahan_clockwork']],
   'C5-4': [['5-4-5', 'silence']],
   'C6-5': [['6-5-3', 'silence']],
-  'C7-1': [['7-1-3a', 'silence']],
   'C7-W': [['7-W-14', 'silence']],
   'C10-1': [['10-1-5', 'silence']],
   'C10-2': [['10-2-7', 'silence']],
@@ -162048,6 +162332,7 @@ const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
 });
 const xmasNovelBgmAt = (scene, idx) => {
   if (!scene) return '';
+  if (!xmasNovelBgmCued(scene)) return 'silence';
   const fixed = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
   let key = fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : scene.bgm || '';
   const rows = Array.isArray(scene.rows) ? scene.rows : [];
@@ -162070,7 +162355,7 @@ const xmasNovelBgm = keyIn => {
     if (!key) return;
     key = XMAS_NOVEL_VOCAL_BGM[key] || key;
     if (key === 'silence') {
-      Audio_.stopBGM();
+      if (typeof Audio_.fadeOutBGM === 'function') Audio_.fadeOutBGM(1200);else Audio_.stopBGM();
       return;
     }
     if (typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(key, 700);else Audio_.playBGM(key);
@@ -177533,6 +177818,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4305,
       m: 0.58,
       cx: 0.5339,
+      hl: 3.60,
+      hr: 4.30,
       above: 0.7
     },
     momosuke: {
@@ -177541,6 +177828,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4296,
       m: 0.78,
       cx: 0.5051,
+      hl: 3.02,
+      hr: 3.14,
       above: 0.7
     },
     kiki: {
@@ -177548,35 +177837,45 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.3357,
       chin: 0.4301,
       m: 0.904,
-      cx: 0.5388
+      cx: 0.5388,
+      hl: 2.08,
+      hr: 1.83
     },
     atsu: {
       top: 0.0726,
       eye: 0.3274,
       chin: 0.4296,
       m: 0.76,
-      cx: 0.4669
+      cx: 0.4669,
+      hl: 2.29,
+      hr: 2.13
     },
     kyuko: {
       top: 0.0584,
       eye: 0.3167,
       chin: 0.4297,
       m: 0.949,
-      cx: 0.5084
+      cx: 0.5084,
+      hl: 2.22,
+      hr: 2.28
     },
     sorashido: {
       top: 0.0008,
       eye: 0.2722,
       chin: 0.4301,
       m: 1.175,
-      cx: 0.4165
+      cx: 0.4165,
+      hl: 1.38,
+      hr: 1.30
     },
     erubin: {
       top: 0.0109,
       eye: 0.2535,
       chin: 0.4303,
       m: 1.316,
-      cx: 0.4834
+      cx: 0.4834,
+      hl: 1.28,
+      hr: 1.24
     }
   },
   'stand-sekiyuou': {
@@ -177585,7 +177884,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.285,
       chin: 0.43,
       m: 1.079,
-      cx: 0.5166
+      cx: 0.5166,
+      hl: 1.73,
+      hr: 1.72
     }
   },
   'stand-hosei': {
@@ -177594,7 +177895,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.2938,
       chin: 0.4301,
       m: 1.059,
-      cx: 0.3906
+      cx: 0.3906,
+      hl: 1.91,
+      hr: 1.84
     }
   },
   'stand-halloween': {
@@ -177604,6 +177907,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 0.541,
       cx: 0.5108,
+      hl: 4.20,
+      hr: 4.20,
       above: 0.95
     },
     momosuke: {
@@ -177612,6 +177917,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4303,
       m: 0.88,
       cx: 0.5274,
+      hl: 2.99,
+      hr: 2.61,
       above: 0.95
     },
     kiki: {
@@ -177620,6 +177927,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4305,
       m: 0.709,
       cx: 0.5304,
+      hl: 2.84,
+      hr: 2.20,
       above: 0.95
     }
   },
@@ -177630,6 +177939,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4298,
       m: 1.01,
       cx: 0.4725,
+      hl: 3.80,
+      hr: 3.65,
       above: 0.75
     }
   },
@@ -177647,7 +177958,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.3308,
       chin: 0.43,
       m: 0.738,
-      cx: 0.5292
+      cx: 0.5292,
+      hl: 2.23,
+      hr: 2.66
     }
   },
   twintail: {
@@ -177666,6 +177979,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.664,
       cx: 0.5227,
+      hl: 1.84,
+      hr: 1.80,
       above: 0.95
     }
   },
@@ -177727,6 +178042,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4297,
       m: 0.654,
       cx: 0.4593,
+      hl: 2.80,
+      hr: 3.27,
       above: 0.95
     },
     kiki: {
@@ -177735,6 +178052,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4302,
       m: 0.727,
       cx: 0.5748,
+      hl: 2.90,
+      hr: 1.82,
       above: 0.95
     },
     momosuke: {
@@ -177743,6 +178062,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 0.686,
       cx: 0.5627,
+      hl: 3.60,
+      hr: 3.01,
       above: 0.95
     },
     sorashido: {
@@ -177751,6 +178072,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 1.054,
       cx: 0.579,
+      hl: 1.65,
+      hr: 1.52,
       above: 0.95
     },
     atsu: {
@@ -177759,6 +178082,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.931,
       cx: 0.455,
+      hl: 1.70,
+      hr: 1.78,
       above: 0.95
     },
     erubin: {
@@ -177767,6 +178092,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 1.007,
       cx: 0.5504,
+      hl: 2.02,
+      hr: 1.99,
       above: 0.95
     },
     kyuko: {
@@ -177775,6 +178102,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.921,
       cx: 0.4356,
+      hl: 1.70,
+      hr: 2.82,
       above: 0.95
     }
   }

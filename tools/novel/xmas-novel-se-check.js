@@ -47,6 +47,12 @@ const badL = used.filter((u) => u.se[0] === 'L' && !ids.includes(u.se.slice(2)))
 check('③ 台本の合成の音は MH_SE_SYNTH にある', !badL.length, badL.map((u) => `${u.id}:${u.se}`).join(' ') || `${used.filter((u) => u.se[0] === 'L').length}か所`);
 const need = new Set();
 used.filter((u) => u.se[0] === 'F').forEach((u) => { const id = u.se.slice(2); need.add(id === 'bell-toll-omen' && u.n >= 3 ? 'bell-toll-omen-x3' : id); });
+// 帯の音の表(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ・XMAS_NOVEL_SE_ROTATE)から鳴らすファイルも使っている物に数える(r1129 録音)
+const screen = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-screen-xmas-novel.jsx'), 'utf8');
+const seqPart = (() => { const a = screen.indexOf('const XMAS_NOVEL_SE_ROTATE'); const b = screen.indexOf('\n});', screen.indexOf('const XMAS_NOVEL_SE_SEQ')); return a >= 0 && b > a ? screen.slice(a, b) : ''; })();
+const seqFiles = [...new Set([...seqPart.matchAll(/'F\.([a-z0-9-]+)'/g)].map((m) => m[1]))];
+seqFiles.forEach((id) => need.add(id));
+check('③ 帯の音の表から鳴らすファイルの音を数えた', seqFiles.length > 0, `${seqFiles.length}ファイル`);
 const noFile = [...need].filter((id) => !fs.existsSync(path.join(ROOT, `monster-hero/audio/se-xmas-${id}.mp3`)));
 check('③ 台本のファイルの音は monster-hero/audio/se-xmas-*.mp3 にある', !noFile.length, noFile.join(' ') || `${used.filter((u) => u.se[0] === 'F').length}か所・${need.size}ファイル`);
 const placed = fs.readdirSync(path.join(ROOT, 'monster-hero/audio')).filter((f) => /^se-xmas-(?!novel-laugh).+\.mp3$/.test(f));

@@ -127,6 +127,15 @@
 | `love-shimmer.mp3` | 恋の場面のきらめき | 4.4秒 | `bgm-erfolg-piano.mp3` の 1.97秒から 1.2秒 | 終わり0.4秒で消す → 重ねる[`bgm-erfolg-piano.mp3` の 1.97秒から 1.2秒 → 音程 +4 半音(長さそのまま) → 終わり0.4秒で消す]を 0.16秒の所へ -3dB で → 重ねる[`bgm-erfolg-piano.mp3` の 1.97秒から 1.2秒 → 音程 +7 半音(長さそのまま) → 終わり0.4秒で消す]を 0.32秒の所へ -5dB で → 重ねる[`bgm-erfolg-piano.mp3` の 1.97秒から 1.4秒 → 音程 +12 半音(長さそのまま) → 終わり0.6秒で消す]を 0.48秒の所へ -7dB で → 220Hz より下を削る → 後ろに0.4秒の余白 → 残響 3.6秒(混ぜ 0.5) | 事件簿: ときめく一言・手が触れる。ほかのモード: 好感度が上がる |
 | `love-afterglow.mp3` | 恋の場面のやわらかな余韻 | 8.67秒 | `bgm-erfolg-piano.mp3` の 78秒から 3秒 | 頭0.5秒で出す・終わり0.8秒で消す → 2倍に引き延ばす(音程そのまま) → 5000Hz より上を削る(こもらせる) → 頭1秒で出す・終わり2秒で消す → 残響 4.5秒(混ぜ 0.6) | 事件簿: 二人きりの静かな会話の終わり。ほかのモード: ほっとする場面 |
 | `memory-in.mp3` | 回想に入る(ピアノの逆さの響き) | 7.48秒 | `bgm-erfolg-piano.mp3` の 1.97秒から 1.3秒 | 終わり0.3秒で消す → 重ねる[`bgm-erfolg-piano.mp3` の 1.97秒から 1.3秒 → 音程 +7 半音(長さそのまま) → 終わり0.3秒で消す]を 0秒の所へ -5dB で → 後ろに0.3秒の余白 → 残響 3.5秒(混ぜ 0.7) → 逆再生 → 重ねる[`bgm-erfolg-piano.mp3` の 1.97秒から 1.3秒 → 終わり0.3秒で消す → 後ろに0.3秒の余白 → 残響 3秒(混ぜ 0.45)]を 5.08秒の所へ -4dB で | 事件簿: 過去の回想・夢へ入る。ほかのモード: 思い出の場面 |
+| `knock-wood-1.mp3` | 木の扉を拳で叩く(録音 1) | 1.43秒 | `bfh1_wood_hit_02.ogg` の 0秒から終わりまで | 終わり0.06秒で消す → 残響 1.3秒(混ぜ 0.3) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
+| `knock-wood-2.mp3` | 木の扉を拳で叩く(録音 2) | 1.35秒 | `bfh1_wood_hit_03.ogg` の 0秒から終わりまで | 終わり0.08秒で消す → 2600Hz より上を削る(こもらせる) → 残響 1.3秒(混ぜ 0.3) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
+| `knock-wood-3.mp3` | 木の扉を拳で叩く(録音 3) | 1.37秒 | `bfh1_wood_hit_01.ogg` の 0秒から終わりまで | 終わり0.06秒で消す → 音程 -2 半音(長さそのまま) → 残響 1.3秒(混ぜ 0.3) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
+| `knock-heavy-1.mp3` | 重い扉を叩く(録音 1) | 2.29秒 | `bfh1_hit_02.ogg` の 0秒から終わりまで | 終わり0.1秒で消す → 残響 2.1秒(混ぜ 0.36) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
+| `knock-heavy-2.mp3` | 重い扉を叩く(録音 2) | 2.28秒 | `bfh1_hit_07.ogg` の 0秒から終わりまで | 終わり0.1秒で消す → 音程 -2 半音(長さそのまま) → 残響 2.1秒(混ぜ 0.36) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
+| `door-close.mp3` | 扉が重く閉まる(録音) | 1.94秒 | `door-01.flac` の 0秒から終わりまで | 終わり0.1秒で消す → 音程 -2 半音(長さそのまま) → 残響 1.6秒(混ぜ 0.3) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
+| `door-close-2.mp3` | 扉が閉まる(録音 2) | 1.86秒 | `door-04.flac` の 0秒から終わりまで | 終わり0.1秒で消す → 残響 1.6秒(混ぜ 0.3) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
+| `door-creak.mp3` | 古い扉がきしんで開く(録音) | 3.3秒 | `creaky_door_hinge.wav` の 0秒から 2.6秒 | 頭0.02秒で出す・終わり0.5秒で消す → 残響 1.4秒(混ぜ 0.25) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
+| `glass-break.mp3` | ガラスが割れる(録音) | 1.9秒 | `glass_breaking.wav` の 0秒から終わりまで | 終わり0.2秒で消す → 残響 1.2秒(混ぜ 0.22) | 事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md) |
 <!-- /se-library:files -->
 
 ### 素材に使った場所(探し方)
