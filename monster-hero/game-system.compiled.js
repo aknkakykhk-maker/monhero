@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 82969b7075ee3a0d
+// source-sha256: b4fda3f5aedcf3ad
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -120009,6 +120009,14 @@ const XMAS_NOVEL_SCRIPT = {
         }],
         "to": "DE-3-M2",
         "x": "えるびんが、ドラと回る"
+      }, {
+        "set": [{
+          "k": "f_DET",
+          "op": "=",
+          "v": 1
+        }],
+        "to": "DM-3-1",
+        "x": "みゅあが、名探偵と回る(人の顔と声を見る)"
       }],
       "c": {
         "any": [{
@@ -120020,35 +120028,6 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "k": "C3-5:ADX20"
-    }, {
-      "t": "q",
-      "id": "ADX20",
-      "kind": "action",
-      "x": "夜。えるびんから聞いた、白瀬の言いかけた言葉が、頭から離れない。今夜の見回り、名探偵は誰と組む？",
-      "replies": {},
-      "label": "行動の選択",
-      "options": [{
-        "to": "C3-M",
-        "x": "いつもの組で回る(今までどおり)"
-      }, {
-        "set": [{
-          "k": "f_DET",
-          "op": "=",
-          "v": 1
-        }],
-        "to": "DM-3-1",
-        "x": "みゅあと組む(人の顔と声を見る)"
-      }],
-      "c": {
-        "any": [{
-          "all": [{
-            "k": "f_DET",
-            "op": "=",
-            "v": 0
-          }]
-        }]
-      },
-      "k": "C3-5:ADX20#2"
     }]
   }, {
     "id": "C3-M",
