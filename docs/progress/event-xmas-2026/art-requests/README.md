@@ -75,6 +75,7 @@
 
 - 添付する絵: `monster-hero/images/story-guests/shirase_full.png`(画風・頭身の手本)/ `monster-hero/images/assistant/fullbody/kyuko_santa.webp`(髪の色の手本)
 - 置き場所: `tools/art-sources/promo/xmas-2026/received/past-cast/kanon_fullbody.png` ・ `kanon_face.png`
+- **社長の決め(2026-11-29・台帳 r1126-115 追記36 の追記): 息子のきゅうこに、はっきり似せる。** 社長に渡したプロンプトは「■顔立ちの手本(添付した2枚目の絵)」の節を足し、髪・目の色と形・まゆ・鼻口・輪郭をそろえる形にした(下のコードブロックは似せる前の版)
 - 見た目のもと: 台本「ローズ色の長い髪の女の人」「作曲家でオルゴール職人」(SCRIPT.md 246行・12-1)。年齢・服は台本に決めが無いので案(冬のペンションに泊まる若い母)
 
 ```
