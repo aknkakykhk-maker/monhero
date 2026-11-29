@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6cbc2f161266ad8d
+// source-sha256: 9d326cd896d75a08
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -167577,19 +167577,31 @@ const XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1';
 const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([{
   k: 'bgm',
   label: '曲',
-  note: '流れる曲'
+  icon: '🎵',
+  note: '流れる曲',
+  gradient: 'from-fuchsia-500 to-pink-500',
+  ring: 'border-fuchsia-400'
 }, {
   k: 'se',
   label: '効果音',
-  note: '扉・足音・鐘などの1回の音'
+  icon: '🔔',
+  note: '扉・足音・鐘などの1回の音',
+  gradient: 'from-cyan-500 to-indigo-500',
+  ring: 'border-indigo-400'
 }, {
   k: 'amb',
   label: '環境音',
-  note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音'
+  icon: '🌬️',
+  note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音',
+  gradient: 'from-emerald-500 to-teal-500',
+  ring: 'border-emerald-400'
 }, {
   k: 'clock',
-  label: '時計の音',
-  note: '選ぶのを待つ間のチクタク'
+  label: '時計',
+  icon: '🕰️',
+  note: '時計の音(選ぶのを待つ間のチクタク)',
+  gradient: 'from-amber-500 to-orange-500',
+  ring: 'border-amber-400'
 }]);
 const xmasNovelVolumeNormalize = raw => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -167664,35 +167676,30 @@ const XmasNovelVolumeSheet = ({
   }, XMAS_NOVEL_VOLUME_KINDS.map(({
     k,
     label,
-    note
+    icon,
+    note,
+    gradient,
+    ring
   }) => React.createElement("div", {
     key: k,
     "data-xmas-novel-volume": k,
     className: "mh-nv-vol-row"
   }, React.createElement("div", {
-    className: "flex items-baseline justify-between gap-2"
-  }, React.createElement("span", {
-    className: "mh-nv-serif text-[14px] font-black text-amber-100"
-  }, label), React.createElement("span", {
     className: "mh-nv-plain text-[11px] font-bold text-slate-400"
-  }, note)), React.createElement("div", {
-    className: "mt-1 flex items-center gap-2"
-  }, React.createElement("input", {
-    type: "range",
-    min: "0",
-    max: "100",
-    step: "5",
+  }, note), React.createElement("div", {
+    className: "mt-1 flex items-center gap-1.5"
+  }, React.createElement("div", {
+    className: "min-w-0 flex-1"
+  }, React.createElement(VolumeSlider, {
+    label: label,
+    icon: icon,
     value: v[k],
-    "aria-label": `${label}の音量`,
-    className: "mh-nv-vol-range",
-    "data-xmas-novel-volume-range": k,
-    onChange: e => set(k, Math.round(Number(e.target.value) || 0))
-  }), React.createElement("span", {
-    className: "mh-nv-plain w-9 text-right text-[12px] font-black text-amber-100",
-    "data-xmas-novel-volume-value": k
-  }, v[k] <= 0 ? '0' : v[k]), React.createElement("button", {
+    onChange: n => set(k, Math.max(0, Math.min(100, Math.round(Number(n) || 0)))),
+    gradient: gradient,
+    thumbRing: ring
+  })), React.createElement("button", {
     type: "button",
-    className: "mh-nv-btn",
+    className: "mh-nv-btn shrink-0",
     "data-xmas-novel-volume-mute": k,
     "data-on": v[k] <= 0 ? '' : undefined,
     onClick: () => set(k, v[k] > 0 ? 0 : last.current[k] || 100)
