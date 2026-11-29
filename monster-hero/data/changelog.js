@@ -42,6 +42,15 @@ const CHANGELOG = [
     ],
   },
   {
+    // 2026-11-29 社長「BGMを多く使いすぎてる。もっと環境音やSEで演出を」。曲は「ここぞ」の場面だけ(docs/progress/event-xmas-2026/bgm-ambient/)。小さな変更なので告知は付けない
+    date: "2026-11-29 21:47", type:'update', group:'novel', title:'『モンヒロ事件簿』の曲を大事な場面にしぼりました', status:'new',
+    items:[
+      '曲が流れるのは、物語の大事な場面だけになりました。ほかの場面では、吹雪や風、暖炉、柱時計の音などで、その場の空気が伝わります。',
+      '雪原の遠い地鳴り、屋根のきしみ、廊下の床鳴りなどが、ときどき聞こえるようになりました。',
+      '曲が止まるときは、急に切れずにゆっくり小さくなります。',
+    ],
+  },
+  {
     // 強制バッドの入口を散らす・遅れて効く選択(docs/progress/event-xmas-2026/forced-bad-variety/README.md)
     date: "2026-11-29 21:42", type:'update', group:'novel', title:'『モンヒロ事件簿』の一部の選択肢と場面を書き直しました', status:'new',
     items:[
