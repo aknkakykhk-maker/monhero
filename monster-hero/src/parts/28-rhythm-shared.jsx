@@ -422,7 +422,8 @@ const RhythmOrientationButton=({className=''})=>{
         // 本体の向きはそのままなので、**持ち替えてもらう**必要がある。ここは必ず伝える。
         // 端末の向き・角度などの開発用の1行は出さない(2026-11-23 API総点検② V6: 見出しの上に3行の箱で重なっていた)。
         //   その1行は、回せなかったとき(下)だけに残す。そちらは原因を追う手がかり。案内は時間では消さない(下の検査の決まり・2026-09-06)
-        setNote(`代わりに絵のほうを${wanted}向きにしました。本体を${wanted}向きに持ち替えてください`);
+        // 「絵のほう」では何を回したのか伝わらなかった(2026-11-29 API総点検 AT-2611E-009)。画面の表示を回したと言う
+        setNote(`本体の向きが変わらなかったので、画面の表示を${wanted}向きに回しました。本体を${wanted}向きに持ち替えてください`);
         return;
       }
       setNote(`画面を${wanted}にできませんでした。お手数ですが本体を${wanted}向きにしてお使いください。\n${screenOrientationStateLine()}`);
@@ -442,9 +443,10 @@ const RhythmOrientationButton=({className=''})=>{
       <span className="text-[9px] font-black leading-none">{landscape?'縦':'横'}</span>
     </button>
     {/* 案内はボタンの下に箱で出していたが、フリーマッチ・ランキングのボタンや部屋のメンバーの枠、ルームコードに重なった(2026-11-22 r1119-094・点検 N59・N62)。
-        画面の上の端に細い帯で出す(押すと閉じる)。回しているときは回した画面の上の端になる */}
+        上の端の帯にしたら、今度は見出し(画面名・ビートP・戻る)を隠した(2026-11-29 API総点検 AT-2611E-009 ぶり返し)。
+        画面の上下のまん中に出す(押すと閉じる。時間では消さない)。回しているときは回した画面のまん中になる */}
     {note!==''&&<p data-rhythm-orientation-note role="status" onClick={()=>setNote('')}
-      style={{whiteSpace:'pre-line',top:'calc(var(--mh-sa-top, 0px) + 4px)',left:'calc(var(--mh-sa-left, 0px) + 8px)',right:'calc(var(--mh-sa-right, 0px) + 8px)'}}
+      style={{whiteSpace:'pre-line',top:'50%',transform:'translateY(-50%)',left:'calc(var(--mh-sa-left, 0px) + 16px)',right:'calc(var(--mh-sa-right, 0px) + 16px)'}}
       className="fixed z-[90000] mx-auto max-w-lg rounded-xl border border-amber-300/60 bg-slate-950/95 px-3 py-1.5 text-[10px] font-bold leading-snug text-amber-100 shadow-lg">{note}<span className="mt-1 block text-[8px] font-black text-amber-300/80">タップで閉じる</span></p>}
   </div>;
 };

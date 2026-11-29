@@ -739,8 +739,8 @@ check('供モン合流を開くときも開いていた詳細を閉じる',
 check('setupMon はどの道でも詳細を片付ける',
   (grab(source, 'const setupMon = (m, slotIdx) => {', '// バトルチュートリアル用の台本').match(/setCurrentPickingMon\(null\)/g) || []).length >= 2);
 check('チャレンジ・クイックの供モン一覧はこれまでどおり2列',
-  // 2026-10-27: 横向きで勇者モンを選ぶときだけ3列になる(供モンは2列のまま)
-  has("allyCarousel?'flex items-start gap-2.5") && has(":`grid grid-cols-2 gap-2.5${pickMode==='hero'?' [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-3"));
+  // 2026-10-27: 横向きで勇者モンを選ぶときだけ列が増える(供モンは2列のまま)。2026-11-29 AT-2611E-118: 画面の幅に入るだけ(札140px以上)
+  has("allyCarousel?'flex items-start gap-2.5") && has(":`grid grid-cols-2 gap-2.5${pickMode==='hero'?' [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]"));
 // 勇者モンを決めたあと、プロだけ供モン候補を選ぶ画面へ寄り道する
 check('プロだけ供モン候補の画面をはさむ',
   has("if (isProMode(runMode)) {") && has("advanceRunStage('PICK_PRO_ALLIES');")

@@ -180,7 +180,7 @@ function assistantLifeSleepMeasured(pid, src) {
   const who = typeof assistantById === 'function' ? assistantById(pid) : null;
   if (!who || !who.imagePrefix || !who.imageDir) return null;
   const s0 = String(src || '').replace(/[?#].*$/, ''), base = `${who.imageDir}/`, i = s0.indexOf(base);
-  const rel = i >= 0 ? s0.slice(i + base.length) : '';
+  const rel = i >= 0 ? s0.slice(i + base.length).replace(/\.webp$/, '.PNG') : ''; // 胸像は WebP(r1126-119 追記1)。表の名前(.PNG)で比べる
   return rel === `${who.imagePrefix}_normal.PNG` ? 'full' : rel === `face/${who.imagePrefix}_normal.PNG` ? 'face' : null;
 }
 // その絵(ふつうの顔 normal)に社長の寝顔の絵があれば、その絵のパス。無ければ null
@@ -246,7 +246,7 @@ function AssistantLifeSleepEyes({ pid, src, w, h, style }) {
   const gl = assistantLifeSleepGlassesDef(pid, src);
   if (gl) return <AssistantLifeSleepGlassesOff g={gl} pid={pid} isFace={/\/face\//.test(String(src || ''))} w={w} h={h} style={style}/>;
   // すでに社長の寝顔の絵を出している(全身を差し替えた)ときは何も重ねない
-  if (/_sleep\.PNG/i.test(String(src || ''))) return null;
+  if (/_sleep\.(?:PNG|webp)/i.test(String(src || ''))) return null;
   {
     const art = assistantLifeSleepArt(pid, src);
     if (art) {
