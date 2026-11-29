@@ -67,7 +67,7 @@ const page = `<!doctype html><meta charset="utf-8"><style>
  <div id="enemy"></div>
  <div id="intent">つうじょうこうげき (予測: 1234)</div>
  <div id="wrap" style="position:fixed;left:50%;top:22%;transform:${shift};z-index:65000">
-   <div class="mh-enemy-move-hint"><span>🏃</span><span>近距離に移動しようとしている…？</span></div>
+   <div class="mh-enemy-move-hint"><span>🏃</span><span>このあと近距離へ動きそう…？</span></div>
  </div>
 </div></body>`;
 

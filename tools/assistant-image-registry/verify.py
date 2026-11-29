@@ -96,7 +96,7 @@ def cmd_candidates(args):
 
     problems = []
     seen = {}
-    files = sorted(f for f in os.listdir(args.dir) if f.lower().endswith((".png", ".jpg", ".jpeg")))
+    files = sorted(f for f in os.listdir(args.dir) if f.lower().endswith((".png", ".webp", ".jpg", ".jpeg")))
     if not files:
         print("no image files in", args.dir)
         return 1
