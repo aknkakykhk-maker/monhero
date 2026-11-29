@@ -20,12 +20,13 @@ vm.runInContext(`${fs.readFileSync(P('79-xmas-novel-engine.jsx'), 'utf8')}\n${fs
 this.E = { XMAS_NOVEL_SCRIPT, xmasNovelFreshCur, xmasNovelSettle, xmasNovelStep, xmasNovelAnswer, xmasNovelApplyRow, xmasNovelJump, xmasNovelOptionsOf, xmasNovelCtx, xmasNovelCastOf };`, ctx);
 const E = ctx.E;
 const S = E.XMAS_NOVEL_SCRIPT;
-const isDanger = (o) => !!(o.to && /-[XY]$/.test(o.to));
+// 危ない方: 強制バッドの場面へ飛ぶ選択肢と、遅れて効く危ないフラグ(f_late_*=1)を立てる選択肢(2026-11-29 強制バッドの入口を散らす)
+const isDanger = (o) => !!((o.to && /-[XY]$/.test(o.to)) || (Array.isArray(o.set) && o.set.some((s) => /^f_late_/.test(s.k) && s.v === 1)));
 
 // 道: { name, want(着くはずのエンド), from(書き出しを始める問い), picks: {問いID: 選ぶ物}, seen(見たエンディング) , panel(終わりのパネルの確かめ) }
 //   picks の値: 'danger' … 危ない方 / 'opt:2' … 選択肢の番号 / 'P' 'Q' … 主役・相手 / ほかは人のID
 const ROUTES = [
-  { name: '予告の手紙のあと、一人で部屋に残る', want: 'END-X4', from: 'A2b', picks: { A2b: 'danger' } },
+  { name: '予告の手紙に、返事の紙を残す(1場面あとに効く)', want: 'END-X4', from: 'A2b', picks: { A2b: 'danger' } },
   { name: '後半、一人で屋根裏の声を確かめる', want: 'END-X5', from: 'A10', picks: { Q7a: 'miyu', A10: 'danger' } },
   { name: 'ももすけを名指し', want: 'END-M1', from: 'Q7a', picks: { Q7a: 'momosuke' }, panel: { momosuke: 'missing' } },
   { name: 'もちまるを名指し', want: 'END-M2', from: 'Q7a', picks: { Q7a: 'mochimaru' }, panel: { mochimaru: 'dead' } },
@@ -47,16 +48,19 @@ const ROUTES = [
   { name: '後半、もちまるの見回りについていく', want: 'END-L2', from: 'A10b', picks: { Q7a: 'kiki', A10b: 'go:C10-L' }, panel: { mochimaru: undefined } },
   { name: '後半、山道があくまで誰も選ばない', want: 'END-L1', from: 'A11', picks: { Q7a: 'ichika', A11: 'go:C11-L' } },
   // r1126-108 第2弾: 前半の行動の選択(①は今までの道のまま)
-  { name: '第1章の夜、一人で廊下の影を追う', want: 'END-X6', from: 'A1b', picks: { A1b: 'danger' } },
-  { name: '第3章、一人で切れた電話の線をたどる', want: 'END-X8', from: 'A3', picks: { A3: 'danger' } },
+  { name: '第1章の夜、廊下の影に声をかける', want: 'END-X6', from: 'A1b', picks: { A1b: 'danger' } },
+  { name: '第3章、助けを呼ぶために切れた電話の線をつなぎに出る', want: 'END-X8', from: 'A3', picks: { A3: 'danger' } },
   { name: '第3章、ドラを部屋に閉じこめる', want: 'END-A2', from: 'A3b', picks: { A3b: 'go:C3-D' }, panel: { shirase: 'missing' } },
-  { name: '第4章の夜、一人で子守歌を確かめに行く', want: 'END-X7', from: 'A4', picks: { A4: 'danger' } },
+  { name: '第4章の夜、早く鳴った鐘で見回りに合流しに行く', want: 'END-X7', from: 'A4', picks: { A4: 'danger' } },
   // r1126-115 追記20: 本編に足した強制バッド6つ(選択の無い場面の最後に足した選択・①が今までの道)
-  { name: '第2章、一人で黒羽の部屋の前に残る', want: 'END-X9', from: 'A2c', picks: { A2c: 'go:XB-9-1' } },
+  { name: '第2章、楽譜の切れ端をポケットにしまう(1場面あとに効く)', want: 'END-X9', from: 'A2c', picks: { A2c: 'danger' } },
+  { name: '第2章、切れ端と返事の両方 → 先に効く切れ端の方', want: 'END-X9', from: 'A2c', picks: { A2c: 'danger', A2b: 'danger' } },
   { name: '第4章、開かずの部屋の窓を開ける', want: 'END-X10', from: 'A4b', picks: { A4b: 'go:XB-10-1' } },
-  { name: '第5章、一人で鏡の裏の奥を調べる', want: 'END-X11', from: 'A5b', picks: { A5b: 'go:XB-11-1' } },
+  { name: '第5章、写真のことを話してから、鏡の裏の奥を調べる(組み合わせ)', want: 'END-X11', from: 'A5', picks: { A5: 'danger', A5b: 'go:XB-11-1' } },
+  { name: '第5章、写真のことを話して、みんなと戻る(2場面あとに効く)', want: 'END-X2', from: 'A5', picks: { A5: 'danger' } },
+  { name: '第5章、写真のことを話さずに奥を調べる → 生きて戻る', want: 'END-X3', from: 'A5b', picks: { A5b: 'go:XB-11-S', A6: 'danger' } },
   { name: '第6章、黒い服を暖炉で燃やす', want: 'END-X12', from: 'A6b', picks: { A6b: 'go:XB-12-1' } },
-  { name: '第6章、夕方の柱時計を止める', want: 'END-X13', from: 'A6c', picks: { A6c: 'go:XB-13-1' } },
+  { name: '第6章、夕方の柱時計の振り子を手で止める', want: 'END-X13', from: 'A6c', picks: { A6c: 'go:XB-13-1' } },
   { name: '後半、消えた箱の所に手を入れる', want: 'END-X14', from: 'A10c', picks: { Q7a: 'miyu', A10c: 'go:XB-14-1' } },
   // r1126-108 第3弾: 真ルートの終章の選びまちがい(真相のその先)・おまけ2つ・寄り道3つ(どれも①が今までの道)
   { name: '終章、走って追いかけて腕をつかむ', want: 'END-G2', from: 'A9', picks: { Q7a: 'kyuko', A9: 'danger' } },
@@ -112,9 +116,9 @@ const ROUTES = [
   { name: 'もしも 鳴りやまない鐘、もう一度やり直す', want: 'END-Y2', from: 'AY1', picks: { A2b: 'go:YL-1', AY1: 'opt:1' }, seen: ['END-G', 'END-G2', 'END-L1', 'END-L2'], short: true },
   { name: 'もしも 鳴りやまない鐘、鐘の槌をつかむ', want: 'END-Y3', from: 'AY1', picks: { A2b: 'go:YL-1', AY1: 'opt:2' }, seen: ['END-G', 'END-G2', 'END-L1', 'END-L2'], short: true },
   { name: '銀のしおりが無いと A2b に④は出ない', want: 'END-X4', from: 'A2b', picks: { A2b: 'danger' }, seen: ['END-G'], noOpt: { A2b: 'YL-1' }, short: true },
-  // r1126-115 追記33 ワトソンくんの道「記録係の聖夜」(真グッドのあと・第2章 A2 に⑤。読み物・どちらも全滅)
-  { name: 'もしも 記録係の聖夜、ソラシドが画面の前に座る', want: 'END-Z1', from: 'A2', picks: { A2: 'go:WZ-1', AWZ1: 'opt:0' }, seen: ['END-G'] },
-  { name: 'もしも 記録係の聖夜、きゅうこが吹雪へ走る', want: 'END-Z2', from: 'AWZ1', picks: { A2: 'go:WZ-1', AWZ1: 'opt:1' }, seen: ['END-G'], short: true },
+  // r1126-115 追記33 ワトソンくんの道「十二の灯り」(真グッドのあと・第2章 A2 に⑤。読み物・どちらも全滅)
+  { name: 'もしも 十二の灯り(ワトソンくん)、ソラシドが画面の前に座る', want: 'END-Z1', from: 'A2', picks: { A2: 'go:WZ-1', AWZ1: 'opt:0' }, seen: ['END-G'] },
+  { name: 'もしも 十二の灯り(ワトソンくん)、きゅうこが吹雪へ走る', want: 'END-Z2', from: 'AWZ1', picks: { A2: 'go:WZ-1', AWZ1: 'opt:1' }, seen: ['END-G'], short: true },
   { name: '真グッドの前は A2 に⑤は出ない', want: 'END-X1', from: 'A2', picks: { A2: 'danger' }, noOpt: { A2: 'WZ-1' }, short: true },
   // r1126-108 第4弾 もしもの道(真グッドのあとだけ・金の選択肢)。I3 は I1・I2 を両方見たあとだけ A2b に出る。I2 は過去編(C12-1)から読む
   { name: 'もしも 白瀬のそばを離れない', want: 'END-I1', from: 'A5i', picks: { A5i: 'go:IF1-1' }, seen: ['END-G'] },
@@ -193,11 +197,12 @@ const run = (side, route) => {
   const SEEN = { endings: seen, read: [] }; // 行・場面の条件(end_G など)にも、見たエンドを渡す(画面と同じ・r1126-115)
   // start … その場面から読み始める(過去編など、並びでは入らない章・r1126-108 第4弾)
   let st = route.start ? E.xmasNovelSettle(S, E.xmasNovelJump(S, E.xmasNovelFreshCur(S), route.start, SEEN), SEEN) : E.xmasNovelSettle(S, E.xmasNovelFreshCur(S), SEEN);
-  const push = (r, scene) => { if (rec) lines.push({ id: r.id, scene, t: r.t, w: r.w || null, n: r.n || null, e: r.e || null, x: r.x || '' }); };
+  const deaths = []; // 道の上で亡くなった人(〔遺体〕〔死〕の印・r1129 死の印の突き合わせ)
+  const push = (r, scene) => { if (r.body || r.death) deaths.push(r.body || r.death.w || r.death.n); if (rec) lines.push({ id: r.id, scene, t: r.t, w: r.w || null, n: r.n || null, e: r.e || null, x: r.x || '' }); };
   for (let steps = 0; steps < 8000; steps += 1) {
     if (!st.row) {
       if (st.ending) lines.push({ t: 'ending', id: st.ending.id, x: st.ending.name || st.ending.id });
-      return { lines, asked, offered, end: st.ending ? st.ending.id : null, panel: (st.cur && st.cur.panel) || {}, side1: st.cur && st.cur.flags ? st.cur.flags.f_A1 : undefined };
+      return { deaths, lines, asked, offered, end: st.ending ? st.ending.id : null, panel: (st.cur && st.cur.panel) || {}, side1: st.cur && st.cur.flags ? st.cur.flags.f_A1 : undefined };
     }
     const row = st.row;
     if (row.t !== 'q') { push(row, st.cur.scene); st = E.xmasNovelStep(S, E.xmasNovelApplyRow(st.cur, row), SEEN); continue; }
@@ -258,6 +263,34 @@ const rowCondCheck = () => {
 const NAME = { atsu: 'あつ派', sorashido: 'ソラシド派' };
 const FACE = { normal: 'ふつう', happy: '笑顔', wink: 'ウインク', surprise: '驚き', troubled: '困り顔', angry: 'むくれ顔', crying: '泣き顔', excited: 'わくわく', sleep: '寝顔' };
 const ng = [];
+// 死の印の突き合わせ(r1129 社長「ワトソンルートで最後の登場人物全員がばつにならない」):
+//   道の上で〔遺体:◯◯〕〔死:◯◯〕の印が付いた人(=文で亡くなる人)は、エンドのときの登場人物の窓(パネル)で「亡くなった」になっているはず。
+//   パネルの12人だけを見る(ワトソンくん・博士・12年前の人などは窓にいない)。パネルだけ暗い人(きゅうこの見せかけ・本編の前の章で亡くなった人)は見ない。
+//   下の KNOWN は、この検査を足した時(2026-11-29)にすでにずれていた「エンド:人」。結末の場面に「並び」の行が無い強制バッドなどで、直すかは窓口が決める。
+//   ここに無いずれが出たら NG(新しく書いた道で、並びの行に名前を書き忘れた等)。直したら KNOWN からも消す
+const DEATH_PANEL_KNOWN = new Set([
+  "END-DE3:erubin", "END-DK3:kiki", "END-J1:kyuko", "END-J2:erubin", "END-J2:kuroba", "END-J2:kyuko",
+  "END-J2:momosuke", "END-J2:shirase", "END-J3:kyuko", "END-J4:atsu", "END-J4:kyuko", "END-J4:sorashido",
+  "END-X10:atsu", "END-X10:sorashido", "END-X11:atsu", "END-X11:shirase", "END-X11:sorashido", "END-X12:atsu",
+  "END-X12:sorashido", "END-X13:atsu", "END-X13:sorashido", "END-X14:atsu", "END-X14:sorashido", "END-X15:kiki",
+  "END-X17:myua", "END-X18:myua", "END-X19:kiki", "END-X1:atsu", "END-X1:sorashido", "END-X2:atsu",
+  "END-X2:shirase", "END-X2:sorashido", "END-X3:atsu", "END-X3:sorashido", "END-X4:atsu", "END-X4:sorashido",
+  "END-X5:atsu", "END-X5:sorashido", "END-X6:atsu", "END-X6:sorashido", "END-X7:atsu", "END-X7:sorashido",
+  "END-X8:atsu", "END-X8:sorashido", "END-X9:atsu", "END-X9:sorashido"
+]);
+const PANEL_CAST = /^(atsu|myua|kiki|momosuke|dra|kyuko|sorashido|erubin|ichika|mochimaru|kuroba|shirase)$/;
+let deathKnownLeft = 0;
+// 文の中で、亡くなった人が分かるか: 〔遺体〕〔死〕の行か、その場面の前後3行に、その人の名前(呼び名も)があるか。結末の場面の締めの1行(〔死〕だけ・遺体なし)は見ない
+const DEATH_NAME = { atsu: ['あつ', 'あっくん'], sorashido: ['ソラシド', 'ばこ'], erubin: ['えるびん', 'るび', 'エル'], momosuke: ['ももすけ', 'もも'], kiki: ['きき', 'ひめ'], mochimaru: ['もちまる', 'もち', 'もっちゃん'], kuroba: ['黒羽'], shirase: ['白瀬'], kyuko: ['きゅうこ', 'きゅう'], dra: ['ドラ'], myua: ['みゅあ'], ichika: ['イチーカ'] };
+S.scenes.forEach((sc) => sc.rows.forEach((r, i) => {
+  if (!r.body && !r.death) return;
+  if (!r.body && sc.ending) return;
+  const w = r.body || r.death.w;
+  if (r.body && r.death && r.death.w && r.body !== r.death.w && !/lead|partner/.test(`${r.body}${r.death.w}`)) ng.push(`${r.id}: 〔遺体:${r.body}〕と〔死:${r.death.w}〕の人が違う`);
+  if (!DEATH_NAME[w]) return;
+  const near = sc.rows.slice(Math.max(0, i - 3), i + 4).map((q) => q.x || '').join(' ');
+  if (!DEATH_NAME[w].some((a) => near.includes(a))) ng.push(`${r.id}: 亡くなった人(${DEATH_NAME[w][0]})が、文の前後3行で分からない`);
+}));
 const summary = [];
 // どのエンディングも、「次」は無いか・選択の行(やり直し)か・外側(OUT-*)の場面だけ(r1126-108)
 rowCondCheck().forEach((m) => ng.push(`選択を足す(行の条件): ${m}`));
@@ -282,6 +315,11 @@ S.scenes.filter((sc) => sc.ending).forEach((sc) => {
     const endAt = res.lines.findIndex((l) => l.scene && /^END-/.test(l.scene));
     if (endAt >= 0) res.lines.slice(endAt).filter((l) => l.scene && !/^END-/.test(l.scene) && !/^OUT-/.test(l.scene)).slice(0, 1).forEach((l) => bad.push(`エンディングのあとに ${l.scene} の行 ${l.id} が出た(外側の場面だけのはず)`));
     // side1 … ほかの助手の道から合流したあとの派(f_A1)。合流の印が効いているか(r1126-115 追記16)
+    (res.deaths || []).map((d) => (d === 'lead' ? pq.P : d === 'partner' ? pq.Q : d)).filter((d, j, a) => PANEL_CAST.test(d) && a.indexOf(d) === j).forEach((d) => {
+      if ((res.panel || {})[d] === 'dead') return;
+      if (DEATH_PANEL_KNOWN.has(`${res.end}:${d}`)) { deathKnownLeft += 1; return; }
+      bad.push(`${d} は文と死の印で亡くなるのに、エンドの登場人物の窓で「亡くなった」になっていない(並びの行に名前を)`);
+    });
     if (r.side1 && res.side1 !== r.side1) bad.push(`合流のあとの f_A1 が ${res.side1}(${r.side1} のはず)`);
     Object.entries(r.panel || {}).forEach(([k, v]) => { const id = pq[k] || k; if ((res.panel || {})[id] !== v) bad.push(`パネル ${id} が ${(res.panel || {})[id] || 'ふつう'}(${v} のはず)`); });
     // 派の行: 相手の派の行(末尾 a / s)が混ざっていないか
@@ -302,4 +340,5 @@ S.scenes.filter((sc) => sc.ending).forEach((sc) => {
 });
 summary.forEach((s) => console.log(s));
 if (ng.length) { console.log(`NG ${ng.length} 件`); ng.slice(0, 20).forEach((s) => console.log(`  - ${s}`)); process.exit(1); }
+console.log(`死の印と登場人物の窓: 突き合わせた(既知のずれ ${DEATH_PANEL_KNOWN.size} 件の組・窓口が直すか決める)`);
 console.log('OK: 足したエンドは両方の派で全部通しで読める');

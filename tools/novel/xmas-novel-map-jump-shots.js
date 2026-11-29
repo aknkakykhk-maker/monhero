@@ -56,6 +56,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   const server = await serve();
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   let bad = 0;
+  // 章の札をたたんだままだと結末の札は出ない(道ごとのタブ・資料 map-easier)。今のタブの章を全部開く
+  const unfold = async (page) => { for (let g = 0; g < 40; g += 1) { const ok = await page.evaluate(() => { const f = document.querySelector('[data-xmas-novel-map-fold]:not([disabled])[aria-expanded="false"]'); if (!f) return false; f.click(); return true; }); if (!ok) break; await page.waitForTimeout(30); } };
   const shot = async (page, name) => page.screenshot({ path: path.join(OUT, `${name}.jpg`), type: 'jpeg', quality: 80 });
   try {
     const open = async () => {
@@ -82,13 +84,14 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     let page = await open();
     await shot(page, '01-title');
     await page.locator('[data-xmas-novel-map-open]').click(); await page.waitForTimeout(600); await shot(page, '02-map-folded');
+    await unfold(page);
     const jumpEnds = await page.locator('[data-xmas-novel-map-end][data-jump]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-map-end')));
     console.log(`見たエンド ${seen.length}(${seen.join(' ')})・地図で押せるエンドの札 ${jumpEnds.length}`);
     const errors = [];
     for (const [i, e] of jumpEnds.slice(0, 4).entries()) {
       if (i) { errors.push(...page.errors); await page.context().close(); page = await open(); }
       let taps = 0;
-      if (i) { await page.locator('[data-xmas-novel-map-open]').click(); await page.waitForTimeout(600); }
+      if (i) { await page.locator('[data-xmas-novel-map-open]').click(); await page.waitForTimeout(600); await unfold(page); }
       taps += 1; // 「見取り図」
       await page.locator(`[data-xmas-novel-map-end="${e}"][data-jump]`).first().click(); taps += 1; await page.waitForTimeout(400);
       if (!i) await shot(page, '03-sheet');
