@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a78ff81ba0deb6f7
+// source-sha256: 0b5fdf68ebc54edf
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -144904,6 +144904,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-boot-btn:disabled { opacity: .45; }
 .mh-nv-boot-press { color: var(--hr-bone2); }
 .mh-hr-scratch { position: absolute; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(226,217,196,.22), transparent); }
+.mh-nv .overflow-y-auto, .mh-nv-scroll, .mh-nv-card { overflow-x: hidden; } /* 影がはみ出して横に動くのを止める */
 .mh-nv-boot-stalker { left: 38%; top: 30%; width: min(90vw, 420px); }
 @media (orientation: landscape) and (max-height: 560px) {
   .mh-hr-folder { padding: 14px 16px 14px; }
@@ -150591,20 +150592,6 @@ const XMAS_NOVEL_PROFILES = Object.freeze({
     secret: '12年前の聖夜、黒羽に言われて、早く鳴った鐘で裏口のかんぬきを閉めた。外にまだ人がいるとは知らなかった。12年間、ずっと悔やんでいた'
   }
 });
-const XMAS_NOVEL_PROFILE_STAMPS = Object.freeze({
-  atsu: '協力者',
-  sorashido: '協力者',
-  myua: '容疑',
-  kiki: '参考人',
-  momosuke: '参考人',
-  dra: '容疑',
-  kyuko: '参考人',
-  erubin: '参考人',
-  ichika: '不明',
-  mochimaru: '参考人',
-  kuroba: '容疑',
-  shirase: '不明'
-});
 const XMAS_NOVEL_PROFILE_FACE_FIT = Object.freeze({
   momosuke: [1.2, 8],
   atsu: [1.12, 5],
@@ -150734,10 +150721,7 @@ const XmasNovelProfile = ({
       style: {
         width: '4.5em'
       }
-    })), React.createElement("span", {
-      className: "mh-nv-prof-stamp mh-nv-serif",
-      "data-xmas-novel-profile-stamp": true
-    }, XMAS_NOVEL_PROFILE_STAMPS[c.id] || '不明'))), met && p.say && React.createElement("p", {
+    })))), met && p.say && React.createElement("p", {
       className: "mh-nv-prof-say mh-nv-prof-type"
     }, xmasNovelWrap(`「${p.say}」`)), React.createElement("ul", {
       className: "mt-3 space-y-2"
@@ -150815,10 +150799,7 @@ const XmasNovelProfile = ({
       style: {
         width: '3.5em'
       }
-    })), React.createElement("span", {
-      className: "mh-nv-prof-mini mh-nv-serif",
-      "data-xmas-novel-profile-stamp": true
-    }, XMAS_NOVEL_PROFILE_STAMPS[x.id] || '不明'));
+    })));
   })), React.createElement("button", {
     type: "button",
     className: "mh-nv-btn wide mt-4",
@@ -150842,7 +150823,6 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-photo:not([data-met]) .ph { background: #0d0907; }
 .mh-nv-prof-photo .clip { position: absolute; left: 10px; top: -10px; width: 11px; height: 26px; stroke: #9a9488; filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
 .mh-nv-prof-black { display: inline-block; height: 1em; vertical-align: -.12em; max-width: 100%; background: #030202; border-radius: 1px; box-shadow: 0 0 0 1px rgba(165,156,135,.22), inset 0 0 4px rgba(60,50,40,.5); }
-.mh-nv-prof-mini { position: absolute; right: 4px; top: 6px; padding: 0 4px; border: 1.5px solid rgba(163,22,31,.9); color: #c01622; font-size: 10px; font-weight: 900; letter-spacing: .1em; transform: rotate(9deg); background: rgba(20,4,5,.35); }
 .mh-nv-prof-sheet { position: relative; padding: 14px 16px 16px; color: var(--hr-bone, #e6dcc6); background: linear-gradient(180deg, #261e16, #16110c); box-shadow: 0 0 0 1px rgba(165,156,135,.2), 0 24px 50px rgba(0,0,0,.6), inset 0 0 50px rgba(0,0,0,.5); }
 .mh-nv-prof-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px dashed rgba(165,156,135,.35); font-size: 11px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-secret { padding: 1px 8px; border: 2px solid var(--hr-red2, #a3161f); color: var(--hr-red2, #a3161f); font-weight: 900; letter-spacing: .3em; transform: rotate(-4deg); }
@@ -150851,7 +150831,6 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-role { font-size: 11px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-kana { margin-top: 3px; font-size: 11px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-name { font-size: 24px; font-weight: 900; letter-spacing: .12em; line-height: 1.2; }
-.mh-nv-prof-stamp { position: absolute; right: 0; top: -6px; padding: 1px 8px; border: 2.5px solid rgba(163,22,31,.9); color: #c01622; font-size: 15px; font-weight: 900; letter-spacing: .2em; transform: rotate(10deg); opacity: .9; }
 .mh-nv-prof-say { margin-top: 10px; padding-left: 1em; text-indent: -1em; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
 .mh-nv-prof-item { padding: 8px 10px; background: rgba(0,0,0,.22); box-shadow: inset 2px 0 0 rgba(109,11,18,.8); }
 .mh-nv-prof-label { font-size: 11px; font-weight: 900; letter-spacing: .25em; color: var(--hr-red2, #b3121c); }
