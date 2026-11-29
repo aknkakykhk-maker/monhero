@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 84e7fa8947770257
+// generated-sha256: 66f8a55cf0ae0d0c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -15017,7 +15017,7 @@ const MarketCostumePreview = ({ item }) => {
 // dataAttrs: 検査や画面の文字拾いが商品を見分けるための data-* をそのままカードへ付ける。
 // ribbon … 札の上のふちに横1行で出す帯(2026-11-06 レジェンドブリーダー優待パス「優待パス還元」)。
 // noteSlot … 品名の下に3行ぶん(帯・いつもの交換・優待の交換)の段(高さ固定)を取る。同じ一覧の札にはそろえて渡す(段の無い札だけ低くならないように)。note はその中身
-const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabel='近日追加', detail=null, middle=null, onDetail, onZoom, onBuy, canBuy=false, disabled=false, dataAttrs=null, previewIcon=null, ribbon=null, noteSlot=false, note=null }) => {
+const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabel='近日追加', detail=null, middle=null, onDetail, onZoom, onBuy, canBuy=false, disabled=false, dataAttrs=null, previewIcon=null, ribbon=null, noteSlot=false, note=null, row=false, onCard=null, rowNote=null }) => {
   const usesGold=item.type==='disc'||item.type==='assist'||item.type==='item';
   const usesPsyche=item.currency==='psyche';
   const usesHeroProof=item.currency==='heroProof';
@@ -15025,6 +15025,27 @@ const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabe
   const usesBeatPoint=item.currency==='beatPoint';
   const usesCardPoint=item.currency==='cardPoint'; // MFバトルカードのビートP
   const priceLabel=usesCardPoint?`${item.cost}ビートP`:usesBeatPoint?`${item.cost}ビートP`:usesHeroProofShard?`勇者の証片${item.cost}個`:usesHeroProof?`勇者の証${item.cost}個`:usesPsyche?`${item.cost}プシュケー`:usesGold?`${item.cost}ダイヤ`:`${item.cost}pt`;
+  // 横長の札(ダイヤショップ・r1119-155 案B)。絵が左、名前と値段が右。札そのものを押すと詳しく見られ(小さな「詳細」は出さない)、
+  // 値段のボタンで買う。足りないときは値段を赤で出す
+  if(row){
+    const lacking=!comingSoon&&!owned&&!canBuy&&!disabled;
+    const stop=(e)=>e.stopPropagation();
+    return <div {...(dataAttrs||{})} data-market-row-card role={onCard?'button':undefined} tabIndex={onCard?0:undefined} aria-label={onCard?`${item.name}を詳しく見る`:undefined}
+      onClick={onCard||undefined} onKeyDown={onCard?(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onCard(); } }:undefined}
+      className={`relative flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left ${onCard?'cursor-pointer active:scale-[.98]':''} ${owned?'bg-emerald-900/30 border-emerald-500/60':comingSoon?'bg-slate-900/60 border-white/10':'bg-slate-900 border-white/10'}`}>
+      {ribbon&&<span data-market-ribbon className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow">{ribbon}</span>}
+      <span className="shrink-0" onClick={stop}><MarketProductIcon item={item} onZoom={onZoom} disabled={disabled} previewIcon={previewIcon}/></span>
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <div data-market-name-text className="w-full text-[12px] font-black leading-tight text-white" style={{wordBreak:'keep-all',overflowWrap:'anywhere'}}>{marketNameNodes(item.name)}</div>
+        {rowNote&&<div className="text-[10px] font-black text-slate-400">{rowNote}</div>}
+        {comingSoon?<div data-market-coming-soon-label className="max-w-full rounded-lg bg-slate-800/60 px-1.5 py-0.5 text-[10px] font-black leading-tight text-slate-400" style={{wordBreak:'keep-all',overflowWrap:'anywhere'}}>{marketLabelNodes(comingSoonLabel)}</div>
+          :owned?<div className="whitespace-nowrap rounded-full bg-emerald-950/50 px-2 py-0.5 text-[10px] font-black text-emerald-400">所持済み</div>
+          :<button onClick={(e)=>{ stop(e); onBuy&&onBuy(); }} disabled={disabled||!canBuy} aria-label={`${item.name}${disabled?'（デバッグのため購入不可）':`を${priceLabel}で${usesHeroProof||usesHeroProofShard||usesBeatPoint||usesCardPoint?'交換':'購入'}`}`}
+            style={lacking?{color:'#f87171',opacity:1}:undefined}
+            className={`mh-button flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black ${lacking?'bg-slate-800':disabled||!canBuy?'bg-slate-800 text-slate-500':'bg-amber-500 text-black active:scale-95'}`}>{usesCardPoint?<><span aria-hidden="true">🃏</span><span>{item.cost.toLocaleString()}</span></>:usesBeatPoint?<><span aria-hidden="true">🎟️</span><span>{item.cost.toLocaleString()}</span></>:usesHeroProofShard?<><span aria-hidden="true">🎖️</span><span className="text-[10px]">証片 ×{item.cost.toLocaleString()}</span></>:usesHeroProof?<><span aria-hidden="true">🏅</span><span className="text-[10px]">勇者の証 ×{item.cost.toLocaleString()}</span></>:usesPsyche?<><span aria-hidden="true">🌈</span><span>{item.cost.toLocaleString()}</span></>:<>{usesGold?<Gem size={11} className="shrink-0"/>:<Coins size={11} className="shrink-0"/>}<span>{item.cost.toLocaleString()}</span></>}</button>}
+      </div>
+    </div>;
+  }
   return <div data-market-card {...(dataAttrs||{})} className={`relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned?'bg-emerald-900/30 border-emerald-500/60':comingSoon?'bg-slate-900/60 border-white/10':'bg-slate-900 border-white/10'}`}>
     {ribbon&&<span data-market-ribbon className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow">{ribbon}</span>}
     <MarketProductIcon item={item} onZoom={onZoom} disabled={disabled} previewIcon={previewIcon}/>
@@ -46459,7 +46480,7 @@ function BreederMarketScreen({
     {detailItem?.desc&&<MarketDetailChip label={`${detailItem.name}の効果を見る`} onClick={()=>onOpenItemDetail(extraDetail?{...detailItem,...extraDetail}:detailItem)}/>}
   </>;
 
-  const renderMarketItem=(item,{showBase=true,showHeroProofExchange=false}={})=>{
+  const renderMarketItem=(item,{showBase=true,showHeroProofExchange=false,row=false}={})=>{
     const comingSoon = item.available === false;
     const owned = !comingSoon && isItemOwned(item);
     // 買える条件つきのフレーム(2026-10-03)。条件を達成するまでは札を出して買えない。詳細で条件と進み具合が読める
@@ -46475,9 +46496,15 @@ function BreederMarketScreen({
     const isSoulRankRespec=item.id===SOUL_RANK_RESPEC_ITEM_ID;
     const exchangeItem=isSoulRankRespec?{...item,currency:'heroProof',cost:1}:null;
     // 着替えは middle の「詳細」から詳細窓を開ける(2026-11-20 社長。詳細窓に全身絵プレビューが出る。所持済み・近日追加でも同じ)
+    // 横長の札(ダイヤショップ・r1119-155 案B)は、中段の「詳細」の代わりに札そのものを押して同じ窓を開く
+    const rowCard = !row ? null
+      : item.groupMembers||item.type==='icon'||item.giftOnly||(item.type==='item'&&item.desc)||item.type==='costume' ? ()=>onOpenItemDetail(item)
+      : item.type==='frame'&&frameCondition ? ()=>onOpenItemDetail({...item,frameCondition})
+      : (detailMon||detailTeaching) ? ()=>(detailMon?.draft&&onOpenUpcomingDetail?onOpenUpcomingDetail(item):onOpenDetail(item,detailMon,detailTeaching))
+      : null;
     return (
       <React.Fragment key={item.id}>
-        {showBase&&<MarketProductCard previewIcon={previewIcon} ribbon={item.perk?'🛍 助手のおすすめ 1割引き':marketPartnerRibbon(item.type==='assist'?item.id:null)}
+        {showBase&&<MarketProductCard row={row} onCard={rowCard} rowNote={row&&item.type==='item'?`所持 ${ownedItems[item.id]||0}`:null} previewIcon={previewIcon} ribbon={item.perk?'🛍 助手のおすすめ 1割引き':marketPartnerRibbon(item.type==='assist'?item.id:null)}
           item={item} owned={owned} comingSoon={comingSoon||frameLocked||giftLocked} comingSoonLabel={giftLocked?String(item.giftHow||'プレゼントで届きます').split(/(?<=を)/):item.type==='costume'&&comingSoon?marketCostumeSoonLabel(item):frameLocked?(profileFrameConditionShort(profileFrameById(item.id),'breederPoint')||'条件を達成すると買えます'):undefined} canBuy={canBuy}
           onZoom={()=>onZoomIcon(item)}
           onBuy={()=>openSheet({ item, stackable:item.type==='item'&&!item.perk, confirm:(count)=>onBuy(item,count),
@@ -46570,7 +46597,11 @@ function BreederMarketScreen({
         <ScreenTabs value={activeDiamondTab} onChange={onSelectTab}
           items={diamondTabs.map(tab=>({id:tab.key,label:tab.label,color:'#0891b2'}))}/>
         <div className={SCREEN_LIST_CLASS}>
-          {diamondItems.length===0?<ScreenEmpty emoji="🛒" lines={['まだ商品がありません']}/>:<div className={MARKET_GRID_CLASS}>{diamondItems.map(item=>renderMarketItem(item))}</div>}
+          {/* ダイヤショップは横長の札を2列(r1119-155 案B)。札を押すと詳しく見られ、値段のボタンで買う */}
+          {diamondItems.length===0?<ScreenEmpty emoji="🛒" lines={['まだ商品がありません']}/>:<>
+            <div data-market-row-hint className="mb-2 rounded-xl border border-cyan-400/30 bg-cyan-950/40 px-3 py-1.5 text-[11px] font-black text-slate-200">品を押すと詳しく見られます。ダイヤが足りない品は値段が赤</div>
+            <div data-market-row-grid className="grid grid-cols-2 gap-2 pb-4 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1">{diamondItems.map(item=>renderMarketItem(item,{row:true}))}</div>
+          </>}
         </div>
       </>}
 
@@ -74841,7 +74872,7 @@ const xmasNovelClockTick = (tock) => {
 // 見た目: 暗めの紺と雪・金の細い縁・明朝寄りの見出し。縦・横・タブレットで、立ち絵と文の箱の置き方を変える。動きは prefers-reduced-motion で止める
 
 // 紙の字体(手書き風・丸い字)の版。tools/novel/xmas-novel-paper-fonts.js が書き換える(台帳 r1126-115 追記10③)
-const XMAS_NOVEL_PAPER_FONT_V = 'f9532c42a9';
+const XMAS_NOVEL_PAPER_FONT_V = '5ae2820a27';
 const XMAS_NOVEL_CSS = `
 /* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
@@ -74891,12 +74922,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-se-note { display: block; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #a9b6da; line-height: 1.55; }
 .mh-nv-text.band { text-align: left; color: #c9d3ee; font-style: normal; }
 .mh-nv-text.band.letter { color: #ff8a8a; }
-/* 予告の手紙(帯の頭の「(手紙)」・r1126-058): 紙に赤い字。にじみながら、ゆっくり浮かぶ */
-.mh-nv-letter { position: absolute; left: 50%; top: var(--nv-art-top, 18%); max-height: calc(100% - var(--nv-art-top, 18%) - var(--nv-art-bottom, 0px)); overflow-y: auto; width: min(80vw, 420px); padding: 24px 22px; z-index: 4; border-radius: 3px;
-  background: radial-gradient(120% 90% at 50% 40%, #f4ecd8 0%, #e7d8b4 70%, #cdb88c 100%); box-shadow: 0 14px 34px rgba(0,0,0,.65);
-  color: #a3080e; font-weight: 900; font-size: clamp(17px, 4.6vw, 22px); line-height: 1.9; letter-spacing: .08em; white-space: pre-line;
-  text-shadow: 0 0 1px rgba(140,0,0,.7), 0 1px 7px rgba(170,0,0,.45); transform: translateX(-50%) rotate(-1.5deg); animation: mhNvLetterIn 2.4s ease both; }
-@keyframes mhNvLetterIn { 0% { opacity: 0; filter: blur(7px); transform: translate(-50%, 14px) rotate(-3deg); } 55% { opacity: 1; filter: blur(1.5px); } 100% { opacity: 1; filter: none; transform: translateX(-50%) rotate(-1.5deg); } }
+/* 予告の手紙(帯の頭の「(手紙)」・r1126-058): 紙に赤い字。にじみながら、ゆっくり浮かぶ。置き場は紙と同じ「絵の場所」の真ん中(.mh-nv-paper-area) */
+.mh-nv-letter { position: relative; width: min(100%, 440px); padding: 1.4em 1.3em; border-radius: 2px;
+  background: radial-gradient(120% 90% at 50% 40%, #e9dfc6 0%, #d6c59c 70%, #b49b6c 100%);
+  box-shadow: inset 0 0 40px rgba(60,30,10,.35), 0 18px 40px rgba(0,0,0,.75);
+  color: #8e060c; font-weight: 900; font-size: var(--pp-fs, 20px); line-height: 1.9; letter-spacing: .08em; white-space: pre-line; text-align: center;
+  text-shadow: 0 0 1px rgba(140,0,0,.7), 0 1px 7px rgba(170,0,0,.45); transform: rotate(-1.5deg); animation: mhNvLetterIn 2.4s ease both; }
+.mh-nv-letter::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40% 26% at 82% 88%, rgba(110,8,14,.22), transparent 70%), radial-gradient(30% 20% at 12% 14%, rgba(70,40,15,.25), transparent 70%); }
+@keyframes mhNvLetterIn { 0% { opacity: 0; filter: blur(7px); transform: translateY(14px) rotate(-3deg); } 55% { opacity: 1; filter: blur(1.5px); } 100% { opacity: 1; filter: none; transform: rotate(-1.5deg); } }
 .mh-nv-note { margin-top: 2px; font-size: 11px; color: #9fb0d8; }
 .mh-nv-next { position: absolute; right: 14px; bottom: 8px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #e8c46a; animation: mh-nv-bob 1s ease-in-out infinite; }
 @keyframes mh-nv-bob { 50% { transform: translateY(4px); } }
@@ -75399,18 +75432,40 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 
 /* ---- 書かれた物を読む場面(台帳 r1126-115 追記10③): 紙が開いて手前に寄り、紙の上に字が書かれていく ----
    台本の〔紙:招待状〕〔紙:手紙〕など。物で紙と字体を替える(手書き風 / 丸い字 / 活字)。字は文字の窓の字送りに合わせて書かれる */
-.mh-nv-paper { position: absolute; left: 50%; top: var(--nv-art-top, 13%); max-height: calc(100% - var(--nv-art-top, 13%) - var(--nv-art-bottom, 0px)); overflow-y: auto; -webkit-overflow-scrolling: touch; width: min(84vw, 430px); z-index: 4; pointer-events: none; perspective: 900px;
-  --pp-rot: -1.2deg; transform: translateX(-50%) rotate(var(--pp-rot)); animation: mh-nv-paper-in .78s cubic-bezier(.18,.85,.25,1) both; }
-.mh-nv-paper .sheet { position: relative; padding: 22px 22px 20px; border-radius: 2px; transform-origin: 50% 0%; animation: mh-nv-paper-open .78s cubic-bezier(.2,.8,.3,1) both;
-  box-shadow: 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.35); font-size: clamp(16px, 4.3vw, 20px); line-height: 1.9; white-space: pre-line; text-align: left; }
-.mh-nv-paper .sheet::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.18)); animation: mh-nv-paper-crease .9s ease-out both; }
-.mh-nv-paper .ln { display: block; min-height: 1.9em; }
+.mh-nv-paper-area { position: absolute; left: 0; right: 0; top: 64px; height: 40%; z-index: 4; pointer-events: none; display: flex; align-items: center; justify-content: center;
+  padding: 0 16px; box-sizing: border-box; perspective: 1000px; }
+.mh-nv-paper-area:not([data-placed]) { visibility: hidden; }
+/* 横・背の低い画面: 紙を横に広げ、行の間と余白を少しつめる(字を小さくしすぎない) */
+.mh-nv-paper-area[data-short] .sheet { line-height: 1.65; padding-top: .9em; padding-bottom: .9em; }
+.mh-nv-paper-area[data-short] .ln { min-height: 1.65em; }
+.mh-nv-paper-area[data-short] .mh-nv-paper[data-kind='invite'] .sheet, .mh-nv-paper-area[data-short] .mh-nv-paper[data-kind='invite-black'] .sheet { padding-bottom: 2.1em; }
+/* 紙のうしろだけ、場を少し暗く沈める(紙に目が行くように・暗い雰囲気 r1126-093 追記1) */
+.mh-nv-paper-dim { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(80% 60% at 50% 42%, rgba(0,0,0,.5), rgba(0,0,0,.18) 70%, rgba(0,0,0,0)); animation: mh-nv-paper-dim .6s ease-out both; }
+.mh-nv-paper-dim.out { animation: mh-nv-paper-dim .45s ease-in reverse both; }
+@keyframes mh-nv-paper-dim { from { opacity: 0; } to { opacity: 1; } }
+.mh-nv-paper { position: relative; width: min(100%, calc(var(--pp-max, 460px) * var(--pp-wk, 1))); --pp-rot: -1.2deg; transform: rotate(var(--pp-rot));
+  animation: mh-nv-paper-in .8s cubic-bezier(.18,.85,.25,1) both; filter: drop-shadow(0 18px 26px rgba(0,0,0,.75)) drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.mh-nv-paper.out { animation: mh-nv-paper-out .42s cubic-bezier(.5,0,.75,.4) both; }
+.mh-nv-paper .sheet { position: relative; padding: 1.25em 1.35em 1.15em; border-radius: 2px; transform-origin: 50% 0%; animation: mh-nv-paper-open .8s cubic-bezier(.2,.8,.3,1) both;
+  font-size: var(--pp-fs, 19px); line-height: 1.85; white-space: pre-line; text-align: left; overflow-wrap: anywhere; }
+/* 紙の古び(ふちの焼け・しみ)と、開いた直後の折り目の影 */
+.mh-nv-paper .sheet::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(120% 100% at 50% 50%, transparent 58%, rgba(70,40,12,.28) 100%), radial-gradient(18% 12% at 86% 82%, rgba(90,55,20,.18), transparent 70%), radial-gradient(14% 10% at 10% 18%, rgba(90,55,20,.14), transparent 70%); }
+.mh-nv-paper .sheet::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, rgba(0,0,0,.16)); animation: mh-nv-paper-crease 1s ease-out both; }
+.mh-nv-paper .ln { position: relative; display: block; min-height: 1.85em; }
 .mh-nv-paper .head { display: block; font-size: .7em; letter-spacing: .14em; opacity: .7; margin-bottom: .3em; }
-@keyframes mh-nv-paper-in { 0% { opacity: 0; transform: translate(-50%, 46px) scale(.8) rotate(calc(var(--pp-rot) * 3)); filter: brightness(.35); } 55% { opacity: 1; filter: brightness(.85); } 100% { opacity: 1; transform: translateX(-50%) rotate(var(--pp-rot)); filter: none; } }
-@keyframes mh-nv-paper-open { 0% { transform: rotateX(78deg); } 100% { transform: none; } }
+/* 結びの名前(「——」から): 右へ寄せて、少し大きく */
+.mh-nv-paper .ln.sign { text-align: right; margin-top: .35em; font-size: 1.04em; letter-spacing: .06em; }
+/* 字の無い(読めない)頁: 薄い走り書きの線だけ */
+.mh-nv-paper .ln.scrib::before { content: ''; position: absolute; left: 0; top: 50%; width: var(--sw, 80%); height: .2em; border-radius: .2em; background: currentColor; opacity: .2;
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 .5em, transparent .5em .62em, #000 .62em 1.3em, transparent 1.3em 1.5em); mask-image: repeating-linear-gradient(90deg, #000 0 .5em, transparent .5em .62em, #000 .62em 1.3em, transparent 1.3em 1.5em); }
+.mh-nv-paper .ln.scrib.cross::after { content: ''; position: absolute; left: -.2em; top: 50%; width: calc(var(--sw, 80%) + .4em); height: 1.5px; background: currentColor; opacity: .55; transform: rotate(-1.2deg); }
+@keyframes mh-nv-paper-in { 0% { opacity: 0; transform: translateY(36px) scale(.86) rotate(calc(var(--pp-rot) * 3)); } 50% { opacity: 1; } 100% { opacity: 1; transform: rotate(var(--pp-rot)); } }
+@keyframes mh-nv-paper-out { 0% { opacity: 1; transform: rotate(var(--pp-rot)); } 100% { opacity: 0; transform: translateY(28px) scale(.92) rotate(calc(var(--pp-rot) * 2.5)); } }
+@keyframes mh-nv-paper-open { 0% { transform: rotateX(72deg); filter: brightness(.35); } 60% { filter: brightness(.85); } 100% { transform: none; filter: none; } }
 @keyframes mh-nv-paper-crease { 0% { opacity: 1; background-color: rgba(0,0,0,.35); } 100% { opacity: .55; background-color: rgba(0,0,0,0); } }
 .mh-nv-paper.fast, .mh-nv-paper.fast .sheet, .mh-nv-paper.fast .sheet::after { animation-duration: .32s; }
-.mh-nv-paper.still, .mh-nv-paper.still .sheet, .mh-nv-paper.still .sheet::after, .mh-nv-paper.still .mh-nv-ink { animation: none !important; }
+.mh-nv-paper.still, .mh-nv-paper.still .sheet, .mh-nv-paper.still .sheet::after, .mh-nv-paper.still .mh-nv-ink, .mh-nv-paper-dim.still { animation: none !important; }
 .mh-nv-paper .mh-nv-ink { animation-name: mh-nv-ink-paper; animation-duration: .5s; }
 @keyframes mh-nv-ink-paper { 0% { opacity: 0; text-shadow: 0 0 .35em currentColor; } 100% { opacity: 1; } }
 /* 字体: 手書き風 / 丸い字 / 活字 */
@@ -75419,36 +75474,80 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-paper .sheet.hand { font-family: 'MH Paper Hand', 'Klee', 'Klee One', 'YuKyokasho', 'Yu Kyokasho', 'UD Digi Kyokasho NK-R', 'UD Digi Kyokasho N-R', 'Zen Kurenaido', 'Hiragino Mincho ProN', serif; font-weight: 600; }
 .mh-nv-paper .sheet.round { font-family: 'MH Paper Round', 'Hiragino Maru Gothic ProN', 'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Rounded Mplus 1c', 'BIZ UDGothic', 'Yu Gothic', sans-serif; font-weight: 700; }
 .mh-nv-paper .sheet.print { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; font-weight: 700; letter-spacing: .06em; }
-/* 紙: 招待状(生成りの厚紙・金の二重線) */
-.mh-nv-paper[data-kind='invite'] .sheet { background: radial-gradient(120% 90% at 50% 35%, #f3ead3 0%, #e2d2ad 75%, #c9b083 100%); color: #3b2a14; text-align: center; box-shadow: inset 0 0 0 6px rgba(0,0,0,0), inset 0 0 0 7px rgba(150,112,40,.8), inset 0 0 0 10px rgba(0,0,0,0), inset 0 0 0 11px rgba(150,112,40,.55), 0 18px 40px rgba(0,0,0,.7); padding: 28px 26px; }
-.mh-nv-paper[data-kind='invite-black'] .sheet { background: radial-gradient(120% 90% at 50% 35%, #1c1714 0%, #0b0908 80%); color: #e6dcc4; text-align: center; box-shadow: inset 0 0 0 7px rgba(150,112,40,.6), inset 0 0 0 10px rgba(0,0,0,0), inset 0 0 0 11px rgba(109,11,18,.85), 0 18px 40px rgba(0,0,0,.8); padding: 28px 26px; text-shadow: 0 0 6px rgba(163,22,31,.35); }
-/* 手紙(便箋の罫線・青みの墨) */
-.mh-nv-paper[data-kind='letter'] .sheet { background: repeating-linear-gradient(180deg, transparent 0 calc(1.9em - 1px), rgba(70,90,130,.32) calc(1.9em - 1px) 1.9em), linear-gradient(180deg, #f1e8d4, #e3d5b6); background-position: 0 22px; color: #1f2740; padding-left: 26px; }
-/* メモ(破いた紙切れ・折り目) */
-.mh-nv-paper[data-kind='memo'] { --pp-rot: 2.2deg; width: min(72vw, 340px); }
-.mh-nv-paper[data-kind='memo'] .sheet { background: linear-gradient(90deg, rgba(0,0,0,0) 49.6%, rgba(0,0,0,.12) 50%, rgba(0,0,0,0) 50.4%), linear-gradient(180deg, #e9dfc6, #d6c69f); color: #2a1d12;
-  clip-path: polygon(0 3%, 6% 0, 18% 2%, 31% 0, 46% 3%, 60% 0, 74% 2%, 88% 0, 100% 3%, 100% 96%, 92% 100%, 79% 97%, 65% 100%, 50% 97%, 36% 100%, 22% 97%, 9% 100%, 0 97%); }
+/* 紙: 招待状(上等な厚い便箋。ふちを手で切った耳・金の二重線・雪の封蝋) */
+.mh-nv-paper[data-kind='invite'] { --pp-rot: -.8deg; }
+.mh-nv-paper[data-kind='invite'] .sheet { background: radial-gradient(120% 90% at 50% 30%, #efe5cb 0%, #dccaa0 72%, #bfa576 100%); color: #3a2812; text-align: center; padding: 1.7em 1.6em 2.3em; letter-spacing: .05em;
+  box-shadow: inset 0 0 0 .45em rgba(0,0,0,0), inset 0 0 0 calc(.45em + 1px) rgba(146,108,40,.85), inset 0 0 0 .7em rgba(0,0,0,0), inset 0 0 0 calc(.7em + 1px) rgba(146,108,40,.5);
+  clip-path: polygon(0 1%, 4% 0, 9% .6%, 15% 0, 22% .7%, 30% 0, 38% .5%, 46% 0, 54% .6%, 62% 0, 70% .5%, 78% 0, 86% .7%, 93% 0, 100% .8%, 99.4% 10%, 100% 22%, 99.5% 35%, 100% 50%, 99.4% 64%, 100% 78%, 99.5% 90%, 100% 99%, 94% 100%, 86% 99.4%, 77% 100%, 68% 99.5%, 58% 100%, 48% 99.4%, 38% 100%, 28% 99.5%, 18% 100%, 9% 99.4%, 0 100%, .5% 88%, 0 75%, .6% 62%, 0 48%, .5% 34%, 0 20%, .6% 9%); }
+.mh-nv-paper[data-kind='invite'] .ln:first-child::before { content: 'ご 招 待'; display: block; font-size: .62em; letter-spacing: .5em; color: rgba(146,108,40,.95); margin-bottom: .5em; font-style: italic; }
+.mh-nv-paper[data-kind='invite'] .seal, .mh-nv-paper[data-kind='invite-black'] .seal { position: absolute; left: 50%; bottom: .55em; width: 2.1em; height: 2.1em; margin-left: -1.05em; border-radius: 47% 53% 50% 50%;
+  background: radial-gradient(circle at 38% 34%, #b8343a, #7a0f16 62%, #4a070c); box-shadow: 0 1px 2px rgba(0,0,0,.5), inset 0 0 0 .22em rgba(0,0,0,.18); display: grid; place-items: center; }
+.mh-nv-paper[data-kind='invite'] .seal::before, .mh-nv-paper[data-kind='invite-black'] .seal::before { content: ''; width: 1.1em; height: 1.1em; opacity: .55;
+  background: conic-gradient(from 0deg, transparent 0 13deg, #f3d6b0 13deg 17deg, transparent 17deg 43deg, #f3d6b0 43deg 47deg, transparent 47deg 73deg, #f3d6b0 73deg 77deg, transparent 77deg 103deg, #f3d6b0 103deg 107deg, transparent 107deg 133deg, #f3d6b0 133deg 137deg, transparent 137deg 163deg, #f3d6b0 163deg 167deg, transparent 167deg 193deg, #f3d6b0 193deg 197deg, transparent 197deg 223deg, #f3d6b0 223deg 227deg, transparent 227deg 253deg, #f3d6b0 253deg 257deg, transparent 257deg 283deg, #f3d6b0 283deg 287deg, transparent 287deg 313deg, #f3d6b0 313deg 317deg, transparent 317deg 343deg, #f3d6b0 343deg 347deg, transparent 347deg);
+  -webkit-mask-image: radial-gradient(circle, #000 64%, transparent 66%); mask-image: radial-gradient(circle, #000 64%, transparent 66%); }
+/* 黒い招待状(黒い厚紙・金と暗い赤の縁・黒い封蝋) */
+.mh-nv-paper[data-kind='invite-black'] .sheet { background: radial-gradient(120% 90% at 50% 35%, #1c1714 0%, #0b0908 80%); color: #e2d6bc; text-align: center; padding: 1.7em 1.6em 2.3em; letter-spacing: .06em;
+  box-shadow: inset 0 0 0 .45em rgba(0,0,0,0), inset 0 0 0 calc(.45em + 1px) rgba(150,112,40,.6), inset 0 0 0 .7em rgba(0,0,0,0), inset 0 0 0 calc(.7em + 1px) rgba(109,11,18,.85); text-shadow: 0 0 6px rgba(163,22,31,.35); }
+.mh-nv-paper[data-kind='invite-black'] .sheet::before { background: radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.6) 100%); }
+.mh-nv-paper[data-kind='invite-black'] .seal { background: radial-gradient(circle at 38% 34%, #3a1416, #140405 62%, #050101); box-shadow: 0 0 10px rgba(109,11,18,.6), inset 0 0 0 .22em rgba(163,22,31,.35); }
+/* 手紙(便箋の罫線・青みの墨・左の余白) */
+.mh-nv-paper[data-kind='letter'] .sheet { background: repeating-linear-gradient(180deg, transparent 0 calc(1.85em - 1px), rgba(70,90,130,.3) calc(1.85em - 1px) 1.85em), linear-gradient(180deg, #ece2cb, #dccdab); background-position: 0 1.25em, 0 0; color: #1f2740; padding-left: 1.6em; }
+/* 紙切れ・書き置き(上の縁を手で破った紙。折りたたんだ跡が十字に残る) */
+.mh-nv-paper[data-kind='memo'] .sheet { padding-top: 1.6em;
+  background: linear-gradient(90deg, rgba(0,0,0,0) calc(50% - 1px), rgba(60,40,20,.16) 50%, rgba(255,255,255,.18) calc(50% + 1px), rgba(0,0,0,0) calc(50% + 2px)),
+    linear-gradient(180deg, rgba(0,0,0,0) calc(50% - 1px), rgba(60,40,20,.14) 50%, rgba(255,255,255,.16) calc(50% + 1px), rgba(0,0,0,0) calc(50% + 2px)),
+    linear-gradient(170deg, #e6dbc0, #d2c198); color: #2a1d12;
+  clip-path: polygon(0 4.5%, 3% 2.2%, 6% 4%, 9% 1%, 12% 3.4%, 15% 1.6%, 19% 4.2%, 22% .6%, 26% 3%, 29% 1.4%, 33% 3.8%, 36% .4%, 40% 2.6%, 44% 1%, 47% 4%, 51% 1.6%, 54% 3.2%, 58% .2%, 61% 2.8%, 65% 1.2%, 68% 4.4%, 72% 1.8%, 75% 3.4%, 79% .8%, 82% 3%, 86% 1.4%, 89% 4%, 93% 1.2%, 96% 3.2%, 100% 1.8%, 100% 100%, 0 100%); }
+.mh-nv-paper[data-kind='memo'] .sheet::before { background: radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(70,40,12,.32) 100%), linear-gradient(180deg, rgba(255,250,235,.35), transparent 1.2em); }
 /* カード(白い封筒のカード・丸い字) / 黒いカード(黒地に骨の色の活字・赤い縁) */
-.mh-nv-paper[data-kind='card'] { width: min(76vw, 360px); }
-.mh-nv-paper[data-kind='card'] .sheet { background: #f4f0e6; color: #2b2a34; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), 0 18px 40px rgba(0,0,0,.7); }
-.mh-nv-paper[data-kind='card'] .sheet, .mh-nv-paper[data-kind='card-black'] .sheet { animation-name: mh-nv-paper-flip; }
-.mh-nv-paper[data-kind='card-black'] { --pp-rot: -2deg; width: min(76vw, 360px); }
-.mh-nv-paper[data-kind='card-black'] .sheet { background: linear-gradient(160deg, #15110f, #050404); color: #ddd3bd; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(163,22,31,.75), 0 0 22px rgba(109,11,18,.45), 0 18px 40px rgba(0,0,0,.85); text-shadow: 0 0 1px rgba(163,22,31,.8), 0 0 8px rgba(109,11,18,.6); }
-@keyframes mh-nv-paper-flip { 0% { transform: rotateY(84deg); } 100% { transform: none; } }
-/* ノート(方眼と赤い余白線) / 日記(同じ紙に丸い字) */
-.mh-nv-paper[data-kind='note'] .sheet, .mh-nv-paper[data-kind='diary'] .sheet { background: linear-gradient(90deg, transparent 0 18px, rgba(163,22,31,.45) 18px 19px, transparent 19px), repeating-linear-gradient(180deg, transparent 0 calc(1.9em - 1px), rgba(60,90,120,.28) calc(1.9em - 1px) 1.9em), linear-gradient(180deg, #ece4d0, #dccfb0); background-position: 0 0, 0 22px, 0 0; color: #23263a; padding-left: 30px; }
+.mh-nv-paper[data-kind='card'] { --pp-wk: .84; }
+.mh-nv-paper[data-kind='card'] .sheet { background: #eee8da; color: #2b2a34; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), inset 0 0 0 .5em rgba(0,0,0,0), inset 0 0 0 calc(.5em + 1px) rgba(120,90,60,.3); text-align: center; }
+.mh-nv-paper[data-kind='card'] .sheet, .mh-nv-paper[data-kind='card-black'] .sheet { animation-name: mh-nv-paper-flip; transform-origin: 50% 50%; }
+.mh-nv-paper[data-kind='card-black'] { --pp-rot: -2deg; --pp-wk: .84; }
+.mh-nv-paper[data-kind='card-black'] .sheet { background: linear-gradient(160deg, #15110f, #050404); color: #ddd3bd; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(163,22,31,.75), 0 0 22px rgba(109,11,18,.45); text-shadow: 0 0 1px rgba(163,22,31,.8), 0 0 8px rgba(109,11,18,.6); text-align: center; letter-spacing: .08em; }
+.mh-nv-paper[data-kind='card-black'] .sheet::before { background: radial-gradient(120% 100% at 50% 50%, transparent 50%, rgba(0,0,0,.55) 100%); }
+@keyframes mh-nv-paper-flip { 0% { transform: rotateY(84deg); filter: brightness(.3); } 100% { transform: none; filter: none; } }
+/* ノート(罫線と赤い余白線・鉛筆) / 日記(古い帳面・丸い字) */
+.mh-nv-paper[data-kind='note'] .sheet, .mh-nv-paper[data-kind='diary'] .sheet { background: linear-gradient(90deg, transparent 0 1.1em, rgba(163,22,31,.42) 1.1em calc(1.1em + 1px), transparent calc(1.1em + 1px)), repeating-linear-gradient(180deg, transparent 0 calc(1.85em - 1px), rgba(60,90,120,.26) calc(1.85em - 1px) 1.85em), linear-gradient(180deg, #e8dfca, #d7c9a8); background-position: 0 0, 0 1.25em, 0 0; color: #23263a; padding-left: 1.7em; }
 .mh-nv-paper[data-kind='note'] .sheet { color: #2a2c3e; }
+.mh-nv-paper[data-kind='diary'] .sheet { background-color: #d9c79e; color: #3a2614; }
 /* 宿帳(縦の罫・古い墨。13行目の字はにじむ) */
-.mh-nv-paper[data-kind='ledger'] .sheet { background: repeating-linear-gradient(90deg, transparent 0 calc(33.3% - 1px), rgba(80,50,20,.35) calc(33.3% - 1px) 33.3%), repeating-linear-gradient(180deg, transparent 0 calc(1.9em - 1px), rgba(80,50,20,.3) calc(1.9em - 1px) 1.9em), linear-gradient(180deg, #e6d8b6, #cdb88a); background-position: 0 0, 0 22px, 0 0; color: #2d1a0c; }
+.mh-nv-paper[data-kind='ledger'] .sheet { background: repeating-linear-gradient(90deg, transparent 0 calc(33.3% - 1px), rgba(80,50,20,.35) calc(33.3% - 1px) 33.3%), repeating-linear-gradient(180deg, transparent 0 calc(1.85em - 1px), rgba(80,50,20,.3) calc(1.85em - 1px) 1.85em), linear-gradient(180deg, #e0d0aa, #c6af80); background-position: 0 0, 0 1.25em, 0 0; color: #2d1a0c; }
 .mh-nv-paper[data-kind='ledger'] .sheet .ln:not(.head) { text-shadow: 0 0 2px rgba(45,26,12,.55), 0 0 7px rgba(60,30,20,.35); }
-/* 本の頁(白紙に字が浮かぶ) */
-.mh-nv-paper[data-kind='page'] .sheet { background: radial-gradient(110% 90% at 50% 45%, #efe6cf 0%, #d9c9a2 85%, #b99d6c 100%); color: #3a2a18; text-align: center; padding: 30px 26px; }
+/* 本の頁(白紙に字が浮かぶ・のどの影) */
+.mh-nv-paper[data-kind='page'] .sheet { background: linear-gradient(90deg, rgba(0,0,0,.22), rgba(0,0,0,0) 9%, rgba(0,0,0,0) 92%, rgba(0,0,0,.1)), radial-gradient(110% 90% at 50% 45%, #ebe1c8 0%, #d6c59c 85%, #b69a69 100%); color: #3a2a18; text-align: center; padding: 1.8em 1.6em; letter-spacing: .06em; }
 .mh-nv-paper[data-kind='page'] .mh-nv-ink { animation-duration: .9s; }
 /* 彫り文字(古い板。字は彫った溝) */
 .mh-nv-paper[data-kind='carve'] { --pp-rot: 0deg; }
-.mh-nv-paper[data-kind='carve'] .sheet { background: repeating-linear-gradient(92deg, rgba(0,0,0,.12) 0 3px, rgba(0,0,0,0) 3px 11px), linear-gradient(180deg, #4a3220, #2a1b10); color: #1a0f07; text-align: center; padding: 26px; border-radius: 4px;
+.mh-nv-paper[data-kind='carve'] .sheet { background: repeating-linear-gradient(92deg, rgba(0,0,0,.12) 0 3px, rgba(0,0,0,0) 3px 11px), linear-gradient(180deg, #4a3220, #2a1b10); color: #1a0f07; text-align: center; padding: 1.5em; border-radius: 4px;
   text-shadow: 0 1px 0 rgba(255,220,170,.28), 0 -1px 0 rgba(0,0,0,.6); animation-name: mh-nv-paper-light; }
 @keyframes mh-nv-paper-light { 0% { filter: brightness(.1); } 100% { filter: none; } }
+/* ---- 書き手の字(data-hand)。紙の種類はそのまま、墨の色・太さ・傾き・字の間で書いた人を見せる ---- */
+/* イチーカ: 整った活字のような字・セピアの墨 */
+.mh-nv-paper[data-hand='ichika'] .sheet { color: #3d2a10; }
+/* 黒いサンタ: 骨の色の字が、赤くにじむ */
+.mh-nv-paper[data-hand='santa'] .sheet { letter-spacing: .1em; }
+/* きき: 鉛筆。黒鉛の灰色で、少しかすれる */
+.mh-nv-paper[data-hand='kiki'] .sheet { color: #3b3e49; text-shadow: 0 0 .5px rgba(40,42,52,.9), .5px .5px 0 rgba(60,62,72,.25); }
+/* きゅうこ: 細いペンの黒に近い青。少し右上がり */
+.mh-nv-paper[data-hand='kyuko'] .sheet { color: #18223e; letter-spacing: .04em; }
+.mh-nv-paper[data-hand='kyuko'] .ln { transform: rotate(-.8deg); transform-origin: 0 50%; }
+/* もちまる: 丸い字・茶色の墨 */
+.mh-nv-paper[data-hand='mochimaru'] .sheet { color: #4a2a12; }
+/* 白瀬: 書きかけの手紙。墨が震えて、ところどころにじむ */
+.mh-nv-paper[data-hand='shirase'] .sheet { color: #1c2440; text-shadow: .4px 0 0 rgba(28,36,64,.45), -.4px .3px 0 rgba(28,36,64,.3), 0 0 3px rgba(28,36,64,.25); }
+/* カノン・母: やわらかい、うすい茶の墨 */
+.mh-nv-paper[data-hand='kanon'] .sheet, .mh-nv-paper[data-hand='mother'] .sheet { color: #4b3320; letter-spacing: .05em; }
+.mh-nv-paper[data-hand='thin'] .sheet { color: #4b3a2a; letter-spacing: .1em; }
+/* 名の無い紙(楽譜を返す): 定規で引いたような角ばった字。誰の字か分からない */
+.mh-nv-paper[data-hand='anon'] .sheet { color: #26262b; letter-spacing: .22em; text-align: center; }
+/* イッサ博士: 走り書き(大きく傾く) / びっしり小さい数 */
+.mh-nv-paper[data-hand='issa'] { --pp-rot: 4deg; }
+.mh-nv-paper[data-hand='issa'] .ln { transform: rotate(-2.5deg) skewX(-6deg); transform-origin: 0 50%; }
+.mh-nv-paper[data-hand='tiny'] .sheet { font-size: calc(var(--pp-fs, 19px) * .72); letter-spacing: -.02em; }
+.mh-nv-paper[data-hand='mystery'] .sheet { color: #20202a; letter-spacing: .12em; text-align: center; }
+/* 文の枠: 紙の中身は紙に出し、枠には地の文だけ。地の文が無い行は紙の名前を小さく */
+.mh-nv-paper-cap { display: block; text-align: center; font-size: 13px; letter-spacing: .4em; padding-left: .4em; color: var(--hr-bone2, #a59c87); opacity: .9; }
 /* 新聞(灰色の紙・活字) */
 .mh-nv-paper[data-kind='news'] .sheet { background: linear-gradient(180deg, #dcd8cc, #c6c0b0); color: #1c1c1c; }
 /* しおりを手に入れた瞬間(r1126-115 追記12①): 古い本へ、色のリボンが上から落ちて挟まり、ふっと光る。名前はそのあとに浮かぶ */
@@ -76737,6 +76836,70 @@ const xmasNovelTextFx = (row) => {
 // ---- 書かれた物を読む場面(台帳 r1126-115 追記10③): 台本の〔紙:…〕(行の paper) ----
 //  紙に出す字: 印に書いた文(「／」で改行。宿帳は1行目を欄の名前に)か、行の『』の中。字は文字の窓の字送りに合わせて書かれる
 const XMAS_NOVEL_PAPER_FONT = { invite: 'print', 'invite-black': 'print', letter: 'hand', memo: 'hand', card: 'round', 'card-black': 'print', note: 'hand', diary: 'round', ledger: 'hand', page: 'print', carve: 'print', news: 'print' };
+//  書き手(行の k → 字の見た目)。台本の文は変えず、墨・太さ・傾きで「誰の字か」を見せる。書いた人が伏せてある紙は 'anon'(誰の字か分からない字)のまま
+//  字体を替える行(XMAS_NOVEL_PAPER_ROW_FONT)は tools/novel/xmas-novel-paper-fonts.js の ROW_FONT と同じにする
+const XMAS_NOVEL_PAPER_HAND = (() => {
+  const h = {
+    'C0-1:0-29': 'ichika', 'C1-3:1-3-9': 'santa', 'C5-3:5-3-4': 'santa', 'IF1-1:IF1-1-8': 'santa',
+    'C2-4:2-4-2b': 'anon', 'PQ-4:PQ-4-6': 'anon', 'OUT-G:OUT-G-5': 'mystery',
+    'C4-Z1:4-Z1-3': 'mochimaru', 'HJ-6:HJ-6-3': 'mochimaru', 'HJ-6:HJ-6-4': 'mochimaru', 'END-H3:H3-3': 'mochimaru',
+    'C5-4:5-4-13': 'shirase', 'IF2-4:IF2-4-4': 'kanon', 'TK-6a:TK-6a-11': 'mother', 'TK-3:TK-3-9': 'mother', 'JS-6a:JS-6a-7': 'thin',
+    'JS-6b:JS-6b-3': 'kyuko', 'GH-0-2:GH-0-2-6': 'kyuko', 'DK-1-Z:DK-1-Z-6': 'issa', 'DK-1-Y:DK-1-Y-17': 'tiny',
+  };
+  return h;
+})();
+const XMAS_NOVEL_PAPER_ROW_FONT = { 'HJ-6:HJ-6-3': 'round', 'HJ-6:HJ-6-4': 'round', 'END-H3:H3-3': 'round', 'C2-4:2-4-2b': 'print', 'PQ-4:PQ-4-6': 'print', 'OUT-G:OUT-G-5': 'print' };
+const xmasNovelPaperHand = (row) => {
+  if (!row || !row.paper) return '';
+  if (XMAS_NOVEL_PAPER_HAND[row.k]) return XMAS_NOVEL_PAPER_HAND[row.k];
+  return row.paper.k === 'note' ? 'kiki' : '';
+};
+//  紙の名前(文の枠に地の文が残らない行で、枠に小さく出す)
+const XMAS_NOVEL_PAPER_CAP = { invite: '招待状', 'invite-black': '招待状', letter: '手紙', memo: '紙切れ', card: 'カード', 'card-black': '黒いカード', note: 'ノート', diary: '帳面', ledger: '宿帳', page: '本の頁', carve: '彫り文字', news: '新聞', fxletter: '手紙' };
+//  文の枠に出す範囲: 紙に書いてある『…』のうち、文の終わりに置かれた物(後ろが 文末・。・次の『)は紙だけに出して、枠からは外す。
+//  「欄の『まだ』が」のように文の途中にある物は枠にも残す。返すのは [始め, 終わり) の並び
+const xmasNovelPaperBoxRanges = (row, text) => {
+  const s = String(text || '');
+  if (!row || !row.paper) return [[0, s.length]];
+  const cut = [];
+  for (const m of s.matchAll(/『[^』]*』/g)) {
+    const st = m.index; let en = st + m[0].length;
+    const nx = s.charAt(en);
+    if (!(nx === '' || nx === '。' || nx === '『')) continue;
+    if (s.charAt(st - 1) === 'の') continue;
+    if (nx === '。' && /[。」]$/.test(s.slice(0, st).replace(/[\s　]+$/, '')) ) en += 1;
+    cut.push([st, en]);
+  }
+  if (!cut.length) return [[0, s.length]];
+  const out = []; let at = 0;
+  for (const [st, en] of cut) { if (st > at) out.push([at, st]); at = Math.max(at, en); }
+  if (at < s.length) out.push([at, s.length]);
+  // 外した所の前に残る「——」と空白は落とす(「招待状——」→「招待状」)
+  const cutAt = new Set(cut.map(([c]) => c));
+  return out.map(([x, y]) => { let e = y; if (cutAt.has(y)) while (e > x && /[—―\s　]/.test(s.charAt(e - 1))) e -= 1; return [x, e]; }).filter(([x, y]) => y > x);
+};
+const xmasNovelPaperBox = (row, text, shown) => {
+  const s = String(text || '');
+  const rs = xmasNovelPaperBoxRanges(row, s);
+  const t = rs.map(([x, y]) => s.slice(x, y)).join('');
+  const lim = typeof shown === 'number' && Number.isFinite(shown) ? shown : Infinity;
+  const vis = lim === Infinity ? Infinity : rs.reduce((n, [x, y]) => n + Math.max(0, Math.min(y, lim) - x), 0);
+  return { t, vis };
+};
+//  紙に出す字: 印に書いた文(「／」で改行。宿帳は1行目を欄の名前に)か、行の『』の中。字は文字の窓の字送りに合わせて書かれる。
+//  『』が無い行(ノートをめくる・頁を開く等)は、地の文を紙に写さず、読めない走り書きの線だけにする(紙の上に「ききは〜」と出ていた)
+const xmasNovelPaperSign = (lines) => {
+  const out = [];
+  lines.forEach((ln) => {
+    const j = ln.t.lastIndexOf('——');
+    const tail = j > 0 ? ln.t.slice(j) : '';
+    if (!tail || tail.length > 22 || /[。！？]/.test(tail)) { out.push(ln); return; }
+    const vis = ln.vis;
+    out.push({ ...ln, t: ln.t.slice(0, j).replace(/[\s　]+$/, ''), vis: vis === Infinity ? Infinity : Math.min(vis, j) });
+    out.push({ t: tail, vis: vis === Infinity ? Infinity : Math.max(0, vis - j), sign: true });
+  });
+  return out;
+};
 const xmasNovelPaperLines = (row, text, shown, fill) => {
   const p = row && row.paper; if (!p || !p.k) return [];
   const lim = typeof shown === 'number' && shown < text.length ? Math.max(0, shown) : Infinity;
@@ -76751,20 +76914,114 @@ const xmasNovelPaperLines = (row, text, shown, fill) => {
     const at = m.index + 1;
     m[1].split('／').reduce((pos, t) => { out.push({ t, vis: lim === Infinity ? Infinity : Math.max(0, Math.min(t.length, lim - pos)) }); return pos + t.length + 1; }, at);
   }
-  if (!out.length) String(text).split('／').reduce((pos, t) => { out.push({ t, vis: lim === Infinity ? Infinity : Math.max(0, Math.min(t.length, lim - pos)) }); return pos + t.length + 1; }, 0);
-  return out;
+  if (!out.length) {
+    // 読めない頁: 行の id から決まった長さの線を 4〜5 本(名前の頁なら線で消した跡も)
+    const seed = [...String(row.k || row.id || '')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const cross = /線|消え|印/.test(String(text));
+    const n = 4 + (seed % 2);
+    return Array.from({ length: n }, (_, i) => ({ t: '', vis: 0, scrib: 48 + ((seed >> (i * 3)) % 40), cross: cross && i % 2 === 1 }));
+  }
+  return xmasNovelPaperSign(out);
 };
-const XmasNovelPaper = ({ row, text, shown, fill, fast, still }) => {
+//  置き場: 上のボタンの帯の下から、文の枠(名札のはみ出しを含む)の上までの「絵の場所」。その真ん中に置き、入らなければ字を小さくする
+const useXmasNovelPaperArea = (key) => {
+  const ref = useRef(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    let raf = 0;
+    const fit = () => {
+      raf = 0;
+      const stage = el.parentElement; if (!stage) return;
+      const s = stage.getBoundingClientRect();
+      const root = el.closest('.mh-nv') || document;
+      const bar = root.querySelector('.mh-nv-top[data-xmas-novel-readbar]') || root.querySelector('.mh-nv-top');
+      const box = root.querySelector('[data-xmas-novel-box]');
+      const bb = box && box.getBoundingClientRect().height ? box.getBoundingClientRect() : null;
+      const top = Math.round(bar ? bar.getBoundingClientRect().bottom - s.top + 10 : 64);
+      const sheet = el.querySelector('.sheet, .mh-nv-letter');
+      const base = Math.max(15, Math.min(21, Math.round(Math.min(s.width, 460) * 0.05)));
+      // 置き方の候補: ①文の枠の上(横いっぱい) ②文の枠が右に寄っているとき(横の画面)は、その左の縦長の空き。字が大きく入る方を選ぶ
+      const cands = [{ left: 0, width: s.width, top, bottom: bb ? Math.round(bb.top - s.top - 24) : Math.round(s.height - 16) }];
+      if (bb && bb.left - s.left > s.width * 0.3) cands.push({ left: 0, width: Math.round(bb.left - s.left - 4), top, bottom: Math.round(s.height - 12) });
+      const tryOne = (c) => {
+        const h = Math.max(80, c.bottom - c.top);
+        const short = h < 330 || s.width > s.height * 1.2;
+        Object.assign(el.style, { left: `${c.left}px`, right: 'auto', width: `${c.width}px`, top: `${c.top}px`, height: `${h}px` });
+        el.style.setProperty('--pp-max', `${short && c.width > s.width * 0.6 ? Math.min(760, Math.round(c.width * 0.84)) : 470}px`);
+        el.toggleAttribute('data-short', short);
+        let fs = base; el.style.setProperty('--pp-fs', `${fs}px`);
+        for (let i = 0; i < 14 && sheet && sheet.offsetHeight > h - 12 && fs > 11; i += 1) { fs -= 1; el.style.setProperty('--pp-fs', `${fs}px`); }
+        return fs;
+      };
+      let fs = tryOne(cands[0]);
+      if (cands[1]) { const fs2 = tryOne(cands[1]); if (fs2 <= fs) fs = tryOne(cands[0]); else fs = fs2; }
+      el.setAttribute('data-placed', '');
+      el.setAttribute('data-xmas-novel-paper-fs', String(fs));
+    };
+    fit();
+    const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
+    const root = el.closest('.mh-nv') || document;
+    const box = root.querySelector('[data-xmas-novel-box]');
+    const bar = root.querySelector('.mh-nv-top');
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(later) : null;
+    if (ro) { if (box) ro.observe(box); if (bar) ro.observe(bar); if (el.parentElement) ro.observe(el.parentElement); }
+    window.addEventListener('resize', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later).catch(() => {});
+    return () => { if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); window.removeEventListener('resize', later); };
+  }, [key]);
+  return ref;
+};
+const XmasNovelPaperArea = ({ k, children, out, still }) => {
+  const ref = useXmasNovelPaperArea(k);
+  return (<>
+    <div className={`mh-nv-paper-dim${out ? ' out' : ''}${still ? ' still' : ''}`} aria-hidden="true" />
+    <div ref={ref} className="mh-nv-paper-area" data-xmas-novel-paper-area={out ? 'out' : 'in'} aria-hidden="true">{children}</div>
+  </>);
+};
+const XmasNovelPaper = ({ row, text, shown, fill, fast, still, out }) => {
   const lines = xmasNovelPaperLines(row, text, shown, fill);
   if (!lines.length) return null;
   const k = row.paper.k;
+  const hand = xmasNovelPaperHand(row);
+  const font = XMAS_NOVEL_PAPER_ROW_FONT[row.k] || XMAS_NOVEL_PAPER_FONT[k] || 'hand';
   return (
-    <div className={`mh-nv-paper${fast ? ' fast' : ''}${still ? ' still' : ''}`} data-kind={k} data-xmas-novel-paper={k} aria-hidden="true">
-      <div className={`sheet ${XMAS_NOVEL_PAPER_FONT[k] || 'hand'}`}>
-        {lines.map((ln, i) => <span key={i} className={`ln${ln.head ? ' head' : ''}`}>{ln.t ? <XmasNovelWrap text={ln.t} shown={ln.vis} ink /> : null}</span>)}
+    <XmasNovelPaperArea k={`${row.k || row.id}-${out ? 'o' : 'i'}`} out={out} still={still}>
+      <div className={`mh-nv-paper${fast ? ' fast' : ''}${still ? ' still' : ''}${out ? ' out' : ''}`} data-kind={k} data-hand={hand || undefined} data-xmas-novel-paper={k}>
+        <div className={`sheet ${font}`}>
+          {lines.map((ln, i) => (
+            <span key={i} className={`ln${ln.head ? ' head' : ''}${ln.sign ? ' sign' : ''}${ln.scrib ? ' scrib' : ''}${ln.cross ? ' cross' : ''}`} style={ln.scrib ? { '--sw': `${ln.scrib}%` } : undefined}>
+              {ln.t ? <XmasNovelWrap text={ln.t} shown={ln.vis} ink={!out} /> : null}
+            </span>
+          ))}
+          {(k === 'invite' || k === 'invite-black') && <span className="seal" />}
+        </div>
       </div>
-    </div>
+    </XmasNovelPaperArea>
   );
+};
+//  紙の出し入れ: 次の行で紙が替わる・無くなるときは、前の紙を下へしまう動き(.42秒)のあいだ残す。早送り中は残さない
+const XmasNovelPaperLayer = ({ row, text, shown, fill, fast, still }) => {
+  const cur = row && row.paper ? row : null;
+  const curKey = cur ? (cur.k || cur.id) : '';
+  const prevRef = useRef(null);
+  const timer = useRef(0);
+  const [gone, setGone] = useState(null);
+  useEffect(() => {
+    const prev = prevRef.current;
+    prevRef.current = cur ? { key: curKey, row: cur, text } : null;
+    if (prev && prev.key !== curKey && !still) {
+      clearTimeout(timer.current);
+      setGone({ ...prev, n: Date.now() });
+      timer.current = setTimeout(() => setGone(null), 460);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [curKey]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (<>
+    {gone && gone.key !== curKey && <XmasNovelPaper key={`paper-out-${gone.key}-${gone.n}`} row={gone.row} text={gone.text} shown={Infinity} fill={fill} fast still={false} out />}
+    {cur && <XmasNovelPaper key={`paper-${curKey}`} row={cur} text={text} shown={shown} fill={fill} fast={fast} still={still} />}
+  </>);
 };
 const XmasNovelIcon = ({ d, size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} />
@@ -77590,8 +77847,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         {isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && <XmasNovelFallen />}
         {reveal && reveal.id === rowKey && <div key={`veil-${reveal.n}`} className={`mh-nv-veil ${reveal.stage}${reveal.fast ? ' fast' : ''}`} data-xmas-novel-veil={reveal.stage} />}
         {fx && <div key={fx.n} className={`mh-nv-fx ${fx.kind}`} />}
-        {(isBand || isLine) && row.paper && <XmasNovelPaper key={`paper-${row.id}`} row={row} text={text} shown={shown} fill={(x) => xmasNovelFill(x, playerName)} fast={fxFast(unreadRef.current)} still={skip} />}
-        {isBand && Array.isArray(row.fx) && row.fx.includes('letter') && <div key={`letter-${row.id}`} className="mh-nv-letter mh-nv-serif" data-xmas-novel-letter>{String(text).replace(/／/g, '\n')}</div>}
+        <XmasNovelPaperLayer row={(isBand || isLine) ? row : null} text={text} shown={shown} fill={(x) => xmasNovelFill(x, playerName)} fast={fxFast(unreadRef.current)} still={skip} />
+        {isBand && Array.isArray(row.fx) && row.fx.includes('letter') && <XmasNovelPaperArea key={`letter-${row.id}`} k={`letter-${row.id}`} still={skip}><div className="mh-nv-letter mh-nv-serif" data-xmas-novel-letter>{String(text).replace(/／/g, '\n')}</div></XmasNovelPaperArea>}
         {inside && <div className="mh-nv-crt" data-xmas-novel-inside />}
         {transit && <div key={transit.n} className="mh-nv-transit" data-dir={transit.dir} data-xmas-novel-transit={transit.dir} onAnimationEnd={(e) => { if (e.target === e.currentTarget) setTransit(null); }}><div className="scr" /><div className="mh-nv-noise" /><div className="mh-nv-scan" /></div>}
         {curtain && <div key={`curtain-${curtain}`} className="mh-nv-curtain" data-st={curtain} data-xmas-novel-curtain={curtain} />}
@@ -77621,7 +77878,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName))
                 : isBand && xmasNovelIsSeRow(row) ? <XmasNovelSeText text={text} shown={shown} ruby={rowRuby && rowRuby.text} />
                 : isLine ? <XmasNovelSayText text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />
-                : isBand && Array.isArray(row.fx) && row.fx.includes('letter') ? <XmasNovelWrap text={text.replace(/／/g, '　')} shown={shown} ruby={rowRuby && rowRuby.text} />
+                : isBand && Array.isArray(row.fx) && row.fx.includes('letter') ? <span className="mh-nv-paper-cap" data-xmas-novel-paper-cap>{XMAS_NOVEL_PAPER_CAP.fxletter}</span>
+                : isBand && row.paper ? (() => { const bx = xmasNovelPaperBox(row, text, shown); return bx.t ? <XmasNovelWrap text={bx.t} shown={bx.vis} ruby={rowRuby && rowRuby.text} ink={!skip} /> : <span className="mh-nv-paper-cap" data-xmas-novel-paper-cap>{XMAS_NOVEL_PAPER_CAP[row.paper.k] || ''}</span>; })()
                 : <XmasNovelWrap text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />}
             </div>
             {isLine && row.note && !typing && <div className="mh-nv-note">({row.note})</div>}
@@ -78125,7 +78383,8 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
 
 // ---- part: 79-xmas-novel-map.jsx ----
 // ---- 分岐の地図「聖夜の見取り図」(台帳 r1126-102・追記1) ----
-//  事件簿の上の段の「地図」から開く。章・分かれ道(行動の選択・推理の問い・名指し)・エンドを、台本から機械で並べる。
+//  事件簿の上の段の「地図」から開く。物語の中の時間の順に上から下へ並べ、分かれた道は分かれた章から枝で出す。章は1行の札・押すと中が開く(資料 map-easier)。
+//  章・分かれ道(行動の選択・推理の問い・名指し)・エンドを、台本から機械で並べる。
 //  読んだ所は明るく、まだの所は「？？？」で形だけ見せる(題は読むまで伏せる・r1126-094 追記3)。エンドは見た物だけ名前を出す。
 //  通った分かれ道は「↺」から、その問いの直前の状態(手がかり帳・登場人物パネル・フラグ・派)で読み直せる。
 //  状態は mh_xmas_novel_route_v1(79-xmas-novel-engine.jsx の xmasNovelRoute*)。この部品は読むだけで、保存は呼ぶ側がする
@@ -78135,26 +78394,65 @@ const XMAS_NOVEL_MAP_CSS = `
     linear-gradient(rgba(120,150,220,.07) 1px, transparent 1px) 0 0/22px 22px,
     linear-gradient(90deg, rgba(120,150,220,.07) 1px, transparent 1px) 0 0/22px 22px,
     linear-gradient(#0b1430, #101b3d 60%, #0b1430); }
-.mh-nvm-head { flex: none; padding: calc(max(10px, env(safe-area-inset-top)) + 2px) 16px 8px; background: linear-gradient(#0b1430 75%, rgba(11,20,48,0)); }
+.mh-nvm-head { flex: none; padding: calc(max(10px, env(safe-area-inset-top)) + 2px) 16px 0; background: linear-gradient(#0b1430 80%, rgba(11,20,48,0)); }
+.mh-nvm-top { display: flex; flex-direction: column; gap: 8px; }
 .mh-nvm-ttl { display: flex; align-items: center; gap: 8px; }
-.mh-nvm-ttl h2 { font-size: 19px; font-weight: 900; color: #e8c873; letter-spacing: .06em; }
-.mh-nvm-x { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; display: grid; place-items: center; font-weight: 900; }
-.mh-nvm-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
-.mh-nvm-tab { flex: 1; min-width: 0; min-height: 44px; text-align: center; padding: 6px 0; border-radius: 999px; font-size: 13px; font-weight: 900; border: 1px solid #b8913a; color: #e8c873; }
+.mh-nvm-ttl h2 { font-size: 19px; font-weight: 900; color: #e8c873; letter-spacing: .06em; white-space: nowrap; }
+.mh-nvm-x { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; display: grid; place-items: center; font-weight: 900; }
+.mh-nvm-help-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #5a6893; color: #b4c2e4; display: grid; place-items: center; font-weight: 900; font-size: 16px; }
+.mh-nvm-help-btn[aria-expanded="true"] { background: #b4c2e4; color: #0b1430; }
+.mh-nvm-row { display: flex; gap: 8px; align-items: center; }
+.mh-nvm-tab { flex: 1; min-width: 0; min-height: 44px; text-align: center; padding: 6px 4px; border-radius: 999px; font-size: 13px; font-weight: 900; border: 1px solid #b8913a; color: #e8c873; white-space: nowrap; }
 .mh-nvm-tab[data-on] { background: linear-gradient(#e8c873, #b8913a); color: #2a1a05; }
 .mh-nvm-ends { flex: none; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(200,50,60,.25); border: 1px solid rgba(232,120,120,.6); white-space: nowrap; }
+.mh-nvm-go { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #c8323c; color: #fff; font-size: 13px; font-weight: 900; box-shadow: inset 0 0 0 2px #fff, 0 0 12px rgba(255,80,80,.5); white-space: nowrap; }
 .mh-nvm-back { display: block; width: 100%; margin-top: 8px; min-height: 44px; padding: 7px 0; border-radius: 10px; font-size: 13px; font-weight: 900; color: #fff; background: rgba(200,50,60,.55); border: 1px solid #f0a0a0; }
-.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 11px; color: #b4c2e4; }
-.mh-nvm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
-.mh-nvm-it { position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 0 4px 52px; }
-.mh-nvm-it::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: linear-gradient(#e8c873, #b8913a); box-shadow: 0 0 8px rgba(232,200,115,.45); }
-.mh-nvm-it[data-dark]::before { background: repeating-linear-gradient(#2b3658 0 8px, transparent 8px 14px); box-shadow: none; }
-.mh-nvm-door { position: absolute; left: 0; width: 64px; height: 38px; border-radius: 19px 19px 4px 4px; background: linear-gradient(#6b4423, #3e2612); border: 2px solid #e8c873; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #e8c873; box-shadow: 0 0 12px rgba(232,200,115,.4); z-index: 1; }
-.mh-nvm-it[data-dark] .mh-nvm-door { background: #1a2342; border-color: #3a4670; color: #5d6a90; box-shadow: none; }
-.mh-nvm-chap { padding-left: 76px; min-height: 50px; margin-top: 6px; }
-.mh-nvm-cname { font-size: 15px; font-weight: 900; line-height: 1.3; }
-.mh-nvm-it[data-dark] .mh-nvm-cname { color: #8290b8; }
-.mh-nvm-mk { position: absolute; left: 18px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 12px; font-weight: 900; z-index: 1; }
+/* 時間の線(物語の中の時間を上から下へ)。日付の札は線の上、章の札は線の右 */
+.mh-nvm-tl { position: relative; padding-left: 22px; }
+.mh-nvm-tl::before { content: ""; position: absolute; left: 7px; top: 14px; bottom: 6px; width: 3px; border-radius: 2px; background: linear-gradient(#e8c873, #b8913a); box-shadow: 0 0 6px rgba(232,200,115,.35); }
+.mh-nvm-tl[data-past] { margin-top: 22px; }
+.mh-nvm-tl[data-past]::before { background: repeating-linear-gradient(#c9b28a 0 6px, transparent 6px 11px); box-shadow: none; }
+.mh-nvm-day { position: relative; display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 12px; font-weight: 900; color: #e8c873; letter-spacing: .04em; }
+.mh-nvm-day::before { content: ""; position: absolute; left: -21px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: #0b1430; border: 3px solid #e8c873; }
+.mh-nvm-tl[data-past] .mh-nvm-day { color: #c9b28a; } .mh-nvm-tl[data-past] .mh-nvm-day::before { border-color: #c9b28a; }
+.mh-nvm-day[data-now]::before { border-color: #fff; background: #c8323c; box-shadow: 0 0 0 2px #c8323c, 0 0 12px rgba(255,80,80,.9); }
+.mh-nvm-day em { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 3px; background: #c8323c; color: #fff; }
+.mh-nvm-day[data-small] { margin-top: 8px; font-size: 11px; color: var(--c, #7fb8e6); }
+.mh-nvm-day[data-small]::before { display: none; }
+.mh-nvm-ctm { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: 10px; font-weight: 800; color: #0b1430; background: var(--c, #e8c873); vertical-align: 2px; }
+.mh-nvm-tm { margin: 6px 0 0 -4px; font-size: 10px; font-weight: 800; color: #9fb0d8; }
+.mh-nvm-tm::before { content: "🕰 "; }
+/* 章から分かれた枝 */
+.mh-nvm-branch { display: flex; align-items: center; gap: 6px; width: calc(100% - 22px); margin: 6px 0 0 22px; min-height: 44px; padding: 4px 10px; border-radius: 10px; border: 1px dashed var(--c); color: var(--c); background: rgba(20,33,74,.45); font-size: 12px; font-weight: 900; text-align: left; position: relative; }
+.mh-nvm-branch::before { content: ""; position: absolute; left: -16px; top: -8px; width: 14px; height: 30px; border-left: 2px solid var(--c); border-bottom: 2px solid var(--c); border-bottom-left-radius: 8px; }
+.mh-nvm-brn { flex: 1; min-width: 0; }
+.mh-nvm-brin { margin-left: 22px; padding-left: 10px; border-left: 2px dashed var(--c); }
+.mh-nvm-help { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(20,33,74,.85); border: 1px solid #3a4670; }
+.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: #b4c2e4; }
+.mh-nvm-kinds { margin-top: 6px; font-size: 11px; line-height: 1.6; color: #b4c2e4; }
+.mh-nvm-kinds b { color: #e8c873; white-space: nowrap; }
+.mh-nvm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 16px calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
+.mh-nvm-lane { margin: 12px 0 2px; padding: 2px 10px; border-left: 3px solid var(--c, #b8913a); font-size: 11px; font-weight: 900; color: var(--c, #e8c873); letter-spacing: .08em; }
+/* 章・編の札(押すと中の分かれ道が開く) */
+.mh-nvm-chap { position: relative; display: flex; align-items: center; gap: 6px; min-height: 52px; margin-top: 6px; padding: 3px 8px 3px 10px; border-radius: 12px; background: rgba(20,33,74,.6); border: 1px solid #2b3658; }
+.mh-nvm-chap::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 4px; border-radius: 2px; background: var(--c, #e8c873); }
+.mh-nvm-chap[data-open] { border-color: color-mix(in srgb, var(--c, #e8c873) 55%, transparent); }
+.mh-nvm-fold { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 44px; text-align: left; color: inherit; }
+.mh-nvm-fold:disabled { cursor: default; }
+.mh-nvm-chev { flex: none; width: 12px; text-align: center; font-size: 12px; color: #9fb0d8; }
+.mh-nvm-door { flex: none; width: 52px; height: 32px; border-radius: 16px 16px 3px 3px; background: linear-gradient(#6b4423, #3e2612); border: 2px solid #e8c873; display: grid; place-items: center; font-size: 10.5px; font-weight: 900; color: #e8c873; }
+.mh-nvm-cname { min-width: 0; flex: 1; font-size: 14.5px; font-weight: 900; line-height: 1.3; }
+.mh-nvm-cnt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #9fb0d8; }
+.mh-nvm-bar { display: inline-block; width: 48px; height: 5px; border-radius: 3px; background: #2b3658; overflow: hidden; }
+.mh-nvm-bar > i { display: block; height: 100%; background: var(--c, #e8c873); }
+.mh-nvm-dots { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.mh-nvm-dots > i { width: 9px; height: 9px; border-radius: 50%; background: var(--k); box-shadow: 0 0 4px var(--k); }
+.mh-nvm-lock { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px dashed #3a4670; color: #66739a; font-size: 12.5px; font-weight: 800; }
+.mh-nvm-lock small { margin-left: auto; font-size: 10.5px; font-weight: 700; }
+/* 開いた章の中の分かれ道 */
+.mh-nvm-in { margin: 2px 0 4px 18px; padding: 2px 0 2px 12px; border-left: 2px solid #3a4670; }
+.mh-nvm-it { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 2px 0; }
+.mh-nvm-mk { flex: none; width: 26px; height: 26px; display: grid; place-items: center; font-size: 12px; font-weight: 900; }
 .mh-nvm-mk[data-k="action"] { transform: rotate(45deg) scale(.86); background: #7a1f28; border: 2px solid #f0a0a0; border-radius: 4px; }
 .mh-nvm-mk[data-k="action"] > span { transform: rotate(-45deg); }
 .mh-nvm-mk[data-k="present"] { border-radius: 50%; background: #173a2a; border: 2px solid #8fd6a8; }
@@ -78166,34 +78464,23 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-lab small { display: block; font-size: 10.5px; font-weight: 600; color: #9fb0d8; }
 .mh-nvm-it[data-dark] .mh-nvm-lab { color: #8290b8; }
 .mh-nvm-it[data-dark] .mh-nvm-lab small { color: #66739a; }
-.mh-nvm-fold { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 44px; text-align: left; color: inherit; }
-.mh-nvm-fold:disabled { cursor: default; }
-.mh-nvm-cnt { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #9fb0d8; }
-.mh-nvm-folded { display: flex; justify-content: flex-end; padding: 2px 0 6px 52px; }
-.mh-nvm-folded .mh-nvm-ends-list { max-width: 100%; }
-button.mh-nvm-orn { text-align: left; cursor: pointer; padding-right: 22px; min-height: 40px; }
-button.mh-nvm-orn::after { content: "↺"; position: absolute; right: 6px; top: 50%; margin-top: -8px; font-size: 11px; line-height: 16px; color: #ffe0e0; }
-/* 読み直しの↻: 見た目は32pxのまま、押せる範囲を44pxに広げる(総点検 AT-2611E-376) */
+/* 読み直しの↺: 見た目は32pxのまま、押せる範囲を44pxに広げる(総点検 AT-2611E-376) */
 .mh-nvm-redo::after { content: ""; position: absolute; inset: -6px; }
 .mh-nvm-redo { position: relative; flex: none; min-width: 32px; height: 32px; padding: 0 9px; border-radius: 16px; border: 1px solid #b8913a; color: #e8c873; background: rgba(232,200,115,.08); display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 900; white-space: nowrap; }
 .mh-nvm-redo b { font-size: 14px; }
-.mh-nvm-redo[data-chapter] { border-style: double; border-width: 3px; padding: 0 8px; } /* 章の頭から(総点検 AT-2611E-374) */
-.mh-nvm-kinds { margin-top: 6px; font-size: 11px; line-height: 1.6; color: #b4c2e4; }
-.mh-nvm-kinds b { color: #e8c873; white-space: nowrap; }
+.mh-nvm-redo[data-chapter] { background: rgba(232,200,115,.16); } /* 章の頭から(総点検 AT-2611E-374) */
 .mh-nvm-now { flex: none; padding: 3px 8px; font-size: 10px; font-weight: 900; color: #fff; background: #c8323c; border-radius: 3px; box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(255,80,80,.9); white-space: nowrap; }
-.mh-nvm-ends-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; max-width: 52%; }
-.mh-nvm-orn { position: relative; min-width: 96px; max-width: 150px; padding: 5px 8px 5px 24px; border-radius: 13px; font-size: 11.5px; font-weight: 800; line-height: 1.3; background: linear-gradient(135deg, #8a1c26, #4a0f15); border: 1px solid #f0a0a0; color: #ffe9e9; }
-.mh-nvm-orn::before { content: ""; position: absolute; left: 7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd2d2, #c8323c 60%, #6a1018); box-shadow: 0 0 6px rgba(255,120,120,.8); }
-.mh-nvm-orn small { display: block; font-size: 10.5px; font-weight: 600; color: #f7c2c2; }
-.mh-nvm-orn[data-good] { background: linear-gradient(135deg, #7a5a14, #3d2c08); border-color: #e8c873; }
-.mh-nvm-orn[data-good]::before { background: radial-gradient(circle at 35% 30%, #fff3c0, #e8c873 60%, #7a5a14); }
+/* 結末の札: 色は「綴じた結末」と同じ種類の色。押せる札だけ ↺ 付きで明るく */
+.mh-nvm-ends-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 6px 34px; }
+.mh-nvm-chap + .mh-nvm-ends-list, .mh-nvm-in > .mh-nvm-ends-list:first-child { padding-top: 6px; }
+.mh-nvm-orn { position: relative; max-width: 100%; padding: 5px 10px 5px 22px; border-radius: 13px; font-size: 11.5px; font-weight: 800; line-height: 1.3; text-align: left; background: linear-gradient(135deg, var(--kl, #a8333d), var(--kd, #4a0f15)); border: 1px solid var(--kl, #f0a0a0); color: #fff; }
+.mh-nvm-orn::before { content: ""; position: absolute; left: 7px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--k, #c8323c); box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 0 6px var(--k, #c8323c); }
+.mh-nvm-orn small { display: block; font-size: 10px; font-weight: 700; color: rgba(255,255,255,.82); }
+.mh-nvm-orn[data-still] { opacity: .62; }
 /* まだ見ていない札も紺に溶けないように(総点検 AT-2611E-386) */
 .mh-nvm-orn[data-unseen] { background: #1b2546; border-color: #5a6893; border-style: dashed; color: #9aa7cc; }
 .mh-nvm-orn[data-unseen]::before { background: #2a3456; box-shadow: none; }
 .mh-nvm-orn[data-unseen] small { color: #7f8cb3; }
-.mh-nvm-lane { margin: 14px 0 0; padding: 4px 10px; border-left: 3px solid #b8913a; font-size: 11px; font-weight: 900; color: #e8c873; letter-spacing: .08em; }
-.mh-nvm-lane[data-dark] { border-left-color: #3a4670; color: #5d6a90; }
-.mh-nvm-lane[data-if] { border-left-style: dashed; } /* もしもの道(真グッドのあとだけ・r1126-108 第4弾)は金の点線 */
 .mh-nvm-foot { margin-top: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid #3a4670; font-size: 11px; color: #9fb0d8; line-height: 1.6; background: rgba(20,33,74,.6); }
 .mh-nvm-sheet { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; background: rgba(5,8,20,.55); }
 .mh-nvm-panel { width: 100%; padding: 16px 16px calc(max(16px, env(safe-area-inset-bottom)) + 6px); border-radius: 18px 18px 0 0; background: linear-gradient(#18244d, #0d1634); border-top: 2px solid #e8c873; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
@@ -78203,14 +78490,25 @@ button.mh-nvm-orn::after { content: "↺"; position: absolute; right: 6px; top: 
 .mh-nvm-btn { display: block; width: 100%; margin-top: 10px; padding: 12px 0; text-align: center; border-radius: 12px; font-weight: 900; font-size: 15px; }
 .mh-nvm-btn[data-main] { background: linear-gradient(#e8c873, #b8913a); color: #2a1a05; }
 .mh-nvm-btn[data-sub] { border: 1px solid #b8913a; color: #e8c873; }
-@media (orientation: landscape) and (max-height: 500px) { .mh-nvm-body, .mh-nvm-head { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); } .mh-nvm-panel { max-width: 560px; margin: 0 auto; border-radius: 18px 18px 0 0; } }
+/* 横向き: 題・派・いまここを1行に詰めて、中身を広く見せる */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mh-nvm-body, .mh-nvm-head { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .mh-nvm-head { padding-top: calc(max(6px, env(safe-area-inset-top)) + 2px); }
+  .mh-nvm-top { flex-direction: row; align-items: center; }
+  .mh-nvm-ttl { display: contents; }
+  .mh-nvm-ttl h2 { order: 1; } .mh-nvm-ttl .mh-nvm-ends { order: 2; }
+  .mh-nvm-row { order: 3; flex: 1; min-width: 0; }
+  .mh-nvm-help-btn { order: 4; } .mh-nvm-x { order: 5; margin-left: 0; }
+  .mh-nvm-tab { flex: 0 1 140px; }
+  .mh-nvm-panel { max-width: 560px; margin: 0 auto; border-radius: 18px 18px 0 0; }
+}
 `;
 const XMAS_NOVEL_MAP_SIDES = [{ v: 1, label: 'あつ派' }, { v: 2, label: 'ソラシド派' }];
-// 地図の並び: 本筋(序章〜第7章)→ 1回目の推理のあとの2つの道 → 過去編
+// 地図の並び: 本筋(序章〜第7章)→ 1回目の推理のあとの2つの道(章の番号の順) → 過去編
 const XMAS_NOVEL_MAP_LANES = [
   { id: 'main', chapters: ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'] },
-  { id: 'late', name: '当てられなかった道', chapters: ['C10', 'C11'] },
   { id: 'true', name: '真相への道', chapters: ['C8', 'C9'] },
+  { id: 'late', name: '当てられなかった道', chapters: ['C10', 'C11'] },
 ];
 // 編の名前(台本の arcs/*.md の見出し)。入口の場面ID → 名前。無い編は入口の場面の題で出す
 const XMAS_NOVEL_MAP_ARC_NAMES = Object.freeze({
@@ -78327,11 +78625,55 @@ const xmasNovelJumpOf = (script, save, route, target, side) => {
 };
 const xmasNovelMapNum = (label) => { const m = String(label || '').match(/[①-⑨]/); return m ? m[0] : ''; };
 
+// ---- 時系列の見取り図(社長「全体的に時系列で管理しないと見づらい」・資料 docs/progress/event-xmas-2026/map-easier) ----
+//  物語の中の時間の流れで上から下へ並べ、分かれた道(当てられなかった道・もしもの話と視点の編)は、分かれた章の所から枝として出す。
+//  見ていない枝は出さない。本筋のまだの章は「この先は、まだ読んでいない」1行にまとめる(何章あるかは出さない)
+//  章ごとの日付と時間帯は台本の帯から読んだ物(第一章 C1-1「12月18日」・第二章「次の夜」・第三章「朝」・第五章「次の日の昼」…)
+const XMAS_NOVEL_MAP_TIMES = Object.freeze({
+  C0: { day: '11月の終わり', t: '' }, C1: { day: '12月18日', t: '15時〜' }, C2: { day: '12月19日', t: '夜' },
+  C3: { day: '12月20日', t: '朝' }, C4: { day: '12月20日', t: '夜遅く' }, C5: { day: '12月21日', t: '昼' },
+  C6: { day: '12月22日', t: '朝' }, C7: { day: '12月23日', t: '' }, C8: { day: '12月23日', t: '夜' },
+  C9: { day: '12月24日', t: '0時' }, C10: { day: '12月24日', t: '朝' }, C11: { day: '12月25日ごろ', t: '' },
+  C12: { day: '12年前の12月24日', t: '' },
+});
+// 本筋の線の順(当てられなかった道は第七章から出る枝・過去編は12年前の別の帯)
+const XMAS_NOVEL_MAP_RAIL = ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9'];
+const XMAS_NOVEL_MAP_TONE = Object.freeze({ main: '#e8c873', late: '#7fb8e6', arc: '#c7a0d8', past: '#c9b28a' });
+// 場面の帯の書き出しから時間帯を読む(「21時。」「その夜。」「朝。」「次の日の昼。」)。無い場面は前の場面のまま
+const XMAS_NOVEL_MAP_TIME_RE = /^(?:(その夜遅く|夜遅く)|(?:その|次の)?(夜通し|真夜中|夜明け|夜|朝|昼|夕方)|次の日の(朝|昼|夕方|夜)|(\d{1,2}時(?:\d{1,2}分)?(?:すぎ)?))[。、]/;
+let xmasNovelMapTimeCache = null;
+const xmasNovelMapSceneTimes = (script) => {
+  if (xmasNovelMapTimeCache && xmasNovelMapTimeCache.script === script) return xmasNovelMapTimeCache.map;
+  const map = {}; const last = {};
+  xmasNovelScenes(script).forEach((s) => {
+    const base = XMAS_NOVEL_MAP_TIMES[s.chapter];
+    if (!base) return;
+    let t = last[s.chapter] !== undefined ? last[s.chapter] : base.t;
+    const b = (s.rows || []).find((r) => r && r.t === 'band' && XMAS_NOVEL_MAP_TIME_RE.test(String(r.x || '')));
+    if (b) { const m = String(b.x).match(XMAS_NOVEL_MAP_TIME_RE); t = (m[1] ? '夜遅く' : m[2] || m[3] || m[4] || t); }
+    map[s.id] = t; last[s.chapter] = t;
+  });
+  xmasNovelMapTimeCache = { script, map };
+  return map;
+};
+// 結末の札の色は「綴じた結末」(79-xmas-novel-ends.jsx)と同じ種類の色にそろえる
+const xmasNovelMapEndStyle = (info) => {
+  try {
+    const kind = typeof xmasNovelEndsKindOf === 'function' ? xmasNovelEndsKindOf(info || {}) : ((info && info.kind) || 'normal');
+    const tone = typeof xmasNovelEndsToneOf === 'function' ? xmasNovelEndsToneOf(kind) : '#9a3434';
+    if (typeof xmasNovelEndsShade !== 'function') return { '--k': tone };
+    return { '--k': tone, '--kd': xmasNovelEndsShade(tone, -0.55), '--kl': xmasNovelEndsShade(tone, 0.12) };
+  } catch (e) { return {}; }
+};
+
 const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose }) => {
   const model = xmasNovelMapModel(script);
+  const times = xmasNovelMapSceneTimes(script);
   const curSide = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 0;
   const [side, setSide] = useState(curSide === 2 ? 2 : 1);
   const [pick, setPick] = useState(null); // 飛ぶ先の確かめ { title, q, jump }
+  const [help, setHelp] = useState(false); // 印の意味(凡例)は「？」の中
+  const bodyRef = useRef(null);
   const jumpTo = (target, title) => { const j = xmasNovelJumpOf(script, save, route, target, side); if (j) setPick({ title, q: j.node ? j.node.q : null, jump: j }); };
   const read = useMemo(() => new Set((save && save.read) || []), [save]);
   const endings = (save && save.endings) || [];
@@ -78350,49 +78692,44 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     const cur = save && save.cur;
     if (!cur || (curSide && curSide !== side)) return null;
     const sc = xmasNovelSceneById(script, cur.scene);
-    if (!sc || !model.chapters[sc.chapter]) return null;
+    if (!sc || !model.chapters[sc.chapter] || !XMAS_NOVEL_MAP_TIMES[sc.chapter]) return null;
     const p = (model.order[sc.id] || 0) * 10000 + (Number(cur.idx) || 0);
     const n = model.chapters[sc.chapter].nodes.find((x) => x.pos >= p);
-    return n ? { node: n.id } : { chapter: sc.chapter };
+    return n ? { node: n.id, chapter: sc.chapter } : { chapter: sc.chapter };
   })();
   const seenCount = Object.keys(model.endInfo).filter((e) => endings.includes(e)).length;
   const pickedSnap = pick ? pick.jump.cur : null;
   const chOfNode = (n) => { const sc = n ? xmasNovelSceneById(script, n.scene) : null; return sc ? model.chapters[sc.chapter] : null; };
-  // 章・編はたたんでおき、押すと開く(点が多くて見づらくならないように)。はじめは「いまここ」の章だけ開く
-  const [open, setOpen] = useState(() => { const o = new Set(); if (now && now.chapter) o.add(now.chapter); if (now && now.node) { const c = Object.values(model.chapters).find((x) => x.nodes.some((n) => n.id === now.node)); if (c) o.add(c.ch.id); } return o; });
+  const past = xmasNovelChapters(script).find((c) => c.past);
+  const pastOpen = endings.includes('END-G');
+  const arcLit = (arc) => [...arc.keys].some((k) => read.has(k));
+  // 章・編・枝はたたんでおき、押すと開く。はじめは「いまここ」の章だけ開く
+  const [open, setOpen] = useState(() => { const o = new Set(); if (now && now.chapter) o.add(now.chapter); return o; });
   const toggle = (id) => setOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const endsOfNodes = (nodes) => [...new Set(nodes.flatMap((n) => n.ends.filter((e) => !model.arcEnds.has(e))))];
+  // 「いまここ」へ: 章を開いて、そこまで動かす(画面全体は動かさず、中身の欄だけ)
+  const goNow = () => {
+    if (!now) return;
+    setOpen((o) => { const n = new Set(o); n.add(now.chapter); if (now.chapter === 'C10' || now.chapter === 'C11') n.add('late'); return n; });
+    setTimeout(() => { try { const b = bodyRef.current; const el = b && b.querySelector('[data-xmas-novel-map-now]'); if (el) { const top = el.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - b.clientHeight / 3; b.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } } catch (e) { /* 動かせなくても困らない */ } }, 60);
+  };
 
   const endCard = (e) => {
     const info = model.endInfo[e] || {};
     const seen = endings.includes(e);
     const good = info.kind === 'good' || info.kind === 'normal' || info.kind === 'extra';
     const can = seen && !!xmasNovelJumpOf(script, save, route, { end: e }, side);
-    const body = <>{seen ? xmasNovelWrap(info.name || '') : '？？？'}<small>{seen ? (info.label || 'エンド') : '未見のエンド'}</small></>;
+    const kindLabel = info.label || ((typeof XMAS_NOVEL_ENDING_KINDS === 'object' && XMAS_NOVEL_ENDING_KINDS[info.kind]) || {}).label || 'エンド';
+    const name = seen ? (info.name || kindLabel) : '？？？';
+    const body = <>{xmasNovelWrap(name)}<small>{seen ? `${kindLabel}${can ? ' ↺' : ''}` : 'まだ見ていない'}</small></>;
+    const style = seen ? xmasNovelMapEndStyle(info) : undefined;
     return can
-      ? <button type="button" key={e} className="mh-nvm-orn" data-xmas-novel-map-end={e} data-jump="" data-good={good ? '' : undefined} onClick={() => jumpTo({ end: e }, `「${info.name || ''}」へ分かれる所`)}>{body}</button>
-      : <div key={e} className="mh-nvm-orn" data-xmas-novel-map-end={e} data-unseen={seen ? undefined : ''} data-good={seen && good ? '' : undefined}>{body}</div>;
+      ? <button type="button" key={e} className="mh-nvm-orn" style={style} data-xmas-novel-map-end={e} data-jump="" data-good={good ? '' : undefined} aria-label={`${name}へ分かれる所から読み直す`} onClick={() => jumpTo({ end: e }, `「${info.name || kindLabel}」へ分かれる所`)}>{body}</button>
+      : <div key={e} className="mh-nvm-orn" style={style} data-xmas-novel-map-end={e} data-unseen={seen ? undefined : ''} data-still={seen ? '' : undefined} data-good={seen && good ? '' : undefined}>{body}</div>;
   };
-  const chapterItem = (c) => {
-    const lit = chLit(c);
-    const label = xmasNovelChapterLabel(c.ch) || c.ch.label || '';
-    const title = lit ? xmasNovelChapterTitle(script, c.ch, save.read) : '？？？';
-    const isNow = now && now.chapter === c.ch.id;
-    const opened = open.has(c.ch.id);
-    const canJump = lit && !!xmasNovelJumpOf(script, save, route, { chapter: c.ch.id }, side);
-    const litNodes = c.nodes.filter(nodeLit).length;
-    return (
-      <div key={`ch-${c.ch.id}`} className="mh-nvm-it mh-nvm-chap" data-xmas-novel-map-chapter={c.ch.id} data-dark={lit ? undefined : ''} data-open={opened ? '' : undefined}>
-        <button type="button" className="mh-nvm-fold" data-xmas-novel-map-fold={c.ch.id} disabled={!lit || !c.nodes.length} onClick={() => toggle(c.ch.id)} aria-expanded={opened}>
-          <div className="mh-nvm-door">{lit ? label : (c.ch.past ? '🔒' : c.ch.no === 0 ? '序章' : '第？章')}</div>
-          <div className="mh-nvm-cname">{xmasNovelWrap(title)}{lit && c.nodes.length ? <small className="mh-nvm-cnt">{opened ? '▾' : '▸'} 読んだ分かれ道 {litNodes}/{c.nodes.length}</small> : null}</div>
-        </button>
-        {isNow && <span className="mh-nvm-now" data-xmas-novel-map-now>いまここ</span>}
-        {canJump && !isNow && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-jump-chapter={c.ch.id} data-chapter="" aria-label="この章のはじめから読み直す" onClick={() => jumpTo({ chapter: c.ch.id }, `${label}のはじめ`)}><b>↺</b>章の頭から</button>}
-      </div>
-    );
-  };
-  const nodeItem = (n) => {
+  // 見た結末を種類の色の点で(まだの結末は数も出さない)
+  const dots = (es) => { const seen = es.filter((e) => endings.includes(e)); return seen.length ? <span className="mh-nvm-dots" data-xmas-novel-map-dots={seen.length}>{seen.map((e) => <i key={e} style={xmasNovelMapEndStyle(model.endInfo[e])} />)}</span> : null; };
+  const nodeItem = (n, prevTime) => {
     const lit = nodeLit(n);
     const isNow = now && now.node === n.id;
     const canRedo = lit && !!xmasNovelJumpOf(script, save, route, { node: n.id }, side);
@@ -78405,72 +78742,127 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     const dupNo = sameLabel.length > 1 ? sameLabel.indexOf(n) + 1 : 0;
     const labelText = `${q.label || '分かれ道'}${dupNo > 0 ? `(${dupNo}つめ)` : ''}`;
     const mark = kind === 'detour' ? '□' : kind === 'action' ? '◆' : kind === 'present' ? (xmasNovelMapNum(q.label) || '？') : '✦';
-    return (
+    const es = lit ? n.ends.filter((e) => !model.arcEnds.has(e)) : []; // まだ読んでいない分かれ道は、先の結末の札も出さない(形だけ)
+    const tm = lit ? (times[n.scene] || '') : '';
+    return [
+      ...(tm && tm !== prevTime ? [<div key={`tm-${n.id}`} className="mh-nvm-tm" data-xmas-novel-map-time={tm}>{tm}</div>] : []),
       <div key={`q-${n.id}`} className="mh-nvm-it" data-xmas-novel-map-node={n.id} data-dark={lit ? undefined : ''} data-now={isNow ? '' : undefined}>
         <div className="mh-nvm-mk" data-k={kind}><span>{lit ? mark : '？'}</span></div>
         <div className="mh-nvm-lab">{lit ? xmasNovelWrap(labelText) : '？？？'}{sub ? <small>{sub}</small> : null}</div>
         {isNow && <span className="mh-nvm-now" data-xmas-novel-map-now>いまここ</span>}
         {canRedo && !isNow && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-redo={n.id} aria-label="この選択の直前から読み直す" onClick={() => { jumpTo({ node: n.id }, `${nodeCh ? `${xmasNovelChapterLabel(nodeCh.ch)} ― ` : ''}${labelText}`); }}><b>↺</b>ここから</button>}
-        {n.ends.some((e) => !model.arcEnds.has(e)) && <div className="mh-nvm-ends-list">{n.ends.filter((e) => !model.arcEnds.has(e)).map(endCard)}</div>}
-      </div>
-    );
+      </div>,
+      ...(es.length ? [<div key={`qe-${n.id}`} className="mh-nvm-ends-list">{es.map(endCard)}</div>] : []),
+    ];
   };
-  // たたんだ章・編: 見たエンドの札だけ並べる(押すとそのエンドへ分かれる所へ飛ぶ)。まだのエンドは数も出さない
-  const foldedEnds = (id, nodes) => { const es = endsOfNodes(nodes).filter((e) => endings.includes(e)); return es.length ? [<div key={`fe-${id}`} className="mh-nvm-folded" data-xmas-novel-map-folded={id}><div className="mh-nvm-ends-list">{es.map(endCard)}</div></div>] : []; };
-  const laneLit = (lane) => lane.chapters.some((id) => model.chapters[id] && chLit(model.chapters[id]));
-  const past = xmasNovelChapters(script).find((c) => c.past);
-  const pastOpen = endings.includes('END-G');
+  // 分かれ道を時刻の順に並べる(時刻が変わる所に小さな時刻)
+  const nodeList = (nodes) => { let prev = ''; return nodes.flatMap((n) => { const r = nodeItem(n, prev); if (nodeLit(n) && times[n.scene]) prev = times[n.scene]; return r; }); };
+  const chapterCard = (c, tone) => {
+    const label = xmasNovelChapterLabel(c.ch) || c.ch.label || '';
+    const title = c.ch.past ? (c.ch.title || label) : xmasNovelChapterTitle(script, c.ch, save.read);
+    const tm = (XMAS_NOVEL_MAP_TIMES[c.ch.id] || {}).t || '';
+    const isNow = now && now.chapter === c.ch.id && !now.node;
+    const opened = open.has(c.ch.id);
+    const canJump = !!xmasNovelJumpOf(script, save, route, { chapter: c.ch.id }, side);
+    const litNodes = c.nodes.filter(nodeLit).length;
+    const es = endsOfNodes(c.nodes);
+    return [
+      <div key={`ch-${c.ch.id}`} className="mh-nvm-chap" style={{ '--c': tone }} data-xmas-novel-map-chapter={c.ch.id} data-open={opened ? '' : undefined}>
+        <button type="button" className="mh-nvm-fold" data-xmas-novel-map-fold={c.ch.id} disabled={!c.nodes.length} onClick={() => toggle(c.ch.id)} aria-expanded={opened}>
+          <span className="mh-nvm-chev" aria-hidden="true">{c.nodes.length ? (opened ? '▾' : '▸') : ''}</span>
+          <div className="mh-nvm-door">{label}</div>
+          <div className="mh-nvm-cname">{tm ? <span className="mh-nvm-ctm">{tm}</span> : null}{xmasNovelWrap(title)}{c.nodes.length ? <small className="mh-nvm-cnt"><span className="mh-nvm-bar"><i style={{ width: `${Math.round((litNodes / c.nodes.length) * 100)}%` }} /></span>分かれ道 {litNodes}/{c.nodes.length}{dots(es)}</small> : null}</div>
+        </button>
+        {isNow && <span className="mh-nvm-now" data-xmas-novel-map-now>いまここ</span>}
+        {canJump && !isNow && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-jump-chapter={c.ch.id} data-chapter="" aria-label={`${label}のはじめから読み直す`} onClick={() => jumpTo({ chapter: c.ch.id }, `${label}のはじめ`)}><b>↺</b>頭から</button>}
+      </div>,
+      ...(opened ? [<div key={`in-${c.ch.id}`} className="mh-nvm-in">{nodeList(c.nodes)}</div>] : []),
+    ];
+  };
+  const arcCard = (arc) => {
+    const opened = open.has(arc.id);
+    const canOpen = arc.nodes.length > 0 || arc.ends.length > 0;
+    const es = [...arc.ends, ...endsOfNodes(arc.nodes)];
+    return [
+      <div key={`arc-${arc.id}`} className="mh-nvm-chap" style={{ '--c': XMAS_NOVEL_MAP_TONE.arc }} data-xmas-novel-map-arc={arc.id} data-open={opened ? '' : undefined}>
+        <button type="button" className="mh-nvm-fold" data-xmas-novel-map-fold={arc.id} disabled={!canOpen} onClick={() => toggle(arc.id)} aria-expanded={opened}>
+          <span className="mh-nvm-chev" aria-hidden="true">{canOpen ? (opened ? '▾' : '▸') : ''}</span>
+          <div className="mh-nvm-door">編</div>
+          <div className="mh-nvm-cname">{xmasNovelWrap(arc.title)}{dots(es) ? <small className="mh-nvm-cnt">{dots(es)}</small> : null}</div>
+        </button>
+        {xmasNovelJumpOf(script, save, route, { arc: arc.id }, side) && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-jump-arc={arc.id} data-chapter="" aria-label="この編へ入る選択の直前から読み直す" onClick={() => jumpTo({ arc: arc.id }, `${arc.title}へ入る所`)}><b>↺</b>入る所から</button>}
+      </div>,
+      ...(opened ? [<div key={`ain-${arc.id}`} className="mh-nvm-in">{arc.ends.length > 0 && <div className="mh-nvm-ends-list">{arc.ends.map(endCard)}</div>}{nodeList(arc.nodes)}</div>] : []),
+    ];
+  };
+  // 章から分かれた枝(読んだ物だけ)。押すと開く
+  const branch = (id, name, tone, count, esAll, body) => {
+    const opened = open.has(id);
+    return [
+      <button type="button" key={`br-${id}`} className="mh-nvm-branch" style={{ '--c': tone }} data-xmas-novel-map-lane={id} data-xmas-novel-map-fold={id} aria-expanded={opened} onClick={() => toggle(id)}>
+        <span className="mh-nvm-chev" aria-hidden="true">{opened ? '▾' : '▸'}</span><span className="mh-nvm-brn">↳ {name}{count > 1 ? ` ${count}` : ''}</span>{dots(esAll)}
+      </button>,
+      ...(opened ? [<div key={`bri-${id}`} className="mh-nvm-brin" style={{ '--c': tone }}>{body()}</div>] : []),
+    ];
+  };
+  const arcsFrom = (chId) => model.arcs.filter((a) => a.fromCh === chId && arcLit(a));
+  // 時間の線: 日付が変わる所に日付の札。今いる日には印
+  const rail = () => {
+    const out = []; let day = ''; let dark = false;
+    const nowDay = now ? (XMAS_NOVEL_MAP_TIMES[now.chapter] || {}).day : '';
+    const dayPill = (d, id) => { if (d === day) return; day = d; out.push(<div key={`day-${id}`} className="mh-nvm-day" data-xmas-novel-map-day={d} data-now={d === nowDay ? '' : undefined}><span>{d}</span>{d === nowDay ? <em>いまここ</em> : null}</div>); };
+    XMAS_NOVEL_MAP_RAIL.forEach((id) => {
+      const c = model.chapters[id];
+      if (!c) return;
+      if (!chLit(c)) { dark = true; return; }
+      if (dark) return; // 本筋は、まだの章から先を出さない
+      if (id === 'C8') out.push(<div key="lane-true" className="mh-nvm-lane" style={{ '--c': XMAS_NOVEL_MAP_TONE.main }} data-xmas-novel-map-lane="true">真相への道</div>);
+      dayPill((XMAS_NOVEL_MAP_TIMES[id] || {}).day || '', id);
+      out.push(...chapterCard(c, XMAS_NOVEL_MAP_TONE.main));
+      // 第七章から: 当てられなかった道
+      if (id === 'C7') {
+        const late = ['C10', 'C11'].map((x) => model.chapters[x]).filter((x) => x && chLit(x));
+        if (late.length) out.push(...branch('late', '当てられなかった道', XMAS_NOVEL_MAP_TONE.late, 0, late.flatMap((x) => endsOfNodes(x.nodes)), () => late.flatMap((x) => [<div key={`dl-${x.ch.id}`} className="mh-nvm-day" data-small="" data-xmas-novel-map-day={(XMAS_NOVEL_MAP_TIMES[x.ch.id] || {}).day} data-now={now && now.chapter === x.ch.id ? '' : undefined}><span>{(XMAS_NOVEL_MAP_TIMES[x.ch.id] || {}).day}</span></div>, ...chapterCard(x, XMAS_NOVEL_MAP_TONE.late)])));
+      }
+      const arcs = arcsFrom(id);
+      if (arcs.length) out.push(...branch(`arcs-${id}`, 'もしもの話', XMAS_NOVEL_MAP_TONE.arc, arcs.length, arcs.flatMap((a) => [...a.ends, ...endsOfNodes(a.nodes)]), () => arcs.flatMap(arcCard)));
+    });
+    if (dark) out.push(<div key="lock" className="mh-nvm-lock" data-xmas-novel-map-lock="main">🔒 この先は、まだ読んでいない<small>読み進めると開きます</small></div>);
+    return out;
+  };
 
   return (
     <div className="mh-nvm" data-xmas-novel-map onClick={(e) => e.stopPropagation()}>
       <style>{XMAS_NOVEL_MAP_CSS}</style>
       <div className="mh-nvm-head">
-        <div className="mh-nvm-ttl"><h2 className="mh-nv-serif">見取り図</h2>
-          <button type="button" className="mh-nvm-x" data-xmas-novel-map-close aria-label="閉じる" onClick={onClose}>✕</button></div>
-        <div className="mh-nvm-row">
-          {XMAS_NOVEL_MAP_SIDES.map((s) => <button type="button" key={s.v} className="mh-nvm-tab" data-xmas-novel-map-side={s.v} data-on={side === s.v ? '' : undefined} onClick={() => setSide(s.v)}>{s.label}</button>)}
-          <div className="mh-nvm-ends" data-xmas-novel-map-count>エンド {seenCount}/{model.endTotal}</div>
+        <div className="mh-nvm-top">
+          <div className="mh-nvm-ttl"><h2 className="mh-nv-serif">見取り図</h2>
+            <div className="mh-nvm-ends" data-xmas-novel-map-count>エンド {seenCount}/{model.endTotal}</div>
+            <button type="button" className="mh-nvm-help-btn" data-xmas-novel-map-help aria-label="印の意味" aria-expanded={help} onClick={() => setHelp((v) => !v)}>？</button>
+            <button type="button" className="mh-nvm-x" data-xmas-novel-map-close aria-label="閉じる" onClick={onClose}>✕</button></div>
+          <div className="mh-nvm-row">
+            {XMAS_NOVEL_MAP_SIDES.map((s) => <button type="button" key={s.v} className="mh-nvm-tab" data-xmas-novel-map-side={s.v} data-on={side === s.v ? '' : undefined} onClick={() => setSide(s.v)}>{s.label}</button>)}
+            {now && <button type="button" className="mh-nvm-go" data-xmas-novel-map-go-now onClick={goNow}>▼ いまここ</button>}
+          </div>
         </div>
         {route && route.back && <button type="button" className="mh-nvm-back" data-xmas-novel-map-back onClick={onBack}>読み直す前の続きへ戻る</button>}
-        <div className="mh-nvm-legend"><span>◆ 行動の選択</span><span>① 推理の問い</span><span>✦ 名指し</span><span>□ 寄り道</span><span>● エンド(見た物は押すと、分かれる所へ)</span><span>↺ 章の頭から/ここから読み直す</span><span>▸ 押すと開く</span></div>
-        {/* エンドの札の種類の意味(総点検 AT-2611E-377)。中身には触れない */}
-        <div className="mh-nvm-kinds" data-xmas-novel-map-kinds><b>強制バッド</b> 選んだその場で、物語が途中で閉じてしまう結末。<b>偽りエンド</b> 解けたように見えて、真相にはたどり着いていない結末。</div>
-      </div>
-      <div className="mh-nvm-body">
-        {XMAS_NOVEL_MAP_LANES.map((lane) => (
-          <div key={lane.id} data-xmas-novel-map-lane={lane.id}>
-            {lane.name && <div className="mh-nvm-lane" data-dark={laneLit(lane) ? undefined : ''}>{laneLit(lane) ? lane.name : '？？？へ続く道'}</div>}
-            {lane.chapters.map((id) => model.chapters[id]).filter(Boolean).map((c) => [chapterItem(c), ...(open.has(c.ch.id) ? c.nodes.map(nodeItem) : foldedEnds(c.ch.id, c.nodes))])}
-          </div>
-        ))}
-        {past && <div className="mh-nvm-lane" data-if="" data-xmas-novel-map-lane="if" data-dark={pastOpen ? undefined : ''}>{pastOpen ? '過去編ともしもの道' : '？？？へ続く道'}</div>}
-        {past && (
-          <div className="mh-nvm-it mh-nvm-chap" data-xmas-novel-map-chapter={past.id} data-dark={pastOpen ? undefined : ''}>
-            <button type="button" className="mh-nvm-fold" data-xmas-novel-map-fold={past.id} disabled={!pastOpen} onClick={() => toggle(past.id)} aria-expanded={open.has(past.id)}>
-              <div className="mh-nvm-door">{pastOpen ? xmasNovelChapterLabel(past) : '🔒'}</div>
-              <div className="mh-nvm-cname">{pastOpen ? past.title : '？？？'}{pastOpen ? <small className="mh-nvm-cnt">{open.has(past.id) ? '▾' : '▸'} 分かれ道</small> : null}</div>
-            </button>
-            {pastOpen && xmasNovelJumpOf(script, save, route, { chapter: past.id }, side) && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-jump-chapter={past.id} data-chapter="" aria-label="過去編のはじめから読む" onClick={() => jumpTo({ chapter: past.id }, `${xmasNovelChapterLabel(past)}のはじめ`)}><b>↺</b>頭から</button>}
+        {help && (
+          <div className="mh-nvm-help" data-xmas-novel-map-legend>
+            <div className="mh-nvm-legend"><span>左の線 物語の中の時間(上から下へ)</span><span>↳ その章から分かれた道</span><span>◆ 行動の選択</span><span>① 推理の問い</span><span>✦ 名指し</span><span>□ 寄り道</span><span>● 結末(色は綴じた結末と同じ種類の色。↺ の付いた札は押すと、分かれる所へ)</span><span>↺ 頭から/ここから/入る所から 読み直す</span><span>▸ 押すと開く</span></div>
+            {/* エンドの札の種類の意味(総点検 AT-2611E-377)。中身には触れない */}
+            <div className="mh-nvm-kinds" data-xmas-novel-map-kinds><b>強制バッド</b> 選んだその場で、物語が途中で閉じてしまう結末。<b>偽りエンド</b> 解けたように見えて、真相にはたどり着いていない結末。</div>
           </div>
         )}
-        {past && pastOpen && model.chapters[past.id] && (open.has(past.id) ? model.chapters[past.id].nodes.map(nodeItem) : foldedEnds(past.id, model.chapters[past.id].nodes))}
-        {model.arcs.length > 0 && <div className="mh-nvm-lane" data-if="" data-xmas-novel-map-lane="arcs" data-dark={pastOpen ? undefined : ''}>{pastOpen ? 'もしもの話と視点の編' : '？？？へ続く道'}</div>}
-        {model.arcs.map((arc) => {
-          const lit = [...arc.keys].some((k) => read.has(k));
-          const fromCh = model.chapters[arc.fromCh];
-          return [
-            <div key={`arc-${arc.id}`} className="mh-nvm-it mh-nvm-chap" data-xmas-novel-map-arc={arc.id} data-dark={lit ? undefined : ''}>
-              <button type="button" className="mh-nvm-fold" data-xmas-novel-map-fold={arc.id} disabled={!lit || !arc.nodes.length} onClick={() => toggle(arc.id)} aria-expanded={open.has(arc.id)}>
-                <div className="mh-nvm-door">{lit ? '編' : '🔒'}</div>
-                <div className="mh-nvm-cname">{lit ? xmasNovelWrap(arc.title) : '？？？'}{lit && fromCh ? <small className="block text-[10.5px] font-semibold text-slate-400">{xmasNovelWrap(`${xmasNovelChapterLabel(fromCh.ch)}から`)}{arc.nodes.length ? ` ${open.has(arc.id) ? '▾' : '▸'}` : ''}</small> : null}</div>
-              </button>
-              {lit && xmasNovelJumpOf(script, save, route, { arc: arc.id }, side) && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-jump-arc={arc.id} data-chapter="" aria-label="この編へ入る選択の直前から読み直す" onClick={() => jumpTo({ arc: arc.id }, `${arc.title}へ入る所`)}><b>↺</b>入る所から</button>}
-              {arc.ends.length > 0 && <div className="mh-nvm-ends-list">{arc.ends.map(endCard)}</div>}
-            </div>,
-            ...(open.has(arc.id) ? arc.nodes.map(nodeItem) : foldedEnds(arc.id, arc.nodes)),
-          ];
-        })}
-        <div className="mh-nvm-foot">明るい所は読んだ所。章の名前を押すと、中の分かれ道が開きます。↺ や見たエンドを押すと、その選択の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。</div>
+      </div>
+      <div className="mh-nvm-body" ref={bodyRef} data-xmas-novel-map-body="">
+        <div className="mh-nvm-tl" data-xmas-novel-map-timeline="">{rail()}</div>
+        {past && pastOpen && model.chapters[past.id] && (
+          <div className="mh-nvm-tl" data-past="" data-xmas-novel-map-lane="if">
+            <div className="mh-nvm-day" data-xmas-novel-map-day={XMAS_NOVEL_MAP_TIMES.C12.day}><span>{XMAS_NOVEL_MAP_TIMES.C12.day}</span></div>
+            {chapterCard(model.chapters[past.id], XMAS_NOVEL_MAP_TONE.past)}
+          </div>
+        )}
+        <div className="mh-nvm-foot">左の線は、物語の中の時間です。章の札を押すと、中の分かれ道が開きます。「↺ 頭から」で章のはじめから、「↺ ここから」や ↺ の付いた結末の札で、その選択の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。</div>
       </div>
       {pick && pickedSnap && (
         <div className="mh-nvm-sheet" onClick={() => setPick(null)}>
