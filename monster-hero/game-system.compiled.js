@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3c6d77c088706f3b
+// source-sha256: eabb56643be6d405
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8830,6 +8830,8 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
+    "audio/se-xmas-clock-tick.mp3": "f6832a130a27",
+    "audio/se-xmas-clock-tock.mp3": "a2b391b9b79f",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -12539,8 +12541,23 @@ const Audio_ = (() => {
           }).connect(out);
           nodes.push(m, k);
           let high = true;
+          const rawOut = () => {
+            try {
+              return {
+                ctx: Tone.getContext().rawContext,
+                node: out.input
+              };
+            } catch (e) {
+              return null;
+            }
+          };
           const tick = () => {
             if (nvAmb !== me || !enabled) return;
+            const r = typeof xmasNovelClockPlay === 'function' ? rawOut() : null;
+            if (r && r.node && xmasNovelClockPlay(r.ctx, r.node, !high, 0.8)) {
+              high = !high;
+              return;
+            }
             try {
               m.frequency.value = high ? 640 : 470;
               m.triggerAttackRelease('64n');
@@ -170438,15 +170455,71 @@ const xmasNovelPageSe = () => {
   xmasNovelLibPlay('L.pageTurn', 0, 0.35);
 };
 const XMAS_NOVEL_CLOCK_EVERY = 1000;
+const XMAS_NOVEL_CLOCK_FILES = Object.freeze({
+  tick: 'F.clock-tick',
+  tock: 'F.clock-tock'
+});
+const xmasNovelClockBufs = new WeakMap();
+const xmasNovelClockLoad = ctx => {
+  let c = xmasNovelClockBufs.get(ctx);
+  if (c) return c;
+  c = {};
+  xmasNovelClockBufs.set(ctx, c);
+  Object.keys(XMAS_NOVEL_CLOCK_FILES).forEach(k => {
+    const url = xmasNovelLibFile(XMAS_NOVEL_CLOCK_FILES[k].slice(2));
+    fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))).then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then(buf => {
+      c[k] = buf;
+    }).catch(() => {});
+  });
+  return c;
+};
+let xmasNovelClockN = 0;
+const xmasNovelClockPlay = (ctx, out, tock, vol) => {
+  try {
+    if (!ctx || !out) return false;
+    const bufs = xmasNovelClockLoad(ctx);
+    xmasNovelClockN += 1;
+    const t = ctx.currentTime + 0.01 + Math.random() * 0.045;
+    const v = (Number.isFinite(vol) ? vol : 1) * (0.88 + Math.random() * 0.12);
+    const buf = bufs[tock ? 'tock' : 'tick'];
+    if (buf) {
+      const src = ctx.createBufferSource(),
+        g = ctx.createGain();
+      src.buffer = buf;
+      src.playbackRate.value = 0.97 + Math.random() * 0.05;
+      g.gain.value = v;
+      src.connect(g).connect(out);
+      src.start(t);
+    }
+    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      const g2 = ctx.createGain();
+      g2.gain.value = buf ? 0.32 * v : v;
+      g2.connect(out);
+      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, {
+        count: 1,
+        tock: !!tock
+      });
+      if (buf && xmasNovelClockN % 9 === 0) {
+        const g3 = ctx.createGain();
+        g3.gain.value = 0.18 * v;
+        g3.connect(out);
+        window.MH_SE_SYNTH.play('clockWind', ctx, g3, {
+          count: 2,
+          every: 0.09
+        });
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
 const xmasNovelClockTick = tock => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
-    if (typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+    if (typeof Audio_.nvSynthOut === 'function') {
       Promise.resolve(Audio_.nvSynthOut('clock')).then(o => {
-        if (o && o.ctx && o.out) window.MH_SE_SYNTH.play('clockHeavy', o.ctx, o.out, {
-          count: 1,
-          tock: !!tock
-        });
+        if (o && o.ctx && o.out) xmasNovelClockPlay(o.ctx, o.out, !!tock, 1);
       }).catch(() => {});
       return;
     }

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "15f6ff58484f",
-  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":330126677,"count":1906},"card":{"bytes":38085297,"count":1046},"all":{"bytes":712499652,"count":3132},"core":{"bytes":29174947,"count":25}},
+  "id": "a6d368018707",
+  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":330240240,"count":1908},"card":{"bytes":38085297,"count":1046},"all":{"bytes":712613215,"count":3134},"core":{"bytes":29178088,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -141,6 +141,8 @@
     "audio/se-xmas-bell-toll-omen-x3.mp3": {"v":"999880760e7e","size":280285,"pack":"battle"},
     "audio/se-xmas-bell-toll-omen.mp3": {"v":"439abbb3dcc2","size":156778,"pack":"battle"},
     "audio/se-xmas-clock-strike.mp3": {"v":"b855d1fe53e0","size":168690,"pack":"battle"},
+    "audio/se-xmas-clock-tick.mp3": {"v":"f6832a130a27","size":59603,"pack":"battle"},
+    "audio/se-xmas-clock-tock.mp3": {"v":"a2b391b9b79f","size":53960,"pack":"battle"},
     "audio/se-xmas-door-close-2.mp3": {"v":"2620f6e46aa5","size":46437,"pack":"battle"},
     "audio/se-xmas-door-close.mp3": {"v":"e3394a973445","size":48318,"pack":"battle"},
     "audio/se-xmas-door-creak.mp3": {"v":"769ffe0086a9","size":80919,"pack":"battle"},
@@ -3137,7 +3139,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"9ec27f676374","size":325236,"pack":"core"},
+    "tailwind.css": {"v":"8842224e7077","size":325236,"pack":"core"},
     "data/images/images-ally.js": {"v":"7fcc9331d4b6","size":92225,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3150,7 +3152,7 @@
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"17e0629d1787","size":2124259,"pack":"core"},
+    "data/changelog.js": {"v":"ea3f728adb96","size":2125061,"pack":"core"},
     "data/help.js": {"v":"c7f074489dfa","size":938698,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
@@ -3159,6 +3161,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"94237b098aaf","size":14873615,"pack":"core"}
+    "game-system.compiled.js": {"v":"ac51bdfb323d","size":14875954,"pack":"core"}
   }
 }
