@@ -83,11 +83,6 @@ const XMAS_NOVEL_PROFILES = Object.freeze({
     secret: '12年前の聖夜、黒羽に言われて、早く鳴った鐘で裏口のかんぬきを閉めた。外にまだ人がいるとは知らなかった。12年間、ずっと悔やんでいた' },
 });
 
-// 調書の判(r1126-115 追記9④): 全員に何かしらの判。結末を見ても変えない(犯人だけが目立つ印にしない)
-const XMAS_NOVEL_PROFILE_STAMPS = Object.freeze({
-  atsu: '協力者', sorashido: '協力者', myua: '容疑', kiki: '参考人', momosuke: '参考人', dra: '容疑',
-  kyuko: '参考人', erubin: '参考人', ichika: '不明', mochimaru: '参考人', kuroba: '容疑', shirase: '不明',
-});
 // 顔の写真の寄せ(r1126-115 追記9①): 帽子や耳が片側に張り出した絵は、顔がまん中に来るよう少し寄せる [拡大, 右へ%]
 const XMAS_NOVEL_PROFILE_FACE_FIT = Object.freeze({ momosuke: [1.2, 8], atsu: [1.12, 5], kyuko: [1.08, 3], ichika: [1.06, 2] });
 // その人がゲームの中で初めて話す行(読んだ印)。読むまでは、影と黒塗りで伏せる(r1126-115 追記9③)
@@ -145,7 +140,6 @@ const XmasNovelProfile = ({ save, onBack }) => {
               {p.role && <div className="mh-nv-prof-type mh-nv-prof-role">{met ? p.role : '――――'}</div>}
               {met && p.kana && <div className="mh-nv-prof-type mh-nv-prof-kana" data-xmas-novel-profile-kana>{p.kana}</div>}
               <div className="mh-nv-prof-name mh-nv-serif">{met ? (c.full || c.name) : <span className="mh-nv-prof-black" style={{ width: '4.5em' }} />}</div>
-              <span className="mh-nv-prof-stamp mh-nv-serif" data-xmas-novel-profile-stamp>{XMAS_NOVEL_PROFILE_STAMPS[c.id] || '不明'}</span>
             </div>
           </div>
           {met && p.say && <p className="mh-nv-prof-say mh-nv-prof-type">{xmasNovelWrap(`「${p.say}」`)}</p>}
@@ -184,7 +178,6 @@ const XmasNovelProfile = ({ save, onBack }) => {
               <XmasNovelProfilePhoto c={x} met={m} />
               <span className="mh-nv-prof-type no">{no(x)}</span>
               <span className="mh-nv-serif nm">{m ? x.name : <span className="mh-nv-prof-black" style={{ width: '3.5em' }} />}</span>
-              <span className="mh-nv-prof-mini mh-nv-serif" data-xmas-novel-profile-stamp>{XMAS_NOVEL_PROFILE_STAMPS[x.id] || '不明'}</span>
             </button>
           );
         })}
@@ -211,7 +204,6 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-photo:not([data-met]) .ph { background: #0d0907; }
 .mh-nv-prof-photo .clip { position: absolute; left: 10px; top: -10px; width: 11px; height: 26px; stroke: #9a9488; filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
 .mh-nv-prof-black { display: inline-block; height: 1em; vertical-align: -.12em; max-width: 100%; background: #030202; border-radius: 1px; box-shadow: 0 0 0 1px rgba(165,156,135,.22), inset 0 0 4px rgba(60,50,40,.5); }
-.mh-nv-prof-mini { position: absolute; right: 4px; top: 6px; padding: 0 4px; border: 1.5px solid rgba(163,22,31,.9); color: #c01622; font-size: 10px; font-weight: 900; letter-spacing: .1em; transform: rotate(9deg); background: rgba(20,4,5,.35); }
 .mh-nv-prof-sheet { position: relative; padding: 14px 16px 16px; color: var(--hr-bone, #e6dcc6); background: linear-gradient(180deg, #261e16, #16110c); box-shadow: 0 0 0 1px rgba(165,156,135,.2), 0 24px 50px rgba(0,0,0,.6), inset 0 0 50px rgba(0,0,0,.5); }
 .mh-nv-prof-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px dashed rgba(165,156,135,.35); font-size: 11px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-secret { padding: 1px 8px; border: 2px solid var(--hr-red2, #a3161f); color: var(--hr-red2, #a3161f); font-weight: 900; letter-spacing: .3em; transform: rotate(-4deg); }
@@ -220,7 +212,6 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-role { font-size: 11px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-kana { margin-top: 3px; font-size: 11px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-name { font-size: 24px; font-weight: 900; letter-spacing: .12em; line-height: 1.2; }
-.mh-nv-prof-stamp { position: absolute; right: 0; top: -6px; padding: 1px 8px; border: 2.5px solid rgba(163,22,31,.9); color: #c01622; font-size: 15px; font-weight: 900; letter-spacing: .2em; transform: rotate(10deg); opacity: .9; }
 .mh-nv-prof-say { margin-top: 10px; padding-left: 1em; text-indent: -1em; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
 .mh-nv-prof-item { padding: 8px 10px; background: rgba(0,0,0,.22); box-shadow: inset 2px 0 0 rgba(109,11,18,.8); }
 .mh-nv-prof-label { font-size: 11px; font-weight: 900; letter-spacing: .25em; color: var(--hr-red2, #b3121c); }

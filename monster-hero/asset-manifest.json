@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "24ec8868be02",
-  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":650065894,"count":1877},"card":{"bytes":38085297,"count":1046},"all":{"bytes":1032438869,"count":3103},"core":{"bytes":28131909,"count":25}},
+  "id": "92b5042af064",
+  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":650065894,"count":1877},"card":{"bytes":38085297,"count":1046},"all":{"bytes":1032438869,"count":3103},"core":{"bytes":28131477,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -3121,7 +3121,7 @@
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"9cf565a37194","size":2084201,"pack":"core"},
+    "data/changelog.js": {"v":"1aac6dc6962b","size":2084782,"pack":"core"},
     "data/help.js": {"v":"318a784db1ae","size":931958,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
@@ -3130,6 +3130,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"3cd3ad6f0f71","size":13886099,"pack":"core"}
+    "game-system.compiled.js": {"v":"0e08a377edc7","size":13885086,"pack":"core"}
   }
 }
