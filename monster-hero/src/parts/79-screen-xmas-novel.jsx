@@ -2060,6 +2060,15 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const lastBgm = useRef(null);
   const lastChapter = useRef(null);
   const prevBgm = useRef(null);
+  // 読む画面の外(題の画面・エンドの一覧・章から・地図・人物調書・ランキング)は曲なし(柱時計の環境音だけ)。
+  //   エンドの曲や場面の曲を鳴らしたまま戻らない。また読み始めた時に場面の曲を鳴らし直せるよう、覚えている曲を忘れる(r1126-115 追記11④)
+  const modeBgmRef = useRef('title');
+  useEffect(() => {
+    const was = modeBgmRef.current; modeBgmRef.current = mode;
+    if (mode === 'read' || was !== 'read') return;
+    lastBgm.current = null;
+    xmasNovelBgm('silence');
+  }, [mode]);
   const storeTimer = useRef(null);
   const unreadRef = useRef(false); // いまの行が、着く前はまだ読んでいなかったか(既読スキップを止める)
   // 場面の切り替えと人物の登場の演出(台帳 r1126-094)
@@ -2165,7 +2174,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   const close = () => {
     if (storeTimer.current) { clearTimeout(storeTimer.current); void xmasNovelStore(saveRef.current, S); }
-    try { if (prevBgm.current && typeof Audio_ !== 'undefined') Audio_.playBGM(prevBgm.current); } catch (e) { /* 戻せなくても閉じる */ }
+    // 開く前の曲へゆっくり戻す。開く前に曲が無かった時も、事件簿の曲(エンドの曲など)を鳴らしたままにしない(r1126-115 追記11④)
+    try {
+      if (typeof Audio_ !== 'undefined') {
+        if (prevBgm.current && typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(prevBgm.current, 700);
+        else if (prevBgm.current) Audio_.playBGM(prevBgm.current);
+        else Audio_.stopBGM();
+      }
+    } catch (e) { /* 戻せなくても閉じる */ }
     onClose && onClose();
   };
 

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8d86db35773e27ba
+// generated-sha256: b9255f7320c232f5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6386,6 +6386,11 @@ const Audio_ = (() => {
   //   いま鳴らしている曲・いまの場面の曲・演奏中の曲は捨てない(bufferInUse)。
   //   上限は、いまの場面+次の場面+少し前の2本ぶんで 4
   const SONG_BUFFER_KEEP = 4;
+  // ★本数だけでなく、持つ大きさの合計にも上限を置く(2026-11-29「サクセスモードで BGM が鳴らなくなってる？」)。
+  //   11/27 からの HOME の曲(Dear Santa)は解くと約74MB、タイトルの曲も約52MB あり、4本でも 200MB を超えた。
+  //   スマホではその状態で次の大きい曲が解けず(メモリ不足)、モンサクのメインや大会の曲が鳴らないままになっていた
+  //   (小さいトレーニングの曲・勝ちのジングルだけ鳴った)。いま使っている曲は捨てない
+  const SONG_BUFFER_MAX_BYTES = 120 * 1048576;
   const songBufferOrder = [];
   // ★場面のBGMを軽く持つ(2026-10-16 社長の決定「案1＋案2」・デバッグ設定の入/切で試す。既定は切)。
   //   きっかけ: 「クイックでオート無限を1時間ほどやっていたら、ホームに戻っていた」(iPhone のメモリ不足の読み込み直し)。
@@ -6771,6 +6776,29 @@ const Audio_ = (() => {
       songBufferOrder.splice(i, 1);
       buffers.delete(old);
     }
+    // 大きさの合計の上限(SONG_BUFFER_MAX_BYTES)。古い順に、使っていない曲から手放す。いちばん新しい曲は残す
+    const keptBytes = () => songBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    for (let i = 0; i < songBufferOrder.length - 1 && keptBytes() > SONG_BUFFER_MAX_BYTES;) {
+      const old = songBufferOrder[i];
+      if (bufferInUse(old)) { i++; continue; }
+      songBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+  };
+  // 解けなかったとき(スマホのメモリ不足など)に、いま使っていない曲の音をぜんぶ手放す(読み直す前に空きを作る)
+  const releaseIdleSongBuffers = () => {
+    for (let i = 0; i < songBufferOrder.length;) {
+      const old = songBufferOrder[i];
+      if (bufferInUse(old)) { i++; continue; }
+      songBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+    for (let i = 0; i < lightOrder.length;) {
+      const old = lightOrder[i];
+      if (bufferInUse(old)) { i++; continue; }
+      lightOrder.splice(i, 1);
+      buffers.delete(old);
+    }
   };
   // key … 覚えておく鍵。ふつうは素のパス、場面のBGMを軽く持つときは末尾に '#light'(BGM_LIGHT_SUFFIX)
   // data … 取ってきた中身(ArrayBuffer)が手元にあれば渡す(長い曲かどうかを先に見るため、モンヒロビートが先に取る)。無ければ取りに行く
@@ -6875,7 +6903,14 @@ const Audio_ = (() => {
       return Promise.resolve();
     }
     if (longSongBytes.has(track.src)) return startBgmLong(track.id, track, longSongBytes.get(track.src), request);
-    return loadBuffer(bufKey).then((buffer) => { rememberSongBuffer(bufKey); startBgmBuffer(track.id, track, buffer, request); }).catch((e) => {
+    const started = (buffer) => { rememberSongBuffer(bufKey); startBgmBuffer(track.id, track, buffer, request); };
+    const stillWanted = () => request === bgmRequest && currentKey === track.id;
+    return loadBuffer(bufKey).then(started).catch((e) => {
+      if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
+      // 解けなかった・取れなかった(スマホのメモリ不足など。2026-11-29 モンサクの BGM が鳴らない): 使っていない曲を手放して1回だけ読み直す
+      if (stillWanted()) { releaseIdleSongBuffers(); return loadBuffer(bufKey).then(started); }
+      throw e;
+    }).catch((e) => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
       // 1回だけ流す曲が読み込めなかったら、並びの次へ進めてもらう(この呼び出しが今も最新のときだけ。止めた後には呼ばない)
       const o = bgmOnce;
@@ -75417,6 +75452,15 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const lastBgm = useRef(null);
   const lastChapter = useRef(null);
   const prevBgm = useRef(null);
+  // 読む画面の外(題の画面・エンドの一覧・章から・地図・人物調書・ランキング)は曲なし(柱時計の環境音だけ)。
+  //   エンドの曲や場面の曲を鳴らしたまま戻らない。また読み始めた時に場面の曲を鳴らし直せるよう、覚えている曲を忘れる(r1126-115 追記11④)
+  const modeBgmRef = useRef('title');
+  useEffect(() => {
+    const was = modeBgmRef.current; modeBgmRef.current = mode;
+    if (mode === 'read' || was !== 'read') return;
+    lastBgm.current = null;
+    xmasNovelBgm('silence');
+  }, [mode]);
   const storeTimer = useRef(null);
   const unreadRef = useRef(false); // いまの行が、着く前はまだ読んでいなかったか(既読スキップを止める)
   // 場面の切り替えと人物の登場の演出(台帳 r1126-094)
@@ -75522,7 +75566,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   const close = () => {
     if (storeTimer.current) { clearTimeout(storeTimer.current); void xmasNovelStore(saveRef.current, S); }
-    try { if (prevBgm.current && typeof Audio_ !== 'undefined') Audio_.playBGM(prevBgm.current); } catch (e) { /* 戻せなくても閉じる */ }
+    // 開く前の曲へゆっくり戻す。開く前に曲が無かった時も、事件簿の曲(エンドの曲など)を鳴らしたままにしない(r1126-115 追記11④)
+    try {
+      if (typeof Audio_ !== 'undefined') {
+        if (prevBgm.current && typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(prevBgm.current, 700);
+        else if (prevBgm.current) Audio_.playBGM(prevBgm.current);
+        else Audio_.stopBGM();
+      }
+    } catch (e) { /* 戻せなくても閉じる */ }
     onClose && onClose();
   };
 
@@ -108350,7 +108401,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
           <button type="button" className={`v-p ${yosu ? 'hosp' : 'off'}`} disabled={!can.includes('clinic')} onClick={() => { setCareSel('clinic'); setSub('care'); }}><div className="e">🏥</div>通院<small>{yosu ? 'ようすを治す' : 'いまは不要'}</small>{yosu ? <span className="bd r">!</span> : null}</button>
           <button type="button" className="v-p" onClick={() => { setCareSel('play'); setSub('care'); }}><div className="e">🎈</div>遊ぶ<small>体力+・甘え+</small></button>
           {/* 体力が足りないと行けない(r1115-062)。押せない見た目にして足りない数を出す*/}
-          {(() => { const sh = (v.shugyo && v.shugyo.short) || 0; return <button type="button" className={`v-p${sh ? ' off' : ''}`} disabled={sh > 0} onClick={() => setSub('shugyo')} data-msx-shugyo-hp={sh || undefined}><div className="e">⚔</div>修行{sh ? <small className="hpng">体力があと<b>{sh}</b><br/>足りない</small> : <small>技を覚える</small>}</button>; })()}
+          {(() => { const sh = (v.shugyo && v.shugyo.short) || 0; const nt = !!(v.shugyo && Array.isArray(v.shugyo.techs) && !v.shugyo.techs.length); /* 覚えられる技が無いと修行へ行けない(2026-11-29 社長 r1129) */ return <button type="button" className={`v-p${sh || nt ? ' off' : ''}`} disabled={sh > 0 || nt} onClick={() => setSub('shugyo')} data-msx-shugyo-hp={sh || undefined} data-msx-shugyo-notech={nt || undefined}><div className="e">⚔</div>修行{nt ? <small className="hpng">覚えられる<br/>技がない</small> : sh ? <small className="hpng">体力があと<b>{sh}</b><br/>足りない</small> : <small>技を覚える</small>}</button>; })()}
           <button type="button" className={`v-p${Array.isArray(v.cups) && !v.cups.length ? ' off' : ''}`} disabled={Array.isArray(v.cups) && !v.cups.length} onClick={() => setSub('cup')}><div className="e">🏆</div>大会<small>{Array.isArray(v.cups) && !v.cups.length ? (v.period.key === 'final' && v.period.at >= 3 ? 'HFは このあと' : '今月はなし') : '今月の大会'}</small></button>
         </div>
       </>)}
@@ -108750,6 +108801,7 @@ const MSX_R3_CSS = `
 .msx .r3 .q-note.y{color:#fde047}
 .msx .r3 .q-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .msx .r3 .q-slot{min-height:56px;border-radius:12px;padding:5px 8px;border:2px dashed #ffffff40;font-size:11px;font-weight:800;color:#cbd5e1;display:flex;flex-direction:column;justify-content:center;gap:0;cursor:pointer}
+.msx .r3 .q-want.need .q-slot{border-color:#fde047;color:#fef9c3;background:#fde0470f}
 .msx .r3 .q-slot.on{border:2px solid #fde047;background:#fde04718;color:#fff}
 .msx .r3 .q-slot small{font-size:9px;color:#cbd5e1}
 .msx .r3 .q-slot .n{font-size:13px;font-weight:900;line-height:1.2}
@@ -110292,6 +110344,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
     return rest.length ? [rest[0], id] : [id];
   });
   const go = () => {
+    if (!want.length) return; // 枠が空なら行かない(r1129)
     const r = SUC.act(s0, { kind: 'shugyo', course, techs: want });
     if (!r.out.ok) return;
     const names = (r.out.learnedAll || (r.out.learned ? [r.out.learned] : [])).map((id) => (all.find((t) => t.id === id) || {}).name).filter(Boolean);
@@ -110397,9 +110450,12 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
     {typeof msxTechMoveTxt === 'function' && msxTechMoveTxt(t) ? <span className="kv"><b>使ったあと</b><span className="vv">{msxTechMoveTxt(t)}</span></span> : null}
     {(s0.techs || []).includes(t.id) && typeof msxMasteryOf === 'function' ? (() => { const m = msxMasteryOf(s0.mastery, t.id); const b = typeof msxMasteryBoost === 'function' ? msxMasteryBoost(SUC, t.id, m) : null; return (<><span className="kv"><b>熟練</b><span className="vv">{m}/100</span></span><span className="kv"><b>熟練の効き目</b><span className="vv">{b ? `威力+${b.pow}%・命中+${b.hit}%` : 'まだ無し'}</span></span></>); })() : null}
   </>);
-  const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? (superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」') : '「覚えたい技を｜1つ選んでね。｜2つ選ぶと｜超修行!｜選ばなくても｜能力は｜上がるよ」');
+  // 覚えられる技が1つも無いと修行へ行けない・枠が空でも行けない(2026-11-29 社長 r1129。プレイヤーの声「枠に入れずに修行に行けて、技を覚えてこなかった」)
+  const noTech = !list.length;
+  const noTechWhy = full || all.every((x) => (s0.techs || []).includes(x.id)) ? '覚えられる技がもうありません' : 'いま覚えられる技がありません(能力や熟練を上げると増える)';
+  const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? (superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」') : (noTech ? '「いまは｜覚えられる技が｜ないみたい」' : '「まず｜覚えたい技を｜枠に入れてね。｜2つ入れると｜超修行!」'));
   const slot = (id) => {
-    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行') : '+ 下の緑の技のカードから 技を選ぶ'}</div>;
+    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? `超修行は できない(${superWhy})` : '+ もう1つ選ぶと 🔥超修行') : (noTech ? 'いま覚えられる技がない' : '+ 「3 覚えられる技」の緑の技を押して入れる')}</div>;
     const t = all.find((x) => x.id === id) || {};
     // 覚える率が上がる条件(加点・満たした1つにつき +5%): いま選んでいる技の組み合わせで数える(選んだ技の段の合計)
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
@@ -110419,7 +110475,12 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
   const body = (<>
     <MsxBand s={s0} v={v} ev={ev} use={hpOf(isSuper)}/>
     <div className="q-say"><img src={typeof msxFace === 'function' ? msxFace(s0.aid, 'happy') : msxBody(s0.aid, 'happy')} alt=""/><p className="msx-kp" data-msx-r3-qsay>{say}</p></div>
-    <div className="q-sec"><h3><i>1</i>行き先<span className="tk">🎫 チケット {tickets}枚</span></h3>
+    <div className={`q-sec q-want${want.length ? '' : ' need'}`} data-msx-r3-qwant><h3><i>1</i>覚えたい技<span className="tk">2つで🔥超修行・残り{superLeft}回</span></h3>
+      <div className="q-slots">{slot(want[0])}{slot(want[1])}</div>
+      {isSuper ? <div className="q-note y msx-kp" data-msx-r3-super>🔥 超修行: チケット{superTk}枚・2つとも覚えることがある・覚える率 +{SH.superAdd || 15}%・能力の上がりと疲れは2回分</div> : null}
+      {superWhy && want.length ? <div className="q-note msx-kp" data-msx-r3-superwhy>🔥 {superWhy}ので、技は1つだけ選べる(別の技を押すと入れ替わる)</div> : null}
+    </div>
+    <div className="q-sec"><h3><i>2</i>行き先<span className="tk">🎫 チケット {tickets}枚</span></h3>
       <div className="r3-bar q-dest">{courses.map((k) => <button type="button" key={k} className={`r3-chip ${k === course ? 'on' : ''}`} onClick={() => setCourse(k)} data-msx-r3-course={k}>{SH.courses[k].name}</button>)}</div>
       <div className="v-stg">{cur.stages.map((pair, i) => <React.Fragment key={i}><div><small>第{i + 1}段</small>{pair.map((k) => `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`).join(' & ')}</div><i>▶</i></React.Fragment>)}<div className="last"><small>さいごに</small>✨ 技を覚える</div></div>
       {pvRows.length ? <div className="q-pv" data-msx-r3-qpv>
@@ -110434,11 +110495,6 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
         {pvMul ? <div className="q-pv-mul msx-kp">{mulLine(pvMul, isSuper)}</div> : null}</> : null}
       </div> : null}
       {SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? <div className="q-note msx-kp" data-msx-r3-qapt>📏 「{MSX_R3_DIST[SUC.DIST_UP.course[course]]}」の間合いの修行。ときどき、その間合い適性が1段上がる{typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : ''}</div> : null}
-    </div>
-    <div className="q-sec"><h3><i>2</i>覚えたい技<span className="tk">2つで🔥超修行・残り{superLeft}回</span></h3>
-      <div className="q-slots">{slot(want[0])}{slot(want[1])}</div>
-      {isSuper ? <div className="q-note y msx-kp" data-msx-r3-super>🔥 超修行: チケット{superTk}枚・2つとも覚えることがある・覚える率 +{SH.superAdd || 15}%・能力の上がりと疲れは2回分</div> : null}
-      {superWhy && want.length ? <div className="q-note msx-kp" data-msx-r3-superwhy>🔥 {superWhy}ので、技は1つだけ選べる(別の技を押すと入れ替わる)</div> : null}
     </div>
     <div className="q-sec q-list" data-msx-r3-techlist><h3><i>3</i>覚えられる技<span className="tk">タップで右に詳しさ・入れ替え</span></h3>
       {all.length ? <div className="q-twrap"><MsxTechGrid className="q" all={all} head={aptHead} cell={(alts, r, d, cellK) => {
@@ -110483,10 +110539,12 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
     </div>
   </>);
   const hpShort = shortOf(isSuper);
+  const pickWhy = noTech ? noTechWhy : want.length ? '' : '覚えたい技を枠に入れてください';
   const foot = (<>
     {/* 「技を選ばなくても修行できます」は上の吹き出し「選ばなくても能力は上がるよ」と二重なのでやめた(2026-11-20 r1119-033 育-62・育-64) */}
+    {pickWhy ? <div className="q-hpng msx-kp" data-msx-r3-qpick>📝 {pickWhy}</div> : null}
     {hpShort ? <div className="q-hpng msx-kp" data-msx-r3-qhp>💔 {isSuper ? '超修行' : '修行'}は体力を {hpOf(isSuper)} 使う。体力があと <b>{hpShort}</b> 足りない(休む・遊ぶで回復)</div> : null}
-    <div className="v-ft">{/* 戻るは左上の1つ(2026-11-20 r1119-013 ⑥ API 点検) */}<button type="button" className={`go${hpShort ? ' off' : ''}`} disabled={tickets <= 0 || hpShort > 0} onClick={go} data-msx-r3-shugyo>{hpShort ? `体力があと${hpShort}足りない` : <>{isSuper ? '🔥 超修行する' : '⚔ 修行する'}(🎫 {tickets} → {Math.max(0, tickets - (isSuper ? superTk : 1))})</>}</button></div></>);
+    <div className="v-ft">{/* 戻るは左上の1つ(2026-11-20 r1119-013 ⑥ API 点検) */}<button type="button" className={`go${hpShort || pickWhy ? ' off' : ''}`} disabled={tickets <= 0 || hpShort > 0 || !!pickWhy} onClick={go} data-msx-r3-shugyo>{pickWhy ? (noTech ? '修行できない' : '技を枠に入れると修行できる') : hpShort ? `体力があと${hpShort}足りない` : <>{isSuper ? '🔥 超修行する' : '⚔ 修行する'}(🎫 {tickets} → {Math.max(0, tickets - (isSuper ? superTk : 1))})</>}</button></div></>);
   return <MsxR3Frame run={run} onBack={onBack} body={body} foot={foot}/>;
 }
 

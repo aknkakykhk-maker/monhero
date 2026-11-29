@@ -30,6 +30,7 @@ const MSX_R3_CSS = `
 .msx .r3 .q-note.y{color:#fde047}
 .msx .r3 .q-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .msx .r3 .q-slot{min-height:56px;border-radius:12px;padding:5px 8px;border:2px dashed #ffffff40;font-size:11px;font-weight:800;color:#cbd5e1;display:flex;flex-direction:column;justify-content:center;gap:0;cursor:pointer}
+.msx .r3 .q-want.need .q-slot{border-color:#fde047;color:#fef9c3;background:#fde0470f}
 .msx .r3 .q-slot.on{border:2px solid #fde047;background:#fde04718;color:#fff}
 .msx .r3 .q-slot small{font-size:9px;color:#cbd5e1}
 .msx .r3 .q-slot .n{font-size:13px;font-weight:900;line-height:1.2}
