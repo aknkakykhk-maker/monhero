@@ -134,7 +134,7 @@ const xmasNovelRankMine = async () => {
 };
 
 // 見たエンドの内訳の点(種類の色だけ。どのエンドかは出さない)
-const XMAS_NOVEL_RANK_KIND_ORDER = ['good', 'truebad', 'normal', 'another', 'bad', 'forced', 'accuse', 'unsolved', 'pov', 'ifroute', 'omake'];
+const XMAS_NOVEL_RANK_KIND_ORDER = ['good', 'detective', 'truebad', 'normal', 'another', 'bad', 'forced', 'accuse', 'unsolved', 'pov', 'ifroute', 'omake'];
 const XmasNovelRankDots = ({ list, kinds, total }) => {
   const seen = (Array.isArray(list) ? list : []).map((id) => kinds[id] || 'normal')
     .sort((a, b) => XMAS_NOVEL_RANK_KIND_ORDER.indexOf(a) - XMAS_NOVEL_RANK_KIND_ORDER.indexOf(b));
@@ -209,7 +209,7 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
   const mineVal = mine ? (tab === 'ends' ? mine.ends : tab === 'perfect' ? mine.perfect : mine.plays) : null;
   return (
     <div className="mh-nvr" data-xmas-novel-rank={tab}>
-      <div className="mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest">事件簿ランキング</div>
+      <div className="mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest">ほかの探偵たち</div>
       <div className="mt-1 text-center text-[11px] text-slate-400">全国 ・ 12/31 3:59 まで(そのあとも見られます)</div>
       <div className="mh-nvr-tabs" role="tablist">
         {XMAS_NOVEL_RANK_TABS.map((x) => (

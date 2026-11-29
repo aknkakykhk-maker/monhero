@@ -1,0 +1,384 @@
+{
+ "at": "2026-11-29T02:16:53.570Z",
+ "usd_est": 8.55,
+ "requests": [
+  {
+   "custom_id": "a001",
+   "area": "HOME",
+   "scenes": [
+    "HOME / HOME〔home〕",
+    "HOME / 更新履歴〔home-changelog〕",
+    "HOME / 助手のメニュー(HOME)〔home-assistant-menu〕",
+    "HOME / 助手の説明(HOME)〔home-assistant-help〕",
+    "HOME / プロフィール〔profile〕",
+    "HOME / プロフィール → イベント回想(まとまりを開いた所)〔replay-list〕"
+   ],
+   "usd_est": 0.2981
+  },
+  {
+   "custom_id": "a002",
+   "area": "HOME",
+   "scenes": [
+    "HOME / イベント回想 → お話の締め(終わり)〔replay-end〕",
+    "HOME / ミッション〔mission〕",
+    "HOME / ギフト〔gift〕",
+    "HOME / 神殿〔temple〕"
+   ],
+   "usd_est": 0.2793
+  },
+  {
+   "custom_id": "a003",
+   "area": "マーケット",
+   "scenes": [
+    "マーケット / マーケット〔market〕",
+    "マーケット / ダイヤショップ〔market-diamond〕"
+   ],
+   "usd_est": 0.2669
+  },
+  {
+   "custom_id": "a004",
+   "area": "カードバトル",
+   "scenes": [
+    "カードバトル / モンヒロバトル(仕組みを選ぶ)〔battle-menu〕",
+    "カードバトル / クラシックバトルの詳しいルール〔battle-rule〕",
+    "カードバトル / クラシック(モード選択)〔battle-classic〕",
+    "カードバトル / クイックモード(難易度)〔battle-quick〕",
+    "カードバトル / ランキング〔battle-ranking〕",
+    "カードバトル / 勇者モンを選ぶ〔battle-hero〕"
+   ],
+   "usd_est": 0.3002
+  },
+  {
+   "custom_id": "a005",
+   "area": "カードバトル",
+   "scenes": [
+    "カードバトル / クラシックの対戦中〔battle-play〕",
+    "カードバトル / クイックの対戦中〔battle-play-quick〕",
+    "カードバトル / MFバトルカード〔card-top〕"
+   ],
+   "usd_est": 0.2699
+  },
+  {
+   "custom_id": "a006",
+   "area": "タクティクス",
+   "scenes": [
+    "タクティクス / タクティクス(モード選択)〔tactics-mode〕",
+    "タクティクス / タクティクスプロ(難易度)〔tactics-diff〕",
+    "タクティクス / タクティクスプロの対戦中〔tactics-play〕"
+   ],
+   "usd_est": 0.2777
+  },
+  {
+   "custom_id": "a007",
+   "area": "図鑑",
+   "scenes": [
+    "図鑑 / M/B管理〔mb〕",
+    "図鑑 / ベースモン一覧〔mb-base〕",
+    "図鑑 / マスモン一覧(バトル)〔mb-master〕",
+    "図鑑 / マスモン一覧(モンヒロビート)〔mb-master-beat〕",
+    "図鑑 / モンスター図鑑〔mb-dex〕",
+    "図鑑 / モンスター編成〔mb-party〕"
+   ],
+   "usd_est": 0.297
+  },
+  {
+   "custom_id": "a008",
+   "area": "図鑑",
+   "scenes": [
+    "図鑑 / 放牧設定〔mb-ranch〕",
+    "図鑑 / AUTO設定〔mb-auto〕",
+    "図鑑 / アシストカード〔mb-assist〕"
+   ],
+   "usd_est": 0.2741
+  },
+  {
+   "custom_id": "a009",
+   "area": "設定",
+   "scenes": [
+    "設定 / 設定〔settings〕",
+    "設定 / バトル設定〔settings-battle〕",
+    "設定 / 音量設定〔settings-sound〕",
+    "設定 / BGMアレンジ〔settings-bgm〕",
+    "設定 / タイトル画像アレンジ〔settings-title〕",
+    "設定 / ホーム画面アレンジ〔settings-home〕"
+   ],
+   "usd_est": 0.294
+  },
+  {
+   "custom_id": "a010",
+   "area": "設定",
+   "scenes": [
+    "設定 / 画面テーマ〔settings-theme〕"
+   ],
+   "usd_est": 0.2587
+  },
+  {
+   "custom_id": "a011",
+   "area": "ヘルプ",
+   "scenes": [
+    "ヘルプ / ヘルプ(モンヒロバトルから)〔help〕"
+   ],
+   "usd_est": 0.2593
+  },
+  {
+   "custom_id": "a012",
+   "area": "クリスマスのイベントページ・HOME",
+   "scenes": [
+    "クリスマスのイベントページ・HOME / after-home-tablet〔after-home-tablet〕",
+    "クリスマスのイベントページ・HOME / after-home-tate〔after-home-tate〕",
+    "クリスマスのイベントページ・HOME / after-home-yoko〔after-home-yoko〕",
+    "クリスマスのイベントページ・HOME / open-bonus-tablet〔open-bonus-tablet〕",
+    "クリスマスのイベントページ・HOME / open-bonus-tate〔open-bonus-tate〕",
+    "クリスマスのイベントページ・HOME / open-bonus-yoko〔open-bonus-yoko〕"
+   ],
+   "usd_est": 0.2649
+  },
+  {
+   "custom_id": "a013",
+   "area": "クリスマスのイベントページ・HOME",
+   "scenes": [
+    "クリスマスのイベントページ・HOME / open-card-notice-tablet〔open-card-notice-tablet〕",
+    "クリスマスのイベントページ・HOME / open-card-notice-tate〔open-card-notice-tate〕",
+    "クリスマスのイベントページ・HOME / open-card-notice-yoko〔open-card-notice-yoko〕",
+    "クリスマスのイベントページ・HOME / open-home-tablet〔open-home-tablet〕",
+    "クリスマスのイベントページ・HOME / open-home-tate〔open-home-tate〕",
+    "クリスマスのイベントページ・HOME / open-home-yoko〔open-home-yoko〕"
+   ],
+   "usd_est": 0.2649
+  },
+  {
+   "custom_id": "a014",
+   "area": "クリスマスのイベントページ・HOME",
+   "scenes": [
+    "クリスマスのイベントページ・HOME / open-novel-tablet〔open-novel-tablet〕",
+    "クリスマスのイベントページ・HOME / open-novel-tate〔open-novel-tate〕",
+    "クリスマスのイベントページ・HOME / open-novel-yoko〔open-novel-yoko〕",
+    "クリスマスのイベントページ・HOME / open-raid-tablet〔open-raid-tablet〕",
+    "クリスマスのイベントページ・HOME / open-raid-tate〔open-raid-tate〕",
+    "クリスマスのイベントページ・HOME / open-raid-yoko〔open-raid-yoko〕"
+   ],
+   "usd_est": 0.2649
+  },
+  {
+   "custom_id": "a015",
+   "area": "クリスマスのイベントページ・HOME",
+   "scenes": [
+    "クリスマスのイベントページ・HOME / open-story-tablet〔open-story-tablet〕",
+    "クリスマスのイベントページ・HOME / open-story-tate〔open-story-tate〕",
+    "クリスマスのイベントページ・HOME / open-story-yoko〔open-story-yoko〕",
+    "クリスマスのイベントページ・HOME / pre-bonus-tablet〔pre-bonus-tablet〕",
+    "クリスマスのイベントページ・HOME / pre-bonus-tate〔pre-bonus-tate〕",
+    "クリスマスのイベントページ・HOME / pre-bonus-yoko〔pre-bonus-yoko〕"
+   ],
+   "usd_est": 0.2649
+  },
+  {
+   "custom_id": "a016",
+   "area": "クリスマスのイベントページ・HOME",
+   "scenes": [
+    "クリスマスのイベントページ・HOME / pre-home-tablet〔pre-home-tablet〕",
+    "クリスマスのイベントページ・HOME / pre-home-tate〔pre-home-tate〕",
+    "クリスマスのイベントページ・HOME / pre-home-yoko〔pre-home-yoko〕",
+    "クリスマスのイベントページ・HOME / pre-raid-tablet〔pre-raid-tablet〕",
+    "クリスマスのイベントページ・HOME / pre-raid-tate〔pre-raid-tate〕",
+    "クリスマスのイベントページ・HOME / pre-raid-yoko〔pre-raid-yoko〕"
+   ],
+   "usd_est": 0.2649
+  },
+  {
+   "custom_id": "a017",
+   "area": "クリスマスのイベントページ・HOME",
+   "scenes": [
+    "クリスマスのイベントページ・HOME / pre-story-tablet〔pre-story-tablet〕",
+    "クリスマスのイベントページ・HOME / pre-story-tate〔pre-story-tate〕",
+    "クリスマスのイベントページ・HOME / pre-story-yoko〔pre-story-yoko〕"
+   ],
+   "usd_est": 0.2583
+  },
+  {
+   "custom_id": "a018",
+   "area": "レイド・順位表",
+   "scenes": [
+    "レイド・順位表 / bonus-iphone-375x667〔bonus-iphone-375x667〕",
+    "レイド・順位表 / bonus-iphone-390x844〔bonus-iphone-390x844〕",
+    "レイド・順位表 / bonus-iphone-safari-390x664〔bonus-iphone-safari-390x664〕",
+    "レイド・順位表 / bonus-landscape-844x390〔bonus-landscape-844x390〕",
+    "レイド・順位表 / bonus-tablet-820x1180〔bonus-tablet-820x1180〕",
+    "レイド・順位表 / raid-iphone-375x667〔raid-iphone-375x667〕"
+   ],
+   "usd_est": 0.2619
+  },
+  {
+   "custom_id": "a019",
+   "area": "レイド・順位表",
+   "scenes": [
+    "レイド・順位表 / raid-iphone-390x844〔raid-iphone-390x844〕",
+    "レイド・順位表 / raid-iphone-safari-390x664〔raid-iphone-safari-390x664〕",
+    "レイド・順位表 / raid-landscape-844x390〔raid-landscape-844x390〕",
+    "レイド・順位表 / raid-tablet-820x1180〔raid-tablet-820x1180〕",
+    "レイド・順位表 / ranking-iphone-safari-390x664〔ranking-iphone-safari-390x664〕",
+    "レイド・順位表 / rewards-iphone-safari-390x664〔rewards-iphone-safari-390x664〕"
+   ],
+   "usd_est": 0.262
+  },
+  {
+   "custom_id": "a020",
+   "area": "レイド・順位表",
+   "scenes": [
+    "レイド・順位表 / story-iphone-375x667〔story-iphone-375x667〕",
+    "レイド・順位表 / story-iphone-390x844〔story-iphone-390x844〕",
+    "レイド・順位表 / story-iphone-safari-390x664〔story-iphone-safari-390x664〕",
+    "レイド・順位表 / story-landscape-844x390〔story-landscape-844x390〕",
+    "レイド・順位表 / story-tablet-820x1180〔story-tablet-820x1180〕"
+   ],
+   "usd_est": 0.2607
+  },
+  {
+   "custom_id": "a021",
+   "area": "事件簿の起動画面・綴じた結末・人物調書",
+   "scenes": [
+    "事件簿の起動画面・綴じた結末・人物調書 / boot-0-tall〔boot-0-tall〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / boot-all-tall〔boot-all-tall〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / boot-few-tall〔boot-few-tall〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / boot-half-land〔boot-half-land〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / boot-half-small〔boot-half-small〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / boot-half-tall〔boot-half-tall〕"
+   ],
+   "usd_est": 0.2604
+  },
+  {
+   "custom_id": "a022",
+   "area": "事件簿の起動画面・綴じた結末・人物調書",
+   "scenes": [
+    "事件簿の起動画面・綴じた結末・人物調書 / ends-few-tall〔ends-few-tall〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / prof-kuroba-c1〔prof-kuroba-c1〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / prof-kyuko-open〔prof-kyuko-open〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / prof-kyuko〔prof-kyuko〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / prof-list-all〔prof-list-all〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / prof-list-tall〔prof-list-tall〕"
+   ],
+   "usd_est": 0.2607
+  },
+  {
+   "custom_id": "a023",
+   "area": "事件簿の起動画面・綴じた結末・人物調書",
+   "scenes": [
+    "事件簿の起動画面・綴じた結末・人物調書 / prof-momosuke〔prof-momosuke〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / rank-tall〔rank-tall〕",
+    "事件簿の起動画面・綴じた結末・人物調書 / read-menu-tall〔read-menu-tall〕"
+   ],
+   "usd_est": 0.2562
+  },
+  {
+   "custom_id": "a024",
+   "area": "事件簿の人物調書",
+   "scenes": [
+    "事件簿の人物調書 / 0-none-list-tate〔0-none-list-tate〕",
+    "事件簿の人物調書 / 0-none-list-yoko〔0-none-list-yoko〕",
+    "事件簿の人物調書 / 0-none-list-yokosmall〔0-none-list-yokosmall〕",
+    "事件簿の人物調書 / 1-ch1-kuroba-tate〔1-ch1-kuroba-tate〕",
+    "事件簿の人物調書 / 1-ch1-kuroba-yoko〔1-ch1-kuroba-yoko〕",
+    "事件簿の人物調書 / 1-ch1-kuroba-yokosmall〔1-ch1-kuroba-yokosmall〕"
+   ],
+   "usd_est": 0.26
+  },
+  {
+   "custom_id": "a025",
+   "area": "事件簿の人物調書",
+   "scenes": [
+    "事件簿の人物調書 / 1-ch1-kyuko-tate〔1-ch1-kyuko-tate〕",
+    "事件簿の人物調書 / 1-ch1-kyuko-yoko〔1-ch1-kyuko-yoko〕",
+    "事件簿の人物調書 / 1-ch1-kyuko-yokosmall〔1-ch1-kyuko-yokosmall〕",
+    "事件簿の人物調書 / 1-ch1-list-tate〔1-ch1-list-tate〕",
+    "事件簿の人物調書 / 1-ch1-list-yoko〔1-ch1-list-yoko〕",
+    "事件簿の人物調書 / 1-ch1-list-yokosmall〔1-ch1-list-yokosmall〕"
+   ],
+   "usd_est": 0.2599
+  },
+  {
+   "custom_id": "a026",
+   "area": "事件簿の人物調書",
+   "scenes": [
+    "事件簿の人物調書 / 2-ch7-kuroba-tate〔2-ch7-kuroba-tate〕",
+    "事件簿の人物調書 / 2-ch7-kuroba-yoko〔2-ch7-kuroba-yoko〕",
+    "事件簿の人物調書 / 2-ch7-kuroba-yokosmall〔2-ch7-kuroba-yokosmall〕",
+    "事件簿の人物調書 / 2-ch7-kyuko-tate〔2-ch7-kyuko-tate〕",
+    "事件簿の人物調書 / 2-ch7-kyuko-yoko〔2-ch7-kyuko-yoko〕",
+    "事件簿の人物調書 / 2-ch7-kyuko-yokosmall〔2-ch7-kyuko-yokosmall〕"
+   ],
+   "usd_est": 0.26
+  },
+  {
+   "custom_id": "a027",
+   "area": "事件簿の人物調書",
+   "scenes": [
+    "事件簿の人物調書 / 2-ch7-list-tate〔2-ch7-list-tate〕",
+    "事件簿の人物調書 / 2-ch7-list-yoko〔2-ch7-list-yoko〕",
+    "事件簿の人物調書 / 2-ch7-list-yokosmall〔2-ch7-list-yokosmall〕",
+    "事件簿の人物調書 / 3-true-kuroba-tate〔3-true-kuroba-tate〕",
+    "事件簿の人物調書 / 3-true-kuroba-yoko〔3-true-kuroba-yoko〕",
+    "事件簿の人物調書 / 3-true-kuroba-yokosmall〔3-true-kuroba-yokosmall〕"
+   ],
+   "usd_est": 0.26
+  },
+  {
+   "custom_id": "a028",
+   "area": "事件簿の人物調書",
+   "scenes": [
+    "事件簿の人物調書 / 3-true-kyuko-tate〔3-true-kyuko-tate〕",
+    "事件簿の人物調書 / 3-true-kyuko-yoko〔3-true-kyuko-yoko〕",
+    "事件簿の人物調書 / 3-true-kyuko-yokosmall〔3-true-kyuko-yokosmall〕",
+    "事件簿の人物調書 / 3-true-list-tate〔3-true-list-tate〕",
+    "事件簿の人物調書 / 3-true-list-yoko〔3-true-list-yoko〕",
+    "事件簿の人物調書 / 3-true-list-yokosmall〔3-true-list-yokosmall〕"
+   ],
+   "usd_est": 0.26
+  },
+  {
+   "custom_id": "a029",
+   "area": "事件簿の見取り図",
+   "scenes": [
+    "事件簿の見取り図 / 01-title〔01-title〕",
+    "事件簿の見取り図 / 02-map-folded〔02-map-folded〕",
+    "事件簿の見取り図 / 03-sheet〔03-sheet〕",
+    "事件簿の見取り図 / 04-after-1〔04-after-1〕",
+    "事件簿の見取り図 / 04-after-2〔04-after-2〕",
+    "事件簿の見取り図 / 04-after-3〔04-after-3〕"
+   ],
+   "usd_est": 0.2603
+  },
+  {
+   "custom_id": "a030",
+   "area": "事件簿の見取り図",
+   "scenes": [
+    "事件簿の見取り図 / 04-after-4〔04-after-4〕",
+    "事件簿の見取り図 / 05-map-open-c2〔05-map-open-c2〕"
+   ],
+   "usd_est": 0.2546
+  },
+  {
+   "custom_id": "a031",
+   "area": "事件簿の本文",
+   "scenes": [
+    "事件簿の本文 / 01-a1〔01-a1〕",
+    "事件簿の本文 / 02-a2-atsu〔02-a2-atsu〕",
+    "事件簿の本文 / 03-a2-sora〔03-a2-sora〕",
+    "事件簿の本文 / 04-x1-sora〔04-x1-sora〕",
+    "事件簿の本文 / 05-x2-atsu〔05-x2-atsu〕",
+    "事件簿の本文 / 06-x3-sora〔06-x3-sora〕"
+   ],
+   "usd_est": 0.2603
+  },
+  {
+   "custom_id": "a032",
+   "area": "事件簿の本文",
+   "scenes": [
+    "事件簿の本文 / 07-c7-atsu〔07-c7-atsu〕",
+    "事件簿の本文 / 08-c8-atsu〔08-c8-atsu〕",
+    "事件簿の本文 / 09-c8-sora〔09-c8-sora〕",
+    "事件簿の本文 / 10-c8-past〔10-c8-past〕"
+   ],
+   "usd_est": 0.2574
+  }
+ ]
+}

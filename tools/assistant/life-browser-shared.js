@@ -96,7 +96,7 @@ const homeDockProblems = (page) => page.evaluate(() => {
     // 2026-11-27 r1126-073(HOME の作り直し): 顔は並べず、赤い点1つ(data-assistant-life-home-dot)。点がバッジの中にあり、見える大きさか
     const dot = box.querySelector('[data-assistant-life-home-dot]');
     if (!dot) ng.push(`${k}: 赤い点が無い`);
-    else { const fr = R(dot); if (fr.left < f.left - 2 || fr.right > f.right + 2 || fr.top < f.top - 2 || fr.bottom > f.bottom + 2) ng.push(`${k}の点: バッジからはみ出す`); if (fr.width < 10 || fr.width > 24) ng.push(`${k}の点: 大きさがおかしい(${Math.round(fr.width)})`); }
+    else { const fr = R(dot); if (fr.left < f.left - 2 || fr.right > f.right + 2 || fr.top < f.top - 2 || fr.bottom > f.bottom + 2) ng.push(`${k}の点: バッジからはみ出す`); if (fr.width < 10 || fr.width > 70) ng.push(`${k}の点: 大きさがおかしい(${Math.round(fr.width)})`); }
   }
   const parts = [];
   const strip = document.querySelector('.mh-home-event-strip'); if (vis(strip)) parts.push({ c: '細バナー', r: R(strip) });

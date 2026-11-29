@@ -38,7 +38,7 @@ const reached = new Map();
 let paths = 0; let stuck = 0;
 const visited = new Set();
 const endBranchSeen = new Set();
-const MAX_PATHS = 20000; // r1126-108 で分かれ道が増え、4000 では A1 の③(おまけ)までたどり着けなくなった
+const MAX_PATHS = 80000; // r1126-108 で分かれ道が増え、4000 では A1 の③(おまけ)までたどり着けなくなった。r1126-115 追記19 の途中で主役が変わる道(M2 ははじめから出る)で 20000 では過去編の END-I2 まで届かなくなった
 
 // 返しを読んだあと then のとおりに進める(画面の XmasNovelScreen と同じ手順)
 const afterAnswer = (res, q) => {
@@ -82,6 +82,8 @@ const walk = (cur0, depth, log) => {
       opts.forEach((o) => {
         const sc = o.to ? S.scenes.find((x) => x.id === o.to) : null;
         if (sc && sc.chapter === 'END') { const key = `${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
+        // 主役の探偵が入れ替わる枝(f_DET を書く選択肢・r1126-115 追記19 の途中の分かれ道)も、同じ選択・同じ派で一度たどれば十分(その先は版の場面の1本道。3人分の枝で道が上限を超えるため)
+        if (JSON.stringify(o.set || '').includes('f_DET') && !/^A1$/.test(row.id)) { const key = `det|${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
         tries.push([o.i]);
       });
     } else {
@@ -194,7 +196,12 @@ const screen = fs.readFileSync(P('79-screen-xmas-novel.jsx'), 'utf8');
 if (!SAMPLE_MODE) {
   const FR = ['close', 'normal', 'far'];
   S.scenes.forEach((sc) => { if (sc.frame && !FR.includes(sc.frame)) fail(`${sc.id}: 立ち絵の見せ方の印がおかしい(${sc.frame})`); (sc.rows || []).forEach((r) => { if (r.f && !FR.includes(r.f)) fail(`${r.id}: 立ち絵の見せ方の印がおかしい(${r.f})`); }); });
-  if (!S.scenes.some((sc) => sc.frame === 'close') || !S.scenes.some((sc) => sc.frame === 'far')) fail('立ち絵の見せ方: 寄り・引きの場面が1つも無い(台本の〔立ち:寄り〕〔立ち:引き〕が読めていない)');
+  // 寄り・引きは台詞の行に付ける(場面まるごとの印はやめた・r1126-115 追記15)
+  const hasF = (f) => S.scenes.some((sc) => sc.frame === f || (sc.rows || []).some((r) => r.f === f));
+  if (!hasF('close') || !hasF('far')) fail('立ち絵の見せ方: 寄り・引きの行が1つも無い(台本の〔立ち:寄り〕〔立ち:引き〕が読めていない)');
+  // 当て方の決まり(CRAFT.md 9: 場面まるごとの印なし・寄りは場面で2行まで・引きは1行まで・寄りと引きを隣りあわせない・暗い場面で明るい差分なし)
+  try { execFileSync(process.execPath, [path.join(__dirname, 'xmas-novel-stand-list.js'), '--strict'], { stdio: 'pipe' }); }
+  catch (e) { fail(`立ち絵の当て方が決まりに合わない(node tools/novel/xmas-novel-stand-list.js --write で issues.tsv を見る)\n${String(e.stdout || '').trim().split('\n').slice(-1)[0]}`); }
   const cut = (a, b) => { const i = screen.indexOf(a); return i < 0 ? '' : screen.slice(i, screen.indexOf(b, i)); };
   const src = `${cut('const XMAS_NOVEL_FRAMES', 'const useXmasNovelPlace')}\nthis.F = { XMAS_NOVEL_MARKS, xmasNovelPlaceFig, xmasNovelFrameOf };`;
   const fx = vm.createContext({});
