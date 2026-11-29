@@ -468,6 +468,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-boot-btn:disabled { opacity: .45; }
 .mh-nv-boot-press { color: var(--hr-bone2); }
 .mh-hr-scratch { position: absolute; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(226,217,196,.22), transparent); }
+.mh-nv .overflow-y-auto, .mh-nv-scroll, .mh-nv-card { overflow-x: hidden; } /* 影がはみ出して横に動くのを止める */
 .mh-nv-boot-stalker { left: 38%; top: 30%; width: min(90vw, 420px); }
 @media (orientation: landscape) and (max-height: 560px) {
   .mh-hr-folder { padding: 14px 16px 14px; }
