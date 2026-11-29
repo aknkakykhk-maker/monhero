@@ -38,7 +38,7 @@ const reached = new Map();
 let paths = 0; let stuck = 0;
 const visited = new Set();
 const endBranchSeen = new Set();
-const MAX_PATHS = 20000; // r1126-108 で分かれ道が増え、4000 では A1 の③(おまけ)までたどり着けなくなった
+const MAX_PATHS = 80000; // r1126-108 で分かれ道が増え、4000 では A1 の③(おまけ)までたどり着けなくなった。r1126-115 追記19 の途中で主役が変わる道(M2 ははじめから出る)で 20000 では過去編の END-I2 まで届かなくなった
 
 // 返しを読んだあと then のとおりに進める(画面の XmasNovelScreen と同じ手順)
 const afterAnswer = (res, q) => {
