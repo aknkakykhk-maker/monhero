@@ -792,8 +792,9 @@ const main = () => {
   lint(data);
   { // 間と無音の札は1章3か所まで(多いと効かない・r1126-115 追記26 C1)
     const per = {};
-    //   結末の場面が全部入る END だけは、場面(1つの結末の話)ごとに数える(r1130 死の場面の最期の視点。どの結末も1本の短い話なので)
-    data.scenes.forEach((sc) => sc.rows.forEach((r) => { const key = sc.chapter === 'END' ? `END:${sc.id}` : sc.chapter; if (r.hush || r.wait || r.pace) (per[key] = per[key] || []).push(r.k); }));
+    //   結末の場面が全部入る END と、強制バッドへ入る別れ道の場面(番号の末尾が -X・-X18 など)は、場面(1つの結末の話)ごとに数える
+//   (r1130 死の場面の最期の視点。どれも本編の章とは別に読む1本の短い話なので)
+    data.scenes.forEach((sc) => sc.rows.forEach((r) => { const key = sc.chapter === 'END' || /-X\d*$/.test(sc.id) ? `${sc.chapter}:${sc.id}` : sc.chapter; if (r.hush || r.wait || r.pace) (per[key] = per[key] || []).push(r.k); }));
     // あつ派/ソラシド派の行(番号の末尾 a / s)はどちらか片方しか出ないので、対で1か所と数える
     const one = (ks) => new Set(ks.map((k) => k.replace(/(\d)[as]$/, '$1'))).size;
     Object.entries(per).forEach(([ch, ks]) => { if (one(ks) > 3) note(ch, `間と無音の札が${one(ks)}か所(1章3か所まで): ${ks.join(' ')}`); });
