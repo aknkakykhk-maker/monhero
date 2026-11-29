@@ -198,7 +198,7 @@ const XMAS_NOVEL_PROFILE_CSS = `
   background: linear-gradient(180deg, #2a2119, #19130e); box-shadow: 0 0 0 1px rgba(165,156,135,.18), 0 6px 14px rgba(0,0,0,.55), inset 0 0 18px rgba(0,0,0,.45); }
 .mh-nv-prof-cell:nth-child(3n+1) { transform: rotate(-.6deg); } .mh-nv-prof-cell:nth-child(3n) { transform: rotate(.5deg); }
 .mh-nv-prof-cell:disabled { opacity: .55; }
-.mh-nv-prof-cell .no { font-size: 10px; color: var(--hr-bone2, #a59c87); }
+.mh-nv-prof-cell .no { font-size: 11px; color: #c9bfa8; }
 .mh-nv-prof-cell .nm { font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 .mh-nv-prof-photo { position: relative; display: block; width: 78%; padding: 4px 4px 9px; background: #cbbf9f; box-shadow: 0 3px 6px rgba(0,0,0,.6); transform: rotate(-1.5deg); }
 .mh-nv-prof-photo.big { width: 96px; flex: none; transform: rotate(-2.5deg); }
@@ -217,7 +217,8 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-name { font-size: 24px; font-weight: 900; letter-spacing: .12em; line-height: 1.2; }
 .mh-nv-prof-say { margin-top: 10px; padding-left: 1em; text-indent: -1em; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
 .mh-nv-prof-item { padding: 8px 10px; background: rgba(0,0,0,.22); box-shadow: inset 2px 0 0 rgba(109,11,18,.8); }
-.mh-nv-prof-label { font-size: 11px; font-weight: 900; letter-spacing: .25em; color: var(--hr-red2, #b3121c); }
+/* 欄の見出しが暗い赤で茶色地に埋もれていた(総点検 AT-2611E-358・369) */
+.mh-nv-prof-label { font-size: 13px; font-weight: 900; letter-spacing: .2em; color: #e0534f; text-shadow: 0 1px 2px #000; }
 .mh-nv-prof-text { margin-top: 3px; font-size: 13px; line-height: 1.75; }
 .mh-nv-prof-hint { margin-top: 2px; font-size: 10px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-seal { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 12px; color: var(--hr-bone2, #a59c87); background: repeating-linear-gradient(135deg, #1d1711 0 8px, #191410 8px 16px); box-shadow: 0 0 0 1px rgba(165,156,135,.25); }
