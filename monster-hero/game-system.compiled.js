@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cc838c64f5b2c325
+// source-sha256: c05c1ab50981ef93
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8848,6 +8848,7 @@ const Audio_ = (() => {
     "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
     "audio/se-xmas-novel-laugh.mp3": "3d471d7fc744",
     "audio/se-xmas-scream-distant.mp3": "bd1155aab31e",
+    "audio/se-xmas-swell-reverse.mp3": "cbe822989d65",
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1"
   };
@@ -171327,45 +171328,91 @@ const XMAS_NOVEL_SCRIPT = {
     };
   };
   S.heartbeat = (ctx, out, o = {}) => {
-    const bpm = o.bpm || 66,
-      gap = 60 / bpm,
+    const race = !!o.race,
+      fade = !!o.fade;
+    const bpm = o.bpm || (race ? 118 : fade ? 64 : 66),
+      gap0 = 60 / bpm,
       master = gainNode(ctx, out, 1);
-    const lp = filter(ctx, master, 'lowpass', 260, 0.7);
-    const beat = (t, v) => {
+    const lp = filter(ctx, master, 'lowpass', race ? 340 : 280, 0.7);
+    const beat = (t, v, k, gap) => {
+      const dub = Math.min(0.29, gap * 0.36),
+        soft = fade ? Math.pow(0.82, k) : 1;
       tone(ctx, lp, t, {
-        f: 62,
+        f: 48,
+        to: 33,
+        glide: 0.17,
+        dur: 0.22,
+        peak: 0.5 * v,
+        attack: 0.012
+      });
+      tone(ctx, lp, t, {
+        f: 64,
         to: 40,
         glide: 0.1,
-        dur: 0.14,
-        peak: 0.7 * v,
+        dur: 0.15,
+        peak: 0.62 * v,
         attack: 0.008
       });
-      tone(ctx, lp, t + 0.27, {
-        f: 70,
+      noiseHit(ctx, lp, t, {
+        pink: true,
+        type: 'lowpass',
+        f: 190,
+        dur: 0.09,
+        peak: 0.42 * v,
+        offset: 0.13 + k % 9 * 0.07
+      });
+      tone(ctx, lp, t + dub, {
+        f: 72,
         to: 46,
         glide: 0.08,
         dur: 0.11,
-        peak: 0.47 * v,
+        peak: 0.44 * v * soft,
         attack: 0.006
+      });
+      noiseHit(ctx, lp, t + dub, {
+        pink: true,
+        type: 'lowpass',
+        f: 210,
+        dur: 0.06,
+        peak: 0.26 * v * soft,
+        offset: 0.41 + k % 7 * 0.05
       });
     };
     if (o.beats !== 0) {
-      const n = o.beats || 6,
-        t0 = ctx.currentTime + 0.02;
-      for (let i = 0; i < n; i++) beat(t0 + i * gap, 1);
+      const n = o.beats || 6;
+      let t = ctx.currentTime + 0.02,
+        gap = gap0;
+      for (let i = 0; i < n; i++) {
+        const v = fade ? Math.pow(0.8, i) : race ? Math.min(1.15, 0.9 + i * 0.04) : 1;
+        if (fade) lp.frequency.setValueAtTime(Math.max(120, 280 * Math.pow(0.88, i)), t);
+        beat(t, v, i, gap);
+        t += gap;
+        if (fade) gap *= 1.22;
+      }
       return {
-        dur: n * gap + 0.4
+        dur: t - ctx.currentTime + 0.4
       };
     }
-    let next = ctx.currentTime + 0.05;
+    let next = ctx.currentTime + 0.05,
+      k = 0;
     const timer = setInterval(() => {
       while (next < ctx.currentTime + 0.3) {
-        beat(next, 1);
-        next += gap;
+        beat(next, 1, k++, gap0);
+        next += gap0;
       }
     }, 100);
     return looper(ctx, master, [() => clearInterval(timer)]);
   };
+  S.heartbeatRace = (ctx, out, o = {}) => S.heartbeat(ctx, out, {
+    beats: 8,
+    ...o,
+    race: true
+  });
+  S.heartbeatFade = (ctx, out, o = {}) => S.heartbeat(ctx, out, {
+    beats: 6,
+    ...o,
+    fade: true
+  });
   S.breath = (ctx, out, o = {}) => {
     const n = o.count || 2,
       inS = o.fast ? 0.35 : 0.9,
@@ -172008,6 +172055,471 @@ const XMAS_NOVEL_SCRIPT = {
       dur: n * every + 1.4
     };
   };
+  S.assault = (ctx, out, o = {}) => {
+    const c = store(ctx);
+    c.assaultN = (c.assaultN || 0) + 1;
+    const n = Math.max(1, Math.min(3, o.count || 1)),
+      r = rand(313 + c.assaultN * 17);
+    const t0 = ctx.currentTime + 0.02 + (o.swing === false ? 0 : 0.17);
+    const room = withReverb(ctx, gainNode(ctx, out, 1.1), 1.3, 0.26);
+    if (o.swing !== false) noiseHit(ctx, room, t0 - 0.17, {
+      f: 600,
+      sweep: 2400,
+      q: 1.1,
+      attack: 0.13,
+      dur: 0.03,
+      peak: 0.13,
+      offset: r()
+    });
+    let t = t0;
+    for (let i = 0; i < n; i++) {
+      const v = Math.min(1.2, 1 + i * 0.1);
+      noiseHit(ctx, room, t, {
+        f: 1700 + r() * 500,
+        q: 1.6,
+        dur: 0.028,
+        peak: 0.4 * v,
+        offset: r()
+      });
+      tone(ctx, room, t, {
+        f: 430 + r() * 40,
+        to: 170,
+        glide: 0.04,
+        dur: 0.06,
+        peak: 0.22 * v,
+        type: 'triangle'
+      });
+      tone(ctx, room, t, {
+        f: 94 - i * 4,
+        to: 34,
+        glide: 0.18,
+        dur: 0.5,
+        peak: 0.6 * v
+      });
+      noiseHit(ctx, room, t, {
+        pink: true,
+        type: 'lowpass',
+        f: 430,
+        dur: 0.22,
+        peak: 0.55 * v,
+        offset: r()
+      });
+      if (o.wet !== false) noiseHit(ctx, room, t + 0.012, {
+        f: 950,
+        sweep: 240,
+        q: 4,
+        attack: 0.004,
+        dur: 0.12,
+        peak: 0.17 * v,
+        offset: r()
+      });
+      if (i < n - 1) t += 0.58 + r() * 0.12;
+    }
+    tone(ctx, room, t + 0.06, {
+      f: 56,
+      to: 47,
+      glide: 1,
+      attack: 0.06,
+      dur: 1.1,
+      peak: 0.12
+    });
+    return {
+      dur: t - ctx.currentTime + 1.6
+    };
+  };
+  S.struggle = (ctx, out, o = {}) => {
+    const sec = Math.max(1, Math.min(5, o.sec || 2.4)),
+      t0 = ctx.currentTime + 0.02,
+      r = rand(919);
+    const bus = withReverb(ctx, gainNode(ctx, out, 1.5), 0.9, 0.22);
+    for (let t = t0; t < t0 + sec; t += 0.08 + r() * 0.2) {
+      noiseHit(ctx, bus, t, {
+        f: 1500 + r() * 2400,
+        q: 0.8 + r(),
+        attack: 0.015 + r() * 0.05,
+        dur: 0.05 + r() * 0.12,
+        peak: 0.16 + r() * 0.2,
+        offset: r()
+      });
+    }
+    for (let k = 0; k < Math.round(sec * 2); k++) {
+      noiseHit(ctx, bus, t0 + r() * sec, {
+        f: 650 + r() * 600,
+        sweep: 330,
+        q: 2.2,
+        attack: 0.03,
+        dur: 0.13,
+        peak: 0.2,
+        offset: r()
+      });
+    }
+    [0.15, 0.47, 0.76].forEach((p, k) => {
+      const t = t0 + p * sec + r() * 0.08;
+      tone(ctx, bus, t, {
+        f: 118 - k * 10,
+        to: 52,
+        glide: 0.1,
+        dur: 0.2,
+        peak: 0.42
+      });
+      noiseHit(ctx, bus, t, {
+        pink: true,
+        type: 'lowpass',
+        f: 620,
+        dur: 0.11,
+        peak: 0.36,
+        offset: r()
+      });
+    });
+    for (let k = 0; k < Math.round(sec * 1.7); k++) {
+      noiseHit(ctx, bus, t0 + 0.18 + k * 0.58 + r() * 0.12, {
+        pink: true,
+        f: 1250,
+        q: 1.2,
+        attack: 0.01,
+        dur: 0.12,
+        peak: 0.55,
+        offset: r()
+      });
+    }
+    return {
+      dur: sec + 0.6
+    };
+  };
+  S.ringing = (ctx, out, o = {}) => {
+    const sec = Math.max(1, Math.min(8, o.sec || 3.2)),
+      t = ctx.currentTime + 0.02;
+    tone(ctx, out, t, {
+      f: 6050,
+      attack: 0.35,
+      hold: sec - 0.35,
+      dur: 1.7,
+      peak: 0.05
+    });
+    tone(ctx, out, t + 0.1, {
+      f: 6135,
+      attack: 0.5,
+      hold: sec - 0.6,
+      dur: 1.4,
+      peak: 0.028
+    });
+    tone(ctx, out, t, {
+      f: 3020,
+      attack: 0.6,
+      hold: sec * 0.5,
+      dur: 1.2,
+      peak: 0.012
+    });
+    noiseHit(ctx, out, t, {
+      pink: true,
+      type: 'lowpass',
+      f: 210,
+      attack: 0.25,
+      dur: sec * 0.8,
+      peak: 0.22
+    });
+    return {
+      dur: sec + 1.8
+    };
+  };
+  S.fadeAway = (ctx, out, o = {}) => {
+    const sec = Math.max(2, Math.min(9, o.sec || 4.5)),
+      t = ctx.currentTime + 0.02,
+      master = gainNode(ctx, out, 1);
+    const s = ctx.createBufferSource();
+    s.buffer = pinkBuf(ctx);
+    s.loop = true;
+    const lp = filter(ctx, master, 'lowpass', 2600, 0.9),
+      g = ctx.createGain();
+    lp.frequency.setValueAtTime(2600, t);
+    lp.frequency.exponentialRampToValueAtTime(110, t + sec);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.75, t + 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+    s.connect(g).connect(lp);
+    s.start(t, 0.7);
+    s.stop(t + sec + 0.1);
+    const osc = ctx.createOscillator(),
+      og = ctx.createGain(),
+      lfo = ctx.createOscillator(),
+      lg = ctx.createGain();
+    osc.frequency.value = 42;
+    lfo.frequency.value = 0.6;
+    lg.gain.value = 0.05;
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.exponentialRampToValueAtTime(0.14, t + sec * 0.4);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+    lfo.connect(lg).connect(og.gain);
+    osc.connect(og).connect(master);
+    osc.start(t);
+    lfo.start(t);
+    osc.stop(t + sec + 0.1);
+    lfo.stop(t + sec + 0.1);
+    const lpH = filter(ctx, master, 'lowpass', 160, 0.7);
+    [[0.7, 0.5], [0.7 + sec * 0.3, 0.32], [0.7 + sec * 0.68, 0.18]].forEach(([d, v]) => {
+      tone(ctx, lpH, t + d, {
+        f: 56,
+        to: 36,
+        glide: 0.12,
+        dur: 0.18,
+        peak: v,
+        attack: 0.012
+      });
+      tone(ctx, lpH, t + d + 0.3, {
+        f: 62,
+        to: 40,
+        glide: 0.08,
+        dur: 0.12,
+        peak: v * 0.55,
+        attack: 0.008
+      });
+    });
+    return {
+      dur: sec + 0.2
+    };
+  };
+  S.lastBreath = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02;
+    noiseHit(ctx, out, t, {
+      pink: true,
+      f: 1300,
+      sweep: 1750,
+      q: 1,
+      attack: 0.32,
+      dur: 0.14,
+      peak: 0.55,
+      offset: 0.2
+    });
+    noiseHit(ctx, out, t + 0.12, {
+      pink: true,
+      f: 1500,
+      q: 1.4,
+      attack: 0.05,
+      dur: 0.06,
+      peak: 0.25,
+      offset: 0.9
+    });
+    const te = t + 0.7,
+      len = 2.1;
+    const s = ctx.createBufferSource();
+    s.buffer = pinkBuf(ctx);
+    const bp = ctx.createBiquadFilter(),
+      g = ctx.createGain();
+    bp.type = 'bandpass';
+    bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(820, te);
+    bp.frequency.exponentialRampToValueAtTime(300, te + len);
+    g.gain.setValueAtTime(0.0001, te);
+    g.gain.exponentialRampToValueAtTime(1.3, te + 0.22);
+    g.gain.exponentialRampToValueAtTime(0.0001, te + len);
+    s.connect(bp).connect(g).connect(out);
+    s.start(te, 1.3);
+    s.stop(te + len + 0.1);
+    if (o.rattle !== false) {
+      const s2 = ctx.createBufferSource();
+      s2.buffer = pinkBuf(ctx);
+      const lp = ctx.createBiquadFilter(),
+        am = ctx.createGain(),
+        env = ctx.createGain(),
+        lfo = ctx.createOscillator(),
+        lg = ctx.createGain();
+      lp.type = 'lowpass';
+      lp.frequency.value = 480;
+      am.gain.value = 0.5;
+      lfo.type = 'square';
+      lfo.frequency.setValueAtTime(26, te);
+      lfo.frequency.linearRampToValueAtTime(17, te + len);
+      lg.gain.value = 0.5;
+      env.gain.setValueAtTime(0.0001, te + 0.1);
+      env.gain.exponentialRampToValueAtTime(0.5, te + 0.4);
+      env.gain.exponentialRampToValueAtTime(0.0001, te + len * 0.8);
+      lfo.connect(lg).connect(am.gain);
+      s2.connect(lp).connect(am).connect(env).connect(out);
+      s2.start(te + 0.1, 2.2);
+      lfo.start(te + 0.1);
+      s2.stop(te + len);
+      lfo.stop(te + len);
+    }
+    return {
+      dur: 0.7 + len + 0.2
+    };
+  };
+  S.fallFloor = (ctx, out) => {
+    const t = ctx.currentTime + 0.02,
+      room = withReverb(ctx, gainNode(ctx, out, 1.2), 1.2, 0.26),
+      r = rand(4401);
+    tone(ctx, room, t, {
+      f: 140,
+      to: 80,
+      glide: 0.06,
+      dur: 0.12,
+      peak: 0.3
+    });
+    noiseHit(ctx, room, t, {
+      f: 700,
+      q: 1,
+      dur: 0.06,
+      peak: 0.2,
+      offset: r()
+    });
+    const tb = t + 0.24;
+    tone(ctx, room, tb, {
+      f: 82,
+      to: 34,
+      glide: 0.2,
+      dur: 0.55,
+      peak: 0.62
+    });
+    noiseHit(ctx, room, tb, {
+      pink: true,
+      type: 'lowpass',
+      f: 380,
+      dur: 0.24,
+      peak: 0.6,
+      offset: r()
+    });
+    noiseHit(ctx, room, tb + 0.01, {
+      f: 520,
+      q: 1.3,
+      dur: 0.08,
+      peak: 0.24,
+      offset: r()
+    });
+    tone(ctx, room, tb + 0.19, {
+      f: 300,
+      to: 190,
+      glide: 0.04,
+      dur: 0.07,
+      peak: 0.16,
+      type: 'triangle'
+    });
+    noiseHit(ctx, room, tb + 0.19, {
+      f: 1100,
+      q: 2,
+      dur: 0.03,
+      peak: 0.14,
+      offset: r()
+    });
+    noiseHit(ctx, room, tb + 0.3, {
+      f: 2400,
+      q: 0.8,
+      attack: 0.08,
+      dur: 0.35,
+      peak: 0.08,
+      offset: r()
+    });
+    return {
+      dur: 1.9
+    };
+  };
+  S.fallSnow = (ctx, out) => {
+    const t = ctx.currentTime + 0.02,
+      r = rand(5502),
+      bus = gainNode(ctx, out, 1.3);
+    for (let k = 0; k < 60; k++) {
+      noiseHit(ctx, bus, t + Math.pow(r(), 0.7) * 0.28, {
+        f: 800 + r() * 2200,
+        q: 2 + r() * 3,
+        dur: 0.01 + r() * 0.02,
+        peak: 0.25 + r() * 0.35,
+        offset: r()
+      });
+    }
+    tone(ctx, bus, t + 0.03, {
+      f: 66,
+      to: 34,
+      glide: 0.2,
+      dur: 0.4,
+      peak: 0.55
+    });
+    noiseHit(ctx, bus, t, {
+      pink: true,
+      type: 'lowpass',
+      f: 260,
+      attack: 0.03,
+      dur: 0.3,
+      peak: 0.75,
+      offset: r()
+    });
+    noiseHit(ctx, bus, t + 0.25, {
+      f: 5200,
+      q: 0.5,
+      attack: 0.08,
+      dur: 0.9,
+      peak: 0.05,
+      offset: r()
+    });
+    return {
+      dur: 1.5
+    };
+  };
+  S.fallStairs = (ctx, out) => {
+    const t0 = ctx.currentTime + 0.02,
+      room = withReverb(ctx, gainNode(ctx, out, 1.2), 1.5, 0.3),
+      r = rand(6603);
+    const at = [0, 0.34, 0.6, 0.8, 0.97, 1.12, 1.3];
+    at.forEach((d, i) => {
+      const t = t0 + d + r() * 0.03,
+        v = 0.65 + r() * 0.35;
+      tone(ctx, room, t, {
+        f: 120 - r() * 30,
+        to: 55,
+        glide: 0.08,
+        dur: 0.2,
+        peak: 0.42 * v
+      });
+      noiseHit(ctx, room, t, {
+        pink: true,
+        type: 'lowpass',
+        f: 520,
+        dur: 0.1,
+        peak: 0.36 * v,
+        offset: r()
+      });
+      tone(ctx, room, t + 0.004, {
+        f: 330 + r() * 90,
+        to: 210,
+        glide: 0.03,
+        dur: 0.05,
+        peak: 0.13 * v,
+        type: 'triangle'
+      });
+      if (i === 2 || i === 5) creak(ctx, room, t + 0.03, {
+        len: 0.2,
+        from: 40,
+        to: 26,
+        peak: 0.06,
+        body: 820
+      });
+    });
+    const te = t0 + 1.62;
+    tone(ctx, room, te, {
+      f: 80,
+      to: 32,
+      glide: 0.22,
+      dur: 0.6,
+      peak: 0.62
+    });
+    noiseHit(ctx, room, te, {
+      pink: true,
+      type: 'lowpass',
+      f: 360,
+      dur: 0.26,
+      peak: 0.6,
+      offset: r()
+    });
+    noiseHit(ctx, room, te + 0.35, {
+      f: 2200,
+      q: 0.8,
+      attack: 0.08,
+      dur: 0.3,
+      peak: 0.06,
+      offset: r()
+    });
+    return {
+      dur: 3.1
+    };
+  };
   const LIST = [['knock', 'ノック「ドン、ドン！」(木の扉を拳で)', '事件簿: 扉を叩く(kind: heavy 重い扉 / glass 窓ガラス / soft 小さな「コン」)。1打ごとに少しずつ違う', {
     count: 3
   }], ['knockGlass', '窓ガラスを指で叩く「コン……コン」', '事件簿: 窓・鏡を叩く', {
@@ -172034,7 +172546,11 @@ const XMAS_NOVEL_SCRIPT = {
     count: 7
   }], ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', {
     count: 4
-  }]];
+  }], ['heartbeatRace', '速く強く打つ心臓「ドクドクドク」', '事件簿: 襲われる・逃げる・追いつめられる', {
+    beats: 8
+  }], ['heartbeatFade', '弱まっていく心臓「ドクン……ドクン…………」', '事件簿: 意識が遠のく・死に近づく(1打ごとに間が広がり、弱く、こもる)', {
+    beats: 6
+  }], ['assault', '襲う一打「ガッ……ゴッ」', '事件簿: 殴られる・後ろから襲われる瞬間(count で2〜3打)', {}], ['struggle', 'もみ合い「ザッ、ドン、ハッ……」', '事件簿: つかみ合う・振りほどこうとする', {}], ['ringing', '耳鳴り「キーーン」(小さく)', '事件簿: 衝撃のあと・頭を打ったあと', {}], ['fadeAway', '意識が遠のく「……ゥゥゥ」', '事件簿: まわりの音がこもって遠ざかる・意識が切れる', {}], ['lastBreath', '最後の弱い息「……は……ぁ」', '事件簿: 息を引き取る', {}], ['fallFloor', '木の床に倒れる「ドサッ……ゴトッ」', '事件簿: 人が床に崩れ落ちる', {}], ['fallSnow', '雪に倒れる「ザフッ」', '事件簿: 雪の庭・山道で倒れる', {}], ['fallStairs', '階段を落ちる「ドッ、ゴッ、ドドッ……ドサッ」', '事件簿: 階段から突き落とされる・転げ落ちる', {}]];
   root.MH_SE_SYNTH = {
     list: LIST.map(([id, name, scene, demo]) => ({
       id,
@@ -172082,6 +172598,15 @@ const XMAS_NOVEL_LIB_SYNTH = Object.freeze({
   }),
   typewriter: () => ({
     chars: 14
+  }),
+  heartbeatRace: n => ({
+    beats: n > 1 ? n * 2 : 8
+  }),
+  heartbeatFade: n => ({
+    beats: n > 1 ? n * 2 : 6
+  }),
+  assault: n => ({
+    count: n || 1
   })
 });
 const XMAS_NOVEL_LIB_FILE_GAP = 1700;
@@ -175181,8 +175706,40 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
     play: [['L.clockWind', 0, 0, {
       count: 5
     }]]
+  },
+  fallFloor: {
+    gap: 0,
+    hold: 1500,
+    play: [['L.fallFloor', 0, 0, {
+      vol: 0.85
+    }], ['F.fall-heavy', 0, 240]]
+  },
+  fallSnow: {
+    gap: 0,
+    hold: 1300,
+    play: ['L.fallSnow']
+  },
+  fallStairs: {
+    gap: 0,
+    hold: 2800,
+    play: ['L.fallStairs']
   }
 });
+const xmasNovelFallKind = text => {
+  const x = String(text || '');
+  if (/階段|段を|転げ落ち|突き落/.test(x)) return 'fallStairs';
+  if (/棚|本が|家具|椅子|額縁|燭台|ランタンが|時計が倒/.test(x)) return 'fall';
+  if (/雪/.test(x)) return 'fallSnow';
+  return 'fallFloor';
+};
+const xmasNovelHeartKind = row => {
+  const ax = row && Array.isArray(row.ax) ? row.ax : [];
+  const x = String(row && row.x || '');
+  if (ax.includes('fade') || /遅く|弱く|弱ま|遠の|止まりそう|間遠/.test(x)) return 'L.heartbeatFade';
+  if (ax.includes('hit') || ax.includes('hitW') || ax.includes('tunnel') || /速く|早鐘|激しく|暴れ|跳ね/.test(x)) return 'L.heartbeatRace';
+  return 'L.heartbeat';
+};
+let xmasNovelSeWhere = '';
 const XMAS_NOVEL_SE_ROW = Object.freeze({
   '2-L-12': ['knock', 2],
   '2-M-15': ['windGlass'],
@@ -175312,6 +175869,17 @@ const xmasNovelRowSe = (kindIn, times, row) => {
       return;
     }
   }
+  if (kindIn === 'L.heartbeat') {
+    xmasNovelLibPlay(xmasNovelHeartKind(row), Number(times) || 0);
+    return;
+  }
+  if (kindIn === 'F.fall-heavy') {
+    const fk = xmasNovelFallKind(`${row && row.x || ''} ${xmasNovelSeWhere}`);
+    if (fk !== 'fall') {
+      xmasNovelSeHit(fk);
+      return;
+    }
+  }
   if (/^[LF]\./.test(String(kindIn))) {
     xmasNovelLibPlay(kindIn, Number(times) || 0);
     return;
@@ -175325,6 +175893,16 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     return;
   }
   const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
+  if (kind === 'fall' || kind === 'hitFall') {
+    const fk = xmasNovelFallKind(`${row && row.x || ''} ${xmasNovelSeWhere}`);
+    if (fk !== 'fall') {
+      if (kind === 'hitFall') {
+        xmasNovelSeHit('hit');
+        xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(fk), 420));
+      } else xmasNovelSeHit(fk);
+      return;
+    }
+  }
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) {
     xmasNovelSe(kind);
@@ -177022,6 +177600,7 @@ const XmasNovelScreen = ({
   }, [axNow]);
   const ambSceneId = st && st.scene ? st.scene.id : '';
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
+  xmasNovelSeWhere = ambBg;
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
   clockHereRef.current = ambClock;
