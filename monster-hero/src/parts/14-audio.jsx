@@ -277,7 +277,7 @@ const Audio_ = (() => {
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
-    "audio/se-xmas-clock-strike.mp3": "49f15c02e9fc",
+    "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
