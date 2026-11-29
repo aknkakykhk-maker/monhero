@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 64ba7bfcc4de3197
+// generated-sha256: eb6e5de4ad09df7b
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -75093,7 +75093,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-cast.big .mh-nv-person .mourn { margin: 5px 3px 0; }
 .mh-nv-person .mourn svg { display: block; }
 /* 亡くなった人が並びにいる間は、生きている人の顔も明るすぎないように少し沈める(サンタ服の明るさとの落差を詰める) */
-.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) .ph { filter: saturate(.4) brightness(.7) contrast(1.06); }
+/* 顔の色合い(社長の選択・死の見せ方の作り直し 追記): 生きている人もサンタ服の明るい色のままにせず、怖い場面に合う沈んだ色合いにかぶせる(絵は替えない)。
+   ふだん: 彩度と明るさを落とし、写真の縁を暗くする / 夜の場面(背景の名前に 夜・ろうそく・明け方・停電): さらに暗く冷たく / 亡くなった人が並びにいる間: いちばん沈める */
+.mh-nv-person:not([data-st]) .ph { position: relative; filter: saturate(.58) brightness(.84) contrast(1.06); }
+.mh-nv-person:not([data-st]) .ph::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 12px 3px rgba(0,0,0,.6); background: linear-gradient(180deg, rgba(10,14,30,0) 55%, rgba(4,4,10,.45)); }
+[data-nv-night] .mh-nv-person:not([data-st]) .ph { filter: saturate(.45) brightness(.7) contrast(1.08); }
+[data-nv-night] .mh-nv-person:not([data-st]) .ph::after { background: linear-gradient(180deg, rgba(20,34,70,.18), rgba(4,4,10,.55)); }
+.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) .ph { filter: saturate(.38) brightness(.66) contrast(1.06); }
+.mh-nv-person[data-pick] .ph { filter: saturate(.85) brightness(.98); } /* 選んだ人は分かるように少し戻す */
 .mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) { box-shadow: 0 0 0 1px rgba(150,140,120,.25); }
 /* 新しく亡くなった人(金の枠の代わり): 枠が赤黒くにじみ、写真の明かりがまたたいて消え → ひび → 血の指の跡が上から下へ → 喪章が落ちる。音は鳴らさない */
 .mh-nv-person[data-fresh='dead'] { animation: mh-nv-mourn-frame 3.6s ease-out both; box-shadow: 0 0 0 1px rgba(122,10,20,.85), inset 0 0 14px rgba(110,0,10,.45); }
@@ -77994,7 +78001,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   );
   const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues; // 候補を絞る問い(r1126-099 追記1)
   return (
-    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''}>
+    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}>
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
@@ -110178,6 +110185,14 @@ function MsxSay({ aid, ex = 'happy', text }) {
 
 // ---- 本体 ----
 // startView='box' … 本編の M/B管理 から開いたとき。読み込んだらマスモンボックスを出し、閉じたら画面ごと閉じる(2026-11-14 社長)
+// デバッグの試し(r1126-109 追記4・6・7・8・β3 へ向けたバランス調整): アシモンの効き方「相性(厳しめ)」で育成を始める。
+//   既定は切。デバッグの入口(debug)からの育成だけが読む。保存は新しいキー1つ(この端末の切替の印だけ)。
+//   子の能力・記録・ボックスの保存は書き換えない。入で始めた育成は芯の afit を持ち、ランキングへは送らない(56-monsuc-rank.jsx)。
+//   更新履歴・ヘルプには載せない(デバッグ専用)
+const MSX_DBG_FIT_KEY = 'mh_monsuc_dbg_fit_v1';
+const msxDbgFitRead = () => { try { return localStorage.getItem(MSX_DBG_FIT_KEY) === '1'; } catch (_) { return false; } };
+const msxDbgFitWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_FIT_KEY, '1'); else localStorage.removeItem(MSX_DBG_FIT_KEY); } catch (_) {} };
+
 function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, startView = null }) {
   const [view, setView] = useState('loading');
   const [data, setData] = useState(null);
@@ -110254,7 +110269,8 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     const bag = {}; cfg.items.filter((k) => MSX_ITEM_BY_ID[k] && MSX_ITEM_BY_ID[k].when === 'both').forEach((k) => { bag[k] = 1; });
     const fromMon = cfg.from && typeof cfg.from.box === 'string' ? data.box.mons.find((m) => m.id === cfg.from.box && !m.raised) || null : null; // 未育成の子だけ(育て終えた能力から始まる道を本体でも塞ぐ) // 合体円盤石(未育成)から始めるなら、継いだ間合い適性の段数を写す
     let rivals = []; try { rivals = typeof msxRivalsBuild === 'function' ? await msxRivalsBuild(SUC, cfg.aid) : []; } catch (_) { rivals = []; } // この育成のライバル(r1115-202)
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [] });
+    const fitOn = !!debug && msxDbgFitRead(); // デバッグの試し: アシモンの効き方「相性(厳しめ)」
+    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) });
     const r = { v: 1, id, s, scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
     const meta = { ...data.meta, team: cfg.teamSlots.map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), runs: (data.meta.runs || 0) + 1, picked: { ...(data.meta.picked || {}), [cfg.species]: ((data.meta.picked || {})[cfg.species] || 0) + 1 } };
     // 持ちこんだ物は1つずつ減らす。芯がまだ知らない物(効き目が無い物)は減らさない
@@ -110416,10 +110432,21 @@ function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe
             <div className="msx-dbg">デバッグ(公開の印が偽のあいだだけ・通常のプレイには出ない)</div>
             <button type="button" className="msx-btn sub" onClick={() => { const it = { ...data.meta.items }; MSX_ITEMS.forEach((t) => { it[t.id] = Math.min(999, (it[t.id] || 0) + 3); }); setMeta({ ...data.meta, items: it }); }}>持ちこみの物を3つずつ足す</button>
             {s && <button type="button" className="msx-btn sub" onClick={onWipe}>途中の育成を消す</button>}
+            <MsxDbgFitToggle/>
           </div>
         )}
       </div>
     </>
+  );
+}
+
+// デバッグ: アシモンの効き方「相性(厳しめ)」(β3 の試し)を、次に始める育成から入れる/切る
+function MsxDbgFitToggle() {
+  const [on, setOn] = useState(msxDbgFitRead);
+  return (
+    <button type="button" className="msx-btn sub" data-msx-dbg-fit={on ? 'on' : 'off'} onClick={() => { msxDbgFitWrite(!on); setOn(!on); }}>
+      {on ? '✅' : '⬜'} アシモンの効き方: 相性(厳しめ)×0.85(β3の試し・次の育成から・ランキングへ送らない)
+    </button>
   );
 }
 
@@ -117555,6 +117582,7 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
+  if (run.afit !== undefined) return null; // デバッグの試し(アシモンの効き方「相性(厳しめ)」の育成・r1126-109 追記7・8)は今の枠へ送らない
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => { stats[k] = monsucRankClamp(Math.round(monsucRankNum(st[k])), 0, 99999); }); // 能力の上限アップ(r1115-103): 999 を超えた分も送る(サーバ monsuc_rank_submit も 99,999 まで受ける)

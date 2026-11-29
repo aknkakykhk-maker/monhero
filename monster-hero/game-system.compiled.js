@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fe5d09766c702e8b
+// source-sha256: 5a1f996d56777901
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -160026,7 +160026,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-cast.big .mh-nv-person .mourn { margin: 5px 3px 0; }
 .mh-nv-person .mourn svg { display: block; }
 /* 亡くなった人が並びにいる間は、生きている人の顔も明るすぎないように少し沈める(サンタ服の明るさとの落差を詰める) */
-.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) .ph { filter: saturate(.4) brightness(.7) contrast(1.06); }
+/* 顔の色合い(社長の選択・死の見せ方の作り直し 追記): 生きている人もサンタ服の明るい色のままにせず、怖い場面に合う沈んだ色合いにかぶせる(絵は替えない)。
+   ふだん: 彩度と明るさを落とし、写真の縁を暗くする / 夜の場面(背景の名前に 夜・ろうそく・明け方・停電): さらに暗く冷たく / 亡くなった人が並びにいる間: いちばん沈める */
+.mh-nv-person:not([data-st]) .ph { position: relative; filter: saturate(.58) brightness(.84) contrast(1.06); }
+.mh-nv-person:not([data-st]) .ph::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 12px 3px rgba(0,0,0,.6); background: linear-gradient(180deg, rgba(10,14,30,0) 55%, rgba(4,4,10,.45)); }
+[data-nv-night] .mh-nv-person:not([data-st]) .ph { filter: saturate(.45) brightness(.7) contrast(1.08); }
+[data-nv-night] .mh-nv-person:not([data-st]) .ph::after { background: linear-gradient(180deg, rgba(20,34,70,.18), rgba(4,4,10,.55)); }
+.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) .ph { filter: saturate(.38) brightness(.66) contrast(1.06); }
+.mh-nv-person[data-pick] .ph { filter: saturate(.85) brightness(.98); } /* 選んだ人は分かるように少し戻す */
 .mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) { box-shadow: 0 0 0 1px rgba(150,140,120,.25); }
 /* 新しく亡くなった人(金の枠の代わり): 枠が赤黒くにじみ、写真の明かりがまたたいて消え → ひび → 血の指の跡が上から下へ → 喪章が落ちる。音は鳴らさない */
 .mh-nv-person[data-fresh='dead'] { animation: mh-nv-mourn-frame 3.6s ease-out both; box-shadow: 0 0 0 1px rgba(122,10,20,.85), inset 0 0 14px rgba(110,0,10,.45); }
@@ -165010,7 +165017,8 @@ const XmasNovelScreen = ({
     className: "mh-nv",
     "data-xmas-novel": "read",
     "data-scene": scene ? scene.id : '',
-    "data-row": row ? row.id : ''
+    "data-row": row ? row.id : '',
+    "data-nv-night": ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined
   }, React.createElement("div", {
     ref: stageRef,
     className: "mh-nv-stage",
@@ -233068,6 +233076,19 @@ function MsxSay({
     className: "bub"
   }, text));
 }
+const MSX_DBG_FIT_KEY = 'mh_monsuc_dbg_fit_v1';
+const msxDbgFitRead = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_FIT_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgFitWrite = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_FIT_KEY, '1');else localStorage.removeItem(MSX_DBG_FIT_KEY);
+  } catch (_) {}
+};
 function MonheroSuccessScreen({
   onClose,
   callNameOf,
@@ -233219,6 +233240,7 @@ function MonheroSuccessScreen({
     } catch (_) {
       rivals = [];
     }
+    const fitOn = !!debug && msxDbgFitRead();
     const s = SUC.newRun({
       id,
       rivals,
@@ -233240,7 +233262,10 @@ function MonheroSuccessScreen({
       ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? {
         startSt: fromMon.st
       } : {}),
-      wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : []
+      wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [],
+      ...(fitOn ? {
+        assistFit: true
+      } : {})
     });
     const r = {
       v: 1,
@@ -233707,7 +233732,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null))));
+}
+function MsxDbgFitToggle() {
+  const [on, setOn] = useState(msxDbgFitRead);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-fit": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgFitWrite(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " アシモンの効き方: 相性(厳しめ)×0.85(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxPlay({
   run,
@@ -249631,6 +249668,7 @@ const monsucRankRowOf = ({
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
+  if (run.afit !== undefined) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => {
