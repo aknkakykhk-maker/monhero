@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e04ff5e7a6855bc7
+// generated-sha256: 4bd0abc5094c1868
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6660,6 +6660,8 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
+    "audio/se-xmas-clock-tick.mp3": "f6832a130a27",
+    "audio/se-xmas-clock-tock.mp3": "a2b391b9b79f",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -7829,7 +7831,10 @@ const Audio_ = (() => {
       //   avalanche = 遠くの雪崩(45〜110 秒にまれに1回・低く長い地鳴り)/ roof = 屋根のきしみ(低く長い「ギ……」)/ floor = 廊下の床鳴り(短い「ギッ」が1〜2回)
       const NV_AMB_LAYERS = {
         wind: ['wind', 'gale', 'avalanche-'], blizzard: ['blizzard', 'gale', 'avalanche-'], room: ['room'], fire: ['fire'], clock: ['clock'],
-        hall: ['clock', 'fire-'], hallNight: ['clock', 'storm', 'roof-'], hearth: ['fire', 'clock-'], stormIn: ['storm', 'gale-'],
+        // r1129(社長「ずっと時計のカチカチ音なってるのが気になる。ストーリー上ひつようなとこだけにしたほうがいい」): 館の中の環境音からは時計の層を外し、
+        //   時計に意味がある所だけ '…Clock' の物を使う(どこで使うかは 79-screen-xmas-novel.jsx の xmasNovelClockAt)
+        hall: ['fire-'], hallNight: ['storm', 'roof-'], hearth: ['fire'], stormIn: ['storm', 'gale-'],
+        hallClock: ['clock', 'fire-'], hallNightClock: ['clock', 'storm', 'roof-'], hearthClock: ['fire', 'clock-'],
         roomNight: ['room-', 'storm', 'creak', 'roof-'], attic: ['wind-', 'gale-', 'creak', 'roof'], passage: ['hollow', 'drip'], kitchen: ['room', 'drip-'], snowCalm: ['wind-', 'gale-', 'avalanche-'],
         corridor: ['room-', 'floor'], corridorNight: ['room-', 'storm', 'floor', 'roof-'],
       };
@@ -7904,7 +7909,9 @@ const Audio_ = (() => {
           const m = new Tone.MetalSynth({ frequency: 600, envelope: { attack: 0.001, decay: 0.05, release: 0.03 }, harmonicity: 3.1, modulationIndex: 12, resonance: 3600, octaves: 0.8, volume: -12 }).connect(out);
           const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(out); nodes.push(m, k);
           let high = true;
-          const tick = () => { if (nvAmb !== me || !enabled) return; try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
+          // r1129(社長「時計のかちかち音がやすっぽい」): 事件簿の振り子の録音(79-xmas-novel-se.jsx の xmasNovelClockPlay)を、この層の口へ流す。無い古い作りなら前の合成
+          const rawOut = () => { try { return { ctx: Tone.getContext().rawContext, node: out.input }; } catch (e) { return null; } };
+          const tick = () => { if (nvAmb !== me || !enabled) return; const r = typeof xmasNovelClockPlay === 'function' ? rawOut() : null; if (r && r.node && xmasNovelClockPlay(r.ctx, r.node, !high, 0.8)) { high = !high; return; } try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
           timers.push(setInterval(tick, 1000));
         }
       });
@@ -76431,11 +76438,49 @@ const xmasNovelPageSe = () => {
 //    重い振り子の柱時計の低い木の「コッ……コッ……」(素材庫の clockHeavy)を、時計の音の口(事件簿の「時計の音」の音量)から1打ずつ。
 //    合成の口が無い古い作りなら、今までのチクタク(nvClockTick)で
 const XMAS_NOVEL_CLOCK_EVERY = 1000; // 1秒に1打(柱時計の振り子の速さ。前は 0.64 秒)
+//  r1129 追記(社長「相変わらず時計のかちかち音がやすっぽい。もっと雰囲気ある音にしたほうがいい」): 振り子は CC0 の録音(bart「Ticking Clock」)から
+//    「コッ」「タッ」の2つを、高さを下げて高い「カチッ」を削り、広間の響きを付けて作った(素材庫 clock-tick・clock-tock)。
+//    録音を、渡された口(時計の音の口・起動画面は環境音の口)へそのまま流す(音量の経路は変えない)。下に合成の胴鳴りを薄く重ね、
+//    1打ごとに高さ・強さ・間をわずかに揺らし、ときどき歯車がかすかにきしむ。録音がまだ読めていないときは合成だけで鳴らす
+const XMAS_NOVEL_CLOCK_FILES = Object.freeze({ tick: 'F.clock-tick', tock: 'F.clock-tock' });
+const xmasNovelClockBufs = new WeakMap();
+const xmasNovelClockLoad = (ctx) => {
+  let c = xmasNovelClockBufs.get(ctx);
+  if (c) return c;
+  c = {}; xmasNovelClockBufs.set(ctx, c);
+  Object.keys(XMAS_NOVEL_CLOCK_FILES).forEach((k) => {
+    const url = xmasNovelLibFile(XMAS_NOVEL_CLOCK_FILES[k].slice(2));
+    fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then((buf) => { c[k] = buf; }).catch(() => {});
+  });
+  return c;
+};
+let xmasNovelClockN = 0;
+const xmasNovelClockPlay = (ctx, out, tock, vol) => {
+  try {
+    if (!ctx || !out) return false;
+    const bufs = xmasNovelClockLoad(ctx);
+    xmasNovelClockN += 1;
+    const t = ctx.currentTime + 0.01 + Math.random() * 0.045; // 間をわずかに揺らす
+    const v = (Number.isFinite(vol) ? vol : 1) * (0.88 + Math.random() * 0.12);
+    const buf = bufs[tock ? 'tock' : 'tick'];
+    if (buf) {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; src.playbackRate.value = 0.97 + Math.random() * 0.05; g.gain.value = v;
+      src.connect(g).connect(out); src.start(t);
+    }
+    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      const g2 = ctx.createGain(); g2.gain.value = buf ? 0.32 * v : v; g2.connect(out);
+      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock });
+      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09 }); }
+    }
+    return true;
+  } catch (e) { return false; }
+};
 const xmasNovelClockTick = (tock) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
-    if (typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) window.MH_SE_SYNTH.play('clockHeavy', o.ctx, o.out, { count: 1, tock: !!tock }); }).catch(() => {});
+    if (typeof Audio_.nvSynthOut === 'function') {
+      Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) xmasNovelClockPlay(o.ctx, o.out, !!tock, 1); }).catch(() => {});
       return;
     }
     // 素材庫が無いときも時計の口(nvClockTick)だけで鳴らす。効果音の口の nvTick へは逃げない(時計の音が2つのつまみに割れるため・対応表)
@@ -78126,8 +78171,33 @@ const xmasNovelAmbientOf = (scene, bgName) => {
   if (/廊下|階段/.test(bg)) return night ? 'corridorNight' : 'corridor'; // 廊下・階段: 古い床がときどき鳴る(2026-11-29 曲を減らした分、場所の音を増やす)
   return night ? 'roomNight' : 'room';
 };
+//  時計の音は、話の上で時計に意味がある所だけ(r1129 社長「ずっと時計のカチカチ音なってるのが気になる。ストーリー上ひつようなとこだけにしたほうがいい」)。
+//    鳴らすのは ①背景が柱時計の前 ②時計の音(鐘・時計・ねじ・時を打つ・振り子)の行 ③時計に触れる文(柱時計・振り子・ねじを巻く・時を打つ)の行
+//    の、その行から XMAS_NOVEL_CLOCK_SPAN 行先まで。ほかでは館の中でも時計は鳴らさない。入りと抜けは環境音のつなぎ(1.5 秒で大きく・1.2 秒で小さく)で静かに
+const XMAS_NOVEL_CLOCK_SPAN = 5;
+const XMAS_NOVEL_CLOCK_SE = /^(bell|tick)$|winding|clock|pendulum/;
+const XMAS_NOVEL_CLOCK_TEXT = /柱時計|振り子|ねじを巻|時を打/;
+const xmasNovelClockRowsCache = new WeakMap();
+const xmasNovelClockRows = (scene) => {
+  let set = xmasNovelClockRowsCache.get(scene);
+  if (set) return set;
+  set = new Set();
+  (scene.rows || []).forEach((r, i) => {
+    if (!r) return;
+    if ((typeof r.se === 'string' && XMAS_NOVEL_CLOCK_SE.test(r.se)) || XMAS_NOVEL_CLOCK_TEXT.test(String(r.x || ''))) for (let k = i; k <= i + XMAS_NOVEL_CLOCK_SPAN; k += 1) set.add(k);
+  });
+  xmasNovelClockRowsCache.set(scene, set);
+  return set;
+};
+const xmasNovelClockAt = (scene, idx, bgName) => {
+  if (!scene || scene.outside) return false;
+  if (/柱時計/.test(String(bgName || scene.bg || ''))) return true;
+  return xmasNovelClockRows(scene).has(Number.isFinite(idx) ? idx : 0);
+};
+//  館の中の環境音 → 時計に意味がある所で使う、時計の層つきの物
+const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock' });
 //  選ぶのを待つ間は、待つ間の柱時計とかぶらないよう、柱時計の層を抜いた物にする
-const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hall: 'fire', hallNight: 'stormIn', hearth: 'fire' });
+const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth' });
 const xmasNovelSetAmbient = (kind) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none'); } catch (e) { /* 音が出せなくても読み進める */ } };
 //  事件簿の曲(2026-11-28 社長「音楽で声有りはやめて」「ちゃんとばめんにあったやつに」「音無しとかばめんによって」「全体的に暗く」・台帳 r1126-093)。
 //    歌(声)の入った曲は使わない。声の有無は声の分離器で測った(表と測り方: docs/progress/event-xmas-2026/NOVEL-BGM-R1126-093.md)。
@@ -78936,9 +79006,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const card = cards[0] || null;
   const setCard = (c) => setCards((list) => (c ? [...list, c] : []));
   const [sheet, setSheet] = useState(null); // 'book' / 'log' / 'menu' / { kind:'present'|'person'|'action', q }
+  const clockHereRef = useRef(false); // いま読んでいる所が、時計に意味がある所か(r1129・下の環境音の所で毎回入れる)
   // 選択肢・推理の問い・名指しを待っている間は、柱時計のチク・タクを小さく繰り返す。選ぶ・窓を閉じると止まる(社長「選択肢の待ち時間はチクタクって時計おとが流れる」・r1126-093 追記2)
   useEffect(() => {
     if (!sheet || typeof sheet !== 'object' || !sheet.q) return undefined;
+    if (!clockHereRef.current) return undefined; // r1129: 時計に意味がある所で選ぶ時だけ(xmasNovelClockAt)
     let high = true;
     // 重い振り子の柱時計を1秒に1打(79-xmas-novel-se.jsx の xmasNovelClockTick・r1126-115 追記13。前は 0.64 秒おきのチクタク)
     const tick = () => { xmasNovelClockTick(!high); high = !high; };
@@ -79088,17 +79160,21 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   //  遺体・倒れた影を見つける行の暗転のあいだは、環境音も消して無音の間にする(死の見せ方の作り直し)。明けて低い一音が鳴ったあと、1.6 秒おいて戻す
+  const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
+  clockHereRef.current = ambClock;
   const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip);
   const ambHushWas = useRef(false);
   useEffect(() => {
-    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
+    // 題の画面は時計を鳴らさず、壁の向こうの吹雪だけ(r1129。前は柱時計のチク・タク)
+    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'stormIn' : 'none';
+    if (mode === 'read' && ambClock && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_WITH_CLOCK[kind];
     if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
     if (ambHush && mode === 'read') kind = 'none';
     const back = ambHushWas.current && !ambHush;
     ambHushWas.current = ambHush;
     const id = setTimeout(() => xmasNovelSetAmbient(kind), ambHush ? 0 : back ? 1600 : 350);
     return () => clearTimeout(id);
-  }, [mode, ambSceneId, ambBg, ambWait, ambHush]);
+  }, [mode, ambSceneId, ambBg, ambWait, ambHush, ambClock]);
   useEffect(() => () => { xmasNovelSeQuiet = false; xmasNovelSetAmbient('none'); }, []);
   const persist = (next, now = false) => {
     saveRef.current = next; setSave(next);
