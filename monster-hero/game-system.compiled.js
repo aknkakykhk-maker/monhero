@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 285fabd555c237e8
+// source-sha256: 39a54c969a1b39d9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12190,95 +12190,219 @@ const Audio_ = (() => {
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus);
       nodes.push(g);
-      if (kind === 'wind' || kind === 'blizzard' || kind === 'room') {
-        const n = new Tone.Noise(kind === 'room' ? 'brown' : 'pink');
-        n.volume.value = kind === 'blizzard' ? 4 : kind === 'wind' ? 1 : 2;
-        const f = new Tone.Filter({
-          frequency: kind === 'blizzard' ? 900 : kind === 'wind' ? 650 : 450,
-          type: 'bandpass',
-          Q: 0.7
-        });
-        const lfo = new Tone.LFO(kind === 'blizzard' ? 0.21 : kind === 'wind' ? 0.09 : 0.05, kind === 'blizzard' ? 450 : kind === 'wind' ? 380 : 320, kind === 'blizzard' ? 2000 : kind === 'wind' ? 1300 : 650);
-        n.connect(f);
-        f.connect(g);
-        lfo.connect(f.frequency);
-        n.start();
-        lfo.start();
-        nodes.push(n, f, lfo);
-      }
-      if (kind === 'fire') {
-        const n = new Tone.Noise('brown');
-        n.volume.value = -2;
-        const f = new Tone.Filter({
-          frequency: 420,
-          type: 'bandpass',
-          Q: 0.8
-        });
-        n.connect(f);
-        f.connect(g);
-        n.start();
-        nodes.push(n, f);
-        const bp = new Tone.Filter(2400, 'bandpass').connect(g);
-        const c = new Tone.NoiseSynth({
-          noise: {
-            type: 'white'
-          },
-          envelope: {
-            attack: 0.001,
-            decay: 0.025,
-            sustain: 0
-          },
-          volume: -6
-        }).connect(bp);
-        nodes.push(bp, c);
-        const pop = () => {
+      const NV_AMB_LAYERS = {
+        wind: ['wind'],
+        blizzard: ['blizzard'],
+        room: ['room'],
+        fire: ['fire'],
+        clock: ['clock'],
+        hall: ['clock', 'fire-'],
+        hallNight: ['clock', 'storm'],
+        hearth: ['fire', 'clock-'],
+        stormIn: ['storm'],
+        roomNight: ['room-', 'storm', 'creak'],
+        attic: ['wind-', 'creak'],
+        passage: ['hollow', 'drip'],
+        kitchen: ['room', 'drip-'],
+        snowCalm: ['wind-']
+      };
+      const layers = NV_AMB_LAYERS[kind] || [];
+      const layerOut = name => {
+        const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(g);
+        nodes.push(lg);
+        return lg;
+      };
+      const every = (fn, lo, hi) => {
+        const go = () => {
           if (nvAmb !== me) return;
           if (enabled) {
             try {
-              c.triggerAttackRelease('64n');
+              fn();
             } catch (e) {}
           }
-          timers.push(setTimeout(pop, 140 + Math.random() * 620));
+          timers.push(setTimeout(go, lo + Math.random() * (hi - lo)));
         };
-        timers.push(setTimeout(pop, 300));
-      }
-      if (kind === 'clock') {
-        const m = new Tone.MetalSynth({
-          frequency: 600,
-          envelope: {
-            attack: 0.001,
-            decay: 0.05,
-            release: 0.03
-          },
-          harmonicity: 3.1,
-          modulationIndex: 12,
-          resonance: 3600,
-          octaves: 0.8,
-          volume: -12
-        }).connect(g);
-        const k = new Tone.MembraneSynth({
-          pitchDecay: 0.008,
-          octaves: 2,
-          envelope: {
-            attack: 0.001,
-            decay: 0.05,
-            sustain: 0
-          },
-          volume: -20
-        }).connect(g);
-        nodes.push(m, k);
-        let high = true;
-        const tick = () => {
-          if (nvAmb !== me || !enabled) return;
-          try {
-            m.frequency.value = high ? 640 : 470;
-            m.triggerAttackRelease('64n');
-            k.triggerAttackRelease(high ? 'C4' : 'G3', '64n');
-          } catch (e) {}
-          high = !high;
-        };
-        timers.push(setInterval(tick, 1000));
-      }
+        timers.push(setTimeout(go, lo * 0.5 + Math.random() * lo));
+      };
+      layers.forEach(nameIn => {
+        const name = nameIn.replace(/-$/, '');
+        const out = layerOut(nameIn);
+        if (name === 'wind' || name === 'blizzard' || name === 'room') {
+          const n = new Tone.Noise(name === 'room' ? 'brown' : 'pink');
+          n.volume.value = name === 'blizzard' ? 4 : name === 'wind' ? 1 : 2;
+          const f = new Tone.Filter({
+            frequency: name === 'blizzard' ? 900 : name === 'wind' ? 650 : 450,
+            type: 'bandpass',
+            Q: 0.7
+          });
+          const lfo = new Tone.LFO(name === 'blizzard' ? 0.21 : name === 'wind' ? 0.09 : 0.05, name === 'blizzard' ? 450 : name === 'wind' ? 380 : 320, name === 'blizzard' ? 2000 : name === 'wind' ? 1300 : 650);
+          n.connect(f);
+          f.connect(out);
+          lfo.connect(f.frequency);
+          n.start();
+          lfo.start();
+          nodes.push(n, f, lfo);
+        }
+        if (name === 'storm') {
+          const n = new Tone.Noise('brown');
+          n.volume.value = -1;
+          const f = new Tone.Filter({
+            frequency: 560,
+            type: 'bandpass',
+            Q: 1.1
+          });
+          const gust = new Tone.Gain(0.6);
+          const lfoF = new Tone.LFO(0.13, 380, 820);
+          const lfoG = new Tone.LFO(0.07, 0.25, 1);
+          n.connect(f);
+          f.connect(gust);
+          gust.connect(out);
+          lfoF.connect(f.frequency);
+          lfoG.connect(gust.gain);
+          n.start();
+          lfoF.start();
+          lfoG.start();
+          nodes.push(n, f, gust, lfoF, lfoG);
+        }
+        if (name === 'hollow') {
+          const n = new Tone.Noise('brown');
+          n.volume.value = 0;
+          const f = new Tone.Filter({
+            frequency: 420,
+            type: 'bandpass',
+            Q: 2.4
+          });
+          const lfo = new Tone.LFO(0.04, 340, 560);
+          n.connect(f);
+          f.connect(out);
+          lfo.connect(f.frequency);
+          n.start();
+          lfo.start();
+          nodes.push(n, f, lfo);
+        }
+        if (name === 'fire') {
+          const n = new Tone.Noise('brown');
+          n.volume.value = -2;
+          const f = new Tone.Filter({
+            frequency: 420,
+            type: 'bandpass',
+            Q: 0.8
+          });
+          n.connect(f);
+          f.connect(out);
+          n.start();
+          nodes.push(n, f);
+          const bp = new Tone.Filter(2400, 'bandpass').connect(out);
+          const c = new Tone.NoiseSynth({
+            noise: {
+              type: 'white'
+            },
+            envelope: {
+              attack: 0.001,
+              decay: 0.025,
+              sustain: 0
+            },
+            volume: -6
+          }).connect(bp);
+          nodes.push(bp, c);
+          const pop = () => {
+            if (nvAmb !== me) return;
+            if (enabled) {
+              try {
+                c.triggerAttackRelease('64n');
+              } catch (e) {}
+            }
+            timers.push(setTimeout(pop, 140 + Math.random() * 620));
+          };
+          timers.push(setTimeout(pop, 300));
+        }
+        if (name === 'creak') {
+          const f = new Tone.Filter({
+            frequency: 1150,
+            type: 'bandpass',
+            Q: 6
+          }).connect(out);
+          const sy = new Tone.Synth({
+            oscillator: {
+              type: 'sawtooth'
+            },
+            envelope: {
+              attack: 0.12,
+              decay: 0.35,
+              sustain: 0.25,
+              release: 0.35
+            },
+            volume: -3
+          }).connect(f);
+          nodes.push(f, sy);
+          every(() => {
+            const t = Tone.now();
+            const hz = 150 + Math.random() * 60;
+            sy.triggerAttackRelease(hz, 0.55 + Math.random() * 0.4, t);
+            sy.frequency.setValueAtTime(hz, t);
+            sy.frequency.exponentialRampToValueAtTime(hz * 0.78, t + 0.9);
+            f.frequency.setValueAtTime(900 + Math.random() * 500, t);
+          }, 7000, 20000);
+        }
+        if (name === 'drip') {
+          const dl = new Tone.FeedbackDelay({
+            delayTime: 0.11,
+            feedback: 0.32,
+            wet: 0.35
+          }).connect(out);
+          const d = new Tone.MembraneSynth({
+            pitchDecay: 0.03,
+            octaves: 1.6,
+            envelope: {
+              attack: 0.001,
+              decay: 0.09,
+              sustain: 0
+            },
+            volume: -14
+          }).connect(dl);
+          nodes.push(dl, d);
+          every(() => {
+            d.triggerAttackRelease(['E6', 'D6', 'F#6'][Math.floor(Math.random() * 3)], '64n');
+          }, 2500, 8000);
+        }
+        if (name === 'clock') {
+          const m = new Tone.MetalSynth({
+            frequency: 600,
+            envelope: {
+              attack: 0.001,
+              decay: 0.05,
+              release: 0.03
+            },
+            harmonicity: 3.1,
+            modulationIndex: 12,
+            resonance: 3600,
+            octaves: 0.8,
+            volume: -12
+          }).connect(out);
+          const k = new Tone.MembraneSynth({
+            pitchDecay: 0.008,
+            octaves: 2,
+            envelope: {
+              attack: 0.001,
+              decay: 0.05,
+              sustain: 0
+            },
+            volume: -20
+          }).connect(out);
+          nodes.push(m, k);
+          let high = true;
+          const tick = () => {
+            if (nvAmb !== me || !enabled) return;
+            try {
+              m.frequency.value = high ? 640 : 470;
+              m.triggerAttackRelease('64n');
+              k.triggerAttackRelease(high ? 'C4' : 'G3', '64n');
+            } catch (e) {}
+            high = !high;
+          };
+          timers.push(setInterval(tick, 1000));
+        }
+      });
       try {
         g.gain.rampTo(1, 1.5);
       } catch (e) {
@@ -160985,22 +161109,33 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   }
 };
 const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({
+  'C1-1': 'snowCalm',
   'C2-M': 'wind',
   'C12-2': 'wind',
-  'C2-L': 'clock',
-  'C1-6': 'clock'
+  'C2-L': 'hallNight',
+  'C1-6': 'hallNight'
 });
 const xmasNovelAmbientOf = (scene, bgName) => {
   if (!scene || scene.outside) return 'none';
   if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_SCENE, scene.id)) return XMAS_NOVEL_AMBIENT_SCENE[scene.id];
   const bg = String(bgName || scene.bg || '');
   if (!bg || /助手たち|monhero_/.test(bg)) return 'none';
+  const night = /夜|ろうそく|明け方|停電/.test(bg);
   if (/吹雪/.test(bg)) return 'blizzard';
-  if (/雪原|雪の山道|崖/.test(bg)) return 'wind';
-  if (/暖炉/.test(bg)) return 'fire';
-  if (/柱時計|ホール/.test(bg)) return 'clock';
-  return 'room';
+  if (/雪原|雪の山道|崖/.test(bg)) return /朝/.test(bg) && !night ? 'snowCalm' : 'wind';
+  if (/暖炉/.test(bg)) return 'hearth';
+  if (/柱時計|ホール/.test(bg)) return night ? 'hallNight' : 'hall';
+  if (/屋根裏/.test(bg)) return 'attic';
+  if (/壁の中|通り道|鏡の裏/.test(bg)) return 'passage';
+  if (/台所/.test(bg)) return 'kitchen';
+  return night ? 'roomNight' : 'room';
 };
+const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({
+  clock: 'none',
+  hall: 'fire',
+  hallNight: 'stormIn',
+  hearth: 'fire'
+});
 const xmasNovelSetAmbient = kind => {
   try {
     if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none');
@@ -161013,7 +161148,7 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C0-2': 'original_profile',
   'OUT-1': 'silence',
   'C1-1': 'original_profile',
-  'C1-2': 'original_profile',
+  'C1-2': 'close_to_your_heart_alt',
   'C1-3': 'silence',
   'C1-4': 'silence',
   'C1-5': 'close_to_your_heart_alt',
@@ -162241,7 +162376,7 @@ const XmasNovelScreen = ({
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   useEffect(() => {
     let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
-    if (ambWait && kind === 'clock') kind = 'none';
+    if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
     const id = setTimeout(() => xmasNovelSetAmbient(kind), 350);
     return () => clearTimeout(id);
   }, [mode, ambSceneId, ambBg, ambWait]);
