@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a2b9c0adc5d59fff
+// source-sha256: d0d9c1f4d5193ded
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -114327,7 +114327,7 @@ const RaidJackRewardList = ({
     "data-raid-jack-reward-close": true,
     onClick: onClose,
     "aria-label": "報酬一覧を閉じる",
-    className: "min-h-[40px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
+    className: "min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
   }, "閉じる")), React.createElement(ScreenTabs, {
     items: [{
       id: 'a',
@@ -114530,7 +114530,7 @@ const RaidJackRankingList = ({
     "data-raid-jack-ranking-close": true,
     onClick: onClose,
     "aria-label": "ランキングを閉じる",
-    className: "min-h-[40px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
+    className: "min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
   }, "閉じる")), React.createElement(ScreenTabs, {
     items: [{
       id: 'a',
@@ -114554,12 +114554,12 @@ const RaidJackRankingList = ({
     type: "button",
     "data-raid-jack-ranking-kind": "total",
     onClick: () => setMaxHit(false),
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${!maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${!maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, tab === 'a' ? '貢献・累計' : '累計ダメージ'), React.createElement("button", {
     type: "button",
     "data-raid-jack-ranking-kind": "max",
     onClick: () => setMaxHit(true),
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, "1戦の最大ダメージ")), tab === 'a' && React.createElement("div", {
     "data-raid-jack-ranking-sources": true,
     className: "flex shrink-0 gap-1.5 border-l border-white/15 pl-1.5"
@@ -114568,13 +114568,13 @@ const RaidJackRankingList = ({
     key: id,
     "data-raid-jack-ranking-source": id,
     onClick: () => setSrc(id),
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${src === id ? 'border-fuchsia-300 bg-fuchsia-900 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${src === id ? 'border-fuchsia-300 bg-fuchsia-900 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, label)))), maxHit && React.createElement("div", {
     "data-raid-jack-ranking-max-tiers": true,
     className: "mb-2 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0"
   }, [{
     id: 'all',
-    name: '全難易度',
+    name: '全ての段階',
     n: 0
   }, ...ev.tiers(tab).map((t, i) => ({
     id: t.id,
@@ -114585,7 +114585,7 @@ const RaidJackRankingList = ({
     key: t.id,
     "data-raid-jack-ranking-max-tier": t.n,
     onClick: () => setMaxTier(t.n),
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${maxTier === t.n ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${maxTier === t.n ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, t.name))), tab === 'a' && !maxHit && React.createElement("div", {
     "data-raid-jack-ranking-tiers": true,
     className: "mb-2 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0"
@@ -114598,7 +114598,7 @@ const RaidJackRankingList = ({
       setTierIdx(i);
       setAllMode(false);
     },
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${!useAll && tierIdx === i ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${!useAll && tierIdx === i ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, raidTierShortOf(ev, 'a', i, lockedOf), nowIdx === i && React.createElement("span", {
     "data-raid-jack-ranking-now": true,
     className: "ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[8px] leading-none text-white"
@@ -114609,7 +114609,7 @@ const RaidJackRankingList = ({
       touchedTier.current = true;
       setAllMode(true);
     },
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${useAll ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${useAll ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, "累計ダメージ")), React.createElement("div", {
     className: "min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3"
   }, React.createElement("div", {
@@ -114827,27 +114827,27 @@ const RaidJackScreen = ({
     className: "min-w-0 flex-1 leading-tight"
   }, React.createElement("div", {
     className: "truncate font-black text-orange-200"
-  }, tab === 'a' ? 'ベースモンで挑戦' : 'マスモンで挑戦'), React.createElement("div", {
+  }, tab === 'a' ? 'ベースモン' : 'マスモン'), React.createElement("div", {
     "data-raid-jack-remaining": true,
     className: "truncate"
   }, unlimited ? React.createElement(React.Fragment, null, "残り ", React.createElement("b", {
     className: "text-white"
-  }, "無制限"), "(デバッグ)") : React.createElement(React.Fragment, null, "今日の残り ", React.createElement("b", {
+  }, "無制限"), "(デバッグ)") : React.createElement(React.Fragment, null, "残り ", React.createElement("b", {
     className: "text-[12px] text-white"
   }, remaining), " 回"))), React.createElement("button", {
     type: "button",
     "data-raid-jack-buy": true,
     disabled: busy || !open || unlimited,
     onClick: buy,
-    className: "min-h-[40px] shrink-0 rounded-lg border border-amber-400/60 bg-amber-950/40 px-1.5 text-[10px] font-black leading-tight text-amber-100 active:scale-95 disabled:opacity-40"
+    className: "min-h-[44px] shrink-0 rounded-lg border border-amber-400/60 bg-amber-950/40 px-1.5 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:border-white/15 disabled:bg-slate-900 disabled:text-slate-400"
   }, "1回追加", React.createElement("br", null), React.createElement("small", {
-    className: "text-[8px] opacity-80"
-  }, Number(ev.extraCost).toLocaleString(), "P(所持 ", (Number(beatPoints) || 0).toLocaleString(), ")")), React.createElement("button", {
+    className: "text-[10px] opacity-90"
+  }, "ビートP ", Number(ev.extraCost).toLocaleString(), "(所持 ", (Number(beatPoints) || 0).toLocaleString(), ")")), React.createElement("button", {
     type: "button",
     "data-raid-jack-ranking-open": true,
     onClick: () => setShowRanking(true),
     "aria-label": "ランキング",
-    className: "min-h-[40px] w-[44px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[9px] font-black leading-tight text-orange-100 active:scale-95"
+    className: "min-h-[44px] w-[48px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95"
   }, React.createElement("span", {
     className: "block text-[14px]"
   }, "🏆"), "順位"), React.createElement("button", {
@@ -114855,7 +114855,7 @@ const RaidJackScreen = ({
     "data-raid-jack-reward-list-open-top": true,
     onClick: () => setShowRewards(true),
     "aria-label": "報酬一覧",
-    className: "min-h-[40px] w-[44px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[9px] font-black leading-tight text-orange-100 active:scale-95"
+    className: "min-h-[44px] w-[48px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95"
   }, React.createElement("span", {
     className: "block text-[14px]"
   }, "🎁"), "報酬")) : React.createElement(React.Fragment, null, React.createElement("div", {
@@ -114873,7 +114873,7 @@ const RaidJackScreen = ({
     "data-raid-jack-buy": true,
     disabled: busy || !open || unlimited,
     onClick: buy,
-    className: "min-h-[40px] shrink-0 rounded-xl border border-amber-400/60 bg-amber-950/40 px-3 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:opacity-40"
+    className: "min-h-[44px] shrink-0 rounded-xl border border-amber-400/60 bg-amber-950/40 px-3 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:border-white/15 disabled:bg-slate-900 disabled:text-slate-400"
   }, "1回追加", React.createElement("br", null), React.createElement("small", {
     className: "text-[9px] opacity-80"
   }, "ビートP ", Number(ev.extraCost).toLocaleString(), "(所持 ", (Number(beatPoints) || 0).toLocaleString(), ")"))), React.createElement("div", {
@@ -114882,12 +114882,12 @@ const RaidJackScreen = ({
     type: "button",
     "data-raid-jack-ranking-open": true,
     onClick: () => setShowRanking(true),
-    className: "min-h-[40px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
+    className: "min-h-[44px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
   }, "🏆 ランキング"), React.createElement("button", {
     type: "button",
     "data-raid-jack-reward-list-open-top": true,
     onClick: () => setShowRewards(true),
-    className: "min-h-[40px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
+    className: "min-h-[44px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
   }, "🎁 報酬一覧"))), message && React.createElement("div", {
     className: "mb-2 shrink-0 text-center text-[11px] font-black text-amber-200",
     role: "status"
@@ -114950,8 +114950,8 @@ const RaidJackScreen = ({
       max: t.hp,
       tone: done ? 'emerald' : 'orange'
     }), React.createElement("div", {
-      className: "mt-0.5 text-[9px] text-slate-300"
-    }, "共有HP ", left.toLocaleString(), " / ", t.hp.toLocaleString(), totals && totals.a && totals.a[i + 1] ? `(${totals.a[i + 1].players.toLocaleString()}人が参加)` : '')) : React.createElement("div", {
+      className: "mt-0.5 text-[11px] font-bold text-slate-100"
+    }, "ライフ ", left.toLocaleString(), " / ", t.hp.toLocaleString(), totals && totals.a && totals.a[i + 1] ? `(${totals.a[i + 1].players.toLocaleString()}人が参加)` : '')) : React.createElement("div", {
       className: "text-[10px] text-slate-400"
     }, ev.lockedNote) : React.createElement("div", {
       className: "text-[10px] text-slate-300"
@@ -115016,7 +115016,7 @@ const RaidJackScreen = ({
       key: way,
       [w.data]: true,
       onClick: () => onChallenge(tab, current, way),
-      className: `${compact ? 'min-h-[40px] rounded-xl py-0.5 text-[11px]' : 'min-h-[48px] rounded-2xl text-[12px]'} [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[36px] border-2 px-1 font-black leading-tight text-white active:scale-95 ${w.tone}`
+      className: `${compact ? 'min-h-[44px] rounded-xl py-0.5 text-[11px]' : 'min-h-[48px] rounded-2xl text-[12px]'} [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] border-2 px-1 font-black leading-tight text-white active:scale-95 ${w.tone}`
     }, w.label, React.createElement("br", {
       className: "[@media(orientation:landscape)_and_(max-height:520px)]:hidden"
     }), compact ? React.createElement("small", {
@@ -115028,14 +115028,14 @@ const RaidJackScreen = ({
     type: "button",
     "data-raid-jack-challenge": true,
     onClick: () => onChallenge(tab, current, 'battle'),
-    className: "min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[36px] rounded-2xl border-2 border-orange-300/70 bg-orange-700 px-2 text-[12px] font-black leading-tight text-white active:scale-95"
+    className: "min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] rounded-2xl border-2 border-orange-300/70 bg-orange-700 px-2 text-[12px] font-black leading-tight text-white active:scale-95"
   }, "バトルで", React.createElement("br", {
     className: "[@media(orientation:landscape)_and_(max-height:520px)]:hidden"
   }), "挑戦する"), React.createElement("button", {
     type: "button",
     "data-raid-jack-challenge-rhythm": true,
     onClick: () => onChallenge(tab, current, 'rhythm'),
-    className: "min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[36px] rounded-2xl border-2 border-fuchsia-300/70 bg-fuchsia-800 px-2 text-[12px] font-black leading-tight text-white active:scale-95"
+    className: "min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] rounded-2xl border-2 border-fuchsia-300/70 bg-fuchsia-800 px-2 text-[12px] font-black leading-tight text-white active:scale-95"
   }, "モンヒロビートで", React.createElement("br", {
     className: "[@media(orientation:landscape)_and_(max-height:520px)]:hidden"
   }), "挑戦する")) : React.createElement("button", {
@@ -115043,7 +115043,7 @@ const RaidJackScreen = ({
     "data-raid-jack-challenge": true,
     disabled: !open || !isOpenTier || closedTier || remaining <= 0,
     onClick: () => onChallenge(tab, current, 'battle'),
-    className: `w-full ${compact ? 'min-h-[40px] rounded-xl' : 'min-h-[48px] rounded-2xl'} border-2 border-orange-300/70 bg-orange-700 px-3 text-[13px] font-black text-white active:scale-95 disabled:border-white/10 disabled:bg-slate-800 disabled:text-slate-400`
+    className: `w-full ${compact ? 'min-h-[44px] rounded-xl' : 'min-h-[48px] rounded-2xl'} border-2 border-orange-300/70 bg-orange-700 px-3 text-[13px] font-black text-white active:scale-95 disabled:border-white/10 disabled:bg-slate-800 disabled:text-slate-400`
   }, challengeLabel)), showRanking && React.createElement(RaidJackRankingList, {
     ev: ev,
     lockedOf: lockedOf,
@@ -115447,7 +115447,7 @@ const xmasEventDateLabel = (iso, withYear = false) => {
   const y = withYear ? `${d.getUTCFullYear()}/` : '';
   return `${y}${d.getUTCMonth() + 1}/${d.getUTCDate()}(${XMAS_EVENT_WEEK[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 };
-const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())}`;
+const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}`;
 const XMAS_EVENT_ICON_PATHS = {
   music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   shirt: '<path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.2a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.4-2.2z"/>',
@@ -115794,14 +115794,14 @@ const XmasStoryRecord = ({
     "aria-hidden": "true"
   })), !r.started ? React.createElement("p", {
     "data-xmas-story-record-empty": true,
-    className: "mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#a59c87]",
+    className: "mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#cfc5ae]",
     style: JA_LABEL_STYLE
   }, jaWrap('まだ一頁も開かれていない。この記録の最初の読み手は、あなたです。')) : React.createElement("div", {
     className: "space-y-2"
   }, React.createElement("div", {
     "data-xmas-story-record-last": true
   }, React.createElement("div", {
-    className: "text-[10px] font-bold tracking-[0.15em] text-[#8b8378]"
+    className: "text-[11px] font-bold tracking-[0.15em] text-[#b9af9b]"
   }, "最後に読んだ所"), r.last ? React.createElement("div", {
     className: "mh-xmas-mincho mt-0.5 text-[13px] font-black leading-snug",
     style: JA_LABEL_STYLE
@@ -115810,11 +115810,11 @@ const XmasStoryRecord = ({
   }, r.last.place) : null) : React.createElement("div", {
     className: "mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]"
   }, "続きの頁はありません(結末まで読みました)"), r.lastEndAt && typeof xmasNovelDateText === 'function' ? React.createElement("div", {
-    className: "mt-0.5 text-[10px] font-bold text-[#8b8378]"
+    className: "mt-0.5 text-[11px] font-bold text-[#b9af9b]"
   }, "最後に結末を見た日 ", xmasNovelDateText(r.lastEndAt)) : null), React.createElement("div", {
     "data-xmas-story-record-chapters": true
   }, React.createElement("div", {
-    className: "mb-1 text-[10px] font-bold tracking-[0.15em] text-[#8b8378]"
+    className: "mb-1 text-[11px] font-bold tracking-[0.15em] text-[#b9af9b]"
   }, "読んだ章"), React.createElement("div", {
     className: "grid grid-cols-10 gap-1"
   }, r.pips.map(p => React.createElement("span", {
@@ -115894,7 +115894,7 @@ const XmasStoryTab = ({
       });
     },
     "aria-label": "事件簿を開く",
-    className: "mh-xmas-case pb-3 pt-[84px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100"
+    className: "mh-xmas-case pb-3 pt-[84px] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[20px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100"
   }, React.createElement("span", {
     className: "mh-xmas-case-bg",
     style: {
@@ -115949,7 +115949,7 @@ const XmasStoryTab = ({
       filter: 'drop-shadow(0 0 1px rgba(226,217,196,.35))'
     }
   })), React.createElement("p", {
-    className: "px-3 pb-2 pt-1 text-[10px] font-bold text-[#8b8378]",
+    className: "px-3 pb-2 pt-1 text-[12px] font-bold text-[#cfc5ae]",
     style: JA_LABEL_STYLE
   }, jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます'))), !preMain && novelSave && React.createElement(XmasStoryRecord, {
     save: novelSave
@@ -116093,7 +116093,7 @@ const XmasBonusTab = () => React.createElement("div", {
   "data-xmas-bonus": true,
   className: "space-y-2"
 }, React.createElement(XmasSectionTitle, null, "期間中のボーナス"), React.createElement("p", {
-  className: "px-0.5 text-[10px] font-bold leading-relaxed text-slate-300",
+  className: "px-0.5 text-[12px] font-bold leading-relaxed text-slate-200",
   style: JA_LABEL_STYLE
 }, jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')), XMAS_EVENT_BONUSES.map(b => React.createElement("div", {
   key: b.id,
@@ -116111,7 +116111,7 @@ const XmasBonusTab = () => React.createElement("div", {
 }, jaWrap(b.title)), b.big && React.createElement("b", {
   className: "mh-xmas-title shrink-0 text-[20px] font-black"
 }, b.big)), React.createElement("p", {
-  className: "mt-0.5 text-[11px] font-bold leading-snug",
+  className: "mt-0.5 text-[12px] font-bold leading-snug",
   style: JA_LABEL_STYLE
 }, jaWrap(b.body))))));
 const xmasCardStarterReady = async () => {
@@ -116244,7 +116244,7 @@ const XmasEventScreen = ({
     className: "block h-auto w-auto max-w-full max-h-[13vh]"
   })), React.createElement("div", {
     "data-xmas-event-period": true,
-    className: "mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[10px] font-black text-amber-50"
+    className: "mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[11px] font-black text-amber-50"
   }, "開催期間 ", xmasEventPeriodText()), React.createElement(ScreenTabs, {
     items: XMAS_EVENT_TABS,
     value: tab,
@@ -157406,14 +157406,14 @@ const XMAS_NOVEL_RANK_TABS = [{
   view: 'xmas_novel_rank_ends',
   col: 'ends',
   order: 'place.asc,ends_at.asc',
-  rule: ['見たエンディングの種類の数。', '同じ数なら、先にその数に届いた人が上']
+  rule: ['見たエンドの種類の数。', '同じ数なら、先にその数に届いた人が上']
 }, {
   id: 'perfect',
   label: '一発正解',
   view: 'xmas_novel_rank_perfect',
   col: 'perfect',
   order: 'place.asc,perfect_at.asc',
-  rule: ['推理の問いを、1番はじめに答えたとき', '一発で当てた数(7問)。同じ数なら、', '見たエンディングの多い人が上']
+  rule: ['推理の問いを、1番はじめに答えたとき', '一発で当てた数(7問)。同じ数なら、', '見たエンドの多い人が上']
 }, {
   id: 'plays',
   label: '読んだ回数',
@@ -157720,7 +157720,7 @@ const XmasNovelRank = ({
     className: "mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest"
   }, "ほかの探偵たち"), React.createElement("div", {
     className: "mt-1 text-center text-[11px] text-slate-400"
-  }, "全国 ・ 12/31 3:59 まで(そのあとも見られます)"), React.createElement("div", {
+  }, "全国 ・ 12/31(木) 午前3:59 まで(そのあとも見られます)"), React.createElement("div", {
     className: "mh-nvr-tabs",
     role: "tablist"
   }, XMAS_NOVEL_RANK_TABS.map(x => React.createElement("button", {
@@ -158687,7 +158687,7 @@ const XmasNovelProfile = ({
       className: "min-w-0 flex-1"
     }, p.role && React.createElement("div", {
       className: "mh-nv-prof-type mh-nv-prof-role"
-    }, met ? p.role : '――――'), met && p.kana && React.createElement("div", {
+    }, met ? p.role : 'まだ会っていない人物'), met && p.kana && React.createElement("div", {
       className: "mh-nv-prof-type mh-nv-prof-kana",
       "data-xmas-novel-profile-kana": true
     }, p.kana), React.createElement("div", {
@@ -158722,17 +158722,20 @@ const XmasNovelProfile = ({
         }))
       }, React.createElement("span", {
         className: "mh-nv-serif"
-      }, "封"), "押すと開きます") : React.createElement("div", {
+      }, "封"), xmasNovelWrap('答えに近いので伏せています。押すと開きます')) : React.createElement("div", {
         className: "mh-nv-prof-type mh-nv-prof-text"
       }, ok ? xmasNovelWrap(p[st.key] || '') : React.createElement("span", {
         className: "mh-nv-prof-black",
         style: {
           width: '11em'
         }
-      })), !ok && React.createElement("div", {
+      })), !ok && met && React.createElement("div", {
         className: "mh-nv-prof-hint"
-      }, xmasNovelWrap(met ? `${st.hint}、書き足されます` : 'この人物に会うと、書き足されます')));
-    }))), React.createElement("button", {
+      }, xmasNovelWrap(`${st.hint}、書き足されます`)));
+    })), !met && React.createElement("div", {
+      className: "mh-nv-prof-hint mt-2",
+      "data-xmas-novel-profile-unmet": true
+    }, xmasNovelWrap('この人物に会うと、4つの欄が書き足されます'))), React.createElement("button", {
       type: "button",
       className: "mh-nv-btn wide mt-4",
       "data-xmas-novel-profile-back": true,
@@ -158814,6 +158817,23 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-hint { margin-top: 2px; font-size: 10px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-seal { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 12px; color: var(--hr-bone2, #a59c87); background: repeating-linear-gradient(135deg, #1d1711 0 8px, #191410 8px 16px); box-shadow: 0 0 0 1px rgba(165,156,135,.25); }
 .mh-nv-prof-seal span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hr-red2, #a3161f); color: #c01622; font-weight: 900; }
+/* 主役の写真を大きく(96px だと顔が見えなかった・総点検 AT-2611E-355・363) */
+.mh-nv-prof-photo.big { width: 124px; }
+/* 背の低い横(総点検 AT-2611E-131・132・361): 一覧は6列で12人を2段に、調書は写真と名前(左)・4つの欄(右)の2列にする。
+   前は縦と同じ1列のまま中央に細く置かれ、左右が空いて下がはみ出していた */
+@media (orientation: landscape) and (max-height: 560px) {
+  /* 右上の音と閉じるに重ならないよう、右に 120px あけて左に寄せる(総点検 AT-2611E-368) */
+  .mh-nv [data-xmas-novel-profile-list] { max-width: min(calc(100% - 120px), 600px); margin-left: 0; }
+  .mh-nv-prof-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .mh-nv [data-xmas-novel-profile] { max-width: min(calc(100% - 120px), 760px); margin-left: 0; }
+  .mh-nv-prof-sheet { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "top top" "head list" "say list" "unmet list" ". list"; grid-template-rows: auto auto auto auto 1fr; column-gap: 18px; align-items: start; }
+  .mh-nv-prof-sheet > .mh-nv-prof-top { grid-area: top; }
+  .mh-nv-prof-sheet > .mh-nv-prof-head { grid-area: head; }
+  .mh-nv-prof-sheet > .mh-nv-prof-say { grid-area: say; }
+  .mh-nv-prof-sheet > [data-xmas-novel-profile-unmet] { grid-area: unmet; }
+  .mh-nv-prof-sheet > ul { grid-area: list; margin-top: 0; }
+  .mh-nv-prof-photo.big { width: 104px; }
+}
 @media (prefers-reduced-motion: reduce) { .mh-nv-prof-cell, .mh-nv-prof-photo { transform: none !important; } }
 `;
 const ASSISTANT_CHAT_URL = `${SUPABASE_URL}/functions/v1/assistant-chat`;
