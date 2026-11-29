@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0a6ae964bcc11b05
+// source-sha256: 0e56869d76862e04
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -116896,6 +116896,54 @@ const xmasNovelOptionsOf = (q, ctx) => (Array.isArray(q && q.options) ? q.option
   ...o,
   i
 })).filter(o => xmasNovelCondOk(o.c, ctx));
+const xmasNovelMergeCache = new WeakMap();
+const xmasNovelMergeScenes = script => {
+  if (!script || typeof script !== 'object') return new Set();
+  if (xmasNovelMergeCache.has(script)) return xmasNovelMergeCache.get(script);
+  const scenes = xmasNovelScenes(script);
+  const out = new Set();
+  const byQ = {};
+  const add = id => {
+    if (id) {
+      out.add(id);
+      out.add(xmasNovelSceneBase(id));
+    }
+  };
+  scenes.forEach((s, i) => {
+    if (s.next && s.next !== 'END') add(s.next);else if (!s.next && !s.past && !xmasNovelIsEnding(s)) {
+      const base = xmasNovelSceneBase(s.id);
+      for (let j = i + 1; j < scenes.length; j += 1) {
+        const t = scenes[j];
+        if (xmasNovelIsEnding(t)) break;
+        if (t.jumpOnly || xmasNovelSceneBase(t.id) === base && t.id !== s.id) continue;
+        add(t.id);
+        if (!t.cond) break;
+      }
+    }
+    (s.rows || []).forEach(r => {
+      if (r && r.t === 'q') (r.options || []).forEach(o => {
+        if (o && o.to) (byQ[o.to] = byQ[o.to] || new Set()).add(String(r.id).replace(/\[.*$/, ''));
+      });
+    });
+  });
+  Object.keys(byQ).forEach(to => {
+    if (byQ[to].size > 1) add(to);
+  });
+  xmasNovelMergeCache.set(script, out);
+  return out;
+};
+const xmasNovelReadScenes = read => new Set((Array.isArray(read) ? read : []).filter(k => typeof k === 'string').map(k => k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':'))));
+const xmasNovelOptionSeen = (script, cur, o, seen, readScenes) => {
+  if (!o || typeof o.to !== 'string' || !o.to || o.to === 'END') return '';
+  const jumped = xmasNovelJump(script, cur, o.to, seen);
+  if (!jumped || jumped === cur || jumped.idx !== 0) return '';
+  const sc = xmasNovelSceneById(script, jumped.scene);
+  if (!sc) return '';
+  const merge = xmasNovelMergeScenes(script);
+  if (merge.has(sc.id) || merge.has(xmasNovelSceneBase(sc.id))) return '';
+  const rs = readScenes || xmasNovelReadScenes(seen && seen.read);
+  return rs.has(sc.id) ? 'read' : 'new';
+};
 const xmasNovelAccusedOf = (script, cur) => {
   let found = null;
   xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
@@ -118047,6 +118095,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン(柱時計が、1回鳴る)",
       "fx": ["se"],
+      "wait": 1000,
       "se": "bell",
       "k": "C1-4:1-4-4"
     }, {
@@ -119134,6 +119183,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、12回鳴る)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C2-3:2-3-4"
@@ -119583,6 +119633,8 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "kuroba",
       "noBlood": true,
+      "wait": 1000,
+      "pace": "slow",
       "k": "C3-1:3-1-4"
     }, {
       "id": "3-1-5",
@@ -119638,6 +119690,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "3-1-12",
       "t": "band",
       "x": "ももすけの悲鳴が、雪原に吸いこまれる。誰も、何も言えない",
+      "pace": "fast",
       "k": "C3-1:3-1-12"
     }, {
       "id": "3-1-13",
@@ -121015,6 +121068,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン(ホールの柱時計が、1回鳴る)",
       "fx": ["se"],
+      "wait": 1000,
       "se": "bell",
       "k": "C4-M:4-M-10"
     }, {
@@ -121095,6 +121149,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン(柱時計が鳴り、白瀬が、びくりと口をつぐむ)",
       "fx": ["se"],
+      "hush": 1,
+      "wait": 1000,
       "se": "bell",
       "k": "C5-1:5-1-6"
     }, {
@@ -121566,6 +121622,8 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "shirase",
       "noBlood": true,
+      "wait": 1000,
+      "pace": "slow",
       "k": "C5-4:5-4-5"
     }, {
       "id": "5-4-6",
@@ -122438,6 +122496,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ドサッ……！(通り道の奥で、重い物が落ちる音)",
       "fx": ["se"],
+      "wait": 1000,
+      "pace": "fast",
       "se": "tap",
       "k": "C6-5:6-5-1"
     }, {
@@ -122747,6 +122807,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-7-1",
       "t": "band",
       "x": "その夜。窓の外で、黒い影が動いた",
+      "hush": 1,
+      "wait": 1000,
+      "pace": "slow",
       "k": "C6-7:6-7-1"
     }, {
       "id": "6-7-2",
@@ -124164,6 +124227,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、0時の鐘を打つ)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C7-P1:7-P1-13"
@@ -124447,6 +124511,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(0時の鐘)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C7-P3:7-P3-11"
@@ -125381,6 +125446,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、0時の鐘を打つ)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C7-R2:7-R2-4"
@@ -126729,6 +126795,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……(本当の0時の、鐘)",
       "fx": ["se"],
+      "hush": 1,
+      "wait": 1500,
       "se": "bell",
       "k": "C9-1:9-1-4"
     }, {
@@ -126966,6 +127034,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "吹きこんだ雪が、床に白く積もっている。ベッドの上で、えるびんは、毛布をかけたまま、横を向いて動かない",
       "body": "erubin",
+      "wait": 1000,
+      "pace": "slow",
       "k": "C10-1:10-1-4"
     }, {
       "id": "10-1-5",
@@ -127189,6 +127259,7 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。屋根裏へ上る通り道のはしごの下。ももすけが、仰向けに倒れていた",
       "fx": ["fallen"],
       "body": "momosuke",
+      "wait": 1000,
       "k": "C10-2:10-2-7"
     }, {
       "id": "10-2-8",
@@ -127341,6 +127412,7 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏口の外の雪の上。もちまるが、ランタンを探すように片手を伸ばしたまま、うつ伏せに倒れていた。後ろ頭の周りの雪だけが、赤く溶けて、くぼんでいる",
       "fx": ["fallen"],
       "body": "mochimaru",
+      "wait": 1000,
       "k": "C10-3:10-3-7"
     }, {
       "id": "10-3-8",
@@ -154085,6 +154157,7 @@ const xmasNovelBgmAt = (scene, idx) => {
     shifts.forEach(([rowId, k]) => {
       if (r && r.id === rowId) key = k;
     });
+    if (r && r.hush) key = 'silence';
   }
   return XMAS_NOVEL_VOCAL_BGM[key] || key;
 };
@@ -154983,6 +155056,8 @@ const XmasNovelScreen = ({
     at: new WeakMap()
   });
   const lastWhoRef = useRef('');
+  const [hold, setHold] = useState(null);
+  const holdFireRef = useRef(null);
   const [reveal, setReveal] = useState(null);
   const pendingFxRef = useRef(null);
   const lastBodyRef = useRef('');
@@ -155119,6 +155194,13 @@ const XmasNovelScreen = ({
   const row = reply ? reply.list[reply.i] : st && st.row;
   const text = row ? xmasNovelFill(row.x, playerName) : '';
   const typing = row && (row.t === 'line' || row.t === 'band') && shown < text.length;
+  const holding = !!(hold && row && hold.id === row.id && !reply);
+  const releaseHold = () => {
+    const fn = holdFireRef.current;
+    holdFireRef.current = null;
+    setHold(null);
+    if (fn) fn();
+  };
   const arriveRow = (r, base, opts = {}) => {
     if (!r) return base;
     let s = base;
@@ -155127,8 +155209,16 @@ const XmasNovelScreen = ({
       ...s,
       read: [...s.read, r.k]
     };
-    if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);else xmasNovelSeStop();
-    if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r);else if (!opts.quiet && !xmasNovelSeQuiet && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread');
+    const holdMs = !skip && !opts.quiet && !opts.held && !opts.instant && (r.t === 'line' || r.t === 'band') && Number.isFinite(r.wait) && r.wait > 0 ? Math.min(1500, r.wait) : 0;
+    const later = [];
+    const soon = fn => {
+      if (holdMs) later.push(fn);else fn();
+    };
+    xmasNovelSeStop();
+    soon(() => {
+      if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
+      if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r);else if (!opts.quiet && !xmasNovelSeQuiet && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread');
+    });
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) {
       if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id];else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]);
@@ -155143,7 +155233,10 @@ const XmasNovelScreen = ({
       };
       if (xmasNovelIsSeRow(r) || vis === 'dark' || skip || !vis && !p.shake) {
         pendingFxRef.current = null;
-        fireFx(p);
+        if (holdMs) {
+          setFx(null);
+          later.push(() => fireFx(p));
+        } else fireFx(p);
       } else {
         pendingFxRef.current = p;
         setFx(null);
@@ -155236,7 +155329,16 @@ const XmasNovelScreen = ({
       kind: r.kind,
       q: r
     });
-    setShown(opts.instant ? 99999 : 0);
+    setShown(opts.instant || r.pace === 'fast' && !holdMs ? 99999 : 0);
+    holdFireRef.current = holdMs ? () => {
+      later.forEach(fn => fn());
+      if (r.pace === 'fast') setShown(99999);
+    } : null;
+    setHold(holdMs ? {
+      id: r.id,
+      ms: holdMs,
+      n: Date.now()
+    } : null);
     return s;
   };
   const arrive = (next, baseSave) => {
@@ -155454,6 +155556,10 @@ const XmasNovelScreen = ({
   };
   const goNext = () => {
     if (sheet || !row) return;
+    if (holding) {
+      releaseHold();
+      return;
+    }
     if (typing) {
       setShown(text.length);
       if (sw && !sw.fast) setSw(null);
@@ -155566,11 +155672,21 @@ const XmasNovelScreen = ({
       quiet: true
     });
   };
+  const slowRow = !!(row && row.pace === 'slow');
   useEffect(() => {
-    if (!typing) return undefined;
-    const id = setTimeout(() => setShown(n => Math.min(text.length, n + (skip ? 99999 : 2))), skip ? 0 : 38);
+    if (!typing || holding) return undefined;
+    const id = setTimeout(() => setShown(n => Math.min(text.length, n + (skip ? 99999 : slowRow ? 1 : 2))), skip ? 0 : slowRow ? 110 : 38);
     return () => clearTimeout(id);
-  }, [typing, shown, text, skip]);
+  }, [typing, shown, text, skip, holding, slowRow]);
+  useEffect(() => {
+    if (!holding) return undefined;
+    if (skip) {
+      releaseHold();
+      return undefined;
+    }
+    const id = setTimeout(releaseHold, hold.ms);
+    return () => clearTimeout(id);
+  }, [holding, skip, hold && hold.n]);
   const warmScene = st && st.scene ? st.scene : null;
   const warmIdx = st && st.cur ? st.cur.idx : 0;
   useEffect(() => {
@@ -156109,6 +156225,7 @@ const XmasNovelScreen = ({
     key: `text-${row.id}-${reply ? reply.i : ''}`,
     "data-tx": textFx || undefined,
     "data-typing": typing ? '' : undefined,
+    "data-xmas-novel-hold": holding ? '' : undefined,
     "data-pace": skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined
   }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(row.x || (row.stamp ? '……' : '登場人物')) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
     text: text,
@@ -156489,37 +156606,61 @@ const XmasNovelScreen = ({
     className: "mh-nv-plain mh-nv-serif mh-nv-gold mb-3 text-[17px] font-black"
   }, xmasNovelWrap(xmasNovelFill(q.x, playerName))), React.createElement("div", {
     className: "space-y-2.5"
-  }, xmasNovelOptionsOf(q, xmasNovelCtx(S, st.cur, save.endings, save.read)).map(o => {
-    const endAhead = !q.once && o.to ? xmasNovelEndingAhead(S, o.to) : null;
-    const seenEnd = endAhead && Array.isArray(save.endings) && save.endings.includes(endAhead) ? xmasNovelSceneById(S, endAhead) : null;
-    return React.createElement("button", {
-      type: "button",
-      key: o.i,
-      className: "mh-nv-choice mh-nv-serif",
-      "data-xmas-novel-option": o.i,
-      "data-pick": picked && picked.key === o.i ? '' : undefined,
-      "aria-pressed": !!(picked && picked.key === o.i),
-      onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : answer(q, o.i)
-    }, o.mark ? React.createElement("span", {
-      "data-xmas-novel-option-mark": true,
-      className: "mr-1 text-[12px]",
-      style: {
-        color: '#e8c873'
-      },
-      "aria-label": "新しい選択肢"
-    }, "✦") : null, o.gold ? React.createElement("span", {
-      "data-xmas-novel-option-gold": true,
-      className: "mh-nv-gold"
-    }, xmasNovelWrap(xmasNovelFill(o.x, playerName))) : xmasNovelWrap(xmasNovelFill(o.x, playerName)), o.gold && React.createElement("span", {
-      className: "mh-nv-plain mt-1 block text-[11px] font-bold",
-      style: {
-        color: '#d8bd72'
-      }
-    }, "なぜか、そうしなければいけない気がする"), seenEnd && React.createElement("span", {
-      "data-xmas-novel-seen-end": endAhead,
-      className: "mh-nv-plain mt-1 block text-[11px] font-bold text-rose-200"
-    }, "見たエンド: ", seenEnd.ending && seenEnd.ending.name ? `「${seenEnd.ending.name}」` : 'バッドエンド'));
-  })), q.once && React.createElement("div", {
+  }, (() => {
+    const opts = xmasNovelOptionsOf(q, xmasNovelCtx(S, st.cur, save.endings, save.read));
+    const seen = xmasNovelSeenOf(save);
+    const rs = xmasNovelReadScenes(seen.read);
+    const marks = q.score || q.once ? {} : Object.fromEntries(opts.map(o => [o.i, xmasNovelOptionSeen(S, st.cur, o, seen, rs)]));
+    const anyRead = !unreadRef.current || Object.values(marks).includes('read');
+    return opts.map(o => {
+      const readMark = anyRead ? marks[o.i] : '';
+      const endAhead = !q.once && o.to ? xmasNovelEndingAhead(S, o.to) : null;
+      const seenEnd = endAhead && Array.isArray(save.endings) && save.endings.includes(endAhead) ? xmasNovelSceneById(S, endAhead) : null;
+      return React.createElement("button", {
+        type: "button",
+        key: o.i,
+        className: "mh-nv-choice mh-nv-serif",
+        "data-xmas-novel-option": o.i,
+        "data-pick": picked && picked.key === o.i ? '' : undefined,
+        "aria-pressed": !!(picked && picked.key === o.i),
+        "data-xmas-novel-option-seen": readMark || undefined,
+        style: readMark === 'read' ? {
+          opacity: 0.58
+        } : undefined,
+        onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : answer(q, o.i)
+      }, readMark === 'new' && !o.mark ? React.createElement("span", {
+        "data-xmas-novel-option-new": true,
+        className: "mr-1 inline-block align-middle",
+        style: {
+          width: 7,
+          height: 7,
+          borderRadius: 9,
+          background: '#8fd0ff',
+          boxShadow: '0 0 6px rgba(143,208,255,.8)',
+          transform: 'translateY(-2px)'
+        },
+        "aria-label": "まだ読んでいない先"
+      }) : null, o.mark ? React.createElement("span", {
+        "data-xmas-novel-option-mark": true,
+        className: "mr-1 text-[12px]",
+        style: {
+          color: '#e8c873'
+        },
+        "aria-label": "新しい選択肢"
+      }, "✦") : null, o.gold ? React.createElement("span", {
+        "data-xmas-novel-option-gold": true,
+        className: "mh-nv-gold"
+      }, xmasNovelWrap(xmasNovelFill(o.x, playerName))) : xmasNovelWrap(xmasNovelFill(o.x, playerName)), o.gold && React.createElement("span", {
+        className: "mh-nv-plain mt-1 block text-[11px] font-bold",
+        style: {
+          color: '#d8bd72'
+        }
+      }, "なぜか、そうしなければいけない気がする"), seenEnd && React.createElement("span", {
+        "data-xmas-novel-seen-end": endAhead,
+        className: "mh-nv-plain mt-1 block text-[11px] font-bold text-rose-200"
+      }, "見たエンド: ", seenEnd.ending && seenEnd.ending.name ? `「${seenEnd.ending.name}」` : 'バッドエンド'));
+    });
+  })()), q.once && React.createElement("div", {
     className: "mh-nv-plain mt-2 text-[11px] font-bold text-rose-200"
   }, "決定したら、やり直しはできません"), (q.score || q.once) && decideBar('に決める')), sheet === 'menu' && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-nv-serif mh-nv-gold mb-3 text-center text-[18px] font-black"
