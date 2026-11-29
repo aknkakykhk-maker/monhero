@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8834d96ad1d44a75
+// generated-sha256: 3d106567399563c0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -72150,9 +72150,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DM-4-X-10","t":"band","x":"文字盤の針は、何も知らない顔で、少しだけ進んでいた","k":"DM-4-X:DM-4-X-10"},
 {"id":"DM-4-X-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"みゅあ……！ なんで、1人にしちゃったんだ……！","f":"close","e":"crying","k":"DM-4-X:DM-4-X-11a"},
 {"id":"DM-4-X-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"みゅあさん……！ 自分が、交代していれば……！","e":"crying","k":"DM-4-X:DM-4-X-11s"}],"jumpOnly":true},
-{"id":"END-X17","chapter":"C4","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"ADX31","rows":[{"id":"X17-1","t":"band","x":"聖夜の名探偵 エンディング「止まった見張り」","k":"END-X17:X17-1"},
+{"id":"END-X17","chapter":"C4","title":"強制バッド「止まった見張り」","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"ADX31","rows":[{"id":"X17-1","t":"band","x":"聖夜の名探偵 エンディング「止まった見張り」","k":"END-X17:X17-1"},
 {"id":"X17-2","t":"band","x":"——見張りは、柱時計に近づきすぎた。眠った見張りのそばで、時計だけが動いていた","k":"END-X17:X17-2"},
-{"id":"X17-3","t":"band","x":"","k":"END-X17:X17-3"}],"ending":{"id":"END-X17","kind":"forced","label":"","name":""}},
+{"id":"X17-3","t":"band","x":"","k":"END-X17:X17-3"}],"ending":{"id":"END-X17","kind":"forced","label":"強制バッド","name":"止まった見張り"}},
 {"id":"C7-1m","chapter":"C7","title":"ないしょの数","cond":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C7-2","rows":[{"id":"DM-7-1-1","t":"band","x":"聖夜の名探偵 第7章 〜ひとつめの推理〜","k":"C7-1m:DM-7-1-1"},
 {"id":"DM-7-1-2","t":"band","x":"ホールに、残った人がみんな集まる。みゅあは、いちばん端の椅子で、指を折っては、また開いている","k":"C7-1m:DM-7-1-2"},
 {"id":"DM-7-1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……記録が、繋がりました。黒いサンタは、この中にいます","e":"normal","bgm":"melo_kiss_mystery","k":"C7-1m:DM-7-1-3a"},
@@ -72259,7 +72259,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DM-10-7-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……みゅあ。今夜は、みゅあが決めて。俺の勘、みゅあのほうを向いてる","e":"normal","k":"DM-10-7:DM-10-7-9a"},
 {"id":"DM-10-7-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……みゅあさん。今夜の推理は、あなたに任せます。記録は、全部お貸しします","e":"normal","k":"DM-10-7:DM-10-7-9s"},
 {"id":"DM-10-7-10","t":"line","w":"myua","x":"うん。……今夜は、あたしが決める。もう、誰の灯りも、消させない","f":"close","e":"normal","k":"DM-10-7:DM-10-7-10"}],"jumpOnly":true},
-{"id":"END-DMN1","chapter":"C11","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(朝","next":"OUT-DMN1","rows":[{"id":"DMN1-1","t":"band","x":"聖夜の名探偵 エンディング「戻らない灯り」","k":"END-DMN1:DMN1-1"},
+{"id":"END-DMN1","chapter":"C11","title":"ノーマルグッド「戻らない灯り」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(朝","next":"OUT-DMN1","rows":[{"id":"DMN1-1","t":"band","x":"聖夜の名探偵 エンディング「戻らない灯り」","k":"END-DMN1:DMN1-1"},
 {"id":"DMN1-2","t":"band","x":"12月27日。クリスマスは、もう過ぎていた。雪がやみ、ふもとから、人が登ってきた","k":"END-DMN1:DMN1-2"},
 {"id":"DMN1-3","t":"band","x":"ホール。ゆうべみゅあが集めた灯りが、まだ柱時計の前に並んでいる。火の消えたランタンが、1つだけ混ざっていた","k":"END-DMN1:DMN1-3"},
 {"id":"DMN1-4","t":"band","x":"ボーン……(正しい鐘。亡くなった5人のために、みんなで目を閉じる)","fx":["se"],"se":"bell","k":"END-DMN1:DMN1-4"},
@@ -72278,7 +72278,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DMN1-16","t":"band","x":"昼すぎ。きゅうこは、ふもとから来た大人たちに付き添われて、山道を下りていった。首に、長いマフラーを巻いたまま","k":"END-DMN1:DMN1-16"},
 {"id":"DMN1-17","t":"band","x":"事件は、解けた。けれど、消えた灯りは、もう戻らない。雪だけが、何もなかったように、山を白く塗りかえていった","k":"END-DMN1:DMN1-17"},
 {"id":"DMN1-18","t":"band","x":"——もっと早く、ないしょの糸をほどけていたなら(章を選んで、読み直せる)","k":"END-DMN1:DMN1-18"},
-{"id":"DMN1-19","t":"band","x":"聖夜の名探偵 —— おしまい","k":"END-DMN1:DMN1-19"}],"ending":{"id":"END-DMN1","kind":"normal","label":"","name":""}},
+{"id":"DMN1-19","t":"band","x":"聖夜の名探偵 —— おしまい","k":"END-DMN1:DMN1-19"}],"ending":{"id":"END-DMN1","kind":"normal","label":"ノーマルグッド","name":"戻らない灯り"}},
 {"id":"OUT-DMN1","chapter":"C11","title":"画面の前で(みゅあのノーマルグッドのあと)","cond":null,"bgm":"melo_sad_song_short","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-DMN1-1","t":"band","x":"画面の前。誰も、すぐには口を開かない","k":"OUT-DMN1:OUT-DMN1-1"},
 {"id":"OUT-DMN1-2","t":"line","w":"myua","x":"……ゲームの中のあたし、マフラーの数、合わなかった……","e":"crying","k":"OUT-DMN1:OUT-DMN1-2"},
 {"id":"OUT-DMN1-3","t":"line","w":"momosuke","x":"……ももの分、ゲームの中に置いてきちゃったね","e":"troubled","k":"OUT-DMN1:OUT-DMN1-3"},
@@ -72641,7 +72641,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-O7-4","t":"line","w":"kiki","x":"……博士の出てきた回数、数えておきまつ。……3回目、でつ","e":"normal","k":"OUT-O7:OUT-O7-4"},
 {"id":"OUT-O7-5","t":"line","w":"sorashido","x":"……博士、3回とも倒れていますね。記録すると、成功は0回です","e":"normal","k":"OUT-O7:OUT-O7-5"},
 {"id":"OUT-O7-6","t":"band","x":"画面の中で、雪に刺さった扇風機の羽が、もう一度だけ、からんと回った","k":"OUT-O7:OUT-O7-6"}],"outside":true},
-{"id":"GH-0-1","chapter":"END","title":"見送った朝","cond":null,"bgm":"close_to_your_heart_alt","bg":"monhero_town(画面のわくの中","next":"GH-0-2","rows":[{"id":"GH-0-1-1","t":"band","x":"雪は、昼すぎには吹雪になった。山へ向かうバスは、ふもとの手前で止まっているらしい","k":"GH-0-1:GH-0-1-1"},
+{"id":"GH-0-1","chapter":"END","title":"見送った朝","cond":null,"bgm":"close_to_your_heart_alt","bg":"monhero_town(画面のわくの中","next":"END-G3","rows":[{"id":"GH-0-1-1","t":"band","x":"雪は、昼すぎには吹雪になった。山へ向かうバスは、ふもとの手前で止まっているらしい","k":"GH-0-1:GH-0-1-1"},
 {"id":"GH-0-1-2","t":"line","w":"sorashido","x":"出発は、雪がやんでからにしましょう。……ワトソンくん、ペンションへ、遅れると連絡を","e":"normal","k":"GH-0-1:GH-0-1-2"},
 {"id":"GH-0-1-3","t":"line","w":"watson","x":"……つながりません。山の上には、電波がありません","e":"alert","k":"GH-0-1:GH-0-1-3"},
 {"id":"GH-0-1-4","t":"line","w":"dra","x":"じゃあ、こっちでクリスマス会の練習するか！ ……箱、もう振っていいよな？","e":"excited","k":"GH-0-1:GH-0-1-4"},
@@ -72649,19 +72649,20 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"GH-0-1-6","t":"line","w":"atsu","x":"雪がやむまで、広場のもみの木でも飾ろっか笑","e":"happy","k":"GH-0-1:GH-0-1-6"},
 {"id":"GH-0-1-7","t":"line","w":"kyuko","x":"……うん。……そう、だね","e":"normal","k":"GH-0-1:GH-0-1-7"},
 {"id":"GH-0-1-8","t":"band","x":"きゅうこは、窓の外の、山のほうの空を見ていた","k":"GH-0-1:GH-0-1-8"}],"jumpOnly":true},
-{"id":"GH-0-2","chapter":"END","title":"空いた椅子","cond":null,"bgm":"melo_sad_song_short","bg":"monhero_plaza(画面のわくの中","next":"END-G3","rows":[{"id":"GH-0-2-1","t":"band","x":"雪は、何日もやまなかった。12月24日の夜。広場の部屋に、テーブルと、プレゼントの箱が並んだ","k":"GH-0-2:GH-0-2-1"},
-{"id":"GH-0-2-2","t":"band","x":"箱は、8つ。椅子も、8つ。座ったのは、7人","k":"GH-0-2:GH-0-2-2"},
-{"id":"GH-0-2-3","t":"line","w":"myua","x":"きゅきゅ、まだ来ないね。……風邪で寝てるって言ってたけど、まぢで最近、誰も会ってないぢゃん","e":"troubled","k":"GH-0-2:GH-0-2-3"},
-{"id":"GH-0-2-4","t":"line","w":"kiki","x":"……ノートを見まちた。きゅうこさんを最後に見たのは、出発を見送った日の夜、でつ","e":"troubled","k":"GH-0-2:GH-0-2-4"},
-{"id":"GH-0-2-5","t":"line","w":"erubin","x":"……テーブルの上に、手紙がある","e":"surprise","k":"GH-0-2:GH-0-2-5"},
-{"id":"GH-0-2-6","t":"band","x":"きゅうこの字だった。『先に行って、待ってるね。鐘は、ちゃんと鳴らしておくから』","paper":{"k":"memo"},"k":"GH-0-2:GH-0-2-6"},
-{"id":"GH-0-2-7","t":"line","w":"momosuke","x":"先に、って……ペンションに？ 1人で？ ……こんな雪なのに？","e":"troubled","k":"GH-0-2:GH-0-2-7"},
-{"id":"GH-0-2-8","t":"line","w":"dra","x":"……この箱、きゅうこちゃんのだ。当日まで振るなって、言われてたやつ","e":"troubled","k":"GH-0-2:GH-0-2-8"},
-{"id":"GH-0-2-9","t":"band","x":"誰も、箱を振らなかった。窓の外で、雪が、音もなく積もっていく","k":"GH-0-2:GH-0-2-9"},
-{"id":"GH-0-2-10","t":"band","x":"——遠い雪山の上。助手たちの来なかったホールで、古い柱時計が鳴った。本当の0時より、13分早く","se":"tick","seN":3,"k":"GH-0-2:GH-0-2-10"}],"jumpOnly":true},
-{"id":"END-G3","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"monhero_plaza(画面のわくの中","next":"AN20","rows":[{"id":"G3-1","t":"band","x":"聖夜の名探偵 エンディング「ひとりで行った子」","k":"END-G3:G3-1"},
-{"id":"G3-2","t":"band","x":"——宛名は『モンヒロの助手のみなさまへ』。行ったのは、1人だけだった","k":"END-G3:G3-2"},
-{"id":"G3-3","t":"band","x":"聖夜の名探偵 —— おしまい","k":"END-G3:G3-3"}],"ending":{"id":"END-G3","kind":"truebad","label":"","name":""}},
+{"id":"END-G3","chapter":"END","title":"真相のその先「ひとりで行った子」","cond":null,"bgm":"close_to_your_heart_alt","bg":"monhero_plaza(画面のわくの中","next":"AN20","rows":[{"id":"G3-1","t":"band","x":"聖夜の名探偵 エンディング「ひとりで行った子」","k":"END-G3:G3-1"},
+{"id":"G3-2","t":"band","x":"雪は、何日もやまなかった。助手たちは山へは行かず、町の広場の部屋で、小さなクリスマス会を開くことにした","k":"END-G3:G3-2"},
+{"id":"G3-3","t":"band","x":"12月24日の夜。テーブルに、ケーキと、プレゼントの箱が8つ。椅子も、8つ","k":"END-G3:G3-3"},
+{"id":"G3-4","t":"line","w":"dra","x":"よし、今日こそ振っていいよな！ ……あれ、1つ足りなくないか？","e":"excited","k":"END-G3:G3-4"},
+{"id":"G3-5","t":"line","w":"myua","x":"きゅきゅ、まだ来ないね。……風邪で寝てるって言ってたけど、まぢで最近、誰も会ってないぢゃん","e":"troubled","k":"END-G3:G3-5"},
+{"id":"G3-6","t":"line","w":"kiki","x":"……ノートを見まちた。きゅうこさんを最後に見たのは、出発を見送った日の夜、でつ","e":"troubled","k":"END-G3:G3-6"},
+{"id":"G3-7","t":"band","x":"座ったのは、7人。ひとつだけ空いた椅子の前に、きゅうこの箱と、たたんだ紙が置いてあった","k":"END-G3:G3-7"},
+{"id":"G3-8","t":"band","x":"きゅうこの字だった。『先に行って、待ってるね。鐘は、ちゃんと鳴らしておくから』","paper":{"k":"memo"},"k":"END-G3:G3-8"},
+{"id":"G3-9","t":"line","w":"momosuke","x":"先に、って……ペンションに？ 1人で？ ……こんな雪なのに？","e":"troubled","k":"END-G3:G3-9"},
+{"id":"G3-10","t":"line","w":"erubin","x":"……ふもとのバス、1台だけ、山へ向かったって聞いた。……あの吹雪の日に","e":"troubled","k":"END-G3:G3-10"},
+{"id":"G3-11","t":"band","x":"出発を見送ったあの日、きゅうこは、ひとりでバスに乗っていた。誰も、箱を振らなかった。窓の外で、雪が、音もなく積もっていく(曲: 切)","k":"END-G3:G3-11"},
+{"id":"G3-12","t":"band","x":"——遠い雪山の上。誰もいないホールで、古い柱時計が、13分早く鳴った","se":"tick","seN":3,"k":"END-G3:G3-12"},
+{"id":"G3-13","t":"band","x":"——宛名は『モンヒロの助手のみなさまへ』。行ったのは、1人だけだった","k":"END-G3:G3-13"},
+{"id":"G3-14","t":"band","x":"聖夜の名探偵 —— おしまい","k":"END-G3:G3-14"}],"ending":{"id":"END-G3","kind":"truebad","label":"真相のその先","name":"ひとりで行った子"}},
 {"id":"KB-8-1","chapter":"END","title":"屋根裏の約束","cond":null,"bgm":"melo_sad_song_short","bg":"屋根裏","next":"KB-8-2","rows":[{"id":"KB-8-1-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……なあ、みんな。ふもとの大人が来ても、きゅうこちゃんのことは、言わないでおかない？","e":"troubled","k":"KB-8-1:KB-8-1-1a"},
 {"id":"KB-8-1-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……皆さん。ふもとの大人の方が来ても、きゅうこちゃんのことは、話さずにおきませんか","e":"troubled","k":"KB-8-1:KB-8-1-1s"},
 {"id":"KB-8-1-2","t":"line","w":"kyuko","x":"……え？","e":"surprise","k":"KB-8-1:KB-8-1-2"},
@@ -72685,9 +72686,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"KB-8-2-8","t":"band","x":"ドラは、大人たちに付き添われて、山道を下りていった。一度も、振り返らなかった","k":"KB-8-2:KB-8-2-8"},
 {"id":"KB-8-2-9","t":"line","w":"kyuko","x":"……俺、の……","e":"crying","k":"KB-8-2:KB-8-2-9"},
 {"id":"KB-8-2-10","t":"band","x":"その先は、最後まで、言葉にならなかった。柱時計が、正しい時刻で、5時を打った","k":"KB-8-2:KB-8-2-10"}],"jumpOnly":true},
-{"id":"END-B2","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"AN110","rows":[{"id":"B2-1","t":"band","x":"聖夜の名探偵 エンディング「ふたり目のかばう人」","k":"END-B2:B2-1"},
+{"id":"END-B2","chapter":"END","title":"バッドエンド「ふたり目のかばう人」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"AN110","rows":[{"id":"B2-1","t":"band","x":"聖夜の名探偵 エンディング「ふたり目のかばう人」","k":"END-B2:B2-1"},
 {"id":"B2-2","t":"band","x":"——名探偵は、ふたり目のかばう人になった。だから、ひとり目のかばう人が、人の罪を背負って山を下りた","k":"END-B2:B2-2"},
-{"id":"B2-3","t":"band","x":"聖夜の名探偵 —— おしまい","k":"END-B2:B2-3"}],"ending":{"id":"END-B2","kind":"bad","label":"","name":""}},
+{"id":"B2-3","t":"band","x":"聖夜の名探偵 —— おしまい","k":"END-B2:B2-3"}],"ending":{"id":"END-B2","kind":"bad","label":"バッドエンド","name":"ふたり目のかばう人"}},
 {"id":"PD-1","chapter":"END","title":"食料庫の暗闇","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(雪明かり","next":"PD-2","rows":[{"id":"PD-1-1","t":"band","x":"——これは、同じ夜を、ドラの目で見た話","k":"PD-1:PD-1-1"},
 {"id":"PD-1-2","t":"band","x":"柱時計が0時を打つ少し前。みゅあが台所を出ていったあと、ドラは1人、台所の奥の食料庫で、クッキーの缶を探していた","k":"PD-1:PD-1-2"},
 {"id":"PD-1-3","t":"line","w":"dra","x":"(小声で)……もちまるが、この棚の上だって言ってたな。……あった","e":"normal","k":"PD-1:PD-1-3"},
@@ -74244,19 +74245,57 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   // ---- 音 ----------------------------------------------------------------
   const S = {};
 
-  // ノック「コン、コン、コン」(木の扉)。count 回数 / hard 強く叩く
+  // ノック。r1126-115 追記13(社長「ドアを叩く音がかるい。もっと重いどんどん！みたいなかんじに」)で、厚い木の扉を拳で叩く「ドン、ドン！」にした。
+  //   低い胴鳴り(胸に来る低音)+扉の板の鳴り+拳が当たるこもった音+枠のがたつき+廊下の響き。間は 0.62 秒(重い物は速く叩けない)。
+  //   count 回数 / hard いっそう強く / light 前の軽い「コン、コン」(木の扉を指で叩く)
   S.knock = (ctx, out, o = {}) => {
     const n = o.count || 3, t0 = ctx.currentTime + 0.02, r = rand(31);
-    const bus = withReverb(ctx, out, 0.6, 0.25);
+    if (o.light) {
+      const bus = withReverb(ctx, out, 0.6, 0.25);
+      let t = t0;
+      for (let i = 0; i < n; i++) {
+        const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
+        tone(ctx, bus, t, { f: 150, to: 95, glide: 0.06, dur: 0.09, peak: 0.55 * v });
+        tone(ctx, bus, t, { f: 420, to: 300, glide: 0.03, dur: 0.04, peak: 0.25 * v, type: 'triangle' });
+        noiseHit(ctx, bus, t, { f: 900, q: 1.2, dur: 0.035, peak: 0.45 * v, offset: i * 0.3 });
+        t += 0.19 + r() * 0.05;
+      }
+      return { dur: t - t0 + 0.6 };
+    }
+    const room = withReverb(ctx, gainNode(ctx, out, 1.8), 1.4, 0.34), every = o.every || 0.62;
     let t = t0;
     for (let i = 0; i < n; i++) {
-      const v = (o.hard ? 1 : 0.6) * (i === n - 1 ? 0.85 : 1);
-      tone(ctx, bus, t, { f: 150, to: 95, glide: 0.06, dur: 0.09, peak: 0.55 * v });
-      tone(ctx, bus, t, { f: 420, to: 300, glide: 0.03, dur: 0.04, peak: 0.25 * v, type: 'triangle' });
-      noiseHit(ctx, bus, t, { f: 900, q: 1.2, dur: 0.035, peak: 0.45 * v, offset: i * 0.3 });
-      t += 0.19 + r() * 0.05;
+      const v = (o.hard ? 1 : 0.85) * (i === n - 1 ? 1 : 0.92);
+      tone(ctx, room, t, { f: 105, to: 50, glide: 0.12, dur: 0.34, peak: 0.42 * v });
+      tone(ctx, room, t, { f: 200, to: 118, glide: 0.06, dur: 0.17, peak: 0.26 * v, type: 'triangle' });
+      noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 720, dur: 0.12, peak: 0.36 * v, offset: i * 0.37 });
+      noiseHit(ctx, room, t + 0.004, { f: 2100, q: 3, dur: 0.025, peak: 0.09 * v, offset: i * 0.21 });
+      noiseHit(ctx, room, t + 0.05, { f: 3300, q: 7, dur: 0.07, peak: 0.035 * v, offset: i * 0.53 });
+      t += every + (r() - 0.5) * 0.05;
     }
-    return { dur: t - t0 + 0.6 };
+    return { dur: t - t0 + 1.4 };
+  };
+
+  // 重い物がぶつかる・殴る「ゴッ」(r1126-115 追記13)。低い胴鳴りとこもった衝撃と、部屋の残り。hard 硬い物(骨に響く芯を足す)
+  S.thudHeavy = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.8), 1.5, 0.3);
+    tone(ctx, room, t, { f: 88, to: 40, glide: 0.16, dur: 0.45, peak: 0.45 });
+    tone(ctx, room, t, { f: 165, to: 90, glide: 0.07, dur: 0.2, peak: 0.26, type: 'triangle' });
+    noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 520, dur: 0.2, peak: 0.42, offset: 0.61 });
+    if (o.hard) noiseHit(ctx, room, t + 0.002, { f: 1300, q: 2, dur: 0.035, peak: 0.16, offset: 0.27 });
+    return { dur: 1.6 };
+  };
+
+  // 重く閉まる扉「バタン……ガチャ」(r1126-115 追記13)。扉の板がぶつかる低い音のあとに、留め金が落ちる金具の音
+  S.slamHeavy = (ctx, out) => {
+    const t = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.7), 1.6, 0.34);
+    tone(ctx, room, t, { f: 95, to: 45, glide: 0.14, dur: 0.42, peak: 0.44 });
+    tone(ctx, room, t, { f: 230, to: 130, glide: 0.05, dur: 0.16, peak: 0.24, type: 'triangle' });
+    noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 900, dur: 0.16, peak: 0.4, offset: 0.33 });
+    noiseHit(ctx, room, t + 0.03, { f: 2600, q: 5, dur: 0.1, peak: 0.05, offset: 0.71 });
+    tone(ctx, room, t + 0.14, { f: 1650, dur: 0.05, peak: 0.07, type: 'triangle' });
+    noiseHit(ctx, room, t + 0.14, { f: 4200, q: 8, dur: 0.03, peak: 0.08, offset: 0.12 });
+    return { dur: 1.8 };
   };
 
   // 木の床の足音(ゆっくり歩く)。count 歩 / every 間隔 / creak ときどき床がきしむ
@@ -74558,7 +74597,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
-    ['knock', 'ノック「コン、コン、コン」', '事件簿: 部屋を訪ねる・夜中の訪問者。ほかのモード: 助手の部屋に入る', { count: 3 }],
+    ['knock', 'ノック「ドン、ドン！」(重い扉を拳で)', '事件簿: 部屋を訪ねる・夜中の訪問者・扉を叩く(light:true で前の軽い「コン、コン」)', { count: 3 }],
+    ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}],
+    ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}],
     ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', { count: 4 }],
     ['stepSnow', '雪を踏む足音', '事件簿: 雪の庭・足跡を調べる', { count: 4 }],
     ['heartbeat', '心臓の音「ドクン」', '事件簿: 緊張・推理の問いの直前(beats:0 で止めるまで続く)', { beats: 6 }],
@@ -74611,8 +74652,9 @@ const xmasNovelLibStopAll = () => {
 };
 const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h]; } };
 //  kind = 'L.knock' / 'F.clock-strike' など、n = 台本の回数(0 は書いていない)
-//  vol … 0〜1 の小さめにする倍率(台詞送りの音など。書かなければ素材庫の大きさのまま)
-const xmasNovelLibPlay = (kind, n, vol) => {
+//  vol … 0〜2 の倍率(台詞送りの音などは小さく・帯の足音や扉は大きく。書かなければ素材庫の大きさのまま)
+//  more … 合成の音へ足す設定(帯の音の表 XMAS_NOVEL_SE_SEQ から { hard: true } などを渡す・r1126-115 追記13)
+const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
     const id = String(kind || '').slice(2);
@@ -74628,11 +74670,11 @@ const xmasNovelLibPlay = (kind, n, vol) => {
       return;
     }
     if (/^L\./.test(kind) && typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      const opts = XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {};
+      const opts = { ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}), ...(more && typeof more === 'object' ? more : {}) };
       Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then((o) => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
-        if (Number.isFinite(vol) && vol >= 0 && vol < 1) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
+        if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
         xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
       }).catch(() => {});
     }
@@ -75994,30 +76036,33 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
   tick: { gap: 520, hold: 300, play: [['nvTick', true]] },
   letter: { gap: 0, hold: 1500, play: ['nvDread'] },
-  knock: { gap: 460, hold: 300, play: ['nvThud'] },
-  thud: { gap: 420, hold: 250, play: ['nvThud'] },
+  //   r1126-115 追記13(社長「SEのレベルがひくい。ドアを叩く音がかるい。もっと重いどんどん！」): 叩く・ぶつかる・倒れる・閉まる音は
+  //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
+  knock: { gap: 640, hold: 450, play: [['L.knock', 1]] },
+  thud: { gap: 520, hold: 400, play: ['L.thudHeavy'] },
+  impact: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] }, // 前はバトルの攻撃の音(enemyAttack)
   creak: { gap: 0, hold: 800, play: ['nvCreak'] },
   creakGlass: { gap: 0, hold: 1200, play: ['nvCreak', ['nvGlass', undefined, 650]] },
   glass: { gap: 0, hold: 500, play: ['nvGlass'] },
   windGlass: { gap: 0, hold: 1500, play: ['nvWind', ['nvGlass', undefined, 500], ['nvGlass', undefined, 1100]] },
-  slamLock: { gap: 0, hold: 700, play: ['nvThud', ['nvTick', true, 380], ['nvTick', false, 470]] },
+  slamLock: { gap: 0, hold: 900, play: ['L.slamHeavy', ['nvTick', true, 520], ['nvTick', false, 610]] },
   lock: { gap: 0, hold: 400, play: [['nvTick', true], ['nvTick', false, 90]] },
   rustle: { gap: 0, hold: 400, play: ['nvRustle'] },
   dread: { gap: 0, hold: 1500, play: ['nvDread'] },
-  lightsOut: { gap: 0, hold: 1500, play: ['nvThud', ['nvDread', undefined, 120]] },
+  lightsOut: { gap: 0, hold: 1500, play: ['L.thudHeavy', ['nvDread', undefined, 120]] },
   musicbox: { gap: 0, hold: 1800, play: ['nvMusicBox'] },
   clap: { gap: 0, hold: 1200, play: ['nvRustle', ['nvRustle', undefined, 650]] },
   fire: { gap: 0, hold: 1500, play: ['nvFire'] },
   wind: { gap: 0, hold: 2500, play: ['nvWind'] },
   //   r1126-093 追記3: 足音・駆ける・殴られる・倒れる・悲鳴の手前の息・扉・吹きこむ風
-  steps: { gap: 0, hold: 1500, play: ['nvStep'] },
+  steps: { gap: 0, hold: 1700, play: [['L.stepWood', 2, 0, { vol: 1.6 }]] },
   run: { gap: 0, hold: 1300, play: ['nvRun'] },
-  hit: { gap: 0, hold: 500, play: ['nvHit'] },
-  hitFall: { gap: 0, hold: 1200, play: ['nvHit', ['nvFall', undefined, 420]] },
-  fall: { gap: 0, hold: 1000, play: ['nvFall'] },
+  hit: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] },
+  hitFall: { gap: 0, hold: 1400, play: [['L.thudHeavy', 0, 0, { hard: true }], ['F.fall-heavy', 0, 420]] },
+  fall: { gap: 0, hold: 1200, play: ['F.fall-heavy'] },
   scream: { gap: 0, hold: 1500, play: ['nvGasp', ['nvDread', undefined, 260]] },
-  door: { gap: 0, hold: 900, play: ['nvDoor'] },
-  doorGust: { gap: 0, hold: 1500, play: ['nvDoor', ['nvGust', undefined, 200]] },
+  door: { gap: 0, hold: 1200, play: [['L.doorCreak', 0, 0, { len: 1.1, vol: 1.7 }]] },
+  doorGust: { gap: 0, hold: 1500, play: [['L.doorCreak', 0, 0, { len: 0.9, vol: 1.7 }], ['nvGust', undefined, 200]] },
   gust: { gap: 0, hold: 1500, play: ['nvGust'] },
   glassKnock: { gap: 380, hold: 300, play: ['nvGlass'] },
   winding: { gap: 330, hold: 250, play: [['nvTick', true], ['nvTick', false, 120]] },
@@ -76072,7 +76117,8 @@ const xmasNovelSeHit = (kind) => {
     xmasNovelSeLast = { kind, at: Date.now() };
     // 表の画面の口(fgSe)から鳴らす(裏クイックの音を止める印を受けない・r1126-072。上の xmasNovelSe と同じ)
     seq.play.forEach((item) => {
-      const [name, arg, delay] = Array.isArray(item) ? item : [item];
+      const [name, arg, delay, opts] = Array.isArray(item) ? item : [item];
+      if (/^[LF]\./.test(name)) { const go = () => xmasNovelLibPlay(name, Number(arg) || 0, opts && opts.vol, opts); if (delay > 0) xmasNovelSeTimers.push(setTimeout(go, delay)); else go(); return; }
       const fn = xmasNovelSeFn(name);
       if (!fn) return;
       if (delay > 0) xmasNovelSeTimers.push(setTimeout(() => fn(arg), delay)); else fn(arg);
