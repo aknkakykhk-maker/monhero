@@ -275,7 +275,17 @@ const Audio_ = (() => {
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
+    "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
+    "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
+    "audio/se-xmas-clock-strike.mp3": "bdf08d118303",
+    "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
+    "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
+    "audio/se-xmas-love-afterglow.mp3": "2f18719cf4d0",
+    "audio/se-xmas-love-shimmer.mp3": "3057940969cf",
+    "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
     "audio/se-xmas-novel-laugh.mp3": "3d471d7fc744",
+    "audio/se-xmas-scream-distant.mp3": "bd1155aab31e",
+    "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
   };
@@ -1219,6 +1229,15 @@ const Audio_ = (() => {
     if (k === 'amb') { if (!nvAmbBus) nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination(); return nvAmbBus; }
     if (!nvClockBus) nvClockBus = new Tone.Gain(base * nvScale('clock')).toDestination(); return nvClockBus;
   };
+  // 事件簿の効果音の素材庫(r1126-115 追記7③・79-xmas-novel-se.jsx)の合成の音の出口。WebAudio の部品で作る音を、Tone の音の世界の口へつなぐ。
+  //   k: 'se'(効果音の口 seBus)/ 'clock'(時計の音の口)/ 'amb'(環境音の口)。どれもゲームの効果音の音量 × 事件簿の倍率。鳴らせないときは null
+  const nvSynthOut = async (k) => {
+    if (!enabled) return null;
+    await ensure();
+    if (!Tone || !enabled || pageHidden) return null;
+    const bus = k === 'clock' || k === 'amb' ? nvBusOf(k) : seBus;
+    try { const ctx = Tone.getContext().rawContext; return ctx && bus && bus.input ? { ctx, out: bus.input } : null; } catch (e) { return null; }
+  };
   // 事件簿が開いている間の音量の倍率を入れる(null で閉じた=1倍へ戻す)。鳴っている曲・環境音にもすぐ効く
   const setNovelVolume = (v) => {
     nvVol = v && typeof v === 'object' ? { bgm: Number(v.bgm), se: Number(v.se), amb: Number(v.amb), clock: Number(v.clock) } : null;
@@ -1444,5 +1463,5 @@ const Audio_ = (() => {
   // 動画は曲と同じ扱いにして、BGM の音量と同じ曲線(_gainFromPct)で返す。音を切っている・BGM が 0 なら 0
   const videoGain = () => (enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0);
   // novelVolume … 事件簿の音量の倍率をいま入れているか(検査が見る口。null = 事件簿の外 = 1倍)
-  return { nvAmbient, setNovelVolume, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
