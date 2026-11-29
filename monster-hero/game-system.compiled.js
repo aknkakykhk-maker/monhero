@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 251c2d969c139657
+// source-sha256: e041194a9176dfd1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -155698,6 +155698,14 @@ const XmasNovelScreen = ({
   const lastBgm = useRef(null);
   const lastChapter = useRef(null);
   const prevBgm = useRef(null);
+  const modeBgmRef = useRef('title');
+  useEffect(() => {
+    const was = modeBgmRef.current;
+    modeBgmRef.current = mode;
+    if (mode === 'read' || was !== 'read') return;
+    lastBgm.current = null;
+    xmasNovelBgm('silence');
+  }, [mode]);
   const storeTimer = useRef(null);
   const unreadRef = useRef(false);
   const [sw, setSw] = useState(null);
@@ -155834,7 +155842,9 @@ const XmasNovelScreen = ({
       void xmasNovelStore(saveRef.current, S);
     }
     try {
-      if (prevBgm.current && typeof Audio_ !== 'undefined') Audio_.playBGM(prevBgm.current);
+      if (typeof Audio_ !== 'undefined') {
+        if (prevBgm.current && typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(prevBgm.current, 700);else if (prevBgm.current) Audio_.playBGM(prevBgm.current);else Audio_.stopBGM();
+      }
     } catch (e) {}
     onClose && onClose();
   };
