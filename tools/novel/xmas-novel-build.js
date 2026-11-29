@@ -20,7 +20,8 @@ const SPEAKERS = [
   ['あつ', 'atsu'], ['みゅあ', 'myua'], ['きき', 'kiki'], ['ももすけ', 'momosuke'], ['ドラ', 'dra'], ['きゅうこ', 'kyuko'],
   ['ソラシド', 'sorashido'], ['えるびん', 'erubin'], ['イチーカ', 'ichika'], ['もちまる', 'mochimaru'],
   ['黒羽', 'kuroba'], ['白瀬', 'shirase'], ['ワトソンくん', 'watson'],
-  ['灰谷', 'haitani'], // もしもの話「仮面のワルツ」の大人の客(絵なし・影の立ち絵。79-xmas-novel-engine.jsx の XMAS_NOVEL_SPEAKERS_EXTRA・r1126-115 追記7④)
+  ['灰谷', 'haitani'],
+  ['白衣の影', 'issa'], // おまけ「かぞえかぞえ装置」の白衣の博士(モンサクのイッサ博士を影で出す。名前は伏せる・r1126-115 追記26) // もしもの話「仮面のワルツ」の大人の客(絵なし・影の立ち絵。79-xmas-novel-engine.jsx の XMAS_NOVEL_SPEAKERS_EXTRA・r1126-115 追記7④)
 ];
 // 過去編(12年前の聖夜)だけに出る、立ち絵の無い話し手(名前だけ出す。注意に出さない・r1126-046)
 const PAST_SPEAKERS = ['カノン', '祖父', '幼いきゅうこ', '幼いイチーカ', '幼いももすけ', 'ももすけの母', '薬屋の主人', '幼いえるびん']; // 灰谷は人物の一覧へ移した(上の SPEAKERS・r1126-115 追記7④)
@@ -60,11 +61,15 @@ const takeTextMarks = (s, where) => {
 };
 const ENDING_KIND = { G: 'good', N: 'normal', B: 'bad', A: 'another', X: 'forced', M: 'accuse', K: 'accuse', O: 'omake', L: 'unsolved' }; // K・L は r1126-108(動機ちがいの名指し・迷宮入り)
 // ID で決まる種類(先頭の英字と違う物)。END-G2 は真ルートの終章の選びまちがい「真相のその先」(r1126-108 第3弾)
-const ENDING_KIND_ID = { 'END-G2': 'truebad' }; // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
+const ENDING_KIND_ID = { 'END-G2': 'truebad',
+  // 助手が解く道の失敗(r1126-115 追記20): …2 = 推理を外す(名指し)・…3 = 倒れる / 間に合わない
+  'END-DM2': 'accuse', 'END-DM3': 'truebad', 'END-DK2': 'accuse', 'END-DK3': 'forced', 'END-DE2': 'accuse', 'END-DE3': 'forced' }; // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
 // もしもの話(r1126-115): 別ジャンルの話は ifroute、助手の視点の編は pov。id の頭文字は if-routes-r1126-115/README.md の割り振り表で決める
 Object.assign(ENDING_KIND, { I: 'ifroute', R: 'ifroute', H: 'ifroute', T: 'ifroute', W: 'ifroute', Y: 'ifroute', PD: 'pov', PM: 'pov', PK: 'pov', PE: 'pov', PO: 'pov', PQ: 'pov' });
 // 助手が推理を引っ張る道(r1126-115 追記19): みゅあ DM・きき DK・えるびん DE。割り振りは docs/progress/event-xmas-2026/detective-routes/ALLOCATION.md
 Object.assign(ENDING_KIND, { DM: 'detective', DK: 'detective', DE: 'detective' });
+// 途中で主役が変わる道 M7(後半の2回目の推理を助手が引っ張る): ノーマルグッドの助手版 END-DMN1・END-DKN1
+Object.assign(ENDING_KIND, { DMN: 'normal', DKN: 'normal' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
@@ -170,9 +175,10 @@ const parseSceneHead = (cells, chapter, seq) => {
   const nextRaw = (kv['次'] || '').trim();
   // 「G-10(そのままクリスマス会へ)」のように、ID のうしろの覚え書きは読み飛ばす
   // 「「選択の直前からやり直す」で A2 へ」… やり直しの行き先(選択の行)
-  const retryM = nextRaw.match(/やり直す[^A-Z]*?([AQ]\d+[a-z]*)\s*へ/);
+  // 助手が解く道の選択(ADE1・ADX40 など・r1126-115 追記19)も、やり直しの行き先にできる
+  const retryM = nextRaw.match(/やり直す[^A-Z]*?([AQ](?:[A-Z]{1,3})?\d+[a-z]*)\s*へ/);
   const nextTok = retryM ? retryM[1] : (nextRaw.match(/^([A-Za-z0-9][0-9A-Za-z-]*)/) || [])[1] || '';
-  const next = /^(C\d+-[0-9A-Za-z]+|END-[A-Z]+\d*(?:-[0-9A-Za-z]+)*|END|Q\d+[a-z]+|A\d+[a-z]*|[A-Z]{2,}\d*-[0-9A-Za-z-]+|[A-Z]-\d+[a-z0-9]*)$/.test(nextTok) ? nextTok : null;
+  const next = /^(C\d+-[0-9A-Za-z]+|END-[A-Z]+\d*(?:-[0-9A-Za-z]+)*|END|Q\d+[a-z]+|A(?:[A-Z]{1,3})?\d+[a-z]*|[A-Z]{2,}\d*-[0-9A-Za-z-]+|[A-Z]-\d+[a-z0-9]*)$/.test(nextTok) ? nextTok : null;
   // カーテンコールの差しこみ: 「END-G の G-9 のあと」「END-N のあと」
   const afterM = condSrc.match(/(END-[A-Z]+)(?:\s*の\s*([A-Z]-[0-9a-z]+))?\s*のあと/);
   const bgRaw = (kv['背景'] || '').split(/→/)[0].trim();
@@ -577,7 +583,7 @@ const lint = (data) => {
     if (r.t === 'clue') clueNames.add(r.clue);
     if (r.t === 'q') Object.values(r.replies).forEach((list) => list.forEach((x) => { if (x.t === 'clue') clueNames.add(x.clue); }));
   }));
-  const base = (id) => id.replace(/^(C\d+-\d+)[a-z]$/, '$1');
+  const base = (id) => id.replace(/^(C\d+-(?:\d+|[A-Z]+\d*))[a-z]$/, '$1'); // C11-Nm も C11-N の仲間(r1126-115 M7)
   const okTo = (to) => to === 'END' || sceneIds.has(to) || rowIds.has(to) || data.scenes.some((s) => base(s.id) === to);
   // 主役の探偵(f_DET・r1126-115 追記19): 助手の版の場面は「次」を必ず書く(台本のうしろにあるので、並びの順では進めない)。
   //   条件つきの返しは、条件の無い返しと同じ行き先にする(行き先が切れると、本編の続きへ進めない)
@@ -633,7 +639,7 @@ const readArcs = () => (fs.existsSync(ARCS) ? fs.readdirSync(ARCS).filter((f) =>
 const withArcs = (md) => {
   let arcs = readArcs();
   const adds = [];
-  arcs = arcs.replace(/^選択肢を足す\s*[:：]\s*([A-Z]\d+[a-z]*)\s*\/\s*(.+)$/gm, (_, q, opt) => { adds.push([q, opt.trim()]); return ''; });
+  arcs = arcs.replace(/^選択肢を足す\s*[:：]\s*([A-Z](?:[A-Z]{1,3})?\d+[a-z]*)\s*\/\s*(.+)$/gm, (_, q, opt) => { adds.push([q, opt.trim()]); return ''; });
   // 「選択を足す: C1-1 / | A1z[end_G=1] | 選択 | | … |」… 選択の無い場面の最後へ、新しい選択の行を1行足す(場面の途中には入れない・続きの場所はずれない)
   const rows = [];
   arcs = arcs.replace(/^選択を足す\s*[:：]\s*((?:C\d+|[A-Z]{2,}\d*)-[0-9A-Za-z]+)\s*\/\s*(\|.+\|)\s*$/gm, (_, sc, row) => { rows.push([sc, row.trim()]); return ''; });
