@@ -1707,7 +1707,30 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   gust: { gap: 0, hold: 1500, play: ['nvGust'] },
   glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
   winding: { gap: 900, hold: 800, play: [['L.clockWind', 0, 0, { count: 5 }]] }, // r1129: 前は時計のチクを2つ。ねじの歯止めが落ちる「ジリ……」
+  //   r1130(社長「死ぬまでの描写があっさり」): 人が倒れる音を、倒れた所で替える(xmasNovelFallKind)。木の床は体の合成(膝・胴・腕)の下に前の「ドサッ」の録音を重ねる
+  fallFloor: { gap: 0, hold: 1500, play: [['L.fallFloor', 0, 0, { vol: 0.85 }], ['F.fall-heavy', 0, 240]] },
+  fallSnow: { gap: 0, hold: 1300, play: ['L.fallSnow'] },
+  fallStairs: { gap: 0, hold: 2800, play: ['L.fallStairs'] },
 });
+//  倒れた所(r1130): 文と場面の背景に「階段」= 階段を落ちる / 「雪」= 雪に倒れる / 棚・椅子など物 = 前の「ドサッ」のまま / ほか = 人が木の床へ
+const xmasNovelFallKind = (text) => {
+  const x = String(text || '');
+  if (/階段|段を|転げ落ち|突き落/.test(x)) return 'fallStairs';
+  if (/棚|本が|家具|椅子|額縁|燭台|ランタンが|時計が倒/.test(x)) return 'fall';
+  if (/雪/.test(x)) return 'fallSnow';
+  return 'fallFloor';
+};
+//  〔音:鼓動〕〔音:心臓〕を、その行の様子で替える(r1130): 意識が遠のく(〔演出:遠のく〕・「遅く」「弱く」「遠の」)= 弱まっていく心臓 /
+//    衝撃・視界が狭まる(〔演出:衝撃〕〔演出:視界狭まる〕・「速く」「早鐘」「激しく」)= 速く強く打つ心臓 / ほかは今までの心臓
+const xmasNovelHeartKind = (row) => {
+  const ax = row && Array.isArray(row.ax) ? row.ax : [];
+  const x = String((row && row.x) || '');
+  if (ax.includes('fade') || /遅く|弱く|弱ま|遠の|止まりそう|間遠/.test(x)) return 'L.heartbeatFade';
+  if (ax.includes('hit') || ax.includes('hitW') || ax.includes('tunnel') || /速く|早鐘|激しく|暴れ|跳ね/.test(x)) return 'L.heartbeatRace';
+  return 'L.heartbeat';
+};
+//  場面の背景の名前(倒れた所を選ぶとき、文に場所が無い行のため)。読む画面が背景の替わるたびに入れる
+let xmasNovelSeWhere = '';
 //  効果音の印の無い帯にも、文に合わせて1回鳴らす所(r1126-093 追記3)。行ID → [音, 回数]。a/s の2つある行は両方に書く
 const XMAS_NOVEL_SE_ROW = Object.freeze({
   '2-L-12': ['knock', 2], '2-M-15': ['windGlass'], '2-5-2': ['doorGust'], '2-5-6b': ['gust'],
@@ -1795,6 +1818,8 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   // 素材庫の音(L. 合成・F. ファイル)は 79-xmas-novel-se.jsx が鳴らす。S. は手持ちの音を文から選び直さずにそのまま(r1126-115 追記7③)
   // 台本の〔音:ノック〕も、文で叩いた物を選び分ける(r1129。小さな「……コン」が重い「ドン」で鳴っていた)
   if (kindIn === 'L.knock') { const kk = xmasNovelKnockKind(row && row.x); if (XMAS_NOVEL_SE_SEQ[kk]) { xmasNovelRowSe('S.' + kk, Number(times) || undefined, row); return; } }
+  if (kindIn === 'L.heartbeat') { xmasNovelLibPlay(xmasNovelHeartKind(row), Number(times) || 0); return; }
+  if (kindIn === 'F.fall-heavy') { const fk = xmasNovelFallKind(`${(row && row.x) || ''} ${xmasNovelSeWhere}`); if (fk !== 'fall') { xmasNovelSeHit(fk); return; } }
   if (/^[LF]\./.test(String(kindIn))) { xmasNovelLibPlay(kindIn, Number(times) || 0); return; }
   // Q. = 予約の名前(襲われる場面の音・2026-11-29)。合成の部品にその名前ができていれば鳴らし、無ければ黙って進む
   if (/^Q\./.test(String(kindIn))) {
@@ -1803,6 +1828,10 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     return;
   }
   const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
+  if (kind === 'fall' || kind === 'hitFall') {
+    const fk = xmasNovelFallKind(`${(row && row.x) || ''} ${xmasNovelSeWhere}`);
+    if (fk !== 'fall') { if (kind === 'hitFall') { xmasNovelSeHit('hit'); xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(fk), 420)); } else xmasNovelSeHit(fk); return; }
+  }
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
   const n = Math.max(1, Math.min(3, xmasNovelSeTimesOf(kind, row, times)));
@@ -2830,6 +2859,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   //   既読飛ばしで場面がつぎつぎ替わっても重ねないよう、0.35 秒落ち着いてから替える。閉じたら止める
   const ambSceneId = st && st.scene ? st.scene.id : '';
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
+  xmasNovelSeWhere = ambBg; // 倒れた所を選ぶとき、文に場所が無い行のため(r1130)
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   //  遺体・倒れた影を見つける行の暗転のあいだは、環境音も消して無音の間にする(死の見せ方の作り直し)。明けて低い一音が鳴ったあと、1.6 秒おいて戻す
   const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);

@@ -45,14 +45,18 @@ const launch = () => chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') 
           if (opts.sec === 0) opts.sec = 4;
           const ctx = new OfflineAudioContext(1, 44100 * 8, 44100);
           try { const h = window.MH_SE_SYNTH.play(id, ctx, ctx.destination, opts); setTimeout(() => { try { if (h && h.stop) h.stop(); } catch (e) {} }, 10); } catch (e) { out.push({ id, err: String(e) }); continue; }
-          const buf = await ctx.startRendering(); out.push({ id, d: Array.from(buf.getChannelData(0)) });
+          // 大きさはページの中で測って数だけ返す(音の中身を丸ごと渡すと、音が増えてページが落ちた・r1130)
+          const d = (await ctx.startRendering()).getChannelData(0); const W = 17640; let mom = 0, pk = 0;
+          for (let i = 0; i < d.length; i += 1) pk = Math.max(pk, Math.abs(d[i]));
+          for (let s = 0; ; s += 4410) { let e = 0; const n = Math.min(W, d.length - s); for (let i = s; i < s + n; i += 1) e += d[i] * d[i]; mom = Math.max(mom, Math.sqrt(e / W)); if (s + W >= d.length) break; }
+          out.push({ id, mom, pk });
         }
         return out;
       });
-      r.forEach(({ id, d, err }) => {
+      r.forEach(({ id, mom, pk, err }) => {
         if (err) { check(`① L.${id} を鳴らせる`, false, err); return; }
-        const t = TRIM[`L.${id}`] || 0; let pk = 0; d.forEach((v) => { pk = Math.max(pk, Math.abs(v)); });
-        const v = db(momOf(d)) + t; const peak = db(pk) + t;
+        const t = TRIM[`L.${id}`] || 0;
+        const v = db(mom) + t; const peak = db(pk) + t;
         rows.push({ kind: '素材庫の合成', id: `L.${id}`, knob: CLOCK_IDS.includes(id) ? '時計' : '効果音', v, trim: t });
         check(`① L.${id} の大きさが幅の中(${SE_LO}〜${SE_HI}dB)`, inSe(v), v.toFixed(1));
         check(`① L.${id} が割れない(山 0dB 未満)`, peak < 0, peak.toFixed(1));
