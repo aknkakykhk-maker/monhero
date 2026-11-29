@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0b39c2d12587ad2a
+// generated-sha256: 39b49fb77fb8fb42
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -69495,8 +69495,43 @@ const xmasNovelRowAt = (script, cur) => {
   const row = scene && Array.isArray(scene.rows) ? scene.rows[Number(cur.idx) || 0] : null;
   return row || null;
 };
+// ---- 保存の形 v2(軽くした形・r1126-115 窓口の頼み) ----
+//  v1: at の分かれ道ごとに、続きの状態(手がかり帳の文・答えの記録)をまるごと持っていた。同じ手がかりの文が分かれ道の数だけ並び、分かれ道を足すたびに重くなった。
+//  v2: 手がかり(名前と文)と答えの記録を、保存全体の辞書 cl・an へ1回ずつ入れ、分かれ道ごとには番号の並び c・a だけを持つ。
+//      scene・idx・flags・panel・end は v1 と同じ名前のまま持つ(古い版のゲームが読んでも、場所とフラグには戻れる)。
+//  読むのは v1・v2 のどちらも(ここで v2 を v1 と同じ中身に戻してから正規化する)。書くのは v2 だけ。キーの名前・意味は変えない。
+//  形を変えるだけで、何かを足し増す処理は無い(何度読んでも書いても中身は同じ)ので、一度きりの印は要らない
+const xmasNovelRoutePack = (route) => {
+  const cl = []; const clIx = new Map(); const an = []; const anIx = new Map();
+  const ci = (c) => { const k = `${c.n}\u0000${c.d}`; if (!clIx.has(k)) { clIx.set(k, cl.length); cl.push([c.n, c.d]); } return clIx.get(k); };
+  const ai = (q, a) => { const k = JSON.stringify([q, a]); if (!anIx.has(k)) { anIx.set(k, an.length); an.push([q, a]); } return anIx.get(k); };
+  const one = (c) => {
+    if (!c) return null;
+    const { clues, ans, ...rest } = c;
+    return { ...rest, c: (clues || []).map(ci), a: Object.keys(ans || {}).map((q) => ai(q, ans[q])) };
+  };
+  const r = route && typeof route === 'object' ? route : {};
+  const at = {};
+  Object.keys(r.at || {}).forEach((k) => { at[k] = one(r.at[k]); });
+  return { v: 2, cl, an, at, back: one(r.back), seeded: r.seeded === 1 ? 1 : 0 };
+};
+// v2 の1か所を、v1 と同じ { scene, idx, flags, clues, ans, panel, end } に戻す(壊れた番号は捨てる。正規化は呼ぶ側で通す)
+const xmasNovelRouteUnpackCur = (p, cl, an) => {
+  if (!p || typeof p !== 'object' || (!Array.isArray(p.c) && !Array.isArray(p.a))) return p;
+  const { c, a, ...rest } = p;
+  const clues = (Array.isArray(c) ? c : []).map((i) => (Number.isInteger(i) ? cl[i] : null)).filter((x) => Array.isArray(x) && typeof x[0] === 'string').map((x) => ({ n: x[0], d: typeof x[1] === 'string' ? x[1] : '' }));
+  const ans = {};
+  (Array.isArray(a) ? a : []).forEach((i) => { const v = Number.isInteger(i) ? an[i] : null; if (Array.isArray(v) && typeof v[0] === 'string' && v[1] && typeof v[1] === 'object') ans[v[0]] = v[1]; });
+  return { ...rest, clues, ans };
+};
 const xmasNovelRouteNormalize = (raw, script = null) => {
-  const r = raw && typeof raw === 'object' ? raw : {};
+  let r = raw && typeof raw === 'object' ? raw : {};
+  if (r.v === 2) { // 軽くした形 → v1 と同じ中身へ
+    const cl = Array.isArray(r.cl) ? r.cl : []; const an = Array.isArray(r.an) ? r.an : [];
+    const at = {};
+    if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach((k) => { at[k] = xmasNovelRouteUnpackCur(r.at[k], cl, an); });
+    r = { at, back: xmasNovelRouteUnpackCur(r.back, cl, an), seeded: r.seeded };
+  }
   const at = {};
   if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach((k) => {
     const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
@@ -75234,7 +75269,8 @@ const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
   catch (e) { return xmasNovelRouteNormalize(null, script); }
 };
 const xmasNovelRouteStore = async (route, script = XMAS_NOVEL_SCRIPT) => {
-  try { await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRouteNormalize(route, script), false); return true; } catch (e) { return false; }
+  // 書くのは軽くした形 v2(読むのは v1・v2 とも)
+  try { await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRoutePack(xmasNovelRouteNormalize(route, script)), false); return true; } catch (e) { return false; }
 };
 // 起動画面の物(台帳 r1126-112 追記5「静かな言葉+物で見せる」): 数は出さず、背表紙の赤と鍵の灯りで集めた量を見せる
 //   背表紙 … 見た結末の割合だけ下から赤く染まる(1つでも見たら少しは染まる)。数は「綴じた結末」の中で出す
