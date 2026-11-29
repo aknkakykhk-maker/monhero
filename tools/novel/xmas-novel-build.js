@@ -762,6 +762,11 @@ const main = () => {
     data.scenes.forEach((sc) => sc.rows.forEach((r) => { if (r.hush || r.wait || r.pace) (per[sc.chapter] = per[sc.chapter] || []).push(r.k); }));
     Object.entries(per).forEach(([ch, ks]) => { if (ks.length > 3) note(ch, `間と無音の札が${ks.length}か所(1章3か所まで): ${ks.join(' ')}`); });
   }
+  { // 結末の名前・種類の札が空だと「綴じた結末」の題が「」になる(r1126-115 追記32 のあと・社長「このエンドよくわかんなかった」)
+    // 見出しを「**END-◯◯ 種類「名前」**」か、エンディングの章の「### END-◯◯ 種類「名前」」で書く
+    const bare = data.scenes.filter((sc) => sc.ending && (!sc.ending.label || !sc.ending.name)).map((sc) => sc.ending.id);
+    if (bare.length) { console.log(`NG: 結末の名前か種類の札が空 ${bare.length} 件: ${bare.join(' ')}(見出しを「**END-◯◯ 種類「名前」**」に)`); process.exit(1); }
+  }
   const out = render(data);
   const rows = data.scenes.reduce((n, s) => n + s.rows.length, 0);
   const qs = data.scenes.reduce((n, s) => n + s.rows.filter((r) => r.t === 'q').length, 0);
