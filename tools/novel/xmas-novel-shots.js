@@ -331,6 +331,8 @@ const SHOTS_115DM = [
   { name: 'dm10-m5', row: 'DM-7-5-6', side: 1, det: 1, endings: ['END-G'], label: 'M5 手を挙げたみゅあ' },
   { name: 'dm11-m2', row: 'DM-3-1-7', side: 2, det: 1, label: 'M2 ランタンの見回り' },
   { name: 'dm12-dm2', row: 'DM-7-X-5', side: 1, det: 1, label: 'END-DM2 の手前 ドラが引き受ける' },
+  { name: 'dm13-m7', row: 'DM-10-7-10', side: 2, det: 1, label: 'M7 残った灯り(ソラシド派)' },
+  { name: 'dm14-dmn1', row: 'DMN1-9', side: 1, det: 1, label: 'END-DMN1 渡せないマフラー' },
 ];
 // r1126-115 視点の編 みゅあの編
 const SHOTS_115PM = [
