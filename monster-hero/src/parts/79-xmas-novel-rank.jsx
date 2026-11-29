@@ -18,8 +18,8 @@ const XMAS_NOVEL_RANK_GAP_MS = 5600;      // サーバの「5秒に1回」より
 const XMAS_NOVEL_RANK_SHOW = 100;
 const XMAS_NOVEL_RANK_QIDS = ['Q2a', 'Q3a', 'Q4a', 'Q5a', 'Q6a', 'Q6b', 'Q7a', 'Q7m'];
 const XMAS_NOVEL_RANK_TABS = [
-  { id: 'ends', label: '見たエンド', view: 'xmas_novel_rank_ends', col: 'ends', order: 'place.asc,ends_at.asc', rule: ['見たエンディングの種類の数。', '同じ数なら、先にその数に届いた人が上'] },
-  { id: 'perfect', label: '一発正解', view: 'xmas_novel_rank_perfect', col: 'perfect', order: 'place.asc,perfect_at.asc', rule: ['推理の問いを、1番はじめに答えたとき', '一発で当てた数(7問)。同じ数なら、', '見たエンディングの多い人が上'] },
+  { id: 'ends', label: '見たエンド', view: 'xmas_novel_rank_ends', col: 'ends', order: 'place.asc,ends_at.asc', rule: ['見たエンドの種類の数。', '同じ数なら、先にその数に届いた人が上'] },
+  { id: 'perfect', label: '一発正解', view: 'xmas_novel_rank_perfect', col: 'perfect', order: 'place.asc,perfect_at.asc', rule: ['推理の問いを、1番はじめに答えたとき', '一発で当てた数(7問)。同じ数なら、', '見たエンドの多い人が上'] },
   { id: 'plays', label: '読んだ回数', view: 'xmas_novel_rank_plays', col: 'plays', order: 'place.asc,plays_at.asc', rule: ['エンディングに着いた回数。', '同じエンディングは、1日(朝4:00区切り)に', '1回まで数える'] },
 ];
 
@@ -210,7 +210,7 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
   return (
     <div className="mh-nvr" data-xmas-novel-rank={tab}>
       <div className="mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest">ほかの探偵たち</div>
-      <div className="mt-1 text-center text-[11px] text-slate-400">全国 ・ 12/31 3:59 まで(そのあとも見られます)</div>
+      <div className="mt-1 text-center text-[11px] text-slate-400">全国 ・ 12/31(木) 午前3:59 まで(そのあとも見られます)</div>
       <div className="mh-nvr-tabs" role="tablist">
         {XMAS_NOVEL_RANK_TABS.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} className="mh-nvr-tab mh-nv-serif" data-on={tab === x.id ? '' : undefined} data-xmas-novel-rank-tab={x.id} onClick={() => setTab(x.id)}>{x.label}</button>

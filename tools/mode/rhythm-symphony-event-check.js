@@ -121,8 +121,9 @@ check('ドラの表情が既存助手と同じ8種の枠に乗っている',
   !!dra && Array.isArray(dra.expressions) && dra.expressions.length === A.ASSISTANT_EXPRESSIONS.length
   && A.ASSISTANT_EXPRESSIONS.every(e => dra.expressions.includes(e)));
 check('ドラの表情画像8枚が配信フォルダにある',
-  A.ASSISTANT_EXPRESSIONS.every(e => exists(`monster-hero/images/assistant/dra_${e}.PNG`)),
-  A.ASSISTANT_EXPRESSIONS.filter(e => !exists(`monster-hero/images/assistant/dra_${e}.PNG`)).join(', '));
+  // 胸像は WebP 画質90(r1126-119 追記1)。どちらの名前でも配信されていればよい
+  A.ASSISTANT_EXPRESSIONS.every(e => exists(`monster-hero/images/assistant/dra_${e}.PNG`) || exists(`monster-hero/images/assistant/dra_${e}.webp`)),
+  A.ASSISTANT_EXPRESSIONS.filter(e => !exists(`monster-hero/images/assistant/dra_${e}.PNG`) && !exists(`monster-hero/images/assistant/dra_${e}.webp`)).join(', '));
 check('ドラの吹き出し用の顔アイコン8枚が作られている',
   A.ASSISTANT_EXPRESSIONS.every(e => exists(`monster-hero/images/assistant/face/dra_${e}.PNG`)),
   A.ASSISTANT_EXPRESSIONS.filter(e => !exists(`monster-hero/images/assistant/face/dra_${e}.PNG`)).join(', '));
