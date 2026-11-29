@@ -280,6 +280,18 @@ const SHOTS_115DE = [
   { name: '92-x18', row: 'DE-6-X18-6', side: 1, label: 'END-X18 の場面 鏡の奥の影' },
 ];
 // r1126-115 視点の編 ききの編
+// r1126-115 追記19 助手が謎を解く道 ききの道(f_DET=2): 第7章の版・決め台詞・エンド・途中の分かれ道
+const SHOTS_115DK = [
+  { name: '81-c71k', row: 'DK-7-1-11', side: 2, flags: { f_DET: 2 }, label: '第7章 C7-1k 揃いすぎた毛くず' },
+  { name: '82-adk1', row: 'ADK1', side: 2, flags: { f_DET: 2 }, label: '第7章 C7-1k の最後の選択(名指しエンドへの道)' },
+  { name: '83-kime', row: 'DK-8-1-19', side: 2, flags: { f_DET: 2 }, label: '第8章 決め台詞「数は、うそをつかないでつ!」' },
+  { name: '84-kime-atsu', row: 'DK-8-1-19', side: 1, flags: { f_DET: 2 }, label: '決め台詞(あつ派から引き継いだ周)' },
+  { name: '85-dk1', row: 'DK1-17', side: 2, flags: { f_DET: 2 }, label: 'END-DK1 はじめてノートを閉じる' },
+  { name: '86-out', row: 'OUT-DK1-3', side: 2, flags: { f_DET: 2 }, label: 'OUT-DK1 画面の前で' },
+  { name: '87-m1', row: 'DK-2-1-9', side: 1, endings: ['END-G'], label: 'M1 停電の暗闇で、ききの声' },
+  { name: '88-m6', row: 'DK-5-1-1', side: 2, endings: ['END-G'], label: 'M6 ワトソンくんの電池が切れる' },
+  { name: '89-dk3', row: 'DK-8-X-12', side: 2, flags: { f_DET: 2 }, label: '強制バッド END-DK3 の手前' },
+];
 const SHOTS_115PK = [
   { name: '71-apk0', row: 'APK0', side: 1, endings: ['END-G'], label: '真グッドのあと 第5章 C5-1 の最後に出る新しい選択(✦)' },
   { name: '72-note', row: 'PK-3-10', side: 1, endings: ['END-G'], label: 'PK-3 17時41分の音' },
@@ -453,7 +465,7 @@ const SHOTS_115BM = [
   { name: 'b07-clock', row: '0-41z[end_G=1]', side: 0, endings: ['END-G'], label: '序章 真エンドのあとだけの一行(振り子の音)' },
   { name: 'b08-hum', row: '1-1-10z[end_G=1]', side: 1, endings: ['END-G'], label: '第1章 真エンドのあとだけ(きゅうこの鼻歌・寄り)' },
 ];
-const LIST_ALL = process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115de') ? SHOTS_115DE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
+const LIST_ALL = process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115de') ? SHOTS_115DE : process.argv.includes('--r1126-115dk') ? SHOTS_115DK : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
 
 //  --only <語>: 名前にその語を含む物だけ撮る(例: --only kuroba)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
@@ -497,7 +509,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_masu_migrated', true);
         put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
         put('mh_xmas_novel_v1', seed);
-      }, { cur: sh.list || sh.history ? null : { scene: at.scene, idx: at.idx, flags: sh.side ? { f_A1: sh.side } : {}, clues: [], ans: {}, panel: {} },
+      }, { cur: sh.list || sh.history ? null : { scene: at.scene, idx: at.idx, flags: { ...(sh.side ? { f_A1: sh.side } : {}), ...(sh.flags || {}) }, clues: [], ans: {}, panel: {} },
         ...(sh.endings ? { endings: sh.endings, endAt: Object.fromEntries(sh.endings.map((e) => [e, '2026-12-03T12:15:00.000Z'])) } : {}),
         ...(sh.list || LIST_ALL === SHOTS_046 ? { endings: ['END-G'], snaps: { C1: { scene: 'C1-1', idx: 0, flags: {}, clues: [], ans: {}, panel: {} } } } : {}) });
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
