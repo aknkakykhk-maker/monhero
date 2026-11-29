@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 51a48694a845e5dd
+// source-sha256: 7ac0417e18e2f60e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8855,8 +8855,16 @@ const Audio_ = (() => {
     const key = AUDIO_CACHE_KEYS[url];
     return key ? `${url}?v=${key}` : url;
   };
-  const _gainFromPct = pct => pct <= 0 ? 0 : Math.pow(10, (-40 + Math.min(100, pct) / 100 * 40) / 20);
-  const _bgmGain = pct => pct <= 0 ? 0 : Math.pow(10, (-55 + Math.min(100, pct) / 100 * 55) / 20) * 0.55;
+  const MH_VOLUME_CURVE_K = {
+    se: 3,
+    bgm: 4
+  };
+  const mhVolumeCurve = (pct, k) => {
+    const n = Number(pct);
+    return !Number.isFinite(n) || n <= 0 ? 0 : Math.pow(Math.min(100, n) / 100, k);
+  };
+  const _gainFromPct = pct => mhVolumeCurve(pct, MH_VOLUME_CURVE_K.se);
+  const _bgmGain = pct => mhVolumeCurve(pct, MH_VOLUME_CURVE_K.bgm) * 0.55;
   const nvBgmBase = () => nvVol ? bgmVolumePct > 0 ? _bgmGain(100) : 0 : _bgmGain(bgmVolumePct);
   const nvSeBase = () => nvVol ? seVolumePct > 0 ? _gainFromPct(100) : 0 : _gainFromPct(seVolumePct);
   const buildAudioGraph = ctx => {
@@ -17742,6 +17750,10 @@ const CHANGELOG_STATUS = {
   }
 };
 const DEFAULT_VOLUME = 30;
+const normalizeVolumePct = (v, fallback = DEFAULT_VOLUME) => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+};
 const LOGIN_BONUS_REWARDS = [[{
   type: 'diamond',
   amount: 500
@@ -310239,9 +310251,9 @@ function MonsterHeroGame() {
         storeGet,
         storeSet
       });
-      const savedSeVolume = await storeGet('mh_se_volume', DEFAULT_VOLUME, false);
+      const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_VOLUME, false));
       setSeVolumeState(savedSeVolume);
-      const savedBgmVolume = await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false);
+      const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false));
       setBgmVolumeState(savedBgmVolume);
       const savedAudioMuted = !!(await storeGet('mh_audio_muted', false, false));
       setQuickMuted(savedAudioMuted);

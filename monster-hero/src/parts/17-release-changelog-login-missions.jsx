@@ -560,6 +560,13 @@ const CHANGELOG_STATUS = {
 // 30 は効果音 約-28dB・BGM 約-38dB(14-audio.jsx の _gainFromPct / _bgmGain)で、いきなり大きな音にはならない。
 // ミュートの解除(toggleQuickMute)は音量の値を変えず、保存している音量のまま鳴らし直す
 const DEFAULT_VOLUME = 30;
+// 本編の音量の保存値(mh_se_volume・mh_bgm_volume)を読むときの正規化(2026-11-30・台帳 r1130 音量の仕組みを本編へ)。
+//   キーの名前と 0〜100 の意味は変えない。数字(文字の数字も)は 0〜100 の1刻みに丸めて読む(前の段階の値・小数もそのまま近い目盛りへ)。
+//   読めない値(無い・壊れている)は既定 DEFAULT_VOLUME。書き戻さない(次に動かしたときに今の形で保存される)
+const normalizeVolumePct = (v, fallback = DEFAULT_VOLUME) => {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+};
 // ログインボーナスは毎日、既存の報酬に加えてスキップチケット・序を1枚配る。
 // 4日目の「100」はもともとブリーダー経験値のつもりだったが、
 // 報酬の種類をブリーダーポイント(pt)にしていたため、使い道のないptが大量に配られていた。
