@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6aaa6408827dc102
+// source-sha256: 5c91d21676dea4c9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -171478,9 +171478,20 @@ function AssistantLifeHomeFacesV2({
           h: r.height,
           right: r.left + r.width / 2 > vw / 2
         };
+        const pic = el.closest('.mh-home-dock-bottom') ? el.querySelector('.mh-home-dock-pic') : null;
+        if (pic) {
+          const pr = rectOf(pic);
+          o[k].p = {
+            left: pr.left,
+            right: pr.left + pr.width,
+            top: pr.top,
+            h: pr.height
+          };
+        }
       }
       const dk = document.querySelector('.mh-home-dock');
       if (dk && dk.offsetParent) o.__dockTop = rectOf(dk).top;
+      o.__vw = vw;
       setRects(prev => JSON.stringify(prev) === JSON.stringify(o) ? prev : o);
     };
     measure();
@@ -171514,6 +171525,94 @@ function AssistantLifeHomeFacesV2({
     const shown = list.length <= 3 ? list : list.slice(0, 2);
     const extra = list.length - shown.length;
     void step;
+    const sp = r.p && (() => {
+      const gap = 2,
+        vwm = (rects.__vw || 9999) - 3;
+      const pics = Object.entries(rects).filter(([k2, x]) => x && x.p && x !== r).map(([k2, x]) => ({
+        ...x.p,
+        has: !!by[k2]
+      }));
+      const nextQ = pics.filter(q => q.left >= r.p.right - 1).sort((m, n) => m.left - n.left)[0];
+      const prevQ = pics.filter(q => q.right <= r.p.left + 1).sort((m, n) => n.right - m.right)[0];
+      const rightRoom = (nextQ ? (nextQ.left - r.p.right) / (nextQ.has ? 2 : 1) : vwm - r.p.right) - gap;
+      const leftRoom = (prevQ ? (r.p.left - prevQ.right) / (prevQ.has ? 2 : 1) : r.p.left - 3) - gap;
+      const side = rightRoom >= leftRoom ? 'right' : 'left';
+      const room = Math.floor(Math.max(rightRoom, leftRoom));
+      return room >= 13 ? {
+        ...r.p,
+        gap,
+        side,
+        size: Math.min(20, room)
+      } : {
+        ...r.p,
+        gap: -6,
+        side,
+        size: 16
+      };
+    })();
+    if (sp) {
+      const gap = sp.gap,
+        sfs = sp.size,
+        sstep = Math.round(sfs * 0.65);
+      const toRight = sp.side === 'right';
+      const sShown = list.length <= 3 ? list : list.slice(0, 2);
+      const sExtra = list.length - sShown.length;
+      const sNames = list.map(id => {
+        const who = assistantById(id);
+        return who ? who.name : id;
+      }).join('・');
+      const sLeft = toRight ? sp.right + gap : sp.left - gap - sfs;
+      return React.createElement("div", {
+        key: f,
+        "data-assistant-life-home-faces": f,
+        "data-assistant-life-home-faces-ids": list.join(','),
+        "data-assistant-life-home-faces-side": toRight ? 'right' : 'left',
+        className: "pointer-events-none fixed",
+        style: {
+          zIndex: 40,
+          left: sLeft,
+          top: sp.top,
+          width: sfs
+        }
+      }, React.createElement("span", {
+        role: "img",
+        "data-assistant-life-home-badge": f,
+        "aria-label": `${sNames}がいます`,
+        className: "pointer-events-none flex flex-col items-center"
+      }, React.createElement("span", {
+        "data-assistant-life-home-dot": true,
+        "data-assistant-life-home-dot-who": sShown[0],
+        "data-assistant-life-home-dot-count": list.length,
+        "aria-hidden": "true",
+        className: "flex flex-col items-center"
+      }, sShown.map((id, i) => {
+        const who = assistantById(id);
+        if (!who) return null;
+        return React.createElement("span", {
+          key: id,
+          "data-assistant-life-home-dot-face": id,
+          className: "block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900",
+          style: {
+            width: sfs,
+            height: sfs,
+            marginTop: i ? sstep - sfs : 0
+          }
+        }, React.createElement(AssistantFace, {
+          who: who,
+          size: sfs - 4,
+          accent: who.accent
+        }));
+      }), sExtra > 0 && React.createElement("span", {
+        "data-assistant-life-home-dot-extra": sExtra,
+        className: "shrink-0 rounded-full bg-slate-100 text-center font-black text-slate-900",
+        style: {
+          marginTop: 2,
+          width: sfs,
+          fontSize: sfs < 18 ? 10 : 11,
+          lineHeight: '16px'
+        }
+      }, "+", sExtra))));
+    }
     const fs = 24,
       fstep = 15;
     const rowW = fs + 4 + Math.max(0, shown.length - 1) * fstep + (extra > 0 ? 26 : 0);
