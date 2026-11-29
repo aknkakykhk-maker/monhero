@@ -74,10 +74,18 @@ for(const [notice,wide] of [[false,false],[false,true],[true,true]]){
         // 札が細いときは自己ベストの段を畳む(2026-11-29 AT-2611E-007)。畳んだ段は大きさ0で、回した座標では「札の外」に見えるので測らない
         const best=b.querySelector('[data-rhythm-difficulty-best]');if(best&&best.getClientRects().length){const E=down(B(best));if(E.b>D.b+0.5)over.push(`${b.getAttribute('data-rhythm-difficulty')}の数字が札の外`);}});
       const out=A.b>S.b+1||A.t<S.t-1;
-      return {over,out,overflow:as.scrollHeight-as.clientHeight,title:((document.querySelector('[data-rhythm-song-detail] [data-rhythm-song-title]')||{}).textContent||'').slice(0,40)};
+      // 曲の長さと BPM は全部の向きで見えていること(社長 2026-11-29「曲時間、BPMは絶対必要」)。畳まれていない・欄の外へ出ていない・字が切れていない
+      const meta=vis('[data-rhythm-song-detail] [data-rhythm-song-meta]')[0];let metaErr='';
+      if(!meta)metaErr='曲の長さの行が見えない';else{const m=B(meta);const txt=meta.innerText||'';
+        if(!/\d+分\d+秒/.test(txt))metaErr='曲の長さの字が無い';
+        else if(!/BPM \d+/.test(txt)&&!(window.rhythmBpmOf&&false))metaErr='BPM の字が無い(拍の目盛りが無い曲は除く)';
+        const M=down(m);if(M.b>S.b+1||M.t<S.t-1||m.height<8)metaErr=metaErr||'曲の長さの行が欄の外・つぶれ';
+        if(meta.scrollWidth>meta.clientWidth+1)metaErr=metaErr||'曲の長さの行が横に切れている';}
+      return {metaErr,over,out,overflow:as.scrollHeight-as.clientHeight,title:((document.querySelector('[data-rhythm-song-detail] [data-rhythm-song-title]')||{}).textContent||'').slice(0,40)};
     },rot);
     if(process.env.MH_SHOT_DIR&&!notice&&wide)await page.screenshot({path:path.join(process.env.MH_SHOT_DIR,`yoko-fit-${lab.replace(/[ ・×]/g,'_')}-${id}.png`)});
     check(`${lab}${notice?'・一言あり':''}: ${id} の難易度の札(数字の段まで)が「ランダム・決定」の段と重ならない`,!r.err&&!r.over.length&&!r.out,JSON.stringify(r));
+    check(`${lab}${notice?'・一言あり':''}: ${id} で曲の長さと BPM が見えている`,!r.err&&!r.metaErr,JSON.stringify(r));
     check(`${lab}${notice?'・一言あり':''}: ${id} の右の欄があふれない`,!r.err&&r.overflow<=1,JSON.stringify(r));
   }
  }

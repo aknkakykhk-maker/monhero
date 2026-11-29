@@ -112,7 +112,7 @@ const Audio_ = (() => {
         //   Tone の時計は効果音を鳴らしていないあいだもずっと本体を起こし続けていた。
         //   効果音は Tone.now() から直接鳴らしていて時計の予定表(Transport)を使わないので、音の出方は変わらない
         try { const toneCtx = Tone.getContext && Tone.getContext(); if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25; } catch (e) {}
-        seBus = new Tone.Gain(_gainFromPct(seVolumePct) * nvScale('se')).toDestination();
+        seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
         uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
         reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(seBus);
         try { await reverb.ready; } catch (e) {}
@@ -277,7 +277,7 @@ const Audio_ = (() => {
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
-    "audio/se-xmas-clock-strike.mp3": "49f15c02e9fc",
+    "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -305,6 +305,11 @@ const Audio_ = (() => {
   };
   const _gainFromPct = (pct) => pct <= 0 ? 0 : Math.pow(10, (-40 + (Math.min(100, pct) / 100) * 40) / 20);
   const _bgmGain = (pct) => pct <= 0 ? 0 : Math.pow(10, (-55 + (Math.min(100, pct) / 100) * 55) / 20) * 0.55;
+  // 曲・効果音の口の土台の大きさ。事件簿が開いているあいだ(nvVol がある)は、ゲーム全体の音量を掛けない別枠にする
+  //   (2026-11-29 社長「ゲーム内音量が小さいとここが100でもちいさい」→「別枠にする」・台帳 r1126-116 追記1)。
+  //   事件簿の 100 = ゲームの音量 100 と同じ大きさ。ただしゲーム全体の音量が 0(=消音・超省エネなどで 0 にしている画面も含む)のときは鳴らさない
+  const nvBgmBase = () => (nvVol ? (bgmVolumePct > 0 ? _bgmGain(100) : 0) : _bgmGain(bgmVolumePct));
+  const nvSeBase = () => (nvVol ? (seVolumePct > 0 ? _gainFromPct(100) : 0) : _gainFromPct(seVolumePct));
 
   // HTMLAudioElementはiOSの消音スイッチを無視するため使用しない。mp3を取得・デコードし、
   // BGMもジングルもAudioBufferSourceNodeだけで出力する。
@@ -322,7 +327,7 @@ const Audio_ = (() => {
     masterOut.connect(analyser);
     analyser.connect(ctx.destination);
     bgmGain = ctx.createGain();
-    bgmGain.gain.value = _bgmGain(bgmVolumePct) * nvScale('bgm');
+    bgmGain.gain.value = nvBgmBase() * nvScale('bgm');
     bgmGain.connect(masterOut);
   };
   const getAudioCtx = () => {
@@ -492,7 +497,7 @@ const Audio_ = (() => {
   const resolveTrack = key => BGM_TRACK_BY_ID[key] || BGM_TRACK_BY_KEY[key] || null;
   const safeTrackGain = track => Math.max(0, Math.min(1.25, Number.isFinite(track?.gain) ? track.gain : 1));
   // ★fadeToBGM で下げている途中でも、次の曲を鳴らすときは予定を消してから音量を戻す(0のまま止まらないように)
-  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, _bgmGain(bgmVolumePct) * safeTrackGain(track) * nvScale('bgm')); } };
+  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm')); } };
 
   const startBgmBuffer = (key, track, buffer, request) => {
     const ctx = getAudioCtx();
@@ -1234,22 +1239,23 @@ const Audio_ = (() => {
   const setUiSeVolume = (pct) => { uiSeVolumePct = pct; if (uiBus && Tone) { try { uiBus.gain.rampTo(_gainFromPct(pct), 0.05); } catch (e) {} } };
   const uiSeVolume = () => uiSeVolumePct; // 検査が「ボタンの音の口が0でないか」を見る口
   const setSeVolume = (pct) => { seVolumePct = pct; nvApplyBuses(); };
-  // 効果音の口と、事件簿の環境音・時計の口の大きさを、いまの効果音の音量 × 事件簿の倍率にそろえる(どの口もゲームの効果音の音量の決まり=0にする画面などに従う)
+  // 効果音の口と、事件簿の環境音・時計の口の大きさを、土台(nvSeBase)× 事件簿の倍率にそろえる。
+  //   事件簿の中はゲームの効果音の音量を掛けない(別枠)。ゲームの効果音の音量が 0(消音・0 にする画面など)のときだけ鳴らさない
   const nvApplyBuses = () => {
     if (!Tone) return;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (seBus) { try { seBus.gain.rampTo(base * nvScale('se'), 0.05); } catch (e) {} }
     if (nvAmbBus) { try { nvAmbBus.gain.rampTo(base * nvScale('amb'), 0.05); } catch (e) {} }
     if (nvClockBus) { try { nvClockBus.gain.rampTo(base * nvScale('clock'), 0.05); } catch (e) {} }
   };
   const nvBusOf = (k) => {
     if (!Tone) return null;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (k === 'amb') { if (!nvAmbBus) nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination(); return nvAmbBus; }
     if (!nvClockBus) nvClockBus = new Tone.Gain(base * nvScale('clock')).toDestination(); return nvClockBus;
   };
   // 事件簿の効果音の素材庫(r1126-115 追記7③・79-xmas-novel-se.jsx)の合成の音の出口。WebAudio の部品で作る音を、Tone の音の世界の口へつなぐ。
-  //   k: 'se'(効果音の口 seBus)/ 'clock'(時計の音の口)/ 'amb'(環境音の口)。どれもゲームの効果音の音量 × 事件簿の倍率。鳴らせないときは null
+  //   k: 'se'(効果音の口 seBus)/ 'clock'(時計の音の口)/ 'amb'(環境音の口)。どれも土台(事件簿の中はゲームの音量を掛けない)× 事件簿の倍率。鳴らせないときは null
   const nvSynthOut = async (k) => {
     if (!enabled) return null;
     await ensure();
@@ -1549,5 +1555,14 @@ const Audio_ = (() => {
   // 動画は曲と同じ扱いにして、BGM の音量と同じ曲線(_gainFromPct)で返す。音を切っている・BGM が 0 なら 0
   const videoGain = () => (enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0);
   // novelVolume … 事件簿の音量の倍率をいま入れているか(検査が見る口。null = 事件簿の外 = 1倍)
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  // novelOutLevels … 曲・効果音・環境音・時計の音の口に入れる大きさ(計算の値と、作ってある口の実際の値)と、ゲームの音量 100 のときの大きさ(検査が見る口。音は変えない)
+  const nodeGain = (n) => { try { const g = n && n.gain; const v = g && (typeof g.value === 'number' ? g.value : null); return Number.isFinite(v) ? v : null; } catch (e) { return null; } };
+  const novelOutLevels = () => ({
+    want: { bgm: nvBgmBase() * nvScale('bgm'), se: nvSeBase() * nvScale('se'), amb: nvSeBase() * nvScale('amb'), clock: nvSeBase() * nvScale('clock') },
+    node: { bgm: nodeGain(bgmGain), se: nodeGain(seBus), amb: nodeGain(nvAmbBus), clock: nodeGain(nvClockBus) },
+    game100: { bgm: _bgmGain(100), se: _gainFromPct(100) },
+    gamePct: { bgm: bgmVolumePct, se: seVolumePct },
+    enabled,
+  });
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
