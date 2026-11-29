@@ -83,8 +83,12 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         await btn.click();
         await page.locator('[data-xmas-novel-deaths]').waitFor({ timeout: 8000 });
         await page.waitForTimeout(700);
-        const n = await page.locator('[data-xmas-novel-death][data-open]').count();
-        const all = await page.locator('[data-xmas-novel-death]').count();
+        // 主役・相手の死は、あつ版とソラシド版の両方を読んでいれば2人の行に出る(同じ1件)。数は番号の重なりを除く
+        const n = new Set(await page.locator('[data-xmas-novel-death][data-open]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death')))).size;
+        const all = new Set(await page.locator('[data-xmas-novel-death]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death')))).size;
+        // あつとソラシドは1人1行(社長「一緒にしなくても良くない？」)
+        if (await page.locator('[data-xmas-novel-deaths-person="duo"]').count()) ng(`${st.name} ${vn}: あつ・ソラシドが1行にまとまっている`);
+        if (st.name === '2-all' && !((await page.locator('[data-xmas-novel-deaths-person="atsu"]').count()) && (await page.locator('[data-xmas-novel-deaths-person="sorashido"]').count()))) ng(`${st.name} ${vn}: あつとソラシドの行がそろっていない`);
         if (n !== want) ng(`${st.name} ${vn}: 開いた死 ${n}(見込み ${want})`);
         // ネタバレにしない(追記34 の追記): まだの枠・全体の件数・まだの人の行を出さない
         if (all !== n) ng(`${st.name} ${vn}: まだ見ていない枠が ${all - n} 出ている`);
@@ -93,13 +97,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         const people = await page.locator('[data-xmas-novel-deaths-person]').count();
         const withOpen = await page.locator('[data-xmas-novel-deaths-person]').evaluateAll((els) => els.filter((el) => el.querySelector('[data-open]')).length);
         if (people !== withOpen) ng(`${st.name} ${vn}: 1つも見ていない人の行が ${people - withOpen} 出ている`);
-        const news = await page.locator('[data-xmas-novel-death][data-new]').count();
+        const news = new Set(await page.locator('[data-xmas-novel-death][data-new]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death')))).size;
         if (news !== want) ng(`${st.name} ${vn}: 初めて開いたのに「新」が ${news}(見込み ${want})`);
         await page.screenshot({ path: path.join(OUT, `${st.name}-list-${vn}.jpg`), type: 'jpeg', quality: 80 });
-        const picks = await page.locator('[data-xmas-novel-death][data-open]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death')));
+        const picks = [...new Set(await page.locator('[data-xmas-novel-death][data-open]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death'))))];
         const shots = st.name === '2-all' ? picks.filter((id, i) => i % 3 === 0 || /^C12-6:/.test(id)) : picks; // 12年前の人(カノンの影・2026-11-29)はいつも撮る
         for (const id of shots) {
-          await page.locator(`[data-xmas-novel-death="${id}"]`).click();
+          await page.locator(`[data-xmas-novel-death="${id}"]`).first().click();
           await page.locator('[data-xmas-novel-death-page]').waitFor({ timeout: 5000 });
           await page.waitForTimeout(500);
           await page.screenshot({ path: path.join(OUT, `${st.name}-page-${id.replace(/[^A-Za-z0-9-]/g, '_')}-${vn}.jpg`), type: 'jpeg', quality: 80 });
