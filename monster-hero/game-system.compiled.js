@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d20290141e5c3688
+// source-sha256: c73e10f0cf9c6603
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117190,7 +117190,7 @@ const xmasNovelNormalize = (raw, script = null) => {
     v: 1,
     cur: xmasNovelNormalizeCur(r.cur, script),
     read: strs(r.read, 6000),
-    endings: strs(r.endings, 50),
+    endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
     first,
     snaps,
     endAt,
