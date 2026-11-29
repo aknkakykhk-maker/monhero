@@ -56,8 +56,11 @@ let total = 0;
   const label = `${side ? 'ソラシド派' : 'あつ派'}${late ? '・後半' : ''}${stop ? `・${stop}で止め` : ''}`;
   const { save, route } = play(side, late, stop);
   const seeded = E.xmasNovelRouteSeed(S, save, null);
-  // 1回目の推理(やり直しなし)の先(2段目 Q7m)は機械では作らない(1回目の推理から読み直せば着く)
-  const want = Object.keys(route.at).filter((k) => !/^Q7m\|/.test(k)).sort();
+  // 1回目の推理(やり直しなし)の先(2段目 Q7m・3段目 Q7h・4段目 Q7k)は機械では作らない(1回目の推理から読み直せば着く。
+  //   地図より前の古い保存に Q7h・Q7k の記録はありえない・r1126-115 追記37)
+  const want = Object.keys(route.at).filter((k) => !/^Q7[mhk]\|/.test(k)).sort();
+  const extra = Object.keys(route.at).filter((k) => /^Q7[hk]\|/.test(k) && !seeded.at[k]);
+  if (process.env.ROUTE_VERBOSE) console.log(`  ${label}: 機械で作らない先の問い ${extra.join(' ')}`);
   const got = Object.keys(seeded.at).sort();
   const same = want.filter((k) => JSON.stringify(route.at[k]) === JSON.stringify(seeded.at[k]));
   check(`① ${label}: 機械で作った分かれ道が、通しの状態と中身まで同じ`, same.length === want.length && got.length === want.length, `通し${want.length} 機械${got.length} 同じ${same.length}`);
