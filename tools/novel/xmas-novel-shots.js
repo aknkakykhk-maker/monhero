@@ -615,7 +615,7 @@ const SHOTS_DL = [];
   SHOTS_DL.push({ name: `${name}-yoko`, row, side, endings, panel, wait: name[0] === 'b' ? 7000 : 0, land: true, label: `${label}(横)` });
 });
 // 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/)。台本は変えず、END-B の行に撮るときだけ差し込む
-const AX_DEMO = { 'B-3': ['hit'], 'B-4': ['tunnel', 'pulse'], 'B-5': ['blur', 'tilt', 'hand'], 'B-8': ['fade'], 'B-9': ['tunnel', 'fade', 'culprit'], 'B-13': ['last'] };
+const AX_DEMO = { 'B-3': ['hit', 'splat'], 'B-4': ['tunnel', 'pulse'], 'B-5': ['blur', 'tilt', 'hand'], 'B-8': ['fade'], 'B-9': ['tunnel', 'fade', 'culprit'], 'B-13': ['last'] };
 const SHOTS_AX = [
   { name: 'ax1-hit', row: 'B-3', side: 1, ax: AX_DEMO, frames: [150, 350, 900, 1800], label: '衝撃' },
   { name: 'ax2-tunnel-pulse', row: 'B-4', side: 1, ax: AX_DEMO, frames: [600, 1700, 2600], label: '視界狭まる・鼓動' },
