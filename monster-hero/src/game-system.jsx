@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 24ad504bec22647f
+// generated-sha256: f33c2b2fc1fd3a7c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -78719,7 +78719,7 @@ const xmasNovelDeathEntries = (script) => {
       const fallen = Array.isArray(r.fx) && r.fx.includes('fallen');
       list.push({
         id: key, sc: s.id, rows: [{ id: r.id, body: r.body || '' }], w: d.w || '', n: d.n || '', p: String(d.p || ''), h: String(d.h || ''),
-        end: endOf(s), ch: s.chapter || '',
+        end: endOf(s), ch: s.chapter || '', title: String(s.title || ''),
         // 背景: その行の場面の背景。結末の札だけの場面(背景の指定が無い)は、場所の文から選ぶ(「薪小屋」→ 通り道の絵 など)
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : (s.bg || '')) || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
@@ -78778,6 +78778,8 @@ const xmasNovelDeathWhere = (script, e) => {
   }
   const chs = typeof xmasNovelChapters === 'function' ? xmasNovelChapters(script) : [];
   const ch = chs.find((c) => c.id === e.ch) || null;
+  // 結末の手前で分かれる道の途中の死(その先の結末が1つに決まらない)は、場面の題で出す
+  if (!ch || ch.id === 'END' || ch.outside) return { text: e.title ? `「${e.title}」で` : '道の中で', kind: '道の中', tone: '#7a6a8a' };
   const name = typeof xmasNovelEndsChName === 'function' ? xmasNovelEndsChName(ch) : (ch ? ch.label : '');
   return { text: name ? `${name}で` : '本編で', kind: ch && ch.past ? '過去編' : '本編', tone: '#9b8a66' };
 };

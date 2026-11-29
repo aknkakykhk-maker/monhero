@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3380ec8455851038
+// source-sha256: 8b48b19934408454
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -165301,6 +165301,7 @@ const xmasNovelDeathEntries = script => {
         h: String(d.h || ''),
         end: endOf(s),
         ch: s.chapter || '',
+        title: String(s.title || ''),
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : s.bg || '') || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
         noBlood: !!r.noBlood || d.w === 'issa'
@@ -165372,6 +165373,11 @@ const xmasNovelDeathWhere = (script, e) => {
   }
   const chs = typeof xmasNovelChapters === 'function' ? xmasNovelChapters(script) : [];
   const ch = chs.find(c => c.id === e.ch) || null;
+  if (!ch || ch.id === 'END' || ch.outside) return {
+    text: e.title ? `「${e.title}」で` : '道の中で',
+    kind: '道の中',
+    tone: '#7a6a8a'
+  };
   const name = typeof xmasNovelEndsChName === 'function' ? xmasNovelEndsChName(ch) : ch ? ch.label : '';
   return {
     text: name ? `${name}で` : '本編で',
