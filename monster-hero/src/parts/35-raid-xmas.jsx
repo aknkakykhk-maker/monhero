@@ -109,6 +109,17 @@ const RAID_XMAS_ENDING_NOTCLEARED_ID = 'raid_xmas_ending_notcleared';
 const RAID_XMAS_STORY_IDS = Object.freeze([
   RAID_XMAS_STORY_START_ID, ...Object.values(RAID_XMAS_STORY_AFTER_TIER), RAID_XMAS_ENDING_CLEARED_ID, RAID_XMAS_ENDING_NOTCLEARED_ID,
 ]);
+// お話の場面の背景(r1126-090・社長「背景とかなんもないの？」)。台本の行の bg:'xmas_<絵の名前>@<かぶせる色>'(色は無くてよい)。
+//   絵は事件簿と同じ表(79-screen-xmas-novel.jsx の XMAS_NOVEL_BG_IMG)、色も事件簿の XMAS_NOVEL_TINT(night・storm・candle・morning)。
+//   どの話のどの行でどの絵かは docs/progress/raid-xmas-story-bg/BG-TABLE.md。xmas_ で始まらない名前は null(ほかのお話の背景はいつもの STORY_SCENE_IMAGES)
+const raidXmasSceneBgOf = (name) => {
+  const m = typeof name === 'string' ? name.match(/^xmas_([a-z0-9_]+?)(?:@([a-z]+))?$/) : null;
+  if (!m || typeof XMAS_NOVEL_BG_IMG === 'undefined') return null;
+  const img = XMAS_NOVEL_BG_IMG[m[1]];
+  if (!img) return null;
+  const tint = m[2] && typeof XMAS_NOVEL_TINT !== 'undefined' ? (XMAS_NOVEL_TINT[m[2]] || '') : '';
+  return { img, base: m[1], tint };
+};
 // 段階を倒したあと・期間が終わったあとに流すお話の候補(古い順)。totals が取れていないときは段階の話を出さない
 const raidXmasStoryCandidates = (totals, nowMs) => {
   const out = [];
@@ -119,6 +130,56 @@ const raidXmasStoryCandidates = (totals, nowMs) => {
     out.push(defeatedAt(RAID_XMAS_A_TIERS.length - 1) ? RAID_XMAS_ENDING_CLEARED_ID : RAID_XMAS_ENDING_NOTCLEARED_ID);
   }
   return out.filter(Boolean);
+};
+
+// ---- レイドバトル(A)のモンヒロバトルの伸び方(社長決定 r1129 レイド 追記3・案3「段階の伸び＋連携」) ----
+//  ・黒いサンタのレイドバトル(A)の戦いだけ。グランドスラム(B)・ジャック・ほかの遊び(モンヒロビート・カード)には効かない。
+//  ・① 段階の伸び: 黒いサンタが受けるダメージが段階で ×1.2 / 1.4 / 1.6 / 1.8 / 2.0(最後の段階を倒したあとのサンタも 2.0)。
+//  ・② 連携: 前の攻撃と「違う味方」かつ「違う種類の技」(近い攻撃・距離の攻撃・固有技・アシカ)でつなぐと1段上がる。
+//     1段ごとに +10%、15段まで。同じ味方が同じ種類の技を続けるか、味方が倒れると段が半分(切り捨て)。
+//     段はターンの終わりにまとめて動く(そのターンの攻撃はみな、ターンの始めの段で数える)。
+//     だから、カードを選んでいるときの予測のダメージと、実際のダメージがずれない(どちらも getDmg を通る)。
+//  ・掛けるのは 60-app.jsx の getDmg の最後の掛け算だけ(画面に出る数字・レイドへ送る数がそのまま大きくなる)。
+const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.2, 1.4, 1.6, 1.8, 2.0]);
+const RAID_XMAS_CHAIN = Object.freeze({ perStage: 0.10, max: 15 });
+const RAID_XMAS_CHAIN_KIND_LABELS = Object.freeze({ melee: '近い攻撃', range: '距離の攻撃', unique: '固有技', teaching: 'アシカ' });
+const raidXmasChainInitial = () => ({ stage: 0, last: null });
+// 黒いサンタのレイドバトル(A)の敵か(グランドスラムは raidJackTier が b で始まる)
+const raidXmasIsChainEnemy = (enemy) => !!enemy && enemy.raidXmas === true && /^a[1-6]$/.test(String(enemy.raidJackTier || ''));
+const raidXmasChainStageOf = (chain) => {
+  const n = Math.floor(Number(chain && chain.stage) || 0);
+  return Math.min(RAID_XMAS_CHAIN.max, Math.max(0, n));
+};
+const raidXmasBattleTierMult = (enemy) => {
+  if (!raidXmasIsChainEnemy(enemy)) return 1;
+  const i = Math.min(RAID_XMAS_BATTLE_TIER_MULTS.length, Math.max(1, Number(String(enemy.raidJackTier).slice(1)) || 1)) - 1;
+  return RAID_XMAS_BATTLE_TIER_MULTS[i];
+};
+// getDmg に掛ける倍率(黒いサンタのレイドバトル以外は 1)
+const raidXmasBattleDamageMult = (enemy, chain) => {
+  if (!raidXmasIsChainEnemy(enemy)) return 1;
+  return raidXmasBattleTierMult(enemy) * (1 + RAID_XMAS_CHAIN.perStage * raidXmasChainStageOf(chain));
+};
+// 1ターンの攻撃を連携の段へ。attacks は使った順の [{ monId, kind }]、downed はそのターンに倒れた味方がいたか
+//   返り値 { stage, last, gained(上がった段の数), broke(同じ技を続けた), halvedByDown }
+const raidXmasChainStep = (chain, attacks, downed = false) => {
+  let stage = raidXmasChainStageOf(chain);
+  let prev = chain && chain.last && typeof chain.last === 'object' ? chain.last : null;
+  let gained = 0, broke = false;
+  (Array.isArray(attacks) ? attacks : []).forEach((a) => {
+    if (!a || !a.monId || !RAID_XMAS_CHAIN_KIND_LABELS[a.kind]) return;
+    const cur = { monId: String(a.monId), kind: a.kind };
+    if (prev) {
+      if (prev.monId === cur.monId && prev.kind === cur.kind) broke = true;
+      else if (prev.monId !== cur.monId && prev.kind !== cur.kind) gained += 1;
+    }
+    prev = cur;
+  });
+  stage = Math.min(RAID_XMAS_CHAIN.max, stage + gained);
+  if (broke) stage = Math.floor(stage / 2);
+  const halvedByDown = downed === true && stage > 0;
+  if (halvedByDown) stage = Math.floor(stage / 2);
+  return { stage, last: prev, gained, broke, halvedByDown };
 };
 
 // ---- 期間中のモンヒロバトルのごほうび1.5倍(r1119-172 追記「期間中のボーナス」③・社長の選択) ----

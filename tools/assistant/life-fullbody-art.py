@@ -19,7 +19,9 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import art_webp
 import art_source  # 原本の場所を引く・正本が「現行そのもの」の組(旧版が元の組)は作らない(台帳 r1119-128)
+import art_edge  # 原本の縁を削らずに作る口(2026-11-28 r1126-095 追記2)
 OUT = os.path.join(ROOT, 'monster-hero/images/assistant/fullbody')
 # キー → 受け取った絵。キーは「助手id」か「助手id:服の名前」。
 #   表情の絵(8表情: angry・crying・excited・happy・normal・surprise・troubled・wink)が届いたら、キーの後ろに @表情 を付けて足す
@@ -31,41 +33,74 @@ ART = {
     # ききの8表情(2026-11-12 社長から。枝 hq/incoming-kiki-fullbody8 の incoming/kiki-fullbody/ をそのまま置いた)
     **{'kiki@%s' % e: 'kiki__%s.png' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink')},
     'kyuko': 'kyuuko_transparent_fixed.png',
-    # きゅうこの冬服(2026-11-16)。受け取り絵は1枚ずつ(単色ベタ背景から色抜きした透過PNG)
-    'kyuko:winter': 'kyuko_winter__normal.png',
-    **{'kyuko:winter@%s' % e: 'kyuko_winter__%s.png' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink')},
+    # きゅうこの冬服(2026-11-16)。受け取り絵は1枚ずつ(単色ベタ背景から色抜きした透過PNG)。2026-11-28 r1126-095 から拡大の道具で2倍にした物(kyuko/winter/upscaled-2026-11-28/fullbody/)
+    'kyuko:winter': 'kyuko_winter__normal_x2.webp',
+    **{'kyuko:winter@%s' % e: 'kyuko_winter__%s_x2.webp' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink')},
     'momosuke': 'msg1-pink-bunny.png',
     'momosuke:halloween': 'msg5-pink-bunny-devil-halloween.png',
     'mua': 'msg2-blonde-angel.png',
     'mua:halloween': 'msg3-blonde-halloween-witch.png',
     'mua:card-master': 'msg4-blonde-blue-cape.png',
+    # サンタ服(7人)は 2026-11-28 r1126-095(社長「助手画像が全部荒い」)から、受け取った原本を拡大の道具(tools/image/upscale-anime/upscale.py・Real-ESRGAN アニメ用)で
+    #   2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/<原本の名前>_x2.webp・中間なので WebP 画質95)から作る。書き出しは WebP 画質90(art_webp.py)
     # みゅあのサンタ(2026-11-25 クリスマスイベント r1119-172)。チャッピーで作った全身の10枚(tools/art-sources/assistants/mua/santa/received/・加工せずに保管)。
     #   表情も全身で届いた。fullbody と normal は同じ絵。sleep は両目を閉じた寝顔の全身(ききのツインテールと同じく fullbody/<名前>__sleep.png も作る)
-    'mua:santa': 'mua_santa_fullbody.png',
-    **{'mua:santa@%s' % e: 'mua_santa_%s.png' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
+    'mua:santa': 'mua_santa_fullbody_x2.webp',
+    **{'mua:santa@%s' % e: 'mua_santa_%s_x2.webp' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
     # ききのサンタ(2026-11-25 r1119-172)。みゅあと同じく全身の10枚(スカートは指示と違って赤だが、社長はこのままでよい)
-    'kiki:santa': 'kiki_santa_fullbody.png',
-    **{'kiki:santa@%s' % e: 'kiki_santa_%s.png' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
+    'kiki:santa': 'kiki_santa_fullbody_x2.webp',
+    **{'kiki:santa@%s' % e: 'kiki_santa_%s_x2.webp' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
     # ももすけのサンタ(2026-11-25 r1119-172)。全身の10枚(表情ごとにポーズが違う・寝顔は座った姿の横長 1134×1387)。服は指示の真っ赤ではなく濃いピンク(社長「このまま」)
-    'momosuke:santa': 'momosuke_santa_fullbody.png',
-    **{'momosuke:santa@%s' % e: 'momosuke_santa_%s.png' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
+    'momosuke:santa': 'momosuke_santa_fullbody_x2.webp',
+    **{'momosuke:santa@%s' % e: 'momosuke_santa_%s_x2.webp' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
     # ソラシドのクリスマス(探偵の衣装・2026-11-25 r1119-172)。全身の10枚(表情ごとにポーズが違う・寝顔は立ったままうとうとする縦長)。虫めがねは無く、手の小物はノートPCだけ(社長「このまま」)
-    'sorashido:santa': 'sorashido_santa_fullbody.png',
-    **{'sorashido:santa@%s' % e: 'sorashido_santa_%s.png' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
+    'sorashido:santa': 'sorashido_santa_fullbody_x2.webp',
+    **{'sorashido:santa@%s' % e: 'sorashido_santa_%s_x2.webp' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
     # あつのクリスマス(探偵の衣装・2026-11-25 r1119-172)。全身の10枚(表情ごとにポーズが違う・寝顔は立ったまま目を閉じた縦長)。王冠は金・マフラーはグレーのチェック(社長「このまま」)
     # 2026-11-25 r1125-050 作り直し版(_v2・社長「顔色が悪い」→ 肌・髪・目の色をふだんのあつに合わせた)。前の10枚は received に残す(使わない)
-    'atsu:santa': 'atsu_santa_fullbody_v2.png',
-    **{'atsu:santa@%s' % e: 'atsu_santa_%s_v2.png' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
+    'atsu:santa': 'atsu_santa_fullbody_v2_x2.webp',
+    **{'atsu:santa@%s' % e: 'atsu_santa_%s_v2_x2.webp' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
     # えるびんのサンタ(2026-11-25 r1119-172)。全身の10枚(大きさがばらばら: ふつう 887×1774・surprise と excited は 1024×1536・寝顔はプレゼント箱に座った横長 1174×1339)
-    'erubin:santa': 'erubin_santa_fullbody.png',
-    **{'erubin:santa@%s' % e: 'erubin_santa_%s.png' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
+    'erubin:santa': 'erubin_santa_fullbody_x2.webp',
+    **{'erubin:santa@%s' % e: 'erubin_santa_%s_x2.webp' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
     # きゅうこのサンタ(2026-11-25 r1119-172)。全身の10枚(1024×1536・寝顔はプレゼント箱に座った絵)。服は指示のローズピンクではなく黄色(社長「このまま」)。輪郭の外に薄いもやが多い
-    'kyuko:santa': 'kyuko_santa_fullbody.png',
-    **{'kyuko:santa@%s' % e: 'kyuko_santa_%s.png' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
+    'kyuko:santa': 'kyuko_santa_fullbody_x2.webp',
+    **{'kyuko:santa@%s' % e: 'kyuko_santa_%s_x2.webp' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink', 'sleep')},
     'sorashido:hosei': 'msg6-kimono-boy.png',  # 2026-11-15 から服『補正』(いままでのソラシド)。新しい絵が既定の服『馬骨』(sorashido)
     'erubin': 'msg7-curly-man-casual.png',
     'erubin:sekiyuou': 'msg8-curly-man-robe.png',
 }
+# 下の clean()(縁の掃除: 白マット取り・透けのぼかし・縁の色の塗り直し)で作るのは、2026-11-28 より前に作って社長が見た絵だけ。
+#   2026-11-28 r1126-095 追記2(社長「新着替えでまた同じ現象だから実装の仕方が悪い」): この掃除が外の黒い線を肌色で塗り、
+#   頬〜あごの白い縁取り・外の線の消え・髪先のガタガタを作っていた。ここに無いキー(これから足す服も全部)は
+#   art_edge.compose(透けは原本を Lanczos で広げる・色だけ AI 拡大・縁は削らない)で作る。ここへキーを足さない
+LEGACY_CLEAN = {'kyuko', 'mua', 'mua:halloween', 'mua:card-master', 'sorashido:hosei', 'erubin'} | {'kiki@%s' % e for e in ('angry', 'crying', 'excited', 'happy', 'normal', 'surprise', 'troubled', 'wink')}
+# 原本の外側の汚れ(白い縁取り・もや)を取った写しから作る子(2026-11-29 r1126-095 追記3 社長「クロードでにじみやゴミ取りして」)。
+#   写しは tools/assistant/art-source-clean.py が原本の隣の cleaned-2026-11-29/ に作る(原本は書き換えない)。縁の検査は原本と比べる。
+#   キー → (汚れを取った写しの名前, AI 拡大した色の名前か None)。今の配信の絵の方が原本より大きい子(きき 1.89 倍・ききハロウィン 1.62 倍)は色を AI 拡大
+CLEANED = {
+    'atsu': ('atsu_transparent_fixed__cleaned.png', None),
+    'kiki': ('kiki_transparent_fixed__cleaned.png', 'kiki_transparent_fixed__cleaned_up.webp'),
+    'kiki:halloween': ('kiki_halloween_transparent_fixed__cleaned.png', 'kiki_halloween_transparent_fixed__cleaned_up.webp'),
+    'momosuke': ('msg1-pink-bunny__cleaned.png', None),
+    'erubin:sekiyuou': ('msg8-curly-man-robe__cleaned.png', None),
+    'momosuke:halloween': ('msg5-pink-bunny-devil-halloween__cleaned.png', None),
+}
+UPSCALED = '_x2.webp'  # AI 拡大した色の絵の名前の終わり(原本の名前 + _x2.webp。tools/image/upscale-anime/upscale.py で作る)
+
+
+def edge_source(key):
+    """そのキーの (原本の道筋, AI 拡大した色の絵の道筋か None)"""
+    name = ART[key]
+    if name.endswith(UPSCALED):
+        return art_source.src(name[:-len(UPSCALED)] + '.png'), art_source.src(name)
+    return art_source.src(name), None
+
+
+def out_name(key):
+    return key.replace('@', '__').replace(':', '_')
+
+
 # 2×2 に4表情ずつ描かれたシート(2026-11-12 社長から。枝 hq/incoming-kiki-halloween-fullbody8)。表情なしの絵のキー → [(シート, [左上, 右上, 左下, 右下])]
 #   切る位置は、体と体のあいだの空いた行・列(元のシートで調べた。上の段の体は 706〜738 で終わり、下の段の帽子は 730〜755 から始まる)
 SPLIT_SHEETS = {
@@ -151,6 +186,47 @@ def seam_path(al, x0, x1, bias=0.02):
 # 表情の絵を、元の絵のふちと色のまま作る子(clean の raw)。2026-11-15 r1115-203 社長「あつだけおかしい」でまずあつだけ。
 #   ほかの子は今までの作り方のまま(社長「ほかの助手はいい」)
 RAW_SHEETS = {'atsu'}
+# 表情シートのうち、art_edge.compose(縁を削らない口)で作る子。2026-11-28 r1126-095 追記2: ももすけ(ふだん)の8表情は clean() の掃除で
+#   髪の外の線が消えて白っぽい縁取りが出ていた(tools/assistant/art-edge-check.py で白い縁取り +30〜54)。
+#   2026-11-29 r1126-095 追記3(社長「作り直して顔アイコンの寄りも合わせる」): 作り直した絵は前の絵と同じキャンバス・同じ位置にそろえ(same_canvas)、
+#   立ち絵・顔アイコンは前の物と同じ範囲・倍率で切り直す(tools/assistant/art-recut-same-frame.py)
+EDGE_SHEETS = {'momosuke'}
+
+
+def same_height(im, prev_path):
+    """体の高さ(不透明度 24 より濃い所)を前の絵にそろえる(高品質の補間 Lanczos・透明の縁が黒ずまないよう不透明さを掛けてから)"""
+    def bh(a):
+        ys = np.nonzero((a[..., 3] > 24).any(axis=1))[0]
+        return ys.max() - ys.min() + 1
+    s = bh(np.array(Image.open(prev_path).convert('RGBA'))) / float(bh(np.array(im)))
+    if abs(s - 1.0) < 0.002:
+        return im
+    return im.convert('RGBa').resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS).convert('RGBA')
+
+
+def same_canvas(im, prev_path, r=10):
+    """作り直した絵 im を、前の絵(prev_path)と同じ大きさ・同じ位置に置き直す(体の不透明な所が いちばん重なる ずらしを ±r 画素で探す)。
+    元の絵の同じ所から作るので、違うのは切り詰めの箱だけ。前の絵の位置で測った立ち絵の目印・顔アイコンの枠がそのまま使える"""
+    prev = np.array(Image.open(prev_path).convert('RGBA'))[..., 3] >= 128
+    cur = np.array(im)
+    a = cur[..., 3] >= 128
+    H, W = prev.shape
+    best = None
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            c = np.zeros((H, W), bool)
+            y0, x0 = max(0, dy), max(0, dx)
+            y1, x1 = min(H, a.shape[0] + dy), min(W, a.shape[1] + dx)
+            if y1 <= y0 or x1 <= x0:
+                continue
+            c[y0:y1, x0:x1] = a[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+            sc = int((c & prev).sum()) - int((c ^ prev).sum())
+            if best is None or sc > best[0]:
+                best = (sc, dx, dy)
+    _, dx, dy = best
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    out.paste(im, (dx, dy))
+    return out
 SELF_BASE = {'sorashido'}  # 表情なしの元絵が無く、ふつうの体を大きさの基準にするシート
 
 
@@ -699,10 +775,8 @@ def quant(im):
 
 
 def save(im, path):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    # 色を減らさない(2026-11-15 r1115-143)。quant は使わない
-    im.save(path, optimize=True)
-    return os.path.getsize(path)
+    # 色を減らさない(2026-11-15 r1115-143)。quant は使わない。サンタ服の全身は WebP 画質90(2026-11-28 r1126-095・art_webp.py)
+    return os.path.getsize(art_webp.save(im, path))
 
 
 def sheet_cells():
@@ -752,6 +826,12 @@ def main():
     made = {}
 
     def make_art(key):
+        if key not in made and key in CLEANED:
+            orig, color = art_source.src(CLEANED[key][0]), (art_source.src(CLEANED[key][1]) if CLEANED[key][1] else None)
+            made[key] = art_edge.compose(orig, color, min_frac=0.03)
+        if key not in made and key not in LEGACY_CLEAN:
+            orig, color = edge_source(key)
+            made[key] = art_edge.compose(orig, color, min_frac=0.004 if '@' in key else 0.03)
         if key not in made:
             # 表情の絵は、記号(うずまき・びっくりマーク)が体から離れているので、小さな塊も残す(ごみは別に消える量で)
             #   表情の絵の元絵はふちが硬め(半透明が少ない)なので、書き出しで約 0.6 画素になる量でぼかす
@@ -786,7 +866,8 @@ def main():
                 if key in HAIR_DEHAZE:
                     arr[...] = dehaze_hair(arr)
                 jobs.append(('%s__%s' % (key.replace(':', '_'), e),
-                             lambda arr=arr, key=key: clean(None, min_frac=0.004, arr=arr, raw=True) if key in RAW_SHEETS else clean(None, min_frac=0.004, arr=arr, glow_cut=True, soft=1.0),
+                             lambda arr=arr, key=key: (art_edge.compose(Image.fromarray(arr), min_frac=0.004) if key in EDGE_SHEETS else
+                                                       clean(None, min_frac=0.004, arr=arr, raw=True) if key in RAW_SHEETS else clean(None, min_frac=0.004, arr=arr, glow_cut=True, soft=1.0)),
                              ((lambda arr0=cells[0][1]: fit_scale(arr_to_im(arr0))) if key in SELF_BASE else (lambda key=key, ratio=ratio: fit_scale(make_art(key)) * ratio))))
     for key, sheets in GRID_SHEETS.items():
         if art_source.refuse(art_source.group_of(key, 'fullbody')):
@@ -828,9 +909,13 @@ def main():
         im = fit(make(), scale=scale() if scale else None)
         if '__' in name and scale:  # 表情の絵(1枚ずつの元絵・2×2のシート)だけ
             im = drop_specks(im)
+        if name in {k.replace(':', '_') for k in CLEANED} and os.path.exists(os.path.join(OUT, name + '.png')):
+            im = same_canvas(same_height(im, os.path.join(OUT, name + '.png')), os.path.join(OUT, name + '.png'), r=16)
+        if name.split('__')[0] in {k.replace(':', '_') for k in EDGE_SHEETS} and '__' in name and os.path.exists(os.path.join(OUT, name + '.png')):
+            im = same_canvas(im, os.path.join(OUT, name + '.png'))
         n = save(im, os.path.join(OUT, name + '.png'))
         total += n
-        tiles.append(Image.open(os.path.join(OUT, name + '.png')).convert('RGBA'))
+        tiles.append(Image.open(art_webp.existing(os.path.join(OUT, name + '.png'))).convert('RGBA'))
         print('%-32s %s %4d KB' % (name + '.png', im.size, n // 1024))
     print('計 %d 枚 %d KB' % (len(tiles), total // 1024))
     if '--sheet' in sys.argv:

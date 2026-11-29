@@ -20,9 +20,11 @@ const SPEAKERS = [
   ['あつ', 'atsu'], ['みゅあ', 'myua'], ['きき', 'kiki'], ['ももすけ', 'momosuke'], ['ドラ', 'dra'], ['きゅうこ', 'kyuko'],
   ['ソラシド', 'sorashido'], ['えるびん', 'erubin'], ['イチーカ', 'ichika'], ['もちまる', 'mochimaru'],
   ['黒羽', 'kuroba'], ['白瀬', 'shirase'], ['ワトソンくん', 'watson'],
+  ['灰谷', 'haitani'],
+  ['白衣の影', 'issa'], // おまけ「かぞえかぞえ装置」の白衣の博士(モンサクのイッサ博士を影で出す。名前は伏せる・r1126-115 追記26) // もしもの話「仮面のワルツ」の大人の客(絵なし・影の立ち絵。79-xmas-novel-engine.jsx の XMAS_NOVEL_SPEAKERS_EXTRA・r1126-115 追記7④)
 ];
 // 過去編(12年前の聖夜)だけに出る、立ち絵の無い話し手(名前だけ出す。注意に出さない・r1126-046)
-const PAST_SPEAKERS = ['カノン', '祖父', '幼いきゅうこ', '幼いイチーカ', '幼いももすけ', 'ももすけの母', '薬屋の主人', '幼いえるびん'];
+const PAST_SPEAKERS = ['カノン', '祖父', '幼いきゅうこ', '幼いイチーカ', '幼いももすけ', 'ももすけの母', '薬屋の主人', '幼いえるびん']; // 灰谷は人物の一覧へ移した(上の SPEAKERS・r1126-115 追記7④)
 // 返しの行の英字(-dora など) → 人のid
 const PERSON_KEYS = { dora: 'dra', dra: 'dra', mua: 'myua', myua: 'myua', miyua: 'myua', atsu: 'atsu', kiki: 'kiki', momo: 'momosuke', momosuke: 'momosuke',
   kyuko: 'kyuko', sorashido: 'sorashido', sora: 'sorashido', erubin: 'erubin', elvin: 'erubin', ichika: 'ichika', ichiika: 'ichika',
@@ -30,6 +32,8 @@ const PERSON_KEYS = { dora: 'dra', dra: 'dra', mua: 'myua', myua: 'myua', miyua:
 const EXPRESSIONS = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited'];
 // 眠った顔はドラだけ(絵が santa/dra_sleep.PNG にしかない・r1126-077)
 const SLEEP_FACE_WHO = ['dra'];
+// ワトソンくんの表情差分(絵は images/story-guests/watson_*.png・r1126-115 追記11①)。ワトソンくんだけが使える
+const WATSON_FACES = ['normal', 'recording', 'alert', 'thinking', 'idea', 'glitch'];
 // 曲の印(SCRIPT.md §5)→ 曲のid。★ は推理の山場の新曲
 const BGM_MARKS = {
   日: 'kaze_ga_soyogu', 不: 'melo_dullahan_clockwork', 怖: 'melo_dullahan_steel_ghost', 推: 'melo_dullahan_clockwork_alt',
@@ -40,8 +44,74 @@ const BGM_MARKS = {
 const FX_TAGS = { 赤いにじみ: 'bleed', 倒れた影: 'fallen', 赤く光る: 'red', 幕が下りる: 'curtainDown', 幕がおりる: 'curtainDown', 幕が上がる: 'curtainUp', 幕があがる: 'curtainUp', 暗転: 'dark', 白転: 'white', 明転: 'light', ゆれ: 'shake', 揺れ: 'shake', 赤: 'red', 赤い一瞬: 'red', 題字: 'title', 章: 'chapter', 効果音: 'se', 悲鳴: 'se', 帯: 'band', 雪: 'snow', 手紙: 'letter' };
 // 音の印(〔音:鐘〕など・r1126-066)→ 画面の xmasNovelSe の種類
 const SOUND_MARKS = { 鐘: 'bell', 時計: 'tick', 柱時計: 'tick', 手紙: 'letter' };
+// 素材庫の音(r1126-115 追記7③・docs/progress/SE_LIBRARY.md)。L. = その場で合成(79-xmas-novel-se.jsx の MH_SE_SYNTH)/ F. = ファイル(monster-hero/audio/se-xmas-<名前>.mp3)
+//   〔音:ノック×3〕のように回数を書ける(ノック・足音・心臓・息は回数、時を打つは打つ回数(3まで)、不吉な鐘は 3 で三打)
+Object.assign(SOUND_MARKS, {
+  ノック: 'L.knock', 木の足音: 'L.stepWood', 雪の足音: 'L.stepSnow', 心臓: 'L.heartbeat', 息: 'L.breath', うなり: 'L.drone', 振り子: 'L.pendulum',
+  風: 'L.wind', 鍵束: 'L.keys', 鍵を回す: 'L.lockTurn', タイプ: 'L.typewriter', 判子: 'L.stamp', めくる: 'L.pageTurn', 決定: 'L.decide',
+  取り消し: 'L.cancel', 解放: 'L.unlock', 恋: 'L.loveSoft', 合成の鐘: 'L.bellToll', きしみ: 'L.doorCreak', 重い柱時計: 'L.clockHeavy',
+  重い衝撃: 'L.thudHeavy', 閉まる扉: 'L.slamHeavy', 窓を叩く: 'L.knockGlass', 柱時計の鐘: 'L.clockChime', // r1126-115 追記13・r1129
+  不吉な鐘: 'F.bell-toll-omen', 時を打つ: 'F.clock-strike', 遠い叫び: 'F.scream-distant', 霊の声: 'F.wail-ghost', 笑いの残響: 'F.laugh-echo',
+  逆さの笑い: 'F.laugh-reverse-swell', 迫る気配: 'F.swell-reverse', ガラスが割れる: 'F.glass-shatter', 倒れる: 'F.fall-heavy', 遠い扉: 'F.door-slam-far',
+  地の底: 'F.rumble-low', きらめき: 'F.love-shimmer', 余韻: 'F.love-afterglow', 回想: 'F.memory-in',
+  // r1129 録音(CC0・tools/art-sources/se-library/opengameart/README.md)。帯の音の表からも、1打ごとに替えて鳴らす
+  扉を叩く録音: 'F.knock-wood-1', 扉を叩く録音2: 'F.knock-wood-2', 扉を叩く録音3: 'F.knock-wood-3', 重い扉を叩く録音: 'F.knock-heavy-1', 重い扉を叩く録音2: 'F.knock-heavy-2',
+  閉まる扉の録音: 'F.door-close', 閉まる扉の録音2: 'F.door-close-2', きしむ扉の録音: 'F.door-creak', 割れるガラスの録音: 'F.glass-break',
+  // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
+  カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
+});
 // (手紙) … 紙の手紙を赤い字で浮かべる(文の「／」で改行・r1126-058)
-const ENDING_KIND = { G: 'good', N: 'normal', B: 'bad', A: 'another', X: 'forced', M: 'accuse', O: 'omake' };
+// 〔字:驚き〕〔字:恐怖〕〔字:囁き〕〔字:独白〕… 文字の出方(r1126-115 追記10②)。台詞にも帯にも書ける。
+//   印の無い行は画面が決める(？？？の声・(小声で)・(心の中で)・驚いた顔の「！」・遺体や赤の帯)。〔字:ふつう〕でその決めを外す
+const TX_MARKS = { 驚き: 'shock', 恐怖: 'fear', 怖い: 'fear', 囁き: 'whisper', ささやき: 'whisper', 独白: 'mono', 心の声: 'mono', ふつう: 'plain' };
+// 〔紙:招待状〕〔紙:手紙〕〔紙:メモ〕… 書かれた物を読む行(r1126-115 追記10③)。紙が開いて手前に寄り、『』の中の字が紙の上に書かれる。
+//   〔紙:宿帳｜ご到着の時刻／今〕のように「｜」(全角)のあとに書くと、紙にはその文を出す(「／」で改行)。物で紙の見た目と字体が替わる
+const PAPER_MARKS = { 招待状: 'invite', 黒い招待状: 'invite-black', 手紙: 'letter', 便箋: 'letter', メモ: 'memo', 紙切れ: 'memo', カード: 'card', 黒いカード: 'card-black',
+  ノート: 'note', 日記: 'diary', 宿帳: 'ledger', 本: 'page', 頁: 'page', 彫り文字: 'carve', 新聞: 'news' };
+// 〔無音〕〔間〕〔間:1.2〕〔ゆっくり〕〔一気に〕… 間と無音の札(r1126-115 追記26 C1)。台詞にも帯にも書ける(画面に出さない)。
+//   無音 = その行から場面の終わりまで BGM を切る(環境音は残る)/ 間 = 行を出す前に一拍おく(既定1秒・1.5秒まで。タップで抜ける・既読スキップ中は飛ばす)。
+//   効果音のある行に〔無音〕〔間〕を付けると「BGM を切る→一拍→効果音」になる / ゆっくり = 一字ずつ遅く / 一気に = 全部いちどに出す。
+//   多いと効かないので、1章(場面の chapter)で札を付けるのは3か所まで(道具が「注意」に出す)
+const PAUSE_MAX_MS = 1500;
+const takePauseMarks = (s, where) => {
+  let hush = false; let wait = 0; let pace = '';
+  s = String(s || '').replace(/〔無音〕/g, () => { hush = true; return ''; })
+    .replace(/〔間\s*(?:[:：]\s*([0-9.]+)\s*秒?)?\s*〕/g, (_, n) => {
+      const v = n ? Number(n) : 1;
+      if (!Number.isFinite(v) || v <= 0) { note(where, `間の秒が読めない「${n}」`); return ''; }
+      if (v * 1000 > PAUSE_MAX_MS) note(where, `間は1.5秒まで(${v}秒 → 1.5秒)`);
+      wait = Math.round(Math.min(PAUSE_MAX_MS, Math.max(200, v * 1000)));
+      return '';
+    })
+    .replace(/〔(ゆっくり|一気に)〕/g, (_, n) => { pace = n === 'ゆっくり' ? 'slow' : 'fast'; return ''; });
+  return { s, hush, wait, pace };
+};
+const putPauseMarks = (row, pm) => { if (pm.hush) row.hush = 1; if (pm.wait) row.wait = pm.wait; if (pm.pace) row.pace = pm.pace; return row; };
+const takeTextMarks = (s, where) => {
+  let tx = ''; let paper = null;
+  const pm = takePauseMarks(s, where); s = pm.s;
+  s = String(s || '').replace(/〔字\s*[:：]\s*([^〕]+)〕/g, (_, n) => { const k = TX_MARKS[n.trim()]; if (k) tx = k; else note(where, `知らない字の印「${n.trim()}」`); return ''; })
+    .replace(/〔紙\s*[:：]\s*([^〕|｜]+)(?:[|｜]([^〕]*))?〕/g, (_, n, x) => { const k = PAPER_MARKS[n.trim()]; if (k) paper = x && x.trim() ? { k, x: x.trim() } : { k }; else note(where, `知らない紙の印「${n.trim()}」`); return ''; })
+    .replace(/\s{2,}/g, ' ').trim();
+  return { s, tx, paper, pm };
+};
+const ENDING_KIND = { G: 'good', N: 'normal', B: 'bad', A: 'another', X: 'forced', M: 'accuse', K: 'accuse', O: 'omake', L: 'unsolved' }; // K・L は r1126-108(動機ちがいの名指し・迷宮入り)
+// ID で決まる種類(先頭の英字と違う物)。END-G2 は真ルートの終章の選びまちがい「真相のその先」(r1126-108 第3弾)
+const ENDING_KIND_ID = { 'END-G2': 'truebad',
+  // 助手が解く道の失敗(r1126-115 追記20): …2 = 推理を外す(名指し)・…3 = 倒れる / 間に合わない
+  'END-DM2': 'accuse', 'END-DM3': 'truebad', 'END-DK2': 'accuse', 'END-DK3': 'forced', 'END-DE2': 'accuse', 'END-DE3': 'forced',
+  'END-G3': 'truebad' }; // END-G3 … 序章の真相のその先(r1126-115 追記32) // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
+// もしもの話(r1126-115): 別ジャンルの話は ifroute、助手の視点の編は pov。id の頭文字は if-routes-r1126-115/README.md の割り振り表で決める
+Object.assign(ENDING_KIND, { I: 'ifroute', R: 'ifroute', H: 'ifroute', T: 'ifroute', W: 'ifroute', Y: 'ifroute', U: 'ifroute', PD: 'pov', PM: 'pov', PK: 'pov', PE: 'pov', PO: 'pov', PQ: 'pov' });
+// 助手が推理を引っ張る道(r1126-115 追記19): みゅあ DM・きき DK・えるびん DE。割り振りは docs/progress/event-xmas-2026/detective-routes/ALLOCATION.md
+Object.assign(ENDING_KIND, { DM: 'detective', DK: 'detective', DE: 'detective' });
+// 途中で主役が変わる道 M7(後半の2回目の推理を助手が引っ張る): ノーマルグッドの助手版 END-DMN1・END-DKN1
+Object.assign(ENDING_KIND, { DMN: 'normal', DKN: 'normal' });
+// 別の犯人の道「十三人目の黒いサンタ」(r1126-115 追記32 N12): J1・J2 はもしも、J3 は犯人編(イチーカの視点の編)、J4 はこの世界の強制バッド
+Object.assign(ENDING_KIND, { J: 'ifroute' });
+Object.assign(ENDING_KIND_ID, { 'END-J3': 'pov', 'END-J4': 'forced' });
+// ワトソンくんが犯人の道「記録係の聖夜」(r1126-115 追記33): END-Z1・Z2(どちらも全滅)。台本は arcs/Z-watson.md
+Object.assign(ENDING_KIND, { Z: 'ifroute' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
@@ -55,7 +125,7 @@ const parseCond = (src) => {
   const any = s.split(/\s*(?:または|\|\||\|| or )\s*/).map((part) => ({
     all: part.split(/\s*(?:かつ|&&|&|、|,| and )\s*/).map((a) => {
       // end_G … そのエンディングを見たことがある(エンドヒストリー)なら 1(r1126-062 おまけの選択肢)
-      const m = a.match(/^(f_\w+|score|clues|end_[A-Z]+\d*)\s*(>=|<=|!=|=|>|<)\s*(-?\d+)$/);
+      const m = a.match(/^(f_\w+|score|clues|end_[A-Z]+\d*|bm_[a-z]+|rd_[A-Za-z0-9_]+)\s*(>=|<=|!=|=|>|<)\s*(-?\d+)$/);
       if (!m) { if (a) note('条件', `読めない「${a}」(f_xxx=1 / score>=7 の形)`); return null; }
       return { k: m[1], op: m[2], v: Number(m[3]) };
     }).filter(Boolean),
@@ -123,7 +193,7 @@ const parseSceneHead = (cells, chapter, seq) => {
     title = info.replace(/[(（].*$/, '').trim();
   }
   const kv = {};
-  const keys = [...info.matchAll(/(条件|曲|背景|次)\s*[:：]/g)];
+  const keys = [...info.matchAll(/(条件|曲|背景|次|時刻)\s*[:：]/g)]; // 時刻 … 正典の区間(CANON.md・xmas-canon-check.js が見る。ゲームでは使わない)
   keys.forEach((k, i) => {
     const from = k.index + k[0].length;
     const to = i + 1 < keys.length ? keys[i + 1].index : info.length;
@@ -147,9 +217,10 @@ const parseSceneHead = (cells, chapter, seq) => {
   const nextRaw = (kv['次'] || '').trim();
   // 「G-10(そのままクリスマス会へ)」のように、ID のうしろの覚え書きは読み飛ばす
   // 「「選択の直前からやり直す」で A2 へ」… やり直しの行き先(選択の行)
-  const retryM = nextRaw.match(/やり直す[^A-Z]*?([AQ]\d+[a-z]*)\s*へ/);
+  // 助手が解く道の選択(ADE1・ADX40 など・r1126-115 追記19)も、やり直しの行き先にできる
+  const retryM = nextRaw.match(/やり直す[^A-Z]*?([AQ](?:[A-Z]{1,3})?\d+[a-z]*)\s*へ/);
   const nextTok = retryM ? retryM[1] : (nextRaw.match(/^([A-Za-z0-9][0-9A-Za-z-]*)/) || [])[1] || '';
-  const next = /^(C\d+-[0-9A-Za-z]+|END-[A-Z]+\d*(?:-[0-9A-Za-z]+)*|END|Q\d+[a-z]+|A\d+[a-z]*|[A-Z]{2,}\d*-[0-9A-Za-z-]+|[A-Z]-\d+[a-z0-9]*)$/.test(nextTok) ? nextTok : null;
+  const next = /^(C\d+-[0-9A-Za-z]+|END-[A-Z]+\d*(?:-[0-9A-Za-z]+)*|END|Q\d+[a-z]+|A(?:[A-Z]{1,3})?\d+[a-z]*|[A-Z]{2,}\d*-[0-9A-Za-z-]+|[A-Z]-\d+[a-z0-9]*)$/.test(nextTok) ? nextTok : null;
   // カーテンコールの差しこみ: 「END-G の G-9 のあと」「END-N のあと」
   const afterM = condSrc.match(/(END-[A-Z]+)(?:\s*の\s*([A-Z]-[0-9a-z]+))?\s*のあと/);
   const bgRaw = (kv['背景'] || '').split(/→/)[0].trim();
@@ -160,6 +231,8 @@ const parseSceneHead = (cells, chapter, seq) => {
   // 過去編(真グッドを見たあと「章から」で読む章)の場面は、並びでは入らない。最後の場面のあとは起動画面へ戻る(r1126-046)
   if (chapter.past) { scene.past = true; scene.jumpOnly = true; }
   if (afterM) scene.after = { scene: afterM[1], row: afterM[2] || null };
+  // 「次: おしまい」のエンディングは、すぐうしろの場面が外側(OUT-*)のときだけ続ける(r1126-108: END-K1 のあとに C10-L が流れていた)
+  if (/^おしまい/.test(nextRaw)) scene.stopHere = true;
   // カーテンコールの場面(題か ID に「カーテンコール」「CC」)。エンディングの場面の「次」でつなぐ
   if (/カーテンコール/.test(title) || /(^|-)CC(-|$)/.test(id)) scene.curtain = true;
   const em = !scene.curtain && id.match(/^END-([A-Z]+)\d*$/);
@@ -167,7 +240,7 @@ const parseSceneHead = (cells, chapter, seq) => {
     // 名前は見出しの題か、「### END-G 真グッド「…」」の小見出しから
     const src = title || (chapter.endingNames && chapter.endingNames[id]) || '';
     const nameM = src.match(/^([^「『]*?)\s*[「『]([^」』]*)[」』]/);
-    scene.ending = { id, kind: ENDING_KIND[em[1]] || 'normal', label: nameM ? nameM[1].trim() : '', name: nameM ? nameM[2] : src };
+    scene.ending = { id, kind: ENDING_KIND_ID[id] || ENDING_KIND[em[1]] || 'normal', label: nameM ? nameM[1].trim() : '', name: nameM ? nameM[2] : src };
   }
   return scene;
 };
@@ -205,7 +278,8 @@ const parseRoutes = (note, where) => {
   return route;
 };
 const notes = (where, msg) => note(where, msg);
-const NOSCORE = /2回目|推理の問い⑦|数えない/;
+// 1回目の推理の3段目・4段目(手口・決め手・r1126-115 追記37)は成績に数えない(今までの「一発で当てた数」と保存の first の意味を変えない)
+const NOSCORE = /2回目|推理の問い⑦|数えない|3段目|4段目/;
 const parseQuestion = (id, raw) => {
   const text = stripMd(raw);
   let segs = text.split(/\s+\/\s+/);
@@ -221,14 +295,26 @@ const parseQuestion = (id, raw) => {
   const label = (tagText.match(/【([^】]*)】/) || [])[1];
   if (label) q.label = label.replace(/・?一発目で決まる[\s:：]*(f_\w+)?/, '').replace(/・?人を選ぶ/, '').replace(/・?動機を選ぶ/, '').trim();
   if (/最後の問い|1回目の推理/.test(tagText)) q.group = 'final';
+  // 【寄り道】… エンドの無い小さな分かれ道(数行で元の道へ戻る)。地図に点線の□で出す(r1126-108 第3弾)
+  if (/【寄り道】/.test(tagText)) q.detour = true;
   if (!/^A/.test(id) && !NOSCORE.test(tagText)) q.score = true;
   if (firstM) { q.first = firstM[1] || null; if (!firstM[1]) note(id, '【一発目で決まる】のフラグの名前が無い(【一発目で決まる f_kuroba】の形)'); }
   if (last.note) { q.route = parseRoutes(last.note, id); q.once = true; }
-  const rest = segs.slice(1);
+  // 「まちがえても進む」「候補: A・B・C」(r1126-099 追記1)。どちらも【正解】より前に書く。答えの読み取りには入れない
+  const rest = segs.slice(1).filter((sg) => {
+    if (/^まちがえても進む/.test(sg)) { q.pass = true; return false; }
+    const nm = sg.match(/^候補\s*[:：]\s*(.+)$/);
+    if (nm) { q.narrow = nm[1].split(/[・、,]/).map((v) => v.replace(/[【】]/g, '').trim()).filter(Boolean); return false; }
+    return true;
+  });
   if (isAction) {
     q.options = rest.filter((o) => !/^正解の手がかり/.test(o)).map((o, i) => {
       let t = o; const opt = {};
       if (/【正解】/.test(t)) { (q.answer = q.answer || []).push(i); t = t.replace(/【正解】/g, ''); }
+      // 【二周目】… 解放された選択肢に印(✦)を付ける。付けなければ印なし(わざと気づかせない・r1126-115)
+      if (/【二周目】/.test(t)) { opt.mark = 1; t = t.replace(/【二周目】/g, ''); }
+      // 【もしも】… もしもの道の入口(r1126-108 第4弾)。金の文字で出し、下に「なぜか、そうしなければいけない気がする」
+      if (/【もしも】/.test(t)) { opt.gold = 1; t = t.replace(/【もしも】/g, ''); }
       t = t.replace(/\[([^\]]*)\]/g, (_, c) => { opt.c = parseCond(c); return ''; });
       t = t.replace(/\{([^}]*)\}/g, (_, c) => { opt.set = parseSets(c); return ''; });
       const tt = takeTo(t); if (tt.to) opt.to = tt.to;
@@ -303,7 +389,8 @@ const parseRow = (cells, where) => {
   // 条件つきの選択の行(`A7[f_A1=2]`)は、問いのIDを条件の前まで(f_A7。保存の正規化 /^f_\w+$/ で消えない・r1126-077)
   if (who === '選択') return { ...parseQuestion(id, raw), ...(cond ? { c: cond } : {}), id: cm ? id : idCell };
   if (who === '帯' || who === '演出') {
-    let s = stripMd(raw); const fx = [];
+    const tm = takeTextMarks(stripMd(raw), where);
+    let s = tm.s; const fx = [];
     // 〔遺体:黒羽〕… 亡くなっているのが見つかる行。その人の立ち絵を黒い影にして倒し、血だまりを広げる(r1126-065)。
     //   〔遺体:主役〕〔遺体:相手〕は A1 で選んだ方 / 選ばなかった方(画面が f_A1 で決める)。行の頭か末尾に書く
     let body = '';
@@ -313,6 +400,20 @@ const parseRow = (cells, where) => {
       if (w) body = w; else note(where, `遺体の印の人が分からない「${k}」`);
       return '';
     }).trim();
+    // 〔死:黒羽｜裏口の外の雪原｜雪の上で、うつ伏せのまま〕… 「遺された影」(死の図鑑・r1126-115 追記34)に綴じる行。
+    //   人｜場所｜様子(短く・傷は書かない)。人は名前か 主役 / 相手、絵の無い人は名前の文字(「12年前の人」)。
+    //   結末で起きた死は結末ごとに1件(同じ場面で 主役 の a / s の行に同じ印を付けると1件にまとまる)
+    let death = null;
+    s = s.replace(/〔死\s*[:：]\s*([^〕]+)〕/g, (_, v) => {
+      const [who = '', place = '', how = ''] = v.split(/[｜|]/).map((x) => x.trim());
+      if (!who || !place || !how) { note(where, `死の印は「人｜場所｜様子」の3つ: 〔死:${v}〕`); return ''; }
+      const sp = who === '主役' ? { w: 'lead' } : who === '相手' ? { w: 'partner' } : speakerOf(who);
+      death = { ...(sp.w ? { w: sp.w } : { n: who }), p: place, h: how };
+      return '';
+    }).trim();
+    // 〔血なし〕… 遺体の行で、血だまりと床の赤みを出さない(凍えて・首を絞められて亡くなった場面。2026-11-28 ミハリの総点検 5番)
+    let noBlood = false;
+    s = s.replace(/〔血なし〕/g, () => { noBlood = true; return ''; }).trim();
     // 〔音:鐘〕〔音:時計〕〔音:手紙〕… その行で鳴らす効果音(r1126-066)。鐘は「ボーン」、時計は「カチ」の数だけ鳴らす(3回まで)。
     //   〔音:鐘×2〕のように回数も書ける。行のどこに書いてもよい(画面には出さない)
     let snd = ''; let sndN = 0;
@@ -343,7 +444,12 @@ const parseRow = (cells, where) => {
     const uniq = [...new Set(fx.filter((f) => f !== 'band'))];
     if (uniq.length) row.fx = uniq;
     if (body) row.body = body;
+    if (body && noBlood) row.noBlood = true;
+    if (death) row.death = death;
     if (frame) row.f = frame;
+    if (tm.tx) row.tx = tm.tx;
+    if (tm.paper) row.paper = tm.paper;
+    putPauseMarks(row, tm.pm);
     if (snd) { row.se = snd; const c = Math.max(1, Math.min(3, sndN || 1)); if (c > 1) row.seN = c; }
     else if (fx.includes('se')) row.se = /パチパチ|拍手/.test(s) ? 'clap' : /悲鳴|ドン|バタン|ガタン|ブツン|ザザッ/.test(s) ? 'impact' : /オルゴール|♪/.test(s) ? 'music' : 'tap';
     return row;
@@ -370,13 +476,17 @@ const parseRow = (cells, where) => {
   if (who === 'フラグ') return { ...row, t: 'flag', set: parseSets(stripMd(raw)) };
   // 台詞
   const sp = speakerOf(who);
-  const { text, note: memo } = cleanLine(stripMd(raw));
+  const lm = takeTextMarks(stripMd(raw), where);
+  const { text, note: memo } = cleanLine(lm.s);
   const line = { ...row, t: 'line', ...sp, x: text };
+  if (lm.tx) line.tx = lm.tx;
+  if (lm.paper) line.paper = lm.paper;
+  putPauseMarks(line, lm.pm);
   if (frame) line.f = frame;
   if (sp.n && !sp.crowd && !PAST_SPEAKERS.includes(sp.n)) note(where, `知らない話し手「${sp.n}」(名前だけ出す)`);
   delete line.crowd;
   if (sp.secret) { line.n = '？？？'; delete line.w; }
-  if (face && face !== '—' && face !== '-') { if (EXPRESSIONS.includes(face) || (face === 'sleep' && SLEEP_FACE_WHO.includes(sp.w))) line.e = face; else note(where, `知らない表情「${face}」`); }
+  if (face && face !== '—' && face !== '-') { if (sp.w === 'watson' ? WATSON_FACES.includes(face) : (EXPRESSIONS.includes(face) || (face === 'sleep' && SLEEP_FACE_WHO.includes(sp.w)))) line.e = face; else note(where, `知らない表情「${face}」`); }
   const bgmM = memo && memo.match(/曲[:：]\s*([^\s)）]+)/);
   if (bgmM) { const mk = Object.keys(BGM_MARKS).find((k) => bgmM[1].startsWith(k)); line.bgm = bgmM[1].includes('★') ? 'melo_kiss_mystery' : mk ? BGM_MARKS[mk] : bgmM[1]; }
   const memo2 = memo ? memo.replace(/[(（]?曲[:：][^)）]*[)）]?/, '').replace(/^\s*(あつ派|ソラシド派|[0-9〜]+問[^)）]*のとき|7問とも一発のとき)\s*/, '').trim() : '';
@@ -386,7 +496,8 @@ const parseRow = (cells, where) => {
 // 返しの行(Q2a-x1 など)。頭の(…のとき)は外し、(もう一度選ぶ)(→…へ)は読み取って外す
 const parseReply = (q, cells, where) => {
   const idCell = stripMd(cells[0]);
-  let key = idCell.slice(q.id.length + 1);
+  // 条件つきの返し(`Q2a-ok[f_DET=1]`・主役の探偵の言い方・r1126-115 追記19)は、条件を外した名前で同じ返しの組へ入れる(条件は行の c)
+  let key = idCell.replace(/\[[^\]]*\]$/, '').slice(q.id.length + 1);
   const multi = key.match(/^([^-]+)-\d+$/); // 2行目からの返し(Q7a-dora-2 → dora)
   if (multi) key = multi[1];
   const raw = stripMd(cells[3]);
@@ -420,7 +531,7 @@ const parseScript = (md, srcName) => {
         chapters.push(chapter); scene = null; lastQ = null; seq = 0;
         continue;
       }
-      const cm = t.replace(/^後半\s*/, '').replace(/^(強制バッド|名指しエンド|おまけ).*$/, 'エンディング').match(/^(序章|終章|第\s*(\d+)\s*章|エンディング|カーテンコール)\s*(?:[～〜]\s*([^～〜]+?)\s*[～〜])?/);
+      const cm = t.replace(/^後半\s*/, '').replace(/^(強制バッド|名指しエンド|おまけ|迷宮入り|真相のその先|もしも|視点の編).*$/, 'エンディング').match(/^(序章|終章|第\s*(\d+)\s*章|エンディング|カーテンコール)\s*(?:[～〜]\s*([^～〜]+?)\s*[～〜])?/);
       if (cm) {
         started = true;
         const no = cm[2] ? Number(cm[2]) : CHAPTER_NO[cm[1]];
@@ -495,11 +606,29 @@ const parseScript = (md, srcName) => {
   scenes.forEach((sc, i) => {
     const nx = scenes[i + 1];
     const nextIsRow = sc.next && scenes.some((x) => x.rows.some((r) => r.id.replace(/\[.*$/, '') === sc.next));
-    if (sc.ending && !nextIsRow && (!sc.next || !scenes.some((x) => x.id === sc.next)) && nx && !nx.ending && nx.chapter === sc.chapter && !nx.after && !/-X$/.test(nx.id)) sc.next = nx.id;
+    if (sc.ending && !nextIsRow && (!sc.next || !scenes.some((x) => x.id === sc.next)) && nx && !nx.ending && nx.chapter === sc.chapter && !nx.after && !/-X$/.test(nx.id) && (!sc.stopHere || nx.outside)) sc.next = nx.id;
   });
+  scenes.forEach((sc) => { delete sc.stopHere; });
   const seenCh = new Set();
   const chs = chapters.filter((c) => scenes.some((s) => s.chapter === c.id) && !seenCh.has(c.id) && seenCh.add(c.id));
-  return { v: 1, src: srcName, chapters: chs.map(({ id, no, label, disp, title, outside, past }) => ({ id, no, label, disp, title, ...(outside ? { outside: true } : {}), ...(past ? { past: true } : {}) })), scenes };
+  const ruby = parseRuby(md);
+  return { v: 1, src: srcName, chapters: chs.map(({ id, no, label, disp, title, outside, past }) => ({ id, no, label, disp, title, ...(outside ? { outside: true } : {}), ...(past ? { past: true } : {}) })), ...(ruby.length ? { ruby } : {}), scenes };
+};
+
+// ---- ふりがなの表(「### ふりがな」の見出しの下の「| 字 | 読み |」・r1126-117) ----
+const parseRuby = (md) => {
+  const out = []; let on = false;
+  for (const line of md.split(/\r?\n/)) {
+    if (/^# 旧案/.test(line)) break;
+    if (/^#{2,4}\s/.test(line)) { on = /^#{2,4}\s+ふりがな/.test(line); continue; }
+    if (!on) continue;
+    const m = line.match(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$/);
+    if (!m || /^-+$/.test(m[1]) || m[1] === '字') continue;
+    const b = stripMd(m[1]), r = stripMd(m[2]);
+    if (!/^[ぁ-ゖー]+$/.test(r)) { note('ふりがな', `「${b}」の読み「${r}」はひらがなで書く`); continue; }
+    if (!out.some((x) => x.b === b)) out.push({ b, r });
+  }
+  return out;
 };
 
 // ---- 見直し(行き先・答え・エンディング) ----
@@ -511,8 +640,24 @@ const lint = (data) => {
     if (r.t === 'clue') clueNames.add(r.clue);
     if (r.t === 'q') Object.values(r.replies).forEach((list) => list.forEach((x) => { if (x.t === 'clue') clueNames.add(x.clue); }));
   }));
-  const base = (id) => id.replace(/^(C\d+-\d+)[a-z]$/, '$1');
+  const base = (id) => id.replace(/^(C\d+-(?:\d+|[A-Z]+\d*))[a-z]$/, '$1'); // C11-Nm も C11-N の仲間(r1126-115 M7)
   const okTo = (to) => to === 'END' || sceneIds.has(to) || rowIds.has(to) || data.scenes.some((s) => base(s.id) === to);
+  // 主役の探偵(f_DET・r1126-115 追記19): 助手の版の場面は「次」を必ず書く(台本のうしろにあるので、並びの順では進めない)。
+  //   条件つきの返しは、条件の無い返しと同じ行き先にする(行き先が切れると、本編の続きへ進めない)
+  const usesDet = (c) => !!(c && c.any && c.any.some((g) => g && g.all && g.all.some((a) => a && a.k === 'f_DET')));
+  data.scenes.forEach((s) => {
+    if (usesDet(s.cond) && !s.jumpOnly && !s.next && !s.ending) note(s.id, '主役の探偵の版の場面に「次」が無い');
+    s.rows.forEach((r) => {
+      if (r.t !== 'q') return;
+      Object.keys(r.replies).forEach((key) => {
+        const list = r.replies[key]; const alt = list.filter((x) => x.c); const plain = list.filter((x) => !x.c);
+        if (!alt.length || !plain.length) return;
+        const toOf = (l) => { for (let i = l.length - 1; i >= 0; i -= 1) if (l[i].to) return l[i].to; return null; };
+        const conds = [...new Set(alt.map((x) => JSON.stringify(x.c)))];
+        conds.forEach((c) => { const set = alt.filter((x) => JSON.stringify(x.c) === c); if (toOf(set) !== toOf(plain)) note(r.id, `条件つきの返し(${key})の行き先「${toOf(set) || 'なし'}」が、条件の無い返しの「${toOf(plain) || 'なし'}」と違う`); });
+      });
+    });
+  });
   data.scenes.forEach((s) => {
     if (s.next && !okTo(s.next)) note(s.id, `次「${s.next}」が台本に無い`);
     s.rows.forEach((r) => {
@@ -520,6 +665,9 @@ const lint = (data) => {
       if (r.kind === 'present') {
         (r.answer || []).forEach((a) => { if (!clueNames.has(a)) note(r.id, `正解の手がかり「${a}」が手がかりの行に無い`); });
         (r.near || []).forEach((a) => { if (!clueNames.has(a)) note(r.id, `近い手がかり「${a}」が手がかりの行に無い`); });
+        (r.narrow || []).forEach((a) => { if (!clueNames.has(a)) note(r.id, `候補の手がかり「${a}」が手がかりの行に無い`); });
+        if (r.narrow && !(r.answer || []).every((a) => r.narrow.includes(a))) note(r.id, '候補に正解の手がかりが入っていない');
+        if (r.pass && r.once) note(r.id, '「まちがえても進む」は、やり直しのない推理には付けない');
         if (!r.replies.ok && !r.once) note(r.id, '正解の返し(-ok)が無い');
         if (!r.replies.x1 && !r.once) note(r.id, 'まちがいの返し(-x1)が無い');
       }
@@ -530,15 +678,73 @@ const lint = (data) => {
     });
   });
   if (!data.scenes.some((s) => s.ending)) note('全体', 'エンディング(END-)の場面が無い');
+  // 遺された影(r1126-115 追記34): 亡くなっているのが見つかる行(〔遺体〕・(演出:倒れた影))には〔死:〕の印を付ける。
+  //   付け忘れると図鑑に載らないので、ここで知らせる(同じ場面で同じ人の2行目からの影は、1行目に付いていればよい)
+  data.scenes.forEach((s) => {
+    const marked = new Set();
+    s.rows.forEach((r) => {
+      if (r.t !== 'band') return;
+      if (r.death) marked.add(r.body || r.death.w || r.death.n);
+      const dead = r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? 'fallen' : '');
+      if (!dead || r.death || marked.has(dead) || (dead === 'fallen' && marked.size) || (/^(lead|partner)$/.test(dead) && [...marked].some((m) => /^(lead|partner|atsu|sorashido)$/.test(m)))) return;
+      if (['atsu', 'sorashido'].includes(dead) && (marked.has('lead') || marked.has('partner'))) return;
+      note(r.id, '亡くなっているのが見つかる行に〔死:人｜場所｜様子〕が無い(遺された影に載らない)');
+      marked.add(dead);
+    });
+  });
 };
 
 const render = (data) => {
   const json = JSON.stringify(data, null, 0).replace(/\},\{"id"/g, '},\n{"id"');
   return `// ===== クリスマスのミステリーノベルの台本データ(生成物・手で直さない) =====
 // 直すのは台本 ${data.src}。作り直し: node tools/novel/xmas-novel-build.js(書き方は docs/progress/xmas-novel/FORMAT.md)
-// 形: { v, src, chapters:[{id,no,label,title}], scenes:[{id,chapter,title,cond,bgm,bg,next,ending?,rows:[行]}] }。行の t は line/band/clue/panel/flag/q
+// 形: { v, src, chapters:[{id,no,label,title}], ruby?:[{b:字,r:読み}], scenes:[{id,chapter,title,cond,bgm,bg,next,ending?,rows:[行]}] }。行の t は line/band/clue/panel/flag/q
 const XMAS_NOVEL_SCRIPT = ${json};
 `;
+};
+
+const ARCS = path.join(ROOT, 'docs/progress/event-xmas-2026/arcs');
+const readArcs = () => (fs.existsSync(ARCS) ? fs.readdirSync(ARCS).filter((f) => /\.md$/.test(f) && f !== 'README.md').sort().map((f) => `\n\n${fs.readFileSync(path.join(ARCS, f), 'utf8')}`).join('') : '');
+
+// 編の台本の「選択肢を足す: A1b / ③…[bm_red=1](→RW-1 へ)」の行は、本編のその選択の行の末尾へ選択肢を足す(行の数は変わらない・続きの場所はずれない)
+const withArcs = (md) => {
+  let arcs = readArcs();
+  const adds = [];
+  arcs = arcs.replace(/^選択肢を足す\s*[:：]\s*([A-Z](?:[A-Z]{1,3})?\d+[a-z]*)\s*\/\s*(.+)$/gm, (_, q, opt) => { adds.push([q, opt.trim()]); return ''; });
+  // 「選択を足す: C1-1 / | A1z[end_G=1] | 選択 | | … |」… 選択の無い場面の最後へ、新しい選択の行を1行足す(場面の途中には入れない・続きの場所はずれない)
+  const rows = [];
+  arcs = arcs.replace(/^選択を足す\s*[:：]\s*((?:C\d+|[A-Z]{2,}\d*)-[0-9A-Za-z]+)\s*\/\s*(\|.+\|)\s*$/gm, (_, sc, row) => { rows.push([sc, row.trim()]); return ''; });
+  // 「返しを足す: Q2a / | Q2a-ok[f_DET=1] | みゅあ | normal | 「…」(→C2-5 へ) |」… 本編の問いに、条件つきの返しを1行足す(r1126-115 追記19)。
+  //   返しは場面の行に数えないので、続きの場所はずれない。条件が合う時は、同じ組(ok・x1・near…)の条件の無い返しの代わりに出る
+  const reps = [];
+  arcs = arcs.replace(/^返しを足す\s*[:：]\s*([AQ]\d+[a-z]*)\s*\/\s*(\|.+\|)\s*$/gm, (_, q, row) => { reps.push([q, row.trim()]); return ''; });
+  reps.forEach(([q, row]) => {
+    const lines = md.split('\n');
+    const h = lines.findIndex((l) => new RegExp(`^\\| ${q}(?:\\[[^\\]]*\\])? \\| 選択 \\|`).test(l));
+    if (h < 0) { note(q, `返しを足す先の問いの行が無い(${row.slice(0, 24)}…)`); return; }
+    if (!row.startsWith(`| ${q}-`)) { note(q, `返しを足すの行の番号は「${q}-」で始める(${row.slice(0, 24)}…)`); return; }
+    let end = h;
+    while (end + 1 < lines.length && lines[end + 1].startsWith(`| ${q}-`)) end += 1;
+    lines.splice(end + 1, 0, row);
+    md = lines.join('\n');
+  });
+  rows.forEach(([sc, row]) => {
+    const lines = md.split('\n');
+    const h = lines.findIndex((l) => /^\|\s*\|\s*\*\*/.test(l) && l.includes(`**${sc} `));
+    if (h < 0) { note(sc, `選択を足す先の場面が無い(${row.slice(0, 20)}…)`); return; }
+    let end = h;
+    while (end + 1 < lines.length && /^\|/.test(lines[end + 1]) && !/^\|\s*\|\s*\*\*/.test(lines[end + 1])) end += 1;
+    lines.splice(end + 1, 0, row);
+    md = lines.join('\n');
+  });
+  adds.forEach(([q, opt]) => {
+    const re = new RegExp(`^(\\| ${q}(?:\\[[^\\]]*\\])? \\| 選択 \\|.*?)\\s*\\|\\s*$`, 'm');
+    if (!re.test(md)) { note(q, `選択肢を足す先の選択の行が無い(${opt.slice(0, 20)}…)`); return; }
+    md = md.replace(re, (_, body) => `${body} / ${opt} |`);
+  });
+  // 本番の台本は「# 旧案」から先を読まないので、その手前へ入れる
+  const cut = md.search(/^# 旧案/m);
+  return cut >= 0 ? `${md.slice(0, cut)}${arcs}\n\n${md.slice(cut)}` : md + arcs;
 };
 
 const main = () => {
@@ -546,6 +752,8 @@ const main = () => {
   const fromIdx = args.indexOf('--from');
   let src = fromIdx >= 0 ? path.resolve(args[fromIdx + 1]) : args.includes('--sample') ? SAMPLE : REAL;
   let md = fs.readFileSync(src, 'utf8');
+  // もしもの話・助手の視点の編(r1126-115)は、編ごとに別の台本 docs/progress/event-xmas-2026/arcs/*.md に書く(並行で書いてもぶつからない)。本番の台本のうしろへつなぐ
+  if (src === REAL) md = withArcs(md);
   let data = parseScript(md, path.relative(ROOT, src));
   if (src === REAL && !data.scenes.some((s) => /^C[1-9]/.test(s.id) || s.ending)) {
     console.log('本番の台本には、まだ第1章からの本文が無い → 仮の台本から作る');
@@ -553,6 +761,16 @@ const main = () => {
     data = parseScript(md, path.relative(ROOT, src));
   }
   lint(data);
+  { // 間と無音の札は1章3か所まで(多いと効かない・r1126-115 追記26 C1)
+    const per = {};
+    data.scenes.forEach((sc) => sc.rows.forEach((r) => { if (r.hush || r.wait || r.pace) (per[sc.chapter] = per[sc.chapter] || []).push(r.k); }));
+    Object.entries(per).forEach(([ch, ks]) => { if (ks.length > 3) note(ch, `間と無音の札が${ks.length}か所(1章3か所まで): ${ks.join(' ')}`); });
+  }
+  { // 結末の名前・種類の札が空だと「綴じた結末」の題が「」になる(r1126-115 追記32 のあと・社長「このエンドよくわかんなかった」)
+    // 見出しを「**END-◯◯ 種類「名前」**」か、エンディングの章の「### END-◯◯ 種類「名前」」で書く
+    const bare = data.scenes.filter((sc) => sc.ending && (!sc.ending.label || !sc.ending.name)).map((sc) => sc.ending.id);
+    if (bare.length) { console.log(`NG: 結末の名前か種類の札が空 ${bare.length} 件: ${bare.join(' ')}(見出しを「**END-◯◯ 種類「名前」**」に)`); process.exit(1); }
+  }
   const out = render(data);
   const rows = data.scenes.reduce((n, s) => n + s.rows.length, 0);
   const qs = data.scenes.reduce((n, s) => n + s.rows.filter((r) => r.t === 'q').length, 0);

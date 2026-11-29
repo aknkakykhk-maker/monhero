@@ -15,8 +15,8 @@
 | --- | --- | ---: | --- | --- | --- |
 | 全身絵 | なし | 0 | | | |
 | 立ち絵 | なし | 0 | | | |
-| バスト絵 | `monster-hero/images/assistant/dra_<表情>.PNG` | 8 | 2026-09-17 #1468(8枚) | `tools/art-sources/assistants/dra/normal/bust/dra-expressions-sheet.png` | 8表情のシートから切り出し(`tools/image/split-expression-sheet.js`) |
-| 顔アイコン | `monster-hero/images/assistant/face/dra_<表情>.PNG` | 8 | 2026-09-17 #1468(8枚) | `monster-hero/images/assistant/dra_*.PNG` | `tools/make-assistant-faces.js`(バスト絵から) |
+| バスト絵 | `monster-hero/images/assistant/dra_angry.webp<表情>.webp` | 8 | 2026-09-17 #1468(8枚) | `tools/art-sources/assistants/dra/normal/bust/dra-expressions-sheet.png` | 8表情のシートから切り出し(`tools/image/split-expression-sheet.js`) |
+| 顔アイコン | `monster-hero/images/assistant/face/dra_<表情>.PNG` | 8 | 2026-09-17 #1468(8枚) | `monster-hero/images/assistant/dra_*.webp` | `tools/make-assistant-faces.js`(バスト絵から) |
 
 ## 服「クリスマス」(santa)
 
@@ -24,8 +24,8 @@
 | --- | --- | ---: | --- | --- | --- |
 | 全身絵 | なし | 0 | | | |
 | 立ち絵 | なし | 0 | | | |
-| バスト絵 | `monster-hero/images/assistant/santa/dra_<表情>.PNG` | 9 | 2026-11-25 35b9d5abf(9枚・うち寝顔1) | `tools/art-sources/assistants/dra/santa/received/dra_santa_*.png` | 元絵(1254×1254 の顔だけの絵)の外の薄いもやを縁を残して消し、ふだんのドラの絵と同じ 384×384 に縮めた。顔アイコンは normal の絵の範囲で倍率をそろえて 256×256 に切った(9枚とも同じ切り方。2026-11-25 クリスマス作業場の処理・全身画は無い) |
-| 顔アイコン | `monster-hero/images/assistant/santa/face/dra_<表情>.PNG` | 9 | 2026-11-25 8c31068a2(1枚) / 2026-11-25 35b9d5abf(8枚・うち寝顔1) | `tools/art-sources/assistants/dra/santa/received/dra_santa_*.png` | 元絵(1254×1254 の顔だけの絵)の外の薄いもやを縁を残して消し、ふだんのドラの絵と同じ 384×384 に縮めた。顔アイコンは normal の絵の範囲で倍率をそろえて 256×256 に切った(9枚とも同じ切り方。2026-11-25 クリスマス作業場の処理・全身画は無い) |
+| バスト絵 | `monster-hero/images/assistant/santa/dra_angry.webp<表情>.webp` | 9 | 2026-11-28 0019ce41(9枚・うち寝顔1) | `tools/art-sources/assistants/dra/santa/received/dra_santa_*.png` | 2026-11-28 r1126-095 から `tools/assistant/life-dra-santa-art.py`: 半身は原本の大きさのまま(1254×1254・WebP 画質90)、顔アイコンは前と同じ枠(原本の上で 134,127・一辺1021)で 256×256。前: 元絵(1254×1254 の顔だけの絵)の外の薄いもやを縁を残して消し、ふだんのドラの絵と同じ 384×384 に縮めた。顔アイコンは normal の絵の範囲で倍率をそろえて 256×256 に切った(9枚とも同じ切り方。2026-11-25 クリスマス作業場の処理・全身画は無い) |
+| 顔アイコン | `monster-hero/images/assistant/santa/face/dra_<表情>.PNG` | 9 | 2026-11-28 0019ce41(9枚・うち寝顔1) | `tools/art-sources/assistants/dra/santa/received/dra_santa_*.png` | 2026-11-28 r1126-095 から `tools/assistant/life-dra-santa-art.py`: 半身は原本の大きさのまま(1254×1254・WebP 画質90)、顔アイコンは前と同じ枠(原本の上で 134,127・一辺1021)で 256×256。前: 元絵(1254×1254 の顔だけの絵)の外の薄いもやを縁を残して消し、ふだんのドラの絵と同じ 384×384 に縮めた。顔アイコンは normal の絵の範囲で倍率をそろえて 256×256 に切った(9枚とも同じ切り方。2026-11-25 クリスマス作業場の処理・全身画は無い) |
 
 ## 旧版(正本ではない・保管庫)
 

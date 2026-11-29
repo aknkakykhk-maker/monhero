@@ -7,6 +7,7 @@
 // 保存(mh_xmas_novel_v1)の形は xmasNovelNormalize を見る。
 
 const XMAS_NOVEL_STORAGE_KEY = 'mh_xmas_novel_v1';
+const XMAS_NOVEL_READ_MAX = 15000; // 保存する読んだ行の数の上限(台本の行の数の4倍ほど)
 
 // 届いたゲームの名前(社長 2026-11-26)。シリーズ名・副題は、次のお話でここだけ差し替えて使い回す
 const XMAS_NOVEL_GAME = Object.freeze({ series: 'モンヒロ事件簿', title: '呪いのセーブデータ', sub: '十三番目の鐘' });
@@ -37,18 +38,62 @@ const XMAS_NOVEL_CAST = Object.freeze([
 ]);
 // 話し手だけの人(パネルには出ない)
 const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
-  { id: 'watson', name: 'ワトソンくん', kind: 'laptop' },
+  // ワトソンくん(ノートパソコン)。表情差分6枚(r1126-115 追記11①・原本 tools/art-sources/promo/xmas-2026/received/watson/ を加工せず写した物)。
+  //   全枚で本体の角度・大きさ・位置が同じなので、表情を替えても絵は動かない。表情の指定が無い・知らない表情は normal
+  { id: 'watson', name: 'ワトソンくん', kind: 'laptop', faceArt: Object.freeze({
+    normal: 'images/story-guests/watson_normal.png', // ふつう(表情の指定が無い通常の会話)
+    recording: 'images/story-guests/watson_recording.png', // 記録中(時刻や出来事を記録する)
+    alert: 'images/story-guests/watson_alert.png', // 驚き・警告
+    thinking: 'images/story-guests/watson_thinking.png', // 考え中(記録の照合や推理)
+    idea: 'images/story-guests/watson_idea.png', // ひらめき
+    glitch: 'images/story-guests/watson_glitch.png', // 乱れ(画面の異常・ノイズの場面)
+  }) },
+  // 灰谷 … もしもの話「仮面のワルツ」の大人の客(絵なし)。影の立ち絵と名札で出す(名前だけの話し手だと文字の窓しか出なかった・r1126-115 追記7④)
+  { id: 'haitani', name: '灰谷', kind: 'shadow', tone: '#4a4038' },
+  // 白衣の影 … おまけ「かぞえかぞえ装置」の博士。モンサクのイッサ博士の絵を真っ黒の影(sil)にして出し、名前は伏せる(r1126-115 追記26)
+  { id: 'issa', name: '白衣の影', kind: 'monster', art: 'images/success/issa-hakase.png', sil: true },
 ]);
 const xmasNovelCastOf = (id) => XMAS_NOVEL_CAST.find((c) => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find((c) => c.id === id) || null;
 
 // ---- 条件 ----
 //  条件のデータ: { any: [ { all: [ { k:'f_kuroba', op:'=', v:1 }, ... ] }, ... ] }(または のどれか・かつ の全部)。null は「いつでも」
 //  k は f_* のフラグ、score(いまの読み進めで一発目で当てた数)、clues(手がかりの数)
+// ---- 特別なしおり(r1126-115) ----
+//  エンドを集めると手に入り、もしもの話の選択肢が開く。持っているかは見たエンド(mh_xmas_novel_v1 の endings)から毎回数える。
+//  保存のキーも形も増やさない(⑦)。need: all … 全部見た / some … of のうち n 個 / marks … ほかのしおりを全部持っている
+const XMAS_NOVEL_BOOKMARK_ACCUSE = ['END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-M6', 'END-M7', 'END-M8', 'END-M9', 'END-K1'];
+const XMAS_NOVEL_BOOKMARKS = Object.freeze([
+  { id: 'red', name: '紅のしおり', color: '紅い', tone: '#9b1c28', need: { all: ['END-G'], some: { of: XMAS_NOVEL_BOOKMARK_ACCUSE, n: 5 } } },
+  { id: 'ash', name: '灰のしおり', color: '灰色の', tone: '#8a8580', need: { all: ['END-G', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8'] } },
+  { id: 'green', name: '緑のしおり', color: '緑の', tone: '#3f7a52', need: { all: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'] } },
+  { id: 'silver', name: '銀のしおり', color: '銀色の', tone: '#c8ccd4', need: { all: ['END-G', 'END-G2', 'END-L1', 'END-L2'] } },
+  { id: 'white', name: '白紙のしおり', color: '白い', tone: '#eeeae0', need: { marks: ['red', 'ash', 'green', 'silver'] } },
+]);
+const xmasNovelBookmarkMet = (b, list, owned) => {
+  const n = b.need || {};
+  if (Array.isArray(n.all) && !n.all.every((e) => list.includes(e))) return false;
+  if (n.some && n.some.of.filter((e) => list.includes(e)).length < n.some.n) return false;
+  if (Array.isArray(n.marks) && !n.marks.every((m) => owned.includes(m))) return false;
+  return true;
+};
+// 持っているしおりの id の並び(XMAS_NOVEL_BOOKMARKS の順)
+const xmasNovelBookmarks = (endings) => {
+  const list = Array.isArray(endings) ? endings : [];
+  const owned = [];
+  XMAS_NOVEL_BOOKMARKS.forEach((b) => { if (xmasNovelBookmarkMet(b, list, owned)) owned.push(b.id); });
+  return owned;
+};
+const xmasNovelBookmarkOf = (id) => XMAS_NOVEL_BOOKMARKS.find((b) => b.id === id) || null;
+
 const xmasNovelValueOf = (k, ctx) => {
   if (k === 'score') return Number(ctx.score) || 0;
   if (k === 'clues') return Array.isArray(ctx.clues) ? ctx.clues.length : 0;
   // end_G … そのエンディングを見たことがあれば 1(エンドヒストリー。おまけの選択肢・r1126-062)
   if (/^end_[A-Z]+\d*$/.test(k)) return Array.isArray(ctx.endings) && ctx.endings.includes(`END-${k.slice(4)}`) ? 1 : 0;
+  // bm_red … その特別なしおりを持っていれば 1(見たエンドから毎回数える。保存は増やさない・r1126-115)
+  if (/^bm_[a-z]+$/.test(k)) return xmasNovelBookmarks(ctx.endings).includes(k.slice(3)) ? 1 : 0;
+  // rd_RW_5a … その場面(RW-5a)を一度でも読んでいれば 1(読んだ印 read「場面ID:行ID」から。別の編の途中まで読んだ、の条件・r1126-115)
+  if (/^rd_[A-Za-z0-9_]+$/.test(k)) { const sc = `${k.slice(3).replace(/_/g, '-')}:`; return Array.isArray(ctx.read) && ctx.read.some((m) => typeof m === 'string' && m.startsWith(sc)) ? 1 : 0; }
   const v = ctx.flags ? ctx.flags[k] : undefined;
   return Number.isFinite(v) ? v : 0;
 };
@@ -75,7 +120,8 @@ const xmasNovelScenes = (script) => (script && Array.isArray(script.scenes) ? sc
 const xmasNovelSceneById = (script, id) => xmasNovelScenes(script).find((s) => s.id === id) || null;
 const xmasNovelIsEnding = (scene) => !!(scene && scene.ending);
 // 場面IDの「仲間」: C3-1a と C3-1b は C3-1 の仲間(同じ所で分かれる場面)
-const xmasNovelSceneBase = (id) => String(id || '').replace(/^(C\d+-\d+)[a-z]$/, '$1');
+// C11-N と C11-Nm(主役の探偵の版・r1126-115 追記19 の M7)も仲間。大文字の場面IDの後ろの小文字1字
+const xmasNovelSceneBase = (id) => String(id || '').replace(/^(C\d+-(?:\d+|[A-Z]+\d*))[a-z]$/, '$1');
 
 // ---- 一発目の成績 ----
 //  問いのまとまり(group)ごとに、まとまりの問いが全部「一発目で当てた」なら1。最後の問いは1段目と2段目で1つ(group 'final')
@@ -96,17 +142,46 @@ const xmasNovelScoreOf = (script, ans) => {
   const a = ans && typeof ans === 'object' ? ans : {};
   return xmasNovelScoreGroups(script).filter((g) => g.qs.every((q) => a[q] && a[q].f === true)).length;
 };
-const xmasNovelCtx = (script, cur, endings) => ({ flags: (cur && cur.flags) || {}, clues: (cur && cur.clues) || [], score: xmasNovelScoreOf(script, cur && cur.ans), endings: Array.isArray(endings) ? endings : [] });
+const xmasNovelCtx = (script, cur, endings, read) => ({ read: Array.isArray(read) ? read : [], flags: (cur && cur.flags) || {}, clues: (cur && cur.clues) || [], score: xmasNovelScoreOf(script, cur && cur.ans), endings: Array.isArray(endings) ? endings : [] });
 
 // 場面へ入る: id の場面の条件が合わなければ、同じ仲間(C3-1a→C3-1b)で条件の合う場面へ。どれも合わなければ null
 const xmasNovelResolveScene = (script, id, ctx) => {
   const scenes = xmasNovelScenes(script);
   const first = scenes.find((s) => s.id === id);
+  // 行き先でだけ入る場面(C11-N など)に、主役の探偵の版(C11-Nm・条件 f_DET=1)があれば、そちらへ(r1126-115 M7)
+  if (first && first.jumpOnly) {
+    const det = scenes.find((s) => s.id !== id && xmasNovelSceneBase(s.id) === xmasNovelSceneBase(id) && xmasNovelCondUses(s.cond, 'f_DET') && xmasNovelCondOk(s.cond, ctx));
+    if (det) return det;
+  }
   if (first && (first.jumpOnly || xmasNovelCondOk(first.cond, ctx))) return first; // 行き先でだけ入る場面は、名指しされたら入る
   const base = xmasNovelSceneBase(id);
   // 名指しされた場面に、分かれた仲間(C3-1a と C3-1b)が無ければ、条件に関係なく入る(問いの行き先 END-B など)
   if (first && !scenes.some((s) => s.id !== id && xmasNovelSceneBase(s.id) === base)) return first;
-  return scenes.find((s) => xmasNovelSceneBase(s.id) === base && s.id !== id && xmasNovelCondOk(s.cond, ctx)) || null;
+  const sib = scenes.find((s) => xmasNovelSceneBase(s.id) === base && s.id !== id && xmasNovelCondOk(s.cond, ctx));
+  if (sib) return sib;
+  // 主役の探偵(f_DET)の版がまだ無い場面は、本編の場面へ(書きかけの編で道が切れない・r1126-115 追記19)
+  if (first && xmasNovelDetFallback(first, ctx)) return first;
+  return null;
+};
+// ---- 主役の探偵(r1126-115 追記19) ----
+//  f_DET … その周の推理を引っ張る助手。0(無い) = あつ/ソラシド(A1 の派)・1 = みゅあ・2 = きき・3 = えるびん。
+//  進み具合の flags に入るだけ(保存の形は変えない・xmasNovelNormalizeCur の /^f_\w+$/ で残る)。第1章 A1 でも、途中の選択でも書ける。
+//  本編の場面に「条件: f_DET=0」を付け、同じ場面ID + 小文字1字の仲間(C8-1m など)に「条件: f_DET=1」を付けると、その助手の版へ入る。
+//  問いの返しは `Q2a-ok[f_DET=1]` のように条件を付けると、条件が合う時はその返しだけに替わる(合わない時は条件の無い返し)
+const XMAS_NOVEL_DETECTIVES = Object.freeze([
+  { v: 1, w: 'myua', name: 'みゅあ', letter: 'm' },
+  { v: 2, w: 'kiki', name: 'きき', letter: 'k' },
+  { v: 3, w: 'erubin', name: 'えるびん', letter: 'e' },
+]);
+const xmasNovelDetectiveOf = (cur) => {
+  const v = cur && cur.flags && Number.isFinite(cur.flags.f_DET) ? cur.flags.f_DET : 0;
+  return XMAS_NOVEL_DETECTIVES.find((d) => d.v === v) || null;
+};
+const xmasNovelCondUses = (cond, k) => !!(cond && Array.isArray(cond.any) && cond.any.some((g) => g && Array.isArray(g.all) && g.all.some((a) => a && a.k === k)));
+// 条件に f_DET があって外れた場面が、f_DET を 0 にすれば入れるなら true(その助手の版が無い時に本編へ戻す)
+const xmasNovelDetFallback = (scene, ctx) => {
+  if (!scene || !xmasNovelCondUses(scene.cond, 'f_DET') || !ctx || !ctx.flags || !ctx.flags.f_DET) return false;
+  return xmasNovelCondOk(scene.cond, { ...ctx, flags: { ...ctx.flags, f_DET: 0 } });
 };
 // 場面の次: 見出しの「次」→ それが無ければ台本の並びで次の、条件の合う場面(エンディングの場面へは並びでは入らない)。
 //   次: END(または最後の場面のあと)… 条件の合う最初のエンディングへ
@@ -131,6 +206,8 @@ const xmasNovelNextScene = (script, scene, ctx) => {
     if (s.jumpOnly) continue; // 問いの行き先でだけ入る場面(C7-A など)は、並びでは入らない
     if (xmasNovelSceneBase(s.id) === base && s.id !== scene.id) continue; // 自分の仲間(分かれた別の側)は飛ばす
     if (xmasNovelCondOk(s.cond, ctx)) return s;
+    // 主役の探偵の版(C8-1m など)は台本のうしろの編にあるので、並びの順ではなく、ここで仲間から引く(r1126-115 追記19)
+    if (xmasNovelCondUses(s.cond, 'f_DET')) { const v = xmasNovelResolveScene(script, s.id, ctx); if (v) return v; }
   }
   return toEnding();
 };
@@ -150,8 +227,9 @@ const xmasNovelFreshCur = (script) => {
   return { scene: first ? first.id : null, idx: 0, flags: {}, clues: [], ans: {}, panel: {} };
 };
 // 行き先(場面ID・行ID・END)へ飛ぶ。返り値は新しい cur(場所だけ変わる)
-const xmasNovelJump = (script, cur, to) => {
-  const ctx = xmasNovelCtx(script, cur);
+// seen … { endings, read }(省略可)。飛び先の場面の条件(end_G / bm_red / rd_*)に使う(保存は読むだけ・r1126-115。省略すると今までどおり)
+const xmasNovelJump = (script, cur, to, seen) => {
+  const ctx = xmasNovelCtx(script, cur, seen && seen.endings, seen && seen.read);
   if (to === 'END') {
     const s = xmasNovelNextScene(script, { id: '__', next: 'END' }, ctx);
     return s ? { ...cur, scene: s.id, idx: 0 } : cur;
@@ -206,13 +284,15 @@ const xmasNovelSetFlags = (flags, sets) => {
 };
 // いまの場所から、条件の合う次の行へ(idx が今の行を指していれば、その次から探す)。
 //   返り値 { cur, row, scene, ending, chapterChanged }。row=null で ending があれば、そのエンディングの終わり
-const xmasNovelSettle = (script, cur) => {
+//   seen … { endings, read }(省略可)。行・場面の条件の end_G / bm_red / rd_* に使う(保存は読むだけ・r1126-115。省略すると今までどおり「何も見ていない」)
+const xmasNovelSeenOf = (save) => ({ endings: (save && Array.isArray(save.endings)) ? save.endings : [], read: (save && Array.isArray(save.read)) ? save.read : [] });
+const xmasNovelSettle = (script, cur, seen) => {
   let c = cur;
   for (let guard = 0; guard < 4000; guard += 1) {
     const scene = xmasNovelSceneById(script, c.scene);
     if (!scene) return { cur: c, row: null, scene: null, ending: null };
     const rows = scene.rows || [];
-    const ctx = xmasNovelCtx(script, c);
+    const ctx = xmasNovelCtx(script, c, seen && seen.endings, seen && seen.read);
     let i = Math.max(0, Number(c.idx) || 0);
     while (i < rows.length && !xmasNovelCondOk(rows[i] && rows[i].c, ctx)) i += 1;
     if (i < rows.length) return { cur: { ...c, idx: i }, row: rows[i], scene, ending: null };
@@ -231,15 +311,22 @@ const xmasNovelSettle = (script, cur) => {
   return { cur: c, row: null, scene: null, ending: null };
 };
 // 1行すすめる(問いの行では使わない。問いは xmasNovelAnswer)
-const xmasNovelStep = (script, cur) => xmasNovelSettle(script, { ...cur, idx: (Number(cur.idx) || 0) + 1 });
+const xmasNovelStep = (script, cur, seen) => xmasNovelSettle(script, { ...cur, idx: (Number(cur.idx) || 0) + 1 }, seen);
 
 // ---- 問いに答える ----
 //  pick … 突きつけ: 手がかりの名前 / 人を選ぶ: 人のid / 行動: 選択肢の番号(0から)
 //  返り値 { cur, ok, replies:[行], then:'retry'|'next'|{to} }。replies を読ませたあと then のとおりに進める
-const xmasNovelPickReplies = (q, key) => (q.replies && Array.isArray(q.replies[key]) ? q.replies[key] : []);
+//  条件の付いた返し(`Q2a-ok[f_DET=1]`・主役の探偵の言い方)は、条件が合えばその返しだけに替わり、合わなければ条件の無い返しを使う(r1126-115 追記19)
+const xmasNovelPickReplies = (q, key, ctx) => {
+  const list = q.replies && Array.isArray(q.replies[key]) ? q.replies[key] : [];
+  if (!list.some((r) => r && r.c)) return list;
+  const alt = ctx ? list.filter((r) => r && r.c && xmasNovelCondOk(r.c, ctx)) : [];
+  return alt.length ? alt : list.filter((r) => !(r && r.c));
+};
 // endings … 見たエンディングの一覧(おまけの選択肢など end_G の条件に使う)
-const xmasNovelAnswer = (script, cur, q, pick, endings) => {
+const xmasNovelAnswer = (script, cur, q, pick, endings, read) => {
   if (!q || q.t !== 'q') return { cur, ok: false, replies: [], then: 'next' };
+  const rc = xmasNovelCtx(script, cur, endings, read); // 返しの条件(主役の探偵など)を見る
   const was = (cur.ans && cur.ans[q.id]) || null;
   const tries = (was ? was.t : 0) + 1;
   // やり直しのない推理(1回目・2回目の推理): 選んだら、その答えの行き先へ(返しは正解の -ok か、選んだ人の返しだけ)
@@ -250,18 +337,18 @@ const xmasNovelAnswer = (script, cur, q, pick, endings) => {
     const to = route[key] || route['*'] || null;
     const next = { ...cur, ans: { ...(cur.ans || {}), [q.id]: { t: tries, f: was ? was.f === true : ok, w: (was && was.w ? was.w : 0) + (ok ? 0 : 1), done: true, pick } } };
     if (q.kind === 'action') next.flags = { ...(cur.flags || {}), [`f_${q.id}`]: pick + 1 };
-    const replies = ok && xmasNovelPickReplies(q, 'ok').length ? xmasNovelPickReplies(q, 'ok') : xmasNovelPickReplies(q, q.kind === 'action' ? String(pick + 1) : String(pick));
+    const replies = ok && xmasNovelPickReplies(q, 'ok', rc).length ? xmasNovelPickReplies(q, 'ok', rc) : xmasNovelPickReplies(q, q.kind === 'action' ? String(pick + 1) : String(pick), rc);
     const rto = xmasNovelRepliesTo(replies);
     return { cur: next, ok, replies, then: rto ? { to: rto } : to ? { to } : 'next' };
   }
   if (q.kind === 'action') {
-    const ctx = xmasNovelCtx(script, cur, endings);
+    const ctx = xmasNovelCtx(script, cur, endings, read);
     const opts = xmasNovelOptionsOf(q, ctx);
     const opt = opts.find((o) => o.i === pick) || null;
     if (!opt) return { cur, ok: false, replies: [], then: 'retry' };
     // 選んだ番号は f_<問いID> にも残す(A1 の1つめ/2つめ = あつ派/ソラシド派の行 a / s)
     const next = { ...cur, flags: { ...xmasNovelSetFlags(cur.flags, opt.set), [`f_${q.id}`]: opt.i + 1 }, ans: { ...(cur.ans || {}), [q.id]: { t: tries, f: true, pick: opt.i } } };
-    const replies = xmasNovelPickReplies(q, String(opt.i + 1));
+    const replies = xmasNovelPickReplies(q, String(opt.i + 1), xmasNovelCtx(script, next, endings, read)); // 選んだ時に書いたフラグ(f_DET など)で返しを選ぶ
     const lastTo = xmasNovelRepliesTo(replies);
     return { cur: next, ok: true, replies, then: opt.to ? { to: opt.to } : lastTo ? { to: lastTo } : 'next' };
   }
@@ -274,16 +361,31 @@ const xmasNovelAnswer = (script, cur, q, pick, endings) => {
   const wrongs = (was && Number.isFinite(was.w) ? was.w : 0) + (ok ? 0 : 1);
   const next = { ...cur, flags, ans: { ...(cur.ans || {}), [q.id]: { t: tries, f: firstOk, w: wrongs, ...(done ? { done: true } : {}) } } };
   if (ok) {
-    const replies = xmasNovelPickReplies(q, 'ok').length ? xmasNovelPickReplies(q, 'ok') : xmasNovelPickReplies(q, String(pick));
+    const replies = xmasNovelPickReplies(q, 'ok', rc).length ? xmasNovelPickReplies(q, 'ok', rc) : xmasNovelPickReplies(q, String(pick), rc);
     const to = xmasNovelRepliesTo(replies);
     return { cur: next, ok: true, replies, then: to ? { to } : 'next' };
   }
+  // まちがえても進む問い(r1126-099 追記1・q.pass): 返し(近い手がかり / 1回目のまちがい)→ 話し手が正しい手がかりを突きつける帯 → 正解の返しで先へ。
+  //   一発目を外したことは ans の f(成績)に残る。ans の形 { t, f, w, done } は変えない
+  if (q.pass && q.kind === 'present') {
+    const okRows = xmasNovelPickReplies(q, 'ok', rc);
+    const why = Array.isArray(q.near) && q.near.includes(pick) && xmasNovelPickReplies(q, 'near', rc).length ? xmasNovelPickReplies(q, 'near', rc) : xmasNovelPickReplies(q, 'x1', rc);
+    const by = okRows[0] && okRows[0].w ? xmasNovelCastOf(okRows[0].w) : null;
+    const clue = answers[0] || '';
+    const band = clue ? [{ id: `${q.id}-pass`, t: 'band', x: `${by && by.name ? by.name : '探偵'}が、手がかり帳から【${clue}】を突きつけた` }] : [];
+    // 正解の返しの頭の「はい。」は、選んだ人への返事なので、仲間が自分で突きつけたときは外す
+    const okSelf = okRows.map((r, i) => (i === 0 && r && typeof r.x === 'string' && /^はい。\s*/.test(r.x) ? { ...r, x: r.x.replace(/^はい。\s*/, '') } : r));
+    const replies = [...why, ...band, ...okSelf];
+    const passed = { ...next, ans: { ...next.ans, [q.id]: { ...next.ans[q.id], done: true } } };
+    const to = xmasNovelRepliesTo(replies);
+    return { cur: passed, ok: false, replies, then: to ? { to } : 'next' };
+  }
   // まちがい: 人ごとの返し → 近い手がかりの返し → 回数の返し(3回目からは x3)
-  const personal = q.kind === 'person' ? xmasNovelPickReplies(q, String(pick)) : [];
-  const near = q.kind === 'present' && Array.isArray(q.near) && q.near.includes(pick) ? xmasNovelPickReplies(q, 'near') : [];
+  const personal = q.kind === 'person' ? xmasNovelPickReplies(q, String(pick), rc) : [];
+  const near = q.kind === 'present' && Array.isArray(q.near) && q.near.includes(pick) ? xmasNovelPickReplies(q, 'near', rc) : [];
   const n = Math.min(3, Math.max(1, wrongs));
   let counted = [];
-  for (let k = n; k >= 1 && !counted.length; k -= 1) counted = xmasNovelPickReplies(q, `x${k}`);
+  for (let k = n; k >= 1 && !counted.length; k -= 1) counted = xmasNovelPickReplies(q, `x${k}`, rc);
   const replies = personal.length ? personal : near.length ? near : counted;
   const to = xmasNovelRepliesTo(replies);
   return { cur: next, ok: false, replies, then: to ? { to } : 'retry' };
@@ -292,10 +394,69 @@ const xmasNovelRepliesTo = (replies) => {
   for (let i = (replies || []).length - 1; i >= 0; i -= 1) if (replies[i] && replies[i].to) return replies[i].to;
   return null;
 };
+// 行動の選択肢の行き先の先にあるエンディングのID(強制バッドの「見たエンド」の印・r1126-099 追記1)。場面を next でたどる。無ければ null
+const xmasNovelEndingAhead = (script, to) => {
+  let s = to ? xmasNovelSceneById(script, to) : null;
+  for (let k = 0; s && k < 12; k += 1) {
+    if (s.ending && s.ending.id) return s.ending.id;
+    if ((s.rows || []).some((r) => r && r.t === 'q')) return null; // 途中に分かれ道がある道は、エンドの直前ではない(r1126-102)
+    s = typeof s.next === 'string' ? xmasNovelSceneById(script, s.next) : null;
+  }
+  return null;
+};
+// 手がかり帳のうち、問いで突きつけられる物(q.narrow があれば、その候補だけ・r1126-099 追記1)。絞った結果に正解が無ければ全部
+const xmasNovelPresentable = (q, clues) => {
+  const list = Array.isArray(clues) ? clues : [];
+  if (!q || !Array.isArray(q.narrow) || !q.narrow.length) return list;
+  const picked = list.filter((c) => q.narrow.includes(c.n));
+  const ans = Array.isArray(q.answer) ? q.answer : [];
+  return picked.some((c) => ans.includes(c.n)) ? picked : list;
+};
 // 行動の選択肢のうち、いま出せる物(条件つきの選択肢: 「オルゴールを鳴らす」は f_lullaby=1 のときだけ)
 const xmasNovelOptionsOf = (q, ctx) => (Array.isArray(q && q.options) ? q.options : [])
   .map((o, i) => ({ ...o, i }))
   .filter((o) => xmasNovelCondOk(o.c, ctx));
+// ---- 読んだ先の印(r1126-115 追記26 A1)。保存は読むだけ(読んだ印 read「場面ID:行ID」から場面を引く・保存は増やさない) ----
+//  合流する場面(「次」・台本の並び・別の問いからも入る場面)が行き先の選択肢は、「先を読んだ」と「選んだ」がずれるので印を付けない
+const xmasNovelMergeCache = new WeakMap();
+const xmasNovelMergeScenes = (script) => {
+  if (!script || typeof script !== 'object') return new Set();
+  if (xmasNovelMergeCache.has(script)) return xmasNovelMergeCache.get(script);
+  const scenes = xmasNovelScenes(script);
+  const out = new Set(); const byQ = {};
+  const add = (id) => { if (id) { out.add(id); out.add(xmasNovelSceneBase(id)); } };
+  scenes.forEach((s, i) => {
+    if (s.next && s.next !== 'END') add(s.next);
+    else if (!s.next && !s.past && !xmasNovelIsEnding(s)) {
+      const base = xmasNovelSceneBase(s.id);
+      for (let j = i + 1; j < scenes.length; j += 1) {
+        const t = scenes[j];
+        if (xmasNovelIsEnding(t)) break;
+        if (t.jumpOnly || (xmasNovelSceneBase(t.id) === base && t.id !== s.id)) continue;
+        add(t.id);
+        if (!t.cond) break;
+      }
+    }
+    (s.rows || []).forEach((r) => { if (r && r.t === 'q') (r.options || []).forEach((o) => { if (o && o.to) (byQ[o.to] = byQ[o.to] || new Set()).add(String(r.id).replace(/\[.*$/, '')); }); });
+  });
+  Object.keys(byQ).forEach((to) => { if (byQ[to].size > 1) add(to); });
+  xmasNovelMergeCache.set(script, out);
+  return out;
+};
+// 読んだ場面の集まり(read の「場面ID:行ID」の場面ID)
+const xmasNovelReadScenes = (read) => new Set((Array.isArray(read) ? read : []).filter((k) => typeof k === 'string').map((k) => k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':'))));
+// 選択肢の行き先を読んだか: 'read' 読んだ / 'new' まだ / '' 印を付けない(行き先なし・行へ戻る・合流する場面)
+const xmasNovelOptionSeen = (script, cur, o, seen, readScenes) => {
+  if (!o || typeof o.to !== 'string' || !o.to || o.to === 'END') return '';
+  const jumped = xmasNovelJump(script, cur, o.to, seen);
+  if (!jumped || jumped === cur || jumped.idx !== 0) return '';
+  const sc = xmasNovelSceneById(script, jumped.scene);
+  if (!sc) return '';
+  const merge = xmasNovelMergeScenes(script);
+  if (merge.has(sc.id) || merge.has(xmasNovelSceneBase(sc.id))) return '';
+  const rs = readScenes || xmasNovelReadScenes(seen && seen.read);
+  return rs.has(sc.id) ? 'read' : 'new';
+};
 // いちばんあとに「人を選ぶ」推理で選んだ人(台詞の {犯人にした人})。選んでいなければ null
 const xmasNovelAccusedOf = (script, cur) => {
   let found = null;
@@ -356,8 +517,12 @@ const xmasNovelNormalize = (raw, script = null) => {
   return {
     v: 1,
     cur: xmasNovelNormalizeCur(r.cur, script),
-    read: strs(r.read, 6000),
-    endings: strs(r.endings, 50),
+    // 読んだ行。前は 6000 で古い物から切っていた。台本が 3800 行を超え、遺された影(r1126-115 追記34)が読んだ行で開くので、
+    //   台本が増えても古い死が閉じないよう広げる(切る数を増やすだけ。前の保存はそのまま読める)
+    read: strs(r.read, XMAS_NOVEL_READ_MAX),
+    // 見たエンディング。前は 50 個で切っていて、エンドが57個に増えて古い物から落ちていた(はじめて見た日時 endAt は全部残っている)。
+    //   上限を広げ、endAt にあって endings から落ちた物は戻す(毎回同じ結果になるだけで、何かを足し増す処理ではない)
+    endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
     first,
     snaps,
     endAt,
@@ -387,4 +552,116 @@ const XMAS_NOVEL_ENDING_KINDS = Object.freeze({
   forced: { label: '強制バッド', tone: '#b0303a' },
   accuse: { label: '名指しエンド', tone: '#a78bd8' },
   omake: { label: 'おまけ', tone: '#7fd6a8' },
+  unsolved: { label: '迷宮入り', tone: '#8fa3c8' }, // r1126-108: 黒いサンタが誰か分からないまま終わる
+  truebad: { label: '真相のその先', tone: '#8fd0e6' }, // r1126-108 第3弾: 真ルートの終章で選びまちがえる
+  ifroute: { label: 'もしも', tone: '#d9a7c7' }, // r1126-115: しおりで開く、別ジャンルのもしもの話
+  pov: { label: '視点の編', tone: '#b6c98f' }, // r1126-115: 真グッドのあとに開く、助手の視点の編
+  detective: { label: '助手の解決', tone: '#f0c4a0' }, // r1126-115 追記19: みゅあ・きき・えるびんが推理を引っ張って解いた道のエンド
 });
+
+// ---- 分岐の地図「聖夜の見取り図」の読み直し(r1126-102) ----
+//  保存は新しいキー mh_xmas_novel_route_v1 だけ(mh_xmas_novel_v1 は形も中身も変えない・⑦)。
+//  { v:1, at:{ "<問いID>|<派 0〜2>": その問いの行に止まった時の cur }, back: 読み直す前の cur | null, seeded: 0|1 }
+//  付与・補償・数を足す処理は無い(上書きと読み出しだけ)。seeded は「今の保存から機械で作る」を1回だけにする印
+const XMAS_NOVEL_ROUTE_KEY = 'mh_xmas_novel_route_v1';
+const xmasNovelRouteKeyOf = (qid, cur) => {
+  const side = cur && cur.flags && Number.isFinite(cur.flags.f_A1) ? Math.max(0, Math.min(2, Math.floor(cur.flags.f_A1))) : 0;
+  return `${qid}|${side}`;
+};
+const xmasNovelRowAt = (script, cur) => {
+  const scene = cur ? xmasNovelSceneById(script, cur.scene) : null;
+  const row = scene && Array.isArray(scene.rows) ? scene.rows[Number(cur.idx) || 0] : null;
+  return row || null;
+};
+// ---- 保存の形 v2(軽くした形・r1126-115 窓口の頼み) ----
+//  v1: at の分かれ道ごとに、続きの状態(手がかり帳の文・答えの記録)をまるごと持っていた。同じ手がかりの文が分かれ道の数だけ並び、分かれ道を足すたびに重くなった。
+//  v2: 手がかり(名前と文)と答えの記録を、保存全体の辞書 cl・an へ1回ずつ入れ、分かれ道ごとには番号の並び c・a だけを持つ。
+//      scene・idx・flags・panel・end は v1 と同じ名前のまま持つ(古い版のゲームが読んでも、場所とフラグには戻れる)。
+//  読むのは v1・v2 のどちらも(ここで v2 を v1 と同じ中身に戻してから正規化する)。書くのは v2 だけ。キーの名前・意味は変えない。
+//  形を変えるだけで、何かを足し増す処理は無い(何度読んでも書いても中身は同じ)ので、一度きりの印は要らない
+const xmasNovelRoutePack = (route) => {
+  const cl = []; const clIx = new Map(); const an = []; const anIx = new Map();
+  const ci = (c) => { const k = `${c.n}\u0000${c.d}`; if (!clIx.has(k)) { clIx.set(k, cl.length); cl.push([c.n, c.d]); } return clIx.get(k); };
+  const ai = (q, a) => { const k = JSON.stringify([q, a]); if (!anIx.has(k)) { anIx.set(k, an.length); an.push([q, a]); } return anIx.get(k); };
+  const one = (c) => {
+    if (!c) return null;
+    const { clues, ans, ...rest } = c;
+    return { ...rest, c: (clues || []).map(ci), a: Object.keys(ans || {}).map((q) => ai(q, ans[q])) };
+  };
+  const r = route && typeof route === 'object' ? route : {};
+  const at = {};
+  Object.keys(r.at || {}).forEach((k) => { at[k] = one(r.at[k]); });
+  return { v: 2, cl, an, at, back: one(r.back), seeded: r.seeded === 1 ? 1 : 0 };
+};
+// v2 の1か所を、v1 と同じ { scene, idx, flags, clues, ans, panel, end } に戻す(壊れた番号は捨てる。正規化は呼ぶ側で通す)
+const xmasNovelRouteUnpackCur = (p, cl, an) => {
+  if (!p || typeof p !== 'object' || (!Array.isArray(p.c) && !Array.isArray(p.a))) return p;
+  const { c, a, ...rest } = p;
+  const clues = (Array.isArray(c) ? c : []).map((i) => (Number.isInteger(i) ? cl[i] : null)).filter((x) => Array.isArray(x) && typeof x[0] === 'string').map((x) => ({ n: x[0], d: typeof x[1] === 'string' ? x[1] : '' }));
+  const ans = {};
+  (Array.isArray(a) ? a : []).forEach((i) => { const v = Number.isInteger(i) ? an[i] : null; if (Array.isArray(v) && typeof v[0] === 'string' && v[1] && typeof v[1] === 'object') ans[v[0]] = v[1]; });
+  return { ...rest, clues, ans };
+};
+const xmasNovelRouteNormalize = (raw, script = null) => {
+  let r = raw && typeof raw === 'object' ? raw : {};
+  if (r.v === 2) { // 軽くした形 → v1 と同じ中身へ
+    const cl = Array.isArray(r.cl) ? r.cl : []; const an = Array.isArray(r.an) ? r.an : [];
+    const at = {};
+    if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach((k) => { at[k] = xmasNovelRouteUnpackCur(r.at[k], cl, an); });
+    r = { at, back: xmasNovelRouteUnpackCur(r.back, cl, an), seeded: r.seeded };
+  }
+  const at = {};
+  if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach((k) => {
+    const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
+    if (!m) return;
+    const c = xmasNovelNormalizeCur(r.at[k], script);
+    if (!c) return;
+    if (script) { const row = xmasNovelRowAt(script, c); if (!row || row.t !== 'q' || row.id !== m[1]) return; } // 台本が変わって問いの行でなくなった物は捨てる
+    at[k] = c;
+  });
+  return { v: 1, at, back: xmasNovelNormalizeCur(r.back, script), seeded: r.seeded === 1 ? 1 : 0 };
+};
+// 問いの行に着いたときに、その時の状態を残す(同じ分かれ道は一番新しく通った時で上書き)
+const xmasNovelRouteRecord = (route, script, cur) => {
+  const row = xmasNovelRowAt(script, cur);
+  if (!route || !row || row.t !== 'q') return route;
+  const c = xmasNovelNormalizeCur(cur, script);
+  if (!c) return route;
+  return { ...route, at: { ...route.at, [xmasNovelRouteKeyOf(row.id, c)]: c } };
+};
+// 地図を入れる前に通った分かれ道を、今の保存(章の頭の状態 snaps・読んだ印 read・続き cur)から機械で作る(1回だけ)。
+//   章の頭から、安全な方・正解で、その章の中だけ進める。読んだ印のある問いの行だけを残す。やり直しのない推理(1回目・2回目)は残して止まる
+const xmasNovelRouteSeed = (script, save, route) => {
+  const base = route || xmasNovelRouteNormalize(null, script);
+  if (base.seeded === 1) return base;
+  const read = new Set((save && Array.isArray(save.read)) ? save.read : []);
+  let at = { ...base.at };
+  const keep = (cur, row) => { const k = xmasNovelRouteKeyOf(row.id, cur); if (!at[k] && read.has(row.k)) { const c = xmasNovelNormalizeCur(cur, script); if (c) at = { ...at, [k]: c }; } };
+  const snaps = save && save.snaps && typeof save.snaps === 'object' ? save.snaps : {};
+  // 派(A1 で選んだ方)は続きの場所から。読み終えて続きが空なら、章の頭の記録から(r1126-108: 第1章の A1 のあとの A1b まで作る)
+  const sideOf = (c) => (c && c.flags && Number.isFinite(c.flags.f_A1) && c.flags.f_A1 > 0 ? c.flags.f_A1 : 0);
+  const sideOfSave = sideOf(save && save.cur) || Object.keys(snaps).map((k) => sideOf(snaps[k])).find((v) => v > 0) || 0;
+  Object.keys(snaps).filter((k) => /^C\d+$/.test(k)).forEach((chId) => {
+    let st = xmasNovelSettle(script, snaps[chId]);
+    for (let guard = 0; st && st.row && guard < 3000; guard += 1) {
+      if (!st.scene || st.scene.chapter !== chId) break;
+      const r = st.row;
+      if (r.t !== 'q') { st = xmasNovelStep(script, xmasNovelApplyRow(st.cur, r)); continue; }
+      keep(st.cur, r);
+      if (r.once) break;
+      let pick = null;
+      if (r.kind === 'present') pick = (r.answer || [])[0];
+      else if (r.kind === 'action') {
+        const opts = xmasNovelOptionsOf(r, xmasNovelCtx(script, st.cur, (save && save.endings) || []));
+        if (r.id === 'A1') { const o = opts.find((x) => x.i === sideOfSave - 1); if (!o) break; pick = o.i; }
+        else { const safe = opts.find((o) => !(o.to && xmasNovelEndingAhead(script, o.to))); if (!safe) break; pick = safe.i; }
+      }
+      if (pick === null || pick === undefined) break;
+      const a = xmasNovelAnswer(script, st.cur, r, pick, (save && save.endings) || []);
+      let c = a.cur; (a.replies || []).forEach((x) => { c = xmasNovelApplyRow(c, x); });
+      st = a.then === 'next' ? xmasNovelStep(script, c) : a.then === 'retry' ? null : xmasNovelSettle(script, xmasNovelJump(script, c, a.then.to));
+    }
+  });
+  if (save && save.cur) { const row = xmasNovelRowAt(script, save.cur); if (row && row.t === 'q') keep(save.cur, row); }
+  return { ...base, at, seeded: 1 };
+};

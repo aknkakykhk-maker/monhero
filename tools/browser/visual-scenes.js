@@ -24,6 +24,7 @@ const openHomeFolds = (s, re) => s.page.evaluate((src) => {
   if (/のメニューを開く|詳しく/.test(src) && document.querySelector('[data-home-assistant-toggle="show"]') && typeof HOME_ASSISTANT_COMMENT_STORE !== 'undefined') { HOME_ASSISTANT_COMMENT_STORE.setOn(true); did = true; }
   return did;
 }, re.source).catch(() => false);
+const showHomeComment = async (s) => { const b = s.page.locator('button[aria-label$="のコメントを出す"]'); if (await b.count()) { await b.first().click({ force: true }).catch(() => {}); await s.wait(600); } };
 const tapAny = async (s, re) => {
   if (await openHomeFolds(s, re)) await s.wait(600);
   if (await s.tapLabel(re, 1500)) return true;
@@ -261,9 +262,10 @@ const SCENES = [
   // ---- HOME まわり ----
   { id: 'home', area: 'HOME', name: 'HOME', go: async () => true },
   { id: 'home-changelog', area: 'HOME', name: '更新履歴', go: via([/^更新履歴$/], { keepLast: true }) },
-  // HOME の助手は吹き出しを押すとメニュー(おしゃべりする・詳しく見る)が出る(r1119-050 窓-36)
-  { id: 'home-assistant-menu', area: 'HOME', name: '助手のメニュー(HOME)', go: via([/のメニューを開く$/]) },
-  { id: 'home-assistant-help', area: 'HOME', name: '助手の説明(HOME)', go: async (s) => (await tapAny(s, /のメニューを開く$/)) && (await tapAny(s, /詳しく見る/)) }, // メニューを開いた直後に幕を払うと閉じるので、続けて押す
+  // 2026-11-24 r1119-155 案A: メニューは無くなり、吹き出しを押すとすぐおしゃべり。この場面は吹き出しの角の「?」が見える HOME のまま撮る
+  // 新しい HOME(#7958)は助手のコメントを隠した形で始まることがあるので、出してから撮る
+  { id: 'home-assistant-menu', area: 'HOME', name: '助手の吹き出しと「?」(HOME)', go: async (s) => { await showHomeComment(s); return true; } },
+  { id: 'home-assistant-help', area: 'HOME', name: '助手の説明(HOME)', go: async (s) => { await showHomeComment(s); const q = s.page.locator('[data-bubble-help-q]'); if (await q.count()) { await q.first().click(); await s.wait(600); return true; } return (await tapAny(s, /のメニューを開く$/)) && (await tapAny(s, /詳しく見る/)); } }, // 撮り比べの相手(前の版)はメニューから開く
   { id: 'profile', area: 'HOME', name: 'プロフィール', go: via([/^プロフィールを開く$/]) },
   // イベント回想(社長の指摘の較正 president-eye: 回想の見出しの絵文字・お話の締めの「終わり」の中心)
   { id: 'replay-list', area: 'HOME', name: 'プロフィール → イベント回想(まとまりを開いた所)', go: (s) => openReplay(s, false) },
@@ -363,7 +365,9 @@ const SCENES = [
   { id: 'beat-result-close', area: 'モンヒロビート', name: '結果(ランクアップを閉じたあと)', group: 'beat-extra', go: async (s) => {
     const r = SCENES.find((x) => x.id === 'beat-result');
     if (!(await r.go(s))) return false;
-    await s.page.mouse.click(Math.round(s.viewport ? s.viewport.width / 2 : 195), 585).catch(() => {});
+    // 横(高さ390・320)では y=585 が画面の外で押せず、演出が閉じないまま撮っていた(2026-11-29 AT-2611E-005 は撮り方の誤り)。画面の中を押す
+    const vp = s.page.viewportSize() || { width: 390, height: 844 };
+    await s.page.mouse.click(Math.round(vp.width / 2), Math.round(Math.min(585, vp.height * 0.6))).catch(() => {});
     await s.page.evaluate(() => { const e = [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && /押すと閉じる/.test(x.textContent)); if (e) e.click(); });
     await s.page.waitForTimeout(1500);
     return true;

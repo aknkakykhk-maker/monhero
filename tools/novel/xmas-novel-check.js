@@ -37,7 +37,8 @@ const endingsAll = S.scenes.filter((s) => s.ending).map((s) => s.ending.id);
 const reached = new Map();
 let paths = 0; let stuck = 0;
 const visited = new Set();
-const MAX_PATHS = 4000;
+const endBranchSeen = new Set();
+const MAX_PATHS = 80000; // r1126-108 で分かれ道が増え、4000 では A1 の③(おまけ)までたどり着けなくなった。r1126-115 追記19 の途中で主役が変わる道(M2 ははじめから出る)で 20000 では過去編の END-I2 まで届かなくなった
 
 // 返しを読んだあと then のとおりに進める(画面の XmasNovelScreen と同じ手順)
 const afterAnswer = (res, q) => {
@@ -51,15 +52,15 @@ const clueNames = (cur) => (cur.clues || []).map((c) => c.n);
 
 const walk = (cur0, depth, log) => {
   if (paths >= MAX_PATHS) return;
-  let st = E.xmasNovelSettle(S, cur0);
+  let st = E.xmasNovelSettle(S, cur0, { endings: SEEN });
   for (let steps = 0; steps < 5000; steps += 1) {
     if (!st.row) {
       paths += 1;
       if (st.ending) {
         const e = st.ending.id; reached.set(e, (reached.get(e) || 0) + 1);
-        // パネル: バッドエンドの終わりは12人みんな暗い / 真グッド・ノーマルグッドは、きゅうこの「死んだと見せかけ」が外れている
+        // パネル: 全滅のバッドエンド(END-B)の終わりは12人みんな暗い(END-B2 は全滅しないバッド・r1126-115 追記32) / 真グッド・ノーマルグッドは、きゅうこの「死んだと見せかけ」が外れている
         const pn = st.cur.panel || {};
-        if (st.ending.kind === 'bad' && S.src.includes('SCRIPT') && Object.keys(pn).filter((k) => pn[k] === 'dead' || pn[k] === 'santa').length !== 12) fail(`${e}: 終わりのパネルが12人みんな暗くなっていない ${JSON.stringify(pn)}`);
+        if (st.ending.kind === 'bad' && e === 'END-B' && S.src.includes('SCRIPT') && Object.keys(pn).filter((k) => pn[k] === 'dead' || pn[k] === 'santa').length !== 12) fail(`${e}: 終わりのパネルが12人みんな暗くなっていない ${JSON.stringify(pn)}`);
         if ((e === 'END-G' || e === 'END-N') && pn.kyuko) fail(`${e}: きゅうこのパネルが戻っていない(${pn.kyuko})`);
         // あつルートなどの「選び直す」(次: 問いの行)は、選び直したあとも先へ進めるか、1回だけ見る
         if (st.scene.next && !S.scenes.some((x) => x.id === st.scene.next) && depth < 3) walk(E.xmasNovelJump(S, st.cur, st.scene.next), depth + 1, [...log, `${e}→${st.scene.next}`]);
@@ -68,7 +69,7 @@ const walk = (cur0, depth, log) => {
     }
     const row = st.row;
     visited.add(st.cur.scene);
-    if (row.t !== 'q') { st = E.xmasNovelStep(S, E.xmasNovelApplyRow(st.cur, row)); continue; }
+    if (row.t !== 'q') { st = E.xmasNovelStep(S, E.xmasNovelApplyRow(st.cur, row), { endings: SEEN }); continue; }
     // 問い: 分かれる
     const tries = [];
     if (row.kind === 'action') {
@@ -77,10 +78,28 @@ const walk = (cur0, depth, log) => {
       const gated = (row.options || []).filter((o) => JSON.stringify(o.c || '').includes('end_'));
       if (gated.length && E.xmasNovelOptionsOf(row, E.xmasNovelCtx(S, st.cur, [])).some((o) => gated.some((g) => g.x === o.x))) fail(`${row.id}: エンディングを見る前から、見たあとだけの選択肢が出ている`);
       if (!opts.length) { fail(`${row.id}: 出せる選択肢が1つも無い`); return; }
-      opts.forEach((o) => tries.push([o.i]));
+      // 強制バッド・偽りエンドなど、エンディングの章(END)の場面へ飛ぶ枝は、同じ選択・同じ派で一度たどれば十分(戻るだけ・r1126-108 で道が増えて上限を超えた)
+      opts.forEach((o) => {
+        const sc = o.to ? S.scenes.find((x) => x.id === o.to) : null;
+        if (sc && sc.chapter === 'END') { const key = `${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
+        // 主役の探偵が入れ替わる枝(f_DET を書く選択肢・r1126-115 追記19 の途中の分かれ道)も、同じ選択・同じ派で一度たどれば十分(その先は版の場面の1本道。3人分の枝で道が上限を超えるため)
+        if (JSON.stringify(o.set || '').includes('f_DET') && !/^A1$/.test(row.id)) { const key = `det|${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
+        // 遅れて効く危ない選択(f_late_*=1 を書く・2026-11-29 強制バッドの入口を散らす)も、同じ選択・同じ派で一度たどれば十分(数場面先で強制バッドへ入って戻るだけ)
+        if ((o.set || []).some((x) => /^f_late_/.test(x.k) && x.v === 1)) { const key = `late|${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
+        tries.push([o.i]);
+      });
     } else {
       const ans = row.answer || [];
-      if (row.kind === 'present') {
+      if (row.kind === 'present' && row.once) {
+        // やり直しのない突きつけ(1回目の推理の3段目・4段目・r1126-115 追記37): 正解と外れを1回ずつ。
+        //   正解の手がかりを拾い損ねた道では選べないので、外れの行き先(後半)だけをたどる(拾い損ねは台本どおりの道)
+        const have = clueNames(st.cur);
+        const okClue = ans.find((a) => have.includes(a));
+        const wrong = have.find((n) => !ans.includes(n));
+        if (okClue) tries.push([okClue]);
+        if (wrong) tries.push([wrong]);
+        if (!okClue && !wrong) { fail(`${row.id}: 手がかり帳が空で、突きつけられない`); return; }
+      } else if (row.kind === 'present') {
         const have = clueNames(st.cur);
         if (!ans.some((a) => have.includes(a))) { fail(`${row.id}: 正解の手がかり(${ans.join(' / ')})が、この問いまでに手がかり帳にたまっていない(道: ${log.slice(-4).join(' > ')})`); return; }
         const wrong = have.find((n) => !ans.includes(n));
@@ -118,27 +137,39 @@ const walk = (cur0, depth, log) => {
   fail(`行が多すぎて止まらない: ${st.cur.scene}`);
 };
 walk(E.xmasNovelFreshCur(S), 0, []);
-// 着けないエンディングは、台本の「次」の書き損じのことが多いので注意に出す(1つも着けなければ止める)
-const unreached = endingsAll.filter((e) => !reached.has(e));
-if (!reached.size) fail('どのエンディングにも着かない');
-unreached.forEach((e) => fail(`エンディング ${e} に着く道が無い(台本の「次」を確かめる)`));
 // 過去編(真グッドのあとに「章から」で読む章・r1126-046): はじめの場面から読むと、章の場面を全部通り、エンディングに着かずに終わるか
 S.chapters.filter((c) => c.past).forEach((c) => {
   const first = S.scenes.find((x) => x.chapter === c.id);
   if (!first) { fail(`${c.id}: 過去編の場面が無い`); return; }
-  let st = E.xmasNovelSettle(S, { ...E.xmasNovelFreshCur(S), scene: first.id, idx: 0 });
+  let st = E.xmasNovelSettle(S, { ...E.xmasNovelFreshCur(S), scene: first.id, idx: 0 }, { endings: SEEN });
   const seen = new Set();
   for (let n = 0; n < 2000 && st.row; n += 1) {
     seen.add(st.cur.scene); visited.add(st.cur.scene);
     if (st.scene && st.scene.chapter !== c.id) { fail(`${c.id}: 過去編から別の章(${st.scene.id})へ出てしまう`); break; }
-    if (st.row.t === 'q') { fail(`${c.id}: 過去編に選択がある(${st.row.id})`); break; }
-    st = E.xmasNovelStep(S, st.cur);
+    if (st.row.t === 'q') {
+      // もしもの道の入口(r1126-108 第4弾 A12i)だけは置いてよい: 行動の選択で、①が今までの道・②から先が全部【もしも】(金の文字)
+      const row = st.row;
+      const opts = row.kind === 'action' ? (row.options || []) : [];
+      if (!opts.length || opts[0].gold || !opts.slice(1).length || !opts.slice(1).every((o) => o.gold)) { fail(`${c.id}: 過去編に選択がある(${row.id})`); break; }
+      opts.slice(1).forEach((o, k) => {
+        const a = afterAnswer(E.xmasNovelAnswer(S, st.cur, row, k + 1, SEEN), row);
+        walk(a.jumped ? a.cur : { ...a.cur, idx: a.cur.idx + 1 }, 0, [`${row.id}=${k + 1}`]);
+      });
+      const a0 = afterAnswer(E.xmasNovelAnswer(S, st.cur, row, 0, SEEN), row);
+      st = a0.jumped ? E.xmasNovelSettle(S, a0.cur, { endings: SEEN }) : E.xmasNovelStep(S, a0.cur, { endings: SEEN });
+      continue;
+    }
+    st = E.xmasNovelStep(S, st.cur, { endings: SEEN });
   }
   if (st.ending) fail(`${c.id}: 過去編のあとにエンディング(${st.ending.id})へ進んでしまう`);
   const miss = S.scenes.filter((x) => x.chapter === c.id && !seen.has(x.id)).map((x) => x.id);
   if (miss.length) fail(`${c.id}: 過去編で通らない場面 ${miss.join(' ')}`);
   if (S.scenes.some((x) => x.chapter === c.id && !x.jumpOnly)) fail(`${c.id}: 過去編の場面が並びで入れる形になっている(本編から迷いこむ)`);
 });
+// 着けないエンディングは、台本の「次」の書き損じのことが多いので注意に出す(1つも着けなければ止める)。過去編の中のもしもの道(A12i)も数えるので、過去編のあとで
+const unreached = endingsAll.filter((e) => !reached.has(e));
+if (!reached.size) fail('どのエンディングにも着かない');
+unreached.forEach((e) => fail(`エンディング ${e} に着く道が無い(台本の「次」を確かめる)`));
 // どの道でも通らない場面(台本の「次」の書き損じのことが多い)。台本係へ知らせる注意で、止めない
 const unvisited = S.scenes.filter((s) => !visited.has(s.id) && !(s.rows || []).every((r) => r.t === 'flag')).map((s) => s.id);
 
@@ -161,6 +192,15 @@ let eh = E.xmasNovelNormalize({ endAt: { 'END-G': 'x', 'END-B': '2026-12-01T00:0
 if (eh.endAt['END-G'] || !eh.endAt['END-B'] || eh.endAt.bad) fail('正規化: エンドヒストリーの日時が直らない');
 eh = E.xmasNovelRecordEnding(eh, 'END-B', '2026-12-09T00:00:00Z');
 if (eh.endAt['END-B'] !== '2026-12-01T00:00:00Z' || eh.endings.length !== 1) fail('エンドヒストリー: 2回目に見た日時で上書きした');
+// 見たエンディングが 50 個で切れていた(エンドが57個に増えた)。上限で落とさない・はじめて見た日時が残っている物は戻す
+{
+  const ids = Array.from({ length: 70 }, (_, i) => `END-Z${i + 1}`);
+  const big = E.xmasNovelNormalize({ endings: ids }, null);
+  if (big.endings.length !== 70) fail(`正規化: 見たエンディングが ${big.endings.length} 個に切れた(70 個のはず)`);
+  const cut = E.xmasNovelNormalize({ endings: ids.slice(20), endAt: Object.fromEntries(ids.map((e) => [e, '2026-12-01T00:00:00Z'])) }, null);
+  if (cut.endings.length !== 70) fail(`正規化: 日時の残っている見たエンディングが戻らない(${cut.endings.length} 個)`);
+  if (E.xmasNovelNormalize(cut, null).endings.length !== 70) fail('正規化: 2回通すと数が変わる');
+}
 // 遊べる期間(11/28 10:00〜12/31 3:59・r1126-063)
 const at = (iso) => E.xmasNovelPlayableAt(Date.parse(iso));
 if (at('2026-11-28T09:59:00+09:00') || !at('2026-11-28T10:00:00+09:00') || !at('2026-12-31T03:59:00+09:00') || at('2026-12-31T04:00:00+09:00')) fail('遊べる期間の境目がちがう');
@@ -176,7 +216,12 @@ const screen = fs.readFileSync(P('79-screen-xmas-novel.jsx'), 'utf8');
 if (!SAMPLE_MODE) {
   const FR = ['close', 'normal', 'far'];
   S.scenes.forEach((sc) => { if (sc.frame && !FR.includes(sc.frame)) fail(`${sc.id}: 立ち絵の見せ方の印がおかしい(${sc.frame})`); (sc.rows || []).forEach((r) => { if (r.f && !FR.includes(r.f)) fail(`${r.id}: 立ち絵の見せ方の印がおかしい(${r.f})`); }); });
-  if (!S.scenes.some((sc) => sc.frame === 'close') || !S.scenes.some((sc) => sc.frame === 'far')) fail('立ち絵の見せ方: 寄り・引きの場面が1つも無い(台本の〔立ち:寄り〕〔立ち:引き〕が読めていない)');
+  // 寄り・引きは台詞の行に付ける(場面まるごとの印はやめた・r1126-115 追記15)
+  const hasF = (f) => S.scenes.some((sc) => sc.frame === f || (sc.rows || []).some((r) => r.f === f));
+  if (!hasF('close') || !hasF('far')) fail('立ち絵の見せ方: 寄り・引きの行が1つも無い(台本の〔立ち:寄り〕〔立ち:引き〕が読めていない)');
+  // 当て方の決まり(CRAFT.md 9: 場面まるごとの印なし・寄りは場面で2行まで・引きは1行まで・寄りと引きを隣りあわせない・暗い場面で明るい差分なし)
+  try { execFileSync(process.execPath, [path.join(__dirname, 'xmas-novel-stand-list.js'), '--strict'], { stdio: 'pipe' }); }
+  catch (e) { fail(`立ち絵の当て方が決まりに合わない(node tools/novel/xmas-novel-stand-list.js --write で issues.tsv を見る)\n${String(e.stdout || '').trim().split('\n').slice(-1)[0]}`); }
   const cut = (a, b) => { const i = screen.indexOf(a); return i < 0 ? '' : screen.slice(i, screen.indexOf(b, i)); };
   const src = `${cut('const XMAS_NOVEL_FRAMES', 'const useXmasNovelPlace')}\nthis.F = { XMAS_NOVEL_MARKS, xmasNovelPlaceFig, xmasNovelFrameOf };`;
   const fx = vm.createContext({});

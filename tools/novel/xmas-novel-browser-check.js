@@ -42,6 +42,10 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      // ①〜④は「期間の外」で見る。実際の時計に頼ると、開幕(11/28 10:00)のあとに落ちた(2026-11-28)。時計を開幕前にずらす(Date だけ)
+      await page.addInitScript({ content: `(() => { const off = Date.parse('2026-11-27T13:05:00+09:00') - Date.now(); const RD = Date;
+        class D extends RD { constructor(...a) { if (a.length === 0) super(RD.now() + off); else super(...a); } static now() { return RD.now() + off; } }
+        D.parse = RD.parse; D.UTC = RD.UTC; window.Date = D; })();` });
       await page.addInitScript(() => {
         const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
         put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
@@ -82,6 +86,15 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       const tap = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (e) e.click(); return !!e; }, sel);
       const answerOf = (id) => page.evaluate((qid) => { for (const s of window.__nvScript.scenes) for (const r of s.rows) if (r.id === qid) return r.answer || []; return []; }, id);
       const tried = new Set();
+      // 大事な選択は「押して選ぶ → 決定」(台帳 r1126-113)。押しただけでは窓が閉じず、決定で確かめる
+      const decide = async (kind) => {
+        await page.waitForTimeout(60);
+        const st2 = await page.evaluate(() => ({ open: !!document.querySelector('[data-xmas-novel-sheet]'), ready: !!document.querySelector('[data-xmas-novel-decide]:not([disabled])') }));
+        if (!st2.ready) return;
+        seen.decide = (seen.decide || 0) + 1;
+        if (!st2.open) seen.decideBroken = kind;
+        await tap('[data-xmas-novel-decide]');
+      };
       for (let i = 0; i < 400; i++) {
         const s = await look();
         if (i % 25 === 0) say(`${vp.label}: ${i}手目 ${s.scene} ${s.row}`);
@@ -95,15 +108,15 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
           const wrong = names.find((n) => !answer.includes(n));
           const pick = wrong && !tried.has(s.qid) ? wrong : names.find((n) => answer.includes(n));
           if (pick === wrong) { seen.wrong++; tried.add(s.qid); }
-          await tap(`[data-xmas-novel-present="${pick}"]`);
+          await tap(`[data-xmas-novel-present="${pick}"]`); await decide('present');
         } else if (s.sheet === 'person') {
           seen.person++;
           if (!shots.has('person')) { shots.add('person'); await shot('06-person'); }
-          await tap(`[data-xmas-novel-person="${(await answerOf(s.qid))[0]}"]`);
+          await tap(`[data-xmas-novel-person="${(await answerOf(s.qid))[0]}"]`); await decide('person');
         } else if (s.sheet === 'action') {
           seen.action++;
           if (!shots.has('action')) { shots.add('action'); await shot('04-action'); }
-          await tap('[data-xmas-novel-option]');
+          await tap('[data-xmas-novel-option]'); await decide('action');
         } else if (s.card) {
           if (s.card === 'chapter') { seen.chapter++; if (!shots.has('chapter')) { shots.add('chapter'); await shot('02-chapter'); } }
           await tap('[data-xmas-novel-card]');
@@ -119,6 +132,7 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
         await page.waitForTimeout(40);
       }
       check(`② ${vp.label}: 最後のエンディングまで通して読めた`, !!ending, ending || '着かなかった');
+      check(`② ${vp.label}: 突きつけ・人を選ぶは、押して選んでから「決定」で確かめる(r1126-113)`, (seen.decide || 0) >= seen.present + seen.person && !seen.decideBroken, `決定 ${seen.decide || 0} 回 / 突きつけ ${seen.present}・人 ${seen.person}`);
       check(`② ${vp.label}: 章の札・台詞・手がかり・行動の選択・突きつけ(まちがい1回)・人を選ぶ・外側からゲームの中への切り替え・赤いにじみ・倒れた影が出た`, seen.chapter > 0 && seen.line > 0 && seen.clue > 0 && seen.action > 0 && seen.present > 0 && seen.wrong > 0 && seen.person > 0 && seen.transit > 0 && seen.bleed > 0 && seen.fallen > 0, JSON.stringify(seen));
       await shot('07-ending');
 
@@ -129,13 +143,15 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       const keysAfter = await page.evaluate(() => Object.keys(localStorage).sort());
       // 裏で動くゲーム本体が書くキー(ノベルと関係ない)は数えない。クリスマス・ノベルの名前のキーだけ見る
       const added = keysAfter.filter((k) => !keysBefore.includes(k) && /^mh_.*(xmas|novel)/.test(k));
-      check(`③ ${vp.label}: 新しく書いたクリスマスのキーは mh_xmas_novel_v1 だけ`, added.every((k) => k === 'mh_xmas_novel_v1'), added.join(','));
+      check(`③ ${vp.label}: 新しく書いたクリスマスのキーは mh_xmas_novel_v1 と分岐の地図の mh_xmas_novel_route_v1(r1126-102)だけ`, added.every((k) => k === 'mh_xmas_novel_v1' || k === 'mh_xmas_novel_route_v1'), added.join(','));
       await page.locator('[data-xmas-novel-to-title]').click();
       await page.locator('[data-xmas-novel-endings]').click();
+      // 綴じた結末(r1126-115 追記23): 見た結末だけ頁が押せる。押すと調書の窓に名前と綴じた日時が出る(見ていない頁は押せない)
       const seenList = await page.locator('[data-xmas-novel-ending][data-seen]').count();
-      const atText = await page.locator('[data-xmas-novel-ending-at]').first().innerText().catch(() => '');
-      check(`③ ${vp.label}: エンドヒストリーに、見たものだけ名前と日時が出る(見ていないのは？？？)`, seenList === 1 && /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/.test(atText), `見た ${seenList} 日時 ${atText}`);
       await shot('08-ending-list');
+      await page.locator(`[data-xmas-novel-ending="${ending}"][data-seen]`).click();
+      const atText = await page.locator('[data-xmas-novel-ending-file] [data-xmas-novel-ending-at]').first().innerText().catch(() => '');
+      check(`③ ${vp.label}: 綴じた結末に、見たものだけ頁が押せて、押すと綴じた日時が出る`, seenList === 1 && /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}/.test(atText), `見た ${seenList} 日時 ${atText}`);
 
       // ③-2 エンディングの記録から見返す(カーテンコールまで)。幕が下りる/上がる演出が出て、保存は変わらない
       const before = await page.evaluate(() => localStorage.getItem('mh_xmas_novel_v1'));
@@ -152,6 +168,8 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       check(`③ ${vp.label}: 記録から見返すと、カーテンコールまで流れて幕が出る`, replayEnd === ending && curtainSeen > 0, `end=${replayEnd} 幕=${curtainSeen}`);
       check(`③ ${vp.label}: 見返しでは保存が変わらない`, before === after);
       await tap('[data-xmas-novel-to-endings]');
+      await page.waitForTimeout(300);
+      await tap('[data-xmas-novel-ending-back]'); // 綴じた結末の「‹ 戻る」(左上に固定)で起動画面へ
       await page.waitForTimeout(300);
 
       // ④

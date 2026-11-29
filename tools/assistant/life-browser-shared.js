@@ -88,15 +88,18 @@ const homeDockProblems = (page) => page.evaluate(() => {
     const f = R(box);
     if (!btn) { ng.push(`${k}: バッジの施設のボタンが無い`); continue; }
     const r = btn.r;
-    if (f.right < r.right - 34 || f.right > r.right + 10) ng.push(`${k}: バッジがボタンの右上にない(ボタンの右 ${Math.round(r.right)}・バッジの右 ${Math.round(f.right)})`);
+    // 2026-11-29: 下の段の丸いボタンは、顔を絵の横の空き(縦に重ねる)へ出す(data-assistant-life-home-faces-side)。右上の決まりは上の段の札だけ
+    const side = box.getAttribute('data-assistant-life-home-faces-side');
+    if (side) { if (f.left < r.left - 24 || f.right > r.right + 24) ng.push(`${k}: 横の顔がボタンの横から離れている`); if (f.top < r.top - 4 || f.top > r.top + r.height * 0.6) ng.push(`${k}: 横の顔がボタンの上の方にない`); }
+    else if (f.right < r.right - 34 || f.right > r.right + 10) ng.push(`${k}: バッジがボタンの右上にない(ボタンの右 ${Math.round(r.right)}・バッジの右 ${Math.round(f.right)})`);
     const cy = (f.top + f.bottom) / 2;
-    if (cy < r.top - 14 || cy > r.top + r.height * 0.6) ng.push(`${k}: バッジがボタンの上の方にない`);
+    if (!side && (cy < r.top - 14 || cy > r.top + r.height * 0.6)) ng.push(`${k}: バッジがボタンの上の方にない`);
     if (f.left < -10 || f.right > W + 10 || f.top < -10 || f.bottom > H + 1) ng.push(`${k}: バッジが画面の外`);
     for (const o of btns) { if (o.k === k) continue; const cx = (o.r.left + o.r.right) / 2, cyy = (o.r.top + o.r.bottom) / 2; if (cx > f.left && cx < f.right && cyy > f.top && cyy < f.bottom) ng.push(`${k}のバッジ×${o.k}のボタンの真ん中`); }
     // 2026-11-27 r1126-073(HOME の作り直し): 顔は並べず、赤い点1つ(data-assistant-life-home-dot)。点がバッジの中にあり、見える大きさか
     const dot = box.querySelector('[data-assistant-life-home-dot]');
     if (!dot) ng.push(`${k}: 赤い点が無い`);
-    else { const fr = R(dot); if (fr.left < f.left - 2 || fr.right > f.right + 2 || fr.top < f.top - 2 || fr.bottom > f.bottom + 2) ng.push(`${k}の点: バッジからはみ出す`); if (fr.width < 10 || fr.width > 24) ng.push(`${k}の点: 大きさがおかしい(${Math.round(fr.width)})`); }
+    else { const fr = R(dot); if (fr.left < f.left - 2 || fr.right > f.right + 2 || fr.top < f.top - 2 || fr.bottom > f.bottom + 2) ng.push(`${k}の点: バッジからはみ出す`); if (fr.width < 10 || fr.width > 70) ng.push(`${k}の点: 大きさがおかしい(${Math.round(fr.width)})`); }
   }
   const parts = [];
   const strip = document.querySelector('.mh-home-event-strip'); if (vis(strip)) parts.push({ c: '細バナー', r: R(strip) });
