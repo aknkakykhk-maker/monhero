@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fcc4349f8442d43c
+// source-sha256: d54a2bd83df00def
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -10313,7 +10313,7 @@ const Audio_ = (() => {
   const preloadSE = src => {
     if (enabled && src) loadBuffer(src).catch(() => {});
   };
-  const playSeFileOn = async (src, fg) => {
+  const playSeFileOn = async (src, fg, opts) => {
     if (!enabled || !src || backgroundSeQuiet && !fg) return null;
     await ensure();
     if (!Tone || !seBus) return null;
@@ -10326,6 +10326,12 @@ const Audio_ = (() => {
     if (!enabled || pageHidden) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
+      const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
+      if (trimDb) {
+        try {
+          player.volume.value = trimDb;
+        } catch (e) {}
+      }
       let done = false;
       const dispose = () => {
         if (done) return;
@@ -10356,7 +10362,7 @@ const Audio_ = (() => {
     }
   };
   const playSeFile = src => playSeFileOn(src, false);
-  const fgPlaySeFile = src => playSeFileOn(src, true);
+  const fgPlaySeFile = (src, opts) => playSeFileOn(src, true, opts);
   let returnHealTimer = null;
   const healAfterReturn = () => {
     if (returnHealTimer) clearTimeout(returnHealTimer);
@@ -10655,6 +10661,22 @@ const Audio_ = (() => {
     backgroundSeQuiet = !!on;
   };
   const isBackgroundSeQuiet = () => backgroundSeQuiet;
+  const NV_SE_TRIM_DB = {
+    nvDread: -6,
+    nvGlass: 7,
+    nvRustle: 4,
+    nvGasp: 2
+  };
+  const nvTrimNodes = new Map();
+  const nvTrim = (name, dest) => {
+    let byName = nvTrimNodes.get(dest);
+    if (!byName) {
+      byName = {};
+      nvTrimNodes.set(dest, byName);
+    }
+    if (!byName[name]) byName[name] = new Tone.Gain(Math.pow(10, (NV_SE_TRIM_DB[name] || 0) / 20)).connect(dest);
+    return byName[name];
+  };
   const fgSe = {
     trainingDice: async () => {
       if (!enabled) return;
@@ -11846,7 +11868,7 @@ const Audio_ = (() => {
       await ensure();
       if (!Tone) return;
       const t = Tone.now();
-      const f = new Tone.Filter(2600, 'highpass').connect(seBus);
+      const f = new Tone.Filter(2600, 'highpass').connect(nvTrim('nvRustle', seBus));
       const n = new Tone.NoiseSynth({
         noise: {
           type: 'white'
@@ -11884,7 +11906,7 @@ const Audio_ = (() => {
         resonance: 3200,
         octaves: 1,
         volume: -12
-      }).connect(reverb);
+      }).connect(nvTrim('nvGlass', reverb));
       s.triggerAttackRelease('16n', t);
       setTimeout(() => {
         try {
@@ -11908,7 +11930,7 @@ const Audio_ = (() => {
           release: 1.6
         },
         volume: -10
-      }).connect(reverb);
+      }).connect(nvTrim('nvDread', reverb));
       v.triggerAttackRelease(['C3', 'C#3', 'G3'], 1.1, t);
       setTimeout(() => {
         try {
@@ -12102,7 +12124,7 @@ const Audio_ = (() => {
       await ensure();
       if (!Tone) return;
       const t = Tone.now();
-      const f = new Tone.Filter(1400, 'bandpass').connect(seBus);
+      const f = new Tone.Filter(1400, 'bandpass').connect(nvTrim('nvGasp', seBus));
       const n = new Tone.NoiseSynth({
         noise: {
           type: 'pink'
@@ -12247,6 +12269,15 @@ const Audio_ = (() => {
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus);
       nodes.push(g);
+      const NV_AMB_TRIM_DB = {
+        blizzard: -5,
+        kitchen: -4,
+        room: -4,
+        wind: -3.5,
+        roomNight: -2.5,
+        corridorNight: -2.5
+      };
+      const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       const NV_AMB_LAYERS = {
         wind: ['wind', 'gale', 'avalanche-'],
         blizzard: ['blizzard', 'gale', 'avalanche-'],
@@ -12573,10 +12604,11 @@ const Audio_ = (() => {
       });
       [g, gc].forEach(x => {
         if (x) {
+          const top = x === g ? gTop : 1;
           try {
-            x.gain.rampTo(1, 1.5);
+            x.gain.rampTo(top, 1.5);
           } catch (e) {
-            x.gain.value = 1;
+            x.gain.value = top;
           }
         }
       });
@@ -12690,6 +12722,24 @@ const Audio_ = (() => {
       return null;
     }
   };
+  const nvMeters = {};
+  const nvMeter = k => {
+    try {
+      if (!Tone) return null;
+      const bus = k === 'se' ? seBus : k === 'amb' || k === 'clock' ? nvBusOf(k) : null;
+      if (!bus) return null;
+      if (!nvMeters[k]) {
+        nvMeters[k] = new Tone.Analyser('waveform', 2048);
+        bus.connect(nvMeters[k]);
+      }
+      const v = nvMeters[k].getValue();
+      let e = 0;
+      for (let i = 0; i < v.length; i += 1) e += v[i] * v[i];
+      return Math.sqrt(e / v.length);
+    } catch (e) {
+      return null;
+    }
+  };
   const novelOutLevels = () => ({
     want: {
       bgm: nvBgmBase() * nvScale('bgm'),
@@ -12722,6 +12772,7 @@ const Audio_ = (() => {
     nvSynthOut,
     setNovelVolume,
     novelOutLevels,
+    nvMeter,
     novelVolume: () => nvVol ? {
       ...nvVol
     } : null,
@@ -121319,7 +121370,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "3-1-7",
       "t": "band",
-      "x": "見開いたままの目が、裏口のほうを向いていた。両手の指先は皮が剥け、爪が剥がれて、凍った血で黒くこわばっている",
+      "x": "雪に片頬を押しつけたまま、横を向いた顔。見開いたままの目が、裏口のほうを向いていた。両手の指先は皮が剥け、爪が剥がれて、凍った血で黒くこわばっている",
       "fx": ["red"],
       "body": "kuroba",
       "noBlood": true,
@@ -128121,10 +128172,26 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "line",
-      "w": "sorashido",
-      "x": "……停電の夜、みゅあさんは、台所にいました。黒い毛糸を持って。鐘が鳴った時に何をしていたのか、みゅあさんは話していません",
+      "w": "atsu",
+      "x": "……ばこっちゃんは、鏡の奥に毛糸は無かったって言った。でも、停電の夜、みゅあは台所にいた。黒い毛糸を持って。鐘が鳴った時に何してたか、まだ聞いてない",
       "e": "troubled",
       "k": "C7-Q1:7-Q1-3a"
+    }, {
+      "id": "7-Q1-3b[f_A1=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……毛糸は、鏡の扉の奥にはありませんでした。それでも、ですか",
+      "e": "troubled",
+      "k": "C7-Q1:7-Q1-3b[f_A1=1]"
     }, {
       "id": "7-Q1-3s",
       "c": {
@@ -128137,10 +128204,26 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "line",
-      "w": "atsu",
-      "x": "……停電の夜、みゅあは台所にいた。黒い毛糸を持って。鐘が鳴った時に何してたのか、みゅあは話してない",
+      "w": "sorashido",
+      "x": "……鏡の扉の奥に、毛糸はありませんでした。それでも、停電の夜、みゅあさんは台所にいました。黒い毛糸を持って。鐘が鳴った時に何をしていたのか、まだ話していません",
       "e": "troubled",
       "k": "C7-Q1:7-Q1-3s"
+    }, {
+      "id": "7-Q1-3t[f_A1=2]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……ばこっちゃん。俺、みゅあを信じるって、言ったよな。……それでも、か",
+      "e": "troubled",
+      "k": "C7-Q1:7-Q1-3t[f_A1=2]"
     }, {
       "id": "7-Q1-4",
       "t": "line",
@@ -134848,7 +134931,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "「なんで」。あつが最後に言った言葉の続きを、聞いた者はいない。知っている誰かに出会ってしまったような、声だった",
+      "x": "「なんで」。あつが最後に言った言葉の続きを、聞いた者はいない",
       "k": "END-X5:X5-11a"
     }, {
       "id": "X5-11s",
@@ -134862,7 +134945,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "「あなた、だったんですか」。ソラシドが最後に言った言葉の続きを、聞いた者はいない。知っている誰かに出会ってしまったような、声だった",
+      "x": "「あなた、だったんですか」。ソラシドが最後に言った言葉の続きを、聞いた者はいない",
       "k": "END-X5:X5-11s"
     }, {
       "id": "X5-12",
@@ -134892,7 +134975,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "X5-2",
       "t": "band",
-      "x": "——いなくなったはずの声に、名探偵は、手を伸ばしてしまった",
+      "x": "——はしごの上の暗がりに、名探偵は、手を伸ばしてしまった",
       "k": "END-X5:X5-2"
     }, {
       "id": "X5-1-98a",
@@ -139655,11 +139738,36 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "十三番目の鐘 エンディング「誰もいない聖夜」",
       "k": "END-B:B-1"
     }, {
-      "id": "B-1b",
+      "id": "B-1b[acc_ichika=0]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "acc_ichika",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
       "t": "line",
       "w": "ichika",
       "x": "……雪が、このままやんでいれば。あと1日で、山道があくはずです",
-      "k": "END-B:B-1b"
+      "k": "END-B:B-1b[acc_ichika=0]"
+    }, {
+      "id": "B-1c[acc_ichika=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "acc_ichika",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "kiki",
+      "x": "……雪が、このままやんでいれば。あと1日で、山道があくはずでつ",
+      "e": "troubled",
+      "k": "END-B:B-1c[acc_ichika=1]"
     }, {
       "id": "B-2",
       "t": "band",
@@ -143064,7 +143172,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "OUT-IF3-7",
       "t": "band",
-      "x": "画面の中の柱時計は、正しい時刻を刻んでいた。……本当の夜の柱時計は、13分、進んだままだった",
+      "x": "画面の中の柱時計は、正しい時刻を刻んでいた。……本当の夜の柱時計が正しい時刻に戻ったのは、2人を見送ったあとだった",
       "k": "OUT-IF3:OUT-IF3-7"
     }],
     "outside": true
@@ -170414,6 +170522,27 @@ const xmasNovelLibKeep = h => {
     xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h];
   }
 };
+const XMAS_NOVEL_SE_TRIM_DB = Object.freeze({
+  'L.knockGlass': 4.5,
+  'L.stepWood': 2.5,
+  'L.stepSnow': 6,
+  'L.drone': -2,
+  'L.pendulum': 6,
+  'L.keys': 3.5,
+  'L.lockTurn': 2,
+  'L.decide': 4,
+  'L.cancel': 5.5,
+  'L.bellToll': -3,
+  'L.doorCreak': 4,
+  'L.clockChime': -4,
+  'F.clock-strike': -2.5,
+  'F.door-slam-far': -2,
+  'F.fall-heavy': -3.5
+});
+const xmasNovelSeTrimGain = kind => {
+  const db = XMAS_NOVEL_SE_TRIM_DB[kind];
+  return Number.isFinite(db) ? Math.pow(10, db / 20) : 1;
+};
 const XMAS_NOVEL_LIB_CLOCK_IDS = Object.freeze(['pendulum', 'clockHeavy']);
 const xmasNovelLibBusOf = id => XMAS_NOVEL_LIB_CLOCK_IDS.includes(id) ? 'clock' : 'se';
 const xmasNovelLibPlay = (kind, n, vol, more) => {
@@ -170426,8 +170555,11 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       const file = id === 'bell-toll-omen' && n >= 3 ? 'bell-toll-omen-x3' : id;
       const times = id === 'clock-strike' ? Math.max(1, Math.min(3, n || 1)) : 1;
       for (let i = 0; i < times; i += 1) {
+        const trim = XMAS_NOVEL_SE_TRIM_DB[`F.${file}`] ?? XMAS_NOVEL_SE_TRIM_DB[kind];
         const go = () => {
-          Promise.resolve(play(xmasNovelLibFile(file))).then(xmasNovelLibKeep).catch(() => {});
+          Promise.resolve(play(xmasNovelLibFile(file), Number.isFinite(trim) ? {
+            db: trim
+          } : undefined)).then(xmasNovelLibKeep).catch(() => {});
         };
         if (i === 0) go();else xmasNovelLibTimers.push(setTimeout(go, i * XMAS_NOVEL_LIB_FILE_GAP));
       }
@@ -170441,9 +170573,10 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then(o => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
-        if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) {
+        const gv = (Number.isFinite(vol) && vol >= 0 && vol <= 2 ? vol : 1) * xmasNovelSeTrimGain(kind);
+        if (gv !== 1) {
           const g = o.ctx.createGain();
-          g.gain.value = vol;
+          g.gain.value = gv;
           g.connect(o.out);
           out = g;
         }
@@ -171455,7 +171588,7 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C6-X': [['6-X-10a', '明け方の雪原(裏口の外・吹雪)']],
   'C2-Y': [['2-Y-10', '裏の階段(夜)'], ['2-Y-11', '夜のホール'], ['2-Y-13a', '裏の階段の下']],
   'END-M2': [['M2-2', '朝の暖炉の前'], ['M2-3', '朝の雪原'], ['M2-4', '朝の薪小屋の中']],
-  'END-G': [['G-10', '屋根裏の会場']],
+  'END-G': [['G-10', 'ペンションのホール(朝)']],
   'END-K1': [['K1-5', 'きゅうこの部屋']],
   'C1-X': [['1-X-4', '夜のホール'], ['1-X-7', 'ペンションのホール(柱時計)']],
   'C3-X': [['3-X-6', '朝の雪原(崖)']],
@@ -171465,7 +171598,8 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C1-M': [['1-M-4', '黒羽の部屋(夜)']],
   'C5-5': [['5-5-4b', '白瀬の部屋(夜)']],
   'END-M6': [['M6-4', '2階の廊下(朝)']],
-  'WZ-3': [['WZ-3-2', '朝の裏口'], ['WZ-3-2d', 'ペンションのホール(朝)']]
+  'WZ-3': [['WZ-3-2', '朝の裏口'], ['WZ-3-2d', 'ペンションのホール(朝)']],
+  'JS-2': [['JS-2-5', '2階の廊下(朝)'], ['JS-2-11', '開かずの部屋']]
 });
 const xmasNovelSceneBgName = (scene, idx) => {
   if (!scene) return '';
@@ -171752,57 +171886,88 @@ const XMAS_NOVEL_MARKS = Object.freeze({
     chest: 0.62,
     waist: 0.9,
     l: 0.15,
-    r: 0.76
+    r: 0.76,
+    eye: 0.316,
+    chin: 0.437,
+    ar: 1.082
   },
   myua: {
     chest: 0.6,
     waist: 0.82,
     l: 0.03,
-    r: 0.97
+    r: 0.97,
+    eye: 0.35,
+    chin: 0.441,
+    ar: 0.811
   },
   sorashido: {
     chest: 0.6,
     waist: 0.86,
     l: 0.01,
-    r: 0.84
+    r: 0.84,
+    eye: 0.292,
+    chin: 0.437,
+    ar: 1.018
   },
   kiki: {
     chest: 0.6,
     waist: 0.81,
     l: 0.01,
-    r: 0.93
+    r: 0.93,
+    eye: 0.348,
+    chin: 0.443,
+    ar: 0.5935
   },
   momosuke: {
     chest: 0.62,
     waist: 0.76,
     l: 0.12,
-    r: 0.93
+    r: 0.93,
+    eye: 0.335,
+    chin: 0.43,
+    ar: 0.946
   },
   kyuko: {
     chest: 0.6,
     waist: 0.77,
     l: 0.28,
-    r: 0.9
+    r: 0.9,
+    eye: 0.349,
+    chin: 0.45,
+    ar: 1.259
   },
   erubin: {
     chest: 0.65,
     waist: 0.94,
     l: 0.09,
-    r: 0.76
+    r: 0.76,
+    eye: 0.306,
+    chin: 0.445,
+    ar: 1.501
   },
   kuroba: {
     chest: 0.22,
     waist: 0.42,
     l: 0.04,
     r: 0.96,
-    closeW: 1.9
+    closeW: 1.9,
+    eye: 0.0896,
+    chin: 0.133,
+    ar: 0.334,
+    kl: 0.2,
+    kr: 0.8
   },
   shirase: {
     chest: 0.24,
     waist: 0.38,
     l: 0.03,
     r: 0.97,
-    closeW: 1.6
+    closeW: 1.6,
+    eye: 0.126,
+    chin: 0.177,
+    ar: 0.3306,
+    kl: 0.2,
+    kr: 0.8
   },
   kanon: {
     chest: 0.24,
@@ -171845,7 +172010,10 @@ const XMAS_NOVEL_MARKS = Object.freeze({
     chest: 0.42,
     waist: 0.66,
     l: 0.32,
-    r: 0.68
+    r: 0.68,
+    eye: 0.231,
+    chin: 0.287,
+    ar: 1
   },
   mochimaru: {
     chest: 0.5,
@@ -171878,6 +172046,78 @@ const XMAS_NOVEL_MARKS = Object.freeze({
     r: 0.915
   }
 });
+const XMAS_NOVEL_STAND_SPANS = Object.freeze({
+  atsu: {
+    normal: [0.232, 0.75, 0.153, 0.756, 0.153, 0.756],
+    happy: [0.044, 0.756, 0.044, 0.756, 0.044, 0.756],
+    wink: [0.179, 0.835, 0.029, 0.871, 0.029, 0.871],
+    surprise: [0.124, 0.991, 0.044, 0.991, 0.044, 0.991],
+    troubled: [0.009, 0.774, 0.009, 0.785, 0.009, 0.803],
+    angry: [0.191, 0.788, 0.185, 0.788, 0.185, 0.788],
+    crying: [0.179, 0.785, 0.126, 0.791, 0.126, 0.791],
+    excited: [0.091, 0.75, 0.065, 0.891, 0.065, 0.891]
+  },
+  myua: {
+    normal: [0.032, 0.965, 0.032, 0.965, 0.032, 0.965],
+    happy: [0.007, 0.993, 0.007, 0.993, 0.007, 0.993],
+    wink: [0.032, 0.97, 0.032, 0.97, 0.032, 0.97],
+    surprise: [0.035, 0.978, 0.035, 0.978, 0.035, 0.978],
+    troubled: [0.035, 0.973, 0.035, 0.973, 0.035, 0.973],
+    angry: [0.035, 0.978, 0.035, 0.978, 0.035, 0.978],
+    crying: [0.037, 0.968, 0.037, 0.968, 0.037, 0.968],
+    excited: [0.032, 0.975, 0.032, 0.975, 0.032, 0.975]
+  },
+  sorashido: {
+    normal: [0.264, 0.803, 0.01, 0.829, 0.01, 0.837],
+    happy: [0.212, 0.943, 0.096, 0.961, 0.093, 0.961],
+    wink: [0.225, 0.99, 0.114, 0.99, 0.104, 0.99],
+    surprise: [0.023, 0.79, 0.023, 0.876, 0.023, 0.876],
+    troubled: [0.104, 0.92, 0.104, 0.92, 0.104, 0.92],
+    angry: [0.223, 0.782, 0.199, 0.782, 0.199, 0.782],
+    crying: [0.269, 0.795, 0.264, 0.795, 0.264, 0.795],
+    excited: [0.155, 0.907, 0.111, 0.907, 0.111, 0.907]
+  },
+  kiki: {
+    normal: [0.064, 0.838, 0.051, 0.855, 0.014, 0.932],
+    happy: [0.068, 0.831, 0.068, 0.858, 0.041, 0.953],
+    wink: [0.074, 0.845, 0.074, 0.845, 0.044, 0.878],
+    surprise: [0.068, 0.973, 0.068, 0.973, 0.041, 0.973],
+    troubled: [0.057, 0.926, 0.057, 0.929, 0.034, 0.986],
+    angry: [0.064, 0.909, 0.037, 0.966, 0.03, 0.966],
+    crying: [0.064, 0.892, 0.064, 0.892, 0.03, 0.959],
+    excited: [0.061, 0.905, 0.061, 0.905, 0.037, 0.956]
+  },
+  momosuke: {
+    normal: [0.223, 0.864, 0.124, 0.864, 0.124, 0.918],
+    happy: [0.007, 0.941, 0.007, 0.941, 0.007, 0.941],
+    wink: [0.2, 0.873, 0.2, 0.901, 0.143, 0.901],
+    surprise: [0.052, 0.993, 0.052, 0.993, 0.052, 0.993],
+    troubled: [0.237, 0.859, 0.237, 0.859, 0.19, 0.88],
+    angry: [0.207, 0.892, 0.207, 0.908, 0.195, 0.908],
+    crying: [0.228, 0.862, 0.228, 0.862, 0.228, 0.862],
+    excited: [0.11, 0.965, 0.11, 0.965, 0.11, 0.965]
+  },
+  kyuko: {
+    normal: [0.404, 0.828, 0.35, 0.842, 0.302, 0.903],
+    happy: [0.209, 0.838, 0.209, 0.849, 0.209, 0.979],
+    wink: [0.311, 0.993, 0.29, 0.993, 0.285, 0.993],
+    surprise: [0.297, 0.849, 0.297, 0.849, 0.232, 0.849],
+    troubled: [0.374, 0.807, 0.325, 0.807, 0.288, 0.807],
+    angry: [0.325, 0.814, 0.309, 0.852, 0.218, 0.974],
+    crying: [0.376, 0.831, 0.339, 0.831, 0.267, 0.842],
+    excited: [0.007, 0.872, 0.007, 0.891, 0.007, 0.891]
+  },
+  erubin: {
+    normal: [0.204, 0.737, 0.124, 0.753, 0.089, 0.753],
+    happy: [0.041, 0.73, 0.007, 0.755, 0.007, 0.767],
+    wink: [0.229, 0.773, 0.098, 0.792, 0.087, 0.792],
+    surprise: [0.156, 0.993, 0.096, 0.993, 0.078, 0.993],
+    troubled: [0.158, 0.741, 0.076, 0.744, 0.076, 0.744],
+    angry: [0.105, 0.748, 0.03, 0.81, 0.03, 0.815],
+    crying: [0.19, 0.76, 0.135, 0.783, 0.135, 0.794],
+    excited: [0.089, 0.934, 0.062, 0.934, 0.037, 0.934]
+  }
+});
 const XMAS_NOVEL_FRAME_FIT = Object.freeze({
   close: {
     cut: 'chest',
@@ -171899,18 +172139,76 @@ const xmasNovelFrameOf = (row, scene) => {
   const f = row && row.f || scene && scene.frame || 'normal';
   return XMAS_NOVEL_FRAMES.includes(f) ? f : 'normal';
 };
+const XMAS_NOVEL_FACE = Object.freeze({
+  close: 0.1,
+  normal: 0.075,
+  far: 0.035
+});
+const xmasNovelKeepSpan = (who, m, frame, face) => {
+  const k = XMAS_NOVEL_FRAMES.indexOf(frame) * 2;
+  const tb = typeof XMAS_NOVEL_STAND_SPANS !== 'undefined' && XMAS_NOVEL_STAND_SPANS[who];
+  if (tb) {
+    const v = tb[face] || tb.normal;
+    if (v) return [v[k], v[k + 1]];
+  }
+  return [m.kl != null ? m.kl : m.l, m.kr != null ? m.kr : m.r];
+};
+const XMAS_NOVEL_FACE_KEEP = Object.freeze({
+  myua: [0.2, 0.8]
+});
+const xmasNovelKeepBase = (who, m, frame) => {
+  const [l, r] = XMAS_NOVEL_FACE_KEEP[who] || xmasNovelKeepSpan(who, m, frame, 'normal');
+  return r - l;
+};
+const xmasNovelFaceTarget = (stageW, avail) => {
+  const out = {};
+  let prev = Infinity;
+  XMAS_NOVEL_FRAMES.forEach(frame => {
+    const fit = XMAS_NOVEL_FRAME_FIT[frame];
+    let t = Math.min(prev, avail * XMAS_NOVEL_FACE[frame]);
+    Object.entries(XMAS_NOVEL_MARKS).forEach(([who, m]) => {
+      if (!(m.chin > m.eye) || !(m.ar > 0)) return;
+      const face = m.chin - m.eye;
+      const cutF = fit.cut === 'all' ? 1 : Math.min(1, Math.max(0.2, m[fit.cut]));
+      const keep = Math.max(0.2, xmasNovelKeepBase(who, m, frame));
+      t = Math.min(t, face * avail / cutF, face * stageW / (m.ar * keep));
+    });
+    out[frame] = t;
+    prev = t;
+  });
+  return out;
+};
 const xmasNovelPlaceFig = ({
   stageW,
   top,
   cutY,
   ar,
   mark,
-  frame
+  frame,
+  who = '',
+  face = 'normal'
 }) => {
   const fit = XMAS_NOVEL_FRAME_FIT[frame] || XMAS_NOVEL_FRAME_FIT.normal;
   const m = mark || XMAS_NOVEL_MARKS.shadow;
   const cutF = fit.cut === 'all' ? 1 : Math.min(1, Math.max(0.2, m[fit.cut]));
   const avail = Math.max(60, cutY - top);
+  if (m.chin > m.eye && m.ar > 0) {
+    const fr = XMAS_NOVEL_FRAME_FIT[frame] ? frame : 'normal';
+    let h = xmasNovelFaceTarget(stageW, avail)[fr] / (m.chin - m.eye);
+    if (h * cutF > avail) h = avail / cutF;
+    const [kl0, kr0] = XMAS_NOVEL_FACE_KEEP[who] && face === 'normal' ? XMAS_NOVEL_FACE_KEEP[who] : xmasNovelKeepSpan(who, m, fr, face);
+    const [kl, kr] = XMAS_NOVEL_FACE_KEEP[who] ? [Math.max(kl0, XMAS_NOVEL_FACE_KEEP[who][0]), Math.min(kr0, XMAS_NOVEL_FACE_KEEP[who][1])] : [kl0, kr0];
+    if (h * ar * (kr - kl) > stageW) h = stageW / (ar * (kr - kl));
+    const w = h * ar;
+    let left = stageW / 2 - w * ((m.l + m.r) / 2);
+    if (w * (kr - kl) <= stageW + 1) left = Math.max(-w * kl, Math.min(stageW - w * kr, left));
+    return {
+      w: Math.round(w),
+      h: Math.round(h),
+      left: Math.round(left),
+      top: Math.round(cutY - h * cutF)
+    };
+  }
   const span = Math.max(0.2, m.r - m.l);
   let h = avail * fit.vis / cutF;
   const maxH = stageW * (frame === 'close' && m.closeW || fit.maxW) / (ar * span);
@@ -171953,13 +172251,16 @@ const useXmasNovelPlace = (who, frame, artKey) => {
       const overlapX = b && b.height ? Math.min(f.right, b.right) - Math.max(f.left, b.left) > f.width * 0.3 : false;
       const cutY = overlapX ? b.top - s.top - 20 : s.height;
       const top = bar ? bar.getBoundingClientRect().bottom - s.top + 8 : 56;
+      const fm = art.tagName === 'IMG' ? String(art.currentSrc || art.src || '').match(new RegExp(`/${who}_([a-z]+)\\.`)) : null;
       const p = xmasNovelPlaceFig({
         stageW: f.width,
         top,
         cutY,
         ar,
         mark: XMAS_NOVEL_MARKS[who],
-        frame
+        frame,
+        who,
+        face: fm ? fm[1] : 'normal'
       });
       fig.style.height = `${Math.max(0, Math.round(cutY))}px`;
       Object.assign(art.style, {
@@ -172933,13 +173234,7 @@ const xmasNovelSe = kind => {
     }
     const map = {
       clap: 'trainingDice',
-      laugh: 'enemySpecial',
-      impact: 'enemyAttack',
-      music: 'trainingFail',
-      tap: 'trainingDice',
-      clue: 'enemyMove',
-      ok: 'attack',
-      ng: 'trainingBad'
+      music: 'trainingFail'
     };
     const fn = (Audio_.fgSe || Audio_.se)[map[kind] || 'trainingDice'];
     if (typeof fn === 'function') fn();
@@ -173314,6 +173609,7 @@ const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({
   'C1-1': 'snowCalm',
   'C2-M': 'wind',
   'C12-2': 'wind',
+  'END-G3': 'wind',
   'C2-L': 'hallNight',
   'C1-6': 'hallNight'
 });
@@ -173433,7 +173729,7 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C8-2': 'silence',
   'C8-3': 'melo_erfolg_piano',
   'C9-1': 'silence',
-  'C9-2': 'close_to_your_heart_alt',
+  'C9-2': 'silence',
   'C10-1': 'silence',
   'C10-2': 'silence',
   'C10-3': 'silence',
@@ -173476,7 +173772,14 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C12-4': 'silence',
   'C12-5': 'silence',
   'C12-6': 'silence',
-  'C12-7': 'melo_erfolg_piano'
+  'C12-7': 'melo_erfolg_piano',
+  'C9-2e': 'silence',
+  'C9-2k': 'silence',
+  'C9-2m': 'silence',
+  'PQ-14': 'silence',
+  'PO-6': 'silence',
+  'END-PO2': 'melo_erfolg_piano',
+  'OUT-JS': 'silence'
 });
 const XMAS_NOVEL_BGM_CUE = Object.freeze({
   'C0-1': '序章の頭',
@@ -173545,7 +173848,14 @@ const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'END-M5': [['M5-5a', 'silence']],
   'END-B': [['B-3', 'silence']],
   'END-G': [['G-10', 'close_to_your_heart_alt']],
-  'C12-4': [['12-4-5', 'silence']]
+  'C12-4': [['12-4-5', 'silence']],
+  'C9-2': [['9-2-26', 'close_to_your_heart_alt']],
+  'C9-2e': [['DE-9-2-12b', 'close_to_your_heart_alt']],
+  'C9-2k': [['DK-9-2-9b', 'close_to_your_heart_alt']],
+  'C9-2m': [['DM-9-2-12b', 'close_to_your_heart_alt']],
+  'PQ-14': [['PQ-14-9', 'melo_erfolg_piano']],
+  'OUT-JS': [['OUT-JS-2', 'close_to_your_heart_alt']],
+  'END-G3': [['G3-7', 'silence']]
 });
 const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
   kaze_ga_soyogu: 'original_profile',
@@ -174381,7 +174691,7 @@ const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([{
   k: 'clock',
   label: '時計',
   icon: '🕰️',
-  note: '柱時計のチクタク(表紙・館の中・選ぶのを待つ間)',
+  note: '柱時計の振り子と、選ぶのを待つ間のチクタク',
   gradient: 'from-amber-500 to-orange-500',
   ring: 'border-amber-400'
 }]);
@@ -174398,15 +174708,16 @@ const xmasNovelVolumeNormalize = raw => {
   });
   return out;
 };
-const xmasNovelVolumeScale = pct => pct <= 0 ? 0 : Math.pow(10, (Math.min(100, pct) - 100) * 0.3 / 20);
+const XMAS_NOVEL_VOLUME_CURVE = Object.freeze({
+  bgm: 4,
+  se: 3,
+  amb: 3,
+  clock: 3
+});
+const xmasNovelVolumeScale = (pct, k = 3) => pct <= 0 ? 0 : Math.pow(Math.min(100, pct) / 100, k);
 const xmasNovelVolumeScales = vol => {
   const v = xmasNovelVolumeNormalize(vol);
-  return {
-    bgm: xmasNovelVolumeScale(v.bgm),
-    se: xmasNovelVolumeScale(v.se),
-    amb: xmasNovelVolumeScale(v.amb),
-    clock: xmasNovelVolumeScale(v.clock)
-  };
+  return Object.fromEntries(['bgm', 'se', 'amb', 'clock'].map(k => [k, xmasNovelVolumeScale(v[k], XMAS_NOVEL_VOLUME_CURVE[k])]));
 };
 const xmasNovelVolumeLoad = async () => {
   try {

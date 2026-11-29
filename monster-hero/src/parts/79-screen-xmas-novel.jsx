@@ -879,7 +879,7 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C6-X': [['6-X-10a', '明け方の雪原(裏口の外・吹雪)']],
   'C2-Y': [['2-Y-10', '裏の階段(夜)'], ['2-Y-11', '夜のホール'], ['2-Y-13a', '裏の階段の下']],
   'END-M2': [['M2-2', '朝の暖炉の前'], ['M2-3', '朝の雪原'], ['M2-4', '朝の薪小屋の中']],
-  'END-G': [['G-10', '屋根裏の会場']],
+  'END-G': [['G-10', 'ペンションのホール(朝)']], // G-10 から先はホール(もみの木の下の箱を開ける・雰囲気の点検 MOOD.md)
   'END-K1': [['K1-5', 'きゅうこの部屋']], // 箱が消えた朝のホール → きゅうこの部屋の書き置き(背景の洗い直し)
   // r1126-108 第2弾の強制バッド: 影を追ってホールへ・明け方の雪原・開かずの部屋の中
   'C1-X': [['1-X-4', '夜のホール'], ['1-X-7', 'ペンションのホール(柱時計)']],
@@ -893,6 +893,7 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C5-5': [['5-5-4b', '白瀬の部屋(夜)']],
   'END-M6': [['M6-4', '2階の廊下(朝)']],
   'WZ-3': [['WZ-3-2', '朝の裏口'], ['WZ-3-2d', 'ペンションのホール(朝)']],
+  'JS-2': [['JS-2-5', '2階の廊下(朝)'], ['JS-2-11', '開かずの部屋']], // 探して回る → 開かずの部屋の前 → 扉が開く(MOOD.md)
 });
 const xmasNovelSceneBgName = (scene, idx) => {
   if (!scene) return '';
@@ -1062,30 +1063,42 @@ const xmasNovelIsLaugh = (row) => !!(row && /ふふ|あはは|ははは/.test(ro
 //  横長の画面で箱が右に寄り重ならないときは、画面の下の縁で切る。絵の縦横の比率は変えない
 const XMAS_NOVEL_FRAMES = Object.freeze(['close', 'normal', 'far']);
 const XMAS_NOVEL_MARKS = Object.freeze({
-  atsu: { chest: 0.62, waist: 0.9, l: 0.15, r: 0.76 },
-  myua: { chest: 0.6, waist: 0.82, l: 0.03, r: 0.97 },
-  sorashido: { chest: 0.6, waist: 0.86, l: 0.01, r: 0.84 },
-  kiki: { chest: 0.6, waist: 0.81, l: 0.01, r: 0.93 },
-  momosuke: { chest: 0.62, waist: 0.76, l: 0.12, r: 0.93 },
-  kyuko: { chest: 0.6, waist: 0.77, l: 0.28, r: 0.9 },
-  erubin: { chest: 0.65, waist: 0.94, l: 0.09, r: 0.76 },
+  atsu: { chest: 0.62, waist: 0.9, l: 0.15, r: 0.76, eye: 0.316, chin: 0.437, ar: 1.082 },
+  myua: { chest: 0.6, waist: 0.82, l: 0.03, r: 0.97, eye: 0.35, chin: 0.441, ar: 0.811 },
+  sorashido: { chest: 0.6, waist: 0.86, l: 0.01, r: 0.84, eye: 0.292, chin: 0.437, ar: 1.018 },
+  kiki: { chest: 0.6, waist: 0.81, l: 0.01, r: 0.93, eye: 0.348, chin: 0.443, ar: 0.5935 },
+  momosuke: { chest: 0.62, waist: 0.76, l: 0.12, r: 0.93, eye: 0.335, chin: 0.43, ar: 0.946 },
+  kyuko: { chest: 0.6, waist: 0.77, l: 0.28, r: 0.9, eye: 0.349, chin: 0.45, ar: 1.259 },
+  erubin: { chest: 0.65, waist: 0.94, l: 0.09, r: 0.76, eye: 0.306, chin: 0.445, ar: 1.501 },
   // 謎の客2人は全身の絵1枚(r1126-076。胸から上の *_stand.png は事件簿では使わない)。表情の差分が無いので、助手と同じく寄り・ふだん・引きで切り分ける。
   //   全身の幅(コート・杖・裾)で大きさが頭打ちになり、寄りでも顔が小さかった(r1126-115 追記15)→ 寄りは肩が置き場の外へはみ出してよい幅(closeW)まで大きくする
-  kuroba: { chest: 0.22, waist: 0.42, l: 0.04, r: 0.96, closeW: 1.9 },
-  shirase: { chest: 0.24, waist: 0.38, l: 0.03, r: 0.97, closeW: 1.6 },
+  kuroba: { chest: 0.22, waist: 0.42, l: 0.04, r: 0.96, closeW: 1.9, eye: 0.0896, chin: 0.133, ar: 0.334, kl: 0.2, kr: 0.8 },
+  shirase: { chest: 0.24, waist: 0.38, l: 0.03, r: 0.97, closeW: 1.6, eye: 0.126, chin: 0.177, ar: 0.3306, kl: 0.2, kr: 0.8 },
   // 12年前の人(全身の絵1枚・2026-11-29)。s … 大きさ(子どもは元の絵でも大人の7〜8割の背で描かれているので、その比で小さく出す。切れ目の高さはそのまま)
   kanon: { chest: 0.24, waist: 0.42, l: 0.03, r: 0.97, closeW: 1.6 },
   kyuko_child: { chest: 0.3, waist: 0.52, l: 0.03, r: 0.97, closeW: 1.5, s: 0.76 },
   grandfather: { chest: 0.25, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.4 },
   momosuke_child: { chest: 0.32, waist: 0.52, l: 0.03, r: 0.97, closeW: 1.5, s: 0.8 },
   momosuke_mother: { chest: 0.22, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.6 },
-  ichika: { chest: 0.42, waist: 0.66, l: 0.32, r: 0.68 },
+  ichika: { chest: 0.42, waist: 0.66, l: 0.32, r: 0.68, eye: 0.231, chin: 0.287, ar: 1 },
   mochimaru: { chest: 0.5, waist: 0.75, l: 0.18, r: 0.82 },
-  dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 },
+  dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 }, // 顔だけの絵なので顔の長さはそろえない(そろえると小さな顔が浮く・AT-2611E-137)
   shadow: { chest: 0.58, waist: 0.82, l: 0.1, r: 0.9 },
   boss: { chest: 0.5, waist: 0.72, l: 0.05, r: 0.95 },
   watson: { chest: 0.62, waist: 0.94, l: 0.11, r: 0.915 }, // 絵(1024×1024)の描かれた範囲は左72〜右937・下959。左はキーボードの台だけが張り出すので、画面(ふた)が真ん中に来るよう 0.11。寄りは画面とちょうつがいまで、ふだんは本体の下の縁まで
 });
+// <stand-spans> 作り直し: python3 tools/novel/xmas-novel-stand-spans.py --write(手で直さない)
+//   人 → 表情 → [寄りの左, 右, ふだんの左, 右, 引きの左, 右](絵の幅に対する割合。見せ方の切れ目より上に描かれている所)
+const XMAS_NOVEL_STAND_SPANS = Object.freeze({
+  atsu: { normal: [0.232, 0.75, 0.153, 0.756, 0.153, 0.756], happy: [0.044, 0.756, 0.044, 0.756, 0.044, 0.756], wink: [0.179, 0.835, 0.029, 0.871, 0.029, 0.871], surprise: [0.124, 0.991, 0.044, 0.991, 0.044, 0.991], troubled: [0.009, 0.774, 0.009, 0.785, 0.009, 0.803], angry: [0.191, 0.788, 0.185, 0.788, 0.185, 0.788], crying: [0.179, 0.785, 0.126, 0.791, 0.126, 0.791], excited: [0.091, 0.75, 0.065, 0.891, 0.065, 0.891] },
+  myua: { normal: [0.032, 0.965, 0.032, 0.965, 0.032, 0.965], happy: [0.007, 0.993, 0.007, 0.993, 0.007, 0.993], wink: [0.032, 0.97, 0.032, 0.97, 0.032, 0.97], surprise: [0.035, 0.978, 0.035, 0.978, 0.035, 0.978], troubled: [0.035, 0.973, 0.035, 0.973, 0.035, 0.973], angry: [0.035, 0.978, 0.035, 0.978, 0.035, 0.978], crying: [0.037, 0.968, 0.037, 0.968, 0.037, 0.968], excited: [0.032, 0.975, 0.032, 0.975, 0.032, 0.975] },
+  sorashido: { normal: [0.264, 0.803, 0.01, 0.829, 0.01, 0.837], happy: [0.212, 0.943, 0.096, 0.961, 0.093, 0.961], wink: [0.225, 0.99, 0.114, 0.99, 0.104, 0.99], surprise: [0.023, 0.79, 0.023, 0.876, 0.023, 0.876], troubled: [0.104, 0.92, 0.104, 0.92, 0.104, 0.92], angry: [0.223, 0.782, 0.199, 0.782, 0.199, 0.782], crying: [0.269, 0.795, 0.264, 0.795, 0.264, 0.795], excited: [0.155, 0.907, 0.111, 0.907, 0.111, 0.907] },
+  kiki: { normal: [0.064, 0.838, 0.051, 0.855, 0.014, 0.932], happy: [0.068, 0.831, 0.068, 0.858, 0.041, 0.953], wink: [0.074, 0.845, 0.074, 0.845, 0.044, 0.878], surprise: [0.068, 0.973, 0.068, 0.973, 0.041, 0.973], troubled: [0.057, 0.926, 0.057, 0.929, 0.034, 0.986], angry: [0.064, 0.909, 0.037, 0.966, 0.03, 0.966], crying: [0.064, 0.892, 0.064, 0.892, 0.03, 0.959], excited: [0.061, 0.905, 0.061, 0.905, 0.037, 0.956] },
+  momosuke: { normal: [0.223, 0.864, 0.124, 0.864, 0.124, 0.918], happy: [0.007, 0.941, 0.007, 0.941, 0.007, 0.941], wink: [0.2, 0.873, 0.2, 0.901, 0.143, 0.901], surprise: [0.052, 0.993, 0.052, 0.993, 0.052, 0.993], troubled: [0.237, 0.859, 0.237, 0.859, 0.19, 0.88], angry: [0.207, 0.892, 0.207, 0.908, 0.195, 0.908], crying: [0.228, 0.862, 0.228, 0.862, 0.228, 0.862], excited: [0.11, 0.965, 0.11, 0.965, 0.11, 0.965] },
+  kyuko: { normal: [0.404, 0.828, 0.35, 0.842, 0.302, 0.903], happy: [0.209, 0.838, 0.209, 0.849, 0.209, 0.979], wink: [0.311, 0.993, 0.29, 0.993, 0.285, 0.993], surprise: [0.297, 0.849, 0.297, 0.849, 0.232, 0.849], troubled: [0.374, 0.807, 0.325, 0.807, 0.288, 0.807], angry: [0.325, 0.814, 0.309, 0.852, 0.218, 0.974], crying: [0.376, 0.831, 0.339, 0.831, 0.267, 0.842], excited: [0.007, 0.872, 0.007, 0.891, 0.007, 0.891] },
+  erubin: { normal: [0.204, 0.737, 0.124, 0.753, 0.089, 0.753], happy: [0.041, 0.73, 0.007, 0.755, 0.007, 0.767], wink: [0.229, 0.773, 0.098, 0.792, 0.087, 0.792], surprise: [0.156, 0.993, 0.096, 0.993, 0.078, 0.993], troubled: [0.158, 0.741, 0.076, 0.744, 0.076, 0.744], angry: [0.105, 0.748, 0.03, 0.81, 0.03, 0.815], crying: [0.19, 0.76, 0.135, 0.783, 0.135, 0.794], excited: [0.089, 0.934, 0.062, 0.934, 0.037, 0.934] },
+});
+// </stand-spans>
 // 見せ方ごとの「切れ目(絵の上から何割)」・見える高さ(箱の上の空きに対する割合)・絵の幅の上限(置き場の幅に対する割合)
 const XMAS_NOVEL_FRAME_FIT = Object.freeze({
   close: { cut: 'chest', vis: 0.84, maxW: 1.12 },
@@ -1096,13 +1109,64 @@ const xmasNovelFrameOf = (row, scene) => {
   const f = (row && row.f) || (scene && scene.frame) || 'normal';
   return XMAS_NOVEL_FRAMES.includes(f) ? f : 'normal';
 };
+// 顔の大きさをそろえる(AT-2611E-137)。eye・chin … 絵の上から何割の所に目(両目の真ん中)・顎があるか / ar … 絵の 幅÷高さ / kl・kr … 画面の中に残す横の範囲(既定は l・r)。
+//   助手は表情ごとにポーズが違うので、残す範囲は表 XMAS_NOVEL_STAND_SPANS(見せ方の切れ目より上に描かれている所)から取る。
+//   顔の印を持つ人は、目から顎の長さが同じになる高さで描く。長さは、その画面で印を持つ全員が「頭が上のボタン列にかからない・ふだんの表情の残す範囲が置き場から
+//   はみ出ない」に収まる最大の値(見せ方ごとに XMAS_NOVEL_FACE を上限に、寄り ≥ ふだん ≥ 引き)。腕・指を広げた表情でそれでもはみ出すときだけ、その絵を縮める。
+//   顔の印の無い人(もちまる・ワトソンくん・影・12年前の人)は前の置き方のまま
+const XMAS_NOVEL_FACE = Object.freeze({ close: 0.1, normal: 0.075, far: 0.035 }); // 目から顎の長さ ÷ 箱の上の空き(大きすぎる画面での上限)
+const xmasNovelKeepSpan = (who, m, frame, face) => {
+  const k = XMAS_NOVEL_FRAMES.indexOf(frame) * 2;
+  const tb = typeof XMAS_NOVEL_STAND_SPANS !== 'undefined' && XMAS_NOVEL_STAND_SPANS[who];
+  if (tb) {
+    const v = tb[face] || tb.normal;
+    if (v) return [v[k], v[k + 1]];
+  }
+  return [m.kl != null ? m.kl : m.l, m.kr != null ? m.kr : m.r];
+};
+// 大きさをそろえる基準の幅: その人のふだんの表情の残す範囲(みゅあの羽は端で切れてよいので体の幅)。腕を広げた表情がはみ出すときは、その絵だけ縮める
+const XMAS_NOVEL_FACE_KEEP = Object.freeze({ myua: [0.2, 0.8] });
+const xmasNovelKeepBase = (who, m, frame) => {
+  const [l, r] = XMAS_NOVEL_FACE_KEEP[who] || xmasNovelKeepSpan(who, m, frame, 'normal');
+  return r - l;
+};
+const xmasNovelFaceTarget = (stageW, avail) => {
+  const out = {};
+  let prev = Infinity;
+  XMAS_NOVEL_FRAMES.forEach((frame) => {
+    const fit = XMAS_NOVEL_FRAME_FIT[frame];
+    let t = Math.min(prev, avail * XMAS_NOVEL_FACE[frame]);
+    Object.entries(XMAS_NOVEL_MARKS).forEach(([who, m]) => {
+      if (!(m.chin > m.eye) || !(m.ar > 0)) return;
+      const face = m.chin - m.eye;
+      const cutF = fit.cut === 'all' ? 1 : Math.min(1, Math.max(0.2, m[fit.cut]));
+      const keep = Math.max(0.2, xmasNovelKeepBase(who, m, frame));
+      t = Math.min(t, (face * avail) / cutF, (face * stageW) / (m.ar * keep));
+    });
+    out[frame] = t;
+    prev = t;
+  });
+  return out;
+};
 // 置き場(.mh-nv-fig)の大きさと文字の箱から、絵の大きさと位置を決める(純粋な計算。検査からも呼ぶ)
-//   stageW/H: 置き場の幅・画面の高さ / top: 上のボタン列の下 / cutY: 絵を切る高さ / ar: 絵の 幅÷高さ
-const xmasNovelPlaceFig = ({ stageW, top, cutY, ar, mark, frame }) => {
+//   stageW/H: 置き場の幅・画面の高さ / top: 上のボタン列の下 / cutY: 絵を切る高さ / ar: 絵の 幅÷高さ / who・face: 人と表情(残す範囲の表を引く)
+const xmasNovelPlaceFig = ({ stageW, top, cutY, ar, mark, frame, who = '', face = 'normal' }) => {
   const fit = XMAS_NOVEL_FRAME_FIT[frame] || XMAS_NOVEL_FRAME_FIT.normal;
   const m = mark || XMAS_NOVEL_MARKS.shadow;
   const cutF = fit.cut === 'all' ? 1 : Math.min(1, Math.max(0.2, m[fit.cut]));
   const avail = Math.max(60, cutY - top);
+  if (m.chin > m.eye && m.ar > 0) {
+    const fr = XMAS_NOVEL_FRAME_FIT[frame] ? frame : 'normal';
+    let h = xmasNovelFaceTarget(stageW, avail)[fr] / (m.chin - m.eye);
+    if (h * cutF > avail) h = avail / cutF;
+    const [kl0, kr0] = XMAS_NOVEL_FACE_KEEP[who] && face === 'normal' ? XMAS_NOVEL_FACE_KEEP[who] : xmasNovelKeepSpan(who, m, fr, face);
+    const [kl, kr] = XMAS_NOVEL_FACE_KEEP[who] ? [Math.max(kl0, XMAS_NOVEL_FACE_KEEP[who][0]), Math.min(kr0, XMAS_NOVEL_FACE_KEEP[who][1])] : [kl0, kr0];
+    if (h * ar * (kr - kl) > stageW) h = stageW / (ar * (kr - kl)); // 腕・指を広げた表情は、切れないところまで縮める
+    const w = h * ar;
+    let left = stageW / 2 - w * ((m.l + m.r) / 2); // ふだんは体の真ん中を置き場の真ん中に(表情が替わっても体が動かない)
+    if (w * (kr - kl) <= stageW + 1) left = Math.max(-w * kl, Math.min(stageW - w * kr, left)); // 残す範囲(立てた指・広げた腕)が端で切れないよう寄せる
+    return { w: Math.round(w), h: Math.round(h), left: Math.round(left), top: Math.round(cutY - h * cutF) };
+  }
   const span = Math.max(0.2, (m.r - m.l)); // 透明な余白を除いた絵の幅(絵の幅に対する割合)
   let h = (avail * fit.vis) / cutF;
   const maxH = (stageW * ((frame === 'close' && m.closeW) || fit.maxW)) / (ar * span); // closeW … 寄りだけの幅の上限(全身の絵の人)
@@ -1139,7 +1203,8 @@ const useXmasNovelPlace = (who, frame, artKey) => {
       // 名札は箱の上の縁から 15px はみ出るので、その上で切る
       const cutY = overlapX ? b.top - s.top - 20 : s.height;
       const top = bar ? bar.getBoundingClientRect().bottom - s.top + 8 : 56;
-      const p = xmasNovelPlaceFig({ stageW: f.width, top, cutY, ar, mark: XMAS_NOVEL_MARKS[who], frame });
+      const fm = art.tagName === 'IMG' ? String(art.currentSrc || art.src || '').match(new RegExp(`/${who}_([a-z]+)\\.`)) : null; // 表情(残す範囲の表を引く)
+      const p = xmasNovelPlaceFig({ stageW: f.width, top, cutY, ar, mark: XMAS_NOVEL_MARKS[who], frame, who, face: fm ? fm[1] : 'normal' });
       fig.style.height = `${Math.max(0, Math.round(cutY))}px`;
       Object.assign(art.style, { position: 'absolute', left: `${p.left}px`, top: `${p.top}px`, width: `${p.w}px`, height: `${p.h}px`, maxWidth: 'none', maxHeight: 'none', margin: '0' });
       fig.setAttribute('data-placed', '');
@@ -1579,7 +1644,8 @@ const xmasNovelSe = (kind) => {
     // 2026-11-28 社長「SEとかも明るすぎる」(台帳 r1126-093 追記1): 明るい・軽い音をやめ、手持ちの低く重い・静かな音へ。
     //   物音(tap・clap)= 低いこもった「コトッ」(trainingDice)/ オルゴール(music)= 下がっていく2音(trainingFail)/ 手がかり = 低い2音(enemyMove)/
     //   正解 = 重い「ドン」(attack。前の victory はファンファーレで、曲まで止めていた)/ はずれ = 低いうなり(trainingBad)/ 衝撃 = 今のまま(enemyAttack)
-    const map = { clap: 'trainingDice', laugh: 'enemySpecial', impact: 'enemyAttack', music: 'trainingFail', tap: 'trainingDice', clue: 'enemyMove', ok: 'attack', ng: 'trainingBad' };
+    // 手がかり・正解・はずれ・衝撃・物音は上の素材庫の音(XMAS_NOVEL_SE_LIB_DIRECT)、笑い声はファイルで鳴る。ここに残すのは素材庫に無い物だけ(対応表に鳴らない音を載せない)
+    const map = { clap: 'trainingDice', music: 'trainingFail' };
     const fn = (Audio_.fgSe || Audio_.se)[map[kind] || 'trainingDice'];
     if (typeof fn === 'function') fn();
   } catch (e) { /* 音が出せなくても読み進める */ }
@@ -1750,7 +1816,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
 //  場所の環境音(ずっと小さく鳴る・r1126-093 追記3)。背景の名前で決め、場面・背景が替わったらつなぎ目なく替える(14-audio.jsx の nvAmbient)
 //    外側(助手たちの前)・エンドの札(背景なし)は鳴らさない。下の表は背景と話が合わない所だけ
 //    C1-1 は「雪が、音を全部吸いこんでるみたい」と言う静かな山道なので静かな風。最初の夜(C1-6)・赤い字の手紙(C2-L)は夜のホール
-const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
+const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'END-G3': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
 //  2026-11-29 r1126-115 追記11②: 場所と時刻で音を重ねる(ホールは柱時計と暖炉・夜は壁越しの吹雪・屋根裏は梁のきしみ・壁の中は水滴)。
 //    夜 = 背景の名前に「夜・ろうそく・明け方・停電」がある所。12年前の場面も同じ決め方(あの夜も吹雪)
 const xmasNovelAmbientOf = (scene, bgName) => {
@@ -1819,7 +1885,7 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C7-B': 'silence', 'C7-P1': 'silence', 'C7-P2': 'melo_erfolg_piano', 'C7-P3': 'silence',
   'C7-4a': 'melo_erfolg_piano', 'C7-4b': 'silence', 'C7-5a': 'melo_erfolg_piano', 'C7-5b': 'silence',
   'C7-W': 'silence', 'C8-1': 'silence', 'C8-2': 'silence', 'C8-3': 'melo_erfolg_piano',
-  'C9-1': 'silence', 'C9-2': 'close_to_your_heart_alt', 'C10-1': 'silence', 'C10-2': 'silence',
+  'C9-1': 'silence', 'C9-2': 'silence', 'C10-1': 'silence', 'C10-2': 'silence',
   'C10-3': 'silence', 'C10-4': 'silence', 'C11-1': 'silence',
   'C11-N': 'melo_erfolg_piano', 'C11-A': 'melo_erfolg_piano', 'C11-B': 'silence', 'C2-X': 'silence',
   'END-X1': 'original_game_over', 'C5-X': 'silence', 'END-X2': 'original_game_over', 'C6-X': 'silence',
@@ -1831,6 +1897,8 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'OUT-O': 'original_profile', 'END-O2': 'close_to_your_heart_alt', 'OUT-O2': 'close_to_your_heart_alt', 'C12-1': 'close_to_your_heart_alt',
   'C12-2': 'melo_erfolg_piano', 'C12-3': 'silence', 'C12-4': 'silence', 'C12-5': 'silence',
   'C12-6': 'silence', 'C12-7': 'melo_erfolg_piano',
+  // 雰囲気の点検(MOOD.md): 怖い・悲しい山場の頭から明るい曲を鳴らさない。曲は抱きとめる所・ほっとした所から(下の切り替え)
+  'C9-2e': 'silence', 'C9-2k': 'silence', 'C9-2m': 'silence', 'PQ-14': 'silence', 'PO-6': 'silence', 'END-PO2': 'melo_erfolg_piano', 'OUT-JS': 'silence',
 });
 //  2026-11-29 社長「BGMを多く使いすぎてる。もっと環境音やSEで演出をしたほうがいい」: 推理サウンドノベルの手本どおり、曲は「ここぞ」の場面だけで鳴らす。
 //    鳴らすのは: 結末の札(END-*)・外側(画面の前で)・環境音の無い場所(町・助手たち)・下の表の場面。ほかの場面は曲を止め、場所の環境音(xmasNovelAmbientOf)と帯の音で空気を作る。
@@ -1869,6 +1937,10 @@ const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'END-B': [['B-3', 'silence']],
   'END-G': [['G-10', 'close_to_your_heart_alt']],
   'C12-4': [['12-4-5', 'silence']],
+  // 雰囲気の点検(MOOD.md): 子守歌は吹雪の中に単独で聞かせ、曲は抱きとめる帯・ほっとした所から
+  'C9-2': [['9-2-26', 'close_to_your_heart_alt']], 'C9-2e': [['DE-9-2-12b', 'close_to_your_heart_alt']],
+  'C9-2k': [['DK-9-2-9b', 'close_to_your_heart_alt']], 'C9-2m': [['DM-9-2-12b', 'close_to_your_heart_alt']],
+  'PQ-14': [['PQ-14-9', 'melo_erfolg_piano']], 'OUT-JS': [['OUT-JS-2', 'close_to_your_heart_alt']], 'END-G3': [['G3-7', 'silence']],
 });
 //  歌の入った曲を、まちがって鳴らさないための網(台本データの古い曲の鍵が残っていても、声の無い曲へ替える)
 const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
@@ -2399,7 +2471,7 @@ const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([
   { k: 'bgm', label: '曲', icon: '🎵', note: '流れる曲', gradient: 'from-fuchsia-500 to-pink-500', ring: 'border-fuchsia-400' },
   { k: 'se', label: '効果音', icon: '🔔', note: '扉・足音・鐘などの1回の音', gradient: 'from-cyan-500 to-indigo-500', ring: 'border-indigo-400' },
   { k: 'amb', label: '環境音', icon: '🌬️', note: '風・吹雪・暖炉・きしみなど、ずっと鳴る音', gradient: 'from-emerald-500 to-teal-500', ring: 'border-emerald-400' },
-  { k: 'clock', label: '時計', icon: '🕰️', note: '柱時計のチクタク(表紙・館の中・選ぶのを待つ間)', gradient: 'from-amber-500 to-orange-500', ring: 'border-amber-400' },
+  { k: 'clock', label: '時計', icon: '🕰️', note: '柱時計の振り子と、選ぶのを待つ間のチクタク', gradient: 'from-amber-500 to-orange-500', ring: 'border-amber-400' },
 ]);
 const xmasNovelVolumeNormalize = (raw) => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -2407,9 +2479,13 @@ const xmasNovelVolumeNormalize = (raw) => {
   XMAS_NOVEL_VOLUME_KINDS.forEach(({ k }) => { const n = Number(src[k]); out[k] = Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 100; });
   return out;
 };
-//  0〜100 → 倍率(100 = 1倍 = 今までどおり。下へ 30dB の幅。0 は消す)
-const xmasNovelVolumeScale = (pct) => (pct <= 0 ? 0 : Math.pow(10, ((Math.min(100, pct) - 100) * 0.3) / 20));
-const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return { bgm: xmasNovelVolumeScale(v.bgm), se: xmasNovelVolumeScale(v.se), amb: xmasNovelVolumeScale(v.amb), clock: xmasNovelVolumeScale(v.clock) }; };
+//  0〜100 → 倍率(100 = 1倍 = ゲームの音量 100 の大きさ。0 は消す)。
+//  2026-11-29 社長「音量が1でもでかすぎる」: 前は 100 から下へ 30dB の幅しかなく、1 でも 100 の約3%の大きさで鳴っていた。
+//  人の耳に合わせて小さい側ほど細かく効く「目盛り/100 の k 乗」にした(1 はほとんど聞こえない)。
+//  効果音・環境音・時計は 3乗(50 で約 -18dB。ゲームの効果音の 50 = -20dB とほぼ同じ)、曲は 4乗(50 で約 -24dB。ゲームの BGM の 50 = -27.5dB とほぼ同じ)
+const XMAS_NOVEL_VOLUME_CURVE = Object.freeze({ bgm: 4, se: 3, amb: 3, clock: 3 });
+const xmasNovelVolumeScale = (pct, k = 3) => (pct <= 0 ? 0 : Math.pow(Math.min(100, pct) / 100, k));
+const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return Object.fromEntries(['bgm', 'se', 'amb', 'clock'].map((k) => [k, xmasNovelVolumeScale(v[k], XMAS_NOVEL_VOLUME_CURVE[k])])); };
 const xmasNovelVolumeLoad = async () => { try { return xmasNovelVolumeNormalize(await storeGet(XMAS_NOVEL_VOLUME_KEY, null, false)); } catch (e) { return xmasNovelVolumeNormalize(null); } };
 const xmasNovelVolumeStore = async (vol) => { try { await storeSet(XMAS_NOVEL_VOLUME_KEY, xmasNovelVolumeNormalize(vol), false); return true; } catch (e) { return false; } };
 const xmasNovelVolumeApply = (vol) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setNovelVolume === 'function') Audio_.setNovelVolume(vol ? xmasNovelVolumeScales(vol) : null); } catch (e) { /* 音が出せなくても読み進める */ } };
