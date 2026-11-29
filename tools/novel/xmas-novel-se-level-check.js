@@ -21,6 +21,8 @@ const trimM = seSrc.match(/const XMAS_NOVEL_SE_TRIM_DB = Object\.freeze\(\{([\s\
 const TRIM = {}; if (trimM) { const re = /'([LF]\.[\w-]+)':\s*(-?[\d.]+)/g; let m; while ((m = re.exec(trimM[1]))) TRIM[m[1]] = Number(m[2]); }
 check('素材ごとの上げ下げの表(XMAS_NOVEL_SE_TRIM_DB)が読める', !!trimM && Object.keys(TRIM).length > 0);
 const CLOCK_IDS = ((seSrc.match(/XMAS_NOVEL_LIB_CLOCK_IDS = Object\.freeze\(\[([^\]]*)\]\)/) || [])[1] || '').match(/'(\w+)'/g)?.map((x) => x.slice(1, -1)) || [];
+// 振り子の録音(XMAS_NOVEL_CLOCK_FILES)は時計の口から鳴る(r1130 ミハリの点検: 名札が「効果音」になっていた)
+const CLOCK_FILES = [...((seSrc.match(/const XMAS_NOVEL_CLOCK_FILES = [^\n]*/) || [''])[0]).matchAll(/'(F\.[a-z0-9-]+)'/g)].map((m) => m[1]);
 const db = (g) => (g > 0 ? 20 * Math.log10(g) : -120);
 const momOf = (d) => { const W = 17640; let mom = 0; for (let s = 0; ; s += 4410) { let e = 0; const n = Math.min(W, d.length - s); for (let i = s; i < s + n; i += 1) e += d[i] * d[i]; mom = Math.max(mom, Math.sqrt(e / W)); if (s + W >= d.length) break; } return mom; };
 const inSe = (v) => v >= SE_LO && v <= SE_HI;
@@ -72,7 +74,7 @@ const launch = () => chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') 
       const buf = execFileSync('ffmpeg', ['-v', 'quiet', '-i', path.join(dir, f), '-ac', '1', '-ar', '44100', '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
       const d = new Float32Array(buf.buffer, buf.byteOffset, Math.floor(buf.length / 4));
       const t = TRIM[id] || 0; const v = db(momOf(d)) + t;
-      rows.push({ kind: '音のファイル', id, knob: '効果音', v, trim: t });
+      rows.push({ kind: '音のファイル', id, knob: CLOCK_FILES.includes(id) ? '時計' : '効果音', v, trim: t });
       check(`② ${id} の大きさが幅の中(${SE_LO}〜${SE_HI}dB)`, inSe(v), v.toFixed(1));
     });
   }
