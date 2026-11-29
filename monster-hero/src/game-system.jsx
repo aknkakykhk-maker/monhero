@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 924b795c949e20f8
+// generated-sha256: 43104def5d7cb72e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -39625,6 +39625,56 @@ const raidXmasStoryCandidates = (totals, nowMs) => {
   return out.filter(Boolean);
 };
 
+// ---- レイドバトル(A)のモンヒロバトルの伸び方(社長決定 r1129 レイド 追記3・案3「段階の伸び＋連携」) ----
+//  ・黒いサンタのレイドバトル(A)の戦いだけ。グランドスラム(B)・ジャック・ほかの遊び(モンヒロビート・カード)には効かない。
+//  ・① 段階の伸び: 黒いサンタが受けるダメージが段階で ×1.2 / 1.4 / 1.6 / 1.8 / 2.0(最後の段階を倒したあとのサンタも 2.0)。
+//  ・② 連携: 前の攻撃と「違う味方」かつ「違う種類の技」(近い攻撃・距離の攻撃・固有技・アシカ)でつなぐと1段上がる。
+//     1段ごとに +10%、15段まで。同じ味方が同じ種類の技を続けるか、味方が倒れると段が半分(切り捨て)。
+//     段はターンの終わりにまとめて動く(そのターンの攻撃はみな、ターンの始めの段で数える)。
+//     だから、カードを選んでいるときの予測のダメージと、実際のダメージがずれない(どちらも getDmg を通る)。
+//  ・掛けるのは 60-app.jsx の getDmg の最後の掛け算だけ(画面に出る数字・レイドへ送る数がそのまま大きくなる)。
+const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.2, 1.4, 1.6, 1.8, 2.0]);
+const RAID_XMAS_CHAIN = Object.freeze({ perStage: 0.10, max: 15 });
+const RAID_XMAS_CHAIN_KIND_LABELS = Object.freeze({ melee: '近い攻撃', range: '距離の攻撃', unique: '固有技', teaching: 'アシカ' });
+const raidXmasChainInitial = () => ({ stage: 0, last: null });
+// 黒いサンタのレイドバトル(A)の敵か(グランドスラムは raidJackTier が b で始まる)
+const raidXmasIsChainEnemy = (enemy) => !!enemy && enemy.raidXmas === true && /^a[1-6]$/.test(String(enemy.raidJackTier || ''));
+const raidXmasChainStageOf = (chain) => {
+  const n = Math.floor(Number(chain && chain.stage) || 0);
+  return Math.min(RAID_XMAS_CHAIN.max, Math.max(0, n));
+};
+const raidXmasBattleTierMult = (enemy) => {
+  if (!raidXmasIsChainEnemy(enemy)) return 1;
+  const i = Math.min(RAID_XMAS_BATTLE_TIER_MULTS.length, Math.max(1, Number(String(enemy.raidJackTier).slice(1)) || 1)) - 1;
+  return RAID_XMAS_BATTLE_TIER_MULTS[i];
+};
+// getDmg に掛ける倍率(黒いサンタのレイドバトル以外は 1)
+const raidXmasBattleDamageMult = (enemy, chain) => {
+  if (!raidXmasIsChainEnemy(enemy)) return 1;
+  return raidXmasBattleTierMult(enemy) * (1 + RAID_XMAS_CHAIN.perStage * raidXmasChainStageOf(chain));
+};
+// 1ターンの攻撃を連携の段へ。attacks は使った順の [{ monId, kind }]、downed はそのターンに倒れた味方がいたか
+//   返り値 { stage, last, gained(上がった段の数), broke(同じ技を続けた), halvedByDown }
+const raidXmasChainStep = (chain, attacks, downed = false) => {
+  let stage = raidXmasChainStageOf(chain);
+  let prev = chain && chain.last && typeof chain.last === 'object' ? chain.last : null;
+  let gained = 0, broke = false;
+  (Array.isArray(attacks) ? attacks : []).forEach((a) => {
+    if (!a || !a.monId || !RAID_XMAS_CHAIN_KIND_LABELS[a.kind]) return;
+    const cur = { monId: String(a.monId), kind: a.kind };
+    if (prev) {
+      if (prev.monId === cur.monId && prev.kind === cur.kind) broke = true;
+      else if (prev.monId !== cur.monId && prev.kind !== cur.kind) gained += 1;
+    }
+    prev = cur;
+  });
+  stage = Math.min(RAID_XMAS_CHAIN.max, stage + gained);
+  if (broke) stage = Math.floor(stage / 2);
+  const halvedByDown = downed === true && stage > 0;
+  if (halvedByDown) stage = Math.floor(stage / 2);
+  return { stage, last: prev, gained, broke, halvedByDown };
+};
+
 // ---- 期間中のモンヒロバトルのごほうび1.5倍(r1119-172 追記「期間中のボーナス」③・社長の選択) ----
 //  ・期間はクリスマスのイベントと同じ(11/28 10:00〜12/31 4:00)。見るたびに時刻で決める(保存しない)。
 //  ・掛けるのは、モンヒロバトルのランで配るブリーダー経験値・絆経験値・ダイヤ(60-app.jsx の awardRunRewards)と、
@@ -55503,7 +55553,7 @@ function BattleScreen({
   tacticsExInfo, activateTacticsEx, tacticsExCutin, hamCounterFx, skipHamCounterFx, tacticsExTurnUsed, passTacticsTurn, tacticsCoverSlot, tacticsHate, tacticsHateOn, aiCopy, aiCopyPreviewDmg = 0, tacticsExEffectsAt, tacticsExEnemyEffects, aiCopyHitting = false,
   tacticsExIntroVisible, dismissTacticsExIntro, tacticsPandoraForms, trickStartView, kyubiOrihimeStackMarks, sweetStackView, bowStackView, fateWheelView, tacticsShields, enemyConfuseTurns, luckBanners,
   teachingFx, totalTurnCount, turnCount, ultimateDistanceBreakLevels, ultraBattleView, enemyDefeating,
-  unifiedSpecialDefense, useEmergency, wave,
+  unifiedSpecialDefense, useEmergency, wave, raidXmasChain = null,
 }) {
   // 強化の札を「アイコン1行」と「数値つきの一覧」で切り替える(2026-09-20 ユーザー指摘)。
   // ★いくつ付いても高さが変わらないようにするための状態。ここが無いと、
@@ -56264,6 +56314,20 @@ function BattleScreen({
                 <span className="min-w-0 flex-1 truncate text-right text-slate-300">{raidGrowth.nextLevelUpTurn?`次の技強化 ${raidGrowth.nextLevelUpTurn}ターン目`:'技強化は出そろった'}</span>
                 <span className="shrink-0 text-slate-400">詳細›</span>
               </button>
+            )}
+            {/* 黒いサンタのレイドバトルの連携(r1129 レイド 追記3)。違う味方・違う種類の技でつなぐと1段上がり、与えるダメージが伸びる。
+                段が動いたターンだけ跳ねる(上がる)・揺れる(下がる)。key に pulse を入れて、動くたびに演出を出し直す */}
+            {raidXmasChain&&(
+              <div key={`raid-xmas-chain-${raidXmasChain.pulse||0}`} data-raid-xmas-chain={raidXmasChain.stage} data-raid-xmas-chain-anim={raidXmasChain.pulse>0&&raidXmasChain.dir?raidXmasChain.dir:undefined}
+                aria-label={`連携 ${raidXmasChain.stage}段。与えるダメージ ${raidXmasChain.mult.toFixed(2)}倍`}
+                className={`relative mt-1 flex w-full min-w-0 items-center gap-1.5 max-[359px]:gap-1 overflow-hidden whitespace-nowrap rounded-md border px-1.5 max-[359px]:px-1 py-0.5 text-[9px] max-[359px]:text-[8px] font-black leading-tight not-italic normal-case tracking-normal ${raidXmasChain.stage>=raidXmasChain.max?'border-amber-300/70 bg-amber-950/60 text-amber-50':raidXmasChain.stage>0?'border-sky-300/60 bg-sky-950/60 text-sky-50':'border-white/15 bg-slate-950/50 text-slate-200'}`}>
+                <span aria-hidden="true" data-raid-xmas-chain-glow className="pointer-events-none absolute inset-0 opacity-0" style={{background:'linear-gradient(90deg,rgba(56,189,248,0),rgba(125,211,252,.55),rgba(56,189,248,0))'}}></span>
+                <span className="relative shrink-0 text-sky-300">🔗 連携</span>
+                <span className="relative shrink-0"><b className={raidXmasChain.stage>=raidXmasChain.max?'text-amber-200':'text-sky-100'}>{raidXmasChain.stage}</b>/{raidXmasChain.max}段</span>
+                <span className="relative flex shrink-0 items-center gap-px" aria-hidden="true">{Array.from({length:raidXmasChain.max},(_,i)=>(<i key={i} className={`block h-1.5 w-[3px] rounded-sm ${i<raidXmasChain.stage?(raidXmasChain.stage>=raidXmasChain.max?'bg-amber-300':'bg-sky-300'):'bg-white/15'}`}></i>))}</span>
+                <span className="relative shrink-0 text-amber-200">与ダメ ×{raidXmasChain.mult.toFixed(2)}</span>
+                <span className="relative min-w-0 flex-1 truncate text-right text-slate-300">違う味方・違う技でつなぐ</span>
+              </div>
             )}
           </div>
         )}
@@ -67526,6 +67590,8 @@ const RaidJackDebugScreen = ({ onBack, onStartBattle, raidForce = false, onToggl
           </div>
           <div className="mt-1 text-[10px] text-slate-300">{(() => { const pk = fightKind === 'a' && fightTier === RAID_JACK_A_TIERS.length + 1; const t = pk ? RAID_JACK_PUMPKIN : raidJackTierAt(fightKind, fightTier - 1); return `${t.name}${pk ? '(共有ライフは無限・毎回ぜんかいから)' : ''}: ライフ ${t.hp.toLocaleString()} / 攻撃 ${t.atk.toLocaleString()} / 技 ${t.actionCount}本 / ${RAID_JACK_TURNS}ターン${fightKind === 'a' ? '(3・5・8・11ターン目に固有技が2段階、3・5ターン目にアシカが1段階成長)' : '(成長なし・アシカは最大Lv)'}`; })()}</div>
           <button data-raid-fight-start className={`${btn} mt-2 w-full border-orange-400/60 bg-orange-950/40`} onClick={() => { const pk = fightKind === 'a' && fightTier === RAID_JACK_A_TIERS.length + 1; if (onStartBattle && (pk ? onStartBattle('a', RAID_JACK_A_TIERS.length - 1, { pumpkin: true }) : onStartBattle(fightKind, fightTier - 1)) === false) say('編成できるモンスターがいません'); }}>この条件でジャックと戦う</button>
+          {/* 黒いサンタと戦う(A・段階1〜5・最後の段階を倒したあとのサンタ)。連携の札・段階の伸びの確認用(r1129 レイド 追記3) */}
+          {fightKind === 'a' && <button data-raid-xmas-fight-start className={`${btn} mt-1 w-full border-rose-400/60 bg-rose-950/40`} onClick={() => { const pk = fightTier === RAID_XMAS_A_TIERS.length + 1; if (onStartBattle) onStartBattle('a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, { ev: 'xmas', pumpkin: pk }); }}>🎅 黒いサンタの段階{Math.min(fightTier, RAID_XMAS_A_TIERS.length)}で戦う{fightTier === RAID_XMAS_A_TIERS.length + 1 ? '(倒したあとのサンタ)' : ''}</button>}
         </section>
 
         <section className="space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3">
@@ -142281,6 +142347,9 @@ function MonsterHeroGame() {
   const raidXmasClaimingRef = useRef(false);    // クリスマスの報酬の受け取りを同時に2つ走らせない(ジャックとは別)
   const raidXmasLastClaimRef = useRef(0);       // クリスマスの報酬の問い合わせ(ジャックと同じく5分あける)
   const raidJackLastClaimRef = useRef(0);       // HOMEへ戻るたびに問い合わせ直さない(5分あける。戦闘のあとは0に戻して今すぐ確かめる)
+  // 黒いサンタのレイドバトル(A)の連携の段(35-raid-xmas.jsx の raidXmasChainStep・r1129 レイド 追記3)。
+  //   段はターンの終わりにだけ動く。getDmg(予測も実際も)はこの state を読む。pulse は段が動いたときの演出の合図
+  const [raidXmasChain, setRaidXmasChain] = useState(() => ({ ...raidXmasChainInitial(), pulse: 0, change: null }));
   const raidJackDamageRef = useRef(0);          // ジャックへ出したダメージの累計(オーバーキルも含む・実際に出した分すべて)
   // レイドバトル(A)のEXスキルは、EXを持つ味方ごとに2回まで(専用ルール。2026-10-04 ユーザー指示で1回から変更)。ほかの戦いは今までどおり
   // レイドバトルのプレゼントの豪華さ(段階): WAVEが無いので、戦闘ターンが進むほど上がる(2ターンごとに1段階。2026-10-06 ユーザー指示)
@@ -153459,7 +153528,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       *fateAtkMult(livePermaBuff('fateStacks',null),slotIdx);
     // ★skillDmgMult … 運命のコイン(表4倍・裏0.5倍)・運命の輪(3倍・2倍)の「この技のダメージ」。ほかの呼び出しは渡さないので1倍
     // ★運命の輪の「敵の被ダメ+30%」は、モッチーの被ダメUP・サイコロックオンと同じ足し算の枠へ入れる
-    let finalDmg=Math.floor(attackerAtk*distMult*baseDmgMult*(Number(skillDmgMult)>0?Number(skillDmgMult):1)*totalBuffMult*(1.0+getWaveBuff('enemyTakenDmgBonus')+fateWheelEnemyTakenBonus(fateWheelRef.current)+tacticsExPsychoLockNow().enemyTakenBonus+additionalDmgMod+dreamPainTakenBonus(dreamPainRef.current)));
+    let finalDmg=Math.floor(attackerAtk*distMult*baseDmgMult*(Number(skillDmgMult)>0?Number(skillDmgMult):1)*totalBuffMult*(1.0+getWaveBuff('enemyTakenDmgBonus')+fateWheelEnemyTakenBonus(fateWheelRef.current)+tacticsExPsychoLockNow().enemyTakenBonus+additionalDmgMod+dreamPainTakenBonus(dreamPainRef.current))*raidXmasBattleDamageMult(enemy,raidXmasChain));
     if (isSecondOrLaterAtk) finalDmg=Math.floor(finalDmg*0.5);
     const specialRuleDifficulty=specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty);
     const elapsedTotalTurns=totalTurnCount+Math.max(0,turnCount-1);
@@ -153471,7 +153540,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       distanceBrokenDmg=applyUltimateDistanceBreak(turnPressedDmg,slotIdx,ultimateDistanceBreakLevels,specialRuleDifficulty,card.type);
     }
     return applyExtremeIntegerRule(distanceBrokenDmg,specialRuleDifficulty,'damageDealt');
-  }, [enemyDist, mainHero, atk, turnBuffs, permaBuffs, waveBuffs, distDmgBonus, distAptPct, ultimateDistanceBreakLevels, totalTurnCount, turnCount, wave, runMode, difficulty, extremeDifficulty, enemy, enemyIntent]); // wave は適性(タクティクス)と段階の特殊ルールが読む
+  }, [enemyDist, mainHero, atk, turnBuffs, permaBuffs, waveBuffs, distDmgBonus, distAptPct, ultimateDistanceBreakLevels, totalTurnCount, turnCount, wave, runMode, difficulty, extremeDifficulty, enemy, enemyIntent, raidXmasChain]); // wave は適性(タクティクス)と段階の特殊ルールが読む
 
   // 確定している追加ヒットまで含めた攻撃1枚の予測値。中央合計と各スロットで必ず同じ入口を使う。
   // ランダム会心は含めず、会心予約だけは実処理と同じ倍率を適用する。
@@ -154384,6 +154453,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     if(raidJackRunRef.current){
       raidJackRunRef.current.turns=Math.min(nextTurn,RAID_JACK_TURNS);
       if(nextTurn>RAID_JACK_TURNS){ finishRaidJack('turns'); return; }
+      // 黒いサンタのレイドバトル(A): ターンの終わりに連携の段を動かす(時間停止のターンは動かさず、次の本当のターンの終わりにまとめて)
+      if(raidJackRunRef.current.ev==='xmas'&&raidJackRunRef.current.kind==='a'&&nextTurn!==turnCount) advanceRaidXmasChain();
       // Aは 3 / 5 / 8 / 11 ターン目に、編成の全員の固有技が2段階ずつ・選んだアシカが1段階ずつ上がる(Bは成長しない)
       // レイドバトル専用: ターンが進むたびに味方全員が強くなり、自動回復の割合も上がる
       if(raidJackRunRef.current.kind==='a'&&nextTurn>=2&&nextTurn!==turnCount) raidJackTurnGrowth(nextTurn);
@@ -154863,6 +154934,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       if(!payable) return;
     }
     setIsBusy(true);
+    // 黒いサンタのレイドバトル(A)の連携: このターンに使った攻撃を、使った順に覚えておく。段はターンの終わり(advanceRaidXmasChain)でまとめて動く。
+    //   時間停止などで同じターンに2回来ても、足していく(倒れた子の印は、そのターンで最初に見たときのもの)
+    if(raidJackRunRef.current&&raidJackRunRef.current.ev==='xmas'&&raidJackRunRef.current.kind==='a'){
+      const run=raidJackRunRef.current;
+      const turnAttacks=usedCardEntries.filter(entry=>isAttackCard(entry.card)).map(entry=>{
+        const idx=entry.slotIdx!=null?entry.slotIdx:defaultSlot;
+        const mon=(isTacticsMode(runMode)?tacticsUnitsRef.current[idx]:null)||slots[idx];
+        const c=entry.card;
+        return { monId: mon?.id||null, kind: isAssistCard(c)?'teaching':c.type==='unique'?'unique':c.type==='range_atk'?'range':'melee' };
+      });
+      run.chainAttacks=[...(Array.isArray(run.chainAttacks)?run.chainAttacks:[]),...turnAttacks];
+      if(!Array.isArray(run.chainDownedBefore)) run.chainDownedBefore=(tacticsUnitsRef.current||[]).map(u=>!!(u&&normalizeTacticsUnit(u).downed));
+    }
     // ヘイト(試作): 使ったカードを、使った子のぶんとしてためる(同じ子の2枚目からは半分)
     if(tacticsHateOnFor(runMode)){
       const usesBySlot={};
@@ -156962,6 +157046,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       :{...card,evoLevel:0,uid:Math.random()});
     raidJackRunRef.current={ev:req.ev==='xmas'?'xmas':'jack',kind:isB?'b':'a',tierIndex:Math.min(Math.max(Math.floor(Number(req.tierIndex)||0),0),4),hitId:(req.ev==='xmas'&&raidJackSafeId(req.hitId))?req.hitId:raidJackMakeHitId(),eventId:raidJackSafeEventId(req.eventId),turns:1,finished:false,startLife:(!isB&&Number.isFinite(req.startLife)&&req.startLife>0)?Math.floor(req.startLife):null,pumpkin:!isB&&req.pumpkin===true};
     raidJackDamageRef.current=0;
+    setRaidXmasChain({ ...raidXmasChainInitial(), pulse: 0, change: null });
     setRaidJackResult(null);
     speciesChallengeBattleRunRef.current=null; battleScenarioRef.current=null;
     debugBattleRef.current=true; extremeRunRef.current=false; debugResultRef.current=false;
@@ -156997,6 +157082,29 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 山札・手札・捨て札にすでに配られているカードも、名前と段階をその場で差し替える
   // レイドバトル専用ルール: 1ターン進むごとに、味方全員の全ステータスが5%ずつ(RAID_JACK_TURN_GROWTH・掛け算で)上がり、
   // ライフ・ガッツの自動回復の割合が1.5%ずつ(RAID_JACK_TURN_REGEN_STEP)上がる。上がった上限のぶんは、いまのライフ・ガッツにも足す
+  // 黒いサンタのレイドバトル(A)の連携の段を、ターンの終わりに動かす(式は 35-raid-xmas.jsx の raidXmasChainStep)。
+  //   このターンに使った攻撃(processTurn が覚えた順)と、このターンに倒れた味方がいたかで決める
+  const advanceRaidXmasChain = () => {
+    const run=raidJackRunRef.current;
+    if(!run||run.ev!=='xmas'||run.kind!=='a') return;
+    const before=Array.isArray(run.chainDownedBefore)?run.chainDownedBefore:[];
+    const downed=(tacticsUnitsRef.current||[]).some((u,i)=>!!(u&&normalizeTacticsUnit(u).downed)&&!before[i]);
+    const attacks=Array.isArray(run.chainAttacks)?run.chainAttacks:[];
+    run.chainAttacks=[]; run.chainDownedBefore=null;
+    const prev=raidXmasChain;
+    const was=raidXmasChainStageOf(prev);
+    const step=raidXmasChainStep(prev,attacks,downed);
+    const dir=step.stage>was?'up':step.stage<was?'down':null;
+    run.chainMax=Math.max(run.chainMax||0,step.stage);
+    setRaidXmasChain({ stage:step.stage, last:step.last, pulse:dir?(Number(prev.pulse)||0)+1:(Number(prev.pulse)||0), change:dir?{ dir, from:was, to:step.stage, broke:step.broke, down:step.halvedByDown }:(prev.change||null) });
+    if(dir==='up'){
+      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(1)}`, 'up');
+      addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
+    } else if(dir==='down'){
+      pushBattleLog(`連携が途切れた…(${step.broke?'同じ技を続けた':'味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');
+      addPopup(`連携 ${step.stage}段に…`, 'ally', 'text-slate-300 font-black text-xl');
+    }
+  };
   const raidJackTurnGrowth = (turn) => {
     const before = tacticsUnitsRef.current || [];
     const grown = before.map((unit) => {
@@ -161746,7 +161854,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(!list.length) return false;
           const teachingIds=getActiveTeachingCards().map(c=>c.id).slice(0,RAID_JACK_TEACHING_MAX);
           setRunMode(mode); setDifficulty('Normal'); setExtremeRun(false);
-          setRaidJackStartRequest({mode,kind,tierIndex,party:list.slice(0,1+RAID_JACK_ALLY_MAX),teachingIds,eventId:RAID_JACK_DEBUG_EVENT_ID,pumpkin:!isB&&opts&&opts.pumpkin===true});
+          // opts.ev==='xmas' は黒いサンタと戦う確認(デバッグ用のイベントid raid_xmas_debug で送る・端末の記録には書かない)
+          const xmasFight=!isB&&!!opts&&opts.ev==='xmas';
+          setRaidJackStartRequest({mode,kind,tierIndex,party:list.slice(0,1+RAID_JACK_ALLY_MAX),teachingIds,eventId:xmasFight?RAID_XMAS_EVENT.debugId:RAID_JACK_DEBUG_EVENT_ID,pumpkin:!isB&&opts&&opts.pumpkin===true,...(xmasFight?{ev:'xmas'}:{})});
           return true;
         }}/>)}
         {gameState==='SPECIES_CHALLENGE_DEBUG'&&(()=>{
@@ -163802,6 +163912,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             guardValueOf={guardValueOf} tacticsSlotGuardValue={tacticsSlotGuardValue}
             tacticsExInfo={tacticsExInfo} activateTacticsEx={activateTacticsEx} tacticsExCutin={tacticsExCutin} hamCounterFx={hamCounterFx} skipHamCounterFx={skipHamCounterFx}
             tacticsExIntroVisible={tacticsExIntroVisible} dismissTacticsExIntro={dismissTacticsExIntro} tacticsPandoraForms={tacticsPandoraForms} trickStartView={trickStartView} kyubiOrihimeStackMarks={kyubiOrihimeStackMarks} tacticsShields={isTacticsMode(runMode)&&tacticsExEnabled?[0,1,2,3].map(i=>tacticsExShieldAt(tacticsExState,i,tacticsExNow)):null} sweetStackView={sweetStackView} bowStackView={bowStackView} fateWheelView={fateWheelView} enemyConfuseTurns={enemyConfuseTurns} luckBanners={luckBanners}
+            raidXmasChain={raidXmasIsChainEnemy(enemy)?{ stage:raidXmasChainStageOf(raidXmasChain), max:RAID_XMAS_CHAIN.max, mult:raidXmasBattleDamageMult(enemy,raidXmasChain), tierMult:raidXmasBattleTierMult(enemy), pulse:raidXmasChain.pulse||0, dir:raidXmasChain.change?.dir||null }:null}
             tacticsExTurnUsed={tacticsExTurnUsed} passTacticsTurn={passTacticsTurn} tacticsHate={tacticsHate} tacticsHateOn={tacticsHateOnFor(runMode)} aiCopy={EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido?aiCopy:null} aiCopyPreviewDmg={EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido?aiCopyPredictedDmg(aiCopy):0} aiCopyHitting={!!(attackAnim&&aiCopyHitRef.current&&!isTacticsMode(runMode))} tacticsCoverSlot={tacticsExEnabled?tacticsExCoverSlot(tacticsExState,tacticsUnits,tacticsExNow):null}
             guts={guts} hand={hand} heroCardBonus={heroCardBonus} heroDist={heroDist}
             hp={hp} iceLockActive={iceLockActive} iceLockPreparing={iceLockPreparing} iceLockTurns={iceLockTurns}
@@ -169064,6 +169175,14 @@ const createAnimationStyle = () => {
     [data-enemy-motion="jack"] { --em-c: 251,146,60; }
     [data-enemy-motion="pumpkin"] { --em-c: 253,186,116; }
     [data-enemy-motion="santa"] { --em-c: 239,68,68; }
+    /* 黒いサンタのレイドバトルの連携の札(r1129 レイド 追記3)。段が上がると跳ねて光り、下がると揺れる。動くのは transform / opacity だけ */
+    @keyframes raidXmasChainUp { 0% { transform: scale(1); } 30% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    @keyframes raidXmasChainGlow { 0% { opacity: .95; } 100% { opacity: 0; } }
+    @keyframes raidXmasChainDown { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+    [data-raid-xmas-chain-anim="up"] { animation: raidXmasChainUp .5s ease-out; }
+    [data-raid-xmas-chain-anim="up"] > [data-raid-xmas-chain-glow] { animation: raidXmasChainGlow .9s ease-out forwards; }
+    [data-raid-xmas-chain-anim="down"] { animation: raidXmasChainDown .4s ease-in-out; }
+    @media (prefers-reduced-motion: reduce) { [data-raid-xmas-chain-anim] { animation: none !important; } [data-raid-xmas-chain-anim] > [data-raid-xmas-chain-glow] { animation: none !important; opacity: 0; } }
     /* ジャックのオーラ(段階1〜5でどんどん派手に)。色: 橙 → 金橙 → 紫 → 赤 → 虹金。動くのは transform / opacity だけ */
     [data-jack-aura-el] { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
     [data-jack-aura-el] > i { position: absolute; inset: 10% 8% 6%; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
