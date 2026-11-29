@@ -277,8 +277,8 @@ const SHOTS_115NS = [
   { name: 'ns03-glove', row: 'IH-3-2-9', side: 1, endings: ['END-G', 'END-O5', 'END-O6'], label: 'END-O7 吹きだまりの手袋' },
   { name: 'ns04-o7', row: 'O7-1', side: 1, endings: ['END-G', 'END-O5', 'END-O6'], label: 'END-O7 エンドの札' },
   { name: 'ns05-an20', row: 'AN20', side: 1, endings: ['END-G'], label: '序章 AN20 の選択(✦)' },
-  { name: 'ns06-letter', row: 'GH-0-2-6', side: 2, endings: ['END-G'], label: 'END-G3 きゅうこの書き置き' },
-  { name: 'ns07-g3', row: 'G3-2', side: 2, endings: ['END-G'], label: 'END-G3 結びの1行' },
+  { name: 'ns06-letter', row: 'G3-8', side: 2, endings: ['END-G'], label: 'END-G3 きゅうこの書き置き' },
+  { name: 'ns07-g3', row: 'G3-12', side: 2, endings: ['END-G'], label: 'END-G3 誰もいないホールの柱時計' },
   { name: 'ns08-an110', row: 'AN110', side: 1, endings: ['END-G'], label: '真ルート AN110 の選択(✦)' },
   { name: 'ns09-dora', row: 'KB-8-2-5', side: 2, endings: ['END-G'], label: 'END-B2 「おでのだ」' },
   { name: 'ns10-b2', row: 'B2-2', side: 1, endings: ['END-G'], label: 'END-B2 結びの1行' },
@@ -623,7 +623,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
-      await page.locator(sh.list ? '[data-xmas-novel-chapters]' : sh.history ? '[data-xmas-novel-endings]' : '[data-xmas-novel-continue]').click({ timeout: 8000 });
+      await page.locator(sh.list ? '[data-xmas-novel-map-open]' : sh.history ? '[data-xmas-novel-endings]' : '[data-xmas-novel-continue]').click({ timeout: 8000 });
       await page.waitForTimeout(sh.wait || 2600);
       // 文字送りを最後まで(1回だけ叩く。問いの行はそのまま)
       const row = await page.evaluate(() => { const r = document.querySelector('[data-xmas-novel]'); return r ? r.getAttribute('data-row') : null; });
