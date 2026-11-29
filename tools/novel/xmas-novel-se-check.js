@@ -34,7 +34,8 @@ const ids = box.window.MH_SE_SYNTH.list.map((x) => x.id);
 const files = JSON.parse(fs.readFileSync(path.join(LIB, 'index.json'), 'utf8'));
 const fileIds = (Array.isArray(files) ? files : Object.keys(files).map((k) => ({ file: k }))).map((x) => String(x.file || x.id || x.name || '').replace(/\.mp3$/, '')).filter(Boolean);
 const build = fs.readFileSync(path.join(ROOT, 'tools/novel/xmas-novel-build.js'), 'utf8');
-const marks = new Set([...build.matchAll(/'([LF])\.([A-Za-z0-9-]+)'/g)].map((m) => `${m[1]}.${m[2]}`));
+// Q. = 予約の名前(襲われる場面の音・r1130)。画面が L. と同じ合成の部品で鳴らすので、L. として数える
+const marks = new Set([...build.matchAll(/'([LFQ])\.([A-Za-z0-9-]+)'/g)].map((m) => `${m[1] === 'Q' ? 'L' : m[1]}.${m[2]}`));
 const missL = ids.filter((id) => !marks.has(`L.${id}`));
 const missF = fileIds.filter((id) => id !== 'bell-toll-omen-x3' && !marks.has(`F.${id}`));
 check('② 〔音:〕の名前で、合成の音を全部選べる', !missL.length, missL.join(' ') || `${ids.length}個`);
