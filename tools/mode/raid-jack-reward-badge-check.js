@@ -32,7 +32,7 @@ const from = screenSrc.indexOf('const RaidJackRewardChips');
 const to = screenSrc.indexOf('// 報酬一覧(モード別・難易度別)。');
 check('報酬の行・段階ごとの報酬の部品を切り出せる', from >= 0 && to > from);
 const code = babel.transformSync(
-  `const { RAID_JACK_REWARDS, RAID_JACK_A_TIERS, raidJackRewardParts, raidJackClaimId, raidJackPlaceId, raidJackNoneId } = deps;\n// 言葉の切れ目で折る部品(41-screen-ui.jsx)は切り出していないので、字をそのまま返す代わりを置く(印の有無だけを見る検査)\nconst JA_WRAP_STYLE = {}; const jaWrap = (t) => t;\n${screenSrc.slice(from, to)}\nmodule.exports = { RaidJackTierRewards };`,
+  `const { RAID_JACK_REWARDS, RAID_JACK_A_TIERS, raidJackRewardParts, raidJackClaimId, raidJackPlaceId, raidJackNoneId } = deps;\n// 言葉の切れ目で折る部品(41-screen-ui.jsx)は切り出していないので、字をそのまま返す代わりを置く(印の有無だけを見る検査)\nconst JA_WRAP_STYLE = {}; const jaWrap = (t) => t;\n// 画面はイベントの定義(36-raid-xmas-api.jsx の RAID_EVENT_JACK)を既定で読む。ここではジャックの値だけを渡す\nconst RAID_EVENT_JACK = { rewards: RAID_JACK_REWARDS, aTiers: RAID_JACK_A_TIERS, lastTierWord: '大王', endLabel: '11/1 4:00' };\n${screenSrc.slice(from, to)}\nmodule.exports = { RaidJackTierRewards };`,
   { presets: [[PRESET_REACT, { runtime: 'classic' }]], filename: 'badge.jsx' }).code;
 const mod = { exports: {} };
 new Function('module', 'exports', 'React', 'deps', code)(mod, mod.exports, React, o);
@@ -66,7 +66,7 @@ check('順位の印のid: rank_a1 → rank_a1_p2 / final_b → final_b_p3', o.ra
 const app = read('monster-hero/src/parts/60-app.jsx');
 check('配るときに、順位つきの印(raidJackPlaceId)も受け取り済みの印へ一緒に入れる', /found\.due\.filter\(entry=>entry\.place\)\.map\(entry=>raidJackPlaceId\(entry\.id,entry\.place\)\)/.test(app));
 const api = read('monster-hero/src/parts/36-raid-jack-api.jsx');
-check('順位の報酬(A順位・B最終)は、届けた順位(place)を持って返る', /RAID_JACK_REWARDS\.aRank\[i\]\[place\], place \+ 1\)/.test(api) && /RAID_JACK_REWARDS\.bFinal\[place\], place \+ 1\)/.test(api));
+check('順位の報酬(A順位・B最終)は、届けた順位(place)を持って返る', /(?:RAID_JACK_REWARDS|rewards)\.aRank\[i\]\[place\], place \+ 1\)/.test(api) && /(?:RAID_JACK_REWARDS|rewards)\.bFinal\[place\], place \+ 1\)/.test(api));
 // 保存の上限(64)に収まる
 check('印が増えても保存の上限(64個)に収まる(最大でも30個ほど)', 2 + 5 + 5 * 2 + 5 + 2 <= 64);
 

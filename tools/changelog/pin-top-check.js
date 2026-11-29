@@ -42,7 +42,13 @@ if (grand) {
   // 固定の札の題は短く(2026-11-10 社長「モンヒロビート本オープン記念 これだけにしといて」)。一覧の行の題はそのまま
   check('固定の札の題は「モンヒロビート本オープン記念」', grand.pinTitle === 'モンヒロビート本オープン記念', String(grand.pinTitle));
   const app = fs.readFileSync(path.join(web, 'src/parts/60-app.jsx'), 'utf8');
-  check('固定の札は pinTitle があればそれを出す', /data-changelog-pinned-title[^>]*>\{typeof c\.pinTitle==='string'&&c\.pinTitle\?c\.pinTitle:/.test(app));
+  // 2026-11-27 r1126-068: 札の題は changelogEventListTitle(listTitle → pinTitle → 題から【…】等を落とした物)
+  const part17 = fs.readFileSync(path.join(web, 'src/parts/17-release-changelog-login-missions.jsx'), 'utf8');
+  const lt = part17.match(/const changelogEventListTitle = [\s\S]*?\n\};\n/);
+  const listTitleOf = lt ? vm.runInNewContext(`${lt[0]}; changelogEventListTitle`) : () => '';
+  check('固定の札は pinTitle があればそれを出す', /data-changelog-pinned-title[^>]*>\{listTitle\}/.test(app) && /const listTitle=changelogEventListTitle\(c\)/.test(app)
+    && listTitleOf({ pinTitle: 'A', title: 'B' }) === 'A' && listTitleOf({ listTitle: 'C', pinTitle: 'A', title: 'B' }) === 'C'
+    && listTitleOf({ title: '【開催予告】クリスマスイベント『聖夜の名探偵』を開催します' }) === 'クリスマスイベント『聖夜の名探偵』');
   check('固定は 11/29 23:59 まで(周回5倍の終わり)', grand.pinTop && grand.pinTop.until === '2026-11-29T23:59:00+09:00', JSON.stringify(grand.pinTop));
   const cases = [
     ['2026-11-09T09:59:00+09:00', false, '出はじめの前'],
@@ -83,6 +89,9 @@ check('pinTop の days は日時が読めないときは固定しない', change
   const up = m ? vm.runInNewContext(`${m[0]}; changelogEventUpcoming`) : () => false;
   const teaser = CHANGELOG.find((e) => e && e.assistantNotice && e.assistantNotice.id === 'update_notice_flower3_2026_v1');
   check('ハナウタ・ノートの予告は 11/23 10:00 より前だけ「開催予定」', !!teaser && up(teaser, at('2026-11-22T22:30:00+09:00')) === true && up(teaser, at('2026-11-23T10:00:00+09:00')) === false);
+  // クリスマスの予告も同じ(台帳 r1126-038・ミハリが見つけた「11/28 から開催中と出る」)
+  const xmasTeaser = CHANGELOG.find((e) => e && e.assistantNotice && e.assistantNotice.id === 'update_notice_xmas_2026_notice_v1');
+  check('クリスマスの予告は 11/28 10:00 より前だけ「開催予定」', !!xmasTeaser && up(xmasTeaser, at('2026-11-27T13:00:00+09:00')) === true && up(xmasTeaser, at('2026-11-28T09:59:00+09:00')) === true && up(xmasTeaser, at('2026-11-28T10:00:00+09:00')) === false);
   const app = fs.readFileSync(path.join(web, 'src/parts/60-app.jsx'), 'utf8');
   check('固定の札は開始前なら「📅 開催予定」・それ以外は「開催中」', /changelogEventUpcoming\(c\)\?'📅 開催予定':`[^`]*開催中`/.test(app));
   check('eventStartAt の無い項目は「開催予定」にならない', up({}, at('2026-01-01T00:00:00+09:00')) === false); }

@@ -362,7 +362,7 @@ const CardDeckShare = ({ db, decks, collection, frame = null, onBack, unlocked =
     setBusy(true); setMsg('');
     const r = await cardShareRegister({ ownerId: selfId, name: profile.name, icon: profile.icon, frame, deck: picked, tactics: { ...cardShareNormalizeTactics(tactics, picked), name: picked.name, habit: cardShareMainHabit(framesNow, tactics.habit), ...(framesNow ? { f: cardTacticPackFrames(framesNow) } : {}) } });
     if (r === 'ok') { setMine(await cardShareFetchMine(selfId)); setMsg('登録しました。ほかのブリーダーが、このデッキと戦えます'); }
-    else setMsg(r === 'locked' ? 'この端末では登録を書きかえられません(登録した端末で操作してください)' : r === 'bad' ? `このデッキは登録できませんでした(${cardShareBadReason(db, picked, tactics)})` : r === 'nokey' ? 'この端末に保存できなかったため、登録できませんでした' : '通信できませんでした。電波のよい所で、もう一度お試しください');
+    else setMsg(r === 'locked' ? 'この端末では登録を書きかえられません(登録した端末で操作してください)' : r === 'bad' ? `このデッキは登録できませんでした(${cardShareBadReason(db, picked, tactics)})` : r === 'nokey' ? 'この端末に保存できなかったため、登録できませんでした' : '通信できませんでした。電波のよい所で、もう1度お試しください');
     setBusy(false);
   };
   const unregister = async () => {
@@ -370,7 +370,7 @@ const CardDeckShare = ({ db, decks, collection, frame = null, onBack, unlocked =
     setBusy(true); setMsg('');
     const r = await cardShareUnregister(selfId);
     if (r === 'ok' || r === 'none') { setMine(null); setMsg('登録をやめました'); }
-    else setMsg(r === 'locked' || r === 'nokey' ? 'この端末では登録をやめられません(登録した端末で操作してください)' : '通信できませんでした。もう一度お試しください');
+    else setMsg(r === 'locked' || r === 'nokey' ? 'この端末では登録をやめられません(登録した端末で操作してください)' : '通信できませんでした。もう1度お試しください');
     setBusy(false);
   };
   const chip = (on) => `rounded-lg px-2 py-1 text-[12px] font-black ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`;
@@ -433,7 +433,7 @@ const CardDeckShare = ({ db, decks, collection, frame = null, onBack, unlocked =
   const body = (
       <div className={embedded ? 'space-y-3 pb-2' : `${SCREEN_LIST_CLASS} space-y-3 pb-4`}>
         {mine === undefined && <p className="text-[13px] font-bold text-slate-300">読み込み中…</p>}
-        {mine !== undefined && off && <p data-card-share-off className="rounded-xl border border-amber-300/40 bg-amber-500/10 p-3 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>{jaWrap('いまは準備中です。しばらくしてから、もう一度開いてください')}</p>}
+        {mine !== undefined && off && <p data-card-share-off className="rounded-xl border border-amber-300/40 bg-amber-500/10 p-3 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>{jaWrap('いまは準備中です。しばらくしてから、もう1度開いてください')}</p>}
         {mine !== undefined && !off && onFight && part === 'all' && (
           <div className="flex gap-1.5" role="tablist">
             {[['fight', '戦う'], ['mine', '自分のデッキを登録']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} data-card-share-tab={id} className={`flex-1 ${chip(tab === id)} py-2`} onClick={() => { Audio_.fgSe.tap(); setTab(id); }}>{label}</button>)}
@@ -550,6 +550,8 @@ const useCardShareEntry = (breederId, self = false) => {
   return state;
 };
 const CARD_SHARE_TILE_CLASS = 'rounded-2xl border-2 border-amber-600/60 bg-indigo-950/50 p-2';
+// デッキ名は切らずに折り返す(3行まで。ふつうは1〜2行)(2026-11-24 社長「デッキ名切れてる」)。裏クイックの札が名前の上に乗らないよう data-quick-avoid を付ける(45-quick-anywhere-float)
+const CARD_SHARE_NAME_STYLE = { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3, overflow: 'hidden', ...JA_WRAP_STYLE };
 // 3体のカード絵を少し重ねて並べる
 const CardShareDeckThumbs = ({ entry }) => {
   const db = typeof CARD_BATTLE_DATA !== 'undefined' ? CARD_BATTLE_DATA : null;
@@ -672,11 +674,11 @@ const CardShareDeckTile = ({ mode = 'self', breederId = null, onOpen = null }) =
   const t = entry ? cardShareNormalizeTactics(entry.tactics) : null;
   const head = <small className="block text-[10px] font-black text-amber-300">バトルカードのデッキ</small>;
   const tile = self ? (
-    <button type="button" data-profile-show="card-deck" data-card-share-tile="self" onClick={() => { if (onOpen) { Audio_.fgSe.tap(); onOpen(); } }} className={`${CARD_SHARE_TILE_CLASS} block w-full text-left active:scale-[.98]`}>
+    <button type="button" data-profile-show="card-deck" data-quick-avoid data-card-share-tile="self" onClick={() => { if (onOpen) { Audio_.fgSe.tap(); onOpen(); } }} className={`${CARD_SHARE_TILE_CLASS} block w-full text-left active:scale-[.98]`}>
       {head}
       {loading ? <span className="mt-2 block text-[12px] font-bold text-slate-400">読み込み中…</span> : entry ? (<>
         <span className="mt-1.5 block"><CardShareDeckThumbs entry={entry}/></span>
-        <b className="mt-1 block truncate text-[14px] font-black text-white">{t.name || 'デッキ'}</b>
+        <b data-card-share-tile-name className="mt-1 block break-words text-[13px] font-black leading-tight text-white" style={CARD_SHARE_NAME_STYLE}>{jaWrap(t.name || 'デッキ')}</b>
         <small className="block text-[11px] font-black text-pink-300">{(cardShareSmartText(t).split('(')[0])}</small>
       </>) : (<>
         <span className="mt-2 block text-[13px] font-black text-slate-300">登録していません</span>
@@ -684,10 +686,10 @@ const CardShareDeckTile = ({ mode = 'self', breederId = null, onOpen = null }) =
       </>)}
     </button>
   ) : (
-    <div data-profile-show="card-deck" data-card-share-tile="friend" className={CARD_SHARE_TILE_CLASS}>
+    <div data-profile-show="card-deck" data-quick-avoid data-card-share-tile="friend" className={CARD_SHARE_TILE_CLASS}>
       {head}
       <span className="mt-1.5 block"><CardShareDeckThumbs entry={entry}/></span>
-      <b className="mt-1 block truncate text-[14px] font-black text-white">{t.name || 'デッキ'}</b>
+      <b data-card-share-tile-name className="mt-1 block break-words text-[13px] font-black leading-tight text-white" style={CARD_SHARE_NAME_STYLE}>{jaWrap(t.name || 'デッキ')}</b>
       <small className="block text-[11px] font-black text-pink-300">{(cardShareSmartText(t).split('(')[0])}</small>
       <button type="button" data-card-share-tile-detail onClick={() => { Audio_.fgSe.tap(); setDetail(true); }} className="mt-0.5 text-[11px] font-black text-pink-200">
         {`${entry.battles}戦 ${entry.deckWins}勝 詳細 ›`}
