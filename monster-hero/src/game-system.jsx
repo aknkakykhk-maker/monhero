@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 84e108a41aa1490a
+// generated-sha256: 2f076c0c97be335b
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -68677,17 +68677,17 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
     <div data-xmas-story className="space-y-3">
       {!preMain && (
         <section data-xmas-novel-entry>
-          <div className="mh-xmas-case-tab mh-xmas-mincho" aria-hidden="true">事件記録　No.13</div>
+          <div className="mh-xmas-case-tab mh-xmas-mincho" aria-hidden="true">このイベントの物語</div>
           <button type="button" data-xmas-novel-open disabled={!novelOpen} onClick={() => { if (novelOpen) openXmasNovel({ force: allOpen }); }}
             aria-label="事件簿を開く" className="mh-xmas-case pb-3 pt-[84px] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[20px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100">
             <span className="mh-xmas-case-bg" style={{ backgroundImage: `url(${XMAS_STORY_CASE_BG})` }} aria-hidden="true" />
             <span className="mh-xmas-case-glow" aria-hidden="true" />
             <span className="mh-xmas-case-file block">
-              <span className="mh-xmas-case-seal mh-xmas-mincho" aria-hidden="true">記録</span>
+              {/* 判子の「記録」は押せるボタンに見えるので置かない(総点検 AT-2611E-419) */}
               <span className="mh-xmas-case-series mh-xmas-mincho block text-[22px] font-black leading-tight">{typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.series : '事件簿'}</span>
               <span className="mh-xmas-mincho mt-0.5 block text-[13px] font-bold text-[#a59c87]">{typeof XMAS_NOVEL_GAME !== 'undefined' ? `―${XMAS_NOVEL_GAME.title}―` : ''}</span>
               <span className="mh-xmas-case-rule block" aria-hidden="true" />
-              <span className="mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]">{novelEnded ? '遊べる期間は終わりました(記録は残っています)' : typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.sub : ''}</span>
+              <span className="mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]">{novelEnded ? '遊べる期間は終わりました(記録は残っています)' : '推理のノベルゲーム。選んだ道で結末が変わります'}</span>
               <span className="mt-2.5 flex justify-end">
                 <span className="mh-xmas-case-go mh-xmas-mincho text-[14px]">事件簿を開く<ChevronRight size={18} /></span>
               </span>
