@@ -55,7 +55,7 @@ fgKeys.forEach((k, i) => {
   const used = new RegExp(`(\\bfgSe|\\bse|\\|\\| \\{\\}\\))\\.${k.key}\\b|: '${k.key}'|\\[\\s*'${k.key}'|xmasNovelSeFn\\('${k.key}'\\)`).test(code(allNovel)) || new RegExp(`fgSe\\.${k.key}\\b`).test(tapLine);
   if (!used) return;
   const b = fgBody(i).replace(/nvBusOf\('clock'\) \|\| seBus/g, "nvBusOf('clock')");
-  const se = /\.connect\((seBus|reverb)\)/.test(b);
+  const se = /\.connect\((seBus|reverb|nvTrim\('\w+', (seBus|reverb)\))\)/.test(b); // nvTrim = 素材ごとの大きさの節(効果音の口・響きの手前)
   const clock = /nvBusOf\('clock'\)/.test(b);
   const bad = b.match(/toDestination\(|\.connect\((uiBus|bgmGain|masterOut)\)|stopOthers\(|playBGM\(|nvBusOf\('amb'\)/g);
   check(`② fgSe.${k.key} は1つの口だけへつながる`, !bad && (se !== clock), { se, clock, bad });

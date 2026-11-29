@@ -17,13 +17,27 @@ const check = (name, ok, extra) => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${
 const src = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-screen-xmas-novel.jsx'), 'utf8');
 const a = src.indexOf('const XMAS_NOVEL_VOLUME_KINDS'); const b = src.indexOf('const xmasNovelVolumeLoad');
 check('音量の正規化の部品が見つかる', a > 0 && b > a);
-const lib = new Function(`${src.slice(a, b)}; return { xmasNovelVolumeNormalize, xmasNovelVolumeScale, xmasNovelVolumeScales };`)();
+const lib = new Function(`${src.slice(a, b)}; return { xmasNovelVolumeNormalize, xmasNovelVolumeScale, xmasNovelVolumeScales, XMAS_NOVEL_VOLUME_CURVE };`)();
 const def = lib.xmasNovelVolumeNormalize(null);
 check('① 保存が無いときは全部 100(今までの聞こえ方)', JSON.stringify(def) === JSON.stringify({ v: 1, bgm: 100, se: 100, amb: 100, clock: 100 }), def);
 const bad = lib.xmasNovelVolumeNormalize({ bgm: -5, se: 'x', amb: 50.4, clock: 900 });
 check('① 壊れた値・範囲の外は 0〜100 の整数へ(読めない物は 100)', JSON.stringify(bad) === JSON.stringify({ v: 1, bgm: 0, se: 100, amb: 50, clock: 100 }), bad);
 check('① 配列・文字列は既定へ', lib.xmasNovelVolumeNormalize([1, 2]).bgm === 100 && lib.xmasNovelVolumeNormalize('70').se === 100);
 check('① 100 は 1倍・0 は消す・50 は 1倍より小さい', lib.xmasNovelVolumeScale(100) === 1 && lib.xmasNovelVolumeScale(0) === 0 && lib.xmasNovelVolumeScale(50) > 0 && lib.xmasNovelVolumeScale(50) < 1);
+// ① 目盛りと聞こえ方(2026-11-29 社長「音量が1でもでかすぎる」): 1 はほとんど聞こえない・50 はゲームの音量 50 とほぼ同じ・100 は今の最大
+{
+  const dB = (g) => 20 * Math.log10(g);
+  const sc = lib.xmasNovelVolumeScales({ bgm: 1, se: 1, amb: 1, clock: 1 });
+  check('① 1 はほとんど聞こえない(どのつまみも 100 より 90dB 以上小さい)', Object.values(sc).filter((x) => typeof x === 'number').every((g) => dB(g) <= -90), sc);
+  const half = lib.xmasNovelVolumeScales({ bgm: 50, se: 50, amb: 50, clock: 50 });
+  const gameSe50 = -20, gameBgm50 = -27.5; // 14-audio.jsx の _gainFromPct(50)・_bgmGain(50)/_bgmGain(100)
+  check('① 50 の効果音・環境音・時計はゲームの効果音 50 と ±3dB', ['se', 'amb', 'clock'].every((k) => Math.abs(dB(half[k]) - gameSe50) <= 3), half);
+  check('① 50 の曲はゲームの BGM 50 と ±4dB', Math.abs(dB(half.bgm) - gameBgm50) <= 4, half.bgm);
+  const steps = [1, 2, 5, 10, 25, 50, 75, 99, 100].map((p) => lib.xmasNovelVolumeScale(p, 3));
+  check('① 目盛りを上げると必ず大きくなる', steps.every((g, i) => i === 0 || g > steps[i - 1]));
+  const au = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/14-audio.jsx'), 'utf8');
+  check('① ゲームの効果音・BGM の目盛り(比べる相手)が変わっていない', /_gainFromPct = \(pct\) => pct <= 0 \? 0 : Math\.pow\(10, \(-40 \+ \(Math\.min\(100, pct\) \/ 100\) \* 40\) \/ 20\)/.test(au) && /_bgmGain = \(pct\) => pct <= 0 \? 0 : Math\.pow\(10, \(-55 \+ \(Math\.min\(100, pct\) \/ 100\) \* 55\) \/ 20\) \* 0\.55/.test(au));
+}
 check('① 保存のキーは新しい mh_xmas_novel_volume_v1', /XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1'/.test(src));
 check('① 事件簿の音量の部品は、ゲーム全体の音量のキーを書かない', !/storeSet\(\s*'mh_(se|bgm)_volume/.test(src.slice(src.indexOf('// ---- 事件簿の専用の音量'), src.indexOf('// ---- 保存 ----'))));
 
@@ -31,7 +45,8 @@ check('① 事件簿の音量の部品は、ゲーム全体の音量のキーを
 //    じかに出口(toDestination)へつなぐと事件簿の音量が効かなくなる
 {
   const au = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/14-audio.jsx'), 'utf8');
-  const nvLines = au.split('\n').filter((l) => /^\s*nv[A-Z]\w*: async/.test(l));
+  // nvTrim('名前', seBus|reverb) は素材ごとの大きさの節(効果音の口の手前)なので、効果音の口と同じに読む
+  const nvLines = au.split('\n').filter((l) => /^\s*nv[A-Z]\w*: async/.test(l)).map((l) => l.replace(/nvTrim\('\w+', (seBus|reverb)\)/g, '$1'));
   check('⑤ 事件簿の合成の音(fgSe.nv*)が見つかる', nvLines.length >= 10, nvLines.length);
   const leak = nvLines.filter((l) => /toDestination\(/.test(l) || (/\.connect\(/.test(l) && !/\.connect\((seBus|reverb|bus|f|bp|dl|g|lg|out|[a-z]{1,3})\)/.test(l)));
   check('⑤ 事件簿の合成の音は、効果音・事件簿の口だけを通る', leak.length === 0, leak.map((l) => l.trim().slice(0, 60)));
