@@ -88,7 +88,16 @@ const walk = (cur0, depth, log) => {
       });
     } else {
       const ans = row.answer || [];
-      if (row.kind === 'present') {
+      if (row.kind === 'present' && row.once) {
+        // やり直しのない突きつけ(1回目の推理の3段目・4段目・r1126-115 追記37): 正解と外れを1回ずつ。
+        //   正解の手がかりを拾い損ねた道では選べないので、外れの行き先(後半)だけをたどる(拾い損ねは台本どおりの道)
+        const have = clueNames(st.cur);
+        const okClue = ans.find((a) => have.includes(a));
+        const wrong = have.find((n) => !ans.includes(n));
+        if (okClue) tries.push([okClue]);
+        if (wrong) tries.push([wrong]);
+        if (!okClue && !wrong) { fail(`${row.id}: 手がかり帳が空で、突きつけられない`); return; }
+      } else if (row.kind === 'present') {
         const have = clueNames(st.cur);
         if (!ans.some((a) => have.includes(a))) { fail(`${row.id}: 正解の手がかり(${ans.join(' / ')})が、この問いまでに手がかり帳にたまっていない(道: ${log.slice(-4).join(' > ')})`); return; }
         const wrong = have.find((n) => !ans.includes(n));

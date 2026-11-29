@@ -17,7 +17,7 @@ const PEOPLE = ['dra', 'kyuko', 'momosuke', 'mochimaru', 'kuroba', 'shirase', 'a
 const away = (o) => !!o.to && (/-[XYZ]\d*$|^XB-|^C\d+-[A-Z]$|^(DE|DK|DM|PD|PE|RW)-/.test(o.to) || /-J[A-Z]\d/.test(o.to));
 let seed = 20261129; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; // mulberry32
 const pickOf = (a) => a[Math.floor(rnd() * a.length)];
-const answerSpot = (row) => row.once || row.id === 'A9'; // 答える所(やり直しのない推理・終章の行動)
+const answerSpot = (row) => row.once || /^(A9|A4k|A6k)$/.test(row.id); // 答える所(やり直しのない推理・終章の行動・決め手を拾う選択 A4k/A6k・r1126-115 追記37)
 function run(mode, trace) {
   let st = E.xmasNovelSettle(S, E.xmasNovelFreshCur(S), SEEN); const snaps = []; let back = 0; const need = []; let tried = [];
   for (let step = 0; step < 20000; step += 1) {
