@@ -395,6 +395,17 @@ const parseRow = (cells, where) => {
       if (w) body = w; else note(where, `遺体の印の人が分からない「${k}」`);
       return '';
     }).trim();
+    // 〔死:黒羽｜裏口の外の雪原｜雪の上で、うつ伏せのまま〕… 「遺された影」(死の図鑑・r1126-115 追記34)に綴じる行。
+    //   人｜場所｜様子(短く・傷は書かない)。人は名前か 主役 / 相手、絵の無い人は名前の文字(「12年前の人」)。
+    //   結末で起きた死は結末ごとに1件(同じ場面で 主役 の a / s の行に同じ印を付けると1件にまとまる)
+    let death = null;
+    s = s.replace(/〔死\s*[:：]\s*([^〕]+)〕/g, (_, v) => {
+      const [who = '', place = '', how = ''] = v.split(/[｜|]/).map((x) => x.trim());
+      if (!who || !place || !how) { note(where, `死の印は「人｜場所｜様子」の3つ: 〔死:${v}〕`); return ''; }
+      const sp = who === '主役' ? { w: 'lead' } : who === '相手' ? { w: 'partner' } : speakerOf(who);
+      death = { ...(sp.w ? { w: sp.w } : { n: who }), p: place, h: how };
+      return '';
+    }).trim();
     // 〔血なし〕… 遺体の行で、血だまりと床の赤みを出さない(凍えて・首を絞められて亡くなった場面。2026-11-28 ミハリの総点検 5番)
     let noBlood = false;
     s = s.replace(/〔血なし〕/g, () => { noBlood = true; return ''; }).trim();
@@ -429,6 +440,7 @@ const parseRow = (cells, where) => {
     if (uniq.length) row.fx = uniq;
     if (body) row.body = body;
     if (body && noBlood) row.noBlood = true;
+    if (death) row.death = death;
     if (frame) row.f = frame;
     if (tm.tx) row.tx = tm.tx;
     if (tm.paper) row.paper = tm.paper;
@@ -661,6 +673,20 @@ const lint = (data) => {
     });
   });
   if (!data.scenes.some((s) => s.ending)) note('全体', 'エンディング(END-)の場面が無い');
+  // 遺された影(r1126-115 追記34): 亡くなっているのが見つかる行(〔遺体〕・(演出:倒れた影))には〔死:〕の印を付ける。
+  //   付け忘れると図鑑に載らないので、ここで知らせる(同じ場面で同じ人の2行目からの影は、1行目に付いていればよい)
+  data.scenes.forEach((s) => {
+    const marked = new Set();
+    s.rows.forEach((r) => {
+      if (r.t !== 'band') return;
+      if (r.death) marked.add(r.body || r.death.w || r.death.n);
+      const dead = r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? 'fallen' : '');
+      if (!dead || r.death || marked.has(dead) || (dead === 'fallen' && marked.size) || (/^(lead|partner)$/.test(dead) && [...marked].some((m) => /^(lead|partner|atsu|sorashido)$/.test(m)))) return;
+      if (['atsu', 'sorashido'].includes(dead) && (marked.has('lead') || marked.has('partner'))) return;
+      note(r.id, '亡くなっているのが見つかる行に〔死:人｜場所｜様子〕が無い(遺された影に載らない)');
+      marked.add(dead);
+    });
+  });
 };
 
 const render = (data) => {

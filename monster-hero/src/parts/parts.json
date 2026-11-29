@@ -444,6 +444,10 @@
       "role": "クリスマスのミステリーノベルの人物調書(登場人物紹介・r1126-117)。起動画面の目次から開く。12人の名前・顔・ひとこと と、章・見た結末・真エンドで開く項目(保存は読むだけ・mh_xmas_novel_v1 の snaps/endings/read)"
     },
     {
+      "file": "79-xmas-novel-deaths.jsx",
+      "role": "クリスマスのミステリーノベルの「遺された影」(見た死の図鑑・r1126-115 追記34)。起動画面の目次と読む画面の≡から開く。台本の〔死:〕の印(row.death)から1人1行の写真を作る。保存は mh_xmas_novel_v1 を読むだけ、「新」の印だけ新しいキー mh_xmas_novel_deaths_seen_v1"
+    },
+    {
       "file": "56-assistant-chat.jsx",
       "role": "助手とおしゃべりの窓(AssistantChatWindow)。中継役へ送るだけで、会話は端末の新しいキーにだけ置く。公開の印 assistantChat の後ろ"
     },
