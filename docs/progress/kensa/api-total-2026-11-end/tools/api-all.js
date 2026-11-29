@@ -14,7 +14,7 @@ const [SHOOT, OUT] = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !=
 const has = (n) => process.argv.includes(n);
 fs.mkdirSync(OUT, { recursive: true });
 const SIZES = ['tate', 'yoko', 'pc'];
-const SIZE_NAME = { tate: '縦390×844', yoko: '横844×390', pc: 'PC1280×800', 'yoko-s': '小さい横', s568: '小さい横', land: '横', tab: 'タブレット' };
+const SIZE_NAME = { tate: '縦390×844', yoko: '横844×390', pc: 'PC1280×800', 'yoko-s': '小さい横', s568: '小さい横', land: '横', tab: 'タブレット', landscape: '横', small: '小さい横', yokosmall: '小さい横', tablet: 'タブレット' };
 
 const buildSystem = () => {
   let p = fs.readFileSync(path.join(ROOT, 'tools/browser/prompts/monsuc-ui-check.md'), 'utf8');
@@ -53,7 +53,7 @@ const collect = () => {
     const [dir, area] = e.split('=');
     const files = fs.readdirSync(dir).filter((f) => /\.(png|jpe?g)$/i.test(f)).sort();
     for (const f of files) {
-      const z = /(^|[-_.])(yoko-s|s568|yoko|land|tab|pc)([-_.]|$)/i.exec(f)?.[2] || 'tate';
+      const z = /(^|[-_.])(yoko-s|s568|yokosmall|yoko|landscape|land|small|tablet|tab|pc|\d+x\d+)([-_.]|$)/i.exec(f)?.[2] || 'tate';
       const id = f.replace(/\.(png|jpe?g)$/i, '');
       out.push({ id, area, label: `${area} / ${id}〔${id}〕`, shots: { [z]: path.join(dir, f) }, machine: {}, extra: true });
     }

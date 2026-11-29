@@ -1,0 +1,6048 @@
+{
+ "usd": 1.3418,
+ "prev": [
+  {
+   "group": "設定",
+   "id": "screens-10-1",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-2",
+   "status": "残り",
+   "cur_ids": [
+    "N135"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-3",
+   "status": "残り",
+   "cur_ids": [
+    "N136"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-4",
+   "status": "残り",
+   "cur_ids": [
+    "N133"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-5",
+   "status": "残り",
+   "cur_ids": [
+    "N134"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-6",
+   "status": "残り",
+   "cur_ids": [
+    "N139"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-7",
+   "status": "残り",
+   "cur_ids": [
+    "N140"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-8",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-9",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-10",
+   "status": "残り",
+   "cur_ids": [
+    "N138"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-11",
+   "status": "残り",
+   "cur_ids": [
+    "N223"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-12",
+   "status": "残り",
+   "cur_ids": [
+    "N224"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-13",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-14",
+   "status": "残り",
+   "cur_ids": [
+    "N226"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-15",
+   "status": "残り",
+   "cur_ids": [
+    "N156"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-16",
+   "status": "残り",
+   "cur_ids": [
+    "N157"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-17",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-18",
+   "status": "残り",
+   "cur_ids": [
+    "N149"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-19",
+   "status": "残り",
+   "cur_ids": [
+    "N145"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-20",
+   "status": "残り",
+   "cur_ids": [
+    "N147"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-21",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-22",
+   "status": "残り",
+   "cur_ids": [
+    "N151"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-23",
+   "status": "残り",
+   "cur_ids": [
+    "N152"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-24",
+   "status": "残り",
+   "cur_ids": [
+    "N153"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-25",
+   "status": "残り",
+   "cur_ids": [
+    "N154",
+    "N155"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-26",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-27",
+   "status": "残り",
+   "cur_ids": [
+    "N227"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-28",
+   "status": "残り",
+   "cur_ids": [
+    "N225"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-29",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-30",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "設定",
+   "id": "screens-10-31",
+   "status": "残り",
+   "cur_ids": [
+    "N231"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-8-3",
+   "status": "残り",
+   "cur_ids": [
+    "N144"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-8-4",
+   "status": "残り",
+   "cur_ids": [
+    "N145"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-9-12",
+   "status": "残り",
+   "cur_ids": [
+    "N153"
+   ]
+  },
+  {
+   "group": "設定",
+   "id": "screens-9-13",
+   "status": "残り",
+   "cur_ids": [
+    "N150"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-1",
+   "status": "残り",
+   "cur_ids": [
+    "N079"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-2",
+   "status": "残り",
+   "cur_ids": [
+    "N080"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-3",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-4",
+   "status": "残り",
+   "cur_ids": [
+    "N081"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-5",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-6",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-7",
+   "status": "残り",
+   "cur_ids": [
+    "N084"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-8",
+   "status": "残り",
+   "cur_ids": [
+    "N082"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-9",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-10",
+   "status": "残り",
+   "cur_ids": [
+    "N087"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-11",
+   "status": "残り",
+   "cur_ids": [
+    "N086"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-12",
+   "status": "残り",
+   "cur_ids": [
+    "N089"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-13",
+   "status": "残り",
+   "cur_ids": [
+    "N102"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-14",
+   "status": "残り",
+   "cur_ids": [
+    "N094"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-15",
+   "status": "残り",
+   "cur_ids": [
+    "N105"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-16",
+   "status": "残り",
+   "cur_ids": [
+    "N103"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-17",
+   "status": "残り",
+   "cur_ids": [
+    "N104"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-18",
+   "status": "残り",
+   "cur_ids": [
+    "N104"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-19",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-20",
+   "status": "残り",
+   "cur_ids": [
+    "N092"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-21",
+   "status": "残り",
+   "cur_ids": [
+    "N093"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-22",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-23",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-24",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "タクティクス",
+   "id": "screens-3-25",
+   "status": "残り",
+   "cur_ids": [
+    "N097"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-1",
+   "status": "残り",
+   "cur_ids": [
+    "N027",
+    "N028"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-2",
+   "status": "残り",
+   "cur_ids": [
+    "N024"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-3",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-4",
+   "status": "残り",
+   "cur_ids": [
+    "N023"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-5",
+   "status": "残り",
+   "cur_ids": [
+    "N001"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-6",
+   "status": "残り",
+   "cur_ids": [
+    "N012"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-7",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-8",
+   "status": "残り",
+   "cur_ids": [
+    "N013"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-9",
+   "status": "残り",
+   "cur_ids": [
+    "N008"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-10",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-11",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-12",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-13",
+   "status": "残り",
+   "cur_ids": [
+    "N007"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-14",
+   "status": "残り",
+   "cur_ids": [
+    "N004"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-15",
+   "status": "残り",
+   "cur_ids": [
+    "N033",
+    "N035"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-16",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-17",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-18",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-19",
+   "status": "残り",
+   "cur_ids": [
+    "N034"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-20",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-21",
+   "status": "残り",
+   "cur_ids": [
+    "N011"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-22",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-23",
+   "status": "残り",
+   "cur_ids": [
+    "N010"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-24",
+   "status": "残り",
+   "cur_ids": [
+    "N009"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-25",
+   "status": "残り",
+   "cur_ids": [
+    "N016"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-26",
+   "status": "残り",
+   "cur_ids": [
+    "N015"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-27",
+   "status": "残り",
+   "cur_ids": [
+    "N002"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-1-28",
+   "status": "残り",
+   "cur_ids": [
+    "N002"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-4-1",
+   "status": "残り",
+   "cur_ids": [
+    "N019"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-4-2",
+   "status": "残り",
+   "cur_ids": [
+    "N018"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-4-3",
+   "status": "残り",
+   "cur_ids": [
+    "N020"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-4-9",
+   "status": "残り",
+   "cur_ids": [
+    "N037"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-1",
+   "status": "残り",
+   "cur_ids": [
+    "N025"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-2",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-3",
+   "status": "残り",
+   "cur_ids": [
+    "N022",
+    "N039"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-4",
+   "status": "残り",
+   "cur_ids": [
+    "N021"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-6",
+   "status": "残り",
+   "cur_ids": [
+    "N022"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-7",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-8",
+   "status": "残り",
+   "cur_ids": [
+    "N032"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-9",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-10",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-6-11",
+   "status": "不明",
+   "cur_ids": []
+  },
+  {
+   "group": "HOME",
+   "id": "screens-8-1",
+   "status": "残り",
+   "cur_ids": [
+    "N036"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-8-2",
+   "status": "残り",
+   "cur_ids": [
+    "N009"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-9-2",
+   "status": "残り",
+   "cur_ids": [
+    "N030"
+   ]
+  },
+  {
+   "group": "HOME",
+   "id": "screens-9-3",
+   "status": "残り",
+   "cur_ids": [
+    "N014"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-1",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-2",
+   "status": "残り",
+   "cur_ids": [
+    "N065"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-3",
+   "status": "残り",
+   "cur_ids": [
+    "N053"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-4",
+   "status": "残り",
+   "cur_ids": [
+    "N056"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-5",
+   "status": "残り",
+   "cur_ids": [
+    "N054",
+    "N055"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-6",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-7",
+   "status": "残り",
+   "cur_ids": [
+    "N057"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-8",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-9",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-10",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-11",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-12",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-13",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-14",
+   "status": "残り",
+   "cur_ids": [
+    "N108"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-15",
+   "status": "残り",
+   "cur_ids": [
+    "N124"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-16",
+   "status": "残り",
+   "cur_ids": [
+    "N113"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-17",
+   "status": "残り",
+   "cur_ids": [
+    "N127"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-18",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-19",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-20",
+   "status": "残り",
+   "cur_ids": [
+    "N114",
+    "N115"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-21",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-22",
+   "status": "残り",
+   "cur_ids": [
+    "N110",
+    "N132"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-23",
+   "status": "残り",
+   "cur_ids": [
+    "N111",
+    "N131"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-24",
+   "status": "残り",
+   "cur_ids": [
+    "N130"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-25",
+   "status": "残り",
+   "cur_ids": [
+    "N069"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-26",
+   "status": "残り",
+   "cur_ids": [
+    "N062"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-27",
+   "status": "残り",
+   "cur_ids": [
+    "N073"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-28",
+   "status": "残り",
+   "cur_ids": [
+    "N061",
+    "N078"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-29",
+   "status": "残り",
+   "cur_ids": [
+    "N078"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-30",
+   "status": "残り",
+   "cur_ids": [
+    "N068",
+    "N067"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-31",
+   "status": "残り",
+   "cur_ids": [
+    "N076"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-32",
+   "status": "残り",
+   "cur_ids": [
+    "N074"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-33",
+   "status": "残り",
+   "cur_ids": [
+    "N072"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-34",
+   "status": "残り",
+   "cur_ids": [
+    "N064"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-35",
+   "status": "残り",
+   "cur_ids": [
+    "N118"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-36",
+   "status": "残り",
+   "cur_ids": [
+    "N119"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-37",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-38",
+   "status": "残り",
+   "cur_ids": [
+    "N123"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-39",
+   "status": "残り",
+   "cur_ids": [
+    "N125"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-2-40",
+   "status": "残り",
+   "cur_ids": [
+    "N129"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-6-12",
+   "status": "残り",
+   "cur_ids": [
+    "N071"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-9-4",
+   "status": "残り",
+   "cur_ids": [
+    "N074",
+    "N077"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-9-5",
+   "status": "残り",
+   "cur_ids": [
+    "N075"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-9-6",
+   "status": "残り",
+   "cur_ids": [
+    "N120"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-9-7",
+   "status": "残り",
+   "cur_ids": [
+    "N122"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "id": "screens-9-8",
+   "status": "残り",
+   "cur_ids": [
+    "N131"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-1",
+   "status": "残り",
+   "cur_ids": [
+    "N158"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-2",
+   "status": "残り",
+   "cur_ids": [
+    "N159"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-3",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-4",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-5",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-6",
+   "status": "残り",
+   "cur_ids": [
+    "N160"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-7",
+   "status": "残り",
+   "cur_ids": [
+    "N172"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-8",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-9",
+   "status": "残り",
+   "cur_ids": [
+    "N162"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-10",
+   "status": "残り",
+   "cur_ids": [
+    "N162"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-11",
+   "status": "残り",
+   "cur_ids": [
+    "N176"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-12",
+   "status": "残り",
+   "cur_ids": [
+    "N178"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-13",
+   "status": "残り",
+   "cur_ids": [
+    "N198"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-14",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-15",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-16",
+   "status": "ぶり返し",
+   "cur_ids": [
+    "N175"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-17",
+   "status": "残り",
+   "cur_ids": [
+    "N190"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-18",
+   "status": "残り",
+   "cur_ids": [
+    "N180"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-19",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-20",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-21",
+   "status": "ぶり返し",
+   "cur_ids": [
+    "N194"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-22",
+   "status": "残り",
+   "cur_ids": [
+    "N185",
+    "N202"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-23",
+   "status": "残り",
+   "cur_ids": [
+    "N184"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-24",
+   "status": "残り",
+   "cur_ids": [
+    "N183",
+    "N161"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-25",
+   "status": "残り",
+   "cur_ids": [
+    "N173"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-26",
+   "status": "残り",
+   "cur_ids": [
+    "N167"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-27",
+   "status": "残り",
+   "cur_ids": [
+    "N170"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-28",
+   "status": "残り",
+   "cur_ids": [
+    "N196"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-29",
+   "status": "残り",
+   "cur_ids": [
+    "N163"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-30",
+   "status": "残り",
+   "cur_ids": [
+    "N164"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-31",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-32",
+   "status": "残り",
+   "cur_ids": [
+    "N187"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-33",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-34",
+   "status": "残り",
+   "cur_ids": [
+    "N186"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-35",
+   "status": "残り",
+   "cur_ids": [
+    "N188"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-36",
+   "status": "残り",
+   "cur_ids": [
+    "N179"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-37",
+   "status": "残り",
+   "cur_ids": [
+    "N189"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-38",
+   "status": "残り",
+   "cur_ids": [
+    "N191"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-39",
+   "status": "残り",
+   "cur_ids": [
+    "N196"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-40",
+   "status": "残り",
+   "cur_ids": [
+    "N197"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-41",
+   "status": "残り",
+   "cur_ids": [
+    "N200"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-42",
+   "status": "残り",
+   "cur_ids": [
+    "N200"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-43",
+   "status": "残り",
+   "cur_ids": [
+    "N195",
+    "N199"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-7-44",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-9-9",
+   "status": "残り",
+   "cur_ids": [
+    "N169",
+    "N171"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-9-10",
+   "status": "残り",
+   "cur_ids": [
+    "N172"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-9-11",
+   "status": "残り",
+   "cur_ids": [
+    "N200"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "id": "screens-9-14",
+   "status": "残り",
+   "cur_ids": [
+    "N200"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-1",
+   "status": "残り",
+   "cur_ids": [
+    "N041"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-2",
+   "status": "残り",
+   "cur_ids": [
+    "N046"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-3",
+   "status": "残り",
+   "cur_ids": [
+    "N047"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-4",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-5",
+   "status": "残り",
+   "cur_ids": [
+    "N048"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-6",
+   "status": "残り",
+   "cur_ids": [
+    "N050"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-7",
+   "status": "残り",
+   "cur_ids": [
+    "N049"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-8",
+   "status": "残り",
+   "cur_ids": [
+    "N051"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-9",
+   "status": "残り",
+   "cur_ids": [
+    "N042"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-10",
+   "status": "残り",
+   "cur_ids": [
+    "N043"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-11",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-5-12",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-6-5",
+   "status": "残り",
+   "cur_ids": [
+    "N045",
+    "N052"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "id": "screens-9-1",
+   "status": "残り",
+   "cur_ids": [
+    "N044"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-4",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-5",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-6",
+   "status": "残り",
+   "cur_ids": [
+    "N234"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-7",
+   "status": "直り済み",
+   "cur_ids": []
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-8",
+   "status": "残り",
+   "cur_ids": [
+    "N232"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-10",
+   "status": "残り",
+   "cur_ids": [
+    "N236",
+    "N237"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-11",
+   "status": "残り",
+   "cur_ids": [
+    "N236"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-12",
+   "status": "残り",
+   "cur_ids": [
+    "N242"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-13",
+   "status": "残り",
+   "cur_ids": [
+    "N244"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-4-14",
+   "status": "残り",
+   "cur_ids": [
+    "N239",
+    "N240"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-8-5",
+   "status": "残り",
+   "cur_ids": [
+    "N243"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "id": "screens-9-15",
+   "status": "残り",
+   "cur_ids": [
+    "N241"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "group": "設定",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "設定/画面テーマ〔settings-theme〕 yoko",
+   "problem": "2列で1行に4ボタンが詰まり、字が「ハロウィ/ン」「クラシッ/ク」「クリスマ/ス」と言葉の途中で折れて切れる",
+   "prev_ids": [],
+   "cur_ids": [
+    "N222"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "設定・バトル設定 yoko",
+   "problem": "左の列に340×240px(27%)・350×320px(37%)の空きがあるのに、右の列は5行目・2項目目で切れてスクロールが要る",
+   "prev_ids": [
+    "screens-10-4",
+    "screens-10-5"
+   ],
+   "cur_ids": [
+    "N133",
+    "N134"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "タイトル画像・ホーム画面アレンジ yoko",
+   "problem": "左の説明7行とおまかせの箱が幅の1/3を取り、絵は高さ約90pxの帯になる。クラシックはロゴ上半分しか見えず比べられない",
+   "prev_ids": [
+    "screens-10-6",
+    "screens-10-7"
+   ],
+   "cur_ids": [
+    "N139",
+    "N140"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "タイトル画像・ホーム画面アレンジ・画面テーマ 全大きさ",
+   "problem": "「決定」が162〜168×44px(PCで画面の0.7%)で「やめる」や選ぶボタン(約178×44)と同じかそれ以下。確定の場所が目立たない",
+   "prev_ids": [
+    "screens-10-2",
+    "screens-10-3",
+    "screens-10-11"
+   ],
+   "cur_ids": [
+    "N135",
+    "N136",
+    "N223"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "BGMアレンジ・画面テーマ yoko",
+   "problem": "見出し・タブ・下の帯で高さの大半が埋まり、BGMは「HOME BGM」1組、テーマは約2行しか見えず全体を見渡せない",
+   "prev_ids": [
+    "screens-10-10",
+    "screens-10-14"
+   ],
+   "cur_ids": [
+    "N138",
+    "N226"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "ビート部",
+   "place": "BGMアレンジ〔settings-bgm〕 全大きさ",
+   "problem": "選び欄の「(デフォルト)」とボタンの「デフォルト中」が同じことを2か所で言い、それが1画面に4〜5組並んで場所を取る",
+   "prev_ids": [],
+   "cur_ids": [
+    "N137"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "バトル設定・画面テーマ 全大きさ",
+   "problem": "「タクティクス旧/新」「ハロウィン/クラシック/クリスマス」などが字のボタンだけで、見た目を比べるには1つずつ決定して見に行くしかない",
+   "prev_ids": [
+    "screens-10-12"
+   ],
+   "cur_ids": [
+    "N141",
+    "N224"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "バトル設定〔settings-battle〕 tate・pc",
+   "problem": "「画面の軽さ」4択の説明では何が消えるか分からず、上の説明は4〜5行と長く「ダメージや進行は変わりません」が2回出る",
+   "prev_ids": [],
+   "cur_ids": [
+    "N142"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "タイトル画像アレンジ〔settings-title〕 tate",
+   "problem": "説明が「…この絵で始まります。「クラシック」の」で改行し次行が「ほかは、…」となり、意味の途中で切れて読みにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N143"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "設定〔settings〕から開く各画面 全大きさ",
+   "problem": "バトル設定は別ページ「設定へ戻る」、音量・BGMは窓「閉じる」、タイトル・ホームは「やめる/決定」と出入りがばらばら",
+   "prev_ids": [
+    "screens-8-3"
+   ],
+   "cur_ids": [
+    "N144"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "設定・バトル設定・各設定の窓 全大きさ",
+   "problem": "「設定」は白字で「バトル設定」は水色。窓の見出しも音量・BGMは帯なし、タイトル・ホームは帯と線ありで形がそろわない",
+   "prev_ids": [
+    "screens-10-19",
+    "screens-8-4"
+   ],
+   "cur_ids": [
+    "N145"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "設定〔settings〕 助手のところ 全大きさ",
+   "problem": "「タップで詳しく」の吹き出しと「💬▲」ボタンの2つの押す場所があり、「💬▲」で何が起きるか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N146"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "設定〔settings〕 時間帯 tate・pc",
+   "problem": "時間帯だけが行を開く形でなくその場の入/切の箱で一覧の中で形が違う。「入/切」も音量の「オン」と言葉がそろわない",
+   "prev_ids": [
+    "screens-10-20"
+   ],
+   "cur_ids": [
+    "N147"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "設定〔settings〕 時間帯 tate・pc",
+   "problem": "時間帯の「入」「切」ボタンが高さ約36pxで、指で押すには44pxに足りず小さい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N148"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "バトル設定・BGMアレンジ・画面テーマ 全大きさ",
+   "problem": "選ぶボタンの説明・BGMタブの字が約9px、テーマの説明が約10pxの灰色・ボタン約12pxで、暗い地に埋もれて読みにくい",
+   "prev_ids": [
+    "screens-10-18",
+    "screens-10-25",
+    "screens-10-31"
+   ],
+   "cur_ids": [
+    "N149",
+    "N154",
+    "N231"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "バトル設定〔settings-battle〕 全大きさ",
+   "problem": "「タクティクス旧/新」「クラシックバトル」「2×2の新しい表示」と呼び方が3つ混ざり、「旧/新」「2×2」が何か通じない",
+   "prev_ids": [
+    "screens-9-13"
+   ],
+   "cur_ids": [
+    "N150"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "ビート部",
+   "place": "音量設定〔settings-sound〕 全大きさ",
+   "problem": "大きな「🔊 音はオンです」が押して消音できるボタンか、ただの表示か見分けられない",
+   "prev_ids": [
+    "screens-10-22"
+   ],
+   "cur_ids": [
+    "N151"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "ビート部",
+   "place": "音量設定〔settings-sound〕 全大きさ",
+   "problem": "「SE」の略語に説明が無くラベルは約8px。音量の「30」も小さく、最大がいくつか分からない",
+   "prev_ids": [
+    "screens-10-23"
+   ],
+   "cur_ids": [
+    "N152"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "BGMアレンジ・画面テーマ 全大きさ",
+   "problem": "「AUTOモード BGM」「M/B管理」「マスモン」「デフォルト」が説明なしの内部の言葉・略語で、どの画面か初めての人に通じない",
+   "prev_ids": [
+    "screens-9-12",
+    "screens-10-24"
+   ],
+   "cur_ids": [
+    "N153",
+    "N230"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "ビート部",
+   "place": "BGMアレンジ〔settings-bgm〕 全大きさ",
+   "problem": "曲選びが端末標準のプルダウンでタイトル・ホームの札と形が違い、毎回同じ紫の「試聴」が目立って今の選択が弱く見える",
+   "prev_ids": [
+    "screens-10-25"
+   ],
+   "cur_ids": [
+    "N155"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "タイトル画像・ホーム画面アレンジ 全大きさ",
+   "problem": "黄色枠の「おまかせ」が押せるのか表示なのか分からず、選んでいる札は「おまかせ中」だけで枠が無く、今の選択が分かりにくい",
+   "prev_ids": [
+    "screens-10-15",
+    "screens-10-16"
+   ],
+   "cur_ids": [
+    "N156",
+    "N157"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "設定/画面テーマ〔settings-theme〕 pc",
+   "problem": "窓が幅約600pxで左右に黒が広く残るのに、中身は縦に入らず「モンヒロバトル」から下はスクロールしないと見えない",
+   "prev_ids": [
+    "screens-10-28"
+   ],
+   "cur_ids": [
+    "N225"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "設定/画面テーマ「まとめて変える」 全大きさ",
+   "problem": "選ばれた印が1つも無く、押すとすぐ全部変わるのか決定が要るのか不明。札の金枠が選択印と同じ色で選ばれて見える",
+   "prev_ids": [
+    "screens-10-27"
+   ],
+   "cur_ids": [
+    "N227"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "設定/画面テーマ〔settings-theme〕 全大きさ",
+   "problem": "「クリスマス」がタイトル・ホームにしか無く行ごとに3択と4択が混ざり、「おまかせ」の幅も変わって列がそろわない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N228"
+   ]
+  },
+  {
+   "group": "設定",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "設定/画面テーマ〔settings-theme〕 全大きさ",
+   "problem": "「おまかせ」は季節で切り替わるとあるが、ハロウィン・クリスマスの期間や、それ以外の時期に何になるかが書かれていない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N229"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "高",
+   "dept": "カード部",
+   "place": "タクティクスプロ対戦中・縦の手札",
+   "problem": "手札5枚が詰めて並び技名は10px前後。「モッチ砲」はモッチーの顔の絵に重なり、ほとんど読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N090"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "高",
+   "dept": "助手部ココロ",
+   "place": "タクティクスプロ対戦中・横の助手の吹き出し",
+   "problem": "吹き出しが右下に出て、2段目の手札(ハイガード・もんた)の🔥印や種類の帯を隠す。前回はモッチーの枠を隠していた",
+   "prev_ids": [
+    "screens-3-10"
+   ],
+   "cur_ids": [
+    "N087"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "高",
+   "dept": "カード部",
+   "place": "タクティクスプロ難易度・横のクリア報酬の箱",
+   "problem": "「経験値:絆×3・ブリーダー×1.5」が箱の右端にくっつき、字の端が切れかかっている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N100"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "タクティクスのモード選択・縦/横/PC",
+   "problem": "開くと遊べない「チャレンジモード」が真ん中に出る。押せない茶色の「準備中」より「? 説明」が押せそうで、遊び方が分からない",
+   "prev_ids": [
+    "screens-3-1"
+   ],
+   "cur_ids": [
+    "N079"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "モード選択・チャレンジモードの札",
+   "problem": "🔒・「遊べるようになったらお知らせします」・「準備中」帯で「遊べない」を3回言い、🔒が説明と特徴の間に割り込む",
+   "prev_ids": [
+    "screens-3-2"
+   ],
+   "cur_ids": [
+    "N080"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "モード選択・左右に半分見える隣のカード",
+   "problem": "「ンキング」「験値1.5倍」「選ぶ▶」など途中で切れた字が見え、左右の矢印がその字に重なってごちゃつく",
+   "prev_ids": [],
+   "cur_ids": [
+    "N098"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "モード選択・上のタブと案内文",
+   "problem": "「🏆ブリーダーLv」「🏆絆Lv」「🏆総合力」がランキングだと分からず、字は約9px。「左右にスワイプ」も小さく背景に埋もれる",
+   "prev_ids": [
+    "screens-3-25"
+   ],
+   "cur_ids": [
+    "N097"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "モード選択・難易度・対戦中(縦/横/PC)",
+   "problem": "44px未満の押す所が多い。ページの点6×6・16×6、「🏆ランキング」「?説明」「全WAVE詳細」は高さ33px、「詳細2」40×20、歯車28×28",
+   "prev_ids": [
+    "screens-3-14",
+    "screens-3-20",
+    "screens-3-21"
+   ],
+   "cur_ids": [
+    "N092",
+    "N093",
+    "N094"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "助手部ココロ",
+   "place": "モード選択・難易度・対戦中の助手",
+   "problem": "モード選択は「タップで詳しく」と「💬▲」の2か所、対戦中は「タップで詳しく」と「✖」。押す所も形も画面ごとにそろわない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N095",
+    "N096"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "タクティクスプロ難易度のカード・縦/横/PC",
+   "problem": "いちばん大きい字が自己ベスト「0 pt」で、「Beginner」より目立つ。比べたいクリア報酬や敵強度は小さな字",
+   "prev_ids": [
+    "screens-3-8"
+   ],
+   "cur_ids": [
+    "N082"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "タクティクスプロ難易度・報酬と倍率の枠",
+   "problem": "「経験値:絆×3・ブリーダー×1.5」「ダイヤ:×0.25」「スコア ×0.25」が何に対する倍率か、実際にいくつもらえるか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N099"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "タクティクスプロ難易度・縦/PCの倍率の枠",
+   "problem": "透かし文字「BEGINNER」が「敵強度 ×0.25」「スコア ×0.25」の半透明の枠の真後ろに来て、数字が読みにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N101"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "タクティクスプロ対戦中・敵の次の行動",
+   "problem": "「⏳様子見!」と「次の行動 様子を見ている」、横の「💥3連撃!」と「連続はり手 24」、PCの吹き出しで同じ情報が2〜3回出る",
+   "prev_ids": [],
+   "cur_ids": [
+    "N085"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "タクティクスプロ対戦中・味方の枠",
+   "problem": "4枠中3枠が空(「---」「0.0%」)なのにモッチーと同じ大きさで約200px使い、モッチーは小さく手札が下に押し込まれる",
+   "prev_ids": [
+    "screens-3-11"
+   ],
+   "cur_ids": [
+    "N086"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "助手部ココロ",
+   "place": "タクティクスプロ対戦中・縦/PCの助手",
+   "problem": "吹き出し(約80px・✖付き)が盤面と手札の間を占め、盤面と手札が離れてカードが画面の下の端まで押される",
+   "prev_ids": [],
+   "cur_ids": [
+    "N088"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "タクティクスプロ対戦中・下のボタン列",
+   "problem": "いちばん押す「▶ カードを選ぶ」が暗い縁取りだけで押せないように見え、「VIEW」「緊急」「AUTO OFF」と重みが同じ",
+   "prev_ids": [
+    "screens-3-12"
+   ],
+   "cur_ids": [
+    "N089"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "タクティクスプロ対戦中・カードと横の味方の枠",
+   "problem": "カードのランク「I」「II」と、横で味方の枠に出る連撃の内訳「8×3」が7pxしかなく読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N091"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "タクティクスプロ対戦中・左上の難易度表示",
+   "problem": "難易度画面で選んだ「Beginner」がどこにも出ず、「プロ / Normal」と出るため、今の難易度が分からない",
+   "prev_ids": [
+    "screens-3-13"
+   ],
+   "cur_ids": [
+    "N102"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "タクティクスプロ対戦中・縦/PCの左のボタン",
+   "problem": "ボタンの名前が「ステータス」になっている。6つの値は「能力」と呼ぶ決まりと合わない",
+   "prev_ids": [
+    "screens-3-16"
+   ],
+   "cur_ids": [
+    "N103"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "タクティクスプロ対戦中・縦/横/PC",
+   "problem": "「GUTS」「❤10% ⚡5%」「0.0%」「×1」「VIEW」「緊急」「AUTO OFF」「⇄技変更」に説明がない。「ライフ」は日本語なのに「GUTS」だけ英語",
+   "prev_ids": [
+    "screens-3-17",
+    "screens-3-18"
+   ],
+   "cur_ids": [
+    "N104"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "タクティクスプロ対戦中・横のログ等のボタン",
+   "problem": "横では「ログ」「ステータス」「解析」が字のない28pxの丸いアイコンだけになり、何のボタンか分からない",
+   "prev_ids": [
+    "screens-3-15"
+   ],
+   "cur_ids": [
+    "N105"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "タクティクスプロ対戦中・横の味方の枠",
+   "problem": "「-24 8×3」「ライフ720/720」「GUTS70/140」がモッチーの絵の上に重なって詰まり、数字も絵も見えにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N106"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "低",
+   "dept": "カード部",
+   "place": "モード選択・難易度の縦/PC",
+   "problem": "縦は助手の下が約110〜120px空く。PCは上の帯とカードの間、助手の下が約90〜100px空き、カードが小さく浮いて見える",
+   "prev_ids": [
+    "screens-3-4",
+    "screens-3-7"
+   ],
+   "cur_ids": [
+    "N081",
+    "N084"
+   ]
+  },
+  {
+   "group": "タクティクス",
+   "priority": "低",
+   "dept": "カード部",
+   "place": "タクティクスプロ難易度のカード",
+   "problem": "「スコアがランキングに登録される」が全難易度に同じく出て、下の「🏆 ランキング」ボタンとも意味が重なり、選ぶ決め手にならない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N083"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "高",
+   "dept": "助手部ココロ",
+   "place": "HOME 助手のメニューを開いた所・横",
+   "problem": "開いたメニューが「β版 開幕！」とモンヒロサクセス・モンヒロバトルの札に重なり、入口の絵と名前を隠して押せない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N026"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント回想 お話の締め(終わり)・縦",
+   "problem": "背景の絵が上2/3で終わり、ボタンの下に350×264px(画面の33%)の真っ黒な空きが残り未完成の窓に見える",
+   "prev_ids": [
+    "screens-1-5"
+   ],
+   "cur_ids": [
+    "N001"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント回想 お話の締め(終わり)・全大きさ",
+   "problem": "「終 わ り」と作品名の字間が広くばらけて見える。作品名「咲かせて！ハナウタ・ノート」は小さく淡い色で背景に埋もれる",
+   "prev_ids": [
+    "screens-1-27",
+    "screens-1-28"
+   ],
+   "cur_ids": [
+    "N002"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ミッション・縦",
+   "problem": "受け取れる物が1件なのに「1件まとめて受け取る」と札の「受け取る」が同じ働きのボタンとして2か所に出る",
+   "prev_ids": [],
+   "cur_ids": [
+    "N003"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ミッション・ギフト・神殿・PC",
+   "problem": "中身が幅600pxの列に押し込まれ、左右約340pxずつが真っ黒のまま。札が縦に長く並び下は画面外に出る",
+   "prev_ids": [
+    "screens-1-14"
+   ],
+   "cur_ids": [
+    "N004"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "助手部ココロ",
+   "place": "助手の吹き出し(HOME・ミッション・ギフト・神殿・プロフィール)全大きさ",
+   "problem": "顔・吹き出し・隠す・💬▲と押し所が多く話すまで2回押す。「タップでメニュー/詳しく」も不統一、💬▲は約36pxで小さい",
+   "prev_ids": [
+    "screens-6-1",
+    "screens-6-8"
+   ],
+   "cur_ids": [
+    "N005",
+    "N025",
+    "N032"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ミッション・全大きさ",
+   "problem": "未達成の「好きな遊びを3回」「デイリーチャレンジ」などの札に行き先ボタンが無く、どこで遊ぶか自分で探すしかない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N006"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ミッション 報酬の札・全大きさ",
+   "problem": "「虹のプシュケー ×10」「午後のティーセット ×1」「ビートP ×50」を押しても詳細が出ず、何に使う物か分からない",
+   "prev_ids": [
+    "screens-1-13"
+   ],
+   "cur_ids": [
+    "N007"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ミッション・横・PC",
+   "problem": "「本日のミッション」の条件(フレンドの家へ行く/助手と1回ふれあう)が「助手とふれあう」と同時達成され、題名も中身を表さない",
+   "prev_ids": [
+    "screens-1-9"
+   ],
+   "cur_ids": [
+    "N008"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ミッション・ギフト・神殿の見出し・全大きさ",
+   "problem": "見出しが橙☰付き・水色箱付き・紫アイコン無しとばらばら。戻るも神殿だけ「HOMEへ戻る」で名前と幅が違う",
+   "prev_ids": [
+    "screens-1-24",
+    "screens-8-2"
+   ],
+   "cur_ids": [
+    "N009"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ミッション・ギフトのタブと一括受取・全大きさ",
+   "problem": "タブ色が橙/水色、一括ボタンが「N件まとめて受け取る」/金色「全て受け取る」と不統一。件数も赤丸(7)と括弧(0)が混在",
+   "prev_ids": [
+    "screens-1-23"
+   ],
+   "cur_ids": [
+    "N010"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ギフト 報酬の文・全大きさ",
+   "problem": "報酬が黄色の小さな字で「ダイヤ ×10,000,000 虹のプシュケー ×150…」と空白だけで続き、切れ目が分からず名前が行で割れる",
+   "prev_ids": [
+    "screens-1-21"
+   ],
+   "cur_ids": [
+    "N011"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "神殿・横",
+   "problem": "左の列は助手の吹き出しより下が340×240px(画面の27%)空き、右の8つの札は詰められて説明文が2行に折り返す",
+   "prev_ids": [
+    "screens-1-6"
+   ],
+   "cur_ids": [
+    "N012"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "神殿 入口の説明・全大きさ",
+   "problem": "「寄付」と「お布施」、「限界突破」「超越」「魂格進化」の違いが不明。「Lvを99下げて」もLv1に戻るのか99下がるのかあいまい",
+   "prev_ids": [
+    "screens-1-8"
+   ],
+   "cur_ids": [
+    "N013"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "神殿・助手の説明(HOME)・全大きさ",
+   "problem": "「マスモン」「ベースモン」「供モン」「強化P」「魂格」「固有技」「WAVE10」「∞周回」「ガッツ」が説明なしで出る",
+   "prev_ids": [
+    "screens-9-3",
+    "screens-6-3"
+   ],
+   "cur_ids": [
+    "N014",
+    "N039"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "神殿 札の説明文・全大きさ",
+   "problem": "説明文が約10pxの灰色で紫の札に埋もれて読みにくい。札の大きさのわりに題名と説明の字が小さい",
+   "prev_ids": [
+    "screens-1-26"
+   ],
+   "cur_ids": [
+    "N015"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "神殿・PC",
+   "problem": "札と助手の列が約448px幅で、見出しや線(約568px)より内側に寄る。ミッション・ギフトは見出しと同じ幅でそろわない",
+   "prev_ids": [
+    "screens-1-25"
+   ],
+   "cur_ids": [
+    "N016"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME・神殿の入口・全大きさ",
+   "problem": "入口が全部同じ大きさ・重みで並び、HOMEは押せる物が10超。次に押す物が分からず「共有HP」の板も押せるか見分けられない",
+   "prev_ids": [
+    "screens-1-1"
+   ],
+   "cur_ids": [
+    "N017",
+    "N027"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME バッジ・全大きさ",
+   "problem": "メニューの「99」、赤い点、「β版 開幕！」「開催中」「UP」、顔のバッジ、「+5」が多すぎ急ぎが分からない。99は常時で意味が薄い",
+   "prev_ids": [
+    "screens-1-1"
+   ],
+   "cur_ids": [
+    "N028"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "更新履歴 札の件数・全大きさ",
+   "problem": "右上「12件」と下「改善 12」で同じ数が2回出る。「助手」の札は「1件」と数字無しの「改善」で書き方もそろわない",
+   "prev_ids": [
+    "screens-4-2"
+   ],
+   "cur_ids": [
+    "N018"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "更新履歴 本文・全大きさ",
+   "problem": "言葉の途中で折り返す。縦「イ/ベントページ」「事/件簿」、横「ようになりまし/た」、PC「起動画/面」「エ/ンディング」",
+   "prev_ids": [
+    "screens-4-1"
+   ],
+   "cur_ids": [
+    "N019"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "更新履歴・横・PC",
+   "problem": "左の列はタブ3つと「閉じる」だけで、PCではその間が約500px空く。右の本文は窮屈",
+   "prev_ids": [
+    "screens-4-3"
+   ],
+   "cur_ids": [
+    "N020"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "助手の説明(HOME)本文・全大きさ",
+   "problem": "手で入れた改行が残り「「耐久重視」/「ガッツ重視」」「その他の/モードでは」など行が途中で短く切れ右端ががたがた",
+   "prev_ids": [
+    "screens-6-4"
+   ],
+   "cur_ids": [
+    "N021"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "助手部ココロ",
+   "place": "助手の説明(HOME)・全大きさ",
+   "problem": "HOMEの「詳しく見る」でAUTOの切替順や∞周回の決まりが10行超の塊で出て、HOMEで知りたい事と合わず読む気にならない",
+   "prev_ids": [
+    "screens-6-3",
+    "screens-6-6"
+   ],
+   "cur_ids": [
+    "N022"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント回想 一覧の見出し・縦・PC",
+   "problem": "見出し「咲かせて！/ハナウタ・ノート」が作品名の途中で2行に割れ、「戻る」に押されて窓の中心からずれ細い柱に見える",
+   "prev_ids": [
+    "screens-1-4"
+   ],
+   "cur_ids": [
+    "N023"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "プロフィール・横",
+   "problem": "左の列は戻る・見出し・吹き出しだけで下に310×230px(画面の22%)の空き。右の列だけ縦に長く下が切れる",
+   "prev_ids": [
+    "screens-1-2"
+   ],
+   "cur_ids": [
+    "N024"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME 入口の札・縦",
+   "problem": "「モンヒロサクセス」「MFバトルカード」の名前が札の幅いっぱいで左右の端にくっつき、切れかけている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N029"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME 入口と丸アイコン・全大きさ",
+   "problem": "「MFバトルカード」の「MF」と丸アイコン「M/B管理」が説明の無い略語で、初めての人には意味が分からない",
+   "prev_ids": [
+    "screens-9-2"
+   ],
+   "cur_ids": [
+    "N030"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "HOME 中央のボスの板・全大きさ",
+   "problem": "ボスの板が「共有HP 8,750,000」で、ほかの画面の「ライフ」と呼び名がそろっていない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N031"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "プロフィール 下の札・縦・PC",
+   "problem": "「ダイヤ」「ブリーダーP」「プレイ時間」の見出しが9pxと小さく、色のついた背景に埋もれる",
+   "prev_ids": [
+    "screens-1-15"
+   ],
+   "cur_ids": [
+    "N033"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "プロフィール 札・縦・PC",
+   "problem": "押せる「記録」「助手」と押せないダイヤ等が同じ枠。「押すと〜」はデッキだけで好きなモンスターに無く、札の色もばらばら",
+   "prev_ids": [
+    "screens-1-19"
+   ],
+   "cur_ids": [
+    "N034"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "プロフィール 記録の札・全大きさ",
+   "problem": "「チャレンジ最高」「フルコンボ」がどの遊びの記録か分からず、「ブリーダーP」も説明が無い",
+   "prev_ids": [
+    "screens-1-15"
+   ],
+   "cur_ids": [
+    "N035"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "回想・更新履歴・助手の説明・プロフィール",
+   "problem": "閉じ方がばらばら。回想は左上「← 戻る」、更新履歴は下の灰色「閉じる」、助手の説明は桃色横いっぱい、プロフィールは「ホームへ戻る」",
+   "prev_ids": [
+    "screens-8-1"
+   ],
+   "cur_ids": [
+    "N036"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "更新履歴 札・全大きさ",
+   "problem": "「NEW」が9pxと小さく、「詳細▼」も字が小さく押せる幅が狭い。札のどこを押せば開くのか分からない",
+   "prev_ids": [
+    "screens-4-9"
+   ],
+   "cur_ids": [
+    "N037"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "更新履歴 本文・全大きさ",
+   "problem": "複数の変更が「／」でつながれた1つの文になっていて、どこで1件が終わるのか分かりにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N038"
+   ]
+  },
+  {
+   "group": "HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME バナーの切替の点・全大きさ",
+   "problem": "バナー切替の点(「1枚目を見る」「2枚目を見る」)が16×16pxしかなく、指では狙えない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N040"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "ランキング〔battle-ranking〕縦・横・PC/記録なし",
+   "problem": "トロフィーと2行だけで画面の58%(縦390×470px)、PCは列の77%が空き、何をすべきかは下の小さな注意書きにしか無い",
+   "prev_ids": [
+    "screens-2-3"
+   ],
+   "cur_ids": [
+    "N053"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "ランキング〔battle-ranking〕縦・横・PC",
+   "problem": "見出しが「モンヒロバトル」のまま。空なのにみゅあが「みんな強すぎる」と言い、空の文も「このモードを遊ぶと」で合わない",
+   "prev_ids": [
+    "screens-2-30"
+   ],
+   "cur_ids": [
+    "N068",
+    "N067"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "高",
+   "dept": "バトル部",
+   "place": "勇者モンを選ぶ〔battle-hero〕縦・横・PC",
+   "problem": "どの札にも「詳しく見る」しか無く、勇者に決めるボタンが無い。札を押すのか詳細の中で選ぶのか分からず先へ進めない",
+   "prev_ids": [
+    "screens-2-5"
+   ],
+   "cur_ids": [
+    "N054"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "勇者モンを選ぶ〔battle-hero〕縦・横・PC",
+   "problem": "モンスターの絵が直径40pxの丸の小アイコンで「総合力」の数字の方が目立つ。ゴーレムは丸いっぱい、スエゾー等は小さく不ぞろい",
+   "prev_ids": [
+    "screens-2-5"
+   ],
+   "cur_ids": [
+    "N055"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "勇者モンを選ぶ〔battle-hero〕縦・横・PC",
+   "problem": "札は能力4つと技名(モッチ砲など)だけで、技の効果と決め手の「勇者特性」は1体ずつ詳細を開かないと比べられない",
+   "prev_ids": [
+    "screens-2-4"
+   ],
+   "cur_ids": [
+    "N056"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "高",
+   "dept": "バトル部",
+   "place": "勇者モンを選ぶ〔battle-hero〕横",
+   "problem": "中身が中央390pxに押し込まれ左右227pxずつ真っ黒。札は1段と少ししか見えず、助手と説明文が消えている",
+   "prev_ids": [
+    "screens-2-7"
+   ],
+   "cur_ids": [
+    "N057"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "モンヒロバトル〔battle-menu〕縦・横・PC/みゅあ立ち絵",
+   "problem": "みゅあの絵がまっすぐ切れる。myua_normal/happyの右側が縦25〜27%で急に透明、PCは顔の左半分だけ、縦は右耳が切れる",
+   "prev_ids": [],
+   "cur_ids": [
+    "N058"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "モンヒロバトル〔battle-menu〕縦・PC",
+   "problem": "縦は立ち絵が上約430pxを占め3つの入口が下がり助手の札が画面外。PCは右列の上130px空き入口が中央より下、左は巨大な顔",
+   "prev_ids": [],
+   "cur_ids": [
+    "N059",
+    "N060"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クイックモード(難易度)〔battle-quick〕縦・横・PC",
+   "problem": "「経験値:×0.38」「ダイヤ:×0.38」が何に対する倍率か、「経験値・ダイヤのみ1.5倍」との関係、「虹」が何か分からない",
+   "prev_ids": [
+    "screens-2-28"
+   ],
+   "cur_ids": [
+    "N061"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クイックモード(難易度)〔battle-quick〕縦・横・PC",
+   "problem": "「チャレンジ・プロ・極限のどれかでクリアすると解放」で何が開くか不明、「プロ」は他に出ない。「通常9/極限6」「プシュケー」も説明なし",
+   "prev_ids": [
+    "screens-2-29",
+    "screens-2-28"
+   ],
+   "cur_ids": [
+    "N078"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クイック〔battle-quick〕・クラシック〔battle-classic〕全大きさ",
+   "problem": "札で一番大きい字が「WAVE 0」「0 pt」で名前より目立つ。下の「最高スコア・最高到達WAVE」等は見出しが1行に混ざり、クリア1回なのに到達0と読める",
+   "prev_ids": [
+    "screens-2-2",
+    "screens-2-26"
+   ],
+   "cur_ids": [
+    "N062",
+    "N065"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシック(モード選択)〔battle-classic〕縦・横・PC",
+   "problem": "特徴の行「経験値・ダイヤは難易度どおり」「伸ばす強化を自分で決める王道」では、他のモードと比べ何が得で何が違うか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N063"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "詳しいルール〔battle-rule〕縦・横・PC",
+   "problem": "「詳しいルール」の場面なのに止め絵は3つとも選択画面のままでルールの窓が出ない。「?」を押しても開かないように見える",
+   "prev_ids": [
+    "screens-2-34"
+   ],
+   "cur_ids": [
+    "N064"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "モンヒロバトル〔battle-menu〕横・PC/みゅあの吹き出し",
+   "problem": "みゅあが「迷ったら『これまでのバトル』から」と言うが、その入口は無い(あるのはクラシック・タクティクス・クイック)",
+   "prev_ids": [],
+   "cur_ids": [
+    "N066"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシック(モード選択)〔battle-classic〕縦・横・PC/上のタブ",
+   "problem": "タブ「モード選択/ブリーダーLv/絆Lv/総合力」にモード選びとランキングが混在。札と入口画面にもランキングがあり道が3つ、Lvの説明も無い",
+   "prev_ids": [
+    "screens-2-25"
+   ],
+   "cur_ids": [
+    "N069"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "バトル各画面(メニュー・クラシック・クイック等)/助手",
+   "problem": "メニューだけ大きな立ち絵+「立ち絵ON/コメントON」、他は小さな顔+吹き出し+「💬▲」。吹き出しと💬▲で押し所も2つあり迷う",
+   "prev_ids": [
+    "screens-6-12"
+   ],
+   "cur_ids": [
+    "N070",
+    "N071"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "メニュー・クラシック・クラシック対戦中/全大きさ",
+   "problem": "44px未満の押す所が多い。立ち絵ON 66×28(絵に重なる)・?40×40・ページ点6×6・「詳細2」40×20・歯車28×28・VIEW 63×32",
+   "prev_ids": [
+    "screens-2-33",
+    "screens-2-27",
+    "screens-2-35"
+   ],
+   "cur_ids": [
+    "N072",
+    "N073",
+    "N118"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "勇者モンを選ぶ〔battle-hero〕縦・横・PC",
+   "problem": "能力の見出し(ライフ・ちから・丈夫さ・ガッツ)と「総合力」「M/B管理で組んだ編成から選びます」が9pxの灰色で暗い札に埋もれる",
+   "prev_ids": [
+    "screens-2-32",
+    "screens-9-4"
+   ],
+   "cur_ids": [
+    "N074"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "勇者モンを選ぶ〔battle-hero〕・クラシック対戦中〔battle-play〕",
+   "problem": "能力の決まりと合わない。勇者モンの札に6能力に無い「ガッツ」が出て、かしこさ・命中・回避が無い。対戦中は「ステータス」ボタン",
+   "prev_ids": [
+    "screens-9-5",
+    "screens-9-6"
+   ],
+   "cur_ids": [
+    "N075",
+    "N120"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "低",
+   "dept": "バトル部",
+   "place": "勇者モンを選ぶ〔battle-hero〕縦・横・PC",
+   "problem": "この画面だけ箱形の「← 戻る」と中央寄せ斜体の見出しで、ほかのバトル画面(矢印だけ+左寄せ見出し)と形がそろっていない",
+   "prev_ids": [
+    "screens-2-31"
+   ],
+   "cur_ids": [
+    "N076"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "勇者モンを選ぶ〔battle-hero〕縦・横・PC",
+   "problem": "「勇者モン」「勇者特性」「M/B管理」「ベースモン」に説明が無く、初めての人には何を選ぶ画面か通じない",
+   "prev_ids": [
+    "screens-9-4"
+   ],
+   "cur_ids": [
+    "N077"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クイック対戦中(縦・横)・クラシック対戦中(横)",
+   "problem": "敵の上の大きな「ためる」札と右の「次の行動 ためる」の箱に同じ行動が2か所出て、狭い敵の枠の場所を取っている",
+   "prev_ids": [
+    "screens-2-14"
+   ],
+   "cur_ids": [
+    "N107",
+    "N108"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "高",
+   "dept": "バトル部",
+   "place": "クイックの対戦中〔battle-play-quick〕横",
+   "problem": "吹き出しは「近距離に移動しようとしている…?」、右の箱は「次の行動 様子を見ている」と敵の次の手が食い違って表示される",
+   "prev_ids": [],
+   "cur_ids": [
+    "N109"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "MFバトルカード〔card-top〕横",
+   "problem": "左列は戻る・見出し・選べないボタンだけで下の310×220px(21%)が空き、右はカード絵が大きすぎてキット2つ目が切れ3つ目が見えない",
+   "prev_ids": [
+    "screens-2-22"
+   ],
+   "cur_ids": [
+    "N110",
+    "N132"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "MFバトルカード〔card-top〕縦・横・PC",
+   "problem": "キットの札は3体の絵と「技カード50枚」だけ。スピード・パワフル・ミラクルの違いや入っている技は「中身を見る」を1つずつ開かないと比べられない",
+   "prev_ids": [
+    "screens-2-23"
+   ],
+   "cur_ids": [
+    "N111"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "高",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕縦・横・PC/モッチー",
+   "problem": "横はモッチーの絵が枠の下で切れ「0.0%」札もかぶる。縦・PCは「ライフ回復」「ガッツ回復」の札が頭と顔の上半分を隠す",
+   "prev_ids": [
+    "screens-2-38"
+   ],
+   "cur_ids": [
+    "N112",
+    "N123"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕縦・横・PC/距離の枠",
+   "problem": "味方はモッチー1体なのに距離の枠4つが同じ大きさ。空の3つが「---」「0.0%」だけで縦150px近く使い、モッチーは小さい",
+   "prev_ids": [
+    "screens-2-16"
+   ],
+   "cur_ids": [
+    "N113"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕縦・横・PC",
+   "problem": "「❤10%」「⚡5%」「詳細 2」、距離の枠の「0.0%」、PCの「次の行動 しっぽビンタ」の下の「24」が何の値かどこにも説明が無い",
+   "prev_ids": [
+    "screens-2-20"
+   ],
+   "cur_ids": [
+    "N114",
+    "N115"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "MFバトルカード〔card-top〕縦/説明文",
+   "problem": "説明文が「選ばなかった/2つは、あとで…」とひとまとまりの言葉の途中で折り返し、読みにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N116"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕縦・横・PC",
+   "problem": "字が小さすぎる。大事な「次の行動」の見出しが8px(基準10px)、カードの「攻撃/守り/支援」「技変更」が7〜8pxで縦ではほぼ読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N117",
+    "N126"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕横",
+   "problem": "横だけログ・ステータス・解析が名前の無い28×28の丸いアイコン3つになり、縦の名前付きボタンと違って何のボタンか分からない",
+   "prev_ids": [
+    "screens-2-36"
+   ],
+   "cur_ids": [
+    "N119"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕縦・横・PC",
+   "problem": "「×1」「VIEW」「緊急」「技変更」のボタンを押すと何が起きるのか、初めての人には分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N121"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕縦・横・PC",
+   "problem": "「WAVE」「TURN」「SCORE」「ALLY LIFE」「ALLY GUTS」「ACTION CARDS」「Normal」など英語の見出しが多く、他画面の日本語とそろわない",
+   "prev_ids": [
+    "screens-9-7"
+   ],
+   "cur_ids": [
+    "N122"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕縦・横・PC/手札",
+   "problem": "手札のカードが見えているのに別に「カードを選ぶ」ボタンがあり、カードを直接押すのか先にボタンを押すのか分からない",
+   "prev_ids": [
+    "screens-2-15"
+   ],
+   "cur_ids": [
+    "N124"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕縦・横・PC/手札",
+   "problem": "カードの中の小さな「⇄技変更」ボタンがあるカードと無いカードがあり不ぞろい。カード本体を押したつもりで技変更を押しやすい",
+   "prev_ids": [
+    "screens-2-39"
+   ],
+   "cur_ids": [
+    "N125"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "高",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕横/敵の枠",
+   "problem": "横では敵の丸い枠が小さく、下の「❤10% ⚡5%」の帯に下側を削られて切れている。主役の敵が窮屈",
+   "prev_ids": [
+    "screens-2-17"
+   ],
+   "cur_ids": [
+    "N127"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "クラシックの対戦中〔battle-play〕PC",
+   "problem": "PCでは真ん中の600px幅しか使わず左右に黒い帯が大きく残り、手札のカードも縦の画面と同じくらい小さい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N128"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "MFバトルカード〔card-top〕縦・横・PC",
+   "problem": "見出しは「スターター」、箱は「〇〇チーム」、下のボタンは「キットを選んでください」と、同じ物が3つの名前で出ている",
+   "prev_ids": [
+    "screens-2-40"
+   ],
+   "cur_ids": [
+    "N129"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "MFバトルカード〔card-top〕縦・横・PC",
+   "problem": "箱のどこを押せば選べるのか目印(選ぶ丸・押せそうな枠)が無く、押せるのは「中身を見る」だけに見える。下のボタンは灰色のまま",
+   "prev_ids": [
+    "screens-2-24"
+   ],
+   "cur_ids": [
+    "N130"
+   ]
+  },
+  {
+   "group": "カードバトル",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "MFバトルカード〔card-top〕縦・横・PC",
+   "problem": "説明文の「ビートP」が何か説明が無い。カード右下の数字(8・6・7)と右上の漢字の印の意味も分からない",
+   "prev_ids": [
+    "screens-9-8",
+    "screens-2-23"
+   ],
+   "cur_ids": [
+    "N131"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "高",
+   "dept": "モンスター部",
+   "place": "モンスター図鑑〔mb-dex〕 縦・PC",
+   "problem": "「入手済み 8/86」と「未入手 22/86」を足すと30で86にならず、残りの56が何なのか分からない",
+   "prev_ids": [
+    "screens-7-17"
+   ],
+   "cur_ids": [
+    "N190"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "高",
+   "dept": "モンスター部",
+   "place": "モンスター図鑑〔mb-dex〕 種族タブ 横・PC",
+   "problem": "種族の絞り込みタブが右端で「ピク」や枠だけに切れて名前が読めず、横に流せることも分からない",
+   "prev_ids": [
+    "screens-7-38"
+   ],
+   "cur_ids": [
+    "N191"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "図鑑/アシストカード〔mb-assist〕 縦・横・PC",
+   "problem": "タブに「アシストカード編成」「AUTO設定」の2行だけ。縦381px・横222px・PC460px空き、組んだカードやAUTO方針も見えない",
+   "prev_ids": [
+    "screens-7-1"
+   ],
+   "cur_ids": [
+    "N158"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "放牧設定・マスモン一覧(バトル/ビート) 0体時 全大きさ",
+   "problem": "0体時は小さな絵と2行の文だけで下が空く(バトル縦439px・ビート縦520px・放牧縦370×280px)。次に押せる物が無い",
+   "prev_ids": [
+    "screens-7-2",
+    "screens-7-11",
+    "screens-7-12"
+   ],
+   "cur_ids": [
+    "N159",
+    "N176",
+    "N178"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "図鑑/AUTO設定〔mb-auto〕 横",
+   "problem": "「決定」が左上の見出し直下にあり中身は右の列。決める前に決定が目に入り、決定の下に340×220px(24%)の空き",
+   "prev_ids": [
+    "screens-7-6"
+   ],
+   "cur_ids": [
+    "N160"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "助手部オトズレ",
+   "place": "M/B管理〔mb〕・アシストカードタブ 縦(PCも)",
+   "problem": "緑の「助手のマスモンにチケットを使う(あと1人)」が最も目立つのに、何のチケットか・何が伸びるか・「あと1人」の意味が無い",
+   "prev_ids": [
+    "screens-7-24"
+   ],
+   "cur_ids": [
+    "N161",
+    "N183"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "図鑑/AUTO設定〔mb-auto〕 供モン①〜③ 全大きさ",
+   "problem": "供モンを文字だけの選ぶ箱で選び、絵・能力・種族が出ず比べられない。「おまかせ(AUTOが…)」が見出し「供モン①」より太く大きい",
+   "prev_ids": [
+    "screens-7-9",
+    "screens-7-10"
+   ],
+   "cur_ids": [
+    "N162"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "放牧設定・ベースモン一覧・マスモン一覧(バトル)・編成 全大きさ",
+   "problem": "並べ替えボタン上の見出し「並べ替え」が9pxで、ほかの札の字(10〜12px)より小さく読みにくい",
+   "prev_ids": [
+    "screens-7-29",
+    "screens-7-35"
+   ],
+   "cur_ids": [
+    "N163",
+    "N188"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "放牧設定・ベースモン一覧・モンスター編成 全大きさ",
+   "problem": "「表示 3」「表示 5」の数字が何の数か分からず、編成は表示5でも札は3列。「血統▲」の▲の意味も説明が無い",
+   "prev_ids": [
+    "screens-7-30"
+   ],
+   "cur_ids": [
+    "N164",
+    "N193"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "図鑑/放牧設定〔mb-ranch〕 全大きさ",
+   "problem": "同じことを「放牧」「HOMEに表示」「村に出す」「HOMEに出せる」とばらばらの言葉で呼び、同じ操作だと分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N165"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "助手部ココロ",
+   "place": "放牧設定・M/B管理ほか M/B各画面の助手 全大きさ",
+   "problem": "助手の押し所が吹き出しの「タップで詳しく ›」と右の「💬▲」の2つに分かれ、💬▲を押すと何が起きるか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N166",
+    "N192"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "M/B管理の各画面の見出し・札 全大きさ",
+   "problem": "見出しの色が画面ごとに違う(放牧=緑、M/B管理=薄紫、ベースモン=水色、マスモン=ピンク、ビート=黄緑、図鑑=金)。札の色も違う",
+   "prev_ids": [
+    "screens-7-26",
+    "screens-7-43"
+   ],
+   "cur_ids": [
+    "N167",
+    "N195"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "図鑑/AUTO設定・放牧設定 全大きさ",
+   "problem": "「M/B管理へ戻る」と「決定」の両方で画面を出られ、戻るを押すと変えた設定が消えるのか残るのか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N168"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "図鑑/AUTO設定〔mb-auto〕 配置距離 全大きさ",
+   "problem": "配置距離「零・近・中・遠」が1文字だけで何が変わるか説明が無い。赤・黄・緑・青が強く、選んでいない物の方が目立つ",
+   "prev_ids": [
+    "screens-9-9"
+   ],
+   "cur_ids": [
+    "N169"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "図鑑/AUTO設定〔mb-auto〕 供モン事前設定 全大きさ",
+   "problem": "「供モン」「WAVE2・4・6」「補完」に説明が無く、供モン①②③がどのWAVEで出るか上の文と数え合わせるしかない",
+   "prev_ids": [
+    "screens-9-9"
+   ],
+   "cur_ids": [
+    "N171"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "図鑑/AUTO設定〔mb-auto〕 全大きさ",
+   "problem": "選んでいる印が、AUTO方針は紫塗り+水色のふち、配置距離は灰色+白ふち+✔と同じ画面の中で違う",
+   "prev_ids": [
+    "screens-7-27"
+   ],
+   "cur_ids": [
+    "N170"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "図鑑/AUTO設定〔mb-auto〕 AUTO方針 全大きさ",
+   "problem": "方針の説明に能力名でない「攻撃」「ガッツ」が混ざり、「ガッツ重視:ガッツ系を優先」は言い換えだけで何を選ぶか分からない",
+   "prev_ids": [
+    "screens-7-7",
+    "screens-9-10"
+   ],
+   "cur_ids": [
+    "N172"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "低",
+   "dept": "バトル部",
+   "place": "図鑑/AUTO設定〔mb-auto〕 全大きさ",
+   "problem": "「1. AUTO方針」は枠の中に見出し、「2. 供モン事前設定」は枠の外に見出しと説明があり、区切りの形がそろわない",
+   "prev_ids": [
+    "screens-7-25"
+   ],
+   "cur_ids": [
+    "N173"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "M/B管理 アシストカードタブ〔mb-assist〕 横",
+   "problem": "「モンスター/アシストカード」の切りかえが左の列の下、変わる中身は右の列に出て、押した所と変わる所が離れている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N174"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "低",
+   "dept": "モンスター部",
+   "place": "モンスター図鑑〔mb-dex〕 全大きさ",
+   "problem": "「8 / 86」が「図鑑登録数」の帯と「入手済み」の見出しに2回出て、帯1本ぶんの高さを使っている",
+   "prev_ids": [
+    "screens-7-16"
+   ],
+   "cur_ids": [
+    "N175"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "低",
+   "dept": "モンスター部",
+   "place": "マスモン一覧(バトル)〔mb-master〕 全大きさ",
+   "problem": "上の説明「勇者モンをラン終了時に登録すると…」と空欄の「勇者モンでランを終えると登録できます。」が同じことを2回言う",
+   "prev_ids": [],
+   "cur_ids": [
+    "N177"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "モンスター編成〔mb-party〕 札 全大きさ",
+   "problem": "選ぶ札が「ベースモン」と総合力だけで、アタッカー/タンク等の役や得意は図鑑の札にしか無く、(i)を1体ずつ開かないと比べられない",
+   "prev_ids": [
+    "screens-7-36"
+   ],
+   "cur_ids": [
+    "N179"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "モンスター編成 上の「編成中 8/8」欄 全大きさ",
+   "problem": "約34pxの顔8つが下の札のチェックと同じ情報で、小さすぎて誰か見分けられないのに高さ約90pxを使う",
+   "prev_ids": [
+    "screens-7-18"
+   ],
+   "cur_ids": [
+    "N180"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "低",
+   "dept": "モンスター部",
+   "place": "モンスター編成〔mb-party〕 セットボタン 全大きさ",
+   "problem": "セットのボタンが「1. セット1 ✓」となっていて、番号が2回出ている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N181"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "モンスター編成〔mb-party〕 全大きさ",
+   "problem": "チェック後に「決定」も押さないと反映されず、押し忘れると選んだ物が消える。助手の台詞でしか伝えていない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N182"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "M/B管理〔mb〕 横",
+   "problem": "左の列は見出し・助手・切り替えで終わり下約155px(約40%)が空く。右の一覧は流さないと編成・放牧が見えない",
+   "prev_ids": [
+    "screens-7-23"
+   ],
+   "cur_ids": [
+    "N184"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "ベースモン一覧・図鑑・編成の札 全大きさ",
+   "problem": "約120×155の札に絵は約44pxの丸だけ。スエゾーは丸いっぱい、ピクシー・ハムは細く小さく大きさがばらばら",
+   "prev_ids": [
+    "screens-7-22"
+   ],
+   "cur_ids": [
+    "N185"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "モンスター編成 上の欄ほか各画面の札 全大きさ",
+   "problem": "モノリスの黒い絵が暗い丸に重なって何も見えず、ほかの画面の札の中でも暗く沈んでいる",
+   "prev_ids": [
+    "screens-7-22"
+   ],
+   "cur_ids": [
+    "N202"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "ベースモン一覧・モンスター編成 札の(i) 全大きさ",
+   "problem": "詳細の(i)が28×28と小さい(44px未満 一覧9個・編成21個)。札を押すと一覧は詳細・編成は選択で、押し違えやすい",
+   "prev_ids": [
+    "screens-7-34",
+    "screens-7-32"
+   ],
+   "cur_ids": [
+    "N186",
+    "N187"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "モンスター図鑑〔mb-dex〕 札 全大きさ",
+   "problem": "役のバッジ「アタッカー」が9pxと小さく、横の🛡️・✨・⚔️・💚が何を表すのかどこにも書いていない",
+   "prev_ids": [
+    "screens-7-37"
+   ],
+   "cur_ids": [
+    "N189"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "ベースモン一覧〔mb-base〕 全大きさ",
+   "problem": "8枚すべてにピンクの「マスモン未登録」「編成中」が同じ言葉で出て差が無い。注意色なのに何をすればよいか書いていない",
+   "prev_ids": [
+    "screens-7-21"
+   ],
+   "cur_ids": [
+    "N194"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "M/B管理・図鑑・マスモン一覧(バトル) PC",
+   "problem": "助手と一覧が中央約450px幅に縮み、見出しや並べ替えの列(約570px)と左右の端が合っていない",
+   "prev_ids": [
+    "screens-7-28",
+    "screens-7-39"
+   ],
+   "cur_ids": [
+    "N196"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "ビート部",
+   "place": "マスモン一覧(モンヒロビート)〔mb-master-beat〕 全大きさ",
+   "problem": "並べ替えが「並べ替え: ビートLv▼」の1行でバトル版の2行と違い、「表示」が無く字の無い「▦」がある。助手もいない",
+   "prev_ids": [
+    "screens-7-40"
+   ],
+   "cur_ids": [
+    "N197"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "低",
+   "dept": "ビート部",
+   "place": "マスモン一覧(モンヒロビート) 0体時 全大きさ",
+   "problem": "空のときの2行の文が中央そろえで、2行目の頭が左右にずれて読みにくい",
+   "prev_ids": [
+    "screens-7-13"
+   ],
+   "cur_ids": [
+    "N198"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "低",
+   "dept": "モンスター部",
+   "place": "マスモン一覧(ビート)縦・横/(バトル)横",
+   "problem": "見出しが「マスモン一覧/(モンヒロビート)」と2行に割れ高さを取る。バトルも横で「(バトル)」だけ2行目に落ちる",
+   "prev_ids": [
+    "screens-7-43"
+   ],
+   "cur_ids": [
+    "N199"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "M/B管理〔mb〕ほか M/B各画面 全大きさ",
+   "problem": "「M/B」「ベースモン」「マスモン」「勇者モン」「ラン」「セッション券」が説明なし。マスモン一覧がバトル・ビート・モンサクの3つで★も同じ",
+   "prev_ids": [
+    "screens-7-41",
+    "screens-7-42",
+    "screens-9-11",
+    "screens-9-14"
+   ],
+   "cur_ids": [
+    "N200"
+   ]
+  },
+  {
+   "group": "図鑑",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "モンスター編成〔mb-party〕 セット切り替え 全大きさ",
+   "problem": "セット1だけが大きく2〜5は小さな四角で形がそろわない。右の歯車も何を設定するのか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N201"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "ダイヤショップ〔market-diamond〕横",
+   "problem": "札1枚が約200pxで1段半しか入らず、2段目の値段が下で切れる。左の列は切り替えの下が約130px空いている",
+   "prev_ids": [
+    "screens-5-6"
+   ],
+   "cur_ids": [
+    "N050"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "マーケット〔market〕縦・横・PC",
+   "problem": "入口の札4枚が上に固まり、下が大きく空く(縦391px=46%、PC377px=47%、横は助手の下310×230px)",
+   "prev_ids": [
+    "screens-5-1"
+   ],
+   "cur_ids": [
+    "N041"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "マーケット〔market〕縦・横・PC",
+   "problem": "札の大きな「0」「1」「🌈0」が何の数か書かれていない。アイテム交換所だけ🌈が付き、4枚の形がそろわない",
+   "prev_ids": [
+    "screens-5-9"
+   ],
+   "cur_ids": [
+    "N042"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "マーケット〔market〕縦・横・PC",
+   "problem": "札の説明文が10px前後の灰色で暗い背景に埋もれる。縦では「円盤石・アシスト・/アイテム・/着替え」と3行に細切れ",
+   "prev_ids": [
+    "screens-5-10"
+   ],
+   "cur_ids": [
+    "N043"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "マーケット〔market〕縦・横・PC",
+   "problem": "「ブリーダーP」には説明があるが「ビートP」は何で貯まるか無い。「プシュケー」「勇者の証」も説明が無い",
+   "prev_ids": [
+    "screens-9-1"
+   ],
+   "cur_ids": [
+    "N044"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "マーケット〔market〕・ダイヤショップ 縦・横・PC",
+   "problem": "助手の吹き出しに「タップで詳しく ›」と「💬▲」の押し所が2つある。「💬▲」は何が起きるか分からない",
+   "prev_ids": [
+    "screens-6-5"
+   ],
+   "cur_ids": [
+    "N045",
+    "N052"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ダイヤショップ〔market-diamond〕縦・横・PC",
+   "problem": "円盤石の絵が約44pxと小さく、名前と「詳細」の間が大きく空く。名前が1行の札にも2行分の空きが残る",
+   "prev_ids": [
+    "screens-5-2"
+   ],
+   "cur_ids": [
+    "N046"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ダイヤショップ〔market-diamond〕縦・横・PC",
+   "problem": "札は名前と値段だけで、効果・レア度・所持の有無は「詳細」を1つずつ開くまで比べられない。値段は全部150,000",
+   "prev_ids": [
+    "screens-5-3"
+   ],
+   "cur_ids": [
+    "N047"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ダイヤショップ〔market-diamond〕縦",
+   "problem": "「スネグーラチカの/円盤石」など4枚が2行の中央そろえで、1行の札と高さがばらつく。「の円盤石」はタブ名と二重",
+   "prev_ids": [
+    "screens-5-5"
+   ],
+   "cur_ids": [
+    "N048"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ダイヤショップ〔market-diamond〕縦・横・PC",
+   "problem": "「詳細」ボタンが50×20pxで指で押しにくい(縦・PCで10個中9個、横で7個中6個が30px未満)",
+   "prev_ids": [
+    "screens-5-7"
+   ],
+   "cur_ids": [
+    "N049"
+   ]
+  },
+  {
+   "group": "マーケット",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ダイヤショップ〔market-diamond〕縦・横・PC",
+   "problem": "「💎150,000」が灰色の箱に灰色の字で、押せるのか、押せないのか、ただの表示なのか分からない。ダイヤ不足の理由も出ない",
+   "prev_ids": [
+    "screens-5-8"
+   ],
+   "cur_ids": [
+    "N051"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "HOME(after-home)縦・タブレット・横",
+   "problem": "イベント期間中なのにHOMEにイベントのバナーもボタンも無く、背景もいつもの絵のまま。イベントに気付けず、入れない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N209"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "イベント 物語タブ・事件簿(open-story/open-novel)横",
+   "problem": "横で「事件簿を開く」が下端で半分切れる。事件簿も「事件記録 No.13」が上で、「5 人物調書」から下で切れ、スクロールの印も無い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N287",
+    "N270"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "HOME 開幕前(pre-home)横 モンヒロビートの札",
+   "problem": "「開催中」の帯に赤い顔アイコンが重なり、「開催」までしか読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N309"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベントページ上部 全タブ 縦・タブレット・横",
+   "problem": "見出しとバナー絵で「聖夜の名探偵」が二重。開催期間もバナーとリボンで二重に出て、縦では画面の上1/4を使っている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N206",
+    "N246",
+    "N265",
+    "N290",
+    "N301"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "イベント 開幕前のボーナス・レイドタブ 全大きさ",
+   "problem": "開始日時が絵の中・赤いリボン「2026/11/28(土) 10:00〜」・札「11/28(土) 10:00 から」の最大3か所に重複している",
+   "prev_ids": [],
+   "cur_ids": [
+    "N284",
+    "N307"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "イベント ボーナスタブ(open-bonus)全大きさ",
+   "problem": "「11/30(月) 0:00 から」が説明と札で二重。倍率も札右上の「5倍」「1.5倍」と文末で二重になっている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N204",
+    "N205"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント ボーナス・事件簿 タブレット",
+   "problem": "中身が幅約600pxの細い柱のままで左右に帯が出る。上下も約250px以上空き、本文は約12pxと小さい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N203",
+    "N269"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 開幕前の物語・レイド・ボーナスタブ 縦・タブレット",
+   "problem": "札1枚の下が縦で約400〜440px、タブレットで約700〜750px星空や黒のまま。いまできることも内容も何も置かれていない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N283",
+    "N299",
+    "N306"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME(pre/open/after)タブレット",
+   "problem": "広場の絵が画面の8割を占める。モード札は約90〜120px幅、ボスは約70pxで、丸ボタンとともに下端へ詰め込まれ、入口が小さい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N210",
+    "N259",
+    "N308"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント レイドタブ(open-raid/open-card-notice)横",
+   "problem": "見出し・期間・2段のタブ・残り回数・固定ボタンで高さの約7割を使い、ボスは1行しか見えない。報酬もスクロールしないと出ない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N251",
+    "N264"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "イベント ボーナス・物語タブ 横",
+   "problem": "タブは画面幅いっぱいなのに、札や見出しは左右に約70〜86pxずつ寄っていて端がそろわない。上の飾りのため最初に見える札は2枚だけ",
+   "prev_ids": [],
+   "cur_ids": [
+    "N212",
+    "N296",
+    "N304"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント カード案内の窓・ボーナス・レイド 説明文",
+   "problem": "2〜3行の説明文が中央そろえで行頭がずれる。「「MFバトルカードへ」から」のように句の途中で折り返して読みにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N245",
+    "N286",
+    "N310"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME(pre/open/after)全大きさ",
+   "problem": "「M/B管理」「MFバトルカード」「共有HP」「マスモン」が説明なしで出る。札の下の「挑戦」も何に挑戦するのか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N220",
+    "N262",
+    "N317",
+    "N318"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント ボーナス・レイド・カード案内 全大きさ",
+   "problem": "「ビートP」「クイック」「∞周回」「MF」「スターター」「ベースモン」「グランドスラム」が未説明。「今日の残り3回」が合計か別々かも不明",
+   "prev_ids": [],
+   "cur_ids": [
+    "N214",
+    "N253",
+    "N276"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "ビート部",
+   "place": "イベント ボーナスタブ モンヒロビートの札 全大きさ",
+   "problem": "「もらえるビートPと、クイックの∞周回…周回数が5倍」は何が5倍か読み取れない。縦では「もらえる/ビートPと、」と句の途中で折り返す",
+   "prev_ids": [],
+   "cur_ids": [
+    "N207"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "カード部",
+   "place": "イベント ボーナスタブ MFバトルカードの札 全大きさ",
+   "problem": "「対戦のごほうび(ビートP・カードランクの経験値・クイック周回)が1.5倍」は、かっこ内の3つと「クイック周回が1.5倍」の意味が分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N208"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 開幕前のボーナスタブ 全大きさ",
+   "problem": "「期間中のボーナス」とだけあり、どのモードに何がどれだけ付くか書いていない。「モンヒロビートの5倍」も何が5倍か不明",
+   "prev_ids": [],
+   "cur_ids": [
+    "N285"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME(pre/open/after)全大きさ",
+   "problem": "メニューの「99」、赤い点(!・1・6)、「β版 開幕!」「開催中」「UP」、顔の「+2」などが7か所以上同時に出て、どれが大事か分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N217",
+    "N260",
+    "N314"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME 開幕前 入口の札 全大きさ",
+   "problem": "札に付く顔アイコンの山(+1・+3・+4)が何を表すか分からない。付く札も大きさごとに違う(M/B管理・バトル・ビート)",
+   "prev_ids": [],
+   "cur_ids": [
+    "N316"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME 助手アイコン・助手ライフ 全大きさ",
+   "problem": "助手の顔アイコンは約40pxで名前も無く、置き場所も大きさごとに違う。右下の「助手ライフ」とも入口が分かれ、どこで話せるか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N219",
+    "N261"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME 開幕前 助手の吹き出しとモード札 全大きさ",
+   "problem": "助手は「迷ったらバトル!」と言うのに、紫の太い枠で光っているのはサクセスの札。どちらを押せばよいか迷う",
+   "prev_ids": [],
+   "cur_ids": [
+    "N315"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME 開幕前 助手の「隠す」ボタン 全大きさ",
+   "problem": "「隠す」ボタンが約35×18pxしかなく、44pxに届かず押しにくい。字も小さい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N319"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント レイドタブ・カード案内 タブレット・縦・横",
+   "problem": "報酬が上の「🎁報酬」「🏆順位」、報酬表の「報酬一覧」、ページ内の表と貢献ランキングの複数か所に出ていて、どれを見ればよいか迷う",
+   "prev_ids": [],
+   "cur_ids": [
+    "N247",
+    "N266"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "イベント レイドタブ ボス一覧 タブレット・縦",
+   "problem": "未解放のボス2〜5の4行すべてに「前の段階の黒いサンタを止めると姿を現します」が繰り返され、縦では報酬表が押し出されている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N248",
+    "N267"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "イベント レイドタブ 現在のボス 全大きさ",
+   "problem": "いま戦う「黒いサンタ・咎」が約40pxのアイコンだけで、未解放の影の札と同じ大きさ。主役の見せ場が無く、押して詳しく見られるかも不明",
+   "prev_ids": [],
+   "cur_ids": [
+    "N249",
+    "N268"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント レイドタブ 下の挑戦ボタン3つ 全大きさ",
+   "problem": "「バトルで挑戦する」等3つが同じ大きさで、暗い地に暗い字。タブより低く小さい。縦は「挑戦する」が2行目で小さく、決定ボタンに見えない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N250",
+    "N263",
+    "N281"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 上下2段のタブ 全大きさ",
+   "problem": "選んでいるタブの色が、上の段は緑、下の段は金、開幕前は物語が赤でボーナスが金とばらばら。今どこにいるか分かりにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N255",
+    "N275",
+    "N295"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント レイドタブ 報酬表 タブレット・縦",
+   "problem": "品名(虹のプシュケー・魂格の結晶・虹の超越の実)と数が約11pxで1行に4つ詰まり、注記はさらに小さい。品を押しても用途が見られない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N256",
+    "N279"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "イベント レイドタブ ボスの行 全大きさ",
+   "problem": "「共有HP 8,750,000」が約10pxの灰色の字で、ゲージの下で背景に埋もれている。ほかの画面の「ライフ」と言葉もそろっていない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N257",
+    "N277"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント レイドタブ「1回追加 300P」全大きさ",
+   "problem": "約9pxの字で、Pが何のポイントか、どこで手に入るか、何が増えるか不明。所持0で押せないのに押せるボタンと同じ光る枠",
+   "prev_ids": [],
+   "cur_ids": [
+    "N252",
+    "N278"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME・イベントの挑戦ボタン・カード案内の窓",
+   "problem": "同じ遊びの名前が「モンヒロバトル/バトルで」「MFバトルカード/バトルカード」と、場所によって違う",
+   "prev_ids": [],
+   "cur_ids": [
+    "N254"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "HOME(after-home)上の帯 タブレット・横",
+   "problem": "「検査ブリーダー Lv.1」だけの名前欄が幅の約8割を取り、大事なダイヤ数は右の小さな箱に押し込まれている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N211"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME(after-home)ダイヤの下 全大きさ",
+   "problem": "「🌙 4:05」が今の時刻なのか回復までの残りなのか、何の時間か説明が無い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N218"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "HOME(after-home)モードの札 縦",
+   "problem": "札の名前「モンヒロサクセス」「MFバトルカード」が左右の端いっぱいまで広がり、余白が無く窮屈",
+   "prev_ids": [],
+   "cur_ids": [
+    "N221"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "イベント ボーナスタブ モンヒロバトルの札 縦",
+   "problem": "「バトルでもらえる経験値とダイヤが1.5倍になります」が右の枠線ぎりぎりまで伸び、ほかの札より余白が狭い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N216"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 見出しのバナー・お知らせ絵 縦・タブレット",
+   "problem": "絵の中の「〜十三番目の鐘が鳴る夜〜」「レイド開催!」「期間中ボーナス」などが7px前後で読めない。押しても大きく見られない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N215",
+    "N297",
+    "N302",
+    "N311"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント ボーナスタブの札 全大きさ",
+   "problem": "札は枠とアイコン付きでボタンに見えるのに、押せるか分からない。「着替え」「ホーム画面アレンジ」と書いてあるのにそこへ飛べない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N213"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME 開幕後(open-home)広場のボス 全大きさ",
+   "problem": "広場に立つレイドのボスが押せるのか分からない。上のバナーからも同じイベントへ入れて、次に何を押すかがひと目で分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N258"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿(open-novel)「3 綴じた結末」の行 全大きさ",
+   "problem": "行の右端にある灰色の小さな縦長の部品が、スクロールの印か鍵か押せる物か分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N271"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿(open-novel)全大きさ",
+   "problem": "灰色の「しおりから」「見取り図」が押せない理由と押せるようになる条件が無い。番号「2」「4」は背景に埋もれている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N272"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント レイド画面と事件簿画面 全大きさ",
+   "problem": "レイドは左上の「← 戻る」、事件簿は右上の「✕」で、同じイベント内なのに戻る形も場所も違う",
+   "prev_ids": [],
+   "cur_ids": [
+    "N273"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 物語タブ・事件簿の札 全大きさ",
+   "problem": "1枚の札に「聖夜の名探偵」「モンヒロ事件簿 呪いのセーブデータ」「十三番目の鐘」「事件記録 No.13」が並び、物語名と章名の関係が分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N274",
+    "N292"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿(open-novel)鍵の欄 縦・タブレット",
+   "problem": "「一発で解いた鍵」と7つの鍵の絵の意味も、何本解いたかも分からない。押しても詳しく見られず、字は約10px",
+   "prev_ids": [],
+   "cur_ids": [
+    "N282"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント レイドタブ「🏆順位」「🎁報酬」縦",
+   "problem": "小ボタンが約40px角で44pxに届かず、字も約10pxと小さい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N280"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 物語タブ(open-story)縦・タブレット",
+   "problem": "まだ読んでいない NEW の「序章 届いたゲーム」が「序章を読み返す」の中にあり、縦では画面外。序章と事件簿のどちらが先か分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N288",
+    "N293"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 物語タブ「あなたの記録」欄 タブレット・縦",
+   "problem": "空の文1行だけの欄が大きな枠を使い、序章の入口を下へ押し出している",
+   "prev_ids": [],
+   "cur_ids": [
+    "N289"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "イベント 物語タブ 事件簿の札 全大きさ",
+   "problem": "黒い文字の箱が雪山のペンションの絵の大半を覆い、絵は上の細い帯しか見えない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N291"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 物語タブ「📖読む」の札 全大きさ",
+   "problem": "いちばん押す「📖読む」が約50×22pxの小さな紫の札で44pxに届かず、行全体を押せるかも分からない。配色も赤と金から浮いている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N294",
+    "N300"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 物語タブ 人影の欄 縦・タブレット",
+   "problem": "添え書き「名前と顔は、事件簿の『人物調書』で明かされていきます」が約10pxで、暗い帯の上で読みにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N298"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 開幕前の物語タブ(pre-story)横",
+   "problem": "横ではバナーの絵が丸ごと消えてクリスマスらしさが無く、札の下にも約120pxの空きが残る",
+   "prev_ids": [],
+   "cur_ids": [
+    "N303"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME 開幕前(pre-home)横",
+   "problem": "イベント画像が小さく右寄りに移り、「クリスマスイベント」の見出しも消える。右のボタンも縦・タブレットと形が違う",
+   "prev_ids": [],
+   "cur_ids": [
+    "N321"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 開幕前の物語タブ(pre-story)全大きさ",
+   "problem": "「11/27(金) 13:00 から序章が読めます」とあるのに札には「読む」が出ていて、今読めるのか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N305"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "イベント 開幕前のレイドタブ(pre-raid)全大きさ",
+   "problem": "「いまは『物語』の序章が読めます」と誘うのに、その場から押せる物が無く、自分で物語タブを探す必要がある",
+   "prev_ids": [],
+   "cur_ids": [
+    "N312"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "イベント 開幕前のレイドタブ(pre-raid)全大きさ",
+   "problem": "レイドが何をする物か(みんなで強敵を倒す・何で戦う・何がもらえる)の説明が無く、開幕日しか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N313"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "HOME 開幕前(pre-home)右の丸ボタン 縦",
+   "problem": "丸ボタンがイベント画像・お知らせ・吹き出しのすぐ横に隙間なく並び、「〜11/29 23:59」がミッションに触れそうで窮屈",
+   "prev_ids": [],
+   "cur_ids": [
+    "N320"
+   ]
+  },
+  {
+   "group": "クリスマスのイベントページ・HOME",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "HOME 開幕前(pre-home)入口の札 タブレット・横",
+   "problem": "札の名前(「モンヒロサクセス/育成」など)が約10pxと小さく、下の段の「育成」「挑戦」はさらに読みにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N322"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "ヘルプ(モンヒロバトルから)下の帯 縦・横・PC",
+   "problem": "帯の中央の「💊」は押す所が12×15pxしかなく指で押せず、何のボタンかも分からない。帯の高さもこの1個のためだけに使われている",
+   "prev_ids": [
+    "screens-4-8"
+   ],
+   "cur_ids": [
+    "N232"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "高",
+   "dept": "窓口",
+   "place": "ヘルプ(モンヒロバトルから)横画面(高さ390)",
+   "problem": "見出し約60pxと下の帯約25pxで縦が削られ、札は3枚半しか見えない。4枚目「MFバトルカード」の見出しが帯の下で半分切れている",
+   "prev_ids": [
+    "screens-4-13"
+   ],
+   "cur_ids": [
+    "N244"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ヘルプ(モンヒロバトルから)上部のみゅあ 縦画面",
+   "problem": "みゅあの顔と吹き出しが上の約115pxを使い、中身は画面と無関係な「難易度の倍率は…」。そのため目次は最初の6項目しか見えない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N233"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ヘルプ(モンヒロバトルから)項目の札 PC",
+   "problem": "札の幅が768pxあるのに説明の字は10px前後で、札の中央から右がほぼ空いている。画面の左右にも大きな黒い余白が残る",
+   "prev_ids": [
+    "screens-4-6"
+   ],
+   "cur_ids": [
+    "N234"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ヘルプ(モンヒロバトルから)目次の並び 縦・横・PC",
+   "problem": "バトルから開いたのに「バトルの仕組み」「バトル中の強化」は5〜6番目にある。横画面では下へスクロールしないと見えない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N235"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ヘルプ(モンヒロバトルから)みゅあの操作 縦・横・PC",
+   "problem": "押す所が見出し右の「💬▲/▼」と吹き出しの「タップで詳しく ›」の2つあり、何が起きるか分からない。「💬▲/▼」は52×40pxで44pxに足りず、▲▼の意味も書かれていない",
+   "prev_ids": [
+    "screens-4-10",
+    "screens-4-11"
+   ],
+   "cur_ids": [
+    "N236",
+    "N237"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ヘルプ(モンヒロバトルから)札の説明 縦画面",
+   "problem": "説明の字が言葉の途中で折り返している。「マルチ/対戦」や、「・」直後の「カード・/ガード」のように切れて読みにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N238"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ヘルプ(モンヒロバトルから)札の色と絵 縦・横・PC",
+   "problem": "枠の色は橙・桃・橙・水色・紫・紫・黄で決まりがない。絵は⚔️が3札にかぶり、「バトルのれんしゅう」だけ🎓1つで形がそろわない",
+   "prev_ids": [
+    "screens-4-14"
+   ],
+   "cur_ids": [
+    "N239",
+    "N240"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ヘルプ(モンヒロバトルから)目次の言葉 縦・横・PC",
+   "problem": "「MF」「マスモン」「WAVE報酬」「ブリーダー継承」「ガッツ」「解析」が説明なしで並び、初めての人はどの章を開けばいいか判断できない",
+   "prev_ids": [
+    "screens-9-15"
+   ],
+   "cur_ids": [
+    "N241"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ヘルプ(モンヒロバトルから)札の説明・説明文 縦・横・PC",
+   "problem": "札の説明と全体の説明文が10〜11pxの細い灰色の字で、暗い紺の背景に埋もれて読みにくい",
+   "prev_ids": [
+    "screens-4-12"
+   ],
+   "cur_ids": [
+    "N242"
+   ]
+  },
+  {
+   "group": "ヘルプ",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ヘルプ(モンヒロバトルから)左上 縦・横・PC",
+   "problem": "左上は「←」の矢印なのに字は「閉じる」で、戻るのか閉じるのか、形と言葉が合っていない",
+   "prev_ids": [
+    "screens-8-5"
+   ],
+   "cur_ids": [
+    "N243"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "事件簿の起動画面 横向き(boot-half-land)",
+   "problem": "横向きで「5 人物調書」が下端で切れ、「6 ほかの探偵たち」と鍵・リボン欄が見えない。続きを示す影も矢印も無い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N378"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の起動画面 横向き(boot-half-land)",
+   "problem": "横向きでもタイトルとメニューが中央の細い列に縦積み。左約230pxが空き、右はうさぎの影がメニューに重なる",
+   "prev_ids": [],
+   "cur_ids": [
+    "N379"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の起動画面 縦・横(boot-half)",
+   "problem": "最も押す「しおりから」が「人物調書」「ほかの探偵たち」と同じ大きさ・形の1行で、次に押す所がひと目で分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N380"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の起動画面 「綴じた結末」右の赤いゲージ",
+   "problem": "縦長の赤いゲージに数字もラベルも無く、何の量か分からない。小さすぎて満ち具合も読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N382"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の起動画面 縦(boot-all) 鍵・リボン欄",
+   "problem": "「一発で解いた鍵」「挟まれたリボン」の意味(どの謎か、赤緑灰白の違い)が不明。絵と字が約10pxで押しても詳細が出ない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N383"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の起動画面 灰色の「しおりから」「見取り図」",
+   "problem": "押せない理由も使える条件も出ない。「見取り図」は全部解いたboot-allでも灰色のままで壊れて見える",
+   "prev_ids": [],
+   "cur_ids": [
+    "N384"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の起動画面 タイトル箱右の赤丸「記録」",
+   "problem": "赤い丸の「記録」が押せるボタンなのか、判子の飾りなのか見分けがつかない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N385"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "起動画面・綴じた結末・人物調書の右上、読む画面の上帯",
+   "problem": "右上の音と×が約38×38pxで44px未満。読む画面の上帯は高さ約40pxのボタン6つが詰まり押し間違えやすい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N387",
+    "N403",
+    "N422"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "綴じた結末・ほかの探偵たち・人物一覧・調書・読む画面",
+   "problem": "×と「戻る」「一覧へ」「閉じる」が混在し、どれで一覧に戻りどれで事件簿を閉じるか不明。×の有無・位置、見出し色、ボタン形も画面ごとに違う",
+   "prev_ids": [],
+   "cur_ids": [
+    "N402",
+    "N408",
+    "N411",
+    "N414",
+    "N415",
+    "N424"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の読む画面のメニュー(read-menu-tall)",
+   "problem": "「続きを読む」と「閉じる(続きは残ります)」が同じに見え、閉じると事件簿をやめるのか不明。同じ注記が2つに付き字も長い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N416",
+    "N417"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の読む画面 上の帯(read-menu-tall)",
+   "problem": "上帯の「≡」(リスト)と下の「≡」(メニュー)が似た形で見分けられない。左の人の形の「0」も何の数か不明",
+   "prev_ids": [],
+   "cur_ids": [
+    "N421"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の読む画面 章名(read-menu-tall)",
+   "problem": "章名「第一章 ペンション・シュプール」が背景とほぼ同色の細字で「≡」の直下に寄り、ほとんど読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N423"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "綴じた結末 縦(ends-few-tall) 結末の札",
+   "problem": "唯一押す「見返す」が札左下の約58×40pxで小さく右は空き。札が約115pxと縦長で、一度に見える結末は6件ほど",
+   "prev_ids": [],
+   "cur_ids": [
+    "N399"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "綴じた結末 縦(ends-few-tall) 結末の札",
+   "problem": "右上の日付「2026/12/03 21:15」が白太字で目立ち、主役の結末題名は茶色地に暗い赤で沈んでいて重みが逆",
+   "prev_ids": [],
+   "cur_ids": [
+    "N400"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "綴じた結末の札(ends-few)・自分の札(rank-tall)",
+   "problem": "「強制バッド」「検査ブリーダー」「検査で開いたので、送っていません」「— 」「0 / ?」など内部の言葉が遊ぶ人に出ている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N401",
+    "N419"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "綴じた結末 ほかの探偵たち(rank-tall)",
+   "problem": "タブ「見たエンド」と説明文「見たエンディング」で言葉が不揃い。「一発正解」も何を当てたのか説明が無い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N420"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書 縦(くろば・きゅうこ・ももすけ)",
+   "problem": "主役の人物写真が約95pxの小さなポラロイドで顔がよく見えない。一方で「一覧へ」の下は約100〜130px空いている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N405",
+    "N406",
+    "N418"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書 未会の人(prof-kuroba-c1)",
+   "problem": "4欄すべてに黒い棒と「この人物に会うと、書き足されます」が同じ形で4回並び、同じ情報が4重に出ている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N404"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書(prof-kyuko) 封の欄",
+   "problem": "「封 押すと開きます」で、今読めるのか、ネタばれを開くのか、条件が要るのか、押すと何が起きるか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N407"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書 開いた後(prof-kyuko-open) 欄見出し",
+   "problem": "「人となり」「つながり」「秘密」などの欄見出しが約12pxの暗い赤で茶色地に埋もれ、本文より目立たない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N409"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の一覧(prof-list-all) 写真右上の判",
+   "problem": "赤い判「協力者」「容疑」「参考人」「不明」が字約8pxで絵に重なり読めない。立場という大事な情報が見えない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N410"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の一覧(prof-list-all) 各人の札",
+   "problem": "調書がどこまで書き足されたか、新しい欄が増えたかが札に出ず、1人ずつ開かないと分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N412"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "起動画面 縦(boot各種)・ほかの探偵たち 縦(rank-tall)",
+   "problem": "起動画面は鍵列の下y≈770〜844が空く。ほかの探偵たちは中身がy240〜495に集まり、上約230px・下約270pxが空く",
+   "prev_ids": [],
+   "cur_ids": [
+    "N381",
+    "N413"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "事件簿の起動画面 右上の音ボタン(縦・横)",
+   "problem": "音のボタンが縦向きはスピーカーの絵だけ、横向きは「🔈音量」と字付きで、向きによって形が変わる",
+   "prev_ids": [],
+   "cur_ids": [
+    "N386"
+   ]
+  },
+  {
+   "group": "事件簿の起動画面・綴じた結末・人物調書",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "事件簿の起動画面 縦 タイトルの箱",
+   "problem": "状態でタイトル箱の上端が動く(boot-0・boot-fewはy≈85、boot-all・boot-halfはy≈65)。開くたびに位置が違う",
+   "prev_ids": [],
+   "cur_ids": [
+    "N388"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "人物調書の詳細・横/小さい横(ch1・ch7・true、No.11/No.07)",
+   "problem": "開いた直後に札の頭が上端で切れる。写真の上、「人物調書 No.11」、極秘の判が見えず誰の調書か分からない。「一覧へ」も画面外で、見える出口は✕だけ",
+   "prev_ids": [],
+   "cur_ids": [
+    "N390",
+    "N425",
+    "N435",
+    "N446",
+    "N447",
+    "N458"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "人物調書の一覧・横/小さい横(none・ch1・ch7・true)",
+   "problem": "中央約450pxに4列だけ並び、左右に約200pxずつ空きがある。12人中8人しか見えず、3段目は下で切れる。「戻る」も画面外",
+   "prev_ids": [],
+   "cur_ids": [
+    "N389",
+    "N429",
+    "N448",
+    "N459"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の詳細・横/小さい横(ch1・ch7・true)",
+   "problem": "844幅でも札は縦と同じ1列のまま中央約450pxに置かれ、左右約200pxずつが無地で空く。そのため4欄が下へはみ出し、スクロールが要る",
+   "prev_ids": [],
+   "cur_ids": [
+    "N426",
+    "N436",
+    "N449"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の詳細・全大きさ(ch1・ch7・true、kuroba・kyuko)",
+   "problem": "人となり・つながり・あの夜の動き・秘密の4欄すべてに、同じ黒塗り棒と「この人物に会うと、書き足されます」が出て、同じ文が4回並ぶ",
+   "prev_ids": [],
+   "cur_ids": [
+    "N391",
+    "N427",
+    "N438",
+    "N444",
+    "N456"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の詳細・縦(ch1・ch7・true、kuroba・kyuko)",
+   "problem": "主役の写真が約95px角と小さく、空の4欄が画面の約6割を使う。「一覧へ」の下に約130px、札の上に約120pxの空きがある",
+   "prev_ids": [],
+   "cur_ids": [
+    "N392",
+    "N428",
+    "N439",
+    "N440",
+    "N445",
+    "N457"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の詳細・縦(ch1 kyuko)",
+   "problem": "名前の場所に「——」と黒い箱が上下2つ並び、何(呼び名・名前・肩書き)が伏せられているのか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N433"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の一覧・詳細・縦(none・ch1・ch7・true)",
+   "problem": "右上の✕と下の「戻る」/「一覧へ」の2つの出口があり、✕で一覧に戻るのか事件簿ごと閉じるのか分からない。同じ役のボタン名もそろっていない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N393",
+    "N394",
+    "N431",
+    "N437",
+    "N452",
+    "N453",
+    "N461",
+    "N462"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の一覧・全大きさ(none・ch1・ch7)",
+   "problem": "札の右上の判(協力者・容疑・参考人・不明など)が約8〜12pxの赤字で斜めに置かれ、写真の縁や赤茶の地と重なって読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N395",
+    "N430",
+    "N450"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の一覧・全大きさ(none・ch1・ch7・true)",
+   "problem": "12枚の札がすべて同じ影の絵と黒い名前欄で、開いた調書と未解放の区別、押せるかどうかが分からない。そろった数(例:0/12)の表示も無い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N396",
+    "N432",
+    "N451",
+    "N460"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の詳細・小さい横(ch1・ch7・true)",
+   "problem": "「音量」ボタンの左端が調書の札の右の縁に約10px重なり、すぐ横の「容疑」の判ともぶつかって見える",
+   "prev_ids": [],
+   "cur_ids": [
+    "N397",
+    "N434",
+    "N442",
+    "N455"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の一覧・詳細・全大きさ(none・ch7・true)",
+   "problem": "「No.01」や名前欄、「人物調書 No.11」、「この人物に会うと…」が約10〜11pxの灰色の字で、こげ茶の地に埋もれる。赤い欄見出しも目立たない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N398",
+    "N443",
+    "N465"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の一覧と詳細・縦(true kuroba No.11)",
+   "problem": "一覧ではNo.11の判が「容疑」なのに、詳細を開くと「極秘」の判になり、同じ人物の立場が画面ごとに違って見える",
+   "prev_ids": [],
+   "cur_ids": [
+    "N454"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "人物調書の一覧・縦(true)",
+   "problem": "右上の音と✕のボタンが約38px角で、押す場所が44pxより小さい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N464"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "人物調書の一覧・詳細・全大きさ(ch7・true)",
+   "problem": "音のボタンが、縦ではスピーカーの絵だけ、横では「音量」の字付きになり、向きによって形が変わる",
+   "prev_ids": [],
+   "cur_ids": [
+    "N441",
+    "N463"
+   ]
+  },
+  {
+   "group": "事件簿の人物調書",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "人物調書の一覧と詳細・全大きさ(true kyuko)",
+   "problem": "一覧の見出しは大きな桃色の光る「人物調書」なのに、調書の中では小さな灰色の等幅字「人物調書 No.07」で、見出しの形がそろっていない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N466"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "話の画面 04-after-1〜4 左上の章名(tate)",
+   "problem": "「第一章 ペンション・シュプール 最初の夜」「第二章 十二の鐘」が黒に近い灰色の小さな字でうさぎの影に重なり、ほぼ読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N467",
+    "N468",
+    "N490"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "見取り図 02-map-folded・05-map-open-c2 赤い札",
+   "problem": "エンド名(「置き去りの薪小屋」など)が約10px、「強制バッド」が約9pxと小さい。右上の↻が字に食い込み窮屈",
+   "prev_ids": [],
+   "cur_ids": [
+    "N469",
+    "N483"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "見取り図 02-map-folded・05-map-open-c2 の↻",
+   "problem": "章・選択・エンド札の↻が十数個あり、すべて同じ印。第二章の「行動の選択」3行も区別できず、どこから読み直すか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N472",
+    "N482",
+    "N484"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "見取り図 02-map-folded・05-map-open-c2 上の凡例",
+   "problem": "◆①✦□の凡例が約11pxで3行に詰まる。たたんだ地図には印が無いのに場所を取り、「▸ 押すと開く」だけ1行余る",
+   "prev_ids": [],
+   "cur_ids": [
+    "N471",
+    "N485"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "02-map-folded の↻と行・04-after-4 上の帯",
+   "problem": "章の↻が約32px、「▸ 分かれ道 2/4」の行が約14px、帯のボタンが約36pxで44px未満。音のボタンは右端に寄りすぎ",
+   "prev_ids": [],
+   "cur_ids": [
+    "N473",
+    "N493"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "見取り図 02-map-folded・05-map-open-c2 札と行",
+   "problem": "「強制バッド」「偽りエンド」に説明が無い。「分かれ道 2/4」も、何が4つのうち2つなのか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N474",
+    "N486"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "題名・見取り図・話の画面での地図の呼び名",
+   "problem": "同じ地図が「見取り図」「聖夜の見取り図」「分岐の地図」「地図」と4通りに呼ばれ、同じ物だと分かりにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N475",
+    "N488"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "話の画面 04-after-1・04-after-4 上の道具の帯",
+   "problem": "字の無い絵だけで暗い灰色に埋もれる。≡に見えるボタンが2つあり、人の印の「1」「4」の意味も、題名へ戻る場所も分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N476",
+    "N491",
+    "N492"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "題名 01-title 下の「一発で解いた鍵」",
+   "problem": "鍵7本と説明が10px前後で、何の記録か分からない。押しても中身が見られず、その下は約85px空いている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N470"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "題名 01-title「綴じた結末」と右の縦棒",
+   "problem": "「綴じた結末」が初めての人に通じにくい。右の縦長の小さな棒(下が赤)が何を示すかも説明が無い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N480"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "話の画面 04-after-1〜3 下の選択肢の箱",
+   "problem": "選択肢の箱が画面の下端から約8pxしか離れていない。iPhoneの下のバーと重なり、押しにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N478"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "話の画面 04-after-1〜3 選択肢の下",
+   "problem": "「見たエンド:「鐘を待たずに」」が赤い約11pxの字で暗い地に埋もれる。片方の選択肢だけ「(手紙の主は、つかまえられない)」と結果を書き、不揃い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N479"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "見取り図 03-sheet 読み直しの確認",
+   "problem": "「いまの続きは残ります。いつでも戻れます」が灰色約11pxの注記に追いやられ、読み直すのが怖くて押せない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N481"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "話の画面 04-after-4 選択肢の頭の✦",
+   "problem": "見取り図では✦=名指しなのに、名指しでない選択肢(声のほうへ/ドラの目で)にも付き、記号の意味が食い違う",
+   "prev_ids": [],
+   "cur_ids": [
+    "N489"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "見取り図 05-map-open-c2 ???の行と札",
+   "problem": "「???/まだ読んでいない」の行と「???/未見のエンド」の札が紺の背景に溶け、未読があることに気付きにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N487"
+   ]
+  },
+  {
+   "group": "事件簿の見取り図",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "話の画面 04-after-1 地の文",
+   "problem": "地の文が「床のきしむ/音がした」と、言葉のまとまりの途中で折り返している",
+   "prev_ids": [],
+   "cur_ids": [
+    "N477"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "高",
+   "dept": "バトル部",
+   "place": "レイド・ボーナス画面 375x667・390x664・横844x390",
+   "problem": "見出し・帯・タブで上半分以上が埋まる。レイドの4行目は挑戦ボタン3つの下に隠れ、横はボス1体分、ボーナスは2〜3枚しか見えない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N324",
+    "N346",
+    "N329"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "高",
+   "dept": "バトル部",
+   "place": "順位の窓 フィルター2段目 390x664",
+   "problem": "右端が「モンヒロビ」で切れて遊び方の名前が読めず、横に流せることも分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N350"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "物語タブ 横844x390",
+   "problem": "いちばん押す「事件簿を開く」ボタンが最初の表示範囲の下端で半分切れ、スクロールしないと押せない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N365"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "レイド画面 ボスの札 全サイズ",
+   "problem": "主役の「黒いサンタ・咎」が行の左に約40pxの小さな絵で出るだけで、倒す相手の迫力が伝わらない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N323",
+    "N341"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "レイド画面 未解放の段階の札 縦・タブレット",
+   "problem": "未解放の札3〜4枚に同じ影と同じ文「前の段階の黒いサンタを止めると姿を現します」が並び、縦の画面の半分近くを占める",
+   "prev_ids": [],
+   "cur_ids": [
+    "N325",
+    "N342"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "物語・レイド・ボーナス 見出しとバナー 全サイズ",
+   "problem": "見出しの「聖夜の名探偵」とバナー絵の題名が二重に出る。物語では副題「十三番目の鐘」も札で3回目になる",
+   "prev_ids": [],
+   "cur_ids": [
+    "N326",
+    "N343",
+    "N367"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ボーナス・レイド・物語 タブレット820x1180",
+   "problem": "中身が幅約585〜600pxの列に閉じ込められ左右が黒い。ボーナスは下約1/3、物語は下約110pxが空き、字も小さいまま",
+   "prev_ids": [],
+   "cur_ids": [
+    "N328",
+    "N349",
+    "N369"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ボーナス画面 札の説明 全サイズ",
+   "problem": "「クイックの∞周回を回しながら…周回数が5倍」、MFバトルカードの「クイック周回が1.5倍」で何の数が増えるのか読み取れない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N330"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ボーナス画面 札の説明 タブレット・375・390",
+   "problem": "折り返しが言葉の切れ目と合わず「クイックの/∞周回を」や「(ビートP・カードランクの/経験値…)」と割れて意味がつかみにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N331"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ボーナス画面 札 全サイズ",
+   "problem": "色枠とアイコンの箱で押せそうに見えるが、押してその遊びに行けるのか分からず、読んだあと遊びに行く道がない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N332"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ボーナス・レイド・順位 タブとフィルター",
+   "problem": "選択中の色が茶・緑・クリーム・黄・オレンジ・紫とばらばら。順位の2段目は縦線で2組が混ざり組が分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N333",
+    "N352",
+    "N351"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ボーナス・物語 横844x390",
+   "problem": "タブは画面いっぱいに広がるのに、下の札と見出しは左右に約70〜85pxずつ内側に寄り、左右の端がそろわない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N334",
+    "N366"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ボーナス・レイド画面 全サイズ",
+   "problem": "「ビートP」「クイックの∞周回」「MF」「ベースモン」「グランドスラム」「共有HP」「300P」が説明なしで、初めての人に分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N335",
+    "N358"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "ボーナス・レイドの挑戦ボタン 375・390",
+   "problem": "同じ遊びが「MFバトルカード」「モンヒロバトル」「バトルカード」「バトル」と別名で出て、正式名「カードバトル」と語順も逆",
+   "prev_ids": [],
+   "cur_ids": [
+    "N336",
+    "N354"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "レイド画面 ボスの体力 375x667",
+   "problem": "ボスの体力が「共有HP」と書かれ、ゲーム内の呼び方「ライフ」とそろっていない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N337"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "レイド画面 挑戦回数の行 375x667",
+   "problem": "「ベースモンで挑戦 今日の残り3回」に対し挑戦ボタンが3種類あり、どれで回数が減るのか、3回が共通なのか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N338"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "レイド画面 回数追加・順位/報酬ボタン 縦・横",
+   "problem": "「1回追加 300P(所持 817,688)」が約9pxで詰まり読みにくく、Pの意味も不明。「順位」「報酬」ボタンは幅約40pxで44px未満",
+   "prev_ids": [],
+   "cur_ids": [
+    "N339",
+    "N359"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "ボーナス画面 札の説明文 全サイズ",
+   "problem": "説明の字が約11pxで暗い札の上では読みにくく、タブレットでも大きさが変わらず画面に対して小さすぎる",
+   "prev_ids": [],
+   "cur_ids": [
+    "N340"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "レイド画面と報酬・順位の窓 縦・タブレット",
+   "problem": "本画面の報酬表・貢献ランキングが窓の中身と同じで、空の文も2か所に出る。同じ窓を開く「報酬」「報酬一覧」が2つある",
+   "prev_ids": [],
+   "cur_ids": [
+    "N344",
+    "N345"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "レイド画面 挑戦ボタン3つ 全サイズ",
+   "problem": "本命の挑戦ボタンが上のタブと同程度の大きさで目立たず、横では高さ約36pxで44px未満。「挑戦する」が3つとも小さく重複",
+   "prev_ids": [],
+   "cur_ids": [
+    "N347"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "順位の窓 記録なし 390x664",
+   "problem": "「まだ記録がありません」の1行だけで、その下の高さ約370pxがまるごと空いている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N348"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "レイド本画面と順位・報酬の窓 390x664",
+   "problem": "本画面は左上「← 戻る」、窓は右上「閉じる」で、続けて開くのに出る所の位置が変わる",
+   "prev_ids": [],
+   "cur_ids": [
+    "N353"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "レイド画面と順位の窓 縦・タブレット",
+   "problem": "同じ物がボタン「順位」、窓「黒いサンタのランキング」、欄「貢献ランキング」と3つの名前で出る",
+   "prev_ids": [],
+   "cur_ids": [
+    "N355"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "報酬の窓 390x664",
+   "problem": "頭の「参加賞(1回でも挑戦した全員)」、行の「参加賞」、ボスごとの「討伐報酬 参加した全員」の違いといつもらえるかが分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N356"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "報酬・順位の窓 縦・タブレット",
+   "problem": "「貢献1位」「貢献・累計」の貢献が、ダメージ合計か回数か何で決まるのか説明がない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N357"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "順位の窓 フィルター 390x664",
+   "problem": "「全難易度」の隣が「咎」と「？？？」でボスの段階に見え、難易度とボスのどちらで分けているのか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N360"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "順位の窓 フィルターの札 390x664",
+   "problem": "フィルターの札は高さ約34pxで44px未満。未解放の「？？？」も押せる札と同じ見た目で並ぶ",
+   "prev_ids": [],
+   "cur_ids": [
+    "N361"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "レイド画面 ボスの札 全サイズ",
+   "problem": "札には名前とHPしかなく弱点や得意な技が出ない。札を押せば見られるのかも見分けがつかない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N362"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "モンスター部",
+   "place": "報酬の窓 縦・タブレット",
+   "problem": "「虹のプシュケー」「魂格の結晶」「虹の超越の実」が何に使う物か、押して説明を見られる作りになっていない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N363"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "バトル部",
+   "place": "報酬の窓 390x664",
+   "problem": "5体分の報酬(各6行・2行折り返し)が縦に一続きで、見たいボスまで長くスクロールしないと届かない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N364"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "物語タブ 序章の行 縦・タブレット",
+   "problem": "初めての人がまず読む「序章 届いたゲーム(NEW)」が最下部に埋もれ、「事件簿を開く」とどちらから始めるか分からない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N368"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "物語タブ 事件簿の札 縦・タブレット",
+   "problem": "暗い字の箱が札の約3分の2を覆い、雪山のペンションの絵が上の細い帯しか見えない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N370"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "物語タブ 序章の「📖読む」 タブレット・縦",
+   "problem": "「📖読む」が高さ約22pxの小さな紫ボタンで押しにくく、赤・金の配色から浮く。行全体が押せるかも不明",
+   "prev_ids": [],
+   "cur_ids": [
+    "N372"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "物語タブ 影絵の説明・あなたの記録 縦・タブレット",
+   "problem": "「名前と顔は…人物調書で明かされていきます」(約10px)と「まだ一頁も開かれていない…」が暗い背景に灰色字で読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N373",
+    "N374"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "物語タブ 開催期間の帯 全サイズ",
+   "problem": "「2026/11/28(土) 10:00 〜 12/31(木) 3:59」が約11pxで赤帯上で読みにくく、「12/31 3:59」が30日夜か31日夜か紛らわしい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N375"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "中",
+   "dept": "窓口",
+   "place": "物語タブ 事件簿の札・見出し 全サイズ",
+   "problem": "「事件記録 No.13」「記録」の判「あなたの記録」で記録が3つの意味に使われ、丸い「記録」の判はボタンにも見える",
+   "prev_ids": [],
+   "cur_ids": [
+    "N376"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "ボーナス画面 前置きとビートの札 全サイズ",
+   "problem": "「モンヒロビートの5倍だけは11/30(月)0:00から」が前置きの文と札の中で2回書かれている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N327"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "物語タブ 見出し 全サイズ",
+   "problem": "見出しの形が箱入り明朝・明朝+赤線・金ゴシック+ヒイラギ+金線と3種類あり統一感がない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N371"
+   ]
+  },
+  {
+   "group": "レイド・順位表",
+   "priority": "低",
+   "dept": "開発部",
+   "place": "物語・レイド・ボーナスのタブ 全サイズ",
+   "problem": "タブの箱が大きいのに字は約12pxで重みが合わず、横では箱が約260px幅になってさらに間延びする",
+   "prev_ids": [],
+   "cur_ids": [
+    "N377"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "事件簿の本文 01-a1・02-a2-atsu・03-a2-sora 左上の章題(tate)",
+   "problem": "章題「第一章 ペンショ…」「第二章 十二の鐘…」が大きな影絵の後ろに隠れて途中で切れ、暗幕でほぼ読めない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N497"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "高",
+   "dept": "開発部",
+   "place": "事件簿の本文 08-c8-atsu 立ち絵(tate)",
+   "problem": "あつの立てた指と腕が画面左端でまっすぐ切れている。顔もソラシドやきゅうこより大きく、立ち絵の大きさが人ごとにばらばら",
+   "prev_ids": [],
+   "cur_ids": [
+    "N513"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 01-a1 推理役を選ぶ札(tate)",
+   "problem": "札が「あつ(勘で動く)」など名前と一言だけ。顔も、選ぶと視点・難しさ・見られる結末がどう変わるかも無く、比べて選べない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N494"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 02-a2-atsu・03 選択肢(tate)",
+   "problem": "1つ目の選択肢で行動「1人で台所の裏口を…」とヒント「(もちまるは…)」が同じ大きさで3行続き、中身が読みにくく2つ目と長さも不揃い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N504"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 04-x1-sora・05-x2-atsu・06-x3-sora 結末(tate)",
+   "problem": "結末なのに左上に灰色の小さな「エンディング」だけで、結末の名前・番号などが無く、ふつうの本文ページと見分けがつかない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N495"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 06-x3-sora・04-x1-sora 倒れた影絵(tate)",
+   "problem": "06の本文は「扉の外で…凍りついていた」なのに、影絵が04「裏口の前にうつ伏せ」と同じ形・位置で、結末ごとの違いが絵で伝わらない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N496"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 04〜06 結末 上の段ボタン(tate)",
+   "problem": "暗く静かな結末の絵の上に「0」「一覧」「オート」「早送り」「地図」「音」がくっきり残り、いちばん目立つのがボタンの列になる",
+   "prev_ids": [],
+   "cur_ids": [
+    "N498"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 04-x1-sora・07〜10 上の段と2段目(tate)",
+   "problem": "上の段の「≡(一覧)」と2段目の「☰」1つが似た三本線で、どちらがメニューか戻る・閉じるか分からない。☰だけで1段使い無駄",
+   "prev_ids": [],
+   "cur_ids": [
+    "N499",
+    "N509"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 04-x1-sora・07〜10 上の段ボタン(tate)",
+   "problem": "字があるのは「オート」「地図」だけで、一覧・早送り・音・カード・「0」は絵だけ。人の絵/カードと「0」が何の数か説明が無い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N500",
+    "N501",
+    "N510"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 04-x1-sora・07〜10 上の段・≡(tate)",
+   "problem": "ボタンは高さ約36px、早送り・一覧は幅約40pxで44pxに届かず、すき間も約4px。オートと早送りを押し間違えやすい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N502",
+    "N511"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 01-a1・02・03 選ぶ場面の上の段(tate)",
+   "problem": "選ぶ場面で上の段のボタンが暗幕で暗くなるが消えておらず、押せるのか押せないのか見分けがつかない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N503"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 07〜10 章題(tate)",
+   "problem": "「第七章 ひとつめの推理」「第八章 ひとつずつ」が約12pxの灰色の字で暗い背景に直置きされ、柱や手すりに埋もれて読みにくい",
+   "prev_ids": [],
+   "cur_ids": [
+    "N512"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 07-c7-atsu・08-c8-atsu・09-c8-sora(tate)",
+   "problem": "「黒いサンタは——ドラさんです」「謎は全て解けた!」「真実はいつもひとつ!」が普通の会話と同じ字・箱・出し方で、山場が伝わらない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N505"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 07〜09 セリフの箱(tate)",
+   "problem": "セリフの箱は高さ約160pxで、1行だと下の約100pxが空く。そのぶん立ち絵が胸元で切られている",
+   "prev_ids": [],
+   "cur_ids": [
+    "N506"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 10-c8-past セリフの箱(tate)",
+   "problem": "きゅうこのセリフが5行で箱いっぱいに詰まり、最後の行が送りの▼のすぐ上まで来る。一度に読む量が多く息継ぎが無い",
+   "prev_ids": [],
+   "cur_ids": [
+    "N507"
+   ]
+  },
+  {
+   "group": "事件簿の本文",
+   "priority": "中",
+   "dept": "開発部",
+   "place": "事件簿の本文 10-c8-past 回想(tate)",
+   "problem": "「あの夜」を語る回想なのに、色・枠・ラベルが今の場面と同じで、回想か今の会話か見分けがつかない",
+   "prev_ids": [],
+   "cur_ids": [
+    "N508"
+   ]
+  }
+ ]
+}
