@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 099da166d433e034
+// generated-sha256: ef58959795b9dab4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7737,6 +7737,8 @@ const Audio_ = (() => {
   };
   // ===== 事件簿の環境音(ずっと小さく鳴る・r1126-093 追記3「BGM は静かか音無しにして SE で表現」) =====
   //   kind: 'wind'(外の風)/ 'blizzard'(吹雪)/ 'fire'(暖炉)/ 'clock'(柱時計のチク・タク)/ 'room'(部屋のかすかなすきま風)/ 'none'
+  //     重ねた物(r1126-115 追記11②): 'hall'(柱時計+小さな暖炉)/ 'hallNight'(柱時計+壁越しの吹雪)/ 'hearth'(暖炉+小さな柱時計)/ 'stormIn'(壁越しの吹雪)/
+  //     'roomNight'(すきま風+壁越しの吹雪+床のきしみ)/ 'attic'(屋根の風+梁のきしみ)/ 'passage'(壁の中の唸り+水滴)/ 'kitchen'(すきま風+水滴)/ 'snowCalm'(静かな雪原の風)
   //   替えるときは前の音を 1.2 秒で小さくしてから捨て、新しい音を 1.5 秒で大きくする(つなぎ目なく替わる)。効果音の音量(seBus)を通る。
   //   同じ kind なら何もしない。続けて呼ばれても、いちばんあとの kind だけが鳴る(待っている間に替わった物は作らない)
   let nvAmb = { kind: 'none', stop: null };
@@ -7757,25 +7759,64 @@ const Audio_ = (() => {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
       // 2026-11-28 r1126-093 追記4: 前の作りは -74〜-89dB と小さく、音の大半がスマホのスピーカーで出ない 300Hz より下だった(社長「無音になってる？」)。
       //   大きさを上げ、帯域を 400〜2000Hz 寄り(スピーカーで聞こえる高さ)へ移した。目安: 効果音の音量が初期値のとき、ボタンの音と同じくらいに聞こえる
-      if (kind === 'wind' || kind === 'blizzard' || kind === 'room') {
-        const n = new Tone.Noise(kind === 'room' ? 'brown' : 'pink'); n.volume.value = kind === 'blizzard' ? 4 : kind === 'wind' ? 1 : 2;
-        const f = new Tone.Filter({ frequency: kind === 'blizzard' ? 900 : kind === 'wind' ? 650 : 450, type: 'bandpass', Q: 0.7 });
-        const lfo = new Tone.LFO(kind === 'blizzard' ? 0.21 : kind === 'wind' ? 0.09 : 0.05, kind === 'blizzard' ? 450 : kind === 'wind' ? 380 : 320, kind === 'blizzard' ? 2000 : kind === 'wind' ? 1300 : 650);
-        n.connect(f); f.connect(g); lfo.connect(f.frequency); n.start(); lfo.start(); nodes.push(n, f, lfo);
-      }
-      if (kind === 'fire') {
-        const n = new Tone.Noise('brown'); n.volume.value = -2; const f = new Tone.Filter({ frequency: 420, type: 'bandpass', Q: 0.8 }); n.connect(f); f.connect(g); n.start(); nodes.push(n, f);
-        const bp = new Tone.Filter(2400, 'bandpass').connect(g); const c = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.025, sustain: 0 }, volume: -6 }).connect(bp); nodes.push(bp, c);
-        const pop = () => { if (nvAmb !== me) return; if (enabled) { try { c.triggerAttackRelease('64n'); } catch (e) {} } timers.push(setTimeout(pop, 140 + Math.random() * 620)); };
-        timers.push(setTimeout(pop, 300));
-      }
-      if (kind === 'clock') {
-        const m = new Tone.MetalSynth({ frequency: 600, envelope: { attack: 0.001, decay: 0.05, release: 0.03 }, harmonicity: 3.1, modulationIndex: 12, resonance: 3600, octaves: 0.8, volume: -12 }).connect(g);
-        const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(g); nodes.push(m, k);
-        let high = true;
-        const tick = () => { if (nvAmb !== me || !enabled) return; try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
-        timers.push(setInterval(tick, 1000));
-      }
+      // 2026-11-29 r1126-115 追記11②(社長「無音場面を環境音でそれっぽくする場所も増やして。展開に水を刺さない違和感ない感じで」):
+      //   1つの場所に1つの音だった物を、層を重ねる形にした。kind → 層の並び(名前の後ろの '-' はその層を半分の大きさで)。
+      //   きしみ・水滴は 7〜20 秒・2.5〜8 秒にばらけて1回ずつ鳴る(台詞の邪魔をしないよう小さく・まれに)
+      const NV_AMB_LAYERS = {
+        wind: ['wind'], blizzard: ['blizzard'], room: ['room'], fire: ['fire'], clock: ['clock'],
+        hall: ['clock', 'fire-'], hallNight: ['clock', 'storm'], hearth: ['fire', 'clock-'], stormIn: ['storm'],
+        roomNight: ['room-', 'storm', 'creak'], attic: ['wind-', 'creak'], passage: ['hollow', 'drip'], kitchen: ['room', 'drip-'], snowCalm: ['wind-'],
+      };
+      const layers = NV_AMB_LAYERS[kind] || [];
+      const layerOut = (name) => { const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(g); nodes.push(lg); return lg; };
+      const every = (fn, lo, hi) => { const go = () => { if (nvAmb !== me) return; if (enabled) { try { fn(); } catch (e) {} } timers.push(setTimeout(go, lo + Math.random() * (hi - lo))); }; timers.push(setTimeout(go, lo * 0.5 + Math.random() * lo)); };
+      layers.forEach((nameIn) => {
+        const name = nameIn.replace(/-$/, ''); const out = layerOut(nameIn);
+        if (name === 'wind' || name === 'blizzard' || name === 'room') {
+          const n = new Tone.Noise(name === 'room' ? 'brown' : 'pink'); n.volume.value = name === 'blizzard' ? 4 : name === 'wind' ? 1 : 2;
+          const f = new Tone.Filter({ frequency: name === 'blizzard' ? 900 : name === 'wind' ? 650 : 450, type: 'bandpass', Q: 0.7 });
+          const lfo = new Tone.LFO(name === 'blizzard' ? 0.21 : name === 'wind' ? 0.09 : 0.05, name === 'blizzard' ? 450 : name === 'wind' ? 380 : 320, name === 'blizzard' ? 2000 : name === 'wind' ? 1300 : 650);
+          n.connect(f); f.connect(out); lfo.connect(f.frequency); n.start(); lfo.start(); nodes.push(n, f, lfo);
+        }
+        if (name === 'storm') {
+          // 壁の向こうの吹雪: こもった低めの風が、ゆっくり強まったり弱まったりする(窓の外で唸る)
+          const n = new Tone.Noise('brown'); n.volume.value = -1;
+          const f = new Tone.Filter({ frequency: 560, type: 'bandpass', Q: 1.1 });
+          const gust = new Tone.Gain(0.6); const lfoF = new Tone.LFO(0.13, 380, 820); const lfoG = new Tone.LFO(0.07, 0.25, 1);
+          n.connect(f); f.connect(gust); gust.connect(out); lfoF.connect(f.frequency); lfoG.connect(gust.gain); n.start(); lfoF.start(); lfoG.start(); nodes.push(n, f, gust, lfoF, lfoG);
+        }
+        if (name === 'hollow') {
+          // 壁の中・隠し通路: 狭い所にこもる低い空気の唸り
+          const n = new Tone.Noise('brown'); n.volume.value = 0;
+          const f = new Tone.Filter({ frequency: 420, type: 'bandpass', Q: 2.4 }); const lfo = new Tone.LFO(0.04, 340, 560);
+          n.connect(f); f.connect(out); lfo.connect(f.frequency); n.start(); lfo.start(); nodes.push(n, f, lfo);
+        }
+        if (name === 'fire') {
+          const n = new Tone.Noise('brown'); n.volume.value = -2; const f = new Tone.Filter({ frequency: 420, type: 'bandpass', Q: 0.8 }); n.connect(f); f.connect(out); n.start(); nodes.push(n, f);
+          const bp = new Tone.Filter(2400, 'bandpass').connect(out); const c = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.025, sustain: 0 }, volume: -6 }).connect(bp); nodes.push(bp, c);
+          const pop = () => { if (nvAmb !== me) return; if (enabled) { try { c.triggerAttackRelease('64n'); } catch (e) {} } timers.push(setTimeout(pop, 140 + Math.random() * 620)); };
+          timers.push(setTimeout(pop, 300));
+        }
+        if (name === 'creak') {
+          // 古い木の床・梁のきしみ「ギ……ィ」: のこぎり波を細い帯に通し、音の高さを少し下げながら伸ばす
+          const f = new Tone.Filter({ frequency: 1150, type: 'bandpass', Q: 6 }).connect(out);
+          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.12, decay: 0.35, sustain: 0.25, release: 0.35 }, volume: -3 }).connect(f); nodes.push(f, sy);
+          every(() => { const t = Tone.now(); const hz = 150 + Math.random() * 60; sy.triggerAttackRelease(hz, 0.55 + Math.random() * 0.4, t); sy.frequency.setValueAtTime(hz, t); sy.frequency.exponentialRampToValueAtTime(hz * 0.78, t + 0.9); f.frequency.setValueAtTime(900 + Math.random() * 500, t); }, 7000, 20000);
+        }
+        if (name === 'drip') {
+          // 水滴「ぴちょん」: 高い音がすっと下がる短い音を、狭い所の響き(短いこだま)に通す
+          const dl = new Tone.FeedbackDelay({ delayTime: 0.11, feedback: 0.32, wet: 0.35 }).connect(out);
+          const d = new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 1.6, envelope: { attack: 0.001, decay: 0.09, sustain: 0 }, volume: -14 }).connect(dl); nodes.push(dl, d);
+          every(() => { d.triggerAttackRelease(['E6', 'D6', 'F#6'][Math.floor(Math.random() * 3)], '64n'); }, 2500, 8000);
+        }
+        if (name === 'clock') {
+          const m = new Tone.MetalSynth({ frequency: 600, envelope: { attack: 0.001, decay: 0.05, release: 0.03 }, harmonicity: 3.1, modulationIndex: 12, resonance: 3600, octaves: 0.8, volume: -12 }).connect(out);
+          const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(out); nodes.push(m, k);
+          let high = true;
+          const tick = () => { if (nvAmb !== me || !enabled) return; try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
+          timers.push(setInterval(tick, 1000));
+        }
+      });
       try { g.gain.rampTo(1, 1.5); } catch (e) { g.gain.value = 1; }
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
@@ -76058,18 +76099,27 @@ const xmasNovelRowSe = (kindIn, times, row) => {
 };
 //  場所の環境音(ずっと小さく鳴る・r1126-093 追記3)。背景の名前で決め、場面・背景が替わったらつなぎ目なく替える(14-audio.jsx の nvAmbient)
 //    外側(助手たちの前)・エンドの札(背景なし)は鳴らさない。下の表は背景と話が合わない所だけ
-const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C2-M': 'wind', 'C12-2': 'wind', 'C2-L': 'clock', 'C1-6': 'clock' });
+//    C1-1 は「雪が、音を全部吸いこんでるみたい」と言う静かな山道なので静かな風。最初の夜(C1-6)・赤い字の手紙(C2-L)は夜のホール
+const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
+//  2026-11-29 r1126-115 追記11②: 場所と時刻で音を重ねる(ホールは柱時計と暖炉・夜は壁越しの吹雪・屋根裏は梁のきしみ・壁の中は水滴)。
+//    夜 = 背景の名前に「夜・ろうそく・明け方・停電」がある所。12年前の場面も同じ決め方(あの夜も吹雪)
 const xmasNovelAmbientOf = (scene, bgName) => {
   if (!scene || scene.outside) return 'none';
   if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_SCENE, scene.id)) return XMAS_NOVEL_AMBIENT_SCENE[scene.id];
   const bg = String(bgName || scene.bg || '');
   if (!bg || /助手たち|monhero_/.test(bg)) return 'none';
+  const night = /夜|ろうそく|明け方|停電/.test(bg);
   if (/吹雪/.test(bg)) return 'blizzard';
-  if (/雪原|雪の山道|崖/.test(bg)) return 'wind';
-  if (/暖炉/.test(bg)) return 'fire';
-  if (/柱時計|ホール/.test(bg)) return 'clock';
-  return 'room';
+  if (/雪原|雪の山道|崖/.test(bg)) return /朝/.test(bg) && !night ? 'snowCalm' : 'wind';
+  if (/暖炉/.test(bg)) return 'hearth';
+  if (/柱時計|ホール/.test(bg)) return night ? 'hallNight' : 'hall';
+  if (/屋根裏/.test(bg)) return 'attic';
+  if (/壁の中|通り道|鏡の裏/.test(bg)) return 'passage';
+  if (/台所/.test(bg)) return 'kitchen';
+  return night ? 'roomNight' : 'room';
 };
+//  選ぶのを待つ間は、待つ間の柱時計とかぶらないよう、柱時計の層を抜いた物にする
+const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hall: 'fire', hallNight: 'stormIn', hearth: 'fire' });
 const xmasNovelSetAmbient = (kind) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none'); } catch (e) { /* 音が出せなくても読み進める */ } };
 //  事件簿の曲(2026-11-28 社長「音楽で声有りはやめて」「ちゃんとばめんにあったやつに」「音無しとかばめんによって」「全体的に暗く」・台帳 r1126-093)。
 //    歌(声)の入った曲は使わない。声の有無は声の分離器で測った(表と測り方: docs/progress/event-xmas-2026/NOVEL-BGM-R1126-093.md)。
@@ -76078,7 +76128,7 @@ const xmasNovelSetAmbient = (kind) => { try { if (typeof Audio_ !== 'undefined' 
 //    'silence' は曲を止める(死の場面・張りつめた所・静かな独白)。台本データ(79-xmas-novel-script.jsx)の曲より、この表が勝つ
 const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'OUT-0-1': 'original_profile', 'OUT-0-2': 'silence', 'C0-1': 'original_profile', 'C0-2': 'original_profile',
-  'OUT-1': 'silence', 'C1-1': 'original_profile', 'C1-2': 'original_profile', 'C1-3': 'silence',
+  'OUT-1': 'silence', 'C1-1': 'original_profile', 'C1-2': 'close_to_your_heart_alt', 'C1-3': 'silence',
   'C1-4': 'silence', 'C1-5': 'close_to_your_heart_alt', 'C1-6': 'silence', 'C1-M': 'silence',
   'C2-1': 'silence', 'C2-L': 'silence', 'C2-M': 'silence', 'C2-2': 'original_profile',
   'C2-3': 'silence', 'C2-4': 'silence', 'C2-5': 'silence', 'C3-1': 'silence',
@@ -76830,7 +76880,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   useEffect(() => {
     let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
-    if (ambWait && kind === 'clock') kind = 'none';
+    if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
     const id = setTimeout(() => xmasNovelSetAmbient(kind), 350);
     return () => clearTimeout(id);
   }, [mode, ambSceneId, ambBg, ambWait]);
