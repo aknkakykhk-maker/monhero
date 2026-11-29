@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b4f3d06923129c97
+// source-sha256: 59bbb209720cbade
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -116391,7 +116391,7 @@ const xmasNovelCondOk = (cond, ctx) => {
 const xmasNovelScenes = script => script && Array.isArray(script.scenes) ? script.scenes : [];
 const xmasNovelSceneById = (script, id) => xmasNovelScenes(script).find(s => s.id === id) || null;
 const xmasNovelIsEnding = scene => !!(scene && scene.ending);
-const xmasNovelSceneBase = id => String(id || '').replace(/^(C\d+-\d+)[a-z]$/, '$1');
+const xmasNovelSceneBase = id => String(id || '').replace(/^(C\d+-(?:\d+|[A-Z]+\d*))[a-z]$/, '$1');
 const xmasNovelScoreGroups = script => {
   const groups = [];
   xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
@@ -116424,6 +116424,10 @@ const xmasNovelCtx = (script, cur, endings, read) => ({
 const xmasNovelResolveScene = (script, id, ctx) => {
   const scenes = xmasNovelScenes(script);
   const first = scenes.find(s => s.id === id);
+  if (first && first.jumpOnly) {
+    const det = scenes.find(s => s.id !== id && xmasNovelSceneBase(s.id) === xmasNovelSceneBase(id) && xmasNovelCondUses(s.cond, 'f_DET') && xmasNovelCondOk(s.cond, ctx));
+    if (det) return det;
+  }
   if (first && (first.jumpOnly || xmasNovelCondOk(first.cond, ctx))) return first;
   const base = xmasNovelSceneBase(id);
   if (first && !scenes.some(s => s.id !== id && xmasNovelSceneBase(s.id) === base)) return first;

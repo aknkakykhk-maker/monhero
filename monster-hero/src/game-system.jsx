@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9ba0ca2b3346adb3
+// generated-sha256: b1227009f2a23474
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -68935,7 +68935,8 @@ const xmasNovelScenes = (script) => (script && Array.isArray(script.scenes) ? sc
 const xmasNovelSceneById = (script, id) => xmasNovelScenes(script).find((s) => s.id === id) || null;
 const xmasNovelIsEnding = (scene) => !!(scene && scene.ending);
 // 場面IDの「仲間」: C3-1a と C3-1b は C3-1 の仲間(同じ所で分かれる場面)
-const xmasNovelSceneBase = (id) => String(id || '').replace(/^(C\d+-\d+)[a-z]$/, '$1');
+// C11-N と C11-Nm(主役の探偵の版・r1126-115 追記19 の M7)も仲間。大文字の場面IDの後ろの小文字1字
+const xmasNovelSceneBase = (id) => String(id || '').replace(/^(C\d+-(?:\d+|[A-Z]+\d*))[a-z]$/, '$1');
 
 // ---- 一発目の成績 ----
 //  問いのまとまり(group)ごとに、まとまりの問いが全部「一発目で当てた」なら1。最後の問いは1段目と2段目で1つ(group 'final')
@@ -68962,6 +68963,11 @@ const xmasNovelCtx = (script, cur, endings, read) => ({ read: Array.isArray(read
 const xmasNovelResolveScene = (script, id, ctx) => {
   const scenes = xmasNovelScenes(script);
   const first = scenes.find((s) => s.id === id);
+  // 行き先でだけ入る場面(C11-N など)に、主役の探偵の版(C11-Nm・条件 f_DET=1)があれば、そちらへ(r1126-115 M7)
+  if (first && first.jumpOnly) {
+    const det = scenes.find((s) => s.id !== id && xmasNovelSceneBase(s.id) === xmasNovelSceneBase(id) && xmasNovelCondUses(s.cond, 'f_DET') && xmasNovelCondOk(s.cond, ctx));
+    if (det) return det;
+  }
   if (first && (first.jumpOnly || xmasNovelCondOk(first.cond, ctx))) return first; // 行き先でだけ入る場面は、名指しされたら入る
   const base = xmasNovelSceneBase(id);
   // 名指しされた場面に、分かれた仲間(C3-1a と C3-1b)が無ければ、条件に関係なく入る(問いの行き先 END-B など)
