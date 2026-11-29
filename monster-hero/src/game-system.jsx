@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e7402457449b5907
+// generated-sha256: 924b795c949e20f8
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -68612,7 +68612,9 @@ const xmasStoryNovelRecord = (save) => {
   const ends = sv.endAt && typeof sv.endAt === 'object' ? Object.values(sv.endAt).filter((t) => typeof t === 'string' && Number.isFinite(Date.parse(t))) : [];
   const lastEndAt = ends.length ? ends.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a)) : '';
   const ribbons = typeof xmasNovelBookmarks === 'function' ? xmasNovelBookmarks(sv.endings).map((id) => (typeof xmasNovelBookmarkOf === 'function' ? xmasNovelBookmarkOf(id) : null)).filter(Boolean) : [];
-  return { started: read.length > 0 || !!cur, pips, last, lastEndAt, ribbons };
+  //  真グッド(END-G)を見たか。結末のあとの一言を分ける(バッドエンドのあとに「読み終えた」と出さない・台帳 r1126-115 追記35)
+  const trueEnd = Array.isArray(sv.endings) && sv.endings.includes('END-G');
+  return { started: read.length > 0 || !!cur || ends.length > 0, pips, last, lastEndAt, ribbons, trueEnd };
 };
 const XmasStoryRecord = ({ save }) => {
   const r = xmasStoryNovelRecord(save);
@@ -68631,7 +68633,7 @@ const XmasStoryRecord = ({ save }) => {
             {r.last ? (
               <div className="mh-xmas-mincho mt-0.5 text-[13px] font-black leading-snug" style={JA_LABEL_STYLE}>{jaWrap(r.last.chapter || '事件簿の外側')}{r.last.place ? <span className="ml-1.5 text-[11px] font-bold text-[#a59c87]">{r.last.place}</span> : null}</div>
             ) : (
-              <div className="mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]">続きの頁はありません(結末まで読みました)</div>
+              <div data-xmas-story-record-ended className="mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]" style={JA_LABEL_STYLE}>{jaWrap(r.trueEnd ? '続きの頁はありません(結末まで読みました)' : '結末のひとつに辿り着きました。事件簿から、別の頁を開き直せます')}</div>
             )}
             {r.lastEndAt && typeof xmasNovelDateText === 'function' ? <div className="mt-0.5 text-[11px] font-bold text-[#b9af9b]">最後に結末を見た日 {xmasNovelDateText(r.lastEndAt)}</div> : null}
           </div>
@@ -68662,8 +68664,18 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
     let alive = true;
     xmasStoryLoad().then((p) => { if (alive) setProgress(p); });
     // 事件簿の記録は読むだけ(書かない)
-    if (typeof xmasNovelLoad === 'function') xmasNovelLoad().then((sv) => { if (alive) setNovelSave(sv); }).catch(() => {});
-    return () => { alive = false; };
+    const loadNovel = () => { if (typeof xmasNovelLoad === 'function') xmasNovelLoad().then((sv) => { if (alive) setNovelSave(sv); }).catch(() => {}); };
+    loadNovel();
+    // 事件簿はこの画面の上に重ねて開くので、閉じてもこのタブは作り直されない。閉じたら読み直す(台帳 r1126-115 追記35・
+    //   前は開いたときに一度だけ読み、エンドを見て戻っても「まだ一頁も」のままだった)。閉じる時の書き込みを待つため、少しあとにもう一度読む
+    const timers = [];
+    const onPresence = () => {
+      if (typeof xmasNovelPresence !== 'undefined' && xmasNovelPresence.open) return;
+      loadNovel(); timers.push(setTimeout(loadNovel, 600));
+    };
+    const evName = typeof XMAS_NOVEL_PRESENCE_EVENT !== 'undefined' ? XMAS_NOVEL_PRESENCE_EVENT : '';
+    if (evName && typeof window !== 'undefined') window.addEventListener(evName, onPresence);
+    return () => { alive = false; timers.forEach((t) => clearTimeout(t)); if (evName && typeof window !== 'undefined') window.removeEventListener(evName, onPresence); };
   }, [version]);
   if (!progress) return <div className="py-6 text-center text-[11px] text-slate-300">読み込み中…</div>;
   const reached = xmasStoryReachedNo(progress);
