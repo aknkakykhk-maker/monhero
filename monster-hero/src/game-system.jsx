@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 781057e488d62cd6
+// generated-sha256: c4b2e5c6c228ac15
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -75650,7 +75650,6 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   background: radial-gradient(120% 70% at 50% 45%, rgba(18,32,72,.9), rgba(2,5,14,.97)); animation: mh-nv-fade .6s ease both; }
 .mh-nv-rule { width: min(70vw, 360px); height: 1px; background: linear-gradient(90deg, transparent, #e8c46a, transparent); margin: 14px auto; }
 .mh-nv-gold { color: #f3d98e; text-shadow: 0 0 12px rgba(232,196,106,.35), 0 2px 2px rgba(0,0,0,.6); }
-.mh-nv-vol-range { flex: 1 1 auto; min-width: 0; height: 30px; accent-color: #e8c46a; }
 .mh-nv-vol-row { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(232,196,106,.25); }
 .mh-nv-sheet { position: absolute; inset: 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.6); animation: mh-nv-fade .2s ease both; }
 .mh-nv-panel { width: min(100%, 720px); max-height: 92%; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
@@ -77816,10 +77815,10 @@ const XMAS_NOVEL_ICONS = {
 //  事件簿の中はゲーム全体の音量を掛けない別枠(r1126-116 追記1): 100 = ゲームの音量 100 の大きさ。ゲーム側が 0(消音)のときだけ鳴らさない
 const XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1';
 const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([
-  { k: 'bgm', label: '曲', note: '流れる曲' },
-  { k: 'se', label: '効果音', note: '扉・足音・鐘などの1回の音' },
-  { k: 'amb', label: '環境音', note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音' },
-  { k: 'clock', label: '時計の音', note: '選ぶのを待つ間のチクタク' },
+  { k: 'bgm', label: '曲', icon: '🎵', note: '流れる曲', gradient: 'from-fuchsia-500 to-pink-500', ring: 'border-fuchsia-400' },
+  { k: 'se', label: '効果音', icon: '🔔', note: '扉・足音・鐘などの1回の音', gradient: 'from-cyan-500 to-indigo-500', ring: 'border-indigo-400' },
+  { k: 'amb', label: '環境音', icon: '🌬️', note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音', gradient: 'from-emerald-500 to-teal-500', ring: 'border-emerald-400' },
+  { k: 'clock', label: '時計', icon: '🕰️', note: '時計の音(選ぶのを待つ間のチクタク)', gradient: 'from-amber-500 to-orange-500', ring: 'border-amber-400' },
 ]);
 const xmasNovelVolumeNormalize = (raw) => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -77844,17 +77843,13 @@ const XmasNovelVolumeSheet = ({ vol, onChange, onClose }) => {
         <div className="mh-nv-serif mh-nv-gold mb-1 text-center text-[18px] font-black">音量</div>
         <div className="mh-nv-plain mb-3 text-center text-[11px] font-bold text-slate-300">事件簿の中だけの音量です(ゲーム全体の音量とは別。100 でゲームの音量 100 と同じ大きさ)</div>
         <div className="space-y-3">
-          {XMAS_NOVEL_VOLUME_KINDS.map(({ k, label, note }) => (
+          {XMAS_NOVEL_VOLUME_KINDS.map(({ k, label, icon, note, gradient, ring }) => (
             <div key={k} data-xmas-novel-volume={k} className="mh-nv-vol-row">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="mh-nv-serif text-[14px] font-black text-amber-100">{label}</span>
-                <span className="mh-nv-plain text-[11px] font-bold text-slate-400">{note}</span>
-              </div>
-              <div className="mt-1 flex items-center gap-2">
-                <input type="range" min="0" max="100" step="5" value={v[k]} aria-label={`${label}の音量`} className="mh-nv-vol-range" data-xmas-novel-volume-range={k}
-                  onChange={(e) => set(k, Math.round(Number(e.target.value) || 0))} />
-                <span className="mh-nv-plain w-9 text-right text-[12px] font-black text-amber-100" data-xmas-novel-volume-value={k}>{v[k] <= 0 ? '0' : v[k]}</span>
-                <button type="button" className="mh-nv-btn" data-xmas-novel-volume-mute={k} data-on={v[k] <= 0 ? '' : undefined}
+              <div className="mh-nv-plain text-[11px] font-bold text-slate-400">{note}</div>
+              {/* ゲームの音量設定と同じ部品(VolumeSlider・16-ranking-detail-and-widgets.jsx)。0〜100 を1ずつ。−／＋でも1ずつ動く(2026-11-29 社長「1単位で細かく」「他の音量と同じように」) */}
+              <div className="mt-1 flex items-center gap-1.5">
+                <div className="min-w-0 flex-1"><VolumeSlider label={label} icon={icon} value={v[k]} onChange={(n) => set(k, Math.max(0, Math.min(100, Math.round(Number(n) || 0))))} gradient={gradient} thumbRing={ring} /></div>
+                <button type="button" className="mh-nv-btn shrink-0" data-xmas-novel-volume-mute={k} data-on={v[k] <= 0 ? '' : undefined}
                   onClick={() => set(k, v[k] > 0 ? 0 : (last.current[k] || 100))}>{v[k] > 0 ? '消す' : '戻す'}</button>
               </div>
             </div>
