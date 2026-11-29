@@ -773,6 +773,11 @@ const main = () => {
     const bare = data.scenes.filter((sc) => sc.ending && (!sc.ending.label || !sc.ending.name)).map((sc) => sc.ending.id);
     if (bare.length) { console.log(`NG: 結末の名前か種類の札が空 ${bare.length} 件: ${bare.join(' ')}(見出しを「**END-◯◯ 種類「名前」**」に)`); process.exit(1); }
   }
+  { // 本文の帯の題は作中のゲームの題「十三番目の鐘」にそろえる。イベントの名前「聖夜の名探偵」はイベントページ・告知だけ(社長の選択)
+    const ng = [];
+    data.scenes.forEach((sc) => sc.rows.forEach((r) => { if (r.t === 'band' && /聖夜の名探偵/.test(r.x || '')) ng.push(r.k || sc.id); }));
+    if (ng.length) { console.log(`NG: 帯に「聖夜の名探偵」が ${ng.length} 件: ${ng.slice(0, 12).join(' ')}(帯の題は作中のゲームの題「十三番目の鐘」に)`); process.exit(1); }
+  }
   const out = render(data);
   const rows = data.scenes.reduce((n, s) => n + s.rows.length, 0);
   const qs = data.scenes.reduce((n, s) => n + s.rows.filter((r) => r.t === 'q').length, 0);

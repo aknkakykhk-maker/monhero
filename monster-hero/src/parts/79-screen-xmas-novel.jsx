@@ -145,7 +145,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-cast.big .mh-nv-person .mourn { margin: 5px 3px 0; }
 .mh-nv-person .mourn svg { display: block; }
 /* 亡くなった人が並びにいる間は、生きている人の顔も明るすぎないように少し沈める(サンタ服の明るさとの落差を詰める) */
-.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) .ph { filter: saturate(.4) brightness(.7) contrast(1.06); }
+/* 顔の色合い(社長の選択・死の見せ方の作り直し 追記): 生きている人もサンタ服の明るい色のままにせず、怖い場面に合う沈んだ色合いにかぶせる(絵は替えない)。
+   ふだん: 彩度と明るさを落とし、写真の縁を暗くする / 夜の場面(背景の名前に 夜・ろうそく・明け方・停電): さらに暗く冷たく / 亡くなった人が並びにいる間: いちばん沈める */
+.mh-nv-person:not([data-st]) .ph { position: relative; filter: saturate(.58) brightness(.84) contrast(1.06); }
+.mh-nv-person:not([data-st]) .ph::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 12px 3px rgba(0,0,0,.6); background: linear-gradient(180deg, rgba(10,14,30,0) 55%, rgba(4,4,10,.45)); }
+[data-nv-night] .mh-nv-person:not([data-st]) .ph { filter: saturate(.45) brightness(.7) contrast(1.08); }
+[data-nv-night] .mh-nv-person:not([data-st]) .ph::after { background: linear-gradient(180deg, rgba(20,34,70,.18), rgba(4,4,10,.55)); }
+.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) .ph { filter: saturate(.38) brightness(.66) contrast(1.06); }
+.mh-nv-person[data-pick] .ph { filter: saturate(.85) brightness(.98); } /* 選んだ人は分かるように少し戻す */
 .mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) { box-shadow: 0 0 0 1px rgba(150,140,120,.25); }
 /* 新しく亡くなった人(金の枠の代わり): 枠が赤黒くにじみ、写真の明かりがまたたいて消え → ひび → 血の指の跡が上から下へ → 喪章が落ちる。音は鳴らさない */
 .mh-nv-person[data-fresh='dead'] { animation: mh-nv-mourn-frame 3.6s ease-out both; box-shadow: 0 0 0 1px rgba(122,10,20,.85), inset 0 0 14px rgba(110,0,10,.45); }
@@ -3068,7 +3075,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   );
   const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues; // 候補を絞る問い(r1126-099 追記1)
   return (
-    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''}>
+    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}>
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
