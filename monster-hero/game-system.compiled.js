@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b1fe41d0a14083fa
+// source-sha256: 0c7375c80801a527
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -172211,21 +172211,38 @@ const xmasNovelDeathWho = (e, save) => {
   return any ? any.body : w;
 };
 const XMAS_NOVEL_DEATHS_DUO = ['lead', 'partner', 'atsu', 'sorashido'];
-const xmasNovelDeathGroupOf = e => XMAS_NOVEL_DEATHS_DUO.includes(e.w) ? 'duo' : e.w || `n:${e.n}`;
-const xmasNovelDeathGroups = (script, ordered) => {
+const xmasNovelDeathWhos = (e, save) => {
+  if (!XMAS_NOVEL_DEATHS_DUO.includes(e.w)) return [xmasNovelDeathWho(e, save)];
+  if (e.w === 'atsu' || e.w === 'sorashido') return [e.w];
+  const read = save && Array.isArray(save.read) ? save.read : [];
+  const got = [...new Set(e.rows.filter(r => (r.body === 'atsu' || r.body === 'sorashido') && read.includes(`${e.sc}:${r.id}`)).map(r => r.body))];
+  return got.length ? got.sort((a, b) => (a === 'atsu' ? -1 : 1) - (b === 'atsu' ? -1 : 1)) : [xmasNovelDeathWho(e, save)];
+};
+const xmasNovelDeathGroups = (script, ordered, save) => {
   const keys = [];
+  const items = {};
   ordered.forEach(e => {
-    const k = xmasNovelDeathGroupOf(e);
-    if (!keys.includes(k)) keys.push(k);
+    const whos = XMAS_NOVEL_DEATHS_DUO.includes(e.w) ? xmasNovelDeathWhos(e, save) : [null];
+    whos.forEach(w => {
+      const k = w || e.w || `n:${e.n}`;
+      if (!keys.includes(k)) {
+        keys.push(k);
+        items[k] = [];
+      }
+      items[k].push({
+        ...e,
+        vw: w || xmasNovelDeathWho(e, save)
+      });
+    });
   });
   return keys.map(k => {
-    const c = k === 'duo' || k.startsWith('n:') ? null : typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(k) : null;
-    const name = k === 'duo' ? 'あつ・ソラシド' : k.startsWith('n:') ? k.slice(2) : c ? c.name : k;
+    const c = k.startsWith('n:') ? null : typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(k) : null;
+    const name = k.startsWith('n:') ? k.slice(2) : c ? c.name : k;
     return {
       key: k,
       name,
-      face: k === 'duo' ? ['atsu', 'sorashido'] : c ? [k] : [],
-      list: ordered.filter(e => xmasNovelDeathGroupOf(e) === k)
+      face: c ? [k] : [],
+      list: items[k]
     };
   });
 };
@@ -172521,8 +172538,8 @@ const XmasNovelDeaths = ({
       alive = false;
     };
   }, []);
-  const groups = useMemo(() => seenIds ? xmasNovelDeathGroups(script, xmasNovelDeathsOrdered(script, save, seenIds)) : [], [script, save, seenIds]);
-  const openAll = groups.reduce((n, g) => n + g.list.length, 0);
+  const groups = useMemo(() => seenIds ? xmasNovelDeathGroups(script, xmasNovelDeathsOrdered(script, save, seenIds), save) : [], [script, save, seenIds]);
+  const openAll = new Set(groups.flatMap(g => g.list.map(e => e.id))).size;
   const isNew = e => !!seenIds && !seenIds.includes(e.id);
   const side = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 1;
   const cur = pick ? pick.g.list[pick.i] : null;
@@ -172538,7 +172555,7 @@ const XmasNovelDeaths = ({
     end: cur.end
   }, side) : null;
   const at = cur && cur.end && save && save.endAt ? save.endAt[cur.end] : null;
-  const who = cur ? xmasNovelDeathWho(cur, save) : '';
+  const who = cur ? cur.vw : '';
   const nameOf = (e, w) => {
     if (e.n) return e.n;
     const c = typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(w || e.w) : null;
@@ -172583,11 +172600,11 @@ const XmasNovelDeaths = ({
     open: true
   }), React.createElement("div", {
     className: "n"
-  }, g.name.replace('・', '・\n'))), React.createElement("div", {
+  }, g.name)), React.createElement("div", {
     className: "mh-nvd-strip"
   }, g.list.map((e, i) => {
     const wv = xmasNovelDeathWhere(script, e);
-    const w = xmasNovelDeathWho(e, save);
+    const w = e.vw;
     return React.createElement("button", {
       type: "button",
       key: e.id,
