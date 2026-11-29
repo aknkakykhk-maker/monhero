@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 959b4219d800f210
+// source-sha256: 65756258c27b4d42
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -219782,6 +219782,9 @@ const MSX_TEV_CSS = `
 .msx .msx-tev .tev-sum .r{font-size:17px;font-weight:900}
 .msx .msx-tev .tev-sum .r.st{color:#fef08a;font-size:22px}
 .msx .msx-tev .tev-sum .r.dn{color:#93c5fd}
+/* 第3話「技を覚えた!」の行(印 up): 共通の .msx .up(位置を絶対・折り返さない)が効いて親密度の行に重なっていた。出来事の札の中では流れに置く */
+.msx .msx-tev .tev-sum .r.up{position:static;white-space:normal;color:#fde047;font-size:16px;line-height:1.45;text-shadow:none}
+.msx .msx-tev .tev-pop.up{position:static;white-space:normal}
 .msx .msx-tev .tev-sum .r.uk3t{color:#fde047;font-size:16px;line-height:1.45}
 .msx .msx-tev .tev-sum .nx{margin-top:2px;font-size:11.5px;font-weight:800;color:#cbd5e1;text-align:left;line-height:1.5}
 .msx .msx-tev .tev-sum .nx b{color:#fdba74}

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cf8f3a89db31ebee
+// generated-sha256: 16f6d1844e7ea672
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -102780,6 +102780,9 @@ const MSX_TEV_CSS = `
 .msx .msx-tev .tev-sum .r{font-size:17px;font-weight:900}
 .msx .msx-tev .tev-sum .r.st{color:#fef08a;font-size:22px}
 .msx .msx-tev .tev-sum .r.dn{color:#93c5fd}
+/* 第3話「技を覚えた!」の行(印 up): 共通の .msx .up(位置を絶対・折り返さない)が効いて親密度の行に重なっていた。出来事の札の中では流れに置く */
+.msx .msx-tev .tev-sum .r.up{position:static;white-space:normal;color:#fde047;font-size:16px;line-height:1.45;text-shadow:none}
+.msx .msx-tev .tev-pop.up{position:static;white-space:normal}
 .msx .msx-tev .tev-sum .r.uk3t{color:#fde047;font-size:16px;line-height:1.45}
 .msx .msx-tev .tev-sum .nx{margin-top:2px;font-size:11.5px;font-weight:800;color:#cbd5e1;text-align:left;line-height:1.5}
 .msx .msx-tev .tev-sum .nx b{color:#fdba74}
