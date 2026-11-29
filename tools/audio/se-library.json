@@ -24,12 +24,11 @@
       ]
     },
     {
-      "id": "clock-strike", "name": "柱時計が時を打つ「ボーン」", "scene": "事件簿: 時刻が進む・屋敷の広間。ほかのモード: 夜になる",
-      "src": "monster-hero/audio/bgm-erfolg-piano.mp3", "at": 1.97, "dur": 1.3,
+      "id": "clock-strike", "name": "柱時計が時を打つ「ゴォーン」", "scene": "事件簿: 時刻が進む・屋敷の広間。ほかのモード: 夜になる",
+      "note": "r1129 社長「なんで予告動画みたいないい感じの音にしないの？」で、予告編(docs/progress/xmas-trailer/make/build9.sh)の柱時計の鐘と同じ式にした。前はピアノの曲の切り出し",
+      "aevalsrc": "0.45*(sin(2*PI*196*t)+0.6*sin(2*PI*392.5*t)+0.35*sin(2*PI*588*t)+0.2*sin(2*PI*1034*t))*exp(-1.4*t)", "dur": 3.2,
       "steps": [
-        {"fade": [0, 0.3]}, {"pitch": -12},
-        {"layer": {"from": {"src": "monster-hero/audio/bgm-erfolg-piano.mp3", "at": 1.97, "dur": 1.3, "steps": [{"fade": [0, 0.3]}, {"pitch": -24}]}, "at": 0, "gain": -6}},
-        {"eq": [1800, 1.5, 4]}, {"pad": 0.3}, {"reverb": {"sec": 2.8, "wet": 0.4, "tone": 4000}}
+        {"fade": [0, 0.15]}
       ]
     },
     {
