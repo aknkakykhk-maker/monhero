@@ -153,6 +153,8 @@ const makeRun = async (kind) => {
       await page.addInitScript((r) => { if (r) window.__MSC_BK_RESULT = r; }, process.env.SHOT_BK_RESULT || ''); // win / lose: 決勝のあとの表(勝った側の線が優勝の札へ)
       await page.addInitScript((k) => { if (k) window.__MSC_BK_T = k; }, Number(process.env.SHOT_BK) || 0); // SHOT_BK=<倍率> で、組み合わせ表の演出をゆっくりにして段ごとに撮る
       await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed());
+      // SHOT_LS='キー=値;キー=値' … 撮る前に端末の保存へ入れる(デバッグの切替の印など。例: mh_monsuc_dbg_uk3_v1=1 で「受け継ぐもの」β3 の試しの画面)
+      if (process.env.SHOT_LS) await page.addInitScript((kv) => { try { kv.split(';').filter(Boolean).forEach((p) => { const i = p.indexOf('='); if (i > 0) localStorage.setItem(p.slice(0, i), p.slice(i + 1)); }); } catch (e) {} }, process.env.SHOT_LS);
       // SHOT_CSS='…' … 撮る前にその CSS を足す(success-shoot.js と同じ口)
       if (process.env.SHOT_CSS) await page.addInitScript((css) => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }); }, process.env.SHOT_CSS);
       await page.addInitScript(() => { try { localStorage.setItem('mh_monsuc_beta_v1', JSON.stringify({ v: 1, seen: { open: 1, meal: 1, rank: 1, scn: 1, firstend: 1, prep: 1, turn: 1, train: 1, result: 1, rest: 1, shugyo: 1, cup: 1, match: 1, rematch: 1, event: 1, awake: 1, retire: 1 } })); /* β版の説明は monsuc-beta-browser-check.js が見る */ localStorage.setItem('mh_unlocked_monsters', JSON.stringify(['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Pixie', 'Undine', 'Kyubi'])); } catch (e) {} });

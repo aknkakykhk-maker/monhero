@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a5f67459e3b9df8b
+// source-sha256: 22476cc233b4193c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -173740,21 +173740,38 @@ const xmasNovelDeathWho = (e, save) => {
   return any ? any.body : w;
 };
 const XMAS_NOVEL_DEATHS_DUO = ['lead', 'partner', 'atsu', 'sorashido'];
-const xmasNovelDeathGroupOf = e => XMAS_NOVEL_DEATHS_DUO.includes(e.w) ? 'duo' : e.w || `n:${e.n}`;
-const xmasNovelDeathGroups = (script, ordered) => {
+const xmasNovelDeathWhos = (e, save) => {
+  if (!XMAS_NOVEL_DEATHS_DUO.includes(e.w)) return [xmasNovelDeathWho(e, save)];
+  if (e.w === 'atsu' || e.w === 'sorashido') return [e.w];
+  const read = save && Array.isArray(save.read) ? save.read : [];
+  const got = [...new Set(e.rows.filter(r => (r.body === 'atsu' || r.body === 'sorashido') && read.includes(`${e.sc}:${r.id}`)).map(r => r.body))];
+  return got.length ? got.sort((a, b) => (a === 'atsu' ? -1 : 1) - (b === 'atsu' ? -1 : 1)) : [xmasNovelDeathWho(e, save)];
+};
+const xmasNovelDeathGroups = (script, ordered, save) => {
   const keys = [];
+  const items = {};
   ordered.forEach(e => {
-    const k = xmasNovelDeathGroupOf(e);
-    if (!keys.includes(k)) keys.push(k);
+    const whos = XMAS_NOVEL_DEATHS_DUO.includes(e.w) ? xmasNovelDeathWhos(e, save) : [null];
+    whos.forEach(w => {
+      const k = w || e.w || `n:${e.n}`;
+      if (!keys.includes(k)) {
+        keys.push(k);
+        items[k] = [];
+      }
+      items[k].push({
+        ...e,
+        vw: w || xmasNovelDeathWho(e, save)
+      });
+    });
   });
   return keys.map(k => {
-    const c = k === 'duo' || k.startsWith('n:') ? null : typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(k) : null;
-    const name = k === 'duo' ? 'あつ・ソラシド' : k.startsWith('n:') ? k.slice(2) : c ? c.name : k;
+    const c = k.startsWith('n:') ? null : typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(k) : null;
+    const name = k.startsWith('n:') ? k.slice(2) : c ? c.name : k;
     return {
       key: k,
       name,
-      face: k === 'duo' ? ['atsu', 'sorashido'] : c ? [k] : [],
-      list: ordered.filter(e => xmasNovelDeathGroupOf(e) === k)
+      face: c ? [k] : [],
+      list: items[k]
     };
   });
 };
@@ -174050,8 +174067,8 @@ const XmasNovelDeaths = ({
       alive = false;
     };
   }, []);
-  const groups = useMemo(() => seenIds ? xmasNovelDeathGroups(script, xmasNovelDeathsOrdered(script, save, seenIds)) : [], [script, save, seenIds]);
-  const openAll = groups.reduce((n, g) => n + g.list.length, 0);
+  const groups = useMemo(() => seenIds ? xmasNovelDeathGroups(script, xmasNovelDeathsOrdered(script, save, seenIds), save) : [], [script, save, seenIds]);
+  const openAll = new Set(groups.flatMap(g => g.list.map(e => e.id))).size;
   const isNew = e => !!seenIds && !seenIds.includes(e.id);
   const side = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 1;
   const cur = pick ? pick.g.list[pick.i] : null;
@@ -174067,7 +174084,7 @@ const XmasNovelDeaths = ({
     end: cur.end
   }, side) : null;
   const at = cur && cur.end && save && save.endAt ? save.endAt[cur.end] : null;
-  const who = cur ? xmasNovelDeathWho(cur, save) : '';
+  const who = cur ? cur.vw : '';
   const nameOf = (e, w) => {
     if (e.n) return e.n;
     const c = typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(w || e.w) : null;
@@ -174112,11 +174129,11 @@ const XmasNovelDeaths = ({
     open: true
   }), React.createElement("div", {
     className: "n"
-  }, g.name.replace('・', '・\n'))), React.createElement("div", {
+  }, g.name)), React.createElement("div", {
     className: "mh-nvd-strip"
   }, g.list.map((e, i) => {
     const wv = xmasNovelDeathWhere(script, e);
-    const w = xmasNovelDeathWho(e, save);
+    const w = e.vw;
     return React.createElement("button", {
       type: "button",
       key: e.id,
@@ -212764,6 +212781,9 @@ const monsucTeams = (catalog, suc, s, info) => {
     name: info.meName,
     lv: mscNum(s.lv, 1),
     stats: s.stats,
+    ...(s.techFrom && typeof s.techFrom === 'object' ? {
+      techFrom: s.techFrom
+    } : {}),
     ...(typeof suc.aptSendOf === 'function' ? {
       aptUp: suc.aptSendOf(s)
     } : {}),
@@ -213469,7 +213489,7 @@ function MonsucBattleCard({
     const all = catalog && catalog.species[sp] && catalog.species[sp].techs || [];
     return ids.map(id => all.find(t => t.id === id)).filter(Boolean);
   };
-  const myTechs = techsOf(s.species, Array.isArray(s.techs) ? s.techs : []);
+  const myTechs = typeof suc.techsOfRun === 'function' ? suc.techsOfRun(s) : techsOf(s.species, Array.isArray(s.techs) ? s.techs : []);
   const foeTechs = (catalog && catalog.species[o.species] && catalog.species[o.species].techs || []).slice(0, Math.max(1, mscNum(o.techs, 2)));
   const loy = typeof suc.loyalOf === 'function' ? suc.loyalOf(s) : 0;
   const sumMe = MSC_STAT_KEYS.reduce((a, k) => a + mscNum(me[k]), 0);
@@ -222683,6 +222703,30 @@ const MSX_TEV_LOT_NAME = Object.freeze({
   pal: 'なかよし',
   friend: 'なかよし'
 });
+const MSX_TEV_TEACH_WHY = Object.freeze({
+  base: 'ベースモンは技を教えない',
+  full: '技がいっぱい',
+  known: 'もう覚えている技',
+  none: '教えられる技が無い'
+});
+const msxTevTechName = (s, id) => {
+  const SUC = msxSuc && msxSuc.SUC;
+  const t = SUC && (typeof SUC.techOfRun === 'function' ? SUC.techOfRun(s, id) : (SUC.techsOf(s.species) || []).find(x => x.id === id));
+  if (t) return t.name;
+  return '新しい技';
+};
+const msxTevTeachLines = (s, o) => {
+  const tc = o && o.teach && typeof o.teach === 'object' ? o.teach : null;
+  if (o && o.taught) {
+    const nm = msxTevTechName(s, o.taught);
+    if (!tc) return [`⚔ 技「${nm}」を覚えた!`];
+    const who = typeof msxMonName === 'function' ? msxMonName(tc.from) : tc.from;
+    return [`⚔ ${who}の技「${nm}」を受け継いだ!`];
+  }
+  if (!tc) return ['⚔ 技の熟練 +10'];
+  const why = MSX_TEV_TEACH_WHY[tc.why] || '';
+  return [`⚔ 技の熟練 +10${why ? `(${why})` : ''}`];
+};
 const msxTevChanges = (s, o) => {
   const e = o && o.event;
   if (!e) return [];
@@ -222694,7 +222738,7 @@ const msxTevChanges = (s, o) => {
     if (d.hp) out.push(`❤️ 体力 ${sg(d.hp)}`);
     if (d.stress) out.push(`💢 ストレス ${sg(d.stress)}`);
     const SUC = msxSuc && msxSuc.SUC;
-    if (e.story === 3) out.push(o.taught ? `⚔ 技「${(SUC.techsOf(s.species).find(t => t.id === o.taught) || {}).name || '新しい技'}」を覚えた!` : '⚔ 技の熟練 +10');
+    if (e.story === 3) msxTevTeachLines(s, o).forEach(t => out.push(t));
     if (e.lottery === 'tip') out.push('💡 コツをつかんだ(次のトレーニングの大成功 +10%)');
     return out;
   }
@@ -222711,7 +222755,7 @@ const msxTevChanges = (s, o) => {
       out.push('❤️ 体力 −10');
     } else {
       out.push(`${stat} 中アップ`);
-      out.push(o.taught ? `⚔ 技「${(SUC.techsOf(s.species).find(t => t.id === o.taught) || {}).name || '新しい技'}」を覚えた!` : '⚔ 技の熟練 +10');
+      msxTevTeachLines(s, o).forEach(t => out.push(t));
     }
   } else {
     const k = e.lottery;
@@ -222862,7 +222906,7 @@ const msxTevPops = (s, o) => {
       max: 100
     } : null;
     out.push({
-      k: /−/.test(t) && !/ストレス/.test(t) ? 'dn' : /ストレス|体力/.test(tx) ? 'gd' : 'up',
+      k: o.teach && /^⚔/.test(t) ? 'uk3t' : /−/.test(t) && !/ストレス/.test(t) ? 'dn' : /ストレス|体力/.test(tx) ? 'gd' : 'up',
       t: tx,
       sub,
       g
@@ -223256,6 +223300,10 @@ const MSX_TEV_CSS = `
 .msx .msx-tev .tev-sum .r{font-size:17px;font-weight:900}
 .msx .msx-tev .tev-sum .r.st{color:#fef08a;font-size:22px}
 .msx .msx-tev .tev-sum .r.dn{color:#93c5fd}
+/* 第3話「技を覚えた!」の行(印 up): 共通の .msx .up(位置を絶対・折り返さない)が効いて親密度の行に重なっていた。出来事の札の中では流れに置く */
+.msx .msx-tev .tev-sum .r.up{position:static;white-space:normal;color:#fde047;font-size:16px;line-height:1.45;text-shadow:none}
+.msx .msx-tev .tev-pop.up{position:static;white-space:normal}
+.msx .msx-tev .tev-sum .r.uk3t{color:#fde047;font-size:16px;line-height:1.45}
 .msx .msx-tev .tev-sum .nx{margin-top:2px;font-size:11.5px;font-weight:800;color:#cbd5e1;text-align:left;line-height:1.5}
 .msx .msx-tev .tev-sum .nx b{color:#fdba74}
 .msx .tev-mini{flex:none;display:flex;gap:10px;align-items:center;margin-top:5px;padding:3px 12px;border-radius:999px;background:#1d1740;border:1px solid #3b3566;font-size:11px;font-weight:800;color:#cbd5e1}
@@ -233156,6 +233204,21 @@ const msxNormBoxMon = m => {
     ...m,
     gen: Math.max(1, Math.min(999, Math.floor(msxNum(m.gen, 1)))),
     techs: tm.techs,
+    ...(msxIsObj(m.techFrom) ? (() => {
+      const o = {};
+      Object.entries(m.techFrom).slice(0, 64).forEach(([id, sp]) => {
+        const cid = msxTechCanon(id);
+        if (typeof cid === 'string' && typeof sp === 'string' && sp.length <= 24 && tm.techs.includes(cid)) o[cid] = sp;
+      });
+      return Object.keys(o).length ? {
+        techFrom: o
+      } : {
+        techFrom: undefined
+      };
+    })() : {}),
+    ...(typeof m.teachTech === 'string' ? {
+      teachTech: tm.techs.includes(msxTechCanon(m.teachTech)) ? msxTechCanon(m.teachTech) : undefined
+    } : {}),
     mast: tm.mast,
     fav: Array.isArray(m.fav) ? m.fav.filter(k => MSX_STATS.includes(k)).slice(0, 3) : [],
     titles: Array.isArray(m.titles) ? m.titles.filter(x => typeof x === 'string').slice(0, 64) : [],
@@ -233218,6 +233281,33 @@ const msxNormAssist = raw => {
     cap: MSX_ASSIST_CAP,
     mons
   };
+};
+const MSX_TEACH_KEY = 'mh_monsuc_teach_v1';
+const msxTeachRead = () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MSX_TEACH_KEY) || 'null');
+    const o = {};
+    if (msxIsObj(raw) && msxIsObj(raw.mon)) Object.keys(raw.mon).slice(0, 400).forEach(k => {
+      const v = raw.mon[k];
+      if (k.length <= 64 && typeof v === 'string' && v.length <= 48) o[k] = v;
+    });
+    return o;
+  } catch (_) {
+    return {};
+  }
+};
+const msxTeachWrite = (id, tech) => {
+  try {
+    const o = msxTeachRead();
+    if (typeof tech === 'string' && tech) o[id] = tech;else delete o[id];
+    localStorage.setItem(MSX_TEACH_KEY, JSON.stringify({
+      v: 1,
+      mon: o
+    }));
+    return true;
+  } catch (_) {
+    return false;
+  }
 };
 const MSX_PICK_KEY = 'mh_monsuc_techpick_v1';
 const msxNormPickMap = raw => {
@@ -234574,6 +234664,17 @@ const msxTeamSrc = (slot, box, own, assist) => {
       lv: m.lv,
       masteries: m.masteries,
       techs: m.techs,
+      ...(m.techFrom ? {
+        techFrom: m.techFrom
+      } : {}),
+      ...(() => {
+        const tt = typeof msxTeachRead === 'function' ? msxTeachRead()[m.id] : null;
+        return typeof tt === 'string' ? {
+          teachTech: tt
+        } : typeof m.teachTech === 'string' ? {
+          teachTech: m.teachTech
+        } : {};
+      })(),
       aptUp: m.aptUp,
       aptBase: m.aptBase,
       aptAwake: m.aptAwake,
@@ -238750,6 +238851,19 @@ const msxDbgFitWrite = on => {
     if (on) localStorage.setItem(MSX_DBG_FIT_KEY, '1');else localStorage.removeItem(MSX_DBG_FIT_KEY);
   } catch (_) {}
 };
+const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
+const msxDbgUk3Read = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_UK3_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgUk3Write = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_UK3_KEY, '1');else localStorage.removeItem(MSX_DBG_UK3_KEY);
+  } catch (_) {}
+};
 function MonheroSuccessScreen({
   onClose,
   callNameOf,
@@ -238902,6 +239016,7 @@ function MonheroSuccessScreen({
       rivals = [];
     }
     const fitOn = !!debug && msxDbgFitRead();
+    const uk3On = !!debug && msxDbgUk3Read();
     const s = SUC.newRun({
       id,
       rivals,
@@ -238926,6 +239041,9 @@ function MonheroSuccessScreen({
       wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [],
       ...(fitOn ? {
         assistFit: true
+      } : {}),
+      ...(uk3On ? {
+        uketsugu3: true
       } : {})
     });
     const r = {
@@ -239393,7 +239511,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null))));
+}
+function MsxDbgUk3Toggle() {
+  const [on, setOn] = useState(msxDbgUk3Read);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-uk3": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgUk3Write(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " 受け継ぐもの: β3の形(親密度100・助手80・友情タッグで50%・技そのもの・次の育成から・ランキングへ送らない)");
 }
 function MsxDbgFitToggle() {
   const [on, setOn] = useState(msxDbgFitRead);
@@ -241815,7 +241945,7 @@ function MsxStats({
   const used = s.pts - ws.pts;
   const lineOf = SUC.PTS && SUC.PTS.line ? SUC.PTS.line[SUC.periodOf(s.turn).key] : null;
   const own = typeof SUC.techsOf === 'function' ? SUC.techsOf(s.species) : [];
-  const techs = (Array.isArray(s.techs) ? s.techs : []).map(id => own.find(t => t && t.id === id)).filter(Boolean);
+  const techs = typeof SUC.techsOfRun === 'function' ? SUC.techsOfRun(s) : (Array.isArray(s.techs) ? s.techs : []).map(id => own.find(t => t && t.id === id)).filter(Boolean);
   const pk = typeof SUC.peakInfo === 'function' ? SUC.peakInfo(s) : {
     state: null
   };
@@ -242942,7 +243072,7 @@ const msxR3Fight = (engine, SUC, run) => {
   const spOf = sp => cat.species[sp] ? sp : 'Mocchi';
   const sp = spOf(s.species);
   const own = (cat.species[sp].techs || []).map(t => t.id);
-  const ts = (Array.isArray(s.techs) ? s.techs : []).filter(t => own.includes(t));
+  const ts = (Array.isArray(s.techs) ? s.techs : []).filter(t => own.includes(t) || s.techFrom && typeof s.techFrom[t] === 'string');
   const loy = typeof SUC.loyalOf === 'function' ? SUC.loyalOf(s) : 100;
   const a = {
     species: sp,
@@ -242951,6 +243081,9 @@ const msxR3Fight = (engine, SUC, run) => {
     stats: s.stats,
     loy,
     pop: s.pop,
+    ...(s.techFrom && typeof s.techFrom === 'object' ? {
+      techFrom: s.techFrom
+    } : {}),
     ...(s.awake ? {
       awake: s.awake
     } : {}),
@@ -243130,6 +243263,11 @@ const msxR3BoxMonOf = (run, s, ev, assists, parent) => ({
   assists: msxR3AssistsToSave(assists),
   ...(s.masterySpent && (Array.isArray(s.techs) ? s.techs : []).some(t => s.masterySpent[t] > 0) ? {
     mastSpent: s.techs.slice(0, 99).map(t => Math.round(s.masterySpent[t] || 0))
+  } : {}),
+  ...(s.techFrom && typeof s.techFrom === 'object' && Object.keys(s.techFrom).length ? {
+    techFrom: {
+      ...s.techFrom
+    }
   } : {}),
   ...(s.ending && ['bad', 'good', 'super'].includes(s.ending.kind) ? {
     ending: s.ending.kind
@@ -245654,7 +245792,7 @@ function MsxR3Battle({
       B: 2,
       C: 1
     })[g] || 0;
-    const techA = (Array.isArray(s.techs) ? s.techs : []).map(id => {
+    const techA = typeof SUC.techsOfRun === 'function' ? SUC.techsOfRun(s).map(t => t.name) : (Array.isArray(s.techs) ? s.techs : []).map(id => {
       const t = (SUC.techsOf(s.species) || []).find(x => x.id === id);
       return t ? t.name : null;
     }).filter(Boolean);
@@ -247096,7 +247234,7 @@ function MsxR3Retire({
       setPtListNow(list);
     };
     const ownT = typeof SUC.techsOf === 'function' ? SUC.techsOf(s.species) : [];
-    const mTechs = (Array.isArray(s.techs) ? s.techs : []).map(id => ownT.find(t => t && t.id === id)).filter(Boolean);
+    const mTechs = typeof SUC.techsOfRun === 'function' ? SUC.techsOfRun(s) : (Array.isArray(s.techs) ? s.techs : []).map(id => ownT.find(t => t && t.id === id)).filter(Boolean);
     const body = React.createElement(React.Fragment, null, React.createElement("div", {
       className: "v-pt"
     }, React.createElement("div", {
@@ -248059,6 +248197,69 @@ const MSX_MM_GRID_CSS = `
 .mmg .mm-art{display:block;position:relative;width:100%;height:100%}
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
 `;
+function MsxTeachPick({
+  m
+}) {
+  const SUC = msxSuc && msxSuc.SUC;
+  const [sel, setSel] = useState(() => typeof msxTeachRead === 'function' ? msxTeachRead()[m.id] || null : null);
+  if (!m || !Array.isArray(m.techs) || !m.techs.length || !SUC || typeof SUC.techOfRun !== 'function') return null;
+  const run = {
+    species: m.species,
+    techs: m.techs,
+    techFrom: m.techFrom
+  };
+  const list = m.techs.map(id => SUC.techOfRun(run, id)).filter(Boolean);
+  if (!list.length) return null;
+  const top = list.slice().map((t, i) => ({
+    t,
+    i,
+    r: SUC.techRank(t)
+  })).sort((a, b) => b.r - a.r || b.i - a.i)[0].t;
+  const pick = id => {
+    if (msxTeachWrite(m.id, id)) setSel(id);
+  };
+  const cur = sel && list.some(t => t.id === sel) ? sel : null;
+  return React.createElement("div", {
+    className: "mm-teach",
+    "data-msx-teach-pick": m.id,
+    style: {
+      margin: '6px 0',
+      padding: '6px 8px',
+      borderRadius: 10,
+      background: 'rgba(15,23,42,.55)',
+      border: '1px solid rgba(250,204,21,.4)'
+    }
+  }, React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 900,
+      color: '#fde68a'
+    }
+  }, "受け継がせる技(β3の試し)"), React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: '#cbd5e1',
+      margin: '2px 0 4px'
+    }
+  }, "編成に入れて「受け継ぐもの」が起きたとき、育てるモンスターに教える技"), React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: 4
+    }
+  }, React.createElement("button", {
+    type: "button",
+    className: `mm-sel${cur ? '' : ' on'}`,
+    onClick: () => pick(null),
+    "data-msx-teach-auto": true
+  }, "おまかせ(", top.name, ")"), list.map(t => React.createElement("button", {
+    type: "button",
+    key: t.id,
+    className: `mm-sel${cur === t.id ? ' on' : ''}`,
+    onClick: () => pick(t.id),
+    "data-msx-teach-tech": t.id
+  }, t.name))));
+}
 function MsxR3Box({
   onClose,
   fromMb = false
@@ -248488,7 +248689,10 @@ function MsxR3Box({
       return React.createElement(MsxMonDetail, _extends({}, detailBase(acur), {
         sub: `Lv.${Math.round(Number(acur.lv) || 1)}・${msxMonName(acur.species)}・メモリアルモンスター`,
         info: detailInfo(acur, [kp ? ['残ったわけ', kp.from === 'fuse' ? '合体の親' : 'お別れ'] : null, kAt ? ['残った日', `${kAt.getFullYear()}/${kAt.getMonth() + 1}/${kAt.getDate()}`] : null]),
-        foot: React.createElement(React.Fragment, null, React.createElement("div", {
+        foot: React.createElement(React.Fragment, null, typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? React.createElement(MsxTeachPick, {
+          key: acur.id,
+          m: acur
+        }) : null, React.createElement("div", {
           className: "mm-acts"
         }, React.createElement("button", {
           type: "button",
@@ -248748,7 +248952,10 @@ function MsxR3Box({
           "data-msx-r3-edit": true
         }, "✏", React.createElement("small", null, "名前・色"))),
         info: more,
-        foot: React.createElement(React.Fragment, null, msg ? React.createElement("div", {
+        foot: React.createElement(React.Fragment, null, cur.raised !== false && typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? React.createElement(MsxTeachPick, {
+          key: cur.id,
+          m: cur
+        }) : null, msg ? React.createElement("div", {
           className: "mm-hint ok"
         }, msg) : null, React.createElement("div", {
           className: "mm-acts"
@@ -249008,6 +249215,7 @@ const MSX_MM_CSS = `
    貸し出すとお別れを1行に並べて2段にし、空いた高さを中身に回す。貸し出すは押せないボタンに見えない色の主ボタンにする */
 .msx .msx-md-foot:has(>.mm-acts){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
 .msx .msx-md-foot:has(>.mm-acts)>.mm-hint{grid-column:1/-1}
+.msx .msx-md-foot:has(>.mm-acts)>.mm-teach{grid-column:1/-1}
 .msx .msx-md-foot:has(>.mm-acts)>.mm-acts{margin-top:4px}
 .msx .msx-md-foot:has(>.mm-acts)>.mm-bye-row{margin-top:4px}
 .msx .mm-acts button{background:linear-gradient(90deg,#fb923c,#f97316);color:#fff;box-shadow:0 2px 0 #9a3412}
@@ -255330,6 +255538,7 @@ const monsucRankRowOf = ({
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null;
+  if (run.uk3 !== undefined) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => {
