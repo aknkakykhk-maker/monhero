@@ -19,6 +19,8 @@ const DIR = path.join(ROOT, 'monster-hero/vendor/fonts');
 const LIST = path.join(DIR, 'xmas-paper-fonts.json');
 // 画面の XMAS_NOVEL_PAPER_FONT と同じ割り当て(手書き風・丸い字だけ。活字は端末の明朝)
 const KIND_FONT = { letter: 'hand', memo: 'hand', note: 'hand', ledger: 'hand', card: 'round', diary: 'round' };
+// 行ごとに字体を替える紙(画面の XMAS_NOVEL_PAPER_ROW_FONT と同じ。print は端末の明朝なので作らない)
+const ROW_FONT = { 'HJ-6:HJ-6-3': 'round', 'HJ-6:HJ-6-4': 'round', 'END-H3:H3-3': 'round', 'C2-4:2-4-2b': 'print', 'PQ-4:PQ-4-6': 'print', 'OUT-G:OUT-G-5': 'print' };
 const FONTS = { hand: { family: 'Klee One', wght: 600 }, round: { family: 'Zen Maru Gothic', wght: 700 } };
 const BASE = (() => { let s = '0123456789０１２３４５６７８９、。，．・：；！？「」『』（）〔〕—―…‥ー〜／　○●'; for (let c = 0x3041; c <= 0x3096; c++) s += String.fromCharCode(c); for (let c = 0x30a1; c <= 0x30fa; c++) s += String.fromCharCode(c); return s; })();
 
@@ -27,9 +29,9 @@ const paperTexts = () => {
   vm.runInContext(`${fs.readFileSync(SCRIPT, 'utf8')}\nthis.S = XMAS_NOVEL_SCRIPT;`, ctx);
   const out = { hand: '', round: '' };
   for (const sc of ctx.S.scenes) for (const r of sc.rows || []) {
-    const f = r.paper && KIND_FONT[r.paper.k]; if (!f) continue;
+    const f = r.paper && (ROW_FONT[r.k] || KIND_FONT[r.paper.k]); if (!f || !FONTS[f]) continue;
     const quotes = [...String(r.x || '').matchAll(/『([^』]*)』/g)].map((m) => m[1]).join('');
-    out[f] += (r.paper.x || '') + (quotes || r.x || '');
+    out[f] += (r.paper.x || '') + quotes; // 『』の無い行は紙に字を出さない(読めない走り書きの線だけ)
   }
   return out;
 };
