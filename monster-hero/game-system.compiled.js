@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6135cd2f725b0377
+// source-sha256: b788d40ce07ef528
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -121491,7 +121491,7 @@ const XMAS_NOVEL_SCRIPT = {
     "cond": null,
     "bgm": "close_to_your_heart_alt",
     "bg": "台所",
-    "next": "C4-4",
+    "next": "C4-K",
     "rows": [{
       "id": "4-Z1-1",
       "t": "band",
@@ -121537,7 +121537,7 @@ const XMAS_NOVEL_SCRIPT = {
     "cond": null,
     "bgm": "melo_sad_song_short",
     "bg": "台所",
-    "next": "C4-4",
+    "next": "C4-K",
     "rows": [{
       "id": "4-Z2-1",
       "t": "band",
@@ -121640,9 +121640,8 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "4-4-6c",
       "t": "clue",
-      "clue": "母の子守歌",
-      "x": "夜、柱時計のねじを巻くきゅうこが、同じ曲を鼻歌で歌っていた",
-      "add": true,
+      "clue": "ねじ巻きの鼻歌",
+      "x": "夜、ホールの柱時計のねじを巻いていたのは、きゅうこ。開かずの部屋のオルゴールと同じ子守歌を、鼻歌で歌っていた",
       "k": "C4-4:4-4-6c"
     }, {
       "id": "4-4-7",
@@ -123891,7 +123890,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-9-4c",
       "t": "clue",
       "clue": "鳴りやまないオルゴール",
-      "x": "きゅうこの部屋の、銀の音符の飾りがついたオルゴール(飾りが1つ取れた跡がある)。普通はすぐ止まるのに、きゅうこがいなくなった後も鳴り続けていた",
+      "x": "きゅうこの部屋の、銀の音符の飾りがついたオルゴール。普通はすぐ止まるのに、きゅうこがいなくなった後も鳴り続けていた",
       "k": "C6-9:6-9-4c"
     }, {
       "id": "6-9-5",
@@ -123927,7 +123926,7 @@ const XMAS_NOVEL_SCRIPT = {
       "replies": {},
       "label": "行動の選択",
       "options": [{
-        "to": "C6-M",
+        "to": "C6-K",
         "x": "オルゴールのそばを離れ、みんなで昼の支度をする"
       }, {
         "c": {
@@ -124779,21 +124778,21 @@ const XMAS_NOVEL_SCRIPT = {
       "group": "final",
       "score": true,
       "route": {
-        "o3": "C8-1",
+        "o3": "C7-H",
         "*": "C7-K"
       },
       "once": true,
       "answer": [3],
       "options": [{
-        "x": "24日のプレゼントを、独り占めしたかった"
+        "x": "12年前の聖夜、母が作った曲「聖夜のロンド」を、自分の物にした人から取り返したかった"
       }, {
-        "x": "言い伝えの黒いサンタを、本当にしたかった"
+        "x": "12年前の聖夜、母を守ってくれなかったこのペンションの人たちに、仕返しをしたかった"
       }, {
-        "x": "ドラに罪を着せたかった"
+        "x": "12年前の聖夜から閉じたままの母の部屋ごと、このペンションを自分の物にしたかった"
       }, {
         "x": "12年前の聖夜、母を雪の中に閉め出した人たちに、同じ寒さを味わわせたかった"
       }, {
-        "x": "ペンションを、自分の物にしたかった"
+        "x": "12年前の聖夜、このペンションに泊まっていた客を、ひとり残らず雪の山に閉じこめたかった"
       }],
       "k": "C7-2:Q7m"
     }]
@@ -145519,6 +145518,393 @@ const XMAS_NOVEL_SCRIPT = {
     }],
     "outside": true
   }, {
+    "id": "C4-K",
+    "chapter": "C4",
+    "title": "遅い夜",
+    "cond": null,
+    "bgm": "close_to_your_heart_alt",
+    "bg": "台所",
+    "next": "C4-4",
+    "rows": [{
+      "id": "4-K-1",
+      "t": "band",
+      "x": "帳面を閉じると、もう夜も遅い。台所の窓の外で、細かい雪が降り続いている",
+      "k": "C4-K:4-K-1"
+    }, {
+      "t": "q",
+      "id": "A4k",
+      "kind": "action",
+      "x": "冷えた指先に、息を吐きかける。眠る前に——",
+      "replies": {},
+      "label": "寄り道",
+      "detour": true,
+      "options": [{
+        "to": "C4-4",
+        "x": "ホールの暖炉のそばで、温かいミルクをもらってから眠る"
+      }, {
+        "to": "C4-KN",
+        "x": "部屋に戻って、手がかり帳を見返してから眠る"
+      }],
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "k": "C4-K:A4k"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C4-KN",
+    "chapter": "C4",
+    "title": "手がかり帳の夜",
+    "cond": null,
+    "bgm": "melo_dullahan_clockwork",
+    "bg": "2階の廊下(夜",
+    "next": "C4-5",
+    "rows": [{
+      "id": "4-KN-1",
+      "t": "band",
+      "x": "部屋に戻った探偵は、灯りの下で、手がかり帳を1枚ずつめくった",
+      "k": "C4-KN:4-KN-1"
+    }, {
+      "id": "4-KN-2a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "鐘が早かった夜が、2つ。……針を動かせるのは、誰なんだろ",
+      "e": "troubled",
+      "k": "C4-KN:4-KN-2a"
+    }, {
+      "id": "4-KN-2s",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "鐘が早かった夜が、2つ。……針を動かせるのは、誰なのでしょう",
+      "e": "troubled",
+      "k": "C4-KN:4-KN-2s"
+    }, {
+      "id": "4-KN-3",
+      "t": "band",
+      "x": "階段の下のほうから、かすかに鼻歌が聞こえた気がした。……けれど、まぶたが重くて、探偵はそのまま眠ってしまった",
+      "k": "C4-KN:4-KN-3"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C6-K",
+    "chapter": "C6",
+    "title": "部屋を出る前に",
+    "cond": null,
+    "bgm": "melo_dullahan_steel_ghost",
+    "bg": "きゅうこの部屋",
+    "next": "C6-K1",
+    "rows": [{
+      "id": "6-K-1",
+      "t": "band",
+      "x": "みんなが部屋を出ていく。机の上で、オルゴールは、まだ回り続けている",
+      "k": "C6-K:6-K-1"
+    }, {
+      "t": "q",
+      "id": "A6k",
+      "kind": "action",
+      "x": "部屋を出る前に——",
+      "replies": {},
+      "label": "寄り道",
+      "detour": true,
+      "options": [{
+        "to": "C6-K1",
+        "x": "オルゴールを手に取って、底まで見てみる"
+      }, {
+        "to": "C6-M",
+        "x": "きゅうこの物だから、そっとしておく"
+      }],
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "k": "C6-K:A6k"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C6-K1",
+    "chapter": "C6",
+    "title": "取れた跡",
+    "cond": null,
+    "bgm": "melo_dullahan_clockwork_alt",
+    "bg": "きゅうこの部屋",
+    "next": "C6-M",
+    "rows": [{
+      "id": "6-K1-1",
+      "t": "band",
+      "x": "そっと持ち上げる。オルゴールの縁には、銀の音符の飾りが、ぐるりと並んでいる。1つ分だけ、ぽつんと空いた跡",
+      "k": "C6-K1:6-K1-1"
+    }, {
+      "id": "6-K1-2a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……これ、通り道で拾った、あの飾りと同じ形だ",
+      "e": "surprise",
+      "k": "C6-K1:6-K1-2a"
+    }, {
+      "id": "6-K1-2s",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……通り道で拾った、あの飾りと、同じ形です",
+      "e": "surprise",
+      "k": "C6-K1:6-K1-2s"
+    }, {
+      "id": "6-K1-3",
+      "t": "band",
+      "x": "みゅあが、通り道で拾った銀の音符を、空いた跡にそっとあてる。……かちり。ぴたりと、はまった",
+      "k": "C6-K1:6-K1-3"
+    }, {
+      "id": "6-K1-3c",
+      "t": "clue",
+      "clue": "取れた飾りの跡",
+      "x": "きゅうこのオルゴールの、飾りが1つ取れた跡。通り道のはしごのそばで拾った銀の音符の飾りが、ぴたりとはまった",
+      "k": "C6-K1:6-K1-3c"
+    }, {
+      "id": "6-K1-4",
+      "t": "line",
+      "w": "myua",
+      "x": "……どうして、きゅきゅのオルゴールの飾りが、通り道に……？",
+      "e": "troubled",
+      "k": "C6-K1:6-K1-4"
+    }, {
+      "id": "6-K1-5",
+      "t": "band",
+      "x": "答えは、まだ誰の口からも出なかった。オルゴールを机に戻すと、子守歌は、また静かに回りはじめた",
+      "k": "C6-K1:6-K1-5"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C7-H",
+    "chapter": "C7",
+    "title": "鐘を早めた手",
+    "cond": null,
+    "bgm": "melo_kiss_mystery",
+    "bg": "ペンションのホール",
+    "next": "C8-1",
+    "rows": [{
+      "id": "7-H-1[f_DET=0]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_DET",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "動機は、繋がった。……けれど、まだ足りない。どうやって鐘を早めたのか。そして、いなくなったはずのきゅうこだと、なぜ言い切れるのか",
+      "k": "C7-H:7-H-1[f_DET=0]"
+    }, {
+      "t": "q",
+      "id": "Q7h",
+      "kind": "present",
+      "x": "0時の鐘は、本当の時刻より早く鳴らされていた。毎晩、柱時計に触れて針を進められたのが、きゅうこだと示す手がかりを、手がかり帳から1つ突きつけよう",
+      "replies": {
+        "ok": [{
+          "id": "Q7h-ok",
+          "t": "band",
+          "x": "突きつけたのは、【ねじ巻きの鼻歌】。……毎晩、柱時計のねじを巻いていたのは、きゅうこだった",
+          "to": "C7-H2"
+        }]
+      },
+      "label": "1回目の推理 3段目・手口",
+      "group": "final",
+      "route": {
+        "*": "C7-HX"
+      },
+      "once": true,
+      "answer": ["ねじ巻きの鼻歌"],
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_DET",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "k": "C7-H:Q7h"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C7-H2",
+    "chapter": "C7",
+    "title": "はしごの上の影",
+    "cond": null,
+    "bgm": "melo_kiss_mystery",
+    "bg": "ペンションのホール",
+    "next": "C8-1",
+    "rows": [{
+      "t": "q",
+      "id": "Q7k",
+      "kind": "present",
+      "x": "通り道のはしごの上にいた黒いサンタ。それが、いなくなったはずのきゅうこだと言い切れる決め手を、手がかり帳から1つ突きつけよう",
+      "replies": {
+        "ok": [{
+          "id": "Q7k-ok",
+          "t": "band",
+          "x": "突きつけたのは、【取れた飾りの跡】。……はしごの上で飾りを落としたのは、あのオルゴールの持ち主だった",
+          "to": "C8-1"
+        }]
+      },
+      "label": "1回目の推理 4段目・決め手",
+      "group": "final",
+      "route": {
+        "*": "C7-HX"
+      },
+      "once": true,
+      "answer": ["取れた飾りの跡"],
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_DET",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "k": "C7-H2:Q7k"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "C7-HX",
+    "chapter": "C7",
+    "title": "言い切れない",
+    "cond": null,
+    "bgm": "melo_dullahan_clockwork",
+    "bg": "ペンションのホール",
+    "next": "C10-1",
+    "rows": [{
+      "id": "7-HX-1",
+      "t": "band",
+      "x": "突きつけた手がかりに、誰も、頷かなかった",
+      "k": "C7-HX:7-HX-1"
+    }, {
+      "id": "7-HX-2a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……あつさん。きゅうこちゃんだと、自分も思います。でも、これでは、まだ言い切れません",
+      "e": "troubled",
+      "k": "C7-HX:7-HX-2a"
+    }, {
+      "id": "7-HX-2s",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……ばこっちゃん。俺も、きゅうこちゃんだと思う。けど、これじゃ、まだ言い切れない",
+      "e": "troubled",
+      "k": "C7-HX:7-HX-2s"
+    }, {
+      "id": "7-HX-3a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……いなくなった子を、決め手も無しに犯人だなんて言えないよね。……もっと、確かめよう",
+      "e": "troubled",
+      "k": "C7-HX:7-HX-3a"
+    }, {
+      "id": "7-HX-3s",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……いなくなった人を、決め手も無しに犯人とは呼べません。もっと、確かめましょう",
+      "e": "troubled",
+      "k": "C7-HX:7-HX-3s"
+    }, {
+      "id": "7-HX-4",
+      "t": "line",
+      "w": "dra",
+      "x": "(リボンを握ったまま、うつむいている)",
+      "e": "troubled",
+      "k": "C7-HX:7-HX-4"
+    }, {
+      "id": "7-HX-5",
+      "t": "band",
+      "x": "その夜。残った人たちは、それぞれの考えを抱えたまま、ホールで眠りについた",
+      "k": "C7-HX:7-HX-5"
+    }],
+    "jumpOnly": true
+  }, {
     "id": "IH-3-1",
     "chapter": "END",
     "title": "雪空の音",
@@ -163136,7 +163522,10 @@ const XmasNovelScreen = ({
   }, presentList.length < clues.length ? `候補を${presentList.length}つに絞った。突きつける手がかりを1つ選ぼう` : '突きつける手がかりを1つ選ぼう'), q.pass && React.createElement("div", {
     "data-xmas-novel-pass": true,
     className: "mh-nv-plain mt-1 text-[11px] text-rose-200"
-  }, "外しても、仲間が拾って話は進む。一発で当てると成績に残る")), React.createElement("div", {
+  }, "外しても、仲間が拾って話は進む。一発で当てると成績に残る"), q.once && React.createElement("div", {
+    "data-xmas-novel-once": true,
+    className: "mh-nv-plain mt-1 text-[11px] font-bold text-rose-200"
+  }, "決定したら、やり直しはできません")), React.createElement("div", {
     className: "mh-nv-scroll mt-2 flex-1 space-y-2 pr-1"
   }, presentList.length ? presentList.map(c => React.createElement("div", {
     key: c.n,
