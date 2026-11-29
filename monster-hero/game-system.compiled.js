@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a6ef42a514c5fa15
+// source-sha256: da7b352b1d4bd208
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8540,6 +8540,7 @@ const Audio_ = (() => {
     }
   };
   const SONG_BUFFER_KEEP = 4;
+  const SONG_BUFFER_MAX_BYTES = 120 * 1048576;
   const songBufferOrder = [];
   const BGM_LIGHT_KEY = 'mh_bgm_light_v1';
   const BGM_LIGHT_RATE = 24000,
@@ -8994,6 +8995,36 @@ const Audio_ = (() => {
       songBufferOrder.splice(i, 1);
       buffers.delete(old);
     }
+    const keptBytes = () => songBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    for (let i = 0; i < songBufferOrder.length - 1 && keptBytes() > SONG_BUFFER_MAX_BYTES;) {
+      const old = songBufferOrder[i];
+      if (bufferInUse(old)) {
+        i++;
+        continue;
+      }
+      songBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+  };
+  const releaseIdleSongBuffers = () => {
+    for (let i = 0; i < songBufferOrder.length;) {
+      const old = songBufferOrder[i];
+      if (bufferInUse(old)) {
+        i++;
+        continue;
+      }
+      songBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+    for (let i = 0; i < lightOrder.length;) {
+      const old = lightOrder[i];
+      if (bufferInUse(old)) {
+        i++;
+        continue;
+      }
+      lightOrder.splice(i, 1);
+      buffers.delete(old);
+    }
   };
   const loadBuffer = (key, data = null) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
@@ -9180,9 +9211,18 @@ const Audio_ = (() => {
       return Promise.resolve();
     }
     if (longSongBytes.has(track.src)) return startBgmLong(track.id, track, longSongBytes.get(track.src), request);
-    return loadBuffer(bufKey).then(buffer => {
+    const started = buffer => {
       rememberSongBuffer(bufKey);
       startBgmBuffer(track.id, track, buffer, request);
+    };
+    const stillWanted = () => request === bgmRequest && currentKey === track.id;
+    return loadBuffer(bufKey).then(started).catch(e => {
+      if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
+      if (stillWanted()) {
+        releaseIdleSongBuffers();
+        return loadBuffer(bufKey).then(started);
+      }
+      throw e;
     }).catch(e => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
       const o = bgmOnce;
@@ -155779,6 +155819,14 @@ const XmasNovelScreen = ({
   const lastBgm = useRef(null);
   const lastChapter = useRef(null);
   const prevBgm = useRef(null);
+  const modeBgmRef = useRef('title');
+  useEffect(() => {
+    const was = modeBgmRef.current;
+    modeBgmRef.current = mode;
+    if (mode === 'read' || was !== 'read') return;
+    lastBgm.current = null;
+    xmasNovelBgm('silence');
+  }, [mode]);
   const storeTimer = useRef(null);
   const unreadRef = useRef(false);
   const [sw, setSw] = useState(null);
@@ -155915,7 +155963,9 @@ const XmasNovelScreen = ({
       void xmasNovelStore(saveRef.current, S);
     }
     try {
-      if (prevBgm.current && typeof Audio_ !== 'undefined') Audio_.playBGM(prevBgm.current);
+      if (typeof Audio_ !== 'undefined') {
+        if (prevBgm.current && typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(prevBgm.current, 700);else if (prevBgm.current) Audio_.playBGM(prevBgm.current);else Audio_.stopBGM();
+      }
     } catch (e) {}
     onClose && onClose();
   };
