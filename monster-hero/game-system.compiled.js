@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f78d1c23dadd1db7
+// source-sha256: a24fb35d55e75275
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117352,8 +117352,91 @@ const xmasNovelRowAt = (script, cur) => {
   const row = scene && Array.isArray(scene.rows) ? scene.rows[Number(cur.idx) || 0] : null;
   return row || null;
 };
+const xmasNovelRoutePack = route => {
+  const cl = [];
+  const clIx = new Map();
+  const an = [];
+  const anIx = new Map();
+  const ci = c => {
+    const k = `${c.n}\u0000${c.d}`;
+    if (!clIx.has(k)) {
+      clIx.set(k, cl.length);
+      cl.push([c.n, c.d]);
+    }
+    return clIx.get(k);
+  };
+  const ai = (q, a) => {
+    const k = JSON.stringify([q, a]);
+    if (!anIx.has(k)) {
+      anIx.set(k, an.length);
+      an.push([q, a]);
+    }
+    return anIx.get(k);
+  };
+  const one = c => {
+    if (!c) return null;
+    const {
+      clues,
+      ans,
+      ...rest
+    } = c;
+    return {
+      ...rest,
+      c: (clues || []).map(ci),
+      a: Object.keys(ans || {}).map(q => ai(q, ans[q]))
+    };
+  };
+  const r = route && typeof route === 'object' ? route : {};
+  const at = {};
+  Object.keys(r.at || {}).forEach(k => {
+    at[k] = one(r.at[k]);
+  });
+  return {
+    v: 2,
+    cl,
+    an,
+    at,
+    back: one(r.back),
+    seeded: r.seeded === 1 ? 1 : 0
+  };
+};
+const xmasNovelRouteUnpackCur = (p, cl, an) => {
+  if (!p || typeof p !== 'object' || !Array.isArray(p.c) && !Array.isArray(p.a)) return p;
+  const {
+    c,
+    a,
+    ...rest
+  } = p;
+  const clues = (Array.isArray(c) ? c : []).map(i => Number.isInteger(i) ? cl[i] : null).filter(x => Array.isArray(x) && typeof x[0] === 'string').map(x => ({
+    n: x[0],
+    d: typeof x[1] === 'string' ? x[1] : ''
+  }));
+  const ans = {};
+  (Array.isArray(a) ? a : []).forEach(i => {
+    const v = Number.isInteger(i) ? an[i] : null;
+    if (Array.isArray(v) && typeof v[0] === 'string' && v[1] && typeof v[1] === 'object') ans[v[0]] = v[1];
+  });
+  return {
+    ...rest,
+    clues,
+    ans
+  };
+};
 const xmasNovelRouteNormalize = (raw, script = null) => {
-  const r = raw && typeof raw === 'object' ? raw : {};
+  let r = raw && typeof raw === 'object' ? raw : {};
+  if (r.v === 2) {
+    const cl = Array.isArray(r.cl) ? r.cl : [];
+    const an = Array.isArray(r.an) ? r.an : [];
+    const at = {};
+    if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach(k => {
+      at[k] = xmasNovelRouteUnpackCur(r.at[k], cl, an);
+    });
+    r = {
+      at,
+      back: xmasNovelRouteUnpackCur(r.back, cl, an),
+      seeded: r.seeded
+    };
+  }
   const at = {};
   if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach(k => {
     const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
@@ -155468,7 +155551,7 @@ const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
 };
 const xmasNovelRouteStore = async (route, script = XMAS_NOVEL_SCRIPT) => {
   try {
-    await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRouteNormalize(route, script), false);
+    await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRoutePack(xmasNovelRouteNormalize(route, script)), false);
     return true;
   } catch (e) {
     return false;
@@ -171407,9 +171490,20 @@ function AssistantLifeHomeFacesV2({
           h: r.height,
           right: r.left + r.width / 2 > vw / 2
         };
+        const pic = el.closest('.mh-home-dock-bottom') ? el.querySelector('.mh-home-dock-pic') : null;
+        if (pic) {
+          const pr = rectOf(pic);
+          o[k].p = {
+            left: pr.left,
+            right: pr.left + pr.width,
+            top: pr.top,
+            h: pr.height
+          };
+        }
       }
       const dk = document.querySelector('.mh-home-dock');
       if (dk && dk.offsetParent) o.__dockTop = rectOf(dk).top;
+      o.__vw = vw;
       setRects(prev => JSON.stringify(prev) === JSON.stringify(o) ? prev : o);
     };
     measure();
@@ -171443,6 +171537,94 @@ function AssistantLifeHomeFacesV2({
     const shown = list.length <= 3 ? list : list.slice(0, 2);
     const extra = list.length - shown.length;
     void step;
+    const sp = r.p && (() => {
+      const gap = 2,
+        vwm = (rects.__vw || 9999) - 3;
+      const pics = Object.entries(rects).filter(([k2, x]) => x && x.p && x !== r).map(([k2, x]) => ({
+        ...x.p,
+        has: !!by[k2]
+      }));
+      const nextQ = pics.filter(q => q.left >= r.p.right - 1).sort((m, n) => m.left - n.left)[0];
+      const prevQ = pics.filter(q => q.right <= r.p.left + 1).sort((m, n) => n.right - m.right)[0];
+      const rightRoom = (nextQ ? (nextQ.left - r.p.right) / (nextQ.has ? 2 : 1) : vwm - r.p.right) - gap;
+      const leftRoom = (prevQ ? (r.p.left - prevQ.right) / (prevQ.has ? 2 : 1) : r.p.left - 3) - gap;
+      const side = rightRoom >= leftRoom ? 'right' : 'left';
+      const room = Math.floor(Math.max(rightRoom, leftRoom));
+      return room >= 13 ? {
+        ...r.p,
+        gap,
+        side,
+        size: Math.min(20, room)
+      } : {
+        ...r.p,
+        gap: -6,
+        side,
+        size: 16
+      };
+    })();
+    if (sp) {
+      const gap = sp.gap,
+        sfs = sp.size,
+        sstep = Math.round(sfs * 0.65);
+      const toRight = sp.side === 'right';
+      const sShown = list.length <= 3 ? list : list.slice(0, 2);
+      const sExtra = list.length - sShown.length;
+      const sNames = list.map(id => {
+        const who = assistantById(id);
+        return who ? who.name : id;
+      }).join('・');
+      const sLeft = toRight ? sp.right + gap : sp.left - gap - sfs;
+      return React.createElement("div", {
+        key: f,
+        "data-assistant-life-home-faces": f,
+        "data-assistant-life-home-faces-ids": list.join(','),
+        "data-assistant-life-home-faces-side": toRight ? 'right' : 'left',
+        className: "pointer-events-none fixed",
+        style: {
+          zIndex: 40,
+          left: sLeft,
+          top: sp.top,
+          width: sfs
+        }
+      }, React.createElement("span", {
+        role: "img",
+        "data-assistant-life-home-badge": f,
+        "aria-label": `${sNames}がいます`,
+        className: "pointer-events-none flex flex-col items-center"
+      }, React.createElement("span", {
+        "data-assistant-life-home-dot": true,
+        "data-assistant-life-home-dot-who": sShown[0],
+        "data-assistant-life-home-dot-count": list.length,
+        "aria-hidden": "true",
+        className: "flex flex-col items-center"
+      }, sShown.map((id, i) => {
+        const who = assistantById(id);
+        if (!who) return null;
+        return React.createElement("span", {
+          key: id,
+          "data-assistant-life-home-dot-face": id,
+          className: "block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900",
+          style: {
+            width: sfs,
+            height: sfs,
+            marginTop: i ? sstep - sfs : 0
+          }
+        }, React.createElement(AssistantFace, {
+          who: who,
+          size: sfs - 4,
+          accent: who.accent
+        }));
+      }), sExtra > 0 && React.createElement("span", {
+        "data-assistant-life-home-dot-extra": sExtra,
+        className: "shrink-0 rounded-full bg-slate-100 text-center font-black text-slate-900",
+        style: {
+          marginTop: 2,
+          width: sfs,
+          fontSize: sfs < 18 ? 10 : 11,
+          lineHeight: '16px'
+        }
+      }, "+", sExtra))));
+    }
     const fs = 24,
       fstep = 15;
     const rowW = fs + 4 + Math.max(0, shown.length - 1) * fstep + (extra > 0 ? 26 : 0);
