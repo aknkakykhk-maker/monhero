@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 857bd64002108635
+// generated-sha256: d3ac337864bb78f7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7754,7 +7754,7 @@ const Audio_ = (() => {
     fusion: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const v = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.25, release: 0.5 }, volume: -10 }).connect(reverb); const seq = [[0,'C5','8n'],[0.12,'E5','8n'],[0.24,'G5','8n'],[0.36,'C6','8n'],[0.48,'E6','4n']]; seq.forEach(([tt, n, d]) => v.triggerAttackRelease(n, d, t + tt)); const bt = t + 0.6; const bell = new Tone.MetalSynth({ frequency: 800, envelope: { attack: 0.001, decay: 0.6, release: 0.3 }, harmonicity: 8, modulationIndex: 20, resonance: 5000, octaves: 1.5, volume: -14 }).connect(reverb); bell.triggerAttackRelease('16n', bt); const sparkle = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 0.005, decay: 0.4, sustain: 0.1, release: 0.5 }, volume: -12 }).connect(reverb); ['C6','E6','G6','C7'].forEach((n, i) => sparkle.triggerAttackRelease(n, '8n', bt + i * 0.03)); setTimeout(() => { try { v.dispose(); bell.dispose(); sparkle.dispose(); } catch (e) {} }, 2200); },
     // ===== 事件簿(ミステリーノベル)の効果音(2026-11-28 社長「ところどころのSEをもっと雰囲気出して」・台帳 r1126-093 追記2) =====
     //   どれも小さく、低く暗い音。その場で合成する(音源ファイルなし・権利の心配なし)。効果音の音量(seBus)を通る
-    //   nvTick … 柱時計のチク(high)/タク。選択肢を待つ間に繰り返す。BGM とぶつからないよう、とても小さく短い
+    //   nvTick … 小さく短い金属の「カチッ」(鍵がかかる音などの1回の効果音・効果音の口)。選択肢を待つ間の柱時計は nvClockTick(時計の口)
     nvTick: async (high) => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.MetalSynth({ frequency: high ? 640 : 470, envelope: { attack: 0.001, decay: 0.035, release: 0.02 }, harmonicity: 3.1, modulationIndex: 10, resonance: high ? 3800 : 3000, octaves: 0.8, volume: -12 }).connect(seBus); s.triggerAttackRelease('64n', t); const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(seBus); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n', t); setTimeout(() => { try { s.dispose(); k.dispose(); } catch (e) {} }, 300); },
     //   nvClockTick … 選択肢を待つ間のチク・タク(nvTick と同じ音で、事件簿の「時計の音」の音量の口を通る・r1126-116)
     nvClockTick: async (high) => { if (!enabled) return; await ensure(); if (!Tone) return; const bus = nvBusOf('clock') || seBus; const t = Tone.now(); const s = new Tone.MetalSynth({ frequency: high ? 640 : 470, envelope: { attack: 0.001, decay: 0.035, release: 0.02 }, harmonicity: 3.1, modulationIndex: 10, resonance: high ? 3800 : 3000, octaves: 0.8, volume: -12 }).connect(bus); s.triggerAttackRelease('64n', t); const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(bus); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n', t); setTimeout(() => { try { s.dispose(); k.dispose(); } catch (e) {} }, 300); },
@@ -76353,6 +76353,11 @@ const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLi
 //  kind = 'L.knock' / 'F.clock-strike' など、n = 台本の回数(0 は書いていない)
 //  vol … 0〜2 の倍率(台詞送りの音などは小さく・帯の足音や扉は大きく。書かなければ素材庫の大きさのまま)
 //  more … 合成の音へ足す設定(帯の音の表 XMAS_NOVEL_SE_SEQ から { hard: true } などを渡す・r1126-115 追記13)
+// 素材庫の合成の音がどのつまみ(事件簿の音量)に属するか(2026-11-29 社長「どの音がどれに対応してるかちゃんとしっかりやって」)。
+//   柱時計のチクタク・振り子(時計が刻む音)は「時計」、それ以外(扉・足音・鐘・判・ページ送りなど1回の音)は「効果音」。
+//   対応表: docs/progress/xmas-novel-sound-map.md(tools/novel/xmas-novel-sound-map-check.js が作り、見張る)
+const XMAS_NOVEL_LIB_CLOCK_IDS = Object.freeze(['pendulum', 'clockHeavy']);
+const xmasNovelLibBusOf = (id) => (XMAS_NOVEL_LIB_CLOCK_IDS.includes(id) ? 'clock' : 'se');
 const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
@@ -76370,7 +76375,7 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
     }
     if (/^L\./.test(kind) && typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
       const opts = { ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}), ...(more && typeof more === 'object' ? more : {}) };
-      Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then((o) => {
+      Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then((o) => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
         if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
@@ -76437,7 +76442,8 @@ const xmasNovelClockTick = (tock) => {
       Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) xmasNovelClockPlay(o.ctx, o.out, !!tock, 1); }).catch(() => {});
       return;
     }
-    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick || (Audio_.fgSe || Audio_.se || {}).nvTick;
+    // 素材庫が無いときも時計の口(nvClockTick)だけで鳴らす。効果音の口の nvTick へは逃げない(時計の音が2つのつまみに割れるため・対応表)
+    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick;
     if (typeof fn === 'function') fn(!tock);
   } catch (e) { /* 鳴らせなくても選べる */ }
 };

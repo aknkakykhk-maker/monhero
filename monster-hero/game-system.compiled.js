@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: eabb56643be6d405
+// source-sha256: ac880acde2060484
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -170411,6 +170411,8 @@ const xmasNovelLibKeep = h => {
     xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h];
   }
 };
+const XMAS_NOVEL_LIB_CLOCK_IDS = Object.freeze(['pendulum', 'clockHeavy']);
+const xmasNovelLibBusOf = id => XMAS_NOVEL_LIB_CLOCK_IDS.includes(id) ? 'clock' : 'se';
 const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
@@ -170433,7 +170435,7 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
         ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}),
         ...(more && typeof more === 'object' ? more : {})
       };
-      Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then(o => {
+      Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then(o => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
         if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) {
@@ -170523,7 +170525,7 @@ const xmasNovelClockTick = tock => {
       }).catch(() => {});
       return;
     }
-    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick || (Audio_.fgSe || Audio_.se || {}).nvTick;
+    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick;
     if (typeof fn === 'function') fn(!tock);
   } catch (e) {}
 };
