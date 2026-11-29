@@ -7,6 +7,7 @@
 // 保存(mh_xmas_novel_v1)の形は xmasNovelNormalize を見る。
 
 const XMAS_NOVEL_STORAGE_KEY = 'mh_xmas_novel_v1';
+const XMAS_NOVEL_READ_MAX = 15000; // 保存する読んだ行の数の上限(台本の行の数の4倍ほど)
 
 // 届いたゲームの名前(社長 2026-11-26)。シリーズ名・副題は、次のお話でここだけ差し替えて使い回す
 const XMAS_NOVEL_GAME = Object.freeze({ series: 'モンヒロ事件簿', title: '呪いのセーブデータ', sub: '十三番目の鐘' });
@@ -516,8 +517,12 @@ const xmasNovelNormalize = (raw, script = null) => {
   return {
     v: 1,
     cur: xmasNovelNormalizeCur(r.cur, script),
-    read: strs(r.read, 6000),
-    endings: strs(r.endings, 50),
+    // 読んだ行。前は 6000 で古い物から切っていた。台本が 3800 行を超え、遺された影(r1126-115 追記34)が読んだ行で開くので、
+    //   台本が増えても古い死が閉じないよう広げる(切る数を増やすだけ。前の保存はそのまま読める)
+    read: strs(r.read, XMAS_NOVEL_READ_MAX),
+    // 見たエンディング。前は 50 個で切っていて、エンドが57個に増えて古い物から落ちていた(はじめて見た日時 endAt は全部残っている)。
+    //   上限を広げ、endAt にあって endings から落ちた物は戻す(毎回同じ結果になるだけで、何かを足し増す処理ではない)
+    endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
     first,
     snaps,
     endAt,
@@ -568,8 +573,43 @@ const xmasNovelRowAt = (script, cur) => {
   const row = scene && Array.isArray(scene.rows) ? scene.rows[Number(cur.idx) || 0] : null;
   return row || null;
 };
+// ---- 保存の形 v2(軽くした形・r1126-115 窓口の頼み) ----
+//  v1: at の分かれ道ごとに、続きの状態(手がかり帳の文・答えの記録)をまるごと持っていた。同じ手がかりの文が分かれ道の数だけ並び、分かれ道を足すたびに重くなった。
+//  v2: 手がかり(名前と文)と答えの記録を、保存全体の辞書 cl・an へ1回ずつ入れ、分かれ道ごとには番号の並び c・a だけを持つ。
+//      scene・idx・flags・panel・end は v1 と同じ名前のまま持つ(古い版のゲームが読んでも、場所とフラグには戻れる)。
+//  読むのは v1・v2 のどちらも(ここで v2 を v1 と同じ中身に戻してから正規化する)。書くのは v2 だけ。キーの名前・意味は変えない。
+//  形を変えるだけで、何かを足し増す処理は無い(何度読んでも書いても中身は同じ)ので、一度きりの印は要らない
+const xmasNovelRoutePack = (route) => {
+  const cl = []; const clIx = new Map(); const an = []; const anIx = new Map();
+  const ci = (c) => { const k = `${c.n}\u0000${c.d}`; if (!clIx.has(k)) { clIx.set(k, cl.length); cl.push([c.n, c.d]); } return clIx.get(k); };
+  const ai = (q, a) => { const k = JSON.stringify([q, a]); if (!anIx.has(k)) { anIx.set(k, an.length); an.push([q, a]); } return anIx.get(k); };
+  const one = (c) => {
+    if (!c) return null;
+    const { clues, ans, ...rest } = c;
+    return { ...rest, c: (clues || []).map(ci), a: Object.keys(ans || {}).map((q) => ai(q, ans[q])) };
+  };
+  const r = route && typeof route === 'object' ? route : {};
+  const at = {};
+  Object.keys(r.at || {}).forEach((k) => { at[k] = one(r.at[k]); });
+  return { v: 2, cl, an, at, back: one(r.back), seeded: r.seeded === 1 ? 1 : 0 };
+};
+// v2 の1か所を、v1 と同じ { scene, idx, flags, clues, ans, panel, end } に戻す(壊れた番号は捨てる。正規化は呼ぶ側で通す)
+const xmasNovelRouteUnpackCur = (p, cl, an) => {
+  if (!p || typeof p !== 'object' || (!Array.isArray(p.c) && !Array.isArray(p.a))) return p;
+  const { c, a, ...rest } = p;
+  const clues = (Array.isArray(c) ? c : []).map((i) => (Number.isInteger(i) ? cl[i] : null)).filter((x) => Array.isArray(x) && typeof x[0] === 'string').map((x) => ({ n: x[0], d: typeof x[1] === 'string' ? x[1] : '' }));
+  const ans = {};
+  (Array.isArray(a) ? a : []).forEach((i) => { const v = Number.isInteger(i) ? an[i] : null; if (Array.isArray(v) && typeof v[0] === 'string' && v[1] && typeof v[1] === 'object') ans[v[0]] = v[1]; });
+  return { ...rest, clues, ans };
+};
 const xmasNovelRouteNormalize = (raw, script = null) => {
-  const r = raw && typeof raw === 'object' ? raw : {};
+  let r = raw && typeof raw === 'object' ? raw : {};
+  if (r.v === 2) { // 軽くした形 → v1 と同じ中身へ
+    const cl = Array.isArray(r.cl) ? r.cl : []; const an = Array.isArray(r.an) ? r.an : [];
+    const at = {};
+    if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach((k) => { at[k] = xmasNovelRouteUnpackCur(r.at[k], cl, an); });
+    r = { at, back: xmasNovelRouteUnpackCur(r.back, cl, an), seeded: r.seeded };
+  }
   const at = {};
   if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach((k) => {
     const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);

@@ -45,6 +45,7 @@
   "audio/rhythm-output-latency-check.js": 0.7,
   "audio/rhythm-return-bgm-check.js": 0.3,
   "audio/song-buffer-limit-check.js": 12.6,
+  "audio/scene-bgm-memory-check.js": 60,
   "audio/song-preview-loop-check.js": 0.6,
   "audio/tactics-bgm-check.js": 0.7,
   "audio/title-bgm-check.js": 8.7,

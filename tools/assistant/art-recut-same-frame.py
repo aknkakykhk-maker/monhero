@@ -17,6 +17,9 @@ import io, os, subprocess, sys
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import art_webp  # noqa: E402  顔以外の絵は WebP 画質90(r1126-119 追記1)
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 IMG = os.path.join(ROOT, 'monster-hero/images/assistant')
 EXPR = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited']
@@ -24,6 +27,8 @@ EXPR = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'e
 
 def git_image(rev, rel):
     p = subprocess.run(['git', 'show', '%s:%s' % (rev, rel)], cwd=ROOT, capture_output=True)
+    if p.returncode and art_webp.served(rel) != rel:  # その版では WebP で入っている絵
+        p = subprocess.run(['git', 'show', '%s:%s' % (rev, art_webp.served(rel))], cwd=ROOT, capture_output=True)
     if p.returncode:
         sys.exit('git に %s:%s が無い' % (rev, rel))
     return Image.open(io.BytesIO(p.stdout)).convert('RGBA')
@@ -93,7 +98,7 @@ def main():
     for e in EXPR:
         fb_rel = 'monster-hero/images/assistant/fullbody/%s__%s.png' % (name, e)
         F_old = git_image(rev, fb_rel)
-        F_new = Image.open(os.path.join(ROOT, fb_rel)).convert('RGBA')
+        F_new = Image.open(art_webp.existing(os.path.join(ROOT, fb_rel))).convert('RGBA')
         if F_new.size != F_old.size:
             sys.exit('%s: 新しい全身画のキャンバスが前と違う(%s → %s)。life-fullbody-art.py の same_canvas を通す' % (e, F_old.size, F_new.size))
         for sub, ext in (('stand-normal', 'png'), ('face', 'PNG')):
@@ -112,7 +117,7 @@ def main():
                 sys.exit('%s %s: 前の絵の写し方を測れなかった(内側の色の違い %.2f)。手で確かめる' % (e, sub, diff))
             if write:
                 out = recut(F_new, D_old.size, s, tx, ty)
-                out.save(os.path.join(ROOT, rel), optimize=True)
+                art_webp.save(out, os.path.join(ROOT, rel))
     if write:
         import importlib.util
         sp = importlib.util.spec_from_file_location('st', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'life-stand-from-fullbody.py'))
