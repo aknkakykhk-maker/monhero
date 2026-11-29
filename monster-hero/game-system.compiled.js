@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 109fe1736e6ac2b4
+// source-sha256: e8e0db0409bd113b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -142149,6 +142149,42 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "k": "END-X15:X15-13s"
     }, {
+      "id": "X15-16a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "panel",
+      "x": "",
+      "ops": [{
+        "id": "atsu",
+        "st": "dead"
+      }],
+      "k": "END-X15:X15-16a"
+    }, {
+      "id": "X15-16s",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "panel",
+      "x": "",
+      "ops": [{
+        "id": "sorashido",
+        "st": "dead"
+      }],
+      "k": "END-X15:X15-16s"
+    }, {
       "id": "X15-14",
       "t": "line",
       "w": "kiki",
@@ -142400,6 +142436,15 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ノートの最後の行の『戻らない』は、ききの消しゴムで、何度もこすられて、紙が薄くなっていた。それでも、字は消えなかった",
       "k": "END-X19:X19-16"
+    }, {
+      "id": "X19-17",
+      "t": "panel",
+      "x": "",
+      "ops": [{
+        "id": "sorashido",
+        "st": "dead"
+      }],
+      "k": "END-X19:X19-17"
     }, {
       "id": "X19-2",
       "t": "band",
