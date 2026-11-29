@@ -1989,6 +1989,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [curtain, setCurtain] = useState(null);
   const [transit, setTransit] = useState(null); // { dir:'in'|'out', n } 外側⇔ゲームの中の切り替え(画面に吸い込まれる/画面から引く) // 'down'(下りて閉じたまま)/ 'up'(上がっていく)
   const replayRef = useRef(false);
+  const endsReadRef = useRef(false); // 読んでいる途中の「綴じた結末」から見返した(見返しの終わりに「読んでいた所へ戻る」を出す)
   const lastSceneRef = useRef(null); // エンディングの記録から見返している(進み具合・記録は書かない)
   const [cards, setCards] = useState([]); // 札の並び { kind:'chapter'|'title'|'band'|'ending', ... }。先頭を出す
   const card = cards[0] || null;
@@ -2265,6 +2266,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   const start = (cur, replay = false) => {
     replayRef.current = replay;
+    if (!replay) endsReadRef.current = false;
     setCurtain(null); setTransit(null);
     lastBgm.current = null; lastChapter.current = null;
     setLog([]); setCard(null); setSheet(null); setGot(null); setFx(null); setSkip(false);
@@ -2414,7 +2416,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     return (
       <div className="mh-nv mh-nv-boot" data-xmas-novel={mode}>
         <div className="mh-nv-noise" /><div className="mh-nv-scan" />
-        {mode !== 'map' && <div className="mh-nv-top"><span className="mh-nv-where" />{volBtn}<button type="button" className="mh-nv-btn" data-xmas-novel-close onClick={close} aria-label="閉じる"><X size={18} /></button></div>}
+        {mode !== 'map' && mode !== 'endings' && <div className="mh-nv-top"><span className="mh-nv-where" />{volBtn}<button type="button" className="mh-nv-btn" data-xmas-novel-close onClick={close} aria-label="閉じる"><X size={18} /></button></div>}
         {/* 長い一覧(エンドヒストリー15件など)が上ではみ出さないよう、中央寄せは子の my-auto で(justify-center だと上が切れてスクロールで戻れない) */}
         <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-4 py-16">
           {mode === 'title' && (
@@ -2477,31 +2479,10 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           )}
           {mode === 'profile' && typeof XmasNovelProfile === 'function' && <XmasNovelProfile save={save} onBack={() => setMode('title')} />}
           {mode === 'ranking' && typeof XmasNovelRank === 'function' && <XmasNovelRank script={S} off={rankOff} onBack={() => setMode('title')} />}
-          {mode === 'endings' && (
-            <div className="my-auto w-full max-w-md" data-xmas-novel-ending-list>
-              <div className="mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest">綴じた結末</div>
-              <div className="mh-nv-serif mt-1 text-center text-[12px] tracking-[0.2em] text-slate-300" data-xmas-novel-ending-count>{seenCount} / {endingsAll.length}</div>
-              <div className="mh-nv-rule" />
-              <ul className="space-y-2">
-                {endingsAll.map((e) => {
-                  const seen = save.endings.includes(e.id);
-                  const kind = { ...(XMAS_NOVEL_ENDING_KINDS[e.kind] || XMAS_NOVEL_ENDING_KINDS.normal), ...(e.label ? { label: e.label } : {}) };
-                  const at = save.endAt && save.endAt[e.id];
-                  return (
-                    <li key={e.id} data-xmas-novel-ending={e.id} data-seen={seen ? '' : undefined} className="mh-nv-clue mh-nv-history" style={seen ? { boxShadow: `0 0 0 1px ${kind.tone}` } : undefined}>
-                      <div className="flex items-center gap-2">
-                        <span className="mh-nv-serif shrink-0 rounded px-2 py-0.5 text-[10px] font-black" style={{ color: '#0a0f20', background: seen ? kind.tone : '#3a4466' }}>{seen ? kind.label : '？？？'}</span>
-                        {seen && at && <span className="ml-auto text-[10px] font-bold text-slate-300" data-xmas-novel-ending-at>{xmasNovelDateText(at)}</span>}
-                      </div>
-                      <div className="mh-nv-serif mt-1 text-[17px] font-black leading-snug" style={{ color: seen ? kind.tone : '#5b6585' }}>{seen ? xmasNovelWrap(`「${e.name}」`) : '？？？'}</div>
-                      {seen && <button type="button" className="mh-nv-btn mt-2" data-xmas-novel-replay={e.id}
-                        onClick={() => start({ ...xmasNovelFreshCur(S), scene: e.id, idx: 0 }, true)}>見返す</button>}
-                    </li>
-                  );
-                })}
-              </ul>
-              <button type="button" className="mh-nv-btn wide mt-4" onClick={() => setMode('title')}>戻る</button>
-            </div>
+          {/* 綴じた結末(台帳 r1126-115 追記23): 種類ごとの頁の束。部品は 79-xmas-novel-ends.jsx。戻るは左上に固定 */}
+          {mode === 'endings' && typeof XmasNovelEndShelf === 'function' && (
+            <XmasNovelEndShelf script={S} save={save} route={route} onBack={() => setMode('title')}
+              onReplay={(id) => start({ ...xmasNovelFreshCur(S), scene: id, idx: 0 }, true)} onJump={redoFrom} />
           )}
           {mode === 'chapters' && (
             <div className="my-auto w-full max-w-md" data-xmas-novel-chapter-list>
@@ -2673,7 +2654,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 <div className="mt-5 space-y-2">
                   {card.retry && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-retry onClick={() => { setCard(null); start(saveRef.current.cur); }}>{card.ending && card.ending.kind === 'forced' ? '選択の直前からやり直す' : '選び直す'}</button>}
                   {card.replay
-                    ? <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-to-endings onClick={() => { setCard(null); setSt(null); replayRef.current = false; xmasNovelLoad(S).then((v) => { saveRef.current = v; setSave(v); }); setMode('endings'); }}>綴じた結末へ</button>
+                    ? <>{endsReadRef.current && saveRef.current && saveRef.current.cur && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-replay-back onClick={() => { const c = saveRef.current.cur; setCard(null); start(c); }}>読んでいた所へ戻る</button>}<button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-to-endings onClick={() => { setCard(null); setSt(null); replayRef.current = false; xmasNovelLoad(S).then((v) => { saveRef.current = v; setSave(v); }); setMode('endings'); }}>綴じた結末へ</button></>
                     : <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-to-title onClick={() => { setCard(null); setSt(null); setMode('title'); }}>タイトルへ</button>}
                 </div>
               </div>
@@ -2685,8 +2666,13 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       {sheet === 'map' && save && (
         <XmasNovelMap script={S} save={save} route={route} playerName={playerName} onRedo={redoFrom} onBack={backFromRedo} onClose={() => setSheet(null)} />
       )}
+      {/* 読んでいる途中の「綴じた結末」(≡ から)。閉じると読んでいた行へ。見返しは保存しないので続きの場所は動かない */}
+      {sheet === 'endings' && save && typeof XmasNovelEndShelf === 'function' && (
+        <XmasNovelEndShelf script={S} save={save} route={route} inRead onBack={() => setSheet(null)}
+          onReplay={(id) => { start({ ...xmasNovelFreshCur(S), scene: id, idx: 0 }, true); endsReadRef.current = true; }} onJump={redoFrom} />
+      )}
       {volSheet}
-      {sheet && sheet !== 'map' && (
+      {sheet && sheet !== 'map' && sheet !== 'endings' && (
         <div className="mh-nv-sheet" data-xmas-novel-sheet={typeof sheet === 'string' ? sheet : sheet.kind}
           onClick={() => { if (typeof sheet === 'string') setSheet(null); }}>
           {q && <XmasNovelStalker className="mh-nv-sheet-stalker" />}
@@ -2763,6 +2749,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
               <div className="mh-nv-serif mh-nv-gold mb-3 text-center text-[18px] font-black">メニュー</div>
               <div className="space-y-2">
                 <button type="button" className="mh-nv-btn wide" onClick={() => setSheet(null)}>続きを読む</button>
+                {typeof XmasNovelEndShelf === 'function' && (
+                  <button type="button" className="mh-nv-btn wide mh-nv-serif flex items-center justify-center gap-2" data-xmas-novel-menu-endings onClick={() => setSheet('endings')}>
+                    綴じた結末<XmasNovelSpine seen={endingsAll.filter((e) => save.endings.includes(e.id)).length} total={endingsAll.length} />
+                  </button>
+                )}
                 <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={() => { setSheet(null); persist(saveRef.current, true); setSt(null); setMode('title'); }}>タイトルへ(続きは残ります)</button>
                 <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>閉じる(続きは残ります)</button>
               </div>
