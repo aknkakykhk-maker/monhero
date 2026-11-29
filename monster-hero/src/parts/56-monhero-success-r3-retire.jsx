@@ -184,7 +184,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     };
     // 使った点は上の「残り / 持っている点」で分かるので、別の行には出さない(r1119-033 観点8)
     const ownT = typeof SUC.techsOf === 'function' ? SUC.techsOf(s.species) : [];
-    const mTechs = (Array.isArray(s.techs) ? s.techs : []).map((id) => ownT.find((t) => t && t.id === id)).filter(Boolean);
+    const mTechs = typeof SUC.techsOfRun === 'function' ? SUC.techsOfRun(s) : (Array.isArray(s.techs) ? s.techs : []).map((id) => ownT.find((t) => t && t.id === id)).filter(Boolean); // 受け継いだ技も(β3 の試し)
     const body = (<>
       <div className="v-pt"><div className="n">能力ポイント<b>{ws.pts}<small style={{ fontSize: 11, color: '#cbd5e1' }}> / {s.pts}</small></b></div>
         <div className="r">総合力 {msxFmt(ev0.power)} → <span className="yel">{msxFmt(ev.power)}</span> <i className={msxRankCls(ev.rank)}>{ev.rank}</i>

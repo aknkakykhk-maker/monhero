@@ -7,6 +7,23 @@ const MSX_TEV_STYLE = 'b'; // 社長の決め(2026-11-13): B カットイン(2�
 const MSX_TEV_LOT = Object.freeze({ self: 'drill', rest: 'rest', talk: 'chat', tip: 'tip', pal: 'friend', friend: 'friend' });
 const MSX_TEV_LOT_NAME = Object.freeze({ self: 'いっしょに自主練', rest: 'ひと休み', talk: 'おしゃべり', tip: 'コツを教わる', pal: 'なかよし', friend: 'なかよし' });
 
+// 第3話「受け継ぐもの」で覚えた技の行。「受け継ぐもの」β3 の試し(芯の out.teach がある育成)だけ、教えた子と、覚えられなかったわけを足す。
+//   out.teach の無い育成(今の公開版)は今までと同じ1行
+const MSX_TEV_TEACH_WHY = Object.freeze({ base: 'ベースモンは技を教えない', full: '技がいっぱい', known: 'もう覚えている技', none: '教えられる技が無い' });
+const msxTevTechName = (s, id) => { const SUC = msxSuc && msxSuc.SUC; const t = SUC && (typeof SUC.techOfRun === 'function' ? SUC.techOfRun(s, id) : (SUC.techsOf(s.species) || []).find((x) => x.id === id)); if (t) return t.name; return '新しい技'; };
+const msxTevTeachLines = (s, o) => {
+  const tc = o && o.teach && typeof o.teach === 'object' ? o.teach : null;
+  if (o && o.taught) {
+    const nm = msxTevTechName(s, o.taught);
+    if (!tc) return [`⚔ 技「${nm}」を覚えた!`];
+    const who = typeof msxMonName === 'function' ? msxMonName(tc.from) : tc.from;
+    return [`⚔ ${who}の技「${nm}」を受け継いだ!`];
+  }
+  if (!tc) return ['⚔ 技の熟練 +10'];
+  const why = MSX_TEV_TEACH_WHY[tc.why] || '';
+  return [`⚔ 技の熟練 +10${why ? `(${why})` : ''}`];
+};
+
 // 変わったこと(芯の trainEvent と同じ中身を文にする)
 const msxTevChanges = (s, o) => {
   const e = o && o.event; if (!e) return [];
@@ -17,7 +34,7 @@ const msxTevChanges = (s, o) => {
     if (d.hp) out.push(`❤️ 体力 ${sg(d.hp)}`);
     if (d.stress) out.push(`💢 ストレス ${sg(d.stress)}`);
     const SUC = msxSuc && msxSuc.SUC;
-    if (e.story === 3) out.push(o.taught ? `⚔ 技「${(SUC.techsOf(s.species).find((t) => t.id === o.taught) || {}).name || '新しい技'}」を覚えた!` : '⚔ 技の熟練 +10');
+    if (e.story === 3) msxTevTeachLines(s, o).forEach((t) => out.push(t));
     if (e.lottery === 'tip') out.push('💡 コツをつかんだ(次のトレーニングの大成功 +10%)');
     return out;
   }
@@ -29,7 +46,7 @@ const msxTevChanges = (s, o) => {
     out.push(`🤝 親密度 +${st ? st.bond : 10}`);
     if (e.story === 1) out.push(`${stat} 小アップ`);
     else if (e.story === 2) { out.push(`${stat} 中アップ`); out.push('❤️ 体力 −10'); }
-    else { out.push(`${stat} 中アップ`); out.push(o.taught ? `⚔ 技「${(SUC.techsOf(s.species).find((t) => t.id === o.taught) || {}).name || '新しい技'}」を覚えた!` : '⚔ 技の熟練 +10'); }
+    else { out.push(`${stat} 中アップ`); msxTevTeachLines(s, o).forEach((t) => out.push(t)); }
   } else {
     const k = e.lottery;
     if (k === 'self') { out.push(`${stat} 小アップ`); out.push('🤝 親密度 +5'); }
@@ -104,7 +121,7 @@ const msxTevPops = (s, o) => {
     const sub = d && /^体力/.test(tx) ? fromTo(s.hp, d.hp, s.hpMax) : d && /^ストレス/.test(tx) ? fromTo(s.stress, d.stress, 100) : '';
     // 体力・ストレスは、親密度と同じ「棒つきの箱」で前から後へ動かす(上の帯は畳んでいるので、ここが持ち場)
     const g = d && /^体力/.test(tx) && d.hp ? { lb: '体力', to: s.hp, from: s.hp - d.hp, max: s.hpMax } : d && /^ストレス/.test(tx) && d.stress ? { lb: 'ストレス', to: s.stress, from: s.stress - d.stress, max: 100 } : null;
-    out.push({ k: /−/.test(t) && !/ストレス/.test(t) ? 'dn' : /ストレス|体力/.test(tx) ? 'gd' : 'up', t: tx, sub, g });
+    out.push({ k: o.teach && /^⚔/.test(t) ? 'uk3t' : /−/.test(t) && !/ストレス/.test(t) ? 'dn' : /ストレス|体力/.test(tx) ? 'gd' : 'up', t: tx, sub, g }); // uk3t … 「受け継ぐもの」β3 の技の行(共通の .msx .up・.msx .tc は形を変えるので使わない)
   });
   return out;
 };
@@ -303,6 +320,7 @@ const MSX_TEV_CSS = `
 .msx .msx-tev .tev-sum .r{font-size:17px;font-weight:900}
 .msx .msx-tev .tev-sum .r.st{color:#fef08a;font-size:22px}
 .msx .msx-tev .tev-sum .r.dn{color:#93c5fd}
+.msx .msx-tev .tev-sum .r.uk3t{color:#fde047;font-size:16px;line-height:1.45}
 .msx .msx-tev .tev-sum .nx{margin-top:2px;font-size:11.5px;font-weight:800;color:#cbd5e1;text-align:left;line-height:1.5}
 .msx .msx-tev .tev-sum .nx b{color:#fdba74}
 .msx .tev-mini{flex:none;display:flex;gap:10px;align-items:center;margin-top:5px;padding:3px 12px;border-radius:999px;background:#1d1740;border:1px solid #3b3566;font-size:11px;font-weight:800;color:#cbd5e1}
