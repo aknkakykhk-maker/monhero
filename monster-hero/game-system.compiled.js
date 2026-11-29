@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4f5c59129feb057d
+// source-sha256: 109fe1736e6ac2b4
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -120853,7 +120853,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "3-1-4",
       "t": "band",
-      "x": "裏口から少し離れた雪の上に、灰色のコートの影が、うつ伏せに横たわっていた",
+      "x": "裏口から少し離れた雪の上に、灰色のコートの影が、うつ伏せに横たわっていた。……黒羽だった",
       "fx": ["fallen"],
       "body": "kuroba",
       "noBlood": true,
@@ -132044,7 +132044,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "山道の曲がり角。崖の手前の吹きだまりから、探偵の帽子の先がのぞいていた",
+      "x": "山道の曲がり角。崖の手前の吹きだまりから、探偵の帽子の先がのぞいていた。……あつだった",
       "fx": ["fallen"],
       "body": "atsu",
       "death": {
@@ -132065,7 +132065,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "山道の曲がり角。崖の手前の吹きだまりから、ノートパソコンの角がのぞいていた",
+      "x": "山道の曲がり角。崖の手前の吹きだまりから、ノートパソコンの角がのぞいていた。……ソラシドだった",
       "fx": ["fallen"],
       "body": "sorashido",
       "death": {
@@ -158128,7 +158128,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "YL-5A-9",
       "t": "band",
-      "x": "廊下の向こうで、誰かが叫んでいる。裏口から離れた雪原に、灰色のコートが、うつ伏せのまま動かずにいた。裏口の扉の真下の雪には、ガラスの踏み割られた懐中時計が、23時47分で止まって埋もれていた",
+      "x": "廊下の向こうで、誰かが叫んでいる。裏口から離れた雪原に、灰色のコートが、うつ伏せのまま動かずにいた。黒羽だった。裏口の扉の真下の雪には、ガラスの踏み割られた懐中時計が、23時47分で止まって埋もれていた",
       "fx": ["fallen"],
       "death": {
         "w": "kuroba",
@@ -158136,6 +158136,15 @@ const XMAS_NOVEL_SCRIPT = {
         "h": "灰色のコートのまま、うつ伏せに動かずにいた"
       },
       "k": "YL-5A:YL-5A-9"
+    }, {
+      "id": "YL-5A-9p",
+      "t": "panel",
+      "x": "",
+      "ops": [{
+        "id": "kuroba",
+        "st": "dead"
+      }],
+      "k": "YL-5A:YL-5A-9p"
     }, {
       "id": "YL-5A-10",
       "t": "band",
@@ -159346,12 +159355,12 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8A-7",
       "t": "band",
-      "x": "2階で、扉の閉まる音。それから、ゴトン、と、何かが倒れる音が2つ。……それきり、2階は、静かになった",
+      "x": "2階で、扉の閉まる音。それから、ゴトン、と重い物の倒れる音が、2度。……それきり、2階は、静かになった",
       "k": "WZ-8A:WZ-8A-7"
     }, {
       "id": "WZ-8A-7b",
       "t": "band",
-      "x": "あとで見つかったのは、階段の上で折り重なって倒れた2人だった。あつは、きゅうこの手を、最後まで離していなかった",
+      "x": "ソラシドは、画面の灯りを掲げて、階段を駆け上がった。階段の一番上に、あつと、きゅうこが、折り重なって倒れていた。あつの手は、きゅうこの手を、最後まで離していなかった",
       "fx": ["fallen"],
       "body": "atsu",
       "death": {
@@ -159363,7 +159372,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8A-7c",
       "t": "band",
-      "x": "2人の下の床板に、赤い色が、ひとつの水たまりになって広がっていた",
+      "x": "呼んでも、2人とも、もう動かなかった。あつときゅうこの下の床板に、赤い色が、ひとつの水たまりになって広がっていた",
       "fx": ["bleed"],
       "body": "kyuko",
       "death": {
@@ -159372,6 +159381,45 @@ const XMAS_NOVEL_SCRIPT = {
         "h": "あつと折り重なって、倒れていた"
       },
       "k": "WZ-8A:WZ-8A-7c"
+    }, {
+      "id": "WZ-8A-7d",
+      "t": "panel",
+      "x": "",
+      "ops": [{
+        "id": "atsu",
+        "st": "dead"
+      }, {
+        "id": "kyuko",
+        "st": "dead"
+      }, {
+        "id": "kuroba",
+        "st": "dead"
+      }, {
+        "id": "mochimaru",
+        "st": "dead"
+      }, {
+        "id": "ichika",
+        "st": "dead"
+      }, {
+        "id": "shirase",
+        "st": "dead"
+      }, {
+        "id": "dra",
+        "st": "dead"
+      }, {
+        "id": "erubin",
+        "st": "dead"
+      }, {
+        "id": "momosuke",
+        "st": "dead"
+      }, {
+        "id": "kiki",
+        "st": "dead"
+      }, {
+        "id": "myua",
+        "st": "dead"
+      }],
+      "k": "WZ-8A:WZ-8A-7d"
     }, {
       "id": "WZ-8A-8",
       "t": "line",
@@ -159427,10 +159475,44 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8A-15",
       "t": "panel",
-      "x": "登場人物 12人",
-      "missing": [],
-      "hurt": [],
-      "dead": [],
+      "x": "",
+      "ops": [{
+        "id": "sorashido",
+        "st": "dead"
+      }, {
+        "id": "atsu",
+        "st": "dead"
+      }, {
+        "id": "kyuko",
+        "st": "dead"
+      }, {
+        "id": "kuroba",
+        "st": "dead"
+      }, {
+        "id": "mochimaru",
+        "st": "dead"
+      }, {
+        "id": "ichika",
+        "st": "dead"
+      }, {
+        "id": "shirase",
+        "st": "dead"
+      }, {
+        "id": "dra",
+        "st": "dead"
+      }, {
+        "id": "erubin",
+        "st": "dead"
+      }, {
+        "id": "momosuke",
+        "st": "dead"
+      }, {
+        "id": "kiki",
+        "st": "dead"
+      }, {
+        "id": "myua",
+        "st": "dead"
+      }],
       "k": "WZ-8A:WZ-8A-15"
     }],
     "jumpOnly": true
@@ -159465,7 +159547,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8B-4",
       "t": "band",
-      "x": "追いかけて出たあつとソラシドの灯りが、吹雪の向こうで、2つ、ふっと消えた。ポケットの中のスマホが、2人を、別々の方角へ呼んでいた",
+      "x": "追いかけて出たあつとソラシドの灯りが、吹雪の向こうで、ひとつ、またひとつと、ふっと消えた。ポケットの中のスマホが、2人を、別々の方角へ呼んでいた",
       "k": "WZ-8B:WZ-8B-4"
     }, {
       "id": "WZ-8B-4b",
@@ -159491,6 +159573,45 @@ const XMAS_NOVEL_SCRIPT = {
         "h": "スマホを握ったまま、横向きに倒れていた"
       },
       "k": "WZ-8B:WZ-8B-4c"
+    }, {
+      "id": "WZ-8B-4d",
+      "t": "panel",
+      "x": "",
+      "ops": [{
+        "id": "atsu",
+        "st": "dead"
+      }, {
+        "id": "sorashido",
+        "st": "dead"
+      }, {
+        "id": "kuroba",
+        "st": "dead"
+      }, {
+        "id": "mochimaru",
+        "st": "dead"
+      }, {
+        "id": "ichika",
+        "st": "dead"
+      }, {
+        "id": "shirase",
+        "st": "dead"
+      }, {
+        "id": "dra",
+        "st": "dead"
+      }, {
+        "id": "erubin",
+        "st": "dead"
+      }, {
+        "id": "momosuke",
+        "st": "dead"
+      }, {
+        "id": "kiki",
+        "st": "dead"
+      }, {
+        "id": "myua",
+        "st": "dead"
+      }],
+      "k": "WZ-8B:WZ-8B-4d"
     }, {
       "id": "WZ-8B-5",
       "t": "band",
@@ -159529,7 +159650,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8B-11",
       "t": "band",
-      "x": "朝。吹雪が、やんでいた。裏口から崖へ続く雪の上に、小さな倒れた影が、丸くなっていた。白いリボンが、半分、雪に埋もれている。凍った岩で切った膝のまわりの雪だけが、うっすら赤い",
+      "x": "朝。吹雪が、やんでいた。裏口から崖へ続く雪の上に、きゅうこが、ノートパソコンを抱いたまま、丸くなって倒れていた。白いリボンが、半分、雪に埋もれている。凍った岩で切った膝のまわりの雪だけが、うっすら赤い",
       "fx": ["fallen", "bleed"],
       "body": "kyuko",
       "death": {
@@ -159546,10 +159667,44 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8B-13",
       "t": "panel",
-      "x": "登場人物 12人",
-      "missing": [],
-      "hurt": [],
-      "dead": [],
+      "x": "",
+      "ops": [{
+        "id": "kyuko",
+        "st": "dead"
+      }, {
+        "id": "atsu",
+        "st": "dead"
+      }, {
+        "id": "sorashido",
+        "st": "dead"
+      }, {
+        "id": "kuroba",
+        "st": "dead"
+      }, {
+        "id": "mochimaru",
+        "st": "dead"
+      }, {
+        "id": "ichika",
+        "st": "dead"
+      }, {
+        "id": "shirase",
+        "st": "dead"
+      }, {
+        "id": "dra",
+        "st": "dead"
+      }, {
+        "id": "erubin",
+        "st": "dead"
+      }, {
+        "id": "momosuke",
+        "st": "dead"
+      }, {
+        "id": "kiki",
+        "st": "dead"
+      }, {
+        "id": "myua",
+        "st": "dead"
+      }],
       "k": "WZ-8B:WZ-8B-13"
     }],
     "jumpOnly": true
