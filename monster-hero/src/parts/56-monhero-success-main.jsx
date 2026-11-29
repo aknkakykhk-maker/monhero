@@ -350,6 +350,14 @@ function MsxSay({ aid, ex = 'happy', text }) {
 
 // ---- 本体 ----
 // startView='box' … 本編の M/B管理 から開いたとき。読み込んだらマスモンボックスを出し、閉じたら画面ごと閉じる(2026-11-14 社長)
+// デバッグの試し(r1126-109 追記3・β3 へ向けたバランス調整): 編成の子の 999 を超えた分の効きを 0.5倍にして育成を始める。
+//   既定は切。デバッグの入口(debug)からの育成だけが読む。保存は新しいキー1つ(この端末の印だけ・育成や子の中身は書き換えない)。
+//   入で始めた育成は芯の ovm を持ち、ランキングへは送らない(56-monsuc-rank.jsx)。更新履歴・ヘルプには載せない(デバッグ専用)
+const MSX_DBG_OVM_KEY = 'mh_monsuc_dbg_overmul_v1';
+const MSX_DBG_OVM = 0.5;
+const msxDbgOvmRead = () => { try { return localStorage.getItem(MSX_DBG_OVM_KEY) === '1'; } catch (_) { return false; } };
+const msxDbgOvmWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_OVM_KEY, '1'); else localStorage.removeItem(MSX_DBG_OVM_KEY); } catch (_) {} };
+
 function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, startView = null }) {
   const [view, setView] = useState('loading');
   const [data, setData] = useState(null);
@@ -426,7 +434,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     const bag = {}; cfg.items.filter((k) => MSX_ITEM_BY_ID[k] && MSX_ITEM_BY_ID[k].when === 'both').forEach((k) => { bag[k] = 1; });
     const fromMon = cfg.from && typeof cfg.from.box === 'string' ? data.box.mons.find((m) => m.id === cfg.from.box && !m.raised) || null : null; // 未育成の子だけ(育て終えた能力から始まる道を本体でも塞ぐ) // 合体円盤石(未育成)から始めるなら、継いだ間合い適性の段数を写す
     let rivals = []; try { rivals = typeof msxRivalsBuild === 'function' ? await msxRivalsBuild(SUC, cfg.aid) : []; } catch (_) { rivals = []; } // この育成のライバル(r1115-202)
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [] });
+    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(debug && msxDbgOvmRead() ? { overMul: MSX_DBG_OVM } : {}) });
     const r = { v: 1, id, s, scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
     const meta = { ...data.meta, team: cfg.teamSlots.map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), runs: (data.meta.runs || 0) + 1, picked: { ...(data.meta.picked || {}), [cfg.species]: ((data.meta.picked || {})[cfg.species] || 0) + 1 } };
     // 持ちこんだ物は1つずつ減らす。芯がまだ知らない物(効き目が無い物)は減らさない
@@ -588,10 +596,21 @@ function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe
             <div className="msx-dbg">デバッグ(公開の印が偽のあいだだけ・通常のプレイには出ない)</div>
             <button type="button" className="msx-btn sub" onClick={() => { const it = { ...data.meta.items }; MSX_ITEMS.forEach((t) => { it[t.id] = Math.min(999, (it[t.id] || 0) + 3); }); setMeta({ ...data.meta, items: it }); }}>持ちこみの物を3つずつ足す</button>
             {s && <button type="button" className="msx-btn sub" onClick={onWipe}>途中の育成を消す</button>}
+            <MsxDbgOvmToggle/>
           </div>
         )}
       </div>
     </>
+  );
+}
+
+// デバッグ: 999 を超えた分の効き 0.5倍(β3 の試し)を、次に始める育成から入れる/切る
+function MsxDbgOvmToggle() {
+  const [on, setOn] = useState(msxDbgOvmRead);
+  return (
+    <button type="button" className="msx-btn sub" data-msx-dbg-overmul={on ? 'on' : 'off'} onClick={() => { msxDbgOvmWrite(!on); setOn(!on); }}>
+      {on ? '✅' : '⬜'} 999超えの効き ×{MSX_DBG_OVM}(β3の試し・次の育成から・ランキングへ送らない)
+    </button>
   );
 }
 

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ab1f189c59f7b598
+// source-sha256: e6d2d5c4ed672146
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -213395,6 +213395,20 @@ function MsxSay({
     className: "bub"
   }, text));
 }
+const MSX_DBG_OVM_KEY = 'mh_monsuc_dbg_overmul_v1';
+const MSX_DBG_OVM = 0.5;
+const msxDbgOvmRead = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_OVM_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgOvmWrite = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_OVM_KEY, '1');else localStorage.removeItem(MSX_DBG_OVM_KEY);
+  } catch (_) {}
+};
 function MonheroSuccessScreen({
   onClose,
   callNameOf,
@@ -213567,7 +213581,10 @@ function MonheroSuccessScreen({
       ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? {
         startSt: fromMon.st
       } : {}),
-      wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : []
+      wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [],
+      ...(debug && msxDbgOvmRead() ? {
+        overMul: MSX_DBG_OVM
+      } : {})
     });
     const r = {
       v: 1,
@@ -214034,7 +214051,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgOvmToggle, null))));
+}
+function MsxDbgOvmToggle() {
+  const [on, setOn] = useState(msxDbgOvmRead);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-overmul": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgOvmWrite(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " 999超えの効き ×", MSX_DBG_OVM, "(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxPlay({
   run,
@@ -229945,6 +229974,7 @@ const monsucRankRowOf = ({
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
+  if (run.ovm !== undefined) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => {
