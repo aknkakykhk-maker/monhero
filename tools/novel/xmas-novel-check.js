@@ -58,9 +58,9 @@ const walk = (cur0, depth, log) => {
       paths += 1;
       if (st.ending) {
         const e = st.ending.id; reached.set(e, (reached.get(e) || 0) + 1);
-        // パネル: バッドエンドの終わりは12人みんな暗い / 真グッド・ノーマルグッドは、きゅうこの「死んだと見せかけ」が外れている
+        // パネル: 全滅のバッドエンド(END-B)の終わりは12人みんな暗い(END-B2 は全滅しないバッド・r1126-115 追記32) / 真グッド・ノーマルグッドは、きゅうこの「死んだと見せかけ」が外れている
         const pn = st.cur.panel || {};
-        if (st.ending.kind === 'bad' && S.src.includes('SCRIPT') && Object.keys(pn).filter((k) => pn[k] === 'dead' || pn[k] === 'santa').length !== 12) fail(`${e}: 終わりのパネルが12人みんな暗くなっていない ${JSON.stringify(pn)}`);
+        if (st.ending.kind === 'bad' && e === 'END-B' && S.src.includes('SCRIPT') && Object.keys(pn).filter((k) => pn[k] === 'dead' || pn[k] === 'santa').length !== 12) fail(`${e}: 終わりのパネルが12人みんな暗くなっていない ${JSON.stringify(pn)}`);
         if ((e === 'END-G' || e === 'END-N') && pn.kyuko) fail(`${e}: きゅうこのパネルが戻っていない(${pn.kyuko})`);
         // あつルートなどの「選び直す」(次: 問いの行)は、選び直したあとも先へ進めるか、1回だけ見る
         if (st.scene.next && !S.scenes.some((x) => x.id === st.scene.next) && depth < 3) walk(E.xmasNovelJump(S, st.cur, st.scene.next), depth + 1, [...log, `${e}→${st.scene.next}`]);
