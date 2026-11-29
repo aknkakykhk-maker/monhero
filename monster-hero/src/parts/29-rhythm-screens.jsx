@@ -740,8 +740,9 @@ const rhythmTitleFitEm=text=>{
   }
   return Math.max(1,em*1.1);
 };
+// minPx は数(px)か、CSS の値の文字(曲の一覧の行は狭い列で下限を下げる 'var(--rhythm-row-title-min, 12px)'・2026-11-29)
 const rhythmTitleFitSize=(text,maxPx,minPx,reservePx=0)=>
-  `clamp(${minPx}px, calc((100cqw - ${reservePx}px) / ${rhythmTitleFitEm(text).toFixed(2)}), ${maxPx}px)`;
+  `clamp(${typeof minPx==='number'?`${minPx}px`:minPx}, calc((100cqw - ${reservePx}px) / ${rhythmTitleFitEm(text).toFixed(2)}), ${maxPx}px)`;
 // 曲名の描き方(2026-11-19 あっくん指摘「曲名が変な所で折れてる」)。
 // 題名と副題(版)を別のかたまり(inline-block)で描き、折れるのは境目だけにする。
 // かたまりのまま1行に入らない曲名は、呼ぶ側が字を縮める(rhythmTitleFitSize)か2行に折るが、
@@ -1462,11 +1463,12 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 {/* 曲名は幅に合わせて15px〜12pxで1行に収める。12pxでも入らない曲名だけ2行へ折り返す。
                     高さは15pxの2行ぶん(36px)で固定し、1行の曲は上下のまん中に置く(曲名の長さで行の高さを変えない)。
                     ★折り返しと高さはインラインで持つ(CSSが届かなくても行の高さがそろうように) */}
+                {/* 列が180px以下(小さい横で121px)は、字の大きさの下限を12pxから10pxへ下げる(短い曲名は今までどおり15pxまで)。12pxの2行では長い曲名が「SIX ÉTERNEL 一愛はひとつじゃ…」と切れていた(2026-11-29 API総点検 AT-2611E-008) */}
                 <span {...(main?{'data-rhythm-song-row-title':''}:{})} className="flex items-center overflow-hidden"
                   style={{display:'flex',alignItems:'center',overflow:'hidden',height:'36px'}}>
-                  <b className="line-clamp-2 block font-black text-white"
+                  <b className="line-clamp-2 block font-black text-white [@container(max-width:180px)]:[--rhythm-row-title-min:10px]"
                     style={{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',
-                      lineHeight:1.2,fontSize:rhythmTitleFitSize(rhythmSongFullName(entry),15,12)}}><RhythmSongName song={entry} clip/></b>
+                      lineHeight:1.2,fontSize:rhythmTitleFitSize(rhythmSongFullName(entry),15,'var(--rhythm-row-title-min, 12px)')}}><RhythmSongName song={entry} clip/></b>
                 </span>
                 <span className={`flex items-center gap-1${spot('achievement')}`}>
                   {/* 楽曲Lv.(いま選んでいる難易度のLv.)。札の色は、その難易度のボタンと同じ色にする
@@ -1685,7 +1687,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               {item.id==='HELL'
                 ?<b data-rhythm-hell-level className={`block text-[21px] tabular-nums landscape:text-[19px]${open?' text-rose-300 [text-shadow:0_0_8px_rgba(244,63,94,.65)]':''}`}>{song.difficulties[item.id].level}</b>
                 :<b className="block text-[18px] tabular-nums">{song.difficulties[item.id].level}</b>}
-              <span className="block text-[8px] tracking-wide">{item.id}</span>
+              {/* 札が40px未満(小さい横で6つ並ぶと34px)は名前の字間を詰め、7pxにして札からはみ出さないようにする(2026-11-29 API総点検 AT-2611E-007) */}
+              <span className="block text-[8px] tracking-wide [@container(max-width:40px)]:text-[7px] [@container(max-width:40px)]:tracking-normal">{item.id}</span>
               {/* 自己ベストは**難易度ごと**に出す。全国ランキングは難易度をまたいだ
                   合算なので、そちらとは別のものだと分かるように、ここへ並べて置く */}
               {/* ボタンが細い端末でも「1,000,000」が切れないよう、幅に合わせて8px〜6pxで収める(2026-09-26) */}
@@ -1693,12 +1696,21 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 const text=open?(record&&record.played?record.bestScore.toLocaleString():'—'):`${need}で解放`;
                 // 鍵の文字は、下限の6pxでも1行に入らない細い端末(320幅の HELL「MASTERで解放」)では「…」にせず「MASTERで／解放」の2行に折る(2026-10-26)
                 if(!open)return <span data-rhythm-difficulty-best={item.id} className="block text-[10px] leading-none opacity-80"><span aria-hidden="true">🔒</span><span className="sr-only">{need}で解放</span></span>;
-                return <span data-rhythm-difficulty-best={item.id} className="block max-w-full truncate text-[8px] font-black tabular-nums opacity-80"
+                // 選んでいる難易度の自己ベストは、上の HIGH SCORE の箱に大きく出ているので札には書かない(2026-11-29 API総点検 AT-2611E-022:
+                //   同じ数字が一覧の行・HIGH SCORE の箱・札の3か所に出ていた)。札の高さがそろうよう、場所は空けたまま「選択中」を出す。
+                // 札が40px未満(小さい横)は、ほかの難易度の自己ベストも出さない。6pxまで縮めても読めなかった(AT-2611E-007)。選ぶと上の箱に出る
+                if(on)return <span data-rhythm-difficulty-best={item.id} data-rhythm-difficulty-best-on className="block text-[8px] font-black leading-none opacity-80 [@container(max-width:40px)]:hidden">選択中</span>;
+                return <span data-rhythm-difficulty-best={item.id} className="block max-w-full truncate text-[8px] font-black tabular-nums opacity-80 [@container(max-width:40px)]:hidden"
                   style={{fontSize:rhythmTitleFitSize(text,8,6,2)}}>{text}</span>;})()}
             </button>;
           })}
           </div>
-          {lockHint&&<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 truncate text-[10px] font-black leading-tight text-slate-400">{lockHint}</p>}
+          {/* 条件が2つあるときは「／」の区切りで2行目へ送れるようにする。1行の truncate では小さい横で「MASTERクリアでHELL」が「MA…」と切れ、
+              HELL の開け方が分からなかった(2026-11-29 API総点検 AT-2611E-008)。区切りの中は折らない。
+              横で助手の一言を出しているときは、2行にすると欄があふれて一言が押し出されるので、前のとおり1行(押さえると全文) */}
+          {lockHint&&(viewWide&&noteShown
+            ?<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 truncate text-[10px] font-black leading-tight text-slate-400">{lockHint}</p>
+            :<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 text-[10px] font-black leading-tight text-slate-400">{lockHint.split(' ／ ').map((part,i)=><React.Fragment key={i}>{i>0?' ／ ':''}<span className="inline-block max-w-full truncate align-bottom">{part}</span></React.Fragment>)}</p>)}
           </div>
           {/* 横向き(🔄横も)は、詳しい欄が中で送れる作り。決定の段は欄の下に貼り付けて、送らなくても見えるようにする
               (iPhone の🔄横は画面が低く、マルチの曲えらびで「この曲で決定」が欄の下へ隠れていた・2026-11-08 社長「下が切れてる」)。
@@ -1853,9 +1865,17 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 className={`min-h-[44px] min-w-0 flex-1 rounded-lg border-2 px-0.5 text-center leading-none ${on?'border-amber-300 bg-amber-900/70 text-white':'border-slate-500 bg-slate-900/80 text-slate-100'}`}>
                 <b className="block text-sm font-black">{lv}</b><small className="mt-0.5 block text-[9px] font-black">{item.id}</small></button>;})}
           </div>
-          <button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
+          {/* MV のある曲は「通常鑑賞」と「MV鑑賞」の2つに分ける(r1126-106 追記4・社長「通常鑑賞とMV鑑賞とわけるかんじ」)。MV の無い曲は今までどおり1つ */}
+          {rhythmSongMv(song)?<div data-rhythm-listen-starts className="mt-2 flex gap-1.5">
+            <button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
+              className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
+              style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 通常鑑賞</button>
+            <button type="button" data-rhythm-listen-start-mv onClick={()=>{setArtZoom(false);onListen(song,pick,{mv:true});}}
+              className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
+              style={{minHeight:'52px',background:'linear-gradient(90deg,#c026d3,#7c3aed)'}}>🎬 MV鑑賞</button>
+          </div>:<button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
             className="mt-2 min-h-[52px] w-full rounded-xl text-sm font-black text-white"
-            style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 この譜面を鑑賞する</button>
+            style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 この譜面を鑑賞する</button>}
           <p style={JA_WRAP_STYLE} className="mt-1 text-center text-[10px] font-bold text-teal-100/80">{jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')}</p>
         </div>;})()}
       <button type="button" data-rhythm-song-art-close onClick={()=>setArtZoom(false)}
@@ -2001,8 +2021,10 @@ const ChangelogVideo=({src,poster})=>{
 // 元の動画は tools/art-sources/song-audio/glass_crown/(HEVC。原曲版 54.8MB・short 23MB)。配るのは H.264 に作り直した版(どの端末でも再生でき、音の大きさはゲームの曲にそろえた)
 // 曲の id ごとに1本(label を書くと曲名の横と作り手の行に出る)。原曲版は 3分31秒・28MB、short ver. は 1分30秒・11MB
 const RHYTHM_SONG_MVS=Object.freeze({
-  glass_crown:Object.freeze({src:'movies/glass-crown-mv.mp4?v=3095ff0e7f7f',by:'メロソさん',w:720,h:720}),
-  glass_crown_short:Object.freeze({src:'movies/glass-crown-mv-short.mp4?v=bcd72c812225',by:'メロソさん',w:720,h:720}),
+  // lead … 曲の音源の頭にある前置き(ms)。MV の時刻 = 曲の時刻 − lead。MV鑑賞(r1126-106 追記4)で絵を曲に合わせるのに使う。
+  //   2026-11-29 に音どうしの相関で測った(原曲・short ver. とも 2067ms。曲の終わり近くでもずれ 0ms)
+  glass_crown:Object.freeze({src:'movies/glass-crown-mv.mp4?v=3095ff0e7f7f',by:'メロソさん',w:720,h:720,lead:2067}),
+  glass_crown_short:Object.freeze({src:'movies/glass-crown-mv-short.mp4?v=bcd72c812225',by:'メロソさん',w:720,h:720,lead:2067}),
 });
 const rhythmSongMv=(song)=>{try{const v=song&&song.songId?RHYTHM_SONG_MVS[song.songId]:null;return v&&typeof v.src==='string'&&Number(v.w)>0&&Number(v.h)>0?v:null;}catch(e){return null;}};
 const RhythmSongMvView=({song,onClose,wide=false})=>{ // wide … 見えている向きが横(🔄横も含む)。横は動画を高さいっぱいにして、曲名・閉じるを右へ

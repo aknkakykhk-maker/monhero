@@ -29,7 +29,8 @@ const xmasEventDateLabel = (iso, withYear = false) => {
   return `${y}${d.getUTCMonth() + 1}/${d.getUTCDate()}(${XMAS_EVENT_WEEK[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 };
 // 終わりは 4:00 ちょうどなので、画面には1分前の 3:59 と出す(ポスター・告知と同じ)
-const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())}`;
+// 終わりの「3:59」が夜か朝か紛らわしかった(総点検 AT-2611E-418)。午前0〜9時台は「午前」を付ける
+const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}`;
 
 // ボーナスのアイコン(10-core.jsx の _icon に無い形だけ、ここで描く)
 const XMAS_EVENT_ICON_PATHS = {
@@ -228,20 +229,20 @@ const XmasStoryRecord = ({ save }) => {
         <span className="h-px flex-1 bg-gradient-to-r from-[#a3161f] to-transparent" aria-hidden="true" />
       </div>
       {!r.started ? (
-        <p data-xmas-story-record-empty className="mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#a59c87]" style={JA_LABEL_STYLE}>{jaWrap('まだ一頁も開かれていない。この記録の最初の読み手は、あなたです。')}</p>
+        <p data-xmas-story-record-empty className="mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#cfc5ae]" style={JA_LABEL_STYLE}>{jaWrap('まだ一頁も開かれていない。この記録の最初の読み手は、あなたです。')}</p>
       ) : (
         <div className="space-y-2">
           <div data-xmas-story-record-last>
-            <div className="text-[10px] font-bold tracking-[0.15em] text-[#8b8378]">最後に読んだ所</div>
+            <div className="text-[11px] font-bold tracking-[0.15em] text-[#b9af9b]">最後に読んだ所</div>
             {r.last ? (
               <div className="mh-xmas-mincho mt-0.5 text-[13px] font-black leading-snug" style={JA_LABEL_STYLE}>{jaWrap(r.last.chapter || '事件簿の外側')}{r.last.place ? <span className="ml-1.5 text-[11px] font-bold text-[#a59c87]">{r.last.place}</span> : null}</div>
             ) : (
               <div className="mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]">続きの頁はありません(結末まで読みました)</div>
             )}
-            {r.lastEndAt && typeof xmasNovelDateText === 'function' ? <div className="mt-0.5 text-[10px] font-bold text-[#8b8378]">最後に結末を見た日 {xmasNovelDateText(r.lastEndAt)}</div> : null}
+            {r.lastEndAt && typeof xmasNovelDateText === 'function' ? <div className="mt-0.5 text-[11px] font-bold text-[#b9af9b]">最後に結末を見た日 {xmasNovelDateText(r.lastEndAt)}</div> : null}
           </div>
           <div data-xmas-story-record-chapters>
-            <div className="mb-1 text-[10px] font-bold tracking-[0.15em] text-[#8b8378]">読んだ章</div>
+            <div className="mb-1 text-[11px] font-bold tracking-[0.15em] text-[#b9af9b]">読んだ章</div>
             <div className="grid grid-cols-10 gap-1">
               {r.pips.map((p) => <span key={p.label} className="mh-xmas-pip mh-xmas-mincho" data-on={p.on ? '' : undefined}>{p.label}</span>)}
             </div>
@@ -294,7 +295,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
         <section data-xmas-novel-entry>
           <div className="mh-xmas-case-tab mh-xmas-mincho" aria-hidden="true">事件記録　No.13</div>
           <button type="button" data-xmas-novel-open disabled={!novelOpen} onClick={() => { if (novelOpen) openXmasNovel({ force: allOpen }); }}
-            aria-label="事件簿を開く" className="mh-xmas-case pb-3 pt-[84px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100">
+            aria-label="事件簿を開く" className="mh-xmas-case pb-3 pt-[84px] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[20px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100">
             <span className="mh-xmas-case-bg" style={{ backgroundImage: `url(${XMAS_STORY_CASE_BG})` }} aria-hidden="true" />
             <span className="mh-xmas-case-glow" aria-hidden="true" />
             <span className="mh-xmas-case-file block">
@@ -319,7 +320,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
           <div className="relative" style={{ background: 'radial-gradient(70% 90% at 50% 100%, rgba(155,28,40,.35), transparent 70%), linear-gradient(180deg, transparent, rgba(30,44,80,.35))' }}>
             <img src={XMAS_STORY_SHADOWS_IMG} alt="登場人物の影" loading="lazy" className="block h-auto w-full" style={{ filter: 'drop-shadow(0 0 1px rgba(226,217,196,.35))' }} />
           </div>
-          <p className="px-3 pb-2 pt-1 text-[10px] font-bold text-[#8b8378]" style={JA_LABEL_STYLE}>{jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます')}</p>
+          <p className="px-3 pb-2 pt-1 text-[12px] font-bold text-[#cfc5ae]" style={JA_LABEL_STYLE}>{jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます')}</p>
         </section>
       )}
       {!preMain && novelSave && <XmasStoryRecord save={novelSave} />}
@@ -405,7 +406,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
 const XmasBonusTab = () => (
   <div data-xmas-bonus className="space-y-2">
     <XmasSectionTitle>期間中のボーナス</XmasSectionTitle>
-    <p className="px-0.5 text-[10px] font-bold leading-relaxed text-slate-300" style={JA_LABEL_STYLE}>{jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')}</p>
+    <p className="px-0.5 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')}</p>
     {XMAS_EVENT_BONUSES.map((b) => (
       <div key={b.id} data-xmas-bonus-item={b.id} className={`flex items-center gap-3 rounded-2xl border-2 p-3 shadow-lg shadow-black/30 ${b.tone}`}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-200/40 bg-black/35">{b.icon()}</span>
@@ -414,7 +415,7 @@ const XmasBonusTab = () => (
             <span className="text-[13px] font-black text-white" style={JA_LABEL_STYLE}>{jaWrap(b.title)}</span>
             {b.big && <b className="mh-xmas-title shrink-0 text-[20px] font-black">{b.big}</b>}
           </div>
-          <p className="mt-0.5 text-[11px] font-bold leading-snug" style={JA_LABEL_STYLE}>{jaWrap(b.body)}</p>
+          <p className="mt-0.5 text-[12px] font-bold leading-snug" style={JA_LABEL_STYLE}>{jaWrap(b.body)}</p>
         </div>
       </div>
     ))}
@@ -485,7 +486,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
           </div>
         ) : <img src={XMAS_EVENT_POSTER_IMG} alt="クリスマスイベント 聖夜の名探偵" className="block h-auto w-auto max-w-full max-h-[13vh]" />}
       </div>
-      <div data-xmas-event-period className="mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[10px] font-black text-amber-50">
+      <div data-xmas-event-period className="mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[11px] font-black text-amber-50">
         開催期間 {xmasEventPeriodText()}
       </div>
       <ScreenTabs items={XMAS_EVENT_TABS} value={tab} onChange={(id) => onTab && onTab(id)} />

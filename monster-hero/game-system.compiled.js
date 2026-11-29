@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1daa8eaa8995b841
+// source-sha256: 0bbdb65845db38f8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24471,7 +24471,7 @@ const AssistantBubble = ({
   }), React.createElement("div", {
     role: "menu",
     "data-bubble-menu": true,
-    className: "absolute left-[56px] top-full mt-1 flex flex-col gap-1 rounded-2xl border-2 p-1.5 shadow-xl",
+    className: "absolute left-[56px] top-full mt-1 flex flex-col gap-1 [@media(orientation:landscape)_and_(max-height:520px)]:flex-row rounded-2xl border-2 p-1.5 shadow-xl",
     style: {
       zIndex: 61,
       borderColor: color,
@@ -39092,7 +39092,7 @@ const RhythmOrientationButton = ({
       if (how === 'device') return;
       if (how === 'already') return;
       if (how === 'forced') {
-        setNote(`代わりに絵のほうを${wanted}向きにしました。本体を${wanted}向きに持ち替えてください`);
+        setNote(`本体の向きが変わらなかったので、画面の表示を${wanted}向きに回しました。本体を${wanted}向きに持ち替えてください`);
         return;
       }
       setNote(`画面を${wanted}にできませんでした。お手数ですが本体を${wanted}向きにしてお使いください。\n${screenOrientationStateLine()}`);
@@ -39125,9 +39125,10 @@ const RhythmOrientationButton = ({
     onClick: () => setNote(''),
     style: {
       whiteSpace: 'pre-line',
-      top: 'calc(var(--mh-sa-top, 0px) + 4px)',
-      left: 'calc(var(--mh-sa-left, 0px) + 8px)',
-      right: 'calc(var(--mh-sa-right, 0px) + 8px)'
+      top: '50%',
+      transform: 'translateY(-50%)',
+      left: 'calc(var(--mh-sa-left, 0px) + 16px)',
+      right: 'calc(var(--mh-sa-right, 0px) + 16px)'
     },
     className: "fixed z-[90000] mx-auto max-w-lg rounded-xl border border-amber-300/60 bg-slate-950/95 px-3 py-1.5 text-[10px] font-bold leading-snug text-amber-100 shadow-lg"
   }, note, React.createElement("span", {
@@ -40527,7 +40528,7 @@ const rhythmTitleFitEm = text => {
   }
   return Math.max(1, em * 1.1);
 };
-const rhythmTitleFitSize = (text, maxPx, minPx, reservePx = 0) => `clamp(${minPx}px, calc((100cqw - ${reservePx}px) / ${rhythmTitleFitEm(text).toFixed(2)}), ${maxPx}px)`;
+const rhythmTitleFitSize = (text, maxPx, minPx, reservePx = 0) => `clamp(${typeof minPx === 'number' ? `${minPx}px` : minPx}, calc((100cqw - ${reservePx}px) / ${rhythmTitleFitEm(text).toFixed(2)}), ${maxPx}px)`;
 const RhythmSongName = ({
   song,
   clip = false
@@ -41561,14 +41562,14 @@ const RhythmSongSelect = ({
         height: '36px'
       }
     }), React.createElement("b", {
-      className: "line-clamp-2 block font-black text-white",
+      className: "line-clamp-2 block font-black text-white [@container(max-width:180px)]:[--rhythm-row-title-min:10px]",
       style: {
         display: '-webkit-box',
         WebkitLineClamp: 2,
         WebkitBoxOrient: 'vertical',
         overflow: 'hidden',
         lineHeight: 1.2,
-        fontSize: rhythmTitleFitSize(rhythmSongFullName(entry), 15, 12)
+        fontSize: rhythmTitleFitSize(rhythmSongFullName(entry), 15, 'var(--rhythm-row-title-min, 12px)')
       }
     }, React.createElement(RhythmSongName, {
       song: entry,
@@ -41898,7 +41899,7 @@ const RhythmSongSelect = ({
     }, song.difficulties[item.id].level) : React.createElement("b", {
       className: "block text-[18px] tabular-nums"
     }, song.difficulties[item.id].level), React.createElement("span", {
-      className: "block text-[8px] tracking-wide"
+      className: "block text-[8px] tracking-wide [@container(max-width:40px)]:text-[7px] [@container(max-width:40px)]:tracking-normal"
     }, item.id), (() => {
       const record = open ? rhythmBestRecord(bestRecords, song.songId, item.id) : null;
       const text = open ? record && record.played ? record.bestScore.toLocaleString() : '—' : `${need}で解放`;
@@ -41910,19 +41911,32 @@ const RhythmSongSelect = ({
       }, "🔒"), React.createElement("span", {
         className: "sr-only"
       }, need, "で解放"));
+      if (on) return React.createElement("span", {
+        "data-rhythm-difficulty-best": item.id,
+        "data-rhythm-difficulty-best-on": true,
+        className: "block text-[8px] font-black leading-none opacity-80 [@container(max-width:40px)]:hidden"
+      }, "選択中");
       return React.createElement("span", {
         "data-rhythm-difficulty-best": item.id,
-        className: "block max-w-full truncate text-[8px] font-black tabular-nums opacity-80",
+        className: "block max-w-full truncate text-[8px] font-black tabular-nums opacity-80 [@container(max-width:40px)]:hidden",
         style: {
           fontSize: rhythmTitleFitSize(text, 8, 6, 2)
         }
       }, text);
     })());
-  })), lockHint && React.createElement("p", {
+  })), lockHint && (viewWide && noteShown ? React.createElement("p", {
     "data-rhythm-difficulty-lock-hint": true,
     title: lockHint,
     className: "mt-1 truncate text-[10px] font-black leading-tight text-slate-400"
-  }, lockHint)), notice && noticeOpen && noteFit < 2 && React.createElement("div", {
+  }, lockHint) : React.createElement("p", {
+    "data-rhythm-difficulty-lock-hint": true,
+    title: lockHint,
+    className: "mt-1 text-[10px] font-black leading-tight text-slate-400"
+  }, lockHint.split(' ／ ').map((part, i) => React.createElement(React.Fragment, {
+    key: i
+  }, i > 0 ? ' ／ ' : '', React.createElement("span", {
+    className: "inline-block max-w-full truncate align-bottom"
+  }, part)))))), notice && noticeOpen && noteFit < 2 && React.createElement("div", {
     "data-rhythm-song-notice-landscape": true,
     className: "hidden min-w-0 self-end landscape:block",
     style: {
@@ -42223,7 +42237,36 @@ const RhythmSongSelect = ({
         }, lv), React.createElement("small", {
           className: "mt-0.5 block text-[9px] font-black"
         }, item.id));
-      })), React.createElement("button", {
+      })), rhythmSongMv(song) ? React.createElement("div", {
+        "data-rhythm-listen-starts": true,
+        className: "mt-2 flex gap-1.5"
+      }, React.createElement("button", {
+        type: "button",
+        "data-rhythm-listen-start": true,
+        onClick: () => {
+          setArtZoom(false);
+          onListen(song, pick);
+        },
+        className: "min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white",
+        style: {
+          minHeight: '52px',
+          background: 'linear-gradient(90deg,#14b8a6,#0ea5e9)'
+        }
+      }, "🎧 通常鑑賞"), React.createElement("button", {
+        type: "button",
+        "data-rhythm-listen-start-mv": true,
+        onClick: () => {
+          setArtZoom(false);
+          onListen(song, pick, {
+            mv: true
+          });
+        },
+        className: "min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white",
+        style: {
+          minHeight: '52px',
+          background: 'linear-gradient(90deg,#c026d3,#7c3aed)'
+        }
+      }, "🎬 MV鑑賞")) : React.createElement("button", {
         type: "button",
         "data-rhythm-listen-start": true,
         onClick: () => {
@@ -42544,13 +42587,15 @@ const RHYTHM_SONG_MVS = Object.freeze({
     src: 'movies/glass-crown-mv.mp4?v=3095ff0e7f7f',
     by: 'メロソさん',
     w: 720,
-    h: 720
+    h: 720,
+    lead: 2067
   }),
   glass_crown_short: Object.freeze({
     src: 'movies/glass-crown-mv-short.mp4?v=bcd72c812225',
     by: 'メロソさん',
     w: 720,
-    h: 720
+    h: 720,
+    lead: 2067
   })
 });
 const rhythmSongMv = song => {
@@ -44611,6 +44656,7 @@ const rhythmTouchDiagOf = ({
   notes,
   inputTimes,
   inputLog,
+  releaseLog,
   assist,
   mirror,
   cleared,
@@ -44636,6 +44682,8 @@ const rhythmTouchDiagOf = ({
       misses: miss.misses,
       noInputMisses: miss.noInput,
       tapMiss: rhythmTapMissBreakdown(notes, inputLog),
+      tapMissAlt: rhythmTapMissAltBreakdown(notes, inputLog),
+      tapRel: rhythmTapReleaseBreakdown(notes, inputLog, releaseLog),
       outside: perfTouch?.outside || 0,
       ignored: perfTouch?.ignored || 0,
       gestures: perfTouch?.gestures || 0,
@@ -45434,7 +45482,8 @@ const rhythmListenFlagWrite = (key, on) => {
 const RhythmListenSongTitle = ({
   song,
   difficulty,
-  isLandscape
+  isLandscape,
+  mv = null
 }) => {
   const ref = React.useRef(null);
   const text = `♪ ${rhythmSongFullName(song)}`;
@@ -45463,12 +45512,114 @@ const RhythmListenSongTitle = ({
   }, text), !isLandscape && React.createElement("span", {
     "data-rhythm-listen-badge": true,
     className: "max-w-full truncate rounded-full border border-teal-700 bg-slate-900/85 px-2 py-0.5 text-[10px] font-black leading-tight text-teal-200"
-  }, "🎧 鑑賞中・", difficulty && difficulty.id));
+  }, mv ? '🎬 MV鑑賞中' : '🎧 鑑賞中', "・", difficulty && difficulty.id), mv && React.createElement("span", {
+    "data-rhythm-listen-mv-credit": true,
+    className: "max-w-full truncate text-[10px] font-black leading-tight text-fuchsia-100",
+    style: {
+      textShadow: '0 1px 4px rgba(2,6,23,.92)'
+    }
+  }, "MV:", mv.by));
+};
+const RhythmListenMvBack = ({
+  runRef,
+  mv
+}) => {
+  const ref = useRef(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const lead = (Number(mv && mv.lead) || 0) / 1000;
+    const id = setInterval(() => {
+      const v = ref.current,
+        run = runRef.current,
+        a = run && run.audio;
+      if (!v || !a) return;
+      if (v.seeking) return;
+      const playing = !run.finished && !run.paused && !(typeof a.paused === 'function' && a.paused()) && !(typeof a.ended === 'function' && a.ended());
+      const target = (Number(a.songTimeMs && a.songTimeMs()) || 0) / 1000 - lead;
+      const dur = Number(v.duration);
+      if (target < 0) {
+        if (!v.paused) v.pause();
+        if (v.currentTime > 0.05) v.currentTime = 0;
+        return;
+      }
+      if (Number.isFinite(dur) && target >= dur - 0.05) {
+        if (!v.paused) v.pause();
+        return;
+      }
+      if (!playing) {
+        if (!v.paused) v.pause();
+        if (Math.abs(v.currentTime - target) > 0.1) v.currentTime = target;
+        return;
+      }
+      const diff = v.currentTime - target;
+      if (Math.abs(diff) > 0.15) {
+        v.currentTime = target;
+        v.playbackRate = 1;
+      } else v.playbackRate = Math.abs(diff) > 0.02 ? diff > 0 ? 0.95 : 1.05 : 1;
+      if (v.paused) {
+        try {
+          const p = v.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+      }
+    }, 100);
+    return () => {
+      clearInterval(id);
+      const v = ref.current;
+      if (v) {
+        try {
+          v.pause();
+        } catch (e) {}
+      }
+    };
+  }, [runRef, mv]);
+  if (!mv) return null;
+  return React.createElement("div", {
+    "data-rhythm-listen-mv": true,
+    "data-failed": failed ? '1' : undefined,
+    "aria-hidden": "true",
+    className: "pointer-events-none absolute inset-0 overflow-hidden",
+    style: {
+      zIndex: -1,
+      background: '#000'
+    }
+  }, !failed && React.createElement("video", {
+    ref: ref,
+    src: mv.src,
+    muted: true,
+    playsInline: true,
+    preload: "auto",
+    disablePictureInPicture: true,
+    onError: () => setFailed(true),
+    style: {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      objectFit: 'contain'
+    }
+  }), React.createElement("style", null, 'main[data-rhythm-listen-mv-on],main[data-rhythm-listen-mv-on] [data-rhythm-play-area]{background:none!important}main[data-rhythm-listen-mv-on] [data-rhythm-play-area]::before{opacity:.5}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.08}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.3}'), React.createElement("div", {
+    className: "absolute inset-0",
+    style: {
+      background: 'rgba(2,6,23,.12)'
+    }
+  }), React.createElement("p", {
+    "data-rhythm-listen-mv-by": true,
+    className: "absolute whitespace-nowrap text-[9px] font-black text-white/70",
+    style: {
+      right: 'calc(var(--mh-sa-right,0px) + 6px)',
+      bottom: 'calc(var(--mh-sa-bottom,0px) + 4px)',
+      textShadow: '0 1px 3px #000'
+    }
+  }, "MV:", mv.by), failed && React.createElement("p", {
+    className: "absolute inset-x-0 top-1/2 px-4 text-center text-[11px] font-bold text-slate-300"
+  }, "MVを読み込めませんでした"));
 };
 const RhythmListenBar = ({
   runRef,
   song,
   difficulty,
+  mv = null,
   onSeek,
   onPause,
   onClose,
@@ -45530,13 +45681,13 @@ const RhythmListenBar = ({
     "data-rhythm-listen-top": true,
     className: "pointer-events-auto absolute z-[35] flex items-center gap-1.5",
     style: {
-      top: 'calc(var(--mh-safe-top,0px) + 8px)',
-      right: 'calc(var(--mh-safe-right,0px) + 10px)'
+      top: 'calc(var(--mh-sa-top,0px) + 8px)',
+      right: 'calc(var(--mh-sa-right,0px) + 10px)'
     }
   }, isLandscape && React.createElement("span", {
     "data-rhythm-listen-badge": true,
     className: "max-w-[220px] truncate rounded-full border border-teal-700 bg-slate-900/85 px-2.5 py-1 text-[11px] font-black text-teal-200"
-  }, "🎧 鑑賞中・", difficulty && difficulty.id), React.createElement("button", {
+  }, mv ? '🎬 MV鑑賞中' : '🎧 鑑賞中', "・", difficulty && difficulty.id), React.createElement("button", {
     type: "button",
     "data-rhythm-listen-close": true,
     onClick: onClose,
@@ -45547,8 +45698,8 @@ const RhythmListenBar = ({
     "data-layout": "side",
     className: "pointer-events-auto absolute z-[35] flex w-[96px] flex-col items-stretch gap-1.5 rounded-2xl border border-slate-600 bg-slate-900/90 p-1.5",
     style: {
-      right: 'calc(var(--mh-safe-right,0px) + 8px)',
-      top: 'calc(var(--mh-safe-top,0px) + 62px)'
+      right: 'calc(var(--mh-sa-right,0px) + 8px)',
+      top: 'calc(var(--mh-sa-top,0px) + 62px)'
     }
   }, React.createElement("span", {
     "data-rhythm-listen-time": true,
@@ -45595,7 +45746,7 @@ const RhythmListenBar = ({
     style: {
       left: '10px',
       right: '10px',
-      bottom: 'calc(var(--mh-safe-bottom,0px) + 8px)'
+      bottom: 'calc(var(--mh-sa-bottom,0px) + 8px)'
     }
   }, React.createElement("div", {
     className: "flex items-center gap-2 text-[10px] font-black tabular-nums text-slate-200"
@@ -45956,6 +46107,7 @@ const RhythmTapTest = ({
   const lineAdjustRef = useRef(lineAdjust);
   lineAdjustRef.current = lineAdjust;
   const listenMode = !!(lineAdjust && lineAdjust.listen);
+  const listenMv = listenMode && lineAdjust.mv && typeof rhythmSongMv === 'function' ? rhythmSongMv(song) : null;
   const previewHands = !!(lineAdjust && (lineAdjust.preview || lineAdjust.listen));
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
   const [effectCap, setEffectCap] = useState(() => rhythmAutoEffectMemory.level);
@@ -46508,7 +46660,7 @@ const RhythmTapTest = ({
   const lifeBoxRef = useRef(null),
     lifeDamageRef = useRef(null);
   const stageBaseLevel = rhythmStageLevel(settings);
-  const stageLevel = rhythmFxStageLevel(settings, stageBaseLevel);
+  const stageLevel = listenMv ? 'SIMPLE' : rhythmFxStageLevel(settings, stageBaseLevel);
   const stageArtRef = useRef(null),
     stagePulseRef = useRef(null);
   const stageGlWanted = useState(() => stageLevel !== 'SIMPLE' && (rhythmStageGlActive(webglWanted) || stageLevel === 'LIVE' && rhythmStageGlPreference() !== 'css' && rhythmWebglGpuUsable()))[0];
@@ -47990,6 +48142,7 @@ const RhythmTapTest = ({
       notes: run.notes,
       inputTimes: run.inputTimes,
       inputLog: run.inputLog,
+      releaseLog: run.releaseLog,
       assist: assistOn,
       mirror: mirrorOn,
       cleared: !failed,
@@ -49583,7 +49736,7 @@ const RhythmTapTest = ({
     }) => {
       if (Array.isArray(run.inputTimes) && !input?.rejudge) {
         const log = run.inputLog || (run.inputLog = []);
-        if (log.length < 20000) log.push([now, Number(input.subLaneCoordinate), target ? Number(target.index) : -1]);
+        if (log.length < 20000) log.push([now, Number(input.subLaneCoordinate), target ? Number(target.index) : -1, rhythmInputRawExtraFor(ageMs)]);
       }
       run.inputFeedbackState.set(input.inputKey, {
         subLane: Math.max(0, Math.min(RHYTHM_SUB_LANE_COUNT - 1, Math.floor(input.subLaneCoordinate))),
@@ -49738,6 +49891,11 @@ const RhythmTapTest = ({
     if (!run || run.finished || run.paused) return;
     const now = run.audio.songTimeMs();
     inputs.forEach(input => {
+      if (Array.isArray(run.inputTimes) && !RHYTHM_TOUCH_SPAN_RUNTIME.isSyntheticTapKey(input.inputKey)) {
+        const st = run.inputFeedbackState?.get(input.inputKey),
+          rl = run.releaseLog || (run.releaseLog = []);
+        if (st && rl.length < 20000) rl.push([now, Number(st.subLaneCoordinate)]);
+      }
       run.inputFeedbackState?.delete(input.inputKey);
       run.standbyPointers.delete(input.inputKey);
       const noteIndex = run.activePointers.get(input.inputKey);
@@ -51028,9 +51186,16 @@ const RhythmTapTest = ({
     "data-rhythm-counting": countdownStep !== null ? '1' : undefined,
     "data-rhythm-effect": settings.effectAmount
   }, rhythmFxAttrs(settings), {
-    style: {
+    "data-rhythm-listen-mv-on": listenMv ? '1' : undefined,
+    style: listenMv ? {
+      touchAction: 'none',
+      isolation: 'isolate'
+    } : {
       touchAction: 'none'
     }
+  }), listenMv && React.createElement(RhythmListenMvBack, {
+    runRef: runRef,
+    mv: listenMv
   }), songIntro && (() => {
     const introTitle = rhythmSongFullName(song),
       introTitleFont = (() => {
@@ -51200,7 +51365,12 @@ const RhythmTapTest = ({
     }, introHint)));
   })(), React.createElement("header", {
     "data-rhythm-hud": true,
-    className: "pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-1.5"
+    className: "pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-1.5",
+    style: {
+      paddingTop: 'calc(0.375rem + var(--mh-sa-top, 0px))',
+      paddingLeft: 'calc(0.75rem + var(--mh-sa-left, 0px))',
+      paddingRight: 'calc(0.75rem + var(--mh-sa-right, 0px))'
+    }
   }, React.createElement("div", {
     ref: hudLeftRef,
     "data-rhythm-hud-left": true,
@@ -51247,7 +51417,8 @@ const RhythmTapTest = ({
   }), listenLook ? React.createElement(RhythmListenSongTitle, {
     song: song,
     difficulty: difficulty,
-    isLandscape: isLandscape
+    isLandscape: isLandscape,
+    mv: listenMv
   }) : React.createElement("div", {
     "data-rhythm-hud-song": true,
     className: "min-w-0 max-w-[31cqw] text-[10px] font-black text-slate-100 landscape:max-w-none",
@@ -51292,6 +51463,7 @@ const RhythmTapTest = ({
     runRef: runRef,
     song: song,
     difficulty: difficulty,
+    mv: listenMv,
     onSeek: listenSeek,
     onPause: pause,
     onClose: onExit,
@@ -72212,7 +72384,7 @@ const growthFxAssistantFace = (assistantId, expression = 'happy') => {
   const who = growthFxAssistantOf(assistantId);
   if (!who || !who.imageDir || !who.imagePrefix) return null;
   const outfit = typeof assistantWornOutfitName === 'function' ? assistantWornOutfitName(who) : '';
-  return typeof assistantStandArt === 'function' && (outfit && assistantStandArt(who, expression, outfit) || assistantStandArt(who, expression)) || `${who.imageDir}/${who.imagePrefix}_${expression}.PNG`;
+  return typeof assistantStandArt === 'function' && (outfit && assistantStandArt(who, expression, outfit) || assistantStandArt(who, expression)) || (typeof assistantArtFile === 'function' ? assistantArtFile(`${who.imageDir}/${who.imagePrefix}_${expression}.PNG`) : `${who.imageDir}/${who.imagePrefix}_${expression}.PNG`);
 };
 const growthFxAssistantName = assistantId => {
   const who = growthFxAssistantOf(assistantId);
@@ -74134,7 +74306,7 @@ function SettingsScreen({
   }), React.createElement(SettingsMenuLink, {
     icon: "🎨",
     label: "画面テーマ",
-    desc: "画面の見た目(ハロウィン／クラシック)を選ぶ",
+    desc: "画面の見た目(季節の飾り／クラシック)を選ぶ",
     onClick: onOpenScreenTheme,
     "data-open-screen-theme": true
   }), typeof TimeOfDaySettingsPanel === 'function' && React.createElement(TimeOfDaySettingsPanel, null), React.createElement(SettingsMenuLink, {
@@ -74370,6 +74542,12 @@ function ArtPickerModal({
 const ART_PICKER_CSS = `
 .mh-art-picker{display:flex;flex-direction:column;gap:12px}
 .mh-art-picker-side{display:flex;flex-direction:column;gap:10px}
+/* 画面テーマの選択肢(AT-2611E-112・160): 行ごとに3択と4択が混ざっても列がそろうよう4列の格子に置く。名前は言葉の途中で折らない。
+   幅360未満は2列×2段に、横の低い画面(2列に並ぶ)は4列のまま字を小さくする */
+.mh-theme-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mh-theme-chips>button{white-space:nowrap;font-size:clamp(10px,3vw,11px)}
+@media (max-width:359px){.mh-theme-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:520px){.mh-theme-chips{gap:4px}.mh-theme-chips>button{font-size:10px;padding-left:2px;padding-right:2px}}
 .mh-art-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 /* 絵の名前は1行に(320幅で「クリスマ/ス」と折れていた)。狭い画面だけ字を少し小さくする */
 .mh-art-picker-grid button>span.block{white-space:nowrap;font-size:clamp(11px,3.4vw,13px)}
@@ -74438,7 +74616,19 @@ function ScreenThemeModal({
     });
     onClose();
   };
-  const chip = selected => `min-h-[44px] flex-1 rounded-lg border px-1 text-[11px] font-black ${selected ? 'border-amber-300 bg-amber-500/25 text-amber-100' : 'border-white/15 bg-white/5 text-slate-300'}`;
+  const nowMs = Date.now();
+  const xmasOpen = typeof titleArtXmasOpenAt === 'function' && titleArtXmasOpenAt(nowMs);
+  const xmasEnd = (() => {
+    try {
+      const d = new Date(TITLE_ART_XMAS_UNTIL() - 60000 + 9 * 3600000);
+      return `${d.getUTCMonth() + 1}/${d.getUTCDate()}\u00a0${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+    } catch (_) {
+      return '';
+    }
+  })();
+  const autoNote = xmasOpen ? `いまはクリスマスイベントの期間中${xmasEnd ? `(${xmasEnd}まで)` : ''}。タイトル画面とホーム画面はクリスマス、ほかの画面はクラシックです。期間が終わると、どれもクラシックに戻ります。` : 'いまは、どの画面もクラシックです。';
+  ensureArtPickerCss();
+  const chip = selected => `min-h-[44px] min-w-0 rounded-lg border px-1 text-[11px] font-black ${selected ? 'border-amber-300 bg-amber-500/25 text-amber-100' : 'border-white/15 bg-white/5 text-slate-300'}`;
   return React.createElement(ModalSheet, {
     title: "画面テーマ",
     onClose: cancel,
@@ -74458,12 +74648,16 @@ function ScreenThemeModal({
   }, React.createElement("p", {
     className: "text-[12px] font-bold leading-relaxed text-slate-300",
     style: JA_LABEL_STYLE
-  }, jaWrap('画面の種類ごとに見た目を選べます。「おまかせ」は季節に合わせて切り替わります。')), React.createElement("div", {
+  }, jaWrap('画面の種類ごとに見た目を選べます。「おまかせ」は季節に合わせて切り替わります。')), React.createElement("p", {
+    className: "mt-1 text-[11px] font-bold leading-relaxed text-amber-100/90",
+    style: JA_LABEL_STYLE,
+    "data-screen-theme-auto-note": true
+  }, jaWrap(autoNote)), React.createElement("div", {
     className: "mt-2 rounded-xl border border-amber-300/40 bg-amber-500/10 p-2"
   }, React.createElement("b", {
     className: "block text-[12px] font-black text-amber-100"
   }, "まとめて変える"), React.createElement("div", {
-    className: "mt-1.5 flex gap-1.5"
+    className: "mt-1.5 mh-theme-chips"
   }, SCREEN_THEME_CHOICES.map(choice => React.createElement("button", {
     key: choice.id,
     type: "button",
@@ -74480,7 +74674,8 @@ function ScreenThemeModal({
   }, row.label), row.desc && row.desc !== row.label && React.createElement("small", {
     className: "block text-[10px] font-bold text-slate-400"
   }, row.desc), React.createElement("div", {
-    className: "mt-1.5 flex gap-1.5"
+    className: "mt-1.5 mh-theme-chips",
+    "data-screen-theme-chips": true
   }, (row.choices || SCREEN_THEME_CHOICES).map(choice => React.createElement("button", {
     key: choice.id,
     type: "button",
@@ -77904,9 +78099,23 @@ function MonsterDexScreen({
   }, unlockedCount, React.createElement("span", {
     className: "text-slate-400 text-[10px]"
   }, " / ", entries.length))), React.createElement("div", {
+    "data-dex-count-breakdown": true,
+    className: "shrink-0 w-full max-w-md mx-auto -mt-1 mb-2 flex flex-wrap justify-end gap-x-2 px-1 text-[10px] font-bold text-slate-400"
+  }, DEX_ENTRY_STATUSES.map(st => {
+    const n = entries.filter(mon => dexEntryStatusOf(mon, unlockedMonsterIds) === st.id).length;
+    return n > 0 ? React.createElement("span", {
+      key: st.id,
+      className: "whitespace-nowrap"
+    }, st.label, " ", n) : null;
+  })), React.createElement("div", {
     className: "shrink-0 w-full max-w-md mx-auto mb-2 flex gap-1.5 overflow-x-auto snap-x snap-mandatory pb-1",
     role: "group",
-    "aria-label": "主血統で絞り込む"
+    "aria-label": "主血統で絞り込む",
+    "data-dex-lineage-chips": true,
+    style: {
+      WebkitMaskImage: 'linear-gradient(to right,#000 82%,transparent)',
+      maskImage: 'linear-gradient(to right,#000 82%,transparent)'
+    }
   }, React.createElement("button", {
     type: "button",
     "aria-pressed": dexLineageFilter === 'all',
@@ -78496,6 +78705,7 @@ function RhythmSongSelectScreen({
   const beatPointTargetSong = !!beatPointEvent && rhythmEventHasSong(beatPointEvent, rhythmSelectedSongId);
   const beatPointCampaign = beatPointReleased && !beatPointEvent ? rhythmEventPointCampaignAt(Date.now()) : null;
   const eventLoopCampaign = beatPointEvent ? rhythmLoopCampaignAt(Date.now()) : null;
+  const beatPointEventEndText = beatPointEvent ? rhythmEventJstText(beatPointEvent.displayEndAt ? Date.parse(beatPointEvent.displayEndAt) : Date.parse(beatPointEvent.endAt) - 60000) : '';
   const beatPointSideCard = beatPointCampaign ? React.createElement("div", {
     "data-rhythm-beat-band-landscape": true,
     "data-rhythm-beat-point-campaign-side": true,
@@ -78518,6 +78728,9 @@ function RhythmSongSelectScreen({
   }, jaWrap('🎟️ ビートP獲得期間中')), eventLoopCampaign && React.createElement("span", {
     className: "block text-amber-200"
   }, "周回 ", eventLoopCampaign.loopBoost, "倍"), React.createElement("span", {
+    "data-rhythm-beat-point-event-end": true,
+    className: "block text-violet-200/80"
+  }, "〜", beatPointEventEndText), React.createElement("span", {
     style: JA_WRAP_STYLE,
     className: "mt-0.5 block text-violet-200/80"
   }, beatPointTargetSong ? jaWrap(`選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`) : jaWrap('公開曲なら獲得できます'))) : null;
@@ -78609,7 +78822,7 @@ function RhythmSongSelectScreen({
   }, React.createElement(ArrowLeft, {
     size: 20
   }), React.createElement("span", {
-    className: "whitespace-nowrap text-[11px] font-black max-[379px]:hidden"
+    className: "whitespace-nowrap text-[11px] font-black max-[499px]:hidden"
   }, debugAll ? 'デバッグへ戻る' : 'モード選びへ戻る')), React.createElement("div", {
     className: "min-w-0 flex-1"
   }, React.createElement("small", {
@@ -78878,7 +79091,10 @@ function RhythmSongSelectScreen({
     className: "shrink-0 border-b border-violet-400/20 bg-violet-950/25 px-3 py-1 text-center text-[10px] font-black text-violet-100"
   }, "🎟️ ビートP獲得期間中", beatPointTargetSong ? jaWrap(`・選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`) : jaWrap('・公開曲なら獲得できます'), eventLoopCampaign && React.createElement("span", {
     className: "text-amber-200"
-  }, jaWrap(`・周回 ${eventLoopCampaign.loopBoost}倍`)))), selectNoticesOpen && rhythmSixLaneIntroVisible && React.createElement("div", {
+  }, jaWrap(`・周回 ${eventLoopCampaign.loopBoost}倍`)), React.createElement("span", {
+    "data-rhythm-beat-point-event-end": true,
+    className: "inline-block whitespace-nowrap pl-1 text-violet-200/80"
+  }, "〜", beatPointEventEndText))), selectNoticesOpen && rhythmSixLaneIntroVisible && React.createElement("div", {
     "data-rhythm-six-lane-intro": true,
     className: "shrink-0 border-b border-cyan-400/20 bg-slate-950/90 px-2 py-1"
   }, React.createElement("div", {
@@ -86233,6 +86449,7 @@ function PickHeroAllyScreen({
     className: "text-[10px] leading-none"
   }, mon.emoji));
   return (React.createElement("div", {
+      "data-pick-hero-wide": pickMode === 'hero' && !isProMode(runMode) ? '' : undefined,
       style: pickMode === 'ally' ? {
         position: "absolute",
         inset: 0,
@@ -86245,7 +86462,7 @@ function PickHeroAllyScreen({
         zIndex: 30000
       },
       className: `absolute inset-0 p-4 pt-6 flex flex-col justify-start overflow-hidden${pickMode === 'ally' ? ' mh-phase mh-ph-bg' : ''}`
-    }, React.createElement("div", {
+    }, pickMode === 'hero' && !isProMode(runMode) && React.createElement("style", null, '@media (orientation: landscape) and (max-height: 520px) { #root > div[data-mh-portrait-layout="true"]:has([data-pick-hero-wide]) { max-width: none !important; } }'), React.createElement("div", {
       className: "mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1 text-center flex items-center justify-between px-2 shrink-0"
     }, React.createElement("button", {
       type: "button",
@@ -86376,7 +86593,7 @@ function PickHeroAllyScreen({
         className: `block text-[12px] font-black font-mono leading-tight ${cur > 0 ? 'text-cyan-300' : cur < 0 ? 'text-red-300' : 'text-slate-400'}`
       }, formatAptPct(cur)));
     })))), pickMode === 'hero' && React.createElement("div", {
-      className: "shrink-0 w-full max-w-md mx-auto mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1"
+      className: `shrink-0 w-full max-w-md mx-auto mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1${!isProMode(runMode) ? ' [@media(orientation:landscape)_and_(max-height:520px)]:max-w-2xl' : ''}`
     }, !isProMode(runMode) && React.createElement("div", {
       className: "flex gap-1.5"
     }, [['roster', '編成'], ['base', 'ベースモン']].map(([key, label]) => React.createElement("button", {
@@ -86390,7 +86607,7 @@ function PickHeroAllyScreen({
     }, label))), React.createElement("div", {
       className: `text-[9px] text-slate-500 font-bold mt-1 px-1 text-center${isProMode(runMode) && !battleTutorial ? ' [@media(max-height:760px)]:hidden' : ''}${battleTutorial ? '' : ' [@media(orientation:landscape)_and_(max-height:520px)]:hidden'}`
     }, isProMode(runMode) ? 'プロモードはベースモンだけ(育てたマスモンは連れていけません)' : heroPickTab === 'base' ? '解放済みのベースモンから選べます。編成に入れていなくても、ラン終了時にマスモン登録できます' : 'M/B管理で組んだ編成から選びます')), React.createElement("div", {
-      className: `flex-1 ${pickMode === 'hero' && isProMode(runMode) ? 'overflow-hidden' : 'overflow-y-auto mh-scroll'} w-full max-w-md mx-auto pb-4 min-h-0 flex flex-col`
+      className: `flex-1 ${pickMode === 'hero' && isProMode(runMode) ? 'overflow-hidden' : 'overflow-y-auto mh-scroll'} w-full max-w-md mx-auto pb-4 min-h-0 flex flex-col${pickMode === 'hero' && !isProMode(runMode) ? ' [@media(orientation:landscape)_and_(max-height:520px)]:max-w-4xl' : ''}`
     }, React.createElement("div", {
       className: `w-full${pickMode === 'ally' ? ' m-auto' : ''}${pickMode === 'hero' && isProMode(runMode) ? ' flex-1 min-h-0 flex flex-col' : ''}`
     }, pickMode === 'ally' && !isProMode(runMode) && React.createElement("div", {
@@ -86467,7 +86684,7 @@ function PickHeroAllyScreen({
           });
           if (best !== allyCardIndex) setAllyCardIndex(best);
         } : undefined,
-        className: allyCarousel ? 'flex items-start gap-2.5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain py-1 mh-scroll' : `grid grid-cols-2 gap-2.5${pickMode === 'hero' ? ' [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-3 [@media(orientation:landscape)_and_(max-height:520px)]:gap-2' : ''}`,
+        className: allyCarousel ? 'flex items-start gap-2.5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain py-1 mh-scroll' : `grid grid-cols-2 gap-2.5${pickMode === 'hero' ? ' [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] [@media(orientation:landscape)_and_(max-height:520px)]:gap-2' : ''}`,
         style: allyCarousel ? {
           paddingLeft: '18%',
           paddingRight: '18%',
@@ -86610,7 +86827,7 @@ function PickHeroAllyScreen({
             style: {
               fontSize: '10px'
             }
-          }, "詳しく見る ", React.createElement(ChevronRight, {
+          }, pickMode === 'hero' ? '勇者にする' : '詳しく見る', " ", React.createElement(ChevronRight, {
             size: 11
           })))
         }));
@@ -95649,7 +95866,7 @@ function BattleScreen({
     className: "mh-enemy-move-hint"
   }, React.createElement("span", {
     "aria-hidden": "true"
-  }, "🏃"), React.createElement("span", null, RANGE_LABELS[enemyNextIntent.targetDist], "距離に移動しようとしている…？"))), document.body), !tacticsNewLayout && React.createElement(React.Fragment, null, slotSkill && ReactDOM.createPortal(slotSkill.aiCopy && copyFloat ? null : React.createElement("div", {
+  }, "🏃"), React.createElement("span", null, "このあと", RANGE_LABELS[enemyNextIntent.targetDist], "距離へ動きそう…？"))), document.body), !tacticsNewLayout && React.createElement(React.Fragment, null, slotSkill && ReactDOM.createPortal(slotSkill.aiCopy && copyFloat ? null : React.createElement("div", {
     className: "fixed -translate-x-1/2 pointer-events-none whitespace-nowrap",
     style: {
       left: `${12.5 + slotSkill.slotIndex * 25}%`,
@@ -97126,7 +97343,7 @@ function BattleScreen({
       "data-tactics-slot-marks": true,
       className: `${tacticsNewLayout ? `absolute left-full w-[150%] overflow-hidden items-stretch justify-start px-1.5 ${slotAimHit || previewDmg > 0 || previewGuard > 0 ? 'top-[15px] h-[calc(100%-46px)]' : 'top-px h-[calc(100%-31px)]'}` : 'absolute top-0 left-0 right-0 items-center px-0.5'} flex flex-col gap-px z-[60] pointer-events-none`
     }, !tacticsNewLayout && slotExEffects && React.createElement(ExEffectChips, {
-      items: slotExEffects,
+      items: slotExEffects.filter(e => e && e.key !== 'chip:autoHp' && e.key !== 'chip:autoGuts'),
       max: 2,
       className: "w-full"
     }), !tacticsNewLayout && !slotExEffects && React.createElement(BattleStackMarks, {
@@ -97243,7 +97460,7 @@ function BattleScreen({
       "data-slot-circle": true
     }), React.createElement("div", {
       "data-tactics-attack-image": tacticsNewLayout ? i : undefined,
-      className: `relative flex items-center justify-center${slotSoulStage > 0 ? ' mh-reincarnate-stack' : ''}`,
+      className: `relative flex items-center justify-center${slotSoulStage > 0 ? ' mh-reincarnate-stack' : ''}${!tacticsNewLayout ? ' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]' : ''}`,
       style: {
         ...(s ? slotArtBox : {}),
         ...(isAnimating && tacticsNewLayout && !pandoraArt ? {
@@ -105947,6 +106164,9 @@ const RHYTHM_MODE_SELECT_CSS = `
 @container (max-height:120px){.mhms-art-img{left:30%!important}}
 /* 顔で寄せる立ち絵(stand-*)は、顔の真ん中を --mhms-fx に置く。背の低い枠では左へ寄せて、右下の「立ち絵ON」「コメントON」とぶつけない */
 .mhms-art-box{--mhms-fx:50%}
+/* 横持ちは立ち絵の枠の右がそのまま札の並びに接していて、枠より幅の広い絵(みゅあのうさ耳・腕)が右の端でまっすぐ切られて見えた
+   (2026-11-29 API総点検 AT-2611E-004)。顔の大きさ・位置は変えず、右の端だけ溶かして切り口を見せない */
+@media (orientation:landscape){[data-rhythm-mode-assistant-art-box]>.mhms-float{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent 100%);mask-image:linear-gradient(to right,#000 80%,transparent 100%)}}
 @container (max-height:120px){.mhms-art-face{--mhms-fx:34%}}
 /* 細い枠(縦持ちの375幅まで)では「立ち絵ON」「コメントON」を右の端に縦に並べ、体にかかる幅を狭くする(2026-10-26 カゲあつ「あつの手と胸に乗る」) */
 @container (max-width:360px){.mhms-art-toggles{flex-direction:column;align-items:flex-end;gap:4px}.mhms-art-toggles>button{min-height:28px;padding-left:8px;padding-right:8px}}
@@ -105955,6 +106175,9 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhms-card.free::after{animation-delay:1.9s}
 .mhms-card .mhms-mark{position:absolute;right:-4px;bottom:-6px;font-size:26px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.02em;color:rgba(255,255,255,.2);white-space:nowrap;pointer-events:none}
 .mhms-card .mhms-ico{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+/* 小さい横(568幅など)は札が177px幅で、絵文字の横に残る字の幅が108pxしかなく「プライ/ベート」「フリー/マッチ」と折れ、
+   説明の最後の1語と「いま待っている人…」が切れていた(2026-11-29 API総点検 AT-2611E-003)。絵文字と札の内側の余白を詰めて字の幅を空け、題は折らない */
+@media (orientation:landscape) and (max-width:700px){.mhms-card{padding-left:8px!important;padding-right:8px!important;column-gap:6px!important}.mhms-card .mhms-ico{font-size:22px}.mhms-card b{white-space:nowrap}.mhms-card [data-rhythm-multi-lobby-count]{font-size:9px;padding-right:4px}}
 .mhms-glass{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),rgba(18,10,44,.42);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.25)}
 .mhms-bubble::before{content:"";position:absolute;top:-8px;left:22px;width:14px;height:14px;transform:rotate(45deg);background:inherit;border-left:inherit;border-top:inherit}
 .mhms-bubble-alone::before{display:none}
@@ -114136,7 +114359,7 @@ const RaidJackRewardList = ({
     "data-raid-jack-reward-close": true,
     onClick: onClose,
     "aria-label": "報酬一覧を閉じる",
-    className: "min-h-[40px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
+    className: "min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
   }, "閉じる")), React.createElement(ScreenTabs, {
     items: [{
       id: 'a',
@@ -114339,7 +114562,7 @@ const RaidJackRankingList = ({
     "data-raid-jack-ranking-close": true,
     onClick: onClose,
     "aria-label": "ランキングを閉じる",
-    className: "min-h-[40px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
+    className: "min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
   }, "閉じる")), React.createElement(ScreenTabs, {
     items: [{
       id: 'a',
@@ -114363,12 +114586,12 @@ const RaidJackRankingList = ({
     type: "button",
     "data-raid-jack-ranking-kind": "total",
     onClick: () => setMaxHit(false),
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${!maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${!maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, tab === 'a' ? '貢献・累計' : '累計ダメージ'), React.createElement("button", {
     type: "button",
     "data-raid-jack-ranking-kind": "max",
     onClick: () => setMaxHit(true),
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, "1戦の最大ダメージ")), tab === 'a' && React.createElement("div", {
     "data-raid-jack-ranking-sources": true,
     className: "flex shrink-0 gap-1.5 border-l border-white/15 pl-1.5"
@@ -114377,13 +114600,13 @@ const RaidJackRankingList = ({
     key: id,
     "data-raid-jack-ranking-source": id,
     onClick: () => setSrc(id),
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${src === id ? 'border-fuchsia-300 bg-fuchsia-900 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${src === id ? 'border-fuchsia-300 bg-fuchsia-900 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, label)))), maxHit && React.createElement("div", {
     "data-raid-jack-ranking-max-tiers": true,
     className: "mb-2 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0"
   }, [{
     id: 'all',
-    name: '全難易度',
+    name: '全ての段階',
     n: 0
   }, ...ev.tiers(tab).map((t, i) => ({
     id: t.id,
@@ -114394,7 +114617,7 @@ const RaidJackRankingList = ({
     key: t.id,
     "data-raid-jack-ranking-max-tier": t.n,
     onClick: () => setMaxTier(t.n),
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${maxTier === t.n ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${maxTier === t.n ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, t.name))), tab === 'a' && !maxHit && React.createElement("div", {
     "data-raid-jack-ranking-tiers": true,
     className: "mb-2 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0"
@@ -114407,7 +114630,7 @@ const RaidJackRankingList = ({
       setTierIdx(i);
       setAllMode(false);
     },
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${!useAll && tierIdx === i ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${!useAll && tierIdx === i ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, raidTierShortOf(ev, 'a', i, lockedOf), nowIdx === i && React.createElement("span", {
     "data-raid-jack-ranking-now": true,
     className: "ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[8px] leading-none text-white"
@@ -114418,7 +114641,7 @@ const RaidJackRankingList = ({
       touchedTier.current = true;
       setAllMode(true);
     },
-    className: `min-h-[34px] rounded-xl border px-2.5 active:scale-95 ${useAll ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${useAll ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
   }, "累計ダメージ")), React.createElement("div", {
     className: "min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3"
   }, React.createElement("div", {
@@ -114636,27 +114859,27 @@ const RaidJackScreen = ({
     className: "min-w-0 flex-1 leading-tight"
   }, React.createElement("div", {
     className: "truncate font-black text-orange-200"
-  }, tab === 'a' ? 'ベースモンで挑戦' : 'マスモンで挑戦'), React.createElement("div", {
+  }, tab === 'a' ? 'ベースモン' : 'マスモン'), React.createElement("div", {
     "data-raid-jack-remaining": true,
     className: "truncate"
   }, unlimited ? React.createElement(React.Fragment, null, "残り ", React.createElement("b", {
     className: "text-white"
-  }, "無制限"), "(デバッグ)") : React.createElement(React.Fragment, null, "今日の残り ", React.createElement("b", {
+  }, "無制限"), "(デバッグ)") : React.createElement(React.Fragment, null, "残り ", React.createElement("b", {
     className: "text-[12px] text-white"
   }, remaining), " 回"))), React.createElement("button", {
     type: "button",
     "data-raid-jack-buy": true,
     disabled: busy || !open || unlimited,
     onClick: buy,
-    className: "min-h-[40px] shrink-0 rounded-lg border border-amber-400/60 bg-amber-950/40 px-1.5 text-[10px] font-black leading-tight text-amber-100 active:scale-95 disabled:opacity-40"
+    className: "min-h-[44px] shrink-0 rounded-lg border border-amber-400/60 bg-amber-950/40 px-1.5 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:border-white/15 disabled:bg-slate-900 disabled:text-slate-400"
   }, "1回追加", React.createElement("br", null), React.createElement("small", {
-    className: "text-[8px] opacity-80"
-  }, Number(ev.extraCost).toLocaleString(), "P(所持 ", (Number(beatPoints) || 0).toLocaleString(), ")")), React.createElement("button", {
+    className: "text-[10px] opacity-90"
+  }, "ビートP ", Number(ev.extraCost).toLocaleString(), "(所持 ", (Number(beatPoints) || 0).toLocaleString(), ")")), React.createElement("button", {
     type: "button",
     "data-raid-jack-ranking-open": true,
     onClick: () => setShowRanking(true),
     "aria-label": "ランキング",
-    className: "min-h-[40px] w-[44px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[9px] font-black leading-tight text-orange-100 active:scale-95"
+    className: "min-h-[44px] w-[48px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95"
   }, React.createElement("span", {
     className: "block text-[14px]"
   }, "🏆"), "順位"), React.createElement("button", {
@@ -114664,7 +114887,7 @@ const RaidJackScreen = ({
     "data-raid-jack-reward-list-open-top": true,
     onClick: () => setShowRewards(true),
     "aria-label": "報酬一覧",
-    className: "min-h-[40px] w-[44px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[9px] font-black leading-tight text-orange-100 active:scale-95"
+    className: "min-h-[44px] w-[48px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95"
   }, React.createElement("span", {
     className: "block text-[14px]"
   }, "🎁"), "報酬")) : React.createElement(React.Fragment, null, React.createElement("div", {
@@ -114682,7 +114905,7 @@ const RaidJackScreen = ({
     "data-raid-jack-buy": true,
     disabled: busy || !open || unlimited,
     onClick: buy,
-    className: "min-h-[40px] shrink-0 rounded-xl border border-amber-400/60 bg-amber-950/40 px-3 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:opacity-40"
+    className: "min-h-[44px] shrink-0 rounded-xl border border-amber-400/60 bg-amber-950/40 px-3 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:border-white/15 disabled:bg-slate-900 disabled:text-slate-400"
   }, "1回追加", React.createElement("br", null), React.createElement("small", {
     className: "text-[9px] opacity-80"
   }, "ビートP ", Number(ev.extraCost).toLocaleString(), "(所持 ", (Number(beatPoints) || 0).toLocaleString(), ")"))), React.createElement("div", {
@@ -114691,12 +114914,12 @@ const RaidJackScreen = ({
     type: "button",
     "data-raid-jack-ranking-open": true,
     onClick: () => setShowRanking(true),
-    className: "min-h-[40px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
+    className: "min-h-[44px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
   }, "🏆 ランキング"), React.createElement("button", {
     type: "button",
     "data-raid-jack-reward-list-open-top": true,
     onClick: () => setShowRewards(true),
-    className: "min-h-[40px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
+    className: "min-h-[44px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
   }, "🎁 報酬一覧"))), message && React.createElement("div", {
     className: "mb-2 shrink-0 text-center text-[11px] font-black text-amber-200",
     role: "status"
@@ -114759,8 +114982,8 @@ const RaidJackScreen = ({
       max: t.hp,
       tone: done ? 'emerald' : 'orange'
     }), React.createElement("div", {
-      className: "mt-0.5 text-[9px] text-slate-300"
-    }, "共有HP ", left.toLocaleString(), " / ", t.hp.toLocaleString(), totals && totals.a && totals.a[i + 1] ? `(${totals.a[i + 1].players.toLocaleString()}人が参加)` : '')) : React.createElement("div", {
+      className: "mt-0.5 text-[11px] font-bold text-slate-100"
+    }, "ライフ ", left.toLocaleString(), " / ", t.hp.toLocaleString(), totals && totals.a && totals.a[i + 1] ? `(${totals.a[i + 1].players.toLocaleString()}人が参加)` : '')) : React.createElement("div", {
       className: "text-[10px] text-slate-400"
     }, ev.lockedNote) : React.createElement("div", {
       className: "text-[10px] text-slate-300"
@@ -114825,7 +115048,7 @@ const RaidJackScreen = ({
       key: way,
       [w.data]: true,
       onClick: () => onChallenge(tab, current, way),
-      className: `${compact ? 'min-h-[40px] rounded-xl py-0.5 text-[11px]' : 'min-h-[48px] rounded-2xl text-[12px]'} [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[36px] border-2 px-1 font-black leading-tight text-white active:scale-95 ${w.tone}`
+      className: `${compact ? 'min-h-[44px] rounded-xl py-0.5 text-[11px]' : 'min-h-[48px] rounded-2xl text-[12px]'} [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] border-2 px-1 font-black leading-tight text-white active:scale-95 ${w.tone}`
     }, w.label, React.createElement("br", {
       className: "[@media(orientation:landscape)_and_(max-height:520px)]:hidden"
     }), compact ? React.createElement("small", {
@@ -114837,14 +115060,14 @@ const RaidJackScreen = ({
     type: "button",
     "data-raid-jack-challenge": true,
     onClick: () => onChallenge(tab, current, 'battle'),
-    className: "min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[36px] rounded-2xl border-2 border-orange-300/70 bg-orange-700 px-2 text-[12px] font-black leading-tight text-white active:scale-95"
+    className: "min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] rounded-2xl border-2 border-orange-300/70 bg-orange-700 px-2 text-[12px] font-black leading-tight text-white active:scale-95"
   }, "バトルで", React.createElement("br", {
     className: "[@media(orientation:landscape)_and_(max-height:520px)]:hidden"
   }), "挑戦する"), React.createElement("button", {
     type: "button",
     "data-raid-jack-challenge-rhythm": true,
     onClick: () => onChallenge(tab, current, 'rhythm'),
-    className: "min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[36px] rounded-2xl border-2 border-fuchsia-300/70 bg-fuchsia-800 px-2 text-[12px] font-black leading-tight text-white active:scale-95"
+    className: "min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] rounded-2xl border-2 border-fuchsia-300/70 bg-fuchsia-800 px-2 text-[12px] font-black leading-tight text-white active:scale-95"
   }, "モンヒロビートで", React.createElement("br", {
     className: "[@media(orientation:landscape)_and_(max-height:520px)]:hidden"
   }), "挑戦する")) : React.createElement("button", {
@@ -114852,7 +115075,7 @@ const RaidJackScreen = ({
     "data-raid-jack-challenge": true,
     disabled: !open || !isOpenTier || closedTier || remaining <= 0,
     onClick: () => onChallenge(tab, current, 'battle'),
-    className: `w-full ${compact ? 'min-h-[40px] rounded-xl' : 'min-h-[48px] rounded-2xl'} border-2 border-orange-300/70 bg-orange-700 px-3 text-[13px] font-black text-white active:scale-95 disabled:border-white/10 disabled:bg-slate-800 disabled:text-slate-400`
+    className: `w-full ${compact ? 'min-h-[44px] rounded-xl' : 'min-h-[48px] rounded-2xl'} border-2 border-orange-300/70 bg-orange-700 px-3 text-[13px] font-black text-white active:scale-95 disabled:border-white/10 disabled:bg-slate-800 disabled:text-slate-400`
   }, challengeLabel)), showRanking && React.createElement(RaidJackRankingList, {
     ev: ev,
     lockedOf: lockedOf,
@@ -115256,7 +115479,7 @@ const xmasEventDateLabel = (iso, withYear = false) => {
   const y = withYear ? `${d.getUTCFullYear()}/` : '';
   return `${y}${d.getUTCMonth() + 1}/${d.getUTCDate()}(${XMAS_EVENT_WEEK[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 };
-const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())}`;
+const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}`;
 const XMAS_EVENT_ICON_PATHS = {
   music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   shirt: '<path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.2a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.4-2.2z"/>',
@@ -115603,14 +115826,14 @@ const XmasStoryRecord = ({
     "aria-hidden": "true"
   })), !r.started ? React.createElement("p", {
     "data-xmas-story-record-empty": true,
-    className: "mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#a59c87]",
+    className: "mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#cfc5ae]",
     style: JA_LABEL_STYLE
   }, jaWrap('まだ一頁も開かれていない。この記録の最初の読み手は、あなたです。')) : React.createElement("div", {
     className: "space-y-2"
   }, React.createElement("div", {
     "data-xmas-story-record-last": true
   }, React.createElement("div", {
-    className: "text-[10px] font-bold tracking-[0.15em] text-[#8b8378]"
+    className: "text-[11px] font-bold tracking-[0.15em] text-[#b9af9b]"
   }, "最後に読んだ所"), r.last ? React.createElement("div", {
     className: "mh-xmas-mincho mt-0.5 text-[13px] font-black leading-snug",
     style: JA_LABEL_STYLE
@@ -115619,11 +115842,11 @@ const XmasStoryRecord = ({
   }, r.last.place) : null) : React.createElement("div", {
     className: "mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]"
   }, "続きの頁はありません(結末まで読みました)"), r.lastEndAt && typeof xmasNovelDateText === 'function' ? React.createElement("div", {
-    className: "mt-0.5 text-[10px] font-bold text-[#8b8378]"
+    className: "mt-0.5 text-[11px] font-bold text-[#b9af9b]"
   }, "最後に結末を見た日 ", xmasNovelDateText(r.lastEndAt)) : null), React.createElement("div", {
     "data-xmas-story-record-chapters": true
   }, React.createElement("div", {
-    className: "mb-1 text-[10px] font-bold tracking-[0.15em] text-[#8b8378]"
+    className: "mb-1 text-[11px] font-bold tracking-[0.15em] text-[#b9af9b]"
   }, "読んだ章"), React.createElement("div", {
     className: "grid grid-cols-10 gap-1"
   }, r.pips.map(p => React.createElement("span", {
@@ -115703,7 +115926,7 @@ const XmasStoryTab = ({
       });
     },
     "aria-label": "事件簿を開く",
-    className: "mh-xmas-case pb-3 pt-[84px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100"
+    className: "mh-xmas-case pb-3 pt-[84px] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[20px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100"
   }, React.createElement("span", {
     className: "mh-xmas-case-bg",
     style: {
@@ -115758,7 +115981,7 @@ const XmasStoryTab = ({
       filter: 'drop-shadow(0 0 1px rgba(226,217,196,.35))'
     }
   })), React.createElement("p", {
-    className: "px-3 pb-2 pt-1 text-[10px] font-bold text-[#8b8378]",
+    className: "px-3 pb-2 pt-1 text-[12px] font-bold text-[#cfc5ae]",
     style: JA_LABEL_STYLE
   }, jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます'))), !preMain && novelSave && React.createElement(XmasStoryRecord, {
     save: novelSave
@@ -115902,7 +116125,7 @@ const XmasBonusTab = () => React.createElement("div", {
   "data-xmas-bonus": true,
   className: "space-y-2"
 }, React.createElement(XmasSectionTitle, null, "期間中のボーナス"), React.createElement("p", {
-  className: "px-0.5 text-[10px] font-bold leading-relaxed text-slate-300",
+  className: "px-0.5 text-[12px] font-bold leading-relaxed text-slate-200",
   style: JA_LABEL_STYLE
 }, jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')), XMAS_EVENT_BONUSES.map(b => React.createElement("div", {
   key: b.id,
@@ -115920,7 +116143,7 @@ const XmasBonusTab = () => React.createElement("div", {
 }, jaWrap(b.title)), b.big && React.createElement("b", {
   className: "mh-xmas-title shrink-0 text-[20px] font-black"
 }, b.big)), React.createElement("p", {
-  className: "mt-0.5 text-[11px] font-bold leading-snug",
+  className: "mt-0.5 text-[12px] font-bold leading-snug",
   style: JA_LABEL_STYLE
 }, jaWrap(b.body))))));
 const xmasCardStarterReady = async () => {
@@ -116053,7 +116276,7 @@ const XmasEventScreen = ({
     className: "block h-auto w-auto max-w-full max-h-[13vh]"
   })), React.createElement("div", {
     "data-xmas-event-period": true,
-    className: "mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[10px] font-black text-amber-50"
+    className: "mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[11px] font-black text-amber-50"
   }, "開催期間 ", xmasEventPeriodText()), React.createElement(ScreenTabs, {
     items: XMAS_EVENT_TABS,
     value: tab,
@@ -116896,6 +117119,54 @@ const xmasNovelOptionsOf = (q, ctx) => (Array.isArray(q && q.options) ? q.option
   ...o,
   i
 })).filter(o => xmasNovelCondOk(o.c, ctx));
+const xmasNovelMergeCache = new WeakMap();
+const xmasNovelMergeScenes = script => {
+  if (!script || typeof script !== 'object') return new Set();
+  if (xmasNovelMergeCache.has(script)) return xmasNovelMergeCache.get(script);
+  const scenes = xmasNovelScenes(script);
+  const out = new Set();
+  const byQ = {};
+  const add = id => {
+    if (id) {
+      out.add(id);
+      out.add(xmasNovelSceneBase(id));
+    }
+  };
+  scenes.forEach((s, i) => {
+    if (s.next && s.next !== 'END') add(s.next);else if (!s.next && !s.past && !xmasNovelIsEnding(s)) {
+      const base = xmasNovelSceneBase(s.id);
+      for (let j = i + 1; j < scenes.length; j += 1) {
+        const t = scenes[j];
+        if (xmasNovelIsEnding(t)) break;
+        if (t.jumpOnly || xmasNovelSceneBase(t.id) === base && t.id !== s.id) continue;
+        add(t.id);
+        if (!t.cond) break;
+      }
+    }
+    (s.rows || []).forEach(r => {
+      if (r && r.t === 'q') (r.options || []).forEach(o => {
+        if (o && o.to) (byQ[o.to] = byQ[o.to] || new Set()).add(String(r.id).replace(/\[.*$/, ''));
+      });
+    });
+  });
+  Object.keys(byQ).forEach(to => {
+    if (byQ[to].size > 1) add(to);
+  });
+  xmasNovelMergeCache.set(script, out);
+  return out;
+};
+const xmasNovelReadScenes = read => new Set((Array.isArray(read) ? read : []).filter(k => typeof k === 'string').map(k => k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':'))));
+const xmasNovelOptionSeen = (script, cur, o, seen, readScenes) => {
+  if (!o || typeof o.to !== 'string' || !o.to || o.to === 'END') return '';
+  const jumped = xmasNovelJump(script, cur, o.to, seen);
+  if (!jumped || jumped === cur || jumped.idx !== 0) return '';
+  const sc = xmasNovelSceneById(script, jumped.scene);
+  if (!sc) return '';
+  const merge = xmasNovelMergeScenes(script);
+  if (merge.has(sc.id) || merge.has(xmasNovelSceneBase(sc.id))) return '';
+  const rs = readScenes || xmasNovelReadScenes(seen && seen.read);
+  return rs.has(sc.id) ? 'read' : 'new';
+};
 const xmasNovelAccusedOf = (script, cur) => {
   let found = null;
   xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
@@ -116989,7 +117260,7 @@ const xmasNovelNormalize = (raw, script = null) => {
     v: 1,
     cur: xmasNovelNormalizeCur(r.cur, script),
     read: strs(r.read, 6000),
-    endings: strs(r.endings, 50),
+    endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
     first,
     snaps,
     endAt,
@@ -117081,8 +117352,91 @@ const xmasNovelRowAt = (script, cur) => {
   const row = scene && Array.isArray(scene.rows) ? scene.rows[Number(cur.idx) || 0] : null;
   return row || null;
 };
+const xmasNovelRoutePack = route => {
+  const cl = [];
+  const clIx = new Map();
+  const an = [];
+  const anIx = new Map();
+  const ci = c => {
+    const k = `${c.n}\u0000${c.d}`;
+    if (!clIx.has(k)) {
+      clIx.set(k, cl.length);
+      cl.push([c.n, c.d]);
+    }
+    return clIx.get(k);
+  };
+  const ai = (q, a) => {
+    const k = JSON.stringify([q, a]);
+    if (!anIx.has(k)) {
+      anIx.set(k, an.length);
+      an.push([q, a]);
+    }
+    return anIx.get(k);
+  };
+  const one = c => {
+    if (!c) return null;
+    const {
+      clues,
+      ans,
+      ...rest
+    } = c;
+    return {
+      ...rest,
+      c: (clues || []).map(ci),
+      a: Object.keys(ans || {}).map(q => ai(q, ans[q]))
+    };
+  };
+  const r = route && typeof route === 'object' ? route : {};
+  const at = {};
+  Object.keys(r.at || {}).forEach(k => {
+    at[k] = one(r.at[k]);
+  });
+  return {
+    v: 2,
+    cl,
+    an,
+    at,
+    back: one(r.back),
+    seeded: r.seeded === 1 ? 1 : 0
+  };
+};
+const xmasNovelRouteUnpackCur = (p, cl, an) => {
+  if (!p || typeof p !== 'object' || !Array.isArray(p.c) && !Array.isArray(p.a)) return p;
+  const {
+    c,
+    a,
+    ...rest
+  } = p;
+  const clues = (Array.isArray(c) ? c : []).map(i => Number.isInteger(i) ? cl[i] : null).filter(x => Array.isArray(x) && typeof x[0] === 'string').map(x => ({
+    n: x[0],
+    d: typeof x[1] === 'string' ? x[1] : ''
+  }));
+  const ans = {};
+  (Array.isArray(a) ? a : []).forEach(i => {
+    const v = Number.isInteger(i) ? an[i] : null;
+    if (Array.isArray(v) && typeof v[0] === 'string' && v[1] && typeof v[1] === 'object') ans[v[0]] = v[1];
+  });
+  return {
+    ...rest,
+    clues,
+    ans
+  };
+};
 const xmasNovelRouteNormalize = (raw, script = null) => {
-  const r = raw && typeof raw === 'object' ? raw : {};
+  let r = raw && typeof raw === 'object' ? raw : {};
+  if (r.v === 2) {
+    const cl = Array.isArray(r.cl) ? r.cl : [];
+    const an = Array.isArray(r.an) ? r.an : [];
+    const at = {};
+    if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach(k => {
+      at[k] = xmasNovelRouteUnpackCur(r.at[k], cl, an);
+    });
+    r = {
+      at,
+      back: xmasNovelRouteUnpackCur(r.back, cl, an),
+      seeded: r.seeded
+    };
+  }
   const at = {};
   if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach(k => {
     const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
@@ -118047,6 +118401,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン(柱時計が、1回鳴る)",
       "fx": ["se"],
+      "wait": 1000,
       "se": "bell",
       "k": "C1-4:1-4-4"
     }, {
@@ -118062,6 +118417,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "ほい、それ、俺がやるよぉ。古い時計、好きなんだ。……針、指で動かせるやつだね",
       "e": "normal",
       "k": "C1-4:1-4-6"
+    }, {
+      "id": "1-4-6z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "「針、指で動かせるやつだね」。……そう言ったときだけ、きゅうこは笑っていなかった",
+      "k": "C1-4:1-4-6z[end_G=1]"
     }, {
       "id": "1-4-7",
       "t": "line",
@@ -118130,6 +118499,49 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "troubled",
       "k": "C1-5:1-5-5"
     }, {
+      "t": "q",
+      "id": "A1p",
+      "kind": "action",
+      "x": "黒羽の一言で、食堂が少し静かになった。ドラのスープ皿は、もう空っぽだ——",
+      "replies": {
+        "1": [{
+          "id": "A1p-1",
+          "t": "line",
+          "w": "dra",
+          "x": "え、いいのか！？ ……へへ、2人とも、いいやつだな。このパンのこと、おで、忘れないぞ",
+          "e": "happy"
+        }, {
+          "id": "A1p-1-2",
+          "t": "band",
+          "x": "ドラは、半分のパンを、大事そうに、ゆっくりかじった"
+        }],
+        "2": [{
+          "id": "A1p-2",
+          "t": "line",
+          "w": "mochimaru",
+          "x": "はいっちー！ おかわり、みんなの分も、たっぷりあるっちー！",
+          "e": "happy"
+        }, {
+          "id": "A1p-2-2",
+          "t": "line",
+          "w": "dra",
+          "x": "やったー！ おかわりだー！",
+          "e": "happy"
+        }]
+      },
+      "label": "行動の選択",
+      "options": [{
+        "set": [{
+          "k": "f_dora",
+          "op": "+=",
+          "v": 1
+        }],
+        "x": "あつとソラシドが、自分のパンを半分ずつ、ドラの皿にのせる"
+      }, {
+        "x": "もちまるに、みんなの分のおかわりを頼む"
+      }],
+      "k": "C1-5:A1p"
+    }, {
       "id": "1-5-6",
       "t": "band",
       "x": "端の席。えるびんと白瀬が、並んでスープを飲んでいる",
@@ -118174,6 +118586,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "(スプーンを止めて、えるびんのほうを見る)",
       "e": "normal",
       "k": "C1-5:1-5-11"
+    }, {
+      "id": "1-5-11z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "ふもとの、薬屋。……きゅうこは、その言葉を、声に出さずに一度だけくり返した",
+      "k": "C1-5:1-5-11z[end_G=1]"
     }, {
       "id": "1-5-12",
       "t": "line",
@@ -118540,6 +118966,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "カードです。『12年前の借りを、鐘とともに返してもらう ——黒いサンタ』",
       "e": "normal",
       "k": "C2-1:2-1-7"
+    }, {
+      "id": "2-1-7z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "『12年前の借り』。読み上げられた文に、黒羽の顔から血の気が引いた。……その横顔を、まばたきもせずに見ていた者が、1人だけいた",
+      "k": "C2-1:2-1-7z[end_G=1]"
     }, {
       "id": "2-1-8",
       "t": "line",
@@ -119134,6 +119574,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、12回鳴る)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C2-3:2-3-4"
@@ -119144,6 +119585,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……0時？ なんか、今日、早くない？",
       "e": "troubled",
       "k": "C2-3:2-3-5"
+    }, {
+      "id": "2-3-5z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "……この柱時計のねじを、毎晩、誰が巻いているのか。このとき、それを思い出した者はいなかった",
+      "k": "C2-3:2-3-5z[end_G=1]"
     }, {
       "id": "2-3-6",
       "t": "line",
@@ -119583,6 +120038,8 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "kuroba",
       "noBlood": true,
+      "wait": 1000,
+      "pace": "slow",
       "k": "C3-1:3-1-4"
     }, {
       "id": "3-1-5",
@@ -119638,6 +120095,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "3-1-12",
       "t": "band",
       "x": "ももすけの悲鳴が、雪原に吸いこまれる。誰も、何も言えない",
+      "pace": "fast",
       "k": "C3-1:3-1-12"
     }, {
       "id": "3-1-13",
@@ -119657,6 +120115,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……針は、23時47分で止まっています",
       "e": "recording",
       "k": "C3-1:3-1-15"
+    }, {
+      "id": "3-1-15z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "23時47分。……ゆうべ、ホールの柱時計が「0時」を打った、ちょうどその時刻だった",
+      "k": "C3-1:3-1-15z[end_G=1]"
     }, {
       "id": "3-1-15c",
       "t": "clue",
@@ -119743,6 +120215,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "あつくん、見て。最後の足跡だけ、ほかより深くて、ふちが二重にぶれてない？",
       "e": "normal",
       "k": "C3-2:3-2-4"
+    }, {
+      "id": "3-2-4z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "ふちが二重にぶれた、深い足跡。……同じ所を二度踏めば、そうなる",
+      "k": "C3-2:3-2-4z[end_G=1]"
     }, {
       "id": "3-2-4c",
       "t": "clue",
@@ -120032,6 +120518,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "(何か言いかけて、口をつぐむ)……おで、何も見てない。……何も",
       "e": "troubled",
       "k": "C3-4:3-4-8"
+    }, {
+      "id": "3-4-8z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "ドラはそれきり、裏口の戸のほうを、一度も見ようとしなかった",
+      "k": "C3-4:3-4-8z[end_G=1]"
     }, {
       "t": "q",
       "id": "A3b",
@@ -120372,6 +120872,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "(戸口に立って、写真を見ている)……かわいい子だね",
       "e": "normal",
       "k": "C4-1:4-1-13"
+    }, {
+      "id": "4-1-13z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "写真の中の母親に向けられた目は、知らない人を見る目ではなかった",
+      "k": "C4-1:4-1-13z[end_G=1]"
     }, {
       "t": "q",
       "id": "A4b",
@@ -120801,6 +121315,20 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "normal",
       "k": "C4-4:4-4-6"
     }, {
+      "id": "4-4-6z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "「昔から知ってる」。……その言葉だけは、うそではなかった",
+      "k": "C4-4:4-4-6z[end_G=1]"
+    }, {
       "id": "4-4-6c",
       "t": "clue",
       "clue": "母の子守歌",
@@ -121015,6 +121543,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン(ホールの柱時計が、1回鳴る)",
       "fx": ["se"],
+      "wait": 1000,
       "se": "bell",
       "k": "C4-M:4-M-10"
     }, {
@@ -121095,8 +121624,24 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン(柱時計が鳴り、白瀬が、びくりと口をつぐむ)",
       "fx": ["se"],
+      "hush": 1,
+      "wait": 1000,
       "se": "bell",
       "k": "C5-1:5-1-6"
+    }, {
+      "id": "5-1-6z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "白瀬の言葉をさえぎった、柱時計の鐘。……その時計のねじを、毎晩巻いている手が、1つだけあった",
+      "k": "C5-1:5-1-6z[end_G=1]"
     }, {
       "id": "5-1-7",
       "t": "line",
@@ -121209,6 +121754,20 @@ const XMAS_NOVEL_SCRIPT = {
       "w": "mochimaru",
       "x": "ぼく、鏡のふちまでは、磨いてないっちー。いつもほこりだらけのはずなのに……奥の1枚だけ、きれいだっちー",
       "k": "C5-2:5-2-9"
+    }, {
+      "id": "5-2-9z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "ほこりのない、鏡のふち。……誰かが、何度もそこに指をかけて、開け閉めした跡だった",
+      "k": "C5-2:5-2-9z[end_G=1]"
     }, {
       "id": "5-2-9c",
       "t": "clue",
@@ -121566,6 +122125,8 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "shirase",
       "noBlood": true,
+      "wait": 1000,
+      "pace": "slow",
       "k": "C5-4:5-4-5"
     }, {
       "id": "5-4-6",
@@ -121977,6 +122538,11 @@ const XMAS_NOVEL_SCRIPT = {
       "label": "寄り道",
       "detour": true,
       "options": [{
+        "set": [{
+          "k": "f_dora",
+          "op": "+=",
+          "v": 1
+        }],
         "to": "C6-2",
         "x": "ドラと一緒に、みんなで部屋へ戻る"
       }, {
@@ -122438,6 +123004,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ドサッ……！(通り道の奥で、重い物が落ちる音)",
       "fx": ["se"],
+      "wait": 1000,
+      "pace": "fast",
       "se": "tap",
       "k": "C6-5:6-5-1"
     }, {
@@ -122747,6 +123315,9 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-7-1",
       "t": "band",
       "x": "その夜。窓の外で、黒い影が動いた",
+      "hush": 1,
+      "wait": 1000,
+      "pace": "slow",
       "k": "C6-7:6-7-1"
     }, {
       "id": "6-7-2",
@@ -122756,6 +123327,20 @@ const XMAS_NOVEL_SCRIPT = {
       "f": "far",
       "e": "surprise",
       "k": "C6-7:6-7-2"
+    }, {
+      "id": "6-7-2z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "「見てくる」。……その一言を、きゅうこは、ずっと前から用意していたように言った",
+      "k": "C6-7:6-7-2z[end_G=1]"
     }, {
       "id": "6-7-3",
       "t": "line",
@@ -122974,6 +123559,20 @@ const XMAS_NOVEL_SCRIPT = {
       "w": "mochimaru",
       "x": "オルゴールって、ねじを巻いても、普通はすぐ止まるっちー……。ずっと鳴ってるの、不思議だっちー",
       "k": "C6-9:6-9-4"
+    }, {
+      "id": "6-9-4z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "……壁の向こうの暗がりで、今も誰かが、ねじを巻いている。このときは、まだ、誰もそれを知らない",
+      "k": "C6-9:6-9-4z[end_G=1]"
     }, {
       "id": "6-9-4c",
       "t": "clue",
@@ -123532,6 +124131,52 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "troubled",
       "k": "C7-1:7-1-14"
     }, {
+      "id": "7-1-14z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "リボンを握る、大きな手。……それは、誰かを責める手ではなく、守ろうとする手だった",
+      "k": "C7-1:7-1-14z[end_G=1]"
+    }, {
+      "id": "7-1-14t[f_dora>=2]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_dora",
+            "op": ">=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "黙りこむドラの目が、一度だけ、名探偵のほうへ揺れた。……信じてくれた人の前でだけ、言いかけて、のみこむように",
+      "k": "C7-1:7-1-14t[f_dora>=2]"
+    }, {
+      "id": "7-1-14u[f_A1p=2 かつ f_dora=0]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1p",
+            "op": "=",
+            "v": 2
+          }, {
+            "k": "f_dora",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "ドラは、名探偵のほうを、もう見ようとしなかった",
+      "k": "C7-1:7-1-14u[f_A1p=2 かつ f_dora=0]"
+    }, {
       "id": "7-1-15a",
       "c": {
         "any": [{
@@ -123757,6 +124402,20 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "黒いサンタは、誰なのか。今決めるか、もっと考えるか。探偵の答えは——",
       "k": "C7-2:7-2-1"
+    }, {
+      "id": "7-2-1z[end_G=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "end_G",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "……屋根裏の暗がりで、同じ問いの答えが、息をひそめている",
+      "k": "C7-2:7-2-1z[end_G=1]"
     }, {
       "t": "q",
       "id": "Q7a",
@@ -124164,6 +124823,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、0時の鐘を打つ)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C7-P1:7-P1-13"
@@ -124447,6 +125107,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(0時の鐘)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C7-P3:7-P3-11"
@@ -125381,6 +126042,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……ボーン……(柱時計が、0時の鐘を打つ)",
       "fx": ["se"],
+      "wait": 1200,
       "se": "bell",
       "seN": 2,
       "k": "C7-R2:7-R2-4"
@@ -126644,6 +127306,80 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "normal",
       "k": "C8-3:8-3-21"
     }, {
+      "id": "8-3-21v[f_A1=1 かつ f_dora>=2]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }, {
+            "k": "f_dora",
+            "op": ">=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……ドラちゃん。パンを半分こした夜から、ずっと分かってた。ドラちゃんは、誰かを閉め出したりしない。……黙ってるの、いちばん苦しかったの、ドラちゃんだよね",
+      "e": "troubled",
+      "k": "C8-3:8-3-21v[f_A1=1 かつ f_dora>=2]"
+    }, {
+      "id": "8-3-21w[f_A1=2 かつ f_dora>=2]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }, {
+            "k": "f_dora",
+            "op": ">=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……ドラさん。パンを分けた夜から、自分たちは、ドラさんを疑いきれませんでした。……黙っているのがいちばん苦しかったのは、ドラさんですね",
+      "e": "troubled",
+      "k": "C8-3:8-3-21w[f_A1=2 かつ f_dora>=2]"
+    }, {
+      "id": "8-3-21x[f_dora>=2]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_dora",
+            "op": ">=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "dra",
+      "x": "……うん。……信じてもらってるのに、言えないのが、いちばん、きつかった",
+      "e": "crying",
+      "k": "C8-3:8-3-21x[f_dora>=2]"
+    }, {
+      "id": "8-3-21y[f_A1p=2 かつ f_dora=0]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1p",
+            "op": "=",
+            "v": 2
+          }, {
+            "k": "f_dora",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "ドラは、謝りながらも、名探偵の目を見られなかった。疑いの目を向けられ続けた日々の分だけ、言葉が遠かった",
+      "k": "C8-3:8-3-21y[f_A1p=2 かつ f_dora=0]"
+    }, {
       "id": "8-3-22",
       "t": "line",
       "w": "kyuko",
@@ -126729,6 +127465,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ボーン……(本当の0時の、鐘)",
       "fx": ["se"],
+      "hush": 1,
+      "wait": 1500,
       "se": "bell",
       "k": "C9-1:9-1-4"
     }, {
@@ -126966,6 +127704,8 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "吹きこんだ雪が、床に白く積もっている。ベッドの上で、えるびんは、毛布をかけたまま、横を向いて動かない",
       "body": "erubin",
+      "wait": 1000,
+      "pace": "slow",
       "k": "C10-1:10-1-4"
     }, {
       "id": "10-1-5",
@@ -127189,6 +127929,7 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。屋根裏へ上る通り道のはしごの下。ももすけが、仰向けに倒れていた",
       "fx": ["fallen"],
       "body": "momosuke",
+      "wait": 1000,
       "k": "C10-2:10-2-7"
     }, {
       "id": "10-2-8",
@@ -127341,6 +128082,7 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏口の外の雪の上。もちまるが、ランタンを探すように片手を伸ばしたまま、うつ伏せに倒れていた。後ろ頭の周りの雪だけが、赤く溶けて、くぼんでいる",
       "fx": ["fallen"],
       "body": "mochimaru",
+      "wait": 1000,
       "k": "C10-3:10-3-7"
     }, {
       "id": "10-3-8",
@@ -131666,6 +132408,50 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……さあな。今日は、数えないことにした",
       "e": "happy",
       "k": "END-G:G-16c"
+    }, {
+      "id": "G-16c1[f_A1p=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1p",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "ドラが、クッキーを、あつとソラシドの皿に1枚ずつのせた",
+      "k": "END-G:G-16c1[f_A1p=1]"
+    }, {
+      "id": "G-16c2[f_A1p=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1p",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "dra",
+      "x": "最初の夜の、パンの分。……半分こ、返す",
+      "e": "happy",
+      "k": "END-G:G-16c2[f_A1p=1]"
+    }, {
+      "id": "G-16c3[f_dora>=2]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_dora",
+            "op": ">=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "かばい続けた日々のことを、ドラは、もう1人で抱えていなかった",
+      "k": "END-G:G-16c3[f_dora>=2]"
     }, {
       "id": "G-16d",
       "t": "band",
@@ -151713,8 +152499,18 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-top { flex-wrap: wrap; row-gap: 4px; }
   .mh-nv-top > .mh-nv-where { order: 2; flex: 0 0 100%; font-size: 12px; padding: 0 2px; }
   .mh-nv-top > .mh-nv-where + .mh-nv-btn { margin-left: auto; }
+  /* 読む画面の縦(総点検 AT-2611E-349・425・427): メニューと章の題を1段目に、道具6つを2段目に。
+     前はメニューだけが2段目に落ちて1段を使い、題は3段目だった。ボタンは44px・すき間4px(375幅に6つ入る) */
+  .mh-nv-top[data-xmas-novel-readbar] { column-gap: 4px; }
+  .mh-nv-top[data-xmas-novel-readbar] > [data-xmas-novel-menu] { order: -2; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-where { order: -1; flex: 1 1 0; align-self: center; white-space: normal; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .mh-nv-top[data-xmas-novel-readbar]::after { content: ''; order: 0; flex: 0 0 100%; height: 0; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn:not([data-xmas-novel-menu]) { order: 1; }
 }
-.mh-nv-btn { min-height: 38px; min-width: 38px; padding: 0 10px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 800;
+/* メニューのボタンは字を添える(ログの「≡」と見分けがつかなかった・総点検 AT-2611E-349・425)。背の低い横は場所が無いので印だけ */
+.mh-nv-menu-lbl { display: inline; }
+@media (orientation: landscape) and (max-height: 560px) { .mh-nv-menu-lbl { display: none; } }
+.mh-nv-btn { min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 800;
   color: #f3e3b0; background: rgba(8,16,40,.82); box-shadow: 0 0 0 1px rgba(232,196,106,.55); }
 .mh-nv-btn[data-on] { background: #b8892e; color: #1a1205; }
 .mh-nv-btn:active { transform: scale(.95); }
@@ -151736,7 +152532,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-vol-range { flex: 1 1 auto; min-width: 0; height: 30px; accent-color: #e8c46a; }
 .mh-nv-vol-row { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(232,196,106,.25); }
 .mh-nv-sheet { position: absolute; inset: 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.6); animation: mh-nv-fade .2s ease both; }
-.mh-nv-panel { width: min(100%, 720px); max-height: 92%; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; padding: 14px 14px max(14px, env(safe-area-inset-bottom));
+.mh-nv-panel { width: min(100%, 720px); max-height: 92%; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, #13214a, #070e26); box-shadow: 0 0 0 1px rgba(232,196,106,.7); }
 @media (min-width: 700px), (orientation: landscape) { .mh-nv-sheet { align-items: center; } .mh-nv-panel { border-radius: 16px; max-height: 88%; } }
 .mh-nv-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
@@ -151864,7 +152660,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-boot .mh-nv-rule { margin: 6px auto; }
   .mh-nv-boot-sub { font-size: 20px; }
   .mh-nv-boot [data-xmas-novel-title] .mh-nv-boot-press { margin-top: 8px; }
-  .mh-nv-boot [data-xmas-novel-title] .mh-nv-btn.wide { min-height: 40px; }
+  .mh-nv-boot [data-xmas-novel-title] .mh-nv-btn.wide { min-height: 44px; }
   .mh-nv-boot [data-xmas-novel-perfect] { margin-top: 8px; }
 }
 @media (min-width: 900px) and (min-height: 700px) { .mh-nv-text { font-size: 19px; } .mh-nv-box { min-height: 150px; } }
@@ -151958,7 +152754,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-sheet .mh-nv-panel { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .mh-nv-sheet .mh-nv-panel > .mh-nv-scroll { flex: none; overflow: visible; }
   .mh-nv-decide { position: sticky; bottom: calc(-1 * max(14px, env(safe-area-inset-bottom))); z-index: 2; margin-left: -14px; margin-right: -14px; padding: 8px 14px 10px; background: #0b1430; }
-  .mh-nv-decide .mh-nv-btn.wide { min-height: 42px; }
+  .mh-nv-decide .mh-nv-btn.wide { min-height: 44px; }
 }
 .mh-nv-decide .mh-nv-btn:not(:disabled) { background: #8f1d24; color: #fff3e0; box-shadow: 0 0 0 1px #e8c46a; }
 /* 人物の並びの置き場(登場人物の行・カーテンコール): 上の帯(ボタンと章の題)と文字の箱のあいだの、まん中(台帳 r1126-094 追記4。上に寄せた枠が章の題の帯にかぶっていた) */
@@ -152031,7 +152827,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 /* 上の帯のボタン */
 .mh-nv-btn { color: var(--hr-bone); background: rgba(6,4,4,.82); box-shadow: 0 0 0 1px rgba(109,11,18,.75); }
 .mh-nv-btn[data-on] { background: var(--hr-red); color: var(--hr-bone); }
-.mh-nv-where { color: var(--hr-bone2); }
+/* 章の題: 暗い背景や影絵に埋もれて読めなかった(総点検 AT-2611E-136・350・372・429)。明るい骨色・13px・濃い影で縁どる */
+.mh-nv-where { color: var(--hr-bone); font-size: 13px; font-weight: 700; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 1px 2px #000, 0 0 12px rgba(0,0,0,.9); }
 /* 文字の窓: 墨の黒、上だけ暗い赤の細い線。名札は左に赤い刻み */
 .mh-nv-box { border-radius: 4px; background: linear-gradient(180deg, rgba(16,11,10,.95), rgba(4,3,3,.97));
   box-shadow: 0 -1px 0 rgba(109,11,18,.95), inset 0 1px 0 rgba(0,0,0,.6), 0 3px 0 -2px rgba(109,11,18,.35), 0 18px 40px rgba(0,0,0,.75); }
@@ -152104,7 +152901,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-keys .lbl { font-size: 10px; letter-spacing: .2em; color: var(--hr-bone2); }
 .mh-nv-key { stroke: rgba(165,156,135,.38); }
 .mh-nv-key.lit { stroke: #f0dcae; filter: drop-shadow(0 0 3px rgba(240,200,120,.75)) drop-shadow(0 0 6px rgba(163,22,31,.6)); }
-.mh-nv-boot-btn:disabled { opacity: .45; }
+.mh-nv-boot-btn:disabled { opacity: .55; }
+.mh-nv-boot-btn [data-xmas-novel-off-hint] { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
 .mh-nv-boot-press { color: var(--hr-bone2); }
 .mh-hr-scratch { position: absolute; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(226,217,196,.22), transparent); }
 .mh-nv .overflow-y-auto, .mh-nv-scroll, .mh-nv-card { overflow-x: hidden; } /* 影がはみ出して横に動くのを止める */
@@ -152112,7 +152910,18 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @media (orientation: landscape) and (max-height: 560px) {
   .mh-hr-folder { padding: 14px 16px 14px; }
   .mh-hr-seal { width: 48px; height: 48px; font-size: 12px; }
-  .mh-nv-boot-stalker { left: 55%; top: 5%; width: min(50vw, 330px); }
+  .mh-nv-boot-stalker { left: -6%; top: 34%; width: min(34vw, 260px); opacity: .7; }
+  /* 横では表紙(左)と目次(右)の2列にする。縦積みだと「人物調書」から下と鍵の欄が画面の外に出て、続きがあるとも分からなかった
+     (総点検 AT-2611E-130・340)。右上の音と閉じるに目次がかぶらないよう、右に 120px あける */
+  .mh-nv-boot [data-xmas-novel-title] { max-width: min(calc(100% - 120px), 720px); margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "tab sel" "folder list" "keys list" "rib list"; grid-template-rows: auto auto auto 1fr; column-gap: 24px; align-items: start; }
+  .mh-nv-boot [data-xmas-novel-title] > .mh-hr-tab { grid-area: tab; justify-self: start; }
+  .mh-nv-boot [data-xmas-novel-title] > .mh-hr-folder { grid-area: folder; }
+  .mh-nv-boot [data-xmas-novel-title] > .mh-nv-boot-press { grid-area: sel; margin-top: 0; align-self: end; }
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-menu-list] { grid-area: list; margin-top: 4px; }
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-menu-list] > * + * { margin-top: 4px !important; }
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-perfect] { grid-area: keys; }
+  .mh-nv-boot [data-xmas-novel-title] > [data-xmas-novel-ribbons] { grid-area: rib; }
 }
 @media (orientation: landscape) and (max-height: 420px) {
   .mh-hr-tab { display: none; }
@@ -154085,6 +154894,7 @@ const xmasNovelBgmAt = (scene, idx) => {
     shifts.forEach(([rowId, k]) => {
       if (r && r.id === rowId) key = k;
     });
+    if (r && r.hush) key = 'silence';
   }
   return XMAS_NOVEL_VOCAL_BGM[key] || key;
 };
@@ -154584,7 +155394,7 @@ const XMAS_NOVEL_ICONS = {
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="12" cy="10" r="3"/><line x1="14.2" y1="12.2" x2="16.5" y2="14.5"/>',
   map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>',
   vol: '<polygon points="4 9 8 9 13 5 13 19 8 15 4 15 4 9"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>',
-  menu: '<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>'
+  menu: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
 };
 const XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1';
 const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([{
@@ -154740,7 +155550,7 @@ const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
 };
 const xmasNovelRouteStore = async (route, script = XMAS_NOVEL_SCRIPT) => {
   try {
-    await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRouteNormalize(route, script), false);
+    await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRoutePack(xmasNovelRouteNormalize(route, script)), false);
     return true;
   } catch (e) {
     return false;
@@ -154984,6 +155794,8 @@ const XmasNovelScreen = ({
     at: new WeakMap()
   });
   const lastWhoRef = useRef('');
+  const [hold, setHold] = useState(null);
+  const holdFireRef = useRef(null);
   const [reveal, setReveal] = useState(null);
   const pendingFxRef = useRef(null);
   const lastBodyRef = useRef('');
@@ -155120,6 +155932,13 @@ const XmasNovelScreen = ({
   const row = reply ? reply.list[reply.i] : st && st.row;
   const text = row ? xmasNovelFill(row.x, playerName) : '';
   const typing = row && (row.t === 'line' || row.t === 'band') && shown < text.length;
+  const holding = !!(hold && row && hold.id === row.id && !reply);
+  const releaseHold = () => {
+    const fn = holdFireRef.current;
+    holdFireRef.current = null;
+    setHold(null);
+    if (fn) fn();
+  };
   const arriveRow = (r, base, opts = {}) => {
     if (!r) return base;
     let s = base;
@@ -155128,8 +155947,16 @@ const XmasNovelScreen = ({
       ...s,
       read: [...s.read, r.k]
     };
-    if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);else xmasNovelSeStop();
-    if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r);else if (!opts.quiet && !xmasNovelSeQuiet && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread');
+    const holdMs = !skip && !opts.quiet && !opts.held && !opts.instant && (r.t === 'line' || r.t === 'band') && Number.isFinite(r.wait) && r.wait > 0 ? Math.min(1500, r.wait) : 0;
+    const later = [];
+    const soon = fn => {
+      if (holdMs) later.push(fn);else fn();
+    };
+    xmasNovelSeStop();
+    soon(() => {
+      if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
+      if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r);else if (!opts.quiet && !xmasNovelSeQuiet && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread');
+    });
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) {
       if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id];else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]);
@@ -155144,7 +155971,10 @@ const XmasNovelScreen = ({
       };
       if (xmasNovelIsSeRow(r) || vis === 'dark' || skip || !vis && !p.shake) {
         pendingFxRef.current = null;
-        fireFx(p);
+        if (holdMs) {
+          setFx(null);
+          later.push(() => fireFx(p));
+        } else fireFx(p);
       } else {
         pendingFxRef.current = p;
         setFx(null);
@@ -155237,7 +156067,16 @@ const XmasNovelScreen = ({
       kind: r.kind,
       q: r
     });
-    setShown(opts.instant ? 99999 : 0);
+    setShown(opts.instant || r.pace === 'fast' && !holdMs ? 99999 : 0);
+    holdFireRef.current = holdMs ? () => {
+      later.forEach(fn => fn());
+      if (r.pace === 'fast') setShown(99999);
+    } : null;
+    setHold(holdMs ? {
+      id: r.id,
+      ms: holdMs,
+      n: Date.now()
+    } : null);
     return s;
   };
   const arrive = (next, baseSave) => {
@@ -155456,6 +156295,10 @@ const XmasNovelScreen = ({
   };
   const goNext = () => {
     if (sheet || !row) return;
+    if (holding) {
+      releaseHold();
+      return;
+    }
     if (typing) {
       setShown(text.length);
       if (sw && !sw.fast) setSw(null);
@@ -155568,11 +156411,21 @@ const XmasNovelScreen = ({
       quiet: true
     });
   };
+  const slowRow = !!(row && row.pace === 'slow');
   useEffect(() => {
-    if (!typing) return undefined;
-    const id = setTimeout(() => setShown(n => Math.min(text.length, n + (skip ? 99999 : 2))), skip ? 0 : 38);
+    if (!typing || holding) return undefined;
+    const id = setTimeout(() => setShown(n => Math.min(text.length, n + (skip ? 99999 : slowRow ? 1 : 2))), skip ? 0 : slowRow ? 110 : 38);
     return () => clearTimeout(id);
-  }, [typing, shown, text, skip]);
+  }, [typing, shown, text, skip, holding, slowRow]);
+  useEffect(() => {
+    if (!holding) return undefined;
+    if (skip) {
+      releaseHold();
+      return undefined;
+    }
+    const id = setTimeout(releaseHold, hold.ms);
+    return () => clearTimeout(id);
+  }, [holding, skip, hold && hold.n]);
   const warmScene = st && st.scene ? st.scene : null;
   const warmIdx = st && st.cur ? st.cur.idx : 0;
   useEffect(() => {
@@ -155716,7 +156569,8 @@ const XmasNovelScreen = ({
     }, "記録")), React.createElement("div", {
       className: "mh-nv-boot-press mt-5 text-[11px] tracking-[0.3em]"
     }, "SELECT"), React.createElement("div", {
-      className: "mt-3 space-y-2.5"
+      className: "mt-3 space-y-2.5",
+      "data-xmas-novel-menu-list": true
     }, (() => {
       const items = [save.cur ? {
         key: 'continue',
@@ -155739,6 +156593,7 @@ const XmasNovelScreen = ({
           'data-xmas-novel-chapters': ''
         },
         off: !Object.keys(save.snaps).length,
+        offHint: '章を読むと挟まります',
         on: () => setMode('chapters')
       }, {
         key: 'endings',
@@ -155758,6 +156613,7 @@ const XmasNovelScreen = ({
           'data-xmas-novel-map-open': ''
         },
         off: !(save.read && save.read.length),
+        offHint: '1度読むと開きます',
         on: () => setMode('map')
       } : null, typeof XmasNovelProfile === 'function' ? {
         key: 'profile',
@@ -155785,7 +156641,10 @@ const XmasNovelScreen = ({
         className: "no"
       }, i + 1), React.createElement("span", null, it.label), React.createElement("span", {
         className: "lead"
-      }), it.cnt ? React.createElement("span", {
+      }), it.off && it.offHint ? React.createElement("span", {
+        className: "cnt",
+        "data-xmas-novel-off-hint": true
+      }, it.offHint) : it.cnt ? React.createElement("span", {
         className: "cnt"
       }, it.cnt) : null, it.spine || null));
     })()), React.createElement("div", {
@@ -156063,6 +156922,7 @@ const XmasNovelScreen = ({
     key: `text-${row.id}-${reply ? reply.i : ''}`,
     "data-tx": textFx || undefined,
     "data-typing": typing ? '' : undefined,
+    "data-xmas-novel-hold": holding ? '' : undefined,
     "data-pace": skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined
   }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(row.x || (row.stamp ? '……' : '登場人物')) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
     text: text,
@@ -156087,7 +156947,8 @@ const XmasNovelScreen = ({
   }, "(", row.note, ")"), !typing && row.t !== 'q' && React.createElement("span", {
     className: "mh-nv-next"
   }))), React.createElement("div", {
-    className: "mh-nv-top"
+    className: "mh-nv-top",
+    "data-xmas-novel-readbar": true
   }, React.createElement("span", {
     className: "mh-nv-where mh-nv-serif",
     "data-xmas-novel-where": true
@@ -156162,7 +157023,9 @@ const XmasNovelScreen = ({
     "aria-label": "メニュー"
   }, React.createElement(XmasNovelIcon, {
     d: XMAS_NOVEL_ICONS.menu
-  }))), got && React.createElement("div", {
+  }), React.createElement("span", {
+    className: "mh-nv-menu-lbl"
+  }, "メニュー"))), got && React.createElement("div", {
     className: "mh-nv-get",
     "data-xmas-novel-got": got.n,
     onClick: () => setGot(null)
@@ -156467,37 +157330,61 @@ const XmasNovelScreen = ({
     className: "mh-nv-plain mh-nv-serif mh-nv-gold mb-3 text-[17px] font-black"
   }, xmasNovelWrap(xmasNovelFill(q.x, playerName))), React.createElement("div", {
     className: "space-y-2.5"
-  }, xmasNovelOptionsOf(q, xmasNovelCtx(S, st.cur, save.endings, save.read)).map(o => {
-    const endAhead = !q.once && o.to ? xmasNovelEndingAhead(S, o.to) : null;
-    const seenEnd = endAhead && Array.isArray(save.endings) && save.endings.includes(endAhead) ? xmasNovelSceneById(S, endAhead) : null;
-    return React.createElement("button", {
-      type: "button",
-      key: o.i,
-      className: "mh-nv-choice mh-nv-serif",
-      "data-xmas-novel-option": o.i,
-      "data-pick": picked && picked.key === o.i ? '' : undefined,
-      "aria-pressed": !!(picked && picked.key === o.i),
-      onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : answer(q, o.i)
-    }, o.mark ? React.createElement("span", {
-      "data-xmas-novel-option-mark": true,
-      className: "mr-1 text-[12px]",
-      style: {
-        color: '#e8c873'
-      },
-      "aria-label": "新しい選択肢"
-    }, "✦") : null, o.gold ? React.createElement("span", {
-      "data-xmas-novel-option-gold": true,
-      className: "mh-nv-gold"
-    }, xmasNovelWrap(xmasNovelFill(o.x, playerName))) : xmasNovelWrap(xmasNovelFill(o.x, playerName)), o.gold && React.createElement("span", {
-      className: "mh-nv-plain mt-1 block text-[11px] font-bold",
-      style: {
-        color: '#d8bd72'
-      }
-    }, "なぜか、そうしなければいけない気がする"), seenEnd && React.createElement("span", {
-      "data-xmas-novel-seen-end": endAhead,
-      className: "mh-nv-plain mt-1 block text-[11px] font-bold text-rose-200"
-    }, "見たエンド: ", seenEnd.ending && seenEnd.ending.name ? `「${seenEnd.ending.name}」` : 'バッドエンド'));
-  })), q.once && React.createElement("div", {
+  }, (() => {
+    const opts = xmasNovelOptionsOf(q, xmasNovelCtx(S, st.cur, save.endings, save.read));
+    const seen = xmasNovelSeenOf(save);
+    const rs = xmasNovelReadScenes(seen.read);
+    const marks = q.score || q.once ? {} : Object.fromEntries(opts.map(o => [o.i, xmasNovelOptionSeen(S, st.cur, o, seen, rs)]));
+    const anyRead = !unreadRef.current || Object.values(marks).includes('read');
+    return opts.map(o => {
+      const readMark = anyRead ? marks[o.i] : '';
+      const endAhead = !q.once && o.to ? xmasNovelEndingAhead(S, o.to) : null;
+      const seenEnd = endAhead && Array.isArray(save.endings) && save.endings.includes(endAhead) ? xmasNovelSceneById(S, endAhead) : null;
+      return React.createElement("button", {
+        type: "button",
+        key: o.i,
+        className: "mh-nv-choice mh-nv-serif",
+        "data-xmas-novel-option": o.i,
+        "data-pick": picked && picked.key === o.i ? '' : undefined,
+        "aria-pressed": !!(picked && picked.key === o.i),
+        "data-xmas-novel-option-seen": readMark || undefined,
+        style: readMark === 'read' ? {
+          opacity: 0.58
+        } : undefined,
+        onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : answer(q, o.i)
+      }, readMark === 'new' && !o.mark ? React.createElement("span", {
+        "data-xmas-novel-option-new": true,
+        className: "mr-1 inline-block align-middle",
+        style: {
+          width: 7,
+          height: 7,
+          borderRadius: 9,
+          background: '#8fd0ff',
+          boxShadow: '0 0 6px rgba(143,208,255,.8)',
+          transform: 'translateY(-2px)'
+        },
+        "aria-label": "まだ読んでいない先"
+      }) : null, o.mark ? React.createElement("span", {
+        "data-xmas-novel-option-mark": true,
+        className: "mr-1 text-[12px]",
+        style: {
+          color: '#e8c873'
+        },
+        "aria-label": "新しい選択肢"
+      }, "✦") : null, o.gold ? React.createElement("span", {
+        "data-xmas-novel-option-gold": true,
+        className: "mh-nv-gold"
+      }, xmasNovelWrap(xmasNovelFill(o.x, playerName))) : xmasNovelWrap(xmasNovelFill(o.x, playerName)), o.gold && React.createElement("span", {
+        className: "mh-nv-plain mt-1 block text-[11px] font-bold",
+        style: {
+          color: '#d8bd72'
+        }
+      }, "なぜか、そうしなければいけない気がする"), seenEnd && React.createElement("span", {
+        "data-xmas-novel-seen-end": endAhead,
+        className: "mh-nv-plain mt-1 block text-[11px] font-bold text-rose-200"
+      }, "見たエンド: ", seenEnd.ending && seenEnd.ending.name ? `「${seenEnd.ending.name}」` : 'バッドエンド'));
+    });
+  })()), q.once && React.createElement("div", {
     className: "mh-nv-plain mt-2 text-[11px] font-bold text-rose-200"
   }, "決定したら、やり直しはできません"), (q.score || q.once) && decideBar('に決める')), sheet === 'menu' && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-nv-serif mh-nv-gold mb-3 text-center text-[18px] font-black"
@@ -156620,14 +157507,14 @@ const XMAS_NOVEL_RANK_TABS = [{
   view: 'xmas_novel_rank_ends',
   col: 'ends',
   order: 'place.asc,ends_at.asc',
-  rule: ['見たエンディングの種類の数。', '同じ数なら、先にその数に届いた人が上']
+  rule: ['見たエンドの種類の数。', '同じ数なら、先にその数に届いた人が上']
 }, {
   id: 'perfect',
   label: '一発正解',
   view: 'xmas_novel_rank_perfect',
   col: 'perfect',
   order: 'place.asc,perfect_at.asc',
-  rule: ['推理の問いを、1番はじめに答えたとき', '一発で当てた数(7問)。同じ数なら、', '見たエンディングの多い人が上']
+  rule: ['推理の問いを、1番はじめに答えたとき', '一発で当てた数(7問)。同じ数なら、', '見たエンドの多い人が上']
 }, {
   id: 'plays',
   label: '読んだ回数',
@@ -156934,7 +157821,7 @@ const XmasNovelRank = ({
     className: "mh-nv-serif mh-nv-gold text-center text-[22px] font-black tracking-widest"
   }, "ほかの探偵たち"), React.createElement("div", {
     className: "mt-1 text-center text-[11px] text-slate-400"
-  }, "全国 ・ 12/31 3:59 まで(そのあとも見られます)"), React.createElement("div", {
+  }, "全国 ・ 12/31(木) 午前3:59 まで(そのあとも見られます)"), React.createElement("div", {
     className: "mh-nvr-tabs",
     role: "tablist"
   }, XMAS_NOVEL_RANK_TABS.map(x => React.createElement("button", {
@@ -157005,13 +157892,13 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-head { flex: none; padding: calc(max(10px, env(safe-area-inset-top)) + 2px) 16px 8px; background: linear-gradient(#0b1430 75%, rgba(11,20,48,0)); }
 .mh-nvm-ttl { display: flex; align-items: center; gap: 8px; }
 .mh-nvm-ttl h2 { font-size: 19px; font-weight: 900; color: #e8c873; letter-spacing: .06em; }
-.mh-nvm-x { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; display: grid; place-items: center; font-weight: 900; }
+.mh-nvm-x { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; display: grid; place-items: center; font-weight: 900; }
 .mh-nvm-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
-.mh-nvm-tab { flex: 1; min-width: 0; text-align: center; padding: 6px 0; border-radius: 999px; font-size: 13px; font-weight: 900; border: 1px solid #b8913a; color: #e8c873; }
+.mh-nvm-tab { flex: 1; min-width: 0; min-height: 44px; text-align: center; padding: 6px 0; border-radius: 999px; font-size: 13px; font-weight: 900; border: 1px solid #b8913a; color: #e8c873; }
 .mh-nvm-tab[data-on] { background: linear-gradient(#e8c873, #b8913a); color: #2a1a05; }
 .mh-nvm-ends { flex: none; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(200,50,60,.25); border: 1px solid rgba(232,120,120,.6); white-space: nowrap; }
-.mh-nvm-back { display: block; width: 100%; margin-top: 8px; padding: 7px 0; border-radius: 10px; font-size: 13px; font-weight: 900; color: #fff; background: rgba(200,50,60,.55); border: 1px solid #f0a0a0; }
-.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 10px; color: #9fb0d8; }
+.mh-nvm-back { display: block; width: 100%; margin-top: 8px; min-height: 44px; padding: 7px 0; border-radius: 10px; font-size: 13px; font-weight: 900; color: #fff; background: rgba(200,50,60,.55); border: 1px solid #f0a0a0; }
+.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 11px; color: #b4c2e4; }
 .mh-nvm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
 .mh-nvm-it { position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 0 4px 52px; }
 .mh-nvm-it::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: linear-gradient(#e8c873, #b8913a); box-shadow: 0 0 8px rgba(232,200,115,.45); }
@@ -157020,7 +157907,7 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-it[data-dark] .mh-nvm-door { background: #1a2342; border-color: #3a4670; color: #5d6a90; box-shadow: none; }
 .mh-nvm-chap { padding-left: 76px; min-height: 50px; margin-top: 6px; }
 .mh-nvm-cname { font-size: 15px; font-weight: 900; line-height: 1.3; }
-.mh-nvm-it[data-dark] .mh-nvm-cname { color: #5d6a90; }
+.mh-nvm-it[data-dark] .mh-nvm-cname { color: #8290b8; }
 .mh-nvm-mk { position: absolute; left: 18px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 12px; font-weight: 900; z-index: 1; }
 .mh-nvm-mk[data-k="action"] { transform: rotate(45deg) scale(.86); background: #7a1f28; border: 2px solid #f0a0a0; border-radius: 4px; }
 .mh-nvm-mk[data-k="action"] > span { transform: rotate(-45deg); }
@@ -157031,26 +157918,29 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-it[data-now] .mh-nvm-mk { box-shadow: 0 0 0 3px #fff, 0 0 16px 4px rgba(255,90,90,.9); }
 .mh-nvm-lab { min-width: 0; flex: 1; font-size: 12.5px; font-weight: 800; line-height: 1.35; }
 .mh-nvm-lab small { display: block; font-size: 10.5px; font-weight: 600; color: #9fb0d8; }
-.mh-nvm-it[data-dark] .mh-nvm-lab { color: #5d6a90; }
-.mh-nvm-it[data-dark] .mh-nvm-lab small { color: #3f4b70; }
+.mh-nvm-it[data-dark] .mh-nvm-lab { color: #8290b8; }
+.mh-nvm-it[data-dark] .mh-nvm-lab small { color: #66739a; }
 .mh-nvm-fold { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 44px; text-align: left; color: inherit; }
 .mh-nvm-fold:disabled { cursor: default; }
 .mh-nvm-cnt { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #9fb0d8; }
 .mh-nvm-folded { display: flex; justify-content: flex-end; padding: 2px 0 6px 52px; }
 .mh-nvm-folded .mh-nvm-ends-list { max-width: 100%; }
-button.mh-nvm-orn { text-align: left; cursor: pointer; padding-right: 18px; }
-button.mh-nvm-orn::after { content: "↺"; position: absolute; right: 6px; top: 4px; font-size: 10px; color: #ffe0e0; }
-.mh-nvm-redo { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; background: rgba(232,200,115,.08); display: grid; place-items: center; font-size: 15px; font-weight: 900; }
+button.mh-nvm-orn { text-align: left; cursor: pointer; padding-right: 22px; min-height: 40px; }
+button.mh-nvm-orn::after { content: "↺"; position: absolute; right: 6px; top: 50%; margin-top: -8px; font-size: 11px; line-height: 16px; color: #ffe0e0; }
+/* 読み直しの↻: 見た目は32pxのまま、押せる範囲を44pxに広げる(総点検 AT-2611E-376) */
+.mh-nvm-redo::after { content: ""; position: absolute; inset: -6px; }
+.mh-nvm-redo { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; background: rgba(232,200,115,.08); display: grid; place-items: center; font-size: 15px; font-weight: 900; }
 .mh-nvm-now { flex: none; padding: 3px 8px; font-size: 10px; font-weight: 900; color: #fff; background: #c8323c; border-radius: 3px; box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(255,80,80,.9); white-space: nowrap; }
 .mh-nvm-ends-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; max-width: 52%; }
-.mh-nvm-orn { position: relative; min-width: 96px; max-width: 150px; padding: 5px 8px 5px 24px; border-radius: 13px; font-size: 10.5px; font-weight: 800; line-height: 1.3; background: linear-gradient(135deg, #8a1c26, #4a0f15); border: 1px solid #f0a0a0; color: #ffe9e9; }
+.mh-nvm-orn { position: relative; min-width: 96px; max-width: 150px; padding: 5px 8px 5px 24px; border-radius: 13px; font-size: 11.5px; font-weight: 800; line-height: 1.3; background: linear-gradient(135deg, #8a1c26, #4a0f15); border: 1px solid #f0a0a0; color: #ffe9e9; }
 .mh-nvm-orn::before { content: ""; position: absolute; left: 7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd2d2, #c8323c 60%, #6a1018); box-shadow: 0 0 6px rgba(255,120,120,.8); }
-.mh-nvm-orn small { display: block; font-size: 9.5px; font-weight: 600; color: #f7c2c2; }
+.mh-nvm-orn small { display: block; font-size: 10.5px; font-weight: 600; color: #f7c2c2; }
 .mh-nvm-orn[data-good] { background: linear-gradient(135deg, #7a5a14, #3d2c08); border-color: #e8c873; }
 .mh-nvm-orn[data-good]::before { background: radial-gradient(circle at 35% 30%, #fff3c0, #e8c873 60%, #7a5a14); }
-.mh-nvm-orn[data-unseen] { background: #151d38; border-color: #3a4670; color: #5d6a90; }
+/* まだ見ていない札も紺に溶けないように(総点検 AT-2611E-386) */
+.mh-nvm-orn[data-unseen] { background: #1b2546; border-color: #5a6893; border-style: dashed; color: #9aa7cc; }
 .mh-nvm-orn[data-unseen]::before { background: #2a3456; box-shadow: none; }
-.mh-nvm-orn[data-unseen] small { color: #3f4b70; }
+.mh-nvm-orn[data-unseen] small { color: #7f8cb3; }
 .mh-nvm-lane { margin: 14px 0 0; padding: 4px 10px; border-left: 3px solid #b8913a; font-size: 11px; font-weight: 900; color: #e8c873; letter-spacing: .08em; }
 .mh-nvm-lane[data-dark] { border-left-color: #3a4670; color: #5d6a90; }
 .mh-nvm-lane[data-if] { border-left-style: dashed; } /* もしもの道(真グッドのあとだけ・r1126-108 第4弾)は金の点線 */
@@ -157507,9 +158397,7 @@ const XmasNovelMap = ({
     className: "mh-nvm-ttl"
   }, React.createElement("h2", {
     className: "mh-nv-serif"
-  }, "聖夜の見取り図"), React.createElement("span", {
-    className: "text-[11px] text-slate-400"
-  }, "分岐の地図"), React.createElement("button", {
+  }, "見取り図"), React.createElement("button", {
     type: "button",
     className: "mh-nvm-x",
     "data-xmas-novel-map-close": true,
@@ -158383,7 +159271,7 @@ const XmasNovelProfile = ({
       className: "min-w-0 flex-1"
     }, p.role && React.createElement("div", {
       className: "mh-nv-prof-type mh-nv-prof-role"
-    }, met ? p.role : '――――'), met && p.kana && React.createElement("div", {
+    }, met ? p.role : 'まだ会っていない人物'), met && p.kana && React.createElement("div", {
       className: "mh-nv-prof-type mh-nv-prof-kana",
       "data-xmas-novel-profile-kana": true
     }, p.kana), React.createElement("div", {
@@ -158418,17 +159306,20 @@ const XmasNovelProfile = ({
         }))
       }, React.createElement("span", {
         className: "mh-nv-serif"
-      }, "封"), "押すと開きます") : React.createElement("div", {
+      }, "封"), xmasNovelWrap('答えに近いので伏せています。押すと開きます')) : React.createElement("div", {
         className: "mh-nv-prof-type mh-nv-prof-text"
       }, ok ? xmasNovelWrap(p[st.key] || '') : React.createElement("span", {
         className: "mh-nv-prof-black",
         style: {
           width: '11em'
         }
-      })), !ok && React.createElement("div", {
+      })), !ok && met && React.createElement("div", {
         className: "mh-nv-prof-hint"
-      }, xmasNovelWrap(met ? `${st.hint}、書き足されます` : 'この人物に会うと、書き足されます')));
-    }))), React.createElement("button", {
+      }, xmasNovelWrap(`${st.hint}、書き足されます`)));
+    })), !met && React.createElement("div", {
+      className: "mh-nv-prof-hint mt-2",
+      "data-xmas-novel-profile-unmet": true
+    }, xmasNovelWrap('この人物に会うと、4つの欄が書き足されます'))), React.createElement("button", {
       type: "button",
       className: "mh-nv-btn wide mt-4",
       "data-xmas-novel-profile-back": true,
@@ -158510,6 +159401,23 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-hint { margin-top: 2px; font-size: 10px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-seal { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 12px; color: var(--hr-bone2, #a59c87); background: repeating-linear-gradient(135deg, #1d1711 0 8px, #191410 8px 16px); box-shadow: 0 0 0 1px rgba(165,156,135,.25); }
 .mh-nv-prof-seal span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hr-red2, #a3161f); color: #c01622; font-weight: 900; }
+/* 主役の写真を大きく(96px だと顔が見えなかった・総点検 AT-2611E-355・363) */
+.mh-nv-prof-photo.big { width: 124px; }
+/* 背の低い横(総点検 AT-2611E-131・132・361): 一覧は6列で12人を2段に、調書は写真と名前(左)・4つの欄(右)の2列にする。
+   前は縦と同じ1列のまま中央に細く置かれ、左右が空いて下がはみ出していた */
+@media (orientation: landscape) and (max-height: 560px) {
+  /* 右上の音と閉じるに重ならないよう、右に 120px あけて左に寄せる(総点検 AT-2611E-368) */
+  .mh-nv [data-xmas-novel-profile-list] { max-width: min(calc(100% - 120px), 600px); margin-left: 0; }
+  .mh-nv-prof-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .mh-nv [data-xmas-novel-profile] { max-width: min(calc(100% - 120px), 760px); margin-left: 0; }
+  .mh-nv-prof-sheet { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "top top" "head list" "say list" "unmet list" ". list"; grid-template-rows: auto auto auto auto 1fr; column-gap: 18px; align-items: start; }
+  .mh-nv-prof-sheet > .mh-nv-prof-top { grid-area: top; }
+  .mh-nv-prof-sheet > .mh-nv-prof-head { grid-area: head; }
+  .mh-nv-prof-sheet > .mh-nv-prof-say { grid-area: say; }
+  .mh-nv-prof-sheet > [data-xmas-novel-profile-unmet] { grid-area: unmet; }
+  .mh-nv-prof-sheet > ul { grid-area: list; margin-top: 0; }
+  .mh-nv-prof-photo.big { width: 104px; }
+}
 @media (prefers-reduced-motion: reduce) { .mh-nv-prof-cell, .mh-nv-prof-photo { transform: none !important; } }
 `;
 const ASSISTANT_CHAT_URL = `${SUPABASE_URL}/functions/v1/assistant-chat`;
@@ -174719,7 +175627,7 @@ function assistantLifeSleepMeasured(pid, src) {
   const s0 = String(src || '').replace(/[?#].*$/, ''),
     base = `${who.imageDir}/`,
     i = s0.indexOf(base);
-  const rel = i >= 0 ? s0.slice(i + base.length) : '';
+  const rel = i >= 0 ? s0.slice(i + base.length).replace(/\.webp$/, '.PNG') : '';
   return rel === `${who.imagePrefix}_normal.PNG` ? 'full' : rel === `face/${who.imagePrefix}_normal.PNG` ? 'face' : null;
 }
 function assistantLifeSleepArt(pid, src) {
@@ -174895,7 +175803,7 @@ function AssistantLifeSleepEyes({
     h: h,
     style: style
   });
-  if (/_sleep\.PNG/i.test(String(src || ''))) return null;
+  if (/_sleep\.(?:PNG|webp)/i.test(String(src || ''))) return null;
   {
     const art = assistantLifeSleepArt(pid, src);
     if (art) {
@@ -199920,7 +200828,7 @@ function AssistantMasmonRanchBand() {
     onClick: () => assistantMasmonRanchOpen(open[0]),
     "data-amgr-band-open": true,
     className: "mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95"
-  }, "🎫 助手のマスモンにチケットを使う(あと", open.length, "人)") : React.createElement("p", {
+  }, "🎫 助手マスモンにチケットを使う(あと", open.length, "人)") : React.createElement("p", {
     className: "mt-1 text-[11px] font-bold text-slate-300"
   }, "この時間帯はみんなに使いました")), React.createElement(AssistantMasmonRanchHost, null));
 }
@@ -257122,15 +258030,16 @@ const cardArtBoxOf = v => Array.isArray(v) && v.length === 6 ? {
 const cardArtKnownBox = (who, expression, src) => {
   if (!who || !who.imagePrefix || !who.imageDir || typeof assistantExpressionName !== 'function') return null;
   const ex = assistantExpressionName(who, expression);
-  return src === `${who.imageDir}/${who.imagePrefix}_${ex}.PNG` ? cardArtBoxOf(CARD_ART_KNOWN_BOX[`${who.imagePrefix}_${ex}`]) : null;
+  const file = `${who.imageDir}/${who.imagePrefix}_${ex}.PNG`;
+  return src === file || typeof assistantArtFile === 'function' && src === assistantArtFile(file) ? cardArtBoxOf(CARD_ART_KNOWN_BOX[`${who.imagePrefix}_${ex}`]) : null;
 };
 const cardArtKnownBoxBySrc = src => {
   if (typeof src !== 'string' || typeof ASSISTANTS === 'undefined' || !Array.isArray(ASSISTANTS)) return null;
   for (const who of ASSISTANTS) {
     const head = who && who.imageDir && who.imagePrefix ? `${who.imageDir}/${who.imagePrefix}_` : '';
-    if (head && src.startsWith(head) && src.endsWith('.PNG')) return cardArtKnownBox(who, src.slice(head.length, -4), src);
+    if (head && src.startsWith(head) && /\.(?:PNG|webp)$/.test(src)) return cardArtKnownBox(who, src.slice(head.length).replace(/\.(?:PNG|webp)$/, ''), src);
   }
-  const sm = /(?:^|\/)(stand-normal\/[a-z]+_[a-z]+)\.png(?:\?.*)?$/.exec(src);
+  const sm = /(?:^|\/)(stand-normal\/[a-z]+_[a-z]+)\.(?:png|webp)(?:\?.*)?$/.exec(src);
   return sm ? cardArtBoxOf(CARD_ART_KNOWN_BOX[sm[1]]) : null;
 };
 const cardArtKnownBoxFor = (src, known) => new Promise(resolve => {
@@ -257145,7 +258054,7 @@ const cardArtKnownBoxFor = (src, known) => new Promise(resolve => {
 });
 const cardArtFaceBySrc = src => {
   if (typeof src !== 'string' || typeof ASSISTANTS === 'undefined' || !Array.isArray(ASSISTANTS) || typeof assistantLifeStandFace !== 'function') return null;
-  const m = /\/([a-z]+)_[a-z]+\.png$/i.exec(src.split('?')[0]);
+  const m = /\/([a-z]+)_[a-z]+\.(?:png|webp)$/i.exec(src.split('?')[0]);
   const who = m ? ASSISTANTS.find(x => x && x.imagePrefix === m[1]) : null;
   if (!who || /\/(face|temp)\//.test(src)) return null;
   try {
@@ -295779,15 +296688,17 @@ function MonsterHeroGame() {
       key: p.key + 1
     } : p)
   } : null;
-  const startRhythmListen = (song, difficulty) => {
+  const startRhythmListen = (song, difficulty, opts = null) => {
     if (!song || !difficulty) return;
     if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return;
     if (!rhythmChartPlayable(song, difficulty.id)) return;
     if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
+    const mv = !!(opts && opts.mv) && typeof rhythmSongMv === 'function' && !!rhythmSongMv(song);
     setRhythmPlay({
       song,
       difficulty,
-      from: 'listen'
+      from: 'listen',
+      mv
     });
     setGameState('RHYTHM_PLAY');
   };
@@ -295798,6 +296709,7 @@ function MonsterHeroGame() {
   const rhythmListenProps = {
     phase: 'try',
     listen: true,
+    mv: !!(rhythmPlay && rhythmPlay.mv),
     onEnd: leaveRhythmListen,
     onFix: leaveRhythmListen,
     onLoop: leaveRhythmListen
@@ -309602,7 +310514,7 @@ function MonsterHeroGame() {
         }, React.createElement("span", {
           className: `shrink-0 whitespace-nowrap text-[10px] leading-tight font-black text-center ${species && speciesRewardClaimed(key) ? 'text-slate-500' : 'text-fuchsia-200'}`
         }, "クリア", React.createElement("br", null), "報酬"), React.createElement("div", {
-          className: "flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35]"
+          className: "flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35] [@media(orientation:landscape)_and_(max-height:520px)]:whitespace-normal"
         }, species ? (() => {
           const claimed = speciesRewardClaimed(key);
           return React.createElement(React.Fragment, null, React.createElement("b", {
@@ -309612,7 +310524,11 @@ function MonsterHeroGame() {
           }, claimed ? '✅ 受取済み（初回のみ）' : '初回クリアのみ'));
         })() : React.createElement(React.Fragment, null, React.createElement("b", {
           className: "block text-[10px] text-white"
-        }, "経験値：", quick && quickRewardPolicy !== QUICK_REWARD_POLICY_GROWTH ? '0' : quick ? bonusLabel(setting.xp || setting.score) : pro ? `絆×${PRO_BOND_XP_MULT}・ブリーダー×${PRO_BREEDER_XP_MULT}` : '通常'), React.createElement("b", {
+        }, "経験値：", quick && quickRewardPolicy !== QUICK_REWARD_POLICY_GROWTH ? '0' : quick ? bonusLabel(setting.xp || setting.score) : pro ? React.createElement(React.Fragment, null, React.createElement("span", {
+          className: "whitespace-nowrap"
+        }, `絆×${PRO_BOND_XP_MULT}・`), React.createElement("wbr", null), React.createElement("span", {
+          className: "whitespace-nowrap"
+        }, `ブリーダー×${PRO_BREEDER_XP_MULT}`)) : '通常'), React.createElement("b", {
           className: "block text-[10px] text-fuchsia-100"
         }, React.createElement("span", {
           "aria-hidden": "true"
@@ -319154,7 +320070,7 @@ function MonsterHeroGame() {
         className: "mt-2 grid grid-cols-4 gap-2"
       }, exprs.map(e => React.createElement("img", {
         key: e,
-        src: `${a.imageDir}/${a.imagePrefix}_${e}.PNG`,
+        src: typeof assistantArtFile === 'function' ? assistantArtFile(`${a.imageDir}/${a.imagePrefix}_${e}.PNG`) : `${a.imageDir}/${a.imagePrefix}_${e}.PNG`,
         alt: `${a.name} ${e}`,
         loading: "lazy",
         className: "w-full rounded-lg bg-slate-900"
