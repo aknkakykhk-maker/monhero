@@ -575,6 +575,7 @@ const SHOTS_N12 = [
 const SHOTS_DL = [];
 [['p1-wz4', 'WZ-4-19', 1, ['END-G'], { kuroba: 'dead', mochimaru: 'dead' }, '登場人物の窓(記録係の聖夜・4人)'],
  ['p2-c3', '3-1-17', 1, null, {}, '登場人物の窓(第3章・黒羽)'],
+ ['p3-intro', '1-6-4', 1, null, {}, '登場人物の窓(第1章・最初の夜の紹介)'],
  ['b1-kuroba', '3-1-4', 1, null, {}, '倒れた帯(第3章・黒羽)'],
  ['b2-mochi', '10-3-7', 1, null, {}, '倒れた帯(第10章・もちまる)']].forEach(([name, row, side, endings, panel, label]) => {
   SHOTS_DL.push({ name: `${name}-tate`, row, side, endings, panel, wait: name[0] === 'b' ? 7000 : 0, label: `${label}(縦)` });
