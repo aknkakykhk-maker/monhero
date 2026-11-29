@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c05c1ab50981ef93
+// source-sha256: 7b79ce4e9e652e52
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -172520,6 +172520,49 @@ const XMAS_NOVEL_SCRIPT = {
       dur: 3.1
     };
   };
+  S.musicBox = (ctx, out) => {
+    const t0 = ctx.currentTime + 0.02,
+      room = withReverb(ctx, gainNode(ctx, out, 0.9), 1.6, 0.32);
+    const hz = {
+      E5: 659.25,
+      D5: 587.33,
+      C5: 523.25,
+      A4: 440
+    };
+    [[0, 'E5'], [0.42, 'D5'], [0.84, 'C5'], [1.4, 'A4']].forEach(([d, n], i) => {
+      const t = t0 + d,
+        f = hz[n],
+        v = i === 3 ? 0.9 : 1;
+      tone(ctx, room, t, {
+        f,
+        attack: 0.002,
+        dur: 1.5,
+        peak: 0.34 * v
+      });
+      tone(ctx, room, t, {
+        f: f * 2,
+        attack: 0.002,
+        dur: 0.6,
+        peak: 0.07 * v
+      });
+      tone(ctx, room, t, {
+        f: f * 5.4,
+        attack: 0.001,
+        dur: 0.12,
+        peak: 0.05 * v
+      });
+      noiseHit(ctx, room, t, {
+        f: 5200,
+        q: 3,
+        dur: 0.008,
+        peak: 0.05 * v,
+        offset: 0.17 * i
+      });
+    });
+    return {
+      dur: 3.2
+    };
+  };
   const LIST = [['knock', 'ノック「ドン、ドン！」(木の扉を拳で)', '事件簿: 扉を叩く(kind: heavy 重い扉 / glass 窓ガラス / soft 小さな「コン」)。1打ごとに少しずつ違う', {
     count: 3
   }], ['knockGlass', '窓ガラスを指で叩く「コン……コン」', '事件簿: 窓・鏡を叩く', {
@@ -172550,7 +172593,7 @@ const XMAS_NOVEL_SCRIPT = {
     beats: 8
   }], ['heartbeatFade', '弱まっていく心臓「ドクン……ドクン…………」', '事件簿: 意識が遠のく・死に近づく(1打ごとに間が広がり、弱く、こもる)', {
     beats: 6
-  }], ['assault', '襲う一打「ガッ……ゴッ」', '事件簿: 殴られる・後ろから襲われる瞬間(count で2〜3打)', {}], ['struggle', 'もみ合い「ザッ、ドン、ハッ……」', '事件簿: つかみ合う・振りほどこうとする', {}], ['ringing', '耳鳴り「キーーン」(小さく)', '事件簿: 衝撃のあと・頭を打ったあと', {}], ['fadeAway', '意識が遠のく「……ゥゥゥ」', '事件簿: まわりの音がこもって遠ざかる・意識が切れる', {}], ['lastBreath', '最後の弱い息「……は……ぁ」', '事件簿: 息を引き取る', {}], ['fallFloor', '木の床に倒れる「ドサッ……ゴトッ」', '事件簿: 人が床に崩れ落ちる', {}], ['fallSnow', '雪に倒れる「ザフッ」', '事件簿: 雪の庭・山道で倒れる', {}], ['fallStairs', '階段を落ちる「ドッ、ゴッ、ドドッ……ドサッ」', '事件簿: 階段から突き落とされる・転げ落ちる', {}]];
+  }], ['assault', '襲う一打「ガッ……ゴッ」', '事件簿: 殴られる・後ろから襲われる瞬間(count で2〜3打)', {}], ['struggle', 'もみ合い「ザッ、ドン、ハッ……」', '事件簿: つかみ合う・振りほどこうとする', {}], ['ringing', '耳鳴り「キーーン」(小さく)', '事件簿: 衝撃のあと・頭を打ったあと', {}], ['fadeAway', '意識が遠のく「……ゥゥゥ」', '事件簿: まわりの音がこもって遠ざかる・意識が切れる', {}], ['lastBreath', '最後の弱い息「……は……ぁ」', '事件簿: 息を引き取る', {}], ['fallFloor', '木の床に倒れる「ドサッ……ゴトッ」', '事件簿: 人が床に崩れ落ちる', {}], ['fallSnow', '雪に倒れる「ザフッ」', '事件簿: 雪の庭・山道で倒れる', {}], ['fallStairs', '階段を落ちる「ドッ、ゴッ、ドドッ……ドサッ」', '事件簿: 階段から突き落とされる・転げ落ちる', {}], ['musicBox', 'オルゴールの子守歌「ポロン……」', '事件簿: オルゴールが鳴る(決め手の子守歌)', {}]];
   root.MH_SE_SYNTH = {
     list: LIST.map(([id, name, scene, demo]) => ({
       id,
@@ -175622,7 +175665,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   musicbox: {
     gap: 0,
     hold: 1800,
-    play: ['nvMusicBox']
+    play: ['L.musicBox']
   },
   clap: {
     gap: 0,
