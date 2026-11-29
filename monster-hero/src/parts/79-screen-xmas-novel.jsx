@@ -2003,8 +2003,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   useEffect(() => {
     if (!sheet || typeof sheet !== 'object' || !sheet.q) return undefined;
     let high = true;
-    const tick = () => { const fn = xmasNovelSeFn('nvClockTick') || xmasNovelSeFn('nvTick'); if (fn) fn(high); high = !high; };
-    const id = setInterval(tick, 640);
+    // 重い振り子の柱時計を1秒に1打(79-xmas-novel-se.jsx の xmasNovelClockTick・r1126-115 追記13。前は 0.64 秒おきのチクタク)
+    const tick = () => { xmasNovelClockTick(!high); high = !high; };
+    const id = setInterval(tick, XMAS_NOVEL_CLOCK_EVERY);
     const first = setTimeout(tick, 250);
     return () => { clearInterval(id); clearTimeout(first); };
   }, [sheet]);
