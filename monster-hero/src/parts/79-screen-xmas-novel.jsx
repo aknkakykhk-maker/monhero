@@ -472,6 +472,10 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-boot-btn .no { width: 18px; color: var(--hr-red2); font-size: 13px; }
 .mh-nv-boot-btn .lead { flex: 1; align-self: center; border-bottom: 1px dotted rgba(165,156,135,.35); }
 .mh-nv-boot-btn .cnt { font-size: 12px; color: var(--hr-bone2); }
+/* 遺された影: 新しく見た死があるとき、ふちが一度だけ赤く灯る(r1126-115 追記34)。動きを減らす設定では灯ったまま止める */
+.mh-nv-boot-btn[data-glow] { animation: mh-nv-deaths-glow 2.4s ease-out 1 both; }
+@keyframes mh-nv-deaths-glow { 0% { box-shadow: 0 0 0 1.5px rgba(163,22,31,0); } 35% { box-shadow: 0 0 0 1.5px rgba(163,22,31,.95), 0 0 16px rgba(163,22,31,.55); } 100% { box-shadow: 0 0 0 1px rgba(163,22,31,.6), 0 0 6px rgba(163,22,31,.25); } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-boot-btn[data-glow] { animation: none; box-shadow: 0 0 0 1px rgba(163,22,31,.6); } }
 /* 綴じた結末の背表紙(見た分だけ下から赤く染まる)と、一発で解いた鍵の印(r1126-112 追記5) */
 .mh-nv-spine { position: relative; flex: none; width: 15px; height: 34px; border-radius: 1px 1px 0 0; overflow: hidden; background: linear-gradient(90deg, #2a221c, #3a2f26 45%, #221b16); box-shadow: 0 0 0 1px rgba(165,156,135,.35), 2px 2px 4px rgba(0,0,0,.6); }
 .mh-nv-spine .ink { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(163,22,31,.75), var(--hr-red) 40%, #3a0508); box-shadow: 0 -2px 4px rgba(163,22,31,.45); }
@@ -1391,7 +1395,7 @@ const xmasNovelSeTimesOf = (kind, row, times) => {
 };
 let xmasNovelSeTimers = [];
 let xmasNovelSeLast = { kind: '', at: 0 };
-const xmasNovelSeStop = () => { xmasNovelSeTimers.forEach((t) => clearTimeout(t)); xmasNovelSeTimers = []; };
+const xmasNovelSeStop = () => { xmasNovelSeTimers.forEach((t) => clearTimeout(t)); xmasNovelSeTimers = []; if (typeof xmasNovelLibCancel === 'function') xmasNovelLibCancel(); };
 const xmasNovelSeFn = (name) => { try { const fn = (Audio_.fgSe || Audio_.se)[name]; return typeof fn === 'function' ? fn : null; } catch (e) { return null; } };
 const xmasNovelSeHit = (kind) => {
   try {
@@ -1412,7 +1416,9 @@ let xmasNovelSeQuiet = false;
 const xmasNovelRowSe = (kindIn, times, row) => {
   xmasNovelSeStop();
   if (xmasNovelSeQuiet) return;
-  const kind = xmasNovelSeKindOf(kindIn, row);
+  // 素材庫の音(L. 合成・F. ファイル)は 79-xmas-novel-se.jsx が鳴らす。S. は手持ちの音を文から選び直さずにそのまま(r1126-115 追記7③)
+  if (/^[LF]\./.test(String(kindIn))) { xmasNovelLibPlay(kindIn, Number(times) || 0); return; }
+  const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
   const n = Math.max(1, Math.min(3, xmasNovelSeTimesOf(kind, row, times)));
@@ -2046,6 +2052,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   useEffect(() => { if (!rankOff && typeof xmasNovelRankFlush === 'function') void xmasNovelRankFlush(S); }, []);
   const [save, setSave] = useState(null);
   const [mode, setMode] = useState('title'); // title / read / endings / chapters / ranking(r1126-107)
+  // 遺された影で前に見た死(目次のふちを灯すかどうか)。題の画面へ戻るたびに読み直す(図鑑を開くと見た物になる・r1126-115 追記34)
+  const [deathsSeen, setDeathsSeen] = useState(null);
+  useEffect(() => {
+    if (mode !== 'title' || typeof xmasNovelDeathsSeenLoad !== 'function') return undefined;
+    let alive = true;
+    xmasNovelDeathsSeenLoad().then((s) => { if (alive) setDeathsSeen(s.ids); });
+    return () => { alive = false; };
+  }, [mode]);
   const [st, setSt] = useState(null); // xmasNovelSettle の結果(いまの行)
   const [reply, setReply] = useState(null); // { list:[行], i, then, q } 問いの返しを読んでいるところ
   const [shown, setShown] = useState(0); // 文字送りで出した字数
@@ -2156,7 +2170,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       });
     });
     xmasNovelBgm('silence'); // 開いた所(題の画面)は曲なしで、柱時計の環境音(r1126-093 追記3)。前: 呪われた騎士の時計仕掛け。歌の入った Kiss からはじまるミステリーをやめ、柱時計の不穏な曲に(r1126-093)
-    return () => { alive = false; xmasNovelSeStop(); if (storeTimer.current) clearTimeout(storeTimer.current); };
+    return () => { alive = false; xmasNovelSeStop(); xmasNovelLibStopAll(); if (storeTimer.current) clearTimeout(storeTimer.current); };
   }, []);
   const putRoute = (next) => {
     if (!next) return;
@@ -2180,7 +2194,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     start(b);
   };
   // 既読飛ばしの間は帯の1回の音を止める(r1126-093 追記3)
-  useEffect(() => { xmasNovelSeQuiet = !!skip; if (skip) xmasNovelSeStop(); }, [skip]);
+  useEffect(() => { xmasNovelSeQuiet = !!skip; if (skip) { xmasNovelSeStop(); xmasNovelLibStopAll(); } }, [skip]);
   // 場所の環境音: 読んでいる場面の背景で決め、題の画面は柱時計。選択肢を待つ間のチクタクとかぶる柱時計は、その間だけ止める。
   //   既読飛ばしで場面がつぎつぎ替わっても重ねないよう、0.35 秒落ち着いてから替える。閉じたら止める
   const ambSceneId = st && st.scene ? st.scene.id : '';
@@ -2391,6 +2405,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     }
     goNext();
   };
+  // 指で叩いて進めた時(オート・既読飛ばしは advance を直接呼ぶので鳴らない)。次の行へ進む時だけ紙をめくる音(r1126-115 追記10①)
+  const tapAdvance = () => {
+    if (!card && !sheet && row && !typing && row.t !== 'q' && !(saveRef.current && saveRef.current.auto) && !skip) xmasNovelPageSe();
+    advance();
+  };
   const goNext = () => {
     if (sheet || !row) return;
     if (holding) { releaseHold(); return; } // 一拍はタップで抜ける
@@ -2527,7 +2546,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     return (
       <div className="mh-nv mh-nv-boot" data-xmas-novel={mode}>
         <div className="mh-nv-noise" /><div className="mh-nv-scan" />
-        {mode !== 'map' && mode !== 'endings' && <div className="mh-nv-top"><span className="mh-nv-where" />{volBtn}<button type="button" className="mh-nv-btn" data-xmas-novel-close onClick={close} aria-label="閉じる"><X size={18} /></button></div>}
+        {mode !== 'map' && mode !== 'endings' && mode !== 'deaths' && <div className="mh-nv-top"><span className="mh-nv-where" />{volBtn}<button type="button" className="mh-nv-btn" data-xmas-novel-close onClick={close} aria-label="閉じる"><X size={18} /></button></div>}
         {/* 長い一覧(エンドヒストリー15件など)が上ではみ出さないよう、中央寄せは子の my-auto で(justify-center だと上が切れてスクロールで戻れない) */}
         <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-4 py-16">
           {mode === 'title' && (
@@ -2554,6 +2573,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                     // 見取り図(r1126-112 追記6): 見た所を押すと、そこから読み始められる。1度も読んでいなければ押せない
                     typeof XmasNovelMap === 'function' ? { key: 'map', label: '見取り図', attr: { 'data-xmas-novel-map-open': '' }, off: !(save.read && save.read.length), offHint: '1度読むと開きます', on: () => setMode('map') } : null,
                     typeof XmasNovelProfile === 'function' ? { key: 'profile', label: '人物調書', attr: { 'data-xmas-novel-profile-open': '' }, on: () => setMode('profile') } : null,
+                    // 遺された影(見た死の図鑑・r1126-115 追記34)。1つも見ていない間は押せない。新しく見た死があると、ふちが一度だけ赤く灯る
+                    typeof XmasNovelDeaths === 'function' ? (() => { const dc = xmasNovelDeathsCount(S, save); return { key: 'deaths', label: '遺された影', cnt: dc.open.length ? `${dc.open.length}頁` : '', attr: { 'data-xmas-novel-deaths-open': '', 'data-glow': deathsSeen && dc.open.some((id) => !deathsSeen.includes(id)) ? '' : undefined }, off: !dc.open.length, offHint: '死を見ると綴じられます', on: () => setMode('deaths') }; })() : null,
                     typeof XmasNovelRank === 'function' ? { key: 'ranking', label: 'ほかの探偵たち', attr: { 'data-xmas-novel-ranking': '' }, on: () => setMode('ranking') } : null,
                   ].filter(Boolean);
                   // いちばん上(つづきから/はじめから)だけを大きく赤い帯にし、次に押す所をひと目で分かるようにする(総点検 AT-2611E-341)
@@ -2583,6 +2604,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <XmasNovelMap script={S} save={save} route={route} playerName={playerName} onRedo={redoFrom} onBack={backFromRedo} onClose={() => setMode('title')} />
           )}
           {mode === 'profile' && typeof XmasNovelProfile === 'function' && <XmasNovelProfile save={save} onBack={() => setMode('title')} />}
+          {mode === 'deaths' && typeof XmasNovelDeaths === 'function' && <XmasNovelDeaths script={S} save={save} route={route} onBack={() => setMode('title')} onJump={redoFrom} />}
           {mode === 'ranking' && typeof XmasNovelRank === 'function' && <XmasNovelRank script={S} off={rankOff} onBack={() => setMode('title')} />}
           {/* 綴じた結末(台帳 r1126-115 追記23): 種類ごとの頁の束。部品は 79-xmas-novel-ends.jsx。戻るは左上に固定 */}
           {mode === 'endings' && typeof XmasNovelEndShelf === 'function' && (
@@ -2640,7 +2662,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues; // 候補を絞る問い(r1126-099 追記1)
   return (
     <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''}>
-      <div ref={stageRef} className="mh-nv-stage" onClick={advance}>
+      <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
         {!darkNow && (isLine || (isBand && xmasNovelIsSilhouette(row))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
@@ -2776,8 +2798,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         <XmasNovelEndShelf script={S} save={save} route={route} inRead onBack={() => setSheet(null)}
           onReplay={(id) => replayEnding(id, true)} onJump={redoFrom} />
       )}
+      {/* 読んでいる途中の「遺された影」(≡ から)。閉じると読んでいた行へ */}
+      {sheet === 'deaths' && save && typeof XmasNovelDeaths === 'function' && (
+        <XmasNovelDeaths script={S} save={save} route={route} inRead onBack={() => setSheet(null)} onJump={redoFrom} />
+      )}
       {volSheet}
-      {sheet && sheet !== 'map' && sheet !== 'endings' && (
+      {sheet && sheet !== 'map' && sheet !== 'endings' && sheet !== 'deaths' && (
         <div className="mh-nv-sheet" data-xmas-novel-sheet={typeof sheet === 'string' ? sheet : sheet.kind}
           onClick={() => { if (typeof sheet === 'string') setSheet(null); }}>
           {q && <XmasNovelStalker className="mh-nv-sheet-stalker" />}
@@ -2877,6 +2903,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                   <button type="button" className="mh-nv-btn wide mh-nv-serif flex items-center justify-center gap-2" data-xmas-novel-menu-endings onClick={() => setSheet('endings')}>
                     綴じた結末<XmasNovelSpine seen={endingsAll.filter((e) => save.endings.includes(e.id)).length} total={endingsAll.length} />
                   </button>
+                )}
+                {typeof XmasNovelDeaths === 'function' && xmasNovelDeathsCount(S, save).open.length > 0 && (
+                  <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-menu-deaths onClick={() => setSheet('deaths')}>遺された影</button>
                 )}
                 <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={() => { setSheet(null); persist(saveRef.current, true); setSt(null); setMode('title'); }}>事件簿のタイトルへ</button>
                 <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる(イベントの画面へ)</button>

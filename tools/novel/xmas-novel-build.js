@@ -44,6 +44,18 @@ const BGM_MARKS = {
 const FX_TAGS = { 赤いにじみ: 'bleed', 倒れた影: 'fallen', 赤く光る: 'red', 幕が下りる: 'curtainDown', 幕がおりる: 'curtainDown', 幕が上がる: 'curtainUp', 幕があがる: 'curtainUp', 暗転: 'dark', 白転: 'white', 明転: 'light', ゆれ: 'shake', 揺れ: 'shake', 赤: 'red', 赤い一瞬: 'red', 題字: 'title', 章: 'chapter', 効果音: 'se', 悲鳴: 'se', 帯: 'band', 雪: 'snow', 手紙: 'letter' };
 // 音の印(〔音:鐘〕など・r1126-066)→ 画面の xmasNovelSe の種類
 const SOUND_MARKS = { 鐘: 'bell', 時計: 'tick', 柱時計: 'tick', 手紙: 'letter' };
+// 素材庫の音(r1126-115 追記7③・docs/progress/SE_LIBRARY.md)。L. = その場で合成(79-xmas-novel-se.jsx の MH_SE_SYNTH)/ F. = ファイル(monster-hero/audio/se-xmas-<名前>.mp3)
+//   〔音:ノック×3〕のように回数を書ける(ノック・足音・心臓・息は回数、時を打つは打つ回数(3まで)、不吉な鐘は 3 で三打)
+Object.assign(SOUND_MARKS, {
+  ノック: 'L.knock', 木の足音: 'L.stepWood', 雪の足音: 'L.stepSnow', 心臓: 'L.heartbeat', 息: 'L.breath', うなり: 'L.drone', 振り子: 'L.pendulum',
+  風: 'L.wind', 鍵束: 'L.keys', 鍵を回す: 'L.lockTurn', タイプ: 'L.typewriter', 判子: 'L.stamp', めくる: 'L.pageTurn', 決定: 'L.decide',
+  取り消し: 'L.cancel', 解放: 'L.unlock', 恋: 'L.loveSoft', 合成の鐘: 'L.bellToll', きしみ: 'L.doorCreak',
+  不吉な鐘: 'F.bell-toll-omen', 時を打つ: 'F.clock-strike', 遠い叫び: 'F.scream-distant', 霊の声: 'F.wail-ghost', 笑いの残響: 'F.laugh-echo',
+  逆さの笑い: 'F.laugh-reverse-swell', 迫る気配: 'F.swell-reverse', ガラスが割れる: 'F.glass-shatter', 倒れる: 'F.fall-heavy', 遠い扉: 'F.door-slam-far',
+  地の底: 'F.rumble-low', きらめき: 'F.love-shimmer', 余韻: 'F.love-afterglow', 回想: 'F.memory-in',
+  // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
+  カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
+});
 // (手紙) … 紙の手紙を赤い字で浮かべる(文の「／」で改行・r1126-058)
 // 〔字:驚き〕〔字:恐怖〕〔字:囁き〕〔字:独白〕… 文字の出方(r1126-115 追記10②)。台詞にも帯にも書ける。
 //   印の無い行は画面が決める(？？？の声・(小声で)・(心の中で)・驚いた顔の「！」・遺体や赤の帯)。〔字:ふつう〕でその決めを外す
@@ -384,6 +396,17 @@ const parseRow = (cells, where) => {
       if (w) body = w; else note(where, `遺体の印の人が分からない「${k}」`);
       return '';
     }).trim();
+    // 〔死:黒羽｜裏口の外の雪原｜雪の上で、うつ伏せのまま〕… 「遺された影」(死の図鑑・r1126-115 追記34)に綴じる行。
+    //   人｜場所｜様子(短く・傷は書かない)。人は名前か 主役 / 相手、絵の無い人は名前の文字(「12年前の人」)。
+    //   結末で起きた死は結末ごとに1件(同じ場面で 主役 の a / s の行に同じ印を付けると1件にまとまる)
+    let death = null;
+    s = s.replace(/〔死\s*[:：]\s*([^〕]+)〕/g, (_, v) => {
+      const [who = '', place = '', how = ''] = v.split(/[｜|]/).map((x) => x.trim());
+      if (!who || !place || !how) { note(where, `死の印は「人｜場所｜様子」の3つ: 〔死:${v}〕`); return ''; }
+      const sp = who === '主役' ? { w: 'lead' } : who === '相手' ? { w: 'partner' } : speakerOf(who);
+      death = { ...(sp.w ? { w: sp.w } : { n: who }), p: place, h: how };
+      return '';
+    }).trim();
     // 〔血なし〕… 遺体の行で、血だまりと床の赤みを出さない(凍えて・首を絞められて亡くなった場面。2026-11-28 ミハリの総点検 5番)
     let noBlood = false;
     s = s.replace(/〔血なし〕/g, () => { noBlood = true; return ''; }).trim();
@@ -418,6 +441,7 @@ const parseRow = (cells, where) => {
     if (uniq.length) row.fx = uniq;
     if (body) row.body = body;
     if (body && noBlood) row.noBlood = true;
+    if (death) row.death = death;
     if (frame) row.f = frame;
     if (tm.tx) row.tx = tm.tx;
     if (tm.paper) row.paper = tm.paper;
@@ -650,6 +674,20 @@ const lint = (data) => {
     });
   });
   if (!data.scenes.some((s) => s.ending)) note('全体', 'エンディング(END-)の場面が無い');
+  // 遺された影(r1126-115 追記34): 亡くなっているのが見つかる行(〔遺体〕・(演出:倒れた影))には〔死:〕の印を付ける。
+  //   付け忘れると図鑑に載らないので、ここで知らせる(同じ場面で同じ人の2行目からの影は、1行目に付いていればよい)
+  data.scenes.forEach((s) => {
+    const marked = new Set();
+    s.rows.forEach((r) => {
+      if (r.t !== 'band') return;
+      if (r.death) marked.add(r.body || r.death.w || r.death.n);
+      const dead = r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? 'fallen' : '');
+      if (!dead || r.death || marked.has(dead) || (dead === 'fallen' && marked.size) || (/^(lead|partner)$/.test(dead) && [...marked].some((m) => /^(lead|partner|atsu|sorashido)$/.test(m)))) return;
+      if (['atsu', 'sorashido'].includes(dead) && (marked.has('lead') || marked.has('partner'))) return;
+      note(r.id, '亡くなっているのが見つかる行に〔死:人｜場所｜様子〕が無い(遺された影に載らない)');
+      marked.add(dead);
+    });
+  });
 };
 
 const render = (data) => {
