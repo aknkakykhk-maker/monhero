@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 45001b4e47c0d02d
+// source-sha256: 106b711d5881b593
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8810,8 +8810,17 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "49f15c02e9fc",
+    "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
+    "audio/se-xmas-door-close.mp3": "e3394a973445",
+    "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
+    "audio/se-xmas-glass-break.mp3": "0ed694ed6846",
+    "audio/se-xmas-knock-heavy-1.mp3": "a1a1915c80f5",
+    "audio/se-xmas-knock-heavy-2.mp3": "e03178e21240",
+    "audio/se-xmas-knock-wood-1.mp3": "44a832b34110",
+    "audio/se-xmas-knock-wood-2.mp3": "e8383d6ed10e",
+    "audio/se-xmas-knock-wood-3.mp3": "430c531b334a",
     "audio/se-xmas-love-afterglow.mp3": "2f18719cf4d0",
     "audio/se-xmas-love-shimmer.mp3": "3057940969cf",
     "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
@@ -22256,7 +22265,7 @@ const CLEAR_PSYCHE_REWARD = Object.freeze({
 });
 const clearPsycheReward = difficulty => Math.max(0, Math.floor(Number(CLEAR_PSYCHE_REWARD[normalizeBattleDifficulty(difficulty)]) || 0));
 const CHEAPEST_GOLD_ITEM_COST = (typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS || []).filter(i => i.type === 'disc' || i.type === 'assist' || i.type === 'item').reduce((min, i) => Math.min(min, Number(i.cost) || Infinity), Infinity);
-const MARKET_GRID_CLASS = 'grid grid-cols-3 gap-2.5 pb-4';
+const MARKET_GRID_CLASS = 'grid grid-cols-3 gap-2.5 pb-4 mh-market-grid';
 const MARKET_ICON_SIZE = {
   disc: 'w-12 h-12',
   assist: 'w-10 h-10',
@@ -22944,7 +22953,9 @@ const MarketProductCard = ({
       className: "shrink-0"
     }), React.createElement("span", null, item.cost.toLocaleString())))));
   }
-  return React.createElement("div", _extends({}, dataAttrs || {}, {
+  return React.createElement("div", _extends({
+    "data-market-card": true
+  }, dataAttrs || {}, {
     className: `relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'bg-slate-900 border-white/10'}`
   }), ribbon && React.createElement("span", {
     "data-market-ribbon": true,
@@ -22955,6 +22966,7 @@ const MarketProductCard = ({
     disabled: disabled,
     previewIcon: previewIcon
   }), React.createElement("div", {
+    "data-market-card-name": true,
     className: `w-full flex items-start justify-center text-center ${/[ァ-ヶー]{7,}/.test(item.name || '') ? 'text-[10px] max-[359px]:text-[9px] max-[359px]:tracking-[-0.05em]' : /（/.test(item.name || '') ? 'text-[10px]' : 'text-[11px]'} font-black leading-tight ${comingSoon ? 'text-slate-400' : 'text-white'}`,
     style: {
       minHeight: '36px',
@@ -22969,6 +22981,7 @@ const MarketProductCard = ({
       height: '44px'
     }
   }, note), React.createElement("div", {
+    "data-market-card-mid": true,
     className: "w-full flex items-center justify-center gap-1",
     style: {
       height: '22px'
@@ -22977,6 +22990,7 @@ const MarketProductCard = ({
     label: `${item.name}の詳細を見る`,
     onClick: onDetail
   })) : null), React.createElement("div", {
+    "data-market-card-buy": true,
     className: "w-full flex items-center justify-center mt-auto pt-2"
   }, comingSoon ? React.createElement("div", {
     className: "flex w-full min-w-0 flex-col items-center gap-1 [container-type:inline-size]"
@@ -161693,6 +161707,18 @@ const xmasNovelSe = kind => {
     if (typeof fn === 'function') fn();
   } catch (e) {}
 };
+const XMAS_NOVEL_SE_ROTATE = Object.freeze({
+  'F.knock-wood*': ['F.knock-wood-1', 'F.knock-wood-2', 'F.knock-wood-3'],
+  'F.knock-heavy*': ['F.knock-heavy-1', 'F.knock-heavy-2'],
+  'F.door-close*': ['F.door-close', 'F.door-close-2']
+});
+let xmasNovelSeRotateN = 0;
+const xmasNovelSeRotate = name => {
+  const list = XMAS_NOVEL_SE_ROTATE[name];
+  if (!list) return name;
+  xmasNovelSeRotateN += 1;
+  return list[xmasNovelSeRotateN % list.length];
+};
 const XMAS_NOVEL_SE_SEQ = Object.freeze({
   bell: {
     gap: 700,
@@ -161714,13 +161740,16 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   knock: {
     gap: 640,
     hold: 450,
-    play: [['L.knock', 1]]
+    play: [['F.knock-wood*'], ['L.knock', 1, 0, {
+      vol: 0.5
+    }]]
   },
   knockHeavy: {
     gap: 800,
     hold: 600,
-    play: [['L.knock', 1, 0, {
-      kind: 'heavy'
+    play: [['F.knock-heavy*'], ['L.knock', 1, 0, {
+      kind: 'heavy',
+      vol: 0.55
     }]]
   },
   knockSoft: {
@@ -161770,7 +161799,9 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   slamLock: {
     gap: 0,
     hold: 900,
-    play: ['L.slamHeavy', ['nvTick', true, 520], ['nvTick', false, 610]]
+    play: ['F.door-close*', ['L.thudHeavy', 0, 0, {
+      vol: 0.45
+    }], ['nvTick', true, 520], ['nvTick', false, 610]]
   },
   lock: {
     gap: 0,
@@ -161850,19 +161881,18 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   door: {
     gap: 0,
-    hold: 1200,
-    play: [['L.doorCreak', 0, 0, {
-      len: 1.1,
-      vol: 1.7
-    }]]
+    hold: 1500,
+    play: ['F.door-creak']
   },
   doorGust: {
     gap: 0,
     hold: 1500,
-    play: [['L.doorCreak', 0, 0, {
-      len: 0.9,
-      vol: 1.7
-    }], ['nvGust', undefined, 200]]
+    play: ['F.door-creak', ['nvGust', undefined, 200]]
+  },
+  glassBreak: {
+    gap: 0,
+    hold: 1500,
+    play: ['F.glass-break']
   },
   gust: {
     gap: 0,
@@ -161929,6 +161959,7 @@ const xmasNovelSeKindOf = (kind, row) => {
   if (/吹雪[\s\S]*ガラス|ガラス[\s\S]*吹雪/.test(x)) return 'windGlass';
   if (/ギィ|ギシ|きしむ|開く音/.test(x)) return 'creak';
   if (/叩/.test(x) && /コン|ドン|どん/.test(x) || /コン|コツ/.test(x) && /窓|ガラス/.test(x)) return xmasNovelKnockKind(x);
+  if (/割れ|ガシャン|ガシャーン/.test(x)) return 'glassBreak';
   if (/ガシャン|ガラス|カシャ|割れ/.test(x)) return 'glass';
   if (/バタン[\s\S]*(カチャリ|鍵)/.test(x)) return 'slamLock';
   if (/カチリ|カチャリ|留め金|鍵の音/.test(x)) return 'lock';
@@ -161976,7 +162007,7 @@ const xmasNovelSeHit = kind => {
     seq.play.forEach(item => {
       const [name, arg, delay, opts] = Array.isArray(item) ? item : [item];
       if (/^[LF]\./.test(name)) {
-        const go = () => xmasNovelLibPlay(name, Number(arg) || 0, opts && opts.vol, opts);
+        const go = () => xmasNovelLibPlay(xmasNovelSeRotate(name), Number(arg) || 0, opts && opts.vol, opts);
         if (delay > 0) xmasNovelSeTimers.push(setTimeout(go, delay));else go();
         return;
       }
