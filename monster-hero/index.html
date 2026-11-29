@@ -40,7 +40,7 @@ window.addEventListener('unhandledrejection', function(ev){ window.__mhErr('[pro
 // ここでは各ファイルの実サイズを重みにして、実際に受け取ったバイト数で動かす。
 window.__mhBoot = (function () {
   // 起動時に読み込むファイルの実サイズ(バイト)。tools/build.js が実ファイルから書き込む
-  var SIZES = {"vendor/react.production.min.js":10751,"vendor/react-dom.production.min.js":131835,"data/images/images-ally.js":92225,"data/images/images-enemy.js":4003,"data/ally-monsters.js":60894,"data/lineages.js":26476,"data/breeder.js":161089,"data/enemy-monsters.js":7879,"data/skills.js":4375,"data/rhythm-mode.js":7456267,"data/rhythm-lane-svg.js":13321,"data/rhythm-geometry-calibration.js":15552,"data/rhythm-result-replay-remount.js":5743,"data/rhythm-event.js":110426,"data/changelog.js":2121540,"data/help.js":938541,"data/rhythm-step3-release.js":8517,"data/assistants.js":2305274,"data/card-battle-cards.js":124624,"data/assistant-masmon-techs.js":113841,"data/assistant-life-rel-talks.js":225977,"data/success-sounds.js":19367,"tailwind.css":325236,"game-system.compiled.js":14580954,"data/images/title-screen-halloween.jpg":368790,"audio/bgm-title-theme.mp3":270378}; /* BOOT_SIZES */
+  var SIZES = {"vendor/react.production.min.js":10751,"vendor/react-dom.production.min.js":131835,"data/images/images-ally.js":92225,"data/images/images-enemy.js":4003,"data/ally-monsters.js":60894,"data/lineages.js":26476,"data/breeder.js":161089,"data/enemy-monsters.js":7879,"data/skills.js":4375,"data/rhythm-mode.js":7456267,"data/rhythm-lane-svg.js":13321,"data/rhythm-geometry-calibration.js":15552,"data/rhythm-result-replay-remount.js":5743,"data/rhythm-event.js":110426,"data/changelog.js":2122789,"data/help.js":938541,"data/rhythm-step3-release.js":8517,"data/assistants.js":2305274,"data/card-battle-cards.js":124624,"data/assistant-masmon-techs.js":113841,"data/assistant-life-rel-talks.js":225977,"data/success-sounds.js":19367,"tailwind.css":325236,"game-system.compiled.js":14642901,"data/images/title-screen-halloween.jpg":368790,"audio/bgm-title-theme.mp3":270378}; /* BOOT_SIZES */
   var total = 0, k;
   for (k in SIZES) total += SIZES[k];
   var got = {};   // ファイルごとに「いま何バイト受け取ったか」
@@ -98,11 +98,11 @@ window.__mhBoot = (function () {
 })();
 // 本体JSのキャッシュキー。ここで一度だけ宣言し、下の読み込み処理でも同じ値を使う。
 // 先読みと <script> のURLがずれると、同じ2.7MBを2回取りに行くことになる
-var GAME_BUILD = '803d8f91738c';
+var GAME_BUILD = '4d2df8f26396';
 window.__mhGameBuild = GAME_BUILD;
 // 画面に出す版の日時(BUILD_DATE)。本体の中に書くと、ビルドのたびに本体の中身(と GAME_BUILD)が変わり、
 // 事前ダウンロードにためた本体が使えなくなるので、ここから渡す。tools/stamp-version.js が version.json と同じ値を打つ
-window.__mhBuildDate = '2026-11-29 23:33';
+window.__mhBuildDate = '2026-11-29 23:38';
 // 起動でいちばん大きいのは本体JS(約2.7MB)。いちばん後ろで読むため、そこへ来ると
 // ゲージが止まって見えていた。先に取りはじめて、受け取ったバイト数をそのまま出す。
 // ここで取ったものはブラウザのキャッシュに載るので、下の <script> は取り直さない
@@ -138,7 +138,7 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      作るのは tools/build-tailwind.js(node tools/build.js が中身の変化を見て必要なときだけ呼ぶ)。
      landscape: の差し替え(自前で画面を回したときにも効かせる)もそちらの設定へ移してある。
      ?v= は中身のハッシュ。tools/stamp-version.js が data/*.js と同じ仕組みで打つ。 -->
-<link rel="stylesheet" href="tailwind.css?v=8ec80b80465b" onload="__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
+<link rel="stylesheet" href="tailwind.css?v=4c9137b1d6e9" onload="__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
 <style>
   html, body { margin:0; padding:0; background:#000; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; height:100%; }
   /* ページそのものの拡大(2本指のピンチ・連続タップの拡大)を止める(2026-11-11 社長「たまにタップズレが起きる。モンビー中や、起動直後の更新情報を見るとき」)。
@@ -853,7 +853,9 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      data-rhythm-detail-slim は縦(viewWide でない時)だけ付くので、横・🔄横は今のまま */
   [data-rhythm-detail-slim] { grid-template-areas: 'art title' 'art stats' 'diff diff' 'act act' 'foot foot' !important; grid-template-columns: 64px minmax(0, 1fr) !important; row-gap: 4px !important; }
   [data-rhythm-detail-slim] [data-rhythm-song-detail-art] { width: 64px !important; }
-  [data-rhythm-detail-slim] [data-rhythm-song-meta] { display: none !important; }
+  /* 曲の長さと BPM は必ず出す(社長 2026-11-29)。畳むのはノーツ数・刻みだけ */
+  [data-rhythm-detail-slim] [data-rhythm-song-meta] { white-space: nowrap; overflow: hidden; }
+  [data-rhythm-detail-slim] [data-rhythm-song-meta] :is([data-rhythm-demo-level],[data-rhythm-demo-ticks]) { display: none !important; }
   [data-rhythm-detail-slim] [data-rhythm-song-favorite] { min-height: 28px; min-width: 32px; }
   [data-rhythm-detail-slim] [data-rhythm-song-stats] { padding: 3px 8px !important; border-radius: 8px; align-items: center; }
   [data-rhythm-detail-slim] [data-rhythm-song-stats] > div { display: flex; align-items: baseline; gap: 8px; }
@@ -873,7 +875,8 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      札を詰めても(1)一言を出さなくても(2)入らないときは、曲名の下の「BPM・曲の長さ・ノーツ数」の行を畳み、行の間と決定の高さを少し詰める(3)。
      それでも入らない小さい横(568×320 など)は、版の札と♡を1行にまとめ(4)、曲名の字を縮めて行を減らし、難易度・決定をもう少し低く(5)。
      data-rhythm-song-note-fit は横(viewWide)のときだけ0より大きくなる。tools/mode/rhythm-song-detail-landscape-fit-check.js が重なりを見張る */
-  [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-meta] { display: none !important; }
+  [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-meta] { white-space: nowrap; overflow: hidden; }
+  [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-meta] :is([data-rhythm-demo-level],[data-rhythm-demo-ticks]) { display: none !important; }
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-detail-grid] { row-gap: 2px !important; }
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"]) [data-rhythm-song-act] button { min-height: 46px !important; }
   /* 4・5: 曲名を1行ぶんいっぱいに取り、版の札と♡を次の1行に並べる(細い欄で♡だけが3行目に落ちていた) */
@@ -881,13 +884,17 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-versions-inline] { flex: 1 1 0; min-width: 0; }
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-versions-inline] > button { flex: 1 1 0; max-width: none; padding-left: 2px; padding-right: 2px; }
   /* 5: 曲名の字を縮めて行を減らす(RhythmFitTitle・「…」にはしない)。難易度と決定をもう少し低く */
-  [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-difficulty-row] > button { height: 40px !important; }
-  [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-act] button { min-height: 40px !important; }
+  /* 曲の長さ・BPM の行を残した分(約14px)は、5 の札と決定を 36px にして取り返す(2026-11-29) */
+  [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-difficulty-row] > button { height: 36px !important; }
+  [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-act] button { min-height: 36px !important; }
+  [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-stats] { padding-top: 2px !important; padding-bottom: 2px !important; }
+  [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-meta] { line-height: 1.15; }
   /* 高さ340px以下の横持ち(640×320 など)は、曲名の下の「曲の長さ・Lv.・ノーツ数」の行を畳み、「決定」を画面に収める(2026-10-26 ビート部・部長テンポくんが A を選んだ)。
      案内が無くても「決定」の下端が 339px で、画面の下へ19pxはみ出していた。Lv. は難易度のボタン、長さとノーツ数は縦持ちで見える。
      絵を90度回しているときは高さが足りるので触らない */
   @media (orientation: landscape) and (max-height: 340px) {
-    [data-rhythm-song-meta]:not([data-mh-view-rotation="true"] *) { display: none; }
+    [data-rhythm-song-meta]:not([data-mh-view-rotation="true"] *) { white-space: nowrap; overflow: hidden; }
+    [data-rhythm-song-meta]:not([data-mh-view-rotation="true"] *) :is([data-rhythm-demo-level],[data-rhythm-demo-ticks]) { display: none; }
     /* 行を畳んでも8px足りなかったので、右の列の行と行の間(6px)も2pxに詰める */
     [data-rhythm-song-detail-grid]:not([data-mh-view-rotation="true"] *) { row-gap: 2px; }
   }
@@ -897,12 +904,15 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      ボタンの高さを少し低くして、254px に収める。tools/ui/rhythm-multi-select-fit-check.js が重なりを見張る。
      ★素のCSSで当てる(Tailwind の landscape: に頼らない)。🔄横は、端末の高さが縦のままなので media が効かず、器(data-mh-view-rotation)で当てる */
   @media (orientation: landscape) and (max-height: 440px) {
-    [data-rhythm-multi] [data-rhythm-song-detail-grid]:not([data-mh-view-rotation="true"] *) { row-gap: 4px; grid-template-columns: 5.5rem minmax(0, 1fr); }
+    [data-rhythm-multi] [data-rhythm-song-detail-grid]:not([data-mh-view-rotation="true"] *) { row-gap: 1px; grid-template-columns: 5.5rem minmax(0, 1fr); }
     [data-rhythm-multi] [data-rhythm-song-detail-art]:not([data-mh-view-rotation="true"] *) { width: 5.5rem; }
     [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-demo-combo]:not([data-mh-view-rotation="true"] *) { display: none; }
-    [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-meta]:not([data-mh-view-rotation="true"] *) { display: none; }
+    [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-meta]:not([data-mh-view-rotation="true"] *) { white-space: nowrap; overflow: hidden; }
+    [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-meta]:not([data-mh-view-rotation="true"] *) :is([data-rhythm-demo-level],[data-rhythm-demo-ticks]) { display: none; }
     [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-footer] button:not([data-mh-view-rotation="true"] *) { min-height: 34px; }
-    [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-difficulty-row] > button:not([data-mh-view-rotation="true"] *) { height: 42px; }
+    [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-difficulty-row] > button:not([data-mh-view-rotation="true"] *) { height: 34px; }
+    [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-stats]:not([data-mh-view-rotation="true"] *) { padding-top: 2px; padding-bottom: 2px; }
+    [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-meta]:not([data-mh-view-rotation="true"] *) { line-height: 1.1; }
     [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-act] button:not([data-mh-view-rotation="true"] *) { min-height: 36px; }
     [data-rhythm-multi] [data-rhythm-song-detail]:not([data-mh-view-rotation="true"] *) { padding-top: 4px; }
   }
@@ -939,7 +949,8 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
   [data-mh-view-rotation="true"] [data-rhythm-multi] [data-rhythm-song-detail-grid] { row-gap: 4px; grid-template-columns: 5.5rem minmax(0, 1fr); }
   [data-mh-view-rotation="true"] [data-rhythm-multi] [data-rhythm-song-detail-art] { width: 5.5rem; }
   [data-mh-view-rotation="true"] [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-demo-combo] { display: none; }
-  [data-mh-view-rotation="true"] [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-meta] { display: none; }
+  [data-mh-view-rotation="true"] [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-meta] { white-space: nowrap; overflow: hidden; }
+  [data-mh-view-rotation="true"] [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-meta] :is([data-rhythm-demo-level],[data-rhythm-demo-ticks]) { display: none; }
   [data-mh-view-rotation="true"] [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-footer] button { min-height: 34px; }
   [data-mh-view-rotation="true"] [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-difficulty-row] > button { height: 42px; }
   [data-mh-view-rotation="true"] [data-rhythm-multi] [data-rhythm-song-detail] [data-rhythm-song-act] button { min-height: 36px; }
@@ -2670,7 +2681,7 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
 <script src="data/rhythm-geometry-calibration.js?v=02534cca12f6" onload="__mhBoot.done('data/rhythm-geometry-calibration.js','音ゲー座標校正を読み込み中')" onerror="__mhBoot.fail('data/rhythm-geometry-calibration.js')"></script>
 <script src="data/rhythm-result-replay-remount.js?v=381554180360" onload="__mhBoot.done('data/rhythm-result-replay-remount.js','音ゲー再プレイ処理を読み込み中')" onerror="__mhBoot.fail('data/rhythm-result-replay-remount.js')"></script>
 <script src="data/rhythm-event.js?v=cab7dc3975c8" onload="__mhBoot.done('data/rhythm-event.js','週間ランキングを読み込み中')" onerror="__mhBoot.fail('data/rhythm-event.js')"></script>
-<script src="data/changelog.js?v=4f4314a4bc5c" onload="__mhBoot.done('data/changelog.js','更新情報を読み込み中')" onerror="__mhBoot.fail('data/changelog.js')"></script>
+<script src="data/changelog.js?v=73a9dfdacf1f" onload="__mhBoot.done('data/changelog.js','更新情報を読み込み中')" onerror="__mhBoot.fail('data/changelog.js')"></script>
 <script src="data/help.js?v=e644dd3dae7d" onload="__mhBoot.done('data/help.js','ヘルプを読み込み中')" onerror="__mhBoot.fail('data/help.js')"></script>
 <script data-mhsave-backup src="data/mhsave-backup.js?v=7845a4fd261f" onload="__mhBoot.done('data/mhsave-backup.js','バックアップ機能を読み込み中')" onerror="__mhBoot.fail('data/mhsave-backup.js')"></script>
 <script src="data/rhythm-step3-release.js?v=ae1d7f73f23a" onload="__mhBoot.done('data/rhythm-step3-release.js','音ゲー更新情報を読み込み中')" onerror="__mhBoot.fail('data/rhythm-step3-release.js')"></script>
