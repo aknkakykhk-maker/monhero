@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e7101d2ca502c77c
+// source-sha256: eb71d65e4b7badd5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8665,7 +8665,7 @@ const Audio_ = (() => {
           const toneCtx = Tone.getContext && Tone.getContext();
           if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25;
         } catch (e) {}
-        seBus = new Tone.Gain(_gainFromPct(seVolumePct) * nvScale('se')).toDestination();
+        seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
         uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
         reverb = new Tone.Reverb({
           decay: 2.4,
@@ -8855,6 +8855,8 @@ const Audio_ = (() => {
   };
   const _gainFromPct = pct => pct <= 0 ? 0 : Math.pow(10, (-40 + Math.min(100, pct) / 100 * 40) / 20);
   const _bgmGain = pct => pct <= 0 ? 0 : Math.pow(10, (-55 + Math.min(100, pct) / 100 * 55) / 20) * 0.55;
+  const nvBgmBase = () => nvVol ? bgmVolumePct > 0 ? _bgmGain(100) : 0 : _bgmGain(bgmVolumePct);
+  const nvSeBase = () => nvVol ? seVolumePct > 0 ? _gainFromPct(100) : 0 : _gainFromPct(seVolumePct);
   const buildAudioGraph = ctx => {
     masterOut = ctx.createGain();
     masterOut.gain.value = videoHold ? 0 : 1;
@@ -8869,7 +8871,7 @@ const Audio_ = (() => {
     masterOut.connect(analyser);
     analyser.connect(ctx.destination);
     bgmGain = ctx.createGain();
-    bgmGain.gain.value = _bgmGain(bgmVolumePct) * nvScale('bgm');
+    bgmGain.gain.value = nvBgmBase() * nvScale('bgm');
     bgmGain.connect(masterOut);
   };
   const getAudioCtx = () => {
@@ -9125,7 +9127,7 @@ const Audio_ = (() => {
       try {
         bgmGain.gain.cancelScheduledValues(0);
       } catch (e) {}
-      bgmGain.gain.value = Math.min(1, _bgmGain(bgmVolumePct) * safeTrackGain(track) * nvScale('bgm'));
+      bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm'));
     }
   };
   const startBgmBuffer = (key, track, buffer, request) => {
@@ -10526,7 +10528,7 @@ const Audio_ = (() => {
   };
   const nvApplyBuses = () => {
     if (!Tone) return;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (seBus) {
       try {
         seBus.gain.rampTo(base * nvScale('se'), 0.05);
@@ -10545,7 +10547,7 @@ const Audio_ = (() => {
   };
   const nvBusOf = k => {
     if (!Tone) return null;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (k === 'amb') {
       if (!nvAmbBus) nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination();
       return nvAmbBus;
@@ -12642,10 +12644,43 @@ const Audio_ = (() => {
     }
   };
   const videoGain = () => enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0;
+  const nodeGain = n => {
+    try {
+      const g = n && n.gain;
+      const v = g && (typeof g.value === 'number' ? g.value : null);
+      return Number.isFinite(v) ? v : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  const novelOutLevels = () => ({
+    want: {
+      bgm: nvBgmBase() * nvScale('bgm'),
+      se: nvSeBase() * nvScale('se'),
+      amb: nvSeBase() * nvScale('amb'),
+      clock: nvSeBase() * nvScale('clock')
+    },
+    node: {
+      bgm: nodeGain(bgmGain),
+      se: nodeGain(seBus),
+      amb: nodeGain(nvAmbBus),
+      clock: nodeGain(nvClockBus)
+    },
+    game100: {
+      bgm: _bgmGain(100),
+      se: _gainFromPct(100)
+    },
+    gamePct: {
+      bgm: bgmVolumePct,
+      se: seVolumePct
+    },
+    enabled
+  });
   return {
     nvAmbient,
     nvSynthOut,
     setNovelVolume,
+    novelOutLevels,
     novelVolume: () => nvVol ? {
       ...nvVol
     } : null,
@@ -165421,7 +165456,7 @@ const XmasNovelVolumeSheet = ({
     className: "mh-nv-serif mh-nv-gold mb-1 text-center text-[18px] font-black"
   }, "音量"), React.createElement("div", {
     className: "mh-nv-plain mb-3 text-center text-[11px] font-bold text-slate-300"
-  }, "事件簿の中だけの音量です(ゲーム全体の音量の設定に掛かります)"), React.createElement("div", {
+  }, "事件簿の中だけの音量です(ゲーム全体の音量とは別。100 でゲームの音量 100 と同じ大きさ)"), React.createElement("div", {
     className: "space-y-3"
   }, XMAS_NOVEL_VOLUME_KINDS.map(({
     k,
