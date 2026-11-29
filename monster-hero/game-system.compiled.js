@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 251c2d969c139657
+// source-sha256: 6aaa6408827dc102
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117352,8 +117352,91 @@ const xmasNovelRowAt = (script, cur) => {
   const row = scene && Array.isArray(scene.rows) ? scene.rows[Number(cur.idx) || 0] : null;
   return row || null;
 };
+const xmasNovelRoutePack = route => {
+  const cl = [];
+  const clIx = new Map();
+  const an = [];
+  const anIx = new Map();
+  const ci = c => {
+    const k = `${c.n}\u0000${c.d}`;
+    if (!clIx.has(k)) {
+      clIx.set(k, cl.length);
+      cl.push([c.n, c.d]);
+    }
+    return clIx.get(k);
+  };
+  const ai = (q, a) => {
+    const k = JSON.stringify([q, a]);
+    if (!anIx.has(k)) {
+      anIx.set(k, an.length);
+      an.push([q, a]);
+    }
+    return anIx.get(k);
+  };
+  const one = c => {
+    if (!c) return null;
+    const {
+      clues,
+      ans,
+      ...rest
+    } = c;
+    return {
+      ...rest,
+      c: (clues || []).map(ci),
+      a: Object.keys(ans || {}).map(q => ai(q, ans[q]))
+    };
+  };
+  const r = route && typeof route === 'object' ? route : {};
+  const at = {};
+  Object.keys(r.at || {}).forEach(k => {
+    at[k] = one(r.at[k]);
+  });
+  return {
+    v: 2,
+    cl,
+    an,
+    at,
+    back: one(r.back),
+    seeded: r.seeded === 1 ? 1 : 0
+  };
+};
+const xmasNovelRouteUnpackCur = (p, cl, an) => {
+  if (!p || typeof p !== 'object' || !Array.isArray(p.c) && !Array.isArray(p.a)) return p;
+  const {
+    c,
+    a,
+    ...rest
+  } = p;
+  const clues = (Array.isArray(c) ? c : []).map(i => Number.isInteger(i) ? cl[i] : null).filter(x => Array.isArray(x) && typeof x[0] === 'string').map(x => ({
+    n: x[0],
+    d: typeof x[1] === 'string' ? x[1] : ''
+  }));
+  const ans = {};
+  (Array.isArray(a) ? a : []).forEach(i => {
+    const v = Number.isInteger(i) ? an[i] : null;
+    if (Array.isArray(v) && typeof v[0] === 'string' && v[1] && typeof v[1] === 'object') ans[v[0]] = v[1];
+  });
+  return {
+    ...rest,
+    clues,
+    ans
+  };
+};
 const xmasNovelRouteNormalize = (raw, script = null) => {
-  const r = raw && typeof raw === 'object' ? raw : {};
+  let r = raw && typeof raw === 'object' ? raw : {};
+  if (r.v === 2) {
+    const cl = Array.isArray(r.cl) ? r.cl : [];
+    const an = Array.isArray(r.an) ? r.an : [];
+    const at = {};
+    if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach(k => {
+      at[k] = xmasNovelRouteUnpackCur(r.at[k], cl, an);
+    });
+    r = {
+      at,
+      back: xmasNovelRouteUnpackCur(r.back, cl, an),
+      seeded: r.seeded
+    };
+  }
   const at = {};
   if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach(k => {
     const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
@@ -155467,7 +155550,7 @@ const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
 };
 const xmasNovelRouteStore = async (route, script = XMAS_NOVEL_SCRIPT) => {
   try {
-    await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRouteNormalize(route, script), false);
+    await storeSet(XMAS_NOVEL_ROUTE_KEY, xmasNovelRoutePack(xmasNovelRouteNormalize(route, script)), false);
     return true;
   } catch (e) {
     return false;
