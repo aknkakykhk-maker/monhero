@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 285fabd555c237e8
+// source-sha256: 89eaa4fce39738fa
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12190,95 +12190,219 @@ const Audio_ = (() => {
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus);
       nodes.push(g);
-      if (kind === 'wind' || kind === 'blizzard' || kind === 'room') {
-        const n = new Tone.Noise(kind === 'room' ? 'brown' : 'pink');
-        n.volume.value = kind === 'blizzard' ? 4 : kind === 'wind' ? 1 : 2;
-        const f = new Tone.Filter({
-          frequency: kind === 'blizzard' ? 900 : kind === 'wind' ? 650 : 450,
-          type: 'bandpass',
-          Q: 0.7
-        });
-        const lfo = new Tone.LFO(kind === 'blizzard' ? 0.21 : kind === 'wind' ? 0.09 : 0.05, kind === 'blizzard' ? 450 : kind === 'wind' ? 380 : 320, kind === 'blizzard' ? 2000 : kind === 'wind' ? 1300 : 650);
-        n.connect(f);
-        f.connect(g);
-        lfo.connect(f.frequency);
-        n.start();
-        lfo.start();
-        nodes.push(n, f, lfo);
-      }
-      if (kind === 'fire') {
-        const n = new Tone.Noise('brown');
-        n.volume.value = -2;
-        const f = new Tone.Filter({
-          frequency: 420,
-          type: 'bandpass',
-          Q: 0.8
-        });
-        n.connect(f);
-        f.connect(g);
-        n.start();
-        nodes.push(n, f);
-        const bp = new Tone.Filter(2400, 'bandpass').connect(g);
-        const c = new Tone.NoiseSynth({
-          noise: {
-            type: 'white'
-          },
-          envelope: {
-            attack: 0.001,
-            decay: 0.025,
-            sustain: 0
-          },
-          volume: -6
-        }).connect(bp);
-        nodes.push(bp, c);
-        const pop = () => {
+      const NV_AMB_LAYERS = {
+        wind: ['wind'],
+        blizzard: ['blizzard'],
+        room: ['room'],
+        fire: ['fire'],
+        clock: ['clock'],
+        hall: ['clock', 'fire-'],
+        hallNight: ['clock', 'storm'],
+        hearth: ['fire', 'clock-'],
+        stormIn: ['storm'],
+        roomNight: ['room-', 'storm', 'creak'],
+        attic: ['wind-', 'creak'],
+        passage: ['hollow', 'drip'],
+        kitchen: ['room', 'drip-'],
+        snowCalm: ['wind-']
+      };
+      const layers = NV_AMB_LAYERS[kind] || [];
+      const layerOut = name => {
+        const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(g);
+        nodes.push(lg);
+        return lg;
+      };
+      const every = (fn, lo, hi) => {
+        const go = () => {
           if (nvAmb !== me) return;
           if (enabled) {
             try {
-              c.triggerAttackRelease('64n');
+              fn();
             } catch (e) {}
           }
-          timers.push(setTimeout(pop, 140 + Math.random() * 620));
+          timers.push(setTimeout(go, lo + Math.random() * (hi - lo)));
         };
-        timers.push(setTimeout(pop, 300));
-      }
-      if (kind === 'clock') {
-        const m = new Tone.MetalSynth({
-          frequency: 600,
-          envelope: {
-            attack: 0.001,
-            decay: 0.05,
-            release: 0.03
-          },
-          harmonicity: 3.1,
-          modulationIndex: 12,
-          resonance: 3600,
-          octaves: 0.8,
-          volume: -12
-        }).connect(g);
-        const k = new Tone.MembraneSynth({
-          pitchDecay: 0.008,
-          octaves: 2,
-          envelope: {
-            attack: 0.001,
-            decay: 0.05,
-            sustain: 0
-          },
-          volume: -20
-        }).connect(g);
-        nodes.push(m, k);
-        let high = true;
-        const tick = () => {
-          if (nvAmb !== me || !enabled) return;
-          try {
-            m.frequency.value = high ? 640 : 470;
-            m.triggerAttackRelease('64n');
-            k.triggerAttackRelease(high ? 'C4' : 'G3', '64n');
-          } catch (e) {}
-          high = !high;
-        };
-        timers.push(setInterval(tick, 1000));
-      }
+        timers.push(setTimeout(go, lo * 0.5 + Math.random() * lo));
+      };
+      layers.forEach(nameIn => {
+        const name = nameIn.replace(/-$/, '');
+        const out = layerOut(nameIn);
+        if (name === 'wind' || name === 'blizzard' || name === 'room') {
+          const n = new Tone.Noise(name === 'room' ? 'brown' : 'pink');
+          n.volume.value = name === 'blizzard' ? 4 : name === 'wind' ? 1 : 2;
+          const f = new Tone.Filter({
+            frequency: name === 'blizzard' ? 900 : name === 'wind' ? 650 : 450,
+            type: 'bandpass',
+            Q: 0.7
+          });
+          const lfo = new Tone.LFO(name === 'blizzard' ? 0.21 : name === 'wind' ? 0.09 : 0.05, name === 'blizzard' ? 450 : name === 'wind' ? 380 : 320, name === 'blizzard' ? 2000 : name === 'wind' ? 1300 : 650);
+          n.connect(f);
+          f.connect(out);
+          lfo.connect(f.frequency);
+          n.start();
+          lfo.start();
+          nodes.push(n, f, lfo);
+        }
+        if (name === 'storm') {
+          const n = new Tone.Noise('brown');
+          n.volume.value = -1;
+          const f = new Tone.Filter({
+            frequency: 560,
+            type: 'bandpass',
+            Q: 1.1
+          });
+          const gust = new Tone.Gain(0.6);
+          const lfoF = new Tone.LFO(0.13, 380, 820);
+          const lfoG = new Tone.LFO(0.07, 0.25, 1);
+          n.connect(f);
+          f.connect(gust);
+          gust.connect(out);
+          lfoF.connect(f.frequency);
+          lfoG.connect(gust.gain);
+          n.start();
+          lfoF.start();
+          lfoG.start();
+          nodes.push(n, f, gust, lfoF, lfoG);
+        }
+        if (name === 'hollow') {
+          const n = new Tone.Noise('brown');
+          n.volume.value = 0;
+          const f = new Tone.Filter({
+            frequency: 420,
+            type: 'bandpass',
+            Q: 2.4
+          });
+          const lfo = new Tone.LFO(0.04, 340, 560);
+          n.connect(f);
+          f.connect(out);
+          lfo.connect(f.frequency);
+          n.start();
+          lfo.start();
+          nodes.push(n, f, lfo);
+        }
+        if (name === 'fire') {
+          const n = new Tone.Noise('brown');
+          n.volume.value = -2;
+          const f = new Tone.Filter({
+            frequency: 420,
+            type: 'bandpass',
+            Q: 0.8
+          });
+          n.connect(f);
+          f.connect(out);
+          n.start();
+          nodes.push(n, f);
+          const bp = new Tone.Filter(2400, 'bandpass').connect(out);
+          const c = new Tone.NoiseSynth({
+            noise: {
+              type: 'white'
+            },
+            envelope: {
+              attack: 0.001,
+              decay: 0.025,
+              sustain: 0
+            },
+            volume: -6
+          }).connect(bp);
+          nodes.push(bp, c);
+          const pop = () => {
+            if (nvAmb !== me) return;
+            if (enabled) {
+              try {
+                c.triggerAttackRelease('64n');
+              } catch (e) {}
+            }
+            timers.push(setTimeout(pop, 140 + Math.random() * 620));
+          };
+          timers.push(setTimeout(pop, 300));
+        }
+        if (name === 'creak') {
+          const f = new Tone.Filter({
+            frequency: 1150,
+            type: 'bandpass',
+            Q: 6
+          }).connect(out);
+          const sy = new Tone.Synth({
+            oscillator: {
+              type: 'sawtooth'
+            },
+            envelope: {
+              attack: 0.12,
+              decay: 0.35,
+              sustain: 0.25,
+              release: 0.35
+            },
+            volume: -3
+          }).connect(f);
+          nodes.push(f, sy);
+          every(() => {
+            const t = Tone.now();
+            const hz = 150 + Math.random() * 60;
+            sy.triggerAttackRelease(hz, 0.55 + Math.random() * 0.4, t);
+            sy.frequency.setValueAtTime(hz, t);
+            sy.frequency.exponentialRampToValueAtTime(hz * 0.78, t + 0.9);
+            f.frequency.setValueAtTime(900 + Math.random() * 500, t);
+          }, 7000, 20000);
+        }
+        if (name === 'drip') {
+          const dl = new Tone.FeedbackDelay({
+            delayTime: 0.11,
+            feedback: 0.32,
+            wet: 0.35
+          }).connect(out);
+          const d = new Tone.MembraneSynth({
+            pitchDecay: 0.03,
+            octaves: 1.6,
+            envelope: {
+              attack: 0.001,
+              decay: 0.09,
+              sustain: 0
+            },
+            volume: -14
+          }).connect(dl);
+          nodes.push(dl, d);
+          every(() => {
+            d.triggerAttackRelease(['E6', 'D6', 'F#6'][Math.floor(Math.random() * 3)], '64n');
+          }, 2500, 8000);
+        }
+        if (name === 'clock') {
+          const m = new Tone.MetalSynth({
+            frequency: 600,
+            envelope: {
+              attack: 0.001,
+              decay: 0.05,
+              release: 0.03
+            },
+            harmonicity: 3.1,
+            modulationIndex: 12,
+            resonance: 3600,
+            octaves: 0.8,
+            volume: -12
+          }).connect(out);
+          const k = new Tone.MembraneSynth({
+            pitchDecay: 0.008,
+            octaves: 2,
+            envelope: {
+              attack: 0.001,
+              decay: 0.05,
+              sustain: 0
+            },
+            volume: -20
+          }).connect(out);
+          nodes.push(m, k);
+          let high = true;
+          const tick = () => {
+            if (nvAmb !== me || !enabled) return;
+            try {
+              m.frequency.value = high ? 640 : 470;
+              m.triggerAttackRelease('64n');
+              k.triggerAttackRelease(high ? 'C4' : 'G3', '64n');
+            } catch (e) {}
+            high = !high;
+          };
+          timers.push(setInterval(tick, 1000));
+        }
+      });
       try {
         g.gain.rampTo(1, 1.5);
       } catch (e) {
@@ -158682,7 +158806,7 @@ const XMAS_NOVEL_CSS = `
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
 html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
 html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
-.mh-nv { position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
+.mh-nv { --nv-sat: env(safe-area-inset-top, 0px); position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
   font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
 .mh-nv-serif { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; }
 .mh-nv-stage { position: absolute; inset: 0; }
@@ -158735,7 +158859,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-note { margin-top: 2px; font-size: 11px; color: #9fb0d8; }
 .mh-nv-next { position: absolute; right: 14px; bottom: 8px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #e8c46a; animation: mh-nv-bob 1s ease-in-out infinite; }
 @keyframes mh-nv-bob { 50% { transform: translateY(4px); } }
-.mh-nv-top { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
+.mh-nv-top { position: absolute; top: max(8px, var(--nv-sat)); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
 .mh-nv-where { min-width: 0; flex: 1; font-size: 12px; color: #c9d4f2; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 縦では、章と場面の題を2行に分ける(1行だと「第七章　ひとつ…」と章の名前まで切れた・2026-11-28 総点検 4番)。それぞれ入らないときだけ「…」 */
 /* 縦では、題をボタンの段の下に1段で出し、画面の幅いっぱいを使う(右のボタン5つに押されて「第一章 ペンシ…」と切れた・台帳 r1126-091)。
@@ -158870,6 +158994,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-scan { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 1px, transparent 1px 3px); }
 .mh-nv-boot > .absolute { z-index: 3; }
 .mh-nv-boot .mh-nv-top { z-index: 6; } /* 閉じるボタンを本文の層より上に(押せるように) */
+/* 起動画面の本文は、iPhone の時計・電池(画面の上端)と、上の帯(音量・閉じる)の下から始める */
+.mh-nv-bootbody { padding-top: calc(max(8px, var(--nv-sat)) + 60px); }
 .mh-nv-boot-logo { animation: mh-nv-flicker 4s infinite; }
 .mh-nv-boot-series { font-size: 40px; font-weight: 900; letter-spacing: .08em; color: #ece6d6; line-height: 1.15;
   text-shadow: 2px 0 rgba(255,20,60,.55), -2px 0 rgba(0,200,255,.45), 0 0 18px rgba(255,255,255,.25); }
@@ -158895,9 +159021,9 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @media (prefers-reduced-motion: reduce) { .mh-nv-noise, .mh-nv-boot-logo, .mh-nv-boot-press { animation: none; } .mh-nv-transit { animation-duration: .01s !important; } }
 @media (orientation: landscape) and (max-height: 560px) {
   /* 選択肢・推理の窓・GAME OVER の札は、上の帯(ボタンの列)の下から出す(上のボタンに重なった・2026-11-28 総点検 9番) */
-  .mh-nv-sheet { padding-top: calc(max(8px, env(safe-area-inset-top)) + 46px); }
+  .mh-nv-sheet { padding-top: calc(max(8px, var(--nv-sat)) + 46px); }
   .mh-nv-sheet .mh-nv-panel { max-height: 100%; }
-  .mh-nv-card { padding-top: calc(max(8px, env(safe-area-inset-top)) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
+  .mh-nv-card { padding-top: calc(max(8px, var(--nv-sat)) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
   .mh-nv-fig { left: 0; right: auto; width: min(42vw, 460px); }
   .mh-nv-box { left: auto; right: 10px; transform: none; width: min(calc(60vw - 10px), 760px); min-height: 110px; padding-top: 20px; }
   .mh-nv-text { font-size: 15px; line-height: 1.65; }
@@ -158937,14 +159063,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-bg.in-past { animation: mh-nv-bg-push 3.4s ease-out both; }
 .mh-nv-bg.fast { animation-duration: .5s; }
 @keyframes mh-nv-bg-push { from { transform: scale(1.06); } to { transform: none; } }
-.mh-nv-place { position: absolute; left: 14px; top: calc(max(8px, env(safe-area-inset-top)) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
+.mh-nv-place { position: absolute; left: 14px; top: calc(max(8px, var(--nv-sat)) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
   padding: 6px 14px 6px 12px; border-left: 2px solid rgba(232,196,106,.8); background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,0));
   color: #e6dcc0; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: mh-nv-place 3.2s ease both; }
 .mh-nv-place.past { border-left-color: rgba(196,150,90,.85); color: #e2cfa6; }
 .mh-nv-place.fast { animation-duration: 1.4s; }
 @keyframes mh-nv-place { 0% { opacity: 0; transform: translateX(-12px); } 18% { opacity: 1; transform: none; } 78% { opacity: 1; } 100% { opacity: 0; } }
-@media (orientation: portrait) { .mh-nv-place { top: calc(max(8px, env(safe-area-inset-top)) + 72px); } }
+@media (orientation: portrait) { .mh-nv-place { top: calc(max(8px, var(--nv-sat)) + 72px); } }
 /* 章の札: 黒から明けて、章の名前が字の間を詰めながら浮かび、線が中から伸び、題がにじみから浮かぶ */
 .mh-nv-card.open { animation: mh-nv-fade 1s ease both; background: radial-gradient(110% 70% at 50% 45%, rgba(26,22,40,.92), rgba(1,2,6,.99)); }
 .mh-nv-card.open .mh-nv-card-label { animation: mh-nv-card-label 1.6s ease-out both; }
@@ -159008,14 +159134,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 }
 .mh-nv-decide .mh-nv-btn:not(:disabled) { background: #8f1d24; color: #fff3e0; box-shadow: 0 0 0 1px #e8c46a; }
 /* 人物の並びの置き場(登場人物の行・カーテンコール): 上の帯(ボタンと章の題)と文字の箱のあいだの、まん中(台帳 r1126-094 追記4。上に寄せた枠が章の題の帯にかぶっていた) */
-.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: calc(max(8px, env(safe-area-inset-top)) + 54px); bottom: 172px; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
+.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: calc(max(8px, var(--nv-sat)) + 54px); bottom: 172px; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
 .mh-nv-panelin { width: min(100%, 640px); max-height: 100%; }
 .mh-nv-panelbox { border-radius: 16px; padding: 12px 12px 14px; background: radial-gradient(120% 90% at 50% 30%, rgba(14,20,44,.92), rgba(3,5,14,.95)); box-shadow: 0 0 0 1px rgba(232,196,106,.75), 0 18px 40px rgba(0,0,0,.6); }
 .mh-nv-panelhead { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5em; padding-left: .5em; }
 .mh-nv-panelrule { height: 1px; margin: 8px auto 10px; width: 70%; background: linear-gradient(90deg, transparent, #e8c46a, transparent); }
 .mh-nv-cast.big .mh-nv-person { font-size: 11px; }
 @media (orientation: portrait) {
-  .mh-nv-panelwrap { top: calc(max(8px, env(safe-area-inset-top)) + 80px); }
+  .mh-nv-panelwrap { top: calc(max(8px, var(--nv-sat)) + 80px); }
   .mh-nv-cast.big { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .mh-nv-cast.big .mh-nv-person { font-size: 12px; padding: 5px 3px 6px; }
 }
@@ -160985,22 +161111,33 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   }
 };
 const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({
+  'C1-1': 'snowCalm',
   'C2-M': 'wind',
   'C12-2': 'wind',
-  'C2-L': 'clock',
-  'C1-6': 'clock'
+  'C2-L': 'hallNight',
+  'C1-6': 'hallNight'
 });
 const xmasNovelAmbientOf = (scene, bgName) => {
   if (!scene || scene.outside) return 'none';
   if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_SCENE, scene.id)) return XMAS_NOVEL_AMBIENT_SCENE[scene.id];
   const bg = String(bgName || scene.bg || '');
   if (!bg || /助手たち|monhero_/.test(bg)) return 'none';
+  const night = /夜|ろうそく|明け方|停電/.test(bg);
   if (/吹雪/.test(bg)) return 'blizzard';
-  if (/雪原|雪の山道|崖/.test(bg)) return 'wind';
-  if (/暖炉/.test(bg)) return 'fire';
-  if (/柱時計|ホール/.test(bg)) return 'clock';
-  return 'room';
+  if (/雪原|雪の山道|崖/.test(bg)) return /朝/.test(bg) && !night ? 'snowCalm' : 'wind';
+  if (/暖炉/.test(bg)) return 'hearth';
+  if (/柱時計|ホール/.test(bg)) return night ? 'hallNight' : 'hall';
+  if (/屋根裏/.test(bg)) return 'attic';
+  if (/壁の中|通り道|鏡の裏/.test(bg)) return 'passage';
+  if (/台所/.test(bg)) return 'kitchen';
+  return night ? 'roomNight' : 'room';
 };
+const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({
+  clock: 'none',
+  hall: 'fire',
+  hallNight: 'stormIn',
+  hearth: 'fire'
+});
 const xmasNovelSetAmbient = kind => {
   try {
     if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none');
@@ -161013,7 +161150,7 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C0-2': 'original_profile',
   'OUT-1': 'silence',
   'C1-1': 'original_profile',
-  'C1-2': 'original_profile',
+  'C1-2': 'close_to_your_heart_alt',
   'C1-3': 'silence',
   'C1-4': 'silence',
   'C1-5': 'close_to_your_heart_alt',
@@ -162241,7 +162378,7 @@ const XmasNovelScreen = ({
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   useEffect(() => {
     let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
-    if (ambWait && kind === 'clock') kind = 'none';
+    if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
     const id = setTimeout(() => xmasNovelSetAmbient(kind), 350);
     return () => clearTimeout(id);
   }, [mode, ambSceneId, ambBg, ambWait]);
@@ -162901,7 +163038,31 @@ const XmasNovelScreen = ({
       className: "mh-nv-noise"
     }), React.createElement("div", {
       className: "mh-nv-scan"
-    }), mode !== 'map' && mode !== 'endings' && mode !== 'deaths' && React.createElement("div", {
+    }), mode === 'title' && confirmNew && React.createElement("div", {
+      className: "mh-nv-sheet",
+      onClick: () => setConfirmNew(false)
+    }, React.createElement("div", {
+      className: "mh-nv-panel mb-auto mt-auto max-w-sm text-center",
+      onClick: e => e.stopPropagation()
+    }, React.createElement("div", {
+      className: "mh-nv-serif mh-nv-gold mb-2 text-[17px] font-black"
+    }, "はじめから遊びますか？"), React.createElement("p", {
+      className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
+    }, xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・鍵の灯り・読んだ印はそのまま残ります')), React.createElement("div", {
+      className: "space-y-2"
+    }, React.createElement("button", {
+      type: "button",
+      className: "mh-nv-btn wide",
+      "data-xmas-novel-new-ok": true,
+      onClick: () => {
+        setConfirmNew(false);
+        start(xmasNovelFreshCur(S));
+      }
+    }, "はじめから"), React.createElement("button", {
+      type: "button",
+      className: "mh-nv-btn wide",
+      onClick: () => setConfirmNew(false)
+    }, "やめる")))), mode !== 'map' && mode !== 'endings' && mode !== 'deaths' && React.createElement("div", {
       className: "mh-nv-top"
     }, React.createElement("span", {
       className: "mh-nv-where"
@@ -162914,7 +163075,7 @@ const XmasNovelScreen = ({
     }, React.createElement(X, {
       size: 18
     }))), React.createElement("div", {
-      className: "absolute inset-0 flex flex-col items-center overflow-y-auto px-4 py-16"
+      className: "mh-nv-bootbody absolute inset-0 flex flex-col items-center overflow-y-auto px-4 pb-16"
     }, mode === 'title' && React.createElement("div", {
       className: "relative my-auto w-full max-w-sm text-left",
       "data-xmas-novel-title": true
@@ -163043,31 +163204,7 @@ const XmasNovelScreen = ({
           tone: b.tone
         } : null;
       }).filter(Boolean)
-    }), confirmNew && React.createElement("div", {
-      className: "mh-nv-sheet",
-      onClick: () => setConfirmNew(false)
-    }, React.createElement("div", {
-      className: "mh-nv-panel mb-auto mt-auto max-w-sm text-center",
-      onClick: e => e.stopPropagation()
-    }, React.createElement("div", {
-      className: "mh-nv-serif mh-nv-gold mb-2 text-[17px] font-black"
-    }, "はじめから遊びますか？"), React.createElement("p", {
-      className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
-    }, xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・鍵の灯り・読んだ印はそのまま残ります')), React.createElement("div", {
-      className: "space-y-2"
-    }, React.createElement("button", {
-      type: "button",
-      className: "mh-nv-btn wide",
-      "data-xmas-novel-new-ok": true,
-      onClick: () => {
-        setConfirmNew(false);
-        start(xmasNovelFreshCur(S));
-      }
-    }, "はじめから"), React.createElement("button", {
-      type: "button",
-      className: "mh-nv-btn wide",
-      onClick: () => setConfirmNew(false)
-    }, "やめる"))))), mode === 'map' && typeof XmasNovelMap === 'function' && React.createElement(XmasNovelMap, {
+    })), mode === 'map' && typeof XmasNovelMap === 'function' && React.createElement(XmasNovelMap, {
       script: S,
       save: save,
       route: route,
@@ -165716,8 +165853,10 @@ const XmasNovelProfile = ({
           [`${c.id}:${st.key}`]: true
         }))
       }, React.createElement("span", {
-        className: "mh-nv-serif"
-      }, "封"), xmasNovelWrap('答えに近いので伏せています。押すと開きます')) : React.createElement("div", {
+        className: "mh-nv-serif stamp"
+      }, "封"), React.createElement("span", {
+        className: "mh-nv-prof-seal-text"
+      }, xmasNovelWrap('答えに近いので伏せています。押すと開きます'))) : React.createElement("div", {
         className: "mh-nv-prof-type mh-nv-prof-text"
       }, ok ? xmasNovelWrap(p[st.key] || '') : React.createElement("span", {
         className: "mh-nv-prof-black",
@@ -165812,7 +165951,8 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-text { margin-top: 3px; font-size: 13px; line-height: 1.75; }
 .mh-nv-prof-hint { margin-top: 2px; font-size: 10px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-seal { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 12px; color: var(--hr-bone2, #a59c87); background: repeating-linear-gradient(135deg, #1d1711 0 8px, #191410 8px 16px); box-shadow: 0 0 0 1px rgba(165,156,135,.25); }
-.mh-nv-prof-seal span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hr-red2, #a3161f); color: #c01622; font-weight: 900; }
+.mh-nv-prof-seal-text { flex: 1 1 auto; min-width: 0; text-align: left; line-height: 1.5; }
+.mh-nv-prof-seal > span.stamp { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hr-red2, #a3161f); color: #c01622; font-weight: 900; }
 /* 主役の写真を大きく(96px だと顔が見えなかった・総点検 AT-2611E-355・363) */
 .mh-nv-prof-photo.big { width: 124px; }
 /* 背の低い横(総点検 AT-2611E-131・132・361): 一覧は6列で12人を2段に、調書は写真と名前(左)・4つの欄(右)の2列にする。

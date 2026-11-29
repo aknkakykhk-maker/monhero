@@ -154,7 +154,7 @@ const XmasNovelProfile = ({ save, onBack }) => {
                 <li key={st.key} className="mh-nv-prof-item" data-xmas-novel-profile-item={st.key} data-open={ok ? '' : undefined}>
                   <div className="mh-nv-serif mh-nv-prof-label">{st.label}</div>
                   {sealed && !shown
-                    ? <button type="button" className="mh-nv-prof-seal" data-xmas-novel-profile-seal={st.key} onClick={() => setSeal((o) => ({ ...o, [`${c.id}:${st.key}`]: true }))}><span className="mh-nv-serif">封</span>{xmasNovelWrap('答えに近いので伏せています。押すと開きます')}</button>
+                    ? <button type="button" className="mh-nv-prof-seal" data-xmas-novel-profile-seal={st.key} onClick={() => setSeal((o) => ({ ...o, [`${c.id}:${st.key}`]: true }))}><span className="mh-nv-serif stamp">封</span><span className="mh-nv-prof-seal-text">{xmasNovelWrap('答えに近いので伏せています。押すと開きます')}</span></button>
                     : <div className="mh-nv-prof-type mh-nv-prof-text">{ok ? xmasNovelWrap(p[st.key] || '') : <span className="mh-nv-prof-black" style={{ width: '11em' }} />}</div>}
                   {!ok && met && <div className="mh-nv-prof-hint">{xmasNovelWrap(`${st.hint}、書き足されます`)}</div>}
                 </li>
@@ -222,7 +222,8 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-text { margin-top: 3px; font-size: 13px; line-height: 1.75; }
 .mh-nv-prof-hint { margin-top: 2px; font-size: 10px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-seal { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 12px; color: var(--hr-bone2, #a59c87); background: repeating-linear-gradient(135deg, #1d1711 0 8px, #191410 8px 16px); box-shadow: 0 0 0 1px rgba(165,156,135,.25); }
-.mh-nv-prof-seal span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hr-red2, #a3161f); color: #c01622; font-weight: 900; }
+.mh-nv-prof-seal-text { flex: 1 1 auto; min-width: 0; text-align: left; line-height: 1.5; }
+.mh-nv-prof-seal > span.stamp { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hr-red2, #a3161f); color: #c01622; font-weight: 900; }
 /* 主役の写真を大きく(96px だと顔が見えなかった・総点検 AT-2611E-355・363) */
 .mh-nv-prof-photo.big { width: 124px; }
 /* 背の低い横(総点検 AT-2611E-131・132・361): 一覧は6列で12人を2段に、調書は写真と名前(左)・4つの欄(右)の2列にする。
