@@ -39,6 +39,17 @@ const FRIENDS_PUBLIC_RELEASE = true;
 // 開始を過ぎても更新履歴に出なかった(2026-10-05・ユーザー指摘「もう公開してるのに更新情報に出てない」)。
 // 開始日時はここにも置く(35-raid-jack.jsx の RAID_JACK_EVENT.startAt と同じ値。食い違いは tools/mode/raid-jack-check.js が見る)。
 const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
+// クリスマスイベントの衣装(みゅあのサンタ・2026-11-25 r1119-172)の売り出しの時刻。RELEASE_FLAGS.xmasCostume が見るたびに数え直す。
+//   data/breeder.js の ASSISTANT_COSTUME_XMAS_START_AT と同じ値(更新履歴・ヘルプの出し入れに使う。食い違いは tools/market/assistant-costume-check.js が見る)
+const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
+// クリスマスのレイド(r1119-172)の開始時刻。35-raid-xmas.jsx の RAID_XMAS_EVENT.startAt と同じ値(食い違いは tools/battle/raid-xmas-check.js が見る)。
+//   RELEASE_FLAGS.raidXmas はこの時刻まで偽を返す(見るたびに数え直す)。入口・HOMEのボス・ヘルプ・更新履歴はこれを見る
+const RAID_XMAS_START_AT = '2026-11-28T10:00:00+09:00';
+// 新曲「Battle #5」の解禁の時刻(2026-11-27 社長の決定・台帳 r1126-064。クリスマスイベントの開幕と同じ)。RELEASE_FLAGS.battle5 が見る。
+// 曲の公開(data/rhythm-mode.js の RHYTHM_SONG_RELEASE_AT)・BGM の一覧(13-bgm の BGM_TRACK_LISTED_FROM)も同じ時刻
+const BATTLE5_RELEASE_AT = '2026-11-28T10:00:00+09:00';
+// クリスマスのひとりで進める物語の序章(台帳 r1126-012/013)。RELEASE_FLAGS.xmasStoryPrologue は 35-raid-xmas.jsx の XMAS_STORY_PROLOGUE_OPEN_AT(11/27 13:00・r1126-060 で前倒し)まで偽を返す。
+//   序章のお話(EVENT_REPLAYS の xmas_story_00)の releaseFlag が見る。開幕(raidXmas)より前でも、この時刻からは序章だけ読める
 const RAID_JACK_PUBLIC_RELEASE = true;
 // レイドバトルの「モンヒロビートで挑戦する」(2026-10-06)。ダメージの仕様が固まるまで一時止めていた(ユーザー指示)が、仕様の確定・実装・サブストーリー(ドラのビート)の用意ができたので、
 // 2026-10-06 にユーザーの「出して」で公開した。偽にすると、レイド画面のボタン・サブストーリー・更新履歴・ヘルプの説明が出なくなる(デバッグの強制表示では、確認のためボタンだけ出る)
@@ -101,8 +112,9 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // 新曲「Battle #5」の告知(2026-11-23 社長決定・台帳 r1119-120)。曲のデータは入っているが公開は社長の
   //   タイミングで別途行うため、偽のあいだは更新履歴と助手の告知に出さない。曲そのものの公開は
   //   data/rhythm-mode.js の公開曲の一覧(RHYTHM_DEMO_SONG_IDS)が持つ(この印は告知だけの印)。
-  //   ★解禁するときは、ここを true にし、告知の date を解禁の日時に直す
-  battle5: false,
+  //   2026-11-27 社長の決定(台帳 r1126-064)で、クリスマスイベントの開幕 11/28 10:00 から真(見るたびに数え直す)。
+  //   曲の公開は data/rhythm-mode.js の RHYTHM_SONG_RELEASE_AT が同じ時刻で持つ
+  get battle5() { return Date.now() >= Date.parse(typeof BATTLE5_RELEASE_AT === 'string' ? BATTLE5_RELEASE_AT : '2026-11-28T10:00:00+09:00'); },
   // レイド・タクティクスプロ(ベースモンだけの回)の1回ごとの記録(raid_battle_logs・tactics_pro_logs)を送る(2026-10-21 社長「仕組みは作って」)。
   //   2026-10-22 窓口が表を2つとも作って確かめた(docs/sql/battle-log/BATTLE_LOGS_APPLY.sql)ので真にした。設計は docs/spec/BATTLE_LOG.md
   //   偽にすると何も送らず、タクティクスプロは入れ物も作らない(26-supabase.jsx)
@@ -205,7 +217,10 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   //   数字は 32-tactics-units.jsx の TACTICS_HATE / MONSTER_TYPES。お話「タクティクスバトル ～4人のタイプ～」(tactics_types)もこの印で出る
   tacticsHate: true,
   // タクティクスのEXスキル。遊べる入口(β版を含む)があって、EXの公開フラグも立っているときだけ
-  tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
+  tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } },
+  // クリスマスイベントのモンヒロビート5倍(data/rhythm-event.js の xmas_2026・台帳 r1119-172 追記・追跡 r1125-044)の期間だけ真。
+  // ヘルプの説明を開始の 11/30 0:00 まで出さず(イベントの開幕 11/28 10:00 より遅い・r1126-063)、12/31 4:00 に下げる。見るたびに数え直す(読み込み時に決めない)
+  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get xmasBattleBonus() { try { return typeof xmasBattleBonusRateAt === 'function' && xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { return false; } }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { return typeof cardEventBonusOn === 'function' && cardEventBonusOn() === true; } catch (e) { return false; } }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
 // releaseFlag = そのフラグが立つまで出さない。unreleasedFlag = そのフラグが立ったら出さない。
 // 逆向きの名札が要るのは「準備中です」の案内で、公開したあとも残っていると
 // 遊べているのに準備中の項目が並ぶ(ヘルプのモンヒロビートで実際にそうなっていた・2026-09-06)。
@@ -313,6 +328,9 @@ const CHANGELOG_GROUPS = Object.freeze([
   // MFバトルカードのお知らせ(2026-10-25 社長「お知らせで新コンテンツとバトルのとかはMFバトルカードにして」)。
   // 「カード」「バトル」の言葉で ⚔ バトル へ入っていた。バトルより上に置き、名前そのもので拾う(これから先のお知らせも入る)
   { id:'cardBattle', label:'MFバトルカード', emoji:'🃏', match:/MFバトルカード/ },
+  // 『モンヒロ事件簿』のお知らせ(2026-11-28 r1126-120 社長「タブがバトルになってる」)。group:'battle' と書かれ、言葉の見当「バトル」にも
+  // 引っ張られていた。名前そのもので拾い、バトルより上に置く
+  { id:'novel',     label:'モンヒロ事件簿', emoji:'🕯', match:/事件簿/ },
   { id:'rhythm',    label:'モンヒロビート', emoji:'🎵', match:/モンヒロビート|モンビー|音ゲー|譜面|ノーツ|レーン|コンボ|判定|新曲|曲えらび|演奏|リズム/ },
   { id:'masu',      label:'マスモンの育成', emoji:'💜', match:/マスモン|強化|転生|限界突破|超越|魂格|合体|絆|トレーニング|育成|再生|染色|ブリーダー|オート強化/ },
   { id:'battle',    label:'バトル',         emoji:'⚔', match:/バトル|WAVE|難易度|勇者モン|供モン|カード|AUTO|クイック|極限|種族チャレンジ|スキップ|敵/ },
@@ -320,6 +338,9 @@ const CHANGELOG_GROUPS = Object.freeze([
   { id:'ranking',   label:'ランキング',     emoji:'🏆', match:/ランキング/ },
   { id:'assistant', label:'助手',           emoji:'🎀', match:/助手|みゅあ|きき|ももすけ/ },
   { id:'ui',        label:'画面・操作',     emoji:'🖥', match:/画面|表示|ボタン|レイアウト|ヘルプ|設定|HOME|更新情報|お知らせ|バナー|図鑑/ },
+  // 期間限定イベントのお知らせ(2026-11-27 r1126-074 小6)。クリスマスは「その他」、ハナウタは「モンヒロビート」とばらばらだった。
+  //   type:'event' の項目は書いた group に関係なくここへ入れる(changelogGroupIdOf)。言葉では拾わない
+  { id:'event',     label:'イベント',       emoji:'🎉', match:null },
   { id:'other',     label:'その他',         emoji:'✦', match:null },
 ]);
 const CHANGELOG_GROUP_BY_ID = Object.freeze(Object.fromEntries(CHANGELOG_GROUPS.map(group => [group.id, group])));
@@ -335,6 +356,7 @@ const changelogGroupMatch = (text) => {
   return hit ? hit.id : null;
 };
 const changelogGroupIdOf = (entry) => {
+  if (entry && entry.type === 'event') return 'event';
   const written = typeof entry?.group === 'string' ? entry.group.trim() : '';
   if (written && CHANGELOG_GROUP_BY_ID[written]) return written;
   const byTitle = changelogGroupMatch(String(entry?.title || ''));
@@ -425,11 +447,61 @@ const changelogEventLive = (entry, nowMs = Date.now()) => {
   if (Number.isFinite(pinUntil) && nowMs >= pinUntil) return false;
   return Number.isFinite(until) && nowMs < until && (!Number.isFinite(from) || nowMs >= from);
 };
+// 「イベント」タブの札の期間(2026-11-27 r1126-068 社長「表示方法もっとなんとかならない？」)。{ from, until } はミリ秒(分からなければ NaN)。
+//   eventStartAt / eventEndAt を書いた項目はそれを使う。書いていなければ:
+//   ・イベント … 助手の告知の期間(notifyFrom〜notifyUntil)。予告(pinUntil あり)の notifyUntil は開幕の時刻なので、終わりには使わない
+//   ・pinTop:{ until } のお知らせ(記念の期間など) … 出はじめ(visibleFrom)〜 until。pinTop:{ days } は札を出す日数なので期間にしない
+const changelogEventPeriod = (entry) => {
+  const ms = (value) => (typeof value === 'string' ? Date.parse(value) : NaN);
+  let from = ms(entry && entry.eventStartAt), until = ms(entry && entry.eventEndAt);
+  if (entry && entry.type === 'event' && entry.assistantNotice) {
+    if (!Number.isFinite(from)) from = ms(entry.assistantNotice.notifyFrom || entry.visibleFrom);
+    if (!Number.isFinite(until) && !entry.pinUntil) until = ms(entry.assistantNotice.notifyUntil);
+  } else if (entry && entry.pinTop && typeof entry.pinTop === 'object' && entry.pinTop.until) {
+    if (!Number.isFinite(from)) from = ms(entry.visibleFrom);
+    if (!Number.isFinite(until)) until = ms(entry.pinTop.until);
+  }
+  return { from: Number.isFinite(from) ? from : NaN, until: Number.isFinite(until) ? until : NaN };
+};
+// 日本時間で「11/28(土) 10:00」。終わりの時刻がちょうど◯時00分なら1分前(「12/31(木) 3:59」。4:00 には終わっているため)
+const changelogEventTimeLabel = (ms, isEnd = false) => {
+  if (!Number.isFinite(ms)) return '';
+  const shown = isEnd && ms % 3600000 === 0 ? ms - 60000 : ms;
+  const d = new Date(shown + 9 * 3600000);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'日月火水木金土'[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+};
+const changelogEventPeriodLabel = (entry) => {
+  const { from, until } = changelogEventPeriod(entry);
+  return Number.isFinite(from) && Number.isFinite(until) ? `${changelogEventTimeLabel(from)} 〜 ${changelogEventTimeLabel(until, true)}` : '';
+};
+// 残り時間。開催中は「あと◯日」(1日を切ったら「あと◯時間」・1時間を切ったら「あと◯分」)、開催予定は「開幕まであと◯日/時間/分」。分からなければ ''
+const changelogEventRemainLabel = (entry, nowMs = Date.now()) => {
+  const { from, until } = changelogEventPeriod(entry);
+  const upcoming = changelogEventUpcoming(entry, nowMs);
+  const target = upcoming ? from : until;
+  if (!Number.isFinite(target) || target <= nowMs) return '';
+  const left = target - nowMs;
+  const text = left >= 86400000 ? `あと${Math.floor(left / 86400000)}日` : left >= 3600000 ? `あと${Math.floor(left / 3600000)}時間` : `あと${Math.max(1, Math.ceil(left / 60000))}分`;
+  return upcoming ? `開幕まで${text}` : text;
+};
+// 一覧の札の題(1行)。listTitle を書いた項目はそれ。無ければ pinTitle、それも無ければ題から【…】と「がはじまりました」「を開催します」を落とす。
+//   更新情報タブの題・本文の題は変えない(札だけの短い名前)
+const changelogEventListTitle = (entry) => {
+  if (entry && typeof entry.listTitle === 'string' && entry.listTitle) return entry.listTitle;
+  if (entry && typeof entry.pinTitle === 'string' && entry.pinTitle) return entry.pinTitle;
+  return String((entry && entry.title) || '').replace(/^【[^】]*】/, '').replace(/\s*(が|を)?(はじまりました|始まりました|開催します|開催)[!！]?$/, '').trim();
+};
 // 「イベント」タブに並べる札(2026-11-23 r1119-113)。開催中を上、開催予定(eventStartAt より前)を下にする。
-//   それぞれの中は一覧と同じ並び(新しい順)。時刻で変わるので、呼ぶたびに数え直す
+//   開催中は終わりが近い順(終わりの分からない物はその下・新しい順)、開催予定は開幕が近い順(2026-11-27 r1126-068)。
+//   時刻で変わるので、呼ぶたびに数え直す
 const changelogPinnedEntries = (nowMs = Date.now()) => {
   const live = CHANGELOG_ENTRIES.filter(entry => changelogEventLive(entry, nowMs));
-  return [...live.filter(entry => !changelogEventUpcoming(entry, nowMs)), ...live.filter(entry => changelogEventUpcoming(entry, nowMs))];
+  const by = (key) => (a, b) => {
+    const x = changelogEventPeriod(a)[key], y = changelogEventPeriod(b)[key];
+    if (Number.isFinite(x) && Number.isFinite(y)) return x - y;
+    return Number.isFinite(x) ? -1 : Number.isFinite(y) ? 1 : 0;
+  };
+  return [...live.filter(entry => !changelogEventUpcoming(entry, nowMs)).sort(by('until')), ...live.filter(entry => changelogEventUpcoming(entry, nowMs)).sort(by('from'))];
 };
 
 // 更新履歴のエントリに書いた外部リンク(link:{url,label})を、出してよい形だけ通す。
@@ -446,6 +518,11 @@ const changelogSafeLink = (link) => {
     return parsed.protocol === 'https:' ? parsed.href : '';
   } catch { return ''; }
 };
+// 項目のIDが、どちらのタブの既読へ入るか(更新情報 'update' / 不具合情報 'issue')。
+//   イベントの札になっている項目の NEW を、元のタブの一覧にも出すのに使う(2026-11-27 r1126-074 小2)
+const CHANGELOG_TAB_OF_ID = new Map(CHANGELOG_ENTRIES.map(entry => [entry.id, CHANGELOG_ISSUE_TAB_TYPES.includes(entry.type) ? 'issue' : 'update']));
+// 不具合情報タブの中では、種類の札をタブ名と同じ「不具合修正」にせず、様子で書く(2026-11-27 r1126-074 小9)
+const changelogKindLabelInTab = (info, tab) => (tab === 'issue' ? ({ fix:'修正済み', issue:'調べています' })[info && info.tone] : null) || (info && info.label) || '';
 const CHANGELOG_IDS_BY_TYPE = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, changelogEntriesOfTab(type).map(entry => entry.id)]));
 // 一覧の並べかえに使えるキー。画面の選択肢(MONSTER_SORT_OPTIONS)と必ず同じ顔ぶれにする。
 // 片方にだけ足すと、画面では選べるのに保存だけ弾かれて、開き直すと元に戻る
@@ -1311,6 +1388,8 @@ const giftTitleDisplay = (gift) => {
   if (gift?.source === 'rhythmEvent') return { label:'ランキング報酬', title };
   // イベント・レイドボス「ジャック」の報酬(2026-10-04)
   if (gift?.source === 'raidJack') return { label:'ジャック報酬', title };
+  // クリスマスのレイドの報酬(2026-11-26)
+  if (gift?.source === 'raidXmas') return { label:'レイド報酬', title };
   // 助手の仲良し度の節目のごほうび(2026-10-21)
   if (gift?.source === 'assistantBond') return { label:'仲良し度', title };
   // 助手のお話のおみやげ(2026-10-27 ソラシド)

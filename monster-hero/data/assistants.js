@@ -411,7 +411,7 @@ const eventScriptForPlayer = (script, seenStoryIds) => {
     ? { ...l, who: [l.who, typeof l.outfit === 'string' ? l.outfit : '', l.secret ? 'secret' : ''].filter(Boolean).join('@') } : l);
 };
 // 台本の行で衣装を指定するときの、衣装の名前 → 絵のフォルダ(立ち絵 <接頭辞>_<表情>.PNG と face/)
-const STORY_OUTFIT_DIRS = Object.freeze({ sekiyuou: 'images/assistant/sekiyuou', winter: 'images/assistant/winter', twintail: 'images/assistant/twintail' });
+const STORY_OUTFIT_DIRS = Object.freeze({ sekiyuou: 'images/assistant/sekiyuou', winter: 'images/assistant/winter', twintail: 'images/assistant/twintail', santa: 'images/assistant/santa' });
 // 選べる助手だけを残す。読み込みが間に合っていない・壊れた値でも、
 // 条件のない助手は必ず残る(画面から助手が消えない)
 const assistantsUnlockedFrom = (seenStoryIds) =>
@@ -482,6 +482,49 @@ const assistantUpdateNoticeFromChangelog = entry => {
 // ★呼び方の決めごと: みゅあ・ドラは「モンビー」、ももすけは「モンビート」、ききは「モンヒロビート」(2026-10-18 社長「ドラちゃんはモンビー呼び、ももはモンビート呼びでいいよ」。公開済みのお話はそのとき決まっていた呼び方のまま)
 //   (2026-09-11・ユーザー指示)。
 const ASSISTANT_UPDATE_NOTICE_SCRIPTS = {
+  // クリスマスイベントの新曲3曲(2026-11-28 10:00〜・台帳 r1126-023/036/082)。告知は3曲で1件(更新履歴は曲ごと)。値段・版・イベント中の曲の当て方だけを言う
+  update_notice_xmas_2026_songs_v1: {
+    mua: [
+      { e:'excited', t:'{name}、聞いて！ モンビーにクリスマスの新曲が3曲も来たよ〜！ 「Kissからはじまるミステリー」「Dear Santa」「winter fall」✨' },
+      { e:'happy', t:'どれも原曲とshort ver.があって、ビートP500で買うと両方遊べるの！' },
+      { e:'wink', t:'イベント中はホームで「Dear Santa」、レイドのボス戦では「winter fall」が流れるよ〜♪' },
+    ],
+    kiki: [
+      { e:'happy', t:'{name}、モンヒロビートにクリスマスの新曲が3曲入りまちた。「Kissからはじまるミステリー」「Dear Santa」「winter fall」でつ。' },
+      { e:'normal', t:'どの曲も原曲とshort ver.があって、ビートP500で買うと両方で遊べまつ。' },
+      { e:'happy', t:'イベントのあいだは、ホームで「Dear Santa」、レイドのボス戦で「winter fall」が流れまつよ♪' },
+    ],
+    momosuke: [
+      { e:'excited', t:'{name}〜！ モンビートにクリスマスの新曲が3曲も来たよ♡ 「Kissからはじまるミステリー」「Dear Santa」「winter fall」！' },
+      { e:'happy', t:'どれも原曲とshort ver.があるの！ ビートP500で買うと両方遊べるよ♡' },
+      { e:'wink', t:'イベント中はホームで「Dear Santa」、レイドのボス戦で「winter fall」が流れるんだって♡' },
+    ],
+    dra: [
+      { e:'happy', t:'{name}、モンビーにクリスマスの新曲が3曲入ったぞ。「Kissからはじまるミステリー」「Dear Santa」「winter fall」だ。' },
+      { e:'normal', t:'どれも原曲とshort ver.があって、ビートP500で買うと両方遊べるんだ。' },
+      { e:'happy', t:'イベント中はホームで「Dear Santa」、レイドのボス戦で「winter fall」が流れるぞ。えへへ' },
+    ],
+    atsu: [
+      { e:'happy', t:'{name}、モンヒロビートにクリスマスの新曲が3曲来たよ。「Kissからはじまるミステリー」「Dear Santa」「winter fall」笑' },
+      { e:'normal', t:'どれも原曲とshort ver.があって、ビートP500で買うと両方遊べるよ。' },
+      { e:'happy', t:'イベント中はホームで「Dear Santa」、レイドのボス戦で「winter fall」が流れるからね笑' },
+    ],
+    kyuko: [
+      { e:'happy', t:'ほい！ モンヒロビートにクリスマスの新曲が3曲来たよぉ。「Kissからはじまるミステリー」「Dear Santa」「winter fall」だよ。' },
+      { e:'normal', t:'どれも原曲とshort ver.があって、ビートP500で買うと両方遊べるよぉ。' },
+      { e:'happy', t:'イベント中はホームで「Dear Santa」、レイドのボス戦で「winter fall」が流れるよ笑' },
+    ],
+    sorashido: [
+      { e:'excited', t:'{name}、モンヒロビートにクリスマスの新曲が3曲入りましたよ！ 「Kissからはじまるミステリー」「Dear Santa」「winter fall」です。' },
+      { e:'normal', t:'どれも原曲とshort ver.があって、ビートP500で買うと両方遊べます。' },
+      { e:'happy', t:'イベント中はホームで「Dear Santa」、レイドのボス戦で「winter fall」が流れますよ笑' },
+    ],
+    erubin: [
+      { e:'happy', t:'{name}、モンヒロビートにクリスマスの新曲が3曲入ったよ。「Kissからはじまるミステリー」「Dear Santa」「winter fall」。' },
+      { e:'normal', t:'どれも原曲とshort ver.があって、ビートP500で買うと両方遊べるよ。' },
+      { e:'happy', t:'イベント中はホームで「Dear Santa」、レイドのボス戦で「winter fall」が流れるよ。ゆっくり聞いてみてね' },
+    ],
+  },
   // 咲かせて！ハナウタ・ノート(2026-11-23 10:00〜・台帳 r1119-101/103)。花の3人が自分たちのイベントを知らせる。先の日の曲名・お話の中身は言わない。数字は倍率だけ
   update_notice_flower3_2026_start_v1: {
     mua: [
@@ -785,6 +828,12 @@ const assistantExpressionName = (who, expression) => {
   const fallback = (who && who.defaultExpression) || ASSISTANT_DEFAULT_EXPRESSION;
   return list.includes(expression) ? expression : fallback;
 };
+// 重い絵を WebP にした服(2026-11-28 r1126-095 社長「助手画像が全部荒い」→ 原本から2倍で作り直し。PNG だと重すぎるので WebP 画質90)。
+//   はじめはサンタ服ときゅうこの冬服だけだった。顔アイコン(face/・santa/face/ など)は軽いので PNG のまま
+//   絵の道筋を作る所(assistantCostumeImage・assistantStandArt・assistantFullBodyImageOf・寝顔・事件簿)は、最後にこれを通す
+// 2026-11-29 r1126-119 追記1 社長「全助手画像を見た目変えずに軽くする」→ 選択「A 画質90の WebP」: 顔アイコン(…/face/)を除く全部の絵(全身・胸像・立ち絵)を WebP 画質90 に。
+const ASSISTANT_WEBP_ART_RE = /(images\/assistant\/(?!face\/)(?:[a-z0-9-]+\/)?[a-z0-9_-]+)\.(?:PNG|png)(?=$|[?#])/;
+const assistantArtFile = (path) => (typeof path === 'string' ? path.replace(ASSISTANT_WEBP_ART_RE, '$1.webp') : path);
 // 吹き出しの丸い顔に使う軽い画像
 // ★着替え(data/breeder.js の assistantCostumeImage)を着ているときは、その服の絵を返す。服の絵が決まらないときは元の服
 // ★大きい絵がまだ届いていない助手(tempImageDir を持つ)は、顔の絵を吹き出しにも大きい絵の場所にも使う(2026-10-22 あつ)
@@ -800,9 +849,9 @@ const assistantFaceImage = (who, expression) => (who && who.imagePrefix)
 //   キーは「助手id」か「助手id:服の名前」、値は絵のフォルダ(images/assistant/<値>/<接頭辞>_<表情>.png・8表情そろい)。
 //   無い助手・服は今までの立ち絵のまま。足すときは、絵を tools/assistant/life-expression-sheets.py で作り、ここへ1行と、顔の表(56-assistant-life-house.jsx の ASSISTANT_LIFE_STAND_FACE_OUTFIT)へ顔の点を足す
 const ASSISTANT_STAND_ART = Object.freeze({
-  mua: 'stand-normal', 'mua:halloween': 'stand-halloween', 'mua:card-master': 'stand-card-master',
+  mua: 'stand-normal', 'mua:halloween': 'stand-halloween', 'mua:card-master': 'stand-card-master', 'mua:santa': 'stand-santa', // サンタ(2026-11-25 クリスマスイベント r1119-172)
   // 8表情の全身画がある助手(2026-11-14)。作り方は tools/assistant/life-stand-from-fullbody.py
-  kiki: 'stand-normal', 'kiki:halloween': 'stand-halloween', 'kiki:twintail': 'stand-twintail', momosuke: 'stand-normal', 'momosuke:halloween': 'stand-halloween', atsu: 'stand-normal', kyuko: 'stand-normal', 'kyuko:winter': 'stand-winter', sorashido: 'stand-normal', 'sorashido:hosei': 'stand-hosei', erubin: 'stand-normal', 'erubin:sekiyuou': 'stand-sekiyuou',
+  kiki: 'stand-normal', 'kiki:halloween': 'stand-halloween', 'kiki:twintail': 'stand-twintail', 'kiki:santa': 'stand-santa', momosuke: 'stand-normal', 'momosuke:halloween': 'stand-halloween', 'momosuke:santa': 'stand-santa', atsu: 'stand-normal', 'atsu:santa': 'stand-santa', kyuko: 'stand-normal', 'kyuko:winter': 'stand-winter', 'kyuko:santa': 'stand-santa', sorashido: 'stand-normal', 'sorashido:hosei': 'stand-hosei', 'sorashido:santa': 'stand-santa', erubin: 'stand-normal', 'erubin:sekiyuou': 'stand-sekiyuou', 'erubin:santa': 'stand-santa',
 });
 const ASSISTANT_STAND_EXPRESSIONS = Object.freeze(['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited']);
 // outfit … 服の名前(ふだんの服は '')。表情が8つのどれでもない・絵が無い助手・服は null(今までの立ち絵へ)
@@ -810,7 +859,7 @@ const assistantStandArt = (who, expression, outfit = '') => {
   if (!who || !who.id || !who.imagePrefix) return null;
   const dir = ASSISTANT_STAND_ART[outfit ? `${who.id}:${outfit}` : who.id];
   const ex = assistantExpressionName(who, expression);
-  return dir && ASSISTANT_STAND_EXPRESSIONS.includes(ex) ? `images/assistant/${dir}/${who.imagePrefix}_${ex}.png` : null;
+  return dir && ASSISTANT_STAND_EXPRESSIONS.includes(ex) ? assistantArtFile(`images/assistant/${dir}/${who.imagePrefix}_${ex}.png`) : null;
 };
 // いま着ている服の名前(服の絵のフォルダの名前。ふだんの服は '')
 const assistantWornOutfitName = (who) => {
@@ -820,32 +869,32 @@ const assistantFullImage = (who, expression) => (who && who.imagePrefix)
   ? (assistantStandArt(who, expression, assistantWornOutfitName(who))
     || (typeof assistantCostumeImage === 'function' && assistantCostumeImage(who, assistantExpressionName(who, expression), 'full'))
     || assistantTempImage(who, expression)
-    || `${who.imageDir}/${who.imagePrefix}_${assistantExpressionName(who, expression)}.PNG`)
+    || assistantArtFile(`${who.imageDir}/${who.imagePrefix}_${assistantExpressionName(who, expression)}.PNG`))
   : ASSISTANT_NO_IMAGE;
 
 // 社長の全身画(2026-11-11 社長「全身画作ってるから…助手の紹介ページに使って」)。キーは「助手id」か「助手id:服の名前」。
 //   絵の仕上げ: tools/assistant/life-fullbody-art.py(元の絵 tools/art-sources/assistant-fullbody/received-v1/)。まだ絵の無い助手・服はここに無い=今の立ち絵のまま。
 //   絵が届いたら、ここに1行足して(元の絵を同じ道具へ足して回す)だけでよい。全身が入るので、胸から下をぼかす処理も顔の表も使わない
 const ASSISTANT_FULLBODY_ART = Object.freeze({
-  atsu: 'atsu', kiki: 'kiki', 'kiki:halloween': 'kiki_halloween', 'kiki:twintail': 'kiki_twintail', kyuko: 'kyuko', 'kyuko:winter': 'kyuko_winter', momosuke: 'momosuke', 'momosuke:halloween': 'momosuke_halloween',
-  mua: 'mua', 'mua:halloween': 'mua_halloween', 'mua:card-master': 'mua_card-master', sorashido: 'sorashido', 'sorashido:hosei': 'sorashido_hosei',
-  erubin: 'erubin', 'erubin:sekiyuou': 'erubin_sekiyuou',
+  atsu: 'atsu', 'atsu:santa': 'atsu_santa', kiki: 'kiki', 'kiki:halloween': 'kiki_halloween', 'kiki:twintail': 'kiki_twintail', 'kiki:santa': 'kiki_santa', kyuko: 'kyuko', 'kyuko:winter': 'kyuko_winter', 'kyuko:santa': 'kyuko_santa', momosuke: 'momosuke', 'momosuke:halloween': 'momosuke_halloween', 'momosuke:santa': 'momosuke_santa',
+  mua: 'mua', 'mua:halloween': 'mua_halloween', 'mua:card-master': 'mua_card-master', 'mua:santa': 'mua_santa', sorashido: 'sorashido', 'sorashido:hosei': 'sorashido_hosei', 'sorashido:santa': 'sorashido_santa',
+  erubin: 'erubin', 'erubin:sekiyuou': 'erubin_sekiyuou', 'erubin:santa': 'erubin_santa',
 });
 // 表情ごとの全身画(社長「時間があったら全身画の8表情を作りたい」)。届いたら、上の名前をキーに、あるぶんの表情名を足すだけ(絵は <名前>__<表情>.png)。
 //   例: atsu: ['happy', 'wink']。ここに無い表情は、表情なしの絵(<名前>.png)を出す。表情名は今の立ち絵と同じ8つ(angry・crying・excited・happy・normal・surprise・troubled・wink)
 const ASSISTANT_FULLBODY_EXPRESSIONS = Object.freeze({
-  mua: ASSISTANT_STAND_EXPRESSIONS, mua_halloween: ASSISTANT_STAND_EXPRESSIONS, 'mua_card-master': ASSISTANT_STAND_EXPRESSIONS,
-  kiki: ASSISTANT_STAND_EXPRESSIONS, kiki_halloween: ASSISTANT_STAND_EXPRESSIONS, kiki_twintail: ASSISTANT_STAND_EXPRESSIONS, // 2026-11-12 社長から届いたききの8表情(ふだん・ハロウィン)
-  kyuko: ASSISTANT_STAND_EXPRESSIONS, kyuko_winter: ASSISTANT_STAND_EXPRESSIONS, // 2026-11-12 社長から届いたキュウコの8表情 / 2026-11-16 冬服の8表情
-  momosuke: ASSISTANT_STAND_EXPRESSIONS, momosuke_halloween: ASSISTANT_STAND_EXPRESSIONS, // 2026-11-15 社長から届いたももすけの8表情(ふだん・ハロウィン)
-  atsu: ASSISTANT_STAND_EXPRESSIONS, sorashido: ASSISTANT_STAND_EXPRESSIONS, sorashido_hosei: ASSISTANT_STAND_EXPRESSIONS, erubin: ASSISTANT_STAND_EXPRESSIONS, erubin_sekiyuou: ASSISTANT_STAND_EXPRESSIONS, // 2026-11-12 社長から届いたあつ・ソラシドの8表情(あつはすその切れを描き足し、ソラシドは髪のふちのもやを直した)
+  mua: ASSISTANT_STAND_EXPRESSIONS, mua_halloween: ASSISTANT_STAND_EXPRESSIONS, 'mua_card-master': ASSISTANT_STAND_EXPRESSIONS, mua_santa: ASSISTANT_STAND_EXPRESSIONS, // サンタは表情も全身で届いた(2026-11-25)
+  kiki: ASSISTANT_STAND_EXPRESSIONS, kiki_halloween: ASSISTANT_STAND_EXPRESSIONS, kiki_twintail: ASSISTANT_STAND_EXPRESSIONS, kiki_santa: ASSISTANT_STAND_EXPRESSIONS, // 2026-11-12 社長から届いたききの8表情(ふだん・ハロウィン)
+  kyuko: ASSISTANT_STAND_EXPRESSIONS, kyuko_winter: ASSISTANT_STAND_EXPRESSIONS, kyuko_santa: ASSISTANT_STAND_EXPRESSIONS, // 2026-11-12 社長から届いたキュウコの8表情 / 2026-11-16 冬服の8表情
+  momosuke: ASSISTANT_STAND_EXPRESSIONS, momosuke_halloween: ASSISTANT_STAND_EXPRESSIONS, momosuke_santa: ASSISTANT_STAND_EXPRESSIONS, // 2026-11-15 社長から届いたももすけの8表情(ふだん・ハロウィン)
+  atsu: ASSISTANT_STAND_EXPRESSIONS, atsu_santa: ASSISTANT_STAND_EXPRESSIONS, sorashido: ASSISTANT_STAND_EXPRESSIONS, sorashido_hosei: ASSISTANT_STAND_EXPRESSIONS, sorashido_santa: ASSISTANT_STAND_EXPRESSIONS, erubin: ASSISTANT_STAND_EXPRESSIONS, erubin_sekiyuou: ASSISTANT_STAND_EXPRESSIONS, erubin_santa: ASSISTANT_STAND_EXPRESSIONS, // 2026-11-12 社長から届いたあつ・ソラシドの8表情(あつはすその切れを描き足し、ソラシドは髪のふちのもやを直した)
 });
 // 全身画の名前(ASSISTANT_FULLBODY_ART の値)と表情から、絵の置き場所を返す(画像のパスはここに集める)。
 //   その表情の絵が無いときは、表情なしの絵(<名前>.png)。マーケットの着替えの全身絵プレビュー(20-market-notices-help.jsx)もここを使う
 const assistantFullBodyImageOf = (name, expression = 'happy') => {
   if (!name) return null;
   const exprs = ASSISTANT_FULLBODY_EXPRESSIONS[name];
-  return `images/assistant/fullbody/${name}${Array.isArray(exprs) && exprs.includes(expression) ? `__${expression}` : ''}.png`;
+  return assistantArtFile(`images/assistant/fullbody/${name}${Array.isArray(exprs) && exprs.includes(expression) ? `__${expression}` : ''}.png`);
 };
 // その助手が(いま着ている服で)全身画を持っていれば絵の置き場所を返す。服の全身画が無いときは null(今の立ち絵へ)
 const assistantFullBodyImage = (who, expression = 'happy') => {
@@ -11298,6 +11347,24 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'pandoraDevil', name: '悪魔のパンドラ', role: 'ゲスト', emoji: '😈', accent: '#a855f7', image: (typeof PANDORA_DEVIL_FACE_ICON !== 'undefined' ? PANDORA_DEVIL_FACE_ICON : (typeof PANDORA_FACE_ICON !== 'undefined' ? PANDORA_FACE_ICON : null)), expressions: [], defaultExpression: 'normal' },
   { id: 'pandoraAngel', name: '天使のパンドラ', role: 'ゲスト', emoji: '😇', accent: '#facc15', image: (typeof PANDORA_ANGEL_FACE_ICON !== 'undefined' ? PANDORA_ANGEL_FACE_ICON : (typeof PANDORA_FACE_ICON !== 'undefined' ? PANDORA_FACE_ICON : null)), expressions: [], defaultExpression: 'normal' },
   { id: 'pandora_shadow', name: '？？？', role: 'ゲスト', emoji: '🗝️', accent: '#6b21a8', image: (typeof PANDORA_SHADOW_IMG !== 'undefined' ? PANDORA_SHADOW_IMG : null), imageFit: 'contain', expressions: [], defaultExpression: 'normal' },
+  // クリスマスのイベント「聖夜の名探偵」(2026-11-28 序章から・台帳 r1126-013)のワトソンくん(台本の初めの名前はルーペ)。ソラシドのノートパソコンの AI。顔は出さず、名前と台詞だけ(noFace)
+  { id: 'watson', name: 'ワトソンくん', role: 'ゲスト', emoji: '💻', accent: '#67e8f9', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
+  // クリスマスのレイド「もうひとつの聖夜」(RAID_XMAS_STORY_*・r1126-026)の話し手。表情の絵は1枚(expressions は空)。
+  //   speakBottom: 上の段(ボスの舞台)ではなく、助手と同じ下の欄で話す(ゲストが話す間、下に前の人の台詞が残って、だれが話しているか分かりにくかった・2026-11-26 窓口)
+  //   絵が読めないときは AssistantFace が絵文字で出す(謎の客2人の顔は、社長が渡した顔の絵からほかの助手と同じ寄り具合に切り出した物・r1126-033)
+  { id: 'ichika', name: 'イチーカ', role: 'ゲスト', speakBottom: true, emoji: '❄️', accent: '#93c5fd', image: 'images/monster-icons/face/snegurochka.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.png', expressions: [], defaultExpression: 'normal' },
+  // 赤いサンタはレイドの絵(正気に戻ったサンタ・santa-red.png)。黒いサンタはレイドのボスの絵(行の name で段階の名前に上書きする)。
+  //   顔の枠には全身の絵から切り出した顔アイコン(santa-red.png・santa-black.png・r1126-090 追記2)。全身の絵は storyFigure でまん中に出す。絵が読めないときだけ絵文字(r1126-083 の点検 1番)
+  //   storyFigure: 画面のまん中に全身の絵でも出す(60-app.jsx の storyFigures・r1126-090 追記1)。下の窓には助手と同じく顔アイコン(追記2)。
+  //   storyFigureSlot が同じ話し手(赤と黒のサンタ)は同じ人なので、まん中には1人ぶんだけ出す
+  { id: 'xmas_santa', name: 'サンタ', role: 'ゲスト', speakBottom: true, emoji: '🎅', accent: '#ef4444', image: (typeof RAID_XMAS_SANTA_FACE_ICON !== 'undefined' ? RAID_XMAS_SANTA_FACE_ICON : (typeof RAID_XMAS_SANTA_IMG !== 'undefined' ? RAID_XMAS_SANTA_IMG : null)), storyFigure: (typeof RAID_XMAS_SANTA_IMG !== 'undefined' ? RAID_XMAS_SANTA_IMG : null), storyFigureSlot: 'santa', expressions: [], defaultExpression: 'normal' },
+  // ペンションの雪かき係のハム(r1126-055)。サンタに憧れて手作りのサンタ帽をかぶっている。一人称「オイラ」
+  //   ハム・黒いサンタも下の欄で話す(上の段に別の枠で出て、後ろの画面と重なっていた・r1126-090 追記1)
+  { id: 'ham', name: 'ハム', role: 'ゲスト', speakBottom: true, emoji: '🐰', accent: '#d6a36b', image: (typeof HAM_FACE_ICON !== 'undefined' ? HAM_FACE_ICON : (typeof HAM_IMG !== 'undefined' ? HAM_IMG : null)), storyFigure: (typeof HAM_IMG !== 'undefined' ? HAM_IMG : null), storyFigureSlot: 'ham', expressions: [], defaultExpression: 'normal' },
+  { id: 'xmas_kurosanta', name: '黒いサンタ', role: 'ゲスト', speakBottom: true, emoji: '🎅', accent: '#7f1d1d', image: (typeof RAID_XMAS_BOSS_FACE_ICON !== 'undefined' ? RAID_XMAS_BOSS_FACE_ICON : (typeof RAID_XMAS_BOSS_IMG !== 'undefined' ? RAID_XMAS_BOSS_IMG : null)), storyFigure: (typeof RAID_XMAS_BOSS_IMG !== 'undefined' ? RAID_XMAS_BOSS_IMG : null), storyFigureSlot: 'santa', expressions: [], defaultExpression: 'normal' },
 ];
 
 // ===== ぱんぷきん×ジャックのストーリー(第1.5部〜終章) =====
@@ -12640,7 +12707,7 @@ const FLOWER3_EP3 = [
   { who:'momosuke', e:'troubled', t:'もものはじめての曲、おどれる曲にしたいの。でも、リズムがふわふわして、足がそろわないんだよね……' },
   { who:'momosuke', e:'troubled', t:'2人はすいすい作れてすごいなぁ。もも、どこを直せばいいのかも分かんなくて' },
   { who:'kiki', e:'normal', t:'私も最初の曲は、ずっとそうでちた。ももさんの曲は明るくて、とてもかわいいでつ。あとは、足もとの音でつね。' },
-  { who:'pumpkin', e:'normal', t:'……ぼく、手伝えるかも' },
+  { who:'pumpkin', e:'normal', monsters:[{ id:'Pumpkin', pose:'in' }], t:'……ぼく、手伝えるかも' },
   { who:'momosuke', e:'excited', t:'ぱんぷきん！ 来てくれたんだ♡' },
   { who:'pumpkin', e:'happy', t:'ももが手紙をくれたから。……ステップなら、ハロウィンでいっぱい練習したんだ' },
   { who:'momosuke', e:'wink', t:'ハロウィンの次はクリスマスだもんね。ぱんぷきんのステップ、冬も見たいなって♡' },
@@ -12676,8 +12743,8 @@ const FLOWER3_EP4 = [
 const FLOWER3_EP5 = [
   { bg:'monhero_plaza', who:'mua', e:'excited', t:'ねえ、今日はパンドラとぱんぷきんも一緒に練習するんだって！' },
   { who:'momosuke', e:'happy', t:'ふたりが会うのは、はじめてだよね♡' },
-  { who:'pumpkin', e:'surprise', t:'……こ、こんにちは' },
-  { who:'pandora', e:'normal', monsters:[{ id:'Pandora', pose:'in' }], t:'……こんにちは' },
+  { who:'pumpkin', e:'surprise', monsters:[{ id:'Pumpkin', pose:'in' }], t:'……こ、こんにちは' },
+  { who:'pandora', e:'normal', monsters:[{ id:'Pumpkin', pose:'in' }, { id:'Pandora', pose:'in' }], t:'……こんにちは' },
   { who:'kiki', e:'happy', fxText:'しばらく、どちらもしゃべらない', t:'……おふたりとも、照れていまつね。' },
   { who:'pumpkin', e:'troubled', t:'……ぼく、前にみんなの音を盗んじゃったことがあるんだ。ひとりで、さみしくて' },
   { who:'pandora', e:'normal', t:'……わたしも、ずっと箱の中にいた。外がこわくて' },
@@ -12699,8 +12766,8 @@ const FLOWER3_EP6 = [
   { who:'momosuke', e:'troubled', t:'……もものはじめての曲、いちばん少なかったらどうしよう' },
   { who:'kiki', e:'troubled', t:'私も、少しだけ気になっていまちた……(´ー`*)' },
   { who:'mua', e:'surprise', t:'ひめちんまで！？ もー、3人ともそわそわしすぎｗ' },
-  { who:'pumpkin', e:'happy', t:'……ぼく、ぜんぶ好きだよ。どの曲でも、おどれる' },
-  { who:'pandora', e:'normal', monsters:[{ id:'Pandora', pose:'in' }], t:'……わたしも。3つとも、ちがう色で、ぜんぶきれい' },
+  { who:'pumpkin', e:'happy', monsters:[{ id:'Pumpkin', pose:'in' }], t:'……ぼく、ぜんぶ好きだよ。どの曲でも、おどれる' },
+  { who:'pandora', e:'normal', monsters:[{ id:'Pumpkin', pose:'in' }, { id:'Pandora', pose:'in' }], t:'……わたしも。3つとも、ちがう色で、ぜんぶきれい' },
   { who:'momosuke', e:'normal', t:'……ぜんぶ、ちがう色' },
   { who:'kiki', e:'normal', t:'みゅあちんの曲は、空の色。私の曲は、必殺技の赤。ももさんの曲は、ピンクのループでつね。' },
   { who:'mua', e:'happy', t:'そっか。くらべっこするより、3つそろってるのがいいんだよね' },
@@ -12713,9 +12780,9 @@ const FLOWER3_EP6 = [
 const FLOWER3_EP7 = [
   { bg:'monhero_night', who:'mua', e:'excited', t:'ねえ、思いついちゃった！ イベントの最後の夜に、広場で3曲ぜんぶやるライブしよ！' },
   { who:'momosuke', e:'excited', t:'ライブ！？ やりたいやりたい♡' },
-  { who:'pumpkin', e:'happy', t:'ぼく、ランタンなら持ってるよ。ハロウィンのとき、ほんとは割っちゃうはずだったやつ……' },
+  { who:'pumpkin', e:'happy', monsters:[{ id:'Pumpkin', pose:'in' }], t:'ぼく、ランタンなら持ってるよ。ハロウィンのとき、ほんとは割っちゃうはずだったやつ……' },
   { who:'mua', e:'happy', t:'いいぢゃん！ もうすぐクリスマスだし、広場がきらきらになるね' },
-  { who:'pandora', e:'normal', monsters:[{ id:'Pandora', pose:'in' }], t:'……わたしは、ききの曲で歌う。……みゅあの曲と、ももの曲も、少しだけ' },
+  { who:'pandora', e:'normal', monsters:[{ id:'Pumpkin', pose:'in' }, { id:'Pandora', pose:'in' }], t:'……わたしは、ききの曲で歌う。……みゅあの曲と、ももの曲も、少しだけ' },
   { who:'mua', e:'surprise', t:'え、ぜんぶ出てくれるの！？ まぢありがと(๑°ロ°๑)‼️' },
   { who:'momosuke', e:'wink', t:'衣装もそろえたいな〜。花の色で3人おそろい♡ ちょっとだけ、冬っぽいリボンもつけちゃお' },
   { who:'mua', e:'normal', fxText:'その夜。並べたランタンの前で、ききが鍵盤に手をのせたまま止まっている', t:'ひめちん？ 手、ふるえてるよ' },
@@ -12743,7 +12810,7 @@ const FLOWER3_EP8 = [
   { who:'kiki', e:'normal', t:'イベントは、これでおしまいでつ。ランキングに入った人には、ギフトでごほうびが届きまつ。' },
   { who:'momosuke', e:'normal', t:'この曲たちは、これからは曲えらびやビートP交換所で買える曲になるよ♡' },
   { who:'kiki', e:'normal', t:'遊んだ記録は、ちゃんと残っていまつから、安心してくださいね。' },
-  { who:'pumpkin', e:'troubled', t:'……ぼく、また呼んでもらえる？' },
+  { who:'pumpkin', e:'troubled', monsters:[{ id:'Pandora', pose:'in' }, { id:'Pumpkin', pose:'in' }], t:'……ぼく、また呼んでもらえる？' },
   { who:'pandora', e:'normal', t:'……わたしも。また、歌いたい' },
   { who:'mua', e:'happy', t:'もちろん！ 次の曲ができたら、いちばんに声かけるね' },
   { who:'momosuke', e:'wink', t:'3人の曲作りブーム、まだまだ終わらないからね♡ 次は、クリスマスに聞きたくなる曲とかどうかな？' },
@@ -13021,7 +13088,441 @@ const DESERT_CROWN_STORY = [
   { who:'erubin',   e:'happy',    t:'遊んでもらえたら、うれしいな。これからも、よろしくね☺️' },
 ];
 const DESERT_CROWN_STORY_CALLS = { mua: 'るびちん／ひめちん', kiki: 'えるびんさん／みゅあちん', momosuke: 'えるちゃん', dra: 'ビンビン', atsu: 'エルちゃん', kyuko: 'えるニキ', sorashido: 'えるさん', erubin: 'ききさん／ドラちゃん' };
+// ---- クリスマスのイベント「聖夜の名探偵」序章 ～届いたゲーム～(2026-11-27 13:00 から・台帳 r1126-012/013・r1126-022 追記7 で書き直し) ----
+// 台本は docs/progress/event-xmas-2026/SCRIPT.md の「## 序章」(台詞は台本のまま)。読む所はイベントページの「物語」タブ(79-screen-xmas-event.jsx)。
+//   外側(助手たち本人。広場で謎のゲームソフトが届く)→ 題字の大きな帯(bandBig)→ ゲームの中(frame:'game' で背景を古いゲームの画面のわくに入れる)。
+//   0-1 の帯(題)は幕開けの題字で出す。band:true の行は話し手のいない帯の行(fxText を帯で出し、下の窓は直前の台詞を薄く残す)。
+//   ワトソンくんは顔なし(STORY_GUEST_SPEAKERS の watson)。助手の顔はクリスマス衣装(EVENT_REPLAYS の costumes)。
+//   背景: 「ゲーム機をかこむ助手たち」・雪の町の絵はまだ無いので、台本どおり今ある monhero_plaza / monhero_plaza_evening / monhero_town で代える
+const XMAS_STORY_00 = [
+  // ---- OUT-0-1 差出人のない小包(外側・曲: 日) ----
+  { band:true, bg:'monhero_plaza', bgm:'default', frame:'none', fxText:'11月の終わり。モンヒロの広場' },
+  { who:'mua',       e:'excited',  t:'ねえねえ、あつくん！ もうすぐクリスマスぢゃん！ 今年は何する？' },
+  { who:'atsu',      e:'happy',    t:'みゅあ、気が早いって笑 ……ん？ ベンチの上に、なんか置いてある' },
+  { band:true, fxText:'茶色い紙に包まれた、小さな小包。宛名は「モンヒロの助手のみなさまへ」。差出人の欄は、空っぽ' },
+  { who:'kiki',      e:'troubled', t:'差出人が、書いてないでつ……' },
+  { who:'sorashido', e:'normal',   t:'ワトソンくん、送り状を調べてください' },
+  { who:'watson',                  t:'消印がありません。……誰かが、直接ここへ置いたようです' },
+  { who:'dra',       e:'excited',  t:'開けてみようぜ！ 食い物かもしれないし。えへへ' },
+  { band:true, fxText:'中には、古いゲームソフトが1本。ラベルには『モンヒロ事件簿 ―呪いのセーブデータ― 十三番目の鐘』', holdMs:1500 },
+  { who:'momosuke',  e:'troubled', t:'呪いの……セーブデータ？ ちょっと怖いんだけどw' },
+  { who:'erubin',    e:'normal',   t:'……古いね。誰のだろう' },
+  // ---- OUT-0-2 1件だけのセーブデータ(外側・曲: 不) ----
+  { band:true, bg:'monhero_plaza_evening', bgm:'melo_dullahan_clockwork', fxText:'起動すると、セーブデータが1件だけ。名前の欄は、文字がにじんで読めない' },
+  { who:'sorashido', e:'normal',   t:'誰かが、途中まで遊んだデータ……でしょうか' },
+  { who:'watson',                  t:'保存された日付は、読み取れません' },
+  { who:'atsu',      e:'normal',   t:'じゃあ、新しく始めるか。……『はじめから』' },
+  { band:true, fxText:'画面に、雪山のペンションと、登場人物の紹介が流れる' },
+  { who:'mua',       e:'surprise', t:'……え、待って。この子、あたしにそっくり！' },
+  { who:'dra',       e:'surprise', t:'おでもいる！ 帽子まで同じだぞ！' },
+  { who:'kyuko',     e:'happy',    t:'ほい、俺までいるじゃん笑 ……髪の色まで、そっくりだよぉ' },
+  { who:'sorashido', e:'normal',   t:'……全員です。自分たちが、一人残らず' },
+  { who:'erubin',    e:'troubled', t:'俺のことまで、知ってるのかな……' },
+  { who:'atsu',      e:'excited',  t:'面白そうじゃん！ みんなで解こうよ、この事件！' },
+  { who:'mua',       e:'happy',    t:'あつくんが遊ぶなら、あたしも！ 助手として、隣で見てる！' },
+  { who:'sorashido', e:'normal',   t:'では、自分はワトソンくんと、記録を取りながら解きます。……どちらが先に解くか、勝負ですね笑' },
+  // 題字の場面は大きな帯(bandBig)
+  { band:true, bandBig:true, fxText:'画面いっぱいに、題字 ——『モンヒロ事件簿 ―呪いのセーブデータ― 十三番目の鐘』', holdMs:2000 },
+  // ---- C0-1 雪の招待状(ゲームの中・曲: 日) ----
+  { band:true, bg:'monhero_plaza', bgm:'default', frame:'game', fxText:'——ゲームの中。11月の終わり。モンヒロの広場' },
+  { band:true, fxText:'晴れた空から、雪がひとひら。それは、雪の結晶の形をした封筒だった' },
+  { who:'kiki',      e:'surprise', t:'ひんやりしてまつ……。宛名は『モンヒロの助手のみなさまへ』でつ' },
+  { band:true, fxText:'招待状——『雪山のペンション・シュプールで、クリスマス会をいたしませんか。お一人一つ、プレゼントの箱をお持ちください。24日の夜に、みんなで開けましょう。——シュプールのオーナー イチーカ』', holdMs:1500 },
+  { who:'momosuke',  e:'excited',  t:'雪山のペンションでクリスマス会！？ かわいすぎ〜♡' },
+  { who:'erubin',    e:'troubled', t:'……俺も、行っていいのかな。来たばかりだし' },
+  { who:'kyuko',     e:'normal',   t:'宛名、『助手のみなさま』だよぉ。えるニキも、ちゃんと入ってる' },
+  { who:'erubin',    e:'happy',    t:'……そっか。ありがとう、きゅうこちゃん' },
+  // ---- C0-2 出発の朝(ゲームの中・曲: 温) ----
+  { band:true, bg:'monhero_town', bgm:'close_to_your_heart_alt', fxText:'次の日。プレゼント選び。みゅあは、毛糸をどっさり買いこんでいる' },
+  { who:'mua',       e:'wink',     t:'何に使うかは、ないしょ！' },
+  { who:'dra',       e:'excited',  t:'なあ、みんな何にした？ 箱、ちょっと振らせてくれよ' },
+  { who:'momosuke',  e:'angry',    t:'だめ！ ドラちゃん、当日まで振るの禁止w' },
+  { band:true, fxText:'出発の朝。町に、今年初めての雪が降り始めた' },
+  { who:'sorashido', e:'normal',   t:'全員、そろいました。プレゼントは8つ。……ワトソンくん、出発の時刻を記録してください' },
+  { who:'watson',                  t:'記録しました。行き先、ペンション・シュプール' },
+  { band:true, fxText:'——遠い雪山の上。誰もいないホールで、古い柱時計が、一つ鳴った', holdMs:1500 },
+];
+const XMAS_STORY_CALLS = { mua: 'あつくん', sorashido: 'ワトソンくん', momosuke: 'ドラちゃん', kyuko: 'えるニキ', erubin: 'きゅうこちゃん' };
+// 助手の顔はクリスマス衣装(images/assistant/santa/face/・data/breeder.js の *_santa_2026)。会話のあいだだけ着る
+const XMAS_STORY_COSTUMES = Object.freeze({ mua:'mua_santa_2026', kiki:'kiki_santa_2026', momosuke:'momosuke_santa_2026', dra:'dra_santa_2026', atsu:'atsu_santa_2026', kyuko:'kyuko_santa_2026', sorashido:'sorashido_santa_2026', erubin:'erubin_santa_2026' });
+// ---- クリスマスのレイド「もうひとつの聖夜」(段階を倒すたびのお話・r1126-026 で謎の客2人を入れて書き直し) ----
+// 台本は docs/progress/event-xmas-2026/SCRIPT.md の「## みんなで進む話(レイド) 台本」(台詞は台本のまま。この配列は台本の表から作った)。
+//   だれも消えなかった「もしも」の話。謎の客2人(黒羽・白瀬)も生きていて、事件・12年前には触れない。
+//   黒いサンタは段階ごとに name を上書きする(咎・戒・罰・断罪・煉獄)。赤に戻ったあとと覚醒する前は santa。
+//   id と流す時は 35-raid-xmas.jsx の RAID_XMAS_STORY_START_ID・RAID_XMAS_STORY_AFTER_TIER・RAID_XMAS_ENDING_*_ID。公開の印 raidXmas(11/28 10:00)まで回想にも出さない
+// レイド導入 ～もうひとつの聖夜～ (レイド開始 11/28 10:00)
+const RAID_XMAS_STORY_1B = [
+  { bg:'xmas_hall_night', band:true, fxText:'これは、もうひとつの聖夜のお話。——もしも、誰も消えなかったら' },
+  { band:true, fxText:'ペンション・シュプール。クリスマス会の前の晩' },
+  { who:'mua', e:'excited', t:'飾りつけ、あとちょっと！ ひめちん、そっちの星とって！' },
+  { who:'kiki', e:'happy', t:'はいでつ。……みゅあちん、それ、さかさまでつよ' },
+  { who:'dra', e:'excited', t:'なあ、ツリーのお菓子、1個くらい食べてもバレないよな？ えへへ' },
+  { who:'momosuke', e:'angry', t:'ドラちゃん、それ飾りだから！ 食べたらバレるからw' },
+  { band:true, fxText:'暖炉のそばには、泊まり客が2人。懐中時計ばかり見ている黒羽さんと、赤い毛糸の手袋を膝に乗せた白瀬さん' },
+  { who:'kuroba', t:'飾りつけに何時間かける気だね。時は金なり、だよ' },
+  { who:'momosuke', e:'angry', t:'もう〜、黒羽さんも手伝ってくれたら、すぐ終わるのに〜' },
+  { who:'kuroba', t:'くだらん。わたしは客だ。客は、座って待つものだ' },
+  { who:'erubin', e:'normal', t:'白瀬さんも、よかったらどうですか。星、一つだけでも' },
+  { who:'shirase', t:'(小さく)……きれいな星。……ごめんなさい、じゃまにならないように、ここで見ています' },
+  { who:'erubin', e:'happy', t:'じゃまなんかじゃないですよ。……でも、見ててくれるのも、嬉しいです' },
+  { who:'ichika', t:'ふふっ。みなさん、ココアが入りましたよ。少し休憩しましょうね' },
+  { who:'mochimaru', t:'マシュマロ、一人2つまでだっちー。……ドラさんは、1つだっちー' },
+  { who:'dra', e:'surprise', t:'なんでおでだけ！？' },
+  { band:true, fxText:'雪だらけのハムが、外から転がりこんでくる。頭には、赤い布を縫い合わせた、手作りのサンタの帽子' },
+  { who:'ham', t:'雪かき、終わったよ！ ……見て見て、オイラのサンタ帽！ 自分で縫ったんだ！' },
+  { who:'momosuke', e:'surprise', t:'ハムちゃん、かわいい〜♡ 耳が帽子から出ちゃってるw' },
+  { who:'ham', t:'オイラ、大きくなったらサンタになるんだ！ サンタさんはね、毎年、吹雪の夜に窓の外を通っていくんだよ。袋をかついで、歌いながら！' },
+  { who:'mochimaru', t:'ハムくん、毎年この季節になると、ずっとその話だっちー' },
+  { who:'kuroba', t:'くだらん。サンタなど、おとぎ話だ' },
+  { who:'ham', t:'おとぎ話じゃないもん！ ……たぶん' },
+  { band:true, fxText:'コン、コン(玄関を叩く音)' },
+  { who:'ichika', t:'こんな吹雪の夜に、お客さま……？ はい、どなたですか' },
+  { who:'mochimaru', t:'ぼくが出ますっちー！ ……オーナー、後ろにいてくださいっちー' },
+  { band:true, fxText:'戸口に立っていたのは、赤い服に、大きなうさぎの耳。背中には、膨らんだ布袋' },
+  { who:'xmas_santa', t:'こんばんは。今夜は吹雪で、いつもの道が見えなくてね。少しだけ、火にあたらせてもらえないかな' },
+  { who:'momosuke', e:'surprise', t:'え、うそ、サンタさん！？ 本物！？ 耳、ふわふわ〜♡' },
+  { who:'ham', t:'ほ、本物……！ オイラと、おんなじ耳……！' },
+  { who:'xmas_santa', t:'おや。きみも、いい耳をしているね。……毎年、窓からのぞいていた子かな' },
+  { who:'ham', t:'き、気づいてたの！？' },
+  { who:'xmas_santa', t:'ふふ。この耳で、みんなの『ほしい』を聞き分けて、配っているんだよ' },
+  { who:'kuroba', t:'サンタだと？ おとぎ話の衣装だろう' },
+  { who:'xmas_santa', t:'ふふ。おとぎ話でも、配る袋は本物だよ' },
+  { who:'kuroba', t:'……ふん。本物なら、ずいぶん仕事が遅いな。毎年、届かん家もあるだろう' },
+  { who:'xmas_santa', t:'……うん。全部には、まだ届けられていない。だから毎年、少しずつ急いでいるんだ' },
+  { who:'erubin', e:'happy', t:'明日が本番なんだよね。よかったら、配る準備、俺たちも手伝おうか' },
+  { who:'dra', e:'normal', t:'力仕事ならおでに任せろ。……ところで、その袋、ちょっとにおわないか？' },
+  { who:'xmas_santa', t:'……よく言われるんだ' },
+  { who:'mochimaru', t:'袋、後でぼくが洗っておきますっちー……' },
+  { who:'atsu', e:'happy', t:'ドラちゃん、正直すぎ笑' },
+  { band:true, fxText:'みんなでリボンを結び、名前のカードをつけ、プレゼントを袋に詰めていく。暖炉の火が、ぱちぱちと鳴る' },
+  { who:'ham', t:'サンタさん、オイラにも手伝わせて！ リボン結ぶの、いっぱい練習したんだ！' },
+  { who:'xmas_santa', t:'ありがとう。……じゃあ今夜は、きみがワタシの見習いさんだ' },
+  { who:'ham', t:'見習い……！ オイラ、サンタの見習い！ やったー！' },
+  { who:'kyuko', e:'happy', t:'これで100個目〜。サンタさん、毎年これ全部一人で配ってるの？ やばくない？' },
+  { who:'xmas_santa', t:'一人だけど、寂しくはないよ。この耳には、いつも誰かの『ほしい』が聞こえているからね' },
+  { who:'shirase', t:'(手を止めて)……ずっと、聞こえているんですか。誰かの声が' },
+  { who:'xmas_santa', t:'うん。小さな声も、遠い声もね。……時々、聞こえすぎて、怖くなるくらい' },
+  { bg:'xmas_hall_night@storm', band:true, fxText:'夜ふけ。吹雪が、一段と強くなる' },
+  { who:'sorashido', e:'normal', t:'プレゼントの数、数え終わりました。……サンタさん？' },
+  { band:true, fxText:'サンタの大きな耳が、ぴくりと動いた。ぴくり、ぴくり——止まらない' },
+  { who:'xmas_santa', t:'……聞こえる。世界じゅうの『ほしい』が、いっぺんに……。あれがほしい、もっとほしい、全部、ほしい……' },
+  { who:'kyuko', e:'surprise', t:'ちょ、サンタさん、大丈夫！？ 耳、ふさいで！' },
+  { who:'mua', e:'surprise', t:'ねえ、顔色まぢやばいって！ 誰か、毛布！' },
+  { band:true, fxText:'赤い服が、墨のように黒く染まっていく。髪は白く、目は、鋭い赤に' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・咎', t:'……ぜんぶ、ワタシの物だ' },
+  { band:true, fxText:'怪しこの夜——黒い気配が、ペンションを包む' },
+  { figOut:true, band:true, fxText:'黒いサンタは、もみの木の下のプレゼントも、配るはずのプレゼントも——黒羽さんの手の懐中時計まで、全て袋に詰めて、屋根の上へ' },
+  { who:'kuroba', t:'わ、わたしの時計を……！ 返したまえ！ あれは、わたしの……！' },
+  { who:'ham', t:'……サンタさん。オイラの、憧れの……' },
+  { band:true, fxText:'ハムの手作りの帽子が、ぽとりと床に落ちた' },
+  { bg:'xmas_hall_night@candle', band:true, fxText:'明かりの消えたホール。暖炉の火だけが、みんなの顔を照らしている' },
+  { who:'ichika', t:'……言い伝えの、黒いサンタ。本当に、いたなんて' },
+  { who:'sorashido', e:'normal', t:'イチーカさん、その言い伝え、詳しく教えてください' },
+  { who:'ichika', t:'吹雪の夜に、黒いサンタがやってきて、プレゼントをさらっていく。……でも、最後には必ず、赤い服で戻ってくる。そういうお話なんです' },
+  { who:'mochimaru', t:'ぼく、子どもに話す時、怖い所だけ大きく話してたっちー……。戻ってくる所が、大事だったっちー' },
+  { who:'shirase', t:'(赤い手袋を握りしめて)……サンタさん、苦しそうでした。たくさんの『ほしい』に、一人で押しつぶされているみたいで' },
+  { who:'kiki', e:'troubled', t:'白瀬さんの言う通りでつ。怖いお顔だったのに……泣いているみたいに、見えまちた' },
+  { who:'atsu', e:'normal', t:'言い伝えでも何でもいい。あのままじゃ、誰にも届かない' },
+  { who:'ham', t:'(帽子を拾って、かぶり直して)……オイラも行く！ 見習いだもん。サンタさんの袋を取り返して、ちゃんと配るんだ！' },
+  { who:'kuroba', t:'……わたしは行かんぞ。吹雪の屋根に登るなど、時間の無駄だ' },
+  { who:'momosuke', e:'troubled', t:'でも、黒羽さんの時計も、袋の中だよ？' },
+  { who:'kuroba', t:'…………' },
+  { who:'kuroba', t:'……ふん。時計を取り返すまでは、わたしも付き合ってやる。無駄な時間は、使わせるなよ' },
+  { who:'sorashido', e:'normal', t:'みなさんの力を、少しずつ重ねましょう。1回では無理でも、みんなで削れば届きます' },
+  { who:'dra', e:'excited', t:'よし、おでが先に屋根に上がる！ 靴下さんは、おでの後ろな！' },
+  { who:'mua', e:'angry', t:'サンタさんを、元に戻すよ！ みんな、いくよ！' },
+];
+// レイド 第1話 ～落ちたひとつ～ (第1段階・咎を倒したあと)
+const RAID_XMAS_STORY_2 = [
+  { bg:'xmas_snowfield_cliff@night', band:true, fxText:'屋根の上。吹雪の中に、黒い影' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・咎', t:'よこせ。ぜんぶ、よこせ' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・咎', t:'ほしがったのは、そっちだ。ワタシは、その声を拾っただけ。……拾って、何が悪い' },
+  { band:true, fxText:'正拳・闇——黒い拳が、雪の屋根を打ちくだく' },
+  { who:'mua', e:'surprise', t:'ひゃっ！？ 屋根、割れたぢゃん！ まぢ力強すぎ！' },
+  { who:'momosuke', e:'angry', t:'でも、もも、負けないもん！ みゅあねぇ、一緒に！' },
+  { who:'mua', e:'excited', t:'とーぜん！ ももが右、あたしが左！ せーの！' },
+  { band:true, fxText:'みんなの攻撃が重なり、黒いサンタがよろめく。袋の口から、プレゼントが一つ転がり落ちた' },
+  { band:true, fxText:'黒いサンタは、それを拾おうと手を伸ばし——途中で、手を止めた' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・咎', t:'……これは、誰の……' },
+  { who:'momosuke', e:'normal', t:'……今、止まったよね？ 拾わなかった' },
+  { band:true, fxText:'雪の上の小さな包み。破れた紙のすきまから、銀色のハーモニカがのぞいている。添えられたカードには、たどたどしい字で「サンタさんへ ハーモニカがほしいです」' },
+  { who:'kuroba', t:'(包みを拾い上げて)……ハーモニカか' },
+  { who:'mua', e:'normal', t:'黒羽さん？ それ、なんかあるの？' },
+  { who:'kuroba', t:'……わたしも子どもの頃、同じ物を書いた。届かなかったがね。だから、自分で稼いで買うことにした。それだけの話だ' },
+  { who:'momosuke', e:'troubled', t:'……黒羽さん、ちょっと寂しそう' },
+  { who:'kuroba', t:'……(包みを、みゅあの手に乗せて)なくすなよ。持ち主が待っている' },
+  { who:'mua', e:'normal', t:'うん。サンタさん、たぶんまだ、中にいるんだよ。もも、あきらめないでいこ' },
+  { figOut:true, band:true, fxText:'黒いサンタは、袋をかつぎ直して、吹雪の向こうへ跳んだ。跳ぶ前に一度だけ、ハーモニカのほうを振り返った' },
+  { bg:'xmas_hall_night', band:true, fxText:'ペンションのホール。みゅあの膝の上に、ハーモニカの包み' },
+  { who:'momosuke', e:'normal', t:'ねえ、黒羽さん。自分で買ったハーモニカ、吹けるようになった？' },
+  { who:'kuroba', t:'……吹いておらん。買った時には、もう大人で、忙しかった。机の引き出しに入れたきりだ' },
+  { who:'mua', e:'surprise', t:'えー！ もったいなすぎ！ 1回も吹いてないの！？' },
+  { who:'kuroba', t:'仕事が忙しくてな。音の出るおもちゃに使う時間など、なかった' },
+  { who:'momosuke', e:'happy', t:'じゃあさ、今年は吹こうよ！ もも、聞いてあげるから！' },
+  { who:'kuroba', t:'……(懐中時計のない胸ポケットに、手をやって)……ふん' },
+  { who:'shirase', t:'(小さく)……黒羽さん、笑いましたね。今、少しだけ' },
+  { who:'kuroba', t:'笑っておらん。……白瀬、ココアをもう1杯もらってきたまえ' },
+  { who:'ham', t:'(包みをのぞきこんで)リボン、ほどけかけてる！ オイラ、結び直す！ 見習いだもん。持ち主に届くまで、ほどけないように！' },
+  { band:true, fxText:'ハムが、ハーモニカの包みのリボンを、きゅっと結び直した' },
+  { bg:'xmas_mountain_road@night', band:true, fxText:'遠い雪の丘。黒いサンタが、袋を抱えてうずくまっている' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・咎', t:'……ハーモニカ。……ハーモニカが、ほしい。……違う。あれは、ワタシの『ほしい』じゃない。……誰の……' },
+  { band:true, fxText:'大きな耳が、一つの小さな声だけを、ほんの少しの間、聞き分けた' },
+];
+// レイド 第2話 ～ゆれる声～ (第2段階・戒を倒したあと)
+const RAID_XMAS_STORY_3 = [
+  { bg:'xmas_mountain_road@night', band:true, fxText:'ペンションの裏の、雪の森' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・戒', t:'ほしがるな。ほしがれば、こうなる。……戒めだ' },
+  { band:true, fxText:'超宝屁——袋の口から、ものすごいにおいの黒い風' },
+  { who:'dra', e:'surprise', t:'くっさ！！ な、なんだ今の！ 袋のにおいが、10倍になってるぞ！' },
+  { who:'kiki', e:'crying', t:'目が……目がしみまつ……( ˘ω˘ )' },
+  { who:'shirase', t:'ききさん、これで目を。……雪で濡らしたハンカチです。少しは、楽になるはず' },
+  { who:'kiki', e:'happy', t:'白瀬さん、ありがとうございまつ……ひんやりして、生き返りまつ' },
+  { who:'shirase', t:'(ハンカチをもう1枚出して)……ドラさんも、どうぞ' },
+  { who:'dra', e:'happy', t:'おお、助かる！ 白瀬さん、準備がいいな' },
+  { who:'dra', e:'normal', t:'靴下さん、おでの後ろに隠れてろ。においは、おでが受け止める' },
+  { who:'kiki', e:'troubled', t:'ドラさん、それは、かっこいいのか、かっこよくないのか、分からないでつ……' },
+  { band:true, fxText:'2人の攻撃が届き、黒いサンタが雪に膝をつく' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・戒', t:'……ほしい。違う、ワタシは……ワタシは、何を……' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・戒', t:'ほしがる声は、うるさい。重い。……だから、取り上げる。それが、戒めだ' },
+  { who:'dra', e:'angry', t:'おでは、ほしいぞ！ みんなで食う、あったかい飯がほしい。腹いっぱいがほしい。それの、何が悪いんだ' },
+  { who:'kiki', e:'normal', t:'ほしいって、悪いことじゃないでつ。……あげたいって気持ちと、一緒にあるなら' },
+  { who:'kiki', e:'happy', t:'私は、みんなの笑ってる顔がほしいでつ。そのために、みんなにあげたい物も、いっぱいありまつ♪' },
+  { who:'shirase', t:'(後ろで、小さく)……ほしいと、言えるのは、素敵なことですね' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・戒', t:'……あげたい……。その声は……聞いたことが、ある……' },
+  { who:'dra', e:'normal', t:'迷ってるなら、おでらが手伝うぞ。一人で抱えるな' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・戒', t:'……だまれ' },
+  { figOut:true, band:true, fxText:'黒いサンタは、ふらつきながら跳び去る。雪の上に、黒いすすのような足跡が残った' },
+  { who:'kiki', e:'normal', t:'今、声が揺れまちた。……あと少しで、届く気がしまつ' },
+  { who:'dra', e:'happy', t:'だな。……よし、帰ったら飯だ！ もちまる、おで、大盛りな！' },
+  { bg:'xmas_hall_night', band:true, fxText:'ペンションの玄関。出迎えたもちまると黒羽さんが、思わず鼻をつまむ' },
+  { who:'mochimaru', t:'ドラさん、においを落としてからだっちー。そのまま入ったら、ホールがくさくなるっちー' },
+  { who:'kuroba', t:'(鼻を押さえて)……同感だ。まず風呂へ行きたまえ' },
+  { who:'ham', t:'オイラ、においなんか平気だよ！ サンタさんの袋のにおい、見習いだから、ちゃんと覚えとくんだ！' },
+];
+// レイド 第3話 ～赤い色～ (第3段階・罰を倒したあと)
+const RAID_XMAS_STORY_4 = [
+  { bg:'xmas_snowfield_cliff@night', band:true, fxText:'凍った湖の上' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・罰', t:'来るな。……ほしがったワタシには、罰がいる。誰も、近づくな' },
+  { who:'atsu', e:'surprise', t:'……今、『ほしがったワタシ』って言った？' },
+  { who:'erubin', e:'normal', t:'自分のこと、責めてるのかな。……だとしたら、ほっとけないね' },
+  { band:true, fxText:'超飛び蹴り——黒い影が、湖の向こうから一直線に飛んでくる' },
+  { who:'erubin', e:'surprise', t:'あっくん、よけて！' },
+  { who:'atsu', e:'excited', t:'よけたら、後ろのみんなに当たるでしょ！ 受けるよ！' },
+  { band:true, fxText:'瞬黒撃——瞬きの間に、黒い一撃' },
+  { who:'atsu', e:'troubled', t:'……っ、速っ。でも、見えた' },
+  { band:true, fxText:'湖を渡る風に、えるびんの手が真っ赤にかじかんでいる' },
+  { who:'shirase', t:'えるびんさん、これを。……赤い手袋。わたしは、ポケットで平気ですから' },
+  { who:'erubin', e:'surprise', t:'え、でも、白瀬さんの手が……' },
+  { who:'shirase', t:'いいんです。……わたし、いつも、後ろで見ているだけだったから。今夜くらいは、誰かの役に立ちたいんです' },
+  { who:'erubin', e:'normal', t:'……ありがとう。大事に使うね。——俺が足を止めるよ。砂漠の砂あらしより、ずっと優しい吹雪だ' },
+  { who:'atsu', e:'happy', t:'エルちゃん、手袋した瞬間に顔つき変わったじゃん笑' },
+  { who:'erubin', e:'happy', t:'あったかいとね、力が出るんだよ。……いくよ、あっくん' },
+  { band:true, fxText:'えるびんが足もとをすくい、あつの一撃が入る。黒いサンタの体が、湖の氷の上をすべった' },
+  { band:true, fxText:'白い髪の先に、ほんの少しだけ、赤い色が戻っている' },
+  { who:'erubin', e:'surprise', t:'見て。髪の端……赤くなってる。白瀬さんの手袋と、同じ色だ' },
+  { who:'shirase', t:'……よかった。ちゃんと、届いているんですね' },
+  { who:'atsu', e:'normal', t:'戻ってきてる。……エルちゃん、次で、もっと戻すよ' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・罰', t:'……温かい。いやだ……ワタシは、ぜんぶ、ほしい……はず……' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・罰', t:'温かいのは、怖い。……罰を受けるはずのワタシが、温かくなっては、いけない' },
+  { who:'atsu', e:'normal', t:'誰も、罰なんて決めてないよ。……ほしいって思ったくらいで、一人で凍えなくていい' },
+  { who:'shirase', t:'(手袋のない手を、そっと握って)……そう。一人で、凍えなくて、いいんです' },
+  { figOut:true, band:true, fxText:'黒いサンタは、何も言わずに、氷の向こうへ消えた。氷の上に、赤い糸くずが1本だけ、残っていた' },
+  { who:'ham', t:'(赤い糸くずを拾って)……サンタさんの服の色だ。オイラ、これ帽子に縫いつけとく！ 戻ってくる印だもん！' },
+  { bg:'xmas_mountain_road@night', who:'erubin', e:'normal', t:'白瀬さん。手、冷たくない？ 片方、返そうか' },
+  { who:'shirase', t:'いいえ。……不思議ですね。手は冷たいのに、ここが、温かいんです' },
+  { band:true, fxText:'白瀬さんは、胸の音符のペンダントに、そっと手をあてた' },
+  { who:'atsu', e:'happy', t:'次は、もっとあったかくしてあげよ。サンタさんも、白瀬さんも笑' },
+];
+// レイド 第4話 ～聞きおぼえのある曲～ (第4段階・断罪を倒したあと)
+const RAID_XMAS_STORY_5 = [
+  { bg:'xmas_snowfield_cliff@night', band:true, fxText:'ペンションの大きな煙突の上' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・断罪', t:'ワタシを、裁け。……ぜんぶ取り上げたワタシを。それで、終わりにしろ' },
+  { who:'sorashido', e:'troubled', t:'……自分から、裁かれたがっています。攻撃は強いのに、声が、どんどん小さくなっています' },
+  { band:true, fxText:'超暗けい——闇の一撃が、守りをつらぬいてくる' },
+  { who:'sorashido', e:'troubled', t:'守りの上から、まっすぐ抜けてきます……！ 受け止めるより、数で押し返しましょう' },
+  { who:'ichika', t:'雪のことなら、わたしにおまかせを。足場は、わたしが固めますね' },
+  { who:'mochimaru', t:'ぼくは、みなさんにあったかいココアを配りますっちー！ 寒いと手がかじかむっちー' },
+  { who:'ichika', t:'それから、黒いサンタさん。ここに、あなたを裁く人はいませんよ。シュプールは、来た人を温める場所ですから' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・断罪', t:'……温めるな。ワタシは……' },
+  { who:'kyuko', e:'normal', t:'じゃあ俺は……下で、これかな' },
+  { bg:'xmas_hall_night', band:true, fxText:'きゅうこはホールへ駆け下り、窓を開け放って、ピアノのふたを開けた' },
+  { band:true, fxText:'♪(開け放した窓から、きゅうこのピアノの音が流れ出す。クリスマスの曲だ)' },
+  { band:true, fxText:'その曲に、静かな歌声が重なった。白瀬さんだった' },
+  { who:'sorashido', e:'surprise', t:'白瀬さん……歌えるんですか' },
+  { who:'shirase', t:'昔、少しだけ。……今は、子どもたちにピアノを教えています。でも、この曲なら、知っています。昔からある、古いクリスマスの歌ですから' },
+  { who:'kyuko', e:'excited', t:'まじで！？ じゃあサビ、もう1回いくよぉ！ 白瀬さん、上のパートお願い！' },
+  { band:true, fxText:'黒いサンタの大きな耳が、そっと、歌のほうへ動いた' },
+  { who:'sorashido', e:'normal', t:'……耳が、歌を聞いています。『ほしい』の声じゃなくて' },
+  { who:'sorashido', e:'normal', t:'ワトソンくん、記録を。耳のぴくぴくが止まりました。攻撃も、止まっています' },
+  { band:true, fxText:'ノートパソコンの画面に「記録しました」の文字' },
+  { who:'kyuko', e:'happy', t:'この曲なら、何回でも弾けるよぉ。白瀬さん、ラストいこ！' },
+  { who:'ham', t:'この歌、オイラ知ってる！ 毎年、吹雪の夜に、窓の外から聞こえてくる歌だ！ サンタさんの歌だ！' },
+  { who:'kuroba', t:'(腕を組んで聞いていたが)……ふん。白瀬、もっと大きく歌いたまえ。あいつの耳に、届くまで' },
+  { who:'shirase', t:'……はい' },
+  { band:true, fxText:'白瀬さんは、目を伏せるのをやめて、まっすぐ前を見て歌った。吹雪の音が、少しだけ遠くなる' },
+  { band:true, fxText:'鋭い赤い目が、ほんの少し、緩む' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・断罪', t:'……その歌。ワタシは、知っている……' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・断罪', t:'袋をかついで、雪の道を歩く時……いつも、この歌を……。ワタシは……歌いながら、配って……' },
+  { who:'ichika', t:'ええ。きっと、あなたが一番よく知っている歌ですよ' },
+  { who:'sorashido', e:'normal', t:'今です。みなさん、合わせてください！' },
+  { figOut:true, band:true, fxText:'黒いサンタは、煙突の上から、ゆっくり夜空へ消えた。振り返った目は、もう、にらんではいなかった' },
+  { who:'kyuko', e:'happy', t:'白瀬さん、めっちゃいい声じゃん！ 先生だけなの、もったいないって' },
+  { who:'shirase', t:'(首を小さくふって)……ありがとう。でも、きゅうこさんのピアノが、優しかったから。一人では、きっと歌えませんでした' },
+  { who:'kuroba', t:'……ふん。ピアノも歌も、悪くなかった。……時間を、無駄にした気はせん' },
+  { who:'sorashido', e:'happy', t:'黒羽さんがほめました。これも記録しておきます笑' },
+  { who:'kuroba', t:'記録するな' },
+];
+// レイド 第5話 ～ありがとうの声～ (第5段階・煉獄を倒したあと)
+const RAID_XMAS_STORY_6 = [
+  { bg:'xmas_snowfield_cliff@night', band:true, fxText:'聖夜の空。ペンションの屋根の上で、最後の対決' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・煉獄', t:'ぜんぶ……ぜんぶ、ワタシの物だ……！' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・煉獄', t:'燃える……耳の中で、『ほしい』が燃えている……。止まらない……誰か……止めて……' },
+  { who:'mua', e:'surprise', t:'今、『止めて』って言った！ サンタさん、ちゃんと聞こえてるよ！' },
+  { band:true, fxText:'X’マスプレデター——黒い力が、聖夜の空いっぱいにふくれあがる' },
+  { who:'atsu', e:'angry', t:'全員、ふんばって！ ここで止める！' },
+  { who:'dra', e:'angry', t:'おでが前だ！ 靴下さん、もも、後ろから撃て！' },
+  { who:'sorashido', e:'normal', t:'計算どおりです。あと少し……みなさんの攻撃を、今この1点に！' },
+  { band:true, fxText:'黒い力がはじけ、雪けむりが晴れていく' },
+  { who:'mua', e:'normal', t:'……ねえ、みんな。戦うだけじゃなくて、伝えよ。サンタさんに' },
+  { who:'mua', e:'happy', t:'毎年、プレゼントありがと！' },
+  { who:'kiki', e:'happy', t:'ありがとうございまつ。いつも、嬉しかったでつ♪♪' },
+  { who:'momosuke', e:'happy', t:'ありがと！ 袋はちょっとくさいけど、大好きだよ♡' },
+  { who:'dra', e:'happy', t:'ありがとな。おでも、今年は配る側を手伝うぞ' },
+  { who:'erubin', e:'happy', t:'砂漠にも、ちゃんと届いてたよ。ありがとう' },
+  { who:'kyuko', e:'happy', t:'ありがと〜！ 曲、また聞かせてあげるね' },
+  { who:'sorashido', e:'happy', t:'ありがとうございます。記録に、ちゃんと残しておきます' },
+  { who:'atsu', e:'happy', t:'ありがと！ ……だから、戻ってきて' },
+  { who:'ichika', t:'ありがとうございます。シュプールは、いつでもあなたを待っていますよ' },
+  { who:'mochimaru', t:'ありがとうございますっちー！ 来年は、ぼくのスープも飲みに来てくださいっちー' },
+  { who:'shirase', t:'……ありがとう。今夜、わたし、久しぶりに歌えました' },
+  { who:'kuroba', t:'……ふん。わたしは、礼など言わんぞ' },
+  { who:'atsu', e:'normal', t:'黒羽のおっさん' },
+  { who:'kuroba', t:'……(目をそらして)あのハーモニカを、ちゃんと届けてやれ。……それで、十分だ' },
+  { who:'ham', t:'サンタさん！ オイラ、サンタさんみたいになりたいんだ！ 『ほしい』を集めるサンタじゃなくて、配るほうのサンタに！' },
+  { who:'ham', t:'……オイラに、配り方を教えてよ！ 戻ってきて！' },
+  { band:true, fxText:'大きな耳に、たくさんの「ありがとう」が届く。黒い服のすそから、赤い色が、ゆっくりと広がっていく' },
+  { who:'xmas_kurosanta', name:'黒いサンタ・煉獄', t:'……温かい声だ。『ほしい』よりも、ずっと……' },
+  { band:true, fxText:'すそから胸へ、胸から肩へ。白い髪が、ふわりと元の色へ。鋭かった赤い目が、まるく、柔らかくなる' },
+  { who:'xmas_santa', t:'……ワタシは、配るほうだった' },
+  { band:true, fxText:'赤に戻ったサンタの袋から、金色の鎖が、するりとこぼれた。黒羽さんの懐中時計だ' },
+  { who:'xmas_santa', t:'……これ、きみのだね。ごめんなさい' },
+  { band:true, fxText:'黒羽さんは、黙って時計を受け取り、ふたを開けた。カチ、カチ、と、針の音' },
+  { who:'xmas_santa', t:'袋の中で、ずっと鳴っていたんだ。『ほしい』の声がうるさい間も、その音だけは、まっすぐだった' },
+  { who:'kuroba', t:'(時計を開いたまま)……時間だ。……配ってこい。待っている子どもが、いるんだろう' },
+  { who:'xmas_santa', t:'……みんな、怖い思いをさせたのに、いいのかな' },
+  { who:'kuroba', t:'時は金なり、だよ。謝る時間があるなら、1軒でも多く回りたまえ。……あのハーモニカの家が、最初だ' },
+  { who:'mua', e:'normal', t:'サンタさん、これ！ 屋根から落ちたハーモニカ。あたし、ずっと預かってたの！' },
+  { band:true, fxText:'みゅあは、ハムがリボンを結び直した小さな包みを、サンタの手に乗せた' },
+  { who:'xmas_santa', t:'……ありがとう。この家に、一番に届けるね' },
+  { who:'xmas_santa', t:'……うん。いってきます' },
+  { who:'ham', t:'あ……サンタさん！ オイラも……！' },
+  { who:'xmas_santa', t:'見習いさん。袋の口を、押さえていてくれるかい？ 一人より、二人のほうが早く配れるからね' },
+  { who:'ham', t:'……うん！ オイラ、行く！' },
+  { figOut:true, band:true, fxText:'赤いサンタは、袋をかついで、聖夜の空へ跳んだ。遠くから、小さく、あの歌が聞こえてきた' },
+  { band:true, fxText:'その背中には、手作りのサンタ帽のハムが、ぎゅっとしがみついていた' },
+  { who:'momosuke', e:'happy', t:'……黒羽さん、今、ちょっとかっこよかったよ♡' },
+  { who:'kuroba', t:'……くだらん' },
+];
+// レイド 終章A ～メリークリスマス～ (期間終了後・煉獄まで倒せた)
+const RAID_XMAS_ENDING_CLEARED = [
+  { bg:'xmas_hall_day@morning', band:true, fxText:'聖夜が明けて。ペンションのホール' },
+  { band:true, fxText:'コン、コン(玄関を叩く音)' },
+  { who:'mochimaru', t:'ぼくが出ますっちー！ ……あっ、オーナー！ 赤いサンタさんだっちー！' },
+  { band:true, fxText:'サンタの後ろから、手作りのサンタ帽のハムが、ひょこっと顔を出す' },
+  { who:'xmas_santa', t:'みんな、本当にありがとう。それから……ごめんね。怖い思いをさせた' },
+  { who:'erubin', e:'happy', t:'戻ってきてくれたなら、それでいいよ' },
+  { who:'xmas_santa', t:'ハーモニカの子、とても喜んでいたよ。朝一番に、吹いてくれた。……へたっぴで、素敵な音だった' },
+  { who:'mua', e:'happy', t:'よかったぁ！ 落とさないで持ってたかいあったぢゃん！' },
+  { who:'xmas_santa', t:'見習いさんも、一晩よく頑張ったね' },
+  { who:'ham', t:'オイラ、初めて配ったよ！ 窓の中で、寝てる子が、にこってしたんだ！ ……サンタって、すごいね' },
+  { band:true, fxText:'サンタは、自分の帽子の白いぽんぽんを外して、ハムの手作りの帽子につけた' },
+  { who:'xmas_santa', t:'これで、本物の見習いサンタだ。来年も、一緒に配ろう' },
+  { who:'ham', t:'……オイラ、サンタになったんだ……！' },
+  { who:'mochimaru', t:'ハムくん、よかったっちー……。ぼくまで、泣けてきたっちー' },
+  { who:'xmas_santa', t:'お礼に、一人ずつ、手で渡させてほしいんだ。……はい、きみの分' },
+  { band:true, fxText:'赤いサンタが、袋のプレゼントを、一人ずつ手渡しで配っていく' },
+  { who:'kiki', e:'excited', t:'わぁ……！ 私の、毛糸の靴下でつ……！ ちゃんと、聞こえてたんでつね♪♪' },
+  { who:'sorashido', e:'happy', t:'自分には、新しいノート……ワトソンくんの分まで、あります' },
+  { who:'kyuko', e:'happy', t:'俺はヘッドホンだ！ サンタさんの歌、これで聞いとこっかな〜' },
+  { who:'momosuke', e:'happy', t:'わーい！ ……でも、袋、やっぱりちょっとくさいw' },
+  { who:'xmas_santa', t:'……来年までに、洗っておくよ' },
+  { who:'dra', e:'happy', t:'おでが干すの手伝うぞ。お日さまに当てりゃ、においも飛ぶ' },
+  { who:'mochimaru', t:'洗うのはぼくにおまかせっちー。においとりは、得意だっちー！' },
+  { who:'xmas_santa', t:'黒羽さん。きみの分も、あるよ' },
+  { band:true, fxText:'色あせた小さな包み。何十年も前の、たどたどしいカード。中には、古い型のハーモニカ' },
+  { who:'kuroba', t:'……わたしは、もう子どもではないぞ' },
+  { who:'xmas_santa', t:'うん。でもこの耳は、ずっと前の『ほしい』も、ちゃんと覚えているんだ。遅くなって、ごめんね' },
+  { who:'kuroba', t:'……くだらん。…………ありがとう' },
+  { who:'momosuke', e:'excited', t:'今『ありがとう』って言った！ 黒羽さん、もも、ちゃんと聞いたからね！' },
+  { who:'kuroba', t:'言っておらん！ ……ほら、次へ行きたまえ' },
+  { band:true, fxText:'黒羽さんは、ハーモニカをコートのポケットにしまい——少し考えて、もう一度取り出した' },
+  { band:true, fxText:'プー……(ハーモニカの、一つだけの音)' },
+  { who:'mua', e:'excited', t:'吹いた！ 黒羽さん、今吹いたぢゃん！' },
+  { who:'kuroba', t:'……音が出るか、確かめただけだ' },
+  { who:'erubin', e:'normal', t:'白瀬さん、手袋、返すね。……ありがとう。ずっと、あったかかった' },
+  { who:'shirase', t:'ありがとう。……でも、これは、サンタさんに。一晩じゅう配って、きっと手が冷たいから' },
+  { who:'xmas_santa', t:'ワタシに……？ 配るほうが、もらっていいのかな' },
+  { who:'shirase', t:'いいと思います。サンタさんにだって、プレゼントがあっても' },
+  { band:true, fxText:'赤い手袋は、サンタの手に、ぴったりだった' },
+  { who:'xmas_santa', t:'……温かい。この耳でも、聞こえないものがあったんだね。ワタシの『ほしい』は、自分では、聞こえなかった' },
+  { who:'atsu', e:'happy', t:'じゃあ来年からは、俺たちが聞くよ。サンタさんの『ほしい』も笑' },
+  { who:'ichika', t:'来年のクリスマスも、ぜひシュプールへ。今度は、迷わずにいらしてくださいね' },
+  { who:'xmas_santa', t:'うん。必ず。……メリークリスマス' },
+  { band:true, fxText:'暖炉の前で、きゅうこのピアノと、白瀬さんの歌と、黒羽さんの下手なハーモニカが、一つの曲になった' },
+  { band:true, fxText:'メリークリスマス！' },
+];
+// レイド 終章B ～おそくなったサンタ～ (期間終了後・倒せなかった)
+const RAID_XMAS_ENDING_NOTCLEARED = [
+  { bg:'xmas_hall_night@storm', band:true, fxText:'24日の夜。黒いサンタは、吹雪の向こうへ逃げたまま' },
+  { who:'kiki', e:'troubled', t:'……サンタさん、戻ってきませんでつね' },
+  { who:'dra', e:'troubled', t:'プレゼントも、袋の中のままだな……。腹は減ってないけど、なんか、寂しいな' },
+  { who:'kuroba', t:'(胸ポケットに手をやり、何もないのに気づいて)……ふん。時計がないと、時間が長い' },
+  { who:'mua', e:'normal', t:'でもさ、届くかもしれないぢゃん。歌おうよ、みんなで。サンタさんの曲' },
+  { who:'momosuke', e:'normal', t:'でも、もも、歌詞ちゃんと知らない……' },
+  { who:'shirase', t:'……わたしが、先に歌います。みなさんは、後から、ついてきてください' },
+  { who:'erubin', e:'surprise', t:'白瀬さん……また、歌ってくれるの？' },
+  { who:'shirase', t:'ええ。……今夜は、届けたい人がいるから' },
+  { who:'kyuko', e:'normal', t:'ほい。……じゃあ、いくよぉ' },
+  { band:true, fxText:'♪(白瀬さんの歌に、ペンションのみんなの歌声が重なっていく)' },
+  { who:'kuroba', t:'(腕を組んだまま、小さな声で、ひと節だけ)……♪' },
+  { who:'sorashido', e:'surprise', t:'……今、黒羽さんも歌いました' },
+  { who:'kuroba', t:'歌っておらん。……続けたまえ' },
+  { bg:'xmas_mountain_road@night', band:true, fxText:'吹雪の向こう。雪の丘の上で、黒い影の大きな耳が、歌のほうへ動く。黒い服が、少しずつ赤に戻っていく' },
+  { who:'xmas_kurosanta', name:'黒いサンタ', t:'……この歌。……ワタシの、歌……。帰らなきゃ……配らなきゃ……' },
+  { bg:'xmas_hall_night', band:true, fxText:'コン、コン(玄関を叩く音)' },
+  { who:'xmas_santa', t:'……遅くなった。配りに来たよ' },
+  { who:'xmas_santa', t:'それから、これ。……きみの時計、袋の中で、ずっと、カチ、カチと鳴っていたんだ。早く行けって、言われているみたいだった' },
+  { who:'kuroba', t:'(時計を受け取って)……ふん。遅刻だぞ。……時間だ。配ってこい' },
+  { who:'atsu', e:'happy', t:'……おかえり！ 待ってた笑' },
+  { who:'sorashido', e:'happy', t:'ぎりぎり、24日のうちです。記録しておきます' },
+  { who:'erubin', e:'normal', t:'白瀬さん、手袋、返すね。……ありがとう。ずっと、あったかかった' },
+  { band:true, fxText:'受け取った赤い手袋を、白瀬さんは、そのままサンタの手へ' },
+  { who:'shirase', t:'(赤い手袋を、そっとサンタの手に)……寒い中、おつかれさまでした。これ、どうぞ' },
+  { who:'xmas_santa', t:'……温かい。みんなの歌、ちゃんと聞こえたよ。『ほしい』の声より、ずっと大きく' },
+  { who:'mua', e:'normal', t:'サンタさん、これも！ 屋根から落ちたハーモニカ。一番に届けてあげて！' },
+  { band:true, fxText:'みゅあは、リボンを結び直した小さな包みを、サンタの手に乗せた' },
+  { who:'xmas_santa', t:'……うん。ありがとう。一番に届けるよ' },
+  { who:'ichika', t:'さあ、まだ夜は残っていますよ。配り終わったら、ココアを飲みに戻ってきてくださいね' },
+  { who:'mochimaru', t:'袋も、後で洗っておくっちー！' },
+  { who:'xmas_santa', t:'それから、見習いさん。まだ夜は残っている。一緒に配ってくれるかい？' },
+  { who:'ham', t:'うん！ オイラ、行く！ ずっと、待ってたんだ！' },
+  { bg:'xmas_snowfield_cliff@night', figOut:true, band:true, fxText:'夜明け前の空を、赤いサンタと、手作りのサンタ帽のハムが跳んでいった' },
+  { band:true, fxText:'メリークリスマス！' },
+];
+const RAID_XMAS_STORY_CALLS = { mua: 'ひめちん／もも／黒羽さん', kiki: 'みゅあちん／ドラさん／白瀬さん', momosuke: 'みゅあねぇ／ドラちゃん／黒羽さん', dra: '靴下さん／もも', atsu: 'エルちゃん／ドラちゃん／黒羽のおっさん・おっちゃん', kyuko: '白瀬さん', erubin: 'あっくん／白瀬さん', kuroba: '白瀬／きみ', shirase: '◯◯さん／黒羽さん', mochimaru: 'オーナー', ichika: '—' };
 const EVENT_REPLAYS = [
+  // クリスマスのイベント「聖夜の名探偵」序章(2026-11-27 13:00 から・台帳 r1126-013・r1126-060 で前倒し)。イベントページの「物語」タブから読む。回想には、読んだあとに並ぶ(xmasStory00Seen)
+  { id: 'xmas_story_00', date: '2026-11-27 13:00', title: '聖夜の名探偵 序章 ～届いたゲーム～', script: XMAS_STORY_00, calls: XMAS_STORY_CALLS, unlockedKey: 'xmasStory00Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'xmasStoryPrologue', group: 'xmas' },
+  // クリスマスのレイド「もうひとつの聖夜」(r1126-026)。導入=レイド開始 / 第1〜5話=段階(咎・戒・罰・断罪・煉獄)を倒したあと / 終章=期間終了後(煉獄まで倒せたかで2本)。
+  //   id は 35-raid-xmas.jsx の RAID_XMAS_STORY_IDS と同じ。公開の印 raidXmas(11/28 10:00)まで回想にも出さない。date は回想の並び順にだけ使う(1分ずつ振る)
+  { id: 'raid_xmas_story_1b', date: '2026-11-30 10:00', title: '聖夜の名探偵 もうひとつの聖夜 ～はじまり～', script: RAID_XMAS_STORY_1B, calls: RAID_XMAS_STORY_CALLS, unlockedKey: 'raidXmasStory1bSeen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'raidXmas', group: 'xmas' },
+  { id: 'raid_xmas_story_2', date: '2026-11-30 10:01', title: '聖夜の名探偵 もうひとつの聖夜 第1話 ～落ちたひとつ～', script: RAID_XMAS_STORY_2, calls: RAID_XMAS_STORY_CALLS, unlockedKey: 'raidXmasStory2Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'raidXmas', group: 'xmas' },
+  { id: 'raid_xmas_story_3', date: '2026-11-30 10:02', title: '聖夜の名探偵 もうひとつの聖夜 第2話 ～ゆれる声～', script: RAID_XMAS_STORY_3, calls: RAID_XMAS_STORY_CALLS, unlockedKey: 'raidXmasStory3Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'raidXmas', group: 'xmas' },
+  { id: 'raid_xmas_story_4', date: '2026-11-30 10:03', title: '聖夜の名探偵 もうひとつの聖夜 第3話 ～赤い色～', script: RAID_XMAS_STORY_4, calls: RAID_XMAS_STORY_CALLS, unlockedKey: 'raidXmasStory4Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'raidXmas', group: 'xmas' },
+  { id: 'raid_xmas_story_5', date: '2026-11-30 10:04', title: '聖夜の名探偵 もうひとつの聖夜 第4話 ～聞きおぼえのある曲～', script: RAID_XMAS_STORY_5, calls: RAID_XMAS_STORY_CALLS, unlockedKey: 'raidXmasStory5Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'raidXmas', group: 'xmas' },
+  { id: 'raid_xmas_story_6', date: '2026-11-30 10:05', title: '聖夜の名探偵 もうひとつの聖夜 第5話 ～ありがとうの声～', script: RAID_XMAS_STORY_6, calls: RAID_XMAS_STORY_CALLS, unlockedKey: 'raidXmasStory6Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'raidXmas', group: 'xmas' },
+  { id: 'raid_xmas_ending_cleared', date: '2026-12-31 04:00', title: '聖夜の名探偵 もうひとつの聖夜 終章 ～メリークリスマス(煉獄まで倒せた)～', script: RAID_XMAS_ENDING_CLEARED, calls: RAID_XMAS_STORY_CALLS, unlockedKey: 'raidXmasEndingClearedSeen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'raidXmas', group: 'xmas' },
+  { id: 'raid_xmas_ending_notcleared', date: '2026-12-31 04:01', title: '聖夜の名探偵 もうひとつの聖夜 終章 ～おそくなったサンタ(煉獄には届かなかった)～', script: RAID_XMAS_ENDING_NOTCLEARED, calls: RAID_XMAS_STORY_CALLS, unlockedKey: 'raidXmasEndingNotclearedSeen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'raidXmas', group: 'xmas' },
   // あつとみゅあの歌のお話(2026-11-22 社長 r1119-076)。新曲 Beyond the Same Sky と一緒に出る。更新のあとに初めて HOME に着いたときに1回流れ、あとは回想から読める。台本は BEYOND_SAME_SKY_STORY
   { id: 'beyond_same_sky_story', date: '2026-11-22 12:00', title: '同じ空の先へ ～Beyond the Same Sky～', script: BEYOND_SAME_SKY_STORY, calls: BEYOND_SAME_SKY_STORY_CALLS, unlockedKey: 'beyondSameSkyStorySeen', group: 'wof_song' },
   // えるびんの歌のお話(2026-11-21 社長 r1119-079)。新曲 Desert Crown と一緒に出る。「同じ空の先へ」を見たあと、次に HOME に着いたときに1回流れ、あとは回想から読める。台本は DESERT_CROWN_STORY
@@ -13896,6 +14397,34 @@ const filterAssistantLines = (list, assistantId) => {
   return list.filter(line => (line.who || DEFAULT_ASSISTANT_ID) === id);
 };
 
+// ---------- 期間で出し入れする台詞(2026-11-27 r1126-066・クリスマスイベントの HOME から) ----------
+// ふだんの台詞(ASSISTANT_SCENES)とは別に置き、条件の無いときだけ、その時刻・その服に合う物を候補へ混ぜる。
+//   ・from / until(ISO) … その間だけ出る。時刻は選ぶたびに見る(読み込み時に1回だけ決めない・開きっぱなしの端末でも期間で切り替わる)
+//   ・outfit … その服(服の絵のフォルダ名・'santa' など)を着ているときだけ / notOutfit … その服を着ていないときだけ
+//   ・ほかの画面・ほかの道具が ASSISTANT_SCENES を読んでも、期間の台詞は混ざらない
+const ASSISTANT_SEASON_LINES = [];
+// 期間の台詞と、ふだんの台詞の両方が候補にあるとき、期間の台詞を選ぶ割合
+const ASSISTANT_SEASON_LINE_SHARE = 0.4;
+const addAssistantSeasonLines = ({ id, assistantId, scene, from, until, lines } = {}) => {
+  if (!id || !assistantId || !scene || !Array.isArray(lines)) return;
+  lines.forEach(line => { if (line && line.t) ASSISTANT_SEASON_LINES.push({ ...line, who: assistantId, scene, from: from || null, until: until || null, season: id }); });
+};
+const assistantSeasonLinesNow = (scene, assistantId, nowMs = Date.now()) => {
+  const id = assistantId || DEFAULT_ASSISTANT_ID;
+  const list = ASSISTANT_SEASON_LINES.filter(line => line.scene === scene && line.who === id);
+  if (!list.length) return [];
+  let worn = '';
+  try { worn = typeof assistantWornOutfitName === 'function' ? (assistantWornOutfitName({ id }) || '') : ''; } catch (_) { worn = ''; }
+  return list.filter(line => {
+    const from = line.from ? Date.parse(line.from) : NaN;
+    const until = line.until ? Date.parse(line.until) : NaN;
+    if (Number.isFinite(from) && nowMs < from) return false;
+    if (Number.isFinite(until) && nowMs >= until) return false;
+    if (line.outfit && worn !== line.outfit) return false;
+    if (line.notOutfit && worn === line.notOutfit) return false;
+    return true;
+  });
+};
 const assistantSceneLines = (scene, condition, bondLevel, assistantId) => {
   // line pack だけで追加されたデバッグ用の場面も取得できるようにする。
   // これが無いと pack のセリフは読み込み時に捨てられ、案内待ちのまま画面が止まる。
@@ -13911,7 +14440,9 @@ const assistantSceneLines = (scene, condition, bondLevel, assistantId) => {
   const conditional = conditionalAll ? filterAssistantLines(conditionalAll, assistantId) : null;
   const useConditional = conditional && conditional.length
     && conditional.some(line => (line.who || DEFAULT_ASSISTANT_ID) === (assistantId || DEFAULT_ASSISTANT_ID));
-  const list = useConditional ? conditional : filterAssistantLines(def.lines, assistantId);
+  const plain = useConditional ? conditional : filterAssistantLines(def.lines, assistantId);
+  // 条件の無いときだけ、いまの期間・いまの服に合う期間の台詞を混ぜる(r1126-066)
+  const list = (!useConditional && !condition && scene) ? [...(plain || []), ...assistantSeasonLinesNow(scene, assistantId)] : plain;
   if (!Array.isArray(list) || !list.length) return [];
   const lv = Number.isFinite(bondLevel) ? bondLevel : ASSISTANT_BOND_MIN_LEVEL;
   const matched = list.filter(line => assistantLineMatchesBond(line, lv));
@@ -13949,11 +14480,89 @@ const pickAssistantLine = (scene, condition, bondLevel, assistantId) => {
   const recent = ASSISTANT_RECENT[key] || [];
   const fresh = list.filter((_, i) => !recent.includes(i));
   const pool = fresh.length > 0 ? fresh : list;
-  const picked = pickWeighted(pool);
+  // 期間の台詞はふだんの台詞の数に関係なく、決まった割合で選ぶ(助手ごとに台詞の数が違うため・r1126-066)
+  const seasonal = pool.filter(line => line && line.season);
+  const usual = pool.filter(line => !(line && line.season));
+  const sub = (seasonal.length && usual.length) ? (Math.random() < ASSISTANT_SEASON_LINE_SHARE ? seasonal : usual) : pool;
+  const picked = pickWeighted(sub);
   const index = list.indexOf(picked);
   ASSISTANT_RECENT[key] = [index, ...recent].slice(0, assistantRecentLimit(list.length));
   return picked;
 };
+
+// ---------- クリスマスイベントの HOME のひとこと(2026-11-27 r1126-066・開催中だけ) ----------
+// 話題は 事件簿・レイドの黒いサンタ・クリスマス会・きせかえ・新曲。ネタバレ(犯人・消える人・エンドの中身・敵の数字・まだ出ていない敵)は書かない。
+//   きゅうこは作中の正体に触れない(黒いサンタの話をさせない)。あつの「謎は全て解けた！」は着ているときの1本だけ。
+//   各助手: いつも出る4本+着ていないときだけ1本(notOutfit)+着ているときだけ1本(outfit)。一覧は docs/progress/event-xmas-2026/home-lines/
+const ASSISTANT_XMAS_HOME_FROM = (typeof ASSISTANT_COSTUME_XMAS_START_AT !== 'undefined') ? ASSISTANT_COSTUME_XMAS_START_AT : '2026-11-28T10:00:00+09:00';
+const ASSISTANT_XMAS_HOME_UNTIL = (typeof ASSISTANT_COSTUME_XMAS_END_AT !== 'undefined') ? ASSISTANT_COSTUME_XMAS_END_AT : '2026-12-31T04:00:00+09:00';
+const ASSISTANT_XMAS_HOME_LINES = Object.freeze({
+  mua: [
+    { e:'excited', t:"{name}、クリスマスイベント始まったよ〜！ HOMEの「聖夜の名探偵」から入れるよ🎄" },
+    { e:'happy', t:"事件簿、あつくんの隣で見てるんだけど、まぢドキドキするｗ 手がかり帳もちゃんと見返してね！" },
+    { e:'normal', t:"黒いサンタ、みんなでやっつけに行こ！ レイドは1日3回まで無料だよ〜。" },
+    { e:'wink', t:"新曲の「winter fall」と「Dear Santa」、もう聞いた？ 冬っぽくてまぢ好き〜٩(*´ ꒳ `*)۶" },
+    { e:'wink', t:"あたしのサンタ服も並んでるよ〜。ビートP交換所の「着替え」、のぞいてみて！", notOutfit:'santa' },
+    { e:'happy', t:"じゃーん、サンタのあたし！ ぽんぽんの帽子、かわいくない？ｗ", outfit:'santa' },
+  ],
+  kiki: [
+    { e:'happy', t:"クリスマスイベント、始まりまつたね♪♪ 雪山のペンションでクリスマス会でつ。" },
+    { e:'normal', t:"事件簿は、もう全部読めまつ。エンドがたくさんあるので、自分のペースでどうぞ (・∀・)" },
+    { e:'troubled', t:"黒いサンタ……ちょっと怖いでつけど、みんなで挑めば大丈夫でつ。" },
+    { e:'happy', t:"新曲の「Dear Santa」は速いでつよ。指をあたためてから挑みまつ♪" },
+    { e:'wink', t:"私のサンタケープも並んでまつ。柊の飾りがお気に入りでつ♪♪", notOutfit:'santa' },
+    { e:'happy', t:"サンタの格好、似合ってまつか？ ちょっと照れまつね (*´ω`*)", outfit:'santa' },
+  ],
+  momosuke: [
+    { e:'excited', t:"クリスマス会だよ、クリスマス会！ ももはプレゼント選びがいちばん楽しみ♡" },
+    { e:'wink', t:"事件簿の推理の問い、まちがえたら笑っちゃうかもw 手がかり帳、ちゃんと読んでね？" },
+    { e:'normal', t:"HOMEの黒いサンタ、押したらレイドに行けるよ。みんなでやっつけよ♡" },
+    { e:'happy', t:"「winter fall」、雪がしんしん降ってる感じでいいよね〜。ももはこっち派♡" },
+    { e:'wink', t:"ももの濃いピンクのサンタ服、もう見た？ ビートP交換所の「着替え」にあるよ♡", notOutfit:'santa' },
+    { e:'happy', t:"サンタのもも、かわいすぎない？w {name}、見とれてないで遊ぼ♡", outfit:'santa' },
+  ],
+  dra: [
+    { e:'excited', t:"クリスマスだぞ！ ペンションのごちそう、楽しみだなぁ。えへへ" },
+    { e:'surprise', t:"事件簿な、おでも出てくるんだよ。帽子まで同じでびっくりしたわ" },
+    { e:'normal', t:"黒いサンタは、モンヒロバトルでもモンヒロビートでもカードでも挑めるってよ。好きなので行こうぜ" },
+    { e:'troubled', t:"新曲の「Dear Santa」、BPM 200だって。おでの膝が先に音を上げそうだわ" },
+    { e:'wink', t:"おでのサンタ帽もあるんだぞ。星のめがねもついてくる。えへへ", notOutfit:'santa' },
+    { e:'happy', t:"どうだ、この星のめがね。赤い鼻もつけてるんだぞ。えへへ", outfit:'santa' },
+  ],
+  atsu: [
+    { e:'happy', t:"{name}、クリスマスイベント始まったね。事件簿、俺とソラシドで解くから見てて笑" },
+    { e:'wink', t:"ソラシドには負けたくないんだよね笑 手がかり、ちゃんと拾っていこ" },
+    { e:'excited', t:"黒いサンタ、レイドで上いこうぜ！ 無料の3回は毎日使い切ってこ笑" },
+    { e:'normal', t:"「Dear Santa」のHELL、もう触った？ 俺はとりあえず突っ込む笑" },
+    { e:'wink', t:"探偵の衣装、ビートP交換所にあるよ。俺のは黒いコートね笑", notOutfit:'santa' },
+    { e:'excited', t:"コートにマフラー、王冠つき。……謎は全て解けた！ なんてね笑", outfit:'santa' },
+  ],
+  kyuko: [
+    { e:'happy', t:"クリスマスだねぇ。ペンションでクリスマス会、楽しみだよぉ笑" },
+    { e:'normal', t:"事件簿、自分のペースで読めばいいよぉ。エンドがいっぱいあるから、いろいろ選んでみてね笑" },
+    { e:'wink', t:"新曲の「Dear Santa」、音がぎっしりで楽しいよぉ。HELLは覚悟してねw" },
+    { e:'normal', t:"寒い日はあったかくして遊ぼうねぇ。こたつでモンヒロビートとか最高だよ笑" },
+    { e:'wink', t:"俺のクリスマスの服も並んでるよぉ。黄色いサンタケープ、けっこう気に入ってる笑", notOutfit:'santa' },
+    { e:'happy', t:"サンタの格好、どうかなぁ。ちょっと照れるねぇ笑", outfit:'santa' },
+  ],
+  sorashido: [
+    { e:'happy', t:"{name}、クリスマスイベントですね！ 事件簿は、ワトソンくんと記録を取りながら解いています笑" },
+    { e:'normal', t:"推理の問いは、手がかり帳を見返してから答えるのがおすすめです" },
+    { e:'excited', t:"レイドの黒いサンタ、挑戦は1日3回まで無料です。毎朝4時に戻りますよー！" },
+    { e:'wink', t:"新曲の攻略まとめ、また書き足しておきました笑 「winter fall」は short ver. から慣れるのがいいと思います" },
+    { e:'normal', t:"探偵の衣装、ビートP交換所の「着替え」に並んでいます。紺のブレザーです笑", notOutfit:'santa' },
+    { e:'happy', t:"丸い眼鏡、似合ってますか？ 猫のキーホルダーもサンタ帽をかぶってます笑", outfit:'santa' },
+  ],
+  erubin: [
+    { e:'happy', t:"{name}、クリスマスイベントが始まったね。雪山のペンション、ちょっとわくわくするな" },
+    { e:'normal', t:"事件簿、俺も読んでるよ。推理って難しいね🤔 手がかり帳を何度も見返してる" },
+    { e:'excited', t:"黒いサンタ、カードでも挑めるんだって。俺はMFバトルカードで行こうかな" },
+    { e:'wink', t:"「Dear Santa」、速いけど楽しいね。指が追いつかなくて笑っちゃったw" },
+    { e:'wink', t:"俺のサンタのマント、ビートP交換所に並んでるよ。金の刺しゅうがきれいなんだ", notOutfit:'santa' },
+    { e:'happy', t:"サンタの頭巾、あったかいね。似合ってるかな？", outfit:'santa' },
+  ],
+});
+Object.keys(ASSISTANT_XMAS_HOME_LINES).forEach(assistantId => addAssistantSeasonLines({ id: 'xmas2026Home', assistantId, scene: 'home', from: ASSISTANT_XMAS_HOME_FROM, until: ASSISTANT_XMAS_HOME_UNTIL, lines: ASSISTANT_XMAS_HOME_LINES[assistantId] }));
 
 const findAssistant = (id) => ASSISTANTS.find(a => a.id === id)
   || ASSISTANTS.find(a => a.id === DEFAULT_ASSISTANT_ID)

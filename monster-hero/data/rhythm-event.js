@@ -412,6 +412,21 @@ const RHYTHM_EVENT_POINT_CAMPAIGNS = Object.freeze([
     targetBoost: FLOWER3_TARGET_POINT_BOOST,
     banner: Object.freeze({ emoji: '🌸', title: FLOWER3_EVENT_TITLE, title2: FLOWER3_EVENT_SUBTITLE, sub: '開催中 〜11/29 23:59' }),
   })] : []),
+  // クリスマスイベント(イベント本体は 2026-11-28 10:00〜12-31 3:59・ビートの5倍は 11-30 0:00〜12-31 3:59)。台帳 r1119-172 追記(期間中のボーナス)・追跡 r1125-044。
+  // 社長「本オープン記念・パンドライベントと同じ形」= 周回5倍(どの曲でも)・ビートP5倍。ランキングのイベントを足したときは、ビートPはそちらの計算が先に効く(重ねがけしない)。
+  // 開幕は 11/28 10:00 に早めたが(台帳 r1126-063)、5倍は咲かせて！ハナウタ・ノートが終わる 11/30 0:00 から(社長「重複無し」)。
+  // 名前・帯の題はイベントの正式な名前が決まったら直す(id は既読の記録にも使うので変えない)。開始の前は数えないので外に出ない
+  Object.freeze({
+    id: 'xmas_2026',
+    name: 'クリスマスイベント',
+    startAt: '2026-11-30T00:00:00+09:00',
+    endAt: '2026-12-31T04:00:00+09:00',
+    displayEndAt: '2026-12-31T03:59:00+09:00',
+    boost: 5,
+    loopScale: 10,
+    loopBoost: 5,
+    banner: Object.freeze({ emoji: '🎄', title: 'クリスマスイベント', sub: '開催中 〜12/31 3:59' }),
+  }),
 ]);
 // ハロウィン・ナイトのストーリー(2026-10-03・ユーザー指示「開始と終了にストーリーイベントあり(長め)、
 // 週ごとに更新の5部構成」)。時刻で出すのは第1部(開幕)だけ。第2部以降は、ジャックのストーリーとしてレイドの進み具合で開く(assistants.js)。
@@ -728,7 +743,14 @@ const RHYTHM_EVENT_POINT_SHOP_ICON_OFFERS = Object.freeze(
     ? HALLOWEEN_ICON_SETS.map(set => Object.freeze({ id:`icon_${set.groupId}`, name:`${set.name}のアイコン`, kind:'icon', groupId:set.groupId, assistantId:set.assistantId,
         memberIds:set.memberIds, grantAmount:1, unit:'セット', cost:1000,
         get available() { return halloweenIconSale() === 'beatPoint'; } }))
+    : []).concat(
+  // クリスマスのサンタ服の助手の顔アイコン(2026-11-28・台帳 r1126-096)。ハロウィンと同じ形で、売る期間は data/breeder.js の xmasIconSale が決める
+  (typeof XMAS_ICON_SETS !== 'undefined' && typeof xmasIconSale === 'function')
+    ? XMAS_ICON_SETS.map(set => Object.freeze({ id:`icon_${set.groupId}`, name:`${set.name}のアイコン`, kind:'icon', groupId:set.groupId, assistantId:set.assistantId,
+        memberIds:set.memberIds, grantAmount:1, unit:'セット', cost:1000,
+        get available() { return xmasIconSale() === 'beatPoint'; } }))
     : []);
+Object.freeze(RHYTHM_EVENT_POINT_SHOP_ICON_OFFERS);
 // 近日公開予定の商品(交換ボタンは出さず「先行公開予定」と出す)。いまは無い。
 // 次に新しいモンスターを先に予告するときは、ここへ available:false で並べ、本体が入ったら上の一覧へ移す
 const RHYTHM_EVENT_POINT_SHOP_COMING_SOON = Object.freeze([]);

@@ -24,3 +24,22 @@
 - 画像の `?v=` はファイルの sha256 先頭12桁（data 側に直書きされているものだけ更新）。
 - asset-manifest.json は data ファイルのハッシュも含むので、画像差し替えと data 編集の後に再生成する。
 - 生成物（compiled.js 等）は手で直さず build-and-check で作り直す。イラスト差し替えの前例は changelog のみ更新・告知なし。
+
+## 縁を原本のままにする(2026-11-28 r1126-095 追記2・社長「新着替えでまた同じ現象。実装の仕方が悪い」)
+
+- 透け方は原本の物を Lanczos で広げて使い、AI 拡大(`tools/image/upscale-anime/upscale.py`)は色だけ。
+  原本の縁を削る・ぼかす・内側の色で塗り直す掃除はしない(「なめらかにする」「ぼかして馴染ませる」加工は縁にも中身にも入れない)。
+  全身は `tools/assistant/life-fullbody-art.py` が `tools/assistant/art_edge.py` を通して作る(新しい服は `LEGACY_CLEAN` に足さない)。
+  入れたら `node tools/assistant/art-edge-check.js`(原本と比べて白い縁取り・外の線の消え・ギザギザ・ぼやけが悪ければ落ちる。`run-checks.js --changed` が選ぶ)
+- 道具の掃除が外の黒い線を肌色で塗って白い縁取りを作った前例: #8044(止め絵 `docs/progress/assistant-art/edge-fix-2026-11-28/`)
+
+## チャッピーに絵を頼むプロンプト(2026-11-29 r1126-115 追記36 の追記3・社長「作ったやつの保存場所と保存後のクロードへの引き継ぎまでがセットだよ」「忘れないようなちゃんとルール化しといて」)
+
+チャッピー(外部AI)に絵を作らせるプロンプトは、**次の3つを必ずそろえる**(1つでも欠けたら出さない)。手本は `docs/progress/event-xmas-2026/art-requests/PROMPTS-v2.md`・`NOVEL-BG-PROMPTS.md`。
+
+1. **手本はリポジトリの GitHub リンクで書き、チャッピー自身に開いて見させる**(`https://github.com/aknkakykhk-maker/monhero/blob/main/<パス>`)。社長に添付させない。「開けなかったら、作り始めずにそう言う」を入れる
+2. **できた絵は main へ直接コミットさせる**: 「描き直さず・縮めず、PNG で、リポジトリ aknkakykhk-maker/monhero の main ブランチへ追加してコミット」・置き場所 `tools/art-sources/.../received/...`・ファイル名・「同じ名前があれば上書きせず _v2」・「この場所以外のファイルは、追加・変更・削除しない」・コミットメッセージ・「終わったら、コミットのリンクを見せる」・置けなかったときだけ ZIP
+3. **最後に、クロードへそのまま貼れる引き継ぎ文を書かせる**: 「■クロードへの引き継ぎ」の節に、置き場所・コミットのリンク・お願い(どこに何として入れるか・台帳の行)を `---` で囲んで書く
+
+あわせて: 人物は1人ずつ別の会話で。関係のある人物(親子・祖父と孫など)は、並べてすぐ分かる顔立ちにする(r1126-115 追記36 の追記2)。
+検査: `node tools/art/chappy-prompt-check.js`(docs/progress の頼み文で3つが欠けたら NG。決まりより前の資料は `tools/art/chappy-prompt-old.json` で見逃す)。`run-checks.js --changed` が docs/progress の .md を変えたときに選ぶ。

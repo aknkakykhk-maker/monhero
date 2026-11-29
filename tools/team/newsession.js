@@ -70,7 +70,7 @@ function build(d, job, { name, kind, failed, to } = {}) {
   P.push('・できた物から1つずつ PR にし、溜めてから出さない。ミハリの OK が届いたら窓口を待たずにマージする');
   P.push('・止め絵は枝の docs/progress/ にコミットし、関係する決めごと(台帳の行・参考の絵)ごとに止め絵のどこで満たすかを書いた突き合わせ表を一緒に送る。満たさない行は直してから');
   P.push('・作業はリポジトリの中だけでする(r1119-065)。一時置き場などリポジトリの外に作業用のコピー(git worktree・複製)を作らない。枝の切り替えはリポジトリの中で git checkout / git stash を使う。リポジトリの外へ cd しない(外へ移ってコマンドをつなげると、設定より優先される安全の決まりで毎回社長に許可の確認が出る)');
-  P.push('・分析の API(撮影 tools/browser/visual-*.js → 送る口 tools/analysis/gateway-client.js)の点検は、社長が頼んだ時だけ使う(r1119-056)。依頼文に「API で」と書いてある仕事だけ使い、使った額は報告に書く。それ以外は自分の判断で API を使わない');
+  P.push('・点検系は分析の API(tools/analysis/gateway-client.js)で回してよい(r1126-081)。作る作業には使わない。使った額は報告に');
   P.push('・見た目・文言だけの直しは、ミハリを待たずに公開してよい: gate が「要らない」なら、撮影と測る検査(success-shoot など)を通し、止め絵を自分の目で見て確かめてからマージ。「要る」(新機能・保存データ・ランキング)だけミハリへ');
   P.push('・判断や設計が要る・結果がおかしい・2回やって駄目 → 自分で続けず窓口へ');
   P.push(`・「会話が長くなった」という知らせが出たら、区切りで node tools/ctx.js handoff ${d.id} --write → 窓口へ`);
@@ -102,12 +102,8 @@ function main() {
   console.log(`title: ${s.title}`);
   console.log(`model: ${s.model}    ← ${s.kind['名前']}(${s.why})`);
   console.log('permission_mode: auto    ← 必ず付ける(r1119-086・部の会話も自動で作り、社長に許可の画面を出さない)');
-  if (s.model === 'claude-fable-5-2') {
-    // 2026-11-11 社長「Fable を使うときは、決まりから外れている場合は俺に聞いてね」
-    console.log('★ claude-fable-5-2 を使ってよいのは次の3つだけ。どれに当たるかを確かめてから作る:');
-    console.log('   ①何度も回す点検・見張りの道具/仕組みを作る・強化する1回 ②新機能の公開前の最終確認(1回) ③同じ不具合を2回直しても直らない');
-    console.log('   どれにも当たらないなら、窓口が社長に選択式(AskUserQuestion)で聞いてから。聞かずに使わない(docs/rules/MODEL_ROUTING.md)');
-  }
+  // 2026-11-24 社長「Fable は俺の許可なしでは絶対に使わないで」(r1119-163)。表は Fable を出さない
+  console.log('★ claude-fable-5-2 は社長の許可なしでは絶対に使わない。要ると思ったら、作る前に社長へ選択式(AskUserQuestion)で聞く。聞かずに使わない');
   console.log('prompt: ↓ここから下をそのまま');
   console.log(s.prompt);
 }

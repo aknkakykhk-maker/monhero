@@ -1,0 +1,137 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}button{font:inherit;background:none;border:0;color:inherit}
+body{font-family:"Noto Sans CJK JP",sans-serif;color:#eef3ff;background:linear-gradient(#0b1430,#101b3d 60%,#0b1430);height:100vh;overflow:hidden}
+.notch{position:fixed;left:0;right:0;top:0;height:47px;background:rgba(0,0,0,.55);z-index:9}
+.land .notch{right:auto;bottom:0;height:auto;width:47px}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% -10%,rgba(232,200,115,.18),transparent 55%),linear-gradient(rgba(120,150,220,.07) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(120,150,220,.07) 1px,transparent 1px) 0 0/22px 22px}
+.head{padding:59px 16px 8px}.land .head{padding:10px 63px 6px}
+.ttl{display:flex;align-items:center;gap:8px}.ttl h2{font-size:19px;font-weight:900;color:#e8c873;letter-spacing:.06em;font-family:serif}
+.x{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid #b8913a;color:#e8c873;display:grid;place-items:center;font-weight:900}
+.row{display:flex;gap:6px;margin-top:8px;align-items:center}
+.pill{flex:1;min-height:38px;border-radius:999px;font-size:13px;font-weight:900;border:1px solid #b8913a;color:#e8c873;display:grid;place-items:center}
+.pill.on{background:linear-gradient(#e8c873,#b8913a);color:#2a1a05}
+.cnt{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(200,50,60,.25);border:1px solid rgba(232,120,120,.6);white-space:nowrap}
+.q{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid #5a6893;color:#b4c2e4;display:grid;place-items:center;font-weight:900}
+.go{flex:none;min-height:38px;padding:0 12px;border-radius:999px;background:#c8323c;color:#fff;font-size:12.5px;font-weight:900;box-shadow:0 0 0 2px #fff inset}
+.body{flex:1;overflow:hidden;padding:4px 16px 0}.land .body{padding:4px 63px 0}
+.tabs{display:flex;margin-top:8px;border-bottom:1px solid #3a4670}
+.tab{flex:1;padding:8px 0 7px;text-align:center;font-size:12.5px;font-weight:900;color:#8290b8;border-bottom:3px solid transparent}
+.tab.on{color:var(--c);border-bottom-color:var(--c)}
+.tab small{display:block;font-size:10px;font-weight:700;opacity:.85}
+.lane{margin:12px 0 6px;padding:2px 10px;border-left:3px solid var(--c,#b8913a);font-size:11px;font-weight:900;color:var(--c,#e8c873);letter-spacing:.08em}
+/* 章の1行 */
+.ch{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 8px;margin-top:6px;border-radius:12px;background:rgba(20,33,74,.55);border:1px solid #2b3658;position:relative}
+.ch::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--c,#e8c873)}
+.ch.dark{opacity:.55}
+.dr{flex:none;width:46px;height:30px;border-radius:15px 15px 3px 3px;background:linear-gradient(#6b4423,#3e2612);border:2px solid #e8c873;display:grid;place-items:center;font-size:10px;font-weight:900;color:#e8c873}
+.ch.dark .dr{background:#1a2342;border-color:#3a4670;color:#5d6a90}
+.nm{flex:1;min-width:0;font-size:14px;font-weight:900;line-height:1.25}
+.nm small{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#9fb0d8;margin-top:2px}
+.bar{display:inline-block;width:54px;height:5px;border-radius:3px;background:#2b3658;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,#e8c873)}
+.dots{display:flex;gap:3px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--k);box-shadow:0 0 4px var(--k)}
+.hd{flex:none;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid #b8913a;color:#e8c873;font-size:11px;font-weight:900;background:rgba(232,200,115,.1);display:inline-flex;align-items:center;gap:3px}
+.chev{flex:none;color:#9fb0d8;font-size:13px;width:18px;text-align:center}
+.now{flex:none;padding:3px 7px;font-size:10px;font-weight:900;color:#fff;background:#c8323c;border-radius:3px;box-shadow:0 0 0 2px #fff,0 0 12px rgba(255,80,80,.9)}
+/* 開いた章の中 */
+.in{margin:2px 0 4px 22px;padding:4px 0 4px 14px;border-left:2px solid #3a4670}
+.nd{display:flex;align-items:center;gap:8px;min-height:40px;font-size:12.5px;font-weight:800}
+.mk{flex:none;width:24px;height:24px;display:grid;place-items:center;font-size:11px;font-weight:900;border-radius:5px;background:#7a1f28;border:2px solid #f0a0a0}
+.mk.p{border-radius:50%;background:#173a2a;border-color:#8fd6a8}
+.nd.dk{color:#66739a}.nd.dk .mk{background:#1a2342;border-color:#3a4670;color:#5d6a90}
+.nd.nw .mk{box-shadow:0 0 0 3px #fff,0 0 14px 3px rgba(255,90,90,.9)}
+.nd .lb{flex:1;min-width:0}
+.rd{flex:none;min-height:30px;padding:0 9px;border-radius:15px;border:1px solid #b8913a;color:#e8c873;font-size:11px;font-weight:900}
+.ends{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 4px 32px}
+.e{position:relative;padding:4px 9px 4px 20px;border-radius:12px;font-size:11px;font-weight:800;line-height:1.25;background:linear-gradient(135deg,var(--kl),var(--kd));border:1px solid var(--kl);color:#fff}
+.e::before{content:"";position:absolute;left:7px;top:50%;margin-top:-4.5px;width:9px;height:9px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1px #fff8}
+.e small{display:block;font-size:9.5px;font-weight:700;opacity:.85}
+.e.un{background:#1b2546;border:1px dashed #5a6893;color:#9aa7cc}.e.un::before{background:#2a3456;box-shadow:none}
+.lock{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px dashed #3a4670;color:#66739a;font-size:12px;font-weight:800;display:flex;gap:8px;align-items:center}
+.tag{position:absolute;right:10px;bottom:10px;opacity:.92;padding:6px 10px;border-radius:10px;background:#fff;color:#14203f;font-size:12px;font-weight:900;z-index:10;box-shadow:0 4px 14px #0008}
+.hint{position:absolute;z-index:10;padding:4px 8px;border-radius:8px;background:#ffe45c;color:#2a1a05;font-size:11px;font-weight:900;box-shadow:0 2px 8px #0009}
+/* 路線図 */
+.metro{position:relative;height:100%;overflow:hidden}
+.ln{position:absolute;height:6px;border-radius:3px}
+.st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:900;white-space:nowrap}
+.st b{width:22px;height:22px;border-radius:50%;background:#0b1430;border:4px solid var(--c);display:block}
+.st.dk b{border-color:#3a4670}.st.dk{color:#5d6a90}
+.st.nw b{box-shadow:0 0 0 3px #fff,0 0 14px 4px rgba(255,90,90,.9)}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 30px;border-radius:16px 16px 0 0;background:linear-gradient(#18244d,#0d1634);border-top:2px solid #e8c873;z-index:5}
+.land .sheet{left:auto;right:63px;top:62px;bottom:10px;width:300px;border-radius:14px;border:1px solid #e8c873;padding:10px 12px}
+.land .tabs{margin:0 0 0 4px;flex:1;min-width:0;border:0}.land h2{white-space:nowrap}.land .ttl .cnt{flex:none}.land .tab small{display:none}.land .tab{white-space:nowrap;padding:0 6px}.land .pill{padding:0 12px;flex:none;white-space:nowrap}
+</style></head><body><script>
+const T={forced:'#8e1520',another:'#b0763a',accuse:'#7a5a9e',omake:'#6f8f55',good:'#c9a24a',normal:'#7f9bb0',ifroute:'#a07a8e',pov:'#8f9a55',unsolved:'#67788f'};
+const sh=(h,f)=>{const n=parseInt(h.slice(1),16),c=v=>Math.round(f<0?v*(1+f):v+(255-v)*f);return`rgb(${c(n>>16)},${c(n>>8&255)},${c(n&255)})`};
+const kv=k=>`--k:${T[k]};--kd:${sh(T[k],-.5)};--kl:${sh(T[k],.15)}`;
+const E=(n,k,l)=>n?`<span class="e" style="${kv(k)}">${n}<small>${l} ↺</small></span>`:`<span class="e un">？？？<small>まだ見ていない</small></span>`;
+const D=ks=>`<span class="dots">${ks.map(k=>`<i style="--k:${T[k]}"></i>`).join('')}</span>`;
+const CH=(o)=>`<div class="ch${o.dark?' dark':''}" style="--c:${o.c||'#e8c873'}"><span class="chev">${o.dark?'':o.open?'▾':'▸'}</span><span class="dr">${o.door}</span><div class="nm">${o.name}${o.dark?'':`<small><span class="bar"><i style="width:${o.p}%"></i></span>分かれ道 ${o.r}${o.dots?D(o.dots):''}</small>`}</div>${o.now?'<span class="now">いまここ</span>':''}${o.dark||o.now?'':'<button class="hd">↺ 頭から</button>'}</div>`;
+const v=new URLSearchParams(location.search).get('v');const land=location.search.includes('land');
+if(land)document.body.classList.add('land');
+const head=(extra)=>land?`<div class="head"><div class="ttl"><h2>見取り図</h2><span class="cnt">エンド 8/93</span>${extra.replace('<div class="row">','<div class="row" style="margin:0 0 0 8px;flex:none">')}<button class="x">✕</button></div></div>`:`<div class="head"><div class="ttl"><h2>見取り図</h2><span class="cnt" style="margin-left:6px">エンド 8/93</span><button class="x">✕</button></div>${extra}</div>`;
+const side=`<div class="pill on">あつ派</div><div class="pill">ソラシド派</div>`;
+let h='';
+if(v==='1'){
+ h=head(`<div class="row">${side}<button class="go">▼ いまここ</button><button class="q">？</button></div>`)+`<div class="body">
+ <div class="lane">本編</div>
+ ${CH({door:'序章',name:'届いたゲーム',r:'0/1',p:0})}
+ ${CH({door:'第一章',name:'ペンション・シュプール',r:'3/6',p:50,dots:['forced']})}
+ ${CH({door:'第二章',name:'十二の鐘',r:'4/6',p:66,dots:['forced','forced','forced']})}
+ ${CH({door:'第三章',name:'雪の上の影',r:'4/8',p:50,dots:['forced','another']})}
+ ${CH({door:'第四章',name:'開かずの部屋',r:'5/7',p:70,dots:['forced','forced']})}
+ ${CH({door:'第五章',name:'鏡の廊下',r:'3/7',p:43})}
+ ${CH({door:'第六章',name:'壁の中の通り道',r:'1/10',p:10,now:1,open:1})}
+ <div class="in"><div class="nd nw"><span class="mk" style="border-radius:5px;background:#1d2a44;border:2px dashed #9fb4e0">□</span><span class="lb">寄り道(1つめ)<br><small style="color:#9fb0d8;font-size:10.5px">考え中</small></span></div>
+ <div class="nd dk"><span class="mk">？</span><span class="lb">？？？</span></div><div class="nd dk"><span class="mk p">？</span><span class="lb">？？？</span></div></div>
+ ${CH({door:'第？章',name:'？？？',dark:1})}
+ <div class="lock">🔒 ？？？へ続く道 <small style="margin-left:auto;font-size:10px">読み進めると開きます</small></div>
+ </div><div class="tag">案1 目次型(1行の章)</div>`;
+}
+if(v==='2'||v==='2b'){
+ const t2=v==='2';
+ h=head(`<div class="row">${side}<button class="go">▼ いまここ</button><button class="q">？</button></div>
+ <div class="tabs"><div class="tab${t2?' on':''}" style="--c:#e8c873">本編<small>序章〜第七章</small></div><div class="tab${t2?'':' on'}" style="--c:#7fb8e6">その先の道<small>推理のあと</small></div><div class="tab" style="--c:#c7a0d8">🔒 ？？？<small>まだ</small></div></div>`)+`<div class="body">`;
+ if(t2){h+=`
+ ${CH({door:'第一章',name:'ペンション・シュプール',r:'3/6',p:50,dots:['forced']})}
+ ${CH({door:'第二章',name:'十二の鐘',r:'4/6',p:66,open:1,dots:['forced','forced','forced']})}
+ <div class="in">
+  <div class="nd"><span class="mk">◆</span><span class="lb">行動の選択(1つめ)</span><button class="rd">↺ ここから</button></div>
+  <div class="ends">${E('置き去りの薪小屋','forced','強制バッド')}</div>
+  <div class="nd"><span class="mk p">①</span><span class="lb">推理の問い①</span><button class="rd">↺ ここから</button></div>
+  <div class="ends">${E('鐘を待たずに','forced','強制バッド')}${E()}</div>
+  <div class="nd dk"><span class="mk">？</span><span class="lb">？？？</span></div>
+ </div>
+ ${CH({door:'第三章',name:'雪の上の影',r:'4/8',p:50,dots:['forced','another']})}
+ ${CH({door:'第四章',name:'開かずの部屋',r:'5/7',p:70,dots:['forced','forced']})}
+ ${CH({door:'第五章',name:'鏡の廊下',r:'3/7',p:43})}
+ ${CH({door:'第六章',name:'壁の中の通り道',r:'1/10',p:10,now:1})}
+ ${CH({door:'第？章',name:'？？？',dark:1})}</div>
+ <div class="tag">案2 道ごとのタブ(推し)</div>`;}
+ else{h+=`<div class="lane" style="--c:#7fb8e6">当てられなかった道</div>
+ ${CH({door:'第？章',name:'？？？',dark:1,c:'#7fb8e6'})}
+ <div class="lane" style="--c:#7fb8e6">真相への道</div>
+ ${CH({door:'第？章',name:'？？？',dark:1,c:'#7fb8e6'})}
+ <div class="lock">🔒 本編の推理のあとで開きます</div></div><div class="tag">案2 「その先の道」のタブ(まだの形)</div>`;}
+}
+if(v==='3'){
+ const W=land?844:390;
+ h=head(`<div class="row">${side}<button class="go">▼ いまここ</button><button class="q">？</button></div>`)+`<div class="body"><div class="metro">`;
+ if(land){
+  const y=70,xs=[30,105,180,255,330,405,480,555];const nm=['序','一','二','三','四','五','六','？'];
+  h+=`<div class="ln" style="left:30px;width:525px;top:${y-3}px;background:linear-gradient(90deg,#e8c873 82%,#3a4670 82%)"></div>`;
+  xs.forEach((x,i)=>{h+=`<div class="st${i==7?' dk':''}${i==6?' nw':''}" style="--c:#e8c873;left:${x}px;top:${y+8}px">${''}<b></b>${i==7?'？？？':(i?'第'+nm[i]+'章':'序章')}</div>`});
+  [[105,['forced']],[180,['forced','forced','forced']],[255,['forced','another']],[330,['forced','forced']]].forEach(([x,ks])=>{h+=`<div style="position:absolute;left:${x-14}px;top:${y+34}px">${D(ks)}</div>`});
+  h+=`<div class="ln" style="left:555px;width:6px;height:60px;top:${y}px;background:#3a4670"></div><div class="ln" style="left:555px;width:150px;top:${y+57}px;background:#3a4670;opacity:.7"></div><div class="st dk" style="left:705px;top:${y+60}px"><b></b>？？？</div>`;
+  h+=`<div class="sheet" style="display:none"></div></div></div><div class="tag">案3 路線図(横向き)</div>`;
+ } else {
+  const x=60;const ys=[30,90,150,210,270,330,390,450];const nm=['序章','第一章','第二章','第三章','第四章','第五章','第六章','？？？'];
+  h+=`<div class="ln" style="left:${x-3}px;width:6px;height:420px;top:30px;background:linear-gradient(#e8c873 82%,#3a4670 82%)"></div>`;
+  ys.forEach((y,i)=>{h+=`<div class="st${i==7?' dk':''}${i==6?' nw':''}" style="--c:#e8c873;left:${x}px;top:${y}px;flex-direction:row;transform:translate(-11px,-50%)"><b></b><span style="font-size:12.5px">${nm[i]}</span></div>`});
+  [[90,['forced']],[150,['forced','forced','forced']],[210,['forced','another']],[270,['forced','forced']]].forEach(([y,ks])=>{h+=`<div style="position:absolute;left:150px;top:${y-5}px">${D(ks)}</div>`});
+  h+=`<div class="ln" style="left:${x}px;width:150px;top:${447}px;background:#3a4670"></div><div class="ln" style="left:207px;width:6px;top:447px;height:60px;background:#3a4670"></div><div class="st dk" style="left:210px;top:510px"><b></b>？？？</div>`;
+  h+=`<div class="sheet" style="height:190px"><b style="color:#e8c873;font-family:serif">第二章 十二の鐘</b><div class="nd"><span class="mk">◆</span><span class="lb">行動の選択(1つめ)</span><button class="rd">↺ ここから</button></div><div class="ends" style="margin-left:0">${E('置き去りの薪小屋','forced','強制バッド')}${E('鐘を待たずに','forced','強制バッド')}</div><button class="hd" style="margin-top:6px">↺ 章の頭から</button></div></div></div><div class="tag" style="bottom:auto;top:560px">案3 路線図(縦)</div>`;
+ }
+}
+document.body.innerHTML=`<div class="wrap">${h}</div><div class="notch"></div>`;
+</script></body></html>
