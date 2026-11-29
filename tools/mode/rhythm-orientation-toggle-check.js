@@ -497,12 +497,12 @@ const makeWorld = ({
   // しかも本体はもともと縦なのに「縦向きに持ち替えてください」と言っていた。
   check('回していないときに「回した・持ち替えて」と言わない',
     /if\(how==='already'\)return;/.test(button)
-    && button.indexOf("if(how==='already')return;") < button.indexOf('代わりに絵のほうを'));
+    && button.indexOf("if(how==='already')return;") < button.indexOf('画面の表示を'));
   check('端末ごと回ったときは何も言わない（言うことがない）',
     /if\(how==='device'\)return;/.test(button));
   check('自前で回したときは「本体を持ち替えて」と必ず伝える',
     /if\(how==='forced'\)\{/.test(button)
-    && button.includes('代わりに絵のほうを') && button.includes('持ち替えて'));
+    && button.includes('画面の表示を') && button.includes('持ち替えて'));
   check('どちらもできなかったときの案内も残してある',
     button.includes('お手数ですが本体を'));
   check('押している間は二重に受け付けない', button.includes('if(busy)return;') && button.includes('disabled={busy}'));

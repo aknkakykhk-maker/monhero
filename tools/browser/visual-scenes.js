@@ -363,7 +363,9 @@ const SCENES = [
   { id: 'beat-result-close', area: 'モンヒロビート', name: '結果(ランクアップを閉じたあと)', group: 'beat-extra', go: async (s) => {
     const r = SCENES.find((x) => x.id === 'beat-result');
     if (!(await r.go(s))) return false;
-    await s.page.mouse.click(Math.round(s.viewport ? s.viewport.width / 2 : 195), 585).catch(() => {});
+    // 横(高さ390・320)では y=585 が画面の外で押せず、演出が閉じないまま撮っていた(2026-11-29 AT-2611E-005 は撮り方の誤り)。画面の中を押す
+    const vp = s.page.viewportSize() || { width: 390, height: 844 };
+    await s.page.mouse.click(Math.round(vp.width / 2), Math.round(Math.min(585, vp.height * 0.6))).catch(() => {});
     await s.page.evaluate(() => { const e = [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && /押すと閉じる/.test(x.textContent)); if (e) e.click(); });
     await s.page.waitForTimeout(1500);
     return true;
