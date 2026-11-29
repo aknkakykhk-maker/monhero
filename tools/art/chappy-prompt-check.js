@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+// チャッピー(外部AI)に絵を作らせるプロンプトが、3つの決まりを満たしているかを見る。
+// 台帳 r1126-115 追記36 の追記3(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。
+//  ① 手本はリポジトリの GitHub リンクで書き、チャッピー自身に開いて見させる(添付させない)
+//  ② できた絵は main の received/ 配下へ、縮めずにコミットさせる(置き場所・ファイル名・コミットのリンク)
+//  ③ 最後に、クロードへそのまま貼れる引き継ぎ文を書かせる
+// 対象: docs/progress 配下の .md の、``` で囲んだ頼み文のうち「作ってください」と「PNG」を含むもの。
+// 決まりより前に作った資料は OLD に並べて見逃す(新しく足した資料は必ず満たす)。
+// 使い方: node tools/art/chappy-prompt-check.js
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..', '..');
+const BASE = path.join(ROOT, 'docs', 'progress');
+const OLD = new Set(require('./chappy-prompt-old.json'));
+const NEED = [
+  ['① 手本の GitHub リンク', /https:\/\/github\.com\/aknkakykhk-maker\/monhero\/blob\/main\//],
+  ['② main へコミットさせる', /main ブランチへ追加してコミット/],
+  ['② 置き場所', /置き場所[:：]\s*tools\/art-sources\/[^\s]*received\//],
+  ['② コミットのリンクを見せる', /コミットのリンク/],
+  ['③ クロードへの引き継ぎ', /クロードへの引き継ぎ/],
+];
+function walk(d, out) {
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) walk(p, out);
+    else if (e.name.endsWith('.md')) out.push(p);
+  }
+  return out;
+}
+const bad = [];
+let seen = 0;
+const listOld = process.argv.includes('--list-old');
+const failingFiles = new Set();
+for (const f of walk(BASE, [])) {
+  const rel = path.relative(ROOT, f).split(path.sep).join('/');
+  const s = fs.readFileSync(f, 'utf8');
+  const blocks = s.split('```').filter((_, i) => i % 2 === 1);
+  blocks.forEach((b, i) => {
+    if (!/作ってください/.test(b) || !/PNG/.test(b)) return;
+    seen++;
+    const miss = NEED.filter(([, re]) => !re.test(b)).map(([n]) => n);
+    if (!miss.length) return;
+    failingFiles.add(rel);
+    if (!OLD.has(rel)) bad.push(`${rel} の ${i + 1} つめの頼み文: ${miss.join(' / ')} が無い`);
+  });
+}
+if (listOld) { console.log(JSON.stringify([...failingFiles].sort(), null, 2)); process.exit(0); }
+if (bad.length) {
+  console.log(`NG チャッピー用プロンプトの決まり(手本のリンク・main へコミット・クロードへの引き継ぎ)を満たさない頼み文 ${bad.length} 件`);
+  bad.slice(0, 20).forEach((x) => console.log('  ' + x));
+  console.log('  決まり: .claude/skills/monhero-image-generation/SKILL.md「チャッピーに絵を頼むプロンプト」');
+  process.exit(1);
+}
+console.log(`OK チャッピー用プロンプト ${seen} 件を見た(決まりより前の資料 ${OLD.size} 本は見逃し)`);

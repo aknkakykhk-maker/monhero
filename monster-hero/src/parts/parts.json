@@ -200,6 +200,15 @@
       "role": "イベント・レイドボス「ジャック」の通信層(Supabase の raid_jack_hits とビュー3つ)。1戦の与ダメージを1行送り、同じ hit_id は二重に数えない。送れなければ再送待ちへ。既存の保存データ・ランキングには書き込まない"
     },
     {
+      "file": "35-raid-xmas.jsx",
+      "role": "クリスマスのレイド(r1119-172)の定義(期間・段階・仮のボス・回数・お話のid)。ジャックの段階の形・報酬の表・ビートの換算を使い回す。純粋な計算とデータ。公開フラグは RELEASE_FLAGS.raidXmas。つなぎ目は docs/progress/event-xmas-2026/BUILD.md",
+      "pure": true
+    },
+    {
+      "file": "36-raid-xmas-api.jsx",
+      "role": "クリスマスのレイドの回数(raidXmasUseTry)と与ダメージ(raidXmasAddDamage・source battle/rhythm/card)。ジャックの通信を raid_xmas_2026 で使い、端末は mh_raid_xmas_v1 だけに書く"
+    },
+    {
       "file": "37-raid-jack-aura.jsx",
       "role": "ジャックのオーラ(段階1〜5で派手になる炎の舌)。バトルとHOMEで共通の部品 JackAuraLayer。見た目は 70-bootstrap.jsx の data-jack-aura"
     },
@@ -223,6 +232,10 @@
     {
       "file": "39-multi-stamp.jsx",
       "role": "マルチのスタンプ(顔×言葉)。持ち物・よく使う枠・送る間隔(MULTI_STAMP)・ビートP交換所の品と交換・マイスタンプの画面。ビートのマルチとカードのマルチから使う"
+    },
+    {
+      "file": "39-raid-rhythm.jsx",
+      "role": "レイドバトルのモンヒロビート挑戦を、イベントごとのつなぎ口(アダプタ)で動かす部品。回数を使う・ライフの先取り・ダメージの演出の中身・送信・結果。ジャックのつなぎ口(raidJackRhythmAdapter)もここ。保存キーは持たない"
     },
     {
       "file": "40-screen-effects.jsx",
@@ -391,6 +404,48 @@
     {
       "file": "79-screen-raid-jack.jsx",
       "role": "画面: イベント・レイドボス「ジャック」(RAID_JACK=A協力戦・B累計ダメージ・残り回数・追加購入・ランキング / RAID_JACK_PREP=編成とアシカえらび)。表示と選択だけで、回数・ビートP・戦闘開始は本体側"
+    },
+    {
+      "file": "79-screen-xmas-event.jsx",
+      "role": "画面: クリスマスイベント「聖夜の名探偵」のイベントページ(題・ポスター・期間・タブ 物語/レイド/ボーナス)。物語=登場人物パネル XmasCastPanel と話の一覧(mh_xmas_story_v1)、レイド=RaidJackScreen を head つきで入れる、ボーナス=期間中のボーナスの一覧。gameState は RAID_JACK のまま"
+    },
+    {
+      "file": "79-xmas-novel-engine.jsx",
+      "role": "クリスマスのミステリーノベル「聖夜の名探偵」(r1126-022)の進め方。登場人物・条件・場面の行き先・問いの答え・一発目の成績・保存 mh_xmas_novel_v1 の正規化。純粋な計算とデータ",
+      "pure": true
+    },
+    {
+      "file": "79-xmas-novel-script.jsx",
+      "role": "クリスマスのミステリーノベルの台本データ(生成物。直すのは SCRIPT.md・作り直しは tools/novel/xmas-novel-build.js)",
+      "pure": true
+    },
+    {
+      "file": "79-xmas-novel-se.jsx",
+      "role": "クリスマスのミステリーノベルの効果音の素材庫(r1126-115 追記7③)。台本の〔音:名前〕から素材庫の合成の音(MH_SE_SYNTH・se-synth.js の写し)とファイルの音を鳴らす。音量は事件簿の音量設定に従う"
+    },
+    {
+      "file": "79-screen-xmas-novel.jsx",
+      "role": "クリスマスのミステリーノベルの再生画面(背景・曲・立ち絵・演出・オート・既読スキップ・ログ・手がかり帳・選択・エンディングの記録)と入口 openXmasNovel(関数1つ・body に重ねて開く)"
+    },
+    {
+      "file": "79-xmas-novel-rank.jsx",
+      "role": "クリスマスのミステリーノベルのランキング(r1126-107)。エンドに着いた・一発で当てた の出来事をためて送り(新しいキー mh_xmas_novel_rank_v1)、3つのタブ(見たエンド・一発正解・読んだ回数)と自分の順位を出す"
+    },
+    {
+      "file": "79-xmas-novel-map.jsx",
+      "role": "クリスマスのミステリーノベルの分岐の地図「聖夜の見取り図」(r1126-102)。台本から章・分かれ道・エンドを並べ、通った分かれ道から読み直す札を出す(保存は呼ぶ側・mh_xmas_novel_route_v1)"
+    },
+    {
+      "file": "79-xmas-novel-ends.jsx",
+      "role": "クリスマスのミステリーノベルの「綴じた結末」(見た結末の一覧・r1126-115 追記23)。起動画面と読む画面の≡から開く。種類ごと・栞ごとの頁の束、押すと分かれ道へ飛ぶ(xmasNovelJumpOf)・見返す。保存は読むだけ"
+    },
+    {
+      "file": "79-xmas-novel-profile.jsx",
+      "role": "クリスマスのミステリーノベルの人物調書(登場人物紹介・r1126-117)。起動画面の目次から開く。12人の名前・顔・ひとこと と、章・見た結末・真エンドで開く項目(保存は読むだけ・mh_xmas_novel_v1 の snaps/endings/read)"
+    },
+    {
+      "file": "79-xmas-novel-deaths.jsx",
+      "role": "クリスマスのミステリーノベルの「遺された影」(見た死の図鑑・r1126-115 追記34)。起動画面の目次と読む画面の≡から開く。台本の〔死:〕の印(row.death)から1人1行の写真を作る。保存は mh_xmas_novel_v1 を読むだけ、「新」の印だけ新しいキー mh_xmas_novel_deaths_seen_v1"
     },
     {
       "file": "56-assistant-chat.jsx",
@@ -736,8 +791,18 @@
       "pure": true
     },
     {
+      "file": "82-card-event-bonus.jsx",
+      "role": "MFバトルカード: イベント期間のごほうびの倍(クリスマスイベント 2026・11/30 10:00〜12/31 4:00 は 1.5倍。カード部屋・マルチの倍と掛け算で重ねる)。期間は時刻で決める(保存しない)",
+      "pure": true
+    },
+    {
       "file": "82-card-tournament-core.jsx",
       "role": "MFバトルカードの大会の計算(組分け・総当たりの日程・種・1試合を回して手と結果を出す・順位・ごほうびの表)。サーバの上の関数 card-tournament-run もビルドで写して使う",
+      "pure": true
+    },
+    {
+      "file": "82-card-raid-core.jsx",
+      "role": "MFバトルカード: レイドのボスと戦う(クリスマスイベント 2026)。ボスのデッキ・考え方・ライフの倍率・与ダメージの換算(計算だけ。画面は 84・レイドへ足すのはバトル部の口)。設計 docs/spec/CARD_RAID_XMAS.md",
       "pure": true
     },
     {

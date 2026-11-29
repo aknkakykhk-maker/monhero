@@ -76,7 +76,8 @@ ok('FLICKは上へ払うことが分かる印を出す',
 // HUDの中では「真ん中へ寄せる」余地がそもそも無かった。
 ok('コンボ数はプレイエリアの真ん中に出す(既定)',
   // コンボ数は部品(RhythmHudCombo)が hud から出す(2026-09-27)。出さない条件は「設定で消した・コンボ0」
-  game.includes('if(settings.comboDisplay===false||!(combo>0))return null;')&&/<div data-rhythm-combo-box[^>]*data-combo-pos=/.test(game)
+  // 2026-11-28 r1128-071: 数は直接書き、出す・出さない(comboOn=コンボが0より大きい)だけ部品が描き直す
+  game.includes('if(settings.comboDisplay===false||!comboOn)return null;')&&game.includes('comboOn=useRhythmHudPick(hud,h=>h.combo>0)')&&/<div data-rhythm-combo-box[^>]*data-combo-pos=/.test(game)
   &&html.includes('[data-rhythm-combo-box]{')
   &&/\[data-rhythm-combo-box\]\{[\s\S]{0,160}top:21%/.test(html)
   &&/\[data-rhythm-combo-box\]\{[\s\S]{0,160}left:50%;[\s\S]{0,40}transform:translateX\(-50%\)/.test(html)
@@ -113,7 +114,7 @@ ok('ノーツより後ろに描いて透かす(邪魔にならない)',
   &&html.includes('[data-rhythm-note] {'));
 // 場に重なるので、邪魔だと感じた人が消せるようにする(設定は前からあったが使われていなかった)
 ok('コンボ数表示のON/OFFを設定から切り替えられる',
-  game.includes("toggle('comboDisplay')")&&game.includes('settings.comboDisplay===false||!(combo>0)'));
+  game.includes("toggle('comboDisplay')")&&game.includes('settings.comboDisplay===false||!comboOn'));
 ok('コンボ数を大きく出す',
   /\[data-rhythm-combo\]\{[\s\S]{0,160}font-size:calc\(min\(52px,13\.5vw\) \* var\(--mh-combo-size,1\)\)/.test(html)
   // 横持ちは data-combo-wide="1" で出し分ける。@media (orientation:landscape) は
@@ -190,6 +191,12 @@ ok('光る段の息づかいも底上げした濃さの範囲で揺れる',(()=>
   return lows.length===2&&lows.every(value=>value>=comboTierOpacity[0]);
 })());
 // コンボ数の大きさ。置き場所ごとの基準へ割合を掛ける(段の倍率とは別)
+// 端に置いたコンボ数は、ノーツの層(z-5)より上に描く(2026-11-24 r1119-160 社長「コンボの1000以上の1番左の数値に色がない」)。
+// 4桁以上で左の桁がレーンへはみ出し、ノーツの層が描く道の面・空中の面の下で灰色に暗くなっていた。
+// 縮めて収める直しは🔄横で小さくなりすぎた(社長「縦横ボタンで横にしたときにコンボがめちゃくちゃ小さくなってる」)ので、大きさは変えない
+ok('端に置いたコンボ数はノーツの層より上に描き、大きさは縮めない',
+  html.includes('[data-rhythm-combo-box]:not([data-combo-pos="CENTER"]){z-index:6}')
+  &&!game.includes('rhythmComboFitScale'));
 ok('コンボ数の大きさを設定から変えられる',
   game.includes('comboSize:100')
   &&game.includes('comboSize:rhythmFiniteStep(source.comboSize,RHYTHM_COMBO_SIZE_MIN,RHYTHM_COMBO_SIZE_MAX,RHYTHM_COMBO_SIZE_STEP')
@@ -333,7 +340,7 @@ ok('stage2以降の上書き規則がbackground-clipを巻き添えで消さな�
 ok('リザルトで達成を大きく祝う',game.includes('data-rhythm-result-celebrate'));
 ok('上位の称号を1つだけ大きく出す',
   game.includes("result.allMarvelous?'ALL MARVELOUS!!':result.allExcellent?'ALL EXCELLENT!!':'FULL COMBO!'"));
-ok('何を達成したのか言葉でも説明する',game.includes('一度もコンボを切らずに完走しました'));
+ok('何を達成したのか言葉でも説明する',game.includes('1度もコンボを切らずに完走しました') /* r1126-080 */);
 ok('達成していないときは出さない',
   game.includes('{(result.fullCombo||result.allExcellent||result.allMarvelous)&&<div data-rhythm-result-celebrate'));
 ok('称号のCSSがある',html.includes('[data-rhythm-result-celebrate] b')&&html.includes('@keyframes mhRhythmCelebrate'));

@@ -199,7 +199,14 @@ const amgrUseStores = () => {
     const f = () => setTick(n => n + 1);
     AMGR_STORE.subs.add(f); AMG_STORE.subs.add(f);
     void AMGR_STORE.load().then(f); void AMG_STORE.load().then(f);
-    return () => { AMGR_STORE.subs.delete(f); AMG_STORE.subs.delete(f); };
+    // 助手のマスモンの一覧(だれが何を持っているか)と助手ライフ(いまどこにいるか)も、ここで読み込んで待つ。
+    //   HOME の入口の札から M/B管理へ直に入ると、マスモンの一覧がまだ読み込まれておらず、助手がいるのに帯が出なかった
+    //   (地図・部屋を先に開いたときだけ出ていた。2026-11-28 社長の報告・台帳 r1126-085)
+    const M = typeof ASSISTANT_MASMON_STORE !== 'undefined' ? ASSISTANT_MASMON_STORE : null;
+    const L = typeof ASSISTANT_LIFE_STORE !== 'undefined' ? ASSISTANT_LIFE_STORE : null;
+    if (M && M.subs) { M.subs.add(f); void Promise.resolve(M.load()).then(f, () => {}); }
+    if (L && L.listeners) { L.listeners.add(f); void Promise.resolve(L.load()).then(f, () => {}); }
+    return () => { AMGR_STORE.subs.delete(f); AMG_STORE.subs.delete(f); if (M && M.subs) M.subs.delete(f); if (L && L.listeners) L.listeners.delete(f); };
   }, []);
 };
 const amgrSignText = (n) => (n >= 0 ? `+${n}` : `−${-n}`);
@@ -288,7 +295,7 @@ function AssistantMasmonRanchBand() {
     <div className="w-full max-w-md mx-auto mb-2 rounded-2xl border border-emerald-300/70 bg-emerald-950/90 p-2.5 text-white" data-amgr-band>
       <p className="text-[12px] font-black">🥚 {ids.map(nm).join('・')}が来ています</p>
       {first && <p className="text-[11.5px] font-bold text-emerald-100">{nm(open[0])}「{assistantMasmonRanchAskText(open[0], first.ask, first.abs)}」</p>}
-      {open.length ? <button type="button" onClick={() => assistantMasmonRanchOpen(open[0])} data-amgr-band-open className="mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95">🎫 助手のマスモンにチケットを使う(あと{open.length}人)</button>
+      {open.length ? <button type="button" onClick={() => assistantMasmonRanchOpen(open[0])} data-amgr-band-open className="mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95">🎫 助手マスモンにチケットを使う(あと{open.length}人)</button>
         : <p className="mt-1 text-[11px] font-bold text-slate-300">この時間帯はみんなに使いました</p>}
     </div>
     <AssistantMasmonRanchHost/>

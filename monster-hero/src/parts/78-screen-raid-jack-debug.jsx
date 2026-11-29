@@ -19,7 +19,7 @@ const RAID_JACK_DEBUG_NOW_CHOICES = Object.freeze([
   { id: 'after', label: '終了の1分後', at: () => Date.parse(RAID_JACK_EVENT.endAt) + 60000 },
 ]);
 
-const RaidJackDebugScreen = ({ onBack, onStartBattle, raidForce = false, onToggleRaidForce, realRules = false, onToggleRealRules, onOpenRaid, onGoHome, onPreviewDamageFx, onPreviewRhythmResult }) => {
+const RaidJackDebugScreen = ({ onBack, onStartBattle, raidForce = false, onToggleRaidForce, realRules = false, onToggleRealRules, onOpenRaid, onGoHome, onPreviewDamageFx, onPreviewRhythmResult, onOpenRaidXmas, onPreviewRaidXmasResult }) => {
   const [nowChoice, setNowChoice] = useState('real');
   const [state, setState] = useState(() => raidJackDefaultState());
   const [log, setLog] = useState([]);
@@ -143,6 +143,9 @@ const RaidJackDebugScreen = ({ onBack, onStartBattle, raidForce = false, onToggl
             <button data-raid-force-toggle className={`${btn} ${raidForce ? 'border-amber-300 bg-amber-900/50 text-amber-50' : 'border-orange-400/60 bg-orange-950/40'}`} onClick={() => onToggleRaidForce && onToggleRaidForce()}>HOMEに出す: {raidForce ? 'ON' : 'OFF'}</button>
             <button data-raid-real-rules-toggle className={`${btn} col-span-2 ${realRules ? 'border-amber-300 bg-amber-900/50 text-amber-50' : 'border-orange-400/60 bg-orange-950/40'}`} onClick={() => onToggleRealRules && onToggleRealRules()}>本番どおりの回数・解放で確認: {realRules ? 'ON' : 'OFF'}(OFFは何度でも・全段階)</button>
             <button data-raid-open className={`${btn} border-orange-400/60 bg-orange-950/40`} onClick={() => onOpenRaid && onOpenRaid()}>レイド画面を開く</button>
+            {/* クリスマスのレイド(r1119-172)。開くと「HOMEに出す」も入る(送るのはデバッグ用のイベントid raid_xmas_debug) */}
+            <button data-raid-xmas-open className={`${btn} border-emerald-400/60 bg-emerald-950/40`} onClick={() => onOpenRaidXmas && onOpenRaidXmas()}>🎅 クリスマスのレイド画面を開く</button>
+            <button data-raid-xmas-card-result className={`${btn} border-emerald-400/60 bg-emerald-950/40`} onClick={() => onPreviewRaidXmasResult && onPreviewRaidXmasResult('card')}>🎅 結果画面(バトルカード)</button>
             <button data-raid-go-home className={`${btn} col-span-2 border-orange-400/60 bg-orange-950/40`} onClick={() => onGoHome && onGoHome()}>HOMEを見る(ジャックが出ているか確認)</button>
             {/* モンヒロビート挑戦の、演奏が終わった直後の「ダメージを与える演出」を、曲を遊ばずに見る(見本の数字・記録には何も書かない) */}
             <button data-raid-damage-fx-hit className={`${btn} border-fuchsia-400/60 bg-fuchsia-950/40`} onClick={() => onPreviewDamageFx && onPreviewDamageFx('hit')}>ダメージ演出(ヒット)</button>
@@ -165,6 +168,8 @@ const RaidJackDebugScreen = ({ onBack, onStartBattle, raidForce = false, onToggl
           </div>
           <div className="mt-1 text-[10px] text-slate-300">{(() => { const pk = fightKind === 'a' && fightTier === RAID_JACK_A_TIERS.length + 1; const t = pk ? RAID_JACK_PUMPKIN : raidJackTierAt(fightKind, fightTier - 1); return `${t.name}${pk ? '(共有ライフは無限・毎回ぜんかいから)' : ''}: ライフ ${t.hp.toLocaleString()} / 攻撃 ${t.atk.toLocaleString()} / 技 ${t.actionCount}本 / ${RAID_JACK_TURNS}ターン${fightKind === 'a' ? '(3・5・8・11ターン目に固有技が2段階、3・5ターン目にアシカが1段階成長)' : '(成長なし・アシカは最大Lv)'}`; })()}</div>
           <button data-raid-fight-start className={`${btn} mt-2 w-full border-orange-400/60 bg-orange-950/40`} onClick={() => { const pk = fightKind === 'a' && fightTier === RAID_JACK_A_TIERS.length + 1; if (onStartBattle && (pk ? onStartBattle('a', RAID_JACK_A_TIERS.length - 1, { pumpkin: true }) : onStartBattle(fightKind, fightTier - 1)) === false) say('編成できるモンスターがいません'); }}>この条件でジャックと戦う</button>
+          {/* 黒いサンタと戦う(A・段階1〜5・最後の段階を倒したあとのサンタ)。連携の札・段階の伸びの確認用(r1129 レイド 追記3) */}
+          {fightKind === 'a' && <button data-raid-xmas-fight-start className={`${btn} mt-1 w-full border-rose-400/60 bg-rose-950/40`} onClick={() => { const pk = fightTier === RAID_XMAS_A_TIERS.length + 1; if (onStartBattle) onStartBattle('a', pk ? RAID_XMAS_A_TIERS.length - 1 : fightTier - 1, { ev: 'xmas', pumpkin: pk }); }}>🎅 黒いサンタの段階{Math.min(fightTier, RAID_XMAS_A_TIERS.length)}で戦う{fightTier === RAID_XMAS_A_TIERS.length + 1 ? '(倒したあとのサンタ)' : ''}</button>}
         </section>
 
         <section className="space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3">
