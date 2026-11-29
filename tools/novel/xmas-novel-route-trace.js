@@ -54,15 +54,16 @@ const trace = (side) => {
       if (row.id === 'A1') pick = opts[side === 'atsu' ? 0 : 1].i;
       else if (Array.isArray(row.answer) && row.answer.length) pick = row.answer[0];
       else {
-        const danger = opts.find((o) => o.to && /-[XY]$/.test(o.to)); // 強制バッドの場面(C2-X・C2-Y・C10-X など)
-        const safe = opts.find((o) => !(o.to && /-[XY]$/.test(o.to)));
+        const isDanger = (o) => !!((o.to && /-[XY]$/.test(o.to)) || (Array.isArray(o.set) && o.set.some((x) => /^f_late_/.test(x.k) && x.v === 1))); // 強制バッドの場面(C2-X・C2-Y・C10-X など)・遅れて効く危ないフラグ(f_late_*)
+        const danger = pendingBack ? null : opts.find(isDanger); // 遅れて効く方は、強制バッドに着くまでのあいだ、ほかの問いは安全な方
+        const safe = opts.find((o) => !isDanger(o));
         if (danger && !seenBad.has(row.id)) {
           seenBad.add(row.id);
           lines.push({ t: 'choice', id: row.id, x: `${row.x} → 「${danger.x}」(危ない方)` });
           const back = { ...st };
           const res = E.xmasNovelAnswer(S, st.cur, row, danger.i);
           let c = res.cur; (res.replies || []).forEach((r) => { push(r, st.cur.scene); c = E.xmasNovelApplyRow(c, r); });
-          st = E.xmasNovelSettle(S, E.xmasNovelJump(S, c, res.then.to));
+          st = res.then && res.then.to ? E.xmasNovelSettle(S, E.xmasNovelJump(S, c, res.then.to)) : E.xmasNovelStep(S, { ...c }); // 遅れて効く方(f_late_*)は、そのまま先へ
           pendingBack = back; // 強制バッドのあと、選択の直前へ戻る
           continue;
         }
