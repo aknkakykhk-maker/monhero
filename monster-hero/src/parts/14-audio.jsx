@@ -278,6 +278,8 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
+    "audio/se-xmas-clock-tick.mp3": "f6832a130a27",
+    "audio/se-xmas-clock-tock.mp3": "a2b391b9b79f",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -1370,7 +1372,7 @@ const Audio_ = (() => {
     fusion: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const v = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.25, release: 0.5 }, volume: -10 }).connect(reverb); const seq = [[0,'C5','8n'],[0.12,'E5','8n'],[0.24,'G5','8n'],[0.36,'C6','8n'],[0.48,'E6','4n']]; seq.forEach(([tt, n, d]) => v.triggerAttackRelease(n, d, t + tt)); const bt = t + 0.6; const bell = new Tone.MetalSynth({ frequency: 800, envelope: { attack: 0.001, decay: 0.6, release: 0.3 }, harmonicity: 8, modulationIndex: 20, resonance: 5000, octaves: 1.5, volume: -14 }).connect(reverb); bell.triggerAttackRelease('16n', bt); const sparkle = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 0.005, decay: 0.4, sustain: 0.1, release: 0.5 }, volume: -12 }).connect(reverb); ['C6','E6','G6','C7'].forEach((n, i) => sparkle.triggerAttackRelease(n, '8n', bt + i * 0.03)); setTimeout(() => { try { v.dispose(); bell.dispose(); sparkle.dispose(); } catch (e) {} }, 2200); },
     // ===== 事件簿(ミステリーノベル)の効果音(2026-11-28 社長「ところどころのSEをもっと雰囲気出して」・台帳 r1126-093 追記2) =====
     //   どれも小さく、低く暗い音。その場で合成する(音源ファイルなし・権利の心配なし)。効果音の音量(seBus)を通る
-    //   nvTick … 柱時計のチク(high)/タク。選択肢を待つ間に繰り返す。BGM とぶつからないよう、とても小さく短い
+    //   nvTick … 小さく短い金属の「カチッ」(鍵がかかる音などの1回の効果音・効果音の口)。選択肢を待つ間の柱時計は nvClockTick(時計の口)
     nvTick: async (high) => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.MetalSynth({ frequency: high ? 640 : 470, envelope: { attack: 0.001, decay: 0.035, release: 0.02 }, harmonicity: 3.1, modulationIndex: 10, resonance: high ? 3800 : 3000, octaves: 0.8, volume: -12 }).connect(seBus); s.triggerAttackRelease('64n', t); const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(seBus); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n', t); setTimeout(() => { try { s.dispose(); k.dispose(); } catch (e) {} }, 300); },
     //   nvClockTick … 選択肢を待つ間のチク・タク(nvTick と同じ音で、事件簿の「時計の音」の音量の口を通る・r1126-116)
     nvClockTick: async (high) => { if (!enabled) return; await ensure(); if (!Tone) return; const bus = nvBusOf('clock') || seBus; const t = Tone.now(); const s = new Tone.MetalSynth({ frequency: high ? 640 : 470, envelope: { attack: 0.001, decay: 0.035, release: 0.02 }, harmonicity: 3.1, modulationIndex: 10, resonance: high ? 3800 : 3000, octaves: 0.8, volume: -12 }).connect(bus); s.triggerAttackRelease('64n', t); const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(bus); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n', t); setTimeout(() => { try { s.dispose(); k.dispose(); } catch (e) {} }, 300); },
@@ -1432,12 +1434,19 @@ const Audio_ = (() => {
       //   avalanche = 遠くの雪崩(45〜110 秒にまれに1回・低く長い地鳴り)/ roof = 屋根のきしみ(低く長い「ギ……」)/ floor = 廊下の床鳴り(短い「ギッ」が1〜2回)
       const NV_AMB_LAYERS = {
         wind: ['wind', 'gale', 'avalanche-'], blizzard: ['blizzard', 'gale', 'avalanche-'], room: ['room'], fire: ['fire'], clock: ['clock'],
-        hall: ['clock', 'fire-'], hallNight: ['clock', 'storm', 'roof-'], hearth: ['fire', 'clock-'], stormIn: ['storm', 'gale-'],
+        // r1129(社長「ずっと時計のカチカチ音なってるのが気になる。ストーリー上ひつようなとこだけにしたほうがいい」): 館の中の環境音からは時計の層を外し、
+        //   時計に意味がある所だけ '…Clock' の物を使う(どこで使うかは 79-screen-xmas-novel.jsx の xmasNovelClockAt)
+        hall: ['fire-'], hallNight: ['storm', 'roof-'], hearth: ['fire'], stormIn: ['storm', 'gale-'],
+        hallClock: ['clock', 'fire-'], hallNightClock: ['clock', 'storm', 'roof-'], hearthClock: ['fire', 'clock-'],
         roomNight: ['room-', 'storm', 'creak', 'roof-'], attic: ['wind-', 'gale-', 'creak', 'roof'], passage: ['hollow', 'drip'], kitchen: ['room', 'drip-'], snowCalm: ['wind-', 'gale-', 'avalanche-'],
         corridor: ['room-', 'floor'], corridorNight: ['room-', 'storm', 'floor', 'roof-'],
       };
       const layers = NV_AMB_LAYERS[kind] || [];
-      const layerOut = (name) => { const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(g); nodes.push(lg); return lg; };
+      // 柱時計のチク・タク(clock の層)だけは「時計の音」の口へ通す(2026-11-29 社長「ここの、ちっちっちっていってる音の音量が変わらない」:
+      //   表紙の柱時計が環境音の口を通っていて、事件簿の音量の「時計」を動かしても変わらなかった)。入り・抜けの大きさの動きは g と同じ
+      let gc = null;
+      const clockGain = () => { if (!gc) { gc = new Tone.Gain(0).connect(nvBusOf('clock') || seBus); nodes.push(gc); } return gc; };
+      const layerOut = (name) => { const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(name.replace(/-$/, '') === 'clock' ? clockGain() : g); nodes.push(lg); return lg; };
       const every = (fn, lo, hi) => { const go = () => { if (nvAmb !== me) return; if (enabled) { try { fn(); } catch (e) {} } timers.push(setTimeout(go, lo + Math.random() * (hi - lo))); }; timers.push(setTimeout(go, lo * 0.5 + Math.random() * lo)); };
       layers.forEach((nameIn) => {
         const name = nameIn.replace(/-$/, ''); const out = layerOut(nameIn);
@@ -1503,14 +1512,17 @@ const Audio_ = (() => {
           const m = new Tone.MetalSynth({ frequency: 600, envelope: { attack: 0.001, decay: 0.05, release: 0.03 }, harmonicity: 3.1, modulationIndex: 12, resonance: 3600, octaves: 0.8, volume: -12 }).connect(out);
           const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(out); nodes.push(m, k);
           let high = true;
-          const tick = () => { if (nvAmb !== me || !enabled) return; try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
+          // r1129(社長「時計のかちかち音がやすっぽい」): 事件簿の振り子の録音(79-xmas-novel-se.jsx の xmasNovelClockPlay)を、この層の口へ流す。無い古い作りなら前の合成
+          const rawOut = () => { try { return { ctx: Tone.getContext().rawContext, node: out.input }; } catch (e) { return null; } };
+          const tick = () => { if (nvAmb !== me || !enabled) return; const r = typeof xmasNovelClockPlay === 'function' ? rawOut() : null; if (r && r.node && xmasNovelClockPlay(r.ctx, r.node, !high, 0.8)) { high = !high; return; } try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
           timers.push(setInterval(tick, 1000));
         }
       });
-      try { g.gain.rampTo(1, 1.5); } catch (e) { g.gain.value = 1; }
+      [g, gc].forEach((x) => { if (x) { try { x.gain.rampTo(1, 1.5); } catch (e) { x.gain.value = 1; } } });
+      me.clockOnClockBus = !!gc; // 検査が見る印(柱時計の層が「時計の音」の口を通っているか)
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
-        try { g.gain.rampTo(0, 1.2); } catch (e) { g.gain.value = 0; }
+        [g, gc].forEach((x) => { if (x) { try { x.gain.rampTo(0, 1.2); } catch (e) { x.gain.value = 0; } } });
         setTimeout(() => { nodes.forEach((x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} }); }, 1400);
       };
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
@@ -1563,6 +1575,7 @@ const Audio_ = (() => {
     game100: { bgm: _bgmGain(100), se: _gainFromPct(100) },
     gamePct: { bgm: bgmVolumePct, se: seVolumePct },
     enabled,
+    ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
   return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();

@@ -584,6 +584,11 @@ const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLi
 //  kind = 'L.knock' / 'F.clock-strike' など、n = 台本の回数(0 は書いていない)
 //  vol … 0〜2 の倍率(台詞送りの音などは小さく・帯の足音や扉は大きく。書かなければ素材庫の大きさのまま)
 //  more … 合成の音へ足す設定(帯の音の表 XMAS_NOVEL_SE_SEQ から { hard: true } などを渡す・r1126-115 追記13)
+// 素材庫の合成の音がどのつまみ(事件簿の音量)に属するか(2026-11-29 社長「どの音がどれに対応してるかちゃんとしっかりやって」)。
+//   柱時計のチクタク・振り子(時計が刻む音)は「時計」、それ以外(扉・足音・鐘・判・ページ送りなど1回の音)は「効果音」。
+//   対応表: docs/progress/xmas-novel-sound-map.md(tools/novel/xmas-novel-sound-map-check.js が作り、見張る)
+const XMAS_NOVEL_LIB_CLOCK_IDS = Object.freeze(['pendulum', 'clockHeavy']);
+const xmasNovelLibBusOf = (id) => (XMAS_NOVEL_LIB_CLOCK_IDS.includes(id) ? 'clock' : 'se');
 const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
@@ -601,7 +606,7 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
     }
     if (/^L\./.test(kind) && typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
       const opts = { ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}), ...(more && typeof more === 'object' ? more : {}) };
-      Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then((o) => {
+      Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then((o) => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
         if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
@@ -623,14 +628,53 @@ const xmasNovelPageSe = () => {
 //    重い振り子の柱時計の低い木の「コッ……コッ……」(素材庫の clockHeavy)を、時計の音の口(事件簿の「時計の音」の音量)から1打ずつ。
 //    合成の口が無い古い作りなら、今までのチクタク(nvClockTick)で
 const XMAS_NOVEL_CLOCK_EVERY = 1000; // 1秒に1打(柱時計の振り子の速さ。前は 0.64 秒)
+//  r1129 追記(社長「相変わらず時計のかちかち音がやすっぽい。もっと雰囲気ある音にしたほうがいい」): 振り子は CC0 の録音(bart「Ticking Clock」)から
+//    「コッ」「タッ」の2つを、高さを下げて高い「カチッ」を削り、広間の響きを付けて作った(素材庫 clock-tick・clock-tock)。
+//    録音を、渡された口(時計の音の口・起動画面は環境音の口)へそのまま流す(音量の経路は変えない)。下に合成の胴鳴りを薄く重ね、
+//    1打ごとに高さ・強さ・間をわずかに揺らし、ときどき歯車がかすかにきしむ。録音がまだ読めていないときは合成だけで鳴らす
+const XMAS_NOVEL_CLOCK_FILES = Object.freeze({ tick: 'F.clock-tick', tock: 'F.clock-tock' });
+const xmasNovelClockBufs = new WeakMap();
+const xmasNovelClockLoad = (ctx) => {
+  let c = xmasNovelClockBufs.get(ctx);
+  if (c) return c;
+  c = {}; xmasNovelClockBufs.set(ctx, c);
+  Object.keys(XMAS_NOVEL_CLOCK_FILES).forEach((k) => {
+    const url = xmasNovelLibFile(XMAS_NOVEL_CLOCK_FILES[k].slice(2));
+    fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then((buf) => { c[k] = buf; }).catch(() => {});
+  });
+  return c;
+};
+let xmasNovelClockN = 0;
+const xmasNovelClockPlay = (ctx, out, tock, vol) => {
+  try {
+    if (!ctx || !out) return false;
+    const bufs = xmasNovelClockLoad(ctx);
+    xmasNovelClockN += 1;
+    const t = ctx.currentTime + 0.01 + Math.random() * 0.045; // 間をわずかに揺らす
+    const v = (Number.isFinite(vol) ? vol : 1) * (0.88 + Math.random() * 0.12);
+    const buf = bufs[tock ? 'tock' : 'tick'];
+    if (buf) {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; src.playbackRate.value = 0.97 + Math.random() * 0.05; g.gain.value = v;
+      src.connect(g).connect(out); src.start(t);
+    }
+    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      const g2 = ctx.createGain(); g2.gain.value = buf ? 0.32 * v : v; g2.connect(out);
+      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock });
+      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09 }); }
+    }
+    return true;
+  } catch (e) { return false; }
+};
 const xmasNovelClockTick = (tock) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
-    if (typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) window.MH_SE_SYNTH.play('clockHeavy', o.ctx, o.out, { count: 1, tock: !!tock }); }).catch(() => {});
+    if (typeof Audio_.nvSynthOut === 'function') {
+      Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) xmasNovelClockPlay(o.ctx, o.out, !!tock, 1); }).catch(() => {});
       return;
     }
-    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick || (Audio_.fgSe || Audio_.se || {}).nvTick;
+    // 素材庫が無いときも時計の口(nvClockTick)だけで鳴らす。効果音の口の nvTick へは逃げない(時計の音が2つのつまみに割れるため・対応表)
+    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick;
     if (typeof fn === 'function') fn(!tock);
   } catch (e) { /* 鳴らせなくても選べる */ }
 };

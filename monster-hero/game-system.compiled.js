@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 67e34e81d71511fe
+// source-sha256: 327f36ba19d2e542
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8830,6 +8830,8 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
+    "audio/se-xmas-clock-tick.mp3": "f6832a130a27",
+    "audio/se-xmas-clock-tock.mp3": "a2b391b9b79f",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -12251,10 +12253,13 @@ const Audio_ = (() => {
         room: ['room'],
         fire: ['fire'],
         clock: ['clock'],
-        hall: ['clock', 'fire-'],
-        hallNight: ['clock', 'storm', 'roof-'],
-        hearth: ['fire', 'clock-'],
+        hall: ['fire-'],
+        hallNight: ['storm', 'roof-'],
+        hearth: ['fire'],
         stormIn: ['storm', 'gale-'],
+        hallClock: ['clock', 'fire-'],
+        hallNightClock: ['clock', 'storm', 'roof-'],
+        hearthClock: ['fire', 'clock-'],
         roomNight: ['room-', 'storm', 'creak', 'roof-'],
         attic: ['wind-', 'gale-', 'creak', 'roof'],
         passage: ['hollow', 'drip'],
@@ -12264,8 +12269,16 @@ const Audio_ = (() => {
         corridorNight: ['room-', 'storm', 'floor', 'roof-']
       };
       const layers = NV_AMB_LAYERS[kind] || [];
+      let gc = null;
+      const clockGain = () => {
+        if (!gc) {
+          gc = new Tone.Gain(0).connect(nvBusOf('clock') || seBus);
+          nodes.push(gc);
+        }
+        return gc;
+      };
       const layerOut = name => {
-        const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(g);
+        const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(name.replace(/-$/, '') === 'clock' ? clockGain() : g);
         nodes.push(lg);
         return lg;
       };
@@ -12531,8 +12544,23 @@ const Audio_ = (() => {
           }).connect(out);
           nodes.push(m, k);
           let high = true;
+          const rawOut = () => {
+            try {
+              return {
+                ctx: Tone.getContext().rawContext,
+                node: out.input
+              };
+            } catch (e) {
+              return null;
+            }
+          };
           const tick = () => {
             if (nvAmb !== me || !enabled) return;
+            const r = typeof xmasNovelClockPlay === 'function' ? rawOut() : null;
+            if (r && r.node && xmasNovelClockPlay(r.ctx, r.node, !high, 0.8)) {
+              high = !high;
+              return;
+            }
             try {
               m.frequency.value = high ? 640 : 470;
               m.triggerAttackRelease('64n');
@@ -12543,21 +12571,30 @@ const Audio_ = (() => {
           timers.push(setInterval(tick, 1000));
         }
       });
-      try {
-        g.gain.rampTo(1, 1.5);
-      } catch (e) {
-        g.gain.value = 1;
-      }
+      [g, gc].forEach(x => {
+        if (x) {
+          try {
+            x.gain.rampTo(1, 1.5);
+          } catch (e) {
+            x.gain.value = 1;
+          }
+        }
+      });
+      me.clockOnClockBus = !!gc;
       me.stop = () => {
         timers.forEach(id => {
           clearTimeout(id);
           clearInterval(id);
         });
-        try {
-          g.gain.rampTo(0, 1.2);
-        } catch (e) {
-          g.gain.value = 0;
-        }
+        [g, gc].forEach(x => {
+          if (x) {
+            try {
+              x.gain.rampTo(0, 1.2);
+            } catch (e) {
+              x.gain.value = 0;
+            }
+          }
+        });
         setTimeout(() => {
           nodes.forEach(x => {
             try {
@@ -12674,7 +12711,11 @@ const Audio_ = (() => {
       bgm: bgmVolumePct,
       se: seVolumePct
     },
-    enabled
+    enabled,
+    ambient: {
+      kind: nvAmb.kind,
+      clockOnClockBus: !!nvAmb.clockOnClockBus
+    }
   });
   return {
     nvAmbient,
@@ -170373,6 +170414,8 @@ const xmasNovelLibKeep = h => {
     xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h];
   }
 };
+const XMAS_NOVEL_LIB_CLOCK_IDS = Object.freeze(['pendulum', 'clockHeavy']);
+const xmasNovelLibBusOf = id => XMAS_NOVEL_LIB_CLOCK_IDS.includes(id) ? 'clock' : 'se';
 const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
@@ -170395,7 +170438,7 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
         ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}),
         ...(more && typeof more === 'object' ? more : {})
       };
-      Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then(o => {
+      Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then(o => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
         if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) {
@@ -170417,19 +170460,75 @@ const xmasNovelPageSe = () => {
   xmasNovelLibPlay('L.pageTurn', 0, 0.35);
 };
 const XMAS_NOVEL_CLOCK_EVERY = 1000;
+const XMAS_NOVEL_CLOCK_FILES = Object.freeze({
+  tick: 'F.clock-tick',
+  tock: 'F.clock-tock'
+});
+const xmasNovelClockBufs = new WeakMap();
+const xmasNovelClockLoad = ctx => {
+  let c = xmasNovelClockBufs.get(ctx);
+  if (c) return c;
+  c = {};
+  xmasNovelClockBufs.set(ctx, c);
+  Object.keys(XMAS_NOVEL_CLOCK_FILES).forEach(k => {
+    const url = xmasNovelLibFile(XMAS_NOVEL_CLOCK_FILES[k].slice(2));
+    fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))).then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then(buf => {
+      c[k] = buf;
+    }).catch(() => {});
+  });
+  return c;
+};
+let xmasNovelClockN = 0;
+const xmasNovelClockPlay = (ctx, out, tock, vol) => {
+  try {
+    if (!ctx || !out) return false;
+    const bufs = xmasNovelClockLoad(ctx);
+    xmasNovelClockN += 1;
+    const t = ctx.currentTime + 0.01 + Math.random() * 0.045;
+    const v = (Number.isFinite(vol) ? vol : 1) * (0.88 + Math.random() * 0.12);
+    const buf = bufs[tock ? 'tock' : 'tick'];
+    if (buf) {
+      const src = ctx.createBufferSource(),
+        g = ctx.createGain();
+      src.buffer = buf;
+      src.playbackRate.value = 0.97 + Math.random() * 0.05;
+      g.gain.value = v;
+      src.connect(g).connect(out);
+      src.start(t);
+    }
+    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      const g2 = ctx.createGain();
+      g2.gain.value = buf ? 0.32 * v : v;
+      g2.connect(out);
+      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, {
+        count: 1,
+        tock: !!tock
+      });
+      if (buf && xmasNovelClockN % 9 === 0) {
+        const g3 = ctx.createGain();
+        g3.gain.value = 0.18 * v;
+        g3.connect(out);
+        window.MH_SE_SYNTH.play('clockWind', ctx, g3, {
+          count: 2,
+          every: 0.09
+        });
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
 const xmasNovelClockTick = tock => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
-    if (typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+    if (typeof Audio_.nvSynthOut === 'function') {
       Promise.resolve(Audio_.nvSynthOut('clock')).then(o => {
-        if (o && o.ctx && o.out) window.MH_SE_SYNTH.play('clockHeavy', o.ctx, o.out, {
-          count: 1,
-          tock: !!tock
-        });
+        if (o && o.ctx && o.out) xmasNovelClockPlay(o.ctx, o.out, !!tock, 1);
       }).catch(() => {});
       return;
     }
-    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick || (Audio_.fgSe || Audio_.se || {}).nvTick;
+    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick;
     if (typeof fn === 'function') fn(!tock);
   } catch (e) {}
 };
@@ -173285,11 +173384,36 @@ const xmasNovelAmbientOf = (scene, bgName) => {
   if (/廊下|階段/.test(bg)) return night ? 'corridorNight' : 'corridor';
   return night ? 'roomNight' : 'room';
 };
+const XMAS_NOVEL_CLOCK_SPAN = 5;
+const XMAS_NOVEL_CLOCK_SE = /^(bell|tick)$|winding|clock|pendulum/;
+const XMAS_NOVEL_CLOCK_TEXT = /柱時計|振り子|ねじを巻|時を打/;
+const xmasNovelClockRowsCache = new WeakMap();
+const xmasNovelClockRows = scene => {
+  let set = xmasNovelClockRowsCache.get(scene);
+  if (set) return set;
+  set = new Set();
+  (scene.rows || []).forEach((r, i) => {
+    if (!r) return;
+    if (typeof r.se === 'string' && XMAS_NOVEL_CLOCK_SE.test(r.se) || XMAS_NOVEL_CLOCK_TEXT.test(String(r.x || ''))) for (let k = i; k <= i + XMAS_NOVEL_CLOCK_SPAN; k += 1) set.add(k);
+  });
+  xmasNovelClockRowsCache.set(scene, set);
+  return set;
+};
+const xmasNovelClockAt = (scene, idx, bgName) => {
+  if (!scene || scene.outside) return false;
+  if (/柱時計/.test(String(bgName || scene.bg || ''))) return true;
+  return xmasNovelClockRows(scene).has(Number.isFinite(idx) ? idx : 0);
+};
+const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({
+  hall: 'hallClock',
+  hallNight: 'hallNightClock',
+  hearth: 'hearthClock'
+});
 const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({
   clock: 'none',
-  hall: 'fire',
-  hallNight: 'stormIn',
-  hearth: 'fire'
+  hallClock: 'hall',
+  hallNightClock: 'hallNight',
+  hearthClock: 'hearth'
 });
 const xmasNovelSetAmbient = kind => {
   try {
@@ -174301,14 +174425,14 @@ const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([{
   k: 'amb',
   label: '環境音',
   icon: '🌬️',
-  note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音',
+  note: '風・吹雪・暖炉・きしみなど、ずっと鳴る音',
   gradient: 'from-emerald-500 to-teal-500',
   ring: 'border-emerald-400'
 }, {
   k: 'clock',
   label: '時計',
   icon: '🕰️',
-  note: '時計の音(選ぶのを待つ間のチクタク)',
+  note: '柱時計のチクタク(表紙・館の中・選ぶのを待つ間)',
   gradient: 'from-amber-500 to-orange-500',
   ring: 'border-amber-400'
 }]);
@@ -174676,8 +174800,10 @@ const XmasNovelScreen = ({
   const card = cards[0] || null;
   const setCard = c => setCards(list => c ? [...list, c] : []);
   const [sheet, setSheet] = useState(null);
+  const clockHereRef = useRef(false);
   useEffect(() => {
     if (!sheet || typeof sheet !== 'object' || !sheet.q) return undefined;
+    if (!clockHereRef.current) return undefined;
     let high = true;
     const tick = () => {
       xmasNovelClockTick(!high);
@@ -174898,17 +175024,20 @@ const XmasNovelScreen = ({
   const ambSceneId = st && st.scene ? st.scene.id : '';
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
+  const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
+  clockHereRef.current = ambClock;
   const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip);
   const ambHushWas = useRef(false);
   useEffect(() => {
-    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
+    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'stormIn' : 'none';
+    if (mode === 'read' && ambClock && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_WITH_CLOCK[kind];
     if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
     if (ambHush && mode === 'read') kind = 'none';
     const back = ambHushWas.current && !ambHush;
     ambHushWas.current = ambHush;
     const id = setTimeout(() => xmasNovelSetAmbient(kind), ambHush ? 0 : back ? 1600 : 350);
     return () => clearTimeout(id);
-  }, [mode, ambSceneId, ambBg, ambWait, ambHush]);
+  }, [mode, ambSceneId, ambBg, ambWait, ambHush, ambClock]);
   useEffect(() => () => {
     xmasNovelSeQuiet = false;
     xmasNovelSetAmbient('none');

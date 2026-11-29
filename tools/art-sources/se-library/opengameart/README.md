@@ -11,6 +11,7 @@
 | `75-cc0-breaking-falling-hit-sfx/` | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | rubberduck | CC0 | `sfx_breaking_and_falling.zip` | `bfh1_wood_hit_01/02/03.ogg`(木を叩く)・`bfh1_hit_02.ogg`・`bfh1_hit_07.ogg`(低く重い打撃) |
 | `door-open-door-close/` | https://opengameart.org/content/door-open-door-close | qubodup | CC0 | `door.7z` | `door-01.flac`・`door-04.flac`(扉が閉まる) |
 | `creaky-door-hinge-spooky/` | https://opengameart.org/content/creaky-door-hinge-spooky | wforster1gmailcom | CC0 | `creaky_door_hinge.wav` | そのまま |
+| `ticking-clock/` | https://opengameart.org/content/ticking-clock | bart | CC0 | `ticking_clock.wav` | そのまま(1秒おきの時計の音 8 秒。振り子の「コッ」「タッ」を 5.14 秒と 0.13 秒から切り出して使う) |
 | `glass-break/` | https://opengameart.org/content/glass-break | tinyworlds | CC0 | `glass_breaking.wav` | そのまま |
 
 ## 使わなかった物(許諾が合わない・ほかに良い物がある)
