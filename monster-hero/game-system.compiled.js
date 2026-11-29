@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a24fb35d55e75275
+// source-sha256: a6ef42a514c5fa15
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -115916,7 +115916,7 @@ const XmasStoryTab = ({
   }, React.createElement("div", {
     className: "mh-xmas-case-tab mh-xmas-mincho",
     "aria-hidden": "true"
-  }, "事件記録\u3000No.13"), React.createElement("button", {
+  }, "このイベントの物語"), React.createElement("button", {
     type: "button",
     "data-xmas-novel-open": true,
     disabled: !novelOpen,
@@ -115939,9 +115939,6 @@ const XmasStoryTab = ({
   }), React.createElement("span", {
     className: "mh-xmas-case-file block"
   }, React.createElement("span", {
-    className: "mh-xmas-case-seal mh-xmas-mincho",
-    "aria-hidden": "true"
-  }, "記録"), React.createElement("span", {
     className: "mh-xmas-case-series mh-xmas-mincho block text-[22px] font-black leading-tight"
   }, typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.series : '事件簿'), React.createElement("span", {
     className: "mh-xmas-mincho mt-0.5 block text-[13px] font-bold text-[#a59c87]"
@@ -115950,7 +115947,7 @@ const XmasStoryTab = ({
     "aria-hidden": "true"
   }), React.createElement("span", {
     className: "mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]"
-  }, novelEnded ? '遊べる期間は終わりました(記録は残っています)' : typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.sub : ''), React.createElement("span", {
+  }, novelEnded ? '遊べる期間は終わりました(記録は残っています)' : '推理のノベルゲーム。選んだ道で結末が変わります'), React.createElement("span", {
     className: "mt-2.5 flex justify-end"
   }, React.createElement("span", {
     className: "mh-xmas-case-go mh-xmas-mincho text-[14px]"
