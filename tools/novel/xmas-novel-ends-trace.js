@@ -136,7 +136,8 @@ const ROUTES = [
   { name: '主役の探偵 えるびん、第7章でイチーカを指す', want: 'END-DE2', from: 'ADE1', picks: { A1: 'go:C1-JE1', A1j: 'opt:0', ADE1: 'go:DE-7-X' }, only: 'atsu', short: true },
   { name: '主役の探偵 えるびん、はしごを自分で上る', want: 'END-DE3', from: 'ADE2', picks: { A1: 'go:C1-JE1', A1j: 'opt:1', Q7a: 'kyuko', ADE2: 'go:DE-8-X' }, only: 'sorashido', short: true },
   // 途中で主役が変わる分かれ道 えるびんの分(M2 見回り・M4 ベッドの横・M5 手が挙がる)と、その失敗
-  { name: 'M2 見回りでえるびんと組み、えるびんが真相へ', want: 'END-DE1', from: 'ADX20', picks: { ADX20: 'go:DE-3-M2', Q7a: 'kyuko' }, short: true },
+  { name: 'M2 見回りでえるびんと組み、えるびんが真相へ', want: 'END-DE1', from: 'ADX20', picks: { ADX20: 'go:DE-3-M2', ADE6: 'opt:0', Q7a: 'kyuko' }, short: true },
+  { name: 'M2 えるびんとドラが二手に分かれる', want: 'END-X16', from: 'ADE6', picks: { ADX20: 'go:DE-3-M2', ADE6: 'go:DE-3-X' }, short: true },
   { name: 'M4 えるびんの話を聞き、えるびんが真相へ', want: 'END-DE1', from: 'ADX40', picks: { ADX40: 'go:DE-6-M4', ADE4: 'opt:0', Q7a: 'kyuko' }, seen: ['END-G'], short: true },
   { name: 'M4 えるびんの代わりに一人で鏡の廊下へ', want: 'END-X18', from: 'ADE4', picks: { ADX40: 'go:DE-6-M4', ADE4: 'go:DE-6-X18' }, seen: ['END-G'], short: true },
   { name: 'M4 は真グッドの前は出ない', want: 'END-G', from: 'Q7a', picks: { Q7a: 'kyuko' }, short: true, noQ: 'ADX40' },

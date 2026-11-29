@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 52b21407ee55a462
+// source-sha256: 1e8e0ed2a6f462de
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -136469,6 +136469,21 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "窓に映るホールに、動く物は何もない。柱時計の針だけが、進んでいく",
       "k": "DE-3-M2:DE-3-M2-6"
     }, {
+      "t": "q",
+      "id": "ADE6",
+      "kind": "action",
+      "x": "ホールの奥で、廊下が2つに分かれている——",
+      "replies": {},
+      "label": "行動の選択",
+      "options": [{
+        "to": "DE-3-M2-7",
+        "x": "2人で、同じ廊下を回る"
+      }, {
+        "to": "DE-3-X",
+        "x": "二手に分かれて、早く回る"
+      }],
+      "k": "DE-3-M2:ADE6"
+    }, {
       "id": "DE-3-M2-7",
       "t": "line",
       "w": "erubin",
@@ -136498,6 +136513,53 @@ const XMAS_NOVEL_SCRIPT = {
         "v": 3
       }],
       "k": "DE-3-M2:DE-3-M2-9"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "DE-3-X",
+    "chapter": "C3",
+    "title": "曲がり角",
+    "cond": null,
+    "bgm": "melo_dullahan_steel_ghost",
+    "bg": "夜のホール",
+    "next": "END-X16",
+    "rows": [{
+      "id": "DE-3-X-1",
+      "t": "line",
+      "w": "erubin",
+      "x": "じゃあ、俺は奥の廊下。ドラちゃんは、台所のほう。……すぐ戻るね",
+      "e": "normal",
+      "k": "DE-3-X:DE-3-X-1"
+    }, {
+      "id": "DE-3-X-2",
+      "t": "band",
+      "x": "えるびんのランタンが、廊下の曲がり角に消えていく",
+      "k": "DE-3-X:DE-3-X-2"
+    }, {
+      "id": "DE-3-X-3",
+      "t": "band",
+      "x": "カチ、カチ(柱時計の音)",
+      "fx": ["se"],
+      "se": "tick",
+      "seN": 2,
+      "k": "DE-3-X:DE-3-X-3"
+    }, {
+      "id": "DE-3-X-4",
+      "t": "line",
+      "w": "dra",
+      "x": "……ビンビン？ 遅いぞ……",
+      "e": "troubled",
+      "k": "DE-3-X:DE-3-X-4"
+    }, {
+      "id": "DE-3-X-5",
+      "t": "band",
+      "x": "曲がり角の向こうから、灯りが1つ、ゆっくり戻ってくる。床の上を、すべるように",
+      "k": "DE-3-X:DE-3-X-5"
+    }, {
+      "id": "DE-3-X-6",
+      "t": "band",
+      "x": "廊下の真ん中に、ランタンだけが置かれていた。持っていた手は、どこにも無い",
+      "k": "DE-3-X:DE-3-X-6"
     }],
     "jumpOnly": true
   }, {
