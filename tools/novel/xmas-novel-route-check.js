@@ -3,7 +3,7 @@
 //   ① 通しで遊んだ時に問いの行で残す状態と、地図より前の保存(章の頭 snaps・読んだ印 read)から機械で作る状態が、中身まで同じ
 //   ② 機械で作るのは1回だけ(seeded の印があれば何もしない)
 //   ③ 正規化: 壊れた値・台本に無い場面・問いの行でなくなった物・形の違うキーを捨てる。back も cur と同じ正規化
-//   ④ 大きさ: 両方の派で全部通っても 20万字以下(r1126-108 で 6万字から9万字、r1126-115 追記20 で20万字へ上げた)
+//   ④ 大きさ: 両方の派で全部通っても、端末に書く形(v2)で 20万字以下(r1126-108 で 6万字から9万字、r1126-115 追記20 で20万字へ上げた)
 //   ⑤ mh_xmas_novel_v1 の正規化(xmasNovelNormalize)は route のキーを持たない(今の保存の形を変えていない)
 //   ⑥ 軽くした形 v2: 古い形 v1 と同じ所・同じ手がかり帳へ戻れる / 書き直しても変わらない / 大きさ / 壊れた番号を捨てる / 古い版のゲームが v2 を読んでも場所には戻れる
 // 使い方: node tools/novel/xmas-novel-route-check.js
@@ -68,10 +68,11 @@ let total = 0;
 {
   const a = play(0, true, null).route; const b = play(1, true, null).route; const c = play(0, false, null).route; const d = play(1, false, null).route;
   const all = { v: 1, at: { ...a.at, ...b.at, ...c.at, ...d.at }, back: null, seeded: 1 };
-  const n = JSON.stringify(E.xmasNovelRouteNormalize(all, S)).length;
+  // 測るのは端末に実際に書く形(軽くした形 v2)。古い形 v1 を読めることは ⑥ で別に確かめる(2026-11-29 窓口の判断)
+  const n = JSON.stringify(E.xmasNovelRoutePack(E.xmasNovelRouteNormalize(all, S))).length;
   // 上限は r1126-108(分かれ道を弾ごとに足す)で 6万字 → 9万字。端末の保存(数MB)に対して十分小さい
   // 2026-11-29 r1126-115 追記20(本編に強制バッド6つの選択を足して 11万字)で 9万字 → 20万字(窓口の判断。保存の形は変えない・端末の保存枠 5MB に対して十分小さい。1か所ごとを軽くする直しは開発部の別の仕事)
-  check('④ 両方の派で全部通っても 20万字以下', n <= 200000, `${Object.keys(all.at).length}か所 ${n}字`);
+  check('④ 両方の派で全部通っても 20万字以下(書く形 v2 で測る)', n <= 200000, `${Object.keys(all.at).length}か所 ${n}字`);
 }
 // ⑥ 軽くした形 v2(書くのは v2・読むのは v1 と v2)
 {
