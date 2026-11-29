@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6293b6f1c9e5c2b5
+// source-sha256: 0f0dbd65adee1548
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -115855,12 +115855,14 @@ const xmasStoryNovelRecord = save => {
   const ends = sv.endAt && typeof sv.endAt === 'object' ? Object.values(sv.endAt).filter(t => typeof t === 'string' && Number.isFinite(Date.parse(t))) : [];
   const lastEndAt = ends.length ? ends.reduce((a, b) => Date.parse(b) > Date.parse(a) ? b : a) : '';
   const ribbons = typeof xmasNovelBookmarks === 'function' ? xmasNovelBookmarks(sv.endings).map(id => typeof xmasNovelBookmarkOf === 'function' ? xmasNovelBookmarkOf(id) : null).filter(Boolean) : [];
+  const trueEnd = Array.isArray(sv.endings) && sv.endings.includes('END-G');
   return {
-    started: read.length > 0 || !!cur,
+    started: read.length > 0 || !!cur || ends.length > 0,
     pips,
     last,
     lastEndAt,
-    ribbons
+    ribbons,
+    trueEnd
   };
 };
 const XmasStoryRecord = ({
@@ -115893,8 +115895,10 @@ const XmasStoryRecord = ({
   }, jaWrap(r.last.chapter || '事件簿の外側'), r.last.place ? React.createElement("span", {
     className: "ml-1.5 text-[11px] font-bold text-[#a59c87]"
   }, r.last.place) : null) : React.createElement("div", {
-    className: "mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]"
-  }, "続きの頁はありません(結末まで読みました)"), r.lastEndAt && typeof xmasNovelDateText === 'function' ? React.createElement("div", {
+    "data-xmas-story-record-ended": true,
+    className: "mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]",
+    style: JA_LABEL_STYLE
+  }, jaWrap(r.trueEnd ? '続きの頁はありません(結末まで読みました)' : '結末のひとつに辿り着きました。事件簿から、別の頁を開き直せます')), r.lastEndAt && typeof xmasNovelDateText === 'function' ? React.createElement("div", {
     className: "mt-0.5 text-[11px] font-bold text-[#b9af9b]"
   }, "最後に結末を見た日 ", xmasNovelDateText(r.lastEndAt)) : null), React.createElement("div", {
     "data-xmas-story-record-chapters": true
@@ -115940,11 +115944,24 @@ const XmasStoryTab = ({
     xmasStoryLoad().then(p => {
       if (alive) setProgress(p);
     });
-    if (typeof xmasNovelLoad === 'function') xmasNovelLoad().then(sv => {
-      if (alive) setNovelSave(sv);
-    }).catch(() => {});
+    const loadNovel = () => {
+      if (typeof xmasNovelLoad === 'function') xmasNovelLoad().then(sv => {
+        if (alive) setNovelSave(sv);
+      }).catch(() => {});
+    };
+    loadNovel();
+    const timers = [];
+    const onPresence = () => {
+      if (typeof xmasNovelPresence !== 'undefined' && xmasNovelPresence.open) return;
+      loadNovel();
+      timers.push(setTimeout(loadNovel, 600));
+    };
+    const evName = typeof XMAS_NOVEL_PRESENCE_EVENT !== 'undefined' ? XMAS_NOVEL_PRESENCE_EVENT : '';
+    if (evName && typeof window !== 'undefined') window.addEventListener(evName, onPresence);
     return () => {
       alive = false;
+      timers.forEach(t => clearTimeout(t));
+      if (evName && typeof window !== 'undefined') window.removeEventListener(evName, onPresence);
     };
   }, [version]);
   if (!progress) return React.createElement("div", {
