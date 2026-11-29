@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ccd76bfa0f424822
+// source-sha256: eb71d65e4b7badd5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -118477,7 +118477,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "1件だけのセーブデータ",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "monhero_plaza_evening(ゲーム機をかこむ助手たち",
+    "bg": "monhero_plaza_evening(ゲーム機をかこむ助手たち)",
     "next": "C0-1",
     "rows": [{
       "id": "0-13",
@@ -118596,7 +118596,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "雪の招待状",
     "cond": null,
     "bgm": "kaze_ga_soyogu",
-    "bg": "monhero_plaza(画面のわくの中",
+    "bg": "monhero_plaza(画面のわくの中)",
     "next": "C0-2",
     "rows": [{
       "id": "0-26",
@@ -118658,7 +118658,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "出発の朝",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "monhero_town(画面のわくの中",
+    "bg": "monhero_town(画面のわくの中)",
     "next": "OUT-1",
     "rows": [{
       "id": "0-34",
@@ -118758,7 +118758,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "画面の前で",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ゲーム機をかこむ助手たち(夜",
+    "bg": "ゲーム機をかこむ助手たち(夜)",
     "next": "C1-1",
     "rows": [{
       "id": "OUT-1-1",
@@ -119537,7 +119537,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "幕間 眠る客",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "黒羽の部屋(夜",
+    "bg": "黒羽の部屋(夜)",
     "next": "C2-1",
     "rows": [{
       "id": "1-M-1",
@@ -120160,7 +120160,7 @@ const XMAS_NOVEL_SCRIPT = {
       }]
     },
     "bgm": "melo_dullahan_clockwork",
-    "bg": "黒羽の部屋(夜",
+    "bg": "黒羽の部屋(夜)",
     "next": "C2-2",
     "rows": [{
       "id": "2-M-1",
@@ -120658,7 +120658,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "どこへ",
     "cond": null,
     "bgm": "melo_dullahan_clockwork_alt",
-    "bg": "ペンションのホール(ろうそく",
+    "bg": "ペンションのホール(ろうそく)",
     "next": "C2-5",
     "rows": [{
       "id": "2-4-1",
@@ -120831,7 +120831,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "吹雪の向こう",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "C3-1",
     "rows": [{
       "id": "2-5-1",
@@ -121827,7 +121827,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "幕間 古い鍵",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "C4-1",
     "rows": [{
       "id": "3-M-1",
@@ -122560,6 +122560,63 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "normal",
       "k": "C4-5:4-5-4"
     }, {
+      "id": "4-5-4b",
+      "t": "band",
+      "x": "暖炉の前に、毛布がいくつも並ぶ。部屋で寝ると決めたはずなのに、結局、誰もホールから離れられなかった",
+      "k": "C4-5:4-5-4b"
+    }, {
+      "id": "4-5-4c",
+      "t": "line",
+      "w": "shirase",
+      "x": "……ごめんなさい。少しだけ、1人にしてください。部屋の鍵は、かけますから",
+      "k": "C4-5:4-5-4c"
+    }, {
+      "id": "4-5-4d",
+      "t": "line",
+      "w": "erubin",
+      "x": "白瀬さん……。何かあったら、すぐ呼んでね。俺、ここで起きてるから",
+      "e": "troubled",
+      "k": "C4-5:4-5-4d"
+    }, {
+      "id": "4-5-4e",
+      "t": "band",
+      "x": "白瀬の足音が、階段を上がっていく。扉の閉まる音。鍵の回る音。……それきり、2階は静かになった",
+      "wait": 1000,
+      "k": "C4-5:4-5-4e"
+    }, {
+      "id": "4-5-4f",
+      "t": "line",
+      "w": "kiki",
+      "x": "(ノートに書く)白瀬さん、お部屋へ。……書いておかないと、こわいでつ",
+      "e": "troubled",
+      "k": "C4-5:4-5-4f"
+    }, {
+      "id": "4-5-4g",
+      "t": "line",
+      "w": "momosuke",
+      "x": "(毛布にくるまったまま、みんなの顔を、1人ずつ見ていく)……ねえ。この中に、ほんとに、いるの？",
+      "e": "troubled",
+      "k": "C4-5:4-5-4g"
+    }, {
+      "id": "4-5-4h",
+      "t": "band",
+      "x": "誰も、答えなかった。暖炉の薪がはぜるたびに、何人かの肩が、びくりと跳ねた",
+      "k": "C4-5:4-5-4h"
+    }, {
+      "id": "4-5-4i",
+      "t": "line",
+      "w": "myua",
+      "x": "(編みかけのマフラーを握ったまま)……あつくん。寝ちゃだめだよ。……あたしも、寝ないから",
+      "e": "troubled",
+      "k": "C4-5:4-5-4i"
+    }, {
+      "id": "4-5-4j",
+      "t": "line",
+      "w": "atsu",
+      "x": "……うん。朝まで、起きてる……！",
+      "e": "troubled",
+      "k": "C4-5:4-5-4j"
+    }, {
       "id": "4-5-5",
       "t": "band",
       "x": "同じ頃。暗い屋根裏",
@@ -122643,7 +122700,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "幕間 書きかけの手紙",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "白瀬の部屋(ろうそく",
+    "bg": "白瀬の部屋(ろうそく)",
     "next": "C5-1",
     "rows": [{
       "id": "4-M-1",
@@ -122931,6 +122988,35 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "鏡の廊下の奥の1枚だけ、ふちにほこりがない",
       "k": "C5-2:5-2-9c"
     }, {
+      "id": "5-2-10",
+      "t": "band",
+      "x": "廊下を引きあげるとき。奥の鏡に、白いケープが映った。廊下の端に、白瀬が立っていた",
+      "k": "C5-2:5-2-10"
+    }, {
+      "id": "5-2-11",
+      "t": "line",
+      "w": "shirase",
+      "x": "……夜に。ホールで、お待ちしています",
+      "k": "C5-2:5-2-11"
+    }, {
+      "id": "5-2-12",
+      "t": "line",
+      "w": "erubin",
+      "x": "白瀬さん、1人で大丈夫？ ……一緒に、下まで行こうか",
+      "e": "normal",
+      "k": "C5-2:5-2-12"
+    }, {
+      "id": "5-2-13",
+      "t": "line",
+      "w": "shirase",
+      "x": "ありがとう。……でも、少しだけ、1人で言葉を探したいんです。ちゃんと、伝えられるように",
+      "k": "C5-2:5-2-13"
+    }, {
+      "id": "5-2-14",
+      "t": "band",
+      "x": "白いケープが、廊下の角に消えていく。並んだ鏡の中の白瀬だけが、いつまでも、こちらを見ているように見えた",
+      "k": "C5-2:5-2-14"
+    }, {
       "t": "q",
       "id": "A5i",
       "kind": "action",
@@ -122965,9 +123051,54 @@ const XMAS_NOVEL_SCRIPT = {
     "bg": "夜のホール",
     "next": "C5-4",
     "rows": [{
+      "id": "5-3-0a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "夜。ホールの暖炉の前に、椅子がひとつ多く並べてある。白瀬のために、もちまるが置いた椅子",
+      "k": "C5-3:5-3-0a"
+    }, {
+      "id": "5-3-0b",
+      "t": "band",
+      "x": "柱時計が、カチ、カチ、と時を刻む。約束の時刻は、もう、過ぎていた",
+      "se": "tick",
+      "seN": 2,
+      "k": "C5-3:5-3-0b"
+    }, {
+      "id": "5-3-0c",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "お茶、冷めちゃったっちー。……温め直してくるっちー",
+      "k": "C5-3:5-3-0c"
+    }, {
+      "id": "5-3-0d",
+      "t": "line",
+      "w": "erubin",
+      "x": "……俺、呼んでこようか",
+      "e": "troubled",
+      "k": "C5-3:5-3-0d"
+    }, {
+      "id": "5-3-0e",
+      "t": "line",
+      "w": "ichika",
+      "x": "いいえ、わたしが。……お部屋を、見てまいります",
+      "k": "C5-3:5-3-0e"
+    }, {
+      "id": "5-3-0f",
+      "t": "band",
+      "x": "イチーカの足音が、階段を上がっていく。……しばらくして、その足音が、急に速くなった",
+      "k": "C5-3:5-3-0f"
+    }, {
       "id": "5-3-1",
       "t": "band",
-      "x": "夜。ホールにみんなが集まる。白瀬の席だけが、空いている",
+      "x": "空いたままの椅子を、誰も、見ないようにしていた",
       "k": "C5-3:5-3-1"
     }, {
       "id": "5-3-2",
@@ -123276,6 +123407,30 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "けれど、奥の1枚は、押しても、叩いても、びくともしない。開け方が分からないまま、みんなで夜通し、鏡の前を調べ続けた",
       "k": "C5-4:5-4-1"
     }, {
+      "id": "5-4-1b",
+      "t": "band",
+      "x": "ろうそくの火に、並んだ鏡が揺れる。何十もの青白い顔が、鏡の中から、こちらを見返していた",
+      "k": "C5-4:5-4-1b"
+    }, {
+      "id": "5-4-1c",
+      "t": "line",
+      "w": "momosuke",
+      "x": "……鏡、こわい。……鏡の中の、ももの後ろに、誰か立ってる気がする……",
+      "e": "crying",
+      "k": "C5-4:5-4-1c"
+    }, {
+      "id": "5-4-1d",
+      "t": "line",
+      "w": "kiki",
+      "x": "(奥の鏡を、両手で叩き続ける)白瀬さん……！ 聞こえまつか……！ 白瀬さん……！",
+      "e": "crying",
+      "k": "C5-4:5-4-1d"
+    }, {
+      "id": "5-4-1e",
+      "t": "band",
+      "x": "返事は無い。ききの声だけが、鏡から鏡へ、何度も跳ね返っていった",
+      "k": "C5-4:5-4-1e"
+    }, {
       "id": "5-4-2",
       "t": "band",
       "x": "朝。雪の光が差しこむと、奥の鏡の下の隙間に、赤い手袋の指先が挟まっているのが見えた",
@@ -123300,6 +123455,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["se"],
       "se": "tap",
       "k": "C5-4:5-4-4"
+    }, {
+      "id": "5-4-4b",
+      "t": "band",
+      "x": "ろうそくを差し入れる。火が、横に倒れるほど細くなる。……白い物が、すぐそこに見えた",
+      "k": "C5-4:5-4-4b"
     }, {
       "id": "5-4-5",
       "t": "band",
@@ -123354,9 +123514,55 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "crying",
       "k": "C5-4:5-4-10"
     }, {
-      "id": "5-4-11",
+      "id": "5-4-10b",
       "t": "band",
       "x": "鏡は、内側の音を、1つも通さなかった",
+      "k": "C5-4:5-4-10b"
+    }, {
+      "id": "5-4-10c",
+      "t": "line",
+      "w": "myua",
+      "x": "(あつの袖をつかんで、震えている)……やだ……やだよ……。昨日、ふつうに、しゃべってたのに……",
+      "e": "crying",
+      "k": "C5-4:5-4-10c"
+    }, {
+      "id": "5-4-10d",
+      "t": "line",
+      "w": "momosuke",
+      "x": "(その場にしゃがみこみ、耳をふさぐ)",
+      "e": "crying",
+      "k": "C5-4:5-4-10d"
+    }, {
+      "id": "5-4-10e",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "ぼく、毎朝、この廊下を通ってたのに……。鏡の、すぐ向こうに、白瀬さまが……っちー……",
+      "k": "C5-4:5-4-10e"
+    }, {
+      "id": "5-4-10f",
+      "t": "line",
+      "w": "dra",
+      "x": "(通り道の暗がりを、じっと見つめたまま、大きな拳を握りしめている)",
+      "e": "troubled",
+      "k": "C5-4:5-4-10f"
+    }, {
+      "id": "5-4-10g",
+      "t": "line",
+      "w": "atsu",
+      "x": "……また、間に合わなかった……！ また……！",
+      "e": "angry",
+      "k": "C5-4:5-4-10g"
+    }, {
+      "id": "5-4-10h",
+      "t": "line",
+      "w": "kyuko",
+      "x": "(鏡の扉の外で、立ちつくしている)……ここ、こんなに、寒いんだ……",
+      "e": "troubled",
+      "k": "C5-4:5-4-10h"
+    }, {
+      "id": "5-4-11",
+      "t": "band",
+      "x": "誰も、すぐには、白瀬を通り道から出してあげられなかった。氷のような空気だけが、鏡の扉から流れ続けた",
       "k": "C5-4:5-4-11"
     }, {
       "id": "5-4-11b",
@@ -123389,6 +123595,18 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……1人で、ずっと持ってたんだね……",
       "e": "crying",
       "k": "C5-4:5-4-14"
+    }, {
+      "id": "5-4-14b",
+      "t": "band",
+      "x": "えるびんが、自分のマフラーを外して、白瀬の肩に、そっとかけた",
+      "k": "C5-4:5-4-14b"
+    }, {
+      "id": "5-4-14c",
+      "t": "line",
+      "w": "erubin",
+      "x": "……ごめんね。もっと早く、見つけてあげられなくて。……もう、1人で持たなくていいからね",
+      "e": "crying",
+      "k": "C5-4:5-4-14c"
     }, {
       "id": "5-4-15",
       "t": "band",
@@ -123583,6 +123801,59 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "(写真を見つめて)……この影。誰なんだろう",
       "e": "troubled",
       "k": "C5-5:5-5-4"
+    }, {
+      "id": "5-5-4b",
+      "t": "band",
+      "x": "白瀬の部屋の机の上で、ろうそくが、根もとまで燃えつきていた。最後まで、誰かを待っていたように",
+      "k": "C5-5:5-5-4b"
+    }, {
+      "id": "5-5-4c",
+      "t": "line",
+      "w": "kiki",
+      "x": "『夜になったら、ちゃんと話します』って……。私、『待ってまつ』って、言ったのに……",
+      "e": "crying",
+      "k": "C5-5:5-5-4c"
+    }, {
+      "id": "5-5-4d",
+      "t": "line",
+      "w": "myua",
+      "x": "……ドラケン。なんか知ってるなら、言ってよ。……ずっと、何か言いかけて、やめてるぢゃん……！",
+      "f": "close",
+      "e": "angry",
+      "k": "C5-5:5-5-4d"
+    }, {
+      "id": "5-5-4e",
+      "t": "line",
+      "w": "dra",
+      "x": "……おでは……。……ごめん",
+      "e": "troubled",
+      "k": "C5-5:5-5-4e"
+    }, {
+      "id": "5-5-4f",
+      "t": "line",
+      "w": "atsu",
+      "x": "みゅあ。……今は、やめよう。ドラちゃんを責めても、白瀬さんは戻らない……",
+      "e": "troubled",
+      "k": "C5-5:5-5-4f"
+    }, {
+      "id": "5-5-4g",
+      "t": "band",
+      "x": "ドラは、何も言わずに、その場を離れていった。みゅあは、自分の口を押さえて、その背中を見送るしかなかった",
+      "k": "C5-5:5-5-4g"
+    }, {
+      "id": "5-5-4h",
+      "t": "line",
+      "w": "sorashido",
+      "x": "……2人目です。ワトソンくん。これ以上は、1人も、増やしません",
+      "e": "troubled",
+      "k": "C5-5:5-5-4h"
+    }, {
+      "id": "5-5-4i",
+      "t": "line",
+      "w": "watson",
+      "x": "……はい。記録を、続けます",
+      "e": "recording",
+      "k": "C5-5:5-5-4i"
     }, {
       "id": "5-5-5",
       "t": "band",
@@ -124612,7 +124883,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "吹雪の夜",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "C6-8",
     "rows": [{
       "id": "6-7-1",
@@ -124781,7 +125052,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "崖の上",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "朝の雪原(崖",
+    "bg": "朝の雪原(崖)",
     "next": "C6-9",
     "rows": [{
       "id": "6-8-1",
@@ -124951,7 +125222,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "幕間 帳面の名前",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "ペンションのホール(柱時計",
+    "bg": "ペンションのホール(柱時計)",
     "next": "C7-1",
     "rows": [{
       "id": "6-M-1",
@@ -127172,7 +127443,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "編み棒の音",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "END-M6",
     "rows": [{
       "id": "7-R1-1",
@@ -127451,7 +127722,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "叩かれる扉",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "END-M8",
     "rows": [{
       "id": "7-R3-1",
@@ -127701,7 +127972,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "呼ぶ声",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "END-K1",
     "rows": [{
       "id": "7-K1-1",
@@ -128901,7 +129172,7 @@ const XMAS_NOVEL_SCRIPT = {
       }]
     },
     "bgm": "close_to_your_heart_alt",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "END-G",
     "rows": [{
       "id": "9-2-1a",
@@ -129034,7 +129305,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "冷たい部屋",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "えるびんの部屋(朝",
+    "bg": "えるびんの部屋(朝)",
     "next": "C10-2",
     "rows": [{
       "id": "10-1-1",
@@ -133056,7 +133327,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "えるびんの部屋(朝",
+    "bg": "えるびんの部屋(朝)",
     "next": null,
     "rows": [{
       "id": "M3-1",
@@ -133127,7 +133398,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜のホール",
+    "bg": "客室(夜)",
     "next": null,
     "rows": [{
       "id": "M4-1",
@@ -133457,7 +133728,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": null,
     "rows": [{
       "id": "M6-1",
@@ -133532,7 +133803,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "えるびんの部屋(朝",
+    "bg": "えるびんの部屋(朝)",
     "next": null,
     "rows": [{
       "id": "M7-1",
@@ -133609,7 +133880,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "えるびんの部屋(朝",
+    "bg": "えるびんの部屋(朝)",
     "next": null,
     "rows": [{
       "id": "M8-1",
@@ -133705,7 +133976,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(柱時計",
+    "bg": "ペンションのホール(柱時計)",
     "next": null,
     "rows": [{
       "id": "M9-1",
@@ -133768,7 +134039,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "きゅうこの部屋",
+    "bg": "ペンションのホール(朝)",
     "next": null,
     "rows": [{
       "id": "K1-1",
@@ -134423,7 +134694,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-G",
     "rows": [{
       "id": "G-1",
@@ -134819,7 +135090,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-N",
     "rows": [{
       "id": "N-1",
@@ -135104,7 +135375,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "雪の山道(朝",
+    "bg": "雪の山道(朝)",
     "next": "OUT-A",
     "rows": [{
       "id": "A-1",
@@ -135388,7 +135659,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "画面の前で(バッドエンドのあと)",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "ゲーム機をかこむ助手たち(夜",
+    "bg": "ゲーム機をかこむ助手たち(夜)",
     "next": null,
     "rows": [{
       "id": "OUT-B-1",
@@ -136409,7 +136680,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "扉の前で",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "夜の2階の廊下(ろうそく",
+    "bg": "夜の2階の廊下(ろうそく)",
     "next": "IF1-3",
     "rows": [{
       "id": "IF1-2-1",
@@ -136590,7 +136861,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "朝のホール",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "END-I1",
     "rows": [{
       "id": "IF1-3-1",
@@ -136771,7 +137042,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「守られた手袋」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-IF1",
     "rows": [{
       "id": "I1-1",
@@ -136864,7 +137135,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "乾いた階段",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "12年前の階段(ろうそく",
+    "bg": "12年前の階段(ろうそく)",
     "next": "IF2-2",
     "rows": [{
       "id": "IF2-1-1",
@@ -137937,7 +138208,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "熱",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "12年前の客室(ろうそく",
+    "bg": "12年前の客室(ろうそく)",
     "next": "C12-3",
     "rows": [{
       "id": "12-2-1",
@@ -138011,7 +138282,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "ふもとの薬屋",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "12年前の雪の山道(吹雪",
+    "bg": "12年前の雪の山道(吹雪)",
     "next": "C12-4",
     "rows": [{
       "id": "12-3-1",
@@ -139121,7 +139392,7 @@ const XMAS_NOVEL_SCRIPT = {
       }]
     },
     "bgm": "close_to_your_heart_alt",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "END-DE1",
     "rows": [{
       "id": "DE-9-2-1",
@@ -139247,7 +139518,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "助手の解決「ピントが合う」",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-DE1",
     "rows": [{
       "id": "DE1-1",
@@ -139760,7 +140031,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "ベッドの横で",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "えるびんの部屋(夜",
+    "bg": "えるびんの部屋(夜)",
     "next": "C6-7",
     "rows": [{
       "id": "DE-6-M4-1",
@@ -141207,7 +141478,7 @@ const XMAS_NOVEL_SCRIPT = {
       }]
     },
     "bgm": "close_to_your_heart_alt",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "END-DK1",
     "rows": [{
       "id": "DK-9-2-1",
@@ -141513,7 +141784,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "助手の解決「数は、うそをつかない」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-DK1",
     "rows": [{
       "id": "DK1-1",
@@ -141733,7 +142004,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "ノーマルグッド「線を引いた頁」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-DKN1",
     "rows": [{
       "id": "DKN1-1",
@@ -142528,7 +142799,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "曲がり角",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(ろうそく",
+    "bg": "夜の台所(ろうそく)",
     "next": "END-X16",
     "rows": [{
       "id": "DK-3-X-1a",
@@ -143063,7 +143334,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "名指しエンド「閉じられないノート」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": null,
     "rows": [{
       "id": "DK2-1",
@@ -144376,7 +144647,7 @@ const XMAS_NOVEL_SCRIPT = {
       }]
     },
     "bgm": "close_to_your_heart_alt",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "END-DM1",
     "rows": [{
       "id": "DM-9-2-1",
@@ -144761,7 +145032,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "ノーマルグッド「戻らない灯り」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-DMN1",
     "rows": [{
       "id": "DMN1-1",
@@ -144963,7 +145234,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-DM1",
     "rows": [{
       "id": "DM1-1",
@@ -145283,7 +145554,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "雪の山道(朝",
+    "bg": "雪の山道(朝)",
     "next": null,
     "rows": [{
       "id": "DM2-1",
@@ -145620,7 +145891,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "宿帳",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ペンションのホール(ろうそく",
+    "bg": "ペンションのホール(ろうそく)",
     "next": "HJ-3",
     "rows": [{
       "id": "HJ-2-1",
@@ -145986,7 +146257,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "13行目",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の食堂(ろうそく",
+    "bg": "夜の食堂(ろうそく)",
     "next": "END-H2",
     "rows": [{
       "id": "HJ-5-1a",
@@ -146128,7 +146399,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "世話役の決まり",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "ペンションのホール(ろうそく",
+    "bg": "ペンションのホール(ろうそく)",
     "next": "END-H3",
     "rows": [{
       "id": "HJ-6-1",
@@ -146222,7 +146493,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「数え明かした夜」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-HJ",
     "rows": [{
       "id": "H1-1",
@@ -146257,7 +146528,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「十三番目の客」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-HJ",
     "rows": [{
       "id": "H2-1",
@@ -146321,7 +146592,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「お見送り」",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "OUT-HJ",
     "rows": [{
       "id": "H3-1",
@@ -146360,7 +146631,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "画面の前で(十三番目の客のあと)",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "ゲーム機をかこむ助手たち(夜",
+    "bg": "ゲーム機をかこむ助手たち(夜)",
     "next": null,
     "rows": [{
       "id": "OUT-HJ-0",
@@ -146414,7 +146685,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "廊下の灯り",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "JS-2",
     "rows": [{
       "id": "JS-1-1",
@@ -146502,7 +146773,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "来ない朝",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "JS-3",
     "rows": [{
       "id": "JS-2-1",
@@ -146816,7 +147087,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "開かずの部屋の客",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "END-J4",
     "rows": [{
       "id": "JS-X-1a",
@@ -146898,7 +147169,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "強制バッド「開かずの部屋の客」",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "AJ3",
     "rows": [{
       "id": "J4-1",
@@ -146980,7 +147251,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "二つめの朝",
     "cond": null,
     "bgm": "melo_dullahan_clockwork_alt",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "JS-6",
     "rows": [{
       "id": "JS-5-1",
@@ -147033,7 +147304,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "名前",
     "cond": null,
     "bgm": "melo_kiss_mystery",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": null,
     "rows": [{
       "t": "q",
@@ -147064,7 +147335,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "偽者の名前",
     "cond": null,
     "bgm": "melo_kiss_mystery",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": null,
     "rows": [{
       "id": "JS-6a-1a[f_A1=1]",
@@ -147549,7 +147820,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "画面の前で(十三人目の黒いサンタのあと)",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "ゲーム機をかこむ助手たち(夜",
+    "bg": "ゲーム機をかこむ助手たち(夜)",
     "next": null,
     "rows": [{
       "id": "OUT-JS-0",
@@ -147652,7 +147923,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "手がかり帳の夜",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "2階の廊下(夜",
+    "bg": "客室(夜)",
     "next": "C4-5",
     "rows": [{
       "id": "4-KN-1",
@@ -148241,7 +148512,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "見送った朝",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "monhero_town(画面のわくの中",
+    "bg": "monhero_town(画面のわくの中)",
     "next": "END-G3",
     "rows": [{
       "id": "GH-0-1-1",
@@ -148303,7 +148574,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "真相のその先「ひとりで行った子」",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "monhero_plaza(画面のわくの中",
+    "bg": "monhero_plaza(画面のわくの中)",
     "next": "AN20",
     "rows": [{
       "id": "G3-1",
@@ -148668,7 +148939,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "食料庫の暗闇",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(雪明かり",
+    "bg": "夜の台所(雪明かり)",
     "next": "PD-2",
     "rows": [{
       "id": "PD-1-1",
@@ -148866,7 +149137,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "崖の上のリボン",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "朝の雪原(崖",
+    "bg": "朝の雪原(崖)",
     "next": "PD-4",
     "rows": [{
       "id": "PD-3-1",
@@ -148988,7 +149259,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "呼び止めた夜",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(雪明かり",
+    "bg": "夜の台所(雪明かり)",
     "next": "END-PD2",
     "rows": [{
       "id": "PD-Y-1",
@@ -149040,7 +149311,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「呼び止めた夜」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の台所(雪明かり",
+    "bg": "夜の台所(雪明かり)",
     "next": "OUT-PD",
     "rows": [{
       "id": "PD2-1",
@@ -149449,7 +149720,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "吹雪の声",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "えるびんの部屋(夜",
+    "bg": "えるびんの部屋(夜)",
     "next": "END-PE1",
     "rows": [{
       "id": "PE-6-1",
@@ -149505,7 +149776,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "視点の編「写真の影」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "えるびんの部屋(夜",
+    "bg": "えるびんの部屋(夜)",
     "next": "OUT-PE",
     "rows": [{
       "id": "PE1-1",
@@ -150073,7 +150344,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "夜通しの頁",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "鏡の廊下(ろうそく",
+    "bg": "鏡の廊下(ろうそく)",
     "next": "PK-6",
     "rows": [{
       "id": "PK-5-1",
@@ -150259,7 +150530,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "鏡の向こうの拍子",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "鏡の廊下(ろうそく",
+    "bg": "鏡の廊下(ろうそく)",
     "next": "END-PK2",
     "rows": [{
       "id": "PK-Y-1",
@@ -150368,7 +150639,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「鏡の向こうの拍子」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "鏡の廊下(ろうそく",
+    "bg": "鏡の廊下(ろうそく)",
     "next": "OUT-PK",
     "rows": [{
       "id": "PK2-1",
@@ -150713,7 +150984,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "鐘の鳴る部屋",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "みゅあの部屋(夜",
+    "bg": "みゅあの部屋(夜)",
     "next": "PM-5",
     "rows": [{
       "id": "PM-4-1",
@@ -150838,7 +151109,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "ろうそくの灯り",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ペンションのホール(ろうそく",
+    "bg": "ペンションのホール(ろうそく)",
     "next": "END-PM1",
     "rows": [{
       "id": "PM-5-1",
@@ -150908,7 +151179,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "視点の編「編みかけの夜」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "みゅあの部屋(夜",
+    "bg": "みゅあの部屋(夜)",
     "next": "OUT-PM",
     "rows": [{
       "id": "PM1-1",
@@ -151741,7 +152012,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "吹雪の中の鐘",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "PQ-2",
     "rows": [{
       "id": "PQ-1-1",
@@ -151796,7 +152067,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "塗りつぶされた名前",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "黒羽の部屋(夜",
+    "bg": "黒羽の部屋(夜)",
     "next": "PQ-3",
     "rows": [{
       "id": "PQ-2-1",
@@ -151924,7 +152195,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "廊下の床",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "PQ-5",
     "rows": [{
       "id": "PQ-4-1",
@@ -151979,7 +152250,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "0時の鐘",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "PQ-6",
     "rows": [{
       "id": "PQ-5-1",
@@ -152084,7 +152355,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "にじんだ雪明かり",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の台所(雪明かり",
+    "bg": "夜の台所(雪明かり)",
     "next": "PQ-6b",
     "rows": [{
       "id": "PQ-6-1",
@@ -152263,7 +152534,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "開かない鏡",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "鏡の廊下(ろうそく",
+    "bg": "鏡の廊下(ろうそく)",
     "next": "PQ-9",
     "rows": [{
       "id": "PQ-8-1",
@@ -152386,7 +152657,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "吹雪の中の悲鳴",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "PQ-11",
     "rows": [{
       "id": "PQ-10-1",
@@ -152594,7 +152865,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "開いていた扉",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "END-PQ1",
     "rows": [{
       "id": "PQ-14-1",
@@ -152660,7 +152931,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "視点の編「十三分」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "OUT-PQ",
     "rows": [{
       "id": "PQ1-1",
@@ -152700,7 +152971,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "下ろせなかったかんぬき",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の台所(雪明かり",
+    "bg": "夜の台所(雪明かり)",
     "next": "END-PQ2",
     "rows": [{
       "id": "PQ-Y-1",
@@ -152761,7 +153032,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「上がったままのかんぬき」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜の台所(雪明かり",
+    "bg": "夜の台所(雪明かり)",
     "next": "OUT-PQ",
     "rows": [{
       "id": "PQ2-1",
@@ -154275,7 +154546,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "上書きしますか",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ゲーム機をかこむ助手たち(夜",
+    "bg": "ゲーム機をかこむ助手たち(夜)",
     "next": "UW-2",
     "rows": [{
       "id": "UW-1-1",
@@ -154430,7 +154701,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "1か所だけ",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "12年前の客室(ろうそく",
+    "bg": "12年前の客室(ろうそく)",
     "next": "UW-4",
     "rows": [{
       "id": "UW-3-1",
@@ -154734,7 +155005,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "ふもとの戸",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "12年前の雪の山道(吹雪",
+    "bg": "12年前の雪の山道(吹雪)",
     "next": "UW-7",
     "rows": [{
       "id": "UW-6-1",
@@ -154829,7 +155100,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "崖の道",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "12年前の雪の山道(吹雪",
+    "bg": "12年前の雪の山道(吹雪)",
     "next": "END-U2",
     "rows": [{
       "id": "UW-7-1",
@@ -155082,7 +155353,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「正しい鐘」",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "monhero_town(画面のわくの中",
+    "bg": "monhero_town(画面のわくの中)",
     "next": "OUT-UW1",
     "rows": [{
       "id": "U1-1",
@@ -155394,7 +155665,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "4本のリボン",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "ゲーム機をかこむ助手たち(夜",
+    "bg": "ゲーム機をかこむ助手たち(夜)",
     "next": "WP-2",
     "rows": [{
       "id": "WP-1-1",
@@ -155456,7 +155727,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "白紙の頁",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ゲーム機をかこむ助手たち(夜",
+    "bg": "ゲーム機をかこむ助手たち(夜)",
     "next": "END-W1",
     "rows": [{
       "id": "WP-2-1",
@@ -155599,7 +155870,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「次の頁」",
     "cond": null,
     "bgm": "close_to_your_heart_alt",
-    "bg": "ゲーム機をかこむ助手たち(夜",
+    "bg": "ゲーム機をかこむ助手たち(夜)",
     "next": null,
     "rows": [{
       "id": "W1-1",
@@ -155924,7 +156195,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "柱時計の時刻",
     "cond": null,
     "bgm": "kaze_ga_soyogu",
-    "bg": "ペンションのホール(柱時計",
+    "bg": "ペンションのホール(柱時計)",
     "next": "C1-6",
     "rows": [{
       "id": "1-JK2-1",
@@ -156254,7 +156525,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "扉の前",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "XB-9-2",
     "rows": [{
       "id": "XB-9-1-1a",
@@ -156348,7 +156619,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "薪小屋",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜の薪小屋の中(吹雪",
+    "bg": "夜の薪小屋の中(吹雪)",
     "next": "END-X9",
     "rows": [{
       "id": "XB-9-2-1",
@@ -156536,7 +156807,7 @@ const XMAS_NOVEL_SCRIPT = {
       }]
     },
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "2階の廊下(夜",
+    "bg": "2階の廊下(夜)",
     "next": "XB-9-1",
     "rows": [{
       "id": "2-ML-1",
@@ -157032,7 +157303,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "暖炉の火",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夕方のホール(暖炉",
+    "bg": "夕方のホール(暖炉)",
     "next": "XB-12-2",
     "rows": [{
       "id": "XB-12-1-1a",
@@ -157182,7 +157453,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "外からの鍵",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "客室(夜",
+    "bg": "客室(夜)",
     "next": "END-X12",
     "rows": [{
       "id": "XB-12-2-1",
@@ -157319,7 +157590,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "止まった柱時計",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "ペンションのホール(柱時計",
+    "bg": "ペンションのホール(柱時計)",
     "next": "END-X13",
     "rows": [{
       "id": "XB-13-1-1",
@@ -157597,7 +157868,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "黒い箱",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "XB-14-2",
     "rows": [{
       "id": "XB-14-1-1",
@@ -158639,7 +158910,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「明日が来た朝」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "夜のホール(明け方",
+    "bg": "夜のホール(明け方)",
     "next": "OUT-YL",
     "rows": [{
       "id": "Y1-1",
@@ -158896,7 +159167,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "階段の灯り",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "ペンションのホール(ろうそく",
+    "bg": "ペンションのホール(ろうそく)",
     "next": "WZ-3",
     "rows": [{
       "id": "WZ-2-1",
@@ -159001,7 +159272,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "雪の朝",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ペンションのホール(朝",
+    "bg": "ペンションのホール(朝)",
     "next": "WZ-4",
     "rows": [{
       "id": "WZ-3-1",
@@ -159097,7 +159368,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "あけて",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "2階の廊下(夜",
+    "bg": "夜の開かずの部屋(吹雪)",
     "next": "WZ-5",
     "rows": [{
       "id": "WZ-4-1",
@@ -159237,7 +159508,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "開かない扉",
     "cond": null,
     "bgm": "original_boss",
-    "bg": "夜の裏口(吹雪",
+    "bg": "夜の裏口(吹雪)",
     "next": "WZ-6",
     "rows": [{
       "id": "WZ-5-1",
@@ -160122,7 +160393,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「1件だけのセーブデータ」",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "朝の雪原(崖",
+    "bg": "朝の雪原(崖)",
     "next": "OUT-WZ",
     "rows": [{
       "id": "Z2-1",
@@ -160176,7 +160447,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "画面の前で(記録係の聖夜のあと)",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ゲーム機をかこむ助手たち(夜",
+    "bg": "ゲーム機をかこむ助手たち(夜)",
     "next": null,
     "rows": [{
       "id": "OUT-WZ-1",
@@ -162348,6 +162619,7 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C2-Y': [['2-Y-10', '裏の階段(夜)'], ['2-Y-11', '夜のホール'], ['2-Y-13a', '裏の階段の下']],
   'END-M2': [['M2-2', '朝の暖炉の前'], ['M2-3', '朝の雪原'], ['M2-4', '朝の薪小屋の中']],
   'END-G': [['G-10', '屋根裏の会場']],
+  'END-K1': [['K1-5', 'きゅうこの部屋']],
   'C1-X': [['1-X-4', '夜のホール'], ['1-X-7', 'ペンションのホール(柱時計)']],
   'C3-X': [['3-X-6', '朝の雪原(崖)']],
   'C4-X': [['4-X-3', '開かずの部屋']],
