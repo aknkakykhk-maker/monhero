@@ -1508,7 +1508,8 @@ const xmasNovelSeRotate = (name) => { const list = XMAS_NOVEL_SE_ROTATE[name]; i
 const XMAS_NOVEL_SE_SEQ = Object.freeze({
   //   r1129(社長「柱時計の音もしょぼい。なんで予告動画みたいないい感じの音にしないの？」): 鐘は予告編と同じ作り方の柱時計の鐘(素材庫の clockChime)。
   //   打つ間は予告編と同じ 0.7 秒で、前の打の残りに次が重なる。前はゲームの効果音(guard・trainingFail)だった
-  bell: { gap: 700, hold: 1800, play: ['L.clockChime'] },
+  //   r1129 追記(社長「とけいの音も全然怖い感じの音じゃないね」): 低く長い鐘を、鳴る前に 0.45 秒の間を置いて、1.6 秒おきにゆっくり打つ
+  bell: { gap: 1600, hold: 3200, play: [['L.clockChime', 1, 450]] },
   //   r1126-093 追記2(雰囲気): 時計 = 柱時計のチク(nvTick)/ 手紙 = 不穏な一音(nvDread)。下は帯の文から選び直した音(xmasNovelSeKindOf)。
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
   tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。待つ間と同じ重い振り子の「コッ……コッ」
@@ -1548,7 +1549,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   glassBreak: { gap: 0, hold: 1500, play: ['F.glass-break'] },
   gust: { gap: 0, hold: 1500, play: ['nvGust'] },
   glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
-  winding: { gap: 330, hold: 250, play: [['nvTick', true], ['nvTick', false, 120]] },
+  winding: { gap: 900, hold: 800, play: [['L.clockWind', 0, 0, { count: 5 }]] }, // r1129: 前は時計のチクを2つ。ねじの歯止めが落ちる「ジリ……」
 });
 //  効果音の印の無い帯にも、文に合わせて1回鳴らす所(r1126-093 追記3)。行ID → [音, 回数]。a/s の2つある行は両方に書く
 const XMAS_NOVEL_SE_ROW = Object.freeze({
