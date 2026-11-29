@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0ced344ad3db0189
+// source-sha256: a78ff81ba0deb6f7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -143389,21 +143389,21 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "1-JE1-2",
       "t": "line",
       "w": "erubin",
-      "x": "……{name}。俺の推理、手伝ってくれるの？",
-      "e": "surprise",
+      "x": "(心の中で)……推理、か。俺にも、できるかな",
+      "e": "normal",
       "k": "C1-JE1:1-JE1-2"
     }, {
       "id": "1-JE1-3",
       "t": "line",
       "w": "erubin",
-      "x": "推理っていうほどじゃ、ないんだけどね。うしろにいると、みんなの顔が、よく見えるってだけ",
+      "x": "(心の中で)推理っていうほどじゃ、ないけど。うしろにいると、みんなの顔が、よく見えるんだ",
       "e": "normal",
       "k": "C1-JE1:1-JE1-3"
     }, {
       "id": "1-JE1-4",
       "t": "line",
       "w": "erubin",
-      "x": "夕ごはんのあいだ、誰がどこを見てたか。……覚えてる分だけ、言うね",
+      "x": "(心の中で)夕ごはんのあいだ、誰がどこを見てたか。……覚えてる分だけ、並べてみよう",
       "e": "normal",
       "k": "C1-JE1:1-JE1-4"
     }, {
@@ -143438,7 +143438,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "1-JE1-9",
       "t": "line",
       "w": "erubin",
-      "x": "(空のお皿を重ねて)……見てるだけで、何が分かるってわけでもないんだけどね",
+      "x": "(空のお皿を重ねて)……見てるだけで、何が分かるってわけでもないんだけど",
       "e": "happy",
       "k": "C1-JE1:1-JE1-9"
     }],
@@ -143460,7 +143460,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "1-JE2-2",
       "t": "line",
       "w": "erubin",
-      "x": "夜の窓ってさ、鏡みたいになるでしょ。うしろの人の顔まで、映るんだ",
+      "x": "(心の中で)夜の窓って、鏡みたいになるんだ。うしろの人の顔まで、映る",
       "e": "normal",
       "k": "C1-JE2:1-JE2-2"
     }, {
@@ -143490,7 +143490,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "1-JE2-7",
       "t": "line",
       "w": "erubin",
-      "x": "……今、見えた？ ……便利だけど、ちょっと怖いね。うしろって",
+      "x": "……今、誰か、いた……？ ……便利だけど、ちょっと怖いな。うしろって",
       "e": "troubled",
       "k": "C1-JE2:1-JE2-7"
     }, {
@@ -143511,13 +143511,13 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "q",
       "id": "A1j",
       "kind": "action",
-      "x": "えるびんの見たことを、誰に話す？",
+      "x": "えるびんは、窓に映ったことを、誰に話す？",
       "replies": {
         "1": [{
           "id": "A1j-1",
           "t": "line",
           "w": "atsu",
-          "x": "エルちゃん、{name}、それ、すげー大事なやつだよ。……顔を見てた人と、見られてた人か。よし、みんなで勘で突っ走ろ笑",
+          "x": "エルちゃん、それ、すげー大事なやつだよ。……顔を見てた人と、見られてた人か。よし、みんなで勘で突っ走ろ笑",
           "e": "happy"
         }, {
           "id": "A1j-1-2",
@@ -143542,7 +143542,7 @@ const XMAS_NOVEL_SCRIPT = {
           "id": "A1j-2",
           "t": "line",
           "w": "sorashido",
-          "x": "えるさん、{name}、ありがとうございます。……誰が、どこを見ていたか。ワトソンくん、記録してください",
+          "x": "えるさん、ありがとうございます。……誰が、どこを見ていたか。ワトソンくん、記録してください",
           "e": "normal"
         }, {
           "id": "A1j-2-2",
