@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d0d9c1f4d5193ded
+// source-sha256: 251c2d969c139657
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -39092,7 +39092,7 @@ const RhythmOrientationButton = ({
       if (how === 'device') return;
       if (how === 'already') return;
       if (how === 'forced') {
-        setNote(`代わりに絵のほうを${wanted}向きにしました。本体を${wanted}向きに持ち替えてください`);
+        setNote(`本体の向きが変わらなかったので、画面の表示を${wanted}向きに回しました。本体を${wanted}向きに持ち替えてください`);
         return;
       }
       setNote(`画面を${wanted}にできませんでした。お手数ですが本体を${wanted}向きにしてお使いください。\n${screenOrientationStateLine()}`);
@@ -39125,9 +39125,10 @@ const RhythmOrientationButton = ({
     onClick: () => setNote(''),
     style: {
       whiteSpace: 'pre-line',
-      top: 'calc(var(--mh-sa-top, 0px) + 4px)',
-      left: 'calc(var(--mh-sa-left, 0px) + 8px)',
-      right: 'calc(var(--mh-sa-right, 0px) + 8px)'
+      top: '50%',
+      transform: 'translateY(-50%)',
+      left: 'calc(var(--mh-sa-left, 0px) + 16px)',
+      right: 'calc(var(--mh-sa-right, 0px) + 16px)'
     },
     className: "fixed z-[90000] mx-auto max-w-lg rounded-xl border border-amber-300/60 bg-slate-950/95 px-3 py-1.5 text-[10px] font-bold leading-snug text-amber-100 shadow-lg"
   }, note, React.createElement("span", {
@@ -40527,7 +40528,7 @@ const rhythmTitleFitEm = text => {
   }
   return Math.max(1, em * 1.1);
 };
-const rhythmTitleFitSize = (text, maxPx, minPx, reservePx = 0) => `clamp(${minPx}px, calc((100cqw - ${reservePx}px) / ${rhythmTitleFitEm(text).toFixed(2)}), ${maxPx}px)`;
+const rhythmTitleFitSize = (text, maxPx, minPx, reservePx = 0) => `clamp(${typeof minPx === 'number' ? `${minPx}px` : minPx}, calc((100cqw - ${reservePx}px) / ${rhythmTitleFitEm(text).toFixed(2)}), ${maxPx}px)`;
 const RhythmSongName = ({
   song,
   clip = false
@@ -41561,14 +41562,14 @@ const RhythmSongSelect = ({
         height: '36px'
       }
     }), React.createElement("b", {
-      className: "line-clamp-2 block font-black text-white",
+      className: "line-clamp-2 block font-black text-white [@container(max-width:180px)]:[--rhythm-row-title-min:10px]",
       style: {
         display: '-webkit-box',
         WebkitLineClamp: 2,
         WebkitBoxOrient: 'vertical',
         overflow: 'hidden',
         lineHeight: 1.2,
-        fontSize: rhythmTitleFitSize(rhythmSongFullName(entry), 15, 12)
+        fontSize: rhythmTitleFitSize(rhythmSongFullName(entry), 15, 'var(--rhythm-row-title-min, 12px)')
       }
     }, React.createElement(RhythmSongName, {
       song: entry,
@@ -41898,7 +41899,7 @@ const RhythmSongSelect = ({
     }, song.difficulties[item.id].level) : React.createElement("b", {
       className: "block text-[18px] tabular-nums"
     }, song.difficulties[item.id].level), React.createElement("span", {
-      className: "block text-[8px] tracking-wide"
+      className: "block text-[8px] tracking-wide [@container(max-width:40px)]:text-[7px] [@container(max-width:40px)]:tracking-normal"
     }, item.id), (() => {
       const record = open ? rhythmBestRecord(bestRecords, song.songId, item.id) : null;
       const text = open ? record && record.played ? record.bestScore.toLocaleString() : '—' : `${need}で解放`;
@@ -41910,19 +41911,32 @@ const RhythmSongSelect = ({
       }, "🔒"), React.createElement("span", {
         className: "sr-only"
       }, need, "で解放"));
+      if (on) return React.createElement("span", {
+        "data-rhythm-difficulty-best": item.id,
+        "data-rhythm-difficulty-best-on": true,
+        className: "block text-[8px] font-black leading-none opacity-80 [@container(max-width:40px)]:hidden"
+      }, "選択中");
       return React.createElement("span", {
         "data-rhythm-difficulty-best": item.id,
-        className: "block max-w-full truncate text-[8px] font-black tabular-nums opacity-80",
+        className: "block max-w-full truncate text-[8px] font-black tabular-nums opacity-80 [@container(max-width:40px)]:hidden",
         style: {
           fontSize: rhythmTitleFitSize(text, 8, 6, 2)
         }
       }, text);
     })());
-  })), lockHint && React.createElement("p", {
+  })), lockHint && (viewWide && noteShown ? React.createElement("p", {
     "data-rhythm-difficulty-lock-hint": true,
     title: lockHint,
     className: "mt-1 truncate text-[10px] font-black leading-tight text-slate-400"
-  }, lockHint)), notice && noticeOpen && noteFit < 2 && React.createElement("div", {
+  }, lockHint) : React.createElement("p", {
+    "data-rhythm-difficulty-lock-hint": true,
+    title: lockHint,
+    className: "mt-1 text-[10px] font-black leading-tight text-slate-400"
+  }, lockHint.split(' ／ ').map((part, i) => React.createElement(React.Fragment, {
+    key: i
+  }, i > 0 ? ' ／ ' : '', React.createElement("span", {
+    className: "inline-block max-w-full truncate align-bottom"
+  }, part)))))), notice && noticeOpen && noteFit < 2 && React.createElement("div", {
     "data-rhythm-song-notice-landscape": true,
     className: "hidden min-w-0 self-end landscape:block",
     style: {
@@ -45593,8 +45607,8 @@ const RhythmListenMvBack = ({
     "data-rhythm-listen-mv-by": true,
     className: "absolute whitespace-nowrap text-[9px] font-black text-white/70",
     style: {
-      right: 'calc(var(--mh-safe-right,0px) + 6px)',
-      bottom: 'calc(var(--mh-safe-bottom,0px) + 4px)',
+      right: 'calc(var(--mh-sa-right,0px) + 6px)',
+      bottom: 'calc(var(--mh-sa-bottom,0px) + 4px)',
       textShadow: '0 1px 3px #000'
     }
   }, "MV:", mv.by), failed && React.createElement("p", {
@@ -45667,8 +45681,8 @@ const RhythmListenBar = ({
     "data-rhythm-listen-top": true,
     className: "pointer-events-auto absolute z-[35] flex items-center gap-1.5",
     style: {
-      top: 'calc(var(--mh-safe-top,0px) + 8px)',
-      right: 'calc(var(--mh-safe-right,0px) + 10px)'
+      top: 'calc(var(--mh-sa-top,0px) + 8px)',
+      right: 'calc(var(--mh-sa-right,0px) + 10px)'
     }
   }, isLandscape && React.createElement("span", {
     "data-rhythm-listen-badge": true,
@@ -45684,8 +45698,8 @@ const RhythmListenBar = ({
     "data-layout": "side",
     className: "pointer-events-auto absolute z-[35] flex w-[96px] flex-col items-stretch gap-1.5 rounded-2xl border border-slate-600 bg-slate-900/90 p-1.5",
     style: {
-      right: 'calc(var(--mh-safe-right,0px) + 8px)',
-      top: 'calc(var(--mh-safe-top,0px) + 62px)'
+      right: 'calc(var(--mh-sa-right,0px) + 8px)',
+      top: 'calc(var(--mh-sa-top,0px) + 62px)'
     }
   }, React.createElement("span", {
     "data-rhythm-listen-time": true,
@@ -45732,7 +45746,7 @@ const RhythmListenBar = ({
     style: {
       left: '10px',
       right: '10px',
-      bottom: 'calc(var(--mh-safe-bottom,0px) + 8px)'
+      bottom: 'calc(var(--mh-sa-bottom,0px) + 8px)'
     }
   }, React.createElement("div", {
     className: "flex items-center gap-2 text-[10px] font-black tabular-nums text-slate-200"
@@ -51351,7 +51365,12 @@ const RhythmTapTest = ({
     }, introHint)));
   })(), React.createElement("header", {
     "data-rhythm-hud": true,
-    className: "pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-1.5"
+    className: "pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pt-1.5",
+    style: {
+      paddingTop: 'calc(0.375rem + var(--mh-sa-top, 0px))',
+      paddingLeft: 'calc(0.75rem + var(--mh-sa-left, 0px))',
+      paddingRight: 'calc(0.75rem + var(--mh-sa-right, 0px))'
+    }
   }, React.createElement("div", {
     ref: hudLeftRef,
     "data-rhythm-hud-left": true,
@@ -78686,6 +78705,7 @@ function RhythmSongSelectScreen({
   const beatPointTargetSong = !!beatPointEvent && rhythmEventHasSong(beatPointEvent, rhythmSelectedSongId);
   const beatPointCampaign = beatPointReleased && !beatPointEvent ? rhythmEventPointCampaignAt(Date.now()) : null;
   const eventLoopCampaign = beatPointEvent ? rhythmLoopCampaignAt(Date.now()) : null;
+  const beatPointEventEndText = beatPointEvent ? rhythmEventJstText(beatPointEvent.displayEndAt ? Date.parse(beatPointEvent.displayEndAt) : Date.parse(beatPointEvent.endAt) - 60000) : '';
   const beatPointSideCard = beatPointCampaign ? React.createElement("div", {
     "data-rhythm-beat-band-landscape": true,
     "data-rhythm-beat-point-campaign-side": true,
@@ -78708,6 +78728,9 @@ function RhythmSongSelectScreen({
   }, jaWrap('🎟️ ビートP獲得期間中')), eventLoopCampaign && React.createElement("span", {
     className: "block text-amber-200"
   }, "周回 ", eventLoopCampaign.loopBoost, "倍"), React.createElement("span", {
+    "data-rhythm-beat-point-event-end": true,
+    className: "block text-violet-200/80"
+  }, "〜", beatPointEventEndText), React.createElement("span", {
     style: JA_WRAP_STYLE,
     className: "mt-0.5 block text-violet-200/80"
   }, beatPointTargetSong ? jaWrap(`選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`) : jaWrap('公開曲なら獲得できます'))) : null;
@@ -78799,7 +78822,7 @@ function RhythmSongSelectScreen({
   }, React.createElement(ArrowLeft, {
     size: 20
   }), React.createElement("span", {
-    className: "whitespace-nowrap text-[11px] font-black max-[379px]:hidden"
+    className: "whitespace-nowrap text-[11px] font-black max-[499px]:hidden"
   }, debugAll ? 'デバッグへ戻る' : 'モード選びへ戻る')), React.createElement("div", {
     className: "min-w-0 flex-1"
   }, React.createElement("small", {
@@ -79068,7 +79091,10 @@ function RhythmSongSelectScreen({
     className: "shrink-0 border-b border-violet-400/20 bg-violet-950/25 px-3 py-1 text-center text-[10px] font-black text-violet-100"
   }, "🎟️ ビートP獲得期間中", beatPointTargetSong ? jaWrap(`・選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`) : jaWrap('・公開曲なら獲得できます'), eventLoopCampaign && React.createElement("span", {
     className: "text-amber-200"
-  }, jaWrap(`・周回 ${eventLoopCampaign.loopBoost}倍`)))), selectNoticesOpen && rhythmSixLaneIntroVisible && React.createElement("div", {
+  }, jaWrap(`・周回 ${eventLoopCampaign.loopBoost}倍`)), React.createElement("span", {
+    "data-rhythm-beat-point-event-end": true,
+    className: "inline-block whitespace-nowrap pl-1 text-violet-200/80"
+  }, "〜", beatPointEventEndText))), selectNoticesOpen && rhythmSixLaneIntroVisible && React.createElement("div", {
     "data-rhythm-six-lane-intro": true,
     className: "shrink-0 border-b border-cyan-400/20 bg-slate-950/90 px-2 py-1"
   }, React.createElement("div", {
@@ -106138,6 +106164,9 @@ const RHYTHM_MODE_SELECT_CSS = `
 @container (max-height:120px){.mhms-art-img{left:30%!important}}
 /* 顔で寄せる立ち絵(stand-*)は、顔の真ん中を --mhms-fx に置く。背の低い枠では左へ寄せて、右下の「立ち絵ON」「コメントON」とぶつけない */
 .mhms-art-box{--mhms-fx:50%}
+/* 横持ちは立ち絵の枠の右がそのまま札の並びに接していて、枠より幅の広い絵(みゅあのうさ耳・腕)が右の端でまっすぐ切られて見えた
+   (2026-11-29 API総点検 AT-2611E-004)。顔の大きさ・位置は変えず、右の端だけ溶かして切り口を見せない */
+@media (orientation:landscape){[data-rhythm-mode-assistant-art-box]>.mhms-float{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent 100%);mask-image:linear-gradient(to right,#000 80%,transparent 100%)}}
 @container (max-height:120px){.mhms-art-face{--mhms-fx:34%}}
 /* 細い枠(縦持ちの375幅まで)では「立ち絵ON」「コメントON」を右の端に縦に並べ、体にかかる幅を狭くする(2026-10-26 カゲあつ「あつの手と胸に乗る」) */
 @container (max-width:360px){.mhms-art-toggles{flex-direction:column;align-items:flex-end;gap:4px}.mhms-art-toggles>button{min-height:28px;padding-left:8px;padding-right:8px}}
@@ -106146,6 +106175,9 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhms-card.free::after{animation-delay:1.9s}
 .mhms-card .mhms-mark{position:absolute;right:-4px;bottom:-6px;font-size:26px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.02em;color:rgba(255,255,255,.2);white-space:nowrap;pointer-events:none}
 .mhms-card .mhms-ico{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+/* 小さい横(568幅など)は札が177px幅で、絵文字の横に残る字の幅が108pxしかなく「プライ/ベート」「フリー/マッチ」と折れ、
+   説明の最後の1語と「いま待っている人…」が切れていた(2026-11-29 API総点検 AT-2611E-003)。絵文字と札の内側の余白を詰めて字の幅を空け、題は折らない */
+@media (orientation:landscape) and (max-width:700px){.mhms-card{padding-left:8px!important;padding-right:8px!important;column-gap:6px!important}.mhms-card .mhms-ico{font-size:22px}.mhms-card b{white-space:nowrap}.mhms-card [data-rhythm-multi-lobby-count]{font-size:9px;padding-right:4px}}
 .mhms-glass{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),rgba(18,10,44,.42);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.25)}
 .mhms-bubble::before{content:"";position:absolute;top:-8px;left:22px;width:14px;height:14px;transform:rotate(45deg);background:inherit;border-left:inherit;border-top:inherit}
 .mhms-bubble-alone::before{display:none}
