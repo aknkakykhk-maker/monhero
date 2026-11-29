@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 91168fb94d9a9f35
+// source-sha256: 364cf1031a67dfda
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -22265,7 +22265,7 @@ const CLEAR_PSYCHE_REWARD = Object.freeze({
 });
 const clearPsycheReward = difficulty => Math.max(0, Math.floor(Number(CLEAR_PSYCHE_REWARD[normalizeBattleDifficulty(difficulty)]) || 0));
 const CHEAPEST_GOLD_ITEM_COST = (typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS || []).filter(i => i.type === 'disc' || i.type === 'assist' || i.type === 'item').reduce((min, i) => Math.min(min, Number(i.cost) || Infinity), Infinity);
-const MARKET_GRID_CLASS = 'grid grid-cols-3 gap-2.5 pb-4';
+const MARKET_GRID_CLASS = 'grid grid-cols-3 gap-2.5 pb-4 mh-market-grid';
 const MARKET_ICON_SIZE = {
   disc: 'w-12 h-12',
   assist: 'w-10 h-10',
@@ -22869,7 +22869,9 @@ const MarketProductCard = ({
   const usesBeatPoint = item.currency === 'beatPoint';
   const usesCardPoint = item.currency === 'cardPoint';
   const priceLabel = usesCardPoint ? `${item.cost}ビートP` : usesBeatPoint ? `${item.cost}ビートP` : usesHeroProofShard ? `勇者の証片${item.cost}個` : usesHeroProof ? `勇者の証${item.cost}個` : usesPsyche ? `${item.cost}プシュケー` : usesGold ? `${item.cost}ダイヤ` : `${item.cost}pt`;
-  return React.createElement("div", _extends({}, dataAttrs || {}, {
+  return React.createElement("div", _extends({
+    "data-market-card": true
+  }, dataAttrs || {}, {
     className: `relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'bg-slate-900 border-white/10'}`
   }), ribbon && React.createElement("span", {
     "data-market-ribbon": true,
@@ -22880,6 +22882,7 @@ const MarketProductCard = ({
     disabled: disabled,
     previewIcon: previewIcon
   }), React.createElement("div", {
+    "data-market-card-name": true,
     className: `w-full flex items-start justify-center text-center ${/[ァ-ヶー]{7,}/.test(item.name || '') ? 'text-[10px] max-[359px]:text-[9px] max-[359px]:tracking-[-0.05em]' : /（/.test(item.name || '') ? 'text-[10px]' : 'text-[11px]'} font-black leading-tight ${comingSoon ? 'text-slate-400' : 'text-white'}`,
     style: {
       minHeight: '36px',
@@ -22894,6 +22897,7 @@ const MarketProductCard = ({
       height: '44px'
     }
   }, note), React.createElement("div", {
+    "data-market-card-mid": true,
     className: "w-full flex items-center justify-center gap-1",
     style: {
       height: '22px'
@@ -22902,6 +22906,7 @@ const MarketProductCard = ({
     label: `${item.name}の詳細を見る`,
     onClick: onDetail
   })) : null), React.createElement("div", {
+    "data-market-card-buy": true,
     className: "w-full flex items-center justify-center mt-auto pt-2"
   }, comingSoon ? React.createElement("div", {
     className: "flex w-full min-w-0 flex-col items-center gap-1 [container-type:inline-size]"
@@ -76335,7 +76340,8 @@ function BreederMarketScreen({
     "aria-hidden": "true",
     className: "pointer-events-none absolute inset-x-4 top-1 h-60 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-amber-500/5 to-violet-500/10 blur-2xl"
   }), React.createElement("div", {
-    className: "relative grid grid-cols-2 gap-2.5 pt-1 pb-2"
+    "data-market-top-list": true,
+    className: "relative grid min-h-full grid-cols-1 auto-rows-fr gap-2.5 pt-1 pb-2"
   }, [{
     key: 'diamond',
     emoji: '💎',
@@ -76391,25 +76397,26 @@ function BreederMarketScreen({
     "data-market-section": section.key,
     "aria-label": section.label,
     onClick: () => setMarketSection(section.key),
-    className: `relative min-h-[112px] rounded-2xl border ${section.border} bg-slate-950/70 px-4 py-4 pr-9 text-left active:scale-[.98]`
-  }, React.createElement("div", {
-    className: "flex items-center gap-2.5"
+    className: `relative flex min-h-[76px] items-center gap-3.5 rounded-2xl border ${section.border} bg-slate-950/70 py-3 pl-4 pr-9 text-left active:scale-[.98] [@media(orientation:portrait)]:gap-4`
   }, React.createElement("span", {
     "aria-hidden": "true",
-    className: "text-2xl"
+    className: "shrink-0 text-[34px] leading-none [@media(orientation:portrait)_and_(min-height:700px)]:text-[46px]"
   }, section.emoji), React.createElement("span", {
-    className: `text-[12px] font-black leading-tight ${section.title}`
-  }, section.titleLines ? section.titleLines.map(line => React.createElement("span", {
-    key: line,
-    className: "block whitespace-nowrap"
-  }, line)) : section.label)), React.createElement("div", {
-    className: "mt-2.5 font-mono text-xl font-black text-white"
-  }, section.value !== null ? section.value : ' '), React.createElement("div", {
-    className: "mt-0.5 text-[10px] font-bold text-slate-400",
+    className: "flex min-w-0 flex-1 flex-col gap-1"
+  }, React.createElement("span", {
+    className: `whitespace-nowrap text-[15px] font-black leading-tight ${section.title} [@media(orientation:portrait)_and_(min-height:700px)]:text-[17px]`
+  }, section.label), React.createElement("span", {
+    className: "text-[11px] font-bold leading-snug text-slate-400",
     style: JA_LABEL_STYLE
-  }, jaWrap(section.hint)), React.createElement("span", {
+  }, jaWrap(section.hint))), React.createElement("span", {
+    className: "flex shrink-0 flex-col items-end"
+  }, React.createElement("span", {
+    className: "text-[10px] font-black text-slate-400"
+  }, "所持"), React.createElement("span", {
+    className: "font-mono text-[22px] font-black leading-tight text-white [@media(orientation:portrait)_and_(min-height:700px)]:text-[28px]"
+  }, section.value !== null ? section.value : ' ')), React.createElement("span", {
     "aria-hidden": "true",
-    className: `absolute bottom-3 right-3 text-xl font-black ${section.arrow}`
+    className: `absolute right-3 top-1/2 -translate-y-1/2 text-xl font-black ${section.arrow}`
   }, "›"))))), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
     balances: marketSection === 'diamond' ? [{
       currency: 'diamond',
