@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a59f9aba9df23bb5
+// generated-sha256: ad9e43ca315f14d8
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -76652,6 +76652,60 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-btn.wide { min-height: 50px; width: 100%; font-size: 15px; border-radius: 12px; }
 .mh-nv-btn:disabled { opacity: .4; }
 .mh-nv-fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+/* ---- 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/README.md) ---- */
+.mh-nv-vision, .mh-nv-ax { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.mh-nv-vision > div { position: absolute; inset: 0; }
+.mh-nv-vision .blur { -webkit-backdrop-filter: blur(1.6px); backdrop-filter: blur(1.6px); }
+.mh-nv-vision .blur[data-lv='2'] { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.mh-nv-vision .blur[data-lv='3'] { -webkit-backdrop-filter: blur(4.5px); backdrop-filter: blur(4.5px); }
+.mh-nv-vision .dim { background: #000; opacity: .25; animation: mh-nv-ax-in 2.2s ease both; }
+.mh-nv-vision .dim[data-lv='2'] { opacity: .45; }
+.mh-nv-vision .dim[data-lv='3'] { opacity: .65; }
+.mh-nv-vision .tun { background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(0,0,0,0) 38%, rgba(0,0,0,.9) 100%); animation: mh-nv-ax-in 1.6s ease both; }
+.mh-nv-vision .tun[data-lv='2'] { background: radial-gradient(ellipse 52% 44% at 50% 42%, rgba(0,0,0,0) 30%, rgba(0,0,0,.95) 100%); }
+.mh-nv-vision .tun[data-lv='3'] { background: radial-gradient(ellipse 36% 30% at 50% 42%, rgba(0,0,0,0) 22%, rgba(0,0,0,.97) 100%); }
+.mh-nv-vision .beat { background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(60,0,6,0) 45%, rgba(80,0,8,.6) 100%); animation: mh-nv-ax-beat 1.1s ease-in-out infinite; }
+.mh-nv-vision .beat[data-lv='2'], .mh-nv-vision .beat[data-lv='3'] { animation-duration: .8s; }
+@keyframes mh-nv-ax-in { from { opacity: 0; } }
+@keyframes mh-nv-ax-beat { 0%, 100% { opacity: .3; } 12% { opacity: .75; } 24% { opacity: .4; } 34% { opacity: .65; } 55% { opacity: .3; } }
+.mh-nv-bg, .mh-nv-fig { transition: opacity .6s ease, rotate 1.6s ease, scale 1.6s ease; }
+.mh-nv[data-ax-tilt] .mh-nv-bg, .mh-nv[data-ax-tilt] .mh-nv-fig { rotate: -2.5deg; scale: 1.06; }
+.mh-nv[data-ax-tilt='2'] .mh-nv-bg, .mh-nv[data-ax-tilt='2'] .mh-nv-fig, .mh-nv[data-ax-tilt='3'] .mh-nv-bg, .mh-nv[data-ax-tilt='3'] .mh-nv-fig { rotate: -5deg; scale: 1.12; }
+/* 一瞬の演出: 光は1度だけ・0.55秒・明るさは半分まで */
+.mh-nv-ax .flash { position: absolute; inset: 0; opacity: 0; animation: mh-nv-ax-flash .55s ease-out both; }
+.mh-nv-ax .flash.red { background: radial-gradient(ellipse at 50% 45%, rgba(170,10,20,.55), rgba(90,0,8,.8)); }
+.mh-nv-ax .flash.white { background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.9), rgba(220,225,240,.7)); }
+@keyframes mh-nv-ax-flash { 0% { opacity: 0; } 18% { opacity: .5; } 100% { opacity: 0; } }
+.mh-nv-ax .crack { position: absolute; inset: 0; animation: mh-nv-ax-crack 1.6s ease-out both; }
+.mh-nv-ax .crack svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-crack { 0% { opacity: 0; transform: scale(.96); } 10% { opacity: 1; transform: none; } 60% { opacity: .8; } 100% { opacity: 0; } }
+.mh-nv-ax .culprit { position: absolute; left: -14%; bottom: 16%; height: 84%; aspect-ratio: 200 / 300; filter: blur(.5px) drop-shadow(0 0 1.5px rgba(190,200,225,.55)) drop-shadow(0 0 10px rgba(150,165,200,.28)); animation: mh-nv-ax-culprit 1.5s cubic-bezier(.2,.8,.3,1) both; }
+.mh-nv-ax .culprit svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-culprit { 0% { opacity: 0; transform: translateX(-40%); } 22% { opacity: .92; transform: translateX(0); } 70% { opacity: .9; transform: translateX(6%); } 100% { opacity: 0; transform: translateX(10%); } }
+.mh-nv-ax .hand { position: absolute; right: -10%; bottom: 14%; width: min(70vw, 460px); rotate: -28deg; aspect-ratio: 1; filter: blur(.4px) drop-shadow(0 0 1.5px rgba(190,200,225,.55)) drop-shadow(0 0 10px rgba(150,165,200,.28)); animation: mh-nv-ax-hand 1.5s cubic-bezier(.2,.8,.3,1) both; }
+.mh-nv-ax .hand svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-hand { 0% { opacity: 0; transform: translate(35%, 35%); } 30% { opacity: .95; transform: translate(0, 0); } 72% { opacity: .9; transform: translate(-4%, -4%); } 100% { opacity: 0; transform: translate(-6%, -6%); } }
+/* 最後の思い: 文の枠を消し、暗闇の中に一行だけ浮かぶ */
+.mh-nv-last { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: 0 9vw; background: #000; pointer-events: none; animation: mh-nv-ax-in 1.4s ease both; }
+.mh-nv-last .in { max-width: 30em; color: #cfc6b4; font-size: 18px; line-height: 2; letter-spacing: .06em; text-align: center; text-shadow: 0 0 10px rgba(207,198,180,.25); animation: mh-nv-ax-in 2.4s ease .5s both; }
+.mh-nv[data-ax-last] .mh-nv-box { opacity: 0; }
+/* 遠のく行: 文が出きったら、字がにじんでゆっくり薄れる */
+.mh-nv[data-ax-fadetext] .mh-nv-text { animation: mh-nv-ax-textfade 3.2s ease-in .4s both; }
+@keyframes mh-nv-ax-textfade { to { opacity: .4; filter: blur(1.4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mh-nv-vision .beat { animation: none; opacity: .45; }
+  .mh-nv-ax .culprit, .mh-nv-ax .hand { animation-name: mh-nv-ax-still; }
+  .mh-nv-ax .flash { animation-duration: .9s; }
+  .mh-nv[data-ax-tilt] .mh-nv-bg, .mh-nv[data-ax-tilt] .mh-nv-fig { rotate: none; scale: none; }
+}
+/* 血しぶき: 一度に飛び、その行のあいだ残って垂れる(光らせない) */
+.mh-nv-ax .splat { position: absolute; inset: 0; mix-blend-mode: multiply; }
+.mh-nv-ax .splat svg { width: 100%; height: 100%; display: block; }
+.mh-nv-ax .splat .drops { transform-origin: 50% 45%; animation: mh-nv-ax-splat .22s cubic-bezier(.2,1.4,.4,1) both; }
+.mh-nv-ax .splat .runs { clip-path: inset(0 0 100% 0); animation: mh-nv-ax-run 6s ease-in .5s forwards; }
+@keyframes mh-nv-ax-splat { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes mh-nv-ax-run { to { clip-path: inset(0 0 0 0); } }
+@keyframes mh-nv-ax-still { 0%, 100% { opacity: 0; } 30%, 70% { opacity: .9; } }
 .mh-nv-fx.dark { background: #000; animation: mh-nv-fade .5s ease both; }
 .mh-nv-fx.white { background: #fff; animation: mh-nv-flash .9s ease both; }
 .mh-nv-fx.red { background: #b0101a; mix-blend-mode: screen; animation: mh-nv-flash .45s ease both; }
@@ -78016,6 +78070,115 @@ const XmasNovelMourn = ({ rid = 'a' }) => (
     </g>
   </svg>
 );
+// ==== 襲われる・死に近づく場面の演出(2026-11-29 社長「死ぬまでの描写があっさり」・一覧 docs/progress/event-xmas-2026/assault-fx/README.md) ====
+//  台本の〔演出:…〕→ 行の ax。その行だけ: hit 衝撃(赤) / hitW 衝撃(白) / culprit 犯人の影 / hand 手 / last 最後の思い
+//  続く(場面の終わりか clear まで。重ねるほど強く): tunnel 視界が狭まる / blur ぼやける / tilt 傾く / pulse 鼓動 / fade 遠のく
+//  splat 血しぶき(2026-11-29 社長「怖さも全年齢の範囲に収めなくていい」で足した。画面に血が飛び、その行のあいだ垂れていく)。
+//  光は1行に1度だけ・0.5秒以上かけて・明るさは半分まで(点滅に弱い人への配慮)。視差効果を減らす設定では揺れ・動きを止める
+const XMAS_NOVEL_AX_MOMENT = Object.freeze(['hit', 'hitW', 'culprit', 'hand', 'splat']);
+const XMAS_NOVEL_AX_KEEP = Object.freeze(['tunnel', 'blur', 'tilt', 'pulse', 'fade']);
+// その場面の頭から idx の行までの〔演出〕を重ねて、いまの視界を決める(読み直し・既読飛ばし・保存から開いても同じになる)
+const xmasNovelVisionAt = (scene, idx) => {
+  let v = {};
+  const rows = scene && Array.isArray(scene.rows) ? scene.rows : [];
+  const at = Number.isFinite(idx) ? idx : -1;
+  for (let i = 0; i <= at && i < rows.length; i += 1) {
+    const ax = rows[i] && Array.isArray(rows[i].ax) ? rows[i].ax : [];
+    ax.forEach((a) => { if (a === 'clear') v = {}; else if (XMAS_NOVEL_AX_KEEP.includes(a)) v = { ...v, [a]: Math.min(3, (v[a] || 0) + 1) }; });
+  }
+  return v;
+};
+// 襲った者の影(誰とも分からない人の形。顔・服の形は描かない)と、伸びてくる手
+const XmasNovelAxCulprit = () => (
+  <svg viewBox="0 0 200 300" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+    <path d="M70 22 C 54 20 44 36 47 54 C 49 68 57 77 66 82 C 46 86 28 98 20 120 C 12 142 8 196 4 300 L 30 292 L 46 300 L 66 290 L 88 300 L 106 292 L 120 300 C 116 250 112 212 116 182 C 130 170 150 162 168 157 L 187 150 C 193 148 197 153 192 157 L 177 163 L 195 161 C 201 161 201 167 195 168 L 175 171 L 191 173 C 197 174 196 180 190 180 L 168 179 C 150 183 132 187 118 195 C 117 160 113 122 105 105 C 97 93 89 87 82 83 C 92 77 99 64 96 49 C 94 33 84 23 70 22 Z" fill="#020203" />
+  </svg>
+);
+const XmasNovelAxHand = () => (
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M200 200 L130 128 C 122 118 118 104 120 92 L 112 52 C 110 42 122 40 125 50 L 133 82 L 130 34 C 129 23 143 22 144 33 L 147 80 L 151 28 C 152 17 166 18 165 29 L 162 82 L 170 40 C 172 30 185 33 183 43 L 175 96 L 190 76 C 196 68 207 75 202 84 Z" fill="#020203" />
+  </svg>
+);
+const XmasNovelAxSplat = () => (
+  <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <filter id="mh-nv-splat-rough" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+    <g className="drops" filter="url(#mh-nv-splat-rough)">
+      <g fill="rgba(74,0,6,.92)">
+      <path d="M37.8 35.5 Q38.5 36.0 38.4 36.7 Q38.2 37.5 37.7 38.1 Q37.1 38.7 36.0 38.3 Q34.9 37.9 34.5 38.5 Q34.0 39.1 33.4 38.8 Q32.7 38.6 32.1 38.3 Q31.5 38.1 31.6 37.5 Q31.6 36.8 31.5 36.4 Q31.3 36.0 31.1 35.5 Q30.9 34.9 31.5 34.6 Q32.0 34.3 32.4 33.9 Q32.7 33.4 33.4 33.7 Q34.0 34.1 34.5 34.1 Q34.9 34.1 35.9 33.8 Q36.8 33.6 36.9 34.3 Q37.0 34.9 37.8 35.5 Z" />
+      <path d="M63.9 29.7 Q64.3 30.0 64.4 30.4 Q64.5 30.9 64.0 31.1 Q63.5 31.2 63.0 31.2 Q62.6 31.2 62.3 31.8 Q62.0 32.4 61.5 32.1 Q61.1 31.9 60.6 31.7 Q60.2 31.5 59.9 31.2 Q59.7 30.8 59.3 30.4 Q58.9 30.0 59.5 29.7 Q60.1 29.3 60.1 28.8 Q60.1 28.4 60.6 28.4 Q61.2 28.4 61.6 28.2 Q62.0 27.9 62.5 28.0 Q63.0 28.0 63.2 28.4 Q63.4 28.8 63.5 29.1 Q63.5 29.5 63.9 29.7 Z" />
+      <path d="M53.0 57.4 Q52.8 58.0 52.9 58.5 Q53.1 59.1 52.6 59.5 Q52.2 59.8 51.6 60.0 Q51.1 60.2 50.5 60.4 Q50.0 60.7 49.6 60.2 Q49.1 59.8 48.8 59.5 Q48.4 59.3 48.0 59.1 Q47.7 58.8 47.1 58.4 Q46.5 58.0 47.2 57.6 Q47.9 57.3 48.2 57.0 Q48.5 56.7 48.9 56.6 Q49.2 56.4 49.6 56.4 Q50.0 56.4 50.5 56.2 Q50.9 56.1 51.5 56.1 Q52.1 56.2 52.7 56.5 Q53.3 56.8 53.0 57.4 Z" />
+      <path d="M75.6 49.7 Q75.4 50.0 75.3 50.2 Q75.3 50.5 75.1 50.6 Q74.9 50.8 74.7 50.9 Q74.5 51.0 74.3 51.3 Q74.0 51.6 73.7 51.4 Q73.4 51.2 73.2 51.0 Q73.1 50.8 73.0 50.6 Q73.0 50.4 72.6 50.2 Q72.2 50.0 72.3 49.7 Q72.4 49.4 72.5 49.1 Q72.7 48.9 73.1 48.9 Q73.5 49.0 73.8 48.8 Q74.0 48.7 74.4 48.5 Q74.8 48.4 75.0 48.7 Q75.2 49.0 75.5 49.2 Q75.9 49.3 75.6 49.7 Z" />
+      <path d="M39.3 43.6 Q39.5 45.1 40.4 45.7 Q40.4 44.6 39.3 43.6 Z" />
+      <path d="M41.3 36.8 Q44.4 38.2 46.6 37.6 Q44.7 36.5 41.3 36.8 Z" />
+      <path d="M37.0 29.2 Q38.8 26.9 38.6 24.9 Q37.2 26.2 37.0 29.2 Z" />
+      <path d="M34.0 34.3 Q34.5 30.2 33.9 27.6 Q33.5 30.2 34.0 34.3 Z" />
+      <path d="M34.7 37.2 Q35.2 39.8 36.2 41.2 Q36.0 39.5 34.7 37.2 Z" />
+      <path d="M43.1 32.7 Q44.9 32.2 45.9 31.4 Q44.7 31.6 43.1 32.7 Z" />
+      <path d="M31.5 35.7 Q28.9 34.4 27.0 34.9 Q28.6 35.9 31.5 35.7 Z" />
+      <path d="M33.9 38.5 Q33.3 42.3 33.8 44.8 Q34.4 42.3 33.9 38.5 Z" />
+      <path d="M29.7 41.0 Q27.1 43.6 26.5 45.9 Q28.4 44.5 29.7 41.0 Z" />
+      <path d="M32.4 33.2 Q31.9 29.9 30.4 28.3 Q30.5 30.5 32.4 33.2 Z" />
+      <path d="M31.6 33.8 Q30.6 31.8 29.4 31.1 Q29.8 32.5 31.6 33.8 Z" />
+      <path d="M34.8 31.6 Q35.9 28.9 35.4 27.0 Q34.4 28.7 34.8 31.6 Z" />
+      <path d="M39.4 39.5 Q40.7 41.4 42.2 41.8 Q41.5 40.4 39.4 39.5 Z" />
+      <path d="M35.0 35.1 Q37.3 31.8 38.4 29.4 Q36.8 31.4 35.0 35.1 Z" />
+      <path d="M58.6 28.9 Q57.0 27.6 55.7 27.7 Q56.6 28.8 58.6 28.9 Z" />
+      <path d="M60.3 30.2 Q56.9 30.5 54.9 31.2 Q57.0 31.0 60.3 30.2 Z" />
+      <path d="M58.2 33.0 Q56.4 33.6 56.2 34.9 Q57.6 34.7 58.2 33.0 Z" />
+      <path d="M63.3 33.5 Q63.3 35.4 64.2 36.3 Q64.4 35.1 63.3 33.5 Z" />
+      <path d="M62.2 29.7 Q59.0 30.7 57.4 32.2 Q59.5 31.7 62.2 29.7 Z" />
+      <path d="M61.0 28.2 Q60.4 25.4 59.2 23.9 Q59.4 25.8 61.0 28.2 Z" />
+      <path d="M60.2 34.7 Q59.0 35.9 59.5 37.1 Q60.5 36.4 60.2 34.7 Z" />
+      <path d="M63.2 29.2 Q66.0 27.0 67.0 24.9 Q65.0 26.1 63.2 29.2 Z" />
+      <path d="M60.4 29.1 Q58.9 27.4 57.6 26.9 Q58.4 28.2 60.4 29.1 Z" />
+      <path d="M47.5 63.8 Q46.3 65.8 46.4 67.3 Q47.3 66.1 47.5 63.8 Z" />
+      <path d="M44.5 60.4 Q41.9 61.1 40.7 62.5 Q42.5 62.2 44.5 60.4 Z" />
+      <path d="M49.9 60.9 Q49.4 62.4 49.8 63.4 Q50.2 62.4 49.9 60.9 Z" />
+      <path d="M49.4 63.1 Q48.9 65.7 49.1 67.5 Q49.5 65.8 49.4 63.1 Z" />
+      <path d="M48.8 58.1 Q45.9 58.3 44.2 59.2 Q46.1 59.3 48.8 58.1 Z" />
+      <path d="M50.9 57.5 Q53.5 54.9 54.7 52.8 Q52.9 54.4 50.9 57.5 Z" />
+      <path d="M56.2 57.4 Q57.7 58.1 58.5 57.2 Q57.5 56.5 56.2 57.4 Z" />
+      <path d="M49.3 61.2 Q48.3 62.7 48.9 63.9 Q49.9 63.0 49.3 61.2 Z" />
+      <path d="M55.0 60.5 Q56.7 62.4 58.4 62.7 Q57.4 61.3 55.0 60.5 Z" />
+      <path d="M50.0 57.4 Q48.3 61.0 48.3 63.5 Q49.6 61.3 50.0 57.4 Z" />
+      <path d="M53.0 62.0 Q54.5 65.6 56.0 67.6 Q55.2 65.3 53.0 62.0 Z" />
+      <path d="M55.8 58.6 Q57.4 59.5 58.5 58.9 Q57.5 58.0 55.8 58.6 Z" />
+      <path d="M72.6 50.2 Q69.6 50.0 67.9 51.1 Q69.9 51.5 72.6 50.2 Z" />
+      <path d="M74.4 49.6 Q76.1 47.2 76.5 45.3 Q75.3 46.8 74.4 49.6 Z" />
+      <path d="M72.9 48.5 Q75.1 51.6 77.0 53.1 Q75.7 51.1 72.9 48.5 Z" />
+      <path d="M74.1 49.7 Q71.1 50.6 69.7 52.0 Q71.6 51.6 74.1 49.7 Z" />
+      <path d="M74.7 49.6 Q76.7 48.2 77.0 46.7 Q75.6 47.4 74.7 49.6 Z" />
+      <path d="M73.9 47.8 Q74.7 45.6 73.8 44.3 Q73.0 45.6 73.9 47.8 Z" />
+      </g>
+      <g fill="rgba(128,10,20,.45)">
+      <path d="M35.6 34.9 Q36.0 35.5 35.8 36.1 Q35.5 36.7 34.7 36.7 Q33.9 36.6 33.4 36.7 Q32.9 36.9 32.3 36.7 Q31.6 36.6 31.4 36.0 Q31.1 35.5 31.8 35.1 Q32.4 34.8 32.7 34.4 Q32.9 34.0 33.5 33.9 Q34.1 33.7 34.7 34.0 Q35.3 34.3 35.6 34.9 Z" />
+      <path d="M62.7 29.4 Q62.9 29.6 62.7 29.9 Q62.5 30.1 62.2 30.4 Q62.0 30.6 61.7 30.5 Q61.4 30.3 61.1 30.3 Q60.7 30.2 60.6 29.9 Q60.4 29.6 60.4 29.3 Q60.4 28.9 60.8 28.7 Q61.2 28.6 61.6 28.6 Q62.0 28.7 62.2 28.9 Q62.5 29.1 62.7 29.4 Z" />
+      <path d="M50.8 57.2 Q50.9 57.5 51.0 58.0 Q51.0 58.4 50.5 58.6 Q50.0 58.8 49.6 58.7 Q49.2 58.5 48.6 58.5 Q48.0 58.5 47.9 58.0 Q47.9 57.6 47.9 57.0 Q47.8 56.5 48.4 56.4 Q49.0 56.2 49.6 56.2 Q50.1 56.2 50.4 56.5 Q50.8 56.8 50.8 57.2 Z" />
+      <path d="M74.4 49.6 Q74.7 49.8 74.7 50.0 Q74.6 50.3 74.4 50.5 Q74.1 50.7 73.8 50.6 Q73.5 50.5 73.3 50.3 Q73.1 50.2 73.1 50.0 Q73.2 49.8 73.0 49.5 Q72.9 49.2 73.2 49.2 Q73.5 49.1 73.8 49.1 Q74.0 49.1 74.1 49.3 Q74.2 49.5 74.4 49.6 Z" />
+      </g>
+    </g>
+    <g className="runs" fill="rgba(70,0,6,.85)" filter="url(#mh-nv-splat-rough)">
+      <path className="run" d="M33.5 37.8 C 33.4 45.0, 33.9 50.4, 34.0 55.8 C 34.5 56.9, 34.6 46.8, 34.5 37.8 Z" />
+      <path className="run" d="M61.5 31.2 C 61.4 36.0, 61.9 39.6, 62.0 43.2 C 62.5 43.9, 62.6 37.2, 62.5 31.2 Z" />
+      <path className="run" d="M49.5 59.5 C 49.4 65.5, 49.9 70.0, 50.0 74.5 C 50.5 75.4, 50.6 67.0, 50.5 59.5 Z" />
+    </g>
+  </svg>
+);
+const XmasNovelAxCrack = () => (
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M50 46 L36 30 L28 8 M50 46 L70 34 L94 26 M50 46 L74 56 L100 60 M50 46 L58 70 L62 100 M50 46 L34 62 L10 74 M50 46 L18 44 L0 40 M36 30 L22 28 M74 56 L82 72 M34 62 L30 84" stroke="rgba(0,0,0,.55)" strokeWidth=".9" vectorEffect="non-scaling-stroke" />
+      <path d="M50 46 L36 30 L28 8 M50 46 L70 34 L94 26 M50 46 L74 56 L100 60 M50 46 L58 70 L62 100 M50 46 L34 62 L10 74 M50 46 L18 44 L0 40 M36 30 L22 28 M74 56 L82 72 M34 62 L30 84" stroke="rgba(225,230,240,.5)" strokeWidth=".45" vectorEffect="non-scaling-stroke" />
+    </g>
+  </svg>
+);
+// 合図(音の担当が聞ける口): 窓へ 'mh-xmas-novel-ax-cue' を出す(detail: { ax, row })
+const xmasNovelAxCue = (list, row) => { try { if (typeof window !== 'undefined' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-xmas-novel-ax-cue', { detail: { ax: list, row: row ? row.id : '' } })); } catch (e) { /* 合図が出せなくても読み進める */ } };
 // 遺影の印の読み上げ
 const XMAS_NOVEL_MOURN_LABEL = '亡くなった(写真に喪章)';
 const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, picked = '' }) => (
@@ -78266,6 +78429,12 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   // 台本の〔音:ノック〕も、文で叩いた物を選び分ける(r1129。小さな「……コン」が重い「ドン」で鳴っていた)
   if (kindIn === 'L.knock') { const kk = xmasNovelKnockKind(row && row.x); if (XMAS_NOVEL_SE_SEQ[kk]) { xmasNovelRowSe('S.' + kk, Number(times) || undefined, row); return; } }
   if (/^[LF]\./.test(String(kindIn))) { xmasNovelLibPlay(kindIn, Number(times) || 0); return; }
+  // Q. = 予約の名前(襲われる場面の音・2026-11-29)。合成の部品にその名前ができていれば鳴らし、無ければ黙って進む
+  if (/^Q\./.test(String(kindIn))) {
+    const id = String(kindIn).slice(2);
+    try { const lib = typeof window !== 'undefined' && window.MH_SE_SYNTH; if (lib && Array.isArray(lib.list) && lib.list.some((x) => x && x.id === id)) xmasNovelLibPlay(`L.${id}`, Number(times) || 0); } catch (e) { /* 無ければ鳴らさない */ }
+    return;
+  }
   const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
@@ -79131,6 +79300,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [reply, setReply] = useState(null); // { list:[行], i, then, q } 問いの返しを読んでいるところ
   const [shown, setShown] = useState(0); // 文字送りで出した字数
   const [fx, setFx] = useState(null); // { kind, n }
+  const [axNow, setAxNow] = useState(null); // { list, n } 襲われる場面の一瞬の演出(衝撃・影・手)
   const [curtain, setCurtain] = useState(null);
   const [transit, setTransit] = useState(null); // { dir:'in'|'out', n } 外側⇔ゲームの中の切り替え(画面に吸い込まれる/画面から引く) // 'down'(下りて閉じたまま)/ 'up'(上がっていく)
   const replayRef = useRef(false);
@@ -79288,6 +79458,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   // 既読飛ばしの間は帯の1回の音を止める(r1126-093 追記3)
   useEffect(() => { xmasNovelSeQuiet = !!skip; if (skip) { xmasNovelSeStop(); xmasNovelLibStopAll(); } }, [skip]);
+  useEffect(() => { if (!axNow || axNow.list.includes('splat')) return undefined; const id = setTimeout(() => setAxNow((v) => (v && v.n === axNow.n ? null : v)), 1800); return () => clearTimeout(id); }, [axNow]);
   // 場所の環境音: 読んでいる場面の背景で決め、題の画面は柱時計。選択肢を待つ間のチクタクとかぶる柱時計は、その間だけ止める。
   //   既読飛ばしで場面がつぎつぎ替わっても重ねないよう、0.35 秒落ち着いてから替える。閉じたら止める
   const ambSceneId = st && st.scene ? st.scene.id : '';
@@ -79377,6 +79548,17 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       if (r.fx.includes('curtainUp')) { setCurtain('up'); setTimeout(() => setCurtain((c) => (c === 'up' ? null : c)), 1700); }
       if (r.fx.includes('title') || r.fx.includes('chapter')) { setCard({ kind: r.fx.includes('title') ? 'title' : 'band', text: r.x }); setShown(99999); return s; }
     } else { pendingFxRef.current = null; setFx((f) => (f && f.kind === 'dark' ? null : f)); }
+    // 襲われる場面の一瞬の演出(〔演出:衝撃〕〔演出:犯人の影〕〔演出:手〕)。既読飛ばし中は出さない。〔間〕のある行は間のあとに
+    {
+      const mo = Array.isArray(r.ax) ? r.ax.filter((a) => XMAS_NOVEL_AX_MOMENT.includes(a)) : [];
+      if (mo.length && !skip) {
+        const go = () => { setAxNow({ list: mo, n: Date.now() }); if (mo.includes('hit') || mo.includes('hitW')) xmasNovelQuake(stageRef.current, 2); xmasNovelAxCue(mo, r); };
+        if (holdMs) later.push(go); else go();
+      } else {
+        setAxNow(null); // 血しぶきは次の行で消える
+        if (Array.isArray(r.ax) && r.ax.length && !skip) xmasNovelAxCue(r.ax, r);
+      }
+    }
     // 遺体・倒れた影が初めて出る行: 文のあいだは暗転、出きってから明けて出す(同じ人が続く行はそのまま)
     {
       const bodyKey = r.t === 'band' ? (r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '')) : '';
@@ -79725,6 +79907,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   // ---- 読む画面 ----
   const isBand = row && row.t === 'band';
   const isLine = row && row.t === 'line';
+  // 襲われる・死に近づく場面の視界(場面の頭からいまの行までの〔演出〕を重ねる)と、この行だけの演出
+  const vision = mode === 'read' && scene && st && st.cur ? xmasNovelVisionAt(scene, st.cur.idx) : {};
+  const rowAx = row && Array.isArray(row.ax) ? row.ax : [];
+  const axLast = rowAx.includes('last') && (isLine || isBand);
+  const axFadeText = rowAx.includes('fade') && !typing;
   const darkNow = fx && fx.kind === 'dark';
   const name = isLine ? xmasNovelNameOf(row) : '';
   const rowRuby = (row && rubyRef.current.at.get(row)) || null; // ふりがな(r1126-117)
@@ -79741,7 +79928,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   );
   const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues; // 候補を絞る問い(r1126-099 追記1)
   return (
-    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}>
+    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
+      data-ax-tilt={vision.tilt || undefined} data-ax-last={axLast ? '' : undefined} data-ax-fadetext={axFadeText ? '' : undefined}>
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
@@ -79752,6 +79940,28 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         {isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && <XmasNovelFallen />}
         {reveal && reveal.id === rowKey && <div key={`veil-${reveal.n}`} className={`mh-nv-veil ${reveal.stage}${reveal.fast ? ' fast' : ''}`} data-xmas-novel-veil={reveal.stage} />}
         {fx && <div key={fx.n} className={`mh-nv-fx ${fx.kind}`} />}
+        {(vision.tunnel || vision.blur || vision.pulse || vision.fade) && (
+          <div className="mh-nv-vision" aria-hidden="true" data-xmas-novel-vision={Object.keys(vision).join(' ')}>
+            {vision.blur && <div className="blur" data-lv={vision.blur} />}
+            {vision.fade && <div key={`dim-${vision.fade}`} className="dim" data-lv={vision.fade} />}
+            {vision.tunnel && <div key={`tun-${vision.tunnel}`} className="tun" data-lv={vision.tunnel} />}
+            {vision.pulse && <div className="beat" data-lv={vision.pulse} />}
+          </div>
+        )}
+        {axNow && (
+          <div key={`ax-${axNow.n}`} className="mh-nv-ax" aria-hidden="true" data-xmas-novel-ax={axNow.list.join(' ')}>
+            {axNow.list.includes('hit') && <><div className="flash red" /><div className="crack"><XmasNovelAxCrack /></div></>}
+            {axNow.list.includes('hitW') && <><div className="flash white" /><div className="crack"><XmasNovelAxCrack /></div></>}
+            {axNow.list.includes('culprit') && <div className="culprit"><XmasNovelAxCulprit /></div>}
+            {axNow.list.includes('hand') && <div className="hand"><XmasNovelAxHand /></div>}
+            {axNow.list.includes('splat') && <div className="splat"><XmasNovelAxSplat /></div>}
+          </div>
+        )}
+        {axLast && (
+          <div key={`last-${row.id}`} className="mh-nv-last mh-nv-serif" data-xmas-novel-last>
+            <div className="in"><XmasNovelWrap text={text} shown={shown} ruby={null} /></div>
+          </div>
+        )}
         <XmasNovelPaperLayer row={(isBand || isLine) ? row : null} text={text} shown={shown} fill={(x) => xmasNovelFill(x, playerName)} fast={fxFast(unreadRef.current)} still={skip} />
         {isBand && Array.isArray(row.fx) && row.fx.includes('letter') && <XmasNovelPaperArea key={`letter-${row.id}`} k={`letter-${row.id}`} still={skip}><div className="mh-nv-letter mh-nv-serif" data-xmas-novel-letter>{String(text).replace(/／/g, '\n')}</div></XmasNovelPaperArea>}
         {inside && <div className="mh-nv-crt" data-xmas-novel-inside />}

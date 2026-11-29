@@ -62,6 +62,9 @@ Object.assign(SOUND_MARKS, {
   // r1129 録音(CC0・tools/art-sources/se-library/opengameart/README.md)。帯の音の表からも、1打ごとに替えて鳴らす
   扉を叩く録音: 'F.knock-wood-1', 扉を叩く録音2: 'F.knock-wood-2', 扉を叩く録音3: 'F.knock-wood-3', 重い扉を叩く録音: 'F.knock-heavy-1', 重い扉を叩く録音2: 'F.knock-heavy-2',
   振り子の録音: 'F.clock-tick', 振り子の録音2: 'F.clock-tock', 閉まる扉の録音: 'F.door-close', 閉まる扉の録音2: 'F.door-close-2', きしむ扉の録音: 'F.door-creak', 割れるガラスの録音: 'F.glass-break',
+  // 襲われる・死に近づく場面の音(2026-11-29)。鼓動は今ある心臓の音。Q. = 予約の名前: 合成の部品(MH_SE_SYNTH)にその名前ができたら鳴り、まだ無ければ黙って進む
+  //   音の中身は効果音の担当が作る(docs/progress/event-xmas-2026/assault-fx/README.md の表)
+  鼓動: 'L.heartbeat', 襲撃: 'Q.assault', もみ合い: 'Q.struggle', 耳鳴り: 'Q.ringing', 遠のく: 'Q.fadeAway', 意識が遠のく: 'Q.fadeAway', 最後の息: 'Q.lastBreath',
   // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
   カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
 });
@@ -78,6 +81,19 @@ const PAPER_MARKS = { 招待状: 'invite', 黒い招待状: 'invite-black', 手�
 //   効果音のある行に〔無音〕〔間〕を付けると「BGM を切る→一拍→効果音」になる / ゆっくり = 一字ずつ遅く / 一気に = 全部いちどに出す。
 //   多いと効かないので、1章(場面の chapter)で札を付けるのは3か所まで(道具が「注意」に出す)
 const PAUSE_MAX_MS = 1500;
+// 〔演出:衝撃〕〔演出:視界狭まる〕〔演出:鼓動〕〔演出:遠のく〕〔演出:最後の思い〕… 襲われる・死に近づく場面の画面演出(2026-11-29 社長「死ぬまでの描写があっさり」)。
+//   台詞にも帯にも書ける(画面に出さない)。一覧と使い方: docs/progress/event-xmas-2026/assault-fx/README.md。画面は 79-screen-xmas-novel.jsx の XMAS_NOVEL_AX
+//   その行だけ: 衝撃(赤) 衝撃:白 犯人の影 手 血しぶき 最後の思い / 場面の終わり(か〔演出:戻る〕)まで続く: 視界狭まる ぼやける 傾く 鼓動 遠のく(重ねるほど強く)
+const AX_MARKS = { 衝撃: 'hit', '衝撃:赤': 'hit', '衝撃:白': 'hitW', 白い衝撃: 'hitW', 視界狭まる: 'tunnel', 視界が狭まる: 'tunnel', ぼやける: 'blur', 傾く: 'tilt', 鼓動: 'pulse',
+  遠のく: 'fade', 意識が遠のく: 'fade', 最後の思い: 'last', 血しぶき: 'splat', 血が飛ぶ: 'splat', 犯人の影: 'culprit', 影: 'culprit', 手: 'hand', 戻る: 'clear', 晴れる: 'clear' };
+const takeAxMarks = (s, where) => {
+  const ax = [];
+  s = String(s || '').replace(/〔演出\s*[:：]\s*([^〕]+)〕/g, (_, v) => {
+    String(v).split(/[・、,]+/).map((x) => x.replace(/\s+/g, '')).filter(Boolean).forEach((x) => { const k = AX_MARKS[x]; if (k) ax.push(k); else note(where, `知らない演出の印「${x}」`); });
+    return '';
+  });
+  return { s, ax: [...new Set(ax)] };
+};
 const takePauseMarks = (s, where) => {
   let hush = false; let wait = 0; let pace = '';
   s = String(s || '').replace(/〔無音〕/g, () => { hush = true; return ''; })
@@ -91,10 +107,11 @@ const takePauseMarks = (s, where) => {
     .replace(/〔(ゆっくり|一気に)〕/g, (_, n) => { pace = n === 'ゆっくり' ? 'slow' : 'fast'; return ''; });
   return { s, hush, wait, pace };
 };
-const putPauseMarks = (row, pm) => { if (pm.hush) row.hush = 1; if (pm.wait) row.wait = pm.wait; if (pm.pace) row.pace = pm.pace; return row; };
+const putPauseMarks = (row, pm) => { if (pm.hush) row.hush = 1; if (pm.wait) row.wait = pm.wait; if (pm.pace) row.pace = pm.pace; if (pm.ax && pm.ax.length) row.ax = pm.ax; return row; };
 const takeTextMarks = (s, where) => {
   let tx = ''; let paper = null;
   const pm = takePauseMarks(s, where); s = pm.s;
+  const am = takeAxMarks(s, where); s = am.s; if (am.ax.length) pm.ax = am.ax;
   s = String(s || '').replace(/〔字\s*[:：]\s*([^〕]+)〕/g, (_, n) => { const k = TX_MARKS[n.trim()]; if (k) tx = k; else note(where, `知らない字の印「${n.trim()}」`); return ''; })
     .replace(/〔紙\s*[:：]\s*([^〕|｜]+)(?:[|｜]([^〕]*))?〕/g, (_, n, x) => { const k = PAPER_MARKS[n.trim()]; if (k) paper = x && x.trim() ? { k, x: x.trim() } : { k }; else note(where, `知らない紙の印「${n.trim()}」`); return ''; })
     .replace(/\s{2,}/g, ' ').trim();
