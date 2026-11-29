@@ -54,6 +54,7 @@ const parseJson = (text) => {
       results.push(...r.json.results); usd += Number(r.json.usd) || 0;
     }
     if (waiting) { console.log(`まだ ${waiting}本`); process.exit(3); }
+    fs.writeFileSync(path.join(OUT, 'batch-results.json'), JSON.stringify({ results }, null, 1)); // 生の返事も残す(月末の総点検で足した)
     const man = JSON.parse(fs.readFileSync(path.join(OUT, 'manifest.json'), 'utf8')); const all = [], bad = [];
     for (const r of results) {
       const list = r.type === 'succeeded' ? parseJson(r.text) : null;
