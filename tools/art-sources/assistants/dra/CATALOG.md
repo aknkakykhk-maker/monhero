@@ -15,8 +15,8 @@
 | --- | --- | ---: | --- | --- | --- |
 | 全身絵 | なし | 0 | | | |
 | 立ち絵 | なし | 0 | | | |
-| バスト絵 | `monster-hero/images/assistant/dra_<表情>.PNG` | 8 | 2026-09-17 #1468(8枚) | `tools/art-sources/assistants/dra/normal/bust/dra-expressions-sheet.png` | 8表情のシートから切り出し(`tools/image/split-expression-sheet.js`) |
-| 顔アイコン | `monster-hero/images/assistant/face/dra_<表情>.PNG` | 8 | 2026-09-17 #1468(8枚) | `monster-hero/images/assistant/dra_*.PNG` | `tools/make-assistant-faces.js`(バスト絵から) |
+| バスト絵 | `monster-hero/images/assistant/dra_angry.webp<表情>.webp` | 8 | 2026-09-17 #1468(8枚) | `tools/art-sources/assistants/dra/normal/bust/dra-expressions-sheet.png` | 8表情のシートから切り出し(`tools/image/split-expression-sheet.js`) |
+| 顔アイコン | `monster-hero/images/assistant/face/dra_<表情>.PNG` | 8 | 2026-09-17 #1468(8枚) | `monster-hero/images/assistant/dra_*.webp` | `tools/make-assistant-faces.js`(バスト絵から) |
 
 ## 服「クリスマス」(santa)
 

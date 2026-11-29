@@ -41,7 +41,7 @@ def parse_path(path, who, fullbody_names):
     parts = rel.split("/")
     fname = parts[-1]
     dirs = parts[:-1]
-    stem = re.sub(r"\.(png|PNG|jpg|jpeg)$", "", fname)
+    stem = re.sub(r"\.(png|PNG|webp|jpg|jpeg)$", "", fname)
 
     prefix2char = {v["prefix"]: k for k, v in who.items()}
     base2set = {v: k for k, v in fullbody_names.items()}  # "momosuke_halloween" -> "momosuke/halloween"

@@ -118,26 +118,28 @@ def main():
         served, orig, label = row[:3]
         only_keys = row[3] if len(row) > 3 else None
         rel = os.path.relpath(served, IMG) if served.startswith(IMG) else os.path.relpath(served, ROOT)
+        # 待ち・例外の一覧は表の名前(.png)で書く。WebP にした絵(art_webp.py・r1126-119 追記1)も同じ名前で引く
+        key = rel[:-5] + '.png' if rel.endswith('.webp') else rel
         if only and only not in rel:
             continue
         d, s = M.compare(orig, served)
         f = [k for k in M.failures(d) if not only_keys or k in only_keys]
         rows.append({'file': rel, 'source': label, 'scale': round(s, 3), **{k: round(v, 4) for k, v in d.items()}, 'fail': f})
         mark = 'NG' if f else 'ok'
-        if rel in keep:
+        if key in keep:
             mark = '例外'
             if show_all:
-                print('%s %-44s %s  理由 %s' % (mark, rel, M.fmt(d), keep[rel]))
+                print('%s %-44s %s  理由 %s' % (mark, rel, M.fmt(d), keep[key]))
             continue
-        if f and rel in pending:
-            waiting.append(rel)
+        if f and key in pending:
+            waiting.append(key)
             mark = '待ち'
         elif f:
             bad.append(rows[-1])
-        elif rel in pending:
-            cleared.append(rel)
+        elif key in pending:
+            cleared.append(key)
             mark = '外す'
-        if (f and rel not in pending) or show_all or rel in cleared:
+        if (f and key not in pending) or show_all or key in cleared:
             print('%s %-44s %s  原本 %s' % (mark, rel, M.fmt(d), label))
     if '--json' in sys.argv:
         with open(sys.argv[sys.argv.index('--json') + 1], 'w', encoding='utf-8') as fp:
