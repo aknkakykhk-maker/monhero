@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 51a48694a845e5dd
+// source-sha256: d54a2bd83df00def
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -170755,6 +170755,53 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-btn.wide { min-height: 50px; width: 100%; font-size: 15px; border-radius: 12px; }
 .mh-nv-btn:disabled { opacity: .4; }
 .mh-nv-fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+/* ---- 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/README.md) ---- */
+.mh-nv-vision, .mh-nv-ax { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.mh-nv-vision > div { position: absolute; inset: 0; }
+.mh-nv-vision .blur { -webkit-backdrop-filter: blur(1.6px); backdrop-filter: blur(1.6px); }
+.mh-nv-vision .blur[data-lv='2'] { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.mh-nv-vision .blur[data-lv='3'] { -webkit-backdrop-filter: blur(4.5px); backdrop-filter: blur(4.5px); }
+.mh-nv-vision .dim { background: #000; opacity: .25; animation: mh-nv-ax-in 2.2s ease both; }
+.mh-nv-vision .dim[data-lv='2'] { opacity: .45; }
+.mh-nv-vision .dim[data-lv='3'] { opacity: .65; }
+.mh-nv-vision .tun { background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(0,0,0,0) 38%, rgba(0,0,0,.9) 100%); animation: mh-nv-ax-in 1.6s ease both; }
+.mh-nv-vision .tun[data-lv='2'] { background: radial-gradient(ellipse 52% 44% at 50% 42%, rgba(0,0,0,0) 30%, rgba(0,0,0,.95) 100%); }
+.mh-nv-vision .tun[data-lv='3'] { background: radial-gradient(ellipse 36% 30% at 50% 42%, rgba(0,0,0,0) 22%, rgba(0,0,0,.97) 100%); }
+.mh-nv-vision .beat { background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(60,0,6,0) 45%, rgba(80,0,8,.6) 100%); animation: mh-nv-ax-beat 1.1s ease-in-out infinite; }
+.mh-nv-vision .beat[data-lv='2'], .mh-nv-vision .beat[data-lv='3'] { animation-duration: .8s; }
+@keyframes mh-nv-ax-in { from { opacity: 0; } }
+@keyframes mh-nv-ax-beat { 0%, 100% { opacity: .3; } 12% { opacity: .75; } 24% { opacity: .4; } 34% { opacity: .65; } 55% { opacity: .3; } }
+.mh-nv-bg, .mh-nv-fig { transition: opacity .6s ease, rotate 1.6s ease, scale 1.6s ease; }
+.mh-nv[data-ax-tilt] .mh-nv-bg, .mh-nv[data-ax-tilt] .mh-nv-fig { rotate: -2.5deg; scale: 1.06; }
+.mh-nv[data-ax-tilt='2'] .mh-nv-bg, .mh-nv[data-ax-tilt='2'] .mh-nv-fig, .mh-nv[data-ax-tilt='3'] .mh-nv-bg, .mh-nv[data-ax-tilt='3'] .mh-nv-fig { rotate: -5deg; scale: 1.12; }
+/* 一瞬の演出: 光は1度だけ・0.55秒・明るさは半分まで */
+.mh-nv-ax .flash { position: absolute; inset: 0; opacity: 0; animation: mh-nv-ax-flash .55s ease-out both; }
+.mh-nv-ax .flash.red { background: radial-gradient(ellipse at 50% 45%, rgba(170,10,20,.55), rgba(90,0,8,.8)); }
+.mh-nv-ax .flash.white { background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.9), rgba(220,225,240,.7)); }
+@keyframes mh-nv-ax-flash { 0% { opacity: 0; } 18% { opacity: .5; } 100% { opacity: 0; } }
+.mh-nv-ax .crack { position: absolute; inset: 0; animation: mh-nv-ax-crack 1.6s ease-out both; }
+.mh-nv-ax .crack svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-crack { 0% { opacity: 0; transform: scale(.96); } 10% { opacity: 1; transform: none; } 60% { opacity: .8; } 100% { opacity: 0; } }
+.mh-nv-ax .culprit { position: absolute; left: -14%; bottom: 16%; height: 84%; aspect-ratio: 200 / 300; filter: blur(.5px) drop-shadow(0 0 1.5px rgba(190,200,225,.55)) drop-shadow(0 0 10px rgba(150,165,200,.28)); animation: mh-nv-ax-culprit 1.5s cubic-bezier(.2,.8,.3,1) both; }
+.mh-nv-ax .culprit svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-culprit { 0% { opacity: 0; transform: translateX(-40%); } 22% { opacity: .92; transform: translateX(0); } 70% { opacity: .9; transform: translateX(6%); } 100% { opacity: 0; transform: translateX(10%); } }
+.mh-nv-ax .hand { position: absolute; right: -10%; bottom: 14%; width: min(70vw, 460px); rotate: -28deg; aspect-ratio: 1; filter: blur(.4px) drop-shadow(0 0 1.5px rgba(190,200,225,.55)) drop-shadow(0 0 10px rgba(150,165,200,.28)); animation: mh-nv-ax-hand 1.5s cubic-bezier(.2,.8,.3,1) both; }
+.mh-nv-ax .hand svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-hand { 0% { opacity: 0; transform: translate(35%, 35%); } 30% { opacity: .95; transform: translate(0, 0); } 72% { opacity: .9; transform: translate(-4%, -4%); } 100% { opacity: 0; transform: translate(-6%, -6%); } }
+/* 最後の思い: 文の枠を消し、暗闇の中に一行だけ浮かぶ */
+.mh-nv-last { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: 0 9vw; background: #000; pointer-events: none; animation: mh-nv-ax-in 1.4s ease both; }
+.mh-nv-last .in { max-width: 30em; color: #cfc6b4; font-size: 18px; line-height: 2; letter-spacing: .06em; text-align: center; text-shadow: 0 0 10px rgba(207,198,180,.25); animation: mh-nv-ax-in 2.4s ease .5s both; }
+.mh-nv[data-ax-last] .mh-nv-box { opacity: 0; }
+/* 遠のく行: 文が出きったら、字がにじんでゆっくり薄れる */
+.mh-nv[data-ax-fadetext] .mh-nv-text { animation: mh-nv-ax-textfade 3.2s ease-in .4s both; }
+@keyframes mh-nv-ax-textfade { to { opacity: .4; filter: blur(1.4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mh-nv-vision .beat { animation: none; opacity: .45; }
+  .mh-nv-ax .culprit, .mh-nv-ax .hand { animation-name: mh-nv-ax-still; }
+  .mh-nv-ax .flash { animation-duration: .9s; }
+  .mh-nv[data-ax-tilt] .mh-nv-bg, .mh-nv[data-ax-tilt] .mh-nv-fig { rotate: none; scale: none; }
+}
+@keyframes mh-nv-ax-still { 0%, 100% { opacity: 0; } 30%, 70% { opacity: .9; } }
 .mh-nv-fx.dark { background: #000; animation: mh-nv-fade .5s ease both; }
 .mh-nv-fx.white { background: #fff; animation: mh-nv-flash .9s ease both; }
 .mh-nv-fx.red { background: #b0101a; mix-blend-mode: screen; animation: mh-nv-flash .45s ease both; }
@@ -172971,6 +173018,67 @@ const XmasNovelMourn = ({
   d: "M50 0 L52 0 L100 48 L100 50 Z M72 0 L74 0 L100 26 L100 28 Z",
   fill: "rgba(170,166,176,.32)"
 })));
+const XMAS_NOVEL_AX_MOMENT = Object.freeze(['hit', 'hitW', 'culprit', 'hand']);
+const XMAS_NOVEL_AX_KEEP = Object.freeze(['tunnel', 'blur', 'tilt', 'pulse', 'fade']);
+const xmasNovelVisionAt = (scene, idx) => {
+  let v = {};
+  const rows = scene && Array.isArray(scene.rows) ? scene.rows : [];
+  const at = Number.isFinite(idx) ? idx : -1;
+  for (let i = 0; i <= at && i < rows.length; i += 1) {
+    const ax = rows[i] && Array.isArray(rows[i].ax) ? rows[i].ax : [];
+    ax.forEach(a => {
+      if (a === 'clear') v = {};else if (XMAS_NOVEL_AX_KEEP.includes(a)) v = {
+        ...v,
+        [a]: Math.min(3, (v[a] || 0) + 1)
+      };
+    });
+  }
+  return v;
+};
+const XmasNovelAxCulprit = () => React.createElement("svg", {
+  viewBox: "0 0 200 300",
+  preserveAspectRatio: "xMinYMax meet",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M70 22 C 54 20 44 36 47 54 C 49 68 57 77 66 82 C 46 86 28 98 20 120 C 12 142 8 196 4 300 L 30 292 L 46 300 L 66 290 L 88 300 L 106 292 L 120 300 C 116 250 112 212 116 182 C 130 170 150 162 168 157 L 187 150 C 193 148 197 153 192 157 L 177 163 L 195 161 C 201 161 201 167 195 168 L 175 171 L 191 173 C 197 174 196 180 190 180 L 168 179 C 150 183 132 187 118 195 C 117 160 113 122 105 105 C 97 93 89 87 82 83 C 92 77 99 64 96 49 C 94 33 84 23 70 22 Z",
+  fill: "#020203"
+}));
+const XmasNovelAxHand = () => React.createElement("svg", {
+  viewBox: "0 0 200 200",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M200 200 L130 128 C 122 118 118 104 120 92 L 112 52 C 110 42 122 40 125 50 L 133 82 L 130 34 C 129 23 143 22 144 33 L 147 80 L 151 28 C 152 17 166 18 165 29 L 162 82 L 170 40 C 172 30 185 33 183 43 L 175 96 L 190 76 C 196 68 207 75 202 84 Z",
+  fill: "#020203"
+}));
+const XmasNovelAxCrack = () => React.createElement("svg", {
+  viewBox: "0 0 100 100",
+  preserveAspectRatio: "none",
+  "aria-hidden": "true"
+}, React.createElement("g", {
+  fill: "none",
+  strokeLinecap: "round",
+  strokeLinejoin: "round"
+}, React.createElement("path", {
+  d: "M50 46 L36 30 L28 8 M50 46 L70 34 L94 26 M50 46 L74 56 L100 60 M50 46 L58 70 L62 100 M50 46 L34 62 L10 74 M50 46 L18 44 L0 40 M36 30 L22 28 M74 56 L82 72 M34 62 L30 84",
+  stroke: "rgba(0,0,0,.55)",
+  strokeWidth: ".9",
+  vectorEffect: "non-scaling-stroke"
+}), React.createElement("path", {
+  d: "M50 46 L36 30 L28 8 M50 46 L70 34 L94 26 M50 46 L74 56 L100 60 M50 46 L58 70 L62 100 M50 46 L34 62 L10 74 M50 46 L18 44 L0 40 M36 30 L22 28 M74 56 L82 72 M34 62 L30 84",
+  stroke: "rgba(225,230,240,.5)",
+  strokeWidth: ".45",
+  vectorEffect: "non-scaling-stroke"
+})));
+const xmasNovelAxCue = (list, row) => {
+  try {
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-xmas-novel-ax-cue', {
+      detail: {
+        ax: list,
+        row: row ? row.id : ''
+      }
+    }));
+  } catch (e) {}
+};
 const XMAS_NOVEL_MOURN_LABEL = '亡くなった(写真に喪章)';
 const XmasNovelCast = ({
   states = {},
@@ -173473,6 +173581,14 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   }
   if (/^[LF]\./.test(String(kindIn))) {
     xmasNovelLibPlay(kindIn, Number(times) || 0);
+    return;
+  }
+  if (/^Q\./.test(String(kindIn))) {
+    const id = String(kindIn).slice(2);
+    try {
+      const lib = typeof window !== 'undefined' && window.MH_SE_SYNTH;
+      if (lib && Array.isArray(lib.list) && lib.list.some(x => x && x.id === id)) xmasNovelLibPlay(`L.${id}`, Number(times) || 0);
+    } catch (e) {}
     return;
   }
   const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
@@ -174935,6 +175051,7 @@ const XmasNovelScreen = ({
   const [reply, setReply] = useState(null);
   const [shown, setShown] = useState(0);
   const [fx, setFx] = useState(null);
+  const [axNow, setAxNow] = useState(null);
   const [curtain, setCurtain] = useState(null);
   const [transit, setTransit] = useState(null);
   const replayRef = useRef(false);
@@ -175165,6 +175282,11 @@ const XmasNovelScreen = ({
       xmasNovelLibStopAll();
     }
   }, [skip]);
+  useEffect(() => {
+    if (!axNow) return undefined;
+    const id = setTimeout(() => setAxNow(v => v && v.n === axNow.n ? null : v), 1800);
+    return () => clearTimeout(id);
+  }, [axNow]);
   const ambSceneId = st && st.scene ? st.scene.id : '';
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
@@ -175299,6 +175421,20 @@ const XmasNovelScreen = ({
     } else {
       pendingFxRef.current = null;
       setFx(f => f && f.kind === 'dark' ? null : f);
+    }
+    {
+      const mo = Array.isArray(r.ax) ? r.ax.filter(a => XMAS_NOVEL_AX_MOMENT.includes(a)) : [];
+      if (mo.length && !skip) {
+        const go = () => {
+          setAxNow({
+            list: mo,
+            n: Date.now()
+          });
+          if (mo.includes('hit') || mo.includes('hitW')) xmasNovelQuake(stageRef.current, 2);
+          xmasNovelAxCue(mo, r);
+        };
+        if (holdMs) later.push(go);else go();
+      } else if (Array.isArray(r.ax) && r.ax.length && !skip) xmasNovelAxCue(r.ax, r);
     }
     {
       const bodyKey = r.t === 'band' ? r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '') : '';
@@ -176036,6 +176172,10 @@ const XmasNovelScreen = ({
   }
   const isBand = row && row.t === 'band';
   const isLine = row && row.t === 'line';
+  const vision = mode === 'read' && scene && st && st.cur ? xmasNovelVisionAt(scene, st.cur.idx) : {};
+  const rowAx = row && Array.isArray(row.ax) ? row.ax : [];
+  const axLast = rowAx.includes('last') && (isLine || isBand);
+  const axFadeText = rowAx.includes('fade') && !typing;
   const darkNow = fx && fx.kind === 'dark';
   const name = isLine ? xmasNovelNameOf(row) : '';
   const rowRuby = row && rubyRef.current.at.get(row) || null;
@@ -176067,7 +176207,10 @@ const XmasNovelScreen = ({
     "data-xmas-novel": "read",
     "data-scene": scene ? scene.id : '',
     "data-row": row ? row.id : '',
-    "data-nv-night": ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined
+    "data-nv-night": ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined,
+    "data-ax-tilt": vision.tilt || undefined,
+    "data-ax-last": axLast ? '' : undefined,
+    "data-ax-fadetext": axFadeText ? '' : undefined
   }, React.createElement("div", {
     ref: stageRef,
     className: "mh-nv-stage",
@@ -176112,7 +176255,52 @@ const XmasNovelScreen = ({
   }), fx && React.createElement("div", {
     key: fx.n,
     className: `mh-nv-fx ${fx.kind}`
-  }), React.createElement(XmasNovelPaperLayer, {
+  }), (vision.tunnel || vision.blur || vision.pulse || vision.fade) && React.createElement("div", {
+    className: "mh-nv-vision",
+    "aria-hidden": "true",
+    "data-xmas-novel-vision": Object.keys(vision).join(' ')
+  }, vision.blur && React.createElement("div", {
+    className: "blur",
+    "data-lv": vision.blur
+  }), vision.fade && React.createElement("div", {
+    key: `dim-${vision.fade}`,
+    className: "dim",
+    "data-lv": vision.fade
+  }), vision.tunnel && React.createElement("div", {
+    key: `tun-${vision.tunnel}`,
+    className: "tun",
+    "data-lv": vision.tunnel
+  }), vision.pulse && React.createElement("div", {
+    className: "beat",
+    "data-lv": vision.pulse
+  })), axNow && React.createElement("div", {
+    key: `ax-${axNow.n}`,
+    className: "mh-nv-ax",
+    "aria-hidden": "true",
+    "data-xmas-novel-ax": axNow.list.join(' ')
+  }, axNow.list.includes('hit') && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "flash red"
+  }), React.createElement("div", {
+    className: "crack"
+  }, React.createElement(XmasNovelAxCrack, null))), axNow.list.includes('hitW') && React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "flash white"
+  }), React.createElement("div", {
+    className: "crack"
+  }, React.createElement(XmasNovelAxCrack, null))), axNow.list.includes('culprit') && React.createElement("div", {
+    className: "culprit"
+  }, React.createElement(XmasNovelAxCulprit, null)), axNow.list.includes('hand') && React.createElement("div", {
+    className: "hand"
+  }, React.createElement(XmasNovelAxHand, null))), axLast && React.createElement("div", {
+    key: `last-${row.id}`,
+    className: "mh-nv-last mh-nv-serif",
+    "data-xmas-novel-last": true
+  }, React.createElement("div", {
+    className: "in"
+  }, React.createElement(XmasNovelWrap, {
+    text: text,
+    shown: shown,
+    ruby: null
+  }))), React.createElement(XmasNovelPaperLayer, {
     row: isBand || isLine ? row : null,
     text: text,
     shown: shown,
