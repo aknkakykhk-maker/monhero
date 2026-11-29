@@ -1495,7 +1495,8 @@ const xmasNovelSe = (kind) => {
     // 2026-11-28 社長「SEとかも明るすぎる」(台帳 r1126-093 追記1): 明るい・軽い音をやめ、手持ちの低く重い・静かな音へ。
     //   物音(tap・clap)= 低いこもった「コトッ」(trainingDice)/ オルゴール(music)= 下がっていく2音(trainingFail)/ 手がかり = 低い2音(enemyMove)/
     //   正解 = 重い「ドン」(attack。前の victory はファンファーレで、曲まで止めていた)/ はずれ = 低いうなり(trainingBad)/ 衝撃 = 今のまま(enemyAttack)
-    const map = { clap: 'trainingDice', laugh: 'enemySpecial', impact: 'enemyAttack', music: 'trainingFail', tap: 'trainingDice', clue: 'enemyMove', ok: 'attack', ng: 'trainingBad' };
+    // 手がかり・正解・はずれ・衝撃・物音は上の素材庫の音(XMAS_NOVEL_SE_LIB_DIRECT)、笑い声はファイルで鳴る。ここに残すのは素材庫に無い物だけ(対応表に鳴らない音を載せない)
+    const map = { clap: 'trainingDice', music: 'trainingFail' };
     const fn = (Audio_.fgSe || Audio_.se)[map[kind] || 'trainingDice'];
     if (typeof fn === 'function') fn();
   } catch (e) { /* 音が出せなくても読み進める */ }
@@ -2315,7 +2316,7 @@ const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([
   { k: 'bgm', label: '曲', icon: '🎵', note: '流れる曲', gradient: 'from-fuchsia-500 to-pink-500', ring: 'border-fuchsia-400' },
   { k: 'se', label: '効果音', icon: '🔔', note: '扉・足音・鐘などの1回の音', gradient: 'from-cyan-500 to-indigo-500', ring: 'border-indigo-400' },
   { k: 'amb', label: '環境音', icon: '🌬️', note: '風・吹雪・暖炉・きしみなど、ずっと鳴る音', gradient: 'from-emerald-500 to-teal-500', ring: 'border-emerald-400' },
-  { k: 'clock', label: '時計', icon: '🕰️', note: '柱時計のチクタク(表紙・館の中・選ぶのを待つ間)', gradient: 'from-amber-500 to-orange-500', ring: 'border-amber-400' },
+  { k: 'clock', label: '時計', icon: '🕰️', note: '柱時計の振り子と、選ぶのを待つ間のチクタク', gradient: 'from-amber-500 to-orange-500', ring: 'border-amber-400' },
 ]);
 const xmasNovelVolumeNormalize = (raw) => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -2323,9 +2324,13 @@ const xmasNovelVolumeNormalize = (raw) => {
   XMAS_NOVEL_VOLUME_KINDS.forEach(({ k }) => { const n = Number(src[k]); out[k] = Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 100; });
   return out;
 };
-//  0〜100 → 倍率(100 = 1倍 = 今までどおり。下へ 30dB の幅。0 は消す)
-const xmasNovelVolumeScale = (pct) => (pct <= 0 ? 0 : Math.pow(10, ((Math.min(100, pct) - 100) * 0.3) / 20));
-const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return { bgm: xmasNovelVolumeScale(v.bgm), se: xmasNovelVolumeScale(v.se), amb: xmasNovelVolumeScale(v.amb), clock: xmasNovelVolumeScale(v.clock) }; };
+//  0〜100 → 倍率(100 = 1倍 = ゲームの音量 100 の大きさ。0 は消す)。
+//  2026-11-29 社長「音量が1でもでかすぎる」: 前は 100 から下へ 30dB の幅しかなく、1 でも 100 の約3%の大きさで鳴っていた。
+//  人の耳に合わせて小さい側ほど細かく効く「目盛り/100 の k 乗」にした(1 はほとんど聞こえない)。
+//  効果音・環境音・時計は 3乗(50 で約 -18dB。ゲームの効果音の 50 = -20dB とほぼ同じ)、曲は 4乗(50 で約 -24dB。ゲームの BGM の 50 = -27.5dB とほぼ同じ)
+const XMAS_NOVEL_VOLUME_CURVE = Object.freeze({ bgm: 4, se: 3, amb: 3, clock: 3 });
+const xmasNovelVolumeScale = (pct, k = 3) => (pct <= 0 ? 0 : Math.pow(Math.min(100, pct) / 100, k));
+const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return Object.fromEntries(['bgm', 'se', 'amb', 'clock'].map((k) => [k, xmasNovelVolumeScale(v[k], XMAS_NOVEL_VOLUME_CURVE[k])])); };
 const xmasNovelVolumeLoad = async () => { try { return xmasNovelVolumeNormalize(await storeGet(XMAS_NOVEL_VOLUME_KEY, null, false)); } catch (e) { return xmasNovelVolumeNormalize(null); } };
 const xmasNovelVolumeStore = async (vol) => { try { await storeSet(XMAS_NOVEL_VOLUME_KEY, xmasNovelVolumeNormalize(vol), false); return true; } catch (e) { return false; } };
 const xmasNovelVolumeApply = (vol) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setNovelVolume === 'function') Audio_.setNovelVolume(vol ? xmasNovelVolumeScales(vol) : null); } catch (e) { /* 音が出せなくても読み進める */ } };

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5712c2001d27b99d
+// source-sha256: c0891272d4a55f73
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -10313,7 +10313,7 @@ const Audio_ = (() => {
   const preloadSE = src => {
     if (enabled && src) loadBuffer(src).catch(() => {});
   };
-  const playSeFileOn = async (src, fg) => {
+  const playSeFileOn = async (src, fg, opts) => {
     if (!enabled || !src || backgroundSeQuiet && !fg) return null;
     await ensure();
     if (!Tone || !seBus) return null;
@@ -10326,6 +10326,12 @@ const Audio_ = (() => {
     if (!enabled || pageHidden) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
+      const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
+      if (trimDb) {
+        try {
+          player.volume.value = trimDb;
+        } catch (e) {}
+      }
       let done = false;
       const dispose = () => {
         if (done) return;
@@ -10356,7 +10362,7 @@ const Audio_ = (() => {
     }
   };
   const playSeFile = src => playSeFileOn(src, false);
-  const fgPlaySeFile = src => playSeFileOn(src, true);
+  const fgPlaySeFile = (src, opts) => playSeFileOn(src, true, opts);
   let returnHealTimer = null;
   const healAfterReturn = () => {
     if (returnHealTimer) clearTimeout(returnHealTimer);
@@ -10655,6 +10661,22 @@ const Audio_ = (() => {
     backgroundSeQuiet = !!on;
   };
   const isBackgroundSeQuiet = () => backgroundSeQuiet;
+  const NV_SE_TRIM_DB = {
+    nvDread: -6,
+    nvGlass: 7,
+    nvRustle: 4,
+    nvGasp: 2
+  };
+  const nvTrimNodes = new Map();
+  const nvTrim = (name, dest) => {
+    let byName = nvTrimNodes.get(dest);
+    if (!byName) {
+      byName = {};
+      nvTrimNodes.set(dest, byName);
+    }
+    if (!byName[name]) byName[name] = new Tone.Gain(Math.pow(10, (NV_SE_TRIM_DB[name] || 0) / 20)).connect(dest);
+    return byName[name];
+  };
   const fgSe = {
     trainingDice: async () => {
       if (!enabled) return;
@@ -11846,7 +11868,7 @@ const Audio_ = (() => {
       await ensure();
       if (!Tone) return;
       const t = Tone.now();
-      const f = new Tone.Filter(2600, 'highpass').connect(seBus);
+      const f = new Tone.Filter(2600, 'highpass').connect(nvTrim('nvRustle', seBus));
       const n = new Tone.NoiseSynth({
         noise: {
           type: 'white'
@@ -11884,7 +11906,7 @@ const Audio_ = (() => {
         resonance: 3200,
         octaves: 1,
         volume: -12
-      }).connect(reverb);
+      }).connect(nvTrim('nvGlass', reverb));
       s.triggerAttackRelease('16n', t);
       setTimeout(() => {
         try {
@@ -11908,7 +11930,7 @@ const Audio_ = (() => {
           release: 1.6
         },
         volume: -10
-      }).connect(reverb);
+      }).connect(nvTrim('nvDread', reverb));
       v.triggerAttackRelease(['C3', 'C#3', 'G3'], 1.1, t);
       setTimeout(() => {
         try {
@@ -12102,7 +12124,7 @@ const Audio_ = (() => {
       await ensure();
       if (!Tone) return;
       const t = Tone.now();
-      const f = new Tone.Filter(1400, 'bandpass').connect(seBus);
+      const f = new Tone.Filter(1400, 'bandpass').connect(nvTrim('nvGasp', seBus));
       const n = new Tone.NoiseSynth({
         noise: {
           type: 'pink'
@@ -12247,6 +12269,15 @@ const Audio_ = (() => {
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus);
       nodes.push(g);
+      const NV_AMB_TRIM_DB = {
+        blizzard: -5,
+        kitchen: -4,
+        room: -4,
+        wind: -3.5,
+        roomNight: -2.5,
+        corridorNight: -2.5
+      };
+      const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       const NV_AMB_LAYERS = {
         wind: ['wind', 'gale', 'avalanche-'],
         blizzard: ['blizzard', 'gale', 'avalanche-'],
@@ -12573,10 +12604,11 @@ const Audio_ = (() => {
       });
       [g, gc].forEach(x => {
         if (x) {
+          const top = x === g ? gTop : 1;
           try {
-            x.gain.rampTo(1, 1.5);
+            x.gain.rampTo(top, 1.5);
           } catch (e) {
-            x.gain.value = 1;
+            x.gain.value = top;
           }
         }
       });
@@ -12690,6 +12722,24 @@ const Audio_ = (() => {
       return null;
     }
   };
+  const nvMeters = {};
+  const nvMeter = k => {
+    try {
+      if (!Tone) return null;
+      const bus = k === 'se' ? seBus : k === 'amb' || k === 'clock' ? nvBusOf(k) : null;
+      if (!bus) return null;
+      if (!nvMeters[k]) {
+        nvMeters[k] = new Tone.Analyser('waveform', 2048);
+        bus.connect(nvMeters[k]);
+      }
+      const v = nvMeters[k].getValue();
+      let e = 0;
+      for (let i = 0; i < v.length; i += 1) e += v[i] * v[i];
+      return Math.sqrt(e / v.length);
+    } catch (e) {
+      return null;
+    }
+  };
   const novelOutLevels = () => ({
     want: {
       bgm: nvBgmBase() * nvScale('bgm'),
@@ -12722,6 +12772,7 @@ const Audio_ = (() => {
     nvSynthOut,
     setNovelVolume,
     novelOutLevels,
+    nvMeter,
     novelVolume: () => nvVol ? {
       ...nvVol
     } : null,
@@ -170471,6 +170522,27 @@ const xmasNovelLibKeep = h => {
     xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h];
   }
 };
+const XMAS_NOVEL_SE_TRIM_DB = Object.freeze({
+  'L.knockGlass': 4.5,
+  'L.stepWood': 2.5,
+  'L.stepSnow': 6,
+  'L.drone': -2,
+  'L.pendulum': 6,
+  'L.keys': 3.5,
+  'L.lockTurn': 2,
+  'L.decide': 4,
+  'L.cancel': 5.5,
+  'L.bellToll': -3,
+  'L.doorCreak': 4,
+  'L.clockChime': -4,
+  'F.clock-strike': -2.5,
+  'F.door-slam-far': -2,
+  'F.fall-heavy': -3.5
+});
+const xmasNovelSeTrimGain = kind => {
+  const db = XMAS_NOVEL_SE_TRIM_DB[kind];
+  return Number.isFinite(db) ? Math.pow(10, db / 20) : 1;
+};
 const XMAS_NOVEL_LIB_CLOCK_IDS = Object.freeze(['pendulum', 'clockHeavy']);
 const xmasNovelLibBusOf = id => XMAS_NOVEL_LIB_CLOCK_IDS.includes(id) ? 'clock' : 'se';
 const xmasNovelLibPlay = (kind, n, vol, more) => {
@@ -170483,8 +170555,11 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       const file = id === 'bell-toll-omen' && n >= 3 ? 'bell-toll-omen-x3' : id;
       const times = id === 'clock-strike' ? Math.max(1, Math.min(3, n || 1)) : 1;
       for (let i = 0; i < times; i += 1) {
+        const trim = XMAS_NOVEL_SE_TRIM_DB[`F.${file}`] ?? XMAS_NOVEL_SE_TRIM_DB[kind];
         const go = () => {
-          Promise.resolve(play(xmasNovelLibFile(file))).then(xmasNovelLibKeep).catch(() => {});
+          Promise.resolve(play(xmasNovelLibFile(file), Number.isFinite(trim) ? {
+            db: trim
+          } : undefined)).then(xmasNovelLibKeep).catch(() => {});
         };
         if (i === 0) go();else xmasNovelLibTimers.push(setTimeout(go, i * XMAS_NOVEL_LIB_FILE_GAP));
       }
@@ -170498,9 +170573,10 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then(o => {
         if (!o || !o.ctx || !o.out) return;
         let out = o.out;
-        if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) {
+        const gv = (Number.isFinite(vol) && vol >= 0 && vol <= 2 ? vol : 1) * xmasNovelSeTrimGain(kind);
+        if (gv !== 1) {
           const g = o.ctx.createGain();
-          g.gain.value = vol;
+          g.gain.value = gv;
           g.connect(o.out);
           out = g;
         }
@@ -172883,13 +172959,7 @@ const xmasNovelSe = kind => {
     }
     const map = {
       clap: 'trainingDice',
-      laugh: 'enemySpecial',
-      impact: 'enemyAttack',
-      music: 'trainingFail',
-      tap: 'trainingDice',
-      clue: 'enemyMove',
-      ok: 'attack',
-      ng: 'trainingBad'
+      music: 'trainingFail'
     };
     const fn = (Audio_.fgSe || Audio_.se)[map[kind] || 'trainingDice'];
     if (typeof fn === 'function') fn();
@@ -174338,7 +174408,7 @@ const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([{
   k: 'clock',
   label: '時計',
   icon: '🕰️',
-  note: '柱時計のチクタク(表紙・館の中・選ぶのを待つ間)',
+  note: '柱時計の振り子と、選ぶのを待つ間のチクタク',
   gradient: 'from-amber-500 to-orange-500',
   ring: 'border-amber-400'
 }]);
@@ -174355,15 +174425,16 @@ const xmasNovelVolumeNormalize = raw => {
   });
   return out;
 };
-const xmasNovelVolumeScale = pct => pct <= 0 ? 0 : Math.pow(10, (Math.min(100, pct) - 100) * 0.3 / 20);
+const XMAS_NOVEL_VOLUME_CURVE = Object.freeze({
+  bgm: 4,
+  se: 3,
+  amb: 3,
+  clock: 3
+});
+const xmasNovelVolumeScale = (pct, k = 3) => pct <= 0 ? 0 : Math.pow(Math.min(100, pct) / 100, k);
 const xmasNovelVolumeScales = vol => {
   const v = xmasNovelVolumeNormalize(vol);
-  return {
-    bgm: xmasNovelVolumeScale(v.bgm),
-    se: xmasNovelVolumeScale(v.se),
-    amb: xmasNovelVolumeScale(v.amb),
-    clock: xmasNovelVolumeScale(v.clock)
-  };
+  return Object.fromEntries(['bgm', 'se', 'amb', 'clock'].map(k => [k, xmasNovelVolumeScale(v[k], XMAS_NOVEL_VOLUME_CURVE[k])]));
 };
 const xmasNovelVolumeLoad = async () => {
   try {
