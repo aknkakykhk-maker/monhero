@@ -1390,22 +1390,37 @@ const xmasNovelSe = (kind) => {
 //   鐘 = 金属の音(guard)に、低く下がる余韻(trainingFail)を重ねた「ボーン」/ 時計・手紙は下の表(r1126-093 追記1 で暗い音へ替えた)。
 //   効果音の音量(seBus)を通るので設定どおりの大きさ。BGM は止めない。
 //   連打しても重ねない: 次の行へ進んだら残りの回数は鳴らさず、同じ音を前の音のすぐあと(hold の間)には鳴らし直さない
+//  録音を1打ごとに替える(r1129・同じ音の繰り返しに聞こえないように)。'F.名前*' → この並びを順に
+const XMAS_NOVEL_SE_ROTATE = Object.freeze({
+  'F.knock-wood*': ['F.knock-wood-1', 'F.knock-wood-2', 'F.knock-wood-3'],
+  'F.knock-heavy*': ['F.knock-heavy-1', 'F.knock-heavy-2'],
+  'F.door-close*': ['F.door-close', 'F.door-close-2'],
+});
+let xmasNovelSeRotateN = 0;
+const xmasNovelSeRotate = (name) => { const list = XMAS_NOVEL_SE_ROTATE[name]; if (!list) return name; xmasNovelSeRotateN += 1; return list[xmasNovelSeRotateN % list.length]; };
 const XMAS_NOVEL_SE_SEQ = Object.freeze({
-  bell: { gap: 1150, hold: 900, play: ['guard', 'trainingFail'] },
+  //   r1129(社長「柱時計の音もしょぼい。なんで予告動画みたいないい感じの音にしないの？」): 鐘は予告編と同じ作り方の柱時計の鐘(素材庫の clockChime)。
+  //   打つ間は予告編と同じ 0.7 秒で、前の打の残りに次が重なる。前はゲームの効果音(guard・trainingFail)だった
+  bell: { gap: 700, hold: 1800, play: ['L.clockChime'] },
   //   r1126-093 追記2(雰囲気): 時計 = 柱時計のチク(nvTick)/ 手紙 = 不穏な一音(nvDread)。下は帯の文から選び直した音(xmasNovelSeKindOf)。
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
-  tick: { gap: 520, hold: 300, play: [['nvTick', true]] },
+  tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。待つ間と同じ重い振り子の「コッ……コッ」
   letter: { gap: 0, hold: 1500, play: ['nvDread'] },
   //   r1126-115 追記13(社長「SEのレベルがひくい。ドアを叩く音がかるい。もっと重いどんどん！」): 叩く・ぶつかる・倒れる・閉まる音は
   //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
-  knock: { gap: 640, hold: 450, play: [['L.knock', 1]] },
+  //   r1129(社長「外の、ゲームに使ってよいと許された録音の効果音を使ってよい」): 木の扉・重い扉は録音(CC0)を1打ごとに替えて鳴らし、
+  //   その下に合成の胴鳴りを小さく重ねる(録音の生々しさ+胸に来る低音)。'F.名前*' は XMAS_NOVEL_SE_ROTATE の順に替わる
+  knock: { gap: 640, hold: 450, play: [['F.knock-wood*'], ['L.knock', 1, 0, { vol: 0.5 }]] },
+  knockHeavy: { gap: 800, hold: 600, play: [['F.knock-heavy*'], ['L.knock', 1, 0, { kind: 'heavy', vol: 0.55 }]] },
+  knockSoft: { gap: 420, hold: 300, play: [['L.knock', 1, 0, { kind: 'soft' }]] },
+  knockGlass: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] },
   thud: { gap: 520, hold: 400, play: ['L.thudHeavy'] },
   impact: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] }, // 前はバトルの攻撃の音(enemyAttack)
   creak: { gap: 0, hold: 800, play: ['nvCreak'] },
   creakGlass: { gap: 0, hold: 1200, play: ['nvCreak', ['nvGlass', undefined, 650]] },
   glass: { gap: 0, hold: 500, play: ['nvGlass'] },
   windGlass: { gap: 0, hold: 1500, play: ['nvWind', ['nvGlass', undefined, 500], ['nvGlass', undefined, 1100]] },
-  slamLock: { gap: 0, hold: 900, play: ['L.slamHeavy', ['nvTick', true, 520], ['nvTick', false, 610]] },
+  slamLock: { gap: 0, hold: 900, play: ['F.door-close*', ['L.thudHeavy', 0, 0, { vol: 0.45 }], ['nvTick', true, 520], ['nvTick', false, 610]] },
   lock: { gap: 0, hold: 400, play: [['nvTick', true], ['nvTick', false, 90]] },
   rustle: { gap: 0, hold: 400, play: ['nvRustle'] },
   dread: { gap: 0, hold: 1500, play: ['nvDread'] },
@@ -1421,10 +1436,11 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   hitFall: { gap: 0, hold: 1400, play: [['L.thudHeavy', 0, 0, { hard: true }], ['F.fall-heavy', 0, 420]] },
   fall: { gap: 0, hold: 1200, play: ['F.fall-heavy'] },
   scream: { gap: 0, hold: 1500, play: ['nvGasp', ['nvDread', undefined, 260]] },
-  door: { gap: 0, hold: 1200, play: [['L.doorCreak', 0, 0, { len: 1.1, vol: 1.7 }]] },
-  doorGust: { gap: 0, hold: 1500, play: [['L.doorCreak', 0, 0, { len: 0.9, vol: 1.7 }], ['nvGust', undefined, 200]] },
+  door: { gap: 0, hold: 1500, play: ['F.door-creak'] },
+  doorGust: { gap: 0, hold: 1500, play: ['F.door-creak', ['nvGust', undefined, 200]] },
+  glassBreak: { gap: 0, hold: 1500, play: ['F.glass-break'] },
   gust: { gap: 0, hold: 1500, play: ['nvGust'] },
-  glassKnock: { gap: 380, hold: 300, play: ['nvGlass'] },
+  glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
   winding: { gap: 330, hold: 250, play: [['nvTick', true], ['nvTick', false, 120]] },
 });
 //  効果音の印の無い帯にも、文に合わせて1回鳴らす所(r1126-093 追記3)。行ID → [音, 回数]。a/s の2つある行は両方に書く
@@ -1437,6 +1453,15 @@ const XMAS_NOVEL_SE_ROW = Object.freeze({
   '12-2-9': ['lock'], '12-3-6': ['knock', 3], '12-5-3': ['glassKnock', 3],
 });
 //  帯の効果音を、文に合わせて選び直す(台本データの印は 物音(tap)・衝撃(impact)・拍手・オルゴールの4つだけで、どれも同じ音だった・r1126-093 追記2)
+//  叩く音を、叩いた物で選び分ける(r1129 社長「ドアだか窓だかを叩く音もしょぼい」)。窓・ガラスを「コン」= 窓ガラスを指で /
+//    「ドン」で玄関・戸・重い扉・扉の外・力いっぱい = 重い扉 / ほかの「ドン」= 木の扉を拳で / 「コン」だけ = 壁や板の向こうの小さな音
+const xmasNovelKnockKind = (text) => {
+  const x = String(text || '');
+  const hard = /ドン|どん/.test(x);
+  if (!hard && /窓|ガラス/.test(x)) return 'knockGlass';
+  if (hard) return /玄関|戸を|重い|扉の外|力いっぱい/.test(x) ? 'knockHeavy' : 'knock';
+  return 'knockSoft';
+};
 const xmasNovelSeKindOf = (kind, row) => {
   if (kind === 'bell' || kind === 'tick' || kind === 'letter') return kind;
   if (kind === 'music') return 'musicbox';
@@ -1448,11 +1473,13 @@ const xmasNovelSeKindOf = (kind, row) => {
   if (/(ギィ|ギシ)[\s\S]*(ガシャン|割れ)/.test(x)) return 'creakGlass';
   if (/吹雪[\s\S]*ガラス|ガラス[\s\S]*吹雪/.test(x)) return 'windGlass';
   if (/ギィ|ギシ|きしむ|開く音/.test(x)) return 'creak';
+  if ((/叩/.test(x) && /コン|ドン|どん/.test(x)) || (/コン|コツ/.test(x) && /窓|ガラス/.test(x))) return xmasNovelKnockKind(x); // 「ガラスを叩く」を割れる音にしない
+  if (/割れ|ガシャン|ガシャーン/.test(x)) return 'glassBreak'; // r1129: ガラスが割れる音は録音(CC0)
   if (/ガシャン|ガラス|カシャ|割れ/.test(x)) return 'glass';
   if (/バタン[\s\S]*(カチャリ|鍵)/.test(x)) return 'slamLock';
   if (/カチリ|カチャリ|留め金|鍵の音/.test(x)) return 'lock';
   if (/封|カサ|プシュッ/.test(x)) return 'rustle';
-  if (/叩く|打ちつける|ドン、ドン|コン、コン/.test(x)) return 'knock';
+  if (/叩く|打ちつける|ドン、ドン|コン、コン|どん、どん/.test(x)) return xmasNovelKnockKind(x);
   if (/ガタッ[\s\S]*ゴッ/.test(x)) return 'hitFall';
   if (/ドサッ/.test(x)) return 'fall';
   if (/^ゴッ|ゴッ[(（]|鈍い音/.test(x)) return 'hit';
@@ -1462,9 +1489,10 @@ const xmasNovelSeKindOf = (kind, row) => {
 //  叩く音の回数は、文の「ドン」「コン」の数(3回まで)
 const xmasNovelSeTimesOf = (kind, row, times) => {
   if (Number.isFinite(times)) return times;
-  if (kind !== 'knock' && kind !== 'thud') return 1;
-  const m = String((row && row.x) || '').match(/ドン|コン/g);
-  return kind === 'knock' && m ? Math.min(3, m.length) : 1;
+  const knock = /^knock|^glassKnock/.test(kind);
+  if (!knock && kind !== 'thud') return 1;
+  const m = String((row && row.x) || '').match(/ドン|コン|コツ|どん/g);
+  return knock && m ? Math.min(3, m.length) : 1;
 };
 let xmasNovelSeTimers = [];
 let xmasNovelSeLast = { kind: '', at: 0 };
@@ -1478,7 +1506,7 @@ const xmasNovelSeHit = (kind) => {
     // 表の画面の口(fgSe)から鳴らす(裏クイックの音を止める印を受けない・r1126-072。上の xmasNovelSe と同じ)
     seq.play.forEach((item) => {
       const [name, arg, delay, opts] = Array.isArray(item) ? item : [item];
-      if (/^[LF]\./.test(name)) { const go = () => xmasNovelLibPlay(name, Number(arg) || 0, opts && opts.vol, opts); if (delay > 0) xmasNovelSeTimers.push(setTimeout(go, delay)); else go(); return; }
+      if (/^[LF]\./.test(name)) { const go = () => xmasNovelLibPlay(xmasNovelSeRotate(name), Number(arg) || 0, opts && opts.vol, opts); if (delay > 0) xmasNovelSeTimers.push(setTimeout(go, delay)); else go(); return; }
       const fn = xmasNovelSeFn(name);
       if (!fn) return;
       if (delay > 0) xmasNovelSeTimers.push(setTimeout(() => fn(arg), delay)); else fn(arg);
@@ -1500,6 +1528,8 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   xmasNovelSeStop();
   if (xmasNovelSeQuiet) return;
   // 素材庫の音(L. 合成・F. ファイル)は 79-xmas-novel-se.jsx が鳴らす。S. は手持ちの音を文から選び直さずにそのまま(r1126-115 追記7③)
+  // 台本の〔音:ノック〕も、文で叩いた物を選び分ける(r1129。小さな「……コン」が重い「ドン」で鳴っていた)
+  if (kindIn === 'L.knock') { const kk = xmasNovelKnockKind(row && row.x); if (XMAS_NOVEL_SE_SEQ[kk]) { xmasNovelRowSe('S.' + kk, Number(times) || undefined, row); return; } }
   if (/^[LF]\./.test(String(kindIn))) { xmasNovelLibPlay(kindIn, Number(times) || 0); return; }
   const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
   const seq = XMAS_NOVEL_SE_SEQ[kind];
@@ -1515,7 +1545,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
 //  場所の環境音(ずっと小さく鳴る・r1126-093 追記3)。背景の名前で決め、場面・背景が替わったらつなぎ目なく替える(14-audio.jsx の nvAmbient)
 //    外側(助手たちの前)・エンドの札(背景なし)は鳴らさない。下の表は背景と話が合わない所だけ
 //    C1-1 は「雪が、音を全部吸いこんでるみたい」と言う静かな山道なので静かな風。最初の夜(C1-6)・赤い字の手紙(C2-L)は夜のホール
-const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
+const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
 //  2026-11-29 r1126-115 追記11②: 場所と時刻で音を重ねる(ホールは柱時計と暖炉・夜は壁越しの吹雪・屋根裏は梁のきしみ・壁の中は水滴)。
 //    夜 = 背景の名前に「夜・ろうそく・明け方・停電」がある所。12年前の場面も同じ決め方(あの夜も吹雪)
 const xmasNovelAmbientOf = (scene, bgName) => {
@@ -1531,6 +1561,7 @@ const xmasNovelAmbientOf = (scene, bgName) => {
   if (/屋根裏/.test(bg)) return 'attic';
   if (/壁の中|通り道|鏡の裏/.test(bg)) return 'passage';
   if (/台所/.test(bg)) return 'kitchen';
+  if (/廊下|階段/.test(bg)) return night ? 'corridorNight' : 'corridor'; // 廊下・階段: 古い床がときどき鳴る(2026-11-29 曲を減らした分、場所の音を増やす)
   return night ? 'roomNight' : 'room';
 };
 //  選ぶのを待つ間は、待つ間の柱時計とかぶらないよう、柱時計の層を抜いた物にする
@@ -1571,12 +1602,29 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C12-2': 'melo_erfolg_piano', 'C12-3': 'silence', 'C12-4': 'silence', 'C12-5': 'silence',
   'C12-6': 'silence', 'C12-7': 'melo_erfolg_piano',
 });
+//  2026-11-29 社長「BGMを多く使いすぎてる。もっと環境音やSEで演出をしたほうがいい」: 推理サウンドノベルの手本どおり、曲は「ここぞ」の場面だけで鳴らす。
+//    鳴らすのは: 結末の札(END-*)・外側(画面の前で)・環境音の無い場所(町・助手たち)・下の表の場面。ほかの場面は曲を止め、場所の環境音(xmasNovelAmbientOf)と帯の音で空気を作る。
+//    表の値は鳴らす理由(数え: docs/progress/event-xmas-2026/bgm-ambient/README.md)。鳴らす場面の曲は、上の表 → 台本データの順で決まる(今まで通り)
+const XMAS_NOVEL_BGM_CUE = Object.freeze({
+  'C0-1': '序章の頭', 'C1-2': 'ペンションに着いて人と会う', 'C3-1': '事件の発見(遺体が見える行から)', 'C7-1': '推理の始まり(推理を語り出す行から)',
+  'C7-A': '偽りの解決', 'C7-K': 'すれちがう推理', 'C7-4a': '推理の決め手', 'C7-5a': '推理の決め手', 'C7-H': '推理(鐘を早めた手)',
+  'C8-3': '12年前の真相', 'C9-2': '結末(子守歌)', 'C11-N': '遅すぎた真相', 'C11-A': '偽りの解決(2回目)', 'C12-1': '過去編の頭(オルゴール)', 'C12-7': '過去編の結末',
+  'DE-7-M5': '推理(手が挙がる)', 'DK-7-M': '推理(手が挙がる)', 'DM-7-5': '推理(手が挙がる)', 'C9-2e': '結末(子守歌)', 'C9-2k': '結末(子守歌)', 'C9-2m': '結末(子守歌)',
+  'C11-Nk': '遅すぎた真相', 'C11-Nm': '遅すぎた真相', 'GH-0-1': '真相のその先の結末',
+  'IF1-3': 'もしもの道の結末', 'IF2-4': 'もしもの道の結末', 'IF3-4': 'もしもの道の結末', 'HJ-6': 'もしもの道の結末', 'JS-6': '推理(名前)', 'JS-P2': '視点の編の結末',
+  'PD-4': '推理(名指しの前)', 'PE-6': '視点の編の結末', 'PK-6': '視点の編の結末', 'PM-5': '視点の編の結末', 'PM-Y': 'もしもの道の結末', 'PO-5': '視点の編の結末', 'PO-6': '視点の編の結末',
+  'PQ-13': '推理(正しい針)', 'PQ-14': '視点の編の結末', 'RW-1': '場面の中で鳴るピアノ', 'RW-4': '場面の中で踊るワルツ', 'TK-5': '場面の中のオルゴール', 'UW-5': 'もしもの道の結末',
+  'YL-5A': 'もしもの道の結末', 'WZ-8A': 'もしもの道の結末',
+});
+const xmasNovelBgmCued = (scene) => !!scene && (!!scene.outside || !!scene.ending || /^END-/.test(String(scene.id || '')) || /助手たち|monhero_/.test(String(scene.bg || ''))
+  || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_CUE, scene.id));
 //  場面の途中で曲を変える・止める所。場面ID → [その行から先, 曲の鍵](a/s の2つある行は、前の方の行に付ける)
 const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'C2-3': [['2-3-7', 'silence']],
+  'C3-1': [['3-1-4', 'melo_dullahan_steel_ghost']], // 雪の上の影が遺体だと分かった所で曲が入る(それまでは静かな雪原の風だけ)
+  'C7-1': [['7-1-5a', 'melo_dullahan_clockwork']], // 「この中にいます」までは無音、推理を語り出すと曲が入る
   'C5-4': [['5-4-5', 'silence']],
   'C6-5': [['6-5-3', 'silence']],
-  'C7-1': [['7-1-3a', 'silence']],
   'C7-W': [['7-W-14', 'silence']],
   'C10-1': [['10-1-5', 'silence']],
   'C10-2': [['10-2-7', 'silence']],
@@ -1602,6 +1650,7 @@ const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
 //    上の表にある場面は、台本データの行の曲(歌の入った新曲を指していた)を使わない
 const xmasNovelBgmAt = (scene, idx) => {
   if (!scene) return '';
+  if (!xmasNovelBgmCued(scene)) return 'silence'; // 「ここぞ」でない場面は曲を止める(環境音は鳴る)
   const fixed = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
   let key = fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : (scene.bgm || '');
   const rows = Array.isArray(scene.rows) ? scene.rows : [];
@@ -1621,7 +1670,7 @@ const xmasNovelBgm = (keyIn) => {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
     if (!key) return;
     key = XMAS_NOVEL_VOCAL_BGM[key] || key; // 歌の入った曲は鳴らさない(r1126-093)
-    if (key === 'silence') { Audio_.stopBGM(); return; }
+    if (key === 'silence') { if (typeof Audio_.fadeOutBGM === 'function') Audio_.fadeOutBGM(1200); else Audio_.stopBGM(); return; } // 曲を止めて環境音だけへ: 1.2 秒で小さくしてから
     if (typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(key, 700); else Audio_.playBGM(key);
   } catch (e) { /* 曲が鳴らせなくても読み進める */ }
 };

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "de0ebaab78d7",
-  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":318475483,"count":1887},"card":{"bytes":38085297,"count":1046},"all":{"bytes":700848458,"count":3113},"core":{"bytes":28714801,"count":25}},
+  "id": "0e4abdb47fe5",
+  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":318909717,"count":1896},"card":{"bytes":38085297,"count":1046},"all":{"bytes":701282692,"count":3122},"core":{"bytes":28743705,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -140,9 +140,18 @@
     "audio/se-awakened-moo-apocalypse.mp3": {"v":"3ed18e30e8e7","size":82124,"pack":"battle"},
     "audio/se-xmas-bell-toll-omen-x3.mp3": {"v":"999880760e7e","size":280285,"pack":"battle"},
     "audio/se-xmas-bell-toll-omen.mp3": {"v":"439abbb3dcc2","size":156778,"pack":"battle"},
-    "audio/se-xmas-clock-strike.mp3": {"v":"bdf08d118303","size":83426,"pack":"battle"},
+    "audio/se-xmas-clock-strike.mp3": {"v":"49f15c02e9fc","size":77784,"pack":"battle"},
+    "audio/se-xmas-door-close-2.mp3": {"v":"2620f6e46aa5","size":46437,"pack":"battle"},
+    "audio/se-xmas-door-close.mp3": {"v":"e3394a973445","size":48318,"pack":"battle"},
+    "audio/se-xmas-door-creak.mp3": {"v":"769ffe0086a9","size":80919,"pack":"battle"},
     "audio/se-xmas-door-slam-far.mp3": {"v":"8fa2274b94ed","size":67126,"pack":"battle"},
     "audio/se-xmas-fall-heavy.mp3": {"v":"12b9e9b365ad","size":44556,"pack":"battle"},
+    "audio/se-xmas-glass-break.mp3": {"v":"0ed694ed6846","size":47064,"pack":"battle"},
+    "audio/se-xmas-knock-heavy-1.mp3": {"v":"a1a1915c80f5","size":56468,"pack":"battle"},
+    "audio/se-xmas-knock-heavy-2.mp3": {"v":"e03178e21240","size":56468,"pack":"battle"},
+    "audio/se-xmas-knock-wood-1.mp3": {"v":"44a832b34110","size":35779,"pack":"battle"},
+    "audio/se-xmas-knock-wood-2.mp3": {"v":"e8383d6ed10e","size":33898,"pack":"battle"},
+    "audio/se-xmas-knock-wood-3.mp3": {"v":"430c531b334a","size":34525,"pack":"battle"},
     "audio/se-xmas-love-afterglow.mp3": {"v":"2f18719cf4d0","size":209441,"pack":"battle"},
     "audio/se-xmas-love-shimmer.mp3": {"v":"3057940969cf","size":107250,"pack":"battle"},
     "audio/se-xmas-memory-in.mp3": {"v":"cafd52ea05fc","size":181229,"pack":"battle"},
@@ -3118,7 +3127,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"a08c02141836","size":324500,"pack":"core"},
+    "tailwind.css": {"v":"9c5e7751ca33","size":324931,"pack":"core"},
     "data/images/images-ally.js": {"v":"7fcc9331d4b6","size":92225,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3131,8 +3140,8 @@
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"0a6edbfc9076","size":2110270,"pack":"core"},
-    "data/help.js": {"v":"ee053e1acb9d","size":936819,"pack":"core"},
+    "data/changelog.js": {"v":"96a59ed239e8","size":2112942,"pack":"core"},
+    "data/help.js": {"v":"91ed90317f5e","size":937003,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
     "data/assistants.js": {"v":"4be757d1a35e","size":2305274,"pack":"core"},
@@ -3140,6 +3149,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"d05a4e3b1258","size":14430073,"pack":"core"}
+    "game-system.compiled.js": {"v":"a5f9e56ba9de","size":14455690,"pack":"core"}
   }
 }
