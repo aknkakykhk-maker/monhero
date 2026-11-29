@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 30b54c5eacef7c7f
+// source-sha256: 9f708bac56c59971
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -141714,7 +141714,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "END-X17",
     "chapter": "C4",
-    "title": "",
+    "title": "強制バッド「止まった見張り」",
     "cond": null,
     "bgm": "melo_sad_song_short",
     "bg": null,
@@ -141738,8 +141738,8 @@ const XMAS_NOVEL_SCRIPT = {
     "ending": {
       "id": "END-X17",
       "kind": "forced",
-      "label": "",
-      "name": ""
+      "label": "強制バッド",
+      "name": "止まった見張り"
     }
   }, {
     "id": "C7-1m",
@@ -142880,7 +142880,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "END-DMN1",
     "chapter": "C11",
-    "title": "",
+    "title": "ノーマルグッド「戻らない灯り」",
     "cond": null,
     "bgm": "melo_sad_song_short",
     "bg": "ペンションのホール(朝",
@@ -143028,8 +143028,8 @@ const XMAS_NOVEL_SCRIPT = {
     "ending": {
       "id": "END-DMN1",
       "kind": "normal",
-      "label": "",
-      "name": ""
+      "label": "ノーマルグッド",
+      "name": "戻らない灯り"
     }
   }, {
     "id": "OUT-DMN1",
@@ -146312,7 +146312,7 @@ const XMAS_NOVEL_SCRIPT = {
     "cond": null,
     "bgm": "close_to_your_heart_alt",
     "bg": "monhero_town(画面のわくの中",
-    "next": "GH-0-2",
+    "next": "END-G3",
     "rows": [{
       "id": "GH-0-1-1",
       "t": "band",
@@ -146368,86 +146368,11 @@ const XMAS_NOVEL_SCRIPT = {
     }],
     "jumpOnly": true
   }, {
-    "id": "GH-0-2",
-    "chapter": "END",
-    "title": "空いた椅子",
-    "cond": null,
-    "bgm": "melo_sad_song_short",
-    "bg": "monhero_plaza(画面のわくの中",
-    "next": "END-G3",
-    "rows": [{
-      "id": "GH-0-2-1",
-      "t": "band",
-      "x": "雪は、何日もやまなかった。12月24日の夜。広場の部屋に、テーブルと、プレゼントの箱が並んだ",
-      "k": "GH-0-2:GH-0-2-1"
-    }, {
-      "id": "GH-0-2-2",
-      "t": "band",
-      "x": "箱は、8つ。椅子も、8つ。座ったのは、7人",
-      "k": "GH-0-2:GH-0-2-2"
-    }, {
-      "id": "GH-0-2-3",
-      "t": "line",
-      "w": "myua",
-      "x": "きゅきゅ、まだ来ないね。……風邪で寝てるって言ってたけど、まぢで最近、誰も会ってないぢゃん",
-      "e": "troubled",
-      "k": "GH-0-2:GH-0-2-3"
-    }, {
-      "id": "GH-0-2-4",
-      "t": "line",
-      "w": "kiki",
-      "x": "……ノートを見まちた。きゅうこさんを最後に見たのは、出発を見送った日の夜、でつ",
-      "e": "troubled",
-      "k": "GH-0-2:GH-0-2-4"
-    }, {
-      "id": "GH-0-2-5",
-      "t": "line",
-      "w": "erubin",
-      "x": "……テーブルの上に、手紙がある",
-      "e": "surprise",
-      "k": "GH-0-2:GH-0-2-5"
-    }, {
-      "id": "GH-0-2-6",
-      "t": "band",
-      "x": "きゅうこの字だった。『先に行って、待ってるね。鐘は、ちゃんと鳴らしておくから』",
-      "paper": {
-        "k": "memo"
-      },
-      "k": "GH-0-2:GH-0-2-6"
-    }, {
-      "id": "GH-0-2-7",
-      "t": "line",
-      "w": "momosuke",
-      "x": "先に、って……ペンションに？ 1人で？ ……こんな雪なのに？",
-      "e": "troubled",
-      "k": "GH-0-2:GH-0-2-7"
-    }, {
-      "id": "GH-0-2-8",
-      "t": "line",
-      "w": "dra",
-      "x": "……この箱、きゅうこちゃんのだ。当日まで振るなって、言われてたやつ",
-      "e": "troubled",
-      "k": "GH-0-2:GH-0-2-8"
-    }, {
-      "id": "GH-0-2-9",
-      "t": "band",
-      "x": "誰も、箱を振らなかった。窓の外で、雪が、音もなく積もっていく",
-      "k": "GH-0-2:GH-0-2-9"
-    }, {
-      "id": "GH-0-2-10",
-      "t": "band",
-      "x": "——遠い雪山の上。助手たちの来なかったホールで、古い柱時計が鳴った。本当の0時より、13分早く",
-      "se": "tick",
-      "seN": 3,
-      "k": "GH-0-2:GH-0-2-10"
-    }],
-    "jumpOnly": true
-  }, {
     "id": "END-G3",
     "chapter": "END",
-    "title": "",
+    "title": "真相のその先「ひとりで行った子」",
     "cond": null,
-    "bgm": "melo_sad_song_short",
+    "bgm": "close_to_your_heart_alt",
     "bg": "monhero_plaza(画面のわくの中",
     "next": "AN20",
     "rows": [{
@@ -146458,19 +146383,89 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "G3-2",
       "t": "band",
-      "x": "——宛名は『モンヒロの助手のみなさまへ』。行ったのは、1人だけだった",
+      "x": "雪は、何日もやまなかった。助手たちは山へは行かず、町の広場の部屋で、小さなクリスマス会を開くことにした",
       "k": "END-G3:G3-2"
     }, {
       "id": "G3-3",
       "t": "band",
-      "x": "聖夜の名探偵 —— おしまい",
+      "x": "12月24日の夜。テーブルに、ケーキと、プレゼントの箱が8つ。椅子も、8つ",
       "k": "END-G3:G3-3"
+    }, {
+      "id": "G3-4",
+      "t": "line",
+      "w": "dra",
+      "x": "よし、今日こそ振っていいよな！ ……あれ、1つ足りなくないか？",
+      "e": "excited",
+      "k": "END-G3:G3-4"
+    }, {
+      "id": "G3-5",
+      "t": "line",
+      "w": "myua",
+      "x": "きゅきゅ、まだ来ないね。……風邪で寝てるって言ってたけど、まぢで最近、誰も会ってないぢゃん",
+      "e": "troubled",
+      "k": "END-G3:G3-5"
+    }, {
+      "id": "G3-6",
+      "t": "line",
+      "w": "kiki",
+      "x": "……ノートを見まちた。きゅうこさんを最後に見たのは、出発を見送った日の夜、でつ",
+      "e": "troubled",
+      "k": "END-G3:G3-6"
+    }, {
+      "id": "G3-7",
+      "t": "band",
+      "x": "座ったのは、7人。ひとつだけ空いた椅子の前に、きゅうこの箱と、たたんだ紙が置いてあった",
+      "k": "END-G3:G3-7"
+    }, {
+      "id": "G3-8",
+      "t": "band",
+      "x": "きゅうこの字だった。『先に行って、待ってるね。鐘は、ちゃんと鳴らしておくから』",
+      "paper": {
+        "k": "memo"
+      },
+      "k": "END-G3:G3-8"
+    }, {
+      "id": "G3-9",
+      "t": "line",
+      "w": "momosuke",
+      "x": "先に、って……ペンションに？ 1人で？ ……こんな雪なのに？",
+      "e": "troubled",
+      "k": "END-G3:G3-9"
+    }, {
+      "id": "G3-10",
+      "t": "line",
+      "w": "erubin",
+      "x": "……ふもとのバス、1台だけ、山へ向かったって聞いた。……あの吹雪の日に",
+      "e": "troubled",
+      "k": "END-G3:G3-10"
+    }, {
+      "id": "G3-11",
+      "t": "band",
+      "x": "出発を見送ったあの日、きゅうこは、ひとりでバスに乗っていた。誰も、箱を振らなかった。窓の外で、雪が、音もなく積もっていく(曲: 切)",
+      "k": "END-G3:G3-11"
+    }, {
+      "id": "G3-12",
+      "t": "band",
+      "x": "——遠い雪山の上。誰もいないホールで、古い柱時計が、13分早く鳴った",
+      "se": "tick",
+      "seN": 3,
+      "k": "END-G3:G3-12"
+    }, {
+      "id": "G3-13",
+      "t": "band",
+      "x": "——宛名は『モンヒロの助手のみなさまへ』。行ったのは、1人だけだった",
+      "k": "END-G3:G3-13"
+    }, {
+      "id": "G3-14",
+      "t": "band",
+      "x": "聖夜の名探偵 —— おしまい",
+      "k": "END-G3:G3-14"
     }],
     "ending": {
       "id": "END-G3",
       "kind": "truebad",
-      "label": "",
-      "name": ""
+      "label": "真相のその先",
+      "name": "ひとりで行った子"
     }
   }, {
     "id": "KB-8-1",
@@ -146710,7 +146705,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "END-B2",
     "chapter": "END",
-    "title": "",
+    "title": "バッドエンド「ふたり目のかばう人」",
     "cond": null,
     "bgm": "melo_sad_song_short",
     "bg": "ペンションのホール",
@@ -146734,8 +146729,8 @@ const XMAS_NOVEL_SCRIPT = {
     "ending": {
       "id": "END-B2",
       "kind": "bad",
-      "label": "",
-      "name": ""
+      "label": "バッドエンド",
+      "name": "ふたり目のかばう人"
     }
   }, {
     "id": "PD-1",
