@@ -222,7 +222,7 @@ const boot = async (browser, iso, { difficulty = 'Beginner', viewport = { width:
     // ⑧ 閉じる → イベントページ(帯なし) → HOME(帯あり)
     const beforeClose = await probe();
     for (let i = 0; i < 6 && await page.evaluate(() => !!document.querySelector('[data-xmas-novel-host]')); i++) {
-      await nv('[data-xmas-novel-menu-close]') || await nv('[data-xmas-novel-close]');
+      await nv('[data-xmas-novel-menu-close]') || await nv('[data-xmas-novel-close]') || await nv('[data-xmas-novel-ending-back]'); // 綴じた結末は左上の「‹ 戻る」で起動画面へ(r1126-115 追記23)
       await page.waitForTimeout(800);
     }
     await page.waitForTimeout(700);

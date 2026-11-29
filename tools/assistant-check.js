@@ -31,7 +31,7 @@ const has = (needle) => source.includes(needle);
 // --- ① 助手の定義 ---
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(`${assistantsSrc}\nglobalThis.__a={ASSISTANTS,DEFAULT_ASSISTANT_ID,ASSISTANT_SCENES,ASSISTANT_EXPRESSIONS,findAssistant,findAssistantScene,assistantFaceImage,assistantFullImage,assistantExpressionName,assistantSceneLines,pickAssistantLine};`, ctx);
+vm.runInContext(`${assistantsSrc}\nglobalThis.__a={ASSISTANTS,DEFAULT_ASSISTANT_ID,ASSISTANT_SCENES,ASSISTANT_EXPRESSIONS,findAssistant,findAssistantScene,assistantFaceImage,assistantFullImage,assistantExpressionName,assistantSceneLines,pickAssistantLine,assistantArtFile};`, ctx);
 const a = ctx.__a;
 
 check('助手が1人以上いる', Array.isArray(a.ASSISTANTS) && a.ASSISTANTS.length >= 1, `${a.ASSISTANTS.length}人`);
@@ -54,14 +54,27 @@ check('表情ごとの画像ファイルが実在する', EXPECTED_EXPRESSIONS.e
   const face = path.join(root, 'monster-hero', a.assistantFaceImage(mua, e));
   return fs.existsSync(full) && fs.existsSync(face);
 }));
+// 絵の縦横(PNG と WebP の頭だけ読む)
+const imageSize = (rel) => {
+  const b = fs.readFileSync(path.join(root, 'monster-hero', rel.replace(/[?#].*$/, '')));
+  if (b.toString('ascii', 1, 4) === 'PNG') return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+    const kind = b.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
+    if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  }
+  return [0, 0];
+};
+const pixels = (rel) => { const [w, h] = imageSize(rel); return w * h; };
 check('吹き出しには軽い顔アイコンを使う(元絵は重いため)', (() => {
-  // 元絵(助手の登録の imageDir の絵)の重さで比べる。立ち絵を軽い切り出しへ差し替えた助手(みゅあ・2026-11-11)も、元絵は残してある
-  //   2026-11-23 r1119-153: 顔アイコンも立ち絵も最新の全身画から切り(色を減らさない)、大きい絵は立ち絵(assistantFullImage)になったので、重いほうの元絵と比べる
-  const full = Math.max(fs.statSync(path.join(root, 'monster-hero', `${mua.imageDir}/${mua.imagePrefix}_normal.PNG`)).size,
-    fs.statSync(path.join(root, 'monster-hero', a.assistantFullImage(mua, 'normal'))).size);
-  const face = fs.statSync(path.join(root, 'monster-hero', a.assistantFaceImage(mua, 'normal'))).size;
-  return face * 4 < full;
-})(), `顔 ${Math.round(fs.statSync(path.join(root, 'monster-hero', a.assistantFaceImage(mua, 'normal'))).size/1024)}KB`);
+  // 元絵(助手の登録の imageDir の絵)の大きさで比べる。立ち絵を軽い切り出しへ差し替えた助手(みゅあ・2026-11-11)も、元絵は残してある
+  //   2026-11-23 r1119-153: 顔アイコンも立ち絵も最新の全身画から切り(色を減らさない)、大きい絵は立ち絵(assistantFullImage)になったので、大きいほうの元絵と比べる
+  //   2026-11-29 r1126-119 追記1: 胸像・立ち絵は WebP 画質90 になり、ファイルの重さでは顔アイコン(PNG)と並ぶことがある。絵の画素の数で比べる
+  const full = Math.max(pixels(a.assistantArtFile(`${mua.imageDir}/${mua.imagePrefix}_normal.PNG`)), pixels(a.assistantFullImage(mua, 'normal')));
+  const face = pixels(a.assistantFaceImage(mua, 'normal'));
+  return face > 0 && face * 4 < full;
+})(), `顔 ${imageSize(a.assistantFaceImage(mua, 'normal')).join('×')}`);
 check('顔アイコンを作り直す手順がある', fs.existsSync(path.join(root, 'tools/make-assistant-faces.js'))
   && assistantsSrc.includes('tools/make-assistant-faces.js'));
 check('知らない表情は既定(normal)へ落ちる',
@@ -461,8 +474,9 @@ check('場面キーだけでも、直接指定でも呼べる',
 check('詳細はヘルプ本文をそのまま出せる', has('const ref = helpRef || sceneDef?.help || null;') && has('renderHelpBlocks(topic.blocks, color)'));
 check('吹き出し風の見た目(しっぽ付き)', has('{/* 吹き出しのしっぽ(左向き) */}') && has("borderRight:`9px solid ${color}`"));
 check('タップで詳細が開く', has('onClick:()=>setOpen(true)') && has('タップで詳しく'));
-// 押せるのは詳細かメニュー(HOME のおしゃべり・r1119-050)があるときだけ
-check('詳細もメニューも無いときはボタンにしない', has("const Wrapper = hasDetail || useMenu ? 'button' : 'div';"));
+// 押せるのは詳細かメニュー、または項目1つのメニュー(HOME のおしゃべり。押すとすぐその項目・r1119-155)があるときだけ
+check('詳細もメニューも無いときはボタンにしない', has("const Wrapper = hasDetail || useMenu || directItem ? 'button' : 'div';"));
+check('項目が1つのメニューは、吹き出しを押すとすぐその項目へ・説明は角の「?」から(r1119-155)', has("const directItem = menuItems.length === 1 ? menuItems[0] : null;") && has('data-bubble-help-q') && has('data-assistant-help-topic'));
 check('チュートリアル用に最初から開いた状態にもできる', has('defaultOpen=false') && has('useState(defaultOpen)'));
 check('画面のテーマ色に合わせられる', has('const color = accent || who.accent || ASSISTANT_FALLBACK.accent;'));
 check('ヘルプ画面で実際に使っている', has('<AssistantBubble key={`${helpCatId||\'\'}/${helpTopicId||\'\'}`}'));

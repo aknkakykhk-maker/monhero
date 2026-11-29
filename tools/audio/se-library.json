@@ -24,12 +24,11 @@
       ]
     },
     {
-      "id": "clock-strike", "name": "柱時計が時を打つ「ボーン」", "scene": "事件簿: 時刻が進む・屋敷の広間。ほかのモード: 夜になる",
-      "src": "monster-hero/audio/bgm-erfolg-piano.mp3", "at": 1.97, "dur": 1.3,
+      "id": "clock-strike", "name": "柱時計が時を打つ「ゴォーン……」", "scene": "事件簿: 時刻が進む・屋敷の広間。ほかのモード: 夜になる",
+      "note": "r1129 社長「とけいの音も全然怖い感じの音じゃないね」で、予告編(build9.sh)の鐘より低く・長く・不気味に(素材庫の clockChime と同じ部分音)。前は予告編と同じ式、その前はピアノの曲の切り出し",
+      "aevalsrc": "0.22*(0.45*sin(2*PI*65.5*t)*exp(-0.5*t)+1*sin(2*PI*131*t)*exp(-0.85*t)+0.55*sin(2*PI*131.4*t)*exp(-0.85*t)+0.28*sin(2*PI*155.8*t)*exp(-1.15*t)+0.45*sin(2*PI*262*t)*exp(-1.3*t)+0.3*sin(2*PI*263.1*t)*exp(-1.3*t)+0.26*sin(2*PI*392.4*t)*exp(-1.8*t)+0.14*sin(2*PI*707*t)*exp(-2.6*t)+0.06*sin(2*PI*1131*t)*exp(-3.4*t))", "dur": 6,
       "steps": [
-        {"fade": [0, 0.3]}, {"pitch": -12},
-        {"layer": {"from": {"src": "monster-hero/audio/bgm-erfolg-piano.mp3", "at": 1.97, "dur": 1.3, "steps": [{"fade": [0, 0.3]}, {"pitch": -24}]}, "at": 0, "gain": -6}},
-        {"eq": [1800, 1.5, 4]}, {"pad": 0.3}, {"reverb": {"sec": 2.8, "wet": 0.4, "tone": 4000}}
+        {"fade": [0, 0.4]}, {"reverb": {"sec": 2.8, "wet": 0.36, "tone": 2500}}
       ]
     },
     {
@@ -143,6 +142,15 @@
         {"pad": 0.3}, {"reverb": {"sec": 3.5, "wet": 0.7, "tone": 6000}}, {"reverse": true},
         {"layer": {"from": {"src": "monster-hero/audio/bgm-erfolg-piano.mp3", "at": 1.97, "dur": 1.3, "steps": [{"fade": [0, 0.3]}, {"pad": 0.3}, {"reverb": {"sec": 3.0, "wet": 0.45, "tone": 6000}}]}, "at": 5.08, "gain": -4}}
       ]
-    }
+    },
+    {"id": "knock-wood-1", "name": "木の扉を拳で叩く(録音 1)", "scene": "事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md)", "src": "tools/art-sources/se-library/opengameart/75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_02.ogg", "at": 0, "steps": [{"fade": [0, 0.06]}, {"reverb": {"sec": 1.3, "wet": 0.3, "tone": 3500}}], "lufs": -20},
+    {"id": "knock-wood-2", "name": "木の扉を拳で叩く(録音 2)", "scene": "事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md)", "src": "tools/art-sources/se-library/opengameart/75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg", "at": 0, "steps": [{"fade": [0, 0.08]}, {"lp": 2600}, {"reverb": {"sec": 1.3, "wet": 0.3, "tone": 3500}}], "lufs": -20},
+    {"id": "knock-wood-3", "name": "木の扉を拳で叩く(録音 3)", "scene": "事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md)", "src": "tools/art-sources/se-library/opengameart/75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_01.ogg", "at": 0, "steps": [{"fade": [0, 0.06]}, {"pitch": -2}, {"reverb": {"sec": 1.3, "wet": 0.3, "tone": 3500}}], "lufs": -20},
+    {"id": "knock-heavy-1", "name": "重い扉を叩く(録音 1)", "scene": "事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md)", "src": "tools/art-sources/se-library/opengameart/75-cc0-breaking-falling-hit-sfx/bfh1_hit_02.ogg", "at": 0, "steps": [{"fade": [0, 0.1]}, {"reverb": {"sec": 2.1, "wet": 0.36, "tone": 3000}}], "lufs": -19},
+    {"id": "knock-heavy-2", "name": "重い扉を叩く(録音 2)", "scene": "事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md)", "src": "tools/art-sources/se-library/opengameart/75-cc0-breaking-falling-hit-sfx/bfh1_hit_07.ogg", "at": 0, "steps": [{"fade": [0, 0.1]}, {"pitch": -2}, {"reverb": {"sec": 2.1, "wet": 0.36, "tone": 3000}}], "lufs": -19},
+    {"id": "door-close", "name": "扉が重く閉まる(録音)", "scene": "事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md)", "src": "tools/art-sources/se-library/opengameart/door-open-door-close/door-01.flac", "at": 0, "steps": [{"fade": [0, 0.1]}, {"pitch": -2}, {"reverb": {"sec": 1.6, "wet": 0.3, "tone": 3500}}], "lufs": -18},
+    {"id": "door-close-2", "name": "扉が閉まる(録音 2)", "scene": "事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md)", "src": "tools/art-sources/se-library/opengameart/door-open-door-close/door-04.flac", "at": 0, "steps": [{"fade": [0, 0.1]}, {"reverb": {"sec": 1.6, "wet": 0.3, "tone": 3500}}], "lufs": -18},
+    {"id": "door-creak", "name": "古い扉がきしんで開く(録音)", "scene": "事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md)", "src": "tools/art-sources/se-library/opengameart/creaky-door-hinge-spooky/creaky_door_hinge.wav", "at": 0, "dur": 2.6, "steps": [{"fade": [0.02, 0.5]}, {"reverb": {"sec": 1.4, "wet": 0.25, "tone": 3500}}], "lufs": -20},
+    {"id": "glass-break", "name": "ガラスが割れる(録音)", "scene": "事件簿: 帯の音(r1129・録音 CC0・出どころ tools/art-sources/se-library/opengameart/README.md)", "src": "tools/art-sources/se-library/opengameart/glass-break/glass_breaking.wav", "at": 0, "steps": [{"fade": [0, 0.2]}, {"reverb": {"sec": 1.2, "wet": 0.22, "tone": 3500}}], "lufs": -18}
   ]
 }

@@ -58,9 +58,9 @@ const walk = (cur0, depth, log) => {
       paths += 1;
       if (st.ending) {
         const e = st.ending.id; reached.set(e, (reached.get(e) || 0) + 1);
-        // パネル: バッドエンドの終わりは12人みんな暗い / 真グッド・ノーマルグッドは、きゅうこの「死んだと見せかけ」が外れている
+        // パネル: 全滅のバッドエンド(END-B)の終わりは12人みんな暗い(END-B2 は全滅しないバッド・r1126-115 追記32) / 真グッド・ノーマルグッドは、きゅうこの「死んだと見せかけ」が外れている
         const pn = st.cur.panel || {};
-        if (st.ending.kind === 'bad' && S.src.includes('SCRIPT') && Object.keys(pn).filter((k) => pn[k] === 'dead' || pn[k] === 'santa').length !== 12) fail(`${e}: 終わりのパネルが12人みんな暗くなっていない ${JSON.stringify(pn)}`);
+        if (st.ending.kind === 'bad' && e === 'END-B' && S.src.includes('SCRIPT') && Object.keys(pn).filter((k) => pn[k] === 'dead' || pn[k] === 'santa').length !== 12) fail(`${e}: 終わりのパネルが12人みんな暗くなっていない ${JSON.stringify(pn)}`);
         if ((e === 'END-G' || e === 'END-N') && pn.kyuko) fail(`${e}: きゅうこのパネルが戻っていない(${pn.kyuko})`);
         // あつルートなどの「選び直す」(次: 問いの行)は、選び直したあとも先へ進めるか、1回だけ見る
         if (st.scene.next && !S.scenes.some((x) => x.id === st.scene.next) && depth < 3) walk(E.xmasNovelJump(S, st.cur, st.scene.next), depth + 1, [...log, `${e}→${st.scene.next}`]);
@@ -84,11 +84,22 @@ const walk = (cur0, depth, log) => {
         if (sc && sc.chapter === 'END') { const key = `${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
         // 主役の探偵が入れ替わる枝(f_DET を書く選択肢・r1126-115 追記19 の途中の分かれ道)も、同じ選択・同じ派で一度たどれば十分(その先は版の場面の1本道。3人分の枝で道が上限を超えるため)
         if (JSON.stringify(o.set || '').includes('f_DET') && !/^A1$/.test(row.id)) { const key = `det|${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
+        // 遅れて効く危ない選択(f_late_*=1 を書く・2026-11-29 強制バッドの入口を散らす)も、同じ選択・同じ派で一度たどれば十分(数場面先で強制バッドへ入って戻るだけ)
+        if ((o.set || []).some((x) => /^f_late_/.test(x.k) && x.v === 1)) { const key = `late|${row.id}|${o.i}|${(st.cur.flags || {}).f_A1 || 0}`; if (endBranchSeen.has(key)) return; endBranchSeen.add(key); }
         tries.push([o.i]);
       });
     } else {
       const ans = row.answer || [];
-      if (row.kind === 'present') {
+      if (row.kind === 'present' && row.once) {
+        // やり直しのない突きつけ(1回目の推理の3段目・4段目・r1126-115 追記37): 正解と外れを1回ずつ。
+        //   正解の手がかりを拾い損ねた道では選べないので、外れの行き先(後半)だけをたどる(拾い損ねは台本どおりの道)
+        const have = clueNames(st.cur);
+        const okClue = ans.find((a) => have.includes(a));
+        const wrong = have.find((n) => !ans.includes(n));
+        if (okClue) tries.push([okClue]);
+        if (wrong) tries.push([wrong]);
+        if (!okClue && !wrong) { fail(`${row.id}: 手がかり帳が空で、突きつけられない`); return; }
+      } else if (row.kind === 'present') {
         const have = clueNames(st.cur);
         if (!ans.some((a) => have.includes(a))) { fail(`${row.id}: 正解の手がかり(${ans.join(' / ')})が、この問いまでに手がかり帳にたまっていない(道: ${log.slice(-4).join(' > ')})`); return; }
         const wrong = have.find((n) => !ans.includes(n));
@@ -181,6 +192,15 @@ let eh = E.xmasNovelNormalize({ endAt: { 'END-G': 'x', 'END-B': '2026-12-01T00:0
 if (eh.endAt['END-G'] || !eh.endAt['END-B'] || eh.endAt.bad) fail('正規化: エンドヒストリーの日時が直らない');
 eh = E.xmasNovelRecordEnding(eh, 'END-B', '2026-12-09T00:00:00Z');
 if (eh.endAt['END-B'] !== '2026-12-01T00:00:00Z' || eh.endings.length !== 1) fail('エンドヒストリー: 2回目に見た日時で上書きした');
+// 見たエンディングが 50 個で切れていた(エンドが57個に増えた)。上限で落とさない・はじめて見た日時が残っている物は戻す
+{
+  const ids = Array.from({ length: 70 }, (_, i) => `END-Z${i + 1}`);
+  const big = E.xmasNovelNormalize({ endings: ids }, null);
+  if (big.endings.length !== 70) fail(`正規化: 見たエンディングが ${big.endings.length} 個に切れた(70 個のはず)`);
+  const cut = E.xmasNovelNormalize({ endings: ids.slice(20), endAt: Object.fromEntries(ids.map((e) => [e, '2026-12-01T00:00:00Z'])) }, null);
+  if (cut.endings.length !== 70) fail(`正規化: 日時の残っている見たエンディングが戻らない(${cut.endings.length} 個)`);
+  if (E.xmasNovelNormalize(cut, null).endings.length !== 70) fail('正規化: 2回通すと数が変わる');
+}
 // 遊べる期間(11/28 10:00〜12/31 3:59・r1126-063)
 const at = (iso) => E.xmasNovelPlayableAt(Date.parse(iso));
 if (at('2026-11-28T09:59:00+09:00') || !at('2026-11-28T10:00:00+09:00') || !at('2026-12-31T03:59:00+09:00') || at('2026-12-31T04:00:00+09:00')) fail('遊べる期間の境目がちがう');
@@ -221,6 +241,55 @@ if (!SAMPLE_MODE) {
     });
     if (F.xmasNovelFrameOf({ f: 'close' }, { frame: 'far' }) !== 'close' || F.xmasNovelFrameOf({}, { frame: 'far' }) !== 'far' || F.xmasNovelFrameOf({}, {}) !== 'normal') fail('立ち絵の見せ方: 行の印 > 場面の印 > ふだん の順になっていない');
   }
+}
+// 黒いサンタの影は、お話の中で本当に現れた・見られた場面(帯の文が影を描く所)だけ。選択肢を待つ間・名前を伏せた声(？？？)・章の札には出さない(台帳 r1129)
+{
+  const sheetAt = screen.indexOf('className="mh-nv-sheet"');
+  const sheetPart = sheetAt >= 0 ? screen.slice(sheetAt, sheetAt + 4000) : '';
+  if (/<XmasNovelStalker|<XmasNovelBossShadow/.test(sheetPart)) fail('影: 選択肢の枠の中に黒いサンタの影がある(選択肢の間は出さない)');
+  if (/card\.kind === 'chapter' && <XmasNovelStalker/.test(screen)) fail('影: 章の札に黒いサンタの影がある');
+  if (/row\.n === '？？？'[^\n]{0,200}<XmasNovelBossShadow/.test(screen)) fail('影: 名前を伏せた話し手(？？？)に黒いサンタの影を出している');
+  if (!/\(isLine \|\| \(isBand && xmasNovelIsSilhouette\(row\)\)\) && <XmasNovelFigure/.test(screen)) fail('影: 立ち絵・影を出す条件が「台詞の行か、影を描く帯の行」になっていない(選択肢の行で出るおそれ)');
+  const sil = (r) => /黒いサンタのシルエット|黒いサンタの影/.test((r && r.x) || '');
+  const n = S.scenes.reduce((a, sc) => a + (sc.rows || []).filter((r) => r.t === 'band' && sil(r)).length, 0);
+  if (!SAMPLE_MODE && n > 6) fail(`影: 影を描く帯が ${n} 個に増えた。本当に現れた場面か確かめ、残す理由を docs/progress/event-xmas-2026/shadow/README.md の表に足して上限を上げる`);
+}
+// 5. 12年前の人の絵(2026-11-29): 名札だけの行の立ち絵は「12年前」の背景の場面でだけ出る。
+//    幼いきゅうこ(kyuko_child)の絵は、早い章の写真の手がかり・人物調書・遺された影・予告編(イベントの画面)に使わない(真相が割れる)
+if (!SAMPLE_MODE) {
+  const cutS = (a, b) => { const i = screen.indexOf(a); return i < 0 ? '' : screen.slice(i, screen.indexOf(b, i)); };
+  const eng = fs.readFileSync(P('79-xmas-novel-engine.jsx'), 'utf8');
+  const pc = vm.createContext({});
+  try {
+    vm.runInContext(`${cutS('const XMAS_NOVEL_BG_SHIFT', '\n});\n')}\n});\n${cutS('const xmasNovelSceneBgName', '\n};\n')}\n};\n${cutS('const xmasNovelRowWho', '\n};\n')}\n};\n`
+      + `${eng.slice(eng.indexOf('const XMAS_NOVEL_PAST_FIGURES'), eng.indexOf('\n', eng.indexOf('const XMAS_NOVEL_PAST_FIGURES')))}\n`
+      + 'this.R = { xmasNovelRowWho, XMAS_NOVEL_PAST_FIGURES };', pc);
+  } catch (e) { fail(`12年前の人: 名札から立ち絵を引く部品が読めない ${e.message}`); }
+  const R = pc.R;
+  if (R) {
+    const ids = Object.values(R.XMAS_NOVEL_PAST_FIGURES);
+    ids.forEach((id) => {
+      ['full', 'face'].forEach((k) => { const f = path.join(ROOT, 'monster-hero/images/story-guests', `${id}_${k}.png`); if (!fs.existsSync(f)) fail(`12年前の人の絵が無い: ${path.relative(ROOT, f)}`); });
+      if (!eng.includes(`id: '${id}'`)) fail(`12年前の人 ${id} が人物の表(XMAS_NOVEL_SPEAKERS_EXTRA)に無い`);
+    });
+    let shown = 0;
+    S.scenes.forEach((sc) => (sc.rows || []).forEach((r, i) => {
+      if (ids.includes(r.body) && !/12年前/.test(sc.bg || '')) fail(`${sc.id}:${r.id}: 12年前の人の影(〔遺体〕)が12年前の場面の外にある`);
+      if (r.body === 'kyuko_child') fail(`${sc.id}:${r.id}: 幼いきゅうこの絵を影にしている`);
+      if (r.t === 'clue' && /kyuko_child|story-guests/.test(JSON.stringify(r))) fail(`${sc.id}:${r.id}: 手がかりに人物の絵を使っている`);
+      const w = R.xmasNovelRowWho(r, sc);
+      if (!ids.includes(w)) return;
+      shown += 1;
+      if (!/^(C12|IF2|UW)-/.test(sc.id)) fail(`${sc.id}:${r.id}: 12年前の人(${w})の立ち絵が過去編・もしもの道・上書きの聖夜の外で出る`);
+    }));
+    if (!shown) fail('12年前の人: 立ち絵の出る行が1つも無い(名札から引けていない)');
+    // 名札が「12年前」の背景の外にあるときは出さない(作った行で確かめる)
+    if (R.xmasNovelRowWho({ t: 'line', n: '幼いきゅうこ', id: 'x' }, { id: 'C4-1', bg: '開かずの部屋', rows: [] }) !== '') fail('12年前の人: 今の場面でも幼いきゅうこの絵が出てしまう');
+  }
+  // 人物調書・遺された影・イベントの画面(予告編)・写真の手がかりで幼いきゅうこの絵を引いていない
+  ['79-xmas-novel-profile.jsx', '79-xmas-novel-deaths.jsx', '79-screen-xmas-event.jsx', '79-xmas-novel-map.jsx', '79-xmas-novel-ends.jsx'].forEach((f) => {
+    const p = P(f); if (fs.existsSync(p) && /kyuko_child/.test(fs.readFileSync(p, 'utf8'))) fail(`${f}: 幼いきゅうこの絵(kyuko_child)を使っている`);
+  });
 }
 ['const openXmasNovel', 'const XmasNovelScreen', 'XMAS_NOVEL_STORAGE_KEY', 'xmasNovelPlayableAt(Date.now())'].forEach((w) => { if (!screen.includes(w)) fail(`画面の部品に ${w} が無い`); });
 const parts = JSON.parse(fs.readFileSync(P('parts.json'), 'utf8')).parts.map((p) => p.file);

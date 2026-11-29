@@ -24,6 +24,8 @@ const SPEAKERS = [
   ['白衣の影', 'issa'], // おまけ「かぞえかぞえ装置」の白衣の博士(モンサクのイッサ博士を影で出す。名前は伏せる・r1126-115 追記26) // もしもの話「仮面のワルツ」の大人の客(絵なし・影の立ち絵。79-xmas-novel-engine.jsx の XMAS_NOVEL_SPEAKERS_EXTRA・r1126-115 追記7④)
 ];
 // 過去編(12年前の聖夜)だけに出る、立ち絵の無い話し手(名前だけ出す。注意に出さない・r1126-046)
+// 過去編の人で絵が届いた人(〔遺体:カノン〕で影にできる。立ち絵は画面が名札から引く: 79-xmas-novel-engine.jsx の XMAS_NOVEL_PAST_FIGURES・2026-11-29)
+const PAST_BODIES = { カノン: 'kanon', 祖父: 'grandfather', 幼いももすけ: 'momosuke_child', ももすけの母: 'momosuke_mother' };
 const PAST_SPEAKERS = ['カノン', '祖父', '幼いきゅうこ', '幼いイチーカ', '幼いももすけ', 'ももすけの母', '薬屋の主人', '幼いえるびん']; // 灰谷は人物の一覧へ移した(上の SPEAKERS・r1126-115 追記7④)
 // 返しの行の英字(-dora など) → 人のid
 const PERSON_KEYS = { dora: 'dra', dra: 'dra', mua: 'myua', myua: 'myua', miyua: 'myua', atsu: 'atsu', kiki: 'kiki', momo: 'momosuke', momosuke: 'momosuke',
@@ -44,6 +46,22 @@ const BGM_MARKS = {
 const FX_TAGS = { 赤いにじみ: 'bleed', 倒れた影: 'fallen', 赤く光る: 'red', 幕が下りる: 'curtainDown', 幕がおりる: 'curtainDown', 幕が上がる: 'curtainUp', 幕があがる: 'curtainUp', 暗転: 'dark', 白転: 'white', 明転: 'light', ゆれ: 'shake', 揺れ: 'shake', 赤: 'red', 赤い一瞬: 'red', 題字: 'title', 章: 'chapter', 効果音: 'se', 悲鳴: 'se', 帯: 'band', 雪: 'snow', 手紙: 'letter' };
 // 音の印(〔音:鐘〕など・r1126-066)→ 画面の xmasNovelSe の種類
 const SOUND_MARKS = { 鐘: 'bell', 時計: 'tick', 柱時計: 'tick', 手紙: 'letter' };
+// 素材庫の音(r1126-115 追記7③・docs/progress/SE_LIBRARY.md)。L. = その場で合成(79-xmas-novel-se.jsx の MH_SE_SYNTH)/ F. = ファイル(monster-hero/audio/se-xmas-<名前>.mp3)
+//   〔音:ノック×3〕のように回数を書ける(ノック・足音・心臓・息は回数、時を打つは打つ回数(3まで)、不吉な鐘は 3 で三打)
+Object.assign(SOUND_MARKS, {
+  ノック: 'L.knock', 木の足音: 'L.stepWood', 雪の足音: 'L.stepSnow', 心臓: 'L.heartbeat', 息: 'L.breath', うなり: 'L.drone', 振り子: 'L.pendulum',
+  風: 'L.wind', 鍵束: 'L.keys', 鍵を回す: 'L.lockTurn', タイプ: 'L.typewriter', 判子: 'L.stamp', めくる: 'L.pageTurn', 決定: 'L.decide',
+  取り消し: 'L.cancel', 解放: 'L.unlock', 恋: 'L.loveSoft', 合成の鐘: 'L.bellToll', きしみ: 'L.doorCreak', 重い柱時計: 'L.clockHeavy',
+  重い衝撃: 'L.thudHeavy', 閉まる扉: 'L.slamHeavy', 窓を叩く: 'L.knockGlass', 柱時計の鐘: 'L.clockChime', ねじを巻く: 'L.clockWind', // r1126-115 追記13・r1129
+  不吉な鐘: 'F.bell-toll-omen', 時を打つ: 'F.clock-strike', 遠い叫び: 'F.scream-distant', 霊の声: 'F.wail-ghost', 笑いの残響: 'F.laugh-echo',
+  逆さの笑い: 'F.laugh-reverse-swell', 迫る気配: 'F.swell-reverse', ガラスが割れる: 'F.glass-shatter', 倒れる: 'F.fall-heavy', 遠い扉: 'F.door-slam-far',
+  地の底: 'F.rumble-low', きらめき: 'F.love-shimmer', 余韻: 'F.love-afterglow', 回想: 'F.memory-in',
+  // r1129 録音(CC0・tools/art-sources/se-library/opengameart/README.md)。帯の音の表からも、1打ごとに替えて鳴らす
+  扉を叩く録音: 'F.knock-wood-1', 扉を叩く録音2: 'F.knock-wood-2', 扉を叩く録音3: 'F.knock-wood-3', 重い扉を叩く録音: 'F.knock-heavy-1', 重い扉を叩く録音2: 'F.knock-heavy-2',
+  閉まる扉の録音: 'F.door-close', 閉まる扉の録音2: 'F.door-close-2', きしむ扉の録音: 'F.door-creak', 割れるガラスの録音: 'F.glass-break',
+  // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
+  カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
+});
 // (手紙) … 紙の手紙を赤い字で浮かべる(文の「／」で改行・r1126-058)
 // 〔字:驚き〕〔字:恐怖〕〔字:囁き〕〔字:独白〕… 文字の出方(r1126-115 追記10②)。台詞にも帯にも書ける。
 //   印の無い行は画面が決める(？？？の声・(小声で)・(心の中で)・驚いた顔の「！」・遺体や赤の帯)。〔字:ふつう〕でその決めを外す
@@ -52,24 +70,50 @@ const TX_MARKS = { 驚き: 'shock', 恐怖: 'fear', 怖い: 'fear', 囁き: 'whi
 //   〔紙:宿帳｜ご到着の時刻／今〕のように「｜」(全角)のあとに書くと、紙にはその文を出す(「／」で改行)。物で紙の見た目と字体が替わる
 const PAPER_MARKS = { 招待状: 'invite', 黒い招待状: 'invite-black', 手紙: 'letter', 便箋: 'letter', メモ: 'memo', 紙切れ: 'memo', カード: 'card', 黒いカード: 'card-black',
   ノート: 'note', 日記: 'diary', 宿帳: 'ledger', 本: 'page', 頁: 'page', 彫り文字: 'carve', 新聞: 'news' };
+// 〔無音〕〔間〕〔間:1.2〕〔ゆっくり〕〔一気に〕… 間と無音の札(r1126-115 追記26 C1)。台詞にも帯にも書ける(画面に出さない)。
+//   無音 = その行から場面の終わりまで BGM を切る(環境音は残る)/ 間 = 行を出す前に一拍おく(既定1秒・1.5秒まで。タップで抜ける・既読スキップ中は飛ばす)。
+//   効果音のある行に〔無音〕〔間〕を付けると「BGM を切る→一拍→効果音」になる / ゆっくり = 一字ずつ遅く / 一気に = 全部いちどに出す。
+//   多いと効かないので、1章(場面の chapter)で札を付けるのは3か所まで(道具が「注意」に出す)
+const PAUSE_MAX_MS = 1500;
+const takePauseMarks = (s, where) => {
+  let hush = false; let wait = 0; let pace = '';
+  s = String(s || '').replace(/〔無音〕/g, () => { hush = true; return ''; })
+    .replace(/〔間\s*(?:[:：]\s*([0-9.]+)\s*秒?)?\s*〕/g, (_, n) => {
+      const v = n ? Number(n) : 1;
+      if (!Number.isFinite(v) || v <= 0) { note(where, `間の秒が読めない「${n}」`); return ''; }
+      if (v * 1000 > PAUSE_MAX_MS) note(where, `間は1.5秒まで(${v}秒 → 1.5秒)`);
+      wait = Math.round(Math.min(PAUSE_MAX_MS, Math.max(200, v * 1000)));
+      return '';
+    })
+    .replace(/〔(ゆっくり|一気に)〕/g, (_, n) => { pace = n === 'ゆっくり' ? 'slow' : 'fast'; return ''; });
+  return { s, hush, wait, pace };
+};
+const putPauseMarks = (row, pm) => { if (pm.hush) row.hush = 1; if (pm.wait) row.wait = pm.wait; if (pm.pace) row.pace = pm.pace; return row; };
 const takeTextMarks = (s, where) => {
   let tx = ''; let paper = null;
+  const pm = takePauseMarks(s, where); s = pm.s;
   s = String(s || '').replace(/〔字\s*[:：]\s*([^〕]+)〕/g, (_, n) => { const k = TX_MARKS[n.trim()]; if (k) tx = k; else note(where, `知らない字の印「${n.trim()}」`); return ''; })
     .replace(/〔紙\s*[:：]\s*([^〕|｜]+)(?:[|｜]([^〕]*))?〕/g, (_, n, x) => { const k = PAPER_MARKS[n.trim()]; if (k) paper = x && x.trim() ? { k, x: x.trim() } : { k }; else note(where, `知らない紙の印「${n.trim()}」`); return ''; })
     .replace(/\s{2,}/g, ' ').trim();
-  return { s, tx, paper };
+  return { s, tx, paper, pm };
 };
 const ENDING_KIND = { G: 'good', N: 'normal', B: 'bad', A: 'another', X: 'forced', M: 'accuse', K: 'accuse', O: 'omake', L: 'unsolved' }; // K・L は r1126-108(動機ちがいの名指し・迷宮入り)
 // ID で決まる種類(先頭の英字と違う物)。END-G2 は真ルートの終章の選びまちがい「真相のその先」(r1126-108 第3弾)
 const ENDING_KIND_ID = { 'END-G2': 'truebad',
   // 助手が解く道の失敗(r1126-115 追記20): …2 = 推理を外す(名指し)・…3 = 倒れる / 間に合わない
-  'END-DM2': 'accuse', 'END-DM3': 'truebad', 'END-DK2': 'accuse', 'END-DK3': 'forced', 'END-DE2': 'accuse', 'END-DE3': 'forced' }; // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
+  'END-DM2': 'accuse', 'END-DM3': 'truebad', 'END-DK2': 'accuse', 'END-DK3': 'forced', 'END-DE2': 'accuse', 'END-DE3': 'forced',
+  'END-G3': 'truebad' }; // END-G3 … 序章の真相のその先(r1126-115 追記32) // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
 // もしもの話(r1126-115): 別ジャンルの話は ifroute、助手の視点の編は pov。id の頭文字は if-routes-r1126-115/README.md の割り振り表で決める
-Object.assign(ENDING_KIND, { I: 'ifroute', R: 'ifroute', H: 'ifroute', T: 'ifroute', W: 'ifroute', Y: 'ifroute', PD: 'pov', PM: 'pov', PK: 'pov', PE: 'pov', PO: 'pov', PQ: 'pov' });
+Object.assign(ENDING_KIND, { I: 'ifroute', R: 'ifroute', H: 'ifroute', T: 'ifroute', W: 'ifroute', Y: 'ifroute', U: 'ifroute', PD: 'pov', PM: 'pov', PK: 'pov', PE: 'pov', PO: 'pov', PQ: 'pov' });
 // 助手が推理を引っ張る道(r1126-115 追記19): みゅあ DM・きき DK・えるびん DE。割り振りは docs/progress/event-xmas-2026/detective-routes/ALLOCATION.md
 Object.assign(ENDING_KIND, { DM: 'detective', DK: 'detective', DE: 'detective' });
 // 途中で主役が変わる道 M7(後半の2回目の推理を助手が引っ張る): ノーマルグッドの助手版 END-DMN1・END-DKN1
 Object.assign(ENDING_KIND, { DMN: 'normal', DKN: 'normal' });
+// 別の犯人の道「十三人目の黒いサンタ」(r1126-115 追記32 N12): J1・J2 はもしも、J3 は犯人編(イチーカの視点の編)、J4 はこの世界の強制バッド
+Object.assign(ENDING_KIND, { J: 'ifroute' });
+Object.assign(ENDING_KIND_ID, { 'END-J3': 'pov', 'END-J4': 'forced' });
+// ワトソンくんが犯人の道「記録係の聖夜」(r1126-115 追記33): END-Z1・Z2(どちらも全滅)。台本は arcs/Z-watson.md
+Object.assign(ENDING_KIND, { Z: 'ifroute' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
@@ -156,6 +200,13 @@ const parseSceneHead = (cells, chapter, seq) => {
     const from = k.index + k[0].length;
     const to = i + 1 < keys.length ? keys[i + 1].index : info.length;
     kv[k[1]] = info.slice(from, to).replace(/[\s/・)）]+$/, '').replace(/^[\s(（]+/, '').trim();
+    // 背景は「2階の廊下(夜)」の閉じ括弧まで残す(削ると「2階の廊下(夜」と崩れた指定になっていた)。閉じすぎの括弧だけ落とす
+    if (k[1] === '背景') {
+      let v = info.slice(from, to).replace(/[\s/・]+$/, '').replace(/^[\s(（]+/, '').trim();
+      const bal = (s) => (s.match(/[(（]/g) || []).length - (s.match(/[)）]/g) || []).length;
+      while (/[)）]$/.test(v) && bal(v) < 0) v = v.slice(0, -1).trim();
+      kv[k[1]] = v;
+    }
   });
   const bgmRaw = kv['曲'] || '';
   let bgm = null;
@@ -236,7 +287,8 @@ const parseRoutes = (note, where) => {
   return route;
 };
 const notes = (where, msg) => note(where, msg);
-const NOSCORE = /2回目|推理の問い⑦|数えない/;
+// 1回目の推理の3段目・4段目(手口・決め手・r1126-115 追記37)は成績に数えない(今までの「一発で当てた数」と保存の first の意味を変えない)
+const NOSCORE = /2回目|推理の問い⑦|数えない|3段目|4段目/;
 const parseQuestion = (id, raw) => {
   const text = stripMd(raw);
   let segs = text.split(/\s+\/\s+/);
@@ -353,8 +405,19 @@ const parseRow = (cells, where) => {
     let body = '';
     s = s.replace(/〔遺体\s*[:：]\s*([^〕]+)〕/g, (_, n) => {
       const k = n.trim();
-      const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : speakerOf(k).w;
+      const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : (PAST_BODIES[k] || speakerOf(k).w);
       if (w) body = w; else note(where, `遺体の印の人が分からない「${k}」`);
+      return '';
+    }).trim();
+    // 〔死:黒羽｜裏口の外の雪原｜雪の上で、うつ伏せのまま〕… 「遺された影」(死の図鑑・r1126-115 追記34)に綴じる行。
+    //   人｜場所｜様子(短く・傷は書かない)。人は名前か 主役 / 相手、絵の無い人は名前の文字(「12年前の人」)。
+    //   結末で起きた死は結末ごとに1件(同じ場面で 主役 の a / s の行に同じ印を付けると1件にまとまる)
+    let death = null;
+    s = s.replace(/〔死\s*[:：]\s*([^〕]+)〕/g, (_, v) => {
+      const [who = '', place = '', how = ''] = v.split(/[｜|]/).map((x) => x.trim());
+      if (!who || !place || !how) { note(where, `死の印は「人｜場所｜様子」の3つ: 〔死:${v}〕`); return ''; }
+      const sp = who === '主役' ? { w: 'lead' } : who === '相手' ? { w: 'partner' } : speakerOf(who);
+      death = { ...(sp.w ? { w: sp.w } : { n: who }), p: place, h: how };
       return '';
     }).trim();
     // 〔血なし〕… 遺体の行で、血だまりと床の赤みを出さない(凍えて・首を絞められて亡くなった場面。2026-11-28 ミハリの総点検 5番)
@@ -385,15 +448,17 @@ const parseRow = (cells, where) => {
     if (/幕が(上|あ)がる/.test(s)) fx.push('curtainUp');
     // 終わりの(…)は書いた人への覚え(画面に出さない)。「出す」「画面」「声の主」「確認」「幕が」を含むものだけ外す
     s = s.replace(/[(（][^)）]*(出す|画面|声の主|確認|ここ|幕が|やり直す)[^)）]*[)）]\s*$/, '').trim();
-    if (!s && !fx.length) return null; // 書いた人への覚えだけの帯は出さない
+    if (!s && !fx.some((f) => f !== 'band')) return null; // 書いた人への覚えだけの帯は出さない(「(帯)」の印だけ残った空の帯も出さない)
     row.t = 'band'; row.x = s;
     const uniq = [...new Set(fx.filter((f) => f !== 'band'))];
     if (uniq.length) row.fx = uniq;
     if (body) row.body = body;
     if (body && noBlood) row.noBlood = true;
+    if (death) row.death = death;
     if (frame) row.f = frame;
     if (tm.tx) row.tx = tm.tx;
     if (tm.paper) row.paper = tm.paper;
+    putPauseMarks(row, tm.pm);
     if (snd) { row.se = snd; const c = Math.max(1, Math.min(3, sndN || 1)); if (c > 1) row.seN = c; }
     else if (fx.includes('se')) row.se = /パチパチ|拍手/.test(s) ? 'clap' : /悲鳴|ドン|バタン|ガタン|ブツン|ザザッ/.test(s) ? 'impact' : /オルゴール|♪/.test(s) ? 'music' : 'tap';
     return row;
@@ -425,6 +490,7 @@ const parseRow = (cells, where) => {
   const line = { ...row, t: 'line', ...sp, x: text };
   if (lm.tx) line.tx = lm.tx;
   if (lm.paper) line.paper = lm.paper;
+  putPauseMarks(line, lm.pm);
   if (frame) line.f = frame;
   if (sp.n && !sp.crowd && !PAST_SPEAKERS.includes(sp.n)) note(where, `知らない話し手「${sp.n}」(名前だけ出す)`);
   delete line.crowd;
@@ -621,6 +687,20 @@ const lint = (data) => {
     });
   });
   if (!data.scenes.some((s) => s.ending)) note('全体', 'エンディング(END-)の場面が無い');
+  // 遺された影(r1126-115 追記34): 亡くなっているのが見つかる行(〔遺体〕・(演出:倒れた影))には〔死:〕の印を付ける。
+  //   付け忘れると図鑑に載らないので、ここで知らせる(同じ場面で同じ人の2行目からの影は、1行目に付いていればよい)
+  data.scenes.forEach((s) => {
+    const marked = new Set();
+    s.rows.forEach((r) => {
+      if (r.t !== 'band') return;
+      if (r.death) marked.add(r.body || r.death.w || r.death.n);
+      const dead = r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? 'fallen' : '');
+      if (!dead || r.death || marked.has(dead) || (dead === 'fallen' && marked.size) || (/^(lead|partner)$/.test(dead) && [...marked].some((m) => /^(lead|partner|atsu|sorashido)$/.test(m)))) return;
+      if (['atsu', 'sorashido'].includes(dead) && (marked.has('lead') || marked.has('partner'))) return;
+      note(r.id, '亡くなっているのが見つかる行に〔死:人｜場所｜様子〕が無い(遺された影に載らない)');
+      marked.add(dead);
+    });
+  });
 };
 
 const render = (data) => {
@@ -690,6 +770,46 @@ const main = () => {
     data = parseScript(md, path.relative(ROOT, src));
   }
   lint(data);
+  { // 間と無音の札は1章3か所まで(多いと効かない・r1126-115 追記26 C1)
+    const per = {};
+    data.scenes.forEach((sc) => sc.rows.forEach((r) => { if (r.hush || r.wait || r.pace) (per[sc.chapter] = per[sc.chapter] || []).push(r.k); }));
+    Object.entries(per).forEach(([ch, ks]) => { if (ks.length > 3) note(ch, `間と無音の札が${ks.length}か所(1章3か所まで): ${ks.join(' ')}`); });
+  }
+  { // 結末の名前・種類の札が空だと「綴じた結末」の題が「」になる(r1126-115 追記32 のあと・社長「このエンドよくわかんなかった」)
+    // 見出しを「**END-◯◯ 種類「名前」**」か、エンディングの章の「### END-◯◯ 種類「名前」」で書く
+    const bare = data.scenes.filter((sc) => sc.ending && (!sc.ending.label || !sc.ending.name)).map((sc) => sc.ending.id);
+    if (bare.length) { console.log(`NG: 結末の名前か種類の札が空 ${bare.length} 件: ${bare.join(' ')}(見出しを「**END-◯◯ 種類「名前」**」に)`); process.exit(1); }
+  }
+  { // 本文の帯の題は作中のゲームの題「十三番目の鐘」にそろえる。イベントの名前「聖夜の名探偵」はイベントページ・告知だけ(社長の選択)
+    const ng = [];
+    data.scenes.forEach((sc) => sc.rows.forEach((r) => { if (r.t === 'band' && /聖夜の名探偵/.test(r.x || '')) ng.push(r.k || sc.id); }));
+    if (ng.length) { console.log(`NG: 帯に「聖夜の名探偵」が ${ng.length} 件: ${ng.slice(0, 12).join(' ')}(帯の題は作中のゲームの題「十三番目の鐘」に)`); process.exit(1); }
+  }
+  { // 背景の指定が崩れていないか(背景の洗い直し)。崩れた指定は無地や違う絵になる
+    //  括弧の閉じ忘れ・` の残り・英字の絵の名前のうしろの余計な字・絵の無い名前・XMAS_NOVEL_BG のどれにも当たらない名前は NG
+    const scr = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-screen-xmas-novel.jsx'), 'utf8');
+    const a = scr.indexOf('const XMAS_NOVEL_BG_IMG'); const b = scr.indexOf('//  1つの場面の途中で背景');
+    let bgOf = null;
+    try { bgOf = new Function(`${scr.slice(a, b)}; return { xmasNovelBgOf, XMAS_NOVEL_BG_DEFAULT };`)(); } catch (e) { bgOf = null; }
+    if (a < 0 || b < 0 || !bgOf) { console.log('NG: 背景の表(XMAS_NOVEL_BG)を 79-screen-xmas-novel.jsx から読めない(見張りを直す)'); process.exit(1); }
+    const bal = (s) => (s.match(/[(（]/g) || []).length - (s.match(/[)）]/g) || []).length;
+    const bad = [];
+    const why = (bg) => {
+      if (bal(bg) !== 0) return '括弧の閉じが合わない';
+      if (/[`*]/.test(bg)) return '` や * が残っている';
+      const raw = bg.match(/^([a-z][a-z0-9_]*)(.*)$/);
+      if (raw) {
+        if (raw[2] && !/^[(（].*[)）]$/.test(raw[2])) return '絵の名前のうしろに余計な字';
+        if (!fs.existsSync(path.join(ROOT, 'monster-hero/images/story-bg', `${raw[1]}.jpg`))) return `絵 images/story-bg/${raw[1]}.jpg が無い`;
+        return '';
+      }
+      if (/ゲーム機をかこむ/.test(bg)) return '';
+      if (bgOf.xmasNovelBgOf(bg) === bgOf.XMAS_NOVEL_BG_DEFAULT) return 'XMAS_NOVEL_BG のどの名前にも当たらない(無地になる)';
+      return '';
+    };
+    data.scenes.forEach((sc) => { if (!sc.bg) return; const w = why(sc.bg); if (w) bad.push(`${sc.id}「${sc.bg}」${w}`); });
+    if (bad.length) { console.log(`NG: 背景の指定が崩れている ${bad.length} 件:`); bad.slice(0, 20).forEach((x) => console.log(`  - ${x}`)); process.exit(1); }
+  }
   const out = render(data);
   const rows = data.scenes.reduce((n, s) => n + s.rows.length, 0);
   const qs = data.scenes.reduce((n, s) => n + s.rows.filter((r) => r.t === 'q').length, 0);

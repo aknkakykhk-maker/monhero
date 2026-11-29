@@ -1031,22 +1031,22 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
   //   数字は tools/assistant/life-expression-sheets.py が出す(絵を作り直したら、出た数字へ直す)。stand-normal=ふだんの服
   //   みゅあ(ふだん・ハロウィン)の cx は、長い髪が目の高さで横につながり道具では左へずれるので、立ち絵を目盛りつきで見て両目の真ん中に置いた(2026-11-24・life-stand-face-cx.py の MANUAL_X)
   //   cx … 顔の横の真ん中(見えている体の左を0・右を1)。モードえらびの枠が顔で寄せるのに使う(2026-11-24 r1119-153 追記4)。測り直し: python3 -I tools/assistant/life-stand-face-cx.py --write
-  'stand-normal': { mua: { top: 0.1592, eye: 0.3668, chin: 0.4305, m: 0.58, cx: 0.5339, above: 0.7 }, momosuke: { top: 0.0635, eye: 0.3248, chin: 0.4296, m: 0.78, cx: 0.5051, above: 0.7 }, kiki: { top: 0.0879, eye: 0.3357, chin: 0.4301, m: 0.904, cx: 0.5388 }, atsu: { top: 0.0726, eye: 0.3274, chin: 0.4296, m: 0.76, cx: 0.4669 }, kyuko: { top: 0.0584, eye: 0.3167, chin: 0.4297, m: 0.949, cx: 0.5084 }, sorashido: { top: 0.0008, eye: 0.2722, chin: 0.4301, m: 1.175, cx: 0.4165 } , erubin: { top: 0.0109, eye: 0.2535, chin: 0.4303, m: 1.316, cx: 0.4834 } },
-  'stand-sekiyuou': { erubin: { top: 0.0034, eye: 0.285, chin: 0.43, m: 1.079, cx: 0.5166 } },
-  'stand-hosei': { sorashido: { top: 0.0227, eye: 0.2938, chin: 0.4301, m: 1.059, cx: 0.3906 } },
-  'stand-halloween': { mua: { top: 0.1808, eye: 0.3718, chin: 0.4301, m: 0.541, cx: 0.5108, above: 0.95 }, momosuke: { top: 0.0614, eye: 0.312, chin: 0.4303, m: 0.88, cx: 0.5274, above: 0.95 }, kiki: { top: 0.1495, eye: 0.3352, chin: 0.4305, m: 0.709, cx: 0.5304, above: 0.95 } },
-  'stand-card-master': { mua: { top: 0.116, eye: 0.3209, chin: 0.4298, m: 1.01, cx: 0.4725, above: 0.75 } },
+  'stand-normal': { mua: { top: 0.1592, eye: 0.3668, chin: 0.4305, m: 0.58, cx: 0.5339, hl: 3.60, hr: 4.30, above: 0.7 }, momosuke: { top: 0.0635, eye: 0.3248, chin: 0.4296, m: 0.78, cx: 0.5051, hl: 3.02, hr: 3.14, above: 0.7 }, kiki: { top: 0.0879, eye: 0.3357, chin: 0.4301, m: 0.904, cx: 0.5388, hl: 2.08, hr: 1.83 }, atsu: { top: 0.0726, eye: 0.3274, chin: 0.4296, m: 0.76, cx: 0.4669, hl: 2.29, hr: 2.13 }, kyuko: { top: 0.0584, eye: 0.3167, chin: 0.4297, m: 0.949, cx: 0.5084, hl: 2.22, hr: 2.28 }, sorashido: { top: 0.0008, eye: 0.2722, chin: 0.4301, m: 1.175, cx: 0.4165, hl: 1.38, hr: 1.30 } , erubin: { top: 0.0109, eye: 0.2535, chin: 0.4303, m: 1.316, cx: 0.4834, hl: 1.28, hr: 1.24 } },
+  'stand-sekiyuou': { erubin: { top: 0.0034, eye: 0.285, chin: 0.43, m: 1.079, cx: 0.5166, hl: 1.73, hr: 1.72 } },
+  'stand-hosei': { sorashido: { top: 0.0227, eye: 0.2938, chin: 0.4301, m: 1.059, cx: 0.3906, hl: 1.91, hr: 1.84 } },
+  'stand-halloween': { mua: { top: 0.1808, eye: 0.3718, chin: 0.4301, m: 0.541, cx: 0.5108, hl: 4.20, hr: 4.20, above: 0.95 }, momosuke: { top: 0.0614, eye: 0.312, chin: 0.4303, m: 0.88, cx: 0.5274, hl: 2.99, hr: 2.61, above: 0.95 }, kiki: { top: 0.1495, eye: 0.3352, chin: 0.4305, m: 0.709, cx: 0.5304, hl: 2.84, hr: 2.20, above: 0.95 } },
+  'stand-card-master': { mua: { top: 0.116, eye: 0.3209, chin: 0.4298, m: 1.01, cx: 0.4725, hl: 3.80, hr: 3.65, above: 0.75 } },
   // 冬の装いの寝顔(winter/kyuko_sleep.PNG・392×1440の全身)。目・顎は絵を目盛りつきで測った(2026-11-19)
   winter: { kyuko: { top: 0.004, eye: 0.132, chin: 0.191, m: 0.441 } },
-  'stand-winter': { kyuko: { top: 0.0125, eye: 0.3308, chin: 0.43, m: 0.738, cx: 0.5292 } },
+  'stand-winter': { kyuko: { top: 0.0125, eye: 0.3308, chin: 0.43, m: 0.738, cx: 0.5292, hl: 2.23, hr: 2.66 } },
   // ききのツインテール(全身画から実測。2026-11-20)。top はリボンを除いた頭のてっぺん、above は大きなリボンが切れないように
   //   2026-11-24 r1119-153 追記4: stand-* の行は、立ち絵を縮めた組で点がずれていたのを直して出し直した(life-stand-from-fullbody.py)。ツインテールの印も目の真ん中・顎の先へ直した
   twintail: { kiki: { top: 0.112, eye: 0.183, chin: 0.244, m: 0.383, above: 0.95 } },
-  'stand-twintail': { kiki: { top: 0.1823, eye: 0.3406, chin: 0.4299, m: 0.664, cx: 0.5227, above: 0.95 } },
+  'stand-twintail': { kiki: { top: 0.1823, eye: 0.3406, chin: 0.4299, m: 0.664, cx: 0.5227, hl: 1.84, hr: 1.80, above: 0.95 } },
   // みゅあのサンタ(2026-11-25 クリスマスイベント r1119-172)。santa はバスト絵の置き場に置いた全身画(santa/myua_<表情>.PNG)の点、
   //   stand-santa は life-stand-from-fullbody.py の出力(目印は life-stand-marks.json の mua:santa。top は帽子を除いた頭のてっぺん)
   santa: { mua: { top: 0.1007, eye: 0.2132, chin: 0.2677, m: 0.406, above: 0.95 }, kiki: { top: 0.0941, eye: 0.1797, chin: 0.2325, m: 0.393, above: 0.95 }, momosuke: { top: 0.0735, eye: 0.1865, chin: 0.2374, m: 0.379, above: 0.95 }, sorashido: { top: 0.0026, eye: 0.1116, chin: 0.1664, m: 0.408, above: 0.95 }, atsu: { top: 0.0175, eye: 0.0994, chin: 0.1473, m: 0.357, above: 0.95 }, erubin: { top: 0.0589, eye: 0.1006, chin: 0.147, m: 0.345, above: 0.95 }, kyuko: { top: 0.0727, eye: 0.1552, chin: 0.218, m: 0.467, above: 0.95 } },
-  'stand-santa': { mua: { top: 0.1604, eye: 0.3418, chin: 0.4297, m: 0.654, cx: 0.4593, above: 0.95 }, kiki: { top: 0.1741, eye: 0.3325, chin: 0.4302, m: 0.727, cx: 0.5748, above: 0.95 }, momosuke: { top: 0.1332, eye: 0.3379, chin: 0.4301, m: 0.686, cx: 0.5627, above: 0.95 }, sorashido: { top: 0.0065, eye: 0.2885, chin: 0.4301, m: 1.054, cx: 0.579, above: 0.95 }, atsu: { top: 0.0562, eye: 0.3048, chin: 0.4299, m: 0.931, cx: 0.455, above: 0.95 }, erubin: { top: 0.1733, eye: 0.2947, chin: 0.4301, m: 1.007, cx: 0.5504, above: 0.95 }, kyuko: { top: 0.1435, eye: 0.3062, chin: 0.4299, m: 0.921, cx: 0.4356, above: 0.95 } },
+  'stand-santa': { mua: { top: 0.1604, eye: 0.3418, chin: 0.4297, m: 0.654, cx: 0.4593, hl: 2.80, hr: 3.27, above: 0.95 }, kiki: { top: 0.1741, eye: 0.3325, chin: 0.4302, m: 0.727, cx: 0.5748, hl: 2.90, hr: 1.82, above: 0.95 }, momosuke: { top: 0.1332, eye: 0.3379, chin: 0.4301, m: 0.686, cx: 0.5627, hl: 3.60, hr: 3.01, above: 0.95 }, sorashido: { top: 0.0065, eye: 0.2885, chin: 0.4301, m: 1.054, cx: 0.579, hl: 1.65, hr: 1.52, above: 0.95 }, atsu: { top: 0.0562, eye: 0.3048, chin: 0.4299, m: 0.931, cx: 0.455, hl: 1.70, hr: 1.78, above: 0.95 }, erubin: { top: 0.1733, eye: 0.2947, chin: 0.4301, m: 1.007, cx: 0.5504, hl: 2.02, hr: 1.99, above: 0.95 }, kyuko: { top: 0.1435, eye: 0.3062, chin: 0.4299, m: 0.921, cx: 0.4356, hl: 1.70, hr: 2.82, above: 0.95 } },
 });
 // 絵の置き場所から、着替えの名前を引く(ふだんの服は null)
 const assistantLifeStandOutfitOf = (src) => { const m = /\/assistant\/([a-z0-9-]+)\/[a-z]+_[a-z]+\.(?:png|webp)/i.exec(String(src || '')); return m && m[1] !== 'face' && m[1] !== 'temp' ? m[1] : null; };
@@ -1906,10 +1906,14 @@ function AssistantLifeHomeFacesV2({ metIds }) {
         if (!el || !el.offsetParent) continue;
         const r = rectOf(el);
         o[k] = { x: r.left, y: r.top, w: r.width, h: r.height, right: r.left + r.width / 2 > vw / 2 };
+        // 下の段の丸いボタン(絵が丸く、札の左右があいている)は、顔を絵の横の空きへ出すので、絵の位置も測る(2026-11-29 社長「下のボタンは小さいから右とか左があいてる」)
+        const pic = el.closest('.mh-home-dock-bottom') ? el.querySelector('.mh-home-dock-pic') : null;
+        if (pic) { const pr = rectOf(pic); o[k].p = { left: pr.left, right: pr.left + pr.width, top: pr.top, h: pr.height }; }
       }
       // フレンドの帯の置き場所用に、ドック全体の上端も測る(帯はドックの上に出す)
       const dk = document.querySelector('.mh-home-dock');
       if (dk && dk.offsetParent) o.__dockTop = rectOf(dk).top;
+      o.__vw = vw;
       setRects(prev => (JSON.stringify(prev) === JSON.stringify(o) ? prev : o));
     };
     measure();
@@ -1946,6 +1950,38 @@ function AssistantLifeHomeFacesV2({ metIds }) {
       // 2026-11-27 台帳 r1126-073(HOME の作り直し・すぐできる直し3): HOME では顔を並べず、入口の右上の内側に赤い点1つだけを出す
       //   (顔は助手ライフの中で見せる)。押すと今までどおり助手ライフを開く。顔の印(data-assistant-life-home-face)は見えない形で残す
       void step;
+      // 下の段(丸いボタン): 顔を絵の横の空きへ縦に重ねて出す。絵と名前にはかけない。右があいていれば右、なければ左
+      // 絵の左右の空き(となりの絵・画面の端までの半分ずつ。となりと取り合わない)の広いほうへ、入る大きさで出す。顔が13px も入らないときだけ従来の右上(絵に重なる形)
+      const sp = r.p && (() => {
+        const gap = 2, vwm = (rects.__vw || 9999) - 3;
+        const pics = Object.entries(rects).filter(([k2, x]) => x && x.p && x !== r).map(([k2, x]) => ({ ...x.p, has: !!by[k2] }));
+        const nextQ = pics.filter(q => q.left >= r.p.right - 1).sort((m, n) => m.left - n.left)[0];
+        const prevQ = pics.filter(q => q.right <= r.p.left + 1).sort((m, n) => n.right - m.right)[0];
+        // となりに顔が出ないときは、あいだの空きを全部使える(となりも顔を出すときは半分ずつ)
+        const rightRoom = (nextQ ? (nextQ.left - r.p.right) / (nextQ.has ? 2 : 1) : vwm - r.p.right) - gap;
+        const leftRoom = (prevQ ? (r.p.left - prevQ.right) / (prevQ.has ? 2 : 1) : r.p.left - 3) - gap;
+        const side = rightRoom >= leftRoom ? 'right' : 'left';
+        const room = Math.floor(Math.max(rightRoom, leftRoom));
+        // 空きが13pxに満たない狭い画面(320幅・横・タブレット)は、顔16pxを絵のふちに6pxだけかけて出す(絵の上に載せる形はやめる)
+        return room >= 13 ? { ...r.p, gap, side, size: Math.min(20, room) } : { ...r.p, gap: -6, side, size: 16 };
+      })();
+      if (sp) {
+        const gap = sp.gap, sfs = sp.size, sstep = Math.round(sfs * 0.65);
+        const toRight = sp.side === 'right';
+        const sShown = list.length <= 3 ? list : list.slice(0, 2);
+        const sExtra = list.length - sShown.length;
+        const sNames = list.map(id => { const who = assistantById(id); return who ? who.name : id; }).join('・');
+        const sLeft = toRight ? sp.right + gap : sp.left - gap - sfs;
+        return (
+          <div key={f} data-assistant-life-home-faces={f} data-assistant-life-home-faces-ids={list.join(',')} data-assistant-life-home-faces-side={toRight ? 'right' : 'left'} className="pointer-events-none fixed" style={{ zIndex: 40, left: sLeft, top: sp.top, width: sfs }}>
+            <span role="img" data-assistant-life-home-badge={f} aria-label={`${sNames}がいます`} className="pointer-events-none flex flex-col items-center">
+              <span data-assistant-life-home-dot data-assistant-life-home-dot-who={sShown[0]} data-assistant-life-home-dot-count={list.length} aria-hidden="true" className="flex flex-col items-center">
+                {sShown.map((id, i) => { const who = assistantById(id); if (!who) return null; return <span key={id} data-assistant-life-home-dot-face={id} className="block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900" style={{ width: sfs, height: sfs, marginTop: i ? sstep - sfs : 0 }}><AssistantFace who={who} size={sfs - 4} accent={who.accent}/></span>; })}
+                {sExtra > 0 && <span data-assistant-life-home-dot-extra={sExtra} className="shrink-0 rounded-full bg-slate-100 text-center font-black text-slate-900" style={{ marginTop: 2, width: sfs, fontSize: sfs < 18 ? 10 : 11, lineHeight: '16px' }}>+{sExtra}</span>}
+              </span>
+            </span>
+          </div>);
+      }
       const fs = 24, fstep = 15; // 顔の大きさと重ねた並びの間隔(顔の約1/3を重ねる)
       const rowW = fs + 4 + Math.max(0, shown.length - 1) * fstep + (extra > 0 ? 26 : 0);
       const left = r.x + r.w - rowW - 1;

@@ -829,10 +829,10 @@ const assistantExpressionName = (who, expression) => {
   return list.includes(expression) ? expression : fallback;
 };
 // 重い絵を WebP にした服(2026-11-28 r1126-095 社長「助手画像が全部荒い」→ 原本から2倍で作り直し。PNG だと重すぎるので WebP 画質90)。
-//   サンタ服の全身(fullbody/<名前>_santa…)・半身の置き場(santa/<接頭辞>_<表情>)・立ち絵(stand-santa/)と、きゅうこの冬服の全身・立ち絵(fullbody/kyuko_winter…・stand-winter/)だけ。
-//   顔アイコン(santa/face/ など)は軽いので PNG のまま。冬服の半身の置き場(winter/)は受け取った絵そのままなので PNG のまま
+//   はじめはサンタ服ときゅうこの冬服だけだった。顔アイコン(face/・santa/face/ など)は軽いので PNG のまま
 //   絵の道筋を作る所(assistantCostumeImage・assistantStandArt・assistantFullBodyImageOf・寝顔・事件簿)は、最後にこれを通す
-const ASSISTANT_WEBP_ART_RE = /(images\/assistant\/(?:santa\/(?!face\/)[^/?#]+|stand-(?:santa|winter)\/[^/?#]+|fullbody\/[a-z]+_(?:santa|winter)(?:__[a-z]+)?))\.(?:PNG|png)(?=$|[?#])/;
+// 2026-11-29 r1126-119 追記1 社長「全助手画像を見た目変えずに軽くする」→ 選択「A 画質90の WebP」: 顔アイコン(…/face/)を除く全部の絵(全身・胸像・立ち絵)を WebP 画質90 に。
+const ASSISTANT_WEBP_ART_RE = /(images\/assistant\/(?!face\/)(?:[a-z0-9-]+\/)?[a-z0-9_-]+)\.(?:PNG|png)(?=$|[?#])/;
 const assistantArtFile = (path) => (typeof path === 'string' ? path.replace(ASSISTANT_WEBP_ART_RE, '$1.webp') : path);
 // 吹き出しの丸い顔に使う軽い画像
 // ★着替え(data/breeder.js の assistantCostumeImage)を着ているときは、その服の絵を返す。服の絵が決まらないときは元の服

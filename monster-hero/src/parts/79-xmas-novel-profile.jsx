@@ -137,7 +137,8 @@ const XmasNovelProfile = ({ save, onBack }) => {
           <div className="mh-nv-prof-head">
             <XmasNovelProfilePhoto c={c} met={met} big />
             <div className="min-w-0 flex-1">
-              {p.role && <div className="mh-nv-prof-type mh-nv-prof-role">{met ? p.role : '――――'}</div>}
+              {/* まだ会っていない人は「――――」と黒い箱だけで、何が伏せてあるか分からなかった(総点検 AT-2611E-364) */}
+              {p.role && <div className="mh-nv-prof-type mh-nv-prof-role">{met ? p.role : 'まだ会っていない人物'}</div>}
               {met && p.kana && <div className="mh-nv-prof-type mh-nv-prof-kana" data-xmas-novel-profile-kana>{p.kana}</div>}
               <div className="mh-nv-prof-name mh-nv-serif">{met ? (c.full || c.name) : <span className="mh-nv-prof-black" style={{ width: '4.5em' }} />}</div>
             </div>
@@ -153,13 +154,15 @@ const XmasNovelProfile = ({ save, onBack }) => {
                 <li key={st.key} className="mh-nv-prof-item" data-xmas-novel-profile-item={st.key} data-open={ok ? '' : undefined}>
                   <div className="mh-nv-serif mh-nv-prof-label">{st.label}</div>
                   {sealed && !shown
-                    ? <button type="button" className="mh-nv-prof-seal" data-xmas-novel-profile-seal={st.key} onClick={() => setSeal((o) => ({ ...o, [`${c.id}:${st.key}`]: true }))}><span className="mh-nv-serif">封</span>押すと開きます</button>
+                    ? <button type="button" className="mh-nv-prof-seal" data-xmas-novel-profile-seal={st.key} onClick={() => setSeal((o) => ({ ...o, [`${c.id}:${st.key}`]: true }))}><span className="mh-nv-serif stamp">封</span><span className="mh-nv-prof-seal-text">{xmasNovelWrap('答えに近いので伏せています。押すと開きます')}</span></button>
                     : <div className="mh-nv-prof-type mh-nv-prof-text">{ok ? xmasNovelWrap(p[st.key] || '') : <span className="mh-nv-prof-black" style={{ width: '11em' }} />}</div>}
-                  {!ok && <div className="mh-nv-prof-hint">{xmasNovelWrap(met ? `${st.hint}、書き足されます` : 'この人物に会うと、書き足されます')}</div>}
+                  {!ok && met && <div className="mh-nv-prof-hint">{xmasNovelWrap(`${st.hint}、書き足されます`)}</div>}
                 </li>
               );
             })}
           </ul>
+          {/* まだ会っていない人は、同じ一言を4つの欄に繰り返さず、下に1回だけ出す(総点検 AT-2611E-356・362) */}
+          {!met && <div className="mh-nv-prof-hint mt-2" data-xmas-novel-profile-unmet>{xmasNovelWrap('この人物に会うと、4つの欄が書き足されます')}</div>}
         </div>
         <button type="button" className="mh-nv-btn wide mt-4" data-xmas-novel-profile-back onClick={() => { setPick(''); setSeal({}); }}>一覧へ</button>
       </div>
@@ -195,7 +198,7 @@ const XMAS_NOVEL_PROFILE_CSS = `
   background: linear-gradient(180deg, #2a2119, #19130e); box-shadow: 0 0 0 1px rgba(165,156,135,.18), 0 6px 14px rgba(0,0,0,.55), inset 0 0 18px rgba(0,0,0,.45); }
 .mh-nv-prof-cell:nth-child(3n+1) { transform: rotate(-.6deg); } .mh-nv-prof-cell:nth-child(3n) { transform: rotate(.5deg); }
 .mh-nv-prof-cell:disabled { opacity: .55; }
-.mh-nv-prof-cell .no { font-size: 10px; color: var(--hr-bone2, #a59c87); }
+.mh-nv-prof-cell .no { font-size: 11px; color: #c9bfa8; }
 .mh-nv-prof-cell .nm { font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 .mh-nv-prof-photo { position: relative; display: block; width: 78%; padding: 4px 4px 9px; background: #cbbf9f; box-shadow: 0 3px 6px rgba(0,0,0,.6); transform: rotate(-1.5deg); }
 .mh-nv-prof-photo.big { width: 96px; flex: none; transform: rotate(-2.5deg); }
@@ -214,10 +217,29 @@ const XMAS_NOVEL_PROFILE_CSS = `
 .mh-nv-prof-name { font-size: 24px; font-weight: 900; letter-spacing: .12em; line-height: 1.2; }
 .mh-nv-prof-say { margin-top: 10px; padding-left: 1em; text-indent: -1em; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
 .mh-nv-prof-item { padding: 8px 10px; background: rgba(0,0,0,.22); box-shadow: inset 2px 0 0 rgba(109,11,18,.8); }
-.mh-nv-prof-label { font-size: 11px; font-weight: 900; letter-spacing: .25em; color: var(--hr-red2, #b3121c); }
+/* 欄の見出しが暗い赤で茶色地に埋もれていた(総点検 AT-2611E-358・369) */
+.mh-nv-prof-label { font-size: 13px; font-weight: 900; letter-spacing: .2em; color: #e0534f; text-shadow: 0 1px 2px #000; }
 .mh-nv-prof-text { margin-top: 3px; font-size: 13px; line-height: 1.75; }
 .mh-nv-prof-hint { margin-top: 2px; font-size: 10px; color: var(--hr-bone2, #a59c87); }
 .mh-nv-prof-seal { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 6px 10px; font-size: 12px; color: var(--hr-bone2, #a59c87); background: repeating-linear-gradient(135deg, #1d1711 0 8px, #191410 8px 16px); box-shadow: 0 0 0 1px rgba(165,156,135,.25); }
-.mh-nv-prof-seal span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hr-red2, #a3161f); color: #c01622; font-weight: 900; }
+.mh-nv-prof-seal-text { flex: 1 1 auto; min-width: 0; text-align: left; line-height: 1.5; }
+.mh-nv-prof-seal > span.stamp { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hr-red2, #a3161f); color: #c01622; font-weight: 900; }
+/* 主役の写真を大きく(96px だと顔が見えなかった・総点検 AT-2611E-355・363) */
+.mh-nv-prof-photo.big { width: 124px; }
+/* 背の低い横(総点検 AT-2611E-131・132・361): 一覧は6列で12人を2段に、調書は写真と名前(左)・4つの欄(右)の2列にする。
+   前は縦と同じ1列のまま中央に細く置かれ、左右が空いて下がはみ出していた */
+@media (orientation: landscape) and (max-height: 560px) {
+  /* 右上の音と閉じるに重ならないよう、右に 120px あけて左に寄せる(総点検 AT-2611E-368) */
+  .mh-nv [data-xmas-novel-profile-list] { max-width: min(calc(100% - 120px), 600px); margin-left: 0; }
+  .mh-nv-prof-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .mh-nv [data-xmas-novel-profile] { max-width: min(calc(100% - 120px), 760px); margin-left: 0; }
+  .mh-nv-prof-sheet { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "top top" "head list" "say list" "unmet list" ". list"; grid-template-rows: auto auto auto auto 1fr; column-gap: 18px; align-items: start; }
+  .mh-nv-prof-sheet > .mh-nv-prof-top { grid-area: top; }
+  .mh-nv-prof-sheet > .mh-nv-prof-head { grid-area: head; }
+  .mh-nv-prof-sheet > .mh-nv-prof-say { grid-area: say; }
+  .mh-nv-prof-sheet > [data-xmas-novel-profile-unmet] { grid-area: unmet; }
+  .mh-nv-prof-sheet > ul { grid-area: list; margin-top: 0; }
+  .mh-nv-prof-photo.big { width: 104px; }
+}
 @media (prefers-reduced-motion: reduce) { .mh-nv-prof-cell, .mh-nv-prof-photo { transform: none !important; } }
 `;

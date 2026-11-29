@@ -147,7 +147,15 @@ def run_steps(x, steps, seed):
     return x
 
 
+def gen(expr, dur):
+    # 式から作る音(ffmpeg の aevalsrc)。予告編の柱時計の鐘と同じ作り方(r1129・docs/progress/xmas-trailer/make/build9.sh)
+    p = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'aevalsrc=%s:s=%d:d=%s' % (expr, SR, dur), *PCM, '-'], stdout=subprocess.PIPE, check=True)
+    return np.frombuffer(p.stdout, dtype=np.float32).reshape(-1, 2).copy()
+
+
 def make(src, seed):
+    if src.get('aevalsrc'):
+        return run_steps(gen(src['aevalsrc'], src.get('dur', 3)), src.get('steps', []), seed)
     x = load(src['src'], src.get('at', 0), src.get('dur'))
     return run_steps(x, src.get('steps', []), seed)
 
