@@ -33,29 +33,40 @@ check('モンヒロビートの曲の音量の既定は 100 のまま', /bgmVolu
   });
   await new Promise((r) => server.listen(PORT, r));
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const run = async (saved) => {
+  const run = async (saved, migrated = true) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
-    await page.addInitScript((saved) => {
+    await page.addInitScript(({ saved, migrated }) => {
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
       put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
-      if (saved != null && !sessionStorage.getItem('seeded')) { put('mh_se_volume', saved); put('mh_bgm_volume', saved); sessionStorage.setItem('seeded', '1'); }
-    }, saved);
+      if (saved != null && !sessionStorage.getItem('seeded')) { put('mh_se_volume', saved); put('mh_bgm_volume', saved); if (migrated) put('mh_volume_curve_migrated_v1', true); sessionStorage.setItem('seeded', '1'); }
+    }, { saved, migrated });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000, force: true });
     await page.waitForTimeout(2500);
-    const read = () => page.evaluate(() => { const d = Audio_.diagnose(); return { se: d.seVolumePct, bgm: d.bgmVolumePct, savedSe: localStorage.getItem('mh_se_volume'), savedBgm: localStorage.getItem('mh_bgm_volume') }; });
+    const read = () => page.evaluate(() => { const d = Audio_.diagnose(); return { se: d.seVolumePct, bgm: d.bgmVolumePct, savedSe: localStorage.getItem('mh_se_volume'), savedBgm: localStorage.getItem('mh_bgm_volume'), flag: localStorage.getItem('mh_volume_curve_migrated_v1'), prev: localStorage.getItem('mh_volume_curve_prev_v1') }; });
     const first = await read();
+    // 開き直しても二重に置き換わらない(同じタブの読み込み直し。seeded の印で保存値は置き直さない)
+    await page.reload({ waitUntil: 'load', timeout: 60000 });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000, force: true });
+    await page.waitForTimeout(2500);
+    const second = await read();
     await page.close();
-    return { first, errors };
+    return { first, second, errors };
   };
   try {
     const fresh = await run(null);
     check(`まっさらな端末では、効果音・BGM が ${DEF} から始まる`, fresh.first.se === DEF && fresh.first.bgm === DEF, JSON.stringify(fresh.first));
     check('まっさらな端末で、読んだだけでは音量を保存しない', fresh.first.savedSe === null && fresh.first.savedBgm === null);
     const saved = await run(5);
-    check('音量を保存してある端末(5)は、保存した値のまま', saved.first.se === 5 && saved.first.bgm === 5, JSON.stringify(saved.first));
-    check('実行時エラーが出ていない', fresh.errors.length === 0 && saved.errors.length === 0, [...fresh.errors, ...saved.errors].slice(0, 2).join(' / '));
+    check('音量を保存してある端末(5・置き換え済み)は、保存した値のまま', saved.first.se === 5 && saved.first.bgm === 5 && saved.second.se === 5, JSON.stringify(saved.first));
+    check('まっさらな端末は、置き換えの印だけ立てて控えは作らない(あとで合わせた値を置き換えない)', fresh.first.flag === 'true' && fresh.first.prev === null, JSON.stringify(fresh.first));
+    // 前の曲線で 5 に合わせていた端末: 一度だけ、同じ大きさに聞こえる目盛り(効果音 23・BGM 22)へ置き換わり、前の値は控えに残る(2026-11-30 社長「一度だけ置き換える」)
+    const old = await run(5, false);
+    check('前の目盛りの端末(5)は、一度だけ同じ大きさの目盛りへ(効果音 23・BGM 22)', old.first.se === 23 && old.first.bgm === 22 && old.first.flag === 'true', JSON.stringify(old.first));
+    check('前の値は控え mh_volume_curve_prev_v1 に残る', JSON.stringify(JSON.parse(old.first.prev || 'null')) === JSON.stringify({ v: 1, se: 5, bgm: 5 }), old.first.prev);
+    check('開き直しても二重に置き換わらない', old.second.se === 23 && old.second.bgm === 22, JSON.stringify(old.second));
+    check('実行時エラーが出ていない', fresh.errors.length === 0 && saved.errors.length === 0 && old.errors.length === 0, [...fresh.errors, ...saved.errors, ...old.errors].slice(0, 2).join(' / '));
   } catch (e) {
     check('最後まで確かめられた', false, String(e).slice(0, 200));
   } finally { await browser.close(); server.close(); }

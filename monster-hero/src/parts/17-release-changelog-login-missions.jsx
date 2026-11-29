@@ -567,6 +567,21 @@ const normalizeVolumePct = (v, fallback = DEFAULT_VOLUME) => {
   const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
   return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
 };
+// 音量の目盛りの置き換え(一度だけ・2026-11-30 社長「一度だけ置き換える」・PR #8431 ミハリの (b))。
+//   前の曲線(効果音 -40〜0dB・BGM -55〜0dB の直線)で合わせていた目盛りを、新しい曲線(効果音 3乗・BGM 4乗)で同じ大きさに聞こえる目盛りへ。
+//   0 は 0、100 は 100 のまま。1〜99 は前と同じ大きさになる整数(1 以上)。読めない値は null(置き換えない)
+//   二重に置き換えない印 mh_volume_curve_migrated_v1、前の値の控え mh_volume_curve_prev_v1 { v:1, se, bgm }(元に戻すとき用)
+const VOLUME_CURVE_MIGRATED_KEY = 'mh_volume_curve_migrated_v1';
+const VOLUME_CURVE_PREV_KEY = 'mh_volume_curve_prev_v1';
+const volumeCurveMigratePct = (v, kind) => {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  if (!Number.isFinite(n)) return null;
+  const p = Math.max(0, Math.min(100, n));
+  if (p <= 0) return 0;
+  if (p >= 100) return 100;
+  const q = kind === 'bgm' ? 100 * Math.pow(10, (-55 + p * 0.55) / 80) : 100 * Math.pow(10, (-40 + p * 0.4) / 60);
+  return Math.max(1, Math.min(100, Math.round(q)));
+};
 // ログインボーナスは毎日、既存の報酬に加えてスキップチケット・序を1枚配る。
 // 4日目の「100」はもともとブリーダー経験値のつもりだったが、
 // 報酬の種類をブリーダーポイント(pt)にしていたため、使い道のないptが大量に配られていた。

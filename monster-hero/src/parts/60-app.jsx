@@ -7401,6 +7401,18 @@ function MonsterHeroGame() {
       //   中身(経験値・ポイントの合計・記録)は変えない。日付だけ。キーの名前・形はそのまま。フラグを先に立てて二重に戻さない
       //   (オートで挑むのごほうびは 96 の CARD_AUTO_REWARD_RESET_* で別に戻している)。ほかの日は何もしない
       await runDayReset20261107({ storeGet, storeSet });
+      // 音量の目盛りを新しい曲線へ一度だけ置き換える(volumeCurveMigratePct の説明のとおり)。
+      //   控え → 印 → 値 の順に書く(途中で止まっても二重には置き換わらない)。保存の無い・読めない値は触らない(既定 30 のまま)
+      if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY, false, false)) {
+        const rawSe = await storeGet('mh_se_volume', null, false), rawBgm = await storeGet('mh_bgm_volume', null, false);
+        const nextSe = volumeCurveMigratePct(rawSe, 'se'), nextBgm = volumeCurveMigratePct(rawBgm, 'bgm');
+        if ((nextSe !== null || nextBgm !== null) && (await storeGet(VOLUME_CURVE_PREV_KEY, null, false)) === null) {
+          await storeSet(VOLUME_CURVE_PREV_KEY, { v: 1, se: nextSe !== null ? rawSe : null, bgm: nextBgm !== null ? rawBgm : null }, false);
+        }
+        await storeSet(VOLUME_CURVE_MIGRATED_KEY, true, false);
+        if (nextSe !== null) await storeSet('mh_se_volume', nextSe, false);
+        if (nextBgm !== null) await storeSet('mh_bgm_volume', nextBgm, false);
+      }
       const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_VOLUME, false));
       setSeVolumeState(savedSeVolume);
       const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false));

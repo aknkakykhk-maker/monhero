@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: fc08bc5aa7c33f28
+// generated-sha256: e1d211d35514235c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11646,6 +11646,21 @@ const DEFAULT_VOLUME = 30;
 const normalizeVolumePct = (v, fallback = DEFAULT_VOLUME) => {
   const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
   return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+};
+// 音量の目盛りの置き換え(一度だけ・2026-11-30 社長「一度だけ置き換える」・PR #8431 ミハリの (b))。
+//   前の曲線(効果音 -40〜0dB・BGM -55〜0dB の直線)で合わせていた目盛りを、新しい曲線(効果音 3乗・BGM 4乗)で同じ大きさに聞こえる目盛りへ。
+//   0 は 0、100 は 100 のまま。1〜99 は前と同じ大きさになる整数(1 以上)。読めない値は null(置き換えない)
+//   二重に置き換えない印 mh_volume_curve_migrated_v1、前の値の控え mh_volume_curve_prev_v1 { v:1, se, bgm }(元に戻すとき用)
+const VOLUME_CURVE_MIGRATED_KEY = 'mh_volume_curve_migrated_v1';
+const VOLUME_CURVE_PREV_KEY = 'mh_volume_curve_prev_v1';
+const volumeCurveMigratePct = (v, kind) => {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  if (!Number.isFinite(n)) return null;
+  const p = Math.max(0, Math.min(100, n));
+  if (p <= 0) return 0;
+  if (p >= 100) return 100;
+  const q = kind === 'bgm' ? 100 * Math.pow(10, (-55 + p * 0.55) / 80) : 100 * Math.pow(10, (-40 + p * 0.4) / 60);
+  return Math.max(1, Math.min(100, Math.round(q)));
 };
 // ログインボーナスは毎日、既存の報酬に加えてスキップチケット・序を1枚配る。
 // 4日目の「100」はもともとブリーダー経験値のつもりだったが、
@@ -150096,6 +150111,18 @@ function MonsterHeroGame() {
       //   中身(経験値・ポイントの合計・記録)は変えない。日付だけ。キーの名前・形はそのまま。フラグを先に立てて二重に戻さない
       //   (オートで挑むのごほうびは 96 の CARD_AUTO_REWARD_RESET_* で別に戻している)。ほかの日は何もしない
       await runDayReset20261107({ storeGet, storeSet });
+      // 音量の目盛りを新しい曲線へ一度だけ置き換える(volumeCurveMigratePct の説明のとおり)。
+      //   控え → 印 → 値 の順に書く(途中で止まっても二重には置き換わらない)。保存の無い・読めない値は触らない(既定 30 のまま)
+      if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY, false, false)) {
+        const rawSe = await storeGet('mh_se_volume', null, false), rawBgm = await storeGet('mh_bgm_volume', null, false);
+        const nextSe = volumeCurveMigratePct(rawSe, 'se'), nextBgm = volumeCurveMigratePct(rawBgm, 'bgm');
+        if ((nextSe !== null || nextBgm !== null) && (await storeGet(VOLUME_CURVE_PREV_KEY, null, false)) === null) {
+          await storeSet(VOLUME_CURVE_PREV_KEY, { v: 1, se: nextSe !== null ? rawSe : null, bgm: nextBgm !== null ? rawBgm : null }, false);
+        }
+        await storeSet(VOLUME_CURVE_MIGRATED_KEY, true, false);
+        if (nextSe !== null) await storeSet('mh_se_volume', nextSe, false);
+        if (nextBgm !== null) await storeSet('mh_bgm_volume', nextBgm, false);
+      }
       const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_VOLUME, false));
       setSeVolumeState(savedSeVolume);
       const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false));

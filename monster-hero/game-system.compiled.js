@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 36f5b87416508d03
+// source-sha256: fa1c5f13f24a6c83
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17753,6 +17753,17 @@ const DEFAULT_VOLUME = 30;
 const normalizeVolumePct = (v, fallback = DEFAULT_VOLUME) => {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+};
+const VOLUME_CURVE_MIGRATED_KEY = 'mh_volume_curve_migrated_v1';
+const VOLUME_CURVE_PREV_KEY = 'mh_volume_curve_prev_v1';
+const volumeCurveMigratePct = (v, kind) => {
+  const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
+  if (!Number.isFinite(n)) return null;
+  const p = Math.max(0, Math.min(100, n));
+  if (p <= 0) return 0;
+  if (p >= 100) return 100;
+  const q = kind === 'bgm' ? 100 * Math.pow(10, (-55 + p * 0.55) / 80) : 100 * Math.pow(10, (-40 + p * 0.4) / 60);
+  return Math.max(1, Math.min(100, Math.round(q)));
 };
 const LOGIN_BONUS_REWARDS = [[{
   type: 'diamond',
@@ -312177,6 +312188,22 @@ function MonsterHeroGame() {
         storeGet,
         storeSet
       });
+      if (!(await storeGet(VOLUME_CURVE_MIGRATED_KEY, false, false))) {
+        const rawSe = await storeGet('mh_se_volume', null, false),
+          rawBgm = await storeGet('mh_bgm_volume', null, false);
+        const nextSe = volumeCurveMigratePct(rawSe, 'se'),
+          nextBgm = volumeCurveMigratePct(rawBgm, 'bgm');
+        if ((nextSe !== null || nextBgm !== null) && (await storeGet(VOLUME_CURVE_PREV_KEY, null, false)) === null) {
+          await storeSet(VOLUME_CURVE_PREV_KEY, {
+            v: 1,
+            se: nextSe !== null ? rawSe : null,
+            bgm: nextBgm !== null ? rawBgm : null
+          }, false);
+        }
+        await storeSet(VOLUME_CURVE_MIGRATED_KEY, true, false);
+        if (nextSe !== null) await storeSet('mh_se_volume', nextSe, false);
+        if (nextBgm !== null) await storeSet('mh_bgm_volume', nextBgm, false);
+      }
       const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_VOLUME, false));
       setSeVolumeState(savedSeVolume);
       const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false));

@@ -61,6 +61,29 @@ if (norm) {
   const bad = cases.filter(([v, want]) => norm(v) !== want).map(([v, want]) => ({ v: String(v), got: norm(v), want }));
   check('② 0〜100 の1刻みに丸めて読む(段階の値・小数・文字の数字も)・読めない値は既定 30', bad.length === 0, bad);
 }
+// ② 一度だけの置き換え(社長「一度だけ置き換える」・PR #8431): 前の曲線で合わせた目盛り → 新しい曲線で同じ大きさの目盛り
+let mig = null;
+try {
+  const msrc = between(rel, 'const volumeCurveMigratePct = ', '\n};');
+  mig = new Function(`${msrc}\n};\nreturn volumeCurveMigratePct;`)();
+} catch (e) { mig = null; }
+check('② 置き換えの式 volumeCurveMigratePct が取り出せる', typeof mig === 'function');
+if (mig && curve) {
+  const oldSe = (p) => (p <= 0 ? 0 : Math.pow(10, (-40 + p * 0.4) / 20)), oldBgm = (p) => (p <= 0 ? 0 : Math.pow(10, (-55 + p * 0.55) / 20) * 0.55);
+  const dB = (a, b) => Math.abs(20 * Math.log10(a / b));
+  const far = [];
+  for (let p = 1; p <= 99; p += 1) {
+    if (dB(curve.se(mig(p, 'se')), oldSe(p)) > 0.6) far.push(`効果音 ${p}→${mig(p, 'se')}`);
+    if (dB(curve.bgm(mig(p, 'bgm')), oldBgm(p)) > 0.8) far.push(`BGM ${p}→${mig(p, 'bgm')}`);
+  }
+  check('② 置き換えた目盛りは前と同じ大きさ(1刻みの丸めの差まで: 効果音 ±0.6dB・BGM ±0.8dB)', far.length === 0, far.slice(0, 5));
+  check('② 0 は 0・100 は 100・読めない値は置き換えない', mig(0, 'se') === 0 && mig(100, 'bgm') === 100 && mig(null, 'se') === null && mig('x', 'bgm') === null && mig(undefined, 'se') === null);
+}
+const migBlock = between(app, 'if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY, false, false)) {', "if (nextBgm !== null) await storeSet('mh_bgm_volume', nextBgm, false);");
+check('② 置き換えは印 mh_volume_curve_migrated_v1 で一度だけ・控え mh_volume_curve_prev_v1 → 印 → 値 の順', /VOLUME_CURVE_MIGRATED_KEY = 'mh_volume_curve_migrated_v1'/.test(rel) && /VOLUME_CURVE_PREV_KEY = 'mh_volume_curve_prev_v1'/.test(rel)
+  && migBlock.indexOf('storeSet(VOLUME_CURVE_PREV_KEY') >= 0 && migBlock.indexOf('storeSet(VOLUME_CURVE_PREV_KEY') < migBlock.indexOf('storeSet(VOLUME_CURVE_MIGRATED_KEY, true') && migBlock.indexOf('storeSet(VOLUME_CURVE_MIGRATED_KEY, true') < migBlock.indexOf("storeSet('mh_se_volume'"));
+check('② 控えは前からあれば上書きしない', /\(await storeGet\(VOLUME_CURVE_PREV_KEY, null, false\)\) === null/.test(migBlock));
+check('② 置き換えは保存値を読む前', app.indexOf('if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY') >= 0 && app.indexOf('if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY') < app.indexOf('const savedSeVolume = normalizeVolumePct('));
 check('② 効果音・BGM の保存はキーの名前のまま(mh_se_volume・mh_bgm_volume)', /storeSet\('mh_se_volume', nv, false\)/.test(app) && /storeSet\('mh_bgm_volume', nv, false\)/.test(app));
 check('② 読むときに正規化を通す(書き戻さない)', /savedSeVolume = normalizeVolumePct\(await storeGet\('mh_se_volume', DEFAULT_VOLUME, false\)\)/.test(app) && /savedBgmVolume = normalizeVolumePct\(await storeGet\('mh_bgm_volume', DEFAULT_VOLUME, false\)\)/.test(app));
 check('② つまみは 0〜100 の1刻み(VolumeSlider)', /Math\.max\(0, Math\.min\(100, Math\.round\(pct\)\)\)/.test(read(`${PARTS}/16-ranking-detail-and-widgets.jsx`)));
@@ -176,7 +199,9 @@ if (curve) {
   doc.push(`| 効果音 | mh_se_volume | 0〜100 の1刻み | (目盛り/100)^3 | ${dB(curve.se(1))} | ${dB(curve.se(30))} | ${dB(curve.se(50))} | ${dB(curve.se(100))} |`);
   doc.push(`| BGM | mh_bgm_volume | 0〜100 の1刻み | (目盛り/100)^4 × 0.55 | ${dB(curve.bgm(1) / 0.55)} | ${dB(curve.bgm(30) / 0.55)} | ${dB(curve.bgm(50) / 0.55)} | ${dB(1)}(×0.55) |`);
 }
-doc.push('', '- 保存の値はそのまま読む(キーの名前も 0〜100 の意味も変えない)。小数・文字の数字は 0〜100 の整数へ丸めて読む。読めない値は既定 30。書き戻さない',
+doc.push('', '- 保存のキーの名前も 0〜100 の意味も変えない。小数・文字の数字は 0〜100 の整数へ丸めて読む。読めない値は既定 30',
+  '- 更新のあと最初に開いたときに一度だけ、前の曲線で合わせた値を新しい曲線で同じ大きさの目盛りへ置き換える(例: 30 → 効果音 34・BGM 33)。印 mh_volume_curve_migrated_v1・前の値の控え mh_volume_curve_prev_v1',
+  '- 事件簿の音量(mh_xmas_novel_volume_v1)は置き換えない(前の目盛りで合わせた値と見分けられない。既定 100 はどちらも同じ大きさ)',
   '- モンヒロビートの曲(0〜200)とタップ音は、本編の音量と独立の決まり(docs/spec/RHYTHM_MODE.md「音量の独立性」)なので曲線は前のまま。判定のずれ(音の遅れの補正)にも触らない',
   '- 事件簿の中は事件簿の音量の別枠(土台はゲームの 100 の大きさ)。100 の大きさは変わらないので事件簿の聞こえ方はそのまま',
   '', '## 音 → つまみ', '', '| つまみ | 口 | 音 | 何の音 |', '| --- | --- | --- | --- |');
