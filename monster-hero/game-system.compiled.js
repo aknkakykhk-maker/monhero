@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ae2fde7dcae5f1f1
+// source-sha256: 53a31cfac0c7e58a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -74287,7 +74287,7 @@ function SettingsScreen({
   }), React.createElement(SettingsMenuLink, {
     icon: "🎨",
     label: "画面テーマ",
-    desc: "画面の見た目(ハロウィン／クラシック)を選ぶ",
+    desc: "画面の見た目(季節の飾り／クラシック)を選ぶ",
     onClick: onOpenScreenTheme,
     "data-open-screen-theme": true
   }), typeof TimeOfDaySettingsPanel === 'function' && React.createElement(TimeOfDaySettingsPanel, null), React.createElement(SettingsMenuLink, {
@@ -74523,6 +74523,12 @@ function ArtPickerModal({
 const ART_PICKER_CSS = `
 .mh-art-picker{display:flex;flex-direction:column;gap:12px}
 .mh-art-picker-side{display:flex;flex-direction:column;gap:10px}
+/* 画面テーマの選択肢(AT-2611E-112・160): 行ごとに3択と4択が混ざっても列がそろうよう4列の格子に置く。名前は言葉の途中で折らない。
+   幅360未満は2列×2段に、横の低い画面(2列に並ぶ)は4列のまま字を小さくする */
+.mh-theme-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mh-theme-chips>button{white-space:nowrap;font-size:clamp(10px,3vw,11px)}
+@media (max-width:359px){.mh-theme-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:520px){.mh-theme-chips{gap:4px}.mh-theme-chips>button{font-size:10px;padding-left:2px;padding-right:2px}}
 .mh-art-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 /* 絵の名前は1行に(320幅で「クリスマ/ス」と折れていた)。狭い画面だけ字を少し小さくする */
 .mh-art-picker-grid button>span.block{white-space:nowrap;font-size:clamp(11px,3.4vw,13px)}
@@ -74591,7 +74597,19 @@ function ScreenThemeModal({
     });
     onClose();
   };
-  const chip = selected => `min-h-[44px] flex-1 rounded-lg border px-1 text-[11px] font-black ${selected ? 'border-amber-300 bg-amber-500/25 text-amber-100' : 'border-white/15 bg-white/5 text-slate-300'}`;
+  const nowMs = Date.now();
+  const xmasOpen = typeof titleArtXmasOpenAt === 'function' && titleArtXmasOpenAt(nowMs);
+  const xmasEnd = (() => {
+    try {
+      const d = new Date(TITLE_ART_XMAS_UNTIL() - 60000 + 9 * 3600000);
+      return `${d.getUTCMonth() + 1}/${d.getUTCDate()}\u00a0${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+    } catch (_) {
+      return '';
+    }
+  })();
+  const autoNote = xmasOpen ? `いまはクリスマスイベントの期間中${xmasEnd ? `(${xmasEnd}まで)` : ''}。タイトル画面とホーム画面はクリスマス、ほかの画面はクラシックです。期間が終わると、どれもクラシックに戻ります。` : 'いまは、どの画面もクラシックです。';
+  ensureArtPickerCss();
+  const chip = selected => `min-h-[44px] min-w-0 rounded-lg border px-1 text-[11px] font-black ${selected ? 'border-amber-300 bg-amber-500/25 text-amber-100' : 'border-white/15 bg-white/5 text-slate-300'}`;
   return React.createElement(ModalSheet, {
     title: "画面テーマ",
     onClose: cancel,
@@ -74611,12 +74629,16 @@ function ScreenThemeModal({
   }, React.createElement("p", {
     className: "text-[12px] font-bold leading-relaxed text-slate-300",
     style: JA_LABEL_STYLE
-  }, jaWrap('画面の種類ごとに見た目を選べます。「おまかせ」は季節に合わせて切り替わります。')), React.createElement("div", {
+  }, jaWrap('画面の種類ごとに見た目を選べます。「おまかせ」は季節に合わせて切り替わります。')), React.createElement("p", {
+    className: "mt-1 text-[11px] font-bold leading-relaxed text-amber-100/90",
+    style: JA_LABEL_STYLE,
+    "data-screen-theme-auto-note": true
+  }, jaWrap(autoNote)), React.createElement("div", {
     className: "mt-2 rounded-xl border border-amber-300/40 bg-amber-500/10 p-2"
   }, React.createElement("b", {
     className: "block text-[12px] font-black text-amber-100"
   }, "まとめて変える"), React.createElement("div", {
-    className: "mt-1.5 flex gap-1.5"
+    className: "mt-1.5 mh-theme-chips"
   }, SCREEN_THEME_CHOICES.map(choice => React.createElement("button", {
     key: choice.id,
     type: "button",
@@ -74633,7 +74655,8 @@ function ScreenThemeModal({
   }, row.label), row.desc && row.desc !== row.label && React.createElement("small", {
     className: "block text-[10px] font-bold text-slate-400"
   }, row.desc), React.createElement("div", {
-    className: "mt-1.5 flex gap-1.5"
+    className: "mt-1.5 mh-theme-chips",
+    "data-screen-theme-chips": true
   }, (row.choices || SCREEN_THEME_CHOICES).map(choice => React.createElement("button", {
     key: choice.id,
     type: "button",
