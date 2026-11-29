@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 35c305c0be03ac3f
+// source-sha256: 6be2bcd4ae4a60c6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -159649,7 +159649,7 @@ const xmasNovelClockTick = tock => {
     if (typeof fn === 'function') fn(!tock);
   } catch (e) {}
 };
-const XMAS_NOVEL_PAPER_FONT_V = 'f9532c42a9';
+const XMAS_NOVEL_PAPER_FONT_V = '5ae2820a27';
 const XMAS_NOVEL_CSS = `
 /* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
@@ -159699,12 +159699,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-se-note { display: block; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #a9b6da; line-height: 1.55; }
 .mh-nv-text.band { text-align: left; color: #c9d3ee; font-style: normal; }
 .mh-nv-text.band.letter { color: #ff8a8a; }
-/* 予告の手紙(帯の頭の「(手紙)」・r1126-058): 紙に赤い字。にじみながら、ゆっくり浮かぶ */
-.mh-nv-letter { position: absolute; left: 50%; top: var(--nv-art-top, 18%); max-height: calc(100% - var(--nv-art-top, 18%) - var(--nv-art-bottom, 0px)); overflow-y: auto; width: min(80vw, 420px); padding: 24px 22px; z-index: 4; border-radius: 3px;
-  background: radial-gradient(120% 90% at 50% 40%, #f4ecd8 0%, #e7d8b4 70%, #cdb88c 100%); box-shadow: 0 14px 34px rgba(0,0,0,.65);
-  color: #a3080e; font-weight: 900; font-size: clamp(17px, 4.6vw, 22px); line-height: 1.9; letter-spacing: .08em; white-space: pre-line;
-  text-shadow: 0 0 1px rgba(140,0,0,.7), 0 1px 7px rgba(170,0,0,.45); transform: translateX(-50%) rotate(-1.5deg); animation: mhNvLetterIn 2.4s ease both; }
-@keyframes mhNvLetterIn { 0% { opacity: 0; filter: blur(7px); transform: translate(-50%, 14px) rotate(-3deg); } 55% { opacity: 1; filter: blur(1.5px); } 100% { opacity: 1; filter: none; transform: translateX(-50%) rotate(-1.5deg); } }
+/* 予告の手紙(帯の頭の「(手紙)」・r1126-058): 紙に赤い字。にじみながら、ゆっくり浮かぶ。置き場は紙と同じ「絵の場所」の真ん中(.mh-nv-paper-area) */
+.mh-nv-letter { position: relative; width: min(100%, 440px); padding: 1.4em 1.3em; border-radius: 2px;
+  background: radial-gradient(120% 90% at 50% 40%, #e9dfc6 0%, #d6c59c 70%, #b49b6c 100%);
+  box-shadow: inset 0 0 40px rgba(60,30,10,.35), 0 18px 40px rgba(0,0,0,.75);
+  color: #8e060c; font-weight: 900; font-size: var(--pp-fs, 20px); line-height: 1.9; letter-spacing: .08em; white-space: pre-line; text-align: center;
+  text-shadow: 0 0 1px rgba(140,0,0,.7), 0 1px 7px rgba(170,0,0,.45); transform: rotate(-1.5deg); animation: mhNvLetterIn 2.4s ease both; }
+.mh-nv-letter::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40% 26% at 82% 88%, rgba(110,8,14,.22), transparent 70%), radial-gradient(30% 20% at 12% 14%, rgba(70,40,15,.25), transparent 70%); }
+@keyframes mhNvLetterIn { 0% { opacity: 0; filter: blur(7px); transform: translateY(14px) rotate(-3deg); } 55% { opacity: 1; filter: blur(1.5px); } 100% { opacity: 1; filter: none; transform: rotate(-1.5deg); } }
 .mh-nv-note { margin-top: 2px; font-size: 11px; color: #9fb0d8; }
 .mh-nv-next { position: absolute; right: 14px; bottom: 8px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #e8c46a; animation: mh-nv-bob 1s ease-in-out infinite; }
 @keyframes mh-nv-bob { 50% { transform: translateY(4px); } }
@@ -159766,24 +159768,50 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-person .ph { width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #0b1533; display: flex; align-items: center; justify-content: center; }
 .mh-nv-person .ph img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .mh-nv-person[data-st='missing'] .ph { filter: grayscale(1) brightness(.75); }
-.mh-nv-person[data-st='dead'] .ph { filter: grayscale(1) brightness(.3); }
 .mh-nv-person .stamp { position: absolute; top: 34%; left: 50%; transform: translateX(-50%) rotate(-12deg); padding: 0 4px; border: 2px solid #d33; color: #f55; font-size: 9px; background: rgba(0,0,0,.4); white-space: nowrap; }
 .mh-nv-person .tag { position: absolute; top: 4px; right: 4px; padding: 0 4px; border-radius: 4px; background: #f0f0f0; color: #a11; font-size: 9px; }
 .mh-nv-person[data-st='santa'] .ph { filter: grayscale(1) brightness(.25); }
 .mh-nv-person .santa { position: absolute; top: 12%; left: 50%; width: 70%; transform: translateX(-50%) rotate(-10deg); }
-.mh-nv-person[data-fresh] { animation: mh-nv-fresh 1.1s ease; box-shadow: 0 0 0 2px #e8c46a; }
+.mh-nv-person[data-fresh=''] { animation: mh-nv-fresh 1.1s ease; }
 .mh-nv-person[data-fresh] .stamp, .mh-nv-person[data-fresh] .santa { animation: mh-nv-stamp .5s cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes mh-nv-fresh { 0% { transform: scale(1); } 30% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @keyframes mh-nv-stamp { from { opacity: 0; scale: 2.2; } to { opacity: 1; scale: 1; } }
 .mh-nv-fig.laugh svg, .mh-nv-fig.laugh .mh-nv-boss { animation: mh-nv-laugh .25s ease-in-out 6; }
 @keyframes mh-nv-laugh { 50% { transform: translateY(-4px) scaleY(1.03); } }
-.mh-nv-person .cross { position: absolute; left: 4%; top: 3%; width: 92%; aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
-.mh-nv-person[data-fresh] .cross .s1, .mh-nv-person[data-fresh] .cross .s2 { stroke-dasharray: 100; stroke-dashoffset: 100; animation: mh-nv-cross-draw .38s ease-out forwards; }
-.mh-nv-person[data-fresh] .cross .s2 { animation-delay: .42s; }
-.mh-nv-person[data-fresh] .cross .drip { opacity: 0; animation: mh-nv-cross-drip .9s ease-in .85s forwards; }
-@keyframes mh-nv-cross-draw { to { stroke-dashoffset: 0; } }
-@keyframes mh-nv-cross-drip { 0% { opacity: 0; transform: translateY(-4px); } 40% { opacity: 1; } 100% { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .mh-nv-person[data-fresh] .cross .s1, .mh-nv-person[data-fresh] .cross .s2, .mh-nv-person[data-fresh] .cross .drip { animation: none; stroke-dashoffset: 0; opacity: 1; } }
+/* 亡くなった人: 遺影の形(死の見せ方の作り直し)。顔は本人のまま、色が抜けて冷たく沈む。名前の字はかすれる。枠は黒く */
+.mh-nv-person[data-st='dead'] { background: rgba(6,5,8,.85); box-shadow: 0 0 0 1px rgba(70,62,58,.55); }
+.mh-nv-person[data-st='dead'] .ph { position: relative; filter: none; background: #121114; }
+.mh-nv-person[data-st='dead'] .ph img { filter: grayscale(1) sepia(.2) contrast(1.2) brightness(.52); }
+.mh-nv-person[data-st='dead'] > .mh-nv-serif { color: #8d8475; text-shadow: 0 0 2px rgba(0,0,0,.9), 0 0 4px rgba(141,132,117,.35); letter-spacing: .04em; }
+.mh-nv-person .mourn { position: absolute; left: 0; top: 0; right: 0; aspect-ratio: 1; margin: 4px 2px 0; border-radius: 8px; overflow: hidden; pointer-events: none; }
+.mh-nv-cast.big .mh-nv-person .mourn { margin: 5px 3px 0; }
+.mh-nv-person .mourn svg { display: block; }
+/* 亡くなった人が並びにいる間は、生きている人の顔も明るすぎないように少し沈める(サンタ服の明るさとの落差を詰める) */
+.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) .ph { filter: saturate(.4) brightness(.7) contrast(1.06); }
+.mh-nv-cast[data-mourn] .mh-nv-person:not([data-st]) { box-shadow: 0 0 0 1px rgba(150,140,120,.25); }
+/* 新しく亡くなった人(金の枠の代わり): 枠が赤黒くにじみ、写真の明かりがまたたいて消え → ひび → 血の指の跡が上から下へ → 喪章が落ちる。音は鳴らさない */
+.mh-nv-person[data-fresh='dead'] { animation: mh-nv-mourn-frame 3.6s ease-out both; box-shadow: 0 0 0 1px rgba(122,10,20,.85), inset 0 0 14px rgba(110,0,10,.45); }
+.mh-nv-person[data-fresh='dead'] .ph img { animation: mh-nv-mourn-out 1.5s steps(1, end) both, mh-nv-mourn-drain 1.1s ease-in .9s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .dim { animation: mh-nv-mourn-show .8s ease-in 1.2s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .crack { animation: mh-nv-mourn-crack .18s ease-out 1.9s both; }
+.mh-nv-person[data-fresh='dead'] .ph { animation: mh-nv-mourn-jolt .28s ease-out 1.9s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .blood { animation: mh-nv-mourn-drag 1.2s cubic-bezier(.45,.1,.6,1) 2.35s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .drip { animation: mh-nv-mourn-drip 1.4s ease-in 3.2s both; }
+.mh-nv-person[data-fresh='dead'] .mourn .ribbon { animation: mh-nv-mourn-ribbon .5s cubic-bezier(.3,1.3,.5,1) 3.9s both; }
+.mh-nv-person[data-fresh='dead'] > .mh-nv-serif { animation: mh-nv-mourn-name 1.6s ease-in 1s both; }
+/* 亡くなった人以外で変わった人(行方不明・けが・戻ってきた): 金でなく、冷たい白い縁 */
+.mh-nv-person[data-fresh=''] { box-shadow: 0 0 0 2px rgba(200,206,222,.75); }
+@keyframes mh-nv-mourn-drag { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes mh-nv-mourn-out { 0% { filter: none; } 22% { filter: brightness(.25); } 30% { filter: none; } 44% { filter: brightness(.18); } 50% { filter: brightness(.85); } 58% { filter: brightness(.08); } 100% { filter: brightness(.08); } }
+@keyframes mh-nv-mourn-drain { from { filter: grayscale(1) brightness(.08); } to { filter: grayscale(1) sepia(.2) contrast(1.2) brightness(.52); } }
+@keyframes mh-nv-mourn-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mh-nv-mourn-crack { 0% { opacity: 0; transform: scale(.94); transform-origin: 86% 84%; } 100% { opacity: 1; transform: none; } }
+@keyframes mh-nv-mourn-jolt { 0% { transform: none; } 30% { transform: translate(-1.5px, 1px); } 60% { transform: translate(1px, -1px); } 100% { transform: none; } }
+@keyframes mh-nv-mourn-drip { 0% { opacity: 0; transform: translateY(-6px); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes mh-nv-mourn-ribbon { 0% { opacity: 0; transform: translate(14%, -14%); } 100% { opacity: 1; transform: none; } }
+@keyframes mh-nv-mourn-name { from { color: #f3e7cf; text-shadow: none; } to { color: #8d8475; text-shadow: 0 0 2px rgba(0,0,0,.9), 0 0 4px rgba(141,132,117,.35); } }
+@keyframes mh-nv-mourn-frame { 0% { box-shadow: 0 0 0 1px rgba(232,196,106,.3); } 45% { box-shadow: 0 0 0 1px rgba(60,50,45,.6); } 70% { box-shadow: 0 0 0 1px rgba(150,14,24,.95), inset 0 0 18px rgba(130,0,12,.55); } 100% { box-shadow: 0 0 0 1px rgba(122,10,20,.85), inset 0 0 14px rgba(110,0,10,.45); } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-person[data-fresh='dead'], .mh-nv-person[data-fresh='dead'] * { animation: none !important; } }
 .mh-nv-choice { width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 12px; font-size: 15px; font-weight: 800; color: #fff3d0; text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap;
   background: linear-gradient(180deg, rgba(27,44,92,.95), rgba(10,20,52,.95)); box-shadow: 0 0 0 1px #e8c46a, 0 6px 16px rgba(0,0,0,.45); }
 .mh-nv-choice:active { transform: scale(.98); }
@@ -159962,7 +159990,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-veil.dark { animation: mh-nv-fade .35s ease both; }
 .mh-nv-veil.show { animation: mh-nv-veil-lift 1.8s ease-in both; }
 .mh-nv-veil.fast.show { animation-duration: .5s; }
-@keyframes mh-nv-veil-lift { 0%, 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes mh-nv-veil-lift { 0%, 12% { opacity: 1; } 16% { opacity: .55; } 19% { opacity: 1; } 27% { opacity: .7; } 30% { opacity: .96; } 100% { opacity: 0; } }
 /* 血を見せない影(白瀬など)は、真っ黒で見えなかった(社長「白瀬の死亡シーンって出てた？」)。冷たい光を当て、縁を白く光らせて形を見せる */
 .mh-nv-body.noblood .mh-nv-body-dim { background: radial-gradient(42% 30% at var(--fx, 50%) var(--fy, 74%), rgba(150,180,235,.30), rgba(150,180,235,0) 75%), radial-gradient(120% 90% at 50% 40%, rgba(6,10,34,.35), rgba(0,0,4,.88)) !important; }
 .mh-nv-body.noblood .mh-nv-body-lie img { filter: brightness(0) drop-shadow(0 0 1.5px rgba(225,235,255,.95)) drop-shadow(0 0 3px rgba(200,215,250,.6)) drop-shadow(0 0 20px rgba(140,170,230,.55)) !important; }
@@ -159988,6 +160016,9 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-panelhead { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5em; padding-left: .5em; }
 .mh-nv-panelrule { height: 1px; margin: 8px auto 10px; width: 70%; background: linear-gradient(90deg, transparent, #e8c46a, transparent); }
 .mh-nv-cast.big .mh-nv-person { font-size: 11px; }
+.mh-nv-panelbox:has(.mh-nv-cast[data-mourn]) { box-shadow: 0 0 0 1px rgba(110,16,24,.8), 0 18px 40px rgba(0,0,0,.7); background: radial-gradient(120% 90% at 50% 30%, rgba(14,14,22,.94), rgba(2,2,6,.97)); }
+.mh-nv-panelbox:has(.mh-nv-cast[data-mourn]) .mh-nv-panelhead { color: #cfc6b4; text-shadow: 0 2px 2px rgba(0,0,0,.7); }
+.mh-nv-panelbox:has(.mh-nv-cast[data-mourn]) .mh-nv-panelrule { background: linear-gradient(90deg, transparent, rgba(140,20,28,.9), transparent); }
 @media (orientation: portrait) {
   .mh-nv-cast.big { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .mh-nv-cast.big .mh-nv-person { font-size: 12px; padding: 5px 3px 6px; }
@@ -159998,9 +160029,9 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-panelbox.intro .mh-nv-panelhead { animation: mh-nv-card-label 1.1s ease-out both; }
 .mh-nv-panelbox.intro .mh-nv-panelrule { animation: mh-nv-card-rule .9s ease-out .25s both; }
 .mh-nv-panelbox.intro .mh-nv-person { animation: mh-nv-cast-in .75s cubic-bezier(.2,.7,.3,1) calc(.55s + var(--i, 0) * .16s) both, mh-nv-cast-glow 1.2s ease-out 2.75s both; }
-.mh-nv-panelbox.intro .mh-nv-person .ph img { animation: mh-nv-cast-face .75s ease-out calc(.55s + var(--i, 0) * .16s) both; }
+.mh-nv-panelbox.intro .mh-nv-person:not([data-st]) .ph img { animation: mh-nv-cast-face .75s ease-out calc(.55s + var(--i, 0) * .16s) both; }
 .mh-nv-panelbox.intro.fast .mh-nv-person { animation: mh-nv-cast-in .3s ease-out calc(.1s + var(--i, 0) * .04s) both, mh-nv-cast-glow .8s ease-out .7s both; }
-.mh-nv-panelbox.intro.fast .mh-nv-person .ph img { animation: mh-nv-cast-face .3s ease-out calc(.1s + var(--i, 0) * .04s) both; }
+.mh-nv-panelbox.intro.fast .mh-nv-person:not([data-st]) .ph img { animation: mh-nv-cast-face .3s ease-out calc(.1s + var(--i, 0) * .04s) both; }
 .mh-nv-panelbox.intro.fast, .mh-nv-panelbox.intro.fast .mh-nv-panelhead, .mh-nv-panelbox.intro.fast .mh-nv-panelrule { animation-duration: .3s; animation-delay: 0s; }
 .mh-nv-panelbox.intro.done, .mh-nv-panelbox.intro.done *, .mh-nv-panelbox.intro.done .mh-nv-person .ph img { animation: none !important; }
 @keyframes mh-nv-panel-open { from { opacity: 0; transform: scale(.96); filter: brightness(.3); } to { opacity: 1; transform: none; filter: none; } }
@@ -160207,18 +160238,40 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 
 /* ---- 書かれた物を読む場面(台帳 r1126-115 追記10③): 紙が開いて手前に寄り、紙の上に字が書かれていく ----
    台本の〔紙:招待状〕〔紙:手紙〕など。物で紙と字体を替える(手書き風 / 丸い字 / 活字)。字は文字の窓の字送りに合わせて書かれる */
-.mh-nv-paper { position: absolute; left: 50%; top: var(--nv-art-top, 13%); max-height: calc(100% - var(--nv-art-top, 13%) - var(--nv-art-bottom, 0px)); overflow-y: auto; -webkit-overflow-scrolling: touch; width: min(84vw, 430px); z-index: 4; pointer-events: none; perspective: 900px;
-  --pp-rot: -1.2deg; transform: translateX(-50%) rotate(var(--pp-rot)); animation: mh-nv-paper-in .78s cubic-bezier(.18,.85,.25,1) both; }
-.mh-nv-paper .sheet { position: relative; padding: 22px 22px 20px; border-radius: 2px; transform-origin: 50% 0%; animation: mh-nv-paper-open .78s cubic-bezier(.2,.8,.3,1) both;
-  box-shadow: 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.35); font-size: clamp(16px, 4.3vw, 20px); line-height: 1.9; white-space: pre-line; text-align: left; }
-.mh-nv-paper .sheet::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.18)); animation: mh-nv-paper-crease .9s ease-out both; }
-.mh-nv-paper .ln { display: block; min-height: 1.9em; }
+.mh-nv-paper-area { position: absolute; left: 0; right: 0; top: 64px; height: 40%; z-index: 4; pointer-events: none; display: flex; align-items: center; justify-content: center;
+  padding: 0 16px; box-sizing: border-box; perspective: 1000px; }
+.mh-nv-paper-area:not([data-placed]) { visibility: hidden; }
+/* 横・背の低い画面: 紙を横に広げ、行の間と余白を少しつめる(字を小さくしすぎない) */
+.mh-nv-paper-area[data-short] .sheet { line-height: 1.65; padding-top: .9em; padding-bottom: .9em; }
+.mh-nv-paper-area[data-short] .ln { min-height: 1.65em; }
+.mh-nv-paper-area[data-short] .mh-nv-paper[data-kind='invite'] .sheet, .mh-nv-paper-area[data-short] .mh-nv-paper[data-kind='invite-black'] .sheet { padding-bottom: 2.1em; }
+/* 紙のうしろだけ、場を少し暗く沈める(紙に目が行くように・暗い雰囲気 r1126-093 追記1) */
+.mh-nv-paper-dim { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(80% 60% at 50% 42%, rgba(0,0,0,.5), rgba(0,0,0,.18) 70%, rgba(0,0,0,0)); animation: mh-nv-paper-dim .6s ease-out both; }
+.mh-nv-paper-dim.out { animation: mh-nv-paper-dim .45s ease-in reverse both; }
+@keyframes mh-nv-paper-dim { from { opacity: 0; } to { opacity: 1; } }
+.mh-nv-paper { position: relative; width: min(100%, calc(var(--pp-max, 460px) * var(--pp-wk, 1))); --pp-rot: -1.2deg; transform: rotate(var(--pp-rot));
+  animation: mh-nv-paper-in .8s cubic-bezier(.18,.85,.25,1) both; filter: drop-shadow(0 18px 26px rgba(0,0,0,.75)) drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.mh-nv-paper.out { animation: mh-nv-paper-out .42s cubic-bezier(.5,0,.75,.4) both; }
+.mh-nv-paper .sheet { position: relative; padding: 1.25em 1.35em 1.15em; border-radius: 2px; transform-origin: 50% 0%; animation: mh-nv-paper-open .8s cubic-bezier(.2,.8,.3,1) both;
+  font-size: var(--pp-fs, 19px); line-height: 1.85; white-space: pre-line; text-align: left; overflow-wrap: anywhere; }
+/* 紙の古び(ふちの焼け・しみ)と、開いた直後の折り目の影 */
+.mh-nv-paper .sheet::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(120% 100% at 50% 50%, transparent 58%, rgba(70,40,12,.28) 100%), radial-gradient(18% 12% at 86% 82%, rgba(90,55,20,.18), transparent 70%), radial-gradient(14% 10% at 10% 18%, rgba(90,55,20,.14), transparent 70%); }
+.mh-nv-paper .sheet::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, rgba(0,0,0,.16)); animation: mh-nv-paper-crease 1s ease-out both; }
+.mh-nv-paper .ln { position: relative; display: block; min-height: 1.85em; }
 .mh-nv-paper .head { display: block; font-size: .7em; letter-spacing: .14em; opacity: .7; margin-bottom: .3em; }
-@keyframes mh-nv-paper-in { 0% { opacity: 0; transform: translate(-50%, 46px) scale(.8) rotate(calc(var(--pp-rot) * 3)); filter: brightness(.35); } 55% { opacity: 1; filter: brightness(.85); } 100% { opacity: 1; transform: translateX(-50%) rotate(var(--pp-rot)); filter: none; } }
-@keyframes mh-nv-paper-open { 0% { transform: rotateX(78deg); } 100% { transform: none; } }
+/* 結びの名前(「——」から): 右へ寄せて、少し大きく */
+.mh-nv-paper .ln.sign { text-align: right; margin-top: .35em; font-size: 1.04em; letter-spacing: .06em; }
+/* 字の無い(読めない)頁: 薄い走り書きの線だけ */
+.mh-nv-paper .ln.scrib::before { content: ''; position: absolute; left: 0; top: 50%; width: var(--sw, 80%); height: .2em; border-radius: .2em; background: currentColor; opacity: .2;
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 .5em, transparent .5em .62em, #000 .62em 1.3em, transparent 1.3em 1.5em); mask-image: repeating-linear-gradient(90deg, #000 0 .5em, transparent .5em .62em, #000 .62em 1.3em, transparent 1.3em 1.5em); }
+.mh-nv-paper .ln.scrib.cross::after { content: ''; position: absolute; left: -.2em; top: 50%; width: calc(var(--sw, 80%) + .4em); height: 1.5px; background: currentColor; opacity: .55; transform: rotate(-1.2deg); }
+@keyframes mh-nv-paper-in { 0% { opacity: 0; transform: translateY(36px) scale(.86) rotate(calc(var(--pp-rot) * 3)); } 50% { opacity: 1; } 100% { opacity: 1; transform: rotate(var(--pp-rot)); } }
+@keyframes mh-nv-paper-out { 0% { opacity: 1; transform: rotate(var(--pp-rot)); } 100% { opacity: 0; transform: translateY(28px) scale(.92) rotate(calc(var(--pp-rot) * 2.5)); } }
+@keyframes mh-nv-paper-open { 0% { transform: rotateX(72deg); filter: brightness(.35); } 60% { filter: brightness(.85); } 100% { transform: none; filter: none; } }
 @keyframes mh-nv-paper-crease { 0% { opacity: 1; background-color: rgba(0,0,0,.35); } 100% { opacity: .55; background-color: rgba(0,0,0,0); } }
 .mh-nv-paper.fast, .mh-nv-paper.fast .sheet, .mh-nv-paper.fast .sheet::after { animation-duration: .32s; }
-.mh-nv-paper.still, .mh-nv-paper.still .sheet, .mh-nv-paper.still .sheet::after, .mh-nv-paper.still .mh-nv-ink { animation: none !important; }
+.mh-nv-paper.still, .mh-nv-paper.still .sheet, .mh-nv-paper.still .sheet::after, .mh-nv-paper.still .mh-nv-ink, .mh-nv-paper-dim.still { animation: none !important; }
 .mh-nv-paper .mh-nv-ink { animation-name: mh-nv-ink-paper; animation-duration: .5s; }
 @keyframes mh-nv-ink-paper { 0% { opacity: 0; text-shadow: 0 0 .35em currentColor; } 100% { opacity: 1; } }
 /* 字体: 手書き風 / 丸い字 / 活字 */
@@ -160227,36 +160280,80 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-paper .sheet.hand { font-family: 'MH Paper Hand', 'Klee', 'Klee One', 'YuKyokasho', 'Yu Kyokasho', 'UD Digi Kyokasho NK-R', 'UD Digi Kyokasho N-R', 'Zen Kurenaido', 'Hiragino Mincho ProN', serif; font-weight: 600; }
 .mh-nv-paper .sheet.round { font-family: 'MH Paper Round', 'Hiragino Maru Gothic ProN', 'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Rounded Mplus 1c', 'BIZ UDGothic', 'Yu Gothic', sans-serif; font-weight: 700; }
 .mh-nv-paper .sheet.print { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; font-weight: 700; letter-spacing: .06em; }
-/* 紙: 招待状(生成りの厚紙・金の二重線) */
-.mh-nv-paper[data-kind='invite'] .sheet { background: radial-gradient(120% 90% at 50% 35%, #f3ead3 0%, #e2d2ad 75%, #c9b083 100%); color: #3b2a14; text-align: center; box-shadow: inset 0 0 0 6px rgba(0,0,0,0), inset 0 0 0 7px rgba(150,112,40,.8), inset 0 0 0 10px rgba(0,0,0,0), inset 0 0 0 11px rgba(150,112,40,.55), 0 18px 40px rgba(0,0,0,.7); padding: 28px 26px; }
-.mh-nv-paper[data-kind='invite-black'] .sheet { background: radial-gradient(120% 90% at 50% 35%, #1c1714 0%, #0b0908 80%); color: #e6dcc4; text-align: center; box-shadow: inset 0 0 0 7px rgba(150,112,40,.6), inset 0 0 0 10px rgba(0,0,0,0), inset 0 0 0 11px rgba(109,11,18,.85), 0 18px 40px rgba(0,0,0,.8); padding: 28px 26px; text-shadow: 0 0 6px rgba(163,22,31,.35); }
-/* 手紙(便箋の罫線・青みの墨) */
-.mh-nv-paper[data-kind='letter'] .sheet { background: repeating-linear-gradient(180deg, transparent 0 calc(1.9em - 1px), rgba(70,90,130,.32) calc(1.9em - 1px) 1.9em), linear-gradient(180deg, #f1e8d4, #e3d5b6); background-position: 0 22px; color: #1f2740; padding-left: 26px; }
-/* メモ(破いた紙切れ・折り目) */
-.mh-nv-paper[data-kind='memo'] { --pp-rot: 2.2deg; width: min(72vw, 340px); }
-.mh-nv-paper[data-kind='memo'] .sheet { background: linear-gradient(90deg, rgba(0,0,0,0) 49.6%, rgba(0,0,0,.12) 50%, rgba(0,0,0,0) 50.4%), linear-gradient(180deg, #e9dfc6, #d6c69f); color: #2a1d12;
-  clip-path: polygon(0 3%, 6% 0, 18% 2%, 31% 0, 46% 3%, 60% 0, 74% 2%, 88% 0, 100% 3%, 100% 96%, 92% 100%, 79% 97%, 65% 100%, 50% 97%, 36% 100%, 22% 97%, 9% 100%, 0 97%); }
+/* 紙: 招待状(上等な厚い便箋。ふちを手で切った耳・金の二重線・雪の封蝋) */
+.mh-nv-paper[data-kind='invite'] { --pp-rot: -.8deg; }
+.mh-nv-paper[data-kind='invite'] .sheet { background: radial-gradient(120% 90% at 50% 30%, #efe5cb 0%, #dccaa0 72%, #bfa576 100%); color: #3a2812; text-align: center; padding: 1.7em 1.6em 2.3em; letter-spacing: .05em;
+  box-shadow: inset 0 0 0 .45em rgba(0,0,0,0), inset 0 0 0 calc(.45em + 1px) rgba(146,108,40,.85), inset 0 0 0 .7em rgba(0,0,0,0), inset 0 0 0 calc(.7em + 1px) rgba(146,108,40,.5);
+  clip-path: polygon(0 1%, 4% 0, 9% .6%, 15% 0, 22% .7%, 30% 0, 38% .5%, 46% 0, 54% .6%, 62% 0, 70% .5%, 78% 0, 86% .7%, 93% 0, 100% .8%, 99.4% 10%, 100% 22%, 99.5% 35%, 100% 50%, 99.4% 64%, 100% 78%, 99.5% 90%, 100% 99%, 94% 100%, 86% 99.4%, 77% 100%, 68% 99.5%, 58% 100%, 48% 99.4%, 38% 100%, 28% 99.5%, 18% 100%, 9% 99.4%, 0 100%, .5% 88%, 0 75%, .6% 62%, 0 48%, .5% 34%, 0 20%, .6% 9%); }
+.mh-nv-paper[data-kind='invite'] .ln:first-child::before { content: 'ご 招 待'; display: block; font-size: .62em; letter-spacing: .5em; color: rgba(146,108,40,.95); margin-bottom: .5em; font-style: italic; }
+.mh-nv-paper[data-kind='invite'] .seal, .mh-nv-paper[data-kind='invite-black'] .seal { position: absolute; left: 50%; bottom: .55em; width: 2.1em; height: 2.1em; margin-left: -1.05em; border-radius: 47% 53% 50% 50%;
+  background: radial-gradient(circle at 38% 34%, #b8343a, #7a0f16 62%, #4a070c); box-shadow: 0 1px 2px rgba(0,0,0,.5), inset 0 0 0 .22em rgba(0,0,0,.18); display: grid; place-items: center; }
+.mh-nv-paper[data-kind='invite'] .seal::before, .mh-nv-paper[data-kind='invite-black'] .seal::before { content: ''; width: 1.1em; height: 1.1em; opacity: .55;
+  background: conic-gradient(from 0deg, transparent 0 13deg, #f3d6b0 13deg 17deg, transparent 17deg 43deg, #f3d6b0 43deg 47deg, transparent 47deg 73deg, #f3d6b0 73deg 77deg, transparent 77deg 103deg, #f3d6b0 103deg 107deg, transparent 107deg 133deg, #f3d6b0 133deg 137deg, transparent 137deg 163deg, #f3d6b0 163deg 167deg, transparent 167deg 193deg, #f3d6b0 193deg 197deg, transparent 197deg 223deg, #f3d6b0 223deg 227deg, transparent 227deg 253deg, #f3d6b0 253deg 257deg, transparent 257deg 283deg, #f3d6b0 283deg 287deg, transparent 287deg 313deg, #f3d6b0 313deg 317deg, transparent 317deg 343deg, #f3d6b0 343deg 347deg, transparent 347deg);
+  -webkit-mask-image: radial-gradient(circle, #000 64%, transparent 66%); mask-image: radial-gradient(circle, #000 64%, transparent 66%); }
+/* 黒い招待状(黒い厚紙・金と暗い赤の縁・黒い封蝋) */
+.mh-nv-paper[data-kind='invite-black'] .sheet { background: radial-gradient(120% 90% at 50% 35%, #1c1714 0%, #0b0908 80%); color: #e2d6bc; text-align: center; padding: 1.7em 1.6em 2.3em; letter-spacing: .06em;
+  box-shadow: inset 0 0 0 .45em rgba(0,0,0,0), inset 0 0 0 calc(.45em + 1px) rgba(150,112,40,.6), inset 0 0 0 .7em rgba(0,0,0,0), inset 0 0 0 calc(.7em + 1px) rgba(109,11,18,.85); text-shadow: 0 0 6px rgba(163,22,31,.35); }
+.mh-nv-paper[data-kind='invite-black'] .sheet::before { background: radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.6) 100%); }
+.mh-nv-paper[data-kind='invite-black'] .seal { background: radial-gradient(circle at 38% 34%, #3a1416, #140405 62%, #050101); box-shadow: 0 0 10px rgba(109,11,18,.6), inset 0 0 0 .22em rgba(163,22,31,.35); }
+/* 手紙(便箋の罫線・青みの墨・左の余白) */
+.mh-nv-paper[data-kind='letter'] .sheet { background: repeating-linear-gradient(180deg, transparent 0 calc(1.85em - 1px), rgba(70,90,130,.3) calc(1.85em - 1px) 1.85em), linear-gradient(180deg, #ece2cb, #dccdab); background-position: 0 1.25em, 0 0; color: #1f2740; padding-left: 1.6em; }
+/* 紙切れ・書き置き(上の縁を手で破った紙。折りたたんだ跡が十字に残る) */
+.mh-nv-paper[data-kind='memo'] .sheet { padding-top: 1.6em;
+  background: linear-gradient(90deg, rgba(0,0,0,0) calc(50% - 1px), rgba(60,40,20,.16) 50%, rgba(255,255,255,.18) calc(50% + 1px), rgba(0,0,0,0) calc(50% + 2px)),
+    linear-gradient(180deg, rgba(0,0,0,0) calc(50% - 1px), rgba(60,40,20,.14) 50%, rgba(255,255,255,.16) calc(50% + 1px), rgba(0,0,0,0) calc(50% + 2px)),
+    linear-gradient(170deg, #e6dbc0, #d2c198); color: #2a1d12;
+  clip-path: polygon(0 4.5%, 3% 2.2%, 6% 4%, 9% 1%, 12% 3.4%, 15% 1.6%, 19% 4.2%, 22% .6%, 26% 3%, 29% 1.4%, 33% 3.8%, 36% .4%, 40% 2.6%, 44% 1%, 47% 4%, 51% 1.6%, 54% 3.2%, 58% .2%, 61% 2.8%, 65% 1.2%, 68% 4.4%, 72% 1.8%, 75% 3.4%, 79% .8%, 82% 3%, 86% 1.4%, 89% 4%, 93% 1.2%, 96% 3.2%, 100% 1.8%, 100% 100%, 0 100%); }
+.mh-nv-paper[data-kind='memo'] .sheet::before { background: radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(70,40,12,.32) 100%), linear-gradient(180deg, rgba(255,250,235,.35), transparent 1.2em); }
 /* カード(白い封筒のカード・丸い字) / 黒いカード(黒地に骨の色の活字・赤い縁) */
-.mh-nv-paper[data-kind='card'] { width: min(76vw, 360px); }
-.mh-nv-paper[data-kind='card'] .sheet { background: #f4f0e6; color: #2b2a34; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), 0 18px 40px rgba(0,0,0,.7); }
-.mh-nv-paper[data-kind='card'] .sheet, .mh-nv-paper[data-kind='card-black'] .sheet { animation-name: mh-nv-paper-flip; }
-.mh-nv-paper[data-kind='card-black'] { --pp-rot: -2deg; width: min(76vw, 360px); }
-.mh-nv-paper[data-kind='card-black'] .sheet { background: linear-gradient(160deg, #15110f, #050404); color: #ddd3bd; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(163,22,31,.75), 0 0 22px rgba(109,11,18,.45), 0 18px 40px rgba(0,0,0,.85); text-shadow: 0 0 1px rgba(163,22,31,.8), 0 0 8px rgba(109,11,18,.6); }
-@keyframes mh-nv-paper-flip { 0% { transform: rotateY(84deg); } 100% { transform: none; } }
-/* ノート(方眼と赤い余白線) / 日記(同じ紙に丸い字) */
-.mh-nv-paper[data-kind='note'] .sheet, .mh-nv-paper[data-kind='diary'] .sheet { background: linear-gradient(90deg, transparent 0 18px, rgba(163,22,31,.45) 18px 19px, transparent 19px), repeating-linear-gradient(180deg, transparent 0 calc(1.9em - 1px), rgba(60,90,120,.28) calc(1.9em - 1px) 1.9em), linear-gradient(180deg, #ece4d0, #dccfb0); background-position: 0 0, 0 22px, 0 0; color: #23263a; padding-left: 30px; }
+.mh-nv-paper[data-kind='card'] { --pp-wk: .84; }
+.mh-nv-paper[data-kind='card'] .sheet { background: #eee8da; color: #2b2a34; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), inset 0 0 0 .5em rgba(0,0,0,0), inset 0 0 0 calc(.5em + 1px) rgba(120,90,60,.3); text-align: center; }
+.mh-nv-paper[data-kind='card'] .sheet, .mh-nv-paper[data-kind='card-black'] .sheet { animation-name: mh-nv-paper-flip; transform-origin: 50% 50%; }
+.mh-nv-paper[data-kind='card-black'] { --pp-rot: -2deg; --pp-wk: .84; }
+.mh-nv-paper[data-kind='card-black'] .sheet { background: linear-gradient(160deg, #15110f, #050404); color: #ddd3bd; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(163,22,31,.75), 0 0 22px rgba(109,11,18,.45); text-shadow: 0 0 1px rgba(163,22,31,.8), 0 0 8px rgba(109,11,18,.6); text-align: center; letter-spacing: .08em; }
+.mh-nv-paper[data-kind='card-black'] .sheet::before { background: radial-gradient(120% 100% at 50% 50%, transparent 50%, rgba(0,0,0,.55) 100%); }
+@keyframes mh-nv-paper-flip { 0% { transform: rotateY(84deg); filter: brightness(.3); } 100% { transform: none; filter: none; } }
+/* ノート(罫線と赤い余白線・鉛筆) / 日記(古い帳面・丸い字) */
+.mh-nv-paper[data-kind='note'] .sheet, .mh-nv-paper[data-kind='diary'] .sheet { background: linear-gradient(90deg, transparent 0 1.1em, rgba(163,22,31,.42) 1.1em calc(1.1em + 1px), transparent calc(1.1em + 1px)), repeating-linear-gradient(180deg, transparent 0 calc(1.85em - 1px), rgba(60,90,120,.26) calc(1.85em - 1px) 1.85em), linear-gradient(180deg, #e8dfca, #d7c9a8); background-position: 0 0, 0 1.25em, 0 0; color: #23263a; padding-left: 1.7em; }
 .mh-nv-paper[data-kind='note'] .sheet { color: #2a2c3e; }
+.mh-nv-paper[data-kind='diary'] .sheet { background-color: #d9c79e; color: #3a2614; }
 /* 宿帳(縦の罫・古い墨。13行目の字はにじむ) */
-.mh-nv-paper[data-kind='ledger'] .sheet { background: repeating-linear-gradient(90deg, transparent 0 calc(33.3% - 1px), rgba(80,50,20,.35) calc(33.3% - 1px) 33.3%), repeating-linear-gradient(180deg, transparent 0 calc(1.9em - 1px), rgba(80,50,20,.3) calc(1.9em - 1px) 1.9em), linear-gradient(180deg, #e6d8b6, #cdb88a); background-position: 0 0, 0 22px, 0 0; color: #2d1a0c; }
+.mh-nv-paper[data-kind='ledger'] .sheet { background: repeating-linear-gradient(90deg, transparent 0 calc(33.3% - 1px), rgba(80,50,20,.35) calc(33.3% - 1px) 33.3%), repeating-linear-gradient(180deg, transparent 0 calc(1.85em - 1px), rgba(80,50,20,.3) calc(1.85em - 1px) 1.85em), linear-gradient(180deg, #e0d0aa, #c6af80); background-position: 0 0, 0 1.25em, 0 0; color: #2d1a0c; }
 .mh-nv-paper[data-kind='ledger'] .sheet .ln:not(.head) { text-shadow: 0 0 2px rgba(45,26,12,.55), 0 0 7px rgba(60,30,20,.35); }
-/* 本の頁(白紙に字が浮かぶ) */
-.mh-nv-paper[data-kind='page'] .sheet { background: radial-gradient(110% 90% at 50% 45%, #efe6cf 0%, #d9c9a2 85%, #b99d6c 100%); color: #3a2a18; text-align: center; padding: 30px 26px; }
+/* 本の頁(白紙に字が浮かぶ・のどの影) */
+.mh-nv-paper[data-kind='page'] .sheet { background: linear-gradient(90deg, rgba(0,0,0,.22), rgba(0,0,0,0) 9%, rgba(0,0,0,0) 92%, rgba(0,0,0,.1)), radial-gradient(110% 90% at 50% 45%, #ebe1c8 0%, #d6c59c 85%, #b69a69 100%); color: #3a2a18; text-align: center; padding: 1.8em 1.6em; letter-spacing: .06em; }
 .mh-nv-paper[data-kind='page'] .mh-nv-ink { animation-duration: .9s; }
 /* 彫り文字(古い板。字は彫った溝) */
 .mh-nv-paper[data-kind='carve'] { --pp-rot: 0deg; }
-.mh-nv-paper[data-kind='carve'] .sheet { background: repeating-linear-gradient(92deg, rgba(0,0,0,.12) 0 3px, rgba(0,0,0,0) 3px 11px), linear-gradient(180deg, #4a3220, #2a1b10); color: #1a0f07; text-align: center; padding: 26px; border-radius: 4px;
+.mh-nv-paper[data-kind='carve'] .sheet { background: repeating-linear-gradient(92deg, rgba(0,0,0,.12) 0 3px, rgba(0,0,0,0) 3px 11px), linear-gradient(180deg, #4a3220, #2a1b10); color: #1a0f07; text-align: center; padding: 1.5em; border-radius: 4px;
   text-shadow: 0 1px 0 rgba(255,220,170,.28), 0 -1px 0 rgba(0,0,0,.6); animation-name: mh-nv-paper-light; }
 @keyframes mh-nv-paper-light { 0% { filter: brightness(.1); } 100% { filter: none; } }
+/* ---- 書き手の字(data-hand)。紙の種類はそのまま、墨の色・太さ・傾き・字の間で書いた人を見せる ---- */
+/* イチーカ: 整った活字のような字・セピアの墨 */
+.mh-nv-paper[data-hand='ichika'] .sheet { color: #3d2a10; }
+/* 黒いサンタ: 骨の色の字が、赤くにじむ */
+.mh-nv-paper[data-hand='santa'] .sheet { letter-spacing: .1em; }
+/* きき: 鉛筆。黒鉛の灰色で、少しかすれる */
+.mh-nv-paper[data-hand='kiki'] .sheet { color: #3b3e49; text-shadow: 0 0 .5px rgba(40,42,52,.9), .5px .5px 0 rgba(60,62,72,.25); }
+/* きゅうこ: 細いペンの黒に近い青。少し右上がり */
+.mh-nv-paper[data-hand='kyuko'] .sheet { color: #18223e; letter-spacing: .04em; }
+.mh-nv-paper[data-hand='kyuko'] .ln { transform: rotate(-.8deg); transform-origin: 0 50%; }
+/* もちまる: 丸い字・茶色の墨 */
+.mh-nv-paper[data-hand='mochimaru'] .sheet { color: #4a2a12; }
+/* 白瀬: 書きかけの手紙。墨が震えて、ところどころにじむ */
+.mh-nv-paper[data-hand='shirase'] .sheet { color: #1c2440; text-shadow: .4px 0 0 rgba(28,36,64,.45), -.4px .3px 0 rgba(28,36,64,.3), 0 0 3px rgba(28,36,64,.25); }
+/* カノン・母: やわらかい、うすい茶の墨 */
+.mh-nv-paper[data-hand='kanon'] .sheet, .mh-nv-paper[data-hand='mother'] .sheet { color: #4b3320; letter-spacing: .05em; }
+.mh-nv-paper[data-hand='thin'] .sheet { color: #4b3a2a; letter-spacing: .1em; }
+/* 名の無い紙(楽譜を返す): 定規で引いたような角ばった字。誰の字か分からない */
+.mh-nv-paper[data-hand='anon'] .sheet { color: #26262b; letter-spacing: .22em; text-align: center; }
+/* イッサ博士: 走り書き(大きく傾く) / びっしり小さい数 */
+.mh-nv-paper[data-hand='issa'] { --pp-rot: 4deg; }
+.mh-nv-paper[data-hand='issa'] .ln { transform: rotate(-2.5deg) skewX(-6deg); transform-origin: 0 50%; }
+.mh-nv-paper[data-hand='tiny'] .sheet { font-size: calc(var(--pp-fs, 19px) * .72); letter-spacing: -.02em; }
+.mh-nv-paper[data-hand='mystery'] .sheet { color: #20202a; letter-spacing: .12em; text-align: center; }
+/* 文の枠: 紙の中身は紙に出し、枠には地の文だけ。地の文が無い行は紙の名前を小さく */
+.mh-nv-paper-cap { display: block; text-align: center; font-size: 13px; letter-spacing: .4em; padding-left: .4em; color: var(--hr-bone2, #a59c87); opacity: .9; }
 /* 新聞(灰色の紙・活字) */
 .mh-nv-paper[data-kind='news'] .sheet { background: linear-gradient(180deg, #dcd8cc, #c6c0b0); color: #1c1c1c; }
 /* しおりを手に入れた瞬間(r1126-115 追記12①): 古い本へ、色のリボンが上から落ちて挟まり、ふっと光る。名前はそのあとに浮かぶ */
@@ -161514,13 +161611,16 @@ const XmasNovelSantaStamp = () => React.createElement("svg", {
   d: "M11 33 C12 25 16 24 20 24 C24 24 28 25 29 33 Z",
   fill: "#0a0a0a"
 }));
-const XmasNovelBloodCross = () => React.createElement("svg", {
+const XmasNovelMourn = ({
+  rid = 'a'
+}) => React.createElement("svg", {
   viewBox: "0 0 100 100",
   width: "100%",
   height: "100%",
+  preserveAspectRatio: "none",
   "aria-hidden": "true"
 }, React.createElement("defs", null, React.createElement("filter", {
-  id: "mh-nv-blood-rough",
+  id: `mh-nv-blood-rough-${rid}`,
   x: "-10%",
   y: "-10%",
   width: "120%",
@@ -161534,56 +161634,100 @@ const XmasNovelBloodCross = () => React.createElement("svg", {
 }), React.createElement("feDisplacementMap", {
   in: "SourceGraphic",
   in2: "n",
-  scale: "5",
+  scale: "3",
   xChannelSelector: "R",
   yChannelSelector: "G",
   result: "d"
 }), React.createElement("feGaussianBlur", {
   in: "d",
-  stdDeviation: "0.5"
-}))), React.createElement("g", {
-  filter: "url(#mh-nv-blood-rough)",
+  stdDeviation: "0.45"
+})), React.createElement("linearGradient", {
+  id: `mh-nv-blood-g-${rid}`,
+  x1: "0",
+  y1: "0",
+  x2: "0",
+  y2: "1"
+}, React.createElement("stop", {
+  offset: "0%",
+  stopColor: "rgba(92,0,8,.95)"
+}), React.createElement("stop", {
+  offset: "45%",
+  stopColor: "rgba(112,4,12,.85)"
+}), React.createElement("stop", {
+  offset: "80%",
+  stopColor: "rgba(100,2,10,.55)"
+}), React.createElement("stop", {
+  offset: "100%",
+  stopColor: "rgba(90,0,8,.25)"
+})), React.createElement("linearGradient", {
+  id: `mh-nv-mourn-dark-${rid}`,
+  x1: "0",
+  y1: "0",
+  x2: "0",
+  y2: "1"
+}, React.createElement("stop", {
+  offset: "0%",
+  stopColor: "rgba(4,6,14,0)"
+}), React.createElement("stop", {
+  offset: "62%",
+  stopColor: "rgba(4,6,14,.25)"
+}), React.createElement("stop", {
+  offset: "100%",
+  stopColor: "rgba(2,2,6,.8)"
+}))), React.createElement("rect", {
+  className: "dim",
+  x: "0",
+  y: "0",
+  width: "100",
+  height: "100",
+  fill: `url(#mh-nv-mourn-dark-${rid})`
+}), React.createElement("g", {
+  className: "crack",
+  fill: "none",
   strokeLinecap: "round",
-  fill: "none"
+  strokeLinejoin: "round"
 }, React.createElement("path", {
-  className: "s1",
-  pathLength: "100",
-  d: "M15 15 C 30 28, 44 44, 52 52 S 74 72, 84 83",
-  stroke: "rgba(110,0,8,.92)",
-  strokeWidth: "11"
+  d: "M90 88 L83 77 L80 66 L74 58 M90 88 L77 86 L66 91 L56 100 M90 88 L100 79 M90 88 L94 100 M83 77 L76 76 M77 86 L74 96 M80 66 L86 60 M87 85 L91 83 L93 88 L89 91 Z",
+  stroke: "rgba(0,0,0,.5)",
+  strokeWidth: "1.3"
 }), React.createElement("path", {
-  className: "s1",
-  pathLength: "100",
-  d: "M17 17 C 32 30, 45 45, 53 53 S 73 71, 82 81",
-  stroke: "rgba(160,6,16,.75)",
-  strokeWidth: "4.5"
+  d: "M90 88 L83 77 L80 66 L74 58 M90 88 L77 86 L66 91 L56 100 M90 88 L100 79 M90 88 L94 100 M83 77 L76 76 M77 86 L74 96 M80 66 L86 60 M87 85 L91 83 L93 88 L89 91 Z",
+  stroke: "rgba(210,216,228,.4)",
+  strokeWidth: ".55"
+})), React.createElement("g", {
+  className: "blood",
+  filter: `url(#mh-nv-blood-rough-${rid})`,
+  fill: `url(#mh-nv-blood-g-${rid})`
+}, React.createElement("path", {
+  d: "M4.4 6.0 L5.6 14.7 L6.9 23.3 L7.8 32.0 L9.9 40.7 L11.3 49.3 L12.0 58.0 Q13.0 60.4 13.9 58.0 L14.2 49.3 L14.3 40.7 L13.3 32.0 L14.2 23.3 L14.3 14.7 L13.9 6.0 Q9.0 -0.3 4.4 6.0 Z"
 }), React.createElement("path", {
-  className: "s2",
-  pathLength: "100",
-  d: "M85 14 C 72 28, 58 42, 50 50 S 28 72, 16 85",
-  stroke: "rgba(110,0,8,.92)",
-  strokeWidth: "10"
+  d: "M14.2 3.0 L15.5 14.2 L16.6 25.3 L19.1 36.5 L20.5 47.7 L21.8 58.8 L22.4 70.0 Q23.5 72.4 24.6 70.0 L24.8 58.8 L24.7 47.7 L24.4 36.5 L24.3 25.3 L23.2 14.2 L23.9 3.0 Q19.0 -3.6 14.2 3.0 Z"
 }), React.createElement("path", {
-  className: "s2",
-  pathLength: "100",
-  d: "M83 16 C 70 30, 57 43, 49 51 S 29 71, 18 83",
-  stroke: "rgba(160,6,16,.75)",
-  strokeWidth: "4"
+  d: "M24.7 5.0 L26.1 13.2 L26.6 21.3 L28.3 29.5 L29.1 37.7 L30.9 45.8 L32.5 54.0 Q33.4 56.4 34.3 54.0 L34.2 45.8 L33.6 37.7 L33.7 29.5 L33.6 21.3 L34.2 13.2 L32.7 5.0 Q29.0 -0.9 24.7 5.0 Z"
+}), React.createElement("path", {
+  d: "M34.6 10.0 L35.4 14.0 L36.1 18.0 L36.8 22.0 L38.2 26.0 L39.6 30.0 L40.0 34.0 Q40.8 36.4 41.6 34.0 L42.0 30.0 L41.4 26.0 L41.2 22.0 L41.5 18.0 L40.9 14.0 L41.1 10.0 Q38.0 5.1 34.6 10.0 Z"
 })), React.createElement("g", {
   className: "drip",
-  fill: "rgba(110,0,8,.95)",
-  filter: "url(#mh-nv-blood-rough)"
+  fill: "rgba(96,0,8,.9)",
+  filter: `url(#mh-nv-blood-rough-${rid})`
 }, React.createElement("path", {
-  d: "M82 84 C 82 88, 84 92, 83.5 96 C 83 99, 80.5 99, 80.6 96 C 80.8 92, 80 88, 80 84 Z"
+  d: "M24.2 70 C 24.2 75, 25.8 79, 25.4 82 C 25 84.6, 22.8 84.6, 23 82 C 23.2 79, 23.4 75, 23.6 70 Z"
 }), React.createElement("circle", {
-  cx: "82",
-  cy: "97",
-  r: "2.6"
+  cx: "24.3",
+  cy: "83",
+  r: "1.9"
 }), React.createElement("path", {
-  d: "M15 86 C 15 89, 16.5 92, 16 94 C 15.6 96, 13.6 96, 13.8 94 C 14 91, 13 89, 13 86 Z"
+  d: "M13.2 58 C 13.3 62, 14.4 65, 14 67 C 13.6 69, 12 69, 12.2 67 C 12.4 65, 12.6 62, 12.8 58 Z"
+})), React.createElement("g", {
+  className: "ribbon"
+}, React.createElement("path", {
+  d: "M50 0 L74 0 L100 26 L100 50 Z",
+  fill: "#060506"
 }), React.createElement("path", {
-  d: "M50 52 C 50.5 56, 51.5 59, 51 61 C 50.6 63, 48.8 63, 49 61 C 49.2 59, 48.6 56, 48.5 53 Z"
+  d: "M50 0 L52 0 L100 48 L100 50 Z M72 0 L74 0 L100 26 L100 28 Z",
+  fill: "rgba(170,166,176,.32)"
 })));
+const XMAS_NOVEL_MOURN_LABEL = '亡くなった(写真に喪章)';
 const XmasNovelCast = ({
   states = {},
   changed = [],
@@ -161591,7 +161735,8 @@ const XmasNovelCast = ({
   big = false,
   picked = ''
 }) => React.createElement("div", {
-  className: `mh-nv-cast${big ? ' big' : ''}`
+  className: `mh-nv-cast${big ? ' big' : ''}`,
+  "data-mourn": Object.values(states).some(v => v === 'dead' || v === 'santa') ? '' : undefined
 }, XMAS_NOVEL_CAST.map((c, i) => {
   const st = states[c.id] || '';
   const fresh = changed.includes(c.id);
@@ -161614,9 +161759,11 @@ const XmasNovelCast = ({
   }, "行方不明"), st === 'hurt' && React.createElement("span", {
     className: "tag"
   }, "けが"), st === 'dead' && React.createElement("span", {
-    className: "cross",
-    "aria-label": "赤いバツ"
-  }, React.createElement(XmasNovelBloodCross, null)), st === 'santa' && React.createElement("span", {
+    className: "mourn",
+    "aria-label": XMAS_NOVEL_MOURN_LABEL
+  }, React.createElement(XmasNovelMourn, {
+    rid: c.id
+  })), st === 'santa' && React.createElement("span", {
     className: "santa",
     "aria-label": "黒いサンタの判"
   }, React.createElement(XmasNovelSantaStamp, null)));
@@ -161633,7 +161780,7 @@ const XmasNovelCast = ({
     key: c.id,
     "data-xmas-novel-cast": c.id,
     "data-st": st || undefined,
-    "data-fresh": fresh ? '' : undefined,
+    "data-fresh": fresh ? st === 'dead' ? 'dead' : '' : undefined,
     className: "mh-nv-person",
     style: {
       '--i': i
@@ -161655,6 +161802,27 @@ const xmasNovelPanelStates = (panel, row) => {
     s[id] = 'dead';
   });
   return s;
+};
+const xmasNovelNamesJoin = ids => {
+  const n = ids.map(id => {
+    const c = xmasNovelCastOf(id);
+    return c ? c.name : '';
+  }).filter(Boolean);
+  return n.length <= 1 ? n[0] || '' : `${n.slice(0, -1).join('、')}と${n[n.length - 1]}`;
+};
+const xmasNovelPanelLine = (states, changed) => {
+  const s = states || {};
+  const ch = Array.isArray(changed) ? changed : [];
+  const of = st => ch.filter(id => (s[id] || '') === st);
+  const parts = [];
+  if (of('dead').length) parts.push(`${xmasNovelNamesJoin(of('dead'))}の写真から、色が消えた`);
+  if (of('santa').length) parts.push(`${xmasNovelNamesJoin(of('santa'))}の写真に、黒いサンタの判`);
+  if (of('missing').length) parts.push(`${xmasNovelNamesJoin(of('missing'))}が、どこにもいない`);
+  if (of('hurt').length) parts.push(`${xmasNovelNamesJoin(of('hurt'))}が、けがをした`);
+  if (of('').length) parts.push(`${xmasNovelNamesJoin(of(''))}が、戻ってきた`);
+  const left = XMAS_NOVEL_CAST.filter(c => !['dead', 'santa', 'missing'].includes(s[c.id])).length;
+  parts.push(left > 0 ? `ここにのこったのは、${left}人` : 'ここには、もう誰もいない');
+  return parts.join('。');
 };
 const XMAS_NOVEL_KANJI = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 const xmasNovelChapterLabel = ch => {
@@ -162039,6 +162207,17 @@ const xmasNovelSeHit = kind => {
       if (!fn) return;
       if (delay > 0) xmasNovelSeTimers.push(setTimeout(() => fn(arg), delay));else fn(arg);
     });
+  } catch (e) {}
+};
+const xmasNovelDeathCue = (stage, row) => {
+  if (stage === 'show' && row && !row.se && !(typeof XMAS_NOVEL_SE_ROW !== 'undefined' && XMAS_NOVEL_SE_ROW[row.id]) && !xmasNovelSeQuiet) xmasNovelSeHit('dread');
+  try {
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-xmas-novel-death-cue', {
+      detail: {
+        stage,
+        row: row ? row.id : ''
+      }
+    }));
   } catch (e) {}
 };
 let xmasNovelSeQuiet = false;
@@ -162719,6 +162898,121 @@ const XMAS_NOVEL_PAPER_FONT = {
   carve: 'print',
   news: 'print'
 };
+const XMAS_NOVEL_PAPER_HAND = (() => {
+  const h = {
+    'C0-1:0-29': 'ichika',
+    'C1-3:1-3-9': 'santa',
+    'C5-3:5-3-4': 'santa',
+    'IF1-1:IF1-1-8': 'santa',
+    'C2-4:2-4-2b': 'anon',
+    'PQ-4:PQ-4-6': 'anon',
+    'OUT-G:OUT-G-5': 'mystery',
+    'C4-Z1:4-Z1-3': 'mochimaru',
+    'HJ-6:HJ-6-3': 'mochimaru',
+    'HJ-6:HJ-6-4': 'mochimaru',
+    'END-H3:H3-3': 'mochimaru',
+    'C5-4:5-4-13': 'shirase',
+    'IF2-4:IF2-4-4': 'kanon',
+    'TK-6a:TK-6a-11': 'mother',
+    'TK-3:TK-3-9': 'mother',
+    'JS-6a:JS-6a-7': 'thin',
+    'JS-6b:JS-6b-3': 'kyuko',
+    'GH-0-2:GH-0-2-6': 'kyuko',
+    'DK-1-Z:DK-1-Z-6': 'issa',
+    'DK-1-Y:DK-1-Y-17': 'tiny'
+  };
+  return h;
+})();
+const XMAS_NOVEL_PAPER_ROW_FONT = {
+  'HJ-6:HJ-6-3': 'round',
+  'HJ-6:HJ-6-4': 'round',
+  'END-H3:H3-3': 'round',
+  'C2-4:2-4-2b': 'print',
+  'PQ-4:PQ-4-6': 'print',
+  'OUT-G:OUT-G-5': 'print'
+};
+const xmasNovelPaperHand = row => {
+  if (!row || !row.paper) return '';
+  if (XMAS_NOVEL_PAPER_HAND[row.k]) return XMAS_NOVEL_PAPER_HAND[row.k];
+  return row.paper.k === 'note' ? 'kiki' : '';
+};
+const XMAS_NOVEL_PAPER_CAP = {
+  invite: '招待状',
+  'invite-black': '招待状',
+  letter: '手紙',
+  memo: '紙切れ',
+  card: 'カード',
+  'card-black': '黒いカード',
+  note: 'ノート',
+  diary: '帳面',
+  ledger: '宿帳',
+  page: '本の頁',
+  carve: '彫り文字',
+  news: '新聞',
+  fxletter: '手紙'
+};
+const xmasNovelPaperBoxRanges = (row, text) => {
+  const s = String(text || '');
+  if (!row || !row.paper) return [[0, s.length]];
+  const cut = [];
+  for (const m of s.matchAll(/『[^』]*』/g)) {
+    const st = m.index;
+    let en = st + m[0].length;
+    const nx = s.charAt(en);
+    if (!(nx === '' || nx === '。' || nx === '『')) continue;
+    if (s.charAt(st - 1) === 'の') continue;
+    if (nx === '。' && /[。」]$/.test(s.slice(0, st).replace(/[\s　]+$/, ''))) en += 1;
+    cut.push([st, en]);
+  }
+  if (!cut.length) return [[0, s.length]];
+  const out = [];
+  let at = 0;
+  for (const [st, en] of cut) {
+    if (st > at) out.push([at, st]);
+    at = Math.max(at, en);
+  }
+  if (at < s.length) out.push([at, s.length]);
+  const cutAt = new Set(cut.map(([c]) => c));
+  return out.map(([x, y]) => {
+    let e = y;
+    if (cutAt.has(y)) while (e > x && /[—―\s　]/.test(s.charAt(e - 1))) e -= 1;
+    return [x, e];
+  }).filter(([x, y]) => y > x);
+};
+const xmasNovelPaperBox = (row, text, shown) => {
+  const s = String(text || '');
+  const rs = xmasNovelPaperBoxRanges(row, s);
+  const t = rs.map(([x, y]) => s.slice(x, y)).join('');
+  const lim = typeof shown === 'number' && Number.isFinite(shown) ? shown : Infinity;
+  const vis = lim === Infinity ? Infinity : rs.reduce((n, [x, y]) => n + Math.max(0, Math.min(y, lim) - x), 0);
+  return {
+    t,
+    vis
+  };
+};
+const xmasNovelPaperSign = lines => {
+  const out = [];
+  lines.forEach(ln => {
+    const j = ln.t.lastIndexOf('——');
+    const tail = j > 0 ? ln.t.slice(j) : '';
+    if (!tail || tail.length > 22 || /[。！？]/.test(tail)) {
+      out.push(ln);
+      return;
+    }
+    const vis = ln.vis;
+    out.push({
+      ...ln,
+      t: ln.t.slice(0, j).replace(/[\s　]+$/, ''),
+      vis: vis === Infinity ? Infinity : Math.min(vis, j)
+    });
+    out.push({
+      t: tail,
+      vis: vis === Infinity ? Infinity : Math.max(0, vis - j),
+      sign: true
+    });
+  });
+  return out;
+};
 const xmasNovelPaperLines = (row, text, shown, fill) => {
   const p = row && row.paper;
   if (!p || !p.k) return [];
@@ -162748,14 +163042,118 @@ const xmasNovelPaperLines = (row, text, shown, fill) => {
       return pos + t.length + 1;
     }, at);
   }
-  if (!out.length) String(text).split('／').reduce((pos, t) => {
-    out.push({
-      t,
-      vis: lim === Infinity ? Infinity : Math.max(0, Math.min(t.length, lim - pos))
-    });
-    return pos + t.length + 1;
-  }, 0);
-  return out;
+  if (!out.length) {
+    const seed = [...String(row.k || row.id || '')].reduce((n, c) => n * 31 + c.charCodeAt(0) >>> 0, 7);
+    const cross = /線|消え|印/.test(String(text));
+    const n = 4 + seed % 2;
+    return Array.from({
+      length: n
+    }, (_, i) => ({
+      t: '',
+      vis: 0,
+      scrib: 48 + (seed >> i * 3) % 40,
+      cross: cross && i % 2 === 1
+    }));
+  }
+  return xmasNovelPaperSign(out);
+};
+const useXmasNovelPaperArea = key => {
+  const ref = useRef(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    let raf = 0;
+    const fit = () => {
+      raf = 0;
+      const stage = el.parentElement;
+      if (!stage) return;
+      const s = stage.getBoundingClientRect();
+      const root = el.closest('.mh-nv') || document;
+      const bar = root.querySelector('.mh-nv-top[data-xmas-novel-readbar]') || root.querySelector('.mh-nv-top');
+      const box = root.querySelector('[data-xmas-novel-box]');
+      const bb = box && box.getBoundingClientRect().height ? box.getBoundingClientRect() : null;
+      const top = Math.round(bar ? bar.getBoundingClientRect().bottom - s.top + 10 : 64);
+      const sheet = el.querySelector('.sheet, .mh-nv-letter');
+      const base = Math.max(15, Math.min(21, Math.round(Math.min(s.width, 460) * 0.05)));
+      const cands = [{
+        left: 0,
+        width: s.width,
+        top,
+        bottom: bb ? Math.round(bb.top - s.top - 24) : Math.round(s.height - 16)
+      }];
+      if (bb && bb.left - s.left > s.width * 0.3) cands.push({
+        left: 0,
+        width: Math.round(bb.left - s.left - 4),
+        top,
+        bottom: Math.round(s.height - 12)
+      });
+      const tryOne = c => {
+        const h = Math.max(80, c.bottom - c.top);
+        const short = h < 330 || s.width > s.height * 1.2;
+        Object.assign(el.style, {
+          left: `${c.left}px`,
+          right: 'auto',
+          width: `${c.width}px`,
+          top: `${c.top}px`,
+          height: `${h}px`
+        });
+        el.style.setProperty('--pp-max', `${short && c.width > s.width * 0.6 ? Math.min(760, Math.round(c.width * 0.84)) : 470}px`);
+        el.toggleAttribute('data-short', short);
+        let fs = base;
+        el.style.setProperty('--pp-fs', `${fs}px`);
+        for (let i = 0; i < 14 && sheet && sheet.offsetHeight > h - 12 && fs > 11; i += 1) {
+          fs -= 1;
+          el.style.setProperty('--pp-fs', `${fs}px`);
+        }
+        return fs;
+      };
+      let fs = tryOne(cands[0]);
+      if (cands[1]) {
+        const fs2 = tryOne(cands[1]);
+        if (fs2 <= fs) fs = tryOne(cands[0]);else fs = fs2;
+      }
+      el.setAttribute('data-placed', '');
+      el.setAttribute('data-xmas-novel-paper-fs', String(fs));
+    };
+    fit();
+    const later = () => {
+      if (!raf) raf = requestAnimationFrame(fit);
+    };
+    const root = el.closest('.mh-nv') || document;
+    const box = root.querySelector('[data-xmas-novel-box]');
+    const bar = root.querySelector('.mh-nv-top');
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(later) : null;
+    if (ro) {
+      if (box) ro.observe(box);
+      if (bar) ro.observe(bar);
+      if (el.parentElement) ro.observe(el.parentElement);
+    }
+    window.addEventListener('resize', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later).catch(() => {});
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', later);
+    };
+  }, [key]);
+  return ref;
+};
+const XmasNovelPaperArea = ({
+  k,
+  children,
+  out,
+  still
+}) => {
+  const ref = useXmasNovelPaperArea(k);
+  return React.createElement(React.Fragment, null, React.createElement("div", {
+    className: `mh-nv-paper-dim${out ? ' out' : ''}${still ? ' still' : ''}`,
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    ref: ref,
+    className: "mh-nv-paper-area",
+    "data-xmas-novel-paper-area": out ? 'out' : 'in',
+    "aria-hidden": "true"
+  }, children));
 };
 const XmasNovelPaper = ({
   row,
@@ -162763,26 +163161,87 @@ const XmasNovelPaper = ({
   shown,
   fill,
   fast,
-  still
+  still,
+  out
 }) => {
   const lines = xmasNovelPaperLines(row, text, shown, fill);
   if (!lines.length) return null;
   const k = row.paper.k;
-  return React.createElement("div", {
-    className: `mh-nv-paper${fast ? ' fast' : ''}${still ? ' still' : ''}`,
-    "data-kind": k,
-    "data-xmas-novel-paper": k,
-    "aria-hidden": "true"
+  const hand = xmasNovelPaperHand(row);
+  const font = XMAS_NOVEL_PAPER_ROW_FONT[row.k] || XMAS_NOVEL_PAPER_FONT[k] || 'hand';
+  return React.createElement(XmasNovelPaperArea, {
+    k: `${row.k || row.id}-${out ? 'o' : 'i'}`,
+    out: out,
+    still: still
   }, React.createElement("div", {
-    className: `sheet ${XMAS_NOVEL_PAPER_FONT[k] || 'hand'}`
+    className: `mh-nv-paper${fast ? ' fast' : ''}${still ? ' still' : ''}${out ? ' out' : ''}`,
+    "data-kind": k,
+    "data-hand": hand || undefined,
+    "data-xmas-novel-paper": k
+  }, React.createElement("div", {
+    className: `sheet ${font}`
   }, lines.map((ln, i) => React.createElement("span", {
     key: i,
-    className: `ln${ln.head ? ' head' : ''}`
+    className: `ln${ln.head ? ' head' : ''}${ln.sign ? ' sign' : ''}${ln.scrib ? ' scrib' : ''}${ln.cross ? ' cross' : ''}`,
+    style: ln.scrib ? {
+      '--sw': `${ln.scrib}%`
+    } : undefined
   }, ln.t ? React.createElement(XmasNovelWrap, {
     text: ln.t,
     shown: ln.vis,
-    ink: true
-  }) : null))));
+    ink: !out
+  }) : null)), (k === 'invite' || k === 'invite-black') && React.createElement("span", {
+    className: "seal"
+  }))));
+};
+const XmasNovelPaperLayer = ({
+  row,
+  text,
+  shown,
+  fill,
+  fast,
+  still
+}) => {
+  const cur = row && row.paper ? row : null;
+  const curKey = cur ? cur.k || cur.id : '';
+  const prevRef = useRef(null);
+  const timer = useRef(0);
+  const [gone, setGone] = useState(null);
+  useEffect(() => {
+    const prev = prevRef.current;
+    prevRef.current = cur ? {
+      key: curKey,
+      row: cur,
+      text
+    } : null;
+    if (prev && prev.key !== curKey && !still) {
+      clearTimeout(timer.current);
+      setGone({
+        ...prev,
+        n: Date.now()
+      });
+      timer.current = setTimeout(() => setGone(null), 460);
+    }
+  }, [curKey]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return React.createElement(React.Fragment, null, gone && gone.key !== curKey && React.createElement(XmasNovelPaper, {
+    key: `paper-out-${gone.key}-${gone.n}`,
+    row: gone.row,
+    text: gone.text,
+    shown: Infinity,
+    fill: fill,
+    fast: true,
+    still: false,
+    out: true
+  }), cur && React.createElement(XmasNovelPaper, {
+    key: `paper-${curKey}`,
+    row: cur,
+    text: text,
+    shown: shown,
+    fill: fill,
+    fast: fast,
+    still: still
+  }));
 };
 const XmasNovelIcon = ({
   d,
@@ -163418,12 +163877,17 @@ const XmasNovelScreen = ({
   const ambSceneId = st && st.scene ? st.scene.id : '';
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
+  const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip);
+  const ambHushWas = useRef(false);
   useEffect(() => {
     let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
     if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
-    const id = setTimeout(() => xmasNovelSetAmbient(kind), 350);
+    if (ambHush && mode === 'read') kind = 'none';
+    const back = ambHushWas.current && !ambHush;
+    ambHushWas.current = ambHush;
+    const id = setTimeout(() => xmasNovelSetAmbient(kind), ambHush ? 0 : back ? 1600 : 350);
     return () => clearTimeout(id);
-  }, [mode, ambSceneId, ambBg, ambWait]);
+  }, [mode, ambSceneId, ambBg, ambWait, ambHush]);
   useEffect(() => () => {
     xmasNovelSeQuiet = false;
     xmasNovelSetAmbient('none');
@@ -163497,10 +163961,11 @@ const XmasNovelScreen = ({
     const soon = fn => {
       if (holdMs) later.push(fn);else fn();
     };
+    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!(r.body || Array.isArray(r.fx) && r.fx.includes('fallen')) && (r.body || `fallen-${r.id}`) !== lastBodyRef.current;
     xmasNovelSeStop();
     soon(() => {
       if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
-      if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r);else if (!opts.quiet && !xmasNovelSeQuiet && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread');
+      if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r);else if (!opts.quiet && !xmasNovelSeQuiet && !deathReveal && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread');
     });
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) {
@@ -163543,12 +164008,15 @@ const XmasNovelScreen = ({
     }
     {
       const bodyKey = r.t === 'band' ? r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '') : '';
-      if (bodyKey && bodyKey !== lastBodyRef.current) setReveal({
-        id: r.id,
-        stage: skip ? 'show' : 'dark',
-        fast: !unreadRef.current,
-        n: Date.now()
-      });else setReveal(null);
+      if (bodyKey && bodyKey !== lastBodyRef.current) {
+        setReveal({
+          id: r.id,
+          stage: skip ? 'show' : 'dark',
+          fast: !unreadRef.current,
+          n: Date.now()
+        });
+        if (!skip && !opts.quiet) xmasNovelDeathCue('dark', r);
+      } else setReveal(null);
       if (bodyKey) lastBodyRef.current = bodyKey;
     }
     if (opts.quiet && r.bgm && (XMAS_NOVEL_VOCAL_BGM[r.bgm] || r.bgm) !== lastBgm.current) {
@@ -163866,6 +164334,7 @@ const XmasNovelScreen = ({
         stage: 'show'
       });
       xmasNovelQuake(stageRef.current, 1);
+      xmasNovelDeathCue('show', row);
       return;
     }
     if (got) setGot(null);
@@ -164010,8 +164479,11 @@ const XmasNovelScreen = ({
           ...v,
           stage: 'show'
         } : v);
-        if (!skip) xmasNovelQuake(stageRef.current, 1);
-      }, reveal.fast || skip ? 150 : 700);
+        if (!skip) {
+          xmasNovelQuake(stageRef.current, 1);
+          xmasNovelDeathCue('show', row);
+        }
+      }, reveal.fast || skip ? 150 : 1100);
       return () => clearTimeout(id);
     }
     const p = pendingFxRef.current;
@@ -164344,19 +164816,21 @@ const XmasNovelScreen = ({
   }), fx && React.createElement("div", {
     key: fx.n,
     className: `mh-nv-fx ${fx.kind}`
-  }), (isBand || isLine) && row.paper && React.createElement(XmasNovelPaper, {
-    key: `paper-${row.id}`,
-    row: row,
+  }), React.createElement(XmasNovelPaperLayer, {
+    row: isBand || isLine ? row : null,
     text: text,
     shown: shown,
     fill: x => xmasNovelFill(x, playerName),
     fast: fxFast(unreadRef.current),
     still: skip
-  }), isBand && Array.isArray(row.fx) && row.fx.includes('letter') && React.createElement("div", {
+  }), isBand && Array.isArray(row.fx) && row.fx.includes('letter') && React.createElement(XmasNovelPaperArea, {
     key: `letter-${row.id}`,
+    k: `letter-${row.id}`,
+    still: skip
+  }, React.createElement("div", {
     className: "mh-nv-letter mh-nv-serif",
     "data-xmas-novel-letter": true
-  }, String(text).replace(/／/g, '\n')), inside && React.createElement("div", {
+  }, String(text).replace(/／/g, '\n'))), inside && React.createElement("div", {
     className: "mh-nv-crt",
     "data-xmas-novel-inside": true
   }), transit && React.createElement("div", {
@@ -164423,7 +164897,7 @@ const XmasNovelScreen = ({
     "data-typing": typing ? '' : undefined,
     "data-xmas-novel-hold": holding ? '' : undefined,
     "data-pace": skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined
-  }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(row.x || (row.stamp ? '……' : '登場人物')) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
+  }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(row.x || xmasNovelPanelLine(xmasNovelPanelStates(st && st.cur && st.cur.panel, row), st && st.panelChanged || [])) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
     text: text,
     shown: shown,
     ruby: rowRuby && rowRuby.text
@@ -164432,11 +164906,21 @@ const XmasNovelScreen = ({
     shown: shown,
     ruby: rowRuby && rowRuby.text,
     ink: !skip
-  }) : isBand && Array.isArray(row.fx) && row.fx.includes('letter') ? React.createElement(XmasNovelWrap, {
-    text: text.replace(/／/g, '　'),
-    shown: shown,
-    ruby: rowRuby && rowRuby.text
-  }) : React.createElement(XmasNovelWrap, {
+  }) : isBand && Array.isArray(row.fx) && row.fx.includes('letter') ? React.createElement("span", {
+    className: "mh-nv-paper-cap",
+    "data-xmas-novel-paper-cap": true
+  }, XMAS_NOVEL_PAPER_CAP.fxletter) : isBand && row.paper ? (() => {
+    const bx = xmasNovelPaperBox(row, text, shown);
+    return bx.t ? React.createElement(XmasNovelWrap, {
+      text: bx.t,
+      shown: bx.vis,
+      ruby: rowRuby && rowRuby.text,
+      ink: !skip
+    }) : React.createElement("span", {
+      className: "mh-nv-paper-cap",
+      "data-xmas-novel-paper-cap": true
+    }, XMAS_NOVEL_PAPER_CAP[row.paper.k] || '');
+  })() : React.createElement(XmasNovelWrap, {
     text: text,
     shown: shown,
     ruby: rowRuby && rowRuby.text,
@@ -167426,8 +167910,8 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-pr { display: flex; gap: 9px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(109,11,18,.45); }
 .mh-nvd-face { flex: none; width: 52px; text-align: center; }
 .mh-nvd-face .c { position: relative; width: 42px; height: 42px; margin: 0 auto; border-radius: 50%; overflow: hidden; background: #1a1412; box-shadow: 0 0 0 1px rgba(165,156,135,.4); display: flex; }
-.mh-nvd-face .c img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: 50% 0; filter: grayscale(1) brightness(.55); }
-.mh-nvd-face .c .x { position: absolute; inset: 4px; }
+.mh-nvd-face .c img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: 50% 0; filter: grayscale(1) sepia(.22) contrast(1.18) brightness(.6); }
+.mh-nvd-face .c .x { position: absolute; inset: 0; }
 .mh-nvd-face .c .q { margin: auto; font-size: 18px; font-weight: 900; color: #3a302a; }
 .mh-nvd-face .n { margin-top: 3px; font-size: 10.5px; line-height: 1.25; font-weight: 900; white-space: pre-line; }
 .mh-nvd-strip { flex: 1; min-width: 0; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; }
@@ -167631,7 +168115,9 @@ const XmasNovelDeathFace = ({
   className: "q"
 }, "？"), open && React.createElement("span", {
   className: "x"
-}, typeof XmasNovelBloodCross === 'function' ? React.createElement(XmasNovelBloodCross, null) : null));
+}, typeof XmasNovelMourn === 'function' ? React.createElement(XmasNovelMourn, {
+  rid: `d-${g.key || g.face.join('-')}`
+}) : null));
 const XmasNovelDeaths = ({
   script,
   save,
