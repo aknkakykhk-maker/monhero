@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c77e7f3d2b917ecc
+// source-sha256: 3ab72d37341fe1a9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24471,7 +24471,7 @@ const AssistantBubble = ({
   }), React.createElement("div", {
     role: "menu",
     "data-bubble-menu": true,
-    className: "absolute left-[56px] top-full mt-1 flex flex-col gap-1 rounded-2xl border-2 p-1.5 shadow-xl",
+    className: "absolute left-[56px] top-full mt-1 flex flex-col gap-1 [@media(orientation:landscape)_and_(max-height:520px)]:flex-row rounded-2xl border-2 p-1.5 shadow-xl",
     style: {
       zIndex: 61,
       borderColor: color,
