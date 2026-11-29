@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8120fd90c12c58d0
+// source-sha256: 6749c59a655bff94
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117848,9 +117848,64 @@ const xmasNovelChapterOfScene = (script, sceneId) => {
   const s = xmasNovelSceneById(script, sceneId);
   return s ? s.chapter : null;
 };
-const xmasNovelNormalizeCur = (raw, script) => {
+const xmasNovelChapterHead = (script, ch) => {
+  if (!ch) return null;
+  const ss = xmasNovelScenes(script).filter(s => s && s.chapter === ch && !xmasNovelIsEnding(s));
+  return ss.find(s => !s.jumpOnly) || ss[0] || null;
+};
+const xmasNovelGuessChapter = (script, sceneId) => {
+  const parts = String(sceneId || '').split('-');
+  for (let n = parts.length - 1; n >= 1; n -= 1) {
+    const pre = `${parts.slice(0, n).join('-')}-`;
+    if (pre === 'END-') break;
+    const hit = xmasNovelScenes(script).find(s => s && typeof s.id === 'string' && s.id.startsWith(pre) && !xmasNovelIsEnding(s));
+    if (hit) return hit.chapter;
+  }
+  return null;
+};
+const xmasNovelRescueScene = (script, sceneId, rescue) => {
+  if (!script || !rescue) return null;
+  const snapOf = ch => {
+    const s = rescue.snaps && rescue.snaps[ch];
+    return s && xmasNovelSceneById(script, s.scene) ? s : null;
+  };
+  const tryCh = ch => {
+    const head = xmasNovelChapterHead(script, ch);
+    return head ? {
+      scene: head,
+      snap: snapOf(ch)
+    } : null;
+  };
+  const own = tryCh(xmasNovelGuessChapter(script, sceneId));
+  if (own) return own;
+  const read = Array.isArray(rescue.read) ? rescue.read : [];
+  for (let i = read.length - 1; i >= 0; i -= 1) {
+    const k = read[i];
+    if (typeof k !== 'string') continue;
+    const s = xmasNovelSceneById(script, k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':')));
+    if (!s || xmasNovelIsEnding(s)) continue;
+    const r = tryCh(s.chapter);
+    if (r) return r;
+  }
+  return null;
+};
+const xmasNovelNormalizeCur = (raw, script, rescue = null) => {
   if (!raw || typeof raw !== 'object') return null;
-  if (typeof raw.scene !== 'string' || script && !xmasNovelSceneById(script, raw.scene)) return null;
+  if (typeof raw.scene !== 'string') return null;
+  if (script && !xmasNovelSceneById(script, raw.scene)) {
+    const r = xmasNovelRescueScene(script, raw.scene, rescue);
+    if (!r) return null;
+    if (r.snap && r.snap.scene === r.scene.id) return xmasNovelNormalizeCur({
+      ...r.snap,
+      idx: 0
+    }, script);
+    return xmasNovelNormalizeCur({
+      ...raw,
+      scene: r.scene.id,
+      idx: 0,
+      end: undefined
+    }, script);
+  }
   const flags = {};
   if (raw.flags && typeof raw.flags === 'object') Object.keys(raw.flags).forEach(k => {
     const v = raw.flags[k];
@@ -117877,7 +117932,11 @@ const xmasNovelNormalizeCur = (raw, script) => {
       } : {})
     };
   });
-  const idx = Number.isInteger(raw.idx) && raw.idx >= 0 ? raw.idx : 0;
+  let idx = Number.isInteger(raw.idx) && raw.idx >= 0 ? raw.idx : 0;
+  if (script) {
+    const sc = xmasNovelSceneById(script, raw.scene);
+    if (sc && Array.isArray(sc.rows) && idx >= sc.rows.length) idx = 0;
+  }
   const panel = {};
   if (raw.panel && typeof raw.panel === 'object') Object.keys(raw.panel).forEach(k => {
     if (xmasNovelCastOf(k) && XMAS_NOVEL_PANEL_STATES.includes(raw.panel[k])) panel[k] = raw.panel[k];
@@ -117922,7 +117981,10 @@ const xmasNovelNormalize = (raw, script = null) => {
   });
   return {
     v: 1,
-    cur: xmasNovelNormalizeCur(r.cur, script),
+    cur: xmasNovelNormalizeCur(r.cur, script, {
+      read: strs(r.read, XMAS_NOVEL_READ_MAX),
+      snaps
+    }),
     read: strs(r.read, XMAS_NOVEL_READ_MAX),
     endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
     first,
@@ -118105,7 +118167,23 @@ const xmasNovelRouteNormalize = (raw, script = null) => {
   if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach(k => {
     const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
     if (!m) return;
-    const c = xmasNovelNormalizeCur(r.at[k], script);
+    let c = xmasNovelNormalizeCur(r.at[k], script);
+    if (script && r.at[k] && typeof r.at[k] === 'object') {
+      const now = c ? xmasNovelRowAt(script, c) : null;
+      if (!now || now.t !== 'q' || now.id !== m[1]) {
+        const sc = c ? xmasNovelSceneById(script, c.scene) : null;
+        const inScene = sc && Array.isArray(sc.rows) ? sc.rows.findIndex(x => x && x.t === 'q' && x.id === m[1]) : -1;
+        const found = inScene >= 0 ? {
+          scene: sc,
+          idx: inScene
+        } : xmasNovelFindRow(script, m[1]);
+        c = found && found.scene.rows[found.idx].t === 'q' ? xmasNovelNormalizeCur({
+          ...r.at[k],
+          scene: found.scene.id,
+          idx: found.idx
+        }, script) : null;
+      }
+    }
     if (!c) return;
     if (script) {
       const row = xmasNovelRowAt(script, c);
