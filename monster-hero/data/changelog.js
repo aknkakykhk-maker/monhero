@@ -35,6 +35,16 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    // r1127-007・r1127-022(r1126-045 追記2・r1126-058 追記3)。予告編 第9版: 第7版の作りのまま、事件簿の画面を今の見た目で撮り直し、最後を「開催中」に。作り方は docs/promo/VIDEOS.md
+    date: "2026-11-29 15:00", type:'update', group:'other', title:'クリスマスイベントの予告編を新しくしました', status:'new',
+    items:[
+      '『モンヒロ事件簿』の今の画面で、予告編を作り直しました。',
+      '赤い字の手紙が浮かぶ場面も、今の事件簿の画面になりました。',
+    ],
+    video: 'movies/xmas-2026-trailer.mp4?v=f3ee33a5b39e',
+    videoPoster: 'images/events/xmas-2026-trailer-poster.jpg?v=0957f24569b1',
+  },
+  {
     // 総点検の高(AT-2611E-291・348・358・369・383・384・408・421)。見た目と文言の直しなので告知は付けない
     date: "2026-11-29 14:30", type:'fix', group:'novel', title:'『モンヒロ事件簿』のメニューと選択肢が分かりやすくなりました', status:'new',
     items:[
@@ -716,8 +726,8 @@ const CHANGELOG = [
     // 2026-11-26 社長「土曜日の告知のときに場面場面で予告動画というかそういう感じのもいれたいね」(r1126-010)。お話の絵・助手のクリスマスの立ち絵・イベントの曲「Kissからはじまるミステリー」でつないだ予告編。第7版(75.9秒)は第5版の作りに戻し、読める速さ・事件簿の新しい画面・予告の手紙・最後は新しい告知ポスターにした(r1126-051〜053・058)。
     //   2026-11-27 開幕の前倒し(r1126-063)で、最後のポスターの場面(70.4秒から後ろ)を、日付を直した v3 のポスターと字幕「11/28(土) 10:00 開幕」で描き直した(音と長さはそのまま・make/tail8.py)。表紙も同じ場面から撮り直した。
     //   第1話の範囲(招待状・ペンション)と、ポスターに出ている影だけ。ボスの名前・犯人・誰が消えるかは出さない。作り方は docs/promo/VIDEOS.md
-    video: 'movies/xmas-2026-trailer.mp4?v=dd98544a8099',
-    videoPoster: 'images/events/xmas-2026-trailer-poster.jpg?v=e2e35f009b2d',
+    video: 'movies/xmas-2026-trailer.mp4?v=f3ee33a5b39e',
+    videoPoster: 'images/events/xmas-2026-trailer-poster.jpg?v=0957f24569b1',
     assistantNotice: {
       id:'update_notice_xmas_2026_notice_v1', type:'content',
       notifyFrom:'2026-11-27T13:00:00+09:00',
