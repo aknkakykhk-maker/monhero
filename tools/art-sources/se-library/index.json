@@ -12,10 +12,10 @@
   "bytes": 280285
  },
  "clock-strike": {
-  "sec": 3.41,
+  "sec": 3.18,
   "lufs": -18.0,
-  "tp": -3.3,
-  "bytes": 83426
+  "tp": -6.0,
+  "bytes": 77784
  },
  "scream-distant": {
   "sec": 5.96,
