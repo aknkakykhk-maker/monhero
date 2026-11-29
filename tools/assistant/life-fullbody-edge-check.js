@@ -137,7 +137,9 @@ let failed = 0, n = 0, worst = { hard: 0, name: '' };
 // 縁を削らない口(tools/assistant/art_edge.py)で作った絵は、ここでは見ない(2026-11-28 r1126-095 追記2)。
 //   この検査の「縁に半透明が5割」「縁の白は取る」は、縁をぼかす・内側の色で塗り直す方へ道具を押し、外の黒い線を消していた。
 //   これらの絵は原本と比べる tools/assistant/art-edge-check.js が見張る(原本より白い縁取り・線の消え・ギザギザ・ぼやけが悪ければ落ちる)
-const EDGE_KEEP = /^[a-z]+_(santa|winter)(__[a-z]+)?\.(png|webp)$/;
+// 2026-11-29 r1126-095 追記3: 汚れを取った写しから作り直した土台6枚(atsu・kiki・kiki_halloween・momosuke・momosuke_halloween・erubin_sekiyuou)と
+//   ももすけの8表情も足した(えるびん石油王の縁の白は、原本に描かれた布・頭巾の白。前の作りは縁を内側の色で塗って消していた)
+const EDGE_KEEP = /^([a-z]+_(santa|winter)(__[a-z]+)?|atsu|kiki|kiki_halloween|momosuke|momosuke_halloween|erubin_sekiyuou|momosuke__[a-z]+)\.(png|webp)$/;
 let skipped = 0;
 for (const f of fs.readdirSync(DIR).filter((x) => /\.(png|webp)$/i.test(x)).sort()) {
   if (EDGE_KEEP.test(f)) { skipped++; continue; }
