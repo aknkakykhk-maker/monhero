@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d23898d9fb0e7f34
+// source-sha256: 973a308b3fffd5f4
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -42223,7 +42223,36 @@ const RhythmSongSelect = ({
         }, lv), React.createElement("small", {
           className: "mt-0.5 block text-[9px] font-black"
         }, item.id));
-      })), React.createElement("button", {
+      })), rhythmSongMv(song) ? React.createElement("div", {
+        "data-rhythm-listen-starts": true,
+        className: "mt-2 flex gap-1.5"
+      }, React.createElement("button", {
+        type: "button",
+        "data-rhythm-listen-start": true,
+        onClick: () => {
+          setArtZoom(false);
+          onListen(song, pick);
+        },
+        className: "min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white",
+        style: {
+          minHeight: '52px',
+          background: 'linear-gradient(90deg,#14b8a6,#0ea5e9)'
+        }
+      }, "🎧 通常鑑賞"), React.createElement("button", {
+        type: "button",
+        "data-rhythm-listen-start-mv": true,
+        onClick: () => {
+          setArtZoom(false);
+          onListen(song, pick, {
+            mv: true
+          });
+        },
+        className: "min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white",
+        style: {
+          minHeight: '52px',
+          background: 'linear-gradient(90deg,#c026d3,#7c3aed)'
+        }
+      }, "🎬 MV鑑賞")) : React.createElement("button", {
         type: "button",
         "data-rhythm-listen-start": true,
         onClick: () => {
@@ -42544,13 +42573,15 @@ const RHYTHM_SONG_MVS = Object.freeze({
     src: 'movies/glass-crown-mv.mp4?v=3095ff0e7f7f',
     by: 'メロソさん',
     w: 720,
-    h: 720
+    h: 720,
+    lead: 2067
   }),
   glass_crown_short: Object.freeze({
     src: 'movies/glass-crown-mv-short.mp4?v=bcd72c812225',
     by: 'メロソさん',
     w: 720,
-    h: 720
+    h: 720,
+    lead: 2067
   })
 });
 const rhythmSongMv = song => {
@@ -45434,7 +45465,8 @@ const rhythmListenFlagWrite = (key, on) => {
 const RhythmListenSongTitle = ({
   song,
   difficulty,
-  isLandscape
+  isLandscape,
+  mv = null
 }) => {
   const ref = React.useRef(null);
   const text = `♪ ${rhythmSongFullName(song)}`;
@@ -45463,12 +45495,114 @@ const RhythmListenSongTitle = ({
   }, text), !isLandscape && React.createElement("span", {
     "data-rhythm-listen-badge": true,
     className: "max-w-full truncate rounded-full border border-teal-700 bg-slate-900/85 px-2 py-0.5 text-[10px] font-black leading-tight text-teal-200"
-  }, "🎧 鑑賞中・", difficulty && difficulty.id));
+  }, mv ? '🎬 MV鑑賞中' : '🎧 鑑賞中', "・", difficulty && difficulty.id), mv && React.createElement("span", {
+    "data-rhythm-listen-mv-credit": true,
+    className: "max-w-full truncate text-[10px] font-black leading-tight text-fuchsia-100",
+    style: {
+      textShadow: '0 1px 4px rgba(2,6,23,.92)'
+    }
+  }, "MV:", mv.by));
+};
+const RhythmListenMvBack = ({
+  runRef,
+  mv
+}) => {
+  const ref = useRef(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const lead = (Number(mv && mv.lead) || 0) / 1000;
+    const id = setInterval(() => {
+      const v = ref.current,
+        run = runRef.current,
+        a = run && run.audio;
+      if (!v || !a) return;
+      if (v.seeking) return;
+      const playing = !run.finished && !run.paused && !(typeof a.paused === 'function' && a.paused()) && !(typeof a.ended === 'function' && a.ended());
+      const target = (Number(a.songTimeMs && a.songTimeMs()) || 0) / 1000 - lead;
+      const dur = Number(v.duration);
+      if (target < 0) {
+        if (!v.paused) v.pause();
+        if (v.currentTime > 0.05) v.currentTime = 0;
+        return;
+      }
+      if (Number.isFinite(dur) && target >= dur - 0.05) {
+        if (!v.paused) v.pause();
+        return;
+      }
+      if (!playing) {
+        if (!v.paused) v.pause();
+        if (Math.abs(v.currentTime - target) > 0.1) v.currentTime = target;
+        return;
+      }
+      const diff = v.currentTime - target;
+      if (Math.abs(diff) > 0.15) {
+        v.currentTime = target;
+        v.playbackRate = 1;
+      } else v.playbackRate = Math.abs(diff) > 0.02 ? diff > 0 ? 0.95 : 1.05 : 1;
+      if (v.paused) {
+        try {
+          const p = v.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+      }
+    }, 100);
+    return () => {
+      clearInterval(id);
+      const v = ref.current;
+      if (v) {
+        try {
+          v.pause();
+        } catch (e) {}
+      }
+    };
+  }, [runRef, mv]);
+  if (!mv) return null;
+  return React.createElement("div", {
+    "data-rhythm-listen-mv": true,
+    "data-failed": failed ? '1' : undefined,
+    "aria-hidden": "true",
+    className: "pointer-events-none absolute inset-0 overflow-hidden",
+    style: {
+      zIndex: -1,
+      background: '#000'
+    }
+  }, !failed && React.createElement("video", {
+    ref: ref,
+    src: mv.src,
+    muted: true,
+    playsInline: true,
+    preload: "auto",
+    disablePictureInPicture: true,
+    onError: () => setFailed(true),
+    style: {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      height: '100%',
+      objectFit: 'contain'
+    }
+  }), React.createElement("style", null, 'main[data-rhythm-listen-mv-on],main[data-rhythm-listen-mv-on] [data-rhythm-play-area]{background:none!important}main[data-rhythm-listen-mv-on] [data-rhythm-play-area]::before{opacity:.5}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon:first-of-type{fill-opacity:.08}main[data-rhythm-listen-mv-on] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.3}'), React.createElement("div", {
+    className: "absolute inset-0",
+    style: {
+      background: 'rgba(2,6,23,.12)'
+    }
+  }), React.createElement("p", {
+    "data-rhythm-listen-mv-by": true,
+    className: "absolute whitespace-nowrap text-[9px] font-black text-white/70",
+    style: {
+      right: 'calc(var(--mh-safe-right,0px) + 6px)',
+      bottom: 'calc(var(--mh-safe-bottom,0px) + 4px)',
+      textShadow: '0 1px 3px #000'
+    }
+  }, "MV:", mv.by), failed && React.createElement("p", {
+    className: "absolute inset-x-0 top-1/2 px-4 text-center text-[11px] font-bold text-slate-300"
+  }, "MVを読み込めませんでした"));
 };
 const RhythmListenBar = ({
   runRef,
   song,
   difficulty,
+  mv = null,
   onSeek,
   onPause,
   onClose,
@@ -45536,7 +45670,7 @@ const RhythmListenBar = ({
   }, isLandscape && React.createElement("span", {
     "data-rhythm-listen-badge": true,
     className: "max-w-[220px] truncate rounded-full border border-teal-700 bg-slate-900/85 px-2.5 py-1 text-[11px] font-black text-teal-200"
-  }, "🎧 鑑賞中・", difficulty && difficulty.id), React.createElement("button", {
+  }, mv ? '🎬 MV鑑賞中' : '🎧 鑑賞中', "・", difficulty && difficulty.id), React.createElement("button", {
     type: "button",
     "data-rhythm-listen-close": true,
     onClick: onClose,
@@ -45956,6 +46090,7 @@ const RhythmTapTest = ({
   const lineAdjustRef = useRef(lineAdjust);
   lineAdjustRef.current = lineAdjust;
   const listenMode = !!(lineAdjust && lineAdjust.listen);
+  const listenMv = listenMode && lineAdjust.mv && typeof rhythmSongMv === 'function' ? rhythmSongMv(song) : null;
   const previewHands = !!(lineAdjust && (lineAdjust.preview || lineAdjust.listen));
   const lineHeightOverride = lineAdjust && Number.isFinite(Number(lineAdjust.ground)) ? Number(lineAdjust.ground) : null;
   const [effectCap, setEffectCap] = useState(() => rhythmAutoEffectMemory.level);
@@ -46508,7 +46643,7 @@ const RhythmTapTest = ({
   const lifeBoxRef = useRef(null),
     lifeDamageRef = useRef(null);
   const stageBaseLevel = rhythmStageLevel(settings);
-  const stageLevel = rhythmFxStageLevel(settings, stageBaseLevel);
+  const stageLevel = listenMv ? 'SIMPLE' : rhythmFxStageLevel(settings, stageBaseLevel);
   const stageArtRef = useRef(null),
     stagePulseRef = useRef(null);
   const stageGlWanted = useState(() => stageLevel !== 'SIMPLE' && (rhythmStageGlActive(webglWanted) || stageLevel === 'LIVE' && rhythmStageGlPreference() !== 'css' && rhythmWebglGpuUsable()))[0];
@@ -51028,9 +51163,16 @@ const RhythmTapTest = ({
     "data-rhythm-counting": countdownStep !== null ? '1' : undefined,
     "data-rhythm-effect": settings.effectAmount
   }, rhythmFxAttrs(settings), {
-    style: {
+    "data-rhythm-listen-mv-on": listenMv ? '1' : undefined,
+    style: listenMv ? {
+      touchAction: 'none',
+      isolation: 'isolate'
+    } : {
       touchAction: 'none'
     }
+  }), listenMv && React.createElement(RhythmListenMvBack, {
+    runRef: runRef,
+    mv: listenMv
   }), songIntro && (() => {
     const introTitle = rhythmSongFullName(song),
       introTitleFont = (() => {
@@ -51247,7 +51389,8 @@ const RhythmTapTest = ({
   }), listenLook ? React.createElement(RhythmListenSongTitle, {
     song: song,
     difficulty: difficulty,
-    isLandscape: isLandscape
+    isLandscape: isLandscape,
+    mv: listenMv
   }) : React.createElement("div", {
     "data-rhythm-hud-song": true,
     className: "min-w-0 max-w-[31cqw] text-[10px] font-black text-slate-100 landscape:max-w-none",
@@ -51292,6 +51435,7 @@ const RhythmTapTest = ({
     runRef: runRef,
     song: song,
     difficulty: difficulty,
+    mv: listenMv,
     onSeek: listenSeek,
     onPause: pause,
     onClose: onExit,
@@ -139087,6 +139231,180 @@ const XMAS_NOVEL_SCRIPT = {
     }],
     "outside": true
   }, {
+    "id": "DK-1-Z",
+    "chapter": "END",
+    "title": "煙の下の部屋",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "台所",
+    "next": "END-O6",
+    "rows": [{
+      "id": "DK-1-Z-1",
+      "t": "band",
+      "x": "——ここから先は、起きなかった夜の話",
+      "k": "DK-1-Z:DK-1-Z-1"
+    }, {
+      "id": "DK-1-Z-2",
+      "t": "band",
+      "x": "台所の床。4つめの扉のすき間から、白い煙が、もくもくと上がっている",
+      "k": "DK-1-Z:DK-1-Z-2"
+    }, {
+      "id": "DK-1-Z-3",
+      "t": "line",
+      "w": "kiki",
+      "x": "……また、4つめ、でつ。……前の時より、煙が、多いでつ",
+      "e": "troubled",
+      "k": "DK-1-Z:DK-1-Z-3"
+    }, {
+      "id": "DK-1-Z-4",
+      "t": "band",
+      "x": "ギィ……(板を持ち上げる。下の部屋のランプは、ぜんぶ消えている)",
+      "fx": ["se"],
+      "se": "tap",
+      "k": "DK-1-Z:DK-1-Z-4"
+    }, {
+      "id": "DK-1-Z-5",
+      "t": "band",
+      "x": "はしごの下。ガラスの筒の前に、白衣の影が、あおむけに倒れていた。片手だけが、ピースの形のまま固まっている",
+      "fx": ["fallen"],
+      "body": "issa",
+      "noBlood": true,
+      "k": "DK-1-Z:DK-1-Z-5"
+    }, {
+      "id": "DK-1-Z-6",
+      "t": "band",
+      "x": "そばの紙に、走り書き。『自分で試してみる。10万まで数えられたら、大成功！ 痛くない痛くない、たぶん！』",
+      "paper": {
+        "k": "memo"
+      },
+      "k": "DK-1-Z:DK-1-Z-6"
+    }, {
+      "id": "DK-1-Z-7",
+      "t": "line",
+      "w": "kiki",
+      "x": "……自分で、入ったんでつか……！",
+      "e": "surprise",
+      "k": "DK-1-Z:DK-1-Z-7"
+    }, {
+      "id": "DK-1-Z-8",
+      "t": "band",
+      "x": "筒のガラスに、内側から指で書いた数。『99998、99999』",
+      "k": "DK-1-Z:DK-1-Z-8"
+    }, {
+      "id": "DK-1-Z-9",
+      "t": "line",
+      "w": "kiki",
+      "x": "……あと1つ、でつ。あと1つで、大成功だったのに",
+      "e": "troubled",
+      "k": "DK-1-Z:DK-1-Z-9"
+    }, {
+      "id": "DK-1-Z-10",
+      "t": "band",
+      "x": "ききは、そっと、ノートに書き足した。『100000』",
+      "paper": {
+        "k": "note"
+      },
+      "k": "DK-1-Z:DK-1-Z-10"
+    }, {
+      "id": "DK-1-Z-11",
+      "t": "band",
+      "x": "ピコーン！(消えていたランプが、ぜんぶ緑に光る)",
+      "fx": ["se"],
+      "se": "tap",
+      "k": "DK-1-Z:DK-1-Z-11"
+    }, {
+      "id": "DK-1-Z-12",
+      "t": "band",
+      "x": "……光ったのは、ランプだけだった。白衣の影は、ピースのまま動かない。床に、ネジが1本、転がっていた",
+      "k": "DK-1-Z:DK-1-Z-12"
+    }, {
+      "id": "DK-1-Z-13",
+      "t": "line",
+      "w": "kiki",
+      "x": "……ネジは、数えないでおきまつ",
+      "e": "troubled",
+      "k": "DK-1-Z:DK-1-Z-13"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "END-O6",
+    "chapter": "END",
+    "title": "おまけ「あと1つ」",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "台所",
+    "next": "OUT-O6",
+    "rows": [{
+      "id": "O6-1",
+      "t": "band",
+      "x": "聖夜の名探偵 エンディング「あと1つ」",
+      "k": "END-O6:O6-1"
+    }, {
+      "id": "O6-2",
+      "t": "band",
+      "x": "——数えきれなかった最後の1つは、助手のノートが数えてあげた",
+      "k": "END-O6:O6-2"
+    }, {
+      "id": "O6-3",
+      "t": "band",
+      "x": "聖夜の名探偵 —— おまけ、おしまい",
+      "k": "END-O6:O6-3"
+    }],
+    "ending": {
+      "id": "END-O6",
+      "kind": "omake",
+      "label": "おまけ",
+      "name": "あと1つ"
+    }
+  }, {
+    "id": "OUT-O6",
+    "chapter": "END",
+    "title": "画面の前で(あと1つのあと)",
+    "cond": null,
+    "bgm": "close_to_your_heart_alt",
+    "bg": "ゲーム機をかこむ助手たち",
+    "next": null,
+    "rows": [{
+      "id": "OUT-O6-1",
+      "t": "band",
+      "x": "画面の前。みんな、笑っていいのか分からない顔をしている",
+      "k": "OUT-O6:OUT-O6-1"
+    }, {
+      "id": "OUT-O6-2",
+      "t": "line",
+      "w": "atsu",
+      "x": "……あの博士、自分で入ったんだ笑",
+      "e": "troubled",
+      "k": "OUT-O6:OUT-O6-2"
+    }, {
+      "id": "OUT-O6-3",
+      "t": "line",
+      "w": "myua",
+      "x": "ピースのまま倒れてるの、ずるい。笑っていいのか分かんないぢゃん笑",
+      "e": "troubled",
+      "k": "OUT-O6:OUT-O6-3"
+    }, {
+      "id": "OUT-O6-4",
+      "t": "line",
+      "w": "sorashido",
+      "x": "あのピースの影……やはり、どこかで会った気がします",
+      "e": "normal",
+      "k": "OUT-O6:OUT-O6-4"
+    }, {
+      "id": "OUT-O6-5",
+      "t": "line",
+      "w": "kiki",
+      "x": "……ノートに、10万って書いたので。博士の分は、数え終わりまちた",
+      "e": "normal",
+      "k": "OUT-O6:OUT-O6-5"
+    }, {
+      "id": "OUT-O6-6",
+      "t": "band",
+      "x": "画面の中で、緑のランプが1つだけ、ゆっくり点滅していた",
+      "k": "OUT-O6:OUT-O6-6"
+    }],
+    "outside": true
+  }, {
     "id": "DK-2-X",
     "chapter": "END",
     "title": "扉の外の声",
@@ -148967,6 +149285,19 @@ const XMAS_NOVEL_SCRIPT = {
       }, {
         "to": "DK-1-Y",
         "x": "4つめの扉を、ききが開けてみる"
+      }, {
+        "mark": 1,
+        "c": {
+          "any": [{
+            "all": [{
+              "k": "end_O5",
+              "op": "=",
+              "v": 1
+            }]
+          }]
+        },
+        "to": "DK-1-Z",
+        "x": "4つめの扉のすき間から、白い煙が、もくもくと上がっている"
       }],
       "k": "C1-JK1:ADK0"
     }],
@@ -295153,15 +295484,17 @@ function MonsterHeroGame() {
       key: p.key + 1
     } : p)
   } : null;
-  const startRhythmListen = (song, difficulty) => {
+  const startRhythmListen = (song, difficulty, opts = null) => {
     if (!song || !difficulty) return;
     if (rhythmSongLocked(song.songId, RHYTHM_SONG_OWNED.get())) return;
     if (!rhythmChartPlayable(song, difficulty.id)) return;
     if (rhythmSettings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
+    const mv = !!(opts && opts.mv) && typeof rhythmSongMv === 'function' && !!rhythmSongMv(song);
     setRhythmPlay({
       song,
       difficulty,
-      from: 'listen'
+      from: 'listen',
+      mv
     });
     setGameState('RHYTHM_PLAY');
   };
@@ -295172,6 +295505,7 @@ function MonsterHeroGame() {
   const rhythmListenProps = {
     phase: 'try',
     listen: true,
+    mv: !!(rhythmPlay && rhythmPlay.mv),
     onEnd: leaveRhythmListen,
     onFix: leaveRhythmListen,
     onLoop: leaveRhythmListen

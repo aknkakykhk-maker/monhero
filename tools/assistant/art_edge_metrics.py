@@ -9,6 +9,7 @@
   rim_lift  … 白い縁取り: 帯の明るさ(0〜255 の平均)の、原本からの浮き。原本の外の黒い線が肌色・白に塗られると上がる
   line_loss … 外の線の消え: 帯の中の暗い画素(明るさ 80 未満)の割合の、原本からの減り
   jaggy     … 縁のギザギザ: 体の輪郭の長さ(原本の画素に直した値)の、原本に対する比。髪先がちぎれる・段になると伸びる
+  parts_lost … 記号の消え: 原本の体から離れた塊(怒りマーク・びっくりの線・涙・小物)のうち、出来上がりの同じ場所に残っていない物の数。1つでもあれば落ちる
   blur      … ぼやけ: 縁の半透明(16〜239)の幅(原本の画素に直した値)の、原本に対する比。ぼかすと広がる
               (幅の増えが原本の 0.4 画素以下なら落とさない。原本の縁が2値の絵で、Lanczos のわずかな半透明を落とさないため)
 倍率は体の高さ(アルファ 24 より濃い所の縦の長さ)の比で決め、原本はその倍率へ Lanczos で広げた物を基準にする。出来上がりが原本の一部を切った物(立ち絵・顔)は比べない。
@@ -18,8 +19,8 @@ from PIL import Image
 
 # 落とす線(2026-11-28 に、原本・原本を Lanczos で2倍にした物・AI 拡大の中間・#8044 の配信の絵で決めた。
 #   原本の Lanczos 2倍・AI 拡大の中間はどれも余裕で通り、#8044 の配信の絵はソラシドの顔周りなどで落ちる)
-LIMITS = {'rim_lift': 10.0, 'line_loss': 0.06, 'jaggy': 1.10, 'blur': 1.20}
-LABEL = {'rim_lift': '白い縁取り', 'line_loss': '外の線の消え', 'jaggy': 'ギザギザ', 'blur': 'ぼやけ'}
+LIMITS = {'rim_lift': 10.0, 'line_loss': 0.06, 'jaggy': 1.10, 'blur': 1.20, 'parts_lost': 0.5}
+LABEL = {'rim_lift': '白い縁取り', 'line_loss': '外の線の消え', 'jaggy': 'ギザギザ', 'blur': 'ぼやけ', 'parts_lost': '記号の消え'}
 
 
 def load(path_or_arr):
@@ -40,6 +41,67 @@ def _dil(m, r):
 def body_height(a):
     ys = np.nonzero((a[..., 3] > 24).any(axis=1))[0]
     return float(ys.max() - ys.min() + 1) if len(ys) else 0.0
+
+
+def _comps(sm):
+    lab = np.zeros(sm.shape, np.int32)
+    out = []
+    for y0, x0 in zip(*np.nonzero(sm)):
+        if lab[y0, x0]:
+            continue
+        lab[y0, x0] = len(out) + 1
+        st, pts = [(y0, x0)], []
+        while st:
+            y, x = st.pop()
+            pts.append((y, x))
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < sm.shape[0] and 0 <= xx < sm.shape[1] and sm[yy, xx] and not lab[yy, xx]:
+                    lab[yy, xx] = len(out) + 1
+                    st.append((yy, xx))
+        out.append(np.array(pts))
+    return out
+
+
+def _quarter(a):
+    m = a[..., 3] >= 64
+    h, w = m.shape
+    m = np.pad(m, ((0, (-h) % 4), (0, (-w) % 4)))
+    return m.reshape(m.shape[0] // 4, 4, m.shape[1] // 4, 4).any(axis=(1, 3))
+
+
+def _box(a):
+    ys, xs = np.nonzero(a[..., 3] > 24)
+    return xs.min(), ys.min()
+
+
+def parts_lost(A, B, s):
+    """記号の消え: 原本の、体から離れた塊(怒りマーク・びっくりの線・涙・小物。原本で 12 画素四方の倍より大きい物)のうち、
+    出来上がりの同じ場所(体の箱の左上でそろえ、倍率 s で移す)に半分も残っていない物の数。
+    (2026-11-29: ごみ取りで怒りマーク・びっくりの線が消えた。数だけで比べると、体とつながっただけの涙を「消えた」と数えたので場所で見る)"""
+    comps = _comps(_quarter(A))
+    if len(comps) < 2:
+        return 0.0
+    big = max(len(P) for P in comps)
+    ax, ay = _box(A)
+    bx, by = _box(B)
+    mb = B[..., 3] >= 64
+    r = max(2, int(round(3 * s)))
+    p = np.pad(mb, r)
+    near = np.zeros_like(mb)
+    for dy in range(-r, r + 1, max(1, r // 2)):
+        for dx in range(-r, r + 1, max(1, r // 2)):
+            near |= p[r + dy:r + dy + mb.shape[0], r + dx:r + dx + mb.shape[1]]
+    lost = 0
+    for P in comps:
+        if len(P) == big or len(P) * 16 < 2 * 144:
+            continue
+        ys = ((P[:, 0] * 4 + 2 - ay) * s + by).astype(int)
+        xs = ((P[:, 1] * 4 + 2 - ax) * s + bx).astype(int)
+        ok = (ys >= 0) & (ys < mb.shape[0]) & (xs >= 0) & (xs < mb.shape[1])
+        cov = near[ys[ok], xs[ok]].mean() if ok.any() else 0.0
+        if cov < 0.5:
+            lost += 1
+    return float(lost)
 
 
 def measure(a, s=1.0):
@@ -72,6 +134,7 @@ def compare(src, out, s=None):
         s = body_height(B) / max(body_height(A), 1.0)
     # 基準は「原本を同じ倍率へ Lanczos で広げた物」(art_edge.compose の透けと同じ作り方)。原本の大きさのままと比べると、
     #   2値に近い縁を広げたときの補間そのものを「ぼやけ」と数えてしまう(きゅうこの冬服で ×1.48 になった)
+    A0 = A
     if abs(s - 1.0) > 0.05:
         im = Image.fromarray(A)
         A = np.array(im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS))
@@ -85,6 +148,7 @@ def compare(src, out, s=None):
         'jaggy': m1['per'] / max(m0['per'], 1e-6),
         'blur': m1['width'] / max(m0['width'], 1e-6),
         'blur_px': m1['width'] - m0['width'],
+        'parts_lost': parts_lost(A0, B, s),
     }, s
 
 
@@ -97,5 +161,5 @@ def failures(d):
 
 
 def fmt(d):
-    return ' '.join('%s %+.1f' % (LABEL[k], d[k]) if k == 'rim_lift' else
+    return ' '.join('%s %d' % (LABEL[k], d[k]) if k == 'parts_lost' else '%s %+.1f' % (LABEL[k], d[k]) if k == 'rim_lift' else
                     ('%s %+.3f' % (LABEL[k], d[k]) if k == 'line_loss' else '%s ×%.2f' % (LABEL[k], d[k])) for k in LIMITS)

@@ -304,6 +304,7 @@ const SHOTS_115DK = [
   { name: '88-m6', row: 'DK-5-1-1', side: 2, endings: ['END-G'], label: 'M6 ワトソンくんの電池が切れる' },
   { name: '90-o5-issa', row: 'DK-1-Y-6', side: 2, flags: { f_DET: 2 }, label: 'おまけ END-O5 白衣の影(イッサ博士)' },
   { name: '91-o5-bon', row: 'DK-1-Y-17', side: 2, flags: { f_DET: 2 }, label: 'おまけ END-O5 ボンッのあと' },
+  { name: '92-o6-dead', row: 'DK-1-Z-5', side: 2, flags: { f_DET: 2 }, endings: ['END-O5'], label: 'おまけ END-O6 倒れた白衣の影' },
   { name: '89-dk3', row: 'DK-8-X-12', side: 2, flags: { f_DET: 2 }, label: '強制バッド END-DK3 の手前' },
 ];
 const SHOTS_115PK = [
