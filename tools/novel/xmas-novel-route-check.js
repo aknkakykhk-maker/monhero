@@ -42,7 +42,7 @@ const play = (side, late, stopAt) => {
     else if (r.kind === 'person') pick = late && r.id === 'Q7a' ? '__undecided' : r.answer[0];
     else {
       const o = E.xmasNovelOptionsOf(r, c);
-      pick = r.id === 'A1' ? side : r.once ? (r.answer ? r.answer[0] : o[0].i) : (o.find((x) => !(x.to && E.xmasNovelEndingAhead(S, x.to))) || o[0]).i;
+      pick = r.id === 'A1' ? side : r.once ? (r.answer ? r.answer[0] : o[0].i) : (o.find((x) => !(x.to && E.xmasNovelEndingAhead(S, x.to)) && !(x.set || []).some((y) => /^f_late_/.test(y.k) && y.v === 1)) || o[0]).i; // 遅れて効く危ない選択(f_late_*=1・行き先を書かない)も避ける。避けないと第2章の A2b から END-X4 へ入り、Q2a 以降の分かれ目ができなかった
     }
     const a = E.xmasNovelAnswer(S, st.cur, r, pick, []);
     let cc = a.cur; a.replies.forEach((x) => { cc = E.xmasNovelApplyRow(cc, x); });
@@ -63,6 +63,7 @@ let total = 0;
   if (process.env.ROUTE_VERBOSE) console.log(`  ${label}: 機械で作らない先の問い ${extra.join(' ')}`);
   const got = Object.keys(seeded.at).sort();
   const same = want.filter((k) => JSON.stringify(route.at[k]) === JSON.stringify(seeded.at[k]));
+  if (process.env.ROUTE_VERBOSE) { const miss = want.filter((k) => !seeded.at[k]); const diff = want.filter((k) => seeded.at[k] && JSON.stringify(route.at[k]) !== JSON.stringify(seeded.at[k])); console.log(`  ${label}: 機械に無い ${miss.join(" ")} / 中身が違う ${diff.join(" ")} / 余計 ${got.filter((k) => !route.at[k]).join(" ")}`); }
   check(`① ${label}: 機械で作った分かれ道が、通しの状態と中身まで同じ`, same.length === want.length && got.length === want.length, `通し${want.length} 機械${got.length} 同じ${same.length}`);
   check(`② ${label}: 2回目は何もしない`, E.xmasNovelRouteSeed(S, save, seeded) === seeded && seeded.seeded === 1);
   total = Math.max(total, JSON.stringify(E.xmasNovelRouteNormalize(JSON.parse(JSON.stringify(route)), S)).length);
