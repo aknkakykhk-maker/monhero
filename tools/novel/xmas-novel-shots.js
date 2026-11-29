@@ -263,7 +263,7 @@ const SHOTS_115XB = [
   { name: 'xb04-x11', row: 'XB-11-1-8s', side: 2, label: 'END-X11 鏡の向こうの声(ソラシド派)' },
   { name: 'xb05-x12', row: 'XB-12-1-11a', side: 1, label: 'END-X12 部屋に閉じこめる(あつ派)' },
   { name: 'xb06-x13', row: 'XB-13-1-12', side: 1, label: 'END-X13 数を数え続ける' },
-  { name: 'xb07-x14', row: 'XB-14-1-6', side: 2, label: 'END-X14 黒い箱のカード' },
+  { name: 'xb07-x14', row: 'XB-14-1-6s', side: 2, label: 'END-X14 黒い箱のカード' },
   { name: 'xb08-x14-end', row: 'X14-1', side: 2, label: 'END-X14 エンドの札' },
 ];
 // r1126-115 視点の編 えるびんの編
