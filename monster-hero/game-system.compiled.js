@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 0bbdb65845db38f8
+// source-sha256: fd0d41a13d8fe520
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -155703,7 +155703,7 @@ const XmasNovelScreen = ({
   const [curtain, setCurtain] = useState(null);
   const [transit, setTransit] = useState(null);
   const replayRef = useRef(false);
-  const endsReadRef = useRef(false);
+  const endsReadRef = useRef(null);
   const lastSceneRef = useRef(null);
   const [cards, setCards] = useState([]);
   const card = cards[0] || null;
@@ -155911,6 +155911,20 @@ const XmasNovelScreen = ({
     storeTimer.current = setTimeout(() => {
       void xmasNovelStore(saveRef.current, S);
     }, 400);
+  };
+  const replayEnding = (id, fromRead) => {
+    if (storeTimer.current) {
+      clearTimeout(storeTimer.current);
+      storeTimer.current = null;
+      void xmasNovelStore(saveRef.current, S);
+    }
+    const keep = fromRead && saveRef.current && saveRef.current.cur ? saveRef.current : null;
+    start({
+      ...xmasNovelFreshCur(S),
+      scene: id,
+      idx: 0
+    }, true);
+    endsReadRef.current = keep;
   };
   const close = () => {
     if (storeTimer.current) {
@@ -156246,7 +156260,7 @@ const XmasNovelScreen = ({
   };
   const start = (cur, replay = false) => {
     replayRef.current = replay;
-    if (!replay) endsReadRef.current = false;
+    if (!replay) endsReadRef.current = null;
     setCurtain(null);
     setTransit(null);
     lastBgm.current = null;
@@ -156718,11 +156732,7 @@ const XmasNovelScreen = ({
       save: save,
       route: route,
       onBack: () => setMode('title'),
-      onReplay: id => start({
-        ...xmasNovelFreshCur(S),
-        scene: id,
-        idx: 0
-      }, true),
+      onReplay: id => replayEnding(id, false),
       onJump: redoFrom
     }), mode === 'chapters' && React.createElement("div", {
       className: "my-auto w-full max-w-md",
@@ -157153,14 +157163,17 @@ const XmasNovelScreen = ({
         setCard(null);
         start(saveRef.current.cur);
       }
-    }, card.ending && card.ending.kind === 'forced' ? '選択の直前からやり直す' : '選び直す'), card.replay ? React.createElement(React.Fragment, null, endsReadRef.current && saveRef.current && saveRef.current.cur && React.createElement("button", {
+    }, card.ending && card.ending.kind === 'forced' ? '選択の直前からやり直す' : '選び直す'), card.replay ? React.createElement(React.Fragment, null, endsReadRef.current && endsReadRef.current.cur && React.createElement("button", {
       type: "button",
       className: "mh-nv-btn wide mh-nv-serif",
       "data-xmas-novel-replay-back": true,
       onClick: () => {
-        const c = saveRef.current.cur;
+        const sv = endsReadRef.current;
+        replayRef.current = false;
+        saveRef.current = sv;
+        setSave(sv);
         setCard(null);
-        start(c);
+        start(sv.cur);
       }
     }, "読んでいた所へ戻る"), React.createElement("button", {
       type: "button",
@@ -157200,14 +157213,7 @@ const XmasNovelScreen = ({
     route: route,
     inRead: true,
     onBack: () => setSheet(null),
-    onReplay: id => {
-      start({
-        ...xmasNovelFreshCur(S),
-        scene: id,
-        idx: 0
-      }, true);
-      endsReadRef.current = true;
-    },
+    onReplay: id => replayEnding(id, true),
     onJump: redoFrom
   }), volSheet, sheet && sheet !== 'map' && sheet !== 'endings' && React.createElement("div", {
     className: "mh-nv-sheet",
