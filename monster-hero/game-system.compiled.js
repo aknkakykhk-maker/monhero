@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fcf63dd3957f1a23
+// source-sha256: 0a6ae964bcc11b05
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -139087,6 +139087,180 @@ const XMAS_NOVEL_SCRIPT = {
     }],
     "outside": true
   }, {
+    "id": "DK-1-Z",
+    "chapter": "END",
+    "title": "煙の下の部屋",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "台所",
+    "next": "END-O6",
+    "rows": [{
+      "id": "DK-1-Z-1",
+      "t": "band",
+      "x": "——ここから先は、起きなかった夜の話",
+      "k": "DK-1-Z:DK-1-Z-1"
+    }, {
+      "id": "DK-1-Z-2",
+      "t": "band",
+      "x": "台所の床。4つめの扉のすき間から、白い煙が、もくもくと上がっている",
+      "k": "DK-1-Z:DK-1-Z-2"
+    }, {
+      "id": "DK-1-Z-3",
+      "t": "line",
+      "w": "kiki",
+      "x": "……また、4つめ、でつ。……前の時より、煙が、多いでつ",
+      "e": "troubled",
+      "k": "DK-1-Z:DK-1-Z-3"
+    }, {
+      "id": "DK-1-Z-4",
+      "t": "band",
+      "x": "ギィ……(板を持ち上げる。下の部屋のランプは、ぜんぶ消えている)",
+      "fx": ["se"],
+      "se": "tap",
+      "k": "DK-1-Z:DK-1-Z-4"
+    }, {
+      "id": "DK-1-Z-5",
+      "t": "band",
+      "x": "はしごの下。ガラスの筒の前に、白衣の影が、あおむけに倒れていた。片手だけが、ピースの形のまま固まっている",
+      "fx": ["fallen"],
+      "body": "issa",
+      "noBlood": true,
+      "k": "DK-1-Z:DK-1-Z-5"
+    }, {
+      "id": "DK-1-Z-6",
+      "t": "band",
+      "x": "そばの紙に、走り書き。『自分で試してみる。10万まで数えられたら、大成功！ 痛くない痛くない、たぶん！』",
+      "paper": {
+        "k": "memo"
+      },
+      "k": "DK-1-Z:DK-1-Z-6"
+    }, {
+      "id": "DK-1-Z-7",
+      "t": "line",
+      "w": "kiki",
+      "x": "……自分で、入ったんでつか……！",
+      "e": "surprise",
+      "k": "DK-1-Z:DK-1-Z-7"
+    }, {
+      "id": "DK-1-Z-8",
+      "t": "band",
+      "x": "筒のガラスに、内側から指で書いた数。『99998、99999』",
+      "k": "DK-1-Z:DK-1-Z-8"
+    }, {
+      "id": "DK-1-Z-9",
+      "t": "line",
+      "w": "kiki",
+      "x": "……あと1つ、でつ。あと1つで、大成功だったのに",
+      "e": "troubled",
+      "k": "DK-1-Z:DK-1-Z-9"
+    }, {
+      "id": "DK-1-Z-10",
+      "t": "band",
+      "x": "ききは、そっと、ノートに書き足した。『100000』",
+      "paper": {
+        "k": "note"
+      },
+      "k": "DK-1-Z:DK-1-Z-10"
+    }, {
+      "id": "DK-1-Z-11",
+      "t": "band",
+      "x": "ピコーン！(消えていたランプが、ぜんぶ緑に光る)",
+      "fx": ["se"],
+      "se": "tap",
+      "k": "DK-1-Z:DK-1-Z-11"
+    }, {
+      "id": "DK-1-Z-12",
+      "t": "band",
+      "x": "……光ったのは、ランプだけだった。白衣の影は、ピースのまま動かない。床に、ネジが1本、転がっていた",
+      "k": "DK-1-Z:DK-1-Z-12"
+    }, {
+      "id": "DK-1-Z-13",
+      "t": "line",
+      "w": "kiki",
+      "x": "……ネジは、数えないでおきまつ",
+      "e": "troubled",
+      "k": "DK-1-Z:DK-1-Z-13"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "END-O6",
+    "chapter": "END",
+    "title": "おまけ「あと1つ」",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "台所",
+    "next": "OUT-O6",
+    "rows": [{
+      "id": "O6-1",
+      "t": "band",
+      "x": "聖夜の名探偵 エンディング「あと1つ」",
+      "k": "END-O6:O6-1"
+    }, {
+      "id": "O6-2",
+      "t": "band",
+      "x": "——数えきれなかった最後の1つは、助手のノートが数えてあげた",
+      "k": "END-O6:O6-2"
+    }, {
+      "id": "O6-3",
+      "t": "band",
+      "x": "聖夜の名探偵 —— おまけ、おしまい",
+      "k": "END-O6:O6-3"
+    }],
+    "ending": {
+      "id": "END-O6",
+      "kind": "omake",
+      "label": "おまけ",
+      "name": "あと1つ"
+    }
+  }, {
+    "id": "OUT-O6",
+    "chapter": "END",
+    "title": "画面の前で(あと1つのあと)",
+    "cond": null,
+    "bgm": "close_to_your_heart_alt",
+    "bg": "ゲーム機をかこむ助手たち",
+    "next": null,
+    "rows": [{
+      "id": "OUT-O6-1",
+      "t": "band",
+      "x": "画面の前。みんな、笑っていいのか分からない顔をしている",
+      "k": "OUT-O6:OUT-O6-1"
+    }, {
+      "id": "OUT-O6-2",
+      "t": "line",
+      "w": "atsu",
+      "x": "……あの博士、自分で入ったんだ笑",
+      "e": "troubled",
+      "k": "OUT-O6:OUT-O6-2"
+    }, {
+      "id": "OUT-O6-3",
+      "t": "line",
+      "w": "myua",
+      "x": "ピースのまま倒れてるの、ずるい。笑っていいのか分かんないぢゃん笑",
+      "e": "troubled",
+      "k": "OUT-O6:OUT-O6-3"
+    }, {
+      "id": "OUT-O6-4",
+      "t": "line",
+      "w": "sorashido",
+      "x": "あのピースの影……やはり、どこかで会った気がします",
+      "e": "normal",
+      "k": "OUT-O6:OUT-O6-4"
+    }, {
+      "id": "OUT-O6-5",
+      "t": "line",
+      "w": "kiki",
+      "x": "……ノートに、10万って書いたので。博士の分は、数え終わりまちた",
+      "e": "normal",
+      "k": "OUT-O6:OUT-O6-5"
+    }, {
+      "id": "OUT-O6-6",
+      "t": "band",
+      "x": "画面の中で、緑のランプが1つだけ、ゆっくり点滅していた",
+      "k": "OUT-O6:OUT-O6-6"
+    }],
+    "outside": true
+  }, {
     "id": "DK-2-X",
     "chapter": "END",
     "title": "扉の外の声",
@@ -148967,6 +149141,19 @@ const XMAS_NOVEL_SCRIPT = {
       }, {
         "to": "DK-1-Y",
         "x": "4つめの扉を、ききが開けてみる"
+      }, {
+        "mark": 1,
+        "c": {
+          "any": [{
+            "all": [{
+              "k": "end_O5",
+              "op": "=",
+              "v": 1
+            }]
+          }]
+        },
+        "to": "DK-1-Z",
+        "x": "4つめの扉のすき間から、白い煙が、もくもくと上がっている"
       }],
       "k": "C1-JK1:ADK0"
     }],

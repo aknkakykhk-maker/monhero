@@ -131,6 +131,8 @@ const ROUTES = [
   { name: 'A1 でききを手伝い、ソラシドのチームで主役の探偵きき、真相へ', want: 'END-DK1', from: 'A1', picks: { A1: 'go:C1-JK1', Q7a: 'kyuko' }, only: 'sorashido', short: true, side1: 2 },
   // r1126-115 追記19・20 助手が謎を解く道 ききの道(f_DET=2)。失敗のエンド・途中で主役が変わる分かれ道(M1・M2・M5・M6)
   { name: 'おまけ ききが4つめの扉を開ける(イッサ博士の影)', want: 'END-O5', from: 'ADK0', picks: { A1: 'go:C1-JK1', ADK0: 'go:DK-1-Y' }, only: 'sorashido', short: true },
+  { name: 'おまけ 4つめの扉の下で、博士が倒れている(END-O5 のあと)', want: 'END-O6', from: 'ADK0', picks: { A1: 'go:C1-JK1', ADK0: 'go:DK-1-Z' }, only: 'sorashido', seen: ['END-O5'], short: true },
+  { name: 'END-O5 を見る前は ADK0 に③が出ない', want: 'END-O5', from: 'ADK0', picks: { A1: 'go:C1-JK1', ADK0: 'go:DK-1-Y' }, only: 'sorashido', noOpt: { ADK0: 'DK-1-Z' }, short: true },
   { name: 'ききの道 合わない数を書きまちがいにする(名指し)', want: 'END-DK2', from: 'ADK1', picks: { A1: 'go:C1-JK1', ADK1: 'go:DK-7-X' }, only: 'sorashido', short: true },
   { name: 'ききの道 1人で柱時計を数え直す(強制バッド)', want: 'END-DK3', from: 'ADK2', picks: { A1: 'go:C1-JK1', Q7a: 'kyuko', ADK2: 'go:DK-8-X' }, only: 'sorashido', short: true },
   { name: 'M1 停電の暗闇で、ききの声のほうへ', want: 'END-DK1', from: 'A2', picks: { A2: 'go:DK-2-1', ADX10: 'opt:0', Q7a: 'kyuko' }, seen: ['END-G'] },
