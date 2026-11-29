@@ -44,9 +44,6 @@ const BGM_MARKS = {
 };
 // 帯の頭の印 → 演出
 const FX_TAGS = { 赤いにじみ: 'bleed', 倒れた影: 'fallen', 赤く光る: 'red', 幕が下りる: 'curtainDown', 幕がおりる: 'curtainDown', 幕が上がる: 'curtainUp', 幕があがる: 'curtainUp', 暗転: 'dark', 白転: 'white', 明転: 'light', ゆれ: 'shake', 揺れ: 'shake', 赤: 'red', 赤い一瞬: 'red', 題字: 'title', 章: 'chapter', 効果音: 'se', 悲鳴: 'se', 帯: 'band', 雪: 'snow', 手紙: 'letter' };
-// 死ぬ人の視点の演出(r1130・docs/progress/event-xmas-2026/death-scenes/PLAN.md 4)。呼び方は仮: 開発部の部品の一覧が main に入ったら名前と種類を合わせる。
-//   部品が無い間も壊れないよう、今ある演出(ゆれ・赤い一瞬・暗転)を一緒に付ける。pov- の種類は画面がまだ知らないので無視される
-const POV_FX = { 衝撃: ['shake', 'red', 'pov-impact'], 視界狭まる: ['pov-narrow'], 鼓動: ['pov-pulse'], 遠のく: ['pov-fade'], 最後の思い: ['pov-last'] };
 // 音の印(〔音:鐘〕など・r1126-066)→ 画面の xmasNovelSe の種類
 const SOUND_MARKS = { 鐘: 'bell', 時計: 'tick', 柱時計: 'tick', 手紙: 'letter' };
 // 素材庫の音(r1126-115 追記7③・docs/progress/SE_LIBRARY.md)。L. = その場で合成(79-xmas-novel-se.jsx の MH_SE_SYNTH)/ F. = ファイル(monster-hero/audio/se-xmas-<名前>.mp3)
@@ -468,7 +465,7 @@ const parseRow = (cells, where) => {
     }
     // (演出:赤いにじみ)(演出:赤く光る)(演出:倒れた影)… 死ぬ場面の演出(社長 2026-11-26「文章ははっきり、絵は演出で」)。文のどこにあってもよい
     s = s.replace(/[(（]演出\s*[:：]\s*([^)）]+)[)）]/g, (_, w) => {
-      w.split(/[・、,\s]+/).forEach((x) => { const pv = POV_FX[x]; if (pv) { fx.push(...pv); return; } const k = /にじみ|血/.test(x) ? 'bleed' : /倒れた影|倒れ/.test(x) ? 'fallen' : /赤/.test(x) ? 'red' : /暗転/.test(x) ? 'dark' : /白/.test(x) ? 'white' : /ゆれ|揺れ/.test(x) ? 'shake' : ''; if (k) fx.push(k); else if (x) note(where, `知らない演出「${x}」`); });
+      w.split(/[・、,\s]+/).forEach((x) => { const k = /にじみ|血/.test(x) ? 'bleed' : /倒れた影|倒れ/.test(x) ? 'fallen' : /赤/.test(x) ? 'red' : /暗転/.test(x) ? 'dark' : /白/.test(x) ? 'white' : /ゆれ|揺れ/.test(x) ? 'shake' : ''; if (k) fx.push(k); else if (x) note(where, `知らない演出「${x}」`); });
       return '';
     }).trim();
     // 文の中の(…幕が下りる)(…幕が上がる)も演出(「(効果音)パチパチ……(幕が下りる)」「カーン(開演の鐘。幕が上がる)」)
