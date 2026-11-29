@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4890b9fceee76ada
+// generated-sha256: a19e6fb125fbda17
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44125,7 +44125,7 @@ const growthFxAssistantFace = (assistantId, expression = 'happy') => {
   if (!who || !who.imageDir || !who.imagePrefix) return null;
   // 着ている服の立ち絵(2026-11-23 r1119-153 窓口: 前はふだんの服の立ち絵を出していた)。服の立ち絵が無ければふだんの服
   const outfit = typeof assistantWornOutfitName === 'function' ? assistantWornOutfitName(who) : '';
-  return (typeof assistantStandArt === 'function' && ((outfit && assistantStandArt(who, expression, outfit)) || assistantStandArt(who, expression))) || `${who.imageDir}/${who.imagePrefix}_${expression}.PNG`;
+  return (typeof assistantStandArt === 'function' && ((outfit && assistantStandArt(who, expression, outfit)) || assistantStandArt(who, expression))) || (typeof assistantArtFile === 'function' ? assistantArtFile(`${who.imageDir}/${who.imagePrefix}_${expression}.PNG`) : `${who.imageDir}/${who.imagePrefix}_${expression}.PNG`); // 胸像は WebP(r1126-119 追記1)
 };
 const growthFxAssistantName = (assistantId) => {
   const who = growthFxAssistantOf(assistantId);
@@ -84230,7 +84230,7 @@ function assistantLifeSleepMeasured(pid, src) {
   const who = typeof assistantById === 'function' ? assistantById(pid) : null;
   if (!who || !who.imagePrefix || !who.imageDir) return null;
   const s0 = String(src || '').replace(/[?#].*$/, ''), base = `${who.imageDir}/`, i = s0.indexOf(base);
-  const rel = i >= 0 ? s0.slice(i + base.length) : '';
+  const rel = i >= 0 ? s0.slice(i + base.length).replace(/\.webp$/, '.PNG') : ''; // 胸像は WebP(r1126-119 追記1)。表の名前(.PNG)で比べる
   return rel === `${who.imagePrefix}_normal.PNG` ? 'full' : rel === `face/${who.imagePrefix}_normal.PNG` ? 'face' : null;
 }
 // その絵(ふつうの顔 normal)に社長の寝顔の絵があれば、その絵のパス。無ければ null
@@ -84296,7 +84296,7 @@ function AssistantLifeSleepEyes({ pid, src, w, h, style }) {
   const gl = assistantLifeSleepGlassesDef(pid, src);
   if (gl) return <AssistantLifeSleepGlassesOff g={gl} pid={pid} isFace={/\/face\//.test(String(src || ''))} w={w} h={h} style={style}/>;
   // すでに社長の寝顔の絵を出している(全身を差し替えた)ときは何も重ねない
-  if (/_sleep\.PNG/i.test(String(src || ''))) return null;
+  if (/_sleep\.(?:PNG|webp)/i.test(String(src || ''))) return null;
   {
     const art = assistantLifeSleepArt(pid, src);
     if (art) {
@@ -125124,17 +125124,18 @@ const cardArtBoxOf = (v) => (Array.isArray(v) && v.length === 6 ? { nw: v[0], nh
 const cardArtKnownBox = (who, expression, src) => {
   if (!who || !who.imagePrefix || !who.imageDir || typeof assistantExpressionName !== 'function') return null;
   const ex = assistantExpressionName(who, expression);
-  return src === `${who.imageDir}/${who.imagePrefix}_${ex}.PNG` ? cardArtBoxOf(CARD_ART_KNOWN_BOX[`${who.imagePrefix}_${ex}`]) : null;
+  const file = `${who.imageDir}/${who.imagePrefix}_${ex}.PNG`; // 胸像は WebP(r1126-119 追記1)。どちらの名前でも同じ絵
+  return (src === file || (typeof assistantArtFile === 'function' && src === assistantArtFile(file))) ? cardArtBoxOf(CARD_ART_KNOWN_BOX[`${who.imagePrefix}_${ex}`]) : null;
 };
 // 絵の場所から、どの助手のどの表情の標準の絵かを見つけて、測ってある輪郭を返す(呼ぶ側で指定しなくてよい)
 const cardArtKnownBoxBySrc = (src) => {
   if (typeof src !== 'string' || typeof ASSISTANTS === 'undefined' || !Array.isArray(ASSISTANTS)) return null;
   for (const who of ASSISTANTS) {
     const head = who && who.imageDir && who.imagePrefix ? `${who.imageDir}/${who.imagePrefix}_` : '';
-    if (head && src.startsWith(head) && src.endsWith('.PNG')) return cardArtKnownBox(who, src.slice(head.length, -4), src);
+    if (head && src.startsWith(head) && /\.(?:PNG|webp)$/.test(src)) return cardArtKnownBox(who, src.slice(head.length).replace(/\.(?:PNG|webp)$/, ''), src);
   }
   // 全身画から切り出した立ち絵(ふだんの服・助手の絵の stand-normal/<接頭辞>_<表情>.png)。表のキーは 'stand-normal/<接頭辞>_<表情>'
-  const sm = /(?:^|\/)(stand-normal\/[a-z]+_[a-z]+)\.png(?:\?.*)?$/.exec(src);
+  const sm = /(?:^|\/)(stand-normal\/[a-z]+_[a-z]+)\.(?:png|webp)(?:\?.*)?$/.exec(src);
   return sm ? cardArtBoxOf(CARD_ART_KNOWN_BOX[sm[1]]) : null;
 };
 // 測ってある輪郭が、読み込んだ絵の大きさと合うか(絵が差し替わっていたら使わない)
@@ -125148,7 +125149,7 @@ const cardArtKnownBoxFor = (src, known) => new Promise((resolve) => {
 // 絵の場所から、その助手の顔の点(頭のてっぺん・目・顎・顔の大きさ)を引く。助手の絵でなければ null。着替えの絵は着替えの行(56-assistant-life-house.jsx の表)
 const cardArtFaceBySrc = (src) => {
   if (typeof src !== 'string' || typeof ASSISTANTS === 'undefined' || !Array.isArray(ASSISTANTS) || typeof assistantLifeStandFace !== 'function') return null;
-  const m = /\/([a-z]+)_[a-z]+\.png$/i.exec(src.split('?')[0]);
+  const m = /\/([a-z]+)_[a-z]+\.(?:png|webp)$/i.exec(src.split('?')[0]);
   const who = m ? ASSISTANTS.find((x) => x && x.imagePrefix === m[1]) : null;
   if (!who || /\/(face|temp)\//.test(src)) return null;
   try { return assistantLifeStandFace(who.id, src); } catch (_) { return null; }
@@ -163596,7 +163597,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <div key={e} className="flex flex-col items-center gap-1"><AssistantFace who={a} size={64} accent={a.accent} expression={e}/><span className="text-[8px] text-slate-400 font-black">{e}</span></div>
                 ))}</div>
                 <div className="mt-2 grid grid-cols-4 gap-2">{exprs.map(e=>(
-                  <img key={e} src={`${a.imageDir}/${a.imagePrefix}_${e}.PNG`} alt={`${a.name} ${e}`} loading="lazy" className="w-full rounded-lg bg-slate-900"/>
+                  <img key={e} src={typeof assistantArtFile==='function'?assistantArtFile(`${a.imageDir}/${a.imagePrefix}_${e}.PNG`):`${a.imageDir}/${a.imagePrefix}_${e}.PNG`} alt={`${a.name} ${e}`} loading="lazy" className="w-full rounded-lg bg-slate-900"/>
                 ))}</div>
               </div>
             ))}

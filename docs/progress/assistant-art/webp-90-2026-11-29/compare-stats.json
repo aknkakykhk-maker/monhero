@@ -1,0 +1,266 @@
+[
+ {
+  "file": "monster-hero/images/assistant/fullbody/mua__happy.png",
+  "psnr_db": 43.6,
+  "alpha_max_diff": 0,
+  "png_kb": 2316,
+  "webp_kb": 323,
+  "size": [
+   1054,
+   2207
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/mua_halloween__normal.png",
+  "psnr_db": 42.3,
+  "alpha_max_diff": 0,
+  "png_kb": 2716,
+  "webp_kb": 367,
+  "size": [
+   1092,
+   2210
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/kiki__normal.png",
+  "psnr_db": 43.0,
+  "alpha_max_diff": 0,
+  "png_kb": 1976,
+  "webp_kb": 371,
+  "size": [
+   768,
+   2880
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/atsu__normal.png",
+  "psnr_db": 38.2,
+  "alpha_max_diff": 0,
+  "png_kb": 244,
+  "webp_kb": 44,
+  "size": [
+   301,
+   773
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/kyuko__happy.png",
+  "psnr_db": 44.0,
+  "alpha_max_diff": 0,
+  "png_kb": 1331,
+  "webp_kb": 198,
+  "size": [
+   762,
+   2621
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/sorashido__normal.png",
+  "psnr_db": 45.2,
+  "alpha_max_diff": 0,
+  "png_kb": 1860,
+  "webp_kb": 275,
+  "size": [
+   960,
+   2560
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/erubin__normal.png",
+  "psnr_db": 45.5,
+  "alpha_max_diff": 0,
+  "png_kb": 1828,
+  "webp_kb": 232,
+  "size": [
+   1120,
+   2240
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/sorashido_hosei__wink.png",
+  "psnr_db": 41.9,
+  "alpha_max_diff": 0,
+  "png_kb": 2520,
+  "webp_kb": 336,
+  "size": [
+   992,
+   2412
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/mua_card-master__normal.png",
+  "psnr_db": 42.7,
+  "alpha_max_diff": 0,
+  "png_kb": 2184,
+  "webp_kb": 319,
+  "size": [
+   1285,
+   1824
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/kiki_twintail__happy.png",
+  "psnr_db": 42.6,
+  "alpha_max_diff": 0,
+  "png_kb": 1123,
+  "webp_kb": 134,
+  "size": [
+   960,
+   2240
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/erubin_sekiyuou__happy.png",
+  "psnr_db": 41.6,
+  "alpha_max_diff": 0,
+  "png_kb": 2470,
+  "webp_kb": 312,
+  "size": [
+   1073,
+   1869
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/momosuke_halloween__angry.png",
+  "psnr_db": 41.2,
+  "alpha_max_diff": 0,
+  "png_kb": 2258,
+  "webp_kb": 330,
+  "size": [
+   992,
+   2000
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/myua_normal.PNG",
+  "psnr_db": 43.6,
+  "alpha_max_diff": 0,
+  "png_kb": 693,
+  "webp_kb": 118,
+  "size": [
+   1200,
+   800
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/kiki_happy.PNG",
+  "psnr_db": 39.8,
+  "alpha_max_diff": 0,
+  "png_kb": 136,
+  "webp_kb": 92,
+  "size": [
+   1200,
+   800
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/dra_normal.PNG",
+  "psnr_db": 42.5,
+  "alpha_max_diff": 0,
+  "png_kb": 27,
+  "webp_kb": 18,
+  "size": [
+   384,
+   384
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/sorashido_wink.PNG",
+  "psnr_db": 37.8,
+  "alpha_max_diff": 0,
+  "png_kb": 44,
+  "webp_kb": 44,
+  "size": [
+   384,
+   512
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/erubin_normal.PNG",
+  "psnr_db": 41.2,
+  "alpha_max_diff": 0,
+  "png_kb": 95,
+  "webp_kb": 28,
+  "size": [
+   384,
+   512
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/twintail/kiki_normal.PNG",
+  "psnr_db": 36.9,
+  "alpha_max_diff": 0,
+  "png_kb": 1677,
+  "webp_kb": 296,
+  "size": [
+   796,
+   3030
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/halloween/myua_normal.PNG",
+  "psnr_db": 40.2,
+  "alpha_max_diff": 0,
+  "png_kb": 1293,
+  "webp_kb": 225,
+  "size": [
+   768,
+   1024
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/winter/kyuko_normal.PNG",
+  "psnr_db": 42.3,
+  "alpha_max_diff": 0,
+  "png_kb": 678,
+  "webp_kb": 121,
+  "size": [
+   392,
+   1440
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/stand-normal/atsu_happy.png",
+  "psnr_db": 38.8,
+  "alpha_max_diff": 0,
+  "png_kb": 85,
+  "webp_kb": 20,
+  "size": [
+   286,
+   280
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/stand-normal/kiki_normal.png",
+  "psnr_db": 41.8,
+  "alpha_max_diff": 0,
+  "png_kb": 636,
+  "webp_kb": 136,
+  "size": [
+   877,
+   1000
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/stand-hosei/sorashido_normal.png",
+  "psnr_db": 42.4,
+  "alpha_max_diff": 0,
+  "png_kb": 687,
+  "webp_kb": 116,
+  "size": [
+   1000,
+   739
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/stand-sekiyuou/erubin_normal.png",
+  "psnr_db": 42.6,
+  "alpha_max_diff": 0,
+  "png_kb": 528,
+  "webp_kb": 76,
+  "size": [
+   845,
+   618
+  ]
+ }
+]

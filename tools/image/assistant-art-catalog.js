@@ -137,11 +137,22 @@ const refreshLedger = (files, old) => {
   // 置き場だけ変わった絵(git mv)は、中身の印が同じ前の控え(もう無い道筋の物)から「最後に変えたコミット」を引き継ぐ
   const movedFrom = {};
   for (const [f, v] of Object.entries(old.files || {})) if (!exists(f) && v.split(' ')[1] !== PENDING) movedFrom[v.split(' ')[0]] = v;
+  // 形式だけ替えた絵(同じ名前の PNG を WebP 画質90 にした・2026-11-29 r1126-119 追記1 tools/assistant/art-webp-convert.py)は、
+  //   絵の世代は同じなので、消えた PNG の「最後に変えたコミット」を引き継ぐ(中身の印は WebP の物)。引き継がないと、正本が新しくなったと見えて派生が「古い」と出る
+  const formatOnly = (f) => {
+    if (!/\.webp$/.test(f)) return null;
+    for (const ext of ['.png', '.PNG']) {
+      const p = f.replace(/\.webp$/, ext), v = old.files && old.files[p];
+      if (v && !exists(p) && v.split(' ')[1] !== PENDING) return v.split(' ')[1];
+    }
+    return null;
+  };
   for (const f of files) {
     shas[f] = sha(f);
     const prev = old.files && old.files[f];
     if (prev && prev.split(' ')[0] === shas[f] && prev.split(' ')[1] !== PENDING) ledger.files[f] = prev;
     else if (!prev && movedFrom[shas[f]]) ledger.files[f] = movedFrom[shas[f]];
+    else if (!prev && formatOnly(f)) ledger.files[f] = shas[f] + ' ' + formatOnly(f);
     else need.push(f);
   }
   const got = gitLastChange(need);

@@ -23,3 +23,9 @@
 - 原本に白い縁取り・もやが付いているときは `tools/assistant/art-source-clean.py` で写し(`cleaned-2026-11-29/*__cleaned.png`)を作り、`life-fullbody-art.py` の `CLEANED` に書く(原本は書き換えない・r1126-095 追記3)
 - 全身画を作り直して立ち絵・顔アイコンの寄りを前と同じにしたいときは `tools/assistant/art-recut-same-frame.py <名前> <前の rev> --write`(全身画は `same_canvas` で前と同じ位置にそろえておく)
 - 縁の検査は「記号の消え」(怒りマーク・びっくりの線・涙が残っているか)も見る。ごみ取りで記号を消さない
+
+## 形式(2026-11-29 r1126-119 追記1・社長の選択「A 画質90の WebP」)
+
+- 顔アイコンを除く助手の絵(全身・胸像の置き場・立ち絵)は **WebP 画質90**(透け方は可逆 `alpha_quality=100`)。顔アイコンは PNG のまま
+- 道具は `tools/assistant/art_webp.py` の `save()` で書く(決まりはゲームの `assistantArtFile` と同じ)。データには今までの名前(`.PNG`/`.png`)を書けば、配信の名前はゲームが読み替える
+- PNG で入ってしまった絵は `python3 tools/assistant/art-webp-convert.py --write`(縮小・ぼかし・縁の掃除なし)。比べ絵は `tools/assistant/art-webp-compare.py`

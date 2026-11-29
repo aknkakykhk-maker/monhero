@@ -29,7 +29,11 @@ const saveSpec = read('docs/spec/SAVE_DATA.md');
 
 let failed = 0;
 // 重い絵は WebP の服あり(2026-11-28 r1126-095)。ゲームと同じ決まり(data/assistants.js の ASSISTANT_WEBP_ART_RE)で配信の道筋へ直してから確かめる
-const servedArt = (rel) => { const m = /const ASSISTANT_WEBP_ART_RE = (\/.+\/);\n/.exec(fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8')); return m ? rel.replace(eval(m[1]), '$1.webp') : rel; };
+// 配信の道筋(WebP にした絵は .webp・r1126-095 / r1126-119 追記1)。ゲームと同じ assistantArtFile をそのまま動かす
+const servedArt = (() => {
+  const lines = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8').split('\n').filter(l => /^const (ASSISTANT_WEBP_ART_RE|assistantArtFile) /.test(l));
+  return new Function(`${lines.join('\n')}\nreturn assistantArtFile;`)();
+})();
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 
 // 着替えの定義(画像の定数に頼らない範囲)を取り出して動かす
@@ -90,7 +94,7 @@ for (const [id, prefix] of [['mua', 'myua'], ['kiki', 'kiki'], ['momosuke', 'mom
   if (!dir) { missingArt.push(`${id}: imageDir`); continue; }
   if (!fs.existsSync(path.join(ROOT, 'monster-hero', costume.icon))) missingArt.push(costume.icon);
   for (const e of EXPRESSIONS) for (const sub of ['', 'face/']) {
-    const rel = `${dir}/${sub}${prefix}_${e}.PNG`;
+    const rel = servedArt(`${dir}/${sub}${prefix}_${e}.PNG`);
     if (!fs.existsSync(path.join(ROOT, 'monster-hero', rel))) missingArt.push(rel);
   }
 }

@@ -1,0 +1,134 @@
+[
+ {
+  "file": "monster-hero/images/assistant/fullbody/momosuke__normal.png",
+  "psnr_db": 36.4,
+  "alpha_max_diff": 0,
+  "png_kb": 484,
+  "webp_kb": 100,
+  "size": [
+   422,
+   891
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/momosuke__angry.png",
+  "psnr_db": 36.6,
+  "alpha_max_diff": 0,
+  "png_kb": 542,
+  "webp_kb": 113,
+  "size": [
+   424,
+   898
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/momosuke__crying.png",
+  "psnr_db": 36.9,
+  "alpha_max_diff": 0,
+  "png_kb": 556,
+  "webp_kb": 112,
+  "size": [
+   464,
+   898
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/atsu.png",
+  "psnr_db": 43.6,
+  "alpha_max_diff": 0,
+  "png_kb": 921,
+  "webp_kb": 147,
+  "size": [
+   742,
+   1440
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/kiki.png",
+  "psnr_db": 43.1,
+  "alpha_max_diff": 0,
+  "png_kb": 1535,
+  "webp_kb": 306,
+  "size": [
+   736,
+   2880
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/kiki_halloween.png",
+  "psnr_db": 40.6,
+  "alpha_max_diff": 0,
+  "png_kb": 2164,
+  "webp_kb": 396,
+  "size": [
+   912,
+   2544
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/momosuke.png",
+  "psnr_db": 36.9,
+  "alpha_max_diff": 0,
+  "png_kb": 1089,
+  "webp_kb": 219,
+  "size": [
+   643,
+   1440
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/erubin_sekiyuou.png",
+  "psnr_db": 36.1,
+  "alpha_max_diff": 0,
+  "png_kb": 1657,
+  "webp_kb": 277,
+  "size": [
+   854,
+   1440
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/fullbody/momosuke_halloween.png",
+  "psnr_db": 36.5,
+  "alpha_max_diff": 0,
+  "png_kb": 1390,
+  "webp_kb": 288,
+  "size": [
+   744,
+   1440
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/stand-normal/momosuke_normal.png",
+  "psnr_db": 35.4,
+  "alpha_max_diff": 0,
+  "png_kb": 345,
+  "webp_kb": 74,
+  "size": [
+   463,
+   504
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/stand-normal/momosuke_excited.png",
+  "psnr_db": 35.3,
+  "alpha_max_diff": 0,
+  "png_kb": 396,
+  "webp_kb": 86,
+  "size": [
+   463,
+   504
+  ]
+ },
+ {
+  "file": "monster-hero/images/assistant/stand-normal/momosuke_wink.png",
+  "psnr_db": 35.6,
+  "alpha_max_diff": 0,
+  "png_kb": 346,
+  "webp_kb": 70,
+  "size": [
+   463,
+   504
+  ]
+ }
+]
