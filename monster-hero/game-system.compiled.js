@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b6ac422f9180c209
+// source-sha256: 2f5bd30c4359aa24
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -1143,6 +1143,26 @@ const BATTLE_SYSTEM_CLASSIC = 'systemClassic';
 const BATTLE_SYSTEM_TACTICS = 'systemTactics';
 const BATTLE_SYSTEM_QUICK = 'systemQuick';
 const BATTLE_SELECT_ASSIST_KEY = 'mh_battle_select_assist_v1';
+const TACTICS_DIFFICULTY_BIG_CSS = `
+[data-tactics-big] .mhbt-name{font-size:30px!important}
+[data-tactics-big] .mhbt-name.text-\\[19px\\]{font-size:22px!important}
+[data-tactics-big] .mhbt-cells b{font-size:20px}
+[data-tactics-big] .mhbt-score:has([data-tactics-untried]){margin-top:6px}
+[data-tactics-big] .mhbt-score:has([data-tactics-untried]) small{display:none}
+@media (orientation:portrait){
+  [data-tactics-big] .mhbt-tile{padding-top:22px!important;padding-bottom:22px!important;gap:8px}
+  [data-tactics-big] .mhbt-name{font-size:36px!important}
+  [data-tactics-big] .mhbt-name.text-\\[19px\\]{font-size:24px!important}
+  [data-tactics-big] .mhbt-cells b{font-size:24px}
+  [data-tactics-big] .mhbt-cells>div{padding:6px 0}
+  [data-tactics-big] .mhbt-reward{min-height:84px!important}
+  [data-tactics-big] .mhbt-reward b{font-size:11px!important}
+  [data-tactics-big] .mhbt-pb{min-height:46px;font-size:13px}
+  [data-tactics-big] .mhbt-go{min-height:64px;font-size:18px}
+  [data-tactics-big] .mhbs-hint{margin-top:6px!important}
+  [data-tactics-big] [data-difficulty-assistant]{margin-top:auto!important;margin-bottom:0!important}
+}
+`;
 const BATTLE_DIFFICULTY_DARK_LOOKS = new Set(['Expert', 'Master', 'GrandMaster', 'Hell', 'EXTREME', 'NIGHTMARE', 'CHAOS', 'ULTIMATE', 'INFINITY', 'GOD', 'RAGNAROK', 'HELHEIM', 'ETERNAL', 'INFERNO', 'EREBUS', 'COCYTUS']);
 const BATTLE_SYSTEMS = Object.freeze([Object.freeze({
   id: BATTLE_SYSTEM_CLASSIC,
@@ -24620,6 +24640,7 @@ const AssistantBubble = ({
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openTopic, setOpenTopic] = useState(null);
   const foldKey = collapseKey !== undefined ? collapseKey : line || defaultOpen ? null : assistantBubbleFoldKey(scene);
   const [collapsed, setCollapsed] = useBubbleCollapse(foldKey);
   const bubbleSetting = useAssistantBubbleState();
@@ -24707,8 +24728,11 @@ const AssistantBubble = ({
   const topic = ref && ref.includes('/') ? helpTopicById(ref.split('/')[0], ref.split('/')[1]) : null;
   const hasDetail = !!(paragraphs && paragraphs.length || topic);
   const menuItems = Array.isArray(menu) ? menu.filter(m => m && typeof m.onClick === 'function') : [];
-  const useMenu = menuItems.length > 0;
-  const Wrapper = hasDetail || useMenu ? 'button' : 'div';
+  const directItem = menuItems.length === 1 ? menuItems[0] : null;
+  const useMenu = menuItems.length > 0 && !directItem;
+  const directLabel = directItem ? String(directItem.label || '').replace(/^\S+\s+/, '').replace(/する$/, '') : '';
+  const helpCategory = directItem && ref ? helpCategoryById(ref.split('/')[0]) : null;
+  const Wrapper = hasDetail || useMenu || directItem ? 'button' : 'div';
   const size = faceSize != null ? faceSize : compact ? 48 : 88;
   if (bubbleHidden) return null;
   if (foldKey && collapsed) {
@@ -24725,7 +24749,7 @@ const AssistantBubble = ({
   return React.createElement(React.Fragment, null, React.createElement("div", {
     "data-assistant-bubble": true,
     "data-bubble-one-line": oneLine ? '' : undefined,
-    className: `w-full flex ${oneLine ? 'items-center' : 'items-end'} gap-2 ${foldKey ? 'relative' : ''}`
+    className: `w-full flex ${oneLine ? 'items-center' : 'items-end'} gap-2 ${foldKey || directItem ? 'relative' : ''}`
   }, React.createElement("button", {
     type: "button",
     onClick: onFaceTap,
@@ -24736,7 +24760,12 @@ const AssistantBubble = ({
     size: size,
     accent: color,
     expression: face
-  })), React.createElement(Wrapper, _extends({}, useMenu ? {
+  })), React.createElement(Wrapper, _extends({}, directItem ? {
+    ...(directItem.attr || {}),
+    onClick: directItem.onClick,
+    'aria-label': `${who.name}と${directLabel}する`,
+    'data-bubble-direct': ''
+  } : useMenu ? {
     onClick: () => setMenuOpen(!menuOpen),
     'aria-label': `${who.name}のメニューを開く`,
     'aria-expanded': menuOpen,
@@ -24745,7 +24774,7 @@ const AssistantBubble = ({
     onClick: () => setOpen(true),
     'aria-label': `${who.name}の説明を開く`
   } : {}, {
-    className: `relative flex-1 min-w-0 text-left rounded-2xl border-2 ${oneLine ? 'flex items-center gap-1.5 px-2.5 py-1 max-h-[36px]' : compact ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${hasDetail ? 'active:scale-[.99]' : ''}`,
+    className: `relative flex-1 min-w-0 text-left rounded-2xl border-2 ${oneLine ? 'flex items-center gap-1.5 px-2.5 py-1 max-h-[36px]' : compact ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${hasDetail ? 'active:scale-[.99]' : ''} ${directItem && hasDetail ? 'pr-10' : ''}`,
     style: {
       borderColor: color,
       backgroundColor: 'var(--mh-bubble-bg, rgba(15,23,42,0.92))'
@@ -24835,7 +24864,7 @@ const AssistantBubble = ({
       WebkitLineClamp: maxLines,
       overflow: 'hidden'
     } : bubbleWrapStyle()
-  }, bubbleWrap(text)), (hasDetail || footerSpace > 0) && React.createElement("span", {
+  }, bubbleWrap(text)), (hasDetail || directItem || footerSpace > 0) && React.createElement("span", {
     className: "mt-0.5 flex items-center justify-end gap-0.5 text-[10px] font-black",
     style: {
       color,
@@ -24846,13 +24875,33 @@ const AssistantBubble = ({
         whiteSpace: 'nowrap'
       } : {})
     }
-  }, useMenu && !hasDetail && React.createElement("span", {
+  }, directItem ? React.createElement(React.Fragment, null, React.createElement("span", {
+    "data-bubble-more-text": true
+  }, `タップで${directLabel}`), React.createElement(ChevronRight, {
+    size: 11
+  })) : React.createElement(React.Fragment, null, useMenu && !hasDetail && React.createElement("span", {
     "data-bubble-more-text": true
   }, "タップでメニュー"), hasDetail && React.createElement(React.Fragment, null, React.createElement("span", {
     "data-bubble-more-text": true
   }, useMenu ? 'タップでメニュー' : 'タップで詳しく'), React.createElement(ChevronRight, {
     size: 11
-  }))))), foldKey && !collapseHidden && React.createElement(BubbleFoldButton, {
+  })))))), directItem && hasDetail && React.createElement("button", {
+    type: "button",
+    onClick: () => {
+      setOpenTopic(null);
+      setOpen(true);
+    },
+    "aria-label": `${who.name}にこの画面の遊び方を聞く`,
+    "data-bubble-help-q": true,
+    className: "mh-hit-expand absolute top-1 flex h-8 w-8 items-center justify-center rounded-full border-2 text-[14px] font-black shadow active:scale-90",
+    style: {
+      right: foldKey && !collapseHidden ? '56px' : '4px',
+      zIndex: 5,
+      borderColor: color,
+      color,
+      backgroundColor: 'rgba(15,23,42,0.97)'
+    }
+  }, "?"), foldKey && !collapseHidden && React.createElement(BubbleFoldButton, {
     open: true,
     onToggle: () => setCollapsed(true),
     size: "sm",
@@ -24940,7 +24989,42 @@ const AssistantBubble = ({
       } : bubbleWrapStyle()
     }, low ? text : bubbleWrap(text)))), React.createElement("div", {
       className: `flex-1 min-h-0 overflow-y-auto mh-scroll space-y-3.5 ${low ? 'px-4 py-3' : 'p-4'}`
-    }, topic ? renderHelpBlocks(topic.blocks, color) : (paragraphs || []).map((x, i) => React.createElement("p", {
+    }, helpCategory && Array.isArray(helpCategory.topics) && helpCategory.topics.length ? React.createElement(React.Fragment, null, React.createElement("div", {
+      "data-assistant-help-index": true
+    }, React.createElement("div", {
+      className: "text-[14px] font-black text-white"
+    }, helpCategory.title), React.createElement("div", {
+      className: "mt-0.5 text-[11px] font-bold text-slate-400"
+    }, "知りたい項目を押すと開きます")), helpCategory.topics.map(t => {
+      const on = openTopic === t.id;
+      return React.createElement("div", {
+        key: t.id,
+        className: "rounded-2xl border",
+        style: {
+          borderColor: on ? color : 'rgba(255,255,255,0.12)'
+        }
+      }, React.createElement("button", {
+        type: "button",
+        onClick: () => setOpenTopic(on ? null : t.id),
+        "aria-expanded": on,
+        "data-assistant-help-topic": t.id,
+        className: "flex min-h-[48px] w-full items-center gap-2 px-3.5 text-left"
+      }, React.createElement("span", {
+        "aria-hidden": "true",
+        className: "shrink-0 text-[16px]"
+      }, t.emoji || '📖'), React.createElement("span", {
+        className: "min-w-0 flex-1 text-[13px] font-black text-white",
+        style: bubbleWrapStyle()
+      }, bubbleWrap(t.title)), React.createElement("span", {
+        "aria-hidden": "true",
+        className: "shrink-0 text-[12px] font-black",
+        style: {
+          color
+        }
+      }, on ? '▲' : '▼')), on && React.createElement("div", {
+        className: "space-y-3 px-3.5 pb-3.5"
+      }, renderHelpBlocks(t.blocks, color)));
+    })) : topic ? renderHelpBlocks(topic.blocks, color) : (paragraphs || []).map((x, i) => React.createElement("p", {
       key: i,
       className: "text-[12px] text-slate-200 leading-relaxed"
     }, helpWrap(x)))), React.createElement("div", {
@@ -119380,7 +119464,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C1-X",
-        "x": "あつが、扉を開けて「誰？」と声をかける(顔を見れば、誰なのか分かるかもしれない)"
+        "x": "あつが、扉を開けて「誰？」と声をかける"
       }, {
         "c": {
           "any": [{
@@ -119392,7 +119476,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C1-X",
-        "x": "ソラシドが、扉を開けて「どなたですか」と声をかける(顔を見れば、誰なのか分かるかもしれない)"
+        "x": "ソラシドが、扉を開けて「どなたですか」と声をかける"
       }, {
         "c": {
           "any": [{
@@ -119681,7 +119765,7 @@ const XMAS_NOVEL_SCRIPT = {
           "v": 1
         }],
         "to": "C2-L",
-        "x": "あつが、切れ端をそっと抜き取って、ポケットにしまう(楽譜のケースの行方の手がかりになるかもしれない)"
+        "x": "あつが、切れ端をそっと抜き取って、ポケットにしまう"
       }, {
         "c": {
           "any": [{
@@ -119698,7 +119782,7 @@ const XMAS_NOVEL_SCRIPT = {
           "v": 1
         }],
         "to": "C2-L",
-        "x": "ソラシドが、切れ端をそっと抜き取って、ポケットにしまう(楽譜のケースの行方の手がかりになるかもしれない)"
+        "x": "ソラシドが、切れ端をそっと抜き取って、ポケットにしまう"
       }],
       "k": "C2-1:A2c"
     }]
@@ -119915,7 +119999,7 @@ const XMAS_NOVEL_SCRIPT = {
           "op": "=",
           "v": 1
         }],
-        "x": "あつが、枕の上に返事の紙を残す。『話がある。23時、裏の階段で』(手紙の主の顔を、見られるかもしれない)"
+        "x": "あつが、枕の上に返事の紙を残す。『話がある。23時、裏の階段で』"
       }, {
         "c": {
           "any": [{
@@ -119931,14 +120015,14 @@ const XMAS_NOVEL_SCRIPT = {
           "op": "=",
           "v": 1
         }],
-        "x": "ソラシドが、枕の上に返事の紙を残す。『お話があります。23時、裏の階段で』(手紙の主の顔を、見られるかもしれない)"
+        "x": "ソラシドが、枕の上に返事の紙を残す。『お話があります。23時、裏の階段で』"
       }, {
         "set": [{
           "k": "f_late_reply2",
           "op": "=",
           "v": 0
         }],
-        "x": "部屋は空けておく。探偵たちは、0時までホールの柱時計を見張る(手紙の主は、つかまえられない)"
+        "x": "部屋は空けておく。探偵たちは、0時までホールの柱時計を見張る"
       }, {
         "gold": 1,
         "c": {
@@ -120419,7 +120503,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C2-X",
-        "x": "あつが、ろうそくを待たずに、手さぐりで台所の奥へ急ぐ(今なら、裏口の音に間に合うかもしれない。もちまるは、吹雪の夜は裏口を開けておくと言っていた)"
+        "x": "あつが、ろうそくを待たずに、手さぐりで台所の奥へ急ぐ"
       }, {
         "c": {
           "any": [{
@@ -120431,7 +120515,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C2-X",
-        "x": "ソラシドが、ろうそくを待たずに、画面の灯りだけで台所の奥へ急ぐ(今なら、裏口の音に間に合うかもしれない。もちまるは、吹雪の夜は裏口を開けておくと言っていた)"
+        "x": "ソラシドが、ろうそくを待たずに、画面の灯りだけで台所の奥へ急ぐ"
       }, {
         "to": "2-3-10",
         "x": "ろうそくを待って、みんなで2階の黒羽の部屋へ行く"
@@ -120769,7 +120853,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "3-1-4",
       "t": "band",
-      "x": "裏口から少し離れた雪の上に、灰色のコートの影が、うつ伏せに横たわっていた",
+      "x": "裏口から少し離れた雪の上に、灰色のコートの影が、うつ伏せに横たわっていた。……黒羽だった",
       "fx": ["fallen"],
       "body": "kuroba",
       "noBlood": true,
@@ -121166,7 +121250,7 @@ const XMAS_NOVEL_SCRIPT = {
       "label": "行動の選択",
       "options": [{
         "to": "C3-4",
-        "x": "雪がやむまで、みんなで中にいる(線を切ったのが誰かは、分からないまま)"
+        "x": "雪がやむまで、みんなで中にいる"
       }, {
         "c": {
           "any": [{
@@ -121303,7 +121387,7 @@ const XMAS_NOVEL_SCRIPT = {
       "label": "行動の選択",
       "options": [{
         "to": "C3-5",
-        "x": "閉じこめずに、みんなで見張る(ドラへの疑いは、晴れないまま)"
+        "x": "閉じこめずに、みんなで見張る"
       }, {
         "to": "C3-D",
         "x": "ドラを部屋に閉じこめて、外から鍵をかける"
@@ -122209,7 +122293,7 @@ const XMAS_NOVEL_SCRIPT = {
       "label": "行動の選択",
       "options": [{
         "to": "C4-M",
-        "x": "朝まで、みんなでホールにいる(音の主は、分からないまま)"
+        "x": "朝まで、みんなでホールにいる"
       }, {
         "c": {
           "any": [{
@@ -122221,7 +122305,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C4-X",
-        "x": "あつが、見回りのもちまると合流しに、開かずの部屋のほうへ上がる(0時の鐘は鳴った。もちまるは、もう2階にいるはず)"
+        "x": "あつが、見回りのもちまると合流しに、開かずの部屋のほうへ上がる"
       }, {
         "c": {
           "any": [{
@@ -122233,7 +122317,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C4-X",
-        "x": "ソラシドが、見回りのもちまると合流しに、開かずの部屋のほうへ上がる(0時の鐘は鳴った。もちまるは、もう2階にいるはず)"
+        "x": "ソラシドが、見回りのもちまると合流しに、開かずの部屋のほうへ上がる"
       }, {
         "c": {
           "any": [{
@@ -122710,7 +122794,7 @@ const XMAS_NOVEL_SCRIPT = {
           "op": "=",
           "v": 1
         }],
-        "x": "あつが、みんなの前で「写真を拡大すれば、影の顔が分かる」と話す(誰か、影に心当たりがあるかもしれない)"
+        "x": "あつが、みんなの前で「写真を拡大すれば、影の顔が分かる」と話す"
       }, {
         "c": {
           "any": [{
@@ -122726,7 +122810,7 @@ const XMAS_NOVEL_SCRIPT = {
           "op": "=",
           "v": 1
         }],
-        "x": "ソラシドが、みんなの前で「写真を拡大すれば、影の顔が分かります」と話す(誰か、影に心当たりがあるかもしれない)"
+        "x": "ソラシドが、みんなの前で「写真を拡大すれば、影の顔が分かります」と話す"
       }, {
         "set": [{
           "k": "f_late_tell5",
@@ -124358,7 +124442,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C6-X",
-        "x": "あつが、1人で足跡を追いかける(1人にしない・足跡が消える前に見る)"
+        "x": "あつが、1人で足跡を追いかける"
       }, {
         "c": {
           "any": [{
@@ -124370,7 +124454,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C6-X",
-        "x": "ソラシドが、1人で足跡を追いかける(1人にしない・足跡が消える前に見る)"
+        "x": "ソラシドが、1人で足跡を追いかける"
       }, {
         "to": "6-7-6",
         "x": "裏口を開けたまま、もちまるのランタンを灯して、みんなで待つ"
@@ -124541,7 +124625,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "XB-13-1",
-        "x": "あつが、柱時計の振り子を手で止めて、オルゴールの音の出どころを聞き分ける(みんなは、昼の支度へ)"
+        "x": "あつが、柱時計の振り子を手で止めて、オルゴールの音の出どころを聞き分ける"
       }, {
         "c": {
           "any": [{
@@ -124553,7 +124637,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "XB-13-1",
-        "x": "ソラシドが、柱時計の振り子を手で止めて、オルゴールの音の出どころを聞き分ける(みんなは、昼の支度へ)"
+        "x": "ソラシドが、柱時計の振り子を手で止めて、オルゴールの音の出どころを聞き分ける"
       }],
       "k": "C6-9:A6c"
     }]
@@ -128865,7 +128949,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C10-X",
-        "x": "あつが、1人で通り道のはしごを上り、屋根裏を確かめる(今なら、声の主に追いつけるかもしれない)"
+        "x": "あつが、1人で通り道のはしごを上り、屋根裏を確かめる"
       }, {
         "c": {
           "any": [{
@@ -128877,7 +128961,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "C10-X",
-        "x": "ソラシドが、1人で通り道のはしごを上り、屋根裏を確かめる(今なら、声の主に追いつけるかもしれない)"
+        "x": "ソラシドが、1人で通り道のはしごを上り、屋根裏を確かめる"
       }, {
         "x": "今夜は動かない。ももすけをドラに任せて、みんなでホールにいる"
       }],
@@ -131551,7 +131635,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "山道の曲がり角。崖の手前の吹きだまりから、探偵の帽子の先がのぞいていた",
+      "x": "山道の曲がり角。崖の手前の吹きだまりから、探偵の帽子の先がのぞいていた。……あつだった",
       "fx": ["fallen"],
       "body": "atsu",
       "death": {
@@ -131572,7 +131656,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "山道の曲がり角。崖の手前の吹きだまりから、ノートパソコンの角がのぞいていた",
+      "x": "山道の曲がり角。崖の手前の吹きだまりから、ノートパソコンの角がのぞいていた。……ソラシドだった",
       "fx": ["fallen"],
       "body": "sorashido",
       "death": {
@@ -142206,7 +142290,7 @@ const XMAS_NOVEL_SCRIPT = {
         "x": "みんなのいるホールの真ん中で、交代で見張る"
       }, {
         "to": "DM-4-X",
-        "x": "柱時計の前の椅子で、毛布にくるまって見張る(文字盤が、いちばんよく見える。……みゅあは、さっきから、あくびをかみ殺している)"
+        "x": "柱時計の前の椅子で、毛布にくるまって見張る"
       }],
       "k": "DM-4-1:ADX31"
     }],
@@ -156815,7 +156899,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "YL-5A-9",
       "t": "band",
-      "x": "廊下の向こうで、誰かが叫んでいる。裏口から離れた雪原に、灰色のコートが、うつ伏せのまま動かずにいた。裏口の扉の真下の雪には、ガラスの踏み割られた懐中時計が、23時47分で止まって埋もれていた",
+      "x": "廊下の向こうで、誰かが叫んでいる。裏口から離れた雪原に、灰色のコートが、うつ伏せのまま動かずにいた。黒羽だった。裏口の扉の真下の雪には、ガラスの踏み割られた懐中時計が、23時47分で止まって埋もれていた",
       "fx": ["fallen"],
       "death": {
         "w": "kuroba",
@@ -156823,6 +156907,15 @@ const XMAS_NOVEL_SCRIPT = {
         "h": "灰色のコートのまま、うつ伏せに動かずにいた"
       },
       "k": "YL-5A:YL-5A-9"
+    }, {
+      "id": "YL-5A-9p",
+      "t": "panel",
+      "x": "",
+      "ops": [{
+        "id": "kuroba",
+        "st": "dead"
+      }],
+      "k": "YL-5A:YL-5A-9p"
     }, {
       "id": "YL-5A-10",
       "t": "band",
@@ -158033,12 +158126,12 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8A-7",
       "t": "band",
-      "x": "2階で、扉の閉まる音。それから、ゴトン、と、何かが倒れる音が2つ。……それきり、2階は、静かになった",
+      "x": "2階で、扉の閉まる音。それから、ゴトン、と重い物の倒れる音が、2度。……それきり、2階は、静かになった",
       "k": "WZ-8A:WZ-8A-7"
     }, {
       "id": "WZ-8A-7b",
       "t": "band",
-      "x": "あとで見つかったのは、階段の上で折り重なって倒れた2人だった。あつは、きゅうこの手を、最後まで離していなかった",
+      "x": "ソラシドは、画面の灯りを掲げて、階段を駆け上がった。階段の一番上に、あつと、きゅうこが、折り重なって倒れていた。あつの手は、きゅうこの手を、最後まで離していなかった",
       "fx": ["fallen"],
       "body": "atsu",
       "death": {
@@ -158050,7 +158143,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8A-7c",
       "t": "band",
-      "x": "2人の下の床板に、赤い色が、ひとつの水たまりになって広がっていた",
+      "x": "呼んでも、2人とも、もう動かなかった。あつときゅうこの下の床板に、赤い色が、ひとつの水たまりになって広がっていた",
       "fx": ["bleed"],
       "body": "kyuko",
       "death": {
@@ -158059,6 +158152,45 @@ const XMAS_NOVEL_SCRIPT = {
         "h": "あつと折り重なって、倒れていた"
       },
       "k": "WZ-8A:WZ-8A-7c"
+    }, {
+      "id": "WZ-8A-7d",
+      "t": "panel",
+      "x": "",
+      "ops": [{
+        "id": "atsu",
+        "st": "dead"
+      }, {
+        "id": "kyuko",
+        "st": "dead"
+      }, {
+        "id": "kuroba",
+        "st": "dead"
+      }, {
+        "id": "mochimaru",
+        "st": "dead"
+      }, {
+        "id": "ichika",
+        "st": "dead"
+      }, {
+        "id": "shirase",
+        "st": "dead"
+      }, {
+        "id": "dra",
+        "st": "dead"
+      }, {
+        "id": "erubin",
+        "st": "dead"
+      }, {
+        "id": "momosuke",
+        "st": "dead"
+      }, {
+        "id": "kiki",
+        "st": "dead"
+      }, {
+        "id": "myua",
+        "st": "dead"
+      }],
+      "k": "WZ-8A:WZ-8A-7d"
     }, {
       "id": "WZ-8A-8",
       "t": "line",
@@ -158114,10 +158246,44 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8A-15",
       "t": "panel",
-      "x": "登場人物 12人",
-      "missing": [],
-      "hurt": [],
-      "dead": [],
+      "x": "",
+      "ops": [{
+        "id": "sorashido",
+        "st": "dead"
+      }, {
+        "id": "atsu",
+        "st": "dead"
+      }, {
+        "id": "kyuko",
+        "st": "dead"
+      }, {
+        "id": "kuroba",
+        "st": "dead"
+      }, {
+        "id": "mochimaru",
+        "st": "dead"
+      }, {
+        "id": "ichika",
+        "st": "dead"
+      }, {
+        "id": "shirase",
+        "st": "dead"
+      }, {
+        "id": "dra",
+        "st": "dead"
+      }, {
+        "id": "erubin",
+        "st": "dead"
+      }, {
+        "id": "momosuke",
+        "st": "dead"
+      }, {
+        "id": "kiki",
+        "st": "dead"
+      }, {
+        "id": "myua",
+        "st": "dead"
+      }],
       "k": "WZ-8A:WZ-8A-15"
     }],
     "jumpOnly": true
@@ -158152,7 +158318,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8B-4",
       "t": "band",
-      "x": "追いかけて出たあつとソラシドの灯りが、吹雪の向こうで、2つ、ふっと消えた。ポケットの中のスマホが、2人を、別々の方角へ呼んでいた",
+      "x": "追いかけて出たあつとソラシドの灯りが、吹雪の向こうで、ひとつ、またひとつと、ふっと消えた。ポケットの中のスマホが、2人を、別々の方角へ呼んでいた",
       "k": "WZ-8B:WZ-8B-4"
     }, {
       "id": "WZ-8B-4b",
@@ -158178,6 +158344,45 @@ const XMAS_NOVEL_SCRIPT = {
         "h": "スマホを握ったまま、横向きに倒れていた"
       },
       "k": "WZ-8B:WZ-8B-4c"
+    }, {
+      "id": "WZ-8B-4d",
+      "t": "panel",
+      "x": "",
+      "ops": [{
+        "id": "atsu",
+        "st": "dead"
+      }, {
+        "id": "sorashido",
+        "st": "dead"
+      }, {
+        "id": "kuroba",
+        "st": "dead"
+      }, {
+        "id": "mochimaru",
+        "st": "dead"
+      }, {
+        "id": "ichika",
+        "st": "dead"
+      }, {
+        "id": "shirase",
+        "st": "dead"
+      }, {
+        "id": "dra",
+        "st": "dead"
+      }, {
+        "id": "erubin",
+        "st": "dead"
+      }, {
+        "id": "momosuke",
+        "st": "dead"
+      }, {
+        "id": "kiki",
+        "st": "dead"
+      }, {
+        "id": "myua",
+        "st": "dead"
+      }],
+      "k": "WZ-8B:WZ-8B-4d"
     }, {
       "id": "WZ-8B-5",
       "t": "band",
@@ -158216,7 +158421,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8B-11",
       "t": "band",
-      "x": "朝。吹雪が、やんでいた。裏口から崖へ続く雪の上に、小さな倒れた影が、丸くなっていた。白いリボンが、半分、雪に埋もれている。凍った岩で切った膝のまわりの雪だけが、うっすら赤い",
+      "x": "朝。吹雪が、やんでいた。裏口から崖へ続く雪の上に、きゅうこが、ノートパソコンを抱いたまま、丸くなって倒れていた。白いリボンが、半分、雪に埋もれている。凍った岩で切った膝のまわりの雪だけが、うっすら赤い",
       "fx": ["fallen", "bleed"],
       "body": "kyuko",
       "death": {
@@ -158233,10 +158438,44 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-8B-13",
       "t": "panel",
-      "x": "登場人物 12人",
-      "missing": [],
-      "hurt": [],
-      "dead": [],
+      "x": "",
+      "ops": [{
+        "id": "kyuko",
+        "st": "dead"
+      }, {
+        "id": "atsu",
+        "st": "dead"
+      }, {
+        "id": "sorashido",
+        "st": "dead"
+      }, {
+        "id": "kuroba",
+        "st": "dead"
+      }, {
+        "id": "mochimaru",
+        "st": "dead"
+      }, {
+        "id": "ichika",
+        "st": "dead"
+      }, {
+        "id": "shirase",
+        "st": "dead"
+      }, {
+        "id": "dra",
+        "st": "dead"
+      }, {
+        "id": "erubin",
+        "st": "dead"
+      }, {
+        "id": "momosuke",
+        "st": "dead"
+      }, {
+        "id": "kiki",
+        "st": "dead"
+      }, {
+        "id": "myua",
+        "st": "dead"
+      }],
       "k": "WZ-8B:WZ-8B-13"
     }],
     "jumpOnly": true
@@ -161852,12 +162091,39 @@ let xmasNovelFillCtx = {
 };
 const xmasNovelFill = (text, playerName) => String(text || '').replace(/\{name\}/g, playerName || 'あなた').replace(/\{犯人にした人\}/g, xmasNovelFillCtx.accused || '……');
 const XMAS_NOVEL_LAUGH_SE = 'audio/se-xmas-novel-laugh.mp3';
+const XMAS_NOVEL_SE_LIB_DIRECT = Object.freeze({
+  clue: [['L.pageTurn', 0, 0, {
+    vol: 1
+  }], ['L.thudHeavy', 0, 90, {
+    vol: 0.22
+  }]],
+  ok: [['L.clockChime', 1, 0, {
+    vol: 0.9
+  }]],
+  ng: [['L.thudHeavy', 0, 0, {
+    vol: 0.6
+  }], ['nvDread', 0, 140]],
+  tap: [['L.pageTurn', 0, 0, {
+    vol: 0.8
+  }]],
+  impact: [['L.thudHeavy', 0, 0, {
+    hard: true
+  }]]
+});
 const xmasNovelSe = kind => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_ || !Audio_.se) return;
     const playFile = typeof Audio_.fgPlaySeFile === 'function' ? Audio_.fgPlaySeFile : Audio_.playSeFile;
     if (kind === 'laugh' && typeof playFile === 'function') {
       void playFile(XMAS_NOVEL_LAUGH_SE);
+      return;
+    }
+    const lib = XMAS_NOVEL_SE_LIB_DIRECT[kind];
+    if (lib) {
+      lib.forEach(([name, n, delay, opts]) => {
+        const go = () => /^nv/.test(name) ? ((Audio_.fgSe || Audio_.se)[name] || (() => {}))() : xmasNovelLibPlay(name, n || 0, opts && opts.vol, opts);
+        if (delay > 0) setTimeout(go, delay);else go();
+      });
       return;
     }
     const map = {
@@ -161945,8 +162211,11 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   creak: {
     gap: 0,
-    hold: 800,
-    play: ['nvCreak']
+    hold: 1000,
+    play: [['L.doorCreak', 0, 0, {
+      len: 0.8,
+      vol: 1.4
+    }]]
   },
   creakGlass: {
     gap: 0,
@@ -161972,13 +162241,15 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   lock: {
     gap: 0,
-    hold: 400,
-    play: [['nvTick', true], ['nvTick', false, 90]]
+    hold: 900,
+    play: ['L.lockTurn']
   },
   rustle: {
     gap: 0,
-    hold: 400,
-    play: ['nvRustle']
+    hold: 500,
+    play: [['L.pageTurn', 0, 0, {
+      vol: 1
+    }]]
   },
   dread: {
     gap: 0,
@@ -319386,12 +319657,13 @@ function MonsterHeroGame() {
       const speciesCleared = difficultyId => isSpeciesChallengeCleared(speciesChallengeProgress, speciesChallengeSelection.speciesId, difficultyId);
       return React.createElement("div", {
         "data-mh-screen": true,
+        "data-tactics-big": tacticsDiff ? '' : undefined,
         className: "mhms-stage mhbs-screen relative overflow-hidden flex-1 flex flex-col h-full min-h-0 px-4 text-white",
         style: {
           paddingTop: '.35rem',
           paddingBottom: '.35rem'
         }
-      }, React.createElement(RhythmModeSelectStage, {
+      }, tacticsDiff && React.createElement("style", null, TACTICS_DIFFICULTY_BIG_CSS), React.createElement(RhythmModeSelectStage, {
         notes: false
       }), React.createElement(BattleScreenHead, {
         eyebrow: "MONHERO BATTLE ・ SELECT LEVEL",
@@ -319544,7 +319816,14 @@ function MonsterHeroGame() {
           className: "ml-1 align-middle text-[11px]"
         }, "✅")), React.createElement("div", {
           className: "mhbt-score"
-        }, React.createElement("b", null, species ? `${speciesRecord(key).bestScore.toLocaleString()} pt` : ranked ? `${rec.score.toLocaleString()} pt` : `WAVE ${rec.wave}`), React.createElement("small", null, species ? 'この種族での自己ベスト' : ranked ? '自己ベストスコア' : '最高到達WAVE', " ・ ", species ? `クリア ${speciesRecord(key).clears}回${speciesRecord(key).bestTurns !== null ? ` ／ 最短 ${speciesRecord(key).bestTurns}T` : ''}` : ranked ? `最高到達 WAVE ${rec.wave}` : `クリア ${rec.clears}回`)), React.createElement("div", {
+        }, tacticsDiff && !species && !(Number(rec.score) > 0) && !(Number(rec.wave) > 0) ? React.createElement("span", {
+          "data-tactics-untried": true,
+          className: "inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-black not-italic",
+          style: {
+            borderColor: 'currentColor',
+            opacity: .8
+          }
+        }, "未挑戦") : React.createElement("b", null, species ? `${speciesRecord(key).bestScore.toLocaleString()} pt` : ranked ? `${rec.score.toLocaleString()} pt` : `WAVE ${rec.wave}`), React.createElement("small", null, species ? 'この種族での自己ベスト' : ranked ? '自己ベストスコア' : '最高到達WAVE', " ・ ", species ? `クリア ${speciesRecord(key).clears}回${speciesRecord(key).bestTurns !== null ? ` ／ 最短 ${speciesRecord(key).bestTurns}T` : ''}` : ranked ? `最高到達 WAVE ${rec.wave}` : `クリア ${rec.clears}回`)), React.createElement("div", {
           className: "mhbt-cells",
           style: {
             gridTemplateColumns: `repeat(${rateCells(setting).length},minmax(0,1fr))`
