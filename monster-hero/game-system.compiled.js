@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c3ef46d64acde06c
+// source-sha256: c0c7f138ca50bfff
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8665,7 +8665,7 @@ const Audio_ = (() => {
           const toneCtx = Tone.getContext && Tone.getContext();
           if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25;
         } catch (e) {}
-        seBus = new Tone.Gain(_gainFromPct(seVolumePct) * nvScale('se')).toDestination();
+        seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
         uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
         reverb = new Tone.Reverb({
           decay: 2.4,
@@ -8855,6 +8855,8 @@ const Audio_ = (() => {
   };
   const _gainFromPct = pct => pct <= 0 ? 0 : Math.pow(10, (-40 + Math.min(100, pct) / 100 * 40) / 20);
   const _bgmGain = pct => pct <= 0 ? 0 : Math.pow(10, (-55 + Math.min(100, pct) / 100 * 55) / 20) * 0.55;
+  const nvBgmBase = () => nvVol ? bgmVolumePct > 0 ? _bgmGain(100) : 0 : _bgmGain(bgmVolumePct);
+  const nvSeBase = () => nvVol ? seVolumePct > 0 ? _gainFromPct(100) : 0 : _gainFromPct(seVolumePct);
   const buildAudioGraph = ctx => {
     masterOut = ctx.createGain();
     masterOut.gain.value = videoHold ? 0 : 1;
@@ -8869,7 +8871,7 @@ const Audio_ = (() => {
     masterOut.connect(analyser);
     analyser.connect(ctx.destination);
     bgmGain = ctx.createGain();
-    bgmGain.gain.value = _bgmGain(bgmVolumePct) * nvScale('bgm');
+    bgmGain.gain.value = nvBgmBase() * nvScale('bgm');
     bgmGain.connect(masterOut);
   };
   const getAudioCtx = () => {
@@ -9125,7 +9127,7 @@ const Audio_ = (() => {
       try {
         bgmGain.gain.cancelScheduledValues(0);
       } catch (e) {}
-      bgmGain.gain.value = Math.min(1, _bgmGain(bgmVolumePct) * safeTrackGain(track) * nvScale('bgm'));
+      bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm'));
     }
   };
   const startBgmBuffer = (key, track, buffer, request) => {
@@ -10526,7 +10528,7 @@ const Audio_ = (() => {
   };
   const nvApplyBuses = () => {
     if (!Tone) return;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (seBus) {
       try {
         seBus.gain.rampTo(base * nvScale('se'), 0.05);
@@ -10545,7 +10547,7 @@ const Audio_ = (() => {
   };
   const nvBusOf = k => {
     if (!Tone) return null;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (k === 'amb') {
       if (!nvAmbBus) nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination();
       return nvAmbBus;
@@ -12642,10 +12644,43 @@ const Audio_ = (() => {
     }
   };
   const videoGain = () => enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0;
+  const nodeGain = n => {
+    try {
+      const g = n && n.gain;
+      const v = g && (typeof g.value === 'number' ? g.value : null);
+      return Number.isFinite(v) ? v : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  const novelOutLevels = () => ({
+    want: {
+      bgm: nvBgmBase() * nvScale('bgm'),
+      se: nvSeBase() * nvScale('se'),
+      amb: nvSeBase() * nvScale('amb'),
+      clock: nvSeBase() * nvScale('clock')
+    },
+    node: {
+      bgm: nodeGain(bgmGain),
+      se: nodeGain(seBus),
+      amb: nodeGain(nvAmbBus),
+      clock: nodeGain(nvClockBus)
+    },
+    game100: {
+      bgm: _bgmGain(100),
+      se: _gainFromPct(100)
+    },
+    gamePct: {
+      bgm: bgmVolumePct,
+      se: seVolumePct
+    },
+    enabled
+  });
   return {
     nvAmbient,
     nvSynthOut,
     setNovelVolume,
+    novelOutLevels,
     novelVolume: () => nvVol ? {
       ...nvVol
     } : null,
@@ -122603,6 +122638,63 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "normal",
       "k": "C4-5:4-5-4"
     }, {
+      "id": "4-5-4b",
+      "t": "band",
+      "x": "暖炉の前に、毛布がいくつも並ぶ。部屋で寝ると決めたはずなのに、結局、誰もホールから離れられなかった",
+      "k": "C4-5:4-5-4b"
+    }, {
+      "id": "4-5-4c",
+      "t": "line",
+      "w": "shirase",
+      "x": "……ごめんなさい。少しだけ、1人にしてください。部屋の鍵は、かけますから",
+      "k": "C4-5:4-5-4c"
+    }, {
+      "id": "4-5-4d",
+      "t": "line",
+      "w": "erubin",
+      "x": "白瀬さん……。何かあったら、すぐ呼んでね。俺、ここで起きてるから",
+      "e": "troubled",
+      "k": "C4-5:4-5-4d"
+    }, {
+      "id": "4-5-4e",
+      "t": "band",
+      "x": "白瀬の足音が、階段を上がっていく。扉の閉まる音。鍵の回る音。……それきり、2階は静かになった",
+      "wait": 1000,
+      "k": "C4-5:4-5-4e"
+    }, {
+      "id": "4-5-4f",
+      "t": "line",
+      "w": "kiki",
+      "x": "(ノートに書く)白瀬さん、お部屋へ。……書いておかないと、こわいでつ",
+      "e": "troubled",
+      "k": "C4-5:4-5-4f"
+    }, {
+      "id": "4-5-4g",
+      "t": "line",
+      "w": "momosuke",
+      "x": "(毛布にくるまったまま、みんなの顔を、1人ずつ見ていく)……ねえ。この中に、ほんとに、いるの？",
+      "e": "troubled",
+      "k": "C4-5:4-5-4g"
+    }, {
+      "id": "4-5-4h",
+      "t": "band",
+      "x": "誰も、答えなかった。暖炉の薪がはぜるたびに、何人かの肩が、びくりと跳ねた",
+      "k": "C4-5:4-5-4h"
+    }, {
+      "id": "4-5-4i",
+      "t": "line",
+      "w": "myua",
+      "x": "(編みかけのマフラーを握ったまま)……あつくん。寝ちゃだめだよ。……あたしも、寝ないから",
+      "e": "troubled",
+      "k": "C4-5:4-5-4i"
+    }, {
+      "id": "4-5-4j",
+      "t": "line",
+      "w": "atsu",
+      "x": "……うん。朝まで、起きてる……！",
+      "e": "troubled",
+      "k": "C4-5:4-5-4j"
+    }, {
       "id": "4-5-5",
       "t": "band",
       "x": "同じ頃。暗い屋根裏",
@@ -122974,6 +123066,35 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "鏡の廊下の奥の1枚だけ、ふちにほこりがない",
       "k": "C5-2:5-2-9c"
     }, {
+      "id": "5-2-10",
+      "t": "band",
+      "x": "廊下を引きあげるとき。奥の鏡に、白いケープが映った。廊下の端に、白瀬が立っていた",
+      "k": "C5-2:5-2-10"
+    }, {
+      "id": "5-2-11",
+      "t": "line",
+      "w": "shirase",
+      "x": "……夜に。ホールで、お待ちしています",
+      "k": "C5-2:5-2-11"
+    }, {
+      "id": "5-2-12",
+      "t": "line",
+      "w": "erubin",
+      "x": "白瀬さん、1人で大丈夫？ ……一緒に、下まで行こうか",
+      "e": "normal",
+      "k": "C5-2:5-2-12"
+    }, {
+      "id": "5-2-13",
+      "t": "line",
+      "w": "shirase",
+      "x": "ありがとう。……でも、少しだけ、1人で言葉を探したいんです。ちゃんと、伝えられるように",
+      "k": "C5-2:5-2-13"
+    }, {
+      "id": "5-2-14",
+      "t": "band",
+      "x": "白いケープが、廊下の角に消えていく。並んだ鏡の中の白瀬だけが、いつまでも、こちらを見ているように見えた",
+      "k": "C5-2:5-2-14"
+    }, {
       "t": "q",
       "id": "A5i",
       "kind": "action",
@@ -123008,9 +123129,54 @@ const XMAS_NOVEL_SCRIPT = {
     "bg": "夜のホール",
     "next": "C5-4",
     "rows": [{
+      "id": "5-3-0a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "band",
+      "x": "夜。ホールの暖炉の前に、椅子がひとつ多く並べてある。白瀬のために、もちまるが置いた椅子",
+      "k": "C5-3:5-3-0a"
+    }, {
+      "id": "5-3-0b",
+      "t": "band",
+      "x": "柱時計が、カチ、カチ、と時を刻む。約束の時刻は、もう、過ぎていた",
+      "se": "tick",
+      "seN": 2,
+      "k": "C5-3:5-3-0b"
+    }, {
+      "id": "5-3-0c",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "お茶、冷めちゃったっちー。……温め直してくるっちー",
+      "k": "C5-3:5-3-0c"
+    }, {
+      "id": "5-3-0d",
+      "t": "line",
+      "w": "erubin",
+      "x": "……俺、呼んでこようか",
+      "e": "troubled",
+      "k": "C5-3:5-3-0d"
+    }, {
+      "id": "5-3-0e",
+      "t": "line",
+      "w": "ichika",
+      "x": "いいえ、わたしが。……お部屋を、見てまいります",
+      "k": "C5-3:5-3-0e"
+    }, {
+      "id": "5-3-0f",
+      "t": "band",
+      "x": "イチーカの足音が、階段を上がっていく。……しばらくして、その足音が、急に速くなった",
+      "k": "C5-3:5-3-0f"
+    }, {
       "id": "5-3-1",
       "t": "band",
-      "x": "夜。ホールにみんなが集まる。白瀬の席だけが、空いている",
+      "x": "空いたままの椅子を、誰も、見ないようにしていた",
       "k": "C5-3:5-3-1"
     }, {
       "id": "5-3-2",
@@ -123319,6 +123485,30 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "けれど、奥の1枚は、押しても、叩いても、びくともしない。開け方が分からないまま、みんなで夜通し、鏡の前を調べ続けた",
       "k": "C5-4:5-4-1"
     }, {
+      "id": "5-4-1b",
+      "t": "band",
+      "x": "ろうそくの火に、並んだ鏡が揺れる。何十もの青白い顔が、鏡の中から、こちらを見返していた",
+      "k": "C5-4:5-4-1b"
+    }, {
+      "id": "5-4-1c",
+      "t": "line",
+      "w": "momosuke",
+      "x": "……鏡、こわい。……鏡の中の、ももの後ろに、誰か立ってる気がする……",
+      "e": "crying",
+      "k": "C5-4:5-4-1c"
+    }, {
+      "id": "5-4-1d",
+      "t": "line",
+      "w": "kiki",
+      "x": "(奥の鏡を、両手で叩き続ける)白瀬さん……！ 聞こえまつか……！ 白瀬さん……！",
+      "e": "crying",
+      "k": "C5-4:5-4-1d"
+    }, {
+      "id": "5-4-1e",
+      "t": "band",
+      "x": "返事は無い。ききの声だけが、鏡から鏡へ、何度も跳ね返っていった",
+      "k": "C5-4:5-4-1e"
+    }, {
       "id": "5-4-2",
       "t": "band",
       "x": "朝。雪の光が差しこむと、奥の鏡の下の隙間に、赤い手袋の指先が挟まっているのが見えた",
@@ -123343,6 +123533,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["se"],
       "se": "tap",
       "k": "C5-4:5-4-4"
+    }, {
+      "id": "5-4-4b",
+      "t": "band",
+      "x": "ろうそくを差し入れる。火が、横に倒れるほど細くなる。……白い物が、すぐそこに見えた",
+      "k": "C5-4:5-4-4b"
     }, {
       "id": "5-4-5",
       "t": "band",
@@ -123397,9 +123592,55 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "crying",
       "k": "C5-4:5-4-10"
     }, {
-      "id": "5-4-11",
+      "id": "5-4-10b",
       "t": "band",
       "x": "鏡は、内側の音を、1つも通さなかった",
+      "k": "C5-4:5-4-10b"
+    }, {
+      "id": "5-4-10c",
+      "t": "line",
+      "w": "myua",
+      "x": "(あつの袖をつかんで、震えている)……やだ……やだよ……。昨日、ふつうに、しゃべってたのに……",
+      "e": "crying",
+      "k": "C5-4:5-4-10c"
+    }, {
+      "id": "5-4-10d",
+      "t": "line",
+      "w": "momosuke",
+      "x": "(その場にしゃがみこみ、耳をふさぐ)",
+      "e": "crying",
+      "k": "C5-4:5-4-10d"
+    }, {
+      "id": "5-4-10e",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "ぼく、毎朝、この廊下を通ってたのに……。鏡の、すぐ向こうに、白瀬さまが……っちー……",
+      "k": "C5-4:5-4-10e"
+    }, {
+      "id": "5-4-10f",
+      "t": "line",
+      "w": "dra",
+      "x": "(通り道の暗がりを、じっと見つめたまま、大きな拳を握りしめている)",
+      "e": "troubled",
+      "k": "C5-4:5-4-10f"
+    }, {
+      "id": "5-4-10g",
+      "t": "line",
+      "w": "atsu",
+      "x": "……また、間に合わなかった……！ また……！",
+      "e": "angry",
+      "k": "C5-4:5-4-10g"
+    }, {
+      "id": "5-4-10h",
+      "t": "line",
+      "w": "kyuko",
+      "x": "(鏡の扉の外で、立ちつくしている)……ここ、こんなに、寒いんだ……",
+      "e": "troubled",
+      "k": "C5-4:5-4-10h"
+    }, {
+      "id": "5-4-11",
+      "t": "band",
+      "x": "誰も、すぐには、白瀬を通り道から出してあげられなかった。氷のような空気だけが、鏡の扉から流れ続けた",
       "k": "C5-4:5-4-11"
     }, {
       "id": "5-4-11b",
@@ -123432,6 +123673,18 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……1人で、ずっと持ってたんだね……",
       "e": "crying",
       "k": "C5-4:5-4-14"
+    }, {
+      "id": "5-4-14b",
+      "t": "band",
+      "x": "えるびんが、自分のマフラーを外して、白瀬の肩に、そっとかけた",
+      "k": "C5-4:5-4-14b"
+    }, {
+      "id": "5-4-14c",
+      "t": "line",
+      "w": "erubin",
+      "x": "……ごめんね。もっと早く、見つけてあげられなくて。……もう、1人で持たなくていいからね",
+      "e": "crying",
+      "k": "C5-4:5-4-14c"
     }, {
       "id": "5-4-15",
       "t": "band",
@@ -123626,6 +123879,59 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "(写真を見つめて)……この影。誰なんだろう",
       "e": "troubled",
       "k": "C5-5:5-5-4"
+    }, {
+      "id": "5-5-4b",
+      "t": "band",
+      "x": "白瀬の部屋の机の上で、ろうそくが、根もとまで燃えつきていた。最後まで、誰かを待っていたように",
+      "k": "C5-5:5-5-4b"
+    }, {
+      "id": "5-5-4c",
+      "t": "line",
+      "w": "kiki",
+      "x": "『夜になったら、ちゃんと話します』って……。私、『待ってまつ』って、言ったのに……",
+      "e": "crying",
+      "k": "C5-5:5-5-4c"
+    }, {
+      "id": "5-5-4d",
+      "t": "line",
+      "w": "myua",
+      "x": "……ドラケン。なんか知ってるなら、言ってよ。……ずっと、何か言いかけて、やめてるぢゃん……！",
+      "f": "close",
+      "e": "angry",
+      "k": "C5-5:5-5-4d"
+    }, {
+      "id": "5-5-4e",
+      "t": "line",
+      "w": "dra",
+      "x": "……おでは……。……ごめん",
+      "e": "troubled",
+      "k": "C5-5:5-5-4e"
+    }, {
+      "id": "5-5-4f",
+      "t": "line",
+      "w": "atsu",
+      "x": "みゅあ。……今は、やめよう。ドラちゃんを責めても、白瀬さんは戻らない……",
+      "e": "troubled",
+      "k": "C5-5:5-5-4f"
+    }, {
+      "id": "5-5-4g",
+      "t": "band",
+      "x": "ドラは、何も言わずに、その場を離れていった。みゅあは、自分の口を押さえて、その背中を見送るしかなかった",
+      "k": "C5-5:5-5-4g"
+    }, {
+      "id": "5-5-4h",
+      "t": "line",
+      "w": "sorashido",
+      "x": "……2人目です。ワトソンくん。これ以上は、1人も、増やしません",
+      "e": "troubled",
+      "k": "C5-5:5-5-4h"
+    }, {
+      "id": "5-5-4i",
+      "t": "line",
+      "w": "watson",
+      "x": "……はい。記録を、続けます",
+      "e": "recording",
+      "k": "C5-5:5-5-4i"
     }, {
       "id": "5-5-5",
       "t": "band",
@@ -165228,7 +165534,7 @@ const XmasNovelVolumeSheet = ({
     className: "mh-nv-serif mh-nv-gold mb-1 text-center text-[18px] font-black"
   }, "音量"), React.createElement("div", {
     className: "mh-nv-plain mb-3 text-center text-[11px] font-bold text-slate-300"
-  }, "事件簿の中だけの音量です(ゲーム全体の音量の設定に掛かります)"), React.createElement("div", {
+  }, "事件簿の中だけの音量です(ゲーム全体の音量とは別。100 でゲームの音量 100 と同じ大きさ)"), React.createElement("div", {
     className: "space-y-3"
   }, XMAS_NOVEL_VOLUME_KINDS.map(({
     k,

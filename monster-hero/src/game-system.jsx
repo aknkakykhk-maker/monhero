@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2ac9774468b4ab90
+// generated-sha256: 1c938642a930b1fa
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6494,7 +6494,7 @@ const Audio_ = (() => {
         //   Tone の時計は効果音を鳴らしていないあいだもずっと本体を起こし続けていた。
         //   効果音は Tone.now() から直接鳴らしていて時計の予定表(Transport)を使わないので、音の出方は変わらない
         try { const toneCtx = Tone.getContext && Tone.getContext(); if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25; } catch (e) {}
-        seBus = new Tone.Gain(_gainFromPct(seVolumePct) * nvScale('se')).toDestination();
+        seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
         uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
         reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(seBus);
         try { await reverb.ready; } catch (e) {}
@@ -6687,6 +6687,11 @@ const Audio_ = (() => {
   };
   const _gainFromPct = (pct) => pct <= 0 ? 0 : Math.pow(10, (-40 + (Math.min(100, pct) / 100) * 40) / 20);
   const _bgmGain = (pct) => pct <= 0 ? 0 : Math.pow(10, (-55 + (Math.min(100, pct) / 100) * 55) / 20) * 0.55;
+  // 曲・効果音の口の土台の大きさ。事件簿が開いているあいだ(nvVol がある)は、ゲーム全体の音量を掛けない別枠にする
+  //   (2026-11-29 社長「ゲーム内音量が小さいとここが100でもちいさい」→「別枠にする」・台帳 r1126-116 追記1)。
+  //   事件簿の 100 = ゲームの音量 100 と同じ大きさ。ただしゲーム全体の音量が 0(=消音・超省エネなどで 0 にしている画面も含む)のときは鳴らさない
+  const nvBgmBase = () => (nvVol ? (bgmVolumePct > 0 ? _bgmGain(100) : 0) : _bgmGain(bgmVolumePct));
+  const nvSeBase = () => (nvVol ? (seVolumePct > 0 ? _gainFromPct(100) : 0) : _gainFromPct(seVolumePct));
 
   // HTMLAudioElementはiOSの消音スイッチを無視するため使用しない。mp3を取得・デコードし、
   // BGMもジングルもAudioBufferSourceNodeだけで出力する。
@@ -6704,7 +6709,7 @@ const Audio_ = (() => {
     masterOut.connect(analyser);
     analyser.connect(ctx.destination);
     bgmGain = ctx.createGain();
-    bgmGain.gain.value = _bgmGain(bgmVolumePct) * nvScale('bgm');
+    bgmGain.gain.value = nvBgmBase() * nvScale('bgm');
     bgmGain.connect(masterOut);
   };
   const getAudioCtx = () => {
@@ -6874,7 +6879,7 @@ const Audio_ = (() => {
   const resolveTrack = key => BGM_TRACK_BY_ID[key] || BGM_TRACK_BY_KEY[key] || null;
   const safeTrackGain = track => Math.max(0, Math.min(1.25, Number.isFinite(track?.gain) ? track.gain : 1));
   // ★fadeToBGM で下げている途中でも、次の曲を鳴らすときは予定を消してから音量を戻す(0のまま止まらないように)
-  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, _bgmGain(bgmVolumePct) * safeTrackGain(track) * nvScale('bgm')); } };
+  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm')); } };
 
   const startBgmBuffer = (key, track, buffer, request) => {
     const ctx = getAudioCtx();
@@ -7616,22 +7621,23 @@ const Audio_ = (() => {
   const setUiSeVolume = (pct) => { uiSeVolumePct = pct; if (uiBus && Tone) { try { uiBus.gain.rampTo(_gainFromPct(pct), 0.05); } catch (e) {} } };
   const uiSeVolume = () => uiSeVolumePct; // 検査が「ボタンの音の口が0でないか」を見る口
   const setSeVolume = (pct) => { seVolumePct = pct; nvApplyBuses(); };
-  // 効果音の口と、事件簿の環境音・時計の口の大きさを、いまの効果音の音量 × 事件簿の倍率にそろえる(どの口もゲームの効果音の音量の決まり=0にする画面などに従う)
+  // 効果音の口と、事件簿の環境音・時計の口の大きさを、土台(nvSeBase)× 事件簿の倍率にそろえる。
+  //   事件簿の中はゲームの効果音の音量を掛けない(別枠)。ゲームの効果音の音量が 0(消音・0 にする画面など)のときだけ鳴らさない
   const nvApplyBuses = () => {
     if (!Tone) return;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (seBus) { try { seBus.gain.rampTo(base * nvScale('se'), 0.05); } catch (e) {} }
     if (nvAmbBus) { try { nvAmbBus.gain.rampTo(base * nvScale('amb'), 0.05); } catch (e) {} }
     if (nvClockBus) { try { nvClockBus.gain.rampTo(base * nvScale('clock'), 0.05); } catch (e) {} }
   };
   const nvBusOf = (k) => {
     if (!Tone) return null;
-    const base = _gainFromPct(seVolumePct);
+    const base = nvSeBase();
     if (k === 'amb') { if (!nvAmbBus) nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination(); return nvAmbBus; }
     if (!nvClockBus) nvClockBus = new Tone.Gain(base * nvScale('clock')).toDestination(); return nvClockBus;
   };
   // 事件簿の効果音の素材庫(r1126-115 追記7③・79-xmas-novel-se.jsx)の合成の音の出口。WebAudio の部品で作る音を、Tone の音の世界の口へつなぐ。
-  //   k: 'se'(効果音の口 seBus)/ 'clock'(時計の音の口)/ 'amb'(環境音の口)。どれもゲームの効果音の音量 × 事件簿の倍率。鳴らせないときは null
+  //   k: 'se'(効果音の口 seBus)/ 'clock'(時計の音の口)/ 'amb'(環境音の口)。どれも土台(事件簿の中はゲームの音量を掛けない)× 事件簿の倍率。鳴らせないときは null
   const nvSynthOut = async (k) => {
     if (!enabled) return null;
     await ensure();
@@ -7931,7 +7937,16 @@ const Audio_ = (() => {
   // 動画は曲と同じ扱いにして、BGM の音量と同じ曲線(_gainFromPct)で返す。音を切っている・BGM が 0 なら 0
   const videoGain = () => (enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0);
   // novelVolume … 事件簿の音量の倍率をいま入れているか(検査が見る口。null = 事件簿の外 = 1倍)
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  // novelOutLevels … 曲・効果音・環境音・時計の音の口に入れる大きさ(計算の値と、作ってある口の実際の値)と、ゲームの音量 100 のときの大きさ(検査が見る口。音は変えない)
+  const nodeGain = (n) => { try { const g = n && n.gain; const v = g && (typeof g.value === 'number' ? g.value : null); return Number.isFinite(v) ? v : null; } catch (e) { return null; } };
+  const novelOutLevels = () => ({
+    want: { bgm: nvBgmBase() * nvScale('bgm'), se: nvSeBase() * nvScale('se'), amb: nvSeBase() * nvScale('amb'), clock: nvSeBase() * nvScale('clock') },
+    node: { bgm: nodeGain(bgmGain), se: nodeGain(seBus), amb: nodeGain(nvAmbBus), clock: nodeGain(nvClockBus) },
+    game100: { bgm: _bgmGain(100), se: _gainFromPct(100) },
+    gamePct: { bgm: bgmVolumePct, se: seVolumePct },
+    enabled,
+  });
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // ---- part: 14-success-sound.jsx ----
@@ -70413,6 +70428,15 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"4-5-2","t":"line","w":"momosuke","x":"もう、誰もいなくならないよね……？","f":"close","e":"crying","k":"C4-5:4-5-2"},
 {"id":"4-5-3","t":"line","w":"dra","x":"もも……。おでが、ずっとそばにいるからな","e":"troubled","k":"C4-5:4-5-3"},
 {"id":"4-5-4","t":"line","w":"sorashido","x":"(メモ)12年前の鐘と、あの夜の鐘。どちらも早かった。……柱時計の針を動かせる人","e":"normal","k":"C4-5:4-5-4"},
+{"id":"4-5-4b","t":"band","x":"暖炉の前に、毛布がいくつも並ぶ。部屋で寝ると決めたはずなのに、結局、誰もホールから離れられなかった","k":"C4-5:4-5-4b"},
+{"id":"4-5-4c","t":"line","w":"shirase","x":"……ごめんなさい。少しだけ、1人にしてください。部屋の鍵は、かけますから","k":"C4-5:4-5-4c"},
+{"id":"4-5-4d","t":"line","w":"erubin","x":"白瀬さん……。何かあったら、すぐ呼んでね。俺、ここで起きてるから","e":"troubled","k":"C4-5:4-5-4d"},
+{"id":"4-5-4e","t":"band","x":"白瀬の足音が、階段を上がっていく。扉の閉まる音。鍵の回る音。……それきり、2階は静かになった","wait":1000,"k":"C4-5:4-5-4e"},
+{"id":"4-5-4f","t":"line","w":"kiki","x":"(ノートに書く)白瀬さん、お部屋へ。……書いておかないと、こわいでつ","e":"troubled","k":"C4-5:4-5-4f"},
+{"id":"4-5-4g","t":"line","w":"momosuke","x":"(毛布にくるまったまま、みんなの顔を、1人ずつ見ていく)……ねえ。この中に、ほんとに、いるの？","e":"troubled","k":"C4-5:4-5-4g"},
+{"id":"4-5-4h","t":"band","x":"誰も、答えなかった。暖炉の薪がはぜるたびに、何人かの肩が、びくりと跳ねた","k":"C4-5:4-5-4h"},
+{"id":"4-5-4i","t":"line","w":"myua","x":"(編みかけのマフラーを握ったまま)……あつくん。寝ちゃだめだよ。……あたしも、寝ないから","e":"troubled","k":"C4-5:4-5-4i"},
+{"id":"4-5-4j","t":"line","w":"atsu","x":"……うん。朝まで、起きてる……！","e":"troubled","k":"C4-5:4-5-4j"},
 {"id":"4-5-5","t":"band","x":"同じ頃。暗い屋根裏","k":"C4-5:4-5-5"},
 {"id":"4-5-6","t":"line","secret":true,"x":"……次は、白い人","n":"？？？","e":"troubled","k":"C4-5:4-5-6"},
 {"id":"4-5-7","t":"panel","x":"","ops":[{"id":"kuroba","st":"dead"}],"k":"C4-5:4-5-7"},
@@ -70453,8 +70477,19 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"5-2-8c","t":"clue","clue":"えるびんの写真","x":"鏡の廊下でえるびんが撮った写真。奥の鏡の隅に、黒いフードの影が写っている","k":"C5-2:5-2-8c"},
 {"id":"5-2-9","t":"line","w":"mochimaru","x":"ぼく、鏡のふちまでは、磨いてないっちー。いつもほこりだらけのはずなのに……奥の1枚だけ、きれいだっちー","k":"C5-2:5-2-9"},
 {"id":"5-2-9z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"band","x":"ほこりのない、鏡のふち。……誰かが、何度もそこに指をかけて、開け閉めした跡だった","k":"C5-2:5-2-9z[end_G=1]"},
-{"id":"5-2-9c","t":"clue","clue":"ほこりのない鏡のふち","x":"鏡の廊下の奥の1枚だけ、ふちにほこりがない","k":"C5-2:5-2-9c"},{"t":"q","id":"A5i","kind":"action","x":"夜になったら、みなさんの前で話す——白瀬は、そう言った。夜まで、まだ少し時間がある——","replies":{},"label":"行動の選択","options":[{"to":"C5-3","x":"いつも通り、夜のホールでみんなと白瀬を待つ"},{"gold":1,"to":"IF1-1","x":"白瀬のそばを離れない"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C5-2:A5i"}]},
-{"id":"C5-3","chapter":"C5","title":"白瀬が消える","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C5-4","rows":[{"id":"5-3-1","t":"band","x":"夜。ホールにみんなが集まる。白瀬の席だけが、空いている","k":"C5-3:5-3-1"},
+{"id":"5-2-9c","t":"clue","clue":"ほこりのない鏡のふち","x":"鏡の廊下の奥の1枚だけ、ふちにほこりがない","k":"C5-2:5-2-9c"},
+{"id":"5-2-10","t":"band","x":"廊下を引きあげるとき。奥の鏡に、白いケープが映った。廊下の端に、白瀬が立っていた","k":"C5-2:5-2-10"},
+{"id":"5-2-11","t":"line","w":"shirase","x":"……夜に。ホールで、お待ちしています","k":"C5-2:5-2-11"},
+{"id":"5-2-12","t":"line","w":"erubin","x":"白瀬さん、1人で大丈夫？ ……一緒に、下まで行こうか","e":"normal","k":"C5-2:5-2-12"},
+{"id":"5-2-13","t":"line","w":"shirase","x":"ありがとう。……でも、少しだけ、1人で言葉を探したいんです。ちゃんと、伝えられるように","k":"C5-2:5-2-13"},
+{"id":"5-2-14","t":"band","x":"白いケープが、廊下の角に消えていく。並んだ鏡の中の白瀬だけが、いつまでも、こちらを見ているように見えた","k":"C5-2:5-2-14"},{"t":"q","id":"A5i","kind":"action","x":"夜になったら、みなさんの前で話す——白瀬は、そう言った。夜まで、まだ少し時間がある——","replies":{},"label":"行動の選択","options":[{"to":"C5-3","x":"いつも通り、夜のホールでみんなと白瀬を待つ"},{"gold":1,"to":"IF1-1","x":"白瀬のそばを離れない"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C5-2:A5i"}]},
+{"id":"C5-3","chapter":"C5","title":"白瀬が消える","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C5-4","rows":[{"id":"5-3-0a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"夜。ホールの暖炉の前に、椅子がひとつ多く並べてある。白瀬のために、もちまるが置いた椅子","k":"C5-3:5-3-0a"},
+{"id":"5-3-0b","t":"band","x":"柱時計が、カチ、カチ、と時を刻む。約束の時刻は、もう、過ぎていた","se":"tick","seN":2,"k":"C5-3:5-3-0b"},
+{"id":"5-3-0c","t":"line","w":"mochimaru","x":"お茶、冷めちゃったっちー。……温め直してくるっちー","k":"C5-3:5-3-0c"},
+{"id":"5-3-0d","t":"line","w":"erubin","x":"……俺、呼んでこようか","e":"troubled","k":"C5-3:5-3-0d"},
+{"id":"5-3-0e","t":"line","w":"ichika","x":"いいえ、わたしが。……お部屋を、見てまいります","k":"C5-3:5-3-0e"},
+{"id":"5-3-0f","t":"band","x":"イチーカの足音が、階段を上がっていく。……しばらくして、その足音が、急に速くなった","k":"C5-3:5-3-0f"},
+{"id":"5-3-1","t":"band","x":"空いたままの椅子を、誰も、見ないようにしていた","k":"C5-3:5-3-1"},
 {"id":"5-3-2","t":"line","w":"kiki","x":"白瀬さん……みんなの前で話すって、言ってたのに……","e":"troubled","k":"C5-3:5-3-2"},
 {"id":"5-3-3","t":"line","w":"ichika","x":"お部屋に、いらっしゃいません","k":"C5-3:5-3-3"},
 {"id":"5-3-4","t":"band","x":"白瀬のベッドの上に、黒いカード。『あの夜、扉を閉めた手に、同じ寒さを ——黒いサンタ』","paper":{"k":"card-black"},"k":"C5-3:5-3-4"},
@@ -70472,22 +70507,36 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"Q5a-ok-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"あれが、扉でつ！","e":"surprise","to":"C5-4"},
 {"id":"Q5a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"鏡！ 奥の1枚だけ、ふちにほこりがないの。誰かが、何回も触ってるってこと。……あれが、扉なんだ！","e":"normal","to":"C5-4"}]},"label":"推理の問い④","score":true,"pass":true,"answer":["ほこりのない鏡のふち"],"k":"C5-3:Q5a","near":["えるびんの写真"]}]},
 {"id":"C5-4","chapter":"C5","title":"鏡の向こう","cond":null,"bgm":"melo_sad_song_short","bg":"朝の鏡の廊下","next":"C5-5","rows":[{"id":"5-4-1","t":"band","x":"けれど、奥の1枚は、押しても、叩いても、びくともしない。開け方が分からないまま、みんなで夜通し、鏡の前を調べ続けた","k":"C5-4:5-4-1"},
+{"id":"5-4-1b","t":"band","x":"ろうそくの火に、並んだ鏡が揺れる。何十もの青白い顔が、鏡の中から、こちらを見返していた","k":"C5-4:5-4-1b"},
+{"id":"5-4-1c","t":"line","w":"momosuke","x":"……鏡、こわい。……鏡の中の、ももの後ろに、誰か立ってる気がする……","e":"crying","k":"C5-4:5-4-1c"},
+{"id":"5-4-1d","t":"line","w":"kiki","x":"(奥の鏡を、両手で叩き続ける)白瀬さん……！ 聞こえまつか……！ 白瀬さん……！","e":"crying","k":"C5-4:5-4-1d"},
+{"id":"5-4-1e","t":"band","x":"返事は無い。ききの声だけが、鏡から鏡へ、何度も跳ね返っていった","k":"C5-4:5-4-1e"},
 {"id":"5-4-2","t":"band","x":"朝。雪の光が差しこむと、奥の鏡の下の隙間に、赤い手袋の指先が挟まっているのが見えた","k":"C5-4:5-4-2"},
 {"id":"5-4-2c","t":"clue","clue":"赤い手袋","x":"白瀬の赤い毛糸の手袋。朝、鏡の廊下の奥の鏡の下の隙間に、片方挟まっていた","k":"C5-4:5-4-2c"},
 {"id":"5-4-3","t":"line","w":"atsu","x":"……手袋の所、隙間がある。ここに指をかけて、引けば……","e":"normal","k":"C5-4:5-4-3"},
 {"id":"5-4-4","t":"band","x":"ギィ……","fx":["se"],"se":"tap","k":"C5-4:5-4-4"},
+{"id":"5-4-4b","t":"band","x":"ろうそくを差し入れる。火が、横に倒れるほど細くなる。……白い物が、すぐそこに見えた","k":"C5-4:5-4-4b"},
 {"id":"5-4-5","t":"band","x":"細く冷たい通り道。白いケープの白瀬が、鏡の裏に背中をつけて、座りこんでいた","fx":["fallen"],"body":"shirase","noBlood":true,"death":{"w":"shirase","p":"鏡の裏の細い通り道","h":"鏡の裏に背中をつけて、座りこんだまま凍えていた"},"wait":1000,"pace":"slow","k":"C5-4:5-4-5"},
 {"id":"5-4-6","t":"band","x":"顔は青白く、唇は紫に変わっている。手袋のない右手が、鏡の裏の板に、まだ爪を立てたまま凍りついていた","body":"shirase","noBlood":true,"k":"C5-4:5-4-6"},
 {"id":"5-4-7","t":"band","x":"鏡の裏には、何十本もの、赤い引っかき傷。爪の間から流れた血が、板の上で細い筋になって固まっている","fx":["bleed"],"body":"shirase","noBlood":true,"k":"C5-4:5-4-7"},
 {"id":"5-4-8","t":"line","w":"erubin","x":"白瀬さん……！ 白瀬さん！！","f":"close","e":"crying","k":"C5-4:5-4-8"},
 {"id":"5-4-9","t":"line","w":"sorashido","x":"……えるさん、触らないでください。……もう、冷たくなっています。ここで、一晩じゅう、鏡をかいて……","e":"troubled","k":"C5-4:5-4-9"},
 {"id":"5-4-10","t":"line","w":"kiki","x":"鏡のすぐ向こうに……私たち、一晩じゅう、ここにいたのに……！ 聞こえなかったでつ……何も……！","f":"close","e":"crying","k":"C5-4:5-4-10"},
-{"id":"5-4-11","t":"band","x":"鏡は、内側の音を、1つも通さなかった","k":"C5-4:5-4-11"},
+{"id":"5-4-10b","t":"band","x":"鏡は、内側の音を、1つも通さなかった","k":"C5-4:5-4-10b"},
+{"id":"5-4-10c","t":"line","w":"myua","x":"(あつの袖をつかんで、震えている)……やだ……やだよ……。昨日、ふつうに、しゃべってたのに……","e":"crying","k":"C5-4:5-4-10c"},
+{"id":"5-4-10d","t":"line","w":"momosuke","x":"(その場にしゃがみこみ、耳をふさぐ)","e":"crying","k":"C5-4:5-4-10d"},
+{"id":"5-4-10e","t":"line","w":"mochimaru","x":"ぼく、毎朝、この廊下を通ってたのに……。鏡の、すぐ向こうに、白瀬さまが……っちー……","k":"C5-4:5-4-10e"},
+{"id":"5-4-10f","t":"line","w":"dra","x":"(通り道の暗がりを、じっと見つめたまま、大きな拳を握りしめている)","e":"troubled","k":"C5-4:5-4-10f"},
+{"id":"5-4-10g","t":"line","w":"atsu","x":"……また、間に合わなかった……！ また……！","e":"angry","k":"C5-4:5-4-10g"},
+{"id":"5-4-10h","t":"line","w":"kyuko","x":"(鏡の扉の外で、立ちつくしている)……ここ、こんなに、寒いんだ……","e":"troubled","k":"C5-4:5-4-10h"},
+{"id":"5-4-11","t":"band","x":"誰も、すぐには、白瀬を通り道から出してあげられなかった。氷のような空気だけが、鏡の扉から流れ続けた","k":"C5-4:5-4-11"},
 {"id":"5-4-11b","t":"band","x":"もみの木の下から、白瀬の包みも消えていた","k":"C5-4:5-4-11b"},
 {"id":"5-4-12","t":"band","x":"白瀬のケープのポケットに、書きかけの手紙が入っていた","k":"C5-4:5-4-12"},
 {"id":"5-4-13","t":"band","x":"『12年前の夜。わたしは黒羽さんに言われて、0時の鐘で裏口を閉めました。外にカノンさんがいるとは知らずに。……「聖夜のロンド」は、カノンさんの曲です。ごめんなさい』","paper":{"k":"letter"},"k":"C5-4:5-4-13"},
 {"id":"5-4-13c","t":"clue","clue":"白瀬の手紙","x":"白瀬が残した書きかけの手紙。12年前、黒羽に言われて0時の鐘で裏口を閉めた。「聖夜のロンド」はカノンの曲","k":"C5-4:5-4-13c"},
 {"id":"5-4-14","t":"line","w":"erubin","x":"……1人で、ずっと持ってたんだね……","e":"crying","k":"C5-4:5-4-14"},
+{"id":"5-4-14b","t":"band","x":"えるびんが、自分のマフラーを外して、白瀬の肩に、そっとかけた","k":"C5-4:5-4-14b"},
+{"id":"5-4-14c","t":"line","w":"erubin","x":"……ごめんね。もっと早く、見つけてあげられなくて。……もう、1人で持たなくていいからね","e":"crying","k":"C5-4:5-4-14c"},
 {"id":"5-4-15","t":"band","x":"暗転","k":"C5-4:5-4-15"},{"t":"q","id":"A5b","kind":"action","x":"白瀬が運び出されたあとも、鏡の裏の通り道は、暗く、奥へ続いている——","replies":{},"label":"行動の選択","options":[{"to":"C5-5","x":"みんなと、鏡の廊下へ戻る"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1},{"k":"f_late_tell5","op":"=","v":1}]}]},"to":"XB-11-1","x":"みんなが戻るあいだに、あつが、通り道の奥をもう少しだけ調べる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2},{"k":"f_late_tell5","op":"=","v":1}]}]},"to":"XB-11-1","x":"みんなが戻るあいだに、ソラシドが、通り道の奥をもう少しだけ調べる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1},{"k":"f_late_tell5","op":"=","v":0}]}]},"to":"XB-11-S","x":"みんなが戻るあいだに、あつが、通り道の奥をもう少しだけ調べる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2},{"k":"f_late_tell5","op":"=","v":0}]}]},"to":"XB-11-S","x":"みんなが戻るあいだに、ソラシドが、通り道の奥をもう少しだけ調べる"}],"k":"C5-4:A5b"}]},
 {"id":"XB-11-S","chapter":"C5","title":"奥の暗がり","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"鏡の裏の通り道","next":"C5-5","rows":[{"id":"XB-11-S-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"みんなの足音が、鏡の廊下へ遠ざかっていく。あつは、細い通り道の奥へ、1歩、足を踏み入れた","k":"XB-11-S:XB-11-S-1a"},
 {"id":"XB-11-S-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"みんなの足音が、鏡の廊下へ遠ざかっていく。ソラシドは、細い通り道の奥へ、1歩、足を踏み入れた","k":"XB-11-S:XB-11-S-1s"},
@@ -70500,6 +70549,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"5-5-2","t":"line","w":"atsu","x":"黒いサンタも、ここから……？","e":"normal","k":"C5-5:5-5-2"},
 {"id":"5-5-3","t":"line","w":"watson","x":"通り道は、外の空気と繋がっています。夜の間は、外と同じくらい冷えます","e":"normal","k":"C5-5:5-5-3"},
 {"id":"5-5-4","t":"line","w":"erubin","x":"(写真を見つめて)……この影。誰なんだろう","e":"troubled","k":"C5-5:5-5-4"},
+{"id":"5-5-4b","t":"band","x":"白瀬の部屋の机の上で、ろうそくが、根もとまで燃えつきていた。最後まで、誰かを待っていたように","k":"C5-5:5-5-4b"},
+{"id":"5-5-4c","t":"line","w":"kiki","x":"『夜になったら、ちゃんと話します』って……。私、『待ってまつ』って、言ったのに……","e":"crying","k":"C5-5:5-5-4c"},
+{"id":"5-5-4d","t":"line","w":"myua","x":"……ドラケン。なんか知ってるなら、言ってよ。……ずっと、何か言いかけて、やめてるぢゃん……！","f":"close","e":"angry","k":"C5-5:5-5-4d"},
+{"id":"5-5-4e","t":"line","w":"dra","x":"……おでは……。……ごめん","e":"troubled","k":"C5-5:5-5-4e"},
+{"id":"5-5-4f","t":"line","w":"atsu","x":"みゅあ。……今は、やめよう。ドラちゃんを責めても、白瀬さんは戻らない……","e":"troubled","k":"C5-5:5-5-4f"},
+{"id":"5-5-4g","t":"band","x":"ドラは、何も言わずに、その場を離れていった。みゅあは、自分の口を押さえて、その背中を見送るしかなかった","k":"C5-5:5-5-4g"},
+{"id":"5-5-4h","t":"line","w":"sorashido","x":"……2人目です。ワトソンくん。これ以上は、1人も、増やしません","e":"troubled","k":"C5-5:5-5-4h"},
+{"id":"5-5-4i","t":"line","w":"watson","x":"……はい。記録を、続けます","e":"recording","k":"C5-5:5-5-4i"},
 {"id":"5-5-5","t":"band","x":"同じ頃。暗い屋根裏","k":"C5-5:5-5-5"},
 {"id":"5-5-6","t":"line","secret":true,"x":"……あの手が、閉めたんだ。……これで、いいんだよね","n":"？？？","e":"troubled","k":"C5-5:5-5-6"},
 {"id":"5-5-7","t":"panel","x":"","ops":[{"id":"shirase","st":"dead"},
@@ -77448,7 +77505,8 @@ const XMAS_NOVEL_ICONS = {
 
 // ---- 事件簿の専用の音量(2026-11-28 社長「読んでる最中に専用の音量設定がほしい」・台帳 r1126-116) ----
 //  新しいキー mh_xmas_novel_volume_v1 に { v:1, bgm, se, amb, clock }(どれも 0〜100 の整数)。無い・壊れているときは 100(今までの聞こえ方)。
-//  ゲーム全体の音量(mh_bgm_volume・mh_se_volume など)は読まない・書かない。ここの値は、その上に掛ける倍率(14-audio.jsx の setNovelVolume)
+//  ゲーム全体の音量(mh_bgm_volume・mh_se_volume など)は読まない・書かない。ここの値は倍率(14-audio.jsx の setNovelVolume)。
+//  事件簿の中はゲーム全体の音量を掛けない別枠(r1126-116 追記1): 100 = ゲームの音量 100 の大きさ。ゲーム側が 0(消音)のときだけ鳴らさない
 const XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1';
 const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([
   { k: 'bgm', label: '曲', note: '流れる曲' },
@@ -77477,7 +77535,7 @@ const XmasNovelVolumeSheet = ({ vol, onChange, onClose }) => {
     <div className="mh-nv-sheet" data-xmas-novel-sheet="volume" onClick={onClose}>
       <div className="mh-nv-panel" onClick={(e) => e.stopPropagation()}>
         <div className="mh-nv-serif mh-nv-gold mb-1 text-center text-[18px] font-black">音量</div>
-        <div className="mh-nv-plain mb-3 text-center text-[11px] font-bold text-slate-300">事件簿の中だけの音量です(ゲーム全体の音量の設定に掛かります)</div>
+        <div className="mh-nv-plain mb-3 text-center text-[11px] font-bold text-slate-300">事件簿の中だけの音量です(ゲーム全体の音量とは別。100 でゲームの音量 100 と同じ大きさ)</div>
         <div className="space-y-3">
           {XMAS_NOVEL_VOLUME_KINDS.map(({ k, label, note }) => (
             <div key={k} data-xmas-novel-volume={k} className="mh-nv-vol-row">
