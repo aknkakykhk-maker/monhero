@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+// 事件簿の「遺された影」(見た死の図鑑・r1126-115 追記34)を、進み具合ごとに撮って確かめる
+// 使い方: node tools/novel/xmas-novel-deaths-shots.js <出力ディレクトリ>        縦 390×844・横 844×390
+//         node tools/novel/xmas-novel-deaths-shots.js <出力ディレクトリ> --tate  縦だけ
+//  確かめる: 何も見ていないと目次の項目が押せない / 見た死の数が保存どおり / 1頁を開ける / 画面のエラーが無い /
+//            全部の数が台本の〔死:〕の印の数(主役の a・s は1件)と同じ / 「新」の印が2回目に消える
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const OUT = path.resolve(process.argv[2] || 'shots');
+const PORT = 8000 + Math.floor(Math.random() * 900);
+const snap = (id) => ({ scene: `${id}-1`, idx: 0, flags: {}, clues: [], ans: {}, panel: {} });
+//  open … 開いている見込みの数(読んだ行は readTo の章の全部の行。結末は endings)
+const STAGES = [
+  { name: '0-none', save: { snaps: { C1: snap('C1') }, read: ['C1-1:1-1-1'] }, open: 0 },
+  // 第一章〜第五章を読み、強制の結末1つ・名指しの結末1つ・行方知れず1つを見た → 黒羽・白瀬(本編)+3
+  { name: '1-some', save: { endings: ['END-X1', 'END-M2', 'END-X9'], cur: { scene: 'C1-1', idx: 0, flags: { f_A1: 2 }, clues: [], ans: {}, panel: {} } }, readTo: ['C0', 'C1', 'C2', 'C3', 'C4', 'C5'], open: 5 },
+  { name: '2-all', save: {}, endAll: true, readTo: 'all', open: 'all' },
+];
+const VIEWS = process.argv.includes('--tate') ? [['tate', { width: 390, height: 844 }]]
+  : [['tate', { width: 390, height: 844 }], ['yoko', { width: 844, height: 390 }], ['yokosmall', { width: 667, height: 375 }]];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
+const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
+  const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+
+(async () => {
+  let pw; try { pw = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } catch (e) { pw = require('playwright'); }
+  const { chromium } = pw;
+  fs.mkdirSync(OUT, { recursive: true });
+  const server = await serve();
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  let bad = 0;
+  const ng = (m) => { console.log(`NG: ${m}`); bad += 1; };
+  try {
+    for (const st of STAGES) for (const [vn, vp] of VIEWS) {
+      const page = await (await browser.newContext({ viewport: vp, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
+      const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+      await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      await page.addInitScript((seed) => {
+        const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+        put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
+        put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_masu_migrated', true);
+        put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
+        if (!localStorage.getItem('mh_xmas_novel_v1')) put('mh_xmas_novel_v1', seed);
+      }, { cur: null, ...st.save });
+      await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
+      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
+      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
+      const info = await page.evaluate(({ readTo, endAll }) => {
+        const sv = JSON.parse(localStorage.getItem('mh_xmas_novel_v1') || '{}');
+        const S = XMAS_NOVEL_SCRIPT;
+        if (readTo) {
+          const read = [...(sv.read || [])];
+          (S.scenes || []).forEach((sc) => { if (readTo === 'all' || (readTo.includes(sc.chapter) && /^C\d+-/.test(sc.id))) (sc.rows || []).forEach((r) => { if (r && r.k) read.push(r.k); }); });
+          sv.read = read;
+        }
+        if (endAll) sv.endings = S.scenes.filter((s) => s.ending).map((s) => s.ending.id);
+        localStorage.setItem('mh_xmas_novel_v1', JSON.stringify(sv));
+        // 台本の〔死:〕の数(主役の a / s の同じ場面の行は1件)
+        const keys = new Set();
+        S.scenes.forEach((s) => s.rows.forEach((r) => { if (r && r.death) keys.add(`${s.id}:${r.death.w || r.death.n}`); }));
+        return { marks: keys.size, total: xmasNovelDeathEntries(S).length };
+      }, { readTo: st.readTo || null, endAll: !!st.endAll });
+      if (info.marks !== info.total) ng(`図鑑の数 ${info.total} が台本の印の数 ${info.marks} と違う`);
+      await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
+      const btn = page.locator('[data-xmas-novel-deaths-open]');
+      await btn.waitFor({ timeout: 8000 });
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: path.join(OUT, `${st.name}-menu-${vn}.jpg`), type: 'jpeg', quality: 80 });
+      const want = st.open === 'all' ? info.total : st.open;
+      if (want === 0) {
+        if (!(await btn.isDisabled())) ng(`${st.name}: 何も見ていないのに目次の「遺された影」が押せる`);
+      } else {
+        if (await btn.getAttribute('data-glow') == null) ng(`${st.name}: 新しく見た死があるのに目次が灯らない`);
+        await btn.click();
+        await page.locator('[data-xmas-novel-deaths]').waitFor({ timeout: 8000 });
+        await page.waitForTimeout(700);
+        const n = await page.locator('[data-xmas-novel-death][data-open]').count();
+        const all = await page.locator('[data-xmas-novel-death]').count();
+        if (n !== want) ng(`${st.name} ${vn}: 開いた死 ${n}(見込み ${want})`);
+        if (all !== info.total) ng(`${st.name} ${vn}: 並んだ数 ${all}(台本 ${info.total})`);
+        const news = await page.locator('[data-xmas-novel-death][data-new]').count();
+        if (news !== want) ng(`${st.name} ${vn}: 初めて開いたのに「新」が ${news}(見込み ${want})`);
+        await page.screenshot({ path: path.join(OUT, `${st.name}-list-${vn}.jpg`), type: 'jpeg', quality: 80 });
+        const picks = await page.locator('[data-xmas-novel-death][data-open]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death')));
+        const shots = st.name === '2-all' ? picks.filter((_, i) => i % 3 === 0) : picks;
+        for (const id of shots) {
+          await page.locator(`[data-xmas-novel-death="${id}"]`).click();
+          await page.locator('[data-xmas-novel-death-page]').waitFor({ timeout: 5000 });
+          await page.waitForTimeout(500);
+          await page.screenshot({ path: path.join(OUT, `${st.name}-page-${id.replace(/[^A-Za-z0-9-]/g, '_')}-${vn}.jpg`), type: 'jpeg', quality: 80 });
+          await page.locator('[data-xmas-novel-death-close]').click();
+          await page.waitForTimeout(150);
+        }
+        // 2回目に開くと「新」は消える
+        await page.locator('[data-xmas-novel-deaths-back]').click();
+        await page.waitForTimeout(300);
+        if (await btn.getAttribute('data-glow') != null) ng(`${st.name}: 図鑑を開いたあとも目次が灯ったまま`);
+        await btn.click();
+        await page.waitForTimeout(500);
+        const news2 = await page.locator('[data-xmas-novel-death][data-new]').count();
+        if (news2) ng(`${st.name}: 2回目に開いても「新」が ${news2}`);
+      }
+      console.log(`${errors.length ? 'NG' : 'OK'}: ${st.name} ${vn}(図鑑 ${info.total}件)${errors.length ? ` エラー ${errors[0]}` : ''}`);
+      if (errors.length) bad += 1;
+      await page.context().close();
+    }
+  } finally { await browser.close(); server.close(); }
+  process.exit(bad ? 1 : 0);
+})();

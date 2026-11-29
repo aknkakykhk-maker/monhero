@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 98b25fc6d438e33d
+// source-sha256: 764b3db3271731c1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -116500,6 +116500,7 @@ const HomeXmasEventEntry = ({
   }, '\u00a0'), "3:59"))));
 };
 const XMAS_NOVEL_STORAGE_KEY = 'mh_xmas_novel_v1';
+const XMAS_NOVEL_READ_MAX = 15000;
 const XMAS_NOVEL_GAME = Object.freeze({
   series: 'モンヒロ事件簿',
   title: '呪いのセーブデータ',
@@ -117337,7 +117338,7 @@ const xmasNovelNormalize = (raw, script = null) => {
   return {
     v: 1,
     cur: xmasNovelNormalizeCur(r.cur, script),
-    read: strs(r.read, 6000),
+    read: strs(r.read, XMAS_NOVEL_READ_MAX),
     endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
     first,
     snaps,
@@ -120116,6 +120117,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "kuroba",
       "noBlood": true,
+      "death": {
+        "w": "kuroba",
+        "p": "裏口の外の雪原",
+        "h": "雪の上で、うつ伏せのまま、一晩で白く凍りついていた"
+      },
       "wait": 1000,
       "pace": "slow",
       "k": "C3-1:3-1-4"
@@ -122203,6 +122209,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "shirase",
       "noBlood": true,
+      "death": {
+        "w": "shirase",
+        "p": "鏡の裏の細い通り道",
+        "h": "鏡の裏に背中をつけて、座りこんだまま凍えていた"
+      },
       "wait": 1000,
       "pace": "slow",
       "k": "C5-4:5-4-5"
@@ -127782,6 +127793,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "吹きこんだ雪が、床に白く積もっている。ベッドの上で、えるびんは、毛布をかけたまま、横を向いて動かない",
       "body": "erubin",
+      "death": {
+        "w": "erubin",
+        "p": "客室のベッドの上",
+        "h": "毛布をかけたまま、横を向いて、もう動かなかった"
+      },
       "wait": 1000,
       "pace": "slow",
       "k": "C10-1:10-1-4"
@@ -128007,6 +128023,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。屋根裏へ上る通り道のはしごの下。ももすけが、仰向けに倒れていた",
       "fx": ["fallen"],
       "body": "momosuke",
+      "death": {
+        "w": "momosuke",
+        "p": "屋根裏へ上るはしごの下",
+        "h": "はしごの上の暗がりを見上げたまま、仰向けに倒れていた"
+      },
       "wait": 1000,
       "k": "C10-2:10-2-7"
     }, {
@@ -128160,6 +128181,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏口の外の雪の上。もちまるが、ランタンを探すように片手を伸ばしたまま、うつ伏せに倒れていた。後ろ頭の周りの雪だけが、赤く溶けて、くぼんでいる",
       "fx": ["fallen"],
       "body": "mochimaru",
+      "death": {
+        "w": "mochimaru",
+        "p": "裏口の外の雪の上",
+        "h": "ランタンを探すように片手を伸ばしたまま、うつ伏せに倒れていた"
+      },
       "wait": 1000,
       "k": "C10-3:10-3-7"
     }, {
@@ -128954,6 +128980,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏口の前に、あつが、うつ伏せに倒れていた。探偵の帽子が、少し先に転がっている",
       "fx": ["fallen"],
       "body": "atsu",
+      "death": {
+        "w": "lead",
+        "p": "夜の台所・裏口の前",
+        "h": "かんぬきへ手を伸ばしたまま、うつ伏せに倒れていた。そばに薪が一本"
+      },
       "k": "C2-X:2-X-6a"
     }, {
       "id": "2-X-6s",
@@ -128970,6 +129001,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏口の前に、ソラシドが、うつ伏せに倒れていた。そばに、ひびの入ったノートパソコン",
       "fx": ["fallen"],
       "body": "sorashido",
+      "death": {
+        "w": "lead",
+        "p": "夜の台所・裏口の前",
+        "h": "かんぬきへ手を伸ばしたまま、うつ伏せに倒れていた。そばに薪が一本"
+      },
       "k": "C2-X:2-X-6s"
     }, {
       "id": "2-X-7",
@@ -129173,6 +129209,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "atsu",
       "noBlood": true,
+      "death": {
+        "w": "lead",
+        "p": "書斎の机",
+        "h": "書斎の机に突っ伏したまま、もう動かなかった"
+      },
       "k": "C5-X:5-X-4a"
     }, {
       "id": "5-X-4s",
@@ -129190,6 +129231,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "sorashido",
       "noBlood": true,
+      "death": {
+        "w": "lead",
+        "p": "書斎の机",
+        "h": "書斎の机に突っ伏したまま、もう動かなかった"
+      },
       "k": "C5-X:5-X-4s"
     }, {
       "id": "5-X-5",
@@ -129435,6 +129481,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "扉の外。雪に埋もれた探偵の帽子の先で、あつが、扉に手を伸ばしたまま凍りついていた。後ろ頭の髪が、血で固まっている",
       "fx": ["bleed"],
       "body": "atsu",
+      "death": {
+        "w": "lead",
+        "p": "吹雪の裏口の外",
+        "h": "閉ざされた扉へ手を伸ばしたまま、雪の中で凍りついていた"
+      },
       "k": "C6-X:6-X-10a"
     }, {
       "id": "6-X-10s",
@@ -129451,6 +129502,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "扉の外。雪に埋もれたノートパソコンの先で、ソラシドが、扉に手を伸ばしたまま凍りついていた。後ろ頭の髪が、血で固まっている",
       "fx": ["bleed"],
       "body": "sorashido",
+      "death": {
+        "w": "lead",
+        "p": "吹雪の裏口の外",
+        "h": "閉ざされた扉へ手を伸ばしたまま、雪の中で凍りついていた"
+      },
       "k": "C6-X:6-X-10s"
     }, {
       "id": "6-X-11",
@@ -129748,6 +129804,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏の階段の下に、あつが、ねじれたような姿で倒れていた",
       "fx": ["fallen"],
       "body": "atsu",
+      "death": {
+        "w": "lead",
+        "p": "裏の階段の下",
+        "h": "階段の下で、ねじれたような姿のまま倒れていた"
+      },
       "k": "C2-Y:2-Y-13a"
     }, {
       "id": "2-Y-13s",
@@ -129764,6 +129825,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "裏の階段の下に、ソラシドが、ねじれたような姿で倒れていた。そばに、画面の割れたノートパソコン",
       "fx": ["fallen"],
       "body": "sorashido",
+      "death": {
+        "w": "lead",
+        "p": "裏の階段の下",
+        "h": "階段の下で、ねじれたような姿のまま倒れていた"
+      },
       "k": "C2-Y:2-Y-13s"
     }, {
       "id": "2-Y-14",
@@ -130053,6 +130119,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "はしごの下。あつが、仰向けに倒れていた。頭の下に、黒い血だまりが、ゆっくりと広がっていく",
       "fx": ["red"],
       "body": "atsu",
+      "death": {
+        "w": "lead",
+        "p": "壁の中の通り道・はしごの下",
+        "h": "はしごの上の暗がりを見上げたまま、仰向けに倒れていた"
+      },
       "k": "C10-X:10-X-10a"
     }, {
       "id": "10-X-10s",
@@ -130069,6 +130140,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "はしごの下。ソラシドが、仰向けに倒れていた。頭の下に、黒い血だまりが、ゆっくりと広がっていく",
       "fx": ["red"],
       "body": "sorashido",
+      "death": {
+        "w": "lead",
+        "p": "壁の中の通り道・はしごの下",
+        "h": "はしごの上の暗がりを見上げたまま、仰向けに倒れていた"
+      },
       "k": "C10-X:10-X-10s"
     }, {
       "id": "10-X-11",
@@ -130274,6 +130350,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "柱時計の足もとに、あつが、横向きに倒れていた。……息を、していなかった",
       "fx": ["fallen"],
       "body": "atsu",
+      "death": {
+        "w": "lead",
+        "p": "2階の廊下・柱時計の足もと",
+        "h": "柱時計の足もとで、横向きに倒れていた"
+      },
       "k": "C1-X:1-X-9a"
     }, {
       "id": "1-X-9s",
@@ -130290,6 +130371,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "柱時計の足もとに、ソラシドが、横向きに倒れていた。……息を、していなかった",
       "fx": ["fallen"],
       "body": "sorashido",
+      "death": {
+        "w": "lead",
+        "p": "2階の廊下・柱時計の足もと",
+        "h": "柱時計の足もとで、横向きに倒れていた"
+      },
       "k": "C1-X:1-X-9s"
     }, {
       "id": "1-X-10",
@@ -130473,6 +130559,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "山道の曲がり角。崖の手前の吹きだまりから、探偵の帽子の先がのぞいていた",
       "fx": ["fallen"],
       "body": "atsu",
+      "death": {
+        "w": "lead",
+        "p": "山道の曲がり角・崖の手前",
+        "h": "吹きだまりの中で、ランタンを握ったまま凍えていた"
+      },
       "k": "C3-X:3-X-7a"
     }, {
       "id": "3-X-7s",
@@ -130489,6 +130580,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "山道の曲がり角。崖の手前の吹きだまりから、ノートパソコンの角がのぞいていた",
       "fx": ["fallen"],
       "body": "sorashido",
+      "death": {
+        "w": "lead",
+        "p": "山道の曲がり角・崖の手前",
+        "h": "吹きだまりの中で、ランタンを握ったまま凍えていた"
+      },
       "k": "C3-X:3-X-7s"
     }, {
       "id": "3-X-8",
@@ -130804,6 +130900,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。開かずの部屋の床に、あつが、うつ伏せに倒れていた。探偵の帽子が、オルゴールの台の下に転がっている",
       "fx": ["fallen"],
       "body": "atsu",
+      "death": {
+        "w": "lead",
+        "p": "開かずの部屋の床",
+        "h": "オルゴールの台のそばで、うつ伏せに倒れていた"
+      },
       "k": "C4-X:4-X-6a"
     }, {
       "id": "4-X-6s",
@@ -130820,6 +130921,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。開かずの部屋の床に、ソラシドが、うつ伏せに倒れていた。ひびの入ったノートパソコンが、オルゴールの台の下に転がっている",
       "fx": ["fallen"],
       "body": "sorashido",
+      "death": {
+        "w": "lead",
+        "p": "開かずの部屋の床",
+        "h": "オルゴールの台のそばで、うつ伏せに倒れていた"
+      },
       "k": "C4-X:4-X-6s"
     }, {
       "id": "4-X-7",
@@ -130991,6 +131097,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "薪小屋の中。もちまるが、最後の一抱えの薪を抱いたまま、うつ伏せに倒れていた。桃色の後ろ頭が、赤黒く汚れている",
       "fx": ["fallen"],
       "body": "mochimaru",
+      "death": {
+        "w": "mochimaru",
+        "p": "薪小屋の中",
+        "h": "最後の一抱えの薪を抱いたまま、うつ伏せに倒れていた"
+      },
       "k": "END-M2:M2-4"
     }, {
       "id": "M2-5",
@@ -131276,6 +131387,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "sorashido",
       "noBlood": true,
+      "death": {
+        "w": "partner",
+        "p": "鏡の裏の通り道",
+        "h": "白瀬と同じ場所で、壁にもたれて座ったまま、動かなくなっていた"
+      },
       "k": "END-M5:M5-5a"
     }, {
       "id": "M5-5s",
@@ -131293,6 +131409,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "atsu",
       "noBlood": true,
+      "death": {
+        "w": "partner",
+        "p": "鏡の裏の通り道",
+        "h": "白瀬と同じ場所で、壁にもたれて座ったまま、動かなくなっていた"
+      },
       "k": "END-M5:M5-5s"
     }, {
       "id": "M5-6",
@@ -131435,6 +131556,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。屋根裏へ上る通り道のはしごの下で、ももすけが、仰向けに倒れて見つかった。頭の下の血だまりは、もう乾きかけていた",
       "fx": ["fallen"],
       "body": "momosuke",
+      "death": {
+        "w": "momosuke",
+        "p": "屋根裏へ上るはしごの下",
+        "h": "朝、はしごの下で、仰向けに倒れて見つかった"
+      },
       "k": "END-M6:M6-2"
     }, {
       "id": "M6-3",
@@ -131505,6 +131631,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。足を怪我して休んでいたえるびんの部屋の窓が、開いていた。吹きこんだ雪の下、ベッドの上のえるびんは、もう動かなかった。白い枕が、頭の後ろから、赤黒く染まっていた",
       "fx": ["bleed"],
       "body": "erubin",
+      "death": {
+        "w": "erubin",
+        "p": "客室のベッドの上",
+        "h": "窓から吹きこんだ雪の下で、もう動かなかった"
+      },
       "k": "END-M7:M7-2"
     }, {
       "id": "M7-3",
@@ -131577,6 +131708,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "扉を開けた時には、窓から吹雪が吹きこんでいた。えるびんは、扉のほうへ手を伸ばしたまま、床にうつ伏せに倒れていた。後ろ頭の髪が、血で固まっている",
       "fx": ["bleed", "fallen"],
       "body": "erubin",
+      "death": {
+        "w": "erubin",
+        "p": "客室の床",
+        "h": "扉のほうへ手を伸ばしたまま、床にうつ伏せに倒れていた"
+      },
       "k": "END-M8:M8-2"
     }, {
       "id": "M8-3",
@@ -131668,6 +131804,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "朝。柱時計の前に、火の消えたランタン。もちまるは、時計の足もとに、うつ伏せに倒れていた。後ろ頭の毛が、赤黒く濡れて固まっている",
       "fx": ["bleed", "fallen"],
       "body": "mochimaru",
+      "death": {
+        "w": "mochimaru",
+        "p": "ホールの柱時計の前",
+        "h": "火の消えたランタンのそばで、うつ伏せに倒れていた"
+      },
       "k": "END-M9:M9-2"
     }, {
       "id": "M9-3",
@@ -133295,6 +133436,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "B-15",
       "t": "band",
       "x": "誰もいないホール。床に点々と続く赤い跡の先で、もみの木の下の箱だけが、きれいに並んでいる",
+      "death": {
+        "n": "みんな",
+        "p": "夜のホール",
+        "h": "夜が来るたびに、ろうそくが1つずつ消えていった"
+      },
       "k": "END-B:B-15"
     }, {
       "id": "B-16",
@@ -136161,6 +136307,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "朝。裏口から少し離れた雪の上に、ローズ色の髪の人が、うつ伏せに倒れていた。胸に抱いた薬の包みを、最後まで、しっかりと握ったまま",
       "fx": ["fallen"],
+      "death": {
+        "n": "12年前の人",
+        "p": "裏口から少し離れた雪原",
+        "h": "薬の包みを胸に抱いたまま、うつ伏せに倒れていた"
+      },
       "k": "C12-6:12-6-1"
     }, {
       "id": "12-6-2",
@@ -137471,6 +137622,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "DE3-2",
       "t": "band",
       "x": "遠くで、誰かが名前を呼んでいる。その声が、だんだん、雪の音にまぎれていく",
+      "death": {
+        "w": "erubin",
+        "p": "壁の中の通り道・はしごの下",
+        "h": "名前を呼ぶ声が、雪の音にまぎれていった"
+      },
       "k": "END-DE3:DE3-2"
     }, {
       "id": "DE3-3",
@@ -137929,6 +138085,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X18-2",
       "t": "band",
       "x": "朝。鏡の廊下の床に、灯りの消えたランタンが1つ。並んだ鏡のどれにも、みゅあの姿は映っていなかった",
+      "death": {
+        "w": "myua",
+        "p": "鏡の廊下",
+        "h": "灯りの消えたランタンが1つ。どの鏡にも、姿は映っていなかった"
+      },
       "k": "END-X18:X18-2"
     }, {
       "id": "X18-3",
@@ -139989,6 +140150,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "issa",
       "noBlood": true,
+      "death": {
+        "w": "issa",
+        "p": "はしごの下・ガラスの筒の前",
+        "h": "あおむけに倒れていた。片手だけ、ピースの形のまま"
+      },
       "k": "DK-1-Z:DK-1-Z-5"
     }, {
       "id": "DK-1-Z-6",
@@ -140222,6 +140388,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X15-2",
       "t": "band",
       "x": "——停電の暗闇で、数を数えていたのは、ひとりではなかった",
+      "death": {
+        "w": "kiki",
+        "p": "停電のホール",
+        "h": "暗闇で数を数える声が、ひとつ多かった"
+      },
       "k": "END-X15:X15-2"
     }, {
       "id": "X15-3",
@@ -140313,6 +140484,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X16-2",
       "t": "band",
       "x": "——二手に分かれた夜。戻ってきたのは、組んだ相手の灯りだけだった",
+      "death": {
+        "n": "名探偵",
+        "p": "二手に分かれた廊下の曲がり角",
+        "h": "戻ってきたのは、組んだ相手の灯りだけだった"
+      },
       "k": "END-X16:X16-2"
     }, {
       "id": "X16-3",
@@ -140393,6 +140569,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X19-2",
       "t": "band",
       "x": "——灯りが消えたその一瞬、暗闇は、すぐ隣にいた",
+      "death": {
+        "w": "kiki",
+        "p": "2階の廊下",
+        "h": "灯りが消えた一瞬に、暗闇はすぐ隣にいた"
+      },
       "k": "END-X19:X19-2"
     }, {
       "id": "X19-3",
@@ -140468,6 +140649,11 @@ const XMAS_NOVEL_SCRIPT = {
       "fx": ["fallen"],
       "body": "kiki",
       "noBlood": true,
+      "death": {
+        "w": "kiki",
+        "p": "止まった柱時計の前",
+        "h": "開いたままのノートを胸に、文字盤を見上げたまま倒れていた"
+      },
       "k": "DK-8-X:DK-8-X-9"
     }, {
       "id": "DK-8-X-10a",
@@ -141045,6 +141231,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "朝。柱時計の前の椅子で、みゅあが、毛布にくるまったまま動かなかった。もう、息をしていなかった",
       "fx": ["fallen"],
+      "death": {
+        "w": "myua",
+        "p": "柱時計の前の椅子",
+        "h": "毛布にくるまったまま、もう息をしていなかった"
+      },
       "k": "DM-4-X:DM-4-X-8"
     }, {
       "id": "DM-4-X-9",
@@ -150556,6 +150747,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X9-2",
       "t": "band",
       "x": "——楽譜を探した名探偵を、探しに来る人は、いなかった",
+      "death": {
+        "w": "lead",
+        "p": "吹雪の夜の薪小屋",
+        "h": "外からかんぬきを下ろされたまま、探しに来る人はいなかった"
+      },
       "k": "END-X9:X9-2"
     }, {
       "id": "X9-3",
@@ -150744,6 +150940,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X10-2",
       "t": "band",
       "x": "——叩く音に、応えてはいけなかった。開いた窓は、名探偵だけを連れていった",
+      "death": {
+        "w": "lead",
+        "p": "開かずの部屋の窓",
+        "h": "叩く音に応えて開いた窓から、外へ連れていかれた"
+      },
       "k": "END-X10:X10-2"
     }, {
       "id": "X10-3",
@@ -150905,6 +151106,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X11-2",
       "t": "band",
       "x": "——鏡のすぐ向こうに、みんながいた。声だけが、届かなかった",
+      "death": {
+        "w": "lead",
+        "p": "鏡の裏の通り道",
+        "h": "閉じた鏡の裏から、声だけが届かなかった"
+      },
       "k": "END-X11:X11-2"
     }, {
       "id": "X11-3",
@@ -151126,6 +151332,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X12-2",
       "t": "band",
       "x": "——かばおうとした手が、いちばん深い疑いを、名探偵に招いた。外から鍵を開けたのが誰だったのか、まだ、誰も知らない",
+      "death": {
+        "w": "lead",
+        "p": "鍵のかかった客室",
+        "h": "外から鍵の回る音のあと、朝には誰もいなかった"
+      },
       "k": "END-X12:X12-2"
     }, {
       "id": "X12-3",
@@ -151341,6 +151552,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X13-2",
       "t": "band",
       "x": "——止めた時計は、また動きだした。名探偵の時だけを、止めたまま",
+      "death": {
+        "w": "lead",
+        "p": "ホールの柱時計の前",
+        "h": "止めた時計がまた動きだした時、そこにいなかった"
+      },
       "k": "END-X13:X13-2"
     }, {
       "id": "X13-3",
@@ -151636,6 +151852,11 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "X14-2",
       "t": "band",
       "x": "——暗がりに手を入れた時から、宛名は決まっていた。十二の鐘のあと、灯りは、もう、点かなかった",
+      "death": {
+        "w": "lead",
+        "p": "夜のホール・もみの木の下",
+        "h": "十二の鐘のあと、灯りはもう点かなかった"
+      },
       "k": "END-X14:X14-2"
     }, {
       "id": "X14-3",
@@ -152182,6 +152403,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "廊下の向こうで、誰かが叫んでいる。裏口から離れた雪原に、灰色のコートが、うつ伏せのまま動かずにいた。裏口の扉の真下の雪には、ガラスの踏み割られた懐中時計が、23時47分で止まって埋もれていた",
       "fx": ["fallen"],
+      "death": {
+        "w": "kuroba",
+        "p": "裏口から離れた雪原",
+        "h": "灰色のコートのまま、うつ伏せに動かずにいた"
+      },
       "k": "YL-5A:YL-5A-9"
     }, {
       "id": "YL-5A-10",
@@ -152974,6 +153200,10 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-boot-btn .no { width: 18px; color: var(--hr-red2); font-size: 13px; }
 .mh-nv-boot-btn .lead { flex: 1; align-self: center; border-bottom: 1px dotted rgba(165,156,135,.35); }
 .mh-nv-boot-btn .cnt { font-size: 12px; color: var(--hr-bone2); }
+/* 遺された影: 新しく見た死があるとき、ふちが一度だけ赤く灯る(r1126-115 追記34)。動きを減らす設定では灯ったまま止める */
+.mh-nv-boot-btn[data-glow] { animation: mh-nv-deaths-glow 2.4s ease-out 1 both; }
+@keyframes mh-nv-deaths-glow { 0% { box-shadow: 0 0 0 1.5px rgba(163,22,31,0); } 35% { box-shadow: 0 0 0 1.5px rgba(163,22,31,.95), 0 0 16px rgba(163,22,31,.55); } 100% { box-shadow: 0 0 0 1px rgba(163,22,31,.6), 0 0 6px rgba(163,22,31,.25); } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-boot-btn[data-glow] { animation: none; box-shadow: 0 0 0 1px rgba(163,22,31,.6); } }
 /* 綴じた結末の背表紙(見た分だけ下から赤く染まる)と、一発で解いた鍵の印(r1126-112 追記5) */
 .mh-nv-spine { position: relative; flex: none; width: 15px; height: 34px; border-radius: 1px 1px 0 0; overflow: hidden; background: linear-gradient(90deg, #2a221c, #3a2f26 45%, #221b16); box-shadow: 0 0 0 1px rgba(165,156,135,.35), 2px 2px 4px rgba(0,0,0,.6); }
 .mh-nv-spine .ink { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(163,22,31,.75), var(--hr-red) 40%, #3a0508); box-shadow: 0 -2px 4px rgba(163,22,31,.45); }
@@ -155848,6 +156078,17 @@ const XmasNovelScreen = ({
   }, []);
   const [save, setSave] = useState(null);
   const [mode, setMode] = useState('title');
+  const [deathsSeen, setDeathsSeen] = useState(null);
+  useEffect(() => {
+    if (mode !== 'title' || typeof xmasNovelDeathsSeenLoad !== 'function') return undefined;
+    let alive = true;
+    xmasNovelDeathsSeenLoad().then(s => {
+      if (alive) setDeathsSeen(s.ids);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [mode]);
   const [st, setSt] = useState(null);
   const [reply, setReply] = useState(null);
   const [shown, setShown] = useState(0);
@@ -156707,7 +156948,7 @@ const XmasNovelScreen = ({
       className: "mh-nv-noise"
     }), React.createElement("div", {
       className: "mh-nv-scan"
-    }), mode !== 'map' && mode !== 'endings' && React.createElement("div", {
+    }), mode !== 'map' && mode !== 'endings' && mode !== 'deaths' && React.createElement("div", {
       className: "mh-nv-top"
     }, React.createElement("span", {
       className: "mh-nv-where"
@@ -156798,7 +157039,21 @@ const XmasNovelScreen = ({
           'data-xmas-novel-profile-open': ''
         },
         on: () => setMode('profile')
-      } : null, typeof XmasNovelRank === 'function' ? {
+      } : null, typeof XmasNovelDeaths === 'function' ? (() => {
+        const dc = xmasNovelDeathsCount(S, save);
+        return {
+          key: 'deaths',
+          label: '遺された影',
+          cnt: `${dc.open.length} / ${dc.total}`,
+          attr: {
+            'data-xmas-novel-deaths-open': '',
+            'data-glow': deathsSeen && dc.open.some(id => !deathsSeen.includes(id)) ? '' : undefined
+          },
+          off: !dc.open.length,
+          offHint: '死を見ると綴じられます',
+          on: () => setMode('deaths')
+        };
+      })() : null, typeof XmasNovelRank === 'function' ? {
         key: 'ranking',
         label: 'ほかの探偵たち',
         attr: {
@@ -156870,6 +157125,12 @@ const XmasNovelScreen = ({
     }), mode === 'profile' && typeof XmasNovelProfile === 'function' && React.createElement(XmasNovelProfile, {
       save: save,
       onBack: () => setMode('title')
+    }), mode === 'deaths' && typeof XmasNovelDeaths === 'function' && React.createElement(XmasNovelDeaths, {
+      script: S,
+      save: save,
+      route: route,
+      onBack: () => setMode('title'),
+      onJump: redoFrom
     }), mode === 'ranking' && typeof XmasNovelRank === 'function' && React.createElement(XmasNovelRank, {
       script: S,
       off: rankOff,
@@ -157367,7 +157628,14 @@ const XmasNovelScreen = ({
     onBack: () => setSheet(null),
     onReplay: id => replayEnding(id, true),
     onJump: redoFrom
-  }), volSheet, sheet && sheet !== 'map' && sheet !== 'endings' && React.createElement("div", {
+  }), sheet === 'deaths' && save && typeof XmasNovelDeaths === 'function' && React.createElement(XmasNovelDeaths, {
+    script: S,
+    save: save,
+    route: route,
+    inRead: true,
+    onBack: () => setSheet(null),
+    onJump: redoFrom
+  }), volSheet, sheet && sheet !== 'map' && sheet !== 'endings' && sheet !== 'deaths' && React.createElement("div", {
     className: "mh-nv-sheet",
     "data-xmas-novel-sheet": typeof sheet === 'string' ? sheet : sheet.kind,
     onClick: () => {
@@ -157569,7 +157837,12 @@ const XmasNovelScreen = ({
   }, "綴じた結末", React.createElement(XmasNovelSpine, {
     seen: endingsAll.filter(e => save.endings.includes(e.id)).length,
     total: endingsAll.length
-  })), React.createElement("button", {
+  })), typeof XmasNovelDeaths === 'function' && xmasNovelDeathsCount(S, save).open.length > 0 && React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn wide mh-nv-serif",
+    "data-xmas-novel-menu-deaths": true,
+    onClick: () => setSheet('deaths')
+  }, "遺された影"), React.createElement("button", {
     type: "button",
     className: "mh-nv-btn wide",
     "data-xmas-novel-menu-title": true,
@@ -159603,6 +159876,593 @@ const XMAS_NOVEL_PROFILE_CSS = `
 }
 @media (prefers-reduced-motion: reduce) { .mh-nv-prof-cell, .mh-nv-prof-photo { transform: none !important; } }
 `;
+const XMAS_NOVEL_DEATHS_SEEN_KEY = 'mh_xmas_novel_deaths_seen_v1';
+const xmasNovelDeathsSeenNormalize = raw => {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const ids = Array.isArray(r.ids) ? [...new Set(r.ids.filter(x => typeof x === 'string' && x && x.length <= 80))].slice(-3000) : [];
+  return {
+    v: 1,
+    ids
+  };
+};
+const xmasNovelDeathsSeenLoad = async () => {
+  try {
+    return xmasNovelDeathsSeenNormalize(await storeGet(XMAS_NOVEL_DEATHS_SEEN_KEY, null, false));
+  } catch (e) {
+    return xmasNovelDeathsSeenNormalize(null);
+  }
+};
+const xmasNovelDeathsSeenSave = async seen => {
+  try {
+    await storeSet(XMAS_NOVEL_DEATHS_SEEN_KEY, xmasNovelDeathsSeenNormalize(seen), false);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+let xmasNovelDeathsCache = null;
+const xmasNovelDeathEntries = script => {
+  if (!script) return [];
+  if (xmasNovelDeathsCache && xmasNovelDeathsCache.script === script) return xmasNovelDeathsCache.list;
+  const scenes = typeof xmasNovelScenes === 'function' ? xmasNovelScenes(script) : script.scenes || [];
+  const byId = {};
+  scenes.forEach(s => {
+    byId[s.id] = s;
+  });
+  const endOf = s => {
+    let c = s;
+    for (let i = 0; c && i < 4; i += 1) {
+      if (c.ending && c.ending.id) return c.ending.id;
+      if (i > 0 && c.chapter !== 'END') return '';
+      c = typeof c.next === 'string' ? byId[c.next] : null;
+    }
+    return '';
+  };
+  const list = [];
+  const at = {};
+  scenes.forEach(s => {
+    (s.rows || []).forEach((r, idx) => {
+      if (!r || !r.death || typeof r.death !== 'object') return;
+      const d = r.death;
+      const who = d.w || d.n || '';
+      const key = `${s.id}:${who}`;
+      if (at[key] != null) {
+        list[at[key]].rows.push({
+          id: r.id,
+          body: r.body || ''
+        });
+        return;
+      }
+      at[key] = list.length;
+      const fallen = Array.isArray(r.fx) && r.fx.includes('fallen');
+      list.push({
+        id: key,
+        sc: s.id,
+        rows: [{
+          id: r.id,
+          body: r.body || ''
+        }],
+        w: d.w || '',
+        n: d.n || '',
+        p: String(d.p || ''),
+        h: String(d.h || ''),
+        end: endOf(s),
+        ch: s.chapter || '',
+        bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : s.bg || '') || String(d.p || ''),
+        pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
+        noBlood: !!r.noBlood || d.w === 'issa'
+      });
+    });
+  });
+  xmasNovelDeathsCache = {
+    script,
+    list
+  };
+  return list;
+};
+const xmasNovelDeathOpen = (e, save) => {
+  const read = save && Array.isArray(save.read) ? save.read : [];
+  const endings = save && Array.isArray(save.endings) ? save.endings : [];
+  if (e.end && endings.includes(e.end)) return true;
+  return e.rows.some(r => read.includes(`${e.sc}:${r.id}`));
+};
+const xmasNovelDeathsCount = (script, save) => {
+  const list = xmasNovelDeathEntries(script);
+  return {
+    total: list.length,
+    open: list.filter(e => xmasNovelDeathOpen(e, save)).map(e => e.id)
+  };
+};
+const xmasNovelDeathWho = (e, save) => {
+  const read = save && Array.isArray(save.read) ? save.read : [];
+  const hit = e.rows.find(r => r.body && !/^(lead|partner)$/.test(r.body) && read.includes(`${e.sc}:${r.id}`));
+  if (hit) return hit.body;
+  const any = e.rows.find(r => r.body && !/^(lead|partner)$/.test(r.body));
+  const w = e.w || (any ? any.body : '');
+  if (/^(lead|partner)$/.test(w) || !any && /^(lead|partner)$/.test(e.rows[0] && e.rows[0].body)) {
+    const flags = save && save.cur && save.cur.flags ? save.cur.flags : {};
+    const lead = flags.f_A1 === 2 ? 'sorashido' : 'atsu';
+    const role = /^(lead|partner)$/.test(w) ? w : e.rows[0].body;
+    return role === 'lead' ? lead : lead === 'atsu' ? 'sorashido' : 'atsu';
+  }
+  return any ? any.body : w;
+};
+const XMAS_NOVEL_DEATHS_DUO = ['lead', 'partner', 'atsu', 'sorashido'];
+const xmasNovelDeathGroupOf = e => XMAS_NOVEL_DEATHS_DUO.includes(e.w) ? 'duo' : e.w || `n:${e.n}`;
+const xmasNovelDeathGroups = script => {
+  const list = xmasNovelDeathEntries(script);
+  const cast = typeof XMAS_NOVEL_CAST !== 'undefined' ? XMAS_NOVEL_CAST.map(c => c.id) : [];
+  const keys = [];
+  list.forEach(e => {
+    const k = xmasNovelDeathGroupOf(e);
+    if (!keys.includes(k)) keys.push(k);
+  });
+  const rank = k => k === 'duo' ? -1 : cast.includes(k) ? cast.indexOf(k) : 100 + keys.indexOf(k);
+  return [...keys].sort((a, b) => rank(a) - rank(b)).map(k => {
+    const c = k === 'duo' || k.startsWith('n:') ? null : typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(k) : null;
+    const name = k === 'duo' ? 'あつ・ソラシド' : k.startsWith('n:') ? k.slice(2) : c ? c.name : k;
+    return {
+      key: k,
+      name,
+      face: k === 'duo' ? ['atsu', 'sorashido'] : c ? [k] : [],
+      list: list.filter(e => xmasNovelDeathGroupOf(e) === k)
+    };
+  });
+};
+const xmasNovelDeathWhere = (script, e) => {
+  if (e.end) {
+    const sc = typeof xmasNovelSceneById === 'function' ? xmasNovelSceneById(script, e.end) : null;
+    const en = sc && sc.ending ? sc.ending : null;
+    const kind = en && typeof XMAS_NOVEL_ENDING_KINDS !== 'undefined' ? XMAS_NOVEL_ENDING_KINDS[en.kind] || {} : {};
+    return {
+      text: en && en.name ? `「${en.name}」` : '結末',
+      kind: en && en.label || kind.label || '結末',
+      tone: typeof xmasNovelEndsToneOf === 'function' && en ? xmasNovelEndsToneOf(xmasNovelEndsKindOf(en)) : '#8e1520'
+    };
+  }
+  const chs = typeof xmasNovelChapters === 'function' ? xmasNovelChapters(script) : [];
+  const ch = chs.find(c => c.id === e.ch) || null;
+  const name = typeof xmasNovelEndsChName === 'function' ? xmasNovelEndsChName(ch) : ch ? ch.label : '';
+  return {
+    text: name ? `${name}で` : '本編で',
+    kind: ch && ch.past ? '過去編' : '本編',
+    tone: '#9b8a66'
+  };
+};
+const xmasNovelDeathHint = (script, e, save) => {
+  const endings = save && Array.isArray(save.endings) ? save.endings : [];
+  const chs = typeof xmasNovelChapters === 'function' ? xmasNovelChapters(script) : [];
+  if (!e.end) {
+    const ch = chs.find(c => c.id === e.ch) || null;
+    if (!ch || ch.past && !endings.includes('END-G')) return '';
+    return typeof xmasNovelEndsChShort === 'function' ? xmasNovelEndsChShort(ch) : '';
+  }
+  const shelves = typeof xmasNovelEndsShelves === 'function' ? xmasNovelEndsShelves(script) : [];
+  const main = shelves.find(s => s.id === 'main');
+  const inMain = !!(main && main.list.some(x => x.id === e.end));
+  if (!inMain && !endings.includes('END-G')) return '';
+  const chOf = typeof xmasNovelEndsChapterOf === 'function' ? xmasNovelEndsChapterOf(script) : {};
+  const ch = chOf[e.end] || null;
+  if (!ch || ch.id === 'END' || ch.outside) return inMain ? '' : 'もしも';
+  return typeof xmasNovelEndsChShort === 'function' ? xmasNovelEndsChShort(ch) : '';
+};
+const XMAS_NOVEL_DEATHS_CSS = `
+.mh-nvd { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #e2d9c4; animation: mh-nv-fade .2s ease both;
+  background: radial-gradient(80% 45% at 50% 12%, rgba(90,30,20,.22), transparent 70%), radial-gradient(120% 80% at 50% 30%, #17110d, #050304 72%); }
+.mh-nvd[data-in-read] { top: 30px; border-radius: 16px 16px 0 0; box-shadow: 0 -1px 0 1px rgba(109,11,18,.8), 0 -14px 30px rgba(0,0,0,.85); }
+.mh-nvd-dim { position: absolute; inset: 0; z-index: 11; background: rgba(0,0,0,.6); }
+.mh-nvd-bar { flex: none; padding: calc(max(8px, env(safe-area-inset-top)) + 2px) 12px 6px; background: linear-gradient(#0b0807 82%, rgba(11,8,7,0)); }
+.mh-nvd[data-in-read] .mh-nvd-bar { padding-top: 10px; }
+.mh-nvd-row { display: flex; align-items: center; gap: 8px; }
+.mh-nvd-back { flex: none; display: flex; align-items: center; gap: 3px; min-width: 44px; height: 44px; padding: 0 12px 0 8px; border-radius: 8px; background: rgba(6,4,4,.85); box-shadow: 0 0 0 1px rgba(163,22,31,.8); color: #e2d9c4; font-size: 14px; font-weight: 800; }
+.mh-nvd-back b { font-size: 21px; line-height: 1; margin-top: -2px; }
+.mh-nvd-ttl { flex: 1; min-width: 0; text-align: center; font-size: 22px; font-weight: 900; letter-spacing: .2em; white-space: nowrap; text-shadow: 0 0 1px rgba(163,22,31,.85), 0 2px 6px rgba(109,11,18,.8); }
+.mh-nvd-cnt { flex: none; min-width: 52px; text-align: right; font-size: 12px; color: #a59c87; }
+.mh-nvd-cnt b { color: #e05a5a; font-size: 16px; }
+.mh-nvd-sub { margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 11.5px; letter-spacing: .1em; color: #a59c87; }
+.mh-nvd-sub .ln { flex: 1; height: 1px; background: linear-gradient(90deg,#a3161f,transparent); }
+.mh-nvd-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 14px calc(max(14px, env(safe-area-inset-bottom)) + 8px); }
+.mh-nvd-pr { display: flex; gap: 9px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(109,11,18,.45); }
+.mh-nvd-face { flex: none; width: 52px; text-align: center; }
+.mh-nvd-face .c { position: relative; width: 42px; height: 42px; margin: 0 auto; border-radius: 50%; overflow: hidden; background: #1a1412; box-shadow: 0 0 0 1px rgba(165,156,135,.4); display: flex; }
+.mh-nvd-face .c img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: 50% 0; filter: grayscale(1) brightness(.55); }
+.mh-nvd-face .c .x { position: absolute; inset: 4px; }
+.mh-nvd-face .c .q { margin: auto; font-size: 18px; font-weight: 900; color: #3a302a; }
+.mh-nvd-face .n { margin-top: 3px; font-size: 10.5px; line-height: 1.25; font-weight: 900; white-space: pre-line; }
+.mh-nvd-face .k { font-size: 9.5px; color: #a59c87; }
+.mh-nvd-strip { flex: 1; min-width: 0; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; }
+.mh-nvd-strip::-webkit-scrollbar { display: none; }
+.mh-nvd-mini { position: relative; flex: none; width: 64px; height: 64px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(165,156,135,.3); padding: 0; background: #0a0808; }
+.mh-nvd-mini[data-new]::after { content: "新"; position: absolute; top: 2px; left: 2px; z-index: 6; font-size: 9px; font-weight: 900; background: #a3161f; color: #fff; padding: 0 3px; border-radius: 2px; }
+.mh-nvd-mini .tag { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; height: 3px; background: var(--k, #8e1520); }
+.mh-nvd-lock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: repeating-linear-gradient(135deg,#0e0b0a 0 6px,#120e0c 6px 12px); }
+.mh-nvd-lock .q { font-size: 20px; font-weight: 900; color: #3a302a; text-shadow: 0 1px 0 rgba(0,0,0,.8); line-height: 1; }
+.mh-nvd-lock .h { font-size: 9.5px; color: #6b6150; letter-spacing: .06em; }
+.mh-nvd-ph { position: absolute; inset: 0; overflow: hidden; background: #0a0808; }
+.mh-nvd-ph .bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: grayscale(.7) brightness(.78) contrast(1.05) saturate(.6); }
+.mh-nvd-ph .tint { position: absolute; inset: 0; }
+.mh-nvd-ph .cold { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,22,44,.5), rgba(10,14,28,.15) 50%, rgba(60,6,10,.25)), radial-gradient(60% 34% at 50% 82%, rgba(200,205,220,.36), rgba(200,205,220,0) 70%); }
+.mh-nvd-ph .pool { position: absolute; left: 50%; bottom: 5%; width: 74%; height: 20%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, #7d0a12 0%, #5c070d 45%, rgba(58,5,8,.85) 70%, rgba(58,5,8,0) 100%); animation: mh-nvd-pool 1.4s ease-out both; }
+.mh-nvd-ph[data-snow] .pool { background: radial-gradient(closest-side, #8a0f17 0%, rgba(122,12,20,.8) 40%, rgba(90,8,14,.35) 70%, rgba(90,8,14,0) 100%); }
+@keyframes mh-nvd-pool { from { transform: translateX(-50%) scale(.4); opacity: .3; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+.mh-nvd-ph .lie { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); }
+.mh-nvd-ph .lie img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); filter: brightness(0) drop-shadow(0 0 1px rgba(0,0,0,.9)); }
+.mh-nvd-ph .sit { position: absolute; left: 50%; bottom: -34%; height: 118%; transform: translateX(-50%) rotate(-8deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 62%,transparent 78%); mask-image: linear-gradient(180deg,#000 62%,transparent 78%); }
+.mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
+.mh-nvd-ph .fallen { position: absolute; left: 50%; bottom: 9%; width: 70%; transform: translateX(-50%); }
+.mh-nvd-ph .fallen svg { width: 100%; height: auto; display: block; }
+.mh-nvd-ph .item { position: absolute; left: 50%; bottom: 10%; width: 24%; transform: translateX(-50%); }
+.mh-nvd-ph .item svg { width: 100%; height: auto; display: block; }
+.mh-nvd-ph .drag { position: absolute; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(110,10,16,0), rgba(110,10,16,.75), rgba(110,10,16,0)); }
+.mh-nvd-ph .vig { position: absolute; inset: 0; box-shadow: inset 0 0 22px 6px rgba(0,0,0,.85); }
+.mh-nvd-sec { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 12px; font-weight: 900; letter-spacing: .3em; }
+.mh-nvd-sec .ln { flex: 1; height: 1px; background: rgba(109,11,18,.55); }
+.mh-nvd-page { position: absolute; inset: 0; z-index: 14; display: flex; flex-direction: column; background: #0b0807; animation: mh-nv-fade .2s ease both; }
+.mh-nvd-page .big { position: relative; flex: none; height: min(52vh, 440px); }
+.mh-nvd-page .big .mh-nvd-back { position: absolute; left: 12px; top: calc(max(8px, env(safe-area-inset-top)) + 4px); z-index: 7; }
+.mh-nvd[data-in-read] .mh-nvd-page .big .mh-nvd-back { top: 10px; }
+.mh-nvd-page .no { position: absolute; right: 14px; bottom: 20px; z-index: 6; font-size: 11px; letter-spacing: .2em; color: #a59c87; }
+.mh-nvd-paper { flex: 1; min-height: 0; overflow-y: auto; margin: -14px 12px 0; position: relative; z-index: 6; background: linear-gradient(#1a1411,#120d0b); border-radius: 6px 6px 0 0; box-shadow: 0 0 0 1px rgba(109,11,18,.7), 0 -10px 24px rgba(0,0,0,.8); padding: 14px 16px calc(max(14px, env(safe-area-inset-bottom)) + 8px); }
+.mh-nvd-paper .t { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mh-nvd-paper .t b { font-size: 23px; letter-spacing: .1em; }
+.mh-nvd-paper .t span { font-size: 12px; color: #a59c87; }
+.mh-nvd-paper .say { margin-top: 10px; font-size: 14.5px; line-height: 1.9; color: #d8ceb8; }
+.mh-nvd-paper dl { margin-top: 12px; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font-size: 12px; }
+.mh-nvd-paper dt { color: #6b6150; font-weight: 800; }
+.mh-nvd-paper dd { margin: 0; color: #e2d9c4; font-weight: 700; }
+.mh-nvd-chip { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 9px; font-size: 10.5px; font-weight: 900; background: var(--k); color: #120d0b; }
+.mh-nvd-btns { display: flex; gap: 8px; margin-top: 14px; }
+.mh-nvd-btn { flex: 1; min-height: 44px; border-radius: 6px; font-size: 13px; font-weight: 900; background: #1a1311; color: #e2d9c4; box-shadow: 0 0 0 1px rgba(163,22,31,.8); }
+.mh-nvd-pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: #a59c87; }
+.mh-nvd-pager button { min-height: 44px; padding: 0 6px; color: #a59c87; font-weight: 800; }
+.mh-nvd-pager button:disabled { opacity: .3; }
+.mh-nvd-pager .dots { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+.mh-nvd-pager .dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a2f26; }
+.mh-nvd-pager .dots i[data-on] { background: #a3161f; }
+@media (prefers-reduced-motion: reduce) { .mh-nvd-ph .pool { animation: none; } }
+`;
+const XmasNovelDeathItem = ({
+  who
+}) => who === 'atsu' ? React.createElement("svg", {
+  viewBox: "0 0 60 34",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M8 26 C8 13 19 5 30 5 C41 5 52 13 52 26 Z",
+  fill: "#000"
+}), React.createElement("rect", {
+  x: "0",
+  y: "24",
+  width: "60",
+  height: "7",
+  rx: "3.5",
+  fill: "#000"
+})) : who === 'sorashido' ? React.createElement("svg", {
+  viewBox: "0 0 60 34",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M10 4 H50 V24 H10 Z",
+  fill: "#000"
+}), React.createElement("path", {
+  d: "M2 26 H58 L54 31 H6 Z",
+  fill: "#000"
+}), React.createElement("path", {
+  d: "M20 8 L34 20",
+  stroke: "rgba(150,160,180,.35)",
+  strokeWidth: "1"
+})) : React.createElement("svg", {
+  viewBox: "0 0 40 44",
+  "aria-hidden": "true"
+}, React.createElement("path", {
+  d: "M14 4 H26 V8 H14 Z M12 8 H28 L30 14 H10 Z M11 14 H29 V36 H11 Z M8 36 H32 V41 H8 Z",
+  fill: "#000"
+}), React.createElement("path", {
+  d: "M20 2 C14 2 14 0 20 0 C26 0 26 2 20 2",
+  stroke: "#000",
+  strokeWidth: "2",
+  fill: "none"
+}));
+const XmasNovelDeathPhoto = ({
+  e,
+  who
+}) => {
+  const [ar, setAr] = useState(0);
+  const [broken, setBroken] = useState(false);
+  const bg = typeof xmasNovelBgOf === 'function' ? xmasNovelBgOf(e.bg) : {};
+  const src = e.pose === 'body' && typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(who) : '';
+  const c = typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(who) : null;
+  const pose = typeof XMAS_NOVEL_BODY_POSE !== 'undefined' && XMAS_NOVEL_BODY_POSE[e.sc] || 'lie';
+  const monster = !!(c && c.kind === 'monster');
+  const r = ar || (monster ? 1 : 0.4);
+  const len = monster ? 46 : 70;
+  return React.createElement("span", {
+    className: "mh-nvd-ph",
+    "data-snow": bg.snow ? '' : undefined,
+    "aria-hidden": "true"
+  }, React.createElement("span", {
+    className: "bg",
+    style: bg.img ? {
+      backgroundImage: `url(${bg.img})`,
+      backgroundPosition: bg.pos || 'center'
+    } : {
+      background: bg.grad || '#111'
+    }
+  }), bg.tint ? React.createElement("span", {
+    className: "tint",
+    style: {
+      background: bg.tint
+    }
+  }) : null, React.createElement("span", {
+    className: "cold"
+  }), e.pose !== 'lost' && !e.noBlood && React.createElement("span", {
+    className: "pool"
+  }), e.pose === 'lost' && React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "drag",
+    style: {
+      left: '18%',
+      width: '62%',
+      bottom: '19%',
+      transform: 'rotate(-4deg)'
+    }
+  }), React.createElement("span", {
+    className: "drag",
+    style: {
+      left: '24%',
+      width: '54%',
+      bottom: '15%',
+      transform: 'rotate(-3deg)'
+    }
+  }), React.createElement("span", {
+    className: "item"
+  }, React.createElement(XmasNovelDeathItem, {
+    who: who
+  }))), e.pose === 'fallen' && React.createElement("span", {
+    className: "fallen"
+  }, typeof XmasNovelFallen === 'function' ? React.createElement(XmasNovelFallen, null) : null), e.pose === 'body' && src && !broken && (pose === 'sit' || pose === 'slump' ? React.createElement("img", {
+    className: pose,
+    src: src,
+    alt: "",
+    draggable: false,
+    onError: () => setBroken(true)
+  }) : React.createElement("span", {
+    className: "lie",
+    style: {
+      width: `${len}%`,
+      height: 0,
+      paddingBottom: `${len * r}%`
+    }
+  }, React.createElement("img", {
+    src: src,
+    alt: "",
+    draggable: false,
+    ref: im => {
+      if (im) {
+        const box = im.parentElement;
+        if (box) {
+          const W = box.clientWidth;
+          im.style.height = `${W}px`;
+          im.style.width = `${Math.round(W * r)}px`;
+        }
+      }
+    },
+    onLoad: ev => {
+      const im = ev.currentTarget;
+      if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight);
+    },
+    onError: () => setBroken(true)
+  }))), e.pose === 'body' && (!src || broken) && React.createElement("span", {
+    className: "fallen"
+  }, typeof XmasNovelFallen === 'function' ? React.createElement(XmasNovelFallen, null) : null), React.createElement("span", {
+    className: "vig"
+  }));
+};
+const XmasNovelDeathFace = ({
+  g,
+  open
+}) => React.createElement("span", {
+  className: "c"
+}, open && g.face.length ? g.face.map(id => {
+  const f = typeof xmasNovelFaceOf === 'function' ? xmasNovelFaceOf(id) : '';
+  return f ? React.createElement("img", {
+    key: id,
+    src: f,
+    alt: "",
+    draggable: false
+  }) : null;
+}) : React.createElement("span", {
+  className: "q"
+}, "？"), open && React.createElement("span", {
+  className: "x"
+}, typeof XmasNovelBloodCross === 'function' ? React.createElement(XmasNovelBloodCross, null) : null));
+const XmasNovelDeaths = ({
+  script,
+  save,
+  route,
+  inRead,
+  onBack,
+  onJump
+}) => {
+  const [pick, setPick] = useState(null);
+  const [seenIds, setSeenIds] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    xmasNovelDeathsSeenLoad().then(s => {
+      if (!alive) return;
+      setSeenIds(s.ids);
+      const open = xmasNovelDeathsCount(script, save).open;
+      if (open.some(id => !s.ids.includes(id))) xmasNovelDeathsSeenSave({
+        ids: [...s.ids, ...open]
+      });
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const groups = useMemo(() => xmasNovelDeathGroups(script), [script]);
+  const all = groups.reduce((n, g) => n + g.list.length, 0);
+  const isOpen = e => xmasNovelDeathOpen(e, save);
+  const openAll = groups.reduce((n, g) => n + g.list.filter(isOpen).length, 0);
+  const isNew = e => !!seenIds && !seenIds.includes(e.id);
+  const side = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 1;
+  const cur = pick ? pick.g.list[pick.i] : null;
+  const curOpen = cur ? pick.g.list.map((e, i) => isOpen(e) ? i : -1).filter(i => i >= 0) : [];
+  const step = d => {
+    const k = curOpen.indexOf(pick.i);
+    const n = curOpen[k + d];
+    if (n != null) setPick({
+      g: pick.g,
+      i: n
+    });
+  };
+  const where = cur ? xmasNovelDeathWhere(script, cur) : null;
+  const jump = cur && cur.end && typeof xmasNovelJumpOf === 'function' ? xmasNovelJumpOf(script, save, route, {
+    end: cur.end
+  }, side) : null;
+  const at = cur && cur.end && save && save.endAt ? save.endAt[cur.end] : null;
+  const who = cur ? xmasNovelDeathWho(cur, save) : '';
+  const nameOf = (e, w) => {
+    if (e.n) return e.n;
+    const c = typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(w || e.w) : null;
+    return c ? c.name : '';
+  };
+  return React.createElement(React.Fragment, null, inRead && React.createElement("div", {
+    className: "mh-nvd-dim",
+    onClick: onBack
+  }), React.createElement("div", {
+    className: "mh-nvd",
+    "data-xmas-novel-deaths": true,
+    "data-in-read": inRead ? '' : undefined,
+    onClick: ev => ev.stopPropagation()
+  }, React.createElement("style", null, XMAS_NOVEL_DEATHS_CSS), React.createElement("div", {
+    className: "mh-nvd-bar"
+  }, React.createElement("div", {
+    className: "mh-nvd-row"
+  }, React.createElement("button", {
+    type: "button",
+    className: "mh-nvd-back",
+    "data-xmas-novel-deaths-back": true,
+    onClick: onBack
+  }, React.createElement("b", null, "‹"), inRead ? '読んでいた所へ' : '戻る'), React.createElement("h2", {
+    className: "mh-nv-serif mh-nvd-ttl"
+  }, "遺された影"), React.createElement("span", {
+    className: "mh-nvd-cnt mh-nv-serif",
+    "data-xmas-novel-deaths-count": true
+  }, React.createElement("b", null, openAll), " / ", all)), React.createElement("div", {
+    className: "mh-nv-serif mh-nvd-sub"
+  }, React.createElement("span", null, "見た死だけが、ここに綴じられる"), React.createElement("span", {
+    className: "ln"
+  }))), React.createElement("div", {
+    className: "mh-nvd-body"
+  }, groups.map(g => {
+    const n = g.list.filter(isOpen).length;
+    return React.createElement("div", {
+      key: g.key,
+      className: "mh-nvd-pr",
+      "data-xmas-novel-deaths-person": g.key
+    }, React.createElement("div", {
+      className: "mh-nvd-face mh-nv-serif"
+    }, React.createElement(XmasNovelDeathFace, {
+      g: g,
+      open: n > 0
+    }), React.createElement("div", {
+      className: "n"
+    }, n > 0 ? g.name.replace('・', '・\n') : '？？？'), React.createElement("div", {
+      className: "k"
+    }, n, " / ", g.list.length)), React.createElement("div", {
+      className: "mh-nvd-strip"
+    }, g.list.map((e, i) => {
+      if (!isOpen(e)) {
+        const h = xmasNovelDeathHint(script, e, save);
+        return React.createElement("span", {
+          key: e.id,
+          className: "mh-nvd-mini",
+          "data-xmas-novel-death": e.id,
+          "aria-label": "まだ見ていない死"
+        }, React.createElement("span", {
+          className: "mh-nvd-lock"
+        }, React.createElement("span", {
+          className: "q"
+        }, "？"), h ? React.createElement("span", {
+          className: "h mh-nv-serif"
+        }, h) : null));
+      }
+      const wv = xmasNovelDeathWhere(script, e);
+      return React.createElement("button", {
+        type: "button",
+        key: e.id,
+        className: "mh-nvd-mini",
+        "data-xmas-novel-death": e.id,
+        "data-open": "",
+        "data-new": isNew(e) ? '' : undefined,
+        "aria-label": `${nameOf(e, xmasNovelDeathWho(e, save))}・${e.p}`,
+        onClick: () => setPick({
+          g,
+          i
+        }),
+        style: {
+          '--k': wv.tone
+        }
+      }, React.createElement(XmasNovelDeathPhoto, {
+        e: e,
+        who: xmasNovelDeathWho(e, save)
+      }), React.createElement("span", {
+        className: "tag"
+      }));
+    })));
+  })), cur && React.createElement("div", {
+    className: "mh-nvd-page",
+    "data-xmas-novel-death-page": cur.id
+  }, React.createElement("div", {
+    className: "big"
+  }, React.createElement(XmasNovelDeathPhoto, {
+    key: cur.id,
+    e: cur,
+    who: who
+  }), React.createElement("button", {
+    type: "button",
+    className: "mh-nvd-back mh-nv-serif",
+    "data-xmas-novel-death-close": true,
+    onClick: () => setPick(null)
+  }, React.createElement("b", null, "‹"), pick.g.name, "の頁"), React.createElement("span", {
+    className: "no mh-nv-serif"
+  }, "— No.", String(xmasNovelDeathEntries(script).indexOf(cur) + 1).padStart(2, '0'), " —")), React.createElement("div", {
+    className: "mh-nvd-paper"
+  }, React.createElement("div", {
+    className: "t mh-nv-serif"
+  }, React.createElement("b", null, nameOf(cur, who) || pick.g.name), React.createElement("span", null, cur.p)), React.createElement("div", {
+    className: "say mh-nv-serif"
+  }, xmasNovelWrap(`${cur.h}。`.replace(/。。$/, '。'))), React.createElement("dl", null, React.createElement("dt", null, "見た所"), React.createElement("dd", null, where.text, React.createElement("span", {
+    className: "mh-nvd-chip",
+    style: {
+      '--k': where.tone
+    }
+  }, where.kind)), at ? React.createElement(React.Fragment, null, React.createElement("dt", null, "綴じた日"), React.createElement("dd", null, xmasNovelDateText(at))) : null), jump && React.createElement("div", {
+    className: "mh-nvd-btns"
+  }, React.createElement("button", {
+    type: "button",
+    className: "mh-nvd-btn mh-nv-serif",
+    "data-xmas-novel-death-jump": true,
+    onClick: () => {
+      const c = jump.cur;
+      setPick(null);
+      onJump && onJump(c);
+    }
+  }, "分かれ道へ飛ぶ")), curOpen.length > 1 && React.createElement("div", {
+    className: "mh-nvd-pager"
+  }, React.createElement("button", {
+    type: "button",
+    disabled: curOpen.indexOf(pick.i) <= 0,
+    onClick: () => step(-1)
+  }, "‹ 前の死"), React.createElement("span", {
+    className: "dots"
+  }, curOpen.map(i => React.createElement("i", {
+    key: i,
+    "data-on": i === pick.i ? '' : undefined
+  }))), React.createElement("button", {
+    type: "button",
+    disabled: curOpen.indexOf(pick.i) >= curOpen.length - 1,
+    onClick: () => step(1)
+  }, "次の死 ›"))))));
+};
 const ASSISTANT_CHAT_URL = `${SUPABASE_URL}/functions/v1/assistant-chat`;
 const ASSISTANT_CHAT_LOG_KEY = 'mh_assistant_chat_log_v1';
 const ASSISTANT_CHAT_MEMO_KEY = 'mh_assistant_chat_memo_v1';
