@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 880ce258c564df01
+// source-sha256: eae7030617b8cb6b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9277,6 +9277,30 @@ const Audio_ = (() => {
       resolve(playBGM(key));
     }, seconds * 1000));
   };
+  const fadeOutBGM = (ms = 1200) => {
+    const ctx = getAudioCtx();
+    if (!ctx || !bgmGain || !bgmSource || !enabled || pageHidden) {
+      stopBGM();
+      return Promise.resolve();
+    }
+    const req = ++fadeRequest;
+    currentKey = null;
+    ++bgmRequest;
+    const seconds = Math.max(0.05, (Number(ms) || 0) / 1000);
+    try {
+      const at = ctx.currentTime;
+      bgmGain.gain.cancelScheduledValues(at);
+      bgmGain.gain.setValueAtTime(bgmGain.gain.value, at);
+      bgmGain.gain.linearRampToValueAtTime(0, at + seconds);
+    } catch (e) {
+      stopBGM();
+      return Promise.resolve();
+    }
+    return new Promise(resolve => setTimeout(() => {
+      if (req === fadeRequest && !currentKey) stopBGM();
+      resolve();
+    }, seconds * 1000));
+  };
   const stopPreview = (resume = true) => {
     ++previewRequest;
     stopSource(previewSource);
@@ -12191,20 +12215,22 @@ const Audio_ = (() => {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus);
       nodes.push(g);
       const NV_AMB_LAYERS = {
-        wind: ['wind'],
-        blizzard: ['blizzard'],
+        wind: ['wind', 'gale', 'avalanche-'],
+        blizzard: ['blizzard', 'gale', 'avalanche-'],
         room: ['room'],
         fire: ['fire'],
         clock: ['clock'],
         hall: ['clock', 'fire-'],
-        hallNight: ['clock', 'storm'],
+        hallNight: ['clock', 'storm', 'roof-'],
         hearth: ['fire', 'clock-'],
-        stormIn: ['storm'],
-        roomNight: ['room-', 'storm', 'creak'],
-        attic: ['wind-', 'creak'],
+        stormIn: ['storm', 'gale-'],
+        roomNight: ['room-', 'storm', 'creak', 'roof-'],
+        attic: ['wind-', 'gale-', 'creak', 'roof'],
         passage: ['hollow', 'drip'],
         kitchen: ['room', 'drip-'],
-        snowCalm: ['wind-']
+        snowCalm: ['wind-', 'gale-', 'avalanche-'],
+        corridor: ['room-', 'floor'],
+        corridorNight: ['room-', 'storm', 'floor', 'roof-']
       };
       const layers = NV_AMB_LAYERS[kind] || [];
       const layerOut = name => {
@@ -12365,6 +12391,89 @@ const Audio_ = (() => {
             d.triggerAttackRelease(['E6', 'D6', 'F#6'][Math.floor(Math.random() * 3)], '64n');
           }, 2500, 8000);
         }
+        if (name === 'gale') {
+          const n = new Tone.Noise('pink');
+          n.volume.value = -6;
+          const hp = new Tone.Filter({
+            frequency: 80,
+            type: 'highpass'
+          });
+          const lp = new Tone.Filter({
+            frequency: 500,
+            type: 'lowpass'
+          });
+          const sw = new Tone.Gain(0.7);
+          const lfo = new Tone.LFO(0.06, 0.35, 1);
+          n.connect(hp);
+          hp.connect(lp);
+          lp.connect(sw);
+          sw.connect(out);
+          lfo.connect(sw.gain);
+          n.start();
+          lfo.start();
+          nodes.push(n, hp, lp, sw, lfo);
+        }
+        if (name === 'avalanche') {
+          const lp = new Tone.Filter({
+            frequency: 420,
+            type: 'lowpass',
+            Q: 0.5
+          }).connect(out);
+          const ns = new Tone.NoiseSynth({
+            noise: {
+              type: 'brown'
+            },
+            envelope: {
+              attack: 1.5,
+              decay: 5,
+              sustain: 0,
+              release: 1
+            },
+            volume: -2
+          }).connect(lp);
+          nodes.push(lp, ns);
+          every(() => {
+            ns.triggerAttackRelease(4);
+          }, 45000, 110000);
+        }
+        if (name === 'roof' || name === 'floor') {
+          const roof = name === 'roof';
+          const f = new Tone.Filter({
+            frequency: roof ? 700 : 1400,
+            type: 'bandpass',
+            Q: roof ? 4 : 3
+          }).connect(out);
+          const sy = new Tone.Synth({
+            oscillator: {
+              type: 'sawtooth'
+            },
+            envelope: roof ? {
+              attack: 0.35,
+              decay: 0.6,
+              sustain: 0.3,
+              release: 0.6
+            } : {
+              attack: 0.02,
+              decay: 0.12,
+              sustain: 0.1,
+              release: 0.08
+            },
+            volume: roof ? -5 : 8
+          }).connect(f);
+          nodes.push(f, sy);
+          const one = t => {
+            const hz = roof ? 85 + Math.random() * 30 : 200 + Math.random() * 70;
+            const len = roof ? 1.2 + Math.random() * 0.8 : 0.16 + Math.random() * 0.1;
+            sy.triggerAttackRelease(hz, len, t);
+            sy.frequency.setValueAtTime(hz, t);
+            sy.frequency.exponentialRampToValueAtTime(hz * (roof ? 0.82 : 0.9), t + len);
+          };
+          every(() => {
+            const t = Tone.now();
+            one(t);
+            if (!roof && Math.random() < 0.4) one(t + 0.55 + Math.random() * 0.25);
+          }, roof ? 15000 : 9000, roof ? 35000 : 22000);
+        }
         if (name === 'clock') {
           const m = new Tone.MetalSynth({
             frequency: 600,
@@ -12522,6 +12631,7 @@ const Audio_ = (() => {
     preloadSE,
     playBGM,
     fadeToBGM,
+    fadeOutBGM,
     stopBGM,
     setBgmOnce,
     startRhythmTrack,
@@ -76216,7 +76326,8 @@ function BreederMarketScreen({
     "aria-hidden": "true",
     className: "pointer-events-none absolute inset-x-4 top-1 h-60 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-amber-500/5 to-violet-500/10 blur-2xl"
   }), React.createElement("div", {
-    className: "relative grid grid-cols-2 gap-2.5 pt-1 pb-2"
+    "data-market-top-list": true,
+    className: "relative grid min-h-full grid-cols-1 auto-rows-fr gap-2.5 pt-1 pb-2"
   }, [{
     key: 'diamond',
     emoji: '💎',
@@ -76272,25 +76383,26 @@ function BreederMarketScreen({
     "data-market-section": section.key,
     "aria-label": section.label,
     onClick: () => setMarketSection(section.key),
-    className: `relative min-h-[112px] rounded-2xl border ${section.border} bg-slate-950/70 px-4 py-4 pr-9 text-left active:scale-[.98]`
-  }, React.createElement("div", {
-    className: "flex items-center gap-2.5"
+    className: `relative flex min-h-[76px] items-center gap-3.5 rounded-2xl border ${section.border} bg-slate-950/70 py-3 pl-4 pr-9 text-left active:scale-[.98] [@media(orientation:portrait)]:gap-4`
   }, React.createElement("span", {
     "aria-hidden": "true",
-    className: "text-2xl"
+    className: "shrink-0 text-[34px] leading-none [@media(orientation:portrait)_and_(min-height:700px)]:text-[46px]"
   }, section.emoji), React.createElement("span", {
-    className: `text-[12px] font-black leading-tight ${section.title}`
-  }, section.titleLines ? section.titleLines.map(line => React.createElement("span", {
-    key: line,
-    className: "block whitespace-nowrap"
-  }, line)) : section.label)), React.createElement("div", {
-    className: "mt-2.5 font-mono text-xl font-black text-white"
-  }, section.value !== null ? section.value : ' '), React.createElement("div", {
-    className: "mt-0.5 text-[10px] font-bold text-slate-400",
+    className: "flex min-w-0 flex-1 flex-col gap-1"
+  }, React.createElement("span", {
+    className: `whitespace-nowrap text-[15px] font-black leading-tight ${section.title} [@media(orientation:portrait)_and_(min-height:700px)]:text-[17px]`
+  }, section.label), React.createElement("span", {
+    className: "text-[11px] font-bold leading-snug text-slate-400",
     style: JA_LABEL_STYLE
-  }, jaWrap(section.hint)), React.createElement("span", {
+  }, jaWrap(section.hint))), React.createElement("span", {
+    className: "flex shrink-0 flex-col items-end"
+  }, React.createElement("span", {
+    className: "text-[10px] font-black text-slate-400"
+  }, "所持"), React.createElement("span", {
+    className: "font-mono text-[22px] font-black leading-tight text-white [@media(orientation:portrait)_and_(min-height:700px)]:text-[28px]"
+  }, section.value !== null ? section.value : ' ')), React.createElement("span", {
     "aria-hidden": "true",
-    className: `absolute bottom-3 right-3 text-xl font-black ${section.arrow}`
+    className: `absolute right-3 top-1/2 -translate-y-1/2 text-xl font-black ${section.arrow}`
   }, "›"))))), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
     balances: marketSection === 'diamond' ? [{
       currency: 'diamond',
@@ -161812,6 +161924,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   }
 };
 const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({
+  'C1-5': 'hearth',
   'C1-1': 'snowCalm',
   'C2-M': 'wind',
   'C12-2': 'wind',
@@ -161831,6 +161944,7 @@ const xmasNovelAmbientOf = (scene, bgName) => {
   if (/屋根裏/.test(bg)) return 'attic';
   if (/壁の中|通り道|鏡の裏/.test(bg)) return 'passage';
   if (/台所/.test(bg)) return 'kitchen';
+  if (/廊下|階段/.test(bg)) return night ? 'corridorNight' : 'corridor';
   return night ? 'roomNight' : 'room';
 };
 const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({
@@ -161953,11 +162067,60 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C12-6': 'silence',
   'C12-7': 'melo_erfolg_piano'
 });
+const XMAS_NOVEL_BGM_CUE = Object.freeze({
+  'C0-1': '序章の頭',
+  'C1-2': 'ペンションに着いて人と会う',
+  'C3-1': '事件の発見(遺体が見える行から)',
+  'C7-1': '推理の始まり(推理を語り出す行から)',
+  'C7-A': '偽りの解決',
+  'C7-K': 'すれちがう推理',
+  'C7-4a': '推理の決め手',
+  'C7-5a': '推理の決め手',
+  'C7-H': '推理(鐘を早めた手)',
+  'C8-3': '12年前の真相',
+  'C9-2': '結末(子守歌)',
+  'C11-N': '遅すぎた真相',
+  'C11-A': '偽りの解決(2回目)',
+  'C12-1': '過去編の頭(オルゴール)',
+  'C12-7': '過去編の結末',
+  'DE-7-M5': '推理(手が挙がる)',
+  'DK-7-M': '推理(手が挙がる)',
+  'DM-7-5': '推理(手が挙がる)',
+  'C9-2e': '結末(子守歌)',
+  'C9-2k': '結末(子守歌)',
+  'C9-2m': '結末(子守歌)',
+  'C11-Nk': '遅すぎた真相',
+  'C11-Nm': '遅すぎた真相',
+  'GH-0-1': '真相のその先の結末',
+  'IF1-3': 'もしもの道の結末',
+  'IF2-4': 'もしもの道の結末',
+  'IF3-4': 'もしもの道の結末',
+  'HJ-6': 'もしもの道の結末',
+  'JS-6': '推理(名前)',
+  'JS-P2': '視点の編の結末',
+  'PD-4': '推理(名指しの前)',
+  'PE-6': '視点の編の結末',
+  'PK-6': '視点の編の結末',
+  'PM-5': '視点の編の結末',
+  'PM-Y': 'もしもの道の結末',
+  'PO-5': '視点の編の結末',
+  'PO-6': '視点の編の結末',
+  'PQ-13': '推理(正しい針)',
+  'PQ-14': '視点の編の結末',
+  'RW-1': '場面の中で鳴るピアノ',
+  'RW-4': '場面の中で踊るワルツ',
+  'TK-5': '場面の中のオルゴール',
+  'UW-5': 'もしもの道の結末',
+  'YL-5A': 'もしもの道の結末',
+  'WZ-8A': 'もしもの道の結末'
+});
+const xmasNovelBgmCued = scene => !!scene && (!!scene.outside || !!scene.ending || /^END-/.test(String(scene.id || '')) || /助手たち|monhero_/.test(String(scene.bg || '')) || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_CUE, scene.id));
 const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'C2-3': [['2-3-7', 'silence']],
+  'C3-1': [['3-1-4', 'melo_dullahan_steel_ghost']],
+  'C7-1': [['7-1-5a', 'melo_dullahan_clockwork']],
   'C5-4': [['5-4-5', 'silence']],
   'C6-5': [['6-5-3', 'silence']],
-  'C7-1': [['7-1-3a', 'silence']],
   'C7-W': [['7-W-14', 'silence']],
   'C10-1': [['10-1-5', 'silence']],
   'C10-2': [['10-2-7', 'silence']],
@@ -161987,6 +162150,7 @@ const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
 });
 const xmasNovelBgmAt = (scene, idx) => {
   if (!scene) return '';
+  if (!xmasNovelBgmCued(scene)) return 'silence';
   const fixed = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
   let key = fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : scene.bgm || '';
   const rows = Array.isArray(scene.rows) ? scene.rows : [];
@@ -162009,7 +162173,7 @@ const xmasNovelBgm = keyIn => {
     if (!key) return;
     key = XMAS_NOVEL_VOCAL_BGM[key] || key;
     if (key === 'silence') {
-      Audio_.stopBGM();
+      if (typeof Audio_.fadeOutBGM === 'function') Audio_.fadeOutBGM(1200);else Audio_.stopBGM();
       return;
     }
     if (typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(key, 700);else Audio_.playBGM(key);
