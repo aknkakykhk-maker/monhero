@@ -80,9 +80,9 @@ const PAPER_MARKS = { 招待状: 'invite', 黒い招待状: 'invite-black', 手�
 const PAUSE_MAX_MS = 1500;
 // 〔演出:衝撃〕〔演出:視界狭まる〕〔演出:鼓動〕〔演出:遠のく〕〔演出:最後の思い〕… 襲われる・死に近づく場面の画面演出(2026-11-29 社長「死ぬまでの描写があっさり」)。
 //   台詞にも帯にも書ける(画面に出さない)。一覧と使い方: docs/progress/event-xmas-2026/assault-fx/README.md。画面は 79-screen-xmas-novel.jsx の XMAS_NOVEL_AX
-//   その行だけ: 衝撃(赤) 衝撃:白 犯人の影 手 最後の思い / 場面の終わり(か〔演出:戻る〕)まで続く: 視界狭まる ぼやける 傾く 鼓動 遠のく(重ねるほど強く)
+//   その行だけ: 衝撃(赤) 衝撃:白 犯人の影 手 血しぶき 最後の思い / 場面の終わり(か〔演出:戻る〕)まで続く: 視界狭まる ぼやける 傾く 鼓動 遠のく(重ねるほど強く)
 const AX_MARKS = { 衝撃: 'hit', '衝撃:赤': 'hit', '衝撃:白': 'hitW', 白い衝撃: 'hitW', 視界狭まる: 'tunnel', 視界が狭まる: 'tunnel', ぼやける: 'blur', 傾く: 'tilt', 鼓動: 'pulse',
-  遠のく: 'fade', 意識が遠のく: 'fade', 最後の思い: 'last', 犯人の影: 'culprit', 影: 'culprit', 手: 'hand', 戻る: 'clear', 晴れる: 'clear' };
+  遠のく: 'fade', 意識が遠のく: 'fade', 最後の思い: 'last', 血しぶき: 'splat', 血が飛ぶ: 'splat', 犯人の影: 'culprit', 影: 'culprit', 手: 'hand', 戻る: 'clear', 晴れる: 'clear' };
 const takeAxMarks = (s, where) => {
   const ax = [];
   s = String(s || '').replace(/〔演出\s*[:：]\s*([^〕]+)〕/g, (_, v) => {
