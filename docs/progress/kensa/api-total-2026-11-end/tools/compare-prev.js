@@ -2,12 +2,16 @@
 // 月末の API 総点検(2026-11-29): 前回(11/23)の件と今回の件を、まとまりごとに Opus に突き合わせてもらう(文字だけ・読むだけ)。
 //   ① 前回の件(高・中)が 直り済み / 残り / ぶり返し(前回「済」の印があるのに今回も出た) のどれか
 //   ② 今回の件(高・中)を、同じ問題ごとに1行へまとめた「通しの台帳」の行(部・場所・何が悪いか・優先度)
-//   node compare-prev.js <groups.json> <出力置き場> [--send] [--fetch]
+//   node compare-prev.js <groups.json> <出力置き場> [--send] [--fetch] [--only <まとまり,…>] [--chunk 90]
+//   書き切れずに切れた(max_tokens)まとまりは、--only と小さい --chunk で別の置き場へ送り直す
 //   groups.json = [{ "name": まとまり, "scenes": [今回撮った場面の名前], "prev": [{id,priority,scene,size,what,mark}], "cur": [{id,priority,scene,size,what}] }]
 'use strict';
 const fs = require('fs'), path = require('path');
 const tb = require('./text-batch');
-const [GROUPS, OUT] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const argv = process.argv.slice(2);
+const optv = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
+const [GROUPS, OUT] = argv.filter((a, i) => !a.startsWith('--') && !['--only', '--chunk'].includes(argv[i - 1]));
+const ONLY = optv('--only', '').split(',').filter(Boolean);
 const DEPTS = 'ビート部 / カード部 / バトル部 / モンスター部 / 開発部 / 助手部ココロ / 助手部ナカヨシ / 助手部オクリモノ / 助手部オトズレ / 助手部キズナ / 窓口';
 const SYSTEM = `あなたはスマホ向けブラウザゲーム「モンスターヒーロー」の点検の記録係です。同じ画面を11/23(前回)と11/29(今回)に点検した2つの件の表を渡します。画像は渡しません。表の文から判断してください。
 仕事は2つ。
@@ -24,12 +28,12 @@ const SYSTEM = `あなたはスマホ向けブラウザゲーム「モンスタ�
 {"prev":[{"id":"前回の番号","status":"直り済み|残り|ぶり返し|不明","cur_ids":["今回の番号"]}],
  "rows":[{"priority":"高|中|低","dept":"部","place":"場所(画面・場面・大きさ。40字以内)","problem":"何が悪いか(70字以内。数字や名前を入れて具体的に)","prev_ids":["前回の番号"],"cur_ids":["今回の番号"]}]}
 prev は渡した前回の件を全部(漏らさない)。rows は今回の高・中を全部どこかの行に入れる。`;
-const groups = JSON.parse(fs.readFileSync(GROUPS, 'utf8'));
+const groups = JSON.parse(fs.readFileSync(GROUPS, 'utf8')).filter((g) => !ONLY.length || ONLY.includes(g.name));
 const fmt = (r) => `${r.id}｜${r.priority}｜${r.scene}｜${r.size || ''}｜${r.what}${r.mark ? `｜印:${r.mark}` : ''}`;
 const reqs = [];
 for (const g of groups) {
   // 大きいまとまりは前回の件で分ける(今回の件は全部付ける)
-  const CH = 90;
+  const CH = Number(optv('--chunk', '90'));
   for (let i = 0; i < Math.max(1, g.prev.length); i += CH) {
     const prev = g.prev.slice(i, i + CH);
     const n = reqs.length + 1;
