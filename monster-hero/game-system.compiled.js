@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 30bd1fa2a71efd54
+// source-sha256: 3c6d77c088706f3b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12264,8 +12264,16 @@ const Audio_ = (() => {
         corridorNight: ['room-', 'storm', 'floor', 'roof-']
       };
       const layers = NV_AMB_LAYERS[kind] || [];
+      let gc = null;
+      const clockGain = () => {
+        if (!gc) {
+          gc = new Tone.Gain(0).connect(nvBusOf('clock') || seBus);
+          nodes.push(gc);
+        }
+        return gc;
+      };
       const layerOut = name => {
-        const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(g);
+        const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(name.replace(/-$/, '') === 'clock' ? clockGain() : g);
         nodes.push(lg);
         return lg;
       };
@@ -12543,21 +12551,30 @@ const Audio_ = (() => {
           timers.push(setInterval(tick, 1000));
         }
       });
-      try {
-        g.gain.rampTo(1, 1.5);
-      } catch (e) {
-        g.gain.value = 1;
-      }
+      [g, gc].forEach(x => {
+        if (x) {
+          try {
+            x.gain.rampTo(1, 1.5);
+          } catch (e) {
+            x.gain.value = 1;
+          }
+        }
+      });
+      me.clockOnClockBus = !!gc;
       me.stop = () => {
         timers.forEach(id => {
           clearTimeout(id);
           clearInterval(id);
         });
-        try {
-          g.gain.rampTo(0, 1.2);
-        } catch (e) {
-          g.gain.value = 0;
-        }
+        [g, gc].forEach(x => {
+          if (x) {
+            try {
+              x.gain.rampTo(0, 1.2);
+            } catch (e) {
+              x.gain.value = 0;
+            }
+          }
+        });
         setTimeout(() => {
           nodes.forEach(x => {
             try {
@@ -12674,7 +12691,11 @@ const Audio_ = (() => {
       bgm: bgmVolumePct,
       se: seVolumePct
     },
-    enabled
+    enabled,
+    ambient: {
+      kind: nvAmb.kind,
+      clockOnClockBus: !!nvAmb.clockOnClockBus
+    }
   });
   return {
     nvAmbient,
@@ -174134,14 +174155,14 @@ const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([{
   k: 'amb',
   label: '環境音',
   icon: '🌬️',
-  note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音',
+  note: '風・吹雪・暖炉・きしみなど、ずっと鳴る音',
   gradient: 'from-emerald-500 to-teal-500',
   ring: 'border-emerald-400'
 }, {
   k: 'clock',
   label: '時計',
   icon: '🕰️',
-  note: '時計の音(選ぶのを待つ間のチクタク)',
+  note: '柱時計のチクタク(表紙・館の中・選ぶのを待つ間)',
   gradient: 'from-amber-500 to-orange-500',
   ring: 'border-amber-400'
 }]);
