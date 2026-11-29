@@ -24,6 +24,8 @@ const SPEAKERS = [
   ['白衣の影', 'issa'], // おまけ「かぞえかぞえ装置」の白衣の博士(モンサクのイッサ博士を影で出す。名前は伏せる・r1126-115 追記26) // もしもの話「仮面のワルツ」の大人の客(絵なし・影の立ち絵。79-xmas-novel-engine.jsx の XMAS_NOVEL_SPEAKERS_EXTRA・r1126-115 追記7④)
 ];
 // 過去編(12年前の聖夜)だけに出る、立ち絵の無い話し手(名前だけ出す。注意に出さない・r1126-046)
+// 過去編の人で絵が届いた人(〔遺体:カノン〕で影にできる。立ち絵は画面が名札から引く: 79-xmas-novel-engine.jsx の XMAS_NOVEL_PAST_FIGURES・2026-11-29)
+const PAST_BODIES = { カノン: 'kanon', 祖父: 'grandfather', 幼いももすけ: 'momosuke_child', ももすけの母: 'momosuke_mother' };
 const PAST_SPEAKERS = ['カノン', '祖父', '幼いきゅうこ', '幼いイチーカ', '幼いももすけ', 'ももすけの母', '薬屋の主人', '幼いえるびん']; // 灰谷は人物の一覧へ移した(上の SPEAKERS・r1126-115 追記7④)
 // 返しの行の英字(-dora など) → 人のid
 const PERSON_KEYS = { dora: 'dra', dra: 'dra', mua: 'myua', myua: 'myua', miyua: 'myua', atsu: 'atsu', kiki: 'kiki', momo: 'momosuke', momosuke: 'momosuke',
@@ -198,6 +200,13 @@ const parseSceneHead = (cells, chapter, seq) => {
     const from = k.index + k[0].length;
     const to = i + 1 < keys.length ? keys[i + 1].index : info.length;
     kv[k[1]] = info.slice(from, to).replace(/[\s/・)）]+$/, '').replace(/^[\s(（]+/, '').trim();
+    // 背景は「2階の廊下(夜)」の閉じ括弧まで残す(削ると「2階の廊下(夜」と崩れた指定になっていた)。閉じすぎの括弧だけ落とす
+    if (k[1] === '背景') {
+      let v = info.slice(from, to).replace(/[\s/・]+$/, '').replace(/^[\s(（]+/, '').trim();
+      const bal = (s) => (s.match(/[(（]/g) || []).length - (s.match(/[)）]/g) || []).length;
+      while (/[)）]$/.test(v) && bal(v) < 0) v = v.slice(0, -1).trim();
+      kv[k[1]] = v;
+    }
   });
   const bgmRaw = kv['曲'] || '';
   let bgm = null;
@@ -396,7 +405,7 @@ const parseRow = (cells, where) => {
     let body = '';
     s = s.replace(/〔遺体\s*[:：]\s*([^〕]+)〕/g, (_, n) => {
       const k = n.trim();
-      const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : speakerOf(k).w;
+      const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : (PAST_BODIES[k] || speakerOf(k).w);
       if (w) body = w; else note(where, `遺体の印の人が分からない「${k}」`);
       return '';
     }).trim();
@@ -775,6 +784,31 @@ const main = () => {
     const ng = [];
     data.scenes.forEach((sc) => sc.rows.forEach((r) => { if (r.t === 'band' && /聖夜の名探偵/.test(r.x || '')) ng.push(r.k || sc.id); }));
     if (ng.length) { console.log(`NG: 帯に「聖夜の名探偵」が ${ng.length} 件: ${ng.slice(0, 12).join(' ')}(帯の題は作中のゲームの題「十三番目の鐘」に)`); process.exit(1); }
+  }
+  { // 背景の指定が崩れていないか(背景の洗い直し)。崩れた指定は無地や違う絵になる
+    //  括弧の閉じ忘れ・` の残り・英字の絵の名前のうしろの余計な字・絵の無い名前・XMAS_NOVEL_BG のどれにも当たらない名前は NG
+    const scr = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-screen-xmas-novel.jsx'), 'utf8');
+    const a = scr.indexOf('const XMAS_NOVEL_BG_IMG'); const b = scr.indexOf('//  1つの場面の途中で背景');
+    let bgOf = null;
+    try { bgOf = new Function(`${scr.slice(a, b)}; return { xmasNovelBgOf, XMAS_NOVEL_BG_DEFAULT };`)(); } catch (e) { bgOf = null; }
+    if (a < 0 || b < 0 || !bgOf) { console.log('NG: 背景の表(XMAS_NOVEL_BG)を 79-screen-xmas-novel.jsx から読めない(見張りを直す)'); process.exit(1); }
+    const bal = (s) => (s.match(/[(（]/g) || []).length - (s.match(/[)）]/g) || []).length;
+    const bad = [];
+    const why = (bg) => {
+      if (bal(bg) !== 0) return '括弧の閉じが合わない';
+      if (/[`*]/.test(bg)) return '` や * が残っている';
+      const raw = bg.match(/^([a-z][a-z0-9_]*)(.*)$/);
+      if (raw) {
+        if (raw[2] && !/^[(（].*[)）]$/.test(raw[2])) return '絵の名前のうしろに余計な字';
+        if (!fs.existsSync(path.join(ROOT, 'monster-hero/images/story-bg', `${raw[1]}.jpg`))) return `絵 images/story-bg/${raw[1]}.jpg が無い`;
+        return '';
+      }
+      if (/ゲーム機をかこむ/.test(bg)) return '';
+      if (bgOf.xmasNovelBgOf(bg) === bgOf.XMAS_NOVEL_BG_DEFAULT) return 'XMAS_NOVEL_BG のどの名前にも当たらない(無地になる)';
+      return '';
+    };
+    data.scenes.forEach((sc) => { if (!sc.bg) return; const w = why(sc.bg); if (w) bad.push(`${sc.id}「${sc.bg}」${w}`); });
+    if (bad.length) { console.log(`NG: 背景の指定が崩れている ${bad.length} 件:`); bad.slice(0, 20).forEach((x) => console.log(`  - ${x}`)); process.exit(1); }
   }
   const out = render(data);
   const rows = data.scenes.reduce((n, s) => n + s.rows.length, 0);
