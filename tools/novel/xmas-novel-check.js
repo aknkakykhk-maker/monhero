@@ -240,6 +240,18 @@ if (!SAMPLE_MODE) {
     if (F.xmasNovelFrameOf({ f: 'close' }, { frame: 'far' }) !== 'close' || F.xmasNovelFrameOf({}, { frame: 'far' }) !== 'far' || F.xmasNovelFrameOf({}, {}) !== 'normal') fail('立ち絵の見せ方: 行の印 > 場面の印 > ふだん の順になっていない');
   }
 }
+// 黒いサンタの影は、お話の中で本当に現れた・見られた場面(帯の文が影を描く所)だけ。選択肢を待つ間・名前を伏せた声(？？？)・章の札には出さない(台帳 r1129)
+{
+  const sheetAt = screen.indexOf('className="mh-nv-sheet"');
+  const sheetPart = sheetAt >= 0 ? screen.slice(sheetAt, sheetAt + 4000) : '';
+  if (/<XmasNovelStalker|<XmasNovelBossShadow/.test(sheetPart)) fail('影: 選択肢の枠の中に黒いサンタの影がある(選択肢の間は出さない)');
+  if (/card\.kind === 'chapter' && <XmasNovelStalker/.test(screen)) fail('影: 章の札に黒いサンタの影がある');
+  if (/row\.n === '？？？'[^\n]{0,200}<XmasNovelBossShadow/.test(screen)) fail('影: 名前を伏せた話し手(？？？)に黒いサンタの影を出している');
+  if (!/\(isLine \|\| \(isBand && xmasNovelIsSilhouette\(row\)\)\) && <XmasNovelFigure/.test(screen)) fail('影: 立ち絵・影を出す条件が「台詞の行か、影を描く帯の行」になっていない(選択肢の行で出るおそれ)');
+  const sil = (r) => /黒いサンタのシルエット|黒いサンタの影/.test((r && r.x) || '');
+  const n = S.scenes.reduce((a, sc) => a + (sc.rows || []).filter((r) => r.t === 'band' && sil(r)).length, 0);
+  if (!SAMPLE_MODE && n > 6) fail(`影: 影を描く帯が ${n} 個に増えた。本当に現れた場面か確かめ、残す理由を docs/progress/event-xmas-2026/shadow/README.md の表に足して上限を上げる`);
+}
 ['const openXmasNovel', 'const XmasNovelScreen', 'XMAS_NOVEL_STORAGE_KEY', 'xmasNovelPlayableAt(Date.now())'].forEach((w) => { if (!screen.includes(w)) fail(`画面の部品に ${w} が無い`); });
 const parts = JSON.parse(fs.readFileSync(P('parts.json'), 'utf8')).parts.map((p) => p.file);
 ['79-xmas-novel-engine.jsx', '79-xmas-novel-script.jsx', '79-screen-xmas-novel.jsx'].forEach((f) => { if (!parts.includes(f)) fail(`parts.json に ${f} が無い`); });
