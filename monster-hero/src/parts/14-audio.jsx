@@ -306,8 +306,14 @@ const Audio_ = (() => {
     const key = AUDIO_CACHE_KEYS[url];
     return key ? `${url}?v=${key}` : url;
   };
-  const _gainFromPct = (pct) => pct <= 0 ? 0 : Math.pow(10, (-40 + (Math.min(100, pct) / 100) * 40) / 20);
-  const _bgmGain = (pct) => pct <= 0 ? 0 : Math.pow(10, (-55 + (Math.min(100, pct) / 100) * 55) / 20) * 0.55;
+  // 本編の音量の目盛り(0〜100 の1刻み)→ 口の大きさ。事件簿の音量と同じ聞こえ方の曲線(2026-11-30 社長「音量システムベースは本編採用して」・台帳 r1130)。
+  //   大きさ = (目盛り/100) の k 乗。効果音・ボタンの音・お知らせの動画は 3乗、曲(ジングルも)は 4乗。小さい側が細かく効き、1 はほぼ無音。
+  //   100 は前と同じ大きさ(効果音 1・曲 0.55)、50 も前とほぼ同じ(効果音 -18dB・曲 -24dB)。保存の値(mh_se_volume・mh_bgm_volume の 0〜100)はそのまま読む
+  //   前は dB で直線(効果音 -40〜0dB・曲 -55〜0dB)で、1 でも聞こえる大きさが残っていた。見張り tools/audio/main-sound-map-check.js
+  const MH_VOLUME_CURVE_K = { se: 3, bgm: 4 };
+  const mhVolumeCurve = (pct, k) => { const n = Number(pct); return !Number.isFinite(n) || n <= 0 ? 0 : Math.pow(Math.min(100, n) / 100, k); };
+  const _gainFromPct = (pct) => mhVolumeCurve(pct, MH_VOLUME_CURVE_K.se);
+  const _bgmGain = (pct) => mhVolumeCurve(pct, MH_VOLUME_CURVE_K.bgm) * 0.55;
   // 曲・効果音の口の土台の大きさ。事件簿が開いているあいだ(nvVol がある)は、ゲーム全体の音量を掛けない別枠にする
   //   (2026-11-29 社長「ゲーム内音量が小さいとここが100でもちいさい」→「別枠にする」・台帳 r1126-116 追記1)。
   //   事件簿の 100 = ゲームの音量 100 と同じ大きさ。ただしゲーム全体の音量が 0(=消音・超省エネなどで 0 にしている画面も含む)のときは鳴らさない
@@ -1580,7 +1586,7 @@ const Audio_ = (() => {
     } catch (e) { masterOut.gain.value = 1; }
   };
   // お知らせ・ヘルプの動画にかける音量(2026-11-14 社長「予告動画の音が設定の音量と関係なく鳴る」)。
-  // 動画は曲と同じ扱いにして、BGM の音量と同じ曲線(_gainFromPct)で返す。音を切っている・BGM が 0 なら 0
+  // 動画は曲と同じ扱いにして、BGM の音量のつまみに従う(曲線は効果音と同じ 3乗の _gainFromPct。上限 1)。音を切っている・BGM が 0 なら 0
   const videoGain = () => (enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0);
   // novelVolume … 事件簿の音量の倍率をいま入れているか(検査が見る口。null = 事件簿の外 = 1倍)
   // novelOutLevels … 曲・効果音・環境音・時計の音の口に入れる大きさ(計算の値と、作ってある口の実際の値)と、ゲームの音量 100 のときの大きさ(検査が見る口。音は変えない)

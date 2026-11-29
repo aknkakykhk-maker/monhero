@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6f6e6d4229c9569a
+// generated-sha256: 8d6c5fefc8441d3e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6688,8 +6688,14 @@ const Audio_ = (() => {
     const key = AUDIO_CACHE_KEYS[url];
     return key ? `${url}?v=${key}` : url;
   };
-  const _gainFromPct = (pct) => pct <= 0 ? 0 : Math.pow(10, (-40 + (Math.min(100, pct) / 100) * 40) / 20);
-  const _bgmGain = (pct) => pct <= 0 ? 0 : Math.pow(10, (-55 + (Math.min(100, pct) / 100) * 55) / 20) * 0.55;
+  // 本編の音量の目盛り(0〜100 の1刻み)→ 口の大きさ。事件簿の音量と同じ聞こえ方の曲線(2026-11-30 社長「音量システムベースは本編採用して」・台帳 r1130)。
+  //   大きさ = (目盛り/100) の k 乗。効果音・ボタンの音・お知らせの動画は 3乗、曲(ジングルも)は 4乗。小さい側が細かく効き、1 はほぼ無音。
+  //   100 は前と同じ大きさ(効果音 1・曲 0.55)、50 も前とほぼ同じ(効果音 -18dB・曲 -24dB)。保存の値(mh_se_volume・mh_bgm_volume の 0〜100)はそのまま読む
+  //   前は dB で直線(効果音 -40〜0dB・曲 -55〜0dB)で、1 でも聞こえる大きさが残っていた。見張り tools/audio/main-sound-map-check.js
+  const MH_VOLUME_CURVE_K = { se: 3, bgm: 4 };
+  const mhVolumeCurve = (pct, k) => { const n = Number(pct); return !Number.isFinite(n) || n <= 0 ? 0 : Math.pow(Math.min(100, n) / 100, k); };
+  const _gainFromPct = (pct) => mhVolumeCurve(pct, MH_VOLUME_CURVE_K.se);
+  const _bgmGain = (pct) => mhVolumeCurve(pct, MH_VOLUME_CURVE_K.bgm) * 0.55;
   // 曲・効果音の口の土台の大きさ。事件簿が開いているあいだ(nvVol がある)は、ゲーム全体の音量を掛けない別枠にする
   //   (2026-11-29 社長「ゲーム内音量が小さいとここが100でもちいさい」→「別枠にする」・台帳 r1126-116 追記1)。
   //   事件簿の 100 = ゲームの音量 100 と同じ大きさ。ただしゲーム全体の音量が 0(=消音・超省エネなどで 0 にしている画面も含む)のときは鳴らさない
@@ -7962,7 +7968,7 @@ const Audio_ = (() => {
     } catch (e) { masterOut.gain.value = 1; }
   };
   // お知らせ・ヘルプの動画にかける音量(2026-11-14 社長「予告動画の音が設定の音量と関係なく鳴る」)。
-  // 動画は曲と同じ扱いにして、BGM の音量と同じ曲線(_gainFromPct)で返す。音を切っている・BGM が 0 なら 0
+  // 動画は曲と同じ扱いにして、BGM の音量のつまみに従う(曲線は効果音と同じ 3乗の _gainFromPct。上限 1)。音を切っている・BGM が 0 なら 0
   const videoGain = () => (enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0);
   // novelVolume … 事件簿の音量の倍率をいま入れているか(検査が見る口。null = 事件簿の外 = 1倍)
   // novelOutLevels … 曲・効果音・環境音・時計の音の口に入れる大きさ(計算の値と、作ってある口の実際の値)と、ゲームの音量 100 のときの大きさ(検査が見る口。音は変えない)
@@ -11635,6 +11641,28 @@ const CHANGELOG_STATUS = {
 // 30 は効果音 約-28dB・BGM 約-38dB(14-audio.jsx の _gainFromPct / _bgmGain)で、いきなり大きな音にはならない。
 // ミュートの解除(toggleQuickMute)は音量の値を変えず、保存している音量のまま鳴らし直す
 const DEFAULT_VOLUME = 30;
+// 本編の音量の保存値(mh_se_volume・mh_bgm_volume)を読むときの正規化(2026-11-30・台帳 r1130 音量の仕組みを本編へ)。
+//   キーの名前と 0〜100 の意味は変えない。数字(文字の数字も)は 0〜100 の1刻みに丸めて読む(前の段階の値・小数もそのまま近い目盛りへ)。
+//   読めない値(無い・壊れている)は既定 DEFAULT_VOLUME。書き戻さない(次に動かしたときに今の形で保存される)
+const normalizeVolumePct = (v, fallback = DEFAULT_VOLUME) => {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+};
+// 音量の目盛りの置き換え(一度だけ・2026-11-30 社長「一度だけ置き換える」・PR #8431 ミハリの (b))。
+//   前の曲線(効果音 -40〜0dB・BGM -55〜0dB の直線)で合わせていた目盛りを、新しい曲線(効果音 3乗・BGM 4乗)で同じ大きさに聞こえる目盛りへ。
+//   0 は 0、100 は 100 のまま。1〜99 は前と同じ大きさになる整数(1 以上)。読めない値は null(置き換えない)
+//   二重に置き換えない印 mh_volume_curve_migrated_v1、前の値の控え mh_volume_curve_prev_v1 { v:1, se, bgm }(元に戻すとき用)
+const VOLUME_CURVE_MIGRATED_KEY = 'mh_volume_curve_migrated_v1';
+const VOLUME_CURVE_PREV_KEY = 'mh_volume_curve_prev_v1';
+const volumeCurveMigratePct = (v, kind) => {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  if (!Number.isFinite(n)) return null;
+  const p = Math.max(0, Math.min(100, n));
+  if (p <= 0) return 0;
+  if (p >= 100) return 100;
+  const q = kind === 'bgm' ? 100 * Math.pow(10, (-55 + p * 0.55) / 80) : 100 * Math.pow(10, (-40 + p * 0.4) / 60);
+  return Math.max(1, Math.min(100, Math.round(q)));
+};
 // ログインボーナスは毎日、既存の報酬に加えてスキップチケット・序を1枚配る。
 // 4日目の「100」はもともとブリーダー経験値のつもりだったが、
 // 報酬の種類をブリーダーポイント(pt)にしていたため、使い道のないptが大量に配られていた。
@@ -150444,9 +150472,21 @@ function MonsterHeroGame() {
       //   中身(経験値・ポイントの合計・記録)は変えない。日付だけ。キーの名前・形はそのまま。フラグを先に立てて二重に戻さない
       //   (オートで挑むのごほうびは 96 の CARD_AUTO_REWARD_RESET_* で別に戻している)。ほかの日は何もしない
       await runDayReset20261107({ storeGet, storeSet });
-      const savedSeVolume = await storeGet('mh_se_volume', DEFAULT_VOLUME, false);
+      // 音量の目盛りを新しい曲線へ一度だけ置き換える(volumeCurveMigratePct の説明のとおり)。
+      //   控え → 印 → 値 の順に書く(途中で止まっても二重には置き換わらない)。保存の無い・読めない値は触らない(既定 30 のまま)
+      if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY, false, false)) {
+        const rawSe = await storeGet('mh_se_volume', null, false), rawBgm = await storeGet('mh_bgm_volume', null, false);
+        const nextSe = volumeCurveMigratePct(rawSe, 'se'), nextBgm = volumeCurveMigratePct(rawBgm, 'bgm');
+        if ((nextSe !== null || nextBgm !== null) && (await storeGet(VOLUME_CURVE_PREV_KEY, null, false)) === null) {
+          await storeSet(VOLUME_CURVE_PREV_KEY, { v: 1, se: nextSe !== null ? rawSe : null, bgm: nextBgm !== null ? rawBgm : null }, false);
+        }
+        await storeSet(VOLUME_CURVE_MIGRATED_KEY, true, false);
+        if (nextSe !== null) await storeSet('mh_se_volume', nextSe, false);
+        if (nextBgm !== null) await storeSet('mh_bgm_volume', nextBgm, false);
+      }
+      const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_VOLUME, false));
       setSeVolumeState(savedSeVolume);
-      const savedBgmVolume = await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false);
+      const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false));
       setBgmVolumeState(savedBgmVolume);
       const savedAudioMuted = !!await storeGet('mh_audio_muted', false, false);
       setQuickMuted(savedAudioMuted);

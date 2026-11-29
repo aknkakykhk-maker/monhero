@@ -32,6 +32,8 @@
 | --- | --- | --- |
 | `mh_se_volume` | number / `1` | SE音量0～100 |
 | `mh_bgm_volume` | number / `1` | BGM音量0～100 |
+| `mh_volume_curve_migrated_v1` | boolean / `false` | 音量の目盛りを新しい曲線(効果音 3乗・BGM 4乗・2026-11-30)へ一度だけ置き換えた印。`true` なら置き換えない |
+| `mh_volume_curve_prev_v1` | object / `null` | 置き換える前の `mh_se_volume`・`mh_bgm_volume` の控え `{ v:1, se, bgm }`(元に戻すとき用。前からあれば上書きしない) |
 | `mh_bgm_arrangement` | object / 既定の組み合わせ | 場面ごとに選んだBGMのtrack ID。読み込み時に正規化し、知らない項目・不正なIDは既定値で補う |
 | `mh_title_art` | string / `'auto'` | タイトル画像アレンジ。`'auto'`(おまかせ)・`'halloween'`・`'classic'`。無い・知らない値は `'auto'`。起動時の先読み(index.html)もこのキーを読む |
 | `mh_home_art` | string / `'auto'` | ホーム画面アレンジ。値は `mh_title_art` と同じ |

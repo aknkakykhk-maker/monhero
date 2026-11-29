@@ -30,13 +30,13 @@ check('① 100 は 1倍・0 は消す・50 は 1倍より小さい', lib.xmasNov
   const sc = lib.xmasNovelVolumeScales({ bgm: 1, se: 1, amb: 1, clock: 1 });
   check('① 1 はほとんど聞こえない(どのつまみも 100 より 90dB 以上小さい)', Object.values(sc).filter((x) => typeof x === 'number').every((g) => dB(g) <= -90), sc);
   const half = lib.xmasNovelVolumeScales({ bgm: 50, se: 50, amb: 50, clock: 50 });
-  const gameSe50 = -20, gameBgm50 = -27.5; // 14-audio.jsx の _gainFromPct(50)・_bgmGain(50)/_bgmGain(100)
+  const gameSe50 = 20 * Math.log10(Math.pow(0.5, 3)), gameBgm50 = 20 * Math.log10(Math.pow(0.5, 4)); // 14-audio.jsx の _gainFromPct(50)・_bgmGain(50)/_bgmGain(100)(2026-11-30 から本編も同じ曲線)
   check('① 50 の効果音・環境音・時計はゲームの効果音 50 と ±3dB', ['se', 'amb', 'clock'].every((k) => Math.abs(dB(half[k]) - gameSe50) <= 3), half);
   check('① 50 の曲はゲームの BGM 50 と ±4dB', Math.abs(dB(half.bgm) - gameBgm50) <= 4, half.bgm);
   const steps = [1, 2, 5, 10, 25, 50, 75, 99, 100].map((p) => lib.xmasNovelVolumeScale(p, 3));
   check('① 目盛りを上げると必ず大きくなる', steps.every((g, i) => i === 0 || g > steps[i - 1]));
   const au = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/14-audio.jsx'), 'utf8');
-  check('① ゲームの効果音・BGM の目盛り(比べる相手)が変わっていない', /_gainFromPct = \(pct\) => pct <= 0 \? 0 : Math\.pow\(10, \(-40 \+ \(Math\.min\(100, pct\) \/ 100\) \* 40\) \/ 20\)/.test(au) && /_bgmGain = \(pct\) => pct <= 0 \? 0 : Math\.pow\(10, \(-55 \+ \(Math\.min\(100, pct\) \/ 100\) \* 55\) \/ 20\) \* 0\.55/.test(au));
+  check('① ゲームの効果音・BGM の目盛り(比べる相手)が本編の曲線(効果音 3乗・曲 4乗×0.55)のまま', /MH_VOLUME_CURVE_K = \{ se: 3, bgm: 4 \}/.test(au) && /_gainFromPct = \(pct\) => mhVolumeCurve\(pct, MH_VOLUME_CURVE_K\.se\)/.test(au) && /_bgmGain = \(pct\) => mhVolumeCurve\(pct, MH_VOLUME_CURVE_K\.bgm\) \* 0\.55/.test(au));
 }
 check('① 保存のキーは新しい mh_xmas_novel_volume_v1', /XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1'/.test(src));
 check('① 事件簿の音量の部品は、ゲーム全体の音量のキーを書かない', !/storeSet\(\s*'mh_(se|bgm)_volume/.test(src.slice(src.indexOf('// ---- 事件簿の専用の音量'), src.indexOf('// ---- 保存 ----'))));
@@ -76,7 +76,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
       put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_masu_migrated', true);
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
-      if (!localStorage.getItem('__nv_vol_seeded')) { put('mh_se_volume', 63); put('mh_bgm_volume', 47); localStorage.setItem('__nv_vol_seeded', '1'); }
+      if (!localStorage.getItem('__nv_vol_seeded')) { put('mh_se_volume', 63); put('mh_bgm_volume', 47); put('mh_volume_curve_migrated_v1', true); localStorage.setItem('__nv_vol_seeded', '1'); }
     });
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
