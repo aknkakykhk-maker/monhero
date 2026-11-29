@@ -124,6 +124,8 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
+  { re: /^docs\/progress\/.*\.md$|^tools\/art\/chappy-prompt-(check\.js|old\.json)$/, checks: ['art/chappy-prompt-check.js'], why: 'チャッピー用プロンプトに、手本のリンク・main へのコミット・クロードへの引き継ぎがあるか' },
   // 撮り比べ(2026-11-22 r1119-093 社長「点検して表示とか見てるのに逆に壊してまわってるの？」)。画面に関わるファイルを変えたら、主な画面を main と枝で撮って比べ、直していない画面の違いで止める
   { re: /^monster-hero\/(src\/parts\/|index\.html$|tailwind\.css$)|^tools\/browser\/(visual-compare-check|compare-scenes|stable-shot)\.js$/, checks: ['browser/visual-compare-check.js'], why: '主な画面を main と枝で撮り比べ、直していない画面が変わっていないか' },
   // フルコンボ等の音が設定ごとに1回だけ鳴る(2026-11-20 社長「フルコンボのとき鳴っていた SE が無くなっている」)
