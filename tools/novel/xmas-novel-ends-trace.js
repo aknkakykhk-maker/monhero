@@ -51,6 +51,13 @@ const ROUTES = [
   { name: '第3章、一人で切れた電話の線をたどる', want: 'END-X8', from: 'A3', picks: { A3: 'danger' } },
   { name: '第3章、ドラを部屋に閉じこめる', want: 'END-A2', from: 'A3b', picks: { A3b: 'go:C3-D' }, panel: { shirase: 'missing' } },
   { name: '第4章の夜、一人で子守歌を確かめに行く', want: 'END-X7', from: 'A4', picks: { A4: 'danger' } },
+  // r1126-115 追記20: 本編に足した強制バッド6つ(選択の無い場面の最後に足した選択・①が今までの道)
+  { name: '第2章、一人で黒羽の部屋の前に残る', want: 'END-X9', from: 'A2c', picks: { A2c: 'go:XB-9-1' } },
+  { name: '第4章、開かずの部屋の窓を開ける', want: 'END-X10', from: 'A4b', picks: { A4b: 'go:XB-10-1' } },
+  { name: '第5章、一人で鏡の裏の奥を調べる', want: 'END-X11', from: 'A5b', picks: { A5b: 'go:XB-11-1' } },
+  { name: '第6章、黒い服を暖炉で燃やす', want: 'END-X12', from: 'A6b', picks: { A6b: 'go:XB-12-1' } },
+  { name: '第6章、夜の柱時計を止める', want: 'END-X13', from: 'A6c', picks: { A6c: 'go:XB-13-1' } },
+  { name: '後半、消えた箱の所に手を入れる', want: 'END-X14', from: 'A10c', picks: { Q7a: 'miyu', A10c: 'go:XB-14-1' } },
   // r1126-108 第3弾: 真ルートの終章の選びまちがい(真相のその先)・おまけ2つ・寄り道3つ(どれも①が今までの道)
   { name: '終章、走って追いかけて腕をつかむ', want: 'END-G2', from: 'A9', picks: { Q7a: 'kyuko', A9: 'danger' } },
   { name: '終章、名前を大声で呼び続ける', want: 'END-G2', from: 'A9', picks: { Q7a: 'kyuko', A9: 'go:C9-Y' }, short: true },
