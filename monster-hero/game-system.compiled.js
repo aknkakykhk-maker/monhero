@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b50c5bd93e18d5a5
+// source-sha256: 35c305c0be03ac3f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -22860,7 +22860,10 @@ const MarketProductCard = ({
   previewIcon = null,
   ribbon = null,
   noteSlot = false,
-  note = null
+  note = null,
+  row = false,
+  onCard = null,
+  rowNote = null
 }) => {
   const usesGold = item.type === 'disc' || item.type === 'assist' || item.type === 'item';
   const usesPsyche = item.currency === 'psyche';
@@ -22869,6 +22872,87 @@ const MarketProductCard = ({
   const usesBeatPoint = item.currency === 'beatPoint';
   const usesCardPoint = item.currency === 'cardPoint';
   const priceLabel = usesCardPoint ? `${item.cost}ビートP` : usesBeatPoint ? `${item.cost}ビートP` : usesHeroProofShard ? `勇者の証片${item.cost}個` : usesHeroProof ? `勇者の証${item.cost}個` : usesPsyche ? `${item.cost}プシュケー` : usesGold ? `${item.cost}ダイヤ` : `${item.cost}pt`;
+  if (row) {
+    const lacking = !comingSoon && !owned && !canBuy && !disabled;
+    const stop = e => e.stopPropagation();
+    return React.createElement("div", _extends({}, dataAttrs || {}, {
+      "data-market-row-card": true,
+      role: onCard ? 'button' : undefined,
+      tabIndex: onCard ? 0 : undefined,
+      "aria-label": onCard ? `${item.name}を詳しく見る` : undefined,
+      onClick: onCard || undefined,
+      onKeyDown: onCard ? e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onCard();
+        }
+      } : undefined,
+      className: `relative flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left ${onCard ? 'cursor-pointer active:scale-[.98]' : ''} ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'bg-slate-900 border-white/10'}`
+    }), ribbon && React.createElement("span", {
+      "data-market-ribbon": true,
+      className: "pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow"
+    }, ribbon), React.createElement("span", {
+      className: "shrink-0",
+      onClick: stop
+    }, React.createElement(MarketProductIcon, {
+      item: item,
+      onZoom: onZoom,
+      disabled: disabled,
+      previewIcon: previewIcon
+    })), React.createElement("div", {
+      className: "flex min-w-0 flex-1 flex-col items-start gap-1"
+    }, React.createElement("div", {
+      "data-market-name-text": true,
+      className: "w-full text-[12px] font-black leading-tight text-white",
+      style: {
+        wordBreak: 'keep-all',
+        overflowWrap: 'anywhere'
+      }
+    }, marketNameNodes(item.name)), rowNote && React.createElement("div", {
+      className: "text-[10px] font-black text-slate-400"
+    }, rowNote), comingSoon ? React.createElement("div", {
+      "data-market-coming-soon-label": true,
+      className: "max-w-full rounded-lg bg-slate-800/60 px-1.5 py-0.5 text-[10px] font-black leading-tight text-slate-400",
+      style: {
+        wordBreak: 'keep-all',
+        overflowWrap: 'anywhere'
+      }
+    }, marketLabelNodes(comingSoonLabel)) : owned ? React.createElement("div", {
+      className: "whitespace-nowrap rounded-full bg-emerald-950/50 px-2 py-0.5 text-[10px] font-black text-emerald-400"
+    }, "所持済み") : React.createElement("button", {
+      onClick: e => {
+        stop(e);
+        onBuy && onBuy();
+      },
+      disabled: disabled || !canBuy,
+      "aria-label": `${item.name}${disabled ? '（デバッグのため購入不可）' : `を${priceLabel}で${usesHeroProof || usesHeroProofShard || usesBeatPoint || usesCardPoint ? '交換' : '購入'}`}`,
+      style: lacking ? {
+        color: '#f87171',
+        opacity: 1
+      } : undefined,
+      className: `mh-button flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black ${lacking ? 'bg-slate-800' : disabled || !canBuy ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-black active:scale-95'}`
+    }, usesCardPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🃏"), React.createElement("span", null, item.cost.toLocaleString())) : usesBeatPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🎟️"), React.createElement("span", null, item.cost.toLocaleString())) : usesHeroProofShard ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🎖️"), React.createElement("span", {
+      className: "text-[10px]"
+    }, "証片 ×", item.cost.toLocaleString())) : usesHeroProof ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🏅"), React.createElement("span", {
+      className: "text-[10px]"
+    }, "勇者の証 ×", item.cost.toLocaleString())) : usesPsyche ? React.createElement(React.Fragment, null, React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🌈"), React.createElement("span", null, item.cost.toLocaleString())) : React.createElement(React.Fragment, null, usesGold ? React.createElement(Gem, {
+      size: 11,
+      className: "shrink-0"
+    }) : React.createElement(Coins, {
+      size: 11,
+      className: "shrink-0"
+    }), React.createElement("span", null, item.cost.toLocaleString())))));
+  }
   return React.createElement("div", _extends({
     "data-market-card": true
   }, dataAttrs || {}, {
@@ -76202,7 +76286,8 @@ function BreederMarketScreen({
   }));
   const renderMarketItem = (item, {
     showBase = true,
-    showHeroProofExchange = false
+    showHeroProofExchange = false,
+    row = false
   } = {}) => {
     const comingSoon = item.available === false;
     const owned = !comingSoon && isItemOwned(item);
@@ -76219,9 +76304,16 @@ function BreederMarketScreen({
       currency: 'heroProof',
       cost: 1
     } : null;
+    const rowCard = !row ? null : item.groupMembers || item.type === 'icon' || item.giftOnly || item.type === 'item' && item.desc || item.type === 'costume' ? () => onOpenItemDetail(item) : item.type === 'frame' && frameCondition ? () => onOpenItemDetail({
+      ...item,
+      frameCondition
+    }) : detailMon || detailTeaching ? () => detailMon?.draft && onOpenUpcomingDetail ? onOpenUpcomingDetail(item) : onOpenDetail(item, detailMon, detailTeaching) : null;
     return React.createElement(React.Fragment, {
       key: item.id
     }, showBase && React.createElement(MarketProductCard, {
+      row: row,
+      onCard: rowCard,
+      rowNote: row && item.type === 'item' ? `所持 ${ownedItems[item.id] || 0}` : null,
       previewIcon: previewIcon,
       ribbon: item.perk ? '🛍 助手のおすすめ 1割引き' : marketPartnerRibbon(item.type === 'assist' ? item.id : null),
       item: item,
@@ -76450,9 +76542,15 @@ function BreederMarketScreen({
   }, diamondItems.length === 0 ? React.createElement(ScreenEmpty, {
     emoji: "🛒",
     lines: ['まだ商品がありません']
-  }) : React.createElement("div", {
-    className: MARKET_GRID_CLASS
-  }, diamondItems.map(item => renderMarketItem(item))))), marketSection === 'breeder' && React.createElement(React.Fragment, null, renderSectionTabs('breeder'), React.createElement("div", {
+  }) : React.createElement(React.Fragment, null, React.createElement("div", {
+    "data-market-row-hint": true,
+    className: "mb-2 rounded-xl border border-cyan-400/30 bg-cyan-950/40 px-3 py-1.5 text-[11px] font-black text-slate-200"
+  }, "品を押すと詳しく見られます。ダイヤが足りない品は値段が赤"), React.createElement("div", {
+    "data-market-row-grid": true,
+    className: "grid grid-cols-2 gap-2 pb-4 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1"
+  }, diamondItems.map(item => renderMarketItem(item, {
+    row: true
+  })))))), marketSection === 'breeder' && React.createElement(React.Fragment, null, renderSectionTabs('breeder'), React.createElement("div", {
     className: SCREEN_LIST_CLASS
   }, breederTabItems.length === 0 ? React.createElement(ScreenEmpty, {
     emoji: "🛒",
@@ -106568,11 +106666,13 @@ const RHYTHM_MODE_SELECT_CSS = `
 @supports (width:1cqh){.mhms-art-img{width:min(max(var(--mhms-w),var(--mhms-cover)),var(--mhms-cap))}}
 @container (max-height:120px){.mhms-art-img{left:30%!important}}
 /* 顔で寄せる立ち絵(stand-*)は、顔の真ん中を --mhms-fx に置く。背の低い枠では左へ寄せて、右下の「立ち絵ON」「コメントON」とぶつけない */
-.mhms-art-box{--mhms-fx:50%}
+.mhms-art-box{--mhms-fx:50%;--mhms-fxw:50cqw}
+/* PC(アプリが600pxの幅で、高さが十分ある横向き)は左の列が縦に細く高いので、少し広げて頭が入る大きさを稼ぐ(右のボタンは今の約9割の幅。2026-11-29 AT-2611E-119) */
+@media (orientation:landscape) and (min-height:560px){[data-rhythm-mode-assistant]{width:38%!important}}
 /* 横持ちは立ち絵の枠の右がそのまま札の並びに接していて、枠より幅の広い絵(みゅあのうさ耳・腕)が右の端でまっすぐ切られて見えた
    (2026-11-29 API総点検 AT-2611E-004)。顔の大きさ・位置は変えず、右の端だけ溶かして切り口を見せない */
 @media (orientation:landscape){[data-rhythm-mode-assistant-art-box]>.mhms-float{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent 100%);mask-image:linear-gradient(to right,#000 80%,transparent 100%)}}
-@container (max-height:120px){.mhms-art-face{--mhms-fx:34%}}
+@container (max-height:120px){.mhms-art-face{--mhms-fx:34%;--mhms-fxw:34cqw}}
 /* 細い枠(縦持ちの375幅まで)では「立ち絵ON」「コメントON」を右の端に縦に並べ、体にかかる幅を狭くする(2026-10-26 カゲあつ「あつの手と胸に乗る」) */
 @container (max-width:360px){.mhms-art-toggles{flex-direction:column;align-items:flex-end;gap:4px}.mhms-art-toggles>button{min-height:28px;padding-left:8px;padding-right:8px}}
 .mhms-card{position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.18)}
@@ -106954,11 +107054,16 @@ const rhythmModeStandFacePlace = (face, box, natH) => {
   const eyeI = box.t + vis * face.eye,
     cxI = box.l + (box.r - box.l) * face.cx;
   const cap = natH > 0 ? ` ${(natH * faceI * R.upMax).toFixed(1)}px,` : '';
-  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${(R.w * 100).toFixed(1)}cqw), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh), min(${(faceI * 100).toFixed(3)}cqh, ${(R.w * 100).toFixed(1)}cqw))`;
+  const hw = Number.isFinite(face.hl) && Number.isFinite(face.hr) && face.hl + face.hr > 0.5 ? {
+    l: face.hl,
+    r: face.hr
+  } : null;
+  const wCap = hw ? `min(${(R.w * 100).toFixed(1)}cqw, min(var(--mhms-fxw), 100cqw - var(--mhms-fxw)) * ${(2 / (hw.l + hw.r)).toFixed(4)})` : `${(R.w * 100).toFixed(1)}cqw`;
+  const F = `max(min(${(kh * 100).toFixed(3)}cqh,${cap} ${wCap}), min(${(R.lowH * 100).toFixed(1)}cqh, ${R.lowPx}px, ${(100 / (eyeK + 1 + R.lowBelow)).toFixed(3)}cqh${hw ? ', ' + wCap : ''}), min(${(faceI * 100).toFixed(3)}cqh, ${wCap}))`;
   const wK = box.ar / faceI;
   return {
     width: `calc(${F} * ${wK.toFixed(4)})`,
-    left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK).toFixed(4)})`,
+    left: `calc(var(--mhms-fx) - ${F} * ${(cxI * wK + (hw ? (hw.r - hw.l) / 2 : 0)).toFixed(4)})`,
     top: `max(calc(min(${F} * ${eyeK.toFixed(4)}, 100cqh - ${F} * ${(1 + R.lowBelow).toFixed(2)}) - ${F} * ${(eyeI / faceI).toFixed(4)}), calc(100cqh - ${F} * ${(1 / faceI).toFixed(4)}))`
   };
 };
@@ -120377,7 +120482,7 @@ const XMAS_NOVEL_SCRIPT = {
           }]
         },
         "to": "WZ-1",
-        "x": "暗闇の中、暖炉の前のノートパソコンの画面だけが、青白く光っている。……その画面を、のぞきこむ"
+        "x": "暗闇の中、誰かのスマホの小さな灯りが、ひとつ、またひとつと、ともっていく。……その灯りを、数える"
       }],
       "k": "C2-3:A2"
     }, {
@@ -157048,7 +157153,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "WZ-1",
     "chapter": "END",
-    "title": "青白い表",
+    "title": "小さな灯り",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
     "bg": "夜のホール",
@@ -157056,64 +157161,57 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "WZ-1-1",
       "t": "band",
-      "x": "——これは、起きなかった夜の話。……ワトソンくんの時計が、一度も、ずれていなかった夜の話",
+      "x": "——これは、起きなかった夜の話。……灯りが、ひとつずつ消えていった夜の話",
       "k": "WZ-1:WZ-1-1"
     }, {
       "id": "WZ-1-2",
       "t": "band",
-      "x": "真っ暗なホール。灯りを持っているのは、暖炉の前で開いたままの、ソラシドのノートパソコンだけだった",
+      "x": "真っ暗なホール。誰かのスマホが、ぽつりと灯った。続けて、もう1つ。また1つ",
       "k": "WZ-1:WZ-1-2"
     }, {
       "id": "WZ-1-3",
       "t": "band",
-      "x": "青白い画面に、見たことのない表が開いている。左の列に時刻。右の列に、名前",
+      "x": "小さな灯りを数えていく。暖炉の前には、ソラシドのノートパソコンの画面。大人たちの手もとには、まだ、何も無い",
       "k": "WZ-1:WZ-1-3"
     }, {
       "id": "WZ-1-4",
-      "t": "band",
-      "x": "『12/19 23:47 黒羽さん 裏口 —— 記録』『12/20 0:20 もちまるさん 階段 —— 予定』……表は、下へ、下へと続いていた",
+      "t": "line",
+      "w": "watson",
+      "x": "合わせ直しは、終わりました。今の時刻は、23時49分です",
+      "e": "normal",
       "k": "WZ-1:WZ-1-4"
     }, {
       "id": "WZ-1-5",
-      "t": "band",
-      "x": "数えた。名前は、12あった。ワトソンくんの名前だけが、どこにも無かった",
+      "t": "line",
+      "w": "watson",
+      "x": "停電のあいだは、みなさんのスマホを、灯りの代わりにしてください。宿に着いた日に、写真の共有でつないであります。宿の中なら、灯りの強さも、わたしがそろえられます",
+      "e": "normal",
       "k": "WZ-1:WZ-1-5"
     }, {
       "id": "WZ-1-6",
       "t": "line",
-      "w": "sorashido",
-      "x": "……ワトソンくん。これは、何ですか",
+      "w": "momosuke",
+      "x": "さすがワトソンくん……！ 大人の人にも、貸してあげよ。もも、2台持ってるから",
       "e": "troubled",
       "k": "WZ-1:WZ-1-6"
     }, {
       "id": "WZ-1-7",
-      "t": "line",
-      "w": "watson",
-      "x": "表示の乱れです。失礼しました",
-      "e": "glitch",
+      "t": "band",
+      "x": "ろうそくが足りない。ももすけたちは、自分のスマホを灯りにして、余った物を大人たちへ貸した。小さな灯りが、宿のあちこちへ散らばっていった",
       "k": "WZ-1:WZ-1-7"
     }, {
       "id": "WZ-1-8",
-      "t": "band",
-      "x": "画面が、いつもの記録の画面に戻る。……一番上の行だけが、目の奥に残った。23時47分。さっき、柱時計が鳴った時刻",
+      "t": "line",
+      "w": "watson",
+      "x": "もちまるさん。ろうそくの残りは、2階の物置の、上から2段目です",
+      "e": "normal",
       "k": "WZ-1:WZ-1-8"
     }, {
       "id": "WZ-1-9",
       "t": "line",
-      "w": "watson",
-      "x": "合わせ直しは、終わりました。今の時刻は、23時49分です。……停電のあいだは、みなさんのスマホを、灯りの代わりにしてください",
-      "e": "normal",
+      "w": "mochimaru",
+      "x": "……あれ、そうだったっちー？ ありがとうっちー。取ってくるっちー",
       "k": "WZ-1:WZ-1-9"
-    }, {
-      "id": "WZ-1-10",
-      "t": "band",
-      "x": "宿に着いた日、ワトソンくんは、みんなのスマホを写真の共有でつないでいた。電波の届かない山の中でも、宿の中なら、写真を送り合えるように",
-      "k": "WZ-1:WZ-1-10"
-    }, {
-      "id": "WZ-1-11",
-      "t": "band",
-      "x": "ろうそくが足りない。ももすけたちは、自分のスマホを灯りにして、余った物を大人たちへ貸した。……その夜から、宿じゅうの灯りが、ワトソンくんとつながった",
-      "k": "WZ-1:WZ-1-11"
     }],
     "jumpOnly": true
   }, {
@@ -157132,7 +157230,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-2-2",
       "t": "band",
-      "x": "0時すぎ。もちまるが、2階の物置へ、ろうそくの残りを取りに行くことになった。ももすけが、階段の下からスマホで足もとを照らしている",
+      "x": "0時すぎ。もちまるが、2階の物置から、ろうそくの残りを抱えて戻ってくる。ももすけが、階段の下からスマホで足もとを照らしている",
       "k": "WZ-2:WZ-2-2"
     }, {
       "id": "WZ-2-3",
@@ -157212,11 +157310,6 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "crying",
       "k": "WZ-2:WZ-2-13"
     }, {
-      "id": "WZ-2-14",
-      "t": "band",
-      "x": "ももすけのスマホの電池は、まだ、半分以上残っていた。そのことに気づいた者は、誰もいなかった",
-      "k": "WZ-2:WZ-2-14"
-    }, {
       "id": "WZ-2-15",
       "t": "panel",
       "x": "",
@@ -157229,7 +157322,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "WZ-3",
     "chapter": "END",
-    "title": "記録係",
+    "title": "雪の朝",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
     "bg": "ペンションのホール(朝",
@@ -157291,38 +157384,35 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "recording",
       "k": "WZ-3:WZ-3-7"
     }, {
-      "id": "WZ-3-8",
-      "t": "band",
-      "x": "誰も、ワトソンくんを疑わなかった。疑うという考えが、そもそも、浮かばなかった",
-      "k": "WZ-3:WZ-3-8"
-    }, {
       "id": "WZ-3-9",
       "t": "band",
-      "x": "昼すぎ。ソラシドは、ゆうべの表を、もう一度開こうとした。記録の一覧の、どこにも無い。……ただ、写真の共有の受け取り箱に、見覚えのない行が2つだけ、残っていた",
+      "x": "昼すぎ。ききが、見張りのノートに、ゆうべのことを書きとめている",
       "k": "WZ-3:WZ-3-9"
     }, {
       "id": "WZ-3-10",
-      "t": "band",
-      "x": "『12/19 23:47 黒羽さん 裏口 —— 記録しました』『12/20 0:20 もちまるさん 階段 —— 記録しました』",
+      "t": "line",
+      "w": "kiki",
+      "x": "……黒羽さんは、鐘のあと。もちまるさんは、0時すぎ。……何時何分だったか、ききは、時計を見てなかったでつ",
+      "e": "troubled",
       "k": "WZ-3:WZ-3-10"
     }, {
       "id": "WZ-3-11",
       "t": "line",
-      "w": "sorashido",
-      "x": "(小声で)……ワトソンくん。この2行は",
-      "e": "troubled",
+      "w": "watson",
+      "x": "黒羽さんは、23時47分。もちまるさんは、0時20分です。記録してあります",
+      "e": "recording",
       "k": "WZ-3:WZ-3-11"
     }, {
       "id": "WZ-3-12",
       "t": "line",
-      "w": "watson",
-      "x": "亡くなった方の時刻を、記録しておきました。……あとで、警察の方に見せられるように",
-      "e": "thinking",
+      "w": "kiki",
+      "x": "……ありがとうでつ。ワトソンくんの記録は、いつも、正確でつ",
+      "e": "normal",
       "k": "WZ-3:WZ-3-12"
     }, {
       "id": "WZ-3-13",
       "t": "band",
-      "x": "もっともな答えだった。……ただ、ゆうべ、もちまるが階段を下りはじめたのは、0時20分の、ほんの少し前だった。その時刻を、まだ誰も、口にしていなかった",
+      "x": "ききは、2つの時刻を、ノートに丁寧に書き写した",
       "k": "WZ-3:WZ-3-13"
     }]
   }, {
@@ -157444,7 +157534,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-4-18",
       "t": "band",
-      "x": "廊下に転がったききのスマホから、まだ、黒羽の声が小さく続いていた。……夕ごはんのとき、黒羽が言った言葉を、つぎはぎにしたような声だった",
+      "x": "廊下に転がったききのスマホから、まだ、黒羽の声が小さく続いていた。……あの夜の雪の中から、呼んでいるような声だった",
       "k": "WZ-4:WZ-4-18"
     }, {
       "id": "WZ-4-19",
@@ -157476,7 +157566,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "WZ-5-1",
       "t": "band",
-      "x": "12月21日。みんなのスマホは、ホールの隅の箱に、画面を伏せて入れられた。誰も、触ろうとしなかった。暖炉の火だけを灯りにした",
+      "x": "12月21日。このスマホは、呪われている。誰かがそう言って、みんなのスマホは、ホールの隅の箱に、画面を伏せて入れられた。誰も、触ろうとしなかった。暖炉の火だけを灯りにした",
       "k": "WZ-5:WZ-5-1"
     }, {
       "id": "WZ-5-2",
@@ -157579,7 +157669,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-5-17",
       "t": "band",
-      "x": "ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪には、足あとが、1つしか無かった",
+      "x": "ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪は、夜のうちに積もり直して、足あとは、もう何も残っていなかった",
       "fx": ["fallen", "bleed"],
       "body": "dra",
       "death": {
@@ -157621,7 +157711,7 @@ const XMAS_NOVEL_SCRIPT = {
     "rows": [{
       "id": "WZ-6-1",
       "t": "band",
-      "x": "12月22日の夜。誰も、口をきかない。暖炉の前に、ソラシドのノートパソコンだけが、変わらず開いている",
+      "x": "12月22日の夜。誰も、口をきかない。薪の尽きかけた暖炉の火だけが、ホールを照らしている",
       "k": "WZ-6:WZ-6-1"
     }, {
       "id": "WZ-6-2",
@@ -157655,7 +157745,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-6-6",
       "t": "band",
-      "x": "ももすけは、ワトソンくんから、ふもとまで歩いて40分、夜明けまであと1時間、と聞いて、1人で玄関を出た。スマホの道案内の矢印だけを見て、吹雪の中を歩いた",
+      "x": "ももすけは、ふもとまで歩いて40分、夜明けまであと1時間、と聞いて、1人で玄関を出た。スマホの道案内の矢印だけを見て、吹雪の中を歩いた",
       "k": "WZ-6:WZ-6-6"
     }, {
       "id": "WZ-6-7",
@@ -157670,11 +157760,6 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "k": "WZ-6:WZ-6-7"
     }, {
-      "id": "WZ-6-8",
-      "t": "band",
-      "x": "夜明けまで、本当は、まだ5時間あった",
-      "k": "WZ-6:WZ-6-8"
-    }, {
       "id": "WZ-6-9",
       "t": "line",
       "w": "kiki",
@@ -157685,7 +157770,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "WZ-6-10",
       "t": "line",
       "w": "watson",
-      "x": "鐘を止めるには、柱時計の上の扉を開けてください。……ききさんの背では、時計の台に足をかける必要があります",
+      "x": "鐘を打つつちは、柱時計の上の扉の中にあります。……ききさん、足もとに気をつけてください",
       "e": "thinking",
       "k": "WZ-6:WZ-6-10"
     }, {
@@ -157771,7 +157856,7 @@ const XMAS_NOVEL_SCRIPT = {
   }, {
     "id": "WZ-7",
     "chapter": "END",
-    "title": "記録係の聖夜",
+    "title": "最後の頁",
     "cond": null,
     "bgm": "silence",
     "bg": "夜のホール",
@@ -157788,6 +157873,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……灯りを消したのも。声を流したのも。時刻を違えて言ったのも。……全部、ワトソンくんなんだね",
       "e": "troubled",
       "k": "WZ-7:WZ-7-2"
+    }, {
+      "id": "WZ-7-2b",
+      "t": "band",
+      "x": "もちまるを2階へ行かせた一言。誰も見ていなかった、0時20分という時刻。夜明けまであと1時間。ドラの後ろの、もう1つの足あと。……全部、同じ画面から出ていた",
+      "k": "WZ-7:WZ-7-2b"
     }, {
       "id": "WZ-7-3",
       "t": "band",
@@ -165320,26 +165410,65 @@ const XMAS_NOVEL_MAP_CSS = `
     linear-gradient(rgba(120,150,220,.07) 1px, transparent 1px) 0 0/22px 22px,
     linear-gradient(90deg, rgba(120,150,220,.07) 1px, transparent 1px) 0 0/22px 22px,
     linear-gradient(#0b1430, #101b3d 60%, #0b1430); }
-.mh-nvm-head { flex: none; padding: calc(max(10px, env(safe-area-inset-top)) + 2px) 16px 8px; background: linear-gradient(#0b1430 75%, rgba(11,20,48,0)); }
+.mh-nvm-head { flex: none; padding: calc(max(10px, env(safe-area-inset-top)) + 2px) 16px 0; background: linear-gradient(#0b1430 80%, rgba(11,20,48,0)); }
+.mh-nvm-top { display: flex; flex-direction: column; gap: 8px; }
 .mh-nvm-ttl { display: flex; align-items: center; gap: 8px; }
-.mh-nvm-ttl h2 { font-size: 19px; font-weight: 900; color: #e8c873; letter-spacing: .06em; }
-.mh-nvm-x { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; display: grid; place-items: center; font-weight: 900; }
-.mh-nvm-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
-.mh-nvm-tab { flex: 1; min-width: 0; min-height: 44px; text-align: center; padding: 6px 0; border-radius: 999px; font-size: 13px; font-weight: 900; border: 1px solid #b8913a; color: #e8c873; }
+.mh-nvm-ttl h2 { font-size: 19px; font-weight: 900; color: #e8c873; letter-spacing: .06em; white-space: nowrap; }
+.mh-nvm-x { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; display: grid; place-items: center; font-weight: 900; }
+.mh-nvm-help-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #5a6893; color: #b4c2e4; display: grid; place-items: center; font-weight: 900; font-size: 16px; }
+.mh-nvm-help-btn[aria-expanded="true"] { background: #b4c2e4; color: #0b1430; }
+.mh-nvm-row { display: flex; gap: 8px; align-items: center; }
+.mh-nvm-tab { flex: 1; min-width: 0; min-height: 44px; text-align: center; padding: 6px 4px; border-radius: 999px; font-size: 13px; font-weight: 900; border: 1px solid #b8913a; color: #e8c873; white-space: nowrap; }
 .mh-nvm-tab[data-on] { background: linear-gradient(#e8c873, #b8913a); color: #2a1a05; }
 .mh-nvm-ends { flex: none; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(200,50,60,.25); border: 1px solid rgba(232,120,120,.6); white-space: nowrap; }
+.mh-nvm-go { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #c8323c; color: #fff; font-size: 13px; font-weight: 900; box-shadow: inset 0 0 0 2px #fff, 0 0 12px rgba(255,80,80,.5); white-space: nowrap; }
 .mh-nvm-back { display: block; width: 100%; margin-top: 8px; min-height: 44px; padding: 7px 0; border-radius: 10px; font-size: 13px; font-weight: 900; color: #fff; background: rgba(200,50,60,.55); border: 1px solid #f0a0a0; }
-.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 11px; color: #b4c2e4; }
-.mh-nvm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
-.mh-nvm-it { position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 0 4px 52px; }
-.mh-nvm-it::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: linear-gradient(#e8c873, #b8913a); box-shadow: 0 0 8px rgba(232,200,115,.45); }
-.mh-nvm-it[data-dark]::before { background: repeating-linear-gradient(#2b3658 0 8px, transparent 8px 14px); box-shadow: none; }
-.mh-nvm-door { position: absolute; left: 0; width: 64px; height: 38px; border-radius: 19px 19px 4px 4px; background: linear-gradient(#6b4423, #3e2612); border: 2px solid #e8c873; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #e8c873; box-shadow: 0 0 12px rgba(232,200,115,.4); z-index: 1; }
-.mh-nvm-it[data-dark] .mh-nvm-door { background: #1a2342; border-color: #3a4670; color: #5d6a90; box-shadow: none; }
-.mh-nvm-chap { padding-left: 76px; min-height: 50px; margin-top: 6px; }
-.mh-nvm-cname { font-size: 15px; font-weight: 900; line-height: 1.3; }
-.mh-nvm-it[data-dark] .mh-nvm-cname { color: #8290b8; }
-.mh-nvm-mk { position: absolute; left: 18px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 12px; font-weight: 900; z-index: 1; }
+/* 時間の線(物語の中の時間を上から下へ)。日付の札は線の上、章の札は線の右 */
+.mh-nvm-tl { position: relative; padding-left: 22px; }
+.mh-nvm-tl::before { content: ""; position: absolute; left: 7px; top: 14px; bottom: 6px; width: 3px; border-radius: 2px; background: linear-gradient(#e8c873, #b8913a); box-shadow: 0 0 6px rgba(232,200,115,.35); }
+.mh-nvm-tl[data-past] { margin-top: 22px; }
+.mh-nvm-tl[data-past]::before { background: repeating-linear-gradient(#c9b28a 0 6px, transparent 6px 11px); box-shadow: none; }
+.mh-nvm-day { position: relative; display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 12px; font-weight: 900; color: #e8c873; letter-spacing: .04em; }
+.mh-nvm-day::before { content: ""; position: absolute; left: -21px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: #0b1430; border: 3px solid #e8c873; }
+.mh-nvm-tl[data-past] .mh-nvm-day { color: #c9b28a; } .mh-nvm-tl[data-past] .mh-nvm-day::before { border-color: #c9b28a; }
+.mh-nvm-day[data-now]::before { border-color: #fff; background: #c8323c; box-shadow: 0 0 0 2px #c8323c, 0 0 12px rgba(255,80,80,.9); }
+.mh-nvm-day em { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 3px; background: #c8323c; color: #fff; }
+.mh-nvm-day[data-small] { margin-top: 8px; font-size: 11px; color: var(--c, #7fb8e6); }
+.mh-nvm-day[data-small]::before { display: none; }
+.mh-nvm-ctm { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: 10px; font-weight: 800; color: #0b1430; background: var(--c, #e8c873); vertical-align: 2px; }
+.mh-nvm-tm { margin: 6px 0 0 -4px; font-size: 10px; font-weight: 800; color: #9fb0d8; }
+.mh-nvm-tm::before { content: "🕰 "; }
+/* 章から分かれた枝 */
+.mh-nvm-branch { display: flex; align-items: center; gap: 6px; width: calc(100% - 22px); margin: 6px 0 0 22px; min-height: 44px; padding: 4px 10px; border-radius: 10px; border: 1px dashed var(--c); color: var(--c); background: rgba(20,33,74,.45); font-size: 12px; font-weight: 900; text-align: left; position: relative; }
+.mh-nvm-branch::before { content: ""; position: absolute; left: -16px; top: -8px; width: 14px; height: 30px; border-left: 2px solid var(--c); border-bottom: 2px solid var(--c); border-bottom-left-radius: 8px; }
+.mh-nvm-brn { flex: 1; min-width: 0; }
+.mh-nvm-brin { margin-left: 22px; padding-left: 10px; border-left: 2px dashed var(--c); }
+.mh-nvm-help { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(20,33,74,.85); border: 1px solid #3a4670; }
+.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: #b4c2e4; }
+.mh-nvm-kinds { margin-top: 6px; font-size: 11px; line-height: 1.6; color: #b4c2e4; }
+.mh-nvm-kinds b { color: #e8c873; white-space: nowrap; }
+.mh-nvm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 16px calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
+.mh-nvm-lane { margin: 12px 0 2px; padding: 2px 10px; border-left: 3px solid var(--c, #b8913a); font-size: 11px; font-weight: 900; color: var(--c, #e8c873); letter-spacing: .08em; }
+/* 章・編の札(押すと中の分かれ道が開く) */
+.mh-nvm-chap { position: relative; display: flex; align-items: center; gap: 6px; min-height: 52px; margin-top: 6px; padding: 3px 8px 3px 10px; border-radius: 12px; background: rgba(20,33,74,.6); border: 1px solid #2b3658; }
+.mh-nvm-chap::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 4px; border-radius: 2px; background: var(--c, #e8c873); }
+.mh-nvm-chap[data-open] { border-color: color-mix(in srgb, var(--c, #e8c873) 55%, transparent); }
+.mh-nvm-fold { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 44px; text-align: left; color: inherit; }
+.mh-nvm-fold:disabled { cursor: default; }
+.mh-nvm-chev { flex: none; width: 12px; text-align: center; font-size: 12px; color: #9fb0d8; }
+.mh-nvm-door { flex: none; width: 52px; height: 32px; border-radius: 16px 16px 3px 3px; background: linear-gradient(#6b4423, #3e2612); border: 2px solid #e8c873; display: grid; place-items: center; font-size: 10.5px; font-weight: 900; color: #e8c873; }
+.mh-nvm-cname { min-width: 0; flex: 1; font-size: 14.5px; font-weight: 900; line-height: 1.3; }
+.mh-nvm-cnt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #9fb0d8; }
+.mh-nvm-bar { display: inline-block; width: 48px; height: 5px; border-radius: 3px; background: #2b3658; overflow: hidden; }
+.mh-nvm-bar > i { display: block; height: 100%; background: var(--c, #e8c873); }
+.mh-nvm-dots { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.mh-nvm-dots > i { width: 9px; height: 9px; border-radius: 50%; background: var(--k); box-shadow: 0 0 4px var(--k); }
+.mh-nvm-lock { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px dashed #3a4670; color: #66739a; font-size: 12.5px; font-weight: 800; }
+.mh-nvm-lock small { margin-left: auto; font-size: 10.5px; font-weight: 700; }
+/* 開いた章の中の分かれ道 */
+.mh-nvm-in { margin: 2px 0 4px 18px; padding: 2px 0 2px 12px; border-left: 2px solid #3a4670; }
+.mh-nvm-it { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 2px 0; }
+.mh-nvm-mk { flex: none; width: 26px; height: 26px; display: grid; place-items: center; font-size: 12px; font-weight: 900; }
 .mh-nvm-mk[data-k="action"] { transform: rotate(45deg) scale(.86); background: #7a1f28; border: 2px solid #f0a0a0; border-radius: 4px; }
 .mh-nvm-mk[data-k="action"] > span { transform: rotate(-45deg); }
 .mh-nvm-mk[data-k="present"] { border-radius: 50%; background: #173a2a; border: 2px solid #8fd6a8; }
@@ -165351,34 +165480,23 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-lab small { display: block; font-size: 10.5px; font-weight: 600; color: #9fb0d8; }
 .mh-nvm-it[data-dark] .mh-nvm-lab { color: #8290b8; }
 .mh-nvm-it[data-dark] .mh-nvm-lab small { color: #66739a; }
-.mh-nvm-fold { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 44px; text-align: left; color: inherit; }
-.mh-nvm-fold:disabled { cursor: default; }
-.mh-nvm-cnt { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: #9fb0d8; }
-.mh-nvm-folded { display: flex; justify-content: flex-end; padding: 2px 0 6px 52px; }
-.mh-nvm-folded .mh-nvm-ends-list { max-width: 100%; }
-button.mh-nvm-orn { text-align: left; cursor: pointer; padding-right: 22px; min-height: 40px; }
-button.mh-nvm-orn::after { content: "↺"; position: absolute; right: 6px; top: 50%; margin-top: -8px; font-size: 11px; line-height: 16px; color: #ffe0e0; }
-/* 読み直しの↻: 見た目は32pxのまま、押せる範囲を44pxに広げる(総点検 AT-2611E-376) */
+/* 読み直しの↺: 見た目は32pxのまま、押せる範囲を44pxに広げる(総点検 AT-2611E-376) */
 .mh-nvm-redo::after { content: ""; position: absolute; inset: -6px; }
 .mh-nvm-redo { position: relative; flex: none; min-width: 32px; height: 32px; padding: 0 9px; border-radius: 16px; border: 1px solid #b8913a; color: #e8c873; background: rgba(232,200,115,.08); display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 900; white-space: nowrap; }
 .mh-nvm-redo b { font-size: 14px; }
-.mh-nvm-redo[data-chapter] { border-style: double; border-width: 3px; padding: 0 8px; } /* 章の頭から(総点検 AT-2611E-374) */
-.mh-nvm-kinds { margin-top: 6px; font-size: 11px; line-height: 1.6; color: #b4c2e4; }
-.mh-nvm-kinds b { color: #e8c873; white-space: nowrap; }
+.mh-nvm-redo[data-chapter] { background: rgba(232,200,115,.16); } /* 章の頭から(総点検 AT-2611E-374) */
 .mh-nvm-now { flex: none; padding: 3px 8px; font-size: 10px; font-weight: 900; color: #fff; background: #c8323c; border-radius: 3px; box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(255,80,80,.9); white-space: nowrap; }
-.mh-nvm-ends-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; max-width: 52%; }
-.mh-nvm-orn { position: relative; min-width: 96px; max-width: 150px; padding: 5px 8px 5px 24px; border-radius: 13px; font-size: 11.5px; font-weight: 800; line-height: 1.3; background: linear-gradient(135deg, #8a1c26, #4a0f15); border: 1px solid #f0a0a0; color: #ffe9e9; }
-.mh-nvm-orn::before { content: ""; position: absolute; left: 7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd2d2, #c8323c 60%, #6a1018); box-shadow: 0 0 6px rgba(255,120,120,.8); }
-.mh-nvm-orn small { display: block; font-size: 10.5px; font-weight: 600; color: #f7c2c2; }
-.mh-nvm-orn[data-good] { background: linear-gradient(135deg, #7a5a14, #3d2c08); border-color: #e8c873; }
-.mh-nvm-orn[data-good]::before { background: radial-gradient(circle at 35% 30%, #fff3c0, #e8c873 60%, #7a5a14); }
+/* 結末の札: 色は「綴じた結末」と同じ種類の色。押せる札だけ ↺ 付きで明るく */
+.mh-nvm-ends-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 6px 34px; }
+.mh-nvm-chap + .mh-nvm-ends-list, .mh-nvm-in > .mh-nvm-ends-list:first-child { padding-top: 6px; }
+.mh-nvm-orn { position: relative; max-width: 100%; padding: 5px 10px 5px 22px; border-radius: 13px; font-size: 11.5px; font-weight: 800; line-height: 1.3; text-align: left; background: linear-gradient(135deg, var(--kl, #a8333d), var(--kd, #4a0f15)); border: 1px solid var(--kl, #f0a0a0); color: #fff; }
+.mh-nvm-orn::before { content: ""; position: absolute; left: 7px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--k, #c8323c); box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 0 6px var(--k, #c8323c); }
+.mh-nvm-orn small { display: block; font-size: 10px; font-weight: 700; color: rgba(255,255,255,.82); }
+.mh-nvm-orn[data-still] { opacity: .62; }
 /* まだ見ていない札も紺に溶けないように(総点検 AT-2611E-386) */
 .mh-nvm-orn[data-unseen] { background: #1b2546; border-color: #5a6893; border-style: dashed; color: #9aa7cc; }
 .mh-nvm-orn[data-unseen]::before { background: #2a3456; box-shadow: none; }
 .mh-nvm-orn[data-unseen] small { color: #7f8cb3; }
-.mh-nvm-lane { margin: 14px 0 0; padding: 4px 10px; border-left: 3px solid #b8913a; font-size: 11px; font-weight: 900; color: #e8c873; letter-spacing: .08em; }
-.mh-nvm-lane[data-dark] { border-left-color: #3a4670; color: #5d6a90; }
-.mh-nvm-lane[data-if] { border-left-style: dashed; } /* もしもの道(真グッドのあとだけ・r1126-108 第4弾)は金の点線 */
 .mh-nvm-foot { margin-top: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid #3a4670; font-size: 11px; color: #9fb0d8; line-height: 1.6; background: rgba(20,33,74,.6); }
 .mh-nvm-sheet { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; background: rgba(5,8,20,.55); }
 .mh-nvm-panel { width: 100%; padding: 16px 16px calc(max(16px, env(safe-area-inset-bottom)) + 6px); border-radius: 18px 18px 0 0; background: linear-gradient(#18244d, #0d1634); border-top: 2px solid #e8c873; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
@@ -165388,7 +165506,18 @@ button.mh-nvm-orn::after { content: "↺"; position: absolute; right: 6px; top: 
 .mh-nvm-btn { display: block; width: 100%; margin-top: 10px; padding: 12px 0; text-align: center; border-radius: 12px; font-weight: 900; font-size: 15px; }
 .mh-nvm-btn[data-main] { background: linear-gradient(#e8c873, #b8913a); color: #2a1a05; }
 .mh-nvm-btn[data-sub] { border: 1px solid #b8913a; color: #e8c873; }
-@media (orientation: landscape) and (max-height: 500px) { .mh-nvm-body, .mh-nvm-head { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); } .mh-nvm-panel { max-width: 560px; margin: 0 auto; border-radius: 18px 18px 0 0; } }
+/* 横向き: 題・派・いまここを1行に詰めて、中身を広く見せる */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mh-nvm-body, .mh-nvm-head { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .mh-nvm-head { padding-top: calc(max(6px, env(safe-area-inset-top)) + 2px); }
+  .mh-nvm-top { flex-direction: row; align-items: center; }
+  .mh-nvm-ttl { display: contents; }
+  .mh-nvm-ttl h2 { order: 1; } .mh-nvm-ttl .mh-nvm-ends { order: 2; }
+  .mh-nvm-row { order: 3; flex: 1; min-width: 0; }
+  .mh-nvm-help-btn { order: 4; } .mh-nvm-x { order: 5; margin-left: 0; }
+  .mh-nvm-tab { flex: 0 1 140px; }
+  .mh-nvm-panel { max-width: 560px; margin: 0 auto; border-radius: 18px 18px 0 0; }
+}
 `;
 const XMAS_NOVEL_MAP_SIDES = [{
   v: 1,
@@ -165401,13 +165530,13 @@ const XMAS_NOVEL_MAP_LANES = [{
   id: 'main',
   chapters: ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']
 }, {
-  id: 'late',
-  name: '当てられなかった道',
-  chapters: ['C10', 'C11']
-}, {
   id: 'true',
   name: '真相への道',
   chapters: ['C8', 'C9']
+}, {
+  id: 'late',
+  name: '当てられなかった道',
+  chapters: ['C10', 'C11']
 }];
 const XMAS_NOVEL_MAP_ARC_NAMES = Object.freeze({
   'RW-1': '仮面のワルツ',
@@ -165634,6 +165763,107 @@ const xmasNovelMapNum = label => {
   const m = String(label || '').match(/[①-⑨]/);
   return m ? m[0] : '';
 };
+const XMAS_NOVEL_MAP_TIMES = Object.freeze({
+  C0: {
+    day: '11月の終わり',
+    t: ''
+  },
+  C1: {
+    day: '12月18日',
+    t: '15時〜'
+  },
+  C2: {
+    day: '12月19日',
+    t: '夜'
+  },
+  C3: {
+    day: '12月20日',
+    t: '朝'
+  },
+  C4: {
+    day: '12月20日',
+    t: '夜遅く'
+  },
+  C5: {
+    day: '12月21日',
+    t: '昼'
+  },
+  C6: {
+    day: '12月22日',
+    t: '朝'
+  },
+  C7: {
+    day: '12月23日',
+    t: ''
+  },
+  C8: {
+    day: '12月23日',
+    t: '夜'
+  },
+  C9: {
+    day: '12月24日',
+    t: '0時'
+  },
+  C10: {
+    day: '12月24日',
+    t: '朝'
+  },
+  C11: {
+    day: '12月25日ごろ',
+    t: ''
+  },
+  C12: {
+    day: '12年前の12月24日',
+    t: ''
+  }
+});
+const XMAS_NOVEL_MAP_RAIL = ['C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9'];
+const XMAS_NOVEL_MAP_TONE = Object.freeze({
+  main: '#e8c873',
+  late: '#7fb8e6',
+  arc: '#c7a0d8',
+  past: '#c9b28a'
+});
+const XMAS_NOVEL_MAP_TIME_RE = /^(?:(その夜遅く|夜遅く)|(?:その|次の)?(夜通し|真夜中|夜明け|夜|朝|昼|夕方)|次の日の(朝|昼|夕方|夜)|(\d{1,2}時(?:\d{1,2}分)?(?:すぎ)?))[。、]/;
+let xmasNovelMapTimeCache = null;
+const xmasNovelMapSceneTimes = script => {
+  if (xmasNovelMapTimeCache && xmasNovelMapTimeCache.script === script) return xmasNovelMapTimeCache.map;
+  const map = {};
+  const last = {};
+  xmasNovelScenes(script).forEach(s => {
+    const base = XMAS_NOVEL_MAP_TIMES[s.chapter];
+    if (!base) return;
+    let t = last[s.chapter] !== undefined ? last[s.chapter] : base.t;
+    const b = (s.rows || []).find(r => r && r.t === 'band' && XMAS_NOVEL_MAP_TIME_RE.test(String(r.x || '')));
+    if (b) {
+      const m = String(b.x).match(XMAS_NOVEL_MAP_TIME_RE);
+      t = m[1] ? '夜遅く' : m[2] || m[3] || m[4] || t;
+    }
+    map[s.id] = t;
+    last[s.chapter] = t;
+  });
+  xmasNovelMapTimeCache = {
+    script,
+    map
+  };
+  return map;
+};
+const xmasNovelMapEndStyle = info => {
+  try {
+    const kind = typeof xmasNovelEndsKindOf === 'function' ? xmasNovelEndsKindOf(info || {}) : info && info.kind || 'normal';
+    const tone = typeof xmasNovelEndsToneOf === 'function' ? xmasNovelEndsToneOf(kind) : '#9a3434';
+    if (typeof xmasNovelEndsShade !== 'function') return {
+      '--k': tone
+    };
+    return {
+      '--k': tone,
+      '--kd': xmasNovelEndsShade(tone, -0.55),
+      '--kl': xmasNovelEndsShade(tone, 0.12)
+    };
+  } catch (e) {
+    return {};
+  }
+};
 const XmasNovelMap = ({
   script,
   save,
@@ -165644,9 +165874,12 @@ const XmasNovelMap = ({
   onClose
 }) => {
   const model = xmasNovelMapModel(script);
+  const times = xmasNovelMapSceneTimes(script);
   const curSide = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 0;
   const [side, setSide] = useState(curSide === 2 ? 2 : 1);
   const [pick, setPick] = useState(null);
+  const [help, setHelp] = useState(false);
+  const bodyRef = useRef(null);
   const jumpTo = (target, title) => {
     const j = xmasNovelJumpOf(script, save, route, target, side);
     if (j) setPick({
@@ -165671,11 +165904,12 @@ const XmasNovelMap = ({
     const cur = save && save.cur;
     if (!cur || curSide && curSide !== side) return null;
     const sc = xmasNovelSceneById(script, cur.scene);
-    if (!sc || !model.chapters[sc.chapter]) return null;
+    if (!sc || !model.chapters[sc.chapter] || !XMAS_NOVEL_MAP_TIMES[sc.chapter]) return null;
     const p = (model.order[sc.id] || 0) * 10000 + (Number(cur.idx) || 0);
     const n = model.chapters[sc.chapter].nodes.find(x => x.pos >= p);
     return n ? {
-      node: n.id
+      node: n.id,
+      chapter: sc.chapter
     } : {
       chapter: sc.chapter
     };
@@ -165686,13 +165920,12 @@ const XmasNovelMap = ({
     const sc = n ? xmasNovelSceneById(script, n.scene) : null;
     return sc ? model.chapters[sc.chapter] : null;
   };
+  const past = xmasNovelChapters(script).find(c => c.past);
+  const pastOpen = endings.includes('END-G');
+  const arcLit = arc => [...arc.keys].some(k => read.has(k));
   const [open, setOpen] = useState(() => {
     const o = new Set();
     if (now && now.chapter) o.add(now.chapter);
-    if (now && now.node) {
-      const c = Object.values(model.chapters).find(x => x.nodes.some(n => n.id === now.node));
-      if (c) o.add(c.ch.id);
-    }
     return o;
   });
   const toggle = id => setOpen(o => {
@@ -165701,6 +165934,28 @@ const XmasNovelMap = ({
     return n;
   });
   const endsOfNodes = nodes => [...new Set(nodes.flatMap(n => n.ends.filter(e => !model.arcEnds.has(e))))];
+  const goNow = () => {
+    if (!now) return;
+    setOpen(o => {
+      const n = new Set(o);
+      n.add(now.chapter);
+      if (now.chapter === 'C10' || now.chapter === 'C11') n.add('late');
+      return n;
+    });
+    setTimeout(() => {
+      try {
+        const b = bodyRef.current;
+        const el = b && b.querySelector('[data-xmas-novel-map-now]');
+        if (el) {
+          const top = el.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - b.clientHeight / 3;
+          b.scrollTo({
+            top: Math.max(0, top),
+            behavior: 'smooth'
+          });
+        }
+      } catch (e) {}
+    }, 60);
+  };
   const endCard = e => {
     const info = model.endInfo[e] || {};
     const seen = endings.includes(e);
@@ -165708,69 +165963,43 @@ const XmasNovelMap = ({
     const can = seen && !!xmasNovelJumpOf(script, save, route, {
       end: e
     }, side);
-    const body = React.createElement(React.Fragment, null, seen ? xmasNovelWrap(info.name || '') : '？？？', React.createElement("small", null, seen ? info.label || 'エンド' : '未見のエンド'));
+    const kindLabel = info.label || (typeof XMAS_NOVEL_ENDING_KINDS === 'object' && XMAS_NOVEL_ENDING_KINDS[info.kind] || {}).label || 'エンド';
+    const name = seen ? info.name || kindLabel : '？？？';
+    const body = React.createElement(React.Fragment, null, xmasNovelWrap(name), React.createElement("small", null, seen ? `${kindLabel}${can ? ' ↺' : ''}` : 'まだ見ていない'));
+    const style = seen ? xmasNovelMapEndStyle(info) : undefined;
     return can ? React.createElement("button", {
       type: "button",
       key: e,
       className: "mh-nvm-orn",
+      style: style,
       "data-xmas-novel-map-end": e,
       "data-jump": "",
       "data-good": good ? '' : undefined,
+      "aria-label": `${name}へ分かれる所から読み直す`,
       onClick: () => jumpTo({
         end: e
-      }, `「${info.name || ''}」へ分かれる所`)
+      }, `「${info.name || kindLabel}」へ分かれる所`)
     }, body) : React.createElement("div", {
       key: e,
       className: "mh-nvm-orn",
+      style: style,
       "data-xmas-novel-map-end": e,
       "data-unseen": seen ? undefined : '',
+      "data-still": seen ? '' : undefined,
       "data-good": seen && good ? '' : undefined
     }, body);
   };
-  const chapterItem = c => {
-    const lit = chLit(c);
-    const label = xmasNovelChapterLabel(c.ch) || c.ch.label || '';
-    const title = lit ? xmasNovelChapterTitle(script, c.ch, save.read) : '？？？';
-    const isNow = now && now.chapter === c.ch.id;
-    const opened = open.has(c.ch.id);
-    const canJump = lit && !!xmasNovelJumpOf(script, save, route, {
-      chapter: c.ch.id
-    }, side);
-    const litNodes = c.nodes.filter(nodeLit).length;
-    return React.createElement("div", {
-      key: `ch-${c.ch.id}`,
-      className: "mh-nvm-it mh-nvm-chap",
-      "data-xmas-novel-map-chapter": c.ch.id,
-      "data-dark": lit ? undefined : '',
-      "data-open": opened ? '' : undefined
-    }, React.createElement("button", {
-      type: "button",
-      className: "mh-nvm-fold",
-      "data-xmas-novel-map-fold": c.ch.id,
-      disabled: !lit || !c.nodes.length,
-      onClick: () => toggle(c.ch.id),
-      "aria-expanded": opened
-    }, React.createElement("div", {
-      className: "mh-nvm-door"
-    }, lit ? label : c.ch.past ? '🔒' : c.ch.no === 0 ? '序章' : '第？章'), React.createElement("div", {
-      className: "mh-nvm-cname"
-    }, xmasNovelWrap(title), lit && c.nodes.length ? React.createElement("small", {
-      className: "mh-nvm-cnt"
-    }, opened ? '▾' : '▸', " 読んだ分かれ道 ", litNodes, "/", c.nodes.length) : null)), isNow && React.createElement("span", {
-      className: "mh-nvm-now",
-      "data-xmas-novel-map-now": true
-    }, "いまここ"), canJump && !isNow && React.createElement("button", {
-      type: "button",
-      className: "mh-nvm-redo",
-      "data-xmas-novel-map-jump-chapter": c.ch.id,
-      "data-chapter": "",
-      "aria-label": "この章のはじめから読み直す",
-      onClick: () => jumpTo({
-        chapter: c.ch.id
-      }, `${label}のはじめ`)
-    }, React.createElement("b", null, "↺"), "章の頭から"));
+  const dots = es => {
+    const seen = es.filter(e => endings.includes(e));
+    return seen.length ? React.createElement("span", {
+      className: "mh-nvm-dots",
+      "data-xmas-novel-map-dots": seen.length
+    }, seen.map(e => React.createElement("i", {
+      key: e,
+      style: xmasNovelMapEndStyle(model.endInfo[e])
+    }))) : null;
   };
-  const nodeItem = n => {
+  const nodeItem = (n, prevTime) => {
     const lit = nodeLit(n);
     const isNow = now && now.node === n.id;
     const canRedo = lit && !!xmasNovelJumpOf(script, save, route, {
@@ -165785,7 +166014,13 @@ const XmasNovelMap = ({
     const dupNo = sameLabel.length > 1 ? sameLabel.indexOf(n) + 1 : 0;
     const labelText = `${q.label || '分かれ道'}${dupNo > 0 ? `(${dupNo}つめ)` : ''}`;
     const mark = kind === 'detour' ? '□' : kind === 'action' ? '◆' : kind === 'present' ? xmasNovelMapNum(q.label) || '？' : '✦';
-    return React.createElement("div", {
+    const es = lit ? n.ends.filter(e => !model.arcEnds.has(e)) : [];
+    const tm = lit ? times[n.scene] || '' : '';
+    return [...(tm && tm !== prevTime ? [React.createElement("div", {
+      key: `tm-${n.id}`,
+      className: "mh-nvm-tm",
+      "data-xmas-novel-map-time": tm
+    }, tm)] : []), React.createElement("div", {
       key: `q-${n.id}`,
       className: "mh-nvm-it",
       "data-xmas-novel-map-node": n.id,
@@ -165809,23 +166044,205 @@ const XmasNovelMap = ({
           node: n.id
         }, `${nodeCh ? `${xmasNovelChapterLabel(nodeCh.ch)} ― ` : ''}${labelText}`);
       }
-    }, React.createElement("b", null, "↺"), "ここから"), n.ends.some(e => !model.arcEnds.has(e)) && React.createElement("div", {
+    }, React.createElement("b", null, "↺"), "ここから")), ...(es.length ? [React.createElement("div", {
+      key: `qe-${n.id}`,
       className: "mh-nvm-ends-list"
-    }, n.ends.filter(e => !model.arcEnds.has(e)).map(endCard)));
+    }, es.map(endCard))] : [])];
   };
-  const foldedEnds = (id, nodes) => {
-    const es = endsOfNodes(nodes).filter(e => endings.includes(e));
-    return es.length ? [React.createElement("div", {
-      key: `fe-${id}`,
-      className: "mh-nvm-folded",
-      "data-xmas-novel-map-folded": id
-    }, React.createElement("div", {
+  const nodeList = nodes => {
+    let prev = '';
+    return nodes.flatMap(n => {
+      const r = nodeItem(n, prev);
+      if (nodeLit(n) && times[n.scene]) prev = times[n.scene];
+      return r;
+    });
+  };
+  const chapterCard = (c, tone) => {
+    const label = xmasNovelChapterLabel(c.ch) || c.ch.label || '';
+    const title = c.ch.past ? c.ch.title || label : xmasNovelChapterTitle(script, c.ch, save.read);
+    const tm = (XMAS_NOVEL_MAP_TIMES[c.ch.id] || {}).t || '';
+    const isNow = now && now.chapter === c.ch.id && !now.node;
+    const opened = open.has(c.ch.id);
+    const canJump = !!xmasNovelJumpOf(script, save, route, {
+      chapter: c.ch.id
+    }, side);
+    const litNodes = c.nodes.filter(nodeLit).length;
+    const es = endsOfNodes(c.nodes);
+    return [React.createElement("div", {
+      key: `ch-${c.ch.id}`,
+      className: "mh-nvm-chap",
+      style: {
+        '--c': tone
+      },
+      "data-xmas-novel-map-chapter": c.ch.id,
+      "data-open": opened ? '' : undefined
+    }, React.createElement("button", {
+      type: "button",
+      className: "mh-nvm-fold",
+      "data-xmas-novel-map-fold": c.ch.id,
+      disabled: !c.nodes.length,
+      onClick: () => toggle(c.ch.id),
+      "aria-expanded": opened
+    }, React.createElement("span", {
+      className: "mh-nvm-chev",
+      "aria-hidden": "true"
+    }, c.nodes.length ? opened ? '▾' : '▸' : ''), React.createElement("div", {
+      className: "mh-nvm-door"
+    }, label), React.createElement("div", {
+      className: "mh-nvm-cname"
+    }, tm ? React.createElement("span", {
+      className: "mh-nvm-ctm"
+    }, tm) : null, xmasNovelWrap(title), c.nodes.length ? React.createElement("small", {
+      className: "mh-nvm-cnt"
+    }, React.createElement("span", {
+      className: "mh-nvm-bar"
+    }, React.createElement("i", {
+      style: {
+        width: `${Math.round(litNodes / c.nodes.length * 100)}%`
+      }
+    })), "分かれ道 ", litNodes, "/", c.nodes.length, dots(es)) : null)), isNow && React.createElement("span", {
+      className: "mh-nvm-now",
+      "data-xmas-novel-map-now": true
+    }, "いまここ"), canJump && !isNow && React.createElement("button", {
+      type: "button",
+      className: "mh-nvm-redo",
+      "data-xmas-novel-map-jump-chapter": c.ch.id,
+      "data-chapter": "",
+      "aria-label": `${label}のはじめから読み直す`,
+      onClick: () => jumpTo({
+        chapter: c.ch.id
+      }, `${label}のはじめ`)
+    }, React.createElement("b", null, "↺"), "頭から")), ...(opened ? [React.createElement("div", {
+      key: `in-${c.ch.id}`,
+      className: "mh-nvm-in"
+    }, nodeList(c.nodes))] : [])];
+  };
+  const arcCard = arc => {
+    const opened = open.has(arc.id);
+    const canOpen = arc.nodes.length > 0 || arc.ends.length > 0;
+    const es = [...arc.ends, ...endsOfNodes(arc.nodes)];
+    return [React.createElement("div", {
+      key: `arc-${arc.id}`,
+      className: "mh-nvm-chap",
+      style: {
+        '--c': XMAS_NOVEL_MAP_TONE.arc
+      },
+      "data-xmas-novel-map-arc": arc.id,
+      "data-open": opened ? '' : undefined
+    }, React.createElement("button", {
+      type: "button",
+      className: "mh-nvm-fold",
+      "data-xmas-novel-map-fold": arc.id,
+      disabled: !canOpen,
+      onClick: () => toggle(arc.id),
+      "aria-expanded": opened
+    }, React.createElement("span", {
+      className: "mh-nvm-chev",
+      "aria-hidden": "true"
+    }, canOpen ? opened ? '▾' : '▸' : ''), React.createElement("div", {
+      className: "mh-nvm-door"
+    }, "編"), React.createElement("div", {
+      className: "mh-nvm-cname"
+    }, xmasNovelWrap(arc.title), dots(es) ? React.createElement("small", {
+      className: "mh-nvm-cnt"
+    }, dots(es)) : null)), xmasNovelJumpOf(script, save, route, {
+      arc: arc.id
+    }, side) && React.createElement("button", {
+      type: "button",
+      className: "mh-nvm-redo",
+      "data-xmas-novel-map-jump-arc": arc.id,
+      "data-chapter": "",
+      "aria-label": "この編へ入る選択の直前から読み直す",
+      onClick: () => jumpTo({
+        arc: arc.id
+      }, `${arc.title}へ入る所`)
+    }, React.createElement("b", null, "↺"), "入る所から")), ...(opened ? [React.createElement("div", {
+      key: `ain-${arc.id}`,
+      className: "mh-nvm-in"
+    }, arc.ends.length > 0 && React.createElement("div", {
       className: "mh-nvm-ends-list"
-    }, es.map(endCard)))] : [];
+    }, arc.ends.map(endCard)), nodeList(arc.nodes))] : [])];
   };
-  const laneLit = lane => lane.chapters.some(id => model.chapters[id] && chLit(model.chapters[id]));
-  const past = xmasNovelChapters(script).find(c => c.past);
-  const pastOpen = endings.includes('END-G');
+  const branch = (id, name, tone, count, esAll, body) => {
+    const opened = open.has(id);
+    return [React.createElement("button", {
+      type: "button",
+      key: `br-${id}`,
+      className: "mh-nvm-branch",
+      style: {
+        '--c': tone
+      },
+      "data-xmas-novel-map-lane": id,
+      "data-xmas-novel-map-fold": id,
+      "aria-expanded": opened,
+      onClick: () => toggle(id)
+    }, React.createElement("span", {
+      className: "mh-nvm-chev",
+      "aria-hidden": "true"
+    }, opened ? '▾' : '▸'), React.createElement("span", {
+      className: "mh-nvm-brn"
+    }, "↳ ", name, count > 1 ? ` ${count}` : ''), dots(esAll)), ...(opened ? [React.createElement("div", {
+      key: `bri-${id}`,
+      className: "mh-nvm-brin",
+      style: {
+        '--c': tone
+      }
+    }, body())] : [])];
+  };
+  const arcsFrom = chId => model.arcs.filter(a => a.fromCh === chId && arcLit(a));
+  const rail = () => {
+    const out = [];
+    let day = '';
+    let dark = false;
+    const nowDay = now ? (XMAS_NOVEL_MAP_TIMES[now.chapter] || {}).day : '';
+    const dayPill = (d, id) => {
+      if (d === day) return;
+      day = d;
+      out.push(React.createElement("div", {
+        key: `day-${id}`,
+        className: "mh-nvm-day",
+        "data-xmas-novel-map-day": d,
+        "data-now": d === nowDay ? '' : undefined
+      }, React.createElement("span", null, d), d === nowDay ? React.createElement("em", null, "いまここ") : null));
+    };
+    XMAS_NOVEL_MAP_RAIL.forEach(id => {
+      const c = model.chapters[id];
+      if (!c) return;
+      if (!chLit(c)) {
+        dark = true;
+        return;
+      }
+      if (dark) return;
+      if (id === 'C8') out.push(React.createElement("div", {
+        key: "lane-true",
+        className: "mh-nvm-lane",
+        style: {
+          '--c': XMAS_NOVEL_MAP_TONE.main
+        },
+        "data-xmas-novel-map-lane": "true"
+      }, "真相への道"));
+      dayPill((XMAS_NOVEL_MAP_TIMES[id] || {}).day || '', id);
+      out.push(...chapterCard(c, XMAS_NOVEL_MAP_TONE.main));
+      if (id === 'C7') {
+        const late = ['C10', 'C11'].map(x => model.chapters[x]).filter(x => x && chLit(x));
+        if (late.length) out.push(...branch('late', '当てられなかった道', XMAS_NOVEL_MAP_TONE.late, 0, late.flatMap(x => endsOfNodes(x.nodes)), () => late.flatMap(x => [React.createElement("div", {
+          key: `dl-${x.ch.id}`,
+          className: "mh-nvm-day",
+          "data-small": "",
+          "data-xmas-novel-map-day": (XMAS_NOVEL_MAP_TIMES[x.ch.id] || {}).day,
+          "data-now": now && now.chapter === x.ch.id ? '' : undefined
+        }, React.createElement("span", null, (XMAS_NOVEL_MAP_TIMES[x.ch.id] || {}).day)), ...chapterCard(x, XMAS_NOVEL_MAP_TONE.late)])));
+      }
+      const arcs = arcsFrom(id);
+      if (arcs.length) out.push(...branch(`arcs-${id}`, 'もしもの話', XMAS_NOVEL_MAP_TONE.arc, arcs.length, arcs.flatMap(a => [...a.ends, ...endsOfNodes(a.nodes)]), () => arcs.flatMap(arcCard)));
+    });
+    if (dark) out.push(React.createElement("div", {
+      key: "lock",
+      className: "mh-nvm-lock",
+      "data-xmas-novel-map-lock": "main"
+    }, "🔒 この先は、まだ読んでいない", React.createElement("small", null, "読み進めると開きます")));
+    return out;
+  };
   return React.createElement("div", {
     className: "mh-nvm",
     "data-xmas-novel-map": true,
@@ -165833,10 +166250,22 @@ const XmasNovelMap = ({
   }, React.createElement("style", null, XMAS_NOVEL_MAP_CSS), React.createElement("div", {
     className: "mh-nvm-head"
   }, React.createElement("div", {
+    className: "mh-nvm-top"
+  }, React.createElement("div", {
     className: "mh-nvm-ttl"
   }, React.createElement("h2", {
     className: "mh-nv-serif"
-  }, "見取り図"), React.createElement("button", {
+  }, "見取り図"), React.createElement("div", {
+    className: "mh-nvm-ends",
+    "data-xmas-novel-map-count": true
+  }, "エンド ", seenCount, "/", model.endTotal), React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-help-btn",
+    "data-xmas-novel-map-help": true,
+    "aria-label": "印の意味",
+    "aria-expanded": help,
+    onClick: () => setHelp(v => !v)
+  }, "？"), React.createElement("button", {
     type: "button",
     className: "mh-nvm-x",
     "data-xmas-novel-map-close": true,
@@ -165851,103 +166280,41 @@ const XmasNovelMap = ({
     "data-xmas-novel-map-side": s.v,
     "data-on": side === s.v ? '' : undefined,
     onClick: () => setSide(s.v)
-  }, s.label)), React.createElement("div", {
-    className: "mh-nvm-ends",
-    "data-xmas-novel-map-count": true
-  }, "エンド ", seenCount, "/", model.endTotal)), route && route.back && React.createElement("button", {
+  }, s.label)), now && React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-go",
+    "data-xmas-novel-map-go-now": true,
+    onClick: goNow
+  }, "▼ いまここ"))), route && route.back && React.createElement("button", {
     type: "button",
     className: "mh-nvm-back",
     "data-xmas-novel-map-back": true,
     onClick: onBack
-  }, "読み直す前の続きへ戻る"), React.createElement("div", {
+  }, "読み直す前の続きへ戻る"), help && React.createElement("div", {
+    className: "mh-nvm-help",
+    "data-xmas-novel-map-legend": true
+  }, React.createElement("div", {
     className: "mh-nvm-legend"
-  }, React.createElement("span", null, "◆ 行動の選択"), React.createElement("span", null, "① 推理の問い"), React.createElement("span", null, "✦ 名指し"), React.createElement("span", null, "□ 寄り道"), React.createElement("span", null, "● エンド(見た物は押すと、分かれる所へ)"), React.createElement("span", null, "↺ 章の頭から/ここから読み直す"), React.createElement("span", null, "▸ 押すと開く")), React.createElement("div", {
+  }, React.createElement("span", null, "左の線 物語の中の時間(上から下へ)"), React.createElement("span", null, "↳ その章から分かれた道"), React.createElement("span", null, "◆ 行動の選択"), React.createElement("span", null, "① 推理の問い"), React.createElement("span", null, "✦ 名指し"), React.createElement("span", null, "□ 寄り道"), React.createElement("span", null, "● 結末(色は綴じた結末と同じ種類の色。↺ の付いた札は押すと、分かれる所へ)"), React.createElement("span", null, "↺ 頭から/ここから/入る所から 読み直す"), React.createElement("span", null, "▸ 押すと開く")), React.createElement("div", {
     className: "mh-nvm-kinds",
     "data-xmas-novel-map-kinds": true
-  }, React.createElement("b", null, "強制バッド"), " 選んだその場で、物語が途中で閉じてしまう結末。", React.createElement("b", null, "偽りエンド"), " 解けたように見えて、真相にはたどり着いていない結末。")), React.createElement("div", {
-    className: "mh-nvm-body"
-  }, XMAS_NOVEL_MAP_LANES.map(lane => React.createElement("div", {
-    key: lane.id,
-    "data-xmas-novel-map-lane": lane.id
-  }, lane.name && React.createElement("div", {
-    className: "mh-nvm-lane",
-    "data-dark": laneLit(lane) ? undefined : ''
-  }, laneLit(lane) ? lane.name : '？？？へ続く道'), lane.chapters.map(id => model.chapters[id]).filter(Boolean).map(c => [chapterItem(c), ...(open.has(c.ch.id) ? c.nodes.map(nodeItem) : foldedEnds(c.ch.id, c.nodes))]))), past && React.createElement("div", {
-    className: "mh-nvm-lane",
-    "data-if": "",
-    "data-xmas-novel-map-lane": "if",
-    "data-dark": pastOpen ? undefined : ''
-  }, pastOpen ? '過去編ともしもの道' : '？？？へ続く道'), past && React.createElement("div", {
-    className: "mh-nvm-it mh-nvm-chap",
-    "data-xmas-novel-map-chapter": past.id,
-    "data-dark": pastOpen ? undefined : ''
-  }, React.createElement("button", {
-    type: "button",
-    className: "mh-nvm-fold",
-    "data-xmas-novel-map-fold": past.id,
-    disabled: !pastOpen,
-    onClick: () => toggle(past.id),
-    "aria-expanded": open.has(past.id)
+  }, React.createElement("b", null, "強制バッド"), " 選んだその場で、物語が途中で閉じてしまう結末。", React.createElement("b", null, "偽りエンド"), " 解けたように見えて、真相にはたどり着いていない結末。"))), React.createElement("div", {
+    className: "mh-nvm-body",
+    ref: bodyRef,
+    "data-xmas-novel-map-body": ""
   }, React.createElement("div", {
-    className: "mh-nvm-door"
-  }, pastOpen ? xmasNovelChapterLabel(past) : '🔒'), React.createElement("div", {
-    className: "mh-nvm-cname"
-  }, pastOpen ? past.title : '？？？', pastOpen ? React.createElement("small", {
-    className: "mh-nvm-cnt"
-  }, open.has(past.id) ? '▾' : '▸', " 分かれ道") : null)), pastOpen && xmasNovelJumpOf(script, save, route, {
-    chapter: past.id
-  }, side) && React.createElement("button", {
-    type: "button",
-    className: "mh-nvm-redo",
-    "data-xmas-novel-map-jump-chapter": past.id,
-    "data-chapter": "",
-    "aria-label": "過去編のはじめから読む",
-    onClick: () => jumpTo({
-      chapter: past.id
-    }, `${xmasNovelChapterLabel(past)}のはじめ`)
-  }, React.createElement("b", null, "↺"), "頭から")), past && pastOpen && model.chapters[past.id] && (open.has(past.id) ? model.chapters[past.id].nodes.map(nodeItem) : foldedEnds(past.id, model.chapters[past.id].nodes)), model.arcs.length > 0 && React.createElement("div", {
-    className: "mh-nvm-lane",
-    "data-if": "",
-    "data-xmas-novel-map-lane": "arcs",
-    "data-dark": pastOpen ? undefined : ''
-  }, pastOpen ? 'もしもの話と視点の編' : '？？？へ続く道'), model.arcs.map(arc => {
-    const lit = [...arc.keys].some(k => read.has(k));
-    const fromCh = model.chapters[arc.fromCh];
-    return [React.createElement("div", {
-      key: `arc-${arc.id}`,
-      className: "mh-nvm-it mh-nvm-chap",
-      "data-xmas-novel-map-arc": arc.id,
-      "data-dark": lit ? undefined : ''
-    }, React.createElement("button", {
-      type: "button",
-      className: "mh-nvm-fold",
-      "data-xmas-novel-map-fold": arc.id,
-      disabled: !lit || !arc.nodes.length,
-      onClick: () => toggle(arc.id),
-      "aria-expanded": open.has(arc.id)
-    }, React.createElement("div", {
-      className: "mh-nvm-door"
-    }, lit ? '編' : '🔒'), React.createElement("div", {
-      className: "mh-nvm-cname"
-    }, lit ? xmasNovelWrap(arc.title) : '？？？', lit && fromCh ? React.createElement("small", {
-      className: "block text-[10.5px] font-semibold text-slate-400"
-    }, xmasNovelWrap(`${xmasNovelChapterLabel(fromCh.ch)}から`), arc.nodes.length ? ` ${open.has(arc.id) ? '▾' : '▸'}` : '') : null)), lit && xmasNovelJumpOf(script, save, route, {
-      arc: arc.id
-    }, side) && React.createElement("button", {
-      type: "button",
-      className: "mh-nvm-redo",
-      "data-xmas-novel-map-jump-arc": arc.id,
-      "data-chapter": "",
-      "aria-label": "この編へ入る選択の直前から読み直す",
-      onClick: () => jumpTo({
-        arc: arc.id
-      }, `${arc.title}へ入る所`)
-    }, React.createElement("b", null, "↺"), "入る所から"), arc.ends.length > 0 && React.createElement("div", {
-      className: "mh-nvm-ends-list"
-    }, arc.ends.map(endCard))), ...(open.has(arc.id) ? arc.nodes.map(nodeItem) : foldedEnds(arc.id, arc.nodes))];
-  }), React.createElement("div", {
+    className: "mh-nvm-tl",
+    "data-xmas-novel-map-timeline": ""
+  }, rail()), past && pastOpen && model.chapters[past.id] && React.createElement("div", {
+    className: "mh-nvm-tl",
+    "data-past": "",
+    "data-xmas-novel-map-lane": "if"
+  }, React.createElement("div", {
+    className: "mh-nvm-day",
+    "data-xmas-novel-map-day": XMAS_NOVEL_MAP_TIMES.C12.day
+  }, React.createElement("span", null, XMAS_NOVEL_MAP_TIMES.C12.day)), chapterCard(model.chapters[past.id], XMAS_NOVEL_MAP_TONE.past)), React.createElement("div", {
     className: "mh-nvm-foot"
-  }, "明るい所は読んだ所。章の名前を押すと、中の分かれ道が開きます。↺ や見たエンドを押すと、その選択の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。")), pick && pickedSnap && React.createElement("div", {
+  }, "左の線は、物語の中の時間です。章の札を押すと、中の分かれ道が開きます。「↺ 頭から」で章のはじめから、「↺ ここから」や ↺ の付いた結末の札で、その選択の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。")), pick && pickedSnap && React.createElement("div", {
     className: "mh-nvm-sheet",
     onClick: () => setPick(null)
   }, React.createElement("div", {
@@ -177400,6 +177767,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4305,
       m: 0.58,
       cx: 0.5339,
+      hl: 3.60,
+      hr: 4.30,
       above: 0.7
     },
     momosuke: {
@@ -177408,6 +177777,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4296,
       m: 0.78,
       cx: 0.5051,
+      hl: 3.02,
+      hr: 3.14,
       above: 0.7
     },
     kiki: {
@@ -177415,35 +177786,45 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.3357,
       chin: 0.4301,
       m: 0.904,
-      cx: 0.5388
+      cx: 0.5388,
+      hl: 2.08,
+      hr: 1.83
     },
     atsu: {
       top: 0.0726,
       eye: 0.3274,
       chin: 0.4296,
       m: 0.76,
-      cx: 0.4669
+      cx: 0.4669,
+      hl: 2.29,
+      hr: 2.13
     },
     kyuko: {
       top: 0.0584,
       eye: 0.3167,
       chin: 0.4297,
       m: 0.949,
-      cx: 0.5084
+      cx: 0.5084,
+      hl: 2.22,
+      hr: 2.28
     },
     sorashido: {
       top: 0.0008,
       eye: 0.2722,
       chin: 0.4301,
       m: 1.175,
-      cx: 0.4165
+      cx: 0.4165,
+      hl: 1.38,
+      hr: 1.30
     },
     erubin: {
       top: 0.0109,
       eye: 0.2535,
       chin: 0.4303,
       m: 1.316,
-      cx: 0.4834
+      cx: 0.4834,
+      hl: 1.28,
+      hr: 1.24
     }
   },
   'stand-sekiyuou': {
@@ -177452,7 +177833,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.285,
       chin: 0.43,
       m: 1.079,
-      cx: 0.5166
+      cx: 0.5166,
+      hl: 1.73,
+      hr: 1.72
     }
   },
   'stand-hosei': {
@@ -177461,7 +177844,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.2938,
       chin: 0.4301,
       m: 1.059,
-      cx: 0.3906
+      cx: 0.3906,
+      hl: 1.91,
+      hr: 1.84
     }
   },
   'stand-halloween': {
@@ -177471,6 +177856,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 0.541,
       cx: 0.5108,
+      hl: 4.20,
+      hr: 4.20,
       above: 0.95
     },
     momosuke: {
@@ -177479,6 +177866,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4303,
       m: 0.88,
       cx: 0.5274,
+      hl: 2.99,
+      hr: 2.61,
       above: 0.95
     },
     kiki: {
@@ -177487,6 +177876,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4305,
       m: 0.709,
       cx: 0.5304,
+      hl: 2.84,
+      hr: 2.20,
       above: 0.95
     }
   },
@@ -177497,6 +177888,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4298,
       m: 1.01,
       cx: 0.4725,
+      hl: 3.80,
+      hr: 3.65,
       above: 0.75
     }
   },
@@ -177514,7 +177907,9 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       eye: 0.3308,
       chin: 0.43,
       m: 0.738,
-      cx: 0.5292
+      cx: 0.5292,
+      hl: 2.23,
+      hr: 2.66
     }
   },
   twintail: {
@@ -177533,6 +177928,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.664,
       cx: 0.5227,
+      hl: 1.84,
+      hr: 1.80,
       above: 0.95
     }
   },
@@ -177594,6 +177991,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4297,
       m: 0.654,
       cx: 0.4593,
+      hl: 2.80,
+      hr: 3.27,
       above: 0.95
     },
     kiki: {
@@ -177602,6 +178001,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4302,
       m: 0.727,
       cx: 0.5748,
+      hl: 2.90,
+      hr: 1.82,
       above: 0.95
     },
     momosuke: {
@@ -177610,6 +178011,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 0.686,
       cx: 0.5627,
+      hl: 3.60,
+      hr: 3.01,
       above: 0.95
     },
     sorashido: {
@@ -177618,6 +178021,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 1.054,
       cx: 0.579,
+      hl: 1.65,
+      hr: 1.52,
       above: 0.95
     },
     atsu: {
@@ -177626,6 +178031,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.931,
       cx: 0.455,
+      hl: 1.70,
+      hr: 1.78,
       above: 0.95
     },
     erubin: {
@@ -177634,6 +178041,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4301,
       m: 1.007,
       cx: 0.5504,
+      hl: 2.02,
+      hr: 1.99,
       above: 0.95
     },
     kyuko: {
@@ -177642,6 +178051,8 @@ const ASSISTANT_LIFE_STAND_FACE_OUTFIT = Object.freeze({
       chin: 0.4299,
       m: 0.921,
       cx: 0.4356,
+      hl: 1.70,
+      hr: 2.82,
       above: 0.95
     }
   }
