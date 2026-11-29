@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8e9828eca5adcca5
+// generated-sha256: 704405955f93adab
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -70348,7 +70348,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"3-1-4b","t":"band","x":"誰も、すぐには動けなかった。白い息だけが、いくつも、朝の空気にのぼっていく","k":"C3-1:3-1-4b"},
 {"id":"3-1-5","t":"line","w":"atsu","x":"みんなは、ここにいて。……ばこっちゃん、来て","e":"normal","k":"C3-1:3-1-5"},
 {"id":"3-1-6","t":"band","x":"2人が、雪を踏みしめていく。黒羽の体は、一晩で白く凍りついていた。髪にも、まつげにも、霜がびっしりと貼りついている","body":"kuroba","noBlood":true,"k":"C3-1:3-1-6"},
-{"id":"3-1-7","t":"band","x":"見開いたままの目が、裏口のほうを向いていた。両手の指先は皮が剥け、爪が剥がれて、凍った血で黒くこわばっている","fx":["red"],"body":"kuroba","noBlood":true,"k":"C3-1:3-1-7"},
+{"id":"3-1-7","t":"band","x":"雪に片頬を押しつけたまま、横を向いた顔。見開いたままの目が、裏口のほうを向いていた。両手の指先は皮が剥け、爪が剥がれて、凍った血で黒くこわばっている","fx":["red"],"body":"kuroba","noBlood":true,"k":"C3-1:3-1-7"},
 {"id":"3-1-8","t":"line","w":"sorashido","x":"……黒羽さんは、亡くなっています。……一晩、ずっと外に","e":"troubled","k":"C3-1:3-1-8"},
 {"id":"3-1-9","t":"band","x":"裏口の扉の外側。木の板に、赤黒い手の跡が、いくつも、いくつも、上から下へ引きずられていた","fx":["bleed"],"k":"C3-1:3-1-9"},
 {"id":"3-1-10","t":"line","w":"atsu","x":"……扉を、叩き続けてたんだ。指がこうなるまで。……中に、俺たちがいたのに","e":"troubled","k":"C3-1:3-1-10"},
@@ -71014,8 +71014,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-W-48","t":"line","w":"atsu","x":"ばこっちゃん、それはさすがに無理ある笑","e":"happy","k":"C7-W:7-W-48"}],"jumpOnly":true},
 {"id":"C7-Q1","chapter":"C7","title":"疑われた助手","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":null,"rows":[{"id":"7-Q1-1","t":"band","x":"探偵が指さしたのは、みゅあの名前だった","k":"C7-Q1:7-Q1-1"},
 {"id":"7-Q1-2","t":"line","w":"myua","x":"……え。あたし……？","f":"close","e":"surprise","k":"C7-Q1:7-Q1-2"},
-{"id":"7-Q1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……停電の夜、みゅあさんは、台所にいました。黒い毛糸を持って。鐘が鳴った時に何をしていたのか、みゅあさんは話していません","e":"troubled","k":"C7-Q1:7-Q1-3a"},
-{"id":"7-Q1-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……停電の夜、みゅあは台所にいた。黒い毛糸を持って。鐘が鳴った時に何してたのか、みゅあは話してない","e":"troubled","k":"C7-Q1:7-Q1-3s"},
+{"id":"7-Q1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……ばこっちゃんは、鏡の奥に毛糸は無かったって言った。でも、停電の夜、みゅあは台所にいた。黒い毛糸を持って。鐘が鳴った時に何してたか、まだ聞いてない","e":"troubled","k":"C7-Q1:7-Q1-3a"},
+{"id":"7-Q1-3b[f_A1=1]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……毛糸は、鏡の扉の奥にはありませんでした。それでも、ですか","e":"troubled","k":"C7-Q1:7-Q1-3b[f_A1=1]"},
+{"id":"7-Q1-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……鏡の扉の奥に、毛糸はありませんでした。それでも、停電の夜、みゅあさんは台所にいました。黒い毛糸を持って。鐘が鳴った時に何をしていたのか、まだ話していません","e":"troubled","k":"C7-Q1:7-Q1-3s"},
+{"id":"7-Q1-3t[f_A1=2]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃん。俺、みゅあを信じるって、言ったよな。……それでも、か","e":"troubled","k":"C7-Q1:7-Q1-3t[f_A1=2]"},
 {"id":"7-Q1-4","t":"line","w":"myua","x":"違うよ……！ あれは、ただ、編み物してただけぢゃん……！","f":"close","e":"crying","k":"C7-Q1:7-Q1-4"},
 {"id":"7-Q1-5","t":"line","w":"kiki","x":"みゅあちん……。何を編んでいたのか、言えないのでつか？","e":"troubled","k":"C7-Q1:7-Q1-5"},
 {"id":"7-Q1-6","t":"line","w":"myua","x":"……言えない。まだ、言いたくないの","e":"troubled","k":"C7-Q1:7-Q1-6"},
@@ -71622,13 +71624,13 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"10-X-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……はしごの上の暗がり。……ソラシドさんが最後に見上げた所を、わたしは、写せませんでした","e":"alert","k":"C10-X:10-X-14s"}],"jumpOnly":true},
 {"id":"END-X5","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A10","rows":[{"id":"X5-1","t":"band","x":"十三番目の鐘 エンディング「はしごの上の灯り」","k":"END-X5:X5-1"},
 {"id":"X5-10","t":"band","x":"はしごの上の板は、いくら押しても、もう上がらなかった。上から、何か重い物で押さえつけられているように","k":"END-X5:X5-10"},
-{"id":"X5-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"「なんで」。あつが最後に言った言葉の続きを、聞いた者はいない。知っている誰かに出会ってしまったような、声だった","k":"END-X5:X5-11a"},
-{"id":"X5-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"「あなた、だったんですか」。ソラシドが最後に言った言葉の続きを、聞いた者はいない。知っている誰かに出会ってしまったような、声だった","k":"END-X5:X5-11s"},
+{"id":"X5-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"「なんで」。あつが最後に言った言葉の続きを、聞いた者はいない","k":"END-X5:X5-11a"},
+{"id":"X5-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"「あなた、だったんですか」。ソラシドが最後に言った言葉の続きを、聞いた者はいない","k":"END-X5:X5-11s"},
 {"id":"X5-12","t":"line","w":"dra","x":"……もも。おまえのせいじゃない。……おでが、もっと早く——","e":"troubled","note":"言いかけて、口をつぐむ","k":"END-X5:X5-12"},
 {"id":"X5-13","t":"line","w":"momosuke","x":"……もも、もう、屋根裏のほう、見ない。……見ないから……","e":"crying","k":"END-X5:X5-13"},
 {"id":"X5-14","t":"band","x":"暖炉脇の板は、もちまるの手で、釘を打って閉じられた。それでも夜になると、壁の中のどこかで、小さな足音が、行ったり来たりした","k":"END-X5:X5-14"},
 {"id":"X5-15","t":"band","x":"ももすけは、それから毎晩、ドラの袖をつかんだまま眠った。屋根裏から声が聞こえても、もう、誰にも言わなかった","k":"END-X5:X5-15"},
-{"id":"X5-2","t":"band","x":"——いなくなったはずの声に、名探偵は、手を伸ばしてしまった","k":"END-X5:X5-2"},
+{"id":"X5-2","t":"band","x":"——はしごの上の暗がりに、名探偵は、手を伸ばしてしまった","k":"END-X5:X5-2"},
 {"id":"X5-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X5:X5-1-98a"},
 {"id":"X5-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X5:X5-1-98s"},
 {"id":"X5-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X5:X5-99"}],"ending":{"id":"END-X5","kind":"forced","label":"強制バッド","name":"はしごの上の灯り"}},
@@ -72167,7 +72169,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-A-3","t":"line","w":"myua","x":"……なんか、すっきりしないね","e":"troubled","k":"OUT-A:OUT-A-3"},
 {"id":"OUT-A-4","t":"line","w":"sorashido","x":"記録しておきます。……もう1度、遊ぶべきかもしれません","e":"normal","k":"OUT-A:OUT-A-4"}],"outside":true},
 {"id":"END-B","chapter":"END","title":"","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"OUT-B","rows":[{"id":"B-1","t":"band","x":"十三番目の鐘 エンディング「誰もいない聖夜」","k":"END-B:B-1"},
-{"id":"B-1b","t":"line","w":"ichika","x":"……雪が、このままやんでいれば。あと1日で、山道があくはずです","k":"END-B:B-1b"},
+{"id":"B-1b[acc_ichika=0]","c":{"any":[{"all":[{"k":"acc_ichika","op":"=","v":0}]}]},"t":"line","w":"ichika","x":"……雪が、このままやんでいれば。あと1日で、山道があくはずです","k":"END-B:B-1b[acc_ichika=0]"},
+{"id":"B-1c[acc_ichika=1]","c":{"any":[{"all":[{"k":"acc_ichika","op":"=","v":1}]}]},"t":"line","w":"kiki","x":"……雪が、このままやんでいれば。あと1日で、山道があくはずでつ","e":"troubled","k":"END-B:B-1c[acc_ichika=1]"},
 {"id":"B-2","t":"band","x":"ボーン……ボーン……(その夜。柱時計が、また早く鳴る)","fx":["se"],"se":"bell","seN":2,"k":"END-B:B-2"},
 {"id":"B-3","t":"band","x":"ブツン(停電)","fx":["se"],"se":"impact","k":"END-B:B-3"},
 {"id":"B-4","t":"band","x":"……っ！(2階で、短い悲鳴)","fx":["se"],"se":"impact","k":"END-B:B-4"},
@@ -72584,7 +72587,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-IF3-4","t":"line","w":"sorashido","x":"はい。本当の夜を最後まで見たから、この13分を戻せた。……戻せるのは、たぶん、一度きりです","e":"normal","k":"OUT-IF3:OUT-IF3-4"},
 {"id":"OUT-IF3-5","t":"line","w":"dra","x":"おで、本当の夜のことも、忘れない。……でも、この写真も、好きだ","e":"normal","k":"OUT-IF3:OUT-IF3-5"},
 {"id":"OUT-IF3-6","t":"line","w":"kyuko","x":"……ゲームの中の俺、泣いてばっかだったな笑。でも、最後、ちゃんと笑ってた","e":"happy","k":"OUT-IF3:OUT-IF3-6"},
-{"id":"OUT-IF3-7","t":"band","x":"画面の中の柱時計は、正しい時刻を刻んでいた。……本当の夜の柱時計は、13分、進んだままだった","k":"OUT-IF3:OUT-IF3-7"}],"outside":true},
+{"id":"OUT-IF3-7","t":"band","x":"画面の中の柱時計は、正しい時刻を刻んでいた。……本当の夜の柱時計が正しい時刻に戻ったのは、2人を見送ったあとだった","k":"OUT-IF3:OUT-IF3-7"}],"outside":true},
 {"id":"C12-1","chapter":"C12","title":"ホールの子守歌","cond":null,"bgm":"close_to_your_heart_alt","bg":"12年前のペンションのホール","next":"C12-2","rows":[{"id":"12-1-1","t":"band","x":"過去編 〜12年前の聖夜〜","k":"C12-1:12-1-1"},
 {"id":"12-1-2","t":"band","x":"♪……ポロン、ポロロン……(12年前の、12月24日。ペンション・シュプールのホールに、オルゴールの子守歌が流れる)","fx":["se"],"se":"music","k":"C12-1:12-1-2"},
 {"id":"12-1-3","t":"band","x":"もみの木のそばで、ローズ色の長い髪の女の人が、ねじを巻いている。その膝に、同じ色の長い髪の、小さな子","k":"C12-1:12-1-3"},
@@ -77324,7 +77327,7 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C6-X': [['6-X-10a', '明け方の雪原(裏口の外・吹雪)']],
   'C2-Y': [['2-Y-10', '裏の階段(夜)'], ['2-Y-11', '夜のホール'], ['2-Y-13a', '裏の階段の下']],
   'END-M2': [['M2-2', '朝の暖炉の前'], ['M2-3', '朝の雪原'], ['M2-4', '朝の薪小屋の中']],
-  'END-G': [['G-10', '屋根裏の会場']],
+  'END-G': [['G-10', 'ペンションのホール(朝)']], // G-10 から先はホール(もみの木の下の箱を開ける・雰囲気の点検 MOOD.md)
   'END-K1': [['K1-5', 'きゅうこの部屋']], // 箱が消えた朝のホール → きゅうこの部屋の書き置き(背景の洗い直し)
   // r1126-108 第2弾の強制バッド: 影を追ってホールへ・明け方の雪原・開かずの部屋の中
   'C1-X': [['1-X-4', '夜のホール'], ['1-X-7', 'ペンションのホール(柱時計)']],
@@ -77338,6 +77341,7 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C5-5': [['5-5-4b', '白瀬の部屋(夜)']],
   'END-M6': [['M6-4', '2階の廊下(朝)']],
   'WZ-3': [['WZ-3-2', '朝の裏口'], ['WZ-3-2d', 'ペンションのホール(朝)']],
+  'JS-2': [['JS-2-5', '2階の廊下(朝)'], ['JS-2-11', '開かずの部屋']], // 探して回る → 開かずの部屋の前 → 扉が開く(MOOD.md)
 });
 const xmasNovelSceneBgName = (scene, idx) => {
   if (!scene) return '';
@@ -78152,7 +78156,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
 //  場所の環境音(ずっと小さく鳴る・r1126-093 追記3)。背景の名前で決め、場面・背景が替わったらつなぎ目なく替える(14-audio.jsx の nvAmbient)
 //    外側(助手たちの前)・エンドの札(背景なし)は鳴らさない。下の表は背景と話が合わない所だけ
 //    C1-1 は「雪が、音を全部吸いこんでるみたい」と言う静かな山道なので静かな風。最初の夜(C1-6)・赤い字の手紙(C2-L)は夜のホール
-const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
+const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'END-G3': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
 //  2026-11-29 r1126-115 追記11②: 場所と時刻で音を重ねる(ホールは柱時計と暖炉・夜は壁越しの吹雪・屋根裏は梁のきしみ・壁の中は水滴)。
 //    夜 = 背景の名前に「夜・ろうそく・明け方・停電」がある所。12年前の場面も同じ決め方(あの夜も吹雪)
 const xmasNovelAmbientOf = (scene, bgName) => {
@@ -78221,7 +78225,7 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C7-B': 'silence', 'C7-P1': 'silence', 'C7-P2': 'melo_erfolg_piano', 'C7-P3': 'silence',
   'C7-4a': 'melo_erfolg_piano', 'C7-4b': 'silence', 'C7-5a': 'melo_erfolg_piano', 'C7-5b': 'silence',
   'C7-W': 'silence', 'C8-1': 'silence', 'C8-2': 'silence', 'C8-3': 'melo_erfolg_piano',
-  'C9-1': 'silence', 'C9-2': 'close_to_your_heart_alt', 'C10-1': 'silence', 'C10-2': 'silence',
+  'C9-1': 'silence', 'C9-2': 'silence', 'C10-1': 'silence', 'C10-2': 'silence',
   'C10-3': 'silence', 'C10-4': 'silence', 'C11-1': 'silence',
   'C11-N': 'melo_erfolg_piano', 'C11-A': 'melo_erfolg_piano', 'C11-B': 'silence', 'C2-X': 'silence',
   'END-X1': 'original_game_over', 'C5-X': 'silence', 'END-X2': 'original_game_over', 'C6-X': 'silence',
@@ -78233,6 +78237,8 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'OUT-O': 'original_profile', 'END-O2': 'close_to_your_heart_alt', 'OUT-O2': 'close_to_your_heart_alt', 'C12-1': 'close_to_your_heart_alt',
   'C12-2': 'melo_erfolg_piano', 'C12-3': 'silence', 'C12-4': 'silence', 'C12-5': 'silence',
   'C12-6': 'silence', 'C12-7': 'melo_erfolg_piano',
+  // 雰囲気の点検(MOOD.md): 怖い・悲しい山場の頭から明るい曲を鳴らさない。曲は抱きとめる所・ほっとした所から(下の切り替え)
+  'C9-2e': 'silence', 'C9-2k': 'silence', 'C9-2m': 'silence', 'PQ-14': 'silence', 'PO-6': 'silence', 'END-PO2': 'melo_erfolg_piano', 'OUT-JS': 'silence',
 });
 //  2026-11-29 社長「BGMを多く使いすぎてる。もっと環境音やSEで演出をしたほうがいい」: 推理サウンドノベルの手本どおり、曲は「ここぞ」の場面だけで鳴らす。
 //    鳴らすのは: 結末の札(END-*)・外側(画面の前で)・環境音の無い場所(町・助手たち)・下の表の場面。ほかの場面は曲を止め、場所の環境音(xmasNovelAmbientOf)と帯の音で空気を作る。
@@ -78271,6 +78277,10 @@ const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'END-B': [['B-3', 'silence']],
   'END-G': [['G-10', 'close_to_your_heart_alt']],
   'C12-4': [['12-4-5', 'silence']],
+  // 雰囲気の点検(MOOD.md): 子守歌は吹雪の中に単独で聞かせ、曲は抱きとめる帯・ほっとした所から
+  'C9-2': [['9-2-26', 'close_to_your_heart_alt']], 'C9-2e': [['DE-9-2-12b', 'close_to_your_heart_alt']],
+  'C9-2k': [['DK-9-2-9b', 'close_to_your_heart_alt']], 'C9-2m': [['DM-9-2-12b', 'close_to_your_heart_alt']],
+  'PQ-14': [['PQ-14-9', 'melo_erfolg_piano']], 'OUT-JS': [['OUT-JS-2', 'close_to_your_heart_alt']], 'END-G3': [['G3-7', 'silence']],
 });
 //  歌の入った曲を、まちがって鳴らさないための網(台本データの古い曲の鍵が残っていても、声の無い曲へ替える)
 const XMAS_NOVEL_VOCAL_BGM = Object.freeze({

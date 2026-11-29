@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c6a948e90c0b2146
+// source-sha256: c0891272d4a55f73
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -121370,7 +121370,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "3-1-7",
       "t": "band",
-      "x": "見開いたままの目が、裏口のほうを向いていた。両手の指先は皮が剥け、爪が剥がれて、凍った血で黒くこわばっている",
+      "x": "雪に片頬を押しつけたまま、横を向いた顔。見開いたままの目が、裏口のほうを向いていた。両手の指先は皮が剥け、爪が剥がれて、凍った血で黒くこわばっている",
       "fx": ["red"],
       "body": "kuroba",
       "noBlood": true,
@@ -128172,10 +128172,26 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "line",
-      "w": "sorashido",
-      "x": "……停電の夜、みゅあさんは、台所にいました。黒い毛糸を持って。鐘が鳴った時に何をしていたのか、みゅあさんは話していません",
+      "w": "atsu",
+      "x": "……ばこっちゃんは、鏡の奥に毛糸は無かったって言った。でも、停電の夜、みゅあは台所にいた。黒い毛糸を持って。鐘が鳴った時に何してたか、まだ聞いてない",
       "e": "troubled",
       "k": "C7-Q1:7-Q1-3a"
+    }, {
+      "id": "7-Q1-3b[f_A1=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……毛糸は、鏡の扉の奥にはありませんでした。それでも、ですか",
+      "e": "troubled",
+      "k": "C7-Q1:7-Q1-3b[f_A1=1]"
     }, {
       "id": "7-Q1-3s",
       "c": {
@@ -128188,10 +128204,26 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "line",
-      "w": "atsu",
-      "x": "……停電の夜、みゅあは台所にいた。黒い毛糸を持って。鐘が鳴った時に何してたのか、みゅあは話してない",
+      "w": "sorashido",
+      "x": "……鏡の扉の奥に、毛糸はありませんでした。それでも、停電の夜、みゅあさんは台所にいました。黒い毛糸を持って。鐘が鳴った時に何をしていたのか、まだ話していません",
       "e": "troubled",
       "k": "C7-Q1:7-Q1-3s"
+    }, {
+      "id": "7-Q1-3t[f_A1=2]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……ばこっちゃん。俺、みゅあを信じるって、言ったよな。……それでも、か",
+      "e": "troubled",
+      "k": "C7-Q1:7-Q1-3t[f_A1=2]"
     }, {
       "id": "7-Q1-4",
       "t": "line",
@@ -134899,7 +134931,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "「なんで」。あつが最後に言った言葉の続きを、聞いた者はいない。知っている誰かに出会ってしまったような、声だった",
+      "x": "「なんで」。あつが最後に言った言葉の続きを、聞いた者はいない",
       "k": "END-X5:X5-11a"
     }, {
       "id": "X5-11s",
@@ -134913,7 +134945,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "「あなた、だったんですか」。ソラシドが最後に言った言葉の続きを、聞いた者はいない。知っている誰かに出会ってしまったような、声だった",
+      "x": "「あなた、だったんですか」。ソラシドが最後に言った言葉の続きを、聞いた者はいない",
       "k": "END-X5:X5-11s"
     }, {
       "id": "X5-12",
@@ -134943,7 +134975,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "X5-2",
       "t": "band",
-      "x": "——いなくなったはずの声に、名探偵は、手を伸ばしてしまった",
+      "x": "——はしごの上の暗がりに、名探偵は、手を伸ばしてしまった",
       "k": "END-X5:X5-2"
     }, {
       "id": "X5-1-98a",
@@ -139706,11 +139738,36 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "十三番目の鐘 エンディング「誰もいない聖夜」",
       "k": "END-B:B-1"
     }, {
-      "id": "B-1b",
+      "id": "B-1b[acc_ichika=0]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "acc_ichika",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
       "t": "line",
       "w": "ichika",
       "x": "……雪が、このままやんでいれば。あと1日で、山道があくはずです",
-      "k": "END-B:B-1b"
+      "k": "END-B:B-1b[acc_ichika=0]"
+    }, {
+      "id": "B-1c[acc_ichika=1]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "acc_ichika",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "kiki",
+      "x": "……雪が、このままやんでいれば。あと1日で、山道があくはずでつ",
+      "e": "troubled",
+      "k": "END-B:B-1c[acc_ichika=1]"
     }, {
       "id": "B-2",
       "t": "band",
@@ -143115,7 +143172,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "OUT-IF3-7",
       "t": "band",
-      "x": "画面の中の柱時計は、正しい時刻を刻んでいた。……本当の夜の柱時計は、13分、進んだままだった",
+      "x": "画面の中の柱時計は、正しい時刻を刻んでいた。……本当の夜の柱時計が正しい時刻に戻ったのは、2人を見送ったあとだった",
       "k": "OUT-IF3:OUT-IF3-7"
     }],
     "outside": true
@@ -171484,7 +171541,7 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C6-X': [['6-X-10a', '明け方の雪原(裏口の外・吹雪)']],
   'C2-Y': [['2-Y-10', '裏の階段(夜)'], ['2-Y-11', '夜のホール'], ['2-Y-13a', '裏の階段の下']],
   'END-M2': [['M2-2', '朝の暖炉の前'], ['M2-3', '朝の雪原'], ['M2-4', '朝の薪小屋の中']],
-  'END-G': [['G-10', '屋根裏の会場']],
+  'END-G': [['G-10', 'ペンションのホール(朝)']],
   'END-K1': [['K1-5', 'きゅうこの部屋']],
   'C1-X': [['1-X-4', '夜のホール'], ['1-X-7', 'ペンションのホール(柱時計)']],
   'C3-X': [['3-X-6', '朝の雪原(崖)']],
@@ -171494,7 +171551,8 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C1-M': [['1-M-4', '黒羽の部屋(夜)']],
   'C5-5': [['5-5-4b', '白瀬の部屋(夜)']],
   'END-M6': [['M6-4', '2階の廊下(朝)']],
-  'WZ-3': [['WZ-3-2', '朝の裏口'], ['WZ-3-2d', 'ペンションのホール(朝)']]
+  'WZ-3': [['WZ-3-2', '朝の裏口'], ['WZ-3-2d', 'ペンションのホール(朝)']],
+  'JS-2': [['JS-2-5', '2階の廊下(朝)'], ['JS-2-11', '開かずの部屋']]
 });
 const xmasNovelSceneBgName = (scene, idx) => {
   if (!scene) return '';
@@ -173268,6 +173326,7 @@ const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({
   'C1-1': 'snowCalm',
   'C2-M': 'wind',
   'C12-2': 'wind',
+  'END-G3': 'wind',
   'C2-L': 'hallNight',
   'C1-6': 'hallNight'
 });
@@ -173387,7 +173446,7 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C8-2': 'silence',
   'C8-3': 'melo_erfolg_piano',
   'C9-1': 'silence',
-  'C9-2': 'close_to_your_heart_alt',
+  'C9-2': 'silence',
   'C10-1': 'silence',
   'C10-2': 'silence',
   'C10-3': 'silence',
@@ -173430,7 +173489,14 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C12-4': 'silence',
   'C12-5': 'silence',
   'C12-6': 'silence',
-  'C12-7': 'melo_erfolg_piano'
+  'C12-7': 'melo_erfolg_piano',
+  'C9-2e': 'silence',
+  'C9-2k': 'silence',
+  'C9-2m': 'silence',
+  'PQ-14': 'silence',
+  'PO-6': 'silence',
+  'END-PO2': 'melo_erfolg_piano',
+  'OUT-JS': 'silence'
 });
 const XMAS_NOVEL_BGM_CUE = Object.freeze({
   'C0-1': '序章の頭',
@@ -173499,7 +173565,14 @@ const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'END-M5': [['M5-5a', 'silence']],
   'END-B': [['B-3', 'silence']],
   'END-G': [['G-10', 'close_to_your_heart_alt']],
-  'C12-4': [['12-4-5', 'silence']]
+  'C12-4': [['12-4-5', 'silence']],
+  'C9-2': [['9-2-26', 'close_to_your_heart_alt']],
+  'C9-2e': [['DE-9-2-12b', 'close_to_your_heart_alt']],
+  'C9-2k': [['DK-9-2-9b', 'close_to_your_heart_alt']],
+  'C9-2m': [['DM-9-2-12b', 'close_to_your_heart_alt']],
+  'PQ-14': [['PQ-14-9', 'melo_erfolg_piano']],
+  'OUT-JS': [['OUT-JS-2', 'close_to_your_heart_alt']],
+  'END-G3': [['G3-7', 'silence']]
 });
 const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
   kaze_ga_soyogu: 'original_profile',
