@@ -137,6 +137,8 @@ Object.assign(ENDING_KIND, { J: 'ifroute' });
 Object.assign(ENDING_KIND_ID, { 'END-J3': 'pov', 'END-J4': 'forced' });
 // ワトソンくんが犯人の道「記録係の聖夜」(r1126-115 追記33): END-Z1・Z2(どちらも全滅)。台本は arcs/Z-watson.md
 Object.assign(ENDING_KIND, { Z: 'ifroute' });
+// 最期の頁(r1130): 本編で見つかるだけだった死を、本人の目で読む視点の編 END-V1〜V3。台本は arcs/V-saigo.md
+Object.assign(ENDING_KIND, { V: 'pov' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
