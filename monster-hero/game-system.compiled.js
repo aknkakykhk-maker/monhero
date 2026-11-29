@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ac1432d5166a1b50
+// source-sha256: 87d8cb344df29c4b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -139196,7 +139196,7 @@ const XMAS_NOVEL_SCRIPT = {
       "k": "DM-3-1:DM-3-1-5"
     }, {
       "t": "q",
-      "id": "ADX21",
+      "id": "ADX22",
       "kind": "action",
       "x": "台所の前。見回るのは、玄関と、台所の奥の裏口——",
       "replies": {},
@@ -139208,7 +139208,7 @@ const XMAS_NOVEL_SCRIPT = {
         "to": "DM-3-X",
         "x": "二手に分かれて、早く回る"
       }],
-      "k": "DM-3-1:ADX21"
+      "k": "DM-3-1:ADX22"
     }, {
       "id": "DM-3-1-6",
       "t": "band",
@@ -139310,36 +139310,6 @@ const XMAS_NOVEL_SCRIPT = {
       "k": "DM-3-X:DM-3-X-8"
     }],
     "jumpOnly": true
-  }, {
-    "id": "END-X16",
-    "chapter": "C3",
-    "title": "",
-    "cond": null,
-    "bgm": "melo_sad_song_short",
-    "bg": null,
-    "next": null,
-    "rows": [{
-      "id": "X16-1",
-      "t": "band",
-      "x": "聖夜の名探偵 エンディング「曲がり角の灯り」",
-      "k": "END-X16:X16-1#2"
-    }, {
-      "id": "X16-2",
-      "t": "band",
-      "x": "——見回りの灯りは、2つに分けてはいけなかった。曲がり角から戻ってきたのは、灯りだけ",
-      "k": "END-X16:X16-2#2"
-    }, {
-      "id": "X16-3",
-      "t": "band",
-      "x": "(章を選んで、読み直せる)",
-      "k": "END-X16:X16-3#2"
-    }],
-    "ending": {
-      "id": "END-X16",
-      "kind": "forced",
-      "label": "",
-      "name": ""
-    }
   }, {
     "id": "DM-4-1",
     "chapter": "C4",

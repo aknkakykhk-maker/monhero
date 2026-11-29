@@ -112,7 +112,7 @@ const ROUTES = [
   { name: 'みゅあが解く道、第7章でドラのないしょをほどく', want: 'END-DM2', from: 'ADM1', picks: { A1: 'go:C1-JM1', ADM1: 'go:DM-7-X' }, only: 'atsu', short: true, side1: 1 },
   { name: 'みゅあが解く道、終章できゅうこへ駆けよる', want: 'END-DM3', from: 'ADM2', picks: { A1: 'go:C1-JM1', Q7a: 'kyuko', ADM2: 'go:DM-9-X' }, only: 'atsu', short: true, side1: 1 },
   { name: 'M2 見回りでみゅあと組み、みゅあの解決へ', want: 'END-DM1', from: 'ADX20', picks: { ADX20: 'go:DM-3-1', Q7a: 'kyuko' } },
-  { name: 'M2 見回りで二手に分かれる', want: 'END-X16', from: 'ADX21', picks: { ADX20: 'go:DM-3-1', ADX21: 'go:DM-3-X' }, short: true },
+  { name: 'M2 見回りでみゅあと二手に分かれる', want: 'END-X16', from: 'ADX22', picks: { ADX20: 'go:DM-3-1', ADX22: 'go:DM-3-X' }, short: true },
   { name: 'M3 第4章でみゅあに託し、みゅあの解決へ', want: 'END-DM1', from: 'ADX30', picks: { ADX30: 'go:DM-4-1', Q7a: 'kyuko' }, seen: ['END-G'] },
   { name: 'M3 柱時計の前で見張る', want: 'END-X17', from: 'ADX31', picks: { ADX30: 'go:DM-4-1', ADX31: 'go:DM-4-X' }, seen: ['END-G'], short: true },
   { name: 'M5 第7章でみゅあが手を挙げ、みゅあの解決へ', want: 'END-DM1', from: 'A7', picks: { A7: 'go:DM-7-5', A7b: 'go:DM-7-5', Q7a: 'kyuko' }, seen: ['END-G'] },
