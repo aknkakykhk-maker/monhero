@@ -610,7 +610,7 @@ function MsxDbgFitToggle() {
   const [on, setOn] = useState(msxDbgFitRead);
   return (
     <button type="button" className="msx-btn sub" data-msx-dbg-fit={on ? 'on' : 'off'} onClick={() => { msxDbgFitWrite(!on); setOn(!on); }}>
-      {on ? '✅' : '⬜'} アシモンの効き方: 相性(厳しめ)(β3の試し・次の育成から・ランキングへ送らない)
+      {on ? '✅' : '⬜'} アシモンの効き方: 相性(厳しめ)×0.85(β3の試し・次の育成から・ランキングへ送らない)
     </button>
   );
 }

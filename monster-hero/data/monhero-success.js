@@ -176,17 +176,19 @@
   const STORY = Object.freeze([{ need: 0, p: 1, bond: 10 }, { need: 40, p: 0.7, bond: 10 }, { need: 60, p: 0.5, bond: 15 }]);
   const LOTTERY = Object.freeze([{ key: 'self', p: 0.4 }, { key: 'rest', p: 0.25 }, { key: 'talk', p: 0.15 }, { key: 'tip', p: 0.1 }, { key: 'pal', p: 0.1 }]);
   const START_STAT_DIV = 25; // はじめの能力 = 1位の値 ÷ 25
-  // アシモン(編成の子)の効き方「相性(厳しめ)」(r1126-109 追記4・6・7・8。β3 へ向けたバランス調整の試し・2026-11-29 クラフト)
+  // アシモン(編成の子)の効き方「相性(厳しめ)+ 合ったときの効き ×0.85」(r1126-109 追記4・6・7・8・10。β3 へ向けたバランス調整の試し・2026-11-29 クラフト)
   //   編成の子の能力が次の子へ効く ①上限アップ ②トレーニングの能力の補正 ③はじめに受け継ぐ能力 の3か所で、
-  //   999 までは今のまま。999 を超えた分は「育てる子の得意な3能力(種の素質の上位3つ)」のときだけ効く。天井・薄れは付けない(追記6・8)。
+  //   999 までは今のまま。999 を超えた分は「育てる子の得意な3能力(種の素質の上位3つ)」のときだけ ×0.85 で効く(ほかの能力は 999 で数える)。
+  //   6体すべてが得意と合う編成だけ1代の掛け算が 6×20%×0.85≈1.02 で伸び続け、回すだけはゆるやかに伸びる。天井・薄れは付けない(追記6・8)。
   //   子の能力・表示・記録はそのまま(数え方だけ)。保存は増やさない。
   //   ★既定は切: newRun に assistFit: true を渡したときだけ入り、そのときだけ育成に afit を持たせる。
   //     渡さなければ育成の中身は今と1点も違わない(tools/success/monsuc-fit-check.js が前の芯と同じ種で突き合わせる)。
   //     いまはデバッグの入口(デバッグ設定)からだけ入る。afit を持つ育成はランキングへ送らない(56-monsuc-rank.jsx)
   const FIT_AT = 999;
+  const FIT_MUL = 0.85; // 得意と合ったときの 999 超えの効き(r1126-109 追記10 社長)
   // fit … null(切)か { apt: 育てる子の得意な3能力 }
   const fitOf = (f) => (f && typeof f === 'object' && Array.isArray(f.apt) ? f : null);
-  const fitEff = (v, k, fit) => (fit === null || !(v > FIT_AT) ? v : (fit.apt.includes(k) ? v : FIT_AT));
+  const fitEff = (v, k, fit) => (fit === null || !(v > FIT_AT) ? v : FIT_AT + (fit.apt.includes(k) ? (v - FIT_AT) * FIT_MUL : 0));
 
   // ---- アシスト能力(ASSIST §1・§3) ----
   // 第1版(9種類・3段)+ 試合型5つ。create に第2版の表(deps.assist = MONHERO_SUCCESS_ASSIST)が渡されたら、
@@ -2287,7 +2289,7 @@
 
     return Object.freeze({
       events: EV,
-      VERSION, FIT_AT, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
+      VERSION, FIT_AT, FIT_MUL, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
       polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
       rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
       act, react, reactOf, issa, issaComes, issaRate, endTurn, opponents: opponentsOf, settle, cupsOf, canEnter, bracketOf, gradeOf, GRADE_STEP, stayV, SC_CUPS, SC_NAME, ASST_STORY, storyEnd, markSpecial, battleMods, battleBuffs, peakTurn, ASTORY, storyDue, storyStep, preview, carePreview, restore, ARC, PARTY, summitPick, endingOf, endingSeen, CUP_SYS, YEAR, RIVAL, CUP_PRIZE, spendPts, autoPts, ptsCost, evaluate, assistPointsOf, loyalOf, loyalMult, top3Of, sumOf,
