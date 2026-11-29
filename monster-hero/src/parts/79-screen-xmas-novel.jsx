@@ -143,6 +143,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-choice { width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 12px; font-size: 15px; font-weight: 800; color: #fff3d0; text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap;
   background: linear-gradient(180deg, rgba(27,44,92,.95), rgba(10,20,52,.95)); box-shadow: 0 0 0 1px #e8c46a, 0 6px 16px rgba(0,0,0,.45); }
 .mh-nv-choice:active { transform: scale(.98); }
+.mh-nv-choice-hint { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; line-height: 1.5; opacity: .78; }
 .mh-nv-curtain { position: absolute; inset: 0; z-index: 4; pointer-events: none; transform: translateY(-102%);
   background: repeating-linear-gradient(90deg, #5a0710 0px, #9e1424 22px, #c62a3a 34px, #9e1424 46px, #5a0710 68px);
   box-shadow: inset 0 -26px 0 #c99a3c, inset 0 -30px 0 #6b4a14, 0 10px 30px rgba(0,0,0,.6); }
@@ -2808,9 +2809,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                       data-xmas-novel-option-seen={readMark || undefined} style={readMark === 'read' ? { opacity: 0.58 } : undefined}
                       onClick={() => (q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : answer(q, o.i))}>
                       {readMark === 'new' && !o.mark ? <span data-xmas-novel-option-new className="mr-1 inline-block align-middle" style={{ width: 7, height: 7, borderRadius: 9, background: '#8fd0ff', boxShadow: '0 0 6px rgba(143,208,255,.8)', transform: 'translateY(-2px)' }} aria-label="まだ読んでいない先" /> : null}
-                      {o.mark ? <span data-xmas-novel-option-mark className="mr-1 text-[12px]" style={{ color: '#e8c873' }} aria-label="新しい選択肢">✦</span> : null}{o.gold ? <span data-xmas-novel-option-gold className="mh-nv-gold">{xmasNovelWrap(xmasNovelFill(o.x, playerName))}</span> : xmasNovelWrap(xmasNovelFill(o.x, playerName))}
+                      {o.mark ? <span data-xmas-novel-option-mark className="mr-1 text-[12px]" style={{ color: '#e8c873' }} aria-label="新しい選択肢">✦</span> : null}{o.gold ? <span data-xmas-novel-option-gold className="mh-nv-gold">{xmasNovelWrap(xmasNovelFill(o.x, playerName))}</span> : (() => {
+                        // 行動のあとの「(ヒント)」を小さな添え書きにする(行動とヒントが同じ大きさで続き、読みにくかった・総点検 AT-2611E-421)
+                        const full = xmasNovelFill(o.x, playerName);
+                        const m = /^([\s\S]*?[^\s])\s*([(（][^()（）]+[)）])$/.exec(String(full || ''));
+                        return m ? <>{xmasNovelWrap(m[1])}<span className="mh-nv-choice-hint" data-xmas-novel-option-hint>{xmasNovelWrap(m[2])}</span></> : xmasNovelWrap(full);
+                      })()}
                       {o.gold && <span className="mh-nv-plain mt-1 block text-[11px] font-bold" style={{ color: '#d8bd72' }}>なぜか、そうしなければいけない気がする</span>}
-                      {seenEnd && <span data-xmas-novel-seen-end={endAhead} className="mh-nv-plain mt-1 block text-[11px] font-bold text-rose-200">見たエンド: {seenEnd.ending && seenEnd.ending.name ? `「${seenEnd.ending.name}」` : 'バッドエンド'}</span>}
+                      {seenEnd && <span data-xmas-novel-seen-end={endAhead} className="mh-nv-plain mt-1 block text-[12px] font-bold text-rose-100">見たエンド: {seenEnd.ending && seenEnd.ending.name ? `「${seenEnd.ending.name}」` : 'バッドエンド'}</span>}
                     </button>
                   );
                   });
@@ -2822,10 +2828,13 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             {sheet === 'menu' && (<>
               <div className="mh-nv-serif mh-nv-gold mb-3 text-center text-[18px] font-black">メニュー</div>
               <div className="space-y-2">
-                <button type="button" className="mh-nv-btn wide" onClick={() => setSheet(null)}>続きを読む</button>
-                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={() => { setSheet(null); persist(saveRef.current, true); setSt(null); setMode('title'); }}>タイトルへ(続きは残ります)</button>
-                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>閉じる(続きは残ります)</button>
+                {/* 「続きを読む」と「閉じる」が同じに見え、閉じると事件簿をやめるのか分からなかった(総点検 AT-2611E-348)。
+                    続きを読むを主にし、ほかは行き先を書く。続きが残る注記は下に1回だけ */}
+                <button type="button" className="mh-nv-btn wide" data-on="" onClick={() => setSheet(null)}>続きを読む</button>
+                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={() => { setSheet(null); persist(saveRef.current, true); setSt(null); setMode('title'); }}>事件簿のタイトルへ</button>
+                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる(イベントの画面へ)</button>
               </div>
+              <div className="mh-nv-plain mt-2 text-center text-[12px] text-slate-300">どれを選んでも、読んでいた所は残ります</div>
             </>)}
           </div>
         </div>
