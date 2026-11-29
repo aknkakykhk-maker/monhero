@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 837f2c541cfb90c6
+// source-sha256: 6cbc2f161266ad8d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117930,9 +117930,64 @@ const xmasNovelChapterOfScene = (script, sceneId) => {
   const s = xmasNovelSceneById(script, sceneId);
   return s ? s.chapter : null;
 };
-const xmasNovelNormalizeCur = (raw, script) => {
+const xmasNovelChapterHead = (script, ch) => {
+  if (!ch) return null;
+  const ss = xmasNovelScenes(script).filter(s => s && s.chapter === ch && !xmasNovelIsEnding(s));
+  return ss.find(s => !s.jumpOnly) || ss[0] || null;
+};
+const xmasNovelGuessChapter = (script, sceneId) => {
+  const parts = String(sceneId || '').split('-');
+  for (let n = parts.length - 1; n >= 1; n -= 1) {
+    const pre = `${parts.slice(0, n).join('-')}-`;
+    if (pre === 'END-') break;
+    const hit = xmasNovelScenes(script).find(s => s && typeof s.id === 'string' && s.id.startsWith(pre) && !xmasNovelIsEnding(s));
+    if (hit) return hit.chapter;
+  }
+  return null;
+};
+const xmasNovelRescueScene = (script, sceneId, rescue) => {
+  if (!script || !rescue) return null;
+  const snapOf = ch => {
+    const s = rescue.snaps && rescue.snaps[ch];
+    return s && xmasNovelSceneById(script, s.scene) ? s : null;
+  };
+  const tryCh = ch => {
+    const head = xmasNovelChapterHead(script, ch);
+    return head ? {
+      scene: head,
+      snap: snapOf(ch)
+    } : null;
+  };
+  const own = tryCh(xmasNovelGuessChapter(script, sceneId));
+  if (own) return own;
+  const read = Array.isArray(rescue.read) ? rescue.read : [];
+  for (let i = read.length - 1; i >= 0; i -= 1) {
+    const k = read[i];
+    if (typeof k !== 'string') continue;
+    const s = xmasNovelSceneById(script, k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':')));
+    if (!s || xmasNovelIsEnding(s)) continue;
+    const r = tryCh(s.chapter);
+    if (r) return r;
+  }
+  return null;
+};
+const xmasNovelNormalizeCur = (raw, script, rescue = null) => {
   if (!raw || typeof raw !== 'object') return null;
-  if (typeof raw.scene !== 'string' || script && !xmasNovelSceneById(script, raw.scene)) return null;
+  if (typeof raw.scene !== 'string') return null;
+  if (script && !xmasNovelSceneById(script, raw.scene)) {
+    const r = xmasNovelRescueScene(script, raw.scene, rescue);
+    if (!r) return null;
+    if (r.snap && r.snap.scene === r.scene.id) return xmasNovelNormalizeCur({
+      ...r.snap,
+      idx: 0
+    }, script);
+    return xmasNovelNormalizeCur({
+      ...raw,
+      scene: r.scene.id,
+      idx: 0,
+      end: undefined
+    }, script);
+  }
   const flags = {};
   if (raw.flags && typeof raw.flags === 'object') Object.keys(raw.flags).forEach(k => {
     const v = raw.flags[k];
@@ -117959,7 +118014,11 @@ const xmasNovelNormalizeCur = (raw, script) => {
       } : {})
     };
   });
-  const idx = Number.isInteger(raw.idx) && raw.idx >= 0 ? raw.idx : 0;
+  let idx = Number.isInteger(raw.idx) && raw.idx >= 0 ? raw.idx : 0;
+  if (script) {
+    const sc = xmasNovelSceneById(script, raw.scene);
+    if (sc && Array.isArray(sc.rows) && idx >= sc.rows.length) idx = 0;
+  }
   const panel = {};
   if (raw.panel && typeof raw.panel === 'object') Object.keys(raw.panel).forEach(k => {
     if (xmasNovelCastOf(k) && XMAS_NOVEL_PANEL_STATES.includes(raw.panel[k])) panel[k] = raw.panel[k];
@@ -118004,7 +118063,10 @@ const xmasNovelNormalize = (raw, script = null) => {
   });
   return {
     v: 1,
-    cur: xmasNovelNormalizeCur(r.cur, script),
+    cur: xmasNovelNormalizeCur(r.cur, script, {
+      read: strs(r.read, XMAS_NOVEL_READ_MAX),
+      snaps
+    }),
     read: strs(r.read, XMAS_NOVEL_READ_MAX),
     endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
     first,
@@ -118187,7 +118249,23 @@ const xmasNovelRouteNormalize = (raw, script = null) => {
   if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach(k => {
     const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
     if (!m) return;
-    const c = xmasNovelNormalizeCur(r.at[k], script);
+    let c = xmasNovelNormalizeCur(r.at[k], script);
+    if (script && r.at[k] && typeof r.at[k] === 'object') {
+      const now = c ? xmasNovelRowAt(script, c) : null;
+      if (!now || now.t !== 'q') {
+        const sc = c ? xmasNovelSceneById(script, c.scene) : null;
+        const inScene = sc && Array.isArray(sc.rows) ? sc.rows.findIndex(x => x && x.t === 'q' && x.id === m[1]) : -1;
+        const found = inScene >= 0 ? {
+          scene: sc,
+          idx: inScene
+        } : xmasNovelFindRow(script, m[1]);
+        c = found && found.scene.rows[found.idx].t === 'q' ? xmasNovelNormalizeCur({
+          ...r.at[k],
+          scene: found.scene.id,
+          idx: found.idx
+        }, script) : null;
+      }
+    }
     if (!c) return;
     if (script) {
       const row = xmasNovelRowAt(script, c);
@@ -163946,7 +164024,6 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-person[data-fresh] .stamp, .mh-nv-person[data-fresh] .santa { animation: mh-nv-stamp .5s cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes mh-nv-fresh { 0% { transform: scale(1); } 30% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @keyframes mh-nv-stamp { from { opacity: 0; scale: 2.2; } to { opacity: 1; scale: 1; } }
-.mh-nv-fig.laugh svg, .mh-nv-fig.laugh .mh-nv-boss { animation: mh-nv-laugh .25s ease-in-out 6; }
 @keyframes mh-nv-laugh { 50% { transform: translateY(-4px) scaleY(1.03); } }
 /* 亡くなった人: 遺影の形(死の見せ方の作り直し)。顔は本人のまま、色が抜けて冷たく沈む。名前の字はかすれる。枠は黒く */
 .mh-nv-person[data-st='dead'] { background: rgba(6,5,8,.85); box-shadow: 0 0 0 1px rgba(70,62,58,.55); }
@@ -164302,8 +164379,10 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-card.open { background: radial-gradient(90% 60% at 50% 45%, rgba(24,10,10,.95), rgba(2,1,1,.995)); }
 .mh-nv-card.open .mh-nv-card-ghost { color: rgba(109,11,18,.16); filter: blur(1px); }
 [data-xmas-novel-title] > *:not(.mh-hr-stalker) { position: relative; z-index: 1; }
-.mh-nv-sheet-stalker { overflow: hidden; max-height: calc(100% - var(--nv-art-top, 0px) - var(--nv-art-bottom, 0px)); left: 50%; top: var(--nv-art-top, 4%); width: min(80vw, 360px); margin-left: calc(min(80vw, 360px) / -2); }
-.mh-nv-card-stalker { right: -70px; bottom: 6%; width: min(62vw, 300px); opacity: .9; }
+/* 名前を伏せた声(？？？): 影は出さず、名札を暗い赤ににじませて小さく震わせる(笑い声のときだけ揺れを強く) */
+.mh-nv-name[data-xmas-novel-unknown] { color: #e9b3b3; box-shadow: 0 0 0 1px rgba(150,14,24,.95), 0 0 14px rgba(150,14,24,.45); animation: mh-nv-unknown 2.6s ease-in-out infinite; }
+.mh-nv-name[data-xmas-novel-unknown='laugh'] { animation: mh-nv-tx-fear .16s steps(2) 8; }
+@keyframes mh-nv-unknown { 0%, 100% { opacity: 1; } 47% { opacity: .78; } 50% { opacity: 1; transform: translateX(.6px); } 53% { transform: none; } }
 /* エンドの札: 上から赤が垂れ、斜めの「記録終了」の判 */
 .mh-nv-card:has(.mh-nv-gameover) { background: radial-gradient(90% 60% at 50% 40%, rgba(40,4,6,.95), rgba(2,1,1,.995)); }
 .mh-nv-card[data-xmas-novel-card="ending"] { background: radial-gradient(90% 60% at 50% 40%, rgba(34,4,6,.95), rgba(2,1,1,.995)); }
@@ -164372,10 +164451,9 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-hr-folder { padding: 8px 14px 8px; }
   .mh-hr-seal { width: 40px; height: 40px; font-size: 11px; right: 10px; bottom: 8px; }
   .mh-nv-boot .mh-nv-boot-press { display: none; }
-  .mh-nv-card-stalker { width: min(32vw, 220px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp { animation: none !important; }
+  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp, .mh-nv-name[data-xmas-novel-unknown] { animation: none !important; }
   .mh-nv-next { animation: none !important; }
 }
 /* ---- 文字の出方(台帳 r1126-115 追記10②): 古い事件ファイルの墨が、紙ににじんで浮かぶように1字ずつ ----
@@ -165242,7 +165320,7 @@ const XmasNovelFigure = props => {
     ...row,
     w: pw
   } : row;
-  const who = !row ? '' : row.t === 'band' ? 'boss' : row.n === '？？？' ? 'boss' : r2.w || '';
+  const who = !row ? '' : row.t === 'band' ? 'boss' : r2.w || '';
   return React.createElement(XmasNovelFigureArt, _extends({}, props, {
     row: r2,
     who: who,
@@ -165287,12 +165365,7 @@ const XmasNovelFigureArt = ({
   }, React.createElement(XmasNovelBossShadow, null));
   if (!row || row.t !== 'line') return null;
   const key = `${row.w || row.n}-${row.e || ''}`;
-  const laugh = row.n === '？？？' && xmasNovelIsLaugh(row);
-  if (row.n === '？？？' || !row.w) return row.n === '？？？' ? React.createElement("div", {
-    ref: ref,
-    className: `mh-nv-fig${dim ? ' dim' : ''}${laugh ? ' laugh' : ''}`,
-    key: key
-  }, React.createElement(XmasNovelBossShadow, null)) : null;
+  if (row.n === '？？？' || !row.w) return null;
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? React.createElement(XmasNovelIntro, {
@@ -169121,7 +169194,8 @@ const XmasNovelScreen = ({
     "aria-hidden": "true",
     "data-xmas-novel-pageturn": true
   }), name && React.createElement("div", {
-    className: "mh-nv-name mh-nv-serif"
+    className: "mh-nv-name mh-nv-serif",
+    "data-xmas-novel-unknown": row.n === '？？？' ? xmasNovelIsLaugh(row) ? 'laugh' : '1' : undefined
   }, rowRuby && rowRuby.name.length ? xmasNovelRubyText(name, rowRuby.name) : name), React.createElement("div", {
     className: `mh-nv-text${isBand ? xmasNovelIsSeRow(row) ? ' se mh-nv-serif' : ` band mh-nv-serif${Array.isArray(row.fx) && row.fx.includes('letter') ? ' letter' : ''}` : ''}${isLine ? ' say' : ''}`,
     "data-xmas-novel-text": true,
@@ -169252,10 +169326,7 @@ const XmasNovelScreen = ({
   }, card.kind === 'chapter' && card.label && React.createElement("div", {
     className: "mh-nv-card-ghost mh-nv-serif",
     "aria-hidden": "true"
-  }, card.label), card.kind === 'chapter' && React.createElement(XmasNovelStalker, {
-    className: "mh-nv-card-stalker",
-    eyes: false
-  }), card.kind === 'chapter' && React.createElement("div", {
+  }, card.label), card.kind === 'chapter' && React.createElement("div", {
     className: "mh-nv-plain mh-nv-cardtext"
   }, React.createElement("div", {
     className: "mh-nv-card-label mh-nv-serif text-[15px] tracking-[0.5em] text-slate-200"
@@ -169427,9 +169498,7 @@ const XmasNovelScreen = ({
     onClick: () => {
       if (typeof sheet === 'string') setSheet(null);
     }
-  }, q && React.createElement(XmasNovelStalker, {
-    className: "mh-nv-sheet-stalker"
-  }), React.createElement("div", {
+  }, React.createElement("div", {
     className: "mh-nv-panel",
     onClick: e => e.stopPropagation()
   }, sheet === 'log' && React.createElement(React.Fragment, null, React.createElement("div", {
