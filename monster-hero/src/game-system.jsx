@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f3e21d743e1fde1c
+// generated-sha256: 2ac9774468b4ab90
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -69917,7 +69917,8 @@ const xmasNovelRouteNormalize = (raw, script = null) => {
     // 台本の書き換えで問いの行が動いた・場面が変わった分かれ目は、同じ問いの行を探して指し直す(見つからなければ捨てる)
     if (script && r.at[k] && typeof r.at[k] === 'object') {
       const now = c ? xmasNovelRowAt(script, c) : null;
-      if (!now || now.t !== 'q' || now.id !== m[1]) {
+      // 指し直すのは、場所が壊れているとき(場面が無い・行がはみ出した・問いの行でない)だけ。別の問いの行を指す物は別の分かれ道の状態なので捨てる
+      if (!now || now.t !== 'q') {
         const sc = c ? xmasNovelSceneById(script, c.scene) : null;
         const inScene = sc && Array.isArray(sc.rows) ? sc.rows.findIndex((x) => x && x.t === 'q' && x.id === m[1]) : -1;
         const found = inScene >= 0 ? { scene: sc, idx: inScene } : xmasNovelFindRow(script, m[1]);
