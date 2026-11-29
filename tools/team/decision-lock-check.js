@@ -204,12 +204,12 @@ function behaviours() {
   B['窓口の自動の要約の設定が違えば知らせる'] = () => {
     const p = [];
     const want = Number(limit['窓口の自動の要約']);
-    if (want !== 700000) p.push(`routing.json の「窓口の自動の要約」が台帳(700000)と違う: ${limit['窓口の自動の要約']}`);
+    if (want !== 875000) p.push(`routing.json の「窓口の自動の要約」が台帳(875000)と違う: ${limit['窓口の自動の要約']}`);
     const hq = { hq: true };
     const n1 = { prompts: 1, merges: 0 };
     if (typeof hook.autoCompactNotice !== 'function') return [...p, 'フックに、自動の要約の設定を見張る所(autoCompactNotice)が無い'];
-    if (hook.autoCompactNotice(700000, n1, limit, hq) !== '') p.push('設定が 700000 なのに知らせが出る');
-    for (const v of [undefined, 450000, 200000]) if (!/autoCompactWindow/.test(hook.autoCompactNotice(v, n1, limit, hq)) || !hook.autoCompactNotice(v, n1, limit, hq).includes('700000')) p.push(`設定が ${v} でも、窓口へ知らせが出ない`);
+    if (hook.autoCompactNotice(875000, n1, limit, hq) !== '') p.push('設定が 875000 なのに知らせが出る');
+    for (const v of [undefined, 450000, 200000]) if (!/autoCompactWindow/.test(hook.autoCompactNotice(v, n1, limit, hq)) || !hook.autoCompactNotice(v, n1, limit, hq).includes('875000')) p.push(`設定が ${v} でも、窓口へ知らせが出ない`);
     if (hook.autoCompactNotice(450000, n1, limit, {}) !== '') p.push('部署の会話にまで知らせが出る(動くのは窓口の会話だけ)');
     if (hook.autoCompactNotice(450000, { prompts: 3, merges: 0 }, limit, hq) !== '') p.push('毎回の頼みで知らせが出る(最初と、くり返しの回だけ)');
     if (!hook.autoCompactNotice(450000, { prompts: limit['くり返し'], merges: 0 }, limit, hq)) p.push('くり返しの回で知らせが出ない');
@@ -217,8 +217,8 @@ function behaviours() {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-home-'));
     if (hook.readAutoCompact(home) !== undefined) p.push('設定のファイルが無いのに値が読める');
     fs.mkdirSync(path.join(home, '.claude'));
-    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ autoCompactWindow: 700000 }));
-    if (hook.readAutoCompact(home) !== 700000) p.push('ユーザー設定の autoCompactWindow が読めない');
+    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ autoCompactWindow: 875000 }));
+    if (hook.readAutoCompact(home) !== 875000) p.push('ユーザー設定の autoCompactWindow が読めない');
     fs.rmSync(home, { recursive: true, force: true });
     return p;
   };
