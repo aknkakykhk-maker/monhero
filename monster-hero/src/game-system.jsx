@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 08bae4363131e503
+// generated-sha256: f2ff59f449900a17
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6678,6 +6678,7 @@ const Audio_ = (() => {
     "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
     "audio/se-xmas-novel-laugh.mp3": "3d471d7fc744",
     "audio/se-xmas-scream-distant.mp3": "bd1155aab31e",
+    "audio/se-xmas-swell-reverse.mp3": "cbe822989d65",
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
