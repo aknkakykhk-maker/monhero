@@ -52,7 +52,17 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
   { id: 'haitani', name: '灰谷', kind: 'shadow', tone: '#4a4038' },
   // 白衣の影 … おまけ「かぞえかぞえ装置」の博士。モンサクのイッサ博士の絵を真っ黒の影(sil)にして出し、名前は伏せる(r1126-115 追記26)
   { id: 'issa', name: '白衣の影', kind: 'monster', art: 'images/success/issa-hakase.png', sil: true },
+  // 12年前の人(2026-11-29 社長がチャッピーで作った絵。原本 tools/art-sources/promo/xmas-2026/received/past-cast/ の透けの余白だけ切った物・縮小なし)。
+  //   台本では名札(n)だけで書かれている。XMAS_NOVEL_PAST_FIGURES の名札の行が「12年前」の背景の場面にあるときだけ、この絵を出す(xmasNovelRowWho)。
+  //   幼いきゅうこ(kyuko_child)は早い章の写真の手がかり・人物調書・予告編には使わない(真相が割れる。xmas-novel-check.js の 5 が見張る)
+  { id: 'kanon', name: 'カノン', kind: 'guest', past: true, art: 'images/story-guests/kanon_full.png', face: 'images/story-guests/kanon_face.png', tone: '#7a4a52' },
+  { id: 'kyuko_child', name: '幼いきゅうこ', kind: 'guest', past: true, art: 'images/story-guests/kyuko_child_full.png', face: 'images/story-guests/kyuko_child_face.png', tone: '#7a4a52' },
+  { id: 'grandfather', name: '祖父', kind: 'guest', past: true, art: 'images/story-guests/grandfather_full.png', face: 'images/story-guests/grandfather_face.png', tone: '#5a6a86' },
+  { id: 'momosuke_child', name: '幼いももすけ', kind: 'guest', past: true, art: 'images/story-guests/momosuke_child_full.png', face: 'images/story-guests/momosuke_child_face.png', tone: '#7a3a3a' },
+  { id: 'momosuke_mother', name: 'ももすけの母', kind: 'guest', past: true, art: 'images/story-guests/momosuke_mother_full.png', face: 'images/story-guests/momosuke_mother_face.png', tone: '#6a5038' },
 ]);
+// 台本の名札 → 12年前の人の id(名札はそのまま出し、立ち絵だけをこの人の絵にする)
+const XMAS_NOVEL_PAST_FIGURES = Object.freeze({ カノン: 'kanon', 幼いきゅうこ: 'kyuko_child', 祖父: 'grandfather', 幼いももすけ: 'momosuke_child', ももすけの母: 'momosuke_mother' });
 const xmasNovelCastOf = (id) => XMAS_NOVEL_CAST.find((c) => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find((c) => c.id === id) || null;
 
 // ---- 条件 ----
