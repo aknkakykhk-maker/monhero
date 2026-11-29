@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 364cf1031a67dfda
+// source-sha256: b50c5bd93e18d5a5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -161587,12 +161587,39 @@ let xmasNovelFillCtx = {
 };
 const xmasNovelFill = (text, playerName) => String(text || '').replace(/\{name\}/g, playerName || 'あなた').replace(/\{犯人にした人\}/g, xmasNovelFillCtx.accused || '……');
 const XMAS_NOVEL_LAUGH_SE = 'audio/se-xmas-novel-laugh.mp3';
+const XMAS_NOVEL_SE_LIB_DIRECT = Object.freeze({
+  clue: [['L.pageTurn', 0, 0, {
+    vol: 1
+  }], ['L.thudHeavy', 0, 90, {
+    vol: 0.22
+  }]],
+  ok: [['L.clockChime', 1, 0, {
+    vol: 0.9
+  }]],
+  ng: [['L.thudHeavy', 0, 0, {
+    vol: 0.6
+  }], ['nvDread', 0, 140]],
+  tap: [['L.pageTurn', 0, 0, {
+    vol: 0.8
+  }]],
+  impact: [['L.thudHeavy', 0, 0, {
+    hard: true
+  }]]
+});
 const xmasNovelSe = kind => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_ || !Audio_.se) return;
     const playFile = typeof Audio_.fgPlaySeFile === 'function' ? Audio_.fgPlaySeFile : Audio_.playSeFile;
     if (kind === 'laugh' && typeof playFile === 'function') {
       void playFile(XMAS_NOVEL_LAUGH_SE);
+      return;
+    }
+    const lib = XMAS_NOVEL_SE_LIB_DIRECT[kind];
+    if (lib) {
+      lib.forEach(([name, n, delay, opts]) => {
+        const go = () => /^nv/.test(name) ? ((Audio_.fgSe || Audio_.se)[name] || (() => {}))() : xmasNovelLibPlay(name, n || 0, opts && opts.vol, opts);
+        if (delay > 0) setTimeout(go, delay);else go();
+      });
       return;
     }
     const map = {
@@ -161680,8 +161707,11 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   creak: {
     gap: 0,
-    hold: 800,
-    play: ['nvCreak']
+    hold: 1000,
+    play: [['L.doorCreak', 0, 0, {
+      len: 0.8,
+      vol: 1.4
+    }]]
   },
   creakGlass: {
     gap: 0,
@@ -161707,13 +161737,15 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   },
   lock: {
     gap: 0,
-    hold: 400,
-    play: [['nvTick', true], ['nvTick', false, 90]]
+    hold: 900,
+    play: ['L.lockTurn']
   },
   rustle: {
     gap: 0,
-    hold: 400,
-    play: ['nvRustle']
+    hold: 500,
+    play: [['L.pageTurn', 0, 0, {
+      vol: 1
+    }]]
   },
   dread: {
     gap: 0,

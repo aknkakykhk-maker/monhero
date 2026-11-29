@@ -1303,6 +1303,13 @@ let xmasNovelFillCtx = { accused: '' };
 const xmasNovelFill = (text, playerName) => String(text || '').replace(/\{name\}/g, playerName || 'あなた').replace(/\{犯人にした人\}/g, xmasNovelFillCtx.accused || '……');
 // シルエットの笑い声(tools/novel/xmas-novel-laugh.py で合成した音・鳴らすときに初めて読む)
 const XMAS_NOVEL_LAUGH_SE = 'audio/se-xmas-novel-laugh.mp3';
+const XMAS_NOVEL_SE_LIB_DIRECT = Object.freeze({
+  clue: [['L.pageTurn', 0, 0, { vol: 1 }], ['L.thudHeavy', 0, 90, { vol: 0.22 }]],
+  ok: [['L.clockChime', 1, 0, { vol: 0.9 }]],
+  ng: [['L.thudHeavy', 0, 0, { vol: 0.6 }], ['nvDread', 0, 140]],
+  tap: [['L.pageTurn', 0, 0, { vol: 0.8 }]],
+  impact: [['L.thudHeavy', 0, 0, { hard: true }]],
+});
 const xmasNovelSe = (kind) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_ || !Audio_.se) return;
@@ -1310,6 +1317,11 @@ const xmasNovelSe = (kind) => {
     //   se・playSeFile だと事件簿の音まで消える(r1126-072)。口が無い古い作りなら今までの口へ
     const playFile = typeof Audio_.fgPlaySeFile === 'function' ? Audio_.fgPlaySeFile : Audio_.playSeFile;
     if (kind === 'laugh' && typeof playFile === 'function') { void playFile(XMAS_NOVEL_LAUGH_SE); return; }
+    // r1129(社長「SEも俺が言ったやつ以外にも改良できそうなやつは変えてね」): ゲームのほかの遊びの音(バトル・育成)を借りていた所を、事件簿の素材庫の音へ。
+    //   手がかりを拾う = 手帳をめくって書き留める重み / 推理の正解 = 柱時計の鐘が一つ / はずれ = 重く沈む衝撃と不穏な一音 /
+    //   場面の出入り = ページをめくる / 調書の判 = 重い衝撃
+    const lib = XMAS_NOVEL_SE_LIB_DIRECT[kind];
+    if (lib) { lib.forEach(([name, n, delay, opts]) => { const go = () => (/^nv/.test(name) ? ((Audio_.fgSe || Audio_.se)[name] || (() => {}))() : xmasNovelLibPlay(name, n || 0, opts && opts.vol, opts)); if (delay > 0) setTimeout(go, delay); else go(); }); return; }
     // 2026-11-28 社長「SEとかも明るすぎる」(台帳 r1126-093 追記1): 明るい・軽い音をやめ、手持ちの低く重い・静かな音へ。
     //   物音(tap・clap)= 低いこもった「コトッ」(trainingDice)/ オルゴール(music)= 下がっていく2音(trainingFail)/ 手がかり = 低い2音(enemyMove)/
     //   正解 = 重い「ドン」(attack。前の victory はファンファーレで、曲まで止めていた)/ はずれ = 低いうなり(trainingBad)/ 衝撃 = 今のまま(enemyAttack)
@@ -1348,13 +1360,13 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   knockGlass: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] },
   thud: { gap: 520, hold: 400, play: ['L.thudHeavy'] },
   impact: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] }, // 前はバトルの攻撃の音(enemyAttack)
-  creak: { gap: 0, hold: 800, play: ['nvCreak'] },
+  creak: { gap: 0, hold: 1000, play: [['L.doorCreak', 0, 0, { len: 0.8, vol: 1.4 }]] }, // r1129: 前は短い合成(nvCreak)
   creakGlass: { gap: 0, hold: 1200, play: ['nvCreak', ['nvGlass', undefined, 650]] },
   glass: { gap: 0, hold: 500, play: ['nvGlass'] },
   windGlass: { gap: 0, hold: 1500, play: ['nvWind', ['nvGlass', undefined, 500], ['nvGlass', undefined, 1100]] },
   slamLock: { gap: 0, hold: 900, play: ['F.door-close*', ['L.thudHeavy', 0, 0, { vol: 0.45 }], ['nvTick', true, 520], ['nvTick', false, 610]] },
-  lock: { gap: 0, hold: 400, play: [['nvTick', true], ['nvTick', false, 90]] },
-  rustle: { gap: 0, hold: 400, play: ['nvRustle'] },
+  lock: { gap: 0, hold: 900, play: ['L.lockTurn'] }, // r1129: 前は時計のチクを2つ
+  rustle: { gap: 0, hold: 500, play: [['L.pageTurn', 0, 0, { vol: 1 }]] }, // r1129: 前は短い雑音(nvRustle)
   dread: { gap: 0, hold: 1500, play: ['nvDread'] },
   lightsOut: { gap: 0, hold: 1500, play: ['L.thudHeavy', ['nvDread', undefined, 120]] },
   musicbox: { gap: 0, hold: 1800, play: ['nvMusicBox'] },
