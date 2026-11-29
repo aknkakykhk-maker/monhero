@@ -49,6 +49,8 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
   }) },
   // 灰谷 … もしもの話「仮面のワルツ」の大人の客(絵なし)。影の立ち絵と名札で出す(名前だけの話し手だと文字の窓しか出なかった・r1126-115 追記7④)
   { id: 'haitani', name: '灰谷', kind: 'shadow', tone: '#4a4038' },
+  // 白衣の影 … おまけ「かぞえかぞえ装置」の博士。モンサクのイッサ博士の絵を真っ黒の影(sil)にして出し、名前は伏せる(r1126-115 追記26)
+  { id: 'issa', name: '白衣の影', kind: 'monster', art: 'images/success/issa-hakase.png', sil: true },
 ]);
 const xmasNovelCastOf = (id) => XMAS_NOVEL_CAST.find((c) => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find((c) => c.id === id) || null;
 
@@ -413,6 +415,47 @@ const xmasNovelPresentable = (q, clues) => {
 const xmasNovelOptionsOf = (q, ctx) => (Array.isArray(q && q.options) ? q.options : [])
   .map((o, i) => ({ ...o, i }))
   .filter((o) => xmasNovelCondOk(o.c, ctx));
+// ---- 読んだ先の印(r1126-115 追記26 A1)。保存は読むだけ(読んだ印 read「場面ID:行ID」から場面を引く・保存は増やさない) ----
+//  合流する場面(「次」・台本の並び・別の問いからも入る場面)が行き先の選択肢は、「先を読んだ」と「選んだ」がずれるので印を付けない
+const xmasNovelMergeCache = new WeakMap();
+const xmasNovelMergeScenes = (script) => {
+  if (!script || typeof script !== 'object') return new Set();
+  if (xmasNovelMergeCache.has(script)) return xmasNovelMergeCache.get(script);
+  const scenes = xmasNovelScenes(script);
+  const out = new Set(); const byQ = {};
+  const add = (id) => { if (id) { out.add(id); out.add(xmasNovelSceneBase(id)); } };
+  scenes.forEach((s, i) => {
+    if (s.next && s.next !== 'END') add(s.next);
+    else if (!s.next && !s.past && !xmasNovelIsEnding(s)) {
+      const base = xmasNovelSceneBase(s.id);
+      for (let j = i + 1; j < scenes.length; j += 1) {
+        const t = scenes[j];
+        if (xmasNovelIsEnding(t)) break;
+        if (t.jumpOnly || (xmasNovelSceneBase(t.id) === base && t.id !== s.id)) continue;
+        add(t.id);
+        if (!t.cond) break;
+      }
+    }
+    (s.rows || []).forEach((r) => { if (r && r.t === 'q') (r.options || []).forEach((o) => { if (o && o.to) (byQ[o.to] = byQ[o.to] || new Set()).add(String(r.id).replace(/\[.*$/, '')); }); });
+  });
+  Object.keys(byQ).forEach((to) => { if (byQ[to].size > 1) add(to); });
+  xmasNovelMergeCache.set(script, out);
+  return out;
+};
+// 読んだ場面の集まり(read の「場面ID:行ID」の場面ID)
+const xmasNovelReadScenes = (read) => new Set((Array.isArray(read) ? read : []).filter((k) => typeof k === 'string').map((k) => k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':'))));
+// 選択肢の行き先を読んだか: 'read' 読んだ / 'new' まだ / '' 印を付けない(行き先なし・行へ戻る・合流する場面)
+const xmasNovelOptionSeen = (script, cur, o, seen, readScenes) => {
+  if (!o || typeof o.to !== 'string' || !o.to || o.to === 'END') return '';
+  const jumped = xmasNovelJump(script, cur, o.to, seen);
+  if (!jumped || jumped === cur || jumped.idx !== 0) return '';
+  const sc = xmasNovelSceneById(script, jumped.scene);
+  if (!sc) return '';
+  const merge = xmasNovelMergeScenes(script);
+  if (merge.has(sc.id) || merge.has(xmasNovelSceneBase(sc.id))) return '';
+  const rs = readScenes || xmasNovelReadScenes(seen && seen.read);
+  return rs.has(sc.id) ? 'read' : 'new';
+};
 // いちばんあとに「人を選ぶ」推理で選んだ人(台詞の {犯人にした人})。選んでいなければ null
 const xmasNovelAccusedOf = (script, cur) => {
   let found = null;
@@ -474,7 +517,9 @@ const xmasNovelNormalize = (raw, script = null) => {
     v: 1,
     cur: xmasNovelNormalizeCur(r.cur, script),
     read: strs(r.read, 6000),
-    endings: strs(r.endings, 50),
+    // 見たエンディング。前は 50 個で切っていて、エンドが57個に増えて古い物から落ちていた(はじめて見た日時 endAt は全部残っている)。
+    //   上限を広げ、endAt にあって endings から落ちた物は戻す(毎回同じ結果になるだけで、何かを足し増す処理ではない)
+    endings: [...new Set([...strs(r.endings, 1000), ...Object.keys(endAt)])],
     first,
     snaps,
     endAt,
