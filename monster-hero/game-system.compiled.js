@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 56acb81376e3c926
+// source-sha256: d70213b73ec17569
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -119678,7 +119678,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "幕間 眠る客",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "黒羽の部屋(夜)",
+    "bg": "2階の廊下(夜)",
     "next": "C2-1",
     "rows": [{
       "id": "1-M-1",
@@ -123623,7 +123623,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "鏡の向こう",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "朝の鏡の廊下",
+    "bg": "鏡の廊下(ろうそく)",
     "next": "C5-5",
     "rows": [{
       "id": "5-4-1",
@@ -130869,7 +130869,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "冷たい部屋",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "えるびんの部屋(朝)",
+    "bg": "夜のホール",
     "next": "C10-2",
     "rows": [{
       "id": "10-1-1",
@@ -132727,7 +132727,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "2-X-7",
       "t": "band",
-      "x": "後ろ頭から流れた血が、床板の隙間に、細く、黒く、染みこんでいく。そばに、血のついた薪が一本",
+      "x": "後ろ頭から流れた血が、床板の隙間に、細く、黒く、染みこんでいく。そばに、血のついた薪が一本。……もう、息をしていなかった",
       "fx": ["red"],
       "body": "lead",
       "k": "C2-X:2-X-7"
@@ -133085,7 +133085,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "5-X-5",
       "t": "band",
-      "x": "首には、細いひもの跡が、赤黒く食いこんでいる。ひびの入った画面の上に、血のついた指の跡",
+      "x": "首には、細いひもの跡が、赤黒く食いこんでいる。ひびの入った画面の上に、血のついた指の跡。……もう、息をしていなかった",
       "fx": ["bleed"],
       "body": "lead",
       "noBlood": true,
@@ -133949,7 +133949,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "2-Y-14",
       "t": "band",
-      "x": "階段の角から角へ、赤い跡が、一段ごとに続いている。後ろ頭の髪が、ぐっしょりと濡れていた",
+      "x": "階段の角から角へ、赤い跡が、一段ごとに続いている。後ろ頭の髪が、ぐっしょりと濡れていた。……もう、息をしていなかった",
       "fx": ["bleed"],
       "body": "lead",
       "k": "C2-Y:2-Y-14"
@@ -135648,7 +135648,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "4-X-7",
       "t": "band",
-      "x": "後ろ頭の髪が、血で固まっている。床に広がった血は、もう黒く乾きかけていた",
+      "x": "後ろ頭の髪が、血で固まっている。床に広がった血は、もう黒く乾きかけていた。……もう、息をしていなかった",
       "fx": ["red"],
       "body": "lead",
       "k": "C4-X:4-X-7"
@@ -137030,7 +137030,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "M8-2",
       "t": "band",
-      "x": "扉を開けた時には、窓から吹雪が吹きこんでいた。えるびんは、扉のほうへ手を伸ばしたまま、床にうつ伏せに倒れていた。後ろ頭の髪が、血で固まっている",
+      "x": "扉を開けた時には、窓から吹雪が吹きこんでいた。えるびんは、扉のほうへ手を伸ばしたまま、床にうつ伏せに倒れていた。後ろ頭の髪が、血で固まっている。もう、息をしていなかった",
       "fx": ["bleed", "fallen"],
       "body": "erubin",
       "death": {
@@ -141616,7 +141616,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "灯りを持つ手",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "12年前の裏口",
+    "bg": "12年前の夜の裏口(吹雪)",
     "next": "IF2-3",
     "rows": [{
       "id": "IF2-2-1",
@@ -143127,7 +143127,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "12-6-1",
       "t": "band",
-      "x": "雪の上に、ローズ色の髪の人が、うつ伏せに倒れていた。胸に抱いた薬の包みを、最後まで、しっかりと握ったまま",
+      "x": "雪の上に、ローズ色の髪の人が、うつ伏せに倒れていた。胸に抱いた薬の包みを、最後まで、しっかりと握ったまま。……カノンだった。もう、息をしていなかった",
       "fx": ["fallen"],
       "body": "kanon",
       "noBlood": true,
@@ -144581,7 +144581,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "DE3-10",
       "t": "band",
-      "x": "はしごの下で見つかったえるびんは、きのうと同じ所に、きのうと同じ向きで倒れていた。包帯の足だけが、きのうより、ずっと赤く染まっていた",
+      "x": "はしごの下で見つかったえるびんは、きのうと同じ所に、きのうと同じ向きで倒れていた。包帯の足だけが、きのうより、ずっと赤く染まっていた。呼んでも、もう、動かなかった",
       "k": "END-DE3:DE3-10"
     }, {
       "id": "DE3-11",
@@ -144879,7 +144879,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "夜の鏡の廊下",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "鏡の廊下",
+    "bg": "鏡の廊下(ろうそく)",
     "next": "END-X18",
     "rows": [{
       "id": "DE-6-X18-1",
@@ -145059,7 +145059,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "強制バッド「後ろの影」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "鏡の廊下",
+    "bg": "朝の鏡の廊下",
     "next": "ADE4",
     "rows": [{
       "id": "X18-1",
@@ -146539,7 +146539,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "開いたノート",
     "cond": null,
     "bgm": "melo_kiss_mystery",
-    "bg": "ペンションのホール",
+    "bg": "夜のホール",
     "next": "C11-1",
     "rows": [{
       "id": "DK-11-1-1",
@@ -153298,7 +153298,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "JS-6b-7",
       "t": "band",
-      "x": "その次の夜。裏の薪小屋の前の雪に、えるびんが倒れていた。レンズの割れたカメラが手から離れ、そばの雪が赤黒く染まっていた",
+      "x": "その次の夜。裏の薪小屋の前の雪に、えるびんが倒れていた。レンズの割れたカメラが手から離れ、そばの雪が赤黒く染まっていた。もう、動かなかった",
       "fx": ["red"],
       "body": "erubin",
       "death": {
@@ -153315,7 +153315,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "JS-6b-8",
       "t": "band",
-      "x": "その次の夜。ももすけのお気に入りの髪飾りが、階段のいちばん下に落ちていた。持ち主は、そのすぐ横に倒れていた",
+      "x": "その次の夜。ももすけのお気に入りの髪飾りが、階段のいちばん下に落ちていた。持ち主は、そのすぐ横に倒れて、もう動かなかった",
       "body": "momosuke",
       "death": {
         "w": "momosuke",
@@ -156489,7 +156489,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "停電の玄関",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "ペンションのホール",
+    "bg": "夜のホール",
     "next": "PK-2",
     "rows": [{
       "id": "PK-1-1",
@@ -163914,7 +163914,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "窓に映るホール",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ペンションのホール",
+    "bg": "夜のホール",
     "next": "C1-6",
     "rows": [{
       "id": "1-JE2-1",
@@ -166257,7 +166257,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "くり返す夜",
     "cond": null,
     "bgm": "melo_dullahan_steel_ghost",
-    "bg": "夜のホール",
+    "bg": "2階の廊下(夜)",
     "next": "YL-4",
     "rows": [{
       "id": "YL-3-1",
@@ -167327,7 +167327,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "雪の朝",
     "cond": null,
     "bgm": "melo_dullahan_clockwork",
-    "bg": "ペンションのホール(朝)",
+    "bg": "朝の雪原",
     "next": "WZ-4",
     "rows": [{
       "id": "WZ-3-1",
@@ -167694,7 +167694,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "WZ-5-16",
       "t": "band",
-      "x": "夜明け。かんぬきを外すと、扉にもたれていた重みが、そのまま中へ倒れこんできた。薪を3本、胸に抱えたまま",
+      "x": "夜明け。かんぬきを外すと、扉にもたれていた重みが、そのまま中へ倒れこんできた。ドラだった。薪を3本、胸に抱えたまま、もう、冷たかった",
       "k": "WZ-5:WZ-5-16"
     }, {
       "id": "WZ-5-17",
@@ -170926,7 +170926,8 @@ const xmasNovelBgOf = name => {
 };
 const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C10-3': [['10-3-4', 'ペンションのホール(朝)'], ['10-3-7', '朝の雪原(裏口の外)'], ['10-3-12', 'ペンションのホール(朝)']],
-  'C5-4': [['5-4-5', '鏡の裏の通り道']],
+  'C5-4': [['5-4-2', '朝の鏡の廊下'], ['5-4-5', '鏡の裏の通り道']],
+  'C10-1': [['10-1-2', 'えるびんの部屋(朝)']],
   'C10-2': [['10-2-7', '朝の通り道(はしごの下)']],
   'C2-X': [['2-X-6a', '夜の裏口(ろうそく)']],
   'C6-X': [['6-X-10a', '明け方の雪原(裏口の外・吹雪)']],
@@ -170938,7 +170939,11 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C3-X': [['3-X-6', '朝の雪原(崖)']],
   'C4-X': [['4-X-3', '開かずの部屋']],
   'C9-X': [['9-X-6', '朝の雪原(崖)']],
-  'C9-Y': [['9-Y-6', '朝の雪原(崖)']]
+  'C9-Y': [['9-Y-6', '朝の雪原(崖)']],
+  'C1-M': [['1-M-4', '黒羽の部屋(夜)']],
+  'C5-5': [['5-5-4b', '白瀬の部屋(夜)']],
+  'END-M6': [['M6-4', '2階の廊下(朝)']],
+  'WZ-3': [['WZ-3-2', '朝の裏口'], ['WZ-3-2d', 'ペンションのホール(朝)']]
 });
 const xmasNovelSceneBgName = (scene, idx) => {
   if (!scene) return '';
