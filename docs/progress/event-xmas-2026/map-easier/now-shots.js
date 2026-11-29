@@ -96,6 +96,9 @@ const INSET = { portrait: { t: 47, b: 34, l: 0, r: 0 }, landscape: { t: 0, b: 21
         await page.waitForTimeout(300);
         const open = await page.evaluate(() => { const b = document.querySelector('.mh-nvm-body'); return { scrollH: b.scrollHeight, screens: +(b.scrollHeight / b.clientHeight).toFixed(1), rows: document.querySelectorAll('.mh-nvm-body .mh-nvm-it').length, ends: document.querySelectorAll('.mh-nvm-body [data-xmas-novel-map-end]').length }; });
         await page.evaluate(() => { const b = document.querySelector('.mh-nvm-body'); b.scrollTop = b.scrollHeight * 0.45; }); await page.waitForTimeout(150); await shot('c-allopen-mid');
+        // 「いまここ」と「？」
+        const go = page.locator('[data-xmas-novel-map-go-now]'); if (await go.count()) { await page.evaluate(() => { document.querySelector('.mh-nvm-body').scrollTop = 0; }); await go.click(); await page.waitForTimeout(700); await shot('e-go-now'); }
+        await page.locator('[data-xmas-novel-map-help]').click().catch(() => {}); await page.waitForTimeout(200); await shot('f-help');
         report.push({ name, ori, ...m, openAll: open, errs: errs.length });
         await page.context().close();
       }
