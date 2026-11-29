@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d254ff463a91967d
+// source-sha256: fcf63dd3957f1a23
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -116289,6 +116289,12 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([{
   name: '灰谷',
   kind: 'shadow',
   tone: '#4a4038'
+}, {
+  id: 'issa',
+  name: '白衣の影',
+  kind: 'monster',
+  art: 'images/success/issa-hakase.png',
+  sil: true
 }]);
 const xmasNovelCastOf = id => XMAS_NOVEL_CAST.find(c => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find(c => c.id === id) || null;
 const XMAS_NOVEL_BOOKMARK_ACCUSE = ['END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-M6', 'END-M7', 'END-M8', 'END-M9', 'END-K1'];
@@ -138866,6 +138872,221 @@ const XMAS_NOVEL_SCRIPT = {
     }],
     "outside": true
   }, {
+    "id": "DK-1-Y",
+    "chapter": "END",
+    "title": "4つめの扉",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "台所",
+    "next": "END-O5",
+    "rows": [{
+      "id": "DK-1-Y-1",
+      "t": "band",
+      "x": "——ここから先は、起きなかった夜の話",
+      "k": "DK-1-Y:DK-1-Y-1"
+    }, {
+      "id": "DK-1-Y-2",
+      "t": "band",
+      "x": "台所の床。調理台の陰に、取っ手のついた四角い板。ききのノートの扉の欄は、3つのはずだった",
+      "k": "DK-1-Y:DK-1-Y-2"
+    }, {
+      "id": "DK-1-Y-3",
+      "t": "line",
+      "w": "kiki",
+      "x": "……4つめ、でつ。数えてないのが、1つ、ありまつ",
+      "e": "troubled",
+      "k": "DK-1-Y:DK-1-Y-3"
+    }, {
+      "id": "DK-1-Y-4",
+      "t": "band",
+      "x": "ギィ……(板が持ち上がる。下から、赤・青・緑と、色の変わる光)",
+      "fx": ["se"],
+      "se": "tap",
+      "k": "DK-1-Y:DK-1-Y-4"
+    }, {
+      "id": "DK-1-Y-5",
+      "t": "band",
+      "x": "はしごを下りた先は、ねじと歯車とランプでいっぱいの、狭い部屋。光の真ん中に、白衣の影が1つ。顔は逆光で見えないのに、なぜかピースだけは、はっきり分かる",
+      "k": "DK-1-Y:DK-1-Y-5"
+    }, {
+      "id": "DK-1-Y-6",
+      "t": "line",
+      "w": "issa",
+      "x": "やっほー！ お客さん、第1号！ ……あ、正確には第2号。1号は、ねこ",
+      "k": "DK-1-Y:DK-1-Y-6"
+    }, {
+      "id": "DK-1-Y-7",
+      "t": "line",
+      "w": "kiki",
+      "x": "だ、誰でつか……！ ノートに、いない人でつ……！",
+      "e": "surprise",
+      "k": "DK-1-Y:DK-1-Y-7"
+    }, {
+      "id": "DK-1-Y-8",
+      "t": "line",
+      "w": "issa",
+      "x": "ぼく？ 通りすがりの、ただの博士！ それより、そのノート。数えるの、好きなんだ？",
+      "k": "DK-1-Y:DK-1-Y-8"
+    }, {
+      "id": "DK-1-Y-9",
+      "t": "line",
+      "w": "issa",
+      "x": "じゃあ、この『かぞえかぞえ装置』に入ってみない？ 1秒で1万まで数えられるようになるよ！ 痛くない痛くない、たぶん！",
+      "k": "DK-1-Y:DK-1-Y-9"
+    }, {
+      "id": "DK-1-Y-10",
+      "t": "line",
+      "w": "kiki",
+      "x": "……『たぶん』の数が、多いでつ……",
+      "e": "troubled",
+      "k": "DK-1-Y:DK-1-Y-10"
+    }, {
+      "id": "DK-1-Y-11",
+      "t": "band",
+      "x": "断るより先に、床がくるりと回った。ききは、ノートごと、大きなガラスの筒の中へ",
+      "k": "DK-1-Y:DK-1-Y-11"
+    }, {
+      "id": "DK-1-Y-12",
+      "t": "band",
+      "x": "ガタガタガタ……ピコーン！(ランプが、ぜんぶ緑に光る)",
+      "fx": ["se"],
+      "se": "tap",
+      "k": "DK-1-Y:DK-1-Y-12"
+    }, {
+      "id": "DK-1-Y-13",
+      "t": "line",
+      "w": "kiki",
+      "x": "1、2、3……998、999、1000……！ と、止まらないでつ……！ 1万2千……！",
+      "f": "close",
+      "e": "surprise",
+      "k": "DK-1-Y:DK-1-Y-13"
+    }, {
+      "id": "DK-1-Y-14",
+      "t": "line",
+      "w": "issa",
+      "x": "おおー、大成功！ ……あれ？ 止めるボタン、どこにつけたっけ",
+      "k": "DK-1-Y:DK-1-Y-14"
+    }, {
+      "id": "DK-1-Y-15",
+      "t": "line",
+      "w": "kiki",
+      "x": "……10万……数えすぎて……頭が、あつい、でつ……",
+      "e": "troubled",
+      "k": "DK-1-Y:DK-1-Y-15"
+    }, {
+      "id": "DK-1-Y-16",
+      "t": "band",
+      "x": "ボンッ！(白い煙。筒のガラスが、まっ白にくもる)",
+      "fx": ["se"],
+      "se": "tap",
+      "k": "DK-1-Y:DK-1-Y-16"
+    }, {
+      "id": "DK-1-Y-17",
+      "t": "band",
+      "x": "煙が晴れると、筒の中には、サンタの帽子とノートだけ。最後の頁に、ものすごく小さな字で、数がびっしり並んでいた",
+      "paper": {
+        "k": "note"
+      },
+      "k": "DK-1-Y:DK-1-Y-17"
+    }, {
+      "id": "DK-1-Y-18",
+      "t": "line",
+      "w": "issa",
+      "x": "……あちゃー。……えっと。ネジが1本、余ってるんだけど。……これ、どこのだろ",
+      "k": "DK-1-Y:DK-1-Y-18"
+    }, {
+      "id": "DK-1-Y-19",
+      "t": "band",
+      "x": "白衣の影は、ピースをしたまま、そーっと、はしごの上へ消えていった",
+      "k": "DK-1-Y:DK-1-Y-19"
+    }],
+    "jumpOnly": true
+  }, {
+    "id": "END-O5",
+    "chapter": "END",
+    "title": "おまけ「かぞえかぞえ装置」",
+    "cond": null,
+    "bgm": "kaze_ga_soyogu",
+    "bg": "台所",
+    "next": "OUT-O5",
+    "rows": [{
+      "id": "O5-1",
+      "t": "band",
+      "x": "聖夜の名探偵 エンディング「かぞえかぞえ装置」",
+      "k": "END-O5:O5-1"
+    }, {
+      "id": "O5-2",
+      "t": "band",
+      "x": "——事件が始まる前の夜。数える係は、数えすぎてしまった",
+      "k": "END-O5:O5-2"
+    }, {
+      "id": "O5-3",
+      "t": "band",
+      "x": "聖夜の名探偵 —— おまけ、おしまい",
+      "k": "END-O5:O5-3"
+    }],
+    "ending": {
+      "id": "END-O5",
+      "kind": "omake",
+      "label": "おまけ",
+      "name": "かぞえかぞえ装置"
+    }
+  }, {
+    "id": "OUT-O5",
+    "chapter": "END",
+    "title": "画面の前で(かぞえかぞえ装置のあと)",
+    "cond": null,
+    "bgm": "close_to_your_heart_alt",
+    "bg": "ゲーム機をかこむ助手たち",
+    "next": null,
+    "rows": [{
+      "id": "OUT-O5-1",
+      "t": "band",
+      "x": "画面の前。ききが、自分の手帳を、そっと胸に抱えている",
+      "k": "OUT-O5:OUT-O5-1"
+    }, {
+      "id": "OUT-O5-2",
+      "t": "line",
+      "w": "kiki",
+      "x": "……ゲームの中の私、10万まで数えて、ボンってなりまちた……",
+      "e": "troubled",
+      "k": "OUT-O5:OUT-O5-2"
+    }, {
+      "id": "OUT-O5-3",
+      "t": "line",
+      "w": "myua",
+      "x": "ひめちん、ボンって！ 帽子だけ残ってたの、まぢ笑った笑",
+      "e": "excited",
+      "k": "OUT-O5:OUT-O5-3"
+    }, {
+      "id": "OUT-O5-4",
+      "t": "line",
+      "w": "sorashido",
+      "x": "……あの白衣の人。どこかで見たような気がします。あのピースの形に、見覚えが……",
+      "e": "troubled",
+      "k": "OUT-O5:OUT-O5-4"
+    }, {
+      "id": "OUT-O5-5",
+      "t": "line",
+      "w": "atsu",
+      "x": "ネジ1本余ってたの、絶対ききのじゃないよね笑",
+      "e": "happy",
+      "k": "OUT-O5:OUT-O5-5"
+    }, {
+      "id": "OUT-O5-6",
+      "t": "line",
+      "w": "kiki",
+      "x": "……ネジは、数えてないでつ。数えたら、また、ボンってなりそうなので",
+      "e": "normal",
+      "k": "OUT-O5:OUT-O5-6"
+    }, {
+      "id": "OUT-O5-7",
+      "t": "band",
+      "x": "画面の中で、白衣の影が、もう一度だけピースをして、消えた",
+      "k": "OUT-O5:OUT-O5-7"
+    }],
+    "outside": true
+  }, {
     "id": "DK-2-X",
     "chapter": "END",
     "title": "扉の外の声",
@@ -148733,6 +148954,21 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "ききは、ノートの扉の欄に『裏口』と書き足した。扉は3つ。木の下の箱は10",
       "k": "C1-JK1:1-JK1-9"
+    }, {
+      "t": "q",
+      "id": "ADK0",
+      "kind": "action",
+      "x": "ききのノートの扉の欄は、3つ。……なのに、台所の床に、取っ手のついた板が、もう1枚——",
+      "replies": {},
+      "label": "行動の選択",
+      "options": [{
+        "to": "C1-JK2",
+        "x": "数えなかったことにして、ホールへ戻る"
+      }, {
+        "to": "DK-1-Y",
+        "x": "4つめの扉を、ききが開けてみる"
+      }],
+      "k": "C1-JK1:ADK0"
     }],
     "jumpOnly": true
   }, {
@@ -151249,6 +151485,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-fig:not([data-placed]) > * { visibility: hidden; }
 .mh-nv-fig img { position: absolute; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); animation: mh-nv-in .35s ease; }
 .mh-nv-fig.face img { border-radius: 50%; }
+.mh-nv-fig.sil img { filter: brightness(0) drop-shadow(0 0 10px rgba(150,220,255,.55)) !important; }
 .mh-nv-fig.dim img, .mh-nv-fig.dim svg { filter: brightness(.55) drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
 @keyframes mh-nv-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .mh-nv-box { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom)); width: min(calc(100% - 20px), 880px); min-height: 132px;
@@ -152519,7 +152756,7 @@ const XmasNovelFigureArt = ({
   const src = broken === 1 && fig.fallback ? fig.fallback : fig.src;
   return React.createElement("div", {
     ref: ref,
-    className: `mh-nv-fig${fig.face ? ' face' : ''}${dim ? ' dim' : ''}${ek}`,
+    className: `mh-nv-fig${fig.face ? ' face' : ''}${c && c.sil ? ' sil' : ''}${dim ? ' dim' : ''}${ek}`,
     key: key,
     "data-xmas-novel-enter": enter && enter.kind ? enter.kind : undefined
   }, React.createElement("img", {
