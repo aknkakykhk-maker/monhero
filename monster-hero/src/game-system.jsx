@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: cdf2ac260b340be1
+// generated-sha256: ae472a07213ee510
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6386,6 +6386,11 @@ const Audio_ = (() => {
   //   いま鳴らしている曲・いまの場面の曲・演奏中の曲は捨てない(bufferInUse)。
   //   上限は、いまの場面+次の場面+少し前の2本ぶんで 4
   const SONG_BUFFER_KEEP = 4;
+  // ★本数だけでなく、持つ大きさの合計にも上限を置く(2026-11-29「サクセスモードで BGM が鳴らなくなってる？」)。
+  //   11/27 からの HOME の曲(Dear Santa)は解くと約74MB、タイトルの曲も約52MB あり、4本でも 200MB を超えた。
+  //   スマホではその状態で次の大きい曲が解けず(メモリ不足)、モンサクのメインや大会の曲が鳴らないままになっていた
+  //   (小さいトレーニングの曲・勝ちのジングルだけ鳴った)。いま使っている曲は捨てない
+  const SONG_BUFFER_MAX_BYTES = 120 * 1048576;
   const songBufferOrder = [];
   // ★場面のBGMを軽く持つ(2026-10-16 社長の決定「案1＋案2」・デバッグ設定の入/切で試す。既定は切)。
   //   きっかけ: 「クイックでオート無限を1時間ほどやっていたら、ホームに戻っていた」(iPhone のメモリ不足の読み込み直し)。
@@ -6771,6 +6776,29 @@ const Audio_ = (() => {
       songBufferOrder.splice(i, 1);
       buffers.delete(old);
     }
+    // 大きさの合計の上限(SONG_BUFFER_MAX_BYTES)。古い順に、使っていない曲から手放す。いちばん新しい曲は残す
+    const keptBytes = () => songBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0);
+    for (let i = 0; i < songBufferOrder.length - 1 && keptBytes() > SONG_BUFFER_MAX_BYTES;) {
+      const old = songBufferOrder[i];
+      if (bufferInUse(old)) { i++; continue; }
+      songBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+  };
+  // 解けなかったとき(スマホのメモリ不足など)に、いま使っていない曲の音をぜんぶ手放す(読み直す前に空きを作る)
+  const releaseIdleSongBuffers = () => {
+    for (let i = 0; i < songBufferOrder.length;) {
+      const old = songBufferOrder[i];
+      if (bufferInUse(old)) { i++; continue; }
+      songBufferOrder.splice(i, 1);
+      buffers.delete(old);
+    }
+    for (let i = 0; i < lightOrder.length;) {
+      const old = lightOrder[i];
+      if (bufferInUse(old)) { i++; continue; }
+      lightOrder.splice(i, 1);
+      buffers.delete(old);
+    }
   };
   // key … 覚えておく鍵。ふつうは素のパス、場面のBGMを軽く持つときは末尾に '#light'(BGM_LIGHT_SUFFIX)
   // data … 取ってきた中身(ArrayBuffer)が手元にあれば渡す(長い曲かどうかを先に見るため、モンヒロビートが先に取る)。無ければ取りに行く
@@ -6875,7 +6903,14 @@ const Audio_ = (() => {
       return Promise.resolve();
     }
     if (longSongBytes.has(track.src)) return startBgmLong(track.id, track, longSongBytes.get(track.src), request);
-    return loadBuffer(bufKey).then((buffer) => { rememberSongBuffer(bufKey); startBgmBuffer(track.id, track, buffer, request); }).catch((e) => {
+    const started = (buffer) => { rememberSongBuffer(bufKey); startBgmBuffer(track.id, track, buffer, request); };
+    const stillWanted = () => request === bgmRequest && currentKey === track.id;
+    return loadBuffer(bufKey).then(started).catch((e) => {
+      if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
+      // 解けなかった・取れなかった(スマホのメモリ不足など。2026-11-29 モンサクの BGM が鳴らない): 使っていない曲を手放して1回だけ読み直す
+      if (stillWanted()) { releaseIdleSongBuffers(); return loadBuffer(bufKey).then(started); }
+      throw e;
+    }).catch((e) => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
       // 1回だけ流す曲が読み込めなかったら、並びの次へ進めてもらう(この呼び出しが今も最新のときだけ。止めた後には呼ばない)
       const o = bgmOnce;
