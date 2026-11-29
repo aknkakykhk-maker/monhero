@@ -111,6 +111,11 @@ const ROUTES = [
   { name: 'もしも 過去編、主人がもう一度裏口を開けに行く', want: 'END-I2', from: 'A12i', start: 'C12-1', picks: { A12i: 'go:IF2-1' }, seen: ['END-G'] },
   { name: 'もしも 柱時計の針を13分戻す', want: 'END-I3', from: 'A2b', picks: { A2b: 'go:IF3-1' }, seen: ['END-G', 'END-I1', 'END-I2'] },
   { name: 'I2 を見ていないと A2b に③は出ない', want: 'END-X4', from: 'A2b', picks: { A2b: 'danger' }, seen: ['END-G', 'END-I1'], noOpt: { A2b: 'IF3-1' }, short: true },
+  // r1126-115 追記32 案 N13 上書きの聖夜(過去編 C12-7 のあと・白紙のしおりと I2 を見た人だけ)。上書きできるのは1か所だけ
+  { name: 'もしも 上書きの聖夜、柱時計を見張る', want: 'END-U1', from: 'AU0', start: 'C12-1', picks: { A12i: 'opt:0', AU0: 'go:UW-1', AU1: 'go:UW-4' }, seen: ['END-G', 'END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8', 'END-O', 'END-O2', 'END-O3', 'END-O4', 'END-G2', 'END-L1', 'END-L2', 'END-I2'] },
+  { name: 'もしも 上書きの聖夜、ふもとの薬屋へ行く', want: 'END-U2', from: 'AU1', start: 'C12-1', picks: { A12i: 'opt:0', AU0: 'go:UW-1', AU1: 'go:UW-6' }, seen: ['END-G', 'END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8', 'END-O', 'END-O2', 'END-O3', 'END-O4', 'END-G2', 'END-L1', 'END-L2', 'END-I2'], short: true },
+  { name: 'もしも 上書きの聖夜、小さなももすけのそばにいる', want: 'END-U3', from: 'AU1', start: 'C12-1', picks: { A12i: 'opt:0', AU0: 'go:UW-1', AU1: 'go:UW-8' }, seen: ['END-G', 'END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8', 'END-O', 'END-O2', 'END-O3', 'END-O4', 'END-G2', 'END-L1', 'END-L2', 'END-I2'], short: true },
+  { name: 'I2 を見ていないと C12-7 に上書きは出ない', want: null, from: 'AU0', start: 'C12-1', picks: { A12i: 'opt:0' }, seen: ['END-G', 'END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8', 'END-O', 'END-O2', 'END-O3', 'END-O4', 'END-G2', 'END-L1', 'END-L2'], noOpt: { AU0: 'UW-1' }, short: true },
   { name: '真グッドの前は C5-2 の最後に選択が出ない', want: 'END-G', from: 'Q7a', picks: { Q7a: 'kyuko' }, short: true, noQ: 'A5i' },
   { name: '寄り道の2つめ(イチーカ・こっそり・ドラの声)を通って真グッドへ', want: 'END-G', from: 'A4y', picks: { A4y: 'opt:1', A6y: 'opt:1', A8y: 'go:C8-Z', Q7a: 'kyuko' }, short: true },
   // r1126-115 追記16 第1章 A1 で、ほかの助手の推理を手伝う道(みゅあ → あつ派・きき → ソラシド派・えるびん → 話す相手で決まる)。C1-6 へ戻って真グッドまで通る
