@@ -11,12 +11,14 @@
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-062   足した選択肢とエンド(r1126-062)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-077   眠りのドラ(r1126-077)のルートを縦と横で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-108   分かれ道とエンド 第1弾(r1126-108)の組を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115de 主役の探偵 えるびん(r1126-115 追記19)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115j  第1章 A1 のほかの助手の道(r1126-115 追記16)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115-15  立ち絵の当て直し(r1126-115 追記15)の組を縦で撮る(前と後を並べる用)
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115-15g 黒羽・白瀬の寄り・ふだん・引き(r1126-115 追記15)を縦で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-117   ふりがな(r1126-117)の組を縦・横・横小で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115wt  ワトソンくんの表情6枚を寄り・ふだん・引きで縦に撮る(絵の位置も出す・r1126-115 追記11①)
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115bm 真エンドのあとの変化(しおりの瞬間・予告・序章の違い)の組を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115xb 本編に足した強制バッド6つ(r1126-115 追記20)の選択・場面・エンドを撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115fx 読む画面の演出(紙・文字の出方・動きの途中)の組を撮る
 'use strict';
 const fs = require('fs');
@@ -254,6 +256,17 @@ const SHOTS_115PD = [
   { name: '63-apd1', row: 'APD1', side: 2, endings: ['END-G'], label: '時刻つきの選択' },
   { name: '64-ribbon', row: 'PD-3-4', side: 2, endings: ['END-G'], label: 'PD-3 崖の上のリボン' },
 ];
+// r1126-115 追記20 本編に足した強制バッド6つ(END-X9〜X14)
+const SHOTS_115XB = [
+  { name: 'xb01-a2c', row: 'A2c', side: 1, label: '第2章 A2c の選択' },
+  { name: 'xb02-x9', row: 'XB-9-2-6', side: 1, label: 'END-X9 母屋の灯りが消える' },
+  { name: 'xb03-x10', row: 'XB-10-1-12', side: 2, label: 'END-X10 窓枠の指の跡' },
+  { name: 'xb04-x11', row: 'XB-11-1-8s', side: 2, label: 'END-X11 鏡の向こうの声(ソラシド派)' },
+  { name: 'xb05-x12', row: 'XB-12-1-11a', side: 1, label: 'END-X12 部屋に閉じこめる(あつ派)' },
+  { name: 'xb06-x13', row: 'XB-13-1-12', side: 1, label: 'END-X13 数を数え続ける' },
+  { name: 'xb07-x14', row: 'XB-14-1-6s', side: 2, label: 'END-X14 黒い箱のカード' },
+  { name: 'xb08-x14-end', row: 'X14-1', side: 2, label: 'END-X14 エンドの札' },
+];
 // r1126-115 視点の編 えるびんの編
 const SHOTS_115PE = [
   { name: '71-ape0', row: 'APE0', side: 1, endings: ['END-G'], label: '真グッドのあと 第6章 C6-4 の新しい選択(✦)' },
@@ -263,7 +276,34 @@ const SHOTS_115PE = [
   { name: '75-camera', row: 'PE-Y-6', side: 1, endings: ['END-G'], label: 'PE-Y 差し出したカメラ(もしも)' },
   { name: '76-out', row: 'OUT-PE-4', side: 2, endings: ['END-G'], label: 'OUT-PE 画面の前で' },
 ];
+// r1126-115 追記19 主役の探偵 えるびん(DE-erubin.md)
+const SHOTS_115DE = [
+  { name: '81-c7e', row: 'DE-7-1-14', side: 1, label: 'あつ派 第7章の版 C7-1e えるびんの引っかかり' },
+  { name: '82-ade1', row: 'ADE1', side: 2, label: 'ソラシド派 C7-1e の最後の選択' },
+  { name: '83-c8e', row: 'DE-8-1-17', side: 2, label: 'ソラシド派 第8章の版 決め台詞「……やっと、ピントが合った」' },
+  { name: '84-ade2', row: 'ADE2', side: 1, label: 'はしごの下の選択' },
+  { name: '85-c9e', row: 'DE-9-2-7', side: 1, label: '終章の版 窓に映る雪' },
+  { name: '86-end', row: 'DE1-18', side: 2, label: 'END-DE1 ピントが合う' },
+  { name: '87-out', row: 'OUT-DE1-2', side: 1, label: 'OUT-DE1 画面の前で' },
+  { name: '88-de2', row: 'DE2-7', side: 1, label: 'END-DE2 空いた椅子' },
+  { name: '89-adx20', row: 'ADX20', side: 2, label: 'M2 第3章 C3-5 の最後 見回りの組' },
+  { name: '90-m4', row: 'DE-6-M4-7', side: 1, label: 'M4 ベッドの横で「俺に、推理させて」' },
+  { name: '91-m5', row: 'DE-7-M5-2', side: 2, label: 'M5 いちばん後ろの席から手が挙がる' },
+  { name: '92-x18', row: 'DE-6-X18-6', side: 1, label: 'END-X18 の場面 鏡の奥の影' },
+];
 // r1126-115 視点の編 ききの編
+// r1126-115 追記19 助手が謎を解く道 ききの道(f_DET=2): 第7章の版・決め台詞・エンド・途中の分かれ道
+const SHOTS_115DK = [
+  { name: '81-c71k', row: 'DK-7-1-11', side: 2, flags: { f_DET: 2 }, label: '第7章 C7-1k 揃いすぎた毛くず' },
+  { name: '82-adk1', row: 'ADK1', side: 2, flags: { f_DET: 2 }, label: '第7章 C7-1k の最後の選択(名指しエンドへの道)' },
+  { name: '83-kime', row: 'DK-8-1-19', side: 2, flags: { f_DET: 2 }, label: '第8章 決め台詞「数は、うそをつかないでつ!」' },
+  { name: '84-kime-atsu', row: 'DK-8-1-19', side: 1, flags: { f_DET: 2 }, label: '決め台詞(あつ派から引き継いだ周)' },
+  { name: '85-dk1', row: 'DK1-17', side: 2, flags: { f_DET: 2 }, label: 'END-DK1 はじめてノートを閉じる' },
+  { name: '86-out', row: 'OUT-DK1-3', side: 2, flags: { f_DET: 2 }, label: 'OUT-DK1 画面の前で' },
+  { name: '87-m1', row: 'DK-2-1-9', side: 1, endings: ['END-G'], label: 'M1 停電の暗闇で、ききの声' },
+  { name: '88-m6', row: 'DK-5-1-1', side: 2, endings: ['END-G'], label: 'M6 ワトソンくんの電池が切れる' },
+  { name: '89-dk3', row: 'DK-8-X-12', side: 2, flags: { f_DET: 2 }, label: '強制バッド END-DK3 の手前' },
+];
 const SHOTS_115PK = [
   { name: '71-apk0', row: 'APK0', side: 1, endings: ['END-G'], label: '真グッドのあと 第5章 C5-1 の最後に出る新しい選択(✦)' },
   { name: '72-note', row: 'PK-3-10', side: 1, endings: ['END-G'], label: 'PK-3 17時41分の音' },
@@ -316,6 +356,23 @@ const SHOTS_115TK = [
   { name: '80-out', row: 'OUT-TK-1', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'OUT-TK 画面の前で' },
   { name: '81-tk3-10', row: 'TK-3-10', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'TK-3 宝の地図の1行目(折り返し・r1126-115 追記7④)' },
   { name: '82-tk3-11', row: 'TK-3-11', side: 1, endings: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'], label: 'TK-3 宝の地図の2行目(折り返し・r1126-115 追記7④)' },
+];
+// r1126-115 追記19・20 助手が謎を解く道 みゅあ(det: 主役の探偵の印 f_DET)
+const SHOTS_115DM = [
+  { name: 'dm01-c71m', row: 'DM-7-1-14', side: 1, det: 1, label: 'C7-1m みゅあが黙って、ないしょを数える(あつ派)' },
+  { name: 'dm02-c71m-s', row: 'DM-7-1-16s', side: 2, det: 1, label: 'C7-1m 主が託す(ソラシド派)' },
+  { name: 'dm03-adm1', row: 'ADM1', side: 1, det: 1, label: 'C7-1m の最後の選択 ADM1' },
+  { name: 'dm04-kime', row: 'DM-8-1-16', side: 1, det: 1, label: 'C8-1m 決め台詞' },
+  { name: 'dm05-c82m', row: 'DM-8-2-5', side: 2, det: 1, label: 'C8-2m 板の向こうのきゅうこ' },
+  { name: 'dm06-c92m', row: 'DM-9-2-10', side: 1, det: 1, label: 'C9-2m マフラーを巻く' },
+  { name: 'dm07-end', row: 'DM1-9', side: 1, det: 1, label: 'END-DM1 マフラーを配る' },
+  { name: 'dm08-out', row: 'OUT-DM1-4', side: 1, det: 1, label: 'OUT-DM1 画面の前で' },
+  { name: 'dm09-m3', row: 'DM-4-1-6', side: 2, det: 1, endings: ['END-G'], label: 'M3 託された糸(ソラシド派)' },
+  { name: 'dm10-m5', row: 'DM-7-5-6', side: 1, det: 1, endings: ['END-G'], label: 'M5 手を挙げたみゅあ' },
+  { name: 'dm11-m2', row: 'DM-3-1-7', side: 2, det: 1, label: 'M2 ランタンの見回り' },
+  { name: 'dm12-dm2', row: 'DM-7-X-5', side: 1, det: 1, label: 'END-DM2 の手前 ドラが引き受ける' },
+  { name: 'dm13-m7', row: 'DM-10-7-10', side: 2, det: 1, label: 'M7 残った灯り(ソラシド派)' },
+  { name: 'dm14-dmn1', row: 'DMN1-9', side: 1, det: 1, label: 'END-DMN1 渡せないマフラー' },
 ];
 // r1126-115 視点の編 みゅあの編
 const SHOTS_115PM = [
@@ -437,7 +494,7 @@ const SHOTS_115BM = [
   { name: 'b07-clock', row: '0-41z[end_G=1]', side: 0, endings: ['END-G'], label: '序章 真エンドのあとだけの一行(振り子の音)' },
   { name: 'b08-hum', row: '1-1-10z[end_G=1]', side: 1, endings: ['END-G'], label: '第1章 真エンドのあとだけ(きゅうこの鼻歌・寄り)' },
 ];
-const LIST_ALL = process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
+const LIST_ALL = process.argv.includes('--r1126-115xb') ? SHOTS_115XB : process.argv.includes('--r1126-115dm') ? SHOTS_115DM : process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115de') ? SHOTS_115DE : process.argv.includes('--r1126-115dk') ? SHOTS_115DK : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
 
 //  --only <語>: 名前にその語を含む物だけ撮る(例: --only kuroba)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
@@ -481,7 +538,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_masu_migrated', true);
         put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
         put('mh_xmas_novel_v1', seed);
-      }, { cur: sh.list || sh.history ? null : { scene: at.scene, idx: at.idx, flags: sh.side ? { f_A1: sh.side } : {}, clues: [], ans: {}, panel: {} },
+      }, { cur: sh.list || sh.history ? null : { scene: at.scene, idx: at.idx, flags: { ...(sh.side ? { f_A1: sh.side } : {}), ...(sh.det ? { f_DET: sh.det } : {}), ...(sh.flags || {}) }, clues: [], ans: {}, panel: {} },
         ...(sh.endings ? { endings: sh.endings, endAt: Object.fromEntries(sh.endings.map((e) => [e, '2026-12-03T12:15:00.000Z'])) } : {}),
         ...(sh.list || LIST_ALL === SHOTS_046 ? { endings: ['END-G'], snaps: { C1: { scene: 'C1-1', idx: 0, flags: {}, clues: [], ans: {}, panel: {} } } } : {}) });
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
