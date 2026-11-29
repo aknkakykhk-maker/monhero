@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 33b6161e5f2ef6a7
+// generated-sha256: 013f29679ce28524
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47471,8 +47471,13 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
               以前は仲間にできる子だけ(28)を分母にしていて、見出しの数と食い違っていた。分子(入手した数)は変えない */}
           <span className="text-[15px] font-mono font-black text-amber-100 tabular-nums">{unlockedCount}<span className="text-slate-400 text-[10px]"> / {entries.length}</span></span>
         </div>
+        {/* 分母の内訳(AT-2611E-123): 見出しは下へ送らないと3つ目(未実装)が見えず、入手済み+未入手が分母に足りないように見えた */}
+        <div data-dex-count-breakdown className="shrink-0 w-full max-w-md mx-auto -mt-1 mb-2 flex flex-wrap justify-end gap-x-2 px-1 text-[10px] font-bold text-slate-400">
+          {DEX_ENTRY_STATUSES.map(st=>{ const n=entries.filter(mon=>dexEntryStatusOf(mon,unlockedMonsterIds)===st.id).length; return n>0?<span key={st.id} className="whitespace-nowrap">{st.label} {n}</span>:null; })}
+        </div>
         {/* 選んだ札まで送ったとき、左はしに札の切れはし(「・」だけ)が残らないよう、札の頭で止める(2026-10-27 見回り) */}
-        <div className="shrink-0 w-full max-w-md mx-auto mb-2 flex gap-1.5 overflow-x-auto snap-x snap-mandatory pb-1" role="group" aria-label="主血統で絞り込む">
+        {/* 右端を薄くして、横に送れば続きがあると分かるようにする(AT-2611E-124: 右端の札が切れて読めず、流せることも分からなかった) */}
+        <div className="shrink-0 w-full max-w-md mx-auto mb-2 flex gap-1.5 overflow-x-auto snap-x snap-mandatory pb-1" role="group" aria-label="主血統で絞り込む" data-dex-lineage-chips style={{WebkitMaskImage:'linear-gradient(to right,#000 82%,transparent)',maskImage:'linear-gradient(to right,#000 82%,transparent)'}}>
           <button type="button" aria-pressed={dexLineageFilter==='all'} onClick={()=>onSelectLineage('all')} className={chipClass(dexLineageFilter==='all')}>全て</button>
           {filters.map(lineage=>(
             <button key={lineage.id} type="button" aria-pressed={dexLineageFilter===lineage.id} onClick={()=>onSelectLineage(lineage.id)} className={chipClass(dexLineageFilter===lineage.id)}>{lineage.name}</button>
