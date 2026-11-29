@@ -123,8 +123,19 @@ const ROUTES = [
   { name: 'M7 後半、ききがノートを開く', want: 'END-DKN1', from: 'A11', picks: { Q7a: 'undecided', A11: 'go:DK-11-1', Q11a: 'kyuko' } },
   { name: 'M7 後半、ききの周で2回目にドラ(偽り)', want: 'END-A', from: 'Q11a', picks: { Q7a: 'undecided', A11: 'go:DK-11-1', Q11a: 'dra' }, short: true },
   { name: 'M6 消えかけた画面で1人廊下へ(強制バッド)', want: 'END-X19', from: 'ADX61', picks: { ADX60: 'go:DK-5-1', ADX61: 'go:DK-5-X' }, only: 'sorashido', seen: ['END-G'], short: true },
-  { name: 'A1 でえるびんを手伝い、あつに話して真グッドへ', want: 'END-G', from: 'A1', picks: { A1: 'go:C1-JE1', A1j: 'opt:0', Q7a: 'kyuko' }, only: 'atsu', short: true, side1: 1 },
-  { name: 'A1 でえるびんを手伝い、ソラシドに話して真グッドへ', want: 'END-G', from: 'A1', picks: { A1: 'go:C1-JE1', A1j: 'opt:1', Q7a: 'kyuko' }, only: 'sorashido', short: true, side1: 2 },
+  // r1126-115 追記19 主役の探偵 えるびん(f_DET=3): 話した方のチームのまま、第7章から版の場面でえるびんが推理を引っ張り、END-DE1 へ(DE-erubin.md)
+  { name: '主役の探偵 えるびん、あつに話して真相へ', want: 'END-DE1', from: 'A1', picks: { A1: 'go:C1-JE1', A1j: 'opt:0', Q7a: 'kyuko' }, only: 'atsu', short: true, side1: 1 },
+  { name: '主役の探偵 えるびん、ソラシドに話して真相へ', want: 'END-DE1', from: 'A1', picks: { A1: 'go:C1-JE1', A1j: 'opt:1', Q7a: 'kyuko' }, only: 'sorashido', short: true, side1: 2 },
+  { name: '主役の探偵 えるびん、第7章でイチーカを指す', want: 'END-DE2', from: 'ADE1', picks: { A1: 'go:C1-JE1', A1j: 'opt:0', ADE1: 'go:DE-7-X' }, only: 'atsu', short: true },
+  { name: '主役の探偵 えるびん、はしごを自分で上る', want: 'END-DE3', from: 'ADE2', picks: { A1: 'go:C1-JE1', A1j: 'opt:1', Q7a: 'kyuko', ADE2: 'go:DE-8-X' }, only: 'sorashido', short: true },
+  // 途中で主役が変わる分かれ道 えるびんの分(M2 見回り・M4 ベッドの横・M5 手が挙がる)と、その失敗
+  { name: 'M2 見回りでえるびんと組み、えるびんが真相へ', want: 'END-DE1', from: 'ADX20', picks: { ADX20: 'go:DE-3-M2', Q7a: 'kyuko' }, short: true },
+  { name: 'M4 えるびんの話を聞き、えるびんが真相へ', want: 'END-DE1', from: 'ADX40', picks: { ADX40: 'go:DE-6-M4', ADE4: 'opt:0', Q7a: 'kyuko' }, seen: ['END-G'], short: true },
+  { name: 'M4 えるびんの代わりに一人で鏡の廊下へ', want: 'END-X18', from: 'ADE4', picks: { ADX40: 'go:DE-6-M4', ADE4: 'go:DE-6-X18' }, seen: ['END-G'], short: true },
+  { name: 'M4 は真グッドの前は出ない', want: 'END-G', from: 'Q7a', picks: { Q7a: 'kyuko' }, short: true, noQ: 'ADX40' },
+  { name: 'M5 えるびんが手を挙げて真相へ(ソラシド派)', want: 'END-DE1', from: 'A7', picks: { A7: 'go:DE-7-M5', Q7a: 'kyuko' }, seen: ['END-G'], only: 'sorashido', short: true },
+  { name: 'M5 えるびんが手を挙げて真相へ(あつ派)', want: 'END-DE1', from: 'A7b', picks: { A7b: 'go:DE-7-M5', Q7a: 'kyuko' }, seen: ['END-G'], only: 'atsu', short: true },
+  { name: 'M5 手を挙げたえるびんがイチーカを指す', want: 'END-DE2', from: 'ADE5', picks: { A7b: 'go:DE-7-M5', ADE5: 'go:DE-7-X' }, seen: ['END-G'], only: 'atsu', short: true },
 ];
 
 const run = (side, route) => {
