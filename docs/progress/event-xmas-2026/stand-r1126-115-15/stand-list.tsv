@@ -1842,6 +1842,62 @@ OUT-TK	END	温	OUT-TK-4	sorashido	troubled	あごに手・PCを見る	ふだん	
 OUT-TK	END	温	OUT-TK-5	kiki	happy	箱を胸に笑う	ふだん	既定	でも、ソ・ラ・シ・ドって、のぼっていく音で、明るくていい名前でつ
 OUT-TK	END	温	OUT-TK-6	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	……本編だと、俺の部屋のオルゴール、誰が巻いてたんだっけね
 OUT-TK	END	温	OUT-TK-7	atsu	normal	胸に手・ほほえみ	ふだん	既定	……うん。本編を知ってると、あの宝の持ち主が誰なのか、ちょっとだけ分かっちゃうよね
+UW-1	END	不	UW-1-3	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……最初は、『このデータは、上書きできません』と出ていました。同じ所に、今は、逆のことが書いてあります
+UW-1	END	不	UW-1-4	kiki	troubled	ほおに手・困る	ふだん	既定	上書きしたら、今までの夜は、どうなるでつか……？
+UW-1	END	不	UW-1-5	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	……押してみなよ。ゲームの中の俺、あの夜のこと、ずっと引きずってたからさ
+UW-2	END	不	UW-2-4	atsu	surprise	手のひらを上げて驚く	ふだん	既定	……ソラシド。ここ、シュプールだよね。でも、オーナー、イチーカさんじゃない
+UW-2	END	不	UW-2-5	sorashido	troubled	あごに手・PCを見る	ふだん	既定	はい。……ワトソンくん、今日の日付を記録してください
+UW-2	END	不	UW-2-6	watson	glitch		ふだん	既定	……12月24日。12年前の、です。それから、わたしの中に、この夜の記録が1つあります。……読んだ覚えのない記録です
+UW-2	END	不	UW-2-9	atsu	troubled	頭に手・困る	ふだん	既定	……カノンさんと、ちっちゃい頃の、あの子だ。じゃあ、今夜って
+UW-2	END	不	UW-2-10	sorashido	normal	ノートPCを打つ	ふだん	既定	はい。カノンさんが、雪の中から戻れなかった夜です。……そして、まだ、何も起きていません
+UW-2	END	不	UW-2-11	mochimaru	normal		ふだん	既定	(盆を持って)お客さん、スープをどうぞっちー。あったまるっちー
+UW-2	END	不	UW-2-12	atsu	normal	胸に手・ほほえみ	ふだん	既定	……ありがとう。もちまる、変わらないね
+UW-2	END	不	UW-2-13	mochimaru	normal		ふだん	既定	？ はじめましてっちー
+UW-3	END	不	UW-3-4	atsu	troubled	頭に手・困る	ふだん	既定	待って、カノンさん。今夜は、出ちゃ……
+UW-3	END	不	UW-3-6	watson	thinking		ふだん	既定	……記録の続きに、決まりが書いてあります。『これから起きることを告げる言葉は、この夜の人には届かない』
+UW-3	END	不	UW-3-7	watson	thinking		ふだん	既定	『上書きできるのは、1か所だけ。2か所目に触れると、そこは、元の夜に戻る。本当の0時が過ぎると、上書きはおわる』
+UW-3	END	不	UW-3-9	sorashido	troubled	あごに手・PCを見る	ふだん	既定	ワトソンくんの記録によると、この夜には、間違いが3つ重なっています。23時すぎ、黒羽さんが柱時計を13分進める。ふもとの薬屋の戸が、なかなか開かない。本当の0時、窓の外の人を、誰も迎えに行かない
+UW-3	END	不	UW-3-10	atsu	troubled	頭に手・困る	ふだん	既定	3つとも、別の場所だ。……どれか1つしか、直せないってこと？
+UW-3	END	不	UW-3-11	sorashido	normal	ノートPCを打つ	ふだん	既定	はい。……選ぶしかありません
+UW-4	END	怖	UW-4-4	kuroba	normal		ふだん	既定	……少し、頭を冷やしてもらうだけだ。吹雪の中で、身の程を知ればいい
+UW-4	END	怖	UW-4-5	atsu	troubled	頭に手・困る	ふだん	既定	(小声で)……今すぐ、止めなきゃ——
+UW-4	END	怖	UW-4-6	sorashido	troubled	あごに手・PCを見る	ふだん	既定	(あつの袖をつかむ)だめです。見つかれば、あの人は、別の手を使います。……戻すのは、あの人が行ってからです
+UW-4	END	怖	UW-4-7	kuroba	normal		ふだん	既定	(台所をのぞいて)白瀬。0時の鐘が鳴ったら、裏口のかんぬきを閉めておけ。吹雪が入る
+UW-4	END	怖	UW-4-9	sorashido	normal	ノートPCを打つ	ふだん	既定	ワトソンくん。本当の時刻を
+UW-4	END	怖	UW-4-10	watson	recording		ふだん	既定	23時9分です。柱時計は、23時22分を指しています
+UW-4	END	怖	UW-4-12	atsu	normal	胸に手・ほほえみ	ふだん	既定	……11、12、13。……戻した
+UW-5	END	切	UW-5-3	kuroba	normal		ふだん	既定	……遅れている？ ……そんなはずは
+UW-5	END	切	UW-5-11	kuroba	normal		ふだん	既定	(柱時計を見上げたまま)……時計が、遅れて……
+UW-5	END	切	UW-5-12	sorashido	normal	ノートPCを打つ	ふだん	既定	(小さく)いいえ。正しい時刻です
+UW-5	END	切	UW-5-15	watson	recording		ふだん	既定	0時を過ぎました。……上書きは、ここまでです
+UW-6	END	怖	UW-6-2	sorashido	troubled	あごに手・PCを見る	ふだん	既定	自分は、ここに残ります。……あつくんが触れていいのは、カノンさんの道だけです。自分は、2か所目に触れないように、何もしないで待っています
+UW-6	END	怖	UW-6-4	atsu	normal	胸に手・ほほえみ	ふだん	既定	灯り、俺が持つよ。……ふもとまで、一緒に行こう
+UW-6	END	怖	UW-6-9	atsu	troubled	頭に手・困る	ふだん	既定	風じゃない！ 人がいるんだ！ ……こっち！ 灯り、見て！
+UW-6	END	怖	UW-6-14	watson	recording		ふだん	既定	22時18分。……記録の夜より、ずっと早いです
+UW-7	END	切	UW-7-6	atsu	normal	胸に手・ほほえみ	寄り	行	先に行って！ 灯り、持ってって！ ……あの子、オルゴール巻いて待ってるんだろ！
+UW-7	END	切	UW-7-8	watson	glitch		ふだん	既定	……23時41分。あつさんは、『先に行って』と言いました。……あつさんは、笑って——
+UW-7	END	切	UW-7-11	sorashido	surprise	手を上げて驚く・PC	ふだん	既定	カノンさん！ ……あつくんは？
+UW-7	END	切	UW-7-15	sorashido	troubled	あごに手・PCを見る	ふだん	既定	閉めないでください！ まだ、外に——
+UW-8	END	怖	UW-8-4	atsu	troubled	頭に手・困る	ふだん	既定	……鐘も、かんぬきも、止めなかった。……本当に、これでいいんだよね
+UW-8	END	怖	UW-8-5	sorashido	troubled	あごに手・PCを見る	ふだん	既定	はい。……ここで待つと決めました。手を出していいのは、1か所だけです
+UW-8	END	怖	UW-8-10	sorashido	normal	ノートPCを打つ	寄り	行	よく見てください。あれは、サンタじゃありません。2階の子の、お母さんです。……寒いって、手を振っています
+UW-8	END	怖	UW-8-13	kuroba	normal		ふだん	既定	(窓から目をそらして)……開けるな。この吹雪だ。何が入ってくるか——
+UW-8	END	怖	UW-8-20	watson	recording		ふだん	既定	0時を過ぎました。……上書きは、ここまでです
+END-U1	END	温	U1-4	sorashido	normal	ノートPCを打つ	ふだん	既定	全員、そろいました。……今年のクリスマス会は、町でやりましょう
+END-U1	END	温	U1-6	dra	normal		ふだん	既定	……今の歌。おで、どこかで聞いた気がする
+END-U1	END	温	U1-7	watson	thinking		ふだん	既定	記録には、ありません。……ありません、が
+OUT-UW1	END	温	OUT-UW1-2	kyuko	troubled	箱を抱えて困る	ふだん	既定	……ゲームの中の俺、助手になってないじゃん。……ほい、ちょっと、さみしいんだけど
+OUT-UW1	END	温	OUT-UW1-3	myua	troubled	胸の前で手・困る	ふだん	既定	きゅうこちゃん、こっちにはちゃんといるよね……？
+OUT-UW1	END	温	OUT-UW1-4	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	いるいる。……でも、お母さんと歌ってたなら、ゲームの中の俺は、それでいいや
+OUT-UW1	END	温	OUT-UW1-5	sorashido	normal	ノートPCを打つ	ふだん	既定	根本を直したら、事件ごと、出会いも消えました。……上書きって、そういうことなんですね
+END-U2	END	切	U2-4	watson	glitch		ふだん	既定	……23時41分。あつさんは、『先に行って』と言いました。あつさんは、笑っていました。……記録、ここまで
+OUT-UW2	END	切	OUT-UW2-2	atsu	troubled	頭に手・困る	ふだん	既定	……ゲームの中の俺、かっこつけすぎでしょ。……笑えないな、これ
+OUT-UW2	END	切	OUT-UW2-3	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	……薬屋の戸を開けたの、ちっちゃい頃の俺だった。ゲームの中の話でも、ちょっとだけ、うれしい
+OUT-UW2	END	切	OUT-UW2-4	sorashido	troubled	あごに手・PCを見る	ふだん	既定	1人を送り届けたら、あつくんと、ワトソンくんが戻れませんでした。……あの扉は、また閉まりました
+OUT-UW2	END	切	OUT-UW2-5	kiki	crying	目をぬぐう	ふだん	既定	でも、ランプを下げるようになったでつ。……今度は、外にいる人のためでつ
+OUT-UW3	END	温	OUT-UW3-3	momosuke	surprise	目を丸く・杖	ふだん	既定	え、題名、消えてる！ ……ていうか、ちっちゃいもも、すぐママ呼んでてえらくないw
+OUT-UW3	END	温	OUT-UW3-4	dra	troubled		ふだん	既定	おで、白い本、ちょっとさびしい。……でも、こっちのほうが、いい
+OUT-UW3	END	温	OUT-UW3-5	sorashido	normal	ノートPCを打つ	ふだん	既定	誰も亡くならない夜。……だから、この事件簿も、始まりませんでした
 WP-1	END	温	WP-1-3	myua	excited	胸の前でこぶし・目を輝かせる	引き	行	ねえ、リボン、4本そろってるぢゃん！ あつくん、これ全部集めたの？ まぢすごいぢゃん！
 WP-1	END	温	WP-1-4	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	紅は名指しの夜、灰は終わってしまった夜、緑はおまけの夜、銀は、その先の夜と迷宮入りの夜……でつね。私、ぜんぶ数えてまちた
 WP-1	END	温	WP-1-5	sorashido	normal	ノートPCを打つ	ふだん	既定	4本とも、本の同じ所に挟まっています。……最後の、まだ何も書かれていない頁です
