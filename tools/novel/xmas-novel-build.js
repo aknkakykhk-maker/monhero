@@ -422,11 +422,14 @@ const parseRow = (cells, where) => {
     let s = tm.s; const fx = [];
     // 〔遺体:黒羽〕… 亡くなっているのが見つかる行。その人の立ち絵を黒い影にして倒し、血だまりを広げる(r1126-065)。
     //   〔遺体:主役〕〔遺体:相手〕は A1 で選んだ方 / 選ばなかった方(画面が f_A1 で決める)。行の頭か末尾に書く
-    let body = '';
+    //   〔遺体:あつ・きゅうこ〕のように「・」「、」で並べると、同じ画面に全員の影を並べる(1人目が手前。2026-11-29 社長「二人で死んでるときはふたりの絵も入れたほうがいい」)
+    let body = ''; const bodyWith = [];
     s = s.replace(/〔遺体\s*[:：]\s*([^〕]+)〕/g, (_, n) => {
-      const k = n.trim();
-      const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : (PAST_BODIES[k] || speakerOf(k).w);
-      if (w) body = w; else note(where, `遺体の印の人が分からない「${k}」`);
+      String(n).split(/[・、,]+/).map((x) => x.trim()).filter(Boolean).forEach((k) => {
+        const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : (PAST_BODIES[k] || speakerOf(k).w);
+        if (!w) { note(where, `遺体の印の人が分からない「${k}」`); return; }
+        if (!body) body = w; else if (w !== body && !bodyWith.includes(w)) bodyWith.push(w);
+      });
       return '';
     }).trim();
     // 〔死:黒羽｜裏口の外の雪原｜雪の上で、うつ伏せのまま〕… 「遺された影」(死の図鑑・r1126-115 追記34)に綴じる行。
@@ -473,6 +476,7 @@ const parseRow = (cells, where) => {
     const uniq = [...new Set(fx.filter((f) => f !== 'band'))];
     if (uniq.length) row.fx = uniq;
     if (body) row.body = body;
+    if (body && bodyWith.length) row.bodyWith = bodyWith;
     if (body && noBlood) row.noBlood = true;
     if (death) row.death = death;
     if (frame) row.f = frame;

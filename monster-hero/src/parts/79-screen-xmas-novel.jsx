@@ -1304,6 +1304,30 @@ const xmasNovelBodyWho = (body, flags) => {
   if (body === 'partner') return lead === 'atsu' ? 'sorashido' : 'atsu';
   return body || '';
 };
+// 同じ画面に並べる遺体(2026-11-29 社長「二人で死んでるときはふたりの絵も入れたほうがいいよ。1画面に1人とか決めなくていい」)。
+//   ① その行の〔遺体:あつ・きゅうこ〕(body と bodyWith)
+//   ② 前後3行の遺体の行の人で、この行の文に名前が出ている人(「あつと、きゅうこが、折り重なって倒れていた」)。
+//      別の夜・別の場所で見つかった人は、名前が文に出ないので並ばない。分かれ道の条件(c)が違う行は数えない
+//   場面で先に出た人が手前。4人まで。遺された影(79-xmas-novel-deaths.jsx)も同じ決め方
+const xmasNovelBodiesOf = (rows, i0, flags) => {
+  const row = Array.isArray(rows) ? rows[i0] : null;
+  if (!row || !row.body) return [];
+  const res = (b) => xmasNovelBodyWho(b, flags);
+  const own = (r) => [r.body, ...(Array.isArray(r.bodyWith) ? r.bodyWith : [])].map(res).filter(Boolean);
+  const list = [];
+  own(row).forEach((w) => { if (!list.includes(w)) list.push(w); });
+  const cs = JSON.stringify(row.c || null);
+  const tx = String(row.x || '');
+  for (let j = Math.max(0, i0 - 3); j <= Math.min(rows.length - 1, i0 + 3); j += 1) {
+    const r = rows[j];
+    if (j === i0 || !r || r.t !== 'band' || !r.body) continue;
+    if (r.c && JSON.stringify(r.c) !== cs) continue;
+    own(r).forEach((w) => { const c = xmasNovelCastOf(w); if (c && c.name && tx.includes(c.name) && !list.includes(w)) list.push(w); });
+  }
+  // 並び順は場面で先に出た人から(続く行で手前と奥が入れ替わって絵が跳ばないように)
+  const first = (w) => { for (let j = Math.max(0, i0 - 3); j <= Math.min(rows.length - 1, i0 + 3); j += 1) { const r = rows[j]; if (r && r.body && (j === i0 || !r.c || JSON.stringify(r.c) === cs) && own(r).includes(w)) return j; } return i0; };
+  return list.map((w, k) => ({ w, k, at: first(w) })).sort((a, b) => a.at - b.at || a.k - b.k).map((x) => x.w).slice(0, 4);
+};
 const xmasNovelBodySrc = (who) => {
   const c = xmasNovelCastOf(who);
   if (!c) return '';
@@ -1375,7 +1399,8 @@ const xmasNovelBodyClamp = ({ X, Y, w, hv, W, H, land, lift }) => {
   return { left: x - w / 2, bottom: H - y };
 };
 // noBlood: 血だまりと床の赤みを出さない(台本の〔血なし〕。凍えて・首を絞められて亡くなった場面・2026-11-28 総点検 5番)
-const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false }) => {
+//  slot … 並べるときの何人目か { i, n }(i=0 が手前)。dim … 画面を暗くする幕(並べるときは、いちばん先に描く奥の人だけ。手前の幕が奥の人を暗くしないように)
+const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true }) => {
   const k = `${scene}:${who}`;
   // 同じ場面で同じ人の影がすぐまた出るとき(間に台詞が1〜2行)は、血が広がり直さないようにする
   const [again] = useState(() => xmasNovelBodyLast.k === k && Math.abs(at - xmasNovelBodyLast.at) <= 4);
@@ -1398,14 +1423,27 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false }) 
   const sit = pose === 'sit';
   const prone = slump || (!sit && bust);
   const r = ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4);
-  const p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind, ar: r });
+  let p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind, ar: r });
+  // 2人以上: 少し小さくして並べる。横たわる人は、2人目から奥(上)へ左右交互に。座る・机に伏せる人は横に並べる。画面の外へは出さない
+  if (slot && slot.n > 1) {
+    const n = slot.n; const i = slot.i;
+    const k2 = (n === 2 ? 0.84 : n === 3 ? 0.72 : 0.62) * (i === 0 ? 1 : 0.92);
+    const w2 = p.w * k2; const h2 = p.h * k2;
+    const cx = p.left + p.w / 2;
+    let dx = 0; let dy = 0;
+    if (sit || slump) dx = (i - (n - 1) / 2) * w2 * 1.05;
+    else if (i > 0) { dx = (i % 2 === 1 ? 1 : -1) * Math.min(vp.W * 0.26, w2 * 0.55); dy = Math.max(h2 * 0.85, 34) * Math.ceil(i / 2); }
+    else { dx = -Math.min(vp.W * 0.05, w2 * 0.1); dy = 10; } // 手前の人も、文の枠にかからないよう少し上げる
+    const left = Math.max(8, Math.min(vp.W - w2 - 8, cx + dx - w2 / 2));
+    p = { ...p, left, bottom: p.bottom + dy, w: w2, h: h2 };
+  }
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round(((p.left + p.w / 2) / vp.W) * 100)}%`;
   const fy = `${Math.round(((vp.H - p.bottom) / vp.H) * 100)}%`;
   const fade = sit ? `linear-gradient(180deg, #000 ${Math.round(p.vis * 70)}%, transparent ${Math.round(p.vis * 100)}%)` : '';
   return (
     <div className={`mh-nv-body${again ? ' again' : ''}${noBlood ? ' noblood' : ''}`} data-xmas-novel-fallen data-xmas-novel-body={who} data-xmas-novel-body-pose={pose} aria-label={c ? `${c.name}の倒れた影` : '倒れた影'} style={{ '--fx': fx, '--fy': fy }}>
-      <div className="mh-nv-body-dim" />
+      {dim && <div className="mh-nv-body-dim" />}
       <div className={`mh-nv-body-lie${sit ? ' sit' : prone ? ' sit prone' : ''}`} style={{ left: p.left, bottom: p.bottom, width: p.w, height: boxH }}>
         <div className="ground" />
         <svg className="pool" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
@@ -2963,6 +3001,15 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const holding = !!(hold && row && hold.id === row.id && !reply);
   const releaseHold = () => { const fn = holdFireRef.current; holdFireRef.current = null; setHold(null); if (fn) fn(); };
 
+  // 遺体・倒れた影の行の鍵。並ぶ人ぜんぶで作る(「あつと、きゅうこが」の次の「2人とも」で暗転し直さない)
+  const bodyKeyOf = (r, s0) => {
+    if (!r || r.t !== 'band') return '';
+    if (!r.body) return Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '';
+    const sc0 = s0 && s0.cur ? xmasNovelSceneById(S, s0.cur.scene) : null;
+    const rows0 = sc0 && Array.isArray(sc0.rows) ? sc0.rows : [];
+    const ws = xmasNovelBodiesOf(rows0, rows0.indexOf(r), s0 && s0.cur && s0.cur.flags);
+    return ws.length ? [...ws].sort().join('+') : r.body;
+  };
   // 行に着いたとき: 読んだ印・演出・手がかり・ログ
   const arriveRow = (r, base, opts = {}) => {
     if (!r) return base;
@@ -2974,7 +3021,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const later = [];
     const soon = (fn) => { if (holdMs) later.push(fn); else fn(); };
     // 遺体・倒れた影が初めて出る行(暗転して明ける行)は、一音を明ける瞬間へ回す(死の瞬間の間・下の xmasNovelDeathCue)
-    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!(r.body || (Array.isArray(r.fx) && r.fx.includes('fallen'))) && (r.body || `fallen-${r.id}`) !== lastBodyRef.current;
+    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!bodyKeyOf(r, s) && bodyKeyOf(r, s) !== lastBodyRef.current;
     xmasNovelSeStop();
     soon(() => {
       if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
@@ -3006,7 +3053,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     }
     // 遺体・倒れた影が初めて出る行: 文のあいだは暗転、出きってから明けて出す(同じ人が続く行はそのまま)
     {
-      const bodyKey = r.t === 'band' ? (r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '')) : '';
+      const bodyKey = bodyKeyOf(r, s);
       if (bodyKey && bodyKey !== lastBodyRef.current) { setReveal({ id: r.id, stage: skip ? 'show' : 'dark', fast: !unreadRef.current, n: Date.now() }); if (!skip && !opts.quiet) xmasNovelDeathCue('dark', r); }
       else setReveal(null);
       if (bodyKey) lastBodyRef.current = bodyKey; // 台詞をはさんで同じ人の影に戻るときは、暗転させない(場面が替わったら忘れる)
@@ -3381,7 +3428,15 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         {!darkNow && (isLine || (isBand && xmasNovelIsSilhouette(row))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
         {sw && <div key={`sw-${sw.n}`} className={`mh-nv-sw ${sw.kind}${sw.fast ? ' fast' : ''}`} data-xmas-novel-switch={sw.kind} />}
         {sw && sw.place && <div key={`place-${sw.n}`} className={`mh-nv-place mh-nv-serif${sw.kind === 'past' ? ' past' : ''}${sw.fast ? ' fast' : ''}`} data-xmas-novel-place>{sw.place}</div>}
-        {isBand && row.body && !revealDark && <XmasNovelBody key={`body-${row.body}`} bg={bg} who={xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} />}
+        {isBand && row.body && !revealDark && (() => {
+          const rows = scene && Array.isArray(scene.rows) ? scene.rows : [];
+          const ws = xmasNovelBodiesOf(rows, rows.indexOf(row), st && st.cur && st.cur.flags);
+          const list = ws.length ? ws : [xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)];
+          // 奥の人から描いて、手前(1人目)を上に重ねる
+          return list.map((w, i) => ({ w, i })).reverse().map(({ w, i }) => (
+            <XmasNovelBody key={`body-${w}`} bg={bg} who={w} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} slot={{ i, n: list.length }} dim={i === list.length - 1} />
+          ));
+        })()}
         {isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && <XmasNovelFallen />}
         {reveal && reveal.id === rowKey && <div key={`veil-${reveal.n}`} className={`mh-nv-veil ${reveal.stage}${reveal.fast ? ' fast' : ''}`} data-xmas-novel-veil={reveal.stage} />}
         {fx && <div key={fx.n} className={`mh-nv-fx ${fx.kind}`} />}
