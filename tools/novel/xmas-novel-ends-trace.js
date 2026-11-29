@@ -266,18 +266,9 @@ const ng = [];
 // 死の印の突き合わせ(r1129 社長「ワトソンルートで最後の登場人物全員がばつにならない」):
 //   道の上で〔遺体:◯◯〕〔死:◯◯〕の印が付いた人(=文で亡くなる人)は、エンドのときの登場人物の窓(パネル)で「亡くなった」になっているはず。
 //   パネルの12人だけを見る(ワトソンくん・博士・12年前の人などは窓にいない)。パネルだけ暗い人(きゅうこの見せかけ・本編の前の章で亡くなった人)は見ない。
-//   下の KNOWN は、この検査を足した時(2026-11-29)にすでにずれていた「エンド:人」。結末の場面に「並び」の行が無い強制バッドなどで、直すかは窓口が決める。
-//   ここに無いずれが出たら NG(新しく書いた道で、並びの行に名前を書き忘れた等)。直したら KNOWN からも消す
-const DEATH_PANEL_KNOWN = new Set([
-  "END-DE3:erubin", "END-DK3:kiki", "END-J1:kyuko", "END-J2:erubin", "END-J2:kuroba", "END-J2:kyuko",
-  "END-J2:momosuke", "END-J2:shirase", "END-J3:kyuko", "END-J4:atsu", "END-J4:kyuko", "END-J4:sorashido",
-  "END-X10:atsu", "END-X10:sorashido", "END-X11:atsu", "END-X11:shirase", "END-X11:sorashido", "END-X12:atsu",
-  "END-X12:sorashido", "END-X13:atsu", "END-X13:sorashido", "END-X14:atsu", "END-X14:sorashido", "END-X15:kiki",
-  "END-X17:myua", "END-X18:myua", "END-X19:kiki", "END-X1:atsu", "END-X1:sorashido", "END-X2:atsu",
-  "END-X2:shirase", "END-X2:sorashido", "END-X3:atsu", "END-X3:sorashido", "END-X4:atsu", "END-X4:sorashido",
-  "END-X5:atsu", "END-X5:sorashido", "END-X6:atsu", "END-X6:sorashido", "END-X7:atsu", "END-X7:sorashido",
-  "END-X8:atsu", "END-X8:sorashido", "END-X9:atsu", "END-X9:sorashido"
-]);
+//   ずれたら NG(並びの行に名前を書き忘れた等)。強制バッドなど結末の場面で亡くなる人は、締めの1行の直前に並びの行(番号 ◯-1-98、主役は -98a / -98s)を置く。
+//   KNOWN は、どうしても直せない「エンド:人」を一時的に置く所(2026-11-29 に46件を直して空にした)。置いたら必ず窓口へ知らせる
+const DEATH_PANEL_KNOWN = new Set([]);
 const PANEL_CAST = /^(atsu|myua|kiki|momosuke|dra|kyuko|sorashido|erubin|ichika|mochimaru|kuroba|shirase)$/;
 let deathKnownLeft = 0;
 // 文の中で、亡くなった人が分かるか: 〔遺体〕〔死〕の行か、その場面の前後3行に、その人の名前(呼び名も)があるか。結末の場面の締めの1行(〔死〕だけ・遺体なし)は見ない
@@ -340,5 +331,5 @@ S.scenes.filter((sc) => sc.ending).forEach((sc) => {
 });
 summary.forEach((s) => console.log(s));
 if (ng.length) { console.log(`NG ${ng.length} 件`); ng.slice(0, 20).forEach((s) => console.log(`  - ${s}`)); process.exit(1); }
-console.log(`死の印と登場人物の窓: 突き合わせた(既知のずれ ${DEATH_PANEL_KNOWN.size} 件の組・窓口が直すか決める)`);
+console.log(`OK: 死の印と登場人物の窓が合っている(既知のずれ ${DEATH_PANEL_KNOWN.size} 件)`);
 console.log('OK: 足したエンドは両方の派で全部通しで読める');
