@@ -21,6 +21,8 @@ const trimM = seSrc.match(/const XMAS_NOVEL_SE_TRIM_DB = Object\.freeze\(\{([\s\
 const TRIM = {}; if (trimM) { const re = /'([LF]\.[\w-]+)':\s*(-?[\d.]+)/g; let m; while ((m = re.exec(trimM[1]))) TRIM[m[1]] = Number(m[2]); }
 check('素材ごとの上げ下げの表(XMAS_NOVEL_SE_TRIM_DB)が読める', !!trimM && Object.keys(TRIM).length > 0);
 const CLOCK_IDS = ((seSrc.match(/XMAS_NOVEL_LIB_CLOCK_IDS = Object\.freeze\(\[([^\]]*)\]\)/) || [])[1] || '').match(/'(\w+)'/g)?.map((x) => x.slice(1, -1)) || [];
+// 振り子の録音(XMAS_NOVEL_CLOCK_FILES)は時計の口から鳴る(r1130 ミハリの点検: 名札が「効果音」になっていた)
+const CLOCK_FILES = [...((seSrc.match(/const XMAS_NOVEL_CLOCK_FILES = [^\n]*/) || [''])[0]).matchAll(/'(F\.[a-z0-9-]+)'/g)].map((m) => m[1]);
 const db = (g) => (g > 0 ? 20 * Math.log10(g) : -120);
 const momOf = (d) => { const W = 17640; let mom = 0; for (let s = 0; ; s += 4410) { let e = 0; const n = Math.min(W, d.length - s); for (let i = s; i < s + n; i += 1) e += d[i] * d[i]; mom = Math.max(mom, Math.sqrt(e / W)); if (s + W >= d.length) break; } return mom; };
 const inSe = (v) => v >= SE_LO && v <= SE_HI;
@@ -45,14 +47,18 @@ const launch = () => chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') 
           if (opts.sec === 0) opts.sec = 4;
           const ctx = new OfflineAudioContext(1, 44100 * 8, 44100);
           try { const h = window.MH_SE_SYNTH.play(id, ctx, ctx.destination, opts); setTimeout(() => { try { if (h && h.stop) h.stop(); } catch (e) {} }, 10); } catch (e) { out.push({ id, err: String(e) }); continue; }
-          const buf = await ctx.startRendering(); out.push({ id, d: Array.from(buf.getChannelData(0)) });
+          // 大きさはページの中で測って数だけ返す(音の中身を丸ごと渡すと、音が増えてページが落ちた・r1130)
+          const d = (await ctx.startRendering()).getChannelData(0); const W = 17640; let mom = 0, pk = 0;
+          for (let i = 0; i < d.length; i += 1) pk = Math.max(pk, Math.abs(d[i]));
+          for (let s = 0; ; s += 4410) { let e = 0; const n = Math.min(W, d.length - s); for (let i = s; i < s + n; i += 1) e += d[i] * d[i]; mom = Math.max(mom, Math.sqrt(e / W)); if (s + W >= d.length) break; }
+          out.push({ id, mom, pk });
         }
         return out;
       });
-      r.forEach(({ id, d, err }) => {
+      r.forEach(({ id, mom, pk, err }) => {
         if (err) { check(`① L.${id} を鳴らせる`, false, err); return; }
-        const t = TRIM[`L.${id}`] || 0; let pk = 0; d.forEach((v) => { pk = Math.max(pk, Math.abs(v)); });
-        const v = db(momOf(d)) + t; const peak = db(pk) + t;
+        const t = TRIM[`L.${id}`] || 0;
+        const v = db(mom) + t; const peak = db(pk) + t;
         rows.push({ kind: '素材庫の合成', id: `L.${id}`, knob: CLOCK_IDS.includes(id) ? '時計' : '効果音', v, trim: t });
         check(`① L.${id} の大きさが幅の中(${SE_LO}〜${SE_HI}dB)`, inSe(v), v.toFixed(1));
         check(`① L.${id} が割れない(山 0dB 未満)`, peak < 0, peak.toFixed(1));
@@ -68,7 +74,7 @@ const launch = () => chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') 
       const buf = execFileSync('ffmpeg', ['-v', 'quiet', '-i', path.join(dir, f), '-ac', '1', '-ar', '44100', '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
       const d = new Float32Array(buf.buffer, buf.byteOffset, Math.floor(buf.length / 4));
       const t = TRIM[id] || 0; const v = db(momOf(d)) + t;
-      rows.push({ kind: '音のファイル', id, knob: '効果音', v, trim: t });
+      rows.push({ kind: '音のファイル', id, knob: CLOCK_FILES.includes(id) ? '時計' : '効果音', v, trim: t });
       check(`② ${id} の大きさが幅の中(${SE_LO}〜${SE_HI}dB)`, inSe(v), v.toFixed(1));
     });
   }

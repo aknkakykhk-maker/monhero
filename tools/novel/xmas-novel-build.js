@@ -44,9 +44,6 @@ const BGM_MARKS = {
 };
 // 帯の頭の印 → 演出
 const FX_TAGS = { 赤いにじみ: 'bleed', 倒れた影: 'fallen', 赤く光る: 'red', 幕が下りる: 'curtainDown', 幕がおりる: 'curtainDown', 幕が上がる: 'curtainUp', 幕があがる: 'curtainUp', 暗転: 'dark', 白転: 'white', 明転: 'light', ゆれ: 'shake', 揺れ: 'shake', 赤: 'red', 赤い一瞬: 'red', 題字: 'title', 章: 'chapter', 効果音: 'se', 悲鳴: 'se', 帯: 'band', 雪: 'snow', 手紙: 'letter' };
-// 死ぬ人の視点の演出(r1130・docs/progress/event-xmas-2026/death-scenes/PLAN.md 4)。呼び方は仮: 開発部の部品の一覧が main に入ったら名前と種類を合わせる。
-//   部品が無い間も壊れないよう、今ある演出(ゆれ・赤い一瞬・暗転)を一緒に付ける。pov- の種類は画面がまだ知らないので無視される
-const POV_FX = { 衝撃: ['shake', 'red', 'pov-impact'], 視界狭まる: ['pov-narrow'], 鼓動: ['pov-pulse'], 遠のく: ['pov-fade'], 最後の思い: ['pov-last'] };
 // 音の印(〔音:鐘〕など・r1126-066)→ 画面の xmasNovelSe の種類
 const SOUND_MARKS = { 鐘: 'bell', 時計: 'tick', 柱時計: 'tick', 手紙: 'letter' };
 // 素材庫の音(r1126-115 追記7③・docs/progress/SE_LIBRARY.md)。L. = その場で合成(79-xmas-novel-se.jsx の MH_SE_SYNTH)/ F. = ファイル(monster-hero/audio/se-xmas-<名前>.mp3)
@@ -65,6 +62,9 @@ Object.assign(SOUND_MARKS, {
   // 襲われる・死に近づく場面の音(2026-11-29)。鼓動は今ある心臓の音。Q. = 予約の名前: 合成の部品(MH_SE_SYNTH)にその名前ができたら鳴り、まだ無ければ黙って進む
   //   音の中身は効果音の担当が作る(docs/progress/event-xmas-2026/assault-fx/README.md の表)
   鼓動: 'L.heartbeat', 襲撃: 'Q.assault', もみ合い: 'Q.struggle', 耳鳴り: 'Q.ringing', 遠のく: 'Q.fadeAway', 意識が遠のく: 'Q.fadeAway', 最後の息: 'Q.lastBreath',
+  //   r1130: 音の中身ができた(素材庫 se-synth.js)。〔音:鼓動〕〔音:倒れる〕は画面が行の様子で替える(遠のく行は弱まる心臓・雪や階段の文は倒れ方)。
+  //   はっきり選びたいときは下の名前で
+  オルゴール: 'L.musicBox', 鼓動が速まる: 'Q.heartbeatRace', 鼓動が弱まる: 'Q.heartbeatFade', 床に倒れる: 'Q.fallFloor', 雪に倒れる: 'Q.fallSnow', 階段を落ちる: 'Q.fallStairs',
   // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
   カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
 });
@@ -134,6 +134,8 @@ Object.assign(ENDING_KIND, { J: 'ifroute' });
 Object.assign(ENDING_KIND_ID, { 'END-J3': 'pov', 'END-J4': 'forced' });
 // ワトソンくんが犯人の道「記録係の聖夜」(r1126-115 追記33): END-Z1・Z2(どちらも全滅)。台本は arcs/Z-watson.md
 Object.assign(ENDING_KIND, { Z: 'ifroute' });
+// 最期の頁(r1130): 本編で見つかるだけだった死を、本人の目で読む視点の編 END-V1〜V3。台本は arcs/V-saigo.md
+Object.assign(ENDING_KIND, { V: 'pov' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
@@ -422,11 +424,14 @@ const parseRow = (cells, where) => {
     let s = tm.s; const fx = [];
     // 〔遺体:黒羽〕… 亡くなっているのが見つかる行。その人の立ち絵を黒い影にして倒し、血だまりを広げる(r1126-065)。
     //   〔遺体:主役〕〔遺体:相手〕は A1 で選んだ方 / 選ばなかった方(画面が f_A1 で決める)。行の頭か末尾に書く
-    let body = '';
+    //   〔遺体:あつ・きゅうこ〕のように「・」「、」で並べると、同じ画面に全員の影を並べる(1人目が手前。2026-11-29 社長「二人で死んでるときはふたりの絵も入れたほうがいい」)
+    let body = ''; const bodyWith = [];
     s = s.replace(/〔遺体\s*[:：]\s*([^〕]+)〕/g, (_, n) => {
-      const k = n.trim();
-      const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : (PAST_BODIES[k] || speakerOf(k).w);
-      if (w) body = w; else note(where, `遺体の印の人が分からない「${k}」`);
+      String(n).split(/[・、,]+/).map((x) => x.trim()).filter(Boolean).forEach((k) => {
+        const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : (PAST_BODIES[k] || speakerOf(k).w);
+        if (!w) { note(where, `遺体の印の人が分からない「${k}」`); return; }
+        if (!body) body = w; else if (w !== body && !bodyWith.includes(w)) bodyWith.push(w);
+      });
       return '';
     }).trim();
     // 〔死:黒羽｜裏口の外の雪原｜雪の上で、うつ伏せのまま〕… 「遺された影」(死の図鑑・r1126-115 追記34)に綴じる行。
@@ -460,7 +465,7 @@ const parseRow = (cells, where) => {
     }
     // (演出:赤いにじみ)(演出:赤く光る)(演出:倒れた影)… 死ぬ場面の演出(社長 2026-11-26「文章ははっきり、絵は演出で」)。文のどこにあってもよい
     s = s.replace(/[(（]演出\s*[:：]\s*([^)）]+)[)）]/g, (_, w) => {
-      w.split(/[・、,\s]+/).forEach((x) => { const pv = POV_FX[x]; if (pv) { fx.push(...pv); return; } const k = /にじみ|血/.test(x) ? 'bleed' : /倒れた影|倒れ/.test(x) ? 'fallen' : /赤/.test(x) ? 'red' : /暗転/.test(x) ? 'dark' : /白/.test(x) ? 'white' : /ゆれ|揺れ/.test(x) ? 'shake' : ''; if (k) fx.push(k); else if (x) note(where, `知らない演出「${x}」`); });
+      w.split(/[・、,\s]+/).forEach((x) => { const k = /にじみ|血/.test(x) ? 'bleed' : /倒れた影|倒れ/.test(x) ? 'fallen' : /赤/.test(x) ? 'red' : /暗転/.test(x) ? 'dark' : /白/.test(x) ? 'white' : /ゆれ|揺れ/.test(x) ? 'shake' : ''; if (k) fx.push(k); else if (x) note(where, `知らない演出「${x}」`); });
       return '';
     }).trim();
     // 文の中の(…幕が下りる)(…幕が上がる)も演出(「(効果音)パチパチ……(幕が下りる)」「カーン(開演の鐘。幕が上がる)」)
@@ -473,6 +478,7 @@ const parseRow = (cells, where) => {
     const uniq = [...new Set(fx.filter((f) => f !== 'band'))];
     if (uniq.length) row.fx = uniq;
     if (body) row.body = body;
+    if (body && bodyWith.length) row.bodyWith = bodyWith;
     if (body && noBlood) row.noBlood = true;
     if (death) row.death = death;
     if (frame) row.f = frame;
