@@ -1806,7 +1806,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   rustle: { gap: 0, hold: 500, play: [['L.pageTurn', 0, 0, { vol: 1 }]] }, // r1129: 前は短い雑音(nvRustle)
   dread: { gap: 0, hold: 1500, play: ['nvDread'] },
   lightsOut: { gap: 0, hold: 1500, play: ['L.thudHeavy', ['nvDread', undefined, 120]] },
-  musicbox: { gap: 0, hold: 1800, play: ['nvMusicBox'] },
+  musicbox: { gap: 0, hold: 1800, play: ['L.musicBox'] }, // r1130: 前は fgSe.nvMusicBox(-26.9dB で吹雪の環境音に埋もれた・ミハリの点検 #8426)。節は同じ
   clap: { gap: 0, hold: 1200, play: ['nvRustle', ['nvRustle', undefined, 650]] },
   fire: { gap: 0, hold: 1500, play: ['nvFire'] },
   wind: { gap: 0, hold: 2500, play: ['nvWind'] },

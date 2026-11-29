@@ -10,7 +10,7 @@
 | つまみ | 音の数 | 通る口 |
 | --- | ---: | --- |
 | 曲 | 1 | 曲の口(bgmGain)× 曲の倍率 |
-| 効果音 | 67 | 効果音の口(seBus・響きの reverb もここへ)× 効果音の倍率 |
+| 効果音 | 69 | 効果音の口(seBus・響きの reverb もここへ)× 効果音の倍率 |
 | 環境音 | 12 | 環境音の口(nvAmbBus)× 環境音の倍率 |
 | 時計 | 7 | 時計の口(nvClockBus)× 時計の倍率 |
 
@@ -73,6 +73,7 @@
 | 素材庫の合成(L.) | `fallFloor` | 木の床に倒れる「ドサッ……ゴトッ」 |
 | 素材庫の合成(L.) | `fallSnow` | 雪に倒れる「ザフッ」 |
 | 素材庫の合成(L.) | `fallStairs` | 階段を落ちる「ドッ、ゴッ、ドドッ……ドサッ」 |
+| 素材庫の合成(L.) | `musicBox` | オルゴールの子守歌「ポロン……」 |
 | 音のファイル(F.) | `se-xmas-bell-toll-omen-x3` |  |
 | 音のファイル(F.) | `se-xmas-bell-toll-omen` |  |
 | 音のファイル(F.) | `se-xmas-clock-strike` |  |
@@ -92,6 +93,7 @@
 | 音のファイル(F.) | `se-xmas-memory-in` |  |
 | 音のファイル(F.) | `se-xmas-novel-laugh` |  |
 | 音のファイル(F.) | `se-xmas-scream-distant` |  |
+| 音のファイル(F.) | `se-xmas-swell-reverse` |  |
 | 音のファイル(F.) | `se-xmas-wail-ghost` |  |
 | 音のファイル | `se-xmas-novel-laugh.mp3` | 笑い声 |
 
