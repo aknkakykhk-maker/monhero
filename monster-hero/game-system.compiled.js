@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fa68b9ddac602aef
+// source-sha256: d23898d9fb0e7f34
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -222259,18 +222259,17 @@ function MsxSay({
     className: "bub"
   }, text));
 }
-const MSX_DBG_OVM_KEY = 'mh_monsuc_dbg_overmul_v1';
-const MSX_DBG_OVM = 0.5;
-const msxDbgOvmRead = () => {
+const MSX_DBG_FIT_KEY = 'mh_monsuc_dbg_fit_v1';
+const msxDbgFitRead = () => {
   try {
-    return localStorage.getItem(MSX_DBG_OVM_KEY) === '1';
+    return localStorage.getItem(MSX_DBG_FIT_KEY) === '1';
   } catch (_) {
     return false;
   }
 };
-const msxDbgOvmWrite = on => {
+const msxDbgFitWrite = on => {
   try {
-    if (on) localStorage.setItem(MSX_DBG_OVM_KEY, '1');else localStorage.removeItem(MSX_DBG_OVM_KEY);
+    if (on) localStorage.setItem(MSX_DBG_FIT_KEY, '1');else localStorage.removeItem(MSX_DBG_FIT_KEY);
   } catch (_) {}
 };
 function MonheroSuccessScreen({
@@ -222424,6 +222423,7 @@ function MonheroSuccessScreen({
     } catch (_) {
       rivals = [];
     }
+    const fitOn = !!debug && msxDbgFitRead();
     const s = SUC.newRun({
       id,
       rivals,
@@ -222446,8 +222446,8 @@ function MonheroSuccessScreen({
         startSt: fromMon.st
       } : {}),
       wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [],
-      ...(debug && msxDbgOvmRead() ? {
-        overMul: MSX_DBG_OVM
+      ...(fitOn ? {
+        assistFit: true
       } : {})
     });
     const r = {
@@ -222915,19 +222915,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgOvmToggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null))));
 }
-function MsxDbgOvmToggle() {
-  const [on, setOn] = useState(msxDbgOvmRead);
+function MsxDbgFitToggle() {
+  const [on, setOn] = useState(msxDbgFitRead);
   return React.createElement("button", {
     type: "button",
     className: "msx-btn sub",
-    "data-msx-dbg-overmul": on ? 'on' : 'off',
+    "data-msx-dbg-fit": on ? 'on' : 'off',
     onClick: () => {
-      msxDbgOvmWrite(!on);
+      msxDbgFitWrite(!on);
       setOn(!on);
     }
-  }, on ? '✅' : '⬜', " 999超えの効き ×", MSX_DBG_OVM, "(β3の試し・次の育成から・ランキングへ送らない)");
+  }, on ? '✅' : '⬜', " アシモンの効き方: 相性(厳しめ)(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxPlay({
   run,
@@ -238838,7 +238838,7 @@ const monsucRankRowOf = ({
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
-  if (run.ovm !== undefined) return null;
+  if (run.afit !== undefined) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => {

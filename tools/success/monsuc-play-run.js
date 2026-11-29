@@ -1,6 +1,6 @@
-// モンサクを芯だけで1回(46ターン)育てる小道具。999 を超えた分の効き(r1126-109 追記3)の検査と試算で同じ手を使うために分けた。
+// モンサクを芯だけで1回(46ターン)育てる小道具。アシモンの効き方(r1126-109 追記7)の検査と試算で同じ手を使うために分けた。
 //   const { playRun } = require('./monsuc-over-mul-play');
-//   const { s, ev } = playRun(SUC, { id, species, team, overMul, style, focus, react, pick, seed, fight });
+//   const { s, ev } = playRun(SUC, { id, species, team, assistFit, style, focus, react, pick, seed, fight });
 // 行動の選び方は monsuc-balance-sim.js の runLap と同じ(重みでくじ・体力3割未満は休む・修行は覚えられる技のいちばん高いランク・大会は出られる最初の札)。
 // fight(s) … 試合1つの勝ち負けを返す関数(試算は本番の msxR3Fight・検査は決まった乱数)。省くと決まった乱数で勝ち負けを決める。
 'use strict';
@@ -12,7 +12,7 @@ const wpickOf = (rnd) => (w) => { const ks = Object.keys(w).filter(k => w[k] > 0
 const playRun = (SUC, o) => {
   const cfg = { style: { tr: 6, rest: 2, play: 0, shu: 2, cup: 2 }, focus: [0, 1, 2, 3, 4, 5], react: 'praise', pick: 'first', seed: 1, ...o };
   const rnd = rngOf(cfg.seed); const wpick = wpickOf(rnd);
-  let s = SUC.newRun({ id: cfg.id, species: cfg.species, aid: cfg.aid || 'mua', team: cfg.team || [], aidBondLv: 1, ...(cfg.overMul !== undefined ? { overMul: cfg.overMul } : {}) });
+  let s = SUC.newRun({ id: cfg.id, species: cfg.species, aid: cfg.aid || 'mua', team: cfg.team || [], aidBondLv: 1, ...(cfg.assistFit !== undefined ? { assistFit: cfg.assistFit } : {}) });
   const start = JSON.parse(JSON.stringify(s));
   let lastUse = null; const out = { wins: 0, losses: 0 };
   const fight = () => {

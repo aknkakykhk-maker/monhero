@@ -15,7 +15,7 @@ const os = require('os');
 const path = require('path');
 const { ROOT, CORE, loadDeps, depsFor } = require('./load');
 const battleLoad = require('../masmon-battle/load.js');
-const { playRun, K } = require('./monsuc-over-mul-play');
+const { playRun, K } = require('./monsuc-play-run');
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : d; };
@@ -27,9 +27,9 @@ const JSON_OUT = opt('--json', '');
 // ---- 芯の写し: 3か所を globalThis.__MSX_E へ通す ----
 const rep = (s, a, b) => { if (s.split(a).length !== 2) throw new Error(`芯に元の文字が1つだけ無い: ${a.slice(0, 70)}`); return s.replace(a, b); };
 let src = fs.readFileSync(CORE, 'utf8');
-src = rep(src, 'r2(overEff(stats[k], ovm) / 40 * POS_COEF[i]', "r2(globalThis.__MSX_E('bonus', stats[k], k, o) / 40 * POS_COEF[i]");
-src = rep(src, 'v: Math.floor(overEff(stats[top[0]], ovm) / START_STAT_DIV) }', "v: Math.floor(globalThis.__MSX_E('start', stats[top[0]], top[0], o) / START_STAT_DIV) }");
-src = rep(src, 'Math.floor(overEff(num(m.stats[k]), ovm) * rate + 1e-9)', "Math.floor(globalThis.__MSX_E('cap', num(m.stats[k]), k, m.__src) * rate + 1e-9)");
+src = rep(src, 'r2(fitEff(stats[k], k, fit) / 40 * POS_COEF[i]', "r2(globalThis.__MSX_E('bonus', stats[k], k, o) / 40 * POS_COEF[i]");
+src = rep(src, 'v: Math.floor(fitEff(stats[top[0]], top[0], fit) / START_STAT_DIV) }', "v: Math.floor(globalThis.__MSX_E('start', stats[top[0]], top[0], o) / START_STAT_DIV) }");
+src = rep(src, 'Math.floor(fitEff(num(m.stats[k]), k, fit) * rate + 1e-9)', "Math.floor(globalThis.__MSX_E('cap', num(m.stats[k]), k, m.__src) * rate + 1e-9)");
 src = rep(src, "      return {\n        ...(so ? { none:", "      return {\n        __src: { __uses: o.__uses, __gen: o.__gen },\n        ...(so ? { none:");
 const TMP = fs.mkdtempSync(path.join(process.env.SCRATCH || os.tmpdir(), 'monsuc-design-'));
 const f = path.join(TMP, 'core.js'); fs.writeFileSync(f, src);
@@ -52,6 +52,9 @@ const VARIANTS = {
   aptm: { name: '相性: 育てる子の得意な能力だけ999超えが効く(ほかは ×0.2)', E: (ch, v, k) => under(v) + over(v) * (CTX.apt.includes(k) ? 1 : 0.2) },
   aptm0: { name: '相性(厳しめ): 得意が合わない能力の999超えは効かない', E: (ch, v, k) => under(v) + (CTX.apt.includes(k) ? over(v) : 0) },
   comboSoft: { name: '相性 + ゆるく薄れる(×0.85^使った回数)', E: (ch, v, k, o) => under(v) + over(v) * (CTX.apt.includes(k) ? 1 : 0.2) * Math.pow(0.85, (o && o.__uses) || 0) },
+  fit90: { name: '相性(厳しめ)+ 薄れ ×0.90', E: (ch, v, k, o) => under(v) + (CTX.apt.includes(k) ? over(v) : 0) * Math.pow(0.90, (o && o.__uses) || 0) },
+  fit93: { name: '相性(厳しめ)+ 薄れ ×0.93', E: (ch, v, k, o) => under(v) + (CTX.apt.includes(k) ? over(v) : 0) * Math.pow(0.93, (o && o.__uses) || 0) },
+  fit95: { name: '相性(厳しめ)+ 薄れ ×0.95', E: (ch, v, k, o) => under(v) + (CTX.apt.includes(k) ? over(v) : 0) * Math.pow(0.95, (o && o.__uses) || 0) },
   combo: { name: '相性 + 使い回すと薄れる', E: (ch, v, k, o) => under(v) + over(v) * (CTX.apt.includes(k) ? 1 : 0.2) * Math.pow(0.6, (o && o.__uses) || 0) },
 };
 const vlist = String(opt('--variant', Object.keys(VARIANTS).join(','))).split(',').filter(k => VARIANTS[k]);
