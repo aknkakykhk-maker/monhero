@@ -33,7 +33,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/79-screen-xmas-event.jsx`
 - `monster-hero/src/parts/79-screen-xmas-novel.jsx`
 - `monster-hero/src/parts/79-xmas-novel-engine.jsx`
-- `monster-hero/src/parts/79-xmas-novel-script.jsx`(0.5MB・開かない)
+- `monster-hero/src/parts/79-xmas-novel-script.jsx`(0.6MB・開かない)
 - `monster-hero/src/parts/79-xmas-novel-map.jsx`
 - `monster-hero/src/parts/79-xmas-novel-rank.jsx`
 - `monster-hero/src/parts/79-xmas-novel-profile.jsx`
