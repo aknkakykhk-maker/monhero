@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const P = (f) => path.join(ROOT, 'monster-hero/src/parts', f);
 const ctx = vm.createContext({});
 vm.runInContext(`${fs.readFileSync(P('79-xmas-novel-engine.jsx'), 'utf8')}\n${fs.readFileSync(P('79-xmas-novel-script.jsx'), 'utf8')}
-this.E = { S: XMAS_NOVEL_SCRIPT, xmasNovelFreshCur, xmasNovelSettle, xmasNovelStep, xmasNovelAnswer, xmasNovelJump, xmasNovelOptionsOf, xmasNovelCtx, xmasNovelApplyRow,
+this.E = { S: XMAS_NOVEL_SCRIPT, xmasNovelRowAt, xmasNovelFreshCur, xmasNovelSettle, xmasNovelStep, xmasNovelAnswer, xmasNovelJump, xmasNovelOptionsOf, xmasNovelCtx, xmasNovelApplyRow,
   xmasNovelEndingAhead, xmasNovelNormalize, xmasNovelRouteSeed, xmasNovelRouteRecord, xmasNovelRouteNormalize, xmasNovelRoutePack, XMAS_NOVEL_ROUTE_KEY };`, ctx);
 const E = ctx.E;
 const S = E.S;
@@ -107,11 +107,12 @@ let total = 0;
     'Q2a|7': route.at[k], // 派の数が範囲外
     'zzz': route.at[k], // 形の違うキー
     'Q3a|1': route.at[k], // 中身が Q3a の行ではない(Q2a の状態)
-    'A2|1': { scene: 'NO-SUCH', idx: 3 }, // 台本に無い場面
+    'A2|1': { scene: 'NO-SUCH', idx: 3 }, // 台本に無い場面 → 同じ問い A2 の行を探して指し直す(つづきからの逃げ道・xmas-novel-resume-check.js)
     'A5|1': 'こわれた',
   } };
   const n = E.xmasNovelRouteNormalize(broken, S);
-  check('③ 正規化: 正しい1つだけ残し、壊れた物・別の行の物は捨てる', Object.keys(n.at).join(',') === k, Object.keys(n.at).join(','));
+  check('③ 正規化: 正しい物と指し直した物だけ残し、壊れた物・別の行の物は捨てる', Object.keys(n.at).sort().join(',') === [k, 'A2|1'].sort().join(','), Object.keys(n.at).join(','));
+  check('③ 正規化: 台本に無い場面を指す分かれ目は、同じ問いの行へ指し直す', !!n.at['A2|1'] && E.xmasNovelRowAt(S, n.at['A2|1']).id === 'A2', JSON.stringify(n.at['A2|1']));
   check('③ 正規化: seeded は 1 以外なら 0、back が壊れていれば null', n.seeded === 0 && n.back === null && n.v === 1);
   const empty = E.xmasNovelRouteNormalize(null, S);
   check('③ 正規化: 保存が無いときは空', JSON.stringify(empty) === JSON.stringify({ v: 1, at: {}, back: null, seeded: 0 }));
