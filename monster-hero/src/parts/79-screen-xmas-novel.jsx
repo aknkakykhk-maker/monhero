@@ -2567,7 +2567,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                     typeof XmasNovelMap === 'function' ? { key: 'map', label: '見取り図', attr: { 'data-xmas-novel-map-open': '' }, off: !(save.read && save.read.length), offHint: '1度読むと開きます', on: () => setMode('map') } : null,
                     typeof XmasNovelProfile === 'function' ? { key: 'profile', label: '人物調書', attr: { 'data-xmas-novel-profile-open': '' }, on: () => setMode('profile') } : null,
                     // 遺された影(見た死の図鑑・r1126-115 追記34)。1つも見ていない間は押せない。新しく見た死があると、ふちが一度だけ赤く灯る
-                    typeof XmasNovelDeaths === 'function' ? (() => { const dc = xmasNovelDeathsCount(S, save); return { key: 'deaths', label: '遺された影', cnt: `${dc.open.length} / ${dc.total}`, attr: { 'data-xmas-novel-deaths-open': '', 'data-glow': deathsSeen && dc.open.some((id) => !deathsSeen.includes(id)) ? '' : undefined }, off: !dc.open.length, offHint: '死を見ると綴じられます', on: () => setMode('deaths') }; })() : null,
+                    typeof XmasNovelDeaths === 'function' ? (() => { const dc = xmasNovelDeathsCount(S, save); return { key: 'deaths', label: '遺された影', cnt: dc.open.length ? `${dc.open.length}頁` : '', attr: { 'data-xmas-novel-deaths-open': '', 'data-glow': deathsSeen && dc.open.some((id) => !deathsSeen.includes(id)) ? '' : undefined }, off: !dc.open.length, offHint: '死を見ると綴じられます', on: () => setMode('deaths') }; })() : null,
                     typeof XmasNovelRank === 'function' ? { key: 'ranking', label: 'ほかの探偵たち', attr: { 'data-xmas-novel-ranking': '' }, on: () => setMode('ranking') } : null,
                   ].filter(Boolean);
                   // いちばん上(つづきから/はじめから)だけを大きく赤い帯にし、次に押す所をひと目で分かるようにする(総点検 AT-2611E-341)

@@ -2,7 +2,7 @@
 // 事件簿の「遺された影」(見た死の図鑑・r1126-115 追記34)を、進み具合ごとに撮って確かめる
 // 使い方: node tools/novel/xmas-novel-deaths-shots.js <出力ディレクトリ>        縦 390×844・横 844×390
 //         node tools/novel/xmas-novel-deaths-shots.js <出力ディレクトリ> --tate  縦だけ
-//  確かめる: 何も見ていないと目次の項目が押せない / 見た死の数が保存どおり / 1頁を開ける / 画面のエラーが無い /
+//  確かめる: 何も見ていないと目次の項目が押せない / 見た死の数が保存どおり / まだの人・まだの枠・全体の件数が出ない / 1頁を開ける / 画面のエラーが無い /
 //            全部の数が台本の〔死:〕の印の数(主役の a・s は1件)と同じ / 「新」の印が2回目に消える
 'use strict';
 const fs = require('fs');
@@ -86,7 +86,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         const n = await page.locator('[data-xmas-novel-death][data-open]').count();
         const all = await page.locator('[data-xmas-novel-death]').count();
         if (n !== want) ng(`${st.name} ${vn}: 開いた死 ${n}(見込み ${want})`);
-        if (all !== info.total) ng(`${st.name} ${vn}: 並んだ数 ${all}(台本 ${info.total})`);
+        // ネタバレにしない(追記34 の追記): まだの枠・全体の件数・まだの人の行を出さない
+        if (all !== n) ng(`${st.name} ${vn}: まだ見ていない枠が ${all - n} 出ている`);
+        const txt = await page.locator('[data-xmas-novel-deaths]').innerText();
+        if (new RegExp(`/\\s*${info.total}\\b`).test(txt) || txt.includes('？？？')) ng(`${st.name} ${vn}: 全体の件数か、まだの人の行が出ている`);
+        const people = await page.locator('[data-xmas-novel-deaths-person]').count();
+        const withOpen = await page.locator('[data-xmas-novel-deaths-person]').evaluateAll((els) => els.filter((el) => el.querySelector('[data-open]')).length);
+        if (people !== withOpen) ng(`${st.name} ${vn}: 1つも見ていない人の行が ${people - withOpen} 出ている`);
         const news = await page.locator('[data-xmas-novel-death][data-new]').count();
         if (news !== want) ng(`${st.name} ${vn}: 初めて開いたのに「新」が ${news}(見込み ${want})`);
         await page.screenshot({ path: path.join(OUT, `${st.name}-list-${vn}.jpg`), type: 'jpeg', quality: 80 });
