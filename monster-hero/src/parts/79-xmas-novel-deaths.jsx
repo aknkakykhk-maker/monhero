@@ -230,7 +230,7 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
       {e.pose === 'body' && src && !broken && (pose === 'sit' || pose === 'slump'
         ? <img className={pose} src={src} alt="" draggable={false} onError={() => setBroken(true)} />
         : (
-          <span className="lie" style={{ width: `${len}%`, height: 0, paddingBottom: `${len * r}%` }}>
+          <span className="lie" style={{ width: `${len}%`, height: 0, paddingBottom: `${len * r}%`, ...(monster ? { bottom: '2%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}
             <img src={src} alt="" draggable={false} ref={(im) => { if (im) { const box = im.parentElement; if (box) { const W = box.clientWidth; im.style.height = `${W}px`; im.style.width = `${Math.round(W * r)}px`; } } }}
               onLoad={(ev) => { const im = ev.currentTarget; if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight); }} onError={() => setBroken(true)} />
           </span>
