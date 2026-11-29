@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5befa087462c6b63
+// source-sha256: c6a948e90c0b2146
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -174335,7 +174335,7 @@ const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([{
   k: 'clock',
   label: '時計',
   icon: '🕰️',
-  note: '柱時計のチクタク(表紙・館の中・選ぶのを待つ間)',
+  note: '柱時計の振り子と、選ぶのを待つ間のチクタク',
   gradient: 'from-amber-500 to-orange-500',
   ring: 'border-amber-400'
 }]);
