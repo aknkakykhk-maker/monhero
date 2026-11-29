@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 602f3f8b4b0f9efa
+// generated-sha256: 34b2d71a7b3c21e4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -80309,16 +80309,33 @@ const xmasNovelDeathWho = (e, save) => {
   }
   return any ? any.body : w;
 };
-// 人ごとの行。あつ・ソラシド(主役と相手)は1行にまとめる
+// 人ごとの行(社長「あつとソラシド一緒にしなくても良くない？」→ 1人1行)。
+//   台本の印が 主役 / 相手 の死は、読んだ行の人(あつ版・ソラシド版)の行へ。両方の版を読んでいれば両方の行に出す。
+//   どちらの行も読んでいない(結末を見た記録だけで開いた・体の出ない結末)ときは、いまの A1 の選び方で決める。
+//   保存(見た印・「新」の印)は図鑑の番号(場面ID:主役 など)のままなので、前の記録もそのまま読める
 const XMAS_NOVEL_DEATHS_DUO = ['lead', 'partner', 'atsu', 'sorashido'];
-const xmasNovelDeathGroupOf = (e) => (XMAS_NOVEL_DEATHS_DUO.includes(e.w) ? 'duo' : (e.w || `n:${e.n}`));
-const xmasNovelDeathGroups = (script, ordered) => {
-  const keys = [];
-  ordered.forEach((e) => { const k = xmasNovelDeathGroupOf(e); if (!keys.includes(k)) keys.push(k); });
+const xmasNovelDeathWhos = (e, save) => {
+  if (!XMAS_NOVEL_DEATHS_DUO.includes(e.w)) return [xmasNovelDeathWho(e, save)];
+  if (e.w === 'atsu' || e.w === 'sorashido') return [e.w];
+  const read = save && Array.isArray(save.read) ? save.read : [];
+  const got = [...new Set(e.rows.filter((r) => (r.body === 'atsu' || r.body === 'sorashido') && read.includes(`${e.sc}:${r.id}`)).map((r) => r.body))];
+  return got.length ? got.sort((a, b) => (a === 'atsu' ? -1 : 1) - (b === 'atsu' ? -1 : 1)) : [xmasNovelDeathWho(e, save)];
+};
+// 行(見た順)。行の中の1つずつは図鑑の1件に、写真に出す人 vw を足した物
+const xmasNovelDeathGroups = (script, ordered, save) => {
+  const keys = []; const items = {};
+  ordered.forEach((e) => {
+    const whos = XMAS_NOVEL_DEATHS_DUO.includes(e.w) ? xmasNovelDeathWhos(e, save) : [null];
+    whos.forEach((w) => {
+      const k = w || e.w || `n:${e.n}`;
+      if (!keys.includes(k)) { keys.push(k); items[k] = []; }
+      items[k].push({ ...e, vw: w || xmasNovelDeathWho(e, save) });
+    });
+  });
   return keys.map((k) => {
-    const c = k === 'duo' || k.startsWith('n:') ? null : (typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(k) : null);
-    const name = k === 'duo' ? 'あつ・ソラシド' : k.startsWith('n:') ? k.slice(2) : (c ? c.name : k);
-    return { key: k, name, face: k === 'duo' ? ['atsu', 'sorashido'] : (c ? [k] : []), list: ordered.filter((e) => xmasNovelDeathGroupOf(e) === k) };
+    const c = k.startsWith('n:') ? null : (typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(k) : null);
+    const name = k.startsWith('n:') ? k.slice(2) : (c ? c.name : k);
+    return { key: k, name, face: c ? [k] : [], list: items[k] };
   });
 };
 // どこで見たか(結末の名前と種類 / 章)
@@ -80481,8 +80498,8 @@ const XmasNovelDeaths = ({ script, save, route, inRead, onBack, onJump }) => {
     });
     return () => { alive = false; };
   }, []);
-  const groups = useMemo(() => (seenIds ? xmasNovelDeathGroups(script, xmasNovelDeathsOrdered(script, save, seenIds)) : []), [script, save, seenIds]);
-  const openAll = groups.reduce((n, g) => n + g.list.length, 0);
+  const groups = useMemo(() => (seenIds ? xmasNovelDeathGroups(script, xmasNovelDeathsOrdered(script, save, seenIds), save) : []), [script, save, seenIds]);
+  const openAll = new Set(groups.flatMap((g) => g.list.map((e) => e.id))).size; // 両方の行に出る死も1頁と数える
   const isNew = (e) => !!seenIds && !seenIds.includes(e.id);
   const side = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 1;
   const cur = pick ? pick.g.list[pick.i] : null;
@@ -80490,7 +80507,7 @@ const XmasNovelDeaths = ({ script, save, route, inRead, onBack, onJump }) => {
   const where = cur ? xmasNovelDeathWhere(script, cur) : null;
   const jump = cur && cur.end && typeof xmasNovelJumpOf === 'function' ? xmasNovelJumpOf(script, save, route, { end: cur.end }, side) : null;
   const at = cur && cur.end && save && save.endAt ? save.endAt[cur.end] : null;
-  const who = cur ? xmasNovelDeathWho(cur, save) : '';
+  const who = cur ? cur.vw : '';
   const nameOf = (e, w) => {
     if (e.n) return e.n;
     const c = typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(w || e.w) : null;
@@ -80514,12 +80531,12 @@ const XmasNovelDeaths = ({ script, save, route, inRead, onBack, onJump }) => {
             <div key={g.key} className="mh-nvd-pr" data-xmas-novel-deaths-person={g.key}>
               <div className="mh-nvd-face mh-nv-serif">
                 <XmasNovelDeathFace g={g} open />
-                <div className="n">{g.name.replace('・', '・\n')}</div>
+                <div className="n">{g.name}</div>
               </div>
               <div className="mh-nvd-strip">
                 {g.list.map((e, i) => {
                   const wv = xmasNovelDeathWhere(script, e);
-                  const w = xmasNovelDeathWho(e, save);
+                  const w = e.vw;
                   return (
                     <button type="button" key={e.id} className="mh-nvd-mini" data-xmas-novel-death={e.id} data-open="" data-new={isNew(e) ? '' : undefined}
                       aria-label={`${nameOf(e, w)}・${e.p}`} onClick={() => setPick({ g, i })} style={{ '--k': wv.tone }}>
