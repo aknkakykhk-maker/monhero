@@ -453,6 +453,25 @@
     return { dur: n * every + 1.2 };
   };
 
+  // 柱時計の鐘「ゴォーン」(r1129 社長「なんで予告動画みたいないい感じの音にしないの？」)。予告編(docs/progress/xmas-trailer/make/build9.sh)と同じ作り方:
+  //   196Hz・392.5Hz・588Hz・1034Hz の4つの正弦波を 1 : 0.6 : 0.35 : 0.2 で重ね、exp(-1.4t) で 3.2 秒かけて減らす。
+  //   count 打 / every 間隔(既定 0.7 秒 = 予告編の三打の間。前の打の残りに次が重なる)
+  S.clockChime = (ctx, out, o = {}) => {
+    const n = o.count || 1, every = o.every || 0.7, t0 = ctx.currentTime + 0.02, len = 3.2;
+    const g = gainNode(ctx, out, 0.34); // 三打が重なっても -1dBFS を超えない大きさ
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every;
+      [[196, 1], [392.5, 0.6], [588, 0.35], [1034, 0.2]].forEach(([f, a]) => {
+        const osc = ctx.createOscillator(), e = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = f;
+        e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / 1.4);
+        osc.connect(e).connect(g); osc.start(t); osc.stop(t + len + 0.05);
+      });
+    }
+    return { dur: (n - 1) * every + len };
+  };
+
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
     ['knock', 'ノック「ドン、ドン！」(重い扉を拳で)', '事件簿: 部屋を訪ねる・夜中の訪問者・扉を叩く(light:true で前の軽い「コン、コン」)', { count: 3 }],
@@ -476,6 +495,7 @@
     ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}],
     ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}],
     ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}],
+    ['clockChime', '柱時計の鐘「ゴォーン」(予告編と同じ作り方)', '事件簿: 柱時計が鳴る・十二の鐘(count 打・0.7 秒おき)', { count: 3 }],
     ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', { count: 4 }],
   ];
 

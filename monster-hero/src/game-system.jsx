@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3d106567399563c0
+// generated-sha256: 3b54cec95a9c5fbe
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6638,7 +6638,7 @@ const Audio_ = (() => {
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
-    "audio/se-xmas-clock-strike.mp3": "bdf08d118303",
+    "audio/se-xmas-clock-strike.mp3": "49f15c02e9fc",
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
     "audio/se-xmas-love-afterglow.mp3": "2f18719cf4d0",
@@ -74595,6 +74595,25 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     return { dur: n * every + 1.2 };
   };
 
+  // 柱時計の鐘「ゴォーン」(r1129 社長「なんで予告動画みたいないい感じの音にしないの？」)。予告編(docs/progress/xmas-trailer/make/build9.sh)と同じ作り方:
+  //   196Hz・392.5Hz・588Hz・1034Hz の4つの正弦波を 1 : 0.6 : 0.35 : 0.2 で重ね、exp(-1.4t) で 3.2 秒かけて減らす。
+  //   count 打 / every 間隔(既定 0.7 秒 = 予告編の三打の間。前の打の残りに次が重なる)
+  S.clockChime = (ctx, out, o = {}) => {
+    const n = o.count || 1, every = o.every || 0.7, t0 = ctx.currentTime + 0.02, len = 3.2;
+    const g = gainNode(ctx, out, 0.34); // 三打が重なっても -1dBFS を超えない大きさ
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * every;
+      [[196, 1], [392.5, 0.6], [588, 0.35], [1034, 0.2]].forEach(([f, a]) => {
+        const osc = ctx.createOscillator(), e = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = f;
+        e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / 1.4);
+        osc.connect(e).connect(g); osc.start(t); osc.stop(t + len + 0.05);
+      });
+    }
+    return { dur: (n - 1) * every + len };
+  };
+
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
     ['knock', 'ノック「ドン、ドン！」(重い扉を拳で)', '事件簿: 部屋を訪ねる・夜中の訪問者・扉を叩く(light:true で前の軽い「コン、コン」)', { count: 3 }],
@@ -74618,6 +74637,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     ['loveSoft', '恋の場面のやわらかな和音', '事件簿: 心が動く一言。ほかのモード: 好感度が上がる', {}],
     ['bellToll', '鐘「ゴォーン」(合成版)', '事件簿: 時を告げる・死の知らせ(f で高さ)', {}],
     ['doorCreak', '扉のきしみ「ギィィ」', '事件簿: 古い扉が開く・地下室への扉(high:true で高め)', {}],
+    ['clockChime', '柱時計の鐘「ゴォーン」(予告編と同じ作り方)', '事件簿: 柱時計が鳴る・十二の鐘(count 打・0.7 秒おき)', { count: 3 }],
     ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', { count: 4 }],
   ];
 
@@ -76031,10 +76051,12 @@ const xmasNovelSe = (kind) => {
 //   効果音の音量(seBus)を通るので設定どおりの大きさ。BGM は止めない。
 //   連打しても重ねない: 次の行へ進んだら残りの回数は鳴らさず、同じ音を前の音のすぐあと(hold の間)には鳴らし直さない
 const XMAS_NOVEL_SE_SEQ = Object.freeze({
-  bell: { gap: 1150, hold: 900, play: ['guard', 'trainingFail'] },
+  //   r1129(社長「柱時計の音もしょぼい。なんで予告動画みたいないい感じの音にしないの？」): 鐘は予告編と同じ作り方の柱時計の鐘(素材庫の clockChime)。
+  //   打つ間は予告編と同じ 0.7 秒で、前の打の残りに次が重なる。前はゲームの効果音(guard・trainingFail)だった
+  bell: { gap: 700, hold: 1800, play: ['L.clockChime'] },
   //   r1126-093 追記2(雰囲気): 時計 = 柱時計のチク(nvTick)/ 手紙 = 不穏な一音(nvDread)。下は帯の文から選び直した音(xmasNovelSeKindOf)。
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
-  tick: { gap: 520, hold: 300, play: [['nvTick', true]] },
+  tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。待つ間と同じ重い振り子の「コッ……コッ」
   letter: { gap: 0, hold: 1500, play: ['nvDread'] },
   //   r1126-115 追記13(社長「SEのレベルがひくい。ドアを叩く音がかるい。もっと重いどんどん！」): 叩く・ぶつかる・倒れる・閉まる音は
   //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
