@@ -23046,6 +23046,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
           onBack={()=>{raidJackReturnTierRef.current=0;setGameState(raidJackDebugForce&&!RELEASE_FLAGS.raidXmas?'RAID_JACK_DEBUG':'HOME');}}
+          /* ボーナスの札から、その遊び・画面へ(総点検 AT-2611E-313・393)。HOME の入口と同じ開き方。MFバトルカードは HOME に入口が出る人だけ */
+          bonusGoable={['rhythm','battle','costume','art',...(((EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&cardBattleIntroSeenFlag)||cardBattleDebugHome)?['card']:[])]}
+          onGoBonus={(id)=>{if(id==='rhythm'){if(RHYTHM_MODE_PUBLIC_RELEASE)openRhythmDemo();else setGameState('RHYTHM_INFO');return;}if(id==='battle'){openBattleSystemSelect();return;}if(id==='card'){setCardOrigin('home');setGameState('CARD_TOP');return;}if(id==='costume'){void (async()=>{setMarketExchangeError('');setRhythmEventPoints(await loadRhythmEventPoints());setGameState('BREEDER_MARKET');})();return;}if(id==='art'){setGameState('SETTINGS');}}}
           storyVersion={xmasStoryVersion} fightWays={xmasStoryFightWays} onReadChapter={openXmasStoryChapter} onFightChapter={(chapter,way)=>{void xmasQuickSettleThen(()=>fightXmasStoryChapter(chapter,way));}}
           /* レイドのタブの中身(今までのクリスマスのレイド画面そのまま) */
           raid={{ev:RAID_EVENT_XMAS,
