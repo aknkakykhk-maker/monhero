@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8c5742cb4918432c
+// source-sha256: 01a6c9219dfe999b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -172350,27 +172350,37 @@ const XMAS_NOVEL_SCRIPT = {
       r = rand(o.seed || 9);
     const s = ctx.createBufferSource();
     s.buffer = noiseBuf(ctx);
-    const bp = ctx.createBiquadFilter(),
+    const hp = ctx.createBiquadFilter(),
+      bp = ctx.createBiquadFilter(),
       g = ctx.createGain();
+    hp.type = 'highpass';
+    hp.frequency.value = 1800;
     bp.type = 'bandpass';
-    bp.Q.value = 0.8;
-    s.connect(bp).connect(g).connect(out);
-    bp.frequency.setValueAtTime(1300, t);
-    bp.frequency.exponentialRampToValueAtTime(4800, t + 0.32);
+    bp.Q.value = 0.7;
+    s.connect(hp).connect(bp).connect(g).connect(out);
+    bp.frequency.setValueAtTime(2800, t);
+    bp.frequency.exponentialRampToValueAtTime(6200, t + 0.2);
     g.gain.setValueAtTime(0.0001, t);
-    for (let k = 0; k < 9; k++) g.gain.linearRampToValueAtTime(0.12 + r() * 0.3, t + 0.04 + k * 0.035);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    g.gain.exponentialRampToValueAtTime(0.85, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
     s.start(t, r());
-    s.stop(t + 0.5);
-    noiseHit(ctx, out, t + 0.42, {
-      f: 600,
-      q: 0.7,
-      dur: 0.06,
-      peak: 0.12,
+    s.stop(t + 0.26);
+    for (let k = 0; k < 3; k++) noiseHit(ctx, out, t + 0.02 + r() * 0.15, {
+      f: 4200 + r() * 2600,
+      q: 2.5,
+      dur: 0.005 + r() * 0.006,
+      peak: 0.2 + r() * 0.15,
+      offset: r()
+    });
+    noiseHit(ctx, out, t + 0.21, {
+      f: 1700,
+      q: 0.8,
+      dur: 0.04,
+      peak: 0.2,
       pink: true
     });
     return {
-      dur: 0.6
+      dur: 0.35
     };
   };
   S.decide = (ctx, out) => {

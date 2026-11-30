@@ -388,20 +388,22 @@
     return { dur: 0.8 };
   };
 
-  // ページをめくる「パラッ」
+  // ページをめくる「サッ」(台詞送りの音・手帳・手紙)。
+  //   r1130(社長「いびき音みたいのがところどころにはいってる」): 前は紙のばらつきを出すのに大きさを 35ms おきに9回上げ下げしていて、
+  //   1秒に約28回の規則的な震え(いびき・のどが震える音と同じ形)になっていた。台詞を送るたびに鳴るので、どの場面でも「ところどころ」聞こえた。
+  //   規則的な上げ下げはやめ、高い帯の雑音が一息にふくらんで消える「サッ」と、間がばらばらの細かいカサつき、置く「パサ」にした
   S.pageTurn = (ctx, out, o = {}) => {
     const t = ctx.currentTime + 0.02, r = rand(o.seed || 9);
     const s = ctx.createBufferSource(); s.buffer = noiseBuf(ctx);
-    const bp = ctx.createBiquadFilter(), g = ctx.createGain();
-    bp.type = 'bandpass'; bp.Q.value = 0.8; s.connect(bp).connect(g).connect(out);
-    bp.frequency.setValueAtTime(1300, t); bp.frequency.exponentialRampToValueAtTime(4800, t + 0.32);
-    g.gain.setValueAtTime(0.0001, t);
-    // 紙がしなって鳴るばらつき
-    for (let k = 0; k < 9; k++) g.gain.linearRampToValueAtTime(0.12 + r() * 0.3, t + 0.04 + k * 0.035);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-    s.start(t, r()); s.stop(t + 0.5);
-    noiseHit(ctx, out, t + 0.42, { f: 600, q: 0.7, dur: 0.06, peak: 0.12, pink: true }); // 置く「パサ」
-    return { dur: 0.6 };
+    const hp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    hp.type = 'highpass'; hp.frequency.value = 1800; bp.type = 'bandpass'; bp.Q.value = 0.7;
+    s.connect(hp).connect(bp).connect(g).connect(out);
+    bp.frequency.setValueAtTime(2800, t); bp.frequency.exponentialRampToValueAtTime(6200, t + 0.2);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.85, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    s.start(t, r()); s.stop(t + 0.26);
+    for (let k = 0; k < 3; k++) noiseHit(ctx, out, t + 0.02 + r() * 0.15, { f: 4200 + r() * 2600, q: 2.5, dur: 0.005 + r() * 0.006, peak: 0.2 + r() * 0.15, offset: r() });
+    noiseHit(ctx, out, t + 0.21, { f: 1700, q: 0.8, dur: 0.04, peak: 0.2, pink: true }); // 置く「パサ」
+    return { dur: 0.35 };
   };
 
   // 決定「ピコン」(やわらかく明るい2音)
