@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c23ccd8f46fdf598
+// source-sha256: 887b47ee06610ea7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117711,6 +117711,16 @@ const xmasNovelSeenOf = save => ({
   endings: save && Array.isArray(save.endings) ? save.endings : [],
   read: save && Array.isArray(save.read) ? save.read : []
 });
+const XMAS_NOVEL_END_TITLE_RE = /エンディング「/;
+const xmasNovelEndTitleRow = scene => {
+  const r = scene && xmasNovelIsEnding(scene) && Array.isArray(scene.rows) ? scene.rows[0] : null;
+  return r && r.t === 'band' && XMAS_NOVEL_END_TITLE_RE.test(String(r.x || '')) ? r : null;
+};
+const xmasNovelIsEndCloseRow = (scene, row) => {
+  if (!row || row.t !== 'band' || !/おしまい/.test(String(row.x || '')) || !xmasNovelEndTitleRow(scene)) return false;
+  const rows = scene.rows || [];
+  return rows[rows.length - 1] === row;
+};
 const xmasNovelSettle = (script, cur, seen) => {
   let c = cur;
   for (let guard = 0; guard < 4000; guard += 1) {
@@ -117724,7 +117734,8 @@ const xmasNovelSettle = (script, cur, seen) => {
     const rows = scene.rows || [];
     const ctx = xmasNovelCtx(script, c, seen && seen.endings, seen && seen.read);
     let i = Math.max(0, Number(c.idx) || 0);
-    while (i < rows.length && !xmasNovelCondOk(rows[i] && rows[i].c, ctx)) i += 1;
+    const endTitle = xmasNovelEndTitleRow(scene);
+    while (i < rows.length && (!xmasNovelCondOk(rows[i] && rows[i].c, ctx) || endTitle && rows[i] === endTitle)) i += 1;
     if (i < rows.length) return {
       cur: {
         ...c,
@@ -172350,27 +172361,37 @@ const XMAS_NOVEL_SCRIPT = {
       r = rand(o.seed || 9);
     const s = ctx.createBufferSource();
     s.buffer = noiseBuf(ctx);
-    const bp = ctx.createBiquadFilter(),
+    const hp = ctx.createBiquadFilter(),
+      bp = ctx.createBiquadFilter(),
       g = ctx.createGain();
+    hp.type = 'highpass';
+    hp.frequency.value = 1800;
     bp.type = 'bandpass';
-    bp.Q.value = 0.8;
-    s.connect(bp).connect(g).connect(out);
-    bp.frequency.setValueAtTime(1300, t);
-    bp.frequency.exponentialRampToValueAtTime(4800, t + 0.32);
+    bp.Q.value = 0.7;
+    s.connect(hp).connect(bp).connect(g).connect(out);
+    bp.frequency.setValueAtTime(2800, t);
+    bp.frequency.exponentialRampToValueAtTime(6200, t + 0.2);
     g.gain.setValueAtTime(0.0001, t);
-    for (let k = 0; k < 9; k++) g.gain.linearRampToValueAtTime(0.12 + r() * 0.3, t + 0.04 + k * 0.035);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    g.gain.exponentialRampToValueAtTime(0.85, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
     s.start(t, r());
-    s.stop(t + 0.5);
-    noiseHit(ctx, out, t + 0.42, {
-      f: 600,
-      q: 0.7,
-      dur: 0.06,
-      peak: 0.12,
+    s.stop(t + 0.26);
+    for (let k = 0; k < 3; k++) noiseHit(ctx, out, t + 0.02 + r() * 0.15, {
+      f: 4200 + r() * 2600,
+      q: 2.5,
+      dur: 0.005 + r() * 0.006,
+      peak: 0.2 + r() * 0.15,
+      offset: r()
+    });
+    noiseHit(ctx, out, t + 0.21, {
+      f: 1700,
+      q: 0.8,
+      dur: 0.04,
+      peak: 0.2,
       pink: true
     });
     return {
-      dur: 0.6
+      dur: 0.35
     };
   };
   S.decide = (ctx, out) => {
@@ -173516,6 +173537,20 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-plain { text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap; }
 /* 章の札・題の札の文も左寄せ(事件簿の中の文は左寄せ・r1126-048。折るのは文節の切れ目だけ・XmasNovelWrap・r1126-071。飾りの見出しは起動画面の題字とエンドの札だけ) */
 .mh-nv-cardtext { width: min(100%, 560px); }
+/* 結末の締め: 暗転 → 題がゆっくり浮かぶ → 少し置いて「おしまい」 → タップの案内(XMAS_NOVEL_END_CLOSE_HOLD_MS までタップで閉じない) */
+.mh-nv-card:has(.mh-nv-endclose) { background: #000; animation: mh-nv-endclose-dark 1.1s ease-out both; }
+.mh-nv-endclose { text-align: center; margin: 0 auto; }
+.mh-nv-endclose-rule { height: 1px; margin: 14px auto; width: min(78%, 360px); background: linear-gradient(90deg, transparent, rgba(220,60,60,.7), transparent); }
+.mh-nv-endclose > * { opacity: 0; animation: mh-nv-endclose-in 1.8s ease-out forwards; }
+.mh-nv-endclose .mh-nv-endclose-head { animation-delay: .9s; }
+.mh-nv-endclose > .mh-nv-endclose-rule { animation-delay: 1.2s; }
+.mh-nv-endclose .mh-nv-endclose-name { animation-duration: 2.4s; animation-delay: 1.3s; }
+.mh-nv-endclose .mh-nv-endclose-close { animation-delay: 3.6s; }
+.mh-nv-endclose .mh-nv-endclose-hint { animation-duration: .8s; animation-delay: 4.6s; }
+.mh-nv-endclose.fast > * { animation-duration: .01s; animation-delay: 0s; }
+@keyframes mh-nv-endclose-dark { from { background: rgba(0,0,0,0); } to { background: #000; } }
+@keyframes mh-nv-endclose-in { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-endclose > * { animation-duration: .01s; animation-delay: 0s; } }
 .mh-nv-cardtext .mh-nv-rule { margin: 14px 0; }
 .mh-nv-text.say .mh-nv-say-body { display: block; padding-left: 1em; text-indent: -1em; }
 .mh-nv-text.say .mh-nv-say-lead { display: block; font-size: 13px; color: #b9c6e8; line-height: 1.5; margin-bottom: 2px; }
@@ -177356,6 +177391,7 @@ const xmasNovelWrap = (text, max) => React.createElement(XmasNovelWrap, {
   text: text,
   max: max
 });
+const XMAS_NOVEL_END_CLOSE_HOLD_MS = 4000;
 const xmasNovelIsSeRow = row => !!(row && row.t === 'band' && Array.isArray(row.fx) && row.fx.includes('se'));
 const xmasNovelSplitSe = s => {
   const i = String(s || '').search(/[(（]/);
@@ -178557,6 +178593,31 @@ const XmasNovelScreen = ({
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) {
       if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id];else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]);
     }
+    if (r.t === 'band' && typeof r.k === 'string') {
+      const esc = xmasNovelSceneById(S, r.k.split(':')[0]);
+      if (esc && xmasNovelIsEndCloseRow(esc, r)) {
+        const tr = xmasNovelEndTitleRow(esc);
+        const m = /^(?:.*?\s)?(エンディング)「(.+)」\s*$/.exec(String(tr.x || ''));
+        pendingFxRef.current = null;
+        setFx(null);
+        setCard({
+          kind: 'endClose',
+          head: m ? m[1] : 'エンディング',
+          name: m ? m[2] : esc.ending && esc.ending.name || '',
+          text: xmasNovelFill(r.x, playerName),
+          at: Date.now()
+        });
+        setShown(99999);
+        setLog(l => [...l.slice(-299), {
+          who: '',
+          text: xmasNovelFill(tr.x, playerName)
+        }, {
+          who: '',
+          text: xmasNovelFill(r.x, playerName)
+        }]);
+        return s;
+      }
+    }
     if (r.t === 'band' && Array.isArray(r.fx)) {
       const vis = r.fx.find(f => ['dark', 'white', 'red', 'light', 'bleed'].includes(f));
       const p = {
@@ -178894,6 +178955,7 @@ const XmasNovelScreen = ({
   const advance = () => {
     if (card) {
       if (card.kind === 'ending') return;
+      if (card.kind === 'endClose' && !skip && Date.now() - (card.at || 0) < XMAS_NOVEL_END_CLOSE_HOLD_MS) return;
       setCards(list => list.slice(1));
       if (card.kind === 'chapter' && cards.length === 1 && pendingSwRef.current) {
         const v = pendingSwRef.current;
@@ -178905,7 +178967,7 @@ const XmasNovelScreen = ({
         pendingQuakeRef.current = 0;
         if (!skip) setTimeout(() => xmasNovelQuake(stageRef.current, lv), 250);
       }
-      if ((card.kind === 'title' || card.kind === 'band') && cards.length === 1) goNext();
+      if ((card.kind === 'title' || card.kind === 'band' || card.kind === 'endClose') && cards.length === 1) goNext();
       return;
     }
     goNext();
@@ -179706,6 +179768,21 @@ const XmasNovelScreen = ({
     className: "mh-nv-rule"
   }), React.createElement("div", {
     className: "mh-nv-card-hint mt-6 text-[11px] text-slate-400"
+  }, "タップで進む")), card.kind === 'endClose' && React.createElement("div", {
+    className: `mh-nv-plain mh-nv-cardtext mh-nv-endclose${skip ? ' fast' : ''}`,
+    "data-xmas-novel-end-close": true
+  }, React.createElement("div", {
+    className: "mh-nv-endclose-head mh-nv-serif text-[14px] tracking-[0.5em] text-slate-300"
+  }, card.head), React.createElement("div", {
+    className: "mh-nv-endclose-rule"
+  }), React.createElement("div", {
+    className: "mh-nv-endclose-name mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[40px]"
+  }, xmasNovelWrap(`「${card.name}」`, 10)), React.createElement("div", {
+    className: "mh-nv-endclose-rule"
+  }), React.createElement("div", {
+    className: "mh-nv-endclose-close mh-nv-serif mt-5 text-[15px] tracking-[0.2em] text-slate-200"
+  }, card.text), React.createElement("div", {
+    className: "mh-nv-endclose-hint mt-6 text-[11px] text-slate-400"
   }, "タップで進む")), (card.kind === 'title' || card.kind === 'band') && React.createElement("div", {
     className: "mh-nv-plain mh-nv-cardtext"
   }, React.createElement("div", {
