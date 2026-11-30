@@ -255,18 +255,18 @@ const totalsBody = (a1) => JSON.stringify([{ kind: 'a', tier: 1, total_damage: a
   {
     const o = make(OPEN).o;
     const A = (t, extra = {}) => ({ id: 'Jack', raidXmas: true, raidJackTier: t, ...extra });
-    check('伸び方: 段階の倍率は 1.2 / 1.4 / 1.6 / 1.8 / 2.0・連携は1段 +10%・15段まで',
-      JSON.stringify(o.RAID_XMAS_BATTLE_TIER_MULTS) === '[1.2,1.4,1.6,1.8,2]' && o.RAID_XMAS_CHAIN.perStage === 0.1 && o.RAID_XMAS_CHAIN.max === 15);
+    check('伸び方: 段階の倍率は 1.1 / 1.2 / 1.3 / 1.4 / 1.5・連携は1段 +5%・15段まで(2026-11-30 に抑えた)',
+      JSON.stringify(o.RAID_XMAS_BATTLE_TIER_MULTS) === '[1.1,1.2,1.3,1.4,1.5]' && o.RAID_XMAS_CHAIN.perStage === 0.05 && o.RAID_XMAS_CHAIN.max === 15);
     check('伸び方: 黒いサンタのレイドバトル(A)だけに効く(B・ジャック・ふつうの敵は1倍)',
-      o.raidXmasBattleTierMult(A('a1')) === 1.2 && o.raidXmasBattleTierMult(A('a5')) === 2 && o.raidXmasBattleDamageMult(A('b5'), { stage: 9 }) === 1
+      o.raidXmasBattleTierMult(A('a1')) === 1.1 && o.raidXmasBattleTierMult(A('a5')) === 1.5 && o.raidXmasBattleDamageMult(A('b5'), { stage: 9 }) === 1
       && o.raidXmasBattleDamageMult({ id: 'Jack', raidJackTier: 'a5' }, { stage: 9 }) === 1 && o.raidXmasBattleDamageMult(null, { stage: 9 }) === 1
       && o.raidXmasBattleDamageMult({ id: 'Dino' }, { stage: 15 }) === 1);
-    check('伸び方: 最後の段階を倒したあとのサンタ(a5 のまま)も 2.0 倍',
-      o.raidXmasBattleTierMult(A('a5', { name: 'サンタ' })) === 2);
-    check('伸び方: 倍率 = 段階 × (1 + 0.1 × 段)。段は 0〜15 に収める',
-      Math.abs(o.raidXmasBattleDamageMult(A('a3'), { stage: 5 }) - 1.6 * 1.5) < 1e-9
-      && Math.abs(o.raidXmasBattleDamageMult(A('a2'), { stage: 99 }) - 1.4 * 2.5) < 1e-9
-      && o.raidXmasBattleDamageMult(A('a1'), { stage: -3 }) === 1.2 && o.raidXmasBattleDamageMult(A('a1'), null) === 1.2);
+    check('伸び方: 最後の段階を倒したあとのサンタ(a5 のまま)も 1.5 倍',
+      o.raidXmasBattleTierMult(A('a5', { name: 'サンタ' })) === 1.5);
+    check('伸び方: 倍率 = 段階 × (1 + 0.05 × 段)。段は 0〜15 に収める',
+      Math.abs(o.raidXmasBattleDamageMult(A('a3'), { stage: 5 }) - 1.3 * 1.25) < 1e-9
+      && Math.abs(o.raidXmasBattleDamageMult(A('a2'), { stage: 99 }) - 1.2 * 1.75) < 1e-9
+      && o.raidXmasBattleDamageMult(A('a1'), { stage: -3 }) === 1.1 && o.raidXmasBattleDamageMult(A('a1'), null) === 1.1);
     const S = o.raidXmasChainStep;
     const a = (monId, kind) => ({ monId, kind });
     const s1 = S(o.raidXmasChainInitial(), [a('Zan', 'melee'), a('Mia', 'range'), a('Eiki', 'unique')]);
