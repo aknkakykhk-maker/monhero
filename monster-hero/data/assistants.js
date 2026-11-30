@@ -11770,6 +11770,25 @@ const LEGEND_BREEDER_PASS_STORY = [
   { who:'mua',      e:'happy',    t:'レジェンドの{name}、これからもいっしょにがんばろ！' },
 ];
 const LEGEND_BREEDER_PASS_STORY_CALLS = { mua: 'きき／ドラ', kiki: 'みゅあちん／ドラさん', dra: 'みゅあ／靴下さん' };
+// ビートマスターへの招待状(2026-11-30 社長「ビートランク80以上になったら優待券が配られるイベント」「モンビーの曲がはじめからマスターまで解放される」)。
+// ビートランク80に届いた人の HOME で一度だけ流す(見た印は新しいキー mh_rhythm_rank_pass_seen_v1)。作りはレジェンドブリーダーへの招待状と同じ。
+// 見たあと(飛ばしても)、モンヒロビートの全曲で EXPERT・MASTER が最初から選べる(data/rhythm-mode.js の RHYTHM_BEAT_RANK_PASS)。HELL は今までどおり
+// ★呼び方: みゅあ・ドラは「モンビー」、ももすけは「モンビート」、ききは「モンヒロビート」
+const BEAT_RANK_PASS_STORY = [
+  { bg:'monhero_plaza', who:'momosuke', e:'excited', fxText:'広場に、音符の封をした手紙を持ったももすけが駆けてくる', t:'{name}ちゃーん！ {name}ちゃんあてに、キラキラの手紙が来てるよ♡' },
+  { who:'mua',      e:'surprise', t:'音符の封！？ これ、もしかしてモンビーの……？' },
+  { who:'kiki',     e:'normal',   t:'差出人は、モンヒロビートの楽団でつ。読んでみまつね。' },
+  { who:'kiki',     e:'normal',   t:'『ビートランク80に届いた{name}さまへ。たくさんの曲を、たくさん鳴らしてくれて、ありがとうございます』……でつ。' },
+  { who:'kiki',     e:'happy',    fxText:'🎫 ビートマスター優待券が届きました', t:'『感謝のしるしに、ビートマスター優待券をお贈りします』' },
+  { who:'dra',      e:'normal',   t:'優待券？ 何に使うんだ、それ' },
+  { who:'momosuke', e:'wink',     t:'この券があると、どの曲もはじめから MASTER まで選べるんだって♡ HARD をクリアしなくても大丈夫なの！' },
+  { who:'mua',      e:'excited',  t:'えっ、ぜんぶの曲で！？ 気になってたあの曲の MASTER も、いきなり遊べちゃうってこと！？' },
+  { who:'dra',      e:'happy',    t:'{name}がずっと叩き続けてきたからな。楽団も腕を認めたってわけだ' },
+  { who:'kiki',     e:'normal',   t:'ただし HELL は今までどおり、その曲の MASTER をクリアすると開きまつ。空の上は、{name}さんの手で開けるのでつ。' },
+  { who:'momosuke', e:'excited',  t:'{name}ちゃんのMASTER、ももも聞きたいな♡ いっしょにモンビートしよ！' },
+  { who:'mua',      e:'happy',    t:'ビートマスターの{name}、これからもいっぱい鳴らそうね！' },
+];
+const BEAT_RANK_PASS_STORY_CALLS = { mua: 'もも／ドラケン', kiki: 'ももさん／ドラさん', momosuke: 'みゅあねぇ／ドラちゃん', dra: 'みゅあ／靴下さん／もも' };
 const ASSISTANT_CHAT_STORY = [
   { who:'mua',      e:'excited',  t:'{name}、聞いて聞いて！ あたしたち、ずっと思ってたことがあるの！' },
   { who:'kiki',     e:'normal',   t:'いつもは、決まったひとことしか言えなかったでつ。' },
@@ -13607,6 +13626,8 @@ const EVENT_REPLAYS = [
   // 助手とおしゃべりのお話(2026-10-14)。公開の印 assistantChat と一緒に出る。公開後の最初の HOME で1回流れ、そのあとは回想から見返せる。
   // 見たかどうかは新しいキー mh_story_assistant_chat_seen_v1(60-app.jsx の EVENT_REPLAY_UNLOCK_FLAGS の assistantChatStorySeen)
   // レジェンドブリーダーへの招待状(2026-11-05)。見た人だけ回想に出る(legendBreederPassSeen = 印 mh_beat_shop_vip_letter_seen_v1)
+  // ビートマスターへの招待状(2026-11-30)。見た人だけ回想に出る(beatRankPassSeen = 印 mh_rhythm_rank_pass_seen_v1)
+  { id: 'beat_rank_pass_2026_11', date: '2026-11-30 19:27', title: 'ビートマスターへの招待状', script: BEAT_RANK_PASS_STORY, calls: BEAT_RANK_PASS_STORY_CALLS, unlockedKey: 'beatRankPassSeen', group: 'update' },
   { id: 'legend_breeder_pass_2026_11', date: '2026-11-05 20:04', title: 'レジェンドブリーダーへの招待状', script: LEGEND_BREEDER_PASS_STORY, calls: LEGEND_BREEDER_PASS_STORY_CALLS, unlockedKey: 'legendBreederPassSeen', group: 'update' },
   { id: 'assistant_chat_story', date: '2026-10-14 11:59', title: '話せるようになった日 ～ことのはの鈴～', script: ASSISTANT_CHAT_STORY, calls: ASSISTANT_CHAT_STORY_CALLS, unlockedKey: 'assistantChatStorySeen', releaseFlag: 'assistantChat', group: 'update' },
   // あつの加入のお話(2026-10-22)。みゅあ・きき・ももすけの仲良し度がそろったあとの HOME で1回流れ、見終わるとあつを選べる。

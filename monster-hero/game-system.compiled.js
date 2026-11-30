@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c4c3dc0d8603578f
+// source-sha256: 9d82072cdf10063b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17909,8 +17909,11 @@ const SORASHIDO_JOIN_STORY_ID = 'sorashido_join_2026_10_27';
 const ERUBIN_JOIN_STORY_ID = 'erubin_join_2026_11';
 const LEGEND_BREEDER_PASS_STORY_ID = 'legend_breeder_pass_2026_11';
 const LEGEND_BREEDER_PASS_SEEN_KEY = 'mh_beat_shop_vip_letter_seen_v1';
+const BEAT_RANK_PASS_STORY_ID = 'beat_rank_pass_2026_11';
+const BEAT_RANK_PASS_SEEN_KEY = 'mh_rhythm_rank_pass_seen_v1';
 const HELP_PLAYER_FLAGS = {
-  legendBreederPass: false
+  legendBreederPass: false,
+  beatRankPass: false
 };
 const helpPlayerFlagOn = name => !!name && HELP_PLAYER_FLAGS[name] === true;
 const CARD_CUP_STORY_ID = 'card_cup_2026_10_31';
@@ -42309,7 +42312,7 @@ const RhythmSongSelect = ({
     }), "🏆", React.createElement("span", {
       className: "[@container(max-width:380px)]:hidden"
     }, " イベント対象"))))));
-  }))), [rows, blocks.length, song ? song.songId : '', bestRecords, difficultiesKey, difficulty ? difficulty.id : '', eventKey, favoritesKey, firstSongId, songLock ? songLock.owned : null, unlockAll, songRowsSpotKey]);
+  }))), [rows, blocks.length, song ? song.songId : '', bestRecords, difficultiesKey, difficulty ? difficulty.id : '', eventKey, favoritesKey, firstSongId, songLock ? songLock.owned : null, unlockAll, songRowsSpotKey, RHYTHM_BEAT_RANK_PASS.on]);
   return React.createElement("div", {
     "data-rhythm-song-select": true,
     "data-rhythm-song-genre": genre ? genre.id : 'all',
@@ -51703,7 +51706,7 @@ const RhythmTapTest = ({
       if (tutorial || calibrating || debugPlay || multi || result.assist || result.cleared === false) return null;
       const before = runRef.current?.startBest;
       if (before && before.clear === true) return null;
-      const openedIds = RHYTHM_SELECTABLE_DIFFICULTY_IDS.filter(id => rhythmDifficultyUnlockRequirement(id, song.songId) === difficulty.id && rhythmChartPlayable(song, id));
+      const openedIds = RHYTHM_SELECTABLE_DIFFICULTY_IDS.filter(id => rhythmDifficultyUnlockRequirement(id, song.songId) === difficulty.id && rhythmChartPlayable(song, id) && !rhythmBeatRankPassOpens(id));
       if (!openedIds.length) return null;
       const opened = openedIds.join('・');
       return React.createElement("div", {
@@ -310194,6 +310197,8 @@ function MonsterHeroGame() {
   const [rhythmHellStorySeenFlag, setRhythmHellStorySeenFlag] = useState(false);
   const [legendPassSeenFlag, setLegendPassSeenFlag] = useState(false);
   const [legendPassSeenLoaded, setLegendPassSeenLoaded] = useState(false);
+  const [beatRankPassSeenFlag, setBeatRankPassSeenFlag] = useState(false);
+  const [beatRankPassSeenLoaded, setBeatRankPassSeenLoaded] = useState(false);
   const [assistantChatStorySeenFlag, setAssistantChatStorySeenFlag] = useState(false);
   const [assistantChatStorySeenLoaded, setAssistantChatStorySeenLoaded] = useState(false);
   const [tacticsTypesStorySeenFlag, setTacticsTypesStorySeenFlag] = useState(false);
@@ -313834,6 +313839,14 @@ function MonsterHeroGame() {
     if (rhythmEventStoryStartedRef.current.includes(LEGEND_BREEDER_PASS_STORY_ID)) return;
     setRhythmEventStoryPending(LEGEND_BREEDER_PASS_STORY_ID);
   }, [legendPassSeenLoaded, legendPassSeenFlag, breederLevel?.level, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  const beatRankNow = playerRankInfo(beatRank?.xp).rank;
+  useEffect(() => {
+    if (!beatRankPassSeenLoaded || beatRankPassSeenFlag) return;
+    if (!(Number(beatRankNow) >= RHYTHM_BEAT_RANK_PASS_RANK)) return;
+    if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
+    if (rhythmEventStoryStartedRef.current.includes(BEAT_RANK_PASS_STORY_ID)) return;
+    setRhythmEventStoryPending(BEAT_RANK_PASS_STORY_ID);
+  }, [beatRankPassSeenLoaded, beatRankPassSeenFlag, beatRankNow, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   useEffect(() => {
     if (!EVENT_REPLAY_RELEASE_FLAGS.assistantChat) return;
     if (!assistantChatStorySeenLoaded || assistantChatStorySeenFlag) return;
@@ -315672,6 +315685,14 @@ function MonsterHeroGame() {
         setLegendPassSeenFlag((await storeGet(LEGEND_BREEDER_PASS_SEEN_KEY, false, false)) === true);
         setLegendPassSeenLoaded(true);
       } catch {}
+      try {
+        setBeatRankPassSeenFlag((await storeGet(BEAT_RANK_PASS_SEEN_KEY, false, false)) === true);
+        setBeatRankPassSeenLoaded(true);
+      } catch {}
+      try {
+        const savedRank = normalizeBeatRank(await storeGet(BEAT_RANK_KEY, null, false));
+        setBeatRank(prev => prev && prev.xp >= savedRank.xp ? prev : savedRank);
+      } catch {}
       if (EVENT_REPLAY_RELEASE_FLAGS.assistantChat) {
         try {
           setAssistantChatStorySeenFlag((await storeGet(ASSISTANT_CHAT_STORY_SEEN_KEY, false, false)) === true);
@@ -317255,6 +317276,17 @@ function MonsterHeroGame() {
       storeSet(LEGEND_BREEDER_PASS_SEEN_KEY, true, false);
     } catch {}
   }, []);
+  RHYTHM_BEAT_RANK_PASS.on = beatRankPassSeenFlag === true;
+  useEffect(() => {
+    HELP_PLAYER_FLAGS.beatRankPass = beatRankPassSeenFlag === true;
+  }, [beatRankPassSeenFlag]);
+  const markBeatRankPassSeen = useCallback(() => {
+    RHYTHM_BEAT_RANK_PASS.on = true;
+    setBeatRankPassSeenFlag(true);
+    try {
+      storeSet(BEAT_RANK_PASS_SEEN_KEY, true, false);
+    } catch {}
+  }, []);
   const markAssistantChatStorySeen = useCallback(() => {
     setAssistantChatStorySeenFlag(true);
     try {
@@ -317280,6 +317312,7 @@ function MonsterHeroGame() {
     rhythmHellStorySeen: rhythmHellStorySeenFlag,
     assistantChatStorySeen: assistantChatStorySeenFlag,
     legendBreederPassSeen: legendPassSeenFlag,
+    beatRankPassSeen: beatRankPassSeenFlag,
     tacticsTypesSeen: tacticsTypesStorySeenFlag,
     cardBattleIntroSeen: cardBattleIntroSeenFlag,
     monbeatCupEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(MONBEAT_CUP_STORY_ID),
@@ -344638,6 +344671,7 @@ function MonsterHeroGame() {
         if (event && event.id === RAID_JACK_STORY_START_ID && eventReplay.live && !eventReplay.debug && RELEASE_FLAGS.raidJack === true && !normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current).includes(RAID_JACK_HOWTO_STORY_ID)) setRhythmEventStoryPending(prev => prev || RAID_JACK_HOWTO_STORY_ID);
         if (event && event.id === ASSISTANT_CHAT_STORY_ID && eventReplay.live && !eventReplay.debug) markAssistantChatStorySeen();
         if (event && event.id === LEGEND_BREEDER_PASS_STORY_ID && eventReplay.live && !eventReplay.debug) markLegendPassSeen();
+        if (event && event.id === BEAT_RANK_PASS_STORY_ID && eventReplay.live && !eventReplay.debug) markBeatRankPassSeen();
         if (event && event.id === TACTICS_TYPES_STORY_ID && eventReplay.live && !eventReplay.debug) markTacticsTypesStorySeen();
         if (event && (event.id === RAID_JACK_ENDING_CLEARED_ID || event.id === RAID_JACK_ENDING_NOTCLEARED_ID) && eventReplay.live && !eventReplay.debug) markRaidJackEndingReplayed();
         if (event && event.id === CARD_BATTLE_INTRO_STORY_ID && eventReplay.live && !eventReplay.debug) {
@@ -344667,6 +344701,7 @@ function MonsterHeroGame() {
         if (eventReplay.live && !eventReplay.debug && event && event.id === MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
         if (eventReplay.live && !eventReplay.debug && event && event.id === ASSISTANT_CHAT_STORY_ID) markAssistantChatStorySeen();
         if (eventReplay.live && !eventReplay.debug && event && event.id === LEGEND_BREEDER_PASS_STORY_ID) markLegendPassSeen();
+        if (eventReplay.live && !eventReplay.debug && event && event.id === BEAT_RANK_PASS_STORY_ID) markBeatRankPassSeen();
         if (eventReplay.live && !eventReplay.debug && event && event.id === TACTICS_TYPES_STORY_ID) markTacticsTypesStorySeen();
         if (eventReplay.live && !eventReplay.debug && event && (event.id === RAID_JACK_ENDING_CLEARED_ID || event.id === RAID_JACK_ENDING_NOTCLEARED_ID)) markRaidJackEndingReplayed();
         if (eventReplay.live && !eventReplay.debug && event && event.id === CARD_BATTLE_INTRO_STORY_ID) markCardBattleIntroSeen();
