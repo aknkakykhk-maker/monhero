@@ -315,7 +315,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
               <span className="mh-xmas-case-series mh-xmas-mincho block text-[22px] font-black leading-tight">{typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.series : '事件簿'}</span>
               <span className="mh-xmas-mincho mt-0.5 block text-[13px] font-bold text-[#a59c87]">{typeof XMAS_NOVEL_GAME !== 'undefined' ? `―${XMAS_NOVEL_GAME.title}―` : ''}</span>
               <span className="mh-xmas-case-rule block" aria-hidden="true" />
-              <span className="mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]">{novelEnded ? '遊べる期間は終わりました(記録は残っています)' : '推理のノベルゲーム。選んだ道で結末が変わります'}</span>
+              <span className="mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]" style={JA_LABEL_STYLE}>{jaWrap(novelEnded ? '遊べる期間は終わりました(記録は残っています)' : '推理のノベルゲーム。選んだ道で結末が変わります')}</span>
               <span className="mt-2.5 flex justify-end">
                 <span className="mh-xmas-case-go mh-xmas-mincho text-[14px]">事件簿を開く<ChevronRight size={18} /></span>
               </span>
