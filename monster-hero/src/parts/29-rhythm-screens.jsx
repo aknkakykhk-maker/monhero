@@ -905,7 +905,7 @@ const RhythmFitLabel=({text,maxPx,minPx,lines=2,className=''})=>{
   const {fit,style}=useRhythmFitText(ref,{text,maxPx,minPx,lines});
   return <span ref={ref} data-rhythm-label-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className={className} style={style}>{text}</span>;
 };
-const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false})=>{
+const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
   const hue=rhythmSongArtHue(song&&song.songId);
   const src=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):(song&&typeof song.artwork==='string'?song.artwork:'');
   const initial=String((song&&song.displayName)||'♪').trim().charAt(0)||'♪';
@@ -915,6 +915,9 @@ const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false}
       ?<img src={src} alt="" className="absolute inset-0 h-full w-full object-cover"/>
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
+    {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
+    {newMark&&<i data-rhythm-song-new aria-hidden="true" className="pointer-events-none absolute left-0 top-0 rounded-br-md px-1 text-[8px] font-black not-italic leading-[11px] tracking-wide text-slate-950"
+      style={{backgroundColor:'#fbbf24'}}>NEW</i>}
     {/* 押せることが見て分かるように、右下に小さな虫めがねを出す */}
     {zoomable&&<i aria-hidden="true" className="absolute bottom-0.5 right-0.5 flex h-5 w-5 items-center justify-center rounded-md bg-slate-950/70 text-[10px] leading-none"
       style={{backgroundColor:'rgba(2,6,23,.7)'}}>🔍</i>}
@@ -1022,6 +1025,11 @@ const useRhythmShortPortrait=()=>{
   return isShortScreen;
 };
 // 遊んだ曲の数(どれかの難易度で最後まで演奏した、またはスコアが残っている曲)
+// その曲を、どの難易度でも一度も遊んでいない(2026-11-30 社長「未プレイ曲がひとめでわかるように」)。いまの保存(スコア・遊んだ記録)を読むだけ
+const rhythmSongNeverPlayed=(bestRecords,songId)=>{
+  const rec=bestRecords&&typeof bestRecords==='object'?bestRecords[songId]:null;
+  return !(rec&&typeof rec==='object'&&Object.values(rec).some(r=>r&&(r.played===true||Number(r.bestScore)>0)));
+};
 const rhythmPlayedSongCount=bestRecords=>Object.values(bestRecords&&typeof bestRecords==='object'?bestRecords:{})
   .filter(rec=>rec&&typeof rec==='object'&&Object.values(rec).some(r=>r&&(r.played===true||Number(r.bestScore)>0))).length;
 // 5曲以上遊んだ人は、ひとことをはじめから畳んでおく(2026-10-09・社長の選択。390×844で曲の一覧が3行しか見えなかった)。
@@ -1444,7 +1452,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               data-rhythm-song-row-versions={row.versions}
               onClick={()=>setSongId(selected?entry.songId:row.pick.songId)}
               className={`flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected?'border-sky-200/90 bg-gradient-to-r from-sky-400/40 to-sky-400/5 shadow-[0_0_12px_rgba(56,189,248,.25)]':eventSong?'border-amber-300/50 bg-amber-500/[0.07]':'border-transparent border-b-white/10 bg-transparent'}`}>
-              <RhythmSongArt song={entry} marked={main}/>
+              <RhythmSongArt song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
               {/* 曲名は**1行**で高さを固定する(はみ出すぶんは「…」)。行の高さがそろい、枠がずれない
                   (2026-09-05・ユーザー指摘「文字数で枠がずれるのがださい」)。
                   2026-09-26 に2行ぶんの確保をやめて1行にした(ユーザー指示「見本のほうがサイズ感が見やすい」)。
