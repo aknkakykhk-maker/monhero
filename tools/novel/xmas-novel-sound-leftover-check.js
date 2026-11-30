@@ -85,8 +85,16 @@ const roof = between(amb, "if (name === 'roof' || name === 'floor') {", "if (nam
 const hzM = roof.match(/const hz = roof \? ([\d.]+) \+ Math\.random\(\) \* ([\d.]+)/);
 const lo = hzM ? Number(hzM[1]) : NaN, hi = hzM ? Number(hzM[1]) + Number(hzM[2]) : NaN;
 check('⑥ 屋根のきしみは、人の声(いびき)の高さ 80〜260Hz ののこぎり波でない', hzM && (hi < 80 || lo > 260), hzM ? `${lo}〜${hi}Hz` : '読めない');
+// r1130(社長「黒羽が寝てていびきがどうたら言うシーン」): 床鳴り(floor)・きしみ(creak)も声の高さだった。のこぎり波の層は全部、声の高さを外す
 const creakM = between(amb, "if (name === 'creak') {", "if (name === 'drip')").match(/const hz = ([\d.]+) \+ Math\.random\(\) \* ([\d.]+)/);
-check('⑥ 床・梁のきしみ(creak)は細い高い帯に通す(声に聞こえない)', !!creakM && /frequency: 1150, type: 'bandpass', Q: 6/.test(amb));
+const cLo = creakM ? Number(creakM[1]) : NaN, cHi = creakM ? cLo + Number(creakM[2]) : NaN;
+check('⑥ 夜の部屋・屋根裏のきしみ(creak)は、声(いびき)の高さ 80〜260Hz でない', !!creakM && (cHi < 80 || cLo > 260), creakM ? `${cLo}〜${cHi}Hz` : '読めない');
+const floorM = roof.match(/const hz = roof \? [\d.]+ \+ Math\.random\(\) \* [\d.]+ : ([\d.]+) \+ Math\.random\(\) \* ([\d.]+)/);
+const fLo = floorM ? Number(floorM[1]) : NaN, fHi = floorM ? fLo + Number(floorM[2]) : NaN;
+check('⑥ 廊下の床鳴り(floor)は、声(いびき)の高さ 80〜260Hz でない', !!floorM && (fHi < 80 || fLo > 260), floorM ? `${fLo}〜${fHi}Hz` : '読めない');
+// 環境音ののこぎり波の層を全部数える(新しく足した層が声の高さなら止める)
+const sawLayers = (amb.match(/type: 'sawtooth'/g) || []).length;
+check('⑥ 環境音ののこぎり波の層は、見張っている3つ(creak・roof・floor)だけ', sawLayers === 2, `${sawLayers}か所(creak 1・roof/floor 1)`);
 
 // ⑦ 規則的な上げ下げ(いびきの形)を作らない(r1130: ページ送りの音が 35ms おきに9回上げ下げして、1秒に約28回震えていた)。
 //    素材庫の合成で、for の中で大きさ(gain)を一定の間で上げ下げしている所を拾う。わざと震わせる最後の息(lastBreath・喉のごろつき)は LFO で作るので当たらない
