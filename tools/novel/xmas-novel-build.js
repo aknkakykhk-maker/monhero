@@ -485,7 +485,8 @@ const parseRow = (cells, where) => {
     if (tm.tx) row.tx = tm.tx;
     if (tm.paper) row.paper = tm.paper;
     putPauseMarks(row, tm.pm);
-    if (snd) { row.se = snd; const c = Math.max(1, Math.min(3, sndN || 1)); if (c > 1) row.seN = c; }
+    // 鐘・時を打つは 13 打まで書ける(〔音:鐘×12〕・r1130)。ほかは 3 まで
+    if (snd) { row.se = snd; const c = Math.max(1, Math.min(/^(bell|F\.clock-strike)$/.test(snd) ? 13 : 3, sndN || 1)); if (c > 1) row.seN = c; }
     else if (fx.includes('se')) row.se = /パチパチ|拍手/.test(s) ? 'clap' : /悲鳴|ドン|バタン|ガタン|ブツン|ザザッ/.test(s) ? 'impact' : /オルゴール|♪/.test(s) ? 'music' : 'tap';
     return row;
   }

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ecd2310cc4dc96e7
+// source-sha256: a759d8bf9c40d992
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -172423,7 +172423,8 @@ const XMAS_NOVEL_SCRIPT = {
   S.bellToll = (ctx, out, o = {}) => {
     const f0 = o.f || 98,
       t = ctx.currentTime + 0.02,
-      bus = withReverb(ctx, out, 4, 0.45);
+      master = gainNode(ctx, out, 1),
+      bus = withReverb(ctx, master, 4, 0.45);
     const lp = filter(ctx, bus, 'lowpass', 3000, 0.7);
     [[0.5, 0.35, 7], [1, 0.3, 5], [1.19, 0.18, 3.5], [1.5, 0.12, 3], [2, 0.12, 2.6], [2.52, 0.06, 1.8], [3.01, 0.05, 1.4], [4.1, 0.03, 1]].forEach(([m, v, d]) => tone(ctx, lp, t, {
       f: f0 * m,
@@ -172438,9 +172439,9 @@ const XMAS_NOVEL_SCRIPT = {
       dur: 0.05,
       peak: 0.25
     });
-    return {
-      dur: 7.5
-    };
+    const h = looper(ctx, master, []);
+    h.dur = 7.5;
+    return h;
   };
   const creak = (ctx, out, t, o) => {
     const osc = ctx.createOscillator();
@@ -172546,9 +172547,11 @@ const XMAS_NOVEL_SCRIPT = {
     const n = o.count || 1,
       every = o.every || (trailer ? 0.7 : 1.6),
       t0 = ctx.currentTime + 0.02,
-      len = trailer ? 3.2 : 6;
-    const g = gainNode(ctx, out, trailer ? 0.34 : 0.3);
-    const bus = trailer ? g : withReverb(ctx, g, 2.8, 0.36);
+      len = trailer ? 3.2 : 4;
+    const master = gainNode(ctx, out, 1);
+    const g = gainNode(ctx, master, trailer ? 0.34 : 0.3);
+    const bus = trailer ? g : withReverb(ctx, g, 2, 0.34);
+    const stops = [];
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every;
       (trailer ? CHIME_TRAILER : CHIME_DARK).forEach(([f, a, d]) => {
@@ -172558,10 +172561,11 @@ const XMAS_NOVEL_SCRIPT = {
         osc.frequency.value = f;
         e.gain.setValueAtTime(0.0001, t);
         e.gain.linearRampToValueAtTime(a, t + 0.004);
-        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / d);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, Math.min(1 / d, 0.75));
         osc.connect(e).connect(bus);
         osc.start(t);
         osc.stop(t + len + 0.05);
+        stops.push(() => osc.stop());
       });
       if (!trailer) {
         tone(ctx, bus, t, {
@@ -172581,9 +172585,9 @@ const XMAS_NOVEL_SCRIPT = {
         });
       }
     }
-    return {
-      dur: (n - 1) * every + len + (trailer ? 0 : 2.8)
-    };
+    const h = looper(ctx, master, stops);
+    h.dur = (n - 1) * every + len + (trailer ? 0 : 2);
+    return h;
   };
   S.clockWind = (ctx, out, o = {}) => {
     const n = o.count || 7,
@@ -173235,19 +173239,20 @@ const xmasNovelLibCancel = () => {
   xmasNovelLibTimers.forEach(t => clearTimeout(t));
   xmasNovelLibTimers = [];
 };
-const xmasNovelLibStopAll = () => {
+const xmasNovelLibStopAll = fade => {
   xmasNovelLibCancel();
   const hs = xmasNovelLibHandles;
   xmasNovelLibHandles = [];
+  const f = Number.isFinite(fade) && fade > 0 ? fade : 0.25;
   hs.forEach(h => {
     try {
-      if (h && typeof h.stop === 'function') h.stop(0.25);
+      if (h && typeof h.stop === 'function') h.stop(f);
     } catch (e) {}
   });
 };
 const xmasNovelLibKeep = h => {
   if (h) {
-    xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h];
+    xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-15), h];
   }
 };
 const XMAS_NOVEL_SE_TRIM_DB = Object.freeze({
@@ -173281,7 +173286,7 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       const play = typeof Audio_.fgPlaySeFile === 'function' ? Audio_.fgPlaySeFile : Audio_.playSeFile;
       if (typeof play !== 'function') return;
       const file = id === 'bell-toll-omen' && n >= 3 ? 'bell-toll-omen-x3' : id;
-      const times = id === 'clock-strike' ? Math.max(1, Math.min(3, n || 1)) : 1;
+      const times = id === 'clock-strike' ? Math.max(1, Math.min(13, n || 1)) : 1;
       for (let i = 0; i < times; i += 1) {
         const trim = XMAS_NOVEL_SE_TRIM_DB[`F.${file}`] ?? XMAS_NOVEL_SE_TRIM_DB[kind];
         const go = () => {
@@ -176479,7 +176484,33 @@ const xmasNovelSeKindOf = (kind, row) => {
   if (/ドサッ|ゴッ|ゴトン|ガタ|重い|ドン/.test(x)) return 'thud';
   return kind === 'impact' ? 'impact' : 'thud';
 };
+const XMAS_NOVEL_KANJI_NUM = Object.freeze({
+  一: 1,
+  二: 2,
+  三: 3,
+  四: 4,
+  五: 5,
+  六: 6,
+  七: 7,
+  八: 8,
+  九: 9,
+  十: 10,
+  十一: 11,
+  十二: 12,
+  十三: 13
+});
+const xmasNovelBellCountOf = text => {
+  const x = String(text || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const m = x.match(/(\d+|十[一二三]?|[一二三四五六七八九])\s*(回|度|つ)(?!め|目)/);
+  if (!m) return null;
+  const n = /^\d+$/.test(m[1]) ? Number(m[1]) : XMAS_NOVEL_KANJI_NUM[m[1]];
+  return Number.isFinite(n) && n >= 1 ? Math.min(13, n) : null;
+};
 const xmasNovelSeTimesOf = (kind, row, times) => {
+  if (kind === 'bell') {
+    const c = xmasNovelBellCountOf(row && row.x);
+    if (c) return c;
+  }
   if (Number.isFinite(times)) return times;
   const knock = /^knock|^glassKnock/.test(kind);
   if (!knock && kind !== 'thud') return 1;
@@ -176558,6 +176589,10 @@ const xmasNovelRowSe = (kindIn, times, row) => {
       return;
     }
   }
+  if (kindIn === 'F.clock-strike') {
+    xmasNovelLibPlay(kindIn, xmasNovelBellCountOf(row && row.x) || Number(times) || 0);
+    return;
+  }
   if (/^[LF]\./.test(String(kindIn))) {
     xmasNovelLibPlay(kindIn, Number(times) || 0);
     return;
@@ -176586,7 +176621,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     xmasNovelSe(kind);
     return;
   }
-  const n = Math.max(1, Math.min(3, xmasNovelSeTimesOf(kind, row, times)));
+  const n = Math.max(1, Math.min(kind === 'bell' ? 13 : 3, xmasNovelSeTimesOf(kind, row, times)));
   const wait = xmasNovelSeLast.kind === kind ? Math.max(0, seq.hold - (Date.now() - xmasNovelSeLast.at)) : 0;
   for (let i = 0; i < n; i += 1) {
     const at = wait + i * seq.gap;
@@ -178277,6 +178312,11 @@ const XmasNovelScreen = ({
     return () => clearTimeout(id);
   }, [axNow]);
   const ambSceneId = st && st.scene ? st.scene.id : '';
+  const seSceneRef = useRef('');
+  useEffect(() => {
+    if (seSceneRef.current && seSceneRef.current !== ambSceneId) xmasNovelLibStopAll(0.8);
+    seSceneRef.current = ambSceneId;
+  }, [ambSceneId]);
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   xmasNovelSeWhere = ambBg;
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);

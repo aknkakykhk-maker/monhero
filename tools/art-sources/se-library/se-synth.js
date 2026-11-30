@@ -438,13 +438,13 @@
 
   // 鐘(合成版)「ゴォーン」。f 高さ(既定 98Hz。低いほど不吉)
   S.bellToll = (ctx, out, o = {}) => {
-    const f0 = o.f || 98, t = ctx.currentTime + 0.02, bus = withReverb(ctx, out, 4, 0.45);
+    const f0 = o.f || 98, t = ctx.currentTime + 0.02, master = gainNode(ctx, out, 1), bus = withReverb(ctx, master, 4, 0.45);
     const lp = filter(ctx, bus, 'lowpass', 3000, 0.7);
     // 鐘の倍音(ハム音・基音・短三度・五度・オクターブ…)。高い音ほど早く消える
     [[0.5, 0.35, 7], [1, 0.3, 5], [1.19, 0.18, 3.5], [1.5, 0.12, 3], [2, 0.12, 2.6], [2.52, 0.06, 1.8], [3.01, 0.05, 1.4], [4.1, 0.03, 1]]
       .forEach(([m, v, d]) => tone(ctx, lp, t, { f: f0 * m, dur: d, peak: v, attack: 0.004, detune: (m * 7) % 5 - 2 }));
     noiseHit(ctx, lp, t, { f: 1800, q: 1, dur: 0.05, peak: 0.25 }); // 撞木が当たる
-    return { dur: 7.5 };
+    const h = looper(ctx, master, []); h.dur = 7.5; return h; // r1130: 止める口(場面が変わったら静かに抜く)
   };
 
   // 扉のきしみ「ギィィ……」(こすれて引っかかる音を、木の箱の響きに通す)。len 長さ / high 高めのきしみ
@@ -493,24 +493,30 @@
   const CHIME_TRAILER = [[196, 1, 1.4], [392.5, 0.6, 1.4], [588, 0.35, 1.4], [1034, 0.2, 1.4]];
   S.clockChime = (ctx, out, o = {}) => {
     const trailer = o.style === 'trailer';
-    const n = o.count || 1, every = o.every || (trailer ? 0.7 : 1.6), t0 = ctx.currentTime + 0.02, len = trailer ? 3.2 : 6;
-    const g = gainNode(ctx, out, trailer ? 0.34 : 0.3); // 打が重なっても -1dBFS を超えない大きさ
-    const bus = trailer ? g : withReverb(ctx, g, 2.8, 0.36);
+    //   r1130(社長「柱時計が1回なるとかなのになり続けてる」): 前は低い倍音の減り方が遅く(時定数 2 秒)、1打が 6 秒+残響 2.8 秒ずっと鳴っていた。
+    //   減り方の時定数を 0.75 秒までにして、1打は約 4 秒で消える。止める口(h.stop)も付けた(場面が変わったら残響ごと静かに抜く)
+    const n = o.count || 1, every = o.every || (trailer ? 0.7 : 1.6), t0 = ctx.currentTime + 0.02, len = trailer ? 3.2 : 4;
+    const master = gainNode(ctx, out, 1);
+    const g = gainNode(ctx, master, trailer ? 0.34 : 0.3); // 打が重なっても -1dBFS を超えない大きさ
+    const bus = trailer ? g : withReverb(ctx, g, 2, 0.34);
+    const stops = [];
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every;
       (trailer ? CHIME_TRAILER : CHIME_DARK).forEach(([f, a, d]) => {
         const osc = ctx.createOscillator(), e = ctx.createGain();
         osc.type = 'sine'; osc.frequency.value = f;
         e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004);
-        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / d);
-        osc.connect(e).connect(bus); osc.start(t); osc.stop(t + len + 0.05);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, Math.min(1 / d, 0.75));
+        osc.connect(e).connect(bus); osc.start(t); osc.stop(t + len + 0.05); stops.push(() => osc.stop());
       });
       if (!trailer) {
         tone(ctx, bus, t, { f: 92, to: 52, glide: 0.1, dur: 0.25, peak: 0.6 });
         noiseHit(ctx, bus, t, { pink: true, type: 'lowpass', f: 320, dur: 0.08, peak: 0.5, offset: 0.37 * i });
       }
     }
-    return { dur: (n - 1) * every + len + (trailer ? 0 : 2.8) };
+    const h = looper(ctx, master, stops);
+    h.dur = (n - 1) * every + len + (trailer ? 0 : 2);
+    return h;
   };
 
   // 柱時計のねじを巻く「ジリ……ジリ……」(r1129)。歯止めが1歯ずつ落ちる硬い音と、ばねが締まる低い唸り。count 歯 / every 間(既定 0.13 秒)
