@@ -2509,6 +2509,9 @@ function MonsterHeroGame() {
   // レジェンドブリーダーへの招待状を見たか(LEGEND_BREEDER_PASS_SEEN_KEY・2026-11-05)。立っていれば優待パス還元
   const [legendPassSeenFlag, setLegendPassSeenFlag] = useState(false);
   const [legendPassSeenLoaded, setLegendPassSeenLoaded] = useState(false);
+  // ビートランク80の優待券のお話を見たか(BEAT_RANK_PASS_SEEN_KEY・2026-11-30)。立っていれば全曲の EXPERT・MASTER が最初から開く
+  const [beatRankPassSeenFlag, setBeatRankPassSeenFlag] = useState(false);
+  const [beatRankPassSeenLoaded, setBeatRankPassSeenLoaded] = useState(false);
   // 助手とおしゃべりのお話を見たか(ASSISTANT_CHAT_STORY_SEEN_KEY)。読み終えるまで流さない
   const [assistantChatStorySeenFlag, setAssistantChatStorySeenFlag] = useState(false);
   const [assistantChatStorySeenLoaded, setAssistantChatStorySeenLoaded] = useState(false);
@@ -6063,6 +6066,16 @@ function MonsterHeroGame() {
     if (rhythmEventStoryStartedRef.current.includes(LEGEND_BREEDER_PASS_STORY_ID)) return;
     setRhythmEventStoryPending(LEGEND_BREEDER_PASS_STORY_ID);
   }, [legendPassSeenLoaded, legendPassSeenFlag, breederLevel?.level, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  // ビートランク80の優待券を、ビートランク80に届いたあとの HOME で1回だけ流す(2026-11-30 社長)。置き方は上の招待状と同じ。
+  // ランクは見るたびに経験値から数え直す(playerRankInfo)。見たか(飛ばしたか)は新しいキーの印
+  const beatRankNow = playerRankInfo(beatRank?.xp).rank;
+  useEffect(() => {
+    if (!beatRankPassSeenLoaded || beatRankPassSeenFlag) return;
+    if (!(Number(beatRankNow) >= RHYTHM_BEAT_RANK_PASS_RANK)) return;
+    if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
+    if (rhythmEventStoryStartedRef.current.includes(BEAT_RANK_PASS_STORY_ID)) return;
+    setRhythmEventStoryPending(BEAT_RANK_PASS_STORY_ID);
+  }, [beatRankPassSeenLoaded, beatRankPassSeenFlag, beatRankNow, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   // 助手とおしゃべりのお話を、公開のあとの最初の HOME で1回だけ流す(2026-10-14・社長の決定)。置き方は上の HELL のお話と同じ
   useEffect(() => {
     if (!EVENT_REPLAY_RELEASE_FLAGS.assistantChat) return;
@@ -8044,6 +8057,10 @@ function MonsterHeroGame() {
       }
       // レジェンドブリーダーへの招待状を見たか(優待パス還元の印・2026-11-05)。true のときだけ見た扱い
       try { setLegendPassSeenFlag((await storeGet(LEGEND_BREEDER_PASS_SEEN_KEY, false, false)) === true); setLegendPassSeenLoaded(true); } catch {}
+      // ビートランク80の優待券を見たか(2026-11-30)。true のときだけ見た扱い。
+      // ビートランクはモンヒロビートを開いたときに読むので、HOME でお話を流すかを決めるために起動時にも読む(経験値の多いほうを残す・書きこまない)
+      try { setBeatRankPassSeenFlag((await storeGet(BEAT_RANK_PASS_SEEN_KEY, false, false)) === true); setBeatRankPassSeenLoaded(true); } catch {}
+      try { const savedRank = normalizeBeatRank(await storeGet(BEAT_RANK_KEY, null, false)); setBeatRank((prev) => (prev && prev.xp >= savedRank.xp ? prev : savedRank)); } catch {}
       // 助手とおしゃべりのお話を見たか。おしゃべりの公開(assistantChat)のあとだけ読む
       if (EVENT_REPLAY_RELEASE_FLAGS.assistantChat) {
         try { setAssistantChatStorySeenFlag((await storeGet(ASSISTANT_CHAT_STORY_SEEN_KEY, false, false)) === true); setAssistantChatStorySeenLoaded(true); } catch {}
@@ -9466,6 +9483,15 @@ function MonsterHeroGame() {
     setLegendPassSeenFlag(true);
     try { storeSet(LEGEND_BREEDER_PASS_SEEN_KEY, true, false); } catch {}
   }, []);
+  // ビートランク80の優待券を「見た」にする(=優待券を受け取る)。本編で流したときだけ通す(回想・デバッグからは立てない)。
+  // 難易度の判定(rhythmDifficultyUnlocked)とヘルプは、印を見て書きかえる
+  RHYTHM_BEAT_RANK_PASS.on = beatRankPassSeenFlag === true;
+  useEffect(() => { HELP_PLAYER_FLAGS.beatRankPass = beatRankPassSeenFlag === true; }, [beatRankPassSeenFlag]);
+  const markBeatRankPassSeen = useCallback(() => {
+    RHYTHM_BEAT_RANK_PASS.on = true;
+    setBeatRankPassSeenFlag(true);
+    try { storeSet(BEAT_RANK_PASS_SEEN_KEY, true, false); } catch {}
+  }, []);
   // 助手とおしゃべりのお話を「見た」にする。回想の画面からは保存へ直接書かず、この関数を通す
   const markAssistantChatStorySeen = useCallback(() => {
     setAssistantChatStorySeenFlag(true);
@@ -9489,6 +9515,7 @@ function MonsterHeroGame() {
     rhythmHellStorySeen: rhythmHellStorySeenFlag,
     assistantChatStorySeen: assistantChatStorySeenFlag,
     legendBreederPassSeen: legendPassSeenFlag,
+    beatRankPassSeen: beatRankPassSeenFlag,
     tacticsTypesSeen: tacticsTypesStorySeenFlag,
     cardBattleIntroSeen: cardBattleIntroSeenFlag,
     monbeatCupEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(MONBEAT_CUP_STORY_ID),
@@ -25805,6 +25832,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // 助手とおしゃべりのお話は、本編で流したときだけ「見た」にする(回想・デバッグでは立てない)
           if(event&&event.id===ASSISTANT_CHAT_STORY_ID&&eventReplay.live&&!eventReplay.debug) markAssistantChatStorySeen();
           if(event&&event.id===LEGEND_BREEDER_PASS_STORY_ID&&eventReplay.live&&!eventReplay.debug) markLegendPassSeen();
+          if(event&&event.id===BEAT_RANK_PASS_STORY_ID&&eventReplay.live&&!eventReplay.debug) markBeatRankPassSeen();
           if(event&&event.id===TACTICS_TYPES_STORY_ID&&eventReplay.live&&!eventReplay.debug) markTacticsTypesStorySeen();
           // ハロウィン・ナイトの終章は、本編で見終えたら「流し直した」も立てる(はじめて見た人にも、もう流さない)
           if(event&&(event.id===RAID_JACK_ENDING_CLEARED_ID||event.id===RAID_JACK_ENDING_NOTCLEARED_ID)&&eventReplay.live&&!eventReplay.debug) markRaidJackEndingReplayed();
@@ -25837,6 +25865,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===ASSISTANT_CHAT_STORY_ID) markAssistantChatStorySeen();
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===LEGEND_BREEDER_PASS_STORY_ID) markLegendPassSeen();
+          if(eventReplay.live&&!eventReplay.debug&&event&&event.id===BEAT_RANK_PASS_STORY_ID) markBeatRankPassSeen();
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===TACTICS_TYPES_STORY_ID) markTacticsTypesStorySeen();
           if(eventReplay.live&&!eventReplay.debug&&event&&(event.id===RAID_JACK_ENDING_CLEARED_ID||event.id===RAID_JACK_ENDING_NOTCLEARED_ID)) markRaidJackEndingReplayed();
           // MFバトルカードのはじまりは、飛ばしたら HOME のまま(入口から入れる)

@@ -710,9 +710,13 @@ const ERUBIN_JOIN_STORY_ID = 'erubin_join_2026_11';
 // 見た印は新しいキー(既存のキーには触らない・CLAUDE.md ⑦)。最後まで見ても飛ばしても立つ。立っている人だけ、ビートP交換所の3つの交換が優待パス還元になる
 const LEGEND_BREEDER_PASS_STORY_ID = 'legend_breeder_pass_2026_11';
 const LEGEND_BREEDER_PASS_SEEN_KEY = 'mh_beat_shop_vip_letter_seen_v1';
+// ビートランク80の優待券(2026-11-30 社長)。ビートランク80(RHYTHM_BEAT_RANK_PASS_RANK)に届いた人の HOME で一度だけ流す。作りは上の招待状と同じ。
+// 見た印は新しいキー(既存のキーには触らない・CLAUDE.md ⑦)。最後まで見ても飛ばしても立つ。立っている人だけ、モンヒロビートの全曲で EXPERT・MASTER が最初から開く
+const BEAT_RANK_PASS_STORY_ID = 'beat_rank_pass_2026_11';
+const BEAT_RANK_PASS_SEEN_KEY = 'mh_rhythm_rank_pass_seen_v1';
 // ヘルプの本文のうち、その端末で条件を満たした人だけに見せるもの(本文のかたまりの playerFlag・2026-11-05)。
 // releaseFlag は全員いっしょの公開の印で、読み込みのときに一度だけ絞り込む。こちらは描くたびに見る(本体が印を読んだら書きかえる)
-const HELP_PLAYER_FLAGS = { legendBreederPass: false };
+const HELP_PLAYER_FLAGS = { legendBreederPass: false, beatRankPass: false };
 const helpPlayerFlagOn = (name) => !!name && HELP_PLAYER_FLAGS[name] === true;
 // 個人杯のお話(2026-10-31)。id は data/assistants.js の EVENT_REPLAYS・CARD_CUP_STORY_ID_FOR_SPLIT と同じ
 const CARD_CUP_STORY_ID = 'card_cup_2026_10_31';
