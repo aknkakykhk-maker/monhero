@@ -74,7 +74,9 @@ const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwrigh
       // IDLE_WHEN=clock: 環境音が時計の層つき(…Clock・clock)になった所と、選ぶのを待つ間で、自動で置く(r1130 社長「二重で鳴るの直ってない気がする」)
       const clockNow = process.env.IDLE_WHEN === 'clock' && (await page.evaluate(() => window.__lastAmb || '')).match(/Clock$|^clock$/);
       const waitNow = process.env.IDLE_WHEN === 'clock' && !!s.sheet;
-      if (IDLE.includes(i) || clockNow || waitNow) {
+      // IDLE_ROWS=1-4-4,4-M-10: その行に着いたら置く(r1130 社長「柱時計が1回鳴るとこも直ってないよ。ずっと鳴ってる」)
+      const rowNow = String(process.env.IDLE_ROWS || '').split(',').filter(Boolean).includes(String(s.row));
+      if (IDLE.includes(i) || clockNow || waitNow || rowNow) {
         // 何も押さずに置き、50ms ごとの口ごとの大きさ(と出口全体)と、鳴らした部品を時刻つきで記録する
         const tl = await page.evaluate(async (sec) => {
           window.__sndLog.splice(0); window.__srcLog.splice(0); const t0 = performance.now(); const xs = []; let lastLen = 0; const ev = [];

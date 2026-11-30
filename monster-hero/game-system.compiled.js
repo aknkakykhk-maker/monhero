@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: bda63ecb6d30c6f8
+// source-sha256: f3712a52d8c11c04
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -177714,6 +177714,7 @@ const xmasNovelAmbientOf = (scene, bgName) => {
 const XMAS_NOVEL_CLOCK_SPAN = 5;
 const XMAS_NOVEL_CLOCK_SE = /^(bell|tick)$|winding|clock|pendulum/;
 const XMAS_NOVEL_CLOCK_TEXT = /柱時計|振り子|ねじを巻|時を打/;
+const XMAS_NOVEL_BELL_SE = /^bell$|clockChime|clock-strike|bell-toll|bellToll/;
 const xmasNovelClockRowsCache = new WeakMap();
 const xmasNovelClockRows = scene => {
   let set = xmasNovelClockRowsCache.get(scene);
@@ -177721,6 +177722,7 @@ const xmasNovelClockRows = scene => {
   set = new Set();
   (scene.rows || []).forEach((r, i) => {
     if (!r) return;
+    if (typeof r.se === 'string' && XMAS_NOVEL_BELL_SE.test(r.se)) return;
     if (typeof r.se === 'string' && XMAS_NOVEL_CLOCK_SE.test(r.se) || XMAS_NOVEL_CLOCK_TEXT.test(String(r.x || ''))) for (let k = i; k <= i + XMAS_NOVEL_CLOCK_SPAN; k += 1) set.add(k);
   });
   xmasNovelClockRowsCache.set(scene, set);

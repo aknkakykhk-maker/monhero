@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b96f6e9ac516ae2d
+// generated-sha256: 2ea57e27a7bb4340
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -79151,6 +79151,7 @@ const xmasNovelAmbientOf = (scene, bgName) => {
 const XMAS_NOVEL_CLOCK_SPAN = 5;
 const XMAS_NOVEL_CLOCK_SE = /^(bell|tick)$|winding|clock|pendulum/;
 const XMAS_NOVEL_CLOCK_TEXT = /柱時計|振り子|ねじを巻|時を打/;
+const XMAS_NOVEL_BELL_SE = /^bell$|clockChime|clock-strike|bell-toll|bellToll/;
 const xmasNovelClockRowsCache = new WeakMap();
 const xmasNovelClockRows = (scene) => {
   let set = xmasNovelClockRowsCache.get(scene);
@@ -79158,6 +79159,9 @@ const xmasNovelClockRows = (scene) => {
   set = new Set();
   (scene.rows || []).forEach((r, i) => {
     if (!r) return;
+    // 鐘を打つ行(鐘・時を打つ・不吉な鐘)は鐘だけを鳴らし、チクタクは呼び込まない(r1130 社長「柱時計が1回鳴るとこも直ってないよ。ずっと鳴ってる」:
+    //   1回の鐘のあと、時計の層のチクタクが5行先まで鳴り続け、前は1打ごとに鐘と同じ高さの胴鳴りも重なって、鐘が鳴り続けているように聞こえた)
+    if (typeof r.se === 'string' && XMAS_NOVEL_BELL_SE.test(r.se)) return;
     if ((typeof r.se === 'string' && XMAS_NOVEL_CLOCK_SE.test(r.se)) || XMAS_NOVEL_CLOCK_TEXT.test(String(r.x || ''))) for (let k = i; k <= i + XMAS_NOVEL_CLOCK_SPAN; k += 1) set.add(k);
   });
   xmasNovelClockRowsCache.set(scene, set);
