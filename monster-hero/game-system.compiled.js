@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f3712a52d8c11c04
+// source-sha256: dfcb64195df19626
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -183788,11 +183788,19 @@ const xmasNovelDeathEntries = script => {
       const d = r.death;
       const who = d.w || d.n || '';
       const key = `${s.id}:${who}`;
+      const matesOf = side => r.body && typeof xmasNovelBodiesOf === 'function' ? xmasNovelBodiesOf(s.rows, idx, {
+        f_A1: side
+      }) : [];
+      const rowInfo = {
+        id: r.id,
+        body: r.body || '',
+        mates: {
+          1: matesOf(1),
+          2: matesOf(2)
+        }
+      };
       if (at[key] != null) {
-        list[at[key]].rows.push({
-          id: r.id,
-          body: r.body || ''
-        });
+        list[at[key]].rows.push(rowInfo);
         return;
       }
       at[key] = list.length;
@@ -183800,10 +183808,7 @@ const xmasNovelDeathEntries = script => {
       list.push({
         id: key,
         sc: s.id,
-        rows: [{
-          id: r.id,
-          body: r.body || ''
-        }],
+        rows: [rowInfo],
         w: d.w || '',
         n: d.n || '',
         p: String(d.p || ''),
@@ -183813,14 +183818,6 @@ const xmasNovelDeathEntries = script => {
         title: String(s.title || ''),
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : s.bg || '') || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
-        mates: r.body && typeof xmasNovelBodiesOf === 'function' ? {
-          1: xmasNovelBodiesOf(s.rows, idx, {
-            f_A1: 1
-          }),
-          2: xmasNovelBodiesOf(s.rows, idx, {
-            f_A1: 2
-          })
-        } : null,
         noBlood: !!r.noBlood || d.w === 'issa'
       });
     });
@@ -184023,8 +184020,9 @@ const XmasNovelDeathPhoto = ({
   const monster = !!(c && c.kind === 'monster');
   const r = ar || (monster ? 1 : 0.4);
   const len0 = Math.min(monster ? 46 : 70, 30 / r);
-  const side = who === 'sorashido' && e.w === 'lead' ? 2 : 1;
-  const mates = e.pose === 'body' && e.mates && Array.isArray(e.mates[side]) ? e.mates[side].filter(m => m && m !== who).slice(0, 3) : [];
+  const row = e.rows.find(x => x.body === who) || e.rows.find(x => x.body === 'lead' || x.body === 'partner') || e.rows[0];
+  const side = row && row.body === 'partner' ? who === 'atsu' ? 2 : 1 : who === 'sorashido' ? 2 : 1;
+  const mates = e.pose === 'body' && row && row.mates && Array.isArray(row.mates[side]) ? row.mates[side].filter(m => m && m !== who).slice(0, 3) : [];
   const len = mates.length ? Math.round(len0 * (mates.length === 1 ? 0.82 : 0.7)) : len0;
   const mateSrc = m => typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(m) : '';
   return React.createElement("span", {
@@ -184047,7 +184045,10 @@ const XmasNovelDeathPhoto = ({
   }) : null, React.createElement("span", {
     className: "cold"
   }), e.pose !== 'lost' && !e.noBlood && React.createElement("span", {
-    className: "pool"
+    className: "pool",
+    style: mates.length ? {
+      width: '92%'
+    } : undefined
   }), e.pose === 'lost' && React.createElement(React.Fragment, null, React.createElement("span", {
     className: "drag",
     style: {
@@ -184088,8 +184089,8 @@ const XmasNovelDeathPhoto = ({
       style: {
         '--len': len * 0.92,
         '--r': 0.4,
-        left: `${50 + (j % 2 === 0 ? 24 : -24)}%`,
-        bottom: `${13 + 10 * (Math.floor(j / 2) + 1)}%`
+        left: `${50 + (j % 2 === 0 ? 20 : -22)}%`,
+        bottom: `${15 + 3 * j}%`
       }
     }, React.createElement("img", {
       src: ms,
@@ -184124,7 +184125,7 @@ const XmasNovelDeathPhoto = ({
         bottom: '2%'
       } : {}),
       ...(mates.length ? {
-        left: '42%'
+        left: '38%'
       } : {})
     }
   }, React.createElement("img", {
