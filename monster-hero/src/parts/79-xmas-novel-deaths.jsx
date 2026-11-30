@@ -53,7 +53,7 @@ const xmasNovelDeathEntries = (script) => {
       const fallen = Array.isArray(r.fx) && r.fx.includes('fallen');
       list.push({
         id: key, sc: s.id, rows: [rowInfo], w: d.w || '', n: d.n || '', p: String(d.p || ''), h: String(d.h || ''),
-        end: endOf(s), ch: s.chapter || '', title: String(s.title || ''),
+        end: endOf(s), ch: s.chapter || '', title: String(s.title || ''), sceneRows: s.rows || [], // 描き下ろしの影の姿勢を、遺体の行の文から選ぶ
         // 背景: その行の場面の背景。結末の札だけの場面(背景の指定が無い)は、場所の文から選ぶ(「薪小屋」→ 通り道の絵 など)
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : (s.bg || '')) || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
@@ -190,6 +190,8 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-ph .lie img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); filter: brightness(0) drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .mh-nvd-ph .sit { position: absolute; left: 50%; bottom: -34%; height: 118%; transform: translateX(-50%) rotate(-8deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 62%,transparent 78%); mask-image: linear-gradient(180deg,#000 62%,transparent 78%); }
 .mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
+.mh-nvd-ph .lie > .mh-nv-sil { position: absolute; inset: 0; width: 100%; height: 100%; color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
+.mh-nvd-ph .silup { position: absolute; left: 50%; bottom: 9%; height: 74%; width: auto; max-width: 90%; transform: translateX(-50%); color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .mh-nvd-ph .fallen { position: absolute; left: 50%; bottom: 9%; width: 70%; transform: translateX(-50%); }
 .mh-nvd-ph .fallen svg { width: 100%; height: auto; display: block; }
 .mh-nvd-ph .lostwrap { position: absolute; inset: 0; opacity: .78; -webkit-mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); } /* 行方知れず: 血を出さず、片側が雪・暗がりに薄れる */
@@ -244,6 +246,12 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
   const mates = e.pose === 'body' && row && row.mates && Array.isArray(row.mates[side]) ? row.mates[side].filter((m) => m && m !== who).slice(0, 3) : [];
   const len = mates.length ? Math.round(len0 * (mates.length === 1 ? 0.82 : 0.7)) : len0;
   const mateSrc = (m) => (typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(m) : '');
+  // 描き下ろしの影(2026-11-30 社長「形を模倣して新たにシルエットを作る」)。姿勢と小物は遺体の行の文から
+  const silOf = (w) => (typeof xmasNovelSilFor === 'function' && typeof xmasNovelSilBuild === 'function' && w ? (() => { const a = xmasNovelSilFor(w, e.sceneRows, { f_A1: side }); return { ...a, g: xmasNovelSilBuild(w, a.pose, a.props), up: a.pose === 'sit' || a.pose === 'chair' || a.pose === 'slump' }; })() : null);
+  const sil = silOf(who);
+  const silBody = (w, sv, st, key) => (sv.up
+    ? <XmasNovelSil key={key} who={w} pose={sv.pose} props={sv.props} className="silup" style={st} />
+    : <span key={key} className="lie" style={{ '--len': st.len, '--r': sv.g.ar, ...(st.left ? { left: st.left } : {}), ...(st.bottom ? { bottom: st.bottom } : {}) }}><XmasNovelSil who={w} pose={sv.pose} props={sv.props} /></span>);
   return (
     <span className="mh-nvd-ph" data-snow={bg.snow ? '' : undefined} aria-hidden="true">
       <span className="bg" style={bg.img ? { backgroundImage: `url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad || '#111' }} />
@@ -254,9 +262,11 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
         <span className="drag" style={{ left: '18%', width: '62%', bottom: '19%', transform: 'rotate(-4deg)' }} />
         <span className="drag" style={{ left: '24%', width: '54%', bottom: '15%', transform: 'rotate(-3deg)' }} />
       </>)}
-      {shape !== 'body' && <span className={`fallen${e.pose === 'lost' ? ' lost' : ''}`} data-xmas-novel-death-shape={shape}>{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
+      {sil && e.pose !== 'lost' && mates.map((m, j) => { const sv = silOf(m); return sv ? silBody(m, sv, sv.up ? { left: `${50 + (j % 2 === 0 ? 27 : -27)}%`, height: '62%' } : { len: Math.round(len * 0.9), left: `${50 + (j % 2 === 0 ? 20 : -22)}%`, bottom: `${16 + 4 * j}%` }, `m-${m}`) : null; })}
+      {sil && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="sil">{silBody(who, sil, sil.up ? (mates.length ? { left: '42%' } : {}) : { len: Math.min(sil.g.ar > 0.5 ? 46 : 74, 34 / sil.g.ar), ...(mates.length ? { left: '38%' } : {}) }, 'me')}</span>}
+      {!sil && shape !== 'body' && <span className={`fallen${e.pose === 'lost' ? ' lost' : ''}`} data-xmas-novel-death-shape={shape}>{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
       {/* 並べる人: 2人とも床(血だまり)の上に横へ並べる(奥へ上げると宙に浮いて見えた)。座る人は横に */}
-      {shape === 'body' && mates.map((m, j) => {
+      {!sil && shape === 'body' && mates.map((m, j) => {
         const ms = mateSrc(m);
         if (!ms) return null;
         if (pose === 'sit' || pose === 'slump') return <img key={m} className={pose} src={ms} alt="" draggable={false} style={{ left: `${50 + (j % 2 === 0 ? 26 : -26)}%`, height: '96%', bottom: '-28%' }} />;
@@ -266,7 +276,7 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
           </span>
         );
       })}
-      {shape === 'body' && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="body">{(pose === 'sit' || pose === 'slump'
+      {!sil && shape === 'body' && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="body">{(pose === 'sit' || pose === 'slump'
         ? <img className={pose} src={src} alt="" draggable={false} onError={() => setBroken(true)} />
         : (
           <span className="lie" style={{ '--len': len, '--r': r, ...(monster ? { bottom: '2%' } : {}), ...(mates.length ? { left: '38%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}

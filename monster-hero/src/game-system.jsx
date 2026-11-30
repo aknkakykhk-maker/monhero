@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5cc88599c85f2f67
+// generated-sha256: 7ead18346b5773ca
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77267,6 +77267,441 @@ const xmasNovelClockTick = (tock) => {
   } catch (e) { /* 鳴らせなくても選べる */ }
 };
 
+// ---- part: 79-xmas-novel-silhouettes.jsx ----
+// ===== 事件簿の影絵(シルエット)を描き下ろす(2026-11-30 社長「既存の画像をただシルエットにするんじゃなくて形を模倣して新たにシルエットを作ることはできる？」) =====
+//   前は立ち絵を brightness(0) で黒くして -90度回していた(立った人が倒れただけに見えた)。ここでは人ごとの特徴(髪型・帽子・服の裾・羽・尾・体つき)を
+//   骨組みと部品で持ち、姿勢(うつ伏せ・仰向け・手を伸ばす・横向き・うずくまる・ねじれ・壁にもたれる・椅子・机に突っ伏す)ごとに SVG で描く。
+//   床に倒れた姿は「上から見た輪郭」を床の奥行きでつぶして描く(腕・脚の崩れ方と髪・スカートの広がりが見える)。
+//   絵の決まり: 色は1色(呼ぶ側の CSS で黒・桃色・光る縁をつける)。台本の文は変えない。保存は増やさない。
+//   姿勢は台本の文(遺体の行)の言葉から選ぶ(xmasNovelSilPoseOf)。小物(探偵の帽子・ノートパソコン・ランタン・ノート・ろうそく)も文から。
+//   見張り: tools/novel/xmas-novel-sil-check.js / 一覧の止め絵: tools/novel/xmas-novel-sil-sheet.js
+const XMAS_NOVEL_SIL_R = Math.PI / 180;
+const xmasNovelSilDir = (a) => [Math.cos(a * XMAS_NOVEL_SIL_R), Math.sin(a * XMAS_NOVEL_SIL_R)];
+const xmasNovelSilRot = (v, a) => { const c = Math.cos(a * XMAS_NOVEL_SIL_R); const s = Math.sin(a * XMAS_NOVEL_SIL_R); return [v[0] * c - v[1] * s, v[0] * s + v[1] * c]; };
+const xmasNovelSilAdd = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k];
+const xmasNovelSilLerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const xmasNovelSilNorm = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+const xmasNovelSilF = (n) => Math.round(n * 10) / 10;
+// なめらかな閉じた線(Catmull-Rom → 3次ベジェ)
+const xmasNovelSilSmooth = (pts) => {
+  const n = pts.length; const f = (p) => `${xmasNovelSilF(p[0])} ${xmasNovelSilF(p[1])}`;
+  let d = `M${f(pts[0])}`;
+  for (let i = 0; i < n; i += 1) {
+    const p0 = pts[(i - 1 + n) % n]; const p1 = pts[i]; const p2 = pts[(i + 1) % n]; const p3 = pts[(i + 2) % n];
+    d += `C${f([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6])} ${f([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6])} ${f(p2)}`;
+  }
+  return `${d}Z`;
+};
+const xmasNovelSilPoly = (pts) => `M${pts.map((p) => `${xmasNovelSilF(p[0])} ${xmasNovelSilF(p[1])}`).join('L')}Z`;
+// 部品の座標系: origin を原点、up の向きを上(y)、その右(x)。k 倍。flip で左右を返す
+const xmasNovelSilFrame = (origin, upAngle, k, flip = 1) => {
+  const up = xmasNovelSilDir(upAngle); const right = xmasNovelSilRot(up, 90);
+  return (p) => [origin[0] + (p[0] * flip * right[0] + p[1] * up[0]) * k, origin[1] + (p[0] * flip * right[1] + p[1] * up[1]) * k];
+};
+
+// ---- 人ごとの特徴(立ち絵を見て、輪郭に出る物だけを拾った) ----
+//   s=背の高さ / hair=髪型 / hat=帽子 / body=下の服(pants・shorts・skirt・long・coat・lab・robe・mermaid) / extra=羽・襟巻き・ケープ・肩掛け・尾 / boots=長靴
+const XMAS_NOVEL_SIL_TRAITS = Object.freeze({
+  atsu: { s: 1, hair: 'spiky', hat: 'crown', body: 'pants', extra: ['scarf'] }, // とがった髪・小さな王冠・襟巻き・細いズボン
+  myua: { s: 0.94, hair: 'twin', hat: 'santa', body: 'skirt', extra: ['wings'], boots: true }, // 両側に流れる長い巻き髪・天使の羽・ふわふわのスカート
+  sorashido: { s: 0.98, hair: 'neat', body: 'shorts', extra: ['glasses'] }, // 整えた短い髪・めがね・半ズボン
+  kiki: { s: 0.84, hair: 'bob', hat: 'santa', body: 'skirt', boots: true }, // おかっぱ・サンタ帽・小柄
+  momosuke: { s: 0.92, hair: 'wave', hat: 'bunny', body: 'skirt', extra: ['tail'], boots: true }, // うさ耳の帽子・長い髪・しっぽ
+  dra: { type: 'ball', s: 1 }, // まるい顔だけの体・とんがり帽子
+  kyuko: { s: 0.94, hair: 'bob', hat: 'santa', body: 'skirt', extra: ['ribbon'], boots: true }, // おかっぱとリボン・サンタ帽
+  erubin: { s: 1.08, hair: 'short', hat: 'hood', body: 'robe', extra: ['beard', 'cloak'] }, // 頭巾つきの長い外套・ひげ
+  ichika: { s: 0.96, hair: 'long', hat: 'santa', body: 'mermaid' }, // 長い髪・人魚の尾
+  mochimaru: { type: 'blob', s: 1 }, // まるい洋なしの形・くちばし・葉っぱの帽子
+  kuroba: { s: 1.1, hair: 'slick', body: 'coat', extra: ['longscarf', 'cane'] }, // なでつけた髪・長い外套・長い襟巻き・杖
+  shirase: { s: 1, hair: 'bob', body: 'long', extra: ['cape'] }, // おかっぱ・毛皮のケープ・長いスカート
+  kanon: { s: 1, hair: 'long', body: 'long', extra: ['shawl'] }, // まっすぐの長い髪・肩掛け・長いワンピース
+  issa: { s: 1.05, hair: 'short', body: 'lab' }, // 白衣
+  haitani: { s: 1.08, hair: 'slick', body: 'pants', extra: ['tails'] }, // 燕尾服の紳士(絵なし)
+  grandfather: { s: 1.04, hair: 'short', body: 'coat' },
+  momosuke_mother: { s: 1, hair: 'wave', body: 'long' },
+  kyuko_child: { s: 0.7, child: true, hair: 'bob', body: 'skirt', extra: ['ribbon'] },
+  momosuke_child: { s: 0.7, child: true, hair: 'wave', body: 'skirt' },
+});
+const XMAS_NOVEL_SIL_GENERIC = Object.freeze({ s: 1, hair: 'short', body: 'pants' });
+const xmasNovelSilTraits = (who) => XMAS_NOVEL_SIL_TRAITS[who] || XMAS_NOVEL_SIL_GENERIC;
+
+// ---- 姿勢 ----
+//   t=胴の向き(度・頭のほう。180=頭が左) / tilt=首の傾き / floor=床に倒れている(上から見た輪郭をつぶす)
+//   腕・脚は [付け根の角度, 先の角度](胴の下向きを0、外へ開くほど大きく。負は体の内側へ)。fl=脚の縮み(こちらへ向いた脚)
+const XMAS_NOVEL_SIL_POSES = Object.freeze({
+  stand: { t: -90, tilt: 0, aA: [10, 4], aB: [10, 4], lA: [4, 1], lB: [4, 1] },
+  // うつ伏せ: 片腕は頭の横に曲げ、片腕は体に沿って。顔は横へ
+  prone: { floor: true, t: 182, tilt: 24, aA: [128, 178], aB: [22, 8], lA: [5, 2], lB: [14, 4] },
+  // 仰向け: 片腕を投げ出し、片膝が外へ
+  supine: { floor: true, t: 179, tilt: -14, aA: [58, 30], aB: [112, 150], lA: [7, 2], lB: [20, 6] },
+  // 手を伸ばしたまま: 片腕を頭の先へまっすぐ。這うように片膝を曲げる
+  reach: { floor: true, t: 181, tilt: 12, aA: [168, 176], aB: [44, 98], lA: [4, 0], lB: [26, -8] },
+  // 横向き: 両膝をそろえて片側へ曲げ、腕を前へ
+  side: { floor: true, t: 182, tilt: -18, aA: [-40, -100], aB: [30, 70], lA: [-14, -2], lB: [26, -10] },
+  // うずくまる・丸くなる: 膝を胸へ、腕で抱える
+  curl: { floor: true, t: 186, tilt: -30, aA: [-95, -150], aB: [105, 165], lA: [-78, 30], lB: [88, -22], tk: 0.86 },
+  // ねじれた姿: 首と腕と脚が不自然な向き
+  twist: { floor: true, t: 186, tilt: 52, aA: [62, 168], aB: [-34, -112], lA: [52, -46], lB: [-6, 16] },
+  // 壁にもたれて座りこむ(横から): 背は壁、首が前へ落ち、腕はだらりと床へ、脚は前へ投げ出して片膝が少し立つ
+  sit: { profile: true, t: -100, tilt: 62, hu: -78, aA: [88, 40], aB: [80, 20], lA: [-24, 26], lB: [-2, 3] },
+  // 椅子に座ったまま: 首がうなだれ、手は膝の上
+  // 椅子・机は横から見た形(profile: 腕と脚は向きをそのまま書く・度)。椅子に座ったまま首がうなだれ、手は膝の上
+  chair: { profile: true, t: -96, tilt: 52, hu: -74, aA: [74, 4], aB: [66, -4], lA: [-2, 92], lB: [4, 96] },
+  // 机に突っ伏す: 組んだ腕の上に頭。胴から下は机に隠れる
+  slump: { profile: true, t: -46, tilt: 78, hu: -64, aA: [62, -6], aB: [54, 0], lA: [0, 90], lB: [6, 94] },
+});
+const XMAS_NOVEL_SIL_SQUASH = 0.68; // 床に倒れた体を奥行きでつぶす割合
+
+// ---- 髪・帽子の形(頭の半径を1とした頭の座標。x=右・y=上) ----
+const XMAS_NOVEL_SIL_HAIR = Object.freeze({
+  spiky: { poly: true, pts: [[1.02, 0.1], [1.35, 0.55], [0.95, 0.75], [1.05, 1.25], [0.55, 1.05], [0.35, 1.55], [0.02, 1.12], [-0.4, 1.5], [-0.55, 1.02], [-1.08, 1.22], [-0.98, 0.7], [-1.42, 0.45], [-1.04, 0.1], [-1.25, -0.3], [-0.95, -0.25]] },
+  neat: { pts: [[1.06, 0.15], [1.08, 0.7], [0.75, 1.12], [0.05, 1.24], [-0.7, 1.12], [-1.08, 0.7], [-1.1, 0.1], [-0.95, -0.2], [0.95, -0.2]] },
+  slick: { pts: [[1.03, 0.25], [0.98, 0.78], [0.55, 1.12], [-0.25, 1.18], [-0.85, 0.95], [-1.08, 0.45], [-1.06, -0.05], [0.95, -0.05]] },
+  short: { pts: [[1.08, 0.1], [1.12, 0.62], [0.85, 1.1], [0.3, 1.3], [-0.35, 1.28], [-0.88, 1.08], [-1.14, 0.6], [-1.1, 0.05], [0, -0.1]] },
+  bob: { pts: [[1.22, -0.85], [1.28, 0.1], [1.1, 0.82], [0.55, 1.22], [-0.2, 1.3], [-0.85, 1.12], [-1.22, 0.62], [-1.32, -0.1], [-1.26, -0.9], [-0.95, -0.98], [-0.85, -0.3], [0.85, -0.3], [0.92, -0.98]] },
+  long: { pts: [[1.32, -3.4], [1.42, -1.6], [1.34, -0.2], [1.18, 0.7], [0.6, 1.22], [-0.2, 1.3], [-0.9, 1.08], [-1.25, 0.55], [-1.38, -0.4], [-1.46, -1.8], [-1.36, -3.4], [-0.95, -3.55], [-0.9, -0.5], [0.9, -0.5], [0.95, -3.55]] },
+  wave: { pts: [[1.4, -3.1], [1.62, -2.3], [1.4, -1.5], [1.6, -0.6], [1.25, 0.6], [0.6, 1.24], [-0.2, 1.3], [-0.95, 1.05], [-1.35, 0.4], [-1.62, -0.7], [-1.42, -1.5], [-1.66, -2.3], [-1.44, -3.15], [-1.0, -3.4], [-0.9, -0.5], [0.9, -0.5], [1.0, -3.4]] },
+  // 両側に流れる長い巻き髪(みゅあ)
+  twin: { pts: [[1.6, -3.7], [2.1, -2.9], [1.82, -2.1], [2.15, -1.2], [1.8, -0.3], [1.55, 0.45], [1.05, 1.0], [0.3, 1.3], [-0.4, 1.28], [-1.08, 0.98], [-1.55, 0.45], [-1.8, -0.3], [-2.15, -1.2], [-1.82, -2.1], [-2.1, -2.9], [-1.6, -3.7], [-1.05, -3.95], [-1.1, -0.6], [1.1, -0.6], [1.05, -3.95]] },
+});
+// 帽子(頭の座標)。santa は先が横へ垂れて先に玉 / bunny はうさ耳が両側へ垂れる / crown は小さな王冠 / hood は頭巾
+const xmasNovelSilHat = (kind, H, up, r, add) => {
+  if (!kind) return;
+  const fr = xmasNovelSilFrame(H, up, r);
+  if (kind === 'santa') {
+    add({ d: xmasNovelSilSmooth([[-1.12, 0.42], [-1.0, 1.0], [-0.45, 1.5], [0.25, 1.75], [0.95, 1.85], [1.6, 1.55], [1.95, 0.95], [1.72, 0.9], [1.3, 1.2], [0.95, 1.05], [1.15, 0.45], [0, 0.55]].map(fr)) });
+    add({ c: fr([1.9, 0.75]), r: r * 0.36 });
+    add({ l: [fr([-1.22, 0.42]), fr([1.22, 0.42])], w: r * 0.42 });
+  } else if (kind === 'bunny') {
+    add({ d: xmasNovelSilSmooth([[-1.12, 0.4], [-0.95, 1.05], [-0.3, 1.42], [0.4, 1.42], [0.98, 1.05], [1.12, 0.4], [0, 0.6]].map(fr)) });
+    add({ d: xmasNovelSilSmooth([[-0.55, 1.2], [-1.2, 1.75], [-1.95, 1.4], [-2.25, 0.4], [-2.05, -0.65], [-1.78, -0.2], [-1.62, 0.55], [-1.1, 0.9]].map(fr)) });
+    add({ d: xmasNovelSilSmooth([[0.55, 1.2], [1.2, 1.75], [1.95, 1.4], [2.25, 0.4], [2.05, -0.65], [1.78, -0.2], [1.62, 0.55], [1.1, 0.9]].map(fr)) });
+    add({ l: [fr([-1.2, 0.4]), fr([1.2, 0.4])], w: r * 0.36 });
+  } else if (kind === 'crown') {
+    add({ poly: true, d: xmasNovelSilPoly([[-0.48, 0.98], [-0.62, 1.58], [-0.3, 1.3], [0, 1.68], [0.3, 1.3], [0.62, 1.58], [0.48, 0.98]].map((p) => xmasNovelSilRot(p, 10)).map(fr)) });
+  } else if (kind === 'hood') {
+    add({ d: xmasNovelSilSmooth([[1.45, -1.25], [1.6, -0.2], [1.5, 0.75], [1.02, 1.42], [0.2, 1.68], [-0.65, 1.58], [-1.32, 1.05], [-1.62, 0.1], [-1.55, -1.2], [-1.0, -1.45], [0, -1.3], [1.0, -1.45]].map(fr)) });
+  }
+};
+
+// ---- 1人の影を組む ----
+//   戻り値 { prims:[{d}|{c,r}|{l:[a,b],w}], box:[x0,y0,x1,y1](つぶしたあと), k(床のつぶし), at:{head,handA,handB,...} }
+const xmasNovelSilHuman = (tr, P, opt) => {
+  const s = tr.s || 1;
+  const kid = !!tr.child;
+  const r = (kid ? 14 : 12.5) * s; // 頭の半径(子どもは頭が大きい)
+  const torso = 42 * s * (P.tk || 1);
+  const neck = 4 * s;
+  const prof = !!P.profile; // 横から見た形(胴の幅は厚みになる)
+  const shW = (prof ? 16 : tr.body === 'coat' || tr.body === 'robe' ? 29 : 25) * s; const waW = (prof ? 13 : 16) * s; const hipW = (prof ? 17 : 21) * s;
+  const ua = 24 * s; const fa = 22 * s; const th = 36 * s; const sh = 34 * s;
+  const fat = P.floor ? 1.2 : 1; // 床に倒れた体は、つぶすと細くなるので手足を太く
+  const armW = 7 * s * fat; const thW = 11 * s * fat; const shnW = 8.5 * s * fat;
+  const prims = [];
+  const add = (p) => prims.push(p);
+  const O = [0, 0];
+  const u = xmasNovelSilDir(P.t); const right = xmasNovelSilRot(u, 90); const down = [-u[0], -u[1]];
+  const N = xmasNovelSilAdd(O, u, torso);
+  const headUp = P.t + (P.tilt || 0);
+  const H = xmasNovelSilAdd(N, xmasNovelSilDir(headUp), (neck + r) * (P.hk || 1));
+  // 腕・脚の向き: 胴の下向きから、A は左(-right)へ・B は右へ開く
+  const limbDir = (side, rel) => (prof ? xmasNovelSilDir(rel) : xmasNovelSilRot(down, side === 'A' ? rel : -rel));
+  const fl = P.fl || [1, 1];
+  const SA = xmasNovelSilAdd(xmasNovelSilAdd(N, down, 5 * s), right, prof ? 0 : -shW / 2 + armW * 0.4);
+  const SB = xmasNovelSilAdd(xmasNovelSilAdd(N, down, 5 * s), right, prof ? 0 : shW / 2 - armW * 0.4);
+  const HA = xmasNovelSilAdd(O, right, prof ? 0 : -hipW / 2 + thW / 2);
+  const HB = xmasNovelSilAdd(O, right, prof ? 0 : hipW / 2 - thW / 2);
+  const arm = (side, S, ang) => { const E = xmasNovelSilAdd(S, limbDir(side, ang[0]), ua); const W = xmasNovelSilAdd(E, limbDir(side, ang[1]), fa); return { S, E, W }; };
+  const leg = (side, Hh, ang) => { const K = xmasNovelSilAdd(Hh, limbDir(side, ang[0]), th * fl[0]); const A = xmasNovelSilAdd(K, limbDir(side, ang[1]), sh * fl[1]); return { H: Hh, K, A, dir: xmasNovelSilNorm([A[0] - K[0], A[1] - K[1]]) }; };
+  const armA = arm('A', SA, P.aA); const armB = arm('B', SB, P.aB);
+  const legA = P.noLegs ? null : leg('A', HA, P.lA); const legB = P.noLegs ? null : leg('B', HB, P.lB);
+  const body = tr.body || 'pants';
+  const extra = tr.extra || [];
+  const at = { head: H, neck: N, hip: O, u, right, handA: armA.W, handB: armB.W, r };
+  // 羽(体の後ろ)
+  if (extra.includes('wings')) {
+    [-1, 1].forEach((sd) => {
+      const fr = xmasNovelSilFrame(xmasNovelSilAdd(N, down, 12 * s), P.t, s * 0.72, sd);
+      add({ poly: true, d: xmasNovelSilPoly([[4, 2], [16, 14], [30, 22], [46, 24], [54, 16], [46, 12], [56, 6], [46, 0], [54, -8], [42, -10], [46, -18], [32, -18], [30, -26], [18, -20], [8, -10]].map(fr)) });
+    });
+  }
+  // 外套のすそ(体の後ろに広がる)
+  if (extra.includes('cloak')) {
+    const hemA = legA ? xmasNovelSilLerp(legA.H, legA.A, 1.02) : O; const hemB = legB ? xmasNovelSilLerp(legB.H, legB.A, 1.02) : O;
+    const sp = xmasNovelSilNorm([hemB[0] - hemA[0], hemB[1] - hemA[1]]);
+    add({ d: xmasNovelSilSmooth([xmasNovelSilAdd(N, right, -shW * 0.62), xmasNovelSilAdd(xmasNovelSilLerp(N, O, 0.5), right, -shW * 0.8), xmasNovelSilAdd(hemA, sp, -16 * s), xmasNovelSilLerp(hemA, hemB, 0.5), xmasNovelSilAdd(hemB, sp, 16 * s), xmasNovelSilAdd(xmasNovelSilLerp(N, O, 0.5), right, shW * 0.8), xmasNovelSilAdd(N, right, shW * 0.62), xmasNovelSilAdd(N, u, 4)]) });
+  }
+  // 髪(頭の後ろに流れる分も)
+  const hairUp = Number.isFinite(P.hu) ? P.hu : headUp; // 机に伏せた頭は、髪と帽子を上向きのまま(長い髪が上へ立たないように)
+  const hair = XMAS_NOVEL_SIL_HAIR[tr.hair];
+  if (hair) { const fr = xmasNovelSilFrame(H, hairUp, r); add(hair.poly ? { poly: true, d: xmasNovelSilPoly(hair.pts.map(fr)) } : { d: xmasNovelSilSmooth(hair.pts.map(fr)) }); }
+  // 胴
+  const fT = xmasNovelSilFrame(O, P.t, 1);
+  const tor = [[-6 * s, torso + 1], [-shW / 2 - 1, torso - 6 * s], [-shW / 2 + 1, torso - 16 * s], [-waW / 2, torso * 0.42], [-hipW / 2, 2 * s], [0, -4 * s], [hipW / 2, 2 * s], [waW / 2, torso * 0.42], [shW / 2 - 1, torso - 16 * s], [shW / 2 + 1, torso - 6 * s], [6 * s, torso + 1]];
+  add({ d: xmasNovelSilSmooth(tor.map(fT)) });
+  add({ l: [N, H], w: 8 * s });
+  add({ c: H, r });
+  // 腕
+  [armA, armB].forEach((a) => { add({ l: [a.S, a.E], w: armW }); add({ l: [a.E, a.W], w: armW * 0.86 }); add({ c: a.W, r: 4.6 * s }); });
+  // 脚(人魚は尾)
+  if (legA && legB) {
+    if (body === 'mermaid') {
+      const K = xmasNovelSilLerp(legA.K, legB.K, 0.5); const A = xmasNovelSilLerp(legA.A, legB.A, 0.5);
+      const d1 = xmasNovelSilNorm([K[0] - O[0], K[1] - O[1]]); const n1 = xmasNovelSilRot(d1, 90);
+      const d2 = xmasNovelSilNorm([A[0] - K[0], A[1] - K[1]]); const n2 = xmasNovelSilRot(d2, 90);
+      add({ d: xmasNovelSilSmooth([xmasNovelSilAdd(O, right, -hipW * 0.6), xmasNovelSilAdd(K, n1, 10 * s), xmasNovelSilAdd(A, n2, 3.5 * s), xmasNovelSilAdd(A, n2, -3.5 * s), xmasNovelSilAdd(K, n1, -10 * s), xmasNovelSilAdd(O, right, hipW * 0.6)]) });
+      const fr = xmasNovelSilFrame(A, Math.atan2(-d2[1], -d2[0]) / XMAS_NOVEL_SIL_R, s);
+      add({ d: xmasNovelSilSmooth([[0, 2], [-10, -6], [-20, -16], [-12, -15], [0, -9], [12, -15], [20, -16], [10, -6]].map(fr)) });
+      at.feet = A;
+    } else {
+      [legA, legB].forEach((g) => {
+        add({ l: [g.H, g.K], w: thW }); add({ l: [g.K, g.A], w: shnW });
+        if (tr.boots) add({ c: xmasNovelSilAdd(g.A, g.dir, -3 * s), r: shnW * 0.68 });
+        add({ l: [g.A, xmasNovelSilAdd(g.A, g.dir, 6 * s)], w: shnW * 0.95 });
+      });
+      at.feet = xmasNovelSilLerp(legA.A, legB.A, 0.5);
+      at.floorY = Math.max(legA.A[1], legB.A[1]) + shnW / 2;
+    }
+  }
+  // すそ(スカート・外套・白衣)は脚の開きに沿って広げる
+  const skirt = (frac, flare, frill) => {
+    if (!legA || !legB) return;
+    const pa = frac > 1 ? xmasNovelSilLerp(legA.K, legA.A, Math.min(1.05, frac - 1)) : xmasNovelSilLerp(legA.H, legA.K, frac);
+    const pb = frac > 1 ? xmasNovelSilLerp(legB.K, legB.A, Math.min(1.05, frac - 1)) : xmasNovelSilLerp(legB.H, legB.K, frac);
+    // 横から見た形では両脚が重なるので、すその広がりは脚に直角に
+    const sp = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) > 2 ? xmasNovelSilNorm([pb[0] - pa[0], pb[1] - pa[1]]) : xmasNovelSilRot(xmasNovelSilNorm([pa[0] - O[0], pa[1] - O[1]]), -90);
+    const ha = xmasNovelSilAdd(pa, sp, -flare * s); const hb = xmasNovelSilAdd(pb, sp, flare * s);
+    const wa = fT([-waW / 2 - 1, torso * 0.36]); const wb = fT([waW / 2 + 1, torso * 0.36]);
+    const midA = xmasNovelSilLerp(wa, ha, 0.5); const midB = xmasNovelSilLerp(wb, hb, 0.5);
+    const hem = [];
+    const n = frill ? 6 : 2;
+    for (let i = 0; i <= n; i += 1) hem.push(xmasNovelSilLerp(ha, hb, i / n));
+    if (frill) {
+      const md = xmasNovelSilNorm([(ha[0] + hb[0]) / 2 - O[0], (ha[1] + hb[1]) / 2 - O[1]]);
+      const scal = hem.flatMap((p, i) => (i < n ? [p, xmasNovelSilAdd(xmasNovelSilLerp(p, hem[i + 1], 0.5), md, 3.2 * s)] : [p]));
+      add({ d: xmasNovelSilSmooth([wa, midA, ...scal, midB, wb]) });
+    } else add({ d: xmasNovelSilSmooth([wa, xmasNovelSilAdd(midA, sp, -2), ...hem, xmasNovelSilAdd(midB, sp, 2), wb]) });
+  };
+  if (body === 'skirt') skirt(0.62, 10, true);
+  if (body === 'long') skirt(1.95, 9, false);
+  if (body === 'robe') skirt(2.0, 12, false);
+  if (body === 'coat') skirt(1.62, 11, false);
+  if (body === 'lab') skirt(1.22, 10, false);
+  if (body === 'shorts' && legA && legB) { add({ l: [legA.H, xmasNovelSilLerp(legA.H, legA.K, 0.55)], w: thW * 1.35 }); add({ l: [legB.H, xmasNovelSilLerp(legB.H, legB.K, 0.55)], w: thW * 1.35 }); }
+  // 燕尾服のすそ
+  if (extra.includes('tails') && legA && legB) { [legA, legB].forEach((g) => add({ d: xmasNovelSilSmooth([xmasNovelSilLerp(g.H, O, 0.4), xmasNovelSilAdd(xmasNovelSilLerp(g.H, g.K, 0.8), xmasNovelSilNorm([g.H[0] - O[0], g.H[1] - O[1]]), 5 * s), xmasNovelSilLerp(g.H, g.K, 0.85), xmasNovelSilLerp(g.H, g.K, 0.3)]) })); }
+  // ケープ・肩掛け・襟巻き
+  if (extra.includes('cape')) add({ d: xmasNovelSilSmooth([[-8, torso + 2], [-shW * 0.78, torso - 5], [-shW * 0.82, torso - 16], [-shW * 0.5, torso - 22], [0, torso - 20], [shW * 0.5, torso - 22], [shW * 0.82, torso - 16], [shW * 0.78, torso - 5], [8, torso + 2]].map((p) => [p[0], p[1]]).map(fT)) });
+  if (extra.includes('shawl')) add({ poly: true, d: xmasNovelSilPoly([[-7, torso + 1], [-shW * 0.72, torso - 4], [-shW * 0.68, torso * 0.3], [-shW * 0.6, torso * 0.12], [-shW * 0.5, torso * 0.3], [-shW * 0.4, torso * 0.1], [-shW * 0.3, torso * 0.32], [shW * 0.3, torso * 0.32], [shW * 0.4, torso * 0.1], [shW * 0.5, torso * 0.3], [shW * 0.6, torso * 0.12], [shW * 0.68, torso * 0.3], [shW * 0.72, torso - 4], [7, torso + 1]].map(fT)) });
+  if (extra.includes('scarf') || extra.includes('longscarf')) {
+    const long = extra.includes('longscarf');
+    add({ l: [fT([-9 * s, torso - 2]), fT([9 * s, torso - 2])], w: 7 * s });
+    add({ d: xmasNovelSilSmooth([fT([5 * s, torso - 3]), fT([(long ? 16 : 13) * s, torso - (long ? 34 : 20) * s]), fT([(long ? 11 : 9) * s, torso - (long ? 37 : 22) * s]), fT([1 * s, torso - 4])]) });
+    if (!long) add({ d: xmasNovelSilSmooth([fT([-6 * s, torso - 1]), fT([-20 * s, torso - 9 * s]), fT([-17 * s, torso - 13 * s]), fT([-4 * s, torso - 5])]) });
+  }
+  if (extra.includes('tail')) {
+    const fr = xmasNovelSilFrame(O, P.t, s);
+    add({ l: [fr([6, 2]), fr([20, -4])], w: 2.6 * s }); add({ l: [fr([20, -4]), fr([28, 6])], w: 2.6 * s });
+    add({ poly: true, d: xmasNovelSilPoly([[28, 12], [24, 4], [33, 5]].map(fr)) });
+  }
+  if (extra.includes('beard')) add({ d: xmasNovelSilSmooth([[-0.7, -0.35], [-0.6, -1.05], [0, -1.45], [0.6, -1.05], [0.7, -0.35], [0, -0.6]].map(xmasNovelSilFrame(H, hairUp, r))) });
+  if (extra.includes('cane') && !P.noLegs) add({ l: [armB.W, xmasNovelSilAdd(armB.W, xmasNovelSilNorm([down[0] * 3 + right[0], down[1] * 3 + right[1]]), 46 * s)], w: 3 * s });
+  if (extra.includes('ribbon')) {
+    const fr = xmasNovelSilFrame(H, hairUp, r);
+    add({ poly: true, d: xmasNovelSilPoly([[-0.95, 0.95], [-1.65, 1.42], [-1.55, 0.72]].map(fr)) });
+    add({ poly: true, d: xmasNovelSilPoly([[-0.95, 0.95], [-0.85, 1.75], [-0.35, 1.38]].map(fr)) });
+    add({ c: fr([-0.95, 0.95]), r: r * 0.2 });
+  }
+  xmasNovelSilHat(tr.hat, H, hairUp, r, add);
+  return { prims, at };
+};
+
+// どら: まるい顔だけの体に、先の垂れたとんがり帽子。手足は小さな突起
+const xmasNovelSilBall = (tr, P) => {
+  const s = tr.s || 1; const R = 30 * s;
+  const prims = []; const add = (p) => prims.push(p);
+  const up = P.floor ? P.t + (P.tilt || 0) + 30 : -90 + (P.tilt || 0) * 0.4;
+  const u = xmasNovelSilDir(up);
+  const C = [0, 0];
+  const fr = xmasNovelSilFrame(C, up, R);
+  // 手足
+  const lean = P.floor ? 1 : 0;
+  [[-1, 1], [1, 1]].forEach(([sd]) => {
+    add({ l: [fr([sd * 0.82, -0.25]), fr([sd * (1.18 + 0.15 * lean), -0.55 + 0.5 * lean])], w: 9 * s });
+    add({ c: fr([sd * (1.18 + 0.15 * lean), -0.55 + 0.5 * lean]), r: 5.5 * s });
+    add({ l: [fr([sd * 0.4, -0.9]), fr([sd * (0.55 + 0.3 * lean), -1.18])], w: 11 * s });
+  });
+  add({ c: C, r: R });
+  // とんがり帽子(ひいらぎの葉の切れこみ・先に玉)
+  add({ d: xmasNovelSilSmooth([[-1.02, 0.3], [-0.85, 0.85], [-0.3, 1.25], [0.45, 1.5], [1.15, 1.55], [1.75, 1.25], [2.05, 0.7], [1.82, 0.62], [1.45, 0.95], [1.05, 0.72], [0.98, 0.3], [0, 0.42]].map(fr)) });
+  add({ c: fr([2.0, 0.5]), r: 0.22 * R });
+  add({ l: [fr([-1.04, 0.3]), fr([1.04, 0.3])], w: 0.26 * R });
+  return { prims, at: { head: C, handA: fr([-1.3, -0.3]), handB: fr([1.3, -0.3]), r: R, u } };
+};
+// もちまる: 洋なしの形の体・横に少し出るくちばし・葉っぱの帽子・短い手足。手を伸ばす姿は片手が長く伸びる
+const xmasNovelSilBlob = (tr, P) => {
+  const s = tr.s || 1;
+  const prims = []; const add = (p) => prims.push(p);
+  const up = P.floor ? P.t + 18 : -90; // 倒れた姿は少し斜めに(真横にするとハムのような塊に見えた)
+  const fr = xmasNovelSilFrame([0, 0], up, s);
+  add({ d: xmasNovelSilSmooth([[-22, 0], [-28, 14], [-28, 32], [-25, 48], [-19, 60], [-9, 68], [0, 70], [9, 68], [19, 60], [25, 48], [28, 32], [28, 14], [22, 0], [0, -2]].map(fr)) });
+  add({ d: xmasNovelSilSmooth([[-29, 44], [-26, 40], [0, 37], [26, 40], [29, 44], [26, 49], [0, 51], [-26, 49]].map(fr)) }); // くちばし
+  add({ d: xmasNovelSilSmooth([[-21, 62], [-23, 70], [-14, 77], [0, 79], [14, 77], [23, 70], [21, 62], [0, 66]].map(fr)) }); // 葉っぱの帽子
+  const reach = P.aA && P.aA[0] > 150;
+  add({ l: [fr([-24, 30]), reach ? fr([-14, 92]) : fr([-36, P.floor ? 34 : 18])], w: 11 * s }); // 左の手(伸ばす姿は頭の先へ)
+  if (reach) add({ c: fr([-13, 95]), r: 6.5 * s });
+  add({ l: [fr([24, 30]), fr([36, P.floor ? 26 : 18])], w: 11 * s });
+  add({ l: [fr([-11, 4]), fr([-14, -6])], w: 13 * s }); add({ l: [fr([11, 4]), fr([14, -6])], w: 13 * s });
+  return { prims, at: { head: fr([0, 52]), handA: reach ? fr([-13, 95]) : fr([-36, 30]), handB: fr([36, 26]), r: 26 * s, u: xmasNovelSilDir(up) } };
+};
+
+// ---- 小物(文から拾う。床の座標で、体のそばに置く) ----
+const xmasNovelSilProps = (list, at, P, s, add) => {
+  const has = (k) => list.includes(k);
+  const u = at.u || [-1, 0];
+  if (has('hat')) { // 探偵の帽子(頭の先に転がっている)
+    const c = xmasNovelSilAdd(xmasNovelSilAdd(at.head, u, at.r * 2.6), at.right || [0, -1], at.r * 0.9);
+    const fr = xmasNovelSilFrame(c, -90 + 14, s);
+    add({ d: xmasNovelSilSmooth([[-15, 0], [-10, 9], [0, 13], [10, 9], [15, 0], [0, -3]].map(fr)) });
+    add({ l: [fr([-19, -1]), fr([19, -1])], w: 4 * s });
+  }
+  if (has('laptop')) { // ノートパソコン(開いた画面と台)
+    const c = P.floor ? xmasNovelSilAdd(at.handB, [0, 0], 1) : xmasNovelSilLerp(at.handA, at.handB, 0.5);
+    const fr = xmasNovelSilFrame(xmasNovelSilAdd(c, [P.floor ? 14 : 0, P.floor ? 4 : -2], 1), P.floor ? -90 - 18 : -90, s);
+    add({ poly: true, d: xmasNovelSilPoly([[-15, 0], [15, 0], [13, 3], [-13, 3]].map(fr)) });
+    add({ poly: true, d: xmasNovelSilPoly([[-13, 2], [-12, 20], [12, 22], [13, 2]].map(fr)) });
+  }
+  if (has('lantern')) { // ランタン(握ったまま)
+    const c = at.handA;
+    const fr = xmasNovelSilFrame(xmasNovelSilAdd(c, [0, 6], 1), -90, s);
+    add({ poly: true, d: xmasNovelSilPoly([[-6, -12], [6, -12], [7, 4], [4, 8], [-4, 8], [-7, 4]].map(fr)) });
+    add({ l: [fr([-3, 8]), fr([0, 14])], w: 2 * s }); add({ l: [fr([3, 8]), fr([0, 14])], w: 2 * s });
+  }
+  if (has('note') && at.neck && at.hip) { // 胸の上のノート
+    const c = xmasNovelSilLerp(at.neck, at.hip, 0.4);
+    const fr = xmasNovelSilFrame(c, -90 + 20, s);
+    add({ poly: true, d: xmasNovelSilPoly([[-11, -8], [11, -8], [12, 8], [-10, 9]].map(fr)) });
+  }
+  if (has('candles')) { // 散らばったろうそく
+    [[34, 6, 70], [46, -4, 20], [58, 10, 110]].forEach(([dx, dy, a]) => {
+      const c = xmasNovelSilAdd(at.head, [dx * s * (u[0] < 0 ? -1 : 1), dy * s], 1);
+      add({ l: [c, xmasNovelSilAdd(c, xmasNovelSilDir(a), 13 * s)], w: 4 * s });
+    });
+  }
+  if (has('peace')) { // ピースの形の手
+    const c = at.handB; const d = xmasNovelSilNorm([at.handB[0] - at.hip[0], at.handB[1] - at.hip[1]]);
+    add({ l: [c, xmasNovelSilAdd(c, xmasNovelSilRot(d, -14), 11 * s)], w: 3 * s });
+    add({ l: [c, xmasNovelSilAdd(c, xmasNovelSilRot(d, 14), 11 * s)], w: 3 * s });
+  }
+  if (has('desk') && at.hip) { // 机(横から): 伏せた腕の下の天板と、向こうの脚
+    const y = Math.max(at.handA[1], at.handB[1]) + 4.5 * s; const x0 = at.hip[0] + 14 * s; const x1 = Math.max(at.handA[0], at.handB[0]) + 30 * s;
+    const fy = at.floorY || y + 50 * s;
+    add({ poly: true, d: xmasNovelSilPoly([[x0, y], [x1, y], [x1, y + 6 * s], [x0, y + 6 * s]]) });
+    add({ l: [[x1 - 4 * s, y + 4 * s], [x1 - 4 * s, fy]], w: 4.5 * s }); add({ l: [[x0 + 6 * s, y + 4 * s], [x0 + 6 * s, fy]], w: 4.5 * s });
+  }
+  if (has('chair') && at.neck && at.hip) { // 椅子(横から): 座面・背もたれ・脚
+    const h = at.hip; const fy = at.floorY || h[1] + 34 * s; const back = h[0] - 10 * s;
+    add({ poly: true, d: xmasNovelSilPoly([[back - 3 * s, h[1] + 4 * s], [h[0] + 22 * s, h[1] + 4 * s], [h[0] + 22 * s, h[1] + 9 * s], [back - 3 * s, h[1] + 9 * s]]) });
+    add({ l: [[back, h[1] + 6 * s], [back - 6 * s, at.neck[1] + 2 * s]], w: 4.5 * s });
+    add({ l: [[back + 2 * s, h[1] + 8 * s], [back - 1 * s, fy]], w: 4 * s }); add({ l: [[h[0] + 19 * s, h[1] + 8 * s], [h[0] + 21 * s, fy]], w: 4 * s });
+  }
+
+};
+
+// 雪から突き出た手(ピースの形)
+const xmasNovelSilBuried = (s) => {
+  const prims = []; const add = (p) => prims.push(p);
+  add({ d: xmasNovelSilSmooth([[-60, 0], [-40, -10], [-14, -16], [10, -15], [36, -9], [60, 0], [0, 3]]) });
+  add({ l: [[2, -10], [6, -46]], w: 8 * s });
+  add({ c: [6, -48], r: 5 * s });
+  add({ l: [[6, -48], [2, -60]], w: 3 * s }); add({ l: [[6, -48], [12, -59]], w: 3 * s });
+  return { prims, at: {} };
+};
+
+const xmasNovelSilBoxOf = (prims) => {
+  let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+  const grow = (p, m) => { x0 = Math.min(x0, p[0] - m); y0 = Math.min(y0, p[1] - m); x1 = Math.max(x1, p[0] + m); y1 = Math.max(y1, p[1] + m); };
+  prims.forEach((q) => {
+    if (q.c) grow(q.c, q.r);
+    else if (q.l) { grow(q.l[0], q.w / 2); grow(q.l[1], q.w / 2); } else if (q.d) {
+      const nums = q.d.match(/-?\d+(\.\d+)?/g) || [];
+      for (let i = 0; i + 1 < nums.length; i += 2) grow([Number(nums[i]), Number(nums[i + 1])], 1);
+    }
+  });
+  return [x0, y0, x1, y1];
+};
+// 影を組む(1人)。who=人の id / pose=姿勢 / props=小物の一覧。戻り値 { prims, vb:[x,y,w,h](表示の箱), k, ar(高さ/幅) }
+const xmasNovelSilBuild = (who, poseName, props = []) => {
+  const tr = xmasNovelSilTraits(who);
+  const P = XMAS_NOVEL_SIL_POSES[poseName] || XMAS_NOVEL_SIL_POSES.prone;
+  let g;
+  if (poseName === 'buried') g = xmasNovelSilBuried(tr.s || 1);
+  else if (tr.type === 'ball') g = xmasNovelSilBall(tr, P);
+  else if (tr.type === 'blob') g = xmasNovelSilBlob(tr, P);
+  else g = xmasNovelSilHuman(tr, P, {});
+  const add = (p) => g.prims.push(p);
+  const plist = [...props, ...(poseName === 'chair' && !props.includes('chair') ? ['chair'] : []), ...(poseName === 'slump' ? ['desk', 'chair'] : [])];
+  if (poseName !== 'buried') xmasNovelSilProps(plist, { right: [0, -1], ...g.at }, P, tr.s || 1, add);
+  const k = poseName !== 'buried' && P.floor ? (tr.type === 'ball' ? 0.82 : tr.type === 'blob' ? 0.82 : XMAS_NOVEL_SIL_SQUASH) : 1;
+  const b = xmasNovelSilBoxOf(g.prims);
+  const pad = 2;
+  const vb = [b[0] - pad, b[1] * k - pad, b[2] - b[0] + pad * 2, (b[3] - b[1]) * k + pad * 2];
+  return { prims: g.prims, vb, k, ar: vb[3] / vb[2] };
+};
+
+// ---- 台本の文から姿勢と小物を選ぶ ----
+//   texts … その人の遺体の行の文(先に見つかる行から)。先に当たった言葉の姿勢にする。言葉が無ければうつ伏せ
+const XMAS_NOVEL_SIL_POSE_WORDS = Object.freeze([
+  ['buried', /突き出た/], ['slump', /突っ伏/], ['chair', /椅子/], ['sit', /座りこ|座った|もたれ/], ['curl', /うずくま|丸くなって/],
+  ['twist', /ねじれ/], ['reach', /手を伸ばし|片手を伸ばし/], ['supine', /仰向け|あおむけ|見上げ/], ['side', /横向き|横を向いて/], ['prone', /うつ伏せ/],
+]);
+const xmasNovelSilPoseOf = (texts) => {
+  const list = (Array.isArray(texts) ? texts : [texts]).map((x) => String(x || ''));
+  for (const t of list) { const hit = XMAS_NOVEL_SIL_POSE_WORDS.find(([, re]) => re.test(t)); if (hit) return hit[0]; }
+  return 'prone';
+};
+const xmasNovelSilPropsOf = (who, texts, pose) => {
+  const t = (Array.isArray(texts) ? texts : [texts]).join(' ');
+  const out = [];
+  if (who === 'atsu' && /探偵の帽子/.test(t) && pose !== 'sit') out.push('hat');
+  if (who === 'sorashido' && /ノートパソコン|画面/.test(t)) out.push('laptop');
+  if (who === 'kyuko' && /ノートパソコンを抱/.test(t)) out.push('laptop');
+  if (/ランタン/.test(t) && /握/.test(t)) out.push('lantern');
+  if (/ノート(?!パソコン)/.test(t) && /胸の上/.test(t)) out.push('note');
+  if (/ろうそくが散ら/.test(t)) out.push('candles');
+  if (/ピース/.test(t)) out.push('peace');
+  if (pose === 'chair') out.push('chair');
+  return out;
+};
+// 場面の行から、その人の遺体の文を集める(その人の名前の行 → 主役・相手の行)。flags は A1 の選び方(主役/相手を決める)
+const xmasNovelSilTextsOf = (rows, who, flags) => {
+  const lead = flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu';
+  const res = (b) => (b === 'lead' ? lead : b === 'partner' ? (lead === 'atsu' ? 'sorashido' : 'atsu') : b);
+  const list = Array.isArray(rows) ? rows.filter((r) => r && r.body) : [];
+  const own = list.filter((r) => r.body === who || (Array.isArray(r.bodyWith) && r.bodyWith.includes(who)));
+  const role = list.filter((r) => /^(lead|partner)$/.test(r.body) && res(r.body) === who);
+  return [...own, ...role].map((r) => String(r.x || ''));
+};
+const xmasNovelSilFor = (who, rows, flags) => {
+  const texts = xmasNovelSilTextsOf(rows, who, flags);
+  const pose = xmasNovelSilPoseOf(texts);
+  return { pose, props: xmasNovelSilPropsOf(who, texts, pose) };
+};
+// 描く(SVG)。className で色と縁を CSS からつける。fill は currentColor
+//  fallen … 名前の無い倒れた影(data-xmas-novel-fallen の印をつける)
+const XmasNovelSil = ({ who, pose = 'prone', props = [], className = '', style = undefined, tone = 'currentColor', fallen = false }) => {
+  const g = useMemo(() => xmasNovelSilBuild(who, pose, props), [who, pose, (props || []).join(',')]);
+  return (
+    <svg className={`mh-nv-sil${className ? ` ${className}` : ''}`} viewBox={g.vb.map((n) => xmasNovelSilF(n)).join(' ')} preserveAspectRatio="xMidYMax meet" style={style} aria-hidden={fallen ? undefined : 'true'} aria-label={fallen ? '倒れた影' : undefined} data-xmas-novel-fallen={fallen ? '' : undefined} data-xmas-novel-sil={who || 'someone'} data-xmas-novel-sil-pose={pose}>
+      <g transform={`scale(1 ${g.k})`} fill={tone} stroke={tone} strokeLinejoin="round" strokeLinecap="round">
+        {g.prims.map((q, i) => (q.c ? <circle key={i} cx={xmasNovelSilF(q.c[0])} cy={xmasNovelSilF(q.c[1])} r={xmasNovelSilF(q.r)} stroke="none" />
+          : q.l ? <line key={i} x1={xmasNovelSilF(q.l[0][0])} y1={xmasNovelSilF(q.l[0][1])} x2={xmasNovelSilF(q.l[1][0])} y2={xmasNovelSilF(q.l[1][1])} strokeWidth={xmasNovelSilF(q.w)} fill="none" />
+            : <path key={i} d={q.d} strokeWidth={q.poly ? 2.2 : 0.8} />))}
+      </g>
+    </svg>
+  );
+};
+
 // ---- part: 79-screen-xmas-novel.jsx ----
 // ===== クリスマスのミステリーノベル「聖夜の名探偵」の再生画面(台帳 r1126-022) =====
 // 進め方の計算は 79-xmas-novel-engine.jsx、台本のデータは 79-xmas-novel-script.jsx(tools/novel/xmas-novel-build.js が SCRIPT.md から作る)。
@@ -77544,6 +77979,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   filter: brightness(0) drop-shadow(0 0 1px rgba(210,30,40,.75)) drop-shadow(0 0 16px rgba(110,0,12,.6)) !important; }
 .mh-nv-body-lie > img.cut { -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 88%); mask-image: linear-gradient(180deg, #000 50%, transparent 88%); }
 .mh-nv-body-lie.sit > img { left: 0; top: 0; transform: none; transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
+.mh-nv-body-lie > .mh-nv-sil { position: absolute; inset: 0; width: 100%; height: 100%; color: #000; overflow: visible; animation: mh-nv-body-in 1.6s ease-out both;
+  filter: drop-shadow(0 0 1px rgba(210,30,40,.75)) drop-shadow(0 0 16px rgba(110,0,12,.6)); }
 .mh-nv-body-lie .ground { position: absolute; left: -12%; right: -12%; bottom: -10%; height: 34%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.72), rgba(0,0,0,0) 100%); }
 .mh-nv-body-lie .drift { position: absolute; left: -45%; bottom: -12%; width: 190%; height: 52%; pointer-events: none; filter: blur(1.5px); animation: mh-nv-body-in 1.6s ease-out both; }
 .mh-nv-body-lie.sit.prone .pool { left: -55%; bottom: -6%; width: 120%; height: 30%; }
@@ -77552,8 +77989,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-body-lie.sit .pool { left: -30%; bottom: -8%; width: 160%; height: 22%; transform-origin: 50% 50%; }
 @keyframes mh-nv-body-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mh-nv-pool { from { transform: scale(.08, .05); opacity: .6; } to { transform: scale(1); opacity: 1; } }
-.mh-nv-body.again .mh-nv-body-dim, .mh-nv-body.again img, .mh-nv-body.again .pool { animation-duration: .25s !important; animation-delay: 0s !important; }
-@media (prefers-reduced-motion: reduce) { .mh-nv-body-dim, .mh-nv-body-lie img, .mh-nv-body-lie .pool { animation: none !important; } }
+.mh-nv-body.again .mh-nv-body-dim, .mh-nv-body.again img, .mh-nv-body.again .mh-nv-sil, .mh-nv-body.again .pool { animation-duration: .25s !important; animation-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { .mh-nv-body-dim, .mh-nv-body-lie img, .mh-nv-body-lie .mh-nv-sil, .mh-nv-body-lie .pool { animation: none !important; } }
 .mh-nv-boss { position: relative; height: 86%; aspect-ratio: 985 / 1347; max-width: 100%; }
 .mh-nv-boss img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(0) drop-shadow(0 0 10px rgba(180,0,20,.55)) !important; animation: none !important; }
 .mh-nv-boss .eye { position: absolute; top: 34.5%; width: 7%; height: 3.2%; border-radius: 50%; transform: translate(-50%, -50%);
@@ -77697,6 +78134,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-veil-lift { 0%, 12% { opacity: 1; } 16% { opacity: .55; } 19% { opacity: 1; } 27% { opacity: .7; } 30% { opacity: .96; } 100% { opacity: 0; } }
 /* 血を見せない影(白瀬など)は、真っ黒で見えなかった(社長「白瀬の死亡シーンって出てた？」)。冷たい光を当て、縁を白く光らせて形を見せる */
 .mh-nv-body.noblood .mh-nv-body-dim { background: radial-gradient(42% 30% at var(--fx, 50%) var(--fy, 74%), rgba(150,180,235,.30), rgba(150,180,235,0) 75%), radial-gradient(120% 90% at 50% 40%, rgba(6,10,34,.35), rgba(0,0,4,.88)) !important; }
+.mh-nv-body.noblood .mh-nv-body-lie > .mh-nv-sil { filter: drop-shadow(0 0 1.5px rgba(225,235,255,.95)) drop-shadow(0 0 3px rgba(200,215,250,.6)) drop-shadow(0 0 20px rgba(140,170,230,.55)); }
 .mh-nv-body.noblood .mh-nv-body-lie img { filter: brightness(0) drop-shadow(0 0 1.5px rgba(225,235,255,.95)) drop-shadow(0 0 3px rgba(200,215,250,.6)) drop-shadow(0 0 20px rgba(140,170,230,.55)) !important; }
 /* 大事な選択の「選んだ状態」と決定の札(台帳 r1126-113)。光らせすぎず、真鍮の縁と赤い印で示す */
 .mh-nv-person[data-pick] { box-shadow: 0 0 0 2px #e8c46a, 0 0 16px rgba(232,196,106,.35); background: rgba(40,30,10,.8); }
@@ -78584,15 +79022,10 @@ const xmasNovelFaceOf = (id) => {
 
 // ---- 人の並び(パネル・人を選ぶ問い) ----
 // 倒れた影(死ぬ場面。死体の絵は使わず、人型の影が横たわる)
-const XmasNovelFallen = () => (
-  <svg className="mh-nv-fallen" viewBox="0 0 300 80" aria-label="倒れた影" data-xmas-novel-fallen>
-    <defs><radialGradient id="mh-nv-fallen-g" cx="50%" cy="60%" r="60%"><stop offset="0%" stopColor="rgba(0,0,0,.95)" /><stop offset="100%" stopColor="rgba(0,0,0,.55)" /></radialGradient></defs>
-    <ellipse cx="150" cy="66" rx="140" ry="12" fill="rgba(0,0,0,.45)" />
-    <circle cx="42" cy="46" r="17" fill="url(#mh-nv-fallen-g)" />
-    <path d="M60 40 C90 30 160 30 200 38 L262 44 C274 46 274 56 262 58 L200 60 C160 66 92 66 60 56 Z" fill="url(#mh-nv-fallen-g)" />
-    <path d="M110 58 C120 70 150 72 165 66" stroke="rgba(0,0,0,.8)" strokeWidth="9" fill="none" strokeLinecap="round" />
-  </svg>
-);
+// 名前の無い倒れた影も、人の形の影(描き下ろし・79-xmas-novel-silhouettes.jsx)で描く(前は丸と棒の図形)
+const XmasNovelFallen = () => (typeof XmasNovelSil === 'function'
+  ? <XmasNovelSil who="" pose="prone" className="mh-nv-fallen" tone="rgba(0,0,0,.92)" fallen />
+  : null);
 // 亡くなっているのが見つかる行(台本の〔遺体:黒羽〕・r1126-065)。その人の絵を真っ黒の影にして横に倒し、床に血だまりが広がる。
 //   色を持つのは血だけ(手本の作品の見せ方・r1126-065 追記1)。背景は暗く冷たくし、床の近くだけ赤くさす。新しい絵は作らない。
 //   助手はサンタのきせかえの全身の絵、謎の客2人・もちまるはいまの画面の絵。lead / partner は A1 で選んだ方 / 選ばなかった方
@@ -78652,7 +79085,7 @@ const XMAS_NOVEL_BODY_FLOOR = Object.freeze({
 const XMAS_NOVEL_BODY_FLOOR_DEFAULT = { x: 0.5, y: 0.84 };
 //  倒れ方。sit = 壁にもたれて座りこんでいる(白瀬・名指しエンド M5)/ slump = 机に突っ伏している(書斎)。ほかは横たわる
 const XMAS_NOVEL_BODY_POSE = Object.freeze({ 'C5-4': 'sit', 'END-M5': 'sit', 'C5-X': 'slump' });
-const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar }) => {
+const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar, sil = false }) => {
   const f = (bg && XMAS_NOVEL_BODY_FLOOR[bg.key]) || XMAS_NOVEL_BODY_FLOOR_DEFAULT;
   const land = W > H;
   const sc = Math.max(W / 1536, H / 1024);
@@ -78662,6 +79095,12 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar }) => {
   const ox = (W - dw) * px; const oy = (H - dh) / 2;
   const k = f.s || 1;
   let w; let h;
+  // 描き下ろしの影(79-xmas-novel-silhouettes.jsx): 座る・椅子・机に伏せる姿は横から見た形を床に置く(机と椅子も影に描いてある)。ar は 幅/高さ
+  if (sil && pose === 'sit') {
+    h = Math.min((kind === 'monster' ? 0.2 : 0.26) * dh * k, H * (land ? 0.56 : 0.3)); w = h * ar;
+    if (w > W * (land ? 0.42 : 0.86)) { w = W * (land ? 0.42 : 0.86); h = w / ar; }
+    return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land }), w, h, vis: 1, snow: !!f.snow };
+  }
   if (pose === 'slump') {
     // 机に突っ伏している: 頭と肩(絵の上の3割)だけを、机の天板の上に伏せて見せる。下は机の手前の板に隠れる
     const d = f.desk || { x: f.x, y: f.y };
@@ -78683,8 +79122,8 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar }) => {
     w = h * ar;
     return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h * 0.5, W, H, land }), w, h, vis: 0.5, snow: !!f.snow };
   }
-  const len = (kind === 'monster' ? 0.17 : 0.27) * dw * k;
-  w = Math.min(len, W * (land ? 0.36 : 0.82));
+  const len = (kind === 'monster' ? 0.17 : 0.27) * dw * k * (sil ? 1.18 : 1); // 描き下ろしの影は手足が細いので少し大きく
+  w = Math.min(len, W * (land ? 0.4 : 0.86));
   h = w * ar; // 横に倒すので、絵の幅が体の厚み
   return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land, lift: f.lift }), w, h, vis: 1, snow: !!f.snow };
 };
@@ -78728,7 +79167,8 @@ const useXmasNovelBoxRect = () => {
   return rect;
 };
 //  slot … 並べるときの何人目か { i, n }(i=0 が手前)。dim … 画面を暗くする幕(並べるときは、いちばん先に描く奥の人だけ。手前の幕が奥の人を暗くしないように)
-const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true }) => {
+//  rows・flags … 場面の行と A1 の選び方(描き下ろしの影の姿勢・小物を、遺体の行の文から選ぶ)
+const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true, rows = null, flags = null }) => {
   const k = `${scene}:${who}`;
   // 同じ場面で同じ人の影がすぐまた出るとき(間に台詞が1〜2行)は、血が広がり直さないようにする
   const [again] = useState(() => xmasNovelBodyLast.k === k && Math.abs(at - xmasNovelBodyLast.at) <= 4);
@@ -78745,14 +79185,18 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   const c = xmasNovelCastOf(who);
   const src = xmasNovelBodySrc(who);
   // 謎の客2人も全身の絵になったので、倒れ方は助手と同じ(r1126-076)。胸から上の絵の扱い(bust)は、全身の絵が無い客のときだけ
-  const bust = !!(c && c.kind === 'guest' && !/_full\.png$/.test(c.art || ''));
+  // 描き下ろしの影(2026-11-30 社長): 立ち絵を回すのをやめ、人の特徴を写した影を、文に合う姿勢で描く
+  const silAt = useMemo(() => (typeof xmasNovelSilFor === 'function' ? xmasNovelSilFor(who, rows, flags) : null), [who, rows, flags && flags.f_A1]);
+  const sil = silAt && typeof xmasNovelSilBuild === 'function' ? { ...silAt, g: xmasNovelSilBuild(who, silAt.pose, silAt.props) } : null;
+  const bust = !sil && !!(c && c.kind === 'guest' && !/_full\.png$/.test(c.art || ''));
   const kind = c ? (c.kind === 'guest' && !bust ? 'assistant' : c.kind) : '';
-  const pose = XMAS_NOVEL_BODY_POSE[scene] || 'lie';
+  const pose = sil ? (sil.pose === 'sit' || sil.pose === 'chair' || sil.pose === 'slump' ? 'sit' : 'lie') : (XMAS_NOVEL_BODY_POSE[scene] || 'lie');
   const slump = pose === 'slump';
   const sit = pose === 'sit';
   const prone = slump || (!sit && bust);
-  const r = ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4);
-  let p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind, ar: r });
+  // 描き下ろしの影は、横たわる姿は 厚み/長さ、座る・伏せる姿は 幅/高さ
+  const r = sil ? (pose === 'lie' ? sil.g.ar : 1 / sil.g.ar) : (ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4));
+  let p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind: kind === 'monster' || (sil && who === 'dra') ? 'monster' : kind, ar: r, sil: !!sil });
   // 2人以上: 少し小さくして並べる。横たわる人は、2人目から奥(上)へ左右交互に。座る・机に伏せる人は横に並べる。画面の外へは出さない
   if (slot && slot.n > 1) {
     const n = slot.n; const i = slot.i;
@@ -78791,9 +79235,9 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round(((p.left + p.w / 2) / vp.W) * 100)}%`;
   const fy = `${Math.round(((vp.H - p.bottom) / vp.H) * 100)}%`;
-  const fade = sit ? `linear-gradient(180deg, #000 ${Math.round(p.vis * 70)}%, transparent ${Math.round(p.vis * 100)}%)` : '';
+  const fade = sit && !sil ? `linear-gradient(180deg, #000 ${Math.round(p.vis * 70)}%, transparent ${Math.round(p.vis * 100)}%)` : '';
   return (
-    <div className={`mh-nv-body${again ? ' again' : ''}${noBlood ? ' noblood' : ''}`} data-xmas-novel-fallen data-xmas-novel-body={who} data-xmas-novel-body-pose={pose} aria-label={c ? `${c.name}の倒れた影` : '倒れた影'} style={{ '--fx': fx, '--fy': fy }}>
+    <div className={`mh-nv-body${again ? ' again' : ''}${noBlood ? ' noblood' : ''}`} data-xmas-novel-fallen data-xmas-novel-body={who} data-xmas-novel-body-pose={sil ? sil.pose : pose} aria-label={c ? `${c.name}の倒れた影` : '倒れた影'} style={{ '--fx': fx, '--fy': fy }}>
       {dim && <div className="mh-nv-body-dim" />}
       <div className={`mh-nv-body-lie${sit ? ' sit' : prone ? ' sit prone' : ''}`} style={{ left: p.left, bottom: p.bottom, width: p.w, height: boxH }}>
         <div className="ground" />
@@ -78803,7 +79247,8 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
           </defs>
           <path d="M14 30 C8 20 30 14 52 16 C64 8 96 6 118 13 C136 9 160 12 170 19 C188 17 204 22 198 28 C214 27 246 30 262 33 C274 35 272 39 258 39 C236 40 214 38 200 40 C206 48 184 54 160 51 C146 57 112 58 92 53 C70 58 38 55 30 48 C16 46 6 38 14 30 Z" fill="url(#mh-nv-pool-g)" />
         </svg>
-        {src && !broken && (
+        {sil && <XmasNovelSil who={who} pose={sil.pose} props={sil.props} className="body" />}
+        {!sil && src && !broken && (
           <img src={src} alt="" draggable={false}
             style={sit
               ? { width: p.w, height: p.h, transform: `rotate(${pose === 'slump' ? 16 : 5}deg)`, WebkitMaskImage: fade, maskImage: fade }
@@ -78814,8 +79259,8 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
             onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight); }}
             onError={() => setBroken(true)} />
         )}
-        {(!src || broken) && <XmasNovelFallen />}
-        {prone && !slump && (
+        {!sil && (!src || broken) && <XmasNovelFallen />}
+        {prone && !slump && !sil && (
           // 胸から上の絵の切れ目(体の右の端)は、雪の吹きだまり(外)か床の暗がり(中)に沈めて隠す(r1126-065 追記3)
           <svg className="drift" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -80893,7 +81338,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           const list = ws.length ? ws : [xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)];
           // 奥の人から描いて、手前(1人目)を上に重ねる
           return list.map((w, i) => ({ w, i })).reverse().map(({ w, i }) => (
-            <XmasNovelBody key={`body-${w}`} bg={bg} who={w} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} slot={{ i, n: list.length }} dim={i === list.length - 1} />
+            <XmasNovelBody key={`body-${w}`} bg={bg} who={w} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} slot={{ i, n: list.length }} dim={i === list.length - 1} rows={rows} flags={st && st.cur && st.cur.flags} />
           ));
         })()}
         {isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && <XmasNovelFallen />}
@@ -82983,7 +83428,7 @@ const xmasNovelDeathEntries = (script) => {
       const fallen = Array.isArray(r.fx) && r.fx.includes('fallen');
       list.push({
         id: key, sc: s.id, rows: [rowInfo], w: d.w || '', n: d.n || '', p: String(d.p || ''), h: String(d.h || ''),
-        end: endOf(s), ch: s.chapter || '', title: String(s.title || ''),
+        end: endOf(s), ch: s.chapter || '', title: String(s.title || ''), sceneRows: s.rows || [], // 描き下ろしの影の姿勢を、遺体の行の文から選ぶ
         // 背景: その行の場面の背景。結末の札だけの場面(背景の指定が無い)は、場所の文から選ぶ(「薪小屋」→ 通り道の絵 など)
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : (s.bg || '')) || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
@@ -83120,6 +83565,8 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-ph .lie img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); filter: brightness(0) drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .mh-nvd-ph .sit { position: absolute; left: 50%; bottom: -34%; height: 118%; transform: translateX(-50%) rotate(-8deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 62%,transparent 78%); mask-image: linear-gradient(180deg,#000 62%,transparent 78%); }
 .mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
+.mh-nvd-ph .lie > .mh-nv-sil { position: absolute; inset: 0; width: 100%; height: 100%; color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
+.mh-nvd-ph .silup { position: absolute; left: 50%; bottom: 9%; height: 74%; width: auto; max-width: 90%; transform: translateX(-50%); color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .mh-nvd-ph .fallen { position: absolute; left: 50%; bottom: 9%; width: 70%; transform: translateX(-50%); }
 .mh-nvd-ph .fallen svg { width: 100%; height: auto; display: block; }
 .mh-nvd-ph .lostwrap { position: absolute; inset: 0; opacity: .78; -webkit-mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); } /* 行方知れず: 血を出さず、片側が雪・暗がりに薄れる */
@@ -83174,6 +83621,12 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
   const mates = e.pose === 'body' && row && row.mates && Array.isArray(row.mates[side]) ? row.mates[side].filter((m) => m && m !== who).slice(0, 3) : [];
   const len = mates.length ? Math.round(len0 * (mates.length === 1 ? 0.82 : 0.7)) : len0;
   const mateSrc = (m) => (typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(m) : '');
+  // 描き下ろしの影(2026-11-30 社長「形を模倣して新たにシルエットを作る」)。姿勢と小物は遺体の行の文から
+  const silOf = (w) => (typeof xmasNovelSilFor === 'function' && typeof xmasNovelSilBuild === 'function' && w ? (() => { const a = xmasNovelSilFor(w, e.sceneRows, { f_A1: side }); return { ...a, g: xmasNovelSilBuild(w, a.pose, a.props), up: a.pose === 'sit' || a.pose === 'chair' || a.pose === 'slump' }; })() : null);
+  const sil = silOf(who);
+  const silBody = (w, sv, st, key) => (sv.up
+    ? <XmasNovelSil key={key} who={w} pose={sv.pose} props={sv.props} className="silup" style={st} />
+    : <span key={key} className="lie" style={{ '--len': st.len, '--r': sv.g.ar, ...(st.left ? { left: st.left } : {}), ...(st.bottom ? { bottom: st.bottom } : {}) }}><XmasNovelSil who={w} pose={sv.pose} props={sv.props} /></span>);
   return (
     <span className="mh-nvd-ph" data-snow={bg.snow ? '' : undefined} aria-hidden="true">
       <span className="bg" style={bg.img ? { backgroundImage: `url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad || '#111' }} />
@@ -83184,9 +83637,11 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
         <span className="drag" style={{ left: '18%', width: '62%', bottom: '19%', transform: 'rotate(-4deg)' }} />
         <span className="drag" style={{ left: '24%', width: '54%', bottom: '15%', transform: 'rotate(-3deg)' }} />
       </>)}
-      {shape !== 'body' && <span className={`fallen${e.pose === 'lost' ? ' lost' : ''}`} data-xmas-novel-death-shape={shape}>{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
+      {sil && e.pose !== 'lost' && mates.map((m, j) => { const sv = silOf(m); return sv ? silBody(m, sv, sv.up ? { left: `${50 + (j % 2 === 0 ? 27 : -27)}%`, height: '62%' } : { len: Math.round(len * 0.9), left: `${50 + (j % 2 === 0 ? 20 : -22)}%`, bottom: `${16 + 4 * j}%` }, `m-${m}`) : null; })}
+      {sil && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="sil">{silBody(who, sil, sil.up ? (mates.length ? { left: '42%' } : {}) : { len: Math.min(sil.g.ar > 0.5 ? 46 : 74, 34 / sil.g.ar), ...(mates.length ? { left: '38%' } : {}) }, 'me')}</span>}
+      {!sil && shape !== 'body' && <span className={`fallen${e.pose === 'lost' ? ' lost' : ''}`} data-xmas-novel-death-shape={shape}>{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
       {/* 並べる人: 2人とも床(血だまり)の上に横へ並べる(奥へ上げると宙に浮いて見えた)。座る人は横に */}
-      {shape === 'body' && mates.map((m, j) => {
+      {!sil && shape === 'body' && mates.map((m, j) => {
         const ms = mateSrc(m);
         if (!ms) return null;
         if (pose === 'sit' || pose === 'slump') return <img key={m} className={pose} src={ms} alt="" draggable={false} style={{ left: `${50 + (j % 2 === 0 ? 26 : -26)}%`, height: '96%', bottom: '-28%' }} />;
@@ -83196,7 +83651,7 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
           </span>
         );
       })}
-      {shape === 'body' && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="body">{(pose === 'sit' || pose === 'slump'
+      {!sil && shape === 'body' && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="body">{(pose === 'sit' || pose === 'slump'
         ? <img className={pose} src={src} alt="" draggable={false} onError={() => setBroken(true)} />
         : (
           <span className="lie" style={{ '--len': len, '--r': r, ...(monster ? { bottom: '2%' } : {}), ...(mates.length ? { left: '38%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}

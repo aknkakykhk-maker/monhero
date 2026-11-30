@@ -274,6 +274,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   filter: brightness(0) drop-shadow(0 0 1px rgba(210,30,40,.75)) drop-shadow(0 0 16px rgba(110,0,12,.6)) !important; }
 .mh-nv-body-lie > img.cut { -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 88%); mask-image: linear-gradient(180deg, #000 50%, transparent 88%); }
 .mh-nv-body-lie.sit > img { left: 0; top: 0; transform: none; transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
+.mh-nv-body-lie > .mh-nv-sil { position: absolute; inset: 0; width: 100%; height: 100%; color: #000; overflow: visible; animation: mh-nv-body-in 1.6s ease-out both;
+  filter: drop-shadow(0 0 1px rgba(210,30,40,.75)) drop-shadow(0 0 16px rgba(110,0,12,.6)); }
 .mh-nv-body-lie .ground { position: absolute; left: -12%; right: -12%; bottom: -10%; height: 34%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.72), rgba(0,0,0,0) 100%); }
 .mh-nv-body-lie .drift { position: absolute; left: -45%; bottom: -12%; width: 190%; height: 52%; pointer-events: none; filter: blur(1.5px); animation: mh-nv-body-in 1.6s ease-out both; }
 .mh-nv-body-lie.sit.prone .pool { left: -55%; bottom: -6%; width: 120%; height: 30%; }
@@ -282,8 +284,8 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-body-lie.sit .pool { left: -30%; bottom: -8%; width: 160%; height: 22%; transform-origin: 50% 50%; }
 @keyframes mh-nv-body-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mh-nv-pool { from { transform: scale(.08, .05); opacity: .6; } to { transform: scale(1); opacity: 1; } }
-.mh-nv-body.again .mh-nv-body-dim, .mh-nv-body.again img, .mh-nv-body.again .pool { animation-duration: .25s !important; animation-delay: 0s !important; }
-@media (prefers-reduced-motion: reduce) { .mh-nv-body-dim, .mh-nv-body-lie img, .mh-nv-body-lie .pool { animation: none !important; } }
+.mh-nv-body.again .mh-nv-body-dim, .mh-nv-body.again img, .mh-nv-body.again .mh-nv-sil, .mh-nv-body.again .pool { animation-duration: .25s !important; animation-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { .mh-nv-body-dim, .mh-nv-body-lie img, .mh-nv-body-lie .mh-nv-sil, .mh-nv-body-lie .pool { animation: none !important; } }
 .mh-nv-boss { position: relative; height: 86%; aspect-ratio: 985 / 1347; max-width: 100%; }
 .mh-nv-boss img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(0) drop-shadow(0 0 10px rgba(180,0,20,.55)) !important; animation: none !important; }
 .mh-nv-boss .eye { position: absolute; top: 34.5%; width: 7%; height: 3.2%; border-radius: 50%; transform: translate(-50%, -50%);
@@ -427,6 +429,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @keyframes mh-nv-veil-lift { 0%, 12% { opacity: 1; } 16% { opacity: .55; } 19% { opacity: 1; } 27% { opacity: .7; } 30% { opacity: .96; } 100% { opacity: 0; } }
 /* 血を見せない影(白瀬など)は、真っ黒で見えなかった(社長「白瀬の死亡シーンって出てた？」)。冷たい光を当て、縁を白く光らせて形を見せる */
 .mh-nv-body.noblood .mh-nv-body-dim { background: radial-gradient(42% 30% at var(--fx, 50%) var(--fy, 74%), rgba(150,180,235,.30), rgba(150,180,235,0) 75%), radial-gradient(120% 90% at 50% 40%, rgba(6,10,34,.35), rgba(0,0,4,.88)) !important; }
+.mh-nv-body.noblood .mh-nv-body-lie > .mh-nv-sil { filter: drop-shadow(0 0 1.5px rgba(225,235,255,.95)) drop-shadow(0 0 3px rgba(200,215,250,.6)) drop-shadow(0 0 20px rgba(140,170,230,.55)); }
 .mh-nv-body.noblood .mh-nv-body-lie img { filter: brightness(0) drop-shadow(0 0 1.5px rgba(225,235,255,.95)) drop-shadow(0 0 3px rgba(200,215,250,.6)) drop-shadow(0 0 20px rgba(140,170,230,.55)) !important; }
 /* 大事な選択の「選んだ状態」と決定の札(台帳 r1126-113)。光らせすぎず、真鍮の縁と赤い印で示す */
 .mh-nv-person[data-pick] { box-shadow: 0 0 0 2px #e8c46a, 0 0 16px rgba(232,196,106,.35); background: rgba(40,30,10,.8); }
@@ -1314,15 +1317,10 @@ const xmasNovelFaceOf = (id) => {
 
 // ---- 人の並び(パネル・人を選ぶ問い) ----
 // 倒れた影(死ぬ場面。死体の絵は使わず、人型の影が横たわる)
-const XmasNovelFallen = () => (
-  <svg className="mh-nv-fallen" viewBox="0 0 300 80" aria-label="倒れた影" data-xmas-novel-fallen>
-    <defs><radialGradient id="mh-nv-fallen-g" cx="50%" cy="60%" r="60%"><stop offset="0%" stopColor="rgba(0,0,0,.95)" /><stop offset="100%" stopColor="rgba(0,0,0,.55)" /></radialGradient></defs>
-    <ellipse cx="150" cy="66" rx="140" ry="12" fill="rgba(0,0,0,.45)" />
-    <circle cx="42" cy="46" r="17" fill="url(#mh-nv-fallen-g)" />
-    <path d="M60 40 C90 30 160 30 200 38 L262 44 C274 46 274 56 262 58 L200 60 C160 66 92 66 60 56 Z" fill="url(#mh-nv-fallen-g)" />
-    <path d="M110 58 C120 70 150 72 165 66" stroke="rgba(0,0,0,.8)" strokeWidth="9" fill="none" strokeLinecap="round" />
-  </svg>
-);
+// 名前の無い倒れた影も、人の形の影(描き下ろし・79-xmas-novel-silhouettes.jsx)で描く(前は丸と棒の図形)
+const XmasNovelFallen = () => (typeof XmasNovelSil === 'function'
+  ? <XmasNovelSil who="" pose="prone" className="mh-nv-fallen" tone="rgba(0,0,0,.92)" fallen />
+  : null);
 // 亡くなっているのが見つかる行(台本の〔遺体:黒羽〕・r1126-065)。その人の絵を真っ黒の影にして横に倒し、床に血だまりが広がる。
 //   色を持つのは血だけ(手本の作品の見せ方・r1126-065 追記1)。背景は暗く冷たくし、床の近くだけ赤くさす。新しい絵は作らない。
 //   助手はサンタのきせかえの全身の絵、謎の客2人・もちまるはいまの画面の絵。lead / partner は A1 で選んだ方 / 選ばなかった方
@@ -1382,7 +1380,7 @@ const XMAS_NOVEL_BODY_FLOOR = Object.freeze({
 const XMAS_NOVEL_BODY_FLOOR_DEFAULT = { x: 0.5, y: 0.84 };
 //  倒れ方。sit = 壁にもたれて座りこんでいる(白瀬・名指しエンド M5)/ slump = 机に突っ伏している(書斎)。ほかは横たわる
 const XMAS_NOVEL_BODY_POSE = Object.freeze({ 'C5-4': 'sit', 'END-M5': 'sit', 'C5-X': 'slump' });
-const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar }) => {
+const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar, sil = false }) => {
   const f = (bg && XMAS_NOVEL_BODY_FLOOR[bg.key]) || XMAS_NOVEL_BODY_FLOOR_DEFAULT;
   const land = W > H;
   const sc = Math.max(W / 1536, H / 1024);
@@ -1392,6 +1390,12 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar }) => {
   const ox = (W - dw) * px; const oy = (H - dh) / 2;
   const k = f.s || 1;
   let w; let h;
+  // 描き下ろしの影(79-xmas-novel-silhouettes.jsx): 座る・椅子・机に伏せる姿は横から見た形を床に置く(机と椅子も影に描いてある)。ar は 幅/高さ
+  if (sil && pose === 'sit') {
+    h = Math.min((kind === 'monster' ? 0.2 : 0.26) * dh * k, H * (land ? 0.56 : 0.3)); w = h * ar;
+    if (w > W * (land ? 0.42 : 0.86)) { w = W * (land ? 0.42 : 0.86); h = w / ar; }
+    return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land }), w, h, vis: 1, snow: !!f.snow };
+  }
   if (pose === 'slump') {
     // 机に突っ伏している: 頭と肩(絵の上の3割)だけを、机の天板の上に伏せて見せる。下は机の手前の板に隠れる
     const d = f.desk || { x: f.x, y: f.y };
@@ -1413,8 +1417,8 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar }) => {
     w = h * ar;
     return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h * 0.5, W, H, land }), w, h, vis: 0.5, snow: !!f.snow };
   }
-  const len = (kind === 'monster' ? 0.17 : 0.27) * dw * k;
-  w = Math.min(len, W * (land ? 0.36 : 0.82));
+  const len = (kind === 'monster' ? 0.17 : 0.27) * dw * k * (sil ? 1.18 : 1); // 描き下ろしの影は手足が細いので少し大きく
+  w = Math.min(len, W * (land ? 0.4 : 0.86));
   h = w * ar; // 横に倒すので、絵の幅が体の厚み
   return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land, lift: f.lift }), w, h, vis: 1, snow: !!f.snow };
 };
@@ -1458,7 +1462,8 @@ const useXmasNovelBoxRect = () => {
   return rect;
 };
 //  slot … 並べるときの何人目か { i, n }(i=0 が手前)。dim … 画面を暗くする幕(並べるときは、いちばん先に描く奥の人だけ。手前の幕が奥の人を暗くしないように)
-const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true }) => {
+//  rows・flags … 場面の行と A1 の選び方(描き下ろしの影の姿勢・小物を、遺体の行の文から選ぶ)
+const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true, rows = null, flags = null }) => {
   const k = `${scene}:${who}`;
   // 同じ場面で同じ人の影がすぐまた出るとき(間に台詞が1〜2行)は、血が広がり直さないようにする
   const [again] = useState(() => xmasNovelBodyLast.k === k && Math.abs(at - xmasNovelBodyLast.at) <= 4);
@@ -1475,14 +1480,18 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   const c = xmasNovelCastOf(who);
   const src = xmasNovelBodySrc(who);
   // 謎の客2人も全身の絵になったので、倒れ方は助手と同じ(r1126-076)。胸から上の絵の扱い(bust)は、全身の絵が無い客のときだけ
-  const bust = !!(c && c.kind === 'guest' && !/_full\.png$/.test(c.art || ''));
+  // 描き下ろしの影(2026-11-30 社長): 立ち絵を回すのをやめ、人の特徴を写した影を、文に合う姿勢で描く
+  const silAt = useMemo(() => (typeof xmasNovelSilFor === 'function' ? xmasNovelSilFor(who, rows, flags) : null), [who, rows, flags && flags.f_A1]);
+  const sil = silAt && typeof xmasNovelSilBuild === 'function' ? { ...silAt, g: xmasNovelSilBuild(who, silAt.pose, silAt.props) } : null;
+  const bust = !sil && !!(c && c.kind === 'guest' && !/_full\.png$/.test(c.art || ''));
   const kind = c ? (c.kind === 'guest' && !bust ? 'assistant' : c.kind) : '';
-  const pose = XMAS_NOVEL_BODY_POSE[scene] || 'lie';
+  const pose = sil ? (sil.pose === 'sit' || sil.pose === 'chair' || sil.pose === 'slump' ? 'sit' : 'lie') : (XMAS_NOVEL_BODY_POSE[scene] || 'lie');
   const slump = pose === 'slump';
   const sit = pose === 'sit';
   const prone = slump || (!sit && bust);
-  const r = ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4);
-  let p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind, ar: r });
+  // 描き下ろしの影は、横たわる姿は 厚み/長さ、座る・伏せる姿は 幅/高さ
+  const r = sil ? (pose === 'lie' ? sil.g.ar : 1 / sil.g.ar) : (ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4));
+  let p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind: kind === 'monster' || (sil && who === 'dra') ? 'monster' : kind, ar: r, sil: !!sil });
   // 2人以上: 少し小さくして並べる。横たわる人は、2人目から奥(上)へ左右交互に。座る・机に伏せる人は横に並べる。画面の外へは出さない
   if (slot && slot.n > 1) {
     const n = slot.n; const i = slot.i;
@@ -1521,9 +1530,9 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round(((p.left + p.w / 2) / vp.W) * 100)}%`;
   const fy = `${Math.round(((vp.H - p.bottom) / vp.H) * 100)}%`;
-  const fade = sit ? `linear-gradient(180deg, #000 ${Math.round(p.vis * 70)}%, transparent ${Math.round(p.vis * 100)}%)` : '';
+  const fade = sit && !sil ? `linear-gradient(180deg, #000 ${Math.round(p.vis * 70)}%, transparent ${Math.round(p.vis * 100)}%)` : '';
   return (
-    <div className={`mh-nv-body${again ? ' again' : ''}${noBlood ? ' noblood' : ''}`} data-xmas-novel-fallen data-xmas-novel-body={who} data-xmas-novel-body-pose={pose} aria-label={c ? `${c.name}の倒れた影` : '倒れた影'} style={{ '--fx': fx, '--fy': fy }}>
+    <div className={`mh-nv-body${again ? ' again' : ''}${noBlood ? ' noblood' : ''}`} data-xmas-novel-fallen data-xmas-novel-body={who} data-xmas-novel-body-pose={sil ? sil.pose : pose} aria-label={c ? `${c.name}の倒れた影` : '倒れた影'} style={{ '--fx': fx, '--fy': fy }}>
       {dim && <div className="mh-nv-body-dim" />}
       <div className={`mh-nv-body-lie${sit ? ' sit' : prone ? ' sit prone' : ''}`} style={{ left: p.left, bottom: p.bottom, width: p.w, height: boxH }}>
         <div className="ground" />
@@ -1533,7 +1542,8 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
           </defs>
           <path d="M14 30 C8 20 30 14 52 16 C64 8 96 6 118 13 C136 9 160 12 170 19 C188 17 204 22 198 28 C214 27 246 30 262 33 C274 35 272 39 258 39 C236 40 214 38 200 40 C206 48 184 54 160 51 C146 57 112 58 92 53 C70 58 38 55 30 48 C16 46 6 38 14 30 Z" fill="url(#mh-nv-pool-g)" />
         </svg>
-        {src && !broken && (
+        {sil && <XmasNovelSil who={who} pose={sil.pose} props={sil.props} className="body" />}
+        {!sil && src && !broken && (
           <img src={src} alt="" draggable={false}
             style={sit
               ? { width: p.w, height: p.h, transform: `rotate(${pose === 'slump' ? 16 : 5}deg)`, WebkitMaskImage: fade, maskImage: fade }
@@ -1544,8 +1554,8 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
             onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight); }}
             onError={() => setBroken(true)} />
         )}
-        {(!src || broken) && <XmasNovelFallen />}
-        {prone && !slump && (
+        {!sil && (!src || broken) && <XmasNovelFallen />}
+        {prone && !slump && !sil && (
           // 胸から上の絵の切れ目(体の右の端)は、雪の吹きだまり(外)か床の暗がり(中)に沈めて隠す(r1126-065 追記3)
           <svg className="drift" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -3623,7 +3633,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           const list = ws.length ? ws : [xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)];
           // 奥の人から描いて、手前(1人目)を上に重ねる
           return list.map((w, i) => ({ w, i })).reverse().map(({ w, i }) => (
-            <XmasNovelBody key={`body-${w}`} bg={bg} who={w} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} slot={{ i, n: list.length }} dim={i === list.length - 1} />
+            <XmasNovelBody key={`body-${w}`} bg={bg} who={w} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} slot={{ i, n: list.length }} dim={i === list.length - 1} rows={rows} flags={st && st.cur && st.cur.flags} />
           ));
         })()}
         {isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && <XmasNovelFallen />}
