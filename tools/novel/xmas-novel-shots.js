@@ -277,8 +277,9 @@ const SHOTS_115PD = [
 // 黒いサンタの影は本当に現れた場面だけ(r1129): 影が残る帯・消えた選択肢と？？？の声
 const SHOTS_SHADOW = [
   { name: 'sh01-a2b', row: 'A2b', side: 1, label: '第2章 A2b 待ちぶせの選択(影なし)' },
-  { name: 'sh02-q-voice', row: '1-6-3', side: 1, label: '第1章 ？？？の声(影なし・名札が赤くにじむ)' },
-  { name: 'sh03-a1b', row: 'A1b', side: 1, label: '第1章 ？？？の声のあとの選択(影なし)' },
+  { name: 'sh02-q-voice', row: '1-6-3', side: 1, label: '第1章 ？？？の声(影が出てにじむ・端が暗い)' },
+  { name: 'sh03-a1b', row: 'A1b', side: 1, label: '第1章 ？？？の声のあとの選択(影は消える)' },
+  { name: 'sh07-b17-laugh', row: 'B-17', side: 1, label: 'END-B ？？？の笑い声(影が揺れる)' },
   { name: 'sh04-4x3', row: '4-X-3', side: 1, label: '第4章 オルゴールの前の影(残す)' },
   { name: 'sh05-10l6', row: '10-L-6', side: 1, label: '柱時計の前の影(残す)' },
   { name: 'sh06-b16', row: 'B-16', side: 1, label: 'END-B 雪原の影(残す)' },

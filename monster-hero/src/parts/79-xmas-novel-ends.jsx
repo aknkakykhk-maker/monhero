@@ -5,7 +5,8 @@
 //  ・色: 綴じた頁は、種類(もしもの道は栞)の色の耳と封蝋の判が付く
 //  ・道しるべ(r1126-115 追記26 F1): まだの結末も、種類の色を淡く付け、どの章で分かれるかを1字で出す(名前と中身は伏せる)。押すと種類と章だけの窓。
 //    真エンドのあとに開く物(視点の編・もしもの道)は、真エンドを見るまで種類も章も伏せる。栞をまだ持っていない束は栞の名前を出さず「もしも」
-//  ・頁を押すと調書の窓: 種類・名前・綴じた日時・どこで分かれるか と「分かれ道へ飛ぶ」(見取り図と同じ xmasNovelJumpOf)「結末だけ見返す」「やめる」
+//  ・頁を押すと調書の窓: 種類・名前・綴じた日時・どこで分かれるか と「分かれ道へ飛ぶ」(見取り図と同じ xmasNovelJumpOf)「解説を読む」「結末だけ見返す」「やめる」
+//  ・解説(2026-11-30): 見た結末だけ。窓の中で開き「閉じる」で調書へ戻る。真相を見たあとの追記は END-G を綴じるまで伏せる
 //  保存は読むだけ(mh_xmas_novel_v1 の endings・endAt・cur、mh_xmas_novel_route_v1 の at)。飛ぶ・見返すは呼ぶ側の redoFrom / start がする
 const XMAS_NOVEL_ENDS_CSS = `
 .mh-nve { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #e2d9c4; animation: mh-nv-fade .2s ease both;
@@ -80,6 +81,12 @@ const XMAS_NOVEL_ENDS_CSS = `
 .mh-nve-file .fork small { display: block; margin-top: 4px; font-size: 10.5px; color: #a59c87; }
 .mh-nve-btn { display: block; width: 100%; min-height: 46px; margin-top: 10px; border-radius: 6px; font-size: 15px; font-weight: 800; color: #e2d9c4; background: #6d0b12; box-shadow: 0 0 0 1px rgba(163,22,31,.9); }
 .mh-nve-btn[data-sub] { margin-top: 8px; background: rgba(6,4,4,.85); box-shadow: 0 0 0 1px rgba(109,11,18,.75); }
+.mh-nve-note { margin-top: 12px; max-height: min(58vh, 470px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px; font-size: 13.5px; line-height: 1.85; background: rgba(0,0,0,.4); box-shadow: inset 2px 0 0 var(--k); }
+.mh-nve-note p { margin: 0; }
+@media (max-height: 520px) { .mh-nve-note { max-height: 46vh; } }
+.mh-nve-note .af { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(165,156,135,.35); }
+.mh-nve-note .af b { display: block; margin-bottom: 2px; font-size: 11px; letter-spacing: .2em; color: #c9a24a; }
+.mh-nve-note .lock { margin-top: 8px; font-size: 11px; color: #8a8170; }
 .mh-nve-btn[data-lite] { margin-top: 4px; min-height: 40px; background: none; box-shadow: none; color: #a59c87; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .mh-nve, .mh-nve-sheet { animation: none; } .mh-nve-p[data-seen] { transform: none; } }
 `;
@@ -191,8 +198,16 @@ const xmasNovelEndsChShort = (ch) => {
 // 頁を章の順に並べる(序章 → 第一章 → … → 終章 → 過去編 → 編の中 → 分からない物)
 const xmasNovelEndsChOrder = (ch) => (!ch ? 999 : ch.id === 'END' || ch.outside ? 900 : ch.past ? 800 : (Number.isFinite(ch.no) ? ch.no : 500));
 
+// 結末の解説(79-xmas-novel-end-notes.jsx)。無い・壊れた物は出さない
+const xmasNovelEndNoteOf = (id) => {
+  const n = typeof XMAS_NOVEL_END_NOTES !== 'undefined' ? XMAS_NOVEL_END_NOTES[id] : null;
+  return n && typeof n.t === 'string' && n.t ? n : null;
+};
+
 const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJump }) => {
   const [pick, setPick] = useState(null);
+  const [noteOpen, setNoteOpen] = useState(false); // 綴じた結末の窓の中で、解説を開いているか
+  const choose = (p) => { setNoteOpen(false); setPick(p); };
   const shelves = useMemo(() => xmasNovelEndsShelves(script), [script]);
   const endings = (save && Array.isArray(save.endings)) ? save.endings : [];
   const total = shelves.reduce((n, s) => n + s.list.length, 0);
@@ -202,6 +217,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
   const side = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 1;
   const jump = pick && !pick.hint ? xmasNovelJumpOf(script, save, route, { end: pick.e.id }, side) : null;
   const at = pick && save && save.endAt ? save.endAt[pick.e.id] : null;
+  const note = pick && !pick.hint ? xmasNovelEndNoteOf(pick.e.id) : null; // 解説は見た結末だけ(まだの窓では引かない)
   const afterG = endings.includes('END-G'); // 真エンドのあとに開く物は、真エンドを見るまで種類も章も伏せる(追記26 F1)
   const chOf = useMemo(() => xmasNovelEndsChapterOf(script), [script]);
   return (
@@ -244,7 +260,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                             const ch = chOf[e.id] || null;
                             return (
                               <button type="button" key={e.id} className="mh-nve-p" data-xmas-novel-ending={e.id} data-hint="" style={xmasNovelEndsToneVars(tone)}
-                                aria-label={`まだ綴じていない${label}${ch && ch.id !== 'END' && !ch.outside ? `(${xmasNovelEndsChName(ch)}で分かれる)` : ''}`} onClick={() => setPick({ e, g: { ...g, label, tone }, hint: true, ch })}>
+                                aria-label={`まだ綴じていない${label}${ch && ch.id !== 'END' && !ch.outside ? `(${xmasNovelEndsChName(ch)}で分かれる)` : ''}`} onClick={() => choose({ e, g: { ...g, label, tone }, hint: true, ch })}>
                                 <span className="mh-nv-serif chn">{xmasNovelEndsChShort(ch)}</span>
                               </button>
                             );
@@ -252,7 +268,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                           const tilt = `${(((i * 37 + e.id.length * 11) % 7) - 3) * 0.45}deg`;
                           return (
                             <button type="button" key={e.id} className="mh-nve-p" data-xmas-novel-ending={e.id} data-seen="" data-gold={e.kind === 'good' ? '' : undefined}
-                              style={{ ...xmasNovelEndsToneVars(g.tone), '--tilt': tilt }} aria-label={`「${e.name}」`} onClick={() => setPick({ e, g })}>
+                              style={{ ...xmasNovelEndsToneVars(g.tone), '--tilt': tilt }} aria-label={`「${e.name}」`} onClick={() => choose({ e, g })}>
                               <span className="th" /><span className="ln" /><span className="seal">綴</span>
                             </button>
                           );
@@ -289,17 +305,31 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
               <div className="mh-nv-serif k">{pick.g.ribbon ? pick.g.label : (pick.e.label || pick.g.label)}</div>
               <div className="mh-nv-serif nm">{xmasNovelWrap(`「${pick.e.name}」`)}</div>
               {at ? <div className="at" data-xmas-novel-ending-at>{xmasNovelDateText(at)} に綴じた</div> : null}
-              {jump ? (
-                <div className="fork" data-xmas-novel-ending-fork>
-                  <b>{xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))}</b>
-                  <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、見取り図の「読み直す前の続きへ戻る」で戻れます')}</small>
-                </div>
+              {noteOpen && note ? (
+                <>
+                  <div className="mh-nv-serif mh-nve-note" data-xmas-novel-ending-note={pick.e.id}>
+                    <p>{xmasNovelWrap(note.t)}</p>
+                    {afterG && note.a ? <div className="af" data-xmas-novel-ending-note-after><b>真相を見たあとで</b><p>{xmasNovelWrap(note.a)}</p></div> : null}
+                    {!afterG && note.a ? <div className="lock">{xmasNovelWrap('真エンドを見ると、この結末の追記が読めます')}</div> : null}
+                  </div>
+                  <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-ending-note-close onClick={() => setNoteOpen(false)}>閉じる</button>
+                </>
               ) : (
-                <div className="fork"><small>{xmasNovelWrap('この結末へ分かれる所の記録が、まだありません。もう一度その分かれ道を通ると、ここから飛べるようになります')}</small></div>
+                <>
+                  {jump ? (
+                    <div className="fork" data-xmas-novel-ending-fork>
+                      <b>{xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))}</b>
+                      <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、見取り図の「読み直す前の続きへ戻る」で戻れます')}</small>
+                    </div>
+                  ) : (
+                    <div className="fork"><small>{xmasNovelWrap('この結末へ分かれる所の記録が、まだありません。もう一度その分かれ道を通ると、ここから飛べるようになります')}</small></div>
+                  )}
+                  {jump && <button type="button" className="mh-nv-serif mh-nve-btn" data-xmas-novel-ending-jump onClick={() => { const c = jump.cur; setPick(null); onJump && onJump(c); }}>分かれ道へ飛ぶ</button>}
+                  {note && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-ending-note-open={pick.e.id} onClick={() => setNoteOpen(true)}>解説を読む</button>}
+                  <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
+                  <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
+                </>
               )}
-              {jump && <button type="button" className="mh-nv-serif mh-nve-btn" data-xmas-novel-ending-jump onClick={() => { const c = jump.cur; setPick(null); onJump && onJump(c); }}>分かれ道へ飛ぶ</button>}
-              <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
-              <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
             </div>
           </div>
         )}
