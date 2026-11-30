@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: dfcb64195df19626
+// source-sha256: 71f13bb84bc37d30
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -174621,7 +174621,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
     radial-gradient(70% 45% at 15% 100%, rgba(140,0,12,.85), transparent 70%), radial-gradient(50% 35% at 95% 95%, rgba(120,0,8,.75), transparent 70%);
   animation: mh-nv-bleed 2.4s ease-out both; }
 @keyframes mh-nv-bleed { 0% { opacity: 0; transform: scale(1.35); filter: blur(6px); } 25% { opacity: 1; transform: scale(1); filter: blur(0); } 70% { opacity: .9; } 100% { opacity: 0; } }
-.mh-nv-fallen { position: absolute; left: 50%; bottom: 24%; width: min(80vw, 520px); transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 0 2px rgba(190,200,230,.35)); pointer-events: none; animation: mh-nv-fade 1.2s ease both; }
+.mh-nv-fallen { position: absolute; left: 50%; bottom: max(24%, calc(var(--nv-art-bottom, 172px) + 4px)); width: min(80vw, 520px); transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 0 2px rgba(190,200,230,.35)); pointer-events: none; animation: mh-nv-fade 1.2s ease both; }
 .mh-nv-body { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .mh-nv-body.noblood .pool { display: none; }
 .mh-nv-body-dim { position: absolute; inset: 0; -webkit-backdrop-filter: grayscale(.9) brightness(.55); backdrop-filter: grayscale(.9) brightness(.55);
@@ -176420,6 +176420,48 @@ const xmasNovelBodyClamp = ({
     bottom: H - y
   };
 };
+const useXmasNovelBoxRect = () => {
+  const [rect, setRect] = useState(null);
+  useEffect(() => {
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const root = document.querySelector('.mh-nv[data-xmas-novel="read"]');
+      if (!root) return;
+      const r = root.getBoundingClientRect();
+      const box = root.querySelector('[data-xmas-novel-box]');
+      const bar = root.querySelector('.mh-nv-top');
+      const b = box ? box.getBoundingClientRect() : null;
+      const next = {
+        top: b && b.height ? Math.round(b.top - r.top) : null,
+        left: b && b.width ? Math.round(b.left - r.left) : null,
+        right: b && b.width ? Math.round(b.right - r.left) : null,
+        barBottom: bar ? Math.round(bar.getBoundingClientRect().bottom - r.top) : 56
+      };
+      setRect(v => v && v.top === next.top && v.left === next.left && v.right === next.right && v.barBottom === next.barBottom ? v : next);
+    };
+    const later = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    later();
+    window.addEventListener('resize', later);
+    const root = document.querySelector('.mh-nv[data-xmas-novel="read"]');
+    const box = root && root.querySelector('[data-xmas-novel-box]');
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(later) : null;
+    if (ro) {
+      if (root) ro.observe(root);
+      if (box) ro.observe(box);
+    }
+    const t = setInterval(later, 400);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('resize', later);
+      if (ro) ro.disconnect();
+      clearInterval(t);
+    };
+  }, []);
+  return rect;
+};
 const XmasNovelBody = ({
   who,
   scene = '',
@@ -176437,6 +176479,7 @@ const XmasNovelBody = ({
     W: typeof window !== 'undefined' ? window.innerWidth : 390,
     H: typeof window !== 'undefined' ? window.innerHeight : 844
   }));
+  const boxRect = useXmasNovelBoxRect();
   useEffect(() => {
     xmasNovelBodyLast = {
       k,
@@ -176492,6 +176535,39 @@ const XmasNovelBody = ({
       w: w2,
       h: h2
     };
+  }
+  if (boxRect && Number.isFinite(boxRect.top)) {
+    const hBox = sit || prone ? p.h * p.vis : p.h;
+    const spread = p.w * 0.14;
+    let overlapX = boxRect.left == null || p.left - spread < boxRect.right && p.left + p.w + spread > boxRect.left;
+    if (overlapX && boxRect.left != null && boxRect.left > vp.W * 0.25) {
+      const want = boxRect.left - 6 - spread - p.w;
+      if (want >= 8) {
+        p = {
+          ...p,
+          left: Math.min(p.left, want)
+        };
+        overlapX = false;
+      }
+    }
+    const floorY = (overlapX ? boxRect.top : vp.H) - 8;
+    const needBottom = vp.H - floorY + hBox * 0.18;
+    if (p.bottom < needBottom) p = {
+      ...p,
+      bottom: needBottom
+    };
+    const topY = vp.H - p.bottom - hBox;
+    const roomTop = (boxRect.barBottom || 56) + 6;
+    if (topY < roomTop) {
+      const k3 = Math.max(0.5, (vp.H - p.bottom - roomTop) / hBox);
+      const cx = p.left + p.w / 2;
+      p = {
+        ...p,
+        w: p.w * k3,
+        h: p.h * k3,
+        left: cx - p.w * k3 / 2
+      };
+    }
   }
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round((p.left + p.w / 2) / vp.W * 100)}%`;
