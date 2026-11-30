@@ -41,7 +41,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-11-30 09:36", type:'update', group:'novel', title:'『モンヒロ事件簿』の効果音の演出を強化しました', idTitle:'『モンヒロ事件簿』の扉を叩く音が、荒々しく重くなりました', status:'new',
+    date: "2026-11-30 09:36", seenAliases:['update-ez1s0p'], type:'update', group:'novel', title:'『モンヒロ事件簿』の効果音の演出を強化しました', idTitle:'『モンヒロ事件簿』の扉を叩く音が、荒々しく重くなりました', status:'new',
     items:[
       '効果音の演出を、場面に合わせて強化しました。',
     ],
@@ -61,14 +61,14 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-11-30 09:19", type:'fix', group:'novel', title:'『モンヒロ事件簿』の音が、重ならずに場面ごとに止まるようになりました', idTitle:'『モンヒロ事件簿』で、時計や物音が重ならず、場面ごとに止まるようになりました', status:'new',
+    date: "2026-11-30 09:19", seenAliases:['fix-2rovbh'], type:'fix', group:'novel', title:'『モンヒロ事件簿』の音が、重ならずに場面ごとに止まるようになりました', idTitle:'『モンヒロ事件簿』で、時計や物音が重ならず、場面ごとに止まるようになりました', status:'new',
     items:[
       '音が重なって聞こえる所や、場面が変わったあとに前の場面の音が鳴り残る所を直しました。',
       '一部の環境音を、場面に合う音に替えました。',
     ],
   },
   {
-    date: "2026-11-30 09:05", type:'fix', group:'novel', title:'『モンヒロ事件簿』の柱時計の鐘の鳴り方を調整しました', idTitle:'『モンヒロ事件簿』で、柱時計が本文の回数だけ鳴るようになりました', status:'new',
+    date: "2026-11-30 09:05", seenAliases:['fix-1fx5wtd'], type:'fix', group:'novel', title:'『モンヒロ事件簿』の柱時計の鐘の鳴り方を調整しました', idTitle:'『モンヒロ事件簿』で、柱時計が本文の回数だけ鳴るようになりました', status:'new',
     items:[
       '柱時計の鐘の鳴り方を、場面に合わせて自然になるよう調整しました。',
     ],
@@ -84,7 +84,7 @@ const CHANGELOG = [
   },
   {
     // 死の場面を死ぬ人の目で書く・視点の編「最期の頁」3つ(docs/progress/event-xmas-2026/death-scenes/PLAN.md)。誰がどう亡くなるかは書かない(ネタバレ)
-    date: "2026-11-30 07:47", type:'update', group:'novel', title:'『モンヒロ事件簿』の死の場面の演出を強化しました', idTitle:'『モンヒロ事件簿』の最期の場面を、その人の目で読めるようになりました', status:'new',
+    date: "2026-11-30 07:47", seenAliases:['update-13o4kb0'], type:'update', group:'novel', title:'『モンヒロ事件簿』の死の場面の演出を強化しました', idTitle:'『モンヒロ事件簿』の最期の場面を、その人の目で読めるようになりました', status:'new',
     items:[
       '死の場面の演出を強化しました。',
       '読める視点の編が増えました。',
@@ -92,7 +92,7 @@ const CHANGELOG = [
   },
   {
     // 2人以上が一緒に亡くなる場面で、全員の影を並べる(docs/progress/event-xmas-2026/assault-fx/README.md の 5)。誰が亡くなるかは書かない(ネタバレ)
-    date: "2026-11-30 07:26", type:'update', group:'novel', title:'『モンヒロ事件簿』の場面の見せ方を改善しました', idTitle:'『モンヒロ事件簿』で、一緒に倒れている人がみんな描かれるようになりました', status:'new',
+    date: "2026-11-30 07:26", seenAliases:['update-cix0xh'], type:'update', group:'novel', title:'『モンヒロ事件簿』の場面の見せ方を改善しました', idTitle:'『モンヒロ事件簿』で、一緒に倒れている人がみんな描かれるようになりました', status:'new',
     items:[
       '一部の場面の見せ方を改善しました。',
       '横向きの画面で「遺された影」の頁を開いたとき、写真が切れずに収まるようになりました。',
@@ -108,7 +108,7 @@ const CHANGELOG = [
   },
   {
     // 社長「音量が1でもでかすぎる」。目盛りの曲線を3乗・4乗に、素材ごとの大きさをそろえた。保存の値はそのまま
-    date: "2026-11-30 05:51", type:'update', group:'novel', title:'『モンヒロ事件簿』の音量を、小さい側まで細かく下げられるようになりました', status:'new',
+    date: "2026-11-30 05:51", seenAliases:['update-xvherw'], type:'update', group:'novel', title:'『モンヒロ事件簿』の音量を、小さい側まで細かく下げられるようになりました', status:'new',
     items:[
       '事件簿の「音量」の目盛りを、耳の感じ方に合わせて直しました。小さい側ほど細かく変わります。',
       '音ごとの大きさのばらつきをそろえました。',
@@ -117,21 +117,21 @@ const CHANGELOG = [
   },
   {
     // 社長「どの音がどれに対応してるかちゃんとしっかりやって」。音とつまみの対応表 docs/progress/xmas-novel-sound-map.md
-    date: "2026-11-30 05:27", type:'fix', group:'novel', title:'『モンヒロ事件簿』の音が、それぞれ決まった音量のつまみで変わるようにそろえました', status:'new',
+    date: "2026-11-30 05:27", seenAliases:['fix-1mpoet3'], type:'fix', group:'novel', title:'『モンヒロ事件簿』の音が、それぞれ決まった音量のつまみで変わるようにそろえました', status:'new',
     items:[
       '事件簿の「音量」の4つ(曲・効果音・環境音・時計)に、事件簿で鳴る音をすべて振り分け直しました。',
     ],
   },
   {
     // 社長「ここの、ちっちっちっていってる音の音量が変わらない」。表紙・館の中の柱時計が環境音の口を通っていたのを、時計の音の口へ
-    date: "2026-11-30 05:20", type:'fix', group:'novel', title:'『モンヒロ事件簿』の柱時計の音が、「時計」の音量で変わるようになりました', status:'new',
+    date: "2026-11-30 05:20", seenAliases:['fix-1b6cb91'], type:'fix', group:'novel', title:'『モンヒロ事件簿』の柱時計の音が、「時計」の音量で変わるようになりました', status:'new',
     items:[
       '柱時計の音が、事件簿の「音量」の「時計」で変わらないことがありました。「時計」の音量で大きさが変わり、0 にすると鳴らなくなるようにしました。',
     ],
   },
   {
     // r1129 通し点検(WALK.md)の高10件と、死の印と登場人物の窓の突き合わせ(#8390 の分も含む)。小さな直しなので告知は付けない
-    date: "2026-11-30 01:52", type:'fix', group:'novel', title:'『モンヒロ事件簿』の登場人物の窓が、お話と合うようになりました', idTitle:'『モンヒロ事件簿』で、亡くなった人と登場人物の窓が合うようになりました', status:'new',
+    date: "2026-11-30 01:52", seenAliases:['fix-48rl3u'], type:'fix', group:'novel', title:'『モンヒロ事件簿』の登場人物の窓が、お話と合うようになりました', idTitle:'『モンヒロ事件簿』で、亡くなった人と登場人物の窓が合うようになりました', status:'new',
     items:[
       '結末での登場人物の窓の印が、お話と合うようにしました。',
       'ソラシドのチームで読むと、章の始めの一文が出ていなかった所を直しました。',
@@ -223,7 +223,7 @@ const CHANGELOG = [
   },
   {
     // 死の見せ方の作り直し(docs/progress/event-xmas-2026/death-look/)。誰が亡くなるかは書かない(ネタバレ)
-    date: "2026-11-29 21:58", type:'update', group:'novel', title:'『モンヒロ事件簿』の登場人物パネルが、より怖くなりました', status:'new',
+    date: "2026-11-29 21:58", seenAliases:['update-vid4s7','update-1sn8eco'], type:'update', group:'novel', title:'『モンヒロ事件簿』の登場人物パネルが、より怖くなりました', status:'new',
     items:[
       '登場人物パネルの見せ方を、お話の空気に合わせて暗く重くしました。',
       'パネルの下の文に、のこった人数が出るようになりました。',
@@ -249,7 +249,7 @@ const CHANGELOG = [
   },
   {
     // 2026-11-29 社長「BGMを多く使いすぎてる。もっと環境音やSEで演出を」。曲は「ここぞ」の場面だけ(docs/progress/event-xmas-2026/bgm-ambient/)。小さな変更なので告知は付けない
-    date: "2026-11-29 21:47", type:'update', group:'novel', title:'『モンヒロ事件簿』の曲を大事な場面にしぼりました', status:'new',
+    date: "2026-11-29 21:47", seenAliases:['update-12yvti2'], type:'update', group:'novel', title:'『モンヒロ事件簿』の曲を大事な場面にしぼりました', status:'new',
     items:[
       '曲が流れるのは、物語の大事な場面だけになりました。ほかの場面では、その場所らしい音で空気が伝わります。',
       '曲が止まるときは、急に切れずにゆっくり小さくなります。',
@@ -257,7 +257,7 @@ const CHANGELOG = [
   },
   {
     // 強制バッドの入口を散らす・遅れて効く選択(docs/progress/event-xmas-2026/forced-bad-variety/README.md)
-    date: "2026-11-29 21:42", type:'update', group:'novel', title:'『モンヒロ事件簿』の一部の選択肢と場面を書き直しました', status:'new',
+    date: "2026-11-29 21:42", seenAliases:['update-o3hrj1'], type:'update', group:'novel', title:'『モンヒロ事件簿』の一部の選択肢と場面を書き直しました', status:'new',
     items:[
       '一部の選択肢と場面を書き直しました。',
       'これまでに見た結末の記録は、そのまま残っています。',
@@ -280,7 +280,7 @@ const CHANGELOG = [
   },
   {
     // 台帳 r1126-115 追記10③・r1129。事件簿の手紙・紙のカードを作り直した
-    date: "2026-11-29 21:17", type:'update', group:'novel', title:'『モンヒロ事件簿』の手紙や書き置きが、読みやすくなりました', status:'new',
+    date: "2026-11-29 21:17", seenAliases:['update-f94eh2'], type:'update', group:'novel', title:'『モンヒロ事件簿』の手紙や書き置きが、読みやすくなりました', status:'new',
     items:[
       '手紙や書き置きなどの紙が、上のボタンと文の枠のあいだに大きく開くようになりました。',
       '紙ごとに見た目が変わります。',
@@ -289,7 +289,7 @@ const CHANGELOG = [
   },
   {
     // 結末の名前の抜け(END-G3・B2・X17・DMN1)と、END-G3 の結末の場面を書き足した。中身は書かない(ネタバレ)
-    date: "2026-11-29 21:11", type:'fix', group:'novel', title:'「綴じた結末」で、すべての結末に名前が出るようになりました', status:'new',
+    date: "2026-11-29 21:11", seenAliases:['fix-1lsmiel'], type:'fix', group:'novel', title:'「綴じた結末」で、すべての結末に名前が出るようになりました', status:'new',
     items:[
       '『モンヒロ事件簿』の「綴じた結末」で、いくつかの結末の名前が空になっていたのを直しました。',
       '結末の文章を書き足しました。',
@@ -297,7 +297,7 @@ const CHANGELOG = [
   },
   {
     // 台帳 r1126-115 追記11②④・追記13。事件簿の環境音を場所と時刻で重ね、ペンションに着いた所で曲を替えた。効果音を重く暗くした分もこの項目に書き足す
-    date: "2026-11-29 21:07", type:'update', group:'novel', title:'『モンヒロ事件簿』の音の演出を強化しました', idTitle:'『モンヒロ事件簿』の音の雰囲気が深くなりました', status:'new',
+    date: "2026-11-29 21:07", seenAliases:['update-1yvzk93','update-i0yrnb','update-164idy5','update-156pitk','update-1m33woh','update-17fokf7','update-hhxaye','update-t102bi','update-kqzts3','update-14ue094','update-5guq3n'], type:'update', group:'novel', title:'『モンヒロ事件簿』の音の演出を強化しました', idTitle:'『モンヒロ事件簿』の音の雰囲気が深くなりました', status:'new',
     items:[
       '場所ごとの音が、小さく鳴るようになりました。',
       '効果音を、場面に合う音に作り直しました。',
@@ -332,7 +332,7 @@ const CHANGELOG = [
   },
   {
     // 台帳 r1126-115 追記37(案2)。一周目で真エンドに着きにくくした。手がかりの名前・答えはネタバレなので書かない。小さな変更なので告知は付けない
-    date: "2026-11-29 18:23", type:'update', group:'novel', title:'『モンヒロ事件簿』の1回目の推理の答え方が変わりました', idTitle:'『モンヒロ事件簿』の1回目の推理が、手口と決め手まで答える形になりました', status:'new',
+    date: "2026-11-29 18:23", seenAliases:['update-vb7hzb'], type:'update', group:'novel', title:'『モンヒロ事件簿』の1回目の推理の答え方が変わりました', idTitle:'『モンヒロ事件簿』の1回目の推理が、手口と決め手まで答える形になりました', status:'new',
     items:[
       '1回目の推理で、答える段が増えました。決定したら、やり直しはできません。',
       '途中の過ごし方で、手がかり帳に入る手がかりが変わることがあります。',
@@ -391,7 +391,7 @@ const CHANGELOG = [
   },
   {
     // r1126-115 追記32(END-O7・G3・B2)。結末の中身・入口は書かない(ネタバレ)
-    date: "2026-11-29 16:00", type:'update', group:'novel', title:'『モンヒロ事件簿』に新しい結末が増えました', status:'new',
+    date: "2026-11-29 16:00", seenAliases:['update-1mg9mgu'], type:'update', group:'novel', title:'『モンヒロ事件簿』に新しい結末が増えました', status:'new',
     items:[
       '『モンヒロ事件簿』に、新しい結末が増えました。',
       '「綴じた結末」で、まだ見ていない結末の章と種類を確かめられます。',
@@ -408,7 +408,7 @@ const CHANGELOG = [
   },
   {
     // 総点検の高(AT-2611E-319・341・343・345・374・377・379・385・426)。見た目と文言の直しなので告知は付けない
-    date: "2026-11-29 15:11", type:'fix', group:'novel', title:'『モンヒロ事件簿』の起動画面・見取り図・上の段のボタンが分かりやすくなりました', status:'new',
+    date: "2026-11-29 15:11", seenAliases:['fix-1w2docg'], type:'fix', group:'novel', title:'『モンヒロ事件簿』の起動画面・見取り図・上の段のボタンが分かりやすくなりました', status:'new',
     items:[
       '起動画面のいちばん上の項目(つづきから/はじめから)を大きな赤い帯にしました。',
       '起動画面の鍵とリボンに数を出し、押すと何の印かが読めるようにしました。',
@@ -430,7 +430,7 @@ const CHANGELOG = [
   },
   {
     // 総点検の高(AT-2611E-318・419)。見た目と文言の直しなので告知は付けない
-    date: "2026-11-29 14:52", type:'fix', group:'novel', title:'イベントページの事件簿の入口が分かりやすくなりました', status:'new',
+    date: "2026-11-29 14:52", seenAliases:['fix-jmh9uq'], type:'fix', group:'novel', title:'イベントページの事件簿の入口が分かりやすくなりました', status:'new',
     items:[
       '物語タブの事件簿の入口に「このイベントの物語」と書き、どんな遊びかを一言添えました。',
       'ボタンに見えていた丸いはんこをなくしました。',
@@ -644,7 +644,7 @@ const CHANGELOG = [
   },
   {
     // 事件簿 第1章 A1 に、ほかの助手の推理を手伝う選択肢(台帳 r1126-115 追記16・追記8 で短く)。道の中身は書かない。小さな追加なので告知は付けない
-    date: "2026-11-29 07:18", type:'update', group:'novel', title:'事件簿の第1章に、新しい選択肢が増えました', status:'new',
+    date: "2026-11-29 07:18", seenAliases:['update-1pljjp9'], type:'update', group:'novel', title:'事件簿の第1章に、新しい選択肢が増えました', status:'new',
     items:[
       '『モンヒロ事件簿』の第1章に、新しい選択肢が増えました。',
     ],
@@ -659,7 +659,7 @@ const CHANGELOG = [
   },
   {
     // 事件簿の読む画面の演出(台帳 r1126-115 追記10②③)。仕掛けや話の中身は書かない(追記8)
-    date: "2026-11-29 07:03", type:'update', group:'novel', title:'事件簿の文字の出方と、手紙を読む場面に動きが付きました', status:'new',
+    date: "2026-11-29 07:03", seenAliases:['update-9hvn2n'], type:'update', group:'novel', title:'事件簿の文字の出方と、手紙を読む場面に動きが付きました', status:'new',
     items:[
       '『モンヒロ事件簿』の文字の出方を、場面に合わせて変わるようにしました。',
       '手紙やメモなど書かれた物を読む場面の演出を強化しました。',
@@ -674,7 +674,7 @@ const CHANGELOG = [
   },
   {
     // 事件簿の立ち絵の当て直し(台帳 r1126-115 追記15)。見た目の改善なので告知は付けない
-    date: "2026-11-29 06:57", type:'update', group:'novel', title:'『モンヒロ事件簿』の立ち絵が、場面に合うようになりました', status:'new',
+    date: "2026-11-29 06:57", seenAliases:['update-13yocvs'], type:'update', group:'novel', title:'『モンヒロ事件簿』の立ち絵が、場面に合うようになりました', status:'new',
     items:[
       '人物の絵の見せ方を、場面に合うように改善しました。',
     ],
@@ -689,7 +689,7 @@ const CHANGELOG = [
   },
   {
     // Glass Crown の MV(台帳 r1126-106 追記3・作: メロソさん)。曲の詳しい画面で見られる形。小さな追加なので告知は付けない
-    date: "2026-11-29 06:13", type:'update', group:'rhythm', title:'「Glass Crown」の MV が見られるようになりました', status:'new',
+    date: "2026-11-29 06:13", seenAliases:['update-1vfo09g'], type:'update', group:'rhythm', title:'「Glass Crown」の MV が見られるようになりました', status:'new',
     image:'images/song-art/glass-crown.jpg?v=39bd7424289e',
     items:[
       'モンヒロビートの曲選びで「Glass Crown」のジャケットを押すと、「🎬 MVを見る」が出ます。MV はメロソさんが作ってくれました。',
@@ -700,7 +700,7 @@ const CHANGELOG = [
   },
   {
     // 事件簿の分かれ道 第4弾 もしもの道(台帳 r1126-108 追記2)。エンドの中身・開く条件の細部は書かない(ネタバレ)。小さな追加なので告知は付けない
-    date: "2026-11-29 00:25", type:'update', group:'novel', title:'『モンヒロ事件簿』の、真エンドのあとの選択肢が増えました', status:'new',
+    date: "2026-11-29 00:25", seenAliases:['update-r5acaf'], type:'update', group:'novel', title:'『モンヒロ事件簿』の、真エンドのあとの選択肢が増えました', status:'new',
     items:[
       '真エンドを見たあとで読み返すと、見つかる選択肢が増えました。',
       '分岐の地図『聖夜の見取り図』にも、新しい段が加わりました。',
@@ -716,7 +716,7 @@ const CHANGELOG = [
   },
   {
     // 事件簿の視点の編・もしもの話(台帳 r1126-115)。真相・犯人・エンドの中身・開く仕掛け・話の題名は書かない(ネタバレ・社長 11/29「もっとシンプルに」)。小さな追加なので告知は付けない
-    date: "2026-11-29 00:09", fixedId:'update-gjbnrw', type:'update', group:'novel', title:'『モンヒロ事件簿』に、真エンドのあとに読める話が増えました', status:'new',
+    date: "2026-11-29 00:09", seenAliases:['update-147ytk7'], fixedId:'update-gjbnrw', type:'update', group:'novel', title:'『モンヒロ事件簿』に、真エンドのあとに読める話が増えました', status:'new',
     items:[
       '真エンドを見たあとで読み返すと、物語の途中に新しい選択肢が現れます。',
       'エンディングを集めていくと、読める話が増えていきます。',
@@ -790,7 +790,7 @@ const CHANGELOG = [
   },
   {
     // 事件簿の分かれ道とエンドを増やした 第1弾(台帳 r1126-108)。犯人・亡くなる人・エンドの中身は書かない(ネタバレ)。小さな追加なので告知は付けない
-    date: "2026-11-28 16:51", fixedId:'update-136p8s', type:'update', group:'novel', title:'『モンヒロ事件簿』の分かれ道とエンディングが増えました', status:'new',
+    date: "2026-11-28 16:51", seenAliases:['update-mq753m','update-1xbjmmk'], fixedId:'update-136p8s', type:'update', group:'novel', title:'『モンヒロ事件簿』の分かれ道とエンディングが増えました', status:'new',
     items:[
       '物語の途中に、新しい選択肢が増えました。選び方しだいで、新しいエンディングにたどり着きます。',
       '増えたエンディングは、「綴じた結末」と『聖夜の見取り図』に「？？？」で並びます。',
@@ -821,7 +821,7 @@ const CHANGELOG = [
     ],
   },
   // クリスマスイベントのモンヒロビート5倍(r1126-063: イベントの開幕は 11/28 10:00 だが、5倍は咲かせて！ハナウタ・ノートが終わる 11/30 0:00 から)
-  { date: "2026-11-30 00:00", fixedId:'update-1b787u4', type:'update', group:'rhythm', status:'new', visibleFrom:'2026-11-30T00:00:00+09:00',
+  { date: "2026-11-30 00:00", seenAliases:['update-6qjxzj'], fixedId:'update-1b787u4', type:'update', group:'rhythm', status:'new', visibleFrom:'2026-11-30T00:00:00+09:00',
     title:'クリスマスイベントのあいだ、モンヒロビートのビートPと周回が5倍になりました',
     items:[ '11月30日(月) 0:00 から12月31日(木) 3:59 まで、公開曲を最後まで遊ぶと、ビートPがいつもの5倍もらえます(100万点・2分の曲なら200P)。',
             'クイックの∞周回を回しながら演奏すると、入る周回数もどの曲でもいつもの5倍になります。',
@@ -918,7 +918,7 @@ const CHANGELOG = [
     //   告知のボタン(destination)は付けない(行き先が gameState だけで、クリスマスのページを開けないため)
     //   絵は告知ポスターの赤いリボン「開催予告」だけを消した版(r1126-061 追記1・社長「リボンだけ切り取る」)。予告の項目はリボン入りのまま
     //   2026-11-27 ミハリの開幕前点検(r1126-061): 終わったあとも一覧に残るので、題・本文に「開催中」と書かない(開催中の札は notifyUntil まで仕組みが付ける)
-    date: "2026-11-28 10:00", fixedId:'event-jrmq7f', type:'event', group:'other', title:'【期間限定】クリスマスイベント『聖夜の名探偵』がはじまりました', status:'new',
+    date: "2026-11-28 10:00", seenAliases:['event-16gia6z','event-jmlgvg','event-1nakbhg','event-dih9ej'], fixedId:'event-jrmq7f', type:'event', group:'other', title:'【期間限定】クリスマスイベント『聖夜の名探偵』がはじまりました', status:'new',
     visibleFrom:'2026-11-28T10:00:00+09:00',
     pinEmoji:'🎄',
     // listTitle … 「イベント」タブの札に出す短い名前。bannerPos … 札の上の帯に見せる絵の位置(r1126-068)
@@ -948,7 +948,7 @@ const CHANGELOG = [
   // 2026-11-23 から公開を止めていた(台帳 r1119-120)。2026-11-27 社長の決定(台帳 r1126-064)で、クリスマスイベントの開幕 11/28 10:00 と一緒に解禁する。
   //   date・visibleFrom・notifyFrom を解禁の時刻にそろえた。項目は visibleFrom、告知は notifyFrom で止める(releaseFlag は外した。RELEASE_FLAGS.battle5 も同じ時刻から真)
   {
-    date: "2026-11-28 10:00", type:'content', group:'rhythm', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00',
+    date: "2026-11-28 10:00", seenAliases:['update-1qv8f7u'], type:'content', group:'rhythm', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00',
     title:'新曲「Battle #5」を追加しました',
     image:'images/song-art/battle-5.jpg?v=c98d8edcec3a',
     items:[
@@ -965,7 +965,7 @@ const CHANGELOG = [
   },
   // クリスマスイベントの新曲「winter fall」(2026-11-26 社長・台帳 r1126-023/036。レイドバトル曲。開幕の 11/28 10:00 から出す)
   {
-    date: "2026-11-28 10:00", type:'content', group:'rhythm', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00',
+    date: "2026-11-28 10:00", seenAliases:['update-1pzkppu'], type:'content', group:'rhythm', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00',
     title:'新曲「winter fall」を追加しました',
     image:'images/song-art/winter-fall.jpg?v=8c34fc190369',
     items:[
@@ -980,7 +980,7 @@ const CHANGELOG = [
   },
   // クリスマスイベントの新曲「Dear Santa」(2026-11-26 社長・台帳 r1126-023/036。期間中のHOME BGM。開幕の 11/28 10:00 から出す)
   {
-    date: "2026-11-28 10:00", type:'content', group:'rhythm', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00',
+    date: "2026-11-28 10:00", seenAliases:['update-u1lqh6'], type:'content', group:'rhythm', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00',
     title:'新曲「Dear Santa」を追加しました',
     image:'images/song-art/dear-santa.jpg?v=a243e93b30d2',
     items:[
@@ -995,7 +995,7 @@ const CHANGELOG = [
   },
   // クリスマスイベントの新曲「Kissからはじまるミステリー」(2026-11-26 社長・台帳 r1126-015/023/036。イベントページの曲。開幕の 11/28 10:00 から出す)
   {
-    date: "2026-11-28 10:00", type:'content', group:'rhythm', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00',
+    date: "2026-11-28 10:00", seenAliases:['update-10bauap'], type:'content', group:'rhythm', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00',
     title:'新曲「Kissからはじまるミステリー」を追加しました',
     image:'images/song-art/kiss-mystery.jpg?v=043890725b48',
     items:[
@@ -1035,7 +1035,7 @@ const CHANGELOG = [
     items:[ '12月31日(木) 3:59 まで、モンヒロバトルで手に入るブリーダー経験値・絆経験値・ダイヤがいつもの1.5倍になります。',
             'プロモードのクリアでもらえるクイック周回ぶんの報酬は、周回数が1.5倍になります。',
             'クイックやプロのボーナスとも重なります。スコアとランキングはいつもどおりです。' ] },
-  { date: "2026-11-28 10:00", type:'update', group:'cardBattle', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00', title:'クリスマスイベントのあいだ、MFバトルカードのごほうびが1.5倍になりました',
+  { date: "2026-11-28 10:00", seenAliases:['update-di48ks'], type:'update', group:'cardBattle', status:'new', visibleFrom:'2026-11-28T10:00:00+09:00', title:'クリスマスイベントのあいだ、MFバトルカードのごほうびが1.5倍になりました',
     items:[
       '12月31日(木) 3:59まで、助手と対戦・ほかのブリーダーのデッキとの対戦・マルチ対戦で、ビートP・カードランクの経験値・クイック周回が1.5倍になります。',
       'カード部屋の助手と対戦したときの上乗せや、マルチ対戦の倍とも重なります。',
@@ -1113,7 +1113,7 @@ const CHANGELOG = [
     // 2026-11-25 社長「11/28ごろから出す」(r1119-172・追跡 r1125-043)。2026-11-27 社長の指示で 11/27 13:00 に前倒し(r1126-060)。告知用ポスター(ボスは影)。パンドラの予告と同じ形:
     //   出しはじめる時刻を date・visibleFrom・notifyFrom にそろえ、開幕(11/28 10:00)からは上の札に出さない(pinUntil)。
     //   本番用のポスターと開幕のお知らせは、ボスの名前が決まってから別に足す。ボスの名前・正体・敵の数字は書かない
-    date: "2026-11-27 13:00", type:'event', group:'other', title:'【開催予告】クリスマスイベント『聖夜の名探偵』を開催します', status:'new',
+    date: "2026-11-27 13:00", seenAliases:['event-1pbomfl','event-3atlsq','event-17w1tjr','event-138cicc','event-wbln5k'], type:'event', group:'other', title:'【開催予告】クリスマスイベント『聖夜の名探偵』を開催します', status:'new',
     visibleFrom:'2026-11-27T13:00:00+09:00',
     // 開始前の予告なので、固定の札は「📅 開催予定」(17-release の changelogEventUpcoming・台帳 r1126-038)。11/28 10:00 からは pinUntil で固定を外れる
     eventStartAt:'2026-11-28T10:00:00+09:00',
