@@ -136,6 +136,8 @@ Object.assign(ENDING_KIND_ID, { 'END-J3': 'pov', 'END-J4': 'forced' });
 Object.assign(ENDING_KIND, { Z: 'ifroute' });
 // 最期の頁(r1130): 本編で見つかるだけだった死を、本人の目で読む視点の編 END-V1〜V3。台本は arcs/V-saigo.md
 Object.assign(ENDING_KIND, { V: 'pov' });
+// 影だけの夜(ピンクのしおり・2026-11-30): END-S1〜。台本は arcs/S-kage-dake.md
+Object.assign(ENDING_KIND, { S: 'ifroute' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
@@ -217,7 +219,7 @@ const parseSceneHead = (cells, chapter, seq) => {
     title = info.replace(/[(（].*$/, '').trim();
   }
   const kv = {};
-  const keys = [...info.matchAll(/(条件|曲|背景|次|時刻)\s*[:：]/g)]; // 時刻 … 正典の区間(CANON.md・xmas-canon-check.js が見る。ゲームでは使わない)
+  const keys = [...info.matchAll(/(条件|曲|背景|次|時刻|影絵)\s*[:：]/g)]; // 影絵 … 「影絵: 桃」で人物を全員ピンクのシルエットにする(ピンクのしおり・2026-11-30) // 時刻 … 正典の区間(CANON.md・xmas-canon-check.js が見る。ゲームでは使わない)
   keys.forEach((k, i) => {
     const from = k.index + k[0].length;
     const to = i + 1 < keys.length ? keys[i + 1].index : info.length;
@@ -259,6 +261,7 @@ const parseSceneHead = (cells, chapter, seq) => {
   if (frame && frame !== 'normal') scene.frame = frame;
   if (condSrc && !cond) scene.jumpOnly = true;
   if (/^外側/.test(info)) scene.outside = true; // ゲームの外(助手たち本人)の場面
+  if (/^桃/.test(kv['影絵'] || '')) scene.pink = true; // ピンクのしおりの話: 人物を全員ピンクのシルエット・背景を淡い桃色に(79-screen-xmas-novel.jsx)
   // 過去編(真グッドを見たあと「章から」で読む章)の場面は、並びでは入らない。最後の場面のあとは起動画面へ戻る(r1126-046)
   if (chapter.past) { scene.past = true; scene.jumpOnly = true; }
   if (afterM) scene.after = { scene: afterM[1], row: afterM[2] || null };

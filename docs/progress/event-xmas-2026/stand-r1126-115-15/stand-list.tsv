@@ -2387,6 +2387,62 @@ OUT-RW	END	温	OUT-RW-3	sorashido	normal	ノートPCを打つ	ふだん	既定	�
 OUT-RW	END	温	OUT-RW-4	dra	happy		ふだん	既定	ゲームの中のおで、仮面の下で、ずっと食ってた。えへへ
 OUT-RW	END	温	OUT-RW-5	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	白瀬さん、最後はちょっとだけ、前を向けた気がするね
 OUT-RW	END	温	OUT-RW-6	atsu	normal	胸に手・ほほえみ	ふだん	既定	……本編だと、黒羽さんと白瀬さんに、こんな夜は来なかったんだよね
+SK-1	END	無	SK-1-3	mochimaru	normal		ふだん	既定	て、停電だっちー……！ 吹雪で、電線がやられたっちー
+SK-1	END	無	SK-1-6	myua	surprise	両手でほほを押さえる	ふだん	既定	(小声で)……ちょ、ちょっと待って。あれ、なに。……なんで、みんな、ふたりずつなの
+SK-1	END	無	SK-1-7	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……かぞえまつ。ひと組、ふた組……ふた組と、それから、もうひと組でつ
+SK-1	END	無	SK-1-8	atsu	normal	胸に手・ほほえみ	ふだん	既定	(小声で)カーテンの向こうは、ラウンジと窓辺だよね。……誰が、誰と？
+SK-1	END	無	SK-1-9	watson	normal		ふだん	既定	暗くて、記録できません。……影の形だけなら、お伝えできますが
+SK-1	END	無	SK-1-10	myua	troubled	胸の前で手・困る	ふだん	既定	いい。言わなくていい。……いや、やっぱ気になる。まぢ気になる……！
+SK-E1	END	無	SK-E1-2	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	白瀬さん。……1枚だけ、撮らせてもらえないかな。ろうそくの明かりの白瀬さん、きれいだと思って
+SK-E1	END	無	SK-E1-3	shirase	normal		ふだん	既定	……ごめんなさい。写真は、苦手なんです。目を、伏せてしまうので
+SK-E1	END	無	SK-E1-4	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	伏せててもいいよ。……でも、できれば、レンズじゃなくて、俺のほうを見てほしいな
+SK-E1	END	無	SK-E1-6	shirase	normal		ふだん	既定	……これなら、見られます。ずるいですか
+SK-E1	END	無	SK-E1-7	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	ずるい。……すごく、ずるい
+SK-E1	END	無	SK-E1-9	myua	troubled	胸の前で手・困る	ふだん	既定	(小声で)……るびちん、なにそれ。そんな声、出せるの……？
+END-S1	END	温	S1-3	shirase	normal		ふだん	既定	……見られて、しまいました
+END-S1	END	温	S1-4	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	うん。……見ちゃった。ごめんね。……あ、俺が言うと、なんか変だね
+END-S1	END	温	S1-5	shirase	normal		ふだん	既定	……その言葉は、わたしの口ぐせです。返してください
+END-S1	END	温	S1-8	shirase	normal		ふだん	既定	……写真は、撮らなくて、よかったんですか
+END-S1	END	温	S1-9	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	いい。……これは、覚えておくほうにする
+END-S1	END	温	S1-11	myua	troubled	胸の前で手・困る	ふだん	既定	(トレイの裏で)……見てない。見てないからね。……でも、るびちん、よかったぢゃん……
+END-S2	END	日	S2-2	myua	surprise	両手でほほを押さえる	ふだん	既定	る、るびちん！ ろうそく、足りてる！？ 足りてるよね！？ 足りてるか！
+END-S2	END	日	S2-4	erubin	surprise	箱を差し出して驚く	ふだん	既定	た、足りてる！ 足りてるよ、みゅあちゃん！ ……足りてる、と思う！
+END-S2	END	日	S2-5	shirase	normal		ふだん	既定	……ごめんなさい。わたしが、仮面を落としたので、拾ってもらっていただけで
+END-S2	END	日	S2-7	myua	troubled	胸の前で手・困る	ふだん	既定	(小声で)……うそ、下手すぎぢゃん、2人とも
+END-S2	END	日	S2-8	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……仮面、落ちてないでつ。いちども、落ちてないでつ。ききは、かぞえてまちた
+END-S2	END	日	S2-9	mochimaru	normal		ふだん	既定	ききちゃん、それは、かぞえなくていいやつだっちー
+END-S2	END	日	S2-12	myua	troubled	胸の前で手・困る	ふだん	既定	……ねえ、あたし、もしかして、すっごい邪魔した……？
+END-S2	END	日	S2-13	sorashido	normal	ノートPCを打つ	ふだん	既定	たぶん。……でも、あの2人、少しほっとした顔もしていました
+SK-D1	END	無	SK-D1-2	kuroba	normal		ふだん	既定	……寒い。この宿は、暖房の金をけちっているのかね
+SK-D1	END	無	SK-D1-3	dra	normal		ふだん	既定	停電だから、けちってるんじゃないと思う。……黒羽さん、ふるえてる
+SK-D1	END	無	SK-D1-4	kuroba	normal		ふだん	既定	ふるえてなどいない。これは……時計の秒に、合わせているだけだ
+SK-D1	END	無	SK-D1-6	dra	normal		ふだん	既定	おで、あったかいって、よく言われる。……おなかに、いっぱい入ってるから
+SK-D1	END	無	SK-D1-7	kuroba	normal		ふだん	既定	……離れたまえ。時は金なり、だ。わたしの隣は、高くつくぞ
+SK-D1	END	無	SK-D1-8	dra	normal		ふだん	既定	じゃあ、おで、つけにしとく
+SK-D1	END	無	SK-D1-11	myua	surprise	両手でほほを押さえる	ふだん	既定	(小声で)……え、まって。あの、まるい影、ドラちゃん……？ で、となりが……黒羽さん……！？
+END-S3	END	温	S3-3	kuroba	normal		ふだん	既定	……きみは、なぜ、わたしに構う。わたしは、この宿の誰にも好かれていない
+END-S3	END	温	S3-4	dra	normal		ふだん	既定	おで、黒羽さんが、毎朝いちばんに、パンのいちばん固いとこ取ってるの知ってる。……みんなに、やわらかいほう残してる
+END-S3	END	温	S3-5	kuroba	normal		ふだん	既定	……あれは、固いほうが、好きなだけだ
+END-S3	END	温	S3-6	dra	happy		ふだん	既定	うん。そういうことにしとく
+END-S3	END	温	S3-8	kuroba	normal		ふだん	既定	……つけは、いつまでも、ためておくものではない。……今、払っておく
+END-S3	END	温	S3-10	dra	surprise		ふだん	既定	…………お、おで、いま、払われた……？
+END-S3	END	温	S3-11	kuroba	normal		ふだん	既定	釣りは、いらん
+END-S3	END	温	S3-14	myua	troubled	胸の前で手・困る	ふだん	既定	……なにそれ。なにそれ。いちばん大人なの、あの2人ぢゃん……
+END-S3	END	温	S3-16	dra	happy		ふだん	既定	……おで、固いとこ、はじめて好きになった
+END-S4	END	日	S4-2	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	ドラちゃーん！ 七面鳥、まだ半分残ってるよー！
+END-S4	END	日	S4-4	kuroba	normal		ふだん	既定	…………
+END-S4	END	日	S4-5	dra	happy		ふだん	既定	黒羽さん、ちょっと待ってて！ おで、半分、持ってくる！ 半分こ！
+END-S4	END	日	S4-7	kuroba	normal		ふだん	既定	……誰だ。今、あの男を呼んだのは
+END-S4	END	日	S4-8	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	えっ、きゅうこだけど……え、なに、だめだった？
+END-S4	END	日	S4-9	myua	troubled	胸の前で手・困る	ふだん	既定	(小声で)……きゅうこちゃん。いま、たぶん、この宿でいちばん大事な瞬間、こわした
+END-S4	END	日	S4-11	dra	happy		ふだん	既定	はい、黒羽さん。いちばんいいとこ。おで、つまみぐい、がまんした
+END-S4	END	日	S4-12	kuroba	normal		ふだん	既定	……時は金なりだ。……だが、まあ、冷めないうちに、もらっておく
+END-S4	END	日	S4-14	mochimaru	normal		ふだん	既定	……さっきより、こっちのほうが、ずっとこの2人らしい気がするっちー
+OUT-SK	END	温	OUT-SK-1	myua	troubled	胸の前で手・困る	引き	行	……ねえ、これ作った人、だれ？ ゲームの中のあたし、ずっと照れてるだけなんだけど
+OUT-SK	END	温	OUT-SK-2	erubin	troubled	あごに手・困る	ふだん	既定	ゲームの中の俺、あんなこと言うんだ……。……いや、言わないよ？ たぶん
+OUT-SK	END	温	OUT-SK-3	dra	happy		ふだん	既定	ゲームの中のおで、七面鳥、半分こしてた。えらい
+OUT-SK	END	温	OUT-SK-4	sorashido	normal	ノートPCを打つ	ふだん	既定	影だけで見せると、かえって想像がふくらみますね。……書き方として、うまいと思います
+OUT-SK	END	温	OUT-SK-5	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……影、ぜんぶで、なんこあったか、かぞえてまちた。ききは、言いまちぇん
 TK-1	END	日	TK-1-3	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	ねえねえ、ここ見て！ 壁の下のほうに、ちっちゃい音符の落書きがある！ 点々って、奥まで続いてる！
 TK-1	END	日	TK-1-4	momosuke	excited	杖を振り上げる	ふだん	既定	かわいい♡ 子どもが描いたみたいな音符だよ
 TK-1	END	日	TK-1-7	kiki	surprise	手を振るように開いて驚く	ふだん	既定	すみに、ひらがなで『たからのちず』って書いてありまつ……！

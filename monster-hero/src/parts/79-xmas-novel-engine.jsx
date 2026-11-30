@@ -78,6 +78,8 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([
   { id: 'green', name: '緑のしおり', color: '緑の', tone: '#3f7a52', need: { all: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'] } },
   { id: 'silver', name: '銀のしおり', color: '銀色の', tone: '#c8ccd4', need: { all: ['END-G', 'END-G2', 'END-L1', 'END-L2'] } },
   { id: 'white', name: '白紙のしおり', color: '白い', tone: '#eeeae0', need: { marks: ['red', 'ash', 'green', 'silver'] } },
+  // ピンクのしおり(2026-11-30 社長): 仮面のワルツの3つの結末を全部見ると手に入り、AR1 の④から「影だけの夜」(arcs/S-kage-dake.md)が開く。白紙の条件には入れない
+  { id: 'pink', name: 'ピンクのしおり', color: 'ピンクの', tone: '#e48fb0', need: { all: ['END-G', 'END-R1', 'END-R2', 'END-R3'] } },
 ]);
 const xmasNovelBookmarkMet = (b, list, owned) => {
   const n = b.need || {};
