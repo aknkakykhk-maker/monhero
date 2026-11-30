@@ -45,17 +45,18 @@ const xmasNovelDeathEntries = (script) => {
       const d = r.death;
       const who = d.w || d.n || '';
       const key = `${s.id}:${who}`;
-      if (at[key] != null) { list[at[key]].rows.push({ id: r.id, body: r.body || '' }); return; }
+      // 行ごとに、その行で一緒に倒れている人(xmasNovelBodiesOf。f_A1 は行の人の側)。あつ版・ソラシド版で違うので行に持つ
+      const matesOf = (side) => (r.body && typeof xmasNovelBodiesOf === 'function' ? xmasNovelBodiesOf(s.rows, idx, { f_A1: side }) : []);
+      const rowInfo = { id: r.id, body: r.body || '', mates: { 1: matesOf(1), 2: matesOf(2) } };
+      if (at[key] != null) { list[at[key]].rows.push(rowInfo); return; }
       at[key] = list.length;
       const fallen = Array.isArray(r.fx) && r.fx.includes('fallen');
       list.push({
-        id: key, sc: s.id, rows: [{ id: r.id, body: r.body || '' }], w: d.w || '', n: d.n || '', p: String(d.p || ''), h: String(d.h || ''),
+        id: key, sc: s.id, rows: [rowInfo], w: d.w || '', n: d.n || '', p: String(d.p || ''), h: String(d.h || ''),
         end: endOf(s), ch: s.chapter || '', title: String(s.title || ''),
         // 背景: その行の場面の背景。結末の札だけの場面(背景の指定が無い)は、場所の文から選ぶ(「薪小屋」→ 通り道の絵 など)
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : (s.bg || '')) || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
-        // 同じ写真に並べる人(画面と同じ決め方 xmasNovelBodiesOf。「あつと、きゅうこが、折り重なって」)。主役の道は見た側の分を写真が選ぶ
-        mates: r.body && typeof xmasNovelBodiesOf === 'function' ? { 1: xmasNovelBodiesOf(s.rows, idx, { f_A1: 1 }), 2: xmasNovelBodiesOf(s.rows, idx, { f_A1: 2 }) } : null,
         noBlood: !!r.noBlood || d.w === 'issa',
       });
     });
@@ -191,8 +192,9 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
 .mh-nvd-ph .fallen { position: absolute; left: 50%; bottom: 9%; width: 70%; transform: translateX(-50%); }
 .mh-nvd-ph .fallen svg { width: 100%; height: auto; display: block; }
-.mh-nvd-ph .item { position: absolute; left: 50%; bottom: 10%; width: 24%; transform: translateX(-50%); }
-.mh-nvd-ph .item svg { width: 100%; height: auto; display: block; }
+.mh-nvd-ph .lostwrap { position: absolute; inset: 0; opacity: .78; -webkit-mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); } /* 行方知れず: 血を出さず、片側が雪・暗がりに薄れる */
+.mh-nvd-ph .bodywrap { position: absolute; inset: 0; }
+.mh-nvd-ph .fallen.lost { opacity: .7; }
 .mh-nvd-ph .drag { position: absolute; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(110,10,16,0), rgba(110,10,16,.75), rgba(110,10,16,0)); }
 .mh-nvd-ph .vig { position: absolute; inset: 0; box-shadow: inset 0 0 22px 6px rgba(0,0,0,.85); }
 .mh-nvd-sec { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 12px; font-weight: 900; letter-spacing: .3em; }
@@ -213,32 +215,33 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-btns { display: flex; gap: 8px; margin-top: 14px; }
 .mh-nvd-btn { flex: 1; min-height: 44px; border-radius: 6px; font-size: 13px; font-weight: 900; background: #1a1311; color: #e2d9c4; box-shadow: 0 0 0 1px rgba(163,22,31,.8); }
 .mh-nvd-pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: #a59c87; }
-.mh-nvd-pager button { min-height: 44px; padding: 0 6px; color: #a59c87; font-weight: 800; }
+.mh-nvd-pager button { flex: none; white-space: nowrap; min-height: 44px; padding: 0 6px; color: #a59c87; font-weight: 800; }
 .mh-nvd-pager button:disabled { opacity: .3; }
-.mh-nvd-pager .dots { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+.mh-nvd-pager .dots { flex: 1; min-width: 0; display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
 .mh-nvd-pager .dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a2f26; }
 .mh-nvd-pager .dots i[data-on] { background: #a3161f; }
 @media (prefers-reduced-motion: reduce) { .mh-nvd-ph .pool { animation: none; } }
 `;
-// 落とし物(行方知れず): 主役のあつは探偵の帽子・ソラシドはノートパソコン・ほかはランタン
-const XmasNovelDeathItem = ({ who }) => (
-  who === 'atsu' ? <svg viewBox="0 0 60 34" aria-hidden="true"><path d="M8 26 C8 13 19 5 30 5 C41 5 52 13 52 26 Z" fill="#000" /><rect x="0" y="24" width="60" height="7" rx="3.5" fill="#000" /></svg>
-    : who === 'sorashido' ? <svg viewBox="0 0 60 34" aria-hidden="true"><path d="M10 4 H50 V24 H10 Z" fill="#000" /><path d="M2 26 H58 L54 31 H6 Z" fill="#000" /><path d="M20 8 L34 20" stroke="rgba(150,160,180,.35)" strokeWidth="1" /></svg>
-      : <svg viewBox="0 0 40 44" aria-hidden="true"><path d="M14 4 H26 V8 H14 Z M12 8 H28 L30 14 H10 Z M11 14 H29 V36 H11 Z M8 36 H32 V41 H8 Z" fill="#000" /><path d="M20 2 C14 2 14 0 20 0 C26 0 26 2 20 2" stroke="#000" strokeWidth="2" fill="none" /></svg>
-);
 // 写真1枚(小さい札にも大きい頁にも使う)
 const XmasNovelDeathPhoto = ({ e, who }) => {
   const [ar, setAr] = useState(0);
   const [broken, setBroken] = useState(false);
   const bg = typeof xmasNovelBgOf === 'function' ? xmasNovelBgOf(e.bg) : {};
-  const src = e.pose === 'body' && typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(who) : '';
+  // 影の元はその人の立ち絵。行方知れず・型の影の死も、絵のある人なら倒れた影で描く(社長「このへんな絵なに？」:
+  //   前は行方知れずに落とし物の帽子だけを置いていて、黒いお椀の塊に見えた)。絵の無い人(みんな・12年前の人など)は型の影
+  const src = typeof xmasNovelBodySrc === 'function' && who ? xmasNovelBodySrc(who) : '';
+  const shape = src && !broken ? 'body' : (e.pose === 'lost' ? 'lostshape' : 'fallen');
   const c = typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(who) : null;
   const pose = (typeof XMAS_NOVEL_BODY_POSE !== 'undefined' && XMAS_NOVEL_BODY_POSE[e.sc]) || 'lie';
   const monster = !!(c && c.kind === 'monster');
   const r = ar || (monster ? 1 : 0.4);
-  const len0 = monster ? 46 : 70; // 横たわる体の長さ(写真の幅の %)
-  const side = who === 'sorashido' && e.w === 'lead' ? 2 : 1;
-  const mates = e.pose === 'body' && e.mates && Array.isArray(e.mates[side]) ? e.mates[side].filter((m) => m && m !== who).slice(0, 3) : [];
+  // 横たわる体の長さ(写真の幅の %)。横幅の大きい絵(ドラなど)は倒すと厚い塊になるので、体の厚みが写真の幅の 30% を超えないよう短くする
+  const len0 = Math.min(monster ? 46 : 70, 30 / r);
+  // 並べる人(社長「これはなに？」: ソラシドの頁に、あつ版の行の人まで並んでいた)。写真の人の版の行から決める。
+  //   主役/相手の行は、写真の人が主役なら f_A1 をその人の側に、相手なら反対の側にする
+  const row = e.rows.find((x) => x.body === who) || e.rows.find((x) => x.body === 'lead' || x.body === 'partner') || e.rows[0];
+  const side = row && row.body === 'partner' ? (who === 'atsu' ? 2 : 1) : (who === 'sorashido' ? 2 : 1);
+  const mates = e.pose === 'body' && row && row.mates && Array.isArray(row.mates[side]) ? row.mates[side].filter((m) => m && m !== who).slice(0, 3) : [];
   const len = mates.length ? Math.round(len0 * (mates.length === 1 ? 0.82 : 0.7)) : len0;
   const mateSrc = (m) => (typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(m) : '');
   return (
@@ -246,33 +249,31 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
       <span className="bg" style={bg.img ? { backgroundImage: `url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad || '#111' }} />
       {bg.tint ? <span className="tint" style={{ background: bg.tint }} /> : null}
       <span className="cold" />
-      {e.pose !== 'lost' && !e.noBlood && <span className="pool" />}
+      {e.pose !== 'lost' && !e.noBlood && <span className="pool" style={mates.length ? { width: '92%' } : undefined} />}
       {e.pose === 'lost' && (<>
         <span className="drag" style={{ left: '18%', width: '62%', bottom: '19%', transform: 'rotate(-4deg)' }} />
         <span className="drag" style={{ left: '24%', width: '54%', bottom: '15%', transform: 'rotate(-3deg)' }} />
-        <span className="item"><XmasNovelDeathItem who={who} /></span>
       </>)}
-      {e.pose === 'fallen' && <span className="fallen">{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
-      {/* 並べる人(奥): 横たわる人は奥(上)へ左右交互に、座る人は横に */}
-      {e.pose === 'body' && mates.map((m, j) => {
+      {shape !== 'body' && <span className={`fallen${e.pose === 'lost' ? ' lost' : ''}`} data-xmas-novel-death-shape={shape}>{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
+      {/* 並べる人: 2人とも床(血だまり)の上に横へ並べる(奥へ上げると宙に浮いて見えた)。座る人は横に */}
+      {shape === 'body' && mates.map((m, j) => {
         const ms = mateSrc(m);
         if (!ms) return null;
         if (pose === 'sit' || pose === 'slump') return <img key={m} className={pose} src={ms} alt="" draggable={false} style={{ left: `${50 + (j % 2 === 0 ? 26 : -26)}%`, height: '96%', bottom: '-28%' }} />;
         return (
-          <span key={m} className="lie" style={{ '--len': len * 0.92, '--r': 0.4, left: `${50 + (j % 2 === 0 ? 24 : -24)}%`, bottom: `${13 + 10 * (Math.floor(j / 2) + 1)}%` }}>
+          <span key={m} className="lie" style={{ '--len': len * 0.92, '--r': 0.4, left: `${50 + (j % 2 === 0 ? 20 : -22)}%`, bottom: `${15 + 3 * j}%` }}>
             <img src={ms} alt="" draggable={false} ref={(im) => { if (im) { const box = im.parentElement; if (box) { const W = box.clientWidth; im.style.height = `${W}px`; im.style.width = `${Math.round(W * 0.4)}px`; } } }} />
           </span>
         );
       })}
-      {e.pose === 'body' && src && !broken && (pose === 'sit' || pose === 'slump'
+      {shape === 'body' && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="body">{(pose === 'sit' || pose === 'slump'
         ? <img className={pose} src={src} alt="" draggable={false} onError={() => setBroken(true)} />
         : (
-          <span className="lie" style={{ '--len': len, '--r': r, ...(monster ? { bottom: '2%' } : {}), ...(mates.length ? { left: '42%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}
+          <span className="lie" style={{ '--len': len, '--r': r, ...(monster ? { bottom: '2%' } : {}), ...(mates.length ? { left: '38%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}
             <img src={src} alt="" draggable={false} ref={(im) => { if (im) { const box = im.parentElement; if (box) { const W = box.clientWidth; im.style.height = `${W}px`; im.style.width = `${Math.round(W * r)}px`; } } }}
               onLoad={(ev) => { const im = ev.currentTarget; if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight); }} onError={() => setBroken(true)} />
           </span>
-        ))}
-      {e.pose === 'body' && (!src || broken) && <span className="fallen">{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
+        ))}</span>}
       <span className="vig" />
     </span>
   );
@@ -336,7 +337,7 @@ const XmasNovelDeaths = ({ script, save, route, inRead, onBack, onJump }) => {
                   const wv = xmasNovelDeathWhere(script, e);
                   const w = e.vw;
                   return (
-                    <button type="button" key={e.id} className="mh-nvd-mini" data-xmas-novel-death={e.id} data-open="" data-new={isNew(e) ? '' : undefined}
+                    <button type="button" key={e.id} className="mh-nvd-mini" data-xmas-novel-death={e.id} data-open="" data-who={w || undefined} data-new={isNew(e) ? '' : undefined}
                       aria-label={`${nameOf(e, w)}・${e.p}`} onClick={() => setPick({ g, i })} style={{ '--k': wv.tone }}>
                       <XmasNovelDeathPhoto e={e} who={w} />
                       <span className="tag" />
