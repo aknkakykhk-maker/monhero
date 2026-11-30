@@ -2,7 +2,11 @@
 // 事件簿「綴じた結末」(r1126-115 追記23・追記26 F1)を実ブラウザで確かめる(ミハリの確認 #8225 で見つかった不具合の見張りを含む)。
 //   ① 読んでいる途中に ≡ →「綴じた結末」→ 見た結末 →「結末だけ見返す」→ 最後まで →「読んでいた所へ戻る」で、
 //      保存(mh_xmas_novel_v1)の続きの場所・フラグ・手がかりが、見返す前のまま(見返しの間も端末の保存は変わらない)
-//   ② まだの頁は押すと種類と章だけの窓(名前は出さない)。真エンドの前は、視点の編・もしもの道の頁を押せない
+//   ② まだの頁は押すと、種類・分かれる場所・開く条件・「もう少しヒント」の窓(名前は出さない)。
+//      真エンドの前は、視点の編・もしもの道の頁は種類も章も出さず「真エンドを見ると分かります」だけ
+//   ③ 真エンドのあと、しおりで開く頁は「◯のしおりが要る」、ほかの結末で開く頁はその結末の名前と見たかの印が出る(2026-11-30)
+//   ④ どの結末にも「もう少しヒント」の文がある(結末を足したら XMAS_NOVEL_END_HINTS にも1行)
+//   SHOT_DIR=<フォルダ> で③の止め絵を残す
 //   ③ 実行時エラーが無い
 // 使い方: node tools/novel/xmas-novel-end-shelf-browser-check.js
 'use strict';
@@ -53,6 +57,14 @@ const check = (label, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${
   };
   const saved = (page) => page.evaluate(() => { const v = JSON.parse(localStorage.getItem('mh_xmas_novel_v1') || 'null'); return v && v.cur ? { scene: v.cur.scene, idx: v.cur.idx, side: v.cur.flags && v.cur.flags.f_A1, clues: (v.cur.clues || []).length } : null; });
   const tap = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); if (e) e.click(); return !!e; }, sel);
+  // ④ 結末へのヒント(2段目)の書き忘れ: 台本の結末すべてに、79-xmas-novel-ends.jsx の XMAS_NOVEL_END_HINTS の1行がある
+  {
+    const src = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-xmas-novel-ends.jsx'), 'utf8');
+    const m = src.match(/const XMAS_NOVEL_END_HINTS = Object\.freeze\(\{([\s\S]*?)\n\}\);/);
+    const have = new Set(m ? [...m[1].matchAll(/"(END-[A-Z0-9]+)":/g)].map((x) => x[1]) : []);
+    const miss = ctx.S.scenes.filter((s) => s.ending && s.ending.id && !have.has(s.ending.id)).map((s) => s.ending.id);
+    check('④ どの結末にも「もう少しヒント」の文がある', !!m && miss.length === 0, miss.slice(0, 8).join(' '));
+  }
   try {
     // ① 見返しのあと「読んでいた所へ戻る」
     {
@@ -89,11 +101,36 @@ const check = (label, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${
       await hint.click(); await page.waitForTimeout(200);
       const txt = await page.locator('[data-xmas-novel-ending-hint]').innerText().catch(() => '');
       const name = (ctx.S.scenes.find((s) => s.ending && s.ending.id === id) || {}).ending;
-      check('② まだの頁を押すと、種類と分かれる章だけの窓(名前は出さない)', /で分かれる結末/.test(txt) && !!name && !txt.includes(name.name), `${id} ${txt.replace(/\s+/g, ' ')}`);
+      check('② まだの頁を押すと、分かれる場所と開く条件の窓(名前は出さない)', /で分かれる/.test(txt) && /開く条件/.test(txt) && !!name && !txt.includes(name.name), `${id} ${txt.replace(/\s+/g, ' ')}`);
+      const moreBtn = page.locator('[data-xmas-novel-ending-more-open]');
+      if (await moreBtn.count()) { await moreBtn.click(); await page.waitForTimeout(150); }
+      check('②「もう少しヒント」を押すと2段目が開く', (await page.locator('[data-xmas-novel-ending-more]').count()) === 1);
       await page.getByRole('button', { name: '閉じる' }).click();
-      const hidden = await page.evaluate(() => [...document.querySelectorAll('[data-xmas-novel-ending-shelf="pov"] [data-xmas-novel-ending], [data-xmas-novel-ending-shelf="if"] [data-xmas-novel-ending]')].every((e) => e.tagName !== 'BUTTON'));
-      check('② 真エンドの前は、視点の編・もしもの道の頁は押せない(種類も章も出さない)', hidden);
+      const hidden = await page.evaluate(() => [...document.querySelectorAll('[data-xmas-novel-ending-shelf="pov"] [data-xmas-novel-ending], [data-xmas-novel-ending-shelf="if"] [data-xmas-novel-ending]')].every((e) => e.hasAttribute('data-veil')));
+      await page.locator('[data-xmas-novel-ending-shelf="if"] [data-xmas-novel-ending][data-veil]').first().click(); await page.waitForTimeout(150);
+      const vt = await page.locator('[data-xmas-novel-ending-hint]').innerText().catch(() => '');
+      check('② 真エンドの前は、視点の編・もしもの道の頁は種類も章も出さず「真エンドを見ると分かります」だけ', hidden && /真エンドを見ると/.test(vt) && !/で分かれる|開く条件/.test(vt), vt.replace(/\s+/g, ' '));
+      await page.getByRole('button', { name: '閉じる' }).click();
       check('② 実行時エラーが無い', errors.length === 0, errors[0] || '');
+      await page.context().close();
+    }
+    // ③ 真エンドのあと: しおり・ほかの結末で開く頁
+    {
+      const SHOT_DIR = process.env.SHOT_DIR || '';
+      const { page, errors } = await open(['END-G', 'END-M1', 'END-M2', 'END-I1']);
+      await page.locator('[data-xmas-novel-endings]').click(); await page.waitForTimeout(500);
+      const sheet = async (id) => { await page.locator(`[data-xmas-novel-ending="${id}"]`).click(); await page.waitForTimeout(200); return (await page.locator('[data-xmas-novel-ending-hint]').innerText().catch(() => '')).replace(/\s+/g, ' '); };
+      const r1 = await sheet('END-R1');
+      check('③ しおりで開く頁に「紅のしおりが要る」', /紅のしおりが要る/.test(r1), r1);
+      if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.locator('[data-xmas-novel-ending-more-open]').click().catch(() => {}); await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOT_DIR, 'ending-hint-bookmark-390x844.jpg'), type: 'jpeg', quality: 82 }); }
+      await page.getByRole('button', { name: '閉じる' }).click();
+      const i3 = await sheet('END-I3');
+      check('③ ほかの結末で開く頁に、その結末の名前と見たかの印', /「守られた手袋」の結末を見る/.test(i3) && /「開いていた扉」の結末を見る/.test(i3) && (await page.locator('[data-xmas-novel-ending-gate] li[data-ok]').count()) === 2, i3);
+      if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, 'ending-hint-ends-390x844.jpg'), type: 'jpeg', quality: 82 });
+      await page.getByRole('button', { name: '閉じる' }).click();
+      const x6 = await sheet('END-X6');
+      check('③ 条件の無い頁は「なし。はじめから行けます」', /なし。はじめから行けます/.test(x6), x6);
+      check('③ 実行時エラーが無い', errors.length === 0, errors[0] || '');
       await page.context().close();
     }
   } finally { await browser.close(); server.close(); }

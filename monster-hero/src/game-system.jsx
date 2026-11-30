@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 676074b327b8e879
+// generated-sha256: 9c91cfe11ff585a1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -82506,6 +82506,15 @@ const XMAS_NOVEL_ENDS_CSS = `
 .mh-nve-file .fork { margin-top: 12px; padding: 8px 10px; font-size: 12px; line-height: 1.65; background: rgba(0,0,0,.4); box-shadow: inset 2px 0 0 #a3161f; }
 .mh-nve-file .fork b { display: block; font-weight: 800; }
 .mh-nve-file .fork small { display: block; margin-top: 4px; font-size: 10.5px; color: #a59c87; }
+.mh-nve-gate { margin-top: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.65; background: rgba(0,0,0,.4); box-shadow: inset 2px 0 0 #c9b28a; }
+.mh-nve-gate .h { font-size: 11px; font-weight: 900; letter-spacing: .25em; color: #c9b28a; }
+.mh-nve-gate li { display: flex; gap: 6px; align-items: baseline; }
+.mh-nve-gate li .mk { flex: none; width: 1.1em; text-align: center; color: #7d776c; }
+.mh-nve-gate li[data-ok] .mk { color: #9fd08a; }
+.mh-nve-gate li[data-ok] .tx { color: #a59c87; }
+.mh-nve-gate .rb { display: inline-block; width: 7px; height: 12px; margin-right: 4px; vertical-align: -1px; background: var(--rb); clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%); }
+.mh-nve-more { margin-top: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.7; color: #e2d9c4; background: rgba(60,40,20,.35); box-shadow: inset 2px 0 0 #e8c873; }
+.mh-nve-more .h { font-size: 11px; font-weight: 900; letter-spacing: .25em; color: #e8c873; }
 .mh-nve-btn { display: block; width: 100%; min-height: 46px; margin-top: 10px; border-radius: 6px; font-size: 15px; font-weight: 800; color: #e2d9c4; background: #6d0b12; box-shadow: 0 0 0 1px rgba(163,22,31,.9); }
 .mh-nve-btn[data-sub] { margin-top: 8px; background: rgba(6,4,4,.85); box-shadow: 0 0 0 1px rgba(109,11,18,.75); }
 .mh-nve-note { margin-top: 12px; max-height: min(58vh, 470px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px; font-size: 13.5px; line-height: 1.85; background: rgba(0,0,0,.4); box-shadow: inset 2px 0 0 var(--k); }
@@ -82625,6 +82634,192 @@ const xmasNovelEndsChShort = (ch) => {
 // 頁を章の順に並べる(序章 → 第一章 → … → 終章 → 過去編 → 編の中 → 分からない物)
 const xmasNovelEndsChOrder = (ch) => (!ch ? 999 : ch.id === 'END' || ch.outside ? 900 : ch.past ? 800 : (Number.isFinite(ch.no) ? ch.no : 500));
 
+// ---- 結末へのヒント(2026-11-30 社長「エンドの解放条件をネタバレにならないようにわかるようにしたいね」「何をクリアとかなんの栞がいるとか」) ----
+//  まだ綴じていない頁を押すと、① 開く条件(真エンド・しおり・ほかの結末。台本の選択肢の条件から毎回引く)、
+//  ② 分かれる場所(章と場面の背景)、③ 押すと開く少し踏み込んだヒント(下の文)を出す。保存は使わない・増やさない(⑦)
+//  ③ の文は、選択肢の文そのもの・犯人・真相・名指しの相手を書かない。結末を足したら、ここにも1行足す(無ければ③を出さない)
+const XMAS_NOVEL_END_HINTS = Object.freeze({
+  "END-X1": "暗闇で、灯りを待たずに物音のほうへ急ぐと、どうなるだろう",
+  "END-X2": "少し前に話したことが、あとで響くかもしれない。暗い奥にも気を配ってみては",
+  "END-X3": "吹雪の中へ消えた人を、誰にも頼らず追ってみると、どうなるだろう",
+  "END-X4": "届いた手紙に応えてみると、少しあとで響いてくるかもしれない",
+  "END-X5": "いないはずの声を、1人で確かめに上がると、どうなるだろう",
+  "END-X6": "真夜中の廊下の影に、自分から呼びかけてみると、どうなるだろう",
+  "END-X8": "外とつながる手立てを求めて、雪の中へ出てみると、どうなるだろう",
+  "END-A2": "怪しい色の手がかりから、すぐに誰かの自由を奪うと、どうなるだろう",
+  "END-X7": "真夜中の鐘のあと、音のするほうへ合流しに行くと、どうなるだろう",
+  "END-M1": "1回目の推理で、まだ選んでいない人を名指ししてみては",
+  "END-M2": "1回目の推理で、また別の人を名指ししてみると、どうなるだろう",
+  "END-M3": "1回目の推理で、ほかの誰かの名前を挙げてみては",
+  "END-M4": "推理で、最も思いがけない人を疑ってみると、どうなるだろう",
+  "END-M5": "推理で、ずっとそばにいた人を疑ってみると、どうなるだろう",
+  "END-M6": "推理で、ほかの人を疑い、今夜だけ部屋で過ごしてもらってみては",
+  "END-M7": "推理で別の人を疑い、その夜を部屋で過ごしてもらうと、どうなるだろう",
+  "END-M8": "推理でほかの人を疑い、その部屋に外から鍵をかけると、どうなるだろう",
+  "END-M9": "推理でほかの人を疑い、あの部屋で休んでもらうと、どうなるだろう",
+  "END-K1": "推理で、動機の見立てを変えてみると、どうなるだろう",
+  "END-L2": "夜の見回りに、誰かと一緒について行くと、どうなるだろう",
+  "END-L1": "答えを急がず、道が開くまで待ち続けると、どうなるだろう",
+  "END-G2": "吹雪へ走る背中を、自分の足で追いかけると、どうなるだろう",
+  "END-G": "最後の分かれ道まで、集めた手がかりで正しく解き明かしてみては",
+  "END-N": "名指しのあと、もう少し考え続けて、先へ進んでみては",
+  "END-A": "灯りが集まったあと、もう一度推理で、ほかの人を疑ってみると、どうなるだろう",
+  "END-B": "最後の推理で、ほかの人を選んでみると、どうなるだろう",
+  "END-O": "全てを見届けたあと、最初の場面で推理以外を選んでみては",
+  "END-O2": "黙りこむ人を前に、助手の奥の手に頼ってみると、どうなるだろう",
+  "END-O3": "誰も話せないとき、助手のひらめきに任せてみると、どうなるだろう",
+  "END-O4": "全てを見届けたあと、最初の場面で手を止めてみては",
+  "END-I1": "話すと約束した人から、夜まで目を離さずにいると、どうなるだろう",
+  "END-I2": "昔の夜、主人がもう一度だけ扉のほうへ向かうと、どうなるだろう",
+  "END-I3": "手紙の主を待つ夜、時を刻むものに細工してみると、どうなるだろう",
+  "END-DE1": "えるびんの目で追い、見えたものを仲間に話してみては",
+  "END-DE2": "ぼやけたままの推理で、えるびんが誰かを挙げると、どうなるだろう",
+  "END-DE3": "行き止まりの上へ、えるびんが自分で向かうと、どうなるだろう",
+  "END-X18": "仲間の代わりに、1人であの廊下を見に行くと、どうなるだろう",
+  "END-DK1": "暗闇の中、ききの声のするほうへ向かってみては",
+  "END-DKN1": "終わり近く、ききのノートに頼ってみると、どうなるだろう",
+  "END-O5": "数の合わない扉を、ききが開けてみると、どうなるだろう",
+  "END-O6": "一度あの扉を開けたあと、もう一度その場面へ戻ってみては",
+  "END-X15": "扉の外から聞こえる声を、のぞいて確かめると、どうなるだろう",
+  "END-X16": "見回りの途中、急ぐあまり道を分けると、どうなるだろう",
+  "END-X19": "消えかけた光を頼りに、1人で廊下の奥へ行くと、どうなるだろう",
+  "END-DK3": "言い切る前に、ききが1人で確かめ直すと、どうなるだろう",
+  "END-DK2": "合わない数を、自分のせいにしてしまうと、どうなるだろう",
+  "END-X17": "見張りの場所に、時を刻むもののそばを選ぶと、どうなるだろう",
+  "END-DMN1": "終わり近く、みゅあが灯りを集めたあと、推理を進めてみては",
+  "END-DM1": "始まりの場面でみゅあを手伝い、その目で最後まで追ってみては",
+  "END-DM2": "黙る人のひみつを、みんなの前で明かしてしまうと、どうなるだろう",
+  "END-DM3": "立ち止まった影へ、みゅあが自分から駆けよると、どうなるだろう",
+  "END-H1": "読めていく名前に目を向けず、みんなで夜を越えてみては",
+  "END-H2": "名前から目を離せない名探偵を、そのままにしておくと、どうなるだろう",
+  "END-H3": "世話役の決まりに頼って、帳面を閉じてもらってみては",
+  "END-J4": "鍵のかかった部屋の音を、1人で確かめに行くと、どうなるだろう",
+  "END-J1": "写真を抱えた人を前に、事件の終わりを見届けてみては",
+  "END-J2": "手がかりを見直さず、答えを決めてしまうと、どうなるだろう",
+  "END-J3": "同じ夜を、宿の主の目からもう一度読んでみては",
+  "END-O7": "博士に一度会ったあと、台所で帳面を読む場面へ戻ってみては",
+  "END-G3": "全てを見届けたあと、出発の朝に足を止めてみると、どうなるだろう",
+  "END-B2": "全てを知ったあと、大人に打ち明けない道を選ぶと、どうなるだろう",
+  "END-PD1": "雪明かりの台所で、何も言わずにいると、どうなるだろう",
+  "END-PD2": "雪明かりの台所で、声をかけてみると、どうなるだろう",
+  "END-PE1": "はしごの上で、大事なものを手放さずにいると、どうなるだろう",
+  "END-PE2": "はしごの上で、大事なものを自分から渡すと、どうなるだろう",
+  "END-PK1": "冷たい空気の流れを、みんなと一緒にたどってみては",
+  "END-PK2": "音のした場所へ、ききが1人で向かうと、どうなるだろう",
+  "END-PM1": "見られそうになった編みかけのものを、隠してみると、どうなるだろう",
+  "END-PM2": "編みかけのものを、ドラに打ち明けてみると、どうなるだろう",
+  "END-PO1": "窓の外の影のことを、誰にも言わずにいると、どうなるだろう",
+  "END-PO2": "窓の外の影のことを、1人にだけ打ち明けてみると、どうなるだろう",
+  "END-PQ1": "吹雪の扉の前で、手をそのまま動かしてみると、どうなるだろう",
+  "END-PQ2": "吹雪の扉の前で、どうしても手が動かないと、どうなるだろう",
+  "END-R1": "曲の合間に、ピアノの人へそっと声をかけてみると、どうなるだろう",
+  "END-R2": "曲の合間に、時計の話で誰かを引き止めると、どうなるだろう",
+  "END-R3": "曲の合間に、何もせず見守っていると、どうなるだろう",
+  "END-S1": "近づく影に、気づかないふりをしてみると、どうなるだろう",
+  "END-S2": "近づく影に、思わず声をかけてしまうと、どうなるだろう",
+  "END-S3": "傾いた影の前で、みんなで灯りを動かしてみると、どうなるだろう",
+  "END-S4": "傾いた影の前で、誰かがのんきに呼びかけると、どうなるだろう",
+  "END-S5": "傾いた影の前で、ソラシドがそっと視界を閉じると、どうなるだろう",
+  "END-S6": "傾いた影の前で、ソラシドが何か聞きに行くと、どうなるだろう",
+  "END-S7": "確かめずにいられないみゅあが、灯りを手に近づくと、どうなるだろう",
+  "END-S8": "確かめたい気持ちをこらえて、朝まで待つと、どうなるだろう",
+  "END-T1": "謎の言葉どおり、あの音を終わりまで聞いてみては",
+  "END-T2": "謎の言葉より、ドラの勘を信じて急いでみると、どうなるだろう",
+  "END-U1": "昔の夜、時を刻むもののそばに残ってみると、どうなるだろう",
+  "END-U2": "昔の夜、吹雪へ出る人に付き添ってみると、どうなるだろう",
+  "END-U3": "昔の夜、暖炉の前の小さな姿のそばにいると、どうなるだろう",
+  "END-V3": "昔の夜、影が消えたあとの頁を読んでみては",
+  "END-V1": "吹雪の向こうの音のあと、扉の外の頁を読んでみては",
+  "END-V2": "静まった廊下のあと、鏡の裏の頁を読んでみては",
+  "END-W1": "いくつもの道を見届けたら、本を閉じる場面で試してみては",
+  "END-X9": "拾ったものをしまっておくと、少しあとで響くかもしれない",
+  "END-X10": "窓を叩く音を、開けて確かめてみると、どうなるだろう",
+  "END-X11": "話をしたうえで、暗い奥へもう少し踏みこむと、どうなるだろう",
+  "END-X12": "誰かをかばうため、証拠を消してしまうと、どうなるだろう",
+  "END-X13": "音を聞き分けようと、時を刻むものに手を出すと、どうなるだろう",
+  "END-X14": "消えたものの跡の暗がりに、手を伸ばすと、どうなるだろう",
+  "END-Y1": "鐘の前に、きゅうこと力を合わせて時を止めてみると、どうなるだろう",
+  "END-Y2": "鐘の前に、もう一度1人で走り直すと、どうなるだろう",
+  "END-Y3": "鐘の前に、音を鳴らすものそのものをつかむと、どうなるだろう",
+  "END-Z1": "光る画面の前に、ソラシドが座ってみると、どうなるだろう",
+  "END-Z2": "光る画面を抱えて、きゅうこが外へ走ると、どうなるだろう",
+});
+// 条件の1組(all)から、開く条件(見た結末 end_* ・しおり bm_*)だけを取る。「見ていない」の否定の条件は数えない
+const xmasNovelEndsGateAtoms = (c) => {
+  const out = [];
+  const walk = (x) => {
+    if (!x || typeof x !== 'object') return;
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    const op = x.op || '=';
+    if (typeof x.k === 'string' && /^(end_[A-Z]+\d*|bm_[a-z]+)$/.test(x.k) && (op === '=' || op === '>=' || op === '>') && Number(x.v) >= 1) out.push(x.k);
+    Object.values(x).forEach(walk);
+  };
+  walk(c);
+  return out;
+};
+// 条件(any)のうち、いちばん少なくて済む組
+const xmasNovelEndsGateMin = (c) => (c && Array.isArray(c.any) && c.any.length ? c.any.map(xmasNovelEndsGateAtoms).sort((a, b) => a.length - b.length)[0] : []);
+// 結末 → { atoms: 開く条件, scene: 分かれる所の場面, arc: 入ったあと、中の選択で分かれるか }。いちばん条件の少ない入り方を取る
+let xmasNovelEndsGateCache = null;
+const xmasNovelEndsGateOf = (script) => {
+  if (xmasNovelEndsGateCache && xmasNovelEndsGateCache.script === script) return xmasNovelEndsGateCache.map;
+  const map = {};
+  const put = (e, atoms, scene, arc) => { const a = [...new Set(atoms)]; const had = map[e]; if (!had || a.length < had.atoms.length) map[e] = { atoms: a, scene, arc }; };
+  xmasNovelScenes(script).forEach((s) => {
+    if (s.chapter === 'END' || (s.ending && s.ending.id)) return;
+    (s.rows || []).forEach((r) => {
+      if (!r || r.t !== 'q') return;
+      (r.options || []).forEach((o) => {
+        if (!o || !o.to) return;
+        const first = xmasNovelSceneById(script, o.to);
+        if (!first) return;
+        const base = [...xmasNovelEndsGateMin(s.cond), ...xmasNovelEndsGateMin(r.c), ...xmasNovelEndsGateMin(o.c)];
+        if (first.chapter !== 'END') { const e = xmasNovelEndingAhead(script, o.to); if (e) put(e, base, s, false); return; }
+        // 章「エンディング」の中の話(結末・編)。中をたどって着く結末に、入口の条件と中の条件をつける
+        const seen = new Set(); const todo = [{ id: first.id, add: [], inQ: false }];
+        while (todo.length && seen.size < 300) {
+          const { id, add, inQ } = todo.shift();
+          const sc = xmasNovelSceneById(script, id);
+          if (!sc || sc.chapter !== 'END' || seen.has(sc.id)) continue;
+          seen.add(sc.id);
+          if (sc.ending && sc.ending.id) { put(sc.ending.id, [...base, ...add], s, inQ); continue; }
+          const scAdd = [...add, ...xmasNovelEndsGateMin(sc.cond)];
+          if (typeof sc.next === 'string') todo.push({ id: sc.next, add: scAdd, inQ });
+          (sc.rows || []).forEach((x) => {
+            if (!x || x.t !== 'q') return;
+            (x.options || []).forEach((y) => { if (y && y.to) todo.push({ id: y.to, add: [...scAdd, ...xmasNovelEndsGateMin(x.c), ...xmasNovelEndsGateMin(y.c)], inQ: true }); });
+            Object.values(x.route || {}).forEach((to) => { if (typeof to === 'string') todo.push({ id: to, add: scAdd, inQ: true }); });
+          });
+        }
+      });
+    });
+  });
+  xmasNovelEndsGateCache = { script, map };
+  return map;
+};
+// 開く条件の行: [{ key, text, ok, tone? }]。しおりが要る物は、真エンド(しおりの前提)を重ねて書かない
+const xmasNovelEndsGateLines = (script, gate, endings, owned) => {
+  const atoms = gate ? gate.atoms : [];
+  const bms = atoms.filter((a) => a.startsWith('bm_')).map((a) => a.slice(3));
+  let ends = atoms.filter((a) => a.startsWith('end_')).map((a) => `END-${a.slice(4)}`);
+  if (bms.length) ends = ends.filter((e) => e !== 'END-G');
+  const nameOf = (id) => { const sc = xmasNovelScenes(script).find((x) => x.ending && x.ending.id === id); return sc ? sc.ending.name : ''; };
+  const lines = [];
+  bms.forEach((id) => { const b = xmasNovelBookmarkOf(id); if (b) lines.push({ key: `bm_${id}`, text: `${b.name}が要る`, ok: owned.includes(id), tone: b.tone }); });
+  ends.forEach((id) => { const nm = nameOf(id); lines.push({ key: id, text: id === 'END-G' ? '真エンドを見る' : nm ? `「${nm}」の結末を見る` : 'ほかの結末を見る', ok: endings.includes(id) }); });
+  return lines;
+};
+// 分かれる所: 「第二章、夜のホールのあたりで分かれる」(背景の名前のかっこ書きは外す)
+const xmasNovelEndsPlaceText = (script, gate, ch) => {
+  const sc = gate && gate.scene;
+  const c = sc ? xmasNovelChapters(script).find((x) => x.id === sc.chapter) : ch;
+  if (!c) return 'どこかで分かれる結末';
+  if (c.id === 'END' || c.outside) return '編の中で分かれる結末';
+  const bg0 = sc ? String(sc.bg || '').replace(/[(（].*$/, '').trim() : '';
+  const bg = /^[\x00-\x7f]*$/.test(bg0) ? '' : bg0; // 英字の記号(絵の名前)は場所の名前にしない
+  return `${xmasNovelEndsChName(c)}${bg ? `、${bg}のあたり` : ''}${gate && gate.arc ? 'から入る話の中で分かれる' : 'で分かれる'}`;
+};
+
 // 結末の解説(79-xmas-novel-end-notes.jsx)。無い・壊れた物は出さない
 const xmasNovelEndNoteOf = (id) => {
   const n = typeof XMAS_NOVEL_END_NOTES !== 'undefined' ? XMAS_NOVEL_END_NOTES[id] : null;
@@ -82634,7 +82829,8 @@ const xmasNovelEndNoteOf = (id) => {
 const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJump }) => {
   const [pick, setPick] = useState(null);
   const [noteOpen, setNoteOpen] = useState(false); // 綴じた結末の窓の中で、解説を開いているか
-  const choose = (p) => { setNoteOpen(false); setPick(p); };
+  const [more, setMore] = useState(false); // まだの頁の窓で、2段目のヒントを開いているか
+  const choose = (p) => { setNoteOpen(false); setMore(false); setPick(p); };
   const shelves = useMemo(() => xmasNovelEndsShelves(script), [script]);
   const endings = (save && Array.isArray(save.endings)) ? save.endings : [];
   const total = shelves.reduce((n, s) => n + s.list.length, 0);
@@ -82647,6 +82843,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
   const note = pick && !pick.hint ? xmasNovelEndNoteOf(pick.e.id) : null; // 解説は見た結末だけ(まだの窓では引かない)
   const afterG = endings.includes('END-G'); // 真エンドのあとに開く物は、真エンドを見るまで種類も章も伏せる(追記26 F1)
   const chOf = useMemo(() => xmasNovelEndsChapterOf(script), [script]);
+  const gates = useMemo(() => xmasNovelEndsGateOf(script), [script]);
   return (
     <>
       {inRead && <div className="mh-nve-dim" onClick={onBack} />}
@@ -82682,7 +82879,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                       <div className="mh-nve-pgs">
                         {[...g.list].sort((a, b) => xmasNovelEndsChOrder(chOf[a.id]) - xmasNovelEndsChOrder(chOf[b.id])).map((e, i) => {
                           const seen = endings.includes(e.id);
-                          if (!seen && veil) return <span key={e.id} className="mh-nve-p" data-xmas-novel-ending={e.id} aria-hidden="true" />;
+                          if (!seen && veil) return <button type="button" key={e.id} className="mh-nve-p" data-xmas-novel-ending={e.id} data-veil="" aria-label="まだ伏せてある頁" onClick={() => choose({ e, g: { ...g, label: '？？？', tone }, hint: true, veil: true })} />;
                           if (!seen) {
                             const ch = chOf[e.id] || null;
                             return (
@@ -82717,10 +82914,30 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
             <div className="mh-nve-file" data-hint="" data-xmas-novel-ending-hint={pick.e.id} style={xmasNovelEndsToneVars(pick.g.tone)} onClick={(ev) => ev.stopPropagation()}>
               <div className="mh-nv-serif k">{pick.g.ribbon && pick.g.label !== 'もしも' ? pick.g.label : (pick.e.label || pick.g.label)}</div>
               <div className="mh-nv-serif nm">まだ白紙の頁</div>
-              <div className="fork">
-                <b>{!pick.ch ? 'どこかで分かれる結末' : (pick.ch.id === 'END' || pick.ch.outside) ? '編の中で分かれる結末' : `${xmasNovelEndsChName(pick.ch)}で分かれる結末`}</b>
-                <small>{xmasNovelWrap('名前と中身は、その結末を見て綴じると分かります')}</small>
-              </div>
+              {pick.veil ? (
+                <div className="fork" data-xmas-novel-ending-veil><b>{xmasNovelWrap('真エンドを見ると、この頁のことが分かります')}</b></div>
+              ) : (() => {
+                const gate = gates[pick.e.id] || null;
+                const lines = xmasNovelEndsGateLines(script, gate, endings, owned);
+                const hint = XMAS_NOVEL_END_HINTS[pick.e.id] || '';
+                return (
+                  <>
+                    <div className="fork" data-xmas-novel-ending-place><b>{xmasNovelWrap(xmasNovelEndsPlaceText(script, gate, pick.ch))}</b></div>
+                    <div className="mh-nve-gate" data-xmas-novel-ending-gate={lines.length}>
+                      <div className="mh-nv-serif h">開く条件</div>
+                      {lines.length ? (
+                        <ul className="mt-1">{lines.map((l) => (
+                          <li key={l.key} data-ok={l.ok ? '' : undefined}><span className="mk">{l.ok ? '✓' : '・'}</span><span className="tx">{l.tone ? <span className="rb" style={{ '--rb': l.tone }} /> : null}{xmasNovelWrap(l.text)}</span></li>
+                        ))}</ul>
+                      ) : <p className="mt-1">{xmasNovelWrap('なし。はじめから行けます')}</p>}
+                    </div>
+                    {hint ? (more ? (
+                      <div className="mh-nve-more" data-xmas-novel-ending-more><div className="mh-nv-serif h">もう少しヒント</div><p className="mt-1">{xmasNovelWrap(hint)}</p></div>
+                    ) : <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-ending-more-open onClick={() => setMore(true)}>もう少しヒント</button>) : null}
+                    <div className="fork"><small>{xmasNovelWrap('名前と中身は、その結末を見て綴じると分かります')}</small></div>
+                  </>
+                );
+              })()}
               <button type="button" className="mh-nve-btn" data-sub="" onClick={() => setPick(null)}>閉じる</button>
             </div>
           </div>
