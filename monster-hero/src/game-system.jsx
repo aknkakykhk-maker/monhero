@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a7b91b6312a4cd77
+// generated-sha256: 4ccd5741618f98ef
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77350,7 +77350,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
     radial-gradient(70% 45% at 15% 100%, rgba(140,0,12,.85), transparent 70%), radial-gradient(50% 35% at 95% 95%, rgba(120,0,8,.75), transparent 70%);
   animation: mh-nv-bleed 2.4s ease-out both; }
 @keyframes mh-nv-bleed { 0% { opacity: 0; transform: scale(1.35); filter: blur(6px); } 25% { opacity: 1; transform: scale(1); filter: blur(0); } 70% { opacity: .9; } 100% { opacity: 0; } }
-.mh-nv-fallen { position: absolute; left: 50%; bottom: 24%; width: min(80vw, 520px); transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 0 2px rgba(190,200,230,.35)); pointer-events: none; animation: mh-nv-fade 1.2s ease both; }
+.mh-nv-fallen { position: absolute; left: 50%; bottom: max(24%, calc(var(--nv-art-bottom, 172px) + 4px)); width: min(80vw, 520px); transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 0 2px rgba(190,200,230,.35)); pointer-events: none; animation: mh-nv-fade 1.2s ease both; }
 .mh-nv-body { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .mh-nv-body.noblood .pool { display: none; }
 .mh-nv-body-dim { position: absolute; inset: 0; -webkit-backdrop-filter: grayscale(.9) brightness(.55); backdrop-filter: grayscale(.9) brightness(.55);
@@ -78511,6 +78511,35 @@ const xmasNovelBodyClamp = ({ X, Y, w, hv, W, H, land, lift }) => {
   return { left: x - w / 2, bottom: H - y };
 };
 // noBlood: 血だまりと床の赤みを出さない(台本の〔血なし〕。凍えて・首を絞められて亡くなった場面・2026-11-28 総点検 5番)
+// 台詞・地の文の枠(と上の帯)の位置を測る。文が長いと枠は上へ伸びるので、大きさが変わるたびに測り直す(2026-11-30 社長「死んでるシーンがちょこちょこコメントとかぶってる」)
+const useXmasNovelBoxRect = () => {
+  const [rect, setRect] = useState(null);
+  useEffect(() => {
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const root = document.querySelector('.mh-nv[data-xmas-novel="read"]');
+      if (!root) return;
+      const r = root.getBoundingClientRect();
+      const box = root.querySelector('[data-xmas-novel-box]');
+      const bar = root.querySelector('.mh-nv-top');
+      const b = box ? box.getBoundingClientRect() : null;
+      const next = { top: b && b.height ? Math.round(b.top - r.top) : null, left: b && b.width ? Math.round(b.left - r.left) : null, right: b && b.width ? Math.round(b.right - r.left) : null,
+        barBottom: bar ? Math.round(bar.getBoundingClientRect().bottom - r.top) : 56 };
+      setRect((v) => (v && v.top === next.top && v.left === next.left && v.right === next.right && v.barBottom === next.barBottom ? v : next));
+    };
+    const later = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    later();
+    window.addEventListener('resize', later);
+    const root = document.querySelector('.mh-nv[data-xmas-novel="read"]');
+    const box = root && root.querySelector('[data-xmas-novel-box]');
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(later) : null;
+    if (ro) { if (root) ro.observe(root); if (box) ro.observe(box); }
+    const t = setInterval(later, 400); // 枠が作り直されたとき(行が替わったとき)も拾う
+    return () => { if (raf) cancelAnimationFrame(raf); window.removeEventListener('resize', later); if (ro) ro.disconnect(); clearInterval(t); };
+  }, []);
+  return rect;
+};
 //  slot … 並べるときの何人目か { i, n }(i=0 が手前)。dim … 画面を暗くする幕(並べるときは、いちばん先に描く奥の人だけ。手前の幕が奥の人を暗くしないように)
 const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true }) => {
   const k = `${scene}:${who}`;
@@ -78519,6 +78548,7 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   const [ar, setAr] = useState(0);
   const [broken, setBroken] = useState(false);
   const [vp, setVp] = useState(() => ({ W: typeof window !== 'undefined' ? window.innerWidth : 390, H: typeof window !== 'undefined' ? window.innerHeight : 844 }));
+  const boxRect = useXmasNovelBoxRect();
   useEffect(() => { xmasNovelBodyLast = { k, at }; }, [k, at]);
   useEffect(() => {
     const on = () => setVp({ W: window.innerWidth, H: window.innerHeight });
@@ -78548,6 +78578,28 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
     else { dx = -Math.min(vp.W * 0.05, w2 * 0.1); dy = 10; } // 手前の人も、文の枠にかからないよう少し上げる
     const left = Math.max(8, Math.min(vp.W - w2 - 8, cx + dx - w2 / 2));
     p = { ...p, left, bottom: p.bottom + dy, w: w2, h: h2 };
+  }
+  // 台詞の枠と重ねない: 血だまり・床の影は体の箱の下へ 14% ほどはみ出すので、そのぶんも含めて枠の上端より上に置く。
+  //  横の画面で枠が右にあり、体が枠の左にあるときは重ならないので下げたままでよい。上の帯にかかるほど狭いときは、小さくして収める
+  if (boxRect && Number.isFinite(boxRect.top)) {
+    const hBox = sit || prone ? p.h * p.vis : p.h;
+    const spread = p.w * 0.14; // 床の影・血だまりが体の箱の左右へはみ出す分
+    let overlapX = boxRect.left == null || (p.left - spread < boxRect.right && p.left + p.w + spread > boxRect.left);
+    // 横の画面などで枠が右に寄っているときは、まず左へ寄せて枠から離す(寄せきれなければ上げる)
+    if (overlapX && boxRect.left != null && boxRect.left > vp.W * 0.25) {
+      const want = boxRect.left - 6 - spread - p.w;
+      if (want >= 8) { p = { ...p, left: Math.min(p.left, want) }; overlapX = false; }
+    }
+    const floorY = (overlapX ? boxRect.top : vp.H) - 8; // 枠(か画面の下)の上 8px
+    const needBottom = vp.H - floorY + hBox * 0.18;
+    if (p.bottom < needBottom) p = { ...p, bottom: needBottom };
+    const topY = vp.H - p.bottom - hBox;
+    const roomTop = (boxRect.barBottom || 56) + 6;
+    if (topY < roomTop) {
+      const k3 = Math.max(0.5, (vp.H - p.bottom - roomTop) / hBox);
+      const cx = p.left + p.w / 2;
+      p = { ...p, w: p.w * k3, h: p.h * k3, left: cx - (p.w * k3) / 2 };
+    }
   }
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round(((p.left + p.w / 2) / vp.W) * 100)}%`;
