@@ -346,6 +346,8 @@ const parseQuestion = (id, raw) => {
       if (/【二周目】/.test(t)) { opt.mark = 1; t = t.replace(/【二周目】/g, ''); }
       // 【もしも】… もしもの道の入口(r1126-108 第4弾)。金の文字で出し、下に「なぜか、そうしなければいけない気がする」
       if (/【もしも】/.test(t)) { opt.gold = 1; t = t.replace(/【もしも】/g, ''); }
+      // 【最期の頁】(r1130 視点の編 END-V1〜V3): 真エンドのあとだけ出る道なので、もしもと同じ金の文字にする(印の字は残す)。過去編の入口の決まり(②から先が金)にも合う
+      if (/【最期の頁】/.test(t)) opt.gold = 1;
       t = t.replace(/\[([^\]]*)\]/g, (_, c) => { opt.c = parseCond(c); return ''; });
       t = t.replace(/\{([^}]*)\}/g, (_, c) => { opt.set = parseSets(c); return ''; });
       const tt = takeTo(t); if (tt.to) opt.to = tt.to;
