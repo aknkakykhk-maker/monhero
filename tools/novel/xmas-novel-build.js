@@ -64,7 +64,7 @@ Object.assign(SOUND_MARKS, {
   鼓動: 'L.heartbeat', 襲撃: 'Q.assault', もみ合い: 'Q.struggle', 耳鳴り: 'Q.ringing', 遠のく: 'Q.fadeAway', 意識が遠のく: 'Q.fadeAway', 最後の息: 'Q.lastBreath',
   //   r1130: 音の中身ができた(素材庫 se-synth.js)。〔音:鼓動〕〔音:倒れる〕は画面が行の様子で替える(遠のく行は弱まる心臓・雪や階段の文は倒れ方)。
   //   はっきり選びたいときは下の名前で
-  オルゴール: 'L.musicBox', 鼓動が速まる: 'Q.heartbeatRace', 鼓動が弱まる: 'Q.heartbeatFade', 床に倒れる: 'Q.fallFloor', 雪に倒れる: 'Q.fallSnow', 階段を落ちる: 'Q.fallStairs',
+  オルゴール: 'L.musicBox', 荒く叩く: 'L.knockPound', 鼓動が速まる: 'Q.heartbeatRace', 鼓動が弱まる: 'Q.heartbeatFade', 床に倒れる: 'Q.fallFloor', 雪に倒れる: 'Q.fallSnow', 階段を落ちる: 'Q.fallStairs',
   // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
   カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
 });

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 956e203283440b00
+// source-sha256: 21df6bbbaf53e802
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12523,19 +12523,19 @@ const Audio_ = (() => {
         if (name === 'roof' || name === 'floor') {
           const roof = name === 'roof';
           const f = new Tone.Filter({
-            frequency: roof ? 700 : 1400,
+            frequency: roof ? 1100 : 1400,
             type: 'bandpass',
-            Q: roof ? 4 : 3
+            Q: roof ? 6 : 3
           }).connect(out);
           const sy = new Tone.Synth({
             oscillator: {
               type: 'sawtooth'
             },
             envelope: roof ? {
-              attack: 0.35,
-              decay: 0.6,
-              sustain: 0.3,
-              release: 0.6
+              attack: 0.06,
+              decay: 0.4,
+              sustain: 0.25,
+              release: 0.3
             } : {
               attack: 0.02,
               decay: 0.12,
@@ -12546,11 +12546,13 @@ const Audio_ = (() => {
           }).connect(f);
           nodes.push(f, sy);
           const one = t => {
-            const hz = roof ? 85 + Math.random() * 30 : 200 + Math.random() * 70;
-            const len = roof ? 1.2 + Math.random() * 0.8 : 0.16 + Math.random() * 0.1;
+            const hz = roof ? 34 + Math.random() * 14 : 200 + Math.random() * 70;
+            const len = roof ? 0.8 + Math.random() * 0.5 : 0.16 + Math.random() * 0.1;
             sy.triggerAttackRelease(hz, len, t);
             sy.frequency.setValueAtTime(hz, t);
-            sy.frequency.exponentialRampToValueAtTime(hz * (roof ? 0.82 : 0.9), t + len);
+            if (roof) {
+              for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.3 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6);
+            } else sy.frequency.exponentialRampToValueAtTime(hz * 0.9, t + len);
           };
           every(() => {
             const t = Tone.now();
@@ -171636,6 +171638,34 @@ const XMAS_NOVEL_SCRIPT = {
       rattle: [2600, 0.05],
       metal: [1870, 2950]
     },
+    pound: {
+      every: 0.8,
+      jitter: 0.34,
+      room: [2.3, 0.42],
+      out: 1.7,
+      body: [96, 40, 0.15, 0.4, 0.55],
+      boom: [60, 0.55, 0.24],
+      modes: [[150, 0.24, 0.22], [258, 0.16, 0.15], [436, 0.09, 0.1], [730, 0.04, 0.06]],
+      hit: [560, 0.17, 0.52],
+      click: [1250, 0.06],
+      rattle: [2900, 0.05],
+      frame: 3,
+      metal: [1720, 2640]
+    },
+    poundHeavy: {
+      every: 0.95,
+      jitter: 0.3,
+      room: [2.8, 0.46],
+      out: 1.65,
+      body: [78, 33, 0.2, 0.55, 0.6],
+      boom: [48, 0.75, 0.28],
+      modes: [[122, 0.26, 0.3], [212, 0.18, 0.2], [370, 0.1, 0.12], [610, 0.05, 0.07]],
+      hit: [460, 0.2, 0.55],
+      click: [1000, 0.05],
+      rattle: [2400, 0.06],
+      frame: 4,
+      metal: [1520, 2380]
+    },
     soft: {
       every: 0.36,
       room: [1.0, 0.3],
@@ -171704,12 +171734,32 @@ const XMAS_NOVEL_SCRIPT = {
         peak: 0.018 * v,
         type: 'sine'
       }));
-      t += every + (r() - 0.5) * every * 0.12;
+      if (K.boom) tone(ctx, room, t + 0.004, {
+        f: K.boom[0] * k,
+        to: K.boom[0] * k * 0.8,
+        glide: K.boom[1],
+        attack: 0.01,
+        dur: K.boom[1],
+        peak: K.boom[2] * v
+      });
+      if (K.frame) for (let q = 0; q < K.frame; q++) noiseHit(ctx, room, t + 0.03 + q * (0.022 + r() * 0.018), {
+        f: 2200 + r() * 1600,
+        q: 8,
+        dur: 0.02 + r() * 0.02,
+        peak: 0.05 * v * (1 - q / (K.frame + 1)),
+        offset: r() * 1.4
+      });
+      t += every + (r() - 0.5) * every * (K.jitter || 0.12);
     }
     return {
       dur: t - t0 + K.room[0]
     };
   };
+  S.knockPound = (ctx, out, o = {}) => S.knock(ctx, out, {
+    count: 2,
+    ...o,
+    kind: o.heavy ? 'poundHeavy' : 'pound'
+  });
   S.knockGlass = (ctx, out, o = {}) => {
     const n = o.count || 2,
       every = o.every || 0.55,
@@ -172501,7 +172551,7 @@ const XMAS_NOVEL_SCRIPT = {
   S.clockHeavy = (ctx, out, o = {}) => {
     const n = o.count || 1,
       every = o.every || 1.0,
-      t0 = ctx.currentTime + 0.02;
+      t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02;
     const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every,
@@ -172603,7 +172653,7 @@ const XMAS_NOVEL_SCRIPT = {
   S.clockWind = (ctx, out, o = {}) => {
     const n = o.count || 7,
       every = o.every || 0.13,
-      t0 = ctx.currentTime + 0.02,
+      t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02,
       r = rand(71);
     const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
     for (let i = 0; i < n; i++) {
@@ -173157,6 +173207,8 @@ const XMAS_NOVEL_SCRIPT = {
     count: 3
   }], ['knockGlass', '窓ガラスを指で叩く「コン……コン」', '事件簿: 窓・鏡を叩く', {
     count: 2
+  }], ['knockPound', '扉を荒々しく叩く「ドン！……ドン！」', '事件簿: 拳で重い扉を叩く・叩き続ける(heavy:true で玄関などの重い扉)。叩く間は不揃い', {
+    count: 2
   }], ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}], ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}], ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', {
     count: 4
   }], ['stepSnow', '雪を踏む足音', '事件簿: 雪の庭・足跡を調べる', {
@@ -173281,7 +173333,12 @@ const XMAS_NOVEL_SE_TRIM_DB = Object.freeze({
   'L.clockChime': -4,
   'F.clock-strike': -2.5,
   'F.door-slam-far': -2,
-  'F.fall-heavy': -3.5
+  'F.fall-heavy': -3.5,
+  'F.knock-wood-1': -7,
+  'F.knock-wood-2': -7,
+  'F.knock-wood-3': -7,
+  'F.knock-heavy-1': -6,
+  'F.knock-heavy-2': -6
 });
 const xmasNovelSeTrimGain = kind => {
   const db = XMAS_NOVEL_SE_TRIM_DB[kind];
@@ -173316,15 +173373,33 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       };
       Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then(o => {
         if (!o || !o.ctx || !o.out) return;
-        let out = o.out;
         const gv = (Number.isFinite(vol) && vol >= 0 && vol <= 2 ? vol : 1) * xmasNovelSeTrimGain(kind);
-        if (gv !== 1) {
-          const g = o.ctx.createGain();
-          g.gain.value = gv;
-          g.connect(o.out);
-          out = g;
-        }
-        xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
+        const g = o.ctx.createGain();
+        g.gain.value = gv;
+        g.connect(o.out);
+        const h = window.MH_SE_SYNTH.play(id, o.ctx, g, opts);
+        let done = false;
+        xmasNovelLibKeep({
+          dur: h && h.dur,
+          stop: (fade = 0.25) => {
+            if (done) return;
+            done = true;
+            try {
+              const t = o.ctx.currentTime;
+              g.gain.cancelScheduledValues(t);
+              g.gain.setValueAtTime(g.gain.value, t);
+              g.gain.linearRampToValueAtTime(0, t + fade);
+            } catch (e) {}
+            setTimeout(() => {
+              try {
+                if (h && typeof h.stop === 'function') h.stop(0.05);
+              } catch (e) {}
+              try {
+                g.disconnect();
+              } catch (e) {}
+            }, Math.round(fade * 1000) + 80);
+          }
+        });
       }).catch(() => {});
     }
   } catch (e) {}
@@ -173379,7 +173454,8 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
       g2.connect(out);
       window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, {
         count: 1,
-        tock: !!tock
+        tock: !!tock,
+        at: t
       });
       if (buf && xmasNovelClockN % 9 === 0) {
         const g3 = ctx.createGain();
@@ -173387,7 +173463,8 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
         g3.connect(out);
         window.MH_SE_SYNTH.play('clockWind', ctx, g3, {
           count: 2,
-          every: 0.09
+          every: 0.09,
+          at: t + 0.12
         });
       }
     }
@@ -176237,19 +176314,19 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
     play: ['nvDread']
   },
   knock: {
-    gap: 640,
-    hold: 450,
-    play: [['F.knock-wood*'], ['L.knock', 1, 0, {
-      vol: 0.5
-    }]]
-  },
-  knockHeavy: {
     gap: 800,
     hold: 600,
-    play: [['F.knock-heavy*'], ['L.knock', 1, 0, {
-      kind: 'heavy',
-      vol: 0.55
-    }]]
+    play: [['L.knockPound', 0, 0, {
+      count: 1
+    }], ['F.knock-wood*']]
+  },
+  knockHeavy: {
+    gap: 950,
+    hold: 700,
+    play: [['L.knockPound', 0, 0, {
+      count: 1,
+      heavy: true
+    }], ['F.knock-heavy*']]
   },
   knockSoft: {
     gap: 420,
@@ -176448,6 +176525,8 @@ const xmasNovelHeartKind = row => {
   return 'L.heartbeat';
 };
 let xmasNovelSeWhere = '';
+let xmasNovelSeAmbBase = 'none';
+const xmasNovelAmbHasClock = base => base === 'clock' || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, base);
 const XMAS_NOVEL_SE_ROW = Object.freeze({
   '2-L-12': ['knock', 2],
   '2-M-15': ['windGlass'],
@@ -176484,6 +176563,49 @@ const xmasNovelKnockKind = text => {
   if (!hard && /窓|ガラス/.test(x)) return 'knockGlass';
   if (hard) return /玄関|戸を|重い|扉の外|力いっぱい/.test(x) ? 'knockHeavy' : 'knock';
   return 'knockSoft';
+};
+const xmasNovelKnockPlan = (kind, row, times) => {
+  const x = String(row && row.x || '');
+  const fury = /激し|乱暴|叩き続け|連打|何度も|狂った|めちゃくちゃ|ドンドンドン|どんどんどん/.test(x);
+  const quiet = !fury && /静か|そっと|小さく|控えめ|ためらいがち/.test(x);
+  const m = x.match(/ドン|どん/g);
+  let n = Number.isFinite(times) && times > 0 ? times : m ? m.length : 2;
+  if (fury) n = Math.max(n, 6);
+  n = Math.max(1, Math.min(fury ? 8 : 4, n));
+  const fade = /弱く|弱ま|途切れ|下りていく|ずるずる|力なく/.test(x);
+  return {
+    n,
+    every: fury ? 400 : kind === 'knockHeavy' ? 950 : 800,
+    jitter: fury ? 0.4 : 0.34,
+    hard: fury || /力いっぱい|強く|激し/.test(x),
+    vol: quiet ? 0.55 : fury ? 1.1 : 1,
+    quiet,
+    fade
+  };
+};
+const xmasNovelKnockPound = (kind, row, times) => {
+  const p = xmasNovelKnockPlan(kind, row, times);
+  const heavy = kind === 'knockHeavy';
+  const rec = heavy ? 'F.knock-heavy*' : 'F.knock-wood*';
+  let at = 0;
+  for (let i = 0; i < p.n; i += 1) {
+    const v = p.fade ? p.vol * Math.pow(0.72, i) : p.vol;
+    const go = () => {
+      xmasNovelLibPlay('L.knockPound', 0, v, {
+        count: 1,
+        heavy,
+        hard: p.hard && i === 0
+      });
+      if (!p.quiet && !(p.fade && i > 0)) xmasNovelLibPlay(xmasNovelSeRotate(rec), 0);
+    };
+    if (at <= 0) go();else xmasNovelSeTimers.push(setTimeout(go, at));
+    at += Math.round(p.every * (p.fade ? Math.pow(1.3, i) : 1) * (1 + (Math.random() - 0.5) * p.jitter));
+    if (p.n >= 5 && i === 2) at += 380;
+  }
+  xmasNovelSeLast = {
+    kind,
+    at: Date.now()
+  };
 };
 const xmasNovelSeKindOf = (kind, row) => {
   if (kind === 'bell' || kind === 'tick' || kind === 'letter') return kind;
@@ -176607,6 +176729,10 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     xmasNovelLibPlay(xmasNovelHeartKind(row), Number(times) || 0);
     return;
   }
+  if (/^F\.knock-(wood|heavy)-/.test(String(kindIn)) && !/釘/.test(String(row && row.x || ''))) {
+    xmasNovelKnockPound(/heavy/.test(kindIn) ? 'knockHeavy' : 'knock', row, Number(times) || undefined);
+    return;
+  }
   if (kindIn === 'F.fall-heavy') {
     const fk = xmasNovelFallKind(`${row && row.x || ''} ${xmasNovelSeWhere}`);
     if (fk !== 'fall') {
@@ -176640,6 +176766,11 @@ const xmasNovelRowSe = (kindIn, times, row) => {
       } else xmasNovelSeHit(fk);
       return;
     }
+  }
+  if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return;
+  if (kind === 'knock' || kind === 'knockHeavy') {
+    xmasNovelKnockPound(kind, row, times);
+    return;
   }
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) {
@@ -178345,6 +178476,7 @@ const XmasNovelScreen = ({
   }, [ambSceneId]);
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   xmasNovelSeWhere = ambBg;
+  xmasNovelSeAmbBase = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : 'none';
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
   clockHereRef.current = ambClock;
