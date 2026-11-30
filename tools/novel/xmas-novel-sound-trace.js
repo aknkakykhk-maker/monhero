@@ -47,6 +47,7 @@ const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwrigh
     await page.evaluate(() => {
       const log = (window.__sndLog = []);
       const wrap = (obj, key, tag) => { const f = obj && obj[key]; if (typeof f !== 'function' || f.__w) return; const g = function (...a) { log.push(`${tag}:${key}${a.length && typeof a[0] !== 'object' ? `(${String(a[0]).slice(0, 40)})` : ''}`); return f.apply(this, a); }; g.__w = true; obj[key] = g; };
+      { const f = Audio_.nvAmbient; Audio_.nvAmbient = (k, ...a) => { window.__lastAmb = String(k); return f(k, ...a); }; }
       ['nvAmbient', 'playBGM', 'fadeToBGM', 'fadeOutBGM', 'stopBGM', 'fgPlaySeFile', 'playSeFile'].forEach((k) => wrap(Audio_, k, 'au'));
       Object.keys(Audio_.fgSe || {}).forEach((k) => wrap(Audio_.fgSe, k, 'fg'));
       Object.keys(Audio_.se || {}).forEach((k) => wrap(Audio_.se, k, 'se'));
@@ -70,7 +71,10 @@ const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwrigh
     for (let i = 0; i < STEPS; i += 1) {
       const s = await look();
       if (s.end) break;
-      if (IDLE.includes(i)) {
+      // IDLE_WHEN=clock: 環境音が時計の層つき(…Clock・clock)になった所と、選ぶのを待つ間で、自動で置く(r1130 社長「二重で鳴るの直ってない気がする」)
+      const clockNow = process.env.IDLE_WHEN === 'clock' && (await page.evaluate(() => window.__lastAmb || '')).match(/Clock$|^clock$/);
+      const waitNow = process.env.IDLE_WHEN === 'clock' && !!s.sheet;
+      if (IDLE.includes(i) || clockNow || waitNow) {
         // 何も押さずに置き、50ms ごとの口ごとの大きさ(と出口全体)と、鳴らした部品を時刻つきで記録する
         const tl = await page.evaluate(async (sec) => {
           window.__sndLog.splice(0); window.__srcLog.splice(0); const t0 = performance.now(); const xs = []; let lastLen = 0; const ev = [];
@@ -87,14 +91,15 @@ const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwrigh
           return { xs, ev, src };
         }, IDLE_SEC);
         const diag = await page.evaluate(() => { try { const d = Audio_.diagnose(); return { bgm: Audio_.currentBgmKey(), bgmVol: d.bgmVolumePct, enabled: d.enabled, tone: d.toneState || d.tone, keys: Object.keys(d).join(',') }; } catch (e) { return String(e); } });
-        idles.push({ i, scene: s.scene, row: s.row, text: s.text, diag, ...tl });
+        idles.push({ i, scene: s.scene, row: s.row, text: s.text, sheet: s.sheet || '', amb: await page.evaluate(() => window.__lastAmb || ''), diag, ...tl });
+        if (idles.length >= (Number(process.env.IDLE_MAX) || 99)) break;
       }
       // 行に着いてから 2.4 秒、口ごとの大きさを測りつつ待つ(環境音のときどき鳴る音も拾う)
-      const m = await page.evaluate(async () => {
+      const m = await page.evaluate(async (ms) => {
         const out = { se: 0, amb: 0, clock: 0, bgm: 0 }; const t0 = performance.now();
-        while (performance.now() - t0 < 2400) { ['se', 'amb', 'clock', 'bgm'].forEach((k) => { const v = Audio_.nvMeter ? Audio_.nvMeter(k) : 0; if (Number.isFinite(v)) out[k] = Math.max(out[k], v); }); await new Promise((r) => setTimeout(r, 40)); }
+        while (performance.now() - t0 < ms) { ['se', 'amb', 'clock', 'bgm'].forEach((k) => { const v = Audio_.nvMeter ? Audio_.nvMeter(k) : 0; if (Number.isFinite(v)) out[k] = Math.max(out[k], v); }); await new Promise((r) => setTimeout(r, 40)); }
         const log = window.__sndLog.splice(0); return { out, log };
-      });
+      }, Number(process.env.STEP_MS) || 2400); // STEP_MS: 1行ごとに待つミリ秒(既定 2400)
       rows.push({ i, scene: s.scene, row: s.row, text: s.text, sheet: s.sheet || s.card || '', calls: m.log, peak: Object.fromEntries(Object.entries(m.out).map(([k, v]) => [k, v > 0 ? Math.round(20 * Math.log10(v) * 10) / 10 : null])) });
       if (s.sheet) { await tap('[data-xmas-novel-option]'); await tap('[data-xmas-novel-present]'); await tap('[data-xmas-novel-person]'); await page.waitForTimeout(60); await tap('[data-xmas-novel-decide]'); }
       else if (s.card) await tap('[data-xmas-novel-card]');
