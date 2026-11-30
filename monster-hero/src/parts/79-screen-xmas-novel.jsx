@@ -48,6 +48,20 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-plain { text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap; }
 /* 章の札・題の札の文も左寄せ(事件簿の中の文は左寄せ・r1126-048。折るのは文節の切れ目だけ・XmasNovelWrap・r1126-071。飾りの見出しは起動画面の題字とエンドの札だけ) */
 .mh-nv-cardtext { width: min(100%, 560px); }
+/* 結末の締め: 暗転 → 題がゆっくり浮かぶ → 少し置いて「おしまい」 → タップの案内(XMAS_NOVEL_END_CLOSE_HOLD_MS までタップで閉じない) */
+.mh-nv-card:has(.mh-nv-endclose) { background: #000; animation: mh-nv-endclose-dark 1.1s ease-out both; }
+.mh-nv-endclose { text-align: center; margin: 0 auto; }
+.mh-nv-endclose-rule { height: 1px; margin: 14px auto; width: min(78%, 360px); background: linear-gradient(90deg, transparent, rgba(220,60,60,.7), transparent); }
+.mh-nv-endclose > * { opacity: 0; animation: mh-nv-endclose-in 1.8s ease-out forwards; }
+.mh-nv-endclose .mh-nv-endclose-head { animation-delay: .9s; }
+.mh-nv-endclose > .mh-nv-endclose-rule { animation-delay: 1.2s; }
+.mh-nv-endclose .mh-nv-endclose-name { animation-duration: 2.4s; animation-delay: 1.3s; }
+.mh-nv-endclose .mh-nv-endclose-close { animation-delay: 3.6s; }
+.mh-nv-endclose .mh-nv-endclose-hint { animation-duration: .8s; animation-delay: 4.6s; }
+.mh-nv-endclose.fast > * { animation-duration: .01s; animation-delay: 0s; }
+@keyframes mh-nv-endclose-dark { from { background: rgba(0,0,0,0); } to { background: #000; } }
+@keyframes mh-nv-endclose-in { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-endclose > * { animation-duration: .01s; animation-delay: 0s; } }
 .mh-nv-cardtext .mh-nv-rule { margin: 14px 0; }
 .mh-nv-text.say .mh-nv-say-body { display: block; padding-left: 1em; text-indent: -1em; }
 .mh-nv-text.say .mh-nv-say-lead { display: block; font-size: 13px; color: #b9c6e8; line-height: 1.5; margin-bottom: 2px; }
@@ -2370,6 +2384,7 @@ const XmasNovelWrap = ({ text, shown, max, ruby, ink }) => {
 const xmasNovelWrap = (text, max) => <XmasNovelWrap text={text} max={max} />;
 // ---- 文の置き方(台帳 r1126-052): 台詞・地の文・効果音で分ける ----
 //  効果音の帯(台本の「(効果音)」の印 = fx に se): 真ん中寄せ・大きめ・字間をあける。うしろの(説明書き)は小さい2行目に
+const XMAS_NOVEL_END_CLOSE_HOLD_MS = 4000; // 結末の締めの札: 「おしまい」が出るまでタップで閉じない
 const xmasNovelIsSeRow = (row) => !!(row && row.t === 'band' && Array.isArray(row.fx) && row.fx.includes('se'));
 const xmasNovelSplitSe = (s) => {
   const i = String(s || '').search(/[(（]/);
@@ -3076,6 +3091,19 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     // 章の札の下で着いた行は、札を閉じてから揺らす(札に隠れて見えなかった)
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) { if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id]; else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]); }
+    // 結末の締め(最後の「—— おしまい」の行): 暗転して題がゆっくり浮かび、少し置いて「おしまい」(本文の前の題は出さない・xmasNovelEndTitleRow)
+    if (r.t === 'band' && typeof r.k === 'string') {
+      const esc = xmasNovelSceneById(S, r.k.split(':')[0]);
+      if (esc && xmasNovelIsEndCloseRow(esc, r)) {
+        const tr = xmasNovelEndTitleRow(esc);
+        const m = /^(?:.*?\s)?(エンディング)「(.+)」\s*$/.exec(String(tr.x || ''));
+        pendingFxRef.current = null; setFx(null);
+        setCard({ kind: 'endClose', head: m ? m[1] : 'エンディング', name: m ? m[2] : ((esc.ending && esc.ending.name) || ''), text: xmasNovelFill(r.x, playerName), at: Date.now() });
+        setShown(99999);
+        setLog((l) => [...l.slice(-299), { who: '', text: xmasNovelFill(tr.x, playerName) }, { who: '', text: xmasNovelFill(r.x, playerName) }]);
+        return s;
+      }
+    }
     if (r.t === 'band' && Array.isArray(r.fx)) {
       const vis = r.fx.find((f) => ['dark', 'white', 'red', 'light', 'bleed'].includes(f));
       const p = { id: r.id, vis, bleedAfter: r.fx.includes('bleed') && r.fx.includes('red'), shake: r.fx.includes('shake') };
@@ -3220,12 +3248,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const advance = () => {
     if (card) {
       if (card.kind === 'ending') return;
+      // 結末の締めは、題が浮かびきるまでのタップでは閉じない(余韻を飛ばさない。既読スキップ中は止めない)
+      if (card.kind === 'endClose' && !skip && Date.now() - (card.at || 0) < XMAS_NOVEL_END_CLOSE_HOLD_MS) return;
       setCards((list) => list.slice(1));
       // 章の札を閉じたら、黒から場面が明ける(既読スキップ中は出さない)
       if (card.kind === 'chapter' && cards.length === 1 && pendingSwRef.current) { const v = pendingSwRef.current; pendingSwRef.current = null; if (!skip) fireSw(v); }
       if (cards.length === 1 && pendingQuakeRef.current) { const lv = pendingQuakeRef.current; pendingQuakeRef.current = 0; if (!skip) setTimeout(() => xmasNovelQuake(stageRef.current, lv), 250); }
       // 題字・帯の札は、その行そのもの。札を閉じたら次の行へ(章の札は行ではないので、閉じるだけ)
-      if ((card.kind === 'title' || card.kind === 'band') && cards.length === 1) goNext();
+      if ((card.kind === 'title' || card.kind === 'band' || card.kind === 'endClose') && cards.length === 1) goNext();
       return;
     }
     goNext();
@@ -3576,6 +3606,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div className="mh-nv-card-title mh-hr-flick mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[38px]">{xmasNovelWrap(card.title, 10)}</div>
             <div className="mh-nv-rule" />
             <div className="mh-nv-card-hint mt-6 text-[11px] text-slate-400">タップで進む</div>
+          </div>)}
+          {card.kind === 'endClose' && (<div className={`mh-nv-plain mh-nv-cardtext mh-nv-endclose${skip ? ' fast' : ''}`} data-xmas-novel-end-close>
+            <div className="mh-nv-endclose-head mh-nv-serif text-[14px] tracking-[0.5em] text-slate-300">{card.head}</div>
+            <div className="mh-nv-endclose-rule" />
+            <div className="mh-nv-endclose-name mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[40px]">{xmasNovelWrap(`「${card.name}」`, 10)}</div>
+            <div className="mh-nv-endclose-rule" />
+            <div className="mh-nv-endclose-close mh-nv-serif mt-5 text-[15px] tracking-[0.2em] text-slate-200">{card.text}</div>
+            <div className="mh-nv-endclose-hint mt-6 text-[11px] text-slate-400">タップで進む</div>
           </div>)}
           {(card.kind === 'title' || card.kind === 'band') && (<div className="mh-nv-plain mh-nv-cardtext">
             <div className="mh-nv-rule" />
