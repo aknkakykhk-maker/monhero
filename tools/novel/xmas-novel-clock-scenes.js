@@ -18,7 +18,7 @@ const piece = (name, endMark) => {
   const j = src.indexOf(endMark, i); return src.slice(i, j + endMark.length);
 };
 vm.runInContext([
-  piece('XMAS_NOVEL_BG_SHIFT', '\n});'), piece('XMAS_NOVEL_CLOCK_SPAN', ';'), piece('XMAS_NOVEL_CLOCK_SE', ';'), piece('XMAS_NOVEL_CLOCK_TEXT', ';'),
+  piece('XMAS_NOVEL_BG_SHIFT', '\n});'), piece('XMAS_NOVEL_CLOCK_SPAN', ';'), piece('XMAS_NOVEL_CLOCK_SE', ';'), piece('XMAS_NOVEL_CLOCK_TEXT', ';'), piece('XMAS_NOVEL_BELL_SE', ';'),
   piece('xmasNovelClockRowsCache', ';'), piece('xmasNovelClockRows', '\n};'), piece('xmasNovelClockAt', '\n};'),
   piece('XMAS_NOVEL_AMBIENT_WITH_CLOCK', '\n});'), piece('xmasNovelSceneBgName', '\n};'),
   'this.f = { xmasNovelClockAt, xmasNovelSceneBgName, XMAS_NOVEL_AMBIENT_WITH_CLOCK };',

@@ -261,7 +261,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
     radial-gradient(70% 45% at 15% 100%, rgba(140,0,12,.85), transparent 70%), radial-gradient(50% 35% at 95% 95%, rgba(120,0,8,.75), transparent 70%);
   animation: mh-nv-bleed 2.4s ease-out both; }
 @keyframes mh-nv-bleed { 0% { opacity: 0; transform: scale(1.35); filter: blur(6px); } 25% { opacity: 1; transform: scale(1); filter: blur(0); } 70% { opacity: .9; } 100% { opacity: 0; } }
-.mh-nv-fallen { position: absolute; left: 50%; bottom: 24%; width: min(80vw, 520px); transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 0 2px rgba(190,200,230,.35)); pointer-events: none; animation: mh-nv-fade 1.2s ease both; }
+.mh-nv-fallen { position: absolute; left: 50%; bottom: max(24%, calc(var(--nv-art-bottom, 172px) + 4px)); width: min(80vw, 520px); transform: translateX(-50%); z-index: 4; filter: drop-shadow(0 0 2px rgba(190,200,230,.35)); pointer-events: none; animation: mh-nv-fade 1.2s ease both; }
 .mh-nv-body { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .mh-nv-body.noblood .pool { display: none; }
 .mh-nv-body-dim { position: absolute; inset: 0; -webkit-backdrop-filter: grayscale(.9) brightness(.55); backdrop-filter: grayscale(.9) brightness(.55);
@@ -1422,6 +1422,35 @@ const xmasNovelBodyClamp = ({ X, Y, w, hv, W, H, land, lift }) => {
   return { left: x - w / 2, bottom: H - y };
 };
 // noBlood: 血だまりと床の赤みを出さない(台本の〔血なし〕。凍えて・首を絞められて亡くなった場面・2026-11-28 総点検 5番)
+// 台詞・地の文の枠(と上の帯)の位置を測る。文が長いと枠は上へ伸びるので、大きさが変わるたびに測り直す(2026-11-30 社長「死んでるシーンがちょこちょこコメントとかぶってる」)
+const useXmasNovelBoxRect = () => {
+  const [rect, setRect] = useState(null);
+  useEffect(() => {
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const root = document.querySelector('.mh-nv[data-xmas-novel="read"]');
+      if (!root) return;
+      const r = root.getBoundingClientRect();
+      const box = root.querySelector('[data-xmas-novel-box]');
+      const bar = root.querySelector('.mh-nv-top');
+      const b = box ? box.getBoundingClientRect() : null;
+      const next = { top: b && b.height ? Math.round(b.top - r.top) : null, left: b && b.width ? Math.round(b.left - r.left) : null, right: b && b.width ? Math.round(b.right - r.left) : null,
+        barBottom: bar ? Math.round(bar.getBoundingClientRect().bottom - r.top) : 56 };
+      setRect((v) => (v && v.top === next.top && v.left === next.left && v.right === next.right && v.barBottom === next.barBottom ? v : next));
+    };
+    const later = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    later();
+    window.addEventListener('resize', later);
+    const root = document.querySelector('.mh-nv[data-xmas-novel="read"]');
+    const box = root && root.querySelector('[data-xmas-novel-box]');
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(later) : null;
+    if (ro) { if (root) ro.observe(root); if (box) ro.observe(box); }
+    const t = setInterval(later, 400); // 枠が作り直されたとき(行が替わったとき)も拾う
+    return () => { if (raf) cancelAnimationFrame(raf); window.removeEventListener('resize', later); if (ro) ro.disconnect(); clearInterval(t); };
+  }, []);
+  return rect;
+};
 //  slot … 並べるときの何人目か { i, n }(i=0 が手前)。dim … 画面を暗くする幕(並べるときは、いちばん先に描く奥の人だけ。手前の幕が奥の人を暗くしないように)
 const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true }) => {
   const k = `${scene}:${who}`;
@@ -1430,6 +1459,7 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   const [ar, setAr] = useState(0);
   const [broken, setBroken] = useState(false);
   const [vp, setVp] = useState(() => ({ W: typeof window !== 'undefined' ? window.innerWidth : 390, H: typeof window !== 'undefined' ? window.innerHeight : 844 }));
+  const boxRect = useXmasNovelBoxRect();
   useEffect(() => { xmasNovelBodyLast = { k, at }; }, [k, at]);
   useEffect(() => {
     const on = () => setVp({ W: window.innerWidth, H: window.innerHeight });
@@ -1459,6 +1489,28 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
     else { dx = -Math.min(vp.W * 0.05, w2 * 0.1); dy = 10; } // 手前の人も、文の枠にかからないよう少し上げる
     const left = Math.max(8, Math.min(vp.W - w2 - 8, cx + dx - w2 / 2));
     p = { ...p, left, bottom: p.bottom + dy, w: w2, h: h2 };
+  }
+  // 台詞の枠と重ねない: 血だまり・床の影は体の箱の下へ 14% ほどはみ出すので、そのぶんも含めて枠の上端より上に置く。
+  //  横の画面で枠が右にあり、体が枠の左にあるときは重ならないので下げたままでよい。上の帯にかかるほど狭いときは、小さくして収める
+  if (boxRect && Number.isFinite(boxRect.top)) {
+    const hBox = sit || prone ? p.h * p.vis : p.h;
+    const spread = p.w * 0.14; // 床の影・血だまりが体の箱の左右へはみ出す分
+    let overlapX = boxRect.left == null || (p.left - spread < boxRect.right && p.left + p.w + spread > boxRect.left);
+    // 横の画面などで枠が右に寄っているときは、まず左へ寄せて枠から離す(寄せきれなければ上げる)
+    if (overlapX && boxRect.left != null && boxRect.left > vp.W * 0.25) {
+      const want = boxRect.left - 6 - spread - p.w;
+      if (want >= 8) { p = { ...p, left: Math.min(p.left, want) }; overlapX = false; }
+    }
+    const floorY = (overlapX ? boxRect.top : vp.H) - 8; // 枠(か画面の下)の上 8px
+    const needBottom = vp.H - floorY + hBox * 0.18;
+    if (p.bottom < needBottom) p = { ...p, bottom: needBottom };
+    const topY = vp.H - p.bottom - hBox;
+    const roomTop = (boxRect.barBottom || 56) + 6;
+    if (topY < roomTop) {
+      const k3 = Math.max(0.5, (vp.H - p.bottom - roomTop) / hBox);
+      const cx = p.left + p.w / 2;
+      p = { ...p, w: p.w * k3, h: p.h * k3, left: cx - (p.w * k3) / 2 };
+    }
   }
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round(((p.left + p.w / 2) / vp.W) * 100)}%`;
@@ -1808,7 +1860,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   bell: { gap: 1600, hold: 3200, play: [['L.clockChime', 1, 450]] },
   //   r1126-093 追記2(雰囲気): 時計 = 柱時計のチク(nvTick)/ 手紙 = 不穏な一音(nvDread)。下は帯の文から選び直した音(xmasNovelSeKindOf)。
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
-  tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。待つ間と同じ重い振り子の「コッ……コッ」
+  tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。r1130: 帯の行からは鳴らさない(xmasNovelRowSe が録音の振り子で鳴らす)。ほかから1回鳴らすときの残り
   letter: { gap: 0, hold: 1500, play: ['nvDread'] },
   //   r1126-115 追記13(社長「SEのレベルがひくい。ドアを叩く音がかるい。もっと重いどんどん！」): 叩く・ぶつかる・倒れる・閉まる音は
   //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
@@ -2021,6 +2073,8 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     if (fk !== 'fall') { if (kind === 'hitFall') { xmasNovelSeHit('hit'); xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(fk), 420)); } else xmasNovelSeHit(fk); return; }
   }
   if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return; // 環境音の柱時計の層が鳴らす(1つの時計だけ)
+  //   環境音に時計が無い所は、前の合成の「コッ……コッ」(clockHeavy)ではなく録音の振り子を「チク・タク」と2打(r1130 社長「カチカチ音って変えてないんだっけ？」)
+  if (kind === 'tick') { xmasNovelClockTick(false); xmasNovelSeTimers.push(setTimeout(() => xmasNovelClockTick(true), XMAS_NOVEL_CLOCK_EVERY)); xmasNovelSeLast = { kind, at: Date.now() }; return; }
   if (kind === 'knock' || kind === 'knockHeavy') { xmasNovelKnockPound(kind, row, times); return; } // r1130 荒々しく叩く
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
@@ -2060,6 +2114,7 @@ const xmasNovelAmbientOf = (scene, bgName) => {
 const XMAS_NOVEL_CLOCK_SPAN = 5;
 const XMAS_NOVEL_CLOCK_SE = /^(bell|tick)$|winding|clock|pendulum/;
 const XMAS_NOVEL_CLOCK_TEXT = /柱時計|振り子|ねじを巻|時を打/;
+const XMAS_NOVEL_BELL_SE = /^bell$|clockChime|clock-strike|bell-toll|bellToll/;
 const xmasNovelClockRowsCache = new WeakMap();
 const xmasNovelClockRows = (scene) => {
   let set = xmasNovelClockRowsCache.get(scene);
@@ -2067,6 +2122,9 @@ const xmasNovelClockRows = (scene) => {
   set = new Set();
   (scene.rows || []).forEach((r, i) => {
     if (!r) return;
+    // 鐘を打つ行(鐘・時を打つ・不吉な鐘)は鐘だけを鳴らし、チクタクは呼び込まない(r1130 社長「柱時計が1回鳴るとこも直ってないよ。ずっと鳴ってる」:
+    //   1回の鐘のあと、時計の層のチクタクが5行先まで鳴り続け、前は1打ごとに鐘と同じ高さの胴鳴りも重なって、鐘が鳴り続けているように聞こえた)
+    if (typeof r.se === 'string' && XMAS_NOVEL_BELL_SE.test(r.se)) return;
     if ((typeof r.se === 'string' && XMAS_NOVEL_CLOCK_SE.test(r.se)) || XMAS_NOVEL_CLOCK_TEXT.test(String(r.x || ''))) for (let k = i; k <= i + XMAS_NOVEL_CLOCK_SPAN; k += 1) set.add(k);
   });
   xmasNovelClockRowsCache.set(scene, set);
@@ -2905,9 +2963,10 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     let high = true;
     // 重い振り子の柱時計を1秒に1打(79-xmas-novel-se.jsx の xmasNovelClockTick・r1126-115 追記13。前は 0.64 秒おきのチクタク)
     const tick = () => { xmasNovelClockTick(!high); high = !high; };
+    xmasNovelClockWaiting = true; // 環境音の柱時計の層は、この間は打たない(r1130 二重)
     const id = setInterval(tick, XMAS_NOVEL_CLOCK_EVERY);
     const first = setTimeout(tick, 250);
-    return () => { clearInterval(id); clearTimeout(first); };
+    return () => { clearInterval(id); clearTimeout(first); xmasNovelClockWaiting = false; };
   }, [sheet]);
   const [got, setGot] = useState(null); // 手に入れた手がかり { n, d, add }
   const [skip, setSkip] = useState(false);
