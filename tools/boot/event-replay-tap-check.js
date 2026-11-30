@@ -100,6 +100,8 @@ const RAID_JACK_ENDING_CLEARED_ID='raid_jack_ending_cleared'; const RAID_JACK_EN
 // ★レジェンドブリーダー優待パスのお話(2026-11-05 #4597・17-release-changelog-login-missions.jsx)。スキップ・最後まで見たときに event.id と比べて
 //   「見た」にするので、定義していないと ReferenceError でスキップが効かなくなる(会話が閉じない)。ここでは比べられれば足りる
 const LEGEND_BREEDER_PASS_STORY_ID='legend_breeder_pass'; const markLegendPassSeen=()=>{};
+// ★ビートマスターへの招待状(2026-11-30・同じ作り)。比べられれば足りる
+const BEAT_RANK_PASS_STORY_ID='beat_rank_pass'; const markBeatRankPassSeen=()=>{};
 // ★お話の文は言葉の区切りの部品(21-assistant.jsx の bubbleWrap)を通して描く(2026-10-24)。定義していないと ReferenceError で描画ごと落ちる。
 //   ここでは押せる場所を見るので、文はそのまま返せば足りる
 const bubbleWrap=(t)=>t; const bubbleWrapStyle=()=>undefined;

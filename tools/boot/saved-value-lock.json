@@ -357,6 +357,7 @@
   "mh_rhythm_play_defaults_restored_v1",
   "mh_rhythm_play_log_device_v1",
   "mh_rhythm_prepare_v1",
+  "mh_rhythm_rank_pass_seen_v1",
   "mh_rhythm_rank_pending_v1",
   "mh_rhythm_rank_v1",
   "mh_rhythm_select_v1",

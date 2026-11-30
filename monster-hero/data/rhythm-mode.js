@@ -87981,9 +87981,19 @@ const RHYTHM_DIFFICULTY_STEP_UNLOCK_BY=Object.freeze({EXPERT:'HARD', MASTER:'EXP
 // 解放に必要な難易度id(いらない難易度はnull)。どの曲でも同じ(songId は前の呼び方のなごり。受け取って使わない)
 const rhythmDifficultyUnlockRequirement=(difficultyId,songId='')=>RHYTHM_DIFFICULTY_UNLOCK_BY[difficultyId]||null;
 // 記録の形が壊れていても「解放されていない」に倒す(勝手に開けない)。
+// ビートランク優待券(2026-11-30 社長「ビートランク80以上で優待券。モンビーの曲がはじめからマスターまで解放される」)。
+// ビートランク80以上で HOME のお話「ビートランク80の優待券」を見た(飛ばした)人は、全曲の EXPERT・MASTER を最初から選べる。
+// HELL は今までどおり、その曲の MASTER を1回クリアすると開く(優待券では開かない)。
+// 解放は記録に書かない。お話を見た印(本体の mh_rhythm_rank_pass_seen_v1)が立っているあいだ、判定の場で開いている扱いにする。
+// on は本体が印を読んだら書きかえる(はじめは閉じた側)。検査・道具からは何もしなければ今までどおり
+const RHYTHM_BEAT_RANK_PASS_RANK=80;
+const RHYTHM_BEAT_RANK_PASS_DIFFICULTIES=Object.freeze(['EXPERT','MASTER']);
+const RHYTHM_BEAT_RANK_PASS={on:false};
+const rhythmBeatRankPassOpens=difficultyId=>RHYTHM_BEAT_RANK_PASS.on===true&&RHYTHM_BEAT_RANK_PASS_DIFFICULTIES.includes(difficultyId);
 const rhythmDifficultyUnlocked=(songId,difficultyId,bestRecords)=>{
   const required=RHYTHM_DIFFICULTY_UNLOCK_BY[difficultyId];
   if(!required)return true;
+  if(rhythmBeatRankPassOpens(difficultyId))return true;
   const bySong=bestRecords&&typeof bestRecords==='object'?bestRecords[songId]:null;
   const cleared=id=>{const record=id&&bySong&&typeof bySong==='object'?bySong[id]:null;return !!(record&&record.clear===true);};
   return cleared(required)||cleared(RHYTHM_DIFFICULTY_STEP_UNLOCK_BY[difficultyId]);
