@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 056e12bd5cfbf957
+// source-sha256: 70fbe57884203aef
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -343775,6 +343775,7 @@ function MonsterHeroGame() {
         "data-event-story": eventReplay.id,
         "data-story-has-stage": stageGuest ? '1' : undefined,
         "data-story-still-on": storyStillImg ? '' : undefined,
+        "data-story-still-only": storyStillImg && line.stillOnly === true ? '' : undefined,
         "data-story-step": step,
         "data-story-zones": storyZones ? storyKeepRow ? 'facerow' : 'face' : undefined,
         "data-story-ending-pull": eventReplay.ending && STORY_ENDING_STYLE === 'pull' ? '' : undefined,
@@ -350422,6 +350423,10 @@ const createAnimationStyle = () => {
     }
     [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-sheet][data-story-sheet] { height: auto !important; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-body] > p, [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-cast-tiny], [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-cast-tiny-empty] { display: none; }
+    /* 絵だけを見る段階(台本の行の stillOnly・2026-11-30 社長「最後の演奏の絵が隠れて見えないから、全部見える段階も作って」)。
+       台詞の枠・名札・ボタン・モンスターを消し、絵を画面いっぱいに見せる。背景と絵と「次へ」の全面ボタンだけ残す(タップで次へ) */
+    [data-event-story][data-story-still-only] > *:not([data-story-bg]):not([data-story-still]):not(button[aria-label="次へ"]) { display: none !important; }
+    [data-event-story][data-story-still-only] [data-story-still-area] { bottom: 0; }
     /* 一枚絵の行の場面の説明の帯は、読んだころ(4秒ほど)に消して絵を見せる */
     @keyframes storyStillBannerAway { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
     [data-story-still-tate] { display: none; }

@@ -3440,6 +3440,10 @@ const createAnimationStyle = () => {
     }
     [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-sheet][data-story-sheet] { height: auto !important; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-body] > p, [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-cast-tiny], [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-cast-tiny-empty] { display: none; }
+    /* 絵だけを見る段階(台本の行の stillOnly・2026-11-30 社長「最後の演奏の絵が隠れて見えないから、全部見える段階も作って」)。
+       台詞の枠・名札・ボタン・モンスターを消し、絵を画面いっぱいに見せる。背景と絵と「次へ」の全面ボタンだけ残す(タップで次へ) */
+    [data-event-story][data-story-still-only] > *:not([data-story-bg]):not([data-story-still]):not(button[aria-label="次へ"]) { display: none !important; }
+    [data-event-story][data-story-still-only] [data-story-still-area] { bottom: 0; }
     /* 一枚絵の行の場面の説明の帯は、読んだころ(4秒ほど)に消して絵を見せる */
     @keyframes storyStillBannerAway { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
     [data-story-still-tate] { display: none; }
