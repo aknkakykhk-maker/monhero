@@ -239,7 +239,7 @@ const XmasStoryRecord = ({ save }) => {
             {r.last ? (
               <div className="mh-xmas-mincho mt-0.5 text-[13px] font-black leading-snug" style={JA_LABEL_STYLE}>{jaWrap(r.last.chapter || '事件簿の外側')}{r.last.place ? <span className="ml-1.5 text-[11px] font-bold text-[#a59c87]">{r.last.place}</span> : null}</div>
             ) : (
-              <div data-xmas-story-record-ended className="mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]" style={JA_LABEL_STYLE}>{jaWrap(r.trueEnd ? '続きの頁はありません(結末まで読みました)' : '結末のひとつに辿り着きました。事件簿から、別の頁を開き直せます')}</div>
+              <div data-xmas-story-record-ended className="mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]" style={JA_LABEL_STYLE}>{jaWrap(r.trueEnd ? '続きの頁はありません(結末まで読みました)' : '結末の一つに辿り着きました。事件簿から、別の頁を開き直せます')}</div>
             )}
             {r.lastEndAt && typeof xmasNovelDateText === 'function' ? <div className="mt-0.5 text-[11px] font-bold text-[#b9af9b]">最後に結末を見た日 {xmasNovelDateText(r.lastEndAt)}</div> : null}
           </div>
@@ -252,7 +252,7 @@ const XmasStoryRecord = ({ save }) => {
           {r.ribbons.length > 0 && (
             <div data-xmas-story-record-ribbons className="flex items-end gap-1.5">
               {r.ribbons.map((b) => <span key={b.id} title={b.name} style={{ display: 'block', width: 8, height: 28, background: b.tone, clipPath: 'polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)', boxShadow: '0 2px 4px rgba(0,0,0,.6)' }} />)}
-              <span className="mh-xmas-mincho ml-1 text-[10px] tracking-[0.2em] text-[#a59c87]">挟まれたリボン</span>
+              <span className="mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]">持っているしおり(事件簿の「しおり帳」で詳しく見られます)</span>
             </div>
           )}
         </div>

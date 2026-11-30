@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f6243961c8fd6bad
+// source-sha256: da6539b962f4f468
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -116645,7 +116645,7 @@ const XmasStoryRecord = ({
     "data-xmas-story-record-ended": true,
     className: "mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]",
     style: JA_LABEL_STYLE
-  }, jaWrap(r.trueEnd ? '続きの頁はありません(結末まで読みました)' : '結末のひとつに辿り着きました。事件簿から、別の頁を開き直せます')), r.lastEndAt && typeof xmasNovelDateText === 'function' ? React.createElement("div", {
+  }, jaWrap(r.trueEnd ? '続きの頁はありません(結末まで読みました)' : '結末の一つに辿り着きました。事件簿から、別の頁を開き直せます')), r.lastEndAt && typeof xmasNovelDateText === 'function' ? React.createElement("div", {
     className: "mt-0.5 text-[11px] font-bold text-[#b9af9b]"
   }, "最後に結末を見た日 ", xmasNovelDateText(r.lastEndAt)) : null), React.createElement("div", {
     "data-xmas-story-record-chapters": true
@@ -116672,8 +116672,8 @@ const XmasStoryRecord = ({
       boxShadow: '0 2px 4px rgba(0,0,0,.6)'
     }
   })), React.createElement("span", {
-    className: "mh-xmas-mincho ml-1 text-[10px] tracking-[0.2em] text-[#a59c87]"
-  }, "挟まれたリボン"))));
+    className: "mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]"
+  }, "持っているしおり(事件簿の「しおり帳」で詳しく見られます)"))));
 };
 const XmasStoryTab = ({
   version = 0,
@@ -176301,6 +176301,15 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-marks-btn { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 8px 10px; text-align: left; background: rgba(0,0,0,.35); box-shadow: 0 0 0 1px rgba(109,11,18,.45); border-radius: 2px; }
 .mh-nv-marks-more { margin-top: 6px; align-self: flex-end; font-size: 12px; color: var(--hr-red2); text-decoration: underline; text-underline-offset: 3px; }
 .mh-nv-marks-note { margin-top: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.7; color: var(--hr-bone); background: rgba(0,0,0,.6); box-shadow: 0 0 0 1px rgba(200,180,130,.35); }
+.mh-nv-bm-book { padding: 8px 10px; background: rgba(0,0,0,.35); box-shadow: 0 0 0 1px rgba(109,11,18,.45); border-radius: 2px; }
+.mh-nv-bm-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; background: rgba(0,0,0,.3); box-shadow: 0 0 0 1px rgba(200,180,130,.18); border-radius: 2px; }
+.mh-nv-bm-slot[data-picked] { box-shadow: 0 0 0 1.5px var(--hr-red2); }
+.mh-nv-bm-slot .nm { font-size: 11px; line-height: 1.2; color: #7d776c; }
+.mh-nv-bm-slot[data-on] .nm { color: var(--hr-bone); }
+.mh-nv-bm-slot .st { font-size: 10px; color: #6f695f; }
+.mh-nv-bm-slot[data-on] .st { color: #c9b98f; }
+.mh-nv-bm-rib { display: block; clip-path: polygon(0 0,100% 0,100% 100%,50% 82%,0 100%); }
+.mh-nv-bm-rib:not([data-on]) { opacity: .7; }
 .mh-nv-key { stroke: rgba(165,156,135,.38); }
 .mh-nv-key.lit { stroke: #f0dcae; filter: drop-shadow(0 0 3px rgba(240,200,120,.75)) drop-shadow(0 0 6px rgba(163,22,31,.6)); }
 .mh-nv-boot-btn:disabled { opacity: .55; }
@@ -180410,8 +180419,7 @@ const XmasNovelKeys = ({
 }, got, " / ", total)));
 const XmasNovelBootMarks = ({
   got,
-  total,
-  ribbons = []
+  total
 }) => {
   const [open, setOpen] = useState(false);
   return React.createElement("div", {
@@ -180428,45 +180436,127 @@ const XmasNovelBootMarks = ({
   }, React.createElement(XmasNovelKeys, {
     got: got,
     total: total
-  })), ribbons.length > 0 && React.createElement("span", {
-    className: "mt-3 flex items-end gap-2",
-    "data-xmas-novel-ribbons": true,
-    "aria-label": "挟まれたリボン"
-  }, ribbons.map(b => React.createElement("span", {
-    key: b.id,
-    "data-xmas-novel-ribbon": b.id,
-    title: b.name,
-    style: {
-      display: 'block',
-      width: 8,
-      height: 34,
-      background: b.tone,
-      clipPath: 'polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)',
-      boxShadow: '0 2px 4px rgba(0,0,0,.6)'
-    }
   })), React.createElement("span", {
-    className: "mh-nv-serif text-[12px] tracking-[0.2em] text-slate-300"
-  }, "挟まれたリボン")), React.createElement("span", {
     className: "mh-nv-marks-more mh-nv-serif"
   }, open ? '閉じる' : 'これは何？')), open && React.createElement("div", {
     className: "mh-nv-marks-note mh-nv-plain",
     "data-xmas-novel-marks-note": true
-  }, React.createElement("p", null, xmasNovelWrap(`鍵は、物語の大事な謎です。全部で${total}本。選び直さずに一度で解くと、その鍵が灯ります(いま${got}本)。`)), ribbons.length > 0 && React.createElement("p", {
-    className: "mt-1.5"
-  }, xmasNovelWrap('リボンは、結末を集めると本に挟まる特別なしおりです。色ごとに別の物語へつながっています。')), ribbons.length > 0 && React.createElement("ul", {
-    className: "mt-1.5 space-y-1"
-  }, ribbons.map(b => React.createElement("li", {
-    key: b.id,
-    className: "flex items-center gap-2"
+  }, React.createElement("p", null, xmasNovelWrap(`鍵は、物語の大事な謎です。全部で${total}本。選び直さずに一度で解くと、その鍵が灯ります(いま${got}本)。`))));
+};
+const XMAS_NOVEL_BOOKMARK_HINTS = Object.freeze({
+  red: '真グッドの結末を見たうえで、犯人を名指しする結末をいくつも見る',
+  ash: '真グッドの結末を見たうえで、強制バッドの結末を集める',
+  green: '真グッドの結末を見たうえで、おまけの結末を集める',
+  silver: '真グッドの結末を見たうえで、迷宮入りの結末と、真相の先にあるもう一つの結末を見る',
+  white: '紅・灰・緑・銀の4本のしおりをそろえる',
+  pink: '真グッドの結末を見たうえで、仮面の夜の結末を全部見る'
+});
+let xmasNovelBookmarkWhereCache = null;
+const xmasNovelBookmarkWhere = (script, id) => {
+  if (!xmasNovelBookmarkWhereCache || xmasNovelBookmarkWhereCache.script !== script) {
+    const map = {};
+    const chs = xmasNovelChapters(script);
+    xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
+      if (!r || r.t !== 'q' || !Array.isArray(r.options)) return;
+      r.options.forEach(o => {
+        const m = JSON.stringify(o.c || '').match(/bm_([a-z]+)/);
+        if (!m) return;
+        const ch = chs.find(c => c.id === s.chapter);
+        const name = !ch || ch.id === 'END' || ch.outside ? '真相のあとの話の中' : xmasNovelChapterLabel(ch);
+        if (!map[m[1]]) map[m[1]] = [];
+        if (name && !map[m[1]].includes(name)) map[m[1]].push(name);
+      });
+    }));
+    xmasNovelBookmarkWhereCache = {
+      script,
+      map
+    };
+  }
+  return xmasNovelBookmarkWhereCache.map[id] || [];
+};
+const XmasNovelBookmarkRibbon = ({
+  tone,
+  on,
+  w = 14,
+  h = 44
+}) => React.createElement("span", {
+  "aria-hidden": "true",
+  className: "mh-nv-bm-rib",
+  "data-on": on ? '' : undefined,
+  style: {
+    width: w,
+    height: h,
+    background: on ? tone : 'rgba(255,255,255,.06)',
+    boxShadow: on ? '0 2px 5px rgba(0,0,0,.65)' : 'inset 0 0 0 1px rgba(200,180,130,.35)'
+  }
+});
+const XmasNovelBookmarkBook = ({
+  script,
+  endings
+}) => {
+  const [pick, setPick] = useState(null);
+  const owned = xmasNovelBookmarks(endings);
+  const seen = Array.isArray(endings) ? endings : [];
+  const endsOf = typeof xmasNovelEndsBookmarkOf === 'function' ? xmasNovelEndsBookmarkOf(script) : {};
+  const cur = pick ? xmasNovelBookmarkOf(pick) : null;
+  const curOn = !!cur && owned.includes(cur.id);
+  const curEnds = cur ? Object.keys(endsOf).filter(e => endsOf[e] === cur.id) : [];
+  const curWhere = cur ? xmasNovelBookmarkWhere(script, cur.id) : [];
+  return React.createElement("div", {
+    className: "mh-nv-bm-book mt-3",
+    "data-xmas-novel-bookmarks": true,
+    "data-owned": owned.length
+  }, React.createElement("div", {
+    className: "flex items-baseline justify-between"
   }, React.createElement("span", {
+    className: "mh-nv-serif text-[14px] tracking-[0.25em] text-[color:var(--hr-bone)]"
+  }, "しおり帳"), React.createElement("span", {
+    className: "mh-nv-serif text-[12px] text-slate-300"
+  }, "持っている\u3000", React.createElement("b", {
+    className: "text-[color:var(--hr-bone)]"
+  }, owned.length, " / ", XMAS_NOVEL_BOOKMARKS.length), " 本")), React.createElement("p", {
+    className: "mh-nv-plain mt-1 text-[12px] leading-relaxed text-slate-300",
+    "data-xmas-novel-bookmarks-about": true
+  }, xmasNovelWrap('しおりは、結末を集めると本に挟まる特別な印です。手に入れると、物語のどこかに新しい選択肢(もしもの話)が開きます。')), React.createElement("div", {
+    className: "mt-2 grid grid-cols-3 gap-1.5",
+    role: "list"
+  }, XMAS_NOVEL_BOOKMARKS.map(b => {
+    const on = owned.includes(b.id);
+    return React.createElement("button", {
+      type: "button",
+      role: "listitem",
+      key: b.id,
+      className: "mh-nv-bm-slot",
+      "data-xmas-novel-bookmark": b.id,
+      "data-on": on ? '' : undefined,
+      "data-picked": pick === b.id ? '' : undefined,
+      "aria-expanded": pick === b.id,
+      onClick: () => setPick(p => p === b.id ? null : b.id)
+    }, React.createElement(XmasNovelBookmarkRibbon, {
+      tone: b.tone,
+      on: on
+    }), React.createElement("span", {
+      className: "mh-nv-serif nm"
+    }, b.name), React.createElement("span", {
+      className: "st"
+    }, on ? '持っている' : 'まだ'));
+  })), cur && React.createElement("div", {
+    className: "mh-nv-marks-note mh-nv-plain",
+    "data-xmas-novel-bookmark-note": cur.id
+  }, React.createElement("p", {
+    className: "mh-nv-serif font-bold",
     style: {
-      display: 'inline-block',
-      width: 10,
-      height: 10,
-      background: b.tone,
-      borderRadius: 2
+      color: curOn ? cur.tone : undefined
     }
-  }), b.name)))));
+  }, cur.name, curOn ? '' : '(まだ持っていません)'), curOn ? React.createElement(React.Fragment, null, curWhere.length > 0 && React.createElement("p", {
+    className: "mt-1"
+  }, xmasNovelWrap(`${curWhere.join('・')}のどこかに、このしおりで開いた選択肢があります。`)), curEnds.length > 0 && React.createElement("p", {
+    className: "mt-1",
+    "data-xmas-novel-bookmark-ends": true
+  }, xmasNovelWrap(`その先の結末　${curEnds.filter(e => seen.includes(e)).length} / ${curEnds.length} 見た`))) : React.createElement("p", {
+    className: "mt-1",
+    "data-xmas-novel-bookmark-hint": true
+  }, xmasNovelWrap(`手がかり: ${XMAS_NOVEL_BOOKMARK_HINTS[cur.id] || '結末を集める'}`))));
 };
 const xmasNovelRecordState = async () => {
   const save = await xmasNovelLoad();
@@ -181691,15 +181781,10 @@ const XmasNovelScreen = ({
       }, it.cnt) : null, it.spine || null));
     })()), React.createElement(XmasNovelBootMarks, {
       got: xmasNovelPerfectCount(S, save),
-      total: perfectTotal,
-      ribbons: xmasNovelBookmarks(save.endings).map(id => {
-        const b = xmasNovelBookmarkOf(id);
-        return b ? {
-          id,
-          name: b.name,
-          tone: b.tone
-        } : null;
-      }).filter(Boolean)
+      total: perfectTotal
+    }), React.createElement(XmasNovelBookmarkBook, {
+      script: S,
+      endings: save.endings
     })), mode === 'map' && typeof XmasNovelMap === 'function' && React.createElement(XmasNovelMap, {
       script: S,
       save: save,
