@@ -275,7 +275,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-body-lie > img.cut { -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 88%); mask-image: linear-gradient(180deg, #000 50%, transparent 88%); }
 .mh-nv-body-lie.sit > img { left: 0; top: 0; transform: none; transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
 .mh-nv-body-lie > .mh-nv-sil { position: absolute; inset: 0; width: 100%; height: 100%; color: #000; overflow: visible; animation: mh-nv-body-in 1.6s ease-out both;
-  filter: drop-shadow(0 0 1px rgba(210,30,40,.75)) drop-shadow(0 0 16px rgba(110,0,12,.6)); }
+  filter: drop-shadow(0 0 1.2px rgba(255,96,104,.95)) drop-shadow(0 0 3px rgba(220,40,52,.75)) drop-shadow(0 0 18px rgba(150,10,22,.7)); } /* 細い手足が暗がりに沈まないよう、縁を明るく */
 .mh-nv-body-lie .ground { position: absolute; left: -12%; right: -12%; bottom: -10%; height: 34%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.72), rgba(0,0,0,0) 100%); }
 .mh-nv-body-lie .drift { position: absolute; left: -45%; bottom: -12%; width: 190%; height: 52%; pointer-events: none; filter: blur(1.5px); animation: mh-nv-body-in 1.6s ease-out both; }
 .mh-nv-body-lie.sit.prone .pool { left: -55%; bottom: -6%; width: 120%; height: 30%; }
@@ -1419,6 +1419,7 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar, sil = false }) => {
   }
   const len = (kind === 'monster' ? 0.17 : 0.27) * dw * k * (sil ? 1.18 : 1); // 描き下ろしの影は手足が細いので少し大きく
   w = Math.min(len, W * (land ? 0.4 : 0.86));
+  if (sil && ar > 0.5) w *= 0.55 / ar; // まるい体(ドラ)など厚い影は、画面を覆わないよう短く
   h = w * ar; // 横に倒すので、絵の幅が体の厚み
   return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land, lift: f.lift }), w, h, vis: 1, snow: !!f.snow };
 };

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d9f2910ccfeecde5
+// source-sha256: 450b082ac4f27774
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -176924,7 +176924,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-body-lie > img.cut { -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 88%); mask-image: linear-gradient(180deg, #000 50%, transparent 88%); }
 .mh-nv-body-lie.sit > img { left: 0; top: 0; transform: none; transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
 .mh-nv-body-lie > .mh-nv-sil { position: absolute; inset: 0; width: 100%; height: 100%; color: #000; overflow: visible; animation: mh-nv-body-in 1.6s ease-out both;
-  filter: drop-shadow(0 0 1px rgba(210,30,40,.75)) drop-shadow(0 0 16px rgba(110,0,12,.6)); }
+  filter: drop-shadow(0 0 1.2px rgba(255,96,104,.95)) drop-shadow(0 0 3px rgba(220,40,52,.75)) drop-shadow(0 0 18px rgba(150,10,22,.7)); } /* 細い手足が暗がりに沈まないよう、縁を明るく */
 .mh-nv-body-lie .ground { position: absolute; left: -12%; right: -12%; bottom: -10%; height: 34%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.72), rgba(0,0,0,0) 100%); }
 .mh-nv-body-lie .drift { position: absolute; left: -45%; bottom: -12%; width: 190%; height: 52%; pointer-events: none; filter: blur(1.5px); animation: mh-nv-body-in 1.6s ease-out both; }
 .mh-nv-body-lie.sit.prone .pool { left: -55%; bottom: -6%; width: 120%; height: 30%; }
@@ -178684,6 +178684,7 @@ const xmasNovelBodyPlace = ({
   }
   const len = (kind === 'monster' ? 0.17 : 0.27) * dw * k * (sil ? 1.18 : 1);
   w = Math.min(len, W * (land ? 0.4 : 0.86));
+  if (sil && ar > 0.5) w *= 0.55 / ar;
   h = w * ar;
   return {
     ...xmasNovelBodyClamp({
@@ -186395,7 +186396,7 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-ph .sit { position: absolute; left: 50%; bottom: -34%; height: 118%; transform: translateX(-50%) rotate(-8deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 62%,transparent 78%); mask-image: linear-gradient(180deg,#000 62%,transparent 78%); }
 .mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
 .mh-nvd-ph .lie > .mh-nv-sil { position: absolute; inset: 0; width: 100%; height: 100%; color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
-.mh-nvd-ph .silup { position: absolute; left: 50%; bottom: 9%; height: 74%; width: auto; max-width: 90%; transform: translateX(-50%); color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
+.mh-nvd-ph .silup { position: absolute; left: 50%; bottom: 10%; height: 54%; width: auto; max-width: 86%; transform: translateX(-50%); color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .mh-nvd-ph .fallen { position: absolute; left: 50%; bottom: 9%; width: 70%; transform: translateX(-50%); }
 .mh-nvd-ph .fallen svg { width: 100%; height: auto; display: block; }
 .mh-nvd-ph .lostwrap { position: absolute; inset: 0; opacity: .78; -webkit-mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); } /* 行方知れず: 血を出さず、片側が雪・暗がりに薄れる */
@@ -186527,7 +186528,7 @@ const XmasNovelDeathPhoto = ({
     const sv = silOf(m);
     return sv ? silBody(m, sv, sv.up ? {
       left: `${50 + (j % 2 === 0 ? 27 : -27)}%`,
-      height: '62%'
+      height: '46%'
     } : {
       len: Math.round(len * 0.9),
       left: `${50 + (j % 2 === 0 ? 20 : -22)}%`,

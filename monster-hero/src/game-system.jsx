@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7ead18346b5773ca
+// generated-sha256: af18d8b271c6aed5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77980,7 +77980,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-body-lie > img.cut { -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 88%); mask-image: linear-gradient(180deg, #000 50%, transparent 88%); }
 .mh-nv-body-lie.sit > img { left: 0; top: 0; transform: none; transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
 .mh-nv-body-lie > .mh-nv-sil { position: absolute; inset: 0; width: 100%; height: 100%; color: #000; overflow: visible; animation: mh-nv-body-in 1.6s ease-out both;
-  filter: drop-shadow(0 0 1px rgba(210,30,40,.75)) drop-shadow(0 0 16px rgba(110,0,12,.6)); }
+  filter: drop-shadow(0 0 1.2px rgba(255,96,104,.95)) drop-shadow(0 0 3px rgba(220,40,52,.75)) drop-shadow(0 0 18px rgba(150,10,22,.7)); } /* 細い手足が暗がりに沈まないよう、縁を明るく */
 .mh-nv-body-lie .ground { position: absolute; left: -12%; right: -12%; bottom: -10%; height: 34%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.72), rgba(0,0,0,0) 100%); }
 .mh-nv-body-lie .drift { position: absolute; left: -45%; bottom: -12%; width: 190%; height: 52%; pointer-events: none; filter: blur(1.5px); animation: mh-nv-body-in 1.6s ease-out both; }
 .mh-nv-body-lie.sit.prone .pool { left: -55%; bottom: -6%; width: 120%; height: 30%; }
@@ -79124,6 +79124,7 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar, sil = false }) => {
   }
   const len = (kind === 'monster' ? 0.17 : 0.27) * dw * k * (sil ? 1.18 : 1); // 描き下ろしの影は手足が細いので少し大きく
   w = Math.min(len, W * (land ? 0.4 : 0.86));
+  if (sil && ar > 0.5) w *= 0.55 / ar; // まるい体(ドラ)など厚い影は、画面を覆わないよう短く
   h = w * ar; // 横に倒すので、絵の幅が体の厚み
   return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land, lift: f.lift }), w, h, vis: 1, snow: !!f.snow };
 };
@@ -83566,7 +83567,7 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-ph .sit { position: absolute; left: 50%; bottom: -34%; height: 118%; transform: translateX(-50%) rotate(-8deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 62%,transparent 78%); mask-image: linear-gradient(180deg,#000 62%,transparent 78%); }
 .mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
 .mh-nvd-ph .lie > .mh-nv-sil { position: absolute; inset: 0; width: 100%; height: 100%; color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
-.mh-nvd-ph .silup { position: absolute; left: 50%; bottom: 9%; height: 74%; width: auto; max-width: 90%; transform: translateX(-50%); color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
+.mh-nvd-ph .silup { position: absolute; left: 50%; bottom: 10%; height: 54%; width: auto; max-width: 86%; transform: translateX(-50%); color: #000; overflow: visible; filter: drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .mh-nvd-ph .fallen { position: absolute; left: 50%; bottom: 9%; width: 70%; transform: translateX(-50%); }
 .mh-nvd-ph .fallen svg { width: 100%; height: auto; display: block; }
 .mh-nvd-ph .lostwrap { position: absolute; inset: 0; opacity: .78; -webkit-mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); } /* 行方知れず: 血を出さず、片側が雪・暗がりに薄れる */
@@ -83637,7 +83638,7 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
         <span className="drag" style={{ left: '18%', width: '62%', bottom: '19%', transform: 'rotate(-4deg)' }} />
         <span className="drag" style={{ left: '24%', width: '54%', bottom: '15%', transform: 'rotate(-3deg)' }} />
       </>)}
-      {sil && e.pose !== 'lost' && mates.map((m, j) => { const sv = silOf(m); return sv ? silBody(m, sv, sv.up ? { left: `${50 + (j % 2 === 0 ? 27 : -27)}%`, height: '62%' } : { len: Math.round(len * 0.9), left: `${50 + (j % 2 === 0 ? 20 : -22)}%`, bottom: `${16 + 4 * j}%` }, `m-${m}`) : null; })}
+      {sil && e.pose !== 'lost' && mates.map((m, j) => { const sv = silOf(m); return sv ? silBody(m, sv, sv.up ? { left: `${50 + (j % 2 === 0 ? 27 : -27)}%`, height: '46%' } : { len: Math.round(len * 0.9), left: `${50 + (j % 2 === 0 ? 20 : -22)}%`, bottom: `${16 + 4 * j}%` }, `m-${m}`) : null; })}
       {sil && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="sil">{silBody(who, sil, sil.up ? (mates.length ? { left: '42%' } : {}) : { len: Math.min(sil.g.ar > 0.5 ? 46 : 74, 34 / sil.g.ar), ...(mates.length ? { left: '38%' } : {}) }, 'me')}</span>}
       {!sil && shape !== 'body' && <span className={`fallen${e.pose === 'lost' ? ' lost' : ''}`} data-xmas-novel-death-shape={shape}>{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
       {/* 並べる人: 2人とも床(血だまり)の上に横へ並べる(奥へ上げると宙に浮いて見えた)。座る人は横に */}

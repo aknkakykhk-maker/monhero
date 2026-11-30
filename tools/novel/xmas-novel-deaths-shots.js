@@ -108,7 +108,10 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
           const kind = shape ? shape.getAttribute('data-xmas-novel-death-shape') : 'none';
           const hasArt = !!(who && typeof xmasNovelBodySrc === 'function' && xmasNovelBodySrc(who));
           if (kind === 'none') return `${id}: 影が無い`;
-          if (hasArt && kind !== 'body') return `${id}(${who}): 立ち絵があるのに型の影`;
+          // 描き下ろしの影(sil・2026-11-30)は、その人の特徴の影(data-xmas-novel-sil がその人)で描けていること
+          if (kind === 'sil') { const sv = shape.querySelector('[data-xmas-novel-sil]'); if (!sv || (who && sv.getAttribute('data-xmas-novel-sil') !== who)) return `${id}(${who}): 描き下ろしの影が別の人`; }
+          if (hasArt && kind !== 'body' && kind !== 'sil') return `${id}(${who}): 立ち絵があるのに型の影`;
+          if (/:(lead|partner)$/.test(id) && el.querySelectorAll('.mh-nvd-ph [data-xmas-novel-sil]').length > 1) return `${id}(${who}): 1人の死に影が ${el.querySelectorAll('.mh-nvd-ph [data-xmas-novel-sil]').length} 人分`;
           if (kind === 'body') { const im = shape.querySelector('img'); if (!im || !im.complete || !im.naturalWidth) return `${id}(${who}): 影の絵が読めていない`; }
           // 主役/相手の死(あつ版・ソラシド版の別の行)は1人の死。もう1人の版の人を並べない(社長「これはなに？」)
           if (/:(lead|partner)$/.test(id) && el.querySelectorAll('.mh-nvd-ph img').length > 1) return `${id}(${who}): 1人の死に影が ${el.querySelectorAll('.mh-nvd-ph img').length} 人分`;
