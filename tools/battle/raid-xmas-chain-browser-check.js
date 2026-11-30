@@ -1,6 +1,6 @@
 // 黒いサンタのレイドバトル(A)の「段階の伸び＋連携」(r1129 レイド 追記3)を、実際のブラウザで確かめる。
 //   node tools/battle/raid-xmas-chain-browser-check.js      (止め絵: RAID_SHOT_DIR=<フォルダ> を付ける)
-//   ① デバッグ画面の「黒いサンタの段階3で戦う」から始まり、連携の札が 0/15段・×1.60 で出る
+//   ① デバッグ画面の「黒いサンタの段階3で戦う」から始まり、連携の札が 0/15段・×1.30 で出る
 //   ② オートで進めると段が動き、札の段と倍率がそろう
 //   ③ 降参すると、与ダメージがデバッグのイベントid(raid_xmas_debug)で1回だけ届き、ほかの表へ書かない
 //   ④ 実行時エラー・横のはみ出しが無い
@@ -110,7 +110,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.locator('[data-raid-xmas-chain]').waitFor({ timeout: 30000 });
     await page.waitForTimeout(1500);
     const chip0 = (await page.locator('[data-raid-xmas-chain]').first().innerText()).replace(/\s+/g, ' ');
-    check('黒いサンタの段階3で、連携の札が 0/15段・与ダメ ×1.60 で出る', /0\/15段/.test(chip0) && /×1\.60/.test(chip0), chip0);
+    check('黒いサンタの段階3で、連携の札が 0/15段・与ダメ ×1.30 で出る', /0\/15段/.test(chip0) && /×1\.30/.test(chip0), chip0);
     const bossName = await page.evaluate(() => document.body.innerText.includes('黒いサンタ・罰'));
     check('敵は黒いサンタ・罰', bossName);
     const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -130,7 +130,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     console.log(`INFO: オートで上がった段の最大 ${stage} / 札 ${chipText}`);
     if (stage > 0) {
       const m = chipText.match(/(\d+)\/15段.*×(\d+\.\d+)/);
-      check('段と倍率がそろう(1.6 × (1 + 0.1 × 段))', !!m && Math.abs(Number(m[2]) - 1.6 * (1 + 0.1 * Number(m[1]))) < 0.006, chipText);
+      check('段と倍率がそろう(1.3 × (1 + 0.05 × 段))', !!m && Math.abs(Number(m[2]) - 1.3 * (1 + 0.05 * Number(m[1]))) < 0.006, chipText);
     }
     // 降参して、与ダメージがデバッグのイベントidで1回だけ届くこと
     await page.locator('[data-battle-auto-button]').first().click().catch(() => {});

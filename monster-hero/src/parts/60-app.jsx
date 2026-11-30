@@ -18401,7 +18401,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     run.chainMax=Math.max(run.chainMax||0,step.stage);
     setRaidXmasChain({ stage:step.stage, last:step.last, pulse:dir?(Number(prev.pulse)||0)+1:(Number(prev.pulse)||0), change:dir?{ dir, from:was, to:step.stage, broke:step.broke, down:step.halvedByDown }:(prev.change||null) });
     if(dir==='up'){
-      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(1)}`, 'up');
+      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(2)}`, 'up');
       addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
     } else if(dir==='down'){
       pushBattleLog(`連携が途切れた…(${step.broke?'同じ技を続けた':'味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');
@@ -25854,7 +25854,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           setEventReplay(null);
         };
         return(
-        <div data-event-story={eventReplay.id} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
+        <div data-event-story={eventReplay.id} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
