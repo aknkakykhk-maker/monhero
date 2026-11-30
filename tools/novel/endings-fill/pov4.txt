@@ -1,0 +1,4 @@
+# 視点の編の書き足し 4回目
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J3-19 || J3-20 || 帯 ||  || (帯)開かずの部屋の扉は、その春、初めて、鍵をかけずに閉められた
+docs/progress/event-xmas-2026/arcs/PD-dora.md || PD2-19 || PD2-20 || 帯 ||  || (帯)早くなった足音を、ドラは、数えなかった。数えたら、呼びたくなってしまうから
+docs/progress/event-xmas-2026/arcs/PE-erubin.md || PE2-19 || PE2-20 || 帯 ||  || (帯)差し出したカメラは、戻ってきた。差し出した気持ちのほうは、まだ、板の向こうにある

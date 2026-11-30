@@ -1,0 +1,14 @@
+# 名指しの締めの1行(作法6)
+docs/progress/event-xmas-2026/SCRIPT.md || M1-7 || M1-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || M2-8 || M2-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || M3-9 || M3-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || M4-10 || M4-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || M5-10 || M5-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || M6-9 || M6-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || M7-9 || M7-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || M8-8 || M8-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || M9-7 || M9-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || K1-9 || K1-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DE-erubin.md || DE2-10 || DE2-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DK2-5 || DK2-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DM-myua.md || DM2-8 || DM2-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい

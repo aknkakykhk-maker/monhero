@@ -58,7 +58,13 @@ Object.assign(SOUND_MARKS, {
   地の底: 'F.rumble-low', きらめき: 'F.love-shimmer', 余韻: 'F.love-afterglow', 回想: 'F.memory-in',
   // r1129 録音(CC0・tools/art-sources/se-library/opengameart/README.md)。帯の音の表からも、1打ごとに替えて鳴らす
   扉を叩く録音: 'F.knock-wood-1', 扉を叩く録音2: 'F.knock-wood-2', 扉を叩く録音3: 'F.knock-wood-3', 重い扉を叩く録音: 'F.knock-heavy-1', 重い扉を叩く録音2: 'F.knock-heavy-2',
-  閉まる扉の録音: 'F.door-close', 閉まる扉の録音2: 'F.door-close-2', きしむ扉の録音: 'F.door-creak', 割れるガラスの録音: 'F.glass-break',
+  振り子の録音: 'F.clock-tick', 振り子の録音2: 'F.clock-tock', 閉まる扉の録音: 'F.door-close', 閉まる扉の録音2: 'F.door-close-2', きしむ扉の録音: 'F.door-creak', 割れるガラスの録音: 'F.glass-break',
+  // 襲われる・死に近づく場面の音(2026-11-29)。鼓動は今ある心臓の音。Q. = 予約の名前: 合成の部品(MH_SE_SYNTH)にその名前ができたら鳴り、まだ無ければ黙って進む
+  //   音の中身は効果音の担当が作る(docs/progress/event-xmas-2026/assault-fx/README.md の表)
+  鼓動: 'L.heartbeat', 襲撃: 'Q.assault', もみ合い: 'Q.struggle', 耳鳴り: 'Q.ringing', 遠のく: 'Q.fadeAway', 意識が遠のく: 'Q.fadeAway', 最後の息: 'Q.lastBreath',
+  //   r1130: 音の中身ができた(素材庫 se-synth.js)。〔音:鼓動〕〔音:倒れる〕は画面が行の様子で替える(遠のく行は弱まる心臓・雪や階段の文は倒れ方)。
+  //   はっきり選びたいときは下の名前で
+  オルゴール: 'L.musicBox', 荒く叩く: 'L.knockPound', 鼓動が速まる: 'Q.heartbeatRace', 鼓動が弱まる: 'Q.heartbeatFade', 床に倒れる: 'Q.fallFloor', 雪に倒れる: 'Q.fallSnow', 階段を落ちる: 'Q.fallStairs',
   // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
   カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
 });
@@ -75,6 +81,19 @@ const PAPER_MARKS = { 招待状: 'invite', 黒い招待状: 'invite-black', 手�
 //   効果音のある行に〔無音〕〔間〕を付けると「BGM を切る→一拍→効果音」になる / ゆっくり = 一字ずつ遅く / 一気に = 全部いちどに出す。
 //   多いと効かないので、1章(場面の chapter)で札を付けるのは3か所まで(道具が「注意」に出す)
 const PAUSE_MAX_MS = 1500;
+// 〔演出:衝撃〕〔演出:視界狭まる〕〔演出:鼓動〕〔演出:遠のく〕〔演出:最後の思い〕… 襲われる・死に近づく場面の画面演出(2026-11-29 社長「死ぬまでの描写があっさり」)。
+//   台詞にも帯にも書ける(画面に出さない)。一覧と使い方: docs/progress/event-xmas-2026/assault-fx/README.md。画面は 79-screen-xmas-novel.jsx の XMAS_NOVEL_AX
+//   その行だけ: 衝撃(赤) 衝撃:白 犯人の影 手 血しぶき 最後の思い / 場面の終わり(か〔演出:戻る〕)まで続く: 視界狭まる ぼやける 傾く 鼓動 遠のく(重ねるほど強く)
+const AX_MARKS = { 衝撃: 'hit', '衝撃:赤': 'hit', '衝撃:白': 'hitW', 白い衝撃: 'hitW', 視界狭まる: 'tunnel', 視界が狭まる: 'tunnel', ぼやける: 'blur', 傾く: 'tilt', 鼓動: 'pulse',
+  遠のく: 'fade', 意識が遠のく: 'fade', 最後の思い: 'last', 血しぶき: 'splat', 血が飛ぶ: 'splat', 犯人の影: 'culprit', 影: 'culprit', 手: 'hand', 戻る: 'clear', 晴れる: 'clear' };
+const takeAxMarks = (s, where) => {
+  const ax = [];
+  s = String(s || '').replace(/〔演出\s*[:：]\s*([^〕]+)〕/g, (_, v) => {
+    String(v).split(/[・、,]+/).map((x) => x.replace(/\s+/g, '')).filter(Boolean).forEach((x) => { const k = AX_MARKS[x]; if (k) ax.push(k); else note(where, `知らない演出の印「${x}」`); });
+    return '';
+  });
+  return { s, ax: [...new Set(ax)] };
+};
 const takePauseMarks = (s, where) => {
   let hush = false; let wait = 0; let pace = '';
   s = String(s || '').replace(/〔無音〕/g, () => { hush = true; return ''; })
@@ -88,10 +107,11 @@ const takePauseMarks = (s, where) => {
     .replace(/〔(ゆっくり|一気に)〕/g, (_, n) => { pace = n === 'ゆっくり' ? 'slow' : 'fast'; return ''; });
   return { s, hush, wait, pace };
 };
-const putPauseMarks = (row, pm) => { if (pm.hush) row.hush = 1; if (pm.wait) row.wait = pm.wait; if (pm.pace) row.pace = pm.pace; return row; };
+const putPauseMarks = (row, pm) => { if (pm.hush) row.hush = 1; if (pm.wait) row.wait = pm.wait; if (pm.pace) row.pace = pm.pace; if (pm.ax && pm.ax.length) row.ax = pm.ax; return row; };
 const takeTextMarks = (s, where) => {
   let tx = ''; let paper = null;
   const pm = takePauseMarks(s, where); s = pm.s;
+  const am = takeAxMarks(s, where); s = am.s; if (am.ax.length) pm.ax = am.ax;
   s = String(s || '').replace(/〔字\s*[:：]\s*([^〕]+)〕/g, (_, n) => { const k = TX_MARKS[n.trim()]; if (k) tx = k; else note(where, `知らない字の印「${n.trim()}」`); return ''; })
     .replace(/〔紙\s*[:：]\s*([^〕|｜]+)(?:[|｜]([^〕]*))?〕/g, (_, n, x) => { const k = PAPER_MARKS[n.trim()]; if (k) paper = x && x.trim() ? { k, x: x.trim() } : { k }; else note(where, `知らない紙の印「${n.trim()}」`); return ''; })
     .replace(/\s{2,}/g, ' ').trim();
@@ -114,6 +134,8 @@ Object.assign(ENDING_KIND, { J: 'ifroute' });
 Object.assign(ENDING_KIND_ID, { 'END-J3': 'pov', 'END-J4': 'forced' });
 // ワトソンくんが犯人の道「記録係の聖夜」(r1126-115 追記33): END-Z1・Z2(どちらも全滅)。台本は arcs/Z-watson.md
 Object.assign(ENDING_KIND, { Z: 'ifroute' });
+// 最期の頁(r1130): 本編で見つかるだけだった死を、本人の目で読む視点の編 END-V1〜V3。台本は arcs/V-saigo.md
+Object.assign(ENDING_KIND, { V: 'pov' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
@@ -127,7 +149,7 @@ const parseCond = (src) => {
   const any = s.split(/\s*(?:または|\|\||\|| or )\s*/).map((part) => ({
     all: part.split(/\s*(?:かつ|&&|&|、|,| and )\s*/).map((a) => {
       // end_G … そのエンディングを見たことがある(エンドヒストリー)なら 1(r1126-062 おまけの選択肢)
-      const m = a.match(/^(f_\w+|score|clues|end_[A-Z]+\d*|bm_[a-z]+|rd_[A-Za-z0-9_]+)\s*(>=|<=|!=|=|>|<)\s*(-?\d+)$/);
+      const m = a.match(/^(f_\w+|score|clues|end_[A-Z]+\d*|bm_[a-z]+|rd_[A-Za-z0-9_]+|acc_[a-z]+|cl_[^\s=<>!]+)\s*(>=|<=|!=|=|>|<)\s*(-?\d+)$/);
       if (!m) { if (a) note('条件', `読めない「${a}」(f_xxx=1 / score>=7 の形)`); return null; }
       return { k: m[1], op: m[2], v: Number(m[3]) };
     }).filter(Boolean),
@@ -402,11 +424,14 @@ const parseRow = (cells, where) => {
     let s = tm.s; const fx = [];
     // 〔遺体:黒羽〕… 亡くなっているのが見つかる行。その人の立ち絵を黒い影にして倒し、血だまりを広げる(r1126-065)。
     //   〔遺体:主役〕〔遺体:相手〕は A1 で選んだ方 / 選ばなかった方(画面が f_A1 で決める)。行の頭か末尾に書く
-    let body = '';
+    //   〔遺体:あつ・きゅうこ〕のように「・」「、」で並べると、同じ画面に全員の影を並べる(1人目が手前。2026-11-29 社長「二人で死んでるときはふたりの絵も入れたほうがいい」)
+    let body = ''; const bodyWith = [];
     s = s.replace(/〔遺体\s*[:：]\s*([^〕]+)〕/g, (_, n) => {
-      const k = n.trim();
-      const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : (PAST_BODIES[k] || speakerOf(k).w);
-      if (w) body = w; else note(where, `遺体の印の人が分からない「${k}」`);
+      String(n).split(/[・、,]+/).map((x) => x.trim()).filter(Boolean).forEach((k) => {
+        const w = k === '主役' ? 'lead' : k === '相手' ? 'partner' : (PAST_BODIES[k] || speakerOf(k).w);
+        if (!w) { note(where, `遺体の印の人が分からない「${k}」`); return; }
+        if (!body) body = w; else if (w !== body && !bodyWith.includes(w)) bodyWith.push(w);
+      });
       return '';
     }).trim();
     // 〔死:黒羽｜裏口の外の雪原｜雪の上で、うつ伏せのまま〕… 「遺された影」(死の図鑑・r1126-115 追記34)に綴じる行。
@@ -448,18 +473,20 @@ const parseRow = (cells, where) => {
     if (/幕が(上|あ)がる/.test(s)) fx.push('curtainUp');
     // 終わりの(…)は書いた人への覚え(画面に出さない)。「出す」「画面」「声の主」「確認」「幕が」を含むものだけ外す
     s = s.replace(/[(（][^)）]*(出す|画面|声の主|確認|ここ|幕が|やり直す)[^)）]*[)）]\s*$/, '').trim();
-    if (!s && !fx.length) return null; // 書いた人への覚えだけの帯は出さない
+    if (!s && !fx.some((f) => f !== 'band')) return null; // 書いた人への覚えだけの帯は出さない(「(帯)」の印だけ残った空の帯も出さない)
     row.t = 'band'; row.x = s;
     const uniq = [...new Set(fx.filter((f) => f !== 'band'))];
     if (uniq.length) row.fx = uniq;
     if (body) row.body = body;
+    if (body && bodyWith.length) row.bodyWith = bodyWith;
     if (body && noBlood) row.noBlood = true;
     if (death) row.death = death;
     if (frame) row.f = frame;
     if (tm.tx) row.tx = tm.tx;
     if (tm.paper) row.paper = tm.paper;
     putPauseMarks(row, tm.pm);
-    if (snd) { row.se = snd; const c = Math.max(1, Math.min(3, sndN || 1)); if (c > 1) row.seN = c; }
+    // 鐘・時を打つは 13 打まで書ける(〔音:鐘×12〕・r1130)。ほかは 3 まで
+    if (snd) { row.se = snd; const c = Math.max(1, Math.min(/^(bell|F\.clock-strike)$/.test(snd) ? 13 : 3, sndN || 1)); if (c > 1) row.seN = c; }
     else if (fx.includes('se')) row.se = /パチパチ|拍手/.test(s) ? 'clap' : /悲鳴|ドン|バタン|ガタン|ブツン|ザザッ/.test(s) ? 'impact' : /オルゴール|♪/.test(s) ? 'music' : 'tap';
     return row;
   }
@@ -772,8 +799,12 @@ const main = () => {
   lint(data);
   { // 間と無音の札は1章3か所まで(多いと効かない・r1126-115 追記26 C1)
     const per = {};
-    data.scenes.forEach((sc) => sc.rows.forEach((r) => { if (r.hush || r.wait || r.pace) (per[sc.chapter] = per[sc.chapter] || []).push(r.k); }));
-    Object.entries(per).forEach(([ch, ks]) => { if (ks.length > 3) note(ch, `間と無音の札が${ks.length}か所(1章3か所まで): ${ks.join(' ')}`); });
+    //   結末の場面が全部入る END と、強制バッドへ入る別れ道の場面(番号の末尾が -X・-X18 など)は、場面(1つの結末の話)ごとに数える
+//   (r1130 死の場面の最期の視点。どれも本編の章とは別に読む1本の短い話なので)
+    data.scenes.forEach((sc) => sc.rows.forEach((r) => { const key = sc.chapter === 'END' || /-X\d*$/.test(sc.id) ? `${sc.chapter}:${sc.id}` : sc.chapter; if (r.hush || r.wait || r.pace) (per[key] = per[key] || []).push(r.k); }));
+    // あつ派/ソラシド派の行(番号の末尾 a / s)はどちらか片方しか出ないので、対で1か所と数える
+    const one = (ks) => new Set(ks.map((k) => k.replace(/(\d)[as]$/, '$1'))).size;
+    Object.entries(per).forEach(([ch, ks]) => { if (one(ks) > 3) note(ch, `間と無音の札が${one(ks)}か所(1章3か所まで): ${ks.join(' ')}`); });
   }
   { // 結末の名前・種類の札が空だと「綴じた結末」の題が「」になる(r1126-115 追記32 のあと・社長「このエンドよくわかんなかった」)
     // 見出しを「**END-◯◯ 種類「名前」**」か、エンディングの章の「### END-◯◯ 種類「名前」」で書く

@@ -115,13 +115,13 @@ const makeRun = async (kind) => {
     ['KI', 'ki', ['cont']], ['CAL', 'mid', ['cal']], ['CALC', 'mid', ['calcup']], ['CL', 'yosu', ['cont', 'clinic']], // 章の終わり(数字は真ん中)・通院の結果(何が治ったかを名前で)
     // 続きの止め絵(SHOT_SEQ で名指ししたときだけ。見せ場と流れの点検 r1119-033): イベント1つ・トレーニングの1ターン
     ['SQE', 'mid', ['cont', 'event', 'pick', 'next', 'next']], ['SQT', 'mid', ['cont', 'train', 'go', 'next', 'praise', 'next', 'next']], ['SQV', 'mid', ['tev', 'next', 'next']],
-    ['TV1', 'mid', ['tev']], ['TV2', 'mid', ['tevLot']], ['TV1S', 'mid', ['tev', 'wait:200', 'wait:400', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next']], ['TV1K', 'mid', ['tev', 'wait:1200', 'tev:skip']], ['TV2S', 'mid', ['tevLot', 'wait:600', 'tev:next', 'tev:next', 'tev:next']], ['E2', 'mid', ['cont', 'event', 'pick']], ['E5', 'mid', ['cont', 'eventDaily', 'pick']], ['BF1', 'buff', ['cont']], ['BF2', 'buff', ['cont', 'buffchip:neboke']], ['BF3', 'buff', ['cont', 'train']], // ひとときの状態の札と、押したときの説明の窓(r1119-029) // E2・E5: 選んだあとの結果の段(札が出る。E5 はふだんの出来事)
+    ['UK3', 'mid', ['tev3', 'wait:1200', 'tev:skip', 'wait:3000']], ['UK3N', 'mid', ['tev3n', 'wait:1200', 'tev:skip', 'wait:3000']], ['TV3', 'mid', ['tev3p', 'wait:1200', 'tev:skip', 'wait:3000']], ['TV3P4b', 'mid', ['tev3p', 'wait:200', 'wait:400', 'tev:next', 'tev:next', 'tev:next', 'tev:next']], ['TV1', 'mid', ['tev']], ['TV2', 'mid', ['tevLot']], ['TV1S', 'mid', ['tev', 'wait:200', 'wait:400', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next', 'tev:next']], ['TV1K', 'mid', ['tev', 'wait:1200', 'tev:skip']], ['TV2S', 'mid', ['tevLot', 'wait:600', 'tev:next', 'tev:next', 'tev:next']], ['E2', 'mid', ['cont', 'event', 'pick']], ['E5', 'mid', ['cont', 'eventDaily', 'pick']], ['BF1', 'buff', ['cont']], ['BF2', 'buff', ['cont', 'buffchip:neboke']], ['BF3', 'buff', ['cont', 'train']], // ひとときの状態の札と、押したときの説明の窓(r1119-029) // E2・E5: 選んだあとの結果の段(札が出る。E5 はふだんの出来事)
   ];
   // SHOT_ONLY=H0,H1 のように名前を並べると、その場面だけ撮る
   const only = (process.env.SHOT_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
   // 名指ししたときだけ撮る場面(全サイズで回すと success-layout-check が 600秒を超えるため。2026-11-14)
   //   M3A = 持ち物に育成中の物を全部並べた所 / S4L = 持ちこみで升目を押した所。名前の折れは S4・M3 で全サイズ見張っている
-  const OPT_IN = ['M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV'];
+  const OPT_IN = ['M3A', 'S4L', 'S4E', 'BF2', 'SQE', 'SQT', 'SQV', 'UK3', 'UK3N', 'TV3', 'TV3P4b']; // UK3・UK3N … 「受け継ぐもの」β3 の試しの第3話(r1119-005)・TV3・TV3P4b … 今の第3話「技を覚えた!」(まとめの札・弾ける拍で親密度の行に重ならないか)
   const SHOTS = only.length ? SHOTS_ALL.filter(([n]) => only.includes(n)) : SHOTS_ALL.filter(([n]) => !OPT_IN.includes(n));
   try {
     const page0 = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -347,6 +347,35 @@ const makeRun = async (kind) => {
                 const o = SUC.events.open(s1, 'start'); hit = !!(o.out && o.out.ev); if (hit) { raw.s = o.state; raw.phase = 'event'; raw.out = { ev: o.out.ev, slot: 'start' }; }
               }
               if (!hit) return false;
+              localStorage.setItem(MSX_KEYS.run, JSON.stringify(raw));
+              window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
+              window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4 }));
+              await new Promise((r) => setTimeout(r, 600));
+              return click(/続きから/);
+            }
+            if (st === 'tev3p') {
+              // 今の第3話(β3 の印なし): 育てる子の種の技を1つ覚えた「技を覚えた!」の行(親密度の行と重ならないか)
+              const SUC = msxSuc.SUC; const raw = JSON.parse(localStorage.getItem(MSX_KEYS.run)); const s0 = raw.s; const m = s0.team[0]; const k = m && m.top ? m.top[0] : 'life';
+              const t = SUC.techsOf(s0.species).find((x) => !s0.techs.includes(x.id)); const before = s0.bond[0] || 0;
+              raw.s = { ...s0, last: { kind: 'train', res: 'ok' }, reacted: false, acted: true, stats: { ...s0.stats, [k]: s0.stats[k] + 12 }, bond: s0.bond.map((b, i) => (i === 0 ? 100 : b)), story: s0.story.map((x, i) => (i === 0 ? 3 : x)), techs: s0.techs.concat([t.id]), mastery: { ...s0.mastery, [t.id]: 0 } };
+              raw.phase = 'tevent';
+              raw.out = { kind: 'train', result: 'ok', taught: t.id, event: { who: 0, story: 3, d: { stat: k, up: 12, bondFrom: before, bondTo: 100, bond: 100 - before, hp: 0, stress: 0 } } };
+              localStorage.setItem(MSX_KEYS.run, JSON.stringify(raw));
+              window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
+              window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4 }));
+              await new Promise((r) => setTimeout(r, 600));
+              return click(/続きから/);
+            }
+            if (st === 'tev3' || st === 'tev3n') {
+              // 「受け継ぐもの」β3 の試し(r1119-005)の第3話の結果: tev3 = 教える子の技そのもの(育てる子の種の表に無い技)を受け継いだ / tev3n = もう覚えていて熟練+10
+              const SUC = msxSuc.SUC; const raw = JSON.parse(localStorage.getItem(MSX_KEYS.run)); const s0 = raw.s; const m = s0.team[0]; const k = m && m.top ? m.top[0] : 'life';
+              const mine = SUC.techsOf(s0.species).map((t) => t.id); const ft = SUC.techsOf(m.species).filter((t) => !mine.includes(t.id)).sort((x, y) => SUC.techRank(y) - SUC.techRank(x))[0] || SUC.techsOf(m.species)[0];
+              const before = s0.bond[0] || 0; const taught = st === 'tev3' && ft && !mine.includes(ft.id);
+              raw.s = { ...s0, uk3: 1, last: { kind: 'train', res: 'ok' }, reacted: false, acted: true, stats: { ...s0.stats, [k]: s0.stats[k] + 12 }, bond: s0.bond.map((b, i) => (i === 0 ? 100 : b)), aidBond: Math.max(80, s0.aidBond || 0), story: s0.story.map((x, i) => (i === 0 ? 3 : x)),
+                ...(taught ? { techs: s0.techs.concat([ft.id]), mastery: { ...s0.mastery, [ft.id]: 0 }, techFrom: { [ft.id]: m.species } } : { techs: s0.techs.concat(ft && !s0.techs.includes(ft.id) && mine.includes(ft.id) ? [] : []) }) };
+              raw.phase = 'tevent';
+              raw.out = { kind: 'train', result: 'ok', ...(taught ? { taught: ft.id } : {}), teach: { from: m.species, id: taught ? ft.id : null, want: ft ? ft.id : null, why: taught ? null : 'known' },
+                event: { who: 0, story: 3, d: { stat: k, up: 12, bondFrom: before, bondTo: 100, bond: 100 - before, hp: 0, stress: 0 } } };
               localStorage.setItem(MSX_KEYS.run, JSON.stringify(raw));
               window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
               window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4 }));

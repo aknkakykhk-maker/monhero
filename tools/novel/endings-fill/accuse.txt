@@ -1,0 +1,71 @@
+# 名指し(13個)の書き足し。何が起きたか → そのあと → 残された人 → 最後の一文(元からある行)
+docs/progress/event-xmas-2026/SCRIPT.md || M1-6 || M1-10 || 帯 ||  || (帯)名指しされたももすけは、「ももじゃない」と、一度だけ叫んだ。誰も、その手を取らなかった。夜のうちに、玄関の扉が、そっと開いて閉じる音がした
+docs/progress/event-xmas-2026/SCRIPT.md || M1-6 || M1-11 || 帯 ||  || (帯)髪飾りは、ドラが拾った。雪を払っても払っても、指の熱で溶けた雪が、また冷たく固まった
+docs/progress/event-xmas-2026/SCRIPT.md || M1-6 || M1-12 || ドラ || troubled || 「……もも、怖がりなのに。……夜の雪、いちばん嫌いだったのに」
+docs/progress/event-xmas-2026/SCRIPT.md || M1-6 || M1-13a || ソラシド || troubled || 「……あつさんの推理は、筋が通っていました。……だから、誰も、止めなかったんです」
+docs/progress/event-xmas-2026/SCRIPT.md || M1-6 || M1-13s || あつ || troubled || 「……ばこっちゃんの推理、俺も、そうかもって思った。……だから、止めなかった」
+docs/progress/event-xmas-2026/SCRIPT.md || M1-6 || M1-14 || 帯 ||  || (帯)その夜も、柱時計は鐘を打った。ももすけがいなくなっても、夜は少しも静かにならなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M1-6 || M1-15 || 帯 ||  || (帯)山道があいたのは、3日後だった。ふもとの人たちが、雪の下を何日も探した。……ももすけは、見つからなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M2-7 || M2-10 || 帯 ||  || (帯)名指しされた夜、もちまるは「火の番だけは、やめないっちー」と言った。誰も、その言葉を信じなかった。それでも、もちまるは、夜通し薪を運び続けた
+docs/progress/event-xmas-2026/SCRIPT.md || M2-7 || M2-11 || 帯 ||  || (帯)暖炉の火が消えたのは、明け方の少し前だった。最後の一抱えの薪は、暖炉までたどり着かなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M2-7 || M2-12 || ももすけ || crying || 「もちちゃん……。疑ったのに……。ももたちが寒くないように、ずっと……」
+docs/progress/event-xmas-2026/SCRIPT.md || M2-7 || M2-13a || ソラシド || troubled || 「……もちまるさんは、最後まで、自分の仕事をしていました。疑われていても」
+docs/progress/event-xmas-2026/SCRIPT.md || M2-7 || M2-13s || あつ || troubled || 「……もちまる、疑われてるのに、火の番やめなかったんだ。……俺たち、何してたんだよ」
+docs/progress/event-xmas-2026/SCRIPT.md || M2-7 || M2-14 || 帯 ||  || (帯)その日から、火の番は、みんなで交代することになった。けれど、薪のくべ方を、もちまるのように知っている者はいなかった。火は、何度も消えかけた
+docs/progress/event-xmas-2026/SCRIPT.md || M2-7 || M2-15 || 帯 ||  || (帯)薪小屋のずれた床板の下を、確かめようと言う者はいなかった。そこから吹いてくる冷たい風から、みんな、目をそらした
+docs/progress/event-xmas-2026/SCRIPT.md || M3-8 || M3-10 || 帯 ||  || (帯)亡くなった人の名前を挙げた夜。「犯人は、もういない」と、誰かが言った。その言葉に、みんなが少しだけ、ほっとしてしまった。見張りは、その夜から、なくなった
+docs/progress/event-xmas-2026/SCRIPT.md || M3-8 || M3-11 || ドラ || troubled || 「……おばけじゃ、ない。……おでは、ずっと、そう言いたかった」
+docs/progress/event-xmas-2026/SCRIPT.md || M3-8 || M3-12 || ももすけ || crying || 「るびちん、足、けがしてたのに……。逃げられなかったんだよ……」
+docs/progress/event-xmas-2026/SCRIPT.md || M3-8 || M3-13a || ソラシド || troubled || 「……亡くなった人を名指しすれば、誰も責めずにすむ。……あつさんは、それを選んでしまった。自分も、止めませんでした」
+docs/progress/event-xmas-2026/SCRIPT.md || M3-8 || M3-13s || あつ || troubled || 「……死んだ人のせいにすれば、誰も疑わなくていい。……そんなの、推理じゃなかった」
+docs/progress/event-xmas-2026/SCRIPT.md || M3-8 || M3-14 || 帯 ||  || (帯)赤い字の紙は、もちまるが暖炉に入れた。燃えていく紙の上で、『また　ひとり』の字だけが、最後まで黒く残った
+docs/progress/event-xmas-2026/SCRIPT.md || M3-8 || M3-15 || 帯 ||  || (帯)次の鐘が鳴るまで、あと何時間あるのか。柱時計を見上げる者は、もう、誰もいなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M4-7 || M4-20 || 帯 ||  || (帯)扉の前で待っていた顔を、名探偵は、1人ずつ数えた。一晩目に窓の開いた部屋の、えるびん。二晩目に、はしごの下で見つかった、ももすけ。三晩目に、柱時計の前で倒れていた、もちまる。3人の顔は、どこにも無かった
+docs/progress/event-xmas-2026/SCRIPT.md || M4-9 || M4-21a || ソラシド || troubled || 「……あつさんは、自分を閉じこめれば、誰も疑わずにすむと思ったんです。……その間に、扉の外で、3人が」
+docs/progress/event-xmas-2026/SCRIPT.md || M4-9 || M4-21s || あつ || troubled || 「……ばこっちゃん、自分で鍵かけたんだ。誰も疑わなくていいように、って。……その間に、外で、3人も」
+docs/progress/event-xmas-2026/SCRIPT.md || M4-9 || M4-22 || 帯 ||  || (帯)扉の内側には、3晩ぶんの鐘の数が、爪で刻まれていた。一晩に12本。最後の夜の分だけ、途中で止まっていた
+docs/progress/event-xmas-2026/SCRIPT.md || M4-9 || M4-23 || 帯 ||  || (帯)推理は、扉の中で、ひとつも進まなかった。扉の外の誰も、名探偵の言葉を待たなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M5-9s || M5-11 || 帯 ||  || (帯)名指しの言葉は、ホールに残った全員の耳に届いていた。だから、名指しされた相手は、1人で証明しに行ったのだ。自分が犯人ではないことを、通り道の奥で
+docs/progress/event-xmas-2026/SCRIPT.md || M5-9s || M5-12 || 帯 ||  || (帯)鏡の扉は、外から閉められていた。内側から開ける手がかりは、どこにも無い。閉めた手が誰だったのか、名指しした名探偵にも、分からなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M5-9s || M5-13 || 帯 ||  || (帯)その日から、名探偵は、推理の言葉を口にしなくなった。誰かの名前を言いかけるたびに、喉の奥で、言葉が凍った
+docs/progress/event-xmas-2026/SCRIPT.md || M6-8 || M6-10 || 帯 ||  || (帯)名指しされたみゅあは、黙って自分から部屋に入った。扉に外から鍵をかけたのは、名探偵だった。その夜、廊下の見張りは、1人減った
+docs/progress/event-xmas-2026/SCRIPT.md || M6-8 || M6-11 || 帯 ||  || (帯)はしごの下のももすけの手には、懐中電灯が握られていた。夜中に、何かを見に行ったのだろう。みゅあのいない廊下を、1人で
+docs/progress/event-xmas-2026/SCRIPT.md || M6-8 || M6-12a || あつ || troubled || 「……みゅあ、ごめん。……鍵かけたの、俺だ」
+docs/progress/event-xmas-2026/SCRIPT.md || M6-8 || M6-12s || ソラシド || troubled || 「……鍵をかけたのは、自分です。みゅあさんの夜を、閉じこめてしまいました」
+docs/progress/event-xmas-2026/SCRIPT.md || M6-8 || M6-13 || 帯 ||  || (帯)黒いマフラーは、みゅあの手で、1本ずつ、みんなの首に巻かれた。誰も、断らなかった。残った「もも」の1本を、みゅあは、ももすけの胸の上に、そっと置いた
+docs/progress/event-xmas-2026/SCRIPT.md || M6-8 || M6-14 || 帯 ||  || (帯)疑いの印だった黒い毛糸は、みんなを温めるための物だった。それが分かったのは、温めたかった1人が、もう冷たくなってからだった
+docs/progress/event-xmas-2026/SCRIPT.md || M7-8 || M7-10 || 帯 ||  || (帯)名指しされたききは、見張りのノートを名探偵に預けてから、部屋に入った。けれど、その夜、ノートを書く者はいなかった。ききの代わりに数えられる者は、いなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M7-8 || M7-11a || あつ || troubled || 「……きき、ノート、俺が書くって言ったのに。……1行も書けなかった」
+docs/progress/event-xmas-2026/SCRIPT.md || M7-8 || M7-11s || ソラシド || troubled || 「……ノートは、自分が預かっていました。……なのに、1行も書けませんでした」
+docs/progress/event-xmas-2026/SCRIPT.md || M7-8 || M7-12 || ドラ || troubled || 「靴下さん……。おでたちの代わりに、ずっと数えてくれてたんだな」
+docs/progress/event-xmas-2026/SCRIPT.md || M7-8 || M7-13 || 帯 ||  || (帯)ききは、その日から、毎晩、ノートに時刻を書きこんだ。誰も起きていない時刻も、何も起きなかった時刻も。二度と、白い頁を残さないように
+docs/progress/event-xmas-2026/SCRIPT.md || M7-8 || M7-14 || 帯 ||  || (帯)けれど、えるびんの窓が開いた時刻だけは、どの頁にも、書きこまれることはなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M8-7 || M8-10 || 帯 ||  || (帯)名指しされたえるびんは、「俺じゃないよ」と、少し笑って言った。それから足を引きずって、自分の部屋に入った。外から鍵をかける音を、黙って聞いていた
+docs/progress/event-xmas-2026/SCRIPT.md || M8-7 || M8-11 || 帯 ||  || (帯)夜中、扉を叩く音がした。廊下の端の部屋まで、かすかに届いていた。閉じこめられた人が叩いているのだと思って、誰も、起きていかなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M8-7 || M8-12 || 帯 ||  || (帯)えるびんのカメラは、ベッドの上に置かれていた。最後の1枚は、窓の外の吹雪だった。白い闇の中に、何かがぼんやり写っている。拡大しようと言う者は、いなかった
+docs/progress/event-xmas-2026/SCRIPT.md || M8-7 || M8-13 || ドラ || crying || 「ビンビン……。扉、開けてやれなかった……。おで、音、聞こえてたのに……」
+docs/progress/event-xmas-2026/SCRIPT.md || M9-6 || M9-10 || 帯 ||  || (帯)名指しされたイチーカは、「では、わたしは、あの部屋で休ませていただきます」とだけ言った。宿の鍵の束は、その夜、もちまるの手に預けられた
+docs/progress/event-xmas-2026/SCRIPT.md || M9-6 || M9-11 || 帯 ||  || (帯)夜通し、もちまるは、鍵の束を握って、柱時計の前に座っていた。誰の部屋の扉も、開けさせないように。自分のランタンの火が消えた時刻も、知らないまま
+docs/progress/event-xmas-2026/SCRIPT.md || M9-6 || M9-12 || ももすけ || crying || 「もちちゃん……。鍵、ちゃんと全部、守ってたんだね……」
+docs/progress/event-xmas-2026/SCRIPT.md || M9-6 || M9-13a || ソラシド || troubled || 「……鍵は、1本も欠けていません。……鍵の要らない扉が、この宿には、あったんです」
+docs/progress/event-xmas-2026/SCRIPT.md || M9-6 || M9-13s || あつ || troubled || 「……鍵、全部そろってる。……鍵なんか、最初から、要らなかったんだ」
+docs/progress/event-xmas-2026/SCRIPT.md || M9-6 || M9-14 || 帯 ||  || (帯)宿の主は、開かずの部屋から出てこなくなった。世話役のいない台所で、鍋は、二度と温められなかった
+docs/progress/event-xmas-2026/SCRIPT.md || K1-8 || K1-10 || 帯 ||  || (帯)あの夜、みんなは宿じゅうを探して、きゅうこの名前を呼んだ。扉という扉を開け、暗がりという暗がりを照らした。返事は、どこからも返ってこなかった
+docs/progress/event-xmas-2026/SCRIPT.md || K1-8 || K1-11 || 帯 ||  || (帯)探しているあいだに、ふたつの部屋が、空になった
+docs/progress/event-xmas-2026/SCRIPT.md || K1-8 || K1-12 || ドラ || crying || 「……きゅうこ。……ちがうなら、ちがうって、顔を見て言ってくれよ……」
+docs/progress/event-xmas-2026/SCRIPT.md || K1-8 || K1-13a || ソラシド || troubled || 「……『ちがうよ』。何が違ったのか。名前か、わけか。……あつさんの推理の、どこかです」
+docs/progress/event-xmas-2026/SCRIPT.md || K1-8 || K1-13s || あつ || troubled || 「……『ちがうよ』って、何が。名前？ わけ？ ……ばこっちゃんの推理の、どこが」
+docs/progress/event-xmas-2026/SCRIPT.md || K1-8 || K1-14 || 帯 ||  || (帯)紙は、みゅあが、オルゴールの下に戻した。いつか、書いた人が帰ってきて、続きを書けるように
+docs/progress/event-xmas-2026/arcs/DE-erubin.md || DE2-9 || DE2-20 || 帯 ||  || (帯)朝まで、みんなで宿じゅうを探した。開かずの部屋。屋根裏の戸。暖炉わきの板の隙間にも、ランタンを差し入れた。テーブルの上には、古い真鍮の鍵と、宿の鍵の束だけが残っていた
+docs/progress/event-xmas-2026/arcs/DE-erubin.md || DE2-9 || DE2-21 || もちまる || — || 「……オーナーは、ずっと、あの部屋を守ってきたっちー。誰かを疑うのも、疑われるのも、いちばん嫌いな人だったっちー」
+docs/progress/event-xmas-2026/arcs/DE-erubin.md || DE2-9 || DE2-22 || ドラ || troubled || 「(リボンを握ったまま、暖炉わきの板の隙間を、じっと見ている)」
+docs/progress/event-xmas-2026/arcs/DE-erubin.md || DE2-9 || DE2-23 || えるびん || troubled || 「……ピントは、合ってたんだ。……でも、撮る物を、まちがえた」
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DK2-4 || DK2-20 || 帯 ||  || (帯)ドラの部屋の鍵を開けると、ドラは、扉のすぐ内側に座っていた。「……箱、減ったのか」と、ドラは、それだけ聞いた
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DK2-4 || DK2-21a || ソラシド || troubled || 「……ききさんの数は、まちがっていませんでした。まちがえたのは、自分の推理です」
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DK2-4 || DK2-21s || あつ || troubled || 「……きき、数、合ってたんだよ。まちがえたのは、俺の推理だ」
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DK2-4 || DK2-22 || みゅあ || crying || 「ひめちん、自分のせいにしないで……。ひめちんのノート、いちばん正しいのに……」
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DK2-4 || DK2-23 || 帯 ||  || (帯)その日から、ききは、ノートの数を声に出して読まなくなった。それでも夜ごとに、こっそり数えた。合わない数が増えるたびに、鉛筆を握る指が、白くなった
+docs/progress/event-xmas-2026/arcs/DM-myua.md || DM2-5s || DM2-20 || 帯 ||  || (帯)ふもとの人たちは、ドラの話を、ひとつも疑わなかった。大きな体で、何度も頭を下げる黒いサンタ。それで、事件は終わったことになった
+docs/progress/event-xmas-2026/arcs/DM-myua.md || DM2-5s || DM2-21 || ももすけ || crying || 「ドラちゃんが、そんなことするわけないよ……！ ねえ、みんな、なんで黙ってるの……！」
+docs/progress/event-xmas-2026/arcs/DM-myua.md || DM2-5s || DM2-22 || 帯 ||  || (帯)誰も、答えられなかった。ドラが何を守ろうとしたのか、聞き出せた者は、ひとりもいなかった
+docs/progress/event-xmas-2026/arcs/DM-myua.md || DM2-5s || DM2-23 || 帯 ||  || (帯)暖炉の前には、ドラのクッキーの缶が、ふたを開けたまま残っていた。中身は、1枚も減っていなかった

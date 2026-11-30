@@ -22,9 +22,12 @@
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115u  上書きの聖夜(r1126-115 追記32 案 N13)の選択・場面・エンドを撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --trailer9     予告編 第9版に挟む画面を 360×640 の2倍で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115z  ワトソンくんの道(r1126-115 追記33)の組を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --assault     襲われる・死に近づく場面の演出(〔演出:…〕)を、台本を変えずに差し込んで撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --death-look  死の見せ方(登場人物の窓・倒れた帯)を縦と横で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --past-cast    12年前の人5人の絵(過去編・もしもの道・上書きの聖夜)を縦と横で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --shadow      黒いサンタの影が残る場面と消えた場面(r1129)を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --at137       総点検 137 立ち絵の顔の大きさと切れ方(縦と横)
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --end-close   結末の題を最後に出す(結末の頭と締めの札の動き)を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115fx 読む画面の演出(紙・文字の出方・動きの途中)の組を撮る
 'use strict';
 const fs = require('fs');
@@ -156,6 +159,14 @@ const SHOTS_115_15 = [['1-out-kyuko', '0-20', 1, '外側 1件だけのセーブ�
   ['3-yuki-atsu', '3-1-5', 1, '第3章 雪の上の影(あつ)'], ['4-yuki-momo', '3-1-11', 1, '第3章 雪の上の影(ももすけの悲鳴)'], ['5-kako-kyuko', '8-3-7', 1, '第8章 12年前の聖夜(きゅうこ)'],
   ['6-q1-sora', '7-Q1-3a', 1, '第7章 疑われた助手(ソラシド)'], ['7-oikake-atsu', '6-7-4a', 1, '第6章 きゅうこを追うあつ'], ['8-kuroba-ikari', '2-1-3', 1, '第2章 楽譜が無い黒羽']]
   .map(([name, row, side, label]) => ({ name, row, side, label }));
+// 総点検 AT-2611E-137: 顔の大きさをそろえ、あつの指と腕が左端で切れないように当て直した。縦と横で、助手7人・ドラ・イチーカ・謎の客2人を撮る
+const SHOTS_AT137 = [];
+[['01-c8-atsu', '8-1-14a', 1, 'あつ派 第8章「謎は全て解けた!」(寄り)'], ['02-atsu', '8-1-3a', 1, 'あつ ふだん'], ['03-sora', '1-3-8', 1, 'ソラシド'], ['04-kyuko', '1-4-6', 1, 'きゅうこ'],
+  ['05-myua', '1-4-8', 1, 'みゅあ'], ['06-kiki', '1-5-5', 1, 'きき'], ['07-momo', '1-4-1', 1, 'ももすけ'], ['08-erubin', '1-3-13', 1, 'えるびん'], ['09-dra', '1-5-2', 1, 'ドラ'],
+  ['10-ichika', '1-3-10', 1, 'イチーカ'], ['11-kuroba', '2-1-3', 1, '黒羽'], ['12-shirase', '3-5-3', 1, '白瀬']].forEach(([name, row, side, label]) => {
+  SHOTS_AT137.push({ name: `${name}-tate`, row, side, label: `${label}(縦)` });
+  SHOTS_AT137.push({ name: `${name}-yoko`, row, side, land: true, label: `${label}(横)` });
+});
 // 謎の客2人の寄り・ふだん・引き(r1126-115 追記15 の続き)。1枚の全身の絵を助手と同じく切り分ける
 const SHOTS_115_15G = [['g1-kuroba-yori', '2-1-3', 1, '寄り 第2章 楽譜が無い黒羽'], ['g2-kuroba-fudan', '1-5-3', 1, 'ふだん 第1章 夕ごはんの黒羽'], ['g3-kuroba-hiki', '1-3-2', 1, '引き 第1章 黒羽の登場'],
   ['g4-shirase-yori', '3-5-4', 1, '寄り 第3章 窓辺の白瀬「12年前」'], ['g5-shirase-fudan', '3-5-3', 1, 'ふだん 第3章 窓辺の白瀬'], ['g6-shirase-hiki', 'IF1-2-16', 1, '引き もしも 扉の向こうの白瀬']]
@@ -266,8 +277,9 @@ const SHOTS_115PD = [
 // 黒いサンタの影は本当に現れた場面だけ(r1129): 影が残る帯・消えた選択肢と？？？の声
 const SHOTS_SHADOW = [
   { name: 'sh01-a2b', row: 'A2b', side: 1, label: '第2章 A2b 待ちぶせの選択(影なし)' },
-  { name: 'sh02-q-voice', row: '1-6-3', side: 1, label: '第1章 ？？？の声(影なし・名札が赤くにじむ)' },
-  { name: 'sh03-a1b', row: 'A1b', side: 1, label: '第1章 ？？？の声のあとの選択(影なし)' },
+  { name: 'sh02-q-voice', row: '1-6-3', side: 1, label: '第1章 ？？？の声(影が出てにじむ・端が暗い)' },
+  { name: 'sh03-a1b', row: 'A1b', side: 1, label: '第1章 ？？？の声のあとの選択(影は消える)' },
+  { name: 'sh07-b17-laugh', row: 'B-17', side: 1, label: 'END-B ？？？の笑い声(影が揺れる)' },
   { name: 'sh04-4x3', row: '4-X-3', side: 1, label: '第4章 オルゴールの前の影(残す)' },
   { name: 'sh05-10l6', row: '10-L-6', side: 1, label: '柱時計の前の影(残す)' },
   { name: 'sh06-b16', row: 'B-16', side: 1, label: 'END-B 雪原の影(残す)' },
@@ -598,13 +610,34 @@ const SHOTS_DL = [];
 [['p1-wz4', 'WZ-4-19', 1, ['END-G'], { kuroba: 'dead', mochimaru: 'dead' }, '登場人物の窓(記録係の聖夜・4人)'],
  ['p2-c3', '3-1-17', 1, null, {}, '登場人物の窓(第3章・黒羽)'],
  ['p3-intro', '1-6-4', 1, null, {}, '登場人物の窓(第1章・最初の夜の紹介)'],
+ ['m1-wz8a-7b', 'WZ-8A-7b', 1, ['END-G'], {}, '2人の遺体(あつ・きゅうこ)'],
+ ['m2-wz8a-7c', 'WZ-8A-7c', 1, ['END-G'], {}, '2人の遺体(続く行・暗転し直さない)'],
  ['b1-kuroba', '3-1-4', 1, null, {}, '倒れた帯(第3章・黒羽)'],
  ['b2-mochi', '10-3-7', 1, null, {}, '倒れた帯(第10章・もちまる)']].forEach(([name, row, side, endings, panel, label]) => {
-  SHOTS_DL.push({ name: `${name}-tate`, row, side, endings, panel, wait: name[0] === 'b' ? 7000 : 0, label: `${label}(縦)` });
+  SHOTS_DL.push({ name: `${name}-tate`, row, side, endings, panel, wait: name[0] === 'b' || name[0] === 'm' ? 7000 : 0, label: `${label}(縦)` });
   if (name === 'p1-wz4' || name === 'b2-mochi') SHOTS_DL.push({ name: `${name}-move`, row, side, endings, panel, frames: name[0] === 'p' ? [400, 900, 1500, 2100, 2800, 3600, 4800] : [600, 2500, 4200, 4900, 5600, 7000], label: `${label}(動きの途中・縦)` });
-  SHOTS_DL.push({ name: `${name}-yoko`, row, side, endings, panel, wait: name[0] === 'b' ? 7000 : 0, land: true, label: `${label}(横)` });
+  SHOTS_DL.push({ name: `${name}-yoko`, row, side, endings, panel, wait: name[0] === 'b' || name[0] === 'm' ? 7000 : 0, land: true, label: `${label}(横)` });
 });
-const LIST_ALL = process.argv.includes('--shadow') ? SHOTS_SHADOW : process.argv.includes('--death-look') ? SHOTS_DL : process.argv.includes('--past-cast') ? SHOTS_PAST_CAST : process.argv.includes('--n12') ? SHOTS_N12 : process.argv.includes('--trailer9') ? SHOTS_TRAILER9 : process.argv.includes('--r1126-115z') ? SHOTS_115Z : process.argv.includes('--r1126-115u') ? SHOTS_115U : process.argv.includes('--r1126-115xb') ? SHOTS_115XB : process.argv.includes('--r1126-115ns') ? SHOTS_115NS : process.argv.includes('--r1126-115dm') ? SHOTS_115DM : process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115de') ? SHOTS_115DE : process.argv.includes('--r1126-115dk') ? SHOTS_115DK : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
+// 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/)。台本は変えず、END-B の行に撮るときだけ差し込む
+const AX_DEMO = { 'B-3': ['hit', 'splat'], 'B-4': ['tunnel', 'pulse'], 'B-5': ['blur', 'tilt', 'hand'], 'B-8': ['fade'], 'B-9': ['tunnel', 'fade', 'culprit'], 'B-13': ['last'] };
+const SHOTS_AX = [
+  { name: 'ax1-hit', row: 'B-3', side: 1, ax: AX_DEMO, frames: [150, 350, 900, 1800], label: '衝撃' },
+  { name: 'ax2-tunnel-pulse', row: 'B-4', side: 1, ax: AX_DEMO, frames: [600, 1700, 2600], label: '視界狭まる・鼓動' },
+  { name: 'ax3-blur-tilt-hand', row: 'B-5', side: 1, ax: AX_DEMO, frames: [300, 600, 2600], label: 'ぼやける・傾く・手' },
+  { name: 'ax5-culprit', row: 'B-9', side: 1, ax: AX_DEMO, frames: [300, 600, 1200], label: '犯人の影(視界は重なって強く)' },
+  { name: 'ax6-last', row: 'B-13', side: 1, ax: AX_DEMO, frames: [800, 4000], label: '最後の思い' },
+  { name: 'ax6-last-yoko', row: 'B-13', side: 1, ax: AX_DEMO, land: true, frames: [4000], label: '最後の思い(横)' },
+  { name: 'ax5-culprit-yoko', row: 'B-9', side: 1, ax: AX_DEMO, land: true, frames: [600], label: '犯人の影(横)' },
+];
+// 結末の題を最後に出す(社長「最後に出るほうが臨場感ある」): 結末の頭(題が出ずに本文から)と、締めの「おしまい」の札の動き
+const SHOTS_ENDCLOSE = [
+  { name: 'ec1-start-x1', row: 'X1-1', label: '強制バッドの頭(題は出ず本文から)' },
+  { name: 'ec2-close-x1', row: 'X1-99', frames: [300, 1500, 2600, 4200, 5600], label: '強制バッドの締め(暗転→題→おしまい)' },
+  { name: 'ec3-start-g', row: 'G-1', label: '真グッドの頭' },
+  { name: 'ec4-close-g', row: 'G-21', frames: [5600], label: '真グッドの締め' },
+  { name: 'ec5-close-g-yoko', row: 'G-21', land: true, frames: [5600], label: '真グッドの締め(横)' },
+];
+const LIST_ALL = process.argv.includes('--end-close') ? SHOTS_ENDCLOSE : process.argv.includes('--assault') ? SHOTS_AX : process.argv.includes('--at137') ? SHOTS_AT137 : process.argv.includes('--shadow') ? SHOTS_SHADOW : process.argv.includes('--death-look') ? SHOTS_DL : process.argv.includes('--past-cast') ? SHOTS_PAST_CAST : process.argv.includes('--n12') ? SHOTS_N12 : process.argv.includes('--trailer9') ? SHOTS_TRAILER9 : process.argv.includes('--r1126-115z') ? SHOTS_115Z : process.argv.includes('--r1126-115u') ? SHOTS_115U : process.argv.includes('--r1126-115xb') ? SHOTS_115XB : process.argv.includes('--r1126-115ns') ? SHOTS_115NS : process.argv.includes('--r1126-115dm') ? SHOTS_115DM : process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115de') ? SHOTS_115DE : process.argv.includes('--r1126-115dk') ? SHOTS_115DK : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
 
 //  --only <語>: 名前にその語を含む物だけ撮る(例: --only kuroba)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
@@ -635,6 +668,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       const page = await (await browser.newContext({ viewport: sh.vp || (sh.land ? { width: 844, height: 390 } : { width: 390, height: 844 }), hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
       const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
       await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      if (sh.ax) { // 台本は変えずに、撮るときだけ行に〔演出〕(ax)を差し込む(配信JSの XMAS_NOVEL_AX_MOMENT の前で台本の行へ足す)
+        await page.route(/game-system\.compiled\.js/, async (route) => {
+          const res = await route.fetch();
+          const body = (await res.text()).replace('const XMAS_NOVEL_AX_MOMENT =', `(() => { const P = ${JSON.stringify(sh.ax)}; XMAS_NOVEL_SCRIPT.scenes.forEach((sc) => (sc.rows || []).forEach((r) => { if (P[r.id]) r.ax = P[r.id]; })); })();\nconst XMAS_NOVEL_AX_MOMENT =`);
+          await route.fulfill({ response: res, body });
+        });
+      }
       if (sh.frame) { // 見せ方を上書きして撮る(台本は変えない。配信JSの xmasNovelFrameOf の頭に1行足して返すだけ)
         await page.route(/game-system\.compiled\.js/, async (route) => {
           const res = await route.fetch();
@@ -678,7 +718,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         const r = img.getBoundingClientRect(); const b = box ? box.getBoundingClientRect() : null; const fig = img.parentElement.getBoundingClientRect();
         return ` 絵 ${img.getAttribute('src').split('?')[0].split('/').pop()} 左${Math.round(r.left)} 上${Math.round(r.top)} 幅${Math.round(r.width)} 高${Math.round(r.height)} / 切れ目${Math.round(fig.bottom)} 文字の箱の上${b ? Math.round(b.top) : '-'}`;
       }) : '';
-      console.log(`${errors.length ? 'NG' : 'OK'}: ${sh.name} ${sh.label} — 画面の行 ${row}${rect}${errors.length ? ` エラー ${errors[0]}` : ''}`);
+      const probe = process.argv.includes('--probe') ? await page.evaluate(() => [...document.querySelectorAll('[data-xmas-novel-body]')].map((el) => { const lie = el.querySelector('.mh-nv-body-lie'); const r = lie ? lie.getBoundingClientRect() : null; return `${el.getAttribute('data-xmas-novel-body')}:${r ? `左${Math.round(r.left)} 上${Math.round(r.top)} 幅${Math.round(r.width)} 高${Math.round(r.height)}` : '-'}`; }).join(' / ')) : '';
+      console.log(`${errors.length ? 'NG' : 'OK'}: ${sh.name} ${sh.label} — 画面の行 ${row}${rect}${probe ? ` 遺体 ${probe}` : ''}${errors.length ? ` エラー ${errors[0]}` : ''}`);
       if (errors.length) bad += 1;
       await page.context().close();
     }

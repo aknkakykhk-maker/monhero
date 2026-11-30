@@ -13,7 +13,7 @@ const XMAS_NOVEL_CSS = `
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
 html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
 html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
-.mh-nv { --nv-sat: env(safe-area-inset-top, 0px); position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
+.mh-nv { --nv-sat: env(safe-area-inset-top, 0px); --nv-top: max(16px, calc(var(--nv-sat) + 4px)); /* 上の帯の上端。ノッチ・ステータスバーの下に4px、安全域が0の端末でも16px(手がかりの数の印が上にはみ出す分も欠けない) */ position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
   font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
 .mh-nv-serif { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; }
 .mh-nv-stage { position: absolute; inset: 0; }
@@ -48,6 +48,20 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-plain { text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap; }
 /* 章の札・題の札の文も左寄せ(事件簿の中の文は左寄せ・r1126-048。折るのは文節の切れ目だけ・XmasNovelWrap・r1126-071。飾りの見出しは起動画面の題字とエンドの札だけ) */
 .mh-nv-cardtext { width: min(100%, 560px); }
+/* 結末の締め: 暗転 → 題がゆっくり浮かぶ → 少し置いて「おしまい」 → タップの案内(XMAS_NOVEL_END_CLOSE_HOLD_MS までタップで閉じない) */
+.mh-nv-card:has(.mh-nv-endclose) { background: #000; animation: mh-nv-endclose-dark 1.1s ease-out both; }
+.mh-nv-endclose { text-align: center; margin: 0 auto; }
+.mh-nv-endclose-rule { height: 1px; margin: 14px auto; width: min(78%, 360px); background: linear-gradient(90deg, transparent, rgba(220,60,60,.7), transparent); }
+.mh-nv-endclose > * { opacity: 0; animation: mh-nv-endclose-in 1.8s ease-out forwards; }
+.mh-nv-endclose .mh-nv-endclose-head { animation-delay: .9s; }
+.mh-nv-endclose > .mh-nv-endclose-rule { animation-delay: 1.2s; }
+.mh-nv-endclose .mh-nv-endclose-name { animation-duration: 2.4s; animation-delay: 1.3s; }
+.mh-nv-endclose .mh-nv-endclose-close { animation-delay: 3.6s; }
+.mh-nv-endclose .mh-nv-endclose-hint { animation-duration: .8s; animation-delay: 4.6s; }
+.mh-nv-endclose.fast > * { animation-duration: .01s; animation-delay: 0s; }
+@keyframes mh-nv-endclose-dark { from { background: rgba(0,0,0,0); } to { background: #000; } }
+@keyframes mh-nv-endclose-in { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-endclose > * { animation-duration: .01s; animation-delay: 0s; } }
 .mh-nv-cardtext .mh-nv-rule { margin: 14px 0; }
 .mh-nv-text.say .mh-nv-say-body { display: block; padding-left: 1em; text-indent: -1em; }
 .mh-nv-text.say .mh-nv-say-lead { display: block; font-size: 13px; color: #b9c6e8; line-height: 1.5; margin-bottom: 2px; }
@@ -68,7 +82,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-note { margin-top: 2px; font-size: 11px; color: #9fb0d8; }
 .mh-nv-next { position: absolute; right: 14px; bottom: 8px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #e8c46a; animation: mh-nv-bob 1s ease-in-out infinite; }
 @keyframes mh-nv-bob { 50% { transform: translateY(4px); } }
-.mh-nv-top { position: absolute; top: max(8px, var(--nv-sat)); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
+.mh-nv-top { position: absolute; top: var(--nv-top); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
 .mh-nv-where { min-width: 0; flex: 1; font-size: 12px; color: #c9d4f2; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 縦では、章と場面の題を2行に分ける(1行だと「第七章　ひとつ…」と章の名前まで切れた・2026-11-28 総点検 4番)。それぞれ入らないときだけ「…」 */
 /* 縦では、題をボタンの段の下に1段で出し、画面の幅いっぱいを使う(右のボタン5つに押されて「第一章 ペンシ…」と切れた・台帳 r1126-091)。
@@ -97,6 +111,60 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-btn.wide { min-height: 50px; width: 100%; font-size: 15px; border-radius: 12px; }
 .mh-nv-btn:disabled { opacity: .4; }
 .mh-nv-fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+/* ---- 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/README.md) ---- */
+.mh-nv-vision, .mh-nv-ax { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.mh-nv-vision > div { position: absolute; inset: 0; }
+.mh-nv-vision .blur { -webkit-backdrop-filter: blur(1.6px); backdrop-filter: blur(1.6px); }
+.mh-nv-vision .blur[data-lv='2'] { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.mh-nv-vision .blur[data-lv='3'] { -webkit-backdrop-filter: blur(4.5px); backdrop-filter: blur(4.5px); }
+.mh-nv-vision .dim { background: #000; opacity: .25; animation: mh-nv-ax-in 2.2s ease both; }
+.mh-nv-vision .dim[data-lv='2'] { opacity: .45; }
+.mh-nv-vision .dim[data-lv='3'] { opacity: .65; }
+.mh-nv-vision .tun { background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(0,0,0,0) 38%, rgba(0,0,0,.9) 100%); animation: mh-nv-ax-in 1.6s ease both; }
+.mh-nv-vision .tun[data-lv='2'] { background: radial-gradient(ellipse 52% 44% at 50% 42%, rgba(0,0,0,0) 30%, rgba(0,0,0,.95) 100%); }
+.mh-nv-vision .tun[data-lv='3'] { background: radial-gradient(ellipse 36% 30% at 50% 42%, rgba(0,0,0,0) 22%, rgba(0,0,0,.97) 100%); }
+.mh-nv-vision .beat { background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(60,0,6,0) 45%, rgba(80,0,8,.6) 100%); animation: mh-nv-ax-beat 1.1s ease-in-out infinite; }
+.mh-nv-vision .beat[data-lv='2'], .mh-nv-vision .beat[data-lv='3'] { animation-duration: .8s; }
+@keyframes mh-nv-ax-in { from { opacity: 0; } }
+@keyframes mh-nv-ax-beat { 0%, 100% { opacity: .3; } 12% { opacity: .75; } 24% { opacity: .4; } 34% { opacity: .65; } 55% { opacity: .3; } }
+.mh-nv-bg, .mh-nv-fig { transition: opacity .6s ease, rotate 1.6s ease, scale 1.6s ease; }
+.mh-nv[data-ax-tilt] .mh-nv-bg, .mh-nv[data-ax-tilt] .mh-nv-fig { rotate: -2.5deg; scale: 1.06; }
+.mh-nv[data-ax-tilt='2'] .mh-nv-bg, .mh-nv[data-ax-tilt='2'] .mh-nv-fig, .mh-nv[data-ax-tilt='3'] .mh-nv-bg, .mh-nv[data-ax-tilt='3'] .mh-nv-fig { rotate: -5deg; scale: 1.12; }
+/* 一瞬の演出: 光は1度だけ・0.55秒・明るさは半分まで */
+.mh-nv-ax .flash { position: absolute; inset: 0; opacity: 0; animation: mh-nv-ax-flash .55s ease-out both; }
+.mh-nv-ax .flash.red { background: radial-gradient(ellipse at 50% 45%, rgba(170,10,20,.55), rgba(90,0,8,.8)); }
+.mh-nv-ax .flash.white { background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.9), rgba(220,225,240,.7)); }
+@keyframes mh-nv-ax-flash { 0% { opacity: 0; } 18% { opacity: .5; } 100% { opacity: 0; } }
+.mh-nv-ax .crack { position: absolute; inset: 0; animation: mh-nv-ax-crack 1.6s ease-out both; }
+.mh-nv-ax .crack svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-crack { 0% { opacity: 0; transform: scale(.96); } 10% { opacity: 1; transform: none; } 60% { opacity: .8; } 100% { opacity: 0; } }
+.mh-nv-ax .culprit { position: absolute; left: -14%; bottom: 16%; height: 84%; aspect-ratio: 200 / 300; filter: blur(.5px) drop-shadow(0 0 1.5px rgba(190,200,225,.55)) drop-shadow(0 0 10px rgba(150,165,200,.28)); animation: mh-nv-ax-culprit 1.5s cubic-bezier(.2,.8,.3,1) both; }
+.mh-nv-ax .culprit svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-culprit { 0% { opacity: 0; transform: translateX(-40%); } 22% { opacity: .92; transform: translateX(0); } 70% { opacity: .9; transform: translateX(6%); } 100% { opacity: 0; transform: translateX(10%); } }
+.mh-nv-ax .hand { position: absolute; right: -10%; bottom: 14%; width: min(70vw, 460px); rotate: -28deg; aspect-ratio: 1; filter: blur(.4px) drop-shadow(0 0 1.5px rgba(190,200,225,.55)) drop-shadow(0 0 10px rgba(150,165,200,.28)); animation: mh-nv-ax-hand 1.5s cubic-bezier(.2,.8,.3,1) both; }
+.mh-nv-ax .hand svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-hand { 0% { opacity: 0; transform: translate(35%, 35%); } 30% { opacity: .95; transform: translate(0, 0); } 72% { opacity: .9; transform: translate(-4%, -4%); } 100% { opacity: 0; transform: translate(-6%, -6%); } }
+/* 最後の思い: 文の枠を消し、暗闇の中に一行だけ浮かぶ */
+.mh-nv-last { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: 0 9vw; background: #000; pointer-events: none; animation: mh-nv-ax-in 1.4s ease both; }
+.mh-nv-last .in { max-width: 30em; color: #cfc6b4; font-size: 18px; line-height: 2; letter-spacing: .06em; text-align: center; text-shadow: 0 0 10px rgba(207,198,180,.25); animation: mh-nv-ax-in 2.4s ease .5s both; }
+.mh-nv[data-ax-last] .mh-nv-box { opacity: 0; }
+/* 遠のく行: 文が出きったら、字がにじんでゆっくり薄れる */
+.mh-nv[data-ax-fadetext] .mh-nv-text { animation: mh-nv-ax-textfade 3.2s ease-in .4s both; }
+@keyframes mh-nv-ax-textfade { to { opacity: .4; filter: blur(1.4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mh-nv-vision .beat { animation: none; opacity: .45; }
+  .mh-nv-ax .culprit, .mh-nv-ax .hand { animation-name: mh-nv-ax-still; }
+  .mh-nv-ax .flash { animation-duration: .9s; }
+  .mh-nv[data-ax-tilt] .mh-nv-bg, .mh-nv[data-ax-tilt] .mh-nv-fig { rotate: none; scale: none; }
+}
+/* 血しぶき: 一度に飛び、その行のあいだ残って垂れる(光らせない) */
+.mh-nv-ax .splat { position: absolute; inset: 0; mix-blend-mode: multiply; }
+.mh-nv-ax .splat svg { width: 100%; height: 100%; display: block; }
+.mh-nv-ax .splat .drops { transform-origin: 50% 45%; animation: mh-nv-ax-splat .22s cubic-bezier(.2,1.4,.4,1) both; }
+.mh-nv-ax .splat .runs { clip-path: inset(0 0 100% 0); animation: mh-nv-ax-run 6s ease-in .5s forwards; }
+@keyframes mh-nv-ax-splat { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes mh-nv-ax-run { to { clip-path: inset(0 0 0 0); } }
+@keyframes mh-nv-ax-still { 0%, 100% { opacity: 0; } 30%, 70% { opacity: .9; } }
 .mh-nv-fx.dark { background: #000; animation: mh-nv-fade .5s ease both; }
 .mh-nv-fx.white { background: #fff; animation: mh-nv-flash .9s ease both; }
 .mh-nv-fx.red { background: #b0101a; mix-blend-mode: screen; animation: mh-nv-flash .45s ease both; }
@@ -233,7 +301,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-boot > .absolute { z-index: 3; }
 .mh-nv-boot .mh-nv-top { z-index: 6; } /* 閉じるボタンを本文の層より上に(押せるように) */
 /* 起動画面の本文は、iPhone の時計・電池(画面の上端)と、上の帯(音量・閉じる)の下から始める */
-.mh-nv-bootbody { padding-top: calc(max(8px, var(--nv-sat)) + 60px); }
+.mh-nv-bootbody { padding-top: calc(var(--nv-top) + 60px); }
 .mh-nv-boot-logo { animation: mh-nv-flicker 4s infinite; }
 .mh-nv-boot-series { font-size: 40px; font-weight: 900; letter-spacing: .08em; color: #ece6d6; line-height: 1.15;
   text-shadow: 2px 0 rgba(255,20,60,.55), -2px 0 rgba(0,200,255,.45), 0 0 18px rgba(255,255,255,.25); }
@@ -259,10 +327,10 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @media (prefers-reduced-motion: reduce) { .mh-nv-noise, .mh-nv-boot-logo, .mh-nv-boot-press { animation: none; } .mh-nv-transit { animation-duration: .01s !important; } }
 @media (orientation: landscape) and (max-height: 560px) {
   /* 選択肢・推理の窓・GAME OVER の札は、上の帯(ボタンの列)の下から出す(上のボタンに重なった・2026-11-28 総点検 9番) */
-  .mh-nv-sheet { padding-top: calc(max(8px, var(--nv-sat)) + 46px); }
+  .mh-nv-sheet { padding-top: calc(var(--nv-top) + 46px); }
   .mh-nv-sheet.q { padding-top: 0; }
   .mh-nv-sheet .mh-nv-panel { max-height: 100%; }
-  .mh-nv-card { padding-top: calc(max(8px, var(--nv-sat)) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
+  .mh-nv-card { padding-top: calc(var(--nv-top) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
   .mh-nv-fig { left: 0; right: auto; width: min(42vw, 460px); }
   .mh-nv-box { left: auto; right: 10px; transform: none; width: min(calc(60vw - 10px), 760px); min-height: 110px; padding-top: 20px; }
   .mh-nv-text { font-size: 15px; line-height: 1.65; }
@@ -302,14 +370,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-bg.in-past { animation: mh-nv-bg-push 3.4s ease-out both; }
 .mh-nv-bg.fast { animation-duration: .5s; }
 @keyframes mh-nv-bg-push { from { transform: scale(1.06); } to { transform: none; } }
-.mh-nv-place { position: absolute; left: 14px; top: calc(max(8px, var(--nv-sat)) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
+.mh-nv-place { position: absolute; left: 14px; top: calc(var(--nv-top) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
   padding: 6px 14px 6px 12px; border-left: 2px solid rgba(232,196,106,.8); background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,0));
   color: #e6dcc0; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: mh-nv-place 3.2s ease both; }
 .mh-nv-place.past { border-left-color: rgba(196,150,90,.85); color: #e2cfa6; }
 .mh-nv-place.fast { animation-duration: 1.4s; }
 @keyframes mh-nv-place { 0% { opacity: 0; transform: translateX(-12px); } 18% { opacity: 1; transform: none; } 78% { opacity: 1; } 100% { opacity: 0; } }
-@media (orientation: portrait) { .mh-nv-place { top: calc(max(8px, var(--nv-sat)) + 72px); } }
+@media (orientation: portrait) { .mh-nv-place { top: calc(var(--nv-top) + 72px); } }
 /* 章の札: 黒から明けて、章の名前が字の間を詰めながら浮かび、線が中から伸び、題がにじみから浮かぶ */
 .mh-nv-card.open { animation: mh-nv-fade 1s ease both; background: radial-gradient(110% 70% at 50% 45%, rgba(26,22,40,.92), rgba(1,2,6,.99)); }
 .mh-nv-card.open .mh-nv-card-label { animation: mh-nv-card-label 1.6s ease-out both; }
@@ -373,7 +441,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 }
 .mh-nv-decide .mh-nv-btn:not(:disabled) { background: #8f1d24; color: #fff3e0; box-shadow: 0 0 0 1px #e8c46a; }
 /* 人物の並びの置き場(登場人物の行・カーテンコール): 上の帯(ボタンと章の題)と文字の箱のあいだの、まん中(台帳 r1126-094 追記4。上に寄せた枠が章の題の帯にかぶっていた) */
-.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: var(--nv-art-top, calc(max(8px, var(--nv-sat)) + 54px)); bottom: var(--nv-art-bottom, 172px); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
+.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: var(--nv-art-top, calc(var(--nv-top) + 54px)); bottom: var(--nv-art-bottom, 172px); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
 .mh-nv-panelin { width: min(100%, 640px); max-height: 100%; }
 .mh-nv-panelbox { border-radius: 16px; padding: 12px 12px 14px; background: radial-gradient(120% 90% at 50% 30%, rgba(14,20,44,.92), rgba(3,5,14,.95)); box-shadow: 0 0 0 1px rgba(232,196,106,.75), 0 18px 40px rgba(0,0,0,.6); }
 .mh-nv-panelhead { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5em; padding-left: .5em; }
@@ -491,6 +559,12 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 /* 名前を伏せた声(？？？): 影は出さず、名札を暗い赤ににじませて小さく震わせる(笑い声のときだけ揺れを強く) */
 .mh-nv-name[data-xmas-novel-unknown] { color: #e9b3b3; box-shadow: 0 0 0 1px rgba(150,14,24,.95), 0 0 14px rgba(150,14,24,.45); animation: mh-nv-unknown 2.6s ease-in-out infinite; }
 .mh-nv-name[data-xmas-novel-unknown='laugh'] { animation: mh-nv-tx-fear .16s steps(2) 8; }
+/* 名前を伏せた声の影: 話す間だけ輪郭がにじんで息づく・画面の端が暗く寄る(誰の声かは見せない) */
+.mh-nv-fig.voice .mh-nv-boss { animation: mh-nv-voice 3.4s ease-in-out infinite; }
+.mh-nv-fig.voice.laugh .mh-nv-boss { animation: mh-nv-laugh .25s ease-in-out 6, mh-nv-voice 3.4s ease-in-out infinite; }
+@keyframes mh-nv-voice { 0%, 100% { filter: blur(0); opacity: .92; transform: scale(1); } 50% { filter: blur(1.4px); opacity: 1; transform: scale(1.012); } }
+.mh-nv-voice-vig { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 75% 65% at 50% 45%, transparent 55%, rgba(4,2,4,.55) 100%); animation: mh-nv-vig-in .9s ease-out both; }
+@keyframes mh-nv-vig-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mh-nv-unknown { 0%, 100% { opacity: 1; } 47% { opacity: .78; } 50% { opacity: 1; transform: translateX(.6px); } 53% { transform: none; } }
 /* エンドの札: 上から赤が垂れ、斜めの「記録終了」の判 */
 .mh-nv-card:has(.mh-nv-gameover) { background: radial-gradient(90% 60% at 50% 40%, rgba(40,4,6,.95), rgba(2,1,1,.995)); }
@@ -562,7 +636,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-boot .mh-nv-boot-press { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp, .mh-nv-name[data-xmas-novel-unknown] { animation: none !important; }
+  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp, .mh-nv-name[data-xmas-novel-unknown], .mh-nv-fig.voice .mh-nv-boss, .mh-nv-voice-vig { animation: none !important; }
   .mh-nv-next { animation: none !important; }
 }
 /* ---- 文字の出方(台帳 r1126-115 追記10②): 古い事件ファイルの墨が、紙ににじんで浮かぶように1字ずつ ----
@@ -825,13 +899,14 @@ const xmasNovelBgOf = (name) => {
 const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C10-3': [['10-3-4', 'ペンションのホール(朝)'], ['10-3-7', '朝の雪原(裏口の外)'], ['10-3-12', 'ペンションのホール(朝)']],
   // 亡くなっているのが見つかる行は、文の場所の絵にする(r1126-065 追記2・社長「倒れてる位置が絵とあってない」)
-  'C5-4': [['5-4-5', '鏡の裏の通り道']],
+  'C5-4': [['5-4-2', '朝の鏡の廊下'], ['5-4-5', '鏡の裏の通り道']],
+  'C10-1': [['10-1-2', 'えるびんの部屋(朝)']],
   'C10-2': [['10-2-7', '朝の通り道(はしごの下)']],
   'C2-X': [['2-X-6a', '夜の裏口(ろうそく)']],
   'C6-X': [['6-X-10a', '明け方の雪原(裏口の外・吹雪)']],
   'C2-Y': [['2-Y-10', '裏の階段(夜)'], ['2-Y-11', '夜のホール'], ['2-Y-13a', '裏の階段の下']],
   'END-M2': [['M2-2', '朝の暖炉の前'], ['M2-3', '朝の雪原'], ['M2-4', '朝の薪小屋の中']],
-  'END-G': [['G-10', '屋根裏の会場']],
+  'END-G': [['G-10', 'ペンションのホール(朝)']], // G-10 から先はホール(もみの木の下の箱を開ける・雰囲気の点検 MOOD.md)
   'END-K1': [['K1-5', 'きゅうこの部屋']], // 箱が消えた朝のホール → きゅうこの部屋の書き置き(背景の洗い直し)
   // r1126-108 第2弾の強制バッド: 影を追ってホールへ・明け方の雪原・開かずの部屋の中
   'C1-X': [['1-X-4', '夜のホール'], ['1-X-7', 'ペンションのホール(柱時計)']],
@@ -840,6 +915,12 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   // r1126-108 第3弾の真相のその先: 吹雪の裏口から、明け方の雪原へ
   'C9-X': [['9-X-6', '朝の雪原(崖)']],
   'C9-Y': [['9-Y-6', '朝の雪原(崖)']],
+  // 通し点検(WALK.md mech): 文の場所と絵を合わせる
+  'C1-M': [['1-M-4', '黒羽の部屋(夜)']],
+  'C5-5': [['5-5-4b', '白瀬の部屋(夜)']],
+  'END-M6': [['M6-4', '2階の廊下(朝)']],
+  'WZ-3': [['WZ-3-2', '朝の裏口'], ['WZ-3-2d', 'ペンションのホール(朝)']],
+  'JS-2': [['JS-2-5', '2階の廊下(朝)'], ['JS-2-11', '開かずの部屋']], // 探して回る → 開かずの部屋の前 → 扉が開く(MOOD.md)
 });
 const xmasNovelSceneBgName = (scene, idx) => {
   if (!scene) return '';
@@ -1009,30 +1090,42 @@ const xmasNovelIsLaugh = (row) => !!(row && /ふふ|あはは|ははは/.test(ro
 //  横長の画面で箱が右に寄り重ならないときは、画面の下の縁で切る。絵の縦横の比率は変えない
 const XMAS_NOVEL_FRAMES = Object.freeze(['close', 'normal', 'far']);
 const XMAS_NOVEL_MARKS = Object.freeze({
-  atsu: { chest: 0.62, waist: 0.9, l: 0.15, r: 0.76 },
-  myua: { chest: 0.6, waist: 0.82, l: 0.03, r: 0.97 },
-  sorashido: { chest: 0.6, waist: 0.86, l: 0.01, r: 0.84 },
-  kiki: { chest: 0.6, waist: 0.81, l: 0.01, r: 0.93 },
-  momosuke: { chest: 0.62, waist: 0.76, l: 0.12, r: 0.93 },
-  kyuko: { chest: 0.6, waist: 0.77, l: 0.28, r: 0.9 },
-  erubin: { chest: 0.65, waist: 0.94, l: 0.09, r: 0.76 },
+  atsu: { chest: 0.62, waist: 0.9, l: 0.15, r: 0.76, eye: 0.316, chin: 0.437, ar: 1.082 },
+  myua: { chest: 0.6, waist: 0.82, l: 0.03, r: 0.97, eye: 0.35, chin: 0.441, ar: 0.811 },
+  sorashido: { chest: 0.6, waist: 0.86, l: 0.01, r: 0.84, eye: 0.292, chin: 0.437, ar: 1.018 },
+  kiki: { chest: 0.6, waist: 0.81, l: 0.01, r: 0.93, eye: 0.348, chin: 0.443, ar: 0.5935 },
+  momosuke: { chest: 0.62, waist: 0.76, l: 0.12, r: 0.93, eye: 0.335, chin: 0.43, ar: 0.946 },
+  kyuko: { chest: 0.6, waist: 0.77, l: 0.28, r: 0.9, eye: 0.349, chin: 0.45, ar: 1.259 },
+  erubin: { chest: 0.65, waist: 0.94, l: 0.09, r: 0.76, eye: 0.306, chin: 0.445, ar: 1.501 },
   // 謎の客2人は全身の絵1枚(r1126-076。胸から上の *_stand.png は事件簿では使わない)。表情の差分が無いので、助手と同じく寄り・ふだん・引きで切り分ける。
   //   全身の幅(コート・杖・裾)で大きさが頭打ちになり、寄りでも顔が小さかった(r1126-115 追記15)→ 寄りは肩が置き場の外へはみ出してよい幅(closeW)まで大きくする
-  kuroba: { chest: 0.22, waist: 0.42, l: 0.04, r: 0.96, closeW: 1.9 },
-  shirase: { chest: 0.24, waist: 0.38, l: 0.03, r: 0.97, closeW: 1.6 },
+  kuroba: { chest: 0.22, waist: 0.42, l: 0.04, r: 0.96, closeW: 1.9, eye: 0.0896, chin: 0.133, ar: 0.334, kl: 0.2, kr: 0.8 },
+  shirase: { chest: 0.24, waist: 0.38, l: 0.03, r: 0.97, closeW: 1.6, eye: 0.126, chin: 0.177, ar: 0.3306, kl: 0.2, kr: 0.8 },
   // 12年前の人(全身の絵1枚・2026-11-29)。s … 大きさ(子どもは元の絵でも大人の7〜8割の背で描かれているので、その比で小さく出す。切れ目の高さはそのまま)
   kanon: { chest: 0.24, waist: 0.42, l: 0.03, r: 0.97, closeW: 1.6 },
   kyuko_child: { chest: 0.3, waist: 0.52, l: 0.03, r: 0.97, closeW: 1.5, s: 0.76 },
   grandfather: { chest: 0.25, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.4 },
   momosuke_child: { chest: 0.32, waist: 0.52, l: 0.03, r: 0.97, closeW: 1.5, s: 0.8 },
   momosuke_mother: { chest: 0.22, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.6 },
-  ichika: { chest: 0.42, waist: 0.66, l: 0.32, r: 0.68 },
+  ichika: { chest: 0.42, waist: 0.66, l: 0.32, r: 0.68, eye: 0.231, chin: 0.287, ar: 1 },
   mochimaru: { chest: 0.5, waist: 0.75, l: 0.18, r: 0.82 },
-  dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 },
+  dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 }, // 顔だけの絵なので顔の長さはそろえない(そろえると小さな顔が浮く・AT-2611E-137)
   shadow: { chest: 0.58, waist: 0.82, l: 0.1, r: 0.9 },
   boss: { chest: 0.5, waist: 0.72, l: 0.05, r: 0.95 },
   watson: { chest: 0.62, waist: 0.94, l: 0.11, r: 0.915 }, // 絵(1024×1024)の描かれた範囲は左72〜右937・下959。左はキーボードの台だけが張り出すので、画面(ふた)が真ん中に来るよう 0.11。寄りは画面とちょうつがいまで、ふだんは本体の下の縁まで
 });
+// <stand-spans> 作り直し: python3 tools/novel/xmas-novel-stand-spans.py --write(手で直さない)
+//   人 → 表情 → [寄りの左, 右, ふだんの左, 右, 引きの左, 右](絵の幅に対する割合。見せ方の切れ目より上に描かれている所)
+const XMAS_NOVEL_STAND_SPANS = Object.freeze({
+  atsu: { normal: [0.232, 0.75, 0.153, 0.756, 0.153, 0.756], happy: [0.044, 0.756, 0.044, 0.756, 0.044, 0.756], wink: [0.179, 0.835, 0.029, 0.871, 0.029, 0.871], surprise: [0.124, 0.991, 0.044, 0.991, 0.044, 0.991], troubled: [0.009, 0.774, 0.009, 0.785, 0.009, 0.803], angry: [0.191, 0.788, 0.185, 0.788, 0.185, 0.788], crying: [0.179, 0.785, 0.126, 0.791, 0.126, 0.791], excited: [0.091, 0.75, 0.065, 0.891, 0.065, 0.891] },
+  myua: { normal: [0.032, 0.965, 0.032, 0.965, 0.032, 0.965], happy: [0.007, 0.993, 0.007, 0.993, 0.007, 0.993], wink: [0.032, 0.97, 0.032, 0.97, 0.032, 0.97], surprise: [0.035, 0.978, 0.035, 0.978, 0.035, 0.978], troubled: [0.035, 0.973, 0.035, 0.973, 0.035, 0.973], angry: [0.035, 0.978, 0.035, 0.978, 0.035, 0.978], crying: [0.037, 0.968, 0.037, 0.968, 0.037, 0.968], excited: [0.032, 0.975, 0.032, 0.975, 0.032, 0.975] },
+  sorashido: { normal: [0.264, 0.803, 0.01, 0.829, 0.01, 0.837], happy: [0.212, 0.943, 0.096, 0.961, 0.093, 0.961], wink: [0.225, 0.99, 0.114, 0.99, 0.104, 0.99], surprise: [0.023, 0.79, 0.023, 0.876, 0.023, 0.876], troubled: [0.104, 0.92, 0.104, 0.92, 0.104, 0.92], angry: [0.223, 0.782, 0.199, 0.782, 0.199, 0.782], crying: [0.269, 0.795, 0.264, 0.795, 0.264, 0.795], excited: [0.155, 0.907, 0.111, 0.907, 0.111, 0.907] },
+  kiki: { normal: [0.064, 0.838, 0.051, 0.855, 0.014, 0.932], happy: [0.068, 0.831, 0.068, 0.858, 0.041, 0.953], wink: [0.074, 0.845, 0.074, 0.845, 0.044, 0.878], surprise: [0.068, 0.973, 0.068, 0.973, 0.041, 0.973], troubled: [0.057, 0.926, 0.057, 0.929, 0.034, 0.986], angry: [0.064, 0.909, 0.037, 0.966, 0.03, 0.966], crying: [0.064, 0.892, 0.064, 0.892, 0.03, 0.959], excited: [0.061, 0.905, 0.061, 0.905, 0.037, 0.956] },
+  momosuke: { normal: [0.223, 0.864, 0.124, 0.864, 0.124, 0.918], happy: [0.007, 0.941, 0.007, 0.941, 0.007, 0.941], wink: [0.2, 0.873, 0.2, 0.901, 0.143, 0.901], surprise: [0.052, 0.993, 0.052, 0.993, 0.052, 0.993], troubled: [0.237, 0.859, 0.237, 0.859, 0.19, 0.88], angry: [0.207, 0.892, 0.207, 0.908, 0.195, 0.908], crying: [0.228, 0.862, 0.228, 0.862, 0.228, 0.862], excited: [0.11, 0.965, 0.11, 0.965, 0.11, 0.965] },
+  kyuko: { normal: [0.404, 0.828, 0.35, 0.842, 0.302, 0.903], happy: [0.209, 0.838, 0.209, 0.849, 0.209, 0.979], wink: [0.311, 0.993, 0.29, 0.993, 0.285, 0.993], surprise: [0.297, 0.849, 0.297, 0.849, 0.232, 0.849], troubled: [0.374, 0.807, 0.325, 0.807, 0.288, 0.807], angry: [0.325, 0.814, 0.309, 0.852, 0.218, 0.974], crying: [0.376, 0.831, 0.339, 0.831, 0.267, 0.842], excited: [0.007, 0.872, 0.007, 0.891, 0.007, 0.891] },
+  erubin: { normal: [0.204, 0.737, 0.124, 0.753, 0.089, 0.753], happy: [0.041, 0.73, 0.007, 0.755, 0.007, 0.767], wink: [0.229, 0.773, 0.098, 0.792, 0.087, 0.792], surprise: [0.156, 0.993, 0.096, 0.993, 0.078, 0.993], troubled: [0.158, 0.741, 0.076, 0.744, 0.076, 0.744], angry: [0.105, 0.748, 0.03, 0.81, 0.03, 0.815], crying: [0.19, 0.76, 0.135, 0.783, 0.135, 0.794], excited: [0.089, 0.934, 0.062, 0.934, 0.037, 0.934] },
+});
+// </stand-spans>
 // 見せ方ごとの「切れ目(絵の上から何割)」・見える高さ(箱の上の空きに対する割合)・絵の幅の上限(置き場の幅に対する割合)
 const XMAS_NOVEL_FRAME_FIT = Object.freeze({
   close: { cut: 'chest', vis: 0.84, maxW: 1.12 },
@@ -1043,13 +1136,64 @@ const xmasNovelFrameOf = (row, scene) => {
   const f = (row && row.f) || (scene && scene.frame) || 'normal';
   return XMAS_NOVEL_FRAMES.includes(f) ? f : 'normal';
 };
+// 顔の大きさをそろえる(AT-2611E-137)。eye・chin … 絵の上から何割の所に目(両目の真ん中)・顎があるか / ar … 絵の 幅÷高さ / kl・kr … 画面の中に残す横の範囲(既定は l・r)。
+//   助手は表情ごとにポーズが違うので、残す範囲は表 XMAS_NOVEL_STAND_SPANS(見せ方の切れ目より上に描かれている所)から取る。
+//   顔の印を持つ人は、目から顎の長さが同じになる高さで描く。長さは、その画面で印を持つ全員が「頭が上のボタン列にかからない・ふだんの表情の残す範囲が置き場から
+//   はみ出ない」に収まる最大の値(見せ方ごとに XMAS_NOVEL_FACE を上限に、寄り ≥ ふだん ≥ 引き)。腕・指を広げた表情でそれでもはみ出すときだけ、その絵を縮める。
+//   顔の印の無い人(もちまる・ワトソンくん・影・12年前の人)は前の置き方のまま
+const XMAS_NOVEL_FACE = Object.freeze({ close: 0.1, normal: 0.075, far: 0.035 }); // 目から顎の長さ ÷ 箱の上の空き(大きすぎる画面での上限)
+const xmasNovelKeepSpan = (who, m, frame, face) => {
+  const k = XMAS_NOVEL_FRAMES.indexOf(frame) * 2;
+  const tb = typeof XMAS_NOVEL_STAND_SPANS !== 'undefined' && XMAS_NOVEL_STAND_SPANS[who];
+  if (tb) {
+    const v = tb[face] || tb.normal;
+    if (v) return [v[k], v[k + 1]];
+  }
+  return [m.kl != null ? m.kl : m.l, m.kr != null ? m.kr : m.r];
+};
+// 大きさをそろえる基準の幅: その人のふだんの表情の残す範囲(みゅあの羽は端で切れてよいので体の幅)。腕を広げた表情がはみ出すときは、その絵だけ縮める
+const XMAS_NOVEL_FACE_KEEP = Object.freeze({ myua: [0.2, 0.8] });
+const xmasNovelKeepBase = (who, m, frame) => {
+  const [l, r] = XMAS_NOVEL_FACE_KEEP[who] || xmasNovelKeepSpan(who, m, frame, 'normal');
+  return r - l;
+};
+const xmasNovelFaceTarget = (stageW, avail) => {
+  const out = {};
+  let prev = Infinity;
+  XMAS_NOVEL_FRAMES.forEach((frame) => {
+    const fit = XMAS_NOVEL_FRAME_FIT[frame];
+    let t = Math.min(prev, avail * XMAS_NOVEL_FACE[frame]);
+    Object.entries(XMAS_NOVEL_MARKS).forEach(([who, m]) => {
+      if (!(m.chin > m.eye) || !(m.ar > 0)) return;
+      const face = m.chin - m.eye;
+      const cutF = fit.cut === 'all' ? 1 : Math.min(1, Math.max(0.2, m[fit.cut]));
+      const keep = Math.max(0.2, xmasNovelKeepBase(who, m, frame));
+      t = Math.min(t, (face * avail) / cutF, (face * stageW) / (m.ar * keep));
+    });
+    out[frame] = t;
+    prev = t;
+  });
+  return out;
+};
 // 置き場(.mh-nv-fig)の大きさと文字の箱から、絵の大きさと位置を決める(純粋な計算。検査からも呼ぶ)
-//   stageW/H: 置き場の幅・画面の高さ / top: 上のボタン列の下 / cutY: 絵を切る高さ / ar: 絵の 幅÷高さ
-const xmasNovelPlaceFig = ({ stageW, top, cutY, ar, mark, frame }) => {
+//   stageW/H: 置き場の幅・画面の高さ / top: 上のボタン列の下 / cutY: 絵を切る高さ / ar: 絵の 幅÷高さ / who・face: 人と表情(残す範囲の表を引く)
+const xmasNovelPlaceFig = ({ stageW, top, cutY, ar, mark, frame, who = '', face = 'normal' }) => {
   const fit = XMAS_NOVEL_FRAME_FIT[frame] || XMAS_NOVEL_FRAME_FIT.normal;
   const m = mark || XMAS_NOVEL_MARKS.shadow;
   const cutF = fit.cut === 'all' ? 1 : Math.min(1, Math.max(0.2, m[fit.cut]));
   const avail = Math.max(60, cutY - top);
+  if (m.chin > m.eye && m.ar > 0) {
+    const fr = XMAS_NOVEL_FRAME_FIT[frame] ? frame : 'normal';
+    let h = xmasNovelFaceTarget(stageW, avail)[fr] / (m.chin - m.eye);
+    if (h * cutF > avail) h = avail / cutF;
+    const [kl0, kr0] = XMAS_NOVEL_FACE_KEEP[who] && face === 'normal' ? XMAS_NOVEL_FACE_KEEP[who] : xmasNovelKeepSpan(who, m, fr, face);
+    const [kl, kr] = XMAS_NOVEL_FACE_KEEP[who] ? [Math.max(kl0, XMAS_NOVEL_FACE_KEEP[who][0]), Math.min(kr0, XMAS_NOVEL_FACE_KEEP[who][1])] : [kl0, kr0];
+    if (h * ar * (kr - kl) > stageW) h = stageW / (ar * (kr - kl)); // 腕・指を広げた表情は、切れないところまで縮める
+    const w = h * ar;
+    let left = stageW / 2 - w * ((m.l + m.r) / 2); // ふだんは体の真ん中を置き場の真ん中に(表情が替わっても体が動かない)
+    if (w * (kr - kl) <= stageW + 1) left = Math.max(-w * kl, Math.min(stageW - w * kr, left)); // 残す範囲(立てた指・広げた腕)が端で切れないよう寄せる
+    return { w: Math.round(w), h: Math.round(h), left: Math.round(left), top: Math.round(cutY - h * cutF) };
+  }
   const span = Math.max(0.2, (m.r - m.l)); // 透明な余白を除いた絵の幅(絵の幅に対する割合)
   let h = (avail * fit.vis) / cutF;
   const maxH = (stageW * ((frame === 'close' && m.closeW) || fit.maxW)) / (ar * span); // closeW … 寄りだけの幅の上限(全身の絵の人)
@@ -1086,7 +1230,8 @@ const useXmasNovelPlace = (who, frame, artKey) => {
       // 名札は箱の上の縁から 15px はみ出るので、その上で切る
       const cutY = overlapX ? b.top - s.top - 20 : s.height;
       const top = bar ? bar.getBoundingClientRect().bottom - s.top + 8 : 56;
-      const p = xmasNovelPlaceFig({ stageW: f.width, top, cutY, ar, mark: XMAS_NOVEL_MARKS[who], frame });
+      const fm = art.tagName === 'IMG' ? String(art.currentSrc || art.src || '').match(new RegExp(`/${who}_([a-z]+)\\.`)) : null; // 表情(残す範囲の表を引く)
+      const p = xmasNovelPlaceFig({ stageW: f.width, top, cutY, ar, mark: XMAS_NOVEL_MARKS[who], frame, who, face: fm ? fm[1] : 'normal' });
       fig.style.height = `${Math.max(0, Math.round(cutY))}px`;
       Object.assign(art.style, { position: 'absolute', left: `${p.left}px`, top: `${p.top}px`, width: `${p.w}px`, height: `${p.h}px`, maxWidth: 'none', maxHeight: 'none', margin: '0' });
       fig.setAttribute('data-placed', '');
@@ -1113,7 +1258,7 @@ const XmasNovelFigure = (props) => {
   const { row } = props;
   const pw = row && row.t === 'line' && !row.w ? xmasNovelRowWho(row, props.scene) : ''; // 名札だけの12年前の人
   const r2 = pw ? { ...row, w: pw } : row;
-  const who = !row ? '' : (row.t === 'band' ? 'boss' : (r2.w || ''));
+  const who = !row ? '' : (row.t === 'band' ? 'boss' : (row.n === '？？？' ? 'boss' : (r2.w || '')));
   return <XmasNovelFigureArt {...props} row={r2} who={who} frame={xmasNovelFrameOf(row, props.scene)} key={`${who}-${(row && row.e) || ''}`} />;
 };
 //  初めて出る人の名札。肩書きは台本で本人や周りが名乗る物だけ(助手たちは名前だけ)。名前は名札と同じ呼び名(フルネームは本人が名乗るまで出さない)
@@ -1133,7 +1278,10 @@ const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', ente
   if (!row || row.t !== 'line') return null;
   const key = `${row.w || row.n}-${row.e || ''}`;
   // 名前を伏せた話し手(？？？)には影を出さない。声と文の見た目(震え・赤み)だけで見せる(台帳 r1129 影は本当に現れた場面だけ)
-  if (row.n === '？？？' || !row.w) return null;
+  // 名前を伏せた話し手(？？？)が実際に話す行だけ、黒いサンタの影(目だけ赤)。話す間は輪郭がにじんで息づく。笑い声は揺れる。
+  //   選択肢を待つ間・危ない選択の飾りには出さない(どれが死ぬ選択か分かってしまうため・台帳 r1129 言い直し)
+  if (row.n === '？？？') return <div ref={ref} className={`mh-nv-fig voice${dim ? ' dim' : ''}${xmasNovelIsLaugh(row) ? ' laugh' : ''}`} key={key} data-xmas-novel-voice-shadow><XmasNovelBossShadow /></div>;
+  if (!row.w) return null;
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? <XmasNovelIntro c={c} fast={enter.fast} ruby={enter.ruby} /> : null;
@@ -1178,6 +1326,30 @@ const xmasNovelBodyWho = (body, flags) => {
   if (body === 'lead') return lead;
   if (body === 'partner') return lead === 'atsu' ? 'sorashido' : 'atsu';
   return body || '';
+};
+// 同じ画面に並べる遺体(2026-11-29 社長「二人で死んでるときはふたりの絵も入れたほうがいいよ。1画面に1人とか決めなくていい」)。
+//   ① その行の〔遺体:あつ・きゅうこ〕(body と bodyWith)
+//   ② 前後3行の遺体の行の人で、この行の文に名前が出ている人(「あつと、きゅうこが、折り重なって倒れていた」)。
+//      別の夜・別の場所で見つかった人は、名前が文に出ないので並ばない。分かれ道の条件(c)が違う行は数えない
+//   場面で先に出た人が手前。4人まで。遺された影(79-xmas-novel-deaths.jsx)も同じ決め方
+const xmasNovelBodiesOf = (rows, i0, flags) => {
+  const row = Array.isArray(rows) ? rows[i0] : null;
+  if (!row || !row.body) return [];
+  const res = (b) => xmasNovelBodyWho(b, flags);
+  const own = (r) => [r.body, ...(Array.isArray(r.bodyWith) ? r.bodyWith : [])].map(res).filter(Boolean);
+  const list = [];
+  own(row).forEach((w) => { if (!list.includes(w)) list.push(w); });
+  const cs = JSON.stringify(row.c || null);
+  const tx = String(row.x || '');
+  for (let j = Math.max(0, i0 - 3); j <= Math.min(rows.length - 1, i0 + 3); j += 1) {
+    const r = rows[j];
+    if (j === i0 || !r || r.t !== 'band' || !r.body) continue;
+    if (r.c && JSON.stringify(r.c) !== cs) continue;
+    own(r).forEach((w) => { const c = xmasNovelCastOf(w); if (c && c.name && tx.includes(c.name) && !list.includes(w)) list.push(w); });
+  }
+  // 並び順は場面で先に出た人から(続く行で手前と奥が入れ替わって絵が跳ばないように)
+  const first = (w) => { for (let j = Math.max(0, i0 - 3); j <= Math.min(rows.length - 1, i0 + 3); j += 1) { const r = rows[j]; if (r && r.body && (j === i0 || !r.c || JSON.stringify(r.c) === cs) && own(r).includes(w)) return j; } return i0; };
+  return list.map((w, k) => ({ w, k, at: first(w) })).sort((a, b) => a.at - b.at || a.k - b.k).map((x) => x.w).slice(0, 4);
 };
 const xmasNovelBodySrc = (who) => {
   const c = xmasNovelCastOf(who);
@@ -1250,7 +1422,8 @@ const xmasNovelBodyClamp = ({ X, Y, w, hv, W, H, land, lift }) => {
   return { left: x - w / 2, bottom: H - y };
 };
 // noBlood: 血だまりと床の赤みを出さない(台本の〔血なし〕。凍えて・首を絞められて亡くなった場面・2026-11-28 総点検 5番)
-const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false }) => {
+//  slot … 並べるときの何人目か { i, n }(i=0 が手前)。dim … 画面を暗くする幕(並べるときは、いちばん先に描く奥の人だけ。手前の幕が奥の人を暗くしないように)
+const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true }) => {
   const k = `${scene}:${who}`;
   // 同じ場面で同じ人の影がすぐまた出るとき(間に台詞が1〜2行)は、血が広がり直さないようにする
   const [again] = useState(() => xmasNovelBodyLast.k === k && Math.abs(at - xmasNovelBodyLast.at) <= 4);
@@ -1273,14 +1446,27 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false }) 
   const sit = pose === 'sit';
   const prone = slump || (!sit && bust);
   const r = ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4);
-  const p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind, ar: r });
+  let p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind, ar: r });
+  // 2人以上: 少し小さくして並べる。横たわる人は、2人目から奥(上)へ左右交互に。座る・机に伏せる人は横に並べる。画面の外へは出さない
+  if (slot && slot.n > 1) {
+    const n = slot.n; const i = slot.i;
+    const k2 = (n === 2 ? 0.84 : n === 3 ? 0.72 : 0.62) * (i === 0 ? 1 : 0.92);
+    const w2 = p.w * k2; const h2 = p.h * k2;
+    const cx = p.left + p.w / 2;
+    let dx = 0; let dy = 0;
+    if (sit || slump) dx = (i - (n - 1) / 2) * w2 * 1.05;
+    else if (i > 0) { dx = (i % 2 === 1 ? 1 : -1) * Math.min(vp.W * 0.26, w2 * 0.55); dy = Math.max(h2 * 0.85, 34) * Math.ceil(i / 2); }
+    else { dx = -Math.min(vp.W * 0.05, w2 * 0.1); dy = 10; } // 手前の人も、文の枠にかからないよう少し上げる
+    const left = Math.max(8, Math.min(vp.W - w2 - 8, cx + dx - w2 / 2));
+    p = { ...p, left, bottom: p.bottom + dy, w: w2, h: h2 };
+  }
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round(((p.left + p.w / 2) / vp.W) * 100)}%`;
   const fy = `${Math.round(((vp.H - p.bottom) / vp.H) * 100)}%`;
   const fade = sit ? `linear-gradient(180deg, #000 ${Math.round(p.vis * 70)}%, transparent ${Math.round(p.vis * 100)}%)` : '';
   return (
     <div className={`mh-nv-body${again ? ' again' : ''}${noBlood ? ' noblood' : ''}`} data-xmas-novel-fallen data-xmas-novel-body={who} data-xmas-novel-body-pose={pose} aria-label={c ? `${c.name}の倒れた影` : '倒れた影'} style={{ '--fx': fx, '--fy': fy }}>
-      <div className="mh-nv-body-dim" />
+      {dim && <div className="mh-nv-body-dim" />}
       <div className={`mh-nv-body-lie${sit ? ' sit' : prone ? ' sit prone' : ''}`} style={{ left: p.left, bottom: p.bottom, width: p.w, height: boxH }}>
         <div className="ground" />
         <svg className="pool" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
@@ -1390,6 +1576,115 @@ const XmasNovelMourn = ({ rid = 'a' }) => (
     </g>
   </svg>
 );
+// ==== 襲われる・死に近づく場面の演出(2026-11-29 社長「死ぬまでの描写があっさり」・一覧 docs/progress/event-xmas-2026/assault-fx/README.md) ====
+//  台本の〔演出:…〕→ 行の ax。その行だけ: hit 衝撃(赤) / hitW 衝撃(白) / culprit 犯人の影 / hand 手 / last 最後の思い
+//  続く(場面の終わりか clear まで。重ねるほど強く): tunnel 視界が狭まる / blur ぼやける / tilt 傾く / pulse 鼓動 / fade 遠のく
+//  splat 血しぶき(2026-11-29 社長「怖さも全年齢の範囲に収めなくていい」で足した。画面に血が飛び、その行のあいだ垂れていく)。
+//  光は1行に1度だけ・0.5秒以上かけて・明るさは半分まで(点滅に弱い人への配慮)。視差効果を減らす設定では揺れ・動きを止める
+const XMAS_NOVEL_AX_MOMENT = Object.freeze(['hit', 'hitW', 'culprit', 'hand', 'splat']);
+const XMAS_NOVEL_AX_KEEP = Object.freeze(['tunnel', 'blur', 'tilt', 'pulse', 'fade']);
+// その場面の頭から idx の行までの〔演出〕を重ねて、いまの視界を決める(読み直し・既読飛ばし・保存から開いても同じになる)
+const xmasNovelVisionAt = (scene, idx) => {
+  let v = {};
+  const rows = scene && Array.isArray(scene.rows) ? scene.rows : [];
+  const at = Number.isFinite(idx) ? idx : -1;
+  for (let i = 0; i <= at && i < rows.length; i += 1) {
+    const ax = rows[i] && Array.isArray(rows[i].ax) ? rows[i].ax : [];
+    ax.forEach((a) => { if (a === 'clear') v = {}; else if (XMAS_NOVEL_AX_KEEP.includes(a)) v = { ...v, [a]: Math.min(3, (v[a] || 0) + 1) }; });
+  }
+  return v;
+};
+// 襲った者の影(誰とも分からない人の形。顔・服の形は描かない)と、伸びてくる手
+const XmasNovelAxCulprit = () => (
+  <svg viewBox="0 0 200 300" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+    <path d="M70 22 C 54 20 44 36 47 54 C 49 68 57 77 66 82 C 46 86 28 98 20 120 C 12 142 8 196 4 300 L 30 292 L 46 300 L 66 290 L 88 300 L 106 292 L 120 300 C 116 250 112 212 116 182 C 130 170 150 162 168 157 L 187 150 C 193 148 197 153 192 157 L 177 163 L 195 161 C 201 161 201 167 195 168 L 175 171 L 191 173 C 197 174 196 180 190 180 L 168 179 C 150 183 132 187 118 195 C 117 160 113 122 105 105 C 97 93 89 87 82 83 C 92 77 99 64 96 49 C 94 33 84 23 70 22 Z" fill="#020203" />
+  </svg>
+);
+const XmasNovelAxHand = () => (
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M200 200 L130 128 C 122 118 118 104 120 92 L 112 52 C 110 42 122 40 125 50 L 133 82 L 130 34 C 129 23 143 22 144 33 L 147 80 L 151 28 C 152 17 166 18 165 29 L 162 82 L 170 40 C 172 30 185 33 183 43 L 175 96 L 190 76 C 196 68 207 75 202 84 Z" fill="#020203" />
+  </svg>
+);
+const XmasNovelAxSplat = () => (
+  <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <filter id="mh-nv-splat-rough" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+    <g className="drops" filter="url(#mh-nv-splat-rough)">
+      <g fill="rgba(74,0,6,.92)">
+      <path d="M37.8 35.5 Q38.5 36.0 38.4 36.7 Q38.2 37.5 37.7 38.1 Q37.1 38.7 36.0 38.3 Q34.9 37.9 34.5 38.5 Q34.0 39.1 33.4 38.8 Q32.7 38.6 32.1 38.3 Q31.5 38.1 31.6 37.5 Q31.6 36.8 31.5 36.4 Q31.3 36.0 31.1 35.5 Q30.9 34.9 31.5 34.6 Q32.0 34.3 32.4 33.9 Q32.7 33.4 33.4 33.7 Q34.0 34.1 34.5 34.1 Q34.9 34.1 35.9 33.8 Q36.8 33.6 36.9 34.3 Q37.0 34.9 37.8 35.5 Z" />
+      <path d="M63.9 29.7 Q64.3 30.0 64.4 30.4 Q64.5 30.9 64.0 31.1 Q63.5 31.2 63.0 31.2 Q62.6 31.2 62.3 31.8 Q62.0 32.4 61.5 32.1 Q61.1 31.9 60.6 31.7 Q60.2 31.5 59.9 31.2 Q59.7 30.8 59.3 30.4 Q58.9 30.0 59.5 29.7 Q60.1 29.3 60.1 28.8 Q60.1 28.4 60.6 28.4 Q61.2 28.4 61.6 28.2 Q62.0 27.9 62.5 28.0 Q63.0 28.0 63.2 28.4 Q63.4 28.8 63.5 29.1 Q63.5 29.5 63.9 29.7 Z" />
+      <path d="M53.0 57.4 Q52.8 58.0 52.9 58.5 Q53.1 59.1 52.6 59.5 Q52.2 59.8 51.6 60.0 Q51.1 60.2 50.5 60.4 Q50.0 60.7 49.6 60.2 Q49.1 59.8 48.8 59.5 Q48.4 59.3 48.0 59.1 Q47.7 58.8 47.1 58.4 Q46.5 58.0 47.2 57.6 Q47.9 57.3 48.2 57.0 Q48.5 56.7 48.9 56.6 Q49.2 56.4 49.6 56.4 Q50.0 56.4 50.5 56.2 Q50.9 56.1 51.5 56.1 Q52.1 56.2 52.7 56.5 Q53.3 56.8 53.0 57.4 Z" />
+      <path d="M75.6 49.7 Q75.4 50.0 75.3 50.2 Q75.3 50.5 75.1 50.6 Q74.9 50.8 74.7 50.9 Q74.5 51.0 74.3 51.3 Q74.0 51.6 73.7 51.4 Q73.4 51.2 73.2 51.0 Q73.1 50.8 73.0 50.6 Q73.0 50.4 72.6 50.2 Q72.2 50.0 72.3 49.7 Q72.4 49.4 72.5 49.1 Q72.7 48.9 73.1 48.9 Q73.5 49.0 73.8 48.8 Q74.0 48.7 74.4 48.5 Q74.8 48.4 75.0 48.7 Q75.2 49.0 75.5 49.2 Q75.9 49.3 75.6 49.7 Z" />
+      <path d="M39.3 43.6 Q39.5 45.1 40.4 45.7 Q40.4 44.6 39.3 43.6 Z" />
+      <path d="M41.3 36.8 Q44.4 38.2 46.6 37.6 Q44.7 36.5 41.3 36.8 Z" />
+      <path d="M37.0 29.2 Q38.8 26.9 38.6 24.9 Q37.2 26.2 37.0 29.2 Z" />
+      <path d="M34.0 34.3 Q34.5 30.2 33.9 27.6 Q33.5 30.2 34.0 34.3 Z" />
+      <path d="M34.7 37.2 Q35.2 39.8 36.2 41.2 Q36.0 39.5 34.7 37.2 Z" />
+      <path d="M43.1 32.7 Q44.9 32.2 45.9 31.4 Q44.7 31.6 43.1 32.7 Z" />
+      <path d="M31.5 35.7 Q28.9 34.4 27.0 34.9 Q28.6 35.9 31.5 35.7 Z" />
+      <path d="M33.9 38.5 Q33.3 42.3 33.8 44.8 Q34.4 42.3 33.9 38.5 Z" />
+      <path d="M29.7 41.0 Q27.1 43.6 26.5 45.9 Q28.4 44.5 29.7 41.0 Z" />
+      <path d="M32.4 33.2 Q31.9 29.9 30.4 28.3 Q30.5 30.5 32.4 33.2 Z" />
+      <path d="M31.6 33.8 Q30.6 31.8 29.4 31.1 Q29.8 32.5 31.6 33.8 Z" />
+      <path d="M34.8 31.6 Q35.9 28.9 35.4 27.0 Q34.4 28.7 34.8 31.6 Z" />
+      <path d="M39.4 39.5 Q40.7 41.4 42.2 41.8 Q41.5 40.4 39.4 39.5 Z" />
+      <path d="M35.0 35.1 Q37.3 31.8 38.4 29.4 Q36.8 31.4 35.0 35.1 Z" />
+      <path d="M58.6 28.9 Q57.0 27.6 55.7 27.7 Q56.6 28.8 58.6 28.9 Z" />
+      <path d="M60.3 30.2 Q56.9 30.5 54.9 31.2 Q57.0 31.0 60.3 30.2 Z" />
+      <path d="M58.2 33.0 Q56.4 33.6 56.2 34.9 Q57.6 34.7 58.2 33.0 Z" />
+      <path d="M63.3 33.5 Q63.3 35.4 64.2 36.3 Q64.4 35.1 63.3 33.5 Z" />
+      <path d="M62.2 29.7 Q59.0 30.7 57.4 32.2 Q59.5 31.7 62.2 29.7 Z" />
+      <path d="M61.0 28.2 Q60.4 25.4 59.2 23.9 Q59.4 25.8 61.0 28.2 Z" />
+      <path d="M60.2 34.7 Q59.0 35.9 59.5 37.1 Q60.5 36.4 60.2 34.7 Z" />
+      <path d="M63.2 29.2 Q66.0 27.0 67.0 24.9 Q65.0 26.1 63.2 29.2 Z" />
+      <path d="M60.4 29.1 Q58.9 27.4 57.6 26.9 Q58.4 28.2 60.4 29.1 Z" />
+      <path d="M47.5 63.8 Q46.3 65.8 46.4 67.3 Q47.3 66.1 47.5 63.8 Z" />
+      <path d="M44.5 60.4 Q41.9 61.1 40.7 62.5 Q42.5 62.2 44.5 60.4 Z" />
+      <path d="M49.9 60.9 Q49.4 62.4 49.8 63.4 Q50.2 62.4 49.9 60.9 Z" />
+      <path d="M49.4 63.1 Q48.9 65.7 49.1 67.5 Q49.5 65.8 49.4 63.1 Z" />
+      <path d="M48.8 58.1 Q45.9 58.3 44.2 59.2 Q46.1 59.3 48.8 58.1 Z" />
+      <path d="M50.9 57.5 Q53.5 54.9 54.7 52.8 Q52.9 54.4 50.9 57.5 Z" />
+      <path d="M56.2 57.4 Q57.7 58.1 58.5 57.2 Q57.5 56.5 56.2 57.4 Z" />
+      <path d="M49.3 61.2 Q48.3 62.7 48.9 63.9 Q49.9 63.0 49.3 61.2 Z" />
+      <path d="M55.0 60.5 Q56.7 62.4 58.4 62.7 Q57.4 61.3 55.0 60.5 Z" />
+      <path d="M50.0 57.4 Q48.3 61.0 48.3 63.5 Q49.6 61.3 50.0 57.4 Z" />
+      <path d="M53.0 62.0 Q54.5 65.6 56.0 67.6 Q55.2 65.3 53.0 62.0 Z" />
+      <path d="M55.8 58.6 Q57.4 59.5 58.5 58.9 Q57.5 58.0 55.8 58.6 Z" />
+      <path d="M72.6 50.2 Q69.6 50.0 67.9 51.1 Q69.9 51.5 72.6 50.2 Z" />
+      <path d="M74.4 49.6 Q76.1 47.2 76.5 45.3 Q75.3 46.8 74.4 49.6 Z" />
+      <path d="M72.9 48.5 Q75.1 51.6 77.0 53.1 Q75.7 51.1 72.9 48.5 Z" />
+      <path d="M74.1 49.7 Q71.1 50.6 69.7 52.0 Q71.6 51.6 74.1 49.7 Z" />
+      <path d="M74.7 49.6 Q76.7 48.2 77.0 46.7 Q75.6 47.4 74.7 49.6 Z" />
+      <path d="M73.9 47.8 Q74.7 45.6 73.8 44.3 Q73.0 45.6 73.9 47.8 Z" />
+      </g>
+      <g fill="rgba(128,10,20,.45)">
+      <path d="M35.6 34.9 Q36.0 35.5 35.8 36.1 Q35.5 36.7 34.7 36.7 Q33.9 36.6 33.4 36.7 Q32.9 36.9 32.3 36.7 Q31.6 36.6 31.4 36.0 Q31.1 35.5 31.8 35.1 Q32.4 34.8 32.7 34.4 Q32.9 34.0 33.5 33.9 Q34.1 33.7 34.7 34.0 Q35.3 34.3 35.6 34.9 Z" />
+      <path d="M62.7 29.4 Q62.9 29.6 62.7 29.9 Q62.5 30.1 62.2 30.4 Q62.0 30.6 61.7 30.5 Q61.4 30.3 61.1 30.3 Q60.7 30.2 60.6 29.9 Q60.4 29.6 60.4 29.3 Q60.4 28.9 60.8 28.7 Q61.2 28.6 61.6 28.6 Q62.0 28.7 62.2 28.9 Q62.5 29.1 62.7 29.4 Z" />
+      <path d="M50.8 57.2 Q50.9 57.5 51.0 58.0 Q51.0 58.4 50.5 58.6 Q50.0 58.8 49.6 58.7 Q49.2 58.5 48.6 58.5 Q48.0 58.5 47.9 58.0 Q47.9 57.6 47.9 57.0 Q47.8 56.5 48.4 56.4 Q49.0 56.2 49.6 56.2 Q50.1 56.2 50.4 56.5 Q50.8 56.8 50.8 57.2 Z" />
+      <path d="M74.4 49.6 Q74.7 49.8 74.7 50.0 Q74.6 50.3 74.4 50.5 Q74.1 50.7 73.8 50.6 Q73.5 50.5 73.3 50.3 Q73.1 50.2 73.1 50.0 Q73.2 49.8 73.0 49.5 Q72.9 49.2 73.2 49.2 Q73.5 49.1 73.8 49.1 Q74.0 49.1 74.1 49.3 Q74.2 49.5 74.4 49.6 Z" />
+      </g>
+    </g>
+    <g className="runs" fill="rgba(70,0,6,.85)" filter="url(#mh-nv-splat-rough)">
+      <path className="run" d="M33.5 37.8 C 33.4 45.0, 33.9 50.4, 34.0 55.8 C 34.5 56.9, 34.6 46.8, 34.5 37.8 Z" />
+      <path className="run" d="M61.5 31.2 C 61.4 36.0, 61.9 39.6, 62.0 43.2 C 62.5 43.9, 62.6 37.2, 62.5 31.2 Z" />
+      <path className="run" d="M49.5 59.5 C 49.4 65.5, 49.9 70.0, 50.0 74.5 C 50.5 75.4, 50.6 67.0, 50.5 59.5 Z" />
+    </g>
+  </svg>
+);
+const XmasNovelAxCrack = () => (
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M50 46 L36 30 L28 8 M50 46 L70 34 L94 26 M50 46 L74 56 L100 60 M50 46 L58 70 L62 100 M50 46 L34 62 L10 74 M50 46 L18 44 L0 40 M36 30 L22 28 M74 56 L82 72 M34 62 L30 84" stroke="rgba(0,0,0,.55)" strokeWidth=".9" vectorEffect="non-scaling-stroke" />
+      <path d="M50 46 L36 30 L28 8 M50 46 L70 34 L94 26 M50 46 L74 56 L100 60 M50 46 L58 70 L62 100 M50 46 L34 62 L10 74 M50 46 L18 44 L0 40 M36 30 L22 28 M74 56 L82 72 M34 62 L30 84" stroke="rgba(225,230,240,.5)" strokeWidth=".45" vectorEffect="non-scaling-stroke" />
+    </g>
+  </svg>
+);
+// 合図(音の担当が聞ける口): 窓へ 'mh-xmas-novel-ax-cue' を出す(detail: { ax, row })
+const xmasNovelAxCue = (list, row) => { try { if (typeof window !== 'undefined' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-xmas-novel-ax-cue', { detail: { ax: list, row: row ? row.id : '' } })); } catch (e) { /* 合図が出せなくても読み進める */ } };
 // 遺影の印の読み上げ
 const XMAS_NOVEL_MOURN_LABEL = '亡くなった(写真に喪章)';
 const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, picked = '' }) => (
@@ -1488,7 +1783,8 @@ const xmasNovelSe = (kind) => {
     // 2026-11-28 社長「SEとかも明るすぎる」(台帳 r1126-093 追記1): 明るい・軽い音をやめ、手持ちの低く重い・静かな音へ。
     //   物音(tap・clap)= 低いこもった「コトッ」(trainingDice)/ オルゴール(music)= 下がっていく2音(trainingFail)/ 手がかり = 低い2音(enemyMove)/
     //   正解 = 重い「ドン」(attack。前の victory はファンファーレで、曲まで止めていた)/ はずれ = 低いうなり(trainingBad)/ 衝撃 = 今のまま(enemyAttack)
-    const map = { clap: 'trainingDice', laugh: 'enemySpecial', impact: 'enemyAttack', music: 'trainingFail', tap: 'trainingDice', clue: 'enemyMove', ok: 'attack', ng: 'trainingBad' };
+    // 手がかり・正解・はずれ・衝撃・物音は上の素材庫の音(XMAS_NOVEL_SE_LIB_DIRECT)、笑い声はファイルで鳴る。ここに残すのは素材庫に無い物だけ(対応表に鳴らない音を載せない)
+    const map = { clap: 'trainingDice', music: 'trainingFail' };
     const fn = (Audio_.fgSe || Audio_.se)[map[kind] || 'trainingDice'];
     if (typeof fn === 'function') fn();
   } catch (e) { /* 音が出せなくても読み進める */ }
@@ -1518,8 +1814,10 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
   //   r1129(社長「外の、ゲームに使ってよいと許された録音の効果音を使ってよい」): 木の扉・重い扉は録音(CC0)を1打ごとに替えて鳴らし、
   //   その下に合成の胴鳴りを小さく重ねる(録音の生々しさ+胸に来る低音)。'F.名前*' は XMAS_NOVEL_SE_ROTATE の順に替わる
-  knock: { gap: 640, hold: 450, play: [['F.knock-wood*'], ['L.knock', 1, 0, { vol: 0.5 }]] },
-  knockHeavy: { gap: 800, hold: 600, play: [['F.knock-heavy*'], ['L.knock', 1, 0, { kind: 'heavy', vol: 0.55 }]] },
+  //   r1130(社長「ドアを叩くおとももっと荒々しくどん！どん！」): 扉を叩く音は合成の荒々しい一打(knockPound)を主にし、録音は下に小さく。
+  //   帯の行からは xmasNovelKnockPound が本文の回数・強さで不揃いに叩く(下の2つは、ほかから1打だけ鳴らすとき)
+  knock: { gap: 800, hold: 600, play: [['L.knockPound', 0, 0, { count: 1 }], ['F.knock-wood*']] },
+  knockHeavy: { gap: 950, hold: 700, play: [['L.knockPound', 0, 0, { count: 1, heavy: true }], ['F.knock-heavy*']] },
   knockSoft: { gap: 420, hold: 300, play: [['L.knock', 1, 0, { kind: 'soft' }]] },
   knockGlass: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] },
   thud: { gap: 520, hold: 400, play: ['L.thudHeavy'] },
@@ -1533,7 +1831,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   rustle: { gap: 0, hold: 500, play: [['L.pageTurn', 0, 0, { vol: 1 }]] }, // r1129: 前は短い雑音(nvRustle)
   dread: { gap: 0, hold: 1500, play: ['nvDread'] },
   lightsOut: { gap: 0, hold: 1500, play: ['L.thudHeavy', ['nvDread', undefined, 120]] },
-  musicbox: { gap: 0, hold: 1800, play: ['nvMusicBox'] },
+  musicbox: { gap: 0, hold: 1800, play: ['L.musicBox'] }, // r1130: 前は fgSe.nvMusicBox(-26.9dB で吹雪の環境音に埋もれた・ミハリの点検 #8426)。節は同じ
   clap: { gap: 0, hold: 1200, play: ['nvRustle', ['nvRustle', undefined, 650]] },
   fire: { gap: 0, hold: 1500, play: ['nvFire'] },
   wind: { gap: 0, hold: 2500, play: ['nvWind'] },
@@ -1550,7 +1848,34 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   gust: { gap: 0, hold: 1500, play: ['nvGust'] },
   glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
   winding: { gap: 900, hold: 800, play: [['L.clockWind', 0, 0, { count: 5 }]] }, // r1129: 前は時計のチクを2つ。ねじの歯止めが落ちる「ジリ……」
+  //   r1130(社長「死ぬまでの描写があっさり」): 人が倒れる音を、倒れた所で替える(xmasNovelFallKind)。木の床は体の合成(膝・胴・腕)の下に前の「ドサッ」の録音を重ねる
+  fallFloor: { gap: 0, hold: 1500, play: [['L.fallFloor', 0, 0, { vol: 0.85 }], ['F.fall-heavy', 0, 240]] },
+  fallSnow: { gap: 0, hold: 1300, play: ['L.fallSnow'] },
+  fallStairs: { gap: 0, hold: 2800, play: ['L.fallStairs'] },
 });
+//  倒れた所(r1130): 文と場面の背景に「階段」= 階段を落ちる / 「雪」= 雪に倒れる / 棚・椅子など物 = 前の「ドサッ」のまま / ほか = 人が木の床へ
+const xmasNovelFallKind = (text) => {
+  const x = String(text || '');
+  if (/階段|段を|転げ落ち|突き落/.test(x)) return 'fallStairs';
+  if (/棚|本が|家具|椅子|額縁|燭台|ランタンが|時計が倒/.test(x)) return 'fall';
+  if (/雪/.test(x)) return 'fallSnow';
+  return 'fallFloor';
+};
+//  〔音:鼓動〕〔音:心臓〕を、その行の様子で替える(r1130): 意識が遠のく(〔演出:遠のく〕・「遅く」「弱く」「遠の」)= 弱まっていく心臓 /
+//    衝撃・視界が狭まる(〔演出:衝撃〕〔演出:視界狭まる〕・「速く」「早鐘」「激しく」)= 速く強く打つ心臓 / ほかは今までの心臓
+const xmasNovelHeartKind = (row) => {
+  const ax = row && Array.isArray(row.ax) ? row.ax : [];
+  const x = String((row && row.x) || '');
+  if (ax.includes('fade') || /遅く|弱く|弱ま|遠の|止まりそう|間遠/.test(x)) return 'L.heartbeatFade';
+  if (ax.includes('hit') || ax.includes('hitW') || ax.includes('tunnel') || /速く|早鐘|激しく|暴れ|跳ね/.test(x)) return 'L.heartbeatRace';
+  return 'L.heartbeat';
+};
+//  場面の背景の名前(倒れた所を選ぶとき、文に場所が無い行のため)。読む画面が背景の替わるたびに入れる
+let xmasNovelSeWhere = '';
+//  いまの場面の環境音(時計の層を足す前)。〔音:時計〕の行で、環境音の時計の層がチクタクを受け持つなら、帯の「コッ……コッ」は鳴らさない
+//    (r1130 社長「時計音が二重に聞こえる」: 帯の時計と環境音の時計が、別々の速さで同時に鳴っていた)
+let xmasNovelSeAmbBase = 'none';
+const xmasNovelAmbHasClock = (base) => base === 'clock' || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, base);
 //  効果音の印の無い帯にも、文に合わせて1回鳴らす所(r1126-093 追記3)。行ID → [音, 回数]。a/s の2つある行は両方に書く
 const XMAS_NOVEL_SE_ROW = Object.freeze({
   '2-L-12': ['knock', 2], '2-M-15': ['windGlass'], '2-5-2': ['doorGust'], '2-5-6b': ['gust'],
@@ -1569,6 +1894,35 @@ const xmasNovelKnockKind = (text) => {
   if (!hard && /窓|ガラス/.test(x)) return 'knockGlass';
   if (hard) return /玄関|戸を|重い|扉の外|力いっぱい/.test(x) ? 'knockHeavy' : 'knock';
   return 'knockSoft';
+};
+//  扉を叩く(r1130 社長「ドアを叩くおとももっと荒々しくどん！どん！みたいなかんじがいいね」)。本文で回数と強さを決め、人らしく不揃いな間で叩く。
+//    回数 = 台本の〔音:ノック×N〕か、本文の「ドン」の数(書いていなければ2)。「激しく」「何度も」「叩き続け」など = 連打(6〜8回・速く・途中で一息)/
+//    「静かに」「そっと」「小さく」 = 小さく。一覧 docs/progress/event-xmas-2026/se-quality/KNOCK-POUND.md
+const xmasNovelKnockPlan = (kind, row, times) => {
+  const x = String((row && row.x) || '');
+  const fury = /激し|乱暴|叩き続け|連打|何度も|狂った|めちゃくちゃ|ドンドンドン|どんどんどん/.test(x);
+  const quiet = !fury && /静か|そっと|小さく|控えめ|ためらいがち/.test(x);
+  const m = x.match(/ドン|どん/g);
+  let n = Number.isFinite(times) && times > 0 ? times : m ? m.length : 2;
+  if (fury) n = Math.max(n, 6);
+  n = Math.max(1, Math.min(fury ? 8 : 4, n));
+  //   「弱く」「途切れ」「下りていく」「ずるずる」 = 1打ごとに弱く・間が広がる(力が尽きていく)
+  const fade = /弱く|弱ま|途切れ|下りていく|ずるずる|力なく/.test(x);
+  return { n, every: fury ? 400 : kind === 'knockHeavy' ? 950 : 800, jitter: fury ? 0.4 : 0.34, hard: fury || /力いっぱい|強く|激し/.test(x), vol: quiet ? 0.55 : fury ? 1.1 : 1, quiet, fade };
+};
+const xmasNovelKnockPound = (kind, row, times) => {
+  const p = xmasNovelKnockPlan(kind, row, times);
+  const heavy = kind === 'knockHeavy';
+  const rec = heavy ? 'F.knock-heavy*' : 'F.knock-wood*';
+  let at = 0;
+  for (let i = 0; i < p.n; i += 1) {
+    const v = p.fade ? p.vol * Math.pow(0.72, i) : p.vol;
+    const go = () => { xmasNovelLibPlay('L.knockPound', 0, v, { count: 1, heavy, hard: p.hard && i === 0 }); if (!p.quiet && !(p.fade && i > 0)) xmasNovelLibPlay(xmasNovelSeRotate(rec), 0); };
+    if (at <= 0) go(); else xmasNovelSeTimers.push(setTimeout(go, at));
+    at += Math.round(p.every * (p.fade ? Math.pow(1.3, i) : 1) * (1 + (Math.random() - 0.5) * p.jitter));
+    if (p.n >= 5 && i === 2) at += 380; // 連打は途中で一息
+  }
+  xmasNovelSeLast = { kind, at: Date.now() };
 };
 const xmasNovelSeKindOf = (kind, row) => {
   if (kind === 'bell' || kind === 'tick' || kind === 'letter') return kind;
@@ -1595,7 +1949,18 @@ const xmasNovelSeKindOf = (kind, row) => {
   return kind === 'impact' ? 'impact' : 'thud';
 };
 //  叩く音の回数は、文の「ドン」「コン」の数(3回まで)
+//  鐘・時を打つ回数を本文から読む(r1130 社長「柱時計が1回なるとかなのになり続けてる」)。「1回鳴る」「12回」「9つ鳴る」「1度だけ」「1つめの鐘」。
+//    数が書いていなければ null(台本の〔音:鐘×N〕の回数のまま)。「十三番目の鐘」のような題・順番は回数にしない。13打まで。一覧 docs/progress/event-xmas-2026/BELL-COUNTS.md
+const XMAS_NOVEL_KANJI_NUM = Object.freeze({ 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 十一: 11, 十二: 12, 十三: 13 });
+const xmasNovelBellCountOf = (text) => {
+  const x = String(text || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const m = x.match(/(\d+|十[一二三]?|[一二三四五六七八九])\s*(回|度|つ)(?!め|目)/);
+  if (!m) return null;
+  const n = /^\d+$/.test(m[1]) ? Number(m[1]) : XMAS_NOVEL_KANJI_NUM[m[1]];
+  return Number.isFinite(n) && n >= 1 ? Math.min(13, n) : null;
+};
 const xmasNovelSeTimesOf = (kind, row, times) => {
+  if (kind === 'bell') { const c = xmasNovelBellCountOf(row && row.x); if (c) return c; }
   if (Number.isFinite(times)) return times;
   const knock = /^knock|^glassKnock/.test(kind);
   if (!knock && kind !== 'thud') return 1;
@@ -1638,11 +2003,28 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   // 素材庫の音(L. 合成・F. ファイル)は 79-xmas-novel-se.jsx が鳴らす。S. は手持ちの音を文から選び直さずにそのまま(r1126-115 追記7③)
   // 台本の〔音:ノック〕も、文で叩いた物を選び分ける(r1129。小さな「……コン」が重い「ドン」で鳴っていた)
   if (kindIn === 'L.knock') { const kk = xmasNovelKnockKind(row && row.x); if (XMAS_NOVEL_SE_SEQ[kk]) { xmasNovelRowSe('S.' + kk, Number(times) || undefined, row); return; } }
+  if (kindIn === 'L.heartbeat') { xmasNovelLibPlay(xmasNovelHeartKind(row), Number(times) || 0); return; }
+  // 台本が録音を名指しした叩く音(〔音:扉を叩く録音〕など)も、荒々しく叩く音へ(r1130「叩く系の音すべて」)。釘を打つ音は録音のまま
+  if (/^F\.knock-(wood|heavy)-/.test(String(kindIn)) && !/釘/.test(String((row && row.x) || ''))) { xmasNovelKnockPound(/heavy/.test(kindIn) ? 'knockHeavy' : 'knock', row, Number(times) || undefined); return; }
+  if (kindIn === 'F.fall-heavy') { const fk = xmasNovelFallKind(`${(row && row.x) || ''} ${xmasNovelSeWhere}`); if (fk !== 'fall') { xmasNovelSeHit(fk); return; } }
+  if (kindIn === 'F.clock-strike') { xmasNovelLibPlay(kindIn, xmasNovelBellCountOf(row && row.x) || Number(times) || 0); return; }
   if (/^[LF]\./.test(String(kindIn))) { xmasNovelLibPlay(kindIn, Number(times) || 0); return; }
+  // Q. = 予約の名前(襲われる場面の音・2026-11-29)。合成の部品にその名前ができていれば鳴らし、無ければ黙って進む
+  if (/^Q\./.test(String(kindIn))) {
+    const id = String(kindIn).slice(2);
+    try { const lib = typeof window !== 'undefined' && window.MH_SE_SYNTH; if (lib && Array.isArray(lib.list) && lib.list.some((x) => x && x.id === id)) xmasNovelLibPlay(`L.${id}`, Number(times) || 0); } catch (e) { /* 無ければ鳴らさない */ }
+    return;
+  }
   const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
+  if (kind === 'fall' || kind === 'hitFall') {
+    const fk = xmasNovelFallKind(`${(row && row.x) || ''} ${xmasNovelSeWhere}`);
+    if (fk !== 'fall') { if (kind === 'hitFall') { xmasNovelSeHit('hit'); xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(fk), 420)); } else xmasNovelSeHit(fk); return; }
+  }
+  if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return; // 環境音の柱時計の層が鳴らす(1つの時計だけ)
+  if (kind === 'knock' || kind === 'knockHeavy') { xmasNovelKnockPound(kind, row, times); return; } // r1130 荒々しく叩く
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
-  const n = Math.max(1, Math.min(3, xmasNovelSeTimesOf(kind, row, times)));
+  const n = Math.max(1, Math.min(kind === 'bell' ? 13 : 3, xmasNovelSeTimesOf(kind, row, times)));
   const wait = xmasNovelSeLast.kind === kind ? Math.max(0, seq.hold - (Date.now() - xmasNovelSeLast.at)) : 0;
   for (let i = 0; i < n; i += 1) {
     const at = wait + i * seq.gap;
@@ -1653,7 +2035,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
 //  場所の環境音(ずっと小さく鳴る・r1126-093 追記3)。背景の名前で決め、場面・背景が替わったらつなぎ目なく替える(14-audio.jsx の nvAmbient)
 //    外側(助手たちの前)・エンドの札(背景なし)は鳴らさない。下の表は背景と話が合わない所だけ
 //    C1-1 は「雪が、音を全部吸いこんでるみたい」と言う静かな山道なので静かな風。最初の夜(C1-6)・赤い字の手紙(C2-L)は夜のホール
-const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
+const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'END-G3': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
 //  2026-11-29 r1126-115 追記11②: 場所と時刻で音を重ねる(ホールは柱時計と暖炉・夜は壁越しの吹雪・屋根裏は梁のきしみ・壁の中は水滴)。
 //    夜 = 背景の名前に「夜・ろうそく・明け方・停電」がある所。12年前の場面も同じ決め方(あの夜も吹雪)
 const xmasNovelAmbientOf = (scene, bgName) => {
@@ -1672,8 +2054,33 @@ const xmasNovelAmbientOf = (scene, bgName) => {
   if (/廊下|階段/.test(bg)) return night ? 'corridorNight' : 'corridor'; // 廊下・階段: 古い床がときどき鳴る(2026-11-29 曲を減らした分、場所の音を増やす)
   return night ? 'roomNight' : 'room';
 };
+//  時計の音は、話の上で時計に意味がある所だけ(r1129 社長「ずっと時計のカチカチ音なってるのが気になる。ストーリー上ひつようなとこだけにしたほうがいい」)。
+//    鳴らすのは ①背景が柱時計の前 ②時計の音(鐘・時計・ねじ・時を打つ・振り子)の行 ③時計に触れる文(柱時計・振り子・ねじを巻く・時を打つ)の行
+//    の、その行から XMAS_NOVEL_CLOCK_SPAN 行先まで。ほかでは館の中でも時計は鳴らさない。入りと抜けは環境音のつなぎ(1.5 秒で大きく・1.2 秒で小さく)で静かに
+const XMAS_NOVEL_CLOCK_SPAN = 5;
+const XMAS_NOVEL_CLOCK_SE = /^(bell|tick)$|winding|clock|pendulum/;
+const XMAS_NOVEL_CLOCK_TEXT = /柱時計|振り子|ねじを巻|時を打/;
+const xmasNovelClockRowsCache = new WeakMap();
+const xmasNovelClockRows = (scene) => {
+  let set = xmasNovelClockRowsCache.get(scene);
+  if (set) return set;
+  set = new Set();
+  (scene.rows || []).forEach((r, i) => {
+    if (!r) return;
+    if ((typeof r.se === 'string' && XMAS_NOVEL_CLOCK_SE.test(r.se)) || XMAS_NOVEL_CLOCK_TEXT.test(String(r.x || ''))) for (let k = i; k <= i + XMAS_NOVEL_CLOCK_SPAN; k += 1) set.add(k);
+  });
+  xmasNovelClockRowsCache.set(scene, set);
+  return set;
+};
+const xmasNovelClockAt = (scene, idx, bgName) => {
+  if (!scene || scene.outside) return false;
+  if (/柱時計/.test(String(bgName || scene.bg || ''))) return true;
+  return xmasNovelClockRows(scene).has(Number.isFinite(idx) ? idx : 0);
+};
+//  館の中の環境音 → 時計に意味がある所で使う、時計の層つきの物
+const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock' });
 //  選ぶのを待つ間は、待つ間の柱時計とかぶらないよう、柱時計の層を抜いた物にする
-const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hall: 'fire', hallNight: 'stormIn', hearth: 'fire' });
+const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth' });
 const xmasNovelSetAmbient = (kind) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none'); } catch (e) { /* 音が出せなくても読み進める */ } };
 //  事件簿の曲(2026-11-28 社長「音楽で声有りはやめて」「ちゃんとばめんにあったやつに」「音無しとかばめんによって」「全体的に暗く」・台帳 r1126-093)。
 //    歌(声)の入った曲は使わない。声の有無は声の分離器で測った(表と測り方: docs/progress/event-xmas-2026/NOVEL-BGM-R1126-093.md)。
@@ -1697,7 +2104,7 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C7-B': 'silence', 'C7-P1': 'silence', 'C7-P2': 'melo_erfolg_piano', 'C7-P3': 'silence',
   'C7-4a': 'melo_erfolg_piano', 'C7-4b': 'silence', 'C7-5a': 'melo_erfolg_piano', 'C7-5b': 'silence',
   'C7-W': 'silence', 'C8-1': 'silence', 'C8-2': 'silence', 'C8-3': 'melo_erfolg_piano',
-  'C9-1': 'silence', 'C9-2': 'close_to_your_heart_alt', 'C10-1': 'silence', 'C10-2': 'silence',
+  'C9-1': 'silence', 'C9-2': 'silence', 'C10-1': 'silence', 'C10-2': 'silence',
   'C10-3': 'silence', 'C10-4': 'silence', 'C11-1': 'silence',
   'C11-N': 'melo_erfolg_piano', 'C11-A': 'melo_erfolg_piano', 'C11-B': 'silence', 'C2-X': 'silence',
   'END-X1': 'original_game_over', 'C5-X': 'silence', 'END-X2': 'original_game_over', 'C6-X': 'silence',
@@ -1709,6 +2116,8 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'OUT-O': 'original_profile', 'END-O2': 'close_to_your_heart_alt', 'OUT-O2': 'close_to_your_heart_alt', 'C12-1': 'close_to_your_heart_alt',
   'C12-2': 'melo_erfolg_piano', 'C12-3': 'silence', 'C12-4': 'silence', 'C12-5': 'silence',
   'C12-6': 'silence', 'C12-7': 'melo_erfolg_piano',
+  // 雰囲気の点検(MOOD.md): 怖い・悲しい山場の頭から明るい曲を鳴らさない。曲は抱きとめる所・ほっとした所から(下の切り替え)
+  'C9-2e': 'silence', 'C9-2k': 'silence', 'C9-2m': 'silence', 'PQ-14': 'silence', 'PO-6': 'silence', 'END-PO2': 'melo_erfolg_piano', 'OUT-JS': 'silence',
 });
 //  2026-11-29 社長「BGMを多く使いすぎてる。もっと環境音やSEで演出をしたほうがいい」: 推理サウンドノベルの手本どおり、曲は「ここぞ」の場面だけで鳴らす。
 //    鳴らすのは: 結末の札(END-*)・外側(画面の前で)・環境音の無い場所(町・助手たち)・下の表の場面。ほかの場面は曲を止め、場所の環境音(xmasNovelAmbientOf)と帯の音で空気を作る。
@@ -1747,6 +2156,10 @@ const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'END-B': [['B-3', 'silence']],
   'END-G': [['G-10', 'close_to_your_heart_alt']],
   'C12-4': [['12-4-5', 'silence']],
+  // 雰囲気の点検(MOOD.md): 子守歌は吹雪の中に単独で聞かせ、曲は抱きとめる帯・ほっとした所から
+  'C9-2': [['9-2-26', 'close_to_your_heart_alt']], 'C9-2e': [['DE-9-2-12b', 'close_to_your_heart_alt']],
+  'C9-2k': [['DK-9-2-9b', 'close_to_your_heart_alt']], 'C9-2m': [['DM-9-2-12b', 'close_to_your_heart_alt']],
+  'PQ-14': [['PQ-14-9', 'melo_erfolg_piano']], 'OUT-JS': [['OUT-JS-2', 'close_to_your_heart_alt']], 'END-G3': [['G3-7', 'silence']],
 });
 //  歌の入った曲を、まちがって鳴らさないための網(台本データの古い曲の鍵が残っていても、声の無い曲へ替える)
 const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
@@ -2019,6 +2432,7 @@ const XmasNovelWrap = ({ text, shown, max, ruby, ink }) => {
 const xmasNovelWrap = (text, max) => <XmasNovelWrap text={text} max={max} />;
 // ---- 文の置き方(台帳 r1126-052): 台詞・地の文・効果音で分ける ----
 //  効果音の帯(台本の「(効果音)」の印 = fx に se): 真ん中寄せ・大きめ・字間をあける。うしろの(説明書き)は小さい2行目に
+const XMAS_NOVEL_END_CLOSE_HOLD_MS = 4000; // 結末の締めの札: 「おしまい」が出るまでタップで閉じない
 const xmasNovelIsSeRow = (row) => !!(row && row.t === 'band' && Array.isArray(row.fx) && row.fx.includes('se'));
 const xmasNovelSplitSe = (s) => {
   const i = String(s || '').search(/[(（]/);
@@ -2276,8 +2690,8 @@ const XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1';
 const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([
   { k: 'bgm', label: '曲', icon: '🎵', note: '流れる曲', gradient: 'from-fuchsia-500 to-pink-500', ring: 'border-fuchsia-400' },
   { k: 'se', label: '効果音', icon: '🔔', note: '扉・足音・鐘などの1回の音', gradient: 'from-cyan-500 to-indigo-500', ring: 'border-indigo-400' },
-  { k: 'amb', label: '環境音', icon: '🌬️', note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音', gradient: 'from-emerald-500 to-teal-500', ring: 'border-emerald-400' },
-  { k: 'clock', label: '時計', icon: '🕰️', note: '時計の音(選ぶのを待つ間のチクタク)', gradient: 'from-amber-500 to-orange-500', ring: 'border-amber-400' },
+  { k: 'amb', label: '環境音', icon: '🌬️', note: '風・吹雪・暖炉・きしみなど、ずっと鳴る音', gradient: 'from-emerald-500 to-teal-500', ring: 'border-emerald-400' },
+  { k: 'clock', label: '時計', icon: '🕰️', note: '柱時計の振り子と、選ぶのを待つ間のチクタク', gradient: 'from-amber-500 to-orange-500', ring: 'border-amber-400' },
 ]);
 const xmasNovelVolumeNormalize = (raw) => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -2285,9 +2699,13 @@ const xmasNovelVolumeNormalize = (raw) => {
   XMAS_NOVEL_VOLUME_KINDS.forEach(({ k }) => { const n = Number(src[k]); out[k] = Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 100; });
   return out;
 };
-//  0〜100 → 倍率(100 = 1倍 = 今までどおり。下へ 30dB の幅。0 は消す)
-const xmasNovelVolumeScale = (pct) => (pct <= 0 ? 0 : Math.pow(10, ((Math.min(100, pct) - 100) * 0.3) / 20));
-const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return { bgm: xmasNovelVolumeScale(v.bgm), se: xmasNovelVolumeScale(v.se), amb: xmasNovelVolumeScale(v.amb), clock: xmasNovelVolumeScale(v.clock) }; };
+//  0〜100 → 倍率(100 = 1倍 = ゲームの音量 100 の大きさ。0 は消す)。
+//  2026-11-29 社長「音量が1でもでかすぎる」: 前は 100 から下へ 30dB の幅しかなく、1 でも 100 の約3%の大きさで鳴っていた。
+//  人の耳に合わせて小さい側ほど細かく効く「目盛り/100 の k 乗」にした(1 はほとんど聞こえない)。
+//  効果音・環境音・時計は 3乗(50 で約 -18dB。ゲームの効果音の 50 = -20dB とほぼ同じ)、曲は 4乗(50 で約 -24dB。ゲームの BGM の 50 = -27.5dB とほぼ同じ)
+const XMAS_NOVEL_VOLUME_CURVE = Object.freeze({ bgm: 4, se: 3, amb: 3, clock: 3 });
+const xmasNovelVolumeScale = (pct, k = 3) => (pct <= 0 ? 0 : Math.pow(Math.min(100, pct) / 100, k));
+const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return Object.fromEntries(['bgm', 'se', 'amb', 'clock'].map((k) => [k, xmasNovelVolumeScale(v[k], XMAS_NOVEL_VOLUME_CURVE[k])])); };
 const xmasNovelVolumeLoad = async () => { try { return xmasNovelVolumeNormalize(await storeGet(XMAS_NOVEL_VOLUME_KEY, null, false)); } catch (e) { return xmasNovelVolumeNormalize(null); } };
 const xmasNovelVolumeStore = async (vol) => { try { await storeSet(XMAS_NOVEL_VOLUME_KEY, xmasNovelVolumeNormalize(vol), false); return true; } catch (e) { return false; } };
 const xmasNovelVolumeApply = (vol) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setNovelVolume === 'function') Audio_.setNovelVolume(vol ? xmasNovelVolumeScales(vol) : null); } catch (e) { /* 音が出せなくても読み進める */ } };
@@ -2469,6 +2887,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [reply, setReply] = useState(null); // { list:[行], i, then, q } 問いの返しを読んでいるところ
   const [shown, setShown] = useState(0); // 文字送りで出した字数
   const [fx, setFx] = useState(null); // { kind, n }
+  const [axNow, setAxNow] = useState(null); // { list, n } 襲われる場面の一瞬の演出(衝撃・影・手)
   const [curtain, setCurtain] = useState(null);
   const [transit, setTransit] = useState(null); // { dir:'in'|'out', n } 外側⇔ゲームの中の切り替え(画面に吸い込まれる/画面から引く) // 'down'(下りて閉じたまま)/ 'up'(上がっていく)
   const replayRef = useRef(false);
@@ -2478,9 +2897,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const card = cards[0] || null;
   const setCard = (c) => setCards((list) => (c ? [...list, c] : []));
   const [sheet, setSheet] = useState(null); // 'book' / 'log' / 'menu' / { kind:'present'|'person'|'action', q }
+  const clockHereRef = useRef(false); // いま読んでいる所が、時計に意味がある所か(r1129・下の環境音の所で毎回入れる)
   // 選択肢・推理の問い・名指しを待っている間は、柱時計のチク・タクを小さく繰り返す。選ぶ・窓を閉じると止まる(社長「選択肢の待ち時間はチクタクって時計おとが流れる」・r1126-093 追記2)
   useEffect(() => {
     if (!sheet || typeof sheet !== 'object' || !sheet.q) return undefined;
+    if (!clockHereRef.current) return undefined; // r1129: 時計に意味がある所で選ぶ時だけ(xmasNovelClockAt)
     let high = true;
     // 重い振り子の柱時計を1秒に1打(79-xmas-novel-se.jsx の xmasNovelClockTick・r1126-115 追記13。前は 0.64 秒おきのチクタク)
     const tick = () => { xmasNovelClockTick(!high); high = !high; };
@@ -2624,23 +3045,33 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   // 既読飛ばしの間は帯の1回の音を止める(r1126-093 追記3)
   useEffect(() => { xmasNovelSeQuiet = !!skip; if (skip) { xmasNovelSeStop(); xmasNovelLibStopAll(); } }, [skip]);
+  useEffect(() => { if (!axNow || axNow.list.includes('splat')) return undefined; const id = setTimeout(() => setAxNow((v) => (v && v.n === axNow.n ? null : v)), 1800); return () => clearTimeout(id); }, [axNow]);
   // 場所の環境音: 読んでいる場面の背景で決め、題の画面は柱時計。選択肢を待つ間のチクタクとかぶる柱時計は、その間だけ止める。
   //   既読飛ばしで場面がつぎつぎ替わっても重ねないよう、0.35 秒落ち着いてから替える。閉じたら止める
   const ambSceneId = st && st.scene ? st.scene.id : '';
+  //  場面が変わったら、鳴っている鐘など素材庫の音を、残響ごと 0.8 秒で静かに抜く(r1130 社長「柱時計が1回なるとかなのになり続けてる」)
+  const seSceneRef = useRef('');
+  useEffect(() => { if (seSceneRef.current && seSceneRef.current !== ambSceneId) xmasNovelLibStopAll(0.8); seSceneRef.current = ambSceneId; }, [ambSceneId]);
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
+  xmasNovelSeWhere = ambBg; // 倒れた所を選ぶとき、文に場所が無い行のため(r1130)
+  xmasNovelSeAmbBase = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : 'none'; // 帯の時計と環境音の時計を重ねない(r1130)
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   //  遺体・倒れた影を見つける行の暗転のあいだは、環境音も消して無音の間にする(死の見せ方の作り直し)。明けて低い一音が鳴ったあと、1.6 秒おいて戻す
+  const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
+  clockHereRef.current = ambClock;
   const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip);
   const ambHushWas = useRef(false);
   useEffect(() => {
-    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
+    // 題の画面は時計を鳴らさず、壁の向こうの吹雪だけ(r1129。前は柱時計のチク・タク)
+    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'stormIn' : 'none';
+    if (mode === 'read' && ambClock && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_WITH_CLOCK[kind];
     if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
     if (ambHush && mode === 'read') kind = 'none';
     const back = ambHushWas.current && !ambHush;
     ambHushWas.current = ambHush;
     const id = setTimeout(() => xmasNovelSetAmbient(kind), ambHush ? 0 : back ? 1600 : 350);
     return () => clearTimeout(id);
-  }, [mode, ambSceneId, ambBg, ambWait, ambHush]);
+  }, [mode, ambSceneId, ambBg, ambWait, ambHush, ambClock]);
   useEffect(() => () => { xmasNovelSeQuiet = false; xmasNovelSetAmbient('none'); }, []);
   const persist = (next, now = false) => {
     saveRef.current = next; setSave(next);
@@ -2679,6 +3110,15 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const holding = !!(hold && row && hold.id === row.id && !reply);
   const releaseHold = () => { const fn = holdFireRef.current; holdFireRef.current = null; setHold(null); if (fn) fn(); };
 
+  // 遺体・倒れた影の行の鍵。並ぶ人ぜんぶで作る(「あつと、きゅうこが」の次の「2人とも」で暗転し直さない)
+  const bodyKeyOf = (r, s0) => {
+    if (!r || r.t !== 'band') return '';
+    if (!r.body) return Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '';
+    const sc0 = s0 && s0.cur ? xmasNovelSceneById(S, s0.cur.scene) : null;
+    const rows0 = sc0 && Array.isArray(sc0.rows) ? sc0.rows : [];
+    const ws = xmasNovelBodiesOf(rows0, rows0.indexOf(r), s0 && s0.cur && s0.cur.flags);
+    return ws.length ? [...ws].sort().join('+') : r.body;
+  };
   // 行に着いたとき: 読んだ印・演出・手がかり・ログ
   const arriveRow = (r, base, opts = {}) => {
     if (!r) return base;
@@ -2690,7 +3130,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const later = [];
     const soon = (fn) => { if (holdMs) later.push(fn); else fn(); };
     // 遺体・倒れた影が初めて出る行(暗転して明ける行)は、一音を明ける瞬間へ回す(死の瞬間の間・下の xmasNovelDeathCue)
-    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!(r.body || (Array.isArray(r.fx) && r.fx.includes('fallen'))) && (r.body || `fallen-${r.id}`) !== lastBodyRef.current;
+    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!bodyKeyOf(r, s) && bodyKeyOf(r, s) !== lastBodyRef.current;
     xmasNovelSeStop();
     soon(() => {
       if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
@@ -2700,6 +3140,19 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     // 章の札の下で着いた行は、札を閉じてから揺らす(札に隠れて見えなかった)
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) { if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id]; else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]); }
+    // 結末の締め(最後の「—— おしまい」の行): 暗転して題がゆっくり浮かび、少し置いて「おしまい」(本文の前の題は出さない・xmasNovelEndTitleRow)
+    if (r.t === 'band' && typeof r.k === 'string') {
+      const esc = xmasNovelSceneById(S, r.k.split(':')[0]);
+      if (esc && xmasNovelIsEndCloseRow(esc, r)) {
+        const tr = xmasNovelEndTitleRow(esc);
+        const m = /^(?:.*?\s)?(エンディング)「(.+)」\s*$/.exec(String(tr.x || ''));
+        pendingFxRef.current = null; setFx(null);
+        setCard({ kind: 'endClose', head: m ? m[1] : 'エンディング', name: m ? m[2] : ((esc.ending && esc.ending.name) || ''), text: xmasNovelFill(r.x, playerName), at: Date.now() });
+        setShown(99999);
+        setLog((l) => [...l.slice(-299), { who: '', text: xmasNovelFill(tr.x, playerName) }, { who: '', text: xmasNovelFill(r.x, playerName) }]);
+        return s;
+      }
+    }
     if (r.t === 'band' && Array.isArray(r.fx)) {
       const vis = r.fx.find((f) => ['dark', 'white', 'red', 'light', 'bleed'].includes(f));
       const p = { id: r.id, vis, bleedAfter: r.fx.includes('bleed') && r.fx.includes('red'), shake: r.fx.includes('shake') };
@@ -2709,9 +3162,20 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       if (r.fx.includes('curtainUp')) { setCurtain('up'); setTimeout(() => setCurtain((c) => (c === 'up' ? null : c)), 1700); }
       if (r.fx.includes('title') || r.fx.includes('chapter')) { setCard({ kind: r.fx.includes('title') ? 'title' : 'band', text: r.x }); setShown(99999); return s; }
     } else { pendingFxRef.current = null; setFx((f) => (f && f.kind === 'dark' ? null : f)); }
+    // 襲われる場面の一瞬の演出(〔演出:衝撃〕〔演出:犯人の影〕〔演出:手〕)。既読飛ばし中は出さない。〔間〕のある行は間のあとに
+    {
+      const mo = Array.isArray(r.ax) ? r.ax.filter((a) => XMAS_NOVEL_AX_MOMENT.includes(a)) : [];
+      if (mo.length && !skip) {
+        const go = () => { setAxNow({ list: mo, n: Date.now() }); if (mo.includes('hit') || mo.includes('hitW')) xmasNovelQuake(stageRef.current, 2); xmasNovelAxCue(mo, r); };
+        if (holdMs) later.push(go); else go();
+      } else {
+        setAxNow(null); // 血しぶきは次の行で消える
+        if (Array.isArray(r.ax) && r.ax.length && !skip) xmasNovelAxCue(r.ax, r);
+      }
+    }
     // 遺体・倒れた影が初めて出る行: 文のあいだは暗転、出きってから明けて出す(同じ人が続く行はそのまま)
     {
-      const bodyKey = r.t === 'band' ? (r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '')) : '';
+      const bodyKey = bodyKeyOf(r, s);
       if (bodyKey && bodyKey !== lastBodyRef.current) { setReveal({ id: r.id, stage: skip ? 'show' : 'dark', fast: !unreadRef.current, n: Date.now() }); if (!skip && !opts.quiet) xmasNovelDeathCue('dark', r); }
       else setReveal(null);
       if (bodyKey) lastBodyRef.current = bodyKey; // 台詞をはさんで同じ人の影に戻るときは、暗転させない(場面が替わったら忘れる)
@@ -2833,12 +3297,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const advance = () => {
     if (card) {
       if (card.kind === 'ending') return;
+      // 結末の締めは、題が浮かびきるまでのタップでは閉じない(余韻を飛ばさない。既読スキップ中は止めない)
+      if (card.kind === 'endClose' && !skip && Date.now() - (card.at || 0) < XMAS_NOVEL_END_CLOSE_HOLD_MS) return;
       setCards((list) => list.slice(1));
       // 章の札を閉じたら、黒から場面が明ける(既読スキップ中は出さない)
       if (card.kind === 'chapter' && cards.length === 1 && pendingSwRef.current) { const v = pendingSwRef.current; pendingSwRef.current = null; if (!skip) fireSw(v); }
       if (cards.length === 1 && pendingQuakeRef.current) { const lv = pendingQuakeRef.current; pendingQuakeRef.current = 0; if (!skip) setTimeout(() => xmasNovelQuake(stageRef.current, lv), 250); }
       // 題字・帯の札は、その行そのもの。札を閉じたら次の行へ(章の札は行ではないので、閉じるだけ)
-      if ((card.kind === 'title' || card.kind === 'band') && cards.length === 1) goNext();
+      if ((card.kind === 'title' || card.kind === 'band' || card.kind === 'endClose') && cards.length === 1) goNext();
       return;
     }
     goNext();
@@ -3057,6 +3523,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   // ---- 読む画面 ----
   const isBand = row && row.t === 'band';
   const isLine = row && row.t === 'line';
+  // 襲われる・死に近づく場面の視界(場面の頭からいまの行までの〔演出〕を重ねる)と、この行だけの演出
+  const vision = mode === 'read' && scene && st && st.cur ? xmasNovelVisionAt(scene, st.cur.idx) : {};
+  const rowAx = row && Array.isArray(row.ax) ? row.ax : [];
+  const axLast = rowAx.includes('last') && (isLine || isBand);
+  const axFadeText = rowAx.includes('fade') && !typing;
   const darkNow = fx && fx.kind === 'dark';
   const name = isLine ? xmasNovelNameOf(row) : '';
   const rowRuby = (row && rubyRef.current.at.get(row)) || null; // ふりがな(r1126-117)
@@ -3073,17 +3544,49 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   );
   const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues; // 候補を絞る問い(r1126-099 追記1)
   return (
-    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}>
+    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
+      data-ax-tilt={vision.tilt || undefined} data-ax-last={axLast ? '' : undefined} data-ax-fadetext={axFadeText ? '' : undefined}>
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
         {!darkNow && (isLine || (isBand && xmasNovelIsSilhouette(row))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
         {sw && <div key={`sw-${sw.n}`} className={`mh-nv-sw ${sw.kind}${sw.fast ? ' fast' : ''}`} data-xmas-novel-switch={sw.kind} />}
         {sw && sw.place && <div key={`place-${sw.n}`} className={`mh-nv-place mh-nv-serif${sw.kind === 'past' ? ' past' : ''}${sw.fast ? ' fast' : ''}`} data-xmas-novel-place>{sw.place}</div>}
-        {isBand && row.body && !revealDark && <XmasNovelBody key={`body-${row.body}`} bg={bg} who={xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} />}
+        {isBand && row.body && !revealDark && (() => {
+          const rows = scene && Array.isArray(scene.rows) ? scene.rows : [];
+          const ws = xmasNovelBodiesOf(rows, rows.indexOf(row), st && st.cur && st.cur.flags);
+          const list = ws.length ? ws : [xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)];
+          // 奥の人から描いて、手前(1人目)を上に重ねる
+          return list.map((w, i) => ({ w, i })).reverse().map(({ w, i }) => (
+            <XmasNovelBody key={`body-${w}`} bg={bg} who={w} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} slot={{ i, n: list.length }} dim={i === list.length - 1} />
+          ));
+        })()}
         {isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && <XmasNovelFallen />}
         {reveal && reveal.id === rowKey && <div key={`veil-${reveal.n}`} className={`mh-nv-veil ${reveal.stage}${reveal.fast ? ' fast' : ''}`} data-xmas-novel-veil={reveal.stage} />}
+        {isLine && row.n === '？？？' && !darkNow && <div key={`vvig-${row.id}`} className="mh-nv-voice-vig" data-xmas-novel-voice-vig aria-hidden="true" />}
         {fx && <div key={fx.n} className={`mh-nv-fx ${fx.kind}`} />}
+        {(vision.tunnel || vision.blur || vision.pulse || vision.fade) && (
+          <div className="mh-nv-vision" aria-hidden="true" data-xmas-novel-vision={Object.keys(vision).join(' ')}>
+            {vision.blur && <div className="blur" data-lv={vision.blur} />}
+            {vision.fade && <div key={`dim-${vision.fade}`} className="dim" data-lv={vision.fade} />}
+            {vision.tunnel && <div key={`tun-${vision.tunnel}`} className="tun" data-lv={vision.tunnel} />}
+            {vision.pulse && <div className="beat" data-lv={vision.pulse} />}
+          </div>
+        )}
+        {axNow && (
+          <div key={`ax-${axNow.n}`} className="mh-nv-ax" aria-hidden="true" data-xmas-novel-ax={axNow.list.join(' ')}>
+            {axNow.list.includes('hit') && <><div className="flash red" /><div className="crack"><XmasNovelAxCrack /></div></>}
+            {axNow.list.includes('hitW') && <><div className="flash white" /><div className="crack"><XmasNovelAxCrack /></div></>}
+            {axNow.list.includes('culprit') && <div className="culprit"><XmasNovelAxCulprit /></div>}
+            {axNow.list.includes('hand') && <div className="hand"><XmasNovelAxHand /></div>}
+            {axNow.list.includes('splat') && <div className="splat"><XmasNovelAxSplat /></div>}
+          </div>
+        )}
+        {axLast && (
+          <div key={`last-${row.id}`} className="mh-nv-last mh-nv-serif" data-xmas-novel-last>
+            <div className="in"><XmasNovelWrap text={text} shown={shown} ruby={null} /></div>
+          </div>
+        )}
         <XmasNovelPaperLayer row={(isBand || isLine) ? row : null} text={text} shown={shown} fill={(x) => xmasNovelFill(x, playerName)} fast={fxFast(unreadRef.current)} still={skip} />
         {isBand && Array.isArray(row.fx) && row.fx.includes('letter') && <XmasNovelPaperArea key={`letter-${row.id}`} k={`letter-${row.id}`} still={skip}><div className="mh-nv-letter mh-nv-serif" data-xmas-novel-letter>{String(text).replace(/／/g, '\n')}</div></XmasNovelPaperArea>}
         {inside && <div className="mh-nv-crt" data-xmas-novel-inside />}
@@ -3153,6 +3656,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div className="mh-nv-card-title mh-hr-flick mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[38px]">{xmasNovelWrap(card.title, 10)}</div>
             <div className="mh-nv-rule" />
             <div className="mh-nv-card-hint mt-6 text-[11px] text-slate-400">タップで進む</div>
+          </div>)}
+          {card.kind === 'endClose' && (<div className={`mh-nv-plain mh-nv-cardtext mh-nv-endclose${skip ? ' fast' : ''}`} data-xmas-novel-end-close>
+            <div className="mh-nv-endclose-head mh-nv-serif text-[14px] tracking-[0.5em] text-slate-300">{card.head}</div>
+            <div className="mh-nv-endclose-rule" />
+            <div className="mh-nv-endclose-name mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[40px]">{xmasNovelWrap(`「${card.name}」`, 10)}</div>
+            <div className="mh-nv-endclose-rule" />
+            <div className="mh-nv-endclose-close mh-nv-serif mt-5 text-[15px] tracking-[0.2em] text-slate-200">{card.text}</div>
+            <div className="mh-nv-endclose-hint mt-6 text-[11px] text-slate-400">タップで進む</div>
           </div>)}
           {(card.kind === 'title' || card.kind === 'band') && (<div className="mh-nv-plain mh-nv-cardtext">
             <div className="mh-nv-rule" />

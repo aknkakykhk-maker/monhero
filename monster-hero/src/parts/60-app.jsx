@@ -7401,9 +7401,21 @@ function MonsterHeroGame() {
       //   中身(経験値・ポイントの合計・記録)は変えない。日付だけ。キーの名前・形はそのまま。フラグを先に立てて二重に戻さない
       //   (オートで挑むのごほうびは 96 の CARD_AUTO_REWARD_RESET_* で別に戻している)。ほかの日は何もしない
       await runDayReset20261107({ storeGet, storeSet });
-      const savedSeVolume = await storeGet('mh_se_volume', DEFAULT_VOLUME, false);
+      // 音量の目盛りを新しい曲線へ一度だけ置き換える(volumeCurveMigratePct の説明のとおり)。
+      //   控え → 印 → 値 の順に書く(途中で止まっても二重には置き換わらない)。保存の無い・読めない値は触らない(既定 30 のまま)
+      if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY, false, false)) {
+        const rawSe = await storeGet('mh_se_volume', null, false), rawBgm = await storeGet('mh_bgm_volume', null, false);
+        const nextSe = volumeCurveMigratePct(rawSe, 'se'), nextBgm = volumeCurveMigratePct(rawBgm, 'bgm');
+        if ((nextSe !== null || nextBgm !== null) && (await storeGet(VOLUME_CURVE_PREV_KEY, null, false)) === null) {
+          await storeSet(VOLUME_CURVE_PREV_KEY, { v: 1, se: nextSe !== null ? rawSe : null, bgm: nextBgm !== null ? rawBgm : null }, false);
+        }
+        await storeSet(VOLUME_CURVE_MIGRATED_KEY, true, false);
+        if (nextSe !== null) await storeSet('mh_se_volume', nextSe, false);
+        if (nextBgm !== null) await storeSet('mh_bgm_volume', nextBgm, false);
+      }
+      const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_VOLUME, false));
       setSeVolumeState(savedSeVolume);
-      const savedBgmVolume = await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false);
+      const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false));
       setBgmVolumeState(savedBgmVolume);
       const savedAudioMuted = !!await storeGet('mh_audio_muted', false, false);
       setQuickMuted(savedAudioMuted);
@@ -7659,7 +7671,7 @@ function MonsterHeroGame() {
         const legacyDate = await storeGet(`mh_changelog_seen_${type}`, legacyChangelogSeen, false);
         // ふるいはタブ別ではなく「いま存在するID全部」で行う。タブ別にすると、
         // 振り分けを変えたときに既読が消えて未読へ戻る
-        migratedSeen[type] = Array.isArray(savedIds) ? savedIds.filter(id=>CHANGELOG_ALL_IDS.has(id)) : changelogEntriesOfTab(type).filter(entry=>legacyDate && entry.date<=legacyDate).map(entry=>entry.id);
+        migratedSeen[type] = Array.isArray(savedIds) ? changelogSeenNormalize(savedIds) : changelogEntriesOfTab(type).filter(entry=>legacyDate && entry.date<=legacyDate).map(entry=>entry.id);
         if (!Array.isArray(savedIds)) await storeSet(`mh_changelog_seen_ids_${type}`, migratedSeen[type], false);
       }
       // ★一度きりの補正。時刻で出しはじめる項目(visibleFrom)を、出る前に既読にしてしまった端末がある。
@@ -18389,7 +18401,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     run.chainMax=Math.max(run.chainMax||0,step.stage);
     setRaidXmasChain({ stage:step.stage, last:step.last, pulse:dir?(Number(prev.pulse)||0)+1:(Number(prev.pulse)||0), change:dir?{ dir, from:was, to:step.stage, broke:step.broke, down:step.halvedByDown }:(prev.change||null) });
     if(dir==='up'){
-      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(1)}`, 'up');
+      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(2)}`, 'up');
       addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
     } else if(dir==='down'){
       pushBattleLog(`連携が途切れた…(${step.broke?'同じ技を続けた':'味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');
@@ -25842,7 +25854,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           setEventReplay(null);
         };
         return(
-        <div data-event-story={eventReplay.id} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
+        <div data-event-story={eventReplay.id} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"

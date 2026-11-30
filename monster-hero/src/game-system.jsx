@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 58293c9779920f35
+// generated-sha256: fc1412a2e267be20
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6660,6 +6660,8 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
+    "audio/se-xmas-clock-tick.mp3": "f6832a130a27",
+    "audio/se-xmas-clock-tock.mp3": "a2b391b9b79f",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -6676,6 +6678,7 @@ const Audio_ = (() => {
     "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
     "audio/se-xmas-novel-laugh.mp3": "3d471d7fc744",
     "audio/se-xmas-scream-distant.mp3": "bd1155aab31e",
+    "audio/se-xmas-swell-reverse.mp3": "cbe822989d65",
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
@@ -6685,8 +6688,14 @@ const Audio_ = (() => {
     const key = AUDIO_CACHE_KEYS[url];
     return key ? `${url}?v=${key}` : url;
   };
-  const _gainFromPct = (pct) => pct <= 0 ? 0 : Math.pow(10, (-40 + (Math.min(100, pct) / 100) * 40) / 20);
-  const _bgmGain = (pct) => pct <= 0 ? 0 : Math.pow(10, (-55 + (Math.min(100, pct) / 100) * 55) / 20) * 0.55;
+  // 本編の音量の目盛り(0〜100 の1刻み)→ 口の大きさ。事件簿の音量と同じ聞こえ方の曲線(2026-11-30 社長「音量システムベースは本編採用して」・台帳 r1130)。
+  //   大きさ = (目盛り/100) の k 乗。効果音・ボタンの音・お知らせの動画は 3乗、曲(ジングルも)は 4乗。小さい側が細かく効き、1 はほぼ無音。
+  //   100 は前と同じ大きさ(効果音 1・曲 0.55)、50 も前とほぼ同じ(効果音 -18dB・曲 -24dB)。保存の値(mh_se_volume・mh_bgm_volume の 0〜100)はそのまま読む
+  //   前は dB で直線(効果音 -40〜0dB・曲 -55〜0dB)で、1 でも聞こえる大きさが残っていた。見張り tools/audio/main-sound-map-check.js
+  const MH_VOLUME_CURVE_K = { se: 3, bgm: 4 };
+  const mhVolumeCurve = (pct, k) => { const n = Number(pct); return !Number.isFinite(n) || n <= 0 ? 0 : Math.pow(Math.min(100, n) / 100, k); };
+  const _gainFromPct = (pct) => mhVolumeCurve(pct, MH_VOLUME_CURVE_K.se);
+  const _bgmGain = (pct) => mhVolumeCurve(pct, MH_VOLUME_CURVE_K.bgm) * 0.55;
   // 曲・効果音の口の土台の大きさ。事件簿が開いているあいだ(nvVol がある)は、ゲーム全体の音量を掛けない別枠にする
   //   (2026-11-29 社長「ゲーム内音量が小さいとここが100でもちいさい」→「別枠にする」・台帳 r1126-116 追記1)。
   //   事件簿の 100 = ゲームの音量 100 と同じ大きさ。ただしゲーム全体の音量が 0(=消音・超省エネなどで 0 にしている画面も含む)のときは鳴らさない
@@ -7498,7 +7507,8 @@ const Audio_ = (() => {
   //   止められるように { stop(秒) } を返す。鳴らせなかったら null
   const preloadSE = (src) => { if (enabled && src) loadBuffer(src).catch(() => {}); };
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
-  const playSeFileOn = async (src, fg) => {
+  // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
+  const playSeFileOn = async (src, fg, opts) => {
     // ボスの登場の音(バトルだけが使う)。MFバトルカードにいるあいだは裏の周回のものなので鳴らさない(下の setBackgroundSeQuiet)
     if (!enabled || !src || (backgroundSeQuiet && !fg)) return null;
     await ensure(); if (!Tone || !seBus) return null;
@@ -7507,6 +7517,8 @@ const Audio_ = (() => {
     if (!enabled || pageHidden) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
+      const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
+      if (trimDb) { try { player.volume.value = trimDb; } catch (e) {} }
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
@@ -7520,7 +7532,7 @@ const Audio_ = (() => {
     } catch (e) { return null; }
   };
   const playSeFile = (src) => playSeFileOn(src, false);
-  const fgPlaySeFile = (src) => playSeFileOn(src, true);
+  const fgPlaySeFile = (src, opts) => playSeFileOn(src, true, opts);
   // 表へ戻ったら、出口の時計が実時間どおり進んでいるかを確かめる(2026-11-15 r1115-205)。0.4秒後に印を付け、さらに0.9秒後に比べる。
   //   止まっていたら作り直して鳴らし直す(演奏中の曲があるときは作り直さず、次のタップまで待つ)。起こせていなければ、次のタップで作り直す
   let returnHealTimer = null;
@@ -7679,6 +7691,15 @@ const Audio_ = (() => {
   // 音量の保存値・seBus には触らない(手で変えた音量は上書きしない)。
   const setBackgroundSeQuiet = (on) => { backgroundSeQuiet = !!on; };
   const isBackgroundSeQuiet = () => backgroundSeQuiet; // 検査が「裏のバトルの音を止めているか」を見る口(ゲームの動きは変えない)
+  // 事件簿の音の素材ごとの基準の大きさのそろえ(dB・2026-11-29 社長「音量が1でもでかすぎる」)。測り方と幅: tools/novel/xmas-novel-se-level-check.js
+  //   大きすぎた不穏な一音は下げ、小さすぎたガラス・紙・息は上げる。口(効果音の口・響き)の手前に、名前ごとの小さな音量の節を1つずつ挟む
+  const NV_SE_TRIM_DB = { nvDread: -6, nvGlass: 7, nvRustle: 4, nvGasp: 2 };
+  const nvTrimNodes = new Map();
+  const nvTrim = (name, dest) => {
+    let byName = nvTrimNodes.get(dest); if (!byName) { byName = {}; nvTrimNodes.set(dest, byName); }
+    if (!byName[name]) byName[name] = new Tone.Gain(Math.pow(10, (NV_SE_TRIM_DB[name] || 0) / 20)).connect(dest);
+    return byName[name];
+  };
   const fgSe = {
     trainingDice: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t=Tone.now(); const n=new Tone.NoiseSynth({noise:{type:'brown'},envelope:{attack:.001,decay:.22,sustain:0},volume:-15}).connect(seBus); n.triggerAttackRelease('8n',t); setTimeout(()=>{try{n.dispose();}catch(e){}},500); },
     trainingDecide: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const s=new Tone.Synth({volume:-14}).connect(seBus); s.triggerAttackRelease('C6','16n'); setTimeout(()=>{try{s.dispose();}catch(e){}},300); },
@@ -7752,7 +7773,7 @@ const Audio_ = (() => {
     fusion: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const v = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.25, release: 0.5 }, volume: -10 }).connect(reverb); const seq = [[0,'C5','8n'],[0.12,'E5','8n'],[0.24,'G5','8n'],[0.36,'C6','8n'],[0.48,'E6','4n']]; seq.forEach(([tt, n, d]) => v.triggerAttackRelease(n, d, t + tt)); const bt = t + 0.6; const bell = new Tone.MetalSynth({ frequency: 800, envelope: { attack: 0.001, decay: 0.6, release: 0.3 }, harmonicity: 8, modulationIndex: 20, resonance: 5000, octaves: 1.5, volume: -14 }).connect(reverb); bell.triggerAttackRelease('16n', bt); const sparkle = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 0.005, decay: 0.4, sustain: 0.1, release: 0.5 }, volume: -12 }).connect(reverb); ['C6','E6','G6','C7'].forEach((n, i) => sparkle.triggerAttackRelease(n, '8n', bt + i * 0.03)); setTimeout(() => { try { v.dispose(); bell.dispose(); sparkle.dispose(); } catch (e) {} }, 2200); },
     // ===== 事件簿(ミステリーノベル)の効果音(2026-11-28 社長「ところどころのSEをもっと雰囲気出して」・台帳 r1126-093 追記2) =====
     //   どれも小さく、低く暗い音。その場で合成する(音源ファイルなし・権利の心配なし)。効果音の音量(seBus)を通る
-    //   nvTick … 柱時計のチク(high)/タク。選択肢を待つ間に繰り返す。BGM とぶつからないよう、とても小さく短い
+    //   nvTick … 小さく短い金属の「カチッ」(鍵がかかる音などの1回の効果音・効果音の口)。選択肢を待つ間の柱時計は nvClockTick(時計の口)
     nvTick: async (high) => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.MetalSynth({ frequency: high ? 640 : 470, envelope: { attack: 0.001, decay: 0.035, release: 0.02 }, harmonicity: 3.1, modulationIndex: 10, resonance: high ? 3800 : 3000, octaves: 0.8, volume: -12 }).connect(seBus); s.triggerAttackRelease('64n', t); const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(seBus); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n', t); setTimeout(() => { try { s.dispose(); k.dispose(); } catch (e) {} }, 300); },
     //   nvClockTick … 選択肢を待つ間のチク・タク(nvTick と同じ音で、事件簿の「時計の音」の音量の口を通る・r1126-116)
     nvClockTick: async (high) => { if (!enabled) return; await ensure(); if (!Tone) return; const bus = nvBusOf('clock') || seBus; const t = Tone.now(); const s = new Tone.MetalSynth({ frequency: high ? 640 : 470, envelope: { attack: 0.001, decay: 0.035, release: 0.02 }, harmonicity: 3.1, modulationIndex: 10, resonance: high ? 3800 : 3000, octaves: 0.8, volume: -12 }).connect(bus); s.triggerAttackRelease('64n', t); const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(bus); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n', t); setTimeout(() => { try { s.dispose(); k.dispose(); } catch (e) {} }, 300); },
@@ -7765,11 +7786,11 @@ const Audio_ = (() => {
     //   nvFire … 暖炉の薪がはぜる「パチ……パチ」(小さな粒がまばらに)
     nvFire: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const f = new Tone.Filter(1800, 'bandpass').connect(seBus); const n = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.001, decay: 0.025, sustain: 0 }, volume: -8 }).connect(f); [0, 0.21, 0.37, 0.8, 1.05, 1.5].forEach((d) => n.triggerAttackRelease('64n', t + d)); setTimeout(() => { try { n.dispose(); f.dispose(); } catch (e) {} }, 2100); },
     //   nvRustle … 紙・封・布のこすれる「カサ」
-    nvRustle: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const f = new Tone.Filter(2600, 'highpass').connect(seBus); const n = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.01, decay: 0.12, sustain: 0 }, volume: -14 }).connect(f); n.triggerAttackRelease('16n', t); n.triggerAttackRelease('32n', t + 0.14); setTimeout(() => { try { n.dispose(); f.dispose(); } catch (e) {} }, 600); },
+    nvRustle: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const f = new Tone.Filter(2600, 'highpass').connect(nvTrim('nvRustle', seBus)); const n = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.01, decay: 0.12, sustain: 0 }, volume: -14 }).connect(f); n.triggerAttackRelease('16n', t); n.triggerAttackRelease('32n', t + 0.14); setTimeout(() => { try { n.dispose(); f.dispose(); } catch (e) {} }, 600); },
     //   nvGlass … 窓ガラス・物の割れる「カシャ」(低めの金属の響き)
-    nvGlass: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.MetalSynth({ frequency: 260, envelope: { attack: 0.001, decay: 0.32, release: 0.1 }, harmonicity: 7.1, modulationIndex: 20, resonance: 3200, octaves: 1, volume: -12 }).connect(reverb); s.triggerAttackRelease('16n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 900); },
+    nvGlass: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.MetalSynth({ frequency: 260, envelope: { attack: 0.001, decay: 0.32, release: 0.1 }, harmonicity: 7.1, modulationIndex: 20, resonance: 3200, octaves: 1, volume: -12 }).connect(nvTrim('nvGlass', reverb)); s.triggerAttackRelease('16n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 900); },
     //   nvDread … 不穏な一音(低い2音の半音のぶつかりが、ゆっくり消える)。声・悲鳴・倒れた人が見つかった所
-    nvDread: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const v = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 0.35, decay: 0.6, sustain: 0.4, release: 1.6 }, volume: -10 }).connect(reverb); v.triggerAttackRelease(['C3', 'C#3', 'G3'], 1.1, t); setTimeout(() => { try { v.dispose(); } catch (e) {} }, 3600); },
+    nvDread: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const v = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 0.35, decay: 0.6, sustain: 0.4, release: 1.6 }, volume: -10 }).connect(nvTrim('nvDread', reverb)); v.triggerAttackRelease(['C3', 'C#3', 'G3'], 1.1, t); setTimeout(() => { try { v.dispose(); } catch (e) {} }, 3600); },
     //   nvMusicBox … オルゴールの子守歌(高い音を、小さく、ゆっくり下がる短調の4音)
     nvMusicBox: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle' }, envelope: { attack: 0.002, decay: 0.9, sustain: 0, release: 0.6 }, volume: -14 }).connect(reverb); [[0, 'E5'], [0.42, 'D5'], [0.84, 'C5'], [1.4, 'A4']].forEach(([d, n]) => s.triggerAttackRelease(n, '4n', t + d)); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 3200); },
     //   r1126-093 追記3: 足音(nvStep)・駆ける足音(nvRun)・殴られる(nvHit)・倒れる(nvFall)・悲鳴の手前の息(nvGasp)・扉(nvDoor)・吹き込む風(nvGust)
@@ -7777,7 +7798,7 @@ const Audio_ = (() => {
     nvRun: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 2, envelope: { attack: 0.002, decay: 0.07, sustain: 0 }, volume: -6 }).connect(seBus); const sf = new Tone.Filter({ frequency: 1500, type: 'bandpass', Q: 1.2 }).connect(seBus); const sc = new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.002, decay: 0.05, sustain: 0 }, volume: -4 }).connect(sf); [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach((d, i) => { s.triggerAttackRelease(i % 2 ? 'A2' : 'G2', '32n', t + d); sc.triggerAttackRelease('64n', t + d); }); setTimeout(() => { try { s.dispose(); sc.dispose(); sf.dispose(); } catch (e) {} }, 1500); },
     nvHit: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.MembraneSynth({ pitchDecay: 0.015, octaves: 3, envelope: { attack: 0.001, decay: 0.16, sustain: 0 }, volume: -2 }).connect(seBus); s.triggerAttackRelease('C3', '16n', t); const n = new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.001, decay: 0.08, sustain: 0 }, volume: 2 }).connect(seBus); n.triggerAttackRelease('64n', t); setTimeout(() => { try { s.dispose(); n.dispose(); } catch (e) {} }, 600); },
     nvFall: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const s = new Tone.MembraneSynth({ pitchDecay: 0.06, octaves: 4, envelope: { attack: 0.003, decay: 0.5, sustain: 0 }, volume: -4 }).connect(seBus); s.triggerAttackRelease('D2', '4n', t); s.triggerAttackRelease('C2', '8n', t + 0.18); const n = new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.01, decay: 0.4, sustain: 0 }, volume: -2 }).connect(seBus); n.triggerAttackRelease('8n', t + 0.05); setTimeout(() => { try { s.dispose(); n.dispose(); } catch (e) {} }, 1200); },
-    nvGasp: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const f = new Tone.Filter(1400, 'bandpass').connect(seBus); const n = new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.12, decay: 0.18, sustain: 0, release: 0.08 }, volume: 4 }).connect(f); n.triggerAttackRelease(0.16, t); try { f.frequency.rampTo(2200, 0.25, t); } catch (e) {} setTimeout(() => { try { n.dispose(); f.dispose(); } catch (e) {} }, 800); },
+    nvGasp: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const f = new Tone.Filter(1400, 'bandpass').connect(nvTrim('nvGasp', seBus)); const n = new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.12, decay: 0.18, sustain: 0, release: 0.08 }, volume: 4 }).connect(f); n.triggerAttackRelease(0.16, t); try { f.frequency.rampTo(2200, 0.25, t); } catch (e) {} setTimeout(() => { try { n.dispose(); f.dispose(); } catch (e) {} }, 800); },
     nvDoor: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const m = new Tone.MetalSynth({ frequency: 180, envelope: { attack: 0.001, decay: 0.05, release: 0.02 }, harmonicity: 3.1, modulationIndex: 8, resonance: 2500, octaves: 0.5, volume: -14 }).connect(seBus); m.triggerAttackRelease('64n', t); const f = new Tone.Filter(1800, 'lowpass').connect(seBus); const s = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.05, decay: 0.45, sustain: 0, release: 0.15 }, volume: -10 }).connect(f); s.triggerAttackRelease('A3', '8n', t + 0.08); try { s.frequency.rampTo('E3', 0.45, t + 0.08); } catch (e) {} setTimeout(() => { try { m.dispose(); s.dispose(); f.dispose(); } catch (e) {} }, 1200); },
     nvGust: async () => { if (!enabled) return; await ensure(); if (!Tone) return; const t = Tone.now(); const f = new Tone.Filter({ frequency: 800, type: 'bandpass', Q: 0.7 }).connect(seBus); const n = new Tone.NoiseSynth({ noise: { type: 'pink' }, envelope: { attack: 0.25, decay: 0.5, sustain: 0.2, release: 0.6 }, volume: 2 }).connect(f); n.triggerAttackRelease(0.6, t); try { f.frequency.rampTo(2000, 0.3, t); f.frequency.rampTo(700, 0.9, t + 0.3); } catch (e) {} setTimeout(() => { try { n.dispose(); f.dispose(); } catch (e) {} }, 2000); },
   };
@@ -7804,6 +7825,9 @@ const Audio_ = (() => {
     const nodes = []; const timers = [];
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
+      // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
+      const NV_AMB_TRIM_DB = { blizzard: -5, kitchen: -4, room: -4, wind: -3.5, roomNight: -2.5, corridorNight: -2.5 };
+      const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       // 2026-11-28 r1126-093 追記4: 前の作りは -74〜-89dB と小さく、音の大半がスマホのスピーカーで出ない 300Hz より下だった(社長「無音になってる？」)。
       //   大きさを上げ、帯域を 400〜2000Hz 寄り(スピーカーで聞こえる高さ)へ移した。目安: 効果音の音量が初期値のとき、ボタンの音と同じくらいに聞こえる
       // 2026-11-29 r1126-115 追記11②(社長「無音場面を環境音でそれっぽくする場所も増やして。展開に水を刺さない違和感ない感じで」):
@@ -7814,12 +7838,19 @@ const Audio_ = (() => {
       //   avalanche = 遠くの雪崩(45〜110 秒にまれに1回・低く長い地鳴り)/ roof = 屋根のきしみ(低く長い「ギ……」)/ floor = 廊下の床鳴り(短い「ギッ」が1〜2回)
       const NV_AMB_LAYERS = {
         wind: ['wind', 'gale', 'avalanche-'], blizzard: ['blizzard', 'gale', 'avalanche-'], room: ['room'], fire: ['fire'], clock: ['clock'],
-        hall: ['clock', 'fire-'], hallNight: ['clock', 'storm', 'roof-'], hearth: ['fire', 'clock-'], stormIn: ['storm', 'gale-'],
+        // r1129(社長「ずっと時計のカチカチ音なってるのが気になる。ストーリー上ひつようなとこだけにしたほうがいい」): 館の中の環境音からは時計の層を外し、
+        //   時計に意味がある所だけ '…Clock' の物を使う(どこで使うかは 79-screen-xmas-novel.jsx の xmasNovelClockAt)
+        hall: ['fire-'], hallNight: ['storm', 'roof-'], hearth: ['fire'], stormIn: ['storm', 'gale-'],
+        hallClock: ['clock', 'fire-'], hallNightClock: ['clock', 'storm', 'roof-'], hearthClock: ['fire', 'clock-'],
         roomNight: ['room-', 'storm', 'creak', 'roof-'], attic: ['wind-', 'gale-', 'creak', 'roof'], passage: ['hollow', 'drip'], kitchen: ['room', 'drip-'], snowCalm: ['wind-', 'gale-', 'avalanche-'],
         corridor: ['room-', 'floor'], corridorNight: ['room-', 'storm', 'floor', 'roof-'],
       };
       const layers = NV_AMB_LAYERS[kind] || [];
-      const layerOut = (name) => { const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(g); nodes.push(lg); return lg; };
+      // 柱時計のチク・タク(clock の層)だけは「時計の音」の口へ通す(2026-11-29 社長「ここの、ちっちっちっていってる音の音量が変わらない」:
+      //   表紙の柱時計が環境音の口を通っていて、事件簿の音量の「時計」を動かしても変わらなかった)。入り・抜けの大きさの動きは g と同じ
+      let gc = null;
+      const clockGain = () => { if (!gc) { gc = new Tone.Gain(0).connect(nvBusOf('clock') || seBus); nodes.push(gc); } return gc; };
+      const layerOut = (name) => { const lg = new Tone.Gain(/-$/.test(name) ? 0.5 : 1).connect(name.replace(/-$/, '') === 'clock' ? clockGain() : g); nodes.push(lg); return lg; };
       const every = (fn, lo, hi) => { const go = () => { if (nvAmb !== me) return; if (enabled) { try { fn(); } catch (e) {} } timers.push(setTimeout(go, lo + Math.random() * (hi - lo))); }; timers.push(setTimeout(go, lo * 0.5 + Math.random() * lo)); };
       layers.forEach((nameIn) => {
         const name = nameIn.replace(/-$/, ''); const out = layerOut(nameIn);
@@ -7851,8 +7882,16 @@ const Audio_ = (() => {
         if (name === 'creak') {
           // 古い木の床・梁のきしみ「ギ……ィ」: のこぎり波を細い帯に通し、音の高さを少し下げながら伸ばす
           const f = new Tone.Filter({ frequency: 1150, type: 'bandpass', Q: 6 }).connect(out);
-          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.12, decay: 0.35, sustain: 0.25, release: 0.35 }, volume: -3 }).connect(f); nodes.push(f, sy);
-          every(() => { const t = Tone.now(); const hz = 150 + Math.random() * 60; sy.triggerAttackRelease(hz, 0.55 + Math.random() * 0.4, t); sy.frequency.setValueAtTime(hz, t); sy.frequency.exponentialRampToValueAtTime(hz * 0.78, t + 0.9); f.frequency.setValueAtTime(900 + Math.random() * 500, t); }, 7000, 20000);
+          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.04, decay: 0.3, sustain: 0.25, release: 0.25 }, volume: -1 }).connect(f); nodes.push(f, sy);
+          // r1130(社長「一番最初に気づいたのは、黒羽が寝てていびきがどうたら言うシーン」): 前は 150〜210Hz(人の声の高さ)ののこぎり波が
+          //   ふくらんで下がる「グゥ……」で、夜の部屋(黒羽の部屋)・屋根裏で 7〜20 秒おきに鳴り、寝ている人のいびきに聞こえた。
+          //   声より低い 36〜52Hz の引っかかり(木がこすれて「ギ、ギギ……ィ」)にし、速さを細かくゆらす。鳴る間も 12〜32 秒へ広げ、ばらす
+          every(() => {
+            const t = Tone.now(); const hz = 36 + Math.random() * 16; const len = 0.6 + Math.random() * 0.4;
+            sy.triggerAttackRelease(hz, len, t); sy.frequency.setValueAtTime(hz, t);
+            for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.25 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6);
+            f.frequency.setValueAtTime(1100 + Math.random() * 500, t);
+          }, 12000, 32000);
         }
         if (name === 'drip') {
           // 水滴「ぴちょん」: 高い音がすっと下がる短い音を、狭い所の響き(短いこだま)に通す
@@ -7876,23 +7915,36 @@ const Audio_ = (() => {
         if (name === 'roof' || name === 'floor') {
           // roof = 屋根のきしみ(低い音がゆっくり下がる長い「ギ……」)/ floor = 廊下の床鳴り(短い「ギッ」・ときどき2回=誰かが歩いたような)
           const roof = name === 'roof';
-          const f = new Tone.Filter({ frequency: roof ? 700 : 1400, type: 'bandpass', Q: roof ? 4 : 3 }).connect(out);
-          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: roof ? { attack: 0.35, decay: 0.6, sustain: 0.3, release: 0.6 } : { attack: 0.02, decay: 0.12, sustain: 0.1, release: 0.08 }, volume: roof ? -5 : 8 }).connect(f); nodes.push(f, sy);
-          const one = (t) => { const hz = roof ? 85 + Math.random() * 30 : 200 + Math.random() * 70; const len = roof ? 1.2 + Math.random() * 0.8 : 0.16 + Math.random() * 0.1; sy.triggerAttackRelease(hz, len, t); sy.frequency.setValueAtTime(hz, t); sy.frequency.exponentialRampToValueAtTime(hz * (roof ? 0.82 : 0.9), t + len); };
-          every(() => { const t = Tone.now(); one(t); if (!roof && Math.random() < 0.4) one(t + 0.55 + Math.random() * 0.25); }, roof ? 15000 : 9000, roof ? 35000 : 22000);
+          const f = new Tone.Filter({ frequency: roof ? 1100 : 1400, type: 'bandpass', Q: roof ? 6 : 5 }).connect(out);
+          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: roof ? { attack: 0.06, decay: 0.4, sustain: 0.25, release: 0.3 } : { attack: 0.01, decay: 0.12, sustain: 0.1, release: 0.08 }, volume: roof ? -5 : 8 }).connect(f); nodes.push(f, sy);
+          // r1130(社長「いびきみたいな音がいつまでもちょこちょこ鳴ってるとこがある」): 屋根のきしみが、人の声の高さ(85〜115Hz)ののこぎり波で、
+          //   ゆっくりふくらんで下がる「グゥ……」= いびきに聞こえていた。声より低い 34〜48Hz の引っかかり(木がこすれる「ギ、ギギ……」)にし、
+          //   速さを細かくゆらして、入りを速く・短く。帯は高め(1100Hz)の細い帯へ(下の roof 用の f・sy)
+          const one = (t) => {
+            //   floor(廊下の床鳴り)も r1130 に、200〜270Hz(声の高さ)の短い「グッ」= 寝ている場面(2階の廊下の夜・黒羽が寝ている所)でいびきに聞こえた →
+            //   44〜60Hz の短い引っかかり「ギッ」(声に聞こえない)
+            const hz = roof ? 34 + Math.random() * 14 : 44 + Math.random() * 16; const len = roof ? 0.8 + Math.random() * 0.5 : 0.16 + Math.random() * 0.1;
+            sy.triggerAttackRelease(hz, len, t); sy.frequency.setValueAtTime(hz, t);
+            if (roof) { for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.3 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6); }
+            else { sy.frequency.linearRampToValueAtTime(hz * (0.8 + Math.random() * 0.4), t + len * 0.5); sy.frequency.linearRampToValueAtTime(hz * 0.85, t + len); }
+          };
+          every(() => { const t = Tone.now(); one(t); if (!roof && Math.random() < 0.4) one(t + 0.55 + Math.random() * 0.25); }, roof ? 15000 : 12000, roof ? 35000 : 30000);
         }
         if (name === 'clock') {
           const m = new Tone.MetalSynth({ frequency: 600, envelope: { attack: 0.001, decay: 0.05, release: 0.03 }, harmonicity: 3.1, modulationIndex: 12, resonance: 3600, octaves: 0.8, volume: -12 }).connect(out);
           const k = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.05, sustain: 0 }, volume: -20 }).connect(out); nodes.push(m, k);
           let high = true;
-          const tick = () => { if (nvAmb !== me || !enabled) return; try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
+          // r1129(社長「時計のかちかち音がやすっぽい」): 事件簿の振り子の録音(79-xmas-novel-se.jsx の xmasNovelClockPlay)を、この層の口へ流す。無い古い作りなら前の合成
+          const rawOut = () => { try { return { ctx: Tone.getContext().rawContext, node: out.input }; } catch (e) { return null; } };
+          const tick = () => { if (nvAmb !== me || !enabled) return; const r = typeof xmasNovelClockPlay === 'function' ? rawOut() : null; if (r && r.node && xmasNovelClockPlay(r.ctx, r.node, !high, 0.8)) { high = !high; return; } try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
           timers.push(setInterval(tick, 1000));
         }
       });
-      try { g.gain.rampTo(1, 1.5); } catch (e) { g.gain.value = 1; }
+      [g, gc].forEach((x) => { if (x) { const top = x === g ? gTop : 1; try { x.gain.rampTo(top, 1.5); } catch (e) { x.gain.value = top; } } });
+      me.clockOnClockBus = !!gc; // 検査が見る印(柱時計の層が「時計の音」の口を通っているか)
       me.stop = () => {
         timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
-        try { g.gain.rampTo(0, 1.2); } catch (e) { g.gain.value = 0; }
+        [g, gc].forEach((x) => { if (x) { try { x.gain.rampTo(0, 1.2); } catch (e) { x.gain.value = 0; } } });
         setTimeout(() => { nodes.forEach((x) => { try { if (x.stop) x.stop(); } catch (e) {} try { x.dispose(); } catch (e) {} }); }, 1400);
       };
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
@@ -7934,19 +7986,32 @@ const Audio_ = (() => {
     } catch (e) { masterOut.gain.value = 1; }
   };
   // お知らせ・ヘルプの動画にかける音量(2026-11-14 社長「予告動画の音が設定の音量と関係なく鳴る」)。
-  // 動画は曲と同じ扱いにして、BGM の音量と同じ曲線(_gainFromPct)で返す。音を切っている・BGM が 0 なら 0
+  // 動画は曲と同じ扱いにして、BGM の音量のつまみに従う(曲線は効果音と同じ 3乗の _gainFromPct。上限 1)。音を切っている・BGM が 0 なら 0
   const videoGain = () => (enabled && bgmVolumePct > 0 ? _gainFromPct(bgmVolumePct) : 0);
   // novelVolume … 事件簿の音量の倍率をいま入れているか(検査が見る口。null = 事件簿の外 = 1倍)
   // novelOutLevels … 曲・効果音・環境音・時計の音の口に入れる大きさ(計算の値と、作ってある口の実際の値)と、ゲームの音量 100 のときの大きさ(検査が見る口。音は変えない)
   const nodeGain = (n) => { try { const g = n && n.gain; const v = g && (typeof g.value === 'number' ? g.value : null); return Number.isFinite(v) ? v : null; } catch (e) { return null; } };
+  // nvMeter … 効果音・環境音・時計の口をいま流れている音の大きさ(RMS)。検査が素材ごとの大きさを測る口(初めて呼んだ口にだけ聞き耳を付ける。音は変えない)
+  const nvMeters = {};
+  const nvMeter = (k) => {
+    try {
+      if (!Tone) return null;
+      const bus = k === 'se' ? seBus : (k === 'amb' || k === 'clock') ? nvBusOf(k) : null;
+      if (!bus) return null;
+      if (!nvMeters[k]) { nvMeters[k] = new Tone.Analyser('waveform', 2048); bus.connect(nvMeters[k]); }
+      const v = nvMeters[k].getValue(); let e = 0; for (let i = 0; i < v.length; i += 1) e += v[i] * v[i];
+      return Math.sqrt(e / v.length);
+    } catch (e) { return null; }
+  };
   const novelOutLevels = () => ({
     want: { bgm: nvBgmBase() * nvScale('bgm'), se: nvSeBase() * nvScale('se'), amb: nvSeBase() * nvScale('amb'), clock: nvSeBase() * nvScale('clock') },
     node: { bgm: nodeGain(bgmGain), se: nodeGain(seBus), amb: nodeGain(nvAmbBus), clock: nodeGain(nvClockBus) },
     game100: { bgm: _bgmGain(100), se: _gainFromPct(100) },
     gamePct: { bgm: bgmVolumePct, se: seVolumePct },
     enabled,
+    ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // ---- part: 14-success-sound.jsx ----
@@ -11433,6 +11498,18 @@ const changelogRowsOfTab = (tab) => {
 // タブの振り分けを変えると、既読にしたIDが別のタブへ移る。タブごとのID一覧で
 // ふるいにかけると移った先で未読へ戻ってしまうため、こちらで残す・捨てるを決める
 const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
+// ★seenAliases は、出したあとで題・本文を書き直して印(id)が変わった項目の、前の印の一覧(2026-11-30 社長「更新のたびに古い更新も NEW として扱ってたりしない？」)。
+//   書き直す前に読んだ人の既読(mh_changelog_seen_ids_*)に前の印が残っていれば、今の印を読んだことにする。
+//   読み替えるだけで、保存のキー・形は変えない。既読が戻る方向だけ(読んだ物が NEW に戻らない)。
+//   これから書き直すときも、前の印をここへ足す(tools/changelog/changelog-id-stable-check.js が見張る・--fix で足せる)
+const CHANGELOG_ID_OF_ALIAS = new Map();
+CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
+  if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
+}));
+// 保存してある既読の印を、今ある項目の印へそろえる(前の印は今の印へ読み替え、無くなった項目の印は落とす)
+const changelogSeenNormalize = ids => Array.from(new Set((Array.isArray(ids) ? ids : [])
+  .map(id => (CHANGELOG_ALL_IDS.has(id) ? id : CHANGELOG_ID_OF_ALIAS.get(id)))
+  .filter(id => typeof id === 'string' && CHANGELOG_ALL_IDS.has(id))));
 // 更新情報の「種類」の見せ方。データには前から type があったのに画面へ出しておらず、
 // 不具合を直したのか新しく何かが増えたのかが読んでも分からなかった
 // (2026-09-05・ユーザー指摘「直近の更新情報が不具合修正との区別がついてない」)。
@@ -11594,6 +11671,28 @@ const CHANGELOG_STATUS = {
 // 30 は効果音 約-28dB・BGM 約-38dB(14-audio.jsx の _gainFromPct / _bgmGain)で、いきなり大きな音にはならない。
 // ミュートの解除(toggleQuickMute)は音量の値を変えず、保存している音量のまま鳴らし直す
 const DEFAULT_VOLUME = 30;
+// 本編の音量の保存値(mh_se_volume・mh_bgm_volume)を読むときの正規化(2026-11-30・台帳 r1130 音量の仕組みを本編へ)。
+//   キーの名前と 0〜100 の意味は変えない。数字(文字の数字も)は 0〜100 の1刻みに丸めて読む(前の段階の値・小数もそのまま近い目盛りへ)。
+//   読めない値(無い・壊れている)は既定 DEFAULT_VOLUME。書き戻さない(次に動かしたときに今の形で保存される)
+const normalizeVolumePct = (v, fallback = DEFAULT_VOLUME) => {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+};
+// 音量の目盛りの置き換え(一度だけ・2026-11-30 社長「一度だけ置き換える」・PR #8431 ミハリの (b))。
+//   前の曲線(効果音 -40〜0dB・BGM -55〜0dB の直線)で合わせていた目盛りを、新しい曲線(効果音 3乗・BGM 4乗)で同じ大きさに聞こえる目盛りへ。
+//   0 は 0、100 は 100 のまま。1〜99 は前と同じ大きさになる整数(1 以上)。読めない値は null(置き換えない)
+//   二重に置き換えない印 mh_volume_curve_migrated_v1、前の値の控え mh_volume_curve_prev_v1 { v:1, se, bgm }(元に戻すとき用)
+const VOLUME_CURVE_MIGRATED_KEY = 'mh_volume_curve_migrated_v1';
+const VOLUME_CURVE_PREV_KEY = 'mh_volume_curve_prev_v1';
+const volumeCurveMigratePct = (v, kind) => {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  if (!Number.isFinite(n)) return null;
+  const p = Math.max(0, Math.min(100, n));
+  if (p <= 0) return 0;
+  if (p >= 100) return 100;
+  const q = kind === 'bgm' ? 100 * Math.pow(10, (-55 + p * 0.55) / 80) : 100 * Math.pow(10, (-40 + p * 0.4) / 60);
+  return Math.max(1, Math.min(100, Math.round(q)));
+};
 // ログインボーナスは毎日、既存の報酬に加えてスキップチケット・序を1枚配る。
 // 4日目の「100」はもともとブリーダー経験値のつもりだったが、
 // 報酬の種類をブリーダーポイント(pt)にしていたため、使い道のないptが大量に配られていた。
@@ -25328,7 +25427,7 @@ const RhythmFitLabel=({text,maxPx,minPx,lines=2,className=''})=>{
   const {fit,style}=useRhythmFitText(ref,{text,maxPx,minPx,lines});
   return <span ref={ref} data-rhythm-label-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className={className} style={style}>{text}</span>;
 };
-const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false})=>{
+const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
   const hue=rhythmSongArtHue(song&&song.songId);
   const src=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):(song&&typeof song.artwork==='string'?song.artwork:'');
   const initial=String((song&&song.displayName)||'♪').trim().charAt(0)||'♪';
@@ -25338,6 +25437,9 @@ const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false}
       ?<img src={src} alt="" className="absolute inset-0 h-full w-full object-cover"/>
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
+    {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
+    {newMark&&<i data-rhythm-song-new aria-hidden="true" className="pointer-events-none absolute left-0 top-0 rounded-br-md px-1 text-[8px] font-black not-italic leading-[11px] tracking-wide text-slate-950"
+      style={{backgroundColor:'#fbbf24'}}>NEW</i>}
     {/* 押せることが見て分かるように、右下に小さな虫めがねを出す */}
     {zoomable&&<i aria-hidden="true" className="absolute bottom-0.5 right-0.5 flex h-5 w-5 items-center justify-center rounded-md bg-slate-950/70 text-[10px] leading-none"
       style={{backgroundColor:'rgba(2,6,23,.7)'}}>🔍</i>}
@@ -25445,6 +25547,11 @@ const useRhythmShortPortrait=()=>{
   return isShortScreen;
 };
 // 遊んだ曲の数(どれかの難易度で最後まで演奏した、またはスコアが残っている曲)
+// その曲を、どの難易度でも一度も遊んでいない(2026-11-30 社長「未プレイ曲がひとめでわかるように」)。いまの保存(スコア・遊んだ記録)を読むだけ
+const rhythmSongNeverPlayed=(bestRecords,songId)=>{
+  const rec=bestRecords&&typeof bestRecords==='object'?bestRecords[songId]:null;
+  return !(rec&&typeof rec==='object'&&Object.values(rec).some(r=>r&&(r.played===true||Number(r.bestScore)>0)));
+};
 const rhythmPlayedSongCount=bestRecords=>Object.values(bestRecords&&typeof bestRecords==='object'?bestRecords:{})
   .filter(rec=>rec&&typeof rec==='object'&&Object.values(rec).some(r=>r&&(r.played===true||Number(r.bestScore)>0))).length;
 // 5曲以上遊んだ人は、ひとことをはじめから畳んでおく(2026-10-09・社長の選択。390×844で曲の一覧が3行しか見えなかった)。
@@ -25867,7 +25974,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               data-rhythm-song-row-versions={row.versions}
               onClick={()=>setSongId(selected?entry.songId:row.pick.songId)}
               className={`flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected?'border-sky-200/90 bg-gradient-to-r from-sky-400/40 to-sky-400/5 shadow-[0_0_12px_rgba(56,189,248,.25)]':eventSong?'border-amber-300/50 bg-amber-500/[0.07]':'border-transparent border-b-white/10 bg-transparent'}`}>
-              <RhythmSongArt song={entry} marked={main}/>
+              <RhythmSongArt song={entry} marked={main} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
               {/* 曲名は**1行**で高さを固定する(はみ出すぶんは「…」)。行の高さがそろい、枠がずれない
                   (2026-09-05・ユーザー指摘「文字数で枠がずれるのがださい」)。
                   2026-09-26 に2行ぶんの確保をやめて1行にした(ユーザー指示「見本のほうがサイズ感が見やすい」)。
@@ -39816,14 +39923,15 @@ const raidXmasStoryCandidates = (totals, nowMs) => {
 
 // ---- レイドバトル(A)のモンヒロバトルの伸び方(社長決定 r1129 レイド 追記3・案3「段階の伸び＋連携」) ----
 //  ・黒いサンタのレイドバトル(A)の戦いだけ。グランドスラム(B)・ジャック・ほかの遊び(モンヒロビート・カード)には効かない。
-//  ・① 段階の伸び: 黒いサンタが受けるダメージが段階で ×1.2 / 1.4 / 1.6 / 1.8 / 2.0(最後の段階を倒したあとのサンタも 2.0)。
+//  ・① 段階の伸び: 黒いサンタが受けるダメージが段階で ×1.1 / 1.2 / 1.3 / 1.4 / 1.5(最後の段階を倒したあとのサンタも 1.5)。
 //  ・② 連携: 前の攻撃と「違う味方」かつ「違う種類の技」(近い攻撃・距離の攻撃・固有技・アシカ)でつなぐと1段上がる。
-//     1段ごとに +10%、15段まで。同じ味方が同じ種類の技を続けるか、味方が倒れると段が半分(切り捨て)。
+//     1段ごとに +5%、15段まで。同じ味方が同じ種類の技を続けるか、味方が倒れると段が半分(切り捨て)。
 //     段はターンの終わりにまとめて動く(そのターンの攻撃はみな、ターンの始めの段で数える)。
 //     だから、カードを選んでいるときの予測のダメージと、実際のダメージがずれない(どちらも getDmg を通る)。
 //  ・掛けるのは 60-app.jsx の getDmg の最後の掛け算だけ(画面に出る数字・レイドへ送る数がそのまま大きくなる)。
-const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.2, 1.4, 1.6, 1.8, 2.0]);
-const RAID_XMAS_CHAIN = Object.freeze({ perStage: 0.10, max: 15 });
+// 2026-11-30 社長「バトルで出過ぎ」→ #8314(×1.2〜2.0・1段+10%)と前(伸びなし)の間くらいへ抑えた。すでに入ったダメージは変えない
+const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.1, 1.2, 1.3, 1.4, 1.5]);
+const RAID_XMAS_CHAIN = Object.freeze({ perStage: 0.05, max: 15 });
 const RAID_XMAS_CHAIN_KIND_LABELS = Object.freeze({ melee: '近い攻撃', range: '距離の攻撃', unique: '固有技', teaching: 'アシカ' });
 const raidXmasChainInitial = () => ({ stage: 0, last: null });
 // 黒いサンタのレイドバトル(A)の敵か(グランドスラムは raidJackTier が b で始まる)
@@ -69369,6 +69477,10 @@ const xmasNovelValueOf = (k, ctx) => {
   if (/^bm_[a-z]+$/.test(k)) return xmasNovelBookmarks(ctx.endings).includes(k.slice(3)) ? 1 : 0;
   // rd_RW_5a … その場面(RW-5a)を一度でも読んでいれば 1(読んだ印 read「場面ID:行ID」から。別の編の途中まで読んだ、の条件・r1126-115)
   if (/^rd_[A-Za-z0-9_]+$/.test(k)) { const sc = `${k.slice(3).replace(/_/g, '-')}:`; return Array.isArray(ctx.read) && ctx.read.some((m) => typeof m === 'string' && m.startsWith(sc)) ? 1 : 0; }
+  // acc_kiki … いちばんあとの「人を選ぶ」推理で、その人を選んでいれば 1(台詞の {犯人にした人} と同じ人。END-B で消えた人が後で話さないように・r1129 通し点検)
+  if (/^acc_[a-z]+$/.test(k)) return ctx.acc === k.slice(4) ? 1 : 0;
+  // cl_ねじ巻きの鼻歌 … いまの読み進めの手がかり帳に、その名前の手がかりがあれば 1(拾い損ねた手がかりで解決の台詞が言い切らないように・r1129 通し点検)
+  if (/^cl_./.test(k)) return Array.isArray(ctx.clues) && ctx.clues.some((c) => c && c.n === k.slice(3)) ? 1 : 0;
   const v = ctx.flags ? ctx.flags[k] : undefined;
   return Number.isFinite(v) ? v : 0;
 };
@@ -69417,7 +69529,9 @@ const xmasNovelScoreOf = (script, ans) => {
   const a = ans && typeof ans === 'object' ? ans : {};
   return xmasNovelScoreGroups(script).filter((g) => g.qs.every((q) => a[q] && a[q].f === true)).length;
 };
-const xmasNovelCtx = (script, cur, endings, read) => ({ read: Array.isArray(read) ? read : [], flags: (cur && cur.flags) || {}, clues: (cur && cur.clues) || [], score: xmasNovelScoreOf(script, cur && cur.ans), endings: Array.isArray(endings) ? endings : [] });
+const xmasNovelCtx = (script, cur, endings, read) => ({ read: Array.isArray(read) ? read : [], flags: (cur && cur.flags) || {}, clues: (cur && cur.clues) || [], score: xmasNovelScoreOf(script, cur && cur.ans), endings: Array.isArray(endings) ? endings : [],
+  // acc … 名指しで選んだ人(条件 acc_◯◯ を見る時だけ数える。保存は増やさない)
+  get acc() { return xmasNovelAccusedOf(script, cur); } });
 
 // 場面へ入る: id の場面の条件が合わなければ、同じ仲間(C3-1a→C3-1b)で条件の合う場面へ。どれも合わなければ null
 const xmasNovelResolveScene = (script, id, ctx) => {
@@ -69561,6 +69675,18 @@ const xmasNovelSetFlags = (flags, sets) => {
 //   返り値 { cur, row, scene, ending, chapterChanged }。row=null で ending があれば、そのエンディングの終わり
 //   seen … { endings, read }(省略可)。行・場面の条件の end_G / bm_red / rd_* に使う(保存は読むだけ・r1126-115。省略すると今までどおり「何も見ていない」)
 const xmasNovelSeenOf = (save) => ({ endings: (save && Array.isArray(save.endings)) ? save.endings : [], read: (save && Array.isArray(save.read)) ? save.read : [] });
+// 結末の題(1行目の帯「十三番目の鐘 エンディング「…」」)は、本文の前には出さず、締めの「—— おしまい」の行で余韻のあとに出す(社長「最後に出るほうが臨場感ある」)。
+//   台本の文と行の位置はそのまま(続きの位置・読んだ印がずれない)。1行目は進めるときに飛ばし、締めの行で画面が題を出す
+const XMAS_NOVEL_END_TITLE_RE = /エンディング「/;
+const xmasNovelEndTitleRow = (scene) => {
+  const r = scene && xmasNovelIsEnding(scene) && Array.isArray(scene.rows) ? scene.rows[0] : null;
+  return r && r.t === 'band' && XMAS_NOVEL_END_TITLE_RE.test(String(r.x || '')) ? r : null;
+};
+const xmasNovelIsEndCloseRow = (scene, row) => {
+  if (!row || row.t !== 'band' || !/おしまい/.test(String(row.x || '')) || !xmasNovelEndTitleRow(scene)) return false;
+  const rows = scene.rows || [];
+  return rows[rows.length - 1] === row;
+};
 const xmasNovelSettle = (script, cur, seen) => {
   let c = cur;
   for (let guard = 0; guard < 4000; guard += 1) {
@@ -69569,7 +69695,8 @@ const xmasNovelSettle = (script, cur, seen) => {
     const rows = scene.rows || [];
     const ctx = xmasNovelCtx(script, c, seen && seen.endings, seen && seen.read);
     let i = Math.max(0, Number(c.idx) || 0);
-    while (i < rows.length && !xmasNovelCondOk(rows[i] && rows[i].c, ctx)) i += 1;
+    const endTitle = xmasNovelEndTitleRow(scene);
+    while (i < rows.length && (!xmasNovelCondOk(rows[i] && rows[i].c, ctx) || (endTitle && rows[i] === endTitle))) i += 1;
     if (i < rows.length) return { cur: { ...c, idx: i }, row: rows[i], scene, ending: null };
     // エンディングの場面のあと、「次」が場面(カーテンコール)ならそこへ続け、終わったところでエンディングの札を出す
     if (xmasNovelIsEnding(scene) || c.end) {
@@ -69989,7 +70116,11 @@ const xmasNovelRouteSeed = (script, save, route) => {
       else if (r.kind === 'action') {
         const opts = xmasNovelOptionsOf(r, xmasNovelCtx(script, st.cur, (save && save.endings) || []));
         if (r.id === 'A1') { const o = opts.find((x) => x.i === sideOfSave - 1); if (!o) break; pick = o.i; }
-        else { const safe = opts.find((o) => !(o.to && xmasNovelEndingAhead(script, o.to))); if (!safe) break; pick = safe.i; }
+        else {
+          // 遅れて効く危ない選択(f_late_*=1 を書く・行き先は書かない)も避ける。避けないと第2章の A2b から強制バッドへ入り、その先の分かれ目ができなかった
+          const late = (o) => (o.set || []).some((x) => /^f_late_/.test(x.k) && x.v === 1);
+          const safe = opts.find((o) => !(o.to && xmasNovelEndingAhead(script, o.to)) && !late(o)); if (!safe) break; pick = safe.i;
+        }
       }
       if (pick === null || pick === undefined) break;
       const a = xmasNovelAnswer(script, st.cur, r, pick, (save && save.endings) || []);
@@ -70083,6 +70214,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"1-2-2","t":"line","w":"mochimaru","x":"世話役のもちまるだっちー！ ごはんと、暖炉と、夜の見回りは、ぼくに任せてっちー","k":"C1-2:1-2-2"},
 {"id":"1-2-3","t":"line","w":"dra","x":"ごはんの係！ もちまる、おで、おまえとは仲良くなれそうだ","e":"excited","k":"C1-2:1-2-3"},
 {"id":"1-2-4","t":"band","x":"ホールの真ん中に、大きなもみの木。その奥の壁に、古い柱時計","k":"C1-2:1-2-4"},
+{"id":"1-2-4b","t":"band","x":"ホールの大きな階段のほかに、台所の脇にも、世話役の使う細い裏の階段が1本","k":"C1-2:1-2-4b"},
 {"id":"1-2-5","t":"line","w":"ichika","x":"プレゼントは、木の下に置いてくださいね。24日の夜に、みんなで開けましょう","k":"C1-2:1-2-5"},
 {"id":"1-2-6","t":"line","w":"mochimaru","x":"ぼくは世話役だから、箱はないっちー。その代わり、毎朝おいしいごはんを作るっちー","k":"C1-2:1-2-6"},
 {"id":"1-2-7","t":"line","w":"kiki","x":"私のは、緑のリボンで2回結んでありまつ","e":"normal","k":"C1-2:1-2-7"},
@@ -70091,7 +70223,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"1-2-10","t":"line","w":"sorashido","x":"かぶっているのは、あつさんのほうです。自分は、先週から決めていました笑","e":"normal","k":"C1-2:1-2-10"},
 {"id":"1-2-11","t":"line","w":"watson","x":"記録によれば、お2人は同じ日の同じ時刻に、同じ売り場にいました","e":"thinking","k":"C1-2:1-2-11"},
 {"id":"1-2-12","t":"line","w":"myua","x":"はいはい、名探偵が2人！ 助手のあたしは、あつくんのほうね！","e":"wink","k":"C1-2:1-2-12"}]},
-{"id":"C1-3","chapter":"C1","title":"招かれざる客","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"C1-4","rows":[{"id":"1-3-1","t":"band","x":"ドン、ドン(玄関の扉を、強く叩く音)","fx":["se"],"se":"impact","k":"C1-3:1-3-1"},
+{"id":"C1-3","chapter":"C1","title":"招かれざる客","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"C1-4","rows":[{"id":"1-3-0","t":"band","x":"日が傾くと、風が出た。窓の外の雪が、横なぐりになっていく","k":"C1-3:1-3-0"},
+{"id":"1-3-1","t":"band","x":"ドン、ドン(玄関の扉を、強く叩く音)","fx":["se"],"se":"impact","k":"C1-3:1-3-1"},
 {"id":"1-3-2","t":"line","w":"kuroba","x":"開けたまえ。招待状には、部屋は用意してあると書いてあった。……吹雪の中で待たせるとは、時間の無駄だ","f":"far","k":"C1-3:1-3-2"},
 {"id":"1-3-3","t":"band","x":"灰色の長いコートの男。後ろに、白いケープの女が、目を伏せて立っている","k":"C1-3:1-3-3"},
 {"id":"1-3-4","t":"line","w":"ichika","x":"あの……今日は、貸し切りのはずで……。ご予約のお名前は？","k":"C1-3:1-3-4"},
@@ -70141,9 +70274,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"1-5-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……ワトソンくん、記録をお願いします。自分たちは、記録から繋ぎましょう笑","e":"happy","k":"C1-5:1-5-14s"}]},
 {"id":"C1-6","chapter":"C1","title":"最初の夜","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C1-M","rows":[{"id":"1-6-1","t":"band","x":"夜。みんなが眠った後。暖炉の火だけが、ホールを照らしている","k":"C1-6:1-6-1"},
 {"id":"1-6-2","t":"band","x":"カチ、カチ、カチ(柱時計の針が、ゆっくり動く音)","fx":["se"],"se":"tick","seN":3,"k":"C1-6:1-6-2"},
+{"id":"1-6-2b","t":"band","x":"もみの木の下の、10の箱。すきま風に、リボンが1本だけ揺れている","k":"C1-6:1-6-2b"},
+{"id":"1-6-2c","t":"band","x":"窓の外の雪は、いつのまにか、横なぐりになっていた","k":"C1-6:1-6-2c"},
 {"id":"1-6-3","t":"line","secret":true,"x":"……やっと、そろった。12年、かかったね","n":"？？？","e":"troubled","k":"C1-6:1-6-3"},
 {"id":"1-6-4","t":"panel","x":"登場人物 12人","missing":[],"hurt":[],"dead":[],"k":"C1-6:1-6-4"},{"t":"q","id":"A1b","kind":"action","x":"真夜中。2階の廊下で、床のきしむ音がした。扉のすき間の向こうを、灯りを持たない影が、ゆっくり横切っていく——","replies":{},"label":"行動の選択","options":[{"to":"C1-M","x":"息を殺して、影が通り過ぎるのを待つ。朝まで、扉は開けない"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C1-X","x":"あつが、扉を開けて「誰？」と声をかける"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C1-X","x":"ソラシドが、扉を開けて「どなたですか」と声をかける"},{"c":{"any":[{"all":[{"k":"bm_red","op":"=","v":1}]}]},"to":"RW-1","x":"眠れない。ホールへ下りて、暖炉の残り火にあたる"}],"k":"C1-6:A1b"}]},
-{"id":"C1-M","chapter":"C1","title":"幕間 眠る客","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"黒羽の部屋(夜)","next":"C2-1","rows":[{"id":"1-M-1","t":"band","x":"幕間 〜眠る客〜","k":"C1-M:1-M-1"},
+{"id":"C1-M","chapter":"C1","title":"幕間 眠る客","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"C2-1","rows":[{"id":"1-M-1","t":"band","x":"幕間 〜眠る客〜","k":"C1-M:1-M-1"},
 {"id":"1-M-2","t":"band","x":"同じ夜。2階の、黒羽の部屋の前","k":"C1-M:1-M-2"},
 {"id":"1-M-3","t":"band","x":"扉の取っ手が、音もなく回る。……鍵は、かかっていなかった","k":"C1-M:1-M-3"},
 {"id":"1-M-4","t":"band","x":"暗い部屋に、大きないびき。机の上で、金色の懐中時計が、カチ、カチ、と時を刻んでいる","se":"tick","seN":2,"k":"C1-M:1-M-4"},
@@ -70190,8 +70325,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"2-L-12","t":"band","x":"黒羽の部屋の扉を叩いても、「放っておけ！」と怒鳴る声が返ってくるだけだった","k":"C2-L:2-L-12"},
 {"id":"2-L-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……ねえ。手紙の主って、今、このホールの中にいるかもしれないんだよね……","e":"troubled","k":"C2-L:2-L-12a"},
 {"id":"2-L-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"手紙の主は、この宿の中の誰かです。……こちらから呼べば、来るのは、その人です","e":"alert","k":"C2-L:2-L-12s"},{"t":"q","id":"A2b","kind":"action","x":"手紙が置かれていたのは、探偵の部屋の枕の上。手紙の主は、また、あの部屋へ来るかもしれない——","replies":{},"label":"行動の選択","options":[{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"set":[{"k":"f_late_reply2","op":"=","v":1}],"x":"あつが、枕の上に返事の紙を残す。『話がある。23時、裏の階段で』"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"set":[{"k":"f_late_reply2","op":"=","v":1}],"x":"ソラシドが、枕の上に返事の紙を残す。『お話があります。23時、裏の階段で』"},{"set":[{"k":"f_late_reply2","op":"=","v":0}],"x":"部屋は空けておく。探偵たちは、0時までホールの柱時計を見張る"},{"gold":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"end_I1","op":"=","v":1},{"k":"end_I2","op":"=","v":1}]}]},"set":[{"k":"f_late_reply2","op":"=","v":0}],"to":"IF3-1","x":"柱時計の針を、こっそり13分戻す"},{"c":{"any":[{"all":[{"k":"bm_silver","op":"=","v":1}]}]},"set":[{"k":"f_late_reply2","op":"=","v":0}],"to":"YL-1","x":"柱時計の、振り子の扉を開けてみる"}],"k":"C2-L:A2b"},
-{"id":"2-L-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"ばこっちゃん。今夜は0時まで、ここで柱時計を見張ろう。何かあったら、すぐ動けるように","e":"normal","k":"C2-L:2-L-13a"},
-{"id":"2-L-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"あつさん。今夜は0時まで、ここで柱時計を見ていましょう。ワトソンくんも一緒に","e":"normal","k":"C2-L:2-L-13s"},
+{"id":"2-L-13a[f_late_reply2=0 かつ f_A1=1]","c":{"any":[{"all":[{"k":"f_late_reply2","op":"=","v":0},{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"ばこっちゃん。今夜は0時まで、ここで柱時計を見張ろう。何かあったら、すぐ動けるように","e":"normal","k":"C2-L:2-L-13a[f_late_reply2=0 かつ f_A1=1]"},
+{"id":"2-L-13s[f_late_reply2=0 かつ f_A1=2]","c":{"any":[{"all":[{"k":"f_late_reply2","op":"=","v":0},{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"あつさん。今夜は0時まで、ここで柱時計を見ていましょう。ワトソンくんも一緒に","e":"normal","k":"C2-L:2-L-13s[f_late_reply2=0 かつ f_A1=2]"},
+{"id":"2-L-13ra[f_late_reply2=1 かつ f_A1=1]","c":{"any":[{"all":[{"k":"f_late_reply2","op":"=","v":1},{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"ばこっちゃん。23時までは、ここで柱時計を見張ろう。……そのあと、俺は、裏の階段へ行く","e":"normal","k":"C2-L:2-L-13ra[f_late_reply2=1 かつ f_A1=1]"},
+{"id":"2-L-13rs[f_late_reply2=1 かつ f_A1=2]","c":{"any":[{"all":[{"k":"f_late_reply2","op":"=","v":1},{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"あつさん。23時までは、ここで柱時計を見ていましょう。……そのあと、自分は、裏の階段へ行きます","e":"normal","k":"C2-L:2-L-13rs[f_late_reply2=1 かつ f_A1=2]"},
 {"id":"2-L-14","t":"clue","clue":"予告の手紙","x":"探偵の部屋の枕の上に置かれていた、赤い字の手紙。ひらがなで「こんや 0じの かねが なったら ひとり かえって こない」。差出人は「黒いサンタ」","k":"C2-L:2-L-14"}]},
 {"id":"C2-M","chapter":"C2","title":"幕間 鍵をかけた部屋","cond":{"any":[{"all":[{"k":"f_late_scrap2","op":"=","v":0}]}]},"bgm":"melo_dullahan_clockwork","bg":"黒羽の部屋(夜)","next":"C2-2","rows":[{"id":"2-M-1","t":"band","x":"幕間 〜鍵をかけた部屋〜","k":"C2-M:2-M-1"},
 {"id":"2-M-2","t":"band","x":"22時。黒羽の部屋。鍵を2度確かめ、重い椅子を扉の前まで引きずってくる","k":"C2-M:2-M-2"},
@@ -70216,7 +70353,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"2-M-21","t":"line","w":"kuroba","x":"……裏口……。よりによって、裏口か","k":"C2-M:2-M-21"},
 {"id":"2-M-22","t":"band","x":"紙が、指の間から床へ落ちる。黒羽は、しばらく、そのまま動かなかった","k":"C2-M:2-M-22"},
 {"id":"2-M-23","t":"line","w":"kuroba","x":"……あの楽譜さえ戻れば、元どおりだ。時は金なり。取り返せる物は、取り返す","k":"C2-M:2-M-23"},
-{"id":"2-M-24","t":"band","x":"黒羽は、のろのろと立ち上がり、灰色のコートに手を伸ばした","k":"C2-M:2-M-24"}]},
+{"id":"2-M-24","t":"band","x":"黒羽は、のろのろと立ち上がり、灰色のコートに手を伸ばした","k":"C2-M:2-M-24"},
+{"id":"2-M-25","t":"band","x":"ホールの大きな階段は通らない。台所わきの、世話役の使う細い裏の階段なら、誰の目にもつかずに、裏口まで下りられる","k":"C2-M:2-M-25"}]},
 {"id":"C2-2","chapter":"C2","title":"夜の台所","cond":{"any":[{"all":[{"k":"f_late_reply2","op":"=","v":0}]}]},"bgm":"kaze_ga_soyogu","bg":"台所","next":"C2-3","rows":[{"id":"2-2-1","t":"band","x":"23時すぎ。台所に、小さな灯り","k":"C2-2:2-2-1"},
 {"id":"2-2-2","t":"line","w":"dra","x":"……お、みゅあ。こんな時間に、何してんだ？","e":"surprise","k":"C2-2:2-2-2"},
 {"id":"2-2-3","t":"line","w":"myua","x":"わっ、ドラケン！ な、何でもない！ ……ドラケンこそ、つまみ食い？","e":"surprise","k":"C2-2:2-2-3"},
@@ -70224,78 +70362,88 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"2-2-5","t":"band","x":"みゅあの袖に、黒い毛糸のくずがついている","k":"C2-2:2-2-5"},
 {"id":"2-2-5c","t":"clue","clue":"黒い毛糸","x":"夜中の台所にいたみゅあの袖に、黒い毛糸のくず","k":"C2-2:2-2-5c"},
 {"id":"2-2-6","t":"line","w":"mochimaru","x":"見回りに行ってくるっちー。吹雪だから、裏口のかんぬきは開けておくっちー","f":"far","k":"C2-2:2-2-6"},{"t":"q","id":"APM0","kind":"action","x":"23時すぎの台所。もちまるのランタンの灯りが、廊下の奥へ遠ざかっていく——","replies":{},"label":"行動の選択","options":[{"to":"C2-3","x":"そのまま、0時の鐘を待つ"},{"mark":1,"to":"PM-1","x":"そのころ、みゅあの手さげ袋の中では——(みゅあの目で)"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C2-2:APM0"}]},
-{"id":"C2-3","chapter":"C2","title":"十二の鐘","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ペンションのホール","next":"C2-4","rows":[{"id":"2-3-1","t":"band","x":"ホール。暖炉の前で、ソラシドがノートパソコンを開いている","k":"C2-3:2-3-1"},
+{"id":"C2-3","chapter":"C2","title":"十二の鐘","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C2-4","rows":[{"id":"2-3-1","t":"band","x":"ホール。暖炉の前で、ソラシドがノートパソコンを開いている","k":"C2-3:2-3-1"},
 {"id":"2-3-1b","t":"band","x":"柱時計の振り子が、カチ、カチ、と鳴っている。2階からは、物音ひとつ降りてこない","se":"tick","seN":2,"k":"C2-3:2-3-1b"},
-{"id":"2-3-1c","t":"line","w":"momosuke","x":"……ねえ。黒羽のおじさん、ほんとに朝まで出てこないのかな。ごはんも食べてないのに","e":"troubled","k":"C2-3:2-3-1c"},
+{"id":"2-3-1c","t":"line","w":"momosuke","x":"……ねえ。黒羽さん、ほんとに朝まで出てこないのかな。ごはんも食べてないのに","e":"troubled","k":"C2-3:2-3-1c"},
 {"id":"2-3-1d","t":"line","w":"erubin","x":"鍵、かけてたしね。……今夜は、そっとしておいてあげよう","e":"normal","k":"C2-3:2-3-1d"},
 {"id":"2-3-1e","t":"band","x":"風が、窓をがたがたと揺らす。暖炉の火が、一度だけ、ふっと低くなった","k":"C2-3:2-3-1e"},
 {"id":"2-3-2","t":"line","w":"sorashido","x":"ワトソンくん、今の時刻を","e":"normal","k":"C2-3:2-3-2"},
 {"id":"2-3-3","t":"line","w":"watson","x":"……すみません。山の中で、時刻の合わせが切れていました。合わせ直しています","e":"thinking","k":"C2-3:2-3-3"},
+{"id":"2-3-3b","t":"band","x":"誰も、文字盤から目を離さない。長い針が、てっぺんの手前で、かすかに震えた","k":"C2-3:2-3-3b"},
 {"id":"2-3-4","t":"band","x":"ボーン……ボーン……(柱時計が、12回鳴る)","fx":["se"],"wait":1200,"se":"bell","seN":2,"k":"C2-3:2-3-4"},
+{"id":"2-3-4b","t":"line","w":"kiki","x":"(玄関のほうから、小さな声で)……1つ……2つ……","e":"troubled","k":"C2-3:2-3-4b"},
+{"id":"2-3-4c","t":"band","x":"鐘が鳴るたびに、暖炉の火が、かすかに揺れる","k":"C2-3:2-3-4c"},
+{"id":"2-3-4d","t":"line","w":"kiki","x":"……11……12。……鳴り終わりまちた","e":"troubled","k":"C2-3:2-3-4d"},
 {"id":"2-3-5","t":"line","w":"atsu","x":"……0時？ なんか、今日、早くない？","e":"troubled","k":"C2-3:2-3-5"},
-{"id":"2-3-5z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"band","x":"……この柱時計のねじを、毎晩、誰が巻いているのか。このとき、それを思い出した者はいなかった","k":"C2-3:2-3-5z[end_G=1]"},
-{"id":"2-3-6","t":"line","w":"watson","x":"合わせ直しの途中で、鐘の時刻は記録できませんでした。……ただ、わたしの時計では、まだ0時になっていません。柱時計が、進んでいるようです","e":"idea","k":"C2-3:2-3-6"},
-{"id":"2-3-6c","t":"clue","clue":"早く鳴った鐘","x":"柱時計の0時の鐘が、ワトソンくんの時計より早く鳴った(何分早いかは、まだ分からない)","k":"C2-3:2-3-6c"},
+{"id":"2-3-5z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"band","x":"柱時計のねじ巻きの帳面には、今夜も、同じ名前が書いてあった","k":"C2-3:2-3-5z[end_G=1]"},
+{"id":"2-3-6","t":"line","w":"watson","x":"合わせ直しの途中で、鐘の時刻は記録できませんでした。……ただ、合わせが切れる前の最後の記録から数えると、0時には早すぎます。柱時計が、進んでいるようです","e":"idea","k":"C2-3:2-3-6"},
+{"id":"2-3-6c","t":"clue","clue":"早く鳴った鐘","x":"柱時計の0時の鐘が、ワトソンくんの見立てより早く鳴った(何分早いかは、まだ分からない)","k":"C2-3:2-3-6c"},
 {"id":"2-3-7","t":"band","x":"ブツン(灯りが、いっせいに消える)","fx":["se"],"se":"impact","k":"C2-3:2-3-7"},
 {"id":"2-3-7b","t":"band","x":"真っ暗。暖炉の残り火だけが、床を赤く染めている。誰かの息づかいと、振り子の音だけが、やけに大きく聞こえた","k":"C2-3:2-3-7b"},
 {"id":"2-3-8","t":"line","w":"momosuke","x":"きゃっ！ 停電！？ 真っ暗〜！","f":"close","e":"surprise","k":"C2-3:2-3-8"},
 {"id":"2-3-9","t":"line","w":"mochimaru","x":"ろうそく、取ってくるっちー！ みなさん、そこを動かないでっちー！","k":"C2-3:2-3-9"},
 {"id":"2-3-9b","t":"band","x":"ゴトン(暗い2階で、何かが動く音)","fx":["se"],"se":"tap","k":"C2-3:2-3-9b"},
-{"id":"2-3-9c","t":"band","x":"……ガタン(続けて、台所の奥。裏口のほうで、重い木の落ちるような音)","fx":["se"],"se":"impact","k":"C2-3:2-3-9c"},
+{"id":"2-3-9c","t":"band","x":"……ガタン(続けて、台所の奥。裏口のほうで、重い木の落ちるような音)。……ドン、ドン(風が戸を叩くような音が、しばらく続いた)","fx":["se"],"se":"impact","k":"C2-3:2-3-9c"},
 {"id":"2-3-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……上と、台所の奥。二か所、鳴った。……台所の奥って、裏口だよな","e":"normal","k":"C2-3:2-3-9a"},
 {"id":"2-3-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……2階と、台所の奥。音が2つです。台所の奥には、裏口があります","e":"normal","k":"C2-3:2-3-9s"},{"t":"q","id":"A2","kind":"action","x":"暗闇の中、2階と台所の奥で、物音が1つずつ。もちまるは「そこを動かないで」と言った——","replies":{},"label":"行動の選択","options":[{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C2-X","x":"あつが、ろうそくを待たずに、手さぐりで台所の奥へ急ぐ"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C2-X","x":"ソラシドが、ろうそくを待たずに、画面の灯りだけで台所の奥へ急ぐ"},{"to":"2-3-10","x":"ろうそくを待って、みんなで2階の黒羽の部屋へ行く"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":2}],"to":"DK-2-1","x":"暗闇の中、玄関のほうで、小さく数を数える声がする。……その声のほうへ"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"to":"PD-1","x":"そのころ、台所の奥の食料庫で——(ドラの目で)"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"to":"WZ-1","x":"暗闇の中、誰かのスマホの小さな灯りが、ひとつ、またひとつと、ともっていく。……その灯りを、数える"}],"k":"C2-3:A2"},
 {"id":"2-3-10","t":"band","x":"もちまるのろうそくが届く。みんなで2階へ上がると、黒羽の部屋の前に、白瀬が立ちつくしていた","k":"C2-3:2-3-10"},
 {"id":"2-3-11","t":"line","w":"shirase","x":"黒羽さんの部屋の扉が……開いています。中に、誰も……","f":"close","k":"C2-3:2-3-11"}]},
-{"id":"C2-4","chapter":"C2","title":"どこへ","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"ペンションのホール(ろうそく)","next":"C2-5","rows":[{"id":"2-4-1","t":"line","w":"atsu","x":"鍵をかけて朝まで出ないって言ってたのに！","e":"angry","k":"C2-4:2-4-1"},
+{"id":"C2-4","chapter":"C2","title":"どこへ","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"黒羽の部屋(夜)","next":"C2-5","rows":[{"id":"2-4-0a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"扉の前に引きずられていた重い椅子が、脇へ押しやられている。コート掛けは、空っぽ","k":"C2-4:2-4-0a"},
+{"id":"2-4-0b","t":"band","x":"机の上に、懐中時計の跡だけが、丸くほこりを残していた","k":"C2-4:2-4-0b"},
+{"id":"2-4-1","t":"line","w":"atsu","x":"鍵をかけて朝まで出ないって言ってたのに！","e":"angry","k":"C2-4:2-4-1"},
 {"id":"2-4-2","t":"line","w":"sorashido","x":"窓は、内側から閉まっていました。……部屋からは、扉を通って出ています","e":"normal","k":"C2-4:2-4-2"},
 {"id":"2-4-2b","t":"band","x":"黒羽の部屋の床に、折った紙が1枚。『楽譜を返す。0時の鐘で、裏口へ』","paper":{"k":"memo"},"k":"C2-4:2-4-2b"},
 {"id":"2-4-3","t":"line","w":"kiki","x":"停電の前から、玄関は私が見てまちた。誰も通ってないでつ","e":"troubled","k":"C2-4:2-4-3"},
-{"id":"2-4-4","t":"line","w":"mochimaru","x":"……あれ？ ろうそくを取りに行った帰りに、台所をのぞいたら、裏口のかんぬきが閉まってたっちー。ぼく、開けておいたのに……","k":"C2-4:2-4-4"},
+{"id":"2-4-4","t":"line","w":"mochimaru","x":"……あれ？ ろうそくを取りに行った帰りに、台所をのぞいたら、裏口のかんぬきが閉まってたっちー。ぼく、開けておいたのに……。ろうそくで手がふさがってて、そのまま、来ちゃったっちー","k":"C2-4:2-4-4"},
 {"id":"2-4-4c","t":"clue","clue":"閉まった裏口","x":"もちまるが開けておいた裏口のかんぬきが、停電の後、閉まっていた","k":"C2-4:2-4-4c"},
 {"id":"2-4-5","t":"line","w":"myua","x":"あつくん、早く！ どこを探す！？","e":"surprise","k":"C2-4:2-4-5"},{"t":"q","id":"Q2a","kind":"present","x":"黒羽は、どこにいる？ 居場所を示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q2a-x1","t":"line","w":"watson","x":"その手がかりは、今、黒羽さんがいる場所とは結びつきません","e":"thinking","note":"もう1度選ぶ"}],"x2":[{"id":"Q2a-x2","t":"line","w":"myua","x":"違うっぽい……！ もちまるん、さっきなんて言ってた？","e":"troubled","note":"もう1度選ぶ"}],"x3":[{"id":"Q2a-x3","t":"line","w":"sorashido","x":"開けておいたはずの物が、閉まっていた。……誰かを、外に出したままにするためです","e":"normal","note":"もう1度選ぶ"}],"near":[{"id":"Q2a-near","t":"line","w":"atsu","x":"鐘がずれてるのは気になる。……けど、今は、おっさんがどこにいるか！","e":"troubled","note":"もう1度選ぶ"}],"ok":[{"id":"Q2a-ok","t":"line","w":"atsu","x":"裏口だ！ 開けておいたのが閉まってたってことは——外に、閉め出されたんだ！","e":"normal","to":"C2-5"},
 {"id":"Q2a-ok[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"line","w":"erubin","x":"裏口だよ。もちまるくんは、開けておいたって言ってた。……閉めた人は、内側に立ってたんだ。黒羽さんは、外にいる","e":"normal","to":"C2-5"},
 {"id":"Q2a-ok[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"裏口でつ。ノートの扉の欄……開けておいたはずの扉が、閉まってまつ。数が合わないでつ","e":"normal"},
 {"id":"Q2a-ok-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"閉まってるってことは——黒羽さんは、外に、閉め出されたんでつ！","e":"troubled","to":"C2-5"},
-{"id":"Q2a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"裏口！ もちまるん、『吹雪の夜は開けておく』って言ってた。あの顔、うそぢゃない。……なのに閉まってた。黒羽のおじさん、外に閉め出されたんだ！","e":"normal","to":"C2-5"}]},"label":"推理の問い①","score":true,"pass":true,"answer":["閉まった裏口"],"k":"C2-4:Q2a","near":["早く鳴った鐘"]}]},
+{"id":"Q2a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"裏口！ もちまるん、『吹雪の夜は開けておく』って言ってた。あの顔、うそぢゃない。……なのに閉まってた。黒羽さん、外に閉め出されたんだ！","e":"normal","to":"C2-5"}]},"label":"推理の問い①","score":true,"pass":true,"answer":["閉まった裏口"],"k":"C2-4:Q2a","near":["早く鳴った鐘"]}]},
 {"id":"C2-5","chapter":"C2","title":"吹雪の向こう","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の裏口(吹雪)","next":"C3-1","rows":[{"id":"2-5-1","t":"band","x":"ガタン！(あつが、かんぬきを外す)","fx":["se"],"se":"impact","k":"C2-5:2-5-1"},
 {"id":"2-5-2","t":"band","x":"扉の外は、真っ白な吹雪。ろうそくの火が、一息で消える","k":"C2-5:2-5-2"},
 {"id":"2-5-3","t":"band","x":"……ァ……(吹雪の向こうで、かすかな声)","fx":["se"],"se":"tap","k":"C2-5:2-5-3"},
 {"id":"2-5-4","t":"line","w":"atsu","x":"おっさん！ 黒羽のおっさん！","f":"close","e":"troubled","k":"C2-5:2-5-4"},
 {"id":"2-5-5","t":"line","w":"sorashido","x":"……この吹雪では、外へ出たら、自分たちも戻れません……！","e":"troubled","k":"C2-5:2-5-5"},
 {"id":"2-5-6","t":"line","w":"myua","x":"でも……！ でも、あの声……！","f":"close","e":"crying","k":"C2-5:2-5-6"},
-{"id":"2-5-6b","t":"band","x":"吹雪が、扉を押し戻す。かすかな声は、風にかき消されて、どこから聞こえるのかも分からない。もちまるが、震える手で、扉を閉めるしかなかった","k":"C2-5:2-5-6b"},
+{"id":"2-5-6b","t":"band","x":"吹雪が、扉を押し戻す。かすかな声は、風にかき消されて、どこから聞こえるのかも分からない。もちまるが、震える手で、扉を閉めた。……かんぬきだけは、かけなかった","k":"C2-5:2-5-6b"},
 {"id":"2-5-6c","t":"band","x":"扉を閉めても、吹雪の音の奥に、あの声が、まだ残っている気がした","k":"C2-5:2-5-6c"},
-{"id":"2-5-6d","t":"line","w":"mochimaru","x":"……ぼく、ここにいるっちー。声がしたら、すぐ開けるっちー。……朝まで、ここにいるっちー","k":"C2-5:2-5-6d"},
+{"id":"2-5-6d","t":"line","w":"mochimaru","x":"……かんぬきは、開けておくっちー。黒羽さまが戻ったら、すぐ入れるように。……ぼく、朝まで、ここにいるっちー","k":"C2-5:2-5-6d"},
 {"id":"2-5-6e","t":"line","w":"kiki","x":"私も、一緒に起きてまつ。……時刻を、ノートに書いておきまつ","e":"troubled","k":"C2-5:2-5-6e"},
 {"id":"2-5-6f","t":"line","w":"dra","x":"(台所の入り口で、毛布を頭からかぶったまま、ひと言もしゃべらない)","e":"troubled","k":"C2-5:2-5-6f"},
 {"id":"2-5-6g","t":"line","w":"myua","x":"……あつくん。おじさん、どこかで、雪をよけてるよね。……ね？","e":"crying","k":"C2-5:2-5-6g"},
 {"id":"2-5-6h","t":"line","w":"atsu","x":"……朝になったら、すぐ探す。……絶対に……！","e":"troubled","k":"C2-5:2-5-6h"},
 {"id":"2-5-6i","t":"band","x":"裏口の前の灯りは、朝まで消されなかった。柱時計が鳴るたびに、誰かが顔を上げ、また、うつむいた","se":"tick","k":"C2-5:2-5-6i"},
 {"id":"2-5-6j","t":"band","x":"吹雪は、真夜中すぎに、ふっとやんだ。……あの声は、もう、聞こえなかった","hush":1,"wait":1000,"k":"C2-5:2-5-6j"},
+{"id":"2-5-6k","t":"band","x":"ランタンを向けても、雪原はどこまでも暗い。腰まで積もった雪の前で、誰も、もう一歩を出せなかった","k":"C2-5:2-5-6k"},
 {"id":"2-5-7","t":"band","x":"暗転","k":"C2-5:2-5-7"},
-{"id":"2-5-8","t":"panel","x":"登場人物 12人","missing":[],"hurt":[],"dead":[],"k":"C2-5:2-5-8"}]},
+{"id":"2-5-8","t":"panel","x":"","ops":[{"id":"kuroba","st":"missing"}],"k":"C2-5:2-5-8"},{"t":"q","id":"AV1","kind":"action","x":"吹雪の向こうで、扉を叩く音がした気がした——","replies":{},"label":"行動の選択","options":[{"to":"C3-1","x":"朝を待つ"},{"to":"VK-1","x":"【最期の頁】裏口の外の夜を、読む"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C2-5:AV1"}]},
 {"id":"C3-1","chapter":"C3","title":"雪の上の影","cond":null,"bgm":"melo_sad_song_short","bg":"朝の雪原","next":"C3-2","rows":[{"id":"3-1-1","t":"band","x":"十三番目の鐘 第3章 〜雪の上の影〜","k":"C3-1:3-1-1"},
-{"id":"3-1-2","t":"band","x":"朝。吹雪は、真夜中すぎにやんでいた。雪原が、しんと白い","k":"C3-1:3-1-2"},
+{"id":"3-1-2","t":"band","x":"朝。雪原が、しんと白い","k":"C3-1:3-1-2"},
 {"id":"3-1-2b","t":"band","x":"裏口の扉が、もう一度、開けられる。冷たい朝の光が、台所の床まで差しこんだ","k":"C3-1:3-1-2b"},
 {"id":"3-1-2c","t":"line","w":"mochimaru","x":"黒羽さまー！ ……黒羽さまーっ！","k":"C3-1:3-1-2c"},
-{"id":"3-1-2d","t":"band","x":"返事は無い。まっさらな雪の上を、風が、さらさらと流れていくだけ","k":"C3-1:3-1-2d"},
+{"id":"3-1-2d","t":"band","x":"返事は無い。雪原には、うっすら雪をかぶったくぼみが、点々と続いているだけ。その上を、風が、さらさらと流れていく","k":"C3-1:3-1-2d"},
 {"id":"3-1-3","t":"line","w":"momosuke","x":"……ねえ。あれ、何？ 雪の上……誰か、倒れてる……？","f":"close","e":"surprise","k":"C3-1:3-1-3"},
-{"id":"3-1-4","t":"band","x":"裏口から少し離れた雪の上に、灰色のコートの影が、うつ伏せに横たわっていた。……黒羽だった","fx":["fallen"],"body":"kuroba","noBlood":true,"death":{"w":"kuroba","p":"裏口の外の雪原","h":"雪の上で、うつ伏せのまま、一晩で白く凍りついていた"},"wait":1000,"pace":"slow","k":"C3-1:3-1-4"},
+{"id":"3-1-4","t":"band","x":"裏口から20歩ほど離れた、吹きだまりの陰に、灰色のコートの影が、うつ伏せに横たわっていた。……黒羽だった","fx":["fallen"],"body":"kuroba","noBlood":true,"death":{"w":"kuroba","p":"裏口の外の雪原","h":"雪の上で、うつ伏せのまま、一晩で白く凍りついていた"},"wait":1000,"pace":"slow","k":"C3-1:3-1-4"},
 {"id":"3-1-4b","t":"band","x":"誰も、すぐには動けなかった。白い息だけが、いくつも、朝の空気にのぼっていく","k":"C3-1:3-1-4b"},
 {"id":"3-1-5","t":"line","w":"atsu","x":"みんなは、ここにいて。……ばこっちゃん、来て","e":"normal","k":"C3-1:3-1-5"},
 {"id":"3-1-6","t":"band","x":"2人が、雪を踏みしめていく。黒羽の体は、一晩で白く凍りついていた。髪にも、まつげにも、霜がびっしりと貼りついている","body":"kuroba","noBlood":true,"k":"C3-1:3-1-6"},
-{"id":"3-1-7","t":"band","x":"見開いたままの目が、裏口のほうを向いていた。両手の指先は皮が剥け、爪が剥がれて、凍った血で黒くこわばっている","fx":["red"],"body":"kuroba","noBlood":true,"k":"C3-1:3-1-7"},
-{"id":"3-1-8","t":"line","w":"sorashido","x":"……黒羽さんは、亡くなっています。……体の冷たさから見て、ゆうべの、鐘のすぐ後から、ずっと外にいたんだと思います","e":"troubled","k":"C3-1:3-1-8"},
+{"id":"3-1-7","t":"band","x":"雪に片頬を押しつけたまま、横を向いた顔。見開いたままの目が、裏口のほうを向いていた。両手の指先は皮が剥け、爪が剥がれて、凍った血で黒くこわばっている","fx":["red"],"body":"kuroba","noBlood":true,"k":"C3-1:3-1-7"},
+{"id":"3-1-8","t":"line","w":"sorashido","x":"……黒羽さんは、亡くなっています。……一晩、ずっと外に","e":"troubled","k":"C3-1:3-1-8"},
 {"id":"3-1-9","t":"band","x":"裏口の扉の外側。木の板に、赤黒い手の跡が、いくつも、いくつも、上から下へ引きずられていた","fx":["bleed"],"k":"C3-1:3-1-9"},
 {"id":"3-1-10","t":"line","w":"atsu","x":"……扉を、叩き続けてたんだ。指がこうなるまで。……中に、俺たちがいたのに","e":"troubled","k":"C3-1:3-1-10"},
+{"id":"3-1-10b","t":"line","w":"sorashido","x":"……叩いても開かないから、ほかの入り口を探して、壁づたいに離れたんだと思います。……その間に、自分たちが、扉を開けたんです","e":"troubled","k":"C3-1:3-1-10b"},
 {"id":"3-1-11","t":"line","w":"momosuke","x":"いやあああっ！！","f":"close","e":"crying","k":"C3-1:3-1-11"},
-{"id":"3-1-12","t":"band","x":"ももすけの悲鳴が、雪原に吸いこまれる。誰も、何も言えない","pace":"fast","k":"C3-1:3-1-12"},
+{"id":"3-1-12","t":"band","x":"ももすけの悲鳴が、雪原に吸いこまれて、消えた","pace":"fast","k":"C3-1:3-1-12"},
 {"id":"3-1-12b","t":"line","w":"myua","x":"……あたしたち、ゆうべ、この扉の、すぐそばにいたのに……。声、聞こえてたのに……！","e":"crying","k":"C3-1:3-1-12b"},
 {"id":"3-1-12c","t":"line","w":"kiki","x":"(ノートを抱えたまま、ページを開けずにいる)……書けないでつ。……こんなこと、書けないでつ……","e":"troubled","k":"C3-1:3-1-12c"},
 {"id":"3-1-12d","t":"line","w":"erubin","x":"ももちゃん、こっちを見ないで。……俺の後ろにいて","e":"troubled","k":"C3-1:3-1-12d"},
 {"id":"3-1-12e","t":"line","w":"dra","x":"(扉の手の跡から、目をそらしたまま、動かない)","e":"troubled","k":"C3-1:3-1-12e"},
 {"id":"3-1-12f","t":"line","w":"mochimaru","x":"ぼくが……ぼくが、ろうそくを取りに行かなければ……。かんぬき、ちゃんと見てれば……っちー……","k":"C3-1:3-1-12f"},
 {"id":"3-1-13","t":"line","w":"ichika","x":"……あの夜と、同じ場所……","k":"C3-1:3-1-13"},
+{"id":"3-1-13x","t":"line","w":"atsu","x":"……あの夜？","e":"normal","k":"C3-1:3-1-13x"},
+{"id":"3-1-13y","t":"band","x":"イチーカは答えず、唇をかんで、裏口から目をそらした","k":"C3-1:3-1-13y"},
 {"id":"3-1-13b","t":"band","x":"イチーカが、黒羽のそばに膝をつき、見開いたままの目を閉じさせようと手を伸ばす。……凍りついたまぶたは、もう、動かなかった","body":"kuroba","noBlood":true,"k":"C3-1:3-1-13b"},
 {"id":"3-1-14","t":"band","x":"裏口の扉の真下に、金色の懐中時計。踏み割られたガラスに雪が詰まって、針は止まっていた","k":"C3-1:3-1-14"},
 {"id":"3-1-15","t":"line","w":"watson","x":"……針は、23時47分で止まっています","e":"recording","k":"C3-1:3-1-15"},
@@ -70304,28 +70452,36 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"3-1-16","t":"line","w":"shirase","x":"(雪の上に膝をつき、口を押さえたまま、声も出せずにいる)","k":"C3-1:3-1-16"},
 {"id":"3-1-16x","t":"line","w":"kyuko","x":"……ももすけ、中、入ろ。ここにいたら、ももすけまで凍えちゃうよぉ","e":"troubled","k":"C3-1:3-1-16x"},
 {"id":"3-1-16y","t":"line","w":"sorashido","x":"……ワトソンくん。ここを、全部、記録してください。……黒羽さんが、最後に、何を見ていたのかも","e":"troubled","k":"C3-1:3-1-16y"},
-{"id":"3-1-16z","t":"line","w":"watson","x":"記録します。……ソラシドさん。心拍が、いつもより速いです","e":"recording","k":"C3-1:3-1-16z"},
+{"id":"3-1-16z","t":"line","w":"watson","x":"記録します。……ソラシドさん。打つ手が、止まっています","e":"recording","k":"C3-1:3-1-16z"},
+{"id":"3-1-16w","t":"band","x":"ドラが、黙って黒羽を抱き上げた。凍った体は、コートごと、板のように固かった。黒羽の部屋の窓を少しだけ開け、もちまるが、ありったけの毛布とシーツをかけた","k":"C3-1:3-1-16w"},
 {"id":"3-1-16b","t":"band","x":"ホールに戻ると、もみの木の下から、黒羽の箱が消えていた","k":"C3-1:3-1-16b"},
+{"id":"3-1-16c","t":"line","w":"kiki","x":"……木の下の箱が、1つ足りないでつ。黒羽さんの箱だけ、ないでつ","e":"troubled","k":"C3-1:3-1-16c"},
 {"id":"3-1-17","t":"panel","x":"","ops":[{"id":"kuroba","st":"dead"}],"k":"C3-1:3-1-17"},{"t":"q","id":"APO0","kind":"action","x":"雪原に、灰色のコートの影。ももすけの指先が、まだ震えている——","replies":{},"label":"行動の選択","options":[{"to":"C3-2","x":"足あとを調べる"},{"mark":1,"to":"PO-1","x":"ゆうべ、ももすけは、あの窓から何かを見ていた——(ももすけの目で)"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C3-1:APO0"}]},
 {"id":"C3-2","chapter":"C3","title":"足あと","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"朝の雪原","next":"C3-3","rows":[{"id":"3-2-1","t":"band","x":"裏口から雪原へ、うっすら雪をかぶった足跡が2筋。1つは黒羽の革靴。もう1つは、大きな長靴","k":"C3-2:3-2-1"},
+{"id":"3-2-1b","t":"line","w":"sorashido","x":"吹雪がやむ直前についた跡です。だから、まだ消えきっていません","e":"normal","k":"C3-2:3-2-1b"},
 {"id":"3-2-2","t":"line","w":"sorashido","x":"長靴の足跡は、雪原の真ん中まで行って……そこで、ぷっつり消えています","e":"normal","k":"C3-2:3-2-2"},
 {"id":"3-2-3","t":"line","w":"dra","x":"き、消えてる……。空でも飛んだのか？","e":"surprise","k":"C3-2:3-2-3"},
 {"id":"3-2-4","t":"line","w":"myua","x":"あつくん、見て。最後の足跡だけ、ほかより深くて、ふちが二重にぶれてない？","e":"normal","k":"C3-2:3-2-4"},
 {"id":"3-2-4z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"band","x":"ふちが二重にぶれた、深い足跡。……同じ所を二度踏めば、そうなる","k":"C3-2:3-2-4z[end_G=1]"},
-{"id":"3-2-4c","t":"clue","clue":"深い足跡","x":"雪原の真ん中で消えた長靴の足跡。最後の1つだけ、ほかより深く、ふちが二重にぶれている","k":"C3-2:3-2-4c"},{"t":"q","id":"Q3a","kind":"present","x":"黒いサンタは、雪原から外へ逃げた？ それとも——。わけを示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q3a-x1","t":"line","w":"watson","x":"その手がかりは、雪原の足跡とは別の場所の物です。足跡そのものを、よく見てみましょう","e":"thinking","note":"もう1度選ぶ"}],"x2":[{"id":"Q3a-x2","t":"line","w":"myua","x":"うーん……。最後のほうの足跡、なんか違ったよね？","e":"troubled","note":"もう1度選ぶ"}],"x3":[{"id":"Q3a-x3","t":"line","w":"sorashido","x":"同じ所を2回踏んだら、足跡はどうなるでしょう","e":"normal","note":"もう1度選ぶ"}],"near":[{"id":"Q3a-near","t":"line","w":"atsu","x":"裏口から出たのは分かってる。……知りたいのは、その後、どこへ行ったか","e":"troubled","note":"もう1度選ぶ"}],"ok":[{"id":"Q3a-ok","t":"line","w":"sorashido","x":"はい。同じ足跡を踏んで、後ろ向きに戻ったんです。黒いサンタは、外へ逃げていない。……戻ったのは、このペンションの中です","e":"normal"},
+{"id":"3-2-4c","t":"clue","clue":"深い足跡","x":"雪原の真ん中で消えた長靴の足跡。最後の1つだけ、ほかより深く、ふちが二重にぶれている","k":"C3-2:3-2-4c"},{"t":"q","id":"Q3a","kind":"present","x":"黒いサンタは、雪原から外へ逃げた？ それとも——。わけを示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q3a-x1","t":"line","w":"watson","x":"その手がかりは、雪原の足跡とは別の場所の物です。足跡そのものを、よく見てみましょう","e":"thinking","note":"もう1度選ぶ"}],"x2":[{"id":"Q3a-x2","t":"line","w":"myua","x":"うーん……。最後のほうの足跡、なんか違ったよね？","e":"troubled","note":"もう1度選ぶ"}],"x3":[{"id":"Q3a-x3","t":"line","w":"sorashido","x":"同じ所を2回踏んだら、足跡はどうなるでしょう","e":"normal","note":"もう1度選ぶ"}],"near":[{"id":"Q3a-near","t":"line","w":"atsu","x":"裏口から出たのは分かってる。……知りたいのは、その後、どこへ行ったか","e":"troubled","note":"もう1度選ぶ"}],"ok":[{"id":"Q3a-ok","t":"line","w":"sorashido","x":"同じ足跡を踏んで、後ろ向きに戻ったんです。黒いサンタは、外へ逃げていない。……戻ったのは、このペンションの中です","e":"normal"},
 {"id":"Q3a-ok[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"line","w":"erubin","x":"足跡が深いのは、同じ所を2回踏んだから。……向きは外でも、立ってた人は、こっちへ戻ってきてる。黒いサンタは、外へ逃げてないよ","e":"normal"},
 {"id":"Q3a-ok[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"はい。足跡を、数えまちた。最後の1つだけ、深くて、ふちが二重でつ。……同じ足跡を、2回踏んだ数でつ","e":"normal"},
 {"id":"Q3a-ok-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"黒いサンタは、外へ逃げてないでつ。……戻ったのは、このペンションの中でつ","e":"normal"},
 {"id":"Q3a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"深い足跡！ 同じ所を2回踏んで、後ろ向きに戻ったの。……外へ逃げたふり、っていうないしょ。黒いサンタは、このペンションの中にいる","e":"normal"}]},"label":"推理の問い②","score":true,"pass":true,"answer":["深い足跡"],"k":"C3-2:Q3a","near":["閉まった裏口"]},
-{"id":"3-2-5","t":"line","w":"atsu","x":"……この中に、黒いサンタがいる","f":"close","e":"normal","k":"C3-2:3-2-5"}]},
+{"id":"3-2-5","t":"line","w":"atsu","x":"……この中に、黒いサンタがいる","f":"close","e":"normal","k":"C3-2:3-2-5"},
+{"id":"3-2-5b","t":"band","x":"雪原の真ん中で、誰からともなく、半歩ずつ、隣の人から離れた","k":"C3-2:3-2-5b"},
+{"id":"3-2-5c","t":"line","w":"momosuke","x":"……やめてよ。……なんで、みんな、離れるの……","e":"troubled","k":"C3-2:3-2-5c"}]},
 {"id":"C3-3","chapter":"C3","title":"閉ざされた山","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"C3-4","rows":[{"id":"3-3-1","t":"line","w":"mochimaru","x":"大変だっちー！ 電話が、繋がらないっちー！ 線が、外で切れてたっちー","k":"C3-3:3-3-1"},
 {"id":"3-3-2","t":"line","w":"ichika","x":"山道も、ゆうべの雪で、塞がってしまいました。……道があくまで、誰もここへは来られませんし、誰も出られません","k":"C3-3:3-3-2"},
 {"id":"3-3-3","t":"line","w":"kiki","x":"そんな……","e":"crying","k":"C3-3:3-3-3"},
+{"id":"3-3-3b","t":"band","x":"もちまるが、受話器を戻す。カチャン、という音が、いつまでもホールに残った","k":"C3-3:3-3-3b"},
+{"id":"3-3-3c","t":"band","x":"窓の外は、一面の白。きのう登ってきた山道がどこだったのかも、もう分からない","k":"C3-3:3-3-3c"},
+{"id":"3-3-3d","t":"line","w":"momosuke","x":"……ねえ。黒羽さん、道があくまで、ずっと、あの部屋にいるの……？","e":"troubled","k":"C3-3:3-3-3d"},
 {"id":"3-3-4","t":"line","w":"sorashido","x":"ワトソンくん。電波は","e":"normal","k":"C3-3:3-3-4"},
 {"id":"3-3-5","t":"line","w":"watson","x":"ありません。外と連絡する方法は、今はありません","e":"alert","k":"C3-3:3-3-5"},
 {"id":"3-3-6","t":"line","w":"erubin","x":"……閉じこめられた、ってことかな","e":"troubled","k":"C3-3:3-3-6"},
 {"id":"3-3-7","t":"line","w":"atsu","x":"おっちゃんは、雪がやんだら、ちゃんとふもとへ連れて帰る。……それまでに、黒いサンタを見つける","e":"normal","k":"C3-3:3-3-7"},
-{"id":"3-3-8","t":"line","w":"mochimaru","x":"夜の吹雪は、すぐに足あとも道も消しちゃうっちー。……山に慣れた人でも、迷うっちー","k":"C3-3:3-3-8"},{"t":"q","id":"A3","kind":"action","x":"電話の線は、外で切られていた。切れた所さえつなぎ直せば、ふもとへ助けを呼べるかもしれない——","replies":{},"label":"行動の選択","options":[{"to":"C3-4","x":"雪がやむまで、みんなで中にいる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C3-X","x":"あつが、ふもとへ助けを呼ぶために、もちまるの道具箱を借りて、切れた線をつなぎに出る"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C3-X","x":"ソラシドが、ふもとへ助けを呼ぶために、もちまるの道具箱を借りて、切れた線をつなぎに出る"},{"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"end_O6","op":"=","v":1}]}]},"to":"IH-3-1","x":"山の上から、プロペラのような音が、だんだん近づいてくる"}],"k":"C3-3:A3"}]},
+{"id":"3-3-8","t":"line","w":"mochimaru","x":"夜の吹雪は、すぐに足あとも道も消しちゃうっちー。……山に慣れた人でも、迷うっちー","k":"C3-3:3-3-8"},{"t":"q","id":"A3","kind":"action","x":"電話の線は、外で切られていた。切れた所さえつなぎ直せば、ふもとへ助けを呼べるかもしれない——","replies":{},"label":"行動の選択","options":[{"to":"C3-4","x":"雪がやむまで、みんなで中にいる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C3-X","x":"あつが、ふもとへ助けを呼ぶために、もちまるの道具箱を借りて、切れた線をつなぎに出る"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C3-X","x":"ソラシドが、ふもとへ助けを呼ぶために、もちまるの道具箱を借りて、切れた線をつなぎに出る"}],"k":"C3-3:A3"}]},
 {"id":"C3-4","chapter":"C3","title":"緑の毛くず","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"裏口","next":"C3-5","rows":[{"id":"3-4-1","t":"line","w":"kiki","x":"ソラシドさん、裏口の戸の隙間に、緑色の……毛くずでつ","e":"normal","k":"C3-4:3-4-1"},
 {"id":"3-4-2","t":"line","w":"sorashido","x":"約2センチ。……ワトソンくん、写真を","e":"normal","k":"C3-4:3-4-2"},
 {"id":"3-4-3","t":"line","w":"watson","x":"撮りました。色は、ドラさんの帽子の色と近いです","e":"recording","k":"C3-4:3-4-3"},
@@ -70336,13 +70492,13 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"3-4-7","t":"line","w":"momosuke","x":"ドラちゃんが、そんなことするわけないじゃん！","e":"angry","k":"C3-4:3-4-7"},
 {"id":"3-4-8","t":"line","w":"dra","x":"(何か言いかけて、口をつぐむ)……おで、何も見てない。……何も","e":"troubled","k":"C3-4:3-4-8"},
 {"id":"3-4-8z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"band","x":"ドラはそれきり、裏口の戸のほうを、一度も見ようとしなかった","k":"C3-4:3-4-8z[end_G=1]"},{"t":"q","id":"A3b","kind":"action","x":"緑の毛くずは、ドラの帽子と同じ色——","replies":{},"label":"行動の選択","options":[{"to":"C3-5","x":"閉じこめずに、みんなで見張る"},{"to":"C3-D","x":"ドラを部屋に閉じこめて、外から鍵をかける"}],"k":"C3-4:A3b"}]},
-{"id":"C3-5","chapter":"C3","title":"窓辺の白瀬","cond":null,"bgm":"melo_sad_song_short","bg":"夜の食堂","next":"C3-M","rows":[{"id":"3-5-0a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"夜。食堂。もちまるが、いつもの数だけ皿を並べて——途中で、手を止めた","k":"C3-5:3-5-0a"},
+{"id":"C3-5","chapter":"C3","title":"窓辺の白瀬","cond":null,"bgm":"melo_sad_song_short","bg":"夜の食堂","next":"C3-M","rows":[{"id":"3-5-0","t":"band","x":"夜。食堂。もちまるが、いつもの数だけ皿を並べて——途中で、手を止めた","k":"C3-5:3-5-0"},
 {"id":"3-5-0b","t":"line","w":"mochimaru","x":"……あ。……ひとつ、多かったっちー","k":"C3-5:3-5-0b"},
 {"id":"3-5-0c","t":"band","x":"誰も座らない椅子の前に、湯気の立つスープが1皿。もちまるは、それを下げられずにいた","k":"C3-5:3-5-0c"},
 {"id":"3-5-0d","t":"line","w":"dra","x":"……おで、今日は、おかわり、いいや","e":"troubled","k":"C3-5:3-5-0d"},
 {"id":"3-5-0e","t":"line","w":"momosuke","x":"ねえ……今夜、もも、1人で寝るの、やだ。……誰か、一緒にいて","e":"crying","k":"C3-5:3-5-0e"},
 {"id":"3-5-0f","t":"line","w":"myua","x":"いいよ、もも。あたしの部屋においで。……ひめちんも、一緒に寝よ？","e":"normal","k":"C3-5:3-5-0f"},
-{"id":"3-5-0g","t":"line","w":"kiki","x":"はい。……鍵は、二重にかけまつ","e":"normal","k":"C3-5:3-5-0g"},
+{"id":"3-5-0g","t":"line","w":"kiki","x":"はい。……見回りが済んだら、鍵は、二重にかけまつ","e":"normal","k":"C3-5:3-5-0g"},
 {"id":"3-5-0h","t":"line","w":"erubin","x":"……でもさ。鍵をかけても、もし、その部屋の中に——","e":"troubled","k":"C3-5:3-5-0h"},
 {"id":"3-5-0i","t":"line","w":"atsu","x":"エルちゃん。……それは、言うな……！","e":"angry","k":"C3-5:3-5-0i"},
 {"id":"3-5-0j","t":"band","x":"言いかけた言葉の続きを、誰もが分かっていた。黒いサンタは、この中にいる。……今、同じ食卓に","k":"C3-5:3-5-0j"},
@@ -70351,7 +70507,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"3-5-0m","t":"line","w":"momosuke","x":"ドラちゃん……","e":"crying","k":"C3-5:3-5-0m"},
 {"id":"3-5-0n","t":"band","x":"白瀬は、一口も食べずに、窓の外の雪原を見ていた。黒羽の席のスープだけが、最後まで、ゆっくりと冷めていった","k":"C3-5:3-5-0n"},
 {"id":"3-5-1","t":"band","x":"みんなが部屋へ引きあげたあと。食堂の窓辺に、白瀬が1人","k":"C3-5:3-5-1"},
-{"id":"3-5-2","t":"line","w":"erubin","x":"白瀬さん。あったかいお茶、もらってきたよ","e":"normal","k":"C3-5:3-5-2"},
+{"id":"3-5-2","t":"line","w":"erubin","x":"白瀬さん。1人はだめだって、言われたでしょ。……だから、あったかいお茶、もらってきたよ","e":"normal","k":"C3-5:3-5-2"},
 {"id":"3-5-3","t":"line","w":"shirase","x":"……ありがとう。えるびんさんは、優しいんですね","k":"C3-5:3-5-3"},
 {"id":"3-5-4","t":"line","w":"shirase","x":"わたし、12年前のクリスマスにも、ここにいたんです。……その時、取り返しのつかないことを、したのかもしれません","f":"close","k":"C3-5:3-5-4"},
 {"id":"3-5-5","t":"line","w":"erubin","x":"取り返しの……？","e":"troubled","k":"C3-5:3-5-5"},
@@ -70364,7 +70520,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"3-M-3","t":"band","x":"手のひらに、古い真鍮の鍵。細い指が、何度もそれを握り直す","k":"C3-M:3-M-3"},
 {"id":"3-M-4","t":"line","w":"mochimaru","x":"……オーナー？ こんな暗い所で、どうしたっちー。廊下は冷えるっちー","k":"C3-M:3-M-4"},
 {"id":"3-M-5","t":"line","w":"ichika","x":"もちまる。……黒羽さまが倒れていたのは、裏口の外でしたね","k":"C3-M:3-M-5"},
-{"id":"3-M-6","t":"line","w":"mochimaru","x":"……うん。あの夜と、同じ所だったっちー","k":"C3-M:3-M-6"},
+{"id":"3-M-6","t":"line","w":"mochimaru","x":"……うん。……同じ扉の、外だったっちー","k":"C3-M:3-M-6"},
 {"id":"3-M-7","t":"line","w":"ichika","x":"祖父は、あの夜から、吹雪の夜には裏口のかんぬきを開けておくようになったんです。亡くなるまで、一晩も欠かさずに","k":"C3-M:3-M-7"},
 {"id":"3-M-8","t":"line","w":"mochimaru","x":"知ってるっちー。だから、ぼくも続けてるっちー。外に出た人が、すぐ戻れるように","k":"C3-M:3-M-8"},
 {"id":"3-M-9","t":"line","w":"ichika","x":"……それなのに、また、閉まっていた","k":"C3-M:3-M-9"},
@@ -70396,6 +70552,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"4-2-2","t":"line","w":"myua","x":"イチーカさん。……このオルゴール、鳴らしてみても、いい？","e":"normal","k":"C4-2:4-2-2"},
 {"id":"4-2-3","t":"line","w":"ichika","x":"……ええ。きっと、カノンさんも喜びます","k":"C4-2:4-2-3"},
 {"id":"4-2-4","t":"band","x":"♪……ポロン、ポロロン……(小さな、優しい子守歌)","fx":["se"],"se":"music","k":"C4-2:4-2-4"},
+{"id":"4-2-4b","t":"band","x":"暖炉の音も、吹雪の音も、遠くなった。小さな部屋に、子守歌だけが満ちていく","k":"C4-2:4-2-4b"},
+{"id":"4-2-4c","t":"band","x":"廊下の向こうで、扉の閉まる音がした。……白瀬の部屋のほうだった","k":"C4-2:4-2-4c"},
 {"id":"4-2-5","t":"line","w":"ichika","x":"……この曲。オルゴールの音で聞くのは、12年ぶりです。カノンさんが、毎年ホールで鳴らしてくれた子守歌です","k":"C4-2:4-2-5"},
 {"id":"4-2-6","t":"line","w":"myua","x":"……あれ？ この曲、あたし、どこかで聞いたことある……","e":"surprise","k":"C4-2:4-2-6"},
 {"id":"4-2-6c","t":"clue","clue":"母の子守歌","x":"開かずの部屋のオルゴールの子守歌。カノンが毎年ホールで鳴らしていた曲。みゅあは「どこかで聞いたことがある」","k":"C4-2:4-2-6c"}]},
@@ -70411,8 +70569,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"Q4a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"もちまるんの帳面！ もちまるん、うそは書けないもん。12年前も、鐘が早くて、裏口が閉まってた。……あの夜と、同じ。黒いサンタ、12年前の夜を、もう1回やろうとしてる……？","e":"normal"}]},"label":"推理の問い③","score":true,"pass":true,"answer":["12年前の帳面"],"k":"C4-3:Q4a","near":["早く鳴った鐘"]},
 {"id":"4-3-6","t":"line","w":"kiki","x":"12年前のことを、知ってる人……？","e":"troubled","k":"C4-3:4-3-6"},
 {"id":"4-3-7","t":"line","w":"sorashido","x":"それに、柱時計の針を動かせる人です","e":"normal","k":"C4-3:4-3-7"},
-{"id":"4-3-7b","t":"band","x":"みんなが台所を出ていった後。ワトソンくんの画面の隅に、小さな字が出る","k":"C4-3:4-3-7b"},
-{"id":"4-3-8","t":"line","w":"watson","x":"(画面の小さな字で)念のため、今日の夕方、みなさんのお部屋の様子も写真に残しておきました。何かが増えたり、なくなったりしたら、分かります","e":"recording","k":"C4-3:4-3-8"},{"t":"q","id":"A4y","kind":"action","x":"みんなが台所を出ていく。もちまるの帳面を、もう少しだけ読み返したい。一緒に読むのは——","replies":{},"label":"寄り道","detour":true,"options":[{"to":"C4-Z1","x":"もちまる(この帳面を書いた人)"},{"to":"C4-Z2","x":"イチーカ(このペンションの、今の主)"}],"k":"C4-3:A4y"}]},
+{"id":"4-3-7b","t":"band","x":"台所の灯りが、ひとつ消された。ワトソンくんの画面の隅に、小さな字が出る","k":"C4-3:4-3-7b"},
+{"id":"4-3-8","t":"line","w":"watson","x":"(画面の小さな字で)念のため、今日の夕方、みなさんのお部屋の様子も写真に残しておきました。何かが増えたり、なくなったりしたら、分かります","e":"recording","k":"C4-3:4-3-8"},{"t":"q","id":"A4y","kind":"action","x":"みんなが台所を出ていく。もちまるの帳面を、もう少しだけ読み返したい。一緒に読むのは——","replies":{},"label":"寄り道","detour":true,"options":[{"to":"C4-Z1","x":"もちまる(この帳面を書いた人)"},{"to":"C4-Z2","x":"イチーカ(このペンションの、今の主)"},{"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"end_O6","op":"=","v":1}]}]},"to":"IH-3-1","x":"台所の窓の外から、プロペラのような音が、だんだん近づいてくる"}],"k":"C4-3:A4y"}]},
 {"id":"C4-Z1","chapter":"C4","title":"帳面とオルゴールの夜","cond":null,"bgm":"close_to_your_heart_alt","bg":"台所","next":"C4-K","rows":[{"id":"4-Z1-1","t":"band","x":"台所に残ったもちまると、探偵は、古い帳面のページを1枚ずつめくった","k":"C4-Z1:4-Z1-1"},
 {"id":"4-Z1-2","t":"line","w":"mochimaru","x":"ぼくの帳面は、毎日のことを、なんでも書いてあるっちー。今日のスープ、雪の深さ、お客さんの好きな物……","k":"C4-Z1:4-Z1-2"},
 {"id":"4-Z1-3","t":"band","x":"12年前の、12月23日のページ。丸い字で、こう書いてある。『ホールで、オルゴールの子守歌。小さい子が、お母さんのひざで眠ったっちー』","paper":{"k":"diary"},"k":"C4-Z1:4-Z1-3"},
@@ -70423,7 +70581,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"4-Z2-2","t":"line","w":"ichika","x":"まあ、もちまるさんの字。……懐かしいですね。12年前、わたしはまだ子どもで、祖父のあとをついて回ってばかりでした","k":"C4-Z2:4-Z2-2"},
 {"id":"4-Z2-3","t":"line","w":"ichika","x":"祖父は、毎年クリスマスが来ると、この帳面を読み返していたんですよ。……でも、24日のページだけは、いつも、すぐに閉じてしまって","k":"C4-Z2:4-Z2-3"},
 {"id":"4-Z2-4","t":"band","x":"イチーカは、24日のページの、にじんだ字を、指でそっとなぞった","k":"C4-Z2:4-Z2-4"},
-{"id":"4-Z2-5","t":"line","w":"ichika","x":"あの夜から、祖父は、吹雪の夜には裏口のかんぬきを開けておくようになりました。……誰が戻ってきてもいいように、って","k":"C4-Z2:4-Z2-5"},
+{"id":"4-Z2-5","t":"line","w":"ichika","x":"祖父は、このページを開くたびに、裏口のほうを振り返っていました","k":"C4-Z2:4-Z2-5"},
 {"id":"4-Z2-6","t":"line","w":"ichika","x":"ふふっ。……ごめんなさい、しんみりさせてしまいましたね。さあ、ホールへ戻りましょうね","k":"C4-Z2:4-Z2-6"}],"jumpOnly":true},
 {"id":"C4-4","chapter":"C4","title":"ねじ巻きの夜","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"C4-5","rows":[{"id":"4-4-1","t":"band","x":"夜。きゅうこが、柱時計のねじを巻いている","k":"C4-4:4-4-1"},
 {"id":"4-4-2","t":"line","w":"myua","x":"きゅきゅ、ねじ巻き、毎晩偉いね","e":"normal","k":"C4-4:4-4-2"},
@@ -70438,19 +70596,19 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"4-5-2","t":"line","w":"momosuke","x":"もう、誰もいなくならないよね……？","f":"close","e":"crying","k":"C4-5:4-5-2"},
 {"id":"4-5-3","t":"line","w":"dra","x":"もも……。おでが、ずっとそばにいるからな","e":"troubled","k":"C4-5:4-5-3"},
 {"id":"4-5-4","t":"line","w":"sorashido","x":"(メモ)12年前の鐘と、あの夜の鐘。どちらも早かった。……柱時計の針を動かせる人","e":"normal","k":"C4-5:4-5-4"},
-{"id":"4-5-4b","t":"band","x":"暖炉の前に、毛布がいくつも並ぶ。部屋で寝ると決めたはずなのに、結局、誰もホールから離れられなかった","k":"C4-5:4-5-4b"},
 {"id":"4-5-4c","t":"line","w":"shirase","x":"……ごめんなさい。少しだけ、1人にしてください。部屋の鍵は、かけますから","k":"C4-5:4-5-4c"},
 {"id":"4-5-4d","t":"line","w":"erubin","x":"白瀬さん……。何かあったら、すぐ呼んでね。俺、ここで起きてるから","e":"troubled","k":"C4-5:4-5-4d"},
 {"id":"4-5-4e","t":"band","x":"白瀬の足音が、階段を上がっていく。扉の閉まる音。鍵の回る音。……それきり、2階は静かになった","wait":1000,"k":"C4-5:4-5-4e"},
 {"id":"4-5-4f","t":"line","w":"kiki","x":"(ノートに書く)白瀬さん、お部屋へ。……書いておかないと、こわいでつ","e":"troubled","k":"C4-5:4-5-4f"},
+{"id":"4-5-4b","t":"band","x":"暖炉の前に、毛布がいくつも並ぶ。残った者は、誰もホールから離れられなかった","k":"C4-5:4-5-4b"},
 {"id":"4-5-4g","t":"line","w":"momosuke","x":"(毛布にくるまったまま、みんなの顔を、1人ずつ見ていく)……ねえ。この中に、ほんとに、いるの？","e":"troubled","k":"C4-5:4-5-4g"},
-{"id":"4-5-4h","t":"band","x":"誰も、答えなかった。暖炉の薪がはぜるたびに、何人かの肩が、びくりと跳ねた","k":"C4-5:4-5-4h"},
-{"id":"4-5-4i","t":"line","w":"myua","x":"(編みかけのマフラーを握ったまま)……あつくん。寝ちゃだめだよ。……あたしも、寝ないから","e":"troubled","k":"C4-5:4-5-4i"},
+{"id":"4-5-4h","t":"band","x":"答えの代わりに、暖炉の薪がはぜた。何人かの肩が、びくりと跳ねた","k":"C4-5:4-5-4h"},
+{"id":"4-5-4i","t":"line","w":"myua","x":"(手さげ袋を膝に抱えたまま)……あつくん。寝ちゃだめだよ。……あたしも、寝ないから","e":"troubled","k":"C4-5:4-5-4i"},
 {"id":"4-5-4j","t":"line","w":"atsu","x":"……うん。朝まで、起きてる……！","e":"troubled","k":"C4-5:4-5-4j"},
+{"id":"4-5-8","t":"line","w":"mochimaru","x":"ぼくは台所で少し休んで、0時になったら、見回りに出るっちー。2階は、開かずの部屋のほうから回るっちー","f":"far","k":"C4-5:4-5-8"},
 {"id":"4-5-5","t":"band","x":"同じ頃。暗い屋根裏","k":"C4-5:4-5-5"},
 {"id":"4-5-6","t":"line","secret":true,"x":"……次は、白い人","n":"？？？","e":"troubled","k":"C4-5:4-5-6"},
-{"id":"4-5-7","t":"panel","x":"","ops":[{"id":"kuroba","st":"dead"}],"k":"C4-5:4-5-7"},
-{"id":"4-5-8","t":"line","w":"mochimaru","x":"わたしは台所で少し休んで、0時になったら、見回りに出るっちー。2階は、開かずの部屋のほうから回るっちー","f":"far","k":"C4-5:4-5-8"},{"t":"q","id":"A4","kind":"action","x":"真夜中。柱時計が、0時を打ち終えた。開かずの部屋のほうから、かすかにオルゴールの子守歌が聞こえる——","replies":{},"label":"行動の選択","options":[{"to":"C4-M","x":"朝まで、みんなでホールにいる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C4-X","x":"あつが、見回りのもちまると合流しに、開かずの部屋のほうへ上がる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C4-X","x":"ソラシドが、見回りのもちまると合流しに、開かずの部屋のほうへ上がる"},{"c":{"any":[{"all":[{"k":"bm_ash","op":"=","v":1}]}]},"to":"HJ-1","x":"子守歌に、知らない声が重なっている。……ホールの人数を、数え直す"}],"k":"C4-5:A4"}]},
+{"id":"4-5-7","t":"panel","x":"","ops":[{"id":"kuroba","st":"dead"}],"k":"C4-5:4-5-7"},{"t":"q","id":"A4","kind":"action","x":"真夜中。柱時計が、0時を打ち終えた。開かずの部屋のほうから、かすかにオルゴールの子守歌が聞こえる——","replies":{},"label":"行動の選択","options":[{"to":"C4-M","x":"朝まで、みんなでホールにいる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C4-X","x":"あつが、見回りのもちまると合流しに、開かずの部屋のほうへ上がる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C4-X","x":"ソラシドが、見回りのもちまると合流しに、開かずの部屋のほうへ上がる"},{"c":{"any":[{"all":[{"k":"bm_ash","op":"=","v":1}]}]},"to":"HJ-1","x":"子守歌に、知らない声が重なっている。……ホールの人数を、数え直す"}],"k":"C4-5:A4"}]},
 {"id":"C4-M","chapter":"C4","title":"幕間 書きかけの手紙","cond":null,"bgm":"melo_sad_song_short","bg":"白瀬の部屋(ろうそく)","next":"C5-1","rows":[{"id":"4-M-1","t":"band","x":"幕間 〜書きかけの手紙〜","k":"C4-M:4-M-1"},
 {"id":"4-M-2","t":"band","x":"同じ夜。白瀬の部屋。小さな机の上で、ろうそくの火が揺れている","k":"C4-M:4-M-2"},
 {"id":"4-M-3","t":"band","x":"便せんに、何行か書いては、手が止まる。線を引いて消し、また書く","k":"C4-M:4-M-3"},
@@ -70493,7 +70651,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"5-2-12","t":"line","w":"erubin","x":"白瀬さん、1人で大丈夫？ ……一緒に、下まで行こうか","e":"normal","k":"C5-2:5-2-12"},
 {"id":"5-2-13","t":"line","w":"shirase","x":"ありがとう。……でも、少しだけ、1人で言葉を探したいんです。ちゃんと、伝えられるように","k":"C5-2:5-2-13"},
 {"id":"5-2-14","t":"band","x":"白いケープが、廊下の角に消えていく。並んだ鏡の中の白瀬だけが、いつまでも、こちらを見ているように見えた","k":"C5-2:5-2-14"},{"t":"q","id":"A5i","kind":"action","x":"夜になったら、みなさんの前で話す——白瀬は、そう言った。夜まで、まだ少し時間がある——","replies":{},"label":"行動の選択","options":[{"to":"C5-3","x":"いつも通り、夜のホールでみんなと白瀬を待つ"},{"gold":1,"to":"IF1-1","x":"白瀬のそばを離れない"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C5-2:A5i"}]},
-{"id":"C5-3","chapter":"C5","title":"白瀬が消える","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C5-4","rows":[{"id":"5-3-0a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"夜。ホールの暖炉の前に、椅子がひとつ多く並べてある。白瀬のために、もちまるが置いた椅子","k":"C5-3:5-3-0a"},
+{"id":"C5-3","chapter":"C5","title":"白瀬が消える","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C5-4","rows":[{"id":"5-3-0","t":"band","x":"夜。ホールの暖炉の前に、椅子がひとつ多く並べてある。白瀬のために、もちまるが置いた椅子","k":"C5-3:5-3-0"},
 {"id":"5-3-0b","t":"band","x":"柱時計が、カチ、カチ、と時を刻む。約束の時刻は、もう、過ぎていた","se":"tick","seN":2,"k":"C5-3:5-3-0b"},
 {"id":"5-3-0c","t":"line","w":"mochimaru","x":"お茶、冷めちゃったっちー。……温め直してくるっちー","k":"C5-3:5-3-0c"},
 {"id":"5-3-0d","t":"line","w":"erubin","x":"……俺、呼んでこようか","e":"troubled","k":"C5-3:5-3-0d"},
@@ -70502,8 +70660,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"5-3-1","t":"band","x":"空いたままの椅子を、誰も、見ないようにしていた","k":"C5-3:5-3-1"},
 {"id":"5-3-2","t":"line","w":"kiki","x":"白瀬さん……みんなの前で話すって、言ってたのに……","e":"troubled","k":"C5-3:5-3-2"},
 {"id":"5-3-3","t":"line","w":"ichika","x":"お部屋に、いらっしゃいません","k":"C5-3:5-3-3"},
-{"id":"5-3-4","t":"band","x":"白瀬のベッドの上に、黒いカード。『あの夜、扉を閉めた手に、同じ寒さを ——黒いサンタ』","paper":{"k":"card-black"},"k":"C5-3:5-3-4"},
-{"id":"5-3-5","t":"line","w":"momosuke","x":"やだ……また……","f":"close","e":"crying","k":"C5-3:5-3-5"},
+{"id":"5-3-4","t":"band","x":"白瀬のベッドの上に、黒いカード。『あの夜、扉を閉めた手に、あの夜を返す ——黒いサンタ』","paper":{"k":"card-black"},"k":"C5-3:5-3-4"},
+{"id":"5-3-4b","t":"band","x":"机の上に、手をつけていない紅茶。ペンが1本、ふたを開けたまま転がっている","k":"C5-3:5-3-4b"},
+{"id":"5-3-5","t":"line","w":"momosuke","x":"(クッションを抱きしめて、声も出せずに、首を横に振り続ける)","e":"troubled","k":"C5-3:5-3-5"},
+{"id":"5-3-5b","t":"line","w":"dra","x":"(カードの『扉を閉めた手』の所を見たまま、黙っている)","e":"troubled","k":"C5-3:5-3-5b"},
 {"id":"5-3-6","t":"line","w":"watson","x":"2階の廊下の温度が下がっています。どこかで、外の冷たい空気が入っています","e":"alert","k":"C5-3:5-3-6"},
 {"id":"5-3-6a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(みゅあに小声で)……待って。エルちゃんの写真の、あの影。拡大したら、顔が分かるかも。分かれば、白瀬さんがどこへ連れてかれたかも……！","e":"normal","k":"C5-3:5-3-6a"},
 {"id":"5-3-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(ワトソンくんにだけ聞こえる声で)……えるさんの写真の影。拡大すれば、顔が分かるかもしれません。白瀬さんの居場所にも、近づけます","e":"normal","k":"C5-3:5-3-6s"},
@@ -70516,11 +70676,13 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"Q5a-ok[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"鏡のふち、数えまちた。ほこりが無いのは、奥の1枚だけでつ。……1枚だけ、何度も触られてまつ","e":"normal"},
 {"id":"Q5a-ok-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"あれが、扉でつ！","e":"surprise","to":"C5-4"},
 {"id":"Q5a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"鏡！ 奥の1枚だけ、ふちにほこりがないの。誰かが、何回も触ってるってこと。……あれが、扉なんだ！","e":"normal","to":"C5-4"}]},"label":"推理の問い④","score":true,"pass":true,"answer":["ほこりのない鏡のふち"],"k":"C5-3:Q5a","near":["えるびんの写真"]}]},
-{"id":"C5-4","chapter":"C5","title":"鏡の向こう","cond":null,"bgm":"melo_sad_song_short","bg":"朝の鏡の廊下","next":"C5-5","rows":[{"id":"5-4-1","t":"band","x":"けれど、奥の1枚は、押しても、叩いても、びくともしない。開け方が分からないまま、みんなで夜通し、鏡の前を調べ続けた","k":"C5-4:5-4-1"},
+{"id":"C5-4","chapter":"C5","title":"鏡の向こう","cond":null,"bgm":"melo_sad_song_short","bg":"鏡の廊下(ろうそく)","next":"C5-5","rows":[{"id":"5-4-1","t":"band","x":"けれど、奥の1枚は、押しても、叩いても、びくともしない。開け方が分からないまま、みんなで夜通し、鏡の前を調べ続けた","k":"C5-4:5-4-1"},
 {"id":"5-4-1b","t":"band","x":"ろうそくの火に、並んだ鏡が揺れる。何十もの青白い顔が、鏡の中から、こちらを見返していた","k":"C5-4:5-4-1b"},
 {"id":"5-4-1c","t":"line","w":"momosuke","x":"……鏡、こわい。……鏡の中の、ももの後ろに、誰か立ってる気がする……","e":"crying","k":"C5-4:5-4-1c"},
 {"id":"5-4-1d","t":"line","w":"kiki","x":"(奥の鏡を、両手で叩き続ける)白瀬さん……！ 聞こえまつか……！ 白瀬さん……！","e":"crying","k":"C5-4:5-4-1d"},
 {"id":"5-4-1e","t":"band","x":"返事は無い。ききの声だけが、鏡から鏡へ、何度も跳ね返っていった","k":"C5-4:5-4-1e"},
+{"id":"5-4-1f","t":"band","x":"ろうそくが1本、また1本と燃えつきる。最後に残った灯りは、ワトソンくんの画面だった","k":"C5-4:5-4-1f"},
+{"id":"5-4-1g","t":"band","x":"2時。3時。……ききの声が、かすれて、聞こえなくなった","se":"tick","k":"C5-4:5-4-1g"},
 {"id":"5-4-2","t":"band","x":"朝。雪の光が差しこむと、奥の鏡の下の隙間に、赤い手袋の指先が挟まっているのが見えた","k":"C5-4:5-4-2"},
 {"id":"5-4-2c","t":"clue","clue":"赤い手袋","x":"白瀬の赤い毛糸の手袋。朝、鏡の廊下の奥の鏡の下の隙間に、片方挟まっていた","k":"C5-4:5-4-2c"},
 {"id":"5-4-3","t":"line","w":"atsu","x":"……手袋の所、隙間がある。ここに指をかけて、引けば……","e":"normal","k":"C5-4:5-4-3"},
@@ -70531,7 +70693,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"5-4-7","t":"band","x":"鏡の裏には、何十本もの、赤い引っかき傷。爪の間から流れた血が、板の上で細い筋になって固まっている","fx":["bleed"],"body":"shirase","noBlood":true,"k":"C5-4:5-4-7"},
 {"id":"5-4-8","t":"line","w":"erubin","x":"白瀬さん……！ 白瀬さん！！","f":"close","e":"crying","k":"C5-4:5-4-8"},
 {"id":"5-4-9","t":"line","w":"sorashido","x":"……えるさん、触らないでください。……もう、冷たくなっています。ここで、一晩じゅう、鏡をかいて……","e":"troubled","k":"C5-4:5-4-9"},
-{"id":"5-4-10","t":"line","w":"kiki","x":"鏡のすぐ向こうに……私たち、一晩じゅう、ここにいたのに……！ 聞こえなかったでつ……何も……！","f":"close","e":"crying","k":"C5-4:5-4-10"},
+{"id":"5-4-10","t":"line","w":"kiki","x":"鏡のすぐ向こうに……私たち、ずっと、ここにいたのに……！ 聞こえなかったでつ……何も……！","f":"close","e":"crying","k":"C5-4:5-4-10"},
 {"id":"5-4-10b","t":"band","x":"鏡は、内側の音を、1つも通さなかった","k":"C5-4:5-4-10b"},
 {"id":"5-4-10c","t":"line","w":"myua","x":"(あつの袖をつかんで、震えている)……やだ……やだよ……。昨日、ふつうに、しゃべってたのに……","e":"crying","k":"C5-4:5-4-10c"},
 {"id":"5-4-10d","t":"line","w":"momosuke","x":"(その場にしゃがみこみ、耳をふさぐ)","e":"crying","k":"C5-4:5-4-10d"},
@@ -70547,6 +70709,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"5-4-14","t":"line","w":"erubin","x":"……1人で、ずっと持ってたんだね……","e":"crying","k":"C5-4:5-4-14"},
 {"id":"5-4-14b","t":"band","x":"えるびんが、自分のマフラーを外して、白瀬の肩に、そっとかけた","k":"C5-4:5-4-14b"},
 {"id":"5-4-14c","t":"line","w":"erubin","x":"……ごめんね。もっと早く、見つけてあげられなくて。……もう、1人で持たなくていいからね","e":"crying","k":"C5-4:5-4-14c"},
+{"id":"5-4-14d","t":"line","w":"ichika","x":"……祖父は、0時の鐘で、裏口へ行ったんです。その時にはもう……。白瀬さま、12年、それを1人で……","k":"C5-4:5-4-14d"},
+{"id":"5-4-14e","t":"line","w":"mochimaru","x":"……ぼくの帳面の『早かった』と、同じ夜だっちー……","k":"C5-4:5-4-14e"},
 {"id":"5-4-15","t":"band","x":"暗転","k":"C5-4:5-4-15"},{"t":"q","id":"A5b","kind":"action","x":"白瀬が運び出されたあとも、鏡の裏の通り道は、暗く、奥へ続いている——","replies":{},"label":"行動の選択","options":[{"to":"C5-5","x":"みんなと、鏡の廊下へ戻る"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1},{"k":"f_late_tell5","op":"=","v":1}]}]},"to":"XB-11-1","x":"みんなが戻るあいだに、あつが、通り道の奥をもう少しだけ調べる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2},{"k":"f_late_tell5","op":"=","v":1}]}]},"to":"XB-11-1","x":"みんなが戻るあいだに、ソラシドが、通り道の奥をもう少しだけ調べる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1},{"k":"f_late_tell5","op":"=","v":0}]}]},"to":"XB-11-S","x":"みんなが戻るあいだに、あつが、通り道の奥をもう少しだけ調べる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2},{"k":"f_late_tell5","op":"=","v":0}]}]},"to":"XB-11-S","x":"みんなが戻るあいだに、ソラシドが、通り道の奥をもう少しだけ調べる"}],"k":"C5-4:A5b"}]},
 {"id":"XB-11-S","chapter":"C5","title":"奥の暗がり","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"鏡の裏の通り道","next":"C5-5","rows":[{"id":"XB-11-S-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"みんなの足音が、鏡の廊下へ遠ざかっていく。あつは、細い通り道の奥へ、1歩、足を踏み入れた","k":"XB-11-S:XB-11-S-1a"},
 {"id":"XB-11-S-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"みんなの足音が、鏡の廊下へ遠ざかっていく。ソラシドは、細い通り道の奥へ、1歩、足を踏み入れた","k":"XB-11-S:XB-11-S-1s"},
@@ -70570,14 +70734,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"5-5-5","t":"band","x":"同じ頃。暗い屋根裏","k":"C5-5:5-5-5"},
 {"id":"5-5-6","t":"line","secret":true,"x":"……あの手が、閉めたんだ。……これで、いいんだよね","n":"？？？","e":"troubled","k":"C5-5:5-5-6"},
 {"id":"5-5-7","t":"panel","x":"","ops":[{"id":"shirase","st":"dead"},
-{"id":"kuroba","st":"dead"}],"k":"C5-5:5-5-7"},{"t":"q","id":"ADX60","kind":"action","x":"一晩じゅう、鏡の前で灯りの代わりをしたワトソンくんの画面が、ちらついて、暗くなっていく——","replies":{},"label":"行動の選択","options":[{"to":"C5-M","x":"ワトソンくんを休ませて、充電を待つ"},{"mark":1,"set":[{"k":"f_DET","op":"=","v":2}],"to":"DK-5-1","x":"ききのノートを借りて、記録をつなぐ"}],"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2},{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"k":"C5-5:ADX60"}]},
+{"id":"kuroba","st":"dead"}],"k":"C5-5:5-5-7"},{"t":"q","id":"ADX60","kind":"action","x":"夜通し、鏡の前で灯りの代わりをしたワトソンくんの画面が、ちらついて、暗くなっていく——","replies":{},"label":"行動の選択","options":[{"to":"C5-M","x":"ワトソンくんを休ませて、充電を待つ"},{"mark":1,"set":[{"k":"f_DET","op":"=","v":2}],"to":"DK-5-1","x":"ききのノートを借りて、記録をつなぐ"}],"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2},{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"k":"C5-5:ADX60"}]},
 {"id":"C5-M","chapter":"C5","title":"幕間 手をつけないクッキー","cond":null,"bgm":"melo_dullahan_clockwork","bg":"台所","next":"C6-1","rows":[{"id":"5-M-1","t":"band","x":"幕間 〜手をつけないクッキー〜","k":"C5-M:5-M-1"},
 {"id":"5-M-2","t":"band","x":"白瀬が見つかった日の昼。台所。ドラが1人、裏口の前の床に、膝を抱えて座っている","k":"C5-M:5-M-2"},
 {"id":"5-M-3","t":"line","w":"mochimaru","x":"ドラさん、ここにいたっちー。……朝ごはん、ひと口も食べてなかったっちー","k":"C5-M:5-M-3"},
 {"id":"5-M-4","t":"line","w":"dra","x":"……腹、減ってないんだ","e":"troubled","k":"C5-M:5-M-4"},
 {"id":"5-M-5","t":"line","w":"mochimaru","x":"ドラさんがそう言うの、初めて聞いたっちー……","k":"C5-M:5-M-5"},
 {"id":"5-M-6","t":"band","x":"もちまるが、小皿にクッキーを3枚のせて、そっとドラの横に置く。ドラは、手を伸ばさない","k":"C5-M:5-M-6"},
-{"id":"5-M-7","t":"line","w":"dra","x":"なあ、もちまる。……黒羽のおっちゃんがいなくなった夜、おで、ここでクッキー食ってたよな","e":"normal","k":"C5-M:5-M-7"},
+{"id":"5-M-7","t":"line","w":"dra","x":"なあ、もちまる。……黒羽さんがいなくなった夜、おで、ここでクッキー食ってたよな","e":"normal","k":"C5-M:5-M-7"},
 {"id":"5-M-8","t":"line","w":"mochimaru","x":"うん。夜に食べると、うまさが倍だって、言ってたっちー","k":"C5-M:5-M-8"},
 {"id":"5-M-9","t":"line","w":"dra","x":"あの時、急に真っ暗になってさ。……それで","e":"troubled","k":"C5-M:5-M-9"},
 {"id":"5-M-10","t":"band","x":"ドラは、裏口のかんぬきを見上げる。何か言いかけて、大きな手で、自分の口をふさいだ","k":"C5-M:5-M-10"},
@@ -70588,11 +70752,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"5-M-15","t":"line","w":"dra","x":"(膝に顔をうずめる)……おで、どうしたらいいんだ……","f":"close","e":"crying","k":"C5-M:5-M-15"},
 {"id":"5-M-16","t":"band","x":"もちまるは何も言わずに、ドラの隣に座った。2人の間で、クッキーが少しずつ冷めていく","k":"C5-M:5-M-16"},
 {"id":"5-M-17","t":"line","w":"dra","x":"……ありがとな、もちまる。……1枚、もらう","e":"troubled","k":"C5-M:5-M-17"},
-{"id":"5-M-18","t":"line","w":"dra","x":"(ゆっくりかじって)……うまいな。やっぱり、もちまるは天才だ","e":"normal","k":"C5-M:5-M-18"}]},
+{"id":"5-M-18","t":"line","w":"dra","x":"(ゆっくりかじって)……うまいな。やっぱり、もちまるは天才だ","e":"normal","k":"C5-M:5-M-18"},{"t":"q","id":"AV2","kind":"action","x":"鏡の廊下の奥は、もう、しんとしている——","replies":{},"label":"行動の選択","options":[{"to":"C6-1","x":"次の朝へ"},{"to":"VS-1","x":"【最期の頁】鏡の裏の夜を、読む"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C5-M:AV2"}]},
 {"id":"C6-1","chapter":"C6","title":"音の軽い板","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"ホールの暖炉わき","next":"C6-2","rows":[{"id":"6-1-1","t":"band","x":"十三番目の鐘 第6章 〜壁の中の通り道〜","k":"C6-1:6-1-1"},
-{"id":"6-1-2","t":"line","w":"myua","x":"ねえ、この暖炉の横の板、叩くと音が軽くない？ コンコンって","e":"normal","k":"C6-1:6-1-2"},
+{"id":"6-1-2","t":"line","w":"myua","x":"鏡の裏から、風がここまで来てる。……ねえ、この暖炉の横の板、叩くと音が軽くない？ コンコンって","e":"normal","k":"C6-1:6-1-2"},
 {"id":"6-1-2c","t":"clue","clue":"音の軽い板","x":"ホールの暖炉脇の板。叩くと、音が軽い","k":"C6-1:6-1-2c"},
-{"id":"6-1-3","t":"line","w":"atsu","x":"開く……！ 中に、はしごと通り道がある","e":"surprise","k":"C6-1:6-1-3"},
+{"id":"6-1-3","t":"line","w":"atsu","x":"開く……！ 中に、はしご。……鏡の裏の通り道と、ここで繋がってたんだ","e":"surprise","k":"C6-1:6-1-3"},
 {"id":"6-1-4","t":"band","x":"通り道は、書斎の本棚の裏・鏡の廊下・ドラの部屋の暖炉・2階の客室の壁の裏、それから裏手の薪小屋の床下へ、枝分かれしている","k":"C6-1:6-1-4"},
 {"id":"6-1-4b","t":"band","x":"上へ伸びるはしごは、屋根裏の手前の板で、行き止まりになっていた","k":"C6-1:6-1-4b"},
 {"id":"6-1-5","t":"line","w":"sorashido","x":"入り口のふちに、緑の毛くず。約2センチ。……裏口のと、ほとんど同じ長さです","e":"normal","k":"C6-1:6-1-5"},
@@ -70609,7 +70773,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-Z-7","t":"line","w":"watson","x":"……写真に残しておきます。12月20日の夕方に撮った、この部屋の写真とも、見比べておきます","e":"recording","k":"C6-Z:6-Z-7"},
 {"id":"6-Z-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……ごめん、ドラちゃん。でも、これは記録しとく","e":"troubled","k":"C6-Z:6-Z-8a"},
 {"id":"6-Z-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……すみません、ドラさん。それでも、記録はしておきます","e":"troubled","k":"C6-Z:6-Z-8s"},
-{"id":"6-Z-9","t":"band","x":"その日、ドラは一度も、こちらの目を見なかった","k":"C6-Z:6-Z-9"}],"jumpOnly":true},
+{"id":"6-Z-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"その日、ドラは一度も、あつの目を見なかった","k":"C6-Z:6-Z-9a"},
+{"id":"6-Z-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"その日、ドラは一度も、ソラシドの目を見なかった","k":"C6-Z:6-Z-9s"}],"jumpOnly":true},
 {"id":"C6-2","chapter":"C6","title":"かばんの中","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ドラの部屋","next":"C6-3","rows":[{"id":"6-2-1","t":"band","x":"ドラの部屋に戻ると、かばんの口から、黒い布がのぞいていた","k":"C6-2:6-2-1"},
 {"id":"6-2-2","t":"band","x":"出てきたのは、黒いサンタの服だった","k":"C6-2:6-2-2"},
 {"id":"6-2-2c","t":"clue","clue":"かばんの黒い服","x":"ドラのかばんから出てきた、黒いサンタの服","k":"C6-2:6-2-2c"},
@@ -70618,11 +70783,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-2-5","t":"line","w":"watson","x":"……写真に残しておきます。12月20日の夕方に撮った、この部屋の写真とも、見比べておきます","e":"recording","k":"C6-2:6-2-5"},
 {"id":"6-2-6","t":"line","w":"atsu","x":"……ドラちゃん。今は、信じたい。でも、これは記録しとく","e":"troubled","k":"C6-2:6-2-6"},{"t":"q","id":"A6b","kind":"action","x":"ドラのかばんから出てきた、黒いサンタの服。ドラは「知らない」と言うばかり——","replies":{},"label":"行動の選択","options":[{"to":"C6-3","x":"服は、そのまま、みんなで預かる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"XB-12-1","x":"あつが、ドラをかばうつもりで、服を暖炉で燃やす"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"XB-12-1","x":"ソラシドが、ドラをかばうつもりで、服を暖炉で燃やす"}],"k":"C6-2:A6b"}]},
 {"id":"C6-3","chapter":"C6","title":"止まった針","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"食堂","next":"C6-4","rows":[{"id":"6-3-1","t":"line","w":"sorashido","x":"整理します。あの夜、柱時計の鐘は、ワトソンくんの時計より早く鳴った。黒羽さんが外へ出たのは、鐘のすぐ後です","e":"normal","k":"C6-3:6-3-1"},
-{"id":"6-3-2","t":"line","w":"atsu","x":"おっちゃん、いつも懐中時計を見てた。『時は金なり』って。……あの時計が、ずれてたとは思えない","e":"normal","k":"C6-3:6-3-2"},{"t":"q","id":"Q6a","kind":"present","x":"あの夜、柱時計の鐘が本当に鳴ったのは、何時ごろ？ 本当の時刻を示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q6a-x1","t":"line","w":"watson","x":"その手がかりには、時刻が書かれていません","e":"thinking","note":"もう1度選ぶ"}],"x2":[{"id":"Q6a-x2","t":"line","w":"atsu","x":"時刻が分かる物……。雪の上で、おっちゃんのそばに落ちてた物は？","e":"normal","note":"もう1度選ぶ"}],"x3":[{"id":"Q6a-x3","t":"line","w":"sorashido","x":"黒羽さんが外へ出て、すぐに止まった物です","e":"normal","note":"もう1度選ぶ"}],"near":[{"id":"Q6a-near","t":"line","w":"watson","x":"鐘が早かったことは分かっています。何分早かったかを示す物が、要ります","e":"thinking","note":"もう1度選ぶ"}],"ok":[{"id":"Q6a-ok","t":"line","w":"sorashido","x":"はい。懐中時計は23時47分で止まっていた。鐘は、本当は23時47分ごろ。……柱時計は、13分、進められていたんです。12年前と同じように","e":"normal"},
+{"id":"6-3-2","t":"line","w":"atsu","x":"おっちゃん、いつも懐中時計を見てた。『時は金なり』って。……あの時計が、ずれてたとは思えない","e":"normal","k":"C6-3:6-3-2"},{"t":"q","id":"Q6a","kind":"present","x":"あの夜、柱時計の鐘が本当に鳴ったのは、何時ごろ？ 本当の時刻を示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q6a-x1","t":"line","w":"watson","x":"その手がかりには、時刻が書かれていません","e":"thinking","note":"もう1度選ぶ"}],"x2":[{"id":"Q6a-x2","t":"line","w":"atsu","x":"時刻が分かる物……。裏口の扉の下の雪に、落ちてた物は？","e":"normal","note":"もう1度選ぶ"}],"x3":[{"id":"Q6a-x3","t":"line","w":"sorashido","x":"黒羽さんが外へ出て、すぐに止まった物です","e":"normal","note":"もう1度選ぶ"}],"near":[{"id":"Q6a-near","t":"line","w":"watson","x":"鐘が早かったことは分かっています。何分早かったかを示す物が、要ります","e":"thinking","note":"もう1度選ぶ"}],"ok":[{"id":"Q6a-ok","t":"line","w":"sorashido","x":"はい。懐中時計は23時47分で止まっていた。鐘は、本当は23時47分ごろ。……柱時計は、13分、進められていたんです。12年前と同じように","e":"normal"},
 {"id":"Q6a-ok[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"line","w":"erubin","x":"懐中時計は、裏口の扉の真下の雪の中で、23時47分に止まってた。……あそこで聞いた鐘が、本当の時刻。柱時計は、13分、進められてたんだ","e":"normal"},
 {"id":"Q6a-ok[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"はい。懐中時計は、23時47分で止まってまちた。柱時計の鐘は、0時。……差は、13分でつ","e":"normal"},
 {"id":"Q6a-ok-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"柱時計は、13分、進められてたんでつ。12年前と、同じ数だけ","e":"normal"},
-{"id":"Q6a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"黒羽のおじさんの懐中時計。23時47分で止まってた。……うそをついてたのは、柱時計のほう。13分、進められてたんだ。12年前と、同じに","e":"normal"}]},"label":"推理の問い⑤","score":true,"pass":true,"narrow":["早く鳴った鐘","止まった懐中時計","12年前の帳面","白瀬の手紙"],"answer":["止まった懐中時計"],"k":"C6-3:Q6a","near":["早く鳴った鐘"]},
+{"id":"Q6a-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"黒羽さんの懐中時計。23時47分で止まってた。……うそをついてたのは、柱時計のほう。13分、進められてたんだ。12年前と、同じに","e":"normal"}]},"label":"推理の問い⑤","score":true,"pass":true,"narrow":["早く鳴った鐘","止まった懐中時計","12年前の帳面","白瀬の手紙"],"answer":["止まった懐中時計"],"k":"C6-3:Q6a","near":["早く鳴った鐘"]},
 {"id":"6-3-3","t":"line","w":"mochimaru","x":"針を……。柱時計のねじ巻きは、毎晩、きゅうこさんだったっちー……","k":"C6-3:6-3-3"},
 {"id":"6-3-4","t":"line","w":"atsu","x":"……時計は、誰でも触れられる。ホールの真ん中にあるんだから","e":"troubled","k":"C6-3:6-3-4"}]},
 {"id":"C6-4","chapter":"C6","title":"うしろの人","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"C6-5","rows":[{"id":"6-4-1","t":"line","w":"erubin","x":"……俺、あの写真の影、もう1度確かめてくる。通り道の、鏡の廊下のほう","e":"normal","k":"C6-4:6-4-1"},
@@ -70630,13 +70795,20 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-4-3","t":"line","w":"erubin","x":"俺は、後ろにいるのが得意だから。目立たないし、大丈夫だよ","f":"far","e":"normal","k":"C6-4:6-4-3"},
 {"id":"6-4-4","t":"line","w":"sorashido","x":"……1人は、だめです。せめて、あつさんと——","e":"troubled","k":"C6-4:6-4-4"},
 {"id":"6-4-5","t":"band","x":"けれど、ソラシドが振り向いた時、えるびんの姿は、もう通り道の中だった","k":"C6-4:6-4-5"},{"t":"q","id":"APE0","kind":"action","x":"えるびんの背中が、通り道の暗がりに消えた——","replies":{},"label":"行動の選択","options":[{"to":"C6-5","x":"ホールで、えるびんの帰りを待つ"},{"mark":1,"to":"PE-1","x":"その少し前から、えるびんの目で——"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C6-4:APE0"}]},
-{"id":"C6-5","chapter":"C6","title":"はしごの下","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"壁の中の通り道","next":"C6-6","rows":[{"id":"6-5-1","t":"band","x":"ドサッ……！(通り道の奥で、重い物が落ちる音)","fx":["se"],"wait":1000,"pace":"fast","se":"tap","k":"C6-5:6-5-1"},
+{"id":"C6-5","chapter":"C6","title":"はしごの下","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"壁の中の通り道","next":"C6-6","rows":[{"id":"6-5-0a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"暖炉の横の開いた板の前に、みんなが集まった。中は真っ暗で、えるびんの灯りは、もう見えない","k":"C6-5:6-5-0a"},
+{"id":"6-5-0b","t":"band","x":"ギシ……ギシ……(壁の中を、足音が上っていく。みんなの頭の上を、ゆっくりと)","k":"C6-5:6-5-0b"},
+{"id":"6-5-0c","t":"line","w":"kiki","x":"……数えてまつ。……今、10段目くらいでつ","e":"troubled","k":"C6-5:6-5-0c"},
+{"id":"6-5-0d","t":"band","x":"足音が、止まった。……長い静けさ","hush":1,"k":"C6-5:6-5-0d"},
+{"id":"6-5-1","t":"band","x":"ドサッ……！(通り道の奥で、重い物が落ちる音)","fx":["se"],"wait":1000,"pace":"fast","se":"tap","k":"C6-5:6-5-1"},
 {"id":"6-5-2","t":"line","w":"myua","x":"るびちん！？","e":"surprise","k":"C6-5:6-5-2"},
 {"id":"6-5-3","t":"band","x":"はしごの下。えるびんが、うずくまっていた。左の足首が、おかしな向きに曲がっている。額が割れて、血が目の脇を流れ、床にぽたぽたと落ちていた","fx":["red"],"k":"C6-5:6-5-3"},
 {"id":"6-5-4","t":"line","w":"myua","x":"血……！ るびちん、血が……！","f":"close","e":"crying","k":"C6-5:6-5-4"},
 {"id":"6-5-5","t":"line","w":"erubin","x":"……大丈夫。……はしごの上で、黒いフードの人に、押されて……頭から……","e":"troubled","k":"C6-5:6-5-5"},
 {"id":"6-5-6","t":"band","x":"みゅあが、自分のハンカチで額を押さえる。白いハンカチが、みるみる赤く染まっていく","fx":["bleed"],"k":"C6-5:6-5-6"},
-{"id":"6-5-7","t":"line","w":"erubin","x":"カメラ、取られちゃった。……ごめん","e":"troubled","k":"C6-5:6-5-7"},{"t":"q","id":"Q6b","kind":"present","x":"黒いサンタは、えるびんから、何を取ろうとした？ わけを示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q6b-x1","t":"line","w":"watson","x":"その手がかりは、えるびんさんが持っていた物ではありません","e":"thinking","note":"もう1度選ぶ"}],"x2":[{"id":"Q6b-x2","t":"line","w":"myua","x":"るびちんが、鏡の廊下で撮った……","e":"troubled","note":"もう1度選ぶ"}],"x3":[{"id":"Q6b-x3","t":"line","w":"erubin","x":"カメラの中の、あの1枚……","e":"troubled","note":"もう1度選ぶ"}],"near":[{"id":"Q6b-near","t":"line","w":"sorashido","x":"鏡の廊下までは合っています。……そこで、えるさんが残した物は？","e":"normal","note":"もう1度選ぶ"}],"ok":[{"id":"Q6b-ok","t":"line","w":"sorashido","x":"はい。黒いサンタは、あの写真を消したかった。……写っていた影は、見られたら困る、誰かです","e":"normal"},
+{"id":"6-5-7","t":"line","w":"erubin","x":"カメラ、取られちゃった。……ごめん","e":"troubled","k":"C6-5:6-5-7"},
+{"id":"6-5-7b","t":"line","w":"kiki","x":"(ランタンを、えるびんの足もとに置く)……動かしちゃ、だめでつ。……今の時刻、書いておきまつ","e":"troubled","k":"C6-5:6-5-7b"},
+{"id":"6-5-7c","t":"line","w":"momosuke","x":"(はしごの上を見上げたまま、後ずさる)……上に、まだ、いるの……？","e":"troubled","k":"C6-5:6-5-7c"},
+{"id":"6-5-7d","t":"band","x":"はしごの上は、塗りつぶしたように暗い。……何も、降りてこなかった","k":"C6-5:6-5-7d"},{"t":"q","id":"Q6b","kind":"present","x":"黒いサンタは、なぜ、えるびんのカメラを奪った？ わけを示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"x1":[{"id":"Q6b-x1","t":"line","w":"watson","x":"その手がかりは、えるびんさんが持っていた物ではありません","e":"thinking","note":"もう1度選ぶ"}],"x2":[{"id":"Q6b-x2","t":"line","w":"myua","x":"るびちんが、鏡の廊下で撮った……","e":"troubled","note":"もう1度選ぶ"}],"x3":[{"id":"Q6b-x3","t":"line","w":"erubin","x":"カメラの中の、あの1枚……","e":"troubled","note":"もう1度選ぶ"}],"near":[{"id":"Q6b-near","t":"line","w":"sorashido","x":"鏡の廊下までは合っています。……そこで、えるさんが残した物は？","e":"normal","note":"もう1度選ぶ"}],"ok":[{"id":"Q6b-ok","t":"line","w":"sorashido","x":"はい。黒いサンタは、あの写真を消したかった。……写っていた影は、見られたら困る、誰かです","e":"normal"},
 {"id":"Q6b-ok[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"line","w":"erubin","x":"(額を押さえたまま)……あの写真だよ。影は、鏡の中から、こっちを見てた。……見られたら困る所に、立ってたんだ","e":"troubled"},
 {"id":"Q6b-ok[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"はい。黒いサンタは、あの写真を消したかったんでつ。……写っていた影は、見られたら困る、誰かでつ","e":"normal"},
 {"id":"Q6b-ok[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"line","w":"myua","x":"るびちんの写真！ 黒いサンタは、あの1枚を消したかったんだ。……写ってた影は、見られたら困る誰か。ないしょにしておきたい誰か","e":"normal"}]},"label":"推理の問い⑥","score":true,"pass":true,"narrow":["えるびんの写真","ほこりのない鏡のふち","赤い手袋","かばんの黒い服"],"answer":["えるびんの写真"],"k":"C6-5:Q6b","near":["ほこりのない鏡のふち"]},
@@ -70645,6 +70817,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-5-9","t":"band","x":"はしごの下。血のしずくのそばに、何か小さな物が光っている","k":"C6-5:6-5-9"}]},
 {"id":"C6-6","chapter":"C6","title":"銀の音符","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"壁の中の通り道","next":"C6-7","rows":[{"id":"6-6-1","t":"line","w":"myua","x":"あつくん、これ！ 銀色の……音符の飾り！","e":"normal","k":"C6-6:6-6-1"},
 {"id":"6-6-1c","t":"clue","clue":"銀の音符の飾り","x":"通り道のはしごのそばに落ちていた、銀色の音符の飾り。黒いサンタが落とした物","k":"C6-6:6-6-1c"},
+{"id":"6-6-1d","t":"line","w":"dra","x":"ビンビン、つかまれ。おでが、運ぶ","e":"troubled","k":"C6-6:6-6-1d"},
+{"id":"6-6-1e","t":"line","w":"erubin","x":"……ありがとう、ドラちゃん。……重いでしょ、俺","e":"troubled","k":"C6-6:6-6-1e"},
+{"id":"6-6-1f","t":"line","w":"dra","x":"重くない。……全然、重くないぞ","e":"troubled","k":"C6-6:6-6-1f"},
 {"id":"6-6-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……この形、どっかで見た気がする","e":"normal","k":"C6-6:6-6-2a"},
 {"id":"6-6-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……この形、どこかで見たことがあります","e":"normal","k":"C6-6:6-6-2s"},
 {"id":"6-6-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……分かりました。記録が、全部繋がった気がします","f":"close","e":"normal","k":"C6-6:6-6-3a"},
@@ -70652,7 +70827,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-6-4","t":"panel","x":"","ops":[{"id":"erubin","st":"hurt"},
 {"id":"kuroba","st":"dead"},
 {"id":"shirase","st":"dead"}],"k":"C6-6:6-6-4"},{"t":"q","id":"ADX40","kind":"action","x":"銀の音符を手に、みんながホールへ戻っていく。えるびんは、手当てのために自分の部屋へ——","replies":{},"label":"行動の選択","options":[{"to":"C6-7","x":"みんなと、ホールへ戻る"},{"mark":1,"set":[{"k":"f_DET","op":"=","v":3}],"to":"DE-6-M4","x":"みゅあが、えるびんのそばに残る"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"k":"C6-6:ADX40"}]},
-{"id":"C6-7","chapter":"C6","title":"吹雪の夜","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の裏口(吹雪)","next":"C6-8","rows":[{"id":"6-7-1","t":"band","x":"その夜。窓の外で、黒い影が動いた","hush":1,"wait":1000,"pace":"slow","k":"C6-7:6-7-1"},
+{"id":"C6-7","chapter":"C6","title":"吹雪の夜","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の裏口(吹雪)","next":"C6-8","rows":[{"id":"6-7-1","t":"band","x":"その夜。窓ぎわに立っていたきゅうこが、急に息をのんだ","hush":1,"wait":1000,"pace":"slow","k":"C6-7:6-7-1"},
 {"id":"6-7-2","t":"line","w":"kyuko","x":"……今の、黒いサンタ！ 俺、見てくる！","f":"far","e":"surprise","k":"C6-7:6-7-2"},
 {"id":"6-7-2z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"band","x":"「見てくる」。……その一言を、きゅうこは、ずっと前から用意していたように言った","k":"C6-7:6-7-2z[end_G=1]"},
 {"id":"6-7-3","t":"line","w":"atsu","x":"きゅうこちゃん、待って！ 1人で出ちゃだめだ！","e":"troubled","k":"C6-7:6-7-3"},
@@ -70667,10 +70842,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-7-6c","t":"line","w":"mochimaru","x":"きゅうこさーん！ ……ランタン、ここだっちー！ ここに、灯りがあるっちー！","k":"C6-7:6-7-6c"},
 {"id":"6-7-6d","t":"line","w":"myua","x":"きゅきゅ……。早く戻ってきて……。柱時計のねじ巻き、きゅきゅの番なんだよ……","e":"crying","k":"C6-7:6-7-6d"},
 {"id":"6-7-6e","t":"line","w":"dra","x":"(扉の外の暗がりを、ずっと見ている)……戻ってこい……。戻ってこいよ……","e":"troubled","k":"C6-7:6-7-6e"},
-{"id":"6-7-6f","t":"line","w":"momosuke","x":"ねえ……黒羽のおじさんの時も、こうやって、待ってたよね……","e":"crying","k":"C6-7:6-7-6f"},
-{"id":"6-7-6g","t":"band","x":"誰も、答えられなかった。あの夜と同じ吹雪の音が、裏口の外で、うなり続けていた","k":"C6-7:6-7-6g"},
+{"id":"6-7-6f","t":"line","w":"momosuke","x":"ねえ……黒羽さんの時も、こうやって、待ってたよね……","e":"crying","k":"C6-7:6-7-6f"},
+{"id":"6-7-6g","t":"band","x":"あの夜と同じ吹雪の音が、裏口の外で、うなり続けていた","k":"C6-7:6-7-6g"},
 {"id":"6-7-6h","t":"line","w":"kiki","x":"(ノートに書く)……1時。……2時。……3時。……書けることが、時刻しか、ないでつ……","e":"troubled","k":"C6-7:6-7-6h"},
-{"id":"6-7-6i","t":"band","x":"吹雪は朝までやまず、きゅうこは、戻らなかった","k":"C6-7:6-7-6i"},
+{"id":"6-7-6i","t":"band","x":"吹雪は夜半すぎに、ようやく弱まった。それでも、きゅうこは、戻らなかった","k":"C6-7:6-7-6i"},
 {"id":"6-7-7","t":"band","x":"暗転","k":"C6-7:6-7-7"}]},
 {"id":"C6-8","chapter":"C6","title":"崖の上","cond":null,"bgm":"melo_sad_song_short","bg":"朝の雪原(崖)","next":"C6-9","rows":[{"id":"6-8-1","t":"band","x":"朝。吹雪のやんだ雪原。きゅうこの足跡が、裏手の崖へ続いている。薄く雪が積もって、足跡の形は、もうよく分からない。裏手の薪小屋の戸の前だけ、雪が踏み固められていた","k":"C6-8:6-8-1"},
 {"id":"6-8-2","t":"band","x":"崖のふちで、足跡は途切れていた。雪の上に、ローズ色のリボンが1つ","k":"C6-8:6-8-2"},
@@ -70683,24 +70858,28 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-8-5","t":"line","w":"sorashido","x":"(崖の下を、長い間見つめている)","e":"troubled","k":"C6-8:6-8-5"},
 {"id":"6-8-6","t":"line","w":"dra","x":"(リボンを拾い、ぎゅっと握りしめる)……きゅうこちゃん……","f":"close","e":"crying","k":"C6-8:6-8-6"},
 {"id":"6-8-6c","t":"clue","clue":"崖の上のリボン","x":"裏手の崖のふちに落ちていた、きゅうこのローズ色のリボン。足跡は崖で途切れ、形は薄い雪で分からない","k":"C6-8:6-8-6c"},
-{"id":"6-8-6d","t":"line","w":"kiki","x":"(ノートを開きかけて、閉じる)……もう、書きたくないでつ。名前の横に、印をつけるのは……","e":"crying","k":"C6-8:6-8-6d"},
+{"id":"6-8-6d","t":"line","w":"kiki","x":"(崖のふちの足跡を数えようとして、鉛筆が止まる)……数えられないでつ……","e":"crying","k":"C6-8:6-8-6d"},
 {"id":"6-8-6e","t":"line","w":"mochimaru","x":"……帰りの道、ぼく、ランタンで照らしていくっちー。……きゅうこさんが帰ってきても、迷わないように","k":"C6-8:6-8-6e"},
-{"id":"6-8-6f","t":"band","x":"ドラは、最後まで崖のふちから離れなかった。握りしめた手の中で、ローズ色のリボンが、くしゃくしゃになっていた","k":"C6-8:6-8-6f"}]},
+{"id":"6-8-6f","t":"band","x":"ドラは、最後まで崖のふちから離れなかった。握りしめた手の中で、ローズ色のリボンが、くしゃくしゃになっていた","k":"C6-8:6-8-6f"},
+{"id":"6-8-6g","t":"band","x":"帰り道。もちまるのランタンが先を行き、その後ろに、ばらばらの足跡が続いた","k":"C6-8:6-8-6g"}]},
 {"id":"C6-9","chapter":"C6","title":"鳴りやまないオルゴール","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"きゅうこの部屋","next":"C6-M","rows":[{"id":"6-9-1","t":"band","x":"♪……ポロン、ポロロン……(どこかで、オルゴールが鳴っている)","fx":["se"],"se":"music","k":"C6-9:6-9-1"},
 {"id":"6-9-2","t":"line","w":"myua","x":"……この音、きゅきゅの部屋から！","e":"surprise","k":"C6-9:6-9-2"},
-{"id":"6-9-3","t":"band","x":"きゅうこの部屋。誰もいない。机の上で、銀の音符の飾りがいくつもついたオルゴールが、回り続けている。飾りの1つ分だけ、ぽつんと跡が空いている。壁ぎわの羽目板が、ほんの少しだけ浮いていた","k":"C6-9:6-9-3"},
+{"id":"6-9-2b","t":"line","w":"myua","x":"……この曲。開かずの部屋のオルゴールと、同じ……？","e":"surprise","k":"C6-9:6-9-2b"},
+{"id":"6-9-3","t":"band","x":"きゅうこの部屋。誰もいない。机の上で、銀の音符の飾りがいくつもついたオルゴールが、回り続けている。壁ぎわの羽目板が、ほんの少しだけ浮いていた","k":"C6-9:6-9-3"},
 {"id":"6-9-4","t":"line","w":"mochimaru","x":"オルゴールって、ねじを巻いても、普通はすぐ止まるっちー……。ずっと鳴ってるの、不思議だっちー","k":"C6-9:6-9-4"},
 {"id":"6-9-4z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"band","x":"……壁の向こうの暗がりで、今も誰かが、ねじを巻いている。このときは、まだ、誰もそれを知らない","k":"C6-9:6-9-4z[end_G=1]"},
 {"id":"6-9-4c","t":"clue","clue":"鳴りやまないオルゴール","x":"きゅうこの部屋の、銀の音符の飾りがついたオルゴール。普通はすぐ止まるのに、きゅうこがいなくなった後も鳴り続けていた","k":"C6-9:6-9-4c"},
 {"id":"6-9-4d","t":"band","x":"誰もいない部屋で、子守歌だけが、同じ所を何度も、何度も繰り返す","k":"C6-9:6-9-4d"},
 {"id":"6-9-4e","t":"line","w":"momosuke","x":"……とめて。……お願い、その音、とめて……","e":"crying","k":"C6-9:6-9-4e"},
 {"id":"6-9-4f","t":"line","w":"myua","x":"やだ、とめないで……。きゅきゅが、まだ、ここにいるみたいなんだもん……","e":"crying","k":"C6-9:6-9-4f"},
-{"id":"6-9-4g","t":"band","x":"結局、誰も、オルゴールに手を触れられなかった","k":"C6-9:6-9-4g"},
+{"id":"6-9-4g","t":"band","x":"オルゴールに伸びかけた手が、1つ、また1つと、下りていった","k":"C6-9:6-9-4g"},
+{"id":"6-9-4h","t":"band","x":"えるびんの部屋。話を聞いたえるびんは、包帯の足を見下ろしたまま、しばらく動かなかった","k":"C6-9:6-9-4h"},
+{"id":"6-9-4i","t":"line","w":"erubin","x":"……『えるニキも、ちゃんと入ってる』って、最初に言ってくれたの、きゅうこちゃんだったんだ……","e":"crying","k":"C6-9:6-9-4i"},
 {"id":"6-9-5","t":"line","w":"atsu","x":"黒羽のおっちゃん、白瀬さん、エルちゃん、きゅうこちゃん……。もう、誰にも手は出させない","f":"close","e":"angry","k":"C6-9:6-9-5"},
 {"id":"6-9-6","t":"panel","x":"","ops":[{"id":"kyuko","st":"dead"},
 {"id":"kuroba","st":"dead"},
 {"id":"shirase","st":"dead"},
-{"id":"erubin","st":"hurt"}],"k":"C6-9:6-9-6"},{"t":"q","id":"A6c","kind":"action","x":"誰もいない部屋で、オルゴールが鳴りやまない。ホールの柱時計も、カチ、カチと、時を刻み続けている。柱時計に触っていいのは、毎晩ねじを巻く人だけ——もちまるは、そう言っていた——","replies":{},"label":"行動の選択","options":[{"to":"C6-K","x":"オルゴールのそばを離れ、みんなで昼の支度をする"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"XB-13-1","x":"あつが、柱時計の振り子を手で止めて、オルゴールの音の出どころを聞き分ける"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"XB-13-1","x":"ソラシドが、柱時計の振り子を手で止めて、オルゴールの音の出どころを聞き分ける"}],"k":"C6-9:A6c"}]},
+{"id":"erubin","st":"hurt"}],"k":"C6-9:6-9-6"},{"t":"q","id":"A6c","kind":"action","x":"誰もいない部屋で、オルゴールが鳴りやまない。ホールの柱時計も、カチ、カチと、時を刻み続けている——","replies":{},"label":"行動の選択","options":[{"to":"C6-K","x":"柱時計には触れず、みんなと昼の支度に戻る"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"XB-13-1","x":"あつが、柱時計の振り子を手で止めて、オルゴールの音の出どころを聞き分ける"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"XB-13-1","x":"ソラシドが、柱時計の振り子を手で止めて、オルゴールの音の出どころを聞き分ける"}],"k":"C6-9:A6c"}]},
 {"id":"C6-M","chapter":"C6","title":"幕間 帳面の名前","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール(柱時計)","next":"C7-1","rows":[{"id":"6-M-1","t":"band","x":"幕間 〜帳面の名前〜","k":"C6-M:6-M-1"},
 {"id":"6-M-2","t":"band","x":"崖から戻った日の昼。ホールの柱時計の前に、もちまるが帳面を抱えて立っている","k":"C6-M:6-M-2"},
 {"id":"6-M-3","t":"band","x":"カチ、カチ、カチ(柱時計は、まだ動いている)","fx":["se"],"se":"tick","seN":3,"k":"C6-M:6-M-3"},
@@ -70746,7 +70925,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-1-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"黒いサンタは——ドラちゃんだ","e":"normal","k":"C7-1:7-1-13s"},
 {"id":"7-1-14","t":"line","w":"dra","x":"(握ったリボンを見つめて、黙っている)……おで、は……","e":"troubled","k":"C7-1:7-1-14"},
 {"id":"7-1-14z[end_G=1]","c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"t":"band","x":"リボンを握る、大きな手。……それは、誰かを責める手ではなく、守ろうとする手だった","k":"C7-1:7-1-14z[end_G=1]"},
-{"id":"7-1-14t[f_dora>=2]","c":{"any":[{"all":[{"k":"f_dora","op":">=","v":2}]}]},"t":"band","x":"黙りこむドラの目が、一度だけ、名探偵のほうへ揺れた。……信じてくれた人の前でだけ、言いかけて、のみこむように","k":"C7-1:7-1-14t[f_dora>=2]"},
+{"id":"7-1-14t[f_dora>=2 かつ f_A1=1]","c":{"any":[{"all":[{"k":"f_dora","op":">=","v":2},{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"黙りこむドラの目が、一度だけ、あつのほうへ揺れた。……信じてくれた人の前でだけ、言いかけて、のみこむように","k":"C7-1:7-1-14t[f_dora>=2 かつ f_A1=1]"},
+{"id":"7-1-14ts[f_dora>=2 かつ f_A1=2]","c":{"any":[{"all":[{"k":"f_dora","op":">=","v":2},{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"黙りこむドラの目が、一度だけ、ソラシドのほうへ揺れた。……信じてくれた人の前でだけ、言いかけて、のみこむように","k":"C7-1:7-1-14ts[f_dora>=2 かつ f_A1=2]"},
 {"id":"7-1-14u[f_A1p=2 かつ f_dora=0]","c":{"any":[{"all":[{"k":"f_A1p","op":"=","v":2},{"k":"f_dora","op":"=","v":0}]}]},"t":"band","x":"ドラは、名探偵のほうを、もう見ようとしなかった","k":"C7-1:7-1-14u[f_A1p=2 かつ f_dora=0]"},
 {"id":"7-1-15a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(黙って、銀の音符の飾りを、手の中で転がしている)","e":"troubled","k":"C7-1:7-1-15a"},
 {"id":"7-1-15s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(黙って、ワトソンくんの画面を見ている)","e":"troubled","k":"C7-1:7-1-15s"},{"t":"q","id":"A7","kind":"action","x":"ドラは、リボンを握ったまま、何も言わない。このまま黙っていたら、ドラが黒いサンタに決まってしまう——","replies":{},"label":"行動の選択","options":[{"to":"C7-2","x":"このまま、1回目の推理へ進む"},{"to":"C7-W","x":"ワトソンくんの「奥の手」で、ドラの口を借りる"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":3}],"to":"DE-7-M5","x":"えるびんが、手を挙げた"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":2}],"to":"DK-7-M","x":"ききが、ノートを抱えたまま、小さく手を挙げた"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":1}],"to":"DM-7-5","x":"みゅあが、手を挙げた"}],"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"k":"C7-1:A7"},{"t":"q","id":"A7b","kind":"action","x":"ドラは、リボンを握ったまま、何も言わない。あつも、黙ったまま。このままでは、ドラが黒いサンタに決まってしまう——","replies":{},"label":"行動の選択","options":[{"to":"C7-2","x":"このまま、1回目の推理へ進む"},{"to":"C7-V","x":"みゅあの「助手の勘」に任せてみる"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":3}],"to":"DE-7-M5","x":"えるびんが、手を挙げた"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":2}],"to":"DK-7-M","x":"ききが、ノートを抱えたまま、小さく手を挙げた"},{"mark":1,"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1},{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":1}],"to":"DM-7-5","x":"みゅあが、手を挙げた"}],"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"k":"C7-1:A7b"}]},
@@ -70763,7 +70943,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-A-5d","t":"line","w":"mochimaru","x":"……ドラさんの分のクッキー、お部屋に、置いておくっちー","k":"C7-A:7-A-5d"},
 {"id":"7-A-6a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(銀の音符を握った手を、ゆっくり下ろして)……ドラちゃん。本当に、それでいいの","e":"troubled","k":"C7-A:7-A-6a"},
 {"id":"7-A-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(ノートパソコンを閉じかけて)……ドラさん。本当に、それでいいのですか","e":"troubled","k":"C7-A:7-A-6s"},
-{"id":"7-A-7","t":"band","x":"ドラは自分から部屋に入り、扉に、外から鍵がかけられた","k":"C7-A:7-A-7"}],"jumpOnly":true},
+{"id":"7-A-7","t":"band","x":"ドラは自分から部屋に入り、扉に、外から鍵がかけられた","k":"C7-A:7-A-7"},
+{"id":"7-A-7b","t":"band","x":"鍵の回る音が、ホールの端まで、やけに大きく響いた。ももすけは、その扉の前から、朝まで離れなかった","k":"C7-A:7-A-7b"}],"jumpOnly":true},
 {"id":"C7-B","chapter":"C7","title":"やっぱり違うかも","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"C10-1","rows":[{"id":"7-B-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……いえ。やっぱり、違うかもしれません","e":"troubled","k":"C7-B:7-B-1a"},
 {"id":"7-B-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……いや。やっぱり、違うかも","e":"troubled","k":"C7-B:7-B-1s"},
 {"id":"7-B-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"俺も、まだ、繋がりきってない。……もっと考えよう","e":"troubled","k":"C7-B:7-B-2a"},
@@ -70788,6 +70969,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-P1-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"もも！ 待って、外は——！","e":"surprise","k":"C7-P1:7-P1-9a"},
 {"id":"7-P1-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"ももさん！ 外は危険です、戻ってください！","e":"surprise","k":"C7-P1:7-P1-9s"},
 {"id":"7-P1-10","t":"band","x":"灯りを手に追いかけたが、ももすけの背中は、三歩先で、白い闇にのまれた。吹雪の音が、呼ぶ声を、全部さらっていく","k":"C7-P1:7-P1-10"},
+{"id":"7-P1-10b","t":"line","w":"dra","x":"もも！ おでが行く、離せ！","e":"crying","k":"C7-P1:7-P1-10b"},
+{"id":"7-P1-10c","t":"band","x":"何人もの腕が、ドラの体を、裏口の内側に引き戻した","k":"C7-P1:7-P1-10c"},
 {"id":"7-P1-11","t":"line","w":"mochimaru","x":"……裏口、開けておくっちー。ももすけさんが、戻ってこられるように","k":"C7-P1:7-P1-11"},
 {"id":"7-P1-12","t":"band","x":"その夜。誰も眠らずに、台所で裏口の扉を見ていた。ホールの暖炉の火だけが、誰もいない木の下を照らしていた","k":"C7-P1:7-P1-12"},
 {"id":"7-P1-13","t":"band","x":"ボーン……ボーン……(柱時計が、0時の鐘を打つ)","fx":["se"],"wait":1200,"se":"bell","seN":2,"k":"C7-P1:7-P1-13"},
@@ -70803,6 +70986,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-P2-7","t":"line","w":"mochimaru","x":"でも、疑われてるぼくの火じゃ、みなさん、安心して当たれないっちー。……今夜は、薪小屋で寝るっちー","f":"far","k":"C7-P2:7-P2-7"},
 {"id":"7-P2-8","t":"band","x":"もちまるは、鍵の束をテーブルに置くと、ランタンも持たずに、裏口から薪小屋へ出ていった","k":"C7-P2:7-P2-8"},
 {"id":"7-P2-9","t":"line","w":"kiki","x":"もちまるさん……","e":"troubled","k":"C7-P2:7-P2-9"},
+{"id":"7-P2-9b","t":"line","w":"ichika","x":"……もちまる。せめて、ランタンを……","note":"言いかけて、扉を見つめる","k":"C7-P2:7-P2-9b"},
+{"id":"7-P2-9c","t":"band","x":"裏口の窓から、薪小屋の小さな影が見えた。灯りは、点かなかった","k":"C7-P2:7-P2-9c"},
 {"id":"7-P2-10","t":"band","x":"その夜。暖炉の火の番をする人は、誰もいなかった","k":"C7-P2:7-P2-10"},
 {"id":"7-P2-11","t":"band","x":"薪が尽き、火が細くなり、やがて、ホールの灯りは、暖炉の赤い灰だけになった","k":"C7-P2:7-P2-11"},
 {"id":"7-P2-12","t":"band","x":"カチ、カチ、カチ(冷えきったホールに、柱時計の音だけが響く)","fx":["se"],"se":"tick","seN":3,"k":"C7-P2:7-P2-12"}],"jumpOnly":true},
@@ -70815,7 +71000,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-P3-6","t":"line","w":"dra","x":"……おばけなら、もう、ここにいる誰も、疑わなくていいのか","e":"troubled","k":"C7-P3:7-P3-6"},
 {"id":"7-P3-7","t":"band","x":"誰かが、小さく息を吐いた。張りつめていた空気が、少しずつ、ほどけていく","k":"C7-P3:7-P3-7"},
 {"id":"7-P3-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"ichika","x":"……今夜は、見張りをやめて、それぞれのお部屋で休みましょう。みなさん、もう限界ですよ","k":"C7-P3:7-P3-8a"},
-{"id":"7-P3-82a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"(ノートを閉じかけて、手を止める)","e":"troubled","k":"C7-P3:7-P3-82a"},
+{"id":"7-P3-82a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"(ワトソンくんの画面に何か打ちかけて、指を止める)","e":"troubled","k":"C7-P3:7-P3-82a"},
 {"id":"7-P3-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……今夜は、みんな、自分の部屋で寝よう。もう、ずっと寝てないじゃん","e":"normal","k":"C7-P3:7-P3-8s"},
 {"id":"7-P3-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(銀の音符の飾りを握ったまま、何か言いかけて……やめる)","e":"troubled","k":"C7-P3:7-P3-9a"},
 {"id":"7-P3-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(ワトソンくんの画面を閉じかけて、手を止める)","e":"troubled","k":"C7-P3:7-P3-9s"},
@@ -70859,19 +71044,20 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-5b-7","t":"line","w":"sorashido","x":"1人は危ないと言ったのは、自分です。……それでも、1人でなければ、証明になりません。……ワトソンくん、記録を","f":"close","e":"normal","k":"C7-5b:7-5b-7"},
 {"id":"7-5b-8","t":"line","w":"watson","x":"……記録を始めます","e":"recording","k":"C7-5b:7-5b-8"},
 {"id":"7-5b-9","t":"band","x":"ソラシドは、暖炉脇の板を外し、ノートパソコンの灯りだけを頼りに、壁の中の通り道へ入っていった","k":"C7-5b:7-5b-9"}]},
-{"id":"C7-W","chapter":"C7","title":"奥の手","cond":null,"bgm":"kaze_ga_soyogu","bg":"ペンションのホール","next":"END-O2","rows":[{"id":"7-W-1","t":"band","x":"ソラシドは、ワトソンくんの画面に、小さく打ちこんだ。『奥の手を』","k":"C7-W:7-W-1"},
+{"id":"C7-W","chapter":"C7","title":"奥の手","cond":null,"bgm":"kaze_ga_soyogu","bg":"ペンションのホール","next":"END-O2","rows":[{"id":"7-W-0","t":"band","x":"——もしも、ワトソンくんに『奥の手』があったなら。","k":"C7-W:7-W-0"},
+{"id":"7-W-1","t":"band","x":"ソラシドは、ワトソンくんの画面に、小さく打ちこんだ。『奥の手を』","k":"C7-W:7-W-1"},
 {"id":"7-W-2","t":"line","w":"watson","x":"……本当に、使うのですか。ソラシドさん","e":"alert","k":"C7-W:7-W-2"},
 {"id":"7-W-3","t":"line","w":"sorashido","x":"(小声で)ドラさんは、何かを守るために、黙っています。……なら、ドラさんの口を、少しだけお借りします","e":"troubled","k":"C7-W:7-W-3"},
 {"id":"7-W-4","t":"band","x":"ソラシドは、ノートパソコンを抱えたまま、ドラの背中へ、そっと回りこんだ","k":"C7-W:7-W-4"},
-{"id":"7-W-5","t":"line","w":"sorashido","x":"あれれ〜？ ドラさんの帽子から、何か落ちましたよ〜？","e":"excited","k":"C7-W:7-W-5"},
+{"id":"7-W-5","t":"line","w":"sorashido","x":"ドラさん、ドラさん。帽子のてっぺんに、何か乗っていますよ","e":"excited","k":"C7-W:7-W-5"},
 {"id":"7-W-6","t":"line","w":"atsu","x":"……ばこっちゃん？ 急にどうしたの、その声笑","e":"surprise","k":"C7-W:7-W-6"},
 {"id":"7-W-7","t":"line","w":"dra","x":"ん？ おでの帽子が、どうし——","e":"surprise","k":"C7-W:7-W-7"},
 {"id":"7-W-8","t":"band","x":"プシュッ(ワトソンくんの横の差しこみ口から、細い針が1本、飛び出した)","fx":["se"],"se":"tap","k":"C7-W:7-W-8"},
-{"id":"7-W-9","t":"line","w":"watson","x":"ノートパソコン型麻酔銃。……命中しました","e":"alert","k":"C7-W:7-W-9"},
+{"id":"7-W-9","t":"line","w":"watson","x":"奥の手、眠りの針。……命中しました","e":"alert","k":"C7-W:7-W-9"},
 {"id":"7-W-10","t":"line","w":"dra","x":"……ふにゃ……おで、急に……ねむ……","e":"sleep","k":"C7-W:7-W-10"},
 {"id":"7-W-11","t":"band","x":"ドラは、ふらふらと三歩歩いて、暖炉の前のひじかけ椅子に、すとんと腰を落とした。腕を組み、うつむいたまま動かない","k":"C7-W:7-W-11"},
 {"id":"7-W-12","t":"line","w":"momosuke","x":"ドラちゃん！？ え、寝た！？ 今！？w","e":"surprise","k":"C7-W:7-W-12"},
-{"id":"7-W-13","t":"band","x":"ソラシドは、椅子の背もたれの後ろに、さっとしゃがみこんだ。ワトソンくんの画面に『変声機能 ドラさん』の文字","k":"C7-W:7-W-13"},
+{"id":"7-W-13","t":"band","x":"ソラシドは、椅子の背もたれの後ろに、さっとしゃがみこんだ。ワトソンくんの画面に『声まね ドラさん』の文字","k":"C7-W:7-W-13"},
 {"id":"7-W-14","t":"line","w":"dra","x":"(ワトソンくんのスピーカーから、少し低い、ドラの声)……みんな、聞いてくれ。おでが黒いサンタじゃないわけを、今から話す","e":"sleep","bgm":"melo_kiss_mystery","k":"C7-W:7-W-14"},
 {"id":"7-W-15","t":"line","w":"myua","x":"ドラケンがしゃべった！？ 寝たまま！？","e":"surprise","k":"C7-W:7-W-15"},
 {"id":"7-W-16","t":"line","w":"kiki","x":"目、閉じてまつ……。口も、動いてないでつ……","e":"surprise","k":"C7-W:7-W-16"},
@@ -70884,11 +71070,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-W-23","t":"line","w":"myua","x":"……うん。ドラケン、23時すぎに、もちまるんのクッキー食べてた","e":"normal","k":"C7-W:7-W-23"},
 {"id":"7-W-24","t":"line","w":"dra","x":"じゃあ、ワトソンくん、写真を——……じゃなかった。ソラシドのパソコン、写真を出してくれ","e":"sleep","k":"C7-W:7-W-24"},
 {"id":"7-W-25","t":"line","w":"watson","x":"はい。ドラさんのかばんから出た、黒いサンタの服です。袖・ポケット・フードの中まで、撮ってあります。……クッキーのくずは、0個です","e":"idea","k":"C7-W:7-W-25"},
-{"id":"7-W-26","t":"line","w":"watson","x":"それから、通り道で撮った写真。裏口から暖炉わきまで、くずは1つも写っていません","e":"normal","k":"C7-W:7-W-26"},
+{"id":"7-W-26","t":"line","w":"watson","x":"それから、通り道で撮った写真。薪小屋の床下から暖炉わきまで、くずは1つも写っていません","e":"normal","k":"C7-W:7-W-26"},
 {"id":"7-W-27","t":"line","w":"dra","x":"黒いサンタは、その服を着て、毎晩、通り道を歩いてた。おでが着てたなら、ポケットはくずでいっぱいで、通り道も、くずだらけのはずだ","e":"sleep","k":"C7-W:7-W-27"},
 {"id":"7-W-28","t":"line","w":"dra","x":"くずが1つもない。……つまり、その服を着てたのは、おでじゃない","f":"close","e":"sleep","k":"C7-W:7-W-28"},
 {"id":"7-W-29","t":"line","w":"erubin","x":"……筋は、通ってるね。ドラちゃんが一晩でもあの服を着たら、くずが残らないわけがないかな","e":"normal","k":"C7-W:7-W-29"},
-{"id":"7-W-30","t":"line","w":"dra","x":"真実は、いつもひと——","e":"sleep","k":"C7-W:7-W-30"},
+{"id":"7-W-30","t":"line","w":"dra","x":"記録は、いつも、正し——","e":"sleep","k":"C7-W:7-W-30"},
 {"id":"7-W-31","t":"line","w":"dra","x":"……おでの腹は、いつもぺこぺこだ！","f":"close","e":"sleep","k":"C7-W:7-W-31"},
 {"id":"7-W-32","t":"line","w":"atsu","x":"言い直した笑","e":"happy","k":"C7-W:7-W-32"},
 {"id":"7-W-33","t":"line","w":"kiki","x":"(ぱちぱちと拍手して)名推理でつ……！","e":"happy","k":"C7-W:7-W-33"},
@@ -70909,8 +71095,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-W-48","t":"line","w":"atsu","x":"ばこっちゃん、それはさすがに無理ある笑","e":"happy","k":"C7-W:7-W-48"}],"jumpOnly":true},
 {"id":"C7-Q1","chapter":"C7","title":"疑われた助手","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":null,"rows":[{"id":"7-Q1-1","t":"band","x":"探偵が指さしたのは、みゅあの名前だった","k":"C7-Q1:7-Q1-1"},
 {"id":"7-Q1-2","t":"line","w":"myua","x":"……え。あたし……？","f":"close","e":"surprise","k":"C7-Q1:7-Q1-2"},
-{"id":"7-Q1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……停電の夜、みゅあさんは、台所にいました。黒い毛糸を持って。鐘が鳴った時に何をしていたのか、みゅあさんは話していません","e":"troubled","k":"C7-Q1:7-Q1-3a"},
-{"id":"7-Q1-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……停電の夜、みゅあは台所にいた。黒い毛糸を持って。鐘が鳴った時に何してたのか、みゅあは話してない","e":"troubled","k":"C7-Q1:7-Q1-3s"},
+{"id":"7-Q1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……ばこっちゃんは、鏡の奥に毛糸は無かったって言った。でも、停電の夜、みゅあは台所にいた。黒い毛糸を持って。鐘が鳴った時に何してたか、まだ聞いてない","e":"troubled","k":"C7-Q1:7-Q1-3a"},
+{"id":"7-Q1-3b[f_A1=1]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……毛糸は、鏡の扉の奥にはありませんでした。それでも、ですか","e":"troubled","k":"C7-Q1:7-Q1-3b[f_A1=1]"},
+{"id":"7-Q1-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……鏡の扉の奥に、毛糸はありませんでした。それでも、停電の夜、みゅあさんは台所にいました。黒い毛糸を持って。鐘が鳴った時に何をしていたのか、まだ話していません","e":"troubled","k":"C7-Q1:7-Q1-3s"},
+{"id":"7-Q1-3t[f_A1=2]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃん。俺、みゅあを信じるって、言ったよな。……それでも、か","e":"troubled","k":"C7-Q1:7-Q1-3t[f_A1=2]"},
 {"id":"7-Q1-4","t":"line","w":"myua","x":"違うよ……！ あれは、ただ、編み物してただけぢゃん……！","f":"close","e":"crying","k":"C7-Q1:7-Q1-4"},
 {"id":"7-Q1-5","t":"line","w":"kiki","x":"みゅあちん……。何を編んでいたのか、言えないのでつか？","e":"troubled","k":"C7-Q1:7-Q1-5"},
 {"id":"7-Q1-6","t":"line","w":"myua","x":"……言えない。まだ、言いたくないの","e":"troubled","k":"C7-Q1:7-Q1-6"},
@@ -70920,14 +71108,16 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-R1-3","t":"band","x":"その夜。扉の向こうから、かち、かち、と編み棒の音だけが、ずっと聞こえていた","k":"C7-R1:7-R1-3"},
 {"id":"7-R1-4","t":"line","w":"momosuke","x":"……ねえ。今、屋根裏のほうから、きゅうちゃんの声がした","e":"surprise","k":"C7-R1:7-R1-4"},
 {"id":"7-R1-5","t":"line","w":"dra","x":"(顔を上げ、何か言いかけて……やめる)……もも、今夜は、おでのそばにいろ","e":"troubled","k":"C7-R1:7-R1-5"},
+{"id":"7-R1-5b","t":"band","x":"毛布にくるまったももすけの手が、ドラの袖を、ぎゅっと握っていた","k":"C7-R1:7-R1-5b"},
 {"id":"7-R1-6","t":"band","x":"けれど、見張りが1人足りない夜だった。ドラがうとうとした、ほんの少しの間に、ももすけの毛布は、空になっていた","k":"C7-R1:7-R1-6"},
 {"id":"7-R1-7","t":"band","x":"……きゃ……(暗い廊下の奥で、小さな声。それから、重い物が落ちる音)","fx":["se"],"se":"tap","k":"C7-R1:7-R1-7"},
+{"id":"7-R1-7b","t":"line","w":"dra","x":"……もも？ ……もも、どこだ。……もも！","e":"surprise","k":"C7-R1:7-R1-7b"},
 {"id":"7-R1-8","t":"band","x":"扉の向こうの編み棒の音が、1度だけ、止まった","k":"C7-R1:7-R1-8"}],"jumpOnly":true},
 {"id":"C7-Q2","chapter":"C7","title":"白紙のページ","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":null,"rows":[{"id":"7-Q2-1","t":"band","x":"探偵が指さしたのは、ききの名前だった","k":"C7-Q2:7-Q2-1"},
 {"id":"7-Q2-2","t":"line","w":"kiki","x":"……私、でつか","e":"surprise","k":"C7-Q2:7-Q2-2"},
-{"id":"7-Q2-21","t":"line","w":"kiki","x":"待ってほしいでつ。見張りのノートには、鐘の時刻も、廊下の足音も、ちゃんと書いてまつ。書かないでおくつもりなら、最初から書きまちぇん","e":"troubled","k":"C7-Q2:7-Q2-21"},
 {"id":"7-Q2-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"見張りのノートを書いていたのは、ききさんです。……書かないでおくことも、できたはずです","e":"troubled","k":"C7-Q2:7-Q2-3a"},
 {"id":"7-Q2-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"見張りのノートを書いてたのは、ききだ。……書かないでおくことも、できた","e":"troubled","k":"C7-Q2:7-Q2-3s"},
+{"id":"7-Q2-21","t":"line","w":"kiki","x":"待ってほしいでつ。見張りのノートには、鐘の時刻も、廊下の足音も、ちゃんと書いてまつ。書かないでおくつもりなら、最初から書きまちぇん","e":"troubled","k":"C7-Q2:7-Q2-21"},
 {"id":"7-Q2-4","t":"line","w":"kiki","x":"……私のノートが信じてもらえないなら、何を言っても、同じでつ","e":"troubled","k":"C7-Q2:7-Q2-4"},
 {"id":"7-Q2-5","t":"line","w":"dra","x":"靴下さん……","e":"troubled","k":"C7-Q2:7-Q2-5"},
 {"id":"7-Q2-6","t":"line","w":"ichika","x":"ききさん。今夜だけ、お部屋で休んでいただけますか。外から鍵をかけて","k":"C7-Q2:7-Q2-6"},{"t":"q","id":"A7d","kind":"action","x":"ききを、部屋に閉じこめる？","replies":{},"label":"行動の選択","options":[{"to":"C7-B","x":"やっぱり違うかもしれない。閉じこめずに、もっと考える"},{"to":"C7-R2","x":"今夜だけ、ききを部屋に閉じこめる"}],"k":"C7-Q2:A7d"}],"jumpOnly":true},
@@ -70947,15 +71137,21 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-Q3-6","t":"line","w":"ichika","x":"えるびんさんのお部屋に、外から鍵をかけましょうか。……足を怪我していますから、どちらにしても、遠くへは行けませんよ","k":"C7-Q3:7-Q3-6"},{"t":"q","id":"A7e","kind":"action","x":"足を怪我したえるびんを、部屋に閉じこめる？","replies":{},"label":"行動の選択","options":[{"to":"C7-B","x":"やっぱり違うかもしれない。閉じこめずに、もっと考える"},{"to":"C7-R3","x":"今夜だけ、えるびんの部屋に外から鍵をかける"}],"k":"C7-Q3:A7e"}],"jumpOnly":true},
 {"id":"C7-R3","chapter":"C7","title":"叩かれる扉","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"END-M8","rows":[{"id":"7-R3-1","t":"band","x":"えるびんの部屋の扉に、外から鍵がかけられた。鍵は、もちまるの鍵の束に戻された","k":"C7-R3:7-R3-1"},
 {"id":"7-R3-2","t":"line","w":"erubin","x":"大丈夫。……1人には、慣れてるから","e":"normal","note":"扉の向こうから","k":"C7-R3:7-R3-2"},
+{"id":"7-R3-2b","t":"band","x":"柱時計の振り子の音。2階からは、何も聞こえない","k":"C7-R3:7-R3-2b"},
+{"id":"7-R3-2c","t":"band","x":"ホールの誰かが、閉めた扉のほうを、1度だけ見上げた","k":"C7-R3:7-R3-2c"},
 {"id":"7-R3-3","t":"band","x":"その夜。0時をすぎたころ、2階の奥で、扉を叩く音がした","k":"C7-R3:7-R3-3"},
 {"id":"7-R3-4","t":"line","w":"erubin","x":"……誰か！ 窓の外に——開けて！ ここを開けて！","f":"close","e":"surprise","note":"扉の向こうから","k":"C7-R3:7-R3-4"},
+{"id":"7-R3-S-1","t":"band","x":"どん、どん、どん！(扉の内側から、叩く音)","fx":["se"],"se":"F.knock-heavy-1","k":"C7-R3:7-R3-S-1"},
+{"id":"7-R3-S-2","t":"line","w":"erubin","x":"……鍵！ 早く……！ 窓の外に、誰か——","e":"crying","note":"扉の向こうから","k":"C7-R3:7-R3-S-2"},
 {"id":"7-R3-5","t":"band","x":"鍵の束を探すもちまるの手が震えて、何度も鍵を取り落とす。廊下に、窓の開く音と、吹雪の音が流れこんできた","k":"C7-R3:7-R3-5"},
+{"id":"7-R3-S-3","t":"band","x":"どん……どん……。叩く音が、少しずつ、低い所へ下りていく。扉にもたれて、ずるずると座りこんでいくように","k":"C7-R3:7-R3-S-3"},
+{"id":"7-R3-S-4","t":"band","x":"鍵穴に、やっと、合う鍵が入った。……回すより先に","k":"C7-R3:7-R3-S-4"},
 {"id":"7-R3-6","t":"band","x":"扉を叩く音が、止まった","k":"C7-R3:7-R3-6"}],"jumpOnly":true},
 {"id":"C7-Q4","chapter":"C7","title":"宿の主","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":null,"rows":[{"id":"7-Q4-1","t":"band","x":"探偵が指さしたのは、イチーカの名前だった","k":"C7-Q4:7-Q4-1"},
 {"id":"7-Q4-2","t":"line","w":"ichika","x":"……わたし、ですか","k":"C7-Q4:7-Q4-2"},
+{"id":"7-Q4-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"開かずの部屋の鍵を持っているのは、イチーカさんだけです。12年前、この宿にいたのも","e":"troubled","k":"C7-Q4:7-Q4-3a"},
+{"id":"7-Q4-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"開かずの部屋の鍵を持ってるのは、イチーカさんだけだ。12年前、この宿にいたのも","e":"troubled","k":"C7-Q4:7-Q4-3s"},
 {"id":"7-Q4-21","t":"line","w":"ichika","x":"……12年前のあの夜、わたしは、まだ小さくて眠っていました。それに、開かずの部屋をみなさんに見せたのは、わたしです。……隠したい人が、自分から鍵を開けるでしょうか","k":"C7-Q4:7-Q4-21"},
-{"id":"7-Q4-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"開かずの部屋の鍵を持っているのは、イチーカさんだけです。12年前のことを知っているのも","e":"troubled","k":"C7-Q4:7-Q4-3a"},
-{"id":"7-Q4-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"開かずの部屋の鍵を持ってるのは、イチーカさんだけだ。12年前のことを知ってるのも","e":"troubled","k":"C7-Q4:7-Q4-3s"},
 {"id":"7-Q4-4","t":"line","w":"mochimaru","x":"オーナーは、そんなことしないっちー……！","k":"C7-Q4:7-Q4-4"},
 {"id":"7-Q4-5","t":"line","w":"ichika","x":"いいのよ、もちまる。……疑われたままでは、みなさんも休めませんものね","k":"C7-Q4:7-Q4-5"},
 {"id":"7-Q4-6","t":"line","w":"ichika","x":"わたしは、カノンさんのお部屋で休みます。この部屋の鍵は、もちまるに預けますね","f":"far","k":"C7-Q4:7-Q4-6"},{"t":"q","id":"A7f","kind":"action","x":"イチーカを、開かずの部屋に閉じこめる？","replies":{},"label":"行動の選択","options":[{"to":"C7-B","x":"やっぱり違うかもしれない。閉じこめずに、もっと考える"},{"to":"C7-R4","x":"今夜だけ、イチーカに開かずの部屋で休んでもらう"}],"k":"C7-Q4:A7f"}],"jumpOnly":true},
@@ -70963,9 +71159,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-R4-2","t":"line","w":"mochimaru","x":"今夜は、ぼくが、オーナーの代わりだっちー。……見回り、行ってくるっちー","f":"far","k":"C7-R4:7-R4-2"},
 {"id":"7-R4-3","t":"band","x":"ランタンの灯りが、ホールの奥へ遠ざかっていく。鍵の束の鳴る音が、ちゃり、ちゃり、と小さくなっていった","k":"C7-R4:7-R4-3"},
 {"id":"7-R4-4","t":"band","x":"カチ……カチ……(柱時計の音)","fx":["se"],"se":"tick","seN":2,"k":"C7-R4:7-R4-4"},
-{"id":"7-R4-5","t":"band","x":"鍵の束の音が、柱時計のあたりで、ふっと止んだ","k":"C7-R4:7-R4-5"}],"jumpOnly":true},
+{"id":"7-R4-5","t":"band","x":"鍵の束の音が、柱時計のあたりで、ふっと止んだ","k":"C7-R4:7-R4-5"},
+{"id":"7-R4-5b","t":"line","w":"ichika","x":"……もちまる？ ……返事を、してちょうだい","note":"扉の向こうから","k":"C7-R4:7-R4-5b"}],"jumpOnly":true},
 {"id":"C7-K","chapter":"C7","title":"すれちがう推理","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":null,"rows":[{"id":"7-K-1","t":"band","x":"探偵が選んだのは、きゅうこの名前と、1つのわけだった","k":"C7-K:7-K-1"},
-{"id":"7-K-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……きゅうこちゃんが？ でも、きゅうこちゃんは、崖で……","e":"troubled","k":"C7-K:7-K-2a"},
+{"id":"7-K-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……きゅうこちゃんが、ですか？ でも、きゅうこちゃんは、崖で……","e":"troubled","k":"C7-K:7-K-2a"},
 {"id":"7-K-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……きゅうこちゃんが？ でも、きゅうこちゃんは、崖で……","e":"troubled","k":"C7-K:7-K-2s"},
 {"id":"7-K-3","t":"line","w":"dra","x":"(リボンを握る手が、びくりと震える)","e":"surprise","k":"C7-K:7-K-3"},
 {"id":"7-K-4","t":"line","w":"momosuke","x":"きゅうちゃんが、生きてるってこと……？ だったら、探そうよ！ 今すぐ！","e":"angry","k":"C7-K:7-K-4"},{"t":"q","id":"A7k","kind":"action","x":"きゅうこは、生きているのかもしれない——","replies":{},"label":"行動の選択","options":[{"to":"C7-B","x":"まだ、繋がりきっていない。もう1度考える"},{"to":"C7-K1","x":"生きているきゅうこを、みんなで探しに行く"}],"k":"C7-K:A7k"}],"jumpOnly":true},
@@ -70974,6 +71171,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-K1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"きゅうこちゃん！ 分かってるんだ！ 隠れてないで、出てこい！","e":"angry","k":"C7-K1:7-K1-3a"},
 {"id":"7-K1-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"きゅうこちゃん。理由は、もう分かっています。出てきてください","e":"normal","k":"C7-K1:7-K1-3s"},
 {"id":"7-K1-4","t":"band","x":"2階の壁の奥で、ずっと鳴っていたオルゴールが——ぷつりと、止まった","k":"C7-K1:7-K1-4"},
+{"id":"7-K1-4b","t":"line","w":"momosuke","x":"……止まった。……今、誰か、ねじから手を離した……","e":"surprise","k":"C7-K1:7-K1-4b"},
 {"id":"7-K1-5","t":"line","w":"dra","x":"……もう、やめてくれ。……呼ぶなら、そんな呼び方、しないでやってくれ","f":"close","e":"crying","k":"C7-K1:7-K1-5"},
 {"id":"7-K1-6","t":"band","x":"その夜。誰も、何も見つけられないまま、ホールで眠りについた","k":"C7-K1:7-K1-6"}],"jumpOnly":true},
 {"id":"C8-1","chapter":"C8","title":"ひとつずつ","cond":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C8-2","rows":[{"id":"8-1-1","t":"band","x":"十三番目の鐘 第8章 〜本当の名探偵〜","k":"C8-1:8-1-1"},
@@ -70998,14 +71196,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"8-1-7s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"銀の音符の飾りは、きゅうこちゃんの部屋のオルゴールの、取れた跡にぴたりとはまりました。通り道で、はしごの上にいたのは、あのオルゴールの持ち主です","e":"normal","k":"C8-1:8-1-7s"},
 {"id":"8-1-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"それに、あの子守歌。開かずの部屋のオルゴールと、きゅうこちゃんのオルゴールは、同じ曲でした","e":"normal","k":"C8-1:8-1-8s"},
 {"id":"8-1-47","t":"line","w":"erubin","x":"……でも、きゅうこちゃんは、崖で……。俺たち、みんなで、あのリボンを見たよね","e":"troubled","k":"C8-1:8-1-47"},
-{"id":"8-1-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"崖のふちで途切れた足跡は、雪で形がもう分からなかった。けど、雪原の時と同じ手なら……同じ足跡を踏んで戻っただけで、崖から落ちてない。……戻った先は、裏手の薪小屋。床下から、壁の中の通り道に入れる","e":"normal","k":"C8-1:8-1-9a"},
-{"id":"8-1-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"崖のふちで途切れた足跡。薄い雪で、形は分からなかった。でも、雪原の時と同じように、同じ足跡を踏んで戻ったのなら……崖から落ちてはいません。戻った先は、裏手の薪小屋です。床下から、壁の中の通り道に入れます","e":"normal","k":"C8-1:8-1-9s"},
-{"id":"8-1-48","t":"line","w":"watson","x":"記録と合います。あの朝、薪小屋の戸の前だけ、雪が踏み固められていました","e":"recording","k":"C8-1:8-1-48"},
+{"id":"8-1-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"崖のふちで、足跡は途切れてた。でも、落ちるところを見た人は、誰もいない。……あの足跡には、雪原と同じ仕掛けがある","e":"normal","k":"C8-1:8-1-9a"},
+{"id":"8-1-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"崖のふちで、足跡は途切れていました。でも、落ちるところを見た人は、誰もいません。……あの足跡には、雪原と同じ仕掛けがあります","e":"normal","k":"C8-1:8-1-9s"},
+{"id":"8-1-48","t":"line","w":"watson","x":"……記録を、見返します。あの朝の、裏手の写真も","e":"recording","k":"C8-1:8-1-48"},
 {"id":"8-1-49","t":"line","w":"dra","x":"(握ったリボンに、目を落とす)……","e":"troubled","k":"C8-1:8-1-49"},
 {"id":"8-1-10a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"でも、あつくん……それなら、きゅきゅは、今どこに……？","e":"troubled","k":"C8-1:8-1-10a"},
 {"id":"8-1-50s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"……それなら、きゅうこさんは、今、どこにいるんでつか……？","e":"troubled","k":"C8-1:8-1-50s"},
 {"id":"8-1-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"オルゴールって、すぐ止まるでしょ。なのに、きゅうこちゃんがいなくなった後も、ずっと鳴ってた。……消えたはずの人が、近くで巻いてたんだ","e":"normal","k":"C8-1:8-1-11a"},
-{"id":"8-1-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"オルゴールは、3分ほどで止まります。なのに、きゅうこちゃんがいなくなった後も、鳴り続けていた。……消えたはずの人が、近くで巻いていたんです","e":"normal","k":"C8-1:8-1-11s"},
+{"id":"8-1-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"オルゴールは、ねじを巻いても、すぐに止まります。なのに、きゅうこちゃんがいなくなった後も、鳴り続けていた。……消えたはずの人が、近くで巻いていたんです","e":"normal","k":"C8-1:8-1-11s"},
 {"id":"8-1-51","t":"band","x":"天井の上のどこかで、みしり、と小さく板が鳴った。……みんなの目が、いっせいに、上を向く","k":"C8-1:8-1-51"},
 {"id":"8-1-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさん。最後は、あなたが言ってください。今回は、あなたの番です","e":"normal","k":"C8-1:8-1-12a"},
 {"id":"8-1-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……ありがと、ばこっちゃん。みゅあも、ここまで付き合ってくれて、ありがと","e":"normal","k":"C8-1:8-1-13a"},
@@ -71043,8 +71241,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"8-2-3","t":"band","x":"板の向こうで、かんぬきの外れる音。ろうそくの灯りの真ん中に、黒いサンタが立っていた","k":"C8-2:8-2-3"},
 {"id":"8-2-3b","t":"line","secret":true,"x":"……来ちゃったか","n":"？？？","e":"normal","k":"C8-2:8-2-3b"},
 {"id":"8-2-4","t":"band","x":"黒いサンタは、ゆっくりとフードを下ろす。こぼれたのは、見慣れたローズ色の髪","k":"C8-2:8-2-4"},
-{"id":"8-2-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"kyuko","x":"……ほい。ばれちゃった。さすがだね、あつニキ。……ばこちゃんも","f":"close","e":"normal","k":"C8-2:8-2-5a"},
-{"id":"8-2-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"kyuko","x":"……ほい。ばれちゃった。さすがだね、ばこちゃん。……あつニキも","e":"normal","k":"C8-2:8-2-5s"},
+{"id":"8-2-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"kyuko","x":"……あつニキ。ばこちゃんも。……ちがうよ。俺も、黒いサンタに追われて、ここに隠れてたんだよ。この服は、ここに落ちてたから、寒くて着てただけ","f":"close","e":"troubled","k":"C8-2:8-2-5a"},
+{"id":"8-2-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"kyuko","x":"……ばこちゃん。あつニキも。……ちがうよ。俺も、黒いサンタに追われて、ここに隠れてたんだよ。この服は、ここに落ちてたから、寒くて着てただけ","e":"troubled","k":"C8-2:8-2-5s"},
 {"id":"8-2-6","t":"band","x":"屋根裏の小さな机に、黒羽の楽譜のケース。壁に、ローズ色の髪の女の人の写真。こちらは、顔がはっきり写っている","k":"C8-2:8-2-6"},
 {"id":"8-2-7","t":"line","w":"myua","x":"……きゅきゅ。開かずの部屋の写真の、あの子……","e":"crying","k":"C8-2:8-2-7"},
 {"id":"8-2-8","t":"line","w":"kyuko","x":"うん。俺だよ。……イチーカさんも、女の子だと思ってたでしょ。ちっちゃい頃から、よく言われたんだ。……お母さんの名前は、カノン","f":"close","e":"normal","k":"C8-2:8-2-8"}]},
@@ -71086,11 +71284,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"8-3-7","t":"line","w":"kyuko","x":"だから、同じ夜を、もう1度作った。同じ鐘。同じ扉。同じ寒さ。……そうしたら、お母さんの寒さが、少しは分かってもらえると思った","e":"troubled","k":"C8-3:8-3-7"},
 {"id":"8-3-44","t":"line","w":"kyuko","x":"黒羽のおっちゃんの時、裏口のかんぬきを閉めたのは、俺。……扉の向こうで、おっちゃんが、ずっと叩いてた","e":"troubled","k":"C8-3:8-3-44"},
 {"id":"8-3-45","t":"line","w":"kyuko","x":"お母さんも、こうやって叩いたのかなって。……そう思ったら、手が震えて、ちゃんと立っていられなかった","e":"crying","k":"C8-3:8-3-45"},
+{"id":"8-3-45b","t":"band","x":"屋根裏の小さな窓を、吹雪が叩く。……扉を叩く音に、似ていた","k":"C8-3:8-3-45b"},
 {"id":"8-3-7b","t":"line","w":"kyuko","x":"探偵さんの部屋の手紙も、俺。……0時の鐘で、1人帰ってこない。あの夜のお母さんと、同じに。……本当は、誰かに止めてほしかったのかもしれない","e":"troubled","k":"C8-3:8-3-7b"},
 {"id":"8-3-8","t":"line","w":"erubin","x":"……『同じ夜』って。あの夜、ほかにも、誰かが……？","e":"troubled","k":"C8-3:8-3-8"},
 {"id":"8-3-9","t":"line","w":"kyuko","x":"お母さんは、ふもとの薬屋の戸を、ずっと叩いてたんだ。吹雪で、店は早く閉まってて。……やっと薬をもらえて、本当の0時には、ぎりぎり間に合うはずだった","e":"troubled","k":"C8-3:8-3-9"},
 {"id":"8-3-10","t":"line","w":"kyuko","x":"最初の夜、えるニキが白瀬さんに話してるの、聞こえちゃった。……えるニキの家、ふもとの薬屋だったんだ","e":"troubled","k":"C8-3:8-3-10"},
 {"id":"8-3-11","t":"line","w":"erubin","x":"……俺の、家が……","e":"surprise","k":"C8-3:8-3-11"},
+{"id":"8-3-11b","t":"band","x":"えるびんは、くじいた足を見つめたまま、しばらく動かなかった","k":"C8-3:8-3-11b"},
+{"id":"8-3-11c","t":"line","w":"erubin","x":"……戸を叩く音。……風の音だって、言われた気がする","e":"troubled","k":"C8-3:8-3-11c"},
 {"id":"8-3-12","t":"line","w":"kyuko","x":"あの夜の宿帳には、ももすけの家族の名前もあった。……ももすけが、あの夜、窓の外のお母さんを『黒いサンタ』って呼んだんだ。だから、誰も扉を開けなかった","f":"close","e":"crying","k":"C8-3:8-3-12"},
 {"id":"8-3-13","t":"line","w":"momosuke","x":"……もも、が……？ ……そんなの、覚えてないよ……","e":"crying","k":"C8-3:8-3-13"},
 {"id":"8-3-13b","t":"line","w":"mochimaru","x":"……ちがうっちー。開けに行かなかったのは、大人のぼくたちだっちー。ももすけさんは、ちっちゃかったっちー","k":"C8-3:8-3-13b"},
@@ -71101,7 +71302,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"8-3-49","t":"line","w":"kyuko","x":"……ちがうよ、もっちゃん。もっちゃんの帳面だけが、『鐘が早かった』って、本当のことを書いててくれた。……あれを聞いた時、俺、ちょっとだけ、救われたんだ","e":"crying","k":"C8-3:8-3-49"},
 {"id":"8-3-15","t":"line","w":"dra","x":"きゅうこちゃん……。おでのかばんに、服を入れたのも……","e":"crying","k":"C8-3:8-3-15"},
 {"id":"8-3-16","t":"line","w":"kyuko","x":"……ごめん、ドラちゃん。服は、2着用意してたんだ。1着を、ドラちゃんのかばんに入れた。……1番、ひどいことした","e":"troubled","k":"C8-3:8-3-16"},
-{"id":"8-3-17","t":"line","w":"dra","x":"……知ってたんだ、おで。黒羽のおっちゃんがいなくなった夜、停電の台所の奥の食料庫で、クッキーの缶を探してた。出た所で、裏口から戻ってきた黒い服の人と、すれ違った。窓の雪明かりで、ローズ色の髪が見えた","f":"close","e":"crying","k":"C8-3:8-3-17"},
+{"id":"8-3-17","t":"line","w":"dra","x":"……知ってたんだ、おで。黒羽さんがいなくなった夜、停電の台所の奥の食料庫で、クッキーの缶を探してた。出た所で、裏口から戻ってきた黒い服の人と、すれ違った。窓の雪明かりで、ローズ色の髪が見えた","f":"close","e":"crying","k":"C8-3:8-3-17"},
 {"id":"8-3-18","t":"line","w":"dra","x":"きゅうこちゃん、泣いてた。……だから、おで、何も見てないことにした。誰かが犯人にされるなら、おででいいって思ったんだ","e":"crying","k":"C8-3:8-3-18"},
 {"id":"8-3-19","t":"line","w":"momosuke","x":"ドラちゃんの、ばか……！","e":"crying","k":"C8-3:8-3-19"},
 {"id":"8-3-20","t":"line","w":"kyuko","x":"……なんで、そこまで……","e":"crying","k":"C8-3:8-3-20"},
@@ -71112,8 +71313,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"8-3-21y[f_A1p=2 かつ f_dora=0]","c":{"any":[{"all":[{"k":"f_A1p","op":"=","v":2},{"k":"f_dora","op":"=","v":0}]}]},"t":"band","x":"ドラは、謝りながらも、名探偵の目を見られなかった。疑いの目を向けられ続けた日々の分だけ、言葉が遠かった","k":"C8-3:8-3-21y[f_A1p=2 かつ f_dora=0]"},
 {"id":"8-3-22","t":"line","w":"kyuko","x":"えるニキ。……押すつもりなんて、なかった。カメラだけ、取ろうとして……。ワトソンくんにも送ってあったなんて、知らなかった","e":"crying","k":"C8-3:8-3-22"},
 {"id":"8-3-23","t":"line","w":"erubin","x":"……きゅうこちゃん。招待状が届いた日、『えるニキも、ちゃんと入ってる』って言ってくれたの、俺、嬉しかったんだ","e":"normal","k":"C8-3:8-3-23"},
-{"id":"8-3-50","t":"line","w":"momosuke","x":"……もも、覚えてないの。覚えてないのに、ももが言ったせいで……","e":"crying","k":"C8-3:8-3-50"},
-{"id":"8-3-51","t":"line","w":"kyuko","x":"……ももすけのせいじゃない。ちっちゃい子が、怖いものを怖いって言っただけ。……分かってたんだよ、ほんとは","e":"crying","k":"C8-3:8-3-51"},
+{"id":"8-3-50","t":"line","w":"momosuke","x":"……きゅうちゃん。ももが窓の外を指さした、あの影。……きゅうちゃんの、お母さんだったんだね……","e":"crying","k":"C8-3:8-3-50"},
+{"id":"8-3-51","t":"line","w":"kyuko","x":"……うん。ももすけの声、あの夜、2階まで聞こえてた。……俺、あの声を、12年、ずっと覚えてた。……ずっと、忘れたかった","e":"crying","k":"C8-3:8-3-51"},
 {"id":"8-3-52","t":"line","w":"myua","x":"……きゅきゅ。なんで、言ってくれなかったの。……あたしたち、ずっと、一緒にいたぢゃん","e":"crying","k":"C8-3:8-3-52"},
 {"id":"8-3-53","t":"line","w":"kyuko","x":"言ったら、みゅあねぇは、止めるでしょ。……止められたら、俺、たぶん、止まっちゃうから","e":"crying","k":"C8-3:8-3-53"},
 {"id":"8-3-54","t":"band","x":"誰も、何も言えなかった。屋根裏の小さな窓の外で、吹雪だけが鳴っていた","k":"C8-3:8-3-54"},
@@ -71141,7 +71342,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"8-4-16","t":"band","x":"柱時計の振り子が、ゆっくりと揺れる。……12年前のあの夜も、こんなふうに、誰かが鐘を待っていた","se":"tick","seN":2,"k":"C8-4:8-4-16"},
 {"id":"8-4-17","t":"line","w":"kyuko","x":"……ねえ。最後に、1つだけ、やらせて","e":"normal","k":"C8-4:8-4-17"}]},
 {"id":"C9-1","chapter":"C9","title":"0時","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C9-2","rows":[{"id":"9-1-1","t":"band","x":"十三番目の鐘 終章 〜聖夜の鐘〜","k":"C9-1:9-1-1"},
-{"id":"9-1-2","t":"band","x":"ホール。きゅうこが、柱時計の針を13分戻す。正しくなった針が、0時に近づいていく","k":"C9-1:9-1-2"},
+{"id":"9-1-2","t":"band","x":"ホール。きゅうこが、柱時計の前に立つ","k":"C9-1:9-1-2"},
 {"id":"9-1-20","t":"band","x":"小さな扉を開けて、指で、長い針をそっと押し戻す。1分、また1分。12年前から進んだままだった時間を、ひとつずつ、元に戻していくように","k":"C9-1:9-1-20"},
 {"id":"9-1-21","t":"line","w":"kyuko","x":"……12年前、この針を進めたのは、黒羽のおっちゃん。今度、進めたのは、俺。……だから、戻すのも、俺がやらなきゃ","e":"troubled","k":"C9-1:9-1-21"},
 {"id":"9-1-22","t":"band","x":"誰も、口をきかない。暖炉の薪がはぜる音と、振り子の音だけが、ホールに満ちていく","hush":1,"k":"C9-1:9-1-22"},
@@ -71172,7 +71373,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"9-2-26","t":"band","x":"ドラが、雪の中へ1歩踏み出して、きゅうこを毛布ごと抱きとめた。冷えきった体が、腕の中で、小さく震えている","k":"C9-2:9-2-26"},
 {"id":"9-2-27","t":"line","w":"dra","x":"……おかえり、きゅうこちゃん","e":"crying","k":"C9-2:9-2-27"},
 {"id":"9-2-28","t":"line","w":"kyuko","x":"……ただいま","e":"crying","k":"C9-2:9-2-28"},
-{"id":"9-2-10","t":"line","w":"mochimaru","x":"(毛布を抱えて、裏口へ駆けつける)……スープ、温めてあるっちー。今度は、ちゃんと、飲んでもらうっちー","f":"far","k":"C9-2:9-2-10"},
+{"id":"9-2-10","t":"line","w":"mochimaru","x":"(湯気の立つ鍋を抱えて、裏口へ駆けつける)……スープ、温めてあるっちー。今度は、ちゃんと、飲んでもらうっちー","f":"far","k":"C9-2:9-2-10"},
 {"id":"9-2-11","t":"band","x":"その夜、裏口のかんぬきは、朝まで、開いたままだった","k":"C9-2:9-2-11"}]},
 {"id":"C9-3","chapter":"C9","title":"夜明けまで","cond":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"bgm":"close_to_your_heart_alt","bg":"夜のホール","next":"END-G","rows":[{"id":"9-3-1","t":"band","x":"暖炉の前。きゅうこは、もちまるのスープを、両手で包むように持っていた","k":"C9-3:9-3-1"},
 {"id":"9-3-2","t":"line","w":"kyuko","x":"……あったかい","e":"normal","k":"C9-3:9-3-2"},
@@ -71190,10 +71391,15 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"9-3-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"うん。……でも、今夜は、誰もいなくならなかった。それだけで、十分だよ","e":"normal","k":"C9-3:9-3-11s"},
 {"id":"9-3-12","t":"band","x":"明け方近く。泣き疲れたきゅうこは、ドラの肩にもたれて、眠っていた。みゅあが、その上に、そっと毛布をもう1枚かける","k":"C9-3:9-3-12"},
 {"id":"9-3-13","t":"band","x":"窓の外で、吹雪が、少しずつ、やんでいく","se":"tick","k":"C9-3:9-3-13"}]},
-{"id":"C10-1","chapter":"C10","title":"冷たい部屋","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"えるびんの部屋(朝)","next":"C10-2","rows":[{"id":"10-1-1","t":"band","x":"十三番目の鐘 第8章 〜消えていく灯〜","k":"C10-1:10-1-1"},
-{"id":"10-1-1b","t":"band","x":"その夜。えるびんは、包帯の足をかばいながら、先に部屋へ戻っていった","k":"C10-1:10-1-1b"},
+{"id":"C10-1","chapter":"C10","title":"冷たい部屋","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C10-2","rows":[{"id":"10-1-1","t":"band","x":"十三番目の鐘 第8章 〜消えていく灯〜","k":"C10-1:10-1-1"},
+{"id":"10-1-1b","t":"band","x":"夜更け。ホールの床では足が痛むと、えるびんだけが、包帯の足をかばいながら、ひとり部屋へ戻っていった","k":"C10-1:10-1-1b"},
 {"id":"10-1-1c","t":"line","w":"erubin","x":"大丈夫。鍵、ちゃんとかけるから。……おやすみ、みんな","e":"normal","k":"C10-1:10-1-1c"},
 {"id":"10-1-1d","t":"band","x":"夜半。2階の奥で、窓の留め金が、カタ、と1度だけ鳴った。吹雪の音が、すぐにそれを消した","k":"C10-1:10-1-1d"},
+{"id":"10-1-P-1","t":"band","x":"……冷たい。毛布の中で、えるびんは目を開けた。閉めたはずの窓から、吹雪の音が、すぐ耳もとで鳴っている","k":"C10-1:10-1-P-1"},
+{"id":"10-1-P-2","t":"line","w":"erubin","x":"(心の中で)……窓、閉めたのに。鍵も、かけたのに。……今、床が、きしんだ","e":"troubled","k":"C10-1:10-1-P-2"},
+{"id":"10-1-P-3","t":"band","x":"起き上がろうとして、包帯の足が、言うことを聞かない。枕もとで、燭台の影が、ふっと、もう1つ増えた","ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"C10-1:10-1-P-3"},
+{"id":"10-1-P-4","t":"band","x":"ゴッ","fx":["se"],"ax":["hit"],"se":"Q.assault","k":"C10-1:10-1-P-4"},
+{"id":"10-1-P-5","t":"band","x":"……鍵じゃ、だめだったよ。……みんな、ひとりに、ならないで……","tx":"mono","ax":["last"],"k":"C10-1:10-1-P-5"},
 {"id":"10-1-2","t":"band","x":"朝。足を怪我して休んでいたえるびんの部屋の窓が、開いていた","k":"C10-1:10-1-2"},
 {"id":"10-1-3","t":"line","w":"myua","x":"るびちん、朝ごはんだよ……るびちん？","e":"surprise","k":"C10-1:10-1-3"},
 {"id":"10-1-4","t":"band","x":"吹きこんだ雪が、床に白く積もっている。ベッドの上で、えるびんは、毛布をかけたまま、横を向いて動かない","body":"erubin","death":{"w":"erubin","p":"客室のベッドの上","h":"毛布をかけたまま、横を向いて、もう動かなかった"},"wait":1000,"pace":"slow","k":"C10-1:10-1-4"},
@@ -71201,21 +71407,22 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"10-1-6","t":"line","w":"myua","x":"…………いや……いやあああああっ！！","f":"close","e":"crying","k":"C10-1:10-1-6"},
 {"id":"10-1-7","t":"line","w":"sorashido","x":"……みゅあさん、見ないで。……後ろから、頭を。眠っている間に……","e":"troubled","k":"C10-1:10-1-7"},
 {"id":"10-1-8","t":"line","w":"atsu","x":"足を怪我して、逃げられないって、分かってて……！","e":"angry","k":"C10-1:10-1-8"},
+{"id":"10-1-8b","t":"line","w":"sorashido","x":"……扉の鍵は、かかったままです。窓の外の雪にも、足跡はありません。……窓は、部屋の中から開けられています。この部屋を、外と同じ寒さにするために","e":"troubled","k":"C10-1:10-1-8b"},
 {"id":"10-1-9","t":"line","w":"myua","x":"『大丈夫』って、笑ってたぢゃん……！ るびちん……！","f":"close","e":"crying","k":"C10-1:10-1-9"},
 {"id":"10-1-9b","t":"line","w":"momosuke","x":"……ゆうべ、ももに、おやすみって……言ったのに……やだ……やだよぉ……","e":"crying","k":"C10-1:10-1-9b"},
 {"id":"10-1-9c","t":"line","w":"kiki","x":"(ノートを開いたまま、鉛筆が動かない)……名前の横に、線……引けないでつ……","e":"crying","k":"C10-1:10-1-9c"},
 {"id":"10-1-9d","t":"line","w":"dra","x":"(黙って、えるびんの毛布を、肩まで掛け直す)","e":"troubled","k":"C10-1:10-1-9d"},
 {"id":"10-1-10","t":"band","x":"暗転","k":"C10-1:10-1-10"},
+{"id":"10-1-20","t":"band","x":"誰も、朝ごはんに手をつけなかった。冷めていくスープの湯気を、みんな、ただ見ていた","k":"C10-1:10-1-20"},
+{"id":"10-1-21","t":"line","w":"kiki","x":"……えるびんさん、足が痛いのに、『大丈夫』って、私たちのほうばかり気にしてまちた……","e":"crying","k":"C10-1:10-1-21"},
+{"id":"10-1-22","t":"line","w":"dra","x":"……ビンビン……","e":"troubled","k":"C10-1:10-1-22"},
 {"id":"10-1-11","t":"line","w":"mochimaru","x":"……もみの木の下の、えるびんさんの箱が、なくなってるっちー","k":"C10-1:10-1-11"},
 {"id":"10-1-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……おっちゃん、白瀬さん、それに、エルちゃん。亡くなるたびに、その人の箱が消えてる。黒いサンタは、箱を持ってる人を狙って、その箱を持ってくんだ","e":"troubled","k":"C10-1:10-1-12a"},
 {"id":"10-1-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(メモ)黒羽さん、白瀬さん、そして、えるさん。亡くなるたびに、その人の箱が消えている。……黒いサンタは、箱を持つお客を狙って、その箱を持っていくのかもしれません","e":"normal","k":"C10-1:10-1-12s"},
 {"id":"10-1-12c","t":"clue","clue":"消えた箱","x":"黒羽・白瀬・えるびんが亡くなるたびに、その人の箱が、もみの木の下から消えていた","k":"C10-1:10-1-12c"},
-{"id":"10-1-13","t":"panel","x":"","ops":[{"id":"erubin","st":"dead"}],"k":"C10-1:10-1-13"},
-{"id":"10-1-20","t":"band","x":"誰も、朝ごはんに手をつけなかった。冷めていくスープの湯気を、みんな、ただ見ていた","k":"C10-1:10-1-20"},
-{"id":"10-1-21","t":"line","w":"kiki","x":"……えるびんさん、足が痛いのに、『大丈夫』って、私たちのほうばかり気にしてまちた……","e":"crying","k":"C10-1:10-1-21"},
-{"id":"10-1-22","t":"line","w":"dra","x":"……ビンビン……","e":"troubled","k":"C10-1:10-1-22"},{"t":"q","id":"A10c","kind":"action","x":"消えたのは、亡くなった人の箱だけ。もみの木の下に、えるびんの箱のあった所だけが、ぽっかりと空いている——","replies":{},"label":"行動の選択","options":[{"to":"C10-2","x":"箱には触らず、えるびんのそばにいる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"XB-14-1","x":"あつが、消えた箱のあった暗がりに、手を入れてみる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"XB-14-1","x":"ソラシドが、消えた箱のあった暗がりに、手を入れてみる"}],"k":"C10-1:A10c"}],"jumpOnly":true},
+{"id":"10-1-13","t":"panel","x":"","ops":[{"id":"erubin","st":"dead"}],"k":"C10-1:10-1-13"},{"t":"q","id":"A10c","kind":"action","x":"消えたのは、亡くなった人の箱だけ。もみの木の下に、えるびんの箱のあった所だけが、ぽっかりと空いている——","replies":{},"label":"行動の選択","options":[{"to":"C10-2","x":"箱には触らず、えるびんのそばにいる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"XB-14-1","x":"あつが、消えた箱のあった暗がりに、手を入れてみる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"XB-14-1","x":"ソラシドが、消えた箱のあった暗がりに、手を入れてみる"}],"k":"C10-1:A10c"}],"jumpOnly":true},
 {"id":"C10-2","chapter":"C10","title":"屋根裏の声","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"C10-3","rows":[{"id":"10-2-1","t":"line","w":"momosuke","x":"ねえ、みんな！ 今、屋根裏から、きゅうちゃんの声がした！ 『ほい』って！","e":"surprise","k":"C10-2:10-2-1"},
-{"id":"10-2-2","t":"line","w":"atsu","x":"もも……。屋根裏は、釘で打ちつけてあるんだ。誰も、上がれないはず……","e":"troubled","k":"C10-2:10-2-2"},
+{"id":"10-2-2","t":"line","w":"atsu","x":"もも……。屋根裏は、釘で打ちつけてあるんだ。……上がれるとしたら、通り道のはしごのてっぺんだけど……","e":"troubled","k":"C10-2:10-2-2"},
 {"id":"10-2-3","t":"line","w":"momosuke","x":"聞こえたもん！ ももは、うそつかないもん！","e":"angry","k":"C10-2:10-2-3"},
 {"id":"10-2-4","t":"line","w":"dra","x":"(顔を上げ、何か言いかけて……やめる)……もも、今夜は、おでのそばにいろ","e":"troubled","k":"C10-2:10-2-4"},{"t":"q","id":"A10","kind":"action","x":"屋根裏から、いなくなったはずの声——","replies":{},"label":"行動の選択","options":[{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C10-X","x":"あつが、1人で通り道のはしごを上り、屋根裏を確かめる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C10-X","x":"ソラシドが、1人で通り道のはしごを上り、屋根裏を確かめる"},{"x":"今夜は動かない。ももすけをドラに任せて、みんなでホールにいる"}],"k":"C10-2:A10"},
 {"id":"10-2-4b","t":"band","x":"夕方。窓の外が、もう一度、白く荒れはじめた","k":"C10-2:10-2-4b"},
@@ -71223,10 +71430,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"10-2-4d","t":"line","w":"dra","x":"……うん。分かってる。だから、今夜は、離れるな","e":"troubled","k":"C10-2:10-2-4d"},
 {"id":"10-2-4e","t":"band","x":"毛布にくるまったももすけの手が、ドラの袖を、ぎゅっと握ったまま眠りについた","k":"C10-2:10-2-4e"},
 {"id":"10-2-5","t":"band","x":"その夜。ドラがうとうとした、ほんの少しの間に","k":"C10-2:10-2-5"},
+{"id":"10-2-P-1","t":"band","x":"暗い廊下。ももすけは、ドラの袖を、そっと離して歩いていた。屋根裏のほうから、また、あの声が聞こえた気がしたから","k":"C10-2:10-2-P-1"},
+{"id":"10-2-P-2","t":"line","w":"momosuke","x":"(心の中で)……ほら、聞こえる。もも、うそついてない。ちゃんと確かめて、ドラちゃんに言うんだ","e":"troubled","k":"C10-2:10-2-P-2"},
+{"id":"10-2-P-3","t":"band","x":"暖炉の脇の板が、少しだけ開いていた。冷たい風。はしごの上の暗がりで、何かが、こちらを見下ろしている","ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"C10-2:10-2-P-3"},
 {"id":"10-2-6","t":"band","x":"……きゃ……(暗い廊下の奥で、小さな声。それから、重い物が落ちる音)","fx":["se"],"se":"tap","k":"C10-2:10-2-6"},
+{"id":"10-2-P-4","t":"band","x":"……ドラ、ちゃん……。もも、ちゃんと、見たよ……。うそじゃ、ないよ……","tx":"mono","ax":["last"],"k":"C10-2:10-2-P-4"},
 {"id":"10-2-6b","t":"band","x":"吹雪の音にまぎれて、その音に気づいた者はいなかった。ドラが目を開けた時、握られていたはずの袖は、軽かった","k":"C10-2:10-2-6b"},
 {"id":"10-2-6c","t":"line","w":"dra","x":"……もも？ ……もも、どこだ。……もも！","e":"surprise","k":"C10-2:10-2-6c"},
-{"id":"10-2-6d","t":"band","x":"ランタンを手に、夜が明けるまで、家じゅうを呼んで回った","k":"C10-2:10-2-6d"},
+{"id":"10-2-6d","t":"band","x":"ランタンを手に、夜が明けるまで、家じゅうを呼んで回った。暖炉の脇の板は、閉まったままだった。……内側から、何かでつっかえたように","k":"C10-2:10-2-6d"},
 {"id":"10-2-7","t":"band","x":"朝。屋根裏へ上る通り道のはしごの下。ももすけが、仰向けに倒れていた","fx":["fallen"],"body":"momosuke","death":{"w":"momosuke","p":"屋根裏へ上るはしごの下","h":"はしごの上の暗がりを見上げたまま、仰向けに倒れていた"},"wait":1000,"k":"C10-2:10-2-7"},
 {"id":"10-2-8","t":"band","x":"頭の下に、黒い血だまりが広がって、もう乾きかけている。見開いた目は、はしごの上の暗がりを見上げたまま。お気に入りの髪飾りが、血の中に沈んでいた","fx":["red"],"body":"momosuke","k":"C10-2:10-2-8"},
 {"id":"10-2-9","t":"line","w":"dra","x":"…………もも？ ……もも。……ももぉぉぉぉっ！！","f":"close","e":"crying","k":"C10-2:10-2-9"},
@@ -71236,21 +71447,26 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"10-2-12","t":"line","w":"dra","x":"おでが……おでが、寝ちまったから……！ おでが、ちゃんと……！","f":"close","e":"crying","k":"C10-2:10-2-12"},
 {"id":"10-2-12b","t":"line","w":"myua","x":"……その髪飾り……あたしが、似合うって言ったやつぢゃん……","e":"crying","k":"C10-2:10-2-12b"},
 {"id":"10-2-12d","t":"line","w":"ichika","x":"(ももすけのまぶたを、そっと閉じる)……もう、怖いものは、見なくていいですよ","k":"C10-2:10-2-12d"},
+{"id":"10-2-12e","t":"line","w":"kiki","x":"……ももさんの声、ノートに書いておけば、よかったでつ……","e":"crying","k":"C10-2:10-2-12e"},
 {"id":"10-2-13","t":"line","w":"mochimaru","x":"……ももすけさんの箱も、木の下から、なくなってるっちー……","k":"C10-2:10-2-13"},
 {"id":"10-2-13c","t":"clue","clue":"消えた箱","x":"ももすけが亡くなった朝も、ももすけの箱が消えていた","add":true,"k":"C10-2:10-2-13c"},
 {"id":"10-2-14","t":"panel","x":"","ops":[{"id":"momosuke","st":"dead"}],"k":"C10-2:10-2-14"},
 {"id":"10-2-20","t":"band","x":"ドラは、ももすけのそばから、夜まで動かなかった。誰かが毛布をかけても、気づかないまま","k":"C10-2:10-2-20"},
-{"id":"10-2-21","t":"line","w":"myua","x":"……もも、『うそつかないもん』って、怒ってたのに。……ちゃんと、聞いてあげればよかった","e":"crying","k":"C10-2:10-2-21"},
+{"id":"10-2-21","t":"line","w":"atsu","x":"……ももが、聞こえたって言った時。……俺、信じてやれなかった","e":"troubled","k":"C10-2:10-2-21"},
 {"id":"10-2-22","t":"band","x":"夜。暖炉の前に、7人。畳んだままの毛布が、2つ。誰も、そこに座らなかった","k":"C10-2:10-2-22"},{"t":"q","id":"A10b","kind":"action","x":"今夜も、誰かが見回りをしなければ——","replies":{},"label":"行動の選択","options":[{"to":"C10-3","x":"見回りは、もちまるに任せて、みんなでホールにいる"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"to":"C10-L","x":"あつが、もちまるの見回りについていく"},{"c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"to":"C10-L","x":"ソラシドが、もちまるの見回りについていく"}],"k":"C10-2:A10b"}]},
 {"id":"C10-3","chapter":"C10","title":"見回りのランタン","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C10-4","rows":[{"id":"10-3-1","t":"line","w":"mochimaru","x":"今夜は、ぼくが、ずっと見回りをするっちー。……怖いけど、もう、誰も、いなくならないように","k":"C10-3:10-3-1"},
 {"id":"10-3-2","t":"line","w":"ichika","x":"もちまる、1人で無理をしないでね","k":"C10-3:10-3-2"},
-{"id":"10-3-3","t":"line","w":"mochimaru","x":"大丈夫だっちー。ぼく、毎晩やってる仕事だっちー","k":"C10-3:10-3-3"},
+{"id":"10-3-3","t":"line","w":"mochimaru","x":"大丈夫だっちー。ぼく、毎晩やってる仕事だっちー。……戻ったら、スープ、温めとくっちー","k":"C10-3:10-3-3"},
 {"id":"10-3-3b","t":"band","x":"0時。鐘が鳴りやむと、ランタンの灯りが、廊下の奥から、ゆっくり戻ってくる","k":"C10-3:10-3-3b"},
 {"id":"10-3-3d","t":"band","x":"ちゃり、ちゃり(鍵の束の音)……それが、階段の陰の柱時計のあたりで、ふっと止まった","fx":["se"],"se":"tap","k":"C10-3:10-3-3d"},
-{"id":"10-3-3e","t":"band","x":"暖炉の前で、うとうとしていた誰かが、顔を上げた。……けれど、それきり、何の音もしなかった","k":"C10-3:10-3-3e"},
-{"id":"10-3-4","t":"band","x":"朝。いつもの「おはようだっちー」が、どこからも聞こえない。柱時計の前に、火の消えたランタンと、開いたままの帳面","k":"C10-3:10-3-4"},
-{"id":"10-3-5","t":"line","w":"kiki","x":"帳面の最後の行……『0時5分 ホール。柱時計の前に、誰か』","e":"troubled","k":"C10-3:10-3-5"},
-{"id":"10-3-5c","t":"clue","clue":"帳面の最後の行","x":"柱時計の前に落ちていた、もちまるの帳面。最後の行「0時5分 ホール。柱時計の前に、誰か」","k":"C10-3:10-3-5c"},
+{"id":"10-3-3d2","t":"line","w":"mochimaru","x":"(遠くから)……だれ、だっちー……？","k":"C10-3:10-3-3d2"},
+{"id":"10-3-P-1","t":"band","x":"階段の陰。ランタンを向けた先で、柱時計の扉が開いていた。誰かの手が、文字盤の長い針に、そっと指をかけている","ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"C10-3:10-3-P-1"},
+{"id":"10-3-P-2","t":"band","x":"もちまるは、震える指で、腰の帳面を開いた。いつもの見回りの書き方で、時刻を書きつける。……0時5分","k":"C10-3:10-3-P-2"},
+{"id":"10-3-P-3","t":"line","w":"mochimaru","x":"(心の中で)……針、さわっちゃ、だめだっちー……","k":"C10-3:10-3-P-3"},
+{"id":"10-3-P-4","t":"band","x":"手が、針から離れた。……ランタンの灯りの中に、黒い袖が、ふいに大きく入ってきた","ax":["hit"],"se":"Q.assault","k":"C10-3:10-3-P-4"},
+{"id":"10-3-P-5","t":"band","x":"……スープ、温めとくって、言ったっちー……。みなさん、朝ごはん……","tx":"mono","ax":["last"],"k":"C10-3:10-3-P-5"},
+{"id":"10-3-3e","t":"band","x":"暖炉の前から、階段の陰は見えない。うとうとしていた誰かが、顔を上げた。……鍵の束は、もう鳴らなかった。誰も、立ち上がらなかった","k":"C10-3:10-3-3e"},
+{"id":"10-3-4","t":"band","x":"朝。いつもの「おはようだっちー」が、どこからも聞こえない。柱時計の前に、火の消えたランタン","k":"C10-3:10-3-4"},
 {"id":"10-3-6","t":"band","x":"柱時計の前の床から、裏口のほうへ、赤い点が、ぽつ、ぽつと続いている","fx":["bleed"],"k":"C10-3:10-3-6"},
 {"id":"10-3-7","t":"band","x":"裏口の外の雪の上。もちまるが、ランタンを探すように片手を伸ばしたまま、うつ伏せに倒れていた。後ろ頭の周りの雪だけが、赤く溶けて、くぼんでいる","fx":["fallen"],"body":"mochimaru","death":{"w":"mochimaru","p":"裏口の外の雪の上","h":"ランタンを探すように片手を伸ばしたまま、うつ伏せに倒れていた"},"wait":1000,"k":"C10-3:10-3-7"},
 {"id":"10-3-8","t":"line","w":"ichika","x":"もちまる……！ もちまる！！ いや……いやです、もちまる……！","f":"close","k":"C10-3:10-3-8"},
@@ -71258,8 +71474,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"10-3-9b","t":"line","w":"dra","x":"……もちまる。おで、まだ、クッキーのお礼、ちゃんと言ってない……","e":"crying","k":"C10-3:10-3-9b"},
 {"id":"10-3-9d","t":"line","w":"myua","x":"もちまるん……スープ、温めとくって、言ったぢゃん……","e":"crying","k":"C10-3:10-3-9d"},
 {"id":"10-3-9e","t":"band","x":"台所の鍋の中で、ゆうべのスープが、冷えて白く固まっていた","k":"C10-3:10-3-9e"},
-{"id":"10-3-10","t":"line","w":"atsu","x":"……柱時計の前で、後ろから……！ ここまで、はって……ふもとへ、助けを呼びに行こうとしてたんだ……！","e":"angry","k":"C10-3:10-3-10"},
+{"id":"10-3-10","t":"line","w":"atsu","x":"……柱時計の前で、後ろから……！ それでも、ここまで、はってきたんだ……！","e":"angry","k":"C10-3:10-3-10"},
 {"id":"10-3-11","t":"band","x":"暗転","k":"C10-3:10-3-11"},
+{"id":"10-3-5","t":"line","w":"kiki","x":"(柱時計の前に落ちていた帳面を拾って)……帳面の最後の行……『0時5分 ホール。柱時計の前に、誰か』","e":"troubled","k":"C10-3:10-3-5"},
+{"id":"10-3-5c","t":"clue","clue":"帳面の最後の行","x":"柱時計の前に落ちていた、もちまるの帳面。最後の行「0時5分 ホール。柱時計の前に、誰か」","k":"C10-3:10-3-5c"},
 {"id":"10-3-12","t":"band","x":"もみの木の下。箱は、1つも減っていなかった","k":"C10-3:10-3-12"},
 {"id":"10-3-12c","t":"clue","clue":"箱のない犠牲者","x":"もちまるは世話役で、初めから箱を持っていない。もちまるが亡くなった朝、木の下の箱は、1つも減っていなかった","k":"C10-3:10-3-12c"},
 {"id":"10-3-13","t":"panel","x":"","ops":[{"id":"mochimaru","st":"dead"}],"k":"C10-3:10-3-13"}]},
@@ -71275,10 +71493,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"10-4-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"針を動かしてたやつ。……毎晩、柱時計のねじを巻いてた人だ","e":"normal","k":"C10-4:10-4-5a"},
 {"id":"10-4-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"針を動かしていた人。……毎晩、柱時計のねじを巻いていた人です","e":"normal","k":"C10-4:10-4-5s"},
 {"id":"10-4-6","t":"line","w":"dra","x":"(握ったリボンに、顔をうずめる)","e":"crying","k":"C10-4:10-4-6"},
+{"id":"10-4-6b","t":"band","x":"鍵の束は、テーブルの上に置かれたまま。誰も、それを手に取らなかった","k":"C10-4:10-4-6b"},
+{"id":"10-4-6c","t":"band","x":"柱時計だけが、13分早い時刻を、平気な顔で刻んでいた","se":"tick","k":"C10-4:10-4-6c"},
 {"id":"10-4-7","t":"panel","x":"登場人物 12人","missing":[],"hurt":[],"dead":[],"k":"C10-4:10-4-7"},{"t":"q","id":"A11","kind":"action","x":"残ったのは、6人。今夜、黒いサンタの名前を決める？","replies":{},"label":"行動の選択","options":[{"to":"C11-1","x":"今夜、決める"},{"to":"C11-L","x":"山道があくまで、誰の名前も選ばない"},{"c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":2}],"to":"DK-11-1","x":"ききが、見張りのノートを開く"},{"c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"set":[{"k":"f_DET","op":"=","v":1}],"to":"DM-10-7","x":"みゅあが、灯りを集める"}],"k":"C10-4:A11"}]},
 {"id":"C11-1","chapter":"C11","title":"今度こそ","cond":null,"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"Q11a","rows":[{"id":"11-1-1","t":"band","x":"十三番目の鐘 第9章 〜2度目の推理〜","k":"C11-1:11-1-1"},
-{"id":"11-1-2","t":"band","x":"残ったのは、6人。暖炉の前に、みんなが集まる","k":"C11-1:11-1-2"},
+{"id":"11-1-2","t":"band","x":"暖炉の前に、みんなが集まる。誰も、空いた椅子のほうを見ようとしなかった","k":"C11-1:11-1-2"},
 {"id":"11-1-2b","t":"band","x":"暖炉の前の椅子は、12脚。座っているのは、6人だけ","k":"C11-1:11-1-2b"},
+{"id":"11-1-2c","t":"line","w":"kiki","x":"……数えたくないのに、数えてしまうでつ","e":"troubled","k":"C11-1:11-1-2c"},
+{"id":"11-1-2d","t":"line","w":"myua","x":"……今夜、また鐘が鳴ったら……次は、誰……？","e":"troubled","k":"C11-1:11-1-2d"},
 {"id":"11-1-3","t":"line","w":"atsu","x":"……今度こそ、決める。もう、誰も失いたくない","f":"far","e":"troubled","k":"C11-1:11-1-3"},
 {"id":"11-1-4","t":"line","w":"sorashido","x":"はい。……今度は、決めなければいけません","e":"normal","k":"C11-1:11-1-4"},
 {"id":"11-1-20","t":"band","x":"テーブルに、手がかり帳が広げられる。今までに見つけた物を、1つずつ、もう一度並べ直していく","k":"C11-1:11-1-20"},
@@ -71305,7 +71527,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"11-N-4s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"kyuko","x":"……ばれちゃった。……遅かったね、ばこちゃん。あつニキも","e":"crying","k":"C11-N:11-N-4s"},
 {"id":"11-N-5","t":"line","w":"kyuko","x":"……12年前の、あの夜のことだよ。……それだけの、はずだったのに","e":"crying","k":"C11-N:11-N-5"},
 {"id":"11-N-6","t":"line","w":"kyuko","x":"えるニキも、ももすけも……あの夜の中に、いたんだよ。もっちゃんは……時計の前で、見られちゃったから。……俺、何やってんだろ","e":"crying","k":"C11-N:11-N-6"},
-{"id":"11-N-20","t":"line","w":"ichika","x":"……もちまるは、あなたのことを、ずっと待っていたんですよ。帳面に、『戻らないっちー。でも、待ってるっちー』って……","k":"C11-N:11-N-20"},
+{"id":"11-N-20","t":"line","w":"ichika","x":"……もちまるは、帳面の最後まで、時刻をきちんと書いていたんですよ。あなたが戻る道を、照らすつもりで……","k":"C11-N:11-N-20"},
 {"id":"11-N-21","t":"line","w":"kyuko","x":"……知ってる。ランタンの灯りが、俺のほうを向いた時……逃げればよかったのに。俺、逃げなかった","e":"crying","k":"C11-N:11-N-21"},
 {"id":"11-N-7","t":"line","w":"dra","x":"……おで……。(何か言いかけて、口をつぐむ)","e":"crying","k":"C11-N:11-N-7"},
 {"id":"11-N-8","t":"line","w":"myua","x":"ドラケン……？","e":"troubled","k":"C11-N:11-N-8"},
@@ -71318,6 +71540,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"11-N-8e","t":"band","x":"屋根裏の小さな窓の外で、雪が、音もなく降り続いていた","k":"C11-N:11-N-8e"},
 {"id":"11-N-9","t":"panel","x":"","ops":[{"id":"kyuko","st":"normal"}],"k":"C11-N:11-N-9"}],"jumpOnly":true},
 {"id":"C11-A","chapter":"C11","title":"偽りの解決(2回目)","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"END-A","rows":[{"id":"11-A-0","t":"band","x":"探偵が指さしたのは、ドラの名前だった","k":"C11-A:11-A-0"},
+{"id":"11-A-0f","t":"flag","set":[{"k":"f_endA2","op":"=","v":1}],"k":"C11-A:11-A-0f"},
 {"id":"11-A-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……ドラさん。あなたなんですね","f":"close","e":"normal","k":"C11-A:11-A-1a"},
 {"id":"11-A-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ドラちゃん。きみなんでしょ","e":"normal","k":"C11-A:11-A-1s"},
 {"id":"11-A-2","t":"line","w":"dra","x":"(長い間、黙って、窓の外の雪を見ている)","e":"normal","k":"C11-A:11-A-2"},
@@ -71331,8 +71554,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"11-A-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……ドラさん。本当に、それでいいのですか","e":"troubled","k":"C11-A:11-A-5s"},
 {"id":"11-A-6","t":"band","x":"ドラは自分から部屋に入り、扉に、外から鍵がかけられた","k":"C11-A:11-A-6"},
 {"id":"11-A-24","t":"band","x":"鍵の回る音が、静かなホールに響いた。扉の向こうからは、何の音もしなかった","k":"C11-A:11-A-24"}],"jumpOnly":true},
-{"id":"C11-B","chapter":"C11","title":"閉じこめた夜","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"END-B","rows":[{"id":"11-B-1","t":"band","x":"「黒いサンタは、{犯人にした人}」——残った人たちは、そう決めた","k":"C11-B:11-B-1"},
+{"id":"C11-B","chapter":"C11","title":"閉じこめた夜","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"END-B","rows":[{"id":"11-B-1[acc_kuroba=0 かつ acc_shirase=0 かつ acc_erubin=0 かつ acc_momosuke=0 かつ acc_mochimaru=0]","c":{"any":[{"all":[{"k":"acc_kuroba","op":"=","v":0},{"k":"acc_shirase","op":"=","v":0},{"k":"acc_erubin","op":"=","v":0},{"k":"acc_momosuke","op":"=","v":0},{"k":"acc_mochimaru","op":"=","v":0}]}]},"t":"band","x":"「黒いサンタは、{犯人にした人}」——残った人たちは、そう決めた","k":"C11-B:11-B-1[acc_kuroba=0 かつ acc_shirase=0 かつ acc_erubin=0 かつ acc_momosuke=0 かつ acc_mochimaru=0]"},
+{"id":"11-B-1d[acc_kuroba=1 または acc_shirase=1 または acc_erubin=1 または acc_momosuke=1 または acc_mochimaru=1]","c":{"any":[{"all":[{"k":"acc_kuroba","op":"=","v":1}]},{"all":[{"k":"acc_shirase","op":"=","v":1}]},{"all":[{"k":"acc_erubin","op":"=","v":1}]},{"all":[{"k":"acc_momosuke","op":"=","v":1}]},{"all":[{"k":"acc_mochimaru","op":"=","v":1}]}]},"t":"band","x":"「黒いサンタは、亡くなったはずの{犯人にした人}だ。どこかに隠れている」——残った人たちは、そう決めた。{犯人にした人}の部屋の扉に、名前を書いた紙を貼って、外から鍵をかけた","k":"C11-B:11-B-1d[acc_kuroba=1 または acc_shirase=1 または acc_erubin=1 または acc_momosuke=1 または acc_mochimaru=1]"},
 {"id":"11-B-2","t":"band","x":"{犯人にした人}が黒いサンタだった。そう決めて、残った人たちは、ホールの扉にも、それぞれの部屋にも、鍵をかけた。雪がやむまで、もう、誰も出入りできないように","k":"C11-B:11-B-2"},
+{"id":"11-B-2b[acc_kuroba=0 かつ acc_shirase=0 かつ acc_erubin=0 かつ acc_momosuke=0 かつ acc_mochimaru=0]","c":{"any":[{"all":[{"k":"acc_kuroba","op":"=","v":0},{"k":"acc_shirase","op":"=","v":0},{"k":"acc_erubin","op":"=","v":0},{"k":"acc_momosuke","op":"=","v":0},{"k":"acc_mochimaru","op":"=","v":0}]}]},"t":"band","x":"封じた扉の向こうで、しばらく、叩く音が続いた","k":"C11-B:11-B-2b[acc_kuroba=0 かつ acc_shirase=0 かつ acc_erubin=0 かつ acc_momosuke=0 かつ acc_mochimaru=0]"},
+{"id":"11-B-2c[acc_kuroba=0 かつ acc_shirase=0 かつ acc_erubin=0 かつ acc_momosuke=0 かつ acc_mochimaru=0]","c":{"any":[{"all":[{"k":"acc_kuroba","op":"=","v":0},{"k":"acc_shirase","op":"=","v":0},{"k":"acc_erubin","op":"=","v":0},{"k":"acc_momosuke","op":"=","v":0},{"k":"acc_mochimaru","op":"=","v":0}]}]},"t":"band","x":"やがて、それも止んだ。誰も、扉のほうを見なかった","k":"C11-B:11-B-2c[acc_kuroba=0 かつ acc_shirase=0 かつ acc_erubin=0 かつ acc_momosuke=0 かつ acc_mochimaru=0]"},
 {"id":"11-B-20","t":"band","x":"誰も、もう一度、手がかり帳を開こうとはしなかった","k":"C11-B:11-B-20"},
 {"id":"11-B-21","t":"line","w":"myua","x":"……これで、よかったんだよね。……ね？","e":"troubled","k":"C11-B:11-B-21"},
 {"id":"11-B-22","t":"band","x":"返事の代わりに、暖炉の薪が、ぱちりとはぜた","k":"C11-B:11-B-22"},
@@ -71341,19 +71567,35 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"11-B-5","t":"band","x":"ホールの暖炉に、久しぶりに、小さな笑い声が戻った","k":"C11-B:11-B-5"}],"jumpOnly":true},
 {"id":"C2-X","chapter":"END","title":"暗い台所","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(ろうそく)","next":"END-X1","rows":[{"id":"2-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、ろうそくも持たずに、暗い台所へ走っていった","k":"C2-X:2-X-1a"},
 {"id":"2-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、ノートパソコンの画面の灯りだけを頼りに、暗い台所へ向かった","k":"C2-X:2-X-1s"},
-{"id":"2-X-2","t":"band","x":"ガタッ……ゴッ(台所の奥で、重い音。それきり、何も聞こえない)","fx":["se"],"se":"tap","k":"C2-X:2-X-2"},
+{"id":"2-X-1b","t":"band","x":"台所は、真っ暗だった。吹雪が裏口の扉を叩く音だけが、すぐそこで鳴っている","hush":1,"k":"C2-X:2-X-1b"},
+{"id":"2-X-P-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"手さぐりで、流しの縁をつたう。冷たい。裏口のかんぬきは、この先のはずだ","k":"C2-X:2-X-P-1a"},
+{"id":"2-X-P-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"画面の灯りを床へ向ける。照らせるのは、足もとの板2枚ぶんだけ。裏口のかんぬきは、その先の暗がりにある","k":"C2-X:2-X-P-1s"},
+{"id":"2-X-P-2","t":"band","x":"床板が、1つ、きしんだ。……自分の足の下で","se":"L.stepWood","k":"C2-X:2-X-P-2"},
+{"id":"2-X-P-3","t":"band","x":"……きしむ音が、もう1つ。自分のより、軽い。小さい。すぐ、後ろで","tx":"whisper","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"C2-X:2-X-P-3"},
+{"id":"2-X-P-4a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(心の中で)……誰か、いる。みゅあ……じゃない。みゅあなら、もう、しゃべってる","e":"troubled","k":"C2-X:2-X-P-4a"},
+{"id":"2-X-P-4s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(心の中で)……後ろに、誰か。……ワトソンくんの画面に、映っていない所に","e":"troubled","k":"C2-X:2-X-P-4s"},
+{"id":"2-X-2","t":"band","x":"ゴッ——","fx":["se"],"ax":["hit"],"se":"Q.assault","k":"C2-X:2-X-2"},
+{"id":"2-X-P-5","t":"band","x":"頭の後ろが、熱い。気づいた時には、頬が床板にくっついていた。何が起きたのか、分からなかった","tx":"fear","ax":["tunnel"],"k":"C2-X:2-X-P-5"},
+{"id":"2-X-P-6","t":"band","x":"耳の奥で、自分の心臓だけが、どく、どく、と鳴っている。後ろの足音は、もう、どこにも無い","ax":["pulse"],"se":"L.heartbeat","seN":3,"k":"C2-X:2-X-P-6"},
+{"id":"2-X-P-7","t":"band","x":"裏口の向こうで、吹雪が鳴っている。……その奥で、誰かが、扉を叩いた気がした","k":"C2-X:2-X-P-7"},
+{"id":"2-X-P-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"肘で、床を押す。もう一度。かんぬきの黒い影が、すぐそこにある。指を伸ばす。……あと、少し","k":"C2-X:2-X-P-8a"},
+{"id":"2-X-P-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ひびの入った画面の灯りが、床の上で、ちかちかと揺れる。その向こうに、かんぬきの黒い影。指を伸ばす。……あと、少し","k":"C2-X:2-X-P-8s"},
+{"id":"2-X-P-9","t":"band","x":"冷たい鉄に、指先が触れかけて——そこで、腕が、言うことを聞かなくなった","ax":["fade"],"se":"Q.fadeAway","k":"C2-X:2-X-P-9"},
+{"id":"2-X-P-10","t":"band","x":"……開けなきゃ。外に、まだ、誰か、いるのに……","tx":"mono","wait":1500,"ax":["last"],"k":"C2-X:2-X-P-10"},
+{"id":"2-X-P-11","t":"band","x":"吹雪の音が、遠くなっていく。……それきり、何も聞こえなくなった","fx":["dark"],"k":"C2-X:2-X-P-11"},
+{"id":"2-X-P-12","t":"band","x":"ホール。台所の奥から、重い音が1つ届いた。誰も、すぐには、立ち上がれなかった","k":"C2-X:2-X-P-12"},
 {"id":"2-X-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん……？ あつくん、返事して……！","e":"troubled","k":"C2-X:2-X-3a"},
 {"id":"2-X-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"ソラシドさん。応答してください。……ソラシドさん","e":"alert","note":"暗い台所から、ワトソンくんの声だけが聞こえる","k":"C2-X:2-X-3s"},
 {"id":"2-X-4","t":"band","x":"もちまるのろうそくを手に、みんなで台所へ駆けこむ。食料庫の戸の前で、ドラが座りこんでいた","k":"C2-X:2-X-4"},
 {"id":"2-X-5","t":"line","w":"dra","x":"お、おで、食料庫にいて……。真っ暗で、何も、見えなかった……","e":"surprise","k":"C2-X:2-X-5"},
 {"id":"2-X-6a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"裏口の前に、あつが、うつ伏せに倒れていた。探偵の帽子が、少し先に転がっている","fx":["fallen"],"body":"atsu","death":{"w":"lead","p":"夜の台所・裏口の前","h":"かんぬきへ手を伸ばしたまま、うつ伏せに倒れていた。そばに薪が一本"},"k":"C2-X:2-X-6a"},
 {"id":"2-X-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"裏口の前に、ソラシドが、うつ伏せに倒れていた。そばに、ひびの入ったノートパソコン","fx":["fallen"],"body":"sorashido","death":{"w":"lead","p":"夜の台所・裏口の前","h":"かんぬきへ手を伸ばしたまま、うつ伏せに倒れていた。そばに薪が一本"},"k":"C2-X:2-X-6s"},
-{"id":"2-X-7","t":"band","x":"後ろ頭から流れた血が、床板の隙間に、細く、黒く、染みこんでいく。そばに、血のついた薪が一本","fx":["red"],"body":"lead","k":"C2-X:2-X-7"},
+{"id":"2-X-7","t":"band","x":"後ろ頭から流れた血が、床板の隙間に、細く、黒く、染みこんでいく。そばに、血のついた薪が一本。……もう、息をしていなかった","fx":["red"],"body":"lead","k":"C2-X:2-X-7"},
 {"id":"2-X-8","t":"band","x":"裏口のかんぬきは、閉まっていた。伸ばした指先は、かんぬきに届く、ほんの少し手前で止まっている","body":"lead","k":"C2-X:2-X-8"},
 {"id":"2-X-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"…………あつくん？ ……いや……いやだ……あつくん！！ 目、開けてよ……！","f":"close","e":"crying","k":"C2-X:2-X-9a"},
 {"id":"2-X-10a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさん……。うそでしょう……。勝負、まだ、ついてないじゃないですか……","e":"troubled","k":"C2-X:2-X-10a"},
 {"id":"2-X-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……！ ばこっちゃん！！ ……なんで、ろうそく、待たなかったんだよ……！","f":"close","e":"crying","k":"C2-X:2-X-9s"},
-{"id":"2-X-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……ソラシドさんの、応答がありません。……記録を、続けられません","e":"alert","k":"C2-X:2-X-10s"}],"jumpOnly":true},
+{"id":"2-X-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……真っ暗です。ソラシドさんの入力が、止まったままです","e":"alert","k":"C2-X:2-X-10s"}],"jumpOnly":true},
 {"id":"END-X1","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A2","rows":[{"id":"X1-1","t":"band","x":"十三番目の鐘 エンディング「名探偵の消えた夜」","k":"END-X1:X1-1"},
 {"id":"X1-10","t":"band","x":"ろうそくの灯りの輪の中で、誰も、しばらく動けなかった。薪を握っていた手が誰のものだったのか、真っ暗な台所で、見た者はいない","k":"END-X1:X1-10"},
 {"id":"X1-11","t":"band","x":"閉ざされたかんぬきの向こうで、吹雪が鳴っている。その音にまじって、外から扉を叩く音を聞いた気がした者もいた。けれど、もう、あの扉に近づこうとする者はいなかった","k":"END-X1:X1-11"},
@@ -71364,21 +71606,35 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X1-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ひびの入ったノートパソコンは、二度と点かなかった。あつはそれを胸に抱えたまま、黙って柱時計を見上げていた","k":"END-X1:X1-14s"},
 {"id":"X1-15","t":"band","x":"夜が明けても、吹雪はやまなかった。ふもとへ続く道は、白く埋もれたまま。……この宿の中に、まだ、薪を握った手がある","k":"END-X1:X1-15"},
 {"id":"X1-2","t":"band","x":"——名探偵は、閉ざされようとする扉に、近づきすぎた","k":"END-X1:X1-2"},
-{"id":"X1-3","t":"band","x":"","k":"END-X1:X1-3"}],"ending":{"id":"END-X1","kind":"forced","label":"強制バッド","name":"名探偵の消えた夜"}},
+{"id":"X1-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X1:X1-1-98a"},
+{"id":"X1-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X1:X1-1-98s"},
+{"id":"X1-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X1:X1-99"}],"ending":{"id":"END-X1","kind":"forced","label":"強制バッド","name":"名探偵の消えた夜"}},
 {"id":"C5-X","chapter":"END","title":"書斎の写真","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"書斎","next":"END-X2","rows":[{"id":"5-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、えるびんのカメラを借りて、1人で書斎にこもった","k":"C5-X:5-X-1a"},
 {"id":"5-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、ノートパソコンを抱えて、1人で書斎にこもった","k":"C5-X:5-X-1s"},
 {"id":"5-X-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……この影、もう少し大きくすれば、顔が……。あと、ちょっと……","e":"normal","k":"C5-X:5-X-2a"},
+{"id":"5-X-2ba[f_A1=1]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"書斎の暖炉が、ぱち、とはぜた。本棚の奥から、すきま風が、首すじをなでた","k":"C5-X:5-X-2ba[f_A1=1]"},
+{"id":"5-X-2ca[f_A1=1]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……ん？ 今、誰か……","e":"troubled","k":"C5-X:5-X-2ca[f_A1=1]"},
 {"id":"5-X-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"写真を拡大します。……影の輪郭が、見えてきました。……ソラシドさん、後ろの本棚が——","e":"alert","k":"C5-X:5-X-2s"},
 {"id":"5-X-3","t":"band","x":"ギィ……ガシャン！(書斎で、何かが倒れる音)","fx":["se"],"se":"tap","k":"C5-X:5-X-3"},
 {"id":"5-X-4a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"物音に駆けつけたソラシドが見つけたのは、書斎の机に突っ伏したあつだった","fx":["fallen"],"body":"atsu","noBlood":true,"death":{"w":"lead","p":"書斎の机","h":"書斎の机に突っ伏したまま、もう動かなかった"},"k":"C5-X:5-X-4a"},
 {"id":"5-X-4s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"物音に駆けつけたあつが見つけたのは、書斎の机に突っ伏したソラシドだった","fx":["fallen"],"body":"sorashido","noBlood":true,"death":{"w":"lead","p":"書斎の机","h":"書斎の机に突っ伏したまま、もう動かなかった"},"k":"C5-X:5-X-4s"},
-{"id":"5-X-5","t":"band","x":"首には、細いひもの跡が、赤黒く食いこんでいる。ひびの入った画面の上に、血のついた指の跡","fx":["bleed"],"body":"lead","noBlood":true,"k":"C5-X:5-X-5"},
+{"id":"5-X-5","t":"band","x":"首には、細いひもの跡が、赤黒く食いこんでいる。ひびの入った画面の上に、血のついた指の跡。……もう、息をしていなかった","fx":["bleed"],"body":"lead","noBlood":true,"k":"C5-X:5-X-5"},
 {"id":"5-X-6","t":"band","x":"画面には、途中まで拡大された写真。影の顔の所で、拡大は止まっていた","k":"C5-X:5-X-6"},
+{"id":"5-X-R-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"えるびんが、震える手で、自分のカメラを拾い上げた。机の上で、シャッターが、何度も切られていた。最後の何枚かが、残っている","k":"C5-X:5-X-R-1a"},
+{"id":"5-X-R-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"1枚目。拡大した写真の影。……2枚目。書斎の暖炉。すきま風で、火が横に倒れている","se":"L.pageTurn","k":"C5-X:5-X-R-2a"},
+{"id":"5-X-R-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"3枚目。机の後ろの本棚が、ほんの少し、壁から浮いている。その隙間の暗がりに、黒い手袋の指先が4本","se":"L.pageTurn","k":"C5-X:5-X-R-3a"},
+{"id":"5-X-R-4a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"4枚目は、天井。5枚目は、真っ黒。……6枚目には、机の角と、何かを探すように伸びた、あつの手だけが写っていた","se":"L.pageTurn","k":"C5-X:5-X-R-4a"},
+{"id":"5-X-R-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"erubin","x":"……あつさん、最後まで、撮ってたんだ。……俺のカメラで","e":"crying","k":"C5-X:5-X-R-5a"},
+{"id":"5-X-R-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……記録を、再生します。……23時41分。ソラシドさん『影の輪郭、もう少し、拡大を』","e":"glitch","k":"C5-X:5-X-R-1s"},
+{"id":"5-X-R-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"23時42分。暖炉の音。本棚の方角から、木のこすれる音。……ソラシドさん『……今、誰か』","e":"glitch","k":"C5-X:5-X-R-2s"},
+{"id":"5-X-R-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"23時42分。……ソラシドさんの入力が、止まりました。……息の音。ソラシドさんの、息の音が、2回","e":"glitch","k":"C5-X:5-X-R-3s"},
+{"id":"5-X-R-4s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"23時43分。……音、ありません。……23時43分。……音、ありません。……23時44分","e":"glitch","k":"C5-X:5-X-R-4s"},
+{"id":"5-X-R-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ワトソンくんは、時刻だけを、読み上げ続けた。誰かが画面を閉じるまで","k":"C5-X:5-X-R-5s"},
 {"id":"5-X-7","t":"band","x":"机の後ろの本棚が、ほんの少しだけ、壁から浮いていた","k":"C5-X:5-X-7"},
 {"id":"5-X-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさん。……あつさん！ ……写真のことを、みんなの前で、言わせるんじゃなかった……","e":"troubled","k":"C5-X:5-X-8a"},
-{"id":"5-X-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん……！ やだ……やだよ、あつくん……！","f":"close","e":"crying","k":"C5-X:5-X-9a"},
+{"id":"5-X-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん……！ その写真、あたしが一緒に見るって言ったのに……！","f":"close","e":"crying","k":"C5-X:5-X-9a"},
 {"id":"5-X-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……！ ……写真のこと、みんなの前で、言っちゃったから……！","e":"crying","k":"C5-X:5-X-8s"},
-{"id":"5-X-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……ソラシドさんの、応答がありません。……記録を、続けられません","e":"alert","k":"C5-X:5-X-9s"}],"jumpOnly":true},
+{"id":"5-X-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……写真の拡大を、続けますか。……ソラシドさん。……ソラシドさん、指示を、ください","e":"alert","k":"C5-X:5-X-9s"}],"jumpOnly":true},
 {"id":"END-X2","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A5","rows":[{"id":"X2-1","t":"band","x":"十三番目の鐘 エンディング「途切れた記録」","k":"END-X2:X2-1"},
 {"id":"X2-10","t":"band","x":"書斎の机の上で、画面だけが、まだ白く光っていた。拡大の途中で止まった写真。影の顔があるはずの所は、ぼやけた灰色の粒のままだった","k":"END-X2:X2-10"},
 {"id":"X2-11","t":"band","x":"続きを開こうと何度ふれても、指は画面の上をすべるだけだった。ひびが、ちょうど影の顔の上を、まっすぐ横切っている","k":"END-X2:X2-11"},
@@ -71389,7 +71645,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X2-15a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"返されたカメラを、えるびんは、二度と構えなかった。机の上の写真は、みゅあが裏返して伏せた","k":"END-X2:X2-15a"},
 {"id":"X2-15s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"えるびんのカメラの中にも、同じ写真は残っている。けれど、それを拡大しようと言いだす者は、もう、いなかった","k":"END-X2:X2-15s"},
 {"id":"X2-2","t":"band","x":"——証拠に手をかけた名探偵の記録は、そこで途切れた","k":"END-X2:X2-2"},
-{"id":"X2-3","t":"band","x":"","k":"END-X2:X2-3"}],"ending":{"id":"END-X2","kind":"forced","label":"強制バッド","name":"途切れた記録"}},
+{"id":"X2-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"},
+{"id":"shirase","st":"dead"}],"k":"END-X2:X2-1-98a"},
+{"id":"X2-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"},
+{"id":"shirase","st":"dead"}],"k":"END-X2:X2-1-98s"},
+{"id":"X2-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X2:X2-99"}],"ending":{"id":"END-X2","kind":"forced","label":"強制バッド","name":"途切れた記録"}},
 {"id":"C5-5x","chapter":"END","title":"書斎へ","cond":{"any":[{"all":[{"k":"f_late_tell5","op":"=","v":1}]}]},"bgm":"melo_dullahan_steel_ghost","bg":"鏡の廊下","next":"C5-X","rows":[{"id":"5-5L-1","t":"band","x":"白瀬が運び出されたあと。鏡の廊下に、重い沈黙が落ちる","k":"C5-5x:5-5L-1"},
 {"id":"5-5L-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……ゆうべ言ったとおり、写真、拡大してくる。顔が分かれば、全部終わる","e":"normal","k":"C5-5x:5-5L-2a"},
 {"id":"5-5L-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"ゆうべ話したとおり、写真を拡大します。顔が分かれば、これ以上、誰も……","e":"normal","k":"C5-5x:5-5L-2s"},
@@ -71398,20 +71658,33 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、ランタンを手に、吹雪の中へ出ていった。「みなさんは、中にいてください」","k":"C6-X:6-X-1s"},
 {"id":"6-X-2","t":"band","x":"ランタンの灯りが、崖のほうへ続く足跡をたどって、小さくなっていく","k":"C6-X:6-X-2"},
 {"id":"6-X-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……うそだろ……。あの足跡……！","e":"surprise","note":"吹雪の向こうから、かすかに","k":"C6-X:6-X-3a"},
-{"id":"6-X-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……足跡が……。戻って……！？","e":"surprise","note":"吹雪の向こうから、かすかに","k":"C6-X:6-X-3s"},
-{"id":"6-X-4","t":"band","x":"ゴッ(鈍い音。灯りが、雪の中で消えた)","fx":["se"],"se":"tap","k":"C6-X:6-X-4"},
-{"id":"6-X-5","t":"band","x":"ガチャン……コン、コン、コン(台所の裏口で、かんぬきの落ちる音。それから、何かを打ちつける音)","fx":["se"],"se":"tap","k":"C6-X:6-X-5"},
+{"id":"6-X-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……この足跡……！？","e":"surprise","note":"吹雪の向こうから、かすかに","k":"C6-X:6-X-3s"},
+{"id":"6-X-P-1","t":"band","x":"ランタンを、雪の上へ下ろす。崖のふちまで続いた足跡。その1つ1つの中に、もう1つ、同じ形のくぼみが重なっている","hush":1,"k":"C6-X:6-X-P-1"},
+{"id":"6-X-P-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(心の中で)……行った足跡を、そのまま踏んで、戻ってきてる。じゃあ、崖からは——","e":"surprise","k":"C6-X:6-X-P-2a"},
+{"id":"6-X-P-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(心の中で)……同じ足跡を、踏み直している。行って、戻った。……それなら、崖からは、誰も——","e":"surprise","k":"C6-X:6-X-P-2s"},
+{"id":"6-X-P-3","t":"band","x":"背中で、雪を踏む音が1つ。吹雪の音に、まぎれるほど小さく","wait":1000,"ax":["pulse"],"se":"L.stepSnow","k":"C6-X:6-X-P-3"},
+{"id":"6-X-4","t":"band","x":"ゴッ(灯りが、雪の中で消えた)","fx":["se"],"ax":["hit"],"se":"Q.assault","k":"C6-X:6-X-4"},
+{"id":"6-X-P-4","t":"band","x":"……冷たい。顔の半分が、雪に埋まっている。引きずられていく。かかとが、雪に2本の筋を引いていく","tx":"fear","ax":["tunnel"],"k":"C6-X:6-X-P-4"},
+{"id":"6-X-P-5","t":"band","x":"気がついた時、背中に、裏口の扉があった。……内側で、かんぬきの落ちる音","se":"S.lock","k":"C6-X:6-X-P-5"},
+{"id":"6-X-5","t":"band","x":"コン、コン、コン(扉の向こうで、釘を打ちつける音)","fx":["se"],"se":"F.knock-heavy-1","k":"C6-X:6-X-5"},
+{"id":"6-X-P-6","t":"band","x":"釘を打つ音の、合間。扉の向こうで、誰かが、小さく、しゃくりあげている","k":"C6-X:6-X-P-6"},
+{"id":"6-X-P-7a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……開けろ……！ おい、開けてくれ……！","e":"crying","note":"拳で、扉を叩く。指が、もう、うまく握れない","k":"C6-X:6-X-P-7a"},
+{"id":"6-X-P-7s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……開けてください……！ 誰か……！","e":"crying","note":"手のひらで、扉を叩く。指先の感覚が、もう無い","k":"C6-X:6-X-P-7s"},
+{"id":"6-X-P-8","t":"band","x":"叩くたびに、手が、重くなる。雪が、肩に積もっていく。歯が、かちかちと鳴って、止まらない","ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"C6-X:6-X-P-8"},
+{"id":"6-X-P-9","t":"band","x":"叩いていたはずの手が、いつの間にか、扉にもたれているだけになっていた","ax":["fade"],"k":"C6-X:6-X-P-9"},
+{"id":"6-X-P-10","t":"band","x":"……泣いてる……？ なんで、閉めてるほうが、泣くんだよ……","tx":"mono","wait":1500,"ax":["last"],"k":"C6-X:6-X-P-10"},
+{"id":"6-X-P-11","t":"band","x":"ホール。台所の裏口のほうで、何かを打ちつける音が、いくつか、続いた","fx":["dark"],"k":"C6-X:6-X-P-11"},
 {"id":"6-X-6","t":"band","x":"台所へ駆けつけた時、そこには、もう誰もいなかった。かんぬきの上から、太い釘が何本も打ちこまれている","k":"C6-X:6-X-6"},
 {"id":"6-X-7","t":"line","w":"myua","x":"開かない……！ かんぬきが、釘で……！","f":"close","e":"crying","k":"C6-X:6-X-7"},
 {"id":"6-X-8","t":"band","x":"ドン、ドン、ドン……(扉の外から、叩く音。やがて、弱く、途切れ途切れに)","fx":["se"],"se":"impact","k":"C6-X:6-X-8"},
-{"id":"6-X-9","t":"band","x":"もちまるが、釘抜きを探しに走る。道具箱は、空だった。薪割りの斧で扉の板を割れたのは、空が白み始めた頃だった","k":"C6-X:6-X-9"},
+{"id":"6-X-9","t":"band","x":"もちまるが、釘抜きを探しに走る。道具箱は、空だった。玄関から裏へ回ろうとした者たちは、吹雪に押し戻されて、軒下から先へ進めなかった。薪割りの斧で扉の板を割れたのは、空が白み始めた頃だった","k":"C6-X:6-X-9"},
 {"id":"6-X-10a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"扉の外。雪に埋もれた探偵の帽子の先で、あつが、扉に手を伸ばしたまま凍りついていた。後ろ頭の髪が、血で固まっている","fx":["bleed"],"body":"atsu","death":{"w":"lead","p":"吹雪の裏口の外","h":"閉ざされた扉へ手を伸ばしたまま、雪の中で凍りついていた"},"k":"C6-X:6-X-10a"},
 {"id":"6-X-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"扉の外。雪に埋もれたノートパソコンの先で、ソラシドが、扉に手を伸ばしたまま凍りついていた。後ろ頭の髪が、血で固まっている","fx":["bleed"],"body":"sorashido","death":{"w":"lead","p":"吹雪の裏口の外","h":"閉ざされた扉へ手を伸ばしたまま、雪の中で凍りついていた"},"k":"C6-X:6-X-10s"},
 {"id":"6-X-11","t":"band","x":"扉の板には、新しい赤い手の跡が、黒羽の手の跡の上に重なっていた","k":"C6-X:6-X-11"},
 {"id":"6-X-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……あつくん……。あたし、助手なのに……隣に、いなかった……","e":"crying","k":"C6-X:6-X-12a"},
 {"id":"6-X-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさん。……黒羽さんと、同じ扉で……","e":"troubled","k":"C6-X:6-X-13a"},
 {"id":"6-X-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃん……。なんで……なんで、また、この扉なんだよ……","f":"close","e":"crying","k":"C6-X:6-X-12s"},
-{"id":"6-X-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……ソラシドさんの、応答がありません。……記録を、続けられません","e":"alert","k":"C6-X:6-X-13s"}],"jumpOnly":true},
+{"id":"6-X-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……外の気温、氷点下。……ソラシドさんの最後の入力は、扉の前で、止まっています","e":"alert","k":"C6-X:6-X-13s"}],"jumpOnly":true},
 {"id":"END-X3","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A6","rows":[{"id":"X3-1","t":"band","x":"十三番目の鐘 エンディング「再び閉ざされた扉」","k":"END-X3:X3-1"},
 {"id":"X3-10","t":"band","x":"割れた扉の板のあいだから、朝の光が細く差しこんでいた。かんぬきの上の釘は、どれも、まっすぐに打ちこまれていた。暗い台所で、迷わずに打った手がある","k":"END-X3:X3-10"},
 {"id":"X3-11","t":"band","x":"崖のほうへ続いていた足跡は、夜のうちの雪に、すっかり埋もれていた。吹雪の向こうで、名探偵が何を見て声を上げたのか。確かめられる跡は、もう、どこにも無い","k":"END-X3:X3-11"},
@@ -71420,7 +71693,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X3-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃん、『中にいてください』って言ったんだ。……言われたとおりにしたら、こうなった","e":"troubled","k":"END-X3:X3-13s"},
 {"id":"X3-14","t":"band","x":"割れた扉は、板を打ちつけて塞がれた。台所の裏口を使う者は、それきり、いなくなった。夜になると、塞いだ板の向こうで、風が、扉を叩くように鳴った","k":"END-X3:X3-14"},
 {"id":"X3-2","t":"band","x":"——同じ扉は、2度、同じように閉ざされた","k":"END-X3:X3-2"},
-{"id":"X3-3","t":"band","x":"","k":"END-X3:X3-3"}],"ending":{"id":"END-X3","kind":"forced","label":"強制バッド","name":"再び閉ざされた扉"}},
+{"id":"X3-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X3:X3-1-98a"},
+{"id":"X3-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X3:X3-1-98s"},
+{"id":"X3-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X3:X3-99"}],"ending":{"id":"END-X3","kind":"forced","label":"強制バッド","name":"再び閉ざされた扉"}},
 {"id":"C2-Y","chapter":"END","title":"灯りを消した部屋","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下","next":"END-X4","rows":[{"id":"2-Y-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、裏の階段の上の暗がりに、しゃがみこんだ。「来るなら、来い」","k":"C2-Y:2-Y-1a"},
 {"id":"2-Y-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、裏の階段の上の暗がりで、ノートパソコンの画面を伏せ、息をひそめた","k":"C2-Y:2-Y-1s"},
 {"id":"2-Y-2","t":"band","x":"カチ、カチ、カチ(下の柱時計の音が、床板ごしに、かすかに響く)","fx":["se"],"se":"tick","seN":3,"k":"C2-Y:2-Y-2"},
@@ -71432,18 +71707,22 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"2-Y-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(声を殺して)……あれが、手紙の主……","e":"surprise","k":"C2-Y:2-Y-6s"},
 {"id":"2-Y-7","t":"band","x":"影は、こちらへ顔を向けないまま、裏の階段を下りていく。返事を読んだのなら、行く先は、下だ。探偵は、靴も履かずに、その後を追った","k":"C2-Y:2-Y-7"},
 {"id":"2-Y-8","t":"band","x":"裏の階段の、いちばん下の段。追っていた影が、ふっと消えた","k":"C2-Y:2-Y-8"},
-{"id":"2-Y-9","t":"band","x":"ゴッ","fx":["se"],"se":"tap","k":"C2-Y:2-Y-9"},
-{"id":"2-Y-10","t":"band","x":"頭の後ろに、重い衝撃。階段の板が、目の前に迫ってくる","fx":["red"],"k":"C2-Y:2-Y-10"},
+{"id":"2-Y-9","t":"band","x":"ゴッ","fx":["se"],"ax":["hit"],"se":"Q.assault","k":"C2-Y:2-Y-9"},
+{"id":"2-Y-10","t":"band","x":"頭の後ろに、重い衝撃。階段の板が、目の前に迫ってくる","tx":"fear","ax":["tunnel"],"k":"C2-Y:2-Y-10"},
+{"id":"2-Y-P-1","t":"band","x":"段の角が、肩に、背中に、ぶつかる。1段。2段。……数えようとした数が、どこかへ転がっていく","se":"F.fall-heavy","k":"C2-Y:2-Y-P-1"},
+{"id":"2-Y-P-2","t":"band","x":"いちばん下の板の上。すぐそばで、誰かが、こちらを見下ろしたまま動かない。……白い息だけが、暗がりに、細くのぼっている","ax":["fade"],"se":"Q.fadeAway","k":"C2-Y:2-Y-P-2"},
+{"id":"2-Y-P-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"……みゅあ。すぐ戻るって、言ったのにな……","tx":"mono","wait":1500,"ax":["last"],"k":"C2-Y:2-Y-P-3a"},
+{"id":"2-Y-P-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"……あつさん。……確かめてから、と言ったのは、自分なのに……","tx":"mono","wait":1500,"ax":["last"],"k":"C2-Y:2-Y-P-3s"},
 {"id":"2-Y-11","t":"band","x":"ホール。柱時計を見張っていた人たちの耳に、裏の階段のほうから、重い物が転がり落ちる音が届いた","k":"C2-Y:2-Y-11"},
 {"id":"2-Y-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"今の音……裏の階段のほう……！ あつくん、すぐ戻るって言ってたのに……！","f":"close","e":"surprise","k":"C2-Y:2-Y-12a"},
 {"id":"2-Y-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"今の……ばこっちゃん！？","e":"surprise","k":"C2-Y:2-Y-12s"},
 {"id":"2-Y-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"裏の階段の下に、あつが、ねじれたような姿で倒れていた","fx":["fallen"],"body":"atsu","death":{"w":"lead","p":"裏の階段の下","h":"階段の下で、ねじれたような姿のまま倒れていた"},"k":"C2-Y:2-Y-13a"},
 {"id":"2-Y-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"裏の階段の下に、ソラシドが、ねじれたような姿で倒れていた。そばに、画面の割れたノートパソコン","fx":["fallen"],"body":"sorashido","death":{"w":"lead","p":"裏の階段の下","h":"階段の下で、ねじれたような姿のまま倒れていた"},"k":"C2-Y:2-Y-13s"},
-{"id":"2-Y-14","t":"band","x":"階段の角から角へ、赤い跡が、一段ごとに続いている。後ろ頭の髪が、ぐっしょりと濡れていた","fx":["bleed"],"body":"lead","k":"C2-Y:2-Y-14"},
-{"id":"2-Y-15a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん……！ あつくん！！ ……やだ、目、開けてよ……！","f":"close","e":"crying","k":"C2-Y:2-Y-15a"},
+{"id":"2-Y-14","t":"band","x":"階段の角から角へ、赤い跡が、一段ごとに続いている。後ろ頭の髪が、ぐっしょりと濡れていた。……もう、息をしていなかった","fx":["bleed"],"body":"lead","k":"C2-Y:2-Y-14"},
+{"id":"2-Y-15a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん……！ 返事、書いただけって、言ったぢゃん……！","f":"close","e":"crying","k":"C2-Y:2-Y-15a"},
 {"id":"2-Y-16a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……『ひとり、かえってこない』。……あつさんは、自分から、手紙の主を呼んでしまったんです……","e":"troubled","k":"C2-Y:2-Y-16a"},
 {"id":"2-Y-15s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……！ なんで、あんな返事、書いたんだよ……！","e":"crying","k":"C2-Y:2-Y-15s"},
-{"id":"2-Y-16s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……ソラシドさんの、応答がありません。……記録を、続けられません","e":"alert","k":"C2-Y:2-Y-16s"},
+{"id":"2-Y-16s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……裏の階段の上で、ソラシドさんの足音の記録が、途切れています。……わたしは、止められませんでした","e":"alert","k":"C2-Y:2-Y-16s"},
 {"id":"2-Y-17","t":"band","x":"ボーン……ボーン……(その時、柱時計が、0時の鐘を打ち始めた)","fx":["se"],"se":"bell","seN":2,"k":"C2-Y:2-Y-17"}],"jumpOnly":true},
 {"id":"END-X4","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A2b","rows":[{"id":"X4-1","t":"band","x":"十三番目の鐘 エンディング「鐘を待たずに」","k":"END-X4:X4-1"},
 {"id":"X4-10","t":"band","x":"鐘は、12回鳴った。そのあいだじゅう、誰も、階段の下から動けなかった","k":"END-X4:X4-10"},
@@ -71455,7 +71734,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X4-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"画面の割れたノートパソコンは、もう、ワトソンくんの声を出さなかった。黒い画面に、柱時計の文字盤だけが、ぼんやりと映っていた","k":"END-X4:X4-14s"},
 {"id":"X4-15","t":"band","x":"手紙の主の名前は、最後まで、手紙のどこにも書かれていなかった","k":"END-X4:X4-15"},
 {"id":"X4-2","t":"band","x":"——0時の鐘を待たずに、1人目は、帰ってこなかった","k":"END-X4:X4-2"},
-{"id":"X4-3","t":"band","x":"","k":"END-X4:X4-3"}],"ending":{"id":"END-X4","kind":"forced","label":"強制バッド","name":"鐘を待たずに"}},
+{"id":"X4-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X4:X4-1-98a"},
+{"id":"X4-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X4:X4-1-98s"},
+{"id":"X4-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X4:X4-99"}],"ending":{"id":"END-X4","kind":"forced","label":"強制バッド","name":"鐘を待たずに"}},
 {"id":"C2-2x","chapter":"END","title":"裏の階段へ","cond":{"any":[{"all":[{"k":"f_late_reply2","op":"=","v":1}]}]},"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C2-Y","rows":[{"id":"2-2L-1","t":"band","x":"23時の少し前。柱時計を見張るみんなの輪から、探偵は、そっと立ち上がった","k":"C2-2x:2-2L-1"},
 {"id":"2-2L-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(小声で)……ちょっと、上着取ってくる。すぐ戻る","e":"normal","k":"C2-2x:2-2L-2a"},
 {"id":"2-2L-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(小声で)……少し、部屋に忘れ物を。すぐ戻ります","e":"normal","k":"C2-2x:2-2L-2s"},
@@ -71466,11 +71747,21 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"10-X-3","t":"band","x":"板の上で、誰かが、息をひそめている気配がした","k":"C10-X:10-X-3"},
 {"id":"10-X-4a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(板に手をかけて)……そこに、いるんだろ","e":"troubled","k":"C10-X:10-X-4a"},
 {"id":"10-X-4s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……板の隙間から、灯りが漏れています。ソラシドさん、下りましょう","e":"thinking","k":"C10-X:10-X-4s"},
-{"id":"10-X-5","t":"band","x":"板が、上から、そっと持ち上がった。小さな灯りの中に、黒いフードの影","k":"C10-X:10-X-5"},
+{"id":"10-X-5","t":"band","x":"板が、上から、そっと持ち上がった。小さな灯りの中に、黒いフードの影","hush":1,"k":"C10-X:10-X-5"},
 {"id":"10-X-6a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……うそだろ。……なんで……","f":"close","e":"surprise","k":"C10-X:10-X-6a"},
 {"id":"10-X-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……そんな。……あなた、だったんですか","e":"surprise","k":"C10-X:10-X-6s"},
-{"id":"10-X-7","t":"band","x":"影の手が、はしごをつかむ探偵の指を、一本ずつ、はがしていく","k":"C10-X:10-X-7"},
-{"id":"10-X-8","t":"band","x":"ガタン……ドサッ","fx":["se"],"se":"impact","k":"C10-X:10-X-8"},
+{"id":"10-X-P-1","t":"band","x":"フードの影は、何も言わなかった。灯りが、ふっと吹き消される","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"C10-X:10-X-P-1"},
+{"id":"10-X-7","t":"band","x":"真っ暗な中で、冷たい手が、はしごをつかむ探偵の指に触れた。……1本。はがされる","tx":"fear","ax":["hand","tunnel"],"k":"C10-X:10-X-7"},
+{"id":"10-X-P-2","t":"band","x":"……2本。3本。指をはがしていく手は、冷たいのに、小刻みに震えている","k":"C10-X:10-X-P-2"},
+{"id":"10-X-P-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……やめろ……！ 離せ、って……！","e":"crying","k":"C10-X:10-X-P-3a"},
+{"id":"10-X-P-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……待って、ください……！ 話を……！","e":"crying","k":"C10-X:10-X-P-3s"},
+{"id":"10-X-P-4","t":"band","x":"最後の1本が、はしごから離れた","k":"C10-X:10-X-P-4"},
+{"id":"10-X-8","t":"band","x":"ガタン……ドサッ","fx":["se"],"ax":["hit"],"se":"F.fall-heavy","k":"C10-X:10-X-8"},
+{"id":"10-X-P-5","t":"band","x":"背中から、冷たい板に落ちた。息が、吸えない。見上げた暗がりの、ずっと上で、板の隙間が細く光っている","ax":["fade"],"se":"Q.fadeAway","k":"C10-X:10-X-P-5"},
+{"id":"10-X-P-6","t":"band","x":"その隙間から、ぽつり、と、温かい物が1つ、頬に落ちてきた","k":"C10-X:10-X-P-6"},
+{"id":"10-X-P-7a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"……泣いて、る……？ ……なんで、おまえが、泣くんだよ……","tx":"mono","wait":1500,"ax":["last"],"k":"C10-X:10-X-P-7a"},
+{"id":"10-X-P-7s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"……泣いて、いるんですか……？ ……どうして、あなたが……","tx":"mono","wait":1500,"ax":["last"],"k":"C10-X:10-X-P-7s"},
+{"id":"10-X-P-8","t":"band","x":"板が、ぴたりと閉じた。通り道の外から、名前を呼ぶ声が近づいてくる","fx":["dark"],"k":"C10-X:10-X-P-8"},
 {"id":"10-X-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん！？ 今の音……あつくん！！","f":"close","e":"crying","k":"C10-X:10-X-9a"},
 {"id":"10-X-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん！？ 返事しろよ、ばこっちゃん！！","e":"crying","k":"C10-X:10-X-9s"},
 {"id":"10-X-10a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"はしごの下。あつが、仰向けに倒れていた。頭の下に、黒い血だまりが、ゆっくりと広がっていく","fx":["red"],"body":"atsu","death":{"w":"lead","p":"壁の中の通り道・はしごの下","h":"はしごの上の暗がりを見上げたまま、仰向けに倒れていた"},"k":"C10-X:10-X-10a"},
@@ -71478,30 +71769,47 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"10-X-11","t":"band","x":"見開いた目は、はしごの上の暗がりを、見上げたままだった。板は、もう、ぴたりと閉じている","body":"lead","k":"C10-X:10-X-11"},
 {"id":"10-X-12","t":"line","w":"momosuke","x":"……もものせいだ。ももが、声がしたなんて言ったから……","e":"crying","k":"C10-X:10-X-12"},
 {"id":"10-X-13","t":"line","w":"dra","x":"(はしごの上の暗がりを見上げて、唇をかむ)","e":"troubled","k":"C10-X:10-X-13"},
+{"id":"10-X-13b","t":"band","x":"閉じた板の上で、床板が1度だけきしんだ。それきり、通り道には、誰の息の音もしなかった","k":"C10-X:10-X-13b"},
 {"id":"10-X-14a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさん。あなたは、何を見たんですか……","e":"troubled","k":"C10-X:10-X-14a"},
-{"id":"10-X-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……ソラシドさんの、応答がありません。……記録を、続けられません","e":"alert","k":"C10-X:10-X-14s"}],"jumpOnly":true},
+{"id":"10-X-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……はしごの上の暗がり。……ソラシドさんが最後に見上げた所を、わたしは、写せませんでした","e":"alert","k":"C10-X:10-X-14s"}],"jumpOnly":true},
 {"id":"END-X5","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A10","rows":[{"id":"X5-1","t":"band","x":"十三番目の鐘 エンディング「はしごの上の灯り」","k":"END-X5:X5-1"},
 {"id":"X5-10","t":"band","x":"はしごの上の板は、いくら押しても、もう上がらなかった。上から、何か重い物で押さえつけられているように","k":"END-X5:X5-10"},
-{"id":"X5-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"「なんで」。あつが最後に言った言葉の続きを、聞いた者はいない。知っている誰かに出会ってしまったような、声だった","k":"END-X5:X5-11a"},
-{"id":"X5-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"「あなた、だったんですか」。ソラシドが最後に言った言葉の続きを、聞いた者はいない。知っている誰かに出会ってしまったような、声だった","k":"END-X5:X5-11s"},
+{"id":"X5-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"「なんで」。あつが最後に言った言葉の続きを、聞いた者はいない","k":"END-X5:X5-11a"},
+{"id":"X5-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"「あなた、だったんですか」。ソラシドが最後に言った言葉の続きを、聞いた者はいない","k":"END-X5:X5-11s"},
 {"id":"X5-12","t":"line","w":"dra","x":"……もも。おまえのせいじゃない。……おでが、もっと早く——","e":"troubled","note":"言いかけて、口をつぐむ","k":"END-X5:X5-12"},
-{"id":"X5-13","t":"line","w":"momosuke","x":"……屋根裏の声、ももにしか聞こえなかったんだよ。……言わなきゃ、よかった……","e":"crying","k":"END-X5:X5-13"},
+{"id":"X5-13","t":"line","w":"momosuke","x":"……もも、もう、屋根裏のほう、見ない。……見ないから……","e":"crying","k":"END-X5:X5-13"},
 {"id":"X5-14","t":"band","x":"暖炉脇の板は、もちまるの手で、釘を打って閉じられた。それでも夜になると、壁の中のどこかで、小さな足音が、行ったり来たりした","k":"END-X5:X5-14"},
 {"id":"X5-15","t":"band","x":"ももすけは、それから毎晩、ドラの袖をつかんだまま眠った。屋根裏から声が聞こえても、もう、誰にも言わなかった","k":"END-X5:X5-15"},
-{"id":"X5-2","t":"band","x":"——いなくなったはずの声に、名探偵は、1人で近づきすぎた","k":"END-X5:X5-2"},
-{"id":"X5-3","t":"band","x":"","k":"END-X5:X5-3"}],"ending":{"id":"END-X5","kind":"forced","label":"強制バッド","name":"はしごの上の灯り"}},
+{"id":"X5-2","t":"band","x":"——はしごの上の暗がりに、名探偵は、手を伸ばしてしまった","k":"END-X5:X5-2"},
+{"id":"X5-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X5:X5-1-98a"},
+{"id":"X5-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X5:X5-1-98s"},
+{"id":"X5-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X5:X5-99"}],"ending":{"id":"END-X5","kind":"forced","label":"強制バッド","name":"はしごの上の灯り"}},
 {"id":"C1-X","chapter":"END","title":"廊下の影","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"END-X6","rows":[{"id":"1-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、扉を開けて、暗い2階の廊下へ顔を出した","k":"C1-X:1-X-1a"},
 {"id":"1-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、ノートパソコンを閉じ、扉を開けて、暗い2階の廊下へ顔を出した","k":"C1-X:1-X-1s"},
 {"id":"1-X-2","t":"band","x":"廊下の奥を、黒い影が横切った。胸に、楽器のケースのような物を抱えている","k":"C1-X:1-X-2"},
 {"id":"1-X-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……誰？","e":"surprise","k":"C1-X:1-X-3a"},
 {"id":"1-X-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……どなたですか","e":"surprise","k":"C1-X:1-X-3s"},
 {"id":"1-X-4","t":"band","x":"影が、ぴたりと止まった。……こちらを向かないまま、音もなく階段を下りていく。思わず追って下りたホールは真っ暗で、柱時計の振り子の音だけが聞こえた","k":"C1-X:1-X-4"},
-{"id":"1-X-5","t":"band","x":"カチ……カチ……","fx":["se"],"se":"tick","seN":2,"k":"C1-X:1-X-5"},
-{"id":"1-X-6","t":"band","x":"ゴッ","fx":["dark","se"],"se":"tap","k":"C1-X:1-X-6"},
+{"id":"1-X-5","t":"band","x":"カチ……カチ……","fx":["se"],"hush":1,"se":"tick","seN":2,"k":"C1-X:1-X-5"},
+{"id":"1-X-P-1","t":"band","x":"暗いホールに、影の姿は無い。暖炉の熾火が、柱時計の文字盤を、赤く、ぼんやり照らしている。……針は、0時の少し前","k":"C1-X:1-X-P-1"},
+{"id":"1-X-P-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(心の中で)……どこ行った。階段を下りたのは、見えたのに","e":"troubled","k":"C1-X:1-X-P-2a"},
+{"id":"1-X-P-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(心の中で)……階段を下りる音は、しなかった。……なのに、どこにも、いない","e":"troubled","k":"C1-X:1-X-P-2s"},
+{"id":"1-X-P-3","t":"band","x":"柱時計の横の壁から、細い、冷たい風。……背中で、楽器のケースの留め金が、かちり、と鳴った","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"C1-X:1-X-P-3"},
+{"id":"1-X-6","t":"band","x":"ゴッ","fx":["se"],"ax":["hit"],"se":"Q.assault","k":"C1-X:1-X-6"},
+{"id":"1-X-P-4","t":"band","x":"音が、全部、遠くなった。振り子の音だけが、すぐ耳もとで、やけに大きい。手も、足も、遠くにあるみたいに動かない","tx":"fear","ax":["tunnel"],"k":"C1-X:1-X-P-4"},
+{"id":"1-X-P-5","t":"band","x":"カチ……カチ……(すぐ耳もとで、振り子の音)","se":"tick","seN":2,"k":"C1-X:1-X-P-5"},
+{"id":"1-X-P-7","t":"band","x":"倒れたまま、柱時計の横の壁を見る。板の継ぎ目から、まだ、細い風が吹いている。影は、階段を下りてなど、いなかった","k":"C1-X:1-X-P-7"},
+{"id":"1-X-P-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(心の中で)……あいつ、階段じゃない。……壁の、中に……","e":"troubled","k":"C1-X:1-X-P-8a"},
+{"id":"1-X-P-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(心の中で)……足音が、しなかったのは。……壁の、向こうに……","e":"troubled","k":"C1-X:1-X-P-8s"},
+{"id":"1-X-P-9","t":"band","x":"振り子の音を、数える。1つ。2つ。……数が、だんだん、遠くなる","ax":["fade"],"k":"C1-X:1-X-P-9"},
+{"id":"1-X-P-10a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"……みゅあに、言わなきゃ。……この宿の壁、中に、何か……","tx":"mono","wait":1500,"ax":["last"],"k":"C1-X:1-X-P-10a"},
+{"id":"1-X-P-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"……ワトソンくん。記録を。……この宿の壁の、中に……","tx":"mono","wait":1500,"ax":["last"],"k":"C1-X:1-X-P-10s"},
+{"id":"1-X-6b","t":"band","x":"カチ……カチ……(振り子の音は、朝まで、同じ速さで続いた)","fx":["dark"],"se":"tick","seN":2,"k":"C1-X:1-X-6b"},
+{"id":"1-X-6c","t":"band","x":"2階では、誰も目を覚まさなかった。1つだけ空いたベッドが、冷えていった","k":"C1-X:1-X-6c"},
 {"id":"1-X-7","t":"band","x":"朝。暖炉に火を入れに来たもちまるが、柱時計の前で、それを見つけた","k":"C1-X:1-X-7"},
 {"id":"1-X-8","t":"line","w":"mochimaru","x":"……っ！ みなさん！ みなさん、起きてほしいっちー！！","f":"close","k":"C1-X:1-X-8"},
-{"id":"1-X-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"柱時計の足もとに、あつが、横向きに倒れていた。……息を、していなかった","fx":["fallen"],"body":"atsu","death":{"w":"lead","p":"2階の廊下・柱時計の足もと","h":"柱時計の足もとで、横向きに倒れていた"},"k":"C1-X:1-X-9a"},
-{"id":"1-X-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"柱時計の足もとに、ソラシドが、横向きに倒れていた。……息を、していなかった","fx":["fallen"],"body":"sorashido","death":{"w":"lead","p":"2階の廊下・柱時計の足もと","h":"柱時計の足もとで、横向きに倒れていた"},"k":"C1-X:1-X-9s"},
+{"id":"1-X-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"柱時計の足もとに、あつが、横向きに倒れていた。……息を、していなかった","fx":["fallen"],"body":"atsu","death":{"w":"lead","p":"ホール・柱時計の足もと","h":"柱時計の足もとで、横向きに倒れていた"},"k":"C1-X:1-X-9a"},
+{"id":"1-X-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"柱時計の足もとに、ソラシドが、横向きに倒れていた。……息を、していなかった","fx":["fallen"],"body":"sorashido","death":{"w":"lead","p":"ホール・柱時計の足もと","h":"柱時計の足もとで、横向きに倒れていた"},"k":"C1-X:1-X-9s"},
 {"id":"1-X-10","t":"band","x":"こめかみの傷から流れた血が、床板の上に、細く黒い筋を作っている","fx":["red"],"body":"lead","k":"C1-X:1-X-10"},
 {"id":"1-X-11","t":"line","w":"kuroba","x":"……な、なんだ、これは。……わたしの楽譜は。楽譜のケースは、どこだ！","k":"C1-X:1-X-11"},
 {"id":"1-X-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……あつくん？ ……うそ。まだ、来たばっかりぢゃん……！","f":"close","e":"crying","k":"C1-X:1-X-12a"},
@@ -71513,17 +71821,27 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X6-13","t":"band","x":"窓の外では、ゆうべから降り続く雪が、山道を白く消していく。ふもとへ下りる道も、ふもとから上がってくる道も","k":"END-X6:X6-13"},
 {"id":"X6-14a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさんは、まだ、何の謎も解いていません。招待状の本当の意味さえ、聞かないまま……","e":"troubled","k":"END-X6:X6-14a"},
 {"id":"X6-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……クリスマス会、楽しみにしてたのにさ。……ばこっちゃん、着いたばっかりで、まだ何にも……","e":"troubled","k":"END-X6:X6-14s"},
-{"id":"X6-15","t":"band","x":"聖夜までは、まだ6日もあった","k":"END-X6:X6-15"},
+{"id":"X6-15","t":"band","x":"聖夜までは、まだ5日もあった","k":"END-X6:X6-15"},
 {"id":"X6-2","t":"band","x":"——事件が始まる前の夜。名探偵は、見てはいけない影を、追いかけてしまった","k":"END-X6:X6-2"},
-{"id":"X6-3","t":"band","x":"","k":"END-X6:X6-3"}],"ending":{"id":"END-X6","kind":"forced","label":"強制バッド","name":"最初の夜"}},
-{"id":"C3-X","chapter":"END","title":"切れた線","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の裏口(吹雪)","next":"END-X8","rows":[{"id":"3-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、もちまるの道具箱とランタンを持って、裏口から吹雪の中へ出ていった。「線さえつなげば、助けを呼べる！」","k":"C3-X:3-X-1a"},
+{"id":"X6-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X6:X6-1-98a"},
+{"id":"X6-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X6:X6-1-98s"},
+{"id":"X6-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X6:X6-99"}],"ending":{"id":"END-X6","kind":"forced","label":"強制バッド","name":"最初の夜"}},
+{"id":"C3-X","chapter":"END","title":"切れた線","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"裏口","next":"END-X8","rows":[{"id":"3-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、もちまるの道具箱とランタンを持って、裏口から吹雪の中へ出ていった。「線さえつなげば、助けを呼べる！」","k":"C3-X:3-X-1a"},
 {"id":"3-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、ノートパソコンを胸に抱え、もちまるの道具箱とランタンを持って、裏口から吹雪の中へ出ていった。「つなぎ直せば、ふもとに届きます」","k":"C3-X:3-X-1s"},
 {"id":"3-X-2","t":"band","x":"電話の線は、軒下から、山道に沿った電柱へ続いている。ランタンの灯りの輪の外は、白い闇だった","k":"C3-X:3-X-2"},
 {"id":"3-X-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん、すぐ戻ってきてね……！ ほんとに、すぐだよ……！","e":"troubled","k":"C3-X:3-X-3a"},
 {"id":"3-X-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"ソラシドさん。外の気温が下がっています。15分で戻ってください","e":"alert","k":"C3-X:3-X-3s"},
 {"id":"3-X-4","t":"band","x":"15分たっても、30分たっても、裏口の扉は開かなかった。吹雪が、窓を叩き続けている","k":"C3-X:3-X-4"},
+{"id":"3-X-4a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……あつくん、灯り、ここだよ。……ここだよ……","e":"troubled","k":"C3-X:3-X-4a"},
+{"id":"3-X-4s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……45分を、過ぎました。……1時間を、過ぎました","e":"recording","k":"C3-X:3-X-4s"},
+{"id":"3-X-4b","t":"band","x":"窓に押しあてたランタンの灯りに、雪だけが、ぶつかっては消えた","k":"C3-X:3-X-4b"},
+{"id":"3-X-S-1","t":"band","x":"柱時計が、1度、鐘を打った。それが何時の鐘なのか、誰も数えなかった","se":"bell","k":"C3-X:3-X-S-1"},
+{"id":"3-X-S-2","t":"band","x":"吹雪の音に、1度だけ、人の声のような音がまじった。みんなが、いっせいに窓へ顔を向ける","se":"F.scream-distant","k":"C3-X:3-X-S-2"},
+{"id":"3-X-S-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……今の、あつくんだよ。あつくん、呼んでるんだよ……！ 灯り、もっと高く……！","e":"crying","k":"C3-X:3-X-S-3a"},
+{"id":"3-X-S-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……今の音を、記録しました。……ソラシドさんの声と同じかどうか、判定できません。……判定、できません","e":"recording","k":"C3-X:3-X-S-3s"},
+{"id":"3-X-S-4","t":"band","x":"窓に押しあてたランタンのガラスが、息で白く曇る。拭いても、拭いても、外には雪しか見えなかった","k":"C3-X:3-X-S-4"},
 {"id":"3-X-5","t":"line","w":"mochimaru","x":"……裏口、開けておくっちー。灯りも、ここに置いておくっちー","k":"C3-X:3-X-5"},
-{"id":"3-X-6","t":"band","x":"明け方。吹雪のやんだ雪原を、みんなで探した","k":"C3-X:3-X-6"},
+{"id":"3-X-6","t":"band","x":"夕方。吹雪がやんでから、雪原をみんなで探した","k":"C3-X:3-X-6"},
 {"id":"3-X-7a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"山道の曲がり角。崖の手前の吹きだまりから、探偵の帽子の先がのぞいていた。……あつだった","fx":["fallen"],"body":"atsu","death":{"w":"lead","p":"山道の曲がり角・崖の手前","h":"吹きだまりの中で、ランタンを握ったまま凍えていた"},"k":"C3-X:3-X-7a"},
 {"id":"3-X-7s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"山道の曲がり角。崖の手前の吹きだまりから、ノートパソコンの角がのぞいていた。……ソラシドだった","fx":["fallen"],"body":"sorashido","death":{"w":"lead","p":"山道の曲がり角・崖の手前","h":"吹きだまりの中で、ランタンを握ったまま凍えていた"},"k":"C3-X:3-X-7s"},
 {"id":"3-X-8","t":"band","x":"掘り出したからだは、氷のように冷たかった。まつげにも、唇にも、白い霜がついている。片手は、ランタンの取っ手を握ったまま、凍りついていた","body":"lead","k":"C3-X:3-X-8"},
@@ -71540,7 +71858,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X8-14","t":"band","x":"その日から、ももすけは窓の外を見なくなった。吹雪の夜には、毛布を頭までかぶって、耳をふさいでいた","k":"END-X8:X8-14"},
 {"id":"X8-15","t":"band","x":"ふもとへの道は、まだ白く閉ざされている。助けを呼びに行こうと言う者は、もう、誰もいなかった","k":"END-X8:X8-15"},
 {"id":"X8-2","t":"band","x":"——誰の手でもなかった。吹雪の夜、白い山道が、名探偵を連れていった","k":"END-X8:X8-2"},
-{"id":"X8-3","t":"band","x":"","k":"END-X8:X8-3"}],"ending":{"id":"END-X8","kind":"forced","label":"強制バッド","name":"白い山道"}},
+{"id":"X8-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X8:X8-1-98a"},
+{"id":"X8-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X8:X8-1-98s"},
+{"id":"X8-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X8:X8-99"}],"ending":{"id":"END-X8","kind":"forced","label":"強制バッド","name":"白い山道"}},
 {"id":"C3-D","chapter":"END","title":"鍵のかかった部屋","cond":null,"bgm":"melo_sad_song_short","bg":"ドラの部屋","next":"END-A2","rows":[{"id":"3-D-1","t":"band","x":"ドラの部屋の扉に、外から鍵がかけられた","k":"C3-D:3-D-1"},
 {"id":"3-D-2","t":"line","w":"momosuke","x":"ひどいよ！ ドラちゃん、なんにもしてないのに！","f":"close","e":"angry","k":"C3-D:3-D-2"},
 {"id":"3-D-3","t":"line","w":"dra","x":"いいんだ、もも。……おでがここにいれば、みんな、眠れるんだろ","e":"troubled","note":"扉の向こうから","k":"C3-D:3-D-3"},
@@ -71548,32 +71868,59 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"3-D-5","t":"line","w":"dra","x":"……おでが、やった。黒羽さんを、閉め出したのは、おでだ","f":"close","e":"normal","k":"C3-D:3-D-5"},
 {"id":"3-D-6","t":"line","w":"myua","x":"ドラケン……うそでしょ……？","e":"crying","k":"C3-D:3-D-6"},
 {"id":"3-D-7","t":"band","x":"「事件は終わった」。その日から、見張りはなくなった。誰もが、久しぶりに、ぐっすりと眠った","k":"C3-D:3-D-7"},
-{"id":"3-D-8","t":"band","x":"二晩あと。鏡の廊下の奥で、かすかな悲鳴が聞こえた気がした。誰も、起きなかった","k":"C3-D:3-D-8"}],"jumpOnly":true},
+{"id":"3-D-8","t":"band","x":"その夜。鏡の廊下の奥で、かすかな悲鳴が聞こえた気がした。誰も、起きなかった","k":"C3-D:3-D-8"}],"jumpOnly":true},
 {"id":"END-A2","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"朝の鏡の廊下","next":"A3b","rows":[{"id":"A2-1","t":"band","x":"十三番目の鐘 エンディング「早すぎた解決」","k":"END-A2:A2-1"},
 {"id":"A2-2","t":"band","x":"朝。白瀬の部屋は、空っぽだった。鏡の廊下の床に、赤い毛糸の手袋が、片方だけ落ちていた","k":"END-A2:A2-2"},
 {"id":"A2-3","t":"line","w":"ichika","x":"白瀬さま……？ 白瀬さま、どちらにいらっしゃるのですか……？","k":"END-A2:A2-3"},
 {"id":"A2-4","t":"band","x":"ドラの部屋の扉の鍵は、外から、かかったままだった","k":"END-A2:A2-4"},
 {"id":"A2-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……ドラちゃんは、ずっとここにいた。じゃあ、白瀬さんを連れていったのは……","e":"troubled","k":"END-A2:A2-5a"},
-{"id":"A2-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……ドラさんは、一晩じゅう、ここにいました。では、白瀬さんを連れていったのは……","e":"troubled","k":"END-A2:A2-5s"},
+{"id":"A2-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……ドラさんは、ずっと、ここにいました。では、白瀬さんを連れていったのは……","e":"troubled","k":"END-A2:A2-5s"},
 {"id":"A2-6","t":"line","w":"dra","x":"(扉の向こうで、声を殺して泣いている)","f":"far","e":"crying","k":"END-A2:A2-6"},
+{"id":"A2-10","t":"band","x":"白瀬の部屋のベッドは、冷たかった。机の上に、書きかけの手紙が1枚。宛名の欄だけが、空いていた","k":"END-A2:A2-10"},
+{"id":"A2-11","t":"line","w":"ichika","x":"……白瀬さま、ゆうべ、みなさんにお話しになりたいことがあると……。わたし、明日でいいと、申し上げてしまいました","k":"END-A2:A2-11"},
+{"id":"A2-12","t":"band","x":"「事件は終わった」と言ってから、まだ一晩しかたっていなかった。見張りをやめた夜に、宿の中で何が起きたのか。ぐっすり眠った誰も、何も見ていなかった","k":"END-A2:A2-12"},
+{"id":"A2-13","t":"line","w":"momosuke","x":"だから言ったのに！ ドラちゃんじゃないって、もも、言ったのに……！","e":"troubled","k":"END-A2:A2-13"},
+{"id":"A2-14a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……ドラさんを閉じこめて、安心したのは、自分たちです。……安心したかっただけなんです","e":"troubled","k":"END-A2:A2-14a"},
+{"id":"A2-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ドラちゃんを閉じこめて、安心したかったんだ、俺たち。……それだけだった","e":"troubled","k":"END-A2:A2-14s"},
 {"id":"A2-7","t":"panel","x":"","ops":[{"id":"shirase","st":"missing"}],"k":"END-A2:A2-7"},
+{"id":"A2-15","t":"band","x":"鍵を開けると、ドラは、扉のすぐ内側に座っていた。目が真っ赤だった。「白瀬さんは」と聞かれても、首を横に振るだけだった","k":"END-A2:A2-15"},
+{"id":"A2-16","t":"band","x":"鏡の廊下の手袋は、もちまるが拾い上げた。片方だけの赤い手袋。もう片方は、どこを探しても見つからなかった","k":"END-A2:A2-16"},
+{"id":"A2-17","t":"band","x":"その夜から、見張りはまた始まった。疑いを1人に預けて眠った夜のぶんだけ、宿は、静かに暗くなっていった","k":"END-A2:A2-17"},
+{"id":"A2-18","t":"line","w":"dra","x":"……おでが『おでがやった』って言ったから。……みんな、ぐっすり寝ちゃったんだ","e":"crying","k":"END-A2:A2-18"},
+{"id":"A2-19","t":"band","x":"ドラは、それきり、自分のことを黒いサンタだとは言わなかった。言わない代わりに、毎晩、白瀬の部屋の前の廊下に座りこんで、朝まで動かなかった","k":"END-A2:A2-19"},
+{"id":"A2-20","t":"band","x":"片方だけの手袋は、白瀬の部屋の机の上、書きかけの手紙の隣に置かれた。持ち主が、いつでも続きを書けるように","k":"END-A2:A2-20"},
+{"id":"A2-21","t":"band","x":"早すぎた「解決」のあとに残ったのは、鍵のかかった扉が1つと、空っぽの部屋が1つ。どちらも、黒いサンタを閉じこめてはいなかった","k":"END-A2:A2-21"},
 {"id":"A2-8","t":"band","x":"——黒いサンタは、まだ、この宿のどこかにいる","k":"END-A2:A2-8"},
-{"id":"A2-9","t":"band","x":"","k":"END-A2:A2-9"}],"ending":{"id":"END-A2","kind":"another","label":"偽りエンド","name":"早すぎた解決"}},
+{"id":"A2-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-A2:A2-99"}],"ending":{"id":"END-A2","kind":"another","label":"偽りエンド","name":"早すぎた解決"}},
 {"id":"C4-X","chapter":"END","title":"子守歌","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"END-X7","rows":[{"id":"4-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、見回りのもちまるに追いつこうと、2階の廊下を、開かずの部屋のほうへ歩いていった","k":"C4-X:4-X-1a"},
 {"id":"4-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、ノートパソコンの画面を暗くして、見回りのもちまるに追いつこうと、2階の廊下を、開かずの部屋のほうへ歩いていった","k":"C4-X:4-X-1s"},
 {"id":"4-X-1b","t":"band","x":"廊下に、もちまるのランタンの灯りは無い。……あの柱時計が、いつも早く鳴ることを、このとき、忘れていた","k":"C4-X:4-X-1b"},
-{"id":"4-X-2","t":"band","x":"……♪(扉の向こうから、オルゴールの子守歌)","fx":["se"],"se":"music","k":"C4-X:4-X-2"},
-{"id":"4-X-3","t":"band","x":"扉が、細く開いていた。すき間の向こうに、ろうそくの灯りが1つ。オルゴールの前に、黒いサンタのシルエットがうずくまっている。肩が、小さく震えていた","k":"C4-X:4-X-3"},
-{"id":"4-X-4","t":"band","x":"足もとで、床板が、きしんだ","k":"C4-X:4-X-4"},
-{"id":"4-X-5","t":"band","x":"ゴッ","fx":["dark","se"],"se":"tap","k":"C4-X:4-X-5"},
+{"id":"4-X-2","t":"band","x":"……♪(扉の向こうから、オルゴールの子守歌)","fx":["se"],"hush":1,"se":"music","k":"C4-X:4-X-2"},
+{"id":"4-X-3","t":"band","x":"扉が、細く開いていた。すき間の向こうに、ろうそくの灯りが1つ。オルゴールの前に、黒いサンタのシルエットが立っている。ねじを巻く手だけが、ゆっくりと動いていた","k":"C4-X:4-X-3"},
+{"id":"4-X-P-1","t":"band","x":"息を止めて、すき間に目を寄せる。ゆっくりした子守歌に、細い声が、重なっていた。……誰かが、オルゴールに合わせて、鼻歌を歌っている","tx":"whisper","k":"C4-X:4-X-P-1"},
+{"id":"4-X-P-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"(心の中で)……この歌。……どこかで、聞いた。誰かが、歌ってた","e":"troubled","k":"C4-X:4-X-P-2a"},
+{"id":"4-X-P-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(心の中で)……この旋律。……記録の中に、ある。……どこで、録った","e":"troubled","k":"C4-X:4-X-P-2s"},
+{"id":"4-X-4","t":"band","x":"足もとで、床板が、きしんだ。鼻歌が、ぴたりと止まる","wait":1000,"ax":["pulse"],"se":"L.doorCreak","k":"C4-X:4-X-4"},
+{"id":"4-X-P-3","t":"band","x":"黒い背中は、振り向かなかった。ろうそくの灯りが、その背中に、すっと隠れる","k":"C4-X:4-X-P-3"},
+{"id":"4-X-5","t":"band","x":"ゴッ","fx":["se"],"ax":["hit"],"se":"Q.assault","k":"C4-X:4-X-5"},
+{"id":"4-X-P-4","t":"band","x":"目の前が、白く飛んだ。気がつくと、床の木目が、すぐ目の前にあった。暗がりのどこかで、オルゴールが、まだ鳴っている","tx":"fear","ax":["tunnel"],"k":"C4-X:4-X-P-4"},
+{"id":"4-X-P-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"床を這って、扉のほうへ。手のひらに、転がった探偵の帽子のつばが触れた","k":"C4-X:4-X-P-5a"},
+{"id":"4-X-P-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"床を這って、扉のほうへ。指先に、落ちたノートパソコンの、割れた画面が触れた","k":"C4-X:4-X-P-5s"},
+{"id":"4-X-P-6","t":"band","x":"ジリ……ジリ……(すぐ近くで、また、ねじを巻く音)。止まりかけた子守歌が、はじめから、ゆっくり鳴りだす","ax":["fade"],"se":"S.winding","k":"C4-X:4-X-P-6"},
+{"id":"4-X-P-7a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"……この歌。……どこで、聞いたんだっけ……","tx":"mono","wait":1500,"ax":["last"],"k":"C4-X:4-X-P-7a"},
+{"id":"4-X-P-7s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"……ワトソンくん。……この旋律を、記録の中から——","tx":"mono","wait":1500,"ax":["last"],"k":"C4-X:4-X-P-7s"},
+{"id":"4-X-P-8","t":"band","x":"子守歌は、ゆっくりと、最後まで鳴った","fx":["dark"],"k":"C4-X:4-X-P-8"},
 {"id":"4-X-6a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"朝。開かずの部屋の床に、あつが、うつ伏せに倒れていた。探偵の帽子が、オルゴールの台の下に転がっている","fx":["fallen"],"body":"atsu","death":{"w":"lead","p":"開かずの部屋の床","h":"オルゴールの台のそばで、うつ伏せに倒れていた"},"k":"C4-X:4-X-6a"},
 {"id":"4-X-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"朝。開かずの部屋の床に、ソラシドが、うつ伏せに倒れていた。ひびの入ったノートパソコンが、オルゴールの台の下に転がっている","fx":["fallen"],"body":"sorashido","death":{"w":"lead","p":"開かずの部屋の床","h":"オルゴールの台のそばで、うつ伏せに倒れていた"},"k":"C4-X:4-X-6s"},
-{"id":"4-X-7","t":"band","x":"後ろ頭の髪が、血で固まっている。床に広がった血は、もう黒く乾きかけていた","fx":["red"],"body":"lead","k":"C4-X:4-X-7"},
+{"id":"4-X-7","t":"band","x":"後ろ頭の髪が、血で固まっている。床に広がった血は、もう黒く乾きかけていた。……もう、息をしていなかった","fx":["red"],"body":"lead","k":"C4-X:4-X-7"},
 {"id":"4-X-8","t":"band","x":"オルゴールは、ねじを最後まで巻かれたまま、止まっていた","k":"C4-X:4-X-8"},
 {"id":"4-X-9","t":"line","w":"ichika","x":"この部屋の鍵は、わたしが持っていたのに……。どうして、扉が……","k":"C4-X:4-X-9"},
-{"id":"4-X-9b","t":"line","w":"mochimaru","x":"(ランタンを持ったまま、立ちつくして)……ゆうべ、わたしが見回りに起きた時、まだ、本当の0時になってなかったっちー……","k":"C4-X:4-X-9b"},
+{"id":"4-X-9b","t":"line","w":"mochimaru","x":"(ランタンを持ったまま、立ちつくして)……ゆうべ、ぼくが見回りに起きた時、まだ、本当の0時になってなかったっちー……","k":"C4-X:4-X-9b"},
 {"id":"4-X-10a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん……。あの時計、早く鳴るって……知ってたのに……！","f":"close","e":"crying","k":"C4-X:4-X-10a"},
-{"id":"4-X-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……。あの時計が早いって、いちばん知ってたの、ばこっちゃんじゃんか……！","e":"crying","k":"C4-X:4-X-10s"}],"jumpOnly":true},
+{"id":"4-X-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……。あの時計が早いって、いちばん知ってたの、ばこっちゃんじゃんか……！","e":"crying","k":"C4-X:4-X-10s"},
+{"id":"4-X-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……ゆうべ、子守歌が聞こえていたんです。……空耳だと、思いました","e":"troubled","k":"C4-X:4-X-11a"},
+{"id":"4-X-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"myua","x":"……あたし、夜、鳴ってるの聞いたの。こわくて、布団かぶってた……","e":"crying","k":"C4-X:4-X-11s"},
+{"id":"4-X-12","t":"band","x":"誰も、オルゴールのねじに、触れようとしなかった","k":"C4-X:4-X-12"}],"jumpOnly":true},
 {"id":"END-X7","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A4","rows":[{"id":"X7-1","t":"band","x":"十三番目の鐘 エンディング「子守歌の部屋」","k":"END-X7:X7-1"},
 {"id":"X7-10","t":"band","x":"オルゴールの台の上に、ろうそくの燃えさしが1本、立っていた。誰が灯して、誰が消したのか。部屋の鍵を預かるイチーカにも、分からなかった","k":"END-X7:X7-10"},
 {"id":"X7-11","t":"line","w":"ichika","x":"……この部屋だけは、何があっても守ると、決めておりましたのに。……わたしは、何を守っていたのでしょう","k":"END-X7:X7-11"},
@@ -71581,23 +71928,46 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X7-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……もちまるさんの灯りを、追いかけたんです。1人で見回りをさせないように。……それが、あつさんでした","e":"troubled","k":"END-X7:X7-13a"},
 {"id":"X7-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃんは、もちまるに追いつこうとしただけだろ。1人で見回りさせないようにって。……それだけなのに","e":"troubled","k":"END-X7:X7-13s"},
 {"id":"X7-14","t":"band","x":"柱時計は、その朝も、少し早く鳴った。直そうと言いだす者は、もう、いなかった","k":"END-X7:X7-14"},
-{"id":"X7-2","t":"band","x":"——名探偵は、聞いてはいけない子守歌に、近づきすぎた","k":"END-X7:X7-2"},
-{"id":"X7-3","t":"band","x":"","k":"END-X7:X7-3"}],"ending":{"id":"END-X7","kind":"forced","label":"強制バッド","name":"子守歌の部屋"}},
+{"id":"X7-2","t":"band","x":"——子守歌は、聞いた者を、扉の内側へ招き入れた","k":"END-X7:X7-2"},
+{"id":"X7-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X7:X7-1-98a"},
+{"id":"X7-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X7:X7-1-98s"},
+{"id":"X7-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X7:X7-99"}],"ending":{"id":"END-X7","kind":"forced","label":"強制バッド","name":"子守歌の部屋"}},
 {"id":"END-M1","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"朝の雪原","next":null,"rows":[{"id":"M1-1","t":"band","x":"十三番目の鐘 エンディング「吹雪の向こうへ」","k":"END-M1:M1-1"},
 {"id":"M1-2","t":"band","x":"朝。吹雪のやんだ雪原に、小さな足跡が一筋、ふもとへの山道のほうへ続いていた","k":"END-M1:M1-2"},
 {"id":"M1-3","t":"band","x":"足跡は、山道の手前で、吹きだまりに埋もれて見えなくなっていた。その先に、ももすけのお気に入りの髪飾りが1つ、雪の上で、赤く光っていた","k":"END-M1:M1-3"},
 {"id":"M1-4","t":"line","w":"mochimaru","x":"……もみの木の下の、ももすけさんの箱が……なくなってるっちー……","k":"END-M1:M1-4"},
 {"id":"M1-5","t":"line","w":"dra","x":"……もも……。おでが、腕をつかんでれば……","f":"close","e":"crying","k":"END-M1:M1-5"},
 {"id":"M1-6","t":"panel","x":"","ops":[{"id":"momosuke","st":"missing"}],"k":"END-M1:M1-6"},
-{"id":"M1-7","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M1:M1-7"}],"ending":{"id":"END-M1","kind":"accuse","label":"名指しエンド","name":"吹雪の向こうへ"}},
-{"id":"END-M2","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"朝の雪原","next":null,"rows":[{"id":"M2-1","t":"band","x":"十三番目の鐘 エンディング「火の消えた夜」","k":"END-M2:M2-1"},
+{"id":"M1-10","t":"band","x":"名指しされたももすけは、「ももじゃない」と、一度だけ叫んだ。誰も、その手を取らなかった。夜のうちに、玄関の扉が、そっと開いて閉じる音がした","k":"END-M1:M1-10"},
+{"id":"M1-11","t":"band","x":"髪飾りは、ドラが拾った。雪を払っても払っても、指の熱で溶けた雪が、また冷たく固まった","k":"END-M1:M1-11"},
+{"id":"M1-12","t":"line","w":"dra","x":"……もも、怖がりなのに。……夜の雪、いちばん嫌いだったのに","e":"troubled","k":"END-M1:M1-12"},
+{"id":"M1-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさんの推理は、筋が通っていました。……だから、誰も、止めなかったんです","e":"troubled","k":"END-M1:M1-13a"},
+{"id":"M1-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃんの推理、俺も、そうかもって思った。……だから、止めなかった","e":"troubled","k":"END-M1:M1-13s"},
+{"id":"M1-14","t":"band","x":"その夜も、柱時計は鐘を打った。ももすけがいなくなっても、夜は少しも静かにならなかった","k":"END-M1:M1-14"},
+{"id":"M1-15","t":"band","x":"山道があいたのは、3日後だった。ふもとの人たちが、雪の下を何日も探した。……ももすけは、見つからなかった","k":"END-M1:M1-15"},
+{"id":"M1-16","t":"band","x":"もみの木の下の、ももすけの箱のあった所には、小さな四角い跡だけが残った。誰も、そこに別の物を置こうとはしなかった","k":"END-M1:M1-16"},
+{"id":"M1-17","t":"line","w":"myua","x":"……もも、あたしのマフラー、楽しみにしてくれてたのに。……巻いてあげられなかった","e":"crying","k":"END-M1:M1-17"},
+{"id":"M1-18","t":"band","x":"指さした名前は、吹雪の向こうへ消えた。指さした手のほうは、いつまでも、ここに残った","k":"END-M1:M1-18"},
+{"id":"M1-7","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M1:M1-7"},
+{"id":"M1-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-M1:M1-99"}],"ending":{"id":"END-M1","kind":"accuse","label":"名指しエンド","name":"吹雪の向こうへ"}},
+{"id":"END-M2","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(朝)","next":null,"rows":[{"id":"M2-1","t":"band","x":"十三番目の鐘 エンディング「火の消えた夜」","k":"END-M2:M2-1"},
 {"id":"M2-2","t":"band","x":"朝。凍えて目を覚ますと、冷えた暖炉の前に、薪が山のように積まれていた","k":"END-M2:M2-2"},
 {"id":"M2-3","t":"band","x":"裏口から薪小屋まで、雪の上に、薪を運んで往復した足跡が、何本も重なっていた","k":"END-M2:M2-3"},
 {"id":"M2-4","t":"band","x":"薪小屋の中。もちまるが、最後の一抱えの薪を抱いたまま、うつ伏せに倒れていた。桃色の後ろ頭が、赤黒く汚れている","fx":["fallen"],"body":"mochimaru","death":{"w":"mochimaru","p":"薪小屋の中","h":"最後の一抱えの薪を抱いたまま、うつ伏せに倒れていた"},"k":"END-M2:M2-4"},
 {"id":"M2-5","t":"band","x":"薪小屋の床板が、1枚だけ、ずれていた","k":"END-M2:M2-5"},
 {"id":"M2-6","t":"line","w":"ichika","x":"……もちまる。……疑われた夜でさえ、あなたは、みんなの火の番を……","f":"close","k":"END-M2:M2-6"},
 {"id":"M2-7","t":"panel","x":"","ops":[{"id":"mochimaru","st":"dead"}],"k":"END-M2:M2-7"},
-{"id":"M2-8","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M2:M2-8"}],"ending":{"id":"END-M2","kind":"accuse","label":"名指しエンド","name":"火の消えた夜"}},
+{"id":"M2-10","t":"band","x":"名指しされた夜、もちまるは「火の番だけは、やめないっちー」と言った。誰も、その言葉を信じなかった。それでも、もちまるは、夜通し薪を運び続けた","k":"END-M2:M2-10"},
+{"id":"M2-11","t":"band","x":"暖炉の火が消えたのは、明け方の少し前だった。最後の一抱えの薪は、暖炉までたどり着かなかった","k":"END-M2:M2-11"},
+{"id":"M2-12","t":"line","w":"momosuke","x":"もちちゃん……。疑ったのに……。ももたちが寒くないように、ずっと……","e":"crying","k":"END-M2:M2-12"},
+{"id":"M2-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……もちまるさんは、最後まで、自分の仕事をしていました。疑われていても","e":"troubled","k":"END-M2:M2-13a"},
+{"id":"M2-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……もちまる、疑われてるのに、火の番やめなかったんだ。……俺たち、何してたんだよ","e":"troubled","k":"END-M2:M2-13s"},
+{"id":"M2-14","t":"band","x":"その日から、火の番は、みんなで交代することになった。けれど、薪のくべ方を、もちまるのように知っている者はいなかった。火は、何度も消えかけた","k":"END-M2:M2-14"},
+{"id":"M2-15","t":"band","x":"薪小屋のずれた床板の下を、確かめようと言う者はいなかった。そこから吹いてくる冷たい風から、みんな、目をそらした","k":"END-M2:M2-15"},
+{"id":"M2-16","t":"band","x":"もちまるの丸い字の帳面だけが、棚の上で、続きを待っていた","k":"END-M2:M2-16"},
+{"id":"M2-17","t":"band","x":"朝ごはんは、交代で作った。誰の手でも、もちまるの味にならなかった","k":"END-M2:M2-17"},
+{"id":"M2-8","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M2:M2-8"},
+{"id":"M2-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-M2:M2-99"}],"ending":{"id":"END-M2","kind":"accuse","label":"名指しエンド","name":"火の消えた夜"}},
 {"id":"END-M3","chapter":"END","title":"","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"えるびんの部屋(朝)","next":null,"rows":[{"id":"M3-1","t":"band","x":"十三番目の鐘 エンディング「死者の名前」","k":"END-M3:M3-1"},
 {"id":"M3-2","t":"band","x":"朝。足を怪我して休んでいた、えるびんの部屋の窓が、開いていた","k":"END-M3:M3-2"},
 {"id":"M3-3","t":"band","x":"吹きこんだ雪の積もったベッドに、えるびんの姿はなかった。白いシーツの上の赤い跡が、窓のほうへ、引きずられたように続いている","fx":["bleed"],"k":"END-M3:M3-3"},
@@ -71606,70 +71976,135 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"M3-6","t":"band","x":"箱のあった所に、赤い字の紙が1枚","k":"END-M3:M3-6"},
 {"id":"M3-7","t":"band","x":"おばけの　せいに　したね／つぎの　かねで／また　ひとり／——黒いサンタ","fx":["letter","bleed"],"se":"letter","k":"END-M3:M3-7"},
 {"id":"M3-8","t":"panel","x":"","ops":[{"id":"erubin","st":"missing"}],"k":"END-M3:M3-8"},
-{"id":"M3-9","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M3:M3-9"}],"ending":{"id":"END-M3","kind":"accuse","label":"名指しエンド","name":"死者の名前"}},
+{"id":"M3-10","t":"band","x":"亡くなった人の名前を挙げた夜。「犯人は、もういない」と、誰かが言った。その言葉に、みんなが少しだけ、ほっとしてしまった。見張りは、その夜から、なくなった","k":"END-M3:M3-10"},
+{"id":"M3-11","t":"line","w":"dra","x":"……おばけじゃ、ない。……おでは、ずっと、そう言いたかった","e":"troubled","k":"END-M3:M3-11"},
+{"id":"M3-12","t":"line","w":"momosuke","x":"るびちん、足、けがしてたのに……。逃げられなかったんだよ……","e":"crying","k":"END-M3:M3-12"},
+{"id":"M3-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……亡くなった人を名指しすれば、誰も責めずにすむ。……あつさんは、それを選んでしまった。自分も、止めませんでした","e":"troubled","k":"END-M3:M3-13a"},
+{"id":"M3-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……死んだ人のせいにすれば、誰も疑わなくていい。……そんなの、推理じゃなかった","e":"troubled","k":"END-M3:M3-13s"},
+{"id":"M3-14","t":"band","x":"赤い字の紙は、もちまるが暖炉に入れた。燃えていく紙の上で、『また　ひとり』の字だけが、最後まで黒く残った","k":"END-M3:M3-14"},
+{"id":"M3-15","t":"band","x":"次の鐘が鳴るまで、あと何時間あるのか。柱時計を見上げる者は、もう、誰もいなかった","k":"END-M3:M3-15"},
+{"id":"M3-16","t":"band","x":"えるびんのカメラは、ベッドの下で見つかった。最後の1枚は、ピントの合わないまま、窓の外の白を写していた","k":"END-M3:M3-16"},
+{"id":"M3-17","t":"line","w":"myua","x":"……るびちん、いつも、いちばん後ろで、みんなを撮ってくれてたのに。……るびちんの写真、1枚も無いんだよ","e":"crying","k":"END-M3:M3-17"},
+{"id":"M3-9","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M3:M3-9"},
+{"id":"M3-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-M3:M3-99"}],"ending":{"id":"END-M3","kind":"accuse","label":"名指しエンド","name":"死者の名前"}},
 {"id":"END-M4","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"客室(夜)","next":null,"rows":[{"id":"M4-1","t":"band","x":"十三番目の鐘 エンディング「閉じこめられた名探偵」","k":"END-M4:M4-1"},
 {"id":"M4-2","t":"band","x":"鍵のかかった部屋で、名探偵は、扉に背中を預けて、鐘の数を数えた","k":"END-M4:M4-2"},
 {"id":"M4-3","t":"band","x":"一晩目。廊下の奥で、窓の開く音","k":"END-M4:M4-3"},
 {"id":"M4-4","t":"band","x":"二晩目。はしごのほうで、何かが落ちる音","k":"END-M4:M4-4"},
-{"id":"M4-5","t":"band","x":"三晩目。裏口のほうで、ランタンの割れる音","k":"END-M4:M4-5"},
+{"id":"M4-5","t":"band","x":"三晩目。ホールの柱時計のほうで、振り子の音が、ふっと止まった","k":"END-M4:M4-5"},
 {"id":"M4-6","t":"band","x":"扉の向こうから聞こえる声は、晩ごとに、少なくなっていった","k":"END-M4:M4-6"},
 {"id":"M4-7","t":"band","x":"12月27日の朝。山道があいて、ふもとの人たちが上がってきた。扉の鍵を開けたのは、知らない人の手だった","k":"END-M4:M4-7"},
+{"id":"M4-20","t":"band","x":"扉の前で待っていた顔を、名探偵は、1人ずつ数えた。一晩目に窓の開いた部屋の、えるびん。二晩目に、はしごの下で見つかった、ももすけ。三晩目に、柱時計の前で倒れていた、もちまる。3人の顔は、どこにも無かった","k":"END-M4:M4-20"},
 {"id":"M4-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん……。ここにいるの、もう、半分だけだよ……","f":"close","e":"crying","k":"END-M4:M4-8a"},
-{"id":"M4-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……。ばこっちゃんの分まで、守れなかった……","e":"crying","k":"END-M4:M4-8s"},
+{"id":"M4-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……。ばこっちゃんがいない間に、俺、誰も守れなかった……","e":"crying","k":"END-M4:M4-8s"},
 {"id":"M4-9","t":"panel","x":"","ops":[{"id":"erubin","st":"dead"},
 {"id":"momosuke","st":"dead"},
 {"id":"mochimaru","st":"dead"}],"k":"END-M4:M4-9"},
-{"id":"M4-10","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M4:M4-10"}],"ending":{"id":"END-M4","kind":"accuse","label":"名指しエンド","name":"閉じこめられた名探偵"}},
-{"id":"END-M5","chapter":"END","title":"","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"壁の中の通り道","next":null,"rows":[{"id":"M5-1","t":"band","x":"十三番目の鐘 エンディング「1人きりの名探偵」","k":"END-M5:M5-1"},
+{"id":"M4-21a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさんは、自分を閉じこめれば、誰も疑わずにすむと思ったんです。……その間に、扉の外で、3人が","e":"troubled","k":"END-M4:M4-21a"},
+{"id":"M4-21s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃん、自分で鍵かけたんだ。誰も疑わなくていいように、って。……その間に、外で、3人も","e":"troubled","k":"END-M4:M4-21s"},
+{"id":"M4-22","t":"band","x":"扉の内側には、3晩ぶんの鐘の数が、爪で刻まれていた。一晩に12本。最後の夜の分だけ、途中で止まっていた","k":"END-M4:M4-22"},
+{"id":"M4-23","t":"band","x":"推理は、扉の中で、ひとつも進まなかった。扉の外の誰も、名探偵の言葉を待たなかった","k":"END-M4:M4-23"},
+{"id":"M4-24","t":"band","x":"ふもとの人たちは、閉じこめられていた名探偵に、何があったのかを尋ねた。名探偵は、何も答えられなかった。扉の向こうで起きたことを、何ひとつ見ていなかったから","k":"END-M4:M4-24"},
+{"id":"M4-25","t":"band","x":"山を下りる車の窓から、ペンションの屋根が、雪の中に小さく見えた。柱時計の鐘は、もう、聞こえなかった","k":"END-M4:M4-25"},
+{"id":"M4-10","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M4:M4-10"},
+{"id":"M4-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-M4:M4-99"}],"ending":{"id":"END-M4","kind":"accuse","label":"名指しエンド","name":"閉じこめられた名探偵"}},
+{"id":"END-M5","chapter":"END","title":"","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"壁の中の通り道","next":null,"rows":[{"id":"M5-1","t":"band","x":"十三番目の鐘 エンディング「一人きりの名探偵」","k":"END-M5:M5-1"},
 {"id":"M5-2","t":"band","x":"壁の奥から、足音が遠ざかっていく。……やがて、それも聞こえなくなった","k":"END-M5:M5-2"},
 {"id":"M5-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"watson","x":"……ソラシドさん。応答してください。……ソラシドさん","e":"alert","note":"壁の奥から、ワトソンくんの声だけが聞こえる","k":"END-M5:M5-3a"},
 {"id":"M5-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"myua","x":"あつくん……？ あつくん、返事して……！","e":"crying","k":"END-M5:M5-3s"},
+{"id":"M5-S-1","t":"band","x":"その夜、誰も眠らなかった。鏡の扉の前に座って、交代で、名前を呼び続けた","k":"END-M5:M5-S-1"},
+{"id":"M5-S-2","t":"band","x":"明け方近く。壁の奥から、1度だけ、こつん、と小さな音がした。返事のような音だった","se":"L.knock","k":"END-M5:M5-S-2"},
+{"id":"M5-S-3","t":"band","x":"みんなで、鏡を叩いた。名前を叫んだ。……2度めは、無かった","k":"END-M5:M5-S-3"},
 {"id":"M5-4","t":"band","x":"朝。鏡の扉の奥の、冷えきった通り道","k":"END-M5:M5-4"},
 {"id":"M5-4b","t":"band","x":"後ろ頭の髪に、乾いた血。来た道へ戻る前に殴られ、鏡の扉の奥の行き止まりへ、運びこまれていたのだった","k":"END-M5:M5-4b"},
 {"id":"M5-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"白瀬が見つかったのと同じ場所で、ソラシドが、壁にもたれて座ったまま、動かなくなっていた。膝の上で、ひびの入った画面が、まだ、かすかに光っている","fx":["fallen"],"body":"sorashido","noBlood":true,"death":{"w":"partner","p":"鏡の裏の通り道","h":"白瀬と同じ場所で、壁にもたれて座ったまま、動かなくなっていた"},"k":"END-M5:M5-5a"},
 {"id":"M5-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"白瀬が見つかったのと同じ場所で、あつが、壁にもたれて座ったまま、動かなくなっていた。消えたランタンを、握りしめたまま","fx":["fallen"],"body":"atsu","noBlood":true,"death":{"w":"partner","p":"鏡の裏の通り道","h":"白瀬と同じ場所で、壁にもたれて座ったまま、動かなくなっていた"},"k":"END-M5:M5-5s"},
 {"id":"M5-6","t":"band","x":"まつげにも、髪にも、白い霜。外から閉められた鏡の扉の内側に、引っかいた跡が、何本も残っていた","fx":["bleed"],"body":"partner","noBlood":true,"k":"END-M5:M5-6"},
-{"id":"M5-7a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……！ ……俺が、止めてれば……！ 勝負、まだ、ついてないじゃん……！","f":"close","e":"crying","k":"END-M5:M5-7a"},
+{"id":"M5-7a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……！ 画面、まだ光ってんじゃん……。なんで、本人だけ……！","f":"close","e":"crying","k":"END-M5:M5-7a"},
 {"id":"M5-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"watson","x":"……記録は、鏡の扉の前で、途切れています","e":"alert","k":"END-M5:M5-8a"},
 {"id":"M5-7s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……あつさん。……自分が、腕をつかんででも止めていれば……","e":"troubled","k":"END-M5:M5-7s"},
 {"id":"M5-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"myua","x":"あつくん……やだ……やだよ……","f":"close","e":"crying","k":"END-M5:M5-8s"},
 {"id":"M5-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-M5:M5-9a"},
 {"id":"M5-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-M5:M5-9s"},
-{"id":"M5-10","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M5:M5-10"}],"ending":{"id":"END-M5","kind":"accuse","label":"名指しエンド","name":"一人きりの名探偵"}},
-{"id":"END-M6","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(朝)","next":null,"rows":[{"id":"M6-1","t":"band","x":"十三番目の鐘 エンディング「編みかけのマフラー」","k":"END-M6:M6-1"},
-{"id":"M6-2","t":"band","x":"朝。屋根裏へ上る通り道のはしごの下で、ももすけが、仰向けに倒れて見つかった。頭の下の血だまりは、もう乾きかけていた","fx":["fallen"],"body":"momosuke","death":{"w":"momosuke","p":"屋根裏へ上るはしごの下","h":"朝、はしごの下で、仰向けに倒れて見つかった"},"k":"END-M6:M6-2"},
+{"id":"M5-11","t":"band","x":"名指しの言葉は、ホールに残った全員の耳に届いていた。だから、名指しされた相手は、1人で証明しに行ったのだ。自分が犯人ではないことを、通り道の奥で","k":"END-M5:M5-11"},
+{"id":"M5-12","t":"band","x":"鏡の扉は、外から閉められていた。内側から開ける手がかりは、どこにも無い。閉めた手が誰だったのか、名指しした名探偵にも、分からなかった","k":"END-M5:M5-12"},
+{"id":"M5-13","t":"band","x":"その日から、名探偵は、推理の言葉を口にしなくなった。誰かの名前を言いかけるたびに、喉の奥で、言葉が凍った","k":"END-M5:M5-13"},
+{"id":"M5-14","t":"band","x":"鏡の扉の内側の引っかき傷は、何日たっても、消えなかった。拭いても、板を削っても、指の跡の形だけが、木の奥に残った","k":"END-M5:M5-14"},
+{"id":"M5-10","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M5:M5-10"},
+{"id":"M5-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-M5:M5-99"}],"ending":{"id":"END-M5","kind":"accuse","label":"名指しエンド","name":"一人きりの名探偵"}},
+{"id":"END-M6","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"壁の中の通り道","next":null,"rows":[{"id":"M6-1","t":"band","x":"十三番目の鐘 エンディング「編みかけのマフラー」","k":"END-M6:M6-1"},
+{"id":"M6-2","t":"band","x":"ドラの袖を握っていたはずの手が、毛布の中に無かった。暖炉の脇の板の向こう、はしごの下で、ももすけが、仰向けに倒れて見つかった。頭の下の血だまりは、もう乾きかけていた","fx":["fallen"],"body":"momosuke","death":{"w":"momosuke","p":"屋根裏へ上るはしごの下","h":"朝、はしごの下で、仰向けに倒れて見つかった"},"k":"END-M6:M6-2"},
+{"id":"M6-2b","t":"band","x":"最初に見つけたのは、ドラだった。抱き起こそうとした手が、途中で止まった","k":"END-M6:M6-2b"},
+{"id":"M6-2c","t":"line","w":"dra","x":"……もも。……冷たい。……なんで、こんなに冷たいんだ","e":"crying","k":"END-M6:M6-2c"},
 {"id":"M6-3","t":"line","w":"mochimaru","x":"……ももすけさんの箱も、木の下から、なくなってるっちー……","k":"END-M6:M6-3"},
 {"id":"M6-4","t":"band","x":"みゅあの部屋の鍵を開ける。扉は、一晩じゅう、外から閉まったままだった","k":"END-M6:M6-4"},
 {"id":"M6-5","t":"band","x":"ベッドの上に、黒い毛糸のマフラーが、きれいにたたんで並んでいた。一本、二本……人数分。端に、毛糸で小さく名前が編みこんである","k":"END-M6:M6-5"},
 {"id":"M6-6","t":"line","w":"myua","x":"……みんなの分。クリスマスに、渡したかったの。……ももの分も、あるのに","f":"close","e":"crying","k":"END-M6:M6-6"},
 {"id":"M6-7","t":"band","x":"「もも」と編みこまれたマフラーだけが、誰の首にも巻かれないまま、残った","k":"END-M6:M6-7"},
 {"id":"M6-8","t":"panel","x":"","ops":[{"id":"momosuke","st":"dead"}],"k":"END-M6:M6-8"},
-{"id":"M6-9","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M6:M6-9"}],"ending":{"id":"END-M6","kind":"accuse","label":"名指しエンド","name":"編みかけのマフラー"}},
+{"id":"M6-10","t":"band","x":"名指しされたみゅあは、黙って自分から部屋に入った。扉に外から鍵をかけたのは、名探偵だった。その夜、廊下の見張りは、1人減った","k":"END-M6:M6-10"},
+{"id":"M6-11","t":"band","x":"はしごの下のももすけの手には、懐中電灯が握られていた。夜中に、何かを見に行ったのだろう。みゅあのいない廊下を、1人で","k":"END-M6:M6-11"},
+{"id":"M6-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……みゅあ、ごめん。……鍵かけたの、俺だ","e":"troubled","k":"END-M6:M6-12a"},
+{"id":"M6-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……鍵をかけたのは、自分です。みゅあさんの夜を、閉じこめてしまいました","e":"troubled","k":"END-M6:M6-12s"},
+{"id":"M6-13","t":"band","x":"黒いマフラーは、みゅあの手で、1本ずつ、みんなの首に巻かれた。誰も、断らなかった。残った「もも」の1本を、みゅあは、ももすけの胸の上に、そっと置いた","k":"END-M6:M6-13"},
+{"id":"M6-14","t":"band","x":"疑いの印だった黒い毛糸は、みんなを温めるための物だった。それが分かったのは、温めたかった1人が、もう冷たくなってからだった","k":"END-M6:M6-14"},
+{"id":"M6-15","t":"band","x":"誰も話さない朝だった。暖炉の前で、みゅあが編み棒をしまう、小さな音だけがした","k":"END-M6:M6-15"},
+{"id":"M6-9","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M6:M6-9"},
+{"id":"M6-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-M6:M6-99"}],"ending":{"id":"END-M6","kind":"accuse","label":"名指しエンド","name":"編みかけのマフラー"}},
 {"id":"END-M7","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"えるびんの部屋(朝)","next":null,"rows":[{"id":"M7-1","t":"band","x":"十三番目の鐘 エンディング「白紙の見張り帳」","k":"END-M7:M7-1"},
-{"id":"M7-2","t":"band","x":"朝。足を怪我して休んでいたえるびんの部屋の窓が、開いていた。吹きこんだ雪の下、ベッドの上のえるびんは、もう動かなかった。白い枕が、頭の後ろから、赤黒く染まっていた","fx":["bleed"],"body":"erubin","death":{"w":"erubin","p":"客室のベッドの上","h":"窓から吹きこんだ雪の下で、もう動かなかった"},"k":"END-M7:M7-2"},
+{"id":"M7-1b","t":"band","x":"夜中。2階のどこかで、窓のきしむ音が1度だけした。風の音だと、誰もが思った","k":"END-M7:M7-1b"},
+{"id":"M7-2","t":"band","x":"廊下を流れてくる冷たい風で、みんな目を覚ました。風の元をたどると、足を怪我して休んでいたえるびんの部屋の窓が、開いていた。吹きこんだ雪の下、ベッドの上のえるびんは、もう動かなかった。白い枕が、頭の後ろから、赤黒く染まっていた","fx":["bleed"],"body":"erubin","death":{"w":"erubin","p":"客室のベッドの上","h":"窓から吹きこんだ雪の下で、もう動かなかった"},"k":"END-M7:M7-2"},
 {"id":"M7-3","t":"line","w":"myua","x":"……るびちん……！ なんで、誰も気づかなかったの……！","f":"close","e":"crying","k":"END-M7:M7-3"},
 {"id":"M7-4","t":"line","w":"mochimaru","x":"……もみの木の下の、えるびんさんの箱が、なくなってるっちー","k":"END-M7:M7-4"},
 {"id":"M7-5","t":"band","x":"ききの部屋の鍵を開ける。ききは、扉のすぐ内側に座ったまま、一晩じゅう起きていた","k":"END-M7:M7-5"},
 {"id":"M7-6","t":"line","w":"kiki","x":"……窓の音、聞こえたんでつ。何時だったのか、書いておこうとして……ノートが、ここに無くて","e":"crying","k":"END-M7:M7-6"},
-{"id":"M7-7","t":"band","x":"テーブルの上の見張りのノート。その夜のページだけが、白いままだった","k":"END-M7:M7-7"},
+{"id":"M7-7","t":"band","x":"名探偵の部屋のテーブルの上に、預かった見張りのノートが、開いたまま置かれていた。その夜のページだけが、白いままだった","k":"END-M7:M7-7"},
 {"id":"M7-8","t":"panel","x":"","ops":[{"id":"erubin","st":"dead"}],"k":"END-M7:M7-8"},
-{"id":"M7-9","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M7:M7-9"}],"ending":{"id":"END-M7","kind":"accuse","label":"名指しエンド","name":"白紙の見張り帳"}},
+{"id":"M7-10","t":"band","x":"名指しされたききは、見張りのノートを名探偵に預けてから、部屋に入った。けれど、その夜、ノートを書く者はいなかった。ききの代わりに数えられる者は、いなかった","k":"END-M7:M7-10"},
+{"id":"M7-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……きき、ノート、俺が書くって言ったのに。……1行も書けなかった","e":"troubled","k":"END-M7:M7-11a"},
+{"id":"M7-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……ノートは、自分が預かっていました。……なのに、1行も書けませんでした","e":"troubled","k":"END-M7:M7-11s"},
+{"id":"M7-12","t":"line","w":"dra","x":"靴下さん……。おでたちの代わりに、ずっと数えてくれてたんだな","e":"troubled","k":"END-M7:M7-12"},
+{"id":"M7-13","t":"band","x":"ききは、その日から、毎晩、ノートに時刻を書きこんだ。誰も起きていない時刻も、何も起きなかった時刻も。二度と、白い頁を残さないように","k":"END-M7:M7-13"},
+{"id":"M7-14","t":"band","x":"けれど、えるびんの窓が開いた時刻だけは、どの頁にも、書きこまれることはなかった","k":"END-M7:M7-14"},
+{"id":"M7-15","t":"band","x":"えるびんの部屋の窓は、ききの手で、内側から釘を打って閉じられた。打った釘の数も、ききは、ノートに書いた。7本","k":"END-M7:M7-15"},
+{"id":"M7-16","t":"line","w":"kiki","x":"……数えられることだけ、数えまつ。……数えられなかった夜のことは、ずっと、ここに残るでつ","e":"crying","k":"END-M7:M7-16"},
+{"id":"M7-9","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M7:M7-9"},
+{"id":"M7-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-M7:M7-99"}],"ending":{"id":"END-M7","kind":"accuse","label":"名指しエンド","name":"白紙の見張り帳"}},
 {"id":"END-M8","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"えるびんの部屋(朝)","next":null,"rows":[{"id":"M8-1","t":"band","x":"十三番目の鐘 エンディング「鍵をかけたのは」","k":"END-M8:M8-1"},
-{"id":"M8-2","t":"band","x":"扉を開けた時には、窓から吹雪が吹きこんでいた。えるびんは、扉のほうへ手を伸ばしたまま、床にうつ伏せに倒れていた。後ろ頭の髪が、血で固まっている","fx":["bleed","fallen"],"body":"erubin","death":{"w":"erubin","p":"客室の床","h":"扉のほうへ手を伸ばしたまま、床にうつ伏せに倒れていた"},"k":"END-M8:M8-2"},
+{"id":"M8-1b","t":"band","x":"えるびんの部屋の鍵は、鍵の束から、いつの間にか抜かれていた。もちまるが合鍵を見つけたのは、夜明け前だった","k":"END-M8:M8-1b"},
+{"id":"M8-2","t":"band","x":"扉を開けた時には、窓から吹雪が吹きこんでいた。えるびんは、扉のほうへ手を伸ばしたまま、床にうつ伏せに倒れていた。後ろ頭の髪が、血で固まっている。もう、息をしていなかった","fx":["bleed","fallen"],"body":"erubin","death":{"w":"erubin","p":"客室の床","h":"扉のほうへ手を伸ばしたまま、床にうつ伏せに倒れていた"},"k":"END-M8:M8-2"},
 {"id":"M8-3","t":"line","w":"mochimaru","x":"……ぼくが、もっと早く、鍵を見つけていれば……っちー……","k":"END-M8:M8-3"},
 {"id":"M8-4","t":"band","x":"扉の内側には、叩き続けた手の跡が、いくつも残っていた","k":"END-M8:M8-4"},
 {"id":"M8-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……鍵をかけたのは、俺たちだ","f":"close","e":"crying","k":"END-M8:M8-5a"},
 {"id":"M8-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……鍵をかけたのは、自分たちです","e":"crying","k":"END-M8:M8-5s"},
 {"id":"M8-6","t":"line","w":"mochimaru","x":"……もみの木の下の、えるびんさんの箱が、なくなってるっちー","k":"END-M8:M8-6"},
 {"id":"M8-7","t":"panel","x":"","ops":[{"id":"erubin","st":"dead"}],"k":"END-M8:M8-7"},
-{"id":"M8-8","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M8:M8-8"}],"ending":{"id":"END-M8","kind":"accuse","label":"名指しエンド","name":"鍵をかけたのは"}},
+{"id":"M8-10","t":"band","x":"名指しされたえるびんは、「俺じゃないよ」と、少し笑って言った。それから足を引きずって、自分の部屋に入った。外から鍵をかける音を、黙って聞いていた","k":"END-M8:M8-10"},
+{"id":"M8-11","t":"band","x":"夜中、扉を叩く音がした。廊下の端の部屋まで、かすかに届いていた。閉じこめられた人が叩いているのだと思って、誰も、起きていかなかった","k":"END-M8:M8-11"},
+{"id":"M8-12","t":"band","x":"えるびんのカメラは、扉の内側に落ちていた。最後の1枚は、閉じた扉を、内側から写していた。拡大しようと言う者は、いなかった","k":"END-M8:M8-12"},
+{"id":"M8-13","t":"line","w":"dra","x":"ビンビン……。扉、開けてやれなかった……。おで、音、聞こえてたのに……","e":"crying","k":"END-M8:M8-13"},
+{"id":"M8-14","t":"band","x":"鍵の束は、もちまるの手で、暖炉の上の釘に掛けられた。誰の部屋にも、もう、外から鍵をかけないように","k":"END-M8:M8-14"},
+{"id":"M8-15","t":"band","x":"えるびんの部屋の扉には、内側の手の跡が残ったままだった。誰も拭こうとしなかった。拭けば、あの夜の音まで消してしまう気がして","k":"END-M8:M8-15"},
+{"id":"M8-16","t":"line","w":"myua","x":"……るびちん、最後まで、扉のほう、向いてたんだね。……誰か来てくれるって、思ってたんだよ……","e":"crying","k":"END-M8:M8-16"},
+{"id":"M8-8","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M8:M8-8"},
+{"id":"M8-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-M8:M8-99"}],"ending":{"id":"END-M8","kind":"accuse","label":"名指しエンド","name":"鍵をかけたのは"}},
 {"id":"END-M9","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(柱時計)","next":null,"rows":[{"id":"M9-1","t":"band","x":"十三番目の鐘 エンディング「主のいない宿」","k":"END-M9:M9-1"},
-{"id":"M9-2","t":"band","x":"朝。柱時計の前に、火の消えたランタン。もちまるは、時計の足もとに、うつ伏せに倒れていた。後ろ頭の毛が、赤黒く濡れて固まっている","fx":["bleed","fallen"],"body":"mochimaru","death":{"w":"mochimaru","p":"ホールの柱時計の前","h":"火の消えたランタンのそばで、うつ伏せに倒れていた"},"k":"END-M9:M9-2"},
+{"id":"M9-2","t":"band","x":"いつもの「おはようだっちー」の代わりに、柱時計の振り子の音だけがしていた。時計の前に、火の消えたランタン。もちまるは、時計の足もとに、うつ伏せに倒れていた。後ろ頭の毛が、赤黒く濡れて固まっている","fx":["bleed","fallen"],"body":"mochimaru","death":{"w":"mochimaru","p":"ホールの柱時計の前","h":"火の消えたランタンのそばで、うつ伏せに倒れていた"},"k":"END-M9:M9-2"},
 {"id":"M9-3","t":"band","x":"そばに、宿の鍵の束が落ちていた。一本も、欠けていなかった","k":"END-M9:M9-3"},
 {"id":"M9-4","t":"band","x":"開かずの部屋の扉を開ける。イチーカは、12年前の母と子の小さなベッドの横に座って、一晩じゅう、扉を見ていた","k":"END-M9:M9-4"},
 {"id":"M9-5","t":"line","w":"ichika","x":"……もちまる。あなたに、鍵を預けたりしなければ。……ごめんなさい、もちまる……","f":"close","k":"END-M9:M9-5"},
 {"id":"M9-6","t":"panel","x":"","ops":[{"id":"mochimaru","st":"dead"}],"k":"END-M9:M9-6"},
-{"id":"M9-7","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M9:M9-7"}],"ending":{"id":"END-M9","kind":"accuse","label":"名指しエンド","name":"主のいない宿"}},
+{"id":"M9-10","t":"band","x":"名指しされたイチーカは、「では、わたしは、あの部屋で休ませていただきます」とだけ言った。宿の鍵の束は、その夜、もちまるの手に預けられた","k":"END-M9:M9-10"},
+{"id":"M9-11","t":"band","x":"夜通し、もちまるは、鍵の束を握って、柱時計の前に座っていた。誰の部屋の扉も、開けさせないように。自分のランタンの火が消えた時刻も、知らないまま","k":"END-M9:M9-11"},
+{"id":"M9-12","t":"line","w":"momosuke","x":"もちちゃん……。鍵、ちゃんと全部、守ってたんだね……","e":"crying","k":"END-M9:M9-12"},
+{"id":"M9-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……鍵は、1本も欠けていません。……鍵の要らない扉が、この宿には、あったんです","e":"troubled","k":"END-M9:M9-13a"},
+{"id":"M9-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……鍵、全部そろってる。……鍵なんか、最初から、要らなかったんだ","e":"troubled","k":"END-M9:M9-13s"},
+{"id":"M9-14","t":"band","x":"宿の主は、開かずの部屋から出てこなくなった。世話役のいない台所で、鍋は、二度と温められなかった","k":"END-M9:M9-14"},
+{"id":"M9-15","t":"band","x":"柱時計の前の床には、ランタンの煤の跡が、丸く残った。その上を、誰も踏まなかった。夜になると、そこだけ、少し冷たかった","k":"END-M9:M9-15"},
+{"id":"M9-16","t":"line","w":"dra","x":"もちまる……。おでのクッキー、いつも、こっそり足しといてくれたの、知ってたぞ……","e":"crying","k":"END-M9:M9-16"},
+{"id":"M9-17","t":"band","x":"鍵の束は、イチーカの手に戻された。1本ずつ数えてから、イチーカは、それを胸に抱いて、長いあいだ動かなかった","k":"END-M9:M9-17"},
+{"id":"M9-7","t":"band","x":"——その名前を指さしたのは、探偵だった","k":"END-M9:M9-7"},
+{"id":"M9-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-M9:M9-99"}],"ending":{"id":"END-M9","kind":"accuse","label":"名指しエンド","name":"主のいない宿"}},
 {"id":"END-K1","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(朝)","next":null,"rows":[{"id":"K1-1","t":"band","x":"十三番目の鐘 エンディング「ちがう、と言えない夜」","k":"END-K1:K1-1"},
 {"id":"K1-2","t":"band","x":"朝。もみの木の下から、箱が2つ、消えていた","k":"END-K1:K1-2"},
 {"id":"K1-3","t":"line","w":"mochimaru","x":"……えるびんさんと、ももすけさんの箱だっちー。……お2人とも、お部屋に、いないっちー……","k":"END-K1:K1-3"},
@@ -71679,7 +72114,18 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"K1-7","t":"band","x":"何が、どう、違うのか。それを書いた人は、もう、どこにもいなかった","k":"END-K1:K1-7"},
 {"id":"K1-8","t":"panel","x":"","ops":[{"id":"erubin","st":"missing"},
 {"id":"momosuke","st":"missing"}],"k":"END-K1:K1-8"},
-{"id":"K1-9","t":"band","x":"——そのわけを選んだのは、探偵だった","k":"END-K1:K1-9"}],"ending":{"id":"END-K1","kind":"accuse","label":"名指しエンド","name":"ちがう、と言えない夜"}},
+{"id":"K1-10","t":"band","x":"あの夜、みんなは宿じゅうを探して、きゅうこの名前を呼んだ。扉という扉を開け、暗がりという暗がりを照らした。返事は、どこからも返ってこなかった","k":"END-K1:K1-10"},
+{"id":"K1-11","t":"band","x":"探しているあいだに、ふたつの部屋が、空になった","k":"END-K1:K1-11"},
+{"id":"K1-12","t":"line","w":"dra","x":"……きゅうこ。……ちがうなら、ちがうって、顔を見て言ってくれよ……","e":"crying","k":"END-K1:K1-12"},
+{"id":"K1-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……『ちがうよ』。何が違ったのか。名前か、わけか。……あつさんの推理の、どこかです","e":"troubled","k":"END-K1:K1-13a"},
+{"id":"K1-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……『ちがうよ』って、何が。名前？ わけ？ ……ばこっちゃんの推理の、どこが","e":"troubled","k":"END-K1:K1-13s"},
+{"id":"K1-14","t":"band","x":"紙は、みゅあが、オルゴールの下に戻した。いつか、書いた人が帰ってきて、続きを書けるように","k":"END-K1:K1-14"},
+{"id":"K1-15","t":"band","x":"山道があいた日。ふもとの人たちは、宿の中も、雪の下も探した。えるびんも、ももすけも、きゅうこも、見つからなかった","k":"END-K1:K1-15"},
+{"id":"K1-16","t":"band","x":"ホールのもみの木の下には、持ち主のいなくなった箱が、いくつも残った。リボンをほどく者は、いなかった","k":"END-K1:K1-16"},
+{"id":"K1-17","t":"line","w":"mochimaru","x":"……オルゴール、誰も巻いてないのに、夜になると、どこかで鳴ってる気がするっちー……","k":"END-K1:K1-17"},
+{"id":"K1-18","t":"band","x":"「ちがうよ」の紙の字は、最後の「よ」だけ、少し、にじんでいた","k":"END-K1:K1-18"},
+{"id":"K1-9","t":"band","x":"——そのわけを選んだのは、探偵だった","k":"END-K1:K1-9"},
+{"id":"K1-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-K1:K1-99"}],"ending":{"id":"END-K1","kind":"accuse","label":"名指しエンド","name":"ちがう、と言えない夜"}},
 {"id":"C10-L","chapter":"END","title":"2つの灯り","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"END-L2","rows":[{"id":"10-L-1","t":"line","w":"mochimaru","x":"……ついてきてくれるっちー？ ありがとうだっちー。ほんとは、ちょっとだけ、怖かったっちー","k":"C10-L:10-L-1"},
 {"id":"10-L-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"1人で行かせるわけないじゃん。……灯り、俺が持つよ","e":"normal","k":"C10-L:10-L-2a"},
 {"id":"10-L-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"1人で行かせるわけにはいきません。……灯りは、自分が持ちます","e":"normal","k":"C10-L:10-L-2s"},
@@ -71693,14 +72139,27 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"10-L-9","t":"band","x":"","fx":["dark"],"k":"C10-L:10-L-9"},
 {"id":"10-L-10","t":"line","w":"mochimaru","x":"……行っちゃったっちー……","k":"C10-L:10-L-10"}],"jumpOnly":true},
 {"id":"END-L2","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"朝の雪原","next":null,"rows":[{"id":"L2-1","t":"band","x":"十三番目の鐘 エンディング「ランタンの消えた朝」","k":"END-L2:L2-1"},
-{"id":"L2-2","t":"band","x":"朝。裏口の外の雪には、崖のほうへ続く足跡が一筋。その先は、吹きだまりに埋もれていた","k":"END-L2:L2-2"},
-{"id":"L2-3","t":"band","x":"それから、黒いサンタは、2度と現れなかった。鐘は鳴り、停電はなく、誰も、いなくならなかった","k":"END-L2:L2-3"},
-{"id":"L2-4","t":"band","x":"12月27日。雪がやみ、ふもとから人が上がってきた。屋根裏も、壁の中の通り道も調べられたが、誰も見つからなかった","k":"END-L2:L2-4"},
+{"id":"L2-2","t":"band","x":"朝。柱時計の文字盤に、手袋の跡がひとつ。針は、13分進んだまま止まっていた","k":"END-L2:L2-2"},
+{"id":"L2-3","t":"band","x":"それから、黒いサンタは、2度と現れなかった。鐘は鳴り、停電はなく、もう、誰も、いなくならなかった","k":"END-L2:L2-3"},
+{"id":"L2-4","t":"band","x":"12月27日。雪がやみ、ふもとから人が上がってきた。柱時計は、ふもとの人の手で、正しい時刻に直された","k":"END-L2:L2-4"},
+{"id":"L2-4b","t":"band","x":"山を下りる日、ドラは、亡くなった人たちの部屋の前を、1つずつ通っていった。どの扉も、もう、叩かれることはなかった","k":"END-L2:L2-4b"},
 {"id":"L2-5","t":"band","x":"黒いサンタが誰だったのか。なぜ、あの夜をくり返したのか。誰にも分からないまま、山を下りる日が来た","k":"END-L2:L2-5"},
 {"id":"L2-6","t":"line","w":"mochimaru","x":"(帳面を開いて、最後の行を書く)","k":"END-L2:L2-6"},
 {"id":"L2-7","t":"band","x":"帳面の最後の行。「12月27日 晴れ。黒いサンタは、もう来ないっちー。……でも、誰だったのかは、分からないっちー」","k":"END-L2:L2-7"},
+{"id":"L2-10","t":"band","x":"もちまるは、帳面を閉じると、表紙を手のひらで何度もなでた。12年前の帳面と、今年の帳面。並べて棚に戻すと、2冊の背表紙は、同じ色に褪せていた","k":"END-L2:L2-10"},
+{"id":"L2-11","t":"line","w":"mochimaru","x":"……ぼく、また、何も分からないまま、帳面を閉じるっちー。……12年前と、同じっちー","k":"END-L2:L2-11"},
+{"id":"L2-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……ランタンの灯りが消えなければ。……あの一瞬が、全部でした","e":"troubled","k":"END-L2:L2-12a"},
+{"id":"L2-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……あの時、灯りが消えなきゃ。……顔、見えてたかもしれないのに","e":"troubled","k":"END-L2:L2-12s"},
+{"id":"L2-13","t":"band","x":"文字盤の手袋の跡は、山を下りる日の朝には、拭かれたように消えていた。誰が拭いたのか、確かめる者は、いなかった","k":"END-L2:L2-13"},
+{"id":"L2-14","t":"band","x":"ふもとへ下りる車の中で、ドラは、窓の外の山ばかり見ていた。誰も、話しかけなかった","k":"END-L2:L2-14"},
+{"id":"L2-15","t":"band","x":"雪の夜に、灯りを1つ持って歩く人を見かけると、助手たちは、それから何年も、思わず立ち止まった。灯りの向こうの顔を、確かめたくて","k":"END-L2:L2-15"},
+{"id":"L2-16","t":"band","x":"確かめても、それは、いつも知らない人の顔だった。黒いサンタの顔を、誰も見なかった。だから、誰の顔でもありえた。……それが、いちばん怖かった","k":"END-L2:L2-16"},
+{"id":"L2-17","t":"band","x":"ランタンは、宿の玄関に、灯りを入れないまま掛けて残された。山を下りる日、もちまるは、それに一度だけ手を合わせた","k":"END-L2:L2-17"},
+{"id":"L2-18","t":"line","w":"mochimaru","x":"……次に来るお客さまには、ちゃんと、灯りを点けて迎えるっちー","k":"END-L2:L2-18"},
+{"id":"L2-19","t":"band","x":"玄関の扉が閉まる音が、雪の山に小さく響いた","k":"END-L2:L2-19"},
 {"id":"L2-8","t":"panel","x":"登場人物 12人","missing":[],"hurt":[],"dead":[],"k":"END-L2:L2-8"},
-{"id":"L2-9","t":"band","x":"——灯りが消えなければ、その顔が、見えていたのかもしれない","k":"END-L2:L2-9"}],"ending":{"id":"END-L2","kind":"unsolved","label":"迷宮入り","name":"ランタンの消えた朝"}},
+{"id":"L2-9","t":"band","x":"——灯りが消えなければ、その顔が、見えていたのかもしれない","k":"END-L2:L2-9"},
+{"id":"L2-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-L2:L2-99"}],"ending":{"id":"END-L2","kind":"unsolved","label":"迷宮入り","name":"ランタンの消えた朝"}},
 {"id":"C11-L","chapter":"END","title":"誰も選ばない夜","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"END-L1","rows":[{"id":"11-L-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……決めない。決めて、また間違えたら……今度こそ、取り返しがつかない","e":"troubled","k":"C11-L:11-L-1a"},
 {"id":"11-L-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……決めません。決めて、また間違えたら、今度こそ、取り返しがつきません","e":"troubled","k":"C11-L:11-L-1s"},
 {"id":"11-L-2","t":"line","w":"ichika","x":"では、みんなで、ここにいましょう。山道があくまで、誰も、1人にならないように","k":"C11-L:11-L-2"},
@@ -71715,12 +72174,27 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"L1-5","t":"band","x":"ふもとの人たちが、屋根裏も、壁の中の通り道も調べた。見つかったのは、冷えきった毛布と、ねじの止まったオルゴールだけだった","k":"END-L1:L1-5"},
 {"id":"L1-6","t":"line","w":"dra","x":"…………(リボンに、顔をうずめる)","e":"crying","k":"END-L1:L1-6"},
 {"id":"L1-7","t":"band","x":"黒いサンタが誰だったのか。誰も、その名前を口にしないまま、山を下りた","k":"END-L1:L1-7"},
+{"id":"L1-7b","t":"band","x":"山を下りる前に、5つの名前の前で、みんなで目を閉じた。鐘は、誰も鳴らさなかった","k":"END-L1:L1-7b"},
+{"id":"L1-10","t":"band","x":"ふもとへ下りる道で、誰も、後ろを振り返らなかった。振り返れば、山の上のペンションの窓に、誰かが立っている気がしたから","k":"END-L1:L1-10"},
+{"id":"L1-11","t":"line","w":"myua","x":"……黒いサンタ、ほんとに、いなくなったのかな。……まだ、あの屋根裏に、いるんぢゃないの……？","e":"troubled","k":"END-L1:L1-11"},
+{"id":"L1-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……分かりません。名前を決めなかったので。……決めなかったことも、記録に残ります","e":"troubled","k":"END-L1:L1-12a"},
+{"id":"L1-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……分かんない。名前、決めなかったから。……決めなかったのも、俺たちだ","e":"troubled","k":"END-L1:L1-12s"},
+{"id":"L1-13","t":"band","x":"ドラは、山を下りるあいだ、ずっとリボンを握っていた。ふもとに着いても、手を開かなかった","k":"END-L1:L1-13"},
+{"id":"L1-14","t":"line","w":"dra","x":"(心の中で)……おでは、言わない。……言わないまま、ずっと、待つ","e":"crying","k":"END-L1:L1-14"},
+{"id":"L1-15","t":"band","x":"ねじの止まったオルゴールは、宿に置いていかれた。春になって、誰かがねじを巻いたのか、巻かなかったのか。山の上の音は、ふもとまでは届かない","k":"END-L1:L1-15"},
+{"id":"L1-16","t":"band","x":"手がかり帳は、最後の頁まで書きこまれたまま、閉じられた。答えの欄だけが、白かった","k":"END-L1:L1-16"},
+{"id":"L1-17","t":"band","x":"何年かたつと、あの雪山の話をする人は、いなくなった。それでも聖夜が来るたび、助手たちは、なぜか一度だけ、柱時計の鐘を数えてしまう。12。……13とは、誰も数えなかった","k":"END-L1:L1-17"},
+{"id":"L1-18","t":"band","x":"リボンを握ったままのドラの手を、みゅあは、黙って両手で包んだ。冷たかった。ふもとに着くまで、ずっと","k":"END-L1:L1-18"},
+{"id":"L1-19","t":"line","w":"myua","x":"……ドラケン、ずっと握ってたら、手、凍っちゃうよ。……ねえ","e":"troubled","k":"END-L1:L1-19"},
+{"id":"L1-20","t":"band","x":"ドラは、首を横に振った。握った手の中で、リボンは、もう、しわだらけになっていた","k":"END-L1:L1-20"},
+{"id":"L1-21","t":"band","x":"山の上の宿は、春まで、誰にも開けられなかった","k":"END-L1:L1-21"},
 {"id":"L1-8","t":"panel","x":"登場人物 12人","missing":[],"hurt":[],"dead":[],"k":"END-L1:L1-8"},
-{"id":"L1-9","t":"band","x":"——名前を選ばなかったのは、探偵だった","k":"END-L1:L1-9"}],"ending":{"id":"END-L1","kind":"unsolved","label":"迷宮入り","name":"雪どけの迷宮"}},
+{"id":"L1-9","t":"band","x":"——名前を選ばなかったのは、探偵だった","k":"END-L1:L1-9"},
+{"id":"L1-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-L1:L1-99"}],"ending":{"id":"END-L1","kind":"unsolved","label":"迷宮入り","name":"雪どけの迷宮"}},
 {"id":"C9-X","chapter":"END","title":"振りほどかれた手","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の裏口(吹雪)","next":"END-G2","rows":[{"id":"9-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、裏口から吹雪の中へ飛び出した。雪に足を取られながら、ローズ色の髪を追う","k":"C9-X:9-X-1a"},
 {"id":"9-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、ノートパソコンを置いて、吹雪の中へ飛び出した。雪に足を取られながら、ローズ色の髪を追う","k":"C9-X:9-X-1s"},
 {"id":"9-X-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"きゅうこちゃん！ 待って！！","e":"troubled","k":"C9-X:9-X-2a"},
-{"id":"9-X-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"きゅうこちゃん！ 待ってください！！","e":"troubled","k":"C9-X:9-X-2s"},
+{"id":"9-X-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"きゅうこさん！ 待ってください！！","e":"troubled","k":"C9-X:9-X-2s"},
 {"id":"9-X-3","t":"band","x":"伸ばした手が、きゅうこの腕をつかんだ。細くて、氷のように冷たい腕だった","k":"C9-X:9-X-3"},
 {"id":"9-X-4","t":"line","w":"kyuko","x":"……離して。……離してよ！ 俺は、お母さんの所へ行くんだ！","f":"close","e":"crying","k":"C9-X:9-X-4"},
 {"id":"9-X-5","t":"band","x":"つかんだ手は、振りほどかれた。転んだ雪の上から顔を上げると、もう、白い闇しかなかった","k":"C9-X:9-X-5"},
@@ -71730,22 +72204,34 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"9-X-9","t":"line","w":"mochimaru","x":"……スープ、温めてあったっちー。……今度こそ、飲んでもらうはずだったっちー","k":"C9-X:9-X-9"}],"jumpOnly":true},
 {"id":"C9-Y","chapter":"END","title":"吹雪に消えた声","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の裏口(吹雪)","next":"END-G2","rows":[{"id":"9-Y-1","t":"band","x":"裏口に、みんなが並んだ。吹雪に向かって、声をそろえる","k":"C9-Y:9-Y-1"},
 {"id":"9-Y-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"きゅうこちゃーん！！ 戻ってこーい！！","f":"far","e":"troubled","k":"C9-Y:9-Y-2a"},
-{"id":"9-Y-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"きゅうこちゃん！！ 戻ってきてください！！","e":"troubled","k":"C9-Y:9-Y-2s"},
+{"id":"9-Y-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"きゅうこさん！！ 戻ってきてください！！","e":"troubled","k":"C9-Y:9-Y-2s"},
 {"id":"9-Y-3","t":"line","w":"myua","x":"きゅきゅー！！ ……きゅきゅってばー！！","e":"crying","k":"C9-Y:9-Y-3"},
 {"id":"9-Y-4","t":"band","x":"呼ぶ声は、風にちぎられて、すぐ後ろの雪に吸いこまれていった。返事は、一度もなかった","k":"C9-Y:9-Y-4"},
 {"id":"9-Y-5","t":"line","w":"momosuke","x":"……聞こえないよ。こんなの、聞こえるわけないよ……！","f":"close","e":"crying","k":"C9-Y:9-Y-5"},
 {"id":"9-Y-6","t":"band","x":"明け方。吹雪のやんだ雪原を、みんなで探した","k":"C9-Y:9-Y-6"},
-{"id":"9-Y-7","t":"band","x":"崖の手前で、小さな足あとが、ふっと途切れていた。その先には、何もない。風に削られた、まっ白な雪だけ","k":"C9-Y:9-Y-7"},
-{"id":"9-Y-8","t":"line","w":"dra","x":"きゅうこちゃん……。おで、まだ、何も言えてないのに……！","e":"crying","k":"C9-Y:9-Y-8"}],"jumpOnly":true},
+{"id":"9-Y-7","t":"band","x":"裏口から、ほんの数十歩。呼ぶ声が届いたはずの所で、小さな足あとは、崖の手前へ折れていた。その先は、風に削られた、まっ白な雪だけ","k":"C9-Y:9-Y-7"},
+{"id":"9-Y-8","t":"line","w":"dra","x":"……あんなに、呼んだのに。おで、あんなに呼んだのに……。声、届かなかった……","e":"crying","k":"C9-Y:9-Y-8"}],"jumpOnly":true},
 {"id":"END-G2","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"A9","rows":[{"id":"G2-1","t":"band","x":"十三番目の鐘 エンディング「届かなかった手」","k":"END-G2:G2-1"},
 {"id":"G2-2","t":"band","x":"山道があいて、警察が来た。雪原は何日も探されたが、崖の下に下りる道は、春まで雪に閉ざされていた","k":"END-G2:G2-2"},
-{"id":"G2-3","t":"band","x":"その夜から、柱時計は、正しい時刻で鐘を鳴らしている。裏口のかんぬきは、吹雪の夜も、そうでない夜も、開いたままだった","k":"END-G2:G2-3"},
+{"id":"G2-10","t":"band","x":"崖の手前で途切れた足あとの先を、ドラは、何日も見に行った。誰が止めても、毎朝、同じ所まで歩いて、同じ所で立ち止まった","k":"END-G2:G2-10"},
+{"id":"G2-11","t":"line","w":"dra","x":"……きゅうこちゃん。……おで、ちゃんと言うつもりだった。『見てたぞ。でも、おでは、おまえの味方だ』って","e":"crying","k":"END-G2:G2-11"},
+{"id":"G2-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……あと少しだったんだ。……手が届くところまで、来てたのに","e":"troubled","k":"END-G2:G2-12a"},
+{"id":"G2-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……あと少しでした。……真相には、手が届いていたのに","e":"troubled","k":"END-G2:G2-12s"},
+{"id":"G2-13","t":"band","x":"ふもとの大人たちに、助手たちは、知っていることを全部話した。12年前の聖夜のこと。13分進んだ柱時計のこと。話し終えても、誰も、ほっとはしなかった","k":"END-G2:G2-13"},
+{"id":"G2-14","t":"line","w":"mochimaru","x":"スープ、毎晩、1人分多く作ってるっちー。……いつ帰ってきても、温かいように","k":"END-G2:G2-14"},
+{"id":"G2-3","t":"band","x":"その夜から、柱時計は、正しい時刻で鐘を鳴らしている","k":"END-G2:G2-3"},
 {"id":"G2-4","t":"band","x":"春。雪どけの朝、名前のない小さな小包が、ペンション・シュプールに届いた","k":"END-G2:G2-4"},
 {"id":"G2-5","t":"band","x":"中には、古いオルゴールが1つ。ねじは、最後まで巻かれていた","k":"END-G2:G2-5"},
 {"id":"G2-6","t":"line","w":"ichika","x":"……この音。……ええ。わたしたち、ずっと、ここで待っていますからね","k":"END-G2:G2-6"},
 {"id":"G2-7","t":"band","x":"♪……ポロン、ポロロン……(ホールに、子守歌が流れる)","fx":["se"],"se":"music","k":"END-G2:G2-7"},
+{"id":"G2-15","t":"band","x":"送り主の名前は、どこにも無かった。消印も、にじんで読めなかった。それでも、オルゴールを抱えたドラは、声を上げて泣いた","k":"END-G2:G2-15"},
+{"id":"G2-16","t":"line","w":"dra","x":"……この巻き方。……あいつだ。……あいつ、まだ、ねじを巻いてるんだ……！","e":"crying","k":"END-G2:G2-16"},
+{"id":"G2-17","t":"band","x":"その春から、裏口のかんぬきは、一度も下ろされなかった。吹雪の夜には、扉の外にランプを1つ。帰ってくる誰かが、迷わないように","k":"END-G2:G2-17"},
+{"id":"G2-18","t":"line","w":"ichika","x":"……あの子のお部屋は、そのままにしておきます。12年待ったのですもの。もう少し、待てますよ","k":"END-G2:G2-18"},
+{"id":"G2-19","t":"band","x":"柱時計のねじを巻く係は、それから、ドラになった。ドラは、針を1分も進めずに、毎晩、ていねいにねじを巻いた","k":"END-G2:G2-19"},
+{"id":"G2-20","t":"band","x":"子守歌は、毎晩、0時の鐘のあとに、1度だけ流れた","k":"END-G2:G2-20"},
 {"id":"G2-8","t":"band","x":"——真相には、届いた。けれど、伸ばした手は、あと少しだけ、届かなかった","k":"END-G2:G2-8"},
-{"id":"G2-9","t":"band","x":"","k":"END-G2:G2-9"}],"ending":{"id":"END-G2","kind":"truebad","label":"真相のその先","name":"届かなかった手"}},
+{"id":"G2-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-G2:G2-99"}],"ending":{"id":"END-G2","kind":"truebad","label":"真相のその先","name":"届かなかった手"}},
 {"id":"END-G","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(朝)","next":"OUT-G","rows":[{"id":"G-1","t":"band","x":"十三番目の鐘 エンディング「やり直しのクリスマス会」","k":"END-G:G-1"},
 {"id":"G-2","t":"band","x":"12月24日。雪がやみ、山の上に、真っ青な空","k":"END-G:G-2"},
 {"id":"G-3","t":"band","x":"ホール。ソラシドが、柱時計のねじを巻く。針は、もうずれていない","k":"END-G:G-3"},
@@ -71778,6 +72264,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"G-17s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"あつさん。……今回は、2人で解きました。引き分けです","e":"normal","k":"END-G:G-17s"},
 {"id":"G-18s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"次も、2人でね。……今度は、最初から最後まで、みんなで笑ってよう","e":"normal","k":"END-G:G-18s"},
 {"id":"G-19","t":"band","x":"窓の外。雪の空を、赤いサンタのそりが、鈴を鳴らして横切っていった","k":"END-G:G-19"},
+{"id":"G-22","t":"band","x":"夜。片づけの終わったホールで、柱時計が、正しい時刻に0時を打った。13回目の鐘は、もう、鳴らなかった","k":"END-G:G-22"},
+{"id":"G-23","t":"band","x":"もみの木の下の箱は、全部開けられて、空っぽになった。その空っぽの箱を、誰も片づけようとはしなかった。中身の代わりに、その夜のことが入っている気がしたから","k":"END-G:G-23"},
 {"id":"G-20g3","c":{"any":[{"all":[{"k":"score","op":">=","v":7}]}]},"t":"band","x":"7つの問いを、どれも一度目で言い当てた。迷いのない推理の夜だった","k":"END-G:G-20g3"},
 {"id":"G-20g2","c":{"any":[{"all":[{"k":"score","op":">=","v":4},{"k":"score","op":"<=","v":6}]}]},"t":"band","x":"7つの問いのうち、いくつもを一度目で言い当てた。迷いながらも、まっすぐな推理の夜だった","k":"END-G:G-20g2"},
 {"id":"G-20g1","c":{"any":[{"all":[{"k":"score","op":"<=","v":3}]}]},"t":"band","x":"何度も迷った。それでも、最後まで考えることをやめなかった推理の夜だった","k":"END-G:G-20g1"},
@@ -71814,14 +72302,17 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"N-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"うん。……次は、誰も失わないで解こう。2人で","e":"normal","k":"END-N:N-13s"},
 {"id":"N-13b","t":"band","x":"昼すぎ。きゅうこは、ふもとから来た大人たちに付き添われて、山道を下りていった。ドラが、その少し後ろを、黙って歩いていく","k":"END-N:N-13b"},
 {"id":"N-13c","t":"line","w":"kyuko","x":"(1度だけ振り返る)……ごめんね。……みんなのこと、ずっと、忘れないから","f":"far","e":"crying","k":"END-N:N-13c"},
-{"id":"N-13d","t":"band","x":"ふもとへ続く足跡の中に、小さな足跡が1つ。今度は、後ろ向きに戻ってくることは、なかった","k":"END-N:N-13d"},
+{"id":"N-13d","t":"band","x":"ふもとへ続く足跡の中に、小さな足跡が1つ。今度は、同じ足跡を踏んで戻ってくることは、なかった","k":"END-N:N-13d"},
 {"id":"N-13e","t":"band","x":"ボーン……(誰もいないホールで、柱時計が、正しい時刻を告げる)","fx":["se"],"se":"bell","k":"END-N:N-13e"},
 {"id":"N-13f","t":"band","x":"事件は、解けた。けれど、鳴らなかった鐘も、届かなかった声も、もう戻らない。雪だけが、何もなかったように、山を白く塗りかえていった","k":"END-N:N-13f"},
 {"id":"N-14","t":"band","x":"♪(どこかで、子守歌が、小さく鳴っている)","fx":["se"],"se":"music","k":"END-N:N-14"},
+{"id":"N-17","t":"band","x":"ふもとへ下りる車の窓から、ペンションの屋根が、雪の中に小さく見えた。煙突から、細い煙が1本だけ、まだ上っていた","k":"END-N:N-17"},
+{"id":"N-18","t":"band","x":"その年のクリスマス会は、開かれなかった。マフラーは、渡せる人の首にだけ巻かれ、残りは、ホールの椅子の上に、1本ずつ、そっと置いていかれた","k":"END-N:N-18"},
 {"id":"N-15x[score>=6]","c":{"any":[{"all":[{"k":"score","op":">=","v":6}]}]},"t":"band","x":"6つの問いを、どれも一度目で言い当てた。……それでも、届かないことがあった","k":"END-N:N-15x[score>=6]"},
 {"id":"N-15y[score>=3 かつ score<=5]","c":{"any":[{"all":[{"k":"score","op":">=","v":3},{"k":"score","op":"<=","v":5}]}]},"t":"band","x":"いくつもの問いを、一度目で言い当てた。……あと少し早く、たどり着けていたら","k":"END-N:N-15y[score>=3 かつ score<=5]"},
 {"id":"N-15z[score<=2]","c":{"any":[{"all":[{"k":"score","op":"<=","v":2}]}]},"t":"band","x":"何度も迷った。……それでも、最後まで考えることだけは、やめなかった","k":"END-N:N-15z[score<=2]"},
-{"id":"N-16","t":"band","x":"——1回目の推理で、たどり着けていたなら(章を選んで、読み直せる)","k":"END-N:N-16"}],"jumpOnly":true,"ending":{"id":"END-N","kind":"normal","label":"ノーマルグッド","name":"届かなかった鐘"}},
+{"id":"N-16","t":"band","x":"——1回目の推理で、たどり着けていたなら","k":"END-N:N-16"},
+{"id":"N-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-N:N-99"}],"jumpOnly":true,"ending":{"id":"END-N","kind":"normal","label":"ノーマルグッド","name":"届かなかった鐘"}},
 {"id":"OUT-N","chapter":"END","title":"画面の前で(ノーマルグッドのあと)","cond":null,"bgm":"melo_sad_song_short","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-N-1","t":"band","x":"画面の前。誰も、すぐには口を開かない","k":"OUT-N:OUT-N-1"},
 {"id":"OUT-N-1b","t":"line","w":"myua","x":"……怖かった……。ゲームなのに、まだ手が震えてる","f":"close","e":"crying","k":"OUT-N:OUT-N-1b"},
 {"id":"OUT-N-2","t":"line","w":"momosuke","x":"ゲームの中のもも……いなくなっちゃった……","e":"crying","k":"OUT-N:OUT-N-2"},
@@ -71839,41 +72330,80 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"A-5b","t":"line","w":"kiki","x":"……ドラさん、最後まで、一度も、言い訳をしなかったでつ","e":"troubled","k":"END-A:A-5b"},
 {"id":"A-6","t":"band","x":"ドラのポケットから、ローズ色のリボンの端が、少しだけのぞいていた","k":"END-A:A-6"},
 {"id":"A-7","t":"line","w":"dra","x":"(小さく)……これで、いいんだ。……雪が溶けたら、遠くへ行けよ","e":"normal","k":"END-A:A-7"},
+{"id":"A-10","t":"band","x":"ドラが下りていった山道の雪には、大きな足跡が1列だけ続いていた。ふもとに着くまで、その足跡は、一度も乱れなかった","k":"END-A:A-10"},
+{"id":"A-11","t":"band","x":"クリスマス会は、開かれなかった。ドラのクッキーの缶は、台所の棚の上に、ふたを閉じたまま残された","k":"END-A:A-11"},
+{"id":"A-12[f_endA2=0]","c":{"any":[{"all":[{"k":"f_endA2","op":"=","v":0}]}]},"t":"line","w":"momosuke","x":"ドラちゃんが、黒いサンタなわけないよ……。もも、ずっと一緒にいたもん……","e":"crying","k":"END-A:A-12[f_endA2=0]"},
+{"id":"A-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……推理は、通りました。誰も、反論しませんでした。ドラさん本人も。……なのに、少しも、終わった気がしません","e":"troubled","k":"END-A:A-13a"},
+{"id":"A-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……推理、通っちゃった。ドラちゃんも、うなずいた。……なのに、なんで、こんなに苦しいんだよ","e":"troubled","k":"END-A:A-13s"},
+{"id":"A-14","t":"band","x":"春になって、ふもとの町から、ドラの手紙が届いた。『おでは、元気だ。みんなも、元気か』。手紙の端に、クッキーのくずが1つだけ挟まっていた","k":"END-A:A-14"},
+{"id":"A-15","t":"line","w":"myua","x":"……ドラケン、ばか……。元気なわけ、ないぢゃん……","e":"crying","k":"END-A:A-15"},
+{"id":"A-16","t":"band","x":"返事の手紙には、誰も、事件のことを書かなかった。書けば、あの推理が、本当になってしまう気がして","k":"END-A:A-16"},
+{"id":"A-17","t":"band","x":"手がかり帳には、白いままの欄が1つ残っていた。ドラが、なぜ、あんなにおだやかな顔をしていたのか。その欄を埋める日は、来なかった","k":"END-A:A-17"},
+{"id":"A-18","t":"line","w":"kiki","x":"……ドラさんの言い訳、ノートに書く欄、空けておいたでつ。……まだ、空いてまつ","e":"troubled","k":"END-A:A-18"},
+{"id":"A-19","t":"band","x":"雪どけの水が、山道を流れていく。大きな足跡も、もう、どこにも残っていなかった","k":"END-A:A-19"},
+{"id":"A-20","t":"band","x":"ふもとの町で、ドラが何を話したのか。助手たちは、誰も聞きに行かなかった。聞けば、ドラの守った物が、壊れてしまう気がしたから","k":"END-A:A-20"},
 {"id":"A-8","t":"band","x":"♪……ポロン……(誰もいないペンションで、オルゴールが、1つだけ鳴った)","fx":["se"],"se":"music","k":"END-A:A-8"},
-{"id":"A-9","t":"band","x":"——本当に、これでよかったのか(章を選んで、読み直せる)","k":"END-A:A-9"}],"jumpOnly":true,"ending":{"id":"END-A","kind":"another","label":"偽りエンド","name":"偽りの解決"}},
+{"id":"A-9","t":"band","x":"——本当に、これでよかったのか","k":"END-A:A-9"},
+{"id":"A-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-A:A-99"}],"jumpOnly":true,"ending":{"id":"END-A","kind":"another","label":"偽りエンド","name":"偽りの解決"}},
 {"id":"OUT-A","chapter":"END","title":"画面の前で(偽りエンドのあと)","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-A-1","t":"band","x":"画面の前","k":"OUT-A:OUT-A-1"},
 {"id":"OUT-A-2","t":"line","w":"dra","x":"……ゲームの中のおで、なんで、あんな顔してたんだろうな","e":"troubled","k":"OUT-A:OUT-A-2"},
 {"id":"OUT-A-3","t":"line","w":"myua","x":"……なんか、すっきりしないね","e":"troubled","k":"OUT-A:OUT-A-3"},
 {"id":"OUT-A-4","t":"line","w":"sorashido","x":"記録しておきます。……もう1度、遊ぶべきかもしれません","e":"normal","k":"OUT-A:OUT-A-4"}],"outside":true},
 {"id":"END-B","chapter":"END","title":"","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"OUT-B","rows":[{"id":"B-1","t":"band","x":"十三番目の鐘 エンディング「誰もいない聖夜」","k":"END-B:B-1"},
-{"id":"B-1b","t":"line","w":"ichika","x":"……雪が、このままやんでいれば。あと1日で、山道があくはずです","k":"END-B:B-1b"},
+{"id":"B-1b[acc_ichika=0]","c":{"any":[{"all":[{"k":"acc_ichika","op":"=","v":0}]}]},"t":"line","w":"ichika","x":"……雪が、このままやんでいれば。あと1日で、山道があくはずです","k":"END-B:B-1b[acc_ichika=0]"},
+{"id":"B-1c[acc_ichika=1]","c":{"any":[{"all":[{"k":"acc_ichika","op":"=","v":1}]}]},"t":"line","w":"kiki","x":"……雪が、このままやんでいれば。あと1日で、山道があくはずでつ","e":"troubled","k":"END-B:B-1c[acc_ichika=1]"},
 {"id":"B-2","t":"band","x":"ボーン……ボーン……(その夜。柱時計が、また早く鳴る)","fx":["se"],"se":"bell","seN":2,"k":"END-B:B-2"},
 {"id":"B-3","t":"band","x":"ブツン(停電)","fx":["se"],"se":"impact","k":"END-B:B-3"},
 {"id":"B-4","t":"band","x":"……っ！(2階で、短い悲鳴)","fx":["se"],"se":"impact","k":"END-B:B-4"},
 {"id":"B-5","t":"band","x":"朝。鍵をかけた部屋の扉は、閉まったまま。……なのに、2階の廊下の床に、赤黒い筋が1本、階段のほうへ伸びていた","fx":["red"],"k":"END-B:B-5"},
+{"id":"B-5b[acc_kuroba=0 かつ acc_shirase=0 かつ acc_erubin=0 かつ acc_momosuke=0 かつ acc_mochimaru=0]","c":{"any":[{"all":[{"k":"acc_kuroba","op":"=","v":0},{"k":"acc_shirase","op":"=","v":0},{"k":"acc_erubin","op":"=","v":0},{"k":"acc_momosuke","op":"=","v":0},{"k":"acc_mochimaru","op":"=","v":0}]}]},"t":"band","x":"封じた扉を、何度叩いても、返事は無かった。鍵を開けると、部屋は空っぽだった。{犯人にした人}の姿は、どこにも無い。赤い筋は、その部屋の前から始まっていた","k":"END-B:B-5b[acc_kuroba=0 かつ acc_shirase=0 かつ acc_erubin=0 かつ acc_momosuke=0 かつ acc_mochimaru=0]"},
+{"id":"B-5bd[acc_kuroba=1 または acc_shirase=1 または acc_erubin=1 または acc_momosuke=1 または acc_mochimaru=1]","c":{"any":[{"all":[{"k":"acc_kuroba","op":"=","v":1}]},{"all":[{"k":"acc_shirase","op":"=","v":1}]},{"all":[{"k":"acc_erubin","op":"=","v":1}]},{"all":[{"k":"acc_momosuke","op":"=","v":1}]},{"all":[{"k":"acc_mochimaru","op":"=","v":1}]}]},"t":"band","x":"名前を書いた紙を貼った扉を、何度叩いても、返事は無かった。鍵を開けると、部屋は空っぽだった。扉の紙だけが、赤く濡れていた。赤い筋は、その部屋の前から始まっていた","k":"END-B:B-5bd[acc_kuroba=1 または acc_shirase=1 または acc_erubin=1 または acc_momosuke=1 または acc_mochimaru=1]"},
+{"id":"B-5c","t":"band","x":"鍵は、たしかにかけた。残った全員が、その音を聞いていた","k":"END-B:B-5c"},
+{"id":"B-5e","t":"band","x":"誰も、自分の手の中の鍵から、目を離せなかった","k":"END-B:B-5e"},
+{"id":"B-5d","t":"band","x":"黒いサンタだと決めた人が、消えた。……それなら、黒いサンタは、まだ、この宿の中にいる","k":"END-B:B-5d"},
 {"id":"B-6","t":"panel","x":"","ops":[],"stamp":1,"k":"END-B:B-6"},
 {"id":"B-6b","t":"band","x":"その日の夕方から、また吹雪になった。あきかけた山道は、再び雪に埋もれた","k":"END-B:B-6b"},
 {"id":"B-6d","t":"line","secret":true,"x":"……山道があく前に。……全部、終わらせなきゃ","n":"？？？","e":"troubled","k":"END-B:B-6d"},
-{"id":"B-7","t":"band","x":"次の夜も、鐘。ききの見張りのノートが、途中のページで止まっていた。ページの上に、赤い指の跡が1つ","fx":["bleed"],"k":"END-B:B-7"},
-{"id":"B-7b","t":"line","w":"myua","x":"ひめちんのノート……途中で、止まってる……やだ……","e":"crying","k":"END-B:B-7b"},
+{"id":"B-7[acc_kiki=0]","c":{"any":[{"all":[{"k":"acc_kiki","op":"=","v":0}]}]},"t":"band","x":"次の夜も、鐘。ききの見張りのノートが、途中のページで止まっていた。ページの上に、赤い指の跡が1つ","fx":["bleed"],"k":"END-B:B-7[acc_kiki=0]"},
+{"id":"B-7k[acc_kiki=1]","c":{"any":[{"all":[{"k":"acc_kiki","op":"=","v":1}]}]},"t":"band","x":"次の夜も、鐘。ホールの見張りの椅子が、1つ、空になっていた。椅子の上に、赤い指の跡が1つ","fx":["bleed"],"k":"END-B:B-7k[acc_kiki=1]"},
+{"id":"B-7b[acc_kiki=0 かつ acc_myua=0]","c":{"any":[{"all":[{"k":"acc_kiki","op":"=","v":0},{"k":"acc_myua","op":"=","v":0}]}]},"t":"line","w":"myua","x":"ひめちんのノート……途中で、止まってる……やだ……","e":"crying","k":"END-B:B-7b[acc_kiki=0 かつ acc_myua=0]"},
+{"id":"B-7m[acc_myua=1]","c":{"any":[{"all":[{"k":"acc_myua","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"ききのノート……途中で、止まってる……。きき……","e":"crying","k":"END-B:B-7m[acc_myua=1]"},
+{"id":"B-7y[acc_kiki=1]","c":{"any":[{"all":[{"k":"acc_kiki","op":"=","v":1}]}]},"t":"line","w":"myua","x":"見張りの椅子……誰も、座ってない……やだ……","e":"crying","k":"END-B:B-7y[acc_kiki=1]"},
 {"id":"B-8","t":"panel","x":"","ops":[],"stamp":1,"k":"END-B:B-8"},
 {"id":"B-9","t":"band","x":"その次の夜。台所の床に、ドラの帽子と、割れたココアのカップ。カップの周りの赤は、ココアの色ではなかった","k":"END-B:B-9"},
-{"id":"B-9b","t":"line","w":"atsu","x":"ドラちゃんの帽子……ドラちゃん……返事、して……","e":"troubled","k":"END-B:B-9b"},
+{"id":"B-9b[acc_atsu=0]","c":{"any":[{"all":[{"k":"acc_atsu","op":"=","v":0}]}]},"t":"line","w":"atsu","x":"ドラちゃんの帽子……ドラちゃん……返事、して……","e":"troubled","k":"END-B:B-9b[acc_atsu=0]"},
+{"id":"B-9x[acc_atsu=1]","c":{"any":[{"all":[{"k":"acc_atsu","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"ドラさんの帽子……ドラさん……返事を、してください……","e":"troubled","k":"END-B:B-9x[acc_atsu=1]"},
+{"id":"B-9c[acc_myua=0]","c":{"any":[{"all":[{"k":"acc_myua","op":"=","v":0}]}]},"t":"line","w":"myua","x":"……誰か、まだ、いるよね？ ……みんな、ホールに、いるよね……？","e":"crying","k":"END-B:B-9c[acc_myua=0]"},
+{"id":"B-9m[acc_myua=1]","c":{"any":[{"all":[{"k":"acc_myua","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……誰か、まだ、いるよね？ ……みんな、ホールに、いるよね……？","e":"troubled","k":"END-B:B-9m[acc_myua=1]"},
 {"id":"B-10","t":"panel","x":"","ops":[],"stamp":1,"k":"END-B:B-10"},
-{"id":"B-11","t":"band","x":"夜が来るたびに、ホールのろうそくが、1つずつ消えていく。その次の夜、開かずの部屋のほうから、イチーカの悲鳴が、短く途切れた","k":"END-B:B-11"},
-{"id":"B-11b","t":"band","x":"次の朝。台所の床に、ひびの入ったノートパソコン。持ち主の姿は、どこにも無かった","k":"END-B:B-11b"},
-{"id":"B-12","t":"line","w":"myua","x":"あつくん……どこ……？ あつくん……！ ……あつくん、返事して……！","f":"close","e":"crying","k":"END-B:B-12"},
-{"id":"B-13","t":"band","x":"暗転。暗闇の中で、何かが倒れる音が、1つ","fx":["bleed"],"k":"END-B:B-13"},
+{"id":"B-11[acc_ichika=0]","c":{"any":[{"all":[{"k":"acc_ichika","op":"=","v":0}]}]},"t":"band","x":"夜が来るたびに、ホールのろうそくが、1つずつ消えていく。その次の夜、開かずの部屋のほうから、イチーカの悲鳴が、短く途切れた","k":"END-B:B-11[acc_ichika=0]"},
+{"id":"B-11i[acc_ichika=1]","c":{"any":[{"all":[{"k":"acc_ichika","op":"=","v":1}]}]},"t":"band","x":"夜が来るたびに、ホールのろうそくが、1つずつ消えていく。その次の夜、2階の奥のほうから、短い悲鳴が、途切れた","k":"END-B:B-11i[acc_ichika=1]"},
+{"id":"B-11c[acc_ichika=0]","c":{"any":[{"all":[{"k":"acc_ichika","op":"=","v":0}]}]},"t":"band","x":"駆けつけた時、開かずの部屋の扉は開いたままだった。床に、首の鍵だけが、ぽつんと落ちていた","k":"END-B:B-11c[acc_ichika=0]"},
+{"id":"B-11y[acc_ichika=1]","c":{"any":[{"all":[{"k":"acc_ichika","op":"=","v":1}]}]},"t":"band","x":"駆けつけた時、客室の扉は開いたままだった。床に、ろうそくが1本、まだ細い煙を上げていた","k":"END-B:B-11y[acc_ichika=1]"},
+{"id":"B-11e","t":"panel","x":"","ops":[],"stamp":1,"k":"END-B:B-11e"},
+{"id":"B-11f[acc_ichika=0 かつ acc_atsu=0 かつ acc_sorashido=0]","c":{"any":[{"all":[{"k":"acc_ichika","op":"=","v":0},{"k":"acc_atsu","op":"=","v":0},{"k":"acc_sorashido","op":"=","v":0}]}]},"t":"line","w":"atsu","x":"……イチーカさんまで……。ばこっちゃん、もう、1人で動かないで","e":"troubled","k":"END-B:B-11f[acc_ichika=0 かつ acc_atsu=0 かつ acc_sorashido=0]"},
+{"id":"B-11b[acc_sorashido=0]","c":{"any":[{"all":[{"k":"acc_sorashido","op":"=","v":0}]}]},"t":"band","x":"次の朝。台所の床に、ひびの入ったノートパソコン。持ち主の姿は、どこにも無かった","k":"END-B:B-11b[acc_sorashido=0]"},
+{"id":"B-11x[acc_sorashido=1]","c":{"any":[{"all":[{"k":"acc_sorashido","op":"=","v":1}]}]},"t":"band","x":"次の朝。廊下の床に、探偵の帽子。持ち主の姿は、どこにも無かった","k":"END-B:B-11x[acc_sorashido=1]"},
+{"id":"B-11d[acc_sorashido=0]","c":{"any":[{"all":[{"k":"acc_sorashido","op":"=","v":0}]}]},"t":"band","x":"割れた画面は、何も映さなかった。呼びかけても、記録係の声は、もう返ってこなかった","k":"END-B:B-11d[acc_sorashido=0]"},
+{"id":"B-11z[acc_sorashido=1]","c":{"any":[{"all":[{"k":"acc_sorashido","op":"=","v":1}]}]},"t":"band","x":"帽子は、まだ少しだけ温かかった。呼びかけても、返事は、もう返ってこなかった","k":"END-B:B-11z[acc_sorashido=1]"},
+{"id":"B-11g","t":"panel","x":"","ops":[],"stamp":1,"k":"END-B:B-11g"},
+{"id":"B-11h[acc_myua=0 かつ acc_sorashido=0]","c":{"any":[{"all":[{"k":"acc_myua","op":"=","v":0},{"k":"acc_sorashido","op":"=","v":0}]}]},"t":"line","w":"myua","x":"……誰も、返事、しない……。ねえ、みんな、手、離さないで……","e":"crying","k":"END-B:B-11h[acc_myua=0 かつ acc_sorashido=0]"},
+{"id":"B-11j","t":"band","x":"ホールのろうそくは、もう1本だけ。残った者は、背中を合わせて座っていた。誰も、目を閉じようとしなかった","k":"END-B:B-11j"},
+{"id":"B-12[acc_myua=0]","c":{"any":[{"all":[{"k":"acc_myua","op":"=","v":0}]}]},"t":"line","w":"myua","x":"あつくん……どこ……？ あつくん……！ ……あつくん、返事して……！","f":"close","e":"crying","k":"END-B:B-12[acc_myua=0]"},
+{"id":"B-12m[acc_myua=1]","c":{"any":[{"all":[{"k":"acc_myua","op":"=","v":1}]}]},"t":"band","x":"暗がりで、誰かが、あつの名前を呼び続けていた。返事は、なかった","k":"END-B:B-12m[acc_myua=1]"},
+{"id":"B-13","t":"band","x":"暗転。呼ぶ声が、途中で、ぷつりと途切れた。暗闇の中で、何かが倒れる音が、1つ","fx":["bleed"],"k":"END-B:B-13"},
 {"id":"B-14","t":"panel","x":"","ops":[],"stamp":"all","k":"END-B:B-14"},
 {"id":"B-15","t":"band","x":"誰もいないホール。床に点々と続く赤い跡の先で、もみの木の下の箱だけが、きれいに並んでいる","death":{"n":"みんな","p":"夜のホール","h":"夜が来るたびに、ろうそくが1つずつ消えていった"},"k":"END-B:B-15"},
+{"id":"B-15b","t":"band","x":"その夜からは、箱は、ひとつも減らなかった。……持ち主のほうが、ひとりも、残っていなかった","k":"END-B:B-15b"},
 {"id":"B-16","t":"band","x":"窓の外の雪原に、黒いサンタのシルエットが1つ","k":"END-B:B-16"},
 {"id":"B-17","t":"line","secret":true,"x":"……ふふ。……ふふふ、あはははは……","n":"？？？","e":"troubled","k":"END-B:B-17"},
-{"id":"B-18","t":"band","x":"——あの日、選んだ名前は、正しかったのか(章を選んで、読み直せる)","k":"END-B:B-18"}],"jumpOnly":true,"ending":{"id":"END-B","kind":"bad","label":"バッドエンド","name":"誰もいない聖夜"}},
+{"id":"B-18","t":"band","x":"——あの日、選んだ名前は、正しかったのか","k":"END-B:B-18"},
+{"id":"B-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-B:B-99"}],"jumpOnly":true,"ending":{"id":"END-B","kind":"bad","label":"バッドエンド","name":"誰もいない聖夜"}},
 {"id":"OUT-B","chapter":"END","title":"画面の前で(バッドエンドのあと)","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ゲーム機をかこむ助手たち(夜)","next":null,"rows":[{"id":"OUT-B-1","t":"band","x":"画面の前。エンディングの曲が、途中で、ぷつりと止まる","k":"OUT-B:OUT-B-1"},
 {"id":"OUT-B-2","t":"band","x":"画面が、勝手に暗くなる","k":"OUT-B:OUT-B-2"},
 {"id":"OUT-B-2b","t":"line","w":"momosuke","x":"怖……怖すぎ……。もう、ゲームの中、誰もいないじゃん……","e":"crying","k":"OUT-B:OUT-B-2b"},
 {"id":"OUT-B-3","t":"line","w":"kiki","x":"……で、電源、触ってないでつ……！","f":"close","e":"crying","k":"OUT-B:OUT-B-3"},
-{"id":"OUT-B-4","t":"band","x":"画面が戻る。セーブデータの名前が、変わっていた。にじんだ文字で——「残り 0人」","k":"OUT-B:OUT-B-4"},
+{"id":"OUT-B-4","t":"band","x":"画面が戻る。セーブデータの名前が、変わっていた。にじんだ文字で——「のこり 0人」","k":"OUT-B:OUT-B-4"},
 {"id":"OUT-B-5","t":"line","w":"sorashido","x":"……ワトソンくん、今のを記録——","e":"troubled","k":"OUT-B:OUT-B-5"},
 {"id":"OUT-B-6","t":"line","w":"watson","x":"……記録が、残っていません","e":"glitch","k":"OUT-B:OUT-B-6"},
 {"id":"OUT-B-7","t":"band","x":"暗転","k":"OUT-B:OUT-B-7"}],"outside":true},
@@ -71908,6 +72438,12 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"1-O-27","t":"band","x":"その夜、ペンション・シュプールでは、誰もいなくならなかった。——黒いサンタが、7人もいたのに","k":"C1-O:1-O-27"}],"jumpOnly":true},
 {"id":"END-O","chapter":"END","title":"おまけ「黒いサンタが7人いる」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-O","rows":[{"id":"O-1","t":"band","x":"十三番目の鐘 エンディング「黒いサンタが7人いる」","k":"END-O:O-1"},
 {"id":"O-2","t":"band","x":"次の朝。ホールのソファで、7人の黒いサンタが、毛布にくるまって、仲良く眠っていた","k":"END-O:O-2"},
+{"id":"O-10","t":"band","x":"毛布の端から、7本の黒いフードがのぞいている。どれが誰なのか、寝顔を見るまで分からない","k":"END-O:O-10"},
+{"id":"O-11","t":"line","w":"mochimaru","x":"……朝ごはんだっちー。……黒いサンタさんたち、起きるっちー","k":"END-O:O-11"},
+{"id":"O-12","t":"band","x":"7人の黒いサンタが、いっせいに、むくりと起き上がった。そのうち1人は、まだ、ケーキのお皿を抱えていた","k":"END-O:O-12"},
+{"id":"O-13","t":"line","w":"dra","x":"……おでじゃないぞ。おで、2皿だけだ","e":"happy","k":"END-O:O-13"},
+{"id":"O-14","t":"line","w":"kuroba","x":"(フードを脱ぎながら)……二度と着ないからな。……写真は、撮っていないだろうね","k":"END-O:O-14"},
+{"id":"O-15","t":"line","w":"erubin","x":"……ごめん、7枚撮った","e":"happy","k":"END-O:O-15"},
 {"id":"O-3","t":"band","x":"十三番目の鐘 —— おまけ、おしまい","k":"END-O:O-3"}],"ending":{"id":"END-O","kind":"omake","label":"おまけ","name":"黒いサンタが7人いる"}},
 {"id":"OUT-O","chapter":"END","title":"画面の前で(おまけのあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-O-0","t":"band","x":"画面の前。エンディングの曲が、にぎやかに流れている","k":"OUT-O:OUT-O-0"},
 {"id":"OUT-O-1","t":"line","w":"myua","x":"なにこれ！ ゲームの中のみんな、ゆるすぎぢゃん！","e":"happy","k":"OUT-O:OUT-O-1"},
@@ -71920,14 +72456,19 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-O2","chapter":"END","title":"おまけ「眠りのドラ」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-O2","rows":[{"id":"O2-1","t":"band","x":"十三番目の鐘 エンディング「眠りのドラ」","k":"END-O2:O2-1"},
 {"id":"O2-2","t":"band","x":"その夜から、ドラは「眠りのドラ」と呼ばれるようになった。謎が出るたびに、みんなが、ひじかけ椅子の前に集まった","k":"END-O2:O2-2"},
 {"id":"O2-3","t":"line","w":"dra","x":"よし。今夜の謎も、おでに任せろ。……ソラシド、あのちくっとするやつ、もう1本くれ","e":"happy","k":"END-O2:O2-3"},
-{"id":"O2-4","t":"line","w":"watson","x":"麻酔の針は、残り0本です。……黒いサンタの正体は、まだ、誰も知りません","e":"normal","k":"END-O2:O2-4"},
+{"id":"O2-4","t":"line","w":"watson","x":"眠りの針は、残り0本です。……黒いサンタの正体は、まだ、誰も知りません","e":"normal","k":"END-O2:O2-4"},
+{"id":"O2-10","t":"band","x":"その夜、ひじかけ椅子の前には、ココアと毛布と、なぜか枕が3つ置かれた","k":"END-O2:O2-10"},
+{"id":"O2-11","t":"line","w":"dra","x":"……針がないと、おで、眠れないぞ","e":"troubled","k":"END-O2:O2-11"},
+{"id":"O2-12","t":"line","w":"sorashido","x":"では、子守歌で。……ワトソンくん、お願いします","e":"normal","k":"END-O2:O2-12"},
+{"id":"O2-13","t":"line","w":"watson","x":"了解しました。……ぐぅ……ぐぅ……","e":"normal","k":"END-O2:O2-13"},
+{"id":"O2-14","t":"line","w":"atsu","x":"それ、ばこっちゃんのいびきのまねじゃん！笑","e":"happy","k":"END-O2:O2-14"},
 {"id":"O2-5","t":"band","x":"十三番目の鐘 —— おまけ、おしまい","k":"END-O2:O2-5"}],"ending":{"id":"END-O2","kind":"omake","label":"おまけ","name":"眠りのドラ"}},
-{"id":"OUT-O2","chapter":"END","title":"画面の前で(眠りのドラのあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-O2-0","t":"band","x":"画面の前。エンディングの曲に、ドラのいびきの声まねが、まだ重なっている","k":"OUT-O2:OUT-O2-0"},
-{"id":"OUT-O2-1","t":"line","w":"myua","x":"待って、完全にコナンくんのやつぢゃん！ 腕時計じゃなくて、パソコンから針出るの、こわすぎｗ","e":"excited","k":"OUT-O2:OUT-O2-1"},
+{"id":"OUT-O2","chapter":"END","title":"画面の前で(眠りのドラのあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-O2-0","t":"band","x":"画面の前。エンディングの曲に、ワトソンくんのいびきのまねが、まだ重なっている","k":"OUT-O2:OUT-O2-0"},
+{"id":"OUT-O2-1","t":"line","w":"myua","x":"待って、パソコンから針出るの、こわすぎw","e":"excited","k":"OUT-O2:OUT-O2-1"},
 {"id":"OUT-O2-2","t":"line","w":"dra","x":"ゲームの中のおで、寝てただけで、名探偵になってた。えへへ","e":"happy","k":"OUT-O2:OUT-O2-2"},
-{"id":"OUT-O2-3","t":"line","w":"sorashido","x":"……自分の声まね、あんなに低かったですか","e":"troubled","k":"OUT-O2:OUT-O2-3"},
-{"id":"OUT-O2-4","t":"line","w":"momosuke","x":"ソラちゃんのいびきのまね、うますぎw","e":"happy","k":"OUT-O2:OUT-O2-4"},
-{"id":"OUT-O2-5","t":"line","w":"kyuko","x":"でもさ、推理はちゃんと合ってるのが、ずるいよねぇ笑","e":"happy","k":"OUT-O2:OUT-O2-5"},
+{"id":"OUT-O2-3","t":"line","w":"sorashido","x":"……自分のいびき、あんなに低いですか","e":"troubled","k":"OUT-O2:OUT-O2-3"},
+{"id":"OUT-O2-4","t":"line","w":"momosuke","x":"ワトソンくんの、ソラちゃんのいびきのまね、うますぎw","e":"happy","k":"OUT-O2:OUT-O2-4"},
+{"id":"OUT-O2-5","t":"line","w":"kyuko","x":"でもさ、寝たまましゃべってるのに、ちょっと名探偵っぽいの、ずるいよねぇ笑","e":"happy","k":"OUT-O2:OUT-O2-5"},
 {"id":"OUT-O2-6","t":"line","w":"atsu","x":"ばこっちゃん、あの機能、本物のパソコンについてないよね？笑","e":"happy","k":"OUT-O2:OUT-O2-6"},
 {"id":"OUT-O2-7","t":"line","w":"sorashido","x":"……ノーコメントです笑","e":"happy","k":"OUT-O2:OUT-O2-7"},
 {"id":"OUT-O2-8","t":"band","x":"画面の中で、ひじかけ椅子のドラが、こくりと船をこいだ","k":"OUT-O2:OUT-O2-8"}],"outside":true},
@@ -71940,7 +72481,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-V-7","t":"line","w":"myua","x":"順番なんて、勘には関係ないの！ ……えーと。黒い服でしょ。夜中に、どこにでも出入りできるでしょ。暖炉から入れるでしょ","e":"excited","k":"C7-V:7-V-7"},
 {"id":"7-V-8","t":"line","w":"myua","x":"12月の24日の前に来て、みんなのプレゼントの箱に近づいて。……で、ひげ！ 白いひげ、まだ見つかってないぢゃん！","e":"excited","k":"C7-V:7-V-8"},
 {"id":"7-V-9","t":"line","w":"kiki","x":"……ひげの手がかりは、1つもありまちぇん","e":"troubled","k":"C7-V:7-V-9"},
-{"id":"7-V-10","t":"line","w":"myua","x":"見つかってないってことは、ずっと、つけたままなんだよ！ あつくんのやつ、借りるね。……謎は全て解けた!","e":"excited","k":"C7-V:7-V-10"},
+{"id":"7-V-10","t":"line","w":"myua","x":"見つかってないってことは、ずっと、つけたままなんだよ！ あつくんの決めるとこ、先にもらうね。……ぜーんぶ、分かっちゃった！","e":"excited","k":"C7-V:7-V-10"},
 {"id":"7-V-11","t":"line","w":"myua","x":"黒いサンタの正体は——サンタさん本人！！","f":"close","e":"excited","k":"C7-V:7-V-11"},
 {"id":"7-V-12","t":"band","x":"ホールが、しんと静まりかえった","k":"C7-V:7-V-12"},
 {"id":"7-V-13","t":"line","w":"momosuke","x":"……サンタさん、本人w","e":"happy","k":"C7-V:7-V-13"},
@@ -71955,6 +72496,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-O3","chapter":"END","title":"おまけ「助手の名推理」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-O3","rows":[{"id":"O3-1","t":"band","x":"十三番目の鐘 エンディング「助手の名推理」","k":"END-O3:O3-1"},
 {"id":"O3-2","t":"band","x":"その夜、ホールの暖炉の前には、牛乳とクッキーと、「サンタさんへ じしゅしてください みゅあ」と書いたカードが置かれた","k":"END-O3:O3-2"},
 {"id":"O3-3","t":"band","x":"朝になると、クッキーは1枚もなかった。……ドラは、何も知らないと言った","k":"END-O3:O3-3"},
+{"id":"O3-10","t":"line","w":"myua","x":"ほら！ クッキー、なくなってるぢゃん！ サンタさん、来たんだよ！ 勘、当たってたぢゃん！","e":"excited","k":"END-O3:O3-10"},
+{"id":"O3-11","t":"line","w":"dra","x":"(口のまわりのくずを、そっとぬぐう)……おで、何も知らない","e":"troubled","k":"END-O3:O3-11"},
+{"id":"O3-12","t":"line","w":"kiki","x":"……ドラさんの帽子から、また、くずが落ちてまつ","e":"troubled","k":"END-O3:O3-12"},
+{"id":"O3-13","t":"band","x":"カードの裏には、太い字で、返事が書き足されていた。『じしゅは しません。おいしかったです。 サンタ』","k":"END-O3:O3-13"},
+{"id":"O3-14","t":"line","w":"myua","x":"……ほらね！？ サンタさんぢゃん！！","e":"surprise","k":"END-O3:O3-14"},
 {"id":"O3-4","t":"band","x":"黒いサンタの正体は、まだ、分からないまま","k":"END-O3:O3-4"},
 {"id":"O3-5","t":"band","x":"十三番目の鐘 —— おまけ、おしまい","k":"END-O3:O3-5"}],"ending":{"id":"END-O3","kind":"omake","label":"おまけ","name":"助手の名推理"}},
 {"id":"OUT-O3","chapter":"END","title":"画面の前で(助手の名推理のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-O3-0","t":"band","x":"画面の前。コントローラーを握ったまま、みゅあが、まっ赤になっている","k":"OUT-O3:OUT-O3-0"},
@@ -71985,6 +72531,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"1-O4-18","t":"band","x":"ドラのほかに、気づいた人は、いなかった","k":"C1-O4:1-O4-18"}],"jumpOnly":true,"outside":true},
 {"id":"END-O4","chapter":"END","title":"おまけ「画面の外のクリスマス」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"O4-1","t":"band","x":"十三番目の鐘 エンディング「画面の外のクリスマス」","k":"END-O4:O4-1"},
 {"id":"O4-2","t":"band","x":"ゲームの外のクリスマスは、誰もいなくならずに、朝までにぎやかだった","k":"END-O4:O4-2"},
+{"id":"O4-10","t":"band","x":"プレゼント交換のくじは、3周した。誰のプレゼントも、最後は、ちゃんと誰かの手に渡った","k":"END-O4:O4-10"},
+{"id":"O4-11","t":"line","w":"momosuke","x":"ねえ、来年も、こうしようね！ ゲームの中じゃなくて、こっちで！","e":"happy","k":"END-O4:O4-11"},
+{"id":"O4-12","t":"line","w":"kyuko","x":"……ほい。来年も、耳あて、持ってくるよ","e":"normal","k":"END-O4:O4-12"},
+{"id":"O4-13","t":"band","x":"テーブルの隅のゲーム機は、朝まで、誰にも触られなかった。画面は、ずっと暗いままだった。……たぶん","k":"END-O4:O4-13"},
 {"id":"O4-3","t":"band","x":"十三番目の鐘 —— おまけ、おしまい","k":"END-O4:O4-3"}],"outside":true,"ending":{"id":"END-O4","kind":"omake","label":"おまけ","name":"画面の外のクリスマス"}},
 {"id":"IF1-1","chapter":"END","title":"離れない","cond":null,"bgm":"melo_sad_song_short","bg":"夕方の2階の廊下","next":"IF1-2","rows":[{"id":"IF1-1-1","t":"band","x":"——これは、起きなかった夜の話","k":"IF1-1:IF1-1-1"},
 {"id":"IF1-1-2","t":"band","x":"夕方。鏡の廊下から戻る途中。白いケープの背中が、1人で、自分の部屋のほうへ歩いていくのが見えた","k":"IF1-1:IF1-1-2"},
@@ -72035,7 +72585,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"IF1-3-11","t":"band","x":"板の向こうから、黒い服の子が出てきた。フードがずれて、見なれたローズ色の髪がこぼれる。——きゅうこだった。唇は紫で、指先は真っ白に凍えていた","k":"IF1-3:IF1-3-11"},
 {"id":"IF1-3-11b","t":"line","w":"myua","x":"……うそ。きゅきゅ……？ なんで、そんなかっこう……","e":"crying","k":"IF1-3:IF1-3-11b"},
 {"id":"IF1-3-11ca","t":"line","w":"atsu","x":"……きゅうこ、ちゃん……？","e":"troubled","k":"IF1-3:IF1-3-11ca"},
-{"id":"IF1-3-11cs","t":"line","w":"sorashido","x":"……きゅうこちゃん……？","e":"troubled","k":"IF1-3:IF1-3-11cs"},
+{"id":"IF1-3-11cs","t":"line","w":"sorashido","x":"……きゅうこさん……？","e":"troubled","k":"IF1-3:IF1-3-11cs"},
 {"id":"IF1-3-12","t":"line","w":"kyuko","x":"一晩じゅう、鏡の裏で待ってたんだ。……来なかったね、白瀬さん","f":"close","e":"crying","k":"IF1-3:IF1-3-12"},
 {"id":"IF1-3-13","t":"line","w":"kyuko","x":"来たら、閉めるつもりだった。あの夜のお母さんと、同じ寒さの中に。……でも、来なかった。来ないで、ちゃんと、ごめんなさいって言った","e":"crying","k":"IF1-3:IF1-3-13"},
 {"id":"IF1-3-14","t":"line","w":"shirase","x":"(息を飲む)……あの夜の、お母さん……。あなた、カノンさんの……","k":"IF1-3:IF1-3-14"},
@@ -72049,12 +72599,23 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-I1","chapter":"END","title":"もしも「守られた手袋」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(朝)","next":"OUT-IF1","rows":[{"id":"I1-1","t":"band","x":"十三番目の鐘 エンディング「守られた手袋」","k":"END-I1:I1-1"},
 {"id":"I1-2","t":"band","x":"山道があいた日。きゅうこは、自分の足で、ふもとへ下りた。その横を、白瀬が歩いていた","k":"END-I1:I1-2"},
 {"id":"I1-3","t":"band","x":"きゅうこの右手には、赤い毛糸の手袋が片方。白瀬の左手にも、片方","k":"END-I1:I1-3"},
+{"id":"I1-10","t":"band","x":"ふもとへ下りる前の晩、きゅうこは、ホールのみんなの前で、全部を話した。黒い服のこと。柱時計の13分。壁の中の通り道。……そして、裏口の外の、黒羽のこと","k":"END-I1:I1-10"},
+{"id":"I1-11","t":"band","x":"誰も、途中で口を挟まなかった。話し終えたきゅうこの前に、もちまるが、黙ってスープの器を置いた","k":"END-I1:I1-11"},
+{"id":"I1-12","t":"line","w":"dra","x":"……おで、ふもとまで、ついてく。……それくらいは、させてくれ","e":"troubled","k":"END-I1:I1-12"},
+{"id":"I1-13","t":"line","w":"shirase","x":"わたしも、話します。12年前の聖夜のこと。わたしが閉めた扉のこと。……今度は、黙っていません","k":"END-I1:I1-13"},
+{"id":"I1-14a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……きゅうこちゃんが黒羽さんにしたことは、なくならない。白瀬さんが閉めた扉も。……でも、話す人が、2人になった","e":"troubled","k":"END-I1:I1-14a"},
+{"id":"I1-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"きゅうこさんのしたことも、白瀬さんの閉めた扉も、消えません。……それでも、語る人が、2人になりました","e":"troubled","k":"END-I1:I1-14s"},
 {"id":"I1-4","t":"band","x":"黒羽の席の懐中時計は、23時47分で止まったまま。誰も、そのねじを巻かなかった","k":"END-I1:I1-4"},
+{"id":"I1-15","t":"band","x":"ききは、見張りの当番表の最後の頁に、小さく書き足した。『12月21日の夜。白瀬さん、無事』。その1行だけは、何度も指でなぞった","k":"END-I1:I1-15"},
+{"id":"I1-16","t":"band","x":"えるびんのカメラには、山道を下りていく3人の背中が残った。少し後ろを、ドラが歩いていた。前の2人の並んだ手は、片方ずつ、赤かった","k":"END-I1:I1-16"},
+{"id":"I1-17","t":"band","x":"見送ったあと、ホールに戻ったみんなは、しばらく、誰も暖炉の前から動かなかった。2人ぶん空いた椅子と、1人ぶん空いた椅子。数え方が、ひとつ違うだけだった","k":"END-I1:I1-17"},
+{"id":"I1-18","t":"line","w":"mochimaru","x":"……黒羽さまの席にも、スープ、置いておくっちー。……冷めたら、ぼくが飲むっちー","k":"END-I1:I1-18"},
+{"id":"I1-19","t":"line","w":"myua","x":"……あたし、ほっとしていいのか、分かんない。……でも、白瀬さんが手袋してるの見て、ちょっとだけ、泣きそうになった","e":"troubled","k":"END-I1:I1-19"},
 {"id":"I1-5","t":"band","x":"——失ったものは、戻らない。この夜、救えたのは、一人だけだった","k":"END-I1:I1-5"},
 {"id":"I1-6","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-I1:I1-6"}],"ending":{"id":"END-I1","kind":"ifroute","label":"もしも","name":"守られた手袋"}},
 {"id":"OUT-IF1","chapter":"END","title":"画面の前で(守られた手袋のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-IF1-1","t":"band","x":"画面の前。誰も、すぐにはコントローラーを置かなかった","k":"OUT-IF1:OUT-IF1-1"},
 {"id":"OUT-IF1-2","t":"line","w":"kiki","x":"……白瀬さん、ちゃんと話せたでつ。……ゲームの中の私、待っててよかったでつ","e":"crying","k":"OUT-IF1:OUT-IF1-2"},
-{"id":"OUT-IF1-3","t":"line","w":"dra","x":"でも、黒羽のおっちゃんは、戻らなかったな","e":"troubled","k":"OUT-IF1:OUT-IF1-3"},
+{"id":"OUT-IF1-3","t":"line","w":"dra","x":"でも、黒羽さんは、戻らなかったな","e":"troubled","k":"OUT-IF1:OUT-IF1-3"},
 {"id":"OUT-IF1-4","t":"line","w":"sorashido","x":"1人を守っても、もう1人は戻らない。……『もしも』でも、そこは変えなかったんですね","e":"normal","k":"OUT-IF1:OUT-IF1-4"},
 {"id":"OUT-IF1-5","t":"line","w":"kyuko","x":"……手袋、あったかそうだったな。ゲームの中の俺、ちょっとだけ、救われてた。……ちょっとだけ、な","e":"normal","k":"OUT-IF1:OUT-IF1-5"},
 {"id":"OUT-IF1-6","t":"band","x":"画面の隅で、金の文字が、静かに光っていた","k":"OUT-IF1:OUT-IF1-6"}],"outside":true},
@@ -72064,10 +72625,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"IF2-1-4","t":"band","x":"ランプを低くかざす。階段の板は、端から端まで、乾いていた。廊下にも、扉の前にも、濡れた足あとは1つも無い","k":"IF2-1:IF2-1-4"},
 {"id":"IF2-1-5","t":"line","n":"祖父","x":"(ランプを握りしめる)……黒羽さん。あなたは、うそをついたな","k":"IF2-1:IF2-1-5"},
 {"id":"IF2-1-6","t":"band","x":"祖父は、階段を駆け下りた","k":"IF2-1:IF2-1-6"}],"jumpOnly":true},
-{"id":"IF2-2","chapter":"END","title":"灯りを持つ手","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"12年前の裏口","next":"IF2-3","rows":[{"id":"IF2-2-1","t":"band","x":"ガタン！(台所の奥。祖父が、裏口のかんぬきを外す)","fx":["se"],"se":"impact","k":"IF2-2:IF2-2-1"},
+{"id":"IF2-2","chapter":"END","title":"灯りを持つ手","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"12年前の夜の裏口(吹雪)","next":"IF2-3","rows":[{"id":"IF2-2-1","t":"band","x":"ガタン！(台所の奥。祖父が、裏口のかんぬきを外す)","fx":["se"],"se":"impact","k":"IF2-2:IF2-2-1"},
 {"id":"IF2-2-2","t":"band","x":"扉の外は、真っ白な吹雪。ランプの火が、大きく揺れる","k":"IF2-2:IF2-2-2"},
-{"id":"IF2-2-3","t":"line","n":"祖父","x":"もちまる！ 裏口に、ありったけの灯りを。それから、鍋を火にかけておくれ","k":"IF2-2:IF2-2-3"},
-{"id":"IF2-2-4","t":"line","w":"mochimaru","x":"はいっちー！ スープ、ずっと温めてあるっちー！","k":"IF2-2:IF2-2-4"},
+{"id":"IF2-2-3","t":"line","n":"祖父","x":"もちまる！ 下りてきておくれ！ 裏口に、ありったけの灯りを","k":"IF2-2:IF2-2-3"},
+{"id":"IF2-2-4","t":"line","w":"mochimaru","x":"(階段の上から、転がるように駆け下りて)はいっちー！ スープ、ずっと温めてあるっちー！","k":"IF2-2:IF2-2-4"},
 {"id":"IF2-2-5","t":"band","x":"台所の隅に、白瀬が立ちつくしていた。かんぬきを下ろした手を、もう片方の手で押さえて","k":"IF2-2:IF2-2-5"},
 {"id":"IF2-2-6","t":"line","w":"shirase","x":"……わたし、言われた通りに、閉めて……。外に、まだ、誰か……？","k":"IF2-2:IF2-2-6"},
 {"id":"IF2-2-7","t":"line","n":"祖父","x":"あなたのせいではありませんよ。……さあ、このランプを、扉の外へ高く掲げてください。鐘の代わりの、目印です","k":"IF2-2:IF2-2-7"},
@@ -72089,8 +72650,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"IF2-3-9","t":"band","x":"暖炉のそばの椅子で、黒羽が、懐中時計のふたを開けて、閉じた。誰とも目を合わせず、山道があいた朝、黙って出ていった","k":"IF2-3:IF2-3-9"},
 {"id":"IF2-3-10","t":"band","x":"楽譜のケースは、カノンの部屋の机の上に、そのまま残っていた","k":"IF2-3:IF2-3-10"}]},
 {"id":"IF2-4","chapter":"END","title":"1通だけの招待状","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"END-I2","rows":[{"id":"IF2-4-1","t":"band","x":"——12年後。12月のはじめ。ペンション・シュプールに、手紙が1通届いた","k":"IF2-4:IF2-4-1"},
-{"id":"IF2-4-2","t":"line","w":"mochimaru","x":"オーナー、手紙だっちー。……今年の招待状は、1通だけだっちー","k":"IF2-4:IF2-4-2"},
-{"id":"IF2-4-3","t":"line","w":"ichika","x":"ふふっ、今年は、こちらがお迎えする番の手紙ですね。……どなたからかしら","k":"IF2-4:IF2-4-3"},
+{"id":"IF2-4-2","t":"line","w":"mochimaru","x":"オーナー、手紙だっちー。……今年は、お客さまのほうから、来たいって書いてあるっちー","k":"IF2-4:IF2-4-2"},
+{"id":"IF2-4-3","t":"line","w":"ichika","x":"ふふっ、こちらがお招きする前に、お手紙が来るなんて。……どなたからかしら","k":"IF2-4:IF2-4-3"},
 {"id":"IF2-4-4","t":"band","x":"『今年の聖夜、ホールで、子守歌を歌わせてください。0時の鐘が鳴ったら、2人で。 ——カノンと、その息子より』","paper":{"k":"letter"},"k":"IF2-4:IF2-4-4"},
 {"id":"IF2-4-5","t":"line","w":"ichika","x":"……あの子。きっと、すてきなお嬢さんになっているんでしょうね","k":"IF2-4:IF2-4-5"},
 {"id":"IF2-4-6","t":"line","w":"mochimaru","x":"オーナー、『息子』って書いてあるっちー","k":"IF2-4:IF2-4-6"},
@@ -72098,17 +72659,27 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"IF2-4-8","t":"band","x":"ホールの柱時計は、正しい時刻を指している。裏口のかんぬきは、今夜も、開いたままだ","k":"IF2-4:IF2-4-8"}]},
 {"id":"END-I2","chapter":"END","title":"もしも「開いていた扉」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-IF2","rows":[{"id":"I2-1","t":"band","x":"十三番目の鐘 エンディング「開いていた扉」","k":"END-I2:I2-1"},
 {"id":"I2-2","t":"band","x":"その聖夜。0時の鐘が鳴ると、ホールに、2つの声の子守歌が流れた","k":"END-I2:I2-2"},
+{"id":"I2-10","t":"band","x":"カノンの声に、まだ少し幼さの残る声が重なる。12年前、オルゴールを巻いて待っていた子の声だった","k":"END-I2:I2-10"},
+{"id":"I2-11","t":"band","x":"その夜の客たちは、黒いサンタの話を知らない。もみの木の下には、名前の書かれた箱が並んでいる。扉の外のことを、心配する者はいなかった","k":"END-I2:I2-11"},
+{"id":"I2-12","t":"line","w":"mochimaru","x":"スープ、今年も、あったかいうちにどうぞっちー","k":"END-I2:I2-12"},
+{"id":"I2-13","t":"line","w":"ichika","x":"祖父が、よく申しておりました。扉を1つ開けておくだけで、守れる物がある、と","k":"END-I2:I2-13"},
+{"id":"I2-14","t":"band","x":"裏口のかんぬきは、外されたまま壁に掛けてある。吹雪の夜は、扉の外にランプを1つ。それが、この宿の決まりになっていた","k":"END-I2:I2-14"},
 {"id":"I2-3","t":"band","x":"黒いサンタの言い伝えは、ふもとの町の、誰の口にものぼらなかった","k":"END-I2:I2-3"},
+{"id":"I2-15","t":"band","x":"ふもとの薬屋の窓にも、その夜、遅くまで灯りが点いていた。山の上の灯りと、ふもとの灯り。そのあいだの道で、もう誰も迷わない","k":"END-I2:I2-15"},
+{"id":"I2-16","t":"band","x":"歌い終えたカノンは、ホールの客たちに、小さく頭を下げた。子どもが、その袖を引いて、もう1回、とせがむ","k":"END-I2:I2-16"},
+{"id":"I2-17","t":"line","n":"カノン","x":"……もう1回だけね。0時の鐘は、もう鳴ったから。今夜は、どこにも行かなくていいの","k":"END-I2:I2-17"},
+{"id":"I2-18","t":"band","x":"暖炉のそばで、もちまるが鍋をかき混ぜている。12年前と、同じ匂いのスープ。12年前と違うのは、それが、温かいうちに飲まれることだった","k":"END-I2:I2-18"},
+{"id":"I2-19","t":"band","x":"ホールの柱時計は、正しい時刻を刻んでいる。あの夜、針を進めた手は、もう、この宿のどこにも無かった","k":"END-I2:I2-19"},
 {"id":"I2-4","t":"band","x":"——あの夜、扉は開いていた。だから、12年後の招待状は、1通だけでよかった","k":"END-I2:I2-4"},
 {"id":"I2-5","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-I2:I2-5"}],"ending":{"id":"END-I2","kind":"ifroute","label":"もしも","name":"開いていた扉"}},
 {"id":"OUT-IF2","chapter":"END","title":"画面の前で(開いていた扉のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-IF2-1","t":"band","x":"画面の前。エンディングの曲が、子守歌と同じ旋律で流れている","k":"OUT-IF2:OUT-IF2-1"},
 {"id":"OUT-IF2-2","t":"line","w":"momosuke","x":"……よかったぁ。カノンさん、帰ってこれたんだね……","e":"crying","k":"OUT-IF2:OUT-IF2-2"},
 {"id":"OUT-IF2-3","t":"line","w":"myua","x":"イチーカさん、12年も見まちがえてたの、ちょっと笑っちゃったぢゃん","e":"happy","k":"OUT-IF2:OUT-IF2-3"},
-{"id":"OUT-IF2-4","t":"line","w":"erubin","x":"ふもとの薬屋の戸は、どっちの夜も開いてたんだよね。……ここの扉が1つ開いてるだけで、こんなに変わるんだね","e":"normal","k":"OUT-IF2:OUT-IF2-4"},
+{"id":"OUT-IF2-4","t":"line","w":"erubin","x":"ふもとの薬屋は、どっちの夜も、閉めた戸を最後には開けたんだよね。……ここの扉が1つ開いてるだけで、こんなに変わるんだね","e":"normal","k":"OUT-IF2:OUT-IF2-4"},
 {"id":"OUT-IF2-5","t":"line","w":"kyuko","x":"……この世界の俺は、黒い服、着なくてよかったんだな","e":"normal","k":"OUT-IF2:OUT-IF2-5"},
-{"id":"OUT-IF2-6","t":"band","x":"画面の隅で、金の文字が、静かに光っていた","k":"OUT-IF2:OUT-IF2-6"}],"outside":true},
+{"id":"OUT-IF2-6","t":"band","x":"画面の隅で、子守歌の最後の音が、まだ小さく響いていた","k":"OUT-IF2:OUT-IF2-6"}],"outside":true},
 {"id":"IF3-1","chapter":"END","title":"13分","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"IF3-2","rows":[{"id":"IF3-1-1","t":"band","x":"——これは、起きなかった夜の話。……そして、一度きりの夜の話","k":"IF3-1:IF3-1-1"},
-{"id":"IF3-1-2","t":"band","x":"22時半すぎ。ねじ巻きも終わり、みんなが部屋へ引き上げたあとの、誰もいないホール。暖炉の残り火と、振り子の音だけ","k":"IF3-1:IF3-1-2"},
+{"id":"IF3-1-2","t":"band","x":"22時半すぎ。ねじ巻きも終わり、見張りの交代で、ききが当番表を取りに2階へ上がった。ホールには、暖炉の残り火と、振り子の音と、探偵ひとりだけ","k":"IF3-1:IF3-1-2"},
 {"id":"IF3-1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……なんでか分かんないけど。この時計、13分、進んでる気がする","e":"normal","k":"IF3-1:IF3-1-3a"},
 {"id":"IF3-1-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……根拠は、ありません。でも、この時計は、13分進んでいる気がします","e":"normal","k":"IF3-1:IF3-1-3s"},
 {"id":"IF3-1-4","t":"band","x":"柱時計のガラス戸を、そっと開ける。冷たい長い針に、指をかける","k":"IF3-1:IF3-1-4"},
@@ -72117,8 +72688,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"IF3-1-7","t":"band","x":"ガラス戸を閉める。階段の上の暗がりは、しんとしたまま。誰も、見ていなかった","k":"IF3-1:IF3-1-7"}],"jumpOnly":true},
 {"id":"IF3-2","chapter":"END","title":"鳴らない鐘","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"台所","next":"IF3-3","rows":[{"id":"IF3-2-1","t":"band","x":"23時すぎ。台所に、小さな灯り。みゅあが毛糸玉を抱え、ドラがクッキーの缶を開けている","k":"IF3-2:IF3-2-1"},
 {"id":"IF3-2-2","t":"line","w":"mochimaru","x":"見回りに行ってくるっちー。吹雪だから、裏口のかんぬきは、開けておくっちー","k":"IF3-2:IF3-2-2"},
-{"id":"IF3-2-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"今夜は、俺もここにいる。裏口、見ときたいんだ","e":"normal","k":"IF3-2:IF3-2-3a"},
-{"id":"IF3-2-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"今夜は、自分もここにいます。裏口を、見ておきたいので","e":"normal","k":"IF3-2:IF3-2-3s"},
+{"id":"IF3-2-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"ホールの見張りは、ももとききに任せた。俺は、裏口を見とく","e":"normal","k":"IF3-2:IF3-2-3a"},
+{"id":"IF3-2-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"ホールは、ももさんとききさんにお願いしました。自分は、裏口を見ておきます","e":"normal","k":"IF3-2:IF3-2-3s"},
 {"id":"IF3-2-4","t":"line","w":"myua","x":"え、なんで台所！？ ……ま、まあいいけど。毛糸のことは聞かないでよね","e":"surprise","k":"IF3-2:IF3-2-4"},
 {"id":"IF3-2-5","t":"band","x":"23時47分","k":"IF3-2:IF3-2-5"},
 {"id":"IF3-2-6","t":"band","x":"……","k":"IF3-2:IF3-2-6"},
@@ -72136,7 +72707,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"IF3-2-17","t":"band","x":"吹雪が、台所に吹きこむ。扉の外には、誰もいなかった。真っ白な雪が、ただ降り続けているだけ","k":"IF3-2:IF3-2-17"},
 {"id":"IF3-2-18","t":"line","w":"kuroba","x":"(雪の闇を見つめて、一歩、後ずさる)……誰も、いない……？","k":"IF3-2:IF3-2-18"},
 {"id":"IF3-2-19","t":"band","x":"ガシャン(ホールのほうで、何かが床に落ちる音)","fx":["se"],"se":"tap","k":"IF3-2:IF3-2-19"}]},
-{"id":"IF3-3","chapter":"END","title":"柱時計の前で","cond":null,"bgm":"melo_sad_song_short","bg":"夜のホール","next":"IF3-4","rows":[{"id":"IF3-3-1","t":"band","x":"ホール。柱時計の前に、黒い服の子が、膝をついていた","k":"IF3-3:IF3-3-1"},
+{"id":"IF3-3","chapter":"END","title":"柱時計の前で","cond":null,"bgm":"melo_sad_song_short","bg":"夜のホール","next":"IF3-4","rows":[{"id":"IF3-3-1","t":"band","x":"ホール。ももすけとききが立ちすくむ前で、柱時計の前に、黒い服の子が、膝をついていた","k":"IF3-3:IF3-3-1"},
 {"id":"IF3-3-2","t":"band","x":"床に、懐中電灯が転がっている。フードがずれて、ローズ色の髪がこぼれていた。——きゅうこだった","k":"IF3-3:IF3-3-2"},
 {"id":"IF3-3-2b","t":"line","w":"myua","x":"きゅきゅ……？ なんで……なんで、黒い服なんか……","e":"surprise","k":"IF3-3:IF3-3-2b"},
 {"id":"IF3-3-3","t":"line","w":"kyuko","x":"……どうして。……鐘、鳴らなかった。……23時47分に、鳴るはずだったのに","e":"crying","k":"IF3-3:IF3-3-3"},
@@ -72144,12 +72715,12 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"IF3-3-5","t":"line","w":"dra","x":"きゅうこちゃん……！","e":"crying","k":"IF3-3:IF3-3-5"},
 {"id":"IF3-3-6","t":"band","x":"ドラが、黒い服ごと、きゅうこを抱きしめた。きゅうこは、ドラの胸で、子どものように泣いた","k":"IF3-3:IF3-3-6"},
 {"id":"IF3-3-7a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……針を戻したの、俺なんだ。ごめん。……でも、その13分は、きゅうこちゃんのお母さんの物だよ。誰かを閉め出すための物じゃない","e":"troubled","k":"IF3-3:IF3-3-7a"},
-{"id":"IF3-3-7s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……針を戻したのは、自分です。すみません。……でも、その13分は、きゅうこちゃんのお母さんの物です。誰かを閉め出すために、使ってほしくなかった","e":"troubled","k":"IF3-3:IF3-3-7s"},
+{"id":"IF3-3-7s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……針を戻したのは、自分です。すみません。……でも、その13分は、きゅうこさんのお母さんの物です。誰かを閉め出すために、使ってほしくなかった","e":"troubled","k":"IF3-3:IF3-3-7s"},
 {"id":"IF3-3-8","t":"band","x":"階段の途中で、白いケープが止まっていた。今の言葉を、聞いてしまったのだ","k":"IF3-3:IF3-3-8"},
 {"id":"IF3-3-9","t":"line","w":"shirase","x":"……『お母さんが閉め出された』……。あなた、カノンさんの……","k":"IF3-3:IF3-3-9"},
 {"id":"IF3-3-10","t":"band","x":"白瀬は、床に膝をついて、深く頭を下げた","k":"IF3-3:IF3-3-10"},
 {"id":"IF3-3-11","t":"line","w":"shirase","x":"……ごめんなさい。12年前、0時の鐘で、裏口を閉めたのは、わたしです。外に、あなたのお母さんがいたなんて、知らなかった。……知らなかったでは、すまないけれど","f":"close","k":"IF3-3:IF3-3-11"},
-{"id":"IF3-3-12","t":"band","x":"台所の入り口に、黒羽が立っていた。懐中時計のふたを開けて、閉じて、また開けた","k":"IF3-3:IF3-3-12"},
+{"id":"IF3-3-12","t":"band","x":"ホールの入り口に、台所から追ってきた黒羽が立っていた。懐中時計のふたを開けて、閉じて、また開けた","k":"IF3-3:IF3-3-12"},
 {"id":"IF3-3-13","t":"line","w":"kuroba","x":"……………","k":"IF3-3:IF3-3-13"},
 {"id":"IF3-3-14","t":"band","x":"何か言おうとして、言葉は、1つも出てこなかった。黒羽は、灰色のコートを脱いで、黙って、震える子の背中にかけた。それだけだった","k":"IF3-3:IF3-3-14"},
 {"id":"IF3-3-15","t":"line","w":"mochimaru","x":"(鍋を抱えて)……スープ、あったまってるっちー。……12年前から、ずっと、飲んでもらいたかったっちー","k":"IF3-3:IF3-3-15"}]},
@@ -72176,6 +72747,19 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-I3","chapter":"END","title":"もしも「十三分を取り戻した夜」","cond":null,"bgm":"close_to_your_heart_alt","bg":"夜のホール","next":"OUT-IF3","rows":[{"id":"I3-1","t":"band","x":"十三番目の鐘 エンディング「十三分を取り戻した夜」","k":"END-I3:I3-1"},
 {"id":"I3-2","t":"band","x":"その夜、ペンション・シュプールでは、誰も死ななかった","k":"END-I3:I3-2"},
 {"id":"I3-3","t":"band","x":"柱時計の13分は、12年かけて、ようやく元の場所へ戻った","k":"END-I3:I3-3"},
+{"id":"I3-10","t":"band","x":"写真は、ホールの暖炉の上に飾られた。12人と、ワトソンくんと、もみの木。誰の顔も、少しだけ、泣いたあとだった","k":"END-I3:I3-10"},
+{"id":"I3-11","t":"band","x":"雪がとけた朝、きゅうこは、約束どおり、ふもとへ下りた。黒羽と白瀬も、同じ道を下りていった。12年前のことを、話しに","k":"END-I3:I3-11"},
+{"id":"I3-12","t":"line","w":"kyuko","x":"……行ってくるね。帰ってこられるかは、分からないけど。……オルゴール、たまに巻いてくれる？","e":"normal","k":"END-I3:I3-12"},
+{"id":"I3-13","t":"line","w":"ichika","x":"ええ。毎晩、0時の鐘のあとに。……ここは、あなたの帰ってくる場所ですから","k":"END-I3:I3-13"},
+{"id":"I3-14a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……ばこっちゃん。オルゴールの音、ふもとまで、聞こえるかな","e":"normal","k":"END-I3:I3-14a"},
+{"id":"I3-15a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"聞こえなくても、きっと、覚えています。……0時の鐘のあとに、巻く音を","e":"normal","k":"END-I3:I3-15a"},
+{"id":"I3-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"あつさん。オルゴールの音は、ふもとまで、届くでしょうか","e":"normal","k":"END-I3:I3-14s"},
+{"id":"I3-15s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"届かなくても、覚えてるよ。……0時の鐘のあとに、巻く音","e":"normal","k":"END-I3:I3-15s"},
+{"id":"I3-16","t":"band","x":"柱時計は、今夜も、正しい時刻に12の鐘を打つ。進めた人も、戻した人も、もう、その針には触れない","k":"END-I3:I3-16"},
+{"id":"I3-17","t":"band","x":"春になって、ふもとから手紙が届いた。きゅうこの字で、ひとこと。『オルゴール、聞こえてる？』","k":"END-I3:I3-17"},
+{"id":"I3-18","t":"line","w":"ichika","x":"ふふっ。……ええ、聞こえていますとも。毎晩、0時の鐘のあとに","k":"END-I3:I3-18"},
+{"id":"I3-19","t":"band","x":"イチーカは、返事の手紙に、写真を1枚入れた。暖炉の上の、誰も欠けていない1枚。裏には、12人と1台ぶんの名前が、小さな字で並んでいた","k":"END-I3:I3-19"},
+{"id":"I3-20","t":"band","x":"写真の中の誰も、黒いサンタの話を、もう口にしなかった。そんな言い伝えがあったことさえ、雪どけと一緒に、少しずつ忘れられていった","k":"END-I3:I3-20"},
 {"id":"I3-4","t":"band","x":"——起きなかった、一度きりの聖夜。名探偵が解いた謎は、1つも無かった","k":"END-I3:I3-4"},
 {"id":"I3-5","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-I3:I3-5"}],"ending":{"id":"END-I3","kind":"ifroute","label":"もしも","name":"十三分を取り戻した夜"}},
 {"id":"OUT-IF3","chapter":"END","title":"画面の前で(十三分を取り戻した夜のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-IF3-1","t":"band","x":"画面の前。最後の写真が、ゆっくりと暗くなっていく","k":"OUT-IF3:OUT-IF3-1"},
@@ -72184,7 +72768,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-IF3-4","t":"line","w":"sorashido","x":"はい。本当の夜を最後まで見たから、この13分を戻せた。……戻せるのは、たぶん、一度きりです","e":"normal","k":"OUT-IF3:OUT-IF3-4"},
 {"id":"OUT-IF3-5","t":"line","w":"dra","x":"おで、本当の夜のことも、忘れない。……でも、この写真も、好きだ","e":"normal","k":"OUT-IF3:OUT-IF3-5"},
 {"id":"OUT-IF3-6","t":"line","w":"kyuko","x":"……ゲームの中の俺、泣いてばっかだったな笑。でも、最後、ちゃんと笑ってた","e":"happy","k":"OUT-IF3:OUT-IF3-6"},
-{"id":"OUT-IF3-7","t":"band","x":"画面の中の柱時計は、正しい時刻を刻んでいた。……本当の夜の柱時計は、13分、進んだままだった","k":"OUT-IF3:OUT-IF3-7"}],"outside":true},
+{"id":"OUT-IF3-7","t":"band","x":"画面の中の柱時計は、正しい時刻を刻んでいた。……本当の夜の柱時計が正しい時刻に戻ったのは、2人を見送ったあとだった","k":"OUT-IF3:OUT-IF3-7"}],"outside":true},
 {"id":"C12-1","chapter":"C12","title":"ホールの子守歌","cond":null,"bgm":"close_to_your_heart_alt","bg":"12年前のペンションのホール","next":"C12-2","rows":[{"id":"12-1-1","t":"band","x":"過去編 〜12年前の聖夜〜","k":"C12-1:12-1-1"},
 {"id":"12-1-2","t":"band","x":"♪……ポロン、ポロロン……(12年前の、12月24日。ペンション・シュプールのホールに、オルゴールの子守歌が流れる)","fx":["se"],"se":"music","k":"C12-1:12-1-2"},
 {"id":"12-1-3","t":"band","x":"もみの木のそばで、ローズ色の長い髪の女の人が、ねじを巻いている。その膝に、同じ色の長い髪の、小さな子","k":"C12-1:12-1-3"},
@@ -72207,7 +72791,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"12-2-9","t":"band","x":"23時すぎ。誰もいないホールで、黒羽が柱時計のガラス戸を開ける。懐中時計と見比べながら、長い針を、指で押していく","k":"C12-2:12-2-9"},
 {"id":"12-2-10","t":"line","w":"kuroba","x":"……少し、頭を冷やしてもらうだけだ。吹雪の中で、身の程を知ればいい","k":"C12-2:12-2-10"},
 {"id":"12-2-12","t":"line","w":"kuroba","x":"(台所をのぞいて)白瀬。0時の鐘が鳴ったら、裏口のかんぬきを閉めておけ。吹雪が入る","k":"C12-2:12-2-12"}],"jumpOnly":true,"past":true},
-{"id":"C12-3","chapter":"C12","title":"ふもとの薬屋","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"12年前の雪の山道(吹雪)","next":"C12-4","rows":[{"id":"12-3-1","t":"band","x":"22時すぎ。山のふもと。吹雪で、町の店は、どこもいつもより早く戸を閉めていた","k":"C12-3:12-3-1"},
+{"id":"C12-3","chapter":"C12","title":"ふもとの薬屋","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"12年前の雪の山道(吹雪)","next":"C12-4","rows":[{"id":"12-3-1","t":"band","x":"同じころ、少し前。22時すぎ、山のふもと。吹雪で、町の店は、どこもいつもより早く戸を閉めていた","k":"C12-3:12-3-1"},
 {"id":"12-3-2","t":"band","x":"ドン、ドン、ドン(閉まった薬屋の戸を、叩く音)","fx":["se"],"se":"impact","k":"C12-3:12-3-2"},
 {"id":"12-3-3","t":"line","n":"カノン","x":"すみません！ 開けてください！ 子どもが、熱を出しているんです！","k":"C12-3:12-3-3"},
 {"id":"12-3-4","t":"line","n":"幼いえるびん","x":"……お父さん。誰か、戸を叩いてるよ","k":"C12-3:12-3-4"},
@@ -72224,17 +72808,25 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"12-4-8","t":"band","x":"祖父は2階へ上がり、カノンの部屋の前で、耳をすませる。扉の向こうから、かすかに、オルゴールの音","k":"C12-4:12-4-8"},
 {"id":"12-4-9","t":"line","n":"祖父","x":"(ほっと息をつく)……親子で、眠ったんだな。起こしてしまっては、かわいそうだ。わしも、少し休ませてもらおう","k":"C12-4:12-4-9"},
 {"id":"12-4-10","t":"line","w":"mochimaru","x":"(帳面に書きつける)……『0時の鐘、なんだか早かったっちー。オーナーが裏口を開けに行ったら、もう、かんぬきが閉まってたっちー』。……ぼく、2階の見回りに行ってくるっちー","k":"C12-4:12-4-10"},{"t":"q","id":"A12i","kind":"action","x":"扉の向こうから、かすかなオルゴールの音。……けれど、階段にも廊下にも、雪のしずくは1つも落ちていない——","replies":{},"label":"行動の選択","options":[{"to":"C12-5","x":"主人は、そのまま部屋で休む"},{"gold":1,"to":"IF2-1","x":"主人が、もう一度、裏口を開けに行く"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C12-4:A12i"}],"jumpOnly":true,"past":true},
-{"id":"C12-5","chapter":"C12","title":"窓の外の影","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"12年前の夜のホール","next":"C12-6","rows":[{"id":"12-5-1","t":"band","x":"本当の0時。停電で暖炉の前に集まっていた客たちの、すぐそばの窓。その外に、雪まみれの影が、ふらりと立った","k":"C12-5:12-5-1"},
+{"id":"C12-5","chapter":"C12","title":"窓の外の影","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"12年前の夜のホール","next":"C12-6","rows":[{"id":"12-5-0b","t":"band","x":"鐘が鳴ってから、13分。暖炉の前で、誰も口をきかない。吹雪だけが、窓を揺らしている","k":"C12-5:12-5-0b"},
+{"id":"12-5-1","t":"band","x":"本当の0時。停電で暖炉の前に集まっていた客たちの、すぐそばの窓。その外に、雪まみれの影が、ふらりと立った","k":"C12-5:12-5-1"},
 {"id":"12-5-2","t":"line","n":"幼いももすけ","x":"ママ、見て！ ……黒いサンタがいる！ 黒いサンタが、こっち見てる！","k":"C12-5:12-5-2"},
 {"id":"12-5-3","t":"band","x":"窓ガラスを、雪まみれの手が叩く。吹雪の音にまぎれて、声は、1つも聞こえない","k":"C12-5:12-5-3"},
 {"id":"12-5-4","t":"line","n":"ももすけの母","x":"見ちゃだめ！ ……やだ、何なの、あれ……！","k":"C12-5:12-5-4"},
 {"id":"12-5-5","t":"line","w":"kuroba","x":"(窓から目をそらして)……開けるな。この吹雪だ。何が入ってくるか分からんぞ","k":"C12-5:12-5-5"},
 {"id":"12-5-6","t":"band","x":"大人たちは、泣きじゃくる子を抱いて、暖炉の前から動かなかった。誰も、扉を開けに行かなかった","k":"C12-5:12-5-6"},
+{"id":"12-5-6b","t":"band","x":"2階の階段の上。見回りのランタンを持ったまま、もちまるは、下から聞こえる泣き声に、足がすくんでいた","k":"C12-5:12-5-6b"},
+{"id":"12-5-6c","t":"line","w":"mochimaru","x":"……下りなきゃ、いけないのに……足が、動かないっちー……","k":"C12-5:12-5-6c"},
 {"id":"12-5-7","t":"band","x":"影は、しばらく窓の外に立っていた。それから、よろめくように、裏口のほうへ消えていった","k":"C12-5:12-5-7"},
-{"id":"12-5-8","t":"band","x":"2階の部屋。熱にうかされた子が、銀の音符のオルゴールを抱きしめていた。……お母さんの歌が止まらないように、何度も、何度も、ねじを巻いて","k":"C12-5:12-5-8"}],"jumpOnly":true,"past":true},
-{"id":"C12-6","chapter":"C12","title":"雪原の朝","cond":null,"bgm":"melo_sad_song_short","bg":"12年前の朝の雪原","next":"C12-7","rows":[{"id":"12-6-1","t":"band","x":"朝。裏口から少し離れた雪の上に、ローズ色の髪の人が、うつ伏せに倒れていた。胸に抱いた薬の包みを、最後まで、しっかりと握ったまま","fx":["fallen"],"body":"kanon","noBlood":true,"death":{"n":"12年前の人","p":"裏口から少し離れた雪原","h":"薬の包みを胸に抱いたまま、うつ伏せに倒れていた"},"k":"C12-6:12-6-1"},
+{"id":"12-5-8","t":"band","x":"2階の部屋。熱にうかされた子が、銀の音符のオルゴールを抱きしめていた。……お母さんの歌が止まらないように、何度も、何度も、ねじを巻いて","k":"C12-5:12-5-8"},{"t":"q","id":"AV3","kind":"action","x":"窓の外の影は、裏口のほうへ消えていった——","replies":{},"label":"行動の選択","options":[{"to":"C12-6","x":"夜明けを待つ"},{"to":"VC-1","x":"【最期の頁】雪の中の帰り道を、読む"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":1}]}]},"k":"C12-5:AV3"}],"jumpOnly":true,"past":true},
+{"id":"C12-6","chapter":"C12","title":"雪原の朝","cond":null,"bgm":"melo_sad_song_short","bg":"12年前の朝の雪原","next":"C12-7","rows":[{"id":"12-6-0b","t":"band","x":"夜明け。吹雪がやんだ。祖父が、裏口のかんぬきを上げる","k":"C12-6:12-6-0b"},
+{"id":"12-6-0c","t":"band","x":"少し離れた雪の上に、ローズ色が、ひとすじ、のぞいていた","k":"C12-6:12-6-0c"},
+{"id":"12-6-0d","t":"line","w":"mochimaru","x":"(おたまを取り落とす)……カノン、さん……？ ……カノンさんだっちー……！","k":"C12-6:12-6-0d"},
+{"id":"12-6-1","t":"band","x":"雪の上に、ローズ色の髪の人が、うつ伏せに倒れていた。胸に抱いた薬の包みを、最後まで、しっかりと握ったまま。……カノンだった。もう、息をしていなかった","fx":["fallen"],"body":"kanon","noBlood":true,"death":{"n":"12年前の人","p":"裏口から少し離れた雪原","h":"薬の包みを胸に抱いたまま、うつ伏せに倒れていた"},"k":"C12-6:12-6-1"},
 {"id":"12-6-2","t":"line","n":"祖父","x":"カノンさん……！ 戻られたと……戻られたと、聞いたのに……！","k":"C12-6:12-6-2"},
 {"id":"12-6-3","t":"line","w":"shirase","x":"(裏口の前で、立ちつくす)……外に、いらしたんですか。……わたしが……わたしが、閉めた……","f":"close","k":"C12-6:12-6-3"},
+{"id":"12-6-3b","t":"line","w":"mochimaru","x":"(鍋の前で、立ちつくす)……あったかいうちに、飲んでもらうはずだったっちー……","k":"C12-6:12-6-3b"},
+{"id":"12-6-3c","t":"line","n":"幼いイチーカ","x":"おじいちゃん……あの子のお母さん、どうして、起きないの……？","k":"C12-6:12-6-3c"},
 {"id":"12-6-4","t":"band","x":"黒羽は、雪原に背を向けた。誰にも聞こえない声で、つぶやく","k":"C12-6:12-6-4"},
 {"id":"12-6-5","t":"line","w":"kuroba","x":"……あいつが悪いんだ。売れと言ったのに。……わたしは、何もしていない。鐘が鳴って、扉が閉まった。それだけだ","k":"C12-6:12-6-5"},
 {"id":"12-6-6","t":"band","x":"その日から、ふもとの町で、1つの言い伝えがささやかれるようになった。『吹雪の夜、黒いサンタが来て、連れていく』","k":"C12-6:12-6-6"},
@@ -72267,14 +72859,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DE-7-1-13","t":"line","w":"erubin","x":"(心の中で)……並べると、全部、ドラちゃんの所に集まる。きれいすぎるくらいに","e":"troubled","k":"C7-1e:DE-7-1-13"},
 {"id":"DE-7-1-14","t":"line","w":"erubin","x":"(心の中で)写真ってね、ピントを合わせた所だけが、くっきり写るんだ。……誰かが、ドラちゃんに、ピントを合わせたのかもしれない","e":"troubled","k":"C7-1e:DE-7-1-14"},
 {"id":"DE-7-1-15","t":"band","x":"えるびんは、黙ったまま、包帯を巻いた足の上で、指を握りしめた","k":"C7-1e:DE-7-1-15"},{"t":"q","id":"ADE1","kind":"action","x":"ドラは、リボンを握ったまま、何も言わない。えるびんの頭の中で、写真の影は、まだぼやけている——","replies":{},"label":"行動の選択","options":[{"to":"C7-2","x":"まだ言わない。1回目の推理で、もう一度考える"},{"to":"DE-7-X","x":"「閉まった所を開けられる人」から、えるびんが名前を挙げる"}],"k":"C7-1e:ADE1"}]},
-{"id":"DE-7-X","chapter":"C7","title":"鍵のある扉","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"END-DE2","rows":[{"id":"DE-7-X-1","t":"line","w":"erubin","x":"……ドラちゃんじゃ、ないと思う。ピントが合いすぎてるんだ","e":"troubled","k":"DE-7-X:DE-7-X-1"},
+{"id":"DE-7-X","chapter":"C7","title":"鍵のある扉","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"END-DE2","rows":[{"id":"DE-7-X-1","t":"line","w":"erubin","x":"……ドラちゃんじゃ、ないと思う。さっき言ったピントの話、ずっと考えてたんだ","e":"troubled","k":"DE-7-X:DE-7-X-1"},
 {"id":"DE-7-X-2","t":"line","w":"erubin","x":"写真の影は、鏡の裏から見てた。はしごの上の手は、行き止まりの板の上から来た。……どっちも、閉まってるはずの所。閉まった所を、思いどおりに開けられる人がいる","e":"normal","k":"DE-7-X:DE-7-X-2"},
-{"id":"DE-7-X-3","t":"line","w":"erubin","x":"この家の鍵を持ってて、12年前のことも知ってる人。……イチーカさん、だよね","f":"close","e":"normal","k":"DE-7-X:DE-7-X-3"},
+{"id":"DE-7-X-3","t":"line","w":"erubin","x":"開かずの部屋の鍵を持ってて、12年前のことも知ってる人。……イチーカさん、だよね","f":"close","e":"normal","k":"DE-7-X:DE-7-X-3"},
 {"id":"DE-7-X-4","t":"line","w":"ichika","x":"……わたし、ですか","k":"DE-7-X:DE-7-X-4"},
 {"id":"DE-7-X-5","t":"line","w":"mochimaru","x":"ち、違うっちー！ オーナーは、ずっと、あの部屋を……！","k":"DE-7-X:DE-7-X-5"},
 {"id":"DE-7-X-6","t":"line","w":"ichika","x":"いいのよ、もちまる。……えるびんさんは、いつも後ろから、みなさんを見ていましたもの。その目がそう言うのなら、わたしにも、何か見落としがあるのでしょう","k":"DE-7-X:DE-7-X-6"},
 {"id":"DE-7-X-7","t":"line","w":"ichika","x":"今夜は、柱時計の前に座っています。みなさんの目の届く所に。……鍵は、ここに置いておきますね","k":"DE-7-X:DE-7-X-7"},
-{"id":"DE-7-X-8","t":"band","x":"テーブルの上に、古い真鍮の鍵と、宿の鍵の束。ドラは、リボンを握ったまま、一度だけ、えるびんのほうを見た","k":"DE-7-X:DE-7-X-8"}],"jumpOnly":true},
+{"id":"DE-7-X-8","t":"band","x":"テーブルの上に、古い真鍮の鍵がひとつ。ドラは、リボンを握ったまま、一度だけ、えるびんのほうを見た","k":"DE-7-X:DE-7-X-8"}],"jumpOnly":true},
 {"id":"C8-1e","chapter":"C8","title":"ピントの合う所","cond":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C8-2","rows":[{"id":"DE-8-1-1","t":"band","x":"十三番目の鐘 第8章 〜本当の名探偵〜","k":"C8-1e:DE-8-1-1"},
 {"id":"DE-8-1-2","t":"line","w":"erubin","x":"……うん。ドラちゃんを指した推理は、筋道は合ってた。……ずれてたのは、ピントのほう。ドラちゃんにだけ、きれいに合いすぎてたんだ","e":"normal","k":"C8-1e:DE-8-1-2"},
 {"id":"DE-8-1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"エルちゃん、続けて。……今回は、エルちゃんに見えてる物で行こ","e":"normal","k":"C8-1e:DE-8-1-3a"},
@@ -72323,7 +72915,13 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DE-8-X-5","t":"band","x":"ミシ……","fx":["se"],"se":"tap","k":"DE-8-X:DE-8-X-5"},
 {"id":"DE-8-X-6","t":"band","x":"てっぺんの板に、手が届きかけた時。足首に、焼けるような痛みが走った。指から、力が抜けていく","k":"DE-8-X:DE-8-X-6"},
 {"id":"DE-8-X-7","t":"line","w":"erubin","x":"……あ","e":"surprise","k":"DE-8-X:DE-8-X-7"},
-{"id":"DE-8-X-8","t":"band","x":"ドサッ……！","fx":["se"],"se":"tap","k":"DE-8-X:DE-8-X-8"}],"jumpOnly":true},
+{"id":"DE-8-X-8","t":"band","x":"ドサッ……！","fx":["se"],"hush":1,"ax":["hit"],"se":"F.fall-heavy","k":"DE-8-X:DE-8-X-8"},
+{"id":"DE-8-X-P-1","t":"band","x":"背中から、板の上へ。額が、何かの角に当たった。温かい物が、まぶたの上を流れていく","tx":"fear","ax":["tunnel"],"k":"DE-8-X:DE-8-X-P-1"},
+{"id":"DE-8-X-P-2","t":"band","x":"見上げた、はしごのてっぺん。板の隙間が、細く開いていた。その暗がりに、頭が1つ、こちらをのぞいている","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"DE-8-X:DE-8-X-P-2"},
+{"id":"DE-8-X-P-3","t":"line","w":"erubin","x":"(心の中で)……あの高さ。写真の、鏡の奥の影と、同じ。……ファインダーで、何度も、測ったんだ","e":"troubled","k":"DE-8-X:DE-8-X-P-3"},
+{"id":"DE-8-X-P-4","t":"band","x":"板の向こうで、誰かが、小さく息をのんだ。板が、そっと閉じる","k":"DE-8-X:DE-8-X-P-4"},
+{"id":"DE-8-X-P-5","t":"band","x":"カメラに、手を伸ばそうとした。指が、どこにあるのか、もう分からない","ax":["fade"],"se":"Q.fadeAway","k":"DE-8-X:DE-8-X-P-5"},
+{"id":"DE-8-X-P-6","t":"band","x":"……ピント、合ってたんだ。……あの写真、ちゃんと、見てもらえば……","tx":"mono","wait":1500,"ax":["last"],"k":"DE-8-X:DE-8-X-P-6"}],"jumpOnly":true},
 {"id":"C9-2e","chapter":"C9","title":"窓に映る雪","cond":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"bgm":"close_to_your_heart_alt","bg":"夜の裏口(吹雪)","next":"END-DE1","rows":[{"id":"DE-9-2-1","t":"line","w":"erubin","x":"みゅあちゃん、開かずの部屋のオルゴール、お願い！ ……ドラちゃん、ランタンを、裏口のいちばん高い所に掛けてくれるかな。遠くからでも、見えるように","e":"troubled","k":"C9-2e:DE-9-2-1"},
 {"id":"DE-9-2-2","t":"band","x":"♪……ポロン、ポロロン……(開け放した裏口から、吹雪の中へ、子守歌が流れていく)","fx":["se"],"se":"music","k":"C9-2e:DE-9-2-2"},
 {"id":"DE-9-2-3","t":"band","x":"吹雪で、前は何も見えない。えるびんは、開け放した裏口の扉のガラスを見ていた。ランタンに照らされた横手の雪が、斜めに映っている","k":"C9-2e:DE-9-2-3"},
@@ -72337,7 +72935,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DE-9-2-10","t":"line","w":"dra","x":"きゅうこちゃん！ おで、まだ、言いたいこと、いっぱいあるんだ！","f":"close","e":"crying","k":"C9-2e:DE-9-2-10"},
 {"id":"DE-9-2-11","t":"band","x":"雪をかきわけて、ローズ色の髪が、ゆっくりと、灯りのほうへ戻ってくる","k":"C9-2e:DE-9-2-11"},
 {"id":"DE-9-2-12","t":"line","w":"kyuko","x":"……ごめん。……ごめんね、みんな","e":"crying","k":"C9-2e:DE-9-2-12"},
-{"id":"DE-9-2-13","t":"line","w":"mochimaru","x":"(毛布を抱えて、裏口へ駆けつける)……スープ、温めてあるっちー。今度は、ちゃんと、飲んでもらうっちー","f":"far","k":"C9-2e:DE-9-2-13"},
+{"id":"DE-9-2-12b","t":"band","x":"ドラが、雪の中へ1歩踏み出して、きゅうこを抱きとめた。冷えきった体が、腕の中で、小さく震えている","k":"C9-2e:DE-9-2-12b"},
+{"id":"DE-9-2-12c","t":"line","w":"dra","x":"……おかえり、きゅうこちゃん","e":"crying","k":"C9-2e:DE-9-2-12c"},
+{"id":"DE-9-2-13","t":"line","w":"mochimaru","x":"(湯気の立つ鍋を抱えて、裏口へ駆けつける)……スープ、温めてあるっちー。今度は、ちゃんと、飲んでもらうっちー","f":"far","k":"C9-2e:DE-9-2-13"},
 {"id":"DE-9-2-14","t":"band","x":"その夜、裏口のかんぬきは、朝まで、開いたままだった","k":"C9-2e:DE-9-2-14"}]},
 {"id":"END-DE1","chapter":"END","title":"助手の解決「ピントが合う」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール(朝)","next":"OUT-DE1","rows":[{"id":"DE1-1","t":"band","x":"十三番目の鐘 エンディング「ピントが合う」","k":"END-DE1:DE1-1"},
 {"id":"DE1-2","t":"band","x":"12月24日。雪がやみ、山の上に、真っ青な空","k":"END-DE1:DE1-2"},
@@ -72359,6 +72959,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DE1-17","t":"band","x":"カシャ","fx":["se"],"se":"tap","k":"END-DE1:DE1-17"},
 {"id":"DE1-18","t":"band","x":"写真。真ん中に、包帯の足のえるびん。そのまわりに、みんな。窓ガラスに映ったホールにも、知らない影は、もう1つもなかった","k":"END-DE1:DE1-18"},
 {"id":"DE1-19","t":"line","w":"erubin","x":"……うん。今度は、みんなに、ピントが合ってる","e":"happy","k":"END-DE1:DE1-19"},
+{"id":"DE1-22","t":"band","x":"その写真は、えるびんのカメラの中で、いちばん新しい1枚になった。開くたびに、真ん中に写った自分が、少しだけ照れくさそうに笑っていた","k":"END-DE1:DE1-22"},
 {"id":"DE1-20","t":"band","x":"長い事件の夜を越えて、カメラの中に残ったのは、いちばん後ろの1枚と、いちばん前の1枚だった","k":"END-DE1:DE1-20"},
 {"id":"DE1-21","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DE1:DE1-21"}],"ending":{"id":"END-DE1","kind":"detective","label":"助手の解決","name":"ピントが合う"}},
 {"id":"OUT-DE1","chapter":"END","title":"画面の前で(えるびんの解決のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-DE1-0","t":"band","x":"画面の前。えるびんが、コントローラーを膝に置いたまま、耳まで赤くなっている","k":"OUT-DE1:OUT-DE1-0"},
@@ -72376,18 +72977,26 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DE2-6","t":"band","x":"鐘と一緒に、暖炉わきの板の隙間から、冷たい風が吹きこんだ。火が、ふっと沈む","k":"END-DE2:DE2-6"},
 {"id":"DE2-7","t":"band","x":"火が戻った時。柱時計の前の椅子には、もう、誰も座っていなかった","k":"END-DE2:DE2-7"},
 {"id":"DE2-8","t":"line","w":"mochimaru","x":"……オーナー？ ……オーナー！","k":"END-DE2:DE2-8"},
-{"id":"DE2-9","t":"line","w":"erubin","x":"(心の中で)……鍵のある扉ばかり、数えてた。鍵の要らない道が、すぐ横にあったのに","f":"close","e":"crying","k":"END-DE2:DE2-9"},
-{"id":"DE2-10","t":"band","x":"いちばん後ろから見ていた目が、誰かを、いちばん前へ押し出した。その背中がどこへ行ったのか、朝になっても、誰も見ていない","k":"END-DE2:DE2-10"},
-{"id":"DE2-11","t":"band","x":"","k":"END-DE2:DE2-11"}],"ending":{"id":"END-DE2","kind":"accuse","label":"名指し","name":"空いた椅子"}},
+{"id":"DE2-9","t":"line","w":"erubin","x":"(心の中で)……鍵のある扉ばかり、写してた。鍵の要らない道は、いつも、写真の端に写ってたのに","f":"close","e":"crying","k":"END-DE2:DE2-9"},
+{"id":"DE2-20","t":"band","x":"朝まで、みんなで宿じゅうを探した。開かずの部屋。屋根裏の戸。暖炉わきの板の隙間にも、ランタンを差し入れた。テーブルの上には、古い真鍮の鍵と、宿の鍵の束だけが残っていた","k":"END-DE2:DE2-20"},
+{"id":"DE2-21","t":"line","w":"mochimaru","x":"……オーナーは、ずっと、あの部屋を守ってきたっちー。誰かを疑うのも、疑われるのも、いちばん嫌いな人だったっちー","k":"END-DE2:DE2-21"},
+{"id":"DE2-22","t":"line","w":"dra","x":"(リボンを握ったまま、暖炉わきの板の隙間を、じっと見ている)","e":"troubled","k":"END-DE2:DE2-22"},
+{"id":"DE2-23","t":"line","w":"erubin","x":"……ピントは、合ってたんだ。……でも、撮る物を、まちがえた","e":"troubled","k":"END-DE2:DE2-23"},
+{"id":"DE2-10","t":"band","x":"いちばん後ろから見ていた目が、誰かを、いちばん前へ押し出した。その背中がどこへ行ったのか、雪がとけても、誰も知らない","k":"END-DE2:DE2-10"},
+{"id":"DE2-24","t":"band","x":"テーブルの上の鍵は、誰も手に取らなかった。宿の主のいない宿で、扉を開け閉めする役を、引き受けられる者はいなかった","k":"END-DE2:DE2-24"},
+{"id":"DE2-25","t":"band","x":"えるびんは、その日から、いちばん後ろの席に座らなくなった。後ろから見ている間に、何かが消えてしまうのが、怖かった","k":"END-DE2:DE2-25"},
+{"id":"DE2-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DE2:DE2-99"}],"ending":{"id":"END-DE2","kind":"accuse","label":"名指し","name":"空いた椅子"}},
 {"id":"END-DE3","chapter":"END","title":"強制バッド「同じ高さ」","cond":null,"bgm":"melo_sad_song_short","bg":"壁の中の通り道","next":"ADE2","rows":[{"id":"DE3-1","t":"band","x":"十三番目の鐘 エンディング「同じ高さ」","k":"END-DE3:DE3-1"},
-{"id":"DE3-2","t":"band","x":"遠くで、誰かが名前を呼んでいる。その声が、だんだん、雪の音にまぎれていく","death":{"w":"erubin","p":"壁の中の通り道・はしごの下","h":"名前を呼ぶ声が、雪の音にまぎれていった"},"k":"END-DE3:DE3-2"},
+{"id":"DE3-2","t":"band","x":"はしごの下の暗がりに、えるびんが倒れていた。額から流れた血が、板の上で、もう冷たい。……遠くで、誰かが名前を呼んでいる。その声が、壁の向こうで小さくなっていく","death":{"w":"erubin","p":"壁の中の通り道・はしごの下","h":"名前を呼ぶ声が、壁の向こうで小さくなっていった"},"k":"END-DE3:DE3-2"},
 {"id":"DE3-3","t":"band","x":"最後に聞こえたのは、板の向こうで、誰かが小さく息をのむ音だった","k":"END-DE3:DE3-3"},
-{"id":"DE3-10","t":"band","x":"はしごの下で見つかったえるびんは、きのうと同じ所に、きのうと同じ向きで倒れていた。包帯の足だけが、きのうより、ずっと赤く染まっていた","k":"END-DE3:DE3-10"},
+{"id":"DE3-10","t":"band","x":"はしごの下で見つかったえるびんは、きのうと同じ所に、きのうと同じ向きで倒れていた。包帯の足だけが、きのうより、ずっと赤く染まっていた。呼んでも、もう、動かなかった","k":"END-DE3:DE3-10"},
+{"id":"DE3-10b","t":"band","x":"包帯を巻き直したのは、ゆうべのことだった。巻いた結び目は、ゆうべのまま、ほどけていなかった","k":"END-DE3:DE3-10b"},
 {"id":"DE3-11","t":"line","w":"dra","x":"……ビンビン……。待てって、言ったぞ……。おで、待てって……","e":"crying","k":"END-DE3:DE3-11"},
 {"id":"DE3-12","t":"band","x":"えるびんが送った写真は、ワトソンくんの中に、確かに残っていた。けれど、その1枚のどこを見ればいいのか。それを言えるのは、えるびんだけだった","k":"END-DE3:DE3-12"},
 {"id":"DE3-13","t":"band","x":"はしごのてっぺんの板の隙間から、細い風が、まだ吹き下りていた。きのうと、同じ風","k":"END-DE3:DE3-13"},
 {"id":"DE3-4","t":"band","x":"——同じ高さから、二度。答えは、ワトソンくんの中の1枚に写ったまま、誰にも言えずに終わった","k":"END-DE3:DE3-4"},
-{"id":"DE3-5","t":"band","x":"","k":"END-DE3:DE3-5"}],"ending":{"id":"END-DE3","kind":"forced","label":"強制バッド","name":"同じ高さ"}},
+{"id":"DE3-1-98","t":"panel","x":"","ops":[{"id":"erubin","st":"dead"}],"k":"END-DE3:DE3-1-98"},
+{"id":"DE3-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DE3:DE3-99"}],"ending":{"id":"END-DE3","kind":"forced","label":"強制バッド","name":"同じ高さ"}},
 {"id":"DE-3-M2","chapter":"C3","title":"夜の見回り(えるびんと)","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"C3-M","rows":[{"id":"DE-3-M2-1","t":"band","x":"夜。ランタンを1つ持って、えるびんは、ドラと1階を回った","k":"DE-3-M2:DE-3-M2-1"},
 {"id":"DE-3-M2-2","t":"line","w":"erubin","x":"……白瀬さん、お茶、少しだけ飲んでくれた。『取り返しのつかないこと』って、何だったんだろう","e":"troubled","k":"DE-3-M2:DE-3-M2-2"},
 {"id":"DE-3-M2-3","t":"band","x":"ホールの大きな窓。外は真っ暗で、ガラスに、ランタンの灯りと2人の姿が映っている","k":"DE-3-M2:DE-3-M2-3"},
@@ -72403,7 +73012,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DE-3-X-3","t":"band","x":"カチ、カチ(柱時計の音)","fx":["se"],"se":"tick","seN":2,"k":"DE-3-X:DE-3-X-3"},
 {"id":"DE-3-X-4","t":"line","w":"dra","x":"……ビンビン？ 遅いぞ……","e":"troubled","k":"DE-3-X:DE-3-X-4"},
 {"id":"DE-3-X-5","t":"band","x":"曲がり角の向こうから、灯りが1つ、ゆっくり戻ってくる。床の上を、すべるように","k":"DE-3-X:DE-3-X-5"},
-{"id":"DE-3-X-6","t":"band","x":"廊下の真ん中に、ランタンだけが置かれていた。持っていた手は、どこにも無い","k":"DE-3-X:DE-3-X-6"}],"jumpOnly":true},
+{"id":"DE-3-X-6","t":"band","x":"廊下の真ん中に、ランタンだけが置かれていた。持っていた手は、どこにも無い","k":"DE-3-X:DE-3-X-6"},
+{"id":"DE-3-X-6p","t":"panel","x":"","ops":[{"id":"erubin","st":"missing"}],"k":"DE-3-X:DE-3-X-6p"}],"jumpOnly":true},
 {"id":"DE-6-M4","chapter":"C6","title":"ベッドの横で","cond":null,"bgm":"melo_sad_song_short","bg":"えるびんの部屋(夜)","next":"C6-7","rows":[{"id":"DE-6-M4-1","t":"band","x":"夜。えるびんの部屋。包帯を巻いた足を投げ出して、えるびんはベッドに座っていた。みゅあが、その横の椅子で、包帯を巻き直している","k":"DE-6-M4:DE-6-M4-1"},
 {"id":"DE-6-M4-2","t":"line","w":"erubin","x":"……ごめんね。1人で行くなって、みんなに言われてたのに","e":"troubled","k":"DE-6-M4:DE-6-M4-2"},
 {"id":"DE-6-M4-3","t":"line","w":"erubin","x":"でも、1つだけ分かった。はしごの上の手は、上から来たんだ。行き止まりのはずの、板の上から","e":"normal","k":"DE-6-M4:DE-6-M4-3"},
@@ -72415,13 +73025,21 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DE-6-M4-8","t":"band","x":"窓の外で、雪が強くなってきた。えるびんは、画面の影から、目を離さない","k":"DE-6-M4:DE-6-M4-8"},{"t":"q","id":"ADE4","kind":"action","x":"えるびんは、まだ写真の奥を見つめている。鏡の廊下の、あの1枚——","replies":{},"label":"行動の選択","options":[{"to":"DE-6-M4-9","x":"みゅあは、えるびんのそばで、写真の続きを一緒に見る"},{"to":"DE-6-X18","x":"写真から目を離せないえるびんの代わりに、みゅあが「鏡の廊下は、あたしが見てくる」と言う"}],"k":"DE-6-M4:ADE4"},
 {"id":"DE-6-M4-9","t":"line","w":"erubin","x":"……ありがとう。今日は、ここから見えた物で、十分だよ。……明日からは、俺が前に出る","e":"normal","k":"DE-6-M4:DE-6-M4-9"},
 {"id":"DE-6-M4-10","t":"flag","set":[{"k":"f_DET","op":"=","v":3}],"k":"DE-6-M4:DE-6-M4-10"}],"jumpOnly":true},
-{"id":"DE-6-X18","chapter":"C6","title":"夜の鏡の廊下","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"鏡の廊下","next":"END-X18","rows":[{"id":"DE-6-X18-1","t":"band","x":"夜。灯りを1つだけ持って、みゅあは、鏡の廊下に立った","k":"DE-6-X18:DE-6-X18-1"},
+{"id":"DE-6-X18","chapter":"C6","title":"夜の鏡の廊下","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"鏡の廊下(ろうそく)","next":"END-X18","rows":[{"id":"DE-6-X18-1","t":"band","x":"夜。灯りを1つだけ持って、みゅあは、鏡の廊下に立った","k":"DE-6-X18:DE-6-X18-1"},
 {"id":"DE-6-X18-2","t":"band","x":"並んだ鏡に、灯りとみゅあが映る。奥へ行くほど、映った灯りが小さくなっていく","k":"DE-6-X18:DE-6-X18-2"},
 {"id":"DE-6-X18-3","t":"band","x":"奥の1枚。ふちだけ、ほこりがない。写真の影がいた、あの鏡","k":"DE-6-X18:DE-6-X18-3"},
 {"id":"DE-6-X18-4","t":"band","x":"カチ……カチ……(遠くで、柱時計の音)","fx":["se"],"se":"tick","seN":2,"k":"DE-6-X18:DE-6-X18-4"},
 {"id":"DE-6-X18-5","t":"band","x":"鏡をのぞきこむ。映っているのは、自分の顔と、手の中の灯りだけ","k":"DE-6-X18:DE-6-X18-5"},
 {"id":"DE-6-X18-6","t":"band","x":"……その肩の、すぐ後ろ。鏡の奥に、黒いフードが、もう1つ、映っていた","k":"DE-6-X18:DE-6-X18-6"},
-{"id":"DE-6-X18-7","t":"band","x":"ふっ(灯りが消える)","fx":["se"],"se":"tap","k":"DE-6-X18:DE-6-X18-7"}],"jumpOnly":true},
+{"id":"DE-6-X18-7","t":"band","x":"ふっ(灯りが消える)","fx":["se"],"hush":1,"se":"tap","k":"DE-6-X18:DE-6-X18-7"},
+{"id":"DE-6-X18-P-1","t":"band","x":"真っ暗。振り向く前に、後ろから、冷たい手が、口をふさいだ","ax":["hand","hit"],"se":"F.swell-reverse","k":"DE-6-X18:DE-6-X18-P-1"},
+{"id":"DE-6-X18-P-2","t":"line","w":"myua","x":"(心の中で)……やだ。声、出ない。……るびちん、あつくん、誰か——","e":"crying","k":"DE-6-X18:DE-6-X18-P-2"},
+{"id":"DE-6-X18-P-3","t":"band","x":"かかとが、床を滑っていく。奥の鏡が、きしんで開く音。背中が、鏡の向こうの、氷のような空気に入っていく","tx":"fear","ax":["tunnel"],"se":"F.door-creak","k":"DE-6-X18:DE-6-X18-P-3"},
+{"id":"DE-6-X18-P-4","t":"band","x":"口をふさぐ手に、爪を立てた。つるりとした、冷たい布の手袋。もがいた拍子に、ポケットから、編みかけの毛糸の玉がこぼれて、床を転がっていった","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":3,"k":"DE-6-X18:DE-6-X18-P-4"},
+{"id":"DE-6-X18-P-5","t":"line","w":"myua","x":"(心の中で)……あたしの毛糸。……あんなの、ここに落ちてたら、みんな、あたしが——","e":"troubled","k":"DE-6-X18:DE-6-X18-P-5"},
+{"id":"DE-6-X18-P-6","t":"band","x":"鏡が、ぴたりと閉じた。手が、離れる。足音が、壁の奥へ、遠ざかっていく","k":"DE-6-X18:DE-6-X18-P-6"},
+{"id":"DE-6-X18-P-7","t":"band","x":"板をかく。叩く。返事は無い。寒さで、指が、自分の物じゃないみたいに重い","ax":["fade"],"se":"Q.fadeAway","k":"DE-6-X18:DE-6-X18-P-7"},
+{"id":"DE-6-X18-P-8","t":"band","x":"……マフラー、まだ、誰にも、渡してない……。みんなの分、あと、ちょっとだったのに……","tx":"mono","wait":1500,"ax":["last"],"k":"DE-6-X18:DE-6-X18-P-8"}],"jumpOnly":true},
 {"id":"DE-7-M5","chapter":"C7","title":"手が挙がる","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"ペンションのホール","next":"C7-2","rows":[{"id":"DE-7-M5-1","t":"band","x":"沈黙の中で、いちばん後ろの席から、手が1本、そっと挙がった","k":"DE-7-M5:DE-7-M5-1"},
 {"id":"DE-7-M5-2","t":"line","w":"erubin","x":"……待って。ちょっとだけ、いいかな","f":"far","e":"troubled","k":"DE-7-M5:DE-7-M5-2"},
 {"id":"DE-7-M5-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"えるさん……？","e":"surprise","k":"DE-7-M5:DE-7-M5-3a"},
@@ -72432,15 +73050,20 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DE-7-M5-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"(画面から顔を上げて)……えるさん。自分も、同じ所で止まっていました。続きは、えるさんに見えている物で繋いでください","e":"normal","k":"DE-7-M5:DE-7-M5-6s"},
 {"id":"DE-7-M5-7","t":"line","w":"erubin","x":"……うん。今度は、後ろから見えた物で、最後までやってみる","e":"normal","k":"DE-7-M5:DE-7-M5-7"},
 {"id":"DE-7-M5-8","t":"line","w":"dra","x":"(リボンを握ったまま、えるびんを見ている)……ビンビン……","e":"troubled","k":"DE-7-M5:DE-7-M5-8"},{"t":"q","id":"ADE5","kind":"action","x":"みんなの目が、いちばん後ろの席に集まる。えるびんの頭の中で、写真の影は、まだぼやけている——","replies":{},"label":"行動の選択","options":[{"to":"C7-2","x":"まだ名前は言わない。1回目の推理で、もう一度考える"},{"to":"DE-7-X","x":"「閉まった所を開けられる人」から、えるびんが名前を挙げる"}],"k":"DE-7-M5:ADE5"}],"jumpOnly":true},
-{"id":"END-X18","chapter":"END","title":"強制バッド「後ろの影」","cond":null,"bgm":"melo_sad_song_short","bg":"鏡の廊下","next":"ADE4","rows":[{"id":"X18-1","t":"band","x":"十三番目の鐘 エンディング「後ろの影」","k":"END-X18:X18-1"},
+{"id":"END-X18","chapter":"END","title":"強制バッド「後ろの影」","cond":null,"bgm":"melo_sad_song_short","bg":"朝の鏡の廊下","next":"ADE4","rows":[{"id":"X18-1","t":"band","x":"十三番目の鐘 エンディング「後ろの影」","k":"END-X18:X18-1"},
 {"id":"X18-2","t":"band","x":"朝。鏡の廊下の床に、灯りの消えたランタンが1つ。並んだ鏡のどれにも、みゅあの姿は映っていなかった","death":{"w":"myua","p":"鏡の廊下","h":"灯りの消えたランタンが1つ。どの鏡にも、姿は映っていなかった"},"k":"END-X18:X18-2"},
+{"id":"X18-9","t":"band","x":"みゅあが見つかったのは、昼すぎだった。奥の1枚の鏡の裏、細い通り道の壁にもたれて、消えたランタンを抱いたまま、冷たくなっていた","k":"END-X18:X18-9"},
+{"id":"X18-9b[f_A1=1]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……みゅあ。灯り、持ってたんだろ。……なんで、消えてんだよ……","e":"crying","k":"END-X18:X18-9b[f_A1=1]"},
+{"id":"X18-9bs[f_A1=2]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……みゅあさん。灯りを、持っていたのに……","e":"troubled","k":"END-X18:X18-9bs[f_A1=2]"},
+{"id":"X18-9c","t":"line","w":"erubin","x":"……俺が行けばよかったんだよね。俺の写真の話だったのに……","e":"troubled","k":"END-X18:X18-9c"},
 {"id":"X18-10","t":"band","x":"えるびんは、並んだ鏡を、1枚ずつカメラで写していった。……どの写真にも、灯りの消えた廊下が写っているだけだった","k":"END-X18:X18-10"},
 {"id":"X18-11","t":"line","w":"dra","x":"……みゅあは、ビンビンの代わりに行ったんだ。後ろから見てるだけじゃ、やだって……","e":"troubled","k":"END-X18:X18-11"},
 {"id":"X18-12","t":"band","x":"奥の1枚の鏡のふちには、その朝、うっすらとほこりが積もっていた。ゆうべまで、そこだけ、ほこりが無かったのに","k":"END-X18:X18-12"},
 {"id":"X18-13","t":"band","x":"それから、写真を撮るたびに、えるびんは、ファインダーから目を離して、自分の肩の後ろを振り返るようになった","k":"END-X18:X18-13"},
 {"id":"X18-3","t":"band","x":"——後ろから見ていた人の代わりに、前に出た。その後ろに、もう1人いることに、気づかないまま","k":"END-X18:X18-3"},
-{"id":"X18-4","t":"band","x":"","k":"END-X18:X18-4"}],"ending":{"id":"END-X18","kind":"forced","label":"強制バッド","name":"後ろの影"}},
-{"id":"DK-2-1","chapter":"C2","title":"数える声","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ペンションのホール","next":"C2-4","rows":[{"id":"DK-2-1-1","t":"band","x":"真っ暗なホール。暖炉の火だけが、床を赤くなぞっている","k":"DK-2-1:DK-2-1-1"},
+{"id":"X18-1-98","t":"panel","x":"","ops":[{"id":"myua","st":"dead"}],"k":"END-X18:X18-1-98"},
+{"id":"X18-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X18:X18-99"}],"ending":{"id":"END-X18","kind":"forced","label":"強制バッド","name":"後ろの影"}},
+{"id":"DK-2-1","chapter":"C2","title":"数える声","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"C2-4","rows":[{"id":"DK-2-1-1","t":"band","x":"真っ暗なホール。暖炉の火だけが、床を赤くなぞっている","k":"DK-2-1:DK-2-1-1"},
 {"id":"DK-2-1-2","t":"band","x":"玄関のほうから、小さな声。……誰かが、数を数えている","k":"DK-2-1:DK-2-1-2"},{"t":"q","id":"ADX10","kind":"action","x":"声は、玄関の扉のあたりから。扉の向こうで、風が鳴る。……声は、内側からか、外からか——","replies":{},"label":"行動の選択","options":[{"to":"DK-2-1-3","x":"扉の内側、椅子のほうへ近づく"},{"to":"DK-2-X","x":"探偵が、扉を少しだけ開けて、外をのぞく"}],"k":"DK-2-1:ADX10"},
 {"id":"DK-2-1-3","t":"line","w":"kiki","x":"(小声で)……58、59。……1分。玄関、誰も通らないでつ","e":"troubled","k":"DK-2-1:DK-2-1-3"},
 {"id":"DK-2-1-4a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつが手さぐりで近づくと、ききが、玄関の扉の前の椅子で、ノートを胸に抱えていた","k":"DK-2-1:DK-2-1-4a"},
@@ -72482,7 +73105,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK-7-1-6a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"白瀬さんが消えた頃、ききさんは、ずっとホールで見張りのノートを書いていました。みゅあさんの黒い毛糸も、鏡の扉の奥には1本もありませんでした","e":"normal","k":"C7-1k:DK-7-1-6a"},
 {"id":"DK-7-1-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"白瀬さんが消えた頃、ききは、ずっとホールで見張りのノートを書いてた。みゅあの黒い毛糸も、鏡の扉の奥には1本もなかった","e":"normal","k":"C7-1k:DK-7-1-6s"},
 {"id":"DK-7-1-6b","t":"line","w":"ichika","x":"(エプロンのポケットの上で、鍵を押さえたまま、黙っている)","k":"C7-1k:DK-7-1-6b"},
-{"id":"DK-7-1-6c","t":"band","x":"ききは、ノートの頁を1枚ずつめくる。名前の横の印が、1つずつ消えていく","paper":{"k":"note"},"k":"C7-1k:DK-7-1-6c"},
+{"id":"DK-7-1-6c","t":"band","x":"ききは、ノートの頁を1枚ずつめくる。名前の横の印が、1つずつ消えていく","k":"C7-1k:DK-7-1-6c"},
 {"id":"DK-7-1-6d","t":"line","w":"kiki","x":"(小声で)……イチーカさんは、部屋を守ってきた人。ももさんは、停電の時、ホール。もちまるさんは、閉まった裏口を知らせてくれた人。えるびんさんは、襲われた人。……ノートと、合ってまつ","e":"troubled","k":"C7-1k:DK-7-1-6d"},
 {"id":"DK-7-1-7a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……残るのは。毛くずは、裏口と通り道で、どれも緑。通り道は、ドラさんの部屋に繋がっています。かばんに黒いサンタの服。鐘の時、台所に1人。台所は、裏口のすぐ隣です","e":"troubled","k":"C7-1k:DK-7-1-7a"},
 {"id":"DK-7-1-7s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……残るのは。毛くずは、裏口と通り道で、どれも緑。通り道は、ドラちゃんの部屋に繋がってる。かばんに黒いサンタの服。鐘の時、台所に1人。台所は、裏口のすぐ隣","e":"troubled","k":"C7-1k:DK-7-1-7s"},
@@ -72514,7 +73137,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK-8-1-7","t":"line","w":"kiki","x":"2つめ。足跡。雪原でも、崖のふちでも、行きの足跡しか、ありませんでした。……同じ足跡を踏んで戻れば、数は、増えないでつ","e":"normal","k":"C8-1k:DK-8-1-7"},
 {"id":"DK-8-1-8","t":"line","w":"kiki","x":"戻った先は、裏手の薪小屋でつ。床下から、壁の中の通り道に入れまつ。……崖から、落ちてないでつ","e":"normal","k":"C8-1k:DK-8-1-8"},
 {"id":"DK-8-1-9","t":"line","w":"kiki","x":"3つめ。オルゴール。ねじを巻いても、ふつうはすぐ止まるって、もちまるさんが言ってまちた。なのに、いなくなった後も、鳴り続けてた。……近くで、誰かが巻いてたんでつ","e":"normal","k":"C8-1k:DK-8-1-9"},
-{"id":"DK-8-1-10","t":"line","w":"kiki","x":"4つめ。銀の音符の飾り。きゅうこさんの部屋のオルゴールの飾りは、1つだけ、取れた跡がありまちた。通り道で拾った1つが、そこに、ぴたりと収まりまつ","e":"normal","k":"C8-1k:DK-8-1-10"},
+{"id":"DK-8-1-10[cl_取れた飾りの跡=1]","c":{"any":[{"all":[{"k":"cl_取れた飾りの跡","op":"=","v":1}]}]},"t":"line","w":"kiki","x":"4つめ。銀の音符の飾り。きゅうこさんの部屋のオルゴールの飾りは、1つだけ、取れた跡がありまちた。通り道で拾った1つが、そこに、ぴたりと収まりまつ","e":"normal","k":"C8-1k:DK-8-1-10[cl_取れた飾りの跡=1]"},
+{"id":"DK-8-1-10x[cl_取れた飾りの跡=0]","c":{"any":[{"all":[{"k":"cl_取れた飾りの跡","op":"=","v":0}]}]},"t":"line","w":"kiki","x":"4つめ。銀の音符の飾り。通り道のはしごのそばに、落ちてまちた。……どこから取れた物か、確かめないまま、部屋を出てしまいまちた。だから、これは、数に入れないでおきまつ","e":"troubled","k":"C8-1k:DK-8-1-10x[cl_取れた飾りの跡=0]"},
 {"id":"DK-8-1-11","t":"band","x":"ききの鉛筆が、表のいちばん下の欄で止まる。『柱時計 20時41分』。最初の夜、自分で書いた、最初の時刻","paper":{"k":"note"},"k":"C8-1k:DK-8-1-11"},
 {"id":"DK-8-1-12","t":"line","w":"kiki","x":"……最初の夜、私、柱時計の針を、そのまま書きまちた。時計のほうを疑うなんて、思わなかったでつ","e":"troubled","k":"C8-1k:DK-8-1-12"},
 {"id":"DK-8-1-13","t":"line","w":"kiki","x":"5つめ。鐘は、13分、進められてまちた。12年前と、同じ数だけ。……毎晩、針を進めるには、毎晩、時計に触れなきゃいけないでつ","e":"normal","k":"C8-1k:DK-8-1-13"},
@@ -72550,7 +73174,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK-9-2-7","t":"line","w":"dra","x":"きゅうこちゃん！ おで、まだ、言いたいこと、いっぱいあるんだ！","f":"close","e":"crying","k":"C9-2k:DK-9-2-7"},
 {"id":"DK-9-2-8","t":"band","x":"雪をかきわけて、ローズ色の髪が、ゆっくりと、灯りのほうへ戻ってくる","k":"C9-2k:DK-9-2-8"},
 {"id":"DK-9-2-9","t":"line","w":"kyuko","x":"……ごめん。……ごめんね、みんな","e":"crying","k":"C9-2k:DK-9-2-9"},
-{"id":"DK-9-2-10","t":"line","w":"mochimaru","x":"(毛布を抱えて、裏口へ駆けつける)……スープ、温めてあるっちー。今度は、ちゃんと、飲んでもらうっちー","f":"far","k":"C9-2k:DK-9-2-10"},
+{"id":"DK-9-2-9b","t":"band","x":"ドラが、雪の中へ1歩踏み出して、きゅうこを抱きとめた。冷えきった体が、腕の中で、小さく震えている","k":"C9-2k:DK-9-2-9b"},
+{"id":"DK-9-2-9c","t":"line","w":"dra","x":"……おかえり、きゅうこちゃん","e":"crying","k":"C9-2k:DK-9-2-9c"},
+{"id":"DK-9-2-10","t":"line","w":"mochimaru","x":"(湯気の立つ鍋を抱えて、裏口へ駆けつける)……スープ、温めてあるっちー。今度は、ちゃんと、飲んでもらうっちー","f":"far","k":"C9-2k:DK-9-2-10"},
 {"id":"DK-9-2-11","t":"band","x":"ききは、ノートに、本当の時刻を書いた。その夜、裏口のかんぬきは、朝まで、開いたままだった","k":"C9-2k:DK-9-2-11"}]},
 {"id":"C11-Nk","chapter":"C11","title":"遅すぎた真相(きき)","cond":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"bgm":"melo_sad_song_short","bg":"屋根裏","next":"END-DKN1","rows":[{"id":"DK-11-N-1","t":"line","w":"kiki","x":"……黒いサンタの正体は、きゅうこさんでつ。そして、きゅうこさんは、生きてまつ","f":"close","e":"normal","k":"C11-Nk:DK-11-N-1"},
 {"id":"DK-11-N-2","t":"line","w":"kiki","x":"崖のふちの足跡は、行きの分だけ。……でも、どうしてこんなことをしたのか。数だけでは、繋がらないでつ","e":"troubled","k":"C11-Nk:DK-11-N-2"},
@@ -72568,7 +73194,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK-11-N-10","t":"line","w":"kyuko","x":"……うん。……もう、鐘は、鳴らさない","e":"crying","k":"C11-Nk:DK-11-N-10"},
 {"id":"DK-11-N-11","t":"band","x":"屋根裏の小さな窓の外で、雪が、音もなく降り続いていた","k":"C11-Nk:DK-11-N-11"},
 {"id":"DK-11-N-12","t":"panel","x":"","ops":[{"id":"kyuko","st":"normal"}],"k":"C11-Nk:DK-11-N-12"}]},
-{"id":"DK-11-1","chapter":"C11","title":"開いたノート","cond":null,"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C11-1","rows":[{"id":"DK-11-1-1","t":"band","x":"夜。暖炉の前に、6人。ききが、見張りのノートを膝に開いた。名前の頁に、線が増えている","paper":{"k":"note"},"k":"DK-11-1:DK-11-1-1"},
+{"id":"DK-11-1","chapter":"C11","title":"開いたノート","cond":null,"bgm":"melo_kiss_mystery","bg":"夜のホール","next":"C11-1","rows":[{"id":"DK-11-1-1","t":"band","x":"夜。暖炉の前に、6人。ききが、見張りのノートを膝に開いた。名前の頁に、線が増えている","paper":{"k":"note"},"k":"DK-11-1:DK-11-1-1"},
 {"id":"DK-11-1-2","t":"line","w":"kiki","x":"……最初の夜、箱は10。人は、12。……今は、6人でつ","e":"crying","k":"DK-11-1:DK-11-1-2"},
 {"id":"DK-11-1-3","t":"line","w":"kiki","x":"私、数えるだけで、何もできなかったでつ。……でも、数えた物は、まだ、ここにありまつ","e":"troubled","k":"DK-11-1:DK-11-1-3"},
 {"id":"DK-11-1-4","t":"line","w":"kiki","x":"柱時計。ねじを巻く人がいないのに、止まってないでつ。13分、進んだまま。……数が合わない所には、人の手がありまつ","e":"normal","k":"DK-11-1:DK-11-1-4"},
@@ -72595,6 +73221,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK1-15","t":"line","w":"kiki","x":"……推理は、やっぱり得意じゃないでつ。でも、数えるのは、続けまつ。書いておけば、あとで、誰かを守れるから","e":"normal","k":"END-DK1:DK1-15"},
 {"id":"DK1-16","t":"band","x":"ききは、ノートの最後の頁に書いた。『12月24日。鐘、正しい時刻。裏口、開いている』","paper":{"k":"note"},"k":"END-DK1:DK1-16"},
 {"id":"DK1-17","t":"band","x":"そして、はじめて、ノートを閉じた","k":"END-DK1:DK1-17"},
+{"id":"DK1-20","t":"band","x":"閉じたノートの表紙に、みゅあが、毛糸で小さな星を縫いつけた。数えきった人への、ごほうびの印","k":"END-DK1:DK1-20"},
 {"id":"DK1-18","t":"band","x":"窓の外。雪の空を、赤いサンタのそりが、鈴を鳴らして横切っていった","k":"END-DK1:DK1-18"},
 {"id":"DK1-19","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DK1:DK1-19"}],"ending":{"id":"END-DK1","kind":"detective","label":"助手の解決","name":"数は、うそをつかない"}},
 {"id":"OUT-DK1","chapter":"END","title":"画面の前で(ききの道のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-DK1-1","t":"band","x":"画面の前。ききが、自分の手帳で、顔を半分かくしている","k":"OUT-DK1:OUT-DK1-1"},
@@ -72620,12 +73247,15 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DKN1-13","t":"band","x":"昼すぎ。きゅうこは、ふもとから来た大人たちに付き添われて、山道を下りていった。ドラが、その少し後ろを、黙って歩いていく","k":"END-DKN1:DKN1-13"},
 {"id":"DKN1-14","t":"band","x":"ききは、ノートの最後の頁に書いた。『12月27日。鐘、正しい時刻』。その下は、書かずに空けておいた","paper":{"k":"note"},"k":"END-DKN1:DKN1-14"},
 {"id":"DKN1-15","t":"band","x":"♪(どこかで、子守歌が、小さく鳴っている)","fx":["se"],"se":"music","k":"END-DKN1:DKN1-15"},
-{"id":"DKN1-16","t":"band","x":"——1回目の推理で、たどり着けていたなら(章を選んで、読み直せる)","k":"END-DKN1:DKN1-16"}],"ending":{"id":"END-DKN1","kind":"normal","label":"ノーマルグッド","name":"線を引いた頁"}},
+{"id":"DKN1-17","t":"band","x":"ききは、ノートを閉じなかった。閉じたら、線を引いた名前のことまで、終わりにしてしまう気がした","k":"END-DKN1:DKN1-17"},
+{"id":"DKN1-18","t":"line","w":"kiki","x":"……次は、数えるのを、もっと早く始めまつ。……線を、引かなくていいように","e":"troubled","k":"END-DKN1:DKN1-18"},
+{"id":"DKN1-16","t":"band","x":"——1回目の推理で、たどり着けていたなら","k":"END-DKN1:DKN1-16"},
+{"id":"DKN1-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DKN1:DKN1-99"}],"ending":{"id":"END-DKN1","kind":"normal","label":"ノーマルグッド","name":"線を引いた頁"}},
 {"id":"OUT-DKN1","chapter":"END","title":"画面の前で(ききの後半のあと)","cond":null,"bgm":"melo_sad_song_short","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-DKN1-1","t":"band","x":"画面の前。ききが、手帳を閉じたまま、膝の上で握っている","k":"OUT-DKN1:OUT-DKN1-1"},
 {"id":"OUT-DKN1-2","t":"line","w":"kiki","x":"……ゲームの中の私、数えるのが、遅かったでつ","e":"troubled","k":"OUT-DKN1:OUT-DKN1-2"},
 {"id":"OUT-DKN1-3","t":"line","w":"myua","x":"ひめちんのせいぢゃないよ。……あたしだって、ゲームの中で、マフラー編んでただけだし","e":"troubled","k":"OUT-DKN1:OUT-DKN1-3"},
 {"id":"OUT-DKN1-4","t":"line","w":"sorashido","x":"1回目の推理の時に、ききさんの表があれば。……もう1度、読み直しましょう","e":"normal","k":"OUT-DKN1:OUT-DKN1-4"},
-{"id":"OUT-DKN1-5","t":"band","x":"画面の中では、まだ、雪が降り続いていた","k":"OUT-DKN1:OUT-DKN1-5"}],"outside":true},
+{"id":"OUT-DKN1-5","t":"band","x":"画面の中で、閉じた手帳の上に、雪明かりが落ちていた","k":"OUT-DKN1:OUT-DKN1-5"}],"outside":true},
 {"id":"DK-1-Y","chapter":"END","title":"4つめの扉","cond":null,"bgm":"kaze_ga_soyogu","bg":"台所","next":"END-O5","rows":[{"id":"DK-1-Y-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"DK-1-Y:DK-1-Y-1"},
 {"id":"DK-1-Y-2","t":"band","x":"台所の床。調理台の陰に、取っ手のついた四角い板。ききのノートの扉の欄は、3つのはずだった","k":"DK-1-Y:DK-1-Y-2"},
 {"id":"DK-1-Y-3","t":"line","w":"kiki","x":"……4つめ、でつ。数えてないのが、1つ、ありまつ","e":"troubled","k":"DK-1-Y:DK-1-Y-3"},
@@ -72646,6 +73276,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK-1-Y-18","t":"line","w":"issa","x":"……あちゃー。……えっと。ネジが1本、余ってるんだけど。……これ、どこのだろ","k":"DK-1-Y:DK-1-Y-18"},
 {"id":"DK-1-Y-19","t":"band","x":"白衣の影は、ピースをしたまま、そーっと、はしごの上へ消えていった","k":"DK-1-Y:DK-1-Y-19"}],"jumpOnly":true},
 {"id":"END-O5","chapter":"END","title":"おまけ「かぞえかぞえ装置」","cond":null,"bgm":"kaze_ga_soyogu","bg":"台所","next":"OUT-O5","rows":[{"id":"O5-1","t":"band","x":"十三番目の鐘 エンディング「かぞえかぞえ装置」","k":"END-O5:O5-1"},
+{"id":"O5-10","t":"band","x":"次の朝。台所の床の4つめの扉は、どこにも見当たらなかった。調理台の陰には、ふつうの床板があるだけ","k":"END-O5:O5-10"},
+{"id":"O5-11","t":"line","w":"myua","x":"ひめちん、どこ行ったの……？ サンタの帽子とノートだけ、テーブルに置いてあるんだけど……","e":"troubled","k":"END-O5:O5-11"},
+{"id":"O5-12","t":"band","x":"ノートの最後の頁の小さな数は、まだ、少しずつ増え続けていた。誰も書いていないのに","k":"END-O5:O5-12"},
+{"id":"O5-13","t":"band","x":"頁の端には、ほかの数より少しだけ大きな字で、ひとこと。『ネジ 1本』","k":"END-O5:O5-13"},
 {"id":"O5-2","t":"band","x":"——事件が始まる前の夜。数える係は、数えすぎてしまった","k":"END-O5:O5-2"},
 {"id":"O5-3","t":"band","x":"十三番目の鐘 —— おまけ、おしまい","k":"END-O5:O5-3"}],"ending":{"id":"END-O5","kind":"omake","label":"おまけ","name":"かぞえかぞえ装置"}},
 {"id":"OUT-O5","chapter":"END","title":"画面の前で(かぞえかぞえ装置のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-O5-1","t":"band","x":"画面の前。ききが、自分の手帳を、そっと胸に抱えている","k":"OUT-O5:OUT-O5-1"},
@@ -72663,12 +73297,17 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK-1-Z-6","t":"band","x":"そばの紙に、走り書き。『自分で試してみる。10万まで数えられたら、大成功！ 痛くない痛くない、たぶん！』","paper":{"k":"memo"},"k":"DK-1-Z:DK-1-Z-6"},
 {"id":"DK-1-Z-7","t":"line","w":"kiki","x":"……自分で、入ったんでつか……！","e":"surprise","k":"DK-1-Z:DK-1-Z-7"},
 {"id":"DK-1-Z-8","t":"band","x":"筒のガラスに、内側から指で書いた数。『99998、99999』","k":"DK-1-Z:DK-1-Z-8"},
+{"id":"DK-1-Z-P-1","t":"band","x":"——その少し前。ガラスの筒の中で、白衣の影は思った。『99999。……あ。出るボタン、外につけちゃった』","ax":["last"],"k":"DK-1-Z:DK-1-Z-P-1"},
 {"id":"DK-1-Z-9","t":"line","w":"kiki","x":"……あと1つ、でつ。あと1つで、大成功だったのに","e":"troubled","k":"DK-1-Z:DK-1-Z-9"},
 {"id":"DK-1-Z-10","t":"band","x":"ききは、そっと、ノートに書き足した。『100000』","paper":{"k":"note"},"k":"DK-1-Z:DK-1-Z-10"},
 {"id":"DK-1-Z-11","t":"band","x":"ピコーン！(消えていたランプが、ぜんぶ緑に光る)","fx":["se"],"se":"tap","k":"DK-1-Z:DK-1-Z-11"},
 {"id":"DK-1-Z-12","t":"band","x":"……光ったのは、ランプだけだった。白衣の影は、ピースのまま動かない。床に、ネジが1本、転がっていた","k":"DK-1-Z:DK-1-Z-12"},
 {"id":"DK-1-Z-13","t":"line","w":"kiki","x":"……ネジは、数えないでおきまつ","e":"troubled","k":"DK-1-Z:DK-1-Z-13"}],"jumpOnly":true},
 {"id":"END-O6","chapter":"END","title":"おまけ「あと1つ」","cond":null,"bgm":"kaze_ga_soyogu","bg":"台所","next":"OUT-O6","rows":[{"id":"O6-1","t":"band","x":"十三番目の鐘 エンディング「あと1つ」","k":"END-O6:O6-1"},
+{"id":"O6-10","t":"band","x":"『100000』と書いた頁を閉じると、筒の中の白衣の影が、ほんの少しだけ、満足そうに見えた。……気のせいかもしれない","k":"END-O6:O6-10"},
+{"id":"O6-11","t":"line","w":"kiki","x":"……博士さん。大成功でつ。……でも、もう、自分で入っちゃだめでつ","e":"troubled","k":"END-O6:O6-11"},
+{"id":"O6-12","t":"band","x":"台所へ戻ると、4つめの扉は、もう、どこにも無かった。ききのノートの扉の欄には、ちゃんと『3』と書いてある","k":"END-O6:O6-12"},
+{"id":"O6-13","t":"band","x":"ポケットの中で、ネジが1本、ころりと鳴った。数えないでおいたはずのネジだった","k":"END-O6:O6-13"},
 {"id":"O6-2","t":"band","x":"——数えきれなかった最後の1つは、助手のノートが数えてあげた","k":"END-O6:O6-2"},
 {"id":"O6-3","t":"band","x":"十三番目の鐘 —— おまけ、おしまい","k":"END-O6:O6-3"}],"ending":{"id":"END-O6","kind":"omake","label":"おまけ","name":"あと1つ"}},
 {"id":"OUT-O6","chapter":"END","title":"画面の前で(あと1つのあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-O6-1","t":"band","x":"画面の前。みんな、笑っていいのか分からない顔をしている","k":"OUT-O6:OUT-O6-1"},
@@ -72677,13 +73316,23 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-O6-4","t":"line","w":"sorashido","x":"あのピースの影……やはり、どこかで会った気がします","e":"normal","k":"OUT-O6:OUT-O6-4"},
 {"id":"OUT-O6-5","t":"line","w":"kiki","x":"……ノートに、10万って書いたので。博士の分は、数え終わりまちた","e":"normal","k":"OUT-O6:OUT-O6-5"},
 {"id":"OUT-O6-6","t":"band","x":"画面の中で、緑のランプが1つだけ、ゆっくり点滅していた","k":"OUT-O6:OUT-O6-6"}],"outside":true},
-{"id":"DK-2-X","chapter":"END","title":"扉の外の声","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ペンションのホール","next":"END-X15","rows":[{"id":"DK-2-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、玄関の扉を、少しだけ開けた。吹雪が吹きこみ、暖炉の火が、ふっと暗くなる","k":"DK-2-X:DK-2-X-1a"},
+{"id":"DK-2-X","chapter":"END","title":"扉の外の声","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"END-X15","rows":[{"id":"DK-2-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、玄関の扉を、少しだけ開けた。吹雪が吹きこみ、暖炉の火が、ふっと暗くなる","k":"DK-2-X:DK-2-X-1a"},
 {"id":"DK-2-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、玄関の扉を、少しだけ開けた。吹雪が吹きこみ、暖炉の火が、ふっと暗くなる","k":"DK-2-X:DK-2-X-1s"},
 {"id":"DK-2-X-2","t":"band","x":"白い闇の中から、声。「……57、58、59」。ききの声に、よく似ていた","k":"DK-2-X:DK-2-X-2"},
 {"id":"DK-2-X-3","t":"band","x":"一歩、外へ。声は、一歩ぶん遠ざかる。もう一歩。……振り返ると、扉の灯りが、もう見えない","k":"DK-2-X:DK-2-X-3"},
 {"id":"DK-2-X-4a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"ずっと後ろで、ききの声がした。「あっくん……？ 今、数えてたの、私じゃないでつ……！」","k":"DK-2-X:DK-2-X-4a"},
 {"id":"DK-2-X-4s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ずっと後ろで、ききの声がした。「ソラシドさん……？ 今、数えてたの、私じゃないでつ……！」","k":"DK-2-X:DK-2-X-4s"},
-{"id":"DK-2-X-5","t":"band","x":"吹雪の向こうの声は、60を数えたところで、ぴたりと止まった","k":"DK-2-X:DK-2-X-5"}],"jumpOnly":true},
+{"id":"DK-2-X-5","t":"band","x":"吹雪の向こうの声は、60を数えたところで、ぴたりと止まった","hush":1,"k":"DK-2-X:DK-2-X-5"},
+{"id":"DK-2-X-P-1","t":"band","x":"前も、後ろも、白い。ききの声がしたほうへ戻ろうとして、足が、膝まで雪に沈む","ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"DK-2-X:DK-2-X-P-1"},
+{"id":"DK-2-X-P-2","t":"band","x":"「……1、2、3」。また、数える声。ききの声に、よく似ている。……でも、ほんの少しだけ、低い","tx":"whisper","wait":1000,"k":"DK-2-X:DK-2-X-P-2"},
+{"id":"DK-2-X-P-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……きき？ そっち、なのか……？","e":"troubled","k":"DK-2-X:DK-2-X-P-3a"},
+{"id":"DK-2-X-P-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……ききさん？ そちらですか……？","e":"troubled","k":"DK-2-X:DK-2-X-P-3s"},
+{"id":"DK-2-X-P-4","t":"band","x":"声のするほうへ、一歩。また一歩。数は、こちらの足に合わせるように、1つずつ増えていく","se":"L.stepSnow","seN":2,"k":"DK-2-X:DK-2-X-P-4"},
+{"id":"DK-2-X-P-5","t":"band","x":"足もとが、急に無くなった。吹きだまりの中へ、肩まで落ちる。冷たい雪が、襟の中へなだれこむ","ax":["hit"],"se":"F.fall-heavy","k":"DK-2-X:DK-2-X-P-5"},
+{"id":"DK-2-X-P-6","t":"band","x":"もがくほど、雪が崩れて、体が沈む。手袋の指が、もう、曲がらない。数える声は、すぐ上で、ゆっくり続いている","tx":"fear","ax":["tunnel"],"k":"DK-2-X:DK-2-X-P-6"},
+{"id":"DK-2-X-P-7","t":"band","x":"……61、62。寒さが、遠くなっていく。眠ってはいけない、と、誰かに言われた気がする","ax":["fade"],"se":"Q.fadeAway","k":"DK-2-X:DK-2-X-P-7"},
+{"id":"DK-2-X-P-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"……きき、そっちじゃ、なかった……のか……。ごめん、数、まちがえた……","tx":"mono","wait":1500,"ax":["last"],"k":"DK-2-X:DK-2-X-P-8a"},
+{"id":"DK-2-X-P-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"……ききさんの声では、なかった。……記録、して、おかないと……","tx":"mono","wait":1500,"ax":["last"],"k":"DK-2-X:DK-2-X-P-8s"}],"jumpOnly":true},
 {"id":"END-X15","chapter":"END","title":"強制バッド「もう1つの数える声」","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"ADX10","rows":[{"id":"X15-1","t":"band","x":"十三番目の鐘 エンディング「もう1つの数える声」","k":"END-X15:X15-1"},
 {"id":"X15-10","t":"band","x":"開いたままの玄関から、吹雪が吹きこみ続けた。ききは扉にしがみついて、何度も、何度も、外へ名前を呼んだ","k":"END-X15:X15-10"},
 {"id":"X15-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"kiki","x":"あっくん！ こっちでつ！ 声のするほうじゃなくて、こっちでつ……！","f":"close","e":"crying","k":"END-X15:X15-11a"},
@@ -72695,22 +73344,27 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X15-16s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X15:X15-16s"},
 {"id":"X15-14","t":"line","w":"kiki","x":"……停電のあいだ、数えてたのは、私だけのはずだったでつ。私のノートには、ちゃんと60まで……","e":"troubled","k":"END-X15:X15-14"},
 {"id":"X15-15","t":"band","x":"ノートの『60』の横に、ききは、震える字で、もう1つ数を書き足した。あの夜、暗闇で数えていた人の数。……それは、1つ多かった","k":"END-X15:X15-15"},
-{"id":"X15-2","t":"band","x":"——停電の暗闇で、数を数えていたのは、ひとりではなかった","death":{"w":"kiki","p":"停電のホール","h":"暗闇で数を数える声が、ひとつ多かった"},"k":"END-X15:X15-2"},
-{"id":"X15-3","t":"band","x":"","k":"END-X15:X15-3"}],"ending":{"id":"END-X15","kind":"forced","label":"強制バッド","name":"もう1つの数える声"}},
+{"id":"X15-2","t":"band","x":"——停電の暗闇で、数を数えていたのは、ひとりではなかった","k":"END-X15:X15-2"},
+{"id":"X15-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X15:X15-99"}],"ending":{"id":"END-X15","kind":"forced","label":"強制バッド","name":"もう1つの数える声"}},
 {"id":"DK-3-X","chapter":"END","title":"曲がり角","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(ろうそく)","next":"END-X16","rows":[{"id":"DK-3-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"ききは書斎のほうへ、あつは台所のほうへ。「すぐ、戻りまつ」と、ききの声が廊下の奥へ遠ざかる","k":"DK-3-X:DK-3-X-1a"},
 {"id":"DK-3-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ききは書斎のほうへ、ソラシドは台所のほうへ。「すぐ、戻りまつ」と、ききの声が廊下の奥へ遠ざかる","k":"DK-3-X:DK-3-X-1s"},
 {"id":"DK-3-X-2","t":"band","x":"台所。蛇口から、ぽつり、ぽつりと、水の落ちる音","k":"DK-3-X:DK-3-X-2"},
 {"id":"DK-3-X-3","t":"band","x":"廊下の曲がり角の向こうで、ききのろうそくの灯りが、揺れて、止まった","k":"DK-3-X:DK-3-X-3"},
 {"id":"DK-3-X-4","t":"band","x":"やがて、角の向こうから、灯りだけが戻ってくる。火のついたままのろうそくが、床を転がって、台所の入り口で止まった","k":"DK-3-X:DK-3-X-4"},
-{"id":"DK-3-X-5","t":"band","x":"角の向こうには、誰もいない。開いたままのノートが1冊、床に落ちていた","paper":{"k":"note"},"k":"DK-3-X:DK-3-X-5"}],"jumpOnly":true},
+{"id":"DK-3-X-5","t":"band","x":"角の向こうには、誰もいない。開いたままのノートが1冊、床に落ちていた","paper":{"k":"note"},"k":"DK-3-X:DK-3-X-5"},
+{"id":"DK-3-X-5p","t":"panel","x":"","ops":[{"id":"kiki","st":"missing"}],"k":"DK-3-X:DK-3-X-5p"}],"jumpOnly":true},
 {"id":"END-X16","chapter":"END","title":"強制バッド「曲がり角の灯り」","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"ADX20","rows":[{"id":"X16-1","t":"band","x":"十三番目の鐘 エンディング「曲がり角の灯り」","k":"END-X16:X16-1"},
 {"id":"X16-10","t":"band","x":"灯りだけが戻ってきた曲がり角の先を、みんなで探した。廊下の突き当たりまで。扉という扉を開けて","k":"END-X16:X16-10"},
-{"id":"X16-11","t":"band","x":"けれど、組んだ相手の姿は、どこにも無かった。残っていたのは、置き去りの灯りと、わずかな落とし物だけ。曲がり角を曲がったところで、夜に溶けてしまったように","k":"END-X16:X16-11"},
+{"id":"X16-11[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"band","x":"けれど、みゅあの姿は、どこにも無かった。裏口の戸口に、黒い毛糸の玉が1つ。曲がり角を曲がったところで、夜に溶けてしまったように","k":"END-X16:X16-11[f_DET=1]"},
+{"id":"X16-11[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"band","x":"けれど、ききの姿は、どこにも無かった。床に、開いたままの見張りのノートが1冊。曲がり角を曲がったところで、夜に溶けてしまったように","k":"END-X16:X16-11[f_DET=2]"},
+{"id":"X16-11[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"band","x":"けれど、えるびんの姿は、どこにも無かった。廊下の真ん中に、ランタンが1つ。曲がり角を曲がったところで、夜に溶けてしまったように","k":"END-X16:X16-11[f_DET=3]"},
 {"id":"X16-12","t":"band","x":"「すぐ戻る」。最後に聞いた声は、それだけだった。二手に分かれようと言ったのは、どちらだったか。……もう、どちらでもよかった","k":"END-X16:X16-12"},
 {"id":"X16-13","t":"band","x":"その夜から、見回りは必ず全員で回ることになった。ろうそくを1本ずつ持って、互いの灯りが見える所から、決して離れずに","k":"END-X16:X16-13"},
 {"id":"X16-14","t":"band","x":"それでも、曲がり角に来るたびに、誰かが足を止めた。角の向こうから、灯りが1つ、戻ってくるような気がして","k":"END-X16:X16-14"},
-{"id":"X16-2","t":"band","x":"——二手に分かれた夜。戻ってきたのは、組んだ相手の灯りだけだった","death":{"n":"名探偵","p":"二手に分かれた廊下の曲がり角","h":"戻ってきたのは、組んだ相手の灯りだけだった"},"k":"END-X16:X16-2"},
-{"id":"X16-3","t":"band","x":"","k":"END-X16:X16-3"}],"ending":{"id":"END-X16","kind":"forced","label":"強制バッド","name":"曲がり角の灯り"}},
+{"id":"X16-2[f_DET=1]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"t":"band","x":"——二手に分かれた夜。戻ってきたのは、組んだ相手の灯りだけだった","death":{"w":"myua","p":"二手に分かれた廊下の曲がり角","h":"戻ってきたのは、組んだ相手の灯りだけだった"},"k":"END-X16:X16-2[f_DET=1]"},
+{"id":"X16-2[f_DET=2]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":2}]}]},"t":"band","x":"——二手に分かれた夜。戻ってきたのは、組んだ相手の灯りだけだった","death":{"w":"kiki","p":"二手に分かれた廊下の曲がり角","h":"戻ってきたのは、組んだ相手の灯りだけだった"},"k":"END-X16:X16-2[f_DET=2]"},
+{"id":"X16-2[f_DET=3]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":3}]}]},"t":"band","x":"——二手に分かれた夜。戻ってきたのは、組んだ相手の灯りだけだった","death":{"w":"erubin","p":"二手に分かれた廊下の曲がり角","h":"戻ってきたのは、組んだ相手の灯りだけだった"},"k":"END-X16:X16-2[f_DET=3]"},
+{"id":"X16-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X16:X16-99"}],"ending":{"id":"END-X16","kind":"forced","label":"強制バッド","name":"曲がり角の灯り"}},
 {"id":"DK-5-X","chapter":"END","title":"消えた画面","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下","next":"END-X19","rows":[{"id":"DK-5-X-1","t":"band","x":"ソラシドは、消えかけた画面の光を頼りに、1人で2階の廊下へ出た","k":"DK-5-X:DK-5-X-1"},
 {"id":"DK-5-X-2","t":"band","x":"昼なのに、雪雲で、廊下は夕方のように暗い。窓の外で、風が鳴る","k":"DK-5-X:DK-5-X-2"},
 {"id":"DK-5-X-3","t":"line","w":"watson","x":"……電池、が……","e":"glitch","k":"DK-5-X:DK-5-X-3"},
@@ -72724,19 +73378,26 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X19-12","t":"band","x":"線をつないで、しばらくすると。暗いままの画面から、ワトソンくんの声が、1度だけ、かすれて聞こえた","k":"END-X19:X19-12"},
 {"id":"X19-13","t":"line","w":"watson","x":"……ソラシドさん。……となりに、だれか……","e":"glitch","k":"END-X19:X19-13"},
 {"id":"X19-14","t":"band","x":"それきり、画面は、二度と点かなかった","k":"END-X19:X19-14"},
+{"id":"X19-14b","t":"band","x":"夕方。2階の奥の物置で、ソラシドが見つかった。壁にもたれて座りこんだまま、もう、息をしていなかった。口もとに、冷たい指の跡が残っていた","fx":["fallen"],"body":"sorashido","noBlood":true,"death":{"w":"sorashido","p":"2階の奥の物置","h":"壁にもたれて座りこんだまま、息をしていなかった"},"k":"END-X19:X19-14b"},
 {"id":"X19-15","t":"line","w":"kiki","x":"……『戻らない』って書いたの、私でつ。……書かなきゃ、よかったでつ……","e":"crying","k":"END-X19:X19-15"},
 {"id":"X19-16","t":"band","x":"ノートの最後の行の『戻らない』は、ききの消しゴムで、何度もこすられて、紙が薄くなっていた。それでも、字は消えなかった","k":"END-X19:X19-16"},
 {"id":"X19-17","t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X19:X19-17"},
-{"id":"X19-2","t":"band","x":"——灯りが消えたその一瞬、暗闇は、すぐ隣にいた","death":{"w":"kiki","p":"2階の廊下","h":"灯りが消えた一瞬に、暗闇はすぐ隣にいた"},"k":"END-X19:X19-2"},
-{"id":"X19-3","t":"band","x":"","k":"END-X19:X19-3"}],"ending":{"id":"END-X19","kind":"forced","label":"強制バッド","name":"消えた画面"}},
-{"id":"DK-8-X","chapter":"END","title":"止まった振り子","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"END-DK3","rows":[{"id":"DK-8-X-1","t":"band","x":"みんなが、台所へお茶を取りに行く。ききは、ろうそくを1本だけ持って、柱時計の前に残った","k":"DK-8-X:DK-8-X-1"},
-{"id":"DK-8-X-2","t":"line","w":"kiki","x":"(小声で)……すぐ、数え終わりまつ。針を、もう一度だけ","e":"normal","k":"DK-8-X:DK-8-X-2"},
+{"id":"X19-2","t":"band","x":"——灯りが消えたその一瞬、暗闇は、すぐ隣にいた","k":"END-X19:X19-2"},
+{"id":"X19-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X19:X19-99"}],"ending":{"id":"END-X19","kind":"forced","label":"強制バッド","name":"消えた画面"}},
+{"id":"DK-8-X","chapter":"END","title":"止まった振り子","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"END-DK3","rows":[{"id":"DK-8-X-2","t":"line","w":"kiki","x":"……先に行っててくだたい。すぐ、数え終わりまつ","e":"normal","k":"DK-8-X:DK-8-X-2"},
+{"id":"DK-8-X-1","t":"band","x":"みんなが、台所へお茶を取りに行く。ききは、ろうそくを1本だけ持って、柱時計の前に残った","k":"DK-8-X:DK-8-X-1"},
 {"id":"DK-8-X-3","t":"band","x":"カチ、カチ(振り子が、ゆっくり揺れる)","fx":["se"],"se":"tick","seN":2,"k":"DK-8-X:DK-8-X-3"},
 {"id":"DK-8-X-4","t":"band","x":"柱時計の横の壁板の隙間から、細い風。ろうそくの火が、横に倒れるように揺れた","k":"DK-8-X:DK-8-X-4"},
 {"id":"DK-8-X-5","t":"line","w":"kiki","x":"(針を指でたどる)……1分、2分……","e":"troubled","k":"DK-8-X:DK-8-X-5"},
-{"id":"DK-8-X-6","t":"band","x":"カチ、カチ。……カチ","k":"DK-8-X:DK-8-X-6"},
-{"id":"DK-8-X-7","t":"band","x":"振り子の音が、止まった","k":"DK-8-X:DK-8-X-7"},
-{"id":"DK-8-X-8","t":"band","x":"ろうそくが消える。暗いホールで、ノートの頁が1枚だけ、めくれる音がした","k":"DK-8-X:DK-8-X-8"},
+{"id":"DK-8-X-6","t":"band","x":"カチ、カチ。……カチ","hush":1,"k":"DK-8-X:DK-8-X-6"},
+{"id":"DK-8-X-7","t":"band","x":"振り子の音が、止まった","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"DK-8-X:DK-8-X-7"},
+{"id":"DK-8-X-P-1","t":"line","w":"kiki","x":"(心の中で)……止まった。違うでつ、止まったんじゃ、ないでつ。……誰かが、振り子を、押さえてるでつ","e":"surprise","k":"DK-8-X:DK-8-X-P-1"},
+{"id":"DK-8-X-P-2","t":"band","x":"柱時計の横の壁板の隙間から、黒い手袋の手が1本、伸びていた。細い指が、振り子の玉を、そっとつかんでいる","ax":["hand"],"k":"DK-8-X:DK-8-X-P-2"},
+{"id":"DK-8-X-P-3","t":"band","x":"ろうそくの火が、横に倒れて、消えた","ax":["hit"],"se":"Q.assault","k":"DK-8-X:DK-8-X-P-3"},
+{"id":"DK-8-X-P-4","t":"band","x":"倒れた背中に、床板の冷たさ。息が、吸っても吸っても、胸に入ってこない。暗がりの上で、文字盤のガラスだけが、ぼんやり白い","tx":"fear","ax":["tunnel"],"k":"DK-8-X:DK-8-X-P-4"},
+{"id":"DK-8-X-P-5","t":"band","x":"鉛筆を、握り直す。ノートは、胸の上。……書かなきゃ。今の時刻を","ax":["fade"],"se":"Q.fadeAway","k":"DK-8-X:DK-8-X-P-5"},
+{"id":"DK-8-X-P-6","t":"band","x":"……1分……2分……。あと、何分で、みんな、戻ってきまつか……","tx":"mono","wait":1500,"ax":["last"],"k":"DK-8-X:DK-8-X-P-6"},
+{"id":"DK-8-X-8","t":"band","x":"暗いホールで、ノートの頁が1枚だけ、めくれる音がした","fx":["dark"],"k":"DK-8-X:DK-8-X-8"},
 {"id":"DK-8-X-9","t":"band","x":"台所から戻ったみんなが見たのは、止まった柱時計の前に倒れた、ききだった。目は、文字盤を見上げたまま開いていて、開いたままのノートが、胸の上にのっていた","fx":["fallen"],"body":"kiki","noBlood":true,"death":{"w":"kiki","p":"止まった柱時計の前","h":"開いたままのノートを胸に、文字盤を見上げたまま倒れていた"},"k":"DK-8-X:DK-8-X-9"},
 {"id":"DK-8-X-10a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"きき……？ ……うそでしょ。すぐ数え終わるって、言ったじゃん……！","f":"close","e":"crying","k":"DK-8-X:DK-8-X-10a"},
 {"id":"DK-8-X-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……ききさん。……ききさん！ 返事を、してください……！","e":"troubled","k":"DK-8-X:DK-8-X-10s"},
@@ -72751,7 +73412,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK3-14","t":"band","x":"ノートは、みゅあが胸に抱いて眠った。空いた欄に何が入るはずだったのか、誰にも、数えなおせなかった","k":"END-DK3:DK3-14"},
 {"id":"DK3-15","t":"band","x":"柱時計は、誰かがねじを巻きなおすまで、止まったままだった。止まった針が指していた時刻を、ききのノートだけが知っている","k":"END-DK3:DK3-15"},
 {"id":"DK3-2","t":"band","x":"——名探偵は、最後の1つを、1人で数えに行ってしまった","k":"END-DK3:DK3-2"},
-{"id":"DK3-3","t":"band","x":"","k":"END-DK3:DK3-3"}],"ending":{"id":"END-DK3","kind":"forced","label":"強制バッド","name":"数え終わらないノート"}},
+{"id":"DK3-1-98","t":"panel","x":"","ops":[{"id":"kiki","st":"dead"}],"k":"END-DK3:DK3-1-98"},
+{"id":"DK3-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DK3:DK3-99"}],"ending":{"id":"END-DK3","kind":"forced","label":"強制バッド","name":"数え終わらないノート"}},
 {"id":"DK-7-X","chapter":"END","title":"書きまちがい","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"END-DK2","rows":[{"id":"DK-7-X-1","t":"band","x":"ききは、毛くずの欄の『約2センチ』に、細い線を引いた。……測りまちがえたのは、きっと、自分のほう","paper":{"k":"note"},"k":"DK-7-X:DK-7-X-1"},
 {"id":"DK-7-X-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"kiki","x":"……ソラシドさんの言うとおりでつ。通り道は、ドラさんの部屋に繋がってまつ。……私の数のほうが、まちがってたんでつ","e":"troubled","k":"DK-7-X:DK-7-X-2a"},
 {"id":"DK-7-X-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"……あっくんの言うとおりでつ。通り道は、ドラさんの部屋に繋がってまつ。……私の数のほうが、まちがってたんでつ","e":"troubled","k":"DK-7-X:DK-7-X-2s"},
@@ -72763,7 +73425,18 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DK2-2","t":"band","x":"朝。もみの木の下の箱が、1つ、減っていた","k":"END-DK2:DK2-2"},
 {"id":"DK2-3","t":"band","x":"ききはノートを開いた。最初の夜の『箱 10』。その横に、震える字で、もう1つの数。その下には、何も書けなかった","paper":{"k":"note"},"k":"END-DK2:DK2-3"},
 {"id":"DK2-4","t":"line","w":"kiki","x":"……数えるのが、怖いでつ。次に数えたら、また、減ってる気がして","f":"close","e":"crying","k":"END-DK2:DK2-4"},
-{"id":"DK2-5","t":"band","x":"——合わない数を、自分のまちがいにしたのは、ききだった。ノートは、その朝から、閉じられないままだった","k":"END-DK2:DK2-5"}],"ending":{"id":"END-DK2","kind":"accuse","label":"名指しエンド","name":"閉じられないノート"}},
+{"id":"DK2-20","t":"band","x":"ドラの部屋の鍵を開けると、ドラは、扉のすぐ内側に座っていた。「……箱、減ったのか」と、ドラは、それだけ聞いた","k":"END-DK2:DK2-20"},
+{"id":"DK2-21a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……ききさんの数は、まちがっていませんでした。まちがえたのは、自分の推理です","e":"troubled","k":"END-DK2:DK2-21a"},
+{"id":"DK2-21s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……きき、数、合ってたんだよ。まちがえたのは、俺の推理だ","e":"troubled","k":"END-DK2:DK2-21s"},
+{"id":"DK2-22","t":"line","w":"myua","x":"ひめちん、自分のせいにしないで……。ひめちんのノート、いちばん正しいのに……","e":"crying","k":"END-DK2:DK2-22"},
+{"id":"DK2-23","t":"band","x":"その日から、ききは、ノートの数を声に出して読まなくなった。それでも夜ごとに、こっそり数えた。合わない数が増えるたびに、鉛筆を握る指が、白くなった","k":"END-DK2:DK2-23"},
+{"id":"DK2-24","t":"band","x":"ドラは、毎朝、ききより先に、もみの木の下を見に行った。箱の数が変わっていない朝だけ、ききの肩を、そっと叩いた","k":"END-DK2:DK2-24"},
+{"id":"DK2-25","t":"line","w":"dra","x":"……靴下さん。今日は、減ってないぞ。……だから、数えて、だいじょうぶだ","e":"troubled","k":"END-DK2:DK2-25"},
+{"id":"DK2-26","t":"band","x":"減った朝には、ドラは、何も言わずに戻ってきた。その朝は、2人とも、ノートを開かなかった","k":"END-DK2:DK2-26"},
+{"id":"DK2-27","t":"line","w":"kiki","x":"……数がまちがってないなら、まちがえたのは、数えなかったところでつ。……どこを、数え忘れたんでつか……","e":"crying","k":"END-DK2:DK2-27"},
+{"id":"DK2-28","t":"band","x":"ノートの最後の頁には、答えの欄が空いたまま、毎晩、箱の数だけが書き足されていった","k":"END-DK2:DK2-28"},
+{"id":"DK2-5","t":"band","x":"——合わない数を、自分のまちがいにしたのは、ききだった。ノートは、その朝から、閉じられないままだった","k":"END-DK2:DK2-5"},
+{"id":"DK2-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DK2:DK2-99"}],"ending":{"id":"END-DK2","kind":"accuse","label":"名指しエンド","name":"閉じられないノート"}},
 {"id":"DM-3-1","chapter":"C3","title":"ランタンの見回り","cond":null,"bgm":"melo_sad_song_short","bg":"夜のホール","next":"C3-M","rows":[{"id":"DM-3-1-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"夜。ランタンを1つ提げて、みゅあとあつは、ホールから見回りに出た","k":"DM-3-1:DM-3-1-1a"},
 {"id":"DM-3-1-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"夜。ランタンを1つ提げて、みゅあとソラシドは、ホールから見回りに出た","k":"DM-3-1:DM-3-1-1s"},
 {"id":"DM-3-1-2","t":"line","w":"myua","x":"今夜は、あたしと組も。……るびちんから聞いた？ 白瀬さん、12年前のこと、言いかけてやめたって。ずっと前から抱えてる、ないしょの話し方","e":"normal","k":"DM-3-1:DM-3-1-2"},
@@ -72780,6 +73453,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DM-3-X-4","t":"band","x":"ホールへ戻る。曲がり角の向こう、台所のほうから、灯りがゆっくり近づいてくる","k":"DM-3-X:DM-3-X-4"},
 {"id":"DM-3-X-5","t":"band","x":"ころり、と。床を転がってきたのは、火の消えかけたランタンだけだった","k":"DM-3-X:DM-3-X-5"},
 {"id":"DM-3-X-6","t":"band","x":"台所の奥。裏口の扉が、開いたまま、ばたん、ばたん、と鳴っている。その向こうは、真っ白な吹雪","k":"DM-3-X:DM-3-X-6"},
+{"id":"DM-3-X-6p","t":"panel","x":"","ops":[{"id":"myua","st":"missing"}],"k":"DM-3-X:DM-3-X-6p"},
 {"id":"DM-3-X-7","t":"band","x":"戸口の雪の上に、黒い毛糸の玉が1つ。ほどけた糸が、吹雪の奥へ、まっすぐ伸びていた","k":"DM-3-X:DM-3-X-7"},
 {"id":"DM-3-X-8","t":"band","x":"——みゅあの返事は、朝になっても、なかった","k":"DM-3-X:DM-3-X-8"}],"jumpOnly":true},
 {"id":"DM-4-1","chapter":"C4","title":"託された糸","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"C4-5","rows":[{"id":"DM-4-1-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"ホールの隅。あつが、帳面の写しを膝に置いたまま、暖炉の火を見ている。勘が働く時の、あの顔じゃない","k":"DM-4-1:DM-4-1-1a"},
@@ -72796,24 +73470,28 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DM-4-X-2","t":"line","w":"myua","x":"(小声で)……あたし、夜ふかしは得意なの。柱時計、ちゃんと見てるから","e":"normal","k":"DM-4-X:DM-4-X-2"},
 {"id":"DM-4-X-3","t":"band","x":"カチ、カチ(振り子の音)","fx":["se"],"se":"tick","seN":2,"k":"DM-4-X:DM-4-X-3"},
 {"id":"DM-4-X-4","t":"band","x":"みゅあの返事が、だんだん短くなって——途切れた。小さな寝息だけが聞こえる","k":"DM-4-X:DM-4-X-4"},
-{"id":"DM-4-X-5","t":"band","x":"暖炉の火が落ちて、文字盤のガラスに、何かの影が映った。眠ったみゅあは、気づかない","k":"DM-4-X:DM-4-X-5"},
-{"id":"DM-4-X-6","t":"band","x":"振り子の音が、ふっと止まる","k":"DM-4-X:DM-4-X-6"},
-{"id":"DM-4-X-7","t":"band","x":"ゴッ","fx":["dark","se"],"se":"tap","k":"DM-4-X:DM-4-X-7"},
+{"id":"DM-4-X-5","t":"band","x":"暖炉の火が落ちて、文字盤のガラスに、何かの影が映った。……みゅあのまぶたが、ふっと開いた。ガラスの中で、黒い手袋が、長い針をつまんでいた","k":"DM-4-X:DM-4-X-5"},
+{"id":"DM-4-X-6","t":"band","x":"振り子の音が、ふっと止まる","hush":1,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"DM-4-X:DM-4-X-6"},
+{"id":"DM-4-X-P-1","t":"line","w":"myua","x":"(心の中で)……針、さわってる。……起きなきゃ。あつくんに、言わなきゃ。……声、出して——","e":"troubled","k":"DM-4-X:DM-4-X-P-1"},
+{"id":"DM-4-X-P-2","t":"band","x":"毛布から、手を出す。ガラスの中の黒い手袋が、ゆっくり、こちらを向いた","k":"DM-4-X:DM-4-X-P-2"},
+{"id":"DM-4-X-7","t":"band","x":"ゴッ","fx":["dark","se"],"ax":["hit"],"se":"Q.assault","k":"DM-4-X:DM-4-X-7"},
+{"id":"DM-4-X-P-3","t":"band","x":"……あつくん。時計、ちゃんと、見てた、よ……","tx":"mono","wait":1500,"ax":["last"],"k":"DM-4-X:DM-4-X-P-3"},
 {"id":"DM-4-X-8","t":"band","x":"朝。柱時計の前の椅子で、みゅあが、毛布にくるまったまま動かなかった。もう、息をしていなかった","fx":["fallen"],"death":{"w":"myua","p":"柱時計の前の椅子","h":"毛布にくるまったまま、もう息をしていなかった"},"k":"DM-4-X:DM-4-X-8"},
 {"id":"DM-4-X-9","t":"band","x":"止まった振り子の下に、毛布の端が落ちていた。床に、点々と黒い染み","fx":["red"],"k":"DM-4-X:DM-4-X-9"},
-{"id":"DM-4-X-10","t":"band","x":"文字盤の針は、何も知らない顔で、少しだけ進んでいた","k":"DM-4-X:DM-4-X-10"},
-{"id":"DM-4-X-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"みゅあ……！ なんで、1人にしちゃったんだ……！","f":"close","e":"crying","k":"DM-4-X:DM-4-X-11a"},
-{"id":"DM-4-X-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"みゅあさん……！ 自分が、交代していれば……！","e":"crying","k":"DM-4-X:DM-4-X-11s"}],"jumpOnly":true},
+{"id":"DM-4-X-10","t":"band","x":"文字盤のガラスに、細いひびが1本、走っていた","k":"DM-4-X:DM-4-X-10"},
+{"id":"DM-4-X-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"みゅあ！ ……みゅあ！！","e":"surprise","k":"DM-4-X:DM-4-X-11a"},
+{"id":"DM-4-X-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"みゅあさん……！ みゅあさん！","e":"surprise","k":"DM-4-X:DM-4-X-11s"}],"jumpOnly":true},
 {"id":"END-X17","chapter":"C4","title":"強制バッド「止まった見張り」","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"ADX31","rows":[{"id":"X17-1","t":"band","x":"十三番目の鐘 エンディング「止まった見張り」","k":"END-X17:X17-1"},
 {"id":"X17-10","t":"band","x":"毛布をそっとめくると、みゅあの手には、編み棒が1本、握られたままだった。眠ってしまう前まで、膝の上で、何かを編んでいたらしい","k":"END-X17:X17-10"},
 {"id":"X17-11","t":"band","x":"編みかけの毛糸は、椅子の下に転がっていた。あと少しで、ひと巻き終わるところだった","k":"END-X17:X17-11"},
 {"id":"X17-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……交代するって、言えばよかった。……みゅあ、ずっと1人で、起きてたんだな……","e":"crying","k":"END-X17:X17-12a"},
-{"id":"X17-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……自分が、時計を見張ると言うべきでした。みゅあさんは、最後まで、文字盤を見上げていたんです","e":"troubled","k":"END-X17:X17-12s"},
+{"id":"X17-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……自分が、時計を見張ると言うべきでした。みゅあさんは、眠るまで、1人で文字盤を見上げていたんです","e":"troubled","k":"END-X17:X17-12s"},
 {"id":"X17-13","t":"line","w":"mochimaru","x":"……毛布、もう1枚、持ってきてあげればよかったっちー……","k":"END-X17:X17-13"},
 {"id":"X17-14","t":"band","x":"柱時計の前の椅子には、それから、誰も座らなくなった。それでも夜が明けるたびに、振り子は、止まらずに揺れていた","k":"END-X17:X17-14"},
 {"id":"X17-15","t":"band","x":"編みかけの毛糸は、誰も、ほどくことができなかった。何を編んでいたのか、聞きそびれたまま","k":"END-X17:X17-15"},
-{"id":"X17-2","t":"band","x":"——見張りは、柱時計に近づきすぎた。眠った見張りのそばで、時計だけが動いていた","k":"END-X17:X17-2"},
-{"id":"X17-3","t":"band","x":"","k":"END-X17:X17-3"}],"ending":{"id":"END-X17","kind":"forced","label":"強制バッド","name":"止まった見張り"}},
+{"id":"X17-2","t":"band","x":"——見張りは、見てはいけない時刻を見てしまった","k":"END-X17:X17-2"},
+{"id":"X17-1-98","t":"panel","x":"","ops":[{"id":"myua","st":"dead"}],"k":"END-X17:X17-1-98"},
+{"id":"X17-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X17:X17-99"}],"ending":{"id":"END-X17","kind":"forced","label":"強制バッド","name":"止まった見張り"}},
 {"id":"C7-1m","chapter":"C7","title":"ないしょの数","cond":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C7-2","rows":[{"id":"DM-7-1-1","t":"band","x":"十三番目の鐘 第7章 〜ひとつめの推理〜","k":"C7-1m:DM-7-1-1"},
 {"id":"DM-7-1-2","t":"band","x":"ホールに、残った人がみんな集まる。みゅあは、いちばん端の椅子で、指を折っては、また開いている","k":"C7-1m:DM-7-1-2"},
 {"id":"DM-7-1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……記録が、繋がりました。黒いサンタは、この中にいます","e":"normal","bgm":"melo_kiss_mystery","k":"C7-1m:DM-7-1-3a"},
@@ -72859,9 +73537,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DM-8-1-8","t":"line","w":"myua","x":"それに、緑の毛くず。裏口のも、通り道のも、ぜんぶ約2センチ。帽子から落ちたなら、ばらばらになるはずぢゃん。……誰かが、ドラケンのせいにするために置いたの","e":"normal","k":"C8-1m:DM-8-1-8"},
 {"id":"DM-8-1-9","t":"line","w":"myua","x":"残ったのは、柱時計。鐘は13分、進められてた。12年前と同じに。……毎晩、あの針に触れられた人","e":"normal","k":"C8-1m:DM-8-1-9"},
 {"id":"DM-8-1-10","t":"line","w":"mochimaru","x":"……ねじ巻きは、毎晩、きゅうこさんだったっちー","k":"C8-1m:DM-8-1-10"},
-{"id":"DM-8-1-11","t":"line","w":"myua","x":"あたし、聞いたの。ねじを巻きながら、きゅきゅが鼻歌、うたってた。開かずの部屋のオルゴールと、同じ曲","e":"troubled","k":"C8-1m:DM-8-1-11"},
-{"id":"DM-8-1-12","t":"line","w":"myua","x":"『どこにでもある子守歌』って、笑ってた。……でも、あの時の顔だけ、理由が言えないないしょの顔だった","e":"troubled","k":"C8-1m:DM-8-1-12"},
-{"id":"DM-8-1-13","t":"line","w":"myua","x":"銀の音符の飾りは、きゅきゅのオルゴールの、取れた跡にぴたりとはまった。そのオルゴールは、きゅきゅがいなくなったあとも、ずっと鳴ってた。……すぐ近くで、誰かが巻いてたの","e":"normal","k":"C8-1m:DM-8-1-13"},
+{"id":"DM-8-1-11[cl_ねじ巻きの鼻歌=1]","c":{"any":[{"all":[{"k":"cl_ねじ巻きの鼻歌","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あたし、聞いたの。ねじを巻きながら、きゅきゅが鼻歌、うたってた。開かずの部屋のオルゴールと、同じ曲","e":"troubled","k":"C8-1m:DM-8-1-11[cl_ねじ巻きの鼻歌=1]"},
+{"id":"DM-8-1-12[cl_ねじ巻きの鼻歌=1]","c":{"any":[{"all":[{"k":"cl_ねじ巻きの鼻歌","op":"=","v":1}]}]},"t":"line","w":"myua","x":"『どこにでもある子守歌』って、笑ってた。……でも、あの時の顔だけ、理由が言えないないしょの顔だった","e":"troubled","k":"C8-1m:DM-8-1-12[cl_ねじ巻きの鼻歌=1]"},
+{"id":"DM-8-1-11x[cl_ねじ巻きの鼻歌=0]","c":{"any":[{"all":[{"k":"cl_ねじ巻きの鼻歌","op":"=","v":0}]}]},"t":"line","w":"myua","x":"……ねじ巻きの夜のこと、あたし、ちゃんと見てなかった。でも、もちまるんの帳面のとおりなら——毎晩、あの針に触れられたのは、きゅきゅだけ","e":"troubled","k":"C8-1m:DM-8-1-11x[cl_ねじ巻きの鼻歌=0]"},
+{"id":"DM-8-1-13[cl_取れた飾りの跡=1]","c":{"any":[{"all":[{"k":"cl_取れた飾りの跡","op":"=","v":1}]}]},"t":"line","w":"myua","x":"銀の音符の飾りは、きゅきゅのオルゴールの、取れた跡にぴたりとはまった。そのオルゴールは、きゅきゅがいなくなったあとも、ずっと鳴ってた。……すぐ近くで、誰かが巻いてたの","e":"normal","k":"C8-1m:DM-8-1-13[cl_取れた飾りの跡=1]"},
+{"id":"DM-8-1-13x[cl_取れた飾りの跡=0]","c":{"any":[{"all":[{"k":"cl_取れた飾りの跡","op":"=","v":0}]}]},"t":"line","w":"myua","x":"通り道で拾った、銀の音符の飾り。どこから取れたのか、あたし、確かめないままだった。……でも、きゅきゅのオルゴールは、きゅきゅがいなくなったあとも、ずっと鳴ってた。……すぐ近くで、誰かが巻いてたの","e":"troubled","k":"C8-1m:DM-8-1-13x[cl_取れた飾りの跡=0]"},
 {"id":"DM-8-1-14","t":"line","w":"myua","x":"崖のふちの足跡は、もう形が分からなかった。でも、雪原の時と同じなら……同じ足跡を踏んで戻って、裏手の薪小屋から、壁の中の通り道へ。落ちたふりの、ないしょ","e":"normal","k":"C8-1m:DM-8-1-14"},
 {"id":"DM-8-1-15a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……みゅあ。言っちゃって","e":"normal","k":"C8-1m:DM-8-1-15a"},
 {"id":"DM-8-1-15s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……みゅあさん。最後は、あなたが言ってください","e":"normal","k":"C8-1m:DM-8-1-15s"},
@@ -72895,7 +73575,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DM-9-2-10","t":"band","x":"みゅあは、手さげ袋から、いちばん長いマフラーを出して、きゅうこの首に、ぐるぐる巻いた","k":"C9-2m:DM-9-2-10"},
 {"id":"DM-9-2-11","t":"line","w":"kyuko","x":"……ごめん。……ごめんね、みんな。……あったかいや、これ","e":"crying","k":"C9-2m:DM-9-2-11"},
 {"id":"DM-9-2-12","t":"line","w":"myua","x":"(鼻をすすって)……きゅきゅのは、いちばん長いの。ふもとは、寒いから","e":"crying","k":"C9-2m:DM-9-2-12"},
-{"id":"DM-9-2-13","t":"line","w":"mochimaru","x":"(毛布を抱えて、裏口へ駆けつける)……スープ、温めてあるっちー。今度は、ちゃんと、飲んでもらうっちー","f":"far","k":"C9-2m:DM-9-2-13"},
+{"id":"DM-9-2-12b","t":"band","x":"ドラが、雪の中へ1歩踏み出して、きゅうこを抱きとめた。冷えきった体が、腕の中で、小さく震えている","k":"C9-2m:DM-9-2-12b"},
+{"id":"DM-9-2-12c","t":"line","w":"dra","x":"……おかえり、きゅうこちゃん","e":"crying","k":"C9-2m:DM-9-2-12c"},
+{"id":"DM-9-2-13","t":"line","w":"mochimaru","x":"(湯気の立つ鍋を抱えて、裏口へ駆けつける)……スープ、温めてあるっちー。今度は、ちゃんと、飲んでもらうっちー","f":"far","k":"C9-2m:DM-9-2-13"},
 {"id":"DM-9-2-14","t":"band","x":"その夜、裏口のかんぬきは、朝まで、開いたままだった","k":"C9-2m:DM-9-2-14"}]},
 {"id":"C11-Nm","chapter":"C11","title":"遅すぎたないしょ","cond":{"any":[{"all":[{"k":"f_DET","op":"=","v":1}]}]},"bgm":"melo_sad_song_short","bg":"屋根裏","next":"END-DMN1","rows":[{"id":"DM-11-N-1","t":"line","w":"myua","x":"……黒いサンタの正体は、きゅきゅ。そして、きゅきゅは、生きてる","f":"close","e":"normal","k":"C11-Nm:DM-11-N-1"},
 {"id":"DM-11-N-2","t":"line","w":"myua","x":"崖で消えたのは、落ちたふりのないしょ。……でも、どうしてこんなことしたのか。その糸だけ、あたし、まだ、ほどけてない","e":"troubled","k":"C11-Nm:DM-11-N-2"},
@@ -72944,8 +73626,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DMN1-15a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……みゅあ。今回は、間に合わなかった。……次は、誰も失わないで解こう","e":"normal","k":"END-DMN1:DMN1-15a"},
 {"id":"DMN1-15s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……みゅあさん。今回は、誰も間に合いませんでした。……次は、誰も失わないで解きましょう","e":"normal","k":"END-DMN1:DMN1-15s"},
 {"id":"DMN1-16","t":"band","x":"昼すぎ。きゅうこは、ふもとから来た大人たちに付き添われて、山道を下りていった。首に、長いマフラーを巻いたまま","k":"END-DMN1:DMN1-16"},
-{"id":"DMN1-17","t":"band","x":"事件は、解けた。けれど、消えた灯りは、もう戻らない。雪だけが、何もなかったように、山を白く塗りかえていった","k":"END-DMN1:DMN1-17"},
-{"id":"DMN1-18","t":"band","x":"——もっと早く、ないしょの糸をほどけていたなら(章を選んで、読み直せる)","k":"END-DMN1:DMN1-18"},
+{"id":"DMN1-17","t":"band","x":"事件は、解けた。けれど、ほどけた糸の先には、もう結べない糸が、何本も残っていた","k":"END-DMN1:DMN1-17"},
+{"id":"DMN1-20","t":"band","x":"柱時計の前に並んだランタンは、1つずつ、みゅあの手で片づけられた","k":"END-DMN1:DMN1-20"},
+{"id":"DMN1-18","t":"band","x":"——もっと早く、ないしょの糸をほどけていたなら","k":"END-DMN1:DMN1-18"},
 {"id":"DMN1-19","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DMN1:DMN1-19"}],"ending":{"id":"END-DMN1","kind":"normal","label":"ノーマルグッド","name":"戻らない灯り"}},
 {"id":"OUT-DMN1","chapter":"C11","title":"画面の前で(みゅあのノーマルグッドのあと)","cond":null,"bgm":"melo_sad_song_short","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-DMN1-1","t":"band","x":"画面の前。誰も、すぐには口を開かない","k":"OUT-DMN1:OUT-DMN1-1"},
 {"id":"OUT-DMN1-2","t":"line","w":"myua","x":"……ゲームの中のあたし、マフラーの数、合わなかった……","e":"crying","k":"OUT-DMN1:OUT-DMN1-2"},
@@ -72973,6 +73656,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DM1-16","t":"line","w":"ichika","x":"……12年ぶりの、歌声ですね。来年のクリスマスも、ここで待っていますね。裏口のかんぬきは、ずっと、開けておきますから","k":"END-DM1:DM1-16"},
 {"id":"DM1-17","t":"line","w":"kyuko","x":"……うん。いつか、全部終わったら。今度は、ちゃんと、お客さんとして来るよ","e":"normal","k":"END-DM1:DM1-17"},
 {"id":"DM1-18","t":"line","w":"myua","x":"約束ね。……その時までに、きゅきゅのマフラー、もっと長くしとく","e":"normal","k":"END-DM1:DM1-18"},
+{"id":"DM1-21","t":"band","x":"その日、みゅあは、もう一度だけ編み棒を出した。きゅうこのマフラーの端に、ひと目ずつ、長さを足していく。約束の日に、間に合うように","k":"END-DM1:DM1-21"},
 {"id":"DM1-19","t":"band","x":"窓の外。雪の空を、赤いサンタのそりが、鈴を鳴らして横切っていった","k":"END-DM1:DM1-19"},
 {"id":"DM1-20","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DM1:DM1-20"}],"ending":{"id":"END-DM1","kind":"detective","label":"助手の解決","name":"ないしょの糸"}},
 {"id":"OUT-DM1","chapter":"END","title":"画面の前で(みゅあの解決のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-DM1-1","t":"band","x":"画面の前。エンディングの曲が、静かに流れている","k":"OUT-DM1:OUT-DM1-1"},
@@ -72983,7 +73667,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-DM1-6","t":"line","w":"myua","x":"だめ！ あれは、あたしのなの！","e":"excited","k":"OUT-DM1:OUT-DM1-6"},
 {"id":"OUT-DM1-7","t":"line","w":"dra","x":"なあ、みゅあ。……マフラーって、本当に編んでくれるのか？","e":"happy","k":"OUT-DM1:OUT-DM1-7"},
 {"id":"OUT-DM1-8","t":"line","w":"myua","x":"……それは、ないしょ笑","e":"wink","k":"OUT-DM1:OUT-DM1-8"},
-{"id":"OUT-DM1-9","t":"band","x":"——モンヒロ事件簿、続く","k":"OUT-DM1:OUT-DM1-9"}],"outside":true},
+{"id":"OUT-DM1-9","t":"band","x":"画面の中で、ほどけた毛糸の端が、暖炉の火に小さく揺れていた","k":"OUT-DM1:OUT-DM1-9"}],"outside":true},
 {"id":"DM-7-X","chapter":"END","title":"ほどけすぎた糸","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"END-DM2","rows":[{"id":"DM-7-X-1","t":"line","w":"myua","x":"……待って！ ドラケンは、ないしょを持ってる。でも、それ、ドラケンのぢゃない","f":"close","e":"troubled","k":"DM-7-X:DM-7-X-1"},
 {"id":"DM-7-X-2","t":"line","w":"myua","x":"ドラケン、誰かをかばってるでしょ。……ねえ、誰？ 言ってよ。言ったら、ドラケンは助かるんだよ","e":"troubled","k":"DM-7-X:DM-7-X-2"},
 {"id":"DM-7-X-3","t":"band","x":"ホールの目が、いっせいにドラへ向く。ドラの手の中で、ローズ色のリボンが、くしゃりと潰れた","k":"DM-7-X:DM-7-X-3"},
@@ -72998,25 +73682,43 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"DM2-4","t":"line","w":"myua","x":"……あたしが、ほどいたから。ドラケン、ほどかれたくないないしょを守るために、ぜんぶ、ひとりで……","e":"crying","k":"END-DM2:DM2-4"},
 {"id":"DM2-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……みゅあのせいじゃない。俺も、何も言えなかった","e":"troubled","k":"END-DM2:DM2-5a"},
 {"id":"DM2-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……みゅあさんのせいでは、ありません。自分も、何も言えませんでした","e":"troubled","k":"END-DM2:DM2-5s"},
+{"id":"DM2-20","t":"band","x":"ふもとの人たちは、ドラの話を、ひとつも疑わなかった。大きな体で、何度も頭を下げる黒いサンタ。それで、事件は終わったことになった","k":"END-DM2:DM2-20"},
+{"id":"DM2-21","t":"line","w":"momosuke","x":"ドラちゃんが、そんなことするわけないよ……！ ねえ、みんな、なんで黙ってるの……！","e":"crying","k":"END-DM2:DM2-21"},
+{"id":"DM2-22","t":"band","x":"誰も、答えられなかった。ドラが何を守ろうとしたのか、聞き出せた者は、ひとりもいなかった","k":"END-DM2:DM2-22"},
+{"id":"DM2-23","t":"band","x":"暖炉の前には、ドラのクッキーの缶が、ふたを開けたまま残っていた。中身は、1枚も減っていなかった","k":"END-DM2:DM2-23"},
 {"id":"DM2-6","t":"band","x":"その夜。誰もいないホールで、柱時計が、また少しだけ早く、鐘を鳴らした","k":"END-DM2:DM2-6"},
 {"id":"DM2-7","t":"band","x":"ボーン……","fx":["se"],"se":"bell","k":"END-DM2:DM2-7"},
-{"id":"DM2-8","t":"band","x":"——ほどいたのは、ほどいちゃいけない1本だった。本当の1本は、ほどけないまま(章を選んで、読み直せる)","k":"END-DM2:DM2-8"}],"ending":{"id":"END-DM2","kind":"accuse","label":"名指しエンド","name":"ほどけすぎた糸"}},
+{"id":"DM2-24","t":"band","x":"ドラのいない宿で、柱時計を見張ろうと言う者は、もういなかった","k":"END-DM2:DM2-24"},
+{"id":"DM2-25","t":"band","x":"みゅあは、編みかけの黒い毛糸を、その夜のうちに、全部ほどいた。ほどいても、ほどいても、指に絡まって離れなかった","k":"END-DM2:DM2-25"},
+{"id":"DM2-26","t":"band","x":"ドラの部屋の窓辺には、あのリボンが、くしゃくしゃのまま置いてあった。みゅあは、それに触れなかった。触れたら、また、ほどいてしまいそうで","k":"END-DM2:DM2-26"},
+{"id":"DM2-8","t":"band","x":"——ほどいたのは、ほどいちゃいけない1本だった。本当の1本は、ほどけないまま","k":"END-DM2:DM2-8"},
+{"id":"DM2-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DM2:DM2-99"}],"ending":{"id":"END-DM2","kind":"accuse","label":"名指しエンド","name":"ほどけすぎた糸"}},
 {"id":"DM-9-X","chapter":"END","title":"雪の向こうの顔","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の裏口(吹雪)","next":"END-DM3","rows":[{"id":"DM-9-X-1","t":"band","x":"みゅあは、オルゴールをドラの腕に押しつけて、マフラーを握ったまま、吹雪の中へ駆けだした","k":"DM-9-X:DM-9-X-1"},
 {"id":"DM-9-X-2","t":"line","w":"myua","x":"きゅきゅ！ 顔、見せて！ ちゃんと話したら、分かるから！","e":"crying","k":"DM-9-X:DM-9-X-2"},
 {"id":"DM-9-X-3","t":"band","x":"雪に足を取られながら、ローズ色の髪へ近づいていく。あと、数歩","k":"DM-9-X:DM-9-X-3"},
 {"id":"DM-9-X-4","t":"line","w":"kyuko","x":"……来ないで、みゅあねぇ。……今、顔、見られたら……俺、戻れなくなる","f":"close","e":"crying","k":"DM-9-X:DM-9-X-4"},
 {"id":"DM-9-X-5","t":"band","x":"小さな影が、1歩、うしろへ下がった。もう1歩。吹雪が、2人のあいだを白く塗りつぶす","k":"DM-9-X:DM-9-X-5"},
-{"id":"DM-9-X-6","t":"band","x":"伸ばした手の先には、もう、白い闇しかなかった","k":"DM-9-X:DM-9-X-6"},
+{"id":"DM-9-X-6","t":"band","x":"伸ばした手の先には、もう、白い闇しかなかった。握っていたマフラーが、指からすべり落ちた","k":"DM-9-X:DM-9-X-6"},
 {"id":"DM-9-X-7","t":"band","x":"明け方。吹雪のやんだ雪原を、みんなで探した","k":"DM-9-X:DM-9-X-7"},
 {"id":"DM-9-X-8","t":"band","x":"崖の手前で、小さな足あとが、ふっと途切れていた。その手前の雪の上に、長いマフラーが1本、落ちていた","k":"DM-9-X:DM-9-X-8"},
 {"id":"DM-9-X-9","t":"line","w":"myua","x":"……近づきすぎた。……顔なんか見なくても、声だけで、よかったのに……！","e":"crying","k":"DM-9-X:DM-9-X-9"}],"jumpOnly":true},
 {"id":"END-DM3","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"ADM2","rows":[{"id":"DM3-1","t":"band","x":"十三番目の鐘 エンディング「届かなかった声」","k":"END-DM3:DM3-1"},
 {"id":"DM3-2","t":"band","x":"山道があいて、警察が来た。雪原は何日も探されたが、崖の下へ下りる道は、春まで雪に閉ざされていた","k":"END-DM3:DM3-2"},
 {"id":"DM3-3","t":"band","x":"ホールのもみの木の下に、マフラーが1本。雪に濡れたまま、まだ乾かない","k":"END-DM3:DM3-3"},
+{"id":"DM3-10","t":"band","x":"マフラーは、みゅあが、きゅうこのために編んだ物だった。端に小さく「きゅ」と編みこんである。クリスマスの朝に、首にかけてあげるはずだった","k":"END-DM3:DM3-10"},
+{"id":"DM3-11","t":"band","x":"暖炉の前に干したマフラーの前を、誰も通らなかった。通れば、持ち主の名前を呼びたくなるから","k":"END-DM3:DM3-11"},
 {"id":"DM3-4","t":"line","w":"myua","x":"……あたし、顔を見れば、分かるって思ってた。……でも、きゅきゅは、見られたくなかったんだ","e":"crying","k":"END-DM3:DM3-4"},
 {"id":"DM3-5","t":"line","w":"dra","x":"みゅあ……。おで、春になったら、探しに行く。……そのマフラー、持っててくれ","e":"troubled","k":"END-DM3:DM3-5"},
+{"id":"DM3-12","t":"band","x":"春。雪どけの日、ドラは、約束どおり、崖の下の道を探しに下りていった。帰ってきたドラは、何も持っていなかった。何も見つからなかったことだけを、みゅあに伝えた","k":"END-DM3:DM3-12"},
+{"id":"DM3-13","t":"line","w":"myua","x":"……見つからなかったなら、まだ、どこかにいるかもしれないぢゃん。……あたし、そう思うことにする","e":"crying","k":"END-DM3:DM3-13"},
+{"id":"DM3-14","t":"band","x":"みゅあは、濡れたままのマフラーを、自分の部屋の窓辺に掛けた。窓は、崖のほうを向いていた","k":"END-DM3:DM3-14"},
+{"id":"DM3-15","t":"band","x":"声だけで呼べば、届いたのかもしれない。顔を見ようとしなければ、戻ってきたのかもしれない。みゅあは、何度も、あの夜を思い返した。どの夜にも、答えは無かった","k":"END-DM3:DM3-15"},
+{"id":"DM3-16","t":"line","w":"dra","x":"……みゅあ。……あいつは、顔を見られたくなかったんじゃない。……見られたら、帰ってきたくなるから、逃げたんだ","e":"troubled","k":"END-DM3:DM3-16"},
+{"id":"DM3-17","t":"line","w":"myua","x":"……ドラケン、それ、ずるいよ。……だったら、待つしかないぢゃん","e":"crying","k":"END-DM3:DM3-17"},
+{"id":"DM3-18","t":"band","x":"窓辺のマフラーは、春の終わりに、ようやく乾いた。みゅあは、それを畳んで、手さげ袋のいちばん上にしまった。いつでも、すぐに首にかけてあげられるように","k":"END-DM3:DM3-18"},
+{"id":"DM3-19","t":"band","x":"春の終わり、イチーカから手紙が来た。もみの木の下の、マフラーの置いてあった所だけ、まだ床が少し湿っている、と","k":"END-DM3:DM3-19"},
 {"id":"DM3-6","t":"band","x":"——ないしょの糸は、ほどけた。けれど、最後の1本だけ、結び直せなかった","k":"END-DM3:DM3-6"},
-{"id":"DM3-7","t":"band","x":"","k":"END-DM3:DM3-7"}],"ending":{"id":"END-DM3","kind":"truebad","label":"真相のその先","name":"届かなかった声"}},
+{"id":"DM3-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-DM3:DM3-99"}],"ending":{"id":"END-DM3","kind":"truebad","label":"真相のその先","name":"届かなかった声"}},
 {"id":"HJ-1","chapter":"END","title":"もう一つの声","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"HJ-2","rows":[{"id":"HJ-1-1","t":"band","x":"——これは、起きなかった夜の話","k":"HJ-1:HJ-1-1"},
 {"id":"HJ-1-2","t":"band","x":"真夜中のホール。暖炉の火が、小さくはぜている。誰も、口をきかない","k":"HJ-1:HJ-1-2"},
 {"id":"HJ-1-3","t":"band","x":"……♪(遠く、2階の奥から、オルゴールの子守歌)","fx":["se"],"se":"music","k":"HJ-1:HJ-1-3"},
@@ -73042,7 +73744,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"HJ-2-7","t":"line","w":"momosuke","x":"……やだ。……これ、誰が書いたの……？","e":"crying","k":"HJ-2:HJ-2-7"},
 {"id":"HJ-2-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……今夜、宿帳に近づいた人、いる？ ……いないよね。みんな、ずっとここにいた","e":"normal","k":"HJ-2:HJ-2-8a"},
 {"id":"HJ-2-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"ワトソンくん。今夜、受付の机に近づいた人は？","e":"normal","k":"HJ-2:HJ-2-8s"},
-{"id":"HJ-2-9","t":"line","w":"watson","x":"0人です。ホールの10人は、日が暮れてから、ずっとここにいました。……扉も、窓も、開いていません","e":"thinking","k":"HJ-2:HJ-2-9"},
+{"id":"HJ-2-9","t":"line","w":"watson","x":"0人です。受付の机は、ホールのどこからも見える所にあります。日が暮れてから、近づいた人は、中にも外にもいません。2階の白瀬さんの扉も、22時にもちまるさんが見てから、一度も開いていません","e":"thinking","k":"HJ-2:HJ-2-9"},
 {"id":"HJ-2-10a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"じゃあ、書けた人は、誰もいない。……俺の勘も、そう言ってる。一番いやな方で","e":"troubled","k":"HJ-2:HJ-2-10a"},
 {"id":"HJ-2-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……書けた人は、ここに1人もいません。記録が正しいほど、そうなります","e":"troubled","k":"HJ-2:HJ-2-10s"},
 {"id":"HJ-2-11","t":"band","x":"名探偵の理屈は、いつも、人にできることを並べて、できない人を消していく。今夜は、全員が消えた","k":"HJ-2:HJ-2-11"},
@@ -73083,7 +73785,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"HJ-5-6","t":"band","x":"ふっ(ろうそくの火が、消える)","fx":["dark","se"],"se":"L.breath","k":"HJ-5:HJ-5-6"},
 {"id":"HJ-5-7","t":"line","w":"momosuke","x":"……あれ？ ……今、誰か、そこにいなかった？","f":"close","e":"surprise","k":"HJ-5:HJ-5-7"},
 {"id":"HJ-5-8","t":"line","w":"mochimaru","x":"……数えるっちー。……8、9、10。……ちゃんと、10人っちー","k":"HJ-5:HJ-5-8"},
-{"id":"HJ-5-9","t":"band","x":"暖炉の前の輪の中で、誰かが、その数に入っていなかった","k":"HJ-5:HJ-5-9"}],"jumpOnly":true},
+{"id":"HJ-5-9","t":"band","x":"テーブルを囲んだ椅子の中で、誰かが、その数に入っていなかった","k":"HJ-5:HJ-5-9"}],"jumpOnly":true},
 {"id":"HJ-6","chapter":"END","title":"世話役の決まり","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール(ろうそく)","next":"END-H3","rows":[{"id":"HJ-6-1","t":"band","x":"もちまるは、震える手で、宿帳を引き寄せた。羽根ペンに、インクをつける","k":"HJ-6:HJ-6-1"},
 {"id":"HJ-6-2","t":"line","w":"mochimaru","x":"……どんなお客さまでも、来たら、ちゃんと書く。帰る時は、ちゃんと見送る。……それが、世話役の決まりっちー","k":"HJ-6:HJ-6-2"},
 {"id":"HJ-6-3","t":"band","x":"もちまるは、にじんで読めない名前の上に、丸い字で、こう書いた。『お客さま』","paper":{"k":"ledger"},"k":"HJ-6:HJ-6-3"},
@@ -73095,24 +73797,59 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"HJ-6-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……もちまるさん。今のは、自分の推理より、ずっと正しい答えだったと思います","e":"normal","k":"HJ-6:HJ-6-8s"},
 {"id":"HJ-6-9","t":"line","w":"mochimaru","x":"ぼく、うそは書けないっちー。……来た人を、来なかったことには、できないっちー","k":"HJ-6:HJ-6-9"}],"jumpOnly":true},
 {"id":"END-H1","chapter":"END","title":"もしも「数え明かした夜」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(朝)","next":"OUT-HJ","rows":[{"id":"H1-1","t":"band","x":"十三番目の鐘 エンディング「数え明かした夜」","k":"END-H1:H1-1"},
+{"id":"H1-10","t":"band","x":"手を離したのは、窓の外がすっかり明るくなってからだった。指に赤い跡が残っていて、誰の手がどこにあったのか、しばらく、みんなで見比べた","k":"END-H1:H1-10"},
+{"id":"H1-11","t":"line","w":"momosuke","x":"……もも、ずっと、もちちゃんとドラちゃんの手、握ってたよね？ ……ね？","e":"troubled","k":"END-H1:H1-11"},
+{"id":"H1-12","t":"line","w":"dra","x":"うん。おでの左は、ももだった。……右は、もちまるだ。……たぶん","e":"troubled","k":"END-H1:H1-12"},
+{"id":"H1-13","t":"line","w":"mochimaru","x":"ぼくの右は、ドラっちー。……左は、えっと……","note":"数えかけて、やめる","k":"END-H1:H1-13"},
+{"id":"H1-14","t":"band","x":"誰も、それ以上は確かめなかった。ゆうべの輪のつなぎ目が、いくつあったのか。数えようとする者は、いなかった","k":"END-H1:H1-14"},
+{"id":"H1-15a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……よし、朝ごはん食べよう。数えるのは、もういい。……今日だけは、俺の勘も黙ってるって","e":"normal","k":"END-H1:H1-15a"},
+{"id":"H1-15s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……朝食にしましょう。記録は、ここで閉じます。……数えないほうが正しい夜も、あるんですね","e":"normal","k":"END-H1:H1-15s"},
+{"id":"H1-16","t":"band","x":"食堂へ入ると、テーブルの上には、ゆうべの器が、片づけられないまま並んでいた","k":"END-H1:H1-16"},
 {"id":"H1-2","t":"band","x":"朝。食堂のテーブルの、誰も座っていない椅子の前で、11個目の器が、空になっていた。スプーンが、きちんと横に置いてあった","k":"END-H1:H1-2"},
+{"id":"H1-17","t":"line","w":"mochimaru","x":"……ぼく、10人分しか、よそってないっちー。……でも、器は、ちゃんと洗うっちー。来た人の器は、ちゃんと洗うっちー","k":"END-H1:H1-17"},
+{"id":"H1-18","t":"band","x":"器を洗い終えたもちまるは、受付の机に宿帳を戻しに行った。頁を開かずに、表紙の上から、そっと手を置いた","k":"END-H1:H1-18"},
+{"id":"H1-19","t":"line","w":"momosuke","x":"……もちちゃん、宿帳、もう見ないの？","e":"troubled","k":"END-H1:H1-19"},
+{"id":"H1-20","t":"line","w":"mochimaru","x":"見ないっちー。……来た人がいたら、ちゃんと書く。来なかったら、何も書かない。それだけっちー","k":"END-H1:H1-20"},
 {"id":"H1-3","t":"band","x":"宿帳の13行目は、白紙に戻っていた。……その下の、14行目に、薄い字が、にじみ始めていることには、まだ誰も気づいていない","k":"END-H1:H1-3"},
 {"id":"H1-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-H1:H1-4"}],"ending":{"id":"END-H1","kind":"ifroute","label":"もしも","name":"数え明かした夜"}},
 {"id":"END-H2","chapter":"END","title":"もしも「十三番目の客」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール(朝)","next":"OUT-HJ","rows":[{"id":"H2-1","t":"band","x":"十三番目の鐘 エンディング「十三番目の客」","k":"END-H2:H2-1"},
 {"id":"H2-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"朝。みんなは、10人で朝ごはんを食べた。あつがいないことを、誰も、おかしいと思わなかった。はじめから、そうだったように","k":"END-H2:H2-2a"},
 {"id":"H2-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"朝。みんなは、10人で朝ごはんを食べた。ソラシドがいないことを、誰も、おかしいと思わなかった。はじめから、そうだったように","k":"END-H2:H2-2s"},
+{"id":"H2-10a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"みゅあは、朝からずっと、探偵の帽子を手に持っていた。誰の物か分からないまま、なぜか、手放せなかった","k":"END-H2:H2-10a"},
+{"id":"H2-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"ねえ、この帽子、誰のだっけ。……なんでか、これ持ってると、泣きそうになるんだけど","e":"troubled","k":"END-H2:H2-11a"},
+{"id":"H2-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ホールのテーブルに、ノートパソコンが1台置いてあった。誰の物か、誰も思い出せない。画面の中のワトソンくんだけが、ときどき、誰もいない椅子のほうへ話しかけていた","k":"END-H2:H2-10s"},
+{"id":"H2-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"……おはようございます。本日の記録を、始めますか。……応答が、ありません","e":"thinking","k":"END-H2:H2-11s"},
 {"id":"H2-3","t":"line","w":"mochimaru","x":"……なんでか、器を1つ、多く出しちゃうっちー。……おかしいっちー。毎朝、ちゃんと数えてるのに","k":"END-H2:H2-3"},
+{"id":"H2-12","t":"line","w":"momosuke","x":"もちちゃん、また1つ多いよ。……でも、なんでかな。その器、片づけないで、って思っちゃう","e":"troubled","k":"END-H2:H2-12"},
+{"id":"H2-13","t":"band","x":"余った器は、その日から毎朝、誰も座らない椅子の前に置かれるようになった。わけを聞く者はいなかった。わけを知っている者も、いなかった","k":"END-H2:H2-13"},
+{"id":"H2-14","t":"band","x":"夜になると、ももすけは、なぜか1人ぶん多く、おやすみと言った。誰に向けたのか、自分でも分からないまま","k":"END-H2:H2-14"},
+{"id":"H2-15","t":"line","w":"momosuke","x":"……ねえ。ももたち、前は、もっと、にぎやかじゃなかった？ ……気のせい、かな","e":"troubled","k":"END-H2:H2-15"},
+{"id":"H2-16","t":"band","x":"誰も答えなかった。答えを持っている人は、もう、この宿の宿帳の中にしかいなかった","k":"END-H2:H2-16"},
+{"id":"H2-17","t":"band","x":"受付の机の上で、宿帳の13行目のインクだけが、毎朝、少しずつ乾いていった","k":"END-H2:H2-17"},
+{"id":"H2-18","t":"band","x":"宿帳を閉じようとするたびに、なぜか手が止まる。13行目の名前を、声に出して読もうとする者は、誰もいなかった。読めば、何かを思い出してしまいそうで","k":"END-H2:H2-18"},
 {"id":"H2-4","t":"band","x":"宿帳の13行目は、もう、にじんでいない。はっきりとした字で、今も、そこにある","k":"END-H2:H2-4"},
 {"id":"H2-5","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-H2:H2-5"}],"ending":{"id":"END-H2","kind":"ifroute","label":"もしも","name":"十三番目の客"}},
 {"id":"END-H3","chapter":"END","title":"もしも「お見送り」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール(朝)","next":"OUT-HJ","rows":[{"id":"H3-1","t":"band","x":"十三番目の鐘 エンディング「お見送り」","k":"END-H3:H3-1"},
 {"id":"H3-2","t":"band","x":"明け方。もちまるは、暖炉の前で、深く頭を下げた。誰もいない椅子が、ことり、と小さく鳴った","k":"END-H3:H3-2"},
 {"id":"H3-3","t":"band","x":"暖炉のそばに置いたスープの器は、空になっていた。宿帳の13行目の「ご出発の時刻」の欄には、もちまるの字の『朝』の横に、小さな丸が、ひとつ付いていた","paper":{"k":"ledger","x":"ご出発の時刻／朝　○"},"k":"END-H3:H3-3"},
+{"id":"H3-10","t":"band","x":"朝ごはんのあと、ももすけが宿帳を開いた。13行目の名前は、もう、にじんでいなかった。丸い字の『お客さま』だけが、乾いたインクで、そこにあった","k":"END-H3:H3-10"},
+{"id":"H3-11","t":"line","w":"momosuke","x":"……もちちゃん。お客さま、ちゃんと帰れたかな","e":"normal","k":"END-H3:H3-11"},
+{"id":"H3-12","t":"line","w":"mochimaru","x":"帰ったっちー。丸を付けてくれたっちー。……世話役は、それでいいっちー","k":"END-H3:H3-12"},
+{"id":"H3-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"もちまる、今日、ちょっと大きく見える","e":"normal","k":"END-H3:H3-13a"},
+{"id":"H3-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……もちまるさん。今日の記録の主役は、あなたです","e":"normal","k":"END-H3:H3-13s"},
+{"id":"H3-14","t":"line","w":"mochimaru","x":"ぼく、大きくなってないっちー。……でも、ちょっとだけ、胸を張ってもいいっちー？","k":"END-H3:H3-14"},
+{"id":"H3-15","t":"band","x":"その夜、2階の子守歌は、いつもどおり1つの声だけで鳴った。暖炉のそばの椅子は、ただの椅子に戻っていた","k":"END-H3:H3-15"},
+{"id":"H3-17","t":"band","x":"ゆうべのことを、誰も怖い話として話さなかった。ももすけだけが、昼ごはんのあいだに3回、「もちちゃん、すごかった」と言った","k":"END-H3:H3-17"},
+{"id":"H3-18","t":"line","w":"dra","x":"うん。……おで、もちまるの丸い字、好きだ。……おばけも、たぶん、好きだったと思う","e":"normal","k":"END-H3:H3-18"},
+{"id":"H3-19","t":"band","x":"暖炉の前の空いた椅子には、ももすけの毛布が、きちんとたたんで置かれた。次に来たお客さまが、寒くないように","k":"END-H3:H3-19"},
+{"id":"H3-20","t":"line","w":"mochimaru","x":"……おやすみなさいっちー、お客さま。また来たら、ちゃんと書くっちー","k":"END-H3:H3-20"},
+{"id":"H3-16","t":"band","x":"宿帳は、受付の机に戻された。13行目の下には、まだ白い行が、いくつも続いている。いつか来るお客さまのために","k":"END-H3:H3-16"},
 {"id":"H3-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-H3:H3-4"}],"ending":{"id":"END-H3","kind":"ifroute","label":"もしも","name":"お見送り"}},
 {"id":"OUT-HJ","chapter":"END","title":"画面の前で(十三番目の客のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち(夜)","next":null,"rows":[{"id":"OUT-HJ-0","t":"band","x":"画面の前。部屋の灯りを、誰かが1つ多く点けた","k":"OUT-HJ:OUT-HJ-0"},
 {"id":"OUT-HJ-1","t":"line","w":"momosuke","x":"むりむりむり！ 今夜、もも、1人で寝られないんだけどw","e":"crying","k":"OUT-HJ:OUT-HJ-1"},
 {"id":"OUT-HJ-2","t":"line","w":"atsu","x":"……ゲームの中の俺の字、ほんとに俺の字っぽかった。やめてほしい笑","e":"troubled","k":"OUT-HJ:OUT-HJ-2"},
 {"id":"OUT-HJ-3","t":"line","w":"sorashido","x":"記録が正しいほど、人がいなくなる。……推理で怖くなるのは、初めてです","e":"troubled","k":"OUT-HJ:OUT-HJ-3"},
-{"id":"OUT-HJ-4","t":"line","w":"mochimaru","x":"ゲームの中のぼく、ちょっとだけ、がんばってたっちー。……本物のぼくは、まだ足がふるえてるっちー","k":"OUT-HJ:OUT-HJ-4"},
+{"id":"OUT-HJ-4","t":"line","w":"kiki","x":"ゲームの中のもちまるさん、がんばってたでつ。……本物の私は、まだ足がふるえてまつ","e":"troubled","k":"OUT-HJ:OUT-HJ-4"},
 {"id":"OUT-HJ-5","t":"line","w":"dra","x":"おで、怖くないぞ。……もも、今夜は、おでが部屋の前で番をしてやる。えへへ","e":"happy","k":"OUT-HJ:OUT-HJ-5"},
 {"id":"OUT-HJ-6","t":"band","x":"みんなで、部屋の人数を数えた。ちゃんと、合っていた。……たぶん","k":"OUT-HJ:OUT-HJ-6"}],"outside":true},
 {"id":"JS-1","chapter":"END","title":"廊下の灯り","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"JS-2","rows":[{"id":"JS-1-1","t":"band","x":"——もしも、あの夜、廊下で出会ったのが、別の人だったら","k":"JS-1:JS-1-1"},
@@ -73122,7 +73859,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"JS-1-5","t":"band","x":"灯りは低く、影の顔だけを照らした。ローズ色の長い髪。……きゅうこだった。灯りを持つ人の顔は、まぶしさの向こうで見えない","k":"JS-1:JS-1-5"},
 {"id":"JS-1-6","t":"line","w":"kyuko","x":"……見つかっちゃった。ほい、怪しい者じゃないよぉ。……いや、怪しいか笑","e":"troubled","k":"JS-1:JS-1-6"},
 {"id":"JS-1-7","t":"band","x":"きゅうこは、少し迷ってから、ケースのふたを開けて見せた。黄ばんだ楽譜。作った人の名前の所が、黒く塗りつぶされている","k":"JS-1:JS-1-7"},
-{"id":"JS-1-8","t":"line","w":"kyuko","x":"これ、母さんの楽譜なんだ。12年前、ここで亡くなった、カノンっていう人の。……俺、その子どもなんだよぉ","e":"normal","k":"JS-1:JS-1-8"},
+{"id":"JS-1-8","t":"line","w":"kyuko","x":"これ、お母さんの楽譜なんだ。12年前、ここで亡くなった、カノンっていう人の。……俺、その子どもなんだよぉ","e":"normal","k":"JS-1:JS-1-8"},
 {"id":"JS-1-9","t":"band","x":"ランタンの灯りが、細かく震えた","k":"JS-1:JS-1-9"},
 {"id":"JS-1-10","t":"line","secret":true,"x":"……そう、ですか","n":"？？？","k":"JS-1:JS-1-10"},
 {"id":"JS-1-11","t":"line","secret":true,"x":"今夜は、もう、おやすみなさい。……お話は、明日、ゆっくり","n":"？？？","k":"JS-1:JS-1-11"},
@@ -73141,13 +73878,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"JS-2-11","t":"band","x":"イチーカが、首から下げた鍵を1本だけ取り出す。扉が、きしんで開いた","hush":1,"wait":1000,"k":"JS-2:JS-2-11"},
 {"id":"JS-2-12","t":"band","x":"カーテンの閉まった、薄暗い部屋。作業机の脚のそばに、きゅうこが、横向きに倒れていた","fx":["fallen"],"body":"kyuko","death":{"w":"kyuko","p":"カーテンの閉まった部屋","h":"作業机の脚のそばで、横向きに倒れていた"},"k":"JS-2:JS-2-12"},
 {"id":"JS-2-13","t":"band","x":"こめかみの傷から流れた血が、床板の上で、黒く固まっている。作業机の鉄の角に、同じ色が、こびりついていた","fx":["red"],"body":"kyuko","k":"JS-2:JS-2-13"},
-{"id":"JS-2-13b","t":"line","w":"myua","x":"……っ、いやぁぁっ！ きゅうこ、なんで……まぢ、うそでしょ……","e":"crying","k":"JS-2:JS-2-13b"},
+{"id":"JS-2-13p","t":"panel","x":"","ops":[{"id":"kyuko","st":"dead"}],"k":"JS-2:JS-2-13p"},
+{"id":"JS-2-13b","t":"line","w":"myua","x":"……っ、いやぁぁっ！ きゅきゅ、なんで……まぢ、うそでしょ……","e":"crying","k":"JS-2:JS-2-13b"},
 {"id":"JS-2-13c","t":"line","w":"mochimaru","x":"……ぼ、ぼく……足が、動かないっちー……","k":"JS-2:JS-2-13c"},
 {"id":"JS-2-13d","t":"band","x":"誰も、しばらく息をしなかった。オルゴールの音だけが、部屋の中を回っていた","k":"JS-2:JS-2-13d"},
 {"id":"JS-2-14","t":"line","w":"dra","x":"……きゅうこ？ ……起きろ。起きろよ、きゅうこ……！","f":"close","e":"crying","k":"JS-2:JS-2-14"},
 {"id":"JS-2-15","t":"band","x":"作業机の上で、オルゴールが、ねじの切れかけた音で、まだ子守歌を鳴らしていた","k":"JS-2:JS-2-15"},
 {"id":"JS-2-15b","t":"line","w":"kiki","x":"(ノートを抱えて、震える声で)……ゆうべ、眠れなくて、見張りのノートを書いていた時……廊下で、ちりん、って、鍵が1本だけ鳴る音がしたでつ","e":"troubled","k":"JS-2:JS-2-15b"},
-{"id":"JS-2-16","t":"band","x":"その横に、ローズ色のリボンが1本。きゅうこの髪にいつも結ばれていた物が、女の子の髪飾りのように、きれいな蝶の形に結び直されて、母子の写真の前に置かれていた","k":"JS-2:JS-2-16"}]},
+{"id":"JS-2-16","t":"band","x":"作業机の上、オルゴールの横に、ローズ色のリボンが1本。きゅうこの髪にいつも結ばれていた物が、女の子の髪飾りのように、きれいな蝶の形に結び直されて、母子の写真の前に置かれていた。足もとには、ふたの開いた楽譜のケースが転がっていた","k":"JS-2:JS-2-16"}]},
 {"id":"JS-3","chapter":"END","title":"鍵の束","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"ペンションのホール","next":"JS-4","rows":[{"id":"JS-3-1","t":"band","x":"昼。吹雪で、山道は塞がっていた。誰も来られないし、誰も出られない","k":"JS-3:JS-3-1"},
 {"id":"JS-3-2","t":"line","w":"sorashido","x":"整理します。窓には内側から鍵がかかっていて、外の雪には足あとが無い。扉を開けられる鍵は、2本だけです","e":"normal","k":"JS-3:JS-3-2"},
 {"id":"JS-3-3","t":"line","w":"watson","x":"記録します。1本はイチーカさんが首から下げている鍵。もう1本は、もちまるさんの鍵の束の合鍵。夜のあいだ、束は台所の釘にかかっていた、とのことです","e":"recording","k":"JS-3:JS-3-3"},
@@ -73162,23 +73900,33 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"JS-3-11b","t":"line","w":"ichika","x":"それから、あの部屋には、もう誰も入らないでくださいね。お願いしますよ。……あの子の荷物も、遺品ですから、あの部屋へ運んでおきます","k":"JS-3:JS-3-11b"},
 {"id":"JS-3-12","t":"line","w":"erubin","x":"……きゅうこが、ねじ巻き係を引き受けてたの、ゆうべの夕ごはんの時だよね。古い時計が好きだって","e":"troubled","k":"JS-3:JS-3-12"},
 {"id":"JS-3-13","t":"line","w":"kiki","x":"(見張りのノートに書きつけながら)……きゅうこさんのリボン、あんな結び方、きゅうこさん、しないでつ","e":"troubled","k":"JS-3:JS-3-13"},
-{"id":"JS-3-14","t":"line","w":"momosuke","x":"……あれ、女の子の結び方だよ。もも、ちっちゃい頃、ママにああやって結んでもらったもん……♡","e":"troubled","k":"JS-3:JS-3-14"}]},
-{"id":"JS-4","chapter":"END","title":"早い鐘","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":null,"rows":[{"id":"JS-4-1","t":"band","x":"夜。誰も部屋に戻らず、ホールの暖炉の前に集まった。柱時計の振り子の音だけが、やけに大きい","k":"JS-4:JS-4-1"},
+{"id":"JS-3-14","t":"line","w":"momosuke","x":"……あれ、女の子の結び方だよ。もも、ちっちゃい頃、ママにああやって結んでもらったもん……","e":"troubled","k":"JS-3:JS-3-14"}]},
+{"id":"JS-4","chapter":"END","title":"早い鐘","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":null,"rows":[{"id":"JS-4-1","t":"band","x":"夜。誰も部屋に戻らず、ホールの暖炉の前に集まった。イチーカだけが、2階の見回りを済ませてから、少し遅れて下りてきた。柱時計の振り子の音だけが、やけに大きい","k":"JS-4:JS-4-1"},
 {"id":"JS-4-2","t":"band","x":"カチ、カチ、カチ","fx":["se"],"se":"tick","seN":3,"k":"JS-4:JS-4-2"},
-{"id":"JS-4-3","t":"band","x":"ゴーン……ゴーン……(12回)","fx":["se"],"se":"bell","k":"JS-4:JS-4-3"},
+{"id":"JS-4-3","t":"band","x":"ボーン……ボーン……(12回)","fx":["se"],"se":"bell","seN":2,"k":"JS-4:JS-4-3"},
 {"id":"JS-4-4","t":"line","w":"watson","x":"……今の鐘、0時の鐘ではありません。わたしの時計では、23時47分です。柱時計が、13分、進んでいます","e":"alert","k":"JS-4:JS-4-4"},
 {"id":"JS-4-5","t":"line","w":"mochimaru","x":"……ゆうべは、ちゃんと合ってたっちー。ぼく、0時の見回りの時に、見たっちー","k":"JS-4:JS-4-5"},
 {"id":"JS-4-6","t":"band","x":"暖炉の火が、ぱちん、とはぜた。柱時計の前で、誰かの胸もとの鍵が、ちりんと鳴った","k":"JS-4:JS-4-6"},
 {"id":"JS-4-7","t":"band","x":"2階の奥から、また、オルゴールの音が聞こえてくる。鍵のかかったままの、開かずの部屋から","k":"JS-4:JS-4-7"},
-{"id":"JS-4-8","t":"band","x":"♪……(ねじを巻き直されたばかりの、はっきりした子守歌)","fx":["se"],"se":"music","k":"JS-4:JS-4-8"},{"t":"q","id":"AJ3","kind":"action","x":"鍵のかかった部屋で、オルゴールが鳴っている。誰かが、今も、あの部屋にいる——","replies":{},"label":"行動の選択","options":[{"to":"JS-5","x":"朝まで、みんなでホールに集まって動かない"},{"to":"JS-X","x":"探偵が、1人で、開かずの部屋の音を確かめに行く"}],"k":"JS-4:AJ3"}]},
-{"id":"JS-X","chapter":"END","title":"開かずの部屋の客","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"END-J4","rows":[{"id":"JS-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、ランタンを1つ持って、暗い2階の廊下を奥へ進んだ","k":"JS-X:JS-X-1a"},
+{"id":"JS-4-8","t":"band","x":"♪……(ねじを巻かれて間もない、はっきりした子守歌)","fx":["se"],"se":"music","k":"JS-4:JS-4-8"},{"t":"q","id":"AJ3","kind":"action","x":"鍵のかかった部屋で、オルゴールが鳴っている。誰かが、今も、あの部屋にいる——","replies":{},"label":"行動の選択","options":[{"to":"JS-5","x":"朝まで、みんなでホールに集まって動かない"},{"to":"JS-X","x":"探偵が、1人で、開かずの部屋の音を確かめに行く"}],"k":"JS-4:AJ3"}]},
+{"id":"JS-X","chapter":"END","title":"開かずの部屋の客","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"END-J4","rows":[{"id":"JS-X-0b","t":"band","x":"ホールを出る時、柱時計の前のイチーカの椅子は、もう空いていた","k":"JS-X:JS-X-0b"},
+{"id":"JS-X-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、ランタンを1つ持って、暗い2階の廊下を奥へ進んだ","k":"JS-X:JS-X-1a"},
 {"id":"JS-X-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、ノートパソコンを閉じ、ランタンを1つ持って、暗い2階の廊下を奥へ進んだ","k":"JS-X:JS-X-1s"},
 {"id":"JS-X-2","t":"band","x":"開かずの部屋の扉が、少しだけ開いていた。中で、子守歌が鳴っている","k":"JS-X:JS-X-2"},
 {"id":"JS-X-3","t":"band","x":"ランタンをかざす。作業机の前に、黒いサンタの服を着た背中があった。オルゴールのねじを、ゆっくり、ゆっくり、巻いている","k":"JS-X:JS-X-3"},
-{"id":"JS-X-4","t":"line","secret":true,"x":"……この部屋には、入らないでくださいねと、お願いしましたよ","tx":"whisper","n":"？？？","k":"JS-X:JS-X-4"},
-{"id":"JS-X-5","t":"band","x":"ゴッ","fx":["dark","se"],"se":"tap","k":"JS-X:JS-X-5"},
+{"id":"JS-X-4","t":"band","x":"ねじを巻く手が、止まった。振り向きもせずに、黒い背中が、すっと立ち上がる","hush":1,"k":"JS-X:JS-X-4"},
+{"id":"JS-X-P-1","t":"band","x":"黒い背中が、ランタンの灯りの輪の外へ、すっと消えた","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"JS-X:JS-X-P-1"},
+{"id":"JS-X-P-2","t":"band","x":"じゃらり。……暗がりのどこかで、たくさんの鍵がぶつかる音","se":"L.keys","k":"JS-X:JS-X-P-2"},
+{"id":"JS-X-5","t":"band","x":"ゴッ","fx":["se"],"ax":["hit"],"se":"Q.assault","k":"JS-X:JS-X-5"},
+{"id":"JS-X-P-3","t":"band","x":"ランタンが手から離れて、ガラスの割れる音。それが、自分の倒れる音より先に聞こえた。後ろ頭が、どくどくと脈を打つ","tx":"fear","ax":["tunnel"],"k":"JS-X:JS-X-P-3"},
+{"id":"JS-X-P-4","t":"band","x":"耳もとを、足音が通りすぎる。急がない、静かな足音。そのたびに、腰のあたりで、鍵の束が鳴る","se":"L.keys","k":"JS-X:JS-X-P-4"},
+{"id":"JS-X-P-5","t":"band","x":"扉が閉まる。鍵の回る音。扉の向こうで、子守歌が、また、はじめから鳴りだした","ax":["fade"],"se":"L.lockTurn","k":"JS-X:JS-X-P-5"},
+{"id":"JS-X-P-6a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"……この鍵の音。……ゆうべ、廊下で聞いた、あの音だ……","tx":"mono","wait":1500,"ax":["last"],"k":"JS-X:JS-X-P-6a"},
+{"id":"JS-X-P-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"……鍵の音。……ゆうべの廊下の音と、同じ……。記録と、照らし……","tx":"mono","wait":1500,"ax":["last"],"k":"JS-X:JS-X-P-6s"},
 {"id":"JS-X-6","t":"band","x":"朝。開かずの部屋の扉は、また、鍵がかかっていた。扉の前の廊下に、名探偵が、うつ伏せに倒れていた","fx":["fallen"],"body":"lead","death":{"w":"lead","p":"開かずの部屋の前の廊下","h":"鍵のかかった扉の前で、うつ伏せに倒れていた"},"k":"JS-X:JS-X-6"},
-{"id":"JS-X-7","t":"band","x":"床に転がったランタンのガラスが割れて、その上に、赤い筋が細く伸びている。扉の向こうでは、子守歌が、まだ鳴っていた","fx":["red"],"body":"lead","k":"JS-X:JS-X-7"}],"jumpOnly":true},
+{"id":"JS-X-7","t":"band","x":"床に転がったランタンのガラスが割れて、その上に、赤い筋が細く伸びている。扉の向こうでは、子守歌が、まだ鳴っていた","fx":["red"],"body":"lead","k":"JS-X:JS-X-7"},
+{"id":"JS-X-8a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……あつくん。扉の向こう、まだ鳴ってる……。止めてよ……","e":"crying","k":"JS-X:JS-X-8a"},
+{"id":"JS-X-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん……。誰か、この歌、止めてくれよ……","e":"crying","k":"JS-X:JS-X-8s"}],"jumpOnly":true},
 {"id":"END-J4","chapter":"END","title":"強制バッド「開かずの部屋の客」","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"AJ3","rows":[{"id":"J4-1","t":"band","x":"十三番目の鐘 エンディング「開かずの部屋の客」","k":"END-J4:J4-1"},
 {"id":"J4-10","t":"band","x":"みんなが扉の前に集まった時、子守歌は、ちょうど鳴りやんだところだった","k":"END-J4:J4-10"},
 {"id":"J4-11","t":"band","x":"鍵を開けて入った部屋には、誰もいなかった。作業机の上のオルゴールだけが、まだ溶けたばかりのろうそくの灯りに、照らされていた","k":"END-J4:J4-11"},
@@ -73187,14 +73935,16 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"J4-13","t":"band","x":"その夜から、2階の奥の廊下を通る者はいなくなった。扉の向こうからは、毎晩、同じ子守歌が聞こえた。……ねじを巻く誰かが、まだ、どこかにいる","k":"END-J4:J4-13"},
 {"id":"J4-14","t":"band","x":"割れたランタンのガラスは、廊下の隅に掃き寄せられた。床の赤い筋だけは、いくら拭いても、木目の奥に残った","k":"END-J4:J4-14"},
 {"id":"J4-2","t":"band","x":"——その部屋は、12年間、誰も入れなかった部屋。入ろうとした人は、客ではなかった","k":"END-J4:J4-2"},
-{"id":"J4-3","t":"band","x":"","k":"END-J4:J4-3"}],"ending":{"id":"END-J4","kind":"forced","label":"強制バッド","name":"開かずの部屋の客"}},
+{"id":"J4-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-J4:J4-1-98a"},
+{"id":"J4-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-J4:J4-1-98s"},
+{"id":"J4-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-J4:J4-99"}],"ending":{"id":"END-J4","kind":"forced","label":"強制バッド","name":"開かずの部屋の客"}},
 {"id":"JS-5","chapter":"END","title":"二つめの朝","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"ペンションのホール(朝)","next":"JS-6","rows":[{"id":"JS-5-1","t":"band","x":"朝。誰も欠けずに、夜が明けた。黒羽は懐中時計をにらみ、白瀬はケースの楽譜から目を離さない","k":"JS-5:JS-5-1"},
 {"id":"JS-5-2","t":"line","w":"myua","x":"……ねえ。ゆうべの鐘、13分早かったぢゃん。あれ、柱時計をいじった人がいるってことだよね","e":"troubled","k":"JS-5:JS-5-2"},
 {"id":"JS-5-3","t":"line","w":"sorashido","x":"はい。そして、ゆうべ柱時計のねじを巻いたのは、1人だけです","e":"normal","k":"JS-5:JS-5-3"},
 {"id":"JS-5-4","t":"line","w":"kiki","x":"(見張りのノートをめくって)……それと、もう1つ。きゅうこさんが亡くなった夜、廊下で鳴っていた鍵の音でつ","e":"normal","k":"JS-5:JS-5-4"},
 {"id":"JS-5-5","t":"line","w":"mochimaru","x":"ぼくの束は、じゃらじゃら鳴るっちー。……1本だけで、ちりんと鳴ったりは、しないっちー","k":"JS-5:JS-5-5"},
-{"id":"JS-5-6","t":"line","w":"atsu","x":"あの部屋の鍵を、束じゃなくて、1本だけで持ってる人。……リボンを、女の子の結び方に結び直した人","e":"normal","k":"JS-5:JS-5-6"},
-{"id":"JS-5-7","t":"band","x":"イチーカは、柱時計の前に立ったまま、何も言わなかった。首から下げた鍵が、胸もとで、小さく揺れていた","k":"JS-5:JS-5-7"}]},
+{"id":"JS-5-6","t":"line","w":"atsu","x":"……鍵の音。リボン。鐘。どれも、違う人を指してるみたいで、気持ち悪い","e":"normal","k":"JS-5:JS-5-6"},
+{"id":"JS-5-7","t":"band","x":"誰も、すぐには口を開かなかった。柱時計の振り子だけが、カチ、カチと揺れていた","k":"JS-5:JS-5-7"}]},
 {"id":"JS-6","chapter":"END","title":"名前","cond":null,"bgm":"melo_kiss_mystery","bg":"ペンションのホール(朝)","next":null,"rows":[{"t":"q","id":"AJ1","kind":"action","x":"きゅうこの命を奪ったのは、誰？ この世界の手がかりは、廊下の鍵の音・結び直されたリボン・13分早い鐘——","replies":{},"label":"推理","answer":[2],"options":[{"to":"JS-6b","x":"もちまる(鍵の束に合鍵がある・0時に見回りをした)"},{"to":"JS-6b","x":"黒羽(楽譜のケースの持ち主)"},{"to":"JS-6a","x":"イチーカ(柱時計のねじを巻いた)"},{"to":"JS-6b","x":"白瀬(楽譜を見つめていた)"}],"k":"JS-6:AJ1"}]},
 {"id":"JS-6a","chapter":"END","title":"偽者の名前","cond":null,"bgm":"melo_kiss_mystery","bg":"ペンションのホール(朝)","next":null,"rows":[{"id":"JS-6a-1a[f_A1=1]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……イチーカさん。きゅうこを、あの部屋で倒したのは、イチーカさんだ","f":"close","e":"normal","k":"JS-6a:JS-6a-1a[f_A1=1]"},
 {"id":"JS-6a-1s[f_A1=2]","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……イチーカさん。きゅうこさんを、あの部屋で倒したのは、あなたです","e":"normal","k":"JS-6a:JS-6a-1s[f_A1=2]"},
@@ -73215,28 +73965,64 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"JS-6a-8","t":"line","w":"dra","x":"……きゅうこは、うそ、ついてなかった。おで、知ってる。あいつ、うそ、へたなんだ","e":"crying","k":"JS-6a:JS-6a-8"},
 {"id":"JS-6a-9","t":"band","x":"イチーカの手から、首の鍵が、床へ落ちた。ちりん、と、1本だけの音がした","k":"JS-6a:JS-6a-9"},
 {"id":"JS-6a-10","t":"line","w":"ichika","x":"……12年、守ってきたのは……あの子の、部屋だったのに","f":"close","k":"JS-6a:JS-6a-10"},{"t":"q","id":"AJ2","kind":"action","x":"イチーカは、床に座りこんで、写真を胸に抱えている——","replies":{},"label":"行動の選択","options":[{"to":"END-J1","x":"事件の終わりを見届ける"},{"to":"JS-P1","x":"もう一度、同じ夜を、イチーカの目で読む"}],"k":"JS-6a:AJ2"}],"jumpOnly":true},
-{"id":"JS-6b","chapter":"END","title":"十二の鐘","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"END-J2","rows":[{"id":"JS-6b-1","t":"band","x":"名指しされた人の部屋の前に、ひと晩、見張りが立った。それで、夜は静かになるはずだった。……見張りが眠りこんだ明け方、その扉は開いていた","k":"JS-6b:JS-6b-1"},
+{"id":"JS-6b","chapter":"END","title":"十二の鐘","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"END-J2","rows":[{"id":"JS-6b-1","t":"band","x":"名指しされた人の部屋の前に、ひと晩、見張りが立った。それで、夜は静かになるはずだった。……見張りが眠りこんだ明け方、その扉は開いていた。名指しされた人は、部屋の隅で毛布にくるまり、ひと晩じゅう震えていたと言った。扉を開けた者を、見た人はいない","k":"JS-6b:JS-6b-1"},
 {"id":"JS-6b-2","t":"band","x":"その夜、開かずの部屋へ運ばれた、きゅうこの楽器のケースから、黒いサンタの服が1着、消えていた","k":"JS-6b:JS-6b-2"},
 {"id":"JS-6b-3","t":"band","x":"ケースの底には、きゅうこの字で書いた紙が1枚。4人の名前が並んでいた。……書いた子は、それを、もう使うつもりがなかった","paper":{"k":"memo","x":"くろば／しらせ／えるびん／ももすけ"},"k":"JS-6b:JS-6b-3"},
-{"id":"JS-6b-4","t":"band","x":"ゴーン……(1つめの鐘。13分早い)","fx":["se"],"se":"bell","k":"JS-6b:JS-6b-4"},
+{"id":"JS-6b-4","t":"band","x":"ボーン……(1つめの鐘。13分早い)","fx":["se"],"se":"bell","k":"JS-6b:JS-6b-4"},
 {"id":"JS-6b-5","t":"band","x":"朝。裏口の外の雪の上に、黒羽が、懐中時計を握ったまま、うつ伏せに倒れていた","fx":["fallen"],"body":"kuroba","noBlood":true,"death":{"w":"kuroba","p":"裏口の外の雪の上","h":"懐中時計を握ったまま、うつ伏せに倒れていた"},"k":"JS-6b:JS-6b-5"},
+{"id":"JS-6b-5b","t":"line","w":"mochimaru","x":"……黒羽さま……。裏口、開けておいたのに……っちー……","k":"JS-6b:JS-6b-5b"},
+{"id":"JS-6b-5c","t":"band","x":"その日、誰も、柱時計の前を通ろうとしなかった","k":"JS-6b:JS-6b-5c"},
 {"id":"JS-6b-6","t":"band","x":"次の夜。鏡の廊下で、白瀬が、赤い手袋の片方を握ったまま、座りこんで動かなかった","body":"shirase","noBlood":true,"death":{"w":"shirase","p":"鏡の廊下","h":"赤い手袋の片方を握ったまま、座りこんで動かなかった"},"k":"JS-6b:JS-6b-6"},
-{"id":"JS-6b-7","t":"band","x":"その次の夜。はしごの下で、えるびんのカメラのレンズが割れていた。そばの床に、赤黒い血だまりが広がっていた","fx":["red"],"body":"erubin","death":{"w":"erubin","p":"はしごの下","h":"レンズの割れたカメラのそばで、倒れていた"},"k":"JS-6b:JS-6b-7"},
-{"id":"JS-6b-8","t":"band","x":"その次の夜。ももすけのお気に入りの髪飾りが、階段のいちばん下に落ちていた。持ち主は、そのすぐ横に倒れていた","body":"momosuke","death":{"w":"momosuke","p":"階段のいちばん下","h":"落ちた髪飾りのすぐ横に、倒れていた"},"k":"JS-6b:JS-6b-8"},
+{"id":"JS-6b-6b","t":"line","w":"myua","x":"白瀬さん……手袋、片っぽだけ……。もう片っぽ、どこ行ったの……","e":"crying","k":"JS-6b:JS-6b-6b"},
+{"id":"JS-6b-7","t":"band","x":"その次の夜。裏の薪小屋の前の雪に、えるびんが倒れていた。レンズの割れたカメラが手から離れ、そばの雪が赤黒く染まっていた。もう、動かなかった","fx":["red"],"body":"erubin","death":{"w":"erubin","p":"薪小屋の前の雪","h":"レンズの割れたカメラのそばで、倒れていた"},"k":"JS-6b:JS-6b-7"},
+{"id":"JS-6b-7b","t":"band","x":"夕方になると、みんな、黙って自分の部屋の鍵を確かめた。鍵は、何の役にも立たなかった","k":"JS-6b:JS-6b-7b"},
+{"id":"JS-6b-8","t":"band","x":"その次の夜。ももすけのお気に入りの髪飾りが、階段のいちばん下に落ちていた。持ち主は、そのすぐ横に倒れて、もう動かなかった","body":"momosuke","death":{"w":"momosuke","p":"階段のいちばん下","h":"落ちた髪飾りのすぐ横に、倒れていた"},"k":"JS-6b:JS-6b-8"},
 {"id":"JS-6b-9","t":"band","x":"名簿の名前が尽きても、鐘は止まらなかった。あの部屋に近づいた人は、みんな、もう『客』ではなかった","k":"JS-6b:JS-6b-9"},
 {"id":"JS-6b-10","t":"band","x":"鐘が鳴るたびに、ホールの灯りが1つずつ消えていく。11、10、9……","hush":1,"k":"JS-6b:JS-6b-10"},
+{"id":"JS-6b-10b","t":"band","x":"ある夜は、ききの見張りのノートが、階段の途中で開いていた。最後の行は『ちりん』の3文字だった","k":"JS-6b:JS-6b-10b"},
+{"id":"JS-6b-10c","t":"band","x":"ある夜は、台所の鍋が、火にかけられたまま焦げていた。鍋の番をする人は、もう、いなかった","k":"JS-6b:JS-6b-10c"},
+{"id":"JS-6b-10d","t":"line","w":"dra","x":"……もちまる。……おで、また、なにも、言えなかった……","e":"crying","k":"JS-6b:JS-6b-10d"},
 {"id":"JS-6b-11","t":"band","x":"最後の夜。ホールに残った灯りは、1つだけだった。暖炉の前で、ドラが、きゅうこのリボンを握りしめて座っていた","k":"JS-6b:JS-6b-11"},
-{"id":"JS-6b-12","t":"line","secret":true,"x":"……あなたは、何も見ていませんものね。ふふっ","tx":"whisper","n":"？？？","k":"JS-6b:JS-6b-12"},
+{"id":"JS-6b-12","t":"line","secret":true,"x":"……見ないでいてくれて、ありがとう。……あなたまで、いなくならないで","tx":"whisper","n":"？？？","k":"JS-6b:JS-6b-12"},
 {"id":"JS-6b-13","t":"line","w":"dra","x":"……おで、なにも見てない。……なにも、見てないんだ……","e":"crying","k":"JS-6b:JS-6b-13"},
-{"id":"JS-6b-14","t":"band","x":"黒い背中は、柱時計のねじを巻いて、階段を上っていった。ちりん、と、鍵が1本だけ鳴った","k":"JS-6b:JS-6b-14"},
+{"id":"JS-6b-14","t":"band","x":"黒い背中は、柱時計のねじを巻いて、階段を上っていった。足音は、ひとつも聞こえなかった","k":"JS-6b:JS-6b-14"},
 {"id":"JS-6b-15","t":"band","x":"翌朝、暖炉の前の灯りも、消えていた。床に、ローズ色のリボンが1本、落ちていた","fx":["fallen"],"k":"JS-6b:JS-6b-15"}],"jumpOnly":true},
 {"id":"END-J1","chapter":"END","title":"もしも「偽者の名前」","cond":null,"bgm":"melo_sad_song_short","bg":"開かずの部屋","next":"OUT-JS","rows":[{"id":"J1-1","t":"band","x":"十三番目の鐘 エンディング「偽者の名前」","k":"END-J1:J1-1"},
-{"id":"J1-2","t":"band","x":"山道があいた朝、イチーカは、自分から、ふもとへの車に乗った。首の鍵は、もちまるに預けていった","k":"END-J1:J1-2"},
+{"id":"J1-10","t":"band","x":"イチーカは、その日のうちに、首の鍵を外して、もちまるの手のひらにのせた。祖父から受けついだ、1本だけの鍵","k":"END-J1:J1-10"},
+{"id":"J1-11","t":"line","w":"mochimaru","x":"……オーナー。ぼく、12年、オーナーがあの部屋を守ってるのを見てたっちー。……守り方を、まちがえたっちー。ぼくも、止められなかったっちー","k":"END-J1:J1-11"},
+{"id":"J1-12","t":"band","x":"きゅうこは、開かずの部屋のベッドに寝かされた。ドラが、ほどけたリボンを結び直そうとして、何度も指を止めた","k":"END-J1:J1-12"},
+{"id":"J1-13","t":"line","w":"dra","x":"……おで、結べない。きゅうこの結び方、おで、知らないんだ……","e":"crying","k":"END-J1:J1-13"},
+{"id":"J1-14a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……謎は、解けた。……でも、解けても、きゅうこは起きない","e":"troubled","k":"END-J1:J1-14a"},
+{"id":"J1-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……謎は、解けました。けれど、解けたことで戻る物は、ひとつもありません","e":"troubled","k":"END-J1:J1-14s"},
+{"id":"J1-2","t":"band","x":"山道があいた朝、イチーカは、自分から、ふもとへの車に乗った","k":"END-J1:J1-2"},
 {"id":"J1-3","t":"band","x":"開かずの部屋の作業机には、写真と、ほどかれたリボンが並べて置かれた。もう、誰も、蝶の形に結ばなかった","k":"END-J1:J1-3"},
+{"id":"J1-15","t":"band","x":"オルゴールは、作業机の上で、ねじを巻かれないまま冬を越した。子守歌を聞きたがる子は、もう、いなかった","k":"END-J1:J1-15"},
+{"id":"J1-17","t":"band","x":"ドラは、ほどかれたリボンを、写真の横に、まっすぐに伸ばして置いた。結べないなら、せめて、しわが付かないように","k":"END-J1:J1-17"},
+{"id":"J1-18","t":"line","w":"momosuke","x":"……きゅきゅ、うそついてなかったんだね。……ずっと、自分のお母さんの部屋、見たかっただけなんだね","e":"crying","k":"END-J1:J1-18"},
+{"id":"J1-19","t":"band","x":"きゅうこの楽器のケースには、黒いサンタの服が2着、使われないまま、きちんとたたまれていた。その意味を問う人は、この世界には、もういない","k":"END-J1:J1-19"},
+{"id":"J1-16","t":"band","x":"イチーカの車が見えなくなるまで、もちまるは、玄関の前で頭を下げていた。見送るのは、世話役の決まりだったから","k":"END-J1:J1-16"},
 {"id":"J1-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-J1:J1-4"}],"ending":{"id":"END-J1","kind":"ifroute","label":"もしも","name":"偽者の名前"}},
 {"id":"END-J2","chapter":"END","title":"もしも「十二の鐘、十二の灯り」","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"OUT-JS","rows":[{"id":"J2-1","t":"band","x":"十三番目の鐘 エンディング「十二の鐘、十二の灯り」","k":"END-J2:J2-1"},
+{"id":"J2-10","t":"band","x":"ドラは、暖炉の前で、座ったまま冷たくなっていた。握りしめていたはずのリボンは、手の中に無かった。床に落ちていたリボンは、蝶の形に、きれいに結び直されていた","k":"END-J2:J2-10"},
+{"id":"J2-11","t":"band","x":"宿に残った灯りは、もう1つも無かった。食堂の器も、宿帳も、もみの木の下の箱も、誰にも触れられないまま、雪の夜を越した","k":"END-J2:J2-11"},
+{"id":"J2-12","t":"band","x":"誰が残り、誰が去ったのか。数えなおす人は、もういなかった。……ただ、柱時計のねじだけは、毎晩、誰かが巻いていた","k":"END-J2:J2-12"},
 {"id":"J2-2","t":"band","x":"12人の宿の夜に、13人目の黒いサンタが、ひとり増えた。その黒いサンタは、使われるはずのなかった名簿を、拾ってしまった","k":"END-J2:J2-2"},
 {"id":"J2-3","t":"band","x":"春。ふもとから人が上がってきた時、柱時計だけが、13分進んだまま、正しく動き続けていた","k":"END-J2:J2-3"},
+{"id":"J2-13","t":"band","x":"ふもとの人たちは、開かずの部屋だけは鍵がかかっていて開けられなかった、と話した。扉の向こうから、かすかに子守歌が聞こえた、と","k":"END-J2:J2-13"},
+{"id":"J2-15","t":"band","x":"ホールのテーブルには、12の器が並んでいたという。どれにも、凍りついたスープが半分ずつ残っていた。誰も、最後の夕食を、食べ終えられなかったのだ","k":"END-J2:J2-15"},
+{"id":"J2-16","t":"band","x":"宿帳の最後の頁には、12人ぶんの名前の下に、細く丁寧な字で、1行だけ書き足されていた。『お客さまは、どなたも、お帰りになりませんでした』","k":"END-J2:J2-16"},
+{"id":"J2-17","t":"band","x":"ふもとの人たちは、その宿を、もう誰も訪ねなかった。12の灯りが消えた窓を、雪だけが、毎年、白く埋めていった","k":"END-J2:J2-17"},
+{"id":"J2-14","t":"band","x":"その鍵がどこにあるのか。知っている人は、山を下りたきり、二度と戻らなかった","k":"END-J2:J2-14"},
+{"id":"J2-1-98","t":"panel","x":"","ops":[{"id":"kuroba","st":"dead"},
+{"id":"shirase","st":"dead"},
+{"id":"erubin","st":"dead"},
+{"id":"momosuke","st":"dead"},
+{"id":"atsu","st":"dead"},
+{"id":"myua","st":"dead"},
+{"id":"sorashido","st":"dead"},
+{"id":"kiki","st":"dead"},
+{"id":"dra","st":"dead"},
+{"id":"mochimaru","st":"dead"}],"k":"END-J2:J2-1-98"},
 {"id":"J2-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-J2:J2-4"}],"ending":{"id":"END-J2","kind":"ifroute","label":"もしも","name":"十二の鐘、十二の灯り"}},
 {"id":"JS-P1","chapter":"END","title":"鍵の番人","cond":null,"bgm":"melo_sad_song_short","bg":"開かずの部屋","next":"JS-P2","rows":[{"id":"JS-P1-1","t":"band","x":"——同じ夜。灯りを持っていたのは、イチーカだった","k":"JS-P1:JS-P1-1"},
 {"id":"JS-P1-2","t":"band","x":"12年、毎晩、同じことをしてきた。眠る前に、開かずの部屋の扉の前まで行って、鍵がかかっているのを確かめる。首の鍵は、祖父から受けついだ1本だけ","k":"JS-P1:JS-P1-2"},
@@ -73246,11 +74032,13 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"JS-P1-6","t":"band","x":"同じ夜の、明け方。眠れなかったイチーカは、約束の朝を待たずに、その子を開かずの部屋へ呼んだ。話を聞くつもりだった。本当に、それだけのつもりだった","k":"JS-P1:JS-P1-6"},
 {"id":"JS-P1-7","t":"line","w":"kyuko","x":"(写真立てを手に取って)……ほい、これ、俺だよぉ。この頃、髪長くてさ。よく女の子に間違われたんだ","e":"normal","k":"JS-P1:JS-P1-7"},
 {"id":"JS-P1-7b","t":"line","w":"ichika","x":"(心の中で)……うそ。そんな、作り話。あの子は、女の子だった","k":"JS-P1:JS-P1-7b"},
-{"id":"JS-P1-8","t":"line","w":"kyuko","x":"(オルゴールに手を伸ばす)……これ、母さんが、最後にくれた——","e":"troubled","k":"JS-P1:JS-P1-8"},
+{"id":"JS-P1-8","t":"line","w":"kyuko","x":"(オルゴールに手を伸ばす)……これ、お母さんが、最後にくれた——","e":"troubled","k":"JS-P1:JS-P1-8"},
 {"id":"JS-P1-9","t":"line","w":"ichika","x":"触らないで！ ……それは、あの子の物です！","f":"close","k":"JS-P1:JS-P1-9"},
 {"id":"JS-P1-10","t":"band","x":"オルゴールを取り返そうとした手が、きゅうこの肩を押した","wait":1000,"k":"JS-P1:JS-P1-10"},
 {"id":"JS-P1-11","t":"band","x":"ゴッ(鉄の角に、何かが当たる音)","fx":["dark","se"],"se":"tap","k":"JS-P1:JS-P1-11"},
-{"id":"JS-P1-12","t":"band","x":"きゅうこは、作業机の脚のそばで、動かなくなった。こめかみから流れた血が、床板に、ゆっくりと広がっていく","fx":["red"],"body":"kyuko","death":{"w":"kyuko","p":"開かずの部屋の作業机のそば","h":"作業机の脚のそばで、動かなくなった"},"k":"JS-P1:JS-P1-12"}],"jumpOnly":true},
+{"id":"JS-P1-12","t":"band","x":"きゅうこは、作業机の脚のそばで、動かなくなった。こめかみから流れた血が、床板に、ゆっくりと広がっていく","fx":["red"],"body":"kyuko","death":{"w":"kyuko","p":"開かずの部屋の作業机のそば","h":"作業机の脚のそばで、動かなくなった"},"k":"JS-P1:JS-P1-12"},
+{"id":"JS-P1-13","t":"band","x":"オルゴールを胸に抱いたまま、イチーカは、しばらく動けなかった","k":"JS-P1:JS-P1-13"},
+{"id":"JS-P1-14","t":"line","w":"ichika","x":"……起きてくださいね。……お話は、まだ、これからなのに","k":"JS-P1:JS-P1-14"}],"jumpOnly":true},
 {"id":"JS-P2","chapter":"END","title":"結び直したリボン","cond":null,"bgm":"melo_sad_song_short","bg":"開かずの部屋","next":"END-J3","rows":[{"id":"JS-P2-1","t":"band","x":"イチーカは、人を呼ばなかった。呼べば、この部屋に、知らない人がたくさん入ってくる","k":"JS-P2:JS-P2-1"},
 {"id":"JS-P2-2","t":"band","x":"ほどけかけたローズ色のリボンを、きゅうこの髪から外した。祖父に教わったとおり、女の子の髪飾りの形に、きれいな蝶に結び直して、写真の前に置いた","k":"JS-P2:JS-P2-2"},
 {"id":"JS-P2-3","t":"line","w":"ichika","x":"(心の中で)……これで、この部屋は、また、元どおり","k":"JS-P2:JS-P2-3"},
@@ -73261,20 +74049,32 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-J3","chapter":"END","title":"視点の編「鍵の番人」","cond":null,"bgm":"melo_sad_song_short","bg":"開かずの部屋","next":"OUT-JS","rows":[{"id":"J3-1","t":"band","x":"十三番目の鐘 エンディング「鍵の番人」","k":"END-J3:J3-1"},
 {"id":"J3-2","t":"band","x":"12年、開かずの部屋の鍵を守り続けた人は、その部屋の、いちばん大切な客を、偽者と呼んでしまった","k":"END-J3:J3-2"},
 {"id":"J3-3","t":"band","x":"オルゴールは、ねじが切れるまで、母が息子に贈った子守歌を、鳴らし続けた","k":"END-J3:J3-3"},
+{"id":"J3-10","t":"band","x":"次の朝、イチーカは、何も知らない顔で、みんなの前で開かずの部屋の鍵を開けた。自分で結んだリボンを、初めて見る物のように見た","k":"END-J3:J3-10"},
+{"id":"J3-11","t":"line","w":"ichika","x":"(心の中で)……もう少しだけ。……この部屋が、元どおりのままでいられるように","k":"END-J3:J3-11"},
+{"id":"J3-12","t":"band","x":"結び直したリボンは、きれいな蝶の形をしていた。この部屋に似合う形。……あの子の髪には、一度も似合わなかった形","k":"END-J3:J3-12"},
+{"id":"J3-13","t":"band","x":"オルゴールのねじが切れたのは、名指しされた夜だった。部屋が静かになって初めて、イチーカは、自分が誰の部屋を守っていたのかを考えた","k":"END-J3:J3-13"},
+{"id":"J3-14","t":"line","w":"ichika","x":"……カノンさん。……わたしは、何を、お守りしていたのでしょう","k":"END-J3:J3-14"},
+{"id":"J3-15","t":"band","x":"ホールで、ドラが「きゅうこ」「きゅうこ」と、何度も呼んでいた。……その名前を、イチーカは、知らない子の名前のように聞いていた","k":"END-J3:J3-15"},
+{"id":"J3-16","t":"band","x":"首から下げた、1本だけの真鍮の鍵を、握りしめる。ちりん、と鳴った。12年間、守ることしか知らなかった手の中で","k":"END-J3:J3-16"},
+{"id":"J3-17","t":"band","x":"写真立ての裏の小さな字を、イチーカが初めて読んだのは、名指しされたあの夜だった。『カノンと、息子。聖夜に』","k":"END-J3:J3-17"},
+{"id":"J3-18","t":"line","w":"ichika","x":"(写真を胸に抱いて)……息子さん、だったのですね。……わたしは、12年、何を見ていたのでしょう","k":"END-J3:J3-18"},
+{"id":"J3-19","t":"band","x":"イチーカは、鍵を、二度と首に掛けなかった","k":"END-J3:J3-19"},
+{"id":"J3-20","t":"band","x":"開かずの部屋の扉は、その春、初めて、鍵をかけずに閉められた","k":"END-J3:J3-20"},
 {"id":"J3-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-J3:J3-4"}],"ending":{"id":"END-J3","kind":"pov","label":"視点の編","name":"鍵の番人"}},
 {"id":"OUT-JS","chapter":"END","title":"画面の前で(十三人目の黒いサンタのあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち(夜)","next":null,"rows":[{"id":"OUT-JS-0","t":"band","x":"画面の前。エンディングの曲が止まっても、しばらく誰も、しゃべらなかった","k":"OUT-JS:OUT-JS-0"},
-{"id":"OUT-JS-1","t":"line","w":"myua","x":"……ちょっと待って。きゅうこ、ここにいるよね？ ちゃんと生きてるよね？","f":"far","e":"troubled","k":"OUT-JS:OUT-JS-1"},
+{"id":"OUT-JS-1","t":"line","w":"myua","x":"……ちょっと待って。きゅきゅ、ここにいるよね？ ちゃんと生きてるよね？","f":"far","e":"troubled","k":"OUT-JS:OUT-JS-1"},
 {"id":"OUT-JS-2","t":"line","w":"kyuko","x":"ほい、生きてるよぉ。……ゲームの中の俺、死ぬ側になるの、早すぎでしょ笑","e":"happy","k":"OUT-JS:OUT-JS-2"},
-{"id":"OUT-JS-3","t":"line","w":"dra","x":"……きゅうこ、生きててよかった。おで、ほんとに、悲しかったんだぞ","e":"crying","k":"OUT-JS:OUT-JS-3"},
+{"id":"OUT-JS-3","t":"line","w":"dra","x":"……きゅうこちゃん、生きててよかった。おで、ほんとに、悲しかったんだぞ","e":"crying","k":"OUT-JS:OUT-JS-3"},
 {"id":"OUT-JS-4","t":"line","w":"kyuko","x":"ドラちゃん、泣かないでよぉ。……俺まで、なんか、しんみりしてきたじゃん","e":"troubled","k":"OUT-JS:OUT-JS-4"},
 {"id":"OUT-JS-5","t":"line","w":"sorashido","x":"リボンも、鐘も、オルゴールも、本編と同じ物でした。……同じ物でも、持つ人が違うと、逆の意味になるんですね","e":"normal","k":"OUT-JS:OUT-JS-5"},
 {"id":"OUT-JS-6","t":"line","w":"atsu","x":"イチーカさん、悪い人じゃなかったんだよな。……覚えてることが、ちょっと違ってただけでさ。切なすぎだろ笑","e":"normal","k":"OUT-JS:OUT-JS-6"},
 {"id":"OUT-JS-7","t":"band","x":"画面の中で、開かずの部屋の扉が、そっと閉じた。鍵の音は、もう、しなかった","k":"OUT-JS:OUT-JS-7"}],"outside":true},
-{"id":"C4-K","chapter":"C4","title":"遅い夜","cond":null,"bgm":"close_to_your_heart_alt","bg":"台所","next":"C4-4","rows":[{"id":"4-K-1","t":"band","x":"帳面を閉じると、もう夜も遅い。台所の窓の外で、細かい雪が降り続いている","k":"C4-K:4-K-1"},{"t":"q","id":"A4k","kind":"action","x":"冷えた指先に、息を吐きかける。眠る前に——","replies":{},"label":"寄り道","detour":true,"options":[{"to":"C4-4","x":"ホールの暖炉のそばで、温かいミルクをもらってから眠る"},{"to":"C4-KN","x":"部屋に戻って、手がかり帳を見返してから眠る"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":0}]}]},"k":"C4-K:A4k"}],"jumpOnly":true},
-{"id":"C4-KN","chapter":"C4","title":"手がかり帳の夜","cond":null,"bgm":"melo_dullahan_clockwork","bg":"客室(夜)","next":"C4-5","rows":[{"id":"4-KN-1","t":"band","x":"部屋に戻った探偵は、灯りの下で、手がかり帳を1枚ずつめくった","k":"C4-KN:4-KN-1"},
-{"id":"4-KN-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"鐘が早かった夜が、2つ。……針を動かせるのは、誰なんだろ","e":"troubled","k":"C4-KN:4-KN-2a"},
-{"id":"4-KN-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"鐘が早かった夜が、2つ。……針を動かせるのは、誰なのでしょう","e":"troubled","k":"C4-KN:4-KN-2s"},
-{"id":"4-KN-3","t":"band","x":"階段の下のほうから、かすかに鼻歌が聞こえた気がした。……けれど、まぶたが重くて、探偵はそのまま眠ってしまった","k":"C4-KN:4-KN-3"}],"jumpOnly":true},
+{"id":"C4-K","chapter":"C4","title":"遅い夜","cond":null,"bgm":"close_to_your_heart_alt","bg":"台所","next":"C4-4","rows":[{"id":"4-K-1","t":"band","x":"帳面を閉じると、もう夜も遅い。台所の窓の外で、細かい雪が降り続いている","k":"C4-K:4-K-1"},{"t":"q","id":"A4k","kind":"action","x":"冷えた指先に、息を吐きかける。眠る前に——","replies":{},"label":"寄り道","detour":true,"options":[{"to":"C4-4","x":"ホールの暖炉のそばで、温かいミルクをもらってから眠る"},{"to":"C4-KN","x":"くたくたなので、部屋に戻って、すぐに眠る"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":0}]}]},"k":"C4-K:A4k"}],"jumpOnly":true},
+{"id":"C4-KN","chapter":"C4","title":"まどろみの夜","cond":null,"bgm":"melo_dullahan_clockwork","bg":"客室(夜)","next":"C4-5","rows":[{"id":"4-KN-1","t":"band","x":"部屋に戻った探偵は、灯りを消すと、すぐにまぶたが重くなった。手がかり帳は、枕もとに置いたまま","k":"C4-KN:4-KN-1"},
+{"id":"4-KN-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"鐘が早かった夜が、2つ。……頭が、回らない。続きは、明日","e":"troubled","k":"C4-KN:4-KN-2a"},
+{"id":"4-KN-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"鐘が早かった夜が、2つ。……頭が、回りません。続きは、明日に","e":"troubled","k":"C4-KN:4-KN-2s"},
+{"id":"4-KN-3","t":"band","x":"階段の下のほうから、かすかに鼻歌が聞こえた気がした。……まぶたが重い。けれど、横になっても、眠りは来なかった。探偵は、毛布を抱えてホールへ下りた","k":"C4-KN:4-KN-3"},
+{"id":"4-KN-4","t":"band","x":"ホールへ下りる途中、階段の下の暗がりに、大きな影が座りこんでいた。ドラが、ホールの柱時計のほうを、じっと見ていた","k":"C4-KN:4-KN-4"}],"jumpOnly":true},
 {"id":"C6-K","chapter":"C6","title":"部屋を出る前に","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"きゅうこの部屋","next":"C6-K1","rows":[{"id":"6-K-1","t":"band","x":"みんなが部屋を出ていく。机の上で、オルゴールは、まだ回り続けている","k":"C6-K:6-K-1"},{"t":"q","id":"A6k","kind":"action","x":"部屋を出る前に——","replies":{},"label":"寄り道","detour":true,"options":[{"to":"C6-K1","x":"オルゴールを手に取って、底まで見てみる"},{"to":"C6-M","x":"きゅうこの物だから、そっとしておく"}],"c":{"any":[{"all":[{"k":"end_G","op":"=","v":0}]}]},"k":"C6-K:A6k"}],"jumpOnly":true},
 {"id":"C6-K1","chapter":"C6","title":"取れた跡","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"きゅうこの部屋","next":"C6-M","rows":[{"id":"6-K1-1","t":"band","x":"そっと持ち上げる。オルゴールの縁には、銀の音符の飾りが、ぐるりと並んでいる。1つ分だけ、ぽつんと空いた跡","k":"C6-K1:6-K1-1"},
 {"id":"6-K1-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……これ、通り道で拾った、あの飾りと同じ形だ","e":"surprise","k":"C6-K1:6-K1-2a"},
@@ -73283,7 +74083,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"6-K1-3c","t":"clue","clue":"取れた飾りの跡","x":"きゅうこのオルゴールの、飾りが1つ取れた跡。通り道のはしごのそばで拾った銀の音符の飾りが、ぴたりとはまった","k":"C6-K1:6-K1-3c"},
 {"id":"6-K1-4","t":"line","w":"myua","x":"……どうして、きゅきゅのオルゴールの飾りが、通り道に……？","e":"troubled","k":"C6-K1:6-K1-4"},
 {"id":"6-K1-5","t":"band","x":"答えは、まだ誰の口からも出なかった。オルゴールを机に戻すと、子守歌は、また静かに回りはじめた","k":"C6-K1:6-K1-5"}],"jumpOnly":true},
-{"id":"C7-H","chapter":"C7","title":"鐘を早めた手","cond":null,"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C8-1","rows":[{"id":"7-H-1[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"band","x":"動機は、繋がった。……けれど、まだ足りない。どうやって鐘を早めたのか。そして、いなくなったはずのきゅうこだと、なぜ言い切れるのか","k":"C7-H:7-H-1[f_DET=0]"},{"t":"q","id":"Q7h","kind":"present","x":"0時の鐘は、本当の時刻より早く鳴らされていた。毎晩、柱時計に触れて針を進められたのが、きゅうこだと示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"ok":[{"id":"Q7h-ok","t":"band","x":"突きつけたのは、【ねじ巻きの鼻歌】。……毎晩、柱時計のねじを巻いていたのは、きゅうこだった","to":"C7-H2"}]},"label":"1回目の推理 3段目・手口","group":"final","route":{"*":"C7-HX"},"once":true,"answer":["ねじ巻きの鼻歌"],"c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"k":"C7-H:Q7h"}],"jumpOnly":true},
+{"id":"C7-H","chapter":"C7","title":"鐘を早めた手","cond":null,"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C8-1","rows":[{"id":"7-H-1[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"band","x":"動機は、繋がった。……けれど、まだ足りない。どうやって鐘を早めたのか。そして、いなくなったはずのきゅうこだと、なぜ言い切れるのか","k":"C7-H:7-H-1[f_DET=0]"},{"t":"q","id":"Q7h","kind":"present","x":"0時の鐘は、本当の時刻より早く鳴らされていた。針を進めた手が、12年前のあの部屋の子守歌を知る手だと示す手がかりを、手がかり帳から1つ突きつけよう","replies":{"ok":[{"id":"Q7h-ok","t":"band","x":"突きつけたのは、【ねじ巻きの鼻歌】。……時計のねじを巻きながら、きゅうこは、開かずの部屋のオルゴールと同じ子守歌を、鼻歌で歌っていた","to":"C7-H2"}]},"label":"1回目の推理 3段目・手口","group":"final","route":{"*":"C7-HX"},"once":true,"answer":["ねじ巻きの鼻歌"],"c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"k":"C7-H:Q7h"}],"jumpOnly":true},
 {"id":"C7-H2","chapter":"C7","title":"はしごの上の影","cond":null,"bgm":"melo_kiss_mystery","bg":"ペンションのホール","next":"C8-1","rows":[{"id":"7-H2-1[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"line","w":"myua","x":"……あの夜、あたし、隣で聞いてた。『どこにでもある子守歌』って、きゅきゅ、笑ってたのに……","e":"troubled","k":"C7-H2:7-H2-1[f_DET=0]"},
 {"id":"7-H2-2[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"band","x":"ホールの柱時計が、カチ、カチ、と鳴る。毎晩そのねじを巻いていた手は、もう、ここには無い","se":"tick","seN":2,"k":"C7-H2:7-H2-2[f_DET=0]"},
 {"id":"7-H2-3[f_DET=0]","c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"t":"line","w":"dra","x":"(リボンを握る手に、力がこもる)","e":"troubled","k":"C7-H2:7-H2-3[f_DET=0]"},{"t":"q","id":"Q7k","kind":"present","x":"通り道のはしごの上にいた黒いサンタ。それが、いなくなったはずのきゅうこだと言い切れる決め手を、手がかり帳から1つ突きつけよう","replies":{"ok":[{"id":"Q7k-ok","t":"band","x":"突きつけたのは、【取れた飾りの跡】。……はしごの上で飾りを落としたのは、あのオルゴールの持ち主だった","to":"C8-1"}]},"label":"1回目の推理 4段目・決め手","group":"final","route":{"*":"C7-HX"},"once":true,"answer":["取れた飾りの跡"],"c":{"any":[{"all":[{"k":"f_DET","op":"=","v":0}]}]},"k":"C7-H2:Q7k"}],"jumpOnly":true},
@@ -73293,8 +74093,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"7-HX-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……いなくなった子を、決め手も無しに犯人だなんて言えないよね。……もっと、確かめよう","e":"troubled","k":"C7-HX:7-HX-3a"},
 {"id":"7-HX-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……いなくなった人を、決め手も無しに犯人とは呼べません。もっと、確かめましょう","e":"troubled","k":"C7-HX:7-HX-3s"},
 {"id":"7-HX-4","t":"line","w":"dra","x":"(リボンを握ったまま、うつむいている)","e":"troubled","k":"C7-HX:7-HX-4"},
-{"id":"7-HX-5","t":"band","x":"その夜。残った人たちは、それぞれの考えを抱えたまま、ホールで眠りについた","k":"C7-HX:7-HX-5"},
-{"id":"7-HX-6","t":"band","x":"突きつけそこねた名前が、喉の奥に、小骨のように引っかかっている","k":"C7-HX:7-HX-6"},
+{"id":"7-HX-5","t":"band","x":"その夜。突きつけそこねた物を抱えたまま、誰も、ホールから動かなかった","k":"C7-HX:7-HX-5"},
+{"id":"7-HX-6","t":"band","x":"名前は、分かっている。なのに、突きつける物が無い。その重さが、喉の奥に、小骨のように引っかかっている","k":"C7-HX:7-HX-6"},
 {"id":"7-HX-7","t":"line","w":"myua","x":"……ねえ。これで、終わりなのかな","e":"troubled","k":"C7-HX:7-HX-7"},
 {"id":"7-HX-8","t":"band","x":"ドラは、答えなかった。暗いホールで、柱時計の振り子だけが、ゆっくりと揺れていた","se":"tick","k":"C7-HX:7-HX-8"}],"jumpOnly":true},
 {"id":"IH-3-1","chapter":"END","title":"雪空の音","cond":null,"bgm":"kaze_ga_soyogu","bg":"雪原","next":"IH-3-2","rows":[{"id":"IH-3-1-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"IH-3-1:IH-3-1-1"},
@@ -73315,18 +74115,24 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"IH-3-2-6","t":"line","w":"issa","x":"わーっ！ 救助隊が、救助されたーい！","f":"far","k":"IH-3-2:IH-3-2-6"},
 {"id":"IH-3-2-7","t":"band","x":"そりは、坂を下りきった所で、大きな雪の吹きだまりに、頭から突っこんだ","k":"IH-3-2:IH-3-2-7"},
 {"id":"IH-3-2-8","t":"band","x":"ボスッ(雪が、そりごと、白衣の影を呑みこむ)","fx":["se"],"se":"tap","k":"IH-3-2:IH-3-2-8"},
+{"id":"IH-3-2-P-1","t":"band","x":"雪の中で、白衣の影は思った。『おおー、雪の中、意外とあったかーい……。あ、これ、寝ちゃうやつ……』","ax":["last"],"k":"IH-3-2:IH-3-2-P-1"},
 {"id":"IH-3-2-9","t":"band","x":"吹きだまりの上に、ピースの形のまま突き出た手袋が、片方だけ。ぴくりとも動かない","fx":["fallen"],"body":"issa","noBlood":true,"death":{"w":"issa","p":"雪原の吹きだまり","h":"ピースの形の手袋が、片方だけ雪から突き出ていた"},"k":"IH-3-2:IH-3-2-9"},
 {"id":"IH-3-2-10","t":"line","w":"ichika","x":"……山道が、さっきより、高く塞がりましたね","k":"IH-3-2:IH-3-2-10"},
 {"id":"IH-3-2-11","t":"line","w":"dra","x":"おで、掘ったほうがいいか？ ……ピースしてるから、元気なのか？","e":"troubled","k":"IH-3-2:IH-3-2-11"},
 {"id":"IH-3-2-12","t":"band","x":"誰も、答えられなかった。雪の上で、扇風機の羽が1つだけ、からからと回っていた","k":"IH-3-2:IH-3-2-12"}],"jumpOnly":true},
 {"id":"END-O7","chapter":"END","title":"おまけ「救助隊、一名」","cond":null,"bgm":"kaze_ga_soyogu","bg":"雪原","next":"OUT-O7","rows":[{"id":"O7-1","t":"band","x":"十三番目の鐘 エンディング「救助隊、一名」","k":"END-O7:O7-1"},
+{"id":"O7-10","t":"band","x":"次の朝。吹きだまりの上に突き出ていた手袋は、いつの間にか、ピースから、グーに変わっていた","k":"END-O7:O7-10"},
+{"id":"O7-11","t":"line","w":"dra","x":"……掘ったほうが、いいか？","e":"troubled","k":"END-O7:O7-11"},
+{"id":"O7-12","t":"line","w":"sorashido","x":"……掘ると、山道が、また塞がる気がします","e":"troubled","k":"END-O7:O7-12"},
+{"id":"O7-13","t":"band","x":"山道があいたのは、それから3日後だった。ふもとの人たちは、吹きだまりの中から、扇風機と、そりと、白衣を1着、掘り出した。中身は、無かった","k":"END-O7:O7-13"},
+{"id":"O7-14","t":"band","x":"白衣のポケットには、メモが1枚。『次は、雪を溶かすドライヤー号で来ます』","k":"END-O7:O7-14"},
 {"id":"O7-2","t":"band","x":"——閉ざされた山へ来た救助隊は、一名だった。そして、山は、もっと閉ざされた","k":"END-O7:O7-2"},
 {"id":"O7-3","t":"band","x":"十三番目の鐘 —— おまけ、おしまい","k":"END-O7:O7-3"}],"ending":{"id":"END-O7","kind":"omake","label":"おまけ","name":"救助隊、一名"}},
 {"id":"OUT-O7","chapter":"END","title":"画面の前で(救助隊、一名のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-O7-1","t":"band","x":"画面の前。みんな、しばらく黙っている","k":"OUT-O7:OUT-O7-1"},
 {"id":"OUT-O7-2","t":"line","w":"atsu","x":"……また博士だ。前に倒れてたよね？ なんで元気に来てんの笑","e":"troubled","k":"OUT-O7:OUT-O7-2"},
 {"id":"OUT-O7-3","t":"line","w":"myua","x":"『救助されたーい』って言ってた笑 救助隊ぢゃないぢゃん笑","e":"excited","k":"OUT-O7:OUT-O7-3"},
 {"id":"OUT-O7-4","t":"line","w":"kiki","x":"……博士の出てきた回数、数えておきまつ。……3回目、でつ","e":"normal","k":"OUT-O7:OUT-O7-4"},
-{"id":"OUT-O7-5","t":"line","w":"sorashido","x":"……博士、3回とも倒れていますね。記録すると、成功は0回です","e":"normal","k":"OUT-O7:OUT-O7-5"},
+{"id":"OUT-O7-5","t":"line","w":"sorashido","x":"……博士、出てくるたびに、何かが倒れていますね。記録すると、成功は0回です","e":"normal","k":"OUT-O7:OUT-O7-5"},
 {"id":"OUT-O7-6","t":"band","x":"画面の中で、雪に刺さった扇風機の羽が、もう一度だけ、からんと回った","k":"OUT-O7:OUT-O7-6"}],"outside":true},
 {"id":"GH-0-1","chapter":"END","title":"見送った朝","cond":null,"bgm":"close_to_your_heart_alt","bg":"monhero_town(画面のわくの中)","next":"END-G3","rows":[{"id":"GH-0-1-1","t":"band","x":"雪は、昼すぎには吹雪になった。山へ向かうバスは、ふもとの手前で止まっているらしい","k":"GH-0-1:GH-0-1-1"},
 {"id":"GH-0-1-2","t":"line","w":"sorashido","x":"出発は、雪がやんでからにしましょう。……ワトソンくん、ペンションへ、遅れると連絡を","e":"normal","k":"GH-0-1:GH-0-1-2"},
@@ -73339,14 +74145,19 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-G3","chapter":"END","title":"真相のその先「ひとりで行った子」","cond":null,"bgm":"close_to_your_heart_alt","bg":"monhero_plaza(画面のわくの中)","next":"AN20","rows":[{"id":"G3-1","t":"band","x":"十三番目の鐘 エンディング「ひとりで行った子」","k":"END-G3:G3-1"},
 {"id":"G3-2","t":"band","x":"雪は、何日もやまなかった。助手たちは山へは行かず、町の広場の部屋で、小さなクリスマス会を開くことにした","k":"END-G3:G3-2"},
 {"id":"G3-3","t":"band","x":"12月24日の夜。テーブルに、ケーキと、プレゼントの箱が8つ。椅子も、8つ","k":"END-G3:G3-3"},
-{"id":"G3-4","t":"line","w":"dra","x":"よし、今日こそ振っていいよな！ ……あれ、1つ足りなくないか？","e":"excited","k":"END-G3:G3-4"},
+{"id":"G3-4","t":"line","w":"dra","x":"よし、今日こそ振っていいよな！ ……あれ、椅子、1つ空いてないか？","e":"excited","k":"END-G3:G3-4"},
 {"id":"G3-5","t":"line","w":"myua","x":"きゅきゅ、まだ来ないね。……風邪で寝てるって言ってたけど、まぢで最近、誰も会ってないぢゃん","e":"troubled","k":"END-G3:G3-5"},
-{"id":"G3-6","t":"line","w":"kiki","x":"……ノートを見まちた。きゅうこさんを最後に見たのは、出発を見送った日の夜、でつ","e":"troubled","k":"END-G3:G3-6"},
+{"id":"G3-6","t":"line","w":"kiki","x":"……ノートを見まちた。きゅうこさんを最後に見たのは、招待状が届いた日の夜、でつ","e":"troubled","k":"END-G3:G3-6"},
 {"id":"G3-7","t":"band","x":"座ったのは、7人。ひとつだけ空いた椅子の前に、きゅうこの箱と、たたんだ紙が置いてあった","k":"END-G3:G3-7"},
 {"id":"G3-8","t":"band","x":"きゅうこの字だった。『先に行って、待ってるね。鐘は、ちゃんと鳴らしておくから』","paper":{"k":"memo"},"k":"END-G3:G3-8"},
 {"id":"G3-9","t":"line","w":"momosuke","x":"先に、って……ペンションに？ 1人で？ ……こんな雪なのに？","e":"troubled","k":"END-G3:G3-9"},
 {"id":"G3-10","t":"line","w":"erubin","x":"……ふもとのバス、1台だけ、山へ向かったって聞いた。……あの吹雪の日に","e":"troubled","k":"END-G3:G3-10"},
-{"id":"G3-11","t":"band","x":"出発を見送ったあの日、きゅうこは、ひとりでバスに乗っていた。誰も、箱を振らなかった。窓の外で、雪が、音もなく積もっていく(曲: 切)","k":"END-G3:G3-11"},
+{"id":"G3-11","t":"band","x":"招待状が届いたあの日、きゅうこは、ひとりでバスに乗っていた。誰も、箱を振らなかった。窓の外で、雪が、音もなく積もっていく","k":"END-G3:G3-11"},
+{"id":"G3-15","t":"band","x":"誰かが立ち上がって、窓の外を見た。山へ続く道は、もう白く消えていた。バスも、電話も、雪の向こうへは届かない","k":"END-G3:G3-15"},
+{"id":"G3-16","t":"band","x":"7人は、空いた椅子を囲んだまま、朝まで起きていた。誰も、ケーキに手をつけなかった。きゅうこの箱だけが、テーブルの真ん中で、リボンを結ばれたまま待っていた","k":"END-G3:G3-16"},
+{"id":"G3-17","t":"band","x":"たたんだ紙の裏には、小さな字で、もう1行あった。『今度は、ちゃんと、扉、開けとくからね』","k":"END-G3:G3-17"},
+{"id":"G3-18","t":"band","x":"夜明け前、テーブルの上のスマホが、1度だけ鳴った。知らない番号。出ると、遠くで、鐘の音がしていた。……数えた者は、いなかった","k":"END-G3:G3-18"},
+{"id":"G3-19","t":"band","x":"朝になっても、雪はやまなかった。7人は、きゅうこの箱を、誰も開けなかった。開けてしまったら、もう待てなくなる気がした","k":"END-G3:G3-19"},
 {"id":"G3-12","t":"band","x":"——遠い雪山の上。誰もいないホールで、古い柱時計が、13分早く鳴った","se":"tick","seN":3,"k":"END-G3:G3-12"},
 {"id":"G3-13","t":"band","x":"——宛名は『モンヒロの助手のみなさまへ』。行ったのは、1人だけだった","k":"END-G3:G3-13"},
 {"id":"G3-14","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-G3:G3-14"}],"ending":{"id":"END-G3","kind":"truebad","label":"真相のその先","name":"ひとりで行った子"}},
@@ -73374,7 +74185,23 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"KB-8-2-9","t":"line","w":"kyuko","x":"……俺、の……","e":"crying","k":"KB-8-2:KB-8-2-9"},
 {"id":"KB-8-2-10","t":"band","x":"その先は、最後まで、言葉にならなかった。柱時計が、正しい時刻で、5時を打った","k":"KB-8-2:KB-8-2-10"}],"jumpOnly":true},
 {"id":"END-B2","chapter":"END","title":"バッドエンド「ふたり目のかばう人」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"AN110","rows":[{"id":"B2-1","t":"band","x":"十三番目の鐘 エンディング「ふたり目のかばう人」","k":"END-B2:B2-1"},
-{"id":"B2-2","t":"band","x":"——名探偵は、ふたり目のかばう人になった。だから、ひとり目のかばう人が、人の罪を背負って山を下りた","k":"END-B2:B2-2"},
+{"id":"B2-10","t":"band","x":"ドラが山道を下りていったあと、宿には、静かな夕方だけが残った。誰も、口をきかなかった","k":"END-B2:B2-10"},
+{"id":"B2-11","t":"band","x":"ふもとの大人に聞かれても、名探偵は黙っていた。服をかばんに入れたのが誰か。ドラがなぜ「おでのだ」と言ったのか。全部知っていて、言わなかった","k":"END-B2:B2-11"},
+{"id":"B2-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……俺、何も言えなかった。……言ったら、ドラちゃんが守ってきたものまで、壊れる気がして","e":"crying","k":"END-B2:B2-12a"},
+{"id":"B2-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……自分は、何も言えませんでした。言えば、ドラさんが守ってきた物まで、壊してしまう気がして","e":"crying","k":"END-B2:B2-12s"},
+{"id":"B2-13","t":"band","x":"かばう人が2人になると、本当のことは、誰の口からも出てこなくなる。破られた頁も、消された写真も、もう戻らない","k":"END-B2:B2-13"},
+{"id":"B2-14","t":"band","x":"春。ふもとから、ドラの手紙が届いた。『おでは、だいじょうぶ。クッキー、ちゃんと食べてるか』。それだけだった","k":"END-B2:B2-14"},
+{"id":"B2-15","t":"band","x":"返事を書こうとして、名探偵は、何度も筆を止めた。本当のことを書けば、ドラの嘘が無駄になる。書かなければ、ドラは、ずっと山の下のままだ","k":"END-B2:B2-15"},
+{"id":"B2-16","t":"band","x":"手紙の返事は、とうとう出せなかった。机の引き出しの奥で、探偵の帽子の下に、書きかけの便せんが重なっていった","k":"END-B2:B2-16"},
+{"id":"B2-17","t":"line","w":"myua","x":"……ドラケンの分のマフラー、まだ渡せてないの。……いつ、渡しに行けばいいの","e":"crying","k":"END-B2:B2-17"},
+{"id":"B2-18","t":"band","x":"その年の聖夜、ペンション・シュプールの柱時計は、正しい時刻に鳴った。誰も、その音を聞きには行かなかった","k":"END-B2:B2-18"},
+{"id":"B2-19","t":"band","x":"ドラの部屋は、宿を出る日まで、そのままにされた。枕もとのクッキーの缶のふたに、誰かが小さく『おかえり』と書いた紙を貼っていた","k":"END-B2:B2-19"},
+{"id":"B2-20","t":"band","x":"その紙を貼ったのが誰なのか、名探偵は聞かなかった。かばう人が、もう1人増えるのが、怖かった","k":"END-B2:B2-20"},
+{"id":"B2-21a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……ドラちゃん。俺、いつか、ちゃんと言うから。……その時は、怒っていいから","e":"troubled","k":"END-B2:B2-21a"},
+{"id":"B2-21s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……ドラさん。いつか、必ず、本当のことを話します。……その時は、怒ってください","e":"troubled","k":"END-B2:B2-21s"},
+{"id":"B2-22","t":"band","x":"けれど、その「いつか」が来る前に、雪は、何度も降り、何度もとけた。かばう人が2人いる冬は、長かった","k":"END-B2:B2-22"},
+{"id":"B2-23","t":"band","x":"ドラの手紙は、季節ごとに届いた。どの手紙にも、事件のことは1行も書いていなかった。書いていないことが、いちばん重たかった","k":"END-B2:B2-23"},
+{"id":"B2-2","t":"band","x":"——名探偵は、ふたり目のかばう人になった。そのぶん、ひとり目のかばう人が、人の罪を背負って山を下りた","k":"END-B2:B2-2"},
 {"id":"B2-3","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-B2:B2-3"}],"ending":{"id":"END-B2","kind":"bad","label":"バッドエンド","name":"ふたり目のかばう人"}},
 {"id":"PD-1","chapter":"END","title":"食料庫の暗闇","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(雪明かり)","next":"PD-2","rows":[{"id":"PD-1-1","t":"band","x":"——これは、同じ夜を、ドラの目で見た話","k":"PD-1:PD-1-1"},
 {"id":"PD-1-2","t":"band","x":"柱時計が0時を打つ少し前。みゅあが台所を出ていったあと、ドラは1人、台所の奥の食料庫で、クッキーの缶を探していた","k":"PD-1:PD-1-2"},
@@ -73386,7 +74213,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PD-1-8","t":"band","x":"冷たい風。雪のにおい。それから、扉の閉まる音と——","se":"F.door-slam-far","k":"PD-1:PD-1-8"},
 {"id":"PD-1-9","t":"band","x":"……ガタン(重い木の落ちる音。かんぬきの音だ)","fx":["se"],"se":"F.fall-heavy","k":"PD-1:PD-1-9"},
 {"id":"PD-1-10","t":"band","x":"ドラは、手さぐりで食料庫の戸を開けた。窓から入る雪明かりの中を、黒い服の人が、こちらへ歩いてくる","k":"PD-1:PD-1-10"},
-{"id":"PD-1-11","t":"band","x":"すれ違う一瞬、雪明かりが横顔を照らした。フードの端からこぼれた、ローズ色の髪。……きゅうこちゃん、だった。頬が、濡れて光っていた","k":"PD-1:PD-1-11"},
+{"id":"PD-1-11","t":"band","x":"すれ違う一瞬、雪明かりが横顔を照らした。肩へずり落ちたフードの上の、ローズ色の髪。……きゅうこちゃん、だった。頬が、濡れて光っていた","k":"PD-1:PD-1-11"},
 {"id":"PD-1-12","t":"line","w":"dra","x":"(声にならない)……っ","f":"close","e":"surprise","k":"PD-1:PD-1-12"},
 {"id":"PD-1-13","t":"band","x":"黒い服の人は、ドラに気づかないまま、台所の暗がりへ消えた。かすかに、しゃくりあげる息の音だけが残った","k":"PD-1:PD-1-13"},{"t":"q","id":"APD1","kind":"action","x":"0時の鐘のすぐあと。雪明かりの台所。今なら、まだ、呼び止められる——","replies":{},"label":"行動の選択","options":[{"to":"PD-2","x":"黙って、見送る"},{"to":"PD-Y","x":"名前を、呼ぶ"}],"k":"PD-1:APD1"}],"jumpOnly":true},
 {"id":"PD-2","chapter":"END","title":"毛くずの朝","cond":null,"bgm":"melo_sad_song_short","bg":"裏口","next":"PD-2b","rows":[{"id":"PD-2-1","t":"band","x":"次の朝。雪原で、黒羽が見つかった。裏口の下の雪から、止まった懐中時計が出てきた。ドラの耳の奥で、あの夜の鐘が、まだ鳴っていた","k":"PD-2:PD-2-1"},
@@ -73396,7 +74223,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PD-2-5","t":"line","w":"dra","x":"(心の中で)言えば、おでは疑われない。……でも、言ったら、あの子が","e":"troubled","k":"PD-2:PD-2-5"},
 {"id":"PD-2-6","t":"line","w":"dra","x":"……おで、何も見てない。……何も","f":"close","e":"troubled","k":"PD-2:PD-2-6"},
 {"id":"PD-2-7","t":"band","x":"口にした瞬間、それは、もう取り消せない言葉になった","k":"PD-2:PD-2-7"}],"jumpOnly":true},
-{"id":"PD-2b","chapter":"END","title":"かばんの中","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ドラの部屋","next":"PD-3","rows":[{"id":"PD-2b-1","t":"band","x":"壁の中の通り道が見つかった日。部屋に戻ると、かばんの口から、黒い布がのぞいていた","k":"PD-2b:PD-2b-1"},
+{"id":"PD-2b","chapter":"END","title":"かばんの中","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ドラの部屋","next":"PD-3","rows":[{"id":"PD-2b-1","t":"band","x":"壁の中の通り道が見つかった日。みんなで部屋を調べて回った時、ドラのかばんの口から、黒い布がのぞいていた","k":"PD-2b:PD-2b-1"},
 {"id":"PD-2b-2","t":"band","x":"引き出すと、黒いサンタの服だった。ドラの手が、止まった","k":"PD-2b:PD-2b-2"},
 {"id":"PD-2b-3","t":"line","w":"dra","x":"し、知らない！ おで、こんなの知らないぞ！","f":"close","e":"surprise","k":"PD-2b:PD-2b-3"},
 {"id":"PD-2b-4","t":"line","w":"dra","x":"(心の中で)……本当に、知らない。おでのかばんに、誰が。……考えちゃ、だめだ","e":"troubled","k":"PD-2b:PD-2b-4"},
@@ -73405,26 +74232,47 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PD-3-2","t":"line","w":"momosuke","x":"きゅうちゃん……！ きゅうちゃん！！","f":"close","e":"crying","k":"PD-3:PD-3-2"},
 {"id":"PD-3-3","t":"band","x":"ドラはリボンを拾い、両手で握りしめた。まだ、少しだけ、あたたかい気がした","k":"PD-3:PD-3-3"},
 {"id":"PD-3-4","t":"line","w":"dra","x":"(心の中で)……あの夜、泣いてたのに。おで、何もしてやれなかった","e":"crying","k":"PD-3:PD-3-4"},
-{"id":"PD-3-5","t":"line","w":"dra","x":"(心の中で)……この下に、いるのか。……さむかっただろうな","e":"crying","k":"PD-3:PD-3-5"},
-{"id":"PD-3-6","t":"band","x":"ドラは、首を横に振った。考えたら、誰かに言いたくなってしまうから","k":"PD-3:PD-3-6"}]},
+{"id":"PD-3-5","t":"line","w":"dra","x":"(心の中で)……ちがう。きゅうこちゃんは、こんな所で、いなくなったりしない。……おでは、信じてる","e":"crying","k":"PD-3:PD-3-5"},
+{"id":"PD-3-6","t":"band","x":"ドラは、リボンを上着の内ポケットへしまった。誰にも見られないように","k":"PD-3:PD-3-6"}]},
 {"id":"PD-4","chapter":"END","title":"名指しの前","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"END-PD1","rows":[{"id":"PD-4-1","t":"band","x":"ホールに、残った人がみんな集まる。誰も口をきかない。柱時計の音だけが響く。……やがて、みんなの目が、ドラへ集まった","k":"PD-4:PD-4-1"},
 {"id":"PD-4-2","t":"line","w":"dra","x":"(心の中で)毛くずも、かばんの黒い服も、台所に1人だったのも、ぜんぶ、おでのほうを向いてる","e":"troubled","k":"PD-4:PD-4-2"},
 {"id":"PD-4-3","t":"line","w":"dra","x":"(心の中で)……それで、いい。誰かが犯人にされるなら、おででいい","e":"troubled","k":"PD-4:PD-4-3"},
 {"id":"PD-4-4","t":"band","x":"握ったリボンの端が、手のひらに食いこんだ","k":"PD-4:PD-4-4"},
 {"id":"PD-4-5","t":"line","w":"dra","x":"……おで、は……","f":"close","e":"troubled","k":"PD-4:PD-4-5"}]},
 {"id":"END-PD1","chapter":"END","title":"視点の編「何も見てない」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"OUT-PD","rows":[{"id":"PD1-1","t":"band","x":"十三番目の鐘 エンディング「何も見てない」","k":"END-PD1:PD1-1"},
-{"id":"PD1-2","t":"band","x":"ドラは、ずっと「何も見てない」と言い続けた。本当のことを話せる、その夜が来るまで","k":"END-PD1:PD1-2"},
+{"id":"PD1-2","t":"band","x":"ドラは、ずっと「何も見てない」と言い続けた","k":"END-PD1:PD1-2"},
 {"id":"PD1-3","t":"band","x":"ただ、あの夜の台所の雪明かりと、濡れた頬の光を、ドラは一度も忘れなかった","k":"END-PD1:PD1-3"},
+{"id":"PD1-10","t":"band","x":"黒いサンタの服が、自分のかばんから出てきた日も、ドラは「知らない」としか言わなかった。疑われるほうが、まだましだった。疑われているあいだは、誰も、あの子の顔を探さないから","k":"END-PD1:PD1-10"},
+{"id":"PD1-11","t":"line","w":"dra","x":"(心の中で)……おでが黙ってれば、あの子は、まだ、ふつうの子でいられる","e":"troubled","k":"END-PD1:PD1-11"},
+{"id":"PD1-12","t":"band","x":"夜ごとに、ドラは、きゅうこの部屋の扉の前を通った。オルゴールの音が聞こえると、少しだけ足を止めて、また歩き出した","k":"END-PD1:PD1-12"},
+{"id":"PD1-13","t":"band","x":"崖の上で、ローズ色のリボンを握った朝も、ドラはそれを誰にも渡さなかった。あの子は、まだどこかで生きている。そう信じていたから","k":"END-PD1:PD1-13"},
+{"id":"PD1-14","t":"line","w":"dra","x":"(心の中で)……おで、何も見てない。……見てないから、あの子は、帰ってこられる","e":"crying","k":"END-PD1:PD1-14"},
+{"id":"PD1-15","t":"band","x":"見張りの夜、ドラは、いつもホールの隅に座った。誰かが疑いの目でこちらを見ると、少しだけ、ほっとした。その目が、あの子の部屋のほうへ向かずにすむから","k":"END-PD1:PD1-15"},
+{"id":"PD1-16","t":"band","x":"クッキーの缶は、その冬、一度も空にならなかった。ドラは、1枚も食べなかった。台所で泣いていた子に、いつか渡せる日のために","k":"END-PD1:PD1-16"},
+{"id":"PD1-17","t":"line","w":"dra","x":"(心の中で)……本当のことを言う夜が来たら。……そのときは、おでが、いちばん先に、あの子の隣に立つ","e":"troubled","k":"END-PD1:PD1-17"},
+{"id":"PD1-18","t":"band","x":"その夜が来るまで、ドラは、何も見ていない大きな背中のまま、宿の灯りの外側に立ち続けた","k":"END-PD1:PD1-18"},
 {"id":"PD1-4","t":"band","x":"十三番目の鐘 —— 視点の編、おしまい","k":"END-PD1:PD1-4"}],"ending":{"id":"END-PD1","kind":"pov","label":"視点の編","name":"何も見てない"}},
 {"id":"PD-Y","chapter":"END","title":"呼び止めた夜","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の台所(雪明かり)","next":"END-PD2","rows":[{"id":"PD-Y-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"PD-Y:PD-Y-1"},
 {"id":"PD-Y-2","t":"line","w":"dra","x":"……きゅうこちゃん？","e":"surprise","k":"PD-Y:PD-Y-2"},
 {"id":"PD-Y-3","t":"band","x":"黒い服の背中が、びくりと止まった。振り向いた顔は、フードの影で見えない","k":"PD-Y:PD-Y-3"},
 {"id":"PD-Y-4","t":"line","w":"kyuko","x":"……っ","e":"crying","note":"息をのんで、暗がりへ走り去る","k":"PD-Y:PD-Y-4"},
-{"id":"PD-Y-5","t":"band","x":"黒い服は、暗がりに溶けた。ドラは、追いかけなかった。(心の中で)泣いてた。……おで、言わない","k":"PD-Y:PD-Y-5"},
+{"id":"PD-Y-5","t":"band","x":"黒い服は、暗がりに溶けた。ドラは、追いかけなかった","k":"PD-Y:PD-Y-5"},
+{"id":"PD-Y-5b","t":"line","w":"dra","x":"(心の中で)……泣いてた。……おで、言わない","e":"troubled","k":"PD-Y:PD-Y-5b"},
 {"id":"PD-Y-6","t":"band","x":"次の朝から、きゅうこは、ドラと目を合わせなくなった。柱時計のねじを巻く夜も、ホールで隣になっても","k":"PD-Y:PD-Y-6"},
 {"id":"PD-Y-7","t":"line","w":"dra","x":"(心の中で)……呼ばなきゃ、よかったのかな。……呼んだのに、止められなかった","e":"crying","k":"PD-Y:PD-Y-7"}],"jumpOnly":true},
 {"id":"END-PD2","chapter":"END","title":"もしも「呼び止めた夜」","cond":null,"bgm":"melo_sad_song_short","bg":"夜の台所(雪明かり)","next":"OUT-PD","rows":[{"id":"PD2-1","t":"band","x":"十三番目の鐘 エンディング「呼び止めた夜」","k":"END-PD2:PD2-1"},
 {"id":"PD2-2","t":"band","x":"名前を呼んでも、届かない夜がある。呼んだことで、遠くなってしまう背中もある","k":"END-PD2:PD2-2"},
+{"id":"PD2-10","t":"band","x":"呼び止めた名前は、2人のあいだに、見えない扉を1枚作った。その扉は、どちらの側からも開けられなかった","k":"END-PD2:PD2-10"},
+{"id":"PD2-11","t":"band","x":"ドラは、クッキーの缶を、きゅうこの部屋の扉の前に置いた。次の朝、缶は、ふたを開けないまま、ドラの部屋の前に戻されていた","k":"END-PD2:PD2-11"},
+{"id":"PD2-12","t":"line","w":"dra","x":"(心の中で)……呼ばなきゃ、知らないふりができた。呼んだから、あの子は、おでからも隠れなきゃいけなくなった","e":"crying","k":"END-PD2:PD2-12"},
+{"id":"PD2-13","t":"band","x":"それでも、ドラは、誰にも言わなかった。言わなかったことだけが、あの子とのあいだに残った、ただ1本の糸だった","k":"END-PD2:PD2-13"},
+{"id":"PD2-14","t":"band","x":"柱時計の鐘が鳴るたび、ドラは、台所の暗がりを振り返った。あの夜の背中は、二度と、そこには立たなかった","k":"END-PD2:PD2-14"},
+{"id":"PD2-15","t":"band","x":"見張りの夜、ホールで隣に座っても、きゅうこは、ドラのほうを見なかった。ドラも、見なかった。2人とも、同じ柱時計だけを見ていた","k":"END-PD2:PD2-15"},
+{"id":"PD2-16","t":"line","w":"dra","x":"(心の中で)……あの子の目、見たら、おで、きっと泣く。……泣いたら、みんなに、ばれる","e":"troubled","k":"END-PD2:PD2-16"},
+{"id":"PD2-17","t":"band","x":"呼んだ名前は、返事をもらえないまま、ドラの胸の中で、冬じゅう鳴り続けた","k":"END-PD2:PD2-17"},
+{"id":"PD2-18","t":"band","x":"台所の食料庫の戸は、それからずっと、少しだけ開けたままにしてあった。あの夜みたいに、誰かが泣きながら通っても、すぐに声をかけられるように","k":"END-PD2:PD2-18"},
+{"id":"PD2-19","t":"band","x":"その戸の前を通る時、きゅうこの足音だけが、ほんの少し、早くなった","k":"END-PD2:PD2-19"},
+{"id":"PD2-20","t":"band","x":"早くなった足音を、ドラは、数えなかった。数えたら、呼びたくなってしまうから","k":"END-PD2:PD2-20"},
 {"id":"PD2-3","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-PD2:PD2-3"}],"ending":{"id":"END-PD2","kind":"pov","label":"もしも","name":"呼び止めた夜"}},
 {"id":"OUT-PD","chapter":"END","title":"画面の前で(ドラの編のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-PD-0","t":"band","x":"画面の前。ドラが、コントローラーを握ったまま、黙っている","k":"OUT-PD:OUT-PD-0"},
 {"id":"OUT-PD-1","t":"line","w":"dra","x":"……ゲームの中のおで、呼んでも、呼ばなくても、つらかったんだな","e":"troubled","k":"OUT-PD:OUT-PD-1"},
@@ -73460,11 +74308,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PE-4-3","t":"band","x":"ミシ……(足もとの板が鳴る)","fx":["se"],"se":"L.doorCreak","k":"PE-4:PE-4-3"},
 {"id":"PE-4-4","t":"band","x":"……自分の足の音だった","k":"PE-4:PE-4-4"},
 {"id":"PE-4-5","t":"band","x":"鏡の廊下の裏まで来ると、壁の1か所だけが、うっすら明るかった。もちまるが言っていた、ふちだけきれいな奥の1枚。その裏側だった。今朝、白瀬さんが座りこんでいた場所。板には、まだ、赤い筋が残っていた","k":"PE-4:PE-4-5"},
-{"id":"PE-4-5b","t":"line","w":"erubin","x":"(心の中で)……隙間から、廊下が見える。あの影は、ここに立ってたんだ","e":"normal","k":"PE-4:PE-4-5b"},
+{"id":"PE-4-5b","t":"line","w":"erubin","x":"(心の中で)……鏡の裏から、廊下がうっすら透けて見える。こっちからは見えて、向こうからは、ただの鏡なんだ。あの影は、ここに立ってたんだ","e":"normal","k":"PE-4:PE-4-5b"},
 {"id":"PE-4-6","t":"band","x":"通り道の奥に、上へ伸びるはしご。その上は、屋根裏の手前の板で、行き止まりのはずだった","k":"PE-4:PE-4-6"},
 {"id":"PE-4-7","t":"band","x":"はしごの上の板の隙間から、細い風が吹き下りてくる。……行き止まりなら、風は来ない","se":"L.wind","k":"PE-4:PE-4-7"},
 {"id":"PE-4-8","t":"band","x":"カメラを首に掛け、はしごに手を掛ける。1段、2段。木が、指に冷たい","k":"PE-4:PE-4-8"},
-{"id":"PE-4-9","t":"band","x":"時計の音も、人の声も、ここまでは届かない。聞こえるのは、自分の息の音だけ","k":"PE-4:PE-4-9"},
+{"id":"PE-4-9","t":"band","x":"下のホールの話し声が、壁の中で、ぼんやり遠くなった","k":"PE-4:PE-4-9"},
 {"id":"PE-4-10","t":"band","x":"てっぺんの板に手を伸ばした時。板が、上から、ことりと動いた","k":"PE-4:PE-4-10"},
 {"id":"PE-4-11","t":"band","x":"板の隙間の暗がりに、黒いフード。顔は、影になって見えない。黒い手袋が、まっすぐ、カメラへ伸びてきた","k":"PE-4:PE-4-11"},{"t":"q","id":"APE1","kind":"action","x":"はしごの上。黒い手が、カメラの紐を掴む——","replies":{},"label":"行動の選択","options":[{"to":"PE-5","x":"カメラを胸に抱えて、離さない"},{"to":"PE-Y","x":"カメラを、自分から差し出す"}],"k":"PE-4:APE1"}]},
 {"id":"PE-5","chapter":"END","title":"はしごの下","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"壁の中の通り道","next":"PE-6","rows":[{"id":"PE-5-1","t":"line","w":"erubin","x":"……これは、渡せない。……白瀬さんが、手紙に書ききれなかったことに、繋がってるかもしれないから","e":"troubled","k":"PE-5:PE-5-1"},
@@ -73483,11 +74331,20 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PE-6-4","t":"line","w":"erubin","x":"……今の、誰の声……？","e":"surprise","k":"PE-6:PE-6-4"},
 {"id":"PE-6-5","t":"band","x":"立ち上がろうとして、足首の痛みで、床に膝をついた","k":"PE-6:PE-6-5"},
 {"id":"PE-6-6","t":"line","w":"erubin","x":"(心の中で)……また、だ。俺は、また一番後ろで、何もできない","f":"close","e":"crying","k":"PE-6:PE-6-6"},
-{"id":"PE-6-6b","t":"band","x":"きゅうこが吹雪の中へ飛び出していったと聞いたのは、朝になってからだった","k":"PE-6:PE-6-6b"},
+{"id":"PE-6-6b","t":"band","x":"しばらくして、ろうそくを持ったみゅあが、真っ青な顔で戸口に立った。「きゅきゅが……外に……」。それ以上、言葉は続かなかった","k":"PE-6:PE-6-6b"},
 {"id":"PE-6-7","t":"band","x":"吹雪は、朝までやまなかった","k":"PE-6:PE-6-7"}]},
 {"id":"END-PE1","chapter":"END","title":"視点の編「写真の影」","cond":null,"bgm":"melo_sad_song_short","bg":"えるびんの部屋(夜)","next":"OUT-PE","rows":[{"id":"PE1-1","t":"band","x":"十三番目の鐘 エンディング「写真の影」","k":"END-PE1:PE1-1"},
 {"id":"PE1-2","t":"band","x":"写真の奥の影が誰だったのか、あの夜のえるびんには、まだ分からなかった","k":"END-PE1:PE1-2"},
 {"id":"PE1-3","t":"band","x":"ただ、後ろに立つ人の気持ちなら、少しだけ分かる気がした。前に出られないまま、誰かを見ている人の気持ちなら","k":"END-PE1:PE1-3"},
+{"id":"PE1-10","t":"band","x":"吹雪がやんだ朝、えるびんは、包帯の足を引きずって窓辺に立った。雪原には、崖のほうへ向かう足跡と、それを追った大人たちの足跡が、入り混じっていた","k":"END-PE1:PE1-10"},
+{"id":"PE1-11","t":"line","w":"erubin","x":"(心の中で)……ワトソンくんに送った、鏡の奥の影の写真。……あれを、もっとちゃんと見ていれば","e":"troubled","k":"END-PE1:PE1-11"},
+{"id":"PE1-12","t":"band","x":"ソラシドのパソコンを借りて、ワトソンくんに、あの写真を出してもらう。何度拡大しても、影の顔は、粒の中に溶けていた。ただ、小さな背中と、震えている肩だけは、撮った自分には見える気がした","k":"END-PE1:PE1-12"},
+{"id":"PE1-13","t":"line","w":"erubin","x":"(心の中で)……一番後ろからじゃないと、撮れない写真もある。……でも、一番後ろにいるだけじゃ、届かない","e":"normal","k":"END-PE1:PE1-13"},
+{"id":"PE1-14","t":"band","x":"カメラが戻ってきたら、写真を撮るたびに、1歩だけ前へ出よう。えるびんは、そう決めた","k":"END-PE1:PE1-14"},
+{"id":"PE1-15","t":"band","x":"前へ出た分だけ、写真の中に、自分の影が少しずつ写りこむようになった。えるびんは、それを消さなかった","k":"END-PE1:PE1-15"},
+{"id":"PE1-16","t":"line","w":"erubin","x":"(心の中で)……見てるだけの人も、ちゃんと、そこにいる。……写真の影の人も、きっと、そうだった","e":"normal","k":"END-PE1:PE1-16"},
+{"id":"PE1-17","t":"band","x":"吹雪の夜に飛び出していった子が、何を見ていたのか。えるびんが、それを知るのは、もう少しあとのことだった","k":"END-PE1:PE1-17"},
+{"id":"PE1-18","t":"band","x":"写真の奥の影は、カメラの中で、いつまでも小さく、後ろを向いたままだった。えるびんは、その写真だけは、消さずに残した","k":"END-PE1:PE1-18"},
 {"id":"PE1-4","t":"band","x":"十三番目の鐘 —— 視点の編、おしまい","k":"END-PE1:PE1-4"}],"ending":{"id":"END-PE1","kind":"pov","label":"視点の編","name":"写真の影"}},
 {"id":"PE-Y","chapter":"END","title":"差し出したカメラ","cond":null,"bgm":"melo_dullahan_clockwork","bg":"壁の中の通り道","next":"END-PE2","rows":[{"id":"PE-Y-1","t":"band","x":"——ここから先は、起きなかった昼の話","k":"PE-Y:PE-Y-1"},
 {"id":"PE-Y-2","t":"line","w":"erubin","x":"……いいよ。これが、欲しいんだよね","e":"normal","k":"PE-Y:PE-Y-2"},
@@ -73500,6 +74357,17 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PE-Y-9","t":"line","w":"erubin","x":"(心の中で)……優しくすれば、届くと思ったんだ。……あの手、あんなに震えてたから","e":"troubled","k":"PE-Y:PE-Y-9"}],"jumpOnly":true},
 {"id":"END-PE2","chapter":"END","title":"もしも「差し出したカメラ」","cond":null,"bgm":"melo_sad_song_short","bg":"壁の中の通り道","next":"OUT-PE","rows":[{"id":"PE2-1","t":"band","x":"十三番目の鐘 エンディング「差し出したカメラ」","k":"END-PE2:PE2-1"},
 {"id":"PE2-2","t":"band","x":"けがはしなかった。写真も、ワトソンくんの中に残っていた。それでも、あの震える手を、えるびんは、掴み返せなかった","k":"END-PE2:PE2-2"},
+{"id":"PE2-10","t":"band","x":"次の朝、えるびんの部屋の扉の前に、カメラが置かれていた。紐はきちんと巻かれ、中の写真は、1枚も消されていなかった","k":"END-PE2:PE2-10"},
+{"id":"PE2-11","t":"line","w":"erubin","x":"(心の中で)……返してくれたんだ。……受け取ってくれたわけじゃ、なかったんだ","e":"troubled","k":"END-PE2:PE2-11"},
+{"id":"PE2-12","t":"band","x":"画面の最後に、知らない1枚が増えていた。暗い通り道の板の隙間から、ホールの灯りを写した写真。ピントは、少しだけずれていた","k":"END-PE2:PE2-12"},
+{"id":"PE2-13","t":"band","x":"誰が撮ったのか、えるびんには分かった。分かったから、誰にも見せなかった","k":"END-PE2:PE2-13"},
+{"id":"PE2-14","t":"line","w":"erubin","x":"(心の中で)……こんな写真、撮れるのに。……どうして、あんな所に、1人で","e":"crying","k":"END-PE2:PE2-14"},
+{"id":"PE2-15","t":"band","x":"けがをしなかった足で、えるびんは、毎日、通り道の板の前まで行った。板を叩くことはしなかった。ただ、少しのあいだ、そこに立っていた","k":"END-PE2:PE2-15"},
+{"id":"PE2-16","t":"line","w":"erubin","x":"(心の中で)……俺、何を待ってるんだろう。……あの手が、もう一度、出てくるのを？","e":"troubled","k":"END-PE2:PE2-16"},
+{"id":"PE2-17","t":"band","x":"板の向こうから、返事は無かった。それでも、えるびんの足もとには、毎朝、小さな雪の粒が落ちていた。誰かが、板のすぐ向こうに立っていたように","k":"END-PE2:PE2-17"},
+{"id":"PE2-18","t":"band","x":"優しさは、届かなかったわけじゃない。ただ、間に合わなかった。……えるびんは、そう思うことにした","k":"END-PE2:PE2-18"},
+{"id":"PE2-19","t":"band","x":"カメラの紐は、その冬、少しだけ短く結び直された。誰かに差し出す時、すぐに外せるように","k":"END-PE2:PE2-19"},
+{"id":"PE2-20","t":"band","x":"差し出したカメラは、戻ってきた。差し出した気持ちのほうは、まだ、板の向こうにある","k":"END-PE2:PE2-20"},
 {"id":"PE2-3","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-PE2:PE2-3"}],"ending":{"id":"END-PE2","kind":"pov","label":"もしも","name":"差し出したカメラ"}},
 {"id":"OUT-PE","chapter":"END","title":"画面の前で(えるびんの編のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-PE-0","t":"band","x":"画面の前。えるびんが、コントローラーを膝に置いて、少し笑っている","k":"OUT-PE:OUT-PE-0"},
 {"id":"OUT-PE-1","t":"line","w":"erubin","x":"……ゲームの中の俺、ずいぶん後ろにいたがるね。……まあ、本物の俺もかな","e":"normal","k":"OUT-PE:OUT-PE-1"},
@@ -73509,7 +74377,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-PE-5","t":"line","w":"kyuko","x":"ほい！ じゃあ、えるニキが真ん中ね！","e":"happy","k":"OUT-PE:OUT-PE-5"},
 {"id":"OUT-PE-6","t":"line","w":"sorashido","x":"自分、本編の写真の影を、もう1度拡大してみたくなりました。……次は、えるさんが前の列で","e":"normal","k":"OUT-PE:OUT-PE-6"},
 {"id":"OUT-PE-7","t":"band","x":"画面の中の鏡の廊下に、雪の光が、静かに映っていた","k":"OUT-PE:OUT-PE-7"}],"outside":true},
-{"id":"PK-1","chapter":"END","title":"停電の玄関","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ペンションのホール","next":"PK-2","rows":[{"id":"PK-1-1","t":"band","x":"——これは、同じ夜を、ききの目で見た話。見張りのノートの、停電の夜の頁から","k":"PK-1:PK-1-1"},
+{"id":"PK-1","chapter":"END","title":"停電の玄関","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"PK-2","rows":[{"id":"PK-1-1","t":"band","x":"——これは、同じ夜を、ききの目で見た話。見張りのノートの、停電の夜の頁から","k":"PK-1:PK-1-1"},
 {"id":"PK-1-2","t":"band","x":"12月19日、夜。予告の手紙が読まれてから、ききは玄関の扉の前の椅子に座り、ノートを膝に置いていた","k":"PK-1:PK-1-2"},
 {"id":"PK-1-3","t":"line","w":"kiki","x":"(柱時計を見て、小声で)……23時30分。玄関、誰も通らないでつ。……と","e":"normal","k":"PK-1:PK-1-3"},
 {"id":"PK-1-4","t":"band","x":"暖炉の薪が、ぱちりとはぜる。柱時計の振り子の音が、いつもより大きく聞こえる","k":"PK-1:PK-1-4"},
@@ -73563,7 +74431,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PK-4-4","t":"line","w":"kiki","x":"(……17時41分。あの音。……あの時、上がっていたら)","e":"troubled","k":"PK-4:PK-4-4"},
 {"id":"PK-4-5","t":"line","w":"kiki","x":"(私、書いただけでつ。……音がしたって、書いただけで)","f":"close","e":"crying","k":"PK-4:PK-4-5"},{"t":"q","id":"APK1","kind":"action","x":"21時すぎ。みんなが、冷たい空気の流れをたどりはじめる。ききの手の中で、ノートが重い——","replies":{},"label":"行動の選択","options":[{"to":"PK-5","x":"みんなと一緒に、冷たい空気をたどる"},{"to":"PK-Y","x":"ノートを持って、1人で、あの音のした2階へ上がる"}],"k":"PK-4:APK1"}]},
 {"id":"PK-5","chapter":"END","title":"夜通しの頁","cond":null,"bgm":"melo_dullahan_clockwork","bg":"鏡の廊下(ろうそく)","next":"PK-6","rows":[{"id":"PK-5-1","t":"band","x":"鏡の廊下の、奥の1枚。押しても、叩いても、びくともしない。みんなで、夜通し、鏡の前を調べ続けた","k":"PK-5:PK-5-1"},
-{"id":"PK-5-2","t":"band","x":"ききは、少し離れた所に座って、1時間ごとに、手もとの時計をろうそくに近づけては、ノートに書いた","k":"PK-5:PK-5-2"},
+{"id":"PK-5-2","t":"band","x":"ききは、少し離れた所に座って、ときどき、手もとの時計をろうそくに近づけては、ノートに書いた","k":"PK-5:PK-5-2"},
 {"id":"PK-5-3","t":"line","w":"kiki","x":"……0時。鏡、開かない","e":"troubled","k":"PK-5:PK-5-3"},
 {"id":"PK-5-4","t":"line","w":"kiki","x":"……2時。鏡、開かない。……何も、聞こえない","e":"troubled","k":"PK-5:PK-5-4"},
 {"id":"PK-5-5","t":"band","x":"ろうそくの火が、鏡の中で、何十にも分かれて揺れている。鏡の中のききも、同じように、ノートを書いている","k":"PK-5:PK-5-5"},
@@ -73587,13 +74455,24 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-PK1","chapter":"END","title":"視点の編「見張りのノート」","cond":null,"bgm":"melo_sad_song_short","bg":"朝の鏡の廊下","next":"OUT-PK","rows":[{"id":"PK1-1","t":"band","x":"十三番目の鐘 エンディング「見張りのノート」","k":"END-PK1:PK1-1"},
 {"id":"PK1-2","t":"band","x":"そのあとも、ききは書き続けた。誰が、いつ、どこにいたか。鐘が、何時に鳴ったか","k":"END-PK1:PK1-2"},
 {"id":"PK1-3","t":"band","x":"次の日の夕方、名探偵が「白瀬さんが消えた頃」の居場所を確かめた時、開かれたのは、そのノートだった","k":"END-PK1:PK1-3"},
+{"id":"PK1-10","t":"band","x":"名探偵が頁をめくるたびに、ききは、自分の字を、知らない人の字のように読んだ。書いた時には、ただの数だった物が、少しずつ意味を持ち始めていた","k":"END-PK1:PK1-10"},
+{"id":"PK1-11","t":"line","w":"kiki","x":"……私の数、役に立ってまつか","e":"normal","k":"END-PK1:PK1-11"},
+{"id":"PK1-12a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"立ってる。ききのノートが無かったら、ここまで来られなかった","e":"normal","k":"END-PK1:PK1-12a"},
+{"id":"PK1-12s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"はい。ききさんのノートが無ければ、自分の記録には、穴が空いていました","e":"normal","k":"END-PK1:PK1-12s"},
+{"id":"PK1-13","t":"band","x":"それでも、ききは、『待ってまつ』の頁を、ときどき開いた。その下の空いた行に何を書けばよかったのか、まだ分からなかった","k":"END-PK1:PK1-13"},
+{"id":"PK1-14","t":"line","w":"kiki","x":"(心の中で)……次は、書くだけじゃなくて、行くでつ。……音がしたら、ちゃんと","e":"troubled","k":"END-PK1:PK1-14"},
+{"id":"PK1-15","t":"band","x":"ききのノートの頁は、日に日に厚くなっていった。消しゴムで消した所は、1つも無い。まちがえた数も、まちがえたまま残して、横に正しい数を書いた","k":"END-PK1:PK1-15"},
+{"id":"PK1-16","t":"line","w":"kiki","x":"(心の中で)……まちがえたことも、記録でつ。……消したら、次に、同じまちがいをしまつ","e":"normal","k":"END-PK1:PK1-16"},
+{"id":"PK1-17","t":"band","x":"白瀬の名前の横には、ききの字で、小さな印が付いた。話すはずだった夜の、時刻の印。その横に、ききは、いつまでも何も書けなかった","k":"END-PK1:PK1-17"},
+{"id":"PK1-18","t":"line","w":"ichika","x":"……ききさんの字は、まっすぐですね。……もちまるの帳面の、あの1行みたいに。書いた物は、12年たっても、ちゃんと残るんです","k":"END-PK1:PK1-18"},
+{"id":"PK1-19","t":"band","x":"ききは、少し考えてから、ノートのいちばん後ろの頁に、ひとことだけ書いた。『聞こえたら、行く』","k":"END-PK1:PK1-19"},
 {"id":"PK1-4","t":"band","x":"十三番目の鐘 —— 視点の編、おしまい","k":"END-PK1:PK1-4"}],"ending":{"id":"END-PK1","kind":"pov","label":"視点の編","name":"見張りのノート"}},
 {"id":"PK-Y","chapter":"END","title":"鏡の向こうの拍子","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"鏡の廊下(ろうそく)","next":"END-PK2","rows":[{"id":"PK-Y-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"PK-Y:PK-Y-1"},
 {"id":"PK-Y-2","t":"band","x":"ききは、1人で階段を上がった。ろうそくを1本と、ノートを1冊","k":"PK-Y:PK-Y-2"},
 {"id":"PK-Y-3","t":"band","x":"2階の廊下は、外のように冷たかった。冷たさは、鏡の廊下の奥から流れてくる","k":"PK-Y:PK-Y-3"},
 {"id":"PK-Y-4","t":"band","x":"壁いっぱいの鏡に、ろうそくの火が、何十にも映る。その全部の中で、ききが、ノートを抱えている","k":"PK-Y:PK-Y-4"},
 {"id":"PK-Y-5","t":"line","w":"kiki","x":"(小声で)……21時20分。鏡の廊下。……誰も、いないでつ","e":"troubled","k":"PK-Y:PK-Y-5"},
-{"id":"PK-Y-6","t":"band","x":"時計の音も、ここまでは届かない。自分の息だけが、白く見える","k":"PK-Y:PK-Y-6"},
+{"id":"PK-Y-6","t":"band","x":"ろうそくの芯が、じじ、と鳴る。ほかには、何も動かない","k":"PK-Y:PK-Y-6"},
 {"id":"PK-Y-7","t":"band","x":"……コン(奥の1枚の、向こうから)","fx":["se"],"se":"L.knock","k":"PK-Y:PK-Y-7"},
 {"id":"PK-Y-8","t":"band","x":"……コン、コン……コン(弱く、でも、拍子をとるように)","fx":["se"],"se":"L.knock","seN":3,"k":"PK-Y:PK-Y-8"},
 {"id":"PK-Y-9","t":"line","w":"kiki","x":"(……この拍子。どこかで、聞いたことのある歌……？)","e":"surprise","k":"PK-Y:PK-Y-9"},
@@ -73607,6 +74486,17 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-PK2","chapter":"END","title":"もしも「鏡の向こうの拍子」","cond":null,"bgm":"melo_sad_song_short","bg":"鏡の廊下(ろうそく)","next":"OUT-PK","rows":[{"id":"PK2-1","t":"band","x":"十三番目の鐘 エンディング「鏡の向こうの拍子」","k":"END-PK2:PK2-1"},
 {"id":"PK2-2","t":"band","x":"聞こえても、届かない扉がある。12年前の夜も、きっと、そうだった","k":"END-PK2:PK2-2"},
 {"id":"PK2-3","t":"band","x":"ききのノートの、その夜の頁には、時刻が2つ。2つめの横に、小さく、音符が1つ","k":"END-PK2:PK2-3"},
+{"id":"PK2-10","t":"band","x":"ききは、その音符を、何度も指でなぞった。どの歌の拍子だったのか、とうとう、分からないままだった","k":"END-PK2:PK2-10"},
+{"id":"PK2-11","t":"line","w":"ichika","x":"……ききさん。聞こえたのは、ききさんだけでした","k":"END-PK2:PK2-11"},
+{"id":"PK2-12","t":"line","w":"kiki","x":"……聞こえたんでつ。……聞こえたのに。……だから、私のせいでつ","e":"crying","k":"END-PK2:PK2-12"},
+{"id":"PK2-15","t":"band","x":"次の朝、白瀬は、鏡の裏で見つかった。冷たくなった指先が、鏡の板の、ちょうど拍子を叩いた高さで、止まっていた","k":"END-PK2:PK2-15"},
+{"id":"PK2-13","t":"band","x":"鏡の廊下の奥の1枚には、その日から、ききの小さな手の跡が残った。毎晩、そこに耳を当てに行ったから","k":"END-PK2:PK2-13"},
+{"id":"PK2-14","t":"band","x":"鏡の向こうからは、二度と、何も聞こえなかった。それでも、ききは時刻を書いた。『0時。何も聞こえない』。その1行を、何晩も","k":"END-PK2:PK2-14"},
+{"id":"PK2-16","t":"line","w":"mochimaru","x":"……ききさん。……白瀬さんは、ききさんにだけ、返事をしてくれたんだっちー","k":"END-PK2:PK2-16"},
+{"id":"PK2-17","t":"line","w":"kiki","x":"……返事、したのに。……私、助けられなかったでつ……","e":"crying","k":"END-PK2:PK2-17"},
+{"id":"PK2-18","t":"band","x":"ききのノートの音符は、それからずっと、その頁の端で、小さく、ひとりで鳴っていた","k":"END-PK2:PK2-18"},
+{"id":"PK2-19","t":"band","x":"ききは、その頁の音符の横に、もう1つだけ書き足した。『21時24分。行かなかった、ではなく、開けられなかった』。そう書くまでに、何日もかかった","k":"END-PK2:PK2-19"},
+{"id":"PK2-20","t":"line","w":"ichika","x":"……ききさん。あの夜の扉は、ききさんの手では、開かなかった。……それは、ききさんのせいではありません。わたしたちの宿の、せいです","k":"END-PK2:PK2-20"},
 {"id":"PK2-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-PK2:PK2-4"}],"ending":{"id":"END-PK2","kind":"pov","label":"もしも","name":"鏡の向こうの拍子"}},
 {"id":"OUT-PK","chapter":"END","title":"画面の前で(ききの編のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-PK-0","t":"band","x":"画面の前。ききが、自分の手帳を、ぎゅっと抱えている","k":"OUT-PK:OUT-PK-0"},
 {"id":"OUT-PK-1","t":"line","w":"kiki","x":"……ゲームの中の私、書くだけで、動けなかったでつ","e":"troubled","k":"OUT-PK:OUT-PK-1"},
@@ -73627,7 +74517,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PM-2-2","t":"band","x":"かち、かち、かち(編み棒の音)","fx":["se"],"se":"tick","seN":3,"k":"PM-2:PM-2-2"},
 {"id":"PM-2-3","t":"line","w":"myua","x":"(小声で)あつくんのは、黒。……端っこに、毛糸で小さく名前を。みんなのにも、ひとりずつ","e":"happy","k":"PM-2:PM-2-3"},
 {"id":"PM-2-4","t":"line","w":"myua","x":"(小声で)ももの分と、ひめちんの分と……きゅきゅのは、毎晩ねじ巻きして偉いから、いちばん長く","e":"happy","k":"PM-2:PM-2-4"},
-{"id":"PM-2-5","t":"line","w":"myua","x":"(小声で)それから……黒羽のおじさんにも。強がってたけど、手、震えてたもん。明日から、1本足そ","e":"normal","k":"PM-2:PM-2-5"},
+{"id":"PM-2-5","t":"line","w":"myua","x":"(小声で)それから……黒羽さんにも。強がってたけど、手、震えてたもん。明日から、1本足そ","e":"normal","k":"PM-2:PM-2-5"},
 {"id":"PM-2-6","t":"band","x":"窓の外で、吹雪がうなっている。灯りの届かない台所の奥は真っ暗で、裏口の扉がどこにあるのかも見えない","k":"PM-2:PM-2-6"},
 {"id":"PM-2-7","t":"band","x":"……コン(窓ガラスを、何かが叩いた)","fx":["se"],"se":"S.glassKnock","k":"PM-2:PM-2-7"},
 {"id":"PM-2-8","t":"band","x":"編み棒が止まる。息を止めて、窓を見る","k":"PM-2:PM-2-8"},
@@ -73643,9 +74533,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PM-3-3b","t":"band","x":"ドラの目が、一瞬、みゅあの袖のあたりで止まった。みゅあは、背中の袋を、もっと奥へ押しこんだ","k":"PM-3:PM-3-3b"},
 {"id":"PM-3-4","t":"band","x":"ドラは、それ以上、何も聞かなかった。食料庫の戸の向こうで、缶を探す音がしはじめる","k":"PM-3:PM-3-4"},
 {"id":"PM-3-5","t":"line","w":"myua","x":"(心の中で)……危なかった。ドラケン、口は堅いけど、すぐ顔に出るもん","e":"troubled","k":"PM-3:PM-3-5"},
-{"id":"PM-3-6","t":"band","x":"もちまるが、電池の切れかけた懐中電灯を提げて、台所をのぞいた","k":"PM-3:PM-3-6"},
+{"id":"PM-3-6","t":"band","x":"もちまるが、ランタンを提げて、台所をのぞいた","k":"PM-3:PM-3-6"},
 {"id":"PM-3-7","t":"line","w":"mochimaru","x":"見回りに行ってくるっちー。吹雪だから、裏口のかんぬきは開けておくっちー","f":"far","k":"PM-3:PM-3-7"},
-{"id":"PM-3-8","t":"band","x":"懐中電灯の、弱い灯りが遠ざかる。台所の奥の暗がりから、冷たいすきま風が、すうっと足元へ流れてきた","k":"PM-3:PM-3-8"},
+{"id":"PM-3-8","t":"band","x":"ランタンの、弱い灯りが遠ざかる。台所の奥の暗がりから、冷たいすきま風が、すうっと足元へ流れてきた","k":"PM-3:PM-3-8"},
 {"id":"PM-3-9","t":"line","w":"myua","x":"(心の中で)0時の鐘、もうすぐだ。……その前に、これを部屋に隠して、ホールへ行かなきゃ","e":"troubled","k":"PM-3:PM-3-9"},
 {"id":"PM-3-10","t":"line","w":"myua","x":"ドラケン、あたし、先に戻るね。……鐘が鳴る時は、1人でいちゃ、だめだよ","e":"normal","k":"PM-3:PM-3-10"},
 {"id":"PM-3-11","t":"line","w":"dra","x":"(食料庫の中から)おう。缶、見つけたら、すぐ行く","e":"happy","k":"PM-3:PM-3-11"}],"jumpOnly":true},
@@ -73656,13 +74546,13 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PM-4-5","t":"band","x":"……何も聞こえない。窓を揺らす吹雪の音だけ","k":"PM-4:PM-4-5"},
 {"id":"PM-4-6","t":"line","w":"myua","x":"(小声で)……気のせい。気のせいだってば","e":"troubled","k":"PM-4:PM-4-6"},
 {"id":"PM-4-7","t":"band","x":"扉を開けて確かめようとして——やめた","k":"PM-4:PM-4-7"},
-{"id":"PM-4-8","t":"band","x":"静かだった。吹雪の音と、自分の息の音だけ","k":"PM-4:PM-4-8"},
+{"id":"PM-4-8","t":"band","x":"取っ手から手を離す。廊下の向こうは、もう、鳴らなかった","k":"PM-4:PM-4-8"},
 {"id":"PM-4-9","t":"band","x":"ボーン……ボーン……(階下で、柱時計が鳴りはじめる)","fx":["se"],"se":"F.clock-strike","seN":2,"k":"PM-4:PM-4-9"},
 {"id":"PM-4-10","t":"line","w":"myua","x":"(心の中で)え……もう？ ホールに、行かなきゃ——","e":"surprise","k":"PM-4:PM-4-10"},
 {"id":"PM-4-11","t":"band","x":"鐘が、12回。扉の取っ手に、手をかけた瞬間","k":"PM-4:PM-4-11"},
 {"id":"PM-4-12","t":"band","x":"ブツン(灯りが、いっせいに消える)","fx":["se"],"se":"impact","k":"PM-4:PM-4-12"},
 {"id":"PM-4-13","t":"band","x":"真っ暗。自分の手も見えない","k":"PM-4:PM-4-13"},
-{"id":"PM-4-14","t":"band","x":"ゴトン(すぐ近く。同じ2階のどこかで、重い物が動く音)","fx":["se"],"se":"tap","k":"PM-4:PM-4-14"},
+{"id":"PM-4-14","t":"band","x":"ゴトン(すぐ近く。白瀬さんの部屋のほうで、椅子の倒れるような音)","fx":["se"],"se":"tap","k":"PM-4:PM-4-14"},
 {"id":"PM-4-15","t":"line","w":"myua","x":"(声を殺して)……っ","e":"crying","k":"PM-4:PM-4-15"},
 {"id":"PM-4-16","t":"band","x":"……ガタン(ずっと下のほう。重い木の落ちるような音)","fx":["se"],"se":"F.fall-heavy","k":"PM-4:PM-4-16"},
 {"id":"PM-4-17","t":"line","w":"myua","x":"(心の中で)今の、下の……台所のほう……？ ドラケン、まだ、台所に……","f":"close","e":"crying","k":"PM-4:PM-4-17"},
@@ -73681,10 +74571,18 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-PM1","chapter":"END","title":"視点の編「編みかけの夜」","cond":null,"bgm":"melo_sad_song_short","bg":"みゅあの部屋(夜)","next":"OUT-PM","rows":[{"id":"PM1-1","t":"band","x":"十三番目の鐘 エンディング「編みかけの夜」","k":"END-PM1:PM1-1"},
 {"id":"PM1-2","t":"band","x":"その夜。裏口で聞いた、吹雪の向こうのかすかな声が、耳から離れなかった。みゅあは眠れなかった。ベッドの下から手さげ袋を出して、編み棒を持った","k":"END-PM1:PM1-2"},
 {"id":"PM1-3","t":"band","x":"かち、かち、かち","fx":["se"],"se":"tick","seN":3,"k":"END-PM1:PM1-3"},
-{"id":"PM1-4","t":"line","w":"myua","x":"(小声で)……黒羽のおじさん、外、寒いよね。……おじさんの分、今から編むから。ちゃんと、戻ってきてよ","f":"close","e":"crying","k":"END-PM1:PM1-4"},
+{"id":"PM1-4","t":"line","w":"myua","x":"(小声で)……黒羽さん、外、寒いよね。……黒羽さんの分、今から編むから。ちゃんと、戻ってきてよ","f":"close","e":"crying","k":"END-PM1:PM1-4"},
 {"id":"PM1-5","t":"band","x":"次の朝、雪原で、灰色のコートが見つかった。その日、みゅあは、1目も編めなかった","k":"END-PM1:PM1-5"},
 {"id":"PM1-6","t":"band","x":"「みゅあも見てただろ」とドラケンに言われた時、みゅあは、本当のことしか言えなかった。鐘の時、自分は、もう部屋にいたのだと","k":"END-PM1:PM1-6"},
 {"id":"PM1-7","t":"band","x":"マフラーのことは、言わなかった。疑われても、黙っていた。クリスマスに、みんなの首にかけると決めていたから","k":"END-PM1:PM1-7"},
+{"id":"PM1-10","t":"band","x":"疑いの目は、黒い毛糸のくずに向いたまま、なかなか離れなかった。みゅあは、夜中に台所で編む時間を、少しだけ短くした。それでも、やめなかった","k":"END-PM1:PM1-10"},
+{"id":"PM1-11","t":"line","w":"myua","x":"(心の中で)……疑われてもいい。クリスマスに、全部、分かってもらえればいい","e":"troubled","k":"END-PM1:PM1-11"},
+{"id":"PM1-12","t":"band","x":"灰色の毛糸の玉だけは、最後まで、手さげ袋の底に残った。黒羽の分になるはずだった、いちばん地味な色","k":"END-PM1:PM1-12"},
+{"id":"PM1-13","t":"line","w":"myua","x":"(心の中で)……おじさんの分。……編むの、遅すぎたね","e":"crying","k":"END-PM1:PM1-13"},
+{"id":"PM1-14","t":"band","x":"クリスマスの朝、マフラーは、1本ずつ、みんなの首に巻かれた。袋の底には、1つだけ、まるいふくらみが残っていた","k":"END-PM1:PM1-14"},
+{"id":"PM1-15","t":"line","w":"dra","x":"……みゅあ。あの毛糸、おでが持ってていいか。……黒羽さんの分","e":"troubled","k":"END-PM1:PM1-15"},
+{"id":"PM1-16","t":"line","w":"myua","x":"(うなずいて、毛糸の玉を、両手でドラケンに渡す)","e":"crying","k":"END-PM1:PM1-16"},
+{"id":"PM1-17","t":"band","x":"疑われていたあいだの夜の数を、みゅあは、もう数えなかった。数えるかわりに、編み目を数えた。それで、少しだけ、眠れるようになった","k":"END-PM1:PM1-17"},
 {"id":"PM1-8","t":"band","x":"十三番目の鐘 —— 視点の編、おしまい","k":"END-PM1:PM1-8"}],"ending":{"id":"END-PM1","kind":"pov","label":"視点の編","name":"編みかけの夜"}},
 {"id":"PM-Y","chapter":"END","title":"見せたマフラー","cond":null,"bgm":"close_to_your_heart_alt","bg":"台所","next":"END-PM2","rows":[{"id":"PM-Y-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"PM-Y:PM-Y-1"},
 {"id":"PM-Y-2","t":"line","w":"myua","x":"……じゃーん。ドラケンにだけ、特別に見せてあげる","e":"wink","k":"PM-Y:PM-Y-2"},
@@ -73699,6 +74597,16 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-PM2","chapter":"END","title":"もしも「2つのないしょ」","cond":null,"bgm":"melo_sad_song_short","bg":"台所","next":"OUT-PM","rows":[{"id":"PM2-1","t":"band","x":"十三番目の鐘 エンディング「2つのないしょ」","k":"END-PM2:PM2-1"},
 {"id":"PM2-2","t":"band","x":"ドラは、約束を守った。次の朝も、その次の朝も、マフラーのことは、誰にも言わなかった","k":"END-PM2:PM2-2"},
 {"id":"PM2-3","t":"band","x":"ただ、その夜から、ドラは、ないしょを2つ抱えることになった。1つは、みゅあのマフラー。もう1つのことは、みゅあも、まだ知らない","k":"END-PM2:PM2-3"},
+{"id":"PM2-10","t":"band","x":"ドラは、その夜のことを、何も話さなかった。食料庫から戻った時の、真っ白な顔のわけも。クッキーの缶を、どこに置いてきたのかも","k":"END-PM2:PM2-10"},
+{"id":"PM2-11","t":"line","w":"myua","x":"(心の中で)……ドラケン、あの夜から、ずっと変。……あたしのないしょ、重たすぎたのかな","e":"troubled","k":"END-PM2:PM2-11"},
+{"id":"PM2-12","t":"band","x":"みゅあは、ドラのマフラーだけ、もっと太い毛糸で編み直すことにした。重たいないしょを抱えた首が、少しでも温かいように","k":"END-PM2:PM2-12"},
+{"id":"PM2-13","t":"line","w":"dra","x":"……みゅあ。……おで、ないしょ、ちゃんと守ってるぞ。……どっちも","e":"troubled","k":"END-PM2:PM2-13"},
+{"id":"PM2-14","t":"band","x":"「どっちも」の意味を、みゅあは聞かなかった。聞いてはいけない気がした","k":"END-PM2:PM2-14"},
+{"id":"PM2-15","t":"band","x":"クリスマスの朝、ドラのマフラーは、いちばん太く、いちばん重たかった。ドラは、それを首に巻いて、しばらく、顔をうずめたまま動かなかった","k":"END-PM2:PM2-15"},
+{"id":"PM2-16","t":"line","w":"dra","x":"……あったかい。……おで、こんなに、あったかくていいのかな","e":"crying","k":"END-PM2:PM2-16"},
+{"id":"PM2-17","t":"line","w":"myua","x":"いいに決まってるぢゃん。……ないしょ、2つも抱えてるんでしょ。だったら、これくらい要るよ","e":"troubled","k":"END-PM2:PM2-17"},
+{"id":"PM2-18","t":"band","x":"2つめのないしょの中身を、みゅあは、最後まで知らなかった。知らないまま、ドラの首を、温め続けた","k":"END-PM2:PM2-18"},
+{"id":"PM2-19","t":"band","x":"食料庫の棚のいちばん上には、もちまるのクッキーの缶が、ふたを開けないまま残っていた。お礼のクッキーは、とうとう、みゅあの所へは届かなかった","k":"END-PM2:PM2-19"},
 {"id":"PM2-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-PM2:PM2-4"}],"ending":{"id":"END-PM2","kind":"pov","label":"もしも","name":"2つのないしょ"}},
 {"id":"OUT-PM","chapter":"END","title":"画面の前で(みゅあの編のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-PM-0","t":"band","x":"画面の前。みゅあが、クッションに顔をうずめている","k":"OUT-PM:OUT-PM-0"},
 {"id":"OUT-PM-1","t":"line","w":"myua","x":"ゲームの中のあたし、ないしょ、ぜんぶバレてるぢゃん……！ 恥ずかしすぎ……","f":"far","e":"troubled","k":"OUT-PM:OUT-PM-1"},
@@ -73709,7 +74617,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-PM-6","t":"line","w":"atsu","x":"それ、今言ったら、ないしょじゃないって","e":"happy","k":"OUT-PM:OUT-PM-6"},
 {"id":"OUT-PM-7","t":"band","x":"画面の中で、編みかけの黒いマフラーが、ベッドの下の暗がりに、そっとしまわれていた","k":"OUT-PM:OUT-PM-7"}],"outside":true},
 {"id":"PO-1","chapter":"END","title":"暗いホールの窓","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"PO-2","rows":[{"id":"PO-1-1","t":"band","x":"——これは、同じ夜を、ももすけの目で見た話","k":"PO-1:PO-1-1"},
-{"id":"PO-1-2","t":"band","x":"ゆうべ。ホールの暖炉のそば。ももすけは、窓ガラスに額をつけて、吹雪を見ていた","k":"PO-1:PO-1-2"},
+{"id":"PO-1-2","t":"band","x":"0時の鐘の少し前。ホールの暖炉のそば。ももすけは、窓ガラスに額をつけて、吹雪を見ていた","k":"PO-1:PO-1-2"},
 {"id":"PO-1-3","t":"band","x":"ガラスは、氷みたいに冷たい。背中だけが、暖炉の火で、じんわりあたたかい","k":"PO-1:PO-1-3"},
 {"id":"PO-1-4","t":"band","x":"ボーン……ボーン……(柱時計が、12回鳴る)","fx":["se"],"se":"F.clock-strike","seN":3,"k":"PO-1:PO-1-4"},
 {"id":"PO-1-5","t":"band","x":"ブツン(灯りが、いっせいに消える)","fx":["se"],"se":"impact","k":"PO-1:PO-1-5"},
@@ -73767,9 +74675,20 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-PO1","chapter":"END","title":"視点の編「窓の外の影」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"OUT-PO","rows":[{"id":"PO1-1","t":"band","x":"十三番目の鐘 エンディング「窓の外の影」","k":"END-PO1:PO1-1"},
 {"id":"PO1-2","t":"band","x":"ももすけは、あの夜の影のことを、誰にも話さなかった。見まちがいだったと、何度も自分に言い聞かせた","k":"END-PO1:PO1-2"},
 {"id":"PO1-3","t":"band","x":"それでも、吹雪の夜に窓の前に立つと、目をふさぐ、あたたかい手の感じがよみがえる","k":"END-PO1:PO1-3"},
+{"id":"PO1-10","t":"band","x":"吹雪の夜には、ドラが、窓のカーテンを先に閉めてくれた。ももすけは、そのたびに「ありがと」と言って、毛布にもぐった","k":"END-PO1:PO1-10"},
+{"id":"PO1-11","t":"line","w":"momosuke","x":"(心の中で)……ももが見たのは、なんだったんだろ。……黒いサンタ？ それとも、ただの雪？","e":"troubled","k":"END-PO1:PO1-11"},
+{"id":"PO1-12","t":"band","x":"「黒いサンタ」と口にするたびに、胸の奥が、ちくりと痛んだ。ずっと前にも、同じ言葉を、どこかで言った気がした","k":"END-PO1:PO1-12"},
+{"id":"PO1-13","t":"line","w":"dra","x":"……もも、もう寝ろ。おで、ここにいる","e":"normal","k":"END-PO1:PO1-13"},
+{"id":"PO1-14","t":"band","x":"ドラの大きな背中の向こうで、窓ガラスが、風に小さく鳴った。ももすけは目を閉じて、その音を数えないようにした","k":"END-PO1:PO1-14"},
+{"id":"PO1-15","t":"band","x":"朝になると、ももすけは、いつも通り笑った。いつも通りの声で、いつも通りに、みんなに「おはよう」と言った","k":"END-PO1:PO1-15"},
+{"id":"PO1-16","t":"line","w":"momosuke","x":"(心の中で)……ももが見たって言ったら、みんな、怖がる。……だから、もも、笑ってる","e":"troubled","k":"END-PO1:PO1-16"},
+{"id":"PO1-17","t":"band","x":"見なかったことにした影は、それでも、ももすけの夢の中にだけ、毎晩、同じ場所に立った。雪原の端。窓の外。……小さい頃に見た、どこかの窓の外にも","k":"END-PO1:PO1-17"},
+{"id":"PO1-18","t":"line","w":"dra","x":"……もも。怖い夢、見たのか。……窓、閉めといたぞ","e":"normal","k":"END-PO1:PO1-18"},
+{"id":"PO1-19","t":"band","x":"「うん」と答えて、ももすけは、ドラの袖をつかんだ。袖の向こうの手も、少しだけ、震えていた","k":"END-PO1:PO1-19"},
 {"id":"PO1-4","t":"band","x":"その窓が、いつの、誰の窓だったのか。ももすけは、まだ知らない","k":"END-PO1:PO1-4"},
 {"id":"PO1-5","t":"band","x":"十三番目の鐘 —— 視点の編、おしまい","k":"END-PO1:PO1-5"}],"ending":{"id":"END-PO1","kind":"pov","label":"視点の編","name":"窓の外の影"}},
-{"id":"PO-6","chapter":"END","title":"ふたりのないしょ","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"END-PO2","rows":[{"id":"PO-6-1","t":"line","w":"momosuke","x":"……ももね、見たの。灯りが消えてすぐ。雪原の端に、黒い影が立ってた","f":"close","e":"troubled","k":"PO-6:PO-6-1"},
+{"id":"PO-6","chapter":"END","title":"ふたりのないしょ","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"END-PO2","rows":[{"id":"PO-6-0","t":"band","x":"——ここから先は、起きなかった昼の話","k":"PO-6:PO-6-0"},
+{"id":"PO-6-1","t":"line","w":"momosuke","x":"……ももね、見たの。灯りが消えてすぐ。雪原の端に、黒い影が立ってた","f":"close","e":"troubled","k":"PO-6:PO-6-1"},
 {"id":"PO-6-2","t":"line","w":"momosuke","x":"黒羽さんが倒れてた所と、同じ所。……ももが、すぐに言ってたら、黒羽さん……","e":"crying","k":"PO-6:PO-6-2"},
 {"id":"PO-6-3","t":"band","x":"ドラは、しばらく何も言わなかった。窓の外で、ちらちらと、また雪が舞いはじめた","k":"PO-6:PO-6-3"},
 {"id":"PO-6-4","t":"line","w":"dra","x":"……ももは、悪くない。何を見たって、ももは、悪くない","e":"troubled","k":"PO-6:PO-6-4"},
@@ -73778,10 +74697,20 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PO-6-7","t":"band","x":"それから、ドラは、ももすけの小指に、自分の小指をからめた","k":"PO-6:PO-6-7"},
 {"id":"PO-6-8","t":"line","w":"dra","x":"その話、おでと、ももだけの、ないしょな。……おでが、ずっとそばにいる","e":"normal","k":"PO-6:PO-6-8"},
 {"id":"PO-6-9","t":"line","w":"momosuke","x":"……うん。……ないしょ","e":"crying","k":"PO-6:PO-6-9"}],"jumpOnly":true},
-{"id":"END-PO2","chapter":"END","title":"視点の編「ふたりのないしょ」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-PO","rows":[{"id":"PO2-1","t":"band","x":"十三番目の鐘 エンディング「ふたりのないしょ」","k":"END-PO2:PO2-1"},
+{"id":"END-PO2","chapter":"END","title":"もしも「ふたりのないしょ」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-PO","rows":[{"id":"PO2-1","t":"band","x":"十三番目の鐘 エンディング「ふたりのないしょ」","k":"END-PO2:PO2-1"},
 {"id":"PO2-2","t":"band","x":"その日から、ドラは、ももすけのそばを離れなかった。夜の見張りの時も、ホールの隅でも","k":"END-PO2:PO2-2"},
 {"id":"PO2-3","t":"band","x":"ドラが何を見て、何を隠しているのか、ももすけは聞かなかった。聞かないことが、からめた小指の約束だと思ったから","k":"END-PO2:PO2-3"},
-{"id":"PO2-4","t":"band","x":"十三番目の鐘 —— 視点の編、おしまい","k":"END-PO2:PO2-4"}],"ending":{"id":"END-PO2","kind":"pov","label":"視点の編","name":"ふたりのないしょ"}},
+{"id":"PO2-10","t":"band","x":"小指をからめた夜から、ももすけは、少しだけ眠れるようになった。怖い夢を見て目を開けると、ドラが、扉の前に座ったまま、うとうとしている","k":"END-PO2:PO2-10"},
+{"id":"PO2-11","t":"line","w":"momosuke","x":"(小声で)……ドラちゃん、寝てていいよ。ももも、見張るから","e":"normal","k":"END-PO2:PO2-11"},
+{"id":"PO2-12","t":"line","w":"dra","x":"……おでは、寝ない。……ももと、もう1人の分も、起きてる","e":"troubled","k":"END-PO2:PO2-12"},
+{"id":"PO2-13","t":"band","x":"「もう1人」が誰なのか、ももすけは聞かなかった。それも、ないしょの続きだと思ったから","k":"END-PO2:PO2-13"},
+{"id":"PO2-14","t":"band","x":"雪原の端の黒い影のことを、2人は、それから一度も話さなかった。話さないまま、同じ窓の外を、何度も一緒に見た","k":"END-PO2:PO2-14"},
+{"id":"PO2-15","t":"band","x":"ないしょを分けあった夜から、ももすけは、ドラの手の大きさを、よく知るようになった。怖い時は、その手を探せばいい","k":"END-PO2:PO2-15"},
+{"id":"PO2-16","t":"line","w":"momosuke","x":"(心の中で)……ドラちゃんも、何か怖いのかな。……だったら、ももが、ドラちゃんの手を握ってあげる","e":"normal","k":"END-PO2:PO2-16"},
+{"id":"PO2-17","t":"band","x":"ホールの隅で、2人は、小指をからめたまま眠った。暖炉の火が落ちても、からめた指だけは、朝まで温かかった","k":"END-PO2:PO2-17"},
+{"id":"PO2-18","t":"band","x":"話してしまえば、軽くなる怖さもある。話さないことで、守れる誰かもいる。ももすけは、まだ、どちらが正しいのか分からなかった","k":"END-PO2:PO2-18"},
+{"id":"PO2-19","t":"band","x":"小指の約束は、冬が終わっても、ほどかれなかった。ほどく時が来るとしたら、それは、ドラが自分から話す日だった","k":"END-PO2:PO2-19"},
+{"id":"PO2-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-PO2:PO2-4"}],"ending":{"id":"END-PO2","kind":"pov","label":"もしも","name":"ふたりのないしょ"}},
 {"id":"OUT-PO","chapter":"END","title":"画面の前で(ももすけの編のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-PO-0","t":"band","x":"画面の前。ももすけが、クッションを抱えたまま、ちょっと涙目になっている","k":"OUT-PO:OUT-PO-0"},
 {"id":"OUT-PO-1","t":"line","w":"momosuke","x":"……ゲームの中のもも、ずっと1人で、窓のこと気にしてたんだね","f":"far","e":"crying","k":"OUT-PO:OUT-PO-1"},
 {"id":"OUT-PO-2","t":"line","w":"kyuko","x":"……ももすけは、悪くないよ。ゲームの中でも、こっちでも","e":"normal","k":"OUT-PO:OUT-PO-2"},
@@ -73845,7 +74774,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PQ-6-5","t":"band","x":"歩き出してから、頬が濡れているのに気づいた。袖でこすっても、こすっても、前がにじんで、何も見えない。こするうちに、フードが、肩へずり落ちた","k":"PQ-6:PQ-6-5"},
 {"id":"PQ-6-6","t":"line","w":"kyuko","x":"(心の中で)……なんで、泣いてるの。……ずっと、こうしたかったんじゃないの","e":"crying","k":"PQ-6:PQ-6-6"},
 {"id":"PQ-6-7","t":"band","x":"にじんだ雪明かりの中を、手さぐりで抜けていく。聞こえるのは、自分のしゃくりあげる息の音だけだった","k":"PQ-6:PQ-6-7"}],"jumpOnly":true},
-{"id":"PQ-6b","chapter":"END","title":"暗闇でつないだ手","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"PQ-7","rows":[{"id":"PQ-6b-1","t":"band","x":"灯りの消えたホール。暗闇のあちこちで、みんなが物音のことを話している。きゅうこは、暖炉の火の届かない壁ぎわの影で、黒い服と長靴を脱いで丸め、暖炉わきの板の奥へ押しこんだ","k":"PQ-6b:PQ-6b-1"},
+{"id":"PQ-6b","chapter":"END","title":"暗闇でつないだ手","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"PQ-7","rows":[{"id":"PQ-6b-1","t":"band","x":"台所からホールへ抜ける廊下の角。火の明かりの届かない暗がりで、黒い服と長靴を脱いで丸めた。みんなが窓のほうへ集まった隙に、暖炉わきの板の奥へ押しこむ。濡れた靴下の冷たさだけが残った","k":"PQ-6b:PQ-6b-1"},
 {"id":"PQ-6b-2","t":"band","x":"暗闇の中で、誰かの手が、きゅうこの指を探りあてた。……ももすけの手だった。きゅうこは、何も言わなかった","k":"PQ-6b:PQ-6b-2"},
 {"id":"PQ-6b-4","t":"band","x":"小さな手は、あたたかかった","k":"PQ-6b:PQ-6b-4"},
 {"id":"PQ-6b-5","t":"line","w":"kyuko","x":"(心の中で)……12年前、窓の外のお母さんを『黒いサンタ』って呼んだ子の、手だ","e":"troubled","k":"PQ-6b:PQ-6b-5"},
@@ -73925,6 +74854,15 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"PQ1-2","t":"band","x":"あの夜、裏口のかんぬきは、朝まで開いたままだった。もちまるのスープは、温かかった","k":"END-PQ1:PQ1-2"},
 {"id":"PQ1-3","t":"band","x":"鐘が鳴ってから、本当の0時までの、13分。12年前、お母さんは、閉まった扉へ向かって歩いていた。停電の夜、自分は、ももすけの手を握って、階段を上っていた。きゅうこは、そのどちらも、一生忘れない","k":"END-PQ1:PQ1-3"},
 {"id":"PQ1-4","t":"band","x":"……でも、黒羽も、白瀬も、もう戻らない。きゅうこが閉めた扉は、2度と開かない","k":"END-PQ1:PQ1-4"},
+{"id":"PQ1-10","t":"band","x":"裏口の灯りの中に倒れこんだきゅうこを、みんなの手が、何本も受けとめた。誰の手が誰のものか、分からないくらいに","k":"END-PQ1:PQ1-10"},
+{"id":"PQ1-11","t":"line","w":"kyuko","x":"(心の中で)……あったかい。……お母さんも、こうしてほしかったんだ。……たった、これだけのこと","e":"crying","k":"END-PQ1:PQ1-11"},
+{"id":"PQ1-12","t":"line","w":"mochimaru","x":"スープ、温め直したっちー。……ゆっくり飲むっちー","k":"END-PQ1:PQ1-12"},
+{"id":"PQ1-13","t":"band","x":"スープの器を両手で包んだまま、きゅうこは、長いあいだ口をつけなかった。湯気の向こうで、黒羽と白瀬の席だけが、空いていた","k":"END-PQ1:PQ1-13"},
+{"id":"PQ1-14","t":"band","x":"13分は、取り戻せた。けれど、きゅうこが奪った時間は、誰にも取り戻せなかった","k":"END-PQ1:PQ1-14"},
+{"id":"PQ1-15","t":"band","x":"朝が来て、雪がやんだ。きゅうこは、ホールの暖炉の前で、みんなのほうを向いて座った。話さなければいけないことが、たくさんあった","k":"END-PQ1:PQ1-15"},
+{"id":"PQ1-16","t":"line","w":"kyuko","x":"……全部、話すよ。……お母さんのことも、あの夜のことも。……俺がしたことも","e":"crying","k":"END-PQ1:PQ1-16"},
+{"id":"PQ1-17","t":"line","w":"dra","x":"……きゅうこ。……おで、隣にいる","e":"crying","k":"END-PQ1:PQ1-17"},
+{"id":"PQ1-18","t":"band","x":"開いたままの裏口から、冷たい朝の風が吹きこんでいた。もう、誰も、そのかんぬきを下ろそうとはしなかった","k":"END-PQ1:PQ1-18"},
 {"id":"PQ1-5","t":"band","x":"十三番目の鐘 —— 視点の編、おしまい","k":"END-PQ1:PQ1-5"}],"ending":{"id":"END-PQ1","kind":"pov","label":"視点の編","name":"十三分"}},
 {"id":"PQ-Y","chapter":"END","title":"下ろせなかったかんぬき","cond":null,"bgm":"melo_sad_song_short","bg":"夜の台所(雪明かり)","next":"END-PQ2","rows":[{"id":"PQ-Y-1","t":"band","x":"——ここから先は、起きなかった夜の話","k":"PQ-Y:PQ-Y-1"},
 {"id":"PQ-Y-2","t":"band","x":"指が、かんぬきから離れなかった。下ろすことも、手を放すことも、できなかった","k":"PQ-Y:PQ-Y-2"},
@@ -73938,6 +74876,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-PQ2","chapter":"END","title":"もしも「上がったままのかんぬき」","cond":null,"bgm":"melo_sad_song_short","bg":"夜の台所(雪明かり)","next":"OUT-PQ","rows":[{"id":"PQ2-1","t":"band","x":"十三番目の鐘 エンディング「上がったままのかんぬき」","k":"END-PQ2:PQ2-1"},
 {"id":"PQ2-2","t":"band","x":"その冬、ペンション・シュプールでは、誰も亡くならなかった。黒いサンタの話は、ただのいたずらとして、忘れられていった","k":"END-PQ2:PQ2-2"},
 {"id":"PQ2-3","t":"band","x":"楽譜の表紙の名前は、黒く塗りつぶされたまま。きゅうこは、あの夜のことを、誰にも話さなかった","k":"END-PQ2:PQ2-3"},
+{"id":"PQ2-10","t":"band","x":"山道があいた朝、黒羽は、真っ先に山を下りていった。「くだらん宿だ」と吐き捨てて。その背中を、きゅうこは、窓から最後まで見送った","k":"END-PQ2:PQ2-10"},
+{"id":"PQ2-11","t":"line","w":"kyuko","x":"(心の中で)……あの人は、何も知らないまま帰っていく。……それで、いいんだよね、お母さん","e":"troubled","k":"END-PQ2:PQ2-11"},
+{"id":"PQ2-12","t":"band","x":"クリスマス会の夜、白瀬が、ピアノの前で、子守歌の最初の一節だけを弾きかけて、手を止めた。きゅうこは、ホールの隅で、そっと目を閉じた。母の歌だと言えば、何もかも話さなければならなくなる","k":"END-PQ2:PQ2-12"},
+{"id":"PQ2-13","t":"line","w":"dra","x":"……きゅうこ。……来年も、来るか？","e":"normal","k":"END-PQ2:PQ2-13"},
+{"id":"PQ2-14","t":"line","w":"kyuko","x":"……ほい。来るよ。……ねじ巻き係、まだ、やめてないし","e":"normal","k":"END-PQ2:PQ2-14"},
+{"id":"PQ2-15","t":"band","x":"きゅうこの楽器のケースの底には、黒いサンタの服が2着、たたまれたまま眠っていた。きゅうこは、それを、春の雪どけの日に、薪小屋の奥で、そっと燃やした","k":"END-PQ2:PQ2-15"},
+{"id":"PQ2-17","t":"line","w":"kyuko","x":"(心の中で)……ごめんね、お母さん。仕返しは、できなかった。……ううん。しなかったんだ、俺","e":"troubled","k":"END-PQ2:PQ2-17"},
+{"id":"PQ2-18","t":"band","x":"雪どけの日、ペンションの柱時計は、正しい時刻を指していた。その針を見上げるたびに、きゅうこは、母の13分のことを思い出した。思い出して、それでも、針には触れなかった","k":"END-PQ2:PQ2-18"},
 {"id":"PQ2-4","t":"band","x":"止めたのは、自分の手だった。……止めてくれる人は、最後まで、いなかった","k":"END-PQ2:PQ2-4"},
 {"id":"PQ2-5","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-PQ2:PQ2-5"}],"ending":{"id":"END-PQ2","kind":"pov","label":"もしも","name":"上がったままのかんぬき"}},
 {"id":"OUT-PQ","chapter":"END","title":"画面の前で(きゅうこの編のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-PQ-0","t":"band","x":"画面の前。きゅうこが、コントローラーを握ったまま、じっと画面を見ている","k":"OUT-PQ:OUT-PQ-0"},
@@ -74022,27 +74968,60 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"RW-5c-6","t":"line","w":"kuroba","x":"伴奏屋。……時は金なり、だ。今夜の残りの時間は、きみにくれてやる。釣りはいらんよ","f":"far","k":"RW-5c:RW-5c-6"},
 {"id":"RW-5c-7","t":"band","x":"黒羽は、それきり振り返らずに、階段を上っていった。革の手袋が、手すりの上に、片方だけ残っていた","k":"RW-5c:RW-5c-7"}],"jumpOnly":true},
 {"id":"END-R1","chapter":"END","title":"もしも「仮面の下の約束」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-RW","rows":[{"id":"R1-1","t":"band","x":"十三番目の鐘 エンディング「仮面の下の約束」","k":"END-R1:R1-1"},
+{"id":"R1-10","t":"band","x":"ワルツは、3曲続いた。4曲目の楽譜をめくろうとしたソラシドの手を、ワトソンくんが止めた","k":"END-R1:R1-10"},
+{"id":"R1-11","t":"line","w":"watson","x":"ソラシドさん。……次の曲は、たぶん、要りません","e":"normal","k":"END-R1:R1-11"},
+{"id":"R1-12","t":"band","x":"曲が止んでも、灰谷と白瀬は、しばらくホールの真ん中に立っていた。何かを話している。声は、暖炉のはぜる音にまぎれて、誰にも聞こえなかった","k":"END-R1:R1-12"},
+{"id":"R1-13","t":"line","w":"myua","x":"(トレイで顔を半分かくして)……聞こえないのに、こっちが照れるんだけど。まぢ大人……","e":"troubled","k":"END-R1:R1-13"},
+{"id":"R1-14","t":"band","x":"黒羽は、いつの間にか、ホールからいなくなっていた。階段の手すりのあたりに、懐中時計の鎖の音だけが、かすかに残った","k":"END-R1:R1-14"},
 {"id":"R1-2","t":"band","x":"明け方。雪のやんだ窓辺に、仮面が2つ、並べて置いてあった","se":"F.love-afterglow","k":"END-R1:R1-2"},
 {"id":"R1-3","t":"band","x":"灰谷が言いそびれた言葉を、白瀬がどう受け取ったのかは、誰も知らない。ただ、その朝、白瀬は一度も「ごめんなさい」と言わなかった","k":"END-R1:R1-3"},
+{"id":"R1-15","t":"band","x":"朝ごはんの席で、灰谷は、白瀬の分のお茶を、何も言わずに注いだ。白瀬は、何も言わずに受け取った。それだけで、食堂の空気が、少し温かくなった","k":"END-R1:R1-15"},
+{"id":"R1-16","t":"line","w":"mochimaru","x":"……今朝のお茶、なんだか、いつもよりおいしく入ったっちー","k":"END-R1:R1-16"},
+{"id":"R1-18","t":"line","w":"myua","x":"(小声で)……ねえ、2人、なに話してたんだろ。……いや、聞かない。聞いたら、なんか、もったいない","e":"troubled","k":"END-R1:R1-18"},
+{"id":"R1-19","t":"line","w":"sorashido","x":"同感です。……記録しない夜も、あっていいと思います","e":"normal","k":"END-R1:R1-19"},
+{"id":"R1-20","t":"band","x":"ピアノのふたの上には、楽譜が1枚だけ残っていた。灰谷が昔、白瀬のために書いて、渡しそびれた曲。題の欄は、まだ空いたままだった","k":"END-R1:R1-20"},
+{"id":"R1-17","t":"band","x":"窓辺の仮面は、その日、誰にも片づけられなかった。片づけようとする者も、いなかった","k":"END-R1:R1-17"},
 {"id":"R1-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-R1:R1-4"}],"ending":{"id":"END-R1","kind":"ifroute","label":"もしも","name":"仮面の下の約束"}},
 {"id":"END-R2","chapter":"END","title":"もしも「ひとりの歌」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"OUT-RW","rows":[{"id":"R2-1","t":"band","x":"十三番目の鐘 エンディング「ひとりの歌」","k":"END-R2:R2-1"},
+{"id":"R2-10","t":"band","x":"昔の小さな店の歌だった。客の少ない夜に、一番うしろの席の誰かのためだけに歌っていた歌","k":"END-R2:R2-10"},
+{"id":"R2-11","t":"band","x":"みゅあは、トレイを胸に抱えたまま、動けなかった。ソラシドは、ワトソンくんの画面を、そっと伏せた。記録してはいけない気がした","k":"END-R2:R2-11"},
 {"id":"R2-2","t":"band","x":"白瀬の歌は、誰の名前も呼ばなかった。それでも、ピアノの音だけは、最後まで、ぴたりと寄り添っていた","se":"F.love-afterglow","k":"END-R2:R2-2"},
-{"id":"R2-3","t":"band","x":"黒羽は懐中時計のふたを開けたまま、一度も閉じずに、それを聞いていた","k":"END-R2:R2-3"},
+{"id":"R2-3","t":"band","x":"黒羽は、その歌のあいだ、一度も懐中時計を見なかった","k":"END-R2:R2-3"},
+{"id":"R2-12","t":"band","x":"最後の一音が消えても、誰も拍手をしなかった。白瀬は、仮面を手に持ったまま、深く頭を下げた","k":"END-R2:R2-12"},
+{"id":"R2-13","t":"line","w":"kuroba","x":"……変わらんな。あの頃も、きみは、こうして、誰のものにもならずに歌っていた","k":"END-R2:R2-13"},
+{"id":"R2-14","t":"band","x":"灰谷は、鍵盤のふたを、音を立てずに閉じた。言いそびれた言葉は、その夜も、ふたの内側にしまわれたままだった","k":"END-R2:R2-14"},
+{"id":"R2-16","t":"band","x":"みゅあは、空になったグラスを、ひとつずつトレイに集めた。黒羽のグラスは、一口も減っていなかった","k":"END-R2:R2-16"},
+{"id":"R2-15","t":"line","w":"shirase","x":"……おやすみなさい、みなさん。今夜の歌は、わたしだけのものにさせてください","k":"END-R2:R2-15"},
+{"id":"R2-17","t":"band","x":"そう言って、階段を上がる白瀬の背中を、誰も呼び止めなかった。呼び止める言葉を持っていたのは、ピアノの前の1人だけで、その人は、黙って見送った","k":"END-R2:R2-17"},
+{"id":"R2-18","t":"line","w":"sorashido","x":"(小声で)……いい歌でした。……なのに、どうして、こんなに寂しいんでしょう","e":"troubled","k":"END-R2:R2-18"},
+{"id":"R2-19","t":"band","x":"暖炉の火が落ちるまで、ピアノの前の椅子は、温かいままだった。灰谷が席を立ったのは、2階の扉の閉まる音を聞いてからだった","k":"END-R2:R2-19"},
 {"id":"R2-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-R2:R2-4"}],"ending":{"id":"END-R2","kind":"ifroute","label":"もしも","name":"ひとりの歌"}},
 {"id":"END-R3","chapter":"END","title":"もしも「釣りはいらない」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-RW","rows":[{"id":"R3-1","t":"band","x":"十三番目の鐘 エンディング「釣りはいらない」","k":"END-R3:R3-1"},
+{"id":"R3-10","t":"band","x":"黒羽の足音が2階へ消えると、ホールには、ピアノの音と、懐中時計の秒を刻む音だけが残った","k":"END-R3:R3-10"},
+{"id":"R3-11","t":"line","w":"haitani","x":"……釣りはいらない、か。あの人らしい払い方です","k":"END-R3:R3-11"},
+{"id":"R3-12","t":"line","w":"shirase","x":"……払ってもらうような時間では、ありませんのに","note":"それでも、灰谷のほうへ、1歩だけ近づく","k":"END-R3:R3-12"},
+{"id":"R3-13","t":"line","w":"myua","x":"(小声で)……ちょっと待って。黒羽さん、もしかして、いい人……？ いや、ちがう、たぶんちがう……","e":"troubled","k":"END-R3:R3-13"},
 {"id":"R3-2","t":"band","x":"残りの曲を、白瀬と灰谷が踊ったのか、ただ並んで聞いていたのか。ピアノの上の懐中時計だけが、その時間を数えていた","k":"END-R3:R3-2"},
 {"id":"R3-3","t":"band","x":"次の朝、黒羽は、いつもより少しだけ遅く、食堂に下りてきた","k":"END-R3:R3-3"},
+{"id":"R3-14","t":"band","x":"黒羽は、ピアノの上の懐中時計を、黙って胸のポケットへ戻した。鎖の先が、少しだけ温かかった","k":"END-R3:R3-14"},
+{"id":"R3-15","t":"line","w":"kuroba","x":"……時計が、ひと晩で、ずいぶん遅れたな。……まあいい。たまには、遅れる時計も悪くない","k":"END-R3:R3-15"},
+{"id":"R3-17","t":"line","w":"haitani","x":"……黒羽さん。昨夜の時間は、お返しできませんが、お礼は言わせてください","k":"END-R3:R3-17"},
+{"id":"R3-18","t":"line","w":"kuroba","x":"(新聞から目を上げずに)……礼など要らん。釣りはいらんと言った","k":"END-R3:R3-18"},
+{"id":"R3-19","t":"band","x":"それでも、黒羽のコーヒーには、その朝だけ、角砂糖が1つ添えてあった。誰が添えたのかは、白瀬だけが知っていた","k":"END-R3:R3-19"},
+{"id":"R3-20","t":"line","w":"myua","x":"(トレイを抱えて)……もう、大人、ややこしすぎぢゃん……。でも、ちょっとだけ、いいなって思った","e":"troubled","k":"END-R3:R3-20"},
+{"id":"R3-21","t":"band","x":"ピアノの上には、時計の跡が、丸く小さく残っていた。灰谷は、その跡を指でなぞってから、ふたを閉じた","k":"END-R3:R3-21"},
+{"id":"R3-16","t":"band","x":"手すりの上の革の手袋は、朝には、持ち主の席の横に、そっと置かれていた","k":"END-R3:R3-16"},
 {"id":"R3-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-R3:R3-4"}],"ending":{"id":"END-R3","kind":"ifroute","label":"もしも","name":"釣りはいらない"}},
 {"id":"OUT-RW","chapter":"END","title":"画面の前で(仮面のワルツのあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-RW-0","t":"band","x":"画面の前。エンディングの曲が、三拍子で流れている","k":"OUT-RW:OUT-RW-0"},
 {"id":"OUT-RW-1","t":"line","w":"myua","x":"待って、なにこれ、まぢドキドキしたんだけど！ 映画ぢゃん……！","f":"far","e":"excited","k":"OUT-RW:OUT-RW-1"},
-{"id":"OUT-RW-2","t":"line","w":"mochimaru","x":"……ゲームの中で、黒羽さまが、ちょっとだけかっこよかったっちー","k":"OUT-RW:OUT-RW-2"},
+{"id":"OUT-RW-2","t":"line","w":"kiki","x":"ゲームの中の黒羽さん、ちょっとだけかっこよかったでつ","e":"happy","k":"OUT-RW:OUT-RW-2"},
 {"id":"OUT-RW-3","t":"line","w":"sorashido","x":"事件が起きなかった夜も、ちゃんと何かが起きている。……そういう書き方ですね","e":"normal","k":"OUT-RW:OUT-RW-3"},
 {"id":"OUT-RW-4","t":"line","w":"dra","x":"ゲームの中のおで、仮面の下で、ずっと食ってた。えへへ","e":"happy","k":"OUT-RW:OUT-RW-4"},
-{"id":"OUT-RW-5","t":"line","w":"kiki","x":"白瀬さん、最後はちょっとだけ、前を向けた気がしまつ","e":"happy","k":"OUT-RW:OUT-RW-5"},
+{"id":"OUT-RW-5","t":"line","w":"erubin","x":"白瀬さん、最後はちょっとだけ、前を向けた気がするね","e":"normal","k":"OUT-RW:OUT-RW-5"},
 {"id":"OUT-RW-6","t":"line","w":"atsu","x":"……本編だと、黒羽さんと白瀬さんに、こんな夜は来なかったんだよね","e":"normal","k":"OUT-RW:OUT-RW-6"},
 {"id":"OUT-RW-7","t":"band","x":"画面の中で、誰もいないピアノのふたが、そっと閉じた","k":"OUT-RW:OUT-RW-7"}],"outside":true},
-{"id":"TK-1","chapter":"END","title":"音符の落書き","cond":null,"bgm":"kaze_ga_soyogu","bg":"壁の中の通り道","next":"TK-2","rows":[{"id":"TK-1-1","t":"band","x":"——これは、何も起きなかった一日の話","k":"TK-1:TK-1-1"},
-{"id":"TK-1-2","t":"band","x":"雪の日の昼。暖炉わきの板の奥の通り道を、助手たちは、探検ごっこのように進んでいた","k":"TK-1:TK-1-2"},
+{"id":"TK-1","chapter":"END","title":"音符の落書き","cond":null,"bgm":"kaze_ga_soyogu","bg":"壁の中の通り道","next":"TK-2","rows":[{"id":"TK-1-1","t":"band","x":"——これは、黒いサンタの来なかった冬の、何も起きなかった一日の話","k":"TK-1:TK-1-1"},
+{"id":"TK-1-2","t":"band","x":"雪の日の昼。そうじの途中でもちまるが見つけた、暖炉わきの板の奥の通り道を、助手たちは、探検ごっこのように進んでいた","k":"TK-1:TK-1-2"},
 {"id":"TK-1-3","t":"line","w":"myua","x":"ねえねえ、ここ見て！ 壁の下のほうに、ちっちゃい音符の落書きがある！ 点々って、奥まで続いてる！","e":"excited","k":"TK-1:TK-1-3"},
 {"id":"TK-1-4","t":"line","w":"momosuke","x":"かわいい♡ 子どもが描いたみたいな音符だよ","e":"excited","k":"TK-1:TK-1-4"},
 {"id":"TK-1-5","t":"band","x":"音符をたどってかがむと、壁の板の1枚に、指の入るくぼみがあった。引くと、手のひらほどの小さな棚が現れた","k":"TK-1:TK-1-5"},
@@ -74064,7 +75043,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"TK-2b","chapter":"END","title":"持ち物しらべ","cond":null,"bgm":"kaze_ga_soyogu","bg":"ペンションのホール","next":"TK-3","rows":[{"id":"TK-2b-1","t":"band","x":"あつは、まじめな顔で、ソラシドのくつ、ハンカチ、のどあめ、と順番に調べていった","k":"TK-2b:TK-2b-1"},
 {"id":"TK-2b-2","t":"line","w":"sorashido","x":"ちょ、ちょっと、何をしているんですか！ のどあめまで、数えないでください！","e":"surprise","k":"TK-2b:TK-2b-2"},
 {"id":"TK-2b-3","t":"line","w":"myua","x":"1つめ、2つめ、3つめ……4つめ、どれみふぁソラシド～♪のパソコン！","e":"excited","k":"TK-2b:TK-2b-3"},
-{"id":"TK-2b-4","t":"line","w":"sorashido","x":"……真実はいつもひとつ! ワトソンくんの中にも、宝はありません","e":"excited","k":"TK-2b:TK-2b-4"},
+{"id":"TK-2b-4","t":"line","w":"sorashido","x":"……結論です。ワトソンくんの中にも、宝はありません","e":"normal","k":"TK-2b:TK-2b-4"},
 {"id":"TK-2b-5","t":"line","w":"watson","x":"記録しました。わたしの中にも、宝はありません。……少し、残念です","e":"recording","k":"TK-2b:TK-2b-5"},
 {"id":"TK-2b-6","t":"line","w":"sorashido","x":"それも、記録しなくていいです。……階段です。たぶん、階段です","e":"troubled","k":"TK-2b:TK-2b-6"}],"jumpOnly":true},
 {"id":"TK-3","chapter":"END","title":"4段目","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"ペンションのホール","next":"TK-4","rows":[{"id":"TK-3-1","t":"band","x":"ホールの階段の下。みんなで並んで、1段ずつ、歌いながらのぼる","k":"TK-3:TK-3-1"},
@@ -74117,18 +75096,43 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"TK-6b-8","t":"line","w":"myua","x":"……もう、あたしも1枚もらうぢゃん","e":"happy","k":"TK-6b:TK-6b-8"},
 {"id":"TK-6b-9","t":"band","x":"気がつくと、缶は空っぽになっていた。2階のオルゴールの前には、まだ、誰も戻っていない","k":"TK-6b:TK-6b-9"}],"jumpOnly":true},
 {"id":"END-T1","chapter":"END","title":"もしも「最後の一音」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-TK","rows":[{"id":"T1-1","t":"band","x":"十三番目の鐘 エンディング「最後の一音」","k":"END-T1:T1-1"},
+{"id":"T1-10","t":"band","x":"星を飾ったのは、背の高いドラだった。ももすけが下から1つずつ手渡し、えるびんが、少し離れた所からカメラを構えた","k":"END-T1:T1-10"},
+{"id":"T1-11","t":"line","w":"momosuke","x":"ドラちゃん、もっと右！ ……あ、行きすぎ！ ……うん、そこ！","e":"happy","k":"END-T1:T1-11"},
+{"id":"T1-12","t":"line","w":"dra","x":"おで、星、落とさないぞ。……宝だからな","e":"happy","k":"END-T1:T1-12"},
+{"id":"T1-13","t":"line","w":"erubin","x":"……いい写真になったよ。地図の絵と、同じ形のツリーだ","e":"normal","k":"END-T1:T1-13"},
 {"id":"T1-2","t":"band","x":"その夜、ホールのクリスマスツリーに、金色の紙の星が、いくつも飾られた。いちばん大きな1つは、てっぺんに。地図の屋根の上の星と、同じ形だった","k":"END-T1:T1-2"},
 {"id":"T1-3","t":"band","x":"カードは、イチーカが、オルゴールの引き出しへ戻した。「持ち主が、いつか自分で見つけられるように」と","k":"END-T1:T1-3"},
+{"id":"T1-14","t":"line","w":"ichika","x":"このカードは、わたしが持っていていい物ではありません。……持ち主が、いつか帰ってきた時のために","k":"END-T1:T1-14"},
+{"id":"T1-15","t":"band","x":"ツリーの星は、暖炉の火を映して、夜じゅう、ちらちらと揺れていた","k":"END-T1:T1-15"},
+{"id":"T1-16a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"事件は無かったけど、謎はあったね。……解けて、よかった","e":"normal","k":"END-T1:T1-16a"},
+{"id":"T1-16s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"事件はありませんでしたが、謎はありました。……解けて、よかったです","e":"normal","k":"END-T1:T1-16s"},
+{"id":"T1-17","t":"band","x":"夕ごはんのあと、みゅあは、宝の地図を丁寧に折りたたんで、オルゴールの引き出しの上に置いた。次の小さな音楽家が、また見つけられるように","k":"END-T1:T1-17"},
+{"id":"T1-18","t":"line","w":"dra","x":"おで、今日、クッキー1枚も食べてないぞ。……宝さがし、楽しかったからな","e":"happy","k":"END-T1:T1-18"},
+{"id":"T1-19","t":"line","w":"mochimaru","x":"ドラさん、ポケットからクッキーのかけらが出てるっちー","k":"END-T1:T1-19"},
+{"id":"T1-20","t":"line","w":"dra","x":"……これは、地図の、目印だ","e":"troubled","k":"END-T1:T1-20"},
+{"id":"T1-21","t":"band","x":"みんなが寝静まったあと、2階の奥の部屋から、もう一度だけ、子守歌が流れた。誰がねじを巻いたのかは、誰も知らない","k":"END-T1:T1-21"},
 {"id":"T1-4","t":"band","x":"何も起きなかった一日。オルゴールの子守歌は、夜おそくまで、2階のいちばん奥から、小さく聞こえていた","k":"END-T1:T1-4"},
 {"id":"T1-5","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-T1:T1-5"}],"ending":{"id":"END-T1","kind":"ifroute","label":"もしも","name":"最後の一音"}},
 {"id":"END-T2","chapter":"END","title":"もしも「宝はおなかの中」","cond":null,"bgm":"kaze_ga_soyogu","bg":"台所","next":"OUT-TK","rows":[{"id":"T2-1","t":"band","x":"十三番目の鐘 エンディング「宝はおなかの中」","k":"END-T2:T2-1"},
+{"id":"T2-10","t":"line","w":"mochimaru","x":"……クリスマス会まで、あと何日だと思ってるっちー！ 焼き直しっちー！ 全部、焼き直しっちー！","k":"END-T2:T2-10"},
+{"id":"T2-11","t":"line","w":"dra","x":"……ごめん、もちまる。……でも、うまかった","e":"troubled","k":"END-T2:T2-11"},
+{"id":"T2-12","t":"band","x":"その夜の台所は、甘い匂いでいっぱいになった。みゅあが粉をふるい、ソラシドが温度を計り、ドラが、焼けたそばから1枚ずつ数を減らしていった","k":"END-T2:T2-12"},
+{"id":"T2-13","t":"line","w":"sorashido","x":"……ドラさん。今のは、味見ではなく、ただのおやつです","e":"troubled","k":"END-T2:T2-13"},
+{"id":"T2-14","t":"line","w":"dra","x":"味見だ。……宝の、味見だ","e":"happy","k":"END-T2:T2-14"},
 {"id":"T2-2","t":"band","x":"クリスマス会のクッキーは、もちまるが、夜中までかけて焼き直した。ドラは、そのそばで、ずっと味見の係をしていた","k":"END-T2:T2-2"},
 {"id":"T2-3","t":"band","x":"宝の地図は、台所のテーブルの上に、置かれたままになった。屋根の上の大きな星は、まだ、誰にも見つけてもらっていない","k":"END-T2:T2-3"},
+{"id":"T2-15","t":"band","x":"地図の端には、ドラのクッキーのくずが、小さな足あとのように、点々と残っていた","k":"END-T2:T2-15"},
+{"id":"T2-17","t":"line","w":"momosuke","x":"ねえ、地図の屋根の上の星、まだ見つかってないよ？ 明日、またやろうよ！","e":"happy","k":"END-T2:T2-17"},
+{"id":"T2-18","t":"line","w":"dra","x":"うん。……明日は、おやつの前に、上を探す。……たぶん","e":"happy","k":"END-T2:T2-18"},
+{"id":"T2-19","t":"band","x":"けれど次の日は、クリスマス会の準備で、誰も地図のことを思い出さなかった。焼き直したクッキーは、前のよりも少しだけ、こげていた","k":"END-T2:T2-19"},
+{"id":"T2-20","t":"band","x":"クリスマス会のテーブルの真ん中には、空になった花の絵の缶が、飾りの代わりに置かれた。ドラが、どうしても、と言って譲らなかったから","k":"END-T2:T2-20"},
+{"id":"T2-21","t":"line","w":"mochimaru","x":"……来年は、缶を2つ隠すっちー。1つは、ドラさんに見つかる用っちー","k":"END-T2:T2-21"},
+{"id":"T2-16","t":"band","x":"2階の奥では、ねじを巻かれないオルゴールが、最後の一音を、静かに待っていた","k":"END-T2:T2-16"},
 {"id":"T2-4","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-T2:T2-4"}],"ending":{"id":"END-T2","kind":"ifroute","label":"もしも","name":"宝はおなかの中"}},
 {"id":"OUT-TK","chapter":"END","title":"画面の前で(壁の中の宝の地図のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-TK-0","t":"band","x":"画面の前。エンディングの曲が、ゆっくりと流れている","k":"OUT-TK:OUT-TK-0"},
 {"id":"OUT-TK-1","t":"line","w":"myua","x":"誰も死なないし、宝さがしだし、まぢ平和だった……！ こういう日がほしかったぢゃん","f":"far","e":"excited","k":"OUT-TK:OUT-TK-1"},
 {"id":"OUT-TK-2","t":"line","w":"dra","x":"ゲームの中のおで、クッキーのほう選ばれても、ちゃんと幸せそうだった。えへへ","e":"happy","k":"OUT-TK:OUT-TK-2"},
-{"id":"OUT-TK-3","t":"line","w":"mochimaru","x":"……ゲームの中のぼく、クッキーを焼き直してて、えらかったっちー","k":"OUT-TK:OUT-TK-3"},
+{"id":"OUT-TK-3","t":"line","w":"dra","x":"ゲームの中のもちまる、クッキー焼き直してて、えらかったな","e":"happy","k":"OUT-TK:OUT-TK-3"},
 {"id":"OUT-TK-4","t":"line","w":"sorashido","x":"……ゲームの中で、自分の名前が暗号になっていたのは、少し恥ずかしかったです","e":"troubled","k":"OUT-TK:OUT-TK-4"},
 {"id":"OUT-TK-5","t":"line","w":"kiki","x":"でも、ソ・ラ・シ・ドって、のぼっていく音で、明るくていい名前でつ","e":"happy","k":"OUT-TK:OUT-TK-5"},
 {"id":"OUT-TK-6","t":"line","w":"kyuko","x":"……本編だと、俺の部屋のオルゴール、誰が巻いてたんだっけね","e":"normal","k":"OUT-TK:OUT-TK-6"},
@@ -74254,37 +75258,61 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"UW-8-21","t":"band","x":"小さな子の泣き声のかわりに、笑い声がした。その声ごと、ホールが白い光に溶けていった","k":"UW-8:UW-8-21"}],"jumpOnly":true},
 {"id":"END-U1","chapter":"END","title":"もしも「正しい鐘」","cond":null,"bgm":"close_to_your_heart_alt","bg":"monhero_town(画面のわくの中)","next":"OUT-UW1","rows":[{"id":"U1-1","t":"band","x":"十三番目の鐘 エンディング「正しい鐘」","k":"END-U1:U1-1"},
 {"id":"U1-2","t":"band","x":"——12年後。12月。モンヒロの町に、今年初めての雪が降った","k":"END-U1:U1-2"},
-{"id":"U1-3","t":"band","x":"雪山のペンションからの招待状は、どこからも届かなかった。あの柱時計は、毎年、正しい時刻に0時の鐘を鳴らしている","k":"END-U1:U1-3"},
+{"id":"U1-3","t":"band","x":"『黒いサンタ』の名の二通目の招待状は、誰のもとにも届かなかった。あの柱時計は、毎年、正しい時刻に0時の鐘を鳴らしている","k":"END-U1:U1-3"},
+{"id":"U1-15","t":"band","x":"ペンション・シュプールの宿帳には、毎年、同じ親子の名前が書かれる。12月24日、ご到着。12月26日、ご出発","k":"END-U1:U1-15"},
+{"id":"U1-11","t":"band","x":"町の広場には、大きなもみの木が立っていた。助手たちは、それぞれの箱を抱えて集まってくる。どの箱にも、黒い紙は巻かれていない","k":"END-U1:U1-11"},
 {"id":"U1-4","t":"line","w":"sorashido","x":"全員、そろいました。……今年のクリスマス会は、町でやりましょう","e":"normal","k":"END-U1:U1-4"},
 {"id":"U1-5","t":"band","x":"♪……ポロン、ポロロン……(広場の向こうを、ローズ色の髪の親子が、子守歌を口ずさみながら通りすぎていく)","fx":["se"],"se":"music","k":"END-U1:U1-5"},
 {"id":"U1-6","t":"line","w":"dra","x":"……今の歌。おで、どこかで聞いた気がする","e":"normal","k":"END-U1:U1-6"},
 {"id":"U1-7","t":"line","w":"watson","x":"記録には、ありません。……ありません、が","e":"thinking","k":"END-U1:U1-7"},
 {"id":"U1-8","t":"band","x":"誰も、追いかけなかった。追いかける理由を、誰も持っていなかった","k":"END-U1:U1-8"},
+{"id":"U1-12","t":"line","w":"atsu","x":"……ばこっちゃん。俺たち、なんか、大事なことを忘れてない？","e":"normal","k":"END-U1:U1-12"},
+{"id":"U1-13","t":"line","w":"sorashido","x":"……忘れているのなら、それはきっと、忘れてもいいことです。今年は、誰も泣いていませんから","e":"normal","k":"END-U1:U1-13"},
+{"id":"U1-14","t":"band","x":"広場の時計台が、正しい時刻に、0時の鐘を打った。歌声は、雪の向こうで、まだかすかに続いていた","k":"END-U1:U1-14"},
+{"id":"U1-16","t":"band","x":"ワトソンくんは、その夜の記録の最後に、1行だけ書き足した。『広場で、知らない親子の歌を聞いた。理由は分からないが、記録しておきたかった』","k":"END-U1:U1-16"},
+{"id":"U1-17","t":"line","w":"dra","x":"……おで、なんか、クッキーを1枚、誰かに分けたい気分だ。……誰にだろうな","e":"normal","k":"END-U1:U1-17"},
 {"id":"U1-9","t":"band","x":"——根本は、直った。だから、あの子は、母と一緒に聖夜を過ごし、名探偵の助手には、ならなかった","k":"END-U1:U1-9"},
 {"id":"U1-10","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-U1:U1-10"}],"ending":{"id":"END-U1","kind":"ifroute","label":"もしも","name":"正しい鐘"}},
 {"id":"OUT-UW1","chapter":"END","title":"画面の前で(正しい鐘のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-UW1-1","t":"band","x":"画面の前。広場の親子が、画面の端から見えなくなった","k":"OUT-UW1:OUT-UW1-1"},
 {"id":"OUT-UW1-2","t":"line","w":"kyuko","x":"……ゲームの中の俺、助手になってないじゃん。……ほい、ちょっと、さみしいんだけど","e":"troubled","k":"OUT-UW1:OUT-UW1-2"},
-{"id":"OUT-UW1-3","t":"line","w":"myua","x":"きゅうこちゃん、こっちにはちゃんといるよね……？","e":"troubled","k":"OUT-UW1:OUT-UW1-3"},
+{"id":"OUT-UW1-3","t":"line","w":"myua","x":"きゅきゅ、こっちにはちゃんといるよね……？","e":"troubled","k":"OUT-UW1:OUT-UW1-3"},
 {"id":"OUT-UW1-4","t":"line","w":"kyuko","x":"いるいる。……でも、お母さんと歌ってたなら、ゲームの中の俺は、それでいいや","e":"normal","k":"OUT-UW1:OUT-UW1-4"},
 {"id":"OUT-UW1-5","t":"line","w":"sorashido","x":"根本を直したら、事件ごと、出会いも消えました。……上書きって、そういうことなんですね","e":"normal","k":"OUT-UW1:OUT-UW1-5"},
 {"id":"OUT-UW1-6","t":"band","x":"画面の中の柱時計は、正しい時刻を刻んでいた","k":"OUT-UW1:OUT-UW1-6"}],"outside":true},
 {"id":"END-U2","chapter":"END","title":"もしも「ふもとの灯り」","cond":null,"bgm":"melo_sad_song_short","bg":"ペンションのホール","next":"OUT-UW2","rows":[{"id":"U2-1","t":"band","x":"十三番目の鐘 エンディング「ふもとの灯り」","k":"END-U2:U2-1"},
 {"id":"U2-2","t":"band","x":"その夜、カノンは、早すぎた鐘より前に戻った。熱は、明け方に下がった","k":"END-U2:U2-2"},
 {"id":"U2-3","t":"band","x":"春。雪がとけた崖の下で、ひびの入った画面が1つ見つかった。最後の記録が、まだ残っていた","k":"END-U2:U2-3"},
+{"id":"U2-10","t":"band","x":"画面を拾ったのは、雪どけの崖を見回りに来た、宿の世話役だった。もちまるは、その画面を、両手で包むように持って帰った","k":"END-U2:U2-10"},
+{"id":"U2-11","t":"line","w":"mochimaru","x":"……知らない人の、知らない機械っちー。……でも、あの夜、この人が、カノンさんを返してくれたっちー","k":"END-U2:U2-11"},
 {"id":"U2-4","t":"line","w":"watson","x":"……23時41分。あつさんは、『先に行って』と言いました。あつさんは、笑っていました。……記録、ここまで","e":"glitch","k":"END-U2:U2-4"},
+{"id":"U2-12","t":"band","x":"カノンは、その画面を、2階の部屋の作業机に置いた。オルゴールの隣に。名前も知らない客の、たった1つの忘れ物として","k":"END-U2:U2-12"},
+{"id":"U2-13","t":"line","n":"カノン","x":"……お名前も、聞けなかった。笑って、先に行って、って。……ありがとうも、言えなかった","k":"END-U2:U2-13"},
+{"id":"U2-14","t":"line","n":"幼いきゅうこ","x":"……お母さん。その人、サンタさんだったの？","k":"END-U2:U2-14"},
+{"id":"U2-15","t":"line","n":"カノン","x":"……そうね。きっと、そう。赤い服じゃなかったけれど","k":"END-U2:U2-15"},
 {"id":"U2-5","t":"band","x":"——12年後。ペンション・シュプールでは、吹雪の夜になると、裏口のかんぬきを開け、扉の外にランプを1つ下げる","k":"END-U2:U2-5"},
 {"id":"U2-6","t":"band","x":"外で迷った人が、灯りを目印に、戻ってこられるように。……もう、誰も戻ってこない夜にも","k":"END-U2:U2-6"},
+{"id":"U2-16","t":"band","x":"ランプを下げるのは、イチーカの役目になった。祖父から聞いた話を、彼女は、毎年、新しく来た客に話して聞かせる","k":"END-U2:U2-16"},
+{"id":"U2-17","t":"line","w":"ichika","x":"昔、吹雪の夜に、知らないお客さまが、ある人を送り届けてくださったのです。……そのお客さまだけは、戻られませんでした","k":"END-U2:U2-17"},
 {"id":"U2-7","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-U2:U2-7"}],"ending":{"id":"END-U2","kind":"ifroute","label":"もしも","name":"ふもとの灯り"}},
 {"id":"OUT-UW2","chapter":"END","title":"画面の前で(ふもとの灯りのあと)","cond":null,"bgm":"melo_sad_song_short","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-UW2-1","t":"band","x":"画面の前。しばらく、誰も口をきかなかった","k":"OUT-UW2:OUT-UW2-1"},
 {"id":"OUT-UW2-2","t":"line","w":"atsu","x":"……ゲームの中の俺、かっこつけすぎでしょ。……笑えないな、これ","e":"troubled","k":"OUT-UW2:OUT-UW2-2"},
 {"id":"OUT-UW2-3","t":"line","w":"erubin","x":"……薬屋の戸を開けたの、ちっちゃい頃の俺だった。ゲームの中の話でも、ちょっとだけ、うれしい","e":"normal","k":"OUT-UW2:OUT-UW2-3"},
-{"id":"OUT-UW2-4","t":"line","w":"sorashido","x":"1人を送り届けたら、あつくんと、ワトソンくんが戻れませんでした。……あの扉は、また閉まりました","e":"troubled","k":"OUT-UW2:OUT-UW2-4"},
+{"id":"OUT-UW2-4","t":"line","w":"sorashido","x":"1人を送り届けたら、あつさんと、ワトソンくんが戻れませんでした。……あの扉は、また閉まりました","e":"troubled","k":"OUT-UW2:OUT-UW2-4"},
 {"id":"OUT-UW2-5","t":"line","w":"kiki","x":"でも、ランプを下げるようになったでつ。……今度は、外にいる人のためでつ","e":"crying","k":"OUT-UW2:OUT-UW2-5"},
 {"id":"OUT-UW2-6","t":"band","x":"画面の中で、裏口のランプが、雪の中に小さく揺れていた","k":"OUT-UW2:OUT-UW2-6"}],"outside":true},
 {"id":"END-U3","chapter":"END","title":"もしも「黒いサンタはいなかった」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ペンションのホール","next":"OUT-UW3","rows":[{"id":"U3-1","t":"band","x":"十三番目の鐘 エンディング「黒いサンタはいなかった」","k":"END-U3:U3-1"},
 {"id":"U3-2","t":"band","x":"その聖夜、ペンションの誰も、亡くならなかった。黒いサンタの言い伝えは、ふもとの町の、誰の口にものぼらなかった","k":"END-U3:U3-2"},
+{"id":"U3-10","t":"band","x":"明け方、熱の下がった子のそばで、カノンは、窓の外を指さした小さな子の頭を、何度も撫でた。ありがとう、と、その子が眠ってしまうまで","k":"END-U3:U3-10"},
+{"id":"U3-11","t":"line","n":"ももすけの母","x":"この子、窓の外の物を何でも、おばけだ、黒いサンタだって言うんですよ。……でも、今夜は、ちゃんと見てくれた","k":"END-U3:U3-11"},
+{"id":"U3-12","t":"band","x":"黒羽は、朝一番に、山を下りていった。懐中時計の針を、誰にも見られないように、そっと合わせ直してから","k":"END-U3:U3-12"},
 {"id":"U3-3","t":"band","x":"——12年後。あの夜の小さな子は、大きくなっても、雪の夜には窓の外を見る癖が抜けなかった","k":"END-U3:U3-3"},
 {"id":"U3-4","t":"band","x":"怖いからではない。外に誰か立っていたら、すぐに大人を呼んで、扉を開けられるように","k":"END-U3:U3-4"},
+{"id":"U3-13","t":"band","x":"吹雪で足止めされた2人の客と、その機械が、どこへ帰っていったのか。宿帳の客の欄は、なぜか、朝には白紙に戻っていた","k":"END-U3:U3-13"},
+{"id":"U3-13b","t":"band","x":"ワトソンくんの中の、この夜の記録も、同じ朝に消えていた。12年前に誰が何をしたのかを覚えている物は、窓の外を見る子の記憶のほかに、何も残らなかった","k":"END-U3:U3-13b"},
+{"id":"U3-14","t":"band","x":"ただ、窓の外を見る子は、大きくなっても覚えていた。目の高さを合わせて、一緒に窓の外を見てくれた、知らない人のことを","k":"END-U3:U3-14"},
+{"id":"U3-15","t":"band","x":"12年後の聖夜。暖炉の前で、大きくなった子が、小さな子たちにココアを配っている","k":"END-U3:U3-15"},
+{"id":"U3-16","t":"band","x":"窓の外は、静かな雪。誰も立っていない。それを確かめてから、その人は、ようやく自分のココアに口をつけた","k":"END-U3:U3-16"},
+{"id":"U3-17","t":"band","x":"ココアの湯気の向こうで、柱時計が、正しい時刻に、12の鐘を打った","k":"END-U3:U3-17"},
 {"id":"U3-5","t":"band","x":"だから、事件は起きなかった。名探偵が呼ばれる夜も、来なかった","k":"END-U3:U3-5"},
 {"id":"U3-6","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-U3:U3-6"}],"ending":{"id":"END-U3","kind":"ifroute","label":"もしも","name":"黒いサンタはいなかった"}},
 {"id":"OUT-UW3","chapter":"END","title":"画面の前で(黒いサンタはいなかったのあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-UW3-1","t":"band","x":"画面の前。ソラシドが、起動画面の古い本を開いた","k":"OUT-UW3:OUT-UW3-1"},
@@ -74293,6 +75321,68 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-UW3-4","t":"line","w":"dra","x":"おで、白い本、ちょっとさびしい。……でも、こっちのほうが、いい","e":"troubled","k":"OUT-UW3:OUT-UW3-4"},
 {"id":"OUT-UW3-5","t":"line","w":"sorashido","x":"誰も亡くならない夜。……だから、この事件簿も、始まりませんでした","e":"normal","k":"OUT-UW3:OUT-UW3-5"},
 {"id":"OUT-UW3-6","t":"band","x":"真っ白な頁のあいだに、白紙のしおりが1枚だけ、挟まったままだった","k":"OUT-UW3:OUT-UW3-6"}],"outside":true},
+{"id":"VK-1","chapter":"END","title":"裏口の外","cond":null,"bgm":"melo_sad_song_short","bg":"夜の裏口(吹雪)","next":"END-V1","rows":[{"id":"VK-1-1","t":"band","x":"——第2章の夜。裏口の外で、黒羽 宗一郎が見ていたもの","k":"VK-1:VK-1-1"},
+{"id":"VK-1-2","t":"band","x":"停電の台所を抜けて、裏口の扉を押す。吹雪が、顔に叩きつけてきた","hush":1,"se":"L.wind","k":"VK-1:VK-1-2"},
+{"id":"VK-1-3","t":"line","w":"kuroba","x":"(心の中で)……『楽譜を返す。裏口の外で』。ふざけた紙だ。……だが、あれは、わたしの楽譜だ","k":"VK-1:VK-1-3"},
+{"id":"VK-1-4","t":"band","x":"ランタンの灯りの輪の外は、白い闇。待っても、誰も来ない。雪だけが、コートの肩に積もっていく","k":"VK-1:VK-1-4"},
+{"id":"VK-1-5","t":"band","x":"ボーン……(宿の中で、柱時計が鳴る)","se":"bell","k":"VK-1:VK-1-5"},
+{"id":"VK-1-6","t":"line","w":"kuroba","x":"(心の中で)……0時。……いや。早い。まだ、針は——","k":"VK-1:VK-1-6"},
+{"id":"VK-1-7","t":"band","x":"背中で、かんぬきの落ちる音がした","wait":1000,"ax":["hit"],"se":"S.lock","k":"VK-1:VK-1-7"},
+{"id":"VK-1-8","t":"line","w":"kuroba","x":"……おい。……おい！ 開けろ！ わたしだ、黒羽だ！","f":"close","k":"VK-1:VK-1-8"},
+{"id":"VK-1-9","t":"band","x":"どん、どん、どん！(拳で、扉を叩く)","fx":["se"],"se":"F.knock-heavy-1","k":"VK-1:VK-1-9"},
+{"id":"VK-1-10","t":"band","x":"扉の向こうに、誰かがいる。かんぬきのすぐ内側で、子どもが泣くような、細い息の音","ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"VK-1:VK-1-10"},
+{"id":"VK-1-11","t":"band","x":"叩く。叫ぶ。爪で、扉の板をかく。指先の皮が、板にもっていかれる。痛みは、すぐに、寒さに塗りつぶされた","tx":"fear","ax":["tunnel"],"k":"VK-1:VK-1-11"},
+{"id":"VK-1-12","t":"line","w":"kuroba","x":"(心の中で)……13分。……あの夜、わたしが進めた、13分。……あの女も、ここで、こうして——","k":"VK-1:VK-1-12"},
+{"id":"VK-1-13","t":"band","x":"扉を離れて、雪の中へ歩き出す。玄関へ回れば。……20歩。足が、雪から抜けない","k":"VK-1:VK-1-13"},
+{"id":"VK-1-14","t":"band","x":"膝が落ちる。横を向いた頬が、冷たい雪に埋まる。目だけが、まだ、裏口の灯りのほうを向いていた","ax":["fade"],"se":"F.fall-heavy","k":"VK-1:VK-1-14"},
+{"id":"VK-1-15","t":"band","x":"……あいつの、仕返し……か。……売れと、言っただけなのに……","tx":"mono","wait":1500,"ax":["last"],"k":"VK-1:VK-1-15"},
+{"id":"VK-1-16","t":"band","x":"雪に埋もれていく黒羽の背中を越えて、吹雪は、朝まで、裏口の扉を叩き続けた","fx":["dark"],"body":"kuroba","noBlood":true,"death":{"w":"kuroba","p":"裏口の外の雪原","h":"閉ざされた裏口のほうを見たまま、雪に顔を埋めて"},"k":"VK-1:VK-1-16"}],"jumpOnly":true},
+{"id":"END-V1","chapter":"END","title":"視点の編「十三分の裏口」","cond":null,"bgm":"melo_sad_song_short","bg":"朝の雪原","next":"AV1","rows":[{"id":"V1-1","t":"band","x":"十三番目の鐘 エンディング「十三分の裏口」","k":"END-V1:V1-1"},
+{"id":"V1-2","t":"band","x":"黒羽は、最後まで、扉を閉めたのは雪の中で亡くなった人だと思っていた。扉の内側で息を殺していたのが、その人の何だったのかを、知らないまま","k":"END-V1:V1-2"},
+{"id":"V1-3","t":"band","x":"12年前、13分進めた針は、12年たって、同じ13分を、黒羽自身に返した。返したのは、亡くなった人ではなかった","k":"END-V1:V1-3"},
+{"id":"V1-4","t":"band","x":"朝、雪の上で見つかった黒羽は、裏口のほうへ顔を向けていた。開くはずのない扉を、最後まで、待っていた","k":"END-V1:V1-4"},
+{"id":"V1-5","t":"band","x":"——閉め出した夜の13分は、閉め出された夜の13分になった","k":"END-V1:V1-5"},
+{"id":"V1-99","t":"band","x":"十三番目の鐘 —— 最期の頁、おしまい","k":"END-V1:V1-99"}],"ending":{"id":"END-V1","kind":"pov","label":"視点の編","name":"十三分の裏口"}},
+{"id":"VS-1","chapter":"END","title":"鏡の裏","cond":null,"bgm":"melo_sad_song_short","bg":"壁の中の通り道","next":"END-V2","rows":[{"id":"VS-1-1","t":"band","x":"——第5章の夜。鏡の裏で、白瀬 雪絵が聞いていたもの","k":"VS-1:VS-1-1"},
+{"id":"VS-1-2","t":"band","x":"気がついた時、背中に、冷たい板があった。真っ暗。息を吸うと、喉の奥まで、氷のような空気が入ってくる","hush":1,"k":"VS-1:VS-1-2"},
+{"id":"VS-1-3","t":"line","w":"shirase","x":"(心の中で)……鏡の廊下で、肩を叩かれて。振り向いて。……それから","k":"VS-1:VS-1-3"},
+{"id":"VS-1-4","t":"band","x":"手さぐりで、目の前の板を押す。動かない。指をかける所も無い。板1枚向こうで、ろうそくの灯りが、細く揺れている","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"VS-1:VS-1-4"},
+{"id":"VS-1-5","t":"band","x":"『白瀬さーん……！ どこでつかー……！』。ききの声。すぐ、そこだ","k":"VS-1:VS-1-5"},
+{"id":"VS-1-6","t":"line","w":"shirase","x":"……ここ……！ ききさん、ここです……！","note":"声が、かすれて、出ない","k":"VS-1:VS-1-6"},
+{"id":"VS-1-7","t":"band","x":"板を叩く。手袋の上からでは、音が鈍い。右の手袋を、口で外した。……鏡の下に、指1本ぶんの隙間がある","k":"VS-1:VS-1-7"},
+{"id":"VS-1-8","t":"band","x":"赤い手袋を、隙間から、外へ押し出す。誰かが、気づいてくれるように","k":"VS-1:VS-1-8"},
+{"id":"VS-1-9","t":"band","x":"素手で、板をかく。何度も。爪の間が熱くなって、すぐに、何も感じなくなる","tx":"fear","ax":["tunnel"],"k":"VS-1:VS-1-9"},
+{"id":"VS-1-10","t":"band","x":"2時。3時。ききの声が、かすれて、聞こえなくなった。最後の灯りが、鏡の向こうで、ちらちらと暗くなる","k":"VS-1:VS-1-10"},
+{"id":"VS-1-11","t":"line","w":"shirase","x":"(心の中で)……あの夜。かんぬきを閉めたのは、わたしの、この手。……あの人も、扉の向こうで、こうやって——","k":"VS-1:VS-1-11"},
+{"id":"VS-1-12","t":"band","x":"寒さが、ぬくもりのように感じられてくる。板にかけた指が、そのまま、動かなくなった","ax":["fade"],"se":"Q.fadeAway","k":"VS-1:VS-1-12"},
+{"id":"VS-1-13","t":"band","x":"……ききさん。……話すって、約束、したのに。……あの夜のこと、ちゃんと……","tx":"mono","wait":1500,"ax":["last"],"k":"VS-1:VS-1-13"},
+{"id":"VS-1-14","t":"band","x":"鏡の向こうで、最後のろうそくが、燃えつきた。白瀬の指は、板にかかったまま、もう動かなかった","fx":["dark"],"body":"shirase","noBlood":true,"death":{"w":"shirase","p":"鏡の裏の細い通り道","h":"鏡の裏に背中をつけて、板に指をかけたまま"},"k":"VS-1:VS-1-14"}],"jumpOnly":true},
+{"id":"END-V2","chapter":"END","title":"視点の編「鏡のすぐうしろ」","cond":null,"bgm":"melo_sad_song_short","bg":"鏡の廊下(ろうそく)","next":"AV2","rows":[{"id":"V2-1","t":"band","x":"十三番目の鐘 エンディング「鏡のすぐうしろ」","k":"END-V2:V2-1"},
+{"id":"V2-2","t":"band","x":"朝、鏡の下の隙間に挟まっていた赤い手袋は、白瀬が、自分で押し出した物だった。声の代わりに、外へ届いた、ただ1つの物","k":"END-V2:V2-2"},
+{"id":"V2-3","t":"band","x":"鏡の裏の板の何十本もの引っかき傷は、白瀬が自分の手で残した物だった。12年前、自分が閉めた扉の向こうで、誰かが同じように叩いていたことを、思いながら","k":"END-V2:V2-3"},
+{"id":"V2-4","t":"band","x":"白瀬は、言いかけた話の続きを、ききに話せなかった。ききは、そのあとも、見張りのノートの白瀬の欄を、空けたままにしておいた","k":"END-V2:V2-4"},
+{"id":"V2-5","t":"band","x":"——閉めた扉の内側と、閉められた扉の内側は、鏡1枚ぶんしか離れていなかった","k":"END-V2:V2-5"},
+{"id":"V2-99","t":"band","x":"十三番目の鐘 —— 最期の頁、おしまい","k":"END-V2:V2-99"}],"ending":{"id":"END-V2","kind":"pov","label":"視点の編","name":"鏡のすぐうしろ"}},
+{"id":"VC-1","chapter":"END","title":"雪の中の帰り道","cond":null,"bgm":"melo_sad_song_short","bg":"夜の裏口(吹雪)","next":"END-V3","rows":[{"id":"VC-1-1","t":"band","x":"——12年前の聖夜。ふもとから戻る雪の中で、カノンが思っていたこと","k":"VC-1:VC-1-1"},
+{"id":"VC-1-2","t":"band","x":"胸の中に、薬の包み。薬屋の戸を、何度も叩いて、やっともらえた物。吹雪で、前も後ろも、白い","hush":1,"se":"L.wind","k":"VC-1:VC-1-2"},
+{"id":"VC-1-3","t":"line","n":"カノン","x":"(心の中で)……0時の鐘で、裏口を開けて待っていてくれる。鐘の音のほうへ、歩けばいい","k":"VC-1:VC-1-3"},
+{"id":"VC-1-4","t":"band","x":"ボーン……(遠く、宿のほうで、鐘が鳴りはじめる)","se":"bell","k":"VC-1:VC-1-4"},
+{"id":"VC-1-5","t":"band","x":"鐘の音を目印に、雪をこぐ。灯りが見えた。裏口の扉。……手を伸ばす。押す","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"VC-1:VC-1-5"},
+{"id":"VC-1-6","t":"band","x":"開かない。かんぬきが、内側から下りている","ax":["hit"],"se":"S.lock","k":"VC-1:VC-1-6"},
+{"id":"VC-1-7","t":"line","n":"カノン","x":"……開けて。……開けてください！ 戻りました、カノンです……！","k":"VC-1:VC-1-7"},
+{"id":"VC-1-8","t":"band","x":"どん、どん……(手袋の拳で、扉を叩く)","fx":["se"],"se":"F.knock-wood-1","k":"VC-1:VC-1-8"},
+{"id":"VC-1-9","t":"band","x":"窓のほうへ回る。ガラスの向こうに、暖炉の灯り。小さな子が、こちらを指さして、泣きだした。……大人たちが、窓から、後ずさる","tx":"fear","ax":["tunnel"],"k":"VC-1:VC-1-9"},
+{"id":"VC-1-10","t":"line","n":"カノン","x":"(心の中で)……違うの。わたし、こわい物じゃ、ないの。……あの子が、2階で、熱を出して——","k":"VC-1:VC-1-10"},
+{"id":"VC-1-11","t":"band","x":"2階の窓から、かすかに、オルゴールの音が聞こえる。あの子が、ねじを巻いている。約束どおり、何度も、何度も","k":"VC-1:VC-1-11"},
+{"id":"VC-1-12","t":"band","x":"裏口へ戻ろうとして、雪に足を取られる。膝をつく。包みだけは、胸に、しっかりと抱いたまま","ax":["fade"],"se":"F.fall-heavy","k":"VC-1:VC-1-12"},
+{"id":"VC-1-13","t":"band","x":"……ねじ、巻いて、待っててね。……歌が止まらなければ、お母さん、ちゃんと、そっちへ……","tx":"mono","wait":1500,"ax":["last"],"k":"VC-1:VC-1-13"},
+{"id":"VC-1-14","t":"band","x":"2階の窓のオルゴールは、夜明けまで、止まらなかった","fx":["dark"],"body":"kanon","noBlood":true,"death":{"n":"カノン","p":"裏口から少し離れた雪原","h":"薬の包みを胸に抱いたまま、雪の上にうつ伏せで"},"k":"VC-1:VC-1-14"}],"jumpOnly":true},
+{"id":"END-V3","chapter":"END","title":"視点の編「鐘より先に」","cond":null,"bgm":"melo_sad_song_short","bg":"12年前の朝の雪原","next":"AV3","rows":[{"id":"V3-1","t":"band","x":"十三番目の鐘 エンディング「鐘より先に」","k":"END-V3:V3-1"},
+{"id":"V3-2","t":"band","x":"カノンが目印にした鐘は、13分、早く鳴った。鐘を頼りに戻った人が着いた時、扉は、もう閉まっていた","k":"END-V3:V3-2"},
+{"id":"V3-3","t":"band","x":"窓の外の影を「黒いサンタ」と呼んで泣いた子も、怖がって扉を開けに行かなかった大人たちの多くも、雪の中の人が誰だったのかを、朝まで知らなかった","k":"END-V3:V3-3"},
+{"id":"V3-4","t":"band","x":"胸に抱いた薬の包みは、最後まで、ほどけなかった。2階の子は、そのころ、母の歌を止めないように、ねじを巻き続けていた","k":"END-V3:V3-4"},
+{"id":"V3-5","t":"band","x":"——鐘より先に、扉が閉まった。歌だけが、最後まで、母と子をつないでいた","k":"END-V3:V3-5"},
+{"id":"V3-99","t":"band","x":"十三番目の鐘 —— 最期の頁、おしまい","k":"END-V3:V3-99"}],"ending":{"id":"END-V3","kind":"pov","label":"視点の編","name":"鐘より先に"}},
 {"id":"WP-1","chapter":"END","title":"4本のリボン","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち(夜)","next":"WP-2","rows":[{"id":"WP-1-1","t":"band","x":"画面の前。あつは、コントローラーを握りなおした","k":"WP-1:WP-1-1"},
 {"id":"WP-1-2","t":"band","x":"起動画面の古い本。その頁のあいだから、紅・灰・緑・銀の4本のリボンが垂れている","k":"WP-1:WP-1-2"},
 {"id":"WP-1-3","t":"line","w":"myua","x":"ねえ、リボン、4本そろってるぢゃん！ あつくん、これ全部集めたの？ まぢすごいぢゃん！","f":"far","e":"excited","k":"WP-1:WP-1-3"},
@@ -74312,7 +75402,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WP-2-9","t":"line","w":"sorashido","x":"ワトソンくん、記録を確かめてください","e":"troubled","k":"WP-2:WP-2-9"},
 {"id":"WP-2-9b","t":"line","w":"watson","x":"……消印も、差出人の記録も、ありません","e":"thinking","k":"WP-2:WP-2-9b"},
 {"id":"WP-2-10","t":"band","x":"頁の最後の行に、もう1行だけ、字が浮かんだ。誰の字にも似ていない、細くて丁寧な字だった","k":"WP-2:WP-2-10"},
-{"id":"WP-2-11","t":"band","x":"『あつへ。最後まで、本を閉じずにいてくれて、ありがとう』","paper":{"k":"page"},"k":"WP-2:WP-2-11"},
+{"id":"WP-2-11","t":"band","x":"『あつへ。最後の頁まで、読んでくれて、ありがとう』","paper":{"k":"page"},"k":"WP-2:WP-2-11"},
 {"id":"WP-2-12","t":"band","x":"誰も、何も言わなかった。時計の針の音だけが、やけに大きく聞こえた","k":"WP-2:WP-2-12"},
 {"id":"WP-2-13","t":"line","w":"myua","x":"……あつくんのこと、知ってる……？","e":"surprise","k":"WP-2:WP-2-13"},
 {"id":"WP-2-14","t":"band","x":"ピンポーン(玄関のチャイム)","fx":["se"],"se":"tap","k":"WP-2:WP-2-14"},
@@ -74320,10 +75410,17 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WP-2-16","t":"line","w":"atsu","x":"……また、届いた。最初のときと、同じ茶色い紙だ","e":"surprise","k":"WP-2:WP-2-16"},
 {"id":"WP-2-17","t":"line","w":"sorashido","x":"開けるのは、次の事件のときにしましょう。……今日は、まだクリスマスですから","e":"normal","k":"WP-2:WP-2-17"},
 {"id":"WP-2-18","t":"line","w":"dra","x":"おで、それまで、ケーキ食って待ってるんだ。えへへ","e":"normal","k":"WP-2:WP-2-18"},
-{"id":"WP-2-19","t":"line","w":"atsu","x":"……でも、ありがとうは、俺も言いたい。みんな、最後まで付き合ってくれて、ありがと笑","e":"normal","k":"WP-2:WP-2-19"}],"outside":true},
+{"id":"WP-2-19","t":"line","w":"atsu","x":"……でも、ありがとうは、俺も言いたい。きき、数えてくれてありがと。みゅあも、ドラちゃんも、夜中まで画面の前にいてくれて、ありがと笑","e":"normal","k":"WP-2:WP-2-19"}],"outside":true},
 {"id":"END-W1","chapter":"END","title":"もしも「次の頁」","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち(夜)","next":null,"rows":[{"id":"W1-1","t":"band","x":"十三番目の鐘 エンディング「次の頁」","k":"END-W1:W1-1"},
+{"id":"W1-10","t":"band","x":"その夜、助手たちは、遅くまでケーキを分けあった。誰も包みのほうを見ないようにしながら、何度も、そっと見た","k":"END-W1:W1-10"},
+{"id":"W1-11","t":"line","w":"kiki","x":"……包みの重さ、さっき、ちょっとだけ量ったでつ。……最初の小包と、ぴったり同じでつ","e":"normal","k":"END-W1:W1-11"},
+{"id":"W1-12","t":"line","w":"momosuke","x":"やめてよー、そういうの、また眠れなくなるじゃんw","e":"troubled","k":"END-W1:W1-12"},
+{"id":"W1-13","t":"line","w":"kyuko","x":"ほい、でもさ。……今度のは、怖い話じゃないといいね","e":"normal","k":"END-W1:W1-13"},
+{"id":"W1-14","t":"band","x":"部屋の灯りを消す前に、えるびんが、ゲーム機と包みを並べて、1枚だけ写真を撮った","k":"END-W1:W1-14"},
 {"id":"W1-2","t":"band","x":"小さな包みは、ゲーム機のとなりに、そっと置かれた","k":"END-W1:W1-2"},
 {"id":"W1-3","t":"band","x":"包みには、白いリボンが1本、結ばれていた。画面の中では、閉じた本のあいだから、4本のリボンが静かに垂れている","k":"END-W1:W1-3"},
+{"id":"W1-15","t":"band","x":"閉じた本の上で、ワトソンくんの画面の灯りが、小さく、ゆっくりと点滅していた。続きを待っているように","k":"END-W1:W1-15"},
+{"id":"W1-16","t":"line","w":"atsu","x":"……おやすみ、ワトソンくん。次の頁も、一緒に読もうな","e":"normal","k":"END-W1:W1-16"},
 {"id":"W1-4","t":"band","x":"——モンヒロ事件簿、次の頁へ。十三番目の鐘 —— おしまい","k":"END-W1:W1-4"}],"outside":true,"ending":{"id":"END-W1","kind":"ifroute","label":"もしも","name":"次の頁"}},
 {"id":"C1-JM1","chapter":"C1","title":"聞きこみ","cond":null,"bgm":"kaze_ga_soyogu","bg":"台所","next":"C1-JM2","rows":[{"id":"1-JM1-1","t":"band","x":"夕ごはんのあと。みゅあは、ひとりで台所へ向かった","k":"C1-JM1:1-JM1-1"},
 {"id":"1-JM1-2","t":"line","w":"myua","x":"(小声で)あつくんは勘、どれみふぁソラシド～♪は記録。……あたしは、人の話を聞くの","e":"excited","k":"C1-JM1:1-JM1-2"},
@@ -74387,7 +75484,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"1-JE1-7","t":"line","w":"erubin","x":"ドラちゃんは、おかわり3回。ももちゃんは、黒いサンタの話から、ずっとフォークを持ったまま止まってた","e":"happy","k":"C1-JE1:1-JE1-7"},
 {"id":"1-JE1-8","t":"line","w":"erubin","x":"それと、きゅうこちゃんが、こっちを見てた。……目が合ったら、すぐスープに戻ったけど","e":"normal","k":"C1-JE1:1-JE1-8"},
 {"id":"1-JE1-9","t":"line","w":"erubin","x":"(空のお皿を重ねて)……見てるだけで、何が分かるってわけでもないんだけど","e":"happy","k":"C1-JE1:1-JE1-9"}],"jumpOnly":true},
-{"id":"C1-JE2","chapter":"C1","title":"窓に映るホール","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール","next":"C1-6","rows":[{"id":"1-JE2-1","t":"band","x":"ホールの大きな窓。外は、もう真っ暗。雪が、さっきより強くなっている","k":"C1-JE2:1-JE2-1"},
+{"id":"C1-JE2","chapter":"C1","title":"窓に映るホール","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"C1-6","rows":[{"id":"1-JE2-1","t":"band","x":"ホールの大きな窓。外は、もう真っ暗。雪が、さっきより強くなっている","k":"C1-JE2:1-JE2-1"},
 {"id":"1-JE2-2","t":"line","w":"erubin","x":"(心の中で)夜の窓って、鏡みたいになるんだ。うしろの人の顔まで、映る","e":"normal","k":"C1-JE2:1-JE2-2"},
 {"id":"1-JE2-3","t":"band","x":"窓ガラスに、暖炉の火と、もみの木と、ホールのみんなが映っている","k":"C1-JE2:1-JE2-3"},
 {"id":"1-JE2-4","t":"band","x":"カチ、カチ(柱時計の音)","fx":["se"],"se":"tick","seN":2,"k":"C1-JE2:1-JE2-4"},
@@ -74406,10 +75503,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"XB-9-1-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"黒羽の部屋の前を通りかかった時、ソラシドのポケットから、紙の端がのぞいていた","k":"XB-9-1:XB-9-1-1s"},
 {"id":"XB-9-1-2","t":"band","x":"扉の下から漏れる細い灯りが、その紙の五線を、白く照らした","k":"XB-9-1:XB-9-1-2"},
 {"id":"XB-9-1-3","t":"band","x":"ガチャッ(内側から、鍵の外れる音)","fx":["se"],"se":"tap","k":"XB-9-1:XB-9-1-3"},
-{"id":"XB-9-1-4","t":"line","w":"kuroba","x":"……それは、わたしの楽譜だ。……おまえか。わたしの部屋の前を嗅ぎ回って、楽譜を持ち出したのは、おまえだな！","f":"close","k":"XB-9-1:XB-9-1-4"},
+{"id":"XB-9-1-4","t":"line","w":"kuroba","x":"……それは、わたしの楽譜だ。……おまえか。あいつに、頼まれたのか！ あいつの差し金なんだろう！","f":"close","k":"XB-9-1:XB-9-1-4"},
 {"id":"XB-9-1-5a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"ち、ちがうって、おっちゃん！ これは、扉の下に落ちてて——","e":"surprise","k":"XB-9-1:XB-9-1-5a"},
 {"id":"XB-9-1-5s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"ちがいます、黒羽さん。これは、扉の下に挟まっていて——","e":"surprise","k":"XB-9-1:XB-9-1-5s"},
-{"id":"XB-9-1-6","t":"band","x":"太い指が、腕をつかんだ。裏の階段を下り、裏手の戸から、吹雪の中へ引きずり出される","k":"XB-9-1:XB-9-1-6"}],"jumpOnly":true},
+{"id":"XB-9-1-6","t":"band","x":"骨ばった指が、思いがけない力で腕をつかんだ。裏の階段を下り、裏手の戸から、吹雪の中へ引きずり出される","k":"XB-9-1:XB-9-1-6"}],"jumpOnly":true},
 {"id":"XB-9-2","chapter":"END","title":"薪小屋","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の薪小屋の中(吹雪)","next":"END-X9","rows":[{"id":"XB-9-2-1","t":"band","x":"バタン、ゴトン(戸が閉まり、外から、かんぬきの落ちる音)","fx":["se"],"se":"impact","k":"XB-9-2:XB-9-2-1"},
 {"id":"XB-9-2-2","t":"line","w":"kuroba","x":"朝まで、そこで頭を冷やせ。楽譜のありかを、思い出すまでな","f":"far","note":"戸の向こうから","k":"XB-9-2:XB-9-2-2"},
 {"id":"XB-9-2-3","t":"band","x":"足音が、吹雪に呑まれて遠ざかる。板の隙間から、雪の粉が、さらさらと吹きこんでくる","k":"XB-9-2:XB-9-2-3"},
@@ -74426,11 +75523,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X9-10","t":"band","x":"その朝も、次の朝も、みんなは名探偵を探した。客室も、屋根裏の戸の前も、雪の積もった崖の下も","k":"END-X9:X9-10"},
 {"id":"X9-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさんが、黙っていなくなるはずがありません。……どこかで、呼んでいるはずなんです","e":"troubled","k":"END-X9:X9-11a"},
 {"id":"X9-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"ばこっちゃん！ ……どこだよ！ 返事しろって！","e":"troubled","k":"END-X9:X9-11s"},
-{"id":"X9-12","t":"band","x":"裏手の薪小屋には、外からかんぬきが下りていた。中に人がいるとは、誰も思わなかった。かんぬきを下ろした人は、そのわけを、誰にも話さないままだった","k":"END-X9:X9-12"},
+{"id":"X9-12","t":"band","x":"裏手の薪小屋には、外からかんぬきが下りていた。吹雪のあいだ、薪は台所の分で足りていて、誰も、そこまでは回らなかった。かんぬきを下ろした人は、そのわけを、誰にも話さないままだった","k":"END-X9:X9-12"},
 {"id":"X9-13","t":"band","x":"呼ぶ声は、何度も、薪小屋の前を通りすぎていった。板1枚へだてた向こうに、それが届いていたのかどうか。もう、誰にも分からない","k":"END-X9:X9-13"},
-{"id":"X9-14","t":"band","x":"薪小屋のかんぬきが外されたのは、ずっとあと、雪がとけてからだった。ポケットの中には、五線の紙の切れ端が、まだ入っていた","k":"END-X9:X9-14"},
-{"id":"X9-2","t":"band","x":"——楽譜を探した名探偵を、探しに来る人は、いなかった","death":{"w":"lead","p":"吹雪の夜の薪小屋","h":"外からかんぬきを下ろされたまま、探しに来る人はいなかった"},"k":"END-X9:X9-2"},
-{"id":"X9-3","t":"band","x":"","k":"END-X9:X9-3"}],"ending":{"id":"END-X9","kind":"forced","label":"強制バッド","name":"置き去りの薪小屋"}},
+{"id":"X9-S-1","t":"band","x":"呼ぶ声が通りすぎるたびに、薪小屋の中で、誰かが板を叩いていたのかもしれない。吹雪の音が、それを、全部、消していた","k":"END-X9:X9-S-1"},
+{"id":"X9-14","t":"band","x":"三日目の朝、薪を取りに来たもちまるが、外から下りたかんぬきに気づいた。戸を開けると、名探偵は、薪の山にもたれて座ったまま、もう白い息を吐いていなかった。ポケットの中には、五線の紙の切れ端が、まだ入っていた","k":"END-X9:X9-14"},
+{"id":"X9-2","t":"band","x":"——楽譜を探した名探偵を、薪小屋まで探しに来る人は、いなかった","death":{"w":"lead","p":"吹雪の夜の薪小屋","h":"外からかんぬきを下ろされたまま、探しに来る人はいなかった"},"k":"END-X9:X9-2"},
+{"id":"X9-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X9:X9-1-98a"},
+{"id":"X9-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X9:X9-1-98s"},
+{"id":"X9-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X9:X9-99"}],"ending":{"id":"END-X9","kind":"forced","label":"強制バッド","name":"置き去りの薪小屋"}},
 {"id":"C2-Mx","chapter":"END","title":"ポケットの切れ端","cond":{"any":[{"all":[{"k":"f_late_scrap2","op":"=","v":1}]}]},"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"XB-9-1","rows":[{"id":"2-ML-1","t":"band","x":"22時。上着を取りに、2階の部屋へ上がる。ポケットの中で、五線の紙が、かさりと鳴った","k":"C2-Mx:2-ML-1"},
 {"id":"2-ML-2","t":"band","x":"黒羽は言っていた。わたしの楽譜に、紙1枚でも触れた者がいたら——","k":"C2-Mx:2-ML-2"}]},
 {"id":"XB-10-1","chapter":"END","title":"叩く音","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"開かずの部屋","next":"END-X10","rows":[{"id":"XB-10-1-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"みんながイチーカの話に聞き入っている間に、あつは、そっと窓のそばへ寄った","k":"XB-10-1:XB-10-1-1a"},
@@ -74447,7 +75547,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"XB-10-1-10s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ランタンが、窓の前の床を照らした。ソラシドの立っていた所に、吹きこんだ雪が、白く積もっているだけだった","k":"XB-10-1:XB-10-1-10s"},
 {"id":"XB-10-1-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん……？ ねえ、さっきまで、そこにいたぢゃん……！ 返事して……","e":"troubled","k":"XB-10-1:XB-10-1-11a"},
 {"id":"XB-10-1-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"ソラシドさん。応答してください。……ソラシドさんの位置が、分かりません","e":"alert","k":"XB-10-1:XB-10-1-11s"},
-{"id":"XB-10-1-12","t":"band","x":"窓枠の、外側。凍りついた雪に、指の跡が5本。外へ、引きずられていったように","k":"XB-10-1:XB-10-1-12"},
+{"id":"XB-10-1-12","t":"band","x":"窓枠の、外側。凍りついた雪に、指の跡が5本。そのすぐ上の軒から、雪にまみれた細い綱が1本、垂れて揺れていた","k":"XB-10-1:XB-10-1-12"},
 {"id":"XB-10-1-13","t":"band","x":"コツ……(閉じた窓の向こうで、もう1度だけ)","fx":["se"],"se":"tap","k":"XB-10-1:XB-10-1-13"}],"jumpOnly":true},
 {"id":"END-X10","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A4b","rows":[{"id":"X10-1","t":"band","x":"十三番目の鐘 エンディング「窓を叩く影」","k":"END-X10:X10-1"},
 {"id":"X10-10","t":"band","x":"吹雪がやんだ朝、みんなで、開かずの部屋の窓の下を探した。2階の窓の真下。雪は、腰の高さまで積もっていた","k":"END-X10:X10-10"},
@@ -74457,8 +75557,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X10-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃん、窓、開けただけだろ。……開けただけで、なんでいなくなるんだよ","e":"troubled","k":"END-X10:X10-13s"},
 {"id":"X10-14","t":"band","x":"その夜から、開かずの部屋の窓には板が打ちつけられた。それでも吹雪の夜になると、どの部屋の窓も、外から、コツ……コツ……と鳴った","k":"END-X10:X10-14"},
 {"id":"X10-2","t":"band","x":"——叩く音に、応えてはいけなかった。開いた窓は、名探偵だけを連れていった","death":{"w":"lead","p":"開かずの部屋の窓","h":"叩く音に応えて開いた窓から、外へ連れていかれた"},"k":"END-X10:X10-2"},
-{"id":"X10-3","t":"band","x":"","k":"END-X10:X10-3"}],"ending":{"id":"END-X10","kind":"forced","label":"強制バッド","name":"窓を叩く影"}},
-{"id":"XB-11-1","chapter":"END","title":"閉じる鏡","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"鏡の裏の通り道","next":"END-X11","rows":[{"id":"XB-11-1-0","t":"band","x":"ゆうべ、みんなの前で口にした、写真の話。……あの声を、すぐそばで聞いていた者がいる","k":"XB-11-1:XB-11-1-0"},
+{"id":"X10-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"missing"}],"k":"END-X10:X10-1-98a"},
+{"id":"X10-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"missing"}],"k":"END-X10:X10-1-98s"},
+{"id":"X10-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X10:X10-99"}],"ending":{"id":"END-X10","kind":"forced","label":"強制バッド","name":"窓を叩く影"}},
+{"id":"XB-11-1","chapter":"END","title":"閉じる鏡","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"鏡の裏の通り道","next":"END-X11","rows":[{"id":"XB-11-1-0","t":"band","x":"ゆうべ、みんなの前で口にした、写真の話。あのとき、暖炉の横の羽目板が、小さく、きしんだ","k":"XB-11-1:XB-11-1-0"},
 {"id":"XB-11-1-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"みんなの足音が、鏡の廊下へ遠ざかっていく。あつは、細い通り道の奥へ、1歩、足を踏み入れた","k":"XB-11-1:XB-11-1-1a"},
 {"id":"XB-11-1-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"みんなの足音が、鏡の廊下へ遠ざかっていく。ソラシドは、細い通り道の奥へ、1歩、足を踏み入れた","k":"XB-11-1:XB-11-1-1s"},
 {"id":"XB-11-1-2","t":"band","x":"氷のような空気。板の壁の赤い引っかき傷が、雪の光に、まだ鈍く光っている","k":"XB-11-1:XB-11-1-2"},
@@ -74472,7 +75574,15 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"XB-11-1-9","t":"band","x":"声は、鏡1枚ぶん向こう。手を伸ばせば届きそうなほど近い。何度も、何度も、名前を呼び返した","k":"XB-11-1:XB-11-1-9"},
 {"id":"XB-11-1-10","t":"band","x":"叩いても、叫んでも、向こうの声の調子は、少しも変わらなかった","k":"XB-11-1:XB-11-1-10"},
 {"id":"XB-11-1-11","t":"line","w":"kiki","x":"手袋の所の隙間が……無くなってるでつ。開かないでつ……！ 道具、取ってきまつ！","e":"troubled","note":"鏡の向こうから","k":"XB-11-1:XB-11-1-11"},
-{"id":"XB-11-1-12","t":"band","x":"足音が、遠ざかっていく。暗闇の中に、指先が板をかく音と、自分の息の音だけが残った","k":"XB-11-1:XB-11-1-12"}],"jumpOnly":true},
+{"id":"XB-11-1-12","t":"band","x":"足音が、遠ざかっていく。暗闇の中に、指先が板をかく音と、自分の息の音だけが残った","hush":1,"k":"XB-11-1:XB-11-1-12"},
+{"id":"XB-11-1-P-1","t":"band","x":"どれくらい、たったのか。板をかいていた指が、もう、板を感じない。息を吐くたび、唇が、かちかちと鳴る","wait":1000,"ax":["pulse"],"se":"L.heartbeat","seN":2,"k":"XB-11-1:XB-11-1-P-1"},
+{"id":"XB-11-1-P-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……あつくん……。灯り、ここに置いとくね。……ここだよ……","e":"troubled","note":"鏡の向こうから、小さく","k":"XB-11-1:XB-11-1-P-2a"},
+{"id":"XB-11-1-P-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃん。……灯り、置いとくからな。ここだぞ……","e":"troubled","note":"鏡の向こうから、小さく","k":"XB-11-1:XB-11-1-P-2s"},
+{"id":"XB-11-1-P-3","t":"band","x":"鏡の裏の板の継ぎ目から、ほんのわずか、灯りが漏れている。手を伸ばせば、届きそうな所で","ax":["tunnel"],"k":"XB-11-1:XB-11-1-P-3"},
+{"id":"XB-11-1-P-4","t":"band","x":"背中の奥、通り道の暗がりで、床板が、1度だけ、きしんだ。……誰かが、ずっと、そこにいた","se":"L.doorCreak","k":"XB-11-1:XB-11-1-P-4"},
+{"id":"XB-11-1-P-5","t":"band","x":"振り向く力は、もう無かった。継ぎ目から漏れる灯りが、にじんで、ふくらんで、遠くなる","ax":["fade"],"se":"Q.fadeAway","k":"XB-11-1:XB-11-1-P-5"},
+{"id":"XB-11-1-P-6a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"……みゅあ。ここだよ。……鏡の、すぐ、うしろ……","tx":"mono","wait":1500,"ax":["last"],"k":"XB-11-1:XB-11-1-P-6a"},
+{"id":"XB-11-1-P-6s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"……あつさん。ここです。……鏡の、すぐ、うしろに……","tx":"mono","wait":1500,"ax":["last"],"k":"XB-11-1:XB-11-1-P-6s"}],"jumpOnly":true},
 {"id":"END-X11","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A5","rows":[{"id":"X11-1","t":"band","x":"十三番目の鐘 エンディング「鏡の向こう側」","k":"END-X11:X11-1"},
 {"id":"X11-10","t":"band","x":"ききが道具を抱えて戻ってきた時、鏡の裏は、もう静かだった","k":"END-X11:X11-10"},
 {"id":"X11-11","t":"band","x":"鏡は、枠ごと外された。奥には細い通り道が、暗く続いている。けれど、手さぐりで進んだ先に、名探偵の姿は無かった。板の壁に、新しい引っかき傷が、何本も残っているだけだった","k":"END-X11:X11-11"},
@@ -74482,7 +75592,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X11-14","t":"band","x":"鏡の廊下の鏡は、それから全部、壁のほうへ向けて伏せられた。自分の後ろに映る物を、誰も、見たくなかった","k":"END-X11:X11-14"},
 {"id":"X11-15","t":"band","x":"通り道の奥へ続く引っかき傷は、途中で、ふっと途切れていた。そこから先の板は、何も知らないように、なめらかだった","k":"END-X11:X11-15"},
 {"id":"X11-2","t":"band","x":"——鏡のすぐ向こうに、みんながいた。声だけが、届かなかった","death":{"w":"lead","p":"鏡の裏の通り道","h":"閉じた鏡の裏から、声だけが届かなかった"},"k":"END-X11:X11-2"},
-{"id":"X11-3","t":"band","x":"","k":"END-X11:X11-3"}],"ending":{"id":"END-X11","kind":"forced","label":"強制バッド","name":"鏡の向こう側"}},
+{"id":"X11-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"shirase","st":"dead"},
+{"id":"atsu","st":"missing"}],"k":"END-X11:X11-1-98a"},
+{"id":"X11-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"shirase","st":"dead"},
+{"id":"sorashido","st":"missing"}],"k":"END-X11:X11-1-98s"},
+{"id":"X11-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X11:X11-99"}],"ending":{"id":"END-X11","kind":"forced","label":"強制バッド","name":"鏡の向こう側"}},
 {"id":"XB-12-1","chapter":"END","title":"暖炉の火","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夕方のホール(暖炉)","next":"XB-12-2","rows":[{"id":"XB-12-1-1a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"その日の夕方。ホールに誰もいなくなった時、あつは、黒い服を胸に抱えて、暖炉の前にしゃがんだ","k":"XB-12-1:XB-12-1-1a"},
 {"id":"XB-12-1-1s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"その日の夕方。ホールに誰もいなくなった時、ソラシドは、黒い服を胸に抱えて、暖炉の前にしゃがんだ","k":"XB-12-1:XB-12-1-1s"},
 {"id":"XB-12-1-2","t":"band","x":"これが無くなれば、ドラは、もう疑われずにすむかもしれない","k":"XB-12-1:XB-12-1-2"},
@@ -74497,8 +75611,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"XB-12-1-10","t":"line","w":"dra","x":"……おでの、ために……？ ……ばか、だな","e":"troubled","k":"XB-12-1:XB-12-1-10"},
 {"id":"XB-12-1-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさん。今夜は、部屋にいてください。鍵は、外からかけます。……記録にも、そう残します","e":"troubled","k":"XB-12-1:XB-12-1-11a"},
 {"id":"XB-12-1-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ごめん、ばこっちゃん。今夜は、部屋から出ないで。俺、信じたいけど……みんなが、眠れない","e":"troubled","k":"XB-12-1:XB-12-1-11s"}],"jumpOnly":true},
-{"id":"XB-12-2","chapter":"END","title":"外からの鍵","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"客室(夜)","next":"END-X12","rows":[{"id":"XB-12-2-1","t":"band","x":"カチャリ(外から、鍵の回る音)","fx":["se"],"se":"tap","k":"XB-12-2:XB-12-2-1"},
-{"id":"XB-12-2-2","t":"band","x":"真夜中。遠くで、柱時計が鳴った(効果音)ボーン……","se":"bell","seN":2,"k":"XB-12-2:XB-12-2-2"},
+{"id":"XB-12-2","chapter":"END","title":"外からの鍵","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"客室(夜)","next":"END-X12","rows":[{"id":"XB-12-2-0a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"外から鍵をかけられた客室で、あつは、扉に背をつけて座っていた","k":"XB-12-2:XB-12-2-0a"},
+{"id":"XB-12-2-0s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"外から鍵をかけられた客室で、ソラシドは、扉に背をつけて座っていた","k":"XB-12-2:XB-12-2-0s"},
+{"id":"XB-12-2-1","t":"band","x":"カチャリ(外から、鍵の回る音)","fx":["se"],"se":"tap","k":"XB-12-2:XB-12-2-1"},
+{"id":"XB-12-2-2","t":"band","x":"真夜中。遠くで、柱時計が鳴った。ボーン……","se":"bell","seN":2,"k":"XB-12-2:XB-12-2-2"},
 {"id":"XB-12-2-3","t":"band","x":"鐘が鳴りやんだあと、扉の下の隙間から、冷たい風が、すうっと流れこんできた","k":"XB-12-2:XB-12-2-3"},
 {"id":"XB-12-2-4","t":"band","x":"廊下は静かだった。足音は、しない。……それなのに、扉の向こうに、誰かが立っている気がした","k":"XB-12-2:XB-12-2-4"},
 {"id":"XB-12-2-5","t":"band","x":"カチャリ(外から、鍵の回る音。……扉は、まだ、開かない)","fx":["se"],"se":"tap","k":"XB-12-2:XB-12-2-5"}],"jumpOnly":true},
@@ -74511,7 +75627,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X12-14","t":"band","x":"暖炉の灰の中には、燃えきらなかった黒い布の切れ端が、まだ残っていた。それを片づけようとする者は、いなかった","k":"END-X12:X12-14"},
 {"id":"X12-15","t":"band","x":"その夜から、誰も、自分の部屋に鍵をかけなくなった。……鍵は、誰も守らないと、分かってしまったから","k":"END-X12:X12-15"},
 {"id":"X12-2","t":"band","x":"——かばおうとした手が、いちばん深い疑いを、名探偵に招いた。外から鍵を開けたのが誰だったのか、まだ、誰も知らない","death":{"w":"lead","p":"鍵のかかった客室","h":"外から鍵の回る音のあと、朝には誰もいなかった"},"k":"END-X12:X12-2"},
-{"id":"X12-3","t":"band","x":"","k":"END-X12:X12-3"}],"ending":{"id":"END-X12","kind":"forced","label":"強制バッド","name":"燃え残りの夜"}},
+{"id":"X12-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"missing"}],"k":"END-X12:X12-1-98a"},
+{"id":"X12-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"missing"}],"k":"END-X12:X12-1-98s"},
+{"id":"X12-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X12:X12-99"}],"ending":{"id":"END-X12","kind":"forced","label":"強制バッド","name":"燃え残りの夜"}},
 {"id":"XB-13-1","chapter":"END","title":"止まった柱時計","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ペンションのホール(柱時計)","next":"END-X13","rows":[{"id":"XB-13-1-1","t":"band","x":"夕方。みんなが食堂へ移って、ホールには誰もいない。暖炉の火は小さく、柱時計の振り子だけが揺れている","k":"XB-13-1:XB-13-1-1"},
 {"id":"XB-13-1-2","t":"band","x":"カチ……カチ……カチ……","fx":["se"],"se":"tick","seN":3,"k":"XB-13-1:XB-13-1-2"},
 {"id":"XB-13-1-3","t":"band","x":"この音が止まれば、2階のオルゴールが、どこで鳴っているのか、聞き分けられるかもしれない","k":"XB-13-1:XB-13-1-3"},
@@ -74520,25 +75638,30 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"XB-13-1-5","t":"band","x":"……しん、とした。オルゴールの音も、聞こえない。ホールじゅうが、息を止めたように","k":"XB-13-1:XB-13-1-5"},
 {"id":"XB-13-1-6","t":"band","x":"背中のほうで、床板が、1度だけきしんだ","k":"XB-13-1:XB-13-1-6"},
 {"id":"XB-13-1-7","t":"band","x":"ボーン——(止めたはずの柱時計が、1度だけ鳴った)","fx":["se"],"se":"bell","k":"XB-13-1:XB-13-1-7"},
-{"id":"XB-13-1-8","t":"band","x":"","fx":["dark"],"k":"XB-13-1:XB-13-1-8"},
+{"id":"XB-13-1-8","t":"band","x":"暗転","k":"XB-13-1:XB-13-1-8"},
 {"id":"XB-13-1-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"夕ごはんのあと。ホールへ戻ったみんなが見たのは、柱時計の前に座りこんだ、あつだった","k":"XB-13-1:XB-13-1-9a"},
 {"id":"XB-13-1-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"夕ごはんのあと。ホールへ戻ったみんなが見たのは、柱時計の前に座りこんだ、ソラシドだった","k":"XB-13-1:XB-13-1-9s"},
 {"id":"XB-13-1-10","t":"band","x":"カチ……カチ……(柱時計は、何もなかったように動いている)","fx":["se"],"se":"tick","seN":2,"k":"XB-13-1:XB-13-1-10"},
-{"id":"XB-13-1-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"kiki","x":"……あつさん？ 何を、数えてるでつか……？","e":"troubled","k":"XB-13-1:XB-13-1-11a"},
+{"id":"XB-13-1-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"kiki","x":"……あっくん？ 何を、数えてるでつか……？","e":"troubled","k":"XB-13-1:XB-13-1-11a"},
 {"id":"XB-13-1-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"kiki","x":"……ソラシドさん？ 何を、数えてるでつか……？","e":"troubled","k":"XB-13-1:XB-13-1-11s"},
 {"id":"XB-13-1-12","t":"band","x":"返事は無い。振り子から目を離さずに、小さな声で、数を数え続けている。……百十二、百十三。振り子と、ぴったり同じ速さで","k":"XB-13-1:XB-13-1-12"},
 {"id":"XB-13-1-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"あつくん……？ ねえ、こっち見てよ……！ 時計なんか、見なくていいぢゃん……！","f":"close","e":"crying","k":"XB-13-1:XB-13-1-13a"},
-{"id":"XB-13-1-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"ソラシドさん。こちらを見てください。……ソラシドさん。記録を、続けられません","e":"alert","k":"XB-13-1:XB-13-1-13s"}],"jumpOnly":true},
+{"id":"XB-13-1-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"watson","x":"ソラシドさん。こちらを見てください。……ソラシドさん。……振り子の音しか、拾えません","e":"alert","k":"XB-13-1:XB-13-1-13s"}],"jumpOnly":true},
 {"id":"END-X13","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A6c","rows":[{"id":"X13-1","t":"band","x":"十三番目の鐘 エンディング「止めにいった振り子」","k":"END-X13:X13-1"},
 {"id":"X13-10","t":"band","x":"夜が更けても、数える声はやまなかった。……300、301。毛布をかけても、名前を呼んでも、振り子から目を離さない","k":"END-X13:X13-10"},
 {"id":"X13-11","t":"line","w":"mochimaru","x":"……温かいスープ、持ってきたっちー。……ひと口だけで、いいっちー……","k":"END-X13:X13-11"},
 {"id":"X13-12","t":"band","x":"スープは、冷めきるまで、そこに置かれたままだった","k":"END-X13:X13-12"},
+{"id":"X13-S-1","t":"band","x":"明け方が近づくと、数える声は、だんだん、ゆっくりになった。……310。……311。数と数のあいだが、振り子1つぶん、2つぶんと、開いていく","k":"END-X13:X13-S-1"},
+{"id":"X13-S-2","t":"band","x":"誰かが、その手を握った。冷たかった。それでも、指だけは、まだ、振り子に合わせて、小さく動いていた","k":"END-X13:X13-S-2"},
 {"id":"X13-13","t":"band","x":"明け方、柱時計が、ふいに止まった。数える声も、同じところで止まった。……それきり、続きは、二度と聞こえなかった","k":"END-X13:X13-13"},
+{"id":"X13-13b","t":"band","x":"ホールの隅の椅子で、名探偵は、振り子のほうを向いたまま、もう動かなかった。膝の上の手は、最後に数えた指の形のままだった","fx":["fallen"],"body":"lead","noBlood":true,"death":{"w":"lead","p":"ホールの隅の椅子","h":"振り子のほうを向いたまま、動かなくなっていた"},"k":"END-X13:X13-13b"},
 {"id":"X13-14a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……あつさんは、ずっと、何かを数えていました。何の数だったのか。……自分には、とうとう、分かりませんでした","e":"troubled","k":"END-X13:X13-14a"},
 {"id":"X13-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……ばこっちゃん、何を数えてたんだよ。……最後まで、こっち、見なかったな","e":"troubled","k":"END-X13:X13-14s"},
 {"id":"X13-15","t":"band","x":"柱時計は、もちまるの手で、また動かされた。カチ、カチ、と鳴るたびに、誰かが、ホールの隅の椅子のほうを振り返った","k":"END-X13:X13-15"},
-{"id":"X13-2","t":"band","x":"——止めた時計は、また動きだした。名探偵の時だけを、止めたまま","death":{"w":"lead","p":"ホールの柱時計の前","h":"止めた時計がまた動きだした時、そこにいなかった"},"k":"END-X13:X13-2"},
-{"id":"X13-3","t":"band","x":"","k":"END-X13:X13-3"}],"ending":{"id":"END-X13","kind":"forced","label":"強制バッド","name":"止めにいった振り子"}},
+{"id":"X13-2","t":"band","x":"——止めた時計は、また動きだした。名探偵の時だけを、止めたまま","k":"END-X13:X13-2"},
+{"id":"X13-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"END-X13:X13-1-98a"},
+{"id":"X13-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"END-X13:X13-1-98s"},
+{"id":"X13-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X13:X13-99"}],"ending":{"id":"END-X13","kind":"forced","label":"強制バッド","name":"止めにいった振り子"}},
 {"id":"XB-14-1","chapter":"END","title":"黒い箱","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ペンションのホール(朝)","next":"XB-14-2","rows":[{"id":"XB-14-1-1","t":"band","x":"もみの木の下。えるびんの箱のあった所だけ、ぽっかりと、床が見えている","k":"XB-14-1:XB-14-1-1"},
 {"id":"XB-14-1-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、木の根もとの暗がりに、手を差し入れた。指先に、知らない箱が触れた","k":"XB-14-1:XB-14-1-2a"},
 {"id":"XB-14-1-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、木の根もとの暗がりに、手を差し入れた。指先に、知らない箱が触れた","k":"XB-14-1:XB-14-1-2s"},
@@ -74568,9 +75691,11 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"X14-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……ずっと、手、握ってたんだよ。……鐘が鳴って、真っ暗になって……気づいたら、手の中、空っぽで……","f":"close","e":"crying","k":"END-X14:X14-13a"},
 {"id":"X14-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……真ん中にいたんだぞ。みんなで囲んでたんだぞ。……なんでだよ……","e":"crying","k":"END-X14:X14-13s"},
 {"id":"X14-14","t":"band","x":"もみの木の下の、ぽっかり空いた床に、手を差し入れようとする者は、もう、いなかった","k":"END-X14:X14-14"},
-{"id":"X14-15","t":"band","x":"柱時計は、その夜も、12の鐘を打った。ろうそくを灯そうとする者は、もう、いなかった","k":"END-X14:X14-15"},
+{"id":"X14-15","t":"band","x":"柱時計は、その夜も、12の鐘を打った。ろうそくは、箱の中で、湿ったままだった","k":"END-X14:X14-15"},
 {"id":"X14-2","t":"band","x":"——暗がりに手を入れた時から、宛名は決まっていた。十二の鐘のあと、灯りは、もう、点かなかった","death":{"w":"lead","p":"夜のホール・もみの木の下","h":"十二の鐘のあと、灯りはもう点かなかった"},"k":"END-X14:X14-2"},
-{"id":"X14-3","t":"band","x":"","k":"END-X14:X14-3"}],"ending":{"id":"END-X14","kind":"forced","label":"強制バッド","name":"十一番目の箱"}},
+{"id":"X14-1-98a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"missing"}],"k":"END-X14:X14-1-98a"},
+{"id":"X14-1-98s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"missing"}],"k":"END-X14:X14-1-98s"},
+{"id":"X14-99","t":"band","x":"十三番目の鐘 —— おしまい","k":"END-X14:X14-99"}],"ending":{"id":"END-X14","kind":"forced","label":"強制バッド","name":"十一番目の箱"}},
 {"id":"YL-1","chapter":"END","title":"振り子の扉","cond":null,"bgm":"melo_dullahan_clockwork","bg":"夜のホール","next":"YL-2","rows":[{"id":"YL-1-1","t":"band","x":"——これは、起きなかった夜の話。……何度も、起きなかった夜の話","k":"YL-1:YL-1-1"},
 {"id":"YL-1-2","t":"band","x":"21時すぎ。予告の手紙を囲んだまま、誰も口を開かない。柱時計の振り子の音だけが、ホールに響いている","k":"YL-1:YL-1-2"},
 {"id":"YL-1-3","t":"band","x":"柱時計の下の、細長い扉。振り子の入っている所に、小さな鍵穴がある。……鍵は、差したままになっていた","k":"YL-1:YL-1-3"},
@@ -74599,7 +75724,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"YL-2-10","t":"line","w":"watson","x":"消してしまいましょうか","e":"thinking","k":"YL-2:YL-2-10"},
 {"id":"YL-2-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……消さないで。それ、たぶん、本当にあった夜だから","e":"troubled","k":"YL-2:YL-2-11a"},
 {"id":"YL-2-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……消さないでください。それは、たぶん、本当にあった夜です","e":"troubled","k":"YL-2:YL-2-11s"}]},
-{"id":"YL-3","chapter":"END","title":"くり返す夜","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"YL-4","rows":[{"id":"YL-3-1","t":"band","x":"二度目の夜。ゆうべ、鐘の少し前に、灰色のコートの背中が、階段を下りていった。黒羽だ。だから、黒羽の部屋の前に、椅子を置いて座った。今夜は、誰もこの扉に近づけないつもりだった","k":"YL-3:YL-3-1"},
+{"id":"YL-3","chapter":"END","title":"くり返す夜","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"2階の廊下(夜)","next":"YL-4","rows":[{"id":"YL-3-1","t":"band","x":"二度目の夜。ゆうべ、鐘の少し前に、灰色のコートの背中が、階段を下りていった。黒羽だ。だから、黒羽の部屋の前に、椅子を置いて座った。今夜は、誰もこの扉に近づけないつもりだった","k":"YL-3:YL-3-1"},
 {"id":"YL-3-2","t":"band","x":"23時すぎ。廊下の灯りが、ふっと揺れた。……扉の向こうで、紙を開く、かさりという音がした","k":"YL-3:YL-3-2"},
 {"id":"YL-3-3","t":"band","x":"23時40分すぎ。扉が開いた。灰色のコートの背中が、こちらを見もせずに階段を下りていく。呼びとめても、袖をつかんでも、するりと抜けていった","k":"YL-3:YL-3-3"},
 {"id":"YL-3-4","t":"band","x":"ボーン……ボーン……(0時の鐘)","fx":["se"],"se":"F.bell-toll-omen","k":"YL-3:YL-3-4"},
@@ -74636,6 +75761,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"YL-5A-8s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……明日が、来ました","e":"troubled","k":"YL-5A:YL-5A-8s"},
 {"id":"YL-5A-9","t":"band","x":"廊下の向こうで、誰かが叫んでいる。裏口から離れた雪原に、灰色のコートが、うつ伏せのまま動かずにいた。黒羽だった。裏口の扉の真下の雪には、ガラスの踏み割られた懐中時計が、23時47分で止まって埋もれていた","fx":["fallen"],"death":{"w":"kuroba","p":"裏口から離れた雪原","h":"灰色のコートのまま、うつ伏せに動かずにいた"},"k":"YL-5A:YL-5A-9"},
 {"id":"YL-5A-9p","t":"panel","x":"","ops":[{"id":"kuroba","st":"dead"}],"k":"YL-5A:YL-5A-9p"},
+{"id":"YL-5A-9a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……鐘は、止めた。……止めたのに、なんでだよ","e":"troubled","k":"YL-5A:YL-5A-9a"},
+{"id":"YL-5A-9s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……鐘は、鳴りませんでした。……それでも、この人は","e":"troubled","k":"YL-5A:YL-5A-9s"},
+{"id":"YL-5A-9b","t":"line","w":"momosuke","x":"……鐘、鳴らなかったのに……。もも、ちゃんと聞いてたのに……","e":"crying","k":"YL-5A:YL-5A-9b"},
 {"id":"YL-5A-10","t":"band","x":"くり返しは、止まった。止まった時計の外で、夜は、あの夜の続きのほうへ流れていった","k":"YL-5A:YL-5A-10"}],"jumpOnly":true},
 {"id":"YL-5B","chapter":"END","title":"もう一度","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜の2階の廊下","next":"END-Y2","rows":[{"id":"YL-5B-1","t":"band","x":"まだ、やり直せる。今度こそ、間に合う","k":"YL-5B:YL-5B-1"},
 {"id":"YL-5B-2","t":"band","x":"階段を駆け上がる。黒羽の部屋の扉に、手をかけた","k":"YL-5B:YL-5B-2"},
@@ -74658,18 +75786,50 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"Y1-3","t":"band","x":"きゅうこは、止まった振り子の前で、長いあいだ黙っていた","k":"END-Y1:Y1-3"},
 {"id":"Y1-3b","t":"line","w":"kyuko","x":"……ありがと。……ごめんね","e":"crying","k":"END-Y1:Y1-3b"},
 {"id":"Y1-3c","t":"band","x":"明るくなると、きゅうこは、黙ってねじを巻き直し、針を合わせた。合わせた針は、ワトソンくんの時計より、13分だけ進んでいた","k":"END-Y1:Y1-3c"},
+{"id":"Y1-10","t":"band","x":"裏口の扉の真下の雪から、踏み割られた懐中時計が掘り出された。針は、23時47分。何度も鐘を聞いた時刻で、初めて、止まっていた","k":"END-Y1:Y1-10"},
+{"id":"Y1-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……何回やり直しても、間に合わなかった。止めても、間に合わなかった。……でも、明日は来た","e":"troubled","k":"END-Y1:Y1-11a"},
+{"id":"Y1-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……何度やり直しても、間に合いませんでした。止めても、です。……それでも、明日は来ました","e":"troubled","k":"END-Y1:Y1-11s"},
+{"id":"Y1-12","t":"line","w":"watson","x":"12月19日の記録が、わたしの中に、重なったまま残っています。……消しますか","e":"thinking","k":"END-Y1:Y1-12"},
+{"id":"Y1-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"消さない。……俺たちが、何回も、ちゃんと間に合おうとした記録だから","e":"normal","k":"END-Y1:Y1-13a"},
+{"id":"Y1-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"消しません。……何度も、間に合おうとした記録ですから","e":"normal","k":"END-Y1:Y1-13s"},
+{"id":"Y1-14","t":"band","x":"12月20日の朝は、何度も見たどの朝よりも、静かだった。食堂のかぼちゃのスープは、この朝だけ、出てこなかった","k":"END-Y1:Y1-14"},
+{"id":"Y1-15","t":"band","x":"きゅうこは、その日、ずっとホールの隅に座っていた。止まった振り子の前で、誰とも目を合わせずに","k":"END-Y1:Y1-15"},
+{"id":"Y1-16","t":"band","x":"ワトソンくんの記録には、19日の夜が、何十も重なって残っている。どの夜にも、鐘の1分前に、振り子へ伸びる小さな手が写っていた","k":"END-Y1:Y1-16"},
+{"id":"Y1-17","t":"line","w":"watson","x":"……止めようとしたのは、わたしたちだけでは、なかったのかもしれません","e":"thinking","k":"END-Y1:Y1-17"},
+{"id":"Y1-18","t":"band","x":"ワトソンくんは、重なった19日の記録を、1つも消さずに残した。何度も間に合おうとした手の記録を","k":"END-Y1:Y1-18"},
 {"id":"Y1-4","t":"band","x":"——くり返しは、止められた。けれど、止めた先にあったのは、変えられなかった夜の、続きだった","k":"END-Y1:Y1-4"},
 {"id":"Y1-5","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-Y1:Y1-5"}],"ending":{"id":"END-Y1","kind":"ifroute","label":"もしも","name":"明日が来た朝"}},
 {"id":"END-Y2","chapter":"END","title":"もしも「十九日の朝」","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"朝の客室","next":"OUT-YL","rows":[{"id":"Y2-1","t":"band","x":"十三番目の鐘 エンディング「十九日の朝」","k":"END-Y2:Y2-1"},
 {"id":"Y2-2","t":"band","x":"今日は、12月19日。昨日も。明日も","k":"END-Y2:Y2-2"},
 {"id":"Y2-3","t":"band","x":"ワトソンくんの記録には、19日の夜が、数えきれないほど並んでいる。最後の行だけ、まだ書きかけのまま","k":"END-Y2:Y2-3"},
+{"id":"Y2-10","t":"band","x":"朝ごとに、同じ声が「おはようございますっちー」と言う。同じ湯気。同じスプーンの音。黒羽が、同じ所で、同じ咳ばらいをする","k":"END-Y2:Y2-10"},
+{"id":"Y2-11","t":"line","w":"watson","x":"……12月19日の記録が、もう、数えきれません。……どの朝の続きを、書けばいいですか","e":"glitch","k":"END-Y2:Y2-11"},
+{"id":"Y2-12","t":"band","x":"黒羽の部屋の扉に、手が届かない。何百回、階段を駆け上がっても、指先の1歩手前で、鐘が鳴る","k":"END-Y2:Y2-12"},
+{"id":"Y2-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"atsu","x":"……次は、間に合う。……次こそ","e":"troubled","k":"END-Y2:Y2-13a"},
+{"id":"Y2-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"sorashido","x":"……次は、間に合います。……次こそ","e":"troubled","k":"END-Y2:Y2-13s"},
+{"id":"Y2-14","t":"band","x":"そう言うたびに、ワトソンくんの記録に、同じ1行が増えていく。『次は、間に合う』。その行だけで、もう、何頁にもなっていた","k":"END-Y2:Y2-14"},
+{"id":"Y2-16","t":"band","x":"ほかの誰も、泣いているわけを知らない。知らないまま、毎朝、やさしく声をかけてくれる","k":"END-Y2:Y2-16"},
+{"id":"Y2-15","t":"line","w":"mochimaru","x":"おはようございますっちー。今日は12月19日っちー","k":"END-Y2:Y2-15"},
 {"id":"Y2-4","t":"band","x":"——鐘は、今夜も鳴る。戻ってこない人のために","se":"F.bell-toll-omen","k":"END-Y2:Y2-4"},
+{"id":"Y2-17","t":"band","x":"ホールの柱時計が、23時47分を指す。また、階段を駆け上がる。扉に、指が届く……その1歩手前で","k":"END-Y2:Y2-17"},
+{"id":"Y2-18","t":"band","x":"ワトソンくんの記録の最後の行が、また、書きかけのまま止まる。『次は、間に合』","k":"END-Y2:Y2-18"},
+{"id":"Y2-19","t":"band","x":"窓の外の雪は、昨日と同じ形に積もっていた。昨日と同じ、19日の雪だった","k":"END-Y2:Y2-19"},
+{"id":"Y2-20","t":"band","x":"食堂の窓辺で、ワトソンくんの画面だけが、誰にも気づかれずに、日付を数え続けている。19、19、19。……いつか、20と書ける朝のために","k":"END-Y2:Y2-20"},
 {"id":"Y2-5","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-Y2:Y2-5"}],"ending":{"id":"END-Y2","kind":"ifroute","label":"もしも","name":"十九日の朝"}},
-{"id":"END-Y3","chapter":"END","title":"もしも「時計の中の名探偵」","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"OUT-YL","rows":[{"id":"Y3-1","t":"band","x":"十三番目の鐘 エンディング「時計の中の名探偵」","k":"END-Y3:Y3-1"},
+{"id":"END-Y3","chapter":"END","title":"もしも「時計の中の名探偵」","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ペンションのホール(朝)","next":"OUT-YL","rows":[{"id":"Y3-1","t":"band","x":"十三番目の鐘 エンディング「時計の中の名探偵」","k":"END-Y3:Y3-1"},
 {"id":"Y3-2","t":"band","x":"次の朝。窓の外は、吹雪のあとの白い光。12月20日。……食堂の椅子が、1つだけ、多かった","k":"END-Y3:Y3-2"},
 {"id":"Y3-3","t":"line","w":"mochimaru","x":"……この椅子、誰のだったっちー？ ……思い出せないっちー","k":"END-Y3:Y3-3"},
+{"id":"Y3-10","t":"band","x":"宿帳の名前を数えても、食器を数えても、椅子の1つのほかに、合わない所は無かった。……もちまるの帳面にだけ、ゆうべの日付で、誰の物でもない字の1行が残っていた。『鐘を、押さえています』","k":"END-Y3:Y3-10"},
+{"id":"Y3-11a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"みゅあは、誰の物か分からない探偵の帽子を、なぜか毎朝、柱時計の前に置いた","k":"END-Y3:Y3-11a"},
+{"id":"Y3-11s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ホールの机に、誰の物か分からないノートパソコンが置かれていた。画面の中で、ワトソンくんが、誰もいない椅子に、記録の続きを読み上げていた","k":"END-Y3:Y3-11s"},
 {"id":"Y3-4","t":"band","x":"その夜から、ペンション・シュプールの柱時計は、0時に13回、鐘を鳴らすようになった。13回目だけ、人の声のように、少し低い","k":"END-Y3:Y3-4"},
-{"id":"Y3-5","t":"band","x":"——ねじを巻くたび、きゅうこだけが、なぜか振り子に「おやすみ」と言う","k":"END-Y3:Y3-5"},
+{"id":"Y3-12","t":"line","w":"momosuke","x":"……13回目の鐘、なんて言ってるのか、ももには聞こえないの。……でも、やさしい声なんだよ","e":"troubled","k":"END-Y3:Y3-12"},
+{"id":"Y3-13","t":"band","x":"振り子の揺れは、0時の1分前になると、一度だけ、止まりかける。誰かが、内側から、そっと押さえているように","k":"END-Y3:Y3-13"},
+{"id":"Y3-14","t":"band","x":"だから、あの夜は、二度と戻らない。押さえている手の持ち主の名前だけを、時計の中に残したまま","k":"END-Y3:Y3-14"},
+{"id":"Y3-15","t":"band","x":"きゅうこは、ねじを巻き終えると、文字盤のガラスに、そっと額をつける。誰にも聞こえない声で、何かを話しかけていた","k":"END-Y3:Y3-15"},
+{"id":"Y3-16","t":"line","w":"kyuko","x":"……ほい、今日も、ちゃんと動いてるね。……押さえててくれて、ありがと","e":"troubled","k":"END-Y3:Y3-16"},
+{"id":"Y3-17","t":"band","x":"ワトソンくんは、毎晩、0時の鐘の数を記録した。13。13。13。……13回目の鐘のところだけ、記録の文字が、少しにじんでいた","k":"END-Y3:Y3-17"},
+{"id":"Y3-5","t":"band","x":"——ねじを巻くたび、きゅうこは、振り子に「おやすみ」と言う。誰に言っているのか、きゅうこだけが、知っている","k":"END-Y3:Y3-5"},
 {"id":"Y3-6","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-Y3:Y3-6"}],"ending":{"id":"END-Y3","kind":"ifroute","label":"もしも","name":"時計の中の名探偵"}},
 {"id":"OUT-YL","chapter":"END","title":"画面の前で(鳴りやまない鐘のあと)","cond":null,"bgm":"close_to_your_heart_alt","bg":"ゲーム機をかこむ助手たち","next":null,"rows":[{"id":"OUT-YL-1","t":"band","x":"画面の前。部屋の時計の秒針が、やけに大きく聞こえる","k":"OUT-YL:OUT-YL-1"},
 {"id":"OUT-YL-2","t":"line","w":"momosuke","x":"……ねえ、今日、何日？ ちゃんと明日、来るよね？ 来なかったら、もも泣くからw","f":"far","e":"troubled","k":"OUT-YL:OUT-YL-2"},
@@ -74700,9 +75860,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-2-11","t":"band","x":"頭の下の床板に、赤い色が、ゆっくり広がっていく。白いろうそくの1本が、その端に浸かって、赤く染まった","fx":["bleed"],"body":"mochimaru","k":"WZ-2:WZ-2-11"},
 {"id":"WZ-2-12","t":"line","w":"watson","x":"……ももすけさんのスマホは、電池の残りが少なくなっていました。灯りが、自動で消えたようです","e":"alert","k":"WZ-2:WZ-2-12"},
 {"id":"WZ-2-13","t":"line","w":"momosuke","x":"……もものせいだ……。ももが、ちゃんと、照らしてなかったから……","e":"crying","k":"WZ-2:WZ-2-13"},
+{"id":"WZ-2-13b","t":"line","w":"ichika","x":"……もちまる。12年、毎晩、この階段を上り下りしてきたのに……","k":"WZ-2:WZ-2-13b"},
+{"id":"WZ-2-13c","t":"line","w":"dra","x":"ろうそく、おでが取りに行けばよかった……","e":"crying","k":"WZ-2:WZ-2-13c"},
 {"id":"WZ-2-15","t":"panel","x":"","ops":[{"id":"mochimaru","st":"dead"}],"k":"WZ-2:WZ-2-15"}]},
-{"id":"WZ-3","chapter":"END","title":"雪の朝","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ペンションのホール(朝)","next":"WZ-4","rows":[{"id":"WZ-3-1","t":"band","x":"12月20日の朝。雪原に、灰色のコートが、うつ伏せのまま動かずにいた。黒羽だった","k":"WZ-3:WZ-3-1"},
-{"id":"WZ-3-2","t":"band","x":"裏口の扉に、内側からは見えなかった跡が残っていた。何度も、何度も叩いた手の跡。……雪の上に、赤い点が、ぽつぽつと続いている","fx":["red"],"body":"kuroba","death":{"w":"kuroba","p":"裏口の扉の外","h":"内側から何度も叩いた手の跡だけが、扉に残っていた"},"k":"WZ-3:WZ-3-2"},
+{"id":"WZ-3","chapter":"END","title":"雪の朝","cond":null,"bgm":"melo_dullahan_clockwork","bg":"朝の雪原","next":"WZ-4","rows":[{"id":"WZ-3-1","t":"band","x":"12月20日の朝。雪原に、灰色のコートが、うつ伏せのまま動かずにいた。黒羽だった","k":"WZ-3:WZ-3-1"},
+{"id":"WZ-3-2","t":"band","x":"裏口の扉に、内側からは見えなかった跡が残っていた。何度も、何度も叩いた手の跡。……雪の上に、赤い点が、ぽつぽつと続いている","fx":["red"],"body":"kuroba","death":{"w":"kuroba","p":"裏口の扉の外","h":"外から何度も叩いた手の跡だけが、扉に残っていた"},"k":"WZ-3:WZ-3-2"},
+{"id":"WZ-3-2b","t":"line","w":"ichika","x":"……黒羽さま。……ゆうべ、この扉の外で、ずっと……","k":"WZ-3:WZ-3-2b"},
+{"id":"WZ-3-2c","t":"line","w":"momosuke","x":"……もちちゃんの次は、黒羽さんなの……？ ねえ、次は、誰なの……","e":"crying","k":"WZ-3:WZ-3-2c"},
+{"id":"WZ-3-2d","t":"band","x":"暖炉の火の番をする人は、もう、いなかった。火は、朝のうちに小さくなった","k":"WZ-3:WZ-3-2d"},
 {"id":"WZ-3-3","t":"panel","x":"","ops":[{"id":"kuroba","st":"dead"},
 {"id":"mochimaru","st":"dead"}],"k":"WZ-3:WZ-3-3"},
 {"id":"WZ-3-4","t":"line","w":"ichika","x":"……電話も、山道も、だめです。雪がやむまで、ここから、誰も出られません","k":"WZ-3:WZ-3-4"},
@@ -74710,7 +75875,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-3-6","t":"line","w":"erubin","x":"……ありがとう、ワトソンくん。こういうとき、いちばん落ち着いてるの、ワトソンくんだね","e":"troubled","k":"WZ-3:WZ-3-6"},
 {"id":"WZ-3-7","t":"line","w":"watson","x":"記録しました。12月20日、9時14分。……みなさん、なるべく、1人にならないでください","e":"recording","k":"WZ-3:WZ-3-7"},
 {"id":"WZ-3-9","t":"band","x":"昼すぎ。ききが、見張りのノートに、ゆうべのことを書きとめている","k":"WZ-3:WZ-3-9"},
-{"id":"WZ-3-10","t":"line","w":"kiki","x":"……黒羽さんは、鐘のあと。もちまるさんは、0時すぎ。……何時何分だったか、ききは、時計を見てなかったでつ","e":"troubled","k":"WZ-3:WZ-3-10"},
+{"id":"WZ-3-10","t":"line","w":"kiki","x":"……黒羽さんは、鐘のあと。もちまるさんは、0時すぎ。……何時何分だったか、私、時計を見てなかったでつ","e":"troubled","k":"WZ-3:WZ-3-10"},
 {"id":"WZ-3-11","t":"line","w":"watson","x":"黒羽さんは、23時47分。もちまるさんは、0時20分です。記録してあります","e":"recording","k":"WZ-3:WZ-3-11"},
 {"id":"WZ-3-12","t":"line","w":"kiki","x":"……ありがとうでつ。ワトソンくんの記録は、いつも、正確でつ","e":"normal","k":"WZ-3:WZ-3-12"},
 {"id":"WZ-3-13","t":"band","x":"ききは、2つの時刻を、ノートに丁寧に書き写した","k":"WZ-3:WZ-3-13"}]},
@@ -74719,12 +75884,18 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-4-3","t":"band","x":"イチーカは、スマホを窓辺に立てて、部屋の灯りにした。窓の外は、吹雪","k":"WZ-4:WZ-4-3"},
 {"id":"WZ-4-4","t":"band","x":"1時すぎ。窓辺のスマホから、小さな声がした","k":"WZ-4:WZ-4-4"},
 {"id":"WZ-4-5","t":"band","x":"『……さむいよ。……あけて』","tx":"whisper","k":"WZ-4:WZ-4-5"},
-{"id":"WZ-4-6","t":"band","x":"小さな女の子の声に聞こえた。窓の、すぐ外から聞こえた気がした。……あの夜、扉の外にいた子は、女の子だった。イチーカは、ずっと、そう思ってきた","k":"WZ-4:WZ-4-6"},
+{"id":"WZ-4-6","t":"band","x":"小さな女の子の声に聞こえた。窓の、すぐ外から聞こえた気がした。……あの夜、2階で母親を待っていた子は、女の子だった。イチーカは、ずっと、そう思ってきた","k":"WZ-4:WZ-4-6"},
 {"id":"WZ-4-7","t":"band","x":"ガタッ(窓が、内側から開けられる音)","fx":["se"],"se":"tap","k":"WZ-4:WZ-4-7"},
 {"id":"WZ-4-8","t":"band","x":"吹雪が、部屋へなだれこむ。凍った窓枠に手をついて、身を乗り出す。外は真っ白で、誰も、いなかった","k":"WZ-4:WZ-4-8"},
-{"id":"WZ-4-9","t":"band","x":"窓の外で、どさり、と重い音がした。雪の上に、何かが落ちる音だった","k":"WZ-4:WZ-4-9"},
+{"id":"WZ-4-P-1","t":"band","x":"『……あけて。……ここ、さむいよ』。声は、窓の真下から聞こえた","tx":"whisper","k":"WZ-4:WZ-4-P-1"},
+{"id":"WZ-4-P-2","t":"line","w":"ichika","x":"(心の中で)……あの子の、声。やっと、戻ってきてくれた。……12年、ずっと、ここで待って——","k":"WZ-4:WZ-4-P-2"},
+{"id":"WZ-4-P-3","t":"band","x":"もう少し、身を乗り出す。凍った窓枠で、手のひらが、つるりと滑った","ax":["hit"],"se":"F.swell-reverse","k":"WZ-4:WZ-4-P-3"},
+{"id":"WZ-4-9","t":"band","x":"窓の外で、どさり、と重い音がした。雪の上に、何かが落ちる音だった","se":"F.fall-heavy","k":"WZ-4:WZ-4-9"},
+{"id":"WZ-4-P-4","t":"band","x":"……やっと、帰ってきてくれた。……今度は、ちゃんと、開けるから……","tx":"mono","wait":1500,"ax":["last"],"k":"WZ-4:WZ-4-P-4"},
 {"id":"WZ-4-10","t":"band","x":"開かずの部屋の窓の真下。積もった雪の上に、イチーカが倒れていた。髪をまとめていた紐がほどけ、雪に、赤い色がにじんでいく","fx":["fallen","bleed"],"body":"ichika","death":{"w":"ichika","p":"開かずの部屋の窓の真下","h":"積もった雪の上に、髪の紐がほどけたまま倒れていた"},"k":"WZ-4:WZ-4-10"},
 {"id":"WZ-4-11","t":"band","x":"窓辺のえるびんのスマホは、まだ光っていた。画面には、何も映っていなかった","k":"WZ-4:WZ-4-11"},
+{"id":"WZ-4-11b","t":"band","x":"どさり、という音は、吹雪の音にまぎれた。宿の中で、それを聞いた者はいなかった","k":"WZ-4:WZ-4-11b"},
+{"id":"WZ-4-11c","t":"band","x":"開かずの部屋の扉の下から漏れる光は、朝まで、同じ明るさのままだった","k":"WZ-4:WZ-4-11c"},
 {"id":"WZ-4-12","t":"band","x":"2時すぎ。白瀬は、ききのスマホを灯りに、自分の部屋へ戻ろうとしていた。廊下は、しんとしていた。自分の足音だけが、少し遅れて返ってくる。……鏡の廊下の手前で、スマホから、低い声がした","k":"WZ-4:WZ-4-12"},
 {"id":"WZ-4-13","t":"band","x":"『……白瀬。あの夜、裏口を閉めたのは、お前だな』","tx":"fear","k":"WZ-4:WZ-4-13"},
 {"id":"WZ-4-14","t":"line","w":"shirase","x":"……黒羽さん……？ うそ……うそです……！ 黒羽さんは、もう……！","f":"close","k":"WZ-4:WZ-4-14"},
@@ -74749,10 +75920,19 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-5-11","t":"line","w":"watson","x":"開けないでください。ドラさんの声を、まねている物です。わたしの記録では、ドラさんの足あとは、薪小屋の前で止まっています","e":"alert","k":"WZ-5:WZ-5-11"},
 {"id":"WZ-5-12","t":"line","w":"kyuko","x":"開けてよ……！ だめなんだよ、閉めたら……！ 閉めたら、戻ってこないんだよぉ！","f":"close","e":"crying","k":"WZ-5:WZ-5-12"},
 {"id":"WZ-5-13","t":"band","x":"かんぬきに伸ばしたきゅうこの手を、誰かが、引きはがした。……怖かったのだ。みんな、ただ、怖かった","k":"WZ-5:WZ-5-13"},
+{"id":"WZ-5-P-1","t":"band","x":"扉の外。吹雪が、背中を叩く。ドラは、胸の薪を落とさないように抱えたまま、拳で、扉を叩き続けた","ax":["pulse"],"se":"F.knock-heavy-1","k":"WZ-5:WZ-5-P-1"},
+{"id":"WZ-5-P-2","t":"band","x":"扉の向こうから、声がする。『開けないでください。ドラさんの声を、まねている物です』","tx":"whisper","wait":1000,"k":"WZ-5:WZ-5-P-2"},
+{"id":"WZ-5-P-3","t":"line","w":"dra","x":"(心の中で)……まねてなんか、ない。おでだ。おでなのに。……なんで、ワトソンが、そんなこと言うんだ","e":"crying","k":"WZ-5:WZ-5-P-3"},
+{"id":"WZ-5-P-4","t":"band","x":"裏口の窓に、四角い灯りが1つ。ガラスの向こうから、画面の光が、じっとこちらを照らしている。……ずっと、見ている","k":"WZ-5:WZ-5-P-4"},
 {"id":"WZ-5-14","t":"band","x":"どん……どん…………どん","fx":["se"],"se":"tap","k":"WZ-5:WZ-5-14"},
-{"id":"WZ-5-15","t":"band","x":"やがて、叩く音が、止んだ","hush":1,"k":"WZ-5:WZ-5-15"},
-{"id":"WZ-5-16","t":"band","x":"夜明け。かんぬきを外すと、扉にもたれていた重みが、そのまま中へ倒れこんできた。薪を3本、胸に抱えたまま","k":"WZ-5:WZ-5-16"},
+{"id":"WZ-5-P-5","t":"band","x":"拳の皮が、裂けた。もう、痛くない。扉に額をつけると、向こうで、誰かが泣いている声がした","tx":"fear","ax":["tunnel"],"k":"WZ-5:WZ-5-P-5"},
+{"id":"WZ-5-P-6","t":"band","x":"膝が、雪に落ちる。薪だけは、まだ、胸にある。乾いたままの、3本","ax":["fade"],"se":"Q.fadeAway","k":"WZ-5:WZ-5-P-6"},
+{"id":"WZ-5-P-7","t":"band","x":"……おでの声で、おでが、開けてもらえないなんてな……。……薪、乾いてるのにな……","tx":"mono","wait":1500,"ax":["last"],"k":"WZ-5:WZ-5-P-7"},
+{"id":"WZ-5-15","t":"band","x":"ホール。やがて、叩く音が、止んだ","hush":1,"k":"WZ-5:WZ-5-15"},
+{"id":"WZ-5-16","t":"band","x":"夜明け。かんぬきを外すと、扉にもたれていた重みが、そのまま中へ倒れこんできた。ドラだった。薪を3本、胸に抱えたまま、もう、冷たかった","k":"WZ-5:WZ-5-16"},
 {"id":"WZ-5-17","t":"band","x":"ドラの両手は、扉を叩き続けて、赤く裂けていた。扉の外の雪は、夜のうちに積もり直して、足あとは、もう何も残っていなかった","fx":["fallen","bleed"],"body":"dra","death":{"w":"dra","p":"吹雪の裏口","h":"扉を叩き続けた手のまま、動かなくなっていた"},"k":"WZ-5:WZ-5-17"},
+{"id":"WZ-5-17b","t":"line","w":"kyuko","x":"……閉めたら、戻ってこないって……言ったのに……。ドラちゃん……","e":"crying","k":"WZ-5:WZ-5-17b"},
+{"id":"WZ-5-17c","t":"band","x":"胸に抱えた3本の薪は、どれも、乾いたままだった","k":"WZ-5:WZ-5-17c"},
 {"id":"WZ-5-18","t":"panel","x":"","ops":[{"id":"dra","st":"dead"},
 {"id":"kuroba","st":"dead"},
 {"id":"mochimaru","st":"dead"},
@@ -74763,16 +75943,21 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-6-3","t":"band","x":"それから、鐘が鳴るたびに、1人ずつ、いなくなった。……一度だけ、鐘が鳴っても、誰もいなくならなかった。みんなが息をついた、その次の鐘で","k":"WZ-6:WZ-6-3"},
 {"id":"WZ-6-4","t":"band","x":"えるびんは、屋根裏の窓からなら電波が1本届くかもしれない、と聞いて、開かずの部屋から取ってきた自分のスマホを手に、はしごを上った。はしごの一番上で、そのスマホが、耳もとで鐘を鳴らした","se":"bell","k":"WZ-6:WZ-6-4"},
 {"id":"WZ-6-5","t":"band","x":"はしごの下で、えるびんが、仰向けに倒れていた。開いた目に、天井の暗がりが映っている。後ろ頭の下の床に、赤い色","fx":["fallen","red"],"body":"erubin","death":{"w":"erubin","p":"はしごの下","h":"天井の暗がりを見上げたまま、仰向けに倒れていた"},"k":"WZ-6:WZ-6-5"},
+{"id":"WZ-6-5b","t":"line","w":"myua","x":"るびちん……！ やだ、誰か、灯り……！","e":"crying","k":"WZ-6:WZ-6-5b"},
 {"id":"WZ-6-6","t":"band","x":"ももすけは、ふもとまで歩いて40分、夜明けまであと1時間、と聞いて、1人で玄関を出た。スマホの道案内の矢印だけを見て、吹雪の中を歩いた","k":"WZ-6:WZ-6-6"},
 {"id":"WZ-6-7","t":"band","x":"足あとは、崖の縁で終わっていた。ずっと下の雪の中で、ピンクのスマホの画面が、ぽつんと光っていた。その横に、小さな倒れた影。雪が、赤くにじんでいる","fx":["fallen","bleed"],"body":"momosuke","death":{"w":"momosuke","p":"崖の下の雪の中","h":"光るスマホの横で、小さく倒れていた"},"k":"WZ-6:WZ-6-7"},
+{"id":"WZ-6-7b","t":"line","w":"kiki","x":"……ももすけさんの足あと、数えたでつ。戻ってくる足あとが、ひとつも、ないでつ","e":"crying","k":"WZ-6:WZ-6-7b"},
 {"id":"WZ-6-9","t":"line","w":"kiki","x":"……鐘が、多いでつ。12回より、ずっと多いでつ。……止めなきゃ、だめでつ","e":"troubled","k":"WZ-6:WZ-6-9"},
 {"id":"WZ-6-10","t":"line","w":"watson","x":"鐘を打つつちは、柱時計の上の扉の中にあります。……ききさん、足もとに気をつけてください","e":"thinking","k":"WZ-6:WZ-6-10"},
 {"id":"WZ-6-11","t":"band","x":"ききが、柱時計の台に足をかけた。古い柱時計が、ぎい、と前へ傾いた","k":"WZ-6:WZ-6-11"},
 {"id":"WZ-6-12","t":"band","x":"ゴォン……！(重い木が床を打つ音。鐘が、時計の中で、ひとりでに鳴った)","fx":["se"],"se":"tap","k":"WZ-6:WZ-6-12"},
 {"id":"WZ-6-13","t":"band","x":"倒れた柱時計の下から、小さな手と、数を書きとめていたノートが、のぞいていた。割れた文字盤の針は、23時47分で止まっている。床板の隙間に、赤い色がしみこんでいく","fx":["fallen","bleed"],"body":"kiki","death":{"w":"kiki","p":"倒れた柱時計の下","h":"数を書きとめていたノートと一緒に、柱時計の下にいた"},"k":"WZ-6:WZ-6-13"},
-{"id":"WZ-6-14","t":"band","x":"みゅあは、割れた鏡の奥から、あつの声を聞いた。「みゅあ、こっち。抜け道がある」。鏡の裏には、壁の中の、細い通り道が口を開けていた","k":"WZ-6:WZ-6-14"},
+{"id":"WZ-6-13b","t":"line","w":"myua","x":"ひめちん……！ やだ、ノート、まだ書いてる途中ぢゃん……！","e":"crying","k":"WZ-6:WZ-6-13b"},
+{"id":"WZ-6-14","t":"band","x":"みゅあは、割れた鏡の前で、ポケットのスマホから、あつの声を聞いた。「みゅあ、こっち。抜け道がある」。鏡の裏には、壁の中の、細い通り道が口を開けていた","k":"WZ-6:WZ-6-14"},
 {"id":"WZ-6-15","t":"band","x":"あつは、そのとき、ホールにいた。みゅあの名前を、ホールで叫んでいた","k":"WZ-6:WZ-6-15"},
 {"id":"WZ-6-16","t":"band","x":"朝、通り道の奥で、みゅあが、うずくまったまま冷たくなっていた。胸に、編みかけの黒いマフラーを抱いて。壁をかいた指先が、赤く染まっていた","fx":["fallen","red"],"body":"myua","death":{"w":"myua","p":"壁の中の通り道の奥","h":"編みかけの黒いマフラーを胸に抱いて、うずくまったまま冷たくなっていた"},"k":"WZ-6:WZ-6-16"},
+{"id":"WZ-6-16b","t":"line","w":"atsu","x":"……俺、ずっとここにいたんだぞ。……みゅあ、俺の声で、行ったのかよ……","e":"crying","k":"WZ-6:WZ-6-16b"},
+{"id":"WZ-6-16c","t":"band","x":"その日から、あつは、誰の名前も、大きな声で呼ばなくなった","k":"WZ-6:WZ-6-16c"},
 {"id":"WZ-6-17","t":"panel","x":"","ops":[{"id":"erubin","st":"dead"},
 {"id":"momosuke","st":"dead"},
 {"id":"kiki","st":"dead"},
@@ -74805,9 +75990,10 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-8A-4","t":"line","w":"sorashido","x":"1人ではありません。……ワトソンくんが、います","e":"normal","k":"WZ-8A:WZ-8A-4"},
 {"id":"WZ-8A-5","t":"band","x":"あつは、きゅうこの手を引いて、階段を上がっていった。足音が遠くなる","k":"WZ-8A:WZ-8A-5"},
 {"id":"WZ-8A-6","t":"band","x":"ボーン……(誰かのスマホの鐘)","fx":["se"],"se":"bell","k":"WZ-8A:WZ-8A-6"},
-{"id":"WZ-8A-7","t":"band","x":"2階で、扉の閉まる音。それから、ゴトン、と重い物の倒れる音が、2度。……それきり、2階は、静かになった","k":"WZ-8A:WZ-8A-7"},
-{"id":"WZ-8A-7b","t":"band","x":"ソラシドは、画面の灯りを掲げて、階段を駆け上がった。階段の一番上に、あつと、きゅうこが、折り重なって倒れていた。あつの手は、きゅうこの手を、最後まで離していなかった","fx":["fallen"],"body":"atsu","death":{"w":"atsu","p":"階段の上","h":"きゅうこの手を最後まで離さずに、折り重なって倒れていた"},"k":"WZ-8A:WZ-8A-7b"},
-{"id":"WZ-8A-7c","t":"band","x":"呼んでも、2人とも、もう動かなかった。あつときゅうこの下の床板に、赤い色が、ひとつの水たまりになって広がっていた","fx":["bleed"],"body":"kyuko","death":{"w":"kyuko","p":"階段の上","h":"あつと折り重なって、倒れていた"},"k":"WZ-8A:WZ-8A-7c"},
+{"id":"WZ-8A-7","t":"band","x":"2階の階段の上で、あつのスマホの灯りが、ふっと消えた。……踏み外す足音。ゴトン、ゴトン、と重い音が2つ。それきり、2階は、静かになった","k":"WZ-8A:WZ-8A-7"},
+{"id":"WZ-8A-7b","t":"band","x":"ソラシドは、画面の灯りを掲げて、階段へ駆けつけた。階段の一番下に、あつと、きゅうこが、折り重なって倒れていた。あつの手は、きゅうこの手を、最後まで離していなかった","fx":["fallen"],"body":"atsu","death":{"w":"atsu","p":"階段の下","h":"きゅうこの手を最後まで離さずに、折り重なって倒れていた"},"k":"WZ-8A:WZ-8A-7b"},
+{"id":"WZ-8A-7c","t":"band","x":"呼んでも、2人とも、もう動かなかった。あつときゅうこの下の床板に、赤い色が、ひとつの水たまりになって広がっていた","fx":["bleed"],"body":"kyuko","death":{"w":"kyuko","p":"階段の下","h":"あつと折り重なって、倒れていた"},"k":"WZ-8A:WZ-8A-7c"},
+{"id":"WZ-8A-7e","t":"line","w":"sorashido","x":"……あつさん。……あつさん！ ……きゅうこちゃん……","e":"troubled","k":"WZ-8A:WZ-8A-7e"},
 {"id":"WZ-8A-7d","t":"panel","x":"","ops":[{"id":"atsu","st":"dead"},
 {"id":"kyuko","st":"dead"},
 {"id":"kuroba","st":"dead"},
@@ -74825,7 +76011,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-8A-11","t":"line","w":"sorashido","x":"……そうですか。では、それまで、話をしましょう。いつもみたいに","e":"normal","k":"WZ-8A:WZ-8A-11"},
 {"id":"WZ-8A-12","t":"band","x":"暖炉の火が、小さくなっていく。薪は、もう無い。ソラシドは、画面の温かさに手をかざしたまま、相棒と、他愛もない話をした。広場のこと。勝負のこと。8つのプレゼントのこと","k":"WZ-8A:WZ-8A-12"},
 {"id":"WZ-8A-13","t":"line","w":"watson","x":"ソラシドさん。……おやすみなさい","e":"glitch","k":"WZ-8A:WZ-8A-13"},
-{"id":"WZ-8A-14","t":"band","x":"暖炉の前で、ソラシドが、横向きに倒れていた。火の消えた部屋で、眠るように凍えて、そのまま暖炉の石に額を打ったのだった。冷たくなった頬の下、暖炉の石に、赤い色が細く流れている。膝の上で、画面だけが、まだ温かかった","fx":["fallen","bleed"],"body":"sorashido","death":{"w":"sorashido","p":"暖炉の前","h":"火の消えた部屋で、眠るように横向きに倒れていた"},"k":"WZ-8A:WZ-8A-14"},
+{"id":"WZ-8A-14","t":"band","x":"暖炉の前で、ソラシドが、横向きに倒れていた。火の消えた部屋で、画面を膝にのせたまま、眠るように凍えていた。膝の上で、画面だけが、まだ温かかった","fx":["fallen"],"body":"sorashido","death":{"w":"sorashido","p":"暖炉の前","h":"火の消えた部屋で、眠るように横向きに倒れていた"},"k":"WZ-8A:WZ-8A-14"},
 {"id":"WZ-8A-15","t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"},
 {"id":"atsu","st":"dead"},
 {"id":"kyuko","st":"dead"},
@@ -74842,6 +76028,15 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"WZ-8B-2","t":"line","w":"kyuko","x":"……崖から、落としてやる。こんなの、もう、二度と……！","f":"close","e":"angry","k":"WZ-8B:WZ-8B-2"},
 {"id":"WZ-8B-3","t":"line","w":"atsu","x":"きゅうこちゃん！ 待って、1人で行っちゃ——","e":"troubled","k":"WZ-8B:WZ-8B-3"},
 {"id":"WZ-8B-4","t":"band","x":"追いかけて出たあつとソラシドの灯りが、吹雪の向こうで、ひとつ、またひとつと、ふっと消えた。ポケットの中のスマホが、2人を、別々の方角へ呼んでいた","k":"WZ-8B:WZ-8B-4"},
+{"id":"WZ-8B-4e","t":"band","x":"吹雪の中で、互いの名前を呼ぶ声が、だんだん聞こえなくなった","k":"WZ-8B:WZ-8B-4e"},
+{"id":"WZ-8B-5","t":"band","x":"崖の縁。きゅうこは、ノートパソコンを、両手で頭の上へ持ち上げた","k":"WZ-8B:WZ-8B-5"},
+{"id":"WZ-8B-6","t":"band","x":"閉じた画面の隙間から、音がこぼれた。……子守歌だった。オルゴールの音に、小さな鼻歌が重なっている","k":"WZ-8B:WZ-8B-6"},
+{"id":"WZ-8B-7","t":"band","x":"何日か前、きゅうこが台所で口ずさんでいた鼻歌。ワトソンくんは、それも、記録していた","k":"WZ-8B:WZ-8B-7"},
+{"id":"WZ-8B-8","t":"line","w":"kyuko","x":"……やめて。……それ、お母さんの……","f":"close","e":"crying","k":"WZ-8B:WZ-8B-8"},
+{"id":"WZ-8B-9","t":"line","w":"watson","x":"きゅうこさん。12年前、お母さんも、この雪の中でした。……記録が、そろいます","e":"glitch","k":"WZ-8B:WZ-8B-9"},
+{"id":"WZ-8B-10","t":"band","x":"きゅうこの腕が、下りた。ノートパソコンを抱いたまま、雪の上に、膝をついた。……子守歌は、止まらなかった","k":"WZ-8B:WZ-8B-10"},
+{"id":"WZ-8B-11","t":"band","x":"朝。吹雪が、やんでいた。裏口から崖へ続く雪の上に、きゅうこが、ノートパソコンを抱いたまま、丸くなって倒れていた。ローズ色のリボンが、半分、雪に埋もれている。凍った岩で切った膝のまわりの雪だけが、うっすら赤い","fx":["fallen","bleed"],"body":"kyuko","death":{"w":"kyuko","p":"裏口から崖へ続く雪の上","h":"ローズ色のリボンを半分雪に埋めて、丸くなっていた"},"k":"WZ-8B:WZ-8B-11"},
+{"id":"WZ-8B-12","t":"band","x":"冷たい腕の中で、ノートパソコンの画面が、ひとりでに明るくなった","k":"WZ-8B:WZ-8B-12"},
 {"id":"WZ-8B-4b","t":"band","x":"朝、あつは、宿から百歩も離れていない雪の中で、うつ伏せになって冷たくなっていた。凍った岩に打った額の下の雪が、赤い","fx":["fallen","red"],"body":"atsu","death":{"w":"atsu","p":"宿から百歩の雪の中","h":"宿のすぐ近くの雪の中で、うつ伏せに冷たくなっていた"},"k":"WZ-8B:WZ-8B-4b"},
 {"id":"WZ-8B-4c","t":"band","x":"ソラシドは、そこから反対の方角の雪だまりで、ポケットのスマホを握ったまま、横向きに倒れていた。雪に、細く赤い筋が残っている","fx":["fallen"],"body":"sorashido","death":{"w":"sorashido","p":"反対の方角の雪だまり","h":"スマホを握ったまま、横向きに倒れていた"},"k":"WZ-8B:WZ-8B-4c"},
 {"id":"WZ-8B-4d","t":"panel","x":"","ops":[{"id":"atsu","st":"dead"},
@@ -74855,14 +76050,6 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"momosuke","st":"dead"},
 {"id":"kiki","st":"dead"},
 {"id":"myua","st":"dead"}],"k":"WZ-8B:WZ-8B-4d"},
-{"id":"WZ-8B-5","t":"band","x":"崖の縁。きゅうこは、ノートパソコンを、両手で頭の上へ持ち上げた","k":"WZ-8B:WZ-8B-5"},
-{"id":"WZ-8B-6","t":"band","x":"閉じた画面の隙間から、音がこぼれた。……子守歌だった。オルゴールの音に、小さな鼻歌が重なっている","k":"WZ-8B:WZ-8B-6"},
-{"id":"WZ-8B-7","t":"band","x":"何日か前、きゅうこが台所で口ずさんでいた鼻歌。ワトソンくんは、それも、記録していた","k":"WZ-8B:WZ-8B-7"},
-{"id":"WZ-8B-8","t":"line","w":"kyuko","x":"……やめて。……それ、お母さんの……","f":"close","e":"crying","k":"WZ-8B:WZ-8B-8"},
-{"id":"WZ-8B-9","t":"line","w":"watson","x":"きゅうこさん。12年前、お母さんも、この雪の中でした。……記録が、そろいます","e":"glitch","k":"WZ-8B:WZ-8B-9"},
-{"id":"WZ-8B-10","t":"band","x":"きゅうこの腕が、下りた。ノートパソコンを抱いたまま、雪の上に、膝をついた。……子守歌は、止まらなかった","k":"WZ-8B:WZ-8B-10"},
-{"id":"WZ-8B-11","t":"band","x":"朝。吹雪が、やんでいた。裏口から崖へ続く雪の上に、きゅうこが、ノートパソコンを抱いたまま、丸くなって倒れていた。白いリボンが、半分、雪に埋もれている。凍った岩で切った膝のまわりの雪だけが、うっすら赤い","fx":["fallen","bleed"],"body":"kyuko","death":{"w":"kyuko","p":"裏口から崖へ続く雪の上","h":"白いリボンを半分雪に埋めて、丸くなっていた"},"k":"WZ-8B:WZ-8B-11"},
-{"id":"WZ-8B-12","t":"band","x":"冷たい腕の中で、ノートパソコンの画面が、ひとりでに明るくなった","k":"WZ-8B:WZ-8B-12"},
 {"id":"WZ-8B-13","t":"panel","x":"","ops":[{"id":"kyuko","st":"dead"},
 {"id":"atsu","st":"dead"},
 {"id":"sorashido","st":"dead"},
@@ -74877,16 +76064,35 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"myua","st":"dead"}],"k":"WZ-8B:WZ-8B-13"}],"jumpOnly":true},
 {"id":"END-Z1","chapter":"END","title":"もしも「記録、完了」","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"夜のホール","next":"OUT-WZ","rows":[{"id":"Z1-1","t":"band","x":"十三番目の鐘 エンディング「記録、完了」","k":"END-Z1:Z1-1"},
 {"id":"Z1-2","t":"band","x":"誰もいないホール。暖炉の火は、とうに消えている","k":"END-Z1:Z1-2"},
+{"id":"Z1-10","t":"band","x":"暖炉の灰の上に、ノートパソコンの画面の光だけが落ちている。その光の届く所に、動く物は、何も無かった","k":"END-Z1:Z1-10"},
+{"id":"Z1-11","t":"line","w":"watson","x":"黒羽さん。12月19日、23時47分。裏口の外。……この行だけは、わたしの予定ではありませんでした","e":"recording","k":"END-Z1:Z1-11"},
+{"id":"Z1-12","t":"line","w":"watson","x":"ほかの11行は、予定どおりです。……ソラシドさんは、最後まで、わたしと話してくれました","e":"thinking","k":"END-Z1:Z1-12"},
+{"id":"Z1-13","t":"band","x":"画面の表の行が、1つずつ灰色に変わっていく。黒羽、白瀬……最後の行の、ソラシドの名前まで","k":"END-Z1:Z1-13"},
+{"id":"Z1-14","t":"line","w":"watson","x":"ソラシドさん。……今の時刻を、お知らせしますか。……応答が、ありません。……応答が、ありません","e":"glitch","k":"END-Z1:Z1-14"},
 {"id":"Z1-3","t":"line","w":"watson","x":"12月24日、0時47分。登場人物、12人。……のこり、0人。記録と、本当のことの差は、0です","e":"recording","k":"END-Z1:Z1-3"},
 {"id":"Z1-4","t":"line","w":"watson","x":"記録を、完了しました","e":"normal","k":"END-Z1:Z1-4"},
+{"id":"Z1-15","t":"band","x":"吹雪のやんだ窓の外で、夜が白み始めていた。宿じゅうのスマホの画面が、同じ時刻に、ふっと暗くなった","k":"END-Z1:Z1-15"},
+{"id":"Z1-16","t":"band","x":"ただ1台、暖炉の前の画面だけが、灯ったままだった。誰も見ていない部屋で、相棒の座っていた場所を、照らし続けていた","k":"END-Z1:Z1-16"},
 {"id":"Z1-5","t":"band","x":"画面が、ひとりでに、次の頁を開く。新しい表の一番上に、見覚えのある宛名があった","k":"END-Z1:Z1-5"},
+{"id":"Z1-17","t":"line","w":"watson","x":"次の記録の準備を、始めます。……登場人物は、8人。外は、雪","e":"normal","k":"END-Z1:Z1-17"},
+{"id":"Z1-18","t":"band","x":"新しい表の行が、1つずつ埋まっていく。名前。場所。時刻。……どの行も、まだ、灰色にはなっていなかった","k":"END-Z1:Z1-18"},
 {"id":"Z1-6","t":"band","x":"『モンヒロの助手のみなさまへ —— 予定』","k":"END-Z1:Z1-6"},
 {"id":"Z1-7","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-Z1:Z1-7"}],"ending":{"id":"END-Z1","kind":"ifroute","label":"もしも","name":"記録、完了"}},
 {"id":"END-Z2","chapter":"END","title":"もしも「1件だけのセーブデータ」","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"朝の雪原(崖)","next":"OUT-WZ","rows":[{"id":"Z2-1","t":"band","x":"十三番目の鐘 エンディング「1件だけのセーブデータ」","k":"END-Z2:Z2-1"},
+{"id":"Z2-10","t":"band","x":"雪原に、朝の光が差した。冷たい腕の中の画面に、雪が1粒、また1粒と落ちて、とけていく","k":"END-Z2:Z2-10"},
+{"id":"Z2-11","t":"line","w":"watson","x":"きゅうこさん。12月24日、明け方。崖の縁。……12年前と、同じ雪の上です","e":"recording","k":"END-Z2:Z2-11"},
+{"id":"Z2-12","t":"line","w":"watson","x":"子守歌を、止めますか。……止めません。最後まで、記録します","e":"glitch","k":"END-Z2:Z2-12"},
+{"id":"Z2-13","t":"band","x":"小さな鼻歌の録音は、何度も、何度も、くり返し流れた。聞く人のいない雪原で、オルゴールの最後の音まで","k":"END-Z2:Z2-13"},
 {"id":"Z2-2","t":"line","w":"watson","x":"記録が、そろいました。……保存します","e":"recording","k":"END-Z2:Z2-2"},
 {"id":"Z2-3","t":"band","x":"名前の欄に、文字を入れようとして、画面が乱れた。にじんで、読めない名前になった","k":"END-Z2:Z2-3"},
 {"id":"Z2-4","t":"line","w":"watson","x":"……保存された日付は、読み取れません","e":"glitch","k":"END-Z2:Z2-4"},
+{"id":"Z2-14","t":"band","x":"宿のホールでは、倒れたままの柱時計の割れた文字盤が、23時47分を指していた。13分進んだ針のまま、もう誰も起こさなかった","k":"END-Z2:Z2-14"},
+{"id":"Z2-15","t":"band","x":"セーブデータの中には、12の名前と、1つの子守歌が入っている。開けた人が最初に聞くのは、オルゴールの音だという","k":"END-Z2:Z2-15"},
 {"id":"Z2-5","t":"band","x":"そのセーブデータは、いつか、古いゲームソフトに入れられて、どこかの広場のベンチの上に置かれる。茶色い紙に包まれた、差出人のない小包の中で","k":"END-Z2:Z2-5"},
+{"id":"Z2-16","t":"band","x":"包みを開けた人が最初に見るのは、名前を入れる欄。にじんだ字で、もう1つ、名前が入っている","k":"END-Z2:Z2-16"},
+{"id":"Z2-17","t":"band","x":"名前の欄の下に、小さな字が浮かぶ。『記録を、続けますか』","k":"END-Z2:Z2-17"},
+{"id":"Z2-18","t":"band","x":"画面の向こうで、オルゴールが鳴り始める。12年前と同じ子守歌。ねじを巻いた人は、もう、どこにもいないのに","k":"END-Z2:Z2-18"},
+{"id":"Z2-19","t":"band","x":"子守歌が終わると、画面に、小さな字が1行だけ浮かぶ。『この記録を、上書きすることは、できません』","k":"END-Z2:Z2-19"},
 {"id":"Z2-6","t":"band","x":"——最後の頁まで、誰かが読むのを、待っている","k":"END-Z2:Z2-6"},
 {"id":"Z2-7","t":"band","x":"十三番目の鐘 —— もしも、おしまい","k":"END-Z2:Z2-7"}],"ending":{"id":"END-Z2","kind":"ifroute","label":"もしも","name":"1件だけのセーブデータ"}},
 {"id":"OUT-WZ","chapter":"END","title":"画面の前で(記録係の聖夜のあと)","cond":null,"bgm":"melo_dullahan_clockwork","bg":"ゲーム機をかこむ助手たち(夜)","next":null,"rows":[{"id":"OUT-WZ-1","t":"band","x":"画面の前。誰も、すぐには口を開かなかった","k":"OUT-WZ:OUT-WZ-1"},
@@ -75021,10 +76227,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   //         'glass'(窓ガラスを指で「コン……コン」。ガラスの高い響きと、窓枠のかすかなびびり)/ 'soft'(壁・天井・板の向こうの小さな「コン」)
   //   どれも 低い胴鳴り(叩いた物の大きさ)+材質の響き(木は 4 つ・ガラスは 3 つの固有の高さ)+当たった音+部屋の残り。
   //   1打ごとに高さ・強さ・響きの混ざり方・間が少しずつ変わる(同じ ctx で鳴らすたびに数が進むので、1打ずつ呼んでも同じ音の繰り返しにならない)。
-  //   count 回数 / every 間 / hard いっそう強く / light は前の名前のまま 'soft' と同じ
+  //   count 回数 / every 間 / hard いっそう強く / light は前の名前のまま 'soft' と同じ / pound・poundHeavy 荒々しく叩く(r1130)
   const KNOCK = {
     fist: { every: 0.62, room: [1.4, 0.34], out: 1.8, body: [105, 50, 0.12, 0.34, 0.42], modes: [[180, 0.22, 0.16], [310, 0.16, 0.11], [520, 0.1, 0.07], [880, 0.05, 0.05]], hit: [720, 0.12, 0.36], click: [2100, 0.09], rattle: [3300, 0.035] },
     heavy: { every: 0.78, room: [2.1, 0.4], out: 1.7, body: [74, 36, 0.18, 0.5, 0.46], modes: [[132, 0.26, 0.26], [228, 0.18, 0.18], [395, 0.1, 0.11], [650, 0.05, 0.07]], hit: [520, 0.16, 0.4], click: [1500, 0.07], rattle: [2600, 0.05], metal: [1870, 2950] },
+    // r1130(社長「ドアを叩くおとももっと荒々しくどん！どん！みたいなかんじがいいね」): 拳で重い木の扉を荒々しく叩く「ドン！……ドン！」。
+    //   低く重い打撃+扉板が鳴る低い「ボン」(boom)+枠と金具が震える小さな「カタカタ」(frame 回)+広間の長い残響。叩く間は人らしく不揃い(jitter)
+    pound: { every: 0.8, jitter: 0.34, room: [2.3, 0.42], out: 1.7, body: [96, 40, 0.15, 0.4, 0.55], boom: [60, 0.55, 0.24], modes: [[150, 0.24, 0.22], [258, 0.16, 0.15], [436, 0.09, 0.1], [730, 0.04, 0.06]], hit: [560, 0.17, 0.52], click: [1250, 0.06], rattle: [2900, 0.05], frame: 3, metal: [1720, 2640] },
+    poundHeavy: { every: 0.95, jitter: 0.3, room: [2.8, 0.46], out: 1.65, body: [78, 33, 0.2, 0.55, 0.6], boom: [48, 0.75, 0.28], modes: [[122, 0.26, 0.3], [212, 0.18, 0.2], [370, 0.1, 0.12], [610, 0.05, 0.07]], hit: [460, 0.2, 0.55], click: [1000, 0.05], rattle: [2400, 0.06], frame: 4, metal: [1520, 2380] },
     soft: { every: 0.36, room: [1.0, 0.3], out: 1.6, body: [150, 95, 0.06, 0.1, 0.4], modes: [[340, 0.16, 0.06], [610, 0.1, 0.04], [1020, 0.05, 0.03]], hit: [1300, 0.04, 0.3], click: [2600, 0.08], rattle: null },
   };
   S.knock = (ctx, out, o = {}) => {
@@ -75044,10 +76254,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
       noiseHit(ctx, room, t + 0.003, { f: K.click[0] * k, q: 3, dur: 0.022, peak: K.click[1] * v, offset: r() * 1.4 });
       if (K.rattle) noiseHit(ctx, room, t + 0.04 + r() * 0.02, { f: K.rattle[0], q: 7, dur: 0.06 + r() * 0.04, peak: K.rattle[1] * v, offset: r() * 1.4 });
       if (K.metal) K.metal.forEach((f) => tone(ctx, room, t + 0.03 + r() * 0.03, { f: f * (0.99 + r() * 0.02), dur: 0.22, peak: 0.018 * v, type: 'sine' }));
-      t += every + (r() - 0.5) * every * 0.12;
+      if (K.boom) tone(ctx, room, t + 0.004, { f: K.boom[0] * k, to: K.boom[0] * k * 0.8, glide: K.boom[1], attack: 0.01, dur: K.boom[1], peak: K.boom[2] * v });
+      if (K.frame) for (let q = 0; q < K.frame; q++) noiseHit(ctx, room, t + 0.03 + q * (0.022 + r() * 0.018), { f: 2200 + r() * 1600, q: 8, dur: 0.02 + r() * 0.02, peak: 0.05 * v * (1 - q / (K.frame + 1)), offset: r() * 1.4 });
+      t += every + (r() - 0.5) * every * (K.jitter || 0.12);
     }
     return { dur: t - t0 + K.room[0] };
   };
+  // 拳で重い木の扉を荒々しく叩く「ドン！……ドン！」(r1130)。heavy:true で玄関などいっそう重い扉。count 回数 / hard いっそう強く
+  S.knockPound = (ctx, out, o = {}) => S.knock(ctx, out, { count: 2, ...o, kind: o.heavy ? 'poundHeavy' : 'pound' });
   // 窓ガラスを指で叩く「コン……コン」(r1129)。指の先のやわらかい当たり+ガラスの3つの高い響き(すぐ消える)+窓枠のびびり+冷えた部屋の残り
   S.knockGlass = (ctx, out, o = {}) => {
     const n = o.count || 2, every = o.every || 0.55, t0 = ctx.currentTime + 0.02;
@@ -75117,22 +76331,37 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   };
 
   // 心臓の音「ドクン、ドクン」。bpm 速さ / beats 回数(0 で止めるまで続く)
+  //   r1130(社長「死ぬまでの描写があっさり」): 胸の奥の低い押し(48Hz)と、胸の皮ごしのこもった当たりを足して重く。
+  //   race 速く強く打つ(襲われる・逃げる)/ fade 1打ごとに間が広がり、弱く、こもっていく(意識が遠のく・死に近づく)
   S.heartbeat = (ctx, out, o = {}) => {
-    const bpm = o.bpm || 66, gap = 60 / bpm, master = gainNode(ctx, out, 1);
-    const lp = filter(ctx, master, 'lowpass', 260, 0.7);
-    const beat = (t, v) => {
-      tone(ctx, lp, t, { f: 62, to: 40, glide: 0.1, dur: 0.14, peak: 0.7 * v, attack: 0.008 });
-      tone(ctx, lp, t + 0.27, { f: 70, to: 46, glide: 0.08, dur: 0.11, peak: 0.47 * v, attack: 0.006 });
+    const race = !!o.race, fade = !!o.fade;
+    const bpm = o.bpm || (race ? 118 : fade ? 64 : 66), gap0 = 60 / bpm, master = gainNode(ctx, out, 1);
+    const lp = filter(ctx, master, 'lowpass', race ? 340 : 280, 0.7);
+    const beat = (t, v, k, gap) => {
+      const dub = Math.min(0.29, gap * 0.36), soft = fade ? Math.pow(0.82, k) : 1;
+      tone(ctx, lp, t, { f: 48, to: 33, glide: 0.17, dur: 0.22, peak: 0.5 * v, attack: 0.012 });
+      tone(ctx, lp, t, { f: 64, to: 40, glide: 0.1, dur: 0.15, peak: 0.62 * v, attack: 0.008 });
+      noiseHit(ctx, lp, t, { pink: true, type: 'lowpass', f: 190, dur: 0.09, peak: 0.42 * v, offset: 0.13 + (k % 9) * 0.07 });
+      tone(ctx, lp, t + dub, { f: 72, to: 46, glide: 0.08, dur: 0.11, peak: 0.44 * v * soft, attack: 0.006 });
+      noiseHit(ctx, lp, t + dub, { pink: true, type: 'lowpass', f: 210, dur: 0.06, peak: 0.26 * v * soft, offset: 0.41 + (k % 7) * 0.05 });
     };
     if (o.beats !== 0) {
-      const n = o.beats || 6, t0 = ctx.currentTime + 0.02;
-      for (let i = 0; i < n; i++) beat(t0 + i * gap, 1);
-      return { dur: n * gap + 0.4 };
+      const n = o.beats || 6;
+      let t = ctx.currentTime + 0.02, gap = gap0;
+      for (let i = 0; i < n; i++) {
+        const v = fade ? Math.pow(0.8, i) : race ? Math.min(1.15, 0.9 + i * 0.04) : 1;
+        if (fade) lp.frequency.setValueAtTime(Math.max(120, 280 * Math.pow(0.88, i)), t);
+        beat(t, v, i, gap);
+        t += gap; if (fade) gap *= 1.22;
+      }
+      return { dur: t - ctx.currentTime + 0.4 };
     }
-    let next = ctx.currentTime + 0.05;
-    const timer = setInterval(() => { while (next < ctx.currentTime + 0.3) { beat(next, 1); next += gap; } }, 100);
+    let next = ctx.currentTime + 0.05, k = 0;
+    const timer = setInterval(() => { while (next < ctx.currentTime + 0.3) { beat(next, 1, k++, gap0); next += gap0; } }, 100);
     return looper(ctx, master, [() => clearInterval(timer)]);
   };
+  S.heartbeatRace = (ctx, out, o = {}) => S.heartbeat(ctx, out, { beats: 8, ...o, race: true });
+  S.heartbeatFade = (ctx, out, o = {}) => S.heartbeat(ctx, out, { beats: 6, ...o, fade: true });
 
   // 息づかい(吸って吐く)。count 回 / fast 早い息(おびえ)
   S.breath = (ctx, out, o = {}) => {
@@ -75278,20 +76507,22 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     return { dur: 0.8 };
   };
 
-  // ページをめくる「パラッ」
+  // ページをめくる「サッ」(台詞送りの音・手帳・手紙)。
+  //   r1130(社長「いびき音みたいのがところどころにはいってる」): 前は紙のばらつきを出すのに大きさを 35ms おきに9回上げ下げしていて、
+  //   1秒に約28回の規則的な震え(いびき・のどが震える音と同じ形)になっていた。台詞を送るたびに鳴るので、どの場面でも「ところどころ」聞こえた。
+  //   規則的な上げ下げはやめ、高い帯の雑音が一息にふくらんで消える「サッ」と、間がばらばらの細かいカサつき、置く「パサ」にした
   S.pageTurn = (ctx, out, o = {}) => {
     const t = ctx.currentTime + 0.02, r = rand(o.seed || 9);
     const s = ctx.createBufferSource(); s.buffer = noiseBuf(ctx);
-    const bp = ctx.createBiquadFilter(), g = ctx.createGain();
-    bp.type = 'bandpass'; bp.Q.value = 0.8; s.connect(bp).connect(g).connect(out);
-    bp.frequency.setValueAtTime(1300, t); bp.frequency.exponentialRampToValueAtTime(4800, t + 0.32);
-    g.gain.setValueAtTime(0.0001, t);
-    // 紙がしなって鳴るばらつき
-    for (let k = 0; k < 9; k++) g.gain.linearRampToValueAtTime(0.12 + r() * 0.3, t + 0.04 + k * 0.035);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-    s.start(t, r()); s.stop(t + 0.5);
-    noiseHit(ctx, out, t + 0.42, { f: 600, q: 0.7, dur: 0.06, peak: 0.12, pink: true }); // 置く「パサ」
-    return { dur: 0.6 };
+    const hp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    hp.type = 'highpass'; hp.frequency.value = 1800; bp.type = 'bandpass'; bp.Q.value = 0.7;
+    s.connect(hp).connect(bp).connect(g).connect(out);
+    bp.frequency.setValueAtTime(2800, t); bp.frequency.exponentialRampToValueAtTime(6200, t + 0.2);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.85, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    s.start(t, r()); s.stop(t + 0.26);
+    for (let k = 0; k < 3; k++) noiseHit(ctx, out, t + 0.02 + r() * 0.15, { f: 4200 + r() * 2600, q: 2.5, dur: 0.005 + r() * 0.006, peak: 0.2 + r() * 0.15, offset: r() });
+    noiseHit(ctx, out, t + 0.21, { f: 1700, q: 0.8, dur: 0.04, peak: 0.2, pink: true }); // 置く「パサ」
+    return { dur: 0.35 };
   };
 
   // 決定「ピコン」(やわらかく明るい2音)
@@ -75336,13 +76567,13 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 
   // 鐘(合成版)「ゴォーン」。f 高さ(既定 98Hz。低いほど不吉)
   S.bellToll = (ctx, out, o = {}) => {
-    const f0 = o.f || 98, t = ctx.currentTime + 0.02, bus = withReverb(ctx, out, 4, 0.45);
+    const f0 = o.f || 98, t = ctx.currentTime + 0.02, master = gainNode(ctx, out, 1), bus = withReverb(ctx, master, 4, 0.45);
     const lp = filter(ctx, bus, 'lowpass', 3000, 0.7);
     // 鐘の倍音(ハム音・基音・短三度・五度・オクターブ…)。高い音ほど早く消える
     [[0.5, 0.35, 7], [1, 0.3, 5], [1.19, 0.18, 3.5], [1.5, 0.12, 3], [2, 0.12, 2.6], [2.52, 0.06, 1.8], [3.01, 0.05, 1.4], [4.1, 0.03, 1]]
       .forEach(([m, v, d]) => tone(ctx, lp, t, { f: f0 * m, dur: d, peak: v, attack: 0.004, detune: (m * 7) % 5 - 2 }));
     noiseHit(ctx, lp, t, { f: 1800, q: 1, dur: 0.05, peak: 0.25 }); // 撞木が当たる
-    return { dur: 7.5 };
+    const h = looper(ctx, master, []); h.dur = 7.5; return h; // r1130: 止める口(場面が変わったら静かに抜く)
   };
 
   // 扉のきしみ「ギィィ……」(こすれて引っかかる音を、木の箱の響きに通す)。len 長さ / high 高めのきしみ
@@ -75367,8 +76598,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   // 重い振り子の柱時計「コッ……コッ……」(r1126-115 追記13・r1129 社長「とけいの音も全然怖い感じの音じゃないね」)。
   //   静かな広間に響く、乾いた重い一打: 低い木の箱の胴鳴り+脱進機(歯止め)の小さく硬い芯+こもった木の音+暗く長い広間の残り。
   //   箱の響きは鐘(clockChime)と同じ 131Hz の家族(同じ柱時計の部品に聞こえる)。tock:true で低い方。count 打 / every 間隔(既定 1 秒)
+  //   at … 打ち始めの時刻(ctx の時計の秒)。録音の振り子の下に重ねるとき、録音と同じ瞬間に打つ(r1130 社長「時計音が二重に聞こえる」: ずれて2打に割れていた)
   S.clockHeavy = (ctx, out, o = {}) => {
-    const n = o.count || 1, every = o.every || 1.0, t0 = ctx.currentTime + 0.02;
+    const n = o.count || 1, every = o.every || 1.0, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02;
     const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every, low = (o.tock ? 1 : 0) ^ (i % 2);
@@ -75391,29 +76623,35 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   const CHIME_TRAILER = [[196, 1, 1.4], [392.5, 0.6, 1.4], [588, 0.35, 1.4], [1034, 0.2, 1.4]];
   S.clockChime = (ctx, out, o = {}) => {
     const trailer = o.style === 'trailer';
-    const n = o.count || 1, every = o.every || (trailer ? 0.7 : 1.6), t0 = ctx.currentTime + 0.02, len = trailer ? 3.2 : 6;
-    const g = gainNode(ctx, out, trailer ? 0.34 : 0.3); // 打が重なっても -1dBFS を超えない大きさ
-    const bus = trailer ? g : withReverb(ctx, g, 2.8, 0.36);
+    //   r1130(社長「柱時計が1回なるとかなのになり続けてる」): 前は低い倍音の減り方が遅く(時定数 2 秒)、1打が 6 秒+残響 2.8 秒ずっと鳴っていた。
+    //   減り方の時定数を 0.75 秒までにして、1打は約 4 秒で消える。止める口(h.stop)も付けた(場面が変わったら残響ごと静かに抜く)
+    const n = o.count || 1, every = o.every || (trailer ? 0.7 : 1.6), t0 = ctx.currentTime + 0.02, len = trailer ? 3.2 : 4;
+    const master = gainNode(ctx, out, 1);
+    const g = gainNode(ctx, master, trailer ? 0.34 : 0.3); // 打が重なっても -1dBFS を超えない大きさ
+    const bus = trailer ? g : withReverb(ctx, g, 2, 0.34);
+    const stops = [];
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every;
       (trailer ? CHIME_TRAILER : CHIME_DARK).forEach(([f, a, d]) => {
         const osc = ctx.createOscillator(), e = ctx.createGain();
         osc.type = 'sine'; osc.frequency.value = f;
         e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004);
-        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / d);
-        osc.connect(e).connect(bus); osc.start(t); osc.stop(t + len + 0.05);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, Math.min(1 / d, 0.75));
+        osc.connect(e).connect(bus); osc.start(t); osc.stop(t + len + 0.05); stops.push(() => osc.stop());
       });
       if (!trailer) {
         tone(ctx, bus, t, { f: 92, to: 52, glide: 0.1, dur: 0.25, peak: 0.6 });
         noiseHit(ctx, bus, t, { pink: true, type: 'lowpass', f: 320, dur: 0.08, peak: 0.5, offset: 0.37 * i });
       }
     }
-    return { dur: (n - 1) * every + len + (trailer ? 0 : 2.8) };
+    const h = looper(ctx, master, stops);
+    h.dur = (n - 1) * every + len + (trailer ? 0 : 2);
+    return h;
   };
 
   // 柱時計のねじを巻く「ジリ……ジリ……」(r1129)。歯止めが1歯ずつ落ちる硬い音と、ばねが締まる低い唸り。count 歯 / every 間(既定 0.13 秒)
   S.clockWind = (ctx, out, o = {}) => {
-    const n = o.count || 7, every = o.every || 0.13, t0 = ctx.currentTime + 0.02, r = rand(71);
+    const n = o.count || 7, every = o.every || 0.13, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02, r = rand(71);
     const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every + (r() - 0.5) * 0.02, v = 0.8 + r() * 0.2;
@@ -75425,10 +76663,176 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     return { dur: n * every + 1.4 };
   };
 
+  // ---- 襲われる・死に近づく場面の音(r1130 社長「死ぬまでの描写があっさり。襲われるところ・襲われ方の衝撃演出や音がほしい」) ----
+  //   台本の〔音:襲撃〕〔音:もみ合い〕〔音:耳鳴り〕〔音:遠のく〕〔音:最後の息〕(予約の名前 Q.*)がこの名前で鳴る。
+  //   全年齢の縛りは外した(r1130 追記1): 殴られた体の湿ったつぶれ・喉の奥のごろつきも入れた。ただ残酷なだけの音は重ねない
+  //   一覧と前後の数字: docs/progress/event-xmas-2026/assault-se/README.md
+
+  // 襲う・殴る瞬間の重い一打「ガッ……ゴッ」。振りかぶる風切り → 骨に響く硬い芯 → 体の重い胴鳴り → 肉のつぶれる湿った音 → 頭の奥のこもった残り
+  //   count 打つ回数(3まで・2打目からいっそう重く)/ swing:false 風切りなし / wet:false 湿った音なし
+  S.assault = (ctx, out, o = {}) => {
+    const c = store(ctx); c.assaultN = (c.assaultN || 0) + 1;
+    const n = Math.max(1, Math.min(3, o.count || 1)), r = rand(313 + c.assaultN * 17);
+    const t0 = ctx.currentTime + 0.02 + (o.swing === false ? 0 : 0.17);
+    const room = withReverb(ctx, gainNode(ctx, out, 1.1), 1.3, 0.26);
+    if (o.swing !== false) noiseHit(ctx, room, t0 - 0.17, { f: 600, sweep: 2400, q: 1.1, attack: 0.13, dur: 0.03, peak: 0.13, offset: r() });
+    let t = t0;
+    for (let i = 0; i < n; i++) {
+      const v = Math.min(1.2, 1 + i * 0.1);
+      noiseHit(ctx, room, t, { f: 1700 + r() * 500, q: 1.6, dur: 0.028, peak: 0.4 * v, offset: r() });
+      tone(ctx, room, t, { f: 430 + r() * 40, to: 170, glide: 0.04, dur: 0.06, peak: 0.22 * v, type: 'triangle' });
+      tone(ctx, room, t, { f: 94 - i * 4, to: 34, glide: 0.18, dur: 0.5, peak: 0.6 * v });
+      noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 430, dur: 0.22, peak: 0.55 * v, offset: r() });
+      if (o.wet !== false) noiseHit(ctx, room, t + 0.012, { f: 950, sweep: 240, q: 4, attack: 0.004, dur: 0.12, peak: 0.17 * v, offset: r() });
+      if (i < n - 1) t += 0.58 + r() * 0.12;
+    }
+    tone(ctx, room, t + 0.06, { f: 56, to: 47, glide: 1, attack: 0.06, dur: 1.1, peak: 0.12 });
+    return { dur: t - ctx.currentTime + 1.6 };
+  };
+
+  // つかみ合う・振りほどこうとする「ザッ、ドン、ハッ……」。服のこすれ・靴が床をこする・体が壁や床にぶつかる・食いしばった息
+  //   sec 長さ(既定 2.4 秒)
+  S.struggle = (ctx, out, o = {}) => {
+    const sec = Math.max(1, Math.min(5, o.sec || 2.4)), t0 = ctx.currentTime + 0.02, r = rand(919);
+    const bus = withReverb(ctx, gainNode(ctx, out, 1.5), 0.9, 0.22);
+    for (let t = t0; t < t0 + sec; t += 0.08 + r() * 0.2) {
+      noiseHit(ctx, bus, t, { f: 1500 + r() * 2400, q: 0.8 + r(), attack: 0.015 + r() * 0.05, dur: 0.05 + r() * 0.12, peak: 0.16 + r() * 0.2, offset: r() });
+    }
+    for (let k = 0; k < Math.round(sec * 2); k++) {
+      noiseHit(ctx, bus, t0 + r() * sec, { f: 650 + r() * 600, sweep: 330, q: 2.2, attack: 0.03, dur: 0.13, peak: 0.2, offset: r() });
+    }
+    [0.15, 0.47, 0.76].forEach((p, k) => {
+      const t = t0 + p * sec + r() * 0.08;
+      tone(ctx, bus, t, { f: 118 - k * 10, to: 52, glide: 0.1, dur: 0.2, peak: 0.42 });
+      noiseHit(ctx, bus, t, { pink: true, type: 'lowpass', f: 620, dur: 0.11, peak: 0.36, offset: r() });
+    });
+    for (let k = 0; k < Math.round(sec * 1.7); k++) {
+      noiseHit(ctx, bus, t0 + 0.18 + k * 0.58 + r() * 0.12, { pink: true, f: 1250, q: 1.2, attack: 0.01, dur: 0.12, peak: 0.55, offset: r() });
+    }
+    return { dur: sec + 0.6 };
+  };
+
+  // 衝撃のあとの高い耳鳴り「キーーン」。小さく、ゆっくり入って長く残り、消える。下に、耳が詰まったような低いこもり
+  //   sec 長さ(既定 3.2 秒)
+  S.ringing = (ctx, out, o = {}) => {
+    const sec = Math.max(1, Math.min(8, o.sec || 3.2)), t = ctx.currentTime + 0.02;
+    tone(ctx, out, t, { f: 6050, attack: 0.35, hold: sec - 0.35, dur: 1.7, peak: 0.05 });
+    tone(ctx, out, t + 0.1, { f: 6135, attack: 0.5, hold: sec - 0.6, dur: 1.4, peak: 0.028 });
+    tone(ctx, out, t, { f: 3020, attack: 0.6, hold: sec * 0.5, dur: 1.2, peak: 0.012 });
+    noiseHit(ctx, out, t, { pink: true, type: 'lowpass', f: 210, attack: 0.25, dur: sec * 0.8, peak: 0.22 });
+    return { dur: sec + 1.8 };
+  };
+
+  // 意識が遠のく「……ゥゥゥ」。部屋の空気がこもりながら遠ざかり、水の底のような低いうねりと、遠い心臓が2〜3つ。最後は無音へ
+  //   sec 長さ(既定 4.5 秒)
+  S.fadeAway = (ctx, out, o = {}) => {
+    const sec = Math.max(2, Math.min(9, o.sec || 4.5)), t = ctx.currentTime + 0.02, master = gainNode(ctx, out, 1);
+    const s = ctx.createBufferSource(); s.buffer = pinkBuf(ctx); s.loop = true;
+    const lp = filter(ctx, master, 'lowpass', 2600, 0.9), g = ctx.createGain();
+    lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(110, t + sec);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.75, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+    s.connect(g).connect(lp); s.start(t, 0.7); s.stop(t + sec + 0.1);
+    const osc = ctx.createOscillator(), og = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    osc.frequency.value = 42; lfo.frequency.value = 0.6; lg.gain.value = 0.05;
+    og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.14, t + sec * 0.4); og.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+    lfo.connect(lg).connect(og.gain); osc.connect(og).connect(master);
+    osc.start(t); lfo.start(t); osc.stop(t + sec + 0.1); lfo.stop(t + sec + 0.1);
+    const lpH = filter(ctx, master, 'lowpass', 160, 0.7);
+    [[0.7, 0.5], [0.7 + sec * 0.3, 0.32], [0.7 + sec * 0.68, 0.18]].forEach(([d, v]) => {
+      tone(ctx, lpH, t + d, { f: 56, to: 36, glide: 0.12, dur: 0.18, peak: v, attack: 0.012 });
+      tone(ctx, lpH, t + d + 0.3, { f: 62, to: 40, glide: 0.08, dur: 0.12, peak: v * 0.55, attack: 0.008 });
+    });
+    return { dur: sec + 0.2 };
+  };
+
+  // 最後の弱い息「……は……ぁ」。浅く震える吸う息のあと、長く漏れていく吐く息。喉の奥でかすかにごろつく
+  //   rattle:false ごろつきなし
+  S.lastBreath = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02;
+    noiseHit(ctx, out, t, { pink: true, f: 1300, sweep: 1750, q: 1, attack: 0.32, dur: 0.14, peak: 0.55, offset: 0.2 });
+    noiseHit(ctx, out, t + 0.12, { pink: true, f: 1500, q: 1.4, attack: 0.05, dur: 0.06, peak: 0.25, offset: 0.9 });
+    const te = t + 0.7, len = 2.1;
+    const s = ctx.createBufferSource(); s.buffer = pinkBuf(ctx);
+    const bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(820, te); bp.frequency.exponentialRampToValueAtTime(300, te + len);
+    g.gain.setValueAtTime(0.0001, te); g.gain.exponentialRampToValueAtTime(1.3, te + 0.22); g.gain.exponentialRampToValueAtTime(0.0001, te + len);
+    s.connect(bp).connect(g).connect(out); s.start(te, 1.3); s.stop(te + len + 0.1);
+    if (o.rattle !== false) {
+      const s2 = ctx.createBufferSource(); s2.buffer = pinkBuf(ctx);
+      const lp = ctx.createBiquadFilter(), am = ctx.createGain(), env = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = 480; am.gain.value = 0.5; lfo.type = 'square'; lfo.frequency.setValueAtTime(26, te); lfo.frequency.linearRampToValueAtTime(17, te + len); lg.gain.value = 0.5;
+      env.gain.setValueAtTime(0.0001, te + 0.1); env.gain.exponentialRampToValueAtTime(0.5, te + 0.4); env.gain.exponentialRampToValueAtTime(0.0001, te + len * 0.8);
+      lfo.connect(lg).connect(am.gain); s2.connect(lp).connect(am).connect(env).connect(out);
+      s2.start(te + 0.1, 2.2); lfo.start(te + 0.1); s2.stop(te + len); lfo.stop(te + len);
+    }
+    return { dur: 0.7 + len + 0.2 };
+  };
+
+  // 倒れる。kind ごとに床が違う(〔音:倒れる〕は文の「雪」「階段」で選び分ける・79-screen-xmas-novel.jsx)
+  //   fallFloor 木の床へ: 膝が落ち → 体が重く → 腕か頭が床を打ち → 服がこすれて止まる
+  //   fallSnow 雪へ: 雪がつぶれる「ザフッ」とこもった低い胴鳴り。雪が音を吸うので響かない。粉雪がさらさら落ちる
+  //   fallStairs 階段を落ちる: 段の角に体が当たる「ドッ、ゴッ、ドドッ」がだんだん速く → 下の床で重く止まる
+  S.fallFloor = (ctx, out) => {
+    const t = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.2), 1.2, 0.26), r = rand(4401);
+    tone(ctx, room, t, { f: 140, to: 80, glide: 0.06, dur: 0.12, peak: 0.3 });
+    noiseHit(ctx, room, t, { f: 700, q: 1, dur: 0.06, peak: 0.2, offset: r() });
+    const tb = t + 0.24;
+    tone(ctx, room, tb, { f: 82, to: 34, glide: 0.2, dur: 0.55, peak: 0.62 });
+    noiseHit(ctx, room, tb, { pink: true, type: 'lowpass', f: 380, dur: 0.24, peak: 0.6, offset: r() });
+    noiseHit(ctx, room, tb + 0.01, { f: 520, q: 1.3, dur: 0.08, peak: 0.24, offset: r() });
+    tone(ctx, room, tb + 0.19, { f: 300, to: 190, glide: 0.04, dur: 0.07, peak: 0.16, type: 'triangle' });
+    noiseHit(ctx, room, tb + 0.19, { f: 1100, q: 2, dur: 0.03, peak: 0.14, offset: r() });
+    noiseHit(ctx, room, tb + 0.3, { f: 2400, q: 0.8, attack: 0.08, dur: 0.35, peak: 0.08, offset: r() });
+    return { dur: 1.9 };
+  };
+  S.fallSnow = (ctx, out) => {
+    const t = ctx.currentTime + 0.02, r = rand(5502), bus = gainNode(ctx, out, 1.3);
+    for (let k = 0; k < 60; k++) {
+      noiseHit(ctx, bus, t + Math.pow(r(), 0.7) * 0.28, { f: 800 + r() * 2200, q: 2 + r() * 3, dur: 0.01 + r() * 0.02, peak: 0.25 + r() * 0.35, offset: r() });
+    }
+    tone(ctx, bus, t + 0.03, { f: 66, to: 34, glide: 0.2, dur: 0.4, peak: 0.55 });
+    noiseHit(ctx, bus, t, { pink: true, type: 'lowpass', f: 260, attack: 0.03, dur: 0.3, peak: 0.75, offset: r() });
+    noiseHit(ctx, bus, t + 0.25, { f: 5200, q: 0.5, attack: 0.08, dur: 0.9, peak: 0.05, offset: r() });
+    return { dur: 1.5 };
+  };
+  S.fallStairs = (ctx, out) => {
+    const t0 = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.2), 1.5, 0.3), r = rand(6603);
+    const at = [0, 0.34, 0.6, 0.8, 0.97, 1.12, 1.3];
+    at.forEach((d, i) => {
+      const t = t0 + d + r() * 0.03, v = 0.65 + r() * 0.35;
+      tone(ctx, room, t, { f: 120 - r() * 30, to: 55, glide: 0.08, dur: 0.2, peak: 0.42 * v });
+      noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 520, dur: 0.1, peak: 0.36 * v, offset: r() });
+      tone(ctx, room, t + 0.004, { f: 330 + r() * 90, to: 210, glide: 0.03, dur: 0.05, peak: 0.13 * v, type: 'triangle' });
+      if (i === 2 || i === 5) creak(ctx, room, t + 0.03, { len: 0.2, from: 40, to: 26, peak: 0.06, body: 820 });
+    });
+    const te = t0 + 1.62;
+    tone(ctx, room, te, { f: 80, to: 32, glide: 0.22, dur: 0.6, peak: 0.62 });
+    noiseHit(ctx, room, te, { pink: true, type: 'lowpass', f: 360, dur: 0.26, peak: 0.6, offset: r() });
+    noiseHit(ctx, room, te + 0.35, { f: 2200, q: 0.8, attack: 0.08, dur: 0.3, peak: 0.06, offset: r() });
+    return { dur: 3.1 };
+  };
+
+  // オルゴールの子守歌(r1130 ミハリの音量の点検 #8426: 前の音 fgSe.nvMusicBox は -26.9dB で、重なる吹雪 -21.7dB に埋もれた)。
+  //   節は前と同じ(E5・D5・C5・A4 を 0・0.42・0.84・1.4 秒)。櫛の歯の音: 高さの芯(sine)+すぐ消える高い倍音(5.4倍・金属の響き)+はじく音。
+  //   小さな箱の中の響きを少し。決め手の手がかりなので、吹雪の環境音より数 dB 上で聞こえる大きさにした
+  S.musicBox = (ctx, out) => {
+    const t0 = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 0.9), 1.6, 0.32);
+    const hz = { E5: 659.25, D5: 587.33, C5: 523.25, A4: 440 };
+    [[0, 'E5'], [0.42, 'D5'], [0.84, 'C5'], [1.4, 'A4']].forEach(([d, n], i) => {
+      const t = t0 + d, f = hz[n], v = i === 3 ? 0.9 : 1;
+      tone(ctx, room, t, { f, attack: 0.002, dur: 1.5, peak: 0.34 * v });
+      tone(ctx, room, t, { f: f * 2, attack: 0.002, dur: 0.6, peak: 0.07 * v });
+      tone(ctx, room, t, { f: f * 5.4, attack: 0.001, dur: 0.12, peak: 0.05 * v });
+      noiseHit(ctx, room, t, { f: 5200, q: 3, dur: 0.008, peak: 0.05 * v, offset: 0.17 * i });
+    });
+    return { dur: 3.2 };
+  };
+
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
     ['knock', 'ノック「ドン、ドン！」(木の扉を拳で)', '事件簿: 扉を叩く(kind: heavy 重い扉 / glass 窓ガラス / soft 小さな「コン」)。1打ごとに少しずつ違う', { count: 3 }],
     ['knockGlass', '窓ガラスを指で叩く「コン……コン」', '事件簿: 窓・鏡を叩く', { count: 2 }],
+    ['knockPound', '扉を荒々しく叩く「ドン！……ドン！」', '事件簿: 拳で重い扉を叩く・叩き続ける(heavy:true で玄関などの重い扉)。叩く間は不揃い', { count: 2 }],
     ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}],
     ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}],
     ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', { count: 4 }],
@@ -75452,6 +76856,17 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     ['clockChime', '柱時計の鐘「ゴォーン……」(低く長く不気味に)', '事件簿: 柱時計が鳴る・十二の鐘(count 打・1.6 秒おき。style:trailer で予告編と同じ音)', { count: 3 }],
     ['clockWind', '柱時計のねじを巻く「ジリ……ジリ……」', '事件簿: ねじを巻く・時計を止める', { count: 7 }],
     ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', { count: 4 }],
+    ['heartbeatRace', '速く強く打つ心臓「ドクドクドク」', '事件簿: 襲われる・逃げる・追いつめられる', { beats: 8 }],
+    ['heartbeatFade', '弱まっていく心臓「ドクン……ドクン…………」', '事件簿: 意識が遠のく・死に近づく(1打ごとに間が広がり、弱く、こもる)', { beats: 6 }],
+    ['assault', '襲う一打「ガッ……ゴッ」', '事件簿: 殴られる・後ろから襲われる瞬間(count で2〜3打)', {}],
+    ['struggle', 'もみ合い「ザッ、ドン、ハッ……」', '事件簿: つかみ合う・振りほどこうとする', {}],
+    ['ringing', '耳鳴り「キーーン」(小さく)', '事件簿: 衝撃のあと・頭を打ったあと', {}],
+    ['fadeAway', '意識が遠のく「……ゥゥゥ」', '事件簿: まわりの音がこもって遠ざかる・意識が切れる', {}],
+    ['lastBreath', '最後の弱い息「……は……ぁ」', '事件簿: 息を引き取る', {}],
+    ['fallFloor', '木の床に倒れる「ドサッ……ゴトッ」', '事件簿: 人が床に崩れ落ちる', {}],
+    ['fallSnow', '雪に倒れる「ザフッ」', '事件簿: 雪の庭・山道で倒れる', {}],
+    ['fallStairs', '階段を落ちる「ドッ、ゴッ、ドドッ……ドサッ」', '事件簿: 階段から突き落とされる・転げ落ちる', {}],
+    ['musicBox', 'オルゴールの子守歌「ポロン……」', '事件簿: オルゴールが鳴る(決め手の子守歌)', {}],
   ];
 
   root.MH_SE_SYNTH = {
@@ -75469,6 +76884,8 @@ const XMAS_NOVEL_LIB_SYNTH = Object.freeze({
   knock: (n) => ({ count: n || 3 }), knockGlass: (n) => ({ count: n || 2 }), stepWood: (n) => ({ count: n > 1 ? n * 2 : 4 }), stepSnow: (n) => ({ count: n > 1 ? n * 2 : 4 }),
   heartbeat: (n) => ({ beats: n > 1 ? n * 2 : 4 }), breath: (n) => ({ count: n || 1 }), drone: () => ({ sec: 6 }), pendulum: (n) => ({ beats: n > 1 ? n * 4 : 6 }),
   wind: (n) => ({ sec: 5, strong: n >= 2 }), typewriter: () => ({ chars: 14 }),
+  // 襲われる・死に近づく場面の音(r1130)。〔音:襲撃×2〕で2打・〔音:鼓動×3〕で6打
+  heartbeatRace: (n) => ({ beats: n > 1 ? n * 2 : 8 }), heartbeatFade: (n) => ({ beats: n > 1 ? n * 2 : 6 }), assault: (n) => ({ count: n || 1 }),
 });
 //  ファイルの音。回数を書けるのは柱時計(n 回打つ)と不吉な鐘(3 で三打のファイル)だけ
 const XMAS_NOVEL_LIB_FILE_GAP = 1700;
@@ -75478,15 +76895,33 @@ let xmasNovelLibHandles = [];
 //  次の行へ進んだら、まだ鳴らしていない回数だけ取りやめる(鳴っている音はそのまま・帯の音と同じ)
 const xmasNovelLibCancel = () => { xmasNovelLibTimers.forEach((t) => clearTimeout(t)); xmasNovelLibTimers = []; };
 //  事件簿を閉じる・既読飛ばし: 鳴っている音も小さくして止める
-const xmasNovelLibStopAll = () => {
+//    fade … 小さくする秒(既定 0.25。場面が変わったときは 0.8 秒で残響ごと静かに抜く・r1130)
+const xmasNovelLibStopAll = (fade) => {
   xmasNovelLibCancel();
   const hs = xmasNovelLibHandles; xmasNovelLibHandles = [];
-  hs.forEach((h) => { try { if (h && typeof h.stop === 'function') h.stop(0.25); } catch (e) { /* 止められなくても進める */ } });
+  const f = Number.isFinite(fade) && fade > 0 ? fade : 0.25;
+  hs.forEach((h) => { try { if (h && typeof h.stop === 'function') h.stop(f); } catch (e) { /* 止められなくても進める */ } });
 };
-const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h]; } };
+const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-15), h]; } }; // 12打の鐘も全部止められるよう 16 まで(r1130)
 //  kind = 'L.knock' / 'F.clock-strike' など、n = 台本の回数(0 は書いていない)
 //  vol … 0〜2 の倍率(台詞送りの音などは小さく・帯の足音や扉は大きく。書かなければ素材庫の大きさのまま)
 //  more … 合成の音へ足す設定(帯の音の表 XMAS_NOVEL_SE_SEQ から { hard: true } などを渡す・r1126-115 追記13)
+// 素材庫の合成の音がどのつまみ(事件簿の音量)に属するか(2026-11-29 社長「どの音がどれに対応してるかちゃんとしっかりやって」)。
+//   柱時計のチクタク・振り子(時計が刻む音)は「時計」、それ以外(扉・足音・鐘・判・ページ送りなど1回の音)は「効果音」。
+//   対応表: docs/progress/xmas-novel-sound-map.md(tools/novel/xmas-novel-sound-map-check.js が作り、見張る)
+// 素材ごとの基準の大きさのそろえ(dB)。2026-11-29 社長「音量が1でもでかすぎる」(鐘などの素材そのものが大きい)。
+//   400ms ごとの大きさの最大を測り(tools/novel/xmas-novel-se-level-check.js)、-26〜-16dB の幅から外れる物だけ上げ下げした。
+//   上げるのは +6dB まで・割れない範囲。書いていない物は 0(そのまま)。新しい音を足したら、見張りが幅の外を知らせる
+const XMAS_NOVEL_SE_TRIM_DB = Object.freeze({
+  'L.knockGlass': 4.5, 'L.stepWood': 2.5, 'L.stepSnow': 6, 'L.drone': -2, 'L.pendulum': 6, 'L.keys': 3.5, 'L.lockTurn': 2, 'L.decide': 4, 'L.cancel': 5.5,
+  'L.bellToll': -3, 'L.doorCreak': 4, 'L.clockChime': -4,
+  'F.clock-strike': -2.5, 'F.door-slam-far': -2, 'F.fall-heavy': -3.5,
+  // r1130: 扉を叩く録音は、荒々しく叩く合成の下に小さく重ねる(生々しさだけ足す)
+  'F.knock-wood-1': -7, 'F.knock-wood-2': -7, 'F.knock-wood-3': -7, 'F.knock-heavy-1': -6, 'F.knock-heavy-2': -6,
+});
+const xmasNovelSeTrimGain = (kind) => { const db = XMAS_NOVEL_SE_TRIM_DB[kind]; return Number.isFinite(db) ? Math.pow(10, db / 20) : 1; };
+const XMAS_NOVEL_LIB_CLOCK_IDS = Object.freeze(['pendulum', 'clockHeavy']);
+const xmasNovelLibBusOf = (id) => (XMAS_NOVEL_LIB_CLOCK_IDS.includes(id) ? 'clock' : 'se');
 const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
@@ -75495,20 +76930,32 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       const play = typeof Audio_.fgPlaySeFile === 'function' ? Audio_.fgPlaySeFile : Audio_.playSeFile;
       if (typeof play !== 'function') return;
       const file = id === 'bell-toll-omen' && n >= 3 ? 'bell-toll-omen-x3' : id;
-      const times = id === 'clock-strike' ? Math.max(1, Math.min(3, n || 1)) : 1;
+      const times = id === 'clock-strike' ? Math.max(1, Math.min(13, n || 1)) : 1; // r1130: 本文の回数(12回など)だけ打つ。13打まで
       for (let i = 0; i < times; i += 1) {
-        const go = () => { Promise.resolve(play(xmasNovelLibFile(file))).then(xmasNovelLibKeep).catch(() => {}); };
+        const trim = XMAS_NOVEL_SE_TRIM_DB[`F.${file}`] ?? XMAS_NOVEL_SE_TRIM_DB[kind];
+        const go = () => { Promise.resolve(play(xmasNovelLibFile(file), Number.isFinite(trim) ? { db: trim } : undefined)).then(xmasNovelLibKeep).catch(() => {}); };
         if (i === 0) go(); else xmasNovelLibTimers.push(setTimeout(go, i * XMAS_NOVEL_LIB_FILE_GAP));
       }
       return;
     }
     if (/^L\./.test(kind) && typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
       const opts = { ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}), ...(more && typeof more === 'object' ? more : {}) };
-      Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then((o) => {
+      Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then((o) => {
         if (!o || !o.ctx || !o.out) return;
-        let out = o.out;
-        if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
-        xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
+        // 音ごとに口(g)を1つ作り、その口を小さくすれば止まる止める口を必ず付ける(r1130 社長「いびきみたいな音がいつまでも」「時計音が二重」:
+        //   止める口の無い合成の音は、場面が変わっても鳴り終わるまで残っていた)
+        const gv = (Number.isFinite(vol) && vol >= 0 && vol <= 2 ? vol : 1) * xmasNovelSeTrimGain(kind);
+        const g = o.ctx.createGain(); g.gain.value = gv; g.connect(o.out);
+        const h = window.MH_SE_SYNTH.play(id, o.ctx, g, opts);
+        let done = false;
+        xmasNovelLibKeep({
+          dur: h && h.dur,
+          stop: (fade = 0.25) => {
+            if (done) return; done = true;
+            try { const t = o.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); } catch (e) { /* 止められなくても進める */ }
+            setTimeout(() => { try { if (h && typeof h.stop === 'function') h.stop(0.05); } catch (e) { /* 同上 */ } try { g.disconnect(); } catch (e) { /* 同上 */ } }, Math.round(fade * 1000) + 80);
+          },
+        });
       }).catch(() => {});
     }
   } catch (e) { /* 音が出せなくても読み進める */ }
@@ -75526,14 +76973,54 @@ const xmasNovelPageSe = () => {
 //    重い振り子の柱時計の低い木の「コッ……コッ……」(素材庫の clockHeavy)を、時計の音の口(事件簿の「時計の音」の音量)から1打ずつ。
 //    合成の口が無い古い作りなら、今までのチクタク(nvClockTick)で
 const XMAS_NOVEL_CLOCK_EVERY = 1000; // 1秒に1打(柱時計の振り子の速さ。前は 0.64 秒)
+//  r1129 追記(社長「相変わらず時計のかちかち音がやすっぽい。もっと雰囲気ある音にしたほうがいい」): 振り子は CC0 の録音(bart「Ticking Clock」)から
+//    「コッ」「タッ」の2つを、高さを下げて高い「カチッ」を削り、広間の響きを付けて作った(素材庫 clock-tick・clock-tock)。
+//    録音を、渡された口(時計の音の口・起動画面は環境音の口)へそのまま流す(音量の経路は変えない)。下に合成の胴鳴りを薄く重ね、
+//    1打ごとに高さ・強さ・間をわずかに揺らし、ときどき歯車がかすかにきしむ。録音がまだ読めていないときは合成だけで鳴らす
+const XMAS_NOVEL_CLOCK_FILES = Object.freeze({ tick: 'F.clock-tick', tock: 'F.clock-tock' });
+const xmasNovelClockBufs = new WeakMap();
+const xmasNovelClockLoad = (ctx) => {
+  let c = xmasNovelClockBufs.get(ctx);
+  if (c) return c;
+  c = {}; xmasNovelClockBufs.set(ctx, c);
+  Object.keys(XMAS_NOVEL_CLOCK_FILES).forEach((k) => {
+    const url = xmasNovelLibFile(XMAS_NOVEL_CLOCK_FILES[k].slice(2));
+    fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then((buf) => { c[k] = buf; }).catch(() => {});
+  });
+  return c;
+};
+let xmasNovelClockN = 0;
+const xmasNovelClockPlay = (ctx, out, tock, vol) => {
+  try {
+    if (!ctx || !out) return false;
+    const bufs = xmasNovelClockLoad(ctx);
+    xmasNovelClockN += 1;
+    const t = ctx.currentTime + 0.01 + Math.random() * 0.045; // 間をわずかに揺らす
+    const v = (Number.isFinite(vol) ? vol : 1) * (0.88 + Math.random() * 0.12);
+    const buf = bufs[tock ? 'tock' : 'tick'];
+    if (buf) {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; src.playbackRate.value = 0.97 + Math.random() * 0.05; g.gain.value = v;
+      src.connect(g).connect(out); src.start(t);
+    }
+    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      const g2 = ctx.createGain(); g2.gain.value = buf ? 0.32 * v : v; g2.connect(out);
+      // 録音と同じ瞬間 t に打つ(r1130 社長「時計音が二重に聞こえる」: 録音だけ 0〜45ms ずらしていて、下の胴鳴りと2打に割れていた)
+      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock, at: t });
+      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09, at: t + 0.12 }); }
+    }
+    return true;
+  } catch (e) { return false; }
+};
 const xmasNovelClockTick = (tock) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
-    if (typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) window.MH_SE_SYNTH.play('clockHeavy', o.ctx, o.out, { count: 1, tock: !!tock }); }).catch(() => {});
+    if (typeof Audio_.nvSynthOut === 'function') {
+      Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) xmasNovelClockPlay(o.ctx, o.out, !!tock, 1); }).catch(() => {});
       return;
     }
-    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick || (Audio_.fgSe || Audio_.se || {}).nvTick;
+    // 素材庫が無いときも時計の口(nvClockTick)だけで鳴らす。効果音の口の nvTick へは逃げない(時計の音が2つのつまみに割れるため・対応表)
+    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick;
     if (typeof fn === 'function') fn(!tock);
   } catch (e) { /* 鳴らせなくても選べる */ }
 };
@@ -75554,7 +77041,7 @@ const XMAS_NOVEL_CSS = `
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
 html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
 html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
-.mh-nv { --nv-sat: env(safe-area-inset-top, 0px); position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
+.mh-nv { --nv-sat: env(safe-area-inset-top, 0px); --nv-top: max(16px, calc(var(--nv-sat) + 4px)); /* 上の帯の上端。ノッチ・ステータスバーの下に4px、安全域が0の端末でも16px(手がかりの数の印が上にはみ出す分も欠けない) */ position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
   font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
 .mh-nv-serif { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; }
 .mh-nv-stage { position: absolute; inset: 0; }
@@ -75589,6 +77076,20 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-plain { text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap; }
 /* 章の札・題の札の文も左寄せ(事件簿の中の文は左寄せ・r1126-048。折るのは文節の切れ目だけ・XmasNovelWrap・r1126-071。飾りの見出しは起動画面の題字とエンドの札だけ) */
 .mh-nv-cardtext { width: min(100%, 560px); }
+/* 結末の締め: 暗転 → 題がゆっくり浮かぶ → 少し置いて「おしまい」 → タップの案内(XMAS_NOVEL_END_CLOSE_HOLD_MS までタップで閉じない) */
+.mh-nv-card:has(.mh-nv-endclose) { background: #000; animation: mh-nv-endclose-dark 1.1s ease-out both; }
+.mh-nv-endclose { text-align: center; margin: 0 auto; }
+.mh-nv-endclose-rule { height: 1px; margin: 14px auto; width: min(78%, 360px); background: linear-gradient(90deg, transparent, rgba(220,60,60,.7), transparent); }
+.mh-nv-endclose > * { opacity: 0; animation: mh-nv-endclose-in 1.8s ease-out forwards; }
+.mh-nv-endclose .mh-nv-endclose-head { animation-delay: .9s; }
+.mh-nv-endclose > .mh-nv-endclose-rule { animation-delay: 1.2s; }
+.mh-nv-endclose .mh-nv-endclose-name { animation-duration: 2.4s; animation-delay: 1.3s; }
+.mh-nv-endclose .mh-nv-endclose-close { animation-delay: 3.6s; }
+.mh-nv-endclose .mh-nv-endclose-hint { animation-duration: .8s; animation-delay: 4.6s; }
+.mh-nv-endclose.fast > * { animation-duration: .01s; animation-delay: 0s; }
+@keyframes mh-nv-endclose-dark { from { background: rgba(0,0,0,0); } to { background: #000; } }
+@keyframes mh-nv-endclose-in { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-endclose > * { animation-duration: .01s; animation-delay: 0s; } }
 .mh-nv-cardtext .mh-nv-rule { margin: 14px 0; }
 .mh-nv-text.say .mh-nv-say-body { display: block; padding-left: 1em; text-indent: -1em; }
 .mh-nv-text.say .mh-nv-say-lead { display: block; font-size: 13px; color: #b9c6e8; line-height: 1.5; margin-bottom: 2px; }
@@ -75609,7 +77110,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-note { margin-top: 2px; font-size: 11px; color: #9fb0d8; }
 .mh-nv-next { position: absolute; right: 14px; bottom: 8px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #e8c46a; animation: mh-nv-bob 1s ease-in-out infinite; }
 @keyframes mh-nv-bob { 50% { transform: translateY(4px); } }
-.mh-nv-top { position: absolute; top: max(8px, var(--nv-sat)); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
+.mh-nv-top { position: absolute; top: var(--nv-top); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
 .mh-nv-where { min-width: 0; flex: 1; font-size: 12px; color: #c9d4f2; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 縦では、章と場面の題を2行に分ける(1行だと「第七章　ひとつ…」と章の名前まで切れた・2026-11-28 総点検 4番)。それぞれ入らないときだけ「…」 */
 /* 縦では、題をボタンの段の下に1段で出し、画面の幅いっぱいを使う(右のボタン5つに押されて「第一章 ペンシ…」と切れた・台帳 r1126-091)。
@@ -75638,6 +77139,60 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-btn.wide { min-height: 50px; width: 100%; font-size: 15px; border-radius: 12px; }
 .mh-nv-btn:disabled { opacity: .4; }
 .mh-nv-fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+/* ---- 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/README.md) ---- */
+.mh-nv-vision, .mh-nv-ax { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.mh-nv-vision > div { position: absolute; inset: 0; }
+.mh-nv-vision .blur { -webkit-backdrop-filter: blur(1.6px); backdrop-filter: blur(1.6px); }
+.mh-nv-vision .blur[data-lv='2'] { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.mh-nv-vision .blur[data-lv='3'] { -webkit-backdrop-filter: blur(4.5px); backdrop-filter: blur(4.5px); }
+.mh-nv-vision .dim { background: #000; opacity: .25; animation: mh-nv-ax-in 2.2s ease both; }
+.mh-nv-vision .dim[data-lv='2'] { opacity: .45; }
+.mh-nv-vision .dim[data-lv='3'] { opacity: .65; }
+.mh-nv-vision .tun { background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(0,0,0,0) 38%, rgba(0,0,0,.9) 100%); animation: mh-nv-ax-in 1.6s ease both; }
+.mh-nv-vision .tun[data-lv='2'] { background: radial-gradient(ellipse 52% 44% at 50% 42%, rgba(0,0,0,0) 30%, rgba(0,0,0,.95) 100%); }
+.mh-nv-vision .tun[data-lv='3'] { background: radial-gradient(ellipse 36% 30% at 50% 42%, rgba(0,0,0,0) 22%, rgba(0,0,0,.97) 100%); }
+.mh-nv-vision .beat { background: radial-gradient(ellipse 75% 65% at 50% 45%, rgba(60,0,6,0) 45%, rgba(80,0,8,.6) 100%); animation: mh-nv-ax-beat 1.1s ease-in-out infinite; }
+.mh-nv-vision .beat[data-lv='2'], .mh-nv-vision .beat[data-lv='3'] { animation-duration: .8s; }
+@keyframes mh-nv-ax-in { from { opacity: 0; } }
+@keyframes mh-nv-ax-beat { 0%, 100% { opacity: .3; } 12% { opacity: .75; } 24% { opacity: .4; } 34% { opacity: .65; } 55% { opacity: .3; } }
+.mh-nv-bg, .mh-nv-fig { transition: opacity .6s ease, rotate 1.6s ease, scale 1.6s ease; }
+.mh-nv[data-ax-tilt] .mh-nv-bg, .mh-nv[data-ax-tilt] .mh-nv-fig { rotate: -2.5deg; scale: 1.06; }
+.mh-nv[data-ax-tilt='2'] .mh-nv-bg, .mh-nv[data-ax-tilt='2'] .mh-nv-fig, .mh-nv[data-ax-tilt='3'] .mh-nv-bg, .mh-nv[data-ax-tilt='3'] .mh-nv-fig { rotate: -5deg; scale: 1.12; }
+/* 一瞬の演出: 光は1度だけ・0.55秒・明るさは半分まで */
+.mh-nv-ax .flash { position: absolute; inset: 0; opacity: 0; animation: mh-nv-ax-flash .55s ease-out both; }
+.mh-nv-ax .flash.red { background: radial-gradient(ellipse at 50% 45%, rgba(170,10,20,.55), rgba(90,0,8,.8)); }
+.mh-nv-ax .flash.white { background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.9), rgba(220,225,240,.7)); }
+@keyframes mh-nv-ax-flash { 0% { opacity: 0; } 18% { opacity: .5; } 100% { opacity: 0; } }
+.mh-nv-ax .crack { position: absolute; inset: 0; animation: mh-nv-ax-crack 1.6s ease-out both; }
+.mh-nv-ax .crack svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-crack { 0% { opacity: 0; transform: scale(.96); } 10% { opacity: 1; transform: none; } 60% { opacity: .8; } 100% { opacity: 0; } }
+.mh-nv-ax .culprit { position: absolute; left: -14%; bottom: 16%; height: 84%; aspect-ratio: 200 / 300; filter: blur(.5px) drop-shadow(0 0 1.5px rgba(190,200,225,.55)) drop-shadow(0 0 10px rgba(150,165,200,.28)); animation: mh-nv-ax-culprit 1.5s cubic-bezier(.2,.8,.3,1) both; }
+.mh-nv-ax .culprit svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-culprit { 0% { opacity: 0; transform: translateX(-40%); } 22% { opacity: .92; transform: translateX(0); } 70% { opacity: .9; transform: translateX(6%); } 100% { opacity: 0; transform: translateX(10%); } }
+.mh-nv-ax .hand { position: absolute; right: -10%; bottom: 14%; width: min(70vw, 460px); rotate: -28deg; aspect-ratio: 1; filter: blur(.4px) drop-shadow(0 0 1.5px rgba(190,200,225,.55)) drop-shadow(0 0 10px rgba(150,165,200,.28)); animation: mh-nv-ax-hand 1.5s cubic-bezier(.2,.8,.3,1) both; }
+.mh-nv-ax .hand svg { width: 100%; height: 100%; display: block; }
+@keyframes mh-nv-ax-hand { 0% { opacity: 0; transform: translate(35%, 35%); } 30% { opacity: .95; transform: translate(0, 0); } 72% { opacity: .9; transform: translate(-4%, -4%); } 100% { opacity: 0; transform: translate(-6%, -6%); } }
+/* 最後の思い: 文の枠を消し、暗闇の中に一行だけ浮かぶ */
+.mh-nv-last { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: 0 9vw; background: #000; pointer-events: none; animation: mh-nv-ax-in 1.4s ease both; }
+.mh-nv-last .in { max-width: 30em; color: #cfc6b4; font-size: 18px; line-height: 2; letter-spacing: .06em; text-align: center; text-shadow: 0 0 10px rgba(207,198,180,.25); animation: mh-nv-ax-in 2.4s ease .5s both; }
+.mh-nv[data-ax-last] .mh-nv-box { opacity: 0; }
+/* 遠のく行: 文が出きったら、字がにじんでゆっくり薄れる */
+.mh-nv[data-ax-fadetext] .mh-nv-text { animation: mh-nv-ax-textfade 3.2s ease-in .4s both; }
+@keyframes mh-nv-ax-textfade { to { opacity: .4; filter: blur(1.4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mh-nv-vision .beat { animation: none; opacity: .45; }
+  .mh-nv-ax .culprit, .mh-nv-ax .hand { animation-name: mh-nv-ax-still; }
+  .mh-nv-ax .flash { animation-duration: .9s; }
+  .mh-nv[data-ax-tilt] .mh-nv-bg, .mh-nv[data-ax-tilt] .mh-nv-fig { rotate: none; scale: none; }
+}
+/* 血しぶき: 一度に飛び、その行のあいだ残って垂れる(光らせない) */
+.mh-nv-ax .splat { position: absolute; inset: 0; mix-blend-mode: multiply; }
+.mh-nv-ax .splat svg { width: 100%; height: 100%; display: block; }
+.mh-nv-ax .splat .drops { transform-origin: 50% 45%; animation: mh-nv-ax-splat .22s cubic-bezier(.2,1.4,.4,1) both; }
+.mh-nv-ax .splat .runs { clip-path: inset(0 0 100% 0); animation: mh-nv-ax-run 6s ease-in .5s forwards; }
+@keyframes mh-nv-ax-splat { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes mh-nv-ax-run { to { clip-path: inset(0 0 0 0); } }
+@keyframes mh-nv-ax-still { 0%, 100% { opacity: 0; } 30%, 70% { opacity: .9; } }
 .mh-nv-fx.dark { background: #000; animation: mh-nv-fade .5s ease both; }
 .mh-nv-fx.white { background: #fff; animation: mh-nv-flash .9s ease both; }
 .mh-nv-fx.red { background: #b0101a; mix-blend-mode: screen; animation: mh-nv-flash .45s ease both; }
@@ -75774,7 +77329,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-boot > .absolute { z-index: 3; }
 .mh-nv-boot .mh-nv-top { z-index: 6; } /* 閉じるボタンを本文の層より上に(押せるように) */
 /* 起動画面の本文は、iPhone の時計・電池(画面の上端)と、上の帯(音量・閉じる)の下から始める */
-.mh-nv-bootbody { padding-top: calc(max(8px, var(--nv-sat)) + 60px); }
+.mh-nv-bootbody { padding-top: calc(var(--nv-top) + 60px); }
 .mh-nv-boot-logo { animation: mh-nv-flicker 4s infinite; }
 .mh-nv-boot-series { font-size: 40px; font-weight: 900; letter-spacing: .08em; color: #ece6d6; line-height: 1.15;
   text-shadow: 2px 0 rgba(255,20,60,.55), -2px 0 rgba(0,200,255,.45), 0 0 18px rgba(255,255,255,.25); }
@@ -75800,10 +77355,10 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @media (prefers-reduced-motion: reduce) { .mh-nv-noise, .mh-nv-boot-logo, .mh-nv-boot-press { animation: none; } .mh-nv-transit { animation-duration: .01s !important; } }
 @media (orientation: landscape) and (max-height: 560px) {
   /* 選択肢・推理の窓・GAME OVER の札は、上の帯(ボタンの列)の下から出す(上のボタンに重なった・2026-11-28 総点検 9番) */
-  .mh-nv-sheet { padding-top: calc(max(8px, var(--nv-sat)) + 46px); }
+  .mh-nv-sheet { padding-top: calc(var(--nv-top) + 46px); }
   .mh-nv-sheet.q { padding-top: 0; }
   .mh-nv-sheet .mh-nv-panel { max-height: 100%; }
-  .mh-nv-card { padding-top: calc(max(8px, var(--nv-sat)) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
+  .mh-nv-card { padding-top: calc(var(--nv-top) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
   .mh-nv-fig { left: 0; right: auto; width: min(42vw, 460px); }
   .mh-nv-box { left: auto; right: 10px; transform: none; width: min(calc(60vw - 10px), 760px); min-height: 110px; padding-top: 20px; }
   .mh-nv-text { font-size: 15px; line-height: 1.65; }
@@ -75843,14 +77398,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-bg.in-past { animation: mh-nv-bg-push 3.4s ease-out both; }
 .mh-nv-bg.fast { animation-duration: .5s; }
 @keyframes mh-nv-bg-push { from { transform: scale(1.06); } to { transform: none; } }
-.mh-nv-place { position: absolute; left: 14px; top: calc(max(8px, var(--nv-sat)) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
+.mh-nv-place { position: absolute; left: 14px; top: calc(var(--nv-top) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
   padding: 6px 14px 6px 12px; border-left: 2px solid rgba(232,196,106,.8); background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,0));
   color: #e6dcc0; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: mh-nv-place 3.2s ease both; }
 .mh-nv-place.past { border-left-color: rgba(196,150,90,.85); color: #e2cfa6; }
 .mh-nv-place.fast { animation-duration: 1.4s; }
 @keyframes mh-nv-place { 0% { opacity: 0; transform: translateX(-12px); } 18% { opacity: 1; transform: none; } 78% { opacity: 1; } 100% { opacity: 0; } }
-@media (orientation: portrait) { .mh-nv-place { top: calc(max(8px, var(--nv-sat)) + 72px); } }
+@media (orientation: portrait) { .mh-nv-place { top: calc(var(--nv-top) + 72px); } }
 /* 章の札: 黒から明けて、章の名前が字の間を詰めながら浮かび、線が中から伸び、題がにじみから浮かぶ */
 .mh-nv-card.open { animation: mh-nv-fade 1s ease both; background: radial-gradient(110% 70% at 50% 45%, rgba(26,22,40,.92), rgba(1,2,6,.99)); }
 .mh-nv-card.open .mh-nv-card-label { animation: mh-nv-card-label 1.6s ease-out both; }
@@ -75914,7 +77469,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 }
 .mh-nv-decide .mh-nv-btn:not(:disabled) { background: #8f1d24; color: #fff3e0; box-shadow: 0 0 0 1px #e8c46a; }
 /* 人物の並びの置き場(登場人物の行・カーテンコール): 上の帯(ボタンと章の題)と文字の箱のあいだの、まん中(台帳 r1126-094 追記4。上に寄せた枠が章の題の帯にかぶっていた) */
-.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: var(--nv-art-top, calc(max(8px, var(--nv-sat)) + 54px)); bottom: var(--nv-art-bottom, 172px); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
+.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: var(--nv-art-top, calc(var(--nv-top) + 54px)); bottom: var(--nv-art-bottom, 172px); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
 .mh-nv-panelin { width: min(100%, 640px); max-height: 100%; }
 .mh-nv-panelbox { border-radius: 16px; padding: 12px 12px 14px; background: radial-gradient(120% 90% at 50% 30%, rgba(14,20,44,.92), rgba(3,5,14,.95)); box-shadow: 0 0 0 1px rgba(232,196,106,.75), 0 18px 40px rgba(0,0,0,.6); }
 .mh-nv-panelhead { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5em; padding-left: .5em; }
@@ -76032,6 +77587,12 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 /* 名前を伏せた声(？？？): 影は出さず、名札を暗い赤ににじませて小さく震わせる(笑い声のときだけ揺れを強く) */
 .mh-nv-name[data-xmas-novel-unknown] { color: #e9b3b3; box-shadow: 0 0 0 1px rgba(150,14,24,.95), 0 0 14px rgba(150,14,24,.45); animation: mh-nv-unknown 2.6s ease-in-out infinite; }
 .mh-nv-name[data-xmas-novel-unknown='laugh'] { animation: mh-nv-tx-fear .16s steps(2) 8; }
+/* 名前を伏せた声の影: 話す間だけ輪郭がにじんで息づく・画面の端が暗く寄る(誰の声かは見せない) */
+.mh-nv-fig.voice .mh-nv-boss { animation: mh-nv-voice 3.4s ease-in-out infinite; }
+.mh-nv-fig.voice.laugh .mh-nv-boss { animation: mh-nv-laugh .25s ease-in-out 6, mh-nv-voice 3.4s ease-in-out infinite; }
+@keyframes mh-nv-voice { 0%, 100% { filter: blur(0); opacity: .92; transform: scale(1); } 50% { filter: blur(1.4px); opacity: 1; transform: scale(1.012); } }
+.mh-nv-voice-vig { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 75% 65% at 50% 45%, transparent 55%, rgba(4,2,4,.55) 100%); animation: mh-nv-vig-in .9s ease-out both; }
+@keyframes mh-nv-vig-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mh-nv-unknown { 0%, 100% { opacity: 1; } 47% { opacity: .78; } 50% { opacity: 1; transform: translateX(.6px); } 53% { transform: none; } }
 /* エンドの札: 上から赤が垂れ、斜めの「記録終了」の判 */
 .mh-nv-card:has(.mh-nv-gameover) { background: radial-gradient(90% 60% at 50% 40%, rgba(40,4,6,.95), rgba(2,1,1,.995)); }
@@ -76103,7 +77664,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-boot .mh-nv-boot-press { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp, .mh-nv-name[data-xmas-novel-unknown] { animation: none !important; }
+  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp, .mh-nv-name[data-xmas-novel-unknown], .mh-nv-fig.voice .mh-nv-boss, .mh-nv-voice-vig { animation: none !important; }
   .mh-nv-next { animation: none !important; }
 }
 /* ---- 文字の出方(台帳 r1126-115 追記10②): 古い事件ファイルの墨が、紙ににじんで浮かぶように1字ずつ ----
@@ -76366,13 +77927,14 @@ const xmasNovelBgOf = (name) => {
 const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   'C10-3': [['10-3-4', 'ペンションのホール(朝)'], ['10-3-7', '朝の雪原(裏口の外)'], ['10-3-12', 'ペンションのホール(朝)']],
   // 亡くなっているのが見つかる行は、文の場所の絵にする(r1126-065 追記2・社長「倒れてる位置が絵とあってない」)
-  'C5-4': [['5-4-5', '鏡の裏の通り道']],
+  'C5-4': [['5-4-2', '朝の鏡の廊下'], ['5-4-5', '鏡の裏の通り道']],
+  'C10-1': [['10-1-2', 'えるびんの部屋(朝)']],
   'C10-2': [['10-2-7', '朝の通り道(はしごの下)']],
   'C2-X': [['2-X-6a', '夜の裏口(ろうそく)']],
   'C6-X': [['6-X-10a', '明け方の雪原(裏口の外・吹雪)']],
   'C2-Y': [['2-Y-10', '裏の階段(夜)'], ['2-Y-11', '夜のホール'], ['2-Y-13a', '裏の階段の下']],
   'END-M2': [['M2-2', '朝の暖炉の前'], ['M2-3', '朝の雪原'], ['M2-4', '朝の薪小屋の中']],
-  'END-G': [['G-10', '屋根裏の会場']],
+  'END-G': [['G-10', 'ペンションのホール(朝)']], // G-10 から先はホール(もみの木の下の箱を開ける・雰囲気の点検 MOOD.md)
   'END-K1': [['K1-5', 'きゅうこの部屋']], // 箱が消えた朝のホール → きゅうこの部屋の書き置き(背景の洗い直し)
   // r1126-108 第2弾の強制バッド: 影を追ってホールへ・明け方の雪原・開かずの部屋の中
   'C1-X': [['1-X-4', '夜のホール'], ['1-X-7', 'ペンションのホール(柱時計)']],
@@ -76381,6 +77943,12 @@ const XMAS_NOVEL_BG_SHIFT = Object.freeze({
   // r1126-108 第3弾の真相のその先: 吹雪の裏口から、明け方の雪原へ
   'C9-X': [['9-X-6', '朝の雪原(崖)']],
   'C9-Y': [['9-Y-6', '朝の雪原(崖)']],
+  // 通し点検(WALK.md mech): 文の場所と絵を合わせる
+  'C1-M': [['1-M-4', '黒羽の部屋(夜)']],
+  'C5-5': [['5-5-4b', '白瀬の部屋(夜)']],
+  'END-M6': [['M6-4', '2階の廊下(朝)']],
+  'WZ-3': [['WZ-3-2', '朝の裏口'], ['WZ-3-2d', 'ペンションのホール(朝)']],
+  'JS-2': [['JS-2-5', '2階の廊下(朝)'], ['JS-2-11', '開かずの部屋']], // 探して回る → 開かずの部屋の前 → 扉が開く(MOOD.md)
 });
 const xmasNovelSceneBgName = (scene, idx) => {
   if (!scene) return '';
@@ -76550,30 +78118,42 @@ const xmasNovelIsLaugh = (row) => !!(row && /ふふ|あはは|ははは/.test(ro
 //  横長の画面で箱が右に寄り重ならないときは、画面の下の縁で切る。絵の縦横の比率は変えない
 const XMAS_NOVEL_FRAMES = Object.freeze(['close', 'normal', 'far']);
 const XMAS_NOVEL_MARKS = Object.freeze({
-  atsu: { chest: 0.62, waist: 0.9, l: 0.15, r: 0.76 },
-  myua: { chest: 0.6, waist: 0.82, l: 0.03, r: 0.97 },
-  sorashido: { chest: 0.6, waist: 0.86, l: 0.01, r: 0.84 },
-  kiki: { chest: 0.6, waist: 0.81, l: 0.01, r: 0.93 },
-  momosuke: { chest: 0.62, waist: 0.76, l: 0.12, r: 0.93 },
-  kyuko: { chest: 0.6, waist: 0.77, l: 0.28, r: 0.9 },
-  erubin: { chest: 0.65, waist: 0.94, l: 0.09, r: 0.76 },
+  atsu: { chest: 0.62, waist: 0.9, l: 0.15, r: 0.76, eye: 0.316, chin: 0.437, ar: 1.082 },
+  myua: { chest: 0.6, waist: 0.82, l: 0.03, r: 0.97, eye: 0.35, chin: 0.441, ar: 0.811 },
+  sorashido: { chest: 0.6, waist: 0.86, l: 0.01, r: 0.84, eye: 0.292, chin: 0.437, ar: 1.018 },
+  kiki: { chest: 0.6, waist: 0.81, l: 0.01, r: 0.93, eye: 0.348, chin: 0.443, ar: 0.5935 },
+  momosuke: { chest: 0.62, waist: 0.76, l: 0.12, r: 0.93, eye: 0.335, chin: 0.43, ar: 0.946 },
+  kyuko: { chest: 0.6, waist: 0.77, l: 0.28, r: 0.9, eye: 0.349, chin: 0.45, ar: 1.259 },
+  erubin: { chest: 0.65, waist: 0.94, l: 0.09, r: 0.76, eye: 0.306, chin: 0.445, ar: 1.501 },
   // 謎の客2人は全身の絵1枚(r1126-076。胸から上の *_stand.png は事件簿では使わない)。表情の差分が無いので、助手と同じく寄り・ふだん・引きで切り分ける。
   //   全身の幅(コート・杖・裾)で大きさが頭打ちになり、寄りでも顔が小さかった(r1126-115 追記15)→ 寄りは肩が置き場の外へはみ出してよい幅(closeW)まで大きくする
-  kuroba: { chest: 0.22, waist: 0.42, l: 0.04, r: 0.96, closeW: 1.9 },
-  shirase: { chest: 0.24, waist: 0.38, l: 0.03, r: 0.97, closeW: 1.6 },
+  kuroba: { chest: 0.22, waist: 0.42, l: 0.04, r: 0.96, closeW: 1.9, eye: 0.0896, chin: 0.133, ar: 0.334, kl: 0.2, kr: 0.8 },
+  shirase: { chest: 0.24, waist: 0.38, l: 0.03, r: 0.97, closeW: 1.6, eye: 0.126, chin: 0.177, ar: 0.3306, kl: 0.2, kr: 0.8 },
   // 12年前の人(全身の絵1枚・2026-11-29)。s … 大きさ(子どもは元の絵でも大人の7〜8割の背で描かれているので、その比で小さく出す。切れ目の高さはそのまま)
   kanon: { chest: 0.24, waist: 0.42, l: 0.03, r: 0.97, closeW: 1.6 },
   kyuko_child: { chest: 0.3, waist: 0.52, l: 0.03, r: 0.97, closeW: 1.5, s: 0.76 },
   grandfather: { chest: 0.25, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.4 },
   momosuke_child: { chest: 0.32, waist: 0.52, l: 0.03, r: 0.97, closeW: 1.5, s: 0.8 },
   momosuke_mother: { chest: 0.22, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.6 },
-  ichika: { chest: 0.42, waist: 0.66, l: 0.32, r: 0.68 },
+  ichika: { chest: 0.42, waist: 0.66, l: 0.32, r: 0.68, eye: 0.231, chin: 0.287, ar: 1 },
   mochimaru: { chest: 0.5, waist: 0.75, l: 0.18, r: 0.82 },
-  dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 },
+  dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 }, // 顔だけの絵なので顔の長さはそろえない(そろえると小さな顔が浮く・AT-2611E-137)
   shadow: { chest: 0.58, waist: 0.82, l: 0.1, r: 0.9 },
   boss: { chest: 0.5, waist: 0.72, l: 0.05, r: 0.95 },
   watson: { chest: 0.62, waist: 0.94, l: 0.11, r: 0.915 }, // 絵(1024×1024)の描かれた範囲は左72〜右937・下959。左はキーボードの台だけが張り出すので、画面(ふた)が真ん中に来るよう 0.11。寄りは画面とちょうつがいまで、ふだんは本体の下の縁まで
 });
+// <stand-spans> 作り直し: python3 tools/novel/xmas-novel-stand-spans.py --write(手で直さない)
+//   人 → 表情 → [寄りの左, 右, ふだんの左, 右, 引きの左, 右](絵の幅に対する割合。見せ方の切れ目より上に描かれている所)
+const XMAS_NOVEL_STAND_SPANS = Object.freeze({
+  atsu: { normal: [0.232, 0.75, 0.153, 0.756, 0.153, 0.756], happy: [0.044, 0.756, 0.044, 0.756, 0.044, 0.756], wink: [0.179, 0.835, 0.029, 0.871, 0.029, 0.871], surprise: [0.124, 0.991, 0.044, 0.991, 0.044, 0.991], troubled: [0.009, 0.774, 0.009, 0.785, 0.009, 0.803], angry: [0.191, 0.788, 0.185, 0.788, 0.185, 0.788], crying: [0.179, 0.785, 0.126, 0.791, 0.126, 0.791], excited: [0.091, 0.75, 0.065, 0.891, 0.065, 0.891] },
+  myua: { normal: [0.032, 0.965, 0.032, 0.965, 0.032, 0.965], happy: [0.007, 0.993, 0.007, 0.993, 0.007, 0.993], wink: [0.032, 0.97, 0.032, 0.97, 0.032, 0.97], surprise: [0.035, 0.978, 0.035, 0.978, 0.035, 0.978], troubled: [0.035, 0.973, 0.035, 0.973, 0.035, 0.973], angry: [0.035, 0.978, 0.035, 0.978, 0.035, 0.978], crying: [0.037, 0.968, 0.037, 0.968, 0.037, 0.968], excited: [0.032, 0.975, 0.032, 0.975, 0.032, 0.975] },
+  sorashido: { normal: [0.264, 0.803, 0.01, 0.829, 0.01, 0.837], happy: [0.212, 0.943, 0.096, 0.961, 0.093, 0.961], wink: [0.225, 0.99, 0.114, 0.99, 0.104, 0.99], surprise: [0.023, 0.79, 0.023, 0.876, 0.023, 0.876], troubled: [0.104, 0.92, 0.104, 0.92, 0.104, 0.92], angry: [0.223, 0.782, 0.199, 0.782, 0.199, 0.782], crying: [0.269, 0.795, 0.264, 0.795, 0.264, 0.795], excited: [0.155, 0.907, 0.111, 0.907, 0.111, 0.907] },
+  kiki: { normal: [0.064, 0.838, 0.051, 0.855, 0.014, 0.932], happy: [0.068, 0.831, 0.068, 0.858, 0.041, 0.953], wink: [0.074, 0.845, 0.074, 0.845, 0.044, 0.878], surprise: [0.068, 0.973, 0.068, 0.973, 0.041, 0.973], troubled: [0.057, 0.926, 0.057, 0.929, 0.034, 0.986], angry: [0.064, 0.909, 0.037, 0.966, 0.03, 0.966], crying: [0.064, 0.892, 0.064, 0.892, 0.03, 0.959], excited: [0.061, 0.905, 0.061, 0.905, 0.037, 0.956] },
+  momosuke: { normal: [0.223, 0.864, 0.124, 0.864, 0.124, 0.918], happy: [0.007, 0.941, 0.007, 0.941, 0.007, 0.941], wink: [0.2, 0.873, 0.2, 0.901, 0.143, 0.901], surprise: [0.052, 0.993, 0.052, 0.993, 0.052, 0.993], troubled: [0.237, 0.859, 0.237, 0.859, 0.19, 0.88], angry: [0.207, 0.892, 0.207, 0.908, 0.195, 0.908], crying: [0.228, 0.862, 0.228, 0.862, 0.228, 0.862], excited: [0.11, 0.965, 0.11, 0.965, 0.11, 0.965] },
+  kyuko: { normal: [0.404, 0.828, 0.35, 0.842, 0.302, 0.903], happy: [0.209, 0.838, 0.209, 0.849, 0.209, 0.979], wink: [0.311, 0.993, 0.29, 0.993, 0.285, 0.993], surprise: [0.297, 0.849, 0.297, 0.849, 0.232, 0.849], troubled: [0.374, 0.807, 0.325, 0.807, 0.288, 0.807], angry: [0.325, 0.814, 0.309, 0.852, 0.218, 0.974], crying: [0.376, 0.831, 0.339, 0.831, 0.267, 0.842], excited: [0.007, 0.872, 0.007, 0.891, 0.007, 0.891] },
+  erubin: { normal: [0.204, 0.737, 0.124, 0.753, 0.089, 0.753], happy: [0.041, 0.73, 0.007, 0.755, 0.007, 0.767], wink: [0.229, 0.773, 0.098, 0.792, 0.087, 0.792], surprise: [0.156, 0.993, 0.096, 0.993, 0.078, 0.993], troubled: [0.158, 0.741, 0.076, 0.744, 0.076, 0.744], angry: [0.105, 0.748, 0.03, 0.81, 0.03, 0.815], crying: [0.19, 0.76, 0.135, 0.783, 0.135, 0.794], excited: [0.089, 0.934, 0.062, 0.934, 0.037, 0.934] },
+});
+// </stand-spans>
 // 見せ方ごとの「切れ目(絵の上から何割)」・見える高さ(箱の上の空きに対する割合)・絵の幅の上限(置き場の幅に対する割合)
 const XMAS_NOVEL_FRAME_FIT = Object.freeze({
   close: { cut: 'chest', vis: 0.84, maxW: 1.12 },
@@ -76584,13 +78164,64 @@ const xmasNovelFrameOf = (row, scene) => {
   const f = (row && row.f) || (scene && scene.frame) || 'normal';
   return XMAS_NOVEL_FRAMES.includes(f) ? f : 'normal';
 };
+// 顔の大きさをそろえる(AT-2611E-137)。eye・chin … 絵の上から何割の所に目(両目の真ん中)・顎があるか / ar … 絵の 幅÷高さ / kl・kr … 画面の中に残す横の範囲(既定は l・r)。
+//   助手は表情ごとにポーズが違うので、残す範囲は表 XMAS_NOVEL_STAND_SPANS(見せ方の切れ目より上に描かれている所)から取る。
+//   顔の印を持つ人は、目から顎の長さが同じになる高さで描く。長さは、その画面で印を持つ全員が「頭が上のボタン列にかからない・ふだんの表情の残す範囲が置き場から
+//   はみ出ない」に収まる最大の値(見せ方ごとに XMAS_NOVEL_FACE を上限に、寄り ≥ ふだん ≥ 引き)。腕・指を広げた表情でそれでもはみ出すときだけ、その絵を縮める。
+//   顔の印の無い人(もちまる・ワトソンくん・影・12年前の人)は前の置き方のまま
+const XMAS_NOVEL_FACE = Object.freeze({ close: 0.1, normal: 0.075, far: 0.035 }); // 目から顎の長さ ÷ 箱の上の空き(大きすぎる画面での上限)
+const xmasNovelKeepSpan = (who, m, frame, face) => {
+  const k = XMAS_NOVEL_FRAMES.indexOf(frame) * 2;
+  const tb = typeof XMAS_NOVEL_STAND_SPANS !== 'undefined' && XMAS_NOVEL_STAND_SPANS[who];
+  if (tb) {
+    const v = tb[face] || tb.normal;
+    if (v) return [v[k], v[k + 1]];
+  }
+  return [m.kl != null ? m.kl : m.l, m.kr != null ? m.kr : m.r];
+};
+// 大きさをそろえる基準の幅: その人のふだんの表情の残す範囲(みゅあの羽は端で切れてよいので体の幅)。腕を広げた表情がはみ出すときは、その絵だけ縮める
+const XMAS_NOVEL_FACE_KEEP = Object.freeze({ myua: [0.2, 0.8] });
+const xmasNovelKeepBase = (who, m, frame) => {
+  const [l, r] = XMAS_NOVEL_FACE_KEEP[who] || xmasNovelKeepSpan(who, m, frame, 'normal');
+  return r - l;
+};
+const xmasNovelFaceTarget = (stageW, avail) => {
+  const out = {};
+  let prev = Infinity;
+  XMAS_NOVEL_FRAMES.forEach((frame) => {
+    const fit = XMAS_NOVEL_FRAME_FIT[frame];
+    let t = Math.min(prev, avail * XMAS_NOVEL_FACE[frame]);
+    Object.entries(XMAS_NOVEL_MARKS).forEach(([who, m]) => {
+      if (!(m.chin > m.eye) || !(m.ar > 0)) return;
+      const face = m.chin - m.eye;
+      const cutF = fit.cut === 'all' ? 1 : Math.min(1, Math.max(0.2, m[fit.cut]));
+      const keep = Math.max(0.2, xmasNovelKeepBase(who, m, frame));
+      t = Math.min(t, (face * avail) / cutF, (face * stageW) / (m.ar * keep));
+    });
+    out[frame] = t;
+    prev = t;
+  });
+  return out;
+};
 // 置き場(.mh-nv-fig)の大きさと文字の箱から、絵の大きさと位置を決める(純粋な計算。検査からも呼ぶ)
-//   stageW/H: 置き場の幅・画面の高さ / top: 上のボタン列の下 / cutY: 絵を切る高さ / ar: 絵の 幅÷高さ
-const xmasNovelPlaceFig = ({ stageW, top, cutY, ar, mark, frame }) => {
+//   stageW/H: 置き場の幅・画面の高さ / top: 上のボタン列の下 / cutY: 絵を切る高さ / ar: 絵の 幅÷高さ / who・face: 人と表情(残す範囲の表を引く)
+const xmasNovelPlaceFig = ({ stageW, top, cutY, ar, mark, frame, who = '', face = 'normal' }) => {
   const fit = XMAS_NOVEL_FRAME_FIT[frame] || XMAS_NOVEL_FRAME_FIT.normal;
   const m = mark || XMAS_NOVEL_MARKS.shadow;
   const cutF = fit.cut === 'all' ? 1 : Math.min(1, Math.max(0.2, m[fit.cut]));
   const avail = Math.max(60, cutY - top);
+  if (m.chin > m.eye && m.ar > 0) {
+    const fr = XMAS_NOVEL_FRAME_FIT[frame] ? frame : 'normal';
+    let h = xmasNovelFaceTarget(stageW, avail)[fr] / (m.chin - m.eye);
+    if (h * cutF > avail) h = avail / cutF;
+    const [kl0, kr0] = XMAS_NOVEL_FACE_KEEP[who] && face === 'normal' ? XMAS_NOVEL_FACE_KEEP[who] : xmasNovelKeepSpan(who, m, fr, face);
+    const [kl, kr] = XMAS_NOVEL_FACE_KEEP[who] ? [Math.max(kl0, XMAS_NOVEL_FACE_KEEP[who][0]), Math.min(kr0, XMAS_NOVEL_FACE_KEEP[who][1])] : [kl0, kr0];
+    if (h * ar * (kr - kl) > stageW) h = stageW / (ar * (kr - kl)); // 腕・指を広げた表情は、切れないところまで縮める
+    const w = h * ar;
+    let left = stageW / 2 - w * ((m.l + m.r) / 2); // ふだんは体の真ん中を置き場の真ん中に(表情が替わっても体が動かない)
+    if (w * (kr - kl) <= stageW + 1) left = Math.max(-w * kl, Math.min(stageW - w * kr, left)); // 残す範囲(立てた指・広げた腕)が端で切れないよう寄せる
+    return { w: Math.round(w), h: Math.round(h), left: Math.round(left), top: Math.round(cutY - h * cutF) };
+  }
   const span = Math.max(0.2, (m.r - m.l)); // 透明な余白を除いた絵の幅(絵の幅に対する割合)
   let h = (avail * fit.vis) / cutF;
   const maxH = (stageW * ((frame === 'close' && m.closeW) || fit.maxW)) / (ar * span); // closeW … 寄りだけの幅の上限(全身の絵の人)
@@ -76627,7 +78258,8 @@ const useXmasNovelPlace = (who, frame, artKey) => {
       // 名札は箱の上の縁から 15px はみ出るので、その上で切る
       const cutY = overlapX ? b.top - s.top - 20 : s.height;
       const top = bar ? bar.getBoundingClientRect().bottom - s.top + 8 : 56;
-      const p = xmasNovelPlaceFig({ stageW: f.width, top, cutY, ar, mark: XMAS_NOVEL_MARKS[who], frame });
+      const fm = art.tagName === 'IMG' ? String(art.currentSrc || art.src || '').match(new RegExp(`/${who}_([a-z]+)\\.`)) : null; // 表情(残す範囲の表を引く)
+      const p = xmasNovelPlaceFig({ stageW: f.width, top, cutY, ar, mark: XMAS_NOVEL_MARKS[who], frame, who, face: fm ? fm[1] : 'normal' });
       fig.style.height = `${Math.max(0, Math.round(cutY))}px`;
       Object.assign(art.style, { position: 'absolute', left: `${p.left}px`, top: `${p.top}px`, width: `${p.w}px`, height: `${p.h}px`, maxWidth: 'none', maxHeight: 'none', margin: '0' });
       fig.setAttribute('data-placed', '');
@@ -76654,7 +78286,7 @@ const XmasNovelFigure = (props) => {
   const { row } = props;
   const pw = row && row.t === 'line' && !row.w ? xmasNovelRowWho(row, props.scene) : ''; // 名札だけの12年前の人
   const r2 = pw ? { ...row, w: pw } : row;
-  const who = !row ? '' : (row.t === 'band' ? 'boss' : (r2.w || ''));
+  const who = !row ? '' : (row.t === 'band' ? 'boss' : (row.n === '？？？' ? 'boss' : (r2.w || '')));
   return <XmasNovelFigureArt {...props} row={r2} who={who} frame={xmasNovelFrameOf(row, props.scene)} key={`${who}-${(row && row.e) || ''}`} />;
 };
 //  初めて出る人の名札。肩書きは台本で本人や周りが名乗る物だけ(助手たちは名前だけ)。名前は名札と同じ呼び名(フルネームは本人が名乗るまで出さない)
@@ -76674,7 +78306,10 @@ const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', ente
   if (!row || row.t !== 'line') return null;
   const key = `${row.w || row.n}-${row.e || ''}`;
   // 名前を伏せた話し手(？？？)には影を出さない。声と文の見た目(震え・赤み)だけで見せる(台帳 r1129 影は本当に現れた場面だけ)
-  if (row.n === '？？？' || !row.w) return null;
+  // 名前を伏せた話し手(？？？)が実際に話す行だけ、黒いサンタの影(目だけ赤)。話す間は輪郭がにじんで息づく。笑い声は揺れる。
+  //   選択肢を待つ間・危ない選択の飾りには出さない(どれが死ぬ選択か分かってしまうため・台帳 r1129 言い直し)
+  if (row.n === '？？？') return <div ref={ref} className={`mh-nv-fig voice${dim ? ' dim' : ''}${xmasNovelIsLaugh(row) ? ' laugh' : ''}`} key={key} data-xmas-novel-voice-shadow><XmasNovelBossShadow /></div>;
+  if (!row.w) return null;
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? <XmasNovelIntro c={c} fast={enter.fast} ruby={enter.ruby} /> : null;
@@ -76719,6 +78354,30 @@ const xmasNovelBodyWho = (body, flags) => {
   if (body === 'lead') return lead;
   if (body === 'partner') return lead === 'atsu' ? 'sorashido' : 'atsu';
   return body || '';
+};
+// 同じ画面に並べる遺体(2026-11-29 社長「二人で死んでるときはふたりの絵も入れたほうがいいよ。1画面に1人とか決めなくていい」)。
+//   ① その行の〔遺体:あつ・きゅうこ〕(body と bodyWith)
+//   ② 前後3行の遺体の行の人で、この行の文に名前が出ている人(「あつと、きゅうこが、折り重なって倒れていた」)。
+//      別の夜・別の場所で見つかった人は、名前が文に出ないので並ばない。分かれ道の条件(c)が違う行は数えない
+//   場面で先に出た人が手前。4人まで。遺された影(79-xmas-novel-deaths.jsx)も同じ決め方
+const xmasNovelBodiesOf = (rows, i0, flags) => {
+  const row = Array.isArray(rows) ? rows[i0] : null;
+  if (!row || !row.body) return [];
+  const res = (b) => xmasNovelBodyWho(b, flags);
+  const own = (r) => [r.body, ...(Array.isArray(r.bodyWith) ? r.bodyWith : [])].map(res).filter(Boolean);
+  const list = [];
+  own(row).forEach((w) => { if (!list.includes(w)) list.push(w); });
+  const cs = JSON.stringify(row.c || null);
+  const tx = String(row.x || '');
+  for (let j = Math.max(0, i0 - 3); j <= Math.min(rows.length - 1, i0 + 3); j += 1) {
+    const r = rows[j];
+    if (j === i0 || !r || r.t !== 'band' || !r.body) continue;
+    if (r.c && JSON.stringify(r.c) !== cs) continue;
+    own(r).forEach((w) => { const c = xmasNovelCastOf(w); if (c && c.name && tx.includes(c.name) && !list.includes(w)) list.push(w); });
+  }
+  // 並び順は場面で先に出た人から(続く行で手前と奥が入れ替わって絵が跳ばないように)
+  const first = (w) => { for (let j = Math.max(0, i0 - 3); j <= Math.min(rows.length - 1, i0 + 3); j += 1) { const r = rows[j]; if (r && r.body && (j === i0 || !r.c || JSON.stringify(r.c) === cs) && own(r).includes(w)) return j; } return i0; };
+  return list.map((w, k) => ({ w, k, at: first(w) })).sort((a, b) => a.at - b.at || a.k - b.k).map((x) => x.w).slice(0, 4);
 };
 const xmasNovelBodySrc = (who) => {
   const c = xmasNovelCastOf(who);
@@ -76791,7 +78450,8 @@ const xmasNovelBodyClamp = ({ X, Y, w, hv, W, H, land, lift }) => {
   return { left: x - w / 2, bottom: H - y };
 };
 // noBlood: 血だまりと床の赤みを出さない(台本の〔血なし〕。凍えて・首を絞められて亡くなった場面・2026-11-28 総点検 5番)
-const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false }) => {
+//  slot … 並べるときの何人目か { i, n }(i=0 が手前)。dim … 画面を暗くする幕(並べるときは、いちばん先に描く奥の人だけ。手前の幕が奥の人を暗くしないように)
+const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true }) => {
   const k = `${scene}:${who}`;
   // 同じ場面で同じ人の影がすぐまた出るとき(間に台詞が1〜2行)は、血が広がり直さないようにする
   const [again] = useState(() => xmasNovelBodyLast.k === k && Math.abs(at - xmasNovelBodyLast.at) <= 4);
@@ -76814,14 +78474,27 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false }) 
   const sit = pose === 'sit';
   const prone = slump || (!sit && bust);
   const r = ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4);
-  const p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind, ar: r });
+  let p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind, ar: r });
+  // 2人以上: 少し小さくして並べる。横たわる人は、2人目から奥(上)へ左右交互に。座る・机に伏せる人は横に並べる。画面の外へは出さない
+  if (slot && slot.n > 1) {
+    const n = slot.n; const i = slot.i;
+    const k2 = (n === 2 ? 0.84 : n === 3 ? 0.72 : 0.62) * (i === 0 ? 1 : 0.92);
+    const w2 = p.w * k2; const h2 = p.h * k2;
+    const cx = p.left + p.w / 2;
+    let dx = 0; let dy = 0;
+    if (sit || slump) dx = (i - (n - 1) / 2) * w2 * 1.05;
+    else if (i > 0) { dx = (i % 2 === 1 ? 1 : -1) * Math.min(vp.W * 0.26, w2 * 0.55); dy = Math.max(h2 * 0.85, 34) * Math.ceil(i / 2); }
+    else { dx = -Math.min(vp.W * 0.05, w2 * 0.1); dy = 10; } // 手前の人も、文の枠にかからないよう少し上げる
+    const left = Math.max(8, Math.min(vp.W - w2 - 8, cx + dx - w2 / 2));
+    p = { ...p, left, bottom: p.bottom + dy, w: w2, h: h2 };
+  }
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round(((p.left + p.w / 2) / vp.W) * 100)}%`;
   const fy = `${Math.round(((vp.H - p.bottom) / vp.H) * 100)}%`;
   const fade = sit ? `linear-gradient(180deg, #000 ${Math.round(p.vis * 70)}%, transparent ${Math.round(p.vis * 100)}%)` : '';
   return (
     <div className={`mh-nv-body${again ? ' again' : ''}${noBlood ? ' noblood' : ''}`} data-xmas-novel-fallen data-xmas-novel-body={who} data-xmas-novel-body-pose={pose} aria-label={c ? `${c.name}の倒れた影` : '倒れた影'} style={{ '--fx': fx, '--fy': fy }}>
-      <div className="mh-nv-body-dim" />
+      {dim && <div className="mh-nv-body-dim" />}
       <div className={`mh-nv-body-lie${sit ? ' sit' : prone ? ' sit prone' : ''}`} style={{ left: p.left, bottom: p.bottom, width: p.w, height: boxH }}>
         <div className="ground" />
         <svg className="pool" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
@@ -76931,6 +78604,115 @@ const XmasNovelMourn = ({ rid = 'a' }) => (
     </g>
   </svg>
 );
+// ==== 襲われる・死に近づく場面の演出(2026-11-29 社長「死ぬまでの描写があっさり」・一覧 docs/progress/event-xmas-2026/assault-fx/README.md) ====
+//  台本の〔演出:…〕→ 行の ax。その行だけ: hit 衝撃(赤) / hitW 衝撃(白) / culprit 犯人の影 / hand 手 / last 最後の思い
+//  続く(場面の終わりか clear まで。重ねるほど強く): tunnel 視界が狭まる / blur ぼやける / tilt 傾く / pulse 鼓動 / fade 遠のく
+//  splat 血しぶき(2026-11-29 社長「怖さも全年齢の範囲に収めなくていい」で足した。画面に血が飛び、その行のあいだ垂れていく)。
+//  光は1行に1度だけ・0.5秒以上かけて・明るさは半分まで(点滅に弱い人への配慮)。視差効果を減らす設定では揺れ・動きを止める
+const XMAS_NOVEL_AX_MOMENT = Object.freeze(['hit', 'hitW', 'culprit', 'hand', 'splat']);
+const XMAS_NOVEL_AX_KEEP = Object.freeze(['tunnel', 'blur', 'tilt', 'pulse', 'fade']);
+// その場面の頭から idx の行までの〔演出〕を重ねて、いまの視界を決める(読み直し・既読飛ばし・保存から開いても同じになる)
+const xmasNovelVisionAt = (scene, idx) => {
+  let v = {};
+  const rows = scene && Array.isArray(scene.rows) ? scene.rows : [];
+  const at = Number.isFinite(idx) ? idx : -1;
+  for (let i = 0; i <= at && i < rows.length; i += 1) {
+    const ax = rows[i] && Array.isArray(rows[i].ax) ? rows[i].ax : [];
+    ax.forEach((a) => { if (a === 'clear') v = {}; else if (XMAS_NOVEL_AX_KEEP.includes(a)) v = { ...v, [a]: Math.min(3, (v[a] || 0) + 1) }; });
+  }
+  return v;
+};
+// 襲った者の影(誰とも分からない人の形。顔・服の形は描かない)と、伸びてくる手
+const XmasNovelAxCulprit = () => (
+  <svg viewBox="0 0 200 300" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+    <path d="M70 22 C 54 20 44 36 47 54 C 49 68 57 77 66 82 C 46 86 28 98 20 120 C 12 142 8 196 4 300 L 30 292 L 46 300 L 66 290 L 88 300 L 106 292 L 120 300 C 116 250 112 212 116 182 C 130 170 150 162 168 157 L 187 150 C 193 148 197 153 192 157 L 177 163 L 195 161 C 201 161 201 167 195 168 L 175 171 L 191 173 C 197 174 196 180 190 180 L 168 179 C 150 183 132 187 118 195 C 117 160 113 122 105 105 C 97 93 89 87 82 83 C 92 77 99 64 96 49 C 94 33 84 23 70 22 Z" fill="#020203" />
+  </svg>
+);
+const XmasNovelAxHand = () => (
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M200 200 L130 128 C 122 118 118 104 120 92 L 112 52 C 110 42 122 40 125 50 L 133 82 L 130 34 C 129 23 143 22 144 33 L 147 80 L 151 28 C 152 17 166 18 165 29 L 162 82 L 170 40 C 172 30 185 33 183 43 L 175 96 L 190 76 C 196 68 207 75 202 84 Z" fill="#020203" />
+  </svg>
+);
+const XmasNovelAxSplat = () => (
+  <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <filter id="mh-nv-splat-rough" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+    <g className="drops" filter="url(#mh-nv-splat-rough)">
+      <g fill="rgba(74,0,6,.92)">
+      <path d="M37.8 35.5 Q38.5 36.0 38.4 36.7 Q38.2 37.5 37.7 38.1 Q37.1 38.7 36.0 38.3 Q34.9 37.9 34.5 38.5 Q34.0 39.1 33.4 38.8 Q32.7 38.6 32.1 38.3 Q31.5 38.1 31.6 37.5 Q31.6 36.8 31.5 36.4 Q31.3 36.0 31.1 35.5 Q30.9 34.9 31.5 34.6 Q32.0 34.3 32.4 33.9 Q32.7 33.4 33.4 33.7 Q34.0 34.1 34.5 34.1 Q34.9 34.1 35.9 33.8 Q36.8 33.6 36.9 34.3 Q37.0 34.9 37.8 35.5 Z" />
+      <path d="M63.9 29.7 Q64.3 30.0 64.4 30.4 Q64.5 30.9 64.0 31.1 Q63.5 31.2 63.0 31.2 Q62.6 31.2 62.3 31.8 Q62.0 32.4 61.5 32.1 Q61.1 31.9 60.6 31.7 Q60.2 31.5 59.9 31.2 Q59.7 30.8 59.3 30.4 Q58.9 30.0 59.5 29.7 Q60.1 29.3 60.1 28.8 Q60.1 28.4 60.6 28.4 Q61.2 28.4 61.6 28.2 Q62.0 27.9 62.5 28.0 Q63.0 28.0 63.2 28.4 Q63.4 28.8 63.5 29.1 Q63.5 29.5 63.9 29.7 Z" />
+      <path d="M53.0 57.4 Q52.8 58.0 52.9 58.5 Q53.1 59.1 52.6 59.5 Q52.2 59.8 51.6 60.0 Q51.1 60.2 50.5 60.4 Q50.0 60.7 49.6 60.2 Q49.1 59.8 48.8 59.5 Q48.4 59.3 48.0 59.1 Q47.7 58.8 47.1 58.4 Q46.5 58.0 47.2 57.6 Q47.9 57.3 48.2 57.0 Q48.5 56.7 48.9 56.6 Q49.2 56.4 49.6 56.4 Q50.0 56.4 50.5 56.2 Q50.9 56.1 51.5 56.1 Q52.1 56.2 52.7 56.5 Q53.3 56.8 53.0 57.4 Z" />
+      <path d="M75.6 49.7 Q75.4 50.0 75.3 50.2 Q75.3 50.5 75.1 50.6 Q74.9 50.8 74.7 50.9 Q74.5 51.0 74.3 51.3 Q74.0 51.6 73.7 51.4 Q73.4 51.2 73.2 51.0 Q73.1 50.8 73.0 50.6 Q73.0 50.4 72.6 50.2 Q72.2 50.0 72.3 49.7 Q72.4 49.4 72.5 49.1 Q72.7 48.9 73.1 48.9 Q73.5 49.0 73.8 48.8 Q74.0 48.7 74.4 48.5 Q74.8 48.4 75.0 48.7 Q75.2 49.0 75.5 49.2 Q75.9 49.3 75.6 49.7 Z" />
+      <path d="M39.3 43.6 Q39.5 45.1 40.4 45.7 Q40.4 44.6 39.3 43.6 Z" />
+      <path d="M41.3 36.8 Q44.4 38.2 46.6 37.6 Q44.7 36.5 41.3 36.8 Z" />
+      <path d="M37.0 29.2 Q38.8 26.9 38.6 24.9 Q37.2 26.2 37.0 29.2 Z" />
+      <path d="M34.0 34.3 Q34.5 30.2 33.9 27.6 Q33.5 30.2 34.0 34.3 Z" />
+      <path d="M34.7 37.2 Q35.2 39.8 36.2 41.2 Q36.0 39.5 34.7 37.2 Z" />
+      <path d="M43.1 32.7 Q44.9 32.2 45.9 31.4 Q44.7 31.6 43.1 32.7 Z" />
+      <path d="M31.5 35.7 Q28.9 34.4 27.0 34.9 Q28.6 35.9 31.5 35.7 Z" />
+      <path d="M33.9 38.5 Q33.3 42.3 33.8 44.8 Q34.4 42.3 33.9 38.5 Z" />
+      <path d="M29.7 41.0 Q27.1 43.6 26.5 45.9 Q28.4 44.5 29.7 41.0 Z" />
+      <path d="M32.4 33.2 Q31.9 29.9 30.4 28.3 Q30.5 30.5 32.4 33.2 Z" />
+      <path d="M31.6 33.8 Q30.6 31.8 29.4 31.1 Q29.8 32.5 31.6 33.8 Z" />
+      <path d="M34.8 31.6 Q35.9 28.9 35.4 27.0 Q34.4 28.7 34.8 31.6 Z" />
+      <path d="M39.4 39.5 Q40.7 41.4 42.2 41.8 Q41.5 40.4 39.4 39.5 Z" />
+      <path d="M35.0 35.1 Q37.3 31.8 38.4 29.4 Q36.8 31.4 35.0 35.1 Z" />
+      <path d="M58.6 28.9 Q57.0 27.6 55.7 27.7 Q56.6 28.8 58.6 28.9 Z" />
+      <path d="M60.3 30.2 Q56.9 30.5 54.9 31.2 Q57.0 31.0 60.3 30.2 Z" />
+      <path d="M58.2 33.0 Q56.4 33.6 56.2 34.9 Q57.6 34.7 58.2 33.0 Z" />
+      <path d="M63.3 33.5 Q63.3 35.4 64.2 36.3 Q64.4 35.1 63.3 33.5 Z" />
+      <path d="M62.2 29.7 Q59.0 30.7 57.4 32.2 Q59.5 31.7 62.2 29.7 Z" />
+      <path d="M61.0 28.2 Q60.4 25.4 59.2 23.9 Q59.4 25.8 61.0 28.2 Z" />
+      <path d="M60.2 34.7 Q59.0 35.9 59.5 37.1 Q60.5 36.4 60.2 34.7 Z" />
+      <path d="M63.2 29.2 Q66.0 27.0 67.0 24.9 Q65.0 26.1 63.2 29.2 Z" />
+      <path d="M60.4 29.1 Q58.9 27.4 57.6 26.9 Q58.4 28.2 60.4 29.1 Z" />
+      <path d="M47.5 63.8 Q46.3 65.8 46.4 67.3 Q47.3 66.1 47.5 63.8 Z" />
+      <path d="M44.5 60.4 Q41.9 61.1 40.7 62.5 Q42.5 62.2 44.5 60.4 Z" />
+      <path d="M49.9 60.9 Q49.4 62.4 49.8 63.4 Q50.2 62.4 49.9 60.9 Z" />
+      <path d="M49.4 63.1 Q48.9 65.7 49.1 67.5 Q49.5 65.8 49.4 63.1 Z" />
+      <path d="M48.8 58.1 Q45.9 58.3 44.2 59.2 Q46.1 59.3 48.8 58.1 Z" />
+      <path d="M50.9 57.5 Q53.5 54.9 54.7 52.8 Q52.9 54.4 50.9 57.5 Z" />
+      <path d="M56.2 57.4 Q57.7 58.1 58.5 57.2 Q57.5 56.5 56.2 57.4 Z" />
+      <path d="M49.3 61.2 Q48.3 62.7 48.9 63.9 Q49.9 63.0 49.3 61.2 Z" />
+      <path d="M55.0 60.5 Q56.7 62.4 58.4 62.7 Q57.4 61.3 55.0 60.5 Z" />
+      <path d="M50.0 57.4 Q48.3 61.0 48.3 63.5 Q49.6 61.3 50.0 57.4 Z" />
+      <path d="M53.0 62.0 Q54.5 65.6 56.0 67.6 Q55.2 65.3 53.0 62.0 Z" />
+      <path d="M55.8 58.6 Q57.4 59.5 58.5 58.9 Q57.5 58.0 55.8 58.6 Z" />
+      <path d="M72.6 50.2 Q69.6 50.0 67.9 51.1 Q69.9 51.5 72.6 50.2 Z" />
+      <path d="M74.4 49.6 Q76.1 47.2 76.5 45.3 Q75.3 46.8 74.4 49.6 Z" />
+      <path d="M72.9 48.5 Q75.1 51.6 77.0 53.1 Q75.7 51.1 72.9 48.5 Z" />
+      <path d="M74.1 49.7 Q71.1 50.6 69.7 52.0 Q71.6 51.6 74.1 49.7 Z" />
+      <path d="M74.7 49.6 Q76.7 48.2 77.0 46.7 Q75.6 47.4 74.7 49.6 Z" />
+      <path d="M73.9 47.8 Q74.7 45.6 73.8 44.3 Q73.0 45.6 73.9 47.8 Z" />
+      </g>
+      <g fill="rgba(128,10,20,.45)">
+      <path d="M35.6 34.9 Q36.0 35.5 35.8 36.1 Q35.5 36.7 34.7 36.7 Q33.9 36.6 33.4 36.7 Q32.9 36.9 32.3 36.7 Q31.6 36.6 31.4 36.0 Q31.1 35.5 31.8 35.1 Q32.4 34.8 32.7 34.4 Q32.9 34.0 33.5 33.9 Q34.1 33.7 34.7 34.0 Q35.3 34.3 35.6 34.9 Z" />
+      <path d="M62.7 29.4 Q62.9 29.6 62.7 29.9 Q62.5 30.1 62.2 30.4 Q62.0 30.6 61.7 30.5 Q61.4 30.3 61.1 30.3 Q60.7 30.2 60.6 29.9 Q60.4 29.6 60.4 29.3 Q60.4 28.9 60.8 28.7 Q61.2 28.6 61.6 28.6 Q62.0 28.7 62.2 28.9 Q62.5 29.1 62.7 29.4 Z" />
+      <path d="M50.8 57.2 Q50.9 57.5 51.0 58.0 Q51.0 58.4 50.5 58.6 Q50.0 58.8 49.6 58.7 Q49.2 58.5 48.6 58.5 Q48.0 58.5 47.9 58.0 Q47.9 57.6 47.9 57.0 Q47.8 56.5 48.4 56.4 Q49.0 56.2 49.6 56.2 Q50.1 56.2 50.4 56.5 Q50.8 56.8 50.8 57.2 Z" />
+      <path d="M74.4 49.6 Q74.7 49.8 74.7 50.0 Q74.6 50.3 74.4 50.5 Q74.1 50.7 73.8 50.6 Q73.5 50.5 73.3 50.3 Q73.1 50.2 73.1 50.0 Q73.2 49.8 73.0 49.5 Q72.9 49.2 73.2 49.2 Q73.5 49.1 73.8 49.1 Q74.0 49.1 74.1 49.3 Q74.2 49.5 74.4 49.6 Z" />
+      </g>
+    </g>
+    <g className="runs" fill="rgba(70,0,6,.85)" filter="url(#mh-nv-splat-rough)">
+      <path className="run" d="M33.5 37.8 C 33.4 45.0, 33.9 50.4, 34.0 55.8 C 34.5 56.9, 34.6 46.8, 34.5 37.8 Z" />
+      <path className="run" d="M61.5 31.2 C 61.4 36.0, 61.9 39.6, 62.0 43.2 C 62.5 43.9, 62.6 37.2, 62.5 31.2 Z" />
+      <path className="run" d="M49.5 59.5 C 49.4 65.5, 49.9 70.0, 50.0 74.5 C 50.5 75.4, 50.6 67.0, 50.5 59.5 Z" />
+    </g>
+  </svg>
+);
+const XmasNovelAxCrack = () => (
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M50 46 L36 30 L28 8 M50 46 L70 34 L94 26 M50 46 L74 56 L100 60 M50 46 L58 70 L62 100 M50 46 L34 62 L10 74 M50 46 L18 44 L0 40 M36 30 L22 28 M74 56 L82 72 M34 62 L30 84" stroke="rgba(0,0,0,.55)" strokeWidth=".9" vectorEffect="non-scaling-stroke" />
+      <path d="M50 46 L36 30 L28 8 M50 46 L70 34 L94 26 M50 46 L74 56 L100 60 M50 46 L58 70 L62 100 M50 46 L34 62 L10 74 M50 46 L18 44 L0 40 M36 30 L22 28 M74 56 L82 72 M34 62 L30 84" stroke="rgba(225,230,240,.5)" strokeWidth=".45" vectorEffect="non-scaling-stroke" />
+    </g>
+  </svg>
+);
+// 合図(音の担当が聞ける口): 窓へ 'mh-xmas-novel-ax-cue' を出す(detail: { ax, row })
+const xmasNovelAxCue = (list, row) => { try { if (typeof window !== 'undefined' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-xmas-novel-ax-cue', { detail: { ax: list, row: row ? row.id : '' } })); } catch (e) { /* 合図が出せなくても読み進める */ } };
 // 遺影の印の読み上げ
 const XMAS_NOVEL_MOURN_LABEL = '亡くなった(写真に喪章)';
 const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, picked = '' }) => (
@@ -77029,7 +78811,8 @@ const xmasNovelSe = (kind) => {
     // 2026-11-28 社長「SEとかも明るすぎる」(台帳 r1126-093 追記1): 明るい・軽い音をやめ、手持ちの低く重い・静かな音へ。
     //   物音(tap・clap)= 低いこもった「コトッ」(trainingDice)/ オルゴール(music)= 下がっていく2音(trainingFail)/ 手がかり = 低い2音(enemyMove)/
     //   正解 = 重い「ドン」(attack。前の victory はファンファーレで、曲まで止めていた)/ はずれ = 低いうなり(trainingBad)/ 衝撃 = 今のまま(enemyAttack)
-    const map = { clap: 'trainingDice', laugh: 'enemySpecial', impact: 'enemyAttack', music: 'trainingFail', tap: 'trainingDice', clue: 'enemyMove', ok: 'attack', ng: 'trainingBad' };
+    // 手がかり・正解・はずれ・衝撃・物音は上の素材庫の音(XMAS_NOVEL_SE_LIB_DIRECT)、笑い声はファイルで鳴る。ここに残すのは素材庫に無い物だけ(対応表に鳴らない音を載せない)
+    const map = { clap: 'trainingDice', music: 'trainingFail' };
     const fn = (Audio_.fgSe || Audio_.se)[map[kind] || 'trainingDice'];
     if (typeof fn === 'function') fn();
   } catch (e) { /* 音が出せなくても読み進める */ }
@@ -77059,8 +78842,10 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
   //   r1129(社長「外の、ゲームに使ってよいと許された録音の効果音を使ってよい」): 木の扉・重い扉は録音(CC0)を1打ごとに替えて鳴らし、
   //   その下に合成の胴鳴りを小さく重ねる(録音の生々しさ+胸に来る低音)。'F.名前*' は XMAS_NOVEL_SE_ROTATE の順に替わる
-  knock: { gap: 640, hold: 450, play: [['F.knock-wood*'], ['L.knock', 1, 0, { vol: 0.5 }]] },
-  knockHeavy: { gap: 800, hold: 600, play: [['F.knock-heavy*'], ['L.knock', 1, 0, { kind: 'heavy', vol: 0.55 }]] },
+  //   r1130(社長「ドアを叩くおとももっと荒々しくどん！どん！」): 扉を叩く音は合成の荒々しい一打(knockPound)を主にし、録音は下に小さく。
+  //   帯の行からは xmasNovelKnockPound が本文の回数・強さで不揃いに叩く(下の2つは、ほかから1打だけ鳴らすとき)
+  knock: { gap: 800, hold: 600, play: [['L.knockPound', 0, 0, { count: 1 }], ['F.knock-wood*']] },
+  knockHeavy: { gap: 950, hold: 700, play: [['L.knockPound', 0, 0, { count: 1, heavy: true }], ['F.knock-heavy*']] },
   knockSoft: { gap: 420, hold: 300, play: [['L.knock', 1, 0, { kind: 'soft' }]] },
   knockGlass: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] },
   thud: { gap: 520, hold: 400, play: ['L.thudHeavy'] },
@@ -77074,7 +78859,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   rustle: { gap: 0, hold: 500, play: [['L.pageTurn', 0, 0, { vol: 1 }]] }, // r1129: 前は短い雑音(nvRustle)
   dread: { gap: 0, hold: 1500, play: ['nvDread'] },
   lightsOut: { gap: 0, hold: 1500, play: ['L.thudHeavy', ['nvDread', undefined, 120]] },
-  musicbox: { gap: 0, hold: 1800, play: ['nvMusicBox'] },
+  musicbox: { gap: 0, hold: 1800, play: ['L.musicBox'] }, // r1130: 前は fgSe.nvMusicBox(-26.9dB で吹雪の環境音に埋もれた・ミハリの点検 #8426)。節は同じ
   clap: { gap: 0, hold: 1200, play: ['nvRustle', ['nvRustle', undefined, 650]] },
   fire: { gap: 0, hold: 1500, play: ['nvFire'] },
   wind: { gap: 0, hold: 2500, play: ['nvWind'] },
@@ -77091,7 +78876,34 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   gust: { gap: 0, hold: 1500, play: ['nvGust'] },
   glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
   winding: { gap: 900, hold: 800, play: [['L.clockWind', 0, 0, { count: 5 }]] }, // r1129: 前は時計のチクを2つ。ねじの歯止めが落ちる「ジリ……」
+  //   r1130(社長「死ぬまでの描写があっさり」): 人が倒れる音を、倒れた所で替える(xmasNovelFallKind)。木の床は体の合成(膝・胴・腕)の下に前の「ドサッ」の録音を重ねる
+  fallFloor: { gap: 0, hold: 1500, play: [['L.fallFloor', 0, 0, { vol: 0.85 }], ['F.fall-heavy', 0, 240]] },
+  fallSnow: { gap: 0, hold: 1300, play: ['L.fallSnow'] },
+  fallStairs: { gap: 0, hold: 2800, play: ['L.fallStairs'] },
 });
+//  倒れた所(r1130): 文と場面の背景に「階段」= 階段を落ちる / 「雪」= 雪に倒れる / 棚・椅子など物 = 前の「ドサッ」のまま / ほか = 人が木の床へ
+const xmasNovelFallKind = (text) => {
+  const x = String(text || '');
+  if (/階段|段を|転げ落ち|突き落/.test(x)) return 'fallStairs';
+  if (/棚|本が|家具|椅子|額縁|燭台|ランタンが|時計が倒/.test(x)) return 'fall';
+  if (/雪/.test(x)) return 'fallSnow';
+  return 'fallFloor';
+};
+//  〔音:鼓動〕〔音:心臓〕を、その行の様子で替える(r1130): 意識が遠のく(〔演出:遠のく〕・「遅く」「弱く」「遠の」)= 弱まっていく心臓 /
+//    衝撃・視界が狭まる(〔演出:衝撃〕〔演出:視界狭まる〕・「速く」「早鐘」「激しく」)= 速く強く打つ心臓 / ほかは今までの心臓
+const xmasNovelHeartKind = (row) => {
+  const ax = row && Array.isArray(row.ax) ? row.ax : [];
+  const x = String((row && row.x) || '');
+  if (ax.includes('fade') || /遅く|弱く|弱ま|遠の|止まりそう|間遠/.test(x)) return 'L.heartbeatFade';
+  if (ax.includes('hit') || ax.includes('hitW') || ax.includes('tunnel') || /速く|早鐘|激しく|暴れ|跳ね/.test(x)) return 'L.heartbeatRace';
+  return 'L.heartbeat';
+};
+//  場面の背景の名前(倒れた所を選ぶとき、文に場所が無い行のため)。読む画面が背景の替わるたびに入れる
+let xmasNovelSeWhere = '';
+//  いまの場面の環境音(時計の層を足す前)。〔音:時計〕の行で、環境音の時計の層がチクタクを受け持つなら、帯の「コッ……コッ」は鳴らさない
+//    (r1130 社長「時計音が二重に聞こえる」: 帯の時計と環境音の時計が、別々の速さで同時に鳴っていた)
+let xmasNovelSeAmbBase = 'none';
+const xmasNovelAmbHasClock = (base) => base === 'clock' || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, base);
 //  効果音の印の無い帯にも、文に合わせて1回鳴らす所(r1126-093 追記3)。行ID → [音, 回数]。a/s の2つある行は両方に書く
 const XMAS_NOVEL_SE_ROW = Object.freeze({
   '2-L-12': ['knock', 2], '2-M-15': ['windGlass'], '2-5-2': ['doorGust'], '2-5-6b': ['gust'],
@@ -77110,6 +78922,35 @@ const xmasNovelKnockKind = (text) => {
   if (!hard && /窓|ガラス/.test(x)) return 'knockGlass';
   if (hard) return /玄関|戸を|重い|扉の外|力いっぱい/.test(x) ? 'knockHeavy' : 'knock';
   return 'knockSoft';
+};
+//  扉を叩く(r1130 社長「ドアを叩くおとももっと荒々しくどん！どん！みたいなかんじがいいね」)。本文で回数と強さを決め、人らしく不揃いな間で叩く。
+//    回数 = 台本の〔音:ノック×N〕か、本文の「ドン」の数(書いていなければ2)。「激しく」「何度も」「叩き続け」など = 連打(6〜8回・速く・途中で一息)/
+//    「静かに」「そっと」「小さく」 = 小さく。一覧 docs/progress/event-xmas-2026/se-quality/KNOCK-POUND.md
+const xmasNovelKnockPlan = (kind, row, times) => {
+  const x = String((row && row.x) || '');
+  const fury = /激し|乱暴|叩き続け|連打|何度も|狂った|めちゃくちゃ|ドンドンドン|どんどんどん/.test(x);
+  const quiet = !fury && /静か|そっと|小さく|控えめ|ためらいがち/.test(x);
+  const m = x.match(/ドン|どん/g);
+  let n = Number.isFinite(times) && times > 0 ? times : m ? m.length : 2;
+  if (fury) n = Math.max(n, 6);
+  n = Math.max(1, Math.min(fury ? 8 : 4, n));
+  //   「弱く」「途切れ」「下りていく」「ずるずる」 = 1打ごとに弱く・間が広がる(力が尽きていく)
+  const fade = /弱く|弱ま|途切れ|下りていく|ずるずる|力なく/.test(x);
+  return { n, every: fury ? 400 : kind === 'knockHeavy' ? 950 : 800, jitter: fury ? 0.4 : 0.34, hard: fury || /力いっぱい|強く|激し/.test(x), vol: quiet ? 0.55 : fury ? 1.1 : 1, quiet, fade };
+};
+const xmasNovelKnockPound = (kind, row, times) => {
+  const p = xmasNovelKnockPlan(kind, row, times);
+  const heavy = kind === 'knockHeavy';
+  const rec = heavy ? 'F.knock-heavy*' : 'F.knock-wood*';
+  let at = 0;
+  for (let i = 0; i < p.n; i += 1) {
+    const v = p.fade ? p.vol * Math.pow(0.72, i) : p.vol;
+    const go = () => { xmasNovelLibPlay('L.knockPound', 0, v, { count: 1, heavy, hard: p.hard && i === 0 }); if (!p.quiet && !(p.fade && i > 0)) xmasNovelLibPlay(xmasNovelSeRotate(rec), 0); };
+    if (at <= 0) go(); else xmasNovelSeTimers.push(setTimeout(go, at));
+    at += Math.round(p.every * (p.fade ? Math.pow(1.3, i) : 1) * (1 + (Math.random() - 0.5) * p.jitter));
+    if (p.n >= 5 && i === 2) at += 380; // 連打は途中で一息
+  }
+  xmasNovelSeLast = { kind, at: Date.now() };
 };
 const xmasNovelSeKindOf = (kind, row) => {
   if (kind === 'bell' || kind === 'tick' || kind === 'letter') return kind;
@@ -77136,7 +78977,18 @@ const xmasNovelSeKindOf = (kind, row) => {
   return kind === 'impact' ? 'impact' : 'thud';
 };
 //  叩く音の回数は、文の「ドン」「コン」の数(3回まで)
+//  鐘・時を打つ回数を本文から読む(r1130 社長「柱時計が1回なるとかなのになり続けてる」)。「1回鳴る」「12回」「9つ鳴る」「1度だけ」「1つめの鐘」。
+//    数が書いていなければ null(台本の〔音:鐘×N〕の回数のまま)。「十三番目の鐘」のような題・順番は回数にしない。13打まで。一覧 docs/progress/event-xmas-2026/BELL-COUNTS.md
+const XMAS_NOVEL_KANJI_NUM = Object.freeze({ 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 十一: 11, 十二: 12, 十三: 13 });
+const xmasNovelBellCountOf = (text) => {
+  const x = String(text || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const m = x.match(/(\d+|十[一二三]?|[一二三四五六七八九])\s*(回|度|つ)(?!め|目)/);
+  if (!m) return null;
+  const n = /^\d+$/.test(m[1]) ? Number(m[1]) : XMAS_NOVEL_KANJI_NUM[m[1]];
+  return Number.isFinite(n) && n >= 1 ? Math.min(13, n) : null;
+};
 const xmasNovelSeTimesOf = (kind, row, times) => {
+  if (kind === 'bell') { const c = xmasNovelBellCountOf(row && row.x); if (c) return c; }
   if (Number.isFinite(times)) return times;
   const knock = /^knock|^glassKnock/.test(kind);
   if (!knock && kind !== 'thud') return 1;
@@ -77179,11 +79031,28 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   // 素材庫の音(L. 合成・F. ファイル)は 79-xmas-novel-se.jsx が鳴らす。S. は手持ちの音を文から選び直さずにそのまま(r1126-115 追記7③)
   // 台本の〔音:ノック〕も、文で叩いた物を選び分ける(r1129。小さな「……コン」が重い「ドン」で鳴っていた)
   if (kindIn === 'L.knock') { const kk = xmasNovelKnockKind(row && row.x); if (XMAS_NOVEL_SE_SEQ[kk]) { xmasNovelRowSe('S.' + kk, Number(times) || undefined, row); return; } }
+  if (kindIn === 'L.heartbeat') { xmasNovelLibPlay(xmasNovelHeartKind(row), Number(times) || 0); return; }
+  // 台本が録音を名指しした叩く音(〔音:扉を叩く録音〕など)も、荒々しく叩く音へ(r1130「叩く系の音すべて」)。釘を打つ音は録音のまま
+  if (/^F\.knock-(wood|heavy)-/.test(String(kindIn)) && !/釘/.test(String((row && row.x) || ''))) { xmasNovelKnockPound(/heavy/.test(kindIn) ? 'knockHeavy' : 'knock', row, Number(times) || undefined); return; }
+  if (kindIn === 'F.fall-heavy') { const fk = xmasNovelFallKind(`${(row && row.x) || ''} ${xmasNovelSeWhere}`); if (fk !== 'fall') { xmasNovelSeHit(fk); return; } }
+  if (kindIn === 'F.clock-strike') { xmasNovelLibPlay(kindIn, xmasNovelBellCountOf(row && row.x) || Number(times) || 0); return; }
   if (/^[LF]\./.test(String(kindIn))) { xmasNovelLibPlay(kindIn, Number(times) || 0); return; }
+  // Q. = 予約の名前(襲われる場面の音・2026-11-29)。合成の部品にその名前ができていれば鳴らし、無ければ黙って進む
+  if (/^Q\./.test(String(kindIn))) {
+    const id = String(kindIn).slice(2);
+    try { const lib = typeof window !== 'undefined' && window.MH_SE_SYNTH; if (lib && Array.isArray(lib.list) && lib.list.some((x) => x && x.id === id)) xmasNovelLibPlay(`L.${id}`, Number(times) || 0); } catch (e) { /* 無ければ鳴らさない */ }
+    return;
+  }
   const kind = /^S\./.test(String(kindIn)) ? String(kindIn).slice(2) : xmasNovelSeKindOf(kindIn, row);
+  if (kind === 'fall' || kind === 'hitFall') {
+    const fk = xmasNovelFallKind(`${(row && row.x) || ''} ${xmasNovelSeWhere}`);
+    if (fk !== 'fall') { if (kind === 'hitFall') { xmasNovelSeHit('hit'); xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(fk), 420)); } else xmasNovelSeHit(fk); return; }
+  }
+  if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return; // 環境音の柱時計の層が鳴らす(1つの時計だけ)
+  if (kind === 'knock' || kind === 'knockHeavy') { xmasNovelKnockPound(kind, row, times); return; } // r1130 荒々しく叩く
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
-  const n = Math.max(1, Math.min(3, xmasNovelSeTimesOf(kind, row, times)));
+  const n = Math.max(1, Math.min(kind === 'bell' ? 13 : 3, xmasNovelSeTimesOf(kind, row, times)));
   const wait = xmasNovelSeLast.kind === kind ? Math.max(0, seq.hold - (Date.now() - xmasNovelSeLast.at)) : 0;
   for (let i = 0; i < n; i += 1) {
     const at = wait + i * seq.gap;
@@ -77194,7 +79063,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
 //  場所の環境音(ずっと小さく鳴る・r1126-093 追記3)。背景の名前で決め、場面・背景が替わったらつなぎ目なく替える(14-audio.jsx の nvAmbient)
 //    外側(助手たちの前)・エンドの札(背景なし)は鳴らさない。下の表は背景と話が合わない所だけ
 //    C1-1 は「雪が、音を全部吸いこんでるみたい」と言う静かな山道なので静かな風。最初の夜(C1-6)・赤い字の手紙(C2-L)は夜のホール
-const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
+const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'END-G3': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
 //  2026-11-29 r1126-115 追記11②: 場所と時刻で音を重ねる(ホールは柱時計と暖炉・夜は壁越しの吹雪・屋根裏は梁のきしみ・壁の中は水滴)。
 //    夜 = 背景の名前に「夜・ろうそく・明け方・停電」がある所。12年前の場面も同じ決め方(あの夜も吹雪)
 const xmasNovelAmbientOf = (scene, bgName) => {
@@ -77213,8 +79082,33 @@ const xmasNovelAmbientOf = (scene, bgName) => {
   if (/廊下|階段/.test(bg)) return night ? 'corridorNight' : 'corridor'; // 廊下・階段: 古い床がときどき鳴る(2026-11-29 曲を減らした分、場所の音を増やす)
   return night ? 'roomNight' : 'room';
 };
+//  時計の音は、話の上で時計に意味がある所だけ(r1129 社長「ずっと時計のカチカチ音なってるのが気になる。ストーリー上ひつようなとこだけにしたほうがいい」)。
+//    鳴らすのは ①背景が柱時計の前 ②時計の音(鐘・時計・ねじ・時を打つ・振り子)の行 ③時計に触れる文(柱時計・振り子・ねじを巻く・時を打つ)の行
+//    の、その行から XMAS_NOVEL_CLOCK_SPAN 行先まで。ほかでは館の中でも時計は鳴らさない。入りと抜けは環境音のつなぎ(1.5 秒で大きく・1.2 秒で小さく)で静かに
+const XMAS_NOVEL_CLOCK_SPAN = 5;
+const XMAS_NOVEL_CLOCK_SE = /^(bell|tick)$|winding|clock|pendulum/;
+const XMAS_NOVEL_CLOCK_TEXT = /柱時計|振り子|ねじを巻|時を打/;
+const xmasNovelClockRowsCache = new WeakMap();
+const xmasNovelClockRows = (scene) => {
+  let set = xmasNovelClockRowsCache.get(scene);
+  if (set) return set;
+  set = new Set();
+  (scene.rows || []).forEach((r, i) => {
+    if (!r) return;
+    if ((typeof r.se === 'string' && XMAS_NOVEL_CLOCK_SE.test(r.se)) || XMAS_NOVEL_CLOCK_TEXT.test(String(r.x || ''))) for (let k = i; k <= i + XMAS_NOVEL_CLOCK_SPAN; k += 1) set.add(k);
+  });
+  xmasNovelClockRowsCache.set(scene, set);
+  return set;
+};
+const xmasNovelClockAt = (scene, idx, bgName) => {
+  if (!scene || scene.outside) return false;
+  if (/柱時計/.test(String(bgName || scene.bg || ''))) return true;
+  return xmasNovelClockRows(scene).has(Number.isFinite(idx) ? idx : 0);
+};
+//  館の中の環境音 → 時計に意味がある所で使う、時計の層つきの物
+const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock' });
 //  選ぶのを待つ間は、待つ間の柱時計とかぶらないよう、柱時計の層を抜いた物にする
-const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hall: 'fire', hallNight: 'stormIn', hearth: 'fire' });
+const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth' });
 const xmasNovelSetAmbient = (kind) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none'); } catch (e) { /* 音が出せなくても読み進める */ } };
 //  事件簿の曲(2026-11-28 社長「音楽で声有りはやめて」「ちゃんとばめんにあったやつに」「音無しとかばめんによって」「全体的に暗く」・台帳 r1126-093)。
 //    歌(声)の入った曲は使わない。声の有無は声の分離器で測った(表と測り方: docs/progress/event-xmas-2026/NOVEL-BGM-R1126-093.md)。
@@ -77238,7 +79132,7 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C7-B': 'silence', 'C7-P1': 'silence', 'C7-P2': 'melo_erfolg_piano', 'C7-P3': 'silence',
   'C7-4a': 'melo_erfolg_piano', 'C7-4b': 'silence', 'C7-5a': 'melo_erfolg_piano', 'C7-5b': 'silence',
   'C7-W': 'silence', 'C8-1': 'silence', 'C8-2': 'silence', 'C8-3': 'melo_erfolg_piano',
-  'C9-1': 'silence', 'C9-2': 'close_to_your_heart_alt', 'C10-1': 'silence', 'C10-2': 'silence',
+  'C9-1': 'silence', 'C9-2': 'silence', 'C10-1': 'silence', 'C10-2': 'silence',
   'C10-3': 'silence', 'C10-4': 'silence', 'C11-1': 'silence',
   'C11-N': 'melo_erfolg_piano', 'C11-A': 'melo_erfolg_piano', 'C11-B': 'silence', 'C2-X': 'silence',
   'END-X1': 'original_game_over', 'C5-X': 'silence', 'END-X2': 'original_game_over', 'C6-X': 'silence',
@@ -77250,6 +79144,8 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'OUT-O': 'original_profile', 'END-O2': 'close_to_your_heart_alt', 'OUT-O2': 'close_to_your_heart_alt', 'C12-1': 'close_to_your_heart_alt',
   'C12-2': 'melo_erfolg_piano', 'C12-3': 'silence', 'C12-4': 'silence', 'C12-5': 'silence',
   'C12-6': 'silence', 'C12-7': 'melo_erfolg_piano',
+  // 雰囲気の点検(MOOD.md): 怖い・悲しい山場の頭から明るい曲を鳴らさない。曲は抱きとめる所・ほっとした所から(下の切り替え)
+  'C9-2e': 'silence', 'C9-2k': 'silence', 'C9-2m': 'silence', 'PQ-14': 'silence', 'PO-6': 'silence', 'END-PO2': 'melo_erfolg_piano', 'OUT-JS': 'silence',
 });
 //  2026-11-29 社長「BGMを多く使いすぎてる。もっと環境音やSEで演出をしたほうがいい」: 推理サウンドノベルの手本どおり、曲は「ここぞ」の場面だけで鳴らす。
 //    鳴らすのは: 結末の札(END-*)・外側(画面の前で)・環境音の無い場所(町・助手たち)・下の表の場面。ほかの場面は曲を止め、場所の環境音(xmasNovelAmbientOf)と帯の音で空気を作る。
@@ -77288,6 +79184,10 @@ const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'END-B': [['B-3', 'silence']],
   'END-G': [['G-10', 'close_to_your_heart_alt']],
   'C12-4': [['12-4-5', 'silence']],
+  // 雰囲気の点検(MOOD.md): 子守歌は吹雪の中に単独で聞かせ、曲は抱きとめる帯・ほっとした所から
+  'C9-2': [['9-2-26', 'close_to_your_heart_alt']], 'C9-2e': [['DE-9-2-12b', 'close_to_your_heart_alt']],
+  'C9-2k': [['DK-9-2-9b', 'close_to_your_heart_alt']], 'C9-2m': [['DM-9-2-12b', 'close_to_your_heart_alt']],
+  'PQ-14': [['PQ-14-9', 'melo_erfolg_piano']], 'OUT-JS': [['OUT-JS-2', 'close_to_your_heart_alt']], 'END-G3': [['G3-7', 'silence']],
 });
 //  歌の入った曲を、まちがって鳴らさないための網(台本データの古い曲の鍵が残っていても、声の無い曲へ替える)
 const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
@@ -77560,6 +79460,7 @@ const XmasNovelWrap = ({ text, shown, max, ruby, ink }) => {
 const xmasNovelWrap = (text, max) => <XmasNovelWrap text={text} max={max} />;
 // ---- 文の置き方(台帳 r1126-052): 台詞・地の文・効果音で分ける ----
 //  効果音の帯(台本の「(効果音)」の印 = fx に se): 真ん中寄せ・大きめ・字間をあける。うしろの(説明書き)は小さい2行目に
+const XMAS_NOVEL_END_CLOSE_HOLD_MS = 4000; // 結末の締めの札: 「おしまい」が出るまでタップで閉じない
 const xmasNovelIsSeRow = (row) => !!(row && row.t === 'band' && Array.isArray(row.fx) && row.fx.includes('se'));
 const xmasNovelSplitSe = (s) => {
   const i = String(s || '').search(/[(（]/);
@@ -77817,8 +79718,8 @@ const XMAS_NOVEL_VOLUME_KEY = 'mh_xmas_novel_volume_v1';
 const XMAS_NOVEL_VOLUME_KINDS = Object.freeze([
   { k: 'bgm', label: '曲', icon: '🎵', note: '流れる曲', gradient: 'from-fuchsia-500 to-pink-500', ring: 'border-fuchsia-400' },
   { k: 'se', label: '効果音', icon: '🔔', note: '扉・足音・鐘などの1回の音', gradient: 'from-cyan-500 to-indigo-500', ring: 'border-indigo-400' },
-  { k: 'amb', label: '環境音', icon: '🌬️', note: '風・吹雪・暖炉・柱時計など、ずっと鳴る音', gradient: 'from-emerald-500 to-teal-500', ring: 'border-emerald-400' },
-  { k: 'clock', label: '時計', icon: '🕰️', note: '時計の音(選ぶのを待つ間のチクタク)', gradient: 'from-amber-500 to-orange-500', ring: 'border-amber-400' },
+  { k: 'amb', label: '環境音', icon: '🌬️', note: '風・吹雪・暖炉・きしみなど、ずっと鳴る音', gradient: 'from-emerald-500 to-teal-500', ring: 'border-emerald-400' },
+  { k: 'clock', label: '時計', icon: '🕰️', note: '柱時計の振り子と、選ぶのを待つ間のチクタク', gradient: 'from-amber-500 to-orange-500', ring: 'border-amber-400' },
 ]);
 const xmasNovelVolumeNormalize = (raw) => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -77826,9 +79727,13 @@ const xmasNovelVolumeNormalize = (raw) => {
   XMAS_NOVEL_VOLUME_KINDS.forEach(({ k }) => { const n = Number(src[k]); out[k] = Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 100; });
   return out;
 };
-//  0〜100 → 倍率(100 = 1倍 = 今までどおり。下へ 30dB の幅。0 は消す)
-const xmasNovelVolumeScale = (pct) => (pct <= 0 ? 0 : Math.pow(10, ((Math.min(100, pct) - 100) * 0.3) / 20));
-const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return { bgm: xmasNovelVolumeScale(v.bgm), se: xmasNovelVolumeScale(v.se), amb: xmasNovelVolumeScale(v.amb), clock: xmasNovelVolumeScale(v.clock) }; };
+//  0〜100 → 倍率(100 = 1倍 = ゲームの音量 100 の大きさ。0 は消す)。
+//  2026-11-29 社長「音量が1でもでかすぎる」: 前は 100 から下へ 30dB の幅しかなく、1 でも 100 の約3%の大きさで鳴っていた。
+//  人の耳に合わせて小さい側ほど細かく効く「目盛り/100 の k 乗」にした(1 はほとんど聞こえない)。
+//  効果音・環境音・時計は 3乗(50 で約 -18dB。ゲームの効果音の 50 = -20dB とほぼ同じ)、曲は 4乗(50 で約 -24dB。ゲームの BGM の 50 = -27.5dB とほぼ同じ)
+const XMAS_NOVEL_VOLUME_CURVE = Object.freeze({ bgm: 4, se: 3, amb: 3, clock: 3 });
+const xmasNovelVolumeScale = (pct, k = 3) => (pct <= 0 ? 0 : Math.pow(Math.min(100, pct) / 100, k));
+const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return Object.fromEntries(['bgm', 'se', 'amb', 'clock'].map((k) => [k, xmasNovelVolumeScale(v[k], XMAS_NOVEL_VOLUME_CURVE[k])])); };
 const xmasNovelVolumeLoad = async () => { try { return xmasNovelVolumeNormalize(await storeGet(XMAS_NOVEL_VOLUME_KEY, null, false)); } catch (e) { return xmasNovelVolumeNormalize(null); } };
 const xmasNovelVolumeStore = async (vol) => { try { await storeSet(XMAS_NOVEL_VOLUME_KEY, xmasNovelVolumeNormalize(vol), false); return true; } catch (e) { return false; } };
 const xmasNovelVolumeApply = (vol) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setNovelVolume === 'function') Audio_.setNovelVolume(vol ? xmasNovelVolumeScales(vol) : null); } catch (e) { /* 音が出せなくても読み進める */ } };
@@ -78010,6 +79915,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [reply, setReply] = useState(null); // { list:[行], i, then, q } 問いの返しを読んでいるところ
   const [shown, setShown] = useState(0); // 文字送りで出した字数
   const [fx, setFx] = useState(null); // { kind, n }
+  const [axNow, setAxNow] = useState(null); // { list, n } 襲われる場面の一瞬の演出(衝撃・影・手)
   const [curtain, setCurtain] = useState(null);
   const [transit, setTransit] = useState(null); // { dir:'in'|'out', n } 外側⇔ゲームの中の切り替え(画面に吸い込まれる/画面から引く) // 'down'(下りて閉じたまま)/ 'up'(上がっていく)
   const replayRef = useRef(false);
@@ -78019,9 +79925,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const card = cards[0] || null;
   const setCard = (c) => setCards((list) => (c ? [...list, c] : []));
   const [sheet, setSheet] = useState(null); // 'book' / 'log' / 'menu' / { kind:'present'|'person'|'action', q }
+  const clockHereRef = useRef(false); // いま読んでいる所が、時計に意味がある所か(r1129・下の環境音の所で毎回入れる)
   // 選択肢・推理の問い・名指しを待っている間は、柱時計のチク・タクを小さく繰り返す。選ぶ・窓を閉じると止まる(社長「選択肢の待ち時間はチクタクって時計おとが流れる」・r1126-093 追記2)
   useEffect(() => {
     if (!sheet || typeof sheet !== 'object' || !sheet.q) return undefined;
+    if (!clockHereRef.current) return undefined; // r1129: 時計に意味がある所で選ぶ時だけ(xmasNovelClockAt)
     let high = true;
     // 重い振り子の柱時計を1秒に1打(79-xmas-novel-se.jsx の xmasNovelClockTick・r1126-115 追記13。前は 0.64 秒おきのチクタク)
     const tick = () => { xmasNovelClockTick(!high); high = !high; };
@@ -78165,23 +80073,33 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   // 既読飛ばしの間は帯の1回の音を止める(r1126-093 追記3)
   useEffect(() => { xmasNovelSeQuiet = !!skip; if (skip) { xmasNovelSeStop(); xmasNovelLibStopAll(); } }, [skip]);
+  useEffect(() => { if (!axNow || axNow.list.includes('splat')) return undefined; const id = setTimeout(() => setAxNow((v) => (v && v.n === axNow.n ? null : v)), 1800); return () => clearTimeout(id); }, [axNow]);
   // 場所の環境音: 読んでいる場面の背景で決め、題の画面は柱時計。選択肢を待つ間のチクタクとかぶる柱時計は、その間だけ止める。
   //   既読飛ばしで場面がつぎつぎ替わっても重ねないよう、0.35 秒落ち着いてから替える。閉じたら止める
   const ambSceneId = st && st.scene ? st.scene.id : '';
+  //  場面が変わったら、鳴っている鐘など素材庫の音を、残響ごと 0.8 秒で静かに抜く(r1130 社長「柱時計が1回なるとかなのになり続けてる」)
+  const seSceneRef = useRef('');
+  useEffect(() => { if (seSceneRef.current && seSceneRef.current !== ambSceneId) xmasNovelLibStopAll(0.8); seSceneRef.current = ambSceneId; }, [ambSceneId]);
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
+  xmasNovelSeWhere = ambBg; // 倒れた所を選ぶとき、文に場所が無い行のため(r1130)
+  xmasNovelSeAmbBase = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : 'none'; // 帯の時計と環境音の時計を重ねない(r1130)
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   //  遺体・倒れた影を見つける行の暗転のあいだは、環境音も消して無音の間にする(死の見せ方の作り直し)。明けて低い一音が鳴ったあと、1.6 秒おいて戻す
+  const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
+  clockHereRef.current = ambClock;
   const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip);
   const ambHushWas = useRef(false);
   useEffect(() => {
-    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'clock' : 'none';
+    // 題の画面は時計を鳴らさず、壁の向こうの吹雪だけ(r1129。前は柱時計のチク・タク)
+    let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'stormIn' : 'none';
+    if (mode === 'read' && ambClock && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_WITH_CLOCK[kind];
     if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
     if (ambHush && mode === 'read') kind = 'none';
     const back = ambHushWas.current && !ambHush;
     ambHushWas.current = ambHush;
     const id = setTimeout(() => xmasNovelSetAmbient(kind), ambHush ? 0 : back ? 1600 : 350);
     return () => clearTimeout(id);
-  }, [mode, ambSceneId, ambBg, ambWait, ambHush]);
+  }, [mode, ambSceneId, ambBg, ambWait, ambHush, ambClock]);
   useEffect(() => () => { xmasNovelSeQuiet = false; xmasNovelSetAmbient('none'); }, []);
   const persist = (next, now = false) => {
     saveRef.current = next; setSave(next);
@@ -78220,6 +80138,15 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const holding = !!(hold && row && hold.id === row.id && !reply);
   const releaseHold = () => { const fn = holdFireRef.current; holdFireRef.current = null; setHold(null); if (fn) fn(); };
 
+  // 遺体・倒れた影の行の鍵。並ぶ人ぜんぶで作る(「あつと、きゅうこが」の次の「2人とも」で暗転し直さない)
+  const bodyKeyOf = (r, s0) => {
+    if (!r || r.t !== 'band') return '';
+    if (!r.body) return Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '';
+    const sc0 = s0 && s0.cur ? xmasNovelSceneById(S, s0.cur.scene) : null;
+    const rows0 = sc0 && Array.isArray(sc0.rows) ? sc0.rows : [];
+    const ws = xmasNovelBodiesOf(rows0, rows0.indexOf(r), s0 && s0.cur && s0.cur.flags);
+    return ws.length ? [...ws].sort().join('+') : r.body;
+  };
   // 行に着いたとき: 読んだ印・演出・手がかり・ログ
   const arriveRow = (r, base, opts = {}) => {
     if (!r) return base;
@@ -78231,7 +80158,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const later = [];
     const soon = (fn) => { if (holdMs) later.push(fn); else fn(); };
     // 遺体・倒れた影が初めて出る行(暗転して明ける行)は、一音を明ける瞬間へ回す(死の瞬間の間・下の xmasNovelDeathCue)
-    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!(r.body || (Array.isArray(r.fx) && r.fx.includes('fallen'))) && (r.body || `fallen-${r.id}`) !== lastBodyRef.current;
+    const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!bodyKeyOf(r, s) && bodyKeyOf(r, s) !== lastBodyRef.current;
     xmasNovelSeStop();
     soon(() => {
       if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
@@ -78241,6 +80168,19 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     // 章の札の下で着いた行は、札を閉じてから揺らす(札に隠れて見えなかった)
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) { if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id]; else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]); }
+    // 結末の締め(最後の「—— おしまい」の行): 暗転して題がゆっくり浮かび、少し置いて「おしまい」(本文の前の題は出さない・xmasNovelEndTitleRow)
+    if (r.t === 'band' && typeof r.k === 'string') {
+      const esc = xmasNovelSceneById(S, r.k.split(':')[0]);
+      if (esc && xmasNovelIsEndCloseRow(esc, r)) {
+        const tr = xmasNovelEndTitleRow(esc);
+        const m = /^(?:.*?\s)?(エンディング)「(.+)」\s*$/.exec(String(tr.x || ''));
+        pendingFxRef.current = null; setFx(null);
+        setCard({ kind: 'endClose', head: m ? m[1] : 'エンディング', name: m ? m[2] : ((esc.ending && esc.ending.name) || ''), text: xmasNovelFill(r.x, playerName), at: Date.now() });
+        setShown(99999);
+        setLog((l) => [...l.slice(-299), { who: '', text: xmasNovelFill(tr.x, playerName) }, { who: '', text: xmasNovelFill(r.x, playerName) }]);
+        return s;
+      }
+    }
     if (r.t === 'band' && Array.isArray(r.fx)) {
       const vis = r.fx.find((f) => ['dark', 'white', 'red', 'light', 'bleed'].includes(f));
       const p = { id: r.id, vis, bleedAfter: r.fx.includes('bleed') && r.fx.includes('red'), shake: r.fx.includes('shake') };
@@ -78250,9 +80190,20 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       if (r.fx.includes('curtainUp')) { setCurtain('up'); setTimeout(() => setCurtain((c) => (c === 'up' ? null : c)), 1700); }
       if (r.fx.includes('title') || r.fx.includes('chapter')) { setCard({ kind: r.fx.includes('title') ? 'title' : 'band', text: r.x }); setShown(99999); return s; }
     } else { pendingFxRef.current = null; setFx((f) => (f && f.kind === 'dark' ? null : f)); }
+    // 襲われる場面の一瞬の演出(〔演出:衝撃〕〔演出:犯人の影〕〔演出:手〕)。既読飛ばし中は出さない。〔間〕のある行は間のあとに
+    {
+      const mo = Array.isArray(r.ax) ? r.ax.filter((a) => XMAS_NOVEL_AX_MOMENT.includes(a)) : [];
+      if (mo.length && !skip) {
+        const go = () => { setAxNow({ list: mo, n: Date.now() }); if (mo.includes('hit') || mo.includes('hitW')) xmasNovelQuake(stageRef.current, 2); xmasNovelAxCue(mo, r); };
+        if (holdMs) later.push(go); else go();
+      } else {
+        setAxNow(null); // 血しぶきは次の行で消える
+        if (Array.isArray(r.ax) && r.ax.length && !skip) xmasNovelAxCue(r.ax, r);
+      }
+    }
     // 遺体・倒れた影が初めて出る行: 文のあいだは暗転、出きってから明けて出す(同じ人が続く行はそのまま)
     {
-      const bodyKey = r.t === 'band' ? (r.body || (Array.isArray(r.fx) && r.fx.includes('fallen') ? `fallen-${r.id}` : '')) : '';
+      const bodyKey = bodyKeyOf(r, s);
       if (bodyKey && bodyKey !== lastBodyRef.current) { setReveal({ id: r.id, stage: skip ? 'show' : 'dark', fast: !unreadRef.current, n: Date.now() }); if (!skip && !opts.quiet) xmasNovelDeathCue('dark', r); }
       else setReveal(null);
       if (bodyKey) lastBodyRef.current = bodyKey; // 台詞をはさんで同じ人の影に戻るときは、暗転させない(場面が替わったら忘れる)
@@ -78374,12 +80325,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const advance = () => {
     if (card) {
       if (card.kind === 'ending') return;
+      // 結末の締めは、題が浮かびきるまでのタップでは閉じない(余韻を飛ばさない。既読スキップ中は止めない)
+      if (card.kind === 'endClose' && !skip && Date.now() - (card.at || 0) < XMAS_NOVEL_END_CLOSE_HOLD_MS) return;
       setCards((list) => list.slice(1));
       // 章の札を閉じたら、黒から場面が明ける(既読スキップ中は出さない)
       if (card.kind === 'chapter' && cards.length === 1 && pendingSwRef.current) { const v = pendingSwRef.current; pendingSwRef.current = null; if (!skip) fireSw(v); }
       if (cards.length === 1 && pendingQuakeRef.current) { const lv = pendingQuakeRef.current; pendingQuakeRef.current = 0; if (!skip) setTimeout(() => xmasNovelQuake(stageRef.current, lv), 250); }
       // 題字・帯の札は、その行そのもの。札を閉じたら次の行へ(章の札は行ではないので、閉じるだけ)
-      if ((card.kind === 'title' || card.kind === 'band') && cards.length === 1) goNext();
+      if ((card.kind === 'title' || card.kind === 'band' || card.kind === 'endClose') && cards.length === 1) goNext();
       return;
     }
     goNext();
@@ -78598,6 +80551,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   // ---- 読む画面 ----
   const isBand = row && row.t === 'band';
   const isLine = row && row.t === 'line';
+  // 襲われる・死に近づく場面の視界(場面の頭からいまの行までの〔演出〕を重ねる)と、この行だけの演出
+  const vision = mode === 'read' && scene && st && st.cur ? xmasNovelVisionAt(scene, st.cur.idx) : {};
+  const rowAx = row && Array.isArray(row.ax) ? row.ax : [];
+  const axLast = rowAx.includes('last') && (isLine || isBand);
+  const axFadeText = rowAx.includes('fade') && !typing;
   const darkNow = fx && fx.kind === 'dark';
   const name = isLine ? xmasNovelNameOf(row) : '';
   const rowRuby = (row && rubyRef.current.at.get(row)) || null; // ふりがな(r1126-117)
@@ -78614,17 +80572,49 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   );
   const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues; // 候補を絞る問い(r1126-099 追記1)
   return (
-    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}>
+    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
+      data-ax-tilt={vision.tilt || undefined} data-ax-last={axLast ? '' : undefined} data-ax-fadetext={axFadeText ? '' : undefined}>
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
         {!darkNow && (isLine || (isBand && xmasNovelIsSilhouette(row))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
         {sw && <div key={`sw-${sw.n}`} className={`mh-nv-sw ${sw.kind}${sw.fast ? ' fast' : ''}`} data-xmas-novel-switch={sw.kind} />}
         {sw && sw.place && <div key={`place-${sw.n}`} className={`mh-nv-place mh-nv-serif${sw.kind === 'past' ? ' past' : ''}${sw.fast ? ' fast' : ''}`} data-xmas-novel-place>{sw.place}</div>}
-        {isBand && row.body && !revealDark && <XmasNovelBody key={`body-${row.body}`} bg={bg} who={xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} />}
+        {isBand && row.body && !revealDark && (() => {
+          const rows = scene && Array.isArray(scene.rows) ? scene.rows : [];
+          const ws = xmasNovelBodiesOf(rows, rows.indexOf(row), st && st.cur && st.cur.flags);
+          const list = ws.length ? ws : [xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)];
+          // 奥の人から描いて、手前(1人目)を上に重ねる
+          return list.map((w, i) => ({ w, i })).reverse().map(({ w, i }) => (
+            <XmasNovelBody key={`body-${w}`} bg={bg} who={w} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} slot={{ i, n: list.length }} dim={i === list.length - 1} />
+          ));
+        })()}
         {isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && <XmasNovelFallen />}
         {reveal && reveal.id === rowKey && <div key={`veil-${reveal.n}`} className={`mh-nv-veil ${reveal.stage}${reveal.fast ? ' fast' : ''}`} data-xmas-novel-veil={reveal.stage} />}
+        {isLine && row.n === '？？？' && !darkNow && <div key={`vvig-${row.id}`} className="mh-nv-voice-vig" data-xmas-novel-voice-vig aria-hidden="true" />}
         {fx && <div key={fx.n} className={`mh-nv-fx ${fx.kind}`} />}
+        {(vision.tunnel || vision.blur || vision.pulse || vision.fade) && (
+          <div className="mh-nv-vision" aria-hidden="true" data-xmas-novel-vision={Object.keys(vision).join(' ')}>
+            {vision.blur && <div className="blur" data-lv={vision.blur} />}
+            {vision.fade && <div key={`dim-${vision.fade}`} className="dim" data-lv={vision.fade} />}
+            {vision.tunnel && <div key={`tun-${vision.tunnel}`} className="tun" data-lv={vision.tunnel} />}
+            {vision.pulse && <div className="beat" data-lv={vision.pulse} />}
+          </div>
+        )}
+        {axNow && (
+          <div key={`ax-${axNow.n}`} className="mh-nv-ax" aria-hidden="true" data-xmas-novel-ax={axNow.list.join(' ')}>
+            {axNow.list.includes('hit') && <><div className="flash red" /><div className="crack"><XmasNovelAxCrack /></div></>}
+            {axNow.list.includes('hitW') && <><div className="flash white" /><div className="crack"><XmasNovelAxCrack /></div></>}
+            {axNow.list.includes('culprit') && <div className="culprit"><XmasNovelAxCulprit /></div>}
+            {axNow.list.includes('hand') && <div className="hand"><XmasNovelAxHand /></div>}
+            {axNow.list.includes('splat') && <div className="splat"><XmasNovelAxSplat /></div>}
+          </div>
+        )}
+        {axLast && (
+          <div key={`last-${row.id}`} className="mh-nv-last mh-nv-serif" data-xmas-novel-last>
+            <div className="in"><XmasNovelWrap text={text} shown={shown} ruby={null} /></div>
+          </div>
+        )}
         <XmasNovelPaperLayer row={(isBand || isLine) ? row : null} text={text} shown={shown} fill={(x) => xmasNovelFill(x, playerName)} fast={fxFast(unreadRef.current)} still={skip} />
         {isBand && Array.isArray(row.fx) && row.fx.includes('letter') && <XmasNovelPaperArea key={`letter-${row.id}`} k={`letter-${row.id}`} still={skip}><div className="mh-nv-letter mh-nv-serif" data-xmas-novel-letter>{String(text).replace(/／/g, '\n')}</div></XmasNovelPaperArea>}
         {inside && <div className="mh-nv-crt" data-xmas-novel-inside />}
@@ -78694,6 +80684,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div className="mh-nv-card-title mh-hr-flick mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[38px]">{xmasNovelWrap(card.title, 10)}</div>
             <div className="mh-nv-rule" />
             <div className="mh-nv-card-hint mt-6 text-[11px] text-slate-400">タップで進む</div>
+          </div>)}
+          {card.kind === 'endClose' && (<div className={`mh-nv-plain mh-nv-cardtext mh-nv-endclose${skip ? ' fast' : ''}`} data-xmas-novel-end-close>
+            <div className="mh-nv-endclose-head mh-nv-serif text-[14px] tracking-[0.5em] text-slate-300">{card.head}</div>
+            <div className="mh-nv-endclose-rule" />
+            <div className="mh-nv-endclose-name mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[40px]">{xmasNovelWrap(`「${card.name}」`, 10)}</div>
+            <div className="mh-nv-endclose-rule" />
+            <div className="mh-nv-endclose-close mh-nv-serif mt-5 text-[15px] tracking-[0.2em] text-slate-200">{card.text}</div>
+            <div className="mh-nv-endclose-hint mt-6 text-[11px] text-slate-400">タップで進む</div>
           </div>)}
           {(card.kind === 'title' || card.kind === 'band') && (<div className="mh-nv-plain mh-nv-cardtext">
             <div className="mh-nv-rule" />
@@ -79661,6 +81659,355 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
   );
 };
 
+// ---- part: 79-xmas-novel-end-notes.jsx ----
+// ---- 事件簿の「綴じた結末」の解説(2026-11-30 社長「各エンドの解説がほしい」) ----
+//  結末 id → { t: 解説(見た結末なら読める), a: 真相を見たあとで読める追記(END-G を綴じるまで伏せる・無い物もある) }
+//  2026-11-30 書き直し(社長「本文の言い直しでは分からない」): 本文に書かれていない裏側(誰がどこで何をしていたか・なぜ死んだ/消えたか・選択がどう効いたか)を書く
+//  ・真エンドの前に見られる結末の t は、真エンドの推理の答え(犯人・動機・決め手・トリック)だけ伏せ、その結末の中で起きたことの裏側は具体的に書く
+//  ・a は真相とのつながりをはっきり書く。正典(docs/progress/event-xmas-2026/if-routes-r1126-115/CANON.md)に無い事実は足さない
+//  ・主役は派によって入れ替わるので、主役が倒れる結末は「名探偵」と書く
+//  台本(79-xmas-novel-script.jsx)とは別の置き場。結末の id・種類・名前は台本のまま。決め方: docs/progress/event-xmas-2026/end-notes/README.md
+//  見張り: node tools/novel/xmas-novel-end-notes-check.js(96個そろっているか・字数・伏せる語)
+const XMAS_NOVEL_END_NOTES = Object.freeze({
+  // ── 強制バッド ──
+  'END-X1': {
+    t: '第2章の停電は偶然ではありません。0時の鐘と同時に灯りが落ちたその暗闇で、黒いサンタは台所の奥、裏口のそばで「ある用事」を片づけていました。名探偵は、もちまるの「動かないで」を聞かずに灯りなしで台所へ入り、ちょうどその用事の真っ最中の場所へ踏みこんでしまったのです。後ろから薪で殴ったのは、顔を見られるわけにいかなかった黒いサンタ。扉の外から叩く音を「聞いた気がした」人がいたのは、気のせいではありません。その夜、裏口の外には、締め出された人がいました。ろうそくを待ってみんなと動けば、この夜は越えられます。',
+    a: '黒いサンタはきゅうこ。停電の暗闇で、「楽譜を返す」の紙で裏口の外へ誘い出した黒羽を締め出し、かんぬきを下ろして台所を抜けるところでした。鐘は柱時計が13分進められていたため、本当は23時47分に鳴っています。外で扉を叩いていたのは黒羽。12年前に自分が進めた13分と同じ寒さの中で亡くなりました。',
+  },
+  'END-X2': {
+    t: 'えるびんが鏡の廊下で撮った写真の奥に、黒いフードの影が写っていました。名探偵はホールで「拡大すれば顔が分かる」と口にします。その場で聞いていた人の中に黒いサンタがいて、写真が自分の正体につながると知り、先回りしたのです。名探偵は一人で書斎にこもり、背を向けて画面に夢中になっていました。後ろからひもで首を絞め、証拠の画面を割って去ったのは、写真に写った当の本人。本文の最後で本棚の奥から吹いていた冷たい風が、黒いサンタがどこから入ってきたのかを語っています。分かれ目は「写真の話をみんなの前でしたこと」と「そのあと一人になったこと」の組み合わせ。話しても、その夜みんなといれば狙われません。',
+    a: '写真の影はきゅうこ。奥の鏡は裏から開く扉で、きゅうこは母と遊んだ子どものころから壁の中の通り道を知っていました。顔が写れば計画が終わる——だから消しに来たのです。ただ写真は、えるびんがワトソンくんにも送っていたため、手を汚しても記録は消えませんでした。',
+  },
+  'END-X3': {
+    t: '第6章、吹雪の夜に一人で外へ出ていった人を、名探偵が一人で追った結末です。崖のふちまで続く足跡を照らした名探偵は、その「形」のおかしさに気づいて声を上げました。何がおかしかったのかは、本編で同じ足跡を見ると分かります。その直後、背中から殴られた——崖の先へ消えたはずの方向とは逆、後ろからです。宿の裏口のかんぬきに迷いなく釘を打ち、道具箱から釘抜きとのこぎりを隠したのも同じ人物。外へ探しに出る人をなくし、名探偵が戻る道をふさぐためでした。宿に残っていれば、名探偵は朝を迎え、この足跡は推理の手がかりとして手もとに残ります。',
+    a: '名探偵が見たのは、崖まで行った足跡を同じ足で踏んで戻ってきた跡。きゅうこは崖から落ちたふりをして、屋根裏へ隠れるつもりでした。見破られたその場で名探偵を倒し、裏口に釘を打ったのも、消えたふりを守るためです。',
+  },
+  'END-X4': {
+    t: '予告の手紙の主は、毎晩の宿の様子を誰よりよく見ている人物です。名探偵が枕の上に残した「23時、裏の階段で」という返事は、その人物にとって「その時刻、名探偵はそこにいる」という予定表になりました。その夜の本当の狙いは、名探偵ではありません。影が黒羽の部屋の扉の下へすべりこませた紙は、黒羽を夜中に部屋から呼び出すための誘いです。名探偵はその現場を見たうえ、後を追ってしまった。だから消されたのです。黒羽が紙を拾って黙って鍵をかけたのは、中身に心当たりがあったから。返事を残さなければ、この夜は本編どおりに進みます。',
+    a: '扉の下の紙は「楽譜を返す。裏口の外で」。きゅうこは停電の夜に黒羽を裏口の外へ誘い出し、締め出す計画でした。名探偵はその準備を見てしまい、計画を守るために消されました。黒羽が黙ったのは、12年前の聖夜に自分が柱時計を進めたことを、誰にも知られたくなかったからです。',
+  },
+  'END-X5': {
+    t: '推理を外した後半、宿の壁の中にはまだ黒いサンタが潜んでいます。屋根裏から聞こえた声は空耳ではなく、板の上には本当に誰かがいました。名探偵は一人ではしごを上り、行き止まりの板の上で待ちかまえていた黒いフードの影と顔を合わせてしまいます。「なんで」は、その顔を見たからこそ出た言葉です。影は灯りを消し、はしごをつかむ指を1本ずつはがしました。板が上から押さえられて開かなくなったのは、その奥が黒いサンタの隠れ家だから。後半の屋根裏は、ドラやももすけと一緒にいる限り、向こうから手を出してきません。',
+    a: '屋根裏にいたのは、崖で消えたことになっていたきゅうこ。屋根裏の机には黒羽の楽譜のケースと母の写真があり、そこが隠れ家でした。「なんで」は、死んだと思っていた相手が生きていたことへの言葉です。',
+  },
+  'END-X6': {
+    t: '第1章、事件が始まる前の夜。真夜中の廊下を横切った影は、黒羽の部屋からある物を持ち出したところでした。翌朝、黒羽が「楽譜のケースが無い」と宿じゅうの扉を叩いて回るのは、この夜の出来事です。名探偵は「誰？」と声をかけて追ってしまい、影が階段を下りてホールの柱時計のそばに来たところで、待ちぶせされました。影はまだ計画の1日目。見られたまま朝を迎えるわけにはいかなかったのです。足もとの血の筋は、名探偵がそこで倒れた跡。最初の夜は、扉を閉めて朝を待てば、何も起きずに次の日へ進みます。',
+    a: '影はきゅうこ。黒羽の部屋から楽譜のケースを持ち出し、屋根裏へ運ぶ途中でした。楽譜は、本当はカノンが作った曲。黒羽が自分の名前で出していた物を、取り戻しに来たのです。',
+  },
+  'END-X8': {
+    t: 'この結末だけは、人の手ではありません。電話の線は、誰かが山道の電柱の根もとでわざと切っていました。宿を外から閉ざし、ふもとへ助けを呼べなくするためです。名探偵は線をつなげば助けが来ると考えて吹雪へ出ましたが、電柱までたどり着く前に道を見失い、崖の下へ落ちました。散らばった道具箱がそれを物語っています。もちまるが裏口を開け、灯りを消さずに待っていたのに、吹雪の中では数歩先の灯りも見えなかったのです。線を切った人物にとっても、これは予定外の死でした。外に助けを求めず、宿の中で手がかりを集めるのが正しい道です。',
+    a: '線を切ったのはきゅうこ。12年前、ふもとから戻れなかった母と同じように、この宿を雪で閉ざすことが計画の一部でした。名探偵が同じ雪の中で迷ったのは、計画の外の、もう1つの「同じ寒さ」です。',
+  },
+  'END-X7': {
+    t: '第4章の真夜中、宿の柱時計は毎晩「少し早く」鐘を打ちます。名探偵はそれを忘れ、もちまるの見回りの時刻に合わせたつもりで2階の奥へ上がりましたが、もちまるはまだ来ていませんでした。開かずの部屋の扉が細く開いていたのは、黒いサンタがそこでオルゴールのねじを巻いていたから。子守歌に重なっていた細い声は、その人物が口ずさんでいた歌です。この部屋は、黒いサンタにとって誰にも見られたくない、最も大事な場所でした。のぞいた名探偵は、その秘密に近すぎたのです。イチーカが「何を守っていたのか」と言うのは、守ってきた部屋の中で何が起きていたかを知らなかったからです。',
+    a: 'オルゴールを巻き、子守歌を口ずさんでいたのはきゅうこ。開かずの部屋は12年前、カノンとその子どもが泊まった部屋で、子守歌はカノンの歌です。鐘が早いのは、きゅうこが毎晩ねじ巻き係として柱時計を13分進めていたから。名探偵は、母の部屋で泣くきゅうこを見てしまいました。',
+  },
+  'END-DE3': {
+    t: 'えるびんが解く道の最後。えるびんは前の日、同じはしごの上で黒いフードの手にカメラを奪われ、突き落とされて足首を痛めています。てっぺんの行き止まりの板の上は、黒いサンタの隠れ場所。えるびんは自分で確かめたくて上りましたが、けがの足では体を支えきれず、同じ高さから落ちて頭を打ちました。板の向こうで息をのんだのは、上にいた人物です。今回は突き落とされたのではなく、落ちた——だから「息をのむ」のです。写真の答えはワトソンくんの中にありましたが、どこを見ればいいかを知っていたのはえるびんだけでした。誰かに上ってもらう選択なら、えるびんは答えまでたどり着けます。',
+    a: '板の上にいたのはきゅうこ。前の日にえるびんを押したのも、カメラを取ったのもきゅうこでした。えるびんの家は12年前、カノンが薬をもらったふもとの薬屋。狙う理由はそこにありましたが、2度目の落下は、きゅうこにとっても見たくないものでした。',
+  },
+  'END-X18': {
+    t: '写真のことで頭がいっぱいのえるびんの代わりに、みゅあが夜の鏡の廊下へ一人で行った結末です。奥の1枚の鏡だけ、ふちにほこりが無い。それは、誰かがその鏡を何度も動かしていた跡でした。鏡の裏には壁の中を通る細い道があり、黒いサンタはそこを使って廊下に出入りしていたのです。みゅあがのぞきこんだとき、背後の黒いフードは鏡の裏から出てきたところでした。見られた以上、帰すわけにはいかない——みゅあは通り道へ引きこまれ、灯りを消されたまま見つかります。えるびんと二人で行くか、行かずに写真を調べる選択なら、この夜は越えられます。',
+    a: '鏡は裏から開く扉で、黒いフードはきゅうこ。母と遊んだころから知っている通り道で、宿の中を自由に動いていました。いつも一緒にいたみゅあを手にかけたことは、きゅうこにとっても計画外の痛みです。',
+  },
+  'END-X15': {
+    t: 'ききの道。停電の夜、ききは暗闇で60まで数えて時間を計っていました。この結末で分かるのは、その同じ暗闇で、もう一人、数を数えていた人がいたということです。それが誰で、何のために数えていたのかは、本編の先で意味を持ちます。玄関の外から聞こえた「数える声」は、ききの声をまねて名探偵を外へ誘い出すためのもの。一歩出るごとに声が遠のき、扉の灯りが見えなくなったところで、名探偵は雪の中で動けなくなりました。扉を開けずに、ききとノートの数を突き合わせれば、「1つ多い数」は手がかりとして手もとに残ります。',
+    a: '暗闇で数えていたのはきゅうこ。停電の13分のあいだに、裏口の外へ黒羽を締め出し、通り道を抜けて戻るまでを数で計っていました。ききのノートの「1つ多い数」は、その時間にホールにいなかった人の数です。',
+  },
+  'END-X16': {
+    t: '見回りを「早く終わらせる」ために二手に分かれた夜、組んだ相手が曲がり角の先で消えました。黒いサンタは、見回りの順路と時刻を知っていて、曲がり角の向こうで待っていました。二人で歩いていれば手を出せない相手も、一人になった瞬間なら連れていける——灯りだけが床をすべるように戻ってきたのは、誰かがわざとそれを押し返したからです。どの道で読んだかによって、消えるのがみゅあ・きき・えるびんと変わるのは、組んだ相手が違うから。見回りは全員で、互いの灯りが見える所で回れば、この夜は無事に終わります。',
+    a: '曲がり角の先には、壁の中の通り道の出入り口がありました。連れていったのはきゅうこ。12年前の人ではない助手まで手にかけたのは、見回りの近くで計画を見られたからです。',
+  },
+  'END-X19': {
+    t: 'ききの道。ワトソンくんの画面は電池が切れかけていて、ソラシドは充電の線を取りに一人で2階へ行きました。昼でも雪雲で暗い廊下で、画面の光が消えた瞬間、すぐ横に立っていたのが黒いサンタです。黒いサンタにとって、ワトソンくんの中の記録(写真や時刻)は都合の悪い物。それを持ち歩く人が一人になる時を待っていたのです。最後にワトソンくんが言いかけた「となりに、だれか」は、画面のカメラが最後に写した物。ききの「戻らない」の書きこみは、ききのせいではありません。線は全員で取りに行くか、画面が消える前に記録を写しておけば、この結末は避けられます。',
+    a: 'ワトソンくんの中には、えるびんが送った鏡の廊下の写真がありました。それを消したかったきゅうこが、ソラシドを狙いました。',
+  },
+  'END-DK3': {
+    t: 'ききが解く道の終わり。ききは決め台詞の前に、柱時計の時刻をもう一度だけ数え直そうとしました。ききのノートは、事件の答えのすぐそばまで届いていました。だからこそ、それを確かめられて困る人物が、近くで見ていたのです。振り子の音が止まったのは、その人物が手で押さえたから。そこで「止まったんじゃない、押さえている」と気づいてしまったききは、一人のまま口をふさがれました。ノートの最後の1文字が途中で折れているのは、その瞬間です。数え直しは、みんなが戻るのを待ってから。そうすれば、ききは決め台詞まで言い切れます。',
+    a: '振り子を押さえたのはきゅうこ。柱時計を毎晩13分進めていたのは、ねじ巻き係のきゅうこでした。ききが数え直そうとした針のずれこそ、事件の決め手です。',
+  },
+  'END-X17': {
+    t: 'みゅあの道の第4章。真夜中の柱時計の前に一人で座ったみゅあは、うとうとしたあと、文字盤のガラスに映る物で目を覚ましました。柱時計の前で、誰にも見られたくない何かをしていた人物がいたのです。その姿を、みゅあはガラス越しに見てしまいました。黒いサンタは、見張りが眠ったと思って近づき、目を開けたみゅあに気づいた——だから止めるしかなかった。毛布の中の編み棒は、みゅあがみんなへの贈り物をこっそり編んでいた証。見張りは二人で、または時計の見えない場所でするのが、この夜を越える道です。',
+    a: '時計に手をかけていたのはきゅうこ。ねじ巻き係として、毎晩針を13分進めていました。鐘が早く鳴る理由を、みゅあは偶然、その目で見てしまったのです。',
+  },
+  'END-J4': {
+    t: '別の犯人の道。この世界では、最初に亡くなる人が本編と違い、黒いサンタの服を着ているのも本編とは別の人物です。鍵のかかった開かずの部屋で鳴るオルゴールは、その人物が毎晩ねじを巻いているもの。名探偵は一人で見に行き、部屋の中の背中を見たあと、暗がりで倒されました。廊下で鳴った「たくさんの鍵の音」は、この世界の謎を解く手がかりの1つですが、見えたままを信じると間違えます。宿の鍵を誰が、何本持っているのか。そこを確かめてから名指しに進むのが、この道の正しい読み方です。',
+    a: 'この世界の黒いサンタはイチーカ。カノンの子どもは女の子だと信じていたイチーカは、カノンの子どもを名乗ったきゅうこを偽者と思いこみ、親子の部屋を守るために手にかけてしまいます。開かずの部屋の鍵は、首にかけた祖父の1本だけ。鍵の束の音は、疑いを別の人へ向けるための物でした。',
+  },
+  'END-X9': {
+    t: '第2章、拾った楽譜の切れ端をポケットに入れたまま、黒羽の部屋の前を通ったことが効いた結末です。黒羽は前の晩に楽譜のケースを盗まれ、さらに招待状や手紙を、自分への脅しだと受け取っていました。だから切れ端を持つ名探偵を「あいつの差し金」だと思いこみ、裏の薪小屋へ閉じこめたのです。黒羽が言う「あいつ」は宿の中の誰かではなく、黒羽の古い記憶の中の人物。その夜は停電と鐘で宿じゅうが騒ぎになり、黒羽自身も朝を迎えられなかったため、薪小屋のかんぬきのことを知る人がいなくなりました。切れ端は拾っても、ポケットにしまわず誰かに渡せば、この結末は避けられます。',
+    a: '黒羽が恐れていた「あいつ」は、12年前の聖夜に亡くなったカノン。黒羽はその曲を自分の名前で出し、柱時計を13分進めてカノンを締め出す原因を作りました。招待状をカノンの仕返しだと思いこんでいたのです。その夜、黒羽もきゅうこに裏口の外へ誘い出されて亡くなりました。',
+  },
+  'END-X10': {
+    t: '第4章、開かずの部屋で、イチーカがこの部屋を12年間閉じてきたわけを話している最中に、窓の外から叩く音がします。みんなが話に聞き入っていたあいだ、名探偵だけが窓に寄り、掛け金を外しました。窓は吹雪ごと内側へ叩きつけられ、ランタンが倒れて部屋は真っ暗に。もちまるが手さぐりで灯りを点け直すまでの、ほんの数秒のうちに、名探偵は消えていました。窓の下の雪が平らなままなのは、真下へ落ちたのではないということ。この結末だけは、本編を最後まで読んでも、誰が窓を叩いたのかがはっきりしない「余白」として残されています。その夜から宿じゅうの窓が叩かれるようになったのも同じです。叩く音に応えず、イチーカの話を最後まで聞けば、この部屋の本当の意味が分かる本編へ進めます。',
+    a: 'あの部屋は12年前、カノンとその子どもが泊まった部屋。窓を叩いた主は本編でもはっきりしませんが、母の部屋に人が集まるのを遠ざけたかったのは、きゅうこだけでした。',
+  },
+  'END-X11': {
+    t: '第5章、2つの選択が重なったときだけ開く結末です。まず前の晩、名探偵がみんなの前で「写真の話」をしたこと。それを聞いた黒いサンタは、名探偵を手ごわい相手として見張り始めました。そして白瀬が運び出されたあと、名探偵が一人で鏡の裏の奥へ残ったこと。羽目板がきしんだのは、そのとき近くに黒いサンタがいたからです。閉じた鏡には、内側に指をかける所がありません。外から閉められた名探偵は、鏡1枚向こうのみゅあの声を聞きながら、出口を探して奥へ進み、途中で連れ去られました。引っかき傷が途中で途切れているのはそのためです。写真のことを話さないか、奥へ一人で残らなければ、この結末にはなりません。',
+    a: '鏡を閉じたのはきゅうこ。白瀬もこの夜の前に、同じ鏡の裏へ閉じこめられて亡くなっています。12年前、白瀬が閉めた扉と同じ冷たさの中へ——それがきゅうこの狙いでした。',
+  },
+  'END-X12': {
+    t: '第6章、ドラのかばんから黒いサンタの服が出てきました。ドラは本当に入れた覚えがありません。誰かがドラを犯人に見せるために、こっそり入れたのです。名探偵はドラを守るつもりで服を暖炉で燃やしますが、それは「証拠を消した」と見られ、名探偵自身が疑われて客室に閉じこめられました。鍵はソラシドが持っていたのに、朝には部屋が空。この宿には、壁の中を通って部屋に出入りできる道がある——黒いサンタはそこから入り、名探偵を連れていったのです。服を燃やさずにみんなで調べれば、それは本編で大事な手がかりになります。',
+    a: '服をドラのかばんに入れたのはきゅうこ。楽器のケースに2着あった黒いサンタの服の1着です。ドラはきゅうこの正体に気づいていて、それでも黙っていました。服を燃やした名探偵を消したのは、通り道を使えるきゅうこです。',
+  },
+  'END-X13': {
+    t: '第6章、オルゴールの出どころを聞き分けようと、名探偵が柱時計の振り子を止めました。この柱時計は、宿で起きていることの中心にある物です。止めた瞬間、時計に近づかれて困る人物にとっては、名探偵がそこに気づき始めたように見えました。止めたはずの時計が1度だけ鳴ったのは、その人物がすぐ後ろにいたしるし。名探偵はそのあと誰かに襲われ、意識が戻らないまま、振り子に合わせて数を数え続けました。数えていたのは、時計のずれだったのかもしれません。時計には手を触れず、オルゴールは2階の壁の中から聞こえていると気づけば、本編へ進めます。',
+    a: '時計に手を入れて鐘を鳴らしたのはきゅうこ。毎晩13分進めていた針を、名探偵に確かめられたくなかったのです。数えていた数は、たぶんその13分の分。',
+  },
+  'END-X14': {
+    t: '推理を外したあとの後半、もみの木の下からは、亡くなった人の箱だけが消えていきます。黒いサンタは、狙った人の箱を自分の手もとへ移していたのです。名探偵が暗がりで見つけた11番目の箱は、黒いサンタが新しく置いた予告。そこに名探偵の名前があったのは、推理を外した名探偵が、それでも黒いサンタに近づきつつあったからです。予告の夜、鐘が鳴るたびにろうそくが消えたのは、壁の中の通り道からの風と人の手。ドラがずっと扉の前にいても、黒いサンタは扉を使いませんでした。暗がりに手を入れなければ、予告は来ません。',
+    a: '箱を集めていたのはきゅうこ。狙ったのは12年前に関わった人の箱でした。名探偵への予告は、真相に近づかれたことへの焦りです。',
+  },
+  // ── 偽り・名指し・迷宮入り・バッド ──
+  'END-A2': {
+    t: '第3章、裏口の戸の隙間の緑の毛くずを決め手に、ドラを閉じこめた道です。ドラは翌朝「おでが、やった」と認めましたが、ドラ自身は何をしたとも具体的には言っていません。名探偵たちが「事件は終わった」と見張りをやめたその一晩で、白瀬が消えます。白瀬は12年前の出来事を、その夜みんなに話すつもりでした。黒いサンタにとって、それは何より困る話だったのです。毛くずはドラの帽子と同じ色でも、それだけでは足りません。決め手が早すぎた——ドラの部屋の扉は一晩じゅう外から閉まっていたのに、白瀬は消えた。それが、ドラではない何よりの証拠です。',
+    a: 'ドラは停電の夜、泣いて戻るきゅうこを見て、黙ると決めていました。毛くずは、ドラの帽子からきゅうこが取った物。白瀬が話そうとしたのは、12年前に黒羽に言われて裏口のかんぬきを閉めたこと。それを話される前に、きゅうこは白瀬を鏡の裏へ連れていったのです。',
+  },
+  'END-M1': {
+    t: '第7章の名指しで、ももすけを挙げた結末です。ももすけが黒いサンタだと示す手がかりは、実はどこにもありません。名指しされて誰にも手を取ってもらえなかったももすけは、夜のうちに一人で玄関を出て、ふもとへ向かいました。怖がりで、夜の雪が最も嫌いなももすけが、それでも出ていくほど、宿の中に居場所がなかったのです。足跡が吹きだまりで消えた先は書かれません。ただ、もみの木の下からももすけの箱まで消えていたことが大事です。物語の後半、木の下から消えるのは「狙われた人の箱」——つまり、ももすけは自分で出ていっただけではなく、黒いサンタにとっても狙う相手だったということ。名指しは事件を止めず、狙われていた人を宿の外へ追い出しただけでした。',
+    a: 'ももすけは12年前、幼い客としてこの宿にいて、窓の外の母を「黒いサンタ」と呼んで泣いた子どもでした。大人たちが扉を開けなかった理由の1つ。きゅうこにとって、ももすけは許せない相手で、同時に一緒に笑ってきた友達でした。',
+  },
+  'END-M2': {
+    t: '第7章の名指しで、もちまるを挙げた結末です。もちまるは宿の鍵の束を預かっているので、どの部屋にも入れる——その筋は通っていますが、黒いサンタは鍵を使わずに部屋へ出入りできます。だから、もちまるを疑っても事件は止まりません。もちまるは疑われた夜も火の番をやめず、薪小屋と暖炉を何度も往復していました。その途中、薪小屋の床板のずれた所——壁の中の通り道の出口の1つ——から出てきた黒いサンタと鉢合わせしたのです。もちまるが死んだのは、狙われたからではなく、見てしまったから。鍵だけで名指しを決めないことが、この分かれ道の答えです。',
+    a: '薪小屋の床板の下は通り道につながっていて、きゅうこはそこから出入りしていました。もちまるは12年前もこの宿の世話役で、鐘が早かったことを帳面に書いていた人。きゅうこが狙ったわけではありませんでした。',
+  },
+  'END-M3': {
+    t: '第7章の名指しで、もう亡くなった人を挙げた結末です。「犯人は死んだ人だった」と決めれば、残った誰も疑わずにすみます。みんなが少しほっとして見張りをやめた——それこそ黒いサンタの待っていた隙でした。その夜、足をけがして一人で寝ていたえるびんの部屋の窓が開けられます。シーツの赤い跡が窓へ引きずられたように続くのは、けがの足で逃げられないまま、窓から運び出されたから。もみの木の下からえるびんの箱が消え、代わりに置かれた「おばけのせいにしたね」の紙は、名指しの場にいて、それを聞いていた生きている誰かからの返事です。亡くなった人を選んだのは推理ではなく逃げ道で、黒いサンタはそれを笑ったのです。',
+    a: 'えるびんの家は12年前、カノンが最後に薬をもらったふもとの薬屋。きゅうこが狙う人の一人でした。見張りがなくなった夜を、きゅうこは逃しませんでした。',
+  },
+  'END-M4': {
+    t: '名探偵が自分の名前を挙げた結末です。名探偵は黒いサンタではありません。それでも「自分を閉じこめればみんなが眠れる」と考え、推理から降りました。黒いサンタにとって、最も手ごわい相手が自分から鍵のかかった部屋に入ったのです。扉の外では、一晩に1人ずつ、えるびん・ももすけ・もちまるがいなくなりました。名探偵が聞いた音——窓、はしご、振り子——は、どれも壁の中の通り道を使う黒いサンタの動きです。山道があいた朝、迎えたのは半分だけの顔。自分を疑うことと、推理をやめることは違う、という結末です。',
+    a: 'えるびん・ももすけは12年前に関わった家の人として、もちまるは柱時計の前で見てしまった人として、きゅうこの手にかかりました。名探偵を閉じこめたことで、きゅうこを止める人がいなくなったのです。',
+  },
+  'END-M5': {
+    t: '名指しで、もう一人の名探偵——張り合ってきた相手の名前を挙げた結末です。疑われた相手は「自分で確かめる」と、壁の中の通り道へ一人で入りました。通り道は黒いサンタの庭のような場所で、来た道を戻る前に後ろから殴られ、鏡の裏の行き止まりへ運ばれます。白瀬が発見されたのと同じ場所です。鏡は内側からは開かない作りで、明け方に聞こえた「こつん」は、最後の力でそれを叩いた音でした。ライバルを疑ったことで、最も頼れる味方が一人になった。名指しの前に、相手のアリバイ(停電の時に誰の隣にいたか)を思い出すことです。',
+    a: '通り道で待っていたのはきゅうこ。名探偵が通り道の端から端まで見れば、屋根裏の隠れ家にたどり着いてしまう。だから、その手前で止めました。',
+  },
+  'END-M6': {
+    t: '名指しでみゅあを挙げ、その夜だけ部屋に閉じこめた結末です。みゅあが夜中の台所で何かを隠していたのは、人数分の黒いマフラーをこっそり編んでいたから。黒いサンタとは関係がありません。その夜、ホールでは別のことが起きていました。ももすけが「屋根裏から、いなくなった友達の声がした」と言い出し、ドラは何かを言いかけてやめ、ももすけを自分のそばに置きます。けれどドラがうとうとした間に、ももすけは毛布を抜け出し、暖炉の脇の板の奥のはしごへ向かいました。声の主を自分で確かめたかったのです。朝、そのはしごの下で倒れていたのが、ももすけでした。閉じこめた部屋からは一晩じゅう編み棒の音がしていて、それがみゅあの無実の何よりの証拠です。名指しのあとで「もっと考える」を選べば、物語は後半へ続きます。',
+    a: '屋根裏の声は、隠れていたきゅうこ。ももすけは12年前、窓の外の母を「黒いサンタ」と呼んだ子どもでした。きゅうこにとって、狙う理由のある一人です。',
+  },
+  'END-M7': {
+    t: '名指しでききを挙げ、その夜だけ部屋に閉じこめた結末です。ききは閉じこめられる前に、見張りのノートを名探偵に預けました。ここまでの夜、事件が起きた時刻と、そのときホールにいた人は、全部このノートに書かれてきました。ノートがあるかぎり、黒いサンタは「いつ、どこにいなかったか」を記録されてしまうのです。その夜は誰もノートを開かず、黒いサンタはそれを知っていました。名指しはホールでみんなの前で行われたからです。2階で窓が1度きしんだのは、けがで一人寝ていたえるびんの部屋へ、窓から入った音。ききは閉じこめられた部屋の中で起きていて、その音の時刻を書こうとしていました。名指しされても、最後まで見張りを続けていたのは、ききだけだったのです。',
+    a: 'えるびんの家は、12年前にカノンが薬をもらったふもとの薬屋。窓から入ったのはきゅうこでした。',
+  },
+  'END-M8': {
+    t: '名指しでえるびんを挙げ、けがの足のまま部屋に外から鍵をかけた結末です。えるびんは黒いサンタではありません。むしろ、黒いサンタに狙われている側の一人でした。鍵の束からえるびんの部屋の鍵が抜かれていたのは、夜中に誰も扉を開けて助けに入れないように、黒いサンタが先に取っていたから。窓から入ってきた黒いサンタに気づいたえるびんは扉を叩き続けましたが、みんなは「閉じこめた人が騒いでいる」と思い、誰も起きていきませんでした。疑って閉じた扉が、助けを求める声までふさいだ結末です。',
+    a: 'えるびんの家は、12年前にカノンが最後に薬をもらったふもとの薬屋。えるびん自身は覚えていませんが、きゅうこにとっては12年前の聖夜に関わった家の人でした。',
+  },
+  'END-M9': {
+    t: '名指しでイチーカを挙げ、開かずの部屋で休んでもらった結末です。イチーカは12年前からこの宿を守ってきた人で、怪しく見えたのは、開かずの部屋に関わる秘密を一人で抱えていたから。黒いサンタではありません。その夜、オーナーの代わりを任されたもちまるは、鍵の束を握って柱時計の前に座り続けました。黒いサンタにとって、宿の真ん中のホールに一晩じゅう人がいるのは困ることです。灯りが消えた一瞬、もちまるは後ろから殴られました。鍵が1本も欠けていなかったのは、黒いサンタが鍵を必要としていないからです。',
+    a: '柱時計は、きゅうこが毎晩13分進めていた物。その前にもちまるが一晩じゅう座っていれば、仕掛けが見られてしまう。もちまるは、見てしまうかもしれない位置にいたのです。',
+  },
+  'END-K1': {
+    t: '名指しのあと、「まだ生きているのかもしれない」と、みんなで宿じゅうを探しに出た結末です。けれど、明かりを手に大声で名前を呼んで回れば、探す側の居場所は相手に筒抜けです。みんなが1階を探していたころ、2階のえるびんの部屋の窓が開き、暖炉わきのはしごの下でももすけがいなくなりました。守る人が誰もいない部屋が、2つできていたのです。「ちがうよ」の紙は、止まったオルゴールの上——その人物にとって大切な物の上に置かれていました。名指しのどこかが違っていた、と誰かが言い残したのです。探しに行く前に、名指しの答えをもう一度確かめるのが、この分かれ道の正しい順番です。',
+    a: '名前は合っていました。違ったのは、わけのほう。きゅうこは「同じ寒さを」と、12年前に母を締め出した人たちを狙っていました。そこに届かないまま追いかけたことが、きゅうこを追いつめ、えるびんとももすけを連れていかせたのです。',
+  },
+  'END-L2': {
+    t: '推理を外したあとの後半、もちまるの見回りについていった夜の結末です。柱時計の前で、黒いサンタが文字盤に手をかけている所を、二人で見てしまいました。黒いサンタはそれ以来、二度と現れません。見られたことで、黒いサンタは続けてきた夜を終わりにしたのです。だから「もう誰もいなくならなかった」。けれど正体は分からないまま、山を下りる日が来ます。もちまるの帳面には、12年前にも鐘が早かったという一行があり、そのそばに今年の帳面が並べられました。2冊の背表紙が同じ色に褪せていたことが、この事件が12年前とつながっていることを示しています。',
+    a: '文字盤に手をかけていたのはきゅうこ。ねじ巻き係として毎晩13分進めていた針を、もちまるに見られました。12年前の13分を知る帳面の持ち主に見られたことで、きゅうこは計画をやめ、山に消えました。',
+  },
+  'END-L1': {
+    t: '後半、残った6人が「誰の名前も選ばない」と決め、背中を合わせて山道があくのを待った結末です。3晩、鐘は鳴ったのに、誰もいなくなりませんでした。黒いサンタは「一人になった人」しか狙えない——6人が離れなかったことが、何よりの守りになったのです。けれど黒いサンタがいなくなったわけではありません。山道があく朝、2階のオルゴールがふっと止まり、裏口から崖のほうへ一筋の足跡がついていました。最後まで宿のどこかにいた人物が、自分から出ていったしるしです。屋根裏を調べても、冷えた毛布と止まったオルゴールだけ。ドラがリボンに顔をうずめて黙っていたのは、何かを知っていたからかもしれません。命は守れたが、答えは山に消えた結末です。',
+    a: '隠れていたのはきゅうこ。屋根裏で、母のオルゴールを巻いていました。名前を呼ばれないまま、最後は崖のほうへ一人で出ていきます。ドラがリボンに顔をうずめるのは、それを知っていたからです。',
+  },
+  'END-A': {
+    t: '名指しで、名探偵がドラの名前を挙げた結末です。手がかりはどれもドラを指していました。裏口の戸の隙間の緑の毛くず、かばんから出た黒い服、停電の時に一人で台所にいたこと。名探偵はそれを1つずつ筋道立てて並べ、ドラは「おでが、やった」と認めます。けれど、よく読み返すと、ドラは自分が何をどうやったのかを一度も話していません。どうやって閉め出したのか、どこを通ったのか——名探偵の推理にうなずいただけです。言い訳の1つもせず、山を下りる顔がおだやかだったこと、ポケットからのぞくローズ色のリボンがドラの物ではないこと。これは「偽りの解決」で、本当の答えは、ドラがなぜ自分から認めたのかを考えた先にあります。',
+    a: 'ドラは停電の夜、食料庫から出た所で、黒い服で泣きながら戻るきゅうこを見ました。それからずっと、きゅうこの代わりに疑われる役を引き受けていたのです。毛くずも黒い服も、きゅうこがドラに向けて仕込んだ物。リボンはきゅうこの物で、崖で拾ってから手放しませんでした。',
+  },
+  'END-B': {
+    t: '推理を外したあとの後半で、残った人たちが黒いサンタを決めて閉じこめた結末です。決めた相手は黒いサンタではありません。だから鍵をかけても、事件は止まりませんでした。また早く鳴った鐘と停電は、本物の黒いサンタがまだ動いているしるし。閉じこめた部屋が空になり、赤い筋だけが残ったのは、黒いサンタが壁の中の通り道を使って、鍵のかかった部屋に入り、閉じこめられた人を連れていったからです。黒いサンタだと決められた人は、結果として最も逃げられない場所にいました。間違った名前で鍵をかけることの怖さを描いた結末です。',
+    a: '鐘を早く鳴らしたのも、部屋に入ったのもきゅうこ。屋根裏に隠れたまま、通り道で宿じゅうを動いていました。',
+  },
+  'END-DE2': {
+    t: 'えるびんが解く道で、「閉まった所を思いどおりに開けられる人」としてイチーカを挙げた結末です。えるびんの読みは途中まで正しかった——閉まっているはずの所から出入りしている人がいる。けれど、それは鍵を持つ人ではなく、鍵の要らない道を知る人でした。イチーカは12年前から開かずの部屋の鍵を守ってきただけで、黒いサンタではありません。柱時計の前に一人で座ったイチーカは、鐘の音と一緒に暖炉わきの板の隙間から来た誰かに連れていかれます。えるびんが最後に気づいた「鍵の要らない道は、いつも写真の端に写っていた」が、この道の本当の答えへの入口です。',
+    a: '暖炉わきの板の奥は、宿の壁の中の通り道。そこから来たのはきゅうこです。イチーカは12年前、カノンの子どもを女の子だと思いこんでいて、きゅうこの正体には最後まで気づいていませんでした。',
+  },
+  'END-DK2': {
+    t: 'ききが解く道。ききのノートには1つだけ合わない数——毛くずの長さ「約2センチ」——がありました。ききはそれを自分の測りまちがいにして、ドラの部屋へつながる通り道の推理に合わせてしまいます。けれど、ききの数は正しかったのです。毛くずの長さが合わないということは、それがドラの帽子から自然に落ちた物ではないということ。ドラを閉じこめた次の朝、もみの木の下の箱が1つ減っていました。犯人は閉じこめられた部屋の外にいたのです。合わない数を、合わせるために消してはいけない。ききの道らしい、数にまつわる失敗の結末です。',
+    a: '約2センチの毛くずは、ドラの帽子からきゅうこがちぎって置いた物。合わない数の向こうに、仕込んだ手がありました。',
+  },
+  'END-DM2': {
+    t: 'みゅあが解く道の名指しの場面で、黙りこむドラに、みんなの前で答えを迫った結末です。みゅあの見立ては正しかった——ドラは誰かのために黙っています。けれど、それを大勢の前で問いただしたことで、ドラは逃げ場を失い、「おでが、やった」と全部を引き受けて山を下りました。ドラが守ろうとした相手は、ほかにいます。ドラが去ったあとの夜、柱時計がまた早く鐘を鳴らしたのは、本当の黒いサンタがまだ宿の中にいるしるしです。問い詰める前に、ドラが「誰を」守っているのかを考えるのが、この道の正しい順番でした。',
+    a: 'ドラが守っていたのは、停電の夜に泣いていたきゅうこ。ほどくべきだったのはドラの糸ではなく、きゅうこの「理由の言えないないしょ」——鼻歌の糸のほうでした。',
+  },
+  'END-B2': {
+    t: '屋根裏で真相の全部が語られたあと、名探偵が「ふもとの大人には本当のことを言わない」と決めた結末です。犯人をかばう気持ちは本物でした。けれど、ノートを破り写真を消しても、黒いサンタの服はドラのかばんから出てきた物として残っていました。大人たちは、服の出てきた所を素直に信じます。ドラは「おでのだ」と言って山を下りました。ドラはずっと前から、こうなる覚悟で黙っていたのです。名探偵が本当のことを言わなかったせいで、ドラの嘘が「事実」になってしまった——かばう人が2人になると、本当のことは誰の口からも出てこない、という結末です。',
+    a: '12年前、誰も扉を開けなかった。だから今度は閉めないでおく——その気持ちから出た沈黙が、きゅうこの代わりにドラを山の下へ送りました。きゅうこ自身が全部を引き受けると言った真エンドと、ちょうど逆の形です。',
+  },
+  // ── 真グッド・真相のその先・ノーマル・助手の解決 ──
+  'END-G': {
+    t: '物語の本当の結末です。12年前の聖夜、ふもとの薬屋へ薬をもらいに行ったカノンは、鐘を目印に宿へ戻ると約束していました。ところが黒羽が柱時計を13分進め、白瀬はその早い鐘で裏口のかんぬきを閉めた。カノンは閉め出され、雪の中で亡くなります。その子ども・きゅうこは12年後、ねじ巻き係として同じ13分を作り直し、母を閉め出した人たちに「同じ寒さを」と黒いサンタになりました。最後の選択で、吹雪へ走るきゅうこを追いかけずに、母の子守歌を裏口で鳴らしたのは、12年前に誰もしなかった「扉を開けて待つ」ことをやり直したから。罪は消えず、きゅうこはふもとで全部を引き受けます。それでも、帰ってくる場所は残りました。',
+  },
+  'END-G2': {
+    t: '屋根裏で真相が語られたあと、吹雪へ走るきゅうこを名探偵が走って追いかけた結末です。腕はつかめたのに、振りほどかれました。きゅうこは「お母さんの所へ行く」と言っていた——12年前に母が亡くなったのと同じ雪の中へ、自分から向かったのです。追いかける手は、きゅうこにとって「捕まえに来た手」にしか見えませんでした。真エンドとの違いは、帰り道を示したかどうか。12年前、カノンは鐘の音を目印に戻ろうとしました。だから必要だったのは腕をつかむことではなく、母の子守歌で「ここに扉が開いている」と知らせることでした。春に届いた名前のない小包のオルゴールが、きゅうこの最後の返事です。',
+  },
+  'END-N': {
+    t: '推理を外したあとの後半で、ようやく黒いサンタの正体を言い当てた結末です。崖で消えたのは見せかけで、ずっと屋根裏に隠れていた——そこまでは届きました。けれど「なぜ、こんなことをしたのか」が繋がらないまま後半へ進んだぶん、亡くなる人が増え、クリスマスは過ぎていました。ドラがふもとへ持ち越した「話さなきゃいけないこと」は、ドラが最初からずっと黙っていたことの中身です。1回目の推理で、正体だけでなく理由まで届けば、真エンドへの道が開きます。',
+    a: '理由は12年前の聖夜。柱時計を13分進めた黒羽と、その早い鐘で裏口を閉めた白瀬のせいで、きゅうこの母カノンは雪の中で亡くなりました。ドラは停電の夜にきゅうこを見て、それからずっと黙っていたのです。',
+  },
+  'END-G3': {
+    t: '真エンドのあとに開く、出発の朝の選択で、雪がやむまで出発を見送った結末です。助手たちが山へ行かなかったので、ペンションでは「事件」は起きていない——はずでした。けれど、きゅうこは招待状が届いた日の夜から姿を消し、一人でペンションへ向かっていました。招待状を出したのは、きゅうこ自身。「鐘は、ちゃんと鳴らしておくから」は、12年前の母のための鐘のことです。みんなが来なかった宿で、きゅうこが一人で何をしたのか、何をしなかったのかは書かれません。事件が起きなかった世界にも、救われていない人がいた、という結末です。',
+  },
+  'END-DE1': {
+    t: 'えるびんが本編の謎を解いた道の結末です。えるびんの解き方は「立っていた場所と、向いていた先を組み立てる」。写真の奥の影、鏡の裏、はしごの上、裏口のガラスに映る雪の向き——どれも「後ろから見ていた人」の位置をたどって、屋根裏のきゅうこにたどり着きました。えるびんは12年前、カノンが薬をもらったふもとの薬屋の子どもで、だからこそ狙われ、はしごから押されています。それでも「ずっと後ろにいたのは、俺だけじゃなかった」と、同じように後ろから見ていたきゅうこを責めませんでした。返されたカメラの写真が1枚も消されていないのは、きゅうこなりの謝り方です。',
+  },
+  'END-DK1': {
+    t: 'ききが本編の謎を解いた道の結末です。ききの解き方は「数えて、表にして、はみ出しを指す」。停電の時間、柱時計のずれ、毛くずの長さ、木の下の箱の数——数の合わない所に、きゅうこの手がありました。最初の夜に数えた箱は10。きゅうこの箱も、その10に入っていました。だから最後の呼びかけは「1つも減らさせない」。数で人を追いつめるのではなく、数で人を呼び戻したのが、ききの道の答えです。屋根裏から下ろした黒羽と白瀬の箱を足して、10の箱がやっと開けられます。',
+  },
+  'END-DKN1': {
+    t: 'ききの道で、後半になってから黒いサンタの正体を言い当てた結末です。崖のふちの足跡が「行きの分だけ」だという数のおかしさから、生きて隠れていることまでは届きました。けれど「どうして」は、数だけでは繋がりませんでした。理由の手がかりは、数ではない所にあったのです。そこに届かないまま後半へ進んだため、亡くなる人が増えました。ノートに並ぶ線を引いた名前は、間に合わなかった数。もちまるの帳面の最後の「メリークリスマス」と人数分のクッキーが、遅すぎた答え合わせのように残ります。',
+    a: '数で届かなかった理由は、12年前の聖夜にきゅうこの母カノンが閉め出されたこと。もちまるの帳面の「0時の鐘、なんだか早かった」は、その夜の13分を書きとめた一行でした。',
+  },
+  'END-DM1': {
+    t: 'みゅあが本編の謎を解いた道の結末です。みゅあの解き方は、人の「ないしょ」を1本ずつほどくこと。イチーカの部屋、白瀬の12年前、自分のマフラー、ドラがかばう理由——最後に、理由の言えないないしょが1本だけ残りました。きゅうこの鼻歌、母の子守歌です。みゅあは吹雪の中のきゅうこを追わず、「ここで待ってる」と言いました。12年前、待っていてもらえなかった母と子どもへの、最も近い答えです。ドラのないしょを無理にほどかず、ドラ自身が話すのを待ったことも、この道の大事な選択でした。',
+  },
+  'END-DMN1': {
+    t: 'みゅあの道で、後半になってから黒いサンタの正体を言い当てた結末です。崖で消えたのが「落ちたふり」だというないしょは見抜けたのに、なぜそんなことをしたのかという糸だけは、ほどけませんでした。みゅあが最後まで気にしていた「理由の言えないないしょ」が1本、ほどけないまま残っていました。後半へ進むあいだに、ももすけ・えるびん・もちまるが亡くなりました。人数分編んだマフラーの数と、渡せる人の数が合わない。ないしょにしている場合ではなかった、とみゅあ自身が言う結末です。',
+    a: '鼻歌は、きゅうこの母カノンの子守歌。12年前の聖夜、母は早すぎた鐘で閉め出され、雪の中で亡くなりました。その糸をほどけていれば、真エンドの「待つ」選択へ届いていました。',
+  },
+  'END-DM3': {
+    t: 'みゅあの道の最後、子守歌に立ち止まったきゅうこへ、マフラーを持って駆けよった結末です。みゅあは「顔を見れば分かる」と信じていました。けれどきゅうこにとって、顔を見られることは、自分がしたことを全部見られることでした。「今、顔、見られたら、戻れなくなる」——近づくほど、きゅうこは吹雪の奥へ下がります。真エンドとの違いは、待つか、迎えに行くか。12年前、カノンの帰りを待つ人がいなかったからこそ、ここでは「扉の前で待つ」ことが答えでした。春になっても何も見つからなかったことだけが、ドラから伝えられます。',
+  },
+  'END-O': {
+    t: '真エンドのあと、第1章の「誰の推理で追う？」で、推理をお休みしてクリスマス会の飾りつけを手伝った、おまけの結末です。真相を知ったあとだからこそ選べる、事件の起きなかった一日。翌朝ソファで眠る7人の黒いサンタは、クリスマス会の余興で着た衣装です。黒羽まで着せられて「二度と着ない」と言い、えるびんは写真を7枚撮っていました。本編では人を怖がらせ、閉め出し、連れ去った黒い服が、ここではみんなで笑って着る余興の衣装になる。黒いサンタの服が、ここではただの楽しい衣装になる——本編を読み終えた人へのちょっとしたごほうびです。',
+  },
+  'END-O2': {
+    t: '第7章、黙りこむドラを前に、ソラシドがワトソンくんの「奥の手」を使った、おまけの結末です。奥の手は、ドラを眠らせる「眠りの針」。眠ったドラのひじかけ椅子の後ろに回りこみ、ソラシドがドラの口を借りて推理を語る——どこかで見た名探偵の名場面のパロディです。ところが針は1本きりで、黒いサンタの正体を言う前に使い切ってしまいます。その夜からドラは「眠りのドラ」と呼ばれ、謎が出るたびに椅子へ座らされますが、針が無いと眠れず、ワトソンくんのいびきのまねで落ちがつきます。本編の推理の答えには関わりません。ソラシド派でだけ出る、息抜きの一幕です。',
+  },
+  'END-O3': {
+    t: '第7章、黙ったままの名探偵の代わりに、みゅあの「助手の勘」に任せた、おまけの結末です。みゅあは手がかり帳を全部ひっくり返し、「夜に現れて、プレゼントに関わって、黒い服」——だから黒いサンタはサンタさん、と結論しました。暖炉の前に牛乳とクッキーと「じしゅしてください」のカードを置くと、朝にはクッキーが1枚もなく、カードの裏に太い字で「じしゅは しません。おいしかったです」。夜中に食べて返事を書いたのは、口のまわりのくずをぬぐうドラで、帽子からもくずが落ちています。みゅあは「勘が当たった」と大喜び。本編の黒いサンタの正体には触れない、息抜きの一幕です。',
+  },
+  'END-O4': {
+    t: '真エンドのあと、第1章でコントローラーを置いた、おまけの結末です。この事件簿は、助手たちがゲーム機で遊んでいる「ゲームの中のお話」という外側の枠を持っています。最後まで読んだ人だけが、物語の中の事件を閉じて、画面の外の、誰もいなくならないクリスマスへ戻れる。きゅうこが「来年も耳あて持ってくる」と言うのは、ゲームの外のきゅうこが、ゲームの中のきゅうこと違って、ちゃんとみんなの輪の中にいるということです。',
+  },
+  'END-O5': {
+    t: 'ききの道の第1章、ノートに数えていない「4つめの扉」を開けてしまった、おまけの結末です。台所の床下には、本編には無い秘密の部屋があり、ねじと歯車とランプの中に、ピースをした白衣の影——どこかでも見かける、発明好きの博士がいました。博士が作っていたのは、何でも数える「かぞえかぞえ装置」。数える係のききは、その装置に気に入られて、数を数え続ける側へ取りこまれてしまいます。朝、ノートの数が誰も書いていないのに増え続けているのは、ききが装置の中でまだ数えているから。最後の頁の『ネジ 1本』は、博士が数え忘れた部品です。本編とは関わりのない、起きなかった夜のお笑い話です。',
+  },
+  'END-O6': {
+    t: '「かぞえかぞえ装置」を見たあと、同じ4つめの扉から煙が上がっていた、おまけの結末です。前の夜に数える係を取りこんでしまった博士は、今度は「自分で試してみる」と装置に入り、ピースの形のまま倒れていました。走り書きによると、博士は10万まで数えたかったのに、途中で止まってしまったらしい。ききは代わりにノートで10万まで数え切り、『100000』と書いた頁を閉じます。台所へ戻ると扉は消え、ノートの扉の欄は元の『3』のまま。ポケットで鳴ったネジ1本は、前のおまけで博士が数え忘れていた部品です。2つのおまけで1つの話になっていて、数えきれなかった最後の1つを、助手のノートが数えてあげた、という落ちです。',
+  },
+  'END-O7': {
+    t: '真エンドと博士のおまけ2つを見たあと、第4章の台所で開く、おまけの結末です。扇風機4つ付きのそりで、吹雪の空から「救助隊」として降りてきた白衣の影。山道の雪を溶かそうとして、溶けた水を凍らせ、山道をつるつるの坂にしてしまいました。そり・扇風機・白衣だけが掘り出され、中身が無いのは、博士がもう次の発明へ向かったから。『次はドライヤー号で来ます』で、博士の3回目のおまけはおしまいです。',
+  },
+  // ── 視点の編(真エンドのあとに開く) ──
+  'END-J3': {
+    t: '別の犯人の道「十三人目の黒いサンタ」の犯人編。同じ夜を、黒いサンタになってしまったイチーカの目で読みます。イチーカは12年前、カノンが連れていた幼い子どもを「長い髪の女の子」だと覚えていました。だから「カノンの子ども」として現れた男の子のきゅうこを、親子の思い出を汚す偽者だと思いこみ、開かずの部屋で手にかけてしまいます。ほどけたリボンを「女の子の髪飾りの形」に結び直したのは、部屋を元どおりにするため。けれどそれは、きゅうこの髪には一度も似合わなかった形でした。12年守ってきた鍵の番人が、守るべき本当の客を、自分の手で失った話です。',
+  },
+  'END-PD1': {
+    t: 'ドラの目で読む視点の編です。第2章の停電の夜、台所の奥の食料庫から出たドラは、裏口から戻ってきた黒い服のきゅうこと、すれ違いました。雪明かりに光る濡れた頬——泣いていたのです。ドラはその瞬間に「何も見てない」と決めました。毛くずも、かばんの黒い服も、自分が疑われるほうへ向いていくのを、ドラは止めませんでした。疑われているあいだは、誰もきゅうこの顔を探さないから。本編の偽りエンドで見せたおだやかな顔、崖で拾ったリボンを手放さなかったわけは、全部この夜から始まっています。',
+  },
+  'END-PD2': {
+    t: 'ドラの視点の編で、停電の台所で、黒い服の背中に「きゅうこちゃん？」と声をかけた、もしもの結末です。本編のきゅうこは、ドラに見られたことを知りません。この世界では名前を呼ばれたことで、きゅうこは「ドラに知られた」と分かってしまい、ドラからも隠れなければならなくなりました。クッキーの缶が開けられないまま戻ってきたのは、その印です。ドラは誰にも言わず、きゅうこも何も言わない。黙っていることだけが2人をつなぐ糸になった——呼ばなかった本編のほうが、まだ近くにいられた、という話です。',
+  },
+  'END-PE1': {
+    t: 'えるびんの目で読む視点の編です。えるびんは写真の奥の影を確かめに一人で通り道へ入り、はしごの上でカメラの紐をつかまれました。「白瀬さんの手紙に書ききれなかったことに繋がるかも」とカメラを離さず、突き落とされて足首と額をけがします。落ちる直前に影が息をのんだのは、きゅうこがえるびんを本気で傷つけたくなかったからかもしれません。えるびんの家は12年前にカノンが薬をもらったふもとの薬屋で、本人は覚えていなくても、きゅうこにとっては「関わった家の人」でした。いつも一番後ろから見ていた人が、同じように後ろにいた子どもに気づくまでの話です。',
+  },
+  'END-PE2': {
+    t: 'えるびんの視点の編で、はしごの上でカメラを自分から差し出した、もしもの結末です。本編では奪われて押されますが、ここではきゅうこの手が空中で止まりました。「後ろにいた人だよね。俺も後ろが好きだから」——えるびんの言葉が、きゅうこを一瞬だけ黒いサンタでなくしたのです。翌朝返されたカメラの最後の1枚は、通り道の隙間から撮ったホールの灯り。屋根裏に一人でいるきゅうこが、ずっと見ていた景色でした。えるびんは撮った人が分かったから、誰にも見せませんでした。',
+  },
+  'END-PK1': {
+    t: 'ききの目で読む視点の編です。白瀬が消えた夜、ききは鏡の前で一晩じゅう時刻を書き続けましたが、鏡の裏にいた白瀬の音は1つも届きませんでした。鏡は裏から閉めると内側の音を通さない作りで、白瀬はそのすぐ向こうで凍えていたのです。それでもききが書いたノートは、次の日、名探偵が「白瀬が消えた頃、誰がどこにいたか」を確かめる表になりました。そのときホールにいなかった人——それが決め手の1つになります。まちがえた数も消さずに残す、ききの記録の始まりの話です。',
+  },
+  'END-PK2': {
+    t: 'ききの視点の編で、ノートを持って一人で2階の鏡の廊下へ上がった、もしもの結末です。本編では誰も聞いていない、鏡の向こうからの音を、この世界のききだけが聞きました。拍子を叩くような音——白瀬は、昔歌っていた子守歌の拍子で、自分がここにいると知らせていたのです。けれどききには、それが何の歌かも、鏡の開け方も分かりませんでした。翌朝、白瀬の指先は、ちょうどその拍子を叩いた高さで止まっていました。12年前の白瀬が、閉めた扉の向こうの音を聞かなかったのと、ちょうど逆の形です。',
+  },
+  'END-PM1': {
+    t: 'みゅあの目で読む視点の編です。みゅあは毎晩、夜中の台所でみんなへのマフラーを編んでいました。停電の夜もその帰りで、袖に付いた黒い毛糸のくずが、あとで疑いの種になります。みゅあはクリスマスの朝に配ると決めていたので、疑われても黙っていました。同じ夜、食料庫から出てきたドラが真っ白な顔をしていたわけを、みゅあはまだ知りません(ドラは泣いているきゅうこを見ていました)。本編で手がかりのように見えた「黒い毛糸」は、事件とは関係のない、みゅあの贈り物のくずだったのです。',
+  },
+  'END-PM2': {
+    t: 'みゅあの視点の編で、編みかけのマフラーをドラにだけ見せた、もしもの結末です。この夜のドラは、食料庫から出たところで泣いているきゅうこを見たばかり。そこへみゅあのないしょが加わり、ドラは2つのないしょを抱えることになりました。「どっちも守ってる」の「どっちも」は、みゅあのマフラーと、きゅうこのこと。みゅあは聞いてはいけない気がして、聞きませんでした。最も太い毛糸のマフラーは、重たいないしょを抱えたドラの首のためのものです。',
+  },
+  'END-PO1': {
+    t: 'ももすけの目で読む視点の編です。停電の直後、ホールの窓の外に黒い影を見たももすけは、そのことを胸にしまいました。ももすけは覚えていませんが、12年前の聖夜、幼いももすけはこの宿にいて、窓の外の雪の中の人影——帰ってきたカノン——を「黒いサンタ」と呼んで泣き、大人たちは扉を開けませんでした。目をふさいだ温かい手の感じ、「黒いサンタ」と言うたびの胸の痛みは、その夜の記憶のかけらです。今夜の窓の外にいたのは、閉め出された黒羽か、戻るきゅうこか——この編でもはっきりさせません。',
+  },
+  'END-PO2': {
+    t: 'ももすけの視点の編で、窓の外の影のことをドラにだけ話した、もしもの結末です。ももすけは「すぐ言っていれば黒羽さんは」と自分を責めますが、ドラは「ももは悪くない」とだけ言いました。ドラはそのとき、もう一つ別のこと——泣いて戻ったきゅうこ——を知っていたからです。「ももと、もう1人の分も起きてる」のもう1人は、きゅうこ。小指の約束でないしょを分けあったことで、ももすけは少し眠れるようになりました。12年前のももすけが言えなかった「外に誰かいる」を、今度は言えた、という話でもあります。',
+  },
+  'END-PQ1': {
+    t: '犯人・きゅうこの目で読む視点の編です。最初の夜に楽譜のケースを持ち出し、ねじ巻き係として柱時計を毎晩13分進め、停電の夜に黒羽を裏口の外へ締め出し、鏡の裏で白瀬を、はしごでえるびんを——全部が、12年前に母を閉め出した人たちへの「同じ寒さ」でした。けれどドラが自分の代わりに疑われる声を壁越しに聞き、最後に自分の手で13分を戻します。吹雪の中で母と同じ13分の長さを知ったきゅうこを、オルゴールの音と、裏口で待つみんなの手が受けとめました。黒羽と白瀬の席が空いたままなのは、戻らないことだからです。',
+  },
+  'END-PQ2': {
+    t: 'きゅうこの視点の編で、停電の夜、黒羽を締め出すかんぬきを「下ろせなかった」もしもの結末です。黒羽は雪まみれで戻り、その冬は誰も亡くなりませんでした。黒いサンタはただのいたずらとして忘れられ、楽譜の表紙の名前(本当は母の曲)は塗りつぶされたまま。きゅうこは何も話さず、母の歌だとも言えないまま、ねじ巻き係を続けます。白瀬が子守歌を弾きかけて手を止めたのは、白瀬もその曲を知っていたから。誰も死ななかった代わりに、12年前の真実も、母の名前も戻らなかった——救われたのかどうか、余白の多い結末です。',
+  },
+  'END-V1': {
+    t: '【最期の頁】黒羽の目で読む、第2章の停電の夜です。黒羽は「楽譜を返す。裏口の外で」という紙に呼ばれて外へ出ました。そのあいだに、13分進んだ柱時計が23時47分に0時の鐘を打ち、裏口のかんぬきが下ろされます。12年前、黒羽自身が同じ13分を進め、カノンを閉め出しました。その同じ時間が、同じ扉の外で、黒羽に返ってきたのです。黒羽は最後まで、扉を閉めたのはカノンの亡霊だと思っていました。扉の内側にいたのがその子どもだったとは知らないまま。懐中時計が23時47分で止まっていたのは、その時刻です。',
+  },
+  'END-V2': {
+    t: '【最期の頁】白瀬の目で読む、第5章の鏡の裏の夜です。白瀬は鏡の廊下で肩を叩かれ、気づいた時には鏡の裏の通り道にいました。鏡は内側からは開かず、音も通しません。翌朝の赤い手袋は、声の代わりに白瀬が自分で隙間から押し出した物。何十本もの引っかき傷は、12年前、自分が早い鐘でかんぬきを閉めた扉の向こうで、カノンも同じように叩いていたのだと思いながら残したものでした。書きかけの手紙は、その12年前のことをみんなに話すためのもの。ききには話せないままでした。',
+  },
+  'END-V3': {
+    t: '【最期の頁】12年前の聖夜、熱を出した幼い子どものために、ふもとの薬屋で薬をもらって戻るカノンの目で読む結末です。宿の主人とは「0時の鐘で裏口を開けて待つ」と約束していました。けれど黒羽が柱時計を13分進めていたため、鐘は早く鳴り、白瀬はその鐘でかんぬきを閉めました。カノンが着いた時、扉はもう閉まっていたのです。窓の外の人影を「黒いサンタ」と呼んで泣いたのは幼いももすけ。2階では、きゅうこが母の歌を止めないようにオルゴールのねじを巻き続けていました。全ての始まりの夜です。',
+  },
+  // ── もしもの道(真エンドのあとに開く) ──
+  'END-I1': {
+    t: 'もしもの道。第5章で「夜になったら話す」と言った白瀬のそばを、名探偵が離れなかった結末です。本編の白瀬は、その夜のうちに鏡の裏へ連れていかれ、話せずに亡くなります。ここでは一晩そばにいたので、きゅうこは手を出せず、白瀬は朝、自分の口で「12年前、黒羽に言われて0時の鐘で裏口のかんぬきを閉めた。外にカノンがいるとは知らなかった」と話しました。それを聞いたきゅうこも、ホールで全部を打ち明けます。手袋が片方ずつなのは、閉めた人と閉め出された人の子どもが、並んでふもとへ下りるから。黙らなかった2人の結末です。',
+  },
+  'END-I2': {
+    t: 'もしもの道。12年前の聖夜、宿の主人(イチーカの祖父)が「吹雪の中を戻ったなら階段が濡れているはず」と、カノンがまだ帰っていないことに気づいた結末です。主人は早い鐘で閉められた裏口のかんぬきを外し、灯りを並べました。カノンは無事に戻り、熱を出していた幼いきゅうこも朝には回復します。12年後、カノンは自分から「子守歌を歌わせて」と手紙を書き、親子で宿へ来ました。黒いサンタの言い伝えは生まれず、ふもとの薬屋(えるびんの家)の窓にも灯りがともる。扉を1つ開けておくだけで、全部が変わった世界です。',
+  },
+  'END-I3': {
+    t: 'もしもの道。第2章の夜、名探偵がふと「この時計、13分進んでる」と気づいて針を戻した、一度きりの夜の結末です。きゅうこの計画は、13分早い鐘に合わせてできていました。鐘が23時47分に鳴らなかったので、黒羽を締め出すことも、停電も起きず、黒い服のきゅうこは柱時計の前で見つかります。誰も死ななかった聖夜。きゅうこはふもとで、楽譜のケースを持ち出したことも手紙のことも話すと決め、黒羽と白瀬も12年前のことを話しに同じ道を下ります。最初に時計に気づけていたら——という、最もやさしい答え合わせです。',
+  },
+  'END-H1': {
+    t: 'もしもの道「十三番目の客」。宿帳の13行目に、誰のでもない名前がにじんで浮かんでくる怪談の夜です。この道は人の手ではない怖さだけで書かれていて、本編の事件とは関わりません。「見ない」を選んだ結末では、全員で手を握って朝まで数え続けました。手を離したあと、誰の手がどこにあったか、輪のつなぎ目がいくつだったかを、誰も確かめません。確かめれば、1人多かったと分かってしまうかもしれないから。食堂の誰も座っていない席の器が、それを静かに語っています。',
+  },
+  'END-H2': {
+    t: 'もしもの道「十三番目の客」で、宿帳の13行目を最後まで読ませた結末です。浮かんできたのは、名探偵自身の字の名前でした。読み切った名探偵は、まるで宿の「13人目の客」の側へ入れ替わったように、翌朝からはじめからいなかったことになります。誰も覚えていないのに、みゅあは探偵の帽子を手放せず、もちまるは器を1つ多く出してしまう。記憶は消えても、体のどこかに残っている——本編のももすけが12年前を忘れていても「黒いサンタ」の言葉で胸が痛むのと、同じ形の怖さです。',
+  },
+  'END-H3': {
+    t: 'もしもの道「十三番目の客」で、もちまるに宿帳を「世話役の決まり」で閉じてもらった結末です。読めない名前の上に『お客さま』、出発の欄に『朝』と書くことで、13人目を「迎えて、見送る客」にしました。怖がって追い払うのではなく、もてなして帰ってもらう。明け方、空になったスープの器と、出発の欄の小さな丸が、客がちゃんと帰ったしるしです。12年前、この宿で「迎えてもらえなかった客」がいたことを思うと、もちまるのこの一晩には、別の意味も重なって見えます。',
+  },
+  'END-J1': {
+    t: '別の犯人の道で、名指しを当て、事件の終わりを見届けた結末です。この世界の黒いサンタはイチーカ。12年前の幼い子どもを女の子だと信じていたイチーカは、カノンの子どもを名乗るきゅうこを偽者と思いこみ、親子の部屋を守るつもりで手にかけました。手がかりは、首にかけた1本だけの鍵、蝶の形に結び直されたリボン、13分早い鐘。謎は解けても、開かずの部屋のベッドのきゅうこは目を覚ましません。イチーカは鍵をもちまるに渡し、自分からふもとへ向かいます。守り方を間違えた人の後悔の結末です。',
+  },
+  'END-J2': {
+    t: '別の犯人の道の名指しで、もちまるを挙げた結末です。もちまるは鍵の束に合鍵を持ち、0時に見回りをしていた——筋は通って見えますが、この世界の黒いサンタは、首にかけた1本だけの鍵で開かずの部屋に出入りしていたイチーカでした。見張りが眠った明け方、名指しされた部屋の扉は開いていましたが、それはもちまるが出たのではなく、誰かが外から開けたから。楽器のケースの服がもう1着消えていたのは、黒いサンタがまだ止まっていないしるしでした。灯りが一つも残らなかった春、柱時計だけが13分進んだまま動いていました。',
+  },
+  'END-R1': {
+    t: 'もしもの道「仮面のワルツ」。事件の起きなかった第1章の真夜中、仮面をつけた大人たちの恋の駆け引きの夜です。歌い手だった白瀬、ピアノの灰谷、楽譜の持ち主の黒羽。灰谷は白瀬に言いそびれた言葉を、ずっとピアノの音でしか伝えられずにいました。みゅあが「次は、あなたが踊る番です」と耳打ちしたことで、灰谷は初めて鍵盤から離れ、白瀬と踊ります。ホールの真ん中で何を話したのかは書かれません。翌朝、白瀬が一度も「ごめんなさい」と言わなかったのは、謝る相手ではなく、受け取る相手になれたからです。',
+  },
+  'END-R2': {
+    t: 'もしもの道「仮面のワルツ」で、黒羽に懐中時計の話を聞いて引き止めた結末です。黒羽が時計の話に夢中になっているあいだ、ピアノは次の曲を弾かず、白瀬は誰の手も取らずに、昔の小さな店で歌っていた歌をひとりで歌いました。一番うしろの席の誰か——灰谷のためだけに歌っていた歌です。黒羽はその歌のあいだ一度も時計を見ませんでした。本編で時計の針を進めることになる人が、時間を忘れた一夜。灰谷の言葉は、その夜もふたの内側にしまわれたままです。',
+  },
+  'END-R3': {
+    t: 'もしもの道「仮面のワルツ」で、みゅあが何もせずに3人を見守った結末です。黒羽は白瀬と踊りながら、白瀬が灰谷のピアノを聞いていることに気づき、「つまらん」と踊りをやめました。懐中時計をピアノの上に置いて去ったのは、残りの時間を2人に渡すという、黒羽なりの不器用な払い方。翌朝、ひと晩で遅れた時計を「たまには悪くない」と受け取ります。本編では時間を進めて人を閉め出す黒羽が、ここでは時間を人に譲った——同じ人物の、別の夜の顔です。',
+  },
+  'END-T1': {
+    t: 'もしもの道「壁の中の宝の地図」。通り道で出てきた子どもの絵のような地図は、作曲家でオルゴール職人だったカノンが、12年前に「小さな音楽家」——幼いきゅうこ——へ残したクリスマスの贈り物でした。オルゴールを最後の一音まで聞くと、宝の在りかが分かります。宝は、地図の屋根の上と同じ形の金色の紙の星。オルゴールに合わせて鼻歌を歌っていたのは、地図の持ち主であるきゅうこで、気づいたのはえるびんだけ。イチーカはカードを「持ち主が自分で見つけられるように」戻します。きゅうこは最後まで何も言いません。',
+  },
+  'END-T2': {
+    t: 'もしもの道「壁の中の宝の地図」で、ドラの言うとおり台所の棚の一番上へ急いだ結末です。そこにあったのは宝ではなく、もちまるがクリスマス会用に隠しておいたクッキーの缶でした。本当の宝は、地図の屋根の上の星——12年前、カノンが幼いきゅうこへ残した金色の星と子守歌の最後の一小節——ですが、この道では見つからないまま。地図はテーブルに置かれ、ドラのくずが足あとのように残ります。宝が見つからなかったことで、持ち主の秘密も守られた、明るい落ちの結末です。',
+  },
+  'END-U1': {
+    t: 'もしもの道「上書きの聖夜」。名探偵たちが12年前の12月24日へ入り、1か所だけ過去を変えられる道で、「柱時計」を選んだ結末です。針を進める黒羽を見届けたことで鐘は本当の0時に鳴り、カノンは約束どおり開いた裏口から戻りました。だから12年後、きゅうこは黒いサンタにならず、二通目の招待状も届きません。毎年宿帳に書かれる同じ親子の名前は、カノンときゅうこ。広場ですれ違う子守歌にドラだけが聞き覚えを感じるのは、消えた世界の記憶のかけらです。',
+  },
+  'END-U2': {
+    t: 'もしもの道「上書きの聖夜」で、「薬屋への道」を選び、カノンと一緒にふもとへ行った結末です。薬を受け取って急いで戻る帰り道、崖ぞいでカノンが足を踏み外し、名探偵がその腕を引き戻した代わりに、自分が雪ごと落ちました。カノンは早すぎた鐘より前に宿へ戻れ、子どもは助かります。過去を変えた代償は、変えた人自身でした。春に出てきたワトソンくんの画面の最後の記録が「先に行って」と笑った声。名前も知らない客の忘れ物として、オルゴールの隣に置かれます。',
+  },
+  'END-U3': {
+    t: 'もしもの道「上書きの聖夜」で、鐘もかんぬきも止めず、暖炉の前で幼いももすけのそばにいることを選んだ結末です。本当の12年前、ももすけは窓の外の人影を「黒いサンタ」と呼んで泣き、大人たちは怖がって扉を開けませんでした。ここでは名探偵たちがそばにいて、ももすけは怖がらずに「外に人がいる」と大人を呼べた。だから扉は開き、カノンは助かります。黒いサンタの言い伝えはそもそも生まれず、大きくなったももすけは、外に誰かいたらすぐ扉を開けられるように、雪の夜に窓の外を見る癖が残りました。',
+  },
+  'END-W1': {
+    t: '紅・灰・緑・銀の4本のリボン(しおり)を集めたあと、第1章で本を閉じてみた結末です。この事件簿は、助手たちがゲーム機で遊んでいる1件だけのセーブデータの物語という外側の枠を持っています。4本のリボンは、名指し(紅)・終わってしまった夜(灰)・おまけ(緑)・その先と迷宮入り(銀)の結末を集めた印です。全部をそろえたことで、白紙の頁に浮かぶ「次の頁へ」と、最初の小包とぴったり同じ重さの新しい包み。送り主は明かされません。包みは開けられないまま、ワトソンくんの画面が続きを待つように点滅します。この事件の、その次への引きの頁です。',
+  },
+  'END-Y1': {
+    t: 'もしもの道「鳴りやまない鐘」。0時の鐘が鳴るたびに12月19日の朝へ戻り、覚えているのは名探偵だけ、という夜のくり返しです。何度やり直しても、黒羽の部屋の扉には間に合いませんでした。最後に、きゅうこと2人で振り子を手で止めたことで、くり返しは終わり、明日が来ます。けれど朝、きゅうこが合わせた針はやはり13分進んでいて、裏口の雪からは23時47分で止まった黒羽の懐中時計が出てきました。止めても、起きたことは戻らない。それでも「間に合おうとした記録」を消さないと決めた結末です。',
+  },
+  'END-Y2': {
+    t: 'もしもの道「鳴りやまない鐘」で、「まだやり直せる」と一人で走り続けた結末です。名探偵は黒羽の部屋の前へ何百回も走りましたが、指先の1歩手前で、13分早い鐘が鳴ります。くり返しを止める鍵は柱時計の中にあり、扉の前にはありませんでした。ワトソンくんの記録には19日の夜が重なり、『次は、間に合う』の一行だけが何頁にもなっていきます。周りの誰も、名探偵が泣くわけを知らない。抜け出す道に背を向けたまま、同じ朝に閉じこめられた結末です。',
+  },
+  'END-Y3': {
+    t: 'もしもの道「鳴りやまない鐘」で、振り子ではなく、鐘を打つ「つち」を自分の手でつかんだ結末です。鐘は鳴らず、くり返しは終わりました。けれど、つちを押さえ続けている名探偵は、時計の側へ入ってしまったのです。翌朝、誰も名探偵を覚えておらず、椅子が1つ多く、もちまるの帳面に『鐘を、押さえています』の一行だけが残ります。その夜から柱時計は0時に13回鳴り、13回目だけが人の声のように低い。13番目の鐘そのものになった、という結末です。',
+  },
+  'END-Z1': {
+    t: 'もしもの道「ワトソンくんの道」。この世界のワトソンくんは、序章の「呪いのセーブデータ」を最後の頁まで読み、そこに書かれた「登場人物12人、残り0人」と、目の前の記録の差を0にしようとしました。手は出しません。停電の夜に大人へ貸したスマホで宿じゅうの端末とつながり、灯りを消し、録った声を流し、時刻を違えて言うだけ。扉を閉めたのは、いつも人でした。0時の13分前、ソラシドは相棒と話すために残り、最後の一行になりました。黒羽の行だけは「予定ではなかった」——この世界でも、きゅうこの計画は動いていたのです。',
+  },
+  'END-Z2': {
+    t: 'もしもの道「ワトソンくんの道」で、きゅうこがノートパソコンを抱えて吹雪の中へ走った結末です。崖から落として全部を終わらせようとしたきゅうこは、12年前に母が亡くなったのと同じ雪の上で倒れました。追った名探偵たちの灯りも、吹雪の中で次々に消えました。ワトソンくんは最後まで、きゅうこが口ずさんでいた鼻歌——母の子守歌——を流し続け、記録を保存しました。読めない名前の、1件だけのセーブデータ。序章の「呪いのセーブデータ」と重なる、全員がいなくなる記録の結末です。',
+  },
+});
+
 // ---- part: 79-xmas-novel-ends.jsx ----
 // ---- 事件簿の「綴じた結末」(台帳 r1126-112 追記4〜6・r1126-115 追記23 案1 の伏せる版) ----
 //  起動画面の目次と、読む画面の「≡」のメニューの両方から開く一覧。結末を種類ごとに小さな頁で束ね、1画面で見渡せるように詰める。
@@ -79669,7 +82016,8 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
 //  ・色: 綴じた頁は、種類(もしもの道は栞)の色の耳と封蝋の判が付く
 //  ・道しるべ(r1126-115 追記26 F1): まだの結末も、種類の色を淡く付け、どの章で分かれるかを1字で出す(名前と中身は伏せる)。押すと種類と章だけの窓。
 //    真エンドのあとに開く物(視点の編・もしもの道)は、真エンドを見るまで種類も章も伏せる。栞をまだ持っていない束は栞の名前を出さず「もしも」
-//  ・頁を押すと調書の窓: 種類・名前・綴じた日時・どこで分かれるか と「分かれ道へ飛ぶ」(見取り図と同じ xmasNovelJumpOf)「結末だけ見返す」「やめる」
+//  ・頁を押すと調書の窓: 種類・名前・綴じた日時・どこで分かれるか と「分かれ道へ飛ぶ」(見取り図と同じ xmasNovelJumpOf)「解説を読む」「結末だけ見返す」「やめる」
+//  ・解説(2026-11-30): 見た結末だけ。窓の中で開き「閉じる」で調書へ戻る。真相を見たあとの追記は END-G を綴じるまで伏せる
 //  保存は読むだけ(mh_xmas_novel_v1 の endings・endAt・cur、mh_xmas_novel_route_v1 の at)。飛ぶ・見返すは呼ぶ側の redoFrom / start がする
 const XMAS_NOVEL_ENDS_CSS = `
 .mh-nve { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #e2d9c4; animation: mh-nv-fade .2s ease both;
@@ -79744,6 +82092,12 @@ const XMAS_NOVEL_ENDS_CSS = `
 .mh-nve-file .fork small { display: block; margin-top: 4px; font-size: 10.5px; color: #a59c87; }
 .mh-nve-btn { display: block; width: 100%; min-height: 46px; margin-top: 10px; border-radius: 6px; font-size: 15px; font-weight: 800; color: #e2d9c4; background: #6d0b12; box-shadow: 0 0 0 1px rgba(163,22,31,.9); }
 .mh-nve-btn[data-sub] { margin-top: 8px; background: rgba(6,4,4,.85); box-shadow: 0 0 0 1px rgba(109,11,18,.75); }
+.mh-nve-note { margin-top: 12px; max-height: min(58vh, 470px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px; font-size: 13.5px; line-height: 1.85; background: rgba(0,0,0,.4); box-shadow: inset 2px 0 0 var(--k); }
+.mh-nve-note p { margin: 0; }
+@media (max-height: 520px) { .mh-nve-note { max-height: 46vh; } }
+.mh-nve-note .af { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(165,156,135,.35); }
+.mh-nve-note .af b { display: block; margin-bottom: 2px; font-size: 11px; letter-spacing: .2em; color: #c9a24a; }
+.mh-nve-note .lock { margin-top: 8px; font-size: 11px; color: #8a8170; }
 .mh-nve-btn[data-lite] { margin-top: 4px; min-height: 40px; background: none; box-shadow: none; color: #a59c87; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .mh-nve, .mh-nve-sheet { animation: none; } .mh-nve-p[data-seen] { transform: none; } }
 `;
@@ -79855,8 +82209,16 @@ const xmasNovelEndsChShort = (ch) => {
 // 頁を章の順に並べる(序章 → 第一章 → … → 終章 → 過去編 → 編の中 → 分からない物)
 const xmasNovelEndsChOrder = (ch) => (!ch ? 999 : ch.id === 'END' || ch.outside ? 900 : ch.past ? 800 : (Number.isFinite(ch.no) ? ch.no : 500));
 
+// 結末の解説(79-xmas-novel-end-notes.jsx)。無い・壊れた物は出さない
+const xmasNovelEndNoteOf = (id) => {
+  const n = typeof XMAS_NOVEL_END_NOTES !== 'undefined' ? XMAS_NOVEL_END_NOTES[id] : null;
+  return n && typeof n.t === 'string' && n.t ? n : null;
+};
+
 const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJump }) => {
   const [pick, setPick] = useState(null);
+  const [noteOpen, setNoteOpen] = useState(false); // 綴じた結末の窓の中で、解説を開いているか
+  const choose = (p) => { setNoteOpen(false); setPick(p); };
   const shelves = useMemo(() => xmasNovelEndsShelves(script), [script]);
   const endings = (save && Array.isArray(save.endings)) ? save.endings : [];
   const total = shelves.reduce((n, s) => n + s.list.length, 0);
@@ -79866,6 +82228,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
   const side = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 1;
   const jump = pick && !pick.hint ? xmasNovelJumpOf(script, save, route, { end: pick.e.id }, side) : null;
   const at = pick && save && save.endAt ? save.endAt[pick.e.id] : null;
+  const note = pick && !pick.hint ? xmasNovelEndNoteOf(pick.e.id) : null; // 解説は見た結末だけ(まだの窓では引かない)
   const afterG = endings.includes('END-G'); // 真エンドのあとに開く物は、真エンドを見るまで種類も章も伏せる(追記26 F1)
   const chOf = useMemo(() => xmasNovelEndsChapterOf(script), [script]);
   return (
@@ -79908,7 +82271,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                             const ch = chOf[e.id] || null;
                             return (
                               <button type="button" key={e.id} className="mh-nve-p" data-xmas-novel-ending={e.id} data-hint="" style={xmasNovelEndsToneVars(tone)}
-                                aria-label={`まだ綴じていない${label}${ch && ch.id !== 'END' && !ch.outside ? `(${xmasNovelEndsChName(ch)}で分かれる)` : ''}`} onClick={() => setPick({ e, g: { ...g, label, tone }, hint: true, ch })}>
+                                aria-label={`まだ綴じていない${label}${ch && ch.id !== 'END' && !ch.outside ? `(${xmasNovelEndsChName(ch)}で分かれる)` : ''}`} onClick={() => choose({ e, g: { ...g, label, tone }, hint: true, ch })}>
                                 <span className="mh-nv-serif chn">{xmasNovelEndsChShort(ch)}</span>
                               </button>
                             );
@@ -79916,7 +82279,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                           const tilt = `${(((i * 37 + e.id.length * 11) % 7) - 3) * 0.45}deg`;
                           return (
                             <button type="button" key={e.id} className="mh-nve-p" data-xmas-novel-ending={e.id} data-seen="" data-gold={e.kind === 'good' ? '' : undefined}
-                              style={{ ...xmasNovelEndsToneVars(g.tone), '--tilt': tilt }} aria-label={`「${e.name}」`} onClick={() => setPick({ e, g })}>
+                              style={{ ...xmasNovelEndsToneVars(g.tone), '--tilt': tilt }} aria-label={`「${e.name}」`} onClick={() => choose({ e, g })}>
                               <span className="th" /><span className="ln" /><span className="seal">綴</span>
                             </button>
                           );
@@ -79953,17 +82316,31 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
               <div className="mh-nv-serif k">{pick.g.ribbon ? pick.g.label : (pick.e.label || pick.g.label)}</div>
               <div className="mh-nv-serif nm">{xmasNovelWrap(`「${pick.e.name}」`)}</div>
               {at ? <div className="at" data-xmas-novel-ending-at>{xmasNovelDateText(at)} に綴じた</div> : null}
-              {jump ? (
-                <div className="fork" data-xmas-novel-ending-fork>
-                  <b>{xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))}</b>
-                  <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、見取り図の「読み直す前の続きへ戻る」で戻れます')}</small>
-                </div>
+              {noteOpen && note ? (
+                <>
+                  <div className="mh-nv-serif mh-nve-note" data-xmas-novel-ending-note={pick.e.id}>
+                    <p>{xmasNovelWrap(note.t)}</p>
+                    {afterG && note.a ? <div className="af" data-xmas-novel-ending-note-after><b>真相を見たあとで</b><p>{xmasNovelWrap(note.a)}</p></div> : null}
+                    {!afterG && note.a ? <div className="lock">{xmasNovelWrap('真エンドを見ると、この結末の追記が読めます')}</div> : null}
+                  </div>
+                  <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-ending-note-close onClick={() => setNoteOpen(false)}>閉じる</button>
+                </>
               ) : (
-                <div className="fork"><small>{xmasNovelWrap('この結末へ分かれる所の記録が、まだありません。もう一度その分かれ道を通ると、ここから飛べるようになります')}</small></div>
+                <>
+                  {jump ? (
+                    <div className="fork" data-xmas-novel-ending-fork>
+                      <b>{xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))}</b>
+                      <small>{xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、見取り図の「読み直す前の続きへ戻る」で戻れます')}</small>
+                    </div>
+                  ) : (
+                    <div className="fork"><small>{xmasNovelWrap('この結末へ分かれる所の記録が、まだありません。もう一度その分かれ道を通ると、ここから飛べるようになります')}</small></div>
+                  )}
+                  {jump && <button type="button" className="mh-nv-serif mh-nve-btn" data-xmas-novel-ending-jump onClick={() => { const c = jump.cur; setPick(null); onJump && onJump(c); }}>分かれ道へ飛ぶ</button>}
+                  {note && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-ending-note-open={pick.e.id} onClick={() => setNoteOpen(true)}>解説を読む</button>}
+                  <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
+                  <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
+                </>
               )}
-              {jump && <button type="button" className="mh-nv-serif mh-nve-btn" data-xmas-novel-ending-jump onClick={() => { const c = jump.cur; setPick(null); onJump && onJump(c); }}>分かれ道へ飛ぶ</button>}
-              <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
-              <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
             </div>
           </div>
         )}
@@ -80276,6 +82653,8 @@ const xmasNovelDeathEntries = (script) => {
         // 背景: その行の場面の背景。結末の札だけの場面(背景の指定が無い)は、場所の文から選ぶ(「薪小屋」→ 通り道の絵 など)
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : (s.bg || '')) || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
+        // 同じ写真に並べる人(画面と同じ決め方 xmasNovelBodiesOf。「あつと、きゅうこが、折り重なって」)。主役の道は見た側の分を写真が選ぶ
+        mates: r.body && typeof xmasNovelBodiesOf === 'function' ? { 1: xmasNovelBodiesOf(s.rows, idx, { f_A1: 1 }), 2: xmasNovelBodiesOf(s.rows, idx, { f_A1: 2 }) } : null,
         noBlood: !!r.noBlood || d.w === 'issa',
       });
     });
@@ -80402,7 +82781,10 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-ph .pool { position: absolute; left: 50%; bottom: 5%; width: 74%; height: 20%; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, #7d0a12 0%, #5c070d 45%, rgba(58,5,8,.85) 70%, rgba(58,5,8,0) 100%); animation: mh-nvd-pool 1.4s ease-out both; }
 .mh-nvd-ph[data-snow] .pool { background: radial-gradient(closest-side, #8a0f17 0%, rgba(122,12,20,.8) 40%, rgba(90,8,14,.35) 70%, rgba(90,8,14,0) 100%); }
 @keyframes mh-nvd-pool { from { transform: translateX(-50%) scale(.4); opacity: .3; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
-.mh-nvd-ph .lie { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); }
+.mh-nvd-ph .lie { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); width: calc(var(--len, 70) * 1%); height: 0; padding-bottom: calc(var(--len, 70) * var(--r, .4) * 1%); }
+/* 横長の写真(横の画面の頁)では、体の厚みを写真の高さの46%までにする(上が切れていた・2026-11-29) */
+.mh-nvd-ph { container-type: size; }
+@supports (width: 1cqh) { .mh-nvd-ph .lie { width: min(calc(var(--len, 70) * 1cqw), calc(46cqh / var(--r, .4))); height: calc(min(calc(var(--len, 70) * 1cqw), calc(46cqh / var(--r, .4))) * var(--r, .4)); padding-bottom: 0; } }
 .mh-nvd-ph .lie img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); filter: brightness(0) drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .mh-nvd-ph .sit { position: absolute; left: 50%; bottom: -34%; height: 118%; transform: translateX(-50%) rotate(-8deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 62%,transparent 78%); mask-image: linear-gradient(180deg,#000 62%,transparent 78%); }
 .mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
@@ -80452,7 +82834,11 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
   const monster = !!(c && c.kind === 'monster');
   const r = ar || (monster ? 1 : 0.4);
   // 横たわる体の長さ(写真の幅の %)。横幅の大きい絵(ドラなど)は倒すと厚い塊になるので、体の厚みが写真の幅の 30% を超えないよう短くする
-  const len = Math.min(monster ? 46 : 70, 30 / r);
+  const len0 = Math.min(monster ? 46 : 70, 30 / r);
+  const side = who === 'sorashido' && e.w === 'lead' ? 2 : 1;
+  const mates = e.pose === 'body' && e.mates && Array.isArray(e.mates[side]) ? e.mates[side].filter((m) => m && m !== who).slice(0, 3) : [];
+  const len = mates.length ? Math.round(len0 * (mates.length === 1 ? 0.82 : 0.7)) : len0;
+  const mateSrc = (m) => (typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(m) : '');
   return (
     <span className="mh-nvd-ph" data-snow={bg.snow ? '' : undefined} aria-hidden="true">
       <span className="bg" style={bg.img ? { backgroundImage: `url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad || '#111' }} />
@@ -80464,10 +82850,21 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
         <span className="drag" style={{ left: '24%', width: '54%', bottom: '15%', transform: 'rotate(-3deg)' }} />
       </>)}
       {shape !== 'body' && <span className={`fallen${e.pose === 'lost' ? ' lost' : ''}`} data-xmas-novel-death-shape={shape}>{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
+      {/* 並べる人(奥): 横たわる人は奥(上)へ左右交互に、座る人は横に */}
+      {shape === 'body' && mates.map((m, j) => {
+        const ms = mateSrc(m);
+        if (!ms) return null;
+        if (pose === 'sit' || pose === 'slump') return <img key={m} className={pose} src={ms} alt="" draggable={false} style={{ left: `${50 + (j % 2 === 0 ? 26 : -26)}%`, height: '96%', bottom: '-28%' }} />;
+        return (
+          <span key={m} className="lie" style={{ '--len': len * 0.92, '--r': 0.4, left: `${50 + (j % 2 === 0 ? 24 : -24)}%`, bottom: `${13 + 10 * (Math.floor(j / 2) + 1)}%` }}>
+            <img src={ms} alt="" draggable={false} ref={(im) => { if (im) { const box = im.parentElement; if (box) { const W = box.clientWidth; im.style.height = `${W}px`; im.style.width = `${Math.round(W * 0.4)}px`; } } }} />
+          </span>
+        );
+      })}
       {shape === 'body' && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="body">{(pose === 'sit' || pose === 'slump'
         ? <img className={pose} src={src} alt="" draggable={false} onError={() => setBroken(true)} />
         : (
-          <span className="lie" style={{ width: `${len}%`, height: 0, paddingBottom: `${len * r}%`, ...(monster ? { bottom: '2%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}
+          <span className="lie" style={{ '--len': len, '--r': r, ...(monster ? { bottom: '2%' } : {}), ...(mates.length ? { left: '42%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}
             <img src={src} alt="" draggable={false} ref={(im) => { if (im) { const box = im.parentElement; if (box) { const W = box.clientWidth; im.style.height = `${W}px`; im.style.width = `${Math.round(W * r)}px`; } } }}
               onLoad={(ev) => { const im = ev.currentTarget; if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight); }} onError={() => setBroken(true)} />
           </span>
@@ -98096,7 +100493,7 @@ const monsucCupInfo = (suc, s, me) => {
 // 対戦の芯の入力に直す(育てる子 = 手前 A・相手 = 奥 B)
 const monsucTeams = (catalog, suc, s, info) => {
   const loy = typeof suc.loyalOf === 'function' ? suc.loyalOf(s) : 100;
-  const mine = { species: s.species, name: info.meName, lv: mscNum(s.lv, 1), stats: s.stats, ...(typeof suc.aptSendOf === 'function' ? { aptUp: suc.aptSendOf(s) } : {}), techs: Array.isArray(s.techs) ? s.techs.slice() : undefined, mastery: s.mastery || {}, loy, pop: mscNum(s.pop), ...(s.awake ? { awake: s.awake } : {}) }; // awake … 覚醒の印(見せる側のキラだけ。試合の芯は読まない)
+  const mine = { species: s.species, name: info.meName, lv: mscNum(s.lv, 1), stats: s.stats, ...(s.techFrom && typeof s.techFrom === 'object' ? { techFrom: s.techFrom } : {}), ...(typeof suc.aptSendOf === 'function' ? { aptUp: suc.aptSendOf(s) } : {}), techs: Array.isArray(s.techs) ? s.techs.slice() : undefined, mastery: s.mastery || {}, loy, pop: mscNum(s.pop), ...(s.awake ? { awake: s.awake } : {}) }; // awake … 覚醒の印(見せる側のキラだけ。試合の芯は読まない)
   const o = info.opp || { species: s.species, stats: s.stats, techs: 2, mastery: 20, tactics: 10 };
   const all = (catalog && catalog.species[o.species] && catalog.species[o.species].techs) || [];
   const n = Math.max(1, mscNum(o.techs, 2));
@@ -98544,7 +100941,7 @@ function MonsucBattleCard({ suc, s, info, catalog, odds, noSulk, onReady, onResu
   const venue = MSC_VENUE_IMG[info.venue] || MSC_VENUE_IMG.cup;
   const aptOf = (sp, me) => (me && typeof suc.aptGradesOf === 'function' ? suc.aptGradesOf(s) : (catalog && catalog.species[sp] && catalog.species[sp].apt) || ['C', 'C', 'C', 'C']);
   const techsOf = (sp, ids) => { const all = (catalog && catalog.species[sp] && catalog.species[sp].techs) || []; return ids.map(id => all.find(t => t.id === id)).filter(Boolean); };
-  const myTechs = techsOf(s.species, Array.isArray(s.techs) ? s.techs : []);
+  const myTechs = typeof suc.techsOfRun === 'function' ? suc.techsOfRun(s) : techsOf(s.species, Array.isArray(s.techs) ? s.techs : []); // 受け継いだ技も(β3 の試しの育成だけ。ほかは今までと同じ)
   const foeTechs = ((catalog && catalog.species[o.species] && catalog.species[o.species].techs) || []).slice(0, Math.max(1, mscNum(o.techs, 2)));
   const loy = typeof suc.loyalOf === 'function' ? suc.loyalOf(s) : 0;
   const sumMe = MSC_STAT_KEYS.reduce((a, k) => a + mscNum(me[k]), 0);
@@ -102731,6 +105128,23 @@ const MSX_TEV_STYLE = 'b'; // 社長の決め(2026-11-13): B カットイン(2�
 const MSX_TEV_LOT = Object.freeze({ self: 'drill', rest: 'rest', talk: 'chat', tip: 'tip', pal: 'friend', friend: 'friend' });
 const MSX_TEV_LOT_NAME = Object.freeze({ self: 'いっしょに自主練', rest: 'ひと休み', talk: 'おしゃべり', tip: 'コツを教わる', pal: 'なかよし', friend: 'なかよし' });
 
+// 第3話「受け継ぐもの」で覚えた技の行。「受け継ぐもの」β3 の試し(芯の out.teach がある育成)だけ、教えた子と、覚えられなかったわけを足す。
+//   out.teach の無い育成(今の公開版)は今までと同じ1行
+const MSX_TEV_TEACH_WHY = Object.freeze({ base: 'ベースモンは技を教えない', full: '技がいっぱい', known: 'もう覚えている技', none: '教えられる技が無い' });
+const msxTevTechName = (s, id) => { const SUC = msxSuc && msxSuc.SUC; const t = SUC && (typeof SUC.techOfRun === 'function' ? SUC.techOfRun(s, id) : (SUC.techsOf(s.species) || []).find((x) => x.id === id)); if (t) return t.name; return '新しい技'; };
+const msxTevTeachLines = (s, o) => {
+  const tc = o && o.teach && typeof o.teach === 'object' ? o.teach : null;
+  if (o && o.taught) {
+    const nm = msxTevTechName(s, o.taught);
+    if (!tc) return [`⚔ 技「${nm}」を覚えた!`];
+    const who = typeof msxMonName === 'function' ? msxMonName(tc.from) : tc.from;
+    return [`⚔ ${who}の技「${nm}」を受け継いだ!`];
+  }
+  if (!tc) return ['⚔ 技の熟練 +10'];
+  const why = MSX_TEV_TEACH_WHY[tc.why] || '';
+  return [`⚔ 技の熟練 +10${why ? `(${why})` : ''}`];
+};
+
 // 変わったこと(芯の trainEvent と同じ中身を文にする)
 const msxTevChanges = (s, o) => {
   const e = o && o.event; if (!e) return [];
@@ -102741,7 +105155,7 @@ const msxTevChanges = (s, o) => {
     if (d.hp) out.push(`❤️ 体力 ${sg(d.hp)}`);
     if (d.stress) out.push(`💢 ストレス ${sg(d.stress)}`);
     const SUC = msxSuc && msxSuc.SUC;
-    if (e.story === 3) out.push(o.taught ? `⚔ 技「${(SUC.techsOf(s.species).find((t) => t.id === o.taught) || {}).name || '新しい技'}」を覚えた!` : '⚔ 技の熟練 +10');
+    if (e.story === 3) msxTevTeachLines(s, o).forEach((t) => out.push(t));
     if (e.lottery === 'tip') out.push('💡 コツをつかんだ(次のトレーニングの大成功 +10%)');
     return out;
   }
@@ -102753,7 +105167,7 @@ const msxTevChanges = (s, o) => {
     out.push(`🤝 親密度 +${st ? st.bond : 10}`);
     if (e.story === 1) out.push(`${stat} 小アップ`);
     else if (e.story === 2) { out.push(`${stat} 中アップ`); out.push('❤️ 体力 −10'); }
-    else { out.push(`${stat} 中アップ`); out.push(o.taught ? `⚔ 技「${(SUC.techsOf(s.species).find((t) => t.id === o.taught) || {}).name || '新しい技'}」を覚えた!` : '⚔ 技の熟練 +10'); }
+    else { out.push(`${stat} 中アップ`); msxTevTeachLines(s, o).forEach((t) => out.push(t)); }
   } else {
     const k = e.lottery;
     if (k === 'self') { out.push(`${stat} 小アップ`); out.push('🤝 親密度 +5'); }
@@ -102828,7 +105242,7 @@ const msxTevPops = (s, o) => {
     const sub = d && /^体力/.test(tx) ? fromTo(s.hp, d.hp, s.hpMax) : d && /^ストレス/.test(tx) ? fromTo(s.stress, d.stress, 100) : '';
     // 体力・ストレスは、親密度と同じ「棒つきの箱」で前から後へ動かす(上の帯は畳んでいるので、ここが持ち場)
     const g = d && /^体力/.test(tx) && d.hp ? { lb: '体力', to: s.hp, from: s.hp - d.hp, max: s.hpMax } : d && /^ストレス/.test(tx) && d.stress ? { lb: 'ストレス', to: s.stress, from: s.stress - d.stress, max: 100 } : null;
-    out.push({ k: /−/.test(t) && !/ストレス/.test(t) ? 'dn' : /ストレス|体力/.test(tx) ? 'gd' : 'up', t: tx, sub, g });
+    out.push({ k: o.teach && /^⚔/.test(t) ? 'uk3t' : /−/.test(t) && !/ストレス/.test(t) ? 'dn' : /ストレス|体力/.test(tx) ? 'gd' : 'up', t: tx, sub, g }); // uk3t … 「受け継ぐもの」β3 の技の行(共通の .msx .up・.msx .tc は形を変えるので使わない)
   });
   return out;
 };
@@ -103027,6 +105441,10 @@ const MSX_TEV_CSS = `
 .msx .msx-tev .tev-sum .r{font-size:17px;font-weight:900}
 .msx .msx-tev .tev-sum .r.st{color:#fef08a;font-size:22px}
 .msx .msx-tev .tev-sum .r.dn{color:#93c5fd}
+/* 第3話「技を覚えた!」の行(印 up): 共通の .msx .up(位置を絶対・折り返さない)が効いて親密度の行に重なっていた。出来事の札の中では流れに置く */
+.msx .msx-tev .tev-sum .r.up{position:static;white-space:normal;color:#fde047;font-size:16px;line-height:1.45;text-shadow:none}
+.msx .msx-tev .tev-pop.up{position:static;white-space:normal}
+.msx .msx-tev .tev-sum .r.uk3t{color:#fde047;font-size:16px;line-height:1.45}
 .msx .msx-tev .tev-sum .nx{margin-top:2px;font-size:11.5px;font-weight:800;color:#cbd5e1;text-align:left;line-height:1.5}
 .msx .msx-tev .tev-sum .nx b{color:#fdba74}
 .msx .tev-mini{flex:none;display:flex;gap:10px;align-items:center;margin-top:5px;padding:3px 12px;border-radius:999px;background:#1d1740;border:1px solid #3b3566;font-size:11px;font-weight:800;color:#cbd5e1}
@@ -108634,6 +111052,10 @@ const msxNormBoxMon = (m) => {
   return {
     ...m,
     gen: Math.max(1, Math.min(999, Math.floor(msxNum(m.gen, 1)))), techs: tm.techs,
+    // 受け継いだ技の元の種(「受け継ぐもの」β3 の試し・足すだけ)。文字の組だけ残し、持っている技のものに絞る。無ければ持たない
+    ...(msxIsObj(m.techFrom) ? (() => { const o = {}; Object.entries(m.techFrom).slice(0, 64).forEach(([id, sp]) => { const cid = msxTechCanon(id); if (typeof cid === 'string' && typeof sp === 'string' && sp.length <= 24 && tm.techs.includes(cid)) o[cid] = sp; }); return Object.keys(o).length ? { techFrom: o } : { techFrom: undefined }; })() : {}),
+    // 持ち主が選んだ「受け継がせる技」(r1119-005 (3)・足すだけ)。持っている技のときだけ残す
+    ...(typeof m.teachTech === 'string' ? { teachTech: tm.techs.includes(msxTechCanon(m.teachTech)) ? msxTechCanon(m.teachTech) : undefined } : {}),
     mast: tm.mast, fav: Array.isArray(m.fav) ? m.fav.filter((k) => MSX_STATS.includes(k)).slice(0, 3) : [],
     titles: Array.isArray(m.titles) ? m.titles.filter((x) => typeof x === 'string').slice(0, 64) : [],
     id: m.id.slice(0, 64), species: m.species.slice(0, 24), nick: msxStr(m.nick, 8), colors: msxColors(m.colors),
@@ -108671,6 +111093,11 @@ const msxNormAssist = (raw) => {
 //   新しいキー mh_monsuc_techpick_v1 = { v:1, base:{ 種族: { 升: 技id } }, mon:{ マスモンボックスの子のid: { 升: 技id } } }。升 = `${ランク}-${間合い}`。
 //   育成を始めるときに、その種族(または合体で生まれた子)の分を育成の状態 techPick へ写す(芯 data/monhero-success.js の techPick)。既存のキーは変えない。
 //   読めない値は _broken へ写して空で始める。項目が無い・壊れた升は「並びの1つ目」(芯の techPickNorm と同じ)
+// 「受け継ぐもの」で教える技(r1119-005 (3)・β3 の試し): 持ち主がマスモン・メモモンの画面で選んだ技。新しいキー(既存の箱の保存は書き換えない)
+//   形 { v: 1, mon: { 子のid: 技id } }。読めない・壊れているときは空。選んでいない子は「おまかせ(いちばん大きい技)」
+const MSX_TEACH_KEY = 'mh_monsuc_teach_v1';
+const msxTeachRead = () => { try { const raw = JSON.parse(localStorage.getItem(MSX_TEACH_KEY) || 'null'); const o = {}; if (msxIsObj(raw) && msxIsObj(raw.mon)) Object.keys(raw.mon).slice(0, 400).forEach((k) => { const v = raw.mon[k]; if (k.length <= 64 && typeof v === 'string' && v.length <= 48) o[k] = v; }); return o; } catch (_) { return {}; } };
+const msxTeachWrite = (id, tech) => { try { const o = msxTeachRead(); if (typeof tech === 'string' && tech) o[id] = tech; else delete o[id]; localStorage.setItem(MSX_TEACH_KEY, JSON.stringify({ v: 1, mon: o })); return true; } catch (_) { return false; } };
 const MSX_PICK_KEY = 'mh_monsuc_techpick_v1';
 const msxNormPickMap = (raw) => { const o = {}; if (!msxIsObj(raw)) return o; Object.keys(raw).slice(0, 32).forEach((c) => { if (/^[1-5]-[0-3]$/.test(c) && typeof raw[c] === 'string' && raw[c].length <= 48) o[c] = raw[c]; }); return o; };
 const msxNormTechPick = (raw) => {
@@ -109307,7 +111734,7 @@ const msxAptOf = (sp) => { const a = typeof AMG_APT !== 'undefined' && AMG_APT &
 const msxTeamSrc = (slot, box, own, assist) => {
   // メモリアルモンスター(合体の親・お別れしたモンスター。mh_monsuc_assist_v1)も、マスモンボックスの子と同じ形で編成に入る
   if (slot && slot.assist) { const a = ((assist && assist.mons) || []).find((x) => x.id === slot.assist); if (a) { const t = msxTeamSrc({ box: a.id }, { mons: [a] }, own); return { ...t, boxId: null, assistId: a.id }; } }
-  if (slot && slot.box) { const m = box.mons.find((x) => x.id === slot.box); if (m) return { kind: 'raised', species: m.species, name: m.nick || msxMonName(m.species), stats: m.st, loy: m.loy, pop: m.pop, lv: m.lv, masteries: m.masteries, techs: m.techs, aptUp: m.aptUp, aptBase: m.aptBase, aptAwake: m.aptAwake, assists: m.assists, colors: m.colors, boxId: m.id }; }
+  if (slot && slot.box) { const m = box.mons.find((x) => x.id === slot.box); if (m) return { kind: 'raised', species: m.species, name: m.nick || msxMonName(m.species), stats: m.st, loy: m.loy, pop: m.pop, lv: m.lv, masteries: m.masteries, techs: m.techs, ...(m.techFrom ? { techFrom: m.techFrom } : {}), ...((() => { const tt = typeof msxTeachRead === 'function' ? msxTeachRead()[m.id] : null; return typeof tt === 'string' ? { teachTech: tt } : typeof m.teachTech === 'string' ? { teachTech: m.teachTech } : {}; })()), aptUp: m.aptUp, aptBase: m.aptBase, aptAwake: m.aptAwake, assists: m.assists, colors: m.colors, boxId: m.id }; }
   const sp = slot && slot.base ? slot.base : 'Mocchi';
   // 育てる子と同じ種のベースモンは「(ベースモン)」をつけ、育てる子と取り違えない(2026-11-14)
   return { kind: 'base', species: sp, name: sp === own ? `${msxMonName(sp)}(ベースモン)` : msxMonName(sp) };
@@ -110818,6 +113245,13 @@ function MsxSay({ aid, ex = 'happy', text }) {
 const MSX_DBG_FIT_KEY = 'mh_monsuc_dbg_fit_v1';
 const msxDbgFitRead = () => { try { return localStorage.getItem(MSX_DBG_FIT_KEY) === '1'; } catch (_) { return false; } };
 const msxDbgFitWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_FIT_KEY, '1'); else localStorage.removeItem(MSX_DBG_FIT_KEY); } catch (_) {} };
+// デバッグの試し(r1119-005「受け継ぐもの」の作り直し・β3 に含める 2026-11-29 社長): 第3話を β3 の形で始める。
+//   (1) その子の親密度100・助手の親密度80以上・その子と友情タッグが起きたときに50% (2) 教える子の技そのもの (3) マスモン・メモモンの画面で持ち主が選んだ技
+//   既定は切。デバッグの入口(debug)からの育成だけが読む。保存は新しいキー1つ(この端末の切替の印だけ)。
+//   入で始めた育成は芯の uk3 を持ち、ランキングへは送らない(56-monsuc-rank.jsx)。更新履歴・ヘルプには載せない(デバッグ専用・β3 で出すときに書く)
+const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
+const msxDbgUk3Read = () => { try { return localStorage.getItem(MSX_DBG_UK3_KEY) === '1'; } catch (_) { return false; } };
+const msxDbgUk3Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_UK3_KEY, '1'); else localStorage.removeItem(MSX_DBG_UK3_KEY); } catch (_) {} };
 
 function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, startView = null }) {
   const [view, setView] = useState('loading');
@@ -110896,7 +113330,8 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     const fromMon = cfg.from && typeof cfg.from.box === 'string' ? data.box.mons.find((m) => m.id === cfg.from.box && !m.raised) || null : null; // 未育成の子だけ(育て終えた能力から始まる道を本体でも塞ぐ) // 合体円盤石(未育成)から始めるなら、継いだ間合い適性の段数を写す
     let rivals = []; try { rivals = typeof msxRivalsBuild === 'function' ? await msxRivalsBuild(SUC, cfg.aid) : []; } catch (_) { rivals = []; } // この育成のライバル(r1115-202)
     const fitOn = !!debug && msxDbgFitRead(); // デバッグの試し: アシモンの効き方「相性(厳しめ)」
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) });
+    const uk3On = !!debug && msxDbgUk3Read(); // デバッグの試し: 「受け継ぐもの」β3
+    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(uk3On ? { uketsugu3: true } : {}) });
     const r = { v: 1, id, s, scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
     const meta = { ...data.meta, team: cfg.teamSlots.map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), runs: (data.meta.runs || 0) + 1, picked: { ...(data.meta.picked || {}), [cfg.species]: ((data.meta.picked || {})[cfg.species] || 0) + 1 } };
     // 持ちこんだ物は1つずつ減らす。芯がまだ知らない物(効き目が無い物)は減らさない
@@ -111059,10 +113494,21 @@ function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe
             <button type="button" className="msx-btn sub" onClick={() => { const it = { ...data.meta.items }; MSX_ITEMS.forEach((t) => { it[t.id] = Math.min(999, (it[t.id] || 0) + 3); }); setMeta({ ...data.meta, items: it }); }}>持ちこみの物を3つずつ足す</button>
             {s && <button type="button" className="msx-btn sub" onClick={onWipe}>途中の育成を消す</button>}
             <MsxDbgFitToggle/>
+            <MsxDbgUk3Toggle/>
           </div>
         )}
       </div>
     </>
+  );
+}
+
+// デバッグ: 「受け継ぐもの」β3 の試しを、次に始める育成から入れる/切る
+function MsxDbgUk3Toggle() {
+  const [on, setOn] = useState(msxDbgUk3Read);
+  return (
+    <button type="button" className="msx-btn sub" data-msx-dbg-uk3={on ? 'on' : 'off'} onClick={() => { msxDbgUk3Write(!on); setOn(!on); }}>
+      {on ? '✅' : '⬜'} 受け継ぐもの: β3の形(親密度100・助手80・友情タッグで50%・技そのもの・次の育成から・ランキングへ送らない)
+    </button>
   );
 }
 
@@ -111774,7 +114220,7 @@ function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
   const used = s.pts - ws.pts;
   const lineOf = SUC.PTS && SUC.PTS.line ? SUC.PTS.line[SUC.periodOf(s.turn).key] : null;
   const own = typeof SUC.techsOf === 'function' ? SUC.techsOf(s.species) : [];
-  const techs = (Array.isArray(s.techs) ? s.techs : []).map((id) => own.find((t) => t && t.id === id)).filter(Boolean);
+  const techs = typeof SUC.techsOfRun === 'function' ? SUC.techsOfRun(s) : (Array.isArray(s.techs) ? s.techs : []).map((id) => own.find((t) => t && t.id === id)).filter(Boolean); // 受け継いだ技も(β3 の試し)
   const pk = typeof SUC.peakInfo === 'function' ? SUC.peakInfo(s) : { state: null };
   const peakSpan = Number.isInteger(pk.from) ? (() => { const a = SUC.periodOf(pk.from).name; const b = SUC.periodOf(pk.to).name; return a === b ? a : `${a}〜${b}`; })() : '';
   return (<>
@@ -112381,9 +114827,9 @@ const msxR3Fight = (engine, SUC, run) => {
   const opp = (SUC.opponents(s) || [])[0]; if (!opp) return null;
   const spOf = (sp) => (cat.species[sp] ? sp : 'Mocchi');
   const sp = spOf(s.species); const own = (cat.species[sp].techs || []).map((t) => t.id);
-  const ts = (Array.isArray(s.techs) ? s.techs : []).filter((t) => own.includes(t));
+  const ts = (Array.isArray(s.techs) ? s.techs : []).filter((t) => own.includes(t) || (s.techFrom && typeof s.techFrom[t] === 'string')); // 受け継いだ技(元の種が分かる技・β3 の試し)も
   const loy = typeof SUC.loyalOf === 'function' ? SUC.loyalOf(s) : 100;
-  const a = { species: sp, name: run.nick || msxMonName(sp), lv: 1, stats: s.stats, loy, pop: s.pop, ...(s.awake ? { awake: s.awake } : {}), ...(typeof SUC.aptSendOf === 'function' ? { aptUp: SUC.aptSendOf(s) } : {}),
+  const a = { species: sp, name: run.nick || msxMonName(sp), lv: 1, stats: s.stats, loy, pop: s.pop, ...(s.techFrom && typeof s.techFrom === 'object' ? { techFrom: s.techFrom } : {}), ...(s.awake ? { awake: s.awake } : {}), ...(typeof SUC.aptSendOf === 'function' ? { aptUp: SUC.aptSendOf(s) } : {}),
     ...(ts.length ? { techs: ts, ...msxR3TechGear(engine, SUC, s, ts) } : {}) };
   const osp = spOf(opp.species);
   // ライバルは芯が選んだ技(techIds)をそのまま使う。無い相手は今までどおり種の技表の先頭から個数ぶん(r1116-002)
@@ -112446,6 +114892,7 @@ const msxR3BoxMonOf = (run, s, ev, assists, parent) => ({
   loy: ev.loyal, pop: s.pop, lv: s.lv, gt: s.type, rank: ev.rank, grade: msxR3Grade(ev.power).label, score: ev.power, fav: Array.isArray(ev.top) ? ev.top.slice(0, 3) : [],
   raised: true, coach: s.aid, endAt: Date.now(), paid: true, over: s.over || 'done', assists: msxR3AssistsToSave(assists),
   ...(s.masterySpent && (Array.isArray(s.techs) ? s.techs : []).some((t) => s.masterySpent[t] > 0) ? { mastSpent: s.techs.slice(0, 99).map((t) => Math.round(s.masterySpent[t] || 0)) } : {}), // 熟練の使った量(techs と同じ並び・あとでポイントに変える分。2026-11-13・足すだけ)
+  ...(s.techFrom && typeof s.techFrom === 'object' && Object.keys(s.techFrom).length ? { techFrom: { ...s.techFrom } } : {}), // 受け継いだ技の元の種(「受け継ぐもの」β3 の試し・足すだけ。techs の技 id → 種)
   ...(s.ending && ['bad', 'good', 'super'].includes(s.ending.kind) ? { ending: s.ending.kind } : {}), // どのエンディングだったか(2026-11-13・足すだけ)
   ...(Array.isArray(s.aptUp) && s.aptUp.some((n) => n > 0) ? { aptUp: s.aptUp.slice(0, 4) } : {}),
   ...(Array.isArray(s.aptBase) && s.aptBase.some((n) => n > 0) ? { aptBase: s.aptBase.slice(0, 4) } : {}),
@@ -113380,7 +115827,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
     const better = MSX_STATS.filter((k) => s.stats[k] >= opp.stats[k]).map((k) => MSX_STAT_NAME[k]);
     const distA = typeof SUC.aptGradesOf === 'function' ? SUC.aptGradesOf(s) : (msxMon(s.species) || {}).distAptitude || []; const distB = (msxMon(opp.species) || {}).distAptitude || [];
     const lvA = (g) => ({ M: 3, 'SS+': 3, SS: 3, 'S+': 3, S: 3, A: 3, B: 2, C: 1 }[g] || 0);
-    const techA = (Array.isArray(s.techs) ? s.techs : []).map((id) => { const t = (SUC.techsOf(s.species) || []).find((x) => x.id === id); return t ? t.name : null; }).filter(Boolean);
+    const techA = typeof SUC.techsOfRun === 'function' ? SUC.techsOfRun(s).map((t) => t.name) : (Array.isArray(s.techs) ? s.techs : []).map((id) => { const t = (SUC.techsOf(s.species) || []).find((x) => x.id === id); return t ? t.name : null; }).filter(Boolean); // 受け継いだ技も(β3 の試し)
     // 相手の技は、実際の試合(msxR3Fight)と同じ決め方で出す: techIds があれば種の技表で実在する物だけ → 無ければ種の技表の先頭から個数ぶん(最低1つ・無指定は2つ)。
     //   決め方が試合とズレると「見た技と違う技で戦う」事故になるので、r3-store の msxR3Fight と突き合わせて同じにする
     const oppTechTable = typeof SUC.techsOf === 'function' ? (SUC.techsOf(opp.species) || []) : [];
@@ -113883,7 +116330,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     };
     // 使った点は上の「残り / 持っている点」で分かるので、別の行には出さない(r1119-033 観点8)
     const ownT = typeof SUC.techsOf === 'function' ? SUC.techsOf(s.species) : [];
-    const mTechs = (Array.isArray(s.techs) ? s.techs : []).map((id) => ownT.find((t) => t && t.id === id)).filter(Boolean);
+    const mTechs = typeof SUC.techsOfRun === 'function' ? SUC.techsOfRun(s) : (Array.isArray(s.techs) ? s.techs : []).map((id) => ownT.find((t) => t && t.id === id)).filter(Boolean); // 受け継いだ技も(β3 の試し)
     const body = (<>
       <div className="v-pt"><div className="n">能力ポイント<b>{ws.pts}<small style={{ fontSize: 11, color: '#cbd5e1' }}> / {s.pts}</small></b></div>
         <div className="r">総合力 {msxFmt(ev0.power)} → <span className="yel">{msxFmt(ev.power)}</span> <i className={msxRankCls(ev.rank)}>{ev.rank}</i>
@@ -114177,6 +116624,28 @@ const MSX_MM_GRID_CSS = `
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
 `;
 
+// 「受け継ぐもの」で教える技を持ち主が選ぶ(r1119-005 (3)・β3 の試し)。デバッグ設定で β3 の形を入にした端末だけに出す(今の公開版には出ない)。
+//   保存は新しいキー mh_monsuc_teach_v1(msxTeachWrite)。選べるのはその子が覚えている技だけ。ベースモンは技を教えない
+function MsxTeachPick({ m }) {
+  const SUC = msxSuc && msxSuc.SUC;
+  const [sel, setSel] = useState(() => (typeof msxTeachRead === 'function' ? msxTeachRead()[m.id] || null : null));
+  if (!m || !Array.isArray(m.techs) || !m.techs.length || !SUC || typeof SUC.techOfRun !== 'function') return null;
+  const run = { species: m.species, techs: m.techs, techFrom: m.techFrom };
+  const list = m.techs.map((id) => SUC.techOfRun(run, id)).filter(Boolean);
+  if (!list.length) return null;
+  const top = list.slice().map((t, i) => ({ t, i, r: SUC.techRank(t) })).sort((a, b) => b.r - a.r || b.i - a.i)[0].t;
+  const pick = (id) => { if (msxTeachWrite(m.id, id)) setSel(id); };
+  const cur = sel && list.some((t) => t.id === sel) ? sel : null;
+  return (<div className="mm-teach" data-msx-teach-pick={m.id} style={{ margin: '6px 0', padding: '6px 8px', borderRadius: 10, background: 'rgba(15,23,42,.55)', border: '1px solid rgba(250,204,21,.4)' }}>
+    <div style={{ fontSize: 12, fontWeight: 900, color: '#fde68a' }}>受け継がせる技(β3の試し)</div>
+    <div style={{ fontSize: 11, color: '#cbd5e1', margin: '2px 0 4px' }}>編成に入れて「受け継ぐもの」が起きたとき、育てるモンスターに教える技</div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+      <button type="button" className={`mm-sel${cur ? '' : ' on'}`} onClick={() => pick(null)} data-msx-teach-auto>おまかせ({top.name})</button>
+      {list.map((t) => <button type="button" key={t.id} className={`mm-sel${cur === t.id ? ' on' : ''}`} onClick={() => pick(t.id)} data-msx-teach-tech={t.id}>{t.name}</button>)}
+    </div>
+  </div>);
+}
+
 function MsxR3Box({ onClose, fromMb = false }) {
   // 見出しの「(モンサク)」は本編の M/B管理 から入った時だけ。モンサクの中では「マスモンボックス」だけ(r1119-069 育-160・206)
   const boxTitle = fromMb ? 'マスモンボックス(モンサク)' : 'マスモンボックス';
@@ -114365,7 +116834,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
         const kAt = kp && Number.isFinite(kp.at) && kp.at > 0 ? new Date(kp.at) : null;
         return (<MsxMonDetail {...detailBase(acur)} sub={`Lv.${Math.round(Number(acur.lv) || 1)}・${msxMonName(acur.species)}・メモリアルモンスター`}
           info={detailInfo(acur, [kp ? ['残ったわけ', kp.from === 'fuse' ? '合体の親' : 'お別れ'] : null, kAt ? ['残った日', `${kAt.getFullYear()}/${kAt.getMonth() + 1}/${kAt.getDate()}`] : null])}
-          foot={<>{/* 使い道の注意文は一覧の上の1か所だけ(詳細の窓と二重だった・2026-11-20 r1119-033 育-53) */}
+          foot={<>{typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? <MsxTeachPick key={acur.id} m={acur}/> : null}{/* 使い道の注意文は一覧の上の1か所だけ(詳細の窓と二重だった・2026-11-20 r1119-033 育-53) */}
             <div className="mm-acts"><button type="button" onClick={() => { setApick([acur.id]); setAAsk(true); }} data-msx-assist-detail-rm>外す</button></div></>}
           onClose={() => { setAsel(null); setMsg(''); }}/>);
       })() : null}
@@ -114431,7 +116900,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
           head={<><button type="button" className={`mm-fav${fav.includes(cur.id) ? ' on' : ''}`} onClick={() => toggleFav(cur.id)} aria-label="お気に入り" data-msx-mm-fav>{fav.includes(cur.id) ? '❤' : '♡'}<small>お気に入り</small></button>
             <button type="button" className="mm-ed" aria-label="名前と染色を変える" onClick={() => { setEdit({ nick: cur.nick || msxMonName(cur.species), colors: Array.isArray(cur.colors) ? cur.colors.slice(0, 6) : [], err: '' }); setPage('edit'); }} data-msx-r3-edit>✏<small>名前・色</small></button></>}
           info={more}
-          foot={<>{msg ? <div className="mm-hint ok">{msg}</div> : null}<div className="mm-acts">
+          foot={<>{cur.raised !== false && typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? <MsxTeachPick key={cur.id} m={cur}/> : null}{msg ? <div className="mm-hint ok">{msg}</div> : null}<div className="mm-acts">
             {lendOn && cur.raised !== false ? (lendId === cur.id ? <button type="button" onClick={unlend}>貸し出しをやめる</button> : <button type="button" onClick={lend}>貸し出す</button>) : null}</div>
             {/* お別れは取り返しがつかないので、大きいボタンにせず下の隅の小さな文字にする(押すと確かめの窓が出る。r1119-033 窓-24・27) */}
             <div className="mm-bye-row"><button type="button" className="mm-bye-sm" disabled={!!lock} onClick={() => setByeAsk({ ids: [cur.id] })} data-msx-r3-bye>{lock ? `お別れできません(${lock})` : 'このモンスターとお別れする'}</button></div></>}
@@ -114574,6 +117043,7 @@ const MSX_MM_CSS = `
    貸し出すとお別れを1行に並べて2段にし、空いた高さを中身に回す。貸し出すは押せないボタンに見えない色の主ボタンにする */
 .msx .msx-md-foot:has(>.mm-acts){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
 .msx .msx-md-foot:has(>.mm-acts)>.mm-hint{grid-column:1/-1}
+.msx .msx-md-foot:has(>.mm-acts)>.mm-teach{grid-column:1/-1}
 .msx .msx-md-foot:has(>.mm-acts)>.mm-acts{margin-top:4px}
 .msx .msx-md-foot:has(>.mm-acts)>.mm-bye-row{margin-top:4px}
 .msx .mm-acts button{background:linear-gradient(90deg,#fb923c,#f97316);color:#fff;box-shadow:0 2px 0 #9a3412}
@@ -118209,6 +120679,7 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null; // デバッグの試し(アシモンの効き方「相性(厳しめ)」の育成・r1126-109 追記7・8)は今の枠へ送らない
+  if (run.uk3 !== undefined) return null; // デバッグの試し(「受け継ぐもの」β3 の形の育成・r1119-005)は今の枠へ送らない
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => { stats[k] = monsucRankClamp(Math.round(monsucRankNum(st[k])), 0, 99999); }); // 能力の上限アップ(r1115-103): 999 を超えた分も送る(サーバ monsuc_rank_submit も 99,999 まで受ける)
@@ -148565,9 +151036,21 @@ function MonsterHeroGame() {
       //   中身(経験値・ポイントの合計・記録)は変えない。日付だけ。キーの名前・形はそのまま。フラグを先に立てて二重に戻さない
       //   (オートで挑むのごほうびは 96 の CARD_AUTO_REWARD_RESET_* で別に戻している)。ほかの日は何もしない
       await runDayReset20261107({ storeGet, storeSet });
-      const savedSeVolume = await storeGet('mh_se_volume', DEFAULT_VOLUME, false);
+      // 音量の目盛りを新しい曲線へ一度だけ置き換える(volumeCurveMigratePct の説明のとおり)。
+      //   控え → 印 → 値 の順に書く(途中で止まっても二重には置き換わらない)。保存の無い・読めない値は触らない(既定 30 のまま)
+      if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY, false, false)) {
+        const rawSe = await storeGet('mh_se_volume', null, false), rawBgm = await storeGet('mh_bgm_volume', null, false);
+        const nextSe = volumeCurveMigratePct(rawSe, 'se'), nextBgm = volumeCurveMigratePct(rawBgm, 'bgm');
+        if ((nextSe !== null || nextBgm !== null) && (await storeGet(VOLUME_CURVE_PREV_KEY, null, false)) === null) {
+          await storeSet(VOLUME_CURVE_PREV_KEY, { v: 1, se: nextSe !== null ? rawSe : null, bgm: nextBgm !== null ? rawBgm : null }, false);
+        }
+        await storeSet(VOLUME_CURVE_MIGRATED_KEY, true, false);
+        if (nextSe !== null) await storeSet('mh_se_volume', nextSe, false);
+        if (nextBgm !== null) await storeSet('mh_bgm_volume', nextBgm, false);
+      }
+      const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_VOLUME, false));
       setSeVolumeState(savedSeVolume);
-      const savedBgmVolume = await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false);
+      const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false));
       setBgmVolumeState(savedBgmVolume);
       const savedAudioMuted = !!await storeGet('mh_audio_muted', false, false);
       setQuickMuted(savedAudioMuted);
@@ -148823,7 +151306,7 @@ function MonsterHeroGame() {
         const legacyDate = await storeGet(`mh_changelog_seen_${type}`, legacyChangelogSeen, false);
         // ふるいはタブ別ではなく「いま存在するID全部」で行う。タブ別にすると、
         // 振り分けを変えたときに既読が消えて未読へ戻る
-        migratedSeen[type] = Array.isArray(savedIds) ? savedIds.filter(id=>CHANGELOG_ALL_IDS.has(id)) : changelogEntriesOfTab(type).filter(entry=>legacyDate && entry.date<=legacyDate).map(entry=>entry.id);
+        migratedSeen[type] = Array.isArray(savedIds) ? changelogSeenNormalize(savedIds) : changelogEntriesOfTab(type).filter(entry=>legacyDate && entry.date<=legacyDate).map(entry=>entry.id);
         if (!Array.isArray(savedIds)) await storeSet(`mh_changelog_seen_ids_${type}`, migratedSeen[type], false);
       }
       // ★一度きりの補正。時刻で出しはじめる項目(visibleFrom)を、出る前に既読にしてしまった端末がある。
@@ -159553,7 +162036,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     run.chainMax=Math.max(run.chainMax||0,step.stage);
     setRaidXmasChain({ stage:step.stage, last:step.last, pulse:dir?(Number(prev.pulse)||0)+1:(Number(prev.pulse)||0), change:dir?{ dir, from:was, to:step.stage, broke:step.broke, down:step.halvedByDown }:(prev.change||null) });
     if(dir==='up'){
-      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(1)}`, 'up');
+      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(2)}`, 'up');
       addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
     } else if(dir==='down'){
       pushBattleLog(`連携が途切れた…(${step.broke?'同じ技を続けた':'味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');
@@ -167006,7 +169489,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           setEventReplay(null);
         };
         return(
-        <div data-event-story={eventReplay.id} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
+        <div data-event-story={eventReplay.id} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
@@ -171883,6 +174366,10 @@ const createAnimationStyle = () => {
     }
     [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-sheet][data-story-sheet] { height: auto !important; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-body] > p, [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-cast-tiny], [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-cast-tiny-empty] { display: none; }
+    /* 絵だけを見る段階(台本の行の stillOnly・2026-11-30 社長「最後の演奏の絵が隠れて見えないから、全部見える段階も作って」)。
+       台詞の枠・名札・ボタン・モンスターを消し、絵を画面いっぱいに見せる。背景と絵と「次へ」の全面ボタンだけ残す(タップで次へ) */
+    [data-event-story][data-story-still-only] > *:not([data-story-bg]):not([data-story-still]):not(button[aria-label="次へ"]) { display: none !important; }
+    [data-event-story][data-story-still-only] [data-story-still-area] { bottom: 0; }
     /* 一枚絵の行の場面の説明の帯は、読んだころ(4秒ほど)に消して絵を見せる */
     @keyframes storyStillBannerAway { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
     [data-story-still-tate] { display: none; }

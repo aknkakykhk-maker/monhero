@@ -114,7 +114,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         }).filter(Boolean));
         if (photoBad.length) ng(`${st.name} ${vn}: 写真 ${photoBad.length} 枚 — ${photoBad.slice(0, 6).join(' / ')}`);
         const picks = [...new Set(await page.locator('[data-xmas-novel-death][data-open]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death'))))];
-        const shots = st.name === '2-all' && !process.argv.includes('--all-pages') ? picks.filter((id, i) => i % 3 === 0 || /^C12-6:/.test(id)) : picks; // --all-pages で全部の頁を撮る。 // 12年前の人(カノンの影・2026-11-29)はいつも撮る
+        const shots = st.name === '2-all' && !process.argv.includes('--all-pages') ? picks.filter((id, i) => i % 3 === 0 || /^C12-6:|^WZ-8A:(atsu|kyuko)/.test(id)) : picks; // --all-pages で全部の頁を撮る。12年前の人(カノンの影・2026-11-29)と、2人が並ぶ頁(WZ-8A のあつ・きゅうこ)はいつも撮る
         for (const id of shots) {
           await page.locator(`[data-xmas-novel-death="${id}"]`).first().click();
           await page.locator('[data-xmas-novel-death-page]').waitFor({ timeout: 5000 });

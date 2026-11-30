@@ -1,0 +1,48 @@
+# 視点の編の書き足し 2回目
+docs/progress/event-xmas-2026/arcs/PD-dora.md || PD1-14 || PD1-15 || 帯 ||  || (帯)見張りの夜、ドラは、いつもホールの隅に座った。誰かが疑いの目でこちらを見ると、少しだけ、ほっとした。その目が、あの子の部屋のほうへ向かずにすむから
+docs/progress/event-xmas-2026/arcs/PD-dora.md || PD1-15 || PD1-16 || 帯 ||  || (帯)クッキーの缶は、その冬、一度も空にならなかった。ドラは、1枚も食べなかった。台所で泣いていた子に、いつか渡せる日のために
+docs/progress/event-xmas-2026/arcs/PD-dora.md || PD1-16 || PD1-17 || ドラ || troubled || 「(心の中で)……本当のことを言う夜が来たら。……そのときは、おでが、いちばん先に、あの子の隣に立つ」
+docs/progress/event-xmas-2026/arcs/PD-dora.md || PD1-17 || PD1-18 || 帯 ||  || (帯)その夜が来るまで、ドラは、何も見ていない大きな背中のまま、宿の灯りの外側に立ち続けた
+docs/progress/event-xmas-2026/arcs/PD-dora.md || PD2-14 || PD2-15 || 帯 ||  || (帯)見張りの夜、ホールで隣に座っても、きゅうこは、ドラのほうを見なかった。ドラも、見なかった。2人とも、同じ柱時計だけを見ていた
+docs/progress/event-xmas-2026/arcs/PD-dora.md || PD2-15 || PD2-16 || ドラ || troubled || 「(心の中で)……あの子の目、見たら、おで、きっと泣く。……泣いたら、みんなに、ばれる」
+docs/progress/event-xmas-2026/arcs/PD-dora.md || PD2-16 || PD2-17 || 帯 ||  || (帯)呼んだ名前は、返事をもらえないまま、ドラの胸の中で、冬じゅう鳴り続けた
+docs/progress/event-xmas-2026/arcs/PD-dora.md || PD2-17 || PD2-18 || 帯 ||  || (帯)台所の食料庫の戸は、それからずっと、少しだけ開けたままにしてあった。あの夜みたいに、誰かが泣きながら通っても、すぐに声をかけられるように
+docs/progress/event-xmas-2026/arcs/PE-erubin.md || PE1-14 || PE1-15 || 帯 ||  || (帯)前へ出た分だけ、写真の中に、自分の影が少しずつ写りこむようになった。えるびんは、それを消さなかった
+docs/progress/event-xmas-2026/arcs/PE-erubin.md || PE1-15 || PE1-16 || えるびん || normal || 「(心の中で)……見てるだけの人も、ちゃんと、そこにいる。……写真の影の人も、きっと、そうだった」
+docs/progress/event-xmas-2026/arcs/PE-erubin.md || PE1-16 || PE1-17 || 帯 ||  || (帯)吹雪の夜に飛び出していった子が、何を見ていたのか。えるびんが、それを知るのは、もう少しあとのことだった
+docs/progress/event-xmas-2026/arcs/PE-erubin.md || PE2-14 || PE2-15 || 帯 ||  || (帯)けがをしなかった足で、えるびんは、毎日、通り道の板の前まで行った。板を叩くことはしなかった。ただ、少しのあいだ、そこに立っていた
+docs/progress/event-xmas-2026/arcs/PE-erubin.md || PE2-15 || PE2-16 || えるびん || troubled || 「(心の中で)……俺、何を待ってるんだろう。……あの手が、もう一度、出てくるのを？」
+docs/progress/event-xmas-2026/arcs/PE-erubin.md || PE2-16 || PE2-17 || 帯 ||  || (帯)板の向こうから、返事は無かった。それでも、えるびんの足もとには、毎朝、小さな雪の粒が落ちていた。誰かが、板のすぐ向こうに立っていたように
+docs/progress/event-xmas-2026/arcs/PE-erubin.md || PE2-17 || PE2-18 || 帯 ||  || (帯)優しさは、届かなかったわけじゃない。ただ、間に合わなかった。……えるびんは、そう思うことにした
+docs/progress/event-xmas-2026/arcs/PK-kiki.md || PK1-14 || PK1-15 || 帯 ||  || (帯)ききのノートの頁は、日に日に厚くなっていった。消しゴムで消した所は、1つも無い。まちがえた数も、まちがえたまま残して、横に正しい数を書いた
+docs/progress/event-xmas-2026/arcs/PK-kiki.md || PK1-15 || PK1-16 || きき || normal || 「(心の中で)……まちがえたことも、記録でつ。……消したら、次に、同じまちがいをしまつ」
+docs/progress/event-xmas-2026/arcs/PK-kiki.md || PK1-16 || PK1-17 || 帯 ||  || (帯)白瀬の名前の横には、ききの字で、小さな印が付いた。話すはずだった夜の、時刻の印。その横に、ききは、いつまでも何も書けなかった
+docs/progress/event-xmas-2026/arcs/PK-kiki.md || PK1-17 || PK1-18 || イチーカ || — || 「……ききさんの字は、まっすぐですね。……あの夜の宿にも、こういう帳面を付ける人がいたら」
+docs/progress/event-xmas-2026/arcs/PK-kiki.md || PK2-14 || PK2-15 || 帯 ||  || (帯)朝、白瀬は、鏡の裏で見つかった。冷たくなった指先が、鏡の板の、ちょうど拍子を叩いた高さで、止まっていた
+docs/progress/event-xmas-2026/arcs/PK-kiki.md || PK2-15 || PK2-16 || もちまる || — || 「……ききさん。……白瀬さんは、ききさんにだけ、返事をしてくれたんだっちー」
+docs/progress/event-xmas-2026/arcs/PK-kiki.md || PK2-16 || PK2-17 || きき || crying || 「……返事、したのに。……私、助けられなかったでつ……」
+docs/progress/event-xmas-2026/arcs/PK-kiki.md || PK2-17 || PK2-18 || 帯 ||  || (帯)ききのノートの音符は、それからずっと、その頁の端で、小さく、ひとりで鳴っていた
+docs/progress/event-xmas-2026/arcs/PM-myua.md || PM1-13 || PM1-14 || 帯 ||  || (帯)クリスマスの朝、マフラーは、1本ずつ、みんなの首に巻かれた。灰色の毛糸だけが、最後まで、手さげ袋の底に残っていた
+docs/progress/event-xmas-2026/arcs/PM-myua.md || PM1-14 || PM1-15 || ドラ || troubled || 「……みゅあ。あの毛糸、おでが持ってていいか。……黒羽さんの分」
+docs/progress/event-xmas-2026/arcs/PM-myua.md || PM1-15 || PM1-16 || みゅあ || crying || 「(うなずいて、毛糸の玉を、両手でドラケンに渡す)」
+docs/progress/event-xmas-2026/arcs/PM-myua.md || PM1-16 || PM1-17 || 帯 ||  || (帯)疑われていたあいだの夜の数を、みゅあは、もう数えなかった。数えるかわりに、編み目を数えた。それで、少しだけ、眠れるようになった
+docs/progress/event-xmas-2026/arcs/PM-myua.md || PM2-14 || PM2-15 || 帯 ||  || (帯)クリスマスの朝、ドラのマフラーは、いちばん太く、いちばん重たかった。ドラは、それを首に巻いて、しばらく、顔をうずめたまま動かなかった
+docs/progress/event-xmas-2026/arcs/PM-myua.md || PM2-15 || PM2-16 || ドラ || crying || 「……あったかい。……おで、こんなに、あったかくていいのかな」
+docs/progress/event-xmas-2026/arcs/PM-myua.md || PM2-16 || PM2-17 || みゅあ || troubled || 「いいに決まってるぢゃん。……ないしょ、2つも抱えてるんでしょ。だったら、これくらい要るよ」
+docs/progress/event-xmas-2026/arcs/PM-myua.md || PM2-17 || PM2-18 || 帯 ||  || (帯)2つめのないしょの中身を、みゅあは、最後まで知らなかった。知らないまま、ドラの首を、温め続けた
+docs/progress/event-xmas-2026/arcs/PO-momosuke.md || PO1-14 || PO1-15 || 帯 ||  || (帯)朝になると、ももすけは、いつも通り笑った。いつも通りの声で、いつも通りに、みんなに「おはよう」と言った
+docs/progress/event-xmas-2026/arcs/PO-momosuke.md || PO1-15 || PO1-16 || ももすけ || troubled || 「(心の中で)……ももが見たって言ったら、みんな、怖がる。……だから、もも、笑ってる」
+docs/progress/event-xmas-2026/arcs/PO-momosuke.md || PO1-16 || PO1-17 || 帯 ||  || (帯)見なかったことにした影は、それでも、ももすけの夢の中にだけ、毎晩、同じ場所に立った。雪原の端。窓の外。……小さい頃に見た、どこかの窓の外にも
+docs/progress/event-xmas-2026/arcs/PO-momosuke.md || PO1-17 || PO1-18 || ドラ || normal || 「……もも。怖い夢、見たのか。……おで、ここにいるぞ」
+docs/progress/event-xmas-2026/arcs/PO-momosuke.md || PO2-14 || PO2-15 || 帯 ||  || (帯)ないしょを分けあった夜から、ももすけは、ドラの手の大きさを、よく知るようになった。怖い時は、その手を探せばいい
+docs/progress/event-xmas-2026/arcs/PO-momosuke.md || PO2-15 || PO2-16 || ももすけ || normal || 「(心の中で)……ドラちゃんも、何か怖いのかな。……だったら、ももが、ドラちゃんの手を握ってあげる」
+docs/progress/event-xmas-2026/arcs/PO-momosuke.md || PO2-16 || PO2-17 || 帯 ||  || (帯)ホールの隅で、2人は、小指をからめたまま眠った。暖炉の火が落ちても、からめた指だけは、朝まで温かかった
+docs/progress/event-xmas-2026/arcs/PO-momosuke.md || PO2-17 || PO2-18 || 帯 ||  || (帯)話してしまえば、軽くなる怖さもある。話さないことで、守れる誰かもいる。ももすけは、まだ、どちらが正しいのか分からなかった
+docs/progress/event-xmas-2026/arcs/PQ-kyuko.md || PQ1-14 || PQ1-15 || 帯 ||  || (帯)朝が来て、雪がやんだ。きゅうこは、ホールの暖炉の前で、みんなのほうを向いて座った。話さなければいけないことが、たくさんあった
+docs/progress/event-xmas-2026/arcs/PQ-kyuko.md || PQ1-15 || PQ1-16 || きゅうこ || crying || 「……ほい。……全部、話すよ。……お母さんのことも、あの夜のことも。……俺がしたことも」
+docs/progress/event-xmas-2026/arcs/PQ-kyuko.md || PQ1-16 || PQ1-17 || ドラ || crying || 「……きゅうこ。……おで、隣にいる」
+docs/progress/event-xmas-2026/arcs/PQ-kyuko.md || PQ1-17 || PQ1-18 || 帯 ||  || (帯)開いたままの裏口から、冷たい朝の風が吹きこんでいた。もう、誰も、そのかんぬきを下ろそうとはしなかった
+docs/progress/event-xmas-2026/arcs/PQ-kyuko.md || PQ2-14 || PQ2-15 || 帯 ||  || (帯)きゅうこの楽器のケースの底には、黒いサンタの服が2着、たたまれたまま眠っていた。きゅうこは、それを、春の雪どけの日に、薪小屋の奥で、そっと燃やした
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J3-14 || J3-15 || 帯 ||  || (帯)扉の外で、ドラの声が、少しずつ弱くなっていった。「きゅうこ」「きゅうこ」と、何度も呼ぶ声。……その名前を、イチーカは、知らない子の名前のように聞いていた
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J3-15 || J3-16 || 帯 ||  || (帯)鍵束の中の、1本だけの真鍮の鍵が、ちりん、と鳴った。12年間、守ることしか知らなかった手の中で
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J3-16 || J3-17 || 帯 ||  || (帯)写真立ての裏の小さな字に、イチーカが気づいたのは、すべてが終わってからだった。『カノンと、息子。聖夜に』

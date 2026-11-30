@@ -118,10 +118,14 @@
   //         'glass'(窓ガラスを指で「コン……コン」。ガラスの高い響きと、窓枠のかすかなびびり)/ 'soft'(壁・天井・板の向こうの小さな「コン」)
   //   どれも 低い胴鳴り(叩いた物の大きさ)+材質の響き(木は 4 つ・ガラスは 3 つの固有の高さ)+当たった音+部屋の残り。
   //   1打ごとに高さ・強さ・響きの混ざり方・間が少しずつ変わる(同じ ctx で鳴らすたびに数が進むので、1打ずつ呼んでも同じ音の繰り返しにならない)。
-  //   count 回数 / every 間 / hard いっそう強く / light は前の名前のまま 'soft' と同じ
+  //   count 回数 / every 間 / hard いっそう強く / light は前の名前のまま 'soft' と同じ / pound・poundHeavy 荒々しく叩く(r1130)
   const KNOCK = {
     fist: { every: 0.62, room: [1.4, 0.34], out: 1.8, body: [105, 50, 0.12, 0.34, 0.42], modes: [[180, 0.22, 0.16], [310, 0.16, 0.11], [520, 0.1, 0.07], [880, 0.05, 0.05]], hit: [720, 0.12, 0.36], click: [2100, 0.09], rattle: [3300, 0.035] },
     heavy: { every: 0.78, room: [2.1, 0.4], out: 1.7, body: [74, 36, 0.18, 0.5, 0.46], modes: [[132, 0.26, 0.26], [228, 0.18, 0.18], [395, 0.1, 0.11], [650, 0.05, 0.07]], hit: [520, 0.16, 0.4], click: [1500, 0.07], rattle: [2600, 0.05], metal: [1870, 2950] },
+    // r1130(社長「ドアを叩くおとももっと荒々しくどん！どん！みたいなかんじがいいね」): 拳で重い木の扉を荒々しく叩く「ドン！……ドン！」。
+    //   低く重い打撃+扉板が鳴る低い「ボン」(boom)+枠と金具が震える小さな「カタカタ」(frame 回)+広間の長い残響。叩く間は人らしく不揃い(jitter)
+    pound: { every: 0.8, jitter: 0.34, room: [2.3, 0.42], out: 1.7, body: [96, 40, 0.15, 0.4, 0.55], boom: [60, 0.55, 0.24], modes: [[150, 0.24, 0.22], [258, 0.16, 0.15], [436, 0.09, 0.1], [730, 0.04, 0.06]], hit: [560, 0.17, 0.52], click: [1250, 0.06], rattle: [2900, 0.05], frame: 3, metal: [1720, 2640] },
+    poundHeavy: { every: 0.95, jitter: 0.3, room: [2.8, 0.46], out: 1.65, body: [78, 33, 0.2, 0.55, 0.6], boom: [48, 0.75, 0.28], modes: [[122, 0.26, 0.3], [212, 0.18, 0.2], [370, 0.1, 0.12], [610, 0.05, 0.07]], hit: [460, 0.2, 0.55], click: [1000, 0.05], rattle: [2400, 0.06], frame: 4, metal: [1520, 2380] },
     soft: { every: 0.36, room: [1.0, 0.3], out: 1.6, body: [150, 95, 0.06, 0.1, 0.4], modes: [[340, 0.16, 0.06], [610, 0.1, 0.04], [1020, 0.05, 0.03]], hit: [1300, 0.04, 0.3], click: [2600, 0.08], rattle: null },
   };
   S.knock = (ctx, out, o = {}) => {
@@ -141,10 +145,14 @@
       noiseHit(ctx, room, t + 0.003, { f: K.click[0] * k, q: 3, dur: 0.022, peak: K.click[1] * v, offset: r() * 1.4 });
       if (K.rattle) noiseHit(ctx, room, t + 0.04 + r() * 0.02, { f: K.rattle[0], q: 7, dur: 0.06 + r() * 0.04, peak: K.rattle[1] * v, offset: r() * 1.4 });
       if (K.metal) K.metal.forEach((f) => tone(ctx, room, t + 0.03 + r() * 0.03, { f: f * (0.99 + r() * 0.02), dur: 0.22, peak: 0.018 * v, type: 'sine' }));
-      t += every + (r() - 0.5) * every * 0.12;
+      if (K.boom) tone(ctx, room, t + 0.004, { f: K.boom[0] * k, to: K.boom[0] * k * 0.8, glide: K.boom[1], attack: 0.01, dur: K.boom[1], peak: K.boom[2] * v });
+      if (K.frame) for (let q = 0; q < K.frame; q++) noiseHit(ctx, room, t + 0.03 + q * (0.022 + r() * 0.018), { f: 2200 + r() * 1600, q: 8, dur: 0.02 + r() * 0.02, peak: 0.05 * v * (1 - q / (K.frame + 1)), offset: r() * 1.4 });
+      t += every + (r() - 0.5) * every * (K.jitter || 0.12);
     }
     return { dur: t - t0 + K.room[0] };
   };
+  // 拳で重い木の扉を荒々しく叩く「ドン！……ドン！」(r1130)。heavy:true で玄関などいっそう重い扉。count 回数 / hard いっそう強く
+  S.knockPound = (ctx, out, o = {}) => S.knock(ctx, out, { count: 2, ...o, kind: o.heavy ? 'poundHeavy' : 'pound' });
   // 窓ガラスを指で叩く「コン……コン」(r1129)。指の先のやわらかい当たり+ガラスの3つの高い響き(すぐ消える)+窓枠のびびり+冷えた部屋の残り
   S.knockGlass = (ctx, out, o = {}) => {
     const n = o.count || 2, every = o.every || 0.55, t0 = ctx.currentTime + 0.02;
@@ -214,22 +222,37 @@
   };
 
   // 心臓の音「ドクン、ドクン」。bpm 速さ / beats 回数(0 で止めるまで続く)
+  //   r1130(社長「死ぬまでの描写があっさり」): 胸の奥の低い押し(48Hz)と、胸の皮ごしのこもった当たりを足して重く。
+  //   race 速く強く打つ(襲われる・逃げる)/ fade 1打ごとに間が広がり、弱く、こもっていく(意識が遠のく・死に近づく)
   S.heartbeat = (ctx, out, o = {}) => {
-    const bpm = o.bpm || 66, gap = 60 / bpm, master = gainNode(ctx, out, 1);
-    const lp = filter(ctx, master, 'lowpass', 260, 0.7);
-    const beat = (t, v) => {
-      tone(ctx, lp, t, { f: 62, to: 40, glide: 0.1, dur: 0.14, peak: 0.7 * v, attack: 0.008 });
-      tone(ctx, lp, t + 0.27, { f: 70, to: 46, glide: 0.08, dur: 0.11, peak: 0.47 * v, attack: 0.006 });
+    const race = !!o.race, fade = !!o.fade;
+    const bpm = o.bpm || (race ? 118 : fade ? 64 : 66), gap0 = 60 / bpm, master = gainNode(ctx, out, 1);
+    const lp = filter(ctx, master, 'lowpass', race ? 340 : 280, 0.7);
+    const beat = (t, v, k, gap) => {
+      const dub = Math.min(0.29, gap * 0.36), soft = fade ? Math.pow(0.82, k) : 1;
+      tone(ctx, lp, t, { f: 48, to: 33, glide: 0.17, dur: 0.22, peak: 0.5 * v, attack: 0.012 });
+      tone(ctx, lp, t, { f: 64, to: 40, glide: 0.1, dur: 0.15, peak: 0.62 * v, attack: 0.008 });
+      noiseHit(ctx, lp, t, { pink: true, type: 'lowpass', f: 190, dur: 0.09, peak: 0.42 * v, offset: 0.13 + (k % 9) * 0.07 });
+      tone(ctx, lp, t + dub, { f: 72, to: 46, glide: 0.08, dur: 0.11, peak: 0.44 * v * soft, attack: 0.006 });
+      noiseHit(ctx, lp, t + dub, { pink: true, type: 'lowpass', f: 210, dur: 0.06, peak: 0.26 * v * soft, offset: 0.41 + (k % 7) * 0.05 });
     };
     if (o.beats !== 0) {
-      const n = o.beats || 6, t0 = ctx.currentTime + 0.02;
-      for (let i = 0; i < n; i++) beat(t0 + i * gap, 1);
-      return { dur: n * gap + 0.4 };
+      const n = o.beats || 6;
+      let t = ctx.currentTime + 0.02, gap = gap0;
+      for (let i = 0; i < n; i++) {
+        const v = fade ? Math.pow(0.8, i) : race ? Math.min(1.15, 0.9 + i * 0.04) : 1;
+        if (fade) lp.frequency.setValueAtTime(Math.max(120, 280 * Math.pow(0.88, i)), t);
+        beat(t, v, i, gap);
+        t += gap; if (fade) gap *= 1.22;
+      }
+      return { dur: t - ctx.currentTime + 0.4 };
     }
-    let next = ctx.currentTime + 0.05;
-    const timer = setInterval(() => { while (next < ctx.currentTime + 0.3) { beat(next, 1); next += gap; } }, 100);
+    let next = ctx.currentTime + 0.05, k = 0;
+    const timer = setInterval(() => { while (next < ctx.currentTime + 0.3) { beat(next, 1, k++, gap0); next += gap0; } }, 100);
     return looper(ctx, master, [() => clearInterval(timer)]);
   };
+  S.heartbeatRace = (ctx, out, o = {}) => S.heartbeat(ctx, out, { beats: 8, ...o, race: true });
+  S.heartbeatFade = (ctx, out, o = {}) => S.heartbeat(ctx, out, { beats: 6, ...o, fade: true });
 
   // 息づかい(吸って吐く)。count 回 / fast 早い息(おびえ)
   S.breath = (ctx, out, o = {}) => {
@@ -375,20 +398,22 @@
     return { dur: 0.8 };
   };
 
-  // ページをめくる「パラッ」
+  // ページをめくる「サッ」(台詞送りの音・手帳・手紙)。
+  //   r1130(社長「いびき音みたいのがところどころにはいってる」): 前は紙のばらつきを出すのに大きさを 35ms おきに9回上げ下げしていて、
+  //   1秒に約28回の規則的な震え(いびき・のどが震える音と同じ形)になっていた。台詞を送るたびに鳴るので、どの場面でも「ところどころ」聞こえた。
+  //   規則的な上げ下げはやめ、高い帯の雑音が一息にふくらんで消える「サッ」と、間がばらばらの細かいカサつき、置く「パサ」にした
   S.pageTurn = (ctx, out, o = {}) => {
     const t = ctx.currentTime + 0.02, r = rand(o.seed || 9);
     const s = ctx.createBufferSource(); s.buffer = noiseBuf(ctx);
-    const bp = ctx.createBiquadFilter(), g = ctx.createGain();
-    bp.type = 'bandpass'; bp.Q.value = 0.8; s.connect(bp).connect(g).connect(out);
-    bp.frequency.setValueAtTime(1300, t); bp.frequency.exponentialRampToValueAtTime(4800, t + 0.32);
-    g.gain.setValueAtTime(0.0001, t);
-    // 紙がしなって鳴るばらつき
-    for (let k = 0; k < 9; k++) g.gain.linearRampToValueAtTime(0.12 + r() * 0.3, t + 0.04 + k * 0.035);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-    s.start(t, r()); s.stop(t + 0.5);
-    noiseHit(ctx, out, t + 0.42, { f: 600, q: 0.7, dur: 0.06, peak: 0.12, pink: true }); // 置く「パサ」
-    return { dur: 0.6 };
+    const hp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    hp.type = 'highpass'; hp.frequency.value = 1800; bp.type = 'bandpass'; bp.Q.value = 0.7;
+    s.connect(hp).connect(bp).connect(g).connect(out);
+    bp.frequency.setValueAtTime(2800, t); bp.frequency.exponentialRampToValueAtTime(6200, t + 0.2);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.85, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    s.start(t, r()); s.stop(t + 0.26);
+    for (let k = 0; k < 3; k++) noiseHit(ctx, out, t + 0.02 + r() * 0.15, { f: 4200 + r() * 2600, q: 2.5, dur: 0.005 + r() * 0.006, peak: 0.2 + r() * 0.15, offset: r() });
+    noiseHit(ctx, out, t + 0.21, { f: 1700, q: 0.8, dur: 0.04, peak: 0.2, pink: true }); // 置く「パサ」
+    return { dur: 0.35 };
   };
 
   // 決定「ピコン」(やわらかく明るい2音)
@@ -433,13 +458,13 @@
 
   // 鐘(合成版)「ゴォーン」。f 高さ(既定 98Hz。低いほど不吉)
   S.bellToll = (ctx, out, o = {}) => {
-    const f0 = o.f || 98, t = ctx.currentTime + 0.02, bus = withReverb(ctx, out, 4, 0.45);
+    const f0 = o.f || 98, t = ctx.currentTime + 0.02, master = gainNode(ctx, out, 1), bus = withReverb(ctx, master, 4, 0.45);
     const lp = filter(ctx, bus, 'lowpass', 3000, 0.7);
     // 鐘の倍音(ハム音・基音・短三度・五度・オクターブ…)。高い音ほど早く消える
     [[0.5, 0.35, 7], [1, 0.3, 5], [1.19, 0.18, 3.5], [1.5, 0.12, 3], [2, 0.12, 2.6], [2.52, 0.06, 1.8], [3.01, 0.05, 1.4], [4.1, 0.03, 1]]
       .forEach(([m, v, d]) => tone(ctx, lp, t, { f: f0 * m, dur: d, peak: v, attack: 0.004, detune: (m * 7) % 5 - 2 }));
     noiseHit(ctx, lp, t, { f: 1800, q: 1, dur: 0.05, peak: 0.25 }); // 撞木が当たる
-    return { dur: 7.5 };
+    const h = looper(ctx, master, []); h.dur = 7.5; return h; // r1130: 止める口(場面が変わったら静かに抜く)
   };
 
   // 扉のきしみ「ギィィ……」(こすれて引っかかる音を、木の箱の響きに通す)。len 長さ / high 高めのきしみ
@@ -464,8 +489,9 @@
   // 重い振り子の柱時計「コッ……コッ……」(r1126-115 追記13・r1129 社長「とけいの音も全然怖い感じの音じゃないね」)。
   //   静かな広間に響く、乾いた重い一打: 低い木の箱の胴鳴り+脱進機(歯止め)の小さく硬い芯+こもった木の音+暗く長い広間の残り。
   //   箱の響きは鐘(clockChime)と同じ 131Hz の家族(同じ柱時計の部品に聞こえる)。tock:true で低い方。count 打 / every 間隔(既定 1 秒)
+  //   at … 打ち始めの時刻(ctx の時計の秒)。録音の振り子の下に重ねるとき、録音と同じ瞬間に打つ(r1130 社長「時計音が二重に聞こえる」: ずれて2打に割れていた)
   S.clockHeavy = (ctx, out, o = {}) => {
-    const n = o.count || 1, every = o.every || 1.0, t0 = ctx.currentTime + 0.02;
+    const n = o.count || 1, every = o.every || 1.0, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02;
     const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every, low = (o.tock ? 1 : 0) ^ (i % 2);
@@ -488,29 +514,35 @@
   const CHIME_TRAILER = [[196, 1, 1.4], [392.5, 0.6, 1.4], [588, 0.35, 1.4], [1034, 0.2, 1.4]];
   S.clockChime = (ctx, out, o = {}) => {
     const trailer = o.style === 'trailer';
-    const n = o.count || 1, every = o.every || (trailer ? 0.7 : 1.6), t0 = ctx.currentTime + 0.02, len = trailer ? 3.2 : 6;
-    const g = gainNode(ctx, out, trailer ? 0.34 : 0.3); // 打が重なっても -1dBFS を超えない大きさ
-    const bus = trailer ? g : withReverb(ctx, g, 2.8, 0.36);
+    //   r1130(社長「柱時計が1回なるとかなのになり続けてる」): 前は低い倍音の減り方が遅く(時定数 2 秒)、1打が 6 秒+残響 2.8 秒ずっと鳴っていた。
+    //   減り方の時定数を 0.75 秒までにして、1打は約 4 秒で消える。止める口(h.stop)も付けた(場面が変わったら残響ごと静かに抜く)
+    const n = o.count || 1, every = o.every || (trailer ? 0.7 : 1.6), t0 = ctx.currentTime + 0.02, len = trailer ? 3.2 : 4;
+    const master = gainNode(ctx, out, 1);
+    const g = gainNode(ctx, master, trailer ? 0.34 : 0.3); // 打が重なっても -1dBFS を超えない大きさ
+    const bus = trailer ? g : withReverb(ctx, g, 2, 0.34);
+    const stops = [];
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every;
       (trailer ? CHIME_TRAILER : CHIME_DARK).forEach(([f, a, d]) => {
         const osc = ctx.createOscillator(), e = ctx.createGain();
         osc.type = 'sine'; osc.frequency.value = f;
         e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004);
-        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / d);
-        osc.connect(e).connect(bus); osc.start(t); osc.stop(t + len + 0.05);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, Math.min(1 / d, 0.75));
+        osc.connect(e).connect(bus); osc.start(t); osc.stop(t + len + 0.05); stops.push(() => osc.stop());
       });
       if (!trailer) {
         tone(ctx, bus, t, { f: 92, to: 52, glide: 0.1, dur: 0.25, peak: 0.6 });
         noiseHit(ctx, bus, t, { pink: true, type: 'lowpass', f: 320, dur: 0.08, peak: 0.5, offset: 0.37 * i });
       }
     }
-    return { dur: (n - 1) * every + len + (trailer ? 0 : 2.8) };
+    const h = looper(ctx, master, stops);
+    h.dur = (n - 1) * every + len + (trailer ? 0 : 2);
+    return h;
   };
 
   // 柱時計のねじを巻く「ジリ……ジリ……」(r1129)。歯止めが1歯ずつ落ちる硬い音と、ばねが締まる低い唸り。count 歯 / every 間(既定 0.13 秒)
   S.clockWind = (ctx, out, o = {}) => {
-    const n = o.count || 7, every = o.every || 0.13, t0 = ctx.currentTime + 0.02, r = rand(71);
+    const n = o.count || 7, every = o.every || 0.13, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02, r = rand(71);
     const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every + (r() - 0.5) * 0.02, v = 0.8 + r() * 0.2;
@@ -522,10 +554,176 @@
     return { dur: n * every + 1.4 };
   };
 
+  // ---- 襲われる・死に近づく場面の音(r1130 社長「死ぬまでの描写があっさり。襲われるところ・襲われ方の衝撃演出や音がほしい」) ----
+  //   台本の〔音:襲撃〕〔音:もみ合い〕〔音:耳鳴り〕〔音:遠のく〕〔音:最後の息〕(予約の名前 Q.*)がこの名前で鳴る。
+  //   全年齢の縛りは外した(r1130 追記1): 殴られた体の湿ったつぶれ・喉の奥のごろつきも入れた。ただ残酷なだけの音は重ねない
+  //   一覧と前後の数字: docs/progress/event-xmas-2026/assault-se/README.md
+
+  // 襲う・殴る瞬間の重い一打「ガッ……ゴッ」。振りかぶる風切り → 骨に響く硬い芯 → 体の重い胴鳴り → 肉のつぶれる湿った音 → 頭の奥のこもった残り
+  //   count 打つ回数(3まで・2打目からいっそう重く)/ swing:false 風切りなし / wet:false 湿った音なし
+  S.assault = (ctx, out, o = {}) => {
+    const c = store(ctx); c.assaultN = (c.assaultN || 0) + 1;
+    const n = Math.max(1, Math.min(3, o.count || 1)), r = rand(313 + c.assaultN * 17);
+    const t0 = ctx.currentTime + 0.02 + (o.swing === false ? 0 : 0.17);
+    const room = withReverb(ctx, gainNode(ctx, out, 1.1), 1.3, 0.26);
+    if (o.swing !== false) noiseHit(ctx, room, t0 - 0.17, { f: 600, sweep: 2400, q: 1.1, attack: 0.13, dur: 0.03, peak: 0.13, offset: r() });
+    let t = t0;
+    for (let i = 0; i < n; i++) {
+      const v = Math.min(1.2, 1 + i * 0.1);
+      noiseHit(ctx, room, t, { f: 1700 + r() * 500, q: 1.6, dur: 0.028, peak: 0.4 * v, offset: r() });
+      tone(ctx, room, t, { f: 430 + r() * 40, to: 170, glide: 0.04, dur: 0.06, peak: 0.22 * v, type: 'triangle' });
+      tone(ctx, room, t, { f: 94 - i * 4, to: 34, glide: 0.18, dur: 0.5, peak: 0.6 * v });
+      noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 430, dur: 0.22, peak: 0.55 * v, offset: r() });
+      if (o.wet !== false) noiseHit(ctx, room, t + 0.012, { f: 950, sweep: 240, q: 4, attack: 0.004, dur: 0.12, peak: 0.17 * v, offset: r() });
+      if (i < n - 1) t += 0.58 + r() * 0.12;
+    }
+    tone(ctx, room, t + 0.06, { f: 56, to: 47, glide: 1, attack: 0.06, dur: 1.1, peak: 0.12 });
+    return { dur: t - ctx.currentTime + 1.6 };
+  };
+
+  // つかみ合う・振りほどこうとする「ザッ、ドン、ハッ……」。服のこすれ・靴が床をこする・体が壁や床にぶつかる・食いしばった息
+  //   sec 長さ(既定 2.4 秒)
+  S.struggle = (ctx, out, o = {}) => {
+    const sec = Math.max(1, Math.min(5, o.sec || 2.4)), t0 = ctx.currentTime + 0.02, r = rand(919);
+    const bus = withReverb(ctx, gainNode(ctx, out, 1.5), 0.9, 0.22);
+    for (let t = t0; t < t0 + sec; t += 0.08 + r() * 0.2) {
+      noiseHit(ctx, bus, t, { f: 1500 + r() * 2400, q: 0.8 + r(), attack: 0.015 + r() * 0.05, dur: 0.05 + r() * 0.12, peak: 0.16 + r() * 0.2, offset: r() });
+    }
+    for (let k = 0; k < Math.round(sec * 2); k++) {
+      noiseHit(ctx, bus, t0 + r() * sec, { f: 650 + r() * 600, sweep: 330, q: 2.2, attack: 0.03, dur: 0.13, peak: 0.2, offset: r() });
+    }
+    [0.15, 0.47, 0.76].forEach((p, k) => {
+      const t = t0 + p * sec + r() * 0.08;
+      tone(ctx, bus, t, { f: 118 - k * 10, to: 52, glide: 0.1, dur: 0.2, peak: 0.42 });
+      noiseHit(ctx, bus, t, { pink: true, type: 'lowpass', f: 620, dur: 0.11, peak: 0.36, offset: r() });
+    });
+    for (let k = 0; k < Math.round(sec * 1.7); k++) {
+      noiseHit(ctx, bus, t0 + 0.18 + k * 0.58 + r() * 0.12, { pink: true, f: 1250, q: 1.2, attack: 0.01, dur: 0.12, peak: 0.55, offset: r() });
+    }
+    return { dur: sec + 0.6 };
+  };
+
+  // 衝撃のあとの高い耳鳴り「キーーン」。小さく、ゆっくり入って長く残り、消える。下に、耳が詰まったような低いこもり
+  //   sec 長さ(既定 3.2 秒)
+  S.ringing = (ctx, out, o = {}) => {
+    const sec = Math.max(1, Math.min(8, o.sec || 3.2)), t = ctx.currentTime + 0.02;
+    tone(ctx, out, t, { f: 6050, attack: 0.35, hold: sec - 0.35, dur: 1.7, peak: 0.05 });
+    tone(ctx, out, t + 0.1, { f: 6135, attack: 0.5, hold: sec - 0.6, dur: 1.4, peak: 0.028 });
+    tone(ctx, out, t, { f: 3020, attack: 0.6, hold: sec * 0.5, dur: 1.2, peak: 0.012 });
+    noiseHit(ctx, out, t, { pink: true, type: 'lowpass', f: 210, attack: 0.25, dur: sec * 0.8, peak: 0.22 });
+    return { dur: sec + 1.8 };
+  };
+
+  // 意識が遠のく「……ゥゥゥ」。部屋の空気がこもりながら遠ざかり、水の底のような低いうねりと、遠い心臓が2〜3つ。最後は無音へ
+  //   sec 長さ(既定 4.5 秒)
+  S.fadeAway = (ctx, out, o = {}) => {
+    const sec = Math.max(2, Math.min(9, o.sec || 4.5)), t = ctx.currentTime + 0.02, master = gainNode(ctx, out, 1);
+    const s = ctx.createBufferSource(); s.buffer = pinkBuf(ctx); s.loop = true;
+    const lp = filter(ctx, master, 'lowpass', 2600, 0.9), g = ctx.createGain();
+    lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(110, t + sec);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.75, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+    s.connect(g).connect(lp); s.start(t, 0.7); s.stop(t + sec + 0.1);
+    const osc = ctx.createOscillator(), og = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    osc.frequency.value = 42; lfo.frequency.value = 0.6; lg.gain.value = 0.05;
+    og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.14, t + sec * 0.4); og.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+    lfo.connect(lg).connect(og.gain); osc.connect(og).connect(master);
+    osc.start(t); lfo.start(t); osc.stop(t + sec + 0.1); lfo.stop(t + sec + 0.1);
+    const lpH = filter(ctx, master, 'lowpass', 160, 0.7);
+    [[0.7, 0.5], [0.7 + sec * 0.3, 0.32], [0.7 + sec * 0.68, 0.18]].forEach(([d, v]) => {
+      tone(ctx, lpH, t + d, { f: 56, to: 36, glide: 0.12, dur: 0.18, peak: v, attack: 0.012 });
+      tone(ctx, lpH, t + d + 0.3, { f: 62, to: 40, glide: 0.08, dur: 0.12, peak: v * 0.55, attack: 0.008 });
+    });
+    return { dur: sec + 0.2 };
+  };
+
+  // 最後の弱い息「……は……ぁ」。浅く震える吸う息のあと、長く漏れていく吐く息。喉の奥でかすかにごろつく
+  //   rattle:false ごろつきなし
+  S.lastBreath = (ctx, out, o = {}) => {
+    const t = ctx.currentTime + 0.02;
+    noiseHit(ctx, out, t, { pink: true, f: 1300, sweep: 1750, q: 1, attack: 0.32, dur: 0.14, peak: 0.55, offset: 0.2 });
+    noiseHit(ctx, out, t + 0.12, { pink: true, f: 1500, q: 1.4, attack: 0.05, dur: 0.06, peak: 0.25, offset: 0.9 });
+    const te = t + 0.7, len = 2.1;
+    const s = ctx.createBufferSource(); s.buffer = pinkBuf(ctx);
+    const bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.setValueAtTime(820, te); bp.frequency.exponentialRampToValueAtTime(300, te + len);
+    g.gain.setValueAtTime(0.0001, te); g.gain.exponentialRampToValueAtTime(1.3, te + 0.22); g.gain.exponentialRampToValueAtTime(0.0001, te + len);
+    s.connect(bp).connect(g).connect(out); s.start(te, 1.3); s.stop(te + len + 0.1);
+    if (o.rattle !== false) {
+      const s2 = ctx.createBufferSource(); s2.buffer = pinkBuf(ctx);
+      const lp = ctx.createBiquadFilter(), am = ctx.createGain(), env = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = 480; am.gain.value = 0.5; lfo.type = 'square'; lfo.frequency.setValueAtTime(26, te); lfo.frequency.linearRampToValueAtTime(17, te + len); lg.gain.value = 0.5;
+      env.gain.setValueAtTime(0.0001, te + 0.1); env.gain.exponentialRampToValueAtTime(0.5, te + 0.4); env.gain.exponentialRampToValueAtTime(0.0001, te + len * 0.8);
+      lfo.connect(lg).connect(am.gain); s2.connect(lp).connect(am).connect(env).connect(out);
+      s2.start(te + 0.1, 2.2); lfo.start(te + 0.1); s2.stop(te + len); lfo.stop(te + len);
+    }
+    return { dur: 0.7 + len + 0.2 };
+  };
+
+  // 倒れる。kind ごとに床が違う(〔音:倒れる〕は文の「雪」「階段」で選び分ける・79-screen-xmas-novel.jsx)
+  //   fallFloor 木の床へ: 膝が落ち → 体が重く → 腕か頭が床を打ち → 服がこすれて止まる
+  //   fallSnow 雪へ: 雪がつぶれる「ザフッ」とこもった低い胴鳴り。雪が音を吸うので響かない。粉雪がさらさら落ちる
+  //   fallStairs 階段を落ちる: 段の角に体が当たる「ドッ、ゴッ、ドドッ」がだんだん速く → 下の床で重く止まる
+  S.fallFloor = (ctx, out) => {
+    const t = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.2), 1.2, 0.26), r = rand(4401);
+    tone(ctx, room, t, { f: 140, to: 80, glide: 0.06, dur: 0.12, peak: 0.3 });
+    noiseHit(ctx, room, t, { f: 700, q: 1, dur: 0.06, peak: 0.2, offset: r() });
+    const tb = t + 0.24;
+    tone(ctx, room, tb, { f: 82, to: 34, glide: 0.2, dur: 0.55, peak: 0.62 });
+    noiseHit(ctx, room, tb, { pink: true, type: 'lowpass', f: 380, dur: 0.24, peak: 0.6, offset: r() });
+    noiseHit(ctx, room, tb + 0.01, { f: 520, q: 1.3, dur: 0.08, peak: 0.24, offset: r() });
+    tone(ctx, room, tb + 0.19, { f: 300, to: 190, glide: 0.04, dur: 0.07, peak: 0.16, type: 'triangle' });
+    noiseHit(ctx, room, tb + 0.19, { f: 1100, q: 2, dur: 0.03, peak: 0.14, offset: r() });
+    noiseHit(ctx, room, tb + 0.3, { f: 2400, q: 0.8, attack: 0.08, dur: 0.35, peak: 0.08, offset: r() });
+    return { dur: 1.9 };
+  };
+  S.fallSnow = (ctx, out) => {
+    const t = ctx.currentTime + 0.02, r = rand(5502), bus = gainNode(ctx, out, 1.3);
+    for (let k = 0; k < 60; k++) {
+      noiseHit(ctx, bus, t + Math.pow(r(), 0.7) * 0.28, { f: 800 + r() * 2200, q: 2 + r() * 3, dur: 0.01 + r() * 0.02, peak: 0.25 + r() * 0.35, offset: r() });
+    }
+    tone(ctx, bus, t + 0.03, { f: 66, to: 34, glide: 0.2, dur: 0.4, peak: 0.55 });
+    noiseHit(ctx, bus, t, { pink: true, type: 'lowpass', f: 260, attack: 0.03, dur: 0.3, peak: 0.75, offset: r() });
+    noiseHit(ctx, bus, t + 0.25, { f: 5200, q: 0.5, attack: 0.08, dur: 0.9, peak: 0.05, offset: r() });
+    return { dur: 1.5 };
+  };
+  S.fallStairs = (ctx, out) => {
+    const t0 = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 1.2), 1.5, 0.3), r = rand(6603);
+    const at = [0, 0.34, 0.6, 0.8, 0.97, 1.12, 1.3];
+    at.forEach((d, i) => {
+      const t = t0 + d + r() * 0.03, v = 0.65 + r() * 0.35;
+      tone(ctx, room, t, { f: 120 - r() * 30, to: 55, glide: 0.08, dur: 0.2, peak: 0.42 * v });
+      noiseHit(ctx, room, t, { pink: true, type: 'lowpass', f: 520, dur: 0.1, peak: 0.36 * v, offset: r() });
+      tone(ctx, room, t + 0.004, { f: 330 + r() * 90, to: 210, glide: 0.03, dur: 0.05, peak: 0.13 * v, type: 'triangle' });
+      if (i === 2 || i === 5) creak(ctx, room, t + 0.03, { len: 0.2, from: 40, to: 26, peak: 0.06, body: 820 });
+    });
+    const te = t0 + 1.62;
+    tone(ctx, room, te, { f: 80, to: 32, glide: 0.22, dur: 0.6, peak: 0.62 });
+    noiseHit(ctx, room, te, { pink: true, type: 'lowpass', f: 360, dur: 0.26, peak: 0.6, offset: r() });
+    noiseHit(ctx, room, te + 0.35, { f: 2200, q: 0.8, attack: 0.08, dur: 0.3, peak: 0.06, offset: r() });
+    return { dur: 3.1 };
+  };
+
+  // オルゴールの子守歌(r1130 ミハリの音量の点検 #8426: 前の音 fgSe.nvMusicBox は -26.9dB で、重なる吹雪 -21.7dB に埋もれた)。
+  //   節は前と同じ(E5・D5・C5・A4 を 0・0.42・0.84・1.4 秒)。櫛の歯の音: 高さの芯(sine)+すぐ消える高い倍音(5.4倍・金属の響き)+はじく音。
+  //   小さな箱の中の響きを少し。決め手の手がかりなので、吹雪の環境音より数 dB 上で聞こえる大きさにした
+  S.musicBox = (ctx, out) => {
+    const t0 = ctx.currentTime + 0.02, room = withReverb(ctx, gainNode(ctx, out, 0.9), 1.6, 0.32);
+    const hz = { E5: 659.25, D5: 587.33, C5: 523.25, A4: 440 };
+    [[0, 'E5'], [0.42, 'D5'], [0.84, 'C5'], [1.4, 'A4']].forEach(([d, n], i) => {
+      const t = t0 + d, f = hz[n], v = i === 3 ? 0.9 : 1;
+      tone(ctx, room, t, { f, attack: 0.002, dur: 1.5, peak: 0.34 * v });
+      tone(ctx, room, t, { f: f * 2, attack: 0.002, dur: 0.6, peak: 0.07 * v });
+      tone(ctx, room, t, { f: f * 5.4, attack: 0.001, dur: 0.12, peak: 0.05 * v });
+      noiseHit(ctx, room, t, { f: 5200, q: 3, dur: 0.008, peak: 0.05 * v, offset: 0.17 * i });
+    });
+    return { dur: 3.2 };
+  };
+
   // ---- 一覧(試し聴きのページと資料が読む)------------------------------------
   const LIST = [
     ['knock', 'ノック「ドン、ドン！」(木の扉を拳で)', '事件簿: 扉を叩く(kind: heavy 重い扉 / glass 窓ガラス / soft 小さな「コン」)。1打ごとに少しずつ違う', { count: 3 }],
     ['knockGlass', '窓ガラスを指で叩く「コン……コン」', '事件簿: 窓・鏡を叩く', { count: 2 }],
+    ['knockPound', '扉を荒々しく叩く「ドン！……ドン！」', '事件簿: 拳で重い扉を叩く・叩き続ける(heavy:true で玄関などの重い扉)。叩く間は不揃い', { count: 2 }],
     ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}],
     ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}],
     ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', { count: 4 }],
@@ -549,6 +747,17 @@
     ['clockChime', '柱時計の鐘「ゴォーン……」(低く長く不気味に)', '事件簿: 柱時計が鳴る・十二の鐘(count 打・1.6 秒おき。style:trailer で予告編と同じ音)', { count: 3 }],
     ['clockWind', '柱時計のねじを巻く「ジリ……ジリ……」', '事件簿: ねじを巻く・時計を止める', { count: 7 }],
     ['clockHeavy', '重い振り子の柱時計「コッ……コッ……」', '事件簿: 選択肢を待つ間・広間(1秒に1打。tock:true で低い方)', { count: 4 }],
+    ['heartbeatRace', '速く強く打つ心臓「ドクドクドク」', '事件簿: 襲われる・逃げる・追いつめられる', { beats: 8 }],
+    ['heartbeatFade', '弱まっていく心臓「ドクン……ドクン…………」', '事件簿: 意識が遠のく・死に近づく(1打ごとに間が広がり、弱く、こもる)', { beats: 6 }],
+    ['assault', '襲う一打「ガッ……ゴッ」', '事件簿: 殴られる・後ろから襲われる瞬間(count で2〜3打)', {}],
+    ['struggle', 'もみ合い「ザッ、ドン、ハッ……」', '事件簿: つかみ合う・振りほどこうとする', {}],
+    ['ringing', '耳鳴り「キーーン」(小さく)', '事件簿: 衝撃のあと・頭を打ったあと', {}],
+    ['fadeAway', '意識が遠のく「……ゥゥゥ」', '事件簿: まわりの音がこもって遠ざかる・意識が切れる', {}],
+    ['lastBreath', '最後の弱い息「……は……ぁ」', '事件簿: 息を引き取る', {}],
+    ['fallFloor', '木の床に倒れる「ドサッ……ゴトッ」', '事件簿: 人が床に崩れ落ちる', {}],
+    ['fallSnow', '雪に倒れる「ザフッ」', '事件簿: 雪の庭・山道で倒れる', {}],
+    ['fallStairs', '階段を落ちる「ドッ、ゴッ、ドドッ……ドサッ」', '事件簿: 階段から突き落とされる・転げ落ちる', {}],
+    ['musicBox', 'オルゴールの子守歌「ポロン……」', '事件簿: オルゴールが鳴る(決め手の子守歌)', {}],
   ];
 
   root.MH_SE_SYNTH = {
@@ -566,6 +775,8 @@ const XMAS_NOVEL_LIB_SYNTH = Object.freeze({
   knock: (n) => ({ count: n || 3 }), knockGlass: (n) => ({ count: n || 2 }), stepWood: (n) => ({ count: n > 1 ? n * 2 : 4 }), stepSnow: (n) => ({ count: n > 1 ? n * 2 : 4 }),
   heartbeat: (n) => ({ beats: n > 1 ? n * 2 : 4 }), breath: (n) => ({ count: n || 1 }), drone: () => ({ sec: 6 }), pendulum: (n) => ({ beats: n > 1 ? n * 4 : 6 }),
   wind: (n) => ({ sec: 5, strong: n >= 2 }), typewriter: () => ({ chars: 14 }),
+  // 襲われる・死に近づく場面の音(r1130)。〔音:襲撃×2〕で2打・〔音:鼓動×3〕で6打
+  heartbeatRace: (n) => ({ beats: n > 1 ? n * 2 : 8 }), heartbeatFade: (n) => ({ beats: n > 1 ? n * 2 : 6 }), assault: (n) => ({ count: n || 1 }),
 });
 //  ファイルの音。回数を書けるのは柱時計(n 回打つ)と不吉な鐘(3 で三打のファイル)だけ
 const XMAS_NOVEL_LIB_FILE_GAP = 1700;
@@ -575,15 +786,33 @@ let xmasNovelLibHandles = [];
 //  次の行へ進んだら、まだ鳴らしていない回数だけ取りやめる(鳴っている音はそのまま・帯の音と同じ)
 const xmasNovelLibCancel = () => { xmasNovelLibTimers.forEach((t) => clearTimeout(t)); xmasNovelLibTimers = []; };
 //  事件簿を閉じる・既読飛ばし: 鳴っている音も小さくして止める
-const xmasNovelLibStopAll = () => {
+//    fade … 小さくする秒(既定 0.25。場面が変わったときは 0.8 秒で残響ごと静かに抜く・r1130)
+const xmasNovelLibStopAll = (fade) => {
   xmasNovelLibCancel();
   const hs = xmasNovelLibHandles; xmasNovelLibHandles = [];
-  hs.forEach((h) => { try { if (h && typeof h.stop === 'function') h.stop(0.25); } catch (e) { /* 止められなくても進める */ } });
+  const f = Number.isFinite(fade) && fade > 0 ? fade : 0.25;
+  hs.forEach((h) => { try { if (h && typeof h.stop === 'function') h.stop(f); } catch (e) { /* 止められなくても進める */ } });
 };
-const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h]; } };
+const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-15), h]; } }; // 12打の鐘も全部止められるよう 16 まで(r1130)
 //  kind = 'L.knock' / 'F.clock-strike' など、n = 台本の回数(0 は書いていない)
 //  vol … 0〜2 の倍率(台詞送りの音などは小さく・帯の足音や扉は大きく。書かなければ素材庫の大きさのまま)
 //  more … 合成の音へ足す設定(帯の音の表 XMAS_NOVEL_SE_SEQ から { hard: true } などを渡す・r1126-115 追記13)
+// 素材庫の合成の音がどのつまみ(事件簿の音量)に属するか(2026-11-29 社長「どの音がどれに対応してるかちゃんとしっかりやって」)。
+//   柱時計のチクタク・振り子(時計が刻む音)は「時計」、それ以外(扉・足音・鐘・判・ページ送りなど1回の音)は「効果音」。
+//   対応表: docs/progress/xmas-novel-sound-map.md(tools/novel/xmas-novel-sound-map-check.js が作り、見張る)
+// 素材ごとの基準の大きさのそろえ(dB)。2026-11-29 社長「音量が1でもでかすぎる」(鐘などの素材そのものが大きい)。
+//   400ms ごとの大きさの最大を測り(tools/novel/xmas-novel-se-level-check.js)、-26〜-16dB の幅から外れる物だけ上げ下げした。
+//   上げるのは +6dB まで・割れない範囲。書いていない物は 0(そのまま)。新しい音を足したら、見張りが幅の外を知らせる
+const XMAS_NOVEL_SE_TRIM_DB = Object.freeze({
+  'L.knockGlass': 4.5, 'L.stepWood': 2.5, 'L.stepSnow': 6, 'L.drone': -2, 'L.pendulum': 6, 'L.keys': 3.5, 'L.lockTurn': 2, 'L.decide': 4, 'L.cancel': 5.5,
+  'L.bellToll': -3, 'L.doorCreak': 4, 'L.clockChime': -4,
+  'F.clock-strike': -2.5, 'F.door-slam-far': -2, 'F.fall-heavy': -3.5,
+  // r1130: 扉を叩く録音は、荒々しく叩く合成の下に小さく重ねる(生々しさだけ足す)
+  'F.knock-wood-1': -7, 'F.knock-wood-2': -7, 'F.knock-wood-3': -7, 'F.knock-heavy-1': -6, 'F.knock-heavy-2': -6,
+});
+const xmasNovelSeTrimGain = (kind) => { const db = XMAS_NOVEL_SE_TRIM_DB[kind]; return Number.isFinite(db) ? Math.pow(10, db / 20) : 1; };
+const XMAS_NOVEL_LIB_CLOCK_IDS = Object.freeze(['pendulum', 'clockHeavy']);
+const xmasNovelLibBusOf = (id) => (XMAS_NOVEL_LIB_CLOCK_IDS.includes(id) ? 'clock' : 'se');
 const xmasNovelLibPlay = (kind, n, vol, more) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
@@ -592,20 +821,32 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       const play = typeof Audio_.fgPlaySeFile === 'function' ? Audio_.fgPlaySeFile : Audio_.playSeFile;
       if (typeof play !== 'function') return;
       const file = id === 'bell-toll-omen' && n >= 3 ? 'bell-toll-omen-x3' : id;
-      const times = id === 'clock-strike' ? Math.max(1, Math.min(3, n || 1)) : 1;
+      const times = id === 'clock-strike' ? Math.max(1, Math.min(13, n || 1)) : 1; // r1130: 本文の回数(12回など)だけ打つ。13打まで
       for (let i = 0; i < times; i += 1) {
-        const go = () => { Promise.resolve(play(xmasNovelLibFile(file))).then(xmasNovelLibKeep).catch(() => {}); };
+        const trim = XMAS_NOVEL_SE_TRIM_DB[`F.${file}`] ?? XMAS_NOVEL_SE_TRIM_DB[kind];
+        const go = () => { Promise.resolve(play(xmasNovelLibFile(file), Number.isFinite(trim) ? { db: trim } : undefined)).then(xmasNovelLibKeep).catch(() => {}); };
         if (i === 0) go(); else xmasNovelLibTimers.push(setTimeout(go, i * XMAS_NOVEL_LIB_FILE_GAP));
       }
       return;
     }
     if (/^L\./.test(kind) && typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
       const opts = { ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}), ...(more && typeof more === 'object' ? more : {}) };
-      Promise.resolve(Audio_.nvSynthOut(id === 'pendulum' ? 'clock' : 'se')).then((o) => {
+      Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then((o) => {
         if (!o || !o.ctx || !o.out) return;
-        let out = o.out;
-        if (Number.isFinite(vol) && vol >= 0 && vol !== 1 && vol <= 2) { const g = o.ctx.createGain(); g.gain.value = vol; g.connect(o.out); out = g; }
-        xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
+        // 音ごとに口(g)を1つ作り、その口を小さくすれば止まる止める口を必ず付ける(r1130 社長「いびきみたいな音がいつまでも」「時計音が二重」:
+        //   止める口の無い合成の音は、場面が変わっても鳴り終わるまで残っていた)
+        const gv = (Number.isFinite(vol) && vol >= 0 && vol <= 2 ? vol : 1) * xmasNovelSeTrimGain(kind);
+        const g = o.ctx.createGain(); g.gain.value = gv; g.connect(o.out);
+        const h = window.MH_SE_SYNTH.play(id, o.ctx, g, opts);
+        let done = false;
+        xmasNovelLibKeep({
+          dur: h && h.dur,
+          stop: (fade = 0.25) => {
+            if (done) return; done = true;
+            try { const t = o.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); } catch (e) { /* 止められなくても進める */ }
+            setTimeout(() => { try { if (h && typeof h.stop === 'function') h.stop(0.05); } catch (e) { /* 同上 */ } try { g.disconnect(); } catch (e) { /* 同上 */ } }, Math.round(fade * 1000) + 80);
+          },
+        });
       }).catch(() => {});
     }
   } catch (e) { /* 音が出せなくても読み進める */ }
@@ -623,14 +864,54 @@ const xmasNovelPageSe = () => {
 //    重い振り子の柱時計の低い木の「コッ……コッ……」(素材庫の clockHeavy)を、時計の音の口(事件簿の「時計の音」の音量)から1打ずつ。
 //    合成の口が無い古い作りなら、今までのチクタク(nvClockTick)で
 const XMAS_NOVEL_CLOCK_EVERY = 1000; // 1秒に1打(柱時計の振り子の速さ。前は 0.64 秒)
+//  r1129 追記(社長「相変わらず時計のかちかち音がやすっぽい。もっと雰囲気ある音にしたほうがいい」): 振り子は CC0 の録音(bart「Ticking Clock」)から
+//    「コッ」「タッ」の2つを、高さを下げて高い「カチッ」を削り、広間の響きを付けて作った(素材庫 clock-tick・clock-tock)。
+//    録音を、渡された口(時計の音の口・起動画面は環境音の口)へそのまま流す(音量の経路は変えない)。下に合成の胴鳴りを薄く重ね、
+//    1打ごとに高さ・強さ・間をわずかに揺らし、ときどき歯車がかすかにきしむ。録音がまだ読めていないときは合成だけで鳴らす
+const XMAS_NOVEL_CLOCK_FILES = Object.freeze({ tick: 'F.clock-tick', tock: 'F.clock-tock' });
+const xmasNovelClockBufs = new WeakMap();
+const xmasNovelClockLoad = (ctx) => {
+  let c = xmasNovelClockBufs.get(ctx);
+  if (c) return c;
+  c = {}; xmasNovelClockBufs.set(ctx, c);
+  Object.keys(XMAS_NOVEL_CLOCK_FILES).forEach((k) => {
+    const url = xmasNovelLibFile(XMAS_NOVEL_CLOCK_FILES[k].slice(2));
+    fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej))).then((buf) => { c[k] = buf; }).catch(() => {});
+  });
+  return c;
+};
+let xmasNovelClockN = 0;
+const xmasNovelClockPlay = (ctx, out, tock, vol) => {
+  try {
+    if (!ctx || !out) return false;
+    const bufs = xmasNovelClockLoad(ctx);
+    xmasNovelClockN += 1;
+    const t = ctx.currentTime + 0.01 + Math.random() * 0.045; // 間をわずかに揺らす
+    const v = (Number.isFinite(vol) ? vol : 1) * (0.88 + Math.random() * 0.12);
+    const buf = bufs[tock ? 'tock' : 'tick'];
+    if (buf) {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; src.playbackRate.value = 0.97 + Math.random() * 0.05; g.gain.value = v;
+      src.connect(g).connect(out); src.start(t);
+    }
+    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      const g2 = ctx.createGain(); g2.gain.value = buf ? 0.32 * v : v; g2.connect(out);
+      // 録音と同じ瞬間 t に打つ(r1130 社長「時計音が二重に聞こえる」: 録音だけ 0〜45ms ずらしていて、下の胴鳴りと2打に割れていた)
+      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock, at: t });
+      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09, at: t + 0.12 }); }
+    }
+    return true;
+  } catch (e) { return false; }
+};
 const xmasNovelClockTick = (tock) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
-    if (typeof Audio_.nvSynthOut === 'function' && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) window.MH_SE_SYNTH.play('clockHeavy', o.ctx, o.out, { count: 1, tock: !!tock }); }).catch(() => {});
+    if (typeof Audio_.nvSynthOut === 'function') {
+      Promise.resolve(Audio_.nvSynthOut('clock')).then((o) => { if (o && o.ctx && o.out) xmasNovelClockPlay(o.ctx, o.out, !!tock, 1); }).catch(() => {});
       return;
     }
-    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick || (Audio_.fgSe || Audio_.se || {}).nvTick;
+    // 素材庫が無いときも時計の口(nvClockTick)だけで鳴らす。効果音の口の nvTick へは逃げない(時計の音が2つのつまみに割れるため・対応表)
+    const fn = (Audio_.fgSe || Audio_.se || {}).nvClockTick;
     if (typeof fn === 'function') fn(!tock);
   } catch (e) { /* 鳴らせなくても選べる */ }
 };

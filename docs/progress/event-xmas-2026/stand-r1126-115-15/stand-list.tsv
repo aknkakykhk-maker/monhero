@@ -856,7 +856,7 @@ END-X2	END	切	X2-13s	atsu	troubled	頭に手・困る	ふだん	既定	……�
 C5-5x	END	怖	5-5L-2a	atsu	normal	胸に手・ほほえみ	ふだん	既定	……ゆうべ言ったとおり、写真、拡大してくる。顔が分かれば、全部終わる
 C5-5x	END	怖	5-5L-2s	sorashido	normal	ノートPCを打つ	ふだん	既定	ゆうべ話したとおり、写真を拡大します。顔が分かれば、これ以上、誰も……
 C6-X	END	怖	6-X-3a	atsu	surprise	手のひらを上げて驚く	ふだん	既定	……うそだろ……。あの足跡……！
-C6-X	END	怖	6-X-3s	sorashido	surprise	手を上げて驚く・PC	ふだん	既定	……足跡が……。戻って……！？
+C6-X	END	怖	6-X-3s	sorashido	surprise	手を上げて驚く・PC	ふだん	既定	……この足跡……！？
 C6-X	END	怖	6-X-7	myua	crying	涙ぐむ	寄り	行	開かない……！ かんぬきが、釘で……！
 C6-X	END	怖	6-X-12a	myua	crying	涙ぐむ	ふだん	既定	……あつくん……。あたし、助手なのに……隣に、いなかった……
 C6-X	END	怖	6-X-13a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……あつさん。……黒羽さんと、同じ扉で……
@@ -917,6 +917,11 @@ END-A2	END	切	A2-3	ichika	normal		ふだん	既定	白瀬さま……？ 白瀬
 END-A2	END	切	A2-5a	atsu	troubled	頭に手・困る	ふだん	既定	……ドラちゃんは、ずっとここにいた。じゃあ、白瀬さんを連れていったのは……
 END-A2	END	切	A2-5s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……ドラさんは、一晩じゅう、ここにいました。では、白瀬さんを連れていったのは……
 END-A2	END	切	A2-6	dra	crying		引き	行	(扉の向こうで、声を殺して泣いている)
+END-A2	END	切	A2-11	ichika	normal		ふだん	既定	……白瀬さま、ゆうべ、みなさんにお話しになりたいことがあると……。わたし、明日でいいと、申し上げてしまいました
+END-A2	END	切	A2-13	momosuke	troubled	困り顔・杖	ふだん	既定	だから言ったのに！ ドラちゃんじゃないって、もも、言ったのに……！
+END-A2	END	切	A2-14a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……ドラさんを閉じこめて、安心したのは、自分たちです。……安心したかっただけなんです
+END-A2	END	切	A2-14s	atsu	troubled	頭に手・困る	ふだん	既定	……ドラちゃんを閉じこめて、安心したかったんだ、俺たち。……それだけだった
+END-A2	END	切	A2-18	dra	crying		ふだん	既定	……おでが『おでがやった』って言ったから。……みんな、ぐっすり寝ちゃったんだ
 C4-X	END	怖	4-X-9	ichika	normal		ふだん	既定	この部屋の鍵は、わたしが持っていたのに……。どうして、扉が……
 C4-X	END	怖	4-X-9b	mochimaru	normal		ふだん	既定	(ランタンを持ったまま、立ちつくして)……ゆうべ、わたしが見回りに起きた時、まだ、本当の0時になってなかったっちー……
 C4-X	END	怖	4-X-10a	myua	crying	涙ぐむ	寄り	行	あつくん……。あの時計、早く鳴るって……知ってたのに……！
@@ -926,11 +931,25 @@ END-X7	END	切	X7-13a	sorashido	troubled	あごに手・PCを見る	ふだん	�
 END-X7	END	切	X7-13s	atsu	troubled	頭に手・困る	ふだん	既定	……ばこっちゃんは、もちまるに追いつこうとしただけだろ。1人で見回りさせないようにって。……それだけなのに
 END-M1	END	切	M1-4	mochimaru	normal		ふだん	既定	……もみの木の下の、ももすけさんの箱が……なくなってるっちー……
 END-M1	END	切	M1-5	dra	crying		寄り	行	……もも……。おでが、腕をつかんでれば……
+END-M1	END	切	M1-12	dra	troubled		ふだん	既定	……もも、怖がりなのに。……夜の雪、いちばん嫌いだったのに
+END-M1	END	切	M1-13a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……あつさんの推理は、筋が通っていました。……だから、誰も、止めなかったんです
+END-M1	END	切	M1-13s	atsu	troubled	頭に手・困る	ふだん	既定	……ばこっちゃんの推理、俺も、そうかもって思った。……だから、止めなかった
+END-M1	END	切	M1-17	myua	crying	涙ぐむ	ふだん	既定	……ももすけ、あたしのマフラー、楽しみにしてくれてたのに。……巻いてあげられなかった
 END-M2	END	切	M2-6	ichika	normal		寄り	行	……もちまる。……疑われた夜でさえ、あなたは、みんなの火の番を……
+END-M2	END	切	M2-12	momosuke	crying	涙ぐむ	ふだん	既定	もちちゃん……。疑ったのに……。ももたちが寒くないように、ずっと……
+END-M2	END	切	M2-13a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……もちまるさんは、最後まで、自分の仕事をしていました。疑われていても
+END-M2	END	切	M2-13s	atsu	troubled	頭に手・困る	ふだん	既定	……もちまる、疑われてるのに、火の番やめなかったんだ。……俺たち、何してたんだよ
 END-M3	END	怖	M3-4	myua	crying	涙ぐむ	寄り	行	るびちん……！ るびちん、どこ……！
 END-M3	END	怖	M3-5	mochimaru	normal		ふだん	既定	……もみの木の下の、えるびんさんの箱が、なくなってるっちー……
+END-M3	END	怖	M3-11	dra	troubled		ふだん	既定	……おばけじゃ、ない。……おでは、ずっと、そう言いたかった
+END-M3	END	怖	M3-12	momosuke	crying	涙ぐむ	ふだん	既定	るびちん、足、けがしてたのに……。逃げられなかったんだよ……
+END-M3	END	怖	M3-13a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……亡くなった人を名指しすれば、誰も責めずにすむ。……あつさんは、それを選んでしまった。自分も、止めませんでした
+END-M3	END	怖	M3-13s	atsu	troubled	頭に手・困る	ふだん	既定	……死んだ人のせいにすれば、誰も疑わなくていい。……そんなの、推理じゃなかった
+END-M3	END	怖	M3-17	myua	crying	涙ぐむ	ふだん	既定	……るびちん、いつも、いちばん後ろで、みんなを撮ってくれてたのに。……るびちんの写真、1枚も無いんだよ
 END-M4	END	切	M4-8a	myua	crying	涙ぐむ	寄り	行	あつくん……。ここにいるの、もう、半分だけだよ……
 END-M4	END	切	M4-8s	atsu	crying	目をぬぐう	ふだん	既定	ばこっちゃん……。ばこっちゃんの分まで、守れなかった……
+END-M4	END	切	M4-21a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……あつさんは、自分を閉じこめれば、誰も疑わずにすむと思ったんです。……その間に、扉の外で、3人が
+END-M4	END	切	M4-21s	atsu	troubled	頭に手・困る	ふだん	既定	……ばこっちゃん、自分で鍵かけたんだ。誰も疑わなくていいように、って。……その間に、外で、3人も
 END-M5	END	怖	M5-3a	watson	alert		ふだん	既定	……ソラシドさん。応答してください。……ソラシドさん
 END-M5	END	怖	M5-3s	myua	crying	涙ぐむ	ふだん	既定	あつくん……？ あつくん、返事して……！
 END-M5	END	怖	M5-7a	atsu	crying	目をぬぐう	寄り	行	ばこっちゃん……！ ……俺が、止めてれば……！ 勝負、まだ、ついてないじゃん……！
@@ -939,15 +958,31 @@ END-M5	END	怖	M5-7s	sorashido	troubled	あごに手・PCを見る	ふだん	既
 END-M5	END	怖	M5-8s	myua	crying	涙ぐむ	寄り	行	あつくん……やだ……やだよ……
 END-M6	END	切	M6-3	mochimaru	normal		ふだん	既定	……ももすけさんの箱も、木の下から、なくなってるっちー……
 END-M6	END	切	M6-6	myua	crying	涙ぐむ	寄り	行	……みんなの分。クリスマスに、渡したかったの。……ももの分も、あるのに
+END-M6	END	切	M6-12a	atsu	troubled	頭に手・困る	ふだん	既定	……みゅあ、ごめん。……鍵かけたの、俺だ
+END-M6	END	切	M6-12s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……鍵をかけたのは、自分です。みゅあさんの夜を、閉じこめてしまいました
 END-M7	END	切	M7-3	myua	crying	涙ぐむ	寄り	行	……るびちん……！ なんで、誰も気づかなかったの……！
 END-M7	END	切	M7-4	mochimaru	normal		ふだん	既定	……もみの木の下の、えるびんさんの箱が、なくなってるっちー
 END-M7	END	切	M7-6	kiki	crying	目をぬぐう	ふだん	既定	……窓の音、聞こえたんでつ。何時だったのか、書いておこうとして……ノートが、ここに無くて
+END-M7	END	切	M7-11a	atsu	troubled	頭に手・困る	ふだん	既定	……きき、ノート、俺が書くって言ったのに。……1行も書けなかった
+END-M7	END	切	M7-11s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……ノートは、自分が預かっていました。……なのに、1行も書けませんでした
+END-M7	END	切	M7-12	dra	troubled		ふだん	既定	靴下さん……。おでたちの代わりに、ずっと数えてくれてたんだな
+END-M7	END	切	M7-16	kiki	crying	目をぬぐう	ふだん	既定	……数えられることだけ、数えまつ。……数えられなかった夜のことは、ずっと、ここに残るでつ
 END-M8	END	切	M8-3	mochimaru	normal		ふだん	既定	……ぼくが、もっと早く、鍵を見つけていれば……っちー……
 END-M8	END	切	M8-5a	atsu	crying	目をぬぐう	寄り	行	……鍵をかけたのは、俺たちだ
 END-M8	END	切	M8-5s	sorashido	crying	眼鏡の下の涙をぬぐう	ふだん	既定	……鍵をかけたのは、自分たちです
 END-M8	END	切	M8-6	mochimaru	normal		ふだん	既定	……もみの木の下の、えるびんさんの箱が、なくなってるっちー
+END-M8	END	切	M8-13	dra	crying		ふだん	既定	ビンビン……。扉、開けてやれなかった……。おで、音、聞こえてたのに……
+END-M8	END	切	M8-16	myua	crying	涙ぐむ	ふだん	既定	……るびちん、最後まで、扉のほう、向いてたんだね。……誰か来てくれるって、思ってたんだよ……
 END-M9	END	切	M9-5	ichika	normal		寄り	行	……もちまる。あなたに、鍵を預けたりしなければ。……ごめんなさい、もちまる……
+END-M9	END	切	M9-12	momosuke	crying	涙ぐむ	ふだん	既定	もちちゃん……。鍵、ちゃんと全部、守ってたんだね……
+END-M9	END	切	M9-13a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……鍵は、1本も欠けていません。……鍵の要らない扉が、この宿には、あったんです
+END-M9	END	切	M9-13s	atsu	troubled	頭に手・困る	ふだん	既定	……鍵、全部そろってる。……鍵なんか、最初から、要らなかったんだ
+END-M9	END	切	M9-16	dra	crying		ふだん	既定	もちまる……。おでのクッキー、いつも、こっそり足しといてくれたの、知ってたぞ……
 END-K1	END	切	K1-3	mochimaru	normal		ふだん	既定	……えるびんさんと、ももすけさんの箱だっちー。……お2人とも、お部屋に、いないっちー……
+END-K1	END	切	K1-12	dra	crying		ふだん	既定	……きゅうこ。……ちがうなら、ちがうって、顔を見て言ってくれよ……
+END-K1	END	切	K1-13a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……『ちがうよ』。何が違ったのか。名前か、わけか。……あつさんの推理の、どこかです
+END-K1	END	切	K1-13s	atsu	troubled	頭に手・困る	ふだん	既定	……『ちがうよ』って、何が。名前？ わけ？ ……ばこっちゃんの推理の、どこが
+END-K1	END	切	K1-17	mochimaru	normal		ふだん	既定	……オルゴール、誰も巻いてないのに、夜になると、どこかで鳴ってる気がするっちー……
 C10-L	END	怖	10-L-1	mochimaru	normal		ふだん	既定	……ついてきてくれるっちー？ ありがとうだっちー。ほんとは、ちょっとだけ、怖かったっちー
 C10-L	END	怖	10-L-2a	atsu	normal	胸に手・ほほえみ	ふだん	既定	1人で行かせるわけないじゃん。……灯り、俺が持つよ
 C10-L	END	怖	10-L-2s	sorashido	normal	ノートPCを打つ	ふだん	既定	1人で行かせるわけにはいきません。……灯りは、自分が持ちます
@@ -956,22 +991,37 @@ C10-L	END	怖	10-L-7a	atsu	angry	腕組み・にらむ	寄り	行	誰だ！
 C10-L	END	怖	10-L-7s	sorashido	angry	腕組み・にらむ	ふだん	既定	誰ですか！
 C10-L	END	怖	10-L-10	mochimaru	normal		ふだん	既定	……行っちゃったっちー……
 END-L2	END	切	L2-6	mochimaru	normal		ふだん	既定	(帳面を開いて、最後の行を書く)
+END-L2	END	切	L2-11	mochimaru	normal		ふだん	既定	……ぼく、また、何も分からないまま、帳面を閉じるっちー。……12年前と、同じっちー
+END-L2	END	切	L2-12a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……ランタンの灯りが消えなければ。……あの一瞬が、全部でした
+END-L2	END	切	L2-12s	atsu	troubled	頭に手・困る	ふだん	既定	……あの時、灯りが消えなきゃ。……顔、見えてたかもしれないのに
+END-L2	END	切	L2-18	mochimaru	normal		ふだん	既定	……次に来るお客さまには、ちゃんと、灯りを点けて迎えるっちー
 C11-L	END	不	11-L-1a	atsu	troubled	頭に手・困る	ふだん	既定	……決めない。決めて、また間違えたら……今度こそ、取り返しがつかない
 C11-L	END	不	11-L-1s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……決めません。決めて、また間違えたら、今度こそ、取り返しがつきません
 C11-L	END	不	11-L-2	ichika	normal		ふだん	既定	では、みんなで、ここにいましょう。山道があくまで、誰も、1人にならないように
 C11-L	END	不	11-L-6	dra	troubled		ふだん	既定	(眠らずに、窓の外の雪を見ている。握ったリボンを、離さない)
 END-L1	END	切	L1-6	dra	crying		ふだん	既定	…………(リボンに、顔をうずめる)
+END-L1	END	切	L1-11	myua	troubled	胸の前で手・困る	ふだん	既定	……黒いサンタ、ほんとに、いなくなったのかな。……まだ、あの屋根裏に、いるんぢゃないの……？
+END-L1	END	切	L1-12a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……分かりません。名前を決めなかったので。……決めなかったことも、記録に残ります
+END-L1	END	切	L1-12s	atsu	troubled	頭に手・困る	ふだん	既定	……分かんない。名前、決めなかったから。……決めなかったのも、俺たちだ
+END-L1	END	切	L1-14	dra	crying		ふだん	既定	(心の中で)……おでは、言わない。……言わないまま、ずっと、待つ
+END-L1	END	切	L1-19	myua	troubled	胸の前で手・困る	ふだん	既定	……ドラケン、ずっと握ってたら、手、凍っちゃうよ。……ねえ
 C9-X	END	怖	9-X-2a	atsu	troubled	頭に手・困る	ふだん	既定	きゅうこちゃん！ 待って！！
-C9-X	END	怖	9-X-2s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	きゅうこちゃん！ 待ってください！！
+C9-X	END	怖	9-X-2s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	きゅうこさん！ 待ってください！！
 C9-X	END	怖	9-X-4	kyuko	crying	涙ぐむ	寄り	行	……離して。……離してよ！ 俺は、お母さんの所へ行くんだ！
 C9-X	END	怖	9-X-8	dra	crying		ふだん	既定	きゅうこちゃん……。おで、まだ、何も言えてないのに……！
 C9-X	END	怖	9-X-9	mochimaru	normal		ふだん	既定	……スープ、温めてあったっちー。……今度こそ、飲んでもらうはずだったっちー
 C9-Y	END	怖	9-Y-2a	atsu	troubled	頭に手・困る	引き	行	きゅうこちゃーん！！ 戻ってこーい！！
-C9-Y	END	怖	9-Y-2s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	きゅうこちゃん！！ 戻ってきてください！！
+C9-Y	END	怖	9-Y-2s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	きゅうこさん！！ 戻ってきてください！！
 C9-Y	END	怖	9-Y-3	myua	crying	涙ぐむ	ふだん	既定	きゅきゅー！！ ……きゅきゅってばー！！
 C9-Y	END	怖	9-Y-5	momosuke	crying	涙ぐむ	寄り	行	……聞こえないよ。こんなの、聞こえるわけないよ……！
 C9-Y	END	怖	9-Y-8	dra	crying		ふだん	既定	きゅうこちゃん……。おで、まだ、何も言えてないのに……！
+END-G2	END	切	G2-11	dra	crying		ふだん	既定	……きゅうこ。……おで、ちゃんと言うつもりだった。『見てたぞ。でも、おでは、おまえの味方だ』って
+END-G2	END	切	G2-12a	atsu	troubled	頭に手・困る	ふだん	既定	……あと少しだったんだ。……手が届くところまで、来てたのに
+END-G2	END	切	G2-12s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……あと少しでした。……真相には、手が届いていたのに
+END-G2	END	切	G2-14	mochimaru	normal		ふだん	既定	スープ、毎晩、1人分多く作ってるっちー。……いつ帰ってきても、温かいように
 END-G2	END	切	G2-6	ichika	normal		ふだん	既定	……この音。……ええ。わたしたち、ずっと、ここで待っていますからね
+END-G2	END	切	G2-16	dra	crying		ふだん	既定	……この巻き方。……あいつだ。……あいつ、まだ、ねじを巻いてるんだ……！
+END-G2	END	切	G2-18	ichika	normal		ふだん	既定	……あの子のお部屋は、そのままにしておきます。12年待ったのですもの。もう少し、待てますわ
 END-G	END	切	G-4b	kyuko	troubled	箱を抱えて困る	ふだん	既定	(目を閉じたまま)……黒羽のおっちゃん。白瀬さん。……ごめんなさい
 END-G	END	切	G-5b	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	……白瀬さん、本当は、子守歌を歌いたかったんだろうね。……今度は、みんなで歌おう
 END-G	END	切	G-6	kyuko	crying	涙ぐむ	寄り	行	白瀬さんの手紙、読んだよ。……お母さんの曲は、お母さんの名前に戻す。約束する
@@ -1024,13 +1074,20 @@ END-A	END	切	A-4s	atsu	troubled	頭に手・困る	ふだん	既定	……こ�
 END-A	END	切	A-5	myua	troubled	胸の前で手・困る	ふだん	既定	……うん。……でも、ドラケン、なんで、あんなにおだやかな顔……
 END-A	END	切	A-5b	kiki	troubled	ほおに手・困る	ふだん	既定	……ドラさん、最後まで、一度も、言い訳をしなかったでつ
 END-A	END	切	A-7	dra	normal		ふだん	既定	(小さく)……これで、いいんだ。……雪が溶けたら、遠くへ行けよ
+END-A	END	切	A-12	momosuke	crying	涙ぐむ	ふだん	既定	ドラちゃんが、黒いサンタなわけないよ……。もも、ずっと一緒にいたもん……
+END-A	END	切	A-13a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……推理は、通りました。誰も、反論しませんでした。ドラさん本人も。……なのに、少しも、終わった気がしません
+END-A	END	切	A-13s	atsu	troubled	頭に手・困る	ふだん	既定	……推理、通っちゃった。ドラちゃんも、うなずいた。……なのに、なんで、こんなに苦しいんだよ
+END-A	END	切	A-15	myua	crying	涙ぐむ	ふだん	既定	……ドラケン、ばか……。元気なわけ、ないぢゃん……
+END-A	END	切	A-18	kiki	troubled	ほおに手・困る	ふだん	既定	……ドラさんの言い訳、ノートに書く欄、空けておいたでつ。……まだ、空いてまつ
 OUT-A	END	不	OUT-A-2	dra	troubled		ふだん	既定	……ゲームの中のおで、なんで、あんな顔してたんだろうな
 OUT-A	END	不	OUT-A-3	myua	troubled	胸の前で手・困る	ふだん	既定	……なんか、すっきりしないね
 OUT-A	END	不	OUT-A-4	sorashido	normal	ノートPCを打つ	ふだん	既定	記録しておきます。……もう1度、遊ぶべきかもしれません
 END-B	END	怖	B-1b	ichika	normal		ふだん	既定	……雪が、このままやんでいれば。あと1日で、山道があくはずです
+END-B	END	怖	B-5c	momosuke	crying	涙ぐむ	ふだん	既定	……鍵、かけたよね……？ もも、ちゃんと見てたよ……。なんで……
 END-B	END	怖	B-6d	boss	troubled		ふだん	既定	……山道があく前に。……全部、終わらせなきゃ
 END-B	END	怖	B-7b	myua	crying	涙ぐむ	ふだん	既定	ひめちんのノート……途中で、止まってる……やだ……
 END-B	END	怖	B-9b	atsu	troubled	頭に手・困る	ふだん	既定	ドラちゃんの帽子……ドラちゃん……返事、して……
+END-B	END	怖	B-9c	myua	crying	涙ぐむ	ふだん	既定	……誰か、まだ、いるよね？ ……みんな、ホールに、いるよね……？
 END-B	END	怖	B-12	myua	crying	涙ぐむ	寄り	行	あつくん……どこ……？ あつくん……！ ……あつくん、返事して……！
 END-B	END	怖	B-17	boss	troubled		ふだん	既定	……ふふ。……ふふふ、あはははは……
 OUT-B	END	怖	OUT-B-2b	momosuke	crying	涙ぐむ	ふだん	既定	怖……怖すぎ……。もう、ゲームの中、誰もいないじゃん……
@@ -1057,6 +1114,10 @@ C1-O	END	温	1-O-24	erubin	happy	くまのぬいぐるみを掲げて笑う	ふ�
 C1-O	END	温	1-O-25	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	(黒いサンタの帽子をかぶったまま、ケーキをほおばって)……なんか、もう、どうでもよくなっちゃったよぉ笑
 C1-O	END	温	1-O-26	dra	happy		ふだん	既定	きゅうこちゃん、鼻にクリーム、ついてるぞ。えへへ
 C1-O	END	温	1-O-26b	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	(鼻のクリームをぬぐって、みんなの顔を見回して)……みんなとこうしてるの、なんか、いいね。来年も、こうしてたいなぁ
+END-O	END	温	O-11	mochimaru	normal		ふだん	既定	……朝ごはんだっちー。……黒いサンタさんたち、起きるっちー
+END-O	END	温	O-13	dra	happy		ふだん	既定	……おでじゃないぞ。おで、2皿だけだ
+END-O	END	温	O-14	kuroba	normal		ふだん	既定	(フードを脱ぎながら)……二度と着ないからな。……写真は、撮っていないだろうね
+END-O	END	温	O-15	erubin	happy	くまのぬいぐるみを掲げて笑う	ふだん	既定	……ごめん、7枚撮った
 OUT-O	END	温	OUT-O-1	myua	happy	両手を高く上げる・笑う	ふだん	既定	なにこれ！ ゲームの中のみんな、ゆるすぎぢゃん！
 OUT-O	END	温	OUT-O-2	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	ゲームの中の俺、計画、ケーキに負けてんじゃん笑
 OUT-O	END	温	OUT-O-3	dra	happy		ふだん	既定	ゲームの中のおで、ケーキ半分食ってた。えへへ
@@ -1065,11 +1126,15 @@ OUT-O	END	温	OUT-O-5	sorashido	happy	こぶしを上げて笑う	ふだん	既�
 OUT-O	END	温	OUT-O-6	atsu	happy	片手を大きく振る・笑う	ふだん	既定	俺、こっちの終わり方も好きかも笑
 END-O2	END	温	O2-3	dra	happy		ふだん	既定	よし。今夜の謎も、おでに任せろ。……ソラシド、あのちくっとするやつ、もう1本くれ
 END-O2	END	温	O2-4	watson	normal		ふだん	既定	麻酔の針は、残り0本です。……黒いサンタの正体は、まだ、誰も知りません
-OUT-O2	END	温	OUT-O2-1	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	待って、完全にコナンくんのやつぢゃん！ 腕時計じゃなくて、パソコンから針出るの、こわすぎｗ
+END-O2	END	温	O2-11	dra	troubled		ふだん	既定	……針がないと、おで、眠れないぞ
+END-O2	END	温	O2-12	sorashido	normal	ノートPCを打つ	ふだん	既定	では、子守歌で。……ワトソンくん、お願いします
+END-O2	END	温	O2-13	watson	normal		ふだん	既定	了解しました。……ぐぅ……ぐぅ……
+END-O2	END	温	O2-14	atsu	happy	片手を大きく振る・笑う	ふだん	既定	それ、ばこっちゃんのいびきのまねじゃん！笑
+OUT-O2	END	温	OUT-O2-1	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	待って、パソコンから針出るの、こわすぎw
 OUT-O2	END	温	OUT-O2-2	dra	happy		ふだん	既定	ゲームの中のおで、寝てただけで、名探偵になってた。えへへ
 OUT-O2	END	温	OUT-O2-3	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……自分の声まね、あんなに低かったですか
 OUT-O2	END	温	OUT-O2-4	momosuke	happy	目を閉じて大笑い・杖	ふだん	既定	ソラちゃんのいびきのまね、うますぎw
-OUT-O2	END	温	OUT-O2-5	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	でもさ、推理はちゃんと合ってるのが、ずるいよねぇ笑
+OUT-O2	END	温	OUT-O2-5	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	でもさ、寝たまましゃべってるのに、ちょっと名探偵っぽいの、ずるいよねぇ笑
 OUT-O2	END	温	OUT-O2-6	atsu	happy	片手を大きく振る・笑う	ふだん	既定	ばこっちゃん、あの機能、本物のパソコンについてないよね？笑
 OUT-O2	END	温	OUT-O2-7	sorashido	happy	こぶしを上げて笑う	ふだん	既定	……ノーコメントです笑
 C7-V	END	日	7-V-2	myua	surprise	両手でほほを押さえる	ふだん	既定	えっ、あたし！？ ……ま、まぢ？
@@ -1089,6 +1154,10 @@ C7-V	END	日	7-V-17	ichika	normal		ふだん	既定	ふふっ。……では、�
 C7-V	END	日	7-V-18	atsu	happy	片手を大きく振る・笑う	ふだん	既定	……っ、ははっ。みゅあ、それは、さすがに無理あるって笑
 C7-V	END	日	7-V-19	myua	angry	腰に手・ふくれる	ふだん	既定	え〜！ 勘は、当たってるはずなのに〜！
 C7-V	END	日	7-V-21	sorashido	happy	こぶしを上げて笑う	ふだん	既定	……記録します。容疑者、サンタさん。アリバイは、毎年12月24日の夜だけ、ありません笑
+END-O3	END	温	O3-10	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	ほら！ クッキー、なくなってるぢゃん！ サンタさん、来たんだよ！ 勘、当たってたぢゃん！
+END-O3	END	温	O3-11	dra	troubled		ふだん	既定	(口のまわりのくずを、そっとぬぐう)……おで、何も知らない
+END-O3	END	温	O3-12	kiki	troubled	ほおに手・困る	ふだん	既定	……ドラさんの帽子から、また、くずが落ちてまつ
+END-O3	END	温	O3-14	myua	surprise	両手でほほを押さえる	ふだん	既定	……ほらね！？ サンタさんぢゃん！！
 OUT-O3	END	温	OUT-O3-1	myua	angry	腰に手・ふくれる	ふだん	既定	ちょっと！ ゲームの中のあたし、ポンコツすぎぢゃん！
 OUT-O3	END	温	OUT-O3-2	atsu	happy	片手を大きく振る・笑う	ふだん	既定	いや、でも、ひげの所は、ちょっと説得力あった笑
 OUT-O3	END	温	OUT-O3-3	kiki	happy	箱を胸に笑う	ふだん	既定	白いひげの手がかり、本当に1つも出てこないでつ……
@@ -1108,6 +1177,8 @@ C1-O4	END	温	1-O4-12	kyuko	surprise	鈴と箱・驚く	寄り	行	わーっ！ 
 C1-O4	END	温	1-O4-13	atsu	happy	片手を大きく振る・笑う	ふだん	既定	きゅうこちゃん、顔、まっ赤笑
 C1-O4	END	温	1-O4-14	sorashido	happy	こぶしを上げて笑う	ふだん	既定	記録しておきます。きゅうこちゃん、照れる、と笑
 C1-O4	END	温	1-O4-15	dra	happy		ふだん	既定	ゲームの中のきゅうこちゃんも、こっちのきゅうこちゃんも、おでの仲間だ。えへへ
+END-O4	END	温	O4-11	momosuke	happy	目を閉じて大笑い・杖	ふだん	既定	ねえ、来年も、こうしようね！ ゲームの中じゃなくて、こっちで！
+END-O4	END	温	O4-12	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	……ほい。来年も、耳あて、持ってくるよ
 IF1-1	END	切	IF1-1-3a	atsu	normal	胸に手・ほほえみ	ふだん	既定	白瀬さん。……夜まで、俺、そばにいてもいい？
 IF1-1	END	切	IF1-1-3s	sorashido	normal	ノートPCを打つ	ふだん	既定	白瀬さん。夜まで、自分がおそばにいても、いいですか
 IF1-1	END	切	IF1-1-4	shirase	normal		ふだん	既定	……どうして、ですか
@@ -1135,7 +1206,7 @@ IF1-3	END	切	IF1-3-7	kiki	crying	目をぬぐう	ふだん	既定	……ちゃ�
 IF1-3	END	切	IF1-3-9	boss	crying		引き	行	……聞こえてたよ。全部
 IF1-3	END	切	IF1-3-11b	myua	crying	涙ぐむ	ふだん	既定	……うそ。きゅきゅ……？ なんで、そんなかっこう……
 IF1-3	END	切	IF1-3-11ca	atsu	troubled	頭に手・困る	ふだん	既定	……きゅうこ、ちゃん……？
-IF1-3	END	切	IF1-3-11cs	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……きゅうこちゃん……？
+IF1-3	END	切	IF1-3-11cs	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……きゅうこさん……？
 IF1-3	END	切	IF1-3-12	kyuko	crying	涙ぐむ	寄り	行	一晩じゅう、鏡の裏で待ってたんだ。……来なかったね、白瀬さん
 IF1-3	END	切	IF1-3-13	kyuko	crying	涙ぐむ	ふだん	既定	来たら、閉めるつもりだった。あの夜のお母さんと、同じ寒さの中に。……でも、来なかった。来ないで、ちゃんと、ごめんなさいって言った
 IF1-3	END	切	IF1-3-14	shirase	normal		ふだん	既定	(息を飲む)……あの夜の、お母さん……。あなた、カノンさんの……
@@ -1144,8 +1215,14 @@ IF1-3	END	切	IF1-3-17	dra	crying		寄り	行	きゅうこちゃん……。お�
 IF1-3	END	切	IF1-3-18	kyuko	crying	涙ぐむ	ふだん	既定	……ドラちゃんは、悪くないよ。……でも、黒羽さんは、もう戻らない。俺が、そうした。それは、変わらないんだ
 IF1-3	END	切	IF1-3-19a	atsu	normal	胸に手・ほほえみ	ふだん	既定	……うん。変わらない。だから、全部、ちゃんと話そう。今度は、扉の外じゃなくて、ここで
 IF1-3	END	切	IF1-3-19s	sorashido	normal	ノートPCを打つ	ふだん	既定	……はい。変わりません。だから、全部、話しましょう。今度は、扉の外ではなく、ここで
+END-I1	END	切	I1-12	dra	troubled		ふだん	既定	……おで、ふもとまで、ついてく。……それくらいは、させてくれ
+END-I1	END	切	I1-13	shirase	normal		ふだん	既定	わたしも、話します。12年前の聖夜のこと。わたしが閉めた扉のこと。……今度は、黙っていません
+END-I1	END	切	I1-14a	atsu	troubled	頭に手・困る	ふだん	既定	……きゅうこちゃんが黒羽さんにしたことは、なくならない。白瀬さんが閉めた扉も。……でも、話す人が、2人になった
+END-I1	END	切	I1-14s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	きゅうこさんのしたことも、白瀬さんの閉めた扉も、消えません。……それでも、語る人が、2人になりました
+END-I1	END	切	I1-18	mochimaru	normal		ふだん	既定	……黒羽さんの席にも、スープ、置いておくっちー。……冷めたら、ぼくが飲むっちー
+END-I1	END	切	I1-19	myua	troubled	胸の前で手・困る	ふだん	既定	……あたし、ほっとしていいのか、分かんない。……でも、白瀬さんが手袋してるの見て、ちょっとだけ、泣きそうになった
 OUT-IF1	END	温	OUT-IF1-2	kiki	crying	目をぬぐう	ふだん	既定	……白瀬さん、ちゃんと話せたでつ。……ゲームの中の私、待っててよかったでつ
-OUT-IF1	END	温	OUT-IF1-3	dra	troubled		ふだん	既定	でも、黒羽のおっちゃんは、戻らなかったな
+OUT-IF1	END	温	OUT-IF1-3	dra	troubled		ふだん	既定	でも、黒羽さんは、戻らなかったな
 OUT-IF1	END	温	OUT-IF1-4	sorashido	normal	ノートPCを打つ	ふだん	既定	1人を守っても、もう1人は戻らない。……『もしも』でも、そこは変えなかったんですね
 OUT-IF1	END	温	OUT-IF1-5	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	……手袋、あったかそうだったな。ゲームの中の俺、ちょっとだけ、救われてた。……ちょっとだけ、な
 IF2-2	END	怖	IF2-2-4	mochimaru	normal		ふだん	既定	はいっちー！ スープ、ずっと温めてあるっちー！
@@ -1158,6 +1235,8 @@ IF2-4	END	温	IF2-4-3	ichika	normal		ふだん	既定	ふふっ、今年は、�
 IF2-4	END	温	IF2-4-5	ichika	normal		ふだん	既定	……あの子。きっと、すてきなお嬢さんになっているんでしょうね
 IF2-4	END	温	IF2-4-6	mochimaru	normal		ふだん	既定	オーナー、『息子』って書いてあるっちー
 IF2-4	END	温	IF2-4-7	ichika	normal		ふだん	既定	……あら。……あらあら。ふふっ、12年も、わたし、見まちがえていたんですね
+END-I2	END	温	I2-12	mochimaru	normal		ふだん	既定	スープ、今年も、あったかいうちにどうぞっちー
+END-I2	END	温	I2-13	ichika	normal		ふだん	既定	祖父が、よく申しておりました。扉を1つ開けておくだけで、守れる物がある、と
 OUT-IF2	END	温	OUT-IF2-2	momosuke	crying	涙ぐむ	ふだん	既定	……よかったぁ。カノンさん、帰ってこれたんだね……
 OUT-IF2	END	温	OUT-IF2-3	myua	happy	両手を高く上げる・笑う	ふだん	既定	イチーカさん、12年も見まちがえてたの、ちょっと笑っちゃったぢゃん
 OUT-IF2	END	温	OUT-IF2-4	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	ふもとの薬屋の戸は、どっちの夜も開いてたんだよね。……ここの扉が1つ開いてるだけで、こんなに変わるんだね
@@ -1178,7 +1257,7 @@ IF3-3	END	切	IF3-3-3	kyuko	crying	涙ぐむ	ふだん	既定	……どうして
 IF3-3	END	切	IF3-3-4	kyuko	crying	涙ぐむ	寄り	行	お母さんが閉め出された、あの13分を……。あの人たちにも、同じ寒さを、って……ずっと、それだけ考えてきたのに……
 IF3-3	END	切	IF3-3-5	dra	crying		ふだん	既定	きゅうこちゃん……！
 IF3-3	END	切	IF3-3-7a	atsu	troubled	頭に手・困る	ふだん	既定	……針を戻したの、俺なんだ。ごめん。……でも、その13分は、きゅうこちゃんのお母さんの物だよ。誰かを閉め出すための物じゃない
-IF3-3	END	切	IF3-3-7s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……針を戻したのは、自分です。すみません。……でも、その13分は、きゅうこちゃんのお母さんの物です。誰かを閉め出すために、使ってほしくなかった
+IF3-3	END	切	IF3-3-7s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……針を戻したのは、自分です。すみません。……でも、その13分は、きゅうこさんのお母さんの物です。誰かを閉め出すために、使ってほしくなかった
 IF3-3	END	切	IF3-3-9	shirase	normal		ふだん	既定	……『お母さんが閉め出された』……。あなた、カノンさんの……
 IF3-3	END	切	IF3-3-11	shirase	normal		寄り	行	……ごめんなさい。12年前、0時の鐘で、裏口を閉めたのは、わたしです。外に、あなたのお母さんがいたなんて、知らなかった。……知らなかったでは、すまないけれど
 IF3-3	END	切	IF3-3-13	kuroba	normal		ふだん	既定	……………
@@ -1197,6 +1276,13 @@ IF3-4	END	温	IF3-4-13a	atsu	normal	胸に手・ほほえみ	ふだん	既定	�
 IF3-4	END	温	IF3-4-14a	sorashido	happy	こぶしを上げて笑う	ふだん	既定	……はい。推理はしていませんが。今回は、これでいいんです
 IF3-4	END	温	IF3-4-13s	sorashido	normal	ノートPCを打つ	ふだん	既定	あつさん。今回は、事件が起きませんでしたね
 IF3-4	END	温	IF3-4-14s	atsu	happy	片手を大きく振る・笑う	ふだん	既定	うん。推理はしてないけど。……今回は、これでいい
+END-I3	END	温	I3-12	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	……行ってくるね。帰ってこられるかは、分からないけど。……オルゴール、たまに巻いてくれる？
+END-I3	END	温	I3-13	ichika	normal		ふだん	既定	ええ。毎晩、0時の鐘のあとに。……ここは、あなたの帰ってくる場所ですから
+END-I3	END	温	I3-14a	atsu	normal	胸に手・ほほえみ	ふだん	既定	……ばこっちゃん。今回の勝負、どっちの勝ち？
+END-I3	END	温	I3-15a	sorashido	normal	ノートPCを打つ	ふだん	既定	引き分けです。……解く謎が、1つも無かったので
+END-I3	END	温	I3-14s	sorashido	normal	ノートPCを打つ	ふだん	既定	あつさん。今回の勝負は、どちらの勝ちでしょう
+END-I3	END	温	I3-15s	atsu	normal	胸に手・ほほえみ	ふだん	既定	引き分け。……解く謎、1つも無かったし
+END-I3	END	温	I3-18	ichika	normal		ふだん	既定	ふふっ。……ええ、聞こえていますとも。毎晩、0時の鐘のあとに
 OUT-IF3	END	温	OUT-IF3-2	myua	crying	涙ぐむ	寄り	行	……全員、いた。……全員、いたよぉ……
 OUT-IF3	END	温	OUT-IF3-3	atsu	normal	胸に手・ほほえみ	ふだん	既定	……本当の夜は、こうはならなかったんだよね。黒羽さんも、白瀬さんも
 OUT-IF3	END	温	OUT-IF3-4	sorashido	normal	ノートPCを打つ	ふだん	既定	はい。本当の夜を最後まで見たから、この13分を戻せた。……戻せるのは、たぶん、一度きりです
@@ -1304,6 +1390,9 @@ OUT-DE1	END	温	OUT-DE1-5	kyuko	troubled	箱を抱えて困る	ふだん	既定	
 OUT-DE1	END	温	OUT-DE1-6	erubin	happy	くまのぬいぐるみを掲げて笑う	ふだん	既定	じゃあ、次の事件は、最初から、みんなで前の列に並ぼうね
 END-DE2	END	怖	DE2-8	mochimaru	normal		ふだん	既定	……オーナー？ ……オーナー！
 END-DE2	END	怖	DE2-9	erubin	crying	涙ぐむ	寄り	行	(心の中で)……鍵のある扉ばかり、数えてた。鍵の要らない道が、すぐ横にあったのに
+END-DE2	END	怖	DE2-21	mochimaru	normal		ふだん	既定	……オーナーは、ずっと、あの部屋を守ってきたっちー。誰かを疑うのも、疑われるのも、いちばん嫌いな人だったっちー
+END-DE2	END	怖	DE2-22	dra	troubled		ふだん	既定	(リボンを握ったまま、暖炉わきの板の隙間を、じっと見ている)
+END-DE2	END	怖	DE2-23	erubin	troubled	あごに手・困る	ふだん	既定	……ピントは、合ってたんだ。……でも、撮る物を、まちがえた
 END-DE3	END	切	DE3-11	dra	crying		ふだん	既定	……ビンビン……。待てって、言ったぞ……。おで、待てって……
 DE-3-M2	C3	不	DE-3-M2-2	erubin	troubled	あごに手・困る	ふだん	既定	……白瀬さん、お茶、少しだけ飲んでくれた。『取り返しのつかないこと』って、何だったんだろう
 DE-3-M2	C3	不	DE-3-M2-4	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	夜の窓は、鏡みたいになるでしょ。前を見ながら、後ろも見られるんだ。……見回りには、ちょうどいいよ
@@ -1452,6 +1541,7 @@ END-DKN1	END	切	DKN1-7	dra	normal		ふだん	既定	おでも、ついていく
 END-DKN1	END	切	DKN1-9	kiki	crying	目をぬぐう	寄り	行	……数は、うそをつかないでつ。……でも、数えるのが遅かったら、間に合わないんでつね
 END-DKN1	END	切	DKN1-10	ichika	normal		ふだん	既定	もちまるの見回りの帳面……最後のページを、読みましょうね
 END-DKN1	END	切	DKN1-12	myua	crying	涙ぐむ	ふだん	既定	(マフラーを、もちまるの帳面の隣に置く)……みんなの分、編んだのに
+END-DKN1	END	切	DKN1-18	kiki	troubled	ほおに手・困る	ふだん	既定	……次は、数えるのを、もっと早く始めまつ。……線を、引かなくていいように
 OUT-DKN1	END	切	OUT-DKN1-2	kiki	troubled	ほおに手・困る	ふだん	既定	……ゲームの中の私、数えるのが、遅かったでつ
 OUT-DKN1	END	切	OUT-DKN1-3	myua	troubled	胸の前で手・困る	ふだん	既定	ひめちんのせいぢゃないよ。……あたしだって、ゲームの中で、マフラー編んでただけだし
 OUT-DKN1	END	切	OUT-DKN1-4	sorashido	normal	ノートPCを打つ	ふだん	既定	1回目の推理の時に、ききさんの表があれば。……もう1度、読み直しましょう
@@ -1465,6 +1555,7 @@ DK-1-Y	END	日	DK-1-Y-13	kiki	surprise	手を振るように開いて驚く	寄�
 DK-1-Y	END	日	DK-1-Y-14	issa	normal		ふだん	既定	おおー、大成功！ ……あれ？ 止めるボタン、どこにつけたっけ
 DK-1-Y	END	日	DK-1-Y-15	kiki	troubled	ほおに手・困る	ふだん	既定	……10万……数えすぎて……頭が、あつい、でつ……
 DK-1-Y	END	日	DK-1-Y-18	issa	normal		ふだん	既定	……あちゃー。……えっと。ネジが1本、余ってるんだけど。……これ、どこのだろ
+END-O5	END	日	O5-11	myua	troubled	胸の前で手・困る	ふだん	既定	ひめちん、どこ行ったの……？ サンタの帽子とノートだけ、テーブルに置いてあるんだけど……
 OUT-O5	END	温	OUT-O5-2	kiki	troubled	ほおに手・困る	ふだん	既定	……ゲームの中の私、10万まで数えて、ボンってなりまちた……
 OUT-O5	END	温	OUT-O5-3	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	ひめちん、ボンって！ 帽子だけ残ってたの、まぢ笑った笑
 OUT-O5	END	温	OUT-O5-4	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……あの白衣の人。どこかで見たような気がします。あのピースの形に、見覚えが……
@@ -1474,6 +1565,7 @@ DK-1-Z	END	日	DK-1-Z-3	kiki	troubled	ほおに手・困る	ふだん	既定	…
 DK-1-Z	END	日	DK-1-Z-7	kiki	surprise	手を振るように開いて驚く	ふだん	既定	……自分で、入ったんでつか……！
 DK-1-Z	END	日	DK-1-Z-9	kiki	troubled	ほおに手・困る	ふだん	既定	……あと1つ、でつ。あと1つで、大成功だったのに
 DK-1-Z	END	日	DK-1-Z-13	kiki	troubled	ほおに手・困る	ふだん	既定	……ネジは、数えないでおきまつ
+END-O6	END	日	O6-11	kiki	troubled	ほおに手・困る	ふだん	既定	……博士さん。大成功でつ。……でも、もう、自分で入っちゃだめでつ
 OUT-O6	END	温	OUT-O6-2	atsu	troubled	頭に手・困る	ふだん	既定	……あの博士、自分で入ったんだ笑
 OUT-O6	END	温	OUT-O6-3	myua	troubled	胸の前で手・困る	ふだん	既定	ピースのまま倒れてるの、ずるい。笑っていいのか分かんないぢゃん笑
 OUT-O6	END	温	OUT-O6-4	sorashido	normal	ノートPCを打つ	ふだん	既定	あのピースの影……やはり、どこかで会った気がします
@@ -1497,6 +1589,11 @@ DK-7-X	END	切	DK-7-X-2s	kiki	troubled	ほおに手・困る	ふだん	既定	�
 DK-7-X	END	切	DK-7-X-3	dra	normal		ふだん	既定	(長い間、黙って、ききを見ている)……そうか。靴下さんが、そう数えたなら
 DK-7-X	END	切	DK-7-X-6	kiki	crying	目をぬぐう	ふだん	既定	(……鐘、早いでつ。ドラさんは、部屋の中。……じゃあ、誰が、針を……)
 END-DK2	END	切	DK2-4	kiki	crying	目をぬぐう	寄り	行	……数えるのが、怖いでつ。次に数えたら、また、減ってる気がして
+END-DK2	END	切	DK2-21a	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……ききさんの数は、まちがっていませんでした。まちがえたのは、自分の推理です
+END-DK2	END	切	DK2-21s	atsu	troubled	頭に手・困る	ふだん	既定	……きき、数、合ってたんだよ。まちがえたのは、俺の推理だ
+END-DK2	END	切	DK2-22	myua	crying	涙ぐむ	ふだん	既定	ひめちん、自分のせいにしないで……。ひめちんのノート、いちばん正しいのに……
+END-DK2	END	切	DK2-25	dra	troubled		ふだん	既定	……靴下さん。今日は、減ってないぞ。……だから、数えて、だいじょうぶだ
+END-DK2	END	切	DK2-27	kiki	crying	目をぬぐう	ふだん	既定	……数がまちがってないなら、まちがえたのは、数えなかったところでつ。……どこを、数え忘れたんでつか……
 DM-3-1	C3	切	DM-3-1-2	myua	normal	両手を下げる・ほほえみ	ふだん	既定	今夜は、あたしと組も。……るびちんから聞いた？ 白瀬さん、12年前のこと、言いかけてやめたって。ずっと前から抱えてる、ないしょの話し方
 DM-3-1	C3	切	DM-3-1-4	myua	normal	両手を下げる・ほほえみ	ふだん	既定	ドラケンは『何も見てない』って言った。イチーカさんは、開かずの部屋の話になると、笑ってごまかす。……みんな、何か黙ってる
 DM-3-1	C3	切	DM-3-1-5	myua	troubled	胸の前で手・困る	ふだん	既定	黙ってるのは、悪いことだけぢゃないの。あたしにも、ないしょ、あるし。……だから、1本ずつ、理由を見つけてほどきたい
@@ -1649,11 +1746,15 @@ DM-7-X	END	切	DM-7-X-7	dra	normal		ふだん	既定	みゅあ。……もう、
 END-DM2	END	切	DM2-4	myua	crying	涙ぐむ	ふだん	既定	……あたしが、ほどいたから。ドラケン、ほどかれたくないないしょを守るために、ぜんぶ、ひとりで……
 END-DM2	END	切	DM2-5a	atsu	troubled	頭に手・困る	ふだん	既定	……みゅあのせいじゃない。俺も、何も言えなかった
 END-DM2	END	切	DM2-5s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……みゅあさんのせいでは、ありません。自分も、何も言えませんでした
+END-DM2	END	切	DM2-21	momosuke	crying	涙ぐむ	ふだん	既定	ドラちゃんが、そんなことするわけないよ……！ ねえ、みんな、なんで黙ってるの……！
 DM-9-X	END	怖	DM-9-X-2	myua	crying	涙ぐむ	ふだん	既定	きゅきゅ！ 顔、見せて！ ちゃんと話したら、分かるから！
 DM-9-X	END	怖	DM-9-X-4	kyuko	crying	涙ぐむ	寄り	行	……来ないで、みゅあねぇ。……今、顔、見られたら……俺、戻れなくなる
 DM-9-X	END	怖	DM-9-X-9	myua	crying	涙ぐむ	ふだん	既定	……近づきすぎた。……顔なんか見なくても、声だけで、よかったのに……！
 END-DM3	END	切	DM3-4	myua	crying	涙ぐむ	ふだん	既定	……あたし、顔を見れば、分かるって思ってた。……でも、きゅきゅは、見られたくなかったんだ
 END-DM3	END	切	DM3-5	dra	troubled		ふだん	既定	みゅあ……。おで、春になったら、探しに行く。……そのマフラー、持っててくれ
+END-DM3	END	切	DM3-13	myua	crying	涙ぐむ	ふだん	既定	……見つからなかったなら、まだ、どこかにいるかもしれないぢゃん。……あたし、そう思うことにする
+END-DM3	END	切	DM3-16	dra	troubled		ふだん	既定	……みゅあ。……あいつは、顔を見られたくなかったんじゃない。……見られたら、帰ってきたくなるから、逃げたんだ
+END-DM3	END	切	DM3-17	myua	crying	涙ぐむ	ふだん	既定	……ドラケン、それ、ずるいよ。……だったら、待つしかないぢゃん
 HJ-1	END	怖	HJ-1-5	momosuke	troubled	困り顔・杖	ふだん	既定	……ねえ。今の、誰か、一緒に歌ってない……？
 HJ-1	END	怖	HJ-1-6	mochimaru	normal		ふだん	既定	き、気のせいっちー。……ぼく、数えるっちー。数えると、落ち着くっちー
 HJ-1	END	怖	HJ-1-8	mochimaru	normal		ふだん	既定	……8、9、10。……11
@@ -1690,7 +1791,26 @@ HJ-6	END	温	HJ-6-7	momosuke	crying	涙ぐむ	ふだん	既定	……もちち�
 HJ-6	END	温	HJ-6-8a	atsu	normal	胸に手・ほほえみ	ふだん	既定	……もちまる、今の、ちょっと名探偵よりかっこよかった
 HJ-6	END	温	HJ-6-8s	sorashido	normal	ノートPCを打つ	ふだん	既定	……もちまるさん。今のは、自分の推理より、ずっと正しい答えだったと思います
 HJ-6	END	温	HJ-6-9	mochimaru	normal		ふだん	既定	ぼく、うそは書けないっちー。……来た人を、来なかったことには、できないっちー
+END-H1	END	切	H1-11	momosuke	troubled	困り顔・杖	ふだん	既定	……もも、ずっと、もちちゃんとドラちゃんの手、握ってたよね？ ……ね？
+END-H1	END	切	H1-12	dra	troubled		ふだん	既定	うん。おでの左は、ももだった。……右は、もちまるだ。……たぶん
+END-H1	END	切	H1-13	mochimaru	normal		ふだん	既定	ぼくの右は、ドラっちー。……左は、えっと……
+END-H1	END	切	H1-15a	atsu	normal	胸に手・ほほえみ	ふだん	既定	……よし、朝ごはん食べよう。数えるのは、もういい。……今日だけは、俺の勘も黙ってるって
+END-H1	END	切	H1-15s	sorashido	normal	ノートPCを打つ	ふだん	既定	……朝食にしましょう。記録は、ここで閉じます。……数えないほうが正しい夜も、あるんですね
+END-H1	END	切	H1-17	mochimaru	normal		ふだん	既定	……ぼく、10人分しか、よそってないっちー。……でも、器は、ちゃんと洗うっちー。来た人の器は、ちゃんと洗うっちー
+END-H1	END	切	H1-19	momosuke	troubled	困り顔・杖	ふだん	既定	……もちちゃん、宿帳、もう見ないの？
+END-H1	END	切	H1-20	mochimaru	normal		ふだん	既定	見ないっちー。……来た人がいたら、ちゃんと書く。来なかったら、何も書かない。それだけっちー
+END-H2	END	切	H2-11a	myua	troubled	胸の前で手・困る	ふだん	既定	ねえ、この帽子、誰のだっけ。……なんでか、これ持ってると、泣きそうになるんだけど
+END-H2	END	切	H2-11s	watson	thinking		ふだん	既定	……おはようございます。本日の記録を、始めますか。……応答が、ありません
 END-H2	END	切	H2-3	mochimaru	normal		ふだん	既定	……なんでか、器を1つ、多く出しちゃうっちー。……おかしいっちー。毎朝、ちゃんと数えてるのに
+END-H2	END	切	H2-12	momosuke	troubled	困り顔・杖	ふだん	既定	もちちゃん、また1つ多いよ。……でも、なんでかな。その器、片づけないで、って思っちゃう
+END-H2	END	切	H2-15	momosuke	troubled	困り顔・杖	ふだん	既定	……ねえ。ももたち、前は、もっと、にぎやかじゃなかった？ ……気のせい、かな
+END-H3	END	温	H3-11	momosuke	normal	キャンディ杖・ほほえみ	ふだん	既定	……もちちゃん。お客さま、ちゃんと帰れたかな
+END-H3	END	温	H3-12	mochimaru	normal		ふだん	既定	帰ったっちー。丸を付けてくれたっちー。……世話役は、それでいいっちー
+END-H3	END	温	H3-13a	atsu	normal	胸に手・ほほえみ	ふだん	既定	もちまる、今日、ちょっと大きく見える
+END-H3	END	温	H3-13s	sorashido	normal	ノートPCを打つ	ふだん	既定	……もちまるさん。今日の記録の主役は、あなたです
+END-H3	END	温	H3-14	mochimaru	normal		ふだん	既定	ぼく、大きくなってないっちー。……でも、ちょっとだけ、胸を張ってもいいっちー？
+END-H3	END	温	H3-18	dra	normal		ふだん	既定	うん。……おで、もちまるの丸い字、好きだ。……おばけも、たぶん、好きだったと思う
+END-H3	END	温	H3-20	mochimaru	normal		ふだん	既定	……おやすみなさいっちー、お客さま。また来たら、ちゃんと書くっちー
 OUT-HJ	END	温	OUT-HJ-1	momosuke	crying	涙ぐむ	ふだん	既定	むりむりむり！ 今夜、もも、1人で寝られないんだけどw
 OUT-HJ	END	温	OUT-HJ-2	atsu	troubled	頭に手・困る	ふだん	既定	……ゲームの中の俺の字、ほんとに俺の字っぽかった。やめてほしい笑
 OUT-HJ	END	温	OUT-HJ-3	sorashido	troubled	あごに手・PCを見る	ふだん	既定	記録が正しいほど、人がいなくなる。……推理で怖くなるのは、初めてです
@@ -1749,6 +1869,11 @@ JS-6a	END	決	JS-6a-8	dra	crying		ふだん	既定	……きゅうこは、う�
 JS-6a	END	決	JS-6a-10	ichika	normal		寄り	行	……12年、守ってきたのは……あの子の、部屋だったのに
 JS-6b	END	怖	JS-6b-12	boss	normal		ふだん	既定	……あなたは、何も見ていませんものね。ふふっ
 JS-6b	END	怖	JS-6b-13	dra	crying		ふだん	既定	……おで、なにも見てない。……なにも、見てないんだ……
+END-J1	END	切	J1-11	mochimaru	normal		ふだん	既定	……オーナー。ぼく、12年、オーナーがあの部屋を守ってるのを見てたっちー。……守り方を、まちがえたっちー。ぼくも、止められなかったっちー
+END-J1	END	切	J1-13	dra	crying		ふだん	既定	……おで、結べない。きゅうこの結び方、おで、知らないんだ……
+END-J1	END	切	J1-14a	atsu	troubled	頭に手・困る	ふだん	既定	……謎は、解けた。……でも、解けても、きゅうこは起きない
+END-J1	END	切	J1-14s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……謎は、解けました。けれど、解けたことで戻る物は、ひとつもありません
+END-J1	END	切	J1-18	momosuke	crying	涙ぐむ	ふだん	既定	……きゅきゅ、うそついてなかったんだね。……ずっと、自分のお母さんの部屋、見たかっただけなんだね
 JS-P1	END	切	JS-P1-3	ichika	normal		ふだん	既定	(心の中で)あの子が、いつ戻ってきても、何も変わっていないように。……長い髪の、かわいらしい、あの女の子が
 JS-P1	END	切	JS-P1-5	ichika	normal		ふだん	既定	(心の中で)……違う。あの子は、女の子だった。わたしは、覚えている。覚えて、いるのに
 JS-P1	END	切	JS-P1-7	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	(写真立てを手に取って)……ほい、これ、俺だよぉ。この頃、髪長くてさ。よく女の子に間違われたんだ
@@ -1757,6 +1882,9 @@ JS-P1	END	切	JS-P1-8	kyuko	troubled	箱を抱えて困る	ふだん	既定	(オ
 JS-P1	END	切	JS-P1-9	ichika	normal		寄り	行	触らないで！ ……それは、あの子の物です！
 JS-P2	END	切	JS-P2-3	ichika	normal		ふだん	既定	(心の中で)……これで、この部屋は、また、元どおり
 JS-P2	END	切	JS-P2-6	ichika	normal		ふだん	既定	(心の中で)あの子が、ここでしたかったことなら……わたしが、代わりに。そうすれば、あの夜に戻れる気がしたんです
+END-J3	END	切	J3-11	ichika	normal		ふだん	既定	(心の中で)……もう少しだけ。……この部屋が、元どおりになるまで
+END-J3	END	切	J3-14	ichika	normal		ふだん	既定	……カノンさん。……わたしは、何を、お守りしていたのでしょう
+END-J3	END	切	J3-18	ichika	normal		ふだん	既定	(写真を胸に抱いて)……息子さん、だったのですね。……わたしは、12年、何を見ていたのでしょう
 OUT-JS	END	温	OUT-JS-1	myua	troubled	胸の前で手・困る	引き	行	……ちょっと待って。きゅうこ、ここにいるよね？ ちゃんと生きてるよね？
 OUT-JS	END	温	OUT-JS-2	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	ほい、生きてるよぉ。……ゲームの中の俺、死ぬ側になるの、早すぎでしょ笑
 OUT-JS	END	温	OUT-JS-3	dra	crying		ふだん	既定	……きゅうこ、生きててよかった。おで、ほんとに、悲しかったんだぞ
@@ -1787,6 +1915,8 @@ IH-3-2	END	日	IH-3-2-4	issa	normal		ふだん	既定	おおー、スケート�
 IH-3-2	END	日	IH-3-2-6	issa	normal		引き	行	わーっ！ 救助隊が、救助されたーい！
 IH-3-2	END	日	IH-3-2-10	ichika	normal		ふだん	既定	……山道が、さっきより、高く塞がりましたね
 IH-3-2	END	日	IH-3-2-11	dra	troubled		ふだん	既定	おで、掘ったほうがいいか？ ……ピースしてるから、元気なのか？
+END-O7	END	日	O7-11	dra	troubled		ふだん	既定	……掘ったほうが、いいか？
+END-O7	END	日	O7-12	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……掘ると、山道が、また塞がる気がします
 OUT-O7	END	温	OUT-O7-2	atsu	troubled	頭に手・困る	ふだん	既定	……また博士だ。前に倒れてたよね？ なんで元気に来てんの笑
 OUT-O7	END	温	OUT-O7-3	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	『救助されたーい』って言ってた笑 救助隊ぢゃないぢゃん笑
 OUT-O7	END	温	OUT-O7-4	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……博士の出てきた回数、数えておきまつ。……3回目、でつ
@@ -1816,6 +1946,11 @@ KB-8-2	END	不	KB-8-2-5	dra	normal		寄り	行	……うん。おでのだ
 KB-8-2	END	不	KB-8-2-6a	atsu	surprise	手のひらを上げて驚く	ふだん	既定	ドラちゃん！！ ちがっ——
 KB-8-2	END	不	KB-8-2-6s	sorashido	surprise	手を上げて驚く・PC	ふだん	既定	ドラさん！！ ちがいま——
 KB-8-2	END	不	KB-8-2-9	kyuko	crying	涙ぐむ	ふだん	既定	……俺、の……
+END-B2	END	切	B2-12a	atsu	crying	目をぬぐう	ふだん	既定	……俺、何も言えなかった。……言ったら、ドラちゃんが守ってきたものまで、壊れる気がして
+END-B2	END	切	B2-12s	sorashido	crying	眼鏡の下の涙をぬぐう	ふだん	既定	……自分は、何も言えませんでした。言えば、ドラさんが守ってきた物まで、壊してしまう気がして
+END-B2	END	切	B2-17	myua	crying	涙ぐむ	ふだん	既定	……ドラケンの分のマフラー、まだ渡せてないの。……いつ、渡しに行けばいいの
+END-B2	END	切	B2-21a	atsu	troubled	頭に手・困る	ふだん	既定	……ドラちゃん。俺、いつか、ちゃんと言うから。……その時は、怒っていいから
+END-B2	END	切	B2-21s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……ドラさん。いつか、必ず、本当のことを話します。……その時は、怒ってください
 PD-1	END	怖	PD-1-3	dra	normal		ふだん	既定	(小声で)……もちまるが、この棚の上だって言ってたな。……あった
 PD-1	END	怖	PD-1-5	dra	normal		ふだん	既定	……もう0時か。もちまるの見回り、まだかな
 PD-1	END	怖	PD-1-12	dra	surprise		寄り	行	(声にならない)……っ
@@ -1831,9 +1966,14 @@ PD-3	END	切	PD-3-5	dra	crying		ふだん	既定	(心の中で)……この下�
 PD-4	END	不	PD-4-2	dra	troubled		ふだん	既定	(心の中で)毛くずも、かばんの黒い服も、台所に1人だったのも、ぜんぶ、おでのほうを向いてる
 PD-4	END	不	PD-4-3	dra	troubled		ふだん	既定	(心の中で)……それで、いい。誰かが犯人にされるなら、おででいい
 PD-4	END	不	PD-4-5	dra	troubled		寄り	行	……おで、は……
+END-PD1	END	切	PD1-11	dra	troubled		ふだん	既定	(心の中で)……おでが黙ってれば、あの子は、まだ、ふつうの子でいられる
+END-PD1	END	切	PD1-14	dra	crying		ふだん	既定	(心の中で)……おで、何も見てない。……見てないから、あの子は、帰ってこられる
+END-PD1	END	切	PD1-17	dra	troubled		ふだん	既定	(心の中で)……本当のことを言う夜が来たら。……そのときは、おでが、いちばん先に、あの子の隣に立つ
 PD-Y	END	怖	PD-Y-2	dra	surprise		ふだん	既定	……きゅうこちゃん？
 PD-Y	END	怖	PD-Y-4	kyuko	crying	涙ぐむ	ふだん	既定	……っ
 PD-Y	END	怖	PD-Y-7	dra	crying		ふだん	既定	(心の中で)……呼ばなきゃ、よかったのかな。……呼んだのに、止められなかった
+END-PD2	END	切	PD2-12	dra	crying		ふだん	既定	(心の中で)……呼ばなきゃ、知らないふりができた。呼んだから、あの子は、おでからも隠れなきゃいけなくなった
+END-PD2	END	切	PD2-16	dra	troubled		ふだん	既定	(心の中で)……あの子の目、見たら、おで、きっと泣く。……泣いたら、みんなに、ばれる
 OUT-PD	END	温	OUT-PD-1	dra	troubled		ふだん	既定	……ゲームの中のおで、呼んでも、呼ばなくても、つらかったんだな
 OUT-PD	END	温	OUT-PD-2	kyuko	troubled	箱を抱えて困る	ふだん	既定	……なんか、ゲームの中の俺のせいで、ごめんね、ドラちゃん
 OUT-PD	END	温	OUT-PD-3	dra	happy		ふだん	既定	なんで本物のきゅうこちゃんが謝るんだ。えへへ。……おで、こっちのきゅうこちゃんとは、いっぱい話す
@@ -1858,10 +1998,16 @@ PE-5	END	怖	PE-5-8	erubin	troubled	あごに手・困る	ふだん	既定	(心�
 PE-5	END	怖	PE-5-9	erubin	troubled	あごに手・困る	ふだん	既定	(心の中で)でも、あの1枚は、ソラくんにも送ってある。……まだ、終わってない
 PE-6	END	切	PE-6-4	erubin	surprise	箱を差し出して驚く	ふだん	既定	……今の、誰の声……？
 PE-6	END	切	PE-6-6	erubin	crying	涙ぐむ	寄り	行	(心の中で)……また、だ。俺は、また一番後ろで、何もできない
+END-PE1	END	切	PE1-11	erubin	troubled	あごに手・困る	ふだん	既定	(心の中で)……ワトソンくんに送った、鏡の奥の影の写真。……あれを、もっとちゃんと見ていれば
+END-PE1	END	切	PE1-13	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	(心の中で)……一番後ろからじゃないと、撮れない写真もある。……でも、一番後ろにいるだけじゃ、届かない
+END-PE1	END	切	PE1-16	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	(心の中で)……見てるだけの人も、ちゃんと、そこにいる。……写真の影の人も、きっと、そうだった
 PE-Y	END	不	PE-Y-2	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	……いいよ。これが、欲しいんだよね
 PE-Y	END	不	PE-Y-4	boss	troubled		ふだん	既定	……なんで
 PE-Y	END	不	PE-Y-5	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	……写真の中で、ずっと後ろにいた人だよね。……俺も、後ろが好きだから
 PE-Y	END	不	PE-Y-9	erubin	troubled	あごに手・困る	ふだん	既定	(心の中で)……優しくすれば、届くと思ったんだ。……あの手、あんなに震えてたから
+END-PE2	END	切	PE2-11	erubin	troubled	あごに手・困る	ふだん	既定	(心の中で)……返してくれたんだ。……受け取ってくれたわけじゃ、なかったんだ
+END-PE2	END	切	PE2-14	erubin	crying	涙ぐむ	ふだん	既定	(心の中で)……こんな写真、撮れるのに。……どうして、あんな所に、1人で
+END-PE2	END	切	PE2-16	erubin	troubled	あごに手・困る	ふだん	既定	(心の中で)……俺、何を待ってるんだろう。……あの手が、もう一度、出てくるのを？
 OUT-PE	END	温	OUT-PE-1	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	……ゲームの中の俺、ずいぶん後ろにいたがるね。……まあ、本物の俺もかな
 OUT-PE	END	温	OUT-PE-2	myua	angry	腰に手・ふくれる	ふだん	既定	るびちん、1人で通り道に入るの、まぢでやめて！ 見てるこっちが心臓止まるぢゃん！
 OUT-PE	END	温	OUT-PE-3	kyuko	troubled	箱を抱えて困る	ふだん	既定	……えるニキ、ゲームの中の俺、ほんとにごめんね。カメラだけのつもりだったんだよぉ……
@@ -1902,10 +2048,21 @@ PK-6	END	切	PK-6-5	kiki	crying	目をぬぐう	ふだん	既定	……夕方、
 PK-6	END	切	PK-6-6	ichika	normal		ふだん	既定	……12年前の夜も、そうだったそうです。窓の外の影を見て、怖くて、誰も扉を開けなかったと。言い伝えで、お話ししたとおりです
 PK-6	END	切	PK-6-7	ichika	normal		ふだん	既定	でも、ききさんは、書きました。……書いた物は、残ります。あとで、誰かが読めるように
 PK-6	END	切	PK-6-10	kiki	crying	目をぬぐう	寄り	行	……『待ってまつ』
+END-PK1	END	切	PK1-11	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……私の数、役に立ってまつか
+END-PK1	END	切	PK1-12a	atsu	normal	胸に手・ほほえみ	ふだん	既定	立ってる。ききのノートが無かったら、ここまで来られなかった
+END-PK1	END	切	PK1-12s	sorashido	normal	ノートPCを打つ	ふだん	既定	はい。ききさんのノートが無ければ、自分の記録には、穴が空いていました
+END-PK1	END	切	PK1-14	kiki	troubled	ほおに手・困る	ふだん	既定	(心の中で)……次は、書くだけじゃなくて、行くでつ。……音がしたら、ちゃんと
+END-PK1	END	切	PK1-16	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	(心の中で)……まちがえたことも、記録でつ。……消したら、次に、同じまちがいをしまつ
+END-PK1	END	切	PK1-18	ichika	normal		ふだん	既定	……ききさんの字は、まっすぐですね。……あの夜の宿にも、こういう帳面を付ける人がいたら
 PK-Y	END	怖	PK-Y-5	kiki	troubled	ほおに手・困る	ふだん	既定	(小声で)……21時20分。鏡の廊下。……誰も、いないでつ
 PK-Y	END	怖	PK-Y-9	kiki	surprise	手を振るように開いて驚く	ふだん	既定	(……この拍子。どこかで、聞いたことのある歌……？)
 PK-Y	END	怖	PK-Y-11	kiki	crying	目をぬぐう	寄り	行	白瀬さん……！ 白瀬さんでつか！？ 今、みんなを……！
 PK-Y	END	怖	PK-Y-16	kiki	crying	目をぬぐう	ふだん	既定	(……聞こえたのに。……聞こえたのに、開けられなかったでつ)
+END-PK2	END	切	PK2-11	ichika	normal		ふだん	既定	……ききさん。それは、ききさんのせいでは——
+END-PK2	END	切	PK2-12	kiki	crying	目をぬぐう	ふだん	既定	……聞こえたんでつ。……聞こえたのに。……だから、私のせいでつ
+END-PK2	END	切	PK2-16	mochimaru	normal		ふだん	既定	……ききさん。……白瀬さんは、ききさんにだけ、返事をしてくれたんだっちー
+END-PK2	END	切	PK2-17	kiki	crying	目をぬぐう	ふだん	既定	……返事、したのに。……私、助けられなかったでつ……
+END-PK2	END	切	PK2-20	ichika	normal		ふだん	既定	……ききさん。あの夜の扉は、ききさんの手では、開かなかった。……それは、ききさんのせいではありません。わたしたちの宿の、せいです
 OUT-PK	END	温	OUT-PK-1	kiki	troubled	ほおに手・困る	ふだん	既定	……ゲームの中の私、書くだけで、動けなかったでつ
 OUT-PK	END	温	OUT-PK-2	myua	crying	涙ぐむ	ふだん	既定	ひめちん、悪くないぢゃん……！ あたしだって、鏡の前で、なんも聞こえなかったし……
 OUT-PK	END	温	OUT-PK-3	sorashido	normal	ノートPCを打つ	ふだん	既定	本編の第7章で、白瀬さんが消えた頃の居場所を確かめられたのは、ききさんのノートのおかげです。記録は、あとから効いてきます
@@ -1938,6 +2095,10 @@ PM-5	END	不	PM-5-8	myua	troubled	胸の前で手・困る	ふだん	既定	(心
 PM-5	END	不	PM-5-9	myua	troubled	胸の前で手・困る	ふだん	既定	(心の中で)……ううん。今は、そんなことより
 PM-5	END	不	PM-5-10	myua	surprise	両手でほほを押さえる	寄り	行	あつくん、早く！ どこを探す！？
 END-PM1	END	切	PM1-4	myua	crying	涙ぐむ	寄り	行	(小声で)……黒羽のおじさん、外、寒いよね。……おじさんの分、今から編むから。ちゃんと、戻ってきてよ
+END-PM1	END	切	PM1-11	myua	troubled	胸の前で手・困る	ふだん	既定	(心の中で)……疑われてもいい。クリスマスに、全部、分かってもらえればいい
+END-PM1	END	切	PM1-13	myua	crying	涙ぐむ	ふだん	既定	(心の中で)……おじさんの分。……編むの、遅すぎたね
+END-PM1	END	切	PM1-15	dra	troubled		ふだん	既定	……みゅあ。あの毛糸、おでが持ってていいか。……黒羽さんの分
+END-PM1	END	切	PM1-16	myua	crying	涙ぐむ	ふだん	既定	(うなずいて、毛糸の玉を、両手でドラケンに渡す)
 PM-Y	END	温	PM-Y-2	myua	wink	ウインク・ピース	ふだん	既定	……じゃーん。ドラケンにだけ、特別に見せてあげる
 PM-Y	END	温	PM-Y-3	dra	surprise		ふだん	既定	マフラー……？ 夜中に、ずっと、これを編んでたのか
 PM-Y	END	温	PM-Y-4	myua	happy	両手を高く上げる・笑う	ふだん	既定	みんなの分。クリスマスに配るの。ドラケンのは、いちばん太い毛糸で編んだげる
@@ -1945,6 +2106,10 @@ PM-Y	END	温	PM-Y-5	dra	happy		ふだん	既定	おでの分も、あるのか�
 PM-Y	END	温	PM-Y-6	myua	normal	両手を下げる・ほほえみ	ふだん	既定	ないしょだよ。クリスマスまで、誰にも言っちゃだめ。約束
 PM-Y	END	温	PM-Y-7	dra	normal		ふだん	既定	任せとけ。おで、ないしょは得意だ
 PM-Y	END	温	PM-Y-8	dra	happy		引き	行	お礼に、もちまるのクッキー、いちばんうまいやつを探してくる。食料庫の、棚の上のほうにあるんだ
+END-PM2	END	切	PM2-11	myua	troubled	胸の前で手・困る	ふだん	既定	(心の中で)……ドラケン、あの夜から、ずっと変。……あたしのないしょ、重たすぎたのかな
+END-PM2	END	切	PM2-13	dra	troubled		ふだん	既定	……みゅあ。……おで、ないしょ、ちゃんと守ってるぞ。……どっちも
+END-PM2	END	切	PM2-16	dra	crying		ふだん	既定	……あったかい。……おで、こんなに、あったかくていいのかな
+END-PM2	END	切	PM2-17	myua	troubled	胸の前で手・困る	ふだん	既定	いいに決まってるぢゃん。……ないしょ、2つも抱えてるんでしょ。だったら、これくらい要るよ
 OUT-PM	END	温	OUT-PM-1	myua	troubled	胸の前で手・困る	引き	行	ゲームの中のあたし、ないしょ、ぜんぶバレてるぢゃん……！ 恥ずかしすぎ……
 OUT-PM	END	温	OUT-PM-2	dra	happy		ふだん	既定	えへへ。でも、ゲームの中のみゅあ、かっこよかったぞ。疑われても、黙ってた
 OUT-PM	END	温	OUT-PM-3	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	みゅあちんは、怖いのに、1人で台所にいたのでつね。……私なら、無理でつ
@@ -1974,6 +2139,10 @@ PO-4	END	切	PO-4-8	dra	troubled		ふだん	既定	……おで、何も見て�
 PO-5	END	切	PO-5-1	momosuke	normal	キャンディ杖・ほほえみ	ふだん	既定	……そっか。うん。……もも、も……何も見てないよ
 PO-5	END	切	PO-5-3	dra	troubled		ふだん	既定	……もも。寒くないか
 PO-5	END	切	PO-5-4	momosuke	crying	涙ぐむ	ふだん	既定	ぜんぜん、へいき。……へいきだよ
+END-PO1	END	切	PO1-11	momosuke	troubled	困り顔・杖	ふだん	既定	(心の中で)……ももが見たのは、なんだったんだろ。……黒いサンタ？ それとも、ただの雪？
+END-PO1	END	切	PO1-13	dra	normal		ふだん	既定	……もも、もう寝ろ。おで、ここにいる
+END-PO1	END	切	PO1-16	momosuke	troubled	困り顔・杖	ふだん	既定	(心の中で)……ももが見たって言ったら、みんな、怖がる。……だから、もも、笑ってる
+END-PO1	END	切	PO1-18	dra	normal		ふだん	既定	……もも。怖い夢、見たのか。……おで、ここにいるぞ
 PO-6	END	温	PO-6-1	momosuke	troubled	困り顔・杖	寄り	行	……ももね、見たの。灯りが消えてすぐ。雪原の端に、黒い影が立ってた
 PO-6	END	温	PO-6-2	momosuke	crying	涙ぐむ	ふだん	既定	黒羽さんが倒れてた所と、同じ所。……ももが、すぐに言ってたら、黒羽さん……
 PO-6	END	温	PO-6-4	dra	troubled		ふだん	既定	……ももは、悪くない。何を見たって、ももは、悪くない
@@ -1981,6 +2150,9 @@ PO-6	END	温	PO-6-5	momosuke	surprise	目を丸く・杖	ふだん	既定	……
 PO-6	END	温	PO-6-6	dra	troubled		ふだん	既定	……おで、何も見てない
 PO-6	END	温	PO-6-8	dra	normal		ふだん	既定	その話、おでと、ももだけの、ないしょな。……おでが、ずっとそばにいる
 PO-6	END	温	PO-6-9	momosuke	crying	涙ぐむ	ふだん	既定	……うん。……ないしょ
+END-PO2	END	温	PO2-11	momosuke	normal	キャンディ杖・ほほえみ	ふだん	既定	(小声で)……ドラちゃん、寝てていいよ。ももも、見張るから
+END-PO2	END	温	PO2-12	dra	troubled		ふだん	既定	……おでは、寝ない。……ももと、もう1人の分も、起きてる
+END-PO2	END	温	PO2-16	momosuke	normal	キャンディ杖・ほほえみ	ふだん	既定	(心の中で)……ドラちゃんも、何か怖いのかな。……だったら、ももが、ドラちゃんの手を握ってあげる
 OUT-PO	END	温	OUT-PO-1	momosuke	crying	涙ぐむ	引き	行	……ゲームの中のもも、ずっと1人で、窓のこと気にしてたんだね
 OUT-PO	END	温	OUT-PO-2	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	……ももすけは、悪くないよ。ゲームの中でも、こっちでも
 OUT-PO	END	温	OUT-PO-3	momosuke	happy	目を閉じて大笑い・杖	ふだん	既定	きゅうちゃん……！ えへへ、本物のきゅうちゃんに言われると、なんか泣いちゃうw
@@ -2028,9 +2200,17 @@ PQ-13	END	切	PQ-13-3	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	
 PQ-13	END	切	PQ-13-5	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	……お母さんはね、鐘を目印に、戻ってきたんだよ。だから、俺も、鐘の鳴る所へ行く
 PQ-14	END	温	PQ-14-3	kyuko	crying	涙ぐむ	ふだん	既定	(心の中で)……お母さん。……13分って、こんなに長かったんだね
 PQ-14	END	温	PQ-14-7	kyuko	crying	涙ぐむ	寄り	行	……お母さん……？
+END-PQ1	END	切	PQ1-11	kyuko	crying	涙ぐむ	ふだん	既定	(心の中で)……あったかい。……お母さんも、こうしてほしかったんだ。……たった、これだけのこと
+END-PQ1	END	切	PQ1-12	mochimaru	normal		ふだん	既定	スープ、温め直したっちー。……ゆっくり飲むっちー
+END-PQ1	END	切	PQ1-16	kyuko	crying	涙ぐむ	ふだん	既定	……ほい。……全部、話すよ。……お母さんのことも、あの夜のことも。……俺がしたことも
+END-PQ1	END	切	PQ1-17	dra	crying		ふだん	既定	……きゅうこ。……おで、隣にいる
 PQ-Y	END	切	PQ-Y-3	kyuko	crying	涙ぐむ	ふだん	既定	(心の中で)……お母さん。……できないよ。俺、あの夜と同じことは、できない
 PQ-Y	END	切	PQ-Y-6	kuroba	normal		引き	行	……くだらん。いたずらだ。……誰だ、こんなことをしたのは……！
 PQ-Y	END	切	PQ-Y-9	kyuko	troubled	箱を抱えて困る	ふだん	既定	(心の中で)……これで、おしまい。……ごめんね、お母さん。俺、こっちを選んじゃった
+END-PQ2	END	切	PQ2-11	kyuko	troubled	箱を抱えて困る	ふだん	既定	(心の中で)……あの人は、何も知らないまま帰っていく。……それで、いいんだよね、お母さん
+END-PQ2	END	切	PQ2-13	dra	normal		ふだん	既定	……きゅうこ。……来年も、来るか？
+END-PQ2	END	切	PQ2-14	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	……ほい。来るよ。……ねじ巻き係、まだ、やめてないし
+END-PQ2	END	切	PQ2-17	kyuko	troubled	箱を抱えて困る	ふだん	既定	(心の中で)……ごめんね、お母さん。仕返しは、できなかった。……ううん。しなかったんだ、俺
 OUT-PQ	END	温	OUT-PQ-1	kyuko	troubled	箱を抱えて困る	引き	行	……ゲームの中の俺、泣いてるの、誰にも見せなかったんだね
 OUT-PQ	END	温	OUT-PQ-2	momosuke	crying	涙ぐむ	ふだん	既定	停電の時、もも、誰かの手につかまってた気がする……あれ、ゲームの中のきゅうちゃんだったんだ……
 OUT-PQ	END	温	OUT-PQ-3	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	ほい。……こっちの俺の手は、あったかいでしょ
@@ -2080,6 +2260,21 @@ RW-5b	END	切	RW-5b-2	kuroba	normal		ふだん	既定	時計の話を聞きた�
 RW-5b	END	切	RW-5b-5	shirase	normal		ふだん	既定	……灰谷さん。あの頃の曲を、弾いていただけますか。わたしが、まだ誰のものでもなかった頃の
 RW-5c	END	不	RW-5c-4	kuroba	normal		ふだん	既定	……もういい。踊りながら、ほかの男のピアノを聞いている女と回っても、つまらん
 RW-5c	END	不	RW-5c-6	kuroba	normal		引き	行	伴奏屋。……時は金なり、だ。今夜の残りの時間は、きみにくれてやる。釣りはいらんよ
+END-R1	END	温	R1-11	watson	normal		ふだん	既定	ソラシドさん。……次の曲は、たぶん、要りません
+END-R1	END	温	R1-13	myua	troubled	胸の前で手・困る	ふだん	既定	(トレイで顔を半分かくして)……聞こえないのに、こっちが照れるんだけど。まぢ大人……
+END-R1	END	温	R1-16	mochimaru	normal		ふだん	既定	……今朝のお茶、なんだか、いつもよりおいしく入ったっちー
+END-R1	END	温	R1-18	myua	troubled	胸の前で手・困る	ふだん	既定	(小声で)……ねえ、2人、なに話してたんだろ。……いや、聞かない。聞いたら、なんか、もったいない
+END-R1	END	温	R1-19	sorashido	normal	ノートPCを打つ	ふだん	既定	同感です。……記録しない夜も、あっていいと思います
+END-R2	END	切	R2-13	kuroba	normal		ふだん	既定	……変わらんな。あの頃も、きみは、こうして、誰のものにもならずに歌っていた
+END-R2	END	切	R2-18	sorashido	troubled	あごに手・PCを見る	ふだん	既定	(小声で)……いい歌でした。……なのに、どうして、こんなに寂しいんでしょう
+END-R2	END	切	R2-15	shirase	normal		ふだん	既定	……おやすみなさい、みなさん。今夜の歌は、わたしだけのものにさせてください
+END-R3	END	温	R3-11	haitani	normal		ふだん	既定	……釣りはいらない、か。あの人らしい払い方です
+END-R3	END	温	R3-12	shirase	normal		ふだん	既定	……払ってもらうような時間では、ありませんのに
+END-R3	END	温	R3-13	myua	troubled	胸の前で手・困る	ふだん	既定	(小声で)……ちょっと待って。黒羽さん、もしかして、いい人……？ いや、ちがう、たぶんちがう……
+END-R3	END	温	R3-15	kuroba	normal		ふだん	既定	……時計が、ひと晩で、ずいぶん遅れたな。……まあいい。たまには、遅れる時計も悪くない
+END-R3	END	温	R3-17	haitani	normal		ふだん	既定	……黒羽さん。昨夜の時間は、お返しできませんが、お礼は言わせてください
+END-R3	END	温	R3-18	kuroba	normal		ふだん	既定	(新聞から目を上げずに)……礼など要らん。釣りはいらんと言った
+END-R3	END	温	R3-20	myua	troubled	胸の前で手・困る	ふだん	既定	(トレイを抱えて)……もう、大人、ややこしすぎぢゃん……。でも、ちょっとだけ、いいなって思った
 OUT-RW	END	温	OUT-RW-1	myua	excited	胸の前でこぶし・目を輝かせる	引き	行	待って、なにこれ、まぢドキドキしたんだけど！ 映画ぢゃん……！
 OUT-RW	END	温	OUT-RW-2	mochimaru	normal		ふだん	既定	……ゲームの中で、黒羽さまが、ちょっとだけかっこよかったっちー
 OUT-RW	END	温	OUT-RW-3	sorashido	normal	ノートPCを打つ	ふだん	既定	事件が起きなかった夜も、ちゃんと何かが起きている。……そういう書き方ですね
@@ -2129,6 +2324,22 @@ TK-6b	END	日	TK-6b-5	dra	happy		ふだん	既定	(もう、かじっている)�
 TK-6b	END	日	TK-6b-6	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……ドラさん。推理として、筋が通っていません。クッキーの缶は、地図より、ずっと新しいです
 TK-6b	END	日	TK-6b-7	dra	happy		ふだん	既定	(2枚目をかじって)……でも、うまい
 TK-6b	END	日	TK-6b-8	myua	happy	両手を高く上げる・笑う	ふだん	既定	……もう、あたしも1枚もらうぢゃん
+END-T1	END	温	T1-11	momosuke	happy	目を閉じて大笑い・杖	ふだん	既定	ドラちゃん、もっと右！ ……あ、行きすぎ！ ……うん、そこ！
+END-T1	END	温	T1-12	dra	happy		ふだん	既定	おで、星、落とさないぞ。……宝だからな
+END-T1	END	温	T1-13	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	……いい写真になったよ。地図の絵と、同じ形のツリーだ
+END-T1	END	温	T1-14	ichika	normal		ふだん	既定	このカードは、わたしが持っていていい物ではありません。……持ち主が、いつか帰ってきた時のために
+END-T1	END	温	T1-16a	atsu	normal	胸に手・ほほえみ	ふだん	既定	事件は無かったけど、謎はあったね。……解けて、よかった
+END-T1	END	温	T1-16s	sorashido	normal	ノートPCを打つ	ふだん	既定	事件はありませんでしたが、謎はありました。……解けて、よかったです
+END-T1	END	温	T1-18	dra	happy		ふだん	既定	おで、今日、クッキー1枚も食べてないぞ。……宝さがし、楽しかったからな
+END-T1	END	温	T1-19	mochimaru	normal		ふだん	既定	ドラ、ポケットからクッキーのかけらが出てるっちー
+END-T1	END	温	T1-20	dra	troubled		ふだん	既定	……これは、地図の、目印だ
+END-T2	END	日	T2-10	mochimaru	normal		ふだん	既定	……クリスマス会まで、あと何日だと思ってるっちー！ 焼き直しっちー！ 全部、焼き直しっちー！
+END-T2	END	日	T2-11	dra	troubled		ふだん	既定	……ごめん、もちまる。……でも、うまかった
+END-T2	END	日	T2-13	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……ドラさん。今のは、味見ではなく、ただのおやつです
+END-T2	END	日	T2-14	dra	happy		ふだん	既定	味見だ。……宝の、味見だ
+END-T2	END	日	T2-17	momosuke	happy	目を閉じて大笑い・杖	ふだん	既定	ねえ、地図の屋根の上の星、まだ見つかってないよ？ 明日、またやろうよ！
+END-T2	END	日	T2-18	dra	happy		ふだん	既定	うん。……明日は、おやつの前に、上を探す。……たぶん
+END-T2	END	日	T2-21	mochimaru	normal		ふだん	既定	……来年は、缶を2つ隠すっちー。1つは、ドラに見つかる用っちー
 OUT-TK	END	温	OUT-TK-1	myua	excited	胸の前でこぶし・目を輝かせる	引き	行	誰も死なないし、宝さがしだし、まぢ平和だった……！ こういう日がほしかったぢゃん
 OUT-TK	END	温	OUT-TK-2	dra	happy		ふだん	既定	ゲームの中のおで、クッキーのほう選ばれても、ちゃんと幸せそうだった。えへへ
 OUT-TK	END	温	OUT-TK-3	mochimaru	normal		ふだん	既定	……ゲームの中のぼく、クッキーを焼き直してて、えらかったっちー
@@ -2180,14 +2391,19 @@ UW-8	END	怖	UW-8-20	watson	recording		ふだん	既定	0時を過ぎました�
 END-U1	END	温	U1-4	sorashido	normal	ノートPCを打つ	ふだん	既定	全員、そろいました。……今年のクリスマス会は、町でやりましょう
 END-U1	END	温	U1-6	dra	normal		ふだん	既定	……今の歌。おで、どこかで聞いた気がする
 END-U1	END	温	U1-7	watson	thinking		ふだん	既定	記録には、ありません。……ありません、が
+END-U1	END	温	U1-12	atsu	normal	胸に手・ほほえみ	ふだん	既定	……ばこっちゃん。俺たち、なんか、大事なことを忘れてない？
+END-U1	END	温	U1-13	sorashido	normal	ノートPCを打つ	ふだん	既定	……忘れているのなら、それはきっと、忘れてもいいことです。今年は、誰も泣いていませんから
+END-U1	END	温	U1-17	dra	normal		ふだん	既定	……おで、なんか、クッキーを1枚、誰かに分けたい気分だ。……誰にだろうな
 OUT-UW1	END	温	OUT-UW1-2	kyuko	troubled	箱を抱えて困る	ふだん	既定	……ゲームの中の俺、助手になってないじゃん。……ほい、ちょっと、さみしいんだけど
 OUT-UW1	END	温	OUT-UW1-3	myua	troubled	胸の前で手・困る	ふだん	既定	きゅうこちゃん、こっちにはちゃんといるよね……？
 OUT-UW1	END	温	OUT-UW1-4	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	いるいる。……でも、お母さんと歌ってたなら、ゲームの中の俺は、それでいいや
 OUT-UW1	END	温	OUT-UW1-5	sorashido	normal	ノートPCを打つ	ふだん	既定	根本を直したら、事件ごと、出会いも消えました。……上書きって、そういうことなんですね
+END-U2	END	切	U2-11	mochimaru	normal		ふだん	既定	……知らない人の、知らない機械っちー。……でも、あの夜、この人が、カノンさんを返してくれたっちー
 END-U2	END	切	U2-4	watson	glitch		ふだん	既定	……23時41分。あつさんは、『先に行って』と言いました。あつさんは、笑っていました。……記録、ここまで
+END-U2	END	切	U2-17	ichika	normal		ふだん	既定	昔、吹雪の夜に、知らないお客さまが、ある人を送り届けてくださったのです。……そのお客さまだけは、戻られませんでした
 OUT-UW2	END	切	OUT-UW2-2	atsu	troubled	頭に手・困る	ふだん	既定	……ゲームの中の俺、かっこつけすぎでしょ。……笑えないな、これ
 OUT-UW2	END	切	OUT-UW2-3	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	……薬屋の戸を開けたの、ちっちゃい頃の俺だった。ゲームの中の話でも、ちょっとだけ、うれしい
-OUT-UW2	END	切	OUT-UW2-4	sorashido	troubled	あごに手・PCを見る	ふだん	既定	1人を送り届けたら、あつくんと、ワトソンくんが戻れませんでした。……あの扉は、また閉まりました
+OUT-UW2	END	切	OUT-UW2-4	sorashido	troubled	あごに手・PCを見る	ふだん	既定	1人を送り届けたら、あつさんと、ワトソンくんが戻れませんでした。……あの扉は、また閉まりました
 OUT-UW2	END	切	OUT-UW2-5	kiki	crying	目をぬぐう	ふだん	既定	でも、ランプを下げるようになったでつ。……今度は、外にいる人のためでつ
 OUT-UW3	END	温	OUT-UW3-3	momosuke	surprise	目を丸く・杖	ふだん	既定	え、題名、消えてる！ ……ていうか、ちっちゃいもも、すぐママ呼んでてえらくないw
 OUT-UW3	END	温	OUT-UW3-4	dra	troubled		ふだん	既定	おで、白い本、ちょっとさびしい。……でも、こっちのほうが、いい
@@ -2207,6 +2423,10 @@ WP-2	END	不	WP-2-16	atsu	surprise	手のひらを上げて驚く	ふだん	既�
 WP-2	END	不	WP-2-17	sorashido	normal	ノートPCを打つ	ふだん	既定	開けるのは、次の事件のときにしましょう。……今日は、まだクリスマスですから
 WP-2	END	不	WP-2-18	dra	normal		ふだん	既定	おで、それまで、ケーキ食って待ってるんだ。えへへ
 WP-2	END	不	WP-2-19	atsu	normal	胸に手・ほほえみ	ふだん	既定	……でも、ありがとうは、俺も言いたい。みんな、最後まで付き合ってくれて、ありがと笑
+END-W1	END	温	W1-11	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……包みの重さ、さっき、ちょっとだけ量ったでつ。……最初の小包と、ぴったり同じでつ
+END-W1	END	温	W1-12	momosuke	troubled	困り顔・杖	ふだん	既定	やめてよー、そういうの、また眠れなくなるじゃんw
+END-W1	END	温	W1-13	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	ほい、でもさ。……今度のは、怖い話じゃないといいね
+END-W1	END	温	W1-16	atsu	normal	胸に手・ほほえみ	ふだん	既定	……おやすみ、ワトソンくん。次の頁も、一緒に読もうな
 C1-JM1	C1	日	1-JM1-2	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	(小声で)あつくんは勘、どれみふぁソラシド～♪は記録。……あたしは、人の話を聞くの
 C1-JM1	C1	日	1-JM1-3	myua	wink	ウインク・ピース	ふだん	既定	顔を見て話してると、うそって、なんとなく分かるんだから。助手の目ってやつ笑
 C1-JM1	C1	日	1-JM1-5	myua	happy	両手を高く上げる・笑う	ふだん	既定	もちまるん、スープ、まぢおいしかった！ ねえ、ここで働いて、長いの？
@@ -2326,7 +2546,19 @@ YL-5B	END	怖	YL-5B-7	mochimaru	normal		ふだん	既定	おはようござい�
 YL-5C	END	怖	YL-5C-2a	atsu	angry	腕組み・にらむ	ふだん	既定	……鳴らなきゃいいんだろ。だったら、俺が、押さえとく
 YL-5C	END	怖	YL-5C-2s	sorashido	angry	腕組み・にらむ	ふだん	既定	……鳴らなければ、いいんですよね。それなら、自分が、押さえています
 END-Y1	END	切	Y1-3b	kyuko	crying	涙ぐむ	ふだん	既定	……ありがと。……ごめんね
+END-Y1	END	切	Y1-11a	atsu	troubled	頭に手・困る	ふだん	既定	……何回やり直しても、間に合わなかった。止めても、間に合わなかった。……でも、明日は来た
+END-Y1	END	切	Y1-11s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……何度やり直しても、間に合いませんでした。止めても、です。……それでも、明日は来ました
+END-Y1	END	切	Y1-12	watson	thinking		ふだん	既定	12月19日の記録が、わたしの中に、重なったまま残っています。……消しますか
+END-Y1	END	切	Y1-13a	atsu	normal	胸に手・ほほえみ	ふだん	既定	消さない。……俺たちが、何回も、ちゃんと間に合おうとした記録だから
+END-Y1	END	切	Y1-13s	sorashido	normal	ノートPCを打つ	ふだん	既定	消しません。……何度も、間に合おうとした記録ですから
+END-Y1	END	切	Y1-17	watson	thinking		ふだん	既定	……止めようとしたのは、わたしたちだけでは、なかったのかもしれません
+END-Y2	END	怖	Y2-11	watson	glitch		ふだん	既定	……12月19日の記録が、もう、数えきれません。……どの朝の続きを、書けばいいですか
+END-Y2	END	怖	Y2-13a	atsu	troubled	頭に手・困る	ふだん	既定	……次は、間に合う。……次こそ
+END-Y2	END	怖	Y2-13s	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……次は、間に合います。……次こそ
+END-Y2	END	怖	Y2-15	mochimaru	normal		ふだん	既定	おはようございますっちー。今日は12月19日っちー
 END-Y3	END	怖	Y3-3	mochimaru	normal		ふだん	既定	……この椅子、誰のだったっちー？ ……思い出せないっちー
+END-Y3	END	怖	Y3-12	momosuke	troubled	困り顔・杖	ふだん	既定	……13回目の鐘、なんて言ってるのか、ももには聞こえないの。……でも、やさしい声なんだよ
+END-Y3	END	怖	Y3-16	kyuko	troubled	箱を抱えて困る	ふだん	既定	……ほい、今日も、ちゃんと動いてるね。……押さえててくれて、ありがと
 OUT-YL	END	温	OUT-YL-2	momosuke	troubled	困り顔・杖	引き	行	……ねえ、今日、何日？ ちゃんと明日、来るよね？ 来なかったら、もも泣くからw
 OUT-YL	END	温	OUT-YL-3	sorashido	normal	ノートPCを打つ	ふだん	既定	来ますよ。……記録、ちゃんと続いています
 OUT-YL	END	温	OUT-YL-4	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	……ゲームの中の俺、時計のことばっかり見てたなぁ。ほい！ 今日のねじ巻き当番、誰かと代わってほしいよぉ
@@ -2382,10 +2614,17 @@ WZ-8B	END	怖	WZ-8B-2	kyuko	angry	腰に手・にらむ	寄り	行	……崖か�
 WZ-8B	END	怖	WZ-8B-3	atsu	troubled	頭に手・困る	ふだん	既定	きゅうこちゃん！ 待って、1人で行っちゃ——
 WZ-8B	END	怖	WZ-8B-8	kyuko	crying	涙ぐむ	寄り	行	……やめて。……それ、お母さんの……
 WZ-8B	END	怖	WZ-8B-9	watson	glitch		ふだん	既定	きゅうこさん。12年前、お母さんも、この雪の中でした。……記録が、そろいます
+END-Z1	END	怖	Z1-11	watson	recording		ふだん	既定	黒羽さん。12月19日、23時47分。裏口の外。……この行だけは、わたしの予定ではありませんでした
+END-Z1	END	怖	Z1-12	watson	thinking		ふだん	既定	ほかの11行は、予定どおりです。……ソラシドさんは、最後まで、わたしと話してくれました
+END-Z1	END	怖	Z1-14	watson	glitch		ふだん	既定	ソラシドさん。……今の時刻を、お知らせしますか。……応答が、ありません。……応答が、ありません
 END-Z1	END	怖	Z1-3	watson	recording		ふだん	既定	12月24日、0時47分。登場人物、12人。……のこり、0人。記録と、本当のことの差は、0です
 END-Z1	END	怖	Z1-4	watson	normal		ふだん	既定	記録を、完了しました
+END-Z1	END	怖	Z1-17	watson	normal		ふだん	既定	次の記録の準備を、始めます。……登場人物は、8人。外は、雪
+END-Z2	END	怖	Z2-11	watson	recording		ふだん	既定	きゅうこさん。12月24日、明け方。崖の縁。……12年前と、同じ雪の上です
+END-Z2	END	怖	Z2-12	watson	glitch		ふだん	既定	子守歌を、止めますか。……止めません。最後まで、記録します
 END-Z2	END	怖	Z2-2	watson	recording		ふだん	既定	記録が、そろいました。……保存します
 END-Z2	END	怖	Z2-4	watson	glitch		ふだん	既定	……保存された日付は、読み取れません
+END-Z2	END	怖	Z2-17	watson	glitch		ふだん	既定	……はじめまして。記録を、続けますか
 OUT-WZ	END	不	OUT-WZ-2	momosuke	troubled	困り顔・杖	引き	行	……え、待って。ワトソンくんが犯人って、こわすぎなんだけどw ……もも、スマホの電源、切っとこ……
 OUT-WZ	END	不	OUT-WZ-3	dra	troubled		ふだん	既定	おで、扉の外で……。なあ、次からは、ちゃんと開けてくれよな……？
 OUT-WZ	END	不	OUT-WZ-4	atsu	normal	胸に手・ほほえみ	ふだん	既定	開けるって。……ゲームの中の話だよ、ドラちゃん。本物のワトソンくんは、ばこっちゃんの相棒じゃん

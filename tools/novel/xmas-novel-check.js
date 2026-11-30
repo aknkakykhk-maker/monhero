@@ -223,7 +223,7 @@ if (!SAMPLE_MODE) {
   try { execFileSync(process.execPath, [path.join(__dirname, 'xmas-novel-stand-list.js'), '--strict'], { stdio: 'pipe' }); }
   catch (e) { fail(`立ち絵の当て方が決まりに合わない(node tools/novel/xmas-novel-stand-list.js --write で issues.tsv を見る)\n${String(e.stdout || '').trim().split('\n').slice(-1)[0]}`); }
   const cut = (a, b) => { const i = screen.indexOf(a); return i < 0 ? '' : screen.slice(i, screen.indexOf(b, i)); };
-  const src = `${cut('const XMAS_NOVEL_FRAMES', 'const useXmasNovelPlace')}\nthis.F = { XMAS_NOVEL_MARKS, xmasNovelPlaceFig, xmasNovelFrameOf };`;
+  const src = `${cut('const XMAS_NOVEL_FRAMES', 'const useXmasNovelPlace')}\nthis.F = { XMAS_NOVEL_MARKS, xmasNovelPlaceFig, xmasNovelFrameOf, XMAS_NOVEL_STAND_SPANS, xmasNovelKeepSpan };`;
   const fx = vm.createContext({});
   try { vm.runInContext(src, fx); } catch (e) { fail(`立ち絵の置き方の部品が読めない ${e.message}`); }
   const F = fx.F;
@@ -239,16 +239,36 @@ if (!SAMPLE_MODE) {
         if (!(hs[0] >= hs[1] && hs[1] >= hs[2])) fail(`${who} ${w}px: 寄り ≥ ふだん ≥ 引き の大きさになっていない ${hs.join('/')}`);
       });
     });
+    // 総点検 AT-2611E-137: 顔の印を持つ人は目から顎の長さがそろう / 助手はどの表情でも、見えている所(立てた指・広げた腕)が置き場の端で切れない
+    [[390, 56, 674], [844, 56, 390], [1180, 60, 610]].forEach(([w, top, cutY]) => {
+      FR.forEach((frame) => {
+        const faces = [];
+        Object.entries(F.XMAS_NOVEL_MARKS).forEach(([who, m]) => {
+          if (!(m.chin > m.eye) || !(m.ar > 0)) return;
+          const p = F.xmasNovelPlaceFig({ stageW: w, top, cutY, ar: m.ar, mark: m, frame, who, face: 'normal' });
+          faces.push([who, p.h * (m.chin - m.eye)]);
+          Object.keys((F.XMAS_NOVEL_STAND_SPANS && F.XMAS_NOVEL_STAND_SPANS[who]) || { normal: 1 }).forEach((face) => {
+            const q = F.xmasNovelPlaceFig({ stageW: w, top, cutY, ar: m.ar, mark: m, frame, who, face });
+            const [kl, kr] = F.xmasNovelKeepSpan(who, m, frame, face);
+            const L = q.left + q.w * kl;
+            const R = q.left + q.w * kr;
+            if (who !== 'myua' && (L < -2 || R > w + 2)) fail(`立ち絵 ${who} ${face} ${frame} ${w}px: 見えている所が置き場の端で切れる(${Math.round(L)}〜${Math.round(R)})`);
+          });
+        });
+        const vs = faces.map((x) => x[1]);
+        if (vs.length && Math.max(...vs) > Math.min(...vs) * 1.03) fail(`立ち絵 ${frame} ${w}px: 顔(目から顎)の大きさがそろっていない ${faces.map(([k, v]) => `${k}${Math.round(v)}`).join(' ')}`);
+      });
+    });
     if (F.xmasNovelFrameOf({ f: 'close' }, { frame: 'far' }) !== 'close' || F.xmasNovelFrameOf({}, { frame: 'far' }) !== 'far' || F.xmasNovelFrameOf({}, {}) !== 'normal') fail('立ち絵の見せ方: 行の印 > 場面の印 > ふだん の順になっていない');
   }
 }
-// 黒いサンタの影は、お話の中で本当に現れた・見られた場面(帯の文が影を描く所)だけ。選択肢を待つ間・名前を伏せた声(？？？)・章の札には出さない(台帳 r1129)
+// 黒いサンタの影は、お話の中で本当に現れた・見られた場面(帯の文が影を描く所)だけ。選択肢を待つ間・章の札には出さない。名前を伏せた声(？？？)が実際に話す行では出す(台帳 r1129・言い直し)
 {
   const sheetAt = screen.indexOf('className="mh-nv-sheet"');
   const sheetPart = sheetAt >= 0 ? screen.slice(sheetAt, sheetAt + 4000) : '';
   if (/<XmasNovelStalker|<XmasNovelBossShadow/.test(sheetPart)) fail('影: 選択肢の枠の中に黒いサンタの影がある(選択肢の間は出さない)');
   if (/card\.kind === 'chapter' && <XmasNovelStalker/.test(screen)) fail('影: 章の札に黒いサンタの影がある');
-  if (/row\.n === '？？？'[^\n]{0,200}<XmasNovelBossShadow/.test(screen)) fail('影: 名前を伏せた話し手(？？？)に黒いサンタの影を出している');
+  if (!/row\.n === '？？？'\) return <div[^\n]{0,200}<XmasNovelBossShadow/.test(screen)) fail('影: 名前を伏せた話し手(？？？)が話す行に黒いサンタの影が出ない(話す行では出す・r1129 言い直し)');
   if (!/\(isLine \|\| \(isBand && xmasNovelIsSilhouette\(row\)\)\) && <XmasNovelFigure/.test(screen)) fail('影: 立ち絵・影を出す条件が「台詞の行か、影を描く帯の行」になっていない(選択肢の行で出るおそれ)');
   const sil = (r) => /黒いサンタのシルエット|黒いサンタの影/.test((r && r.x) || '');
   const n = S.scenes.reduce((a, sc) => a + (sc.rows || []).filter((r) => r.t === 'band' && sil(r)).length, 0);
