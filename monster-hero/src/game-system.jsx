@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3ad931ef5f6c54f1
+// generated-sha256: f889630ccf6e5128
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -82701,17 +82701,18 @@ const xmasNovelDeathEntries = (script) => {
       const d = r.death;
       const who = d.w || d.n || '';
       const key = `${s.id}:${who}`;
-      if (at[key] != null) { list[at[key]].rows.push({ id: r.id, body: r.body || '' }); return; }
+      // 行ごとに、その行で一緒に倒れている人(xmasNovelBodiesOf。f_A1 は行の人の側)。あつ版・ソラシド版で違うので行に持つ
+      const matesOf = (side) => (r.body && typeof xmasNovelBodiesOf === 'function' ? xmasNovelBodiesOf(s.rows, idx, { f_A1: side }) : []);
+      const rowInfo = { id: r.id, body: r.body || '', mates: { 1: matesOf(1), 2: matesOf(2) } };
+      if (at[key] != null) { list[at[key]].rows.push(rowInfo); return; }
       at[key] = list.length;
       const fallen = Array.isArray(r.fx) && r.fx.includes('fallen');
       list.push({
-        id: key, sc: s.id, rows: [{ id: r.id, body: r.body || '' }], w: d.w || '', n: d.n || '', p: String(d.p || ''), h: String(d.h || ''),
+        id: key, sc: s.id, rows: [rowInfo], w: d.w || '', n: d.n || '', p: String(d.p || ''), h: String(d.h || ''),
         end: endOf(s), ch: s.chapter || '', title: String(s.title || ''),
         // 背景: その行の場面の背景。結末の札だけの場面(背景の指定が無い)は、場所の文から選ぶ(「薪小屋」→ 通り道の絵 など)
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : (s.bg || '')) || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
-        // 同じ写真に並べる人(画面と同じ決め方 xmasNovelBodiesOf。「あつと、きゅうこが、折り重なって」)。主役の道は見た側の分を写真が選ぶ
-        mates: r.body && typeof xmasNovelBodiesOf === 'function' ? { 1: xmasNovelBodiesOf(s.rows, idx, { f_A1: 1 }), 2: xmasNovelBodiesOf(s.rows, idx, { f_A1: 2 }) } : null,
         noBlood: !!r.noBlood || d.w === 'issa',
       });
     });
@@ -82892,8 +82893,11 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
   const r = ar || (monster ? 1 : 0.4);
   // 横たわる体の長さ(写真の幅の %)。横幅の大きい絵(ドラなど)は倒すと厚い塊になるので、体の厚みが写真の幅の 30% を超えないよう短くする
   const len0 = Math.min(monster ? 46 : 70, 30 / r);
-  const side = who === 'sorashido' && e.w === 'lead' ? 2 : 1;
-  const mates = e.pose === 'body' && e.mates && Array.isArray(e.mates[side]) ? e.mates[side].filter((m) => m && m !== who).slice(0, 3) : [];
+  // 並べる人(社長「これはなに？」: ソラシドの頁に、あつ版の行の人まで並んでいた)。写真の人の版の行から決める。
+  //   主役/相手の行は、写真の人が主役なら f_A1 をその人の側に、相手なら反対の側にする
+  const row = e.rows.find((x) => x.body === who) || e.rows.find((x) => x.body === 'lead' || x.body === 'partner') || e.rows[0];
+  const side = row && row.body === 'partner' ? (who === 'atsu' ? 2 : 1) : (who === 'sorashido' ? 2 : 1);
+  const mates = e.pose === 'body' && row && row.mates && Array.isArray(row.mates[side]) ? row.mates[side].filter((m) => m && m !== who).slice(0, 3) : [];
   const len = mates.length ? Math.round(len0 * (mates.length === 1 ? 0.82 : 0.7)) : len0;
   const mateSrc = (m) => (typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(m) : '');
   return (
@@ -82901,19 +82905,19 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
       <span className="bg" style={bg.img ? { backgroundImage: `url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad || '#111' }} />
       {bg.tint ? <span className="tint" style={{ background: bg.tint }} /> : null}
       <span className="cold" />
-      {e.pose !== 'lost' && !e.noBlood && <span className="pool" />}
+      {e.pose !== 'lost' && !e.noBlood && <span className="pool" style={mates.length ? { width: '92%' } : undefined} />}
       {e.pose === 'lost' && (<>
         <span className="drag" style={{ left: '18%', width: '62%', bottom: '19%', transform: 'rotate(-4deg)' }} />
         <span className="drag" style={{ left: '24%', width: '54%', bottom: '15%', transform: 'rotate(-3deg)' }} />
       </>)}
       {shape !== 'body' && <span className={`fallen${e.pose === 'lost' ? ' lost' : ''}`} data-xmas-novel-death-shape={shape}>{typeof XmasNovelFallen === 'function' ? <XmasNovelFallen /> : null}</span>}
-      {/* 並べる人(奥): 横たわる人は奥(上)へ左右交互に、座る人は横に */}
+      {/* 並べる人: 2人とも床(血だまり)の上に横へ並べる(奥へ上げると宙に浮いて見えた)。座る人は横に */}
       {shape === 'body' && mates.map((m, j) => {
         const ms = mateSrc(m);
         if (!ms) return null;
         if (pose === 'sit' || pose === 'slump') return <img key={m} className={pose} src={ms} alt="" draggable={false} style={{ left: `${50 + (j % 2 === 0 ? 26 : -26)}%`, height: '96%', bottom: '-28%' }} />;
         return (
-          <span key={m} className="lie" style={{ '--len': len * 0.92, '--r': 0.4, left: `${50 + (j % 2 === 0 ? 24 : -24)}%`, bottom: `${13 + 10 * (Math.floor(j / 2) + 1)}%` }}>
+          <span key={m} className="lie" style={{ '--len': len * 0.92, '--r': 0.4, left: `${50 + (j % 2 === 0 ? 20 : -22)}%`, bottom: `${15 + 3 * j}%` }}>
             <img src={ms} alt="" draggable={false} ref={(im) => { if (im) { const box = im.parentElement; if (box) { const W = box.clientWidth; im.style.height = `${W}px`; im.style.width = `${Math.round(W * 0.4)}px`; } } }} />
           </span>
         );
@@ -82921,7 +82925,7 @@ const XmasNovelDeathPhoto = ({ e, who }) => {
       {shape === 'body' && <span className={e.pose === 'lost' ? 'lostwrap' : 'bodywrap'} data-xmas-novel-death-shape="body">{(pose === 'sit' || pose === 'slump'
         ? <img className={pose} src={src} alt="" draggable={false} onError={() => setBroken(true)} />
         : (
-          <span className="lie" style={{ '--len': len, '--r': r, ...(monster ? { bottom: '2%' } : {}), ...(mates.length ? { left: '42%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}
+          <span className="lie" style={{ '--len': len, '--r': r, ...(monster ? { bottom: '2%' } : {}), ...(mates.length ? { left: '38%' } : {}) }}>{/* モンスターの絵は上下の余白が多く、倒すと床から浮くので低く置く */}
             <img src={src} alt="" draggable={false} ref={(im) => { if (im) { const box = im.parentElement; if (box) { const W = box.clientWidth; im.style.height = `${W}px`; im.style.width = `${Math.round(W * r)}px`; } } }}
               onLoad={(ev) => { const im = ev.currentTarget; if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight); }} onError={() => setBroken(true)} />
           </span>
