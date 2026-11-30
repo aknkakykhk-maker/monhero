@@ -88,5 +88,13 @@ check('⑥ 屋根のきしみは、人の声(いびき)の高さ 80〜260Hz の�
 const creakM = between(amb, "if (name === 'creak') {", "if (name === 'drip')").match(/const hz = ([\d.]+) \+ Math\.random\(\) \* ([\d.]+)/);
 check('⑥ 床・梁のきしみ(creak)は細い高い帯に通す(声に聞こえない)', !!creakM && /frequency: 1150, type: 'bandpass', Q: 6/.test(amb));
 
+// ⑦ 規則的な上げ下げ(いびきの形)を作らない(r1130: ページ送りの音が 35ms おきに9回上げ下げして、1秒に約28回震えていた)。
+//    素材庫の合成で、for の中で大きさ(gain)を一定の間で上げ下げしている所を拾う。わざと震わせる最後の息(lastBreath・喉のごろつき)は LFO で作るので当たらない
+const periodic = [];
+{ const re = /for \(let (\w+) = 0; \1 < \d+; \1\+\+\) (\w+)\.gain\.(linear|exponential)RampToValueAtTime\([^;]*\1 \* 0?\.\d+/g; let m; while ((m = re.exec(synthSrc))) { const before = synthSrc.lastIndexOf('S.', m.index); periodic.push(synthSrc.slice(before, synthSrc.indexOf(' =', before))); } }
+check('⑦ 合成の音に、大きさを一定の間で上げ下げする所(いびきの形)が無い', !periodic.length, periodic.join(' '));
+const pageSrc = between(synthSrc, 'S.pageTurn = ', '\n  };');
+check('⑦ 台詞送りの音(pageTurn)は、一息にふくらんで消える形', /exponentialRampToValueAtTime\(0\.\d+, t \+ 0\.05\)/.test(pageSrc) && !/for \(let k = 0; k < 9/.test(pageSrc));
+
 console.log(ng ? `${ng}件 NG` : 'すべてOK');
 process.exit(ng ? 1 : 0);
