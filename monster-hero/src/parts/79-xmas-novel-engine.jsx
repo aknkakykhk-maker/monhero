@@ -302,6 +302,18 @@ const xmasNovelSetFlags = (flags, sets) => {
 //   返り値 { cur, row, scene, ending, chapterChanged }。row=null で ending があれば、そのエンディングの終わり
 //   seen … { endings, read }(省略可)。行・場面の条件の end_G / bm_red / rd_* に使う(保存は読むだけ・r1126-115。省略すると今までどおり「何も見ていない」)
 const xmasNovelSeenOf = (save) => ({ endings: (save && Array.isArray(save.endings)) ? save.endings : [], read: (save && Array.isArray(save.read)) ? save.read : [] });
+// 結末の題(1行目の帯「十三番目の鐘 エンディング「…」」)は、本文の前には出さず、締めの「—— おしまい」の行で余韻のあとに出す(社長「最後に出るほうが臨場感ある」)。
+//   台本の文と行の位置はそのまま(続きの位置・読んだ印がずれない)。1行目は進めるときに飛ばし、締めの行で画面が題を出す
+const XMAS_NOVEL_END_TITLE_RE = /エンディング「/;
+const xmasNovelEndTitleRow = (scene) => {
+  const r = scene && xmasNovelIsEnding(scene) && Array.isArray(scene.rows) ? scene.rows[0] : null;
+  return r && r.t === 'band' && XMAS_NOVEL_END_TITLE_RE.test(String(r.x || '')) ? r : null;
+};
+const xmasNovelIsEndCloseRow = (scene, row) => {
+  if (!row || row.t !== 'band' || !/おしまい/.test(String(row.x || '')) || !xmasNovelEndTitleRow(scene)) return false;
+  const rows = scene.rows || [];
+  return rows[rows.length - 1] === row;
+};
 const xmasNovelSettle = (script, cur, seen) => {
   let c = cur;
   for (let guard = 0; guard < 4000; guard += 1) {
@@ -310,7 +322,8 @@ const xmasNovelSettle = (script, cur, seen) => {
     const rows = scene.rows || [];
     const ctx = xmasNovelCtx(script, c, seen && seen.endings, seen && seen.read);
     let i = Math.max(0, Number(c.idx) || 0);
-    while (i < rows.length && !xmasNovelCondOk(rows[i] && rows[i].c, ctx)) i += 1;
+    const endTitle = xmasNovelEndTitleRow(scene);
+    while (i < rows.length && (!xmasNovelCondOk(rows[i] && rows[i].c, ctx) || (endTitle && rows[i] === endTitle))) i += 1;
     if (i < rows.length) return { cur: { ...c, idx: i }, row: rows[i], scene, ending: null };
     // エンディングの場面のあと、「次」が場面(カーテンコール)ならそこへ続け、終わったところでエンディングの札を出す
     if (xmasNovelIsEnding(scene) || c.end) {

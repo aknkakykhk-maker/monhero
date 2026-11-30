@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4cf872cab1c58cef
+// generated-sha256: d0cbc7e877cf6cbc
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7907,9 +7907,17 @@ const Audio_ = (() => {
         if (name === 'roof' || name === 'floor') {
           // roof = 屋根のきしみ(低い音がゆっくり下がる長い「ギ……」)/ floor = 廊下の床鳴り(短い「ギッ」・ときどき2回=誰かが歩いたような)
           const roof = name === 'roof';
-          const f = new Tone.Filter({ frequency: roof ? 700 : 1400, type: 'bandpass', Q: roof ? 4 : 3 }).connect(out);
-          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: roof ? { attack: 0.35, decay: 0.6, sustain: 0.3, release: 0.6 } : { attack: 0.02, decay: 0.12, sustain: 0.1, release: 0.08 }, volume: roof ? -5 : 8 }).connect(f); nodes.push(f, sy);
-          const one = (t) => { const hz = roof ? 85 + Math.random() * 30 : 200 + Math.random() * 70; const len = roof ? 1.2 + Math.random() * 0.8 : 0.16 + Math.random() * 0.1; sy.triggerAttackRelease(hz, len, t); sy.frequency.setValueAtTime(hz, t); sy.frequency.exponentialRampToValueAtTime(hz * (roof ? 0.82 : 0.9), t + len); };
+          const f = new Tone.Filter({ frequency: roof ? 1100 : 1400, type: 'bandpass', Q: roof ? 6 : 3 }).connect(out);
+          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: roof ? { attack: 0.06, decay: 0.4, sustain: 0.25, release: 0.3 } : { attack: 0.02, decay: 0.12, sustain: 0.1, release: 0.08 }, volume: roof ? -5 : 8 }).connect(f); nodes.push(f, sy);
+          // r1130(社長「いびきみたいな音がいつまでもちょこちょこ鳴ってるとこがある」): 屋根のきしみが、人の声の高さ(85〜115Hz)ののこぎり波で、
+          //   ゆっくりふくらんで下がる「グゥ……」= いびきに聞こえていた。声より低い 34〜48Hz の引っかかり(木がこすれる「ギ、ギギ……」)にし、
+          //   速さを細かくゆらして、入りを速く・短く。帯は高め(1100Hz)の細い帯へ(下の roof 用の f・sy)
+          const one = (t) => {
+            const hz = roof ? 34 + Math.random() * 14 : 200 + Math.random() * 70; const len = roof ? 0.8 + Math.random() * 0.5 : 0.16 + Math.random() * 0.1;
+            sy.triggerAttackRelease(hz, len, t); sy.frequency.setValueAtTime(hz, t);
+            if (roof) { for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.3 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6); }
+            else sy.frequency.exponentialRampToValueAtTime(hz * 0.9, t + len);
+          };
           every(() => { const t = Tone.now(); one(t); if (!roof && Math.random() < 0.4) one(t + 0.55 + Math.random() * 0.25); }, roof ? 15000 : 9000, roof ? 35000 : 22000);
         }
         if (name === 'clock') {
@@ -69636,6 +69644,18 @@ const xmasNovelSetFlags = (flags, sets) => {
 //   返り値 { cur, row, scene, ending, chapterChanged }。row=null で ending があれば、そのエンディングの終わり
 //   seen … { endings, read }(省略可)。行・場面の条件の end_G / bm_red / rd_* に使う(保存は読むだけ・r1126-115。省略すると今までどおり「何も見ていない」)
 const xmasNovelSeenOf = (save) => ({ endings: (save && Array.isArray(save.endings)) ? save.endings : [], read: (save && Array.isArray(save.read)) ? save.read : [] });
+// 結末の題(1行目の帯「十三番目の鐘 エンディング「…」」)は、本文の前には出さず、締めの「—— おしまい」の行で余韻のあとに出す(社長「最後に出るほうが臨場感ある」)。
+//   台本の文と行の位置はそのまま(続きの位置・読んだ印がずれない)。1行目は進めるときに飛ばし、締めの行で画面が題を出す
+const XMAS_NOVEL_END_TITLE_RE = /エンディング「/;
+const xmasNovelEndTitleRow = (scene) => {
+  const r = scene && xmasNovelIsEnding(scene) && Array.isArray(scene.rows) ? scene.rows[0] : null;
+  return r && r.t === 'band' && XMAS_NOVEL_END_TITLE_RE.test(String(r.x || '')) ? r : null;
+};
+const xmasNovelIsEndCloseRow = (scene, row) => {
+  if (!row || row.t !== 'band' || !/おしまい/.test(String(row.x || '')) || !xmasNovelEndTitleRow(scene)) return false;
+  const rows = scene.rows || [];
+  return rows[rows.length - 1] === row;
+};
 const xmasNovelSettle = (script, cur, seen) => {
   let c = cur;
   for (let guard = 0; guard < 4000; guard += 1) {
@@ -69644,7 +69664,8 @@ const xmasNovelSettle = (script, cur, seen) => {
     const rows = scene.rows || [];
     const ctx = xmasNovelCtx(script, c, seen && seen.endings, seen && seen.read);
     let i = Math.max(0, Number(c.idx) || 0);
-    while (i < rows.length && !xmasNovelCondOk(rows[i] && rows[i].c, ctx)) i += 1;
+    const endTitle = xmasNovelEndTitleRow(scene);
+    while (i < rows.length && (!xmasNovelCondOk(rows[i] && rows[i].c, ctx) || (endTitle && rows[i] === endTitle))) i += 1;
     if (i < rows.length) return { cur: { ...c, idx: i }, row: rows[i], scene, ending: null };
     // エンディングの場面のあと、「次」が場面(カーテンコール)ならそこへ続け、終わったところでエンディングの札を出す
     if (xmasNovelIsEnding(scene) || c.end) {
@@ -76175,10 +76196,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   //         'glass'(窓ガラスを指で「コン……コン」。ガラスの高い響きと、窓枠のかすかなびびり)/ 'soft'(壁・天井・板の向こうの小さな「コン」)
   //   どれも 低い胴鳴り(叩いた物の大きさ)+材質の響き(木は 4 つ・ガラスは 3 つの固有の高さ)+当たった音+部屋の残り。
   //   1打ごとに高さ・強さ・響きの混ざり方・間が少しずつ変わる(同じ ctx で鳴らすたびに数が進むので、1打ずつ呼んでも同じ音の繰り返しにならない)。
-  //   count 回数 / every 間 / hard いっそう強く / light は前の名前のまま 'soft' と同じ
+  //   count 回数 / every 間 / hard いっそう強く / light は前の名前のまま 'soft' と同じ / pound・poundHeavy 荒々しく叩く(r1130)
   const KNOCK = {
     fist: { every: 0.62, room: [1.4, 0.34], out: 1.8, body: [105, 50, 0.12, 0.34, 0.42], modes: [[180, 0.22, 0.16], [310, 0.16, 0.11], [520, 0.1, 0.07], [880, 0.05, 0.05]], hit: [720, 0.12, 0.36], click: [2100, 0.09], rattle: [3300, 0.035] },
     heavy: { every: 0.78, room: [2.1, 0.4], out: 1.7, body: [74, 36, 0.18, 0.5, 0.46], modes: [[132, 0.26, 0.26], [228, 0.18, 0.18], [395, 0.1, 0.11], [650, 0.05, 0.07]], hit: [520, 0.16, 0.4], click: [1500, 0.07], rattle: [2600, 0.05], metal: [1870, 2950] },
+    // r1130(社長「ドアを叩くおとももっと荒々しくどん！どん！みたいなかんじがいいね」): 拳で重い木の扉を荒々しく叩く「ドン！……ドン！」。
+    //   低く重い打撃+扉板が鳴る低い「ボン」(boom)+枠と金具が震える小さな「カタカタ」(frame 回)+広間の長い残響。叩く間は人らしく不揃い(jitter)
+    pound: { every: 0.8, jitter: 0.34, room: [2.3, 0.42], out: 1.7, body: [96, 40, 0.15, 0.4, 0.55], boom: [60, 0.55, 0.24], modes: [[150, 0.24, 0.22], [258, 0.16, 0.15], [436, 0.09, 0.1], [730, 0.04, 0.06]], hit: [560, 0.17, 0.52], click: [1250, 0.06], rattle: [2900, 0.05], frame: 3, metal: [1720, 2640] },
+    poundHeavy: { every: 0.95, jitter: 0.3, room: [2.8, 0.46], out: 1.65, body: [78, 33, 0.2, 0.55, 0.6], boom: [48, 0.75, 0.28], modes: [[122, 0.26, 0.3], [212, 0.18, 0.2], [370, 0.1, 0.12], [610, 0.05, 0.07]], hit: [460, 0.2, 0.55], click: [1000, 0.05], rattle: [2400, 0.06], frame: 4, metal: [1520, 2380] },
     soft: { every: 0.36, room: [1.0, 0.3], out: 1.6, body: [150, 95, 0.06, 0.1, 0.4], modes: [[340, 0.16, 0.06], [610, 0.1, 0.04], [1020, 0.05, 0.03]], hit: [1300, 0.04, 0.3], click: [2600, 0.08], rattle: null },
   };
   S.knock = (ctx, out, o = {}) => {
@@ -76198,10 +76223,14 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
       noiseHit(ctx, room, t + 0.003, { f: K.click[0] * k, q: 3, dur: 0.022, peak: K.click[1] * v, offset: r() * 1.4 });
       if (K.rattle) noiseHit(ctx, room, t + 0.04 + r() * 0.02, { f: K.rattle[0], q: 7, dur: 0.06 + r() * 0.04, peak: K.rattle[1] * v, offset: r() * 1.4 });
       if (K.metal) K.metal.forEach((f) => tone(ctx, room, t + 0.03 + r() * 0.03, { f: f * (0.99 + r() * 0.02), dur: 0.22, peak: 0.018 * v, type: 'sine' }));
-      t += every + (r() - 0.5) * every * 0.12;
+      if (K.boom) tone(ctx, room, t + 0.004, { f: K.boom[0] * k, to: K.boom[0] * k * 0.8, glide: K.boom[1], attack: 0.01, dur: K.boom[1], peak: K.boom[2] * v });
+      if (K.frame) for (let q = 0; q < K.frame; q++) noiseHit(ctx, room, t + 0.03 + q * (0.022 + r() * 0.018), { f: 2200 + r() * 1600, q: 8, dur: 0.02 + r() * 0.02, peak: 0.05 * v * (1 - q / (K.frame + 1)), offset: r() * 1.4 });
+      t += every + (r() - 0.5) * every * (K.jitter || 0.12);
     }
     return { dur: t - t0 + K.room[0] };
   };
+  // 拳で重い木の扉を荒々しく叩く「ドン！……ドン！」(r1130)。heavy:true で玄関などいっそう重い扉。count 回数 / hard いっそう強く
+  S.knockPound = (ctx, out, o = {}) => S.knock(ctx, out, { count: 2, ...o, kind: o.heavy ? 'poundHeavy' : 'pound' });
   // 窓ガラスを指で叩く「コン……コン」(r1129)。指の先のやわらかい当たり+ガラスの3つの高い響き(すぐ消える)+窓枠のびびり+冷えた部屋の残り
   S.knockGlass = (ctx, out, o = {}) => {
     const n = o.count || 2, every = o.every || 0.55, t0 = ctx.currentTime + 0.02;
@@ -76447,20 +76476,22 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
     return { dur: 0.8 };
   };
 
-  // ページをめくる「パラッ」
+  // ページをめくる「サッ」(台詞送りの音・手帳・手紙)。
+  //   r1130(社長「いびき音みたいのがところどころにはいってる」): 前は紙のばらつきを出すのに大きさを 35ms おきに9回上げ下げしていて、
+  //   1秒に約28回の規則的な震え(いびき・のどが震える音と同じ形)になっていた。台詞を送るたびに鳴るので、どの場面でも「ところどころ」聞こえた。
+  //   規則的な上げ下げはやめ、高い帯の雑音が一息にふくらんで消える「サッ」と、間がばらばらの細かいカサつき、置く「パサ」にした
   S.pageTurn = (ctx, out, o = {}) => {
     const t = ctx.currentTime + 0.02, r = rand(o.seed || 9);
     const s = ctx.createBufferSource(); s.buffer = noiseBuf(ctx);
-    const bp = ctx.createBiquadFilter(), g = ctx.createGain();
-    bp.type = 'bandpass'; bp.Q.value = 0.8; s.connect(bp).connect(g).connect(out);
-    bp.frequency.setValueAtTime(1300, t); bp.frequency.exponentialRampToValueAtTime(4800, t + 0.32);
-    g.gain.setValueAtTime(0.0001, t);
-    // 紙がしなって鳴るばらつき
-    for (let k = 0; k < 9; k++) g.gain.linearRampToValueAtTime(0.12 + r() * 0.3, t + 0.04 + k * 0.035);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-    s.start(t, r()); s.stop(t + 0.5);
-    noiseHit(ctx, out, t + 0.42, { f: 600, q: 0.7, dur: 0.06, peak: 0.12, pink: true }); // 置く「パサ」
-    return { dur: 0.6 };
+    const hp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    hp.type = 'highpass'; hp.frequency.value = 1800; bp.type = 'bandpass'; bp.Q.value = 0.7;
+    s.connect(hp).connect(bp).connect(g).connect(out);
+    bp.frequency.setValueAtTime(2800, t); bp.frequency.exponentialRampToValueAtTime(6200, t + 0.2);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.85, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    s.start(t, r()); s.stop(t + 0.26);
+    for (let k = 0; k < 3; k++) noiseHit(ctx, out, t + 0.02 + r() * 0.15, { f: 4200 + r() * 2600, q: 2.5, dur: 0.005 + r() * 0.006, peak: 0.2 + r() * 0.15, offset: r() });
+    noiseHit(ctx, out, t + 0.21, { f: 1700, q: 0.8, dur: 0.04, peak: 0.2, pink: true }); // 置く「パサ」
+    return { dur: 0.35 };
   };
 
   // 決定「ピコン」(やわらかく明るい2音)
@@ -76505,13 +76536,13 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 
   // 鐘(合成版)「ゴォーン」。f 高さ(既定 98Hz。低いほど不吉)
   S.bellToll = (ctx, out, o = {}) => {
-    const f0 = o.f || 98, t = ctx.currentTime + 0.02, bus = withReverb(ctx, out, 4, 0.45);
+    const f0 = o.f || 98, t = ctx.currentTime + 0.02, master = gainNode(ctx, out, 1), bus = withReverb(ctx, master, 4, 0.45);
     const lp = filter(ctx, bus, 'lowpass', 3000, 0.7);
     // 鐘の倍音(ハム音・基音・短三度・五度・オクターブ…)。高い音ほど早く消える
     [[0.5, 0.35, 7], [1, 0.3, 5], [1.19, 0.18, 3.5], [1.5, 0.12, 3], [2, 0.12, 2.6], [2.52, 0.06, 1.8], [3.01, 0.05, 1.4], [4.1, 0.03, 1]]
       .forEach(([m, v, d]) => tone(ctx, lp, t, { f: f0 * m, dur: d, peak: v, attack: 0.004, detune: (m * 7) % 5 - 2 }));
     noiseHit(ctx, lp, t, { f: 1800, q: 1, dur: 0.05, peak: 0.25 }); // 撞木が当たる
-    return { dur: 7.5 };
+    const h = looper(ctx, master, []); h.dur = 7.5; return h; // r1130: 止める口(場面が変わったら静かに抜く)
   };
 
   // 扉のきしみ「ギィィ……」(こすれて引っかかる音を、木の箱の響きに通す)。len 長さ / high 高めのきしみ
@@ -76536,8 +76567,9 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   // 重い振り子の柱時計「コッ……コッ……」(r1126-115 追記13・r1129 社長「とけいの音も全然怖い感じの音じゃないね」)。
   //   静かな広間に響く、乾いた重い一打: 低い木の箱の胴鳴り+脱進機(歯止め)の小さく硬い芯+こもった木の音+暗く長い広間の残り。
   //   箱の響きは鐘(clockChime)と同じ 131Hz の家族(同じ柱時計の部品に聞こえる)。tock:true で低い方。count 打 / every 間隔(既定 1 秒)
+  //   at … 打ち始めの時刻(ctx の時計の秒)。録音の振り子の下に重ねるとき、録音と同じ瞬間に打つ(r1130 社長「時計音が二重に聞こえる」: ずれて2打に割れていた)
   S.clockHeavy = (ctx, out, o = {}) => {
-    const n = o.count || 1, every = o.every || 1.0, t0 = ctx.currentTime + 0.02;
+    const n = o.count || 1, every = o.every || 1.0, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02;
     const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every, low = (o.tock ? 1 : 0) ^ (i % 2);
@@ -76560,29 +76592,35 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   const CHIME_TRAILER = [[196, 1, 1.4], [392.5, 0.6, 1.4], [588, 0.35, 1.4], [1034, 0.2, 1.4]];
   S.clockChime = (ctx, out, o = {}) => {
     const trailer = o.style === 'trailer';
-    const n = o.count || 1, every = o.every || (trailer ? 0.7 : 1.6), t0 = ctx.currentTime + 0.02, len = trailer ? 3.2 : 6;
-    const g = gainNode(ctx, out, trailer ? 0.34 : 0.3); // 打が重なっても -1dBFS を超えない大きさ
-    const bus = trailer ? g : withReverb(ctx, g, 2.8, 0.36);
+    //   r1130(社長「柱時計が1回なるとかなのになり続けてる」): 前は低い倍音の減り方が遅く(時定数 2 秒)、1打が 6 秒+残響 2.8 秒ずっと鳴っていた。
+    //   減り方の時定数を 0.75 秒までにして、1打は約 4 秒で消える。止める口(h.stop)も付けた(場面が変わったら残響ごと静かに抜く)
+    const n = o.count || 1, every = o.every || (trailer ? 0.7 : 1.6), t0 = ctx.currentTime + 0.02, len = trailer ? 3.2 : 4;
+    const master = gainNode(ctx, out, 1);
+    const g = gainNode(ctx, master, trailer ? 0.34 : 0.3); // 打が重なっても -1dBFS を超えない大きさ
+    const bus = trailer ? g : withReverb(ctx, g, 2, 0.34);
+    const stops = [];
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every;
       (trailer ? CHIME_TRAILER : CHIME_DARK).forEach(([f, a, d]) => {
         const osc = ctx.createOscillator(), e = ctx.createGain();
         osc.type = 'sine'; osc.frequency.value = f;
         e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(a, t + 0.004);
-        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / d);
-        osc.connect(e).connect(bus); osc.start(t); osc.stop(t + len + 0.05);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, Math.min(1 / d, 0.75));
+        osc.connect(e).connect(bus); osc.start(t); osc.stop(t + len + 0.05); stops.push(() => osc.stop());
       });
       if (!trailer) {
         tone(ctx, bus, t, { f: 92, to: 52, glide: 0.1, dur: 0.25, peak: 0.6 });
         noiseHit(ctx, bus, t, { pink: true, type: 'lowpass', f: 320, dur: 0.08, peak: 0.5, offset: 0.37 * i });
       }
     }
-    return { dur: (n - 1) * every + len + (trailer ? 0 : 2.8) };
+    const h = looper(ctx, master, stops);
+    h.dur = (n - 1) * every + len + (trailer ? 0 : 2);
+    return h;
   };
 
   // 柱時計のねじを巻く「ジリ……ジリ……」(r1129)。歯止めが1歯ずつ落ちる硬い音と、ばねが締まる低い唸り。count 歯 / every 間(既定 0.13 秒)
   S.clockWind = (ctx, out, o = {}) => {
-    const n = o.count || 7, every = o.every || 0.13, t0 = ctx.currentTime + 0.02, r = rand(71);
+    const n = o.count || 7, every = o.every || 0.13, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02, r = rand(71);
     const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every + (r() - 0.5) * 0.02, v = 0.8 + r() * 0.2;
@@ -76763,6 +76801,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
   const LIST = [
     ['knock', 'ノック「ドン、ドン！」(木の扉を拳で)', '事件簿: 扉を叩く(kind: heavy 重い扉 / glass 窓ガラス / soft 小さな「コン」)。1打ごとに少しずつ違う', { count: 3 }],
     ['knockGlass', '窓ガラスを指で叩く「コン……コン」', '事件簿: 窓・鏡を叩く', { count: 2 }],
+    ['knockPound', '扉を荒々しく叩く「ドン！……ドン！」', '事件簿: 拳で重い扉を叩く・叩き続ける(heavy:true で玄関などの重い扉)。叩く間は不揃い', { count: 2 }],
     ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}],
     ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}],
     ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', { count: 4 }],
@@ -76825,12 +76864,14 @@ let xmasNovelLibHandles = [];
 //  次の行へ進んだら、まだ鳴らしていない回数だけ取りやめる(鳴っている音はそのまま・帯の音と同じ)
 const xmasNovelLibCancel = () => { xmasNovelLibTimers.forEach((t) => clearTimeout(t)); xmasNovelLibTimers = []; };
 //  事件簿を閉じる・既読飛ばし: 鳴っている音も小さくして止める
-const xmasNovelLibStopAll = () => {
+//    fade … 小さくする秒(既定 0.25。場面が変わったときは 0.8 秒で残響ごと静かに抜く・r1130)
+const xmasNovelLibStopAll = (fade) => {
   xmasNovelLibCancel();
   const hs = xmasNovelLibHandles; xmasNovelLibHandles = [];
-  hs.forEach((h) => { try { if (h && typeof h.stop === 'function') h.stop(0.25); } catch (e) { /* 止められなくても進める */ } });
+  const f = Number.isFinite(fade) && fade > 0 ? fade : 0.25;
+  hs.forEach((h) => { try { if (h && typeof h.stop === 'function') h.stop(f); } catch (e) { /* 止められなくても進める */ } });
 };
-const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h]; } };
+const xmasNovelLibKeep = (h) => { if (h) { xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-15), h]; } }; // 12打の鐘も全部止められるよう 16 まで(r1130)
 //  kind = 'L.knock' / 'F.clock-strike' など、n = 台本の回数(0 は書いていない)
 //  vol … 0〜2 の倍率(台詞送りの音などは小さく・帯の足音や扉は大きく。書かなければ素材庫の大きさのまま)
 //  more … 合成の音へ足す設定(帯の音の表 XMAS_NOVEL_SE_SEQ から { hard: true } などを渡す・r1126-115 追記13)
@@ -76844,6 +76885,8 @@ const XMAS_NOVEL_SE_TRIM_DB = Object.freeze({
   'L.knockGlass': 4.5, 'L.stepWood': 2.5, 'L.stepSnow': 6, 'L.drone': -2, 'L.pendulum': 6, 'L.keys': 3.5, 'L.lockTurn': 2, 'L.decide': 4, 'L.cancel': 5.5,
   'L.bellToll': -3, 'L.doorCreak': 4, 'L.clockChime': -4,
   'F.clock-strike': -2.5, 'F.door-slam-far': -2, 'F.fall-heavy': -3.5,
+  // r1130: 扉を叩く録音は、荒々しく叩く合成の下に小さく重ねる(生々しさだけ足す)
+  'F.knock-wood-1': -7, 'F.knock-wood-2': -7, 'F.knock-wood-3': -7, 'F.knock-heavy-1': -6, 'F.knock-heavy-2': -6,
 });
 const xmasNovelSeTrimGain = (kind) => { const db = XMAS_NOVEL_SE_TRIM_DB[kind]; return Number.isFinite(db) ? Math.pow(10, db / 20) : 1; };
 const XMAS_NOVEL_LIB_CLOCK_IDS = Object.freeze(['pendulum', 'clockHeavy']);
@@ -76856,7 +76899,7 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       const play = typeof Audio_.fgPlaySeFile === 'function' ? Audio_.fgPlaySeFile : Audio_.playSeFile;
       if (typeof play !== 'function') return;
       const file = id === 'bell-toll-omen' && n >= 3 ? 'bell-toll-omen-x3' : id;
-      const times = id === 'clock-strike' ? Math.max(1, Math.min(3, n || 1)) : 1;
+      const times = id === 'clock-strike' ? Math.max(1, Math.min(13, n || 1)) : 1; // r1130: 本文の回数(12回など)だけ打つ。13打まで
       for (let i = 0; i < times; i += 1) {
         const trim = XMAS_NOVEL_SE_TRIM_DB[`F.${file}`] ?? XMAS_NOVEL_SE_TRIM_DB[kind];
         const go = () => { Promise.resolve(play(xmasNovelLibFile(file), Number.isFinite(trim) ? { db: trim } : undefined)).then(xmasNovelLibKeep).catch(() => {}); };
@@ -76868,10 +76911,20 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       const opts = { ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}), ...(more && typeof more === 'object' ? more : {}) };
       Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then((o) => {
         if (!o || !o.ctx || !o.out) return;
-        let out = o.out;
+        // 音ごとに口(g)を1つ作り、その口を小さくすれば止まる止める口を必ず付ける(r1130 社長「いびきみたいな音がいつまでも」「時計音が二重」:
+        //   止める口の無い合成の音は、場面が変わっても鳴り終わるまで残っていた)
         const gv = (Number.isFinite(vol) && vol >= 0 && vol <= 2 ? vol : 1) * xmasNovelSeTrimGain(kind);
-        if (gv !== 1) { const g = o.ctx.createGain(); g.gain.value = gv; g.connect(o.out); out = g; }
-        xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
+        const g = o.ctx.createGain(); g.gain.value = gv; g.connect(o.out);
+        const h = window.MH_SE_SYNTH.play(id, o.ctx, g, opts);
+        let done = false;
+        xmasNovelLibKeep({
+          dur: h && h.dur,
+          stop: (fade = 0.25) => {
+            if (done) return; done = true;
+            try { const t = o.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); } catch (e) { /* 止められなくても進める */ }
+            setTimeout(() => { try { if (h && typeof h.stop === 'function') h.stop(0.05); } catch (e) { /* 同上 */ } try { g.disconnect(); } catch (e) { /* 同上 */ } }, Math.round(fade * 1000) + 80);
+          },
+        });
       }).catch(() => {});
     }
   } catch (e) { /* 音が出せなくても読み進める */ }
@@ -76921,8 +76974,9 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
     }
     if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
       const g2 = ctx.createGain(); g2.gain.value = buf ? 0.32 * v : v; g2.connect(out);
-      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock });
-      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09 }); }
+      // 録音と同じ瞬間 t に打つ(r1130 社長「時計音が二重に聞こえる」: 録音だけ 0〜45ms ずらしていて、下の胴鳴りと2打に割れていた)
+      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock, at: t });
+      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09, at: t + 0.12 }); }
     }
     return true;
   } catch (e) { return false; }
@@ -76956,7 +77010,7 @@ const XMAS_NOVEL_CSS = `
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
 html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
 html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
-.mh-nv { --nv-sat: env(safe-area-inset-top, 0px); position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
+.mh-nv { --nv-sat: env(safe-area-inset-top, 0px); --nv-top: max(16px, calc(var(--nv-sat) + 4px)); /* 上の帯の上端。ノッチ・ステータスバーの下に4px、安全域が0の端末でも16px(手がかりの数の印が上にはみ出す分も欠けない) */ position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
   font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
 .mh-nv-serif { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; }
 .mh-nv-stage { position: absolute; inset: 0; }
@@ -76991,6 +77045,20 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-plain { text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap; }
 /* 章の札・題の札の文も左寄せ(事件簿の中の文は左寄せ・r1126-048。折るのは文節の切れ目だけ・XmasNovelWrap・r1126-071。飾りの見出しは起動画面の題字とエンドの札だけ) */
 .mh-nv-cardtext { width: min(100%, 560px); }
+/* 結末の締め: 暗転 → 題がゆっくり浮かぶ → 少し置いて「おしまい」 → タップの案内(XMAS_NOVEL_END_CLOSE_HOLD_MS までタップで閉じない) */
+.mh-nv-card:has(.mh-nv-endclose) { background: #000; animation: mh-nv-endclose-dark 1.1s ease-out both; }
+.mh-nv-endclose { text-align: center; margin: 0 auto; }
+.mh-nv-endclose-rule { height: 1px; margin: 14px auto; width: min(78%, 360px); background: linear-gradient(90deg, transparent, rgba(220,60,60,.7), transparent); }
+.mh-nv-endclose > * { opacity: 0; animation: mh-nv-endclose-in 1.8s ease-out forwards; }
+.mh-nv-endclose .mh-nv-endclose-head { animation-delay: .9s; }
+.mh-nv-endclose > .mh-nv-endclose-rule { animation-delay: 1.2s; }
+.mh-nv-endclose .mh-nv-endclose-name { animation-duration: 2.4s; animation-delay: 1.3s; }
+.mh-nv-endclose .mh-nv-endclose-close { animation-delay: 3.6s; }
+.mh-nv-endclose .mh-nv-endclose-hint { animation-duration: .8s; animation-delay: 4.6s; }
+.mh-nv-endclose.fast > * { animation-duration: .01s; animation-delay: 0s; }
+@keyframes mh-nv-endclose-dark { from { background: rgba(0,0,0,0); } to { background: #000; } }
+@keyframes mh-nv-endclose-in { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-endclose > * { animation-duration: .01s; animation-delay: 0s; } }
 .mh-nv-cardtext .mh-nv-rule { margin: 14px 0; }
 .mh-nv-text.say .mh-nv-say-body { display: block; padding-left: 1em; text-indent: -1em; }
 .mh-nv-text.say .mh-nv-say-lead { display: block; font-size: 13px; color: #b9c6e8; line-height: 1.5; margin-bottom: 2px; }
@@ -77011,7 +77079,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-note { margin-top: 2px; font-size: 11px; color: #9fb0d8; }
 .mh-nv-next { position: absolute; right: 14px; bottom: 8px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #e8c46a; animation: mh-nv-bob 1s ease-in-out infinite; }
 @keyframes mh-nv-bob { 50% { transform: translateY(4px); } }
-.mh-nv-top { position: absolute; top: max(8px, var(--nv-sat)); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
+.mh-nv-top { position: absolute; top: var(--nv-top); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
 .mh-nv-where { min-width: 0; flex: 1; font-size: 12px; color: #c9d4f2; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 縦では、章と場面の題を2行に分ける(1行だと「第七章　ひとつ…」と章の名前まで切れた・2026-11-28 総点検 4番)。それぞれ入らないときだけ「…」 */
 /* 縦では、題をボタンの段の下に1段で出し、画面の幅いっぱいを使う(右のボタン5つに押されて「第一章 ペンシ…」と切れた・台帳 r1126-091)。
@@ -77230,7 +77298,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-boot > .absolute { z-index: 3; }
 .mh-nv-boot .mh-nv-top { z-index: 6; } /* 閉じるボタンを本文の層より上に(押せるように) */
 /* 起動画面の本文は、iPhone の時計・電池(画面の上端)と、上の帯(音量・閉じる)の下から始める */
-.mh-nv-bootbody { padding-top: calc(max(8px, var(--nv-sat)) + 60px); }
+.mh-nv-bootbody { padding-top: calc(var(--nv-top) + 60px); }
 .mh-nv-boot-logo { animation: mh-nv-flicker 4s infinite; }
 .mh-nv-boot-series { font-size: 40px; font-weight: 900; letter-spacing: .08em; color: #ece6d6; line-height: 1.15;
   text-shadow: 2px 0 rgba(255,20,60,.55), -2px 0 rgba(0,200,255,.45), 0 0 18px rgba(255,255,255,.25); }
@@ -77256,10 +77324,10 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @media (prefers-reduced-motion: reduce) { .mh-nv-noise, .mh-nv-boot-logo, .mh-nv-boot-press { animation: none; } .mh-nv-transit { animation-duration: .01s !important; } }
 @media (orientation: landscape) and (max-height: 560px) {
   /* 選択肢・推理の窓・GAME OVER の札は、上の帯(ボタンの列)の下から出す(上のボタンに重なった・2026-11-28 総点検 9番) */
-  .mh-nv-sheet { padding-top: calc(max(8px, var(--nv-sat)) + 46px); }
+  .mh-nv-sheet { padding-top: calc(var(--nv-top) + 46px); }
   .mh-nv-sheet.q { padding-top: 0; }
   .mh-nv-sheet .mh-nv-panel { max-height: 100%; }
-  .mh-nv-card { padding-top: calc(max(8px, var(--nv-sat)) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
+  .mh-nv-card { padding-top: calc(var(--nv-top) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
   .mh-nv-fig { left: 0; right: auto; width: min(42vw, 460px); }
   .mh-nv-box { left: auto; right: 10px; transform: none; width: min(calc(60vw - 10px), 760px); min-height: 110px; padding-top: 20px; }
   .mh-nv-text { font-size: 15px; line-height: 1.65; }
@@ -77299,14 +77367,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-bg.in-past { animation: mh-nv-bg-push 3.4s ease-out both; }
 .mh-nv-bg.fast { animation-duration: .5s; }
 @keyframes mh-nv-bg-push { from { transform: scale(1.06); } to { transform: none; } }
-.mh-nv-place { position: absolute; left: 14px; top: calc(max(8px, var(--nv-sat)) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
+.mh-nv-place { position: absolute; left: 14px; top: calc(var(--nv-top) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
   padding: 6px 14px 6px 12px; border-left: 2px solid rgba(232,196,106,.8); background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,0));
   color: #e6dcc0; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: mh-nv-place 3.2s ease both; }
 .mh-nv-place.past { border-left-color: rgba(196,150,90,.85); color: #e2cfa6; }
 .mh-nv-place.fast { animation-duration: 1.4s; }
 @keyframes mh-nv-place { 0% { opacity: 0; transform: translateX(-12px); } 18% { opacity: 1; transform: none; } 78% { opacity: 1; } 100% { opacity: 0; } }
-@media (orientation: portrait) { .mh-nv-place { top: calc(max(8px, var(--nv-sat)) + 72px); } }
+@media (orientation: portrait) { .mh-nv-place { top: calc(var(--nv-top) + 72px); } }
 /* 章の札: 黒から明けて、章の名前が字の間を詰めながら浮かび、線が中から伸び、題がにじみから浮かぶ */
 .mh-nv-card.open { animation: mh-nv-fade 1s ease both; background: radial-gradient(110% 70% at 50% 45%, rgba(26,22,40,.92), rgba(1,2,6,.99)); }
 .mh-nv-card.open .mh-nv-card-label { animation: mh-nv-card-label 1.6s ease-out both; }
@@ -77370,7 +77438,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 }
 .mh-nv-decide .mh-nv-btn:not(:disabled) { background: #8f1d24; color: #fff3e0; box-shadow: 0 0 0 1px #e8c46a; }
 /* 人物の並びの置き場(登場人物の行・カーテンコール): 上の帯(ボタンと章の題)と文字の箱のあいだの、まん中(台帳 r1126-094 追記4。上に寄せた枠が章の題の帯にかぶっていた) */
-.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: var(--nv-art-top, calc(max(8px, var(--nv-sat)) + 54px)); bottom: var(--nv-art-bottom, 172px); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
+.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: var(--nv-art-top, calc(var(--nv-top) + 54px)); bottom: var(--nv-art-bottom, 172px); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
 .mh-nv-panelin { width: min(100%, 640px); max-height: 100%; }
 .mh-nv-panelbox { border-radius: 16px; padding: 12px 12px 14px; background: radial-gradient(120% 90% at 50% 30%, rgba(14,20,44,.92), rgba(3,5,14,.95)); box-shadow: 0 0 0 1px rgba(232,196,106,.75), 0 18px 40px rgba(0,0,0,.6); }
 .mh-nv-panelhead { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5em; padding-left: .5em; }
@@ -78743,8 +78811,10 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
   //   r1129(社長「外の、ゲームに使ってよいと許された録音の効果音を使ってよい」): 木の扉・重い扉は録音(CC0)を1打ごとに替えて鳴らし、
   //   その下に合成の胴鳴りを小さく重ねる(録音の生々しさ+胸に来る低音)。'F.名前*' は XMAS_NOVEL_SE_ROTATE の順に替わる
-  knock: { gap: 640, hold: 450, play: [['F.knock-wood*'], ['L.knock', 1, 0, { vol: 0.5 }]] },
-  knockHeavy: { gap: 800, hold: 600, play: [['F.knock-heavy*'], ['L.knock', 1, 0, { kind: 'heavy', vol: 0.55 }]] },
+  //   r1130(社長「ドアを叩くおとももっと荒々しくどん！どん！」): 扉を叩く音は合成の荒々しい一打(knockPound)を主にし、録音は下に小さく。
+  //   帯の行からは xmasNovelKnockPound が本文の回数・強さで不揃いに叩く(下の2つは、ほかから1打だけ鳴らすとき)
+  knock: { gap: 800, hold: 600, play: [['L.knockPound', 0, 0, { count: 1 }], ['F.knock-wood*']] },
+  knockHeavy: { gap: 950, hold: 700, play: [['L.knockPound', 0, 0, { count: 1, heavy: true }], ['F.knock-heavy*']] },
   knockSoft: { gap: 420, hold: 300, play: [['L.knock', 1, 0, { kind: 'soft' }]] },
   knockGlass: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] },
   thud: { gap: 520, hold: 400, play: ['L.thudHeavy'] },
@@ -78799,6 +78869,10 @@ const xmasNovelHeartKind = (row) => {
 };
 //  場面の背景の名前(倒れた所を選ぶとき、文に場所が無い行のため)。読む画面が背景の替わるたびに入れる
 let xmasNovelSeWhere = '';
+//  いまの場面の環境音(時計の層を足す前)。〔音:時計〕の行で、環境音の時計の層がチクタクを受け持つなら、帯の「コッ……コッ」は鳴らさない
+//    (r1130 社長「時計音が二重に聞こえる」: 帯の時計と環境音の時計が、別々の速さで同時に鳴っていた)
+let xmasNovelSeAmbBase = 'none';
+const xmasNovelAmbHasClock = (base) => base === 'clock' || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, base);
 //  効果音の印の無い帯にも、文に合わせて1回鳴らす所(r1126-093 追記3)。行ID → [音, 回数]。a/s の2つある行は両方に書く
 const XMAS_NOVEL_SE_ROW = Object.freeze({
   '2-L-12': ['knock', 2], '2-M-15': ['windGlass'], '2-5-2': ['doorGust'], '2-5-6b': ['gust'],
@@ -78817,6 +78891,35 @@ const xmasNovelKnockKind = (text) => {
   if (!hard && /窓|ガラス/.test(x)) return 'knockGlass';
   if (hard) return /玄関|戸を|重い|扉の外|力いっぱい/.test(x) ? 'knockHeavy' : 'knock';
   return 'knockSoft';
+};
+//  扉を叩く(r1130 社長「ドアを叩くおとももっと荒々しくどん！どん！みたいなかんじがいいね」)。本文で回数と強さを決め、人らしく不揃いな間で叩く。
+//    回数 = 台本の〔音:ノック×N〕か、本文の「ドン」の数(書いていなければ2)。「激しく」「何度も」「叩き続け」など = 連打(6〜8回・速く・途中で一息)/
+//    「静かに」「そっと」「小さく」 = 小さく。一覧 docs/progress/event-xmas-2026/se-quality/KNOCK-POUND.md
+const xmasNovelKnockPlan = (kind, row, times) => {
+  const x = String((row && row.x) || '');
+  const fury = /激し|乱暴|叩き続け|連打|何度も|狂った|めちゃくちゃ|ドンドンドン|どんどんどん/.test(x);
+  const quiet = !fury && /静か|そっと|小さく|控えめ|ためらいがち/.test(x);
+  const m = x.match(/ドン|どん/g);
+  let n = Number.isFinite(times) && times > 0 ? times : m ? m.length : 2;
+  if (fury) n = Math.max(n, 6);
+  n = Math.max(1, Math.min(fury ? 8 : 4, n));
+  //   「弱く」「途切れ」「下りていく」「ずるずる」 = 1打ごとに弱く・間が広がる(力が尽きていく)
+  const fade = /弱く|弱ま|途切れ|下りていく|ずるずる|力なく/.test(x);
+  return { n, every: fury ? 400 : kind === 'knockHeavy' ? 950 : 800, jitter: fury ? 0.4 : 0.34, hard: fury || /力いっぱい|強く|激し/.test(x), vol: quiet ? 0.55 : fury ? 1.1 : 1, quiet, fade };
+};
+const xmasNovelKnockPound = (kind, row, times) => {
+  const p = xmasNovelKnockPlan(kind, row, times);
+  const heavy = kind === 'knockHeavy';
+  const rec = heavy ? 'F.knock-heavy*' : 'F.knock-wood*';
+  let at = 0;
+  for (let i = 0; i < p.n; i += 1) {
+    const v = p.fade ? p.vol * Math.pow(0.72, i) : p.vol;
+    const go = () => { xmasNovelLibPlay('L.knockPound', 0, v, { count: 1, heavy, hard: p.hard && i === 0 }); if (!p.quiet && !(p.fade && i > 0)) xmasNovelLibPlay(xmasNovelSeRotate(rec), 0); };
+    if (at <= 0) go(); else xmasNovelSeTimers.push(setTimeout(go, at));
+    at += Math.round(p.every * (p.fade ? Math.pow(1.3, i) : 1) * (1 + (Math.random() - 0.5) * p.jitter));
+    if (p.n >= 5 && i === 2) at += 380; // 連打は途中で一息
+  }
+  xmasNovelSeLast = { kind, at: Date.now() };
 };
 const xmasNovelSeKindOf = (kind, row) => {
   if (kind === 'bell' || kind === 'tick' || kind === 'letter') return kind;
@@ -78843,7 +78946,18 @@ const xmasNovelSeKindOf = (kind, row) => {
   return kind === 'impact' ? 'impact' : 'thud';
 };
 //  叩く音の回数は、文の「ドン」「コン」の数(3回まで)
+//  鐘・時を打つ回数を本文から読む(r1130 社長「柱時計が1回なるとかなのになり続けてる」)。「1回鳴る」「12回」「9つ鳴る」「1度だけ」「1つめの鐘」。
+//    数が書いていなければ null(台本の〔音:鐘×N〕の回数のまま)。「十三番目の鐘」のような題・順番は回数にしない。13打まで。一覧 docs/progress/event-xmas-2026/BELL-COUNTS.md
+const XMAS_NOVEL_KANJI_NUM = Object.freeze({ 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 十一: 11, 十二: 12, 十三: 13 });
+const xmasNovelBellCountOf = (text) => {
+  const x = String(text || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const m = x.match(/(\d+|十[一二三]?|[一二三四五六七八九])\s*(回|度|つ)(?!め|目)/);
+  if (!m) return null;
+  const n = /^\d+$/.test(m[1]) ? Number(m[1]) : XMAS_NOVEL_KANJI_NUM[m[1]];
+  return Number.isFinite(n) && n >= 1 ? Math.min(13, n) : null;
+};
 const xmasNovelSeTimesOf = (kind, row, times) => {
+  if (kind === 'bell') { const c = xmasNovelBellCountOf(row && row.x); if (c) return c; }
   if (Number.isFinite(times)) return times;
   const knock = /^knock|^glassKnock/.test(kind);
   if (!knock && kind !== 'thud') return 1;
@@ -78887,7 +79001,10 @@ const xmasNovelRowSe = (kindIn, times, row) => {
   // 台本の〔音:ノック〕も、文で叩いた物を選び分ける(r1129。小さな「……コン」が重い「ドン」で鳴っていた)
   if (kindIn === 'L.knock') { const kk = xmasNovelKnockKind(row && row.x); if (XMAS_NOVEL_SE_SEQ[kk]) { xmasNovelRowSe('S.' + kk, Number(times) || undefined, row); return; } }
   if (kindIn === 'L.heartbeat') { xmasNovelLibPlay(xmasNovelHeartKind(row), Number(times) || 0); return; }
+  // 台本が録音を名指しした叩く音(〔音:扉を叩く録音〕など)も、荒々しく叩く音へ(r1130「叩く系の音すべて」)。釘を打つ音は録音のまま
+  if (/^F\.knock-(wood|heavy)-/.test(String(kindIn)) && !/釘/.test(String((row && row.x) || ''))) { xmasNovelKnockPound(/heavy/.test(kindIn) ? 'knockHeavy' : 'knock', row, Number(times) || undefined); return; }
   if (kindIn === 'F.fall-heavy') { const fk = xmasNovelFallKind(`${(row && row.x) || ''} ${xmasNovelSeWhere}`); if (fk !== 'fall') { xmasNovelSeHit(fk); return; } }
+  if (kindIn === 'F.clock-strike') { xmasNovelLibPlay(kindIn, xmasNovelBellCountOf(row && row.x) || Number(times) || 0); return; }
   if (/^[LF]\./.test(String(kindIn))) { xmasNovelLibPlay(kindIn, Number(times) || 0); return; }
   // Q. = 予約の名前(襲われる場面の音・2026-11-29)。合成の部品にその名前ができていれば鳴らし、無ければ黙って進む
   if (/^Q\./.test(String(kindIn))) {
@@ -78900,9 +79017,11 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     const fk = xmasNovelFallKind(`${(row && row.x) || ''} ${xmasNovelSeWhere}`);
     if (fk !== 'fall') { if (kind === 'hitFall') { xmasNovelSeHit('hit'); xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(fk), 420)); } else xmasNovelSeHit(fk); return; }
   }
+  if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return; // 環境音の柱時計の層が鳴らす(1つの時計だけ)
+  if (kind === 'knock' || kind === 'knockHeavy') { xmasNovelKnockPound(kind, row, times); return; } // r1130 荒々しく叩く
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
-  const n = Math.max(1, Math.min(3, xmasNovelSeTimesOf(kind, row, times)));
+  const n = Math.max(1, Math.min(kind === 'bell' ? 13 : 3, xmasNovelSeTimesOf(kind, row, times)));
   const wait = xmasNovelSeLast.kind === kind ? Math.max(0, seq.hold - (Date.now() - xmasNovelSeLast.at)) : 0;
   for (let i = 0; i < n; i += 1) {
     const at = wait + i * seq.gap;
@@ -79310,6 +79429,7 @@ const XmasNovelWrap = ({ text, shown, max, ruby, ink }) => {
 const xmasNovelWrap = (text, max) => <XmasNovelWrap text={text} max={max} />;
 // ---- 文の置き方(台帳 r1126-052): 台詞・地の文・効果音で分ける ----
 //  効果音の帯(台本の「(効果音)」の印 = fx に se): 真ん中寄せ・大きめ・字間をあける。うしろの(説明書き)は小さい2行目に
+const XMAS_NOVEL_END_CLOSE_HOLD_MS = 4000; // 結末の締めの札: 「おしまい」が出るまでタップで閉じない
 const xmasNovelIsSeRow = (row) => !!(row && row.t === 'band' && Array.isArray(row.fx) && row.fx.includes('se'));
 const xmasNovelSplitSe = (s) => {
   const i = String(s || '').search(/[(（]/);
@@ -79926,8 +80046,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   // 場所の環境音: 読んでいる場面の背景で決め、題の画面は柱時計。選択肢を待つ間のチクタクとかぶる柱時計は、その間だけ止める。
   //   既読飛ばしで場面がつぎつぎ替わっても重ねないよう、0.35 秒落ち着いてから替える。閉じたら止める
   const ambSceneId = st && st.scene ? st.scene.id : '';
+  //  場面が変わったら、鳴っている鐘など素材庫の音を、残響ごと 0.8 秒で静かに抜く(r1130 社長「柱時計が1回なるとかなのになり続けてる」)
+  const seSceneRef = useRef('');
+  useEffect(() => { if (seSceneRef.current && seSceneRef.current !== ambSceneId) xmasNovelLibStopAll(0.8); seSceneRef.current = ambSceneId; }, [ambSceneId]);
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   xmasNovelSeWhere = ambBg; // 倒れた所を選ぶとき、文に場所が無い行のため(r1130)
+  xmasNovelSeAmbBase = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : 'none'; // 帯の時計と環境音の時計を重ねない(r1130)
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   //  遺体・倒れた影を見つける行の暗転のあいだは、環境音も消して無音の間にする(死の見せ方の作り直し)。明けて低い一音が鳴ったあと、1.6 秒おいて戻す
   const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
@@ -80013,6 +80137,19 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     // 章の札の下で着いた行は、札を閉じてから揺らす(札に隠れて見えなかった)
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) { if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id]; else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]); }
+    // 結末の締め(最後の「—— おしまい」の行): 暗転して題がゆっくり浮かび、少し置いて「おしまい」(本文の前の題は出さない・xmasNovelEndTitleRow)
+    if (r.t === 'band' && typeof r.k === 'string') {
+      const esc = xmasNovelSceneById(S, r.k.split(':')[0]);
+      if (esc && xmasNovelIsEndCloseRow(esc, r)) {
+        const tr = xmasNovelEndTitleRow(esc);
+        const m = /^(?:.*?\s)?(エンディング)「(.+)」\s*$/.exec(String(tr.x || ''));
+        pendingFxRef.current = null; setFx(null);
+        setCard({ kind: 'endClose', head: m ? m[1] : 'エンディング', name: m ? m[2] : ((esc.ending && esc.ending.name) || ''), text: xmasNovelFill(r.x, playerName), at: Date.now() });
+        setShown(99999);
+        setLog((l) => [...l.slice(-299), { who: '', text: xmasNovelFill(tr.x, playerName) }, { who: '', text: xmasNovelFill(r.x, playerName) }]);
+        return s;
+      }
+    }
     if (r.t === 'band' && Array.isArray(r.fx)) {
       const vis = r.fx.find((f) => ['dark', 'white', 'red', 'light', 'bleed'].includes(f));
       const p = { id: r.id, vis, bleedAfter: r.fx.includes('bleed') && r.fx.includes('red'), shake: r.fx.includes('shake') };
@@ -80157,12 +80294,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const advance = () => {
     if (card) {
       if (card.kind === 'ending') return;
+      // 結末の締めは、題が浮かびきるまでのタップでは閉じない(余韻を飛ばさない。既読スキップ中は止めない)
+      if (card.kind === 'endClose' && !skip && Date.now() - (card.at || 0) < XMAS_NOVEL_END_CLOSE_HOLD_MS) return;
       setCards((list) => list.slice(1));
       // 章の札を閉じたら、黒から場面が明ける(既読スキップ中は出さない)
       if (card.kind === 'chapter' && cards.length === 1 && pendingSwRef.current) { const v = pendingSwRef.current; pendingSwRef.current = null; if (!skip) fireSw(v); }
       if (cards.length === 1 && pendingQuakeRef.current) { const lv = pendingQuakeRef.current; pendingQuakeRef.current = 0; if (!skip) setTimeout(() => xmasNovelQuake(stageRef.current, lv), 250); }
       // 題字・帯の札は、その行そのもの。札を閉じたら次の行へ(章の札は行ではないので、閉じるだけ)
-      if ((card.kind === 'title' || card.kind === 'band') && cards.length === 1) goNext();
+      if ((card.kind === 'title' || card.kind === 'band' || card.kind === 'endClose') && cards.length === 1) goNext();
       return;
     }
     goNext();
@@ -80514,6 +80653,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div className="mh-nv-card-title mh-hr-flick mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[38px]">{xmasNovelWrap(card.title, 10)}</div>
             <div className="mh-nv-rule" />
             <div className="mh-nv-card-hint mt-6 text-[11px] text-slate-400">タップで進む</div>
+          </div>)}
+          {card.kind === 'endClose' && (<div className={`mh-nv-plain mh-nv-cardtext mh-nv-endclose${skip ? ' fast' : ''}`} data-xmas-novel-end-close>
+            <div className="mh-nv-endclose-head mh-nv-serif text-[14px] tracking-[0.5em] text-slate-300">{card.head}</div>
+            <div className="mh-nv-endclose-rule" />
+            <div className="mh-nv-endclose-name mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[40px]">{xmasNovelWrap(`「${card.name}」`, 10)}</div>
+            <div className="mh-nv-endclose-rule" />
+            <div className="mh-nv-endclose-close mh-nv-serif mt-5 text-[15px] tracking-[0.2em] text-slate-200">{card.text}</div>
+            <div className="mh-nv-endclose-hint mt-6 text-[11px] text-slate-400">タップで進む</div>
           </div>)}
           {(card.kind === 'title' || card.kind === 'band') && (<div className="mh-nv-plain mh-nv-cardtext">
             <div className="mh-nv-rule" />

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c8bffca606ec0bc5
+// source-sha256: 0135f67214015083
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12523,19 +12523,19 @@ const Audio_ = (() => {
         if (name === 'roof' || name === 'floor') {
           const roof = name === 'roof';
           const f = new Tone.Filter({
-            frequency: roof ? 700 : 1400,
+            frequency: roof ? 1100 : 1400,
             type: 'bandpass',
-            Q: roof ? 4 : 3
+            Q: roof ? 6 : 3
           }).connect(out);
           const sy = new Tone.Synth({
             oscillator: {
               type: 'sawtooth'
             },
             envelope: roof ? {
-              attack: 0.35,
-              decay: 0.6,
-              sustain: 0.3,
-              release: 0.6
+              attack: 0.06,
+              decay: 0.4,
+              sustain: 0.25,
+              release: 0.3
             } : {
               attack: 0.02,
               decay: 0.12,
@@ -12546,11 +12546,13 @@ const Audio_ = (() => {
           }).connect(f);
           nodes.push(f, sy);
           const one = t => {
-            const hz = roof ? 85 + Math.random() * 30 : 200 + Math.random() * 70;
-            const len = roof ? 1.2 + Math.random() * 0.8 : 0.16 + Math.random() * 0.1;
+            const hz = roof ? 34 + Math.random() * 14 : 200 + Math.random() * 70;
+            const len = roof ? 0.8 + Math.random() * 0.5 : 0.16 + Math.random() * 0.1;
             sy.triggerAttackRelease(hz, len, t);
             sy.frequency.setValueAtTime(hz, t);
-            sy.frequency.exponentialRampToValueAtTime(hz * (roof ? 0.82 : 0.9), t + len);
+            if (roof) {
+              for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.3 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6);
+            } else sy.frequency.exponentialRampToValueAtTime(hz * 0.9, t + len);
           };
           every(() => {
             const t = Tone.now();
@@ -117709,6 +117711,16 @@ const xmasNovelSeenOf = save => ({
   endings: save && Array.isArray(save.endings) ? save.endings : [],
   read: save && Array.isArray(save.read) ? save.read : []
 });
+const XMAS_NOVEL_END_TITLE_RE = /エンディング「/;
+const xmasNovelEndTitleRow = scene => {
+  const r = scene && xmasNovelIsEnding(scene) && Array.isArray(scene.rows) ? scene.rows[0] : null;
+  return r && r.t === 'band' && XMAS_NOVEL_END_TITLE_RE.test(String(r.x || '')) ? r : null;
+};
+const xmasNovelIsEndCloseRow = (scene, row) => {
+  if (!row || row.t !== 'band' || !/おしまい/.test(String(row.x || '')) || !xmasNovelEndTitleRow(scene)) return false;
+  const rows = scene.rows || [];
+  return rows[rows.length - 1] === row;
+};
 const xmasNovelSettle = (script, cur, seen) => {
   let c = cur;
   for (let guard = 0; guard < 4000; guard += 1) {
@@ -117722,7 +117734,8 @@ const xmasNovelSettle = (script, cur, seen) => {
     const rows = scene.rows || [];
     const ctx = xmasNovelCtx(script, c, seen && seen.endings, seen && seen.read);
     let i = Math.max(0, Number(c.idx) || 0);
-    while (i < rows.length && !xmasNovelCondOk(rows[i] && rows[i].c, ctx)) i += 1;
+    const endTitle = xmasNovelEndTitleRow(scene);
+    while (i < rows.length && (!xmasNovelCondOk(rows[i] && rows[i].c, ctx) || endTitle && rows[i] === endTitle)) i += 1;
     if (i < rows.length) return {
       cur: {
         ...c,
@@ -171625,6 +171638,34 @@ const XMAS_NOVEL_SCRIPT = {
       rattle: [2600, 0.05],
       metal: [1870, 2950]
     },
+    pound: {
+      every: 0.8,
+      jitter: 0.34,
+      room: [2.3, 0.42],
+      out: 1.7,
+      body: [96, 40, 0.15, 0.4, 0.55],
+      boom: [60, 0.55, 0.24],
+      modes: [[150, 0.24, 0.22], [258, 0.16, 0.15], [436, 0.09, 0.1], [730, 0.04, 0.06]],
+      hit: [560, 0.17, 0.52],
+      click: [1250, 0.06],
+      rattle: [2900, 0.05],
+      frame: 3,
+      metal: [1720, 2640]
+    },
+    poundHeavy: {
+      every: 0.95,
+      jitter: 0.3,
+      room: [2.8, 0.46],
+      out: 1.65,
+      body: [78, 33, 0.2, 0.55, 0.6],
+      boom: [48, 0.75, 0.28],
+      modes: [[122, 0.26, 0.3], [212, 0.18, 0.2], [370, 0.1, 0.12], [610, 0.05, 0.07]],
+      hit: [460, 0.2, 0.55],
+      click: [1000, 0.05],
+      rattle: [2400, 0.06],
+      frame: 4,
+      metal: [1520, 2380]
+    },
     soft: {
       every: 0.36,
       room: [1.0, 0.3],
@@ -171693,12 +171734,32 @@ const XMAS_NOVEL_SCRIPT = {
         peak: 0.018 * v,
         type: 'sine'
       }));
-      t += every + (r() - 0.5) * every * 0.12;
+      if (K.boom) tone(ctx, room, t + 0.004, {
+        f: K.boom[0] * k,
+        to: K.boom[0] * k * 0.8,
+        glide: K.boom[1],
+        attack: 0.01,
+        dur: K.boom[1],
+        peak: K.boom[2] * v
+      });
+      if (K.frame) for (let q = 0; q < K.frame; q++) noiseHit(ctx, room, t + 0.03 + q * (0.022 + r() * 0.018), {
+        f: 2200 + r() * 1600,
+        q: 8,
+        dur: 0.02 + r() * 0.02,
+        peak: 0.05 * v * (1 - q / (K.frame + 1)),
+        offset: r() * 1.4
+      });
+      t += every + (r() - 0.5) * every * (K.jitter || 0.12);
     }
     return {
       dur: t - t0 + K.room[0]
     };
   };
+  S.knockPound = (ctx, out, o = {}) => S.knock(ctx, out, {
+    count: 2,
+    ...o,
+    kind: o.heavy ? 'poundHeavy' : 'pound'
+  });
   S.knockGlass = (ctx, out, o = {}) => {
     const n = o.count || 2,
       every = o.every || 0.55,
@@ -172300,27 +172361,37 @@ const XMAS_NOVEL_SCRIPT = {
       r = rand(o.seed || 9);
     const s = ctx.createBufferSource();
     s.buffer = noiseBuf(ctx);
-    const bp = ctx.createBiquadFilter(),
+    const hp = ctx.createBiquadFilter(),
+      bp = ctx.createBiquadFilter(),
       g = ctx.createGain();
+    hp.type = 'highpass';
+    hp.frequency.value = 1800;
     bp.type = 'bandpass';
-    bp.Q.value = 0.8;
-    s.connect(bp).connect(g).connect(out);
-    bp.frequency.setValueAtTime(1300, t);
-    bp.frequency.exponentialRampToValueAtTime(4800, t + 0.32);
+    bp.Q.value = 0.7;
+    s.connect(hp).connect(bp).connect(g).connect(out);
+    bp.frequency.setValueAtTime(2800, t);
+    bp.frequency.exponentialRampToValueAtTime(6200, t + 0.2);
     g.gain.setValueAtTime(0.0001, t);
-    for (let k = 0; k < 9; k++) g.gain.linearRampToValueAtTime(0.12 + r() * 0.3, t + 0.04 + k * 0.035);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    g.gain.exponentialRampToValueAtTime(0.85, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
     s.start(t, r());
-    s.stop(t + 0.5);
-    noiseHit(ctx, out, t + 0.42, {
-      f: 600,
-      q: 0.7,
-      dur: 0.06,
-      peak: 0.12,
+    s.stop(t + 0.26);
+    for (let k = 0; k < 3; k++) noiseHit(ctx, out, t + 0.02 + r() * 0.15, {
+      f: 4200 + r() * 2600,
+      q: 2.5,
+      dur: 0.005 + r() * 0.006,
+      peak: 0.2 + r() * 0.15,
+      offset: r()
+    });
+    noiseHit(ctx, out, t + 0.21, {
+      f: 1700,
+      q: 0.8,
+      dur: 0.04,
+      peak: 0.2,
       pink: true
     });
     return {
-      dur: 0.6
+      dur: 0.35
     };
   };
   S.decide = (ctx, out) => {
@@ -172423,7 +172494,8 @@ const XMAS_NOVEL_SCRIPT = {
   S.bellToll = (ctx, out, o = {}) => {
     const f0 = o.f || 98,
       t = ctx.currentTime + 0.02,
-      bus = withReverb(ctx, out, 4, 0.45);
+      master = gainNode(ctx, out, 1),
+      bus = withReverb(ctx, master, 4, 0.45);
     const lp = filter(ctx, bus, 'lowpass', 3000, 0.7);
     [[0.5, 0.35, 7], [1, 0.3, 5], [1.19, 0.18, 3.5], [1.5, 0.12, 3], [2, 0.12, 2.6], [2.52, 0.06, 1.8], [3.01, 0.05, 1.4], [4.1, 0.03, 1]].forEach(([m, v, d]) => tone(ctx, lp, t, {
       f: f0 * m,
@@ -172438,9 +172510,9 @@ const XMAS_NOVEL_SCRIPT = {
       dur: 0.05,
       peak: 0.25
     });
-    return {
-      dur: 7.5
-    };
+    const h = looper(ctx, master, []);
+    h.dur = 7.5;
+    return h;
   };
   const creak = (ctx, out, t, o) => {
     const osc = ctx.createOscillator();
@@ -172489,7 +172561,7 @@ const XMAS_NOVEL_SCRIPT = {
   S.clockHeavy = (ctx, out, o = {}) => {
     const n = o.count || 1,
       every = o.every || 1.0,
-      t0 = ctx.currentTime + 0.02;
+      t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02;
     const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every,
@@ -172546,9 +172618,11 @@ const XMAS_NOVEL_SCRIPT = {
     const n = o.count || 1,
       every = o.every || (trailer ? 0.7 : 1.6),
       t0 = ctx.currentTime + 0.02,
-      len = trailer ? 3.2 : 6;
-    const g = gainNode(ctx, out, trailer ? 0.34 : 0.3);
-    const bus = trailer ? g : withReverb(ctx, g, 2.8, 0.36);
+      len = trailer ? 3.2 : 4;
+    const master = gainNode(ctx, out, 1);
+    const g = gainNode(ctx, master, trailer ? 0.34 : 0.3);
+    const bus = trailer ? g : withReverb(ctx, g, 2, 0.34);
+    const stops = [];
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every;
       (trailer ? CHIME_TRAILER : CHIME_DARK).forEach(([f, a, d]) => {
@@ -172558,10 +172632,11 @@ const XMAS_NOVEL_SCRIPT = {
         osc.frequency.value = f;
         e.gain.setValueAtTime(0.0001, t);
         e.gain.linearRampToValueAtTime(a, t + 0.004);
-        e.gain.setTargetAtTime(0.0001, t + 0.004, 1 / d);
+        e.gain.setTargetAtTime(0.0001, t + 0.004, Math.min(1 / d, 0.75));
         osc.connect(e).connect(bus);
         osc.start(t);
         osc.stop(t + len + 0.05);
+        stops.push(() => osc.stop());
       });
       if (!trailer) {
         tone(ctx, bus, t, {
@@ -172581,14 +172656,14 @@ const XMAS_NOVEL_SCRIPT = {
         });
       }
     }
-    return {
-      dur: (n - 1) * every + len + (trailer ? 0 : 2.8)
-    };
+    const h = looper(ctx, master, stops);
+    h.dur = (n - 1) * every + len + (trailer ? 0 : 2);
+    return h;
   };
   S.clockWind = (ctx, out, o = {}) => {
     const n = o.count || 7,
       every = o.every || 0.13,
-      t0 = ctx.currentTime + 0.02,
+      t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02,
       r = rand(71);
     const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
     for (let i = 0; i < n; i++) {
@@ -173142,6 +173217,8 @@ const XMAS_NOVEL_SCRIPT = {
     count: 3
   }], ['knockGlass', '窓ガラスを指で叩く「コン……コン」', '事件簿: 窓・鏡を叩く', {
     count: 2
+  }], ['knockPound', '扉を荒々しく叩く「ドン！……ドン！」', '事件簿: 拳で重い扉を叩く・叩き続ける(heavy:true で玄関などの重い扉)。叩く間は不揃い', {
+    count: 2
   }], ['thudHeavy', '重い物がぶつかる「ゴッ」', '事件簿: 殴る・重い物が落ちる・ぶつかる(hard:true で硬い物)', {}], ['slamHeavy', '重く閉まる扉「バタン……ガチャ」', '事件簿: 扉が閉まる・閉じこめられる', {}], ['stepWood', '木の床の足音', '事件簿: 廊下を歩く・誰かが近づく', {
     count: 4
   }], ['stepSnow', '雪を踏む足音', '事件簿: 雪の庭・足跡を調べる', {
@@ -173235,19 +173312,20 @@ const xmasNovelLibCancel = () => {
   xmasNovelLibTimers.forEach(t => clearTimeout(t));
   xmasNovelLibTimers = [];
 };
-const xmasNovelLibStopAll = () => {
+const xmasNovelLibStopAll = fade => {
   xmasNovelLibCancel();
   const hs = xmasNovelLibHandles;
   xmasNovelLibHandles = [];
+  const f = Number.isFinite(fade) && fade > 0 ? fade : 0.25;
   hs.forEach(h => {
     try {
-      if (h && typeof h.stop === 'function') h.stop(0.25);
+      if (h && typeof h.stop === 'function') h.stop(f);
     } catch (e) {}
   });
 };
 const xmasNovelLibKeep = h => {
   if (h) {
-    xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-7), h];
+    xmasNovelLibHandles = [...xmasNovelLibHandles.slice(-15), h];
   }
 };
 const XMAS_NOVEL_SE_TRIM_DB = Object.freeze({
@@ -173265,7 +173343,12 @@ const XMAS_NOVEL_SE_TRIM_DB = Object.freeze({
   'L.clockChime': -4,
   'F.clock-strike': -2.5,
   'F.door-slam-far': -2,
-  'F.fall-heavy': -3.5
+  'F.fall-heavy': -3.5,
+  'F.knock-wood-1': -7,
+  'F.knock-wood-2': -7,
+  'F.knock-wood-3': -7,
+  'F.knock-heavy-1': -6,
+  'F.knock-heavy-2': -6
 });
 const xmasNovelSeTrimGain = kind => {
   const db = XMAS_NOVEL_SE_TRIM_DB[kind];
@@ -173281,7 +173364,7 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       const play = typeof Audio_.fgPlaySeFile === 'function' ? Audio_.fgPlaySeFile : Audio_.playSeFile;
       if (typeof play !== 'function') return;
       const file = id === 'bell-toll-omen' && n >= 3 ? 'bell-toll-omen-x3' : id;
-      const times = id === 'clock-strike' ? Math.max(1, Math.min(3, n || 1)) : 1;
+      const times = id === 'clock-strike' ? Math.max(1, Math.min(13, n || 1)) : 1;
       for (let i = 0; i < times; i += 1) {
         const trim = XMAS_NOVEL_SE_TRIM_DB[`F.${file}`] ?? XMAS_NOVEL_SE_TRIM_DB[kind];
         const go = () => {
@@ -173300,15 +173383,33 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       };
       Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then(o => {
         if (!o || !o.ctx || !o.out) return;
-        let out = o.out;
         const gv = (Number.isFinite(vol) && vol >= 0 && vol <= 2 ? vol : 1) * xmasNovelSeTrimGain(kind);
-        if (gv !== 1) {
-          const g = o.ctx.createGain();
-          g.gain.value = gv;
-          g.connect(o.out);
-          out = g;
-        }
-        xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
+        const g = o.ctx.createGain();
+        g.gain.value = gv;
+        g.connect(o.out);
+        const h = window.MH_SE_SYNTH.play(id, o.ctx, g, opts);
+        let done = false;
+        xmasNovelLibKeep({
+          dur: h && h.dur,
+          stop: (fade = 0.25) => {
+            if (done) return;
+            done = true;
+            try {
+              const t = o.ctx.currentTime;
+              g.gain.cancelScheduledValues(t);
+              g.gain.setValueAtTime(g.gain.value, t);
+              g.gain.linearRampToValueAtTime(0, t + fade);
+            } catch (e) {}
+            setTimeout(() => {
+              try {
+                if (h && typeof h.stop === 'function') h.stop(0.05);
+              } catch (e) {}
+              try {
+                g.disconnect();
+              } catch (e) {}
+            }, Math.round(fade * 1000) + 80);
+          }
+        });
       }).catch(() => {});
     }
   } catch (e) {}
@@ -173363,7 +173464,8 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
       g2.connect(out);
       window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, {
         count: 1,
-        tock: !!tock
+        tock: !!tock,
+        at: t
       });
       if (buf && xmasNovelClockN % 9 === 0) {
         const g3 = ctx.createGain();
@@ -173371,7 +173473,8 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
         g3.connect(out);
         window.MH_SE_SYNTH.play('clockWind', ctx, g3, {
           count: 2,
-          every: 0.09
+          every: 0.09,
+          at: t + 0.12
         });
       }
     }
@@ -173399,7 +173502,7 @@ const XMAS_NOVEL_CSS = `
    見えないのに毎コマ動いて、送りのたびのスタイルの計算を重くしていた。閉じれば続きから動く */
 html.mh-nv-open body > :not([data-xmas-novel-host]), html.mh-nv-open body > :not([data-xmas-novel-host]) *,
 html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open body > :not([data-xmas-novel-host]) *::after { animation-play-state: paused !important; }
-.mh-nv { --nv-sat: env(safe-area-inset-top, 0px); position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
+.mh-nv { --nv-sat: env(safe-area-inset-top, 0px); --nv-top: max(16px, calc(var(--nv-sat) + 4px)); /* 上の帯の上端。ノッチ・ステータスバーの下に4px、安全域が0の端末でも16px(手がかりの数の印が上にはみ出す分も欠けない) */ position: fixed; inset: 0; z-index: 140; background: #02050d; color: #eef2ff; overflow: hidden; user-select: none; -webkit-user-select: none;
   font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; -webkit-tap-highlight-color: transparent; }
 .mh-nv-serif { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', 'Shippori Mincho', serif; }
 .mh-nv-stage { position: absolute; inset: 0; }
@@ -173434,6 +173537,20 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-plain { text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap; }
 /* 章の札・題の札の文も左寄せ(事件簿の中の文は左寄せ・r1126-048。折るのは文節の切れ目だけ・XmasNovelWrap・r1126-071。飾りの見出しは起動画面の題字とエンドの札だけ) */
 .mh-nv-cardtext { width: min(100%, 560px); }
+/* 結末の締め: 暗転 → 題がゆっくり浮かぶ → 少し置いて「おしまい」 → タップの案内(XMAS_NOVEL_END_CLOSE_HOLD_MS までタップで閉じない) */
+.mh-nv-card:has(.mh-nv-endclose) { background: #000; animation: mh-nv-endclose-dark 1.1s ease-out both; }
+.mh-nv-endclose { text-align: center; margin: 0 auto; }
+.mh-nv-endclose-rule { height: 1px; margin: 14px auto; width: min(78%, 360px); background: linear-gradient(90deg, transparent, rgba(220,60,60,.7), transparent); }
+.mh-nv-endclose > * { opacity: 0; animation: mh-nv-endclose-in 1.8s ease-out forwards; }
+.mh-nv-endclose .mh-nv-endclose-head { animation-delay: .9s; }
+.mh-nv-endclose > .mh-nv-endclose-rule { animation-delay: 1.2s; }
+.mh-nv-endclose .mh-nv-endclose-name { animation-duration: 2.4s; animation-delay: 1.3s; }
+.mh-nv-endclose .mh-nv-endclose-close { animation-delay: 3.6s; }
+.mh-nv-endclose .mh-nv-endclose-hint { animation-duration: .8s; animation-delay: 4.6s; }
+.mh-nv-endclose.fast > * { animation-duration: .01s; animation-delay: 0s; }
+@keyframes mh-nv-endclose-dark { from { background: rgba(0,0,0,0); } to { background: #000; } }
+@keyframes mh-nv-endclose-in { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-endclose > * { animation-duration: .01s; animation-delay: 0s; } }
 .mh-nv-cardtext .mh-nv-rule { margin: 14px 0; }
 .mh-nv-text.say .mh-nv-say-body { display: block; padding-left: 1em; text-indent: -1em; }
 .mh-nv-text.say .mh-nv-say-lead { display: block; font-size: 13px; color: #b9c6e8; line-height: 1.5; margin-bottom: 2px; }
@@ -173454,7 +173571,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-note { margin-top: 2px; font-size: 11px; color: #9fb0d8; }
 .mh-nv-next { position: absolute; right: 14px; bottom: 8px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #e8c46a; animation: mh-nv-bob 1s ease-in-out infinite; }
 @keyframes mh-nv-bob { 50% { transform: translateY(4px); } }
-.mh-nv-top { position: absolute; top: max(8px, var(--nv-sat)); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
+.mh-nv-top { position: absolute; top: var(--nv-top); left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 6; }
 .mh-nv-where { min-width: 0; flex: 1; font-size: 12px; color: #c9d4f2; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 縦では、章と場面の題を2行に分ける(1行だと「第七章　ひとつ…」と章の名前まで切れた・2026-11-28 総点検 4番)。それぞれ入らないときだけ「…」 */
 /* 縦では、題をボタンの段の下に1段で出し、画面の幅いっぱいを使う(右のボタン5つに押されて「第一章 ペンシ…」と切れた・台帳 r1126-091)。
@@ -173673,7 +173790,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-boot > .absolute { z-index: 3; }
 .mh-nv-boot .mh-nv-top { z-index: 6; } /* 閉じるボタンを本文の層より上に(押せるように) */
 /* 起動画面の本文は、iPhone の時計・電池(画面の上端)と、上の帯(音量・閉じる)の下から始める */
-.mh-nv-bootbody { padding-top: calc(max(8px, var(--nv-sat)) + 60px); }
+.mh-nv-bootbody { padding-top: calc(var(--nv-top) + 60px); }
 .mh-nv-boot-logo { animation: mh-nv-flicker 4s infinite; }
 .mh-nv-boot-series { font-size: 40px; font-weight: 900; letter-spacing: .08em; color: #ece6d6; line-height: 1.15;
   text-shadow: 2px 0 rgba(255,20,60,.55), -2px 0 rgba(0,200,255,.45), 0 0 18px rgba(255,255,255,.25); }
@@ -173699,10 +173816,10 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @media (prefers-reduced-motion: reduce) { .mh-nv-noise, .mh-nv-boot-logo, .mh-nv-boot-press { animation: none; } .mh-nv-transit { animation-duration: .01s !important; } }
 @media (orientation: landscape) and (max-height: 560px) {
   /* 選択肢・推理の窓・GAME OVER の札は、上の帯(ボタンの列)の下から出す(上のボタンに重なった・2026-11-28 総点検 9番) */
-  .mh-nv-sheet { padding-top: calc(max(8px, var(--nv-sat)) + 46px); }
+  .mh-nv-sheet { padding-top: calc(var(--nv-top) + 46px); }
   .mh-nv-sheet.q { padding-top: 0; }
   .mh-nv-sheet .mh-nv-panel { max-height: 100%; }
-  .mh-nv-card { padding-top: calc(max(8px, var(--nv-sat)) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
+  .mh-nv-card { padding-top: calc(var(--nv-top) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
   .mh-nv-fig { left: 0; right: auto; width: min(42vw, 460px); }
   .mh-nv-box { left: auto; right: 10px; transform: none; width: min(calc(60vw - 10px), 760px); min-height: 110px; padding-top: 20px; }
   .mh-nv-text { font-size: 15px; line-height: 1.65; }
@@ -173742,14 +173859,14 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-bg.in-past { animation: mh-nv-bg-push 3.4s ease-out both; }
 .mh-nv-bg.fast { animation-duration: .5s; }
 @keyframes mh-nv-bg-push { from { transform: scale(1.06); } to { transform: none; } }
-.mh-nv-place { position: absolute; left: 14px; top: calc(max(8px, var(--nv-sat)) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
+.mh-nv-place { position: absolute; left: 14px; top: calc(var(--nv-top) + 50px); z-index: 5; pointer-events: none; max-width: calc(100% - 28px);
   padding: 6px 14px 6px 12px; border-left: 2px solid rgba(232,196,106,.8); background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,0));
   color: #e6dcc0; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: mh-nv-place 3.2s ease both; }
 .mh-nv-place.past { border-left-color: rgba(196,150,90,.85); color: #e2cfa6; }
 .mh-nv-place.fast { animation-duration: 1.4s; }
 @keyframes mh-nv-place { 0% { opacity: 0; transform: translateX(-12px); } 18% { opacity: 1; transform: none; } 78% { opacity: 1; } 100% { opacity: 0; } }
-@media (orientation: portrait) { .mh-nv-place { top: calc(max(8px, var(--nv-sat)) + 72px); } }
+@media (orientation: portrait) { .mh-nv-place { top: calc(var(--nv-top) + 72px); } }
 /* 章の札: 黒から明けて、章の名前が字の間を詰めながら浮かび、線が中から伸び、題がにじみから浮かぶ */
 .mh-nv-card.open { animation: mh-nv-fade 1s ease both; background: radial-gradient(110% 70% at 50% 45%, rgba(26,22,40,.92), rgba(1,2,6,.99)); }
 .mh-nv-card.open .mh-nv-card-label { animation: mh-nv-card-label 1.6s ease-out both; }
@@ -173813,7 +173930,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 }
 .mh-nv-decide .mh-nv-btn:not(:disabled) { background: #8f1d24; color: #fff3e0; box-shadow: 0 0 0 1px #e8c46a; }
 /* 人物の並びの置き場(登場人物の行・カーテンコール): 上の帯(ボタンと章の題)と文字の箱のあいだの、まん中(台帳 r1126-094 追記4。上に寄せた枠が章の題の帯にかぶっていた) */
-.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: var(--nv-art-top, calc(max(8px, var(--nv-sat)) + 54px)); bottom: var(--nv-art-bottom, 172px); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
+.mh-nv-panelwrap { position: absolute; left: 0; right: 0; top: var(--nv-art-top, calc(var(--nv-top) + 54px)); bottom: var(--nv-art-bottom, 172px); z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0 3vw; pointer-events: none; }
 .mh-nv-panelin { width: min(100%, 640px); max-height: 100%; }
 .mh-nv-panelbox { border-radius: 16px; padding: 12px 12px 14px; background: radial-gradient(120% 90% at 50% 30%, rgba(14,20,44,.92), rgba(3,5,14,.95)); box-shadow: 0 0 0 1px rgba(232,196,106,.75), 0 18px 40px rgba(0,0,0,.6); }
 .mh-nv-panelhead { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5em; padding-left: .5em; }
@@ -176219,19 +176336,19 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
     play: ['nvDread']
   },
   knock: {
-    gap: 640,
-    hold: 450,
-    play: [['F.knock-wood*'], ['L.knock', 1, 0, {
-      vol: 0.5
-    }]]
-  },
-  knockHeavy: {
     gap: 800,
     hold: 600,
-    play: [['F.knock-heavy*'], ['L.knock', 1, 0, {
-      kind: 'heavy',
-      vol: 0.55
-    }]]
+    play: [['L.knockPound', 0, 0, {
+      count: 1
+    }], ['F.knock-wood*']]
+  },
+  knockHeavy: {
+    gap: 950,
+    hold: 700,
+    play: [['L.knockPound', 0, 0, {
+      count: 1,
+      heavy: true
+    }], ['F.knock-heavy*']]
   },
   knockSoft: {
     gap: 420,
@@ -176430,6 +176547,8 @@ const xmasNovelHeartKind = row => {
   return 'L.heartbeat';
 };
 let xmasNovelSeWhere = '';
+let xmasNovelSeAmbBase = 'none';
+const xmasNovelAmbHasClock = base => base === 'clock' || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, base);
 const XMAS_NOVEL_SE_ROW = Object.freeze({
   '2-L-12': ['knock', 2],
   '2-M-15': ['windGlass'],
@@ -176467,6 +176586,49 @@ const xmasNovelKnockKind = text => {
   if (hard) return /玄関|戸を|重い|扉の外|力いっぱい/.test(x) ? 'knockHeavy' : 'knock';
   return 'knockSoft';
 };
+const xmasNovelKnockPlan = (kind, row, times) => {
+  const x = String(row && row.x || '');
+  const fury = /激し|乱暴|叩き続け|連打|何度も|狂った|めちゃくちゃ|ドンドンドン|どんどんどん/.test(x);
+  const quiet = !fury && /静か|そっと|小さく|控えめ|ためらいがち/.test(x);
+  const m = x.match(/ドン|どん/g);
+  let n = Number.isFinite(times) && times > 0 ? times : m ? m.length : 2;
+  if (fury) n = Math.max(n, 6);
+  n = Math.max(1, Math.min(fury ? 8 : 4, n));
+  const fade = /弱く|弱ま|途切れ|下りていく|ずるずる|力なく/.test(x);
+  return {
+    n,
+    every: fury ? 400 : kind === 'knockHeavy' ? 950 : 800,
+    jitter: fury ? 0.4 : 0.34,
+    hard: fury || /力いっぱい|強く|激し/.test(x),
+    vol: quiet ? 0.55 : fury ? 1.1 : 1,
+    quiet,
+    fade
+  };
+};
+const xmasNovelKnockPound = (kind, row, times) => {
+  const p = xmasNovelKnockPlan(kind, row, times);
+  const heavy = kind === 'knockHeavy';
+  const rec = heavy ? 'F.knock-heavy*' : 'F.knock-wood*';
+  let at = 0;
+  for (let i = 0; i < p.n; i += 1) {
+    const v = p.fade ? p.vol * Math.pow(0.72, i) : p.vol;
+    const go = () => {
+      xmasNovelLibPlay('L.knockPound', 0, v, {
+        count: 1,
+        heavy,
+        hard: p.hard && i === 0
+      });
+      if (!p.quiet && !(p.fade && i > 0)) xmasNovelLibPlay(xmasNovelSeRotate(rec), 0);
+    };
+    if (at <= 0) go();else xmasNovelSeTimers.push(setTimeout(go, at));
+    at += Math.round(p.every * (p.fade ? Math.pow(1.3, i) : 1) * (1 + (Math.random() - 0.5) * p.jitter));
+    if (p.n >= 5 && i === 2) at += 380;
+  }
+  xmasNovelSeLast = {
+    kind,
+    at: Date.now()
+  };
+};
 const xmasNovelSeKindOf = (kind, row) => {
   if (kind === 'bell' || kind === 'tick' || kind === 'letter') return kind;
   if (kind === 'music') return 'musicbox';
@@ -176491,7 +176653,33 @@ const xmasNovelSeKindOf = (kind, row) => {
   if (/ドサッ|ゴッ|ゴトン|ガタ|重い|ドン/.test(x)) return 'thud';
   return kind === 'impact' ? 'impact' : 'thud';
 };
+const XMAS_NOVEL_KANJI_NUM = Object.freeze({
+  一: 1,
+  二: 2,
+  三: 3,
+  四: 4,
+  五: 5,
+  六: 6,
+  七: 7,
+  八: 8,
+  九: 9,
+  十: 10,
+  十一: 11,
+  十二: 12,
+  十三: 13
+});
+const xmasNovelBellCountOf = text => {
+  const x = String(text || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  const m = x.match(/(\d+|十[一二三]?|[一二三四五六七八九])\s*(回|度|つ)(?!め|目)/);
+  if (!m) return null;
+  const n = /^\d+$/.test(m[1]) ? Number(m[1]) : XMAS_NOVEL_KANJI_NUM[m[1]];
+  return Number.isFinite(n) && n >= 1 ? Math.min(13, n) : null;
+};
 const xmasNovelSeTimesOf = (kind, row, times) => {
+  if (kind === 'bell') {
+    const c = xmasNovelBellCountOf(row && row.x);
+    if (c) return c;
+  }
   if (Number.isFinite(times)) return times;
   const knock = /^knock|^glassKnock/.test(kind);
   if (!knock && kind !== 'thud') return 1;
@@ -176563,12 +176751,20 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     xmasNovelLibPlay(xmasNovelHeartKind(row), Number(times) || 0);
     return;
   }
+  if (/^F\.knock-(wood|heavy)-/.test(String(kindIn)) && !/釘/.test(String(row && row.x || ''))) {
+    xmasNovelKnockPound(/heavy/.test(kindIn) ? 'knockHeavy' : 'knock', row, Number(times) || undefined);
+    return;
+  }
   if (kindIn === 'F.fall-heavy') {
     const fk = xmasNovelFallKind(`${row && row.x || ''} ${xmasNovelSeWhere}`);
     if (fk !== 'fall') {
       xmasNovelSeHit(fk);
       return;
     }
+  }
+  if (kindIn === 'F.clock-strike') {
+    xmasNovelLibPlay(kindIn, xmasNovelBellCountOf(row && row.x) || Number(times) || 0);
+    return;
   }
   if (/^[LF]\./.test(String(kindIn))) {
     xmasNovelLibPlay(kindIn, Number(times) || 0);
@@ -176593,12 +176789,17 @@ const xmasNovelRowSe = (kindIn, times, row) => {
       return;
     }
   }
+  if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return;
+  if (kind === 'knock' || kind === 'knockHeavy') {
+    xmasNovelKnockPound(kind, row, times);
+    return;
+  }
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) {
     xmasNovelSe(kind);
     return;
   }
-  const n = Math.max(1, Math.min(3, xmasNovelSeTimesOf(kind, row, times)));
+  const n = Math.max(1, Math.min(kind === 'bell' ? 13 : 3, xmasNovelSeTimesOf(kind, row, times)));
   const wait = xmasNovelSeLast.kind === kind ? Math.max(0, seq.hold - (Date.now() - xmasNovelSeLast.at)) : 0;
   for (let i = 0; i < n; i += 1) {
     const at = wait + i * seq.gap;
@@ -177202,6 +177403,7 @@ const xmasNovelWrap = (text, max) => React.createElement(XmasNovelWrap, {
   text: text,
   max: max
 });
+const XMAS_NOVEL_END_CLOSE_HOLD_MS = 4000;
 const xmasNovelIsSeRow = row => !!(row && row.t === 'band' && Array.isArray(row.fx) && row.fx.includes('se'));
 const xmasNovelSplitSe = s => {
   const i = String(s || '').search(/[(（]/);
@@ -178289,8 +178491,14 @@ const XmasNovelScreen = ({
     return () => clearTimeout(id);
   }, [axNow]);
   const ambSceneId = st && st.scene ? st.scene.id : '';
+  const seSceneRef = useRef('');
+  useEffect(() => {
+    if (seSceneRef.current && seSceneRef.current !== ambSceneId) xmasNovelLibStopAll(0.8);
+    seSceneRef.current = ambSceneId;
+  }, [ambSceneId]);
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   xmasNovelSeWhere = ambBg;
+  xmasNovelSeAmbBase = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : 'none';
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
   clockHereRef.current = ambClock;
@@ -178396,6 +178604,31 @@ const XmasNovelScreen = ({
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) {
       if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id];else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]);
+    }
+    if (r.t === 'band' && typeof r.k === 'string') {
+      const esc = xmasNovelSceneById(S, r.k.split(':')[0]);
+      if (esc && xmasNovelIsEndCloseRow(esc, r)) {
+        const tr = xmasNovelEndTitleRow(esc);
+        const m = /^(?:.*?\s)?(エンディング)「(.+)」\s*$/.exec(String(tr.x || ''));
+        pendingFxRef.current = null;
+        setFx(null);
+        setCard({
+          kind: 'endClose',
+          head: m ? m[1] : 'エンディング',
+          name: m ? m[2] : esc.ending && esc.ending.name || '',
+          text: xmasNovelFill(r.x, playerName),
+          at: Date.now()
+        });
+        setShown(99999);
+        setLog(l => [...l.slice(-299), {
+          who: '',
+          text: xmasNovelFill(tr.x, playerName)
+        }, {
+          who: '',
+          text: xmasNovelFill(r.x, playerName)
+        }]);
+        return s;
+      }
     }
     if (r.t === 'band' && Array.isArray(r.fx)) {
       const vis = r.fx.find(f => ['dark', 'white', 'red', 'light', 'bleed'].includes(f));
@@ -178734,6 +178967,7 @@ const XmasNovelScreen = ({
   const advance = () => {
     if (card) {
       if (card.kind === 'ending') return;
+      if (card.kind === 'endClose' && !skip && Date.now() - (card.at || 0) < XMAS_NOVEL_END_CLOSE_HOLD_MS) return;
       setCards(list => list.slice(1));
       if (card.kind === 'chapter' && cards.length === 1 && pendingSwRef.current) {
         const v = pendingSwRef.current;
@@ -178745,7 +178979,7 @@ const XmasNovelScreen = ({
         pendingQuakeRef.current = 0;
         if (!skip) setTimeout(() => xmasNovelQuake(stageRef.current, lv), 250);
       }
-      if ((card.kind === 'title' || card.kind === 'band') && cards.length === 1) goNext();
+      if ((card.kind === 'title' || card.kind === 'band' || card.kind === 'endClose') && cards.length === 1) goNext();
       return;
     }
     goNext();
@@ -179551,6 +179785,21 @@ const XmasNovelScreen = ({
     className: "mh-nv-rule"
   }), React.createElement("div", {
     className: "mh-nv-card-hint mt-6 text-[11px] text-slate-400"
+  }, "タップで進む")), card.kind === 'endClose' && React.createElement("div", {
+    className: `mh-nv-plain mh-nv-cardtext mh-nv-endclose${skip ? ' fast' : ''}`,
+    "data-xmas-novel-end-close": true
+  }, React.createElement("div", {
+    className: "mh-nv-endclose-head mh-nv-serif text-[14px] tracking-[0.5em] text-slate-300"
+  }, card.head), React.createElement("div", {
+    className: "mh-nv-endclose-rule"
+  }), React.createElement("div", {
+    className: "mh-nv-endclose-name mh-nv-serif mh-nv-gold text-[30px] font-black leading-tight sm:text-[40px]"
+  }, xmasNovelWrap(`「${card.name}」`, 10)), React.createElement("div", {
+    className: "mh-nv-endclose-rule"
+  }), React.createElement("div", {
+    className: "mh-nv-endclose-close mh-nv-serif mt-5 text-[15px] tracking-[0.2em] text-slate-200"
+  }, card.text), React.createElement("div", {
+    className: "mh-nv-endclose-hint mt-6 text-[11px] text-slate-400"
   }, "タップで進む")), (card.kind === 'title' || card.kind === 'band') && React.createElement("div", {
     className: "mh-nv-plain mh-nv-cardtext"
   }, React.createElement("div", {
