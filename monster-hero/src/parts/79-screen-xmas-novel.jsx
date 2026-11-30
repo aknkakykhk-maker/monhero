@@ -19,6 +19,9 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-stage { position: absolute; inset: 0; }
 .mh-nv-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity .6s ease; }
 .mh-nv-bg[data-xmas-novel-bg="past"] { filter: sepia(.75) saturate(.7) contrast(.92) brightness(.92); }
+.mh-nv-bg[data-xmas-novel-pink] { filter: sepia(.45) hue-rotate(-28deg) saturate(1.35) brightness(.98); }
+.mh-nv-bg[data-xmas-novel-pink]::after { background: linear-gradient(180deg, transparent 55%, rgba(90,20,60,.32) 100%), radial-gradient(130% 90% at 50% 40%, transparent 42%, rgba(240,150,190,.42) 100%); }
+.mh-nv-fig.pink svg { filter: drop-shadow(0 0 10px rgba(255,170,205,.55)); }
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
 .mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
@@ -1061,14 +1064,15 @@ const xmasNovelFigureSrc = (who, e) => {
   }
   return null;
 };
-const XmasNovelShadow = ({ tone = '#2a3350', label = '', hat = false }) => (
+// deep … 影の外側の色 / gid … 色のちがう影が同じ画面に並んでも混ざらないよう、色ごとに別の id(ピンクの影・2026-11-30)
+const XmasNovelShadow = ({ tone = '#2a3350', label = '', hat = false, deep = '#05070e', gid = 'mh-nv-shadow-g' }) => (
   <svg viewBox="0 0 200 300" style={{ height: '92%', maxWidth: '100%' }} aria-label={label}>
     <defs>
-      <radialGradient id="mh-nv-shadow-g" cx="50%" cy="30%" r="70%"><stop offset="0%" stopColor={tone} /><stop offset="100%" stopColor="#05070e" /></radialGradient>
+      <radialGradient id={gid} cx="50%" cy="30%" r="70%"><stop offset="0%" stopColor={tone} /><stop offset="100%" stopColor={deep} /></radialGradient>
     </defs>
-    <circle cx="100" cy="78" r="44" fill="url(#mh-nv-shadow-g)" stroke="rgba(232,196,106,.35)" strokeWidth="1.5" />
+    <circle cx="100" cy="78" r="44" fill={`url(#${gid})`} stroke="rgba(232,196,106,.35)" strokeWidth="1.5" />
     {hat && <><path d="M54 66 C70 18 120 6 150 40 L146 52 C130 40 116 44 108 58 Z" fill="#05070e" stroke="rgba(200,40,40,.55)" strokeWidth="1.5" /><circle cx="152" cy="44" r="9" fill="#05070e" stroke="rgba(200,40,40,.55)" strokeWidth="1.5" /></>}
-    <path d="M20 300 C24 200 60 140 100 136 C140 140 176 200 180 300 Z" fill="url(#mh-nv-shadow-g)" stroke="rgba(232,196,106,.35)" strokeWidth="1.5" />
+    <path d="M20 300 C24 200 60 140 100 136 C140 140 176 200 180 300 Z" fill={`url(#${gid})`} stroke="rgba(232,196,106,.35)" strokeWidth="1.5" />
   </svg>
 );
 const XmasNovelLaptop = () => (
@@ -1270,7 +1274,7 @@ const XmasNovelIntro = ({ c, fast, ruby }) => (c ? (
     <span className="bar" />
   </div>
 ) : null);
-const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', enter = null }) => {
+const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', enter = null, scene = null }) => {
   const [broken, setBroken] = useState(0);
   const ek = enter && enter.kind ? ` enter-${enter.kind}${enter.fast ? ' fast' : ''}` : '';
   const ref = useXmasNovelPlace(who, frame, `${row ? row.id : ''}-${broken}`);
@@ -1285,6 +1289,8 @@ const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', ente
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? <XmasNovelIntro c={c} fast={enter.fast} ruby={enter.ruby} /> : null;
+  // ピンクのしおりの話(見出しの「影絵: 桃」)は、人物を全員ピンクのシルエットで出す(誰かは名札で分かる・生々しくしない・2026-11-30 社長)
+  if (scene && scene.pink) return <div ref={ref} className={`mh-nv-fig pink${dim ? ' dim' : ''}${ek}`} key={key} data-xmas-novel-pink-shadow={row.w}><XmasNovelShadow tone="#f6b8d0" deep="#8a3560" gid="mh-nv-shadow-pink" label={c ? c.name : ''} />{intro}</div>;
   // ワトソンくんの絵が読めないときだけ、前の図形のノートパソコンで出す
   if (row.w === 'watson' && (!fig || broken >= 2)) return <div ref={ref} className="mh-nv-fig" key={key}><XmasNovelLaptop /></div>;
   if (!fig || broken >= 2) return <div ref={ref} className={`mh-nv-fig${dim ? ' dim' : ''}`} key={key}><XmasNovelShadow tone={(c && c.tone) || '#2a3350'} label={c ? c.name : ''} />{intro}</div>;
@@ -3606,7 +3612,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
       data-ax-tilt={vision.tilt || undefined} data-ax-last={axLast ? '' : undefined} data-ax-fadetext={axFadeText ? '' : undefined}>
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
-        <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
+        <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} data-xmas-novel-pink={scene && scene.pink ? '1' : undefined} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
         {!darkNow && (isLine || (isBand && xmasNovelIsSilhouette(row))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
         {sw && <div key={`sw-${sw.n}`} className={`mh-nv-sw ${sw.kind}${sw.fast ? ' fast' : ''}`} data-xmas-novel-switch={sw.kind} />}
