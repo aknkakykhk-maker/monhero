@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 事件簿の「遺された影」(見た死の図鑑・r1126-115 追記34)を、進み具合ごとに撮って確かめる
 // 使い方: node tools/novel/xmas-novel-deaths-shots.js <出力ディレクトリ>        縦 390×844・横 844×390
-//         node tools/novel/xmas-novel-deaths-shots.js <出力ディレクトリ> --tate  縦だけ
+//         node tools/novel/xmas-novel-deaths-shots.js <出力ディレクトリ> --tate  縦だけ(--all-pages で全部の頁を撮る)
 //  確かめる: 何も見ていないと目次の項目が押せない / 見た死の数が保存どおり / まだの人・まだの枠・全体の件数が出ない / 1頁を開ける / 画面のエラーが無い /
 //            全部の数が台本の〔死:〕の印の数(主役の a・s は1件)と同じ / 「新」の印が2回目に消える
 'use strict';
@@ -100,8 +100,21 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         const news = new Set(await page.locator('[data-xmas-novel-death][data-new]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death')))).size;
         if (news !== want) ng(`${st.name} ${vn}: 初めて開いたのに「新」が ${news}(見込み ${want})`);
         await page.screenshot({ path: path.join(OUT, `${st.name}-list-${vn}.jpg`), type: 'jpeg', quality: 80 });
+        // 写真の見張り(社長「このへんな絵なに？」): 立ち絵のある人は影の絵で描き、絵が読めていること。型の影は絵の無い人だけ
+        await page.waitForTimeout(800);
+        const photoBad = await page.locator('[data-xmas-novel-death][data-open]').evaluateAll((els) => els.map((el) => {
+          const id = el.getAttribute('data-xmas-novel-death'); const who = el.getAttribute('data-who') || '';
+          const shape = el.querySelector('[data-xmas-novel-death-shape]');
+          const kind = shape ? shape.getAttribute('data-xmas-novel-death-shape') : 'none';
+          const hasArt = !!(who && typeof xmasNovelBodySrc === 'function' && xmasNovelBodySrc(who));
+          if (kind === 'none') return `${id}: 影が無い`;
+          if (hasArt && kind !== 'body') return `${id}(${who}): 立ち絵があるのに型の影`;
+          if (kind === 'body') { const im = shape.querySelector('img'); if (!im || !im.complete || !im.naturalWidth) return `${id}(${who}): 影の絵が読めていない`; }
+          return '';
+        }).filter(Boolean));
+        if (photoBad.length) ng(`${st.name} ${vn}: 写真 ${photoBad.length} 枚 — ${photoBad.slice(0, 6).join(' / ')}`);
         const picks = [...new Set(await page.locator('[data-xmas-novel-death][data-open]').evaluateAll((els) => els.map((e) => e.getAttribute('data-xmas-novel-death'))))];
-        const shots = st.name === '2-all' ? picks.filter((id, i) => i % 3 === 0 || /^C12-6:/.test(id)) : picks; // 12年前の人(カノンの影・2026-11-29)はいつも撮る
+        const shots = st.name === '2-all' && !process.argv.includes('--all-pages') ? picks.filter((id, i) => i % 3 === 0 || /^C12-6:/.test(id)) : picks; // --all-pages で全部の頁を撮る。 // 12年前の人(カノンの影・2026-11-29)はいつも撮る
         for (const id of shots) {
           await page.locator(`[data-xmas-novel-death="${id}"]`).first().click();
           await page.locator('[data-xmas-novel-death-page]').waitFor({ timeout: 5000 });
