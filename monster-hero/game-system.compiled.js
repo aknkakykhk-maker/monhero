@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 40b6ea5785f20789
+// source-sha256: b7042399fd8f49b8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12523,19 +12523,19 @@ const Audio_ = (() => {
         if (name === 'roof' || name === 'floor') {
           const roof = name === 'roof';
           const f = new Tone.Filter({
-            frequency: roof ? 700 : 1400,
+            frequency: roof ? 1100 : 1400,
             type: 'bandpass',
-            Q: roof ? 4 : 3
+            Q: roof ? 6 : 3
           }).connect(out);
           const sy = new Tone.Synth({
             oscillator: {
               type: 'sawtooth'
             },
             envelope: roof ? {
-              attack: 0.35,
-              decay: 0.6,
-              sustain: 0.3,
-              release: 0.6
+              attack: 0.06,
+              decay: 0.4,
+              sustain: 0.25,
+              release: 0.3
             } : {
               attack: 0.02,
               decay: 0.12,
@@ -12546,11 +12546,13 @@ const Audio_ = (() => {
           }).connect(f);
           nodes.push(f, sy);
           const one = t => {
-            const hz = roof ? 85 + Math.random() * 30 : 200 + Math.random() * 70;
-            const len = roof ? 1.2 + Math.random() * 0.8 : 0.16 + Math.random() * 0.1;
+            const hz = roof ? 34 + Math.random() * 14 : 200 + Math.random() * 70;
+            const len = roof ? 0.8 + Math.random() * 0.5 : 0.16 + Math.random() * 0.1;
             sy.triggerAttackRelease(hz, len, t);
             sy.frequency.setValueAtTime(hz, t);
-            sy.frequency.exponentialRampToValueAtTime(hz * (roof ? 0.82 : 0.9), t + len);
+            if (roof) {
+              for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.3 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6);
+            } else sy.frequency.exponentialRampToValueAtTime(hz * 0.9, t + len);
           };
           every(() => {
             const t = Tone.now();
@@ -172490,7 +172492,7 @@ const XMAS_NOVEL_SCRIPT = {
   S.clockHeavy = (ctx, out, o = {}) => {
     const n = o.count || 1,
       every = o.every || 1.0,
-      t0 = ctx.currentTime + 0.02;
+      t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02;
     const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every,
@@ -172592,7 +172594,7 @@ const XMAS_NOVEL_SCRIPT = {
   S.clockWind = (ctx, out, o = {}) => {
     const n = o.count || 7,
       every = o.every || 0.13,
-      t0 = ctx.currentTime + 0.02,
+      t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02,
       r = rand(71);
     const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
     for (let i = 0; i < n; i++) {
@@ -173305,15 +173307,33 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       };
       Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then(o => {
         if (!o || !o.ctx || !o.out) return;
-        let out = o.out;
         const gv = (Number.isFinite(vol) && vol >= 0 && vol <= 2 ? vol : 1) * xmasNovelSeTrimGain(kind);
-        if (gv !== 1) {
-          const g = o.ctx.createGain();
-          g.gain.value = gv;
-          g.connect(o.out);
-          out = g;
-        }
-        xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
+        const g = o.ctx.createGain();
+        g.gain.value = gv;
+        g.connect(o.out);
+        const h = window.MH_SE_SYNTH.play(id, o.ctx, g, opts);
+        let done = false;
+        xmasNovelLibKeep({
+          dur: h && h.dur,
+          stop: (fade = 0.25) => {
+            if (done) return;
+            done = true;
+            try {
+              const t = o.ctx.currentTime;
+              g.gain.cancelScheduledValues(t);
+              g.gain.setValueAtTime(g.gain.value, t);
+              g.gain.linearRampToValueAtTime(0, t + fade);
+            } catch (e) {}
+            setTimeout(() => {
+              try {
+                if (h && typeof h.stop === 'function') h.stop(0.05);
+              } catch (e) {}
+              try {
+                g.disconnect();
+              } catch (e) {}
+            }, Math.round(fade * 1000) + 80);
+          }
+        });
       }).catch(() => {});
     }
   } catch (e) {}
@@ -173368,7 +173388,8 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
       g2.connect(out);
       window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, {
         count: 1,
-        tock: !!tock
+        tock: !!tock,
+        at: t
       });
       if (buf && xmasNovelClockN % 9 === 0) {
         const g3 = ctx.createGain();
@@ -173376,7 +173397,8 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
         g3.connect(out);
         window.MH_SE_SYNTH.play('clockWind', ctx, g3, {
           count: 2,
-          every: 0.09
+          every: 0.09,
+          at: t + 0.12
         });
       }
     }
@@ -176423,6 +176445,8 @@ const xmasNovelHeartKind = row => {
   return 'L.heartbeat';
 };
 let xmasNovelSeWhere = '';
+let xmasNovelSeAmbBase = 'none';
+const xmasNovelAmbHasClock = base => base === 'clock' || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, base);
 const XMAS_NOVEL_SE_ROW = Object.freeze({
   '2-L-12': ['knock', 2],
   '2-M-15': ['windGlass'],
@@ -176616,6 +176640,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
       return;
     }
   }
+  if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return;
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) {
     xmasNovelSe(kind);
@@ -178319,6 +178344,7 @@ const XmasNovelScreen = ({
   }, [ambSceneId]);
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   xmasNovelSeWhere = ambBg;
+  xmasNovelSeAmbBase = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : 'none';
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
   clockHereRef.current = ambClock;
