@@ -31,6 +31,14 @@ const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwrigh
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
       put('mh_se_volume', 100); put('mh_bgm_volume', 100); localStorage.removeItem('mh_xmas_novel_volume_v1');
     });
+    // どの AudioContext でも、音が鳴り始めた瞬間を記録する(曲・Tone の中・素材庫の合成もすべて。何が鳴ったかを部品の名前に頼らずに見る)
+    await page.addInitScript(() => {
+      const L = (window.__srcLog = []);
+      const AC = window.AudioContext || window.webkitAudioContext; const BC = window.BaseAudioContext || AC;
+      const stamp = () => Math.round(performance.now());
+      const wrapStart = (proto, kind) => { const st = proto.start; proto.start = function (when, ...a) { try { const info = kind === 'buf' ? `buf ${this.buffer ? this.buffer.duration.toFixed(2) + 's' : '?'}${this.loop ? ' loop' : ''} rate${this.playbackRate ? this.playbackRate.value.toFixed(2) : ''}` : `osc ${this.type} ${this.frequency ? Math.round(this.frequency.value) : '?'}Hz`; L.push([stamp(), info, (new Error().stack || '').split('\n').slice(2, 5).map((x) => x.trim().replace(/^at /, '').slice(0, 70)).join(' < ')]); } catch (e) {} return st.call(this, when, ...a); }; };
+      try { wrapStart(AudioBufferSourceNode.prototype, 'buf'); wrapStart(OscillatorNode.prototype, 'osc'); } catch (e) {}
+    });
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
@@ -54,9 +62,33 @@ const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwrigh
         scene: root && root.getAttribute('data-scene'), row: root && root.getAttribute('data-row'), text: ((q('.mh-nv-text') || q('.mh-nv-band') || {}).textContent || '').slice(0, 40) };
     });
     const tap = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (e) e.click(); return !!e; }, sel);
+    // 時間の記録(IDLE=12,30 IDLE_SEC=40 で、その手で何も押さずに置いた間を記録・r1130 社長「何も押さなくても定期的に鳴る」)
+    const IDLE = String(process.env.IDLE || '').split(',').filter(Boolean).map(Number);
+    const IDLE_SEC = Number(process.env.IDLE_SEC) || 40;
+    const idles = [];
+    if (IDLE.length) await page.evaluate(() => { try { const m = new Tone.Meter({ smoothing: 0 }); Tone.getDestination().connect(m); window.__master = m; } catch (e) { window.__master = null; } });
     for (let i = 0; i < STEPS; i += 1) {
       const s = await look();
       if (s.end) break;
+      if (IDLE.includes(i)) {
+        // 何も押さずに置き、50ms ごとの口ごとの大きさ(と出口全体)と、鳴らした部品を時刻つきで記録する
+        const tl = await page.evaluate(async (sec) => {
+          window.__sndLog.splice(0); window.__srcLog.splice(0); const t0 = performance.now(); const xs = []; let lastLen = 0; const ev = [];
+          const db = (v) => (Number.isFinite(v) && v > 0 ? Math.round(20 * Math.log10(v) * 10) / 10 : -99);
+          while (performance.now() - t0 < sec * 1000) {
+            const t = Math.round(performance.now() - t0);
+            const mm = window.__master ? window.__master.getValue() : -99;
+            xs.push([t, db(Audio_.nvMeter('se')), db(Audio_.nvMeter('amb')), db(Audio_.nvMeter('clock')), db(Audio_.nvMeter('bgm')), Math.round((Number.isFinite(mm) ? mm : -99) * 10) / 10]);
+            if (window.__sndLog.length > lastLen) { window.__sndLog.slice(lastLen).forEach((c) => ev.push([t, c])); lastLen = window.__sndLog.length; }
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          window.__sndLog.splice(0);
+          const src = window.__srcLog.splice(0).map(([t, info, at]) => [Math.round(t - t0), info, at]);
+          return { xs, ev, src };
+        }, IDLE_SEC);
+        const diag = await page.evaluate(() => { try { const d = Audio_.diagnose(); return { bgm: Audio_.currentBgmKey(), bgmVol: d.bgmVolumePct, enabled: d.enabled, tone: d.toneState || d.tone, keys: Object.keys(d).join(',') }; } catch (e) { return String(e); } });
+        idles.push({ i, scene: s.scene, row: s.row, text: s.text, diag, ...tl });
+      }
       // 行に着いてから 2.4 秒、口ごとの大きさを測りつつ待つ(環境音のときどき鳴る音も拾う)
       const m = await page.evaluate(async () => {
         const out = { se: 0, amb: 0, clock: 0, bgm: 0 }; const t0 = performance.now();
@@ -69,6 +101,7 @@ const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwrigh
       else { await tap('.mh-nv-stage'); await page.waitForTimeout(60); const s2 = await look(); if (s2.row === s.row && s2.scene === s.scene) await tap('.mh-nv-stage'); }
       await page.waitForTimeout(80);
     }
+    if (idles.length) fs.writeFileSync(OUT.replace(/\.json$/, '') + '-idle.json', JSON.stringify(idles));
   } finally { await br.close(); server.close(); }
   fs.writeFileSync(OUT, JSON.stringify(rows, null, 1));
   console.log(`${rows.length}行を記録: ${OUT}`);
