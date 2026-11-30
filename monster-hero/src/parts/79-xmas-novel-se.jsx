@@ -894,15 +894,18 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
       src.buffer = buf; src.playbackRate.value = 0.97 + Math.random() * 0.05; g.gain.value = v;
       src.connect(g).connect(out); src.start(t);
     }
-    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      const g2 = ctx.createGain(); g2.gain.value = buf ? 0.32 * v : v; g2.connect(out);
+    // r1130(社長「事件簿のカチカチ音って変えてないんだっけ？あと二重で鳴るの直ってない気がする」): 録音の「カチ」の下に合成の「コッ」(前の選ぶ間の時計の音)を
+    //   重ねていて、音色の違う2つが1打ごとに同時に鳴り、二重・前のままに聞こえた。録音が読めているときは録音だけ。合成は録音がまだ読めていないときの代わりだけ
+    if (!buf && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      const g2 = ctx.createGain(); g2.gain.value = v; g2.connect(out);
       // 録音と同じ瞬間 t に打つ(r1130 社長「時計音が二重に聞こえる」: 録音だけ 0〜45ms ずらしていて、下の胴鳴りと2打に割れていた)
       window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock, at: t });
-      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09, at: t + 0.12 }); }
     }
     return true;
   } catch (e) { return false; }
 };
+//  選ぶのを待つ間の時計が鳴っている印。環境音の柱時計の層(14-audio.jsx の nvAmbient の clock)は、この間は打たない(2つの拍子が重ならない・r1130)
+let xmasNovelClockWaiting = false;
 const xmasNovelClockTick = (tock) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;

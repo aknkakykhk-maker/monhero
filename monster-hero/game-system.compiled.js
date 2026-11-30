@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1f707d4d8835c9cd
+// source-sha256: 2af38c963b76db03
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12602,6 +12602,7 @@ const Audio_ = (() => {
           };
           const tick = () => {
             if (nvAmb !== me || !enabled) return;
+            if (typeof xmasNovelClockWaiting !== 'undefined' && xmasNovelClockWaiting) return;
             const r = typeof xmasNovelClockPlay === 'function' ? rawOut() : null;
             if (r && r.node && xmasNovelClockPlay(r.ctx, r.node, !high, 0.8)) {
               high = !high;
@@ -174337,31 +174338,22 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
       src.connect(g).connect(out);
       src.start(t);
     }
-    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+    if (!buf && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
       const g2 = ctx.createGain();
-      g2.gain.value = buf ? 0.32 * v : v;
+      g2.gain.value = v;
       g2.connect(out);
       window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, {
         count: 1,
         tock: !!tock,
         at: t
       });
-      if (buf && xmasNovelClockN % 9 === 0) {
-        const g3 = ctx.createGain();
-        g3.gain.value = 0.18 * v;
-        g3.connect(out);
-        window.MH_SE_SYNTH.play('clockWind', ctx, g3, {
-          count: 2,
-          every: 0.09,
-          at: t + 0.12
-        });
-      }
     }
     return true;
   } catch (e) {
     return false;
   }
 };
+let xmasNovelClockWaiting = false;
 const xmasNovelClockTick = tock => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
@@ -177669,6 +177661,15 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     }
   }
   if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return;
+  if (kind === 'tick') {
+    xmasNovelClockTick(false);
+    xmasNovelSeTimers.push(setTimeout(() => xmasNovelClockTick(true), XMAS_NOVEL_CLOCK_EVERY));
+    xmasNovelSeLast = {
+      kind,
+      at: Date.now()
+    };
+    return;
+  }
   if (kind === 'knock' || kind === 'knockHeavy') {
     xmasNovelKnockPound(kind, row, times);
     return;
@@ -179152,11 +179153,13 @@ const XmasNovelScreen = ({
       xmasNovelClockTick(!high);
       high = !high;
     };
+    xmasNovelClockWaiting = true;
     const id = setInterval(tick, XMAS_NOVEL_CLOCK_EVERY);
     const first = setTimeout(tick, 250);
     return () => {
       clearInterval(id);
       clearTimeout(first);
+      xmasNovelClockWaiting = false;
     };
   }, [sheet]);
   const [got, setGot] = useState(null);

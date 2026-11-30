@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f889630ccf6e5128
+// generated-sha256: a4ad2aa4b84a5aa0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -7936,7 +7936,8 @@ const Audio_ = (() => {
           let high = true;
           // r1129(社長「時計のかちかち音がやすっぽい」): 事件簿の振り子の録音(79-xmas-novel-se.jsx の xmasNovelClockPlay)を、この層の口へ流す。無い古い作りなら前の合成
           const rawOut = () => { try { return { ctx: Tone.getContext().rawContext, node: out.input }; } catch (e) { return null; } };
-          const tick = () => { if (nvAmb !== me || !enabled) return; const r = typeof xmasNovelClockPlay === 'function' ? rawOut() : null; if (r && r.node && xmasNovelClockPlay(r.ctx, r.node, !high, 0.8)) { high = !high; return; } try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
+          // r1130: 選ぶのを待つ間の時計(79-xmas-novel-se.jsx の xmasNovelClockWaiting)が鳴っている間は打たない(拍子の違う2つの時計が重なっていた)
+          const tick = () => { if (nvAmb !== me || !enabled) return; if (typeof xmasNovelClockWaiting !== 'undefined' && xmasNovelClockWaiting) return; const r = typeof xmasNovelClockPlay === 'function' ? rawOut() : null; if (r && r.node && xmasNovelClockPlay(r.ctx, r.node, !high, 0.8)) { high = !high; return; } try { m.frequency.value = high ? 640 : 470; m.triggerAttackRelease('64n'); k.triggerAttackRelease(high ? 'C4' : 'G3', '64n'); } catch (e) {} high = !high; };
           timers.push(setInterval(tick, 1000));
         }
       });
@@ -77060,15 +77061,18 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
       src.buffer = buf; src.playbackRate.value = 0.97 + Math.random() * 0.05; g.gain.value = v;
       src.connect(g).connect(out); src.start(t);
     }
-    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
-      const g2 = ctx.createGain(); g2.gain.value = buf ? 0.32 * v : v; g2.connect(out);
+    // r1130(社長「事件簿のカチカチ音って変えてないんだっけ？あと二重で鳴るの直ってない気がする」): 録音の「カチ」の下に合成の「コッ」(前の選ぶ間の時計の音)を
+    //   重ねていて、音色の違う2つが1打ごとに同時に鳴り、二重・前のままに聞こえた。録音が読めているときは録音だけ。合成は録音がまだ読めていないときの代わりだけ
+    if (!buf && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+      const g2 = ctx.createGain(); g2.gain.value = v; g2.connect(out);
       // 録音と同じ瞬間 t に打つ(r1130 社長「時計音が二重に聞こえる」: 録音だけ 0〜45ms ずらしていて、下の胴鳴りと2打に割れていた)
       window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock, at: t });
-      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09, at: t + 0.12 }); }
     }
     return true;
   } catch (e) { return false; }
 };
+//  選ぶのを待つ間の時計が鳴っている印。環境音の柱時計の層(14-audio.jsx の nvAmbient の clock)は、この間は打たない(2つの拍子が重ならない・r1130)
+let xmasNovelClockWaiting = false;
 const xmasNovelClockTick = (tock) => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
@@ -78893,7 +78897,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   bell: { gap: 1600, hold: 3200, play: [['L.clockChime', 1, 450]] },
   //   r1126-093 追記2(雰囲気): 時計 = 柱時計のチク(nvTick)/ 手紙 = 不穏な一音(nvDread)。下は帯の文から選び直した音(xmasNovelSeKindOf)。
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
-  tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。待つ間と同じ重い振り子の「コッ……コッ」
+  tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。r1130: 帯の行からは鳴らさない(xmasNovelRowSe が録音の振り子で鳴らす)。ほかから1回鳴らすときの残り
   letter: { gap: 0, hold: 1500, play: ['nvDread'] },
   //   r1126-115 追記13(社長「SEのレベルがひくい。ドアを叩く音がかるい。もっと重いどんどん！」): 叩く・ぶつかる・倒れる・閉まる音は
   //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
@@ -79106,6 +79110,8 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     if (fk !== 'fall') { if (kind === 'hitFall') { xmasNovelSeHit('hit'); xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(fk), 420)); } else xmasNovelSeHit(fk); return; }
   }
   if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return; // 環境音の柱時計の層が鳴らす(1つの時計だけ)
+  //   環境音に時計が無い所は、前の合成の「コッ……コッ」(clockHeavy)ではなく録音の振り子を「チク・タク」と2打(r1130 社長「カチカチ音って変えてないんだっけ？」)
+  if (kind === 'tick') { xmasNovelClockTick(false); xmasNovelSeTimers.push(setTimeout(() => xmasNovelClockTick(true), XMAS_NOVEL_CLOCK_EVERY)); xmasNovelSeLast = { kind, at: Date.now() }; return; }
   if (kind === 'knock' || kind === 'knockHeavy') { xmasNovelKnockPound(kind, row, times); return; } // r1130 荒々しく叩く
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
@@ -79990,9 +79996,10 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     let high = true;
     // 重い振り子の柱時計を1秒に1打(79-xmas-novel-se.jsx の xmasNovelClockTick・r1126-115 追記13。前は 0.64 秒おきのチクタク)
     const tick = () => { xmasNovelClockTick(!high); high = !high; };
+    xmasNovelClockWaiting = true; // 環境音の柱時計の層は、この間は打たない(r1130 二重)
     const id = setInterval(tick, XMAS_NOVEL_CLOCK_EVERY);
     const first = setTimeout(tick, 250);
-    return () => { clearInterval(id); clearTimeout(first); };
+    return () => { clearInterval(id); clearTimeout(first); xmasNovelClockWaiting = false; };
   }, [sheet]);
   const [got, setGot] = useState(null); // 手に入れた手がかり { n, d, add }
   const [skip, setSkip] = useState(false);
