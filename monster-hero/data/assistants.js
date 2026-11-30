@@ -12806,6 +12806,8 @@ const FLOWER3_EP8 = [
   { who:'momosuke', e:'excited', bgm:'melo_kimimachi_loop', still:'flower3_finale_live', fxText:'最後は「きみ待ち♡ループ」。広場のみんなが跳ねる', t:'ぱんぷきん、ステップいくよ♡' },
   { who:'pumpkin', e:'happy', still:'flower3_finale_live', t:'うん！ 1、2、1、2！' },
   { who:'momosuke', e:'happy', still:'flower3_finale_live', t:'さいごまで、おどりきった〜♡ ……ももがはじめて作った曲で、みんなが跳ねてくれた' },
+  // 絵だけを見る段階(2026-11-30 社長「最後の演奏の絵が隠れて見えないから、全部見える段階も作って」)。台詞の枠・名札・ボタンを消し、絵を画面いっぱいに出す。タップで次へ(60-app.jsx の stillOnly)
+  { who:'momosuke', e:'happy', still:'flower3_finale_live', stillOnly:true, t:'♪' },
   { who:'mua', e:'happy', t:'{name}、ほんとにありがと！ どの曲もいっぱい遊んでくれて、まぢでうれしかった✨' },
   { who:'kiki', e:'normal', t:'イベントは、これでおしまいでつ。ランキングに入った人には、ギフトでごほうびが届きまつ。' },
   { who:'momosuke', e:'normal', t:'この曲たちは、これからは曲えらびやビートP交換所で買える曲になるよ♡' },
