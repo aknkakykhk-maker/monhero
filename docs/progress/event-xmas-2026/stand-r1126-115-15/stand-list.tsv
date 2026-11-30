@@ -2387,9 +2387,9 @@ OUT-RW	END	温	OUT-RW-3	sorashido	normal	ノートPCを打つ	ふだん	既定	�
 OUT-RW	END	温	OUT-RW-4	dra	happy		ふだん	既定	ゲームの中のおで、仮面の下で、ずっと食ってた。えへへ
 OUT-RW	END	温	OUT-RW-5	erubin	normal	箱を持つ・ほほえみ	ふだん	既定	白瀬さん、最後はちょっとだけ、前を向けた気がするね
 OUT-RW	END	温	OUT-RW-6	atsu	normal	胸に手・ほほえみ	ふだん	既定	……本編だと、黒羽さんと白瀬さんに、こんな夜は来なかったんだよね
-SK-1	END	無	SK-1-3	mochimaru	normal		ふだん	既定	て、停電だっちー……！ 吹雪で、電線がやられたっちー
+SK-1	END	無	SK-1-3	kyuko	surprise	鈴と箱・驚く	ふだん	既定	て、停電！？ 吹雪で、電線がやられちゃったのかな……！
 SK-1	END	無	SK-1-6	myua	surprise	両手でほほを押さえる	ふだん	既定	(小声で)……ちょ、ちょっと待って。あれ、なに。……なんで、みんな、ふたりずつなの
-SK-1	END	無	SK-1-7	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……かぞえまつ。ひと組、ふた組……ふた組と、それから、もうひと組でつ
+SK-1	END	無	SK-1-7	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……かぞえまつ。ひと組、ふた組、み組……よ組でつ。ぜんぶ、ふたりずつでつ
 SK-1	END	無	SK-1-8	atsu	normal	胸に手・ほほえみ	ふだん	既定	(小声で)カーテンの向こうは、ラウンジと窓辺だよね。……誰が、誰と？
 SK-1	END	無	SK-1-9	watson	normal		ふだん	既定	暗くて、記録できません。……影の形だけなら、お伝えできますが
 SK-1	END	無	SK-1-10	myua	troubled	胸の前で手・困る	ふだん	既定	いい。言わなくていい。……いや、やっぱ気になる。まぢ気になる……！
@@ -2410,7 +2410,7 @@ END-S2	END	日	S2-4	erubin	surprise	箱を差し出して驚く	ふだん	既定
 END-S2	END	日	S2-5	shirase	normal		ふだん	既定	……ごめんなさい。わたしが、仮面を落としたので、拾ってもらっていただけで
 END-S2	END	日	S2-7	myua	troubled	胸の前で手・困る	ふだん	既定	(小声で)……うそ、下手すぎぢゃん、2人とも
 END-S2	END	日	S2-8	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……仮面、落ちてないでつ。いちども、落ちてないでつ。ききは、かぞえてまちた
-END-S2	END	日	S2-9	mochimaru	normal		ふだん	既定	ききちゃん、それは、かぞえなくていいやつだっちー
+END-S2	END	日	S2-9	atsu	troubled	頭に手・困る	ふだん	既定	きき。……それは、かぞえなくていいやつだと思う
 END-S2	END	日	S2-12	myua	troubled	胸の前で手・困る	ふだん	既定	……ねえ、あたし、もしかして、すっごい邪魔した……？
 END-S2	END	日	S2-13	sorashido	normal	ノートPCを打つ	ふだん	既定	たぶん。……でも、あの2人、少しほっとした顔もしていました
 SK-D1	END	無	SK-D1-2	kuroba	normal		ふだん	既定	……寒い。この宿は、暖房の金をけちっているのかね
@@ -2437,10 +2437,54 @@ END-S4	END	日	S4-8	kyuko	normal	箱を持つ・ほほえみ	ふだん	既定	�
 END-S4	END	日	S4-9	myua	troubled	胸の前で手・困る	ふだん	既定	(小声で)……きゅうこちゃん。いま、たぶん、この宿でいちばん大事な瞬間、こわした
 END-S4	END	日	S4-11	dra	happy		ふだん	既定	はい、黒羽さん。いちばんいいとこ。おで、つまみぐい、がまんした
 END-S4	END	日	S4-12	kuroba	normal		ふだん	既定	……時は金なりだ。……だが、まあ、冷めないうちに、もらっておく
-END-S4	END	日	S4-14	mochimaru	normal		ふだん	既定	……さっきより、こっちのほうが、ずっとこの2人らしい気がするっちー
+END-S4	END	日	S4-14	atsu	normal	胸に手・ほほえみ	ふだん	既定	……さっきより、こっちのほうが、ずっとこの2人らしい気がする
+SK-H1	END	無	SK-H1-2	ichika	normal		ふだん	既定	ふふっ。灯りがないと、鍵盤が見えませんね。……少しだけ、照らしていましょうか
+SK-H1	END	無	SK-H1-3	haitani	normal		ふだん	既定	ありがとうございます。……ですが、もう、弾く曲がありません。今夜の分は、全部、弾いてしまいました
+SK-H1	END	無	SK-H1-4	ichika	normal		ふだん	既定	白瀬さんのための曲を、ですか
+SK-H1	END	無	SK-H1-5	haitani	normal		ふだん	既定	……オーナーは、なんでもお見通しだ
+SK-H1	END	無	SK-H1-6	ichika	normal		ふだん	既定	宿の主ですから。お客さまのお顔を見るのが、仕事なんです。……今夜のあなたは、ずっと、2階の扉ばかり見ていました
+SK-H1	END	無	SK-H1-8	haitani	normal		ふだん	既定	……では、オーナーのために、1曲。お代は、この灯りで
+SK-H1	END	無	SK-H1-9	ichika	normal		ふだん	既定	まあ。……でしたら、わたしは、いちばん前の席で聞かせていただきますね
+SK-H1	END	無	SK-H1-11	sorashido	surprise	手を上げて驚く・PC	ふだん	既定	(小声で)……オーナーと、灰谷さん。……思っていたより、ずっと、近いです
+END-S5	END	温	S5-4	ichika	normal		ふだん	既定	……お代を、払いすぎてしまいました。おつりを、さしあげないと
+END-S5	END	温	S5-5	haitani	normal		ふだん	既定	おつり、ですか
+END-S5	END	温	S5-7	ichika	normal		ふだん	既定	冷たい手。……ずっと、誰かのために弾いてきた手ですね
+END-S5	END	温	S5-8	haitani	normal		ふだん	既定	……オーナー。わたしは、今夜、ほかの人を見ていた男ですよ
+END-S5	END	温	S5-9	ichika	normal		ふだん	既定	ふふっ。知っています。……ですから、これは、おつりなんです
+END-S5	END	温	S5-11	haitani	normal		ふだん	既定	……ずいぶん、多いおつりだ
+END-S5	END	温	S5-12	ichika	normal		ふだん	既定	宿の主は、お客さまに、損をさせないんです
+END-S5	END	温	S5-14	sorashido	normal	ノートPCを打つ	ふだん	既定	(小声で)……記録しない夜が、また1つ、増えました
+END-S5	END	温	S5-17	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……オーナーの『ふふっ』が、きのうより、3回多いでつ
+END-S6	END	日	S6-2	sorashido	normal	ノートPCを打つ	ふだん	既定	オーナー、ろうそくの替えは、ありますか。こちらの1本が、もう——
+END-S6	END	日	S6-4	ichika	normal		ふだん	既定	……ふふっ。ソラシドさん。替えは、台所の、いちばん上の棚です。……いちばん、上、です
+END-S6	END	日	S6-5	sorashido	troubled	あごに手・PCを見る	ふだん	既定	(察して)……はい。……とても、ゆっくり、取ってきます
+END-S6	END	日	S6-6	haitani	normal		ふだん	既定	……行ってしまいましたね
+END-S6	END	日	S6-7	ichika	normal		ふだん	既定	ええ。……でも、灯りの続きは、また今度にしましょうね。今夜は、もう、顔が熱くて
+END-S6	END	日	S6-9	myua	surprise	両手でほほを押さえる	ふだん	既定	多すぎぢゃん！？ 何本、灯すつもり！？
+END-S6	END	日	S6-10	sorashido	troubled	あごに手・PCを見る	ふだん	既定	……気を、利かせすぎました
+SK-M1	END	無	SK-M1-2	myua	surprise	両手でほほを押さえる	ふだん	既定	(小声で)……ちょ、待って。あれ、いちばん、くっついてない……！？
+SK-M1	END	無	SK-M1-3	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……ぴったりでつ。すきまが、ありまちぇん
+SK-M1	END	無	SK-M1-4	atsu	normal	胸に手・ほほえみ	ふだん	既定	(小声で)あの耳……ももすけ、だよね。……もう1人は、誰？
+SK-M1	END	無	SK-M1-6	momosuke	normal	キャンディ杖・ほほえみ	ふだん	既定	……あったかい……。もう、ぜったい、はなさないもん……
+SK-M1	END	無	SK-M1-7	mochimaru	normal		ふだん	既定	も、ももすけさん、ちょっと、くるしいっちー……
+SK-M1	END	無	SK-M1-8	myua	surprise	両手でほほを押さえる	ふだん	既定	(小声で)もちまるくん！？ え、うそ、そういう……！？
+END-S7	END	温	S7-3	momosuke	normal	キャンディ杖・ほほえみ	ふだん	既定	あっ、みゅあちゃん。……停電で、お部屋、さむくて。もちまるくん、すっごくあったかいの！
+END-S7	END	温	S7-4	mochimaru	normal		ふだん	既定	ぼく、湯たんぽじゃないっちー……。でも、ももすけさん、ふるえてたっちー
+END-S7	END	温	S7-5	myua	troubled	胸の前で手・困る	ふだん	既定	……なーんだ。……なーんだ！ もう、びっくりさせないでよ……！
+END-S7	END	温	S7-6	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……ぴったりの、わけが、わかりまちた
+END-S7	END	温	S7-8	myua	normal	両手を下げる・ほほえみ	ふだん	既定	……ほんとだ。あったかい
+END-S7	END	温	S7-10	mochimaru	normal		ふだん	既定	……み、みんな、ぼくを湯たんぽにしすぎっちー……
+END-S7	END	温	S7-11	momosuke	normal	キャンディ杖・ほほえみ	ふだん	既定	えへへ。もちまるくんがいれば、停電でも、こわくないもん
+END-S8	END	日	S8-4	kyuko	happy	鈴を鳴らして笑う	ふだん	既定	見て見て！ 鏡もち！ 廊下に転がってたから、ドラちゃんと、飾っといたの！
+END-S8	END	日	S8-5	dra	happy		ふだん	既定	おで、みかん、のせた。いちばん、いいやつ
+END-S8	END	日	S8-7	mochimaru	normal		ふだん	既定	……ぼく、もちじゃなくて、もちまるっちー……。みかん、おろしてほしいっちー……
+END-S8	END	日	S8-8	momosuke	surprise	目を丸く・杖	ふだん	既定	(毛布をかぶったまま、階段を下りてきて)あーっ！ もちまるくん、いないと思ったら！ ももの湯たんぽ、勝手にかざらないで！
+END-S8	END	日	S8-9	myua	surprise	両手でほほを押さえる	ふだん	既定	……湯たんぽ……？
+END-S8	END	日	S8-11	myua	troubled	胸の前で手・困る	ふだん	既定	……あたしの、ひと晩、返して……
 OUT-SK	END	温	OUT-SK-1	myua	troubled	胸の前で手・困る	引き	行	……ねえ、これ作った人、だれ？ ゲームの中のあたし、ずっと照れてるだけなんだけど
 OUT-SK	END	温	OUT-SK-2	erubin	troubled	あごに手・困る	ふだん	既定	ゲームの中の俺、あんなこと言うんだ……。……いや、言わないよ？ たぶん
 OUT-SK	END	温	OUT-SK-3	dra	happy		ふだん	既定	ゲームの中のおで、七面鳥、半分こしてた。えらい
+OUT-SK	END	温	OUT-SK-8	momosuke	happy	目を閉じて大笑い・杖	ふだん	既定	ゲームの中のもも、もちまるくんのこと、湯たんぽにしてたw
 OUT-SK	END	温	OUT-SK-4	sorashido	normal	ノートPCを打つ	ふだん	既定	影だけで見せると、かえって想像がふくらみますね。……書き方として、うまいと思います
 OUT-SK	END	温	OUT-SK-5	kiki	normal	箱を持つ・ほほえみ	ふだん	既定	……影、ぜんぶで、なんこあったか、かぞえてまちた。ききは、言いまちぇん
 TK-1	END	日	TK-1-3	myua	excited	胸の前でこぶし・目を輝かせる	ふだん	既定	ねえねえ、ここ見て！ 壁の下のほうに、ちっちゃい音符の落書きがある！ 点々って、奥まで続いてる！
