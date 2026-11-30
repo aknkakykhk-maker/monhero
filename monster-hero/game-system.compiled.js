@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ddc53f43b70e9eec
+// source-sha256: 056e12bd5cfbf957
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -66230,9 +66230,9 @@ const raidXmasStoryCandidates = (totals, nowMs) => {
   }
   return out.filter(Boolean);
 };
-const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.2, 1.4, 1.6, 1.8, 2.0]);
+const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.1, 1.2, 1.3, 1.4, 1.5]);
 const RAID_XMAS_CHAIN = Object.freeze({
-  perStage: 0.10,
+  perStage: 0.05,
   max: 15
 });
 const RAID_XMAS_CHAIN_KIND_LABELS = Object.freeze({
@@ -328026,7 +328026,7 @@ function MonsterHeroGame() {
       } : prev.change || null
     });
     if (dir === 'up') {
-      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1 + RAID_XMAS_CHAIN.perStage * step.stage).toFixed(1)}`, 'up');
+      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1 + RAID_XMAS_CHAIN.perStage * step.stage).toFixed(2)}`, 'up');
       addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
     } else if (dir === 'down') {
       pushBattleLog(`連携が途切れた…(${step.broke ? '同じ技を続けた' : '味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');

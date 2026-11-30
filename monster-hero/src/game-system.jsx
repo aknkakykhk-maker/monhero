@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 05d4a8f91abbc488
+// generated-sha256: c24bbd911514124d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -39915,14 +39915,15 @@ const raidXmasStoryCandidates = (totals, nowMs) => {
 
 // ---- レイドバトル(A)のモンヒロバトルの伸び方(社長決定 r1129 レイド 追記3・案3「段階の伸び＋連携」) ----
 //  ・黒いサンタのレイドバトル(A)の戦いだけ。グランドスラム(B)・ジャック・ほかの遊び(モンヒロビート・カード)には効かない。
-//  ・① 段階の伸び: 黒いサンタが受けるダメージが段階で ×1.2 / 1.4 / 1.6 / 1.8 / 2.0(最後の段階を倒したあとのサンタも 2.0)。
+//  ・① 段階の伸び: 黒いサンタが受けるダメージが段階で ×1.1 / 1.2 / 1.3 / 1.4 / 1.5(最後の段階を倒したあとのサンタも 1.5)。
 //  ・② 連携: 前の攻撃と「違う味方」かつ「違う種類の技」(近い攻撃・距離の攻撃・固有技・アシカ)でつなぐと1段上がる。
-//     1段ごとに +10%、15段まで。同じ味方が同じ種類の技を続けるか、味方が倒れると段が半分(切り捨て)。
+//     1段ごとに +5%、15段まで。同じ味方が同じ種類の技を続けるか、味方が倒れると段が半分(切り捨て)。
 //     段はターンの終わりにまとめて動く(そのターンの攻撃はみな、ターンの始めの段で数える)。
 //     だから、カードを選んでいるときの予測のダメージと、実際のダメージがずれない(どちらも getDmg を通る)。
 //  ・掛けるのは 60-app.jsx の getDmg の最後の掛け算だけ(画面に出る数字・レイドへ送る数がそのまま大きくなる)。
-const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.2, 1.4, 1.6, 1.8, 2.0]);
-const RAID_XMAS_CHAIN = Object.freeze({ perStage: 0.10, max: 15 });
+// 2026-11-30 社長「バトルで出過ぎ」→ #8314(×1.2〜2.0・1段+10%)と前(伸びなし)の間くらいへ抑えた。すでに入ったダメージは変えない
+const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.1, 1.2, 1.3, 1.4, 1.5]);
+const RAID_XMAS_CHAIN = Object.freeze({ perStage: 0.05, max: 15 });
 const RAID_XMAS_CHAIN_KIND_LABELS = Object.freeze({ melee: '近い攻撃', range: '距離の攻撃', unique: '固有技', teaching: 'アシカ' });
 const raidXmasChainInitial = () => ({ stage: 0, last: null });
 // 黒いサンタのレイドバトル(A)の敵か(グランドスラムは raidJackTier が b で始まる)
@@ -162030,7 +162031,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     run.chainMax=Math.max(run.chainMax||0,step.stage);
     setRaidXmasChain({ stage:step.stage, last:step.last, pulse:dir?(Number(prev.pulse)||0)+1:(Number(prev.pulse)||0), change:dir?{ dir, from:was, to:step.stage, broke:step.broke, down:step.halvedByDown }:(prev.change||null) });
     if(dir==='up'){
-      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(1)}`, 'up');
+      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(2)}`, 'up');
       addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
     } else if(dir==='down'){
       pushBattleLog(`連携が途切れた…(${step.broke?'同じ技を続けた':'味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');
