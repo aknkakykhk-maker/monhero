@@ -1500,8 +1500,16 @@ const Audio_ = (() => {
         if (name === 'creak') {
           // 古い木の床・梁のきしみ「ギ……ィ」: のこぎり波を細い帯に通し、音の高さを少し下げながら伸ばす
           const f = new Tone.Filter({ frequency: 1150, type: 'bandpass', Q: 6 }).connect(out);
-          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.12, decay: 0.35, sustain: 0.25, release: 0.35 }, volume: -3 }).connect(f); nodes.push(f, sy);
-          every(() => { const t = Tone.now(); const hz = 150 + Math.random() * 60; sy.triggerAttackRelease(hz, 0.55 + Math.random() * 0.4, t); sy.frequency.setValueAtTime(hz, t); sy.frequency.exponentialRampToValueAtTime(hz * 0.78, t + 0.9); f.frequency.setValueAtTime(900 + Math.random() * 500, t); }, 7000, 20000);
+          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.04, decay: 0.3, sustain: 0.25, release: 0.25 }, volume: -1 }).connect(f); nodes.push(f, sy);
+          // r1130(社長「一番最初に気づいたのは、黒羽が寝てていびきがどうたら言うシーン」): 前は 150〜210Hz(人の声の高さ)ののこぎり波が
+          //   ふくらんで下がる「グゥ……」で、夜の部屋(黒羽の部屋)・屋根裏で 7〜20 秒おきに鳴り、寝ている人のいびきに聞こえた。
+          //   声より低い 36〜52Hz の引っかかり(木がこすれて「ギ、ギギ……ィ」)にし、速さを細かくゆらす。鳴る間も 12〜32 秒へ広げ、ばらす
+          every(() => {
+            const t = Tone.now(); const hz = 36 + Math.random() * 16; const len = 0.6 + Math.random() * 0.4;
+            sy.triggerAttackRelease(hz, len, t); sy.frequency.setValueAtTime(hz, t);
+            for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.25 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6);
+            f.frequency.setValueAtTime(1100 + Math.random() * 500, t);
+          }, 12000, 32000);
         }
         if (name === 'drip') {
           // 水滴「ぴちょん」: 高い音がすっと下がる短い音を、狭い所の響き(短いこだま)に通す
@@ -1525,18 +1533,20 @@ const Audio_ = (() => {
         if (name === 'roof' || name === 'floor') {
           // roof = 屋根のきしみ(低い音がゆっくり下がる長い「ギ……」)/ floor = 廊下の床鳴り(短い「ギッ」・ときどき2回=誰かが歩いたような)
           const roof = name === 'roof';
-          const f = new Tone.Filter({ frequency: roof ? 1100 : 1400, type: 'bandpass', Q: roof ? 6 : 3 }).connect(out);
-          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: roof ? { attack: 0.06, decay: 0.4, sustain: 0.25, release: 0.3 } : { attack: 0.02, decay: 0.12, sustain: 0.1, release: 0.08 }, volume: roof ? -5 : 8 }).connect(f); nodes.push(f, sy);
+          const f = new Tone.Filter({ frequency: roof ? 1100 : 1400, type: 'bandpass', Q: roof ? 6 : 5 }).connect(out);
+          const sy = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: roof ? { attack: 0.06, decay: 0.4, sustain: 0.25, release: 0.3 } : { attack: 0.01, decay: 0.12, sustain: 0.1, release: 0.08 }, volume: roof ? -5 : 8 }).connect(f); nodes.push(f, sy);
           // r1130(社長「いびきみたいな音がいつまでもちょこちょこ鳴ってるとこがある」): 屋根のきしみが、人の声の高さ(85〜115Hz)ののこぎり波で、
           //   ゆっくりふくらんで下がる「グゥ……」= いびきに聞こえていた。声より低い 34〜48Hz の引っかかり(木がこすれる「ギ、ギギ……」)にし、
           //   速さを細かくゆらして、入りを速く・短く。帯は高め(1100Hz)の細い帯へ(下の roof 用の f・sy)
           const one = (t) => {
-            const hz = roof ? 34 + Math.random() * 14 : 200 + Math.random() * 70; const len = roof ? 0.8 + Math.random() * 0.5 : 0.16 + Math.random() * 0.1;
+            //   floor(廊下の床鳴り)も r1130 に、200〜270Hz(声の高さ)の短い「グッ」= 寝ている場面(2階の廊下の夜・黒羽が寝ている所)でいびきに聞こえた →
+            //   44〜60Hz の短い引っかかり「ギッ」(声に聞こえない)
+            const hz = roof ? 34 + Math.random() * 14 : 44 + Math.random() * 16; const len = roof ? 0.8 + Math.random() * 0.5 : 0.16 + Math.random() * 0.1;
             sy.triggerAttackRelease(hz, len, t); sy.frequency.setValueAtTime(hz, t);
             if (roof) { for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.3 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6); }
-            else sy.frequency.exponentialRampToValueAtTime(hz * 0.9, t + len);
+            else { sy.frequency.linearRampToValueAtTime(hz * (0.8 + Math.random() * 0.4), t + len * 0.5); sy.frequency.linearRampToValueAtTime(hz * 0.85, t + len); }
           };
-          every(() => { const t = Tone.now(); one(t); if (!roof && Math.random() < 0.4) one(t + 0.55 + Math.random() * 0.25); }, roof ? 15000 : 9000, roof ? 35000 : 22000);
+          every(() => { const t = Tone.now(); one(t); if (!roof && Math.random() < 0.4) one(t + 0.55 + Math.random() * 0.25); }, roof ? 15000 : 12000, roof ? 35000 : 30000);
         }
         if (name === 'clock') {
           const m = new Tone.MetalSynth({ frequency: 600, envelope: { attack: 0.001, decay: 0.05, release: 0.03 }, harmonicity: 3.1, modulationIndex: 12, resonance: 3600, octaves: 0.8, volume: -12 }).connect(out);

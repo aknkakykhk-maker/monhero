@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9a4dbb121f04b157
+// source-sha256: 388f339820052b48
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12437,22 +12437,23 @@ const Audio_ = (() => {
               type: 'sawtooth'
             },
             envelope: {
-              attack: 0.12,
-              decay: 0.35,
+              attack: 0.04,
+              decay: 0.3,
               sustain: 0.25,
-              release: 0.35
+              release: 0.25
             },
-            volume: -3
+            volume: -1
           }).connect(f);
           nodes.push(f, sy);
           every(() => {
             const t = Tone.now();
-            const hz = 150 + Math.random() * 60;
-            sy.triggerAttackRelease(hz, 0.55 + Math.random() * 0.4, t);
+            const hz = 36 + Math.random() * 16;
+            const len = 0.6 + Math.random() * 0.4;
+            sy.triggerAttackRelease(hz, len, t);
             sy.frequency.setValueAtTime(hz, t);
-            sy.frequency.exponentialRampToValueAtTime(hz * 0.78, t + 0.9);
-            f.frequency.setValueAtTime(900 + Math.random() * 500, t);
-          }, 7000, 20000);
+            for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.25 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6);
+            f.frequency.setValueAtTime(1100 + Math.random() * 500, t);
+          }, 12000, 32000);
         }
         if (name === 'drip') {
           const dl = new Tone.FeedbackDelay({
@@ -12525,7 +12526,7 @@ const Audio_ = (() => {
           const f = new Tone.Filter({
             frequency: roof ? 1100 : 1400,
             type: 'bandpass',
-            Q: roof ? 6 : 3
+            Q: roof ? 6 : 5
           }).connect(out);
           const sy = new Tone.Synth({
             oscillator: {
@@ -12537,7 +12538,7 @@ const Audio_ = (() => {
               sustain: 0.25,
               release: 0.3
             } : {
-              attack: 0.02,
+              attack: 0.01,
               decay: 0.12,
               sustain: 0.1,
               release: 0.08
@@ -12546,19 +12547,22 @@ const Audio_ = (() => {
           }).connect(f);
           nodes.push(f, sy);
           const one = t => {
-            const hz = roof ? 34 + Math.random() * 14 : 200 + Math.random() * 70;
+            const hz = roof ? 34 + Math.random() * 14 : 44 + Math.random() * 16;
             const len = roof ? 0.8 + Math.random() * 0.5 : 0.16 + Math.random() * 0.1;
             sy.triggerAttackRelease(hz, len, t);
             sy.frequency.setValueAtTime(hz, t);
             if (roof) {
               for (let k = 1; k <= 6; k += 1) sy.frequency.linearRampToValueAtTime(hz * (1 - 0.3 * k / 6) * (0.8 + Math.random() * 0.4), t + len * k / 6);
-            } else sy.frequency.exponentialRampToValueAtTime(hz * 0.9, t + len);
+            } else {
+              sy.frequency.linearRampToValueAtTime(hz * (0.8 + Math.random() * 0.4), t + len * 0.5);
+              sy.frequency.linearRampToValueAtTime(hz * 0.85, t + len);
+            }
           };
           every(() => {
             const t = Tone.now();
             one(t);
             if (!roof && Math.random() < 0.4) one(t + 0.55 + Math.random() * 0.25);
-          }, roof ? 15000 : 9000, roof ? 35000 : 22000);
+          }, roof ? 15000 : 12000, roof ? 35000 : 30000);
         }
         if (name === 'clock') {
           const m = new Tone.MetalSynth({
