@@ -545,6 +545,12 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 /* 名前を伏せた声(？？？): 影は出さず、名札を暗い赤ににじませて小さく震わせる(笑い声のときだけ揺れを強く) */
 .mh-nv-name[data-xmas-novel-unknown] { color: #e9b3b3; box-shadow: 0 0 0 1px rgba(150,14,24,.95), 0 0 14px rgba(150,14,24,.45); animation: mh-nv-unknown 2.6s ease-in-out infinite; }
 .mh-nv-name[data-xmas-novel-unknown='laugh'] { animation: mh-nv-tx-fear .16s steps(2) 8; }
+/* 名前を伏せた声の影: 話す間だけ輪郭がにじんで息づく・画面の端が暗く寄る(誰の声かは見せない) */
+.mh-nv-fig.voice .mh-nv-boss { animation: mh-nv-voice 3.4s ease-in-out infinite; }
+.mh-nv-fig.voice.laugh .mh-nv-boss { animation: mh-nv-laugh .25s ease-in-out 6, mh-nv-voice 3.4s ease-in-out infinite; }
+@keyframes mh-nv-voice { 0%, 100% { filter: blur(0); opacity: .92; transform: scale(1); } 50% { filter: blur(1.4px); opacity: 1; transform: scale(1.012); } }
+.mh-nv-voice-vig { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 75% 65% at 50% 45%, transparent 55%, rgba(4,2,4,.55) 100%); animation: mh-nv-vig-in .9s ease-out both; }
+@keyframes mh-nv-vig-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mh-nv-unknown { 0%, 100% { opacity: 1; } 47% { opacity: .78; } 50% { opacity: 1; transform: translateX(.6px); } 53% { transform: none; } }
 /* エンドの札: 上から赤が垂れ、斜めの「記録終了」の判 */
 .mh-nv-card:has(.mh-nv-gameover) { background: radial-gradient(90% 60% at 50% 40%, rgba(40,4,6,.95), rgba(2,1,1,.995)); }
@@ -616,7 +622,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-boot .mh-nv-boot-press { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp, .mh-nv-name[data-xmas-novel-unknown] { animation: none !important; }
+  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp, .mh-nv-name[data-xmas-novel-unknown], .mh-nv-fig.voice .mh-nv-boss, .mh-nv-voice-vig { animation: none !important; }
   .mh-nv-next { animation: none !important; }
 }
 /* ---- 文字の出方(台帳 r1126-115 追記10②): 古い事件ファイルの墨が、紙ににじんで浮かぶように1字ずつ ----
@@ -1238,7 +1244,7 @@ const XmasNovelFigure = (props) => {
   const { row } = props;
   const pw = row && row.t === 'line' && !row.w ? xmasNovelRowWho(row, props.scene) : ''; // 名札だけの12年前の人
   const r2 = pw ? { ...row, w: pw } : row;
-  const who = !row ? '' : (row.t === 'band' ? 'boss' : (r2.w || ''));
+  const who = !row ? '' : (row.t === 'band' ? 'boss' : (row.n === '？？？' ? 'boss' : (r2.w || '')));
   return <XmasNovelFigureArt {...props} row={r2} who={who} frame={xmasNovelFrameOf(row, props.scene)} key={`${who}-${(row && row.e) || ''}`} />;
 };
 //  初めて出る人の名札。肩書きは台本で本人や周りが名乗る物だけ(助手たちは名前だけ)。名前は名札と同じ呼び名(フルネームは本人が名乗るまで出さない)
@@ -1258,7 +1264,10 @@ const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', ente
   if (!row || row.t !== 'line') return null;
   const key = `${row.w || row.n}-${row.e || ''}`;
   // 名前を伏せた話し手(？？？)には影を出さない。声と文の見た目(震え・赤み)だけで見せる(台帳 r1129 影は本当に現れた場面だけ)
-  if (row.n === '？？？' || !row.w) return null;
+  // 名前を伏せた話し手(？？？)が実際に話す行だけ、黒いサンタの影(目だけ赤)。話す間は輪郭がにじんで息づく。笑い声は揺れる。
+  //   選択肢を待つ間・危ない選択の飾りには出さない(どれが死ぬ選択か分かってしまうため・台帳 r1129 言い直し)
+  if (row.n === '？？？') return <div ref={ref} className={`mh-nv-fig voice${dim ? ' dim' : ''}${xmasNovelIsLaugh(row) ? ' laugh' : ''}`} key={key} data-xmas-novel-voice-shadow><XmasNovelBossShadow /></div>;
+  if (!row.w) return null;
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? <XmasNovelIntro c={c} fast={enter.fast} ruby={enter.ruby} /> : null;
@@ -3469,6 +3478,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         })()}
         {isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && <XmasNovelFallen />}
         {reveal && reveal.id === rowKey && <div key={`veil-${reveal.n}`} className={`mh-nv-veil ${reveal.stage}${reveal.fast ? ' fast' : ''}`} data-xmas-novel-veil={reveal.stage} />}
+        {isLine && row.n === '？？？' && !darkNow && <div key={`vvig-${row.id}`} className="mh-nv-voice-vig" data-xmas-novel-voice-vig aria-hidden="true" />}
         {fx && <div key={fx.n} className={`mh-nv-fx ${fx.kind}`} />}
         {(vision.tunnel || vision.blur || vision.pulse || vision.fade) && (
           <div className="mh-nv-vision" aria-hidden="true" data-xmas-novel-vision={Object.keys(vision).join(' ')}>

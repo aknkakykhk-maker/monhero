@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ecd2310cc4dc96e7
+// source-sha256: c8bffca606ec0bc5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -173931,6 +173931,12 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 /* 名前を伏せた声(？？？): 影は出さず、名札を暗い赤ににじませて小さく震わせる(笑い声のときだけ揺れを強く) */
 .mh-nv-name[data-xmas-novel-unknown] { color: #e9b3b3; box-shadow: 0 0 0 1px rgba(150,14,24,.95), 0 0 14px rgba(150,14,24,.45); animation: mh-nv-unknown 2.6s ease-in-out infinite; }
 .mh-nv-name[data-xmas-novel-unknown='laugh'] { animation: mh-nv-tx-fear .16s steps(2) 8; }
+/* 名前を伏せた声の影: 話す間だけ輪郭がにじんで息づく・画面の端が暗く寄る(誰の声かは見せない) */
+.mh-nv-fig.voice .mh-nv-boss { animation: mh-nv-voice 3.4s ease-in-out infinite; }
+.mh-nv-fig.voice.laugh .mh-nv-boss { animation: mh-nv-laugh .25s ease-in-out 6, mh-nv-voice 3.4s ease-in-out infinite; }
+@keyframes mh-nv-voice { 0%, 100% { filter: blur(0); opacity: .92; transform: scale(1); } 50% { filter: blur(1.4px); opacity: 1; transform: scale(1.012); } }
+.mh-nv-voice-vig { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 75% 65% at 50% 45%, transparent 55%, rgba(4,2,4,.55) 100%); animation: mh-nv-vig-in .9s ease-out both; }
+@keyframes mh-nv-vig-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mh-nv-unknown { 0%, 100% { opacity: 1; } 47% { opacity: .78; } 50% { opacity: 1; transform: translateX(.6px); } 53% { transform: none; } }
 /* エンドの札: 上から赤が垂れ、斜めの「記録終了」の判 */
 .mh-nv-card:has(.mh-nv-gameover) { background: radial-gradient(90% 60% at 50% 40%, rgba(40,4,6,.95), rgba(2,1,1,.995)); }
@@ -174002,7 +174008,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-boot .mh-nv-boot-press { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp, .mh-nv-name[data-xmas-novel-unknown] { animation: none !important; }
+  .mh-nv::before, .mh-nv-stage::after, .mh-hr-flick, .mh-hr-drip, .mh-hr-stalker, .mh-hr-stalker .eye, .mh-nv-name::after, .mh-hr-stamp, .mh-nv-name[data-xmas-novel-unknown], .mh-nv-fig.voice .mh-nv-boss, .mh-nv-voice-vig { animation: none !important; }
   .mh-nv-next { animation: none !important; }
 }
 /* ---- 文字の出方(台帳 r1126-115 追記10②): 古い事件ファイルの墨が、紙ににじんで浮かぶように1字ずつ ----
@@ -175042,7 +175048,7 @@ const XmasNovelFigure = props => {
     ...row,
     w: pw
   } : row;
-  const who = !row ? '' : row.t === 'band' ? 'boss' : r2.w || '';
+  const who = !row ? '' : row.t === 'band' ? 'boss' : row.n === '？？？' ? 'boss' : r2.w || '';
   return React.createElement(XmasNovelFigureArt, _extends({}, props, {
     row: r2,
     who: who,
@@ -175087,7 +175093,13 @@ const XmasNovelFigureArt = ({
   }, React.createElement(XmasNovelBossShadow, null));
   if (!row || row.t !== 'line') return null;
   const key = `${row.w || row.n}-${row.e || ''}`;
-  if (row.n === '？？？' || !row.w) return null;
+  if (row.n === '？？？') return React.createElement("div", {
+    ref: ref,
+    className: `mh-nv-fig voice${dim ? ' dim' : ''}${xmasNovelIsLaugh(row) ? ' laugh' : ''}`,
+    key: key,
+    "data-xmas-novel-voice-shadow": true
+  }, React.createElement(XmasNovelBossShadow, null));
+  if (!row.w) return null;
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? React.createElement(XmasNovelIntro, {
@@ -179269,6 +179281,11 @@ const XmasNovelScreen = ({
     key: `veil-${reveal.n}`,
     className: `mh-nv-veil ${reveal.stage}${reveal.fast ? ' fast' : ''}`,
     "data-xmas-novel-veil": reveal.stage
+  }), isLine && row.n === '？？？' && !darkNow && React.createElement("div", {
+    key: `vvig-${row.id}`,
+    className: "mh-nv-voice-vig",
+    "data-xmas-novel-voice-vig": true,
+    "aria-hidden": "true"
   }), fx && React.createElement("div", {
     key: fx.n,
     className: `mh-nv-fx ${fx.kind}`
