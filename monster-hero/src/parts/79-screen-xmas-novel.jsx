@@ -1847,6 +1847,10 @@ const xmasNovelHeartKind = (row) => {
 };
 //  場面の背景の名前(倒れた所を選ぶとき、文に場所が無い行のため)。読む画面が背景の替わるたびに入れる
 let xmasNovelSeWhere = '';
+//  いまの場面の環境音(時計の層を足す前)。〔音:時計〕の行で、環境音の時計の層がチクタクを受け持つなら、帯の「コッ……コッ」は鳴らさない
+//    (r1130 社長「時計音が二重に聞こえる」: 帯の時計と環境音の時計が、別々の速さで同時に鳴っていた)
+let xmasNovelSeAmbBase = 'none';
+const xmasNovelAmbHasClock = (base) => base === 'clock' || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, base);
 //  効果音の印の無い帯にも、文に合わせて1回鳴らす所(r1126-093 追記3)。行ID → [音, 回数]。a/s の2つある行は両方に書く
 const XMAS_NOVEL_SE_ROW = Object.freeze({
   '2-L-12': ['knock', 2], '2-M-15': ['windGlass'], '2-5-2': ['doorGust'], '2-5-6b': ['gust'],
@@ -1960,6 +1964,7 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     const fk = xmasNovelFallKind(`${(row && row.x) || ''} ${xmasNovelSeWhere}`);
     if (fk !== 'fall') { if (kind === 'hitFall') { xmasNovelSeHit('hit'); xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(fk), 420)); } else xmasNovelSeHit(fk); return; }
   }
+  if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return; // 環境音の柱時計の層が鳴らす(1つの時計だけ)
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
   const n = Math.max(1, Math.min(kind === 'bell' ? 13 : 3, xmasNovelSeTimesOf(kind, row, times)));
@@ -2991,6 +2996,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   useEffect(() => { if (seSceneRef.current && seSceneRef.current !== ambSceneId) xmasNovelLibStopAll(0.8); seSceneRef.current = ambSceneId; }, [ambSceneId]);
   const ambBg = st && st.scene ? xmasNovelSceneBgName(st.scene, st.cur ? st.cur.idx : 0) : '';
   xmasNovelSeWhere = ambBg; // 倒れた所を選ぶとき、文に場所が無い行のため(r1130)
+  xmasNovelSeAmbBase = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : 'none'; // 帯の時計と環境音の時計を重ねない(r1130)
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   //  遺体・倒れた影を見つける行の暗転のあいだは、環境音も消して無音の間にする(死の見せ方の作り直し)。明けて低い一音が鳴ったあと、1.6 秒おいて戻す
   const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);

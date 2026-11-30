@@ -469,8 +469,9 @@
   // 重い振り子の柱時計「コッ……コッ……」(r1126-115 追記13・r1129 社長「とけいの音も全然怖い感じの音じゃないね」)。
   //   静かな広間に響く、乾いた重い一打: 低い木の箱の胴鳴り+脱進機(歯止め)の小さく硬い芯+こもった木の音+暗く長い広間の残り。
   //   箱の響きは鐘(clockChime)と同じ 131Hz の家族(同じ柱時計の部品に聞こえる)。tock:true で低い方。count 打 / every 間隔(既定 1 秒)
+  //   at … 打ち始めの時刻(ctx の時計の秒)。録音の振り子の下に重ねるとき、録音と同じ瞬間に打つ(r1130 社長「時計音が二重に聞こえる」: ずれて2打に割れていた)
   S.clockHeavy = (ctx, out, o = {}) => {
-    const n = o.count || 1, every = o.every || 1.0, t0 = ctx.currentTime + 0.02;
+    const n = o.count || 1, every = o.every || 1.0, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02;
     const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every, low = (o.tock ? 1 : 0) ^ (i % 2);
@@ -521,7 +522,7 @@
 
   // 柱時計のねじを巻く「ジリ……ジリ……」(r1129)。歯止めが1歯ずつ落ちる硬い音と、ばねが締まる低い唸り。count 歯 / every 間(既定 0.13 秒)
   S.clockWind = (ctx, out, o = {}) => {
-    const n = o.count || 7, every = o.every || 0.13, t0 = ctx.currentTime + 0.02, r = rand(71);
+    const n = o.count || 7, every = o.every || 0.13, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02, r = rand(71);
     const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every + (r() - 0.5) * 0.02, v = 0.8 + r() * 0.2;

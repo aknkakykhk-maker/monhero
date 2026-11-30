@@ -479,8 +479,9 @@
   // 重い振り子の柱時計「コッ……コッ……」(r1126-115 追記13・r1129 社長「とけいの音も全然怖い感じの音じゃないね」)。
   //   静かな広間に響く、乾いた重い一打: 低い木の箱の胴鳴り+脱進機(歯止め)の小さく硬い芯+こもった木の音+暗く長い広間の残り。
   //   箱の響きは鐘(clockChime)と同じ 131Hz の家族(同じ柱時計の部品に聞こえる)。tock:true で低い方。count 打 / every 間隔(既定 1 秒)
+  //   at … 打ち始めの時刻(ctx の時計の秒)。録音の振り子の下に重ねるとき、録音と同じ瞬間に打つ(r1130 社長「時計音が二重に聞こえる」: ずれて2打に割れていた)
   S.clockHeavy = (ctx, out, o = {}) => {
-    const n = o.count || 1, every = o.every || 1.0, t0 = ctx.currentTime + 0.02;
+    const n = o.count || 1, every = o.every || 1.0, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02;
     const room = withReverb(ctx, gainNode(ctx, out, 1.25), 2.4, 0.3);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every, low = (o.tock ? 1 : 0) ^ (i % 2);
@@ -531,7 +532,7 @@
 
   // 柱時計のねじを巻く「ジリ……ジリ……」(r1129)。歯止めが1歯ずつ落ちる硬い音と、ばねが締まる低い唸り。count 歯 / every 間(既定 0.13 秒)
   S.clockWind = (ctx, out, o = {}) => {
-    const n = o.count || 7, every = o.every || 0.13, t0 = ctx.currentTime + 0.02, r = rand(71);
+    const n = o.count || 7, every = o.every || 0.13, t0 = Number.isFinite(o.at) && o.at > ctx.currentTime ? o.at : ctx.currentTime + 0.02, r = rand(71);
     const room = withReverb(ctx, gainNode(ctx, out, 3.2), 1.4, 0.26);
     for (let i = 0; i < n; i++) {
       const t = t0 + i * every + (r() - 0.5) * 0.02, v = 0.8 + r() * 0.2;
@@ -819,10 +820,20 @@ const xmasNovelLibPlay = (kind, n, vol, more) => {
       const opts = { ...(XMAS_NOVEL_LIB_SYNTH[id] ? XMAS_NOVEL_LIB_SYNTH[id](n) : {}), ...(more && typeof more === 'object' ? more : {}) };
       Promise.resolve(Audio_.nvSynthOut(xmasNovelLibBusOf(id))).then((o) => {
         if (!o || !o.ctx || !o.out) return;
-        let out = o.out;
+        // 音ごとに口(g)を1つ作り、その口を小さくすれば止まる止める口を必ず付ける(r1130 社長「いびきみたいな音がいつまでも」「時計音が二重」:
+        //   止める口の無い合成の音は、場面が変わっても鳴り終わるまで残っていた)
         const gv = (Number.isFinite(vol) && vol >= 0 && vol <= 2 ? vol : 1) * xmasNovelSeTrimGain(kind);
-        if (gv !== 1) { const g = o.ctx.createGain(); g.gain.value = gv; g.connect(o.out); out = g; }
-        xmasNovelLibKeep(window.MH_SE_SYNTH.play(id, o.ctx, out, opts));
+        const g = o.ctx.createGain(); g.gain.value = gv; g.connect(o.out);
+        const h = window.MH_SE_SYNTH.play(id, o.ctx, g, opts);
+        let done = false;
+        xmasNovelLibKeep({
+          dur: h && h.dur,
+          stop: (fade = 0.25) => {
+            if (done) return; done = true;
+            try { const t = o.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); } catch (e) { /* 止められなくても進める */ }
+            setTimeout(() => { try { if (h && typeof h.stop === 'function') h.stop(0.05); } catch (e) { /* 同上 */ } try { g.disconnect(); } catch (e) { /* 同上 */ } }, Math.round(fade * 1000) + 80);
+          },
+        });
       }).catch(() => {});
     }
   } catch (e) { /* 音が出せなくても読み進める */ }
@@ -872,8 +883,9 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
     }
     if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
       const g2 = ctx.createGain(); g2.gain.value = buf ? 0.32 * v : v; g2.connect(out);
-      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock });
-      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09 }); }
+      // 録音と同じ瞬間 t に打つ(r1130 社長「時計音が二重に聞こえる」: 録音だけ 0〜45ms ずらしていて、下の胴鳴りと2打に割れていた)
+      window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, { count: 1, tock: !!tock, at: t });
+      if (buf && xmasNovelClockN % 9 === 0) { const g3 = ctx.createGain(); g3.gain.value = 0.18 * v; g3.connect(out); window.MH_SE_SYNTH.play('clockWind', ctx, g3, { count: 2, every: 0.09, at: t + 0.12 }); }
     }
     return true;
   } catch (e) { return false; }
