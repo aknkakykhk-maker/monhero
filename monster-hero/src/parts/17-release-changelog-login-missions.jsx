@@ -399,6 +399,18 @@ const changelogRowsOfTab = (tab) => {
 // タブの振り分けを変えると、既読にしたIDが別のタブへ移る。タブごとのID一覧で
 // ふるいにかけると移った先で未読へ戻ってしまうため、こちらで残す・捨てるを決める
 const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
+// ★seenAliases は、出したあとで題・本文を書き直して印(id)が変わった項目の、前の印の一覧(2026-11-30 社長「更新のたびに古い更新も NEW として扱ってたりしない？」)。
+//   書き直す前に読んだ人の既読(mh_changelog_seen_ids_*)に前の印が残っていれば、今の印を読んだことにする。
+//   読み替えるだけで、保存のキー・形は変えない。既読が戻る方向だけ(読んだ物が NEW に戻らない)。
+//   これから書き直すときも、前の印をここへ足す(tools/changelog/changelog-id-stable-check.js が見張る・--fix で足せる)
+const CHANGELOG_ID_OF_ALIAS = new Map();
+CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
+  if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
+}));
+// 保存してある既読の印を、今ある項目の印へそろえる(前の印は今の印へ読み替え、無くなった項目の印は落とす)
+const changelogSeenNormalize = ids => Array.from(new Set((Array.isArray(ids) ? ids : [])
+  .map(id => (CHANGELOG_ALL_IDS.has(id) ? id : CHANGELOG_ID_OF_ALIAS.get(id)))
+  .filter(id => typeof id === 'string' && CHANGELOG_ALL_IDS.has(id))));
 // 更新情報の「種類」の見せ方。データには前から type があったのに画面へ出しておらず、
 // 不具合を直したのか新しく何かが増えたのかが読んでも分からなかった
 // (2026-09-05・ユーザー指摘「直近の更新情報が不具合修正との区別がついてない」)。

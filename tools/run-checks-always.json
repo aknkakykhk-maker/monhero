@@ -90,6 +90,7 @@
   "boot/ui-preferences-check.js",
   "boot/update-notice-dismiss-check.js",
   "boot/update-notice-style-check.js",
+  "changelog/changelog-id-stable-check.js",
   "changelog/dev-entry-check.js",
   "changelog/external-link-check.js",
   "changelog/monster-ko-check.js",

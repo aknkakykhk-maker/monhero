@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6fc13cf7e21a36bf
+// source-sha256: 9a4dbb121f04b157
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17562,6 +17562,11 @@ const changelogRowsOfTab = tab => {
   return _changelogRowsByTab.get(key);
 };
 const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
+const CHANGELOG_ID_OF_ALIAS = new Map();
+CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
+  if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
+}));
+const changelogSeenNormalize = ids => Array.from(new Set((Array.isArray(ids) ? ids : []).map(id => CHANGELOG_ALL_IDS.has(id) ? id : CHANGELOG_ID_OF_ALIAS.get(id)).filter(id => typeof id === 'string' && CHANGELOG_ALL_IDS.has(id))));
 const CHANGELOG_TYPE_LABELS = Object.freeze({
   fix: {
     label: '不具合修正',
@@ -314375,7 +314380,7 @@ function MonsterHeroGame() {
       for (const type of CHANGELOG_TYPES) {
         const savedIds = await storeGet(`mh_changelog_seen_ids_${type}`, null, false);
         const legacyDate = await storeGet(`mh_changelog_seen_${type}`, legacyChangelogSeen, false);
-        migratedSeen[type] = Array.isArray(savedIds) ? savedIds.filter(id => CHANGELOG_ALL_IDS.has(id)) : changelogEntriesOfTab(type).filter(entry => legacyDate && entry.date <= legacyDate).map(entry => entry.id);
+        migratedSeen[type] = Array.isArray(savedIds) ? changelogSeenNormalize(savedIds) : changelogEntriesOfTab(type).filter(entry => legacyDate && entry.date <= legacyDate).map(entry => entry.id);
         if (!Array.isArray(savedIds)) await storeSet(`mh_changelog_seen_ids_${type}`, migratedSeen[type], false);
       }
       if ((await storeGet(CHANGELOG_TIMED_SEEN_FIX_KEY, false, false)) !== true) {
