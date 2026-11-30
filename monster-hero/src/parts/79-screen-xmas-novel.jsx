@@ -1808,7 +1808,7 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   bell: { gap: 1600, hold: 3200, play: [['L.clockChime', 1, 450]] },
   //   r1126-093 追記2(雰囲気): 時計 = 柱時計のチク(nvTick)/ 手紙 = 不穏な一音(nvDread)。下は帯の文から選び直した音(xmasNovelSeKindOf)。
   //   play の1つは '名前' か [名前, 引数, 遅らせるミリ秒]。音そのものは 14-audio.jsx の fgSe.nv*(その場で合成・小さく低い)
-  tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。待つ間と同じ重い振り子の「コッ……コッ」
+  tick: { gap: 1000, hold: 900, play: [['L.clockHeavy', 0, 0, { count: 2 }]] }, // r1129: 前は小さなチク(nvTick)。r1130: 帯の行からは鳴らさない(xmasNovelRowSe が録音の振り子で鳴らす)。ほかから1回鳴らすときの残り
   letter: { gap: 0, hold: 1500, play: ['nvDread'] },
   //   r1126-115 追記13(社長「SEのレベルがひくい。ドアを叩く音がかるい。もっと重いどんどん！」): 叩く・ぶつかる・倒れる・閉まる音は
   //   素材庫(79-xmas-novel-se.jsx)の重い音へ。'L.名前' は合成・'F.名前' はファイル(xmasNovelLibPlay で鳴らす。2つめは回数)
@@ -2021,6 +2021,8 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     if (fk !== 'fall') { if (kind === 'hitFall') { xmasNovelSeHit('hit'); xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(fk), 420)); } else xmasNovelSeHit(fk); return; }
   }
   if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return; // 環境音の柱時計の層が鳴らす(1つの時計だけ)
+  //   環境音に時計が無い所は、前の合成の「コッ……コッ」(clockHeavy)ではなく録音の振り子を「チク・タク」と2打(r1130 社長「カチカチ音って変えてないんだっけ？」)
+  if (kind === 'tick') { xmasNovelClockTick(false); xmasNovelSeTimers.push(setTimeout(() => xmasNovelClockTick(true), XMAS_NOVEL_CLOCK_EVERY)); xmasNovelSeLast = { kind, at: Date.now() }; return; }
   if (kind === 'knock' || kind === 'knockHeavy') { xmasNovelKnockPound(kind, row, times); return; } // r1130 荒々しく叩く
   const seq = XMAS_NOVEL_SE_SEQ[kind];
   if (!seq) { xmasNovelSe(kind); return; }
@@ -2905,9 +2907,10 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     let high = true;
     // 重い振り子の柱時計を1秒に1打(79-xmas-novel-se.jsx の xmasNovelClockTick・r1126-115 追記13。前は 0.64 秒おきのチクタク)
     const tick = () => { xmasNovelClockTick(!high); high = !high; };
+    xmasNovelClockWaiting = true; // 環境音の柱時計の層は、この間は打たない(r1130 二重)
     const id = setInterval(tick, XMAS_NOVEL_CLOCK_EVERY);
     const first = setTimeout(tick, 250);
-    return () => { clearInterval(id); clearTimeout(first); };
+    return () => { clearInterval(id); clearTimeout(first); xmasNovelClockWaiting = false; };
   }, [sheet]);
   const [got, setGot] = useState(null); // 手に入れた手がかり { n, d, add }
   const [skip, setSkip] = useState(false);

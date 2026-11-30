@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2731473483c0d340
+// source-sha256: bda63ecb6d30c6f8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -12602,6 +12602,7 @@ const Audio_ = (() => {
           };
           const tick = () => {
             if (nvAmb !== me || !enabled) return;
+            if (typeof xmasNovelClockWaiting !== 'undefined' && xmasNovelClockWaiting) return;
             const r = typeof xmasNovelClockPlay === 'function' ? rawOut() : null;
             if (r && r.node && xmasNovelClockPlay(r.ctx, r.node, !high, 0.8)) {
               high = !high;
@@ -126817,8 +126818,703 @@ const XMAS_NOVEL_SCRIPT = {
         "ok": [{
           "id": "Q7a-ok",
           "t": "band",
-          "x": "探偵が指さしたのは、きゅうこの名前だった。——では、きゅうこは、なぜ、こんなことを？",
-          "to": "Q7m"
+          "x": "探偵の指が、登場人物の並びの上を、ゆっくりと動く。……そして、1枚の前で、止まった"
+        }, {
+          "id": "Q7a-ok-2",
+          "t": "band",
+          "x": "そのパネルは、もう暗かった。崖のふちで消えた、ローズ色の髪の子の名前"
+        }, {
+          "id": "Q7a-ok-3",
+          "t": "band",
+          "x": "「黒いサンタは——きゅうこ」。その名前が、ホールに落ちた"
+        }, {
+          "id": "Q7a-ok-4",
+          "t": "band",
+          "x": "誰も、息をしなかった。カチ、カチ、と、柱時計の振り子の音だけが、ホールを渡っていく",
+          "se": "tick",
+          "seN": 2
+        }, {
+          "id": "Q7a-ok-5",
+          "t": "line",
+          "w": "momosuke",
+          "x": "……は？ 何、言ってるの。きゅうちゃんは……きゅうちゃんは、崖で……！",
+          "tx": "shock",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-6",
+          "t": "line",
+          "w": "myua",
+          "x": "……やめて。きゅきゅは、もう、いないんだよ。いない子に、全部かぶせるの……？ そんなの、ひどすぎるぢゃん……！",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-7",
+          "t": "line",
+          "w": "sorashido",
+          "x": "……それは、推理ではありません。きゅうこちゃんは、自分たちの目の前で、吹雪の中へ消えたんです。崖のふちには、リボンまで落ちていました",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-8",
+          "t": "band",
+          "x": "ドラの手の中で、ローズ色のリボンが、白くなるほど握りしめられていた",
+          "fx": ["shake"]
+        }, {
+          "id": "Q7a-ok-9",
+          "t": "line",
+          "w": "ichika",
+          "x": "……あの子は、まだ、見つかってもいないんですよ。……せめて、静かに眠らせてあげてください"
+        }, {
+          "id": "Q7a-ok-10",
+          "t": "line",
+          "w": "kiki",
+          "x": "(ノートをめくる手が止まる)……きゅうこさんの名前の横には、まだ、線を引いてないでつ。……引けなかったんでつ",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-11",
+          "t": "line",
+          "w": "mochimaru",
+          "x": "……ねじ巻き、毎晩、楽しそうにしてたっちー……"
+        }, {
+          "id": "Q7a-ok-12",
+          "t": "line",
+          "w": "erubin",
+          "x": "……俺、きゅうこちゃんに、まだ、ありがとうって言えてないんだ。……それでも？",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-13",
+          "t": "band",
+          "x": "窓の外で、吹雪が、ひときわ強く鳴った。——では、きゅうこは、なぜ、こんなことを？"
+        }, {
+          "id": "Q7a-ok-21[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "探偵の指が、登場人物の並びの上を、ゆっくりと動く。……そして、1枚の前で、止まった"
+        }, {
+          "id": "Q7a-ok-22[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "そのパネルは、もう暗かった。崖のふちで消えた、ローズ色の髪の子の名前"
+        }, {
+          "id": "Q7a-ok-23[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "atsu",
+          "x": "(一度、言いかけて、口を閉じる。銀の音符を、強く握り直す)……黒いサンタは——きゅうこちゃんだ",
+          "f": "close",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-24[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "誰も、息をしなかった。カチ、カチ、と、柱時計の振り子の音だけが、ホールを渡っていく",
+          "se": "tick",
+          "seN": 2
+        }, {
+          "id": "Q7a-ok-25[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "momosuke",
+          "x": "……は？ 何、言ってるの。きゅうちゃんは……きゅうちゃんは、崖で……！",
+          "tx": "shock",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-26[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "myua",
+          "x": "……やめて。きゅきゅは、もう、いないんだよ。いない子に、全部かぶせるの……？ そんなの、ひどすぎるぢゃん……！",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-27[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "sorashido",
+          "x": "あつさん。……それは、推理ではありません",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-28[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "sorashido",
+          "x": "きゅうこちゃんは、自分たちの目の前で、吹雪の中へ消えたんです。崖のふちには、あの子のリボンが落ちていた。……自分は、記録しました。記録は、うそをつきません",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-29[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "atsu",
+          "x": "……うん。ばこっちゃんの記録は、うそをつかない。だから、そこから、1つずつ確かめたいんだ",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-30[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "ドラの手の中で、ローズ色のリボンが、白くなるほど握りしめられていた",
+          "fx": ["shake"]
+        }, {
+          "id": "Q7a-ok-31[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "ichika",
+          "x": "……あの子は、まだ、見つかってもいないんですよ。……せめて、静かに眠らせてあげてください"
+        }, {
+          "id": "Q7a-ok-32[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "kiki",
+          "x": "(ノートをめくる手が止まる)……きゅうこさんの名前の横には、まだ、線を引いてないでつ。……引けなかったんでつ",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-33[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "mochimaru",
+          "x": "……ねじ巻き、毎晩、楽しそうにしてたっちー……"
+        }, {
+          "id": "Q7a-ok-34[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "erubin",
+          "x": "……俺、きゅうこちゃんに、まだ、ありがとうって言えてないんだ。……それでも？",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-35[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "atsu",
+          "x": "……それでも。手がかりは、そっちを指してる。……ばこっちゃん、一緒に確かめて。違ってたら、俺が謝る。何回でも",
+          "e": "normal"
+        }, {
+          "id": "Q7a-ok-36[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "sorashido",
+          "x": "……分かりました。でも、自分は、まだ信じていません。……信じたくありません",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-37[f_A1=1 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 1
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "窓の外で、吹雪が、ひときわ強く鳴った。——では、きゅうこは、なぜ、こんなことを？"
+        }, {
+          "id": "Q7a-ok-41[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "探偵の指が、登場人物の並びの上を、ゆっくりと動く。……そして、1枚の前で、止まった"
+        }, {
+          "id": "Q7a-ok-42[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "そのパネルは、もう暗かった。崖のふちで消えた、ローズ色の髪の子の名前"
+        }, {
+          "id": "Q7a-ok-43[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "sorashido",
+          "x": "(ノートパソコンを閉じ、深く息を吸う)……黒いサンタは——きゅうこちゃんです",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-44[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "誰も、息をしなかった。カチ、カチ、と、柱時計の振り子の音だけが、ホールを渡っていく",
+          "se": "tick",
+          "seN": 2
+        }, {
+          "id": "Q7a-ok-45[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "momosuke",
+          "x": "……は？ 何、言ってるの。きゅうちゃんは……きゅうちゃんは、崖で……！",
+          "tx": "shock",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-46[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "myua",
+          "x": "……やめて。きゅきゅは、もう、いないんだよ。いない子に、全部かぶせるの……？ そんなの、ひどすぎるぢゃん……！",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-47[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "atsu",
+          "x": "……ばこっちゃん。冗談でも、それは言っちゃだめでしょ",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-48[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "atsu",
+          "x": "きゅうこちゃんは、俺らの目の前で、吹雪の中に消えたんだ。崖のふちに、リボンまで落ちてた。……いなくなった子を、犯人にすんの？",
+          "e": "angry"
+        }, {
+          "id": "Q7a-ok-49[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "sorashido",
+          "x": "……自分も、そう思いたいです。ですから、記録から、1つずつ確かめさせてください",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-50[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "ドラの手の中で、ローズ色のリボンが、白くなるほど握りしめられていた",
+          "fx": ["shake"]
+        }, {
+          "id": "Q7a-ok-51[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "ichika",
+          "x": "……あの子は、まだ、見つかってもいないんですよ。……せめて、静かに眠らせてあげてください"
+        }, {
+          "id": "Q7a-ok-52[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "kiki",
+          "x": "(ノートをめくる手が止まる)……きゅうこさんの名前の横には、まだ、線を引いてないでつ。……引けなかったんでつ",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-53[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "mochimaru",
+          "x": "……ねじ巻き、毎晩、楽しそうにしてたっちー……"
+        }, {
+          "id": "Q7a-ok-54[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "erubin",
+          "x": "……俺、きゅうこちゃんに、まだ、ありがとうって言えてないんだ。……それでも？",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-55[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "sorashido",
+          "x": "……それでも、手がかりは、そちらを指しています。あつさん、一緒に確かめてください。違っていたら、自分が謝ります。何度でも",
+          "e": "normal"
+        }, {
+          "id": "Q7a-ok-56[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "line",
+          "w": "atsu",
+          "x": "……分かった。けど、俺は、まだ信じない。……信じたくない",
+          "f": "close",
+          "e": "troubled"
+        }, {
+          "id": "Q7a-ok-57[f_A1=2 かつ f_DET=0]",
+          "c": {
+            "any": [{
+              "all": [{
+                "k": "f_A1",
+                "op": "=",
+                "v": 2
+              }, {
+                "k": "f_DET",
+                "op": "=",
+                "v": 0
+              }]
+            }]
+          },
+          "t": "band",
+          "x": "窓の外で、吹雪が、ひときわ強く鳴った。——では、きゅうこは、なぜ、こんなことを？"
         }]
       },
       "label": "1回目の推理 1段目",
@@ -128966,9 +129662,73 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "7-K-4",
       "t": "line",
       "w": "momosuke",
-      "x": "きゅうちゃんが、生きてるってこと……？ だったら、探そうよ！ 今すぐ！",
+      "x": "……やめてよ。きゅうちゃん、もう、いないんだよ。崖で、いなくなっちゃったんだよ……！ おかしいよ、そんなの！",
       "e": "angry",
       "k": "C7-K:7-K-4"
+    }, {
+      "id": "7-K-5a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "あつさん。わけまで違っていては、何も残りません。……いない人を犯人にするのは、おかしいです",
+      "e": "angry",
+      "k": "C7-K:7-K-5a"
+    }, {
+      "id": "7-K-5s",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……わけまで違ってたら、何も残んないじゃん。いない子を犯人にするの、おかしいって",
+      "e": "angry",
+      "k": "C7-K:7-K-5s"
+    }, {
+      "id": "7-K-6a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……うん。……ごめん",
+      "e": "troubled",
+      "k": "C7-K:7-K-6a"
+    }, {
+      "id": "7-K-6s",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……はい。……すみません",
+      "e": "troubled",
+      "k": "C7-K:7-K-6s"
     }, {
       "t": "q",
       "id": "A7k",
@@ -129447,6 +130207,46 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "オルゴールは、ねじを巻いても、すぐに止まります。なのに、きゅうこちゃんがいなくなった後も、鳴り続けていた。……消えたはずの人が、近くで巻いていたんです",
       "e": "normal",
       "k": "C8-1:8-1-11s"
+    }, {
+      "id": "8-1-11x[f_A1=1 かつ f_DET=0]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }, {
+            "k": "f_DET",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……記録が、全部、同じ所を指しています。……自分の記録が、きゅうこちゃんを追い詰めるなんて",
+      "e": "troubled",
+      "k": "C8-1:8-1-11x[f_A1=1 かつ f_DET=0]"
+    }, {
+      "id": "8-1-11y[f_A1=2 かつ f_DET=0]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }, {
+            "k": "f_DET",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……全部、同じとこを指してる。……俺の勘、今回だけは、外れてほしかった",
+      "e": "troubled",
+      "k": "C8-1:8-1-11y[f_A1=2 かつ f_DET=0]"
     }, {
       "id": "8-1-51",
       "t": "band",
@@ -156257,6 +157057,46 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "troubled",
       "k": "C7-H2:7-H2-3[f_DET=0]"
     }, {
+      "id": "7-H2-4x[f_A1=1 かつ f_DET=0]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }, {
+            "k": "f_DET",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……ねじ巻きは、きゅうこちゃん。記録にも、そうあります。……でも、まだ、それだけです",
+      "e": "troubled",
+      "k": "C7-H2:7-H2-4x[f_A1=1 かつ f_DET=0]"
+    }, {
+      "id": "7-H2-4y[f_A1=2 かつ f_DET=0]",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }, {
+            "k": "f_DET",
+            "op": "=",
+            "v": 0
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……毎晩ねじを巻いてたのは、きゅうこちゃん。……分かってる。分かってるけど",
+      "e": "troubled",
+      "k": "C7-H2:7-H2-4y[f_A1=2 かつ f_DET=0]"
+    }, {
       "t": "q",
       "id": "Q7k",
       "kind": "present",
@@ -156314,9 +157154,22 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "line",
       "w": "sorashido",
-      "x": "……あつさん。きゅうこちゃんだと、自分も思います。でも、これでは、まだ言い切れません",
-      "e": "troubled",
+      "x": "……ほら。何も、言い切れないじゃないですか。きゅうこちゃんは、崖で消えたんです。もう、いないんです。いない人を犯人にするなんて、おかしいです",
+      "e": "angry",
       "k": "C7-HX:7-HX-2a"
+    }, {
+      "id": "7-HX-2b",
+      "t": "line",
+      "w": "myua",
+      "x": "……もう、やめてあげて。きゅきゅ、かわいそうぢゃん……",
+      "e": "crying",
+      "k": "C7-HX:7-HX-2b"
+    }, {
+      "id": "7-HX-2d",
+      "t": "line",
+      "w": "ichika",
+      "x": "……亡くなった子に罪を着せても、誰も、救われませんよ",
+      "k": "C7-HX:7-HX-2d"
     }, {
       "id": "7-HX-2s",
       "c": {
@@ -156330,8 +157183,8 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "line",
       "w": "atsu",
-      "x": "……ばこっちゃん。俺も、きゅうこちゃんだと思う。けど、これじゃ、まだ言い切れない",
-      "e": "troubled",
+      "x": "……ほらね。何も言い切れないじゃん。きゅうこちゃんは、崖で消えたんだよ。もう、いないの。いない子を犯人にするなんて、おかしいって",
+      "e": "angry",
       "k": "C7-HX:7-HX-2s"
     }, {
       "id": "7-HX-3a",
@@ -156346,7 +157199,7 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "line",
       "w": "atsu",
-      "x": "……いなくなった子を、決め手も無しに犯人だなんて言えないよね。……もっと、確かめよう",
+      "x": "……そう、だよね。……ごめん。俺、どうかしてた",
       "e": "troubled",
       "k": "C7-HX:7-HX-3a"
     }, {
@@ -156362,9 +157215,14 @@ const XMAS_NOVEL_SCRIPT = {
       },
       "t": "line",
       "w": "sorashido",
-      "x": "……いなくなった人を、決め手も無しに犯人とは呼べません。もっと、確かめましょう",
+      "x": "……そう、ですね。……すみません。自分が、どうかしていました",
       "e": "troubled",
       "k": "C7-HX:7-HX-3s"
+    }, {
+      "id": "7-HX-3b",
+      "t": "band",
+      "x": "探偵は、指を下ろした。きゅうこの名前は「おかしな考え」として退けられ、それきり、誰の口にものぼらなくなった",
+      "k": "C7-HX:7-HX-3b"
     }, {
       "id": "7-HX-4",
       "t": "line",
@@ -173480,31 +174338,22 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
       src.connect(g).connect(out);
       src.start(t);
     }
-    if (typeof window !== 'undefined' && window.MH_SE_SYNTH) {
+    if (!buf && typeof window !== 'undefined' && window.MH_SE_SYNTH) {
       const g2 = ctx.createGain();
-      g2.gain.value = buf ? 0.32 * v : v;
+      g2.gain.value = v;
       g2.connect(out);
       window.MH_SE_SYNTH.play('clockHeavy', ctx, g2, {
         count: 1,
         tock: !!tock,
         at: t
       });
-      if (buf && xmasNovelClockN % 9 === 0) {
-        const g3 = ctx.createGain();
-        g3.gain.value = 0.18 * v;
-        g3.connect(out);
-        window.MH_SE_SYNTH.play('clockWind', ctx, g3, {
-          count: 2,
-          every: 0.09,
-          at: t + 0.12
-        });
-      }
     }
     return true;
   } catch (e) {
     return false;
   }
 };
+let xmasNovelClockWaiting = false;
 const xmasNovelClockTick = tock => {
   try {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
@@ -176812,6 +177661,15 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     }
   }
   if (kind === 'tick' && xmasNovelAmbHasClock(xmasNovelSeAmbBase)) return;
+  if (kind === 'tick') {
+    xmasNovelClockTick(false);
+    xmasNovelSeTimers.push(setTimeout(() => xmasNovelClockTick(true), XMAS_NOVEL_CLOCK_EVERY));
+    xmasNovelSeLast = {
+      kind,
+      at: Date.now()
+    };
+    return;
+  }
   if (kind === 'knock' || kind === 'knockHeavy') {
     xmasNovelKnockPound(kind, row, times);
     return;
@@ -178295,11 +179153,13 @@ const XmasNovelScreen = ({
       xmasNovelClockTick(!high);
       high = !high;
     };
+    xmasNovelClockWaiting = true;
     const id = setInterval(tick, XMAS_NOVEL_CLOCK_EVERY);
     const first = setTimeout(tick, 250);
     return () => {
       clearInterval(id);
       clearTimeout(first);
+      xmasNovelClockWaiting = false;
     };
   }, [sheet]);
   const [got, setGot] = useState(null);
@@ -183117,8 +183977,9 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
 .mh-nvd-ph .fallen { position: absolute; left: 50%; bottom: 9%; width: 70%; transform: translateX(-50%); }
 .mh-nvd-ph .fallen svg { width: 100%; height: auto; display: block; }
-.mh-nvd-ph .item { position: absolute; left: 50%; bottom: 10%; width: 24%; transform: translateX(-50%); }
-.mh-nvd-ph .item svg { width: 100%; height: auto; display: block; }
+.mh-nvd-ph .lostwrap { position: absolute; inset: 0; opacity: .78; -webkit-mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); } /* 行方知れず: 血を出さず、片側が雪・暗がりに薄れる */
+.mh-nvd-ph .bodywrap { position: absolute; inset: 0; }
+.mh-nvd-ph .fallen.lost { opacity: .7; }
 .mh-nvd-ph .drag { position: absolute; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(110,10,16,0), rgba(110,10,16,.75), rgba(110,10,16,0)); }
 .mh-nvd-ph .vig { position: absolute; inset: 0; box-shadow: inset 0 0 22px 6px rgba(0,0,0,.85); }
 .mh-nvd-sec { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 12px; font-weight: 900; letter-spacing: .3em; }
@@ -183139,53 +184000,13 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-btns { display: flex; gap: 8px; margin-top: 14px; }
 .mh-nvd-btn { flex: 1; min-height: 44px; border-radius: 6px; font-size: 13px; font-weight: 900; background: #1a1311; color: #e2d9c4; box-shadow: 0 0 0 1px rgba(163,22,31,.8); }
 .mh-nvd-pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: #a59c87; }
-.mh-nvd-pager button { min-height: 44px; padding: 0 6px; color: #a59c87; font-weight: 800; }
+.mh-nvd-pager button { flex: none; white-space: nowrap; min-height: 44px; padding: 0 6px; color: #a59c87; font-weight: 800; }
 .mh-nvd-pager button:disabled { opacity: .3; }
-.mh-nvd-pager .dots { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+.mh-nvd-pager .dots { flex: 1; min-width: 0; display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
 .mh-nvd-pager .dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a2f26; }
 .mh-nvd-pager .dots i[data-on] { background: #a3161f; }
 @media (prefers-reduced-motion: reduce) { .mh-nvd-ph .pool { animation: none; } }
 `;
-const XmasNovelDeathItem = ({
-  who
-}) => who === 'atsu' ? React.createElement("svg", {
-  viewBox: "0 0 60 34",
-  "aria-hidden": "true"
-}, React.createElement("path", {
-  d: "M8 26 C8 13 19 5 30 5 C41 5 52 13 52 26 Z",
-  fill: "#000"
-}), React.createElement("rect", {
-  x: "0",
-  y: "24",
-  width: "60",
-  height: "7",
-  rx: "3.5",
-  fill: "#000"
-})) : who === 'sorashido' ? React.createElement("svg", {
-  viewBox: "0 0 60 34",
-  "aria-hidden": "true"
-}, React.createElement("path", {
-  d: "M10 4 H50 V24 H10 Z",
-  fill: "#000"
-}), React.createElement("path", {
-  d: "M2 26 H58 L54 31 H6 Z",
-  fill: "#000"
-}), React.createElement("path", {
-  d: "M20 8 L34 20",
-  stroke: "rgba(150,160,180,.35)",
-  strokeWidth: "1"
-})) : React.createElement("svg", {
-  viewBox: "0 0 40 44",
-  "aria-hidden": "true"
-}, React.createElement("path", {
-  d: "M14 4 H26 V8 H14 Z M12 8 H28 L30 14 H10 Z M11 14 H29 V36 H11 Z M8 36 H32 V41 H8 Z",
-  fill: "#000"
-}), React.createElement("path", {
-  d: "M20 2 C14 2 14 0 20 0 C26 0 26 2 20 2",
-  stroke: "#000",
-  strokeWidth: "2",
-  fill: "none"
-}));
 const XmasNovelDeathPhoto = ({
   e,
   who
@@ -183193,12 +184014,13 @@ const XmasNovelDeathPhoto = ({
   const [ar, setAr] = useState(0);
   const [broken, setBroken] = useState(false);
   const bg = typeof xmasNovelBgOf === 'function' ? xmasNovelBgOf(e.bg) : {};
-  const src = e.pose === 'body' && typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(who) : '';
+  const src = typeof xmasNovelBodySrc === 'function' && who ? xmasNovelBodySrc(who) : '';
+  const shape = src && !broken ? 'body' : e.pose === 'lost' ? 'lostshape' : 'fallen';
   const c = typeof xmasNovelCastOf === 'function' ? xmasNovelCastOf(who) : null;
   const pose = typeof XMAS_NOVEL_BODY_POSE !== 'undefined' && XMAS_NOVEL_BODY_POSE[e.sc] || 'lie';
   const monster = !!(c && c.kind === 'monster');
   const r = ar || (monster ? 1 : 0.4);
-  const len0 = monster ? 46 : 70;
+  const len0 = Math.min(monster ? 46 : 70, 30 / r);
   const side = who === 'sorashido' && e.w === 'lead' ? 2 : 1;
   const mates = e.pose === 'body' && e.mates && Array.isArray(e.mates[side]) ? e.mates[side].filter(m => m && m !== who).slice(0, 3) : [];
   const len = mates.length ? Math.round(len0 * (mates.length === 1 ? 0.82 : 0.7)) : len0;
@@ -183240,13 +184062,10 @@ const XmasNovelDeathPhoto = ({
       bottom: '15%',
       transform: 'rotate(-3deg)'
     }
-  }), React.createElement("span", {
-    className: "item"
-  }, React.createElement(XmasNovelDeathItem, {
-    who: who
-  }))), e.pose === 'fallen' && React.createElement("span", {
-    className: "fallen"
-  }, typeof XmasNovelFallen === 'function' ? React.createElement(XmasNovelFallen, null) : null), e.pose === 'body' && mates.map((m, j) => {
+  })), shape !== 'body' && React.createElement("span", {
+    className: `fallen${e.pose === 'lost' ? ' lost' : ''}`,
+    "data-xmas-novel-death-shape": shape
+  }, typeof XmasNovelFallen === 'function' ? React.createElement(XmasNovelFallen, null) : null), shape === 'body' && mates.map((m, j) => {
     const ms = mateSrc(m);
     if (!ms) return null;
     if (pose === 'sit' || pose === 'slump') return React.createElement("img", {
@@ -183285,7 +184104,10 @@ const XmasNovelDeathPhoto = ({
         }
       }
     }));
-  }), e.pose === 'body' && src && !broken && (pose === 'sit' || pose === 'slump' ? React.createElement("img", {
+  }), shape === 'body' && React.createElement("span", {
+    className: e.pose === 'lost' ? 'lostwrap' : 'bodywrap',
+    "data-xmas-novel-death-shape": "body"
+  }, pose === 'sit' || pose === 'slump' ? React.createElement("img", {
     className: pose,
     src: src,
     alt: "",
@@ -183322,9 +184144,7 @@ const XmasNovelDeathPhoto = ({
       if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight);
     },
     onError: () => setBroken(true)
-  }))), e.pose === 'body' && (!src || broken) && React.createElement("span", {
-    className: "fallen"
-  }, typeof XmasNovelFallen === 'function' ? React.createElement(XmasNovelFallen, null) : null), React.createElement("span", {
+  }))), React.createElement("span", {
     className: "vig"
   }));
 };
@@ -183445,6 +184265,7 @@ const XmasNovelDeaths = ({
       className: "mh-nvd-mini",
       "data-xmas-novel-death": e.id,
       "data-open": "",
+      "data-who": w || undefined,
       "data-new": isNew(e) ? '' : undefined,
       "aria-label": `${nameOf(e, w)}・${e.p}`,
       onClick: () => setPick({

@@ -80,6 +80,11 @@ check('⑤ 〔音:時計〕の行は、環境音の時計の層がある所で�
 const clockPlay = between(seSrc, 'const xmasNovelClockPlay = (ctx, out, tock, vol) => {', '\n};');
 check('⑤ 振り子の録音と下の胴鳴りは同じ瞬間に打つ', /src\.start\(t\)/.test(clockPlay) && /'clockHeavy', ctx, g2, \{[^}]*at: t \}/.test(clockPlay));
 
+// r1130(社長「カチカチ音って変えてないんだっけ？二重で鳴るの直ってない気がする」): 時計は録音の振り子1つに
+check('⑤ 録音が読めているときは、録音の振り子だけ(下に合成を重ねない)', /if \(!buf && typeof window !== 'undefined' && window\.MH_SE_SYNTH\)/.test(clockPlay) && !/'clockWind'/.test(clockPlay));
+check('⑤ 選ぶのを待つ間は、環境音の柱時計の層は打たない', /xmasNovelClockWaiting = true;/.test(screen) && /xmasNovelClockWaiting = false;/.test(screen) && /typeof xmasNovelClockWaiting !== 'undefined' && xmasNovelClockWaiting\) return;/.test(au));
+check('⑤ 〔音:時計〕の行は、録音の振り子で鳴らす(前の合成の「コッ……コッ」を鳴らさない)', /if \(kind === 'tick'\) \{ xmasNovelClockTick\(false\);/.test(screen));
+
 // ⑥ いびきに聞こえない
 const roof = between(amb, "if (name === 'roof' || name === 'floor') {", "if (name === 'clock')");
 const hzM = roof.match(/const hz = roof \? ([\d.]+) \+ Math\.random\(\) \* ([\d.]+)/);
