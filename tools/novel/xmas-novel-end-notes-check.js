@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 事件簿の「綴じた結末」の解説(79-xmas-novel-end-notes.jsx・2026-11-30)の見張り。
 //   ① 台本の結末(scene.ending.id)の全部に解説がある / 台本に無い結末の解説が無い
-//   ② 解説 t は 80〜200字、真相を見たあとの追記 a は 140字まで
+//   ② 解説 t は 180〜450字(本文の裏側を書く・2026-11-30 書き直し)、真相を見たあとの追記 a は 300字まで
 //   ③ 真エンドの前に見られる結末の t に、推理の答えに直結する語(犯人の名前・動機・手口)が無い
 //   ④ 綴じた結末の画面が、まだ見ていない結末の解説を出さず、追記は END-G を綴じるまで伏せる(画面の部品の文字で見る)
 // 使い方: node tools/novel/xmas-novel-end-notes-check.js   最後に OK / NG の要約だけを出す
@@ -28,12 +28,12 @@ Object.keys(N).forEach((k) => { if (!ids.has(k)) ng.push(`台本に無い結末�
 // ②
 Object.entries(N).forEach(([k, v]) => {
   const t = (v && v.t) || '';
-  if (t.length < 80 || t.length > 200) ng.push(`${k} の解説の字数 ${t.length}(80〜200字)`);
-  if (v && v.a && v.a.length > 140) ng.push(`${k} の追記の字数 ${v.a.length}(140字まで)`);
+  if (t.length < 180 || t.length > 450) ng.push(`${k} の解説の字数 ${t.length}(180〜450字)`);
+  if (v && v.a && v.a.length > 300) ng.push(`${k} の追記の字数 ${v.a.length}(300字まで)`);
 });
 
 // ③ 真エンドの前に見られる結末: 視点の編・もしもの道(真エンドのあとに開く)と、真相が語られたあとの結末・真エンドを条件に開くおまけを除いた物
-const AFTER_TRUTH = new Set(['END-G', 'END-G2', 'END-G3', 'END-N', 'END-DKN1', 'END-DMN1', 'END-DE1', 'END-DK1', 'END-DM1', 'END-DM3', 'END-B2', 'END-O', 'END-O4', 'END-O7']);
+const AFTER_TRUTH = new Set(['END-G', 'END-G2', 'END-G3', 'END-DE1', 'END-DK1', 'END-DM1', 'END-DM3', 'END-B2', 'END-O', 'END-O4', 'END-O7']);
 const SPOIL = ['きゅうこ', 'カノン', '13分', '十三分', '息子', 'お母さん', '仕返し', 'ねじ巻き', '鏡の扉', '踏んで戻', '楽器のケース', '針を進', '針を動か', 'かばって', 'かばう'];
 let pre = 0;
 ends.filter((e) => e.kind !== 'pov' && e.kind !== 'ifroute' && !AFTER_TRUTH.has(e.id)).forEach((e) => {
