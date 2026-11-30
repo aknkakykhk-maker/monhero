@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: dedda3a17a48e47e
+// source-sha256: 7d9ddf723fdb60ce
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -41582,7 +41582,8 @@ const RhythmSongArt = ({
   large = false,
   marked = true,
   onZoom = null,
-  listenMark = false
+  listenMark = false,
+  newMark = false
 }) => {
   const hue = rhythmSongArtHue(song && song.songId);
   const src = typeof rhythmSongArtSrc !== 'undefined' ? rhythmSongArtSrc(song) : song && typeof song.artwork === 'string' ? song.artwork : '';
@@ -41598,7 +41599,14 @@ const RhythmSongArt = ({
     style: {
       textShadow: '0 2px 8px rgba(2,6,23,.55)'
     }
-  }, initial), zoomable && React.createElement("i", {
+  }, initial), newMark && React.createElement("i", {
+    "data-rhythm-song-new": true,
+    "aria-hidden": "true",
+    className: "pointer-events-none absolute left-0 top-0 rounded-br-md px-1 text-[8px] font-black not-italic leading-[11px] tracking-wide text-slate-950",
+    style: {
+      backgroundColor: '#fbbf24'
+    }
+  }, "NEW"), zoomable && React.createElement("i", {
     "aria-hidden": "true",
     className: "absolute bottom-0.5 right-0.5 flex h-5 w-5 items-center justify-center rounded-md bg-slate-950/70 text-[10px] leading-none",
     style: {
@@ -41705,6 +41713,10 @@ const useRhythmShortPortrait = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
   return isShortScreen;
+};
+const rhythmSongNeverPlayed = (bestRecords, songId) => {
+  const rec = bestRecords && typeof bestRecords === 'object' ? bestRecords[songId] : null;
+  return !(rec && typeof rec === 'object' && Object.values(rec).some(r => r && (r.played === true || Number(r.bestScore) > 0)));
 };
 const rhythmPlayedSongCount = bestRecords => Object.values(bestRecords && typeof bestRecords === 'object' ? bestRecords : {}).filter(rec => rec && typeof rec === 'object' && Object.values(rec).some(r => r && (r.played === true || Number(r.bestScore) > 0))).length;
 const rhythmSelectNoticeOpen = (state, playedSongCount, isShortScreen) => isShortScreen ? state.noticeOpenShort : !state.noticeTouched && playedSongCount >= RHYTHM_NOTICE_FOLD_PLAYED_SONGS ? false : state.noticeOpen;
@@ -42176,7 +42188,8 @@ const RhythmSongSelect = ({
       className: `flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected ? 'border-sky-200/90 bg-gradient-to-r from-sky-400/40 to-sky-400/5 shadow-[0_0_12px_rgba(56,189,248,.25)]' : eventSong ? 'border-amber-300/50 bg-amber-500/[0.07]' : 'border-transparent border-b-white/10 bg-transparent'}`
     }), React.createElement(RhythmSongArt, {
       song: entry,
-      marked: main
+      marked: main,
+      newMark: row.members.every(item => rhythmSongNeverPlayed(bestRecords, item.songId))
     }), React.createElement("span", {
       className: "relative min-w-0 flex-1 [container-type:inline-size]"
     }, row.versions > 1 && React.createElement("small", _extends({}, main ? {
