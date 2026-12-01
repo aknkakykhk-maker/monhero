@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1b78ea8facac62ac
+// source-sha256: 415ecb342cc2f28e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -175707,39 +175707,48 @@ const xmasNovelClockTick = tock => {
 const XMAS_NOVEL_PINK_ART = Object.freeze({
   mask: {
     src: 'images/story-sil/pink_01_erubin_shirase_mask.png',
-    who: ['erubin', 'shirase']
+    who: ['erubin', 'shirase'],
+    tone: true
   },
   kiss: {
     src: 'images/story-sil/pink_02_erubin_shirase_kiss.png',
-    who: ['erubin', 'shirase']
+    who: ['erubin', 'shirase'],
+    tone: true
   },
   lean: {
     src: 'images/story-sil/pink_03_erubin_shirase_lean.png',
-    who: ['erubin', 'shirase']
+    who: ['erubin', 'shirase'],
+    tone: true
   },
   shoulder: {
     src: 'images/story-sil/pink_04_dra_kuroba_shoulder.png',
-    who: ['dra', 'kuroba']
+    who: ['dra', 'kuroba'],
+    tone: true
   },
   cheek: {
     src: 'images/story-sil/pink_05_dra_kuroba_cheek.png',
-    who: ['dra', 'kuroba']
+    who: ['dra', 'kuroba'],
+    tone: true
   },
   topple: {
     src: 'images/story-sil/pink_06_dra_kuroba_topple.png',
-    who: ['dra', 'kuroba']
+    who: ['dra', 'kuroba'],
+    tone: true
   },
   candle: {
     src: 'images/story-sil/pink_07_haitani_ichika_candle.png',
-    who: ['haitani', 'ichika']
+    who: ['haitani', 'ichika'],
+    tone: true
   },
   hand: {
     src: 'images/story-sil/pink_08_haitani_ichika_hand.png',
-    who: ['haitani', 'ichika']
+    who: ['haitani', 'ichika'],
+    tone: true
   },
   tiptoe: {
     src: 'images/story-sil/pink_09_haitani_ichika_cheek.png',
-    who: ['haitani', 'ichika']
+    who: ['haitani', 'ichika'],
+    tone: true
   },
   hug: {
     src: 'images/story-sil/pink_10_momosuke_mochimaru_hug_v2.png',
@@ -175811,7 +175820,8 @@ const XmasNovelSilDefs = () => React.createElement("svg", {
   id: "mh-nv-sil-pink",
   colorInterpolationFilters: "sRGB"
 }, React.createElement("feFlood", {
-  floodColor: "#f4b3cf"
+  floodColor: "#6a1f3a",
+  floodOpacity: "0.88"
 }), React.createElement("feComposite", {
   in2: "SourceAlpha",
   operator: "in"
@@ -175820,7 +175830,7 @@ const XmasNovelSilDefs = () => React.createElement("svg", {
   colorInterpolationFilters: "sRGB"
 }, React.createElement("feColorMatrix", {
   type: "matrix",
-  values: "0.397 0.397 0.397 0 0  0.291 0.291 0.291 0 0  0.337 0.337 0.337 0 0  0 0 0 1 0"
+  values: "-0.491 -0.491 -0.491 0 1.585  -0.518 -0.518 -0.518 0 1.37  -0.518 -0.518 -0.518 0 1.47  0 0 0 0.88 0"
 })), React.createElement("filter", {
   id: "mh-nv-sil-black",
   colorInterpolationFilters: "sRGB"
@@ -175842,11 +175852,18 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-stage { position: absolute; inset: 0; }
 .mh-nv-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity .6s ease; }
 .mh-nv-bg[data-xmas-novel-bg="past"] { filter: sepia(.75) saturate(.7) contrast(.92) brightness(.92); }
-.mh-nv-bg[data-xmas-novel-pink] { filter: sepia(.45) hue-rotate(-28deg) saturate(1.35) brightness(.98); }
-.mh-nv-bg[data-xmas-novel-pink]::after { background: linear-gradient(180deg, transparent 55%, rgba(90,20,60,.32) 100%), radial-gradient(130% 90% at 50% 40%, transparent 42%, rgba(240,150,190,.42) 100%); }
+/* 影だけの夜(ピンクのしおり)は大人の夜: 甘い桃色のかぶせをやめ、暗めの室内に暖かい灯りと夜の赤み(2026-12-01 社長「もっと大人びた感じに」) */
+.mh-nv-bg[data-xmas-novel-pink] { filter: sepia(.3) hue-rotate(-14deg) saturate(1.05) brightness(.6) contrast(1.06); }
+.mh-nv-bg[data-xmas-novel-pink]::after { background: radial-gradient(60% 42% at 50% 62%, rgba(255,150,90,.16), transparent 72%), linear-gradient(180deg, rgba(20,2,8,.25), transparent 40%, rgba(40,4,14,.55) 100%), radial-gradient(130% 90% at 50% 40%, transparent 38%, rgba(30,2,10,.7) 100%); }
 .mh-nv-fig.pink svg { filter: drop-shadow(0 0 10px rgba(255,170,205,.55)); }
-.mh-nv-fig.pinksil img { filter: url(#mh-nv-sil-pink) drop-shadow(0 0 1px rgba(255,235,245,.9)) drop-shadow(0 0 12px rgba(255,150,195,.55)) !important; } /* 影だけの夜: 絵の形を桃色1色に(79-xmas-novel-sil-art.jsx) */
-.mh-nv-fig.pinksil.tone img { filter: url(#mh-nv-sil-pinktone) drop-shadow(0 0 1px rgba(255,235,245,.9)) drop-shadow(0 0 12px rgba(255,150,195,.55)) !important; } /* 人どうしがくっつく絵は、線ともちまるの目じるしを残した濃淡 */
+/* 影だけの夜の影絵(79-xmas-novel-sil-art.jsx): 深いローズの影に、縁だけ淡い桃色の光。カーテン越しのように少しぼかし、下から上へ薄く、ろうそくの灯りでかすかに揺れる */
+.mh-nv-fig.pinksil img { filter: blur(.5px) url(#mh-nv-sil-pink) drop-shadow(0 0 1px rgba(255,205,222,.9)) drop-shadow(0 0 3px rgba(255,160,190,.45)) drop-shadow(0 0 18px rgba(255,120,100,.22)) !important;
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 42%, rgba(0,0,0,.5) 100%); mask-image: linear-gradient(0deg, #000 0%, #000 42%, rgba(0,0,0,.5) 100%);
+  transform-origin: 50% 100%; animation: mh-nv-in .6s ease, mh-nv-pink-sway 6s ease-in-out .6s infinite !important; }
+/* 2人の絵は濃淡: 地=深いローズ・人の境目と線=淡い桃色の細い光(誰と誰か分かるように) */
+.mh-nv-fig.pinksil.tone img { filter: blur(.35px) url(#mh-nv-sil-pinktone) drop-shadow(0 0 1px rgba(255,205,222,.9)) drop-shadow(0 0 3px rgba(255,160,190,.45)) drop-shadow(0 0 18px rgba(255,120,100,.22)) !important; }
+@keyframes mh-nv-pink-sway { 0%, 100% { transform: none; opacity: 1; } 30% { transform: skewX(-.7deg) translateX(1px); opacity: .94; } 62% { transform: skewX(.5deg) translateX(-1px); opacity: .98; } 80% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-fig.pinksil img { animation: none !important; } }
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
 .mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),

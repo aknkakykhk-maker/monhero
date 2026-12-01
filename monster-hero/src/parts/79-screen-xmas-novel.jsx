@@ -19,11 +19,18 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-stage { position: absolute; inset: 0; }
 .mh-nv-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity .6s ease; }
 .mh-nv-bg[data-xmas-novel-bg="past"] { filter: sepia(.75) saturate(.7) contrast(.92) brightness(.92); }
-.mh-nv-bg[data-xmas-novel-pink] { filter: sepia(.45) hue-rotate(-28deg) saturate(1.35) brightness(.98); }
-.mh-nv-bg[data-xmas-novel-pink]::after { background: linear-gradient(180deg, transparent 55%, rgba(90,20,60,.32) 100%), radial-gradient(130% 90% at 50% 40%, transparent 42%, rgba(240,150,190,.42) 100%); }
+/* 影だけの夜(ピンクのしおり)は大人の夜: 甘い桃色のかぶせをやめ、暗めの室内に暖かい灯りと夜の赤み(2026-12-01 社長「もっと大人びた感じに」) */
+.mh-nv-bg[data-xmas-novel-pink] { filter: sepia(.3) hue-rotate(-14deg) saturate(1.05) brightness(.6) contrast(1.06); }
+.mh-nv-bg[data-xmas-novel-pink]::after { background: radial-gradient(60% 42% at 50% 62%, rgba(255,150,90,.16), transparent 72%), linear-gradient(180deg, rgba(20,2,8,.25), transparent 40%, rgba(40,4,14,.55) 100%), radial-gradient(130% 90% at 50% 40%, transparent 38%, rgba(30,2,10,.7) 100%); }
 .mh-nv-fig.pink svg { filter: drop-shadow(0 0 10px rgba(255,170,205,.55)); }
-.mh-nv-fig.pinksil img { filter: url(#mh-nv-sil-pink) drop-shadow(0 0 1px rgba(255,235,245,.9)) drop-shadow(0 0 12px rgba(255,150,195,.55)) !important; } /* 影だけの夜: 絵の形を桃色1色に(79-xmas-novel-sil-art.jsx) */
-.mh-nv-fig.pinksil.tone img { filter: url(#mh-nv-sil-pinktone) drop-shadow(0 0 1px rgba(255,235,245,.9)) drop-shadow(0 0 12px rgba(255,150,195,.55)) !important; } /* 人どうしがくっつく絵は、線ともちまるの目じるしを残した濃淡 */
+/* 影だけの夜の影絵(79-xmas-novel-sil-art.jsx): 深いローズの影に、縁だけ淡い桃色の光。カーテン越しのように少しぼかし、下から上へ薄く、ろうそくの灯りでかすかに揺れる */
+.mh-nv-fig.pinksil img { filter: blur(.5px) url(#mh-nv-sil-pink) drop-shadow(0 0 1px rgba(255,205,222,.9)) drop-shadow(0 0 3px rgba(255,160,190,.45)) drop-shadow(0 0 18px rgba(255,120,100,.22)) !important;
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 42%, rgba(0,0,0,.5) 100%); mask-image: linear-gradient(0deg, #000 0%, #000 42%, rgba(0,0,0,.5) 100%);
+  transform-origin: 50% 100%; animation: mh-nv-in .6s ease, mh-nv-pink-sway 6s ease-in-out .6s infinite !important; }
+/* 2人の絵は濃淡: 地=深いローズ・人の境目と線=淡い桃色の細い光(誰と誰か分かるように) */
+.mh-nv-fig.pinksil.tone img { filter: blur(.35px) url(#mh-nv-sil-pinktone) drop-shadow(0 0 1px rgba(255,205,222,.9)) drop-shadow(0 0 3px rgba(255,160,190,.45)) drop-shadow(0 0 18px rgba(255,120,100,.22)) !important; }
+@keyframes mh-nv-pink-sway { 0%, 100% { transform: none; opacity: 1; } 30% { transform: skewX(-.7deg) translateX(1px); opacity: .94; } 62% { transform: skewX(.5deg) translateX(-1px); opacity: .98; } 80% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-fig.pinksil img { animation: none !important; } }
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
 .mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),

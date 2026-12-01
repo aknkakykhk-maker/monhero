@@ -7,15 +7,15 @@
 // ---- ピンクのしおりの話「影だけの夜」: 2人の絵 ----
 //   src … 絵のパス(検査 image-asset-check が字のままのパスで使っているかを見るので、つなげて作らない) / who … 絵に描かれている人(この人が話す行は、この絵のまま)
 const XMAS_NOVEL_PINK_ART = Object.freeze({
-  mask: { src: 'images/story-sil/pink_01_erubin_shirase_mask.png', who: ['erubin', 'shirase'] }, // 仮面ごしに見つめる
-  kiss: { src: 'images/story-sil/pink_02_erubin_shirase_kiss.png', who: ['erubin', 'shirase'] }, // 仮面を下げて、口づけ
-  lean: { src: 'images/story-sil/pink_03_erubin_shirase_lean.png', who: ['erubin', 'shirase'] }, // 胸に額を寄せる
-  shoulder: { src: 'images/story-sil/pink_04_dra_kuroba_shoulder.png', who: ['dra', 'kuroba'] }, // 毛布を分けて、肩を寄せて座る
-  cheek: { src: 'images/story-sil/pink_05_dra_kuroba_cheek.png', who: ['dra', 'kuroba'] }, // 丸い頬へかがむ
-  topple: { src: 'images/story-sil/pink_06_dra_kuroba_topple.png', who: ['dra', 'kuroba'] }, // 支えをなくして横に倒れる
-  candle: { src: 'images/story-sil/pink_07_haitani_ichika_candle.png', who: ['haitani', 'ichika'] }, // ろうそくで鍵盤を照らす
-  hand: { src: 'images/story-sil/pink_08_haitani_ichika_hand.png', who: ['haitani', 'ichika'] }, // 手袋を外して、指先へ
-  tiptoe: { src: 'images/story-sil/pink_09_haitani_ichika_cheek.png', who: ['haitani', 'ichika'] }, // 背伸びして頬へ
+  mask: { src: 'images/story-sil/pink_01_erubin_shirase_mask.png', who: ['erubin', 'shirase'], tone: true }, // 仮面ごしに見つめる
+  kiss: { src: 'images/story-sil/pink_02_erubin_shirase_kiss.png', who: ['erubin', 'shirase'], tone: true }, // 仮面を下げて、口づけ
+  lean: { src: 'images/story-sil/pink_03_erubin_shirase_lean.png', who: ['erubin', 'shirase'], tone: true }, // 胸に額を寄せる
+  shoulder: { src: 'images/story-sil/pink_04_dra_kuroba_shoulder.png', who: ['dra', 'kuroba'], tone: true }, // 毛布を分けて、肩を寄せて座る
+  cheek: { src: 'images/story-sil/pink_05_dra_kuroba_cheek.png', who: ['dra', 'kuroba'], tone: true }, // 丸い頬へかがむ
+  topple: { src: 'images/story-sil/pink_06_dra_kuroba_topple.png', who: ['dra', 'kuroba'], tone: true }, // 支えをなくして横に倒れる
+  candle: { src: 'images/story-sil/pink_07_haitani_ichika_candle.png', who: ['haitani', 'ichika'], tone: true }, // ろうそくで鍵盤を照らす
+  hand: { src: 'images/story-sil/pink_08_haitani_ichika_hand.png', who: ['haitani', 'ichika'], tone: true }, // 手袋を外して、指先へ
+  tiptoe: { src: 'images/story-sil/pink_09_haitani_ichika_cheek.png', who: ['haitani', 'ichika'], tone: true }, // 背伸びして頬へ
   // ももすけ×もちまるの3枚は、もちまるの正しい形で描き直した版(_v2・2026-12-01 社長)。抱く絵と毛布の絵は1色だと人どうしがくっつくので、
   //   濃淡の絵(tone: 元絵の線を濃く・もちまるの甲羅とくちばしを白く・tools/art/sil-cutout.py --lines)にして、画面で桃色の濃淡に置き換える
   hug: { src: 'images/story-sil/pink_10_momosuke_mochimaru_hug_v2.png', who: ['momosuke', 'mochimaru'], tone: true }, // 毛布にくるまって、ぎゅっと抱える
@@ -63,12 +63,13 @@ const xmasNovelPinkTabFor = (scene, row) => {
   return null;
 };
 
-// 絵の形だけを1色に塗る filter(読む画面に1つ置く)。pink=桃色の影 / black=黒い影
+// 絵の形を塗る filter(読む画面に1つ置く)。2026-12-01 社長「ピンクのシルエットはもっと大人びた感じに」:
+//   明るい桃色のベタ塗りをやめ、深いローズ〜ワインの色。中は少し透かす(カーテン越しの影)。縁の淡い桃色の光は CSS の drop-shadow
+//   pink … 立ち絵(話し手)を深いローズ1色に / pinktone … 濃淡の絵(2人の絵)を「地=深いローズ・線=淡い桃色の細い光・もちまるの目じるし=深いワイン」に
 const XmasNovelSilDefs = () => (
   <svg width="0" height="0" style={{ position: 'absolute', width: 0, height: 0 }} aria-hidden="true" data-xmas-novel-sil-defs>
-    <filter id="mh-nv-sil-pink" colorInterpolationFilters="sRGB"><feFlood floodColor="#f4b3cf" /><feComposite in2="SourceAlpha" operator="in" /></filter>
-    {/* 濃淡の絵 → 桃色の濃淡(地の灰色 205 が桃色 #f4b3cf、線は濃い桃色、白い目じるしは淡い桃色) */}
-    <filter id="mh-nv-sil-pinktone" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0.397 0.397 0.397 0 0  0.291 0.291 0.291 0 0  0.337 0.337 0.337 0 0  0 0 0 1 0" /></filter>
+    <filter id="mh-nv-sil-pink" colorInterpolationFilters="sRGB"><feFlood floodColor="#6a1f3a" floodOpacity="0.88" /><feComposite in2="SourceAlpha" operator="in" /></filter>
+    <filter id="mh-nv-sil-pinktone" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="-0.491 -0.491 -0.491 0 1.585  -0.518 -0.518 -0.518 0 1.37  -0.518 -0.518 -0.518 0 1.47  0 0 0 0.88 0" /></filter>
     <filter id="mh-nv-sil-black" colorInterpolationFilters="sRGB"><feFlood floodColor="#030204" /><feComposite in2="SourceAlpha" operator="in" /></filter>
   </svg>
 );
