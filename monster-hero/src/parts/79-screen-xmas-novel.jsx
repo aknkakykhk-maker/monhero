@@ -300,6 +300,9 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   filter: brightness(0) drop-shadow(0 0 1px rgba(210,30,40,.75)) drop-shadow(0 0 16px rgba(110,0,12,.6)) !important; }
 .mh-nv-body-lie > img.cut { -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 88%); mask-image: linear-gradient(180deg, #000 50%, transparent 88%); }
 .mh-nv-body-lie.sit > img { left: 0; top: 0; transform: none; transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
+.mh-nv-body-lie > img.sil { position: absolute; inset: 0; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; transform: none; -webkit-mask-image: none; mask-image: none; animation: mh-nv-body-in 1.6s ease-out both !important;
+  filter: url(#mh-nv-sil-black) drop-shadow(0 0 1.2px rgba(255,96,104,.95)) drop-shadow(0 0 3px rgba(220,40,52,.7)) drop-shadow(0 0 18px rgba(150,10,22,.65)) !important; } /* 死の場面の影の絵: 黒く塗り、縁に赤い光 */
+.mh-nv-body.noblood .mh-nv-body-lie > img.sil { filter: url(#mh-nv-sil-black) drop-shadow(0 0 1.5px rgba(225,235,255,.95)) drop-shadow(0 0 3px rgba(200,215,250,.6)) drop-shadow(0 0 20px rgba(140,170,230,.55)) !important; }
 .mh-nv-body-lie .ground { position: absolute; left: -12%; right: -12%; bottom: -10%; height: 34%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.72), rgba(0,0,0,0) 100%); }
 .mh-nv-body-lie .drift { position: absolute; left: -45%; bottom: -12%; width: 190%; height: 52%; pointer-events: none; filter: blur(1.5px); animation: mh-nv-body-in 1.6s ease-out both; }
 .mh-nv-body-lie.sit.prone .pool { left: -55%; bottom: -6%; width: 120%; height: 30%; }
@@ -1452,7 +1455,7 @@ const XMAS_NOVEL_BODY_FLOOR = Object.freeze({
 const XMAS_NOVEL_BODY_FLOOR_DEFAULT = { x: 0.5, y: 0.84 };
 //  倒れ方。sit = 壁にもたれて座りこんでいる(白瀬・名指しエンド M5)/ slump = 机に突っ伏している(書斎)。ほかは横たわる
 const XMAS_NOVEL_BODY_POSE = Object.freeze({ 'C5-4': 'sit', 'END-M5': 'sit', 'C5-X': 'slump' });
-const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar }) => {
+const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar, sil = false }) => {
   const f = (bg && XMAS_NOVEL_BODY_FLOOR[bg.key]) || XMAS_NOVEL_BODY_FLOOR_DEFAULT;
   const land = W > H;
   const sc = Math.max(W / 1536, H / 1024);
@@ -1462,6 +1465,12 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar }) => {
   const ox = (W - dw) * px; const oy = (H - dh) / 2;
   const k = f.s || 1;
   let w; let h;
+  // 死の場面の影の絵(79-xmas-novel-sil-art.jsx): 座る・机に伏せる・うずくまる絵は、絵の全体を床に立てて置く(下を沈めない)。ar は 幅/高さ
+  if (sil && pose === 'sit') {
+    h = Math.min((kind === 'monster' ? 0.24 : 0.3) * dh * k, H * (land ? 0.46 : 0.32)); w = h * ar;
+    if (w > W * (land ? 0.34 : 0.88)) { w = W * (land ? 0.34 : 0.88); h = w / ar; } // 横の画面は右の文字の枠にかからない大きさに
+    return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land }), w, h, vis: 1, snow: !!f.snow };
+  }
   if (pose === 'slump') {
     // 机に突っ伏している: 頭と肩(絵の上の3割)だけを、机の天板の上に伏せて見せる。下は机の手前の板に隠れる
     const d = f.desk || { x: f.x, y: f.y };
@@ -1483,8 +1492,9 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar }) => {
     w = h * ar;
     return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h * 0.5, W, H, land }), w, h, vis: 0.5, snow: !!f.snow };
   }
-  const len = (kind === 'monster' ? 0.17 : 0.27) * dw * k;
-  w = Math.min(len, W * (land ? 0.36 : 0.82));
+  const len = (kind === 'monster' ? 0.17 : 0.27) * dw * k * (sil ? 1.15 : 1);
+  w = Math.min(len, W * (land ? 0.4 : 0.86));
+  if (sil && ar > 0.5) w *= Math.max(0.75, 0.5 / ar); // 厚みのある絵(丸くなる・2人)は、画面を覆わないよう少し短く
   h = w * ar; // 横に倒すので、絵の幅が体の厚み
   return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land, lift: f.lift }), w, h, vis: 1, snow: !!f.snow };
 };
@@ -1528,7 +1538,8 @@ const useXmasNovelBoxRect = () => {
   return rect;
 };
 //  slot … 並べるときの何人目か { i, n }(i=0 が手前)。dim … 画面を暗くする幕(並べるときは、いちばん先に描く奥の人だけ。手前の幕が奥の人を暗くしないように)
-const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true }) => {
+//  art … 死の場面の影の絵(79-xmas-novel-sil-art.jsx の xmasNovelDeathArtFor)。あれば立ち絵を回した寝姿の代わりにこの絵を黒い影で出す
+const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, slot = null, dim = true, art = null }) => {
   const k = `${scene}:${who}`;
   // 同じ場面で同じ人の影がすぐまた出るとき(間に台詞が1〜2行)は、血が広がり直さないようにする
   const [again] = useState(() => xmasNovelBodyLast.k === k && Math.abs(at - xmasNovelBodyLast.at) <= 4);
@@ -1545,14 +1556,15 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   const c = xmasNovelCastOf(who);
   const src = xmasNovelBodySrc(who);
   // 謎の客2人も全身の絵になったので、倒れ方は助手と同じ(r1126-076)。胸から上の絵の扱い(bust)は、全身の絵が無い客のときだけ
-  const bust = !!(c && c.kind === 'guest' && !/_full\.png$/.test(c.art || ''));
+  const bust = !art && !!(c && c.kind === 'guest' && !/_full\.png$/.test(c.art || ''));
   const kind = c ? (c.kind === 'guest' && !bust ? 'assistant' : c.kind) : '';
-  const pose = XMAS_NOVEL_BODY_POSE[scene] || 'lie';
+  const pose = art ? (art.up ? 'sit' : 'lie') : (XMAS_NOVEL_BODY_POSE[scene] || 'lie');
   const slump = pose === 'slump';
   const sit = pose === 'sit';
   const prone = slump || (!sit && bust);
-  const r = ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4);
-  let p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind, ar: r });
+  // 絵は横たわる姿は 厚み/長さ、立てて置く姿は 幅/高さ
+  const r = art ? (art.up ? art.w / art.h : art.h / art.w) : (ar || (bust ? 1 : kind === 'monster' ? 1 : 0.4));
+  let p = xmasNovelBodyPlace({ W: vp.W, H: vp.H, bg, pose, kind: kind === 'monster' || who === 'dra' ? 'monster' : kind, ar: r, sil: !!art });
   // 2人以上: 少し小さくして並べる。横たわる人は、2人目から奥(上)へ左右交互に。座る・机に伏せる人は横に並べる。画面の外へは出さない
   if (slot && slot.n > 1) {
     const n = slot.n; const i = slot.i;
@@ -1570,7 +1582,7 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   //  横の画面で枠が右にあり、体が枠の左にあるときは重ならないので下げたままでよい。上の帯にかかるほど狭いときは、小さくして収める
   if (boxRect && Number.isFinite(boxRect.top)) {
     const hBox = sit || prone ? p.h * p.vis : p.h;
-    const spread = p.w * 0.14; // 床の影・血だまりが体の箱の左右へはみ出す分
+    const spread = p.w * (sit ? 0.32 : 0.14); // 床の影・血だまりが体の箱の左右へはみ出す分(座る姿の血だまりは左右へ3割)
     let overlapX = boxRect.left == null || (p.left - spread < boxRect.right && p.left + p.w + spread > boxRect.left);
     // 横の画面などで枠が右に寄っているときは、まず左へ寄せて枠から離す(寄せきれなければ上げる)
     if (overlapX && boxRect.left != null && boxRect.left > vp.W * 0.25) {
@@ -1591,7 +1603,7 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   const boxH = sit || prone ? p.h * p.vis : p.h;
   const fx = `${Math.round(((p.left + p.w / 2) / vp.W) * 100)}%`;
   const fy = `${Math.round(((vp.H - p.bottom) / vp.H) * 100)}%`;
-  const fade = sit ? `linear-gradient(180deg, #000 ${Math.round(p.vis * 70)}%, transparent ${Math.round(p.vis * 100)}%)` : '';
+  const fade = sit && !art ? `linear-gradient(180deg, #000 ${Math.round(p.vis * 70)}%, transparent ${Math.round(p.vis * 100)}%)` : '';
   return (
     <div className={`mh-nv-body${again ? ' again' : ''}${noBlood ? ' noblood' : ''}`} data-xmas-novel-fallen data-xmas-novel-body={who} data-xmas-novel-body-pose={pose} aria-label={c ? `${c.name}の倒れた影` : '倒れた影'} style={{ '--fx': fx, '--fy': fy }}>
       {dim && <div className="mh-nv-body-dim" />}
@@ -1603,7 +1615,8 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
           </defs>
           <path d="M14 30 C8 20 30 14 52 16 C64 8 96 6 118 13 C136 9 160 12 170 19 C188 17 204 22 198 28 C214 27 246 30 262 33 C274 35 272 39 258 39 C236 40 214 38 200 40 C206 48 184 54 160 51 C146 57 112 58 92 53 C70 58 38 55 30 48 C16 46 6 38 14 30 Z" fill="url(#mh-nv-pool-g)" />
         </svg>
-        {src && !broken && (
+        {art && <img className="sil" src={art.src} alt="" draggable={false} style={art.flip ? { transform: 'scaleX(-1)' } : undefined} data-xmas-novel-death-art={art.key} />}
+        {!art && src && !broken && (
           <img src={src} alt="" draggable={false}
             style={sit
               ? { width: p.w, height: p.h, transform: `rotate(${pose === 'slump' ? 16 : 5}deg)`, WebkitMaskImage: fade, maskImage: fade }
@@ -1614,8 +1627,8 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
             onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth && im.naturalHeight) setAr(im.naturalWidth / im.naturalHeight); }}
             onError={() => setBroken(true)} />
         )}
-        {(!src || broken) && <XmasNovelFallen />}
-        {prone && !slump && (
+        {!art && (!src || broken) && <XmasNovelFallen />}
+        {prone && !slump && !art && (
           // 胸から上の絵の切れ目(体の右の端)は、雪の吹きだまり(外)か床の暗がり(中)に沈めて隠す(r1126-065 追記3)
           <svg className="drift" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -2880,6 +2893,12 @@ const xmasNovelLoad = async (script = XMAS_NOVEL_SCRIPT) => {
 const xmasNovelStore = async (save, script = XMAS_NOVEL_SCRIPT) => {
   try { await storeSet(XMAS_NOVEL_STORAGE_KEY, xmasNovelNormalize(save, script), false); return true; } catch (e) { return false; }
 };
+// 周ごとの一発正解(2026-12-01): 新しいキー mh_xmas_novel_runs_v1。形は xmasNovelRunsNormalize。無い・壊れていたら既定値(1周目)
+const xmasNovelRunsLoad = async () => {
+  try { const raw = await storeGet(XMAS_NOVEL_RUNS_KEY, null, false); return { runs: xmasNovelRunsNormalize(raw), had: !!(raw && typeof raw === 'object') }; }
+  catch (e) { return { runs: xmasNovelRunsNormalize(null), had: false }; }
+};
+const xmasNovelRunsStore = async (runs) => { try { await storeSet(XMAS_NOVEL_RUNS_KEY, xmasNovelRunsNormalize(runs), false); return true; } catch (e) { return false; } };
 // 分岐の地図の読み直し(r1126-102): 新しいキー mh_xmas_novel_route_v1。形は xmasNovelRouteNormalize
 const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
   try { return xmasNovelRouteNormalize(await storeGet(XMAS_NOVEL_ROUTE_KEY, null, false), script); }
@@ -2915,17 +2934,19 @@ const XmasNovelKeys = ({ got, total, label = '一発で解いた鍵' }) => (
   </div>
 );
 // 起動画面の鍵: 押すと何の印かを開く(総点検 AT-2611E-319・343)
-const XmasNovelBootMarks = ({ got, total }) => {
+//   best … { n: 最高の数, run: その周 } / now … { run: いまの周, got, done }(周ごとの一発正解・2026-12-01)
+const XmasNovelBootMarks = ({ got, total, best = null, now = null }) => {
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-4" data-xmas-novel-marks>
       <button type="button" className="mh-nv-marks-btn" data-xmas-novel-marks-toggle aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span data-xmas-novel-perfect><XmasNovelKeys got={got} total={total} /></span>
+        <span data-xmas-novel-perfect data-best-run={best ? best.run : undefined}><XmasNovelKeys got={got} total={total} label={best ? `一発で解いた鍵(${best.run}周目)` : undefined} /></span>
+        {now && now.done > 0 && <span className="mh-nv-serif mt-1 text-[11px] tracking-[0.1em] text-slate-400" data-xmas-novel-run-now>{`いまの周(${now.run}周目)　当てた ${now.got} / 答えた ${now.done}`}</span>}
         <span className="mh-nv-marks-more mh-nv-serif">{open ? '閉じる' : 'これは何？'}</span>
       </button>
       {open && (
         <div className="mh-nv-marks-note mh-nv-plain" data-xmas-novel-marks-note>
-          <p>{xmasNovelWrap(`鍵は、物語の大事な謎です。全部で${total}本。選び直さずに一度で解くと、その鍵が灯ります(いま${got}本)。`)}</p>
+          <p>{xmasNovelWrap(`鍵は、物語の大事な謎です。全部で${total}本。選び直さずに一度で解くと、その鍵が灯ります。「はじめから」で挑み直すと、周ごとに数え直し、最も良い周が残ります(いま${got}本${best ? `・${best.run}周目` : ''})。`)}</p>
         </div>
       )}
     </div>
@@ -3123,6 +3144,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [skip, setSkip] = useState(false);
   const [log, setLog] = useState([]);
   const [confirmNew, setConfirmNew] = useState(false);
+  const [runs, setRuns] = useState(null); // 周ごとの一発正解(mh_xmas_novel_runs_v1・2026-12-01)
+  const runsRef = useRef(null);
+  const putRuns = (next) => { if (!next) return; runsRef.current = next; setRuns(next); void xmasNovelRunsStore(next); };
   // 絵の場所(台帳 r1129): 上の帯の下から、下の文の枠の名札の上まで。手紙・紙・大きな影・選択肢の枠は、この中に収める(CSS 変数 --nv-art-top / --nv-art-bottom)。
   //  背景だけは帯の後ろに広がる。立ち絵は useXmasNovelPlace が同じ範囲を自分で測って置く
   useEffect(() => {
@@ -3222,6 +3246,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       if (!alive) return;
       saveRef.current = s; setSave(s);
       // 分岐の地図の読み直し(r1126-102): 別のキーから読み、地図より前に通った分かれ道は今の保存から1回だけ作る
+      // 周ごとの一発正解: 無ければ今の first を「1周目の記録」として作る(最高は多い方を取るだけなので、何度作っても二重に数えない)
+      xmasNovelRunsLoad().then(({ runs: rn, had }) => {
+        if (!alive) return;
+        if (runsRef.current) return; // 読み込みより先に「はじめから」が読んで書いていたら、それを残す
+        const init = had ? rn : { ...rn, best: xmasNovelRunBest(S, s, rn) };
+        runsRef.current = init; setRuns(init);
+        if (!had) void xmasNovelRunsStore(init);
+      });
       xmasNovelRouteLoad(S).then((r) => {
         if (!alive) return;
         const seeded = r.seeded === 1 ? r : xmasNovelRouteSeed(S, s, r);
@@ -3442,7 +3474,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const marksNew = xmasNovelBookmarks(s.endings).filter((id) => !marksBefore.includes(id));
       persist(s, true);
       setSt(next); setSkip(false); setSheet(null);
-      setCard({ kind: 'ending', ending, retry: !!after, fresh: firstTime, count: xmasNovelPerfectCount(S, s), total: xmasNovelScoreGroups(S).length, marks: marksNew });
+      setCard({ kind: 'ending', ending, retry: !!after, fresh: firstTime, count: xmasNovelRunBest(S, s, runsRef.current).n, countRun: xmasNovelRunBest(S, s, runsRef.current).run, total: xmasNovelScoreGroups(S).length, marks: marksNew });
       return;
     }
     if (!next.row) { persist({ ...s, cur: null }, true); setSt(null); setMode('title'); return; }
@@ -3490,6 +3522,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     persist(s);
     // フラグの行は見せずに次へ
     if (next.row.t === 'flag') setTimeout(() => arrive(xmasNovelStep(S, cur, xmasNovelSeenOf(saveRef.current))), 0);
+  };
+  // 「はじめから」: 周を1つ進めてから(いまの周で1問も答えていなければ進めない・2026-12-01)
+  //   周の記録をまだ読み込んでいなければ、読んでから進める(既定値で上書きしない・ミハリ #8512)
+  const newGame = () => {
+    const sv = saveRef.current;
+    if (runsRef.current) putRuns(xmasNovelRunNext(S, sv, runsRef.current));
+    else void xmasNovelRunsLoad().then(({ runs: rn, had }) => { const base = runsRef.current || (had ? rn : { ...rn, best: xmasNovelRunBest(S, sv, rn) }); putRuns(xmasNovelRunNext(S, sv, base)); });
+    start(xmasNovelFreshCur(S));
   };
   const start = (cur, replay = false) => {
     replayRef.current = replay;
@@ -3558,8 +3598,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const res = xmasNovelAnswer(S, st.cur, q, pick, (saveRef.current && saveRef.current.endings) || [], (saveRef.current && saveRef.current.read) || []);
     let s = saveRef.current;
     if (q.score) {
-      if (!(s.first && s.first[q.id]) && typeof xmasNovelRankNote === 'function') xmasNovelRankNote({ k: 'first', id: q.id, ok: !!res.ok }, { off: rankOff, script: S }); // 一番はじめの答えだけ(r1126-107)
+      const rn = runsRef.current || xmasNovelRunsNormalize(null);
+      // ランキングへ: 1周目は一番はじめの答えだけ(r1126-107)。2周目からは、その周で最初の答えを周の番号つきで(2026-12-01)
+      const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
+      if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? { k: 'first', id: q.id, ok: !!res.ok, run: rn.run } : { k: 'first', id: q.id, ok: !!res.ok }, { off: rankOff, script: S });
       s = xmasNovelRecordFirst(s, q.id, res.ok); xmasNovelSe(res.ok ? 'ok' : 'ng');
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok)); // 周の記録を読み込む前は書かない(保存してある周を既定値で上書きしない・ミハリ #8512)
     }
     setSheet(null);
     persist({ ...s, cur: res.cur });
@@ -3664,9 +3708,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         <div className="mh-nv-sheet" onClick={() => setConfirmNew(false)}>
           <div className="mh-nv-panel mb-auto mt-auto max-w-sm text-center" onClick={(e) => e.stopPropagation()}>
             <div className="mh-nv-serif mh-nv-gold mb-2 text-[17px] font-black">はじめから遊びますか？</div>
-            <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・鍵の灯り・読んだ印はそのまま残ります')}</p>
+            <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・読んだ印はそのまま残ります。一発で解いた鍵は新しい周で数え直し、最も良い周の記録が残ります')}</p>
             <div className="space-y-2">
-              <button type="button" className="mh-nv-btn wide" data-xmas-novel-new-ok onClick={() => { setConfirmNew(false); start(xmasNovelFreshCur(S)); }}>はじめから</button>
+              <button type="button" className="mh-nv-btn wide" data-xmas-novel-new-ok onClick={() => { setConfirmNew(false); newGame(); }}>はじめから</button>
               <button type="button" className="mh-nv-btn wide" onClick={() => setConfirmNew(false)}>やめる</button>
             </div>
           </div>
@@ -3693,7 +3737,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                   // 目次: 番号・項目・点線・数(押せる大きさは前のまま)
                   const items = [
                     save.cur ? { key: 'continue', label: 'つづきから', attr: { 'data-xmas-novel-continue': '' }, on: () => start(save.cur) } : null,
-                    { key: 'new', label: 'はじめから', attr: { 'data-xmas-novel-new': '' }, on: () => (save.cur ? setConfirmNew(true) : start(xmasNovelFreshCur(S))) },
+                    { key: 'new', label: 'はじめから', attr: { 'data-xmas-novel-new': '' }, on: () => (save.cur ? setConfirmNew(true) : newGame()) },
                     { key: 'endings', label: '綴じた結末', spine: <XmasNovelSpine seen={seenCount} total={endingsAll.length} />, attr: { 'data-xmas-novel-endings': '' }, on: () => setMode('endings') },
                     // 見取り図(r1126-112 追記6): 見た所を押すと、そこから読み始められる。1度も読んでいなければ押せない
                     typeof XmasNovelMap === 'function' ? { key: 'map', label: '見取り図', attr: { 'data-xmas-novel-map-open': '' }, off: !(save.read && save.read.length), offHint: '1度読むと開きます', on: () => setMode('map') } : null,
@@ -3710,7 +3754,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                   ));
                 })()}
               </div>
-              <XmasNovelBootMarks got={xmasNovelPerfectCount(S, save)} total={perfectTotal} />
+              {(() => { const b = xmasNovelRunBest(S, save, runs); const nw = xmasNovelRunNow(S, save, runs); return <XmasNovelBootMarks got={b.n} total={perfectTotal} best={b} now={{ run: (runs && runs.run) || 1, ...nw }} />; })()}
               <XmasNovelBookmarkBook script={S} endings={save.endings} />
                           </div>
           )}
@@ -3763,7 +3807,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         {!darkNow && (isLine || (isBand && xmasNovelIsSilhouette(row))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
         {/* 影だけの夜(ピンクの栞の話)の地の文の行は、その文の2人の絵(79-xmas-novel-sil-art.jsx)。選択肢の行には出さない */}
         {!darkNow && isBand && !xmasNovelIsSilhouette(row) && scene && scene.pink && <XmasNovelFigure row={row} scene={scene} enter={null} />}
-        {scene && scene.pink && typeof XmasNovelSilDefs === 'function' && <XmasNovelSilDefs />}
+        {typeof XmasNovelSilDefs === 'function' && <XmasNovelSilDefs />}
         {scene && scene.pink && typeof XmasNovelPinkBokeh === 'function' && <XmasNovelPinkBokeh />}
         {scene && scene.pink && row && typeof XMAS_NOVEL_PINK_TITLE_ROW !== 'undefined' && row.id === XMAS_NOVEL_PINK_TITLE_ROW && <XmasNovelPinkTitle key={`pt-${row.id}`} />}
         {sw && <div key={`sw-${sw.n}`} className={`mh-nv-sw ${sw.kind}${sw.fast ? ' fast' : ''}`} data-xmas-novel-switch={sw.kind} />}
@@ -3773,8 +3817,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           const ws = xmasNovelBodiesOf(rows, rows.indexOf(row), st && st.cur && st.cur.flags);
           const list = ws.length ? ws : [xmasNovelBodyWho(row.body, st && st.cur && st.cur.flags)];
           // 奥の人から描いて、手前(1人目)を上に重ねる
-          return list.map((w, i) => ({ w, i })).reverse().map(({ w, i }) => (
-            <XmasNovelBody key={`body-${w}`} bg={bg} who={w} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} slot={{ i, n: list.length }} dim={i === list.length - 1} />
+          // 死の場面の影の絵(79-xmas-novel-sil-art.jsx)。2人を1枚に描いた絵(あつ×きゅうこ)は1枚だけ出す
+          const fl = st && st.cur && st.cur.flags;
+          const arts = list.map((w) => (typeof xmasNovelDeathArtFor === 'function' ? xmasNovelDeathArtFor(w, rows, fl, list) : null));
+          const shown = list.map((w, i) => ({ w, a: arts[i] })).filter((x, i, all) => !x.a || !x.a.pair || all.findIndex((y) => y.a && y.a.key === x.a.key) === i);
+          return shown.map((x, i) => ({ ...x, i })).reverse().map(({ w, a, i }) => (
+            <XmasNovelBody key={`body-${w}`} bg={bg} who={w} scene={scene ? scene.id : ''} at={st && st.cur && Number.isFinite(st.cur.idx) ? st.cur.idx : 0} noBlood={!!row.noBlood} slot={{ i, n: shown.length }} dim={i === shown.length - 1} art={a} />
           ));
         })()}
         {isBand && !row.body && !revealDark && Array.isArray(row.fx) && row.fx.includes('fallen') && <XmasNovelFallen />}
@@ -3898,7 +3946,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 <div className={`mh-nv-serif text-[28px] font-black leading-tight ${card.ending.kind === 'forced' ? 'mh-nv-red' : 'mh-nv-gold'}`}>{xmasNovelWrap(`「${card.ending.name}」`, 10)}</div>
                 <div className="mh-nv-rule" />
                 {!card.replay && <div className="text-[12px] text-slate-200">{card.fresh ? 'この結末を綴じました' : 'もう綴じてある結末'}</div>}
-                {!card.replay && <div className="mt-2 flex justify-center"><XmasNovelKeys got={card.count} total={card.total} /></div>}
+                {!card.replay && <div className="mt-2 flex justify-center"><XmasNovelKeys got={card.count} total={card.total} label={card.countRun ? `一発で解いた鍵(${card.countRun}周目)` : undefined} /></div>}
                 {/* しおりを手に入れた瞬間(台帳 r1126-115 追記12①): 事件簿の本に色のリボンが落ちて挟まり、名前が出る。見たエンドの前後の差で決まるので一度きり(保存は増やさない)。どこで何が開くかは書かない */}
                 {!card.replay && (card.marks || []).map((id, i) => { const b = xmasNovelBookmarkOf(id); return b ? (
                   <div key={id} className={`mh-nv-ribbon-got${id === 'pink' ? ' pink' : ''}`} style={{ '--rb': b.tone, '--rb-d': `${0.5 + i * 1.3}s` }} data-xmas-novel-mark-got={id}>
