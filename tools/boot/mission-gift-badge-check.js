@@ -59,8 +59,9 @@ check('0件ならバッジを出さない', has('count > 0 ?') && has(') : null)
 check('3種のミッションタブにバッジを出す',
   has("tabCountBadge(missionClaimableList(state,'daily').length)") && has("tabCountBadge(missionClaimableList(state,'weekly').length)") && has("tabCountBadge(missionClaimableList(state,'monthly').length)"));
 check('ギフトの未受取タブにバッジを出す', has('tabCountBadge(claimable.length)'));
-// 2026-11-27 r1126-073: ギフトはメニュー☰の中へ。数は同じ giftClaimableCount で数え、メニューの赤い数字(合計)にも足す
-check('HOMEのギフト通知も同じ判定を使う', has('const homeGiftCount=giftClaimableCount(gifts);') && has('{homeGiftCount>0&&<em>{homeGiftCount}</em>}') && has('const homeMenuBadge=homeMissionCount+homeGiftCount'));
+// 2026-11-27 r1126-073: ギフトはメニュー☰の中へ。2026-12-01 社長指示でミッションとギフトの丸い入口を HOME の右の列へ戻した。
+//   数は同じ giftClaimableCount で数え、外の入口とメニューの中の行の両方に出す。☰ の赤い数字の合計には足さない(二重に数えない)
+check('HOMEのギフト通知も同じ判定を使う', has('const homeGiftCount=giftClaimableCount(gifts);') && has('{homeGiftCount>0&&<em>{homeGiftCount}</em>}') && has('{homeGiftCount>0&&<em>{Math.min(99,homeGiftCount)}</em>}') && has('const homeMenuBadge=(hasUnreadChangelog') && !has('const homeMenuBadge=homeMissionCount+homeGiftCount'));
 check('ギフト画面の受取可能判定も共通化されている', has('const claimable=unclaimed.filter(g=>giftIsClaimable(g,now));'));
 
 // 一括受取

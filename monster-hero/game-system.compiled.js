@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 62d2e3f2cbd5d6af
+// source-sha256: 8af05b4d6ffe2f34
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -89370,6 +89370,13 @@ const HOME_V2_CSS = `
 .mh-home-v2 .mh-home-top .mh-tod-clock i{font-size:12px}
 .mh-home-v2 .mh-home-menu-bp{display:flex;align-items:center;gap:4px;margin-left:auto;color:#ffe08a;font-size:13px;font-weight:900}
 .mh-home-v2 .mh-home-menu-bp small{font-size:11px;color:#f4e7c3}
+.mh-home-v2 .mh-home-side-pair{position:absolute;z-index:7;right:calc(8px + env(safe-area-inset-right));top:58px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mh-home-v2 .mh-home-side-pair.has-band{top:140px}
+.mh-home-v2 .mh-home-side-pair .mh-home-side-ic{width:44px;height:44px}
+.mh-home-v2 .mh-home-side-pair .mh-home-side-lb{font-size:10px;line-height:1.1}
+.mh-home-v2 .mh-home-side-pair .mh-home-side-btn em{top:-7px;right:-7px}
+@media(orientation:landscape) and (max-height:600px){.mh-home-v2 .mh-home-side-pair,.mh-home-v2 .mh-home-side-pair.has-band{top:58px;gap:6px}}
+@container (min-width:700px) and (min-height:560px){.mh-home-v2 .mh-home-side-pair,.mh-home-v2 .mh-home-side-pair.has-band{top:66px}}
 .mh-home-v2 .mh-home-menu .mh-home-side-btn{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;min-height:46px;padding:5px 10px 5px 6px;border-radius:12px;background:#ffffff10;color:#fff;text-align:left}
 .mh-home-v2 .mh-home-menu .mh-home-side-btn:active{background:#ffffff26;transform:none}
 .mh-home-v2 .mh-home-menu .mh-home-side-ic{flex:0 0 34px;width:34px;height:34px}
@@ -90743,8 +90750,8 @@ function HomeScreenV2({
   const homeMissionCount = missionClaimableCount(normalizeMissions(missions));
   const homeGiftCount = giftClaimableCount(gifts);
   const homeChangelogCount = Number(changelogUnreadCount) || 0;
-  const homeMenuBadge = homeMissionCount + homeGiftCount + (hasUnreadChangelog ? Math.max(1, homeChangelogCount) : 0);
-  const homeMenuSpot = `${spotClass('reward') || ''}${spotClass('settings') || ''}`.trim();
+  const homeMenuBadge = hasUnreadChangelog ? Math.max(1, homeChangelogCount) : 0;
+  const homeMenuSpot = `${spotClass('settings') || ''}`.trim();
   React.useEffect(() => {
     if (homeMenuSpot) setHomeMenuOpen(true);
   }, [homeMenuSpot]);
@@ -90851,7 +90858,7 @@ function HomeScreenV2({
     value: breederPoints
   }))), React.createElement("button", {
     onClick: homeMenuGo(openMissions),
-    className: `mh-home-side-btn mh-home-mission${spotClass('reward')}`,
+    className: "mh-home-side-btn mh-home-mission",
     "aria-label": "ミッション"
   }, React.createElement("span", {
     className: "mh-home-side-ic"
@@ -90861,7 +90868,7 @@ function HomeScreenV2({
     className: "mh-home-side-lb"
   }, "ミッション"), homeMissionCount > 0 && React.createElement("em", null, homeMissionCount)), React.createElement("button", {
     onClick: homeMenuGo(openGiftBox),
-    className: `mh-home-side-btn mh-home-gift${spotClass('reward')}`,
+    className: "mh-home-side-btn mh-home-gift",
     "aria-label": "ギフト"
   }, React.createElement("span", {
     className: "mh-home-side-ic"
@@ -90896,7 +90903,32 @@ function HomeScreenV2({
     size: 18
   })), React.createElement("span", {
     className: "mh-home-side-lb"
-  }, "設定"))), homeBandCount > 0 && React.createElement("div", {
+  }, "設定"))), React.createElement("div", {
+    className: `mh-home-side-pair${homeBandCount > 0 ? ' has-band' : ''}`,
+    "data-home-side-pair": true
+  }, React.createElement("button", {
+    onClick: openMissions,
+    className: `mh-home-side-btn mh-home-mission${spotClass('reward')}`,
+    "data-home-side-mission": true,
+    "aria-label": homeMissionCount > 0 ? `ミッション(受け取れる物${homeMissionCount}件)` : 'ミッション'
+  }, React.createElement("span", {
+    className: "mh-home-side-ic"
+  }, React.createElement(List, {
+    size: 20
+  })), React.createElement("span", {
+    className: "mh-home-side-lb"
+  }, "ミッション"), homeMissionCount > 0 && React.createElement("em", null, Math.min(99, homeMissionCount))), React.createElement("button", {
+    onClick: openGiftBox,
+    className: `mh-home-side-btn mh-home-gift${spotClass('reward')}`,
+    "data-home-side-gift": true,
+    "aria-label": homeGiftCount > 0 ? `ギフト(受け取れる物${homeGiftCount}件)` : 'ギフト'
+  }, React.createElement("span", {
+    className: "mh-home-side-ic"
+  }, React.createElement(Package, {
+    size: 20
+  })), React.createElement("span", {
+    className: "mh-home-side-lb"
+  }, "ギフト"), homeGiftCount > 0 && React.createElement("em", null, Math.min(99, homeGiftCount)))), homeBandCount > 0 && React.createElement("div", {
     className: "mh-home-band",
     "data-home-band": homeBandSlides[homeBandShow]
   }, React.createElement("div", {
