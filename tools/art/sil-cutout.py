@@ -4,7 +4,11 @@
 #   2. 体に囲まれた背景(腕と体のすき間など)は、真っ白に近く、広さがある所だけ抜く
 #   3. 輪郭を 1px 縮めて、白い縁(にじみ)を残さない。縁は 0.7px だけぼかして、ぎざぎざを消す
 #   4. 余白をそろえる(上下左右 2%)。画質は下げない(縮めない)
-#   使い方: python3 -I tools/art/sil-cutout.py <元絵> <出力.png>   /   --check <出力.png>(白い縁の残りを数える)
+#   5. 元絵がすでに透けている(背景を抜いてある)ときは、その透けをそのまま使う(縁だけ 1px 縮める)
+#   6. --lines を付けると、出力を「濃淡の絵」にする: 地は中くらいの灰色、元絵の暗い線(色の境目の線画)は濃く、
+#      もちまるの目じるし(緑の葉っぱの甲羅・黄色いくちばし)は白。画面の filter で桃色の濃淡に置き換える。
+#      1色に塗ると人どうしの輪郭がくっつく絵(抱く・毛布のかたまり)で、境目を見せるために画面で薄く重ねる
+#   使い方: python3 -I tools/art/sil-cutout.py <元絵> <出力.png> [--lines]   /   --check <出力.png>(白い縁の残りを数える)
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -16,10 +20,15 @@ HOLE = 247   # 体に囲まれた背景として抜く、真っ白の下限
 HOLE_MIN = 900  # 体に囲まれた背景として抜く広さ(画素)
 
 
-def cutout(src, dst):
-    im = Image.open(src).convert('RGB')
+def cutout(src, dst, lines=False):
+    raw = Image.open(src)
+    im = raw.convert('RGB')
     a = np.asarray(im).astype(np.int16)
     mn = a.min(2); mx = a.max(2)
+    if raw.mode == 'RGBA' and np.asarray(raw)[:, :, 3].min() < 10:  # 背景を抜いてある元絵
+        al = np.asarray(raw)[:, :, 3]
+        fg = ndimage.binary_erosion(al > 128, iterations=1)
+        return finish(im, fg, mn, dst, lines, soft=al)
     whiteish = (mn >= NEAR) & (mx - mn <= SAT)
     lab, n = ndimage.label(whiteish)
     border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
@@ -34,6 +43,10 @@ def cutout(src, dst):
     fg = ~bg
     fg = ndimage.binary_opening(fg, iterations=1)  # 1px の髪くずのような点を消す
     fg = ndimage.binary_erosion(fg, iterations=1)  # 白い縁を残さない
+    return finish(im, fg, mn, dst, lines)
+
+
+def finish(im, fg, mn, dst, lines, soft=None):
     # いちばん大きな塊と、それに近い塊だけ残す(背景に散った点を消す)
     lab3, n3 = ndimage.label(fg)
     if n3 > 1:
@@ -48,6 +61,38 @@ def cutout(src, dst):
     canvas = Image.new('RGBA', (out.width + pad * 2, out.height + pad * 2), (0, 0, 0, 0))
     canvas.paste(out, (pad, pad))
     canvas.save(dst, optimize=True)
+    if lines:
+        # 線画: 暗い画素のうち細い物(太い暗い塊=黒い服・髪は除く)。体の外の縁から 3px 以内は除く(外の輪郭は影の形で見える)
+        L = np.asarray(im.convert('L')).astype(np.int16)
+        dark = (L < 100) & fg
+        thick = ndimage.binary_opening(dark, iterations=3)
+        ln = dark & ~thick & ndimage.binary_erosion(fg, iterations=3)
+        lab, n = ndimage.label(ln, structure=np.ones((3, 3)))
+        if n:  # 小さな点(模様のかけら)は消し、つながった線だけ残す
+            sz = ndimage.sum(np.ones_like(L), lab, range(1, n + 1))
+            ln = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v >= 60])
+        ln = ndimage.binary_dilation(ln, iterations=1)
+        # もちまるの目じるし: 緑の葉っぱの甲羅(大きな緑の塊)と、そのそばの黄色いくちばし。画面で明るい色に塗る
+        a = np.asarray(im).astype(np.int16); R, G, B = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+        green = (G - np.maximum(R, B) > 25) & fg
+        lab, n = ndimage.label(green)
+        if n:
+            sz = ndimage.sum(np.ones_like(L), lab, range(1, n + 1))
+            green = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v >= 3000])
+        near = ndimage.binary_dilation(green, iterations=70)
+        beak = (R > 200) & (G > 140) & (B < 110) & (R - G < 100) & near & fg
+        mk = ndimage.binary_closing(green | beak, iterations=2)
+        # 1枚の濃淡の絵にまとめる: 地=205・線=110・目じるし=255(画面の filter mh-nv-sil-pinktone が桃色の濃淡に置き換える)
+        tone = np.full(L.shape, 205, np.float32)
+        mkf = np.asarray(Image.fromarray((mk * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255
+        lnf = np.asarray(Image.fromarray((ln * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))).astype(np.float32) / 255
+        tone = tone * (1 - mkf) + 255 * mkf
+        tone = tone * (1 - lnf * 0.9) + 110 * lnf * 0.9
+        t8 = Image.fromarray(np.clip(tone, 0, 255).astype(np.uint8), 'L').convert('RGBA')
+        t8.putalpha(alpha)
+        t8 = t8.crop(bb)
+        tc = Image.new('RGBA', canvas.size, (0, 0, 0, 0)); tc.paste(t8, (pad, pad))
+        tc.save(dst, optimize=True)  # 濃淡の絵で上書き(色の元絵は received/ に残っている)
     return canvas.size
 
 
@@ -68,4 +113,4 @@ if __name__ == '__main__':
             w, e = check(p)
             print(f'{p}: 縁の白 {w} / 縁 {e} ({w / max(1, e) * 100:.2f}%)')
     else:
-        print(cutout(sys.argv[1], sys.argv[2]))
+        print(cutout(sys.argv[1], sys.argv[2], lines='--lines' in sys.argv))

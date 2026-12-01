@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7e90604c14e4f75d
+// generated-sha256: 50e3c70fc570f2fd
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77286,7 +77286,11 @@ const XMAS_NOVEL_PINK_ART = Object.freeze({
   candle: { src: 'images/story-sil/pink_07_haitani_ichika_candle.png', who: ['haitani', 'ichika'] }, // ろうそくで鍵盤を照らす
   hand: { src: 'images/story-sil/pink_08_haitani_ichika_hand.png', who: ['haitani', 'ichika'] }, // 手袋を外して、指先へ
   tiptoe: { src: 'images/story-sil/pink_09_haitani_ichika_cheek.png', who: ['haitani', 'ichika'] }, // 背伸びして頬へ
-  // ももすけ×もちまるの3枚(pink_10〜12)は、もちまるの形が今のゲームと違うので描き直し待ち(2026-12-01 社長)。それまでその場面は前の影のまま
+  // ももすけ×もちまるの3枚は、もちまるの正しい形で描き直した版(_v2・2026-12-01 社長)。抱く絵と毛布の絵は1色だと人どうしがくっつくので、
+  //   濃淡の絵(tone: 元絵の線を濃く・もちまるの甲羅とくちばしを白く・tools/art/sil-cutout.py --lines)にして、画面で桃色の濃淡に置き換える
+  hug: { src: 'images/story-sil/pink_10_momosuke_mochimaru_hug_v2.png', who: ['momosuke', 'mochimaru'], tone: true }, // 毛布にくるまって、ぎゅっと抱える
+  pile: { src: 'images/story-sil/pink_11_momosuke_mochimaru_pile_v2.png', who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'], tone: true }, // 毛布のかたまり
+  kagami: { src: 'images/story-sil/pink_12_mochimaru_kagami_v2.png', who: ['mochimaru'] }, // 鏡もちにされる
 });
 //   場面ごとに、地の文の言葉 → 出す絵。その地の文から次に当たる地の文までこの絵(null で消す)。上から順に1つめに当たった物
 const XMAS_NOVEL_PINK_CUES = Object.freeze({
@@ -77299,9 +77303,12 @@ const XMAS_NOVEL_PINK_CUES = Object.freeze({
   'SK-H1': [[/ピアノのそばの影は、灰谷とイチーカ/, 'candle']],
   'END-S5': [[/ピアノが鳴った/, 'candle'], [/手袋を片方ずつ外した/, 'hand'], [/頬に/, 'tiptoe'], [/背中を向けて立って/, 'tiptoe'], [/次の朝|その日いちにち/, null]],
   'END-S6': [[/手袋を片方だけ持ったまま/, 'hand'], [/ただ並んでいるだけ/, 'candle'], [/次の朝/, null]],
+  'SK-M1': [[/ふわふわの耳の影と/, 'hug']],
+  'END-S7': [[/両腕でぎゅっと抱えて/, 'hug'], [/毛布のかたまり/, 'pile'], [/毛布の反対側/, 'hug']],
+  'END-S8': [[/白っぽい何か|鏡もち/, 'kagami'], [/もちまるのおやつ/, null]],
 });
-// 前の影(名前の無い丸い人影)のままにする場面(もちまるの絵の描き直し待ち)
-const XMAS_NOVEL_PINK_OLD_SCENES = Object.freeze(['SK-M1', 'END-S7', 'END-S8']);
+// 前の影(名前の無い丸い人影)のままにする場面(今は無し。絵の描き直し待ちのときに足す)
+const XMAS_NOVEL_PINK_OLD_SCENES = Object.freeze([]);
 // いまの行で出す2人の絵(無ければ null)。場面の頭から、いまの行までの地の文を順に見る
 const xmasNovelPinkTabOf = (scene, row) => {
   const cues = scene && scene.pink && XMAS_NOVEL_PINK_CUES[scene.id];
@@ -77315,7 +77322,7 @@ const xmasNovelPinkTabOf = (scene, row) => {
     if (r === row) break;
   }
   const a = cur ? XMAS_NOVEL_PINK_ART[cur] : null;
-  return a ? { key: cur, src: a.src, who: a.who } : null;
+  return a ? { key: cur, src: a.src, who: a.who, tone: !!a.tone } : null;
 };
 // 2人の絵を出す行か(地の文の行・絵の中の人が話す行)
 const xmasNovelPinkTabFor = (scene, row) => {
@@ -77330,6 +77337,8 @@ const xmasNovelPinkTabFor = (scene, row) => {
 const XmasNovelSilDefs = () => (
   <svg width="0" height="0" style={{ position: 'absolute', width: 0, height: 0 }} aria-hidden="true" data-xmas-novel-sil-defs>
     <filter id="mh-nv-sil-pink" colorInterpolationFilters="sRGB"><feFlood floodColor="#f4b3cf" /><feComposite in2="SourceAlpha" operator="in" /></filter>
+    {/* 濃淡の絵 → 桃色の濃淡(地の灰色 205 が桃色 #f4b3cf、線は濃い桃色、白い目じるしは淡い桃色) */}
+    <filter id="mh-nv-sil-pinktone" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0.397 0.397 0.397 0 0  0.291 0.291 0.291 0 0  0.337 0.337 0.337 0 0  0 0 0 1 0" /></filter>
     <filter id="mh-nv-sil-black" colorInterpolationFilters="sRGB"><feFlood floodColor="#030204" /><feComposite in2="SourceAlpha" operator="in" /></filter>
   </svg>
 );
@@ -77360,6 +77369,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-bg[data-xmas-novel-pink]::after { background: linear-gradient(180deg, transparent 55%, rgba(90,20,60,.32) 100%), radial-gradient(130% 90% at 50% 40%, transparent 42%, rgba(240,150,190,.42) 100%); }
 .mh-nv-fig.pink svg { filter: drop-shadow(0 0 10px rgba(255,170,205,.55)); }
 .mh-nv-fig.pinksil img { filter: url(#mh-nv-sil-pink) drop-shadow(0 0 1px rgba(255,235,245,.9)) drop-shadow(0 0 12px rgba(255,150,195,.55)) !important; } /* 影だけの夜: 絵の形を桃色1色に(79-xmas-novel-sil-art.jsx) */
+.mh-nv-fig.pinksil.tone img { filter: url(#mh-nv-sil-pinktone) drop-shadow(0 0 1px rgba(255,235,245,.9)) drop-shadow(0 0 12px rgba(255,150,195,.55)) !important; } /* 人どうしがくっつく絵は、線ともちまるの目じるしを残した濃淡 */
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
 .mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
@@ -77673,6 +77683,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-sheet .mh-nv-panel { max-height: 100%; }
   .mh-nv-card { padding-top: calc(var(--nv-top) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
   .mh-nv-fig { left: 0; right: auto; width: min(42vw, 460px); }
+  .mh-nv-fig.pair { width: min(37vw, 400px); } /* 2人の影絵は横長なので、右の文字の窓にかからない幅に */
   .mh-nv-box { left: auto; right: 10px; transform: none; width: min(calc(60vw - 10px), 760px); min-height: 110px; padding-top: 20px; }
   .mh-nv-text { font-size: 15px; line-height: 1.65; }
   .mh-nv-cast { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -78611,7 +78622,7 @@ const useXmasNovelPlace = (who, frame, artKey) => {
 const XmasNovelPinkPair = ({ tab, dim = false }) => {
   const ref = useXmasNovelPlace('pinkpair', 'pair', tab.key);
   return (
-    <div ref={ref} className={`mh-nv-fig pinksil pair${dim ? ' dim' : ''}`} data-xmas-novel-pink-art={tab.key}>
+    <div ref={ref} className={`mh-nv-fig pinksil pair${tab.tone ? ' tone' : ''}${dim ? ' dim' : ''}`} data-xmas-novel-pink-art={tab.key}>
       <img src={tab.src} alt="" draggable={false} />
     </div>
   );

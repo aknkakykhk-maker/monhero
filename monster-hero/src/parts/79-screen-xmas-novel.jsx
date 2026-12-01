@@ -23,6 +23,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-bg[data-xmas-novel-pink]::after { background: linear-gradient(180deg, transparent 55%, rgba(90,20,60,.32) 100%), radial-gradient(130% 90% at 50% 40%, transparent 42%, rgba(240,150,190,.42) 100%); }
 .mh-nv-fig.pink svg { filter: drop-shadow(0 0 10px rgba(255,170,205,.55)); }
 .mh-nv-fig.pinksil img { filter: url(#mh-nv-sil-pink) drop-shadow(0 0 1px rgba(255,235,245,.9)) drop-shadow(0 0 12px rgba(255,150,195,.55)) !important; } /* 影だけの夜: 絵の形を桃色1色に(79-xmas-novel-sil-art.jsx) */
+.mh-nv-fig.pinksil.tone img { filter: url(#mh-nv-sil-pinktone) drop-shadow(0 0 1px rgba(255,235,245,.9)) drop-shadow(0 0 12px rgba(255,150,195,.55)) !important; } /* 人どうしがくっつく絵は、線ともちまるの目じるしを残した濃淡 */
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
 .mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
@@ -336,6 +337,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-sheet .mh-nv-panel { max-height: 100%; }
   .mh-nv-card { padding-top: calc(var(--nv-top) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
   .mh-nv-fig { left: 0; right: auto; width: min(42vw, 460px); }
+  .mh-nv-fig.pair { width: min(37vw, 400px); } /* 2人の影絵は横長なので、右の文字の窓にかからない幅に */
   .mh-nv-box { left: auto; right: 10px; transform: none; width: min(calc(60vw - 10px), 760px); min-height: 110px; padding-top: 20px; }
   .mh-nv-text { font-size: 15px; line-height: 1.65; }
   .mh-nv-cast { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -1274,7 +1276,7 @@ const useXmasNovelPlace = (who, frame, artKey) => {
 const XmasNovelPinkPair = ({ tab, dim = false }) => {
   const ref = useXmasNovelPlace('pinkpair', 'pair', tab.key);
   return (
-    <div ref={ref} className={`mh-nv-fig pinksil pair${dim ? ' dim' : ''}`} data-xmas-novel-pink-art={tab.key}>
+    <div ref={ref} className={`mh-nv-fig pinksil pair${tab.tone ? ' tone' : ''}${dim ? ' dim' : ''}`} data-xmas-novel-pink-art={tab.key}>
       <img src={tab.src} alt="" draggable={false} />
     </div>
   );

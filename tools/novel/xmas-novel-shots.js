@@ -623,8 +623,9 @@ const SHOTS_DL = [];
 const SHOTS_PINK_SIL = [
   ['SK-1-6', 'p00-curtain-myua'], ['SK-E1-1', 'p01-mask'], ['SK-E1-9', 'p01-myua-speaker'], ['S1-6', 'p02-lower'], ['S1-7', 'p02-kiss'], ['S1-9', 'p03-lean'],
   ['SK-D1-1', 'p04-shoulder'], ['S3-9', 'p05-cheek'], ['S4-3', 'p06-topple'], ['SK-H1-1', 'p07-candle'], ['S5-6', 'p08-hand'], ['S5-10', 'p09-tiptoe'],
-  ['SK-M1-6', 'p10-hug-old'],
+  ['SK-M1-6', 'p10-hug'], ['S7-9', 'p11-pile'], ['S8-3', 'p12-kagami'],
 ].map(([row, name]) => ({ name: `pink-${name}`, row, side: 1, endings: ['END-G'], panel: {}, wait: 2200, label: `影だけの夜 ${name}(縦)` }));
+SHOTS_PINK_SIL.push({ name: 'pink-p11-pile-yoko', row: 'S7-9', side: 1, endings: ['END-G'], panel: {}, wait: 2200, land: true, label: '影だけの夜 毛布のかたまり(横)' });
 SHOTS_PINK_SIL.push({ name: 'pink-p02-kiss-yoko', row: 'S1-7', side: 1, endings: ['END-G'], panel: {}, wait: 2200, land: true, label: '影だけの夜 口づけ(横)' });
 // 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/)。台本は変えず、END-B の行に撮るときだけ差し込む
 const AX_DEMO = { 'B-3': ['hit', 'splat'], 'B-4': ['tunnel', 'pulse'], 'B-5': ['blur', 'tilt', 'hand'], 'B-8': ['fade'], 'B-9': ['tunnel', 'fade', 'culprit'], 'B-13': ['last'] };
