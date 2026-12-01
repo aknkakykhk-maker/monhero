@@ -6,6 +6,7 @@
 //   ③ 案内と違う選択肢を押すと「この道は、案内から外れます」と確かめる
 //   ④ 同じ頁をもう一度選ぶと「支払いずみ」で、ビートPは減らない(二重に引き落とさない)
 //   ⑤ ビートPが足りないときは「ビートPが足りません」で買えない
+//   ⑥ 案内つきで答えた推理は、一発で当てられなかった(save.first の f=false)として記録される(ミハリ #8530 の抜け道)
 // 使い方: node tools/novel/xmas-novel-guide-browser-check.js [出力ディレクトリ(止め絵)]
 'use strict';
 const fs = require('fs');
@@ -138,6 +139,43 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.locator('[data-xmas-novel-guide-go]').click(); await page.waitForTimeout(1500);
     ok(await store(page, 'mh_rhythm_event_points_v1') === 7000, '④ もう一度読んでもビートPは 7000 のまま');
     ok(await page.locator('[data-xmas-novel-guide-on]').count() === 1, '④ 案内つきで読み直せる');
+    await page.context().close();
+    // ⑥ 推理の問いを正解で通る道の結末を案内つきで読み、案内どおりに答える → 正解でも first は f=false
+    page = await open(12000);
+    e = await openTodo(page, 'END-DE1');
+    await page.locator('[data-xmas-novel-guide-ask]').click();
+    await page.locator('[data-xmas-novel-guide-go]').click();
+    await page.locator('[data-xmas-novel="read"]').waitFor({ timeout: 15000 });
+    let qid = '';
+    for (let g = 0; g < 1500 && !qid; g += 1) {
+      const clue = page.locator('.mh-nv-sheet.q [data-xmas-novel-clue][data-xmas-novel-guide-mark] [data-xmas-novel-present]');
+      if (await clue.count()) {
+        qid = await page.locator('.mh-nv-sheet.q [data-xmas-novel-question]').first().getAttribute('data-xmas-novel-question');
+        await shot(page, '06-present');
+        await clue.click(); await page.waitForTimeout(150);
+        await page.locator('[data-xmas-novel-decide]').click(); await page.waitForTimeout(1200);
+        break;
+      }
+      const person = page.locator('.mh-nv-sheet.q [data-xmas-novel-person][data-xmas-novel-guide-mark]');
+      if (await person.count()) {
+        qid = await page.locator('.mh-nv-sheet.q [data-xmas-novel-question]').first().getAttribute('data-xmas-novel-question');
+        await shot(page, '06-person');
+        await person.click(); await page.waitForTimeout(150);
+        await page.locator('[data-xmas-novel-decide]').click(); await page.waitForTimeout(1200);
+        break;
+      }
+      const opt = page.locator('.mh-nv-sheet.q [data-xmas-novel-option][data-xmas-novel-guide-mark]');
+      if (await opt.count()) { await opt.first().click(); await page.waitForTimeout(150); if (await page.locator('[data-xmas-novel-decide]:not([disabled])').count()) await page.locator('[data-xmas-novel-decide]').click(); await page.waitForTimeout(300); continue; }
+      await page.locator('.mh-nv-stage').click({ position: { x: 195, y: 420 }, force: true }).catch(() => {});
+      await page.waitForTimeout(60);
+    }
+    if (!qid) { await shot(page, '06-stuck'); console.log('-- 止まった所', await page.evaluate(() => { const r = document.querySelector('[data-xmas-novel]'); return r ? `${r.getAttribute('data-scene')}/${r.getAttribute('data-row')}` : '-'; })); }
+    ok(!!qid, `⑥ 案内の印が付いた推理の問い(案内の答えは正解) ${qid}`);
+    if (qid) {
+      const sv = await store(page, 'mh_xmas_novel_v1');
+      const f = sv && sv.first ? sv.first[qid] : null;
+      ok(!!f && f.f === false, `⑥ 案内つきで正解した推理も、一発で当てられなかった記録 ${qid} ${JSON.stringify(f)}`);
+    }
     await page.context().close();
   } catch (err) { fails.push(String(err)); console.log(`NG: ${err}`); }
   ok(!errors.length, `画面のエラー ${errors.slice(0, 3).join(' / ')}`);

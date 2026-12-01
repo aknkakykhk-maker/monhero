@@ -9,7 +9,7 @@
 //  保存: 新しいキー mh_xmas_novel_guide_v1 に { v:1, bought:{ 結末ID: { at:買った時刻 } } } だけ。
 //    ビートP(mh_rhythm_event_points_v1)と買った印は1つの取引で書く(どちらかが書けなければ両方戻す・曲の交換と同じ)。
 //    買った結末はもう一度払わずに何度でも案内つきで読み直せる(二重に引き落とさない)。見た結末には出さない。
-//  一発正解(save.first・周の記録)は、案内つきで答えた問いには付けない(呼ぶ側 79-screen-xmas-novel.jsx の answer)。
+//  案内つきで答えた問いは「一発で当てられなかった」として記録する(save.first の f=false・周の記録・ランキングも外れ。呼ぶ側 79-screen-xmas-novel.jsx の answer・ミハリ #8530)。
 //  見た結末・栞・ランキングの結末の数は、ふつうに読んだ時と同じに数える(社長の判断)。
 
 const XMAS_NOVEL_GUIDE_KEY = 'mh_xmas_novel_guide_v1';
@@ -300,7 +300,7 @@ const XmasNovelGuideBox = ({ script, save, endId, onGuide }) => {
     <div className="mh-nvm-guide" data-xmas-novel-guide-box={endId} data-owned={owned ? '' : undefined}>
       <b>案内つきで読む</b>
       <p>{xmasNovelWrap('この頁へ分かれる最初の選択の直前から読み始めます。そこまでの出来事は、この頁へ向かう道を通ったときのまま。進む道の選択肢には、しるしが付きます。')}</p>
-      <p className="mh-nvm-guide-s">{xmasNovelWrap('案内つきで答えた推理は、一発で当てた記録には入りません。綴じた結末・栞・ランキングの結末の数には入ります。')}</p>
+      <p className="mh-nvm-guide-s">{xmasNovelWrap('案内つきで答えた推理は、一発で当てられなかったものとして記録されます。綴じた結末・栞・ランキングの結末の数には入ります。')}</p>
       {owned
         ? <div className="mh-nvm-guide-p" data-xmas-novel-guide-paid="">{xmasNovelWrap('支払いずみ(この頁を綴じるまで、何度でも案内つきで読めます)')}</div>
         : <div className="mh-nvm-guide-p">{`${XMAS_NOVEL_GUIDE_PRICE.toLocaleString()} ビートP`}<small>{`持っているビートP ${points.toLocaleString()}`}</small></div>}

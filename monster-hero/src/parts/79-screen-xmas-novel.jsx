@@ -3616,15 +3616,17 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (guided && String(g.picks[q.id]) !== String(pick)) putGuide(null); // 案内から外れた(確かめは guardAnswer)
     const res = xmasNovelAnswer(S, st.cur, q, pick, (saveRef.current && saveRef.current.endings) || [], (saveRef.current && saveRef.current.read) || []);
     let s = saveRef.current;
-    // 案内つきで答えた問いは、一発正解の記録(save.first・周の記録・ランキングの一発正解)に入れない(答えを見て解いたため)
-    if (q.score && !guided) {
+    // 案内つきで答えた問いは「一発で当てられなかった」として記録する(答えを見て解いたため・ミハリ #8530)。
+    //   空のままだと、あとでふつうに答え直したときに一発正解として記録されてしまう。すでに記録がある問いは上書きしない(一番はじめの答えだけ)
+    if (q.score) {
+      const firstOk = guided ? false : !!res.ok;
       const rn = runsRef.current || xmasNovelRunsNormalize(null);
       // ランキングへ: 1周目は一番はじめの答えだけ(r1126-107)。2周目からは、その周で最初の答えを周の番号つきで(2026-12-01)
       const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
-      if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? { k: 'first', id: q.id, ok: !!res.ok, run: rn.run } : { k: 'first', id: q.id, ok: !!res.ok }, { off: rankOff, script: S });
-      s = xmasNovelRecordFirst(s, q.id, res.ok); xmasNovelSe(res.ok ? 'ok' : 'ng');
-      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok)); // 周の記録を読み込む前は書かない(保存してある周を既定値で上書きしない・ミハリ #8512)
-    } else if (q.score) xmasNovelSe(res.ok ? 'ok' : 'ng');
+      if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? { k: 'first', id: q.id, ok: firstOk, run: rn.run } : { k: 'first', id: q.id, ok: firstOk }, { off: rankOff, script: S });
+      s = xmasNovelRecordFirst(s, q.id, firstOk); xmasNovelSe(res.ok ? 'ok' : 'ng');
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, firstOk)); // 周の記録を読み込む前は書かない(保存してある周を既定値で上書きしない・ミハリ #8512)
+    }
     setSheet(null);
     persist({ ...s, cur: res.cur });
     const list = (res.replies || []);

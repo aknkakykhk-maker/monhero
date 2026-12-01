@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9cfcf160384bfba4
+// source-sha256: fa49027fa0e45f6a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -183056,26 +183056,27 @@ const XmasNovelScreen = ({
     if (guided && String(g.picks[q.id]) !== String(pick)) putGuide(null);
     const res = xmasNovelAnswer(S, st.cur, q, pick, saveRef.current && saveRef.current.endings || [], saveRef.current && saveRef.current.read || []);
     let s = saveRef.current;
-    if (q.score && !guided) {
+    if (q.score) {
+      const firstOk = guided ? false : !!res.ok;
       const rn = runsRef.current || xmasNovelRunsNormalize(null);
       const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
       if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? {
         k: 'first',
         id: q.id,
-        ok: !!res.ok,
+        ok: firstOk,
         run: rn.run
       } : {
         k: 'first',
         id: q.id,
-        ok: !!res.ok
+        ok: firstOk
       }, {
         off: rankOff,
         script: S
       });
-      s = xmasNovelRecordFirst(s, q.id, res.ok);
+      s = xmasNovelRecordFirst(s, q.id, firstOk);
       xmasNovelSe(res.ok ? 'ok' : 'ng');
-      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok));
-    } else if (q.score) xmasNovelSe(res.ok ? 'ok' : 'ng');
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, firstOk));
+    }
     setSheet(null);
     persist({
       ...s,
@@ -186594,7 +186595,7 @@ const XmasNovelGuideBox = ({
     "data-owned": owned ? '' : undefined
   }, React.createElement("b", null, "案内つきで読む"), React.createElement("p", null, xmasNovelWrap('この頁へ分かれる最初の選択の直前から読み始めます。そこまでの出来事は、この頁へ向かう道を通ったときのまま。進む道の選択肢には、しるしが付きます。')), React.createElement("p", {
     className: "mh-nvm-guide-s"
-  }, xmasNovelWrap('案内つきで答えた推理は、一発で当てた記録には入りません。綴じた結末・栞・ランキングの結末の数には入ります。')), owned ? React.createElement("div", {
+  }, xmasNovelWrap('案内つきで答えた推理は、一発で当てられなかったものとして記録されます。綴じた結末・栞・ランキングの結末の数には入ります。')), owned ? React.createElement("div", {
     className: "mh-nvm-guide-p",
     "data-xmas-novel-guide-paid": ""
   }, xmasNovelWrap('支払いずみ(この頁を綴じるまで、何度でも案内つきで読めます)')) : React.createElement("div", {

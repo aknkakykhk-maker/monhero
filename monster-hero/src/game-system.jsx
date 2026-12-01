@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: af3e497afc3d0f0f
+// generated-sha256: 67835c56af53b86d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -81243,15 +81243,17 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (guided && String(g.picks[q.id]) !== String(pick)) putGuide(null); // 案内から外れた(確かめは guardAnswer)
     const res = xmasNovelAnswer(S, st.cur, q, pick, (saveRef.current && saveRef.current.endings) || [], (saveRef.current && saveRef.current.read) || []);
     let s = saveRef.current;
-    // 案内つきで答えた問いは、一発正解の記録(save.first・周の記録・ランキングの一発正解)に入れない(答えを見て解いたため)
-    if (q.score && !guided) {
+    // 案内つきで答えた問いは「一発で当てられなかった」として記録する(答えを見て解いたため・ミハリ #8530)。
+    //   空のままだと、あとでふつうに答え直したときに一発正解として記録されてしまう。すでに記録がある問いは上書きしない(一番はじめの答えだけ)
+    if (q.score) {
+      const firstOk = guided ? false : !!res.ok;
       const rn = runsRef.current || xmasNovelRunsNormalize(null);
       // ランキングへ: 1周目は一番はじめの答えだけ(r1126-107)。2周目からは、その周で最初の答えを周の番号つきで(2026-12-01)
       const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
-      if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? { k: 'first', id: q.id, ok: !!res.ok, run: rn.run } : { k: 'first', id: q.id, ok: !!res.ok }, { off: rankOff, script: S });
-      s = xmasNovelRecordFirst(s, q.id, res.ok); xmasNovelSe(res.ok ? 'ok' : 'ng');
-      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok)); // 周の記録を読み込む前は書かない(保存してある周を既定値で上書きしない・ミハリ #8512)
-    } else if (q.score) xmasNovelSe(res.ok ? 'ok' : 'ng');
+      if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? { k: 'first', id: q.id, ok: firstOk, run: rn.run } : { k: 'first', id: q.id, ok: firstOk }, { off: rankOff, script: S });
+      s = xmasNovelRecordFirst(s, q.id, firstOk); xmasNovelSe(res.ok ? 'ok' : 'ng');
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, firstOk)); // 周の記録を読み込む前は書かない(保存してある周を既定値で上書きしない・ミハリ #8512)
+    }
     setSheet(null);
     persist({ ...s, cur: res.cur });
     const list = (res.replies || []);
@@ -82809,7 +82811,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
 //  保存: 新しいキー mh_xmas_novel_guide_v1 に { v:1, bought:{ 結末ID: { at:買った時刻 } } } だけ。
 //    ビートP(mh_rhythm_event_points_v1)と買った印は1つの取引で書く(どちらかが書けなければ両方戻す・曲の交換と同じ)。
 //    買った結末はもう一度払わずに何度でも案内つきで読み直せる(二重に引き落とさない)。見た結末には出さない。
-//  一発正解(save.first・周の記録)は、案内つきで答えた問いには付けない(呼ぶ側 79-screen-xmas-novel.jsx の answer)。
+//  案内つきで答えた問いは「一発で当てられなかった」として記録する(save.first の f=false・周の記録・ランキングも外れ。呼ぶ側 79-screen-xmas-novel.jsx の answer・ミハリ #8530)。
 //  見た結末・栞・ランキングの結末の数は、ふつうに読んだ時と同じに数える(社長の判断)。
 
 const XMAS_NOVEL_GUIDE_KEY = 'mh_xmas_novel_guide_v1';
@@ -83100,7 +83102,7 @@ const XmasNovelGuideBox = ({ script, save, endId, onGuide }) => {
     <div className="mh-nvm-guide" data-xmas-novel-guide-box={endId} data-owned={owned ? '' : undefined}>
       <b>案内つきで読む</b>
       <p>{xmasNovelWrap('この頁へ分かれる最初の選択の直前から読み始めます。そこまでの出来事は、この頁へ向かう道を通ったときのまま。進む道の選択肢には、しるしが付きます。')}</p>
-      <p className="mh-nvm-guide-s">{xmasNovelWrap('案内つきで答えた推理は、一発で当てた記録には入りません。綴じた結末・栞・ランキングの結末の数には入ります。')}</p>
+      <p className="mh-nvm-guide-s">{xmasNovelWrap('案内つきで答えた推理は、一発で当てられなかったものとして記録されます。綴じた結末・栞・ランキングの結末の数には入ります。')}</p>
       {owned
         ? <div className="mh-nvm-guide-p" data-xmas-novel-guide-paid="">{xmasNovelWrap('支払いずみ(この頁を綴じるまで、何度でも案内つきで読めます)')}</div>
         : <div className="mh-nvm-guide-p">{`${XMAS_NOVEL_GUIDE_PRICE.toLocaleString()} ビートP`}<small>{`持っているビートP ${points.toLocaleString()}`}</small></div>}
