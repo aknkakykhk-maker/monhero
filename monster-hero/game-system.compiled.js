@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b4a79ef4a4f68304
+// source-sha256: d68b8b511dd92aa9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -175704,55 +175704,53 @@ const xmasNovelClockTick = tock => {
     if (typeof fn === 'function') fn(!tock);
   } catch (e) {}
 };
-const XMAS_NOVEL_SIL_DIR = 'images/story-sil';
-const xmasNovelSilArt = name => `${XMAS_NOVEL_SIL_DIR}/${name}.png`;
 const XMAS_NOVEL_PINK_ART = Object.freeze({
   mask: {
-    name: 'pink_01_erubin_shirase_mask',
+    src: 'images/story-sil/pink_01_erubin_shirase_mask.png',
     who: ['erubin', 'shirase']
   },
   kiss: {
-    name: 'pink_02_erubin_shirase_kiss',
+    src: 'images/story-sil/pink_02_erubin_shirase_kiss.png',
     who: ['erubin', 'shirase']
   },
   lean: {
-    name: 'pink_03_erubin_shirase_lean',
+    src: 'images/story-sil/pink_03_erubin_shirase_lean.png',
     who: ['erubin', 'shirase']
   },
   shoulder: {
-    name: 'pink_04_dra_kuroba_shoulder',
+    src: 'images/story-sil/pink_04_dra_kuroba_shoulder.png',
     who: ['dra', 'kuroba']
   },
   cheek: {
-    name: 'pink_05_dra_kuroba_cheek',
+    src: 'images/story-sil/pink_05_dra_kuroba_cheek.png',
     who: ['dra', 'kuroba']
   },
   topple: {
-    name: 'pink_06_dra_kuroba_topple',
+    src: 'images/story-sil/pink_06_dra_kuroba_topple.png',
     who: ['dra', 'kuroba']
   },
   candle: {
-    name: 'pink_07_haitani_ichika_candle',
+    src: 'images/story-sil/pink_07_haitani_ichika_candle.png',
     who: ['haitani', 'ichika']
   },
   hand: {
-    name: 'pink_08_haitani_ichika_hand',
+    src: 'images/story-sil/pink_08_haitani_ichika_hand.png',
     who: ['haitani', 'ichika']
   },
   tiptoe: {
-    name: 'pink_09_haitani_ichika_cheek',
+    src: 'images/story-sil/pink_09_haitani_ichika_cheek.png',
     who: ['haitani', 'ichika']
   },
   hug: {
-    name: 'pink_10_momosuke_mochimaru_hug',
+    src: 'images/story-sil/pink_10_momosuke_mochimaru_hug.png',
     who: ['momosuke', 'mochimaru']
   },
   pile: {
-    name: 'pink_11_momosuke_mochimaru_pile',
+    src: 'images/story-sil/pink_11_momosuke_mochimaru_pile.png',
     who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua']
   },
   kagami: {
-    name: 'pink_12_mochimaru_kagami',
+    src: 'images/story-sil/pink_12_mochimaru_kagami.png',
     who: ['mochimaru']
   }
 });
@@ -175784,7 +175782,7 @@ const xmasNovelPinkTabOf = (scene, row) => {
   const a = cur ? XMAS_NOVEL_PINK_ART[cur] : null;
   return a ? {
     key: cur,
-    src: xmasNovelSilArt(a.name),
+    src: a.src,
     who: a.who
   } : null;
 };
@@ -177341,8 +177339,8 @@ const XMAS_NOVEL_FRAME_FIT = Object.freeze({
   },
   pair: {
     cut: 'all',
-    vis: 0.8,
-    maxW: 0.98
+    vis: 0.6,
+    maxW: 0.92
   }
 });
 const xmasNovelFrameOf = (row, scene) => {
@@ -177543,7 +177541,7 @@ const XmasNovelFigure = props => {
   return React.createElement(XmasNovelFigureArt, _extends({}, props, {
     row: r2,
     who: who,
-    frame: xmasNovelFrameOf(row, props.scene),
+    frame: props.scene && props.scene.pink ? 'far' : xmasNovelFrameOf(row, props.scene),
     key: `${who}-${row && row.e || ''}`
   }));
 };

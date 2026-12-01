@@ -1146,7 +1146,7 @@ const XMAS_NOVEL_FRAME_FIT = Object.freeze({
   close: { cut: 'chest', vis: 0.84, maxW: 1.12 },
   normal: { cut: 'waist', vis: 0.74, maxW: 0.94 },
   far: { cut: 'all', vis: 0.6, maxW: 0.66 },
-  pair: { cut: 'all', vis: 0.8, maxW: 0.98 }, // 2人の影絵(横長の絵を、横幅いっぱい・切らずに)
+  pair: { cut: 'all', vis: 0.6, maxW: 0.92 }, // 2人の影絵(横長の絵を、横幅いっぱい・切らずに)
 });
 const xmasNovelFrameOf = (row, scene) => {
   const f = (row && row.f) || (scene && scene.frame) || 'normal';
@@ -1287,7 +1287,8 @@ const XmasNovelFigure = (props) => {
   const pw = row && row.t === 'line' && !row.w ? xmasNovelRowWho(row, props.scene) : ''; // 名札だけの12年前の人
   const r2 = pw ? { ...row, w: pw } : row;
   const who = !row ? '' : (row.t === 'band' ? 'boss' : (row.n === '？？？' ? 'boss' : (r2.w || '')));
-  return <XmasNovelFigureArt {...props} row={r2} who={who} frame={xmasNovelFrameOf(row, props.scene)} key={`${who}-${(row && row.e) || ''}`} />;
+  // 影だけの夜は、話し手も全身の影(寄りだと桃色の塊になって誰か分からない)
+  return <XmasNovelFigureArt {...props} row={r2} who={who} frame={props.scene && props.scene.pink ? 'far' : xmasNovelFrameOf(row, props.scene)} key={`${who}-${(row && row.e) || ''}`} />;
 };
 //  初めて出る人の名札。肩書きは台本で本人や周りが名乗る物だけ(助手たちは名前だけ)。名前は名札と同じ呼び名(フルネームは本人が名乗るまで出さない)
 const XMAS_NOVEL_INTRO_ROLE = Object.freeze({ ichika: 'ペンションのオーナー', mochimaru: 'ペンションの世話役', kuroba: '招かれざる客', shirase: '招かれざる客' });

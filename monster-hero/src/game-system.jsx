@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0f2c7d9219cea91d
+// generated-sha256: dcd69f0f5a67df56
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77273,24 +77273,22 @@ const xmasNovelClockTick = (tock) => {
 //   場面の姿勢どおりの色付きの絵を作り、白い背景を切り抜いた物(images/story-sil/・tools/art/sil-cutout.py)。画面では1色に塗って影絵にする。
 //   色を塗るのは SVG の filter(XmasNovelSilDefs): 絵の形(透けていない所)だけを1色にする。CSS は filter: url(#mh-nv-sil-pink) など
 //   元絵: tools/art-sources/promo/xmas-2026/received/silhouette/(頼み文 docs/progress/xmas-silhouette-*-chappy.md)
-const XMAS_NOVEL_SIL_DIR = 'images/story-sil';
-const xmasNovelSilArt = (name) => `${XMAS_NOVEL_SIL_DIR}/${name}.png`;
 
 // ---- ピンクのしおりの話「影だけの夜」: 2人の絵 ----
-//   key … 絵の名前 / who … 絵に描かれている人(この人が話す行は、この絵のまま)
+//   src … 絵のパス(検査 image-asset-check が字のままのパスで使っているかを見るので、つなげて作らない) / who … 絵に描かれている人(この人が話す行は、この絵のまま)
 const XMAS_NOVEL_PINK_ART = Object.freeze({
-  mask: { name: 'pink_01_erubin_shirase_mask', who: ['erubin', 'shirase'] }, // 仮面ごしに見つめる
-  kiss: { name: 'pink_02_erubin_shirase_kiss', who: ['erubin', 'shirase'] }, // 仮面を下げて、口づけ
-  lean: { name: 'pink_03_erubin_shirase_lean', who: ['erubin', 'shirase'] }, // 胸に額を寄せる
-  shoulder: { name: 'pink_04_dra_kuroba_shoulder', who: ['dra', 'kuroba'] }, // 毛布を分けて、肩を寄せて座る
-  cheek: { name: 'pink_05_dra_kuroba_cheek', who: ['dra', 'kuroba'] }, // 丸い頬へかがむ
-  topple: { name: 'pink_06_dra_kuroba_topple', who: ['dra', 'kuroba'] }, // 支えをなくして横に倒れる
-  candle: { name: 'pink_07_haitani_ichika_candle', who: ['haitani', 'ichika'] }, // ろうそくで鍵盤を照らす
-  hand: { name: 'pink_08_haitani_ichika_hand', who: ['haitani', 'ichika'] }, // 手袋を外して、指先へ
-  tiptoe: { name: 'pink_09_haitani_ichika_cheek', who: ['haitani', 'ichika'] }, // 背伸びして頬へ
-  hug: { name: 'pink_10_momosuke_mochimaru_hug', who: ['momosuke', 'mochimaru'] }, // 毛布にくるまって、ぎゅっと抱える
-  pile: { name: 'pink_11_momosuke_mochimaru_pile', who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'] }, // 毛布のかたまり
-  kagami: { name: 'pink_12_mochimaru_kagami', who: ['mochimaru'] }, // 鏡もちにされる
+  mask: { src: 'images/story-sil/pink_01_erubin_shirase_mask.png', who: ['erubin', 'shirase'] }, // 仮面ごしに見つめる
+  kiss: { src: 'images/story-sil/pink_02_erubin_shirase_kiss.png', who: ['erubin', 'shirase'] }, // 仮面を下げて、口づけ
+  lean: { src: 'images/story-sil/pink_03_erubin_shirase_lean.png', who: ['erubin', 'shirase'] }, // 胸に額を寄せる
+  shoulder: { src: 'images/story-sil/pink_04_dra_kuroba_shoulder.png', who: ['dra', 'kuroba'] }, // 毛布を分けて、肩を寄せて座る
+  cheek: { src: 'images/story-sil/pink_05_dra_kuroba_cheek.png', who: ['dra', 'kuroba'] }, // 丸い頬へかがむ
+  topple: { src: 'images/story-sil/pink_06_dra_kuroba_topple.png', who: ['dra', 'kuroba'] }, // 支えをなくして横に倒れる
+  candle: { src: 'images/story-sil/pink_07_haitani_ichika_candle.png', who: ['haitani', 'ichika'] }, // ろうそくで鍵盤を照らす
+  hand: { src: 'images/story-sil/pink_08_haitani_ichika_hand.png', who: ['haitani', 'ichika'] }, // 手袋を外して、指先へ
+  tiptoe: { src: 'images/story-sil/pink_09_haitani_ichika_cheek.png', who: ['haitani', 'ichika'] }, // 背伸びして頬へ
+  hug: { src: 'images/story-sil/pink_10_momosuke_mochimaru_hug.png', who: ['momosuke', 'mochimaru'] }, // 毛布にくるまって、ぎゅっと抱える
+  pile: { src: 'images/story-sil/pink_11_momosuke_mochimaru_pile.png', who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'] }, // 毛布のかたまり
+  kagami: { src: 'images/story-sil/pink_12_mochimaru_kagami.png', who: ['mochimaru'] }, // 鏡もちにされる
 });
 //   場面ごとに、地の文の言葉 → 出す絵。その地の文から次に当たる地の文までこの絵(null で消す)。上から順に1つめに当たった物
 const XMAS_NOVEL_PINK_CUES = Object.freeze({
@@ -77320,7 +77318,7 @@ const xmasNovelPinkTabOf = (scene, row) => {
     if (r === row) break;
   }
   const a = cur ? XMAS_NOVEL_PINK_ART[cur] : null;
-  return a ? { key: cur, src: xmasNovelSilArt(a.name), who: a.who } : null;
+  return a ? { key: cur, src: a.src, who: a.who } : null;
 };
 // 2人の絵を出す行か(地の文の行・絵の中の人が話す行)
 const xmasNovelPinkTabFor = (scene, row) => {
@@ -78488,7 +78486,7 @@ const XMAS_NOVEL_FRAME_FIT = Object.freeze({
   close: { cut: 'chest', vis: 0.84, maxW: 1.12 },
   normal: { cut: 'waist', vis: 0.74, maxW: 0.94 },
   far: { cut: 'all', vis: 0.6, maxW: 0.66 },
-  pair: { cut: 'all', vis: 0.8, maxW: 0.98 }, // 2人の影絵(横長の絵を、横幅いっぱい・切らずに)
+  pair: { cut: 'all', vis: 0.6, maxW: 0.92 }, // 2人の影絵(横長の絵を、横幅いっぱい・切らずに)
 });
 const xmasNovelFrameOf = (row, scene) => {
   const f = (row && row.f) || (scene && scene.frame) || 'normal';
@@ -78629,7 +78627,8 @@ const XmasNovelFigure = (props) => {
   const pw = row && row.t === 'line' && !row.w ? xmasNovelRowWho(row, props.scene) : ''; // 名札だけの12年前の人
   const r2 = pw ? { ...row, w: pw } : row;
   const who = !row ? '' : (row.t === 'band' ? 'boss' : (row.n === '？？？' ? 'boss' : (r2.w || '')));
-  return <XmasNovelFigureArt {...props} row={r2} who={who} frame={xmasNovelFrameOf(row, props.scene)} key={`${who}-${(row && row.e) || ''}`} />;
+  // 影だけの夜は、話し手も全身の影(寄りだと桃色の塊になって誰か分からない)
+  return <XmasNovelFigureArt {...props} row={r2} who={who} frame={props.scene && props.scene.pink ? 'far' : xmasNovelFrameOf(row, props.scene)} key={`${who}-${(row && row.e) || ''}`} />;
 };
 //  初めて出る人の名札。肩書きは台本で本人や周りが名乗る物だけ(助手たちは名前だけ)。名前は名札と同じ呼び名(フルネームは本人が名乗るまで出さない)
 const XMAS_NOVEL_INTRO_ROLE = Object.freeze({ ichika: 'ペンションのオーナー', mochimaru: 'ペンションの世話役', kuroba: '招かれざる客', shirase: '招かれざる客' });
