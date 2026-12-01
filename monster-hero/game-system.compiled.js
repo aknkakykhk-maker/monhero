@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ae259900ed8ea7c6
+// source-sha256: 62d2e3f2cbd5d6af
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -175704,6 +175704,269 @@ const xmasNovelClockTick = tock => {
     if (typeof fn === 'function') fn(!tock);
   } catch (e) {}
 };
+const XMAS_NOVEL_PINK_ART = Object.freeze({
+  mask: {
+    src: 'images/story-sil/pink_01_erubin_shirase_mask.png',
+    who: ['erubin', 'shirase'],
+    tone: true
+  },
+  kiss: {
+    src: 'images/story-sil/pink_02_erubin_shirase_kiss.png',
+    who: ['erubin', 'shirase'],
+    tone: true
+  },
+  lean: {
+    src: 'images/story-sil/pink_03_erubin_shirase_lean.png',
+    who: ['erubin', 'shirase'],
+    tone: true
+  },
+  shoulder: {
+    src: 'images/story-sil/pink_04_dra_kuroba_shoulder.png',
+    who: ['dra', 'kuroba'],
+    tone: true
+  },
+  cheek: {
+    src: 'images/story-sil/pink_05_dra_kuroba_cheek.png',
+    who: ['dra', 'kuroba'],
+    tone: true
+  },
+  topple: {
+    src: 'images/story-sil/pink_06_dra_kuroba_topple.png',
+    who: ['dra', 'kuroba'],
+    tone: true
+  },
+  candle: {
+    src: 'images/story-sil/pink_07_haitani_ichika_candle.png',
+    who: ['haitani', 'ichika'],
+    tone: true
+  },
+  hand: {
+    src: 'images/story-sil/pink_08_haitani_ichika_hand.png',
+    who: ['haitani', 'ichika'],
+    tone: true
+  },
+  tiptoe: {
+    src: 'images/story-sil/pink_09_haitani_ichika_cheek.png',
+    who: ['haitani', 'ichika'],
+    tone: true
+  },
+  hug: {
+    src: 'images/story-sil/pink_10_momosuke_mochimaru_hug_v2.png',
+    who: ['momosuke', 'mochimaru'],
+    tone: true
+  },
+  pile: {
+    src: 'images/story-sil/pink_11_momosuke_mochimaru_pile_v2.png',
+    who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'],
+    tone: true
+  },
+  kagami: {
+    src: 'images/story-sil/pink_12_mochimaru_kagami_v2.png',
+    who: ['mochimaru']
+  }
+});
+const XMAS_NOVEL_PINK_CUES = Object.freeze({
+  'SK-E1': [[/窓辺の影は、えるびんと白瀬/, 'mask'], [/仮面を顔の前に上げた/, 'mask'], [/カーテンのこちら側/, 'mask']],
+  'END-S1': [[/カメラを下ろした/, 'mask'], [/影が、ゆっくり重なった/, 'kiss', 'close'], [/額だけを残して/, 'lean'], [/カーテンのこちら側/, 'lean'], [/明け方|灯りが戻|写真は1枚も/, null]],
+  'END-S2': [[/ばっと離れた/, 'mask'], [/仮面は、白瀬の手/, 'mask'], [/集合写真|焼き増し/, null]],
+  'SK-D1': [[/暖炉の前の影は、ドラと黒羽/, 'shoulder'], [/肩と肩が、くっついた/, 'shoulder']],
+  'END-S3': [[/2つの影を壁に映して/, 'shoulder'], [/ドラの影のほうへ、かがんだ/, 'cheek'], [/毛布の半分/, 'shoulder'], [/次の朝/, null]],
+  'END-S4': [[/横に倒れた/, 'topple'], [/灯りが戻った/, null]],
+  'SK-H1': [[/ピアノのそばの影は、灰谷とイチーカ/, 'candle']],
+  'END-S5': [[/ピアノが鳴った/, 'candle'], [/手袋を片方ずつ外した/, 'hand'], [/頬に/, 'tiptoe', 'close'], [/背中を向けて立って/, 'tiptoe'], [/次の朝|その日いちにち/, null]],
+  'END-S6': [[/手袋を片方だけ持ったまま/, 'hand'], [/ただ並んでいるだけ/, 'candle'], [/次の朝/, null]],
+  'SK-M1': [[/ふわふわの耳の影と/, 'hug']],
+  'END-S7': [[/両腕でぎゅっと抱えて/, 'hug'], [/毛布のかたまり/, 'pile'], [/毛布の反対側/, 'hug']],
+  'END-S8': [[/白っぽい何か|鏡もち/, 'kagami'], [/もちまるのおやつ/, null]]
+});
+const XMAS_NOVEL_PINK_OLD_SCENES = Object.freeze([]);
+const xmasNovelPinkTabOf = (scene, row) => {
+  const cues = scene && scene.pink && XMAS_NOVEL_PINK_CUES[scene.id];
+  if (!cues || !row || !Array.isArray(scene.rows)) return null;
+  let cur = null;
+  let close = false;
+  for (const r of scene.rows) {
+    if (r && r.t === 'band') {
+      const hit = cues.find(([re]) => re.test(String(r.x || '')));
+      if (hit) {
+        cur = hit[1];
+        close = hit[2] === 'close';
+      }
+    }
+    if (r === row) break;
+  }
+  const a = cur ? XMAS_NOVEL_PINK_ART[cur] : null;
+  return a ? {
+    key: cur,
+    src: a.src,
+    who: a.who,
+    tone: !!a.tone,
+    close
+  } : null;
+};
+const xmasNovelPinkTabFor = (scene, row) => {
+  const t = xmasNovelPinkTabOf(scene, row);
+  if (!t) return null;
+  if (row.t === 'band') return t;
+  if (row.t === 'line' && row.w && t.who.includes(row.w)) return t;
+  return null;
+};
+const XMAS_NOVEL_PINK_LOOK = 'rose';
+const XMAS_NOVEL_PINK_LOOKS = Object.freeze({
+  teal: {
+    flood: '#4cc3cf',
+    op: 0.78,
+    tone: '-0.457 -0.457 -0.457 0 1.39  -0.19 -0.19 -0.19 0 1.246  -0.152 -0.152 -0.152 0 1.197  0 0 0 0.8 0'
+  },
+  glow: {
+    flood: '#ffd0e6',
+    op: 0.74,
+    tone: '0 0 0 0 1  -0.198 -0.198 -0.198 0 1.256  -0.09 -0.09 -0.09 0 1.116  0 0 0 0.76 0'
+  },
+  rose: {
+    flood: '#f07fb5',
+    op: 0.8,
+    tone: '-0.045 -0.045 -0.045 0 1.058  -0.315 -0.315 -0.315 0 1.257  -0.189 -0.189 -0.189 0 1.174  0 0 0 0.82 0'
+  }
+});
+const XmasNovelSilDefs = () => {
+  const lk = XMAS_NOVEL_PINK_LOOKS[XMAS_NOVEL_PINK_LOOK] || XMAS_NOVEL_PINK_LOOKS.teal;
+  return React.createElement("svg", {
+    width: "0",
+    height: "0",
+    style: {
+      position: 'absolute',
+      width: 0,
+      height: 0
+    },
+    "aria-hidden": "true",
+    "data-xmas-novel-sil-defs": true
+  }, React.createElement("filter", {
+    id: "mh-nv-sil-pink",
+    colorInterpolationFilters: "sRGB"
+  }, React.createElement("feFlood", {
+    floodColor: lk.flood,
+    floodOpacity: lk.op
+  }), React.createElement("feComposite", {
+    in2: "SourceAlpha",
+    operator: "in"
+  })), React.createElement("filter", {
+    id: "mh-nv-sil-pinktone",
+    colorInterpolationFilters: "sRGB"
+  }, React.createElement("feColorMatrix", {
+    type: "matrix",
+    values: lk.tone
+  })), React.createElement("filter", {
+    id: "mh-nv-sil-black",
+    colorInterpolationFilters: "sRGB"
+  }, React.createElement("feFlood", {
+    floodColor: "#030204"
+  }), React.createElement("feComposite", {
+    in2: "SourceAlpha",
+    operator: "in"
+  })));
+};
+const XMAS_NOVEL_PINK_BOKEH = Object.freeze([{
+  x: 12,
+  y: 24,
+  s: 46,
+  d: 0,
+  t: 17
+}, {
+  x: 78,
+  y: 18,
+  s: 30,
+  d: -6,
+  t: 21
+}, {
+  x: 64,
+  y: 52,
+  s: 58,
+  d: -11,
+  t: 24
+}, {
+  x: 28,
+  y: 64,
+  s: 26,
+  d: -3,
+  t: 19
+}, {
+  x: 88,
+  y: 70,
+  s: 40,
+  d: -14,
+  t: 23
+}, {
+  x: 46,
+  y: 34,
+  s: 20,
+  d: -8,
+  t: 16
+}]);
+const XmasNovelPinkBokeh = () => React.createElement("div", {
+  className: "mh-nv-bokeh",
+  "aria-hidden": "true",
+  "data-xmas-novel-pink-bokeh": true
+}, XMAS_NOVEL_PINK_BOKEH.map((b, i) => React.createElement("i", {
+  key: i,
+  style: {
+    left: `${b.x}%`,
+    top: `${b.y}%`,
+    width: b.s,
+    height: b.s,
+    animationDelay: `${b.d}s`,
+    animationDuration: `${b.t}s`
+  }
+})));
+const XMAS_NOVEL_PINK_TITLE_ROW = 'SK-1-1';
+const XMAS_NOVEL_PINK_HEARTS = Object.freeze([{
+  x: 14,
+  y: 30,
+  s: 22,
+  d: 0.9
+}, {
+  x: 82,
+  y: 22,
+  s: 16,
+  d: 1.3
+}, {
+  x: 74,
+  y: 64,
+  s: 26,
+  d: 1.1
+}, {
+  x: 22,
+  y: 70,
+  s: 14,
+  d: 1.6
+}, {
+  x: 54,
+  y: 12,
+  s: 12,
+  d: 1.9
+}]);
+const XmasNovelPinkTitle = () => React.createElement("div", {
+  className: "mh-nv-pinktitle",
+  "aria-hidden": "true",
+  "data-xmas-novel-pink-title": true
+}, XMAS_NOVEL_PINK_HEARTS.map((h, i) => React.createElement("svg", {
+  key: i,
+  className: "heart",
+  viewBox: "0 0 32 30",
+  style: {
+    left: `${h.x}%`,
+    top: `${h.y}%`,
+    width: h.s,
+    height: h.s,
+    animationDelay: `${h.d}s`
+  }
+}, React.createElement("path", {
+  d: "M16 29 C6 21 1 15 1 9 C1 4 5 1 9 1 C12 1 14.5 3 16 5.5 C17.5 3 20 1 23 1 C27 1 31 4 31 9 C31 15 26 21 16 29 Z"
+}))), React.createElement("div", {
+  className: "ttl"
+}, "影だけの夜"), React.createElement("div", {
+  className: "sub"
+}, "― もしもの話 ―"));
 const XMAS_NOVEL_PAPER_FONT_V = '5ae2820a27';
 const XMAS_NOVEL_CSS = `
 /* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
@@ -175716,9 +175979,35 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-stage { position: absolute; inset: 0; }
 .mh-nv-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity .6s ease; }
 .mh-nv-bg[data-xmas-novel-bg="past"] { filter: sepia(.75) saturate(.7) contrast(.92) brightness(.92); }
-.mh-nv-bg[data-xmas-novel-pink] { filter: sepia(.45) hue-rotate(-28deg) saturate(1.35) brightness(.98); }
-.mh-nv-bg[data-xmas-novel-pink]::after { background: linear-gradient(180deg, transparent 55%, rgba(90,20,60,.32) 100%), radial-gradient(130% 90% at 50% 40%, transparent 42%, rgba(240,150,190,.42) 100%); }
-.mh-nv-fig.pink svg { filter: drop-shadow(0 0 10px rgba(255,170,205,.55)); }
+/* 影だけの夜(ピンクの栞): 部屋の絵を1色に沈め、四隅を暗く落とす(2026-12-01 社長が見せた参考の雰囲気)。色の組は XMAS_NOVEL_PINK_LOOK(79-xmas-novel-sil-art.jsx) */
+.mh-nv-bg[data-xmas-novel-pink] { filter: brightness(.92) contrast(1.08); }
+.mh-nv-bg[data-xmas-novel-pink]::before { content: ''; position: absolute; inset: 0; background: var(--pk-bg, rgb(214,38,152)); mix-blend-mode: color; }
+.mh-nv-bg[data-xmas-novel-pink]::after { background: radial-gradient(115% 80% at 50% 44%, var(--pk-v1, rgb(255,205,232)) 26%, var(--pk-v2, rgb(190,70,150)) 62%, var(--pk-v3, rgb(40,2,32)) 100%); mix-blend-mode: multiply; }
+.mh-nv[data-nv-pinklook='teal'] { --pk-bg: rgb(214,38,152); --pk-v1: rgb(255,205,232); --pk-v2: rgb(190,70,150); --pk-v3: rgb(40,2,32); --pk-rim: rgba(225,255,255,.95); --pk-glow: rgba(80,220,235,.35); }
+.mh-nv[data-nv-pinklook='glow'] { --pk-bg: rgb(104,34,168); --pk-v1: rgb(226,206,255); --pk-v2: rgb(112,62,170); --pk-v3: rgb(16,2,36); --pk-rim: rgba(255,245,250,.95); --pk-glow: rgba(255,170,215,.5); }
+.mh-nv[data-nv-pinklook='rose'] { --pk-bg: rgb(36,62,160); --pk-v1: rgb(205,222,255); --pk-v2: rgb(64,86,168); --pk-v3: rgb(4,8,36); --pk-rim: rgba(255,225,240,.95); --pk-glow: rgba(255,120,180,.42); }
+/* 台詞は枠を薄くして、白い文字を画面に重ねる */
+.mh-nv[data-nv-pink] .mh-nv-box { background: linear-gradient(180deg, rgba(8,0,10,0), rgba(8,0,10,.38) 40%, rgba(8,0,10,.5)); box-shadow: none; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 10px rgba(20,0,20,.85); }
+.mh-nv[data-nv-pink] .mh-nv-box::before { display: none; }
+.mh-nv[data-nv-pink] .mh-nv-name { background: transparent; box-shadow: none; color: #fff; text-shadow: 0 0 8px var(--pk-glow, rgba(80,220,235,.6)), 0 1px 2px #000; }
+.mh-nv-bokeh { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.mh-nv-bokeh i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,190,225,.55), rgba(255,140,200,.22) 60%, transparent); filter: blur(2px); animation: mh-nv-bokeh 20s ease-in-out infinite; }
+@keyframes mh-nv-bokeh { 0%, 100% { transform: translate(0, 0); opacity: .55; } 33% { transform: translate(14px, -22px); opacity: .9; } 66% { transform: translate(-12px, -8px); opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-bokeh i { animation: none; } }
+/* 影だけの夜の入口の題: ふちが光る丸い字と、光るハート */
+.mh-nv-pinktitle { position: absolute; left: 0; right: 0; top: calc(var(--nv-top, 56px) + 8%); height: 34%; z-index: 6; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: mh-nv-pt-in 1.6s ease-out both; }
+.mh-nv-pinktitle .ttl { font-family: 'MH Paper Round', 'Hiragino Maru Gothic ProN', 'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Rounded Mplus 1c', sans-serif; font-weight: 900; font-size: clamp(38px, 11vw, 64px); letter-spacing: .14em; padding-left: .14em; color: #ffe6f2;
+  -webkit-text-stroke: 1.5px #ff7fc0; text-shadow: 0 0 6px #ff6fb8, 0 0 16px rgba(255,90,170,.8), 0 0 32px rgba(255,60,150,.55); }
+.mh-nv-pinktitle .sub { margin-top: 6px; font-size: 13px; font-weight: 800; letter-spacing: .4em; color: #ffd0e6; text-shadow: 0 0 8px rgba(255,90,170,.9); }
+.mh-nv-pinktitle .heart { position: absolute; fill: #ff9fd0; filter: drop-shadow(0 0 4px #ff5fb0) drop-shadow(0 0 10px rgba(255,80,170,.7)); opacity: 0; animation: mh-nv-pt-heart 3.2s ease-in-out infinite; }
+@keyframes mh-nv-pt-in { from { opacity: 0; transform: scale(.96); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mh-nv-pt-heart { 0%, 100% { opacity: .35; transform: translateY(0) scale(.92); } 50% { opacity: 1; transform: translateY(-6px) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-pinktitle, .mh-nv-pinktitle .heart { animation: none; opacity: 1; } }
+.mh-nv-fig.pink svg { filter: drop-shadow(0 0 10px rgba(80,220,235,.45)); }
+/* 影だけの夜の影絵(79-xmas-novel-sil-art.jsx): 青緑〜水色の半透明の影。輪郭はくっきり、縁に細い明るい光 */
+.mh-nv-fig.pinksil img { filter: url(#mh-nv-sil-pink) drop-shadow(0 0 .6px var(--pk-rim, rgba(225,255,255,.95))) drop-shadow(0 0 10px var(--pk-glow, rgba(80,220,235,.35))) !important; animation: mh-nv-in .6s ease !important; }
+/* 2人の絵は濃淡: 地=青緑(明るさのむら)・人の境目と線=明るい水色の細い光(誰と誰か分かるように) */
+.mh-nv-fig.pinksil.tone img { filter: url(#mh-nv-sil-pinktone) drop-shadow(0 0 .6px var(--pk-rim, rgba(225,255,255,.95))) drop-shadow(0 0 10px var(--pk-glow, rgba(80,220,235,.35))) !important; }
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
 .mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
@@ -176032,6 +176321,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-sheet .mh-nv-panel { max-height: 100%; }
   .mh-nv-card { padding-top: calc(var(--nv-top) + 48px); padding-bottom: 12px; justify-content: safe center; overflow-y: auto; }
   .mh-nv-fig { left: 0; right: auto; width: min(42vw, 460px); }
+  .mh-nv-fig.pair { width: min(37vw, 400px); } /* 2人の影絵は横長なので、右の文字の窓にかからない幅に */
   .mh-nv-box { left: auto; right: 10px; transform: none; width: min(calc(60vw - 10px), 760px); min-height: 110px; padding-top: 20px; }
   .mh-nv-text { font-size: 15px; line-height: 1.65; }
   .mh-nv-cast { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -176513,6 +176803,20 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-ribbon-got .txt { opacity: 0; animation: mh-nv-rb-txt .7s ease-out calc(var(--rb-d) + 1.05s) both; }
 .mh-nv-ribbon-got .nm { color: var(--rb); color: color-mix(in srgb, var(--rb) 55%, #f3ead3); font-size: 15px; font-weight: 900; text-shadow: 0 0 8px rgba(0,0,0,.9); }
 .mh-nv-ribbon-got .sub { color: #c8bfab; font-size: 12px; margin-top: 2px; }
+/* ピンクの栞: 花柄の桃色の栞(小さな花の模様)に、上の穴から桃色のリボン。うしろでぼけたハートが光る */
+.mh-nv-ribbon-got.pink .pinkbm { position: relative; flex: none; width: 54px; height: 82px; }
+.mh-nv-ribbon-got.pink .card { position: absolute; left: 12px; top: 6px; width: 30px; height: 72px; border-radius: 4px; opacity: 0; animation: mh-nv-pbm-in .8s cubic-bezier(.3,1.3,.5,1) var(--rb-d) both, mh-nv-rb-glow 1.6s ease-out calc(var(--rb-d) + .9s) both; --rb: #ff8cc6;
+  background: radial-gradient(circle at 30% 22%, #fff 0 2px, transparent 2.5px), radial-gradient(circle at 68% 40%, #ffe0ef 0 2.5px, transparent 3px), radial-gradient(circle at 34% 62%, #fff 0 2px, transparent 2.5px), radial-gradient(circle at 70% 82%, #ffe0ef 0 2.5px, transparent 3px),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.35) 0 4px, transparent 4.5px) 0 0 / 15px 15px, linear-gradient(180deg, #ff9fcf, #f06aa8);
+  box-shadow: inset 0 0 0 1.5px rgba(255,240,248,.85), 0 0 14px rgba(255,110,180,.6); }
+.mh-nv-ribbon-got.pink .card::before { content: ''; position: absolute; left: 50%; top: 6px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #7a1d4a; }
+.mh-nv-ribbon-got.pink .tie { position: absolute; left: 22px; top: -6px; width: 10px; height: 22px; opacity: 0; animation: mh-nv-rb-fall .8s cubic-bezier(.3,1.4,.5,1) calc(var(--rb-d) + .45s) both;
+  background: linear-gradient(90deg, #ff5fa8 0 4px, transparent 4px 6px, #ff5fa8 6px); clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 85%, 50% 100%, 25% 85%, 0 100%); transform-origin: top; }
+.mh-nv-ribbon-got.pink .bh { position: absolute; fill: #ff8cc6; filter: blur(2.5px); opacity: 0; animation: mh-nv-pbm-heart 2.6s ease-in-out calc(var(--rb-d) + .6s) infinite; }
+.mh-nv-ribbon-got.pink .bh.h0 { left: -14px; top: 4px; width: 24px; } .mh-nv-ribbon-got.pink .bh.h1 { left: 40px; top: -8px; width: 18px; animation-delay: calc(var(--rb-d) + 1s); }
+.mh-nv-ribbon-got.pink .bh.h2 { left: 44px; top: 50px; width: 26px; animation-delay: calc(var(--rb-d) + 1.4s); } .mh-nv-ribbon-got.pink .bh.h3 { left: -6px; top: 56px; width: 16px; animation-delay: calc(var(--rb-d) + 1.8s); }
+@keyframes mh-nv-pbm-in { 0% { opacity: 0; transform: translateY(-18px) rotate(-8deg); } 100% { opacity: 1; transform: rotate(-4deg); } }
+@keyframes mh-nv-pbm-heart { 0%, 100% { opacity: .25; transform: scale(.9); } 50% { opacity: .85; transform: scale(1.08); } }
 @keyframes mh-nv-rb-book { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
 @keyframes mh-nv-rb-fall { 0% { transform: translateY(-46px) scaleY(.4); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; opacity: 1; } }
 @keyframes mh-nv-rb-glow { 0% { box-shadow: 0 0 22px 4px var(--rb); } 100% { box-shadow: 0 0 6px var(--rb); } }
@@ -176520,7 +176824,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 /* 真エンドのあとの一言の予告: 少し遅れて、にじんで浮かぶ */
 .mh-nv-teaser { color: #c8bfab; letter-spacing: .06em; opacity: 0; animation: mh-nv-rb-txt 1.4s ease-out 1.6s both; }
 @media (prefers-reduced-motion: reduce) {
-  .mh-nv-ribbon-got .book, .mh-nv-ribbon-got .rb, .mh-nv-ribbon-got .txt, .mh-nv-teaser { animation: none !important; opacity: 1; }
+  .mh-nv-ribbon-got .book, .mh-nv-ribbon-got .rb, .mh-nv-ribbon-got .txt, .mh-nv-teaser, .mh-nv-ribbon-got.pink .card, .mh-nv-ribbon-got.pink .tie, .mh-nv-ribbon-got.pink .bh { animation: none !important; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mh-nv-ink, .mh-nv-text[data-tx], .mh-nv-pageturn::before, .mh-nv-paper, .mh-nv-paper .sheet, .mh-nv-paper .sheet::after { animation: none !important; }
@@ -177113,6 +177417,18 @@ const XMAS_NOVEL_MARKS = Object.freeze({
     l: 0.1,
     r: 0.9
   },
+  pinkpair: {
+    chest: 1,
+    waist: 1,
+    l: 0.03,
+    r: 0.97
+  },
+  pinkclose: {
+    chest: 0.56,
+    waist: 0.8,
+    l: 0.08,
+    r: 0.92
+  },
   boss: {
     chest: 0.5,
     waist: 0.72,
@@ -177213,6 +177529,16 @@ const XMAS_NOVEL_FRAME_FIT = Object.freeze({
     cut: 'all',
     vis: 0.6,
     maxW: 0.66
+  },
+  pair: {
+    cut: 'all',
+    vis: 0.6,
+    maxW: 0.92
+  },
+  pairclose: {
+    cut: 'chest',
+    vis: 0.92,
+    maxW: 2.3
   }
 });
 const xmasNovelFrameOf = (row, scene) => {
@@ -177378,10 +177704,33 @@ const useXmasNovelPlace = (who, frame, artKey) => {
   }, [who, frame, artKey]);
   return ref;
 };
+const XmasNovelPinkPair = ({
+  tab,
+  dim = false
+}) => {
+  const ref = useXmasNovelPlace(tab.close ? 'pinkclose' : 'pinkpair', tab.close ? 'pairclose' : 'pair', `${tab.key}-${tab.close ? 'c' : 'f'}`);
+  return React.createElement("div", {
+    ref: ref,
+    className: `mh-nv-fig pinksil pair${tab.close ? ' close' : ''}${tab.tone ? ' tone' : ''}${dim ? ' dim' : ''}`,
+    "data-xmas-novel-pink-art": tab.key,
+    "data-xmas-novel-pink-frame": tab.close ? 'close' : 'far'
+  }, React.createElement("img", {
+    src: tab.src,
+    alt: "",
+    draggable: false
+  }));
+};
 const XmasNovelFigure = props => {
   const {
     row
   } = props;
+  const tab = props.scene && props.scene.pink && typeof xmasNovelPinkTabFor === 'function' ? xmasNovelPinkTabFor(props.scene, row) : null;
+  if (tab) return React.createElement(XmasNovelPinkPair, {
+    tab: tab,
+    dim: props.dim,
+    key: `pink-${tab.key}-${tab.close ? 'c' : 'f'}`
+  });
+  if (props.scene && props.scene.pink && row && row.t === 'band') return null;
   const pw = row && row.t === 'line' && !row.w ? xmasNovelRowWho(row, props.scene) : '';
   const r2 = pw ? {
     ...row,
@@ -177391,7 +177740,7 @@ const XmasNovelFigure = props => {
   return React.createElement(XmasNovelFigureArt, _extends({}, props, {
     row: r2,
     who: who,
-    frame: xmasNovelFrameOf(row, props.scene),
+    frame: props.scene && props.scene.pink ? 'far' : xmasNovelFrameOf(row, props.scene),
     key: `${who}-${row && row.e || ''}`
   }));
 };
@@ -177447,14 +177796,16 @@ const XmasNovelFigureArt = ({
     fast: enter.fast,
     ruby: enter.ruby
   }) : null;
-  if (scene && scene.pink) return React.createElement("div", {
+  const pk = !!(scene && scene.pink);
+  const pkOld = pk && typeof XMAS_NOVEL_PINK_OLD_SCENES !== 'undefined' && XMAS_NOVEL_PINK_OLD_SCENES.includes(scene.id);
+  if (pk && (pkOld || !fig || broken >= 2)) return React.createElement("div", {
     ref: ref,
     className: `mh-nv-fig pink${dim ? ' dim' : ''}${ek}`,
     key: key,
     "data-xmas-novel-pink-shadow": row.w
   }, React.createElement(XmasNovelShadow, {
-    tone: "#f6b8d0",
-    deep: "#8a3560",
+    tone: "#7fd8e0",
+    deep: "#1d6c78",
     gid: "mh-nv-shadow-pink",
     label: c ? c.name : ''
   }), intro);
@@ -177474,9 +177825,10 @@ const XmasNovelFigureArt = ({
   const src = broken === 1 && fig.fallback ? fig.fallback : fig.src;
   return React.createElement("div", {
     ref: ref,
-    className: `mh-nv-fig${fig.face ? ' face' : ''}${c && c.sil ? ' sil' : ''}${dim ? ' dim' : ''}${ek}`,
+    className: `mh-nv-fig${fig.face ? ' face' : ''}${c && c.sil ? ' sil' : ''}${pk ? ' pinksil' : ''}${dim ? ' dim' : ''}${ek}`,
     key: key,
-    "data-xmas-novel-enter": enter && enter.kind ? enter.kind : undefined
+    "data-xmas-novel-enter": enter && enter.kind ? enter.kind : undefined,
+    "data-xmas-novel-pink-shadow": pk ? row.w : undefined
   }, React.createElement("img", {
     src: src,
     alt: c ? c.name : '',
@@ -181852,6 +182204,8 @@ const XmasNovelScreen = ({
     className: "mh-nv",
     "data-xmas-novel": "read",
     "data-scene": scene ? scene.id : '',
+    "data-nv-pink": scene && scene.pink ? '' : undefined,
+    "data-nv-pinklook": scene && scene.pink && typeof XMAS_NOVEL_PINK_LOOK !== 'undefined' ? XMAS_NOVEL_PINK_LOOK : undefined,
     "data-row": row ? row.id : '',
     "data-nv-night": ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined,
     "data-ax-tilt": vision.tilt || undefined,
@@ -181880,6 +182234,12 @@ const XmasNovelScreen = ({
     row: row,
     scene: scene,
     enter: isLine ? figEnter : null
+  }), !darkNow && isBand && !xmasNovelIsSilhouette(row) && scene && scene.pink && React.createElement(XmasNovelFigure, {
+    row: row,
+    scene: scene,
+    enter: null
+  }), scene && scene.pink && typeof XmasNovelSilDefs === 'function' && React.createElement(XmasNovelSilDefs, null), scene && scene.pink && typeof XmasNovelPinkBokeh === 'function' && React.createElement(XmasNovelPinkBokeh, null), scene && scene.pink && row && typeof XMAS_NOVEL_PINK_TITLE_ROW !== 'undefined' && row.id === XMAS_NOVEL_PINK_TITLE_ROW && React.createElement(XmasNovelPinkTitle, {
+    key: `pt-${row.id}`
   }), sw && React.createElement("div", {
     key: `sw-${sw.n}`,
     className: `mh-nv-sw ${sw.kind}${sw.fast ? ' fast' : ''}`,
@@ -182257,13 +182617,26 @@ const XmasNovelScreen = ({
       const b = xmasNovelBookmarkOf(id);
       return b ? React.createElement("div", {
         key: id,
-        className: "mh-nv-ribbon-got",
+        className: `mh-nv-ribbon-got${id === 'pink' ? ' pink' : ''}`,
         style: {
           '--rb': b.tone,
           '--rb-d': `${0.5 + i * 1.3}s`
         },
         "data-xmas-novel-mark-got": id
-      }, React.createElement("div", {
+      }, id === 'pink' ? React.createElement("div", {
+        className: "pinkbm",
+        "aria-hidden": "true"
+      }, [0, 1, 2, 3].map(k => React.createElement("svg", {
+        key: k,
+        className: `bh h${k}`,
+        viewBox: "0 0 32 30"
+      }, React.createElement("path", {
+        d: "M16 29 C6 21 1 15 1 9 C1 4 5 1 9 1 C12 1 14.5 3 16 5.5 C17.5 3 20 1 23 1 C27 1 31 4 31 9 C31 15 26 21 16 29 Z"
+      }))), React.createElement("span", {
+        className: "card"
+      }), React.createElement("span", {
+        className: "tie"
+      })) : React.createElement("div", {
         className: "book",
         "aria-hidden": "true"
       }, React.createElement("span", {
