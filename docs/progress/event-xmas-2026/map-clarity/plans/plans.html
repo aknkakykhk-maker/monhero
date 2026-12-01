@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=390">
+<style>
+body{margin:0;background:#0d1426;color:#f3ead6;font:15px/1.5 "Noto Sans JP",sans-serif;padding:14px}
+h1{font-size:18px;margin:0 0 4px;color:#e8c873}.sub{font-size:13px;color:#b9ad92;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs b{flex:1;text-align:center;padding:10px;border-radius:12px;border:1px solid #6a5a35;font-size:14px}.tabs b.on{background:#e8c873;color:#2a1d08}
+.ch{border:1px solid #4a4030;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#151b2e}
+.ch .t{font-weight:700;font-size:16px}.badge{float:right;background:#c23a3a;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.badge.ok{background:#3f7a52}
+.row{display:flex;gap:8px;align-items:center;border-radius:10px;padding:9px 10px;margin:6px 0;background:#1c2338;border-left:5px solid #9a3434}
+.row .k{font-size:12px;color:#d9c9a5}.row .p{font-size:14px;font-weight:700}.row .c{font-size:12.5px;color:#e7c66a}
+.go{margin-left:auto;white-space:nowrap;border:1px solid #e8c873;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;color:#e8c873}
+.lock{opacity:.75;border-left-color:#666}.node{margin:4px 0 4px 18px;padding:6px 10px;border-left:2px solid #6a5a35;font-size:14px}
+.node.hot{color:#ffd77a;font-weight:700}.dim{color:#8a8170}.path{display:flex;flex-direction:column;gap:2px;margin-left:8px}
+.path div{padding:6px 10px;border-left:3px solid #e8c873;font-size:14px}.path .end{border-color:#c23a3a;font-weight:700}
+.end{display:inline-block;margin:3px;padding:6px 9px;border-radius:8px;font-size:13px;background:#2a2230;border:1px solid #6b4a6a}
+.end.u{border-style:dashed;color:#8a8170}
+.lab{position:fixed;top:0;right:0;background:#e8c873;color:#2a1d08;font-weight:900;padding:4px 10px;border-bottom-left-radius:10px}
+</style>
+<div id="A" hidden>
+<div class="lab">案A</div><h1>案A 章ごとの一本道</h1><div class="sub">本筋を縦の一本道に。章の札に「まだ n」。開くと分かれ道のうち、まだの結末がある所だけ光る</div>
+<div class="ch"><span class="badge">まだ 2</span><div class="t">第一章 ペンション・シュプール</div><div class="node">行動の選択(1つめ)</div><div class="node hot">● 行動の選択(2つめ) … まだの結末 1</div><div class="node hot">● 推理の問い① … まだの結末 1</div></div>
+<div class="ch"><span class="badge">まだ 3</span><div class="t">第二章 十二の鐘</div></div>
+<div class="ch"><span class="badge ok">全部見た</span><div class="t">第三章 雪の上の影</div></div>
+<div class="ch"><span class="badge">まだ 1</span><div class="t">第四章 開かずの部屋</div></div>
+<div class="ch"><div class="t dim">🔒 この先は、まだ読んでいない</div></div>
+<p class="sub">◎ 全体の流れは分かる／✕ どの結末がどの分かれ道かは、章を開いて探す手間が残る</p>
+</div>
+<div id="B" hidden>
+<div class="lab">案B</div><h1>案B 結末から逆にたどる</h1><div class="sub">綴じた結末と同じ並びで104の札。押すと「その結末への道」を上から下に</div>
+<div><span class="end">偽りの解決</span><span class="end">火の消えた夜</span><span class="end u">？？？</span><span class="end u">？？？</span><span class="end">吹雪の向こうへ</span><span class="end u">？？？</span><span class="end u">？？？</span><span class="end u">？？？</span></div>
+<div class="ch" style="margin-top:10px"><div class="t">まだの結末(強制バッド)への道</div><div class="path"><div>序章 → 第一章</div><div>第二章 十二の鐘</div><div>夜のホールのあたり ― 行動の選択(3つめ)</div><div class="end">？？？(強制バッド)</div></div><div class="go" style="display:inline-block;margin-top:8px">↺ この分かれ道の直前から</div></div>
+<p class="sub">◎ 1つの結末への道ははっきり／✕ 札が多く、どれから行くかは選びにくい。全体の流れは見えない</p>
+</div>
+<div id="C" hidden>
+<div class="lab">案C</div><h1>案C まだの結末へ(行き方の一覧)</h1>
+<div class="tabs"><b class="on">まだの結末へ 90</b><b>時系列</b></div>
+<div class="ch"><span class="badge">まだ 2</span><div class="t">第二章 十二の鐘</div>
+<div class="row"><div><div class="k">強制バッド</div><div class="p">夜のホールのあたり ― 行動の選択(3つめ)</div></div><div class="go">↺ ここから</div></div>
+<div class="row"><div><div class="k">強制バッド</div><div class="p">鐘楼のあたり ― 行動の選択(5つめ)</div></div><div class="go">↺ ここから</div></div></div>
+<div class="ch"><span class="badge">まだ 1</span><div class="t">第七章 ひとつめの推理</div>
+<div class="row lock" style="border-left-color:#9b1c28"><div><div class="k">もしも</div><div class="p">談話室のあたり ― 名指し</div><div class="c">🔒 ・紅の栞が要る</div></div></div></div>
+<div class="ch"><div class="t dim">真エンドを見ると、ほかの結末の場所も分かります</div></div>
+<p class="sub">◎ まだの結末が「どこで・何が要るか」まで一目。押せばすぐその直前へ／全体の流れは「時系列」で</p>
+</div>
+<script>document.getElementById(location.hash.slice(1)||'A').hidden=false</script>
