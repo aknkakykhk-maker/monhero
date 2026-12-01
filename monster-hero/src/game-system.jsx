@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 16484ae202a69768
+// generated-sha256: e57ae56d77249181
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -70159,6 +70159,21 @@ const xmasNovelRouteRecord = (route, script, cur) => {
   if (!c) return route;
   return { ...route, at: { ...route.at, [xmasNovelRouteKeyOf(row.id, c)]: c } };
 };
+// 結末の「選び直す」「選択の直前からやり直す」(2026-12-01 社長「死んでないはずの俺が死んだことになってる」):
+//   前は、結末に着いた時の状態のまま問いの行へ跳んでいたので、死の分岐で付いた印(登場人物の死・行方不明、フラグ、手がかり)が残った。
+//   戻る先が問いの行なら、その問いに着いた時の状態(地図の分かれ道の記録 route.at・問いに着くたびに上書き)へ丸ごと戻す。
+//   2つ以上前の問いへ戻る結末(END-X11 → A5 など)も、その問いの記録で戻る。記録が無い時(地図を読み込む前など)は前と同じ跳び方。
+//   見た結末・読んだ印・一番はじめの答え(save.first)・周の記録は、保存の側にあるので巻き戻らない
+const xmasNovelRetryCur = (script, cur, to, seen, route) => {
+  const jumped = xmasNovelJump(script, cur, to, seen);
+  const row = xmasNovelRowAt(script, jumped);
+  if (!row || row.t !== 'q' || !route || !route.at || typeof route.at !== 'object') return jumped;
+  for (const k of [xmasNovelRouteKeyOf(row.id, jumped), `${row.id}|0`]) {
+    const snap = route.at[k];
+    if (snap && typeof snap === 'object' && xmasNovelRowAt(script, snap) === row) return { ...snap };
+  }
+  return jumped;
+};
 // 地図を入れる前に通った分かれ道を、今の保存(章の頭の状態 snaps・読んだ印 read・続き cur)から機械で作る(1回だけ)。
 //   章の頭から、安全な方・正解で、その章の中だけ進める。読んだ印のある問いの行だけを残す。やり直しのない推理(1回目・2回目)は残して止まる
 const xmasNovelRouteSeed = (script, save, route) => {
@@ -81093,7 +81108,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const scene = next.scene;
       const ending = next.ending;
       // 「選び直す」はエンディングの「次」が問いの行(Q7a)のときだけ。場面(カーテンコール)へは settle が続けて入る
-      const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelJump(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current)) : null;
+      const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelRetryCur(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current), routeRef.current) : null; // 戻る先の問いに着いた時の状態へ丸ごと戻す(死の分岐の印を残さない・2026-12-01)
       if (replayRef.current) { setSt(next); setSkip(false); setSheet(null); setCard({ kind: 'ending', ending, replay: true }); return; }
       const firstTime = !s.endings.includes(ending.id); const marksBefore = xmasNovelBookmarks(s.endings); // 特別なしおり(r1126-115)は見たエンドから数えるだけ(保存は増やさない)
       s = { ...xmasNovelRecordEnding(s, ending.id, new Date().toISOString()), cur: after };
