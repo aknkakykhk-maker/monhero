@@ -4,7 +4,7 @@
 //  ① 手本はリポジトリの GitHub リンクで書き、チャッピー自身に開いて見させる(添付させない)
 //  ② できた絵は main の received/ 配下へ、縮めずにコミットさせる(置き場所・ファイル名・コミットのリンク)
 //  ③ 最後に、クロードへそのまま貼れる引き継ぎ文を書かせる
-// 対象: docs/progress 配下の .md の、``` で囲んだ頼み文のうち「作ってください」と「PNG」を含むもの。
+// 対象: docs/progress 配下の .md の、``` で囲んだ頼み文のうち「作って/描いてください」と「PNG/画像/イラスト」を含むもの。
 // 決まりより前に作った資料は OLD に並べて見逃す(新しく足した資料は必ず満たす)。
 // 使い方: node tools/art/chappy-prompt-check.js
 'use strict';
@@ -37,7 +37,7 @@ for (const f of walk(BASE, [])) {
   const s = fs.readFileSync(f, 'utf8');
   const blocks = s.split('```').filter((_, i) => i % 2 === 1);
   blocks.forEach((b, i) => {
-    if (!/作ってください/.test(b) || !/PNG/.test(b)) return;
+    if (!/(作って|描いて)ください/.test(b) || !/(PNG|画像|イラスト)/.test(b)) return; // 「描いてください」「画像」だけの頼み文も見る(2026-11-30 社長「毎回同じこと言わせないで」)
     seen++;
     const miss = NEED.filter(([, re]) => !re.test(b)).map(([n]) => n);
     if (!miss.length) return;
