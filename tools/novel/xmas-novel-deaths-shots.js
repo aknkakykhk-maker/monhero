@@ -108,6 +108,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
           const kind = shape ? shape.getAttribute('data-xmas-novel-death-shape') : 'none';
           const hasArt = !!(who && typeof xmasNovelBodySrc === 'function' && xmasNovelBodySrc(who));
           if (kind === 'none') return `${id}: 影が無い`;
+          // 死の場面の影の絵(art・2026-12-01)は、絵が読めていること
+          if (kind === 'art') { const im = shape.querySelector('img'); if (!im || !im.complete || !im.naturalWidth) return `${id}(${who}): 影の絵が読めていない`; if (/:(lead|partner)$/.test(id) && el.querySelectorAll('.mh-nvd-ph img').length > 1) return `${id}(${who}): 1人の死に影が ${el.querySelectorAll('.mh-nvd-ph img').length} 枚`; return ''; }
           if (hasArt && kind !== 'body') return `${id}(${who}): 立ち絵があるのに型の影`;
           if (kind === 'body') { const im = shape.querySelector('img'); if (!im || !im.complete || !im.naturalWidth) return `${id}(${who}): 影の絵が読めていない`; }
           // 主役/相手の死(あつ版・ソラシド版の別の行)は1人の死。もう1人の版の人を並べない(社長「これはなに？」)
