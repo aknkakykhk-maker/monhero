@@ -3479,7 +3479,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const scene = next.scene;
       const ending = next.ending;
       // 「選び直す」はエンディングの「次」が問いの行(Q7a)のときだけ。場面(カーテンコール)へは settle が続けて入る
-      const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelJump(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current)) : null;
+      const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelRetryCur(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current), routeRef.current) : null; // 戻る先の問いに着いた時の状態へ丸ごと戻す(死の分岐の印を残さない・2026-12-01)
       if (replayRef.current) { setSt(next); setSkip(false); setSheet(null); setCard({ kind: 'ending', ending, replay: true }); return; }
       if (guideRef.current) putGuide(null); // 結末に着いたら、案内はおしまい
       const firstTime = !s.endings.includes(ending.id); const marksBefore = xmasNovelBookmarks(s.endings); // 特別なしおり(r1126-115)は見たエンドから数えるだけ(保存は増やさない)

@@ -762,6 +762,21 @@ const xmasNovelRouteRecord = (route, script, cur) => {
   if (!c) return route;
   return { ...route, at: { ...route.at, [xmasNovelRouteKeyOf(row.id, c)]: c } };
 };
+// 結末の「選び直す」「選択の直前からやり直す」(2026-12-01 社長「死んでないはずの俺が死んだことになってる」):
+//   前は、結末に着いた時の状態のまま問いの行へ跳んでいたので、死の分岐で付いた印(登場人物の死・行方不明、フラグ、手がかり)が残った。
+//   戻る先が問いの行なら、その問いに着いた時の状態(地図の分かれ道の記録 route.at・問いに着くたびに上書き)へ丸ごと戻す。
+//   2つ以上前の問いへ戻る結末(END-X11 → A5 など)も、その問いの記録で戻る。記録が無い時(地図を読み込む前など)は前と同じ跳び方。
+//   見た結末・読んだ印・一番はじめの答え(save.first)・周の記録は、保存の側にあるので巻き戻らない
+const xmasNovelRetryCur = (script, cur, to, seen, route) => {
+  const jumped = xmasNovelJump(script, cur, to, seen);
+  const row = xmasNovelRowAt(script, jumped);
+  if (!row || row.t !== 'q' || !route || !route.at || typeof route.at !== 'object') return jumped;
+  for (const k of [xmasNovelRouteKeyOf(row.id, jumped), `${row.id}|0`]) {
+    const snap = route.at[k];
+    if (snap && typeof snap === 'object' && xmasNovelRowAt(script, snap) === row) return { ...snap };
+  }
+  return jumped;
+};
 // 地図を入れる前に通った分かれ道を、今の保存(章の頭の状態 snaps・読んだ印 read・続き cur)から機械で作る(1回だけ)。
 //   章の頭から、安全な方・正解で、その章の中だけ進める。読んだ印のある問いの行だけを残す。やり直しのない推理(1回目・2回目)は残して止まる
 const xmasNovelRouteSeed = (script, save, route) => {
