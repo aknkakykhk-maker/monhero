@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: bf9856e4e15529f0
+// source-sha256: cacd1e1902d20cf5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -118567,6 +118567,18 @@ const xmasNovelRouteRecord = (route, script, cur) => {
     }
   };
 };
+const xmasNovelRetryCur = (script, cur, to, seen, route) => {
+  const jumped = xmasNovelJump(script, cur, to, seen);
+  const row = xmasNovelRowAt(script, jumped);
+  if (!row || row.t !== 'q' || !route || !route.at || typeof route.at !== 'object') return jumped;
+  for (const k of [xmasNovelRouteKeyOf(row.id, jumped), `${row.id}|0`]) {
+    const snap = route.at[k];
+    if (snap && typeof snap === 'object' && xmasNovelRowAt(script, snap) === row) return {
+      ...snap
+    };
+  }
+  return jumped;
+};
 const xmasNovelRouteSeed = (script, save, route) => {
   const base = route || xmasNovelRouteNormalize(null, script);
   if (base.seeded === 1) return base;
@@ -182362,7 +182374,7 @@ const XmasNovelScreen = ({
     if (!next.row && next.ending) {
       const scene = next.scene;
       const ending = next.ending;
-      const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelJump(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current)) : null;
+      const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelRetryCur(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current), routeRef.current) : null;
       if (replayRef.current) {
         setSt(next);
         setSkip(false);
