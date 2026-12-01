@@ -83,7 +83,10 @@ def finish(im, fg, mn, dst, lines, soft=None):
         beak = (R > 200) & (G > 140) & (B < 110) & (R - G < 100) & near & fg
         mk = ndimage.binary_closing(green | beak, iterations=2)
         # 1枚の濃淡の絵にまとめる: 地=205・線=110・目じるし=255(画面の filter mh-nv-sil-pinktone が桃色の濃淡に置き換える)
-        tone = np.full(L.shape, 205, np.float32)
+        # 地: 205 を中心に、元絵の明るさを大きくぼかした物を少しだけ混ぜる(影の中の明るさのむら・体の丸み)
+        Lb = np.asarray(Image.fromarray(L.astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))).astype(np.float32)
+        mean = float(Lb[fg].mean()) if fg.any() else 128.0
+        tone = np.clip(205 + (Lb - mean) * 0.16, 186, 222)
         mkf = np.asarray(Image.fromarray((mk * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255
         lnf = np.asarray(Image.fromarray((ln * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))).astype(np.float32) / 255
         tone = tone * (1 - mkf) + 255 * mkf

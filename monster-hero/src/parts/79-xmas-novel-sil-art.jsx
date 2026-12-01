@@ -63,13 +63,37 @@ const xmasNovelPinkTabFor = (scene, row) => {
   return null;
 };
 
-// 絵の形を塗る filter(読む画面に1つ置く)。2026-12-01 社長「ピンクのシルエットはもっと大人びた感じに」:
-//   明るい桃色のベタ塗りをやめ、深いローズ〜ワインの色。中は少し透かす(カーテン越しの影)。縁の淡い桃色の光は CSS の drop-shadow
-//   pink … 立ち絵(話し手)を深いローズ1色に / pinktone … 濃淡の絵(2人の絵)を「地=深いローズ・線=淡い桃色の細い光・もちまるの目じるし=深いワイン」に
+// 絵の形を塗る filter(読む画面に1つ置く)。2026-12-01 社長(参考の雰囲気を見せて): 人物の影は青緑〜水色の半透明。
+//   背景の赤紫の補色で人物が浮き上がる。輪郭はくっきり、中は少し明るさのむら。2人が重なる所は、境目の細い光の線で分ける
+//   pink … 立ち絵(話し手)を水色の半透明1色に(名前は前のまま) / pinktone … 濃淡の絵(2人の絵)を「地=青緑(むらあり)・線=明るい水色の細い光・もちまるの目じるし=深い青緑」に
 const XmasNovelSilDefs = () => (
   <svg width="0" height="0" style={{ position: 'absolute', width: 0, height: 0 }} aria-hidden="true" data-xmas-novel-sil-defs>
-    <filter id="mh-nv-sil-pink" colorInterpolationFilters="sRGB"><feFlood floodColor="#6a1f3a" floodOpacity="0.88" /><feComposite in2="SourceAlpha" operator="in" /></filter>
-    <filter id="mh-nv-sil-pinktone" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="-0.491 -0.491 -0.491 0 1.585  -0.518 -0.518 -0.518 0 1.37  -0.518 -0.518 -0.518 0 1.47  0 0 0 0.88 0" /></filter>
+    <filter id="mh-nv-sil-pink" colorInterpolationFilters="sRGB"><feFlood floodColor="#4cc3cf" floodOpacity="0.78" /><feComposite in2="SourceAlpha" operator="in" /></filter>
+    <filter id="mh-nv-sil-pinktone" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="-0.457 -0.457 -0.457 0 1.39  -0.19 -0.19 -0.19 0 1.246  -0.152 -0.152 -0.152 0 1.197  0 0 0 0.8 0" /></filter>
     <filter id="mh-nv-sil-black" colorInterpolationFilters="sRGB"><feFlood floodColor="#030204" /><feComposite in2="SourceAlpha" operator="in" /></filter>
   </svg>
+);
+// 空中をゆっくり漂う、ぼんやり光る桃色の玉(数は控えめ)。動きを減らす設定では止める
+const XMAS_NOVEL_PINK_BOKEH = Object.freeze([
+  { x: 12, y: 24, s: 46, d: 0, t: 17 }, { x: 78, y: 18, s: 30, d: -6, t: 21 }, { x: 64, y: 52, s: 58, d: -11, t: 24 },
+  { x: 28, y: 64, s: 26, d: -3, t: 19 }, { x: 88, y: 70, s: 40, d: -14, t: 23 }, { x: 46, y: 34, s: 20, d: -8, t: 16 },
+]);
+const XmasNovelPinkBokeh = () => (
+  <div className="mh-nv-bokeh" aria-hidden="true" data-xmas-novel-pink-bokeh>
+    {XMAS_NOVEL_PINK_BOKEH.map((b, i) => <i key={i} style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.s, height: b.s, animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}
+  </div>
+);
+// 影だけの夜の入口の題(最初の地の文の行だけ): ふちが光る丸い字の題と、光るハートを少し(2026-12-01 社長が見せた参考の雰囲気。題字は事件簿の自前)
+const XMAS_NOVEL_PINK_TITLE_ROW = 'SK-1-1';
+const XMAS_NOVEL_PINK_HEARTS = Object.freeze([{ x: 14, y: 30, s: 22, d: 0.9 }, { x: 82, y: 22, s: 16, d: 1.3 }, { x: 74, y: 64, s: 26, d: 1.1 }, { x: 22, y: 70, s: 14, d: 1.6 }, { x: 54, y: 12, s: 12, d: 1.9 }]);
+const XmasNovelPinkTitle = () => (
+  <div className="mh-nv-pinktitle" aria-hidden="true" data-xmas-novel-pink-title>
+    {XMAS_NOVEL_PINK_HEARTS.map((h, i) => (
+      <svg key={i} className="heart" viewBox="0 0 32 30" style={{ left: `${h.x}%`, top: `${h.y}%`, width: h.s, height: h.s, animationDelay: `${h.d}s` }}>
+        <path d="M16 29 C6 21 1 15 1 9 C1 4 5 1 9 1 C12 1 14.5 3 16 5.5 C17.5 3 20 1 23 1 C27 1 31 4 31 9 C31 15 26 21 16 29 Z" />
+      </svg>
+    ))}
+    <div className="ttl">影だけの夜</div>
+    <div className="sub">― もしもの話 ―</div>
+  </div>
 );

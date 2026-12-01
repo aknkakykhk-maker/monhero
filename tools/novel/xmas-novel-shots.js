@@ -625,6 +625,8 @@ const SHOTS_PINK_SIL = [
   ['SK-D1-1', 'p04-shoulder'], ['S3-9', 'p05-cheek'], ['S4-3', 'p06-topple'], ['SK-H1-1', 'p07-candle'], ['S5-6', 'p08-hand'], ['S5-10', 'p09-tiptoe'],
   ['SK-M1-6', 'p10-hug'], ['S7-9', 'p11-pile'], ['S8-3', 'p12-kagami'],
 ].map(([row, name]) => ({ name: `pink-${name}`, row, side: 1, endings: ['END-G'], panel: {}, wait: 2200, label: `影だけの夜 ${name}(縦)` }));
+SHOTS_PINK_SIL.push({ name: 'pink-t0-title', row: 'SK-1-1', side: 1, endings: ['END-G'], panel: {}, wait: 2600, label: '影だけの夜の入口の題(縦)' });
+SHOTS_PINK_SIL.push({ name: 'pink-t1-got', row: 'R3-4', side: 1, tap: 2, tapY: 0.12, tapWait: 5200, endings: ['END-G', 'END-R1', 'END-R2'], label: 'ピンクのしおりを手に入れた(エンドの札)' });
 SHOTS_PINK_SIL.push({ name: 'pink-p11-pile-yoko', row: 'S7-9', side: 1, endings: ['END-G'], panel: {}, wait: 2200, land: true, label: '影だけの夜 毛布のかたまり(横)' });
 SHOTS_PINK_SIL.push({ name: 'pink-p02-kiss-yoko', row: 'S1-7', side: 1, endings: ['END-G'], panel: {}, wait: 2200, land: true, label: '影だけの夜 口づけ(横)' });
 // 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/)。台本は変えず、END-B の行に撮るときだけ差し込む
@@ -719,7 +721,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       // 文字送りを最後まで(1回だけ叩く。問いの行はそのまま)
       const row = await page.evaluate(() => { const r = document.querySelector('[data-xmas-novel]'); return r ? r.getAttribute('data-row') : null; });
       if (!sh.wait) await page.waitForTimeout(1200);
-      for (let t = 0; t < (sh.tap || 0); t += 1) { { const vp = page.viewportSize() || { width: 390, height: 844 }; await page.mouse.click(Math.round(vp.width / 2), Math.round(vp.height * 0.76)); } /* 横でも画面の中を押す */ await page.waitForTimeout(t === sh.tap - 1 && sh.tapWait ? sh.tapWait : 1600); }
+      for (let t = 0; t < (sh.tap || 0); t += 1) { { const vp = page.viewportSize() || { width: 390, height: 844 }; await page.mouse.click(Math.round(vp.width / 2), Math.round(vp.height * (sh.tapY || 0.76))); } /* 横でも画面の中を押す */ await page.waitForTimeout(t === sh.tap - 1 && sh.tapWait ? sh.tapWait : 1600); }
       await page.screenshot({ path: path.join(OUT, `${sh.name}.jpg`), type: 'jpeg', quality: 82 });
       const rect = sh.rect ? await page.evaluate(() => {
         const img = document.querySelector('.mh-nv-fig img'); const box = document.querySelector('[data-xmas-novel-box]');
