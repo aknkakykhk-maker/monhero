@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c86768afa8ef8592
+// source-sha256: b153cc0d6223ff72
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -176086,16 +176086,49 @@ const XMAS_NOVEL_DEATH_ART = Object.freeze({
     w: 1682,
     h: 798,
     flip: true
+  },
+  atsu_twisted: {
+    src: 'images/story-sil/deaths_22_atsu_twisted_alt_high_angle.png',
+    w: 1713,
+    h: 939
+  },
+  sorashido_twisted: {
+    src: 'images/story-sil/deaths_23_sorashido_twisted_alt_high_angle.png',
+    w: 1681,
+    h: 946
+  },
+  atsu_side: {
+    src: 'images/story-sil/deaths_24_atsu_side.png',
+    w: 1670,
+    h: 556
+  },
+  sorashido_side: {
+    src: 'images/story-sil/deaths_25_sorashido_side.png',
+    w: 1667,
+    h: 516
+  },
+  atsu_crouch: {
+    src: 'images/story-sil/deaths_26_atsu_crouch.png',
+    w: 1547,
+    h: 1055,
+    up: true
+  },
+  sorashido_crouch: {
+    src: 'images/story-sil/deaths_27_sorashido_crouch.png',
+    w: 1204,
+    h: 1234,
+    up: true
   }
 });
-const XMAS_NOVEL_DEATH_POSE_WORDS = Object.freeze([['desk', /突っ伏/], ['sit', /椅子|座りこ|座った|もたれ|うずくま/], ['supine', /仰向け|あおむけ|見上げ/], ['twisted', /ねじれ/], ['side', /横向き/]]);
+const XMAS_NOVEL_DEATH_POSE_WORDS = Object.freeze([['desk', /突っ伏/], ['crouch', /うずくま/], ['sit', /椅子|座りこ|座った|もたれ/], ['supine', /仰向け|あおむけ|見上げ/], ['twisted', /ねじれ/], ['side', /横向き/]]);
 const xmasNovelDeathTexts = (rows, who, flags) => {
   const lead = flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu';
   const res = b => b === 'lead' ? lead : b === 'partner' ? lead === 'atsu' ? 'sorashido' : 'atsu' : b;
   const list = Array.isArray(rows) ? rows.filter(r => r && r.body) : [];
   const own = list.filter(r => r.body === who || Array.isArray(r.bodyWith) && r.bodyWith.includes(who));
   const role = list.filter(r => /^(lead|partner)$/.test(r.body) && res(r.body) === who);
-  return [...own, ...role].map(r => String(r.x || ''));
+  const rec = Array.isArray(rows) ? rows.filter(r => r && !r.body && r.death && res(r.death.w) === who) : [];
+  return [...own, ...role, ...rec].map(r => String(r.x || ''));
 };
 const xmasNovelDeathArtFor = (who, rows, flags, others = []) => {
   if (!who) return null;

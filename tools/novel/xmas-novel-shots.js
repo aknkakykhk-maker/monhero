@@ -626,6 +626,7 @@ const SHOTS_DEATH_SIL = [
   ['2-X-6a', 1, 'atsu-reach'], ['2-X-6s', 2, 'sorashido-reach'], ['5-X-4a', 1, 'atsu-desk'], ['5-X-4s', 2, 'sorashido-desk'], ['10-X-10a', 1, 'atsu-supine'], ['10-X-10s', 2, 'sorashido-supine'],
   ['M5-5s', 1, 'atsu-sit'], ['M5-5a', 1, 'sorashido-sit'], ['12-6-1', 1, 'kanon'], ['DK-1-Z-5', 1, 'issa'], ['DK-8-X-9', 1, 'kiki'], ['JS-2-12', 1, 'kyuko'],
   ['WZ-4-10', 1, 'ichika'], ['WZ-5-17', 1, 'dra'], ['WZ-6-16', 1, 'myua'], ['WZ-8A-7b', 1, 'atsu-kyuko'],
+  ['2-Y-13a', 1, 'atsu-twisted'], ['2-Y-13s', 2, 'sorashido-twisted'], ['1-X-9a', 1, 'atsu-side'], ['1-X-9s', 2, 'sorashido-side'], ['WZ-8A-14', 1, 'sorashido-side-fire'],
 ].map(([row, side, name]) => ({ name: `dsil-${name}`, row, side, endings: ['END-G'], panel: {}, wait: 12000, label: `死の場面の影 ${name}(縦)` }));
 SHOTS_DEATH_SIL.push({ name: 'dsil-atsu-kyuko-yoko', row: 'WZ-8A-7b', side: 1, endings: ['END-G'], panel: {}, wait: 12000, land: true, label: '死の場面の影 2人(横)' });
 SHOTS_DEATH_SIL.push({ name: 'dsil-shirase-sit-yoko', row: '5-4-5', side: 1, endings: ['END-G'], panel: {}, wait: 12000, land: true, label: '死の場面の影 座る(横)' });
