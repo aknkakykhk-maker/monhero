@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e57ae56d77249181
+// generated-sha256: 65d6e41cfb6ec5ef
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -69687,6 +69687,154 @@ const xmasNovelPanelApply = (panel, row) => {
 };
 // その行でパネルが変わった人(画面で目立たせる)
 const xmasNovelPanelChanged = (before, after) => XMAS_NOVEL_CAST.map((c) => c.id).filter((id) => (before || {})[id] !== (after || {})[id]);
+// ---- 登場人物の一覧を、いまいる場所から求め直す(2026-12-01 社長「残りのメンバーの表示の仕組みってどうなってんの？作りからしておかしいよね？」→ 作りから直す・r1201-018) ----
+//  前は、通った panel 行を cur.panel に積み上げて表示していた。結末の死・地図の跳び・章からの読み直し・名簿の並びの判で、
+//  物語と違う人が暗くなった。今は「場面の入口で誰がどの状態か」の表を台本の panel 行と場面のつながりから一度だけ求め、
+//  表示はいつも「入口の状態 + その場面でいまの行までの panel 行」で出す。cur.panel は保存の形のため持ち歩くが、表示には使わない。
+//  ・表は、物語の頭から、場面の「次」・問いの行き先・返しの行き先をたどって作る。結末から出る道(「選び直す」で問いへ戻る)はたどらない
+//    (戻った先は問いの時点の状態なので、結末の死を持ち帰らない)
+//  ・panel 行の条件に使うフラグ(いまは f_A1: あつ派/ソラシド派)ごとに別の表を持つ
+//  ・同じ場面に違う状態で入れる所(END-A・END-X16)は、その先に panel 行が無いので表示に出ない(検査 xmas-novel-cast-check.js が見張る)
+const xmasNovelCastCache = new WeakMap();
+// panel 行の条件に使うフラグと、その値の組(f_A1: [1, 2] など)
+const xmasNovelCastKeys = (script) => {
+  const vals = {};
+  xmasNovelScenes(script).forEach((s) => (s.rows || []).forEach((r) => {
+    if (!r || r.t !== 'panel' || !r.c || !Array.isArray(r.c.any)) return;
+    r.c.any.forEach((g) => (g && Array.isArray(g.all) ? g.all : []).forEach((a) => { if (a && /^f_\w+$/.test(a.k) && Number.isFinite(a.v)) (vals[a.k] = vals[a.k] || new Set()).add(a.v); }));
+  }));
+  const keys = Object.keys(vals).sort();
+  let combos = [{}];
+  keys.forEach((k) => { combos = combos.flatMap((c) => [...vals[k]].sort((x, y) => x - y).map((v) => ({ ...c, [k]: v }))); });
+  return { keys, combos };
+};
+const xmasNovelCastVariant = (keys, flags) => keys.map((k) => `${k}=${flags && Number.isFinite(flags[k]) ? flags[k] : 0}`).join('&');
+const xmasNovelCastStateKey = (st) => XMAS_NOVEL_CAST.map((c) => (st && st[c.id]) || '').join(',');
+// panel 行の ops だけを当てる(判 stamp は、名指しした人が分かる時に xmasNovelCastAt で当てる)
+//   古い書き方(missing / hurt / dead に人を並べる行)も、同じ ops として当てる
+const xmasNovelCastOps = (st, row) => {
+  const old = [['missing', row.missing], ['hurt', row.hurt], ['dead', row.dead]].flatMap(([k, ids]) => (Array.isArray(ids) ? ids.map((id) => ({ id, st: k })) : []));
+  return xmasNovelPanelApply(st, { ops: [...(row.ops || []), ...old] });
+};
+// 行き先(場面ID・行ID)の、入りうる場所。場面IDなら同じ仲間(C3-1a / C8-1m など)も全部
+const xmasNovelCastTargets = (script, to) => {
+  if (!to || to === 'END') return [];
+  const scenes = xmasNovelScenes(script);
+  if (scenes.some((s) => s.id === to)) { const b = xmasNovelSceneBase(to); return scenes.filter((s) => s.id === to || xmasNovelSceneBase(s.id) === b).map((s) => ({ scene: s.id, idx: 0 })); }
+  const r = xmasNovelFindRow(script, to);
+  return r ? [{ scene: r.scene.id, idx: r.idx }] : [];
+};
+// 場面の終わりの次(「次」が無い時は台本の並びで、条件の付いた場面は条件の無い場面まで全部)
+const xmasNovelCastNext = (script, scene) => {
+  if (!scene || xmasNovelIsEnding(scene) || scene.past) return [];
+  if (scene.next && scene.next !== 'END') { const t = xmasNovelCastTargets(script, scene.next); if (t.length) return t; }
+  const scenes = xmasNovelScenes(script);
+  const i = scenes.findIndex((s) => s.id === scene.id);
+  const base = xmasNovelSceneBase(scene.id);
+  const out = [];
+  for (let j = i + 1; j < scenes.length; j += 1) {
+    const s = scenes[j];
+    if (xmasNovelIsEnding(s)) break;
+    if (s.jumpOnly || xmasNovelSceneBase(s.id) === base) continue;
+    out.push({ scene: s.id, idx: 0 });
+    if (!s.cond) break;
+  }
+  return out;
+};
+// 表: { keys, at: { 場面ID: { 派: 入口の状態 | null(違う状態で入れる) } }, rows: { "場面ID#行": { 派: [状態…] } }(行の途中へ入る所・検査用) }
+const xmasNovelCastTable = (script) => {
+  if (!script || typeof script !== 'object') return { keys: [], at: {}, rows: {} };
+  if (xmasNovelCastCache.has(script)) return xmasNovelCastCache.get(script);
+  const scenes = xmasNovelScenes(script);
+  const byId = new Map(scenes.map((s) => [s.id, s]));
+  const { keys, combos } = xmasNovelCastKeys(script);
+  const at = {}; const rows = {};
+  const seen = new Set(); const work = [];
+  const push = (scene, idx, st, flags, v) => {
+    const k = `${scene}#${idx}#${v}#${xmasNovelCastStateKey(st)}`;
+    if (seen.has(k)) return;
+    seen.add(k); work.push({ scene, idx, st, flags, v });
+  };
+  const first = scenes.find((s) => !xmasNovelIsEnding(s) && !s.cond);
+  if (first) combos.forEach((f) => push(first.id, 0, {}, f, xmasNovelCastVariant(keys, f)));
+  for (let guard = 0; work.length && guard < 200000; guard += 1) {
+    const { scene: sid, idx, st: st0, flags, v } = work.pop();
+    const sc = byId.get(sid);
+    if (!sc) continue;
+    const slot = idx === 0 ? (at[sid] = at[sid] || {}) : (rows[`${sid}#${idx}`] = rows[`${sid}#${idx}`] || {});
+    if (idx === 0) { const was = slot[v]; slot[v] = was === undefined ? st0 : (was && xmasNovelCastStateKey(was) === xmasNovelCastStateKey(st0) ? was : null); }
+    else (slot[v] = slot[v] || []).push(st0);
+    const ending = xmasNovelIsEnding(sc);
+    let st = st0; let through = true;
+    const list = sc.rows || [];
+    for (let i = idx; i < list.length; i += 1) {
+      const r = list[i];
+      if (!r) continue;
+      if (r.t === 'panel' && xmasNovelCondOk(r.c, { flags })) st = xmasNovelCastOps(st, r);
+      if (ending) continue; // 結末から出る道(選び直す)はたどらない
+      const tos = [];
+      if (r.to) tos.push(r.to);
+      if (r.t === 'q') {
+        (r.options || []).forEach((o) => { if (o && o.to) tos.push(o.to); });
+        Object.keys(r.replies || {}).forEach((k) => (r.replies[k] || []).forEach((x) => { if (x && x.to) tos.push(x.to); }));
+        Object.keys(r.route || {}).forEach((k) => tos.push(r.route[k]));
+      }
+      tos.forEach((t) => xmasNovelCastTargets(script, t).forEach((p) => push(p.scene, p.idx, st, flags, v)));
+      if (r.to && r.t !== 'q') { through = false; break; }
+    }
+    if (through && !ending) xmasNovelCastNext(script, sc).forEach((p) => push(p.scene, p.idx, st, flags, v));
+  }
+  const out = { keys, at, rows };
+  xmasNovelCastCache.set(script, out);
+  return out;
+};
+// 黒いサンタの判(stamp)が付く人。名簿の並びではなく、台本の文のとおり(r1201-018)。
+//   'acc' … 推理で名指しした人(その夜、封じた部屋から消える) / 人のid … その人 / null … 文が誰とも言わない(判は付けない・窓口に確認中)
+//   名指しした人が別の行の人と同じ・もう暗い人のときは、その行では誰にも付けない。stamp 'all' は、のこった人みんな
+const XMAS_NOVEL_STAMP_WHO = Object.freeze({
+  'B-6': 'acc', // 名前を書いた扉の部屋が空っぽ(犯人にした人の姿が無い)
+  'B-8': 'kiki', // ききの見張りのノートが途中で止まる(ききを名指しした時は「見張りの椅子が1つ空」で誰か書かない)
+  'B-10': 'dra', // 台所の床にドラの帽子と割れたカップ
+  'B-11e': 'ichika', // 開かずの部屋でイチーカの悲鳴(イチーカを名指しした時は「2階の奥」で誰か書かない)
+  'B-11g': null, // 割れたノートパソコン(ワトソンくん・一覧に居ない)/ 探偵の帽子(持ち主を書かない)
+});
+const xmasNovelStampWho = (script, cur, row) => {
+  if (!row || !row.stamp || row.stamp === 'all') return null;
+  const who = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_STAMP_WHO, row.id) ? XMAS_NOVEL_STAMP_WHO[row.id] : null;
+  if (who === 'acc') return xmasNovelAccusedOf(script, cur);
+  if (!who) return null;
+  // 名指しした人の行で、もうその人に判が付いている(ききを名指し → B-8 の文は誰とも言わない)
+  if (who === xmasNovelAccusedOf(script, cur)) return null;
+  return who;
+};
+const xmasNovelCastStamp = (script, cur, st, row) => {
+  if (!row || !row.stamp) return st;
+  const dark = (id) => st[id] === 'dead' || st[id] === 'santa';
+  if (row.stamp === 'all') { const next = { ...st }; XMAS_NOVEL_CAST.forEach((c) => { if (!dark(c.id)) next[c.id] = 'santa'; }); return next; }
+  const who = xmasNovelStampWho(script, cur, row);
+  return who && xmasNovelCastOf(who) && XMAS_NOVEL_CAST.some((c) => c.id === who) && !dark(who) ? { ...st, [who]: 'santa' } : st;
+};
+// いまの場所(cur.scene と cur.idx)での登場人物の状態。opts.before … いまの行を当てる前(その行で変わった人を出すのに使う)
+const xmasNovelCastAt = (script, cur, opts = {}) => {
+  const sc = cur ? xmasNovelSceneById(script, cur.scene) : null;
+  if (!sc) return {};
+  const t = xmasNovelCastTable(script);
+  const flags = (cur && cur.flags) || {};
+  const slot = t.at[sc.id] || {};
+  let st = slot[xmasNovelCastVariant(t.keys, flags)];
+  if (st === undefined) { const vs = Object.values(slot); st = vs.length && vs.every((x) => x && xmasNovelCastStateKey(x) === xmasNovelCastStateKey(vs[0])) ? vs[0] : {}; } // 派を選ぶ前(f_A1 が無い)は、派で違わない時だけ
+  st = { ...(st || {}) };
+  const idx = Math.max(0, Number(cur.idx) || 0);
+  const list = sc.rows || [];
+  const end = Math.min(list.length - 1, opts.before ? idx - 1 : idx);
+  const ctx = { flags };
+  for (let i = 0; i <= end; i += 1) {
+    const r = list[i];
+    if (!r || r.t !== 'panel' || !xmasNovelCondOk(r.c, ctx)) continue;
+    st = xmasNovelCastStamp(script, cur, xmasNovelCastOps(st, r), r);
+  }
+  return st;
+};
 const xmasNovelSetFlags = (flags, sets) => {
   const next = { ...(flags || {}) };
   (sets || []).forEach((s) => {
@@ -69886,12 +70034,24 @@ const xmasNovelOptionSeen = (script, cur, o, seen, readScenes) => {
   return rs.has(sc.id) ? 'read' : 'new';
 };
 // いちばんあとに「人を選ぶ」推理で選んだ人(台詞の {犯人にした人})。選んでいなければ null
+// 人を選ぶ問いの id(台本の並び順)。台本ごとに1回だけ集める(前は呼ぶたびに台本の全行を見ていた)
+const xmasNovelPersonQCache = new WeakMap();
+const xmasNovelPersonQs = (script) => {
+  if (!script || typeof script !== 'object') return [];
+  if (!xmasNovelPersonQCache.has(script)) {
+    const ids = [];
+    xmasNovelScenes(script).forEach((s) => (s.rows || []).forEach((r) => { if (r && r.t === 'q' && r.kind === 'person') ids.push(r.id); }));
+    xmasNovelPersonQCache.set(script, ids);
+  }
+  return xmasNovelPersonQCache.get(script);
+};
 const xmasNovelAccusedOf = (script, cur) => {
   let found = null;
-  xmasNovelScenes(script).forEach((s) => (s.rows || []).forEach((r) => {
-    const a = r && r.t === 'q' && r.kind === 'person' && cur && cur.ans ? cur.ans[r.id] : null;
+  if (!cur || !cur.ans) return null;
+  xmasNovelPersonQs(script).forEach((id) => {
+    const a = cur.ans[id];
     if (a && typeof a.pick === 'string' && xmasNovelCastOf(a.pick)) found = a.pick;
-  }));
+  });
   return found;
 };
 // 人を選ぶ問いの候補(12人)
@@ -79492,20 +79652,21 @@ const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, 
     })}
   </div>
 );
-// 古い書き方(行方不明: きゅうこ / 亡くなった: 黒羽)の行は、その行の分も重ねる
-const xmasNovelPanelStates = (panel, row) => {
-  const s = { ...(panel || {}) };
-  if (!row) return s;
-  (row.missing || []).forEach((id) => { s[id] = 'missing'; });
-  (row.hurt || []).forEach((id) => { s[id] = 'hurt'; });
-  (row.dead || []).forEach((id) => { s[id] = 'dead'; });
-  return s;
-};
+// 登場人物の状態は、いまの場所から表で求め直す(xmasNovelCastAt・r1201-018)。古い書き方(missing / hurt / dead に人を並べる行)も表の側で当てる
 // 登場人物の窓の下の文の枠(行の文が空のとき)。前は「登場人物」とだけ出て、文が空に見えた(死の見せ方の作り直し)。
 //  その行で変わった人を書き、のこった人数で締める。変わった人がいなければ、のこった人数だけ。窓に出ていることしか書かない(ネタバレにしない)
 const xmasNovelNamesJoin = (ids) => {
   const n = ids.map((id) => { const c = xmasNovelCastOf(id); return c ? c.name : ''; }).filter(Boolean);
   return n.length <= 1 ? (n[0] || '') : `${n.slice(0, -1).join('、')}と${n[n.length - 1]}`;
+};
+// panel 行の下の文。台本の見出しの「登場人物 12人」は、全員そろっている時(人物紹介)だけそのまま出し、
+//   誰かが欠けた後は、表から求めた「のこったのは◯人」にする(前は第八章の終わり・結末でも「12人」と出ていた)
+const xmasNovelPanelText = (row, states, changed) => {
+  const x = row && typeof row.x === 'string' ? row.x.trim() : '';
+  const s = states || {};
+  if (x && !/^登場人物\s*\d+人$/.test(x)) return x;
+  if (x && XMAS_NOVEL_CAST.every((c) => !s[c.id])) return `登場人物 ${XMAS_NOVEL_CAST.length}人`;
+  return xmasNovelPanelLine(s, changed);
 };
 const xmasNovelPanelLine = (states, changed) => {
   const s = states || {};
@@ -81155,7 +81316,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     let panelChanged = [];
     if (next.row.t === 'clue' || next.row.t === 'flag' || next.row.t === 'panel') {
       cur = xmasNovelApplyRow(cur, next.row);
-      if (next.row.t === 'panel') { panelChanged = xmasNovelPanelChanged(next.cur.panel, cur.panel); if (next.row.stamp) xmasNovelSe('impact'); }
+      // 変わった人は、表(いまの場所から求め直す登場人物・r1201-018)のこの行の前と後で比べる。持ち歩いた cur.panel は見ない
+      if (next.row.t === 'panel') { panelChanged = xmasNovelPanelChanged(xmasNovelCastAt(S, cur, { before: true }), xmasNovelCastAt(S, cur)); if (next.row.stamp) xmasNovelSe('impact'); }
     }
     const settled = { ...next, cur, panelChanged };
     if (next.row.t === 'q' && !replayRef.current && routeRef.current) putRoute(xmasNovelRouteRecord(routeRef.current, S, cur)); // 分かれ道の状態(r1126-102)
@@ -81509,7 +81671,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div key={`panel-${row.id}`} className={`mh-nv-panelin mh-nv-panelbox${panelIntro && panelIntro.id === row.id ? ` intro${panelIntro.fast ? ' fast' : ''}${panelIntro.done ? ' done' : ''}` : ''}`} data-xmas-novel-panel data-xmas-novel-intro-panel={panelIntro && panelIntro.id === row.id ? (panelIntro.done ? 'done' : 'play') : undefined}>
               <div className="mh-nv-panelhead mh-nv-serif mh-nv-gold">登場人物</div>
               <div className="mh-nv-panelrule" />
-              <XmasNovelCast states={xmasNovelPanelStates(st && st.cur && st.cur.panel, row)} changed={(st && st.panelChanged) || []} big />
+              <XmasNovelCast states={xmasNovelCastAt(S, st && st.cur)} changed={(st && st.panelChanged) || []} big />
             </div>
           </div>
         )}
@@ -81520,7 +81682,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div className={`mh-nv-text${isBand ? (xmasNovelIsSeRow(row) ? ' se mh-nv-serif' : ` band mh-nv-serif${Array.isArray(row.fx) && row.fx.includes('letter') ? ' letter' : ''}`) : ''}${isLine ? ' say' : ''}`} data-xmas-novel-text data-xmas-novel-kind={isBand ? (xmasNovelIsSeRow(row) ? 'se' : 'band') : isLine ? 'line' : row.t}
               key={`text-${row.id}-${reply ? reply.i : ''}`} data-tx={textFx || undefined} data-typing={typing ? '' : undefined} data-xmas-novel-hold={holding ? '' : undefined} data-pace={skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined}>
               {row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`)
-                : row.t === 'panel' ? xmasNovelWrap(row.x || xmasNovelPanelLine(xmasNovelPanelStates(st && st.cur && st.cur.panel, row), (st && st.panelChanged) || []))
+                : row.t === 'panel' ? xmasNovelWrap(xmasNovelPanelText(row, xmasNovelCastAt(S, st && st.cur), (st && st.panelChanged) || []))
                 : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName))
                 : isBand && xmasNovelIsSeRow(row) ? <XmasNovelSeText text={text} shown={shown} ruby={rowRuby && rowRuby.text} />
                 : isLine ? <XmasNovelSayText text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />

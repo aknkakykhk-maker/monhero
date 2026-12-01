@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 45cd4818a44ec2fc
+// source-sha256: 1b514475b8bfbf7b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117762,6 +117762,221 @@ const xmasNovelPanelApply = (panel, row) => {
   return next;
 };
 const xmasNovelPanelChanged = (before, after) => XMAS_NOVEL_CAST.map(c => c.id).filter(id => (before || {})[id] !== (after || {})[id]);
+const xmasNovelCastCache = new WeakMap();
+const xmasNovelCastKeys = script => {
+  const vals = {};
+  xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
+    if (!r || r.t !== 'panel' || !r.c || !Array.isArray(r.c.any)) return;
+    r.c.any.forEach(g => (g && Array.isArray(g.all) ? g.all : []).forEach(a => {
+      if (a && /^f_\w+$/.test(a.k) && Number.isFinite(a.v)) (vals[a.k] = vals[a.k] || new Set()).add(a.v);
+    }));
+  }));
+  const keys = Object.keys(vals).sort();
+  let combos = [{}];
+  keys.forEach(k => {
+    combos = combos.flatMap(c => [...vals[k]].sort((x, y) => x - y).map(v => ({
+      ...c,
+      [k]: v
+    })));
+  });
+  return {
+    keys,
+    combos
+  };
+};
+const xmasNovelCastVariant = (keys, flags) => keys.map(k => `${k}=${flags && Number.isFinite(flags[k]) ? flags[k] : 0}`).join('&');
+const xmasNovelCastStateKey = st => XMAS_NOVEL_CAST.map(c => st && st[c.id] || '').join(',');
+const xmasNovelCastOps = (st, row) => {
+  const old = [['missing', row.missing], ['hurt', row.hurt], ['dead', row.dead]].flatMap(([k, ids]) => Array.isArray(ids) ? ids.map(id => ({
+    id,
+    st: k
+  })) : []);
+  return xmasNovelPanelApply(st, {
+    ops: [...(row.ops || []), ...old]
+  });
+};
+const xmasNovelCastTargets = (script, to) => {
+  if (!to || to === 'END') return [];
+  const scenes = xmasNovelScenes(script);
+  if (scenes.some(s => s.id === to)) {
+    const b = xmasNovelSceneBase(to);
+    return scenes.filter(s => s.id === to || xmasNovelSceneBase(s.id) === b).map(s => ({
+      scene: s.id,
+      idx: 0
+    }));
+  }
+  const r = xmasNovelFindRow(script, to);
+  return r ? [{
+    scene: r.scene.id,
+    idx: r.idx
+  }] : [];
+};
+const xmasNovelCastNext = (script, scene) => {
+  if (!scene || xmasNovelIsEnding(scene) || scene.past) return [];
+  if (scene.next && scene.next !== 'END') {
+    const t = xmasNovelCastTargets(script, scene.next);
+    if (t.length) return t;
+  }
+  const scenes = xmasNovelScenes(script);
+  const i = scenes.findIndex(s => s.id === scene.id);
+  const base = xmasNovelSceneBase(scene.id);
+  const out = [];
+  for (let j = i + 1; j < scenes.length; j += 1) {
+    const s = scenes[j];
+    if (xmasNovelIsEnding(s)) break;
+    if (s.jumpOnly || xmasNovelSceneBase(s.id) === base) continue;
+    out.push({
+      scene: s.id,
+      idx: 0
+    });
+    if (!s.cond) break;
+  }
+  return out;
+};
+const xmasNovelCastTable = script => {
+  if (!script || typeof script !== 'object') return {
+    keys: [],
+    at: {},
+    rows: {}
+  };
+  if (xmasNovelCastCache.has(script)) return xmasNovelCastCache.get(script);
+  const scenes = xmasNovelScenes(script);
+  const byId = new Map(scenes.map(s => [s.id, s]));
+  const {
+    keys,
+    combos
+  } = xmasNovelCastKeys(script);
+  const at = {};
+  const rows = {};
+  const seen = new Set();
+  const work = [];
+  const push = (scene, idx, st, flags, v) => {
+    const k = `${scene}#${idx}#${v}#${xmasNovelCastStateKey(st)}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    work.push({
+      scene,
+      idx,
+      st,
+      flags,
+      v
+    });
+  };
+  const first = scenes.find(s => !xmasNovelIsEnding(s) && !s.cond);
+  if (first) combos.forEach(f => push(first.id, 0, {}, f, xmasNovelCastVariant(keys, f)));
+  for (let guard = 0; work.length && guard < 200000; guard += 1) {
+    const {
+      scene: sid,
+      idx,
+      st: st0,
+      flags,
+      v
+    } = work.pop();
+    const sc = byId.get(sid);
+    if (!sc) continue;
+    const slot = idx === 0 ? at[sid] = at[sid] || {} : rows[`${sid}#${idx}`] = rows[`${sid}#${idx}`] || {};
+    if (idx === 0) {
+      const was = slot[v];
+      slot[v] = was === undefined ? st0 : was && xmasNovelCastStateKey(was) === xmasNovelCastStateKey(st0) ? was : null;
+    } else (slot[v] = slot[v] || []).push(st0);
+    const ending = xmasNovelIsEnding(sc);
+    let st = st0;
+    let through = true;
+    const list = sc.rows || [];
+    for (let i = idx; i < list.length; i += 1) {
+      const r = list[i];
+      if (!r) continue;
+      if (r.t === 'panel' && xmasNovelCondOk(r.c, {
+        flags
+      })) st = xmasNovelCastOps(st, r);
+      if (ending) continue;
+      const tos = [];
+      if (r.to) tos.push(r.to);
+      if (r.t === 'q') {
+        (r.options || []).forEach(o => {
+          if (o && o.to) tos.push(o.to);
+        });
+        Object.keys(r.replies || {}).forEach(k => (r.replies[k] || []).forEach(x => {
+          if (x && x.to) tos.push(x.to);
+        }));
+        Object.keys(r.route || {}).forEach(k => tos.push(r.route[k]));
+      }
+      tos.forEach(t => xmasNovelCastTargets(script, t).forEach(p => push(p.scene, p.idx, st, flags, v)));
+      if (r.to && r.t !== 'q') {
+        through = false;
+        break;
+      }
+    }
+    if (through && !ending) xmasNovelCastNext(script, sc).forEach(p => push(p.scene, p.idx, st, flags, v));
+  }
+  const out = {
+    keys,
+    at,
+    rows
+  };
+  xmasNovelCastCache.set(script, out);
+  return out;
+};
+const XMAS_NOVEL_STAMP_WHO = Object.freeze({
+  'B-6': 'acc',
+  'B-8': 'kiki',
+  'B-10': 'dra',
+  'B-11e': 'ichika',
+  'B-11g': null
+});
+const xmasNovelStampWho = (script, cur, row) => {
+  if (!row || !row.stamp || row.stamp === 'all') return null;
+  const who = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_STAMP_WHO, row.id) ? XMAS_NOVEL_STAMP_WHO[row.id] : null;
+  if (who === 'acc') return xmasNovelAccusedOf(script, cur);
+  if (!who) return null;
+  if (who === xmasNovelAccusedOf(script, cur)) return null;
+  return who;
+};
+const xmasNovelCastStamp = (script, cur, st, row) => {
+  if (!row || !row.stamp) return st;
+  const dark = id => st[id] === 'dead' || st[id] === 'santa';
+  if (row.stamp === 'all') {
+    const next = {
+      ...st
+    };
+    XMAS_NOVEL_CAST.forEach(c => {
+      if (!dark(c.id)) next[c.id] = 'santa';
+    });
+    return next;
+  }
+  const who = xmasNovelStampWho(script, cur, row);
+  return who && xmasNovelCastOf(who) && XMAS_NOVEL_CAST.some(c => c.id === who) && !dark(who) ? {
+    ...st,
+    [who]: 'santa'
+  } : st;
+};
+const xmasNovelCastAt = (script, cur, opts = {}) => {
+  const sc = cur ? xmasNovelSceneById(script, cur.scene) : null;
+  if (!sc) return {};
+  const t = xmasNovelCastTable(script);
+  const flags = cur && cur.flags || {};
+  const slot = t.at[sc.id] || {};
+  let st = slot[xmasNovelCastVariant(t.keys, flags)];
+  if (st === undefined) {
+    const vs = Object.values(slot);
+    st = vs.length && vs.every(x => x && xmasNovelCastStateKey(x) === xmasNovelCastStateKey(vs[0])) ? vs[0] : {};
+  }
+  st = {
+    ...(st || {})
+  };
+  const idx = Math.max(0, Number(cur.idx) || 0);
+  const list = sc.rows || [];
+  const end = Math.min(list.length - 1, opts.before ? idx - 1 : idx);
+  const ctx = {
+    flags
+  };
+  for (let i = 0; i <= end; i += 1) {
+    const r = list[i];
+    if (!r || r.t !== 'panel' || !xmasNovelCondOk(r.c, ctx)) continue;
+    st = xmasNovelCastStamp(script, cur, xmasNovelCastOps(st, r), r);
+  }
+  return st;
+};
 const xmasNovelSetFlags = (flags, sets) => {
   const next = {
     ...(flags || {})
@@ -118114,12 +118329,25 @@ const xmasNovelOptionSeen = (script, cur, o, seen, readScenes) => {
   const rs = readScenes || xmasNovelReadScenes(seen && seen.read);
   return rs.has(sc.id) ? 'read' : 'new';
 };
+const xmasNovelPersonQCache = new WeakMap();
+const xmasNovelPersonQs = script => {
+  if (!script || typeof script !== 'object') return [];
+  if (!xmasNovelPersonQCache.has(script)) {
+    const ids = [];
+    xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
+      if (r && r.t === 'q' && r.kind === 'person') ids.push(r.id);
+    }));
+    xmasNovelPersonQCache.set(script, ids);
+  }
+  return xmasNovelPersonQCache.get(script);
+};
 const xmasNovelAccusedOf = (script, cur) => {
   let found = null;
-  xmasNovelScenes(script).forEach(s => (s.rows || []).forEach(r => {
-    const a = r && r.t === 'q' && r.kind === 'person' && cur && cur.ans ? cur.ans[r.id] : null;
+  if (!cur || !cur.ans) return null;
+  xmasNovelPersonQs(script).forEach(id => {
+    const a = cur.ans[id];
     if (a && typeof a.pick === 'string' && xmasNovelCastOf(a.pick)) found = a.pick;
-  }));
+  });
   return found;
 };
 const xmasNovelPersonChoices = () => XMAS_NOVEL_CAST.map(c => ({
@@ -180008,28 +180236,19 @@ const XmasNovelCast = ({
     }
   }, inner);
 }));
-const xmasNovelPanelStates = (panel, row) => {
-  const s = {
-    ...(panel || {})
-  };
-  if (!row) return s;
-  (row.missing || []).forEach(id => {
-    s[id] = 'missing';
-  });
-  (row.hurt || []).forEach(id => {
-    s[id] = 'hurt';
-  });
-  (row.dead || []).forEach(id => {
-    s[id] = 'dead';
-  });
-  return s;
-};
 const xmasNovelNamesJoin = ids => {
   const n = ids.map(id => {
     const c = xmasNovelCastOf(id);
     return c ? c.name : '';
   }).filter(Boolean);
   return n.length <= 1 ? n[0] || '' : `${n.slice(0, -1).join('、')}と${n[n.length - 1]}`;
+};
+const xmasNovelPanelText = (row, states, changed) => {
+  const x = row && typeof row.x === 'string' ? row.x.trim() : '';
+  const s = states || {};
+  if (x && !/^登場人物\s*\d+人$/.test(x)) return x;
+  if (x && XMAS_NOVEL_CAST.every(c => !s[c.id])) return `登場人物 ${XMAS_NOVEL_CAST.length}人`;
+  return xmasNovelPanelLine(s, changed);
 };
 const xmasNovelPanelLine = (states, changed) => {
   const s = states || {};
@@ -182864,7 +183083,9 @@ const XmasNovelScreen = ({
     if (next.row.t === 'clue' || next.row.t === 'flag' || next.row.t === 'panel') {
       cur = xmasNovelApplyRow(cur, next.row);
       if (next.row.t === 'panel') {
-        panelChanged = xmasNovelPanelChanged(next.cur.panel, cur.panel);
+        panelChanged = xmasNovelPanelChanged(xmasNovelCastAt(S, cur, {
+          before: true
+        }), xmasNovelCastAt(S, cur));
         if (next.row.stamp) xmasNovelSe('impact');
       }
     }
@@ -183619,7 +183840,7 @@ const XmasNovelScreen = ({
   }, "登場人物"), React.createElement("div", {
     className: "mh-nv-panelrule"
   }), React.createElement(XmasNovelCast, {
-    states: xmasNovelPanelStates(st && st.cur && st.cur.panel, row),
+    states: xmasNovelCastAt(S, st && st.cur),
     changed: st && st.panelChanged || [],
     big: true
   }))), (isLine || isBand || row && (row.t === 'clue' || row.t === 'panel' || row.t === 'q')) && !(card && card.kind !== 'band') && React.createElement("div", {
@@ -183645,7 +183866,7 @@ const XmasNovelScreen = ({
     "data-typing": typing ? '' : undefined,
     "data-xmas-novel-hold": holding ? '' : undefined,
     "data-pace": skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined
-  }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(row.x || xmasNovelPanelLine(xmasNovelPanelStates(st && st.cur && st.cur.panel, row), st && st.panelChanged || [])) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
+  }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(xmasNovelPanelText(row, xmasNovelCastAt(S, st && st.cur), st && st.panelChanged || [])) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
     text: text,
     shown: shown,
     ruby: rowRuby && rowRuby.text
