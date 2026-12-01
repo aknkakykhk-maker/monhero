@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1b514475b8bfbf7b
+// source-sha256: cf9e2cd8066d01ab
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -119332,11 +119332,6 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "happy",
       "k": "C0-2:0-35d"
     }, {
-      "id": "0-35e",
-      "t": "band",
-      "x": "きゅうこ自身の箱は、もう包み終わっていた。何を買ったのか聞かれても、「ないしょだよぉ」と笑うだけだった",
-      "k": "C0-2:0-35e"
-    }, {
       "id": "0-36",
       "t": "line",
       "w": "dra",
@@ -119557,16 +119552,14 @@ const XMAS_NOVEL_SCRIPT = {
       "k": "C1-1:1-1-7"
     }, {
       "id": "1-1-8",
-      "t": "line",
-      "w": "kyuko",
-      "x": "(ペンションを見上げて、少しの間、立ち止まっている)",
-      "e": "normal",
+      "t": "band",
+      "x": "何人かが、足を止めてペンションを見上げた。ももすけは屋根の上の風見鶏から目を離さず、えるびんは、来た山道を一度だけ振り返る。きゅうこは、玄関の灯りを見ていた",
       "k": "C1-1:1-1-8"
     }, {
       "id": "1-1-9",
       "t": "line",
-      "w": "momosuke",
-      "x": "きゅうちゃん、どしたの？ 寒い？w",
+      "w": "myua",
+      "x": "みんな、どしたの？ 固まっちゃって。寒い？w",
       "e": "normal",
       "k": "C1-1:1-1-9"
     }, {
@@ -119576,6 +119569,13 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "何でもないって。……きれいだなって思っただけ笑",
       "e": "happy",
       "k": "C1-1:1-1-10"
+    }, {
+      "id": "1-1-10f",
+      "t": "line",
+      "w": "momosuke",
+      "x": "……ももも。あの風見鶏、なんか、見たことある気がしただけw",
+      "e": "troubled",
+      "k": "C1-1:1-1-10f"
     }, {
       "id": "1-1-10z[end_G=1]",
       "c": {
@@ -119952,7 +119952,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "1-4-6",
       "t": "line",
       "w": "kyuko",
-      "x": "ほい、それ、俺がやるよぉ。古い時計、好きなんだ。……針、指で動かせるやつだね",
+      "x": "ほい、それ、俺がやるよぉ。古い時計、好きなんだ",
       "e": "normal",
       "k": "C1-4:1-4-6"
     }, {
@@ -119967,7 +119967,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "「針、指で動かせるやつだね」。……そう言ったときだけ、きゅうこは笑っていなかった",
+      "x": "「古い時計、好きなんだ」。……そう言ったときだけ、きゅうこは笑っていなかった",
       "k": "C1-4:1-4-6z[end_G=1]"
     }, {
       "id": "1-4-6b",
@@ -119989,6 +119989,26 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "ドラケンは何聞いても眠くなるぢゃんw",
       "e": "wink",
       "k": "C1-4:1-4-6d"
+    }, {
+      "id": "1-4-6e",
+      "t": "line",
+      "w": "dra",
+      "x": "じゃあ、おでは薪割りだ！ 力仕事なら、まかせろ",
+      "e": "excited",
+      "k": "C1-4:1-4-6e"
+    }, {
+      "id": "1-4-6f",
+      "t": "line",
+      "w": "erubin",
+      "x": "俺は……写真係、かな。みんなのクリスマス、撮っておくよ",
+      "e": "normal",
+      "k": "C1-4:1-4-6f"
+    }, {
+      "id": "1-4-6g",
+      "t": "line",
+      "w": "kuroba",
+      "x": "(鼻で笑う)仲良しごっこか。……せいぜい、時計を狂わせんようにな",
+      "k": "C1-4:1-4-6g"
     }, {
       "id": "1-4-7",
       "t": "line",
@@ -120188,10 +120208,8 @@ const XMAS_NOVEL_SCRIPT = {
       "k": "C1-5:1-5-10e"
     }, {
       "id": "1-5-11",
-      "t": "line",
-      "w": "kyuko",
-      "x": "(スプーンを止めて、えるびんのほうを見る)",
-      "e": "normal",
+      "t": "band",
+      "x": "ふもとの薬屋、という言葉に、何人かのスプーンが、一瞬だけ止まった",
       "k": "C1-5:1-5-11"
     }, {
       "id": "1-5-11z[end_G=1]",
@@ -120618,9 +120636,14 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "2-1-1g",
       "t": "line",
       "w": "kyuko",
-      "x": "約束したからねぇ。……時計って、ちゃんと巻いてあげないと、すぐ遅れちゃうんだよぉ",
+      "x": "約束したからねぇ。……もっちゃんの帳面に、名前、書かれちゃったし笑",
       "e": "happy",
       "k": "C2-1:2-1-1g"
+    }, {
+      "id": "2-1-1h",
+      "t": "band",
+      "x": "イチーカが、柱時計のガラスを布で拭きながら、文字盤を見上げる。祖父の代から、この時計の前を素通りしたことは一度もない、と笑った",
+      "k": "C2-1:2-1-1h"
     }, {
       "id": "2-1-2",
       "t": "band",
@@ -122406,6 +122429,17 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "normal",
       "k": "C3-2:3-2-2"
     }, {
+      "id": "3-2-2b",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "長靴は……裏口の脇に、みんなで使えるのが4足、置いてあるっちー。大きいのも、小さいのも",
+      "k": "C3-2:3-2-2b"
+    }, {
+      "id": "3-2-2c",
+      "t": "band",
+      "x": "裏口の脇に、長靴が4足。どれも、雪かきの泥と溶けた雪で、同じように汚れていた",
+      "k": "C3-2:3-2-2c"
+    }, {
       "id": "3-2-3",
       "t": "line",
       "w": "dra",
@@ -122416,9 +122450,21 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "3-2-4",
       "t": "line",
       "w": "myua",
-      "x": "あつくん、見て。最後の足跡だけ、ほかより深くて、ふちが二重にぶれてない？",
-      "e": "normal",
+      "x": "……ほんとに、ここで終わってる。あつくん、雪って、こんなふうに足跡を消せるの？",
+      "e": "troubled",
       "k": "C3-2:3-2-4"
+    }, {
+      "id": "3-2-4b",
+      "t": "band",
+      "x": "最後の1つは、ほかより少しだけ深い。ふちの線が、二重にぶれて見えた。風が吹きだまりを崩した跡かもしれないし、そうでないのかもしれない",
+      "k": "C3-2:3-2-4b"
+    }, {
+      "id": "3-2-4d",
+      "t": "line",
+      "w": "erubin",
+      "x": "(しゃがんで、カメラを構えかけて、やめる)……撮っても、雪の白しか写らないや",
+      "e": "troubled",
+      "k": "C3-2:3-2-4d"
     }, {
       "id": "3-2-4z[end_G=1]",
       "c": {
@@ -122481,7 +122527,7 @@ const XMAS_NOVEL_SCRIPT = {
           "id": "Q3a-ok",
           "t": "line",
           "w": "sorashido",
-          "x": "同じ足跡を踏んで、後ろ向きに戻ったんです。黒いサンタは、外へ逃げていない。……戻ったのは、このペンションの中です",
+          "x": "……同じ所を、二度。……外へは、逃げていません",
           "e": "normal"
         }, {
           "id": "Q3a-ok[f_DET=3]",
@@ -122617,6 +122663,18 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "troubled",
       "k": "C3-3:3-3-3d"
     }, {
+      "id": "3-3-3e",
+      "t": "line",
+      "w": "ichika",
+      "x": "……食料庫には、冬の分の蓄えがあります。薪も、裏の薪小屋にたっぷり。困ることは、ありませんよ",
+      "k": "C3-3:3-3-3e"
+    }, {
+      "id": "3-3-3f",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "薪小屋の薪は、ぼくが毎朝運んでくるっちー。……今朝は、まだだったっちー",
+      "k": "C3-3:3-3-3f"
+    }, {
       "id": "3-3-4",
       "t": "line",
       "w": "sorashido",
@@ -122637,6 +122695,25 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……閉じこめられた、ってことかな",
       "e": "troubled",
       "k": "C3-3:3-3-6"
+    }, {
+      "id": "3-3-6b",
+      "t": "line",
+      "w": "myua",
+      "x": "(あつの袖を引いて、小声で)……ねえ。ゆうべ、白瀬さん、あたしたちより先に、おじさんの部屋の前にいたよね。……どうして、だろ",
+      "e": "troubled",
+      "k": "C3-3:3-3-6b"
+    }, {
+      "id": "3-3-6c",
+      "t": "line",
+      "w": "atsu",
+      "x": "……停電で、心配になって見に行ったんじゃないかな。……たぶん",
+      "e": "troubled",
+      "k": "C3-3:3-3-6c"
+    }, {
+      "id": "3-3-6d",
+      "t": "band",
+      "x": "ホールの隅の白瀬は、ケープの前を両手でかき合わせたまま、もう長いこと、同じ窓の外を見ていた",
+      "k": "C3-3:3-3-6d"
     }, {
       "id": "3-3-7",
       "t": "line",
@@ -122702,6 +122779,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "ソラシドさん、裏口の戸の隙間に、緑色の……毛くずでつ",
       "e": "normal",
       "k": "C3-4:3-4-1"
+    }, {
+      "id": "3-4-1b",
+      "t": "band",
+      "x": "裏口の床は、ゆうべ溶けた雪で、まだ湿っている。戸口の脇には、クッキーのかけらが、いくつか落ちていた",
+      "k": "C3-4:3-4-1b"
     }, {
       "id": "3-4-2",
       "t": "line",
@@ -123136,6 +123218,22 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "小さなベッド。木の作業机。机の上に、ねじの止まったオルゴール。窓際に、写真立て",
       "k": "C4-1:4-1-4"
     }, {
+      "id": "4-1-4b",
+      "t": "band",
+      "x": "空気が、ほかの部屋より冷たい。椅子と棚には、ほこりよけの白い布。作業机の上だけは、きれいに拭かれていた",
+      "k": "C4-1:4-1-4b"
+    }, {
+      "id": "4-1-4c",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "……ほこりは、ぼくが週に1回、払ってるっちー。それだけだっちー",
+      "k": "C4-1:4-1-4c"
+    }, {
+      "id": "4-1-4d",
+      "t": "band",
+      "x": "壁ぎわの棚に、作りかけのオルゴールの箱と、小さな工具が、きちんと並べてある。どの箱の蓋にも、同じ音符の模様が彫られていた",
+      "k": "C4-1:4-1-4d"
+    }, {
       "id": "4-1-5",
       "t": "line",
       "w": "ichika",
@@ -123190,10 +123288,44 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "お子さんは、遠くの親戚に引き取られていきました。わたしはずっと、あの子を女の子だと思っていたんですよ。髪が長くて、かわいらしくて。……いつか戻ってくるかもしれないと思って、この部屋は、ずっとそのままにしてあります",
       "k": "C4-1:4-1-11"
     }, {
+      "id": "4-1-11b",
+      "t": "line",
+      "w": "momosuke",
+      "x": "……その子、今、どこにいるんだろ",
+      "e": "troubled",
+      "k": "C4-1:4-1-11b"
+    }, {
+      "id": "4-1-11c",
+      "t": "line",
+      "w": "ichika",
+      "x": "さあ……。名前も、もう、思い出せないんです。祖父なら、ちゃんと覚えていたのでしょうけれど",
+      "k": "C4-1:4-1-11c"
+    }, {
       "id": "4-1-12",
       "t": "band",
       "x": "白瀬が、黙って部屋を出ていく",
       "k": "C4-1:4-1-12"
+    }, {
+      "id": "4-1-12b",
+      "t": "line",
+      "w": "momosuke",
+      "x": "……この子、小さいね。ももと、同じくらいの頃かな",
+      "e": "troubled",
+      "k": "C4-1:4-1-12b"
+    }, {
+      "id": "4-1-12c",
+      "t": "line",
+      "w": "erubin",
+      "x": "(写真立てに顔を近づけて、黙りこむ)……この人。……どこかで、会ったことがある気がする",
+      "e": "troubled",
+      "k": "C4-1:4-1-12c"
+    }, {
+      "id": "4-1-12d",
+      "t": "line",
+      "w": "dra",
+      "x": "(戸口のそばで、写真から目をそらしている)",
+      "e": "troubled",
+      "k": "C4-1:4-1-12d"
     }, {
       "id": "4-1-13",
       "t": "line",
@@ -123314,6 +123446,18 @@ const XMAS_NOVEL_SCRIPT = {
       "clue": "母の子守歌",
       "x": "開かずの部屋のオルゴールの子守歌。カノンが毎年ホールで鳴らしていた曲。みゅあは「どこかで聞いたことがある」",
       "k": "C4-2:4-2-6c"
+    }, {
+      "id": "4-2-6b",
+      "t": "line",
+      "w": "erubin",
+      "x": "……俺も、なんとなく。……どこでだろう",
+      "e": "troubled",
+      "k": "C4-2:4-2-6b"
+    }, {
+      "id": "4-2-6d",
+      "t": "band",
+      "x": "オルゴールのねじが、ゆっくりとほどけていく。最後の音が1つだけ、ずいぶん遅れて鳴った",
+      "k": "C4-2:4-2-6d"
     }]
   }, {
     "id": "C4-3",
@@ -123354,11 +123498,24 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "ぼく、うそは書けないっちー。……本当に、早かったっちー",
       "k": "C4-3:4-3-4"
     }, {
+      "id": "4-3-4b",
+      "t": "line",
+      "w": "dra",
+      "x": "(帳面の字をのぞきこんで)……まるい字だな。もちまるの字、昔から、まるいんだな",
+      "e": "troubled",
+      "k": "C4-3:4-3-4b"
+    }, {
+      "id": "4-3-4c",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "字は、変わらないっちー。……ぼくも、あんまり変わってないっちー",
+      "k": "C4-3:4-3-4c"
+    }, {
       "id": "4-3-5",
       "t": "line",
       "w": "atsu",
-      "x": "……おっちゃんがいなくなった夜の鐘も、早かった",
-      "e": "normal",
+      "x": "……『なんだか』、か",
+      "e": "troubled",
       "k": "C4-3:4-3-5"
     }, {
       "t": "q",
@@ -123401,7 +123558,7 @@ const XMAS_NOVEL_SCRIPT = {
           "id": "Q4a-ok",
           "t": "line",
           "w": "sorashido",
-          "x": "はい。12年前も、鐘は早く鳴り、裏口は閉まっていた。あの夜と、同じです。……黒いサンタは、12年前の夜を、もう1度やろうとしているのかもしれません",
+          "x": "……同じ、ですね。あの夜と",
           "e": "normal"
         }, {
           "id": "Q4a-ok[f_DET=3]",
@@ -123482,9 +123639,26 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "4-3-7",
       "t": "line",
       "w": "sorashido",
-      "x": "それに、柱時計の針を動かせる人です",
+      "x": "……12年前に、ここにいた人。あるいは、その夜の話を、誰かから聞いた人です",
       "e": "normal",
       "k": "C4-3:4-3-7"
+    }, {
+      "id": "4-3-7c",
+      "t": "band",
+      "x": "何人かの目が、イチーカと、もちまると、2階へ続く階段のほうへ、順に動いた。……白瀬の部屋のある方だった",
+      "k": "C4-3:4-3-7c"
+    }, {
+      "id": "4-3-7d",
+      "t": "line",
+      "w": "ichika",
+      "x": "……わたしは、あの夜、眠っていました。もちまるは、2階にいたそうです。……信じていただくしか、ありませんけれど",
+      "k": "C4-3:4-3-7d"
+    }, {
+      "id": "4-3-7e",
+      "t": "line",
+      "w": "mochimaru",
+      "x": "(帳面を胸に抱えて、うつむいている)……",
+      "k": "C4-3:4-3-7e"
     }, {
       "id": "4-3-7b",
       "t": "band",
@@ -123690,9 +123864,28 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "夜、ホールの柱時計のねじを巻いていたのは、きゅうこ。開かずの部屋のオルゴールと同じ子守歌を、鼻歌で歌っていた",
       "k": "C4-4:4-4-6c"
     }, {
+      "id": "4-4-6b",
+      "t": "line",
+      "w": "momosuke",
+      "x": "あ、それ、ももも知ってる。クリスマスにラジオで流れるやつでしょ？ ……でも、ちょっと、ちがうかも",
+      "e": "normal",
+      "k": "C4-4:4-4-6b"
+    }, {
+      "id": "4-4-6d",
+      "t": "line",
+      "w": "kyuko",
+      "x": "ほい、ももすけ、耳いいねぇ。……ラジオのは、もっと、きらきらしてるよぉ",
+      "e": "happy",
+      "k": "C4-4:4-4-6d"
+    }, {
+      "id": "4-4-6e",
+      "t": "band",
+      "x": "きゅうこは、ねじ巻きの鍵を引き出しに戻し、ガラスの扉を閉めた。振り子が、カチ、カチ、と元どおりに揺れはじめる",
+      "k": "C4-4:4-4-6e"
+    }, {
       "id": "4-4-7",
       "t": "band",
-      "x": "ホールの暗がりで、ドラが、きゅうこの背中をじっと見ている",
+      "x": "ホールの暗がりに、ドラが立っていた。手つかずのクッキーの皿を持ったまま、ずっと、こちらを見ている",
       "k": "C4-4:4-4-7"
     }, {
       "t": "q",
@@ -123761,7 +123954,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "4-5-4",
       "t": "line",
       "w": "sorashido",
-      "x": "(メモ)12年前の鐘と、あの夜の鐘。どちらも早かった。……柱時計の針を動かせる人",
+      "x": "(メモ)12年前の鐘と、あの夜の鐘。……12年前、ここにいた人。オーナー。もちまるさん。白瀬さん。……それから",
       "e": "normal",
       "k": "C4-5:4-5-4"
     }, {
@@ -124018,6 +124211,18 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "次の日の昼。書斎で、ききが見張りの当番表を書いている",
       "k": "C5-1:5-1-2"
     }, {
+      "id": "5-1-2b",
+      "t": "band",
+      "x": "書斎は、本と古い楽譜の匂いがした。窓の外では、もちまるが、雪に埋もれた薪小屋の戸を、スコップで掘り出している",
+      "k": "C5-1:5-1-2b"
+    }, {
+      "id": "5-1-2c",
+      "t": "line",
+      "w": "kiki",
+      "x": "(当番表に、名前を2人ずつ書き入れていく)……ドラさんと、もちまるさん。あっくんと、みゅあちんは、いつも一緒でつね",
+      "e": "normal",
+      "k": "C5-1:5-1-2c"
+    }, {
       "id": "5-1-3",
       "t": "line",
       "w": "shirase",
@@ -124113,6 +124318,25 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "夕方。壁いっぱいに鏡が並ぶ、細い廊下",
       "k": "C5-2:5-2-1"
     }, {
+      "id": "5-2-1b",
+      "t": "band",
+      "x": "鏡は、どれも人の背丈ほど。古い金色の枠に、細かい葉の彫り物。窓から入る雪の光を、鏡から鏡へ、廊下の奥まで運んでいる",
+      "k": "C5-2:5-2-1b"
+    }, {
+      "id": "5-2-1c",
+      "t": "line",
+      "w": "momosuke",
+      "x": "わ、ももがいっぱい……！ こっちのももも、そっちのももも、かわいいw",
+      "e": "happy",
+      "k": "C5-2:5-2-1c"
+    }, {
+      "id": "5-2-1d",
+      "t": "line",
+      "w": "dra",
+      "x": "おでが、いっぱいいるぞ！ ……おで、こんなに大きかったのか",
+      "e": "excited",
+      "k": "C5-2:5-2-1d"
+    }, {
       "id": "5-2-2",
       "t": "line",
       "w": "erubin",
@@ -124154,6 +124378,18 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "surprise",
       "k": "C5-2:5-2-7"
     }, {
+      "id": "5-2-7b",
+      "t": "line",
+      "w": "myua",
+      "x": "え、うそ。……鏡がいっぱいだから、誰かが映りこんだだけぢゃない？ ほら、廊下の向こうとか……",
+      "e": "troubled",
+      "k": "C5-2:5-2-7b"
+    }, {
+      "id": "5-2-7c",
+      "t": "band",
+      "x": "廊下の向こうには、誰もいない。並んだ鏡が、並んだ鏡を、どこまでも映しているだけだった",
+      "k": "C5-2:5-2-7c"
+    }, {
       "id": "5-2-8",
       "t": "line",
       "w": "sorashido",
@@ -124170,8 +124406,13 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "5-2-9",
       "t": "line",
       "w": "mochimaru",
-      "x": "ぼく、鏡のふちまでは、磨いてないっちー。いつもほこりだらけのはずなのに……奥の1枚だけ、きれいだっちー",
+      "x": "鏡は、毎朝、真ん中だけ磨いてるっちー。ふちまでは、手が回らないっちー。……今度、ちゃんとやるっちー",
       "k": "C5-2:5-2-9"
+    }, {
+      "id": "5-2-9b",
+      "t": "band",
+      "x": "並んだ鏡のふちには、どれも灰色のほこりが、細く積もっている。……奥の1枚だけ、枠の木の色が、つやつやしていた。誰かが磨きかけて、途中でやめたみたいに",
+      "k": "C5-2:5-2-9b"
     }, {
       "id": "5-2-9z[end_G=1]",
       "c": {
@@ -124303,6 +124544,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "白瀬さん……みんなの前で話すって、言ってたのに……",
       "e": "troubled",
       "k": "C5-3:5-3-2"
+    }, {
+      "id": "5-3-2b",
+      "t": "line",
+      "w": "myua",
+      "x": "……最後に白瀬さんと話したの、るびちんだよね。夕方、鏡の廊下で",
+      "e": "troubled",
+      "k": "C5-3:5-3-2b"
+    }, {
+      "id": "5-3-2c",
+      "t": "line",
+      "w": "erubin",
+      "x": "……うん。『1人で言葉を探したい』って。……俺、無理にでも、ついていけばよかった",
+      "e": "troubled",
+      "k": "C5-3:5-3-2c"
     }, {
       "id": "5-3-3",
       "t": "line",
@@ -124525,7 +124780,7 @@ const XMAS_NOVEL_SCRIPT = {
           "id": "Q5a-ok",
           "t": "line",
           "w": "atsu",
-          "x": "鏡だ！ あの1枚だけ、誰かが何度も触ってる。……あれが、扉なんだ！",
+          "x": "……鏡だ！ 奥の、あの1枚！",
           "e": "normal",
           "to": "C5-4"
         }, {
@@ -124774,7 +125029,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "5-4-10h",
       "t": "line",
       "w": "kyuko",
-      "x": "(鏡の扉の外で、立ちつくしている)……ここ、こんなに、寒いんだ……",
+      "x": "(鏡の扉の外で、立ちつくしている)",
       "e": "troubled",
       "k": "C5-4:5-4-10h"
     }, {
@@ -124833,9 +125088,8 @@ const XMAS_NOVEL_SCRIPT = {
       "k": "C5-4:5-4-14d"
     }, {
       "id": "5-4-14e",
-      "t": "line",
-      "w": "mochimaru",
-      "x": "……ぼくの帳面の『早かった』と、同じ夜だっちー……",
+      "t": "band",
+      "x": "もちまるは、何か言いかけて、帳面の入ったエプロンのポケットを、ぎゅっと押さえた",
       "k": "C5-4:5-4-14e"
     }, {
       "id": "5-4-15",
@@ -125638,16 +125892,42 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-3-1",
       "t": "line",
       "w": "sorashido",
-      "x": "整理します。あの夜、柱時計の鐘は、ワトソンくんの時計より早く鳴った。黒羽さんが外へ出たのは、鐘のすぐ後です",
+      "x": "……あの夜の鐘が、本当は何時だったのか。それさえ分かれば、黒羽さんが外へ出た時刻も、分かるはずなんです",
       "e": "normal",
       "k": "C6-3:6-3-1"
     }, {
       "id": "6-3-2",
       "t": "line",
       "w": "atsu",
-      "x": "おっちゃん、いつも懐中時計を見てた。『時は金なり』って。……あの時計が、ずれてたとは思えない",
-      "e": "normal",
+      "x": "時刻、か。……あの夜、ちゃんと時計を見てた人なんて、いたかな。ワトソンくんは合わせ直しの途中だったし、みんな、柱時計しか見てなかった",
+      "e": "troubled",
       "k": "C6-3:6-3-2"
+    }, {
+      "id": "6-3-2b",
+      "t": "band",
+      "x": "食堂の窓の外で、屋根の雪が、どさりと落ちた。テーブルの上の冷めた紅茶に、小さな波が立つ",
+      "k": "C6-3:6-3-2b"
+    }, {
+      "id": "6-3-2c",
+      "t": "line",
+      "w": "myua",
+      "x": "……あたし、あの夜、ケータイも部屋に置いてきちゃってた",
+      "e": "troubled",
+      "k": "C6-3:6-3-2c"
+    }, {
+      "id": "6-3-2d",
+      "t": "line",
+      "w": "momosuke",
+      "x": "……ソラちゃんの時計の合わせが切れてたのも、あの夜だけだよね。……なんか、やだ",
+      "e": "troubled",
+      "k": "C6-3:6-3-2d"
+    }, {
+      "id": "6-3-2e",
+      "t": "line",
+      "w": "sorashido",
+      "x": "……山の中では、電波が切れます。来た日に、ワトソンくんが言っていました。……疑われても、しかたありませんが",
+      "e": "troubled",
+      "k": "C6-3:6-3-2e"
     }, {
       "t": "q",
       "id": "Q6a",
@@ -125690,7 +125970,7 @@ const XMAS_NOVEL_SCRIPT = {
           "id": "Q6a-ok",
           "t": "line",
           "w": "sorashido",
-          "x": "はい。懐中時計は23時47分で止まっていた。鐘は、本当は23時47分ごろ。……柱時計は、13分、進められていたんです。12年前と同じように",
+          "x": "……23時47分。……13分、です",
           "e": "normal"
         }, {
           "id": "Q6a-ok[f_DET=3]",
@@ -125765,15 +126045,33 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-3-3",
       "t": "line",
       "w": "mochimaru",
-      "x": "針を……。柱時計のねじ巻きは、毎晩、きゅうこさんだったっちー……",
+      "x": "針を……。ねじ巻きの鍵は、文字盤の下の引き出しに入ってるだけだっちー。鍵なんて、かかってないっちー……",
       "k": "C6-3:6-3-3"
     }, {
       "id": "6-3-4",
       "t": "line",
       "w": "atsu",
-      "x": "……時計は、誰でも触れられる。ホールの真ん中にあるんだから",
+      "x": "……ホールの真ん中にあるんだ。夜中なら、誰だって触れる",
       "e": "troubled",
       "k": "C6-3:6-3-4"
+    }, {
+      "id": "6-3-4b",
+      "t": "line",
+      "w": "kiki",
+      "x": "……私、前の晩、夜中に目が覚めて、下へお水を飲みに行ったんでつ。そのとき、柱時計の前に、イチーカさんが立ってまちた",
+      "e": "troubled",
+      "k": "C6-3:6-3-4b"
+    }, {
+      "id": "6-3-4c",
+      "t": "line",
+      "w": "ichika",
+      "x": "……ええ。祖父の時計ですから。眠れない夜は、つい、見に行ってしまうんです。……針には、触っていませんよ",
+      "k": "C6-3:6-3-4c"
+    }, {
+      "id": "6-3-4d",
+      "t": "band",
+      "x": "イチーカは、いつもの笑顔のままだった。エプロンのポケットで、鍵束が、小さく鳴った",
+      "k": "C6-3:6-3-4d"
     }]
   }, {
     "id": "C6-4",
@@ -125883,6 +126181,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "足音が、止まった。……長い静けさ",
       "hush": 1,
       "k": "C6-5:6-5-0d"
+    }, {
+      "id": "6-5-0e",
+      "t": "band",
+      "x": "暗がりの中で、誰かの肩が、誰かの肩に触れる。誰がどこに立っているのか、もう、よく分からなかった",
+      "k": "C6-5:6-5-0e"
     }, {
       "id": "6-5-1",
       "t": "band",
@@ -125994,7 +126297,7 @@ const XMAS_NOVEL_SCRIPT = {
           "id": "Q6b-ok",
           "t": "line",
           "w": "sorashido",
-          "x": "はい。黒いサンタは、あの写真を消したかった。……写っていた影は、見られたら困る、誰かです",
+          "x": "……あの1枚、ですね",
           "e": "normal"
         }, {
           "id": "Q6b-ok[f_DET=3]",
@@ -126089,7 +126392,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-6-1c",
       "t": "clue",
       "clue": "銀の音符の飾り",
-      "x": "通り道のはしごのそばに落ちていた、銀色の音符の飾り。黒いサンタが落とした物",
+      "x": "通り道のはしごのそばに落ちていた、銀色の音符の飾り。血のしずくのすぐ横で光っていた",
       "k": "C6-6:6-6-1c"
     }, {
       "id": "6-6-1d",
@@ -126405,7 +126708,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-7-6d",
       "t": "line",
       "w": "myua",
-      "x": "きゅきゅ……。早く戻ってきて……。柱時計のねじ巻き、きゅきゅの番なんだよ……",
+      "x": "きゅきゅ……。早く戻ってきて……。あったかいの、作って待ってるから……",
       "e": "crying",
       "k": "C6-7:6-7-6d"
     }, {
@@ -126572,7 +126875,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-9-2b",
       "t": "line",
       "w": "myua",
-      "x": "……この曲。開かずの部屋のオルゴールと、同じ……？",
+      "x": "……きゅきゅ……？ きゅきゅ、いるの……！？",
       "e": "surprise",
       "k": "C6-9:6-9-2b"
     }, {
@@ -126584,7 +126887,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-9-4",
       "t": "line",
       "w": "mochimaru",
-      "x": "オルゴールって、ねじを巻いても、普通はすぐ止まるっちー……。ずっと鳴ってるの、不思議だっちー",
+      "x": "……止めたほうが、いいっちー？ ……ぼく、どうしたらいいか、分からないっちー",
       "k": "C6-9:6-9-4"
     }, {
       "id": "6-9-4z[end_G=1]",
@@ -126604,7 +126907,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "6-9-4c",
       "t": "clue",
       "clue": "鳴りやまないオルゴール",
-      "x": "きゅうこの部屋の、銀の音符の飾りがついたオルゴール。普通はすぐ止まるのに、きゅうこがいなくなった後も鳴り続けていた",
+      "x": "きゅうこの部屋の、銀の音符の飾りがついたオルゴール。きゅうこがいなくなった後の部屋で、子守歌を鳴らしていた",
       "k": "C6-9:6-9-4c"
     }, {
       "id": "6-9-4d",
@@ -126630,6 +126933,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "オルゴールに伸びかけた手が、1つ、また1つと、下りていった",
       "k": "C6-9:6-9-4g"
+    }, {
+      "id": "6-9-4j",
+      "t": "band",
+      "x": "昼が過ぎ、窓の外が暗くなっても、きゅうこの部屋の前を通るたびに、あの子守歌が聞こえた",
+      "k": "C6-9:6-9-4j"
     }, {
       "id": "6-9-4h",
       "t": "band",
@@ -126849,6 +127157,24 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "その言葉に、誰も、何も返せなかった。柱時計の振り子の音だけが、ホールを満たしていた",
       "se": "tick",
       "k": "C7-1:7-1-2d"
+    }, {
+      "id": "7-1-2e",
+      "t": "band",
+      "x": "窓の外は、ゆうべの吹雪がうそのように静かだった。崖のほうの雪原に、もちまるの立てた目印の棒が、1本だけ残っている",
+      "k": "C7-1:7-1-2e"
+    }, {
+      "id": "7-1-2f",
+      "t": "line",
+      "w": "erubin",
+      "x": "(包帯の足を椅子にのせて)……ごめん、みんな。俺、座ったままで",
+      "e": "troubled",
+      "k": "C7-1:7-1-2f"
+    }, {
+      "id": "7-1-2g",
+      "t": "line",
+      "w": "ichika",
+      "x": "いいんですよ。……みなさん、温かいうちに、どうぞ",
+      "k": "C7-1:7-1-2g"
     }, {
       "id": "7-1-3a",
       "c": {
@@ -127170,6 +127496,52 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……残るのは。毛くずは、裏口と通り道で、どれも緑。通り道は、ドラちゃんの部屋に繋がってる。かばんに黒いサンタの服。鐘の時、台所に1人。台所は、裏口のすぐ隣",
       "e": "troubled",
       "k": "C7-1:7-1-12s"
+    }, {
+      "id": "7-1-12b",
+      "t": "line",
+      "w": "momosuke",
+      "x": "待ってよ！ えるちゃんが落ちた時、ドラちゃん、ももの隣にいたもん！",
+      "e": "angry",
+      "k": "C7-1:7-1-12b"
+    }, {
+      "id": "7-1-121a",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 1
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "sorashido",
+      "x": "……ももさん。はしごの音がしていた間、ずっと、ドラさんの顔を見ていましたか。あの時、通り道の前は真っ暗でした",
+      "e": "troubled",
+      "k": "C7-1:7-1-121a"
+    }, {
+      "id": "7-1-121s",
+      "c": {
+        "any": [{
+          "all": [{
+            "k": "f_A1",
+            "op": "=",
+            "v": 2
+          }]
+        }]
+      },
+      "t": "line",
+      "w": "atsu",
+      "x": "……もも。はしごの音がしてた間、ずっと、ドラちゃんの顔、見てた？ あの時、真っ暗だったよね",
+      "e": "troubled",
+      "k": "C7-1:7-1-121s"
+    }, {
+      "id": "7-1-12d",
+      "t": "line",
+      "w": "momosuke",
+      "x": "……見てない、けど……。でも……",
+      "e": "crying",
+      "k": "C7-1:7-1-12d"
     }, {
       "id": "7-1-13a",
       "c": {
@@ -130651,6 +131023,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "十三番目の鐘 第8章 〜本当の名探偵〜",
       "k": "C8-1:8-1-1"
     }, {
+      "id": "8-1-1b",
+      "t": "band",
+      "x": "12月23日、夜。暖炉の前に、のこったみんなが集まっている。昼過ぎから強まった吹雪が、窓ガラスを、絶え間なく鳴らしていた",
+      "k": "C8-1:8-1-1b"
+    }, {
       "id": "8-1-2a",
       "c": {
         "any": [{
@@ -130682,6 +131059,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "その通りです。……あつさんの推理の筋道は、正しかった。おかしいのは、手がかりのほうです",
       "e": "normal",
       "k": "C8-1:8-1-2s"
+    }, {
+      "id": "8-1-2b",
+      "t": "band",
+      "x": "誰も、すぐには口を開かなかった。ももすけは膝を抱え、えるびんは、くじいた足首を、ゆっくりとさすっている",
+      "k": "C8-1:8-1-2b"
     }, {
       "id": "8-1-3a",
       "c": {
@@ -130735,6 +131117,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "それから、かばん。12月20日の夕方に撮った写真では、黒い服は入っていませんでした。後から入れられた物です",
       "e": "idea",
       "k": "C8-1:8-1-4"
+    }, {
+      "id": "8-1-4b",
+      "t": "band",
+      "x": "ドラは、何か言いかけて、やめた。膝の上の大きな手が、握っては、また開く",
+      "k": "C8-1:8-1-4b"
     }, {
       "id": "8-1-42",
       "t": "line",
@@ -130813,6 +131200,11 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "normal",
       "k": "C8-1:8-1-44s"
     }, {
+      "id": "8-1-44b",
+      "t": "band",
+      "x": "何人かの目が、ためらうように、柱時計と、そのそばに立つイチーカとを、行き来した。イチーカは、エプロンの上で両手を重ねたまま、黙って、その目を受けとめていた",
+      "k": "C8-1:8-1-44b"
+    }, {
       "id": "8-1-6",
       "t": "line",
       "w": "mochimaru",
@@ -130824,6 +131216,11 @@ const XMAS_NOVEL_SCRIPT = {
       "w": "mochimaru",
       "x": "『古い時計が好きだから』って、きゅうこさんが、自分から引き受けてくれたっちー。……ぼく、嬉しかったっちー",
       "k": "C8-1:8-1-45"
+    }, {
+      "id": "8-1-45b",
+      "t": "band",
+      "x": "もちまるは、帳面を胸に抱えたまま、それ以上は何も言わなかった",
+      "k": "C8-1:8-1-45b"
     }, {
       "id": "8-1-46",
       "t": "band",
@@ -131314,6 +131711,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "暖炉脇の板。細い通り道。はしごのてっぺんの、行き止まりの板。……その上は、釘づけの屋根裏の、床の真下",
       "k": "C8-Z:8-Z-1"
     }, {
+      "id": "8-Z-1b",
+      "t": "band",
+      "x": "通り道は、人ひとりがやっと通れる幅だった。壁の向こうから、誰かの部屋の時計の音が、かすかに響いてくる。はしごの段だけ、埃が、きれいに払われていた",
+      "k": "C8-Z:8-Z-1b"
+    }, {
       "id": "8-Z-2",
       "t": "line",
       "w": "dra",
@@ -131428,6 +131830,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "暖炉脇の板。細い通り道。はしごのてっぺんの、行き止まりの板。……その上は、釘づけの屋根裏の、床の真下",
       "k": "C8-2:8-2-1"
+    }, {
+      "id": "8-2-1b",
+      "t": "band",
+      "x": "通り道は、人ひとりがやっと通れる幅だった。壁の向こうから、誰かの部屋の時計の音が、かすかに響いてくる。はしごの段だけ、埃が、きれいに払われていた",
+      "k": "C8-2:8-2-1b"
     }, {
       "id": "8-2-2a",
       "c": {
@@ -131553,6 +131960,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "屋根裏の小さな窓を、吹雪が叩いている。ろうそくの火が、そのたびに細く揺れた",
       "k": "C8-R:8-R-1"
+    }, {
+      "id": "8-R-1b",
+      "t": "band",
+      "x": "屋根裏は、思っていたより片づいていた。たたんだ毛布が1枚。床には、ろうそくのしずくが、点々と白く固まっている",
+      "k": "C8-R:8-R-1b"
     }, {
       "id": "8-R-2",
       "t": "line",
@@ -131835,6 +132247,11 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "normal",
       "k": "C8-3:8-3-3"
     }, {
+      "id": "8-3-3b",
+      "t": "band",
+      "x": "きゅうこは、黒い服の袖口を、指先で、何度もなぞっていた",
+      "k": "C8-3:8-3-3b"
+    }, {
       "id": "8-3-4",
       "t": "line",
       "w": "kyuko",
@@ -131893,6 +132310,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "白瀬さんは……手紙に、ごめんなさいって、書いてまちた……",
       "e": "crying",
       "k": "C8-3:8-3-6"
+    }, {
+      "id": "8-3-6b",
+      "t": "line",
+      "w": "myua",
+      "x": "……白瀬さん、あの夜、あたしたちより先に、おじさんの部屋の前にいたぢゃん。……あれも、きっと",
+      "e": "troubled",
+      "k": "C8-3:8-3-6b"
+    }, {
+      "id": "8-3-6c",
+      "t": "line",
+      "w": "kiki",
+      "x": "……ごめんなさいを、言いに行ってたんでつね。……言えないまま",
+      "e": "crying",
+      "k": "C8-3:8-3-6c"
     }, {
       "id": "8-3-42",
       "t": "line",
@@ -131981,6 +132412,13 @@ const XMAS_NOVEL_SCRIPT = {
       "e": "troubled",
       "k": "C8-3:8-3-11c"
     }, {
+      "id": "8-3-11d",
+      "t": "line",
+      "w": "erubin",
+      "x": "……開かずの部屋の写真の人。店の戸のすりガラスの向こうに、あんな髪の色が見えてた気がするんだ。……ずっと、夢だと思ってた",
+      "e": "troubled",
+      "k": "C8-3:8-3-11d"
+    }, {
       "id": "8-3-12",
       "t": "line",
       "w": "kyuko",
@@ -131995,6 +132433,18 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "……もも、が……？ ……そんなの、覚えてないよ……",
       "e": "crying",
       "k": "C8-3:8-3-13"
+    }, {
+      "id": "8-3-13e",
+      "t": "band",
+      "x": "屋根の上で、風見鶏が、吹雪にきいきいと鳴った。ももすけが、はっと、天井を見上げる",
+      "k": "C8-3:8-3-13e"
+    }, {
+      "id": "8-3-13f",
+      "t": "line",
+      "w": "momosuke",
+      "x": "……この音。……もも、ちっちゃい時、この音が、ずっと怖かった……",
+      "e": "crying",
+      "k": "C8-3:8-3-13f"
     }, {
       "id": "8-3-13b",
       "t": "line",
@@ -132063,6 +132513,13 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "きゅうこちゃん、泣いてた。……だから、おで、何も見てないことにした。誰かが犯人にされるなら、おででいいって思ったんだ",
       "e": "crying",
       "k": "C8-3:8-3-18"
+    }, {
+      "id": "8-3-18b",
+      "t": "line",
+      "w": "dra",
+      "x": "開かずの部屋の写真も、おで、まともに見られなかった。……同じ色の髪だったから",
+      "e": "crying",
+      "k": "C8-3:8-3-18b"
     }, {
       "id": "8-3-19",
       "t": "line",
@@ -132320,6 +132777,11 @@ const XMAS_NOVEL_SCRIPT = {
       "se": "tick",
       "k": "C8-4:8-4-1"
     }, {
+      "id": "8-4-1b",
+      "t": "band",
+      "x": "台所から、温めた牛乳の甘い匂いが流れてくる。窓の外は、相変わらずの吹雪だった",
+      "k": "C8-4:8-4-1b"
+    }, {
       "id": "8-4-2",
       "t": "band",
       "x": "きゅうこは、黒い服を脱いで、毛布にくるまっていた。誰も、きゅうこのそばを離れようとはしなかった",
@@ -132360,7 +132822,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "8-4-8",
       "t": "line",
       "w": "ichika",
-      "x": "(古い鍵を、きゅうこの前に置く)……開かずの部屋の鍵です。12年間、わたしが預かっていました。……今夜からは、あなたが持っていてください",
+      "x": "(エプロンのポケットから、古い鍵を1本出して、きゅうこの前に置く)……開かずの部屋の鍵です。12年間、わたしが預かっていました。……今夜からは、あなたが持っていてください",
       "k": "C8-4:8-4-8"
     }, {
       "id": "8-4-9",
@@ -132375,6 +132837,17 @@ const XMAS_NOVEL_SCRIPT = {
       "w": "ichika",
       "x": "カノンさんの部屋ですから。……それに、祖父なら、きっと、そうしました",
       "k": "C8-4:8-4-10"
+    }, {
+      "id": "8-4-10b",
+      "t": "band",
+      "x": "イチーカは、柱時計を見上げた。いつもと同じように",
+      "k": "C8-4:8-4-10b"
+    }, {
+      "id": "8-4-10c",
+      "t": "line",
+      "w": "ichika",
+      "x": "……毎朝ガラスを拭いて、眠れない夜にも見に行っていたのに、針が動かされていたことに、気づけませんでした。祖父の時計が狂うなんて、疑ったこともなかったんです",
+      "k": "C8-4:8-4-10c"
     }, {
       "id": "8-4-11a",
       "c": {
@@ -132445,6 +132918,27 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "ももすけが、きゅうこの毛布の端に、そっと肩を寄せる。えるびんは、くじいた足を伸ばしたまま、目を閉じて、暖炉の音を聞いていた",
       "k": "C8-4:8-4-13"
     }, {
+      "id": "8-4-13b",
+      "t": "line",
+      "w": "momosuke",
+      "x": "……ソラちゃん。時計の合わせが切れてたこと、やだって言って、ごめんね",
+      "e": "troubled",
+      "k": "C8-4:8-4-13b"
+    }, {
+      "id": "8-4-13c",
+      "t": "line",
+      "w": "sorashido",
+      "x": "いいえ。あの夜は吹雪がいちばんひどくて、電波が1度も届きませんでした。……疑われるのは、当然です",
+      "e": "normal",
+      "k": "C8-4:8-4-13c"
+    }, {
+      "id": "8-4-13d",
+      "t": "line",
+      "w": "watson",
+      "x": "わたしの記録にも、そう残っています。……圏外、と",
+      "e": "recording",
+      "k": "C8-4:8-4-13d"
+    }, {
       "id": "8-4-14",
       "t": "line",
       "w": "kiki",
@@ -132497,6 +132991,13 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "小さな扉を開けて、指で、長い針をそっと押し戻す。1分、また1分。12年前から進んだままだった時間を、ひとつずつ、元に戻していくように",
       "k": "C9-1:9-1-20"
     }, {
+      "id": "9-1-20b",
+      "t": "line",
+      "w": "kyuko",
+      "x": "(心の中で)……『時計を狂わせんようにな』か。……おっちゃん、あの時、どんな気持ちで言ったんだろ",
+      "e": "troubled",
+      "k": "C9-1:9-1-20b"
+    }, {
       "id": "9-1-21",
       "t": "line",
       "w": "kyuko",
@@ -132509,6 +133010,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "誰も、口をきかない。暖炉の薪がはぜる音と、振り子の音だけが、ホールに満ちていく",
       "hush": 1,
       "k": "C9-1:9-1-22"
+    }, {
+      "id": "9-1-22b",
+      "t": "band",
+      "x": "23時47分。12年前に鐘が鳴った時刻を、戻された長い針が、黙って通り過ぎていった",
+      "k": "C9-1:9-1-22b"
     }, {
       "id": "9-1-3",
       "t": "line",
@@ -132559,7 +133065,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "q",
       "id": "A9",
       "kind": "action",
-      "x": "きゅうこは、吹雪の中へ走っていく。12年前、鐘を目印に戻ってこようとした人がいた。……今、きゅうこを呼び戻すには——",
+      "x": "きゅうこは、吹雪の中へ走っていく。裏口の外は、もう、白い闇しか見えない。……きゅうこを呼び戻すには——",
       "replies": {},
       "label": "行動の選択",
       "options": [{
@@ -132668,6 +133174,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "雪の向こうで、小さな影が、立ち止まる",
       "k": "C9-2:9-2-3"
     }, {
+      "id": "9-2-3b",
+      "t": "band",
+      "x": "吹雪の向こうの小さな影は、ふり返りもせず、かといって、それ以上、遠ざかりもしなかった",
+      "k": "C9-2:9-2-3b"
+    }, {
       "id": "9-2-20",
       "t": "band",
       "x": "雪の中。風の音のすき間から、ポロン、と、懐かしい音が届く",
@@ -132762,6 +133273,11 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "(ランタンを高く掲げる)……裏口は、開いていますよ。今夜は、誰も閉めません",
       "k": "C9-2:9-2-25"
     }, {
+      "id": "9-2-25b",
+      "t": "band",
+      "x": "ランタンの灯りが、裏口から雪の上へ、細い道のように伸びていく",
+      "k": "C9-2:9-2-25b"
+    }, {
       "id": "9-2-8",
       "t": "band",
       "x": "雪をかきわけて、ローズ色の髪が、ゆっくりと、灯りのほうへ戻ってくる",
@@ -132826,6 +133342,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "暖炉の前。きゅうこは、もちまるのスープを、両手で包むように持っていた",
       "k": "C9-3:9-3-1"
+    }, {
+      "id": "9-3-1b",
+      "t": "band",
+      "x": "濡れた髪を、ききがタオルでそっと拭いている。ドラは、暖炉に薪を1本、また1本と足していった",
+      "k": "C9-3:9-3-1b"
     }, {
       "id": "9-3-2",
       "t": "line",
@@ -141844,10 +142365,20 @@ const XMAS_NOVEL_SCRIPT = {
       "x": "12月24日。雪がやみ、山の上に、真っ青な空",
       "k": "END-G:G-2"
     }, {
+      "id": "G-2b",
+      "t": "band",
+      "x": "夜のうちに積もった雪が、朝日を跳ね返している。屋根の上の風見鶏も、白い帽子をかぶっていた",
+      "k": "END-G:G-2b"
+    }, {
       "id": "G-3",
       "t": "band",
       "x": "ホール。ソラシドが、柱時計のねじを巻く。針は、もうずれていない",
       "k": "END-G:G-3"
+    }, {
+      "id": "G-3b",
+      "t": "band",
+      "x": "その横で、イチーカが、文字盤のガラスを布で拭いている。祖父の代から続く、毎朝の仕事だった",
+      "k": "END-G:G-3b"
     }, {
       "id": "G-4",
       "t": "band",
@@ -141867,6 +142398,11 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "band",
       "x": "黒羽の席に、止まった懐中時計。白瀬の席に、赤い手袋と、書きかけの手紙",
       "k": "END-G:G-5"
+    }, {
+      "id": "G-5c",
+      "t": "band",
+      "x": "ききが、2つの席に、温かい紅茶を1杯ずつ置いた。湯気だけが、ゆっくりと立ちのぼっていく",
+      "k": "END-G:G-5c"
     }, {
       "id": "G-5b",
       "t": "line",
@@ -180182,7 +180718,8 @@ const XmasNovelCast = ({
   changed = [],
   onPick = null,
   big = false,
-  picked = ''
+  picked = '',
+  guided = ''
 }) => React.createElement("div", {
   className: `mh-nv-cast${big ? ' big' : ''}`,
   "data-mourn": Object.values(states).some(v => v === 'dead' || v === 'santa') ? '' : undefined
@@ -180223,9 +180760,20 @@ const XmasNovelCast = ({
     "data-st": st || undefined,
     "data-pick": picked === c.id ? '' : undefined,
     "aria-pressed": picked === c.id,
+    "data-xmas-novel-guide-mark": guided && guided === c.id ? '' : undefined,
+    style: guided && guided === c.id ? {
+      boxShadow: '0 0 0 2px #7fe0b8, 0 0 14px rgba(127,224,184,.65)',
+      borderRadius: 10
+    } : undefined,
     className: "mh-nv-person active:scale-95",
     onClick: () => onPick(c.id)
-  }, inner) : React.createElement("div", {
+  }, inner, guided && guided === c.id ? React.createElement("span", {
+    "data-xmas-novel-guide-tag": true,
+    className: "mh-nv-plain text-[10px] font-black",
+    style: {
+      color: '#7fe0b8'
+    }
+  }, "案内") : null) : React.createElement("div", {
     key: c.id,
     "data-xmas-novel-cast": c.id,
     "data-st": st || undefined,
@@ -182563,6 +183111,14 @@ const XmasNovelScreen = ({
   const stageRef = useRef(null);
   const pendingQuakeRef = useRef(0);
   const [pick, setPick] = useState(null);
+  const [guide, setGuide] = useState(null);
+  const guideRef = useRef(null);
+  const guideKeepRef = useRef(false);
+  const putGuide = g => {
+    guideRef.current = g;
+    setGuide(g);
+  };
+  const [guideOff, setGuideOff] = useState(null);
   const [panelIntro, setPanelIntro] = useState(null);
   const [titleOk, setTitleOk] = useState(false);
   const fxFast = unread => !unread || !!(saveRef.current && saveRef.current.auto);
@@ -182634,6 +183190,16 @@ const XmasNovelScreen = ({
     });
     setSheet(null);
     start(cur);
+  };
+  const startGuide = plan => {
+    if (!plan || !plan.start || !plan.picks) return;
+    putGuide({
+      e: plan.e,
+      at: plan.at,
+      picks: plan.picks
+    });
+    guideKeepRef.current = true;
+    redoFrom(plan.start);
   };
   const backFromRedo = () => {
     const r = routeRef.current;
@@ -182968,6 +183534,7 @@ const XmasNovelScreen = ({
         off: rankOff,
         script: S
       });
+      if (guideRef.current) putGuide(null);
       const marksNew = xmasNovelBookmarks(s.endings).filter(id => !marksBefore.includes(id));
       persist(s, true);
       setSt(next);
@@ -183121,6 +183688,9 @@ const XmasNovelScreen = ({
   };
   const start = (cur, replay = false) => {
     replayRef.current = replay;
+    if (!guideKeepRef.current) putGuide(null);
+    guideKeepRef.current = false;
+    setGuideOff(null);
     if (!replay) endsReadRef.current = null;
     setCurtain(null);
     setTransit(null);
@@ -183249,27 +183819,32 @@ const XmasNovelScreen = ({
   };
   const answer = (q, pick) => {
     setPick(null);
+    setGuideOff(null);
+    const g = guideRef.current;
+    const guided = !!(g && g.picks && Object.prototype.hasOwnProperty.call(g.picks, q.id));
+    if (guided && String(g.picks[q.id]) !== String(pick)) putGuide(null);
     const res = xmasNovelAnswer(S, st.cur, q, pick, saveRef.current && saveRef.current.endings || [], saveRef.current && saveRef.current.read || []);
     let s = saveRef.current;
     if (q.score) {
+      const firstOk = guided ? false : !!res.ok;
       const rn = runsRef.current || xmasNovelRunsNormalize(null);
       const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
       if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? {
         k: 'first',
         id: q.id,
-        ok: !!res.ok,
+        ok: firstOk,
         run: rn.run
       } : {
         k: 'first',
         id: q.id,
-        ok: !!res.ok
+        ok: firstOk
       }, {
         off: rankOff,
         script: S
       });
-      s = xmasNovelRecordFirst(s, q.id, res.ok);
+      s = xmasNovelRecordFirst(s, q.id, firstOk);
       xmasNovelSe(res.ok ? 'ok' : 'ng');
-      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok));
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, firstOk));
     }
     setSheet(null);
     persist({
@@ -183590,6 +184165,7 @@ const XmasNovelScreen = ({
       route: route,
       playerName: playerName,
       onRedo: redoFrom,
+      onGuide: startGuide,
       onBack: backFromRedo,
       onClose: () => setMode('title')
     }), mode === 'profile' && typeof XmasNovelProfile === 'function' && React.createElement(XmasNovelProfile, {
@@ -183631,6 +184207,29 @@ const XmasNovelScreen = ({
     key,
     label
   });
+  const guidePick = guide && q && guide.picks && Object.prototype.hasOwnProperty.call(guide.picks, q.id) ? guide.picks[q.id] : undefined;
+  const isGuided = key => guidePick !== undefined && String(guidePick) === String(key);
+  const guardAnswer = (qq, key) => {
+    if (guidePick !== undefined && !isGuided(key)) {
+      setGuideOff({
+        q: qq,
+        key
+      });
+      return;
+    }
+    answer(qq, key);
+  };
+  const guideMark = React.createElement("span", {
+    "data-xmas-novel-guide-tag": true,
+    className: "mr-1.5 inline-block rounded px-1 align-[1px] text-[10px] font-black leading-[16px]",
+    style: {
+      color: '#06231a',
+      background: '#7fe0b8'
+    }
+  }, "案内");
+  const guideGlow = {
+    boxShadow: '0 0 0 2px #7fe0b8, 0 0 14px rgba(127,224,184,.65)'
+  };
   const decideBar = verb => React.createElement("div", {
     className: "mh-nv-decide",
     "data-xmas-novel-decide-bar": true
@@ -183642,7 +184241,7 @@ const XmasNovelScreen = ({
     "data-xmas-novel-decide": true,
     disabled: !picked,
     onClick: () => {
-      if (picked) answer(q, picked.key);
+      if (picked) guardAnswer(q, picked.key);
     }
   }, "決定"));
   const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues;
@@ -183969,7 +184568,48 @@ const XmasNovelScreen = ({
     d: XMAS_NOVEL_ICONS.map
   }), React.createElement("span", {
     className: "lbl"
-  }, "地図")), volBtn), got && React.createElement("div", {
+  }, "地図")), volBtn), guide && React.createElement("span", {
+    "data-xmas-novel-guide-on": true,
+    className: "rounded px-1.5 text-[11px] font-black leading-[20px]",
+    style: {
+      position: 'absolute',
+      top: 'calc(var(--nv-art-top, 64px) + 2px)',
+      right: 10,
+      zIndex: 6,
+      color: '#06231a',
+      background: '#7fe0b8',
+      pointerEvents: 'none'
+    }
+  }, "案内つき"), guideOff && React.createElement("div", {
+    className: "mh-nv-sheet q",
+    "data-xmas-novel-guide-off": true,
+    style: {
+      zIndex: 40
+    },
+    onClick: () => setGuideOff(null)
+  }, React.createElement("div", {
+    className: "mh-nv-panel",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black"
+  }, xmasNovelWrap('この道は、案内から外れます')), React.createElement("p", {
+    className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
+  }, xmasNovelWrap('選ぶと、ここから先の案内はなくなります。支払いずみの頁は、見取り図からまた案内つきで読み直せます。')), React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn wide",
+    "data-xmas-novel-guide-off-go": true,
+    onClick: () => {
+      const x = guideOff;
+      setGuideOff(null);
+      putGuide(null);
+      answer(x.q, x.key);
+    }
+  }, "それでも選ぶ"), React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn wide mt-2",
+    "data-xmas-novel-guide-off-back": true,
+    onClick: () => setGuideOff(null)
+  }, "案内の道に戻る"))), got && React.createElement("div", {
     className: "mh-nv-get",
     "data-xmas-novel-got": got.n,
     onClick: () => setGot(null)
@@ -184165,6 +184805,7 @@ const XmasNovelScreen = ({
     route: route,
     playerName: playerName,
     onRedo: redoFrom,
+    onGuide: startGuide,
     onBack: backFromRedo,
     onClose: () => setSheet(null)
   }), sheet === 'endings' && save && typeof XmasNovelEndShelf === 'function' && React.createElement(XmasNovelEndShelf, {
@@ -184238,12 +184879,14 @@ const XmasNovelScreen = ({
     key: c.n,
     className: "mh-nv-clue",
     "data-xmas-novel-clue": c.n,
-    "data-pick": picked && picked.key === c.n ? '' : undefined
+    "data-pick": picked && picked.key === c.n ? '' : undefined,
+    "data-xmas-novel-guide-mark": q && isGuided(c.n) ? '' : undefined,
+    style: q && isGuided(c.n) ? guideGlow : undefined
   }, React.createElement("div", {
     className: "flex items-center gap-2"
   }, React.createElement("div", {
     className: "mh-nv-serif mh-nv-gold min-w-0 flex-1 text-[15px] font-black"
-  }, "【", c.n, "】"), q && React.createElement("button", {
+  }, q && isGuided(c.n) ? guideMark : null, "【", c.n, "】"), q && React.createElement("button", {
     type: "button",
     className: "mh-nv-btn shrink-0",
     "data-xmas-novel-present": c.n,
@@ -184278,6 +184921,7 @@ const XmasNovelScreen = ({
     className: "mh-nv-scroll"
   }, React.createElement(XmasNovelCast, {
     picked: picked ? picked.key : '',
+    guided: guidePick !== undefined ? String(guidePick) : '',
     onPick: id => {
       const c = xmasNovelCastOf(id);
       choose(id, c ? c.name : id);
@@ -184289,8 +184933,10 @@ const XmasNovelScreen = ({
     "data-xmas-novel-extra": x.key,
     "data-pick": picked && picked.key === x.key ? '' : undefined,
     "aria-pressed": !!(picked && picked.key === x.key),
+    "data-xmas-novel-guide-mark": isGuided(x.key) ? '' : undefined,
+    style: isGuided(x.key) ? guideGlow : undefined,
     onClick: () => choose(x.key, String(x.x || '').replace(/[「」]/g, ''))
-  }, xmasNovelWrap(x.x))), q.once && React.createElement("div", {
+  }, isGuided(x.key) ? guideMark : null, xmasNovelWrap(x.x))), q.once && React.createElement("div", {
     className: "mh-nv-plain mt-2 text-[11px] font-bold text-rose-200"
   }, "決定したら、やり直しはできません"), decideBar(q.extra && q.extra.some(x => picked && picked.key === x.key) ? 'に決める' : 'を名指しする'), React.createElement("button", {
     type: "button",
@@ -184322,11 +184968,12 @@ const XmasNovelScreen = ({
         "data-pick": picked && picked.key === o.i ? '' : undefined,
         "aria-pressed": !!(picked && picked.key === o.i),
         "data-xmas-novel-option-seen": readMark || undefined,
-        style: readMark === 'read' ? {
+        "data-xmas-novel-guide-mark": isGuided(o.i) ? '' : undefined,
+        style: isGuided(o.i) ? guideGlow : readMark === 'read' ? {
           opacity: 0.58
         } : undefined,
-        onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : answer(q, o.i)
-      }, readMark === 'new' && !o.mark ? React.createElement("span", {
+        onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : guardAnswer(q, o.i)
+      }, isGuided(o.i) ? guideMark : null, readMark === 'new' && !o.mark ? React.createElement("span", {
         "data-xmas-novel-option-new": true,
         className: "mr-1 inline-block align-middle",
         style: {
@@ -185036,6 +185683,14 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-more { margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px dashed #e8c873; font-size: 14px; line-height: 1.6; }
 .mh-nvm-more b { display: block; font-size: 12px; color: #e8c873; }
 .mh-nvm-way-why { margin-top: 10px; font-size: 13px; font-weight: 800; line-height: 1.6; color: #e7c66a; }
+.mh-nvm-panel[data-xmas-novel-map-way] { max-height: 92%; overflow-y: auto; overscroll-behavior: contain; }
+.mh-nvm-guide { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,224,184,.55); background: rgba(10,40,32,.55); }
+.mh-nvm-guide > b { display: block; font-size: 15px; font-weight: 900; color: #7fe0b8; }
+.mh-nvm-guide > p { margin-top: 4px; font-size: 13px; font-weight: 700; line-height: 1.6; color: #e9e1c8; }
+.mh-nvm-guide > p.mh-nvm-guide-s { font-size: 12px; color: #b9c8bf; }
+.mh-nvm-guide-p { margin-top: 6px; font-size: 16px; font-weight: 900; color: #f3dc8a; }
+.mh-nvm-guide-p small { display: block; font-size: 12px; font-weight: 700; color: #c9d4c9; }
+.mh-nvm-guide[data-loading] { font-size: 13px; font-weight: 700; color: #b9c8bf; }
 /* 横向き: 題・派・いまここを1行に詰めて、中身を広く見せる */
 @media (orientation: landscape) and (max-height: 500px) {
   .mh-nvm-body, .mh-nvm-head { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
@@ -185470,6 +186125,7 @@ const XmasNovelMap = ({
   route,
   playerName,
   onRedo,
+  onGuide,
   onBack,
   onClose
 }) => {
@@ -186074,7 +186730,15 @@ const XmasNovelMap = ({
       className: "mh-nvm-way-why"
     }, xmasNovelWrap(t.locked ? '封じられた頁です。条件がそろうと、ここから読み直せます' : 'その場面まで、まだ読んでいません。続きを読み進めると着きます')), canGo && React.createElement("div", {
       className: "mh-nvm-way-why"
-    }, xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')), React.createElement("button", {
+    }, xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')), !t.locked && onGuide && typeof XmasNovelGuideBox === 'function' && React.createElement(XmasNovelGuideBox, {
+      script: script,
+      save: save,
+      endId: t.e,
+      onGuide: plan => {
+        setTodoPick(null);
+        onGuide(plan);
+      }
+    }), React.createElement("button", {
       type: "button",
       className: "mh-nvm-btn",
       "data-sub": "",
@@ -186196,6 +186860,545 @@ const XmasNovelMap = ({
   }, "やめる"), React.createElement("div", {
     className: "mt-2 text-[13px] font-bold leading-relaxed text-amber-100"
   }, "いまの続きは残ります。地図の「読み直す前の続きへ戻る」で、いつでも戻れます。"))));
+};
+const XMAS_NOVEL_GUIDE_KEY = 'mh_xmas_novel_guide_v1';
+const XMAS_NOVEL_GUIDE_PRICE = 5000;
+const XMAS_NOVEL_GUIDE_BUDGET = 40000;
+let xmasNovelGuideGraphCache = null;
+const xmasNovelGuideGraph = script => {
+  if (xmasNovelGuideGraphCache && xmasNovelGuideGraphCache.script === script) return xmasNovelGuideGraphCache.g;
+  const scenes = xmasNovelScenes(script);
+  const byId = {};
+  const byBase = {};
+  const rowScene = {};
+  scenes.forEach(s => {
+    byId[s.id] = s;
+    const b = xmasNovelSceneBase(s.id);
+    (byBase[b] = byBase[b] || []).push(s.id);
+    (s.rows || []).forEach(r => {
+      if (r && r.id && !rowScene[r.id]) rowScene[r.id] = s.id;
+    });
+  });
+  const endAll = scenes.filter(s => xmasNovelIsEnding(s));
+  const endScenes = [...endAll.filter(s => s.cond).map(s => s.id), ...endAll.filter(s => !s.cond).slice(0, 1).map(s => s.id)];
+  const idsOfTo = to => {
+    if (to === 'END') return endScenes;
+    const sc = byId[to];
+    if (sc) return byBase[xmasNovelSceneBase(sc.id)] || [sc.id];
+    return rowScene[to] ? [rowScene[to]] : [];
+  };
+  const out = {};
+  const fall = (s, i) => {
+    let free = false;
+    const b = xmasNovelSceneBase(s.id);
+    for (let j = i + 1; j < scenes.length; j += 1) {
+      const t = scenes[j];
+      if (xmasNovelIsEnding(t)) break;
+      if (t.jumpOnly || xmasNovelSceneBase(t.id) === b) continue;
+      (byBase[xmasNovelSceneBase(t.id)] || [t.id]).forEach(x => out[s.id].add(x));
+      if (!t.cond) {
+        free = true;
+        break;
+      }
+    }
+    if (!free) endScenes.forEach(e => out[s.id].add(e));
+  };
+  const curtain = new Set();
+  endAll.forEach(e => {
+    let n = e.next;
+    for (let k = 0; k < 50 && n && n !== 'END' && byId[n] && !xmasNovelIsEnding(byId[n]) && !curtain.has(n); k += 1) {
+      curtain.add(n);
+      n = byId[n].next;
+    }
+  });
+  scenes.forEach((s, i) => {
+    out[s.id] = new Set();
+    if (xmasNovelIsEnding(s) || curtain.has(s.id)) {
+      if (s.next && s.next !== 'END' && byId[s.next] && !xmasNovelIsEnding(byId[s.next])) out[s.id].add(s.next);
+      if (xmasNovelIsEnding(s)) return;
+    } else if (s.next) {
+      idsOfTo(s.next).forEach(x => out[s.id].add(x));
+      const f = s.next === 'END' ? null : byId[s.next];
+      if (s.next !== 'END' && !(f && (f.jumpOnly || !f.cond)) && !s.past) fall(s, i);
+    } else if (!s.past && !curtain.has(s.id)) fall(s, i);
+    (s.rows || []).forEach(r => {
+      if (!r || r.t !== 'q') return;
+      (r.options || []).forEach(o => {
+        if (o && o.to) idsOfTo(o.to).forEach(x => out[s.id].add(x));
+      });
+      Object.values(r.route || {}).forEach(t => {
+        if (typeof t === 'string') idsOfTo(t).forEach(x => out[s.id].add(x));
+      });
+      Object.values(r.replies || {}).forEach(l => (Array.isArray(l) ? l : []).forEach(x => {
+        if (x && x.to) idsOfTo(x.to).forEach(y => out[s.id].add(y));
+      }));
+    });
+  });
+  const rev = {};
+  Object.keys(out).forEach(a => out[a].forEach(b => {
+    (rev[b] = rev[b] || []).push(a);
+  }));
+  const endSceneOf = {};
+  endAll.forEach(s => {
+    if (s.ending && s.ending.id && !endSceneOf[s.ending.id]) endSceneOf[s.ending.id] = s.id;
+  });
+  const g = {
+    byId,
+    byBase,
+    idsOfTo,
+    rev,
+    endSceneOf,
+    dist: {}
+  };
+  xmasNovelGuideGraphCache = {
+    script,
+    g
+  };
+  return g;
+};
+const xmasNovelGuideDist = (g, endScene) => {
+  if (g.dist[endScene]) return g.dist[endScene];
+  const d = {
+    [endScene]: 0
+  };
+  const q = [endScene];
+  while (q.length) {
+    const x = q.shift();
+    (g.rev[x] || []).forEach(a => {
+      if (d[a] === undefined) {
+        d[a] = d[x] + 1;
+        q.push(a);
+      }
+    });
+  }
+  g.dist[endScene] = d;
+  return d;
+};
+const xmasNovelGuideDanger = o => !!(o && o.to && /-[XY]$/.test(o.to) || o && Array.isArray(o.set) && o.set.some(s => /^f_late_/.test(s.k) && s.v === 1));
+const xmasNovelGuideCondKeys = c => {
+  const r = [];
+  (c && c.any || []).forEach(g => (g && g.all || []).forEach(a => {
+    if (a && a.k) r.push(a.k);
+  }));
+  return r;
+};
+const xmasNovelGuidePicks = (script, row, cur, seen) => {
+  if (row.kind === 'action') {
+    const opts = xmasNovelOptionsOf(row, xmasNovelCtx(script, cur, seen.endings, seen.read));
+    const def = (Array.isArray(row.answer) && row.answer.length ? opts.find(o => o.i === row.answer[0]) : null) || opts.find(o => !xmasNovelGuideDanger(o)) || opts[0];
+    return [def, ...opts.filter(o => o !== def)].filter(Boolean).map(o => ({
+      pick: o.i,
+      to: o.to || null
+    }));
+  }
+  const ans = Array.isArray(row.answer) ? row.answer : [];
+  if (row.kind === 'person') {
+    const ids = [...ans, ...(typeof XMAS_NOVEL_CAST !== 'undefined' ? XMAS_NOVEL_CAST.map(c => c.id) : []), ...(row.extra || []).map(x => x.key)];
+    return [...new Set(ids)].map(id => ({
+      pick: id
+    }));
+  }
+  const clues = (typeof xmasNovelPresentable === 'function' ? xmasNovelPresentable(row, cur.clues || []) : cur.clues || []).map(c => c && c.n || c).filter(Boolean);
+  const list = ans.map(a => ({
+    pick: a
+  }));
+  const near = (row.near || []).find(n => !ans.includes(n) && clues.includes(n));
+  if (near) list.push({
+    pick: near
+  });
+  const wrong = clues.find(c => !ans.includes(c) && c !== near);
+  if (wrong) list.push({
+    pick: wrong
+  });
+  return list;
+};
+const xmasNovelGuideAfter = (script, st, row, pick, seen) => {
+  const res = xmasNovelAnswer(script, st.cur, row, pick, seen.endings, seen.read);
+  if (res.then === 'retry') return null;
+  let c = res.cur;
+  (res.replies || []).forEach(r => {
+    c = xmasNovelApplyRow(c, r);
+  });
+  return res.then && res.then.to ? xmasNovelSettle(script, xmasNovelJump(script, c, res.then.to, seen), seen) : xmasNovelStep(script, {
+    ...c
+  }, seen);
+};
+const xmasNovelGuideSkip = (script, st, seen) => {
+  const row = st.row;
+  const c = xmasNovelApplyRow(st.cur, row);
+  const rows = st.scene && st.scene.rows || [];
+  let i = (Number(c.idx) || 0) + 1;
+  while (i < rows.length) {
+    const r = rows[i];
+    if (!r || r.c || r.t === 'q' || r.t === 'clue' || r.t === 'flag' || r.t === 'panel') break;
+    i += 1;
+  }
+  return xmasNovelSettle(script, {
+    ...c,
+    idx: i
+  }, seen);
+};
+const xmasNovelGuideSearch = (script, seen, endId, opts = {}) => {
+  const g = xmasNovelGuideGraph(script);
+  const endScene = g.endSceneOf[endId];
+  if (!endScene) return {
+    path: null,
+    steps: 0
+  };
+  const dist = xmasNovelGuideDist(g, endScene);
+  const budget = Number.isFinite(opts.budget) ? opts.budget : XMAS_NOVEL_GUIDE_BUDGET;
+  const jump = opts.jump === true;
+  let steps = 0;
+  const memo = new Set();
+  const culprit = sceneId => {
+    const sc = g.byId[sceneId];
+    if (!sc) return null;
+    const sib = g.byBase[xmasNovelSceneBase(sc.id)] || [sc.id];
+    if (!sib.some(id => dist[id] !== undefined)) return null;
+    const ks = new Set();
+    sib.forEach(id => xmasNovelGuideCondKeys(g.byId[id] && g.byId[id].cond).forEach(k => ks.add(k)));
+    return ks.size ? ks : null;
+  };
+  const walk = (st0, path) => {
+    let st = st0;
+    for (;;) {
+      steps += 1;
+      if (steps > budget) return {
+        fail: true,
+        k: null
+      };
+      if (!st.row) return st.ending && st.ending.id === endId ? {
+        path
+      } : {
+        fail: true,
+        k: null
+      };
+      if (dist[st.cur.scene] === undefined && !st.cur.end) return {
+        fail: true,
+        k: jump ? culprit(st.cur.scene) : null,
+        at: st.cur.flags || {}
+      };
+      const row = st.row;
+      if (row.t !== 'q') {
+        st = xmasNovelGuideSkip(script, st, seen);
+        continue;
+      }
+      const key = JSON.stringify([st.cur.scene, st.cur.idx, st.cur.flags || {}, Object.keys(st.cur.ans || {}).sort(), (st.cur.clues || []).length]);
+      if (memo.has(key)) return {
+        fail: true,
+        k: null
+      };
+      memo.add(key);
+      const before = st.cur.flags || {};
+      const cs = xmasNovelGuidePicks(script, row, st.cur, seen).map((c, i) => {
+        const nx = xmasNovelGuideAfter(script, st, row, c.pick, seen);
+        const d = !nx ? undefined : !nx.row ? nx.ending && nx.ending.id === endId ? 0 : undefined : nx.cur.end ? 0 : dist[nx.cur.scene];
+        return {
+          ...c,
+          i,
+          nx,
+          d: d === undefined ? Infinity : d
+        };
+      }).filter(c => c.nx).map(c => ({
+        ...c,
+        rank: c.d === Infinity ? 3 : c.d <= 2 && c.i !== 0 ? 0 : c.i === 0 ? 1 : 2
+      })).sort((a, b) => a.rank - b.rank || (a.rank !== 1 ? a.d - b.d : 0) || a.i - b.i);
+      const union = new Set();
+      let unknown = false;
+      for (const c of cs) {
+        const nx = c.nx;
+        const r = walk(nx, [...path, {
+          q: row.id,
+          pick: c.pick,
+          def: c.i === 0,
+          cur: st.cur
+        }]);
+        if (r.path) return r;
+        if (!r.k) {
+          unknown = true;
+          continue;
+        }
+        r.k.forEach(k => union.add(k));
+        const after = r.at || {};
+        const mine = [...r.k].some(k => (Number(before[k]) || 0) !== (Number(after[k]) || 0));
+        if (!mine && !unknown) return {
+          fail: true,
+          k: r.k,
+          at: before
+        };
+      }
+      (row.options || []).forEach(o => xmasNovelGuideCondKeys(o && o.c).forEach(k => union.add(k)));
+      xmasNovelGuideCondKeys(row.c).forEach(k => union.add(k));
+      return unknown || !union.size ? {
+        fail: true,
+        k: null
+      } : {
+        fail: true,
+        k: union,
+        at: before
+      };
+    }
+  };
+  const fresh = xmasNovelFreshCur(script);
+  const starts = [fresh];
+  if (seen.endings.includes('END-G') && typeof xmasNovelChapters === 'function') {
+    xmasNovelChapters(script).filter(ch => ch && ch.past).forEach(ch => {
+      const f = xmasNovelScenes(script).find(x => x.chapter === ch.id);
+      if (f) starts.push({
+        ...fresh,
+        scene: f.id
+      });
+    });
+  }
+  for (const s0 of starts) {
+    if (dist[s0.scene] === undefined) continue;
+    memo.clear();
+    const r = walk(xmasNovelSettle(script, s0, seen), []);
+    if (r.path) return {
+      path: r.path,
+      steps,
+      start: s0
+    };
+  }
+  return {
+    path: null,
+    steps
+  };
+};
+const xmasNovelGuideFind = (script, seen, endId, budget = XMAS_NOVEL_GUIDE_BUDGET) => {
+  let used = 0;
+  for (const [jump, share] of [[false, 0.05], [true, 0.6], [false, 1]]) {
+    const b = Math.max(0, Math.floor(budget * share) - used);
+    if (!b) continue;
+    const r = xmasNovelGuideSearch(script, seen, endId, {
+      jump,
+      budget: b
+    });
+    if (r && r.path) return r;
+    used += r ? r.steps : 0;
+  }
+  return null;
+};
+const xmasNovelGuidePlan = (script, seen, endId, opts = {}) => {
+  if (!script || !endId) return null;
+  const sv = {
+    endings: seen && Array.isArray(seen.endings) ? seen.endings : [],
+    read: seen && Array.isArray(seen.read) ? seen.read : []
+  };
+  let found = null;
+  try {
+    found = xmasNovelGuideFind(script, sv, endId, Number.isFinite(opts.budget) ? opts.budget : XMAS_NOVEL_GUIDE_BUDGET);
+  } catch (e) {
+    found = null;
+  }
+  if (!found || !found.path) return null;
+  const path = found.path;
+  if (!path.length) return found.start ? {
+    e: endId,
+    start: {
+      ...found.start
+    },
+    at: '',
+    picks: {},
+    steps: found.steps
+  } : null;
+  let at = path.findIndex(p => !p.def);
+  if (at < 0) at = path.length - 1;
+  const picks = {};
+  path.slice(at).forEach(p => {
+    picks[p.q] = p.pick;
+  });
+  return {
+    e: endId,
+    start: {
+      ...path[at].cur
+    },
+    at: path[at].q,
+    picks,
+    steps: found.steps
+  };
+};
+const xmasNovelGuideNormalize = raw => {
+  const out = {
+    v: 1,
+    bought: {}
+  };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const b = raw.bought && typeof raw.bought === 'object' && !Array.isArray(raw.bought) ? raw.bought : {};
+  Object.keys(b).forEach(id => {
+    if (typeof id !== 'string' || !/^END-[A-Za-z0-9-]+$/.test(id)) return;
+    const at = b[id] && Number.isFinite(Number(b[id].at)) ? Math.max(0, Math.floor(Number(b[id].at))) : 0;
+    out.bought[id] = {
+      at
+    };
+  });
+  return out;
+};
+const xmasNovelGuideLoad = async () => {
+  try {
+    return xmasNovelGuideNormalize(typeof storeGet === 'function' ? await storeGet(XMAS_NOVEL_GUIDE_KEY, null, false) : null);
+  } catch (e) {
+    return xmasNovelGuideNormalize(null);
+  }
+};
+const xmasNovelGuidePoints = async () => {
+  try {
+    const v = typeof loadRhythmEventPoints === 'function' ? await loadRhythmEventPoints() : 0;
+    return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+  } catch (e) {
+    return 0;
+  }
+};
+const xmasNovelGuideBuy = async endId => {
+  if (typeof endId !== 'string' || !/^END-[A-Za-z0-9-]+$/.test(endId)) return {
+    ok: false,
+    reason: 'bad'
+  };
+  if (typeof storeGet !== 'function' || typeof saveStoredValuesOrRollback !== 'function' || typeof RHYTHM_EVENT_POINTS_KEY === 'undefined') return {
+    ok: false,
+    reason: 'save'
+  };
+  const beforePoints = await xmasNovelGuidePoints();
+  const stored = await storeGet(XMAS_NOVEL_GUIDE_KEY, null, false);
+  const cur = xmasNovelGuideNormalize(stored);
+  if (cur.bought[endId]) return {
+    ok: true,
+    reason: 'owned',
+    eventPoints: beforePoints,
+    guide: cur
+  };
+  if (!(beforePoints >= XMAS_NOVEL_GUIDE_PRICE)) return {
+    ok: false,
+    reason: 'points',
+    eventPoints: beforePoints,
+    guide: cur
+  };
+  const next = {
+    ...cur,
+    bought: {
+      ...cur.bought,
+      [endId]: {
+        at: Date.now()
+      }
+    }
+  };
+  const nextPoints = beforePoints - XMAS_NOVEL_GUIDE_PRICE;
+  const saved = await saveStoredValuesOrRollback([{
+    key: RHYTHM_EVENT_POINTS_KEY,
+    before: beforePoints,
+    next: nextPoints
+  }, {
+    key: XMAS_NOVEL_GUIDE_KEY,
+    before: stored,
+    next
+  }], storeGet, storeSet);
+  if (!saved) return {
+    ok: false,
+    reason: 'save',
+    eventPoints: beforePoints,
+    guide: cur
+  };
+  return {
+    ok: true,
+    eventPoints: nextPoints,
+    guide: next
+  };
+};
+const xmasNovelGuideReasonText = r => r === 'points' ? 'ビートPが足りません。' : r === 'none' ? 'いまは、この頁への道を案内できません。' : '支払いを保存できませんでした。ビートPは使っていません。';
+const XmasNovelGuideBox = ({
+  script,
+  save,
+  endId,
+  onGuide
+}) => {
+  const [guide, setGuide] = useState(null);
+  const [points, setPoints] = useState(null);
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    let alive = true;
+    Promise.all([xmasNovelGuideLoad(), xmasNovelGuidePoints()]).then(([gd, pt]) => {
+      if (alive) {
+        setGuide(gd);
+        setPoints(pt);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!guide || points === null) return React.createElement("div", {
+    className: "mh-nvm-guide",
+    "data-xmas-novel-guide-box": "",
+    "data-loading": ""
+  }, "読み込んでいます…");
+  const owned = !!guide.bought[endId];
+  const short = !owned && points < XMAS_NOVEL_GUIDE_PRICE;
+  const go = async () => {
+    if (busy) return;
+    setBusy(true);
+    setMsg('');
+    await new Promise(r => setTimeout(r, 30));
+    const plan = xmasNovelGuidePlan(script, typeof xmasNovelSeenOf === 'function' ? xmasNovelSeenOf(save) : save, endId);
+    if (!plan) {
+      setBusy(false);
+      setMsg(xmasNovelGuideReasonText('none'));
+      return;
+    }
+    const r = await xmasNovelGuideBuy(endId);
+    setBusy(false);
+    if (r && r.guide) setGuide(r.guide);
+    if (r && Number.isFinite(r.eventPoints)) setPoints(r.eventPoints);
+    if (!r || !r.ok) {
+      setMsg(xmasNovelGuideReasonText(r ? r.reason : 'save'));
+      setAsk(false);
+      return;
+    }
+    setAsk(false);
+    if (onGuide) onGuide(plan);
+  };
+  return React.createElement("div", {
+    className: "mh-nvm-guide",
+    "data-xmas-novel-guide-box": endId,
+    "data-owned": owned ? '' : undefined
+  }, React.createElement("b", null, "案内つきで読む"), React.createElement("p", null, xmasNovelWrap('この頁へ分かれる最初の選択の直前から読み始めます。そこまでの出来事は、この頁へ向かう道を通ったときのまま。進む道の選択肢には、しるしが付きます。')), React.createElement("p", {
+    className: "mh-nvm-guide-s"
+  }, xmasNovelWrap('案内つきで答えた推理は、一発で当てられなかったものとして記録されます。綴じた結末・栞・ランキングの結末の数には入ります。')), owned ? React.createElement("div", {
+    className: "mh-nvm-guide-p",
+    "data-xmas-novel-guide-paid": ""
+  }, xmasNovelWrap('支払いずみ(この頁を綴じるまで、何度でも案内つきで読めます)')) : React.createElement("div", {
+    className: "mh-nvm-guide-p"
+  }, `${XMAS_NOVEL_GUIDE_PRICE.toLocaleString()} ビートP`, React.createElement("small", null, `持っているビートP ${points.toLocaleString()}`)), msg ? React.createElement("div", {
+    className: "mh-nvm-way-why",
+    "data-xmas-novel-guide-msg": ""
+  }, xmasNovelWrap(msg)) : null, busy ? React.createElement("div", {
+    className: "mh-nvm-way-why",
+    "data-xmas-novel-guide-busy": ""
+  }, xmasNovelWrap('道を探しています…')) : short ? React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-btn",
+    "data-sub": "",
+    disabled: true,
+    "data-xmas-novel-guide-short": ""
+  }, "ビートPが足りません") : owned || ask ? React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-btn",
+    "data-main": "",
+    "data-xmas-novel-guide-go": "",
+    onClick: go
+  }, owned ? '案内つきで読む' : `${XMAS_NOVEL_GUIDE_PRICE.toLocaleString()} ビートPを使って読む`) : React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-btn",
+    "data-main": "",
+    "data-xmas-novel-guide-ask": "",
+    onClick: () => setAsk(true)
+  }, "案内つきで読む"), ask && !owned && !busy ? React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-btn",
+    "data-sub": "",
+    onClick: () => setAsk(false)
+  }, "やめる") : null);
 };
 const XMAS_NOVEL_END_NOTES = Object.freeze({
   'END-X1': {
