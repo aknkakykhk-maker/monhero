@@ -2939,7 +2939,7 @@ const XMAS_NOVEL_BOOKMARK_HINTS = Object.freeze({
   ash: '真グッドの結末を見たうえで、強制バッドの結末を集める',
   green: '真グッドの結末を見たうえで、おまけの結末を集める',
   silver: '真グッドの結末を見たうえで、迷宮入りの結末と、真相の先にあるもう一つの結末を見る',
-  white: '紅・灰・緑・銀の4本のしおりをそろえる',
+  white: '紅・灰・緑・銀の4本の栞をそろえる',
   pink: '真グッドの結末を見たうえで、仮面の夜の結末を全部見る',
 });
 // しおりで開く選択肢がある章の名前(台本の選択肢の条件 bm_* から。保存は使わない)
@@ -2979,11 +2979,11 @@ const XmasNovelBookmarkBook = ({ script, endings }) => {
   return (
     <div className="mh-nv-bm-book mt-3" data-xmas-novel-bookmarks data-owned={owned.length}>
       <div className="flex items-baseline justify-between">
-        <span className="mh-nv-serif text-[14px] tracking-[0.25em] text-[color:var(--hr-bone)]">しおり帳</span>
+        <span className="mh-nv-serif text-[14px] tracking-[0.25em] text-[color:var(--hr-bone)]">栞帳</span>
         <span className="mh-nv-serif text-[12px] text-slate-300">持っている　<b className="text-[color:var(--hr-bone)]">{owned.length} / {XMAS_NOVEL_BOOKMARKS.length}</b> 本</span>
       </div>
       <p className="mh-nv-plain mt-1 text-[12px] leading-relaxed text-slate-300" data-xmas-novel-bookmarks-about>
-        {xmasNovelWrap('しおりは、結末を集めると本に挟まる特別な印です。手に入れると、物語のどこかに新しい選択肢(もしもの話)が開きます。')}
+        {xmasNovelWrap('栞は、結末を集めると本に挟まる特別な印です。手に入れると、物語のどこかに新しい選択肢(もしもの話)が開きます。')}
       </p>
       <div className="mt-2 grid grid-cols-3 gap-1.5" role="list">
         {XMAS_NOVEL_BOOKMARKS.map((b) => {
@@ -3003,7 +3003,7 @@ const XmasNovelBookmarkBook = ({ script, endings }) => {
           <p className="mh-nv-serif font-bold" style={{ color: curOn ? cur.tone : undefined }}>{cur.name}{curOn ? '' : '(まだ持っていません)'}</p>
           {curOn ? (
             <>
-              {curWhere.length > 0 && <p className="mt-1">{xmasNovelWrap(`${curWhere.join('・')}のどこかに、このしおりで開いた選択肢があります。`)}</p>}
+              {curWhere.length > 0 && <p className="mt-1">{xmasNovelWrap(`${curWhere.join('・')}のどこかに、この栞で開いた選択肢があります。`)}</p>}
               {curEnds.length > 0 && <p className="mt-1" data-xmas-novel-bookmark-ends>{xmasNovelWrap(`その先の結末　${curEnds.filter((e) => seen.includes(e)).length} / ${curEnds.length} 見た`)}</p>}
             </>
           ) : (

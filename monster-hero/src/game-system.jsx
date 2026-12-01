@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9b6e5088dd3e0562
+// generated-sha256: 318607273a156425
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -69036,7 +69036,7 @@ const XmasStoryRecord = ({ save }) => {
           {r.ribbons.length > 0 && (
             <div data-xmas-story-record-ribbons className="flex items-end gap-1.5">
               {r.ribbons.map((b) => <span key={b.id} title={b.name} style={{ display: 'block', width: 8, height: 28, background: b.tone, clipPath: 'polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)', boxShadow: '0 2px 4px rgba(0,0,0,.6)' }} />)}
-              <span className="mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]">持っているしおり(事件簿の「しおり帳」で詳しく見られます)</span>
+              <span className="mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]">持っている栞(事件簿の「栞帳」で詳しく見られます)</span>
             </div>
           )}
         </div>
@@ -69452,13 +69452,13 @@ const xmasNovelCastOf = (id) => XMAS_NOVEL_CAST.find((c) => c.id === id) || XMAS
 //  保存のキーも形も増やさない(⑦)。need: all … 全部見た / some … of のうち n 個 / marks … ほかのしおりを全部持っている
 const XMAS_NOVEL_BOOKMARK_ACCUSE = ['END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-M6', 'END-M7', 'END-M8', 'END-M9', 'END-K1'];
 const XMAS_NOVEL_BOOKMARKS = Object.freeze([
-  { id: 'red', name: '紅のしおり', color: '紅い', tone: '#9b1c28', need: { all: ['END-G'], some: { of: XMAS_NOVEL_BOOKMARK_ACCUSE, n: 5 } } },
-  { id: 'ash', name: '灰のしおり', color: '灰色の', tone: '#8a8580', need: { all: ['END-G', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8'] } },
-  { id: 'green', name: '緑のしおり', color: '緑の', tone: '#3f7a52', need: { all: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'] } },
-  { id: 'silver', name: '銀のしおり', color: '銀色の', tone: '#c8ccd4', need: { all: ['END-G', 'END-G2', 'END-L1', 'END-L2'] } },
-  { id: 'white', name: '白紙のしおり', color: '白い', tone: '#eeeae0', need: { marks: ['red', 'ash', 'green', 'silver'] } },
+  { id: 'red', name: '紅の栞', color: '紅い', tone: '#9b1c28', need: { all: ['END-G'], some: { of: XMAS_NOVEL_BOOKMARK_ACCUSE, n: 5 } } },
+  { id: 'ash', name: '灰の栞', color: '灰色の', tone: '#8a8580', need: { all: ['END-G', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8'] } },
+  { id: 'green', name: '緑の栞', color: '緑の', tone: '#3f7a52', need: { all: ['END-G', 'END-O', 'END-O2', 'END-O3', 'END-O4'] } },
+  { id: 'silver', name: '銀の栞', color: '銀色の', tone: '#c8ccd4', need: { all: ['END-G', 'END-G2', 'END-L1', 'END-L2'] } },
+  { id: 'white', name: '白紙の栞', color: '白い', tone: '#eeeae0', need: { marks: ['red', 'ash', 'green', 'silver'] } },
   // ピンクのしおり(2026-11-30 社長): 仮面のワルツの3つの結末を全部見ると手に入り、AR1 の④から「影だけの夜」(arcs/S-kage-dake.md)が開く。白紙の条件には入れない
-  { id: 'pink', name: 'ピンクのしおり', color: 'ピンクの', tone: '#e48fb0', need: { all: ['END-G', 'END-R1', 'END-R2', 'END-R3'] } },
+  { id: 'pink', name: 'ピンクの栞', color: 'ピンクの', tone: '#e48fb0', need: { all: ['END-G', 'END-R1', 'END-R2', 'END-R3'] } },
 ]);
 const xmasNovelBookmarkMet = (b, list, owned) => {
   const n = b.need || {};
@@ -75258,7 +75258,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-SK-8","t":"line","w":"momosuke","x":"ゲームの中のもも、もちまるくんのこと、湯たんぽにしてたw","e":"happy","k":"OUT-SK:OUT-SK-8"},
 {"id":"OUT-SK-4","t":"line","w":"sorashido","x":"影だけで見せると、かえって想像がふくらみますね。……書き方として、うまいと思います","e":"normal","k":"OUT-SK:OUT-SK-4"},
 {"id":"OUT-SK-5","t":"line","w":"kiki","x":"……影、ぜんぶで、なんこあったか、かぞえてまちた。ききは、言いまちぇん","e":"normal","k":"OUT-SK:OUT-SK-5"},
-{"id":"OUT-SK-6","t":"band","x":"画面の中で、ピンクのしおりが、そっと頁のあいだに戻った","k":"OUT-SK:OUT-SK-6"}],"outside":true},
+{"id":"OUT-SK-6","t":"band","x":"画面の中で、ピンクの栞が、そっと頁のあいだに戻った","k":"OUT-SK:OUT-SK-6"}],"outside":true},
 {"id":"TK-1","chapter":"END","title":"音符の落書き","cond":null,"bgm":"kaze_ga_soyogu","bg":"壁の中の通り道","next":"TK-2","rows":[{"id":"TK-1-1","t":"band","x":"——これは、黒いサンタの来なかった冬の、何も起きなかった一日の話","k":"TK-1:TK-1-1"},
 {"id":"TK-1-2","t":"band","x":"雪の日の昼。そうじの途中でもちまるが見つけた、暖炉わきの板の奥の通り道を、助手たちは、探検ごっこのように進んでいた","k":"TK-1:TK-1-2"},
 {"id":"TK-1-3","t":"line","w":"myua","x":"ねえねえ、ここ見て！ 壁の下のほうに、ちっちゃい音符の落書きがある！ 点々って、奥まで続いてる！","e":"excited","k":"TK-1:TK-1-3"},
@@ -75559,7 +75559,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"OUT-UW3-3","t":"line","w":"momosuke","x":"え、題名、消えてる！ ……ていうか、ちっちゃいもも、すぐママ呼んでてえらくないw","e":"surprise","k":"OUT-UW3:OUT-UW3-3"},
 {"id":"OUT-UW3-4","t":"line","w":"dra","x":"おで、白い本、ちょっとさびしい。……でも、こっちのほうが、いい","e":"troubled","k":"OUT-UW3:OUT-UW3-4"},
 {"id":"OUT-UW3-5","t":"line","w":"sorashido","x":"誰も亡くならない夜。……だから、この事件簿も、始まりませんでした","e":"normal","k":"OUT-UW3:OUT-UW3-5"},
-{"id":"OUT-UW3-6","t":"band","x":"真っ白な頁のあいだに、白紙のしおりが1枚だけ、挟まったままだった","k":"OUT-UW3:OUT-UW3-6"}],"outside":true},
+{"id":"OUT-UW3-6","t":"band","x":"真っ白な頁のあいだに、白紙の栞が1枚だけ、挟まったままだった","k":"OUT-UW3:OUT-UW3-6"}],"outside":true},
 {"id":"VC-1","chapter":"END","title":"雪の中の帰り道","cond":null,"bgm":"melo_sad_song_short","bg":"夜の裏口(吹雪)","next":"END-V3","rows":[{"id":"VC-1-1","t":"band","x":"——12年前の聖夜。ふもとから戻る雪の中で、カノンが思っていたこと","k":"VC-1:VC-1-1"},
 {"id":"VC-1-2","t":"band","x":"胸の中に、薬の包み。薬屋の戸を、何度も叩いて、やっともらえた物。吹雪で、前も後ろも、白い","hush":1,"se":"L.wind","k":"VC-1:VC-1-2"},
 {"id":"VC-1-3","t":"line","n":"カノン","x":"(心の中で)……0時の鐘で、裏口を開けて待っていてくれる。鐘の音のほうへ、歩けばいい","k":"VC-1:VC-1-3"},
@@ -80321,7 +80321,7 @@ const XMAS_NOVEL_BOOKMARK_HINTS = Object.freeze({
   ash: '真グッドの結末を見たうえで、強制バッドの結末を集める',
   green: '真グッドの結末を見たうえで、おまけの結末を集める',
   silver: '真グッドの結末を見たうえで、迷宮入りの結末と、真相の先にあるもう一つの結末を見る',
-  white: '紅・灰・緑・銀の4本のしおりをそろえる',
+  white: '紅・灰・緑・銀の4本の栞をそろえる',
   pink: '真グッドの結末を見たうえで、仮面の夜の結末を全部見る',
 });
 // しおりで開く選択肢がある章の名前(台本の選択肢の条件 bm_* から。保存は使わない)
@@ -80361,11 +80361,11 @@ const XmasNovelBookmarkBook = ({ script, endings }) => {
   return (
     <div className="mh-nv-bm-book mt-3" data-xmas-novel-bookmarks data-owned={owned.length}>
       <div className="flex items-baseline justify-between">
-        <span className="mh-nv-serif text-[14px] tracking-[0.25em] text-[color:var(--hr-bone)]">しおり帳</span>
+        <span className="mh-nv-serif text-[14px] tracking-[0.25em] text-[color:var(--hr-bone)]">栞帳</span>
         <span className="mh-nv-serif text-[12px] text-slate-300">持っている　<b className="text-[color:var(--hr-bone)]">{owned.length} / {XMAS_NOVEL_BOOKMARKS.length}</b> 本</span>
       </div>
       <p className="mh-nv-plain mt-1 text-[12px] leading-relaxed text-slate-300" data-xmas-novel-bookmarks-about>
-        {xmasNovelWrap('しおりは、結末を集めると本に挟まる特別な印です。手に入れると、物語のどこかに新しい選択肢(もしもの話)が開きます。')}
+        {xmasNovelWrap('栞は、結末を集めると本に挟まる特別な印です。手に入れると、物語のどこかに新しい選択肢(もしもの話)が開きます。')}
       </p>
       <div className="mt-2 grid grid-cols-3 gap-1.5" role="list">
         {XMAS_NOVEL_BOOKMARKS.map((b) => {
@@ -80385,7 +80385,7 @@ const XmasNovelBookmarkBook = ({ script, endings }) => {
           <p className="mh-nv-serif font-bold" style={{ color: curOn ? cur.tone : undefined }}>{cur.name}{curOn ? '' : '(まだ持っていません)'}</p>
           {curOn ? (
             <>
-              {curWhere.length > 0 && <p className="mt-1">{xmasNovelWrap(`${curWhere.join('・')}のどこかに、このしおりで開いた選択肢があります。`)}</p>}
+              {curWhere.length > 0 && <p className="mt-1">{xmasNovelWrap(`${curWhere.join('・')}のどこかに、この栞で開いた選択肢があります。`)}</p>}
               {curEnds.length > 0 && <p className="mt-1" data-xmas-novel-bookmark-ends>{xmasNovelWrap(`その先の結末　${curEnds.filter((e) => seen.includes(e)).length} / ${curEnds.length} 見た`)}</p>}
             </>
           ) : (
@@ -82586,7 +82586,7 @@ const XMAS_NOVEL_END_NOTES = Object.freeze({
     t: 'もしもの道「上書きの聖夜」で、鐘もかんぬきも止めず、暖炉の前で幼いももすけのそばにいることを選んだ結末です。本当の12年前、ももすけは窓の外の人影を「黒いサンタ」と呼んで泣き、大人たちは怖がって扉を開けませんでした。ここでは名探偵たちがそばにいて、ももすけは怖がらずに「外に人がいる」と大人を呼べた。だから扉は開き、カノンは助かります。黒いサンタの言い伝えはそもそも生まれず、大きくなったももすけは、外に誰かいたらすぐ扉を開けられるように、雪の夜に窓の外を見る癖が残りました。',
   },
   'END-W1': {
-    t: '紅・灰・緑・銀の4本のリボン(しおり)を集めたあと、第1章で本を閉じてみた結末です。この事件簿は、助手たちがゲーム機で遊んでいる1件だけのセーブデータの物語という外側の枠を持っています。4本のリボンは、名指し(紅)・終わってしまった夜(灰)・おまけ(緑)・その先と迷宮入り(銀)の結末を集めた印です。全部をそろえたことで、白紙の頁に浮かぶ「次の頁へ」と、最初の小包とぴったり同じ重さの新しい包み。送り主は明かされません。包みは開けられないまま、ワトソンくんの画面が続きを待つように点滅します。この事件の、その次への引きの頁です。',
+    t: '紅・灰・緑・銀の4本のリボン(栞)を集めたあと、第1章で本を閉じてみた結末です。この事件簿は、助手たちがゲーム機で遊んでいる1件だけのセーブデータの物語という外側の枠を持っています。4本のリボンは、名指し(紅)・終わってしまった夜(灰)・おまけ(緑)・その先と迷宮入り(銀)の結末を集めた印です。全部をそろえたことで、白紙の頁に浮かぶ「次の頁へ」と、最初の小包とぴったり同じ重さの新しい包み。送り主は明かされません。包みは開けられないまま、ワトソンくんの画面が続きを待つように点滅します。この事件の、その次への引きの頁です。',
   },
   'END-Y1': {
     t: 'もしもの道「鳴りやまない鐘」。0時の鐘が鳴るたびに12月19日の朝へ戻り、覚えているのは名探偵だけ、という夜のくり返しです。何度やり直しても、黒羽の部屋の扉には間に合いませんでした。最後に、きゅうこと2人で振り子を手で止めたことで、くり返しは終わり、明日が来ます。けれど朝、きゅうこが合わせた針はやはり13分進んでいて、裏口の雪からは23時47分で止まった黒羽の懐中時計が出てきました。止めても、起きたことは戻らない。それでも「間に合おうとした記録」を消さないと決めた結末です。',
