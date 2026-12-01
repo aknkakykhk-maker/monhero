@@ -121,7 +121,7 @@ const check = (label, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${
       await page.locator('[data-xmas-novel-endings]').click(); await page.waitForTimeout(500);
       const sheet = async (id) => { await page.locator(`[data-xmas-novel-ending="${id}"]`).click(); await page.waitForTimeout(200); return (await page.locator('[data-xmas-novel-ending-hint]').innerText().catch(() => '')).replace(/\s+/g, ' '); };
       const r1 = await sheet('END-R1');
-      check('③ しおりで開く頁に「紅のしおりが要る」', /紅のしおりが要る/.test(r1), r1);
+      check('③ しおりで開く頁に「紅の栞が要る」', /紅の栞が要る/.test(r1), r1);
       if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.locator('[data-xmas-novel-ending-more-open]').click().catch(() => {}); await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOT_DIR, 'ending-hint-bookmark-390x844.jpg'), type: 'jpeg', quality: 82 }); }
       await page.getByRole('button', { name: '閉じる' }).click();
       const i3 = await sheet('END-I3');

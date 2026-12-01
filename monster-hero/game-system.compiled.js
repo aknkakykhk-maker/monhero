@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f6b76847ab6f068e
+// source-sha256: ae259900ed8ea7c6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -116673,7 +116673,7 @@ const XmasStoryRecord = ({
     }
   })), React.createElement("span", {
     className: "mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]"
-  }, "持っているしおり(事件簿の「しおり帳」で詳しく見られます)"))));
+  }, "持っている栞(事件簿の「栞帳」で詳しく見られます)"))));
 };
 const XmasStoryTab = ({
   version = 0,
@@ -117414,7 +117414,7 @@ const xmasNovelCastOf = id => XMAS_NOVEL_CAST.find(c => c.id === id) || XMAS_NOV
 const XMAS_NOVEL_BOOKMARK_ACCUSE = ['END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-M6', 'END-M7', 'END-M8', 'END-M9', 'END-K1'];
 const XMAS_NOVEL_BOOKMARKS = Object.freeze([{
   id: 'red',
-  name: '紅のしおり',
+  name: '紅の栞',
   color: '紅い',
   tone: '#9b1c28',
   need: {
@@ -117426,7 +117426,7 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([{
   }
 }, {
   id: 'ash',
-  name: '灰のしおり',
+  name: '灰の栞',
   color: '灰色の',
   tone: '#8a8580',
   need: {
@@ -117434,7 +117434,7 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([{
   }
 }, {
   id: 'green',
-  name: '緑のしおり',
+  name: '緑の栞',
   color: '緑の',
   tone: '#3f7a52',
   need: {
@@ -117442,7 +117442,7 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([{
   }
 }, {
   id: 'silver',
-  name: '銀のしおり',
+  name: '銀の栞',
   color: '銀色の',
   tone: '#c8ccd4',
   need: {
@@ -117450,7 +117450,7 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([{
   }
 }, {
   id: 'white',
-  name: '白紙のしおり',
+  name: '白紙の栞',
   color: '白い',
   tone: '#eeeae0',
   need: {
@@ -117458,7 +117458,7 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([{
   }
 }, {
   id: 'pink',
-  name: 'ピンクのしおり',
+  name: 'ピンクの栞',
   color: 'ピンクの',
   tone: '#e48fb0',
   need: {
@@ -165219,7 +165219,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "OUT-SK-6",
       "t": "band",
-      "x": "画面の中で、ピンクのしおりが、そっと頁のあいだに戻った",
+      "x": "画面の中で、ピンクの栞が、そっと頁のあいだに戻った",
       "k": "OUT-SK:OUT-SK-6"
     }],
     "outside": true
@@ -167364,7 +167364,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "OUT-UW3-6",
       "t": "band",
-      "x": "真っ白な頁のあいだに、白紙のしおりが1枚だけ、挟まったままだった",
+      "x": "真っ白な頁のあいだに、白紙の栞が1枚だけ、挟まったままだった",
       "k": "OUT-UW3:OUT-UW3-6"
     }],
     "outside": true
@@ -180449,7 +180449,7 @@ const XMAS_NOVEL_BOOKMARK_HINTS = Object.freeze({
   ash: '真グッドの結末を見たうえで、強制バッドの結末を集める',
   green: '真グッドの結末を見たうえで、おまけの結末を集める',
   silver: '真グッドの結末を見たうえで、迷宮入りの結末と、真相の先にあるもう一つの結末を見る',
-  white: '紅・灰・緑・銀の4本のしおりをそろえる',
+  white: '紅・灰・緑・銀の4本の栞をそろえる',
   pink: '真グッドの結末を見たうえで、仮面の夜の結末を全部見る'
 });
 let xmasNovelBookmarkWhereCache = null;
@@ -180511,14 +180511,14 @@ const XmasNovelBookmarkBook = ({
     className: "flex items-baseline justify-between"
   }, React.createElement("span", {
     className: "mh-nv-serif text-[14px] tracking-[0.25em] text-[color:var(--hr-bone)]"
-  }, "しおり帳"), React.createElement("span", {
+  }, "栞帳"), React.createElement("span", {
     className: "mh-nv-serif text-[12px] text-slate-300"
   }, "持っている\u3000", React.createElement("b", {
     className: "text-[color:var(--hr-bone)]"
   }, owned.length, " / ", XMAS_NOVEL_BOOKMARKS.length), " 本")), React.createElement("p", {
     className: "mh-nv-plain mt-1 text-[12px] leading-relaxed text-slate-300",
     "data-xmas-novel-bookmarks-about": true
-  }, xmasNovelWrap('しおりは、結末を集めると本に挟まる特別な印です。手に入れると、物語のどこかに新しい選択肢(もしもの話)が開きます。')), React.createElement("div", {
+  }, xmasNovelWrap('栞は、結末を集めると本に挟まる特別な印です。手に入れると、物語のどこかに新しい選択肢(もしもの話)が開きます。')), React.createElement("div", {
     className: "mt-2 grid grid-cols-3 gap-1.5",
     role: "list"
   }, XMAS_NOVEL_BOOKMARKS.map(b => {
@@ -180551,7 +180551,7 @@ const XmasNovelBookmarkBook = ({
     }
   }, cur.name, curOn ? '' : '(まだ持っていません)'), curOn ? React.createElement(React.Fragment, null, curWhere.length > 0 && React.createElement("p", {
     className: "mt-1"
-  }, xmasNovelWrap(`${curWhere.join('・')}のどこかに、このしおりで開いた選択肢があります。`)), curEnds.length > 0 && React.createElement("p", {
+  }, xmasNovelWrap(`${curWhere.join('・')}のどこかに、この栞で開いた選択肢があります。`)), curEnds.length > 0 && React.createElement("p", {
     className: "mt-1",
     "data-xmas-novel-bookmark-ends": true
   }, xmasNovelWrap(`その先の結末　${curEnds.filter(e => seen.includes(e)).length} / ${curEnds.length} 見た`))) : React.createElement("p", {
@@ -184333,7 +184333,7 @@ const XMAS_NOVEL_END_NOTES = Object.freeze({
     t: 'もしもの道「上書きの聖夜」で、鐘もかんぬきも止めず、暖炉の前で幼いももすけのそばにいることを選んだ結末です。本当の12年前、ももすけは窓の外の人影を「黒いサンタ」と呼んで泣き、大人たちは怖がって扉を開けませんでした。ここでは名探偵たちがそばにいて、ももすけは怖がらずに「外に人がいる」と大人を呼べた。だから扉は開き、カノンは助かります。黒いサンタの言い伝えはそもそも生まれず、大きくなったももすけは、外に誰かいたらすぐ扉を開けられるように、雪の夜に窓の外を見る癖が残りました。'
   },
   'END-W1': {
-    t: '紅・灰・緑・銀の4本のリボン(しおり)を集めたあと、第1章で本を閉じてみた結末です。この事件簿は、助手たちがゲーム機で遊んでいる1件だけのセーブデータの物語という外側の枠を持っています。4本のリボンは、名指し(紅)・終わってしまった夜(灰)・おまけ(緑)・その先と迷宮入り(銀)の結末を集めた印です。全部をそろえたことで、白紙の頁に浮かぶ「次の頁へ」と、最初の小包とぴったり同じ重さの新しい包み。送り主は明かされません。包みは開けられないまま、ワトソンくんの画面が続きを待つように点滅します。この事件の、その次への引きの頁です。'
+    t: '紅・灰・緑・銀の4本のリボン(栞)を集めたあと、第1章で本を閉じてみた結末です。この事件簿は、助手たちがゲーム機で遊んでいる1件だけのセーブデータの物語という外側の枠を持っています。4本のリボンは、名指し(紅)・終わってしまった夜(灰)・おまけ(緑)・その先と迷宮入り(銀)の結末を集めた印です。全部をそろえたことで、白紙の頁に浮かぶ「次の頁へ」と、最初の小包とぴったり同じ重さの新しい包み。送り主は明かされません。包みは開けられないまま、ワトソンくんの画面が続きを待つように点滅します。この事件の、その次への引きの頁です。'
   },
   'END-Y1': {
     t: 'もしもの道「鳴りやまない鐘」。0時の鐘が鳴るたびに12月19日の朝へ戻り、覚えているのは名探偵だけ、という夜のくり返しです。何度やり直しても、黒羽の部屋の扉には間に合いませんでした。最後に、きゅうこと2人で振り子を手で止めたことで、くり返しは終わり、明日が来ます。けれど朝、きゅうこが合わせた針はやはり13分進んでいて、裏口の雪からは23時47分で止まった黒羽の懐中時計が出てきました。止めても、起きたことは戻らない。それでも「間に合おうとした記録」を消さないと決めた結末です。'

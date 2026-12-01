@@ -252,7 +252,7 @@ const XmasStoryRecord = ({ save }) => {
           {r.ribbons.length > 0 && (
             <div data-xmas-story-record-ribbons className="flex items-end gap-1.5">
               {r.ribbons.map((b) => <span key={b.id} title={b.name} style={{ display: 'block', width: 8, height: 28, background: b.tone, clipPath: 'polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)', boxShadow: '0 2px 4px rgba(0,0,0,.6)' }} />)}
-              <span className="mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]">持っているしおり(事件簿の「しおり帳」で詳しく見られます)</span>
+              <span className="mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]">持っている栞(事件簿の「栞帳」で詳しく見られます)</span>
             </div>
           )}
         </div>
