@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8b486a05e2d60a53
+// source-sha256: c86768afa8ef8592
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -176088,7 +176088,7 @@ const XMAS_NOVEL_DEATH_ART = Object.freeze({
     flip: true
   }
 });
-const XMAS_NOVEL_DEATH_POSE_WORDS = Object.freeze([['desk', /突っ伏/], ['sit', /椅子|座りこ|座った|もたれ|うずくま/], ['supine', /仰向け|あおむけ|見上げ/]]);
+const XMAS_NOVEL_DEATH_POSE_WORDS = Object.freeze([['desk', /突っ伏/], ['sit', /椅子|座りこ|座った|もたれ|うずくま/], ['supine', /仰向け|あおむけ|見上げ/], ['twisted', /ねじれ/], ['side', /横向き/]]);
 const xmasNovelDeathTexts = (rows, who, flags) => {
   const lead = flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu';
   const res = b => b === 'lead' ? lead : b === 'partner' ? lead === 'atsu' ? 'sorashido' : 'atsu' : b;
@@ -176111,7 +176111,7 @@ const xmasNovelDeathArtFor = (who, rows, flags, others = []) => {
       break;
     }
   }
-  const key = who === 'atsu' || who === 'sorashido' ? `${who}_${pose === 'desk' ? 'desk' : pose === 'sit' ? 'sit' : pose === 'supine' ? 'supine' : 'reach'}` : who;
+  const key = who === 'atsu' || who === 'sorashido' ? `${who}_${pose || 'reach'}` : who;
   const a = XMAS_NOVEL_DEATH_ART[key];
   return a ? {
     key,
@@ -178186,10 +178186,10 @@ const xmasNovelBodyPlace = ({
   let w;
   let h;
   if (sil && pose === 'sit') {
-    h = Math.min((kind === 'monster' ? 0.24 : 0.3) * dh * k, H * (land ? 0.58 : 0.32));
+    h = Math.min((kind === 'monster' ? 0.24 : 0.3) * dh * k, H * (land ? 0.46 : 0.32));
     w = h * ar;
-    if (w > W * (land ? 0.42 : 0.88)) {
-      w = W * (land ? 0.42 : 0.88);
+    if (w > W * (land ? 0.34 : 0.88)) {
+      w = W * (land ? 0.34 : 0.88);
       h = w / ar;
     }
     return {
@@ -178434,7 +178434,7 @@ const XmasNovelBody = ({
   }
   if (boxRect && Number.isFinite(boxRect.top)) {
     const hBox = sit || prone ? p.h * p.vis : p.h;
-    const spread = p.w * 0.14;
+    const spread = p.w * (sit ? 0.32 : 0.14);
     let overlapX = boxRect.left == null || p.left - spread < boxRect.right && p.left + p.w + spread > boxRect.left;
     if (overlapX && boxRect.left != null && boxRect.left > vp.W * 0.25) {
       const want = boxRect.left - 6 - spread - p.w;

@@ -1467,8 +1467,8 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar, sil = false }) => {
   let w; let h;
   // 死の場面の影の絵(79-xmas-novel-sil-art.jsx): 座る・机に伏せる・うずくまる絵は、絵の全体を床に立てて置く(下を沈めない)。ar は 幅/高さ
   if (sil && pose === 'sit') {
-    h = Math.min((kind === 'monster' ? 0.24 : 0.3) * dh * k, H * (land ? 0.58 : 0.32)); w = h * ar;
-    if (w > W * (land ? 0.42 : 0.88)) { w = W * (land ? 0.42 : 0.88); h = w / ar; }
+    h = Math.min((kind === 'monster' ? 0.24 : 0.3) * dh * k, H * (land ? 0.46 : 0.32)); w = h * ar;
+    if (w > W * (land ? 0.34 : 0.88)) { w = W * (land ? 0.34 : 0.88); h = w / ar; } // 横の画面は右の文字の枠にかからない大きさに
     return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land }), w, h, vis: 1, snow: !!f.snow };
   }
   if (pose === 'slump') {
@@ -1582,7 +1582,7 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   //  横の画面で枠が右にあり、体が枠の左にあるときは重ならないので下げたままでよい。上の帯にかかるほど狭いときは、小さくして収める
   if (boxRect && Number.isFinite(boxRect.top)) {
     const hBox = sit || prone ? p.h * p.vis : p.h;
-    const spread = p.w * 0.14; // 床の影・血だまりが体の箱の左右へはみ出す分
+    const spread = p.w * (sit ? 0.32 : 0.14); // 床の影・血だまりが体の箱の左右へはみ出す分(座る姿の血だまりは左右へ3割)
     let overlapX = boxRect.left == null || (p.left - spread < boxRect.right && p.left + p.w + spread > boxRect.left);
     // 横の画面などで枠が右に寄っているときは、まず左へ寄せて枠から離す(寄せきれなければ上げる)
     if (overlapX && boxRect.left != null && boxRect.left > vp.W * 0.25) {

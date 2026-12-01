@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 076db318d787c133
+// generated-sha256: a59a139ab50871cb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77408,8 +77408,9 @@ const XMAS_NOVEL_DEATH_ART = Object.freeze({
 });
 // 遺体の行の文から、その人の姿勢を選ぶ(先に当たった言葉)
 const XMAS_NOVEL_DEATH_POSE_WORDS = Object.freeze([
-  ['desk', /突っ伏/], ['sit', /椅子|座りこ|座った|もたれ|うずくま/], ['supine', /仰向け|あおむけ|見上げ/],
+  ['desk', /突っ伏/], ['sit', /椅子|座りこ|座った|もたれ|うずくま/], ['supine', /仰向け|あおむけ|見上げ/], ['twisted', /ねじれ/], ['side', /横向き/],
 ]);
+// あつ・ソラシドの「ねじれた姿」「横向き」の絵(deaths_22〜25)は頼んでいる途中(2026-12-01 窓口)。届くまでは表に無いので null(前の影のまま)
 // その人の遺体の文(その人の名前の行 → 主役・相手の行)
 const xmasNovelDeathTexts = (rows, who, flags) => {
   const lead = flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu';
@@ -77425,7 +77426,7 @@ const xmasNovelDeathArtFor = (who, rows, flags, others = []) => {
   if ((who === 'atsu' || who === 'kyuko') && others.includes(who === 'atsu' ? 'kyuko' : 'atsu')) return { key: 'atsu_kyuko', ...XMAS_NOVEL_DEATH_ART.atsu_kyuko };
   let pose = '';
   for (const t of xmasNovelDeathTexts(rows, who, flags)) { const hit = XMAS_NOVEL_DEATH_POSE_WORDS.find(([, re]) => re.test(t)); if (hit) { pose = hit[0]; break; } }
-  const key = (who === 'atsu' || who === 'sorashido') ? `${who}_${pose === 'desk' ? 'desk' : pose === 'sit' ? 'sit' : pose === 'supine' ? 'supine' : 'reach'}` : who;
+  const key = (who === 'atsu' || who === 'sorashido') ? `${who}_${pose || 'reach'}` : who;
   const a = XMAS_NOVEL_DEATH_ART[key];
   return a ? { key, ...a } : null;
 };
@@ -78900,8 +78901,8 @@ const xmasNovelBodyPlace = ({ W, H, bg, pose, kind, ar, sil = false }) => {
   let w; let h;
   // 死の場面の影の絵(79-xmas-novel-sil-art.jsx): 座る・机に伏せる・うずくまる絵は、絵の全体を床に立てて置く(下を沈めない)。ar は 幅/高さ
   if (sil && pose === 'sit') {
-    h = Math.min((kind === 'monster' ? 0.24 : 0.3) * dh * k, H * (land ? 0.58 : 0.32)); w = h * ar;
-    if (w > W * (land ? 0.42 : 0.88)) { w = W * (land ? 0.42 : 0.88); h = w / ar; }
+    h = Math.min((kind === 'monster' ? 0.24 : 0.3) * dh * k, H * (land ? 0.46 : 0.32)); w = h * ar;
+    if (w > W * (land ? 0.34 : 0.88)) { w = W * (land ? 0.34 : 0.88); h = w / ar; } // 横の画面は右の文字の枠にかからない大きさに
     return { ...xmasNovelBodyClamp({ X: ox + f.x * dw, Y: oy + f.y * dh, w, hv: h, W, H, land }), w, h, vis: 1, snow: !!f.snow };
   }
   if (pose === 'slump') {
@@ -79015,7 +79016,7 @@ const XmasNovelBody = ({ who, scene = '', at = 0, bg = null, noBlood = false, sl
   //  横の画面で枠が右にあり、体が枠の左にあるときは重ならないので下げたままでよい。上の帯にかかるほど狭いときは、小さくして収める
   if (boxRect && Number.isFinite(boxRect.top)) {
     const hBox = sit || prone ? p.h * p.vis : p.h;
-    const spread = p.w * 0.14; // 床の影・血だまりが体の箱の左右へはみ出す分
+    const spread = p.w * (sit ? 0.32 : 0.14); // 床の影・血だまりが体の箱の左右へはみ出す分(座る姿の血だまりは左右へ3割)
     let overlapX = boxRect.left == null || (p.left - spread < boxRect.right && p.left + p.w + spread > boxRect.left);
     // 横の画面などで枠が右に寄っているときは、まず左へ寄せて枠から離す(寄せきれなければ上げる)
     if (overlapX && boxRect.left != null && boxRect.left > vp.W * 0.25) {
