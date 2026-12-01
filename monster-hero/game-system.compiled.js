@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: d0cb736b2d037358
+// source-sha256: 8b486a05e2d60a53
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -186235,6 +186235,7 @@ const xmasNovelDeathEntries = script => {
         end: endOf(s),
         ch: s.chapter || '',
         title: String(s.title || ''),
+        sceneRows: s.rows || [],
         bg: (typeof xmasNovelSceneBgName === 'function' ? xmasNovelSceneBgName(s, idx) : s.bg || '') || String(d.p || ''),
         pose: r.body ? 'body' : fallen ? 'fallen' : 'lost',
         noBlood: !!r.noBlood || d.w === 'issa'
@@ -186393,6 +186394,11 @@ const XMAS_NOVEL_DEATHS_CSS = `
 .mh-nvd-ph .lie img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); filter: brightness(0) drop-shadow(0 0 1px rgba(0,0,0,.9)); }
 .mh-nvd-ph .sit { position: absolute; left: 50%; bottom: -34%; height: 118%; transform: translateX(-50%) rotate(-8deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 62%,transparent 78%); mask-image: linear-gradient(180deg,#000 62%,transparent 78%); }
 .mh-nvd-ph .slump { position: absolute; left: 50%; bottom: -78%; height: 150%; transform: translateX(-40%) rotate(-64deg); filter: brightness(0); -webkit-mask-image: linear-gradient(180deg,#000 30%,transparent 42%); mask-image: linear-gradient(180deg,#000 30%,transparent 42%); }
+.mh-nvd-ph .artlie { position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); width: calc(var(--len, 80) * 1%); aspect-ratio: var(--ar, 2.5); }
+.mh-nvd-ph .artlie img, .mh-nvd-ph .artup { filter: url(#mh-nv-sil-black) drop-shadow(0 0 1px rgba(255,90,100,.85)) drop-shadow(0 0 8px rgba(150,10,22,.55)); }
+.mh-nvd-ph .artlie img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.mh-nvd-ph .artup { position: absolute; left: 50%; bottom: 9%; height: 56%; width: auto; max-width: 88%; object-fit: contain; transform: translateX(-50%); }
+.mh-nvd-ph[data-noblood] .artlie img, .mh-nvd-ph[data-noblood] .artup { filter: url(#mh-nv-sil-black) drop-shadow(0 0 1.2px rgba(225,235,255,.9)) drop-shadow(0 0 10px rgba(140,170,230,.5)); }
 .mh-nvd-ph .fallen { position: absolute; left: 50%; bottom: 9%; width: 70%; transform: translateX(-50%); }
 .mh-nvd-ph .fallen svg { width: 100%; height: auto; display: block; }
 .mh-nvd-ph .lostwrap { position: absolute; inset: 0; opacity: .78; -webkit-mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); mask-image: linear-gradient(90deg, #000 45%, rgba(0,0,0,.35) 85%, transparent); } /* 行方知れず: 血を出さず、片側が雪・暗がりに薄れる */
@@ -186444,9 +186450,52 @@ const XmasNovelDeathPhoto = ({
   const mates = e.pose === 'body' && row && row.mates && Array.isArray(row.mates[side]) ? row.mates[side].filter(m => m && m !== who).slice(0, 3) : [];
   const len = mates.length ? Math.round(len0 * (mates.length === 1 ? 0.82 : 0.7)) : len0;
   const mateSrc = m => typeof xmasNovelBodySrc === 'function' ? xmasNovelBodySrc(m) : '';
+  const art = typeof xmasNovelDeathArtFor === 'function' && who ? xmasNovelDeathArtFor(who, e.sceneRows, {
+    f_A1: side
+  }, [who, ...mates]) : null;
+  const artMates = art ? mates.map(m => ({
+    m,
+    a: xmasNovelDeathArtFor(m, e.sceneRows, {
+      f_A1: side
+    }, [who, ...mates])
+  })).filter(x => x.a && x.a.key !== art.key) : [];
+  const artImg = (a, k, st = {}) => a.up ? React.createElement("img", {
+    key: k,
+    className: "artup",
+    src: a.src,
+    alt: "",
+    draggable: false,
+    style: {
+      ...(a.flip ? {
+        transform: 'translateX(-50%) scaleX(-1)'
+      } : {}),
+      ...st
+    }
+  }) : React.createElement("span", {
+    key: k,
+    className: "artlie",
+    style: {
+      '--ar': a.w / a.h,
+      '--len': st.len || 84,
+      ...(st.left ? {
+        left: st.left
+      } : {}),
+      ...(st.bottom ? {
+        bottom: st.bottom
+      } : {})
+    }
+  }, React.createElement("img", {
+    src: a.src,
+    alt: "",
+    draggable: false,
+    style: a.flip ? {
+      transform: 'scaleX(-1)'
+    } : undefined
+  }));
   return React.createElement("span", {
     className: "mh-nvd-ph",
     "data-snow": bg.snow ? '' : undefined,
+    "data-noblood": e.noBlood ? '' : undefined,
     "aria-hidden": "true"
   }, React.createElement("span", {
     className: "bg",
@@ -186484,10 +186533,27 @@ const XmasNovelDeathPhoto = ({
       bottom: '15%',
       transform: 'rotate(-3deg)'
     }
-  })), shape !== 'body' && React.createElement("span", {
+  })), art && artMates.map((x, j) => artImg(x.a, `m-${x.m}`, x.a.up ? {
+    left: `${50 + (j % 2 === 0 ? 26 : -26)}%`,
+    height: '48%'
+  } : {
+    len: 62,
+    left: `${50 + (j % 2 === 0 ? 18 : -20)}%`,
+    bottom: `${18 + 5 * j}%`
+  })), art && React.createElement("span", {
+    className: e.pose === 'lost' ? 'lostwrap' : 'bodywrap',
+    "data-xmas-novel-death-shape": "art"
+  }, artImg(art, 'me', art.up ? artMates.length ? {
+    left: '40%'
+  } : {} : {
+    len: art.w / art.h > 2.4 ? 90 : 78,
+    ...(artMates.length ? {
+      left: '40%'
+    } : {})
+  })), !art && shape !== 'body' && React.createElement("span", {
     className: `fallen${e.pose === 'lost' ? ' lost' : ''}`,
     "data-xmas-novel-death-shape": shape
-  }, typeof XmasNovelFallen === 'function' ? React.createElement(XmasNovelFallen, null) : null), shape === 'body' && mates.map((m, j) => {
+  }, typeof XmasNovelFallen === 'function' ? React.createElement(XmasNovelFallen, null) : null), !art && shape === 'body' && mates.map((m, j) => {
     const ms = mateSrc(m);
     if (!ms) return null;
     if (pose === 'sit' || pose === 'slump') return React.createElement("img", {
@@ -186526,7 +186592,7 @@ const XmasNovelDeathPhoto = ({
         }
       }
     }));
-  }), shape === 'body' && React.createElement("span", {
+  }), !art && shape === 'body' && React.createElement("span", {
     className: e.pose === 'lost' ? 'lostwrap' : 'bodywrap',
     "data-xmas-novel-death-shape": "body"
   }, pose === 'sit' || pose === 'slump' ? React.createElement("img", {
@@ -186645,7 +186711,7 @@ const XmasNovelDeaths = ({
     "data-xmas-novel-deaths": true,
     "data-in-read": inRead ? '' : undefined,
     onClick: ev => ev.stopPropagation()
-  }, React.createElement("style", null, XMAS_NOVEL_DEATHS_CSS), React.createElement("div", {
+  }, React.createElement("style", null, XMAS_NOVEL_DEATHS_CSS), typeof XmasNovelSilDefs === 'function' && React.createElement(XmasNovelSilDefs, null), React.createElement("div", {
     className: "mh-nvd-bar"
   }, React.createElement("div", {
     className: "mh-nvd-row"
