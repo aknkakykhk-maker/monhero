@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a5a754fa69500ad4
+// source-sha256: 93064ac937b0c856
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8830,8 +8830,8 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
-    "audio/se-xmas-clock-tick.mp3": "f6832a130a27",
-    "audio/se-xmas-clock-tock.mp3": "a2b391b9b79f",
+    "audio/se-xmas-clock-tick.mp3": "e4c2aa8548b3",
+    "audio/se-xmas-clock-tock.mp3": "f7ad3a7a9784",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -176570,14 +176570,14 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
     if (!ctx || !out) return false;
     const bufs = xmasNovelClockLoad(ctx);
     xmasNovelClockN += 1;
-    const t = ctx.currentTime + 0.01 + Math.random() * 0.045;
+    const t = ctx.currentTime + 0.01 + Math.random() * 0.006;
     const v = (Number.isFinite(vol) ? vol : 1) * (0.88 + Math.random() * 0.12);
     const buf = bufs[tock ? 'tock' : 'tick'];
     if (buf) {
       const src = ctx.createBufferSource(),
         g = ctx.createGain();
       src.buffer = buf;
-      src.playbackRate.value = 0.97 + Math.random() * 0.05;
+      src.playbackRate.value = 0.994 + Math.random() * 0.012;
       g.gain.value = v;
       src.connect(g).connect(out);
       src.start(t);
