@@ -40,6 +40,8 @@ for (const f of walk(BASE, [])) {
     if (!/(作って|描いて)ください/.test(b) || !/(PNG|画像|イラスト)/.test(b)) return; // 「描いてください」「画像」だけの頼み文も見る(2026-11-30 社長「毎回同じこと言わせないで」)
     seen++;
     const miss = NEED.filter(([, re]) => !re.test(b)).map(([n]) => n);
+    // ④ 切り抜いて使う絵(人物・影絵・アイコン)は背景を透過させる(2026-12-01 社長「つぎから透過させるプロンプトにしたほうがいいよ」)。背景画・ポスターは対象外
+    if (/(影絵|切り抜|立ち絵|アイコン)/.test(b) && !/(背景画|ポスター|ジャケット)/.test(b) && !/透過/.test(b)) miss.push('④ 背景は透過');
     if (!miss.length) return;
     failingFiles.add(rel);
     if (!OLD.has(rel)) bad.push(`${rel} の ${i + 1} つめの頼み文: ${miss.join(' / ')} が無い`);
