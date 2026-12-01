@@ -138,8 +138,9 @@ const XMAS_NOVEL_DEATH_ART = Object.freeze({
 });
 // 遺体の行の文から、その人の姿勢を選ぶ(先に当たった言葉)
 const XMAS_NOVEL_DEATH_POSE_WORDS = Object.freeze([
-  ['desk', /突っ伏/], ['sit', /椅子|座りこ|座った|もたれ|うずくま/], ['supine', /仰向け|あおむけ|見上げ/],
+  ['desk', /突っ伏/], ['sit', /椅子|座りこ|座った|もたれ|うずくま/], ['supine', /仰向け|あおむけ|見上げ/], ['twisted', /ねじれ/], ['side', /横向き/],
 ]);
+// あつ・ソラシドの「ねじれた姿」「横向き」の絵(deaths_22〜25)は頼んでいる途中(2026-12-01 窓口)。届くまでは表に無いので null(前の影のまま)
 // その人の遺体の文(その人の名前の行 → 主役・相手の行)
 const xmasNovelDeathTexts = (rows, who, flags) => {
   const lead = flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu';
@@ -155,7 +156,7 @@ const xmasNovelDeathArtFor = (who, rows, flags, others = []) => {
   if ((who === 'atsu' || who === 'kyuko') && others.includes(who === 'atsu' ? 'kyuko' : 'atsu')) return { key: 'atsu_kyuko', ...XMAS_NOVEL_DEATH_ART.atsu_kyuko };
   let pose = '';
   for (const t of xmasNovelDeathTexts(rows, who, flags)) { const hit = XMAS_NOVEL_DEATH_POSE_WORDS.find(([, re]) => re.test(t)); if (hit) { pose = hit[0]; break; } }
-  const key = (who === 'atsu' || who === 'sorashido') ? `${who}_${pose === 'desk' ? 'desk' : pose === 'sit' ? 'sit' : pose === 'supine' ? 'supine' : 'reach'}` : who;
+  const key = (who === 'atsu' || who === 'sorashido') ? `${who}_${pose || 'reach'}` : who;
   const a = XMAS_NOVEL_DEATH_ART[key];
   return a ? { key, ...a } : null;
 };
