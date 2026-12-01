@@ -1850,20 +1850,21 @@ const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, 
     })}
   </div>
 );
-// 古い書き方(行方不明: きゅうこ / 亡くなった: 黒羽)の行は、その行の分も重ねる
-const xmasNovelPanelStates = (panel, row) => {
-  const s = { ...(panel || {}) };
-  if (!row) return s;
-  (row.missing || []).forEach((id) => { s[id] = 'missing'; });
-  (row.hurt || []).forEach((id) => { s[id] = 'hurt'; });
-  (row.dead || []).forEach((id) => { s[id] = 'dead'; });
-  return s;
-};
+// 登場人物の状態は、いまの場所から表で求め直す(xmasNovelCastAt・r1201-018)。古い書き方(missing / hurt / dead に人を並べる行)も表の側で当てる
 // 登場人物の窓の下の文の枠(行の文が空のとき)。前は「登場人物」とだけ出て、文が空に見えた(死の見せ方の作り直し)。
 //  その行で変わった人を書き、のこった人数で締める。変わった人がいなければ、のこった人数だけ。窓に出ていることしか書かない(ネタバレにしない)
 const xmasNovelNamesJoin = (ids) => {
   const n = ids.map((id) => { const c = xmasNovelCastOf(id); return c ? c.name : ''; }).filter(Boolean);
   return n.length <= 1 ? (n[0] || '') : `${n.slice(0, -1).join('、')}と${n[n.length - 1]}`;
+};
+// panel 行の下の文。台本の見出しの「登場人物 12人」は、全員そろっている時(人物紹介)だけそのまま出し、
+//   誰かが欠けた後は、表から求めた「のこったのは◯人」にする(前は第八章の終わり・結末でも「12人」と出ていた)
+const xmasNovelPanelText = (row, states, changed) => {
+  const x = row && typeof row.x === 'string' ? row.x.trim() : '';
+  const s = states || {};
+  if (x && !/^登場人物\s*\d+人$/.test(x)) return x;
+  if (x && XMAS_NOVEL_CAST.every((c) => !s[c.id])) return `登場人物 ${XMAS_NOVEL_CAST.length}人`;
+  return xmasNovelPanelLine(s, changed);
 };
 const xmasNovelPanelLine = (states, changed) => {
   const s = states || {};
@@ -3527,7 +3528,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     let panelChanged = [];
     if (next.row.t === 'clue' || next.row.t === 'flag' || next.row.t === 'panel') {
       cur = xmasNovelApplyRow(cur, next.row);
-      if (next.row.t === 'panel') { panelChanged = xmasNovelPanelChanged(next.cur.panel, cur.panel); if (next.row.stamp) xmasNovelSe('impact'); }
+      // 変わった人は、表(いまの場所から求め直す登場人物・r1201-018)のこの行の前と後で比べる。持ち歩いた cur.panel は見ない
+      if (next.row.t === 'panel') { panelChanged = xmasNovelPanelChanged(xmasNovelCastAt(S, cur, { before: true }), xmasNovelCastAt(S, cur)); if (next.row.stamp) xmasNovelSe('impact'); }
     }
     const settled = { ...next, cur, panelChanged };
     if (next.row.t === 'q' && !replayRef.current && routeRef.current) putRoute(xmasNovelRouteRecord(routeRef.current, S, cur)); // 分かれ道の状態(r1126-102)
@@ -3895,7 +3897,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div key={`panel-${row.id}`} className={`mh-nv-panelin mh-nv-panelbox${panelIntro && panelIntro.id === row.id ? ` intro${panelIntro.fast ? ' fast' : ''}${panelIntro.done ? ' done' : ''}` : ''}`} data-xmas-novel-panel data-xmas-novel-intro-panel={panelIntro && panelIntro.id === row.id ? (panelIntro.done ? 'done' : 'play') : undefined}>
               <div className="mh-nv-panelhead mh-nv-serif mh-nv-gold">登場人物</div>
               <div className="mh-nv-panelrule" />
-              <XmasNovelCast states={xmasNovelPanelStates(st && st.cur && st.cur.panel, row)} changed={(st && st.panelChanged) || []} big />
+              <XmasNovelCast states={xmasNovelCastAt(S, st && st.cur)} changed={(st && st.panelChanged) || []} big />
             </div>
           </div>
         )}
@@ -3906,7 +3908,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div className={`mh-nv-text${isBand ? (xmasNovelIsSeRow(row) ? ' se mh-nv-serif' : ` band mh-nv-serif${Array.isArray(row.fx) && row.fx.includes('letter') ? ' letter' : ''}`) : ''}${isLine ? ' say' : ''}`} data-xmas-novel-text data-xmas-novel-kind={isBand ? (xmasNovelIsSeRow(row) ? 'se' : 'band') : isLine ? 'line' : row.t}
               key={`text-${row.id}-${reply ? reply.i : ''}`} data-tx={textFx || undefined} data-typing={typing ? '' : undefined} data-xmas-novel-hold={holding ? '' : undefined} data-pace={skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined}>
               {row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`)
-                : row.t === 'panel' ? xmasNovelWrap(row.x || xmasNovelPanelLine(xmasNovelPanelStates(st && st.cur && st.cur.panel, row), (st && st.panelChanged) || []))
+                : row.t === 'panel' ? xmasNovelWrap(xmasNovelPanelText(row, xmasNovelCastAt(S, st && st.cur), (st && st.panelChanged) || []))
                 : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName))
                 : isBand && xmasNovelIsSeRow(row) ? <XmasNovelSeText text={text} shown={shown} ruby={rowRuby && rowRuby.text} />
                 : isLine ? <XmasNovelSayText text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />
