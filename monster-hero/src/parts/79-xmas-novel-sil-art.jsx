@@ -135,12 +135,18 @@ const XMAS_NOVEL_DEATH_ART = Object.freeze({
   ichika: { src: 'images/story-sil/deaths_19_ichika_prone.png', w: 1502, h: 875 },
   dra: { src: 'images/story-sil/deaths_20_dra_slump.png', w: 1056, h: 858, up: true },
   issa: { src: 'images/story-sil/deaths_21_issa_supine.png', w: 1682, h: 798, flip: true },
+  // 追加の6枚(2026-12-01): ねじれた姿(社長が選んだ高い所から見た別案)・横向き・玄関の外でうずくまる
+  atsu_twisted: { src: 'images/story-sil/deaths_22_atsu_twisted_alt_high_angle.png', w: 1713, h: 939 },
+  sorashido_twisted: { src: 'images/story-sil/deaths_23_sorashido_twisted_alt_high_angle.png', w: 1681, h: 946 },
+  atsu_side: { src: 'images/story-sil/deaths_24_atsu_side.png', w: 1670, h: 556 },
+  sorashido_side: { src: 'images/story-sil/deaths_25_sorashido_side.png', w: 1667, h: 516 },
+  atsu_crouch: { src: 'images/story-sil/deaths_26_atsu_crouch.png', w: 1547, h: 1055, up: true },
+  sorashido_crouch: { src: 'images/story-sil/deaths_27_sorashido_crouch.png', w: 1204, h: 1234, up: true },
 });
 // 遺体の行の文から、その人の姿勢を選ぶ(先に当たった言葉)
 const XMAS_NOVEL_DEATH_POSE_WORDS = Object.freeze([
-  ['desk', /突っ伏/], ['sit', /椅子|座りこ|座った|もたれ|うずくま/], ['supine', /仰向け|あおむけ|見上げ/], ['twisted', /ねじれ/], ['side', /横向き/],
+  ['desk', /突っ伏/], ['crouch', /うずくま/], ['sit', /椅子|座りこ|座った|もたれ/], ['supine', /仰向け|あおむけ|見上げ/], ['twisted', /ねじれ/], ['side', /横向き/],
 ]);
-// あつ・ソラシドの「ねじれた姿」「横向き」の絵(deaths_22〜25)は頼んでいる途中(2026-12-01 窓口)。届くまでは表に無いので null(前の影のまま)
 // その人の遺体の文(その人の名前の行 → 主役・相手の行)
 const xmasNovelDeathTexts = (rows, who, flags) => {
   const lead = flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu';
@@ -148,7 +154,9 @@ const xmasNovelDeathTexts = (rows, who, flags) => {
   const list = Array.isArray(rows) ? rows.filter((r) => r && r.body) : [];
   const own = list.filter((r) => r.body === who || (Array.isArray(r.bodyWith) && r.bodyWith.includes(who)));
   const role = list.filter((r) => /^(lead|partner)$/.test(r.body) && res(r.body) === who);
-  return [...own, ...role].map((r) => String(r.x || ''));
+  // 体を出さず死の記録だけの行(玄関の外でうずくまる など)も、「遺された影」の頁のために見る
+  const rec = Array.isArray(rows) ? rows.filter((r) => r && !r.body && r.death && res(r.death.w) === who) : [];
+  return [...own, ...role, ...rec].map((r) => String(r.x || ''));
 };
 // その人の死の場面の絵(無ければ null。絵の無い人は前の影のまま)。others … 同じ画面に並ぶ人(あつ×きゅうこは2人の絵1枚)
 const xmasNovelDeathArtFor = (who, rows, flags, others = []) => {
