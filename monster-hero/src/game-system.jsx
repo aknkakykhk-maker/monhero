@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3a379d46aa0ec72f
+// generated-sha256: a7838de088f1e869
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6660,8 +6660,8 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
-    "audio/se-xmas-clock-tick.mp3": "f6832a130a27",
-    "audio/se-xmas-clock-tock.mp3": "a2b391b9b79f",
+    "audio/se-xmas-clock-tick.mp3": "e4c2aa8548b3",
+    "audio/se-xmas-clock-tock.mp3": "f7ad3a7a9784",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -70159,6 +70159,21 @@ const xmasNovelRouteRecord = (route, script, cur) => {
   if (!c) return route;
   return { ...route, at: { ...route.at, [xmasNovelRouteKeyOf(row.id, c)]: c } };
 };
+// 結末の「選び直す」「選択の直前からやり直す」(2026-12-01 社長「死んでないはずの俺が死んだことになってる」):
+//   前は、結末に着いた時の状態のまま問いの行へ跳んでいたので、死の分岐で付いた印(登場人物の死・行方不明、フラグ、手がかり)が残った。
+//   戻る先が問いの行なら、その問いに着いた時の状態(地図の分かれ道の記録 route.at・問いに着くたびに上書き)へ丸ごと戻す。
+//   2つ以上前の問いへ戻る結末(END-X11 → A5 など)も、その問いの記録で戻る。記録が無い時(地図を読み込む前など)は前と同じ跳び方。
+//   見た結末・読んだ印・一番はじめの答え(save.first)・周の記録は、保存の側にあるので巻き戻らない
+const xmasNovelRetryCur = (script, cur, to, seen, route) => {
+  const jumped = xmasNovelJump(script, cur, to, seen);
+  const row = xmasNovelRowAt(script, jumped);
+  if (!row || row.t !== 'q' || !route || !route.at || typeof route.at !== 'object') return jumped;
+  for (const k of [xmasNovelRouteKeyOf(row.id, jumped), `${row.id}|0`]) {
+    const snap = route.at[k];
+    if (snap && typeof snap === 'object' && xmasNovelRowAt(script, snap) === row) return { ...snap };
+  }
+  return jumped;
+};
 // 地図を入れる前に通った分かれ道を、今の保存(章の頭の状態 snaps・読んだ印 read・続き cur)から機械で作る(1回だけ)。
 //   章の頭から、安全な方・正解で、その章の中だけ進める。読んだ印のある問いの行だけを残す。やり直しのない推理(1回目・2回目)は残して止まる
 const xmasNovelRouteSeed = (script, save, route) => {
@@ -77422,6 +77437,9 @@ const XMAS_NOVEL_CLOCK_EVERY = 1000; // 1秒に1打(柱時計の振り子の速�
 //    「コッ」「タッ」の2つを、高さを下げて高い「カチッ」を削り、広間の響きを付けて作った(素材庫 clock-tick・clock-tock)。
 //    録音を、渡された口(時計の音の口・起動画面は環境音の口)へそのまま流す(音量の経路は変えない)。下に合成の胴鳴りを薄く重ね、
 //    1打ごとに高さ・強さ・間をわずかに揺らし、ときどき歯車がかすかにきしむ。録音がまだ読めていないときは合成だけで鳴らす
+//  r1201(社長「時計のカチカチ音量のが全然時計感ない」): 録音を 2.6kHz で削っていて金属の「カチッ」が無く、木魚のような「コッ」と低い「ドッ」に広間の響きが
+//    次の打まで残っていた。clock-tick・clock-tock を合成で作り直した(脱進機が外れる小さなカチ→落ちる真鍮のカチッ+木の箱のコッ+低い胴鳴り+1.1秒の部屋。
+//    タクはチクより 7% 低く、カチの間も長い)。作り方 docs/progress/event-xmas-2026/se-quality/clock-tick-make.py
 const XMAS_NOVEL_CLOCK_FILES = Object.freeze({ tick: 'F.clock-tick', tock: 'F.clock-tock' });
 const xmasNovelClockBufs = new WeakMap();
 const xmasNovelClockLoad = (ctx) => {
@@ -77440,12 +77458,13 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
     if (!ctx || !out) return false;
     const bufs = xmasNovelClockLoad(ctx);
     xmasNovelClockN += 1;
-    const t = ctx.currentTime + 0.01 + Math.random() * 0.045; // 間をわずかに揺らす
+    // r1201(社長「時計のカチカチ音量のが全然時計感ない」): 本物の振り子は正確に刻むので、揺らぎは 0〜6ms・高さ ±0.6% だけ(前は 0〜45ms・±3% でよろけて聞こえた)
+    const t = ctx.currentTime + 0.01 + Math.random() * 0.006; // 間をごくわずかに揺らす
     const v = (Number.isFinite(vol) ? vol : 1) * (0.88 + Math.random() * 0.12);
     const buf = bufs[tock ? 'tock' : 'tick'];
     if (buf) {
       const src = ctx.createBufferSource(), g = ctx.createGain();
-      src.buffer = buf; src.playbackRate.value = 0.97 + Math.random() * 0.05; g.gain.value = v;
+      src.buffer = buf; src.playbackRate.value = 0.994 + Math.random() * 0.012; g.gain.value = v;
       src.connect(g).connect(out); src.start(t);
     }
     // r1130(社長「事件簿のカチカチ音って変えてないんだっけ？あと二重で鳴るの直ってない気がする」): 録音の「カチ」の下に合成の「コッ」(前の選ぶ間の時計の音)を
@@ -81114,7 +81133,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const scene = next.scene;
       const ending = next.ending;
       // 「選び直す」はエンディングの「次」が問いの行(Q7a)のときだけ。場面(カーテンコール)へは settle が続けて入る
-      const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelJump(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current)) : null;
+      const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelRetryCur(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current), routeRef.current) : null; // 戻る先の問いに着いた時の状態へ丸ごと戻す(死の分岐の印を残さない・2026-12-01)
       if (replayRef.current) { setSt(next); setSkip(false); setSheet(null); setCard({ kind: 'ending', ending, replay: true }); return; }
       const firstTime = !s.endings.includes(ending.id); const marksBefore = xmasNovelBookmarks(s.endings); // 特別なしおり(r1126-115)は見たエンドから数えるだけ(保存は増やさない)
       s = { ...xmasNovelRecordEnding(s, ending.id, new Date().toISOString()), cur: after };
