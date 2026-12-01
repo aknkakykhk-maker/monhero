@@ -22,6 +22,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-bg[data-xmas-novel-pink] { filter: sepia(.45) hue-rotate(-28deg) saturate(1.35) brightness(.98); }
 .mh-nv-bg[data-xmas-novel-pink]::after { background: linear-gradient(180deg, transparent 55%, rgba(90,20,60,.32) 100%), radial-gradient(130% 90% at 50% 40%, transparent 42%, rgba(240,150,190,.42) 100%); }
 .mh-nv-fig.pink svg { filter: drop-shadow(0 0 10px rgba(255,170,205,.55)); }
+.mh-nv-fig.pinksil img { filter: url(#mh-nv-sil-pink) drop-shadow(0 0 1px rgba(255,235,245,.9)) drop-shadow(0 0 12px rgba(255,150,195,.55)) !important; } /* 影だけの夜: 絵の形を桃色1色に(79-xmas-novel-sil-art.jsx) */
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
 .mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
@@ -1124,6 +1125,7 @@ const XMAS_NOVEL_MARKS = Object.freeze({
   mochimaru: { chest: 0.5, waist: 0.75, l: 0.18, r: 0.82 },
   dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 }, // 顔だけの絵なので顔の長さはそろえない(そろえると小さな顔が浮く・AT-2611E-137)
   shadow: { chest: 0.58, waist: 0.82, l: 0.1, r: 0.9 },
+  pinkpair: { chest: 1, waist: 1, l: 0.03, r: 0.97 }, // ピンクのしおりの話の2人の絵(全身を切らずに出す)
   boss: { chest: 0.5, waist: 0.72, l: 0.05, r: 0.95 },
   watson: { chest: 0.62, waist: 0.94, l: 0.11, r: 0.915 }, // 絵(1024×1024)の描かれた範囲は左72〜右937・下959。左はキーボードの台だけが張り出すので、画面(ふた)が真ん中に来るよう 0.11。寄りは画面とちょうつがいまで、ふだんは本体の下の縁まで
 });
@@ -1144,6 +1146,7 @@ const XMAS_NOVEL_FRAME_FIT = Object.freeze({
   close: { cut: 'chest', vis: 0.84, maxW: 1.12 },
   normal: { cut: 'waist', vis: 0.74, maxW: 0.94 },
   far: { cut: 'all', vis: 0.6, maxW: 0.66 },
+  pair: { cut: 'all', vis: 0.8, maxW: 0.98 }, // 2人の影絵(横長の絵を、横幅いっぱい・切らずに)
 });
 const xmasNovelFrameOf = (row, scene) => {
   const f = (row && row.f) || (scene && scene.frame) || 'normal';
@@ -1267,8 +1270,20 @@ const useXmasNovelPlace = (who, frame, artKey) => {
   }, [who, frame, artKey]);
   return ref;
 };
+// ピンクのしおりの話の2人の絵(79-xmas-novel-sil-art.jsx)。地の文に合わせて、絵の2人を桃色の影で出す
+const XmasNovelPinkPair = ({ tab, dim = false }) => {
+  const ref = useXmasNovelPlace('pinkpair', 'pair', tab.key);
+  return (
+    <div ref={ref} className={`mh-nv-fig pinksil pair${dim ? ' dim' : ''}`} data-xmas-novel-pink-art={tab.key}>
+      <img src={tab.src} alt="" draggable={false} />
+    </div>
+  );
+};
 const XmasNovelFigure = (props) => {
   const { row } = props;
+  const tab = props.scene && props.scene.pink && typeof xmasNovelPinkTabFor === 'function' ? xmasNovelPinkTabFor(props.scene, row) : null;
+  if (tab) return <XmasNovelPinkPair tab={tab} dim={props.dim} key={`pink-${tab.key}`} />;
+  if (props.scene && props.scene.pink && row && row.t === 'band') return null;
   const pw = row && row.t === 'line' && !row.w ? xmasNovelRowWho(row, props.scene) : ''; // 名札だけの12年前の人
   const r2 = pw ? { ...row, w: pw } : row;
   const who = !row ? '' : (row.t === 'band' ? 'boss' : (row.n === '？？？' ? 'boss' : (r2.w || '')));
@@ -1298,14 +1313,16 @@ const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', ente
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? <XmasNovelIntro c={c} fast={enter.fast} ruby={enter.ruby} /> : null;
-  // ピンクのしおりの話(見出しの「影絵: 桃」)は、人物を全員ピンクのシルエットで出す(誰かは名札で分かる・生々しくしない・2026-11-30 社長)
-  if (scene && scene.pink) return <div ref={ref} className={`mh-nv-fig pink${dim ? ' dim' : ''}${ek}`} key={key} data-xmas-novel-pink-shadow={row.w}><XmasNovelShadow tone="#f6b8d0" deep="#8a3560" gid="mh-nv-shadow-pink" label={c ? c.name : ''} />{intro}</div>;
+  // ピンクのしおりの話(見出しの「影絵: 桃」)は、人物を桃色の影で出す。2人の場面は XmasNovelPinkPair(描き下ろしの絵)、
+  //   それ以外の話し手(カーテンのこちら側の人)は、その人の立ち絵を桃色の影にする(前は名前の無い丸い人影・2026-12-01 社長)
+  const pk = !!(scene && scene.pink);
+  if (pk && (!fig || broken >= 2)) return <div ref={ref} className={`mh-nv-fig pink${dim ? ' dim' : ''}${ek}`} key={key} data-xmas-novel-pink-shadow={row.w}><XmasNovelShadow tone="#f6b8d0" deep="#8a3560" gid="mh-nv-shadow-pink" label={c ? c.name : ''} />{intro}</div>;
   // ワトソンくんの絵が読めないときだけ、前の図形のノートパソコンで出す
   if (row.w === 'watson' && (!fig || broken >= 2)) return <div ref={ref} className="mh-nv-fig" key={key}><XmasNovelLaptop /></div>;
   if (!fig || broken >= 2) return <div ref={ref} className={`mh-nv-fig${dim ? ' dim' : ''}`} key={key}><XmasNovelShadow tone={(c && c.tone) || '#2a3350'} label={c ? c.name : ''} />{intro}</div>;
   const src = broken === 1 && fig.fallback ? fig.fallback : fig.src;
   return (
-    <div ref={ref} className={`mh-nv-fig${fig.face ? ' face' : ''}${c && c.sil ? ' sil' : ''}${dim ? ' dim' : ''}${ek}`} key={key} data-xmas-novel-enter={enter && enter.kind ? enter.kind : undefined}>
+    <div ref={ref} className={`mh-nv-fig${fig.face ? ' face' : ''}${c && c.sil ? ' sil' : ''}${pk ? ' pinksil' : ''}${dim ? ' dim' : ''}${ek}`} key={key} data-xmas-novel-enter={enter && enter.kind ? enter.kind : undefined} data-xmas-novel-pink-shadow={pk ? row.w : undefined}>
       <img src={src} alt={c ? c.name : ''} draggable={false} onError={() => setBroken((b) => (b === 0 && fig.fallback ? 1 : 2))} />
       {intro}
     </div>
@@ -3699,7 +3716,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} data-xmas-novel-pink={scene && scene.pink ? '1' : undefined} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
-        {!darkNow && (isLine || (isBand && xmasNovelIsSilhouette(row))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
+        {!darkNow && (isLine || (isBand && (xmasNovelIsSilhouette(row) || (scene && scene.pink)))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
+        {scene && scene.pink && typeof XmasNovelSilDefs === 'function' && <XmasNovelSilDefs />}
         {sw && <div key={`sw-${sw.n}`} className={`mh-nv-sw ${sw.kind}${sw.fast ? ' fast' : ''}`} data-xmas-novel-switch={sw.kind} />}
         {sw && sw.place && <div key={`place-${sw.n}`} className={`mh-nv-place mh-nv-serif${sw.kind === 'past' ? ' past' : ''}${sw.fast ? ' fast' : ''}`} data-xmas-novel-place>{sw.place}</div>}
         {isBand && row.body && !revealDark && (() => {

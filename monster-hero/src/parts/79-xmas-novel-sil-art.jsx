@@ -1,0 +1,70 @@
+// ===== 事件簿の影絵の絵(2026-12-01) =====
+//   社長「既存の画像をただシルエットにするんじゃなくて形を模倣して新たにシルエットを作ることはできる？」→ 社長が画像生成(チャッピー)で
+//   場面の姿勢どおりの色付きの絵を作り、白い背景を切り抜いた物(images/story-sil/・tools/art/sil-cutout.py)。画面では1色に塗って影絵にする。
+//   色を塗るのは SVG の filter(XmasNovelSilDefs): 絵の形(透けていない所)だけを1色にする。CSS は filter: url(#mh-nv-sil-pink) など
+//   元絵: tools/art-sources/promo/xmas-2026/received/silhouette/(頼み文 docs/progress/xmas-silhouette-*-chappy.md)
+const XMAS_NOVEL_SIL_DIR = 'images/story-sil';
+const xmasNovelSilArt = (name) => `${XMAS_NOVEL_SIL_DIR}/${name}.png`;
+
+// ---- ピンクのしおりの話「影だけの夜」: 2人の絵 ----
+//   key … 絵の名前 / who … 絵に描かれている人(この人が話す行は、この絵のまま)
+const XMAS_NOVEL_PINK_ART = Object.freeze({
+  mask: { name: 'pink_01_erubin_shirase_mask', who: ['erubin', 'shirase'] }, // 仮面ごしに見つめる
+  kiss: { name: 'pink_02_erubin_shirase_kiss', who: ['erubin', 'shirase'] }, // 仮面を下げて、口づけ
+  lean: { name: 'pink_03_erubin_shirase_lean', who: ['erubin', 'shirase'] }, // 胸に額を寄せる
+  shoulder: { name: 'pink_04_dra_kuroba_shoulder', who: ['dra', 'kuroba'] }, // 毛布を分けて、肩を寄せて座る
+  cheek: { name: 'pink_05_dra_kuroba_cheek', who: ['dra', 'kuroba'] }, // 丸い頬へかがむ
+  topple: { name: 'pink_06_dra_kuroba_topple', who: ['dra', 'kuroba'] }, // 支えをなくして横に倒れる
+  candle: { name: 'pink_07_haitani_ichika_candle', who: ['haitani', 'ichika'] }, // ろうそくで鍵盤を照らす
+  hand: { name: 'pink_08_haitani_ichika_hand', who: ['haitani', 'ichika'] }, // 手袋を外して、指先へ
+  tiptoe: { name: 'pink_09_haitani_ichika_cheek', who: ['haitani', 'ichika'] }, // 背伸びして頬へ
+  hug: { name: 'pink_10_momosuke_mochimaru_hug', who: ['momosuke', 'mochimaru'] }, // 毛布にくるまって、ぎゅっと抱える
+  pile: { name: 'pink_11_momosuke_mochimaru_pile', who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'] }, // 毛布のかたまり
+  kagami: { name: 'pink_12_mochimaru_kagami', who: ['mochimaru'] }, // 鏡もちにされる
+});
+//   場面ごとに、地の文の言葉 → 出す絵。その地の文から次に当たる地の文までこの絵(null で消す)。上から順に1つめに当たった物
+const XMAS_NOVEL_PINK_CUES = Object.freeze({
+  'SK-E1': [[/窓辺の影は、えるびんと白瀬/, 'mask'], [/仮面を顔の前に上げた/, 'mask'], [/カーテンのこちら側/, 'mask']],
+  'END-S1': [[/カメラを下ろした/, 'mask'], [/影が、ゆっくり重なった/, 'kiss'], [/額だけを残して/, 'lean'], [/カーテンのこちら側/, 'lean'], [/明け方|灯りが戻|写真は1枚も/, null]],
+  'END-S2': [[/ばっと離れた/, 'mask'], [/仮面は、白瀬の手/, 'mask'], [/集合写真|焼き増し/, null]],
+  'SK-D1': [[/暖炉の前の影は、ドラと黒羽/, 'shoulder'], [/肩と肩が、くっついた/, 'shoulder']],
+  'END-S3': [[/2つの影を壁に映して/, 'shoulder'], [/ドラの影のほうへ、かがんだ/, 'cheek'], [/毛布の半分/, 'shoulder'], [/次の朝/, null]],
+  'END-S4': [[/横に倒れた/, 'topple'], [/灯りが戻った/, null]],
+  'SK-H1': [[/ピアノのそばの影は、灰谷とイチーカ/, 'candle']],
+  'END-S5': [[/ピアノが鳴った/, 'candle'], [/手袋を片方ずつ外した/, 'hand'], [/頬に/, 'tiptoe'], [/背中を向けて立って/, 'tiptoe'], [/次の朝|その日いちにち/, null]],
+  'END-S6': [[/手袋を片方だけ持ったまま/, 'hand'], [/ただ並んでいるだけ/, 'candle'], [/次の朝/, null]],
+  'SK-M1': [[/ふわふわの耳の影と/, 'hug']],
+  'END-S7': [[/両腕でぎゅっと抱えて/, 'hug'], [/毛布のかたまり/, 'pile'], [/毛布の反対側/, 'hug']],
+  'END-S8': [[/白っぽい何か|鏡もち/, 'kagami'], [/もちまるのおやつ/, null]],
+});
+// いまの行で出す2人の絵(無ければ null)。場面の頭から、いまの行までの地の文を順に見る
+const xmasNovelPinkTabOf = (scene, row) => {
+  const cues = scene && scene.pink && XMAS_NOVEL_PINK_CUES[scene.id];
+  if (!cues || !row || !Array.isArray(scene.rows)) return null;
+  let cur = null;
+  for (const r of scene.rows) {
+    if (r && r.t === 'band') {
+      const hit = cues.find(([re]) => re.test(String(r.x || '')));
+      if (hit) cur = hit[1];
+    }
+    if (r === row) break;
+  }
+  const a = cur ? XMAS_NOVEL_PINK_ART[cur] : null;
+  return a ? { key: cur, src: xmasNovelSilArt(a.name), who: a.who } : null;
+};
+// 2人の絵を出す行か(地の文の行・絵の中の人が話す行)
+const xmasNovelPinkTabFor = (scene, row) => {
+  const t = xmasNovelPinkTabOf(scene, row);
+  if (!t) return null;
+  if (row.t === 'band') return t;
+  if (row.t === 'line' && row.w && t.who.includes(row.w)) return t;
+  return null;
+};
+
+// 絵の形だけを1色に塗る filter(読む画面に1つ置く)。pink=桃色の影 / black=黒い影
+const XmasNovelSilDefs = () => (
+  <svg width="0" height="0" style={{ position: 'absolute', width: 0, height: 0 }} aria-hidden="true" data-xmas-novel-sil-defs>
+    <filter id="mh-nv-sil-pink" colorInterpolationFilters="sRGB"><feFlood floodColor="#f4b3cf" /><feComposite in2="SourceAlpha" operator="in" /></filter>
+    <filter id="mh-nv-sil-black" colorInterpolationFilters="sRGB"><feFlood floodColor="#030204" /><feComposite in2="SourceAlpha" operator="in" /></filter>
+  </svg>
+);
