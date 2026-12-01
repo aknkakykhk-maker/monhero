@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: cdef2033fd258f2a
+// source-sha256: 845d84e052a8cb91
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -118289,6 +118289,79 @@ const xmasNovelRecordFirst = (save, qid, ok) => {
   };
 };
 const xmasNovelPerfectCount = (script, save) => xmasNovelScoreOf(script, save && save.first);
+const XMAS_NOVEL_RUNS_KEY = 'mh_xmas_novel_runs_v1';
+const XMAS_NOVEL_RUN_MAX = 999;
+const xmasNovelRunsNormalize = raw => {
+  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const run = Number.isInteger(r.run) && r.run >= 1 ? Math.min(r.run, XMAS_NOVEL_RUN_MAX) : 1;
+  const ans = {};
+  if (r.ans && typeof r.ans === 'object' && !Array.isArray(r.ans)) Object.keys(r.ans).forEach(k => {
+    const a = r.ans[k];
+    if (/^[A-Za-z0-9_-]{1,24}$/.test(k) && a && typeof a === 'object' && typeof a.f === 'boolean') ans[k] = {
+      f: a.f
+    };
+  });
+  const b = r.best && typeof r.best === 'object' ? r.best : {};
+  const best = Number.isInteger(b.n) && b.n >= 0 && Number.isInteger(b.run) && b.run >= 1 ? {
+    n: b.n,
+    run: Math.min(b.run, XMAS_NOVEL_RUN_MAX)
+  } : {
+    n: 0,
+    run: 1
+  };
+  return {
+    v: 1,
+    run,
+    ans,
+    best
+  };
+};
+const xmasNovelRunAns = (save, runs) => !runs || runs.run <= 1 ? save && save.first || {} : runs.ans;
+const xmasNovelRunNow = (script, save, runs) => {
+  const a = xmasNovelRunAns(save, runs);
+  return {
+    got: xmasNovelScoreOf(script, a),
+    done: xmasNovelScoreGroups(script).filter(g => g.qs.every(q => a[q])).length
+  };
+};
+const xmasNovelRunBest = (script, save, runs) => {
+  const r = runs || xmasNovelRunsNormalize(null);
+  const now = xmasNovelRunNow(script, save, r).got;
+  return now > r.best.n ? {
+    n: now,
+    run: r.run
+  } : r.best;
+};
+const xmasNovelRunRecord = (script, save, runs, qid, ok) => {
+  const r = runs || xmasNovelRunsNormalize(null);
+  const next = r.run > 1 && qid && !r.ans[qid] ? {
+    ...r,
+    ans: {
+      ...r.ans,
+      [qid]: {
+        f: !!ok
+      }
+    }
+  } : r;
+  return {
+    ...next,
+    best: xmasNovelRunBest(script, save, next)
+  };
+};
+const xmasNovelRunNext = (script, save, runs) => {
+  const r = runs || xmasNovelRunsNormalize(null);
+  const best = xmasNovelRunBest(script, save, r);
+  if (!Object.keys(xmasNovelRunAns(save, r)).length) return {
+    ...r,
+    best
+  };
+  return {
+    v: 1,
+    run: Math.min(r.run + 1, XMAS_NOVEL_RUN_MAX),
+    ans: {},
+    best
+  };
+};
 const xmasNovelRecordEnding = (save, endingId, iso) => {
   const endings = save.endings.includes(endingId) ? save.endings : [...save.endings, endingId];
   const endAt = save.endAt && save.endAt[endingId] ? save.endAt : {
@@ -180949,6 +181022,28 @@ const xmasNovelStore = async (save, script = XMAS_NOVEL_SCRIPT) => {
     return false;
   }
 };
+const xmasNovelRunsLoad = async () => {
+  try {
+    const raw = await storeGet(XMAS_NOVEL_RUNS_KEY, null, false);
+    return {
+      runs: xmasNovelRunsNormalize(raw),
+      had: !!(raw && typeof raw === 'object')
+    };
+  } catch (e) {
+    return {
+      runs: xmasNovelRunsNormalize(null),
+      had: false
+    };
+  }
+};
+const xmasNovelRunsStore = async runs => {
+  try {
+    await storeSet(XMAS_NOVEL_RUNS_KEY, xmasNovelRunsNormalize(runs), false);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
 const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
   try {
     return xmasNovelRouteNormalize(await storeGet(XMAS_NOVEL_ROUTE_KEY, null, false), script);
@@ -181027,7 +181122,9 @@ const XmasNovelKeys = ({
 }, got, " / ", total)));
 const XmasNovelBootMarks = ({
   got,
-  total
+  total,
+  best = null,
+  now = null
 }) => {
   const [open, setOpen] = useState(false);
   return React.createElement("div", {
@@ -181040,16 +181137,21 @@ const XmasNovelBootMarks = ({
     "aria-expanded": open,
     onClick: () => setOpen(v => !v)
   }, React.createElement("span", {
-    "data-xmas-novel-perfect": true
+    "data-xmas-novel-perfect": true,
+    "data-best-run": best ? best.run : undefined
   }, React.createElement(XmasNovelKeys, {
     got: got,
-    total: total
-  })), React.createElement("span", {
+    total: total,
+    label: best ? `一発で解いた鍵(${best.run}周目)` : undefined
+  })), now && now.done > 0 && React.createElement("span", {
+    className: "mh-nv-serif mt-1 text-[11px] tracking-[0.1em] text-slate-400",
+    "data-xmas-novel-run-now": true
+  }, `いまの周(${now.run}周目)　当てた ${now.got} / 答えた ${now.done}`), React.createElement("span", {
     className: "mh-nv-marks-more mh-nv-serif"
   }, open ? '閉じる' : 'これは何？')), open && React.createElement("div", {
     className: "mh-nv-marks-note mh-nv-plain",
     "data-xmas-novel-marks-note": true
-  }, React.createElement("p", null, xmasNovelWrap(`鍵は、物語の大事な謎です。全部で${total}本。選び直さずに一度で解くと、その鍵が灯ります(いま${got}本)。`))));
+  }, React.createElement("p", null, xmasNovelWrap(`鍵は、物語の大事な謎です。全部で${total}本。選び直さずに一度で解くと、その鍵が灯ります。「はじめから」で挑み直すと、周ごとに数え直し、最も良い周が残ります(いま${got}本${best ? `・${best.run}周目` : ''})。`))));
 };
 const XMAS_NOVEL_BOOKMARK_HINTS = Object.freeze({
   red: '真グッドの結末を見たうえで、犯人を名指しする結末をいくつも見る',
@@ -181295,6 +181397,14 @@ const XmasNovelScreen = ({
   const [skip, setSkip] = useState(false);
   const [log, setLog] = useState([]);
   const [confirmNew, setConfirmNew] = useState(false);
+  const [runs, setRuns] = useState(null);
+  const runsRef = useRef(null);
+  const putRuns = next => {
+    if (!next) return;
+    runsRef.current = next;
+    setRuns(next);
+    void xmasNovelRunsStore(next);
+  };
   useEffect(() => {
     const root = document.querySelector('.mh-nv[data-xmas-novel="read"]');
     if (!root) return undefined;
@@ -181446,6 +181556,20 @@ const XmasNovelScreen = ({
       if (!alive) return;
       saveRef.current = s;
       setSave(s);
+      xmasNovelRunsLoad().then(({
+        runs: rn,
+        had
+      }) => {
+        if (!alive) return;
+        if (runsRef.current) return;
+        const init = had ? rn : {
+          ...rn,
+          best: xmasNovelRunBest(S, s, rn)
+        };
+        runsRef.current = init;
+        setRuns(init);
+        if (!had) void xmasNovelRunsStore(init);
+      });
       xmasNovelRouteLoad(S).then(r => {
         if (!alive) return;
         const seeded = r.seeded === 1 ? r : xmasNovelRouteSeed(S, s, r);
@@ -181821,7 +181945,8 @@ const XmasNovelScreen = ({
         ending,
         retry: !!after,
         fresh: firstTime,
-        count: xmasNovelPerfectCount(S, s),
+        count: xmasNovelRunBest(S, s, runsRef.current).n,
+        countRun: xmasNovelRunBest(S, s, runsRef.current).run,
         total: xmasNovelScoreGroups(S).length,
         marks: marksNew
       });
@@ -181944,6 +182069,20 @@ const XmasNovelScreen = ({
     setSt(settled);
     persist(s);
     if (next.row.t === 'flag') setTimeout(() => arrive(xmasNovelStep(S, cur, xmasNovelSeenOf(saveRef.current))), 0);
+  };
+  const newGame = () => {
+    const sv = saveRef.current;
+    if (runsRef.current) putRuns(xmasNovelRunNext(S, sv, runsRef.current));else void xmasNovelRunsLoad().then(({
+      runs: rn,
+      had
+    }) => {
+      const base = runsRef.current || (had ? rn : {
+        ...rn,
+        best: xmasNovelRunBest(S, sv, rn)
+      });
+      putRuns(xmasNovelRunNext(S, sv, base));
+    });
+    start(xmasNovelFreshCur(S));
   };
   const start = (cur, replay = false) => {
     replayRef.current = replay;
@@ -182078,7 +182217,14 @@ const XmasNovelScreen = ({
     const res = xmasNovelAnswer(S, st.cur, q, pick, saveRef.current && saveRef.current.endings || [], saveRef.current && saveRef.current.read || []);
     let s = saveRef.current;
     if (q.score) {
-      if (!(s.first && s.first[q.id]) && typeof xmasNovelRankNote === 'function') xmasNovelRankNote({
+      const rn = runsRef.current || xmasNovelRunsNormalize(null);
+      const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
+      if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? {
+        k: 'first',
+        id: q.id,
+        ok: !!res.ok,
+        run: rn.run
+      } : {
         k: 'first',
         id: q.id,
         ok: !!res.ok
@@ -182088,6 +182234,7 @@ const XmasNovelScreen = ({
       });
       s = xmasNovelRecordFirst(s, q.id, res.ok);
       xmasNovelSe(res.ok ? 'ok' : 'ng');
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok));
     }
     setSheet(null);
     persist({
@@ -182251,7 +182398,7 @@ const XmasNovelScreen = ({
       className: "mh-nv-serif mh-nv-gold mb-2 text-[17px] font-black"
     }, "はじめから遊びますか？"), React.createElement("p", {
       className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
-    }, xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・鍵の灯り・読んだ印はそのまま残ります')), React.createElement("div", {
+    }, xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・読んだ印はそのまま残ります。一発で解いた鍵は新しい周で数え直し、最も良い周の記録が残ります')), React.createElement("div", {
       className: "space-y-2"
     }, React.createElement("button", {
       type: "button",
@@ -182259,7 +182406,7 @@ const XmasNovelScreen = ({
       "data-xmas-novel-new-ok": true,
       onClick: () => {
         setConfirmNew(false);
-        start(xmasNovelFreshCur(S));
+        newGame();
       }
     }, "はじめから"), React.createElement("button", {
       type: "button",
@@ -182319,7 +182466,7 @@ const XmasNovelScreen = ({
         attr: {
           'data-xmas-novel-new': ''
         },
-        on: () => save.cur ? setConfirmNew(true) : start(xmasNovelFreshCur(S))
+        on: () => save.cur ? setConfirmNew(true) : newGame()
       }, {
         key: 'endings',
         label: '綴じた結末',
@@ -182387,10 +182534,19 @@ const XmasNovelScreen = ({
       }, it.offHint) : it.cnt ? React.createElement("span", {
         className: "cnt"
       }, it.cnt) : null, it.spine || null));
-    })()), React.createElement(XmasNovelBootMarks, {
-      got: xmasNovelPerfectCount(S, save),
-      total: perfectTotal
-    }), React.createElement(XmasNovelBookmarkBook, {
+    })()), (() => {
+      const b = xmasNovelRunBest(S, save, runs);
+      const nw = xmasNovelRunNow(S, save, runs);
+      return React.createElement(XmasNovelBootMarks, {
+        got: b.n,
+        total: perfectTotal,
+        best: b,
+        now: {
+          run: runs && runs.run || 1,
+          ...nw
+        }
+      });
+    })(), React.createElement(XmasNovelBookmarkBook, {
       script: S,
       endings: save.endings
     })), mode === 'map' && typeof XmasNovelMap === 'function' && React.createElement(XmasNovelMap, {
@@ -182875,7 +183031,8 @@ const XmasNovelScreen = ({
       className: "mt-2 flex justify-center"
     }, React.createElement(XmasNovelKeys, {
       got: card.count,
-      total: card.total
+      total: card.total,
+      label: card.countRun ? `一発で解いた鍵(${card.countRun}周目)` : undefined
     })), !card.replay && (card.marks || []).map((id, i) => {
       const b = xmasNovelBookmarkOf(id);
       return b ? React.createElement("div", {
@@ -183320,7 +183477,7 @@ const XMAS_NOVEL_RANK_TABS = [{
   view: 'xmas_novel_rank_perfect',
   col: 'perfect',
   order: 'place.asc,perfect_at.asc',
-  rule: ['推理の問いを、1番はじめに答えたとき', '一発で当てた数(7問)。同じ数なら、', '見たエンドの多い人が上']
+  rule: ['推理の問いを、その周で1番はじめに答えたとき', '一発で当てた数(7問)。周ごとに数え、', '最も良い周を載せる。同じ数なら、', '見たエンドの多い人が上']
 }, {
   id: 'plays',
   label: '読んだ回数',
@@ -183337,7 +183494,10 @@ const xmasNovelRankNormalize = raw => {
   } : {
     k: 'first',
     id: p.id,
-    ok: p.ok
+    ok: p.ok,
+    ...(Number.isInteger(p.run) && p.run >= 2 && p.run <= 999 ? {
+      run: p.run
+    } : {})
   });
   return {
     v: 1,
@@ -183459,7 +183619,10 @@ const xmasNovelRankFlush = async (script = null) => {
       } : {
         kind: 'first',
         qid: p.id,
-        ok: p.ok
+        ok: p.ok,
+        ...(p.run ? {
+          run: p.run
+        } : {})
       });
       if (!res) break;
       if (!res.ok && res.reason === 'busy') {
@@ -183499,7 +183662,9 @@ const xmasNovelRankNote = (item, {
 const xmasNovelRankList = async tab => {
   const t = XMAS_NOVEL_RANK_TABS.find(x => x.id === tab) || XMAS_NOVEL_RANK_TABS[0];
   const cols = t.id === 'ends' ? 'user_name,ends,end_list,place' : t.id === 'perfect' ? 'user_name,perfect,ends,place' : 'user_name,plays,place';
-  const rows = await xmasNovelRankFetch(`${t.view}?select=${cols}&event_id=eq.${XMAS_NOVEL_RANK_EVENT}&order=${t.order}&limit=${XMAS_NOVEL_RANK_SHOW}`);
+  const url = c => `${t.view}?select=${c}&event_id=eq.${XMAS_NOVEL_RANK_EVENT}&order=${t.order}&limit=${XMAS_NOVEL_RANK_SHOW}`;
+  let rows = t.id === 'perfect' ? await xmasNovelRankFetch(url(`${cols},perfect_run`)) : null;
+  if (!Array.isArray(rows)) rows = await xmasNovelRankFetch(url(cols));
   return Array.isArray(rows) ? rows : null;
 };
 const xmasNovelRankEndKinds = async () => {
@@ -183667,7 +183832,10 @@ const XmasNovelRank = ({
     total: total
   })), React.createElement("div", {
     className: "mh-nvr-val mh-nv-serif"
-  }, valOf(r), React.createElement("small", null, unitOf())))), React.createElement("div", {
+  }, valOf(r), React.createElement("small", null, unitOf()), tab === 'perfect' && Number.isInteger(r.perfect_run) ? React.createElement("small", {
+    className: "block text-[10px]",
+    "data-xmas-novel-rank-run": true
+  }, r.perfect_run, "周目") : null))), React.createElement("div", {
     className: "mh-nvr-row mh-nvr-me",
     "data-xmas-novel-rank-me": true
   }, React.createElement("div", {
@@ -183682,7 +183850,9 @@ const XmasNovelRank = ({
     className: "text-[10px] text-slate-400"
   }, off ? '検査で開いたので、送っていません' : 'エンディングに着くと載ります')), React.createElement("div", {
     className: "mh-nvr-val mh-nv-serif"
-  }, mineVal ?? 0, React.createElement("small", null, unitOf()))), React.createElement("button", {
+  }, mineVal ?? 0, React.createElement("small", null, unitOf()), tab === 'perfect' && mine && Number.isInteger(mine.perfect_run) ? React.createElement("small", {
+    className: "block text-[10px]"
+  }, mine.perfect_run, "周目") : null)), React.createElement("button", {
     type: "button",
     className: "mh-nv-btn wide mt-4",
     "data-xmas-novel-rank-back": true,

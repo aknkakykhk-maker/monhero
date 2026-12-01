@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 11d6cca425d13327
+// generated-sha256: c56280ad531883e7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -70013,6 +70013,48 @@ const xmasNovelRecordFirst = (save, qid, ok) => {
 };
 // 一番はじめの答えで、一発で当てた数(記録だけ)
 const xmasNovelPerfectCount = (script, save) => xmasNovelScoreOf(script, save && save.first);
+// ---- 周ごとの一発正解(2026-12-01 社長「はじめから」で数え直す。周ごとに数え、最も良い周を残す・何周目の記録かも出す) ----
+//  新しいキー mh_xmas_novel_runs_v1。mh_xmas_novel_v1 の first(一番はじめの答え)は消さず、意味も変えない(⑦)
+//  { v:1, run: いまの周の番号(1〜), ans: { 問いID: { f } }(2周目からの、その周で最初の答え), best: { n: 最高の数, run: その周 } }
+//  1周目の答えは first と同じとして数える(前からの記録がそのまま「1周目の記録」になる)。
+//  最高は「多い方」だけを取る(同じ数なら早い周のまま・少なくても減らさない)ので、何度読み直しても二重に数えない
+const XMAS_NOVEL_RUNS_KEY = 'mh_xmas_novel_runs_v1';
+const XMAS_NOVEL_RUN_MAX = 999;
+const xmasNovelRunsNormalize = (raw) => {
+  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const run = Number.isInteger(r.run) && r.run >= 1 ? Math.min(r.run, XMAS_NOVEL_RUN_MAX) : 1;
+  const ans = {};
+  if (r.ans && typeof r.ans === 'object' && !Array.isArray(r.ans)) Object.keys(r.ans).forEach((k) => { const a = r.ans[k]; if (/^[A-Za-z0-9_-]{1,24}$/.test(k) && a && typeof a === 'object' && typeof a.f === 'boolean') ans[k] = { f: a.f }; });
+  const b = r.best && typeof r.best === 'object' ? r.best : {};
+  const best = Number.isInteger(b.n) && b.n >= 0 && Number.isInteger(b.run) && b.run >= 1 ? { n: b.n, run: Math.min(b.run, XMAS_NOVEL_RUN_MAX) } : { n: 0, run: 1 };
+  return { v: 1, run, ans, best };
+};
+// いまの周の答え(1周目は first)
+const xmasNovelRunAns = (save, runs) => (!runs || runs.run <= 1 ? (save && save.first) || {} : runs.ans);
+// いまの周の成績: { got: 一発で当てたまとまりの数, done: 答え終わったまとまりの数 }
+const xmasNovelRunNow = (script, save, runs) => {
+  const a = xmasNovelRunAns(save, runs);
+  return { got: xmasNovelScoreOf(script, a), done: xmasNovelScoreGroups(script).filter((g) => g.qs.every((q) => a[q])).length };
+};
+// 最高: 残してある最高と、いまの周の数の多い方(同じ数なら早い周のまま)
+const xmasNovelRunBest = (script, save, runs) => {
+  const r = runs || xmasNovelRunsNormalize(null);
+  const now = xmasNovelRunNow(script, save, r).got;
+  return now > r.best.n ? { n: now, run: r.run } : r.best;
+};
+// 答えたとき(save は first を書いたあとの物): 2周目からは、その周で最初の答えだけを残す。最高は上がるときだけ上書き
+const xmasNovelRunRecord = (script, save, runs, qid, ok) => {
+  const r = runs || xmasNovelRunsNormalize(null);
+  const next = r.run > 1 && qid && !r.ans[qid] ? { ...r, ans: { ...r.ans, [qid]: { f: !!ok } } } : r;
+  return { ...next, best: xmasNovelRunBest(script, save, next) };
+};
+// 「はじめから」: いまの周で1問でも答えていれば、最高を確かめてから周を1つ進める(答えていない周は数えず、番号も進めない)
+const xmasNovelRunNext = (script, save, runs) => {
+  const r = runs || xmasNovelRunsNormalize(null);
+  const best = xmasNovelRunBest(script, save, r);
+  if (!Object.keys(xmasNovelRunAns(save, r)).length) return { ...r, best };
+  return { v: 1, run: Math.min(r.run + 1, XMAS_NOVEL_RUN_MAX), ans: {}, best };
+};
 // エンドヒストリーに記録(はじめて見た日時だけ残す)
 const xmasNovelRecordEnding = (save, endingId, iso) => {
   const endings = save.endings.includes(endingId) ? save.endings : [...save.endings, endingId];
@@ -80353,6 +80395,12 @@ const xmasNovelLoad = async (script = XMAS_NOVEL_SCRIPT) => {
 const xmasNovelStore = async (save, script = XMAS_NOVEL_SCRIPT) => {
   try { await storeSet(XMAS_NOVEL_STORAGE_KEY, xmasNovelNormalize(save, script), false); return true; } catch (e) { return false; }
 };
+// 周ごとの一発正解(2026-12-01): 新しいキー mh_xmas_novel_runs_v1。形は xmasNovelRunsNormalize。無い・壊れていたら既定値(1周目)
+const xmasNovelRunsLoad = async () => {
+  try { const raw = await storeGet(XMAS_NOVEL_RUNS_KEY, null, false); return { runs: xmasNovelRunsNormalize(raw), had: !!(raw && typeof raw === 'object') }; }
+  catch (e) { return { runs: xmasNovelRunsNormalize(null), had: false }; }
+};
+const xmasNovelRunsStore = async (runs) => { try { await storeSet(XMAS_NOVEL_RUNS_KEY, xmasNovelRunsNormalize(runs), false); return true; } catch (e) { return false; } };
 // 分岐の地図の読み直し(r1126-102): 新しいキー mh_xmas_novel_route_v1。形は xmasNovelRouteNormalize
 const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
   try { return xmasNovelRouteNormalize(await storeGet(XMAS_NOVEL_ROUTE_KEY, null, false), script); }
@@ -80388,17 +80436,19 @@ const XmasNovelKeys = ({ got, total, label = '一発で解いた鍵' }) => (
   </div>
 );
 // 起動画面の鍵: 押すと何の印かを開く(総点検 AT-2611E-319・343)
-const XmasNovelBootMarks = ({ got, total }) => {
+//   best … { n: 最高の数, run: その周 } / now … { run: いまの周, got, done }(周ごとの一発正解・2026-12-01)
+const XmasNovelBootMarks = ({ got, total, best = null, now = null }) => {
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-4" data-xmas-novel-marks>
       <button type="button" className="mh-nv-marks-btn" data-xmas-novel-marks-toggle aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span data-xmas-novel-perfect><XmasNovelKeys got={got} total={total} /></span>
+        <span data-xmas-novel-perfect data-best-run={best ? best.run : undefined}><XmasNovelKeys got={got} total={total} label={best ? `一発で解いた鍵(${best.run}周目)` : undefined} /></span>
+        {now && now.done > 0 && <span className="mh-nv-serif mt-1 text-[11px] tracking-[0.1em] text-slate-400" data-xmas-novel-run-now>{`いまの周(${now.run}周目)　当てた ${now.got} / 答えた ${now.done}`}</span>}
         <span className="mh-nv-marks-more mh-nv-serif">{open ? '閉じる' : 'これは何？'}</span>
       </button>
       {open && (
         <div className="mh-nv-marks-note mh-nv-plain" data-xmas-novel-marks-note>
-          <p>{xmasNovelWrap(`鍵は、物語の大事な謎です。全部で${total}本。選び直さずに一度で解くと、その鍵が灯ります(いま${got}本)。`)}</p>
+          <p>{xmasNovelWrap(`鍵は、物語の大事な謎です。全部で${total}本。選び直さずに一度で解くと、その鍵が灯ります。「はじめから」で挑み直すと、周ごとに数え直し、最も良い周が残ります(いま${got}本${best ? `・${best.run}周目` : ''})。`)}</p>
         </div>
       )}
     </div>
@@ -80596,6 +80646,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [skip, setSkip] = useState(false);
   const [log, setLog] = useState([]);
   const [confirmNew, setConfirmNew] = useState(false);
+  const [runs, setRuns] = useState(null); // 周ごとの一発正解(mh_xmas_novel_runs_v1・2026-12-01)
+  const runsRef = useRef(null);
+  const putRuns = (next) => { if (!next) return; runsRef.current = next; setRuns(next); void xmasNovelRunsStore(next); };
   // 絵の場所(台帳 r1129): 上の帯の下から、下の文の枠の名札の上まで。手紙・紙・大きな影・選択肢の枠は、この中に収める(CSS 変数 --nv-art-top / --nv-art-bottom)。
   //  背景だけは帯の後ろに広がる。立ち絵は useXmasNovelPlace が同じ範囲を自分で測って置く
   useEffect(() => {
@@ -80695,6 +80748,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       if (!alive) return;
       saveRef.current = s; setSave(s);
       // 分岐の地図の読み直し(r1126-102): 別のキーから読み、地図より前に通った分かれ道は今の保存から1回だけ作る
+      // 周ごとの一発正解: 無ければ今の first を「1周目の記録」として作る(最高は多い方を取るだけなので、何度作っても二重に数えない)
+      xmasNovelRunsLoad().then(({ runs: rn, had }) => {
+        if (!alive) return;
+        if (runsRef.current) return; // 読み込みより先に「はじめから」が読んで書いていたら、それを残す
+        const init = had ? rn : { ...rn, best: xmasNovelRunBest(S, s, rn) };
+        runsRef.current = init; setRuns(init);
+        if (!had) void xmasNovelRunsStore(init);
+      });
       xmasNovelRouteLoad(S).then((r) => {
         if (!alive) return;
         const seeded = r.seeded === 1 ? r : xmasNovelRouteSeed(S, s, r);
@@ -80915,7 +80976,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const marksNew = xmasNovelBookmarks(s.endings).filter((id) => !marksBefore.includes(id));
       persist(s, true);
       setSt(next); setSkip(false); setSheet(null);
-      setCard({ kind: 'ending', ending, retry: !!after, fresh: firstTime, count: xmasNovelPerfectCount(S, s), total: xmasNovelScoreGroups(S).length, marks: marksNew });
+      setCard({ kind: 'ending', ending, retry: !!after, fresh: firstTime, count: xmasNovelRunBest(S, s, runsRef.current).n, countRun: xmasNovelRunBest(S, s, runsRef.current).run, total: xmasNovelScoreGroups(S).length, marks: marksNew });
       return;
     }
     if (!next.row) { persist({ ...s, cur: null }, true); setSt(null); setMode('title'); return; }
@@ -80963,6 +81024,14 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     persist(s);
     // フラグの行は見せずに次へ
     if (next.row.t === 'flag') setTimeout(() => arrive(xmasNovelStep(S, cur, xmasNovelSeenOf(saveRef.current))), 0);
+  };
+  // 「はじめから」: 周を1つ進めてから(いまの周で1問も答えていなければ進めない・2026-12-01)
+  //   周の記録をまだ読み込んでいなければ、読んでから進める(既定値で上書きしない・ミハリ #8512)
+  const newGame = () => {
+    const sv = saveRef.current;
+    if (runsRef.current) putRuns(xmasNovelRunNext(S, sv, runsRef.current));
+    else void xmasNovelRunsLoad().then(({ runs: rn, had }) => { const base = runsRef.current || (had ? rn : { ...rn, best: xmasNovelRunBest(S, sv, rn) }); putRuns(xmasNovelRunNext(S, sv, base)); });
+    start(xmasNovelFreshCur(S));
   };
   const start = (cur, replay = false) => {
     replayRef.current = replay;
@@ -81031,8 +81100,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const res = xmasNovelAnswer(S, st.cur, q, pick, (saveRef.current && saveRef.current.endings) || [], (saveRef.current && saveRef.current.read) || []);
     let s = saveRef.current;
     if (q.score) {
-      if (!(s.first && s.first[q.id]) && typeof xmasNovelRankNote === 'function') xmasNovelRankNote({ k: 'first', id: q.id, ok: !!res.ok }, { off: rankOff, script: S }); // 一番はじめの答えだけ(r1126-107)
+      const rn = runsRef.current || xmasNovelRunsNormalize(null);
+      // ランキングへ: 1周目は一番はじめの答えだけ(r1126-107)。2周目からは、その周で最初の答えを周の番号つきで(2026-12-01)
+      const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
+      if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? { k: 'first', id: q.id, ok: !!res.ok, run: rn.run } : { k: 'first', id: q.id, ok: !!res.ok }, { off: rankOff, script: S });
       s = xmasNovelRecordFirst(s, q.id, res.ok); xmasNovelSe(res.ok ? 'ok' : 'ng');
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok)); // 周の記録を読み込む前は書かない(保存してある周を既定値で上書きしない・ミハリ #8512)
     }
     setSheet(null);
     persist({ ...s, cur: res.cur });
@@ -81137,9 +81210,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         <div className="mh-nv-sheet" onClick={() => setConfirmNew(false)}>
           <div className="mh-nv-panel mb-auto mt-auto max-w-sm text-center" onClick={(e) => e.stopPropagation()}>
             <div className="mh-nv-serif mh-nv-gold mb-2 text-[17px] font-black">はじめから遊びますか？</div>
-            <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・鍵の灯り・読んだ印はそのまま残ります')}</p>
+            <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・読んだ印はそのまま残ります。一発で解いた鍵は新しい周で数え直し、最も良い周の記録が残ります')}</p>
             <div className="space-y-2">
-              <button type="button" className="mh-nv-btn wide" data-xmas-novel-new-ok onClick={() => { setConfirmNew(false); start(xmasNovelFreshCur(S)); }}>はじめから</button>
+              <button type="button" className="mh-nv-btn wide" data-xmas-novel-new-ok onClick={() => { setConfirmNew(false); newGame(); }}>はじめから</button>
               <button type="button" className="mh-nv-btn wide" onClick={() => setConfirmNew(false)}>やめる</button>
             </div>
           </div>
@@ -81166,7 +81239,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                   // 目次: 番号・項目・点線・数(押せる大きさは前のまま)
                   const items = [
                     save.cur ? { key: 'continue', label: 'つづきから', attr: { 'data-xmas-novel-continue': '' }, on: () => start(save.cur) } : null,
-                    { key: 'new', label: 'はじめから', attr: { 'data-xmas-novel-new': '' }, on: () => (save.cur ? setConfirmNew(true) : start(xmasNovelFreshCur(S))) },
+                    { key: 'new', label: 'はじめから', attr: { 'data-xmas-novel-new': '' }, on: () => (save.cur ? setConfirmNew(true) : newGame()) },
                     { key: 'endings', label: '綴じた結末', spine: <XmasNovelSpine seen={seenCount} total={endingsAll.length} />, attr: { 'data-xmas-novel-endings': '' }, on: () => setMode('endings') },
                     // 見取り図(r1126-112 追記6): 見た所を押すと、そこから読み始められる。1度も読んでいなければ押せない
                     typeof XmasNovelMap === 'function' ? { key: 'map', label: '見取り図', attr: { 'data-xmas-novel-map-open': '' }, off: !(save.read && save.read.length), offHint: '1度読むと開きます', on: () => setMode('map') } : null,
@@ -81183,7 +81256,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                   ));
                 })()}
               </div>
-              <XmasNovelBootMarks got={xmasNovelPerfectCount(S, save)} total={perfectTotal} />
+              {(() => { const b = xmasNovelRunBest(S, save, runs); const nw = xmasNovelRunNow(S, save, runs); return <XmasNovelBootMarks got={b.n} total={perfectTotal} best={b} now={{ run: (runs && runs.run) || 1, ...nw }} />; })()}
               <XmasNovelBookmarkBook script={S} endings={save.endings} />
                           </div>
           )}
@@ -81375,7 +81448,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 <div className={`mh-nv-serif text-[28px] font-black leading-tight ${card.ending.kind === 'forced' ? 'mh-nv-red' : 'mh-nv-gold'}`}>{xmasNovelWrap(`「${card.ending.name}」`, 10)}</div>
                 <div className="mh-nv-rule" />
                 {!card.replay && <div className="text-[12px] text-slate-200">{card.fresh ? 'この結末を綴じました' : 'もう綴じてある結末'}</div>}
-                {!card.replay && <div className="mt-2 flex justify-center"><XmasNovelKeys got={card.count} total={card.total} /></div>}
+                {!card.replay && <div className="mt-2 flex justify-center"><XmasNovelKeys got={card.count} total={card.total} label={card.countRun ? `一発で解いた鍵(${card.countRun}周目)` : undefined} /></div>}
                 {/* しおりを手に入れた瞬間(台帳 r1126-115 追記12①): 事件簿の本に色のリボンが落ちて挟まり、名前が出る。見たエンドの前後の差で決まるので一度きり(保存は増やさない)。どこで何が開くかは書かない */}
                 {!card.replay && (card.marks || []).map((id, i) => { const b = xmasNovelBookmarkOf(id); return b ? (
                   <div key={id} className={`mh-nv-ribbon-got${id === 'pink' ? ' pink' : ''}`} style={{ '--rb': b.tone, '--rb-d': `${0.5 + i * 1.3}s` }} data-xmas-novel-mark-got={id}>
@@ -81587,7 +81660,10 @@ const openXmasNovel = (opts = {}) => {
 //  ・遊んだ回数 = エンドに着いた回数(同じエンドは1日1回まで・サーバが決める)。はじめに開くタブは「見たエンド」。入口は事件簿の起動画面だけ。ごほうびなし
 //  ・持ち主の鍵は助手マスモン対戦と同じ(masmonPvpSelf・mh_masmon_pvp_owner_key_v1)。ブリーダーIDと鍵は画面に出さない
 //  ・端末の保存は新しいキー mh_xmas_novel_rank_v1 だけ。mh_xmas_novel_v1・mh_xmas_novel_route_v1 は読むだけで、形も中身も変えない(⑦)
-//    { v:1, seeded:0|1, pending:[{ k:'end', id } | { k:'first', id, ok }] }(ためるのは50件まで・壊れていたら既定値)
+//    { v:1, seeded:0|1, pending:[{ k:'end', id } | { k:'first', id, ok, run? }] }(ためるのは50件まで・壊れていたら既定値)
+//  ・周ごとの一発正解(2026-12-01): 2周目からは、その周で最初の答えを run(周の番号)つきで送る。1周目は今までどおり run なし。
+//    サーバは周ごとに数え、最も良い周の数と、その周の番号(perfect_run)を出す(SQL: ranking-r1126-107/xmas_novel_rank_runs.sql)。
+//    周の番号を知らない古いサーバは run を読まず、今までどおり一番はじめの答えとして受ける(壊れない)
 //  ・ランキングを入れる前の記録(mh_xmas_novel_v1 の endings・endAt・first)は、1回だけまとめて送る(seed。サーバも人ごとに1回だけ受ける)
 //  ・デバッグ・検査で開いたとき(openXmasNovel の force)は送らない。サーバは 5秒に1回まで受けるので、ためた分は間を空けて1件ずつ送る
 //  ・表や関数が無い・つながらない・期間外でも、事件簿はふつうに遊べる(送れなかった分はためておく)
@@ -81600,7 +81676,7 @@ const XMAS_NOVEL_RANK_SHOW = 100;
 const XMAS_NOVEL_RANK_QIDS = ['Q2a', 'Q3a', 'Q4a', 'Q5a', 'Q6a', 'Q6b', 'Q7a', 'Q7m'];
 const XMAS_NOVEL_RANK_TABS = [
   { id: 'ends', label: '見たエンド', view: 'xmas_novel_rank_ends', col: 'ends', order: 'place.asc,ends_at.asc', rule: ['見たエンドの種類の数。', '同じ数なら、先にその数に届いた人が上'] },
-  { id: 'perfect', label: '一発正解', view: 'xmas_novel_rank_perfect', col: 'perfect', order: 'place.asc,perfect_at.asc', rule: ['推理の問いを、1番はじめに答えたとき', '一発で当てた数(7問)。同じ数なら、', '見たエンドの多い人が上'] },
+  { id: 'perfect', label: '一発正解', view: 'xmas_novel_rank_perfect', col: 'perfect', order: 'place.asc,perfect_at.asc', rule: ['推理の問いを、その周で1番はじめに答えたとき', '一発で当てた数(7問)。周ごとに数え、', '最も良い周を載せる。同じ数なら、', '見たエンドの多い人が上'] },
   { id: 'plays', label: '読んだ回数', view: 'xmas_novel_rank_plays', col: 'plays', order: 'place.asc,plays_at.asc', rule: ['エンディングに着いた回数。', '同じエンディングは、1日(朝4:00区切り)に', '1回まで数える'] },
 ];
 
@@ -81608,7 +81684,7 @@ const xmasNovelRankNormalize = (raw) => {
   const r = raw && typeof raw === 'object' ? raw : {};
   const pending = (Array.isArray(r.pending) ? r.pending : []).filter((p) => p && typeof p === 'object' && (
     (p.k === 'end' && typeof p.id === 'string' && /^END-[A-Z]{1,4}\d{0,2}$/.test(p.id))
-    || (p.k === 'first' && XMAS_NOVEL_RANK_QIDS.includes(p.id) && typeof p.ok === 'boolean'))).map((p) => (p.k === 'end' ? { k: 'end', id: p.id } : { k: 'first', id: p.id, ok: p.ok }));
+    || (p.k === 'first' && XMAS_NOVEL_RANK_QIDS.includes(p.id) && typeof p.ok === 'boolean'))).map((p) => (p.k === 'end' ? { k: 'end', id: p.id } : { k: 'first', id: p.id, ok: p.ok, ...(Number.isInteger(p.run) && p.run >= 2 && p.run <= 999 ? { run: p.run } : {}) }));
   return { v: 1, seeded: r.seeded === 1 ? 1 : 0, pending: pending.slice(-XMAS_NOVEL_RANK_PENDING_MAX) };
 };
 const xmasNovelRankLoad = async () => { try { return xmasNovelRankNormalize(await storeGet(XMAS_NOVEL_RANK_KEY, null, false)); } catch (e) { return xmasNovelRankNormalize(null); } };
@@ -81671,7 +81747,7 @@ const xmasNovelRankFlush = async (script = null) => {
       st = await xmasNovelRankLoad();
       const p = st.pending[0];
       if (!p) break;
-      const res = await xmasNovelRankSend(self, name, p.k === 'end' ? { kind: 'end', end_id: p.id } : { kind: 'first', qid: p.id, ok: p.ok });
+      const res = await xmasNovelRankSend(self, name, p.k === 'end' ? { kind: 'end', end_id: p.id } : { kind: 'first', qid: p.id, ok: p.ok, ...(p.run ? { run: p.run } : {}) });
       if (!res) break;                              // 届かない → ためたまま
       if (!res.ok && res.reason === 'busy') { await wait(); continue; }
       last = res;
@@ -81698,7 +81774,10 @@ const xmasNovelRankNote = (item, { off = false, script = null } = {}) => {
 const xmasNovelRankList = async (tab) => {
   const t = XMAS_NOVEL_RANK_TABS.find((x) => x.id === tab) || XMAS_NOVEL_RANK_TABS[0];
   const cols = t.id === 'ends' ? 'user_name,ends,end_list,place' : t.id === 'perfect' ? 'user_name,perfect,ends,place' : 'user_name,plays,place';
-  const rows = await xmasNovelRankFetch(`${t.view}?select=${cols}&event_id=eq.${XMAS_NOVEL_RANK_EVENT}&order=${t.order}&limit=${XMAS_NOVEL_RANK_SHOW}`);
+  const url = (c) => `${t.view}?select=${c}&event_id=eq.${XMAS_NOVEL_RANK_EVENT}&order=${t.order}&limit=${XMAS_NOVEL_RANK_SHOW}`;
+  // 一発正解は、周の番号(perfect_run)も取る。まだその列の無いサーバなら、前の取り方で読み直す(一覧が空にならない)
+  let rows = t.id === 'perfect' ? await xmasNovelRankFetch(url(`${cols},perfect_run`)) : null;
+  if (!Array.isArray(rows)) rows = await xmasNovelRankFetch(url(cols));
   return Array.isArray(rows) ? rows : null;
 };
 const xmasNovelRankEndKinds = async () => {
@@ -81808,7 +81887,7 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
             <div className="mh-nvr-name">{r.user_name || '名無しのブリーダー'}</div>
             {tab === 'ends' && <XmasNovelRankDots list={r.end_list} kinds={kinds} total={total} />}
           </div>
-          <div className="mh-nvr-val mh-nv-serif">{valOf(r)}<small>{unitOf()}</small></div>
+          <div className="mh-nvr-val mh-nv-serif">{valOf(r)}<small>{unitOf()}</small>{tab === 'perfect' && Number.isInteger(r.perfect_run) ? <small className="block text-[10px]" data-xmas-novel-rank-run>{r.perfect_run}周目</small> : null}</div>
         </div>
       ))}
       <div className="mh-nvr-row mh-nvr-me" data-xmas-novel-rank-me>
@@ -81817,7 +81896,7 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
           <div className="mh-nvr-name"><span className="mh-nvr-tag">あなた</span>{name || 'ブリーダー'}</div>
           {!minePlace && <div className="text-[10px] text-slate-400">{off ? '検査で開いたので、送っていません' : 'エンディングに着くと載ります'}</div>}
         </div>
-        <div className="mh-nvr-val mh-nv-serif">{mineVal ?? 0}<small>{unitOf()}</small></div>
+        <div className="mh-nvr-val mh-nv-serif">{mineVal ?? 0}<small>{unitOf()}</small>{tab === 'perfect' && mine && Number.isInteger(mine.perfect_run) ? <small className="block text-[10px]">{mine.perfect_run}周目</small> : null}</div>
       </div>
       <button type="button" className="mh-nv-btn wide mt-4" data-xmas-novel-rank-back onClick={onBack}>戻る</button>
     </div>
