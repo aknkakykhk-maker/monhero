@@ -108,3 +108,63 @@ const XmasNovelPinkTitle = () => (
     <div className="sub">― もしもの話 ―</div>
   </div>
 );
+
+// ---- 死の場面の影(2026-12-01 社長「死ぬときは…形を模倣して新たにシルエットを作る」→ 画像生成の絵 deaths_01〜21) ----
+//   読む画面の倒れた影(XmasNovelBody)と「遺された影」の頁で、立ち絵を回した寝姿の代わりに出す。黒く塗るのは filter(mh-nv-sil-black)
+//   src … 絵 / w・h … 絵の大きさ(置く箱の縦横比) / up … 座る・机に伏せる・うずくまる(立てて置く)。ほかは横たわる絵
+//   flip … 頭が右にある絵は左右を返し、頭を左(血だまりの側)にそろえる
+const XMAS_NOVEL_DEATH_ART = Object.freeze({
+  atsu_reach: { src: 'images/story-sil/deaths_01_atsu_reach.png', w: 1988, h: 561, flip: true },
+  sorashido_reach: { src: 'images/story-sil/deaths_02_sorashido_reach.png', w: 1829, h: 896 },
+  atsu_sit: { src: 'images/story-sil/deaths_03_atsu_sit.png', w: 1548, h: 1040, up: true },
+  sorashido_sit: { src: 'images/story-sil/deaths_04_sorashido_sit.png', w: 1357, h: 921, up: true },
+  atsu_desk: { src: 'images/story-sil/deaths_05_atsu_desk.png', w: 1202, h: 1045, up: true },
+  sorashido_desk: { src: 'images/story-sil/deaths_06_sorashido_desk.png', w: 1264, h: 985, up: true },
+  kuroba: { src: 'images/story-sil/deaths_07_kuroba_prone.png', w: 1546, h: 1041, flip: true },
+  shirase: { src: 'images/story-sil/deaths_08_shirase_sit.png', w: 1147, h: 1027, up: true },
+  erubin: { src: 'images/story-sil/deaths_09_erubin_reach.png', w: 1553, h: 963 },
+  momosuke: { src: 'images/story-sil/deaths_10_momosuke_supine.png', w: 1714, h: 932, flip: true },
+  mochimaru: { src: 'images/story-sil/deaths_11_mochimaru_reach_v2.png', w: 1751, h: 650 },
+  kiki: { src: 'images/story-sil/deaths_12_kiki_supine.png', w: 1693, h: 984, flip: true },
+  kyuko: { src: 'images/story-sil/deaths_13_kyuko_side.png', w: 1408, h: 1017 },
+  myua: { src: 'images/story-sil/deaths_14_myua_curl.png', w: 1486, h: 1046, up: true },
+  kanon: { src: 'images/story-sil/deaths_15_kanon_prone.png', w: 1700, h: 721 },
+  atsu_kyuko: { src: 'images/story-sil/deaths_16_atsu_kyuko_pile.png', w: 1588, h: 849, pair: ['atsu', 'kyuko'] },
+  atsu_supine: { src: 'images/story-sil/deaths_17_atsu_supine.png', w: 1717, h: 695 },
+  sorashido_supine: { src: 'images/story-sil/deaths_18_sorashido_supine.png', w: 1718, h: 891, flip: true },
+  ichika: { src: 'images/story-sil/deaths_19_ichika_prone.png', w: 1502, h: 875 },
+  dra: { src: 'images/story-sil/deaths_20_dra_slump.png', w: 1056, h: 858, up: true },
+  issa: { src: 'images/story-sil/deaths_21_issa_supine.png', w: 1682, h: 798, flip: true },
+  // 追加の6枚(2026-12-01): ねじれた姿(社長が選んだ高い所から見た別案)・横向き・玄関の外でうずくまる
+  atsu_twisted: { src: 'images/story-sil/deaths_22_atsu_twisted_alt_high_angle.png', w: 1713, h: 939 },
+  sorashido_twisted: { src: 'images/story-sil/deaths_23_sorashido_twisted_alt_high_angle.png', w: 1681, h: 946 },
+  atsu_side: { src: 'images/story-sil/deaths_24_atsu_side.png', w: 1670, h: 556 },
+  sorashido_side: { src: 'images/story-sil/deaths_25_sorashido_side.png', w: 1667, h: 516 },
+  atsu_crouch: { src: 'images/story-sil/deaths_26_atsu_crouch.png', w: 1547, h: 1055, up: true },
+  sorashido_crouch: { src: 'images/story-sil/deaths_27_sorashido_crouch.png', w: 1204, h: 1234, up: true },
+});
+// 遺体の行の文から、その人の姿勢を選ぶ(先に当たった言葉)
+const XMAS_NOVEL_DEATH_POSE_WORDS = Object.freeze([
+  ['desk', /突っ伏/], ['crouch', /うずくま/], ['sit', /椅子|座りこ|座った|もたれ/], ['supine', /仰向け|あおむけ|見上げ/], ['twisted', /ねじれ/], ['side', /横向き/],
+]);
+// その人の遺体の文(その人の名前の行 → 主役・相手の行)
+const xmasNovelDeathTexts = (rows, who, flags) => {
+  const lead = flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu';
+  const res = (b) => (b === 'lead' ? lead : b === 'partner' ? (lead === 'atsu' ? 'sorashido' : 'atsu') : b);
+  const list = Array.isArray(rows) ? rows.filter((r) => r && r.body) : [];
+  const own = list.filter((r) => r.body === who || (Array.isArray(r.bodyWith) && r.bodyWith.includes(who)));
+  const role = list.filter((r) => /^(lead|partner)$/.test(r.body) && res(r.body) === who);
+  // 体を出さず死の記録だけの行(玄関の外でうずくまる など)も、「遺された影」の頁のために見る
+  const rec = Array.isArray(rows) ? rows.filter((r) => r && !r.body && r.death && res(r.death.w) === who) : [];
+  return [...own, ...role, ...rec].map((r) => String(r.x || ''));
+};
+// その人の死の場面の絵(無ければ null。絵の無い人は前の影のまま)。others … 同じ画面に並ぶ人(あつ×きゅうこは2人の絵1枚)
+const xmasNovelDeathArtFor = (who, rows, flags, others = []) => {
+  if (!who) return null;
+  if ((who === 'atsu' || who === 'kyuko') && others.includes(who === 'atsu' ? 'kyuko' : 'atsu')) return { key: 'atsu_kyuko', ...XMAS_NOVEL_DEATH_ART.atsu_kyuko };
+  let pose = '';
+  for (const t of xmasNovelDeathTexts(rows, who, flags)) { const hit = XMAS_NOVEL_DEATH_POSE_WORDS.find(([, re]) => re.test(t)); if (hit) { pose = hit[0]; break; } }
+  const key = (who === 'atsu' || who === 'sorashido') ? `${who}_${pose || 'reach'}` : who;
+  const a = XMAS_NOVEL_DEATH_ART[key];
+  return a ? { key, ...a } : null;
+};
