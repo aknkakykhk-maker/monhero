@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e4e87241e967af48
+// generated-sha256: 6f1fd81e7aab070f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -53101,6 +53101,13 @@ const HOME_V2_CSS = `
 .mh-home-v2 .mh-home-top .mh-tod-clock i{font-size:12px}
 .mh-home-v2 .mh-home-menu-bp{display:flex;align-items:center;gap:4px;margin-left:auto;color:#ffe08a;font-size:13px;font-weight:900}
 .mh-home-v2 .mh-home-menu-bp small{font-size:11px;color:#f4e7c3}
+.mh-home-v2 .mh-home-side-pair{position:absolute;z-index:7;right:calc(8px + env(safe-area-inset-right));top:58px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mh-home-v2 .mh-home-side-pair.has-band{top:140px}
+.mh-home-v2 .mh-home-side-pair .mh-home-side-ic{width:44px;height:44px}
+.mh-home-v2 .mh-home-side-pair .mh-home-side-lb{font-size:10px;line-height:1.1}
+.mh-home-v2 .mh-home-side-pair .mh-home-side-btn em{top:-7px;right:-7px}
+@media(orientation:landscape) and (max-height:600px){.mh-home-v2 .mh-home-side-pair,.mh-home-v2 .mh-home-side-pair.has-band{top:58px;gap:6px}}
+@container (min-width:700px) and (min-height:560px){.mh-home-v2 .mh-home-side-pair,.mh-home-v2 .mh-home-side-pair.has-band{top:66px}}
 .mh-home-v2 .mh-home-menu .mh-home-side-btn{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;min-height:46px;padding:5px 10px 5px 6px;border-radius:12px;background:#ffffff10;color:#fff;text-align:left}
 .mh-home-v2 .mh-home-menu .mh-home-side-btn:active{background:#ffffff26;transform:none}
 .mh-home-v2 .mh-home-menu .mh-home-side-ic{flex:0 0 34px;width:34px;height:34px}
@@ -53881,15 +53888,16 @@ function HomeScreenV2({
   },[homeBandCount]);
   const homeBandShow=homeBandCount?((homeBandIdx%homeBandCount)+homeBandCount)%homeBandCount:0;
   const homeBandGo=(step)=>{homeBandTouchRef.current.at=Date.now();setHomeBandIdx(i=>i+step);};
-  // メニュー☰(案A)。右の列(時計・更新履歴・ミッション・ギフト)と設定・ブリーダーP をここへまとめる。赤い数字は合計
-  //   ボタンはいつも描いておき(閉じているときは見えないだけ)、案内(チュートリアル)がミッション・ギフト・設定を指すときは開いておく
+  // メニュー☰(案A)。時計・更新履歴・設定・ブリーダーP をここへまとめる。赤い数字は合計。
+  //   ミッションとギフトは 2026-12-01 社長「もともとあったように外に見えてたほうが使いやすそう」で、HOME の右の列へ丸い入口を戻した(メニューの中の行も残す)。
+  //   だから ☰ の赤い数字の合計には数えない(二重に数えない)。ボタンはいつも描いておき(閉じているときは見えないだけ)、案内(チュートリアル)が設定を指すときは開いておく
   const [homeMenuOpen,setHomeMenuOpen]=React.useState(false);
   const homeMissionCount=missionClaimableCount(normalizeMissions(missions));
   const homeGiftCount=giftClaimableCount(gifts);
   // 更新履歴は未読の数(r1126-074 小5)。数が分からないときだけ1と数える
   const homeChangelogCount=Number(changelogUnreadCount)||0;
-  const homeMenuBadge=homeMissionCount+homeGiftCount+(hasUnreadChangelog?Math.max(1,homeChangelogCount):0);
-  const homeMenuSpot=`${spotClass('reward')||''}${spotClass('settings')||''}`.trim();
+  const homeMenuBadge=(hasUnreadChangelog?Math.max(1,homeChangelogCount):0);
+  const homeMenuSpot=`${spotClass('settings')||''}`.trim();
   React.useEffect(()=>{if(homeMenuSpot)setHomeMenuOpen(true);},[homeMenuSpot]);
   const homeMenuGo=(fn)=>()=>{setHomeMenuOpen(false);if(typeof fn==='function')fn();};
   // HOMEの助手コメントを出すか(2026-11-17 あっくん「助手のコメントのオンオフ」)。設定は 21-assistant.jsx の
@@ -53931,10 +53939,10 @@ function HomeScreenV2({
             {typeof TimeOfDayClock==='function'&&<TimeOfDayClock home/>}
             <span className="mh-home-menu-bp"><Coins size={14}/><small>ブリーダーP</small><CompactCount value={breederPoints}/></span>
           </div>
-          <button onClick={homeMenuGo(openMissions)} className={`mh-home-side-btn mh-home-mission${spotClass('reward')}`} aria-label="ミッション"><span className="mh-home-side-ic"><List size={18}/></span><span className="mh-home-side-lb">ミッション</span>
+          <button onClick={homeMenuGo(openMissions)} className="mh-home-side-btn mh-home-mission" aria-label="ミッション"><span className="mh-home-side-ic"><List size={18}/></span><span className="mh-home-side-lb">ミッション</span>
             {homeMissionCount>0&&<em>{homeMissionCount}</em>}
           </button>
-          <button onClick={homeMenuGo(openGiftBox)} className={`mh-home-side-btn mh-home-gift${spotClass('reward')}`} aria-label="ギフト"><span className="mh-home-side-ic"><Package size={18}/></span><span className="mh-home-side-lb">ギフト</span>
+          <button onClick={homeMenuGo(openGiftBox)} className="mh-home-side-btn mh-home-gift" aria-label="ギフト"><span className="mh-home-side-ic"><Package size={18}/></span><span className="mh-home-side-lb">ギフト</span>
             {homeGiftCount>0&&<em>{homeGiftCount}</em>}
           </button>
           <button onClick={homeMenuGo(openChangelog)} className="mh-home-side-btn mh-home-update" aria-label="更新履歴"><span className="mh-home-side-ic"><RefreshCcw size={17}/></span><span className="mh-home-side-lb">更新履歴</span>{hasUnreadChangelog&&(homeChangelogCount>0
@@ -53942,6 +53950,16 @@ function HomeScreenV2({
             ?<em className="mh-unread-badge" data-changelog-entry-count={homeChangelogCount} aria-label={`未読${homeChangelogCount}件`}>{homeChangelogCount>99?'99+':homeChangelogCount}</em>
             :<em className="mh-unread-badge" aria-label="未読あり">!</em>)}</button>
           <button onClick={homeMenuGo(onOpenSettings)} className={`mh-home-side-btn mh-home-settings${spotClass('settings')}`} aria-label="設定"><span className="mh-home-side-ic"><Settings size={18}/></span><span className="mh-home-side-lb">設定</span></button>
+        </div>
+        {/* ミッション・ギフトの入口(2026-12-01 社長「外に見えてたほうが使いやすそう」)。右の列に丸い入口を縦に並べる。受け取れる物があるときの赤い数字つき。
+            縦向きは裏クイックの札の置き場(札の右の空き)の下、横向き・広い画面は ☰ の下。メニューの中の同じ行も残す */}
+        <div className={`mh-home-side-pair${homeBandCount>0?' has-band':''}`} data-home-side-pair>
+          <button onClick={openMissions} className={`mh-home-side-btn mh-home-mission${spotClass('reward')}`} data-home-side-mission aria-label={homeMissionCount>0?`ミッション(受け取れる物${homeMissionCount}件)`:'ミッション'}><span className="mh-home-side-ic"><List size={20}/></span><span className="mh-home-side-lb">ミッション</span>
+            {homeMissionCount>0&&<em>{Math.min(99,homeMissionCount)}</em>}
+          </button>
+          <button onClick={openGiftBox} className={`mh-home-side-btn mh-home-gift${spotClass('reward')}`} data-home-side-gift aria-label={homeGiftCount>0?`ギフト(受け取れる物${homeGiftCount}件)`:'ギフト'}><span className="mh-home-side-ic"><Package size={20}/></span><span className="mh-home-side-lb">ギフト</span>
+            {homeGiftCount>0&&<em>{Math.min(99,homeGiftCount)}</em>}
+          </button>
         </div>
         {/* イベントの札(r1126-088・追記3): 札1枚分の場所を左右に送る。並びと送り方は上の homeBandSlides */}
         {homeBandCount>0&&<div className="mh-home-band" data-home-band={homeBandSlides[homeBandShow]}>
@@ -81832,7 +81850,7 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-tl::before { content: ""; position: absolute; left: 7px; top: 14px; bottom: 6px; width: 3px; border-radius: 2px; background: linear-gradient(#e8c873, #b8913a); box-shadow: 0 0 6px rgba(232,200,115,.35); }
 .mh-nvm-tl[data-past] { margin-top: 22px; }
 .mh-nvm-tl[data-past]::before { background: repeating-linear-gradient(#c9b28a 0 6px, transparent 6px 11px); box-shadow: none; }
-.mh-nvm-day { position: relative; display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 12px; font-weight: 900; color: #e8c873; letter-spacing: .04em; }
+.mh-nvm-day { position: relative; display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 13px; font-weight: 900; color: #e8c873; letter-spacing: .04em; }
 .mh-nvm-day::before { content: ""; position: absolute; left: -21px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: #0b1430; border: 3px solid #e8c873; }
 .mh-nvm-tl[data-past] .mh-nvm-day { color: #c9b28a; } .mh-nvm-tl[data-past] .mh-nvm-day::before { border-color: #c9b28a; }
 .mh-nvm-day[data-now]::before { border-color: #fff; background: #c8323c; box-shadow: 0 0 0 2px #c8323c, 0 0 12px rgba(255,80,80,.9); }
@@ -81848,8 +81866,8 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-brn { flex: 1; min-width: 0; }
 .mh-nvm-brin { margin-left: 22px; padding-left: 10px; border-left: 2px dashed var(--c); }
 .mh-nvm-help { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(20,33,74,.85); border: 1px solid #3a4670; }
-.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: #b4c2e4; }
-.mh-nvm-kinds { margin-top: 6px; font-size: 11px; line-height: 1.6; color: #b4c2e4; }
+.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; color: #b4c2e4; }
+.mh-nvm-kinds { margin-top: 6px; font-size: 12.5px; line-height: 1.6; color: #b4c2e4; }
 .mh-nvm-kinds b { color: #e8c873; white-space: nowrap; }
 .mh-nvm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 16px calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
 .mh-nvm-lane { margin: 12px 0 2px; padding: 2px 10px; border-left: 3px solid var(--c, #b8913a); font-size: 11px; font-weight: 900; color: var(--c, #e8c873); letter-spacing: .08em; }
@@ -81862,13 +81880,13 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-chev { flex: none; width: 12px; text-align: center; font-size: 12px; color: #9fb0d8; }
 .mh-nvm-door { flex: none; width: 52px; height: 32px; border-radius: 16px 16px 3px 3px; background: linear-gradient(#6b4423, #3e2612); border: 2px solid #e8c873; display: grid; place-items: center; font-size: 10.5px; font-weight: 900; color: #e8c873; }
 .mh-nvm-cname { min-width: 0; flex: 1; font-size: 14.5px; font-weight: 900; line-height: 1.3; }
-.mh-nvm-cnt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; font-size: 10.5px; font-weight: 700; color: #9fb0d8; }
+.mh-nvm-cnt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; font-size: 12px; font-weight: 700; color: #9fb0d8; }
 .mh-nvm-bar { display: inline-block; width: 48px; height: 5px; border-radius: 3px; background: #2b3658; overflow: hidden; }
 .mh-nvm-bar > i { display: block; height: 100%; background: var(--c, #e8c873); }
 .mh-nvm-dots { display: inline-flex; flex-wrap: wrap; gap: 3px; }
 .mh-nvm-dots > i { width: 9px; height: 9px; border-radius: 50%; background: var(--k); box-shadow: 0 0 4px var(--k); }
 .mh-nvm-lock { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px dashed #3a4670; color: #66739a; font-size: 12.5px; font-weight: 800; }
-.mh-nvm-lock small { margin-left: auto; font-size: 10.5px; font-weight: 700; }
+.mh-nvm-lock small { margin-left: auto; font-size: 12px; font-weight: 700; }
 /* 開いた章の中の分かれ道 */
 .mh-nvm-in { margin: 2px 0 4px 18px; padding: 2px 0 2px 12px; border-left: 2px solid #3a4670; }
 .mh-nvm-it { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 2px 0; }
@@ -81880,8 +81898,8 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-mk[data-k="detour"] { border-radius: 4px; background: #1d2a44; border: 2px dashed #9fb4e0; color: #cfdcff; }
 .mh-nvm-it[data-dark] .mh-nvm-mk { background: #1a2342; border-color: #3a4670; color: #5d6a90; }
 .mh-nvm-it[data-now] .mh-nvm-mk { box-shadow: 0 0 0 3px #fff, 0 0 16px 4px rgba(255,90,90,.9); }
-.mh-nvm-lab { min-width: 0; flex: 1; font-size: 12.5px; font-weight: 800; line-height: 1.35; }
-.mh-nvm-lab small { display: block; font-size: 10.5px; font-weight: 600; color: #9fb0d8; }
+.mh-nvm-lab { min-width: 0; flex: 1; font-size: 14px; font-weight: 800; line-height: 1.35; }
+.mh-nvm-lab small { display: block; font-size: 12px; font-weight: 600; color: #9fb0d8; }
 .mh-nvm-it[data-dark] .mh-nvm-lab { color: #8290b8; }
 .mh-nvm-it[data-dark] .mh-nvm-lab small { color: #66739a; }
 /* 読み直しの↺: 見た目は32pxのまま、押せる範囲を44pxに広げる(総点検 AT-2611E-376) */
@@ -81893,23 +81911,60 @@ const XMAS_NOVEL_MAP_CSS = `
 /* 結末の札: 色は「綴じた結末」と同じ種類の色。押せる札だけ ↺ 付きで明るく */
 .mh-nvm-ends-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 6px 34px; }
 .mh-nvm-chap + .mh-nvm-ends-list, .mh-nvm-in > .mh-nvm-ends-list:first-child { padding-top: 6px; }
-.mh-nvm-orn { position: relative; max-width: 100%; padding: 5px 10px 5px 22px; border-radius: 13px; font-size: 11.5px; font-weight: 800; line-height: 1.3; text-align: left; background: linear-gradient(135deg, var(--kl, #a8333d), var(--kd, #4a0f15)); border: 1px solid var(--kl, #f0a0a0); color: #fff; }
+.mh-nvm-orn { position: relative; max-width: 100%; padding: 5px 10px 5px 22px; border-radius: 13px; font-size: 12.5px; font-weight: 800; line-height: 1.3; text-align: left; background: linear-gradient(135deg, var(--kl, #a8333d), var(--kd, #4a0f15)); border: 1px solid var(--kl, #f0a0a0); color: #fff; }
 .mh-nvm-orn::before { content: ""; position: absolute; left: 7px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--k, #c8323c); box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 0 6px var(--k, #c8323c); }
-.mh-nvm-orn small { display: block; font-size: 10px; font-weight: 700; color: rgba(255,255,255,.82); }
+.mh-nvm-orn small { display: block; font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,.82); }
 .mh-nvm-orn[data-still] { opacity: .62; }
 /* まだ見ていない札も紺に溶けないように(総点検 AT-2611E-386) */
 .mh-nvm-orn[data-unseen] { background: #1b2546; border-color: #5a6893; border-style: dashed; color: #9aa7cc; }
 .mh-nvm-orn[data-unseen]::before { background: #2a3456; box-shadow: none; }
 .mh-nvm-orn[data-unseen] small { color: #7f8cb3; }
-.mh-nvm-foot { margin-top: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid #3a4670; font-size: 11px; color: #9fb0d8; line-height: 1.6; background: rgba(20,33,74,.6); }
+.mh-nvm-foot { margin-top: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid #3a4670; font-size: 12.5px; color: #9fb0d8; line-height: 1.6; background: rgba(20,33,74,.6); }
 .mh-nvm-sheet { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; background: rgba(5,8,20,.55); }
 .mh-nvm-panel { width: 100%; padding: 16px 16px calc(max(16px, env(safe-area-inset-bottom)) + 6px); border-radius: 18px 18px 0 0; background: linear-gradient(#18244d, #0d1634); border-top: 2px solid #e8c873; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
 .mh-nvm-panel h3 { font-size: 15px; font-weight: 900; color: #e8c873; }
 .mh-nvm-q { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(120,20,30,.35); box-shadow: 0 0 0 1px rgba(232,120,120,.6); font-size: 13px; font-weight: 800; line-height: 1.5; }
-.mh-nvm-panel ul { margin-top: 10px; font-size: 12px; line-height: 1.7; color: #d9e2ff; }
+.mh-nvm-panel ul { margin-top: 10px; font-size: 13px; line-height: 1.7; color: #d9e2ff; }
 .mh-nvm-btn { display: block; width: 100%; margin-top: 10px; padding: 12px 0; text-align: center; border-radius: 12px; font-weight: 900; font-size: 15px; }
 .mh-nvm-btn[data-main] { background: linear-gradient(#e8c873, #b8913a); color: #2a1a05; }
 .mh-nvm-btn[data-sub] { border: 1px solid #b8913a; color: #e8c873; }
+/* 見方の切り替え(まだの結末へ/時系列・2026-12-01) */
+.mh-nvm-view { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 900; border: 1px solid #5a6893; color: #cfdcff; background: rgba(20,33,74,.6); white-space: nowrap; }
+.mh-nvm-view[data-on] { background: #eef3ff; color: #0b1430; border-color: #eef3ff; }
+.mh-nvm-view em { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-style: normal; font-size: 12px; background: #c8323c; color: #fff; vertical-align: 1px; }
+.mh-nvm-left { display: inline-block; flex: none; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; background: #c8323c; box-shadow: 0 0 8px rgba(255,80,80,.55); vertical-align: 2px; white-space: nowrap; }
+.mh-nvm-todo-lead { margin: 6px 0 4px; font-size: 13px; line-height: 1.6; color: #cfdcff; }
+.mh-nvm-tg { margin-top: 8px; border-radius: 12px; background: rgba(20,33,74,.6); border: 1px solid #2b3658; }
+.mh-nvm-tg[data-open] { border-color: #5a6893; }
+.mh-nvm-tg-h { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 6px 12px; text-align: left; color: inherit; }
+.mh-nvm-tg-n { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; color: #e8c873; }
+.mh-nvm-tg-n small { display: block; font-size: 13px; color: #eef3ff; }
+.mh-nvm-tg-l { flex: none; font-size: 12px; font-weight: 800; color: #9fb0d8; }
+.mh-nvm-tg-in { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.mh-nvm-todo { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border-radius: 10px; text-align: left; color: #eef3ff; background: #1b2546; border: 1px solid #3a4670; }
+.mh-nvm-todo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 10px 0 0 10px; background: var(--k, #c8323c); }
+.mh-nvm-todo:active { transform: translateY(1px); }
+.mh-nvm-todo-k { font-size: 12px; font-weight: 800; color: #d9c9a5; }
+.mh-nvm-todo-p { font-size: 14px; font-weight: 900; line-height: 1.4; }
+.mh-nvm-todo-go { align-self: flex-end; margin-top: 2px; padding: 3px 10px; border-radius: 999px; border: 1px solid #e8c873; color: #e8c873; font-size: 12.5px; font-weight: 900; }
+.mh-nvm-todo-s { display: block; font-size: 12px; font-weight: 700; color: #9fb0d8; }
+.mh-nvm-todo-c { font-size: 12.5px; font-weight: 800; color: #e7c66a; }
+.mh-nvm-todo[data-locked] { background: #151c36; }
+.mh-nvm-todo[data-locked] .mh-nvm-todo-p { color: #b4c2e4; }
+.mh-nvm-orn[data-xmas-novel-map-todo] { cursor: pointer; border-color: #e8c873; color: #eef3ff; }
+.mh-nvm-orn[data-xmas-novel-map-todo] small { color: #e8c873; }
+.mh-nvm-way-k { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; background: var(--k, #9a3434); }
+.mh-nvm-panel h3 { margin-top: 6px; }
+.mh-nvm-way { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.mh-nvm-way li { position: relative; padding: 8px 10px 8px 38px; border-radius: 10px; background: rgba(20,33,74,.85); border: 1px solid #3a4670; font-size: 14px; font-weight: 800; line-height: 1.5; }
+.mh-nvm-way li::before { content: attr(data-step); position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #0b1430; background: #e8c873; }
+.mh-nvm-way li b { display: block; font-size: 12px; color: #9fb0d8; }
+.mh-nvm-need { display: block; }
+.mh-nvm-need[data-ok] { color: #8fd6a8; }
+.mh-nvm-need i { display: inline-block; width: 8px; height: 14px; margin-right: 4px; background: var(--rb); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%); vertical-align: -2px; }
+.mh-nvm-more { margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px dashed #e8c873; font-size: 14px; line-height: 1.6; }
+.mh-nvm-more b { display: block; font-size: 12px; color: #e8c873; }
+.mh-nvm-way-why { margin-top: 10px; font-size: 13px; font-weight: 800; line-height: 1.6; color: #e7c66a; }
 /* 横向き: 題・派・いまここを1行に詰めて、中身を広く見せる */
 @media (orientation: landscape) and (max-height: 500px) {
   .mh-nvm-body, .mh-nvm-head { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
@@ -82086,6 +82141,54 @@ const xmasNovelMapEndStyle = (info) => {
   } catch (e) { return {}; }
 };
 
+// ---- まだの結末への行き方(2026-12-01 社長「見取り図がまだまだ見にくい。色んなエンドをみるのにこれを駆使しないとだめだから」) ----
+//  まだ見ていない結末を、分かれる章ごとに並べ、どこで分かれるか・開く条件・どこから読み直せば着くかを出す。
+//  言い方は「綴じた結末」のヒント(xmasNovelEndsPlaceText / xmasNovelEndsGateLines / XMAS_NOVEL_END_HINTS)をそのまま使う。
+//  伏せ方も綴じた結末と同じ: 真エンド前は、まだ1つも見ていない視点の編・もしもの道の結末は出さない。まだ持っていない栞の道は「もしも」。
+//  まだ読んでいない章の結末は、章の名前も出さず1行にまとめる。保存は読むだけ(見た結末・読んだ印・分かれ道の記録から毎回計算)
+const xmasNovelMapTodo = (script, save) => {
+  const endings = save && Array.isArray(save.endings) ? save.endings : [];
+  const read = save && Array.isArray(save.read) ? save.read : [];
+  const ok = typeof xmasNovelEndsShelves === 'function' && typeof xmasNovelEndsChapterOf === 'function' && typeof xmasNovelEndsGateOf === 'function';
+  if (!ok) return { groups: [], veiled: 0, unread: 0, total: 0 };
+  const afterG = endings.includes('END-G');
+  const owned = typeof xmasNovelBookmarks === 'function' ? xmasNovelBookmarks(endings) : [];
+  const chOf = xmasNovelEndsChapterOf(script);
+  const gates = xmasNovelEndsGateOf(script);
+  const model = xmasNovelMapModel(script);
+  const readSet = new Set(read);
+  const chRead = (ch) => {
+    if (!ch) return false;
+    if (ch.past) return endings.includes('END-G');
+    const c = model.chapters[ch.id];
+    return !!c && [...c.keys].some((k) => readSet.has(k));
+  };
+  const groups = {}; let veiled = 0; let unread = 0;
+  xmasNovelEndsShelves(script).forEach((s) => s.bundles.forEach((g) => {
+    const n = g.list.filter((e) => endings.includes(e.id)).length;
+    const veil = s.id !== 'main' && !afterG && n === 0;
+    const bmHide = !!g.ribbon && n === 0 && !owned.includes(g.ribbon);
+    g.list.forEach((e) => {
+      if (endings.includes(e.id)) return;
+      if (veil) { veiled += 1; return; }
+      const gate = gates[e.id] || null;
+      const gch = gate && gate.scene ? xmasNovelChapters(script).find((c) => c.id === gate.scene.chapter) : null;
+      const ch = chOf[e.id] || gch || null;
+      if (!chRead(ch)) { unread += 1; return; }
+      const label = bmHide ? 'もしも' : (g.ribbon ? g.label : (e.label || g.label));
+      const tone = bmHide ? ((typeof XMAS_NOVEL_ENDS_TONE === 'object' && XMAS_NOVEL_ENDS_TONE.ifroute) || g.tone) : g.tone;
+      const lines = typeof xmasNovelEndsGateLines === 'function' ? xmasNovelEndsGateLines(script, gate, endings, owned) : [];
+      const key = ch.id;
+      if (!groups[key]) groups[key] = { ch, list: [] };
+      groups[key].list.push({ e: e.id, label, tone, gate, lines, locked: lines.some((l) => !l.ok) });
+    });
+  }));
+  const order = (ch) => (typeof xmasNovelEndsChOrder === 'function' ? xmasNovelEndsChOrder(ch) : 0);
+  const list = Object.values(groups).sort((a, b) => order(a.ch) - order(b.ch));
+  list.forEach((g) => g.list.sort((a, b) => Number(a.locked) - Number(b.locked)));
+  return { groups: list, veiled, unread, total: list.reduce((n, g) => n + g.list.length, 0) };
+};
+
 const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose }) => {
   const model = xmasNovelMapModel(script);
   const times = xmasNovelMapSceneTimes(script);
@@ -82093,6 +82196,11 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
   const [side, setSide] = useState(curSide === 2 ? 2 : 1);
   const [pick, setPick] = useState(null); // 飛ぶ先の確かめ { title, q, jump }
   const [help, setHelp] = useState(false); // 印の意味(凡例)は「？」の中
+  const todo = useMemo(() => xmasNovelMapTodo(script, save), [script, save]);
+  // 見方: まだの結末へ(行き方の一覧)/時系列。結末を1つでも見たら、まだの結末へから開く(保存はしない)
+  const [view, setView] = useState(() => (save && Array.isArray(save.endings) && save.endings.length && todo.total ? 'todo' : 'time'));
+  const [todoPick, setTodoPick] = useState(null); // 押したまだの結末 { e, ... }
+  const [more, setMore] = useState(false); // 行き方の窓で「もう少しヒント」を開いているか
   const bodyRef = useRef(null);
   const jumpTo = (target, title) => { const j = xmasNovelJumpOf(script, save, route, target, side); if (j) setPick({ title, q: j.node ? j.node.q : null, jump: j }); };
   const read = useMemo(() => new Set((save && save.read) || []), [save]);
@@ -82120,6 +82228,32 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
   const seenCount = Object.keys(model.endInfo).filter((e) => endings.includes(e)).length;
   const pickedSnap = pick ? pick.jump.cur : null;
   const chOfNode = (n) => { const sc = n ? xmasNovelSceneById(script, n.scene) : null; return sc ? model.chapters[sc.chapter] : null; };
+  // 分かれ道の呼び名(同じ名前が章に2つ以上あれば「(2つめ)」)
+  const nodeLabelOf = (n) => {
+    const nodeCh = chOfNode(n);
+    const q = n.q || {};
+    const sameLabel = nodeCh ? nodeCh.nodes.filter((x) => (x.q.label || '分かれ道') === (q.label || '分かれ道')) : [];
+    const dupNo = sameLabel.length > 1 ? sameLabel.indexOf(n) + 1 : 0;
+    return `${q.label || '分かれ道'}${dupNo > 0 ? `(${dupNo}つめ)` : ''}`;
+  };
+  // まだの結末への行き方: 読んだ分かれ道の直前 → 入る編の入口 → 分かれる章の頭 の順に、飛べる所を探す
+  const allNodes = useMemo(() => [...Object.values(model.chapters).flatMap((c) => c.nodes), ...model.arcs.flatMap((a) => a.nodes)], [model]);
+  const todoWay = (t) => {
+    const hits = allNodes.filter((n) => n.ends.includes(t.e));
+    const litHit = hits.find(nodeLit);
+    for (const n of hits) {
+      const j = xmasNovelJumpOf(script, save, route, { node: n.id }, side);
+      if (j) { const c = chOfNode(n); return { node: n, label: nodeLabelOf(n), jump: j, go: `${c ? `${xmasNovelChapterLabel(c.ch)} ― ` : ''}${nodeLabelOf(n)}の直前から` }; }
+    }
+    const a = model.arcs.find((x) => x.ends.includes(t.e) || x.nodes.some((n) => n.ends.includes(t.e)));
+    if (a) { const j = xmasNovelJumpOf(script, save, route, { arc: a.id }, side); if (j) return { node: litHit || null, label: litHit ? nodeLabelOf(litHit) : '', jump: j, go: `${a.title}へ入る所から` }; }
+    const cid = t.gate && t.gate.scene ? t.gate.scene.chapter : null;
+    const c = cid ? model.chapters[cid] : null;
+    const j = c ? xmasNovelJumpOf(script, save, route, { chapter: c.ch.id }, side) : null;
+    return { node: litHit || null, label: litHit ? nodeLabelOf(litHit) : '', jump: j, go: c ? `${xmasNovelChapterLabel(c.ch)}のはじめから` : '' };
+  };
+  const todoOf = (e) => { for (const g of todo.groups) { const t = g.list.find((x) => x.e === e); if (t) return t; } return null; };
+  const openTodo = (t) => { setMore(false); setTodoPick(t); };
   const past = xmasNovelChapters(script).find((c) => c.past);
   const pastOpen = endings.includes('END-G');
   const arcLit = (arc) => [...arc.keys].some((k) => read.has(k));
@@ -82143,6 +82277,8 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     const name = seen ? (info.name || kindLabel) : '？？？';
     const body = <>{xmasNovelWrap(name)}<small>{seen ? `${kindLabel}${can ? ' ↺' : ''}` : 'まだ見ていない'}</small></>;
     const style = seen ? xmasNovelMapEndStyle(info) : undefined;
+    const t = !seen ? todoOf(e) : null;
+    if (t) return <button type="button" key={e} className="mh-nvm-orn" data-xmas-novel-map-end={e} data-xmas-novel-map-todo={e} data-unseen="" data-locked={t.locked ? '' : undefined} aria-label={`まだ見ていない${t.label}への行き方`} onClick={() => openTodo(t)}>{xmasNovelWrap('？？？')}<small>{t.locked ? '🔒 行き方を見る' : '行き方を見る'}</small></button>;
     return can
       ? <button type="button" key={e} className="mh-nvm-orn" style={style} data-xmas-novel-map-end={e} data-jump="" data-good={good ? '' : undefined} aria-label={`${name}へ分かれる所から読み直す`} onClick={() => jumpTo({ end: e }, `「${info.name || kindLabel}」へ分かれる所`)}>{body}</button>
       : <div key={e} className="mh-nvm-orn" style={style} data-xmas-novel-map-end={e} data-unseen={seen ? undefined : ''} data-still={seen ? '' : undefined} data-good={seen && good ? '' : undefined}>{body}</div>;
@@ -82158,9 +82294,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     const sub = !lit ? 'まだ読んでいない' : isNow ? '考え中' : q.kind === 'present' && first ? (first.f ? '一発で正解' : '外して仲間が拾った') : n.id === 'A1' ? (side === 2 ? 'ソラシド派' : 'あつ派') : '';
     const kind = n.id === 'A1' ? 'person' : q.detour ? 'detour' : q.kind; // 派を選ぶ所は名指しの印・寄り道は点線の□(r1126-108 第3弾)
     const nodeCh = chOfNode(n);
-    const sameLabel = nodeCh ? nodeCh.nodes.filter((x) => (x.q.label || '分かれ道') === (q.label || '分かれ道')) : [];
-    const dupNo = sameLabel.length > 1 ? sameLabel.indexOf(n) + 1 : 0;
-    const labelText = `${q.label || '分かれ道'}${dupNo > 0 ? `(${dupNo}つめ)` : ''}`;
+    const labelText = nodeLabelOf(n);
     const mark = kind === 'detour' ? '□' : kind === 'action' ? '◆' : kind === 'present' ? (xmasNovelMapNum(q.label) || '？') : '✦';
     const es = lit ? n.ends.filter((e) => !model.arcEnds.has(e)) : []; // まだ読んでいない分かれ道は、先の結末の札も出さない(形だけ)
     const tm = lit ? (times[n.scene] || '') : '';
@@ -82186,12 +82320,14 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     const canJump = !!xmasNovelJumpOf(script, save, route, { chapter: c.ch.id }, side);
     const litNodes = c.nodes.filter(nodeLit).length;
     const es = endsOfNodes(c.nodes);
+    const tg = todo.groups.find((g) => g.ch && g.ch.id === c.ch.id);
+    const left = tg ? tg.list.length : 0;
     return [
       <div key={`ch-${c.ch.id}`} className="mh-nvm-chap" style={{ '--c': tone }} data-xmas-novel-map-chapter={c.ch.id} data-open={opened ? '' : undefined}>
         <button type="button" className="mh-nvm-fold" data-xmas-novel-map-fold={c.ch.id} disabled={!c.nodes.length} onClick={() => toggle(c.ch.id)} aria-expanded={opened}>
           <span className="mh-nvm-chev" aria-hidden="true">{c.nodes.length ? (opened ? '▾' : '▸') : ''}</span>
           <div className="mh-nvm-door">{label}</div>
-          <div className="mh-nvm-cname">{tm ? <span className="mh-nvm-ctm">{tm}</span> : null}{xmasNovelWrap(title)}{c.nodes.length ? <small className="mh-nvm-cnt"><span className="mh-nvm-bar"><i style={{ width: `${Math.round((litNodes / c.nodes.length) * 100)}%` }} /></span>分かれ道 {litNodes}/{c.nodes.length}{dots(es)}</small> : null}</div>
+          <div className="mh-nvm-cname">{tm ? <span className="mh-nvm-ctm">{tm}</span> : null}{xmasNovelWrap(title)}{left > 0 ? <span className="mh-nvm-left" data-xmas-novel-map-left={left}>まだ {left}</span> : null}{c.nodes.length ? <small className="mh-nvm-cnt"><span className="mh-nvm-bar"><i style={{ width: `${Math.round((litNodes / c.nodes.length) * 100)}%` }} /></span>分かれ道 {litNodes}/{c.nodes.length}{dots(es)}</small> : null}</div>
         </button>
         {isNow && <span className="mh-nvm-now" data-xmas-novel-map-now>いまここ</span>}
         {canJump && !isNow && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-jump-chapter={c.ch.id} data-chapter="" aria-label={`${label}のはじめから読み直す`} onClick={() => jumpTo({ chapter: c.ch.id }, `${label}のはじめ`)}><b>↺</b>頭から</button>}
@@ -82251,6 +82387,84 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     return out;
   };
 
+  // まだの結末へ: 分かれる章ごとに、まだの結末の行(どこで分かれるか・開く条件・押すと行き方)
+  const [todoOpen, setTodoOpen] = useState(() => { const g = todo.groups.find((x) => x.list.some((t) => !t.locked)) || todo.groups[0]; return new Set(g ? [g.ch.id] : []); });
+  const todoToggle = (id) => setTodoOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const todoRow = (t, chName) => {
+    const w = todoWay(t);
+    const place0 = typeof xmasNovelEndsPlaceText === 'function' ? xmasNovelEndsPlaceText(script, t.gate, null) : '';
+    // 章の名前は見出しにあるので、行では外す(「第一章、食堂のあたりで分かれる」→「食堂のあたり ― 行動の選択」)
+    const bg = (place0.match(/、(.+?のあたり)/) || [])[1] || '';
+    const inArc = !!(t.gate && t.gate.arc);
+    const where = w.label ? `${bg ? `${bg} ― ` : ''}${w.label}` : `${bg ? `${bg}の` : 'この章の'}まだ読んでいない分かれ道`;
+    const need = t.lines.filter((l) => !l.ok);
+    return (
+      <button type="button" key={t.e} className="mh-nvm-todo" style={{ '--k': t.tone }} data-xmas-novel-map-todo={t.e} data-locked={t.locked ? '' : undefined} onClick={() => openTodo(t)}>
+        <span className="mh-nvm-todo-k">{t.label}</span>
+        <span className="mh-nvm-todo-p">{xmasNovelWrap(where)}{inArc ? <small className="mh-nvm-todo-s">そこから入る話の中で分かれる</small> : null}</span>
+        {need.length > 0
+          ? <span className="mh-nvm-todo-c">🔒 {need.map((l) => l.text).join('・')}</span>
+          : <span className="mh-nvm-todo-go">{w.jump ? '↺ 行き方を見る' : '行き方を見る'}</span>}
+      </button>
+    );
+  };
+  const todoList = () => (
+    <div data-xmas-novel-map-todo-list="">
+      <div className="mh-nvm-todo-lead">{todo.total
+        ? 'まだ見ていない結末を、分かれる章ごとに並べています。押すと、どこで分かれるか・何が要るか・どこから読み直せば着くかが分かります。'
+        : 'いま行ける所の結末は、全部見ました。'}</div>
+      {todo.groups.map((g) => {
+        const opened = todoOpen.has(g.ch.id);
+        const c = model.chapters[g.ch.id];
+        const title = c ? (c.ch.past ? (c.ch.title || '') : xmasNovelChapterTitle(script, c.ch, save.read)) : '';
+        const name = typeof xmasNovelEndsChName === 'function' ? xmasNovelEndsChName(g.ch) : (xmasNovelChapterLabel(g.ch) || '');
+        const free = g.list.filter((t) => !t.locked).length;
+        return (
+          <div key={g.ch.id} className="mh-nvm-tg" data-xmas-novel-map-todo-chapter={g.ch.id} data-open={opened ? '' : undefined}>
+            <button type="button" className="mh-nvm-tg-h" aria-expanded={opened} onClick={() => todoToggle(g.ch.id)}>
+              <span className="mh-nvm-chev" aria-hidden="true">{opened ? '▾' : '▸'}</span>
+              <span className="mh-nvm-tg-n">{name}{title ? <small>{xmasNovelWrap(title)}</small> : null}</span>
+              <span className="mh-nvm-left" data-xmas-novel-map-left={g.list.length}>まだ {g.list.length}</span>
+              {free < g.list.length ? <span className="mh-nvm-tg-l">🔒{g.list.length - free}</span> : null}
+            </button>
+            {opened && <div className="mh-nvm-tg-in">{g.list.map((t) => todoRow(t, name))}</div>}
+          </div>
+        );
+      })}
+      {todo.unread > 0 && <div className="mh-nvm-lock" data-xmas-novel-map-todo-unread="">🔒 まだ読んでいない章にも、結末があります<small>読み進めると、ここに出ます</small></div>}
+      {todo.veiled > 0 && <div className="mh-nvm-lock" data-xmas-novel-map-todo-veiled="">🔒 真エンドを見ると、ほかの結末の場所も分かります</div>}
+      <div className="mh-nvm-foot">🔒 の付いた結末は、条件(栞・ほかの結末)がそろうと行けます。栞は、結末を集めると手に入ります(持っている栞は「綴じた結末」の栞帳)。全体の流れは「時系列」で見られます。</div>
+    </div>
+  );
+  // 行き方の窓: 分かれる所・分かれ道・開く条件・もう少しヒント・読み直す
+  const todoSheet = (t) => {
+    const w = todoWay(t);
+    const place = typeof xmasNovelEndsPlaceText === 'function' ? xmasNovelEndsPlaceText(script, t.gate, null) : '';
+    const hint = typeof XMAS_NOVEL_END_HINTS === 'object' ? (XMAS_NOVEL_END_HINTS[t.e] || '') : '';
+    const canGo = !t.locked && w.jump && w.jump.cur;
+    return (
+      <div className="mh-nvm-sheet" onClick={() => setTodoPick(null)}>
+        <div className="mh-nvm-panel" data-xmas-novel-map-way={t.e} style={{ '--k': t.tone }} onClick={(ev) => ev.stopPropagation()}>
+          <div className="mh-nvm-way-k">{t.label}</div>
+          <h3 className="mh-nv-serif">まだ見ていない結末への行き方</h3>
+          <ol className="mh-nvm-way">
+            <li data-step="1"><b>分かれる所</b>{xmasNovelWrap(place)}</li>
+            <li data-step="2"><b>分かれ道</b>{w.label ? xmasNovelWrap(w.label) : xmasNovelWrap('まだ読んでいない分かれ道')}</li>
+            <li data-step="3"><b>開く条件</b>{t.lines.length ? t.lines.map((l) => <span key={l.key} className="mh-nvm-need" data-ok={l.ok ? '' : undefined}>{l.ok ? '✓ ' : '🔒 '}{l.tone ? <i style={{ '--rb': l.tone }} /> : null}{xmasNovelWrap(l.text)}</span>) : xmasNovelWrap('なし。はじめから行けます')}</li>
+          </ol>
+          {hint ? (more
+            ? <div className="mh-nvm-more" data-xmas-novel-map-more=""><b>もう少しヒント</b>{xmasNovelWrap(hint)}</div>
+            : <button type="button" className="mh-nvm-btn" data-sub="" data-xmas-novel-map-more-open="" onClick={() => setMore(true)}>もう少しヒント</button>) : null}
+          {canGo
+            ? <button type="button" className="mh-nvm-btn" data-main="" data-xmas-novel-map-way-go="" onClick={() => { const c = w.jump.cur; setTodoPick(null); onRedo && onRedo(c); }}>↺ {xmasNovelWrap(w.go)}読み直す</button>
+            : <div className="mh-nvm-way-why">{xmasNovelWrap(t.locked ? '条件がそろうと、ここから読み直せます' : 'その分かれ道まで、まだ読んでいません。続きを読み進めると着きます')}</div>}
+          {canGo && <div className="mh-nvm-way-why">{xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')}</div>}
+          <button type="button" className="mh-nvm-btn" data-sub="" onClick={() => setTodoPick(null)}>閉じる</button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="mh-nvm" data-xmas-novel-map onClick={(e) => e.stopPropagation()}>
       <style>{XMAS_NOVEL_MAP_CSS}</style>
@@ -82260,21 +82474,27 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
             <div className="mh-nvm-ends" data-xmas-novel-map-count>エンド {seenCount}/{model.endTotal}</div>
             <button type="button" className="mh-nvm-help-btn" data-xmas-novel-map-help aria-label="印の意味" aria-expanded={help} onClick={() => setHelp((v) => !v)}>？</button>
             <button type="button" className="mh-nvm-x" data-xmas-novel-map-close aria-label="閉じる" onClick={onClose}>✕</button></div>
-          <div className="mh-nvm-row">
+          <div className="mh-nvm-row" data-views="">
+            <button type="button" className="mh-nvm-view" data-xmas-novel-map-view="todo" data-on={view === 'todo' ? '' : undefined} onClick={() => setView('todo')}>まだの結末へ{todo.total ? <em>{todo.total}</em> : null}</button>
+            <button type="button" className="mh-nvm-view" data-xmas-novel-map-view="time" data-on={view === 'time' ? '' : undefined} onClick={() => setView('time')}>時系列</button>
+          </div>
+          {view === 'time' && <div className="mh-nvm-row">
             {XMAS_NOVEL_MAP_SIDES.map((s) => <button type="button" key={s.v} className="mh-nvm-tab" data-xmas-novel-map-side={s.v} data-on={side === s.v ? '' : undefined} onClick={() => setSide(s.v)}>{s.label}</button>)}
             {now && <button type="button" className="mh-nvm-go" data-xmas-novel-map-go-now onClick={goNow}>▼ いまここ</button>}
-          </div>
+          </div>}
         </div>
         {route && route.back && <button type="button" className="mh-nvm-back" data-xmas-novel-map-back onClick={onBack}>読み直す前の続きへ戻る</button>}
         {help && (
           <div className="mh-nvm-help" data-xmas-novel-map-legend>
-            <div className="mh-nvm-legend"><span>左の線 物語の中の時間(上から下へ)</span><span>↳ その章から分かれた道</span><span>◆ 行動の選択</span><span>① 推理の問い</span><span>✦ 名指し</span><span>□ 寄り道</span><span>● 結末(色は綴じた結末と同じ種類の色。↺ の付いた札は押すと、分かれる所へ)</span><span>↺ 頭から/ここから/入る所から 読み直す</span><span>▸ 押すと開く</span></div>
+            <div className="mh-nvm-legend"><span>左の線 物語の中の時間(上から下へ)</span><span>↳ その章から分かれた道</span><span>◆ 行動の選択</span><span>① 推理の問い</span><span>✦ 名指し</span><span>□ 寄り道</span><span>● 結末(色は綴じた結末と同じ種類の色。↺ の付いた結末は押すと、分かれる所へ)</span><span>↺ 頭から/ここから/入る所から 読み直す</span><span>▸ 押すと開く</span></div>
             {/* エンドの札の種類の意味(総点検 AT-2611E-377)。中身には触れない */}
             <div className="mh-nvm-kinds" data-xmas-novel-map-kinds><b>強制バッド</b> 選んだその場で、物語が途中で閉じてしまう結末。<b>偽りエンド</b> 解けたように見えて、真相にはたどり着いていない結末。</div>
           </div>
         )}
       </div>
       <div className="mh-nvm-body" ref={bodyRef} data-xmas-novel-map-body="">
+        {view === 'todo' && todoList()}
+        {view === 'time' && <>
         <div className="mh-nvm-tl" data-xmas-novel-map-timeline="">{rail()}</div>
         {past && pastOpen && model.chapters[past.id] && (
           <div className="mh-nvm-tl" data-past="" data-xmas-novel-map-lane="if">
@@ -82282,8 +82502,10 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
             {chapterCard(model.chapters[past.id], XMAS_NOVEL_MAP_TONE.past)}
           </div>
         )}
-        <div className="mh-nvm-foot">左の線は、物語の中の時間です。章の札を押すと、中の分かれ道が開きます。「↺ 頭から」で章のはじめから、「↺ ここから」や ↺ の付いた結末の札で、その選択の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。</div>
+        <div className="mh-nvm-foot">左の線は、物語の中の時間です。章を押すと、中の分かれ道が開きます。「↺ 頭から」で章のはじめから、「↺ ここから」や ↺ の付いた結末で、その選択の直前から読み直せます(手がかり帳・登場人物パネル・選んだ派も、その時のまま)。一発で当てた記録と見たエンドは消えません。</div>
+        </>}
       </div>
+      {todoPick && todoSheet(todoPick)}
       {pick && pickedSnap && (
         <div className="mh-nvm-sheet" onClick={() => setPick(null)}>
           <div className="mh-nvm-panel" data-xmas-novel-map-sheet={pick.jump.node ? pick.jump.node.id : 'chapter'} onClick={(e) => e.stopPropagation()}>
