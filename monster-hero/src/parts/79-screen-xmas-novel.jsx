@@ -3249,6 +3249,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       // 周ごとの一発正解: 無ければ今の first を「1周目の記録」として作る(最高は多い方を取るだけなので、何度作っても二重に数えない)
       xmasNovelRunsLoad().then(({ runs: rn, had }) => {
         if (!alive) return;
+        if (runsRef.current) return; // 読み込みより先に「はじめから」が読んで書いていたら、それを残す
         const init = had ? rn : { ...rn, best: xmasNovelRunBest(S, s, rn) };
         runsRef.current = init; setRuns(init);
         if (!had) void xmasNovelRunsStore(init);
@@ -3523,7 +3524,13 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (next.row.t === 'flag') setTimeout(() => arrive(xmasNovelStep(S, cur, xmasNovelSeenOf(saveRef.current))), 0);
   };
   // 「はじめから」: 周を1つ進めてから(いまの周で1問も答えていなければ進めない・2026-12-01)
-  const newGame = () => { putRuns(xmasNovelRunNext(S, saveRef.current, runsRef.current)); start(xmasNovelFreshCur(S)); };
+  //   周の記録をまだ読み込んでいなければ、読んでから進める(既定値で上書きしない・ミハリ #8512)
+  const newGame = () => {
+    const sv = saveRef.current;
+    if (runsRef.current) putRuns(xmasNovelRunNext(S, sv, runsRef.current));
+    else void xmasNovelRunsLoad().then(({ runs: rn, had }) => { const base = runsRef.current || (had ? rn : { ...rn, best: xmasNovelRunBest(S, sv, rn) }); putRuns(xmasNovelRunNext(S, sv, base)); });
+    start(xmasNovelFreshCur(S));
+  };
   const start = (cur, replay = false) => {
     replayRef.current = replay;
     if (!replay) endsReadRef.current = null;
@@ -3596,7 +3603,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
       if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? { k: 'first', id: q.id, ok: !!res.ok, run: rn.run } : { k: 'first', id: q.id, ok: !!res.ok }, { off: rankOff, script: S });
       s = xmasNovelRecordFirst(s, q.id, res.ok); xmasNovelSe(res.ok ? 'ok' : 'ng');
-      putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok));
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok)); // 周の記録を読み込む前は書かない(保存してある周を既定値で上書きしない・ミハリ #8512)
     }
     setSheet(null);
     persist({ ...s, cur: res.cur });

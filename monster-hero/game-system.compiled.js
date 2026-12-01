@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2d7cc0e71403a6ac
+// source-sha256: 845d84e052a8cb91
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -181561,6 +181561,7 @@ const XmasNovelScreen = ({
         had
       }) => {
         if (!alive) return;
+        if (runsRef.current) return;
         const init = had ? rn : {
           ...rn,
           best: xmasNovelRunBest(S, s, rn)
@@ -182070,7 +182071,17 @@ const XmasNovelScreen = ({
     if (next.row.t === 'flag') setTimeout(() => arrive(xmasNovelStep(S, cur, xmasNovelSeenOf(saveRef.current))), 0);
   };
   const newGame = () => {
-    putRuns(xmasNovelRunNext(S, saveRef.current, runsRef.current));
+    const sv = saveRef.current;
+    if (runsRef.current) putRuns(xmasNovelRunNext(S, sv, runsRef.current));else void xmasNovelRunsLoad().then(({
+      runs: rn,
+      had
+    }) => {
+      const base = runsRef.current || (had ? rn : {
+        ...rn,
+        best: xmasNovelRunBest(S, sv, rn)
+      });
+      putRuns(xmasNovelRunNext(S, sv, base));
+    });
     start(xmasNovelFreshCur(S));
   };
   const start = (cur, replay = false) => {
@@ -182223,7 +182234,7 @@ const XmasNovelScreen = ({
       });
       s = xmasNovelRecordFirst(s, q.id, res.ok);
       xmasNovelSe(res.ok ? 'ok' : 'ng');
-      putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok));
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok));
     }
     setSheet(null);
     persist({
