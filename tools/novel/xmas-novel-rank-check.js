@@ -105,7 +105,8 @@ const settle = () => new Promise((r) => setImmediate(r));
   // 画面のつなぎ: 一番はじめの答えだけ・見返しでは送らない・force では送らない
   {
     const scr = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-screen-xmas-novel.jsx'), 'utf8');
-    ok(/if \(!\(s\.first && s\.first\[q\.id\]\) && typeof xmasNovelRankNote/.test(scr), '画面: 一発正解は一番はじめに答えたときだけ送る');
+    // 周ごとの一発正解(2026-12-01): 1周目は一番はじめの答えだけ、2周目からはその周で最初の答えだけを周の番号つきで送る
+    ok(/const sendFirst = rn\.run > 1 \? !rn\.ans\[q\.id\] : !\(s\.first && s\.first\[q\.id\]\);/.test(scr) && /if \(sendFirst && typeof xmasNovelRankNote/.test(scr), '画面: 一発正解は、その周で一番はじめに答えたときだけ送る(1周目は今までの一番はじめ)');
     ok(/if \(replayRef\.current\) \{[^\n]*return; \}\n[^\n]*\n[^\n]*xmasNovelRecordEnding[^\n]*\n[^\n]*xmasNovelRankNote\(\{ k: 'end'/.test(scr), '画面: エンドの記録と同じ所で送る(見返すときは通らない)');
     ok(/rankOff=\{!!opts\.force\}/.test(scr), '画面: デバッグ・検査の強制表示(force)では送らない');
   }

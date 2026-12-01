@@ -616,6 +616,48 @@ const xmasNovelRecordFirst = (save, qid, ok) => {
 };
 // 一番はじめの答えで、一発で当てた数(記録だけ)
 const xmasNovelPerfectCount = (script, save) => xmasNovelScoreOf(script, save && save.first);
+// ---- 周ごとの一発正解(2026-12-01 社長「はじめから」で数え直す。周ごとに数え、最も良い周を残す・何周目の記録かも出す) ----
+//  新しいキー mh_xmas_novel_runs_v1。mh_xmas_novel_v1 の first(一番はじめの答え)は消さず、意味も変えない(⑦)
+//  { v:1, run: いまの周の番号(1〜), ans: { 問いID: { f } }(2周目からの、その周で最初の答え), best: { n: 最高の数, run: その周 } }
+//  1周目の答えは first と同じとして数える(前からの記録がそのまま「1周目の記録」になる)。
+//  最高は「多い方」だけを取る(同じ数なら早い周のまま・少なくても減らさない)ので、何度読み直しても二重に数えない
+const XMAS_NOVEL_RUNS_KEY = 'mh_xmas_novel_runs_v1';
+const XMAS_NOVEL_RUN_MAX = 999;
+const xmasNovelRunsNormalize = (raw) => {
+  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const run = Number.isInteger(r.run) && r.run >= 1 ? Math.min(r.run, XMAS_NOVEL_RUN_MAX) : 1;
+  const ans = {};
+  if (r.ans && typeof r.ans === 'object' && !Array.isArray(r.ans)) Object.keys(r.ans).forEach((k) => { const a = r.ans[k]; if (/^[A-Za-z0-9_-]{1,24}$/.test(k) && a && typeof a === 'object' && typeof a.f === 'boolean') ans[k] = { f: a.f }; });
+  const b = r.best && typeof r.best === 'object' ? r.best : {};
+  const best = Number.isInteger(b.n) && b.n >= 0 && Number.isInteger(b.run) && b.run >= 1 ? { n: b.n, run: Math.min(b.run, XMAS_NOVEL_RUN_MAX) } : { n: 0, run: 1 };
+  return { v: 1, run, ans, best };
+};
+// いまの周の答え(1周目は first)
+const xmasNovelRunAns = (save, runs) => (!runs || runs.run <= 1 ? (save && save.first) || {} : runs.ans);
+// いまの周の成績: { got: 一発で当てたまとまりの数, done: 答え終わったまとまりの数 }
+const xmasNovelRunNow = (script, save, runs) => {
+  const a = xmasNovelRunAns(save, runs);
+  return { got: xmasNovelScoreOf(script, a), done: xmasNovelScoreGroups(script).filter((g) => g.qs.every((q) => a[q])).length };
+};
+// 最高: 残してある最高と、いまの周の数の多い方(同じ数なら早い周のまま)
+const xmasNovelRunBest = (script, save, runs) => {
+  const r = runs || xmasNovelRunsNormalize(null);
+  const now = xmasNovelRunNow(script, save, r).got;
+  return now > r.best.n ? { n: now, run: r.run } : r.best;
+};
+// 答えたとき(save は first を書いたあとの物): 2周目からは、その周で最初の答えだけを残す。最高は上がるときだけ上書き
+const xmasNovelRunRecord = (script, save, runs, qid, ok) => {
+  const r = runs || xmasNovelRunsNormalize(null);
+  const next = r.run > 1 && qid && !r.ans[qid] ? { ...r, ans: { ...r.ans, [qid]: { f: !!ok } } } : r;
+  return { ...next, best: xmasNovelRunBest(script, save, next) };
+};
+// 「はじめから」: いまの周で1問でも答えていれば、最高を確かめてから周を1つ進める(答えていない周は数えず、番号も進めない)
+const xmasNovelRunNext = (script, save, runs) => {
+  const r = runs || xmasNovelRunsNormalize(null);
+  const best = xmasNovelRunBest(script, save, r);
+  if (!Object.keys(xmasNovelRunAns(save, r)).length) return { ...r, best };
+  return { v: 1, run: Math.min(r.run + 1, XMAS_NOVEL_RUN_MAX), ans: {}, best };
+};
 // エンドヒストリーに記録(はじめて見た日時だけ残す)
 const xmasNovelRecordEnding = (save, endingId, iso) => {
   const endings = save.endings.includes(endingId) ? save.endings : [...save.endings, endingId];
