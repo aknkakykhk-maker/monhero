@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c56280ad531883e7
+// generated-sha256: d7a34412fb2aaa4f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6660,8 +6660,8 @@ const Audio_ = (() => {
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
-    "audio/se-xmas-clock-tick.mp3": "f6832a130a27",
-    "audio/se-xmas-clock-tock.mp3": "a2b391b9b79f",
+    "audio/se-xmas-clock-tick.mp3": "e4c2aa8548b3",
+    "audio/se-xmas-clock-tock.mp3": "f7ad3a7a9784",
     "audio/se-xmas-door-close-2.mp3": "2620f6e46aa5",
     "audio/se-xmas-door-close.mp3": "e3394a973445",
     "audio/se-xmas-door-creak.mp3": "769ffe0086a9",
@@ -77276,6 +77276,9 @@ const XMAS_NOVEL_CLOCK_EVERY = 1000; // 1秒に1打(柱時計の振り子の速�
 //    「コッ」「タッ」の2つを、高さを下げて高い「カチッ」を削り、広間の響きを付けて作った(素材庫 clock-tick・clock-tock)。
 //    録音を、渡された口(時計の音の口・起動画面は環境音の口)へそのまま流す(音量の経路は変えない)。下に合成の胴鳴りを薄く重ね、
 //    1打ごとに高さ・強さ・間をわずかに揺らし、ときどき歯車がかすかにきしむ。録音がまだ読めていないときは合成だけで鳴らす
+//  r1201(社長「時計のカチカチ音量のが全然時計感ない」): 録音を 2.6kHz で削っていて金属の「カチッ」が無く、木魚のような「コッ」と低い「ドッ」に広間の響きが
+//    次の打まで残っていた。clock-tick・clock-tock を合成で作り直した(脱進機が外れる小さなカチ→落ちる真鍮のカチッ+木の箱のコッ+低い胴鳴り+1.1秒の部屋。
+//    タクはチクより 7% 低く、カチの間も長い)。作り方 docs/progress/event-xmas-2026/se-quality/clock-tick-make.py
 const XMAS_NOVEL_CLOCK_FILES = Object.freeze({ tick: 'F.clock-tick', tock: 'F.clock-tock' });
 const xmasNovelClockBufs = new WeakMap();
 const xmasNovelClockLoad = (ctx) => {
@@ -77294,12 +77297,13 @@ const xmasNovelClockPlay = (ctx, out, tock, vol) => {
     if (!ctx || !out) return false;
     const bufs = xmasNovelClockLoad(ctx);
     xmasNovelClockN += 1;
-    const t = ctx.currentTime + 0.01 + Math.random() * 0.045; // 間をわずかに揺らす
+    // r1201(社長「時計のカチカチ音量のが全然時計感ない」): 本物の振り子は正確に刻むので、揺らぎは 0〜6ms・高さ ±0.6% だけ(前は 0〜45ms・±3% でよろけて聞こえた)
+    const t = ctx.currentTime + 0.01 + Math.random() * 0.006; // 間をごくわずかに揺らす
     const v = (Number.isFinite(vol) ? vol : 1) * (0.88 + Math.random() * 0.12);
     const buf = bufs[tock ? 'tock' : 'tick'];
     if (buf) {
       const src = ctx.createBufferSource(), g = ctx.createGain();
-      src.buffer = buf; src.playbackRate.value = 0.97 + Math.random() * 0.05; g.gain.value = v;
+      src.buffer = buf; src.playbackRate.value = 0.994 + Math.random() * 0.012; g.gain.value = v;
       src.connect(g).connect(out); src.start(t);
     }
     // r1130(社長「事件簿のカチカチ音って変えてないんだっけ？あと二重で鳴るの直ってない気がする」): 録音の「カチ」の下に合成の「コッ」(前の選ぶ間の時計の音)を
