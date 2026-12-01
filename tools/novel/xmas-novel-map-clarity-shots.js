@@ -73,7 +73,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       if (await todo.count()) { await scrollBody(page, -5000); await todo.scrollIntoViewIfNeeded(); await todo.click(); await page.waitForTimeout(500); await shot(page, `${c.id}-4-todo`); }
       const tv = page.locator('[data-xmas-novel-map-view="time"]');
       if (await tv.count()) { await page.keyboard.press('Escape'); await page.mouse.click(195, 60); await page.waitForTimeout(300); if (await page.locator('[data-xmas-novel-map-way]').count()) await page.locator('[data-xmas-novel-map-way] .mh-nvm-btn[data-sub]').last().click(); await tv.click(); await page.waitForTimeout(400); await shot(page, `${c.id}-5-time`); }
-      const n = await page.evaluate(() => ({ todo: document.querySelectorAll('[data-xmas-novel-map-todo]').length, ends: document.querySelectorAll('[data-xmas-novel-map-end]').length }));
+      const n = await page.evaluate(() => ({ todo: document.querySelectorAll('[data-xmas-novel-map-todo]').length, ends: document.querySelectorAll('[data-xmas-novel-map-end]').length, head: (document.querySelector('[data-xmas-novel-map-count]') || {}).textContent || '', tab: (document.querySelector('[data-xmas-novel-map-view="todo"]') || {}).textContent || '' }));
+      { const m = n.head.match(/(\d+)\/(\d+)/); const t = Number((n.tab.match(/\d+/) || [0])[0]); if (m && Number(m[2]) - Number(m[1]) !== t) errors.push(`数が合わない: ${n.head} と ${n.tab}`); console.log(`${c.id}: ${n.head}・${n.tab}`); }
       console.log(`${c.id}: まだの結末の札 ${n.todo}・結末の札 ${n.ends}・見た結末 ${c.save.endings.length}`);
       await page.context().close();
     }

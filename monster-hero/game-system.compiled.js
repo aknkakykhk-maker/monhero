@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 845d84e052a8cb91
+// source-sha256: ccebdf08725b20e8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -183972,7 +183972,10 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-tg-h { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 6px 12px; text-align: left; color: inherit; }
 .mh-nvm-tg-n { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; color: #e8c873; }
 .mh-nvm-tg-n small { display: block; font-size: 13px; color: #eef3ff; }
-.mh-nvm-tg-l { flex: none; font-size: 12px; font-weight: 800; color: #9fb0d8; }
+.mh-nvm-lock[data-xmas-novel-map-todo-unread], .mh-nvm-lock[data-xmas-novel-map-todo-veiled] { flex-direction: column; align-items: flex-start; gap: 2px; color: #9fb0d8; font-size: 13.5px; }
+.mh-nvm-lock[data-xmas-novel-map-todo-unread] small, .mh-nvm-lock[data-xmas-novel-map-todo-veiled] small { margin-left: 0; }
+.mh-nvm-tg-c { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.mh-nvm-tg-l { font-size: 12px; font-weight: 800; color: #d9c9a5; }
 .mh-nvm-tg-in { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
 .mh-nvm-todo { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border-radius: 10px; text-align: left; color: #eef3ff; background: #1b2546; border: 1px solid #3a4670; }
 .mh-nvm-todo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 10px 0 0 10px; background: var(--k, #c8323c); }
@@ -184481,6 +184484,7 @@ const XmasNovelMap = ({
     };
   })();
   const seenCount = Object.keys(model.endInfo).filter(e => endings.includes(e)).length;
+  const unreadAll = todo.total + todo.unread + todo.veiled;
   const pickedSnap = pick ? pick.jump.cur : null;
   const chOfNode = n => {
     const sc = n ? xmasNovelSceneById(script, n.scene) : null;
@@ -184534,6 +184538,14 @@ const XmasNovelMap = ({
       jump: j,
       go: c ? `${xmasNovelChapterLabel(c.ch)}のはじめから` : ''
     };
+  };
+  const nodeProse = n => {
+    if (!n) return '';
+    const q = n.q || {};
+    if (n.id === 'A1') return 'どちらの推理に乗るか決めるとき';
+    if (q.kind === 'present') return '推理の問いに答えるとき';
+    if (q.kind === 'person') return '誰かの名を挙げるとき';
+    return 'ある決断をするとき';
   };
   const todoOf = e => {
     for (const g of todo.groups) {
@@ -184602,9 +184614,9 @@ const XmasNovelMap = ({
       "data-xmas-novel-map-todo": e,
       "data-unseen": "",
       "data-locked": t.locked ? '' : undefined,
-      "aria-label": `まだ見ていない${t.label}への行き方`,
+      "aria-label": `未読の頁(${t.label})への道しるべ`,
       onClick: () => openTodo(t)
-    }, xmasNovelWrap('？？？'), React.createElement("small", null, t.locked ? '🔒 行き方を見る' : '行き方を見る'));
+    }, xmasNovelWrap('？？？'), React.createElement("small", null, t.locked ? '封じられた頁' : '道しるべを見る'));
     return can ? React.createElement("button", {
       type: "button",
       key: e,
@@ -184733,7 +184745,7 @@ const XmasNovelMap = ({
     }, tm) : null, xmasNovelWrap(title), left > 0 ? React.createElement("span", {
       className: "mh-nvm-left",
       "data-xmas-novel-map-left": left
-    }, "まだ ", left) : null, c.nodes.length ? React.createElement("small", {
+    }, "未読 ", left) : null, c.nodes.length ? React.createElement("small", {
       className: "mh-nvm-cnt"
     }, React.createElement("span", {
       className: "mh-nvm-bar"
@@ -184898,7 +184910,7 @@ const XmasNovelMap = ({
     const place0 = typeof xmasNovelEndsPlaceText === 'function' ? xmasNovelEndsPlaceText(script, t.gate, null) : '';
     const bg = (place0.match(/、(.+?のあたり)/) || [])[1] || '';
     const inArc = !!(t.gate && t.gate.arc);
-    const where = w.label ? `${bg ? `${bg} ― ` : ''}${w.label}` : `${bg ? `${bg}の` : 'この章の'}まだ読んでいない分かれ道`;
+    const where = w.node ? `${bg ? `${bg.replace(/のあたり$/, '')}で、` : ''}${nodeProse(w.node)}` : `${bg ? `${bg.replace(/のあたり$/, '')}の、` : ''}まだ読んでいない場面で`;
     const need = t.lines.filter(l => !l.ok);
     return React.createElement("button", {
       type: "button",
@@ -184916,17 +184928,17 @@ const XmasNovelMap = ({
       className: "mh-nvm-todo-p"
     }, xmasNovelWrap(where), inArc ? React.createElement("small", {
       className: "mh-nvm-todo-s"
-    }, "そこから入る話の中で分かれる") : null), need.length > 0 ? React.createElement("span", {
+    }, "その先に続く、別の話の中で") : null), need.length > 0 ? React.createElement("span", {
       className: "mh-nvm-todo-c"
-    }, "🔒 ", need.map(l => l.text).join('・')) : React.createElement("span", {
+    }, "封じられた頁 ― 開くには: ", need.map(l => l.text).join('・')) : React.createElement("span", {
       className: "mh-nvm-todo-go"
-    }, w.jump ? '↺ 行き方を見る' : '行き方を見る'));
+    }, "道しるべを見る"));
   };
   const todoList = () => React.createElement("div", {
     "data-xmas-novel-map-todo-list": ""
   }, React.createElement("div", {
     className: "mh-nvm-todo-lead"
-  }, todo.total ? 'まだ見ていない結末を、分かれる章ごとに並べています。押すと、どこで分かれるか・何が要るか・どこから読み直せば着くかが分かります。' : 'いま行ける所の結末は、全部見ました。'), todo.groups.map(g => {
+  }, unreadAll ? `まだ綴じていない結末(未読の頁)が ${unreadAll}。分かれる章ごとに並べています。頁を押すと、どこで分かれ、何が要り、どこから読み直せば着くかが分かります。` : '全ての結末を綴じました。'), todo.groups.map(g => {
     const opened = todoOpen.has(g.ch.id);
     const c = model.chapters[g.ch.id];
     const title = c ? c.ch.past ? c.ch.title || '' : xmasNovelChapterTitle(script, c.ch, save.read) : '';
@@ -184948,22 +184960,25 @@ const XmasNovelMap = ({
     }, opened ? '▾' : '▸'), React.createElement("span", {
       className: "mh-nvm-tg-n"
     }, name, title ? React.createElement("small", null, xmasNovelWrap(title)) : null), React.createElement("span", {
+      className: "mh-nvm-tg-c"
+    }, React.createElement("span", {
       className: "mh-nvm-left",
       "data-xmas-novel-map-left": g.list.length
-    }, "まだ ", g.list.length), free < g.list.length ? React.createElement("span", {
-      className: "mh-nvm-tg-l"
-    }, "🔒", g.list.length - free) : null), opened && React.createElement("div", {
+    }, "未読の頁 ", g.list.length), free < g.list.length ? React.createElement("small", {
+      className: "mh-nvm-tg-l",
+      "data-xmas-novel-map-sealed": g.list.length - free
+    }, free ? `うち封じられた頁 ${g.list.length - free}` : '全て封じられた頁') : null)), opened && React.createElement("div", {
       className: "mh-nvm-tg-in"
     }, g.list.map(t => todoRow(t, name))));
   }), todo.unread > 0 && React.createElement("div", {
     className: "mh-nvm-lock",
-    "data-xmas-novel-map-todo-unread": ""
-  }, "🔒 まだ読んでいない章にも、結末があります", React.createElement("small", null, "読み進めると、ここに出ます")), todo.veiled > 0 && React.createElement("div", {
+    "data-xmas-novel-map-todo-unread": todo.unread
+  }, "まだ開いていない章の頁 ", todo.unread, React.createElement("small", null, "読み進めると、ここに並びます")), todo.veiled > 0 && React.createElement("div", {
     className: "mh-nvm-lock",
-    "data-xmas-novel-map-todo-veiled": ""
-  }, "🔒 真エンドを見ると、ほかの結末の場所も分かります"), React.createElement("div", {
+    "data-xmas-novel-map-todo-veiled": todo.veiled
+  }, "伏せられた頁 ", todo.veiled, React.createElement("small", null, "真相にたどり着くと、場所が分かります")), React.createElement("div", {
     className: "mh-nvm-foot"
-  }, "🔒 の付いた結末は、条件(栞・ほかの結末)がそろうと行けます。栞は、結末を集めると手に入ります(持っている栞は「綴じた結末」の栞帳)。全体の流れは「時系列」で見られます。"));
+  }, "「封じられた頁」は、栞やほかの結末が要る頁です。そろうと開きます。栞は結末を集めると手に入ります(持っている栞は「綴じた結末」の栞帳)。物語の流れは「時系列」で見られます。"));
   const todoSheet = t => {
     const w = todoWay(t);
     const place = typeof xmasNovelEndsPlaceText === 'function' ? xmasNovelEndsPlaceText(script, t.gate, null) : '';
@@ -184983,19 +184998,21 @@ const XmasNovelMap = ({
       className: "mh-nvm-way-k"
     }, t.label), React.createElement("h3", {
       className: "mh-nv-serif"
-    }, "まだ見ていない結末への行き方"), React.createElement("ol", {
+    }, t.locked ? '封じられた頁への道しるべ' : '未読の頁への道しるべ'), React.createElement("ol", {
       className: "mh-nvm-way"
     }, React.createElement("li", {
       "data-step": "1"
     }, React.createElement("b", null, "分かれる所"), xmasNovelWrap(place)), React.createElement("li", {
       "data-step": "2"
-    }, React.createElement("b", null, "分かれ道"), w.label ? xmasNovelWrap(w.label) : xmasNovelWrap('まだ読んでいない分かれ道')), React.createElement("li", {
+    }, React.createElement("b", null, "分かれるとき"), xmasNovelWrap(w.node ? nodeProse(w.node) : 'まだ読んでいない場面で'), t.gate && t.gate.arc ? React.createElement("small", {
+      className: "mh-nvm-todo-s"
+    }, xmasNovelWrap('その先に続く、別の話の中で')) : null), React.createElement("li", {
       "data-step": "3"
     }, React.createElement("b", null, "開く条件"), t.lines.length ? t.lines.map(l => React.createElement("span", {
       key: l.key,
       className: "mh-nvm-need",
       "data-ok": l.ok ? '' : undefined
-    }, l.ok ? '✓ ' : '🔒 ', l.tone ? React.createElement("i", {
+    }, l.ok ? '✓ ' : '・ ', l.tone ? React.createElement("i", {
       style: {
         '--rb': l.tone
       }
@@ -185020,7 +185037,7 @@ const XmasNovelMap = ({
       }
     }, "↺ ", xmasNovelWrap(w.go), "読み直す") : React.createElement("div", {
       className: "mh-nvm-way-why"
-    }, xmasNovelWrap(t.locked ? '条件がそろうと、ここから読み直せます' : 'その分かれ道まで、まだ読んでいません。続きを読み進めると着きます')), canGo && React.createElement("div", {
+    }, xmasNovelWrap(t.locked ? '封じられた頁です。条件がそろうと、ここから読み直せます' : 'その場面まで、まだ読んでいません。続きを読み進めると着きます')), canGo && React.createElement("div", {
       className: "mh-nvm-way-why"
     }, xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')), React.createElement("button", {
       type: "button",
@@ -185044,7 +185061,7 @@ const XmasNovelMap = ({
   }, "見取り図"), React.createElement("div", {
     className: "mh-nvm-ends",
     "data-xmas-novel-map-count": true
-  }, "エンド ", seenCount, "/", model.endTotal), React.createElement("button", {
+  }, "綴じた結末 ", seenCount, "/", model.endTotal), React.createElement("button", {
     type: "button",
     className: "mh-nvm-help-btn",
     "data-xmas-novel-map-help": true,
@@ -185066,7 +185083,7 @@ const XmasNovelMap = ({
     "data-xmas-novel-map-view": "todo",
     "data-on": view === 'todo' ? '' : undefined,
     onClick: () => setView('todo')
-  }, "まだの結末へ", todo.total ? React.createElement("em", null, todo.total) : null), React.createElement("button", {
+  }, "未読の頁", unreadAll ? React.createElement("em", null, unreadAll) : null), React.createElement("button", {
     type: "button",
     className: "mh-nvm-view",
     "data-xmas-novel-map-view": "time",

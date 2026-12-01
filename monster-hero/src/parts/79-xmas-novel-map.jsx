@@ -117,7 +117,10 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-tg-h { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 6px 12px; text-align: left; color: inherit; }
 .mh-nvm-tg-n { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; color: #e8c873; }
 .mh-nvm-tg-n small { display: block; font-size: 13px; color: #eef3ff; }
-.mh-nvm-tg-l { flex: none; font-size: 12px; font-weight: 800; color: #9fb0d8; }
+.mh-nvm-lock[data-xmas-novel-map-todo-unread], .mh-nvm-lock[data-xmas-novel-map-todo-veiled] { flex-direction: column; align-items: flex-start; gap: 2px; color: #9fb0d8; font-size: 13.5px; }
+.mh-nvm-lock[data-xmas-novel-map-todo-unread] small, .mh-nvm-lock[data-xmas-novel-map-todo-veiled] small { margin-left: 0; }
+.mh-nvm-tg-c { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.mh-nvm-tg-l { font-size: 12px; font-weight: 800; color: #d9c9a5; }
 .mh-nvm-tg-in { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
 .mh-nvm-todo { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border-radius: 10px; text-align: left; color: #eef3ff; background: #1b2546; border: 1px solid #3a4670; }
 .mh-nvm-todo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 10px 0 0 10px; background: var(--k, #c8323c); }
@@ -404,6 +407,8 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     return n ? { node: n.id, chapter: sc.chapter } : { chapter: sc.chapter };
   })();
   const seenCount = Object.keys(model.endInfo).filter((e) => endings.includes(e)).length;
+  // 未読の頁の数 = 並べた頁 + まだ開いていない章の頁 + 伏せられた頁(= 全部の結末 − 綴じた結末)
+  const unreadAll = todo.total + todo.unread + todo.veiled;
   const pickedSnap = pick ? pick.jump.cur : null;
   const chOfNode = (n) => { const sc = n ? xmasNovelSceneById(script, n.scene) : null; return sc ? model.chapters[sc.chapter] : null; };
   // 分かれ道の呼び名(同じ名前が章に2つ以上あれば「(2つめ)」)
@@ -429,6 +434,15 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     const c = cid ? model.chapters[cid] : null;
     const j = c ? xmasNovelJumpOf(script, save, route, { chapter: c.ch.id }, side) : null;
     return { node: litHit || null, label: litHit ? nodeLabelOf(litHit) : '', jump: j, go: c ? `${xmasNovelChapterLabel(c.ch)}のはじめから` : '' };
+  };
+  // 分かれ道を本の地の文で(「行動の選択(4つめ)」→「ある決断をするとき」)。選択肢の文は出さない
+  const nodeProse = (n) => {
+    if (!n) return '';
+    const q = n.q || {};
+    if (n.id === 'A1') return 'どちらの推理に乗るか決めるとき';
+    if (q.kind === 'present') return '推理の問いに答えるとき';
+    if (q.kind === 'person') return '誰かの名を挙げるとき';
+    return 'ある決断をするとき';
   };
   const todoOf = (e) => { for (const g of todo.groups) { const t = g.list.find((x) => x.e === e); if (t) return t; } return null; };
   const openTodo = (t) => { setMore(false); setTodoPick(t); };
@@ -456,7 +470,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     const body = <>{xmasNovelWrap(name)}<small>{seen ? `${kindLabel}${can ? ' ↺' : ''}` : 'まだ見ていない'}</small></>;
     const style = seen ? xmasNovelMapEndStyle(info) : undefined;
     const t = !seen ? todoOf(e) : null;
-    if (t) return <button type="button" key={e} className="mh-nvm-orn" data-xmas-novel-map-end={e} data-xmas-novel-map-todo={e} data-unseen="" data-locked={t.locked ? '' : undefined} aria-label={`まだ見ていない${t.label}への行き方`} onClick={() => openTodo(t)}>{xmasNovelWrap('？？？')}<small>{t.locked ? '🔒 行き方を見る' : '行き方を見る'}</small></button>;
+    if (t) return <button type="button" key={e} className="mh-nvm-orn" data-xmas-novel-map-end={e} data-xmas-novel-map-todo={e} data-unseen="" data-locked={t.locked ? '' : undefined} aria-label={`未読の頁(${t.label})への道しるべ`} onClick={() => openTodo(t)}>{xmasNovelWrap('？？？')}<small>{t.locked ? '封じられた頁' : '道しるべを見る'}</small></button>;
     return can
       ? <button type="button" key={e} className="mh-nvm-orn" style={style} data-xmas-novel-map-end={e} data-jump="" data-good={good ? '' : undefined} aria-label={`${name}へ分かれる所から読み直す`} onClick={() => jumpTo({ end: e }, `「${info.name || kindLabel}」へ分かれる所`)}>{body}</button>
       : <div key={e} className="mh-nvm-orn" style={style} data-xmas-novel-map-end={e} data-unseen={seen ? undefined : ''} data-still={seen ? '' : undefined} data-good={seen && good ? '' : undefined}>{body}</div>;
@@ -505,7 +519,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
         <button type="button" className="mh-nvm-fold" data-xmas-novel-map-fold={c.ch.id} disabled={!c.nodes.length} onClick={() => toggle(c.ch.id)} aria-expanded={opened}>
           <span className="mh-nvm-chev" aria-hidden="true">{c.nodes.length ? (opened ? '▾' : '▸') : ''}</span>
           <div className="mh-nvm-door">{label}</div>
-          <div className="mh-nvm-cname">{tm ? <span className="mh-nvm-ctm">{tm}</span> : null}{xmasNovelWrap(title)}{left > 0 ? <span className="mh-nvm-left" data-xmas-novel-map-left={left}>まだ {left}</span> : null}{c.nodes.length ? <small className="mh-nvm-cnt"><span className="mh-nvm-bar"><i style={{ width: `${Math.round((litNodes / c.nodes.length) * 100)}%` }} /></span>分かれ道 {litNodes}/{c.nodes.length}{dots(es)}</small> : null}</div>
+          <div className="mh-nvm-cname">{tm ? <span className="mh-nvm-ctm">{tm}</span> : null}{xmasNovelWrap(title)}{left > 0 ? <span className="mh-nvm-left" data-xmas-novel-map-left={left}>未読 {left}</span> : null}{c.nodes.length ? <small className="mh-nvm-cnt"><span className="mh-nvm-bar"><i style={{ width: `${Math.round((litNodes / c.nodes.length) * 100)}%` }} /></span>分かれ道 {litNodes}/{c.nodes.length}{dots(es)}</small> : null}</div>
         </button>
         {isNow && <span className="mh-nvm-now" data-xmas-novel-map-now>いまここ</span>}
         {canJump && !isNow && <button type="button" className="mh-nvm-redo" data-xmas-novel-map-jump-chapter={c.ch.id} data-chapter="" aria-label={`${label}のはじめから読み直す`} onClick={() => jumpTo({ chapter: c.ch.id }, `${label}のはじめ`)}><b>↺</b>頭から</button>}
@@ -574,23 +588,23 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
     // 章の名前は見出しにあるので、行では外す(「第一章、食堂のあたりで分かれる」→「食堂のあたり ― 行動の選択」)
     const bg = (place0.match(/、(.+?のあたり)/) || [])[1] || '';
     const inArc = !!(t.gate && t.gate.arc);
-    const where = w.label ? `${bg ? `${bg} ― ` : ''}${w.label}` : `${bg ? `${bg}の` : 'この章の'}まだ読んでいない分かれ道`;
+    const where = w.node ? `${bg ? `${bg.replace(/のあたり$/, '')}で、` : ''}${nodeProse(w.node)}` : `${bg ? `${bg.replace(/のあたり$/, '')}の、` : ''}まだ読んでいない場面で`;
     const need = t.lines.filter((l) => !l.ok);
     return (
       <button type="button" key={t.e} className="mh-nvm-todo" style={{ '--k': t.tone }} data-xmas-novel-map-todo={t.e} data-locked={t.locked ? '' : undefined} onClick={() => openTodo(t)}>
         <span className="mh-nvm-todo-k">{t.label}</span>
-        <span className="mh-nvm-todo-p">{xmasNovelWrap(where)}{inArc ? <small className="mh-nvm-todo-s">そこから入る話の中で分かれる</small> : null}</span>
+        <span className="mh-nvm-todo-p">{xmasNovelWrap(where)}{inArc ? <small className="mh-nvm-todo-s">その先に続く、別の話の中で</small> : null}</span>
         {need.length > 0
-          ? <span className="mh-nvm-todo-c">🔒 {need.map((l) => l.text).join('・')}</span>
-          : <span className="mh-nvm-todo-go">{w.jump ? '↺ 行き方を見る' : '行き方を見る'}</span>}
+          ? <span className="mh-nvm-todo-c">封じられた頁 ― 開くには: {need.map((l) => l.text).join('・')}</span>
+          : <span className="mh-nvm-todo-go">道しるべを見る</span>}
       </button>
     );
   };
   const todoList = () => (
     <div data-xmas-novel-map-todo-list="">
-      <div className="mh-nvm-todo-lead">{todo.total
-        ? 'まだ見ていない結末を、分かれる章ごとに並べています。押すと、どこで分かれるか・何が要るか・どこから読み直せば着くかが分かります。'
-        : 'いま行ける所の結末は、全部見ました。'}</div>
+      <div className="mh-nvm-todo-lead">{unreadAll
+        ? `まだ綴じていない結末(未読の頁)が ${unreadAll}。分かれる章ごとに並べています。頁を押すと、どこで分かれ、何が要り、どこから読み直せば着くかが分かります。`
+        : '全ての結末を綴じました。'}</div>
       {todo.groups.map((g) => {
         const opened = todoOpen.has(g.ch.id);
         const c = model.chapters[g.ch.id];
@@ -602,16 +616,16 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
             <button type="button" className="mh-nvm-tg-h" aria-expanded={opened} onClick={() => todoToggle(g.ch.id)}>
               <span className="mh-nvm-chev" aria-hidden="true">{opened ? '▾' : '▸'}</span>
               <span className="mh-nvm-tg-n">{name}{title ? <small>{xmasNovelWrap(title)}</small> : null}</span>
-              <span className="mh-nvm-left" data-xmas-novel-map-left={g.list.length}>まだ {g.list.length}</span>
-              {free < g.list.length ? <span className="mh-nvm-tg-l">🔒{g.list.length - free}</span> : null}
+              <span className="mh-nvm-tg-c"><span className="mh-nvm-left" data-xmas-novel-map-left={g.list.length}>未読の頁 {g.list.length}</span>
+                {free < g.list.length ? <small className="mh-nvm-tg-l" data-xmas-novel-map-sealed={g.list.length - free}>{free ? `うち封じられた頁 ${g.list.length - free}` : '全て封じられた頁'}</small> : null}</span>
             </button>
             {opened && <div className="mh-nvm-tg-in">{g.list.map((t) => todoRow(t, name))}</div>}
           </div>
         );
       })}
-      {todo.unread > 0 && <div className="mh-nvm-lock" data-xmas-novel-map-todo-unread="">🔒 まだ読んでいない章にも、結末があります<small>読み進めると、ここに出ます</small></div>}
-      {todo.veiled > 0 && <div className="mh-nvm-lock" data-xmas-novel-map-todo-veiled="">🔒 真エンドを見ると、ほかの結末の場所も分かります</div>}
-      <div className="mh-nvm-foot">🔒 の付いた結末は、条件(栞・ほかの結末)がそろうと行けます。栞は、結末を集めると手に入ります(持っている栞は「綴じた結末」の栞帳)。全体の流れは「時系列」で見られます。</div>
+      {todo.unread > 0 && <div className="mh-nvm-lock" data-xmas-novel-map-todo-unread={todo.unread}>まだ開いていない章の頁 {todo.unread}<small>読み進めると、ここに並びます</small></div>}
+      {todo.veiled > 0 && <div className="mh-nvm-lock" data-xmas-novel-map-todo-veiled={todo.veiled}>伏せられた頁 {todo.veiled}<small>真相にたどり着くと、場所が分かります</small></div>}
+      <div className="mh-nvm-foot">「封じられた頁」は、栞やほかの結末が要る頁です。そろうと開きます。栞は結末を集めると手に入ります(持っている栞は「綴じた結末」の栞帳)。物語の流れは「時系列」で見られます。</div>
     </div>
   );
   // 行き方の窓: 分かれる所・分かれ道・開く条件・もう少しヒント・読み直す
@@ -624,18 +638,18 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
       <div className="mh-nvm-sheet" onClick={() => setTodoPick(null)}>
         <div className="mh-nvm-panel" data-xmas-novel-map-way={t.e} style={{ '--k': t.tone }} onClick={(ev) => ev.stopPropagation()}>
           <div className="mh-nvm-way-k">{t.label}</div>
-          <h3 className="mh-nv-serif">まだ見ていない結末への行き方</h3>
+          <h3 className="mh-nv-serif">{t.locked ? '封じられた頁への道しるべ' : '未読の頁への道しるべ'}</h3>
           <ol className="mh-nvm-way">
             <li data-step="1"><b>分かれる所</b>{xmasNovelWrap(place)}</li>
-            <li data-step="2"><b>分かれ道</b>{w.label ? xmasNovelWrap(w.label) : xmasNovelWrap('まだ読んでいない分かれ道')}</li>
-            <li data-step="3"><b>開く条件</b>{t.lines.length ? t.lines.map((l) => <span key={l.key} className="mh-nvm-need" data-ok={l.ok ? '' : undefined}>{l.ok ? '✓ ' : '🔒 '}{l.tone ? <i style={{ '--rb': l.tone }} /> : null}{xmasNovelWrap(l.text)}</span>) : xmasNovelWrap('なし。はじめから行けます')}</li>
+            <li data-step="2"><b>分かれるとき</b>{xmasNovelWrap(w.node ? nodeProse(w.node) : 'まだ読んでいない場面で')}{t.gate && t.gate.arc ? <small className="mh-nvm-todo-s">{xmasNovelWrap('その先に続く、別の話の中で')}</small> : null}</li>
+            <li data-step="3"><b>開く条件</b>{t.lines.length ? t.lines.map((l) => <span key={l.key} className="mh-nvm-need" data-ok={l.ok ? '' : undefined}>{l.ok ? '✓ ' : '・ '}{l.tone ? <i style={{ '--rb': l.tone }} /> : null}{xmasNovelWrap(l.text)}</span>) : xmasNovelWrap('なし。はじめから行けます')}</li>
           </ol>
           {hint ? (more
             ? <div className="mh-nvm-more" data-xmas-novel-map-more=""><b>もう少しヒント</b>{xmasNovelWrap(hint)}</div>
             : <button type="button" className="mh-nvm-btn" data-sub="" data-xmas-novel-map-more-open="" onClick={() => setMore(true)}>もう少しヒント</button>) : null}
           {canGo
             ? <button type="button" className="mh-nvm-btn" data-main="" data-xmas-novel-map-way-go="" onClick={() => { const c = w.jump.cur; setTodoPick(null); onRedo && onRedo(c); }}>↺ {xmasNovelWrap(w.go)}読み直す</button>
-            : <div className="mh-nvm-way-why">{xmasNovelWrap(t.locked ? '条件がそろうと、ここから読み直せます' : 'その分かれ道まで、まだ読んでいません。続きを読み進めると着きます')}</div>}
+            : <div className="mh-nvm-way-why">{xmasNovelWrap(t.locked ? '封じられた頁です。条件がそろうと、ここから読み直せます' : 'その場面まで、まだ読んでいません。続きを読み進めると着きます')}</div>}
           {canGo && <div className="mh-nvm-way-why">{xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')}</div>}
           <button type="button" className="mh-nvm-btn" data-sub="" onClick={() => setTodoPick(null)}>閉じる</button>
         </div>
@@ -649,11 +663,11 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
       <div className="mh-nvm-head">
         <div className="mh-nvm-top">
           <div className="mh-nvm-ttl"><h2 className="mh-nv-serif">見取り図</h2>
-            <div className="mh-nvm-ends" data-xmas-novel-map-count>エンド {seenCount}/{model.endTotal}</div>
+            <div className="mh-nvm-ends" data-xmas-novel-map-count>綴じた結末 {seenCount}/{model.endTotal}</div>
             <button type="button" className="mh-nvm-help-btn" data-xmas-novel-map-help aria-label="印の意味" aria-expanded={help} onClick={() => setHelp((v) => !v)}>？</button>
             <button type="button" className="mh-nvm-x" data-xmas-novel-map-close aria-label="閉じる" onClick={onClose}>✕</button></div>
           <div className="mh-nvm-row" data-views="">
-            <button type="button" className="mh-nvm-view" data-xmas-novel-map-view="todo" data-on={view === 'todo' ? '' : undefined} onClick={() => setView('todo')}>まだの結末へ{todo.total ? <em>{todo.total}</em> : null}</button>
+            <button type="button" className="mh-nvm-view" data-xmas-novel-map-view="todo" data-on={view === 'todo' ? '' : undefined} onClick={() => setView('todo')}>未読の頁{unreadAll ? <em>{unreadAll}</em> : null}</button>
             <button type="button" className="mh-nvm-view" data-xmas-novel-map-view="time" data-on={view === 'time' ? '' : undefined} onClick={() => setView('time')}>時系列</button>
           </div>
           {view === 'time' && <div className="mh-nvm-row">
