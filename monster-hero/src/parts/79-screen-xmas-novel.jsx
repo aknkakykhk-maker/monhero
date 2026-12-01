@@ -19,7 +19,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-stage { position: absolute; inset: 0; }
 .mh-nv-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity .6s ease; }
 .mh-nv-bg[data-xmas-novel-bg="past"] { filter: sepia(.75) saturate(.7) contrast(.92) brightness(.92); }
-/* 影だけの夜(ピンクのしおり): 部屋の絵を1色に沈め、四隅を暗く落とす(2026-12-01 社長が見せた参考の雰囲気)。色の組は XMAS_NOVEL_PINK_LOOK(79-xmas-novel-sil-art.jsx) */
+/* 影だけの夜(ピンクの栞): 部屋の絵を1色に沈め、四隅を暗く落とす(2026-12-01 社長が見せた参考の雰囲気)。色の組は XMAS_NOVEL_PINK_LOOK(79-xmas-novel-sil-art.jsx) */
 .mh-nv-bg[data-xmas-novel-pink] { filter: brightness(.92) contrast(1.08); }
 .mh-nv-bg[data-xmas-novel-pink]::before { content: ''; position: absolute; inset: 0; background: var(--pk-bg, rgb(214,38,152)); mix-blend-mode: color; }
 .mh-nv-bg[data-xmas-novel-pink]::after { background: radial-gradient(115% 80% at 50% 44%, var(--pk-v1, rgb(255,205,232)) 26%, var(--pk-v2, rgb(190,70,150)) 62%, var(--pk-v3, rgb(40,2,32)) 100%); mix-blend-mode: multiply; }
@@ -843,7 +843,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-ribbon-got .txt { opacity: 0; animation: mh-nv-rb-txt .7s ease-out calc(var(--rb-d) + 1.05s) both; }
 .mh-nv-ribbon-got .nm { color: var(--rb); color: color-mix(in srgb, var(--rb) 55%, #f3ead3); font-size: 15px; font-weight: 900; text-shadow: 0 0 8px rgba(0,0,0,.9); }
 .mh-nv-ribbon-got .sub { color: #c8bfab; font-size: 12px; margin-top: 2px; }
-/* ピンクのしおり: 花柄の桃色のしおり(小さな花の模様)に、上の穴から桃色のリボン。うしろでぼけたハートが光る */
+/* ピンクの栞: 花柄の桃色の栞(小さな花の模様)に、上の穴から桃色のリボン。うしろでぼけたハートが光る */
 .mh-nv-ribbon-got.pink .pinkbm { position: relative; flex: none; width: 54px; height: 82px; }
 .mh-nv-ribbon-got.pink .card { position: absolute; left: 12px; top: 6px; width: 30px; height: 72px; border-radius: 4px; opacity: 0; animation: mh-nv-pbm-in .8s cubic-bezier(.3,1.3,.5,1) var(--rb-d) both, mh-nv-rb-glow 1.6s ease-out calc(var(--rb-d) + .9s) both; --rb: #ff8cc6;
   background: radial-gradient(circle at 30% 22%, #fff 0 2px, transparent 2.5px), radial-gradient(circle at 68% 40%, #ffe0ef 0 2.5px, transparent 3px), radial-gradient(circle at 34% 62%, #fff 0 2px, transparent 2.5px), radial-gradient(circle at 70% 82%, #ffe0ef 0 2.5px, transparent 3px),
@@ -1165,7 +1165,7 @@ const XMAS_NOVEL_MARKS = Object.freeze({
   mochimaru: { chest: 0.5, waist: 0.75, l: 0.18, r: 0.82 },
   dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 }, // 顔だけの絵なので顔の長さはそろえない(そろえると小さな顔が浮く・AT-2611E-137)
   shadow: { chest: 0.58, waist: 0.82, l: 0.1, r: 0.9 },
-  pinkpair: { chest: 1, waist: 1, l: 0.03, r: 0.97 }, // ピンクのしおりの話の2人の絵(全身を切らずに出す)
+  pinkpair: { chest: 1, waist: 1, l: 0.03, r: 0.97 }, // ピンクの栞の話の2人の絵(全身を切らずに出す)
   pinkclose: { chest: 0.56, waist: 0.8, l: 0.08, r: 0.92 }, // 2人の絵の寄り(上半身を画面いっぱいに。下は切る)
   boss: { chest: 0.5, waist: 0.72, l: 0.05, r: 0.95 },
   watson: { chest: 0.62, waist: 0.94, l: 0.11, r: 0.915 }, // 絵(1024×1024)の描かれた範囲は左72〜右937・下959。左はキーボードの台だけが張り出すので、画面(ふた)が真ん中に来るよう 0.11。寄りは画面とちょうつがいまで、ふだんは本体の下の縁まで
@@ -1312,7 +1312,7 @@ const useXmasNovelPlace = (who, frame, artKey) => {
   }, [who, frame, artKey]);
   return ref;
 };
-// ピンクのしおりの話の2人の絵(79-xmas-novel-sil-art.jsx)。地の文に合わせて、絵の2人を桃色の影で出す
+// ピンクの栞の話の2人の絵(79-xmas-novel-sil-art.jsx)。地の文に合わせて、絵の2人を桃色の影で出す
 const XmasNovelPinkPair = ({ tab, dim = false }) => {
   const ref = useXmasNovelPlace(tab.close ? 'pinkclose' : 'pinkpair', tab.close ? 'pairclose' : 'pair', `${tab.key}-${tab.close ? 'c' : 'f'}`);
   return (
@@ -1356,7 +1356,7 @@ const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', ente
   const c = xmasNovelCastOf(row.w);
   const fig = xmasNovelFigureSrc(row.w, row.e);
   const intro = enter && enter.kind === 'first' && enter.intro ? <XmasNovelIntro c={c} fast={enter.fast} ruby={enter.ruby} /> : null;
-  // ピンクのしおりの話(見出しの「影絵: 桃」)は、人物を桃色の影で出す。2人の場面は XmasNovelPinkPair(描き下ろしの絵)、
+  // ピンクの栞の話(見出しの「影絵: 桃」)は、人物を桃色の影で出す。2人の場面は XmasNovelPinkPair(描き下ろしの絵)、
   //   それ以外の話し手(カーテンのこちら側の人)は、その人の立ち絵を桃色の影にする(前は名前の無い丸い人影・2026-12-01 社長)
   const pk = !!(scene && scene.pink);
   const pkOld = pk && typeof XMAS_NOVEL_PINK_OLD_SCENES !== 'undefined' && XMAS_NOVEL_PINK_OLD_SCENES.includes(scene.id);
@@ -3761,7 +3761,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} data-xmas-novel-pink={scene && scene.pink ? '1' : undefined} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
         {(bg.snow || !bg.img) && <><div className="mh-nv-snow" />{bg.snow && <div className="mh-nv-snow b" />}</>}
         {!darkNow && (isLine || (isBand && xmasNovelIsSilhouette(row))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
-        {/* 影だけの夜(ピンクのしおりの話)の地の文の行は、その文の2人の絵(79-xmas-novel-sil-art.jsx)。選択肢の行には出さない */}
+        {/* 影だけの夜(ピンクの栞の話)の地の文の行は、その文の2人の絵(79-xmas-novel-sil-art.jsx)。選択肢の行には出さない */}
         {!darkNow && isBand && !xmasNovelIsSilhouette(row) && scene && scene.pink && <XmasNovelFigure row={row} scene={scene} enter={null} />}
         {scene && scene.pink && typeof XmasNovelSilDefs === 'function' && <XmasNovelSilDefs />}
         {scene && scene.pink && typeof XmasNovelPinkBokeh === 'function' && <XmasNovelPinkBokeh />}
@@ -3902,7 +3902,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 {/* しおりを手に入れた瞬間(台帳 r1126-115 追記12①): 事件簿の本に色のリボンが落ちて挟まり、名前が出る。見たエンドの前後の差で決まるので一度きり(保存は増やさない)。どこで何が開くかは書かない */}
                 {!card.replay && (card.marks || []).map((id, i) => { const b = xmasNovelBookmarkOf(id); return b ? (
                   <div key={id} className={`mh-nv-ribbon-got${id === 'pink' ? ' pink' : ''}`} style={{ '--rb': b.tone, '--rb-d': `${0.5 + i * 1.3}s` }} data-xmas-novel-mark-got={id}>
-                    {/* ピンクのしおりだけは、花柄の桃色のしおりにリボン、うしろにぼけたハート(2026-12-01 社長が見せた参考の雰囲気) */}
+                    {/* ピンクの栞だけは、花柄の桃色の栞にリボン、うしろにぼけたハート(2026-12-01 社長が見せた参考の雰囲気) */}
                     {id === 'pink'
                       ? <div className="pinkbm" aria-hidden="true">{[0, 1, 2, 3].map((k) => <svg key={k} className={`bh h${k}`} viewBox="0 0 32 30"><path d="M16 29 C6 21 1 15 1 9 C1 4 5 1 9 1 C12 1 14.5 3 16 5.5 C17.5 3 20 1 23 1 C27 1 31 4 31 9 C31 15 26 21 16 29 Z" /></svg>)}<span className="card" /><span className="tie" /></div>
                       : <div className="book" aria-hidden="true"><span className="rb" /></div>}

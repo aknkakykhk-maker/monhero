@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7a72c994787eac34
+// source-sha256: 62d2e3f2cbd5d6af
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -175979,7 +175979,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-stage { position: absolute; inset: 0; }
 .mh-nv-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity .6s ease; }
 .mh-nv-bg[data-xmas-novel-bg="past"] { filter: sepia(.75) saturate(.7) contrast(.92) brightness(.92); }
-/* 影だけの夜(ピンクのしおり): 部屋の絵を1色に沈め、四隅を暗く落とす(2026-12-01 社長が見せた参考の雰囲気)。色の組は XMAS_NOVEL_PINK_LOOK(79-xmas-novel-sil-art.jsx) */
+/* 影だけの夜(ピンクの栞): 部屋の絵を1色に沈め、四隅を暗く落とす(2026-12-01 社長が見せた参考の雰囲気)。色の組は XMAS_NOVEL_PINK_LOOK(79-xmas-novel-sil-art.jsx) */
 .mh-nv-bg[data-xmas-novel-pink] { filter: brightness(.92) contrast(1.08); }
 .mh-nv-bg[data-xmas-novel-pink]::before { content: ''; position: absolute; inset: 0; background: var(--pk-bg, rgb(214,38,152)); mix-blend-mode: color; }
 .mh-nv-bg[data-xmas-novel-pink]::after { background: radial-gradient(115% 80% at 50% 44%, var(--pk-v1, rgb(255,205,232)) 26%, var(--pk-v2, rgb(190,70,150)) 62%, var(--pk-v3, rgb(40,2,32)) 100%); mix-blend-mode: multiply; }
@@ -176803,7 +176803,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-ribbon-got .txt { opacity: 0; animation: mh-nv-rb-txt .7s ease-out calc(var(--rb-d) + 1.05s) both; }
 .mh-nv-ribbon-got .nm { color: var(--rb); color: color-mix(in srgb, var(--rb) 55%, #f3ead3); font-size: 15px; font-weight: 900; text-shadow: 0 0 8px rgba(0,0,0,.9); }
 .mh-nv-ribbon-got .sub { color: #c8bfab; font-size: 12px; margin-top: 2px; }
-/* ピンクのしおり: 花柄の桃色のしおり(小さな花の模様)に、上の穴から桃色のリボン。うしろでぼけたハートが光る */
+/* ピンクの栞: 花柄の桃色の栞(小さな花の模様)に、上の穴から桃色のリボン。うしろでぼけたハートが光る */
 .mh-nv-ribbon-got.pink .pinkbm { position: relative; flex: none; width: 54px; height: 82px; }
 .mh-nv-ribbon-got.pink .card { position: absolute; left: 12px; top: 6px; width: 30px; height: 72px; border-radius: 4px; opacity: 0; animation: mh-nv-pbm-in .8s cubic-bezier(.3,1.3,.5,1) var(--rb-d) both, mh-nv-rb-glow 1.6s ease-out calc(var(--rb-d) + .9s) both; --rb: #ff8cc6;
   background: radial-gradient(circle at 30% 22%, #fff 0 2px, transparent 2.5px), radial-gradient(circle at 68% 40%, #ffe0ef 0 2.5px, transparent 3px), radial-gradient(circle at 34% 62%, #fff 0 2px, transparent 2.5px), radial-gradient(circle at 70% 82%, #ffe0ef 0 2.5px, transparent 3px),

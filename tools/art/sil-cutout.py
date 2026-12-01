@@ -68,9 +68,12 @@ def finish(im, fg, mn, dst, lines, soft=None):
         thick = ndimage.binary_opening(dark, iterations=3)
         ln = dark & ~thick & ndimage.binary_erosion(fg, iterations=3)
         lab, n = ndimage.label(ln, structure=np.ones((3, 3)))
-        if n:  # 小さな点(模様のかけら)は消し、つながった線だけ残す
+        if n:  # 白い点・短いかけら(服の模様・髪の筋)は消し、長くつながった線(人の輪郭・重なりの境目)だけ残す(2026-12-01 窓口「白い点が散って汚い」)
             sz = ndimage.sum(np.ones_like(L), lab, range(1, n + 1))
-            ln = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v >= 60])
+            objs = ndimage.find_objects(lab)
+            diag = max(L.shape)
+            keep = [i + 1 for i, (v, sl) in enumerate(zip(sz, objs)) if v >= 260 and sl is not None and max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start) >= diag * 0.09]
+            ln = np.isin(lab, keep)
         ln = ndimage.binary_dilation(ln, iterations=1)
         # もちまるの目じるし: 緑の葉っぱの甲羅(大きな緑の塊)と、そのそばの黄色いくちばし。画面で明るい色に塗る
         a = np.asarray(im).astype(np.int16); R, G, B = a[:, :, 0], a[:, :, 1], a[:, :, 2]
@@ -82,6 +85,11 @@ def finish(im, fg, mn, dst, lines, soft=None):
         near = ndimage.binary_dilation(green, iterations=70)
         beak = (R > 200) & (G > 140) & (B < 110) & (R - G < 100) & near & fg
         mk = ndimage.binary_closing(green | beak, iterations=2)
+        lab, n = ndimage.label(mk)
+        if n:  # 目じるしの小さな島(ひいらぎの葉のかけらなど)は塗りつぶす
+            sz = ndimage.sum(np.ones_like(L), lab, range(1, n + 1))
+            mk = np.isin(lab, [i + 1 for i, v in enumerate(sz) if v >= 1500])
+        mk = ndimage.binary_fill_holes(mk)
         # 1枚の濃淡の絵にまとめる: 地=205・線=110・目じるし=255(画面の filter mh-nv-sil-pinktone が桃色の濃淡に置き換える)
         # 地: 205 を中心に、元絵の明るさを大きくぼかした物を少しだけ混ぜる(影の中の明るさのむら・体の丸み)
         Lb = np.asarray(Image.fromarray(L.astype(np.uint8)).filter(ImageFilter.GaussianBlur(14))).astype(np.float32)

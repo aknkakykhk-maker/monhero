@@ -4,7 +4,7 @@
 //   色を塗るのは SVG の filter(XmasNovelSilDefs): 絵の形(透けていない所)だけを1色にする。CSS は filter: url(#mh-nv-sil-pink) など
 //   元絵: tools/art-sources/promo/xmas-2026/received/silhouette/(頼み文 docs/progress/xmas-silhouette-*-chappy.md)
 
-// ---- ピンクのしおりの話「影だけの夜」: 2人の絵 ----
+// ---- ピンクの栞の話「影だけの夜」: 2人の絵 ----
 //   src … 絵のパス(検査 image-asset-check が字のままのパスで使っているかを見るので、つなげて作らない) / who … 絵に描かれている人(この人が話す行は、この絵のまま)
 const XMAS_NOVEL_PINK_ART = Object.freeze({
   mask: { src: 'images/story-sil/pink_01_erubin_shirase_mask.png', who: ['erubin', 'shirase'], tone: true }, // 仮面ごしに見つめる
@@ -67,7 +67,7 @@ const xmasNovelPinkTabFor = (scene, row) => {
 //   teal … 青緑〜水色の半透明の影 × 赤紫の部屋 / glow … 淡い桃色の光る影 × 深い紫の部屋 / rose … 桃色の影 × 暗い青の部屋
 //   flood … 立ち絵(話し手)を塗る1色 / tone … 濃淡の絵(2人の絵)を塗る色の行列(地=影の色・線=明るい細い光の線・もちまるの目じるし=濃い色)
 //   背景の色と縁の光は CSS(.mh-nv[data-nv-pinklook=…])
-const XMAS_NOVEL_PINK_LOOK = 'rose'; // 3案から選んだ: 桃色はピンクのしおりの話らしく、暗い青との差がいちばん大きく輪郭がくっきり浮き、夜の静けさで大人っぽい
+const XMAS_NOVEL_PINK_LOOK = 'rose'; // 3案から選んだ: 桃色はピンクの栞の話らしく、暗い青との差がいちばん大きく輪郭がくっきり浮き、夜の静けさで大人っぽい
 const XMAS_NOVEL_PINK_LOOKS = Object.freeze({
   teal: { flood: '#4cc3cf', op: 0.78, tone: '-0.457 -0.457 -0.457 0 1.39  -0.19 -0.19 -0.19 0 1.246  -0.152 -0.152 -0.152 0 1.197  0 0 0 0.8 0' },
   glow: { flood: '#ffd0e6', op: 0.74, tone: '0 0 0 0 1  -0.198 -0.198 -0.198 0 1.256  -0.09 -0.09 -0.09 0 1.116  0 0 0 0.76 0' },
