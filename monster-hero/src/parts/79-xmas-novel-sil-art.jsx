@@ -22,16 +22,16 @@ const XMAS_NOVEL_PINK_ART = Object.freeze({
   pile: { src: 'images/story-sil/pink_11_momosuke_mochimaru_pile_v2.png', who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'], tone: true }, // 毛布のかたまり
   kagami: { src: 'images/story-sil/pink_12_mochimaru_kagami_v2.png', who: ['mochimaru'] }, // 鏡もちにされる
 });
-//   場面ごとに、地の文の言葉 → 出す絵。その地の文から次に当たる地の文までこの絵(null で消す)。上から順に1つめに当たった物
+//   場面ごとに、地の文の言葉 → 出す絵(3つめが 'close' なら寄り: 上半身を画面いっぱいに大きく。口づけの直前など盛り上がる所。2人が縦に寄り添う絵だけ。横長の絵・離れて立つ絵は寄ると顔が切れるので引きのまま)。その地の文から次に当たる地の文までこの絵(null で消す)。上から順に1つめに当たった物
 const XMAS_NOVEL_PINK_CUES = Object.freeze({
   'SK-E1': [[/窓辺の影は、えるびんと白瀬/, 'mask'], [/仮面を顔の前に上げた/, 'mask'], [/カーテンのこちら側/, 'mask']],
-  'END-S1': [[/カメラを下ろした/, 'mask'], [/影が、ゆっくり重なった/, 'kiss'], [/額だけを残して/, 'lean'], [/カーテンのこちら側/, 'lean'], [/明け方|灯りが戻|写真は1枚も/, null]],
+  'END-S1': [[/カメラを下ろした/, 'mask'], [/影が、ゆっくり重なった/, 'kiss', 'close'], [/額だけを残して/, 'lean'], [/カーテンのこちら側/, 'lean'], [/明け方|灯りが戻|写真は1枚も/, null]],
   'END-S2': [[/ばっと離れた/, 'mask'], [/仮面は、白瀬の手/, 'mask'], [/集合写真|焼き増し/, null]],
   'SK-D1': [[/暖炉の前の影は、ドラと黒羽/, 'shoulder'], [/肩と肩が、くっついた/, 'shoulder']],
   'END-S3': [[/2つの影を壁に映して/, 'shoulder'], [/ドラの影のほうへ、かがんだ/, 'cheek'], [/毛布の半分/, 'shoulder'], [/次の朝/, null]],
   'END-S4': [[/横に倒れた/, 'topple'], [/灯りが戻った/, null]],
   'SK-H1': [[/ピアノのそばの影は、灰谷とイチーカ/, 'candle']],
-  'END-S5': [[/ピアノが鳴った/, 'candle'], [/手袋を片方ずつ外した/, 'hand'], [/頬に/, 'tiptoe'], [/背中を向けて立って/, 'tiptoe'], [/次の朝|その日いちにち/, null]],
+  'END-S5': [[/ピアノが鳴った/, 'candle'], [/手袋を片方ずつ外した/, 'hand'], [/頬に/, 'tiptoe', 'close'], [/背中を向けて立って/, 'tiptoe'], [/次の朝|その日いちにち/, null]],
   'END-S6': [[/手袋を片方だけ持ったまま/, 'hand'], [/ただ並んでいるだけ/, 'candle'], [/次の朝/, null]],
   'SK-M1': [[/ふわふわの耳の影と/, 'hug']],
   'END-S7': [[/両腕でぎゅっと抱えて/, 'hug'], [/毛布のかたまり/, 'pile'], [/毛布の反対側/, 'hug']],
@@ -43,16 +43,16 @@ const XMAS_NOVEL_PINK_OLD_SCENES = Object.freeze([]);
 const xmasNovelPinkTabOf = (scene, row) => {
   const cues = scene && scene.pink && XMAS_NOVEL_PINK_CUES[scene.id];
   if (!cues || !row || !Array.isArray(scene.rows)) return null;
-  let cur = null;
+  let cur = null; let close = false;
   for (const r of scene.rows) {
     if (r && r.t === 'band') {
       const hit = cues.find(([re]) => re.test(String(r.x || '')));
-      if (hit) cur = hit[1];
+      if (hit) { cur = hit[1]; close = hit[2] === 'close'; }
     }
     if (r === row) break;
   }
   const a = cur ? XMAS_NOVEL_PINK_ART[cur] : null;
-  return a ? { key: cur, src: a.src, who: a.who, tone: !!a.tone } : null;
+  return a ? { key: cur, src: a.src, who: a.who, tone: !!a.tone, close } : null;
 };
 // 2人の絵を出す行か(地の文の行・絵の中の人が話す行)
 const xmasNovelPinkTabFor = (scene, row) => {
@@ -63,16 +63,27 @@ const xmasNovelPinkTabFor = (scene, row) => {
   return null;
 };
 
-// 絵の形を塗る filter(読む画面に1つ置く)。2026-12-01 社長(参考の雰囲気を見せて): 人物の影は青緑〜水色の半透明。
-//   背景の赤紫の補色で人物が浮き上がる。輪郭はくっきり、中は少し明るさのむら。2人が重なる所は、境目の細い光の線で分ける
-//   pink … 立ち絵(話し手)を水色の半透明1色に(名前は前のまま) / pinktone … 濃淡の絵(2人の絵)を「地=青緑(むらあり)・線=明るい水色の細い光・もちまるの目じるし=深い青緑」に
-const XmasNovelSilDefs = () => (
-  <svg width="0" height="0" style={{ position: 'absolute', width: 0, height: 0 }} aria-hidden="true" data-xmas-novel-sil-defs>
-    <filter id="mh-nv-sil-pink" colorInterpolationFilters="sRGB"><feFlood floodColor="#4cc3cf" floodOpacity="0.78" /><feComposite in2="SourceAlpha" operator="in" /></filter>
-    <filter id="mh-nv-sil-pinktone" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="-0.457 -0.457 -0.457 0 1.39  -0.19 -0.19 -0.19 0 1.246  -0.152 -0.152 -0.152 0 1.197  0 0 0 0.8 0" /></filter>
-    <filter id="mh-nv-sil-black" colorInterpolationFilters="sRGB"><feFlood floodColor="#030204" /><feComposite in2="SourceAlpha" operator="in" /></filter>
-  </svg>
-);
+// 影と背景の色の組(2026-12-01 社長「色はピンク系でも良いと思うけどいいかんじによろしく」→ 3案を見本に並べて選んだ)。
+//   teal … 青緑〜水色の半透明の影 × 赤紫の部屋 / glow … 淡い桃色の光る影 × 深い紫の部屋 / rose … 桃色の影 × 暗い青の部屋
+//   flood … 立ち絵(話し手)を塗る1色 / tone … 濃淡の絵(2人の絵)を塗る色の行列(地=影の色・線=明るい細い光の線・もちまるの目じるし=濃い色)
+//   背景の色と縁の光は CSS(.mh-nv[data-nv-pinklook=…])
+const XMAS_NOVEL_PINK_LOOK = 'rose'; // 3案から選んだ: 桃色はピンクのしおりの話らしく、暗い青との差がいちばん大きく輪郭がくっきり浮き、夜の静けさで大人っぽい
+const XMAS_NOVEL_PINK_LOOKS = Object.freeze({
+  teal: { flood: '#4cc3cf', op: 0.78, tone: '-0.457 -0.457 -0.457 0 1.39  -0.19 -0.19 -0.19 0 1.246  -0.152 -0.152 -0.152 0 1.197  0 0 0 0.8 0' },
+  glow: { flood: '#ffd0e6', op: 0.74, tone: '0 0 0 0 1  -0.198 -0.198 -0.198 0 1.256  -0.09 -0.09 -0.09 0 1.116  0 0 0 0.76 0' },
+  rose: { flood: '#f07fb5', op: 0.8, tone: '-0.045 -0.045 -0.045 0 1.058  -0.315 -0.315 -0.315 0 1.257  -0.189 -0.189 -0.189 0 1.174  0 0 0 0.82 0' },
+});
+// 絵の形を塗る filter(読む画面に1つ置く)。人物の影は半透明、輪郭はくっきり、中は少し明るさのむら。2人が重なる所は境目の細い光の線で分ける
+const XmasNovelSilDefs = () => {
+  const lk = XMAS_NOVEL_PINK_LOOKS[XMAS_NOVEL_PINK_LOOK] || XMAS_NOVEL_PINK_LOOKS.teal;
+  return (
+    <svg width="0" height="0" style={{ position: 'absolute', width: 0, height: 0 }} aria-hidden="true" data-xmas-novel-sil-defs>
+      <filter id="mh-nv-sil-pink" colorInterpolationFilters="sRGB"><feFlood floodColor={lk.flood} floodOpacity={lk.op} /><feComposite in2="SourceAlpha" operator="in" /></filter>
+      <filter id="mh-nv-sil-pinktone" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={lk.tone} /></filter>
+      <filter id="mh-nv-sil-black" colorInterpolationFilters="sRGB"><feFlood floodColor="#030204" /><feComposite in2="SourceAlpha" operator="in" /></filter>
+    </svg>
+  );
+};
 // 空中をゆっくり漂う、ぼんやり光る桃色の玉(数は控えめ)。動きを減らす設定では止める
 const XMAS_NOVEL_PINK_BOKEH = Object.freeze([
   { x: 12, y: 24, s: 46, d: 0, t: 17 }, { x: 78, y: 18, s: 30, d: -6, t: 21 }, { x: 64, y: 52, s: 58, d: -11, t: 24 },
