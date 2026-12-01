@@ -1317,7 +1317,8 @@ const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', ente
   // ピンクのしおりの話(見出しの「影絵: 桃」)は、人物を桃色の影で出す。2人の場面は XmasNovelPinkPair(描き下ろしの絵)、
   //   それ以外の話し手(カーテンのこちら側の人)は、その人の立ち絵を桃色の影にする(前は名前の無い丸い人影・2026-12-01 社長)
   const pk = !!(scene && scene.pink);
-  if (pk && (!fig || broken >= 2)) return <div ref={ref} className={`mh-nv-fig pink${dim ? ' dim' : ''}${ek}`} key={key} data-xmas-novel-pink-shadow={row.w}><XmasNovelShadow tone="#f6b8d0" deep="#8a3560" gid="mh-nv-shadow-pink" label={c ? c.name : ''} />{intro}</div>;
+  const pkOld = pk && typeof XMAS_NOVEL_PINK_OLD_SCENES !== 'undefined' && XMAS_NOVEL_PINK_OLD_SCENES.includes(scene.id);
+  if (pk && (pkOld || !fig || broken >= 2)) return <div ref={ref} className={`mh-nv-fig pink${dim ? ' dim' : ''}${ek}`} key={key} data-xmas-novel-pink-shadow={row.w}><XmasNovelShadow tone="#f6b8d0" deep="#8a3560" gid="mh-nv-shadow-pink" label={c ? c.name : ''} />{intro}</div>;
   // ワトソンくんの絵が読めないときだけ、前の図形のノートパソコンで出す
   if (row.w === 'watson' && (!fig || broken >= 2)) return <div ref={ref} className="mh-nv-fig" key={key}><XmasNovelLaptop /></div>;
   if (!fig || broken >= 2) return <div ref={ref} className={`mh-nv-fig${dim ? ' dim' : ''}`} key={key}><XmasNovelShadow tone={(c && c.tone) || '#2a3350'} label={c ? c.name : ''} />{intro}</div>;

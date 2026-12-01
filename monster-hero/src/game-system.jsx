@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: dcd69f0f5a67df56
+// generated-sha256: 24f9160b42601c1d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -77286,9 +77286,7 @@ const XMAS_NOVEL_PINK_ART = Object.freeze({
   candle: { src: 'images/story-sil/pink_07_haitani_ichika_candle.png', who: ['haitani', 'ichika'] }, // ろうそくで鍵盤を照らす
   hand: { src: 'images/story-sil/pink_08_haitani_ichika_hand.png', who: ['haitani', 'ichika'] }, // 手袋を外して、指先へ
   tiptoe: { src: 'images/story-sil/pink_09_haitani_ichika_cheek.png', who: ['haitani', 'ichika'] }, // 背伸びして頬へ
-  hug: { src: 'images/story-sil/pink_10_momosuke_mochimaru_hug.png', who: ['momosuke', 'mochimaru'] }, // 毛布にくるまって、ぎゅっと抱える
-  pile: { src: 'images/story-sil/pink_11_momosuke_mochimaru_pile.png', who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'] }, // 毛布のかたまり
-  kagami: { src: 'images/story-sil/pink_12_mochimaru_kagami.png', who: ['mochimaru'] }, // 鏡もちにされる
+  // ももすけ×もちまるの3枚(pink_10〜12)は、もちまるの形が今のゲームと違うので描き直し待ち(2026-12-01 社長)。それまでその場面は前の影のまま
 });
 //   場面ごとに、地の文の言葉 → 出す絵。その地の文から次に当たる地の文までこの絵(null で消す)。上から順に1つめに当たった物
 const XMAS_NOVEL_PINK_CUES = Object.freeze({
@@ -77301,10 +77299,9 @@ const XMAS_NOVEL_PINK_CUES = Object.freeze({
   'SK-H1': [[/ピアノのそばの影は、灰谷とイチーカ/, 'candle']],
   'END-S5': [[/ピアノが鳴った/, 'candle'], [/手袋を片方ずつ外した/, 'hand'], [/頬に/, 'tiptoe'], [/背中を向けて立って/, 'tiptoe'], [/次の朝|その日いちにち/, null]],
   'END-S6': [[/手袋を片方だけ持ったまま/, 'hand'], [/ただ並んでいるだけ/, 'candle'], [/次の朝/, null]],
-  'SK-M1': [[/ふわふわの耳の影と/, 'hug']],
-  'END-S7': [[/両腕でぎゅっと抱えて/, 'hug'], [/毛布のかたまり/, 'pile'], [/毛布の反対側/, 'hug']],
-  'END-S8': [[/白っぽい何か|鏡もち/, 'kagami'], [/もちまるのおやつ/, null]],
 });
+// 前の影(名前の無い丸い人影)のままにする場面(もちまるの絵の描き直し待ち)
+const XMAS_NOVEL_PINK_OLD_SCENES = Object.freeze(['SK-M1', 'END-S7', 'END-S8']);
 // いまの行で出す2人の絵(無ければ null)。場面の頭から、いまの行までの地の文を順に見る
 const xmasNovelPinkTabOf = (scene, row) => {
   const cues = scene && scene.pink && XMAS_NOVEL_PINK_CUES[scene.id];
@@ -78657,7 +78654,8 @@ const XmasNovelFigureArt = ({ row, dim = false, who = '', frame = 'normal', ente
   // ピンクのしおりの話(見出しの「影絵: 桃」)は、人物を桃色の影で出す。2人の場面は XmasNovelPinkPair(描き下ろしの絵)、
   //   それ以外の話し手(カーテンのこちら側の人)は、その人の立ち絵を桃色の影にする(前は名前の無い丸い人影・2026-12-01 社長)
   const pk = !!(scene && scene.pink);
-  if (pk && (!fig || broken >= 2)) return <div ref={ref} className={`mh-nv-fig pink${dim ? ' dim' : ''}${ek}`} key={key} data-xmas-novel-pink-shadow={row.w}><XmasNovelShadow tone="#f6b8d0" deep="#8a3560" gid="mh-nv-shadow-pink" label={c ? c.name : ''} />{intro}</div>;
+  const pkOld = pk && typeof XMAS_NOVEL_PINK_OLD_SCENES !== 'undefined' && XMAS_NOVEL_PINK_OLD_SCENES.includes(scene.id);
+  if (pk && (pkOld || !fig || broken >= 2)) return <div ref={ref} className={`mh-nv-fig pink${dim ? ' dim' : ''}${ek}`} key={key} data-xmas-novel-pink-shadow={row.w}><XmasNovelShadow tone="#f6b8d0" deep="#8a3560" gid="mh-nv-shadow-pink" label={c ? c.name : ''} />{intro}</div>;
   // ワトソンくんの絵が読めないときだけ、前の図形のノートパソコンで出す
   if (row.w === 'watson' && (!fig || broken >= 2)) return <div ref={ref} className="mh-nv-fig" key={key}><XmasNovelLaptop /></div>;
   if (!fig || broken >= 2) return <div ref={ref} className={`mh-nv-fig${dim ? ' dim' : ''}`} key={key}><XmasNovelShadow tone={(c && c.tone) || '#2a3350'} label={c ? c.name : ''} />{intro}</div>;

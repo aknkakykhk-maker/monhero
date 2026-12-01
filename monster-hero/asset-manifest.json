@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "8df0f0b11279",
-  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":345448635,"count":1921},"card":{"bytes":38085297,"count":1046},"all":{"bytes":727821610,"count":3147},"core":{"bytes":29533959,"count":25}},
+  "id": "d2ac45f54a84",
+  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":340765717,"count":1918},"card":{"bytes":38085297,"count":1046},"all":{"bytes":723138692,"count":3144},"core":{"bytes":29533551,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -2709,9 +2709,6 @@
     "images/story-sil/pink_07_haitani_ichika_candle.png": {"v":"e6e869e3f889","size":924098,"pack":"battle"},
     "images/story-sil/pink_08_haitani_ichika_hand.png": {"v":"ef68b2919acf","size":1107345,"pack":"battle"},
     "images/story-sil/pink_09_haitani_ichika_cheek.png": {"v":"29ccad3addba","size":724593,"pack":"battle"},
-    "images/story-sil/pink_10_momosuke_mochimaru_hug.png": {"v":"0e8499cdc68a","size":1760377,"pack":"battle"},
-    "images/story-sil/pink_11_momosuke_mochimaru_pile.png": {"v":"517606cb3a51","size":2204378,"pack":"battle"},
-    "images/story-sil/pink_12_mochimaru_kagami.png": {"v":"0a0300a6b215","size":718163,"pack":"battle"},
     "images/success/arena/arena-cup.png": {"v":"48ba5a2f8765","size":204451,"pack":"battle"},
     "images/success/arena/arena-debut.png": {"v":"a4276a821cc5","size":219956,"pack":"battle"},
     "images/success/arena/arena-hero.png": {"v":"cb3d50e8c8de","size":186747,"pack":"battle"},
@@ -3152,7 +3149,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"52af3c13e9ab","size":325425,"pack":"core"},
+    "tailwind.css": {"v":"a4d51b16d913","size":325425,"pack":"core"},
     "data/images/images-ally.js": {"v":"7fcc9331d4b6","size":92225,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3174,6 +3171,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"9eb07a11bb3e","size":15212877,"pack":"core"}
+    "game-system.compiled.js": {"v":"fda2ff3e9f01","size":15212469,"pack":"core"}
   }
 }

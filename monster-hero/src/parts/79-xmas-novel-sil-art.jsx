@@ -16,9 +16,7 @@ const XMAS_NOVEL_PINK_ART = Object.freeze({
   candle: { src: 'images/story-sil/pink_07_haitani_ichika_candle.png', who: ['haitani', 'ichika'] }, // ろうそくで鍵盤を照らす
   hand: { src: 'images/story-sil/pink_08_haitani_ichika_hand.png', who: ['haitani', 'ichika'] }, // 手袋を外して、指先へ
   tiptoe: { src: 'images/story-sil/pink_09_haitani_ichika_cheek.png', who: ['haitani', 'ichika'] }, // 背伸びして頬へ
-  hug: { src: 'images/story-sil/pink_10_momosuke_mochimaru_hug.png', who: ['momosuke', 'mochimaru'] }, // 毛布にくるまって、ぎゅっと抱える
-  pile: { src: 'images/story-sil/pink_11_momosuke_mochimaru_pile.png', who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'] }, // 毛布のかたまり
-  kagami: { src: 'images/story-sil/pink_12_mochimaru_kagami.png', who: ['mochimaru'] }, // 鏡もちにされる
+  // ももすけ×もちまるの3枚(pink_10〜12)は、もちまるの形が今のゲームと違うので描き直し待ち(2026-12-01 社長)。それまでその場面は前の影のまま
 });
 //   場面ごとに、地の文の言葉 → 出す絵。その地の文から次に当たる地の文までこの絵(null で消す)。上から順に1つめに当たった物
 const XMAS_NOVEL_PINK_CUES = Object.freeze({
@@ -31,10 +29,9 @@ const XMAS_NOVEL_PINK_CUES = Object.freeze({
   'SK-H1': [[/ピアノのそばの影は、灰谷とイチーカ/, 'candle']],
   'END-S5': [[/ピアノが鳴った/, 'candle'], [/手袋を片方ずつ外した/, 'hand'], [/頬に/, 'tiptoe'], [/背中を向けて立って/, 'tiptoe'], [/次の朝|その日いちにち/, null]],
   'END-S6': [[/手袋を片方だけ持ったまま/, 'hand'], [/ただ並んでいるだけ/, 'candle'], [/次の朝/, null]],
-  'SK-M1': [[/ふわふわの耳の影と/, 'hug']],
-  'END-S7': [[/両腕でぎゅっと抱えて/, 'hug'], [/毛布のかたまり/, 'pile'], [/毛布の反対側/, 'hug']],
-  'END-S8': [[/白っぽい何か|鏡もち/, 'kagami'], [/もちまるのおやつ/, null]],
 });
+// 前の影(名前の無い丸い人影)のままにする場面(もちまるの絵の描き直し待ち)
+const XMAS_NOVEL_PINK_OLD_SCENES = Object.freeze(['SK-M1', 'END-S7', 'END-S8']);
 // いまの行で出す2人の絵(無ければ null)。場面の頭から、いまの行までの地の文を順に見る
 const xmasNovelPinkTabOf = (scene, row) => {
   const cues = scene && scene.pink && XMAS_NOVEL_PINK_CUES[scene.id];
