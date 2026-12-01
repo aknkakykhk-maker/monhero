@@ -146,6 +146,14 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-more { margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px dashed #e8c873; font-size: 14px; line-height: 1.6; }
 .mh-nvm-more b { display: block; font-size: 12px; color: #e8c873; }
 .mh-nvm-way-why { margin-top: 10px; font-size: 13px; font-weight: 800; line-height: 1.6; color: #e7c66a; }
+.mh-nvm-panel[data-xmas-novel-map-way] { max-height: 92%; overflow-y: auto; overscroll-behavior: contain; }
+.mh-nvm-guide { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,224,184,.55); background: rgba(10,40,32,.55); }
+.mh-nvm-guide > b { display: block; font-size: 15px; font-weight: 900; color: #7fe0b8; }
+.mh-nvm-guide > p { margin-top: 4px; font-size: 13px; font-weight: 700; line-height: 1.6; color: #e9e1c8; }
+.mh-nvm-guide > p.mh-nvm-guide-s { font-size: 12px; color: #b9c8bf; }
+.mh-nvm-guide-p { margin-top: 6px; font-size: 16px; font-weight: 900; color: #f3dc8a; }
+.mh-nvm-guide-p small { display: block; font-size: 12px; font-weight: 700; color: #c9d4c9; }
+.mh-nvm-guide[data-loading] { font-size: 13px; font-weight: 700; color: #b9c8bf; }
 /* 横向き: 題・派・いまここを1行に詰めて、中身を広く見せる */
 @media (orientation: landscape) and (max-height: 500px) {
   .mh-nvm-body, .mh-nvm-head { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
@@ -370,7 +378,7 @@ const xmasNovelMapTodo = (script, save) => {
   return { groups: list, veiled, unread, total: list.reduce((n, g) => n + g.list.length, 0) };
 };
 
-const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose }) => {
+const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack, onClose }) => {
   const model = xmasNovelMapModel(script);
   const times = xmasNovelMapSceneTimes(script);
   const curSide = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 0;
@@ -651,6 +659,8 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onBack, onClose
             ? <button type="button" className="mh-nvm-btn" data-main="" data-xmas-novel-map-way-go="" onClick={() => { const c = w.jump.cur; setTodoPick(null); onRedo && onRedo(c); }}>↺ {xmasNovelWrap(w.go)}読み直す</button>
             : <div className="mh-nvm-way-why">{xmasNovelWrap(t.locked ? '封じられた頁です。条件がそろうと、ここから読み直せます' : 'その場面まで、まだ読んでいません。続きを読み進めると着きます')}</div>}
           {canGo && <div className="mh-nvm-way-why">{xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')}</div>}
+          {/* 案内つきで読む(79-xmas-novel-guide.jsx・2026-12-01): 開く条件がそろっている未読の頁だけ */}
+          {!t.locked && onGuide && typeof XmasNovelGuideBox === 'function' && <XmasNovelGuideBox script={script} save={save} endId={t.e} onGuide={(plan) => { setTodoPick(null); onGuide(plan); }} />}
           <button type="button" className="mh-nvm-btn" data-sub="" onClick={() => setTodoPick(null)}>閉じる</button>
         </div>
       </div>

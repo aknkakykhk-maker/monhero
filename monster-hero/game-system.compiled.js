@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 70ec0abeab8951fc
+// source-sha256: 88e2ce067aa2958c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -180326,7 +180326,8 @@ const XmasNovelCast = ({
   changed = [],
   onPick = null,
   big = false,
-  picked = ''
+  picked = '',
+  guided = ''
 }) => React.createElement("div", {
   className: `mh-nv-cast${big ? ' big' : ''}`,
   "data-mourn": Object.values(states).some(v => v === 'dead' || v === 'santa') ? '' : undefined
@@ -180367,9 +180368,20 @@ const XmasNovelCast = ({
     "data-st": st || undefined,
     "data-pick": picked === c.id ? '' : undefined,
     "aria-pressed": picked === c.id,
+    "data-xmas-novel-guide-mark": guided && guided === c.id ? '' : undefined,
+    style: guided && guided === c.id ? {
+      boxShadow: '0 0 0 2px #7fe0b8, 0 0 14px rgba(127,224,184,.65)',
+      borderRadius: 10
+    } : undefined,
     className: "mh-nv-person active:scale-95",
     onClick: () => onPick(c.id)
-  }, inner) : React.createElement("div", {
+  }, inner, guided && guided === c.id ? React.createElement("span", {
+    "data-xmas-novel-guide-tag": true,
+    className: "mh-nv-plain text-[10px] font-black",
+    style: {
+      color: '#7fe0b8'
+    }
+  }, "案内") : null) : React.createElement("div", {
     key: c.id,
     "data-xmas-novel-cast": c.id,
     "data-st": st || undefined,
@@ -182716,6 +182728,14 @@ const XmasNovelScreen = ({
   const stageRef = useRef(null);
   const pendingQuakeRef = useRef(0);
   const [pick, setPick] = useState(null);
+  const [guide, setGuide] = useState(null);
+  const guideRef = useRef(null);
+  const guideKeepRef = useRef(false);
+  const putGuide = g => {
+    guideRef.current = g;
+    setGuide(g);
+  };
+  const [guideOff, setGuideOff] = useState(null);
   const [panelIntro, setPanelIntro] = useState(null);
   const [titleOk, setTitleOk] = useState(false);
   const fxFast = unread => !unread || !!(saveRef.current && saveRef.current.auto);
@@ -182787,6 +182807,16 @@ const XmasNovelScreen = ({
     });
     setSheet(null);
     start(cur);
+  };
+  const startGuide = plan => {
+    if (!plan || !plan.start || !plan.picks) return;
+    putGuide({
+      e: plan.e,
+      at: plan.at,
+      picks: plan.picks
+    });
+    guideKeepRef.current = true;
+    redoFrom(plan.start);
   };
   const backFromRedo = () => {
     const r = routeRef.current;
@@ -183121,6 +183151,7 @@ const XmasNovelScreen = ({
         off: rankOff,
         script: S
       });
+      if (guideRef.current) putGuide(null);
       const marksNew = xmasNovelBookmarks(s.endings).filter(id => !marksBefore.includes(id));
       persist(s, true);
       setSt(next);
@@ -183272,6 +183303,9 @@ const XmasNovelScreen = ({
   };
   const start = (cur, replay = false) => {
     replayRef.current = replay;
+    if (!guideKeepRef.current) putGuide(null);
+    guideKeepRef.current = false;
+    setGuideOff(null);
     if (!replay) endsReadRef.current = null;
     setCurtain(null);
     setTransit(null);
@@ -183400,27 +183434,32 @@ const XmasNovelScreen = ({
   };
   const answer = (q, pick) => {
     setPick(null);
+    setGuideOff(null);
+    const g = guideRef.current;
+    const guided = !!(g && g.picks && Object.prototype.hasOwnProperty.call(g.picks, q.id));
+    if (guided && String(g.picks[q.id]) !== String(pick)) putGuide(null);
     const res = xmasNovelAnswer(S, st.cur, q, pick, saveRef.current && saveRef.current.endings || [], saveRef.current && saveRef.current.read || []);
     let s = saveRef.current;
     if (q.score) {
+      const firstOk = guided ? false : !!res.ok;
       const rn = runsRef.current || xmasNovelRunsNormalize(null);
       const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
       if (sendFirst && typeof xmasNovelRankNote === 'function') xmasNovelRankNote(rn.run > 1 ? {
         k: 'first',
         id: q.id,
-        ok: !!res.ok,
+        ok: firstOk,
         run: rn.run
       } : {
         k: 'first',
         id: q.id,
-        ok: !!res.ok
+        ok: firstOk
       }, {
         off: rankOff,
         script: S
       });
-      s = xmasNovelRecordFirst(s, q.id, res.ok);
+      s = xmasNovelRecordFirst(s, q.id, firstOk);
       xmasNovelSe(res.ok ? 'ok' : 'ng');
-      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, res.ok));
+      if (runsRef.current) putRuns(xmasNovelRunRecord(S, s, rn, q.id, firstOk));
     }
     setSheet(null);
     persist({
@@ -183741,6 +183780,7 @@ const XmasNovelScreen = ({
       route: route,
       playerName: playerName,
       onRedo: redoFrom,
+      onGuide: startGuide,
       onBack: backFromRedo,
       onClose: () => setMode('title')
     }), mode === 'profile' && typeof XmasNovelProfile === 'function' && React.createElement(XmasNovelProfile, {
@@ -183782,6 +183822,29 @@ const XmasNovelScreen = ({
     key,
     label
   });
+  const guidePick = guide && q && guide.picks && Object.prototype.hasOwnProperty.call(guide.picks, q.id) ? guide.picks[q.id] : undefined;
+  const isGuided = key => guidePick !== undefined && String(guidePick) === String(key);
+  const guardAnswer = (qq, key) => {
+    if (guidePick !== undefined && !isGuided(key)) {
+      setGuideOff({
+        q: qq,
+        key
+      });
+      return;
+    }
+    answer(qq, key);
+  };
+  const guideMark = React.createElement("span", {
+    "data-xmas-novel-guide-tag": true,
+    className: "mr-1.5 inline-block rounded px-1 align-[1px] text-[10px] font-black leading-[16px]",
+    style: {
+      color: '#06231a',
+      background: '#7fe0b8'
+    }
+  }, "案内");
+  const guideGlow = {
+    boxShadow: '0 0 0 2px #7fe0b8, 0 0 14px rgba(127,224,184,.65)'
+  };
   const decideBar = verb => React.createElement("div", {
     className: "mh-nv-decide",
     "data-xmas-novel-decide-bar": true
@@ -183793,7 +183856,7 @@ const XmasNovelScreen = ({
     "data-xmas-novel-decide": true,
     disabled: !picked,
     onClick: () => {
-      if (picked) answer(q, picked.key);
+      if (picked) guardAnswer(q, picked.key);
     }
   }, "決定"));
   const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues;
@@ -184120,7 +184183,48 @@ const XmasNovelScreen = ({
     d: XMAS_NOVEL_ICONS.map
   }), React.createElement("span", {
     className: "lbl"
-  }, "地図")), volBtn), got && React.createElement("div", {
+  }, "地図")), volBtn), guide && React.createElement("span", {
+    "data-xmas-novel-guide-on": true,
+    className: "rounded px-1.5 text-[11px] font-black leading-[20px]",
+    style: {
+      position: 'absolute',
+      top: 'calc(var(--nv-art-top, 64px) + 2px)',
+      right: 10,
+      zIndex: 6,
+      color: '#06231a',
+      background: '#7fe0b8',
+      pointerEvents: 'none'
+    }
+  }, "案内つき"), guideOff && React.createElement("div", {
+    className: "mh-nv-sheet q",
+    "data-xmas-novel-guide-off": true,
+    style: {
+      zIndex: 40
+    },
+    onClick: () => setGuideOff(null)
+  }, React.createElement("div", {
+    className: "mh-nv-panel",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black"
+  }, xmasNovelWrap('この道は、案内から外れます')), React.createElement("p", {
+    className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
+  }, xmasNovelWrap('選ぶと、ここから先の案内はなくなります。支払いずみの頁は、見取り図からまた案内つきで読み直せます。')), React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn wide",
+    "data-xmas-novel-guide-off-go": true,
+    onClick: () => {
+      const x = guideOff;
+      setGuideOff(null);
+      putGuide(null);
+      answer(x.q, x.key);
+    }
+  }, "それでも選ぶ"), React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn wide mt-2",
+    "data-xmas-novel-guide-off-back": true,
+    onClick: () => setGuideOff(null)
+  }, "案内の道に戻る"))), got && React.createElement("div", {
     className: "mh-nv-get",
     "data-xmas-novel-got": got.n,
     onClick: () => setGot(null)
@@ -184316,6 +184420,7 @@ const XmasNovelScreen = ({
     route: route,
     playerName: playerName,
     onRedo: redoFrom,
+    onGuide: startGuide,
     onBack: backFromRedo,
     onClose: () => setSheet(null)
   }), sheet === 'endings' && save && typeof XmasNovelEndShelf === 'function' && React.createElement(XmasNovelEndShelf, {
@@ -184389,12 +184494,14 @@ const XmasNovelScreen = ({
     key: c.n,
     className: "mh-nv-clue",
     "data-xmas-novel-clue": c.n,
-    "data-pick": picked && picked.key === c.n ? '' : undefined
+    "data-pick": picked && picked.key === c.n ? '' : undefined,
+    "data-xmas-novel-guide-mark": q && isGuided(c.n) ? '' : undefined,
+    style: q && isGuided(c.n) ? guideGlow : undefined
   }, React.createElement("div", {
     className: "flex items-center gap-2"
   }, React.createElement("div", {
     className: "mh-nv-serif mh-nv-gold min-w-0 flex-1 text-[15px] font-black"
-  }, "【", c.n, "】"), q && React.createElement("button", {
+  }, q && isGuided(c.n) ? guideMark : null, "【", c.n, "】"), q && React.createElement("button", {
     type: "button",
     className: "mh-nv-btn shrink-0",
     "data-xmas-novel-present": c.n,
@@ -184429,6 +184536,7 @@ const XmasNovelScreen = ({
     className: "mh-nv-scroll"
   }, React.createElement(XmasNovelCast, {
     picked: picked ? picked.key : '',
+    guided: guidePick !== undefined ? String(guidePick) : '',
     onPick: id => {
       const c = xmasNovelCastOf(id);
       choose(id, c ? c.name : id);
@@ -184440,8 +184548,10 @@ const XmasNovelScreen = ({
     "data-xmas-novel-extra": x.key,
     "data-pick": picked && picked.key === x.key ? '' : undefined,
     "aria-pressed": !!(picked && picked.key === x.key),
+    "data-xmas-novel-guide-mark": isGuided(x.key) ? '' : undefined,
+    style: isGuided(x.key) ? guideGlow : undefined,
     onClick: () => choose(x.key, String(x.x || '').replace(/[「」]/g, ''))
-  }, xmasNovelWrap(x.x))), q.once && React.createElement("div", {
+  }, isGuided(x.key) ? guideMark : null, xmasNovelWrap(x.x))), q.once && React.createElement("div", {
     className: "mh-nv-plain mt-2 text-[11px] font-bold text-rose-200"
   }, "決定したら、やり直しはできません"), decideBar(q.extra && q.extra.some(x => picked && picked.key === x.key) ? 'に決める' : 'を名指しする'), React.createElement("button", {
     type: "button",
@@ -184473,11 +184583,12 @@ const XmasNovelScreen = ({
         "data-pick": picked && picked.key === o.i ? '' : undefined,
         "aria-pressed": !!(picked && picked.key === o.i),
         "data-xmas-novel-option-seen": readMark || undefined,
-        style: readMark === 'read' ? {
+        "data-xmas-novel-guide-mark": isGuided(o.i) ? '' : undefined,
+        style: isGuided(o.i) ? guideGlow : readMark === 'read' ? {
           opacity: 0.58
         } : undefined,
-        onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : answer(q, o.i)
-      }, readMark === 'new' && !o.mark ? React.createElement("span", {
+        onClick: () => q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : guardAnswer(q, o.i)
+      }, isGuided(o.i) ? guideMark : null, readMark === 'new' && !o.mark ? React.createElement("span", {
         "data-xmas-novel-option-new": true,
         className: "mr-1 inline-block align-middle",
         style: {
@@ -185187,6 +185298,14 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-more { margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px dashed #e8c873; font-size: 14px; line-height: 1.6; }
 .mh-nvm-more b { display: block; font-size: 12px; color: #e8c873; }
 .mh-nvm-way-why { margin-top: 10px; font-size: 13px; font-weight: 800; line-height: 1.6; color: #e7c66a; }
+.mh-nvm-panel[data-xmas-novel-map-way] { max-height: 92%; overflow-y: auto; overscroll-behavior: contain; }
+.mh-nvm-guide { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,224,184,.55); background: rgba(10,40,32,.55); }
+.mh-nvm-guide > b { display: block; font-size: 15px; font-weight: 900; color: #7fe0b8; }
+.mh-nvm-guide > p { margin-top: 4px; font-size: 13px; font-weight: 700; line-height: 1.6; color: #e9e1c8; }
+.mh-nvm-guide > p.mh-nvm-guide-s { font-size: 12px; color: #b9c8bf; }
+.mh-nvm-guide-p { margin-top: 6px; font-size: 16px; font-weight: 900; color: #f3dc8a; }
+.mh-nvm-guide-p small { display: block; font-size: 12px; font-weight: 700; color: #c9d4c9; }
+.mh-nvm-guide[data-loading] { font-size: 13px; font-weight: 700; color: #b9c8bf; }
 /* 横向き: 題・派・いまここを1行に詰めて、中身を広く見せる */
 @media (orientation: landscape) and (max-height: 500px) {
   .mh-nvm-body, .mh-nvm-head { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
@@ -185621,6 +185740,7 @@ const XmasNovelMap = ({
   route,
   playerName,
   onRedo,
+  onGuide,
   onBack,
   onClose
 }) => {
@@ -186225,7 +186345,15 @@ const XmasNovelMap = ({
       className: "mh-nvm-way-why"
     }, xmasNovelWrap(t.locked ? '封じられた頁です。条件がそろうと、ここから読み直せます' : 'その場面まで、まだ読んでいません。続きを読み進めると着きます')), canGo && React.createElement("div", {
       className: "mh-nvm-way-why"
-    }, xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')), React.createElement("button", {
+    }, xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')), !t.locked && onGuide && typeof XmasNovelGuideBox === 'function' && React.createElement(XmasNovelGuideBox, {
+      script: script,
+      save: save,
+      endId: t.e,
+      onGuide: plan => {
+        setTodoPick(null);
+        onGuide(plan);
+      }
+    }), React.createElement("button", {
       type: "button",
       className: "mh-nvm-btn",
       "data-sub": "",
@@ -186347,6 +186475,545 @@ const XmasNovelMap = ({
   }, "やめる"), React.createElement("div", {
     className: "mt-2 text-[13px] font-bold leading-relaxed text-amber-100"
   }, "いまの続きは残ります。地図の「読み直す前の続きへ戻る」で、いつでも戻れます。"))));
+};
+const XMAS_NOVEL_GUIDE_KEY = 'mh_xmas_novel_guide_v1';
+const XMAS_NOVEL_GUIDE_PRICE = 5000;
+const XMAS_NOVEL_GUIDE_BUDGET = 40000;
+let xmasNovelGuideGraphCache = null;
+const xmasNovelGuideGraph = script => {
+  if (xmasNovelGuideGraphCache && xmasNovelGuideGraphCache.script === script) return xmasNovelGuideGraphCache.g;
+  const scenes = xmasNovelScenes(script);
+  const byId = {};
+  const byBase = {};
+  const rowScene = {};
+  scenes.forEach(s => {
+    byId[s.id] = s;
+    const b = xmasNovelSceneBase(s.id);
+    (byBase[b] = byBase[b] || []).push(s.id);
+    (s.rows || []).forEach(r => {
+      if (r && r.id && !rowScene[r.id]) rowScene[r.id] = s.id;
+    });
+  });
+  const endAll = scenes.filter(s => xmasNovelIsEnding(s));
+  const endScenes = [...endAll.filter(s => s.cond).map(s => s.id), ...endAll.filter(s => !s.cond).slice(0, 1).map(s => s.id)];
+  const idsOfTo = to => {
+    if (to === 'END') return endScenes;
+    const sc = byId[to];
+    if (sc) return byBase[xmasNovelSceneBase(sc.id)] || [sc.id];
+    return rowScene[to] ? [rowScene[to]] : [];
+  };
+  const out = {};
+  const fall = (s, i) => {
+    let free = false;
+    const b = xmasNovelSceneBase(s.id);
+    for (let j = i + 1; j < scenes.length; j += 1) {
+      const t = scenes[j];
+      if (xmasNovelIsEnding(t)) break;
+      if (t.jumpOnly || xmasNovelSceneBase(t.id) === b) continue;
+      (byBase[xmasNovelSceneBase(t.id)] || [t.id]).forEach(x => out[s.id].add(x));
+      if (!t.cond) {
+        free = true;
+        break;
+      }
+    }
+    if (!free) endScenes.forEach(e => out[s.id].add(e));
+  };
+  const curtain = new Set();
+  endAll.forEach(e => {
+    let n = e.next;
+    for (let k = 0; k < 50 && n && n !== 'END' && byId[n] && !xmasNovelIsEnding(byId[n]) && !curtain.has(n); k += 1) {
+      curtain.add(n);
+      n = byId[n].next;
+    }
+  });
+  scenes.forEach((s, i) => {
+    out[s.id] = new Set();
+    if (xmasNovelIsEnding(s) || curtain.has(s.id)) {
+      if (s.next && s.next !== 'END' && byId[s.next] && !xmasNovelIsEnding(byId[s.next])) out[s.id].add(s.next);
+      if (xmasNovelIsEnding(s)) return;
+    } else if (s.next) {
+      idsOfTo(s.next).forEach(x => out[s.id].add(x));
+      const f = s.next === 'END' ? null : byId[s.next];
+      if (s.next !== 'END' && !(f && (f.jumpOnly || !f.cond)) && !s.past) fall(s, i);
+    } else if (!s.past && !curtain.has(s.id)) fall(s, i);
+    (s.rows || []).forEach(r => {
+      if (!r || r.t !== 'q') return;
+      (r.options || []).forEach(o => {
+        if (o && o.to) idsOfTo(o.to).forEach(x => out[s.id].add(x));
+      });
+      Object.values(r.route || {}).forEach(t => {
+        if (typeof t === 'string') idsOfTo(t).forEach(x => out[s.id].add(x));
+      });
+      Object.values(r.replies || {}).forEach(l => (Array.isArray(l) ? l : []).forEach(x => {
+        if (x && x.to) idsOfTo(x.to).forEach(y => out[s.id].add(y));
+      }));
+    });
+  });
+  const rev = {};
+  Object.keys(out).forEach(a => out[a].forEach(b => {
+    (rev[b] = rev[b] || []).push(a);
+  }));
+  const endSceneOf = {};
+  endAll.forEach(s => {
+    if (s.ending && s.ending.id && !endSceneOf[s.ending.id]) endSceneOf[s.ending.id] = s.id;
+  });
+  const g = {
+    byId,
+    byBase,
+    idsOfTo,
+    rev,
+    endSceneOf,
+    dist: {}
+  };
+  xmasNovelGuideGraphCache = {
+    script,
+    g
+  };
+  return g;
+};
+const xmasNovelGuideDist = (g, endScene) => {
+  if (g.dist[endScene]) return g.dist[endScene];
+  const d = {
+    [endScene]: 0
+  };
+  const q = [endScene];
+  while (q.length) {
+    const x = q.shift();
+    (g.rev[x] || []).forEach(a => {
+      if (d[a] === undefined) {
+        d[a] = d[x] + 1;
+        q.push(a);
+      }
+    });
+  }
+  g.dist[endScene] = d;
+  return d;
+};
+const xmasNovelGuideDanger = o => !!(o && o.to && /-[XY]$/.test(o.to) || o && Array.isArray(o.set) && o.set.some(s => /^f_late_/.test(s.k) && s.v === 1));
+const xmasNovelGuideCondKeys = c => {
+  const r = [];
+  (c && c.any || []).forEach(g => (g && g.all || []).forEach(a => {
+    if (a && a.k) r.push(a.k);
+  }));
+  return r;
+};
+const xmasNovelGuidePicks = (script, row, cur, seen) => {
+  if (row.kind === 'action') {
+    const opts = xmasNovelOptionsOf(row, xmasNovelCtx(script, cur, seen.endings, seen.read));
+    const def = (Array.isArray(row.answer) && row.answer.length ? opts.find(o => o.i === row.answer[0]) : null) || opts.find(o => !xmasNovelGuideDanger(o)) || opts[0];
+    return [def, ...opts.filter(o => o !== def)].filter(Boolean).map(o => ({
+      pick: o.i,
+      to: o.to || null
+    }));
+  }
+  const ans = Array.isArray(row.answer) ? row.answer : [];
+  if (row.kind === 'person') {
+    const ids = [...ans, ...(typeof XMAS_NOVEL_CAST !== 'undefined' ? XMAS_NOVEL_CAST.map(c => c.id) : []), ...(row.extra || []).map(x => x.key)];
+    return [...new Set(ids)].map(id => ({
+      pick: id
+    }));
+  }
+  const clues = (typeof xmasNovelPresentable === 'function' ? xmasNovelPresentable(row, cur.clues || []) : cur.clues || []).map(c => c && c.n || c).filter(Boolean);
+  const list = ans.map(a => ({
+    pick: a
+  }));
+  const near = (row.near || []).find(n => !ans.includes(n) && clues.includes(n));
+  if (near) list.push({
+    pick: near
+  });
+  const wrong = clues.find(c => !ans.includes(c) && c !== near);
+  if (wrong) list.push({
+    pick: wrong
+  });
+  return list;
+};
+const xmasNovelGuideAfter = (script, st, row, pick, seen) => {
+  const res = xmasNovelAnswer(script, st.cur, row, pick, seen.endings, seen.read);
+  if (res.then === 'retry') return null;
+  let c = res.cur;
+  (res.replies || []).forEach(r => {
+    c = xmasNovelApplyRow(c, r);
+  });
+  return res.then && res.then.to ? xmasNovelSettle(script, xmasNovelJump(script, c, res.then.to, seen), seen) : xmasNovelStep(script, {
+    ...c
+  }, seen);
+};
+const xmasNovelGuideSkip = (script, st, seen) => {
+  const row = st.row;
+  const c = xmasNovelApplyRow(st.cur, row);
+  const rows = st.scene && st.scene.rows || [];
+  let i = (Number(c.idx) || 0) + 1;
+  while (i < rows.length) {
+    const r = rows[i];
+    if (!r || r.c || r.t === 'q' || r.t === 'clue' || r.t === 'flag' || r.t === 'panel') break;
+    i += 1;
+  }
+  return xmasNovelSettle(script, {
+    ...c,
+    idx: i
+  }, seen);
+};
+const xmasNovelGuideSearch = (script, seen, endId, opts = {}) => {
+  const g = xmasNovelGuideGraph(script);
+  const endScene = g.endSceneOf[endId];
+  if (!endScene) return {
+    path: null,
+    steps: 0
+  };
+  const dist = xmasNovelGuideDist(g, endScene);
+  const budget = Number.isFinite(opts.budget) ? opts.budget : XMAS_NOVEL_GUIDE_BUDGET;
+  const jump = opts.jump === true;
+  let steps = 0;
+  const memo = new Set();
+  const culprit = sceneId => {
+    const sc = g.byId[sceneId];
+    if (!sc) return null;
+    const sib = g.byBase[xmasNovelSceneBase(sc.id)] || [sc.id];
+    if (!sib.some(id => dist[id] !== undefined)) return null;
+    const ks = new Set();
+    sib.forEach(id => xmasNovelGuideCondKeys(g.byId[id] && g.byId[id].cond).forEach(k => ks.add(k)));
+    return ks.size ? ks : null;
+  };
+  const walk = (st0, path) => {
+    let st = st0;
+    for (;;) {
+      steps += 1;
+      if (steps > budget) return {
+        fail: true,
+        k: null
+      };
+      if (!st.row) return st.ending && st.ending.id === endId ? {
+        path
+      } : {
+        fail: true,
+        k: null
+      };
+      if (dist[st.cur.scene] === undefined && !st.cur.end) return {
+        fail: true,
+        k: jump ? culprit(st.cur.scene) : null,
+        at: st.cur.flags || {}
+      };
+      const row = st.row;
+      if (row.t !== 'q') {
+        st = xmasNovelGuideSkip(script, st, seen);
+        continue;
+      }
+      const key = JSON.stringify([st.cur.scene, st.cur.idx, st.cur.flags || {}, Object.keys(st.cur.ans || {}).sort(), (st.cur.clues || []).length]);
+      if (memo.has(key)) return {
+        fail: true,
+        k: null
+      };
+      memo.add(key);
+      const before = st.cur.flags || {};
+      const cs = xmasNovelGuidePicks(script, row, st.cur, seen).map((c, i) => {
+        const nx = xmasNovelGuideAfter(script, st, row, c.pick, seen);
+        const d = !nx ? undefined : !nx.row ? nx.ending && nx.ending.id === endId ? 0 : undefined : nx.cur.end ? 0 : dist[nx.cur.scene];
+        return {
+          ...c,
+          i,
+          nx,
+          d: d === undefined ? Infinity : d
+        };
+      }).filter(c => c.nx).map(c => ({
+        ...c,
+        rank: c.d === Infinity ? 3 : c.d <= 2 && c.i !== 0 ? 0 : c.i === 0 ? 1 : 2
+      })).sort((a, b) => a.rank - b.rank || (a.rank !== 1 ? a.d - b.d : 0) || a.i - b.i);
+      const union = new Set();
+      let unknown = false;
+      for (const c of cs) {
+        const nx = c.nx;
+        const r = walk(nx, [...path, {
+          q: row.id,
+          pick: c.pick,
+          def: c.i === 0,
+          cur: st.cur
+        }]);
+        if (r.path) return r;
+        if (!r.k) {
+          unknown = true;
+          continue;
+        }
+        r.k.forEach(k => union.add(k));
+        const after = r.at || {};
+        const mine = [...r.k].some(k => (Number(before[k]) || 0) !== (Number(after[k]) || 0));
+        if (!mine && !unknown) return {
+          fail: true,
+          k: r.k,
+          at: before
+        };
+      }
+      (row.options || []).forEach(o => xmasNovelGuideCondKeys(o && o.c).forEach(k => union.add(k)));
+      xmasNovelGuideCondKeys(row.c).forEach(k => union.add(k));
+      return unknown || !union.size ? {
+        fail: true,
+        k: null
+      } : {
+        fail: true,
+        k: union,
+        at: before
+      };
+    }
+  };
+  const fresh = xmasNovelFreshCur(script);
+  const starts = [fresh];
+  if (seen.endings.includes('END-G') && typeof xmasNovelChapters === 'function') {
+    xmasNovelChapters(script).filter(ch => ch && ch.past).forEach(ch => {
+      const f = xmasNovelScenes(script).find(x => x.chapter === ch.id);
+      if (f) starts.push({
+        ...fresh,
+        scene: f.id
+      });
+    });
+  }
+  for (const s0 of starts) {
+    if (dist[s0.scene] === undefined) continue;
+    memo.clear();
+    const r = walk(xmasNovelSettle(script, s0, seen), []);
+    if (r.path) return {
+      path: r.path,
+      steps,
+      start: s0
+    };
+  }
+  return {
+    path: null,
+    steps
+  };
+};
+const xmasNovelGuideFind = (script, seen, endId, budget = XMAS_NOVEL_GUIDE_BUDGET) => {
+  let used = 0;
+  for (const [jump, share] of [[false, 0.05], [true, 0.6], [false, 1]]) {
+    const b = Math.max(0, Math.floor(budget * share) - used);
+    if (!b) continue;
+    const r = xmasNovelGuideSearch(script, seen, endId, {
+      jump,
+      budget: b
+    });
+    if (r && r.path) return r;
+    used += r ? r.steps : 0;
+  }
+  return null;
+};
+const xmasNovelGuidePlan = (script, seen, endId, opts = {}) => {
+  if (!script || !endId) return null;
+  const sv = {
+    endings: seen && Array.isArray(seen.endings) ? seen.endings : [],
+    read: seen && Array.isArray(seen.read) ? seen.read : []
+  };
+  let found = null;
+  try {
+    found = xmasNovelGuideFind(script, sv, endId, Number.isFinite(opts.budget) ? opts.budget : XMAS_NOVEL_GUIDE_BUDGET);
+  } catch (e) {
+    found = null;
+  }
+  if (!found || !found.path) return null;
+  const path = found.path;
+  if (!path.length) return found.start ? {
+    e: endId,
+    start: {
+      ...found.start
+    },
+    at: '',
+    picks: {},
+    steps: found.steps
+  } : null;
+  let at = path.findIndex(p => !p.def);
+  if (at < 0) at = path.length - 1;
+  const picks = {};
+  path.slice(at).forEach(p => {
+    picks[p.q] = p.pick;
+  });
+  return {
+    e: endId,
+    start: {
+      ...path[at].cur
+    },
+    at: path[at].q,
+    picks,
+    steps: found.steps
+  };
+};
+const xmasNovelGuideNormalize = raw => {
+  const out = {
+    v: 1,
+    bought: {}
+  };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  const b = raw.bought && typeof raw.bought === 'object' && !Array.isArray(raw.bought) ? raw.bought : {};
+  Object.keys(b).forEach(id => {
+    if (typeof id !== 'string' || !/^END-[A-Za-z0-9-]+$/.test(id)) return;
+    const at = b[id] && Number.isFinite(Number(b[id].at)) ? Math.max(0, Math.floor(Number(b[id].at))) : 0;
+    out.bought[id] = {
+      at
+    };
+  });
+  return out;
+};
+const xmasNovelGuideLoad = async () => {
+  try {
+    return xmasNovelGuideNormalize(typeof storeGet === 'function' ? await storeGet(XMAS_NOVEL_GUIDE_KEY, null, false) : null);
+  } catch (e) {
+    return xmasNovelGuideNormalize(null);
+  }
+};
+const xmasNovelGuidePoints = async () => {
+  try {
+    const v = typeof loadRhythmEventPoints === 'function' ? await loadRhythmEventPoints() : 0;
+    return Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+  } catch (e) {
+    return 0;
+  }
+};
+const xmasNovelGuideBuy = async endId => {
+  if (typeof endId !== 'string' || !/^END-[A-Za-z0-9-]+$/.test(endId)) return {
+    ok: false,
+    reason: 'bad'
+  };
+  if (typeof storeGet !== 'function' || typeof saveStoredValuesOrRollback !== 'function' || typeof RHYTHM_EVENT_POINTS_KEY === 'undefined') return {
+    ok: false,
+    reason: 'save'
+  };
+  const beforePoints = await xmasNovelGuidePoints();
+  const stored = await storeGet(XMAS_NOVEL_GUIDE_KEY, null, false);
+  const cur = xmasNovelGuideNormalize(stored);
+  if (cur.bought[endId]) return {
+    ok: true,
+    reason: 'owned',
+    eventPoints: beforePoints,
+    guide: cur
+  };
+  if (!(beforePoints >= XMAS_NOVEL_GUIDE_PRICE)) return {
+    ok: false,
+    reason: 'points',
+    eventPoints: beforePoints,
+    guide: cur
+  };
+  const next = {
+    ...cur,
+    bought: {
+      ...cur.bought,
+      [endId]: {
+        at: Date.now()
+      }
+    }
+  };
+  const nextPoints = beforePoints - XMAS_NOVEL_GUIDE_PRICE;
+  const saved = await saveStoredValuesOrRollback([{
+    key: RHYTHM_EVENT_POINTS_KEY,
+    before: beforePoints,
+    next: nextPoints
+  }, {
+    key: XMAS_NOVEL_GUIDE_KEY,
+    before: stored,
+    next
+  }], storeGet, storeSet);
+  if (!saved) return {
+    ok: false,
+    reason: 'save',
+    eventPoints: beforePoints,
+    guide: cur
+  };
+  return {
+    ok: true,
+    eventPoints: nextPoints,
+    guide: next
+  };
+};
+const xmasNovelGuideReasonText = r => r === 'points' ? 'ビートPが足りません。' : r === 'none' ? 'いまは、この頁への道を案内できません。' : '支払いを保存できませんでした。ビートPは使っていません。';
+const XmasNovelGuideBox = ({
+  script,
+  save,
+  endId,
+  onGuide
+}) => {
+  const [guide, setGuide] = useState(null);
+  const [points, setPoints] = useState(null);
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    let alive = true;
+    Promise.all([xmasNovelGuideLoad(), xmasNovelGuidePoints()]).then(([gd, pt]) => {
+      if (alive) {
+        setGuide(gd);
+        setPoints(pt);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!guide || points === null) return React.createElement("div", {
+    className: "mh-nvm-guide",
+    "data-xmas-novel-guide-box": "",
+    "data-loading": ""
+  }, "読み込んでいます…");
+  const owned = !!guide.bought[endId];
+  const short = !owned && points < XMAS_NOVEL_GUIDE_PRICE;
+  const go = async () => {
+    if (busy) return;
+    setBusy(true);
+    setMsg('');
+    await new Promise(r => setTimeout(r, 30));
+    const plan = xmasNovelGuidePlan(script, typeof xmasNovelSeenOf === 'function' ? xmasNovelSeenOf(save) : save, endId);
+    if (!plan) {
+      setBusy(false);
+      setMsg(xmasNovelGuideReasonText('none'));
+      return;
+    }
+    const r = await xmasNovelGuideBuy(endId);
+    setBusy(false);
+    if (r && r.guide) setGuide(r.guide);
+    if (r && Number.isFinite(r.eventPoints)) setPoints(r.eventPoints);
+    if (!r || !r.ok) {
+      setMsg(xmasNovelGuideReasonText(r ? r.reason : 'save'));
+      setAsk(false);
+      return;
+    }
+    setAsk(false);
+    if (onGuide) onGuide(plan);
+  };
+  return React.createElement("div", {
+    className: "mh-nvm-guide",
+    "data-xmas-novel-guide-box": endId,
+    "data-owned": owned ? '' : undefined
+  }, React.createElement("b", null, "案内つきで読む"), React.createElement("p", null, xmasNovelWrap('この頁へ分かれる最初の選択の直前から読み始めます。そこまでの出来事は、この頁へ向かう道を通ったときのまま。進む道の選択肢には、しるしが付きます。')), React.createElement("p", {
+    className: "mh-nvm-guide-s"
+  }, xmasNovelWrap('案内つきで答えた推理は、一発で当てられなかったものとして記録されます。綴じた結末・栞・ランキングの結末の数には入ります。')), owned ? React.createElement("div", {
+    className: "mh-nvm-guide-p",
+    "data-xmas-novel-guide-paid": ""
+  }, xmasNovelWrap('支払いずみ(この頁を綴じるまで、何度でも案内つきで読めます)')) : React.createElement("div", {
+    className: "mh-nvm-guide-p"
+  }, `${XMAS_NOVEL_GUIDE_PRICE.toLocaleString()} ビートP`, React.createElement("small", null, `持っているビートP ${points.toLocaleString()}`)), msg ? React.createElement("div", {
+    className: "mh-nvm-way-why",
+    "data-xmas-novel-guide-msg": ""
+  }, xmasNovelWrap(msg)) : null, busy ? React.createElement("div", {
+    className: "mh-nvm-way-why",
+    "data-xmas-novel-guide-busy": ""
+  }, xmasNovelWrap('道を探しています…')) : short ? React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-btn",
+    "data-sub": "",
+    disabled: true,
+    "data-xmas-novel-guide-short": ""
+  }, "ビートPが足りません") : owned || ask ? React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-btn",
+    "data-main": "",
+    "data-xmas-novel-guide-go": "",
+    onClick: go
+  }, owned ? '案内つきで読む' : `${XMAS_NOVEL_GUIDE_PRICE.toLocaleString()} ビートPを使って読む`) : React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-btn",
+    "data-main": "",
+    "data-xmas-novel-guide-ask": "",
+    onClick: () => setAsk(true)
+  }, "案内つきで読む"), ask && !owned && !busy ? React.createElement("button", {
+    type: "button",
+    className: "mh-nvm-btn",
+    "data-sub": "",
+    onClick: () => setAsk(false)
+  }, "やめる") : null);
 };
 const XMAS_NOVEL_END_NOTES = Object.freeze({
   'END-X1': {

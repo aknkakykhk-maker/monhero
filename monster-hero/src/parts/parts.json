@@ -440,6 +440,10 @@
       "role": "クリスマスのミステリーノベルの分岐の地図「聖夜の見取り図」(r1126-102)。台本から章・分かれ道・エンドを並べ、通った分かれ道から読み直す札を出す(保存は呼ぶ側・mh_xmas_novel_route_v1)"
     },
     {
+      "file": "79-xmas-novel-guide.jsx",
+      "role": "クリスマスのミステリーノベルの「案内つきで読む」(2026-12-01)。開く条件がそろったまだの結末へ、台本から道を探し(xmasNovelGuidePlan)、ビートP 5000 で分かれる最初の選択の直前から案内つきで読み始める。保存は新しいキー mh_xmas_novel_guide_v1(買った結末)だけ・ビートPと1つの取引で書く。見張り tools/novel/xmas-novel-guide-check.js"
+    },
+    {
       "file": "79-xmas-novel-end-notes.jsx",
       "role": "クリスマスのミステリーノベルの「綴じた結末」の解説(結末 id → 解説 t と、真エンドのあとに読める追記 a)。台本とは別のデータ。見張り tools/novel/xmas-novel-end-notes-check.js",
       "pure": true
