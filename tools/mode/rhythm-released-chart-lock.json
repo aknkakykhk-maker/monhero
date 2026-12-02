@@ -485,7 +485,7 @@
   "reason_short/normal": "3e911c5f89b68dbd",
   "reason_short/hard": "31f86fa699051a70",
   "reason_short/expert": "ef71f921e13ad9c4",
-  "reason_short/master": "10832e13fe8eeeb9",
+  "reason_short/master": "81750c52975686fa",
   "three_y_three_s/easy": "9268fd6956debf3b",
   "three_y_three_s/normal": "0f3d5fada20bfdc2",
   "three_y_three_s/hard": "5a02742762061eab",
@@ -1449,6 +1449,13 @@
     "reason/expert",
     "reason/master",
     "reason_short/expert",
+    "reason_short/master"
+   ]
+  },
+  {
+   "at": "2026-12-03 06:55",
+   "reason": "新曲 Reason を公開(short の MASTER を社長の例外で下げた版)",
+   "changed": [
     "reason_short/master"
    ]
   }
