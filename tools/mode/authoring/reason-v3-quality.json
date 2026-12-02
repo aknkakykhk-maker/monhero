@@ -1655,12 +1655,12 @@
    "noteCount": 1944,
    "seconds": 325.4,
    "density": 5.97,
-   "pass": false,
+   "pass": true,
    "gate": {
-    "impossible": 1
+    "impossible": 0
    },
    "scores": {
-    "playability": 0,
+    "playability": 100,
     "musicality": 86,
     "readability": 68,
     "flow": 85,
@@ -1976,7 +1976,7 @@
     "fastPairs": 1578,
     "fingerTravel": [
      824.3,
-     755.5
+     756
     ]
    },
    "types": {
@@ -2020,11 +2020,11 @@
     "peakWindowNotes": 22
    },
    "hand": {
-    "impossible": 1,
-    "strained": 21,
+    "impossible": 0,
+    "strained": 22,
     "strainedRate": 0.011,
     "maxStrainStreakMs": 163,
-    "strainStreaks": 20,
+    "strainStreaks": 21,
     "alternationRate": 1,
     "alternationTotal": 913,
     "sameFingerMinMs": 163,
@@ -2173,11 +2173,11 @@
       "detail": "2.50レーンの移動が163ms(快適には250ms欲しい)"
      },
      {
-      "severity": "impossible",
+      "severity": "strained",
       "timeMs": 319476,
       "bar": 244,
       "type": "TAP",
-      "detail": "前のHOLD/SLIDEを408ms後まで押さえている"
+      "detail": "2.25レーンの移動が163ms(快適には225ms欲しい)"
      },
      {
       "severity": "strained",

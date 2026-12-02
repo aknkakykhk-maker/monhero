@@ -2338,9 +2338,6 @@
         "source": "command"
       },
       "chartIntensity": "mild",
-      "sustainScale": {
-        "MASTER": 1.6
-      },
       "chartIntensityByDifficulty": {
         "HELL": "none"
       }
@@ -2359,12 +2356,8 @@
         "source": "command"
       },
       "chartIntensity": "mild",
-      "sustainScale": {
-        "MASTER": 1.6
-      },
       "chartIntensityByDifficulty": {
-        "HELL": "none",
-        "MASTER": "none"
+        "HELL": "none"
       }
     }
   }
