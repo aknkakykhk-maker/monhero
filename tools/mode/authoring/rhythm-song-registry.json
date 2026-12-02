@@ -2339,7 +2339,7 @@
       },
       "chartIntensity": "mild",
       "sustainScale": {
-        "MASTER": 1.3
+        "MASTER": 1.6
       },
       "chartIntensityByDifficulty": {
         "HELL": "none"
@@ -2360,10 +2360,11 @@
       },
       "chartIntensity": "mild",
       "sustainScale": {
-        "MASTER": 1.3
+        "MASTER": 1.6
       },
       "chartIntensityByDifficulty": {
-        "HELL": "none"
+        "HELL": "none",
+        "MASTER": "none"
       }
     }
   }
