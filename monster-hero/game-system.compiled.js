@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9d36ac7fc142d19e
+// source-sha256: 267d6bdfa60944a4
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -189394,7 +189394,7 @@ const XmasNovelScreen = ({
       type: "button",
       className: "mh-nv-btn wide",
       onClick: () => setConfirmNew(false)
-    }, "やめる")))), mode !== 'map' && mode !== 'endings' && mode !== 'deaths' && React.createElement("div", {
+    }, "やめる")))), mode !== 'map' && mode !== 'endings' && mode !== 'deaths' && mode !== 'floor' && React.createElement("div", {
       className: "mh-nv-top"
     }, React.createElement("span", {
       className: "mh-nv-where"
@@ -189476,6 +189476,15 @@ const XmasNovelScreen = ({
           'data-xmas-novel-profile-open': ''
         },
         on: () => setMode('profile')
+      } : null, typeof XmasNovelFloor === 'function' ? {
+        key: 'floor',
+        label: '館の間取り',
+        attr: {
+          'data-xmas-novel-floor-open': ''
+        },
+        off: !xmasNovelFloorOpen(save),
+        offHint: '読みはじめると開きます',
+        on: () => setMode('floor')
       } : null, typeof XmasNovelDeaths === 'function' ? (() => {
         const dc = xmasNovelDeathsCount(S, save);
         return {
@@ -189564,6 +189573,9 @@ const XmasNovelScreen = ({
       onBack: backFromRedo,
       onClose: () => setMode('title')
     }), mode === 'profile' && typeof XmasNovelProfile === 'function' && React.createElement(XmasNovelProfile, {
+      save: save,
+      onBack: () => setMode('title')
+    }), mode === 'floor' && typeof XmasNovelFloor === 'function' && React.createElement(XmasNovelFloor, {
       save: save,
       onBack: () => setMode('title')
     }), mode === 'deaths' && typeof XmasNovelDeaths === 'function' && React.createElement(XmasNovelDeaths, {
@@ -190226,7 +190238,11 @@ const XmasNovelScreen = ({
     inRead: true,
     onBack: () => setSheet(null),
     onJump: redoFrom
-  }), volSheet, sheet && sheet !== 'map' && sheet !== 'endings' && sheet !== 'deaths' && React.createElement("div", {
+  }), sheet === 'floor' && save && typeof XmasNovelFloor === 'function' && React.createElement(XmasNovelFloor, {
+    save: save,
+    inRead: true,
+    onBack: () => setSheet(null)
+  }), volSheet, sheet && sheet !== 'map' && sheet !== 'endings' && sheet !== 'deaths' && sheet !== 'floor' && React.createElement("div", {
     className: `mh-nv-sheet${q ? ' q' : ''}`,
     "data-xmas-novel-sheet": typeof sheet === 'string' ? sheet : sheet.kind,
     onClick: () => {
@@ -190448,7 +190464,12 @@ const XmasNovelScreen = ({
     className: "mh-nv-btn wide mh-nv-serif",
     "data-xmas-novel-menu-deaths": true,
     onClick: () => setSheet('deaths')
-  }, "遺された影"), React.createElement("button", {
+  }, "遺された影"), typeof XmasNovelFloor === 'function' && xmasNovelFloorOpen(save) && React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn wide mh-nv-serif",
+    "data-xmas-novel-menu-floor": true,
+    onClick: () => setSheet('floor')
+  }, "館の間取り"), React.createElement("button", {
     type: "button",
     className: "mh-nv-btn wide",
     "data-xmas-novel-menu-title": true,
@@ -194641,6 +194662,847 @@ const XMAS_NOVEL_PROFILE_CSS = `
   .mh-nv-prof-photo.big { width: 104px; }
 }
 @media (prefers-reduced-motion: reduce) { .mh-nv-prof-cell, .mh-nv-prof-photo { transform: none !important; } }
+`;
+const XMAS_NOVEL_FLOOR_SPOTS = Object.freeze({
+  hall: ['C1-2', 'C1-3', 'C1-4', 'C1-6'],
+  road: ['C1-1'],
+  dining: ['C1-5', 'C3-5', 'C6-3'],
+  kitchen: ['C1-2', 'C2-2', 'C4-3'],
+  pantry: ['C2-2', 'C2-3', 'C4-3', 'C5-M'],
+  backdoor: ['C2-3', 'C2-5', 'C3-4'],
+  hall2: ['C1-M', 'C2-1', 'C3-M'],
+  kuroha: ['C1-M', 'C2-M', 'C2-4'],
+  shirase: ['C4-M', 'C5-5'],
+  locked: ['C1-4', 'C3-M', 'C4-1'],
+  lockedIn: ['C4-1', 'C4-2'],
+  field: ['C3-1', 'C3-2'],
+  shed: ['C3-3', 'C5-1', 'C6-1', 'C6-8'],
+  study: ['C5-1', 'C5-X'],
+  mirror: ['C5-2', 'C5-4'],
+  mirrorDoor: ['C5-4', 'C5-5'],
+  passage: ['C6-1', 'C6-5', 'C6-6'],
+  dora: ['C6-Z', 'C6-2'],
+  kyuko: ['C6-9'],
+  cliff: ['C6-8'],
+  attic: ['C8-Z', 'C8-2', 'C8-R', 'C8-3']
+});
+const xmasNovelFloorScenes = save => {
+  const out = new Set();
+  const read = save && Array.isArray(save.read) ? save.read : [];
+  read.forEach(k => {
+    const s = String(k || '');
+    const i = s.indexOf(':');
+    if (i > 0) out.add(s.slice(0, i));
+  });
+  return out;
+};
+const xmasNovelFloorKnown = save => {
+  const sc = xmasNovelFloorScenes(save);
+  const k = {};
+  Object.keys(XMAS_NOVEL_FLOOR_SPOTS).forEach(id => {
+    k[id] = XMAS_NOVEL_FLOOR_SPOTS[id].some(s => sc.has(s));
+  });
+  return k;
+};
+const xmasNovelFloorOpen = save => {
+  const k = xmasNovelFloorKnown(save);
+  return !!(k.hall || k.road);
+};
+const XmasNovelFloorRoom = ({
+  x,
+  y,
+  w,
+  h,
+  on,
+  label,
+  sub,
+  id,
+  hideIfOff,
+  vertical,
+  vx = 0
+}) => {
+  if (!on && hideIfOff) return null;
+  const cx = x + w / 2 + (vertical ? vx : 0);
+  const cy = y + h / 2;
+  return React.createElement("g", {
+    "data-xmas-novel-floor-room": id,
+    "data-on": on ? '' : undefined
+  }, React.createElement("rect", {
+    x: x,
+    y: y,
+    width: w,
+    height: h,
+    className: on ? 'rm' : 'rm off'
+  }), on ? vertical ? React.createElement("text", {
+    x: cx,
+    y: cy - (label.length - 1) * 6.5,
+    className: "lb",
+    textAnchor: "middle"
+  }, label.split('').map((ch, i) => React.createElement("tspan", {
+    key: i,
+    x: cx,
+    dy: i ? 13 : 0
+  }, ch))) : React.createElement(React.Fragment, null, String(label).split('\n').map((ln, i, a) => React.createElement("text", {
+    key: i,
+    x: cx,
+    y: (sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * 14,
+    className: "lb",
+    textAnchor: "middle"
+  }, ln)), sub && React.createElement("text", {
+    x: cx,
+    y: cy + 11 + (String(label).split('\n').length - 1) * 7,
+    className: "sb",
+    textAnchor: "middle"
+  }, sub)) : React.createElement("text", {
+    x: cx,
+    y: cy + 6,
+    className: "q",
+    textAnchor: "middle"
+  }, "？"));
+};
+const XmasNovelFloorStairs = ({
+  x,
+  y,
+  w,
+  h,
+  n = 5,
+  horiz
+}) => React.createElement("g", {
+  className: "st"
+}, React.createElement("rect", {
+  x: x,
+  y: y,
+  width: w,
+  height: h
+}), Array.from({
+  length: n - 1
+}, (_, i) => horiz ? React.createElement("line", {
+  key: i,
+  x1: x + (i + 1) * w / n,
+  y1: y,
+  x2: x + (i + 1) * w / n,
+  y2: y + h
+}) : React.createElement("line", {
+  key: i,
+  x1: x,
+  y1: y + (i + 1) * h / n,
+  x2: x + w,
+  y2: y + (i + 1) * h / n
+})));
+const XmasNovelFloorNode = ({
+  x,
+  y,
+  label,
+  anchor = 'start',
+  dx = 5,
+  dy = 3
+}) => React.createElement("g", {
+  className: "nd"
+}, React.createElement("circle", {
+  cx: x,
+  cy: y,
+  r: "3.2"
+}), label && React.createElement("text", {
+  x: x + (anchor === 'end' ? -dx : dx),
+  y: y + dy,
+  textAnchor: anchor
+}, label));
+const XmasNovelFloorGround = ({
+  k
+}) => React.createElement("svg", {
+  viewBox: "0 0 340 352",
+  className: "mh-nvf-svg",
+  "data-xmas-novel-floor-svg": "1f",
+  role: "img",
+  "aria-label": "1階と外の間取り"
+}, React.createElement("rect", {
+  x: "0",
+  y: "0",
+  width: "340",
+  height: "74",
+  className: "snow"
+}), k.field ? React.createElement("text", {
+  x: "170",
+  y: "20",
+  className: "out",
+  textAnchor: "middle"
+}, "雪原(裏手)") : React.createElement("text", {
+  x: "170",
+  y: "20",
+  className: "q",
+  textAnchor: "middle"
+}, "？"), k.cliff ? React.createElement("g", {
+  "data-xmas-novel-floor-room": "cliff",
+  "data-on": ""
+}, React.createElement("path", {
+  d: "M6 30 L40 30 L46 38 L56 34 L64 44 L60 58 L6 58 Z",
+  className: "cliff"
+}), React.createElement("text", {
+  x: "30",
+  y: "70",
+  className: "out",
+  textAnchor: "middle"
+}, "崖")) : React.createElement("g", {
+  "data-xmas-novel-floor-room": "cliff"
+}, React.createElement("text", {
+  x: "30",
+  y: "48",
+  className: "q",
+  textAnchor: "middle"
+}, "？")), React.createElement(XmasNovelFloorRoom, {
+  id: "shed",
+  x: 262,
+  y: 20,
+  w: 58,
+  h: 34,
+  on: k.shed,
+  label: "薪小屋"
+}), k.backdoor && k.field && k.cliff && React.createElement("path", {
+  d: "M80 80 L80 56 L48 46",
+  className: "foot"
+}), React.createElement("rect", {
+  x: "18",
+  y: "80",
+  width: "304",
+  height: "216",
+  className: "wall"
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "pantry",
+  x: 18,
+  y: 80,
+  w: 52,
+  h: 58,
+  on: k.pantry,
+  label: "食料庫"
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "kitchen",
+  x: 70,
+  y: 80,
+  w: 80,
+  h: 58,
+  on: k.kitchen,
+  label: "台所"
+}), k.kitchen && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
+  x: 128,
+  y: 84,
+  w: 18,
+  h: 30,
+  n: 5
+}), React.createElement("text", {
+  x: "137",
+  y: "126",
+  className: "sb",
+  textAnchor: "middle"
+}, "裏の階段")), k.backdoor ? React.createElement("g", {
+  "data-xmas-novel-floor-room": "backdoor",
+  "data-on": ""
+}, React.createElement("rect", {
+  x: "72",
+  y: "76",
+  width: "16",
+  height: "8",
+  className: "door"
+}), React.createElement("text", {
+  x: "92",
+  y: "74",
+  className: "out"
+}, "裏口")) : null, React.createElement(XmasNovelFloorRoom, {
+  id: "dining",
+  x: 18,
+  y: 138,
+  w: 132,
+  h: 158,
+  on: k.dining,
+  label: "食堂",
+  sub: "窓が大きい"
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "hall",
+  x: 150,
+  y: 80,
+  w: 100,
+  h: 176,
+  on: k.hall,
+  label: ""
+}), k.hall && React.createElement("g", null, React.createElement("text", {
+  x: "186",
+  y: "212",
+  className: "lb",
+  textAnchor: "middle"
+}, "ホール"), React.createElement("path", {
+  d: "M180 150 L166 184 L194 184 Z M180 140 L170 164 L190 164 Z",
+  className: "tree"
+}), React.createElement("text", {
+  x: "180",
+  y: "196",
+  className: "sb",
+  textAnchor: "middle"
+}, "もみの木"), React.createElement(XmasNovelFloorStairs, {
+  x: 220,
+  y: 86,
+  w: 26,
+  h: 52,
+  n: 6
+}), React.createElement("text", {
+  x: "233",
+  y: "148",
+  className: "sb",
+  textAnchor: "middle"
+}, "大きな階段"), React.createElement("rect", {
+  x: "172",
+  y: "83",
+  width: "12",
+  height: "16",
+  className: "clock"
+}), React.createElement("text", {
+  x: "178",
+  y: "110",
+  className: "sb",
+  textAnchor: "middle"
+}, "柱時計"), React.createElement("rect", {
+  x: "242",
+  y: "176",
+  width: "8",
+  height: "26",
+  className: "fire"
+}), React.createElement("text", {
+  x: "238",
+  y: "214",
+  className: "sb",
+  textAnchor: "end"
+}, "暖炉")), React.createElement(XmasNovelFloorRoom, {
+  id: "hall-front",
+  x: 150,
+  y: 256,
+  w: 100,
+  h: 40,
+  on: k.hall,
+  label: "玄関"
+}), k.hall && React.createElement("rect", {
+  x: "186",
+  y: "292",
+  width: "28",
+  height: "8",
+  className: "door"
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "study",
+  x: 250,
+  y: 80,
+  w: 72,
+  h: 58,
+  on: k.study,
+  label: "書斎",
+  sub: k.passage ? '' : '本棚・窓'
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "mirror",
+  x: 250,
+  y: 138,
+  w: 72,
+  h: 158,
+  on: k.mirror,
+  label: "鏡の廊下",
+  vertical: true,
+  vx: 14
+}), k.mirror && React.createElement("g", {
+  className: "mir"
+}, [150, 176, 202, 228, 254, 280].map(y => React.createElement("line", {
+  key: y,
+  x1: "318",
+  y1: y,
+  x2: "318",
+  y2: y + 16
+}))), k.hall && React.createElement("g", null, React.createElement("rect", {
+  x: "222",
+  y: "300",
+  width: "22",
+  height: "10",
+  className: "wood"
+}), React.createElement("text", {
+  x: "248",
+  y: "309",
+  className: "out"
+}, "薪の山")), k.road ? React.createElement("g", {
+  "data-xmas-novel-floor-room": "road",
+  "data-on": ""
+}, React.createElement("path", {
+  d: "M200 300 C200 318 186 330 168 350",
+  className: "road"
+}), React.createElement("text", {
+  x: "160",
+  y: "336",
+  className: "out",
+  textAnchor: "end"
+}, "ふもとへの山道")) : null, k.mirrorDoor && !k.passage && React.createElement("g", {
+  "data-xmas-novel-floor-passage": "part"
+}, React.createElement("path", {
+  d: "M256 232 L256 210",
+  className: "pass"
+}), React.createElement(XmasNovelFloorNode, {
+  x: 256,
+  y: 232,
+  label: "鏡の扉"
+}), React.createElement("text", {
+  x: "262",
+  y: "208",
+  className: "qs"
+}, "？")), k.passage && React.createElement("g", {
+  "data-xmas-novel-floor-passage": ""
+}, React.createElement("path", {
+  d: "M250 190 L256 190 L256 232 M256 190 L256 128 L280 128 M256 128 L256 76 L290 54",
+  className: "pass"
+}), React.createElement(XmasNovelFloorNode, {
+  x: 250,
+  y: 190,
+  label: "暖炉わきの板",
+  anchor: "end",
+  dx: 2,
+  dy: -18
+}), React.createElement(XmasNovelFloorNode, {
+  x: 256,
+  y: 232,
+  label: "鏡の扉"
+}), React.createElement(XmasNovelFloorNode, {
+  x: 280,
+  y: 128,
+  label: "本棚の裏"
+}), React.createElement(XmasNovelFloorNode, {
+  x: 290,
+  y: 54,
+  label: "床下",
+  anchor: "end",
+  dx: 5,
+  dy: 12
+}), React.createElement("path", {
+  d: "M256 160 l-4 6 h8 z",
+  className: "up"
+}), React.createElement("text", {
+  x: "262",
+  y: "166",
+  className: "ps"
+}, "はしご(上へ)")));
+const XmasNovelFloorUpper = ({
+  k
+}) => React.createElement("svg", {
+  viewBox: "0 0 340 196",
+  className: "mh-nvf-svg",
+  "data-xmas-novel-floor-svg": "2f",
+  role: "img",
+  "aria-label": "2階の間取り"
+}, React.createElement("rect", {
+  x: "18",
+  y: "14",
+  width: "304",
+  height: "168",
+  className: "wall"
+}), React.createElement("rect", {
+  x: "18",
+  y: "78",
+  width: "248",
+  height: "30",
+  className: k.hall2 ? 'cor' : 'rm off',
+  "data-xmas-novel-floor-room": "hall2"
+}), k.hall2 ? React.createElement("text", {
+  x: "120",
+  y: "97",
+  className: "lb",
+  textAnchor: "middle"
+}, "2階の廊下") : React.createElement("text", {
+  x: "120",
+  y: "99",
+  className: "q",
+  textAnchor: "middle"
+}, "？"), React.createElement(XmasNovelFloorRoom, {
+  id: "r-n1",
+  x: 18,
+  y: 14,
+  w: 62,
+  h: 64,
+  on: k.hall2,
+  label: "客室"
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "dora",
+  x: 80,
+  y: 14,
+  w: 62,
+  h: 64,
+  on: k.hall2,
+  label: k.dora ? 'ドラの\n部屋' : '客室',
+  sub: k.dora && k.passage ? '暖炉' : ''
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "kyuko",
+  x: 142,
+  y: 14,
+  w: 62,
+  h: 64,
+  on: k.hall2,
+  label: k.kyuko ? 'きゅうこの\n部屋' : '客室'
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "kuroha",
+  x: 204,
+  y: 14,
+  w: 62,
+  h: 64,
+  on: k.hall2,
+  label: k.kuroha ? '黒羽の\n部屋' : '客室'
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "r-s1",
+  x: 58,
+  y: 108,
+  w: 62,
+  h: 74,
+  on: k.hall2,
+  label: "客室"
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "r-s2",
+  x: 120,
+  y: 108,
+  w: 58,
+  h: 74,
+  on: k.hall2,
+  label: "客室"
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "shirase",
+  x: 178,
+  y: 108,
+  w: 50,
+  h: 74,
+  on: k.hall2,
+  label: k.shirase ? '白瀬の\n部屋' : '客室'
+}), k.hall2 && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
+  x: 22,
+  y: 112,
+  w: 32,
+  h: 20,
+  n: 5,
+  horiz: true
+}), React.createElement("text", {
+  x: "38",
+  y: "146",
+  className: "sb",
+  textAnchor: "middle"
+}, "裏の階段"), React.createElement("text", {
+  x: "38",
+  y: "158",
+  className: "sb",
+  textAnchor: "middle"
+}, "(台所へ)")), k.hall2 && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
+  x: 232,
+  y: 112,
+  w: 30,
+  h: 66,
+  n: 7
+}), React.createElement("text", {
+  x: "247",
+  y: "194",
+  className: "sb",
+  textAnchor: "middle"
+}, "大きな階段(ホールへ)")), React.createElement(XmasNovelFloorRoom, {
+  id: "locked",
+  x: 266,
+  y: 14,
+  w: 56,
+  h: 168,
+  on: k.locked,
+  label: "開かずの部屋",
+  vertical: true
+}), k.locked && React.createElement("rect", {
+  x: "262",
+  y: "84",
+  width: "8",
+  height: "18",
+  className: k.lockedIn ? 'door' : 'door shut'
+}), k.passage && React.createElement("g", {
+  "data-xmas-novel-floor-passage": ""
+}, React.createElement("path", {
+  d: "M24 18 L258 18",
+  className: "pass"
+}), k.dora && React.createElement(XmasNovelFloorNode, {
+  x: 111,
+  y: 18
+}), React.createElement("path", {
+  d: "M252 18 L252 8",
+  className: "pass"
+}), React.createElement("path", {
+  d: "M252 4 l-4 6 h8 z",
+  className: "up"
+}), React.createElement("text", {
+  x: "22",
+  y: "10",
+  className: "ps"
+}, "客室の並びの壁の裏"), React.createElement("text", {
+  x: "244",
+  y: "10",
+  className: "ps",
+  textAnchor: "end"
+}, "はしご(上へ)")));
+const XmasNovelFloorAttic = ({
+  k
+}) => React.createElement("svg", {
+  viewBox: "0 0 340 92",
+  className: "mh-nvf-svg",
+  "data-xmas-novel-floor-svg": "attic",
+  role: "img",
+  "aria-label": "屋根裏"
+}, React.createElement("path", {
+  d: "M14 86 L170 14 L326 86 Z",
+  className: k.attic ? 'wall' : 'rm off',
+  "data-xmas-novel-floor-room": "attic",
+  "data-on": k.attic ? '' : undefined
+}), k.road && React.createElement("g", {
+  className: "vane"
+}, React.createElement("line", {
+  x1: "170",
+  y1: "14",
+  x2: "170",
+  y2: "2"
+}), React.createElement("path", {
+  d: "M164 4 L176 4 L172 1"
+})), k.road && React.createElement("text", {
+  x: "182",
+  y: "10",
+  className: "out"
+}, "風見鶏"), k.attic ? React.createElement(React.Fragment, null, React.createElement("text", {
+  x: "150",
+  y: "62",
+  className: "lb",
+  textAnchor: "middle"
+}, "屋根裏"), React.createElement("text", {
+  x: "150",
+  y: "76",
+  className: "sb",
+  textAnchor: "middle"
+}, "ふだんは釘づけ")) : React.createElement("text", {
+  x: "170",
+  y: "68",
+  className: "q",
+  textAnchor: "middle"
+}, "？"), k.passage && React.createElement("g", {
+  "data-xmas-novel-floor-passage": ""
+}, React.createElement("path", {
+  d: "M270 92 L270 80",
+  className: "pass"
+}), React.createElement("rect", {
+  x: "258",
+  y: "76",
+  width: "24",
+  height: "5",
+  className: "board"
+}), React.createElement("text", {
+  x: "252",
+  y: "82",
+  className: "ps",
+  textAnchor: "end"
+}, k.attic ? 'はしごの上の板' : '行き止まりの板')));
+const XMAS_NOVEL_FLOOR_NOTES = Object.freeze([{
+  on: 'hall',
+  floor: '1階',
+  name: 'ホール',
+  text: 'もみの木・暖炉・柱時計。奥に2階への大きな階段'
+}, {
+  on: 'hall',
+  floor: '1階',
+  name: '玄関',
+  text: '脇に薪が背の高さまで積まれている'
+}, {
+  on: 'dining',
+  floor: '1階',
+  name: '食堂',
+  text: 'みんなで夕ごはんを食べた所。夜は窓が鏡のよう'
+}, {
+  on: 'kitchen',
+  floor: '1階',
+  name: '台所',
+  text: '脇に、世話役の使う細い裏の階段'
+}, {
+  on: 'pantry',
+  floor: '1階',
+  name: '食料庫',
+  text: '台所の奥。冬の分の蓄え'
+}, {
+  on: 'backdoor',
+  floor: '1階',
+  name: '裏口',
+  text: '台所の奥から、裏手の雪原へ出る扉'
+}, {
+  on: 'study',
+  floor: '1階',
+  name: '書斎',
+  text: '本と古い楽譜の匂い。窓から薪小屋が見える'
+}, {
+  on: 'mirror',
+  floor: '1階',
+  name: '鏡の廊下',
+  text: '人の背丈ほどの鏡が、壁いっぱいに並ぶ細い廊下'
+}, {
+  on: 'hall2',
+  floor: '2階',
+  name: '2階の廊下',
+  text: '客室の扉が並ぶ。上がり口は大きな階段と裏の階段'
+}, {
+  on: 'locked',
+  floor: '2階',
+  name: '開かずの部屋',
+  text: '2階の奥。イチーカが鍵を持つ'
+}, {
+  on: 'lockedIn',
+  floor: '2階',
+  name: '開かずの部屋の中',
+  text: '小さなベッドと木の作業机。机の上にオルゴール'
+}, {
+  on: 'field',
+  floor: '外',
+  name: '雪原',
+  text: '裏口の外に広がる。足あとがよく残る'
+}, {
+  on: 'shed',
+  floor: '外',
+  name: '薪小屋',
+  text: '裏手。もちまるが毎朝、薪を運んでくる'
+}, {
+  on: 'cliff',
+  floor: '外',
+  name: '崖',
+  text: '雪原の先。切り立っていて、下は深い'
+}, {
+  on: 'passage',
+  floor: '壁の中',
+  name: '壁の中の通り道',
+  text: 'ホールの暖炉わき・書斎の本棚の裏・鏡の廊下・2階の客室の壁の裏・薪小屋の床下へ枝分かれ。はしごは上へ'
+}, {
+  on: 'attic',
+  floor: '屋根裏',
+  name: '屋根裏',
+  text: 'ふだんは釘づけ。通り道のはしごの上から'
+}]);
+const XmasNovelFloor = ({
+  save,
+  inRead,
+  onBack
+}) => {
+  const sv = save && typeof save === 'object' ? save : {};
+  const k = xmasNovelFloorKnown(sv);
+  const shown = XMAS_NOVEL_FLOOR_NOTES.filter(n => k[n.on]);
+  const hidden = Object.keys(XMAS_NOVEL_FLOOR_SPOTS).filter(id => !k[id]).length;
+  return React.createElement(React.Fragment, null, inRead && React.createElement("div", {
+    className: "mh-nvd-dim mh-nvf-dim",
+    onClick: onBack
+  }), React.createElement("div", {
+    className: "mh-nvf",
+    "data-xmas-novel-floor": true,
+    "data-in-read": inRead ? '' : undefined,
+    onClick: ev => ev.stopPropagation()
+  }, React.createElement("style", null, XMAS_NOVEL_FLOOR_CSS), React.createElement("div", {
+    className: "mh-nvf-bar"
+  }, React.createElement("div", {
+    className: "mh-nvf-row"
+  }, React.createElement("button", {
+    type: "button",
+    className: "mh-nvf-back",
+    "data-xmas-novel-floor-back": true,
+    onClick: onBack
+  }, React.createElement("b", null, "‹"), inRead ? '読んでいた所へ' : '戻る'), React.createElement("h2", {
+    className: "mh-nv-serif mh-nvf-ttl"
+  }, "館の間取り")), React.createElement("div", {
+    className: "mh-nv-serif mh-nvf-sub"
+  }, "ペンション・シュプール")), React.createElement("div", {
+    className: "mh-nvf-body"
+  }, React.createElement("p", {
+    className: "mh-nvf-lead"
+  }, typeof xmasNovelWrap === 'function' ? xmasNovelWrap('物語を読み進めるほど、間取りが書き足されていきます。まだ出てきていない所は「？」') : '物語を読み進めるほど、間取りが書き足されていきます。まだ出てきていない所は「？」'), React.createElement("section", {
+    className: "mh-nvf-card",
+    "data-xmas-novel-floor-sec": "attic"
+  }, React.createElement("div", {
+    className: "mh-nv-serif mh-nvf-h"
+  }, "屋根裏"), React.createElement(XmasNovelFloorAttic, {
+    k: k
+  })), React.createElement("section", {
+    className: "mh-nvf-card",
+    "data-xmas-novel-floor-sec": "2f"
+  }, React.createElement("div", {
+    className: "mh-nv-serif mh-nvf-h"
+  }, "2階"), React.createElement(XmasNovelFloorUpper, {
+    k: k
+  })), React.createElement("section", {
+    className: "mh-nvf-card",
+    "data-xmas-novel-floor-sec": "1f"
+  }, React.createElement("div", {
+    className: "mh-nv-serif mh-nvf-h"
+  }, "1階と外", React.createElement("span", null, "上が裏手・下が玄関")), React.createElement(XmasNovelFloorGround, {
+    k: k
+  })), k.passage && React.createElement("div", {
+    className: "mh-nvf-key"
+  }, React.createElement("i", {
+    className: "pass"
+  }), "赤い点線は壁の中の通り道"), React.createElement("ul", {
+    className: "mh-nvf-notes",
+    "data-xmas-novel-floor-notes": true
+  }, shown.map(n => React.createElement("li", {
+    key: n.on + n.name
+  }, React.createElement("span", {
+    className: "fl"
+  }, n.floor), React.createElement("b", {
+    className: "mh-nv-serif"
+  }, n.name), React.createElement("span", {
+    className: "tx"
+  }, typeof xmasNovelWrap === 'function' ? xmasNovelWrap(n.text) : n.text)))), hidden > 0 && React.createElement("p", {
+    className: "mh-nvf-foot",
+    "data-xmas-novel-floor-hidden": hidden
+  }, "まだ伏せてある所が、あと", hidden, "つ"), React.createElement("p", {
+    className: "mh-nvf-foot"
+  }, typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋割りは目安です') : '部屋の広さ・向き・部屋割りは目安です'))));
+};
+const XMAS_NOVEL_FLOOR_CSS = `
+.mh-nvf { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #e2d9c4; animation: mh-nv-fade .2s ease both;
+  background: radial-gradient(90% 50% at 50% 10%, rgba(120,96,60,.16), transparent 70%), radial-gradient(120% 80% at 50% 30%, #17120d, #050304 72%); }
+.mh-nvf[data-in-read] { top: 30px; border-radius: 16px 16px 0 0; box-shadow: 0 -1px 0 1px rgba(109,11,18,.8), 0 -14px 30px rgba(0,0,0,.85); }
+.mh-nvf-dim { position: absolute; inset: 0; z-index: 11; background: rgba(0,0,0,.6); }
+.mh-nvf-bar { flex: none; padding: calc(max(8px, env(safe-area-inset-top)) + 2px) 12px 6px; background: linear-gradient(#0b0807 82%, rgba(11,8,7,0)); }
+.mh-nvf[data-in-read] .mh-nvf-bar { padding-top: 10px; }
+.mh-nvf-row { display: flex; align-items: center; gap: 8px; }
+.mh-nvf-back { flex: none; display: flex; align-items: center; gap: 3px; min-width: 44px; height: 44px; padding: 0 12px 0 8px; border-radius: 8px; background: rgba(6,4,4,.85); box-shadow: 0 0 0 1px rgba(163,22,31,.8); color: #e2d9c4; font-size: 14px; font-weight: 800; }
+.mh-nvf-back b { font-size: 21px; line-height: 1; margin-top: -2px; }
+.mh-nvf-ttl { flex: 1; min-width: 0; text-align: center; margin-right: 52px; font-size: 20px; font-weight: 900; letter-spacing: .18em; color: #e8cf8f; }
+.mh-nvf-sub { text-align: center; font-size: 11px; letter-spacing: .3em; color: #a89a7e; margin-top: 2px; }
+.mh-nvf-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 40px; }
+.mh-nvf-body > * { max-width: 440px; margin-left: auto; margin-right: auto; }
+.mh-nvf-lead { font-size: 12px; color: #cfc4ab; text-align: center; margin: 4px auto 10px; line-height: 1.6; }
+.mh-nvf-card { margin-bottom: 10px; padding: 8px 8px 6px; background: linear-gradient(180deg, #221a13, #16110c); box-shadow: 0 0 0 1px rgba(201,180,138,.22), 0 6px 14px rgba(0,0,0,.55), inset 0 0 22px rgba(0,0,0,.45); border-radius: 2px; }
+.mh-nvf-h { font-size: 14px; font-weight: 900; letter-spacing: .2em; color: #e8cf8f; margin: 0 2px 4px; display: flex; align-items: baseline; gap: 8px; }
+.mh-nvf-h span { font-size: 10px; letter-spacing: .06em; color: #a89a7e; font-weight: 700; }
+.mh-nvf-svg { display: block; width: 100%; height: auto; font-family: "BIZ UDMincho", "Noto Serif JP", "Hiragino Mincho ProN", serif; }
+.mh-nvf-svg .wall { fill: rgba(232,214,170,.04); stroke: #c9b48a; stroke-width: 2; }
+.mh-nvf-svg .rm { fill: rgba(232,214,170,.05); stroke: #9c8a66; stroke-width: 1.1; }
+.mh-nvf-svg .rm.off { fill: rgba(0,0,0,.28); stroke: #5d5140; stroke-dasharray: 3 3; }
+.mh-nvf-svg .cor { fill: rgba(232,214,170,.1); stroke: #9c8a66; stroke-width: 1.1; }
+.mh-nvf-svg .lb { fill: #eee3c8; font-size: 12px; font-weight: 800; }
+.mh-nvf-svg .sb { fill: #b9ab8c; font-size: 9px; }
+.mh-nvf-svg .out { fill: #d7e2ea; font-size: 10.5px; font-weight: 700; }
+.mh-nvf-svg .q { fill: #6d604c; font-size: 16px; font-weight: 900; }
+.mh-nvf-svg .qs { fill: #8a6a5a; font-size: 12px; font-weight: 900; }
+.mh-nvf-svg .snow { fill: rgba(200,220,235,.07); }
+.mh-nvf-svg .cliff { fill: rgba(30,36,44,.9); stroke: #8fa3b3; stroke-width: 1; }
+.mh-nvf-svg .foot { fill: none; stroke: rgba(215,226,234,.55); stroke-width: 1.4; stroke-dasharray: 1 4; stroke-linecap: round; }
+.mh-nvf-svg .road { fill: none; stroke: rgba(215,226,234,.4); stroke-width: 6; stroke-linecap: round; }
+.mh-nvf-svg .door { fill: #c9b48a; } .mh-nvf-svg .door.shut { fill: #7a2a24; }
+.mh-nvf-svg .tree { fill: #3f6b45; stroke: #77a27a; stroke-width: .6; }
+.mh-nvf-svg .clock { fill: #5a3d24; stroke: #c9a36a; stroke-width: .8; }
+.mh-nvf-svg .fire { fill: #7a3b1c; stroke: #e0904a; stroke-width: .8; }
+.mh-nvf-svg .wood { fill: #6a4a2c; stroke: #a98257; stroke-width: .6; }
+.mh-nvf-svg .board { fill: #6a4a2c; stroke: #c9a36a; stroke-width: .6; }
+.mh-nvf-svg .st rect { fill: rgba(232,214,170,.06); stroke: #9c8a66; stroke-width: .8; } .mh-nvf-svg .st line { stroke: #9c8a66; stroke-width: .6; }
+.mh-nvf-svg .mir line { stroke: #c7d6e0; stroke-width: 2.4; opacity: .7; }
+.mh-nvf-svg .vane line, .mh-nvf-svg .vane path { stroke: #c9b48a; stroke-width: 1.2; fill: none; }
+.mh-nvf-svg .pass { fill: none; stroke: #d0343c; stroke-width: 1.8; stroke-dasharray: 4 3; }
+.mh-nvf-svg .up { fill: #d0343c; }
+.mh-nvf-svg .nd circle { fill: #d0343c; stroke: #2a0b0b; stroke-width: .8; }
+.mh-nvf-svg .nd text, .mh-nvf-svg .ps { fill: #f0a8a8; font-size: 9px; font-weight: 700; }
+.mh-nvf-key { font-size: 11px; color: #f0a8a8; display: flex; align-items: center; gap: 6px; margin: 0 auto 8px; }
+.mh-nvf-key i { display: inline-block; width: 26px; border-top: 2px dashed #d0343c; }
+.mh-nvf-notes { list-style: none; margin: 6px auto 8px; padding: 0; }
+.mh-nvf-notes li { display: grid; grid-template-columns: 3.6em 6.4em 1fr; gap: 6px; align-items: baseline; padding: 6px 2px; border-bottom: 1px solid rgba(201,180,138,.14); font-size: 12px; }
+.mh-nvf-notes .fl { font-size: 10px; color: #a89a7e; }
+.mh-nvf-notes b { color: #eee3c8; font-size: 12.5px; }
+.mh-nvf-notes .tx { color: #cfc4ab; line-height: 1.5; }
+.mh-nvf-foot { font-size: 11px; color: #a89a7e; text-align: center; margin: 6px auto 0; }
 `;
 const XMAS_NOVEL_DEATHS_SEEN_KEY = 'mh_xmas_novel_deaths_seen_v1';
 const xmasNovelDeathsSeenNormalize = raw => {
