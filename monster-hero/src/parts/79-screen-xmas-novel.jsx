@@ -2309,6 +2309,8 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C12-6': 'silence', 'C12-7': 'melo_erfolg_piano',
   // 雰囲気の点検(MOOD.md): 怖い・悲しい山場の頭から明るい曲を鳴らさない。曲は抱きとめる所・ほっとした所から(下の切り替え)
   'C9-2e': 'silence', 'C9-2k': 'silence', 'C9-2m': 'silence', 'PQ-14': 'silence', 'PO-6': 'silence', 'END-PO2': 'melo_erfolg_piano', 'OUT-JS': 'silence',
+  // 亡霊ルート(2026-12-02 社長「良い展開かもだけど、死にまくったのに音楽が明るすぎる」): 母に語りかける所は静かな短調のピアノ、朝になってから少しだけ温かい曲へ(下の切り替え)
+  'END-KG1': 'melo_erfolg_piano',
 });
 //  2026-11-29 社長「BGMを多く使いすぎてる。もっと環境音やSEで演出をしたほうがいい」: 推理サウンドノベルの手本どおり、曲は「ここぞ」の場面だけで鳴らす。
 //    鳴らすのは: 結末の札(END-*)・外側(画面の前で)・環境音の無い場所(町・助手たち)・下の表の場面。ほかの場面は曲を止め、場所の環境音(xmasNovelAmbientOf)と帯の音で空気を作る。
@@ -2351,6 +2353,7 @@ const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'C9-2': [['9-2-26', 'close_to_your_heart_alt']], 'C9-2e': [['DE-9-2-12b', 'close_to_your_heart_alt']],
   'C9-2k': [['DK-9-2-9b', 'close_to_your_heart_alt']], 'C9-2m': [['DM-9-2-12b', 'close_to_your_heart_alt']],
   'PQ-14': [['PQ-14-9', 'melo_erfolg_piano']], 'OUT-JS': [['OUT-JS-2', 'close_to_your_heart_alt']], 'END-G3': [['G3-7', 'silence']],
+  'END-KG1': [['KG1-16', 'close_to_your_heart_alt']], // 母が眠り、吹雪がやんだ朝から少しだけ温かく
 });
 //  歌の入った曲を、まちがって鳴らさないための網(台本データの古い曲の鍵が残っていても、声の無い曲へ替える)
 const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
@@ -2897,6 +2900,14 @@ const xmasNovelVolumeNormalize = (raw) => {
 const XMAS_NOVEL_VOLUME_CURVE = Object.freeze({ bgm: 4, se: 3, amb: 3, clock: 3 });
 const xmasNovelVolumeScale = (pct, k = 3) => (pct <= 0 ? 0 : Math.pow(Math.min(100, pct) / 100, k));
 const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return Object.fromEntries(['bgm', 'se', 'amb', 'clock'].map((k) => [k, xmasNovelVolumeScale(v[k], XMAS_NOVEL_VOLUME_CURVE[k])])); };
+// 雪の栞の知らせ(r1202-013・エンジンの部品から移した。中身は同じ): 更新の前に真エンドを見ていた人へ、題の画面で1回だけ「新しい栞」を知らせた印。
+//  新しいキー mh_xmas_novel_ghost_notice_v1(値は '1')。mh_xmas_novel_v1 は形も中身も変えない(⑦)。'1' 以外(無い・壊れている)は「まだ知らせていない」。
+//  端末の保存が使えない(読むと例外)ときは、毎回出さないよう「知らせた」とみなす
+const XMAS_NOVEL_SNOW_NOTICE_KEY = 'mh_xmas_novel_ghost_notice_v1';
+const xmasNovelSnowNoticeDone = () => { try { return window.localStorage.getItem(XMAS_NOVEL_SNOW_NOTICE_KEY) === '1'; } catch (e) { return true; } };
+const xmasNovelSnowNoticeMark = () => { try { window.localStorage.setItem(XMAS_NOVEL_SNOW_NOTICE_KEY, '1'); } catch (e) { /* 書けない端末は何もしない */ } };
+// 題の画面で知らせるか: 雪の栞を持っていて(真エンドを見た)、まだ知らせていない
+const xmasNovelSnowNoticeDue = (endings) => xmasNovelBookmarks(endings).includes('snow') && !xmasNovelSnowNoticeDone();
 const xmasNovelVolumeLoad = async () => { try { return xmasNovelVolumeNormalize(await storeGet(XMAS_NOVEL_VOLUME_KEY, null, false)); } catch (e) { return xmasNovelVolumeNormalize(null); } };
 const xmasNovelVolumeStore = async (vol) => { try { await storeSet(XMAS_NOVEL_VOLUME_KEY, xmasNovelVolumeNormalize(vol), false); return true; } catch (e) { return false; } };
 const xmasNovelVolumeApply = (vol) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setNovelVolume === 'function') Audio_.setNovelVolume(vol ? xmasNovelVolumeScales(vol) : null); } catch (e) { /* 音が出せなくても読み進める */ } };
