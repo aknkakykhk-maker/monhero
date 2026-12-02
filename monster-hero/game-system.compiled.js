@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2ca89fcedf9d67f4
+// source-sha256: 1e9d162c243a3267
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -131040,7 +131040,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "7-R1-4",
       "t": "line",
       "w": "momosuke",
-      "x": "……ねえ。今、屋根裏のほうから、きゅうちゃんの声がした",
+      "x": "……ねえ。今、屋根裏のほうから、誰かの声がした……",
       "e": "surprise",
       "k": "C7-R1:7-R1-4"
     }, {
@@ -134731,7 +134731,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-2-1",
       "t": "line",
       "w": "momosuke",
-      "x": "ねえ、みんな！ 今、屋根裏から、きゅうちゃんの声がした！ 『ほい』って！",
+      "x": "ねえ、みんな！ 今、屋根裏から、誰かの声がした！ ほんとだよ！",
       "e": "surprise",
       "k": "C10-2:10-2-1"
     }, {
@@ -134758,7 +134758,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-2-3c",
       "t": "line",
       "w": "momosuke",
-      "x": "ちがうもん……。『ほい』って、言ったもん……",
+      "x": "ちがうもん……。風じゃないもん。ちゃんと、しゃべってたもん……",
       "e": "crying",
       "k": "C10-2:10-2-3c"
     }, {
@@ -134772,7 +134772,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "q",
       "id": "A10",
       "kind": "action",
-      "x": "屋根裏から、いなくなったはずの声——",
+      "x": "屋根裏から、誰かの声——",
       "replies": {},
       "label": "行動の選択",
       "options": [{
@@ -134836,7 +134836,7 @@ const XMAS_NOVEL_SCRIPT = {
       "id": "10-2-4c",
       "t": "line",
       "w": "momosuke",
-      "x": "……ドラちゃん。もも、うそついてないよ。ほんとに、きゅうちゃんの声だったの",
+      "x": "……ドラちゃん。もも、うそついてないよ。ほんとに、誰かの声だったの",
       "e": "troubled",
       "k": "C10-2:10-2-4c"
     }, {
