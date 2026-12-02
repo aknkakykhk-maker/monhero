@@ -2337,7 +2337,8 @@
         "subdivisionsPerBeat": 4,
         "source": "command"
       },
-      "chartIntensity": "mild"
+      "chartIntensity": "mild",
+      "handFinish": "smooth"
     },
     "reason_short": {
       "flowPlacement": true,
@@ -2352,7 +2353,8 @@
         "subdivisionsPerBeat": 4,
         "source": "command"
       },
-      "chartIntensity": "mild"
+      "chartIntensity": "mild",
+      "handFinish": "smooth"
     }
   }
 }
