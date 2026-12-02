@@ -3748,7 +3748,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           </div>
         </div>
       )}
-        {mode !== 'map' && mode !== 'endings' && mode !== 'deaths' && <div className="mh-nv-top"><span className="mh-nv-where" />{volBtn}<button type="button" className="mh-nv-btn" data-xmas-novel-close onClick={close} aria-label="閉じる"><X size={18} /></button></div>}
+        {mode !== 'map' && mode !== 'endings' && mode !== 'deaths' && mode !== 'floor' && <div className="mh-nv-top"><span className="mh-nv-where" />{volBtn}<button type="button" className="mh-nv-btn" data-xmas-novel-close onClick={close} aria-label="閉じる"><X size={18} /></button></div>}
         {/* 長い一覧(エンドヒストリー15件など)が上ではみ出さないよう、中央寄せは子の my-auto で(justify-center だと上が切れてスクロールで戻れない) */}
         <div className="mh-nv-bootbody absolute inset-0 flex flex-col items-center overflow-y-auto px-4 pb-16">
           {mode === 'title' && (
@@ -3774,6 +3774,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                     // 見取り図(r1126-112 追記6): 見た所を押すと、そこから読み始められる。1度も読んでいなければ押せない
                     typeof XmasNovelMap === 'function' ? { key: 'map', label: '見取り図', attr: { 'data-xmas-novel-map-open': '' }, off: !(save.read && save.read.length), offHint: '1度読むと開きます', on: () => setMode('map') } : null,
                     typeof XmasNovelProfile === 'function' ? { key: 'profile', label: '人物調書', attr: { 'data-xmas-novel-profile-open': '' }, on: () => setMode('profile') } : null,
+                    // 館の間取り(r1202-018): ペンションの全体像。読んだ場面の所だけ描き足す。第1章のはじめを読むまで押せない
+                    typeof XmasNovelFloor === 'function' ? { key: 'floor', label: '館の間取り', attr: { 'data-xmas-novel-floor-open': '' }, off: !xmasNovelFloorOpen(save), offHint: '読みはじめると開きます', on: () => setMode('floor') } : null,
                     // 遺された影(見た死の図鑑・r1126-115 追記34)。1つも見ていない間は押せない。新しく見た死があると、ふちが一度だけ赤く灯る
                     typeof XmasNovelDeaths === 'function' ? (() => { const dc = xmasNovelDeathsCount(S, save); return { key: 'deaths', label: '遺された影', cnt: dc.open.length ? `${dc.open.length}頁` : '', attr: { 'data-xmas-novel-deaths-open': '', 'data-glow': deathsSeen && dc.open.some((id) => !deathsSeen.includes(id)) ? '' : undefined }, off: !dc.open.length, offHint: '死を見ると綴じられます', on: () => setMode('deaths') }; })() : null,
                     typeof XmasNovelRank === 'function' ? { key: 'ranking', label: 'ほかの探偵たち', attr: { 'data-xmas-novel-ranking': '' }, on: () => setMode('ranking') } : null,
@@ -3803,6 +3805,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <XmasNovelMap script={S} save={save} route={route} playerName={playerName} onRedo={redoFrom} onGuide={startGuide} onBack={backFromRedo} onClose={() => setMode('title')} />
           )}
           {mode === 'profile' && typeof XmasNovelProfile === 'function' && <XmasNovelProfile save={save} onBack={() => setMode('title')} />}
+          {mode === 'floor' && typeof XmasNovelFloor === 'function' && <XmasNovelFloor save={save} onBack={() => setMode('title')} />}
           {mode === 'deaths' && typeof XmasNovelDeaths === 'function' && <XmasNovelDeaths script={S} save={save} route={route} onBack={() => setMode('title')} onJump={redoFrom} />}
           {mode === 'ranking' && typeof XmasNovelRank === 'function' && <XmasNovelRank script={S} off={rankOff} onBack={() => setMode('title')} />}
           {/* 綴じた結末(台帳 r1126-115 追記23): 種類ごとの頁の束。部品は 79-xmas-novel-ends.jsx。戻るは左上に固定 */}
@@ -4046,8 +4049,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       {sheet === 'deaths' && save && typeof XmasNovelDeaths === 'function' && (
         <XmasNovelDeaths script={S} save={save} route={route} inRead onBack={() => setSheet(null)} onJump={redoFrom} />
       )}
+      {/* 読んでいる途中の「館の間取り」(≡ から・r1202-018)。閉じると読んでいた行へ */}
+      {sheet === 'floor' && save && typeof XmasNovelFloor === 'function' && (
+        <XmasNovelFloor save={save} inRead onBack={() => setSheet(null)} />
+      )}
       {volSheet}
-      {sheet && sheet !== 'map' && sheet !== 'endings' && sheet !== 'deaths' && (
+      {sheet && sheet !== 'map' && sheet !== 'endings' && sheet !== 'deaths' && sheet !== 'floor' && (
         <div className={`mh-nv-sheet${q ? ' q' : ''}`} data-xmas-novel-sheet={typeof sheet === 'string' ? sheet : sheet.kind}
           onClick={() => { if (typeof sheet === 'string') setSheet(null); }}>
           {/* 選択肢を待つ間は、黒いサンタの影を出さない(危ない選択の飾りにしない・台帳 r1129) */}
@@ -4158,6 +4165,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 )}
                 {typeof XmasNovelDeaths === 'function' && xmasNovelDeathsCount(S, save).open.length > 0 && (
                   <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-menu-deaths onClick={() => setSheet('deaths')}>遺された影</button>
+                )}
+                {typeof XmasNovelFloor === 'function' && xmasNovelFloorOpen(save) && (
+                  <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-menu-floor onClick={() => setSheet('floor')}>館の間取り</button>
                 )}
                 <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={() => { setSheet(null); persist(saveRef.current, true); setSt(null); setMode('title'); }}>事件簿のタイトルへ</button>
                 <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる(イベントの画面へ)</button>
