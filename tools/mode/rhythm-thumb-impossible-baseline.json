@@ -402,7 +402,15 @@
   "three_y_three_s/MASTER/landscape": 0,
   "three_y_three_s/MASTER/portrait": 0,
   "three_y_three_s/HELL/landscape": 0,
-  "three_y_three_s/HELL/portrait": 0
+  "three_y_three_s/HELL/portrait": 0,
+  "reason/MASTER/landscape": 0,
+  "reason/MASTER/portrait": 0,
+  "reason/HELL/landscape": 0,
+  "reason/HELL/portrait": 0,
+  "reason_short/MASTER/landscape": 0,
+  "reason_short/MASTER/portrait": 0,
+  "reason_short/HELL/landscape": 0,
+  "reason_short/HELL/portrait": 0
  },
  "history": [
   {

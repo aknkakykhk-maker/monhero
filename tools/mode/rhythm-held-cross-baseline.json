@@ -201,7 +201,11 @@
   "glass_crown_short/MASTER": 0,
   "glass_crown_short/HELL": 0,
   "three_y_three_s/MASTER": 0,
-  "three_y_three_s/HELL": 0
+  "three_y_three_s/HELL": 0,
+  "reason/MASTER": 0,
+  "reason/HELL": 0,
+  "reason_short/MASTER": 0,
+  "reason_short/HELL": 0
  },
  "history": [
   {

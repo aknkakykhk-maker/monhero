@@ -476,6 +476,16 @@
   "glass_crown_short/hard": "fd9cd0dd85660e4d",
   "glass_crown_short/expert": "78e2504122496b23",
   "glass_crown_short/master": "e34275522da70bc9",
+  "reason/easy": "710a378c4dee2a64",
+  "reason/normal": "9d91127a0d448d75",
+  "reason/hard": "9783919894bc7b45",
+  "reason/expert": "f1e83bcac9aeb73d",
+  "reason/master": "87f41b10d56feca2",
+  "reason_short/easy": "175868bca9e5e7a9",
+  "reason_short/normal": "3e911c5f89b68dbd",
+  "reason_short/hard": "31f86fa699051a70",
+  "reason_short/expert": "be70e3ff856e12f3",
+  "reason_short/master": "c8c938ee3a95de11",
   "three_y_three_s/easy": "9268fd6956debf3b",
   "three_y_three_s/normal": "0f3d5fada20bfdc2",
   "three_y_three_s/hard": "5a02742762061eab",
@@ -591,6 +601,8 @@
   "winter_fall_short/hell": "9884e50326e14940",
   "glass_crown/hell": "b1d9995c4468e716",
   "glass_crown_short/hell": "48a09c134d878697",
+  "reason/hell": "61a1dac2814f2d6e",
+  "reason_short/hell": "79458291511f0fe4",
   "three_y_three_s/hell": "86de881618dc56b8",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
@@ -1410,6 +1422,24 @@
     "three_y_three_s/expert",
     "three_y_three_s/master",
     "three_y_three_s/hell"
+   ]
+  },
+  {
+   "at": "2026-12-03 03:57",
+   "reason": "新曲 Reason を公開",
+   "changed": [
+    "reason/easy",
+    "reason/normal",
+    "reason/hard",
+    "reason/expert",
+    "reason/master",
+    "reason_short/easy",
+    "reason_short/normal",
+    "reason_short/hard",
+    "reason_short/expert",
+    "reason_short/master",
+    "reason/hell",
+    "reason_short/hell"
    ]
   }
  ]
