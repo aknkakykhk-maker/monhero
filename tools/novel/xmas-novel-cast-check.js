@@ -122,7 +122,9 @@ Object.keys(T.at).forEach((sid) => sidesOf(sid).forEach((v) => {
 Object.keys(T.rows).forEach((k) => {
   const [sid, i] = k.split('#');
   Object.keys(T.rows[k]).forEach((v) => {
-    const flags = { f_A1: Number(v.split('=')[1]) || 0 };
+    // 表の組(「f_A1=2&f_kg1=0…」)を全部フラグに戻す(並び行の条件に f_A1 以外のフラグが出る道・r1202-013 カノンの亡霊)
+    const flags = {};
+    v.split('&').forEach((kv) => { const [fk, fv] = kv.split('='); if (fk) flags[fk] = Number(fv) || 0; });
     const want = E.xmasNovelCastAt(S, { scene: sid, idx: Number(i), flags, ans: {} }, { before: true });
     T.rows[k][v].forEach((st) => { if (K(st) !== K(want)) fail(`${sid} の ${i} 行目へ跳ぶ道(${v}): 跳んだ先の状態「${show(st)}」が、表の「${show(want)}」と違う`); });
   });
