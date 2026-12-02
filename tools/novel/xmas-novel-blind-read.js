@@ -6,6 +6,8 @@
 //       … 送る本文(blind.txt)と問い(prompt.txt)だけを作る。API は使わない
 //   node tools/novel/xmas-novel-blind-read.js --runs 3 --out <ディレクトリ>   (ANALYSIS_GATEWAY_TOKEN=proxy)
 //       … 同じ本文を N 回(3まで)並べて送り、run-1.json… と summary.txt を書く。1回およそ 0.5 ドル
+//   node tools/novel/xmas-novel-blind-read.js --text <あらすじ.txt> --runs 2 --out <ディレクトリ>
+//       … 台本の代わりに、設計の仮組み(あらすじ)を読ませる
 //   node tools/novel/xmas-novel-blind-read.js --summarize <ディレクトリ>
 //       … 書いてある run-*.json から集計だけやり直す
 //
@@ -129,7 +131,7 @@ const summarize = (dir) => {
 const main = async () => {
   if (args.includes('--summarize')) { const d = path.resolve(argOf('--summarize')); const s = summarize(d); fs.writeFileSync(path.join(d, 'summary.txt'), `${s}\n`); console.log(s); return 0; }
   fs.mkdirSync(OUT, { recursive: true });
-  const text = buildText();
+  const text = argOf('--text') ? fs.readFileSync(path.resolve(argOf('--text')), 'utf8') : buildText(); // --text <ファイル>: 設計のあらすじ(仮組み)を読ませる
   const prompt = `${text}\n\n――――――――――\n${QUESTION}`;
   fs.writeFileSync(path.join(OUT, 'blind.txt'), text);
   fs.writeFileSync(path.join(OUT, 'prompt.txt'), prompt);
