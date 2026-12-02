@@ -2954,7 +2954,7 @@ const XmasNovelBootMarks = ({ got, total, best = null, now = null }) => {
   );
 };
 // ---- しおり帳(2026-11-30 社長「持っているしおりが分かりづらい・栞の意味もわからない」) ----
-//  6本の枠を並べ、持っている物は色つき、まだの物は伏せた枠。押すと、まだの物は手に入れる手がかり(真エンドの推理に触れない程度)、
+//  栞の数だけ枠を並べ、持っている物は色つき、まだの物は伏せた枠。押すと、まだの物は手に入れる手がかり(真エンドの推理に触れない程度)、
 //  持っている物は、開いた選択肢のある章と、そこから行ける結末を何個見たか。持っているかは見たエンドから毎回数える(保存は増やさない・⑦)
 const XMAS_NOVEL_BOOKMARK_HINTS = Object.freeze({
   red: '真グッドの結末を見たうえで、犯人を名指しする結末をいくつも見る',
@@ -2963,6 +2963,7 @@ const XMAS_NOVEL_BOOKMARK_HINTS = Object.freeze({
   silver: '真グッドの結末を見たうえで、迷宮入りの結末と、真相の先にあるもう一つの結末を見る',
   white: '紅・灰・緑・銀の4本の栞をそろえる',
   pink: '真グッドの結末を見たうえで、仮面の夜の結末を全部見る',
+  snow: '真グッドの結末を見る(閉じこもった夜。誰かのノートに、もう1行)',
 });
 // しおりで開く選択肢がある章の名前(台本の選択肢の条件 bm_* から。保存は使わない)
 let xmasNovelBookmarkWhereCache = null;
@@ -3108,6 +3109,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [mode, setMode] = useState('title'); // title / read / endings / chapters / ranking(r1126-107)
   // 遺された影で前に見た死(目次のふちを灯すかどうか)。題の画面へ戻るたびに読み直す(図鑑を開くと見た物になる・r1126-115 追記34)
   const [deathsSeen, setDeathsSeen] = useState(null);
+  // 雪の栞の知らせ(r1202-013): 更新の前に真エンドを見ていた人へ、題の画面で1回だけ。出したらすぐ印を付ける
+  const [snowNotice, setSnowNotice] = useState(false);
+  useEffect(() => {
+    if (mode !== 'title' || !save || typeof xmasNovelSnowNoticeDue !== 'function') return;
+    if (xmasNovelSnowNoticeDue(save.endings)) { setSnowNotice(true); xmasNovelSnowNoticeMark(); }
+  }, [mode, save]);
   useEffect(() => {
     if (mode !== 'title' || typeof xmasNovelDeathsSeenLoad !== 'function') return undefined;
     let alive = true;
@@ -3487,6 +3494,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       if (typeof xmasNovelRankNote === 'function') xmasNovelRankNote({ k: 'end', id: ending.id }, { off: rankOff, script: S }); // ランキング(r1126-107)。見返すときは通らない
       if (guideRef.current) putGuide(null); // 結末に着いたら、案内はおしまい
       const marksNew = xmasNovelBookmarks(s.endings).filter((id) => !marksBefore.includes(id));
+      if (marksNew.includes('snow') && typeof xmasNovelSnowNoticeMark === 'function') xmasNovelSnowNoticeMark(); // 結末の札で知らせたので、題の画面では出さない(r1202-013)
       persist(s, true);
       setSt(next); setSkip(false); setSheet(null);
       setCard({ kind: 'ending', ending, retry: !!after, fresh: firstTime, count: xmasNovelRunBest(S, s, runsRef.current).n, countRun: xmasNovelRunBest(S, s, runsRef.current).run, total: xmasNovelScoreGroups(S).length, marks: marksNew });
@@ -3779,6 +3787,15 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 })()}
               </div>
               {(() => { const b = xmasNovelRunBest(S, save, runs); const nw = xmasNovelRunNow(S, save, runs); return <XmasNovelBootMarks got={b.n} total={perfectTotal} best={b} now={{ run: (runs && runs.run) || 1, ...nw }} />; })()}
+              {snowNotice && (() => { const b = xmasNovelBookmarkOf('snow'); return b ? (
+                <div className="mh-nv-ribbon-got" style={{ '--rb': b.tone, '--rb-d': '0.2s' }} data-xmas-novel-snow-notice="">
+                  <div className="book" aria-hidden="true"><span className="rb" /></div>
+                  <div className="txt">
+                    <div className="mh-nv-serif nm" style={JA_LABEL_STYLE}>{jaWrap(`新しい栞が挟まりました: ${b.name}`)}</div>
+                    <div className="mh-nv-serif sub" style={JA_LABEL_STYLE}>{jaWrap(b.got)}</div>
+                  </div>
+                </div>
+              ) : null; })()}
               <XmasNovelBookmarkBook script={S} endings={save.endings} />
                           </div>
           )}
@@ -3998,6 +4015,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                     <div className="txt">
                       <div className="mh-nv-serif nm" style={JA_LABEL_STYLE}>{jaWrap(`${b.name}を手に入れた`)}</div>
                       <div className="mh-nv-serif sub" style={JA_LABEL_STYLE}>{jaWrap(`頁のあいだに、${b.color}リボンが挟まっていた`)}</div>
+                      {b.got ? <div className="mh-nv-serif sub" style={JA_LABEL_STYLE} data-xmas-novel-mark-got-note>{jaWrap(b.got)}</div> : null}
                     </div>
                   </div>
                 ) : null; })}

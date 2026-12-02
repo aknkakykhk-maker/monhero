@@ -39,7 +39,18 @@ const follow = (plan, seen) => {
 const bad = [];
 let slow = 0; let maxSteps = 0; let maxMs = 0;
 const t0 = Date.now();
+// 案内しない頁(理由つき・79-xmas-novel-guide.jsx の XMAS_NOVEL_GUIDE_NONE と同じ)。すぐ null が返ることだけ見る
+//  END-KG4: 推理をわざと外して着く結末。案内は同じ問いで「外してから当てる」道を示せない(ミハリの点検 #8584・2026-12-02)
+const GUIDE_NONE = { 'END-KG4': '推理をわざと外して着く結末' };
+Object.keys(GUIDE_NONE).forEach((id) => {
+  if (!ids.includes(id)) { bad.push(`${id}: 案内しない頁が台本に無い(表から消す)`); return; }
+  const t = Date.now();
+  const plan = E.xmasNovelGuidePlan(S, { endings: ids.filter((x) => x !== id), read: [] }, id);
+  if (plan) bad.push(`${id}: 案内しない頁なのに道が返った`);
+  if (Date.now() - t > 50) bad.push(`${id}: 案内しない頁の判定が遅い(${Date.now() - t}ms)`);
+});
 ids.forEach((id) => {
+  if (GUIDE_NONE[id]) return;
   const seen = { endings: ids.filter((x) => x !== id), read: [] };
   const t = Date.now();
   const plan = E.xmasNovelGuidePlan(S, seen, id);

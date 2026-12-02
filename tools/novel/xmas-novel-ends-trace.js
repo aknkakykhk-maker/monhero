@@ -77,6 +77,12 @@ const ROUTES = [
   { name: '視点の編 ドラ、名前を呼ぶ(もしも)', want: 'END-PD2', from: 'APD1', picks: { A2: 'go:PD-1', APD1: 'go:PD-Y' }, seen: ['END-G'], short: true },
   { name: '視点の編 えるびん、カメラを離さない', want: 'END-PE1', from: 'APE0', picks: { APE0: 'go:PE-1', APE1: 'opt:0' }, seen: ['END-G'] },
   { name: '視点の編 えるびん、カメラを差し出す(もしも)', want: 'END-PE2', from: 'APE1', picks: { APE0: 'go:PE-1', APE1: 'go:PE-Y' }, seen: ['END-G'], short: true },
+  // r1202-013 カノンの亡霊(雪の栞=真エンドのあと・閉じこもりの夜の終わりに AKG0)。外した道へは Q7a でみゅあを選ぶ
+  { name: 'もしも カノンの亡霊、きゅうこが母を眠らせる', want: 'END-KG1', from: 'AKG0', picks: { Q7a: 'myua', A10q: 'go:C10-Q1', AKG0: 'go:KG-1', AKG1: 'go:KG-3', AKG2: 'go:KG-4', AKG3: 'opt:0' }, seen: ['END-G'], panel: { ichika: 'dead', kiki: 'dead' } },
+  { name: 'もしも カノンの亡霊、暖炉のそばで朝を待つ(皆殺し)', want: 'END-KG2', from: 'AKG1', picks: { Q7a: 'myua', A10q: 'go:C10-Q1', AKG0: 'go:KG-1', AKG1: 'go:KG-X1' }, seen: ['END-G'], panel: { myua: 'dead', dra: 'dead', Q: 'dead', P: 'dead' }, short: true },
+  { name: 'もしも カノンの亡霊、母と一緒に行く', want: 'END-KG3', from: 'AKG3', picks: { Q7a: 'myua', A10q: 'go:C10-Q1', AKG0: 'go:KG-1', AKG1: 'go:KG-3', AKG2: 'go:KG-4', AKG3: 'go:END-KG3' }, seen: ['END-G'], short: true },
+  { name: 'もしも カノンの亡霊、問いを3つとも外して「どうして」(誰も残らない)', want: 'END-KG4', from: 'QKG1', picks: { Q7a: 'myua', A10q: 'go:C10-Q1', AKG0: 'go:KG-1', AKG1: 'go:KG-3', AKG2: 'go:KG-4', QKG1: 'miss', QKG2: 'miss', QKG3: 'miss', AKG3: 'go:KG-13', AKG4: 'go:END-KG4' }, seen: ['END-G'], panel: { myua: 'dead', dra: 'dead', Q: 'dead', P: 'dead' } },
+  { name: '雪の栞が無い周は AKG0 が出ずに閉じこもりの朝へ', want: 'END-NK', from: 'A10q', picks: { Q7a: 'myua', A10q: 'go:C10-Q1', Q11k: 'kyuko' }, noQ: 'AKG0', short: true },
   { name: '真グッドの前は C6-4 にえるびんの編は出ない', want: 'END-X3', from: 'A6', picks: { A6: 'danger' }, noOpt: { APE0: 'PE-1' }, short: true },
   // r1126-115 視点の編 ききの編(真グッドのあと、第5章 C5-1 の最後に新しい選択 APK0)
   { name: '視点の編 きき、みんなと冷たい空気をたどる', want: 'END-PK1', from: 'APK0', picks: { APK0: 'go:PK-1', APK1: 'opt:0' }, seen: ['END-G'] },
@@ -199,6 +205,7 @@ const run = (side, route) => {
   let st = route.start ? E.xmasNovelSettle(S, E.xmasNovelJump(S, E.xmasNovelFreshCur(S), route.start, SEEN), SEEN) : E.xmasNovelSettle(S, E.xmasNovelFreshCur(S), SEEN);
   const deaths = []; // 道の上で亡くなった人(〔遺体〕〔死〕の印・r1129 死の印の突き合わせ)
   const push = (r, scene) => { if (r.body || r.death) deaths.push({ w: r.body || r.death.w || r.death.n, body: !!r.body }); if (rec) lines.push({ id: r.id, scene, t: r.t, w: r.w || null, n: r.n || null, e: r.e || null, x: r.x || '' }); };
+  const missed = new Set();
   for (let steps = 0; steps < 8000; steps += 1) {
     if (!st.row) {
       if (st.ending) lines.push({ t: 'ending', id: st.ending.id, x: st.ending.name || st.ending.id });
@@ -224,6 +231,8 @@ const run = (side, route) => {
       if (!o) return { lines, end: null, err: `${row.id}: 選ぶ選択肢が無い` };
       pick = o.i; label = o.x;
     } else if (row.kind === 'person' && want) { pick = who(want); label = pick; }
+    // 'miss' … 突きつけの問いを、1回だけわざとまちがえてから当てる(一発目で決まるフラグを0にする・r1202-013 亡霊ルートの死の数)
+    else if (want === 'miss' && !missed.has(row.id)) { missed.add(row.id); pick = '(まちがい)'; label = pick; }
     else { pick = row.answer[0]; label = String(pick); }
     if (rec) lines.push({ t: 'choice', id: row.id, x: `${row.x} → 「${label}」` });
     const res = E.xmasNovelAnswer(S, st.cur, row, pick, seen);

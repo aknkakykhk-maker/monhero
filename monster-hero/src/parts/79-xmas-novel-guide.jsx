@@ -210,8 +210,13 @@ const xmasNovelGuideFind = (script, seen, endId, budget = XMAS_NOVEL_GUIDE_BUDGE
 };
 // 案内の道: { e, start:読み始めの状態, at:最初の問いID, picks:{ 問いID: 選ぶ物 } } か null(着けない)
 //  seen … { endings, read }(画面の xmasNovelSeenOf と同じ。見た結末・栞で出る選択肢も数える)
+// 案内しない頁(結末 id → 理由)。道を探さず、すぐ「この頁は案内できません」と出す(払わせない)
+//  END-KG4 … カノンの亡霊で、きゅうこの推理を3つとも一発で当てられなかった時だけ着く結末。案内は「選ぶ物」を1つずつ示す作りで、
+//            同じ問いで「1回目は外す・2回目は当てる」を示せないため(ミハリの点検 #8584・2026-12-02 窓口の判断)
+const XMAS_NOVEL_GUIDE_NONE = Object.freeze({ 'END-KG4': '推理をわざと外して着く結末(案内は同じ問いで外してから当てる道を示せない)' });
 const xmasNovelGuidePlan = (script, seen, endId, opts = {}) => {
   if (!script || !endId) return null;
+  if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, endId)) return null;
   const sv = { endings: (seen && Array.isArray(seen.endings)) ? seen.endings : [], read: (seen && Array.isArray(seen.read)) ? seen.read : [] };
   let found = null;
   try { found = xmasNovelGuideFind(script, sv, endId, Number.isFinite(opts.budget) ? opts.budget : XMAS_NOVEL_GUIDE_BUDGET); } catch (e) { found = null; }
@@ -278,6 +283,14 @@ const XmasNovelGuideBox = ({ script, save, endId, onGuide }) => {
     Promise.all([xmasNovelGuideLoad(), xmasNovelGuidePoints()]).then(([gd, pt]) => { if (alive) { setGuide(gd); setPoints(pt); } });
     return () => { alive = false; };
   }, []);
+  if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, endId)) {
+    return (
+      <div className="mh-nvm-guide" data-xmas-novel-guide-box={endId} data-xmas-novel-guide-none="">
+        <b>案内つきで読む</b>
+        <div className="mh-nvm-way-why" data-xmas-novel-guide-msg="">{xmasNovelWrap('この頁は案内できません。')}</div>
+      </div>
+    );
+  }
   if (!guide || points === null) return <div className="mh-nvm-guide" data-xmas-novel-guide-box="" data-loading="">読み込んでいます…</div>;
   const owned = !!guide.bought[endId];
   const short = !owned && points < XMAS_NOVEL_GUIDE_PRICE;
