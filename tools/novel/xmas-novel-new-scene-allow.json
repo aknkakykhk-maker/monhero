@@ -2,24 +2,9 @@
   "_説明": "tools/novel/xmas-novel-new-scene-check.js の除外。台本の会話が直している最中の物と、狙いどおりの物だけ。直ったら「古い除外」と出るので消す。理由の番号は docs/progress/xmas-main-story-review/NEW-SCENES-AUDIT.md の件番号",
   "allow": [
     {
-      "kind": "最期",
-      "id": "KG-X2-12",
-      "why": "NEW-SCENES-AUDIT #6 直し中(台本の会話)"
-    },
-    {
-      "kind": "説明",
-      "id": "KG-5-2",
-      "why": "NEW-SCENES-AUDIT #10 直し中(視点の切り替えの演出・r1202)"
-    },
-    {
       "kind": "説明",
       "id": "AJ2",
       "why": "本編・範囲外。イチーカの視点の編を選ぶ選択肢の文で、帯の説明ではない(参考として一覧の末尾に)"
-    },
-    {
-      "kind": "くり返し",
-      "re": "^KG-6-D-13",
-      "why": "NEW-SCENES-AUDIT #4 直し中(きゅうこの感情・r1202)"
     },
     {
       "kind": "くり返し",
