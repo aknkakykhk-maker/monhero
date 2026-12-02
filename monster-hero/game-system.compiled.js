@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c06831f0e3ebb2b3
+// source-sha256: 148e9c1bb2f5d4a6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -192463,8 +192463,12 @@ const xmasNovelGuideFind = (script, seen, endId, budget = XMAS_NOVEL_GUIDE_BUDGE
   }
   return null;
 };
+const XMAS_NOVEL_GUIDE_NONE = Object.freeze({
+  'END-KG4': '推理をわざと外して着く結末(案内は同じ問いで外してから当てる道を示せない)'
+});
 const xmasNovelGuidePlan = (script, seen, endId, opts = {}) => {
   if (!script || !endId) return null;
+  if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, endId)) return null;
   const sv = {
     endings: seen && Array.isArray(seen.endings) ? seen.endings : [],
     read: seen && Array.isArray(seen.read) ? seen.read : []
@@ -192612,6 +192616,16 @@ const XmasNovelGuideBox = ({
       alive = false;
     };
   }, []);
+  if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, endId)) {
+    return React.createElement("div", {
+      className: "mh-nvm-guide",
+      "data-xmas-novel-guide-box": endId,
+      "data-xmas-novel-guide-none": ""
+    }, React.createElement("b", null, "案内つきで読む"), React.createElement("div", {
+      className: "mh-nvm-way-why",
+      "data-xmas-novel-guide-msg": ""
+    }, xmasNovelWrap('この頁は案内できません。')));
+  }
   if (!guide || points === null) return React.createElement("div", {
     className: "mh-nvm-guide",
     "data-xmas-novel-guide-box": "",
