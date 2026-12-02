@@ -2,7 +2,7 @@
 // 事件簿の台本の「助手どうしの呼び方」の見張り(2026-12-02 社長「ももすけのみゅあの呼び方がちがう」)。
 //   正本は monster-hero/data/assistants.js の ASSISTANT_PEER_CALLS(だれ → だれ)。
 //   台本(docs/progress/event-xmas-2026/SCRIPT.md と arcs/*.md。亡霊ルートも含む)の表の行
-//   「| 行id | 話し手 | 顔 | 台詞 |」のうち、話し手が助手8人の行で、台詞に出る別の助手の呼び方を表と照らし合わせ、
+//   「| 行id | 話し手 | 顔 | 台詞 |」のうち、話し手が助手8人の行と帯の独白(主役の思い)で、台詞に出る別の助手の呼び方を表と照らし合わせ、
 //   表と違う呼び方を出す。正しい例外(別人のふり・過去編の幼いころの呼び方・ほかの人の言葉を引いている所など)は
 //   tools/novel/xmas-novel-callname-allow.json に「行id・呼び方・理由」で書く。
 //
@@ -55,7 +55,9 @@ const finders = Object.fromEntries(Object.entries(TARGETS).map(([id, list]) => {
 }));
 
 const allow = fs.existsSync(ALLOW) ? JSON.parse(fs.readFileSync(ALLOW, 'utf8')) : [];
-const allowKey = new Map(allow.map((a) => [`${a.id}\u0000${a.call}`, a]));
+const allowKey = new Map(allow.filter((a) => a.call).map((a) => [`${a.id}\u0000${a.call}`, a]));
+// 帯の独白が主役以外の人の思いのときは、除外表に { id, speaker, reason } と書く(speaker は助手の id か 'other'=助手以外)
+const ownerOf = new Map(allow.filter((a) => a.speaker).map((a) => [a.id, a]));
 const usedAllow = new Set();
 
 const files = ['SCRIPT.md', ...fs.readdirSync(path.join(DIR, 'arcs')).filter((f) => /\.md$/.test(f) && f !== 'README.md').sort().map((f) => `arcs/${f}`)];
@@ -66,16 +68,28 @@ for (const rel of files) {
     if (!/^\|/.test(line)) return;
     const cells = line.replace(/^\|/, '').replace(/\|\s*$/, '').split('|').map((c) => c.trim());
     if (cells.length < 4) return;
-    const who = SPEAKER[cells[1]];
-    if (!who) return;
+    // 話し手の列が助手ならその人。帯の独白(〔字:独白〕・(心の中で))は主役の思い:
+    //   (あつ派)(ソラシド派)の注か行idの末尾 a/s があればその主役、無ければ主役2人のどちらの呼び方にも合うかを見る
+    //   (2026-12-02 社長の画面から KG-4-13 の漏れ。主役以外の人の最後の思いは除外表に「話し手」を書く)
+    const raw = cells.slice(3).join('|');
+    let whos = SPEAKER[cells[1]] ? [SPEAKER[cells[1]]] : [];
+    let body;
+    if (!whos.length && cells[1] === '帯' && /〔字:独白〕|[(（]心の中で[)）]/.test(raw)) {
+      whos = /[(（]あつ派[)）]/.test(raw) ? ['atsu'] : /[(（]ソラシド派[)）]/.test(raw) ? ['sorashido']
+        : /\da(?:\[|$)/.test(cells[0]) ? ['atsu'] : /\ds(?:\[|$)/.test(cells[0]) ? ['sorashido'] : ['atsu', 'sorashido']; // 行idの末尾 a/s も派の書き分け
+      const own = ownerOf.get(cells[0]);
+      if (own) { usedAllow.add(own); whos = own.speaker === 'other' ? [] : [own.speaker]; }
+      body = raw.replace(/〔[^〕]*〕/g, '').replace(/^(?:\s*[(（][^()（）]*[)）])+/, '');
+    }
+    if (!whos.length) return;
     lines++;
     // 台詞の「」の中だけを見る(地の文を除く)。「」が無い行は全体
     // 行頭の「(あつ派)」「(「…」を選んだ時)」のような書き分けの注は台詞ではないので先に除く
-    const body = cells.slice(3).join('|').replace(/^(?:\s*[(（][^()（）]*[)）])+/, '');
+    if (body === undefined) body = raw.replace(/^(?:\s*[(（][^()（）]*[)）])+/, '');
     const quoted = [...body.matchAll(/「([^「」]*(?:「[^「」]*」[^「」]*)*)」/g)].map((q) => q[1]);
     // 『』は引いた言葉・題名、()（）〔〕はト書きなので除く
     const text = (quoted.length ? quoted.join('／') : body).replace(/『[^』]*』/g, '').replace(/[(（][^()（）]*[)）]/g, '').replace(/〔[^〕]*〕/g, '');
-    for (const [tid, re] of Object.entries(finders)) {
+    for (const who of whos) for (const [tid, re] of Object.entries(finders)) {
       if (tid === who) continue; // 自分の名前(一人称の「もも」など)は見ない
       const ok = allowedOf(CALLS[who][tid]);
       re.lastIndex = 0;
@@ -85,7 +99,8 @@ for (const rel of files) {
         // 「ソラシド」の中の「ソラ」など、正しい呼び方の一部として当たったものは除く
         const at = hit.index;
         if ([...ok].some((o) => { const k = text.indexOf(o, Math.max(0, at - o.length)); return k >= 0 && k <= at && k + o.length >= at + call.length; })) continue;
-        const rec = { file: rel, line: i + 1, id: cells[0], speaker: cells[1], target: tid, call, want: CALLS[who][tid], text: cells[3].slice(0, 70) };
+        const spk = SPEAKER[cells[1]] ? cells[1] : `帯の独白(${who})`;
+        const rec = { file: rel, line: i + 1, id: cells[0], speaker: spk, target: tid, call, want: CALLS[who][tid], text: raw.slice(0, 70) };
         const a = allowKey.get(`${cells[0]}\u0000${call}`);
         if (a) { usedAllow.add(a); skipped.push({ ...rec, reason: a.reason }); } else ng.push(rec);
       }
