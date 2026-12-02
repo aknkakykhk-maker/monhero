@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1e9d162c243a3267
+// source-sha256: 86b70a45367b3b1d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117528,20 +117528,6 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([{
   },
   got: '疑心暗鬼の夜に、新しい選択肢が開いた'
 }]);
-const XMAS_NOVEL_SNOW_NOTICE_KEY = 'mh_xmas_novel_ghost_notice_v1';
-const xmasNovelSnowNoticeDone = () => {
-  try {
-    return window.localStorage.getItem(XMAS_NOVEL_SNOW_NOTICE_KEY) === '1';
-  } catch (e) {
-    return true;
-  }
-};
-const xmasNovelSnowNoticeMark = () => {
-  try {
-    window.localStorage.setItem(XMAS_NOVEL_SNOW_NOTICE_KEY, '1');
-  } catch (e) {}
-};
-const xmasNovelSnowNoticeDue = endings => xmasNovelBookmarks(endings).includes('snow') && !xmasNovelSnowNoticeDone();
 const xmasNovelBookmarkMet = (b, list, owned) => {
   const n = b.need || {};
   if (Array.isArray(n.all) && !n.all.every(e => list.includes(e))) return false;
@@ -161723,7 +161709,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "KG-6-2",
       "t": "band",
-      "x": "黒羽のおっちゃんの、楽譜のケース。重い木の楽器のケース。中に、黒いサンタの服が2着。もみの木の下から消えた、名前の札のついた箱がいくつも",
+      "x": "黒羽のおっちゃんの、楽譜のケース。重い木の楽器のケース。中に、黒いサンタの服が2着。もみの木の下から消えた、名札のついた箱がいくつも",
       "k": "KG-6:KG-6-2"
     }, {
       "id": "KG-6-3",
@@ -162336,7 +162322,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "KG-10-2",
       "t": "band",
-      "x": "もみの木の下。プレゼントの箱は、ほとんど残っていない。残っているのは、名前の札の無い物と、イチーカの箱と、助手たちの箱",
+      "x": "もみの木の下。プレゼントの箱は、ほとんど残っていない。残っているのは、名札の無い物と、イチーカの箱と、助手たちの箱",
       "k": "KG-10:KG-10-2"
     }, {
       "id": "KG-10-3",
@@ -177394,7 +177380,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "はじめから木の下にあった10の箱の、どれでもない。11番目の箱。黒い紙に包まれ、札には、にじんだ赤い字で『あつへ』",
+      "x": "はじめから木の下にあった10の箱の、どれでもない。11番目の箱。黒い紙に包まれ、荷札には、にじんだ赤い字で『あつへ』",
       "k": "XB-14-1:XB-14-1-3a"
     }, {
       "id": "XB-14-1-3s",
@@ -177408,7 +177394,7 @@ const XMAS_NOVEL_SCRIPT = {
         }]
       },
       "t": "band",
-      "x": "はじめから木の下にあった10の箱の、どれでもない。11番目の箱。黒い紙に包まれ、札には、にじんだ赤い字で『ソラシドへ』",
+      "x": "はじめから木の下にあった10の箱の、どれでもない。11番目の箱。黒い紙に包まれ、荷札には、にじんだ赤い字で『ソラシドへ』",
       "k": "XB-14-1:XB-14-1-3s"
     }, {
       "id": "XB-14-1-4a",
@@ -177634,7 +177620,7 @@ const XMAS_NOVEL_SCRIPT = {
     }, {
       "id": "X14-12",
       "t": "band",
-      "x": "朝の光が窓から差しこんだ時、ろうそくの輪の真ん中には、誰もいなかった。床に、黒い紙の包みと、宛名の札だけが置かれていた",
+      "x": "朝の光が窓から差しこんだ時、ろうそくの輪の真ん中には、誰もいなかった。床に、黒い紙の包みと、宛名の荷札だけが置かれていた",
       "k": "END-X14:X14-12"
     }, {
       "id": "X14-13a",
@@ -187866,6 +187852,20 @@ const xmasNovelVolumeScales = vol => {
   const v = xmasNovelVolumeNormalize(vol);
   return Object.fromEntries(['bgm', 'se', 'amb', 'clock'].map(k => [k, xmasNovelVolumeScale(v[k], XMAS_NOVEL_VOLUME_CURVE[k])]));
 };
+const XMAS_NOVEL_SNOW_NOTICE_KEY = 'mh_xmas_novel_ghost_notice_v1';
+const xmasNovelSnowNoticeDone = () => {
+  try {
+    return window.localStorage.getItem(XMAS_NOVEL_SNOW_NOTICE_KEY) === '1';
+  } catch (e) {
+    return true;
+  }
+};
+const xmasNovelSnowNoticeMark = () => {
+  try {
+    window.localStorage.setItem(XMAS_NOVEL_SNOW_NOTICE_KEY, '1');
+  } catch (e) {}
+};
+const xmasNovelSnowNoticeDue = endings => xmasNovelBookmarks(endings).includes('snow') && !xmasNovelSnowNoticeDone();
 const xmasNovelVolumeLoad = async () => {
   try {
     return xmasNovelVolumeNormalize(await storeGet(XMAS_NOVEL_VOLUME_KEY, null, false));

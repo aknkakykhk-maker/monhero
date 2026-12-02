@@ -241,7 +241,8 @@ const make = () => {
     const scr = read('monster-hero/src/parts/79-screen-raid-jack.jsx');
     const list = scr.slice(scr.indexOf('const RaidJackRankingList = '), scr.indexOf('const RaidJackScreen = '));
     check('累計ダメージは大王の討伐を待たずに選べる(useAll に討伐の条件が無い)', /const useAll = !maxHit && tab === 'a' && allMode;/.test(list) && !/bossDown/.test(list));
-    check('累計ダメージのボタンは、レイドバトルの段階ボタンの横にいつも出る', /\n          <button type="button" data-raid-jack-ranking-all onClick=\{\(\) => setAllMode\(true\)\}/.test(list));
+    check('累計ダメージのボタンは、レイドバトルの段階ボタンの横にいつも出る', /\n          <button type="button" data-raid-jack-ranking-all onClick=\{\(\) => (?:setAllMode\(true\)|\{ touchedTier\.current = true; setAllMode\(true\); \})\}/.test(list));
+    // (押したら「自分で段階を選んだ」印 touchedTier を立てる形が足された。印は進んだ段階へひとりでに移らないためだけの物)
     check('合計の累計は、全段階の合計のビュー(raid_jack_a_ranking)を読む(SQL は変えない)', /: useAll \? await sbFetchRaidJackARanking\(100, eventId\)/.test(list));
   }
 
