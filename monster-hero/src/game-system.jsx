@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1025d10a24fdc095
+// generated-sha256: 326ebdadf86d6178
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -70243,6 +70243,12 @@ const XMAS_NOVEL_ENDING_KINDS = Object.freeze({
 //  { v:1, at:{ "<問いID>|<派 0〜2>": その問いの行に止まった時の cur }, back: 読み直す前の cur | null, seeded: 0|1 }
 //  付与・補償・数を足す処理は無い(上書きと読み出しだけ)。seeded は「今の保存から機械で作る」を1回だけにする印
 const XMAS_NOVEL_ROUTE_KEY = 'mh_xmas_novel_route_v1';
+// at のキー「<問いID>|<派>」の形。問いID は台本の問いの行の id そのまま(A1・Q2a・APM0・ADX10・AWZ1 …)。
+//   2026-12-02 まで /^[AQ]\d+[a-z]?/ だけを通していて、英字が2字以上の問い(APM0・AV1・ADX10 など)の記録を、書くたびに捨てていた
+//   (見取り図の「分かれ道 4/7」が埋まらない不具合)。台本の問いの id が全部この形に合うかは tools/novel/xmas-novel-mark-lock-check.js が見張る
+const XMAS_NOVEL_ROUTE_KEY_RE = /^([A-Za-z][A-Za-z0-9_]*)\|([0-2])$/;
+// at に持つ分かれ道の数の上限(問いの数 × 派 3 より多く。前は 120 で、両方の派を読むと後から通った分かれ道が残らなかった)
+const XMAS_NOVEL_ROUTE_MAX = 480;
 const xmasNovelRouteKeyOf = (qid, cur) => {
   const side = cur && cur.flags && Number.isFinite(cur.flags.f_A1) ? Math.max(0, Math.min(2, Math.floor(cur.flags.f_A1))) : 0;
   return `${qid}|${side}`;
@@ -70290,8 +70296,9 @@ const xmasNovelRouteNormalize = (raw, script = null) => {
     r = { at, back: xmasNovelRouteUnpackCur(r.back, cl, an), seeded: r.seeded };
   }
   const at = {};
-  if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach((k) => {
-    const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
+  if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach((k) => {
+    if (Object.keys(at).length >= XMAS_NOVEL_ROUTE_MAX) return;
+    const m = XMAS_NOVEL_ROUTE_KEY_RE.exec(k);
     if (!m) return;
     let c = xmasNovelNormalizeCur(r.at[k], script);
     // 台本の書き換えで問いの行が動いた・場面が変わった分かれ目は、同じ問いの行を探して指し直す(見つからなければ捨てる)
@@ -82648,6 +82655,21 @@ const xmasNovelJumpOf = (script, save, route, target, side) => {
   }
   return null;
 };
+// 読んだ印(「場面ID:行ID」)から、読んだ問いの ID の組を作る(場面ID に頼らない。問いの id は台本の中で1つずつ・錠 tools/novel/xmas-novel-mark-lock.json)
+const xmasNovelMapReadQ = (save) => {
+  const out = new Set();
+  (save && Array.isArray(save.read) ? save.read : []).forEach((k) => { if (typeof k === 'string') { const i = k.lastIndexOf(':'); if (i >= 0) out.add(k.slice(i + 1)); } });
+  return out;
+};
+// 読んだことのある派(1 あつ派・2 ソラシド派)。続きの場所・章の頭の記録・分かれ道の記録から。保存は読むだけ
+const xmasNovelMapSidesPlayed = (save, route) => {
+  const out = new Set();
+  const add = (c) => { const v = c && c.flags && Number.isFinite(c.flags.f_A1) ? c.flags.f_A1 : 0; if (v === 1 || v === 2) out.add(v); };
+  add(save && save.cur);
+  Object.values((save && save.snaps && typeof save.snaps === 'object') ? save.snaps : {}).forEach(add);
+  Object.keys((route && route.at) || {}).forEach((k) => { const m = /\|([12])$/.exec(k); if (m) out.add(Number(m[1])); });
+  return out;
+};
 const xmasNovelMapNum = (label) => { const m = String(label || '').match(/[①-⑨]/); return m ? m[0] : ''; };
 
 // ---- 時系列の見取り図(社長「全体的に時系列で管理しないと見づらい」・資料 docs/progress/event-xmas-2026/map-easier) ----
@@ -82758,7 +82780,13 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
   const at = (route && route.at) || {};
   const keyOf = (id) => `${id}|${id === 'A1' ? 0 : side}`;
   const arcNode = (n) => model.arcs.some((x) => x.nodes.includes(n)); // 編の中の問いは、どちらの派で読んでも明るく
-  const nodeLit = (n) => !!at[keyOf(n.id)] || (!!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side || arcNode(n)));
+  // 「見た」分かれ道(2026-12-02 不具合「エンディング全部見れたけど見取り図で分かれ道見たことになってない」):
+  //   ① その派で問いに着いた記録(route.at) ② 問いの行を読んだ印 ③ その分かれ道から直に着く結末を見た、のどれか。
+  //   ②③ は派を持たないので、その派を読んだことがある(続きの場所・章の頭の記録・分かれ道の記録のどれかがその派)ときだけ数える。
+  //   読んだ印は「場面ID:問いID」だが、台本の書き直しで問いが別の場面へ移っても数えられるよう、問いID で引く(xmasNovelMapReadQ)
+  const readQ = useMemo(() => xmasNovelMapReadQ(save), [save]);
+  const sidePlayed = useMemo(() => xmasNovelMapSidesPlayed(save, route), [save, route]);
+  const nodeLit = (n) => !!at[keyOf(n.id)] || ((readQ.has(n.id) || n.ends.some((e) => endings.includes(e))) && (n.id === 'A1' || curSide === side || arcNode(n) || sidePlayed.has(side)));
   const chEntered = (c) => [...c.keys].some((k) => read.has(k));
   const chLit = (c) => {
     if (!c || !chEntered(c)) return false;
