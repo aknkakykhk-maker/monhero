@@ -13,6 +13,8 @@
 //   公開中の MASTER・HELL で ①タップが9割を超える ②帯の割合が同じ曲の EXPERT より低い を NG にする。
 //   前からある譜面は控え(rhythm-chart-mix-baseline.json・2026-11-23 の55譜面)で許す。新曲・組み直した譜面は控えに足さない
 //   例外: Glass Crown(2026-11-28 公開)の3譜面は、この見張りをすり抜けて配信された。配信中の譜面は作り直さない決まり(tools/mode/CLAUDE.md)を優先し、2026-12-03 窓口の判断(案A)で控えに足した
+//   例外: Reason short ver. の MASTER(reason_short/MASTER)は 2026-12-03 社長「この曲だけ決まりの例外にして下げる」。
+//     長押しを減らして Lv.59 から50台前半へ下げたので、タップが9割を超え・帯が EXPERT より少ない。控えに理由つきで載せる
 //   (控えの譜面を直して条件を満たしたら、控えから消す。控えに残っていて条件を満たしている譜面は「控えを消してよい」と出す)
 'use strict';
 const {loadCharts}=require('./rhythm-held-cross.js');

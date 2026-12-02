@@ -2358,6 +2358,9 @@
       "chartIntensity": "mild",
       "chartIntensityByDifficulty": {
         "HELL": "none"
+      },
+      "sustainScale": {
+        "MASTER": 0.2
       }
     }
   }
