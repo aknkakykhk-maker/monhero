@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b9336f1c30402018
+// source-sha256: 7e7917397f4ea9f9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -252569,7 +252569,7 @@ function MsxStart({
     }))), React.createElement("div", {
       className: "msx-note msx-sl-legend",
       "data-msx-slot-legend": true
-    }, sameBond ? `どの枠も 初めの親密度 ${members[0].bond0}・友情タッグ +${members[0].tag}%。` : '', "カードの下は、そのモンスターといっしょにトレーニングしたときに伸びが上がる能力と割合(%)。カードを押すと入れ替え"), React.createElement("button", {
+    }, sameBond ? `どの枠も 初めの親密度 ${members[0].bond0}・友情タッグ +${members[0].tag}%。` : '', "カードの下は、そのモンスターといっしょにトレーニングしたときに伸びが上がる能力と割合(%)。", '\u200b', "効果が3つのモンスターは絵と数だけ(❤️ライフ・🏋️ちから・📖かしこさ・🎯命中・👣回避・🛡️丈夫さ)。", '\u200b', "カードを押すと入れ替え"), React.createElement("button", {
       type: "button",
       className: "v-card msx-heat-btn",
       "data-msx-gather-open": true,
@@ -253301,18 +253301,16 @@ const msxTpCardM = (rec, mem, species) => ({
 const msxTpPow = (rec, mem) => rec && Number.isFinite(rec.score) ? rec.score : mem && mem.kind !== 'base' && Number.isFinite(mem.power) ? mem.power : null;
 const msxTpBonusText = mem => {
   if (!(mem && Array.isArray(mem.top) && mem.top.length)) return '';
-  const more = mem.top.length - 2;
-  return [...mem.top.slice(0, 2).map((k, i) => React.createElement(React.Fragment, {
+  const ic = mem.top.length > 2;
+  return mem.top.map((k, i) => React.createElement(React.Fragment, {
     key: k
   }, i ? ' ' : null, React.createElement("span", {
-    className: "msx-tp-bn"
+    className: ic ? 'msx-tp-bn ic' : 'msx-tp-bn',
+    title: `${MSX_STAT_NAME[k]}+${Math.round(mem.bonus && mem.bonus[k] || 0)}%`,
+    "data-msx-tp-bn": k
   }, MSX_STAT_ICON[k], React.createElement("span", {
     className: "n"
-  }, MSX_STAT_NAME[k]), "+", Math.round(mem.bonus && mem.bonus[k] || 0), "%"))), more > 0 ? React.createElement(React.Fragment, {
-    key: "more"
-  }, " ", React.createElement("span", {
-    className: "msx-tp-more"
-  }, "ほか", more, "つ")) : null];
+  }, MSX_STAT_NAME[k]), "+", Math.round(mem.bonus && mem.bonus[k] || 0), "%")));
 };
 function msxTeamAuto(slots, raised, stock, SUC, box, own, assistData, skip = null) {
   const n = slots.slice();
@@ -265848,6 +265846,9 @@ span.mcd{cursor:default}
 /* 狭いカード(320px 幅の5列など)では能力の名前を省き、絵と数だけにする(育-234) */
 .mcd .mcd-num:has(.msx-tp-bn){container-type:inline-size}
 @container (max-width:74px){.mcd .mcd-num .msx-tp-bn .n{display:none}}
+/* 効果が3つのときは名前を省いて絵と数だけ(3つとも1〜2行に入れる) */
+.mcd .mcd-num .msx-tp-bn.ic .n{display:none}
+@container (max-width:100px){.mcd .mcd-num .msx-tp-bn.ic{letter-spacing:-.04em;font-size:11px}}
 .mcd-grid{display:grid;gap:8px 6px;align-content:start;padding:6px 2px}
 .mcd-grid.s{grid-template-columns:repeat(5,minmax(0,1fr))}
 .mcd-grid.m{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
