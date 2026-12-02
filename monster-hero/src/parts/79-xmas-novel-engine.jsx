@@ -846,6 +846,12 @@ const XMAS_NOVEL_ENDING_KINDS = Object.freeze({
 //  { v:1, at:{ "<問いID>|<派 0〜2>": その問いの行に止まった時の cur }, back: 読み直す前の cur | null, seeded: 0|1 }
 //  付与・補償・数を足す処理は無い(上書きと読み出しだけ)。seeded は「今の保存から機械で作る」を1回だけにする印
 const XMAS_NOVEL_ROUTE_KEY = 'mh_xmas_novel_route_v1';
+// at のキー「<問いID>|<派>」の形。問いID は台本の問いの行の id そのまま(A1・Q2a・APM0・ADX10・AWZ1 …)。
+//   2026-12-02 まで /^[AQ]\d+[a-z]?/ だけを通していて、英字が2字以上の問い(APM0・AV1・ADX10 など)の記録を、書くたびに捨てていた
+//   (見取り図の「分かれ道 4/7」が埋まらない不具合)。台本の問いの id が全部この形に合うかは tools/novel/xmas-novel-mark-lock-check.js が見張る
+const XMAS_NOVEL_ROUTE_KEY_RE = /^([A-Za-z][A-Za-z0-9_]*)\|([0-2])$/;
+// at に持つ分かれ道の数の上限(問いの数 × 派 3 より多く。前は 120 で、両方の派を読むと後から通った分かれ道が残らなかった)
+const XMAS_NOVEL_ROUTE_MAX = 480;
 const xmasNovelRouteKeyOf = (qid, cur) => {
   const side = cur && cur.flags && Number.isFinite(cur.flags.f_A1) ? Math.max(0, Math.min(2, Math.floor(cur.flags.f_A1))) : 0;
   return `${qid}|${side}`;
@@ -893,8 +899,9 @@ const xmasNovelRouteNormalize = (raw, script = null) => {
     r = { at, back: xmasNovelRouteUnpackCur(r.back, cl, an), seeded: r.seeded };
   }
   const at = {};
-  if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach((k) => {
-    const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
+  if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach((k) => {
+    if (Object.keys(at).length >= XMAS_NOVEL_ROUTE_MAX) return;
+    const m = XMAS_NOVEL_ROUTE_KEY_RE.exec(k);
     if (!m) return;
     let c = xmasNovelNormalizeCur(r.at[k], script);
     // 台本の書き換えで問いの行が動いた・場面が変わった分かれ目は、同じ問いの行を探して指し直す(見つからなければ捨てる)

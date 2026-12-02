@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5ff3e9b6022ee00f
+// source-sha256: a0ca6e11fe6d1209
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -118653,6 +118653,8 @@ const XMAS_NOVEL_ENDING_KINDS = Object.freeze({
   }
 });
 const XMAS_NOVEL_ROUTE_KEY = 'mh_xmas_novel_route_v1';
+const XMAS_NOVEL_ROUTE_KEY_RE = /^([A-Za-z][A-Za-z0-9_]*)\|([0-2])$/;
+const XMAS_NOVEL_ROUTE_MAX = 480;
 const xmasNovelRouteKeyOf = (qid, cur) => {
   const side = cur && cur.flags && Number.isFinite(cur.flags.f_A1) ? Math.max(0, Math.min(2, Math.floor(cur.flags.f_A1))) : 0;
   return `${qid}|${side}`;
@@ -118748,8 +118750,9 @@ const xmasNovelRouteNormalize = (raw, script = null) => {
     };
   }
   const at = {};
-  if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach(k => {
-    const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
+  if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach(k => {
+    if (Object.keys(at).length >= XMAS_NOVEL_ROUTE_MAX) return;
+    const m = XMAS_NOVEL_ROUTE_KEY_RE.exec(k);
     if (!m) return;
     let c = xmasNovelNormalizeCur(r.at[k], script);
     if (script && r.at[k] && typeof r.at[k] === 'object') {
@@ -186029,6 +186032,30 @@ const xmasNovelJumpOf = (script, save, route, target, side) => {
   }
   return null;
 };
+const xmasNovelMapReadQ = save => {
+  const out = new Set();
+  (save && Array.isArray(save.read) ? save.read : []).forEach(k => {
+    if (typeof k === 'string') {
+      const i = k.lastIndexOf(':');
+      if (i >= 0) out.add(k.slice(i + 1));
+    }
+  });
+  return out;
+};
+const xmasNovelMapSidesPlayed = (save, route) => {
+  const out = new Set();
+  const add = c => {
+    const v = c && c.flags && Number.isFinite(c.flags.f_A1) ? c.flags.f_A1 : 0;
+    if (v === 1 || v === 2) out.add(v);
+  };
+  add(save && save.cur);
+  Object.values(save && save.snaps && typeof save.snaps === 'object' ? save.snaps : {}).forEach(add);
+  Object.keys(route && route.at || {}).forEach(k => {
+    const m = /\|([12])$/.exec(k);
+    if (m) out.add(Number(m[1]));
+  });
+  return out;
+};
 const xmasNovelMapNum = label => {
   const m = String(label || '').match(/[①-⑨]/);
   return m ? m[0] : '';
@@ -186238,7 +186265,9 @@ const XmasNovelMap = ({
   const at = route && route.at || {};
   const keyOf = id => `${id}|${id === 'A1' ? 0 : side}`;
   const arcNode = n => model.arcs.some(x => x.nodes.includes(n));
-  const nodeLit = n => !!at[keyOf(n.id)] || !!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side || arcNode(n));
+  const readQ = useMemo(() => xmasNovelMapReadQ(save), [save]);
+  const sidePlayed = useMemo(() => xmasNovelMapSidesPlayed(save, route), [save, route]);
+  const nodeLit = n => !!at[keyOf(n.id)] || (readQ.has(n.id) || n.ends.some(e => endings.includes(e))) && (n.id === 'A1' || curSide === side || arcNode(n) || sidePlayed.has(side));
   const chEntered = c => [...c.keys].some(k => read.has(k));
   const chLit = c => {
     if (!c || !chEntered(c)) return false;
