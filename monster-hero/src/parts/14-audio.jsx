@@ -237,6 +237,8 @@ const Audio_ = (() => {
     "audio/bgm-pro-battle-01.mp3": "59a3a0fbfef1",
     "audio/bgm-pro-battle-02.mp3": "f572c81a9ef6",
     "audio/bgm-profile.mp3": "523789845ff1",
+    "audio/bgm-reason-short.mp3": "37d33cda31c5",
+    "audio/bgm-reason.mp3": "2e8320b09352",
     "audio/bgm-rebellion-short.mp3": "92a340e95441",
     "audio/bgm-rebellion.mp3": "c16005aa72de",
     "audio/bgm-result.mp3": "c4dc9d2fb8a5",

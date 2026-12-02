@@ -34,6 +34,22 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // 新曲「Reason」(2026-12-02 社長・台帳 r1202。難易度は社長の選択「歯ごたえ強め」・HELL は75前後)
+  {
+    date: "2026-12-03 06:55", type:'content', group:'rhythm', status:'new',
+    title:'新曲「Reason」を追加しました',
+    image:'images/song-art/reason.jpg?v=8fc8eefec779',
+    items:[
+      'モンヒロビートに「Reason」を追加しました。原曲（5分30秒・BPM 184）と short ver.（2分20秒・BPM 184）の、2バージョンの曲組です。原曲は最後まで遊べます。',
+      '原曲のレベルは EASY Lv.11 ／ NORMAL Lv.14 ／ HARD Lv.23 ／ EXPERT Lv.42 ／ MASTER Lv.53 ／ HELL Lv.76 です。',
+      '原曲のノーツ数は 817 ／ 961 ／ 1252 ／ 1795 ／ 1939 ／ 1733 です。',
+      'short ver. のレベルは EASY Lv.11 ／ NORMAL Lv.14 ／ HARD Lv.20 ／ EXPERT Lv.41 ／ MASTER Lv.52 ／ HELL Lv.74 です。',
+      'short ver. のノーツ数は 341 ／ 410 ／ 540 ／ 764 ／ 866 ／ 738 です。',
+      '速いテンポで駆け抜ける、歯ごたえのある譜面です。原曲と short ver. は譜面が違い、曲選びの難易度の上のボタンで切り替えて遊べます。',
+      'この曲はビートP500で買って遊びます。買うと原曲と short ver. の両方で遊べます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_reason_v1', type:'content' },
+  },
   {
     // 亡霊ルートの絵と12年前のイチーカ(r1202-013)。中身は書かない(事件簿の更新履歴はぼかす)
     date: "2026-12-02 22:09", type:'update', group:'novel', title:'『モンヒロ事件簿』に新しい絵が加わりました', status:'new',
