@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 48d0edc2bd1a0391
+// generated-sha256: b02dc66fa86a8d90
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -75092,7 +75092,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"KG-X2-13","t":"band","x":"かんぬきに両手をかけたまま、扉にもたれて、ずるずると崩れる","fx":["fallen"],"body":"lead","death":{"w":"lead","p":"裏口","h":"かんぬきに手をかけたまま、凍っていた"},"k":"KG-X2:KG-X2-13"},
 {"id":"KG-X2-14a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"KG-X2:KG-X2-14a"},
 {"id":"KG-X2-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"KG-X2:KG-X2-14s"}]},
-{"id":"END-KG1","chapter":"END","title":"もしも「おやすみ、おかあさん」","cond":null,"bgm":"close_to_your_heart_alt","bg":"裏口","next":"OUT-KG","rows":[{"id":"KG1-0","t":"band","x":"十三番目の鐘 エンディング「おやすみ、おかあさん」","k":"END-KG1:KG1-0"},
+{"id":"END-KG1","chapter":"END","title":"もしも「おやすみ、おかあさん」","cond":null,"bgm":"melo_sad_song_short","bg":"裏口","next":"OUT-KG","rows":[{"id":"KG1-0","t":"band","x":"十三番目の鐘 エンディング「おやすみ、おかあさん」","k":"END-KG1:KG1-0"},
 {"id":"KG1-1","t":"line","w":"kyuko","x":"……ねえ、お母さん","e":"troubled","k":"END-KG1:KG1-1"},
 {"id":"KG1-2","t":"line","w":"kyuko","x":"俺、誰も、恨んでないよ。……黒羽のおっちゃんも。白瀬さんも。この家の人も。窓から見てた人も","e":"crying","k":"END-KG1:KG1-2"},
 {"id":"KG1-3","t":"line","w":"kyuko","x":"お母さんが雪の中にいた時、俺、熱出して、寝てただけだった。何にも、できなかった。……だから、ずっと、自分のことだけ、ちょっと恨んでた","e":"troubled","k":"END-KG1:KG1-3"},
@@ -80796,6 +80796,8 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'C12-6': 'silence', 'C12-7': 'melo_erfolg_piano',
   // 雰囲気の点検(MOOD.md): 怖い・悲しい山場の頭から明るい曲を鳴らさない。曲は抱きとめる所・ほっとした所から(下の切り替え)
   'C9-2e': 'silence', 'C9-2k': 'silence', 'C9-2m': 'silence', 'PQ-14': 'silence', 'PO-6': 'silence', 'END-PO2': 'melo_erfolg_piano', 'OUT-JS': 'silence',
+  // 亡霊ルート(2026-12-02 社長「良い展開かもだけど、死にまくったのに音楽が明るすぎる」): 母に語りかける所は静かな短調のピアノ、朝になってから少しだけ温かい曲へ(下の切り替え)
+  'END-KG1': 'melo_erfolg_piano',
 });
 //  2026-11-29 社長「BGMを多く使いすぎてる。もっと環境音やSEで演出をしたほうがいい」: 推理サウンドノベルの手本どおり、曲は「ここぞ」の場面だけで鳴らす。
 //    鳴らすのは: 結末の札(END-*)・外側(画面の前で)・環境音の無い場所(町・助手たち)・下の表の場面。ほかの場面は曲を止め、場所の環境音(xmasNovelAmbientOf)と帯の音で空気を作る。
@@ -80838,6 +80840,7 @@ const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'C9-2': [['9-2-26', 'close_to_your_heart_alt']], 'C9-2e': [['DE-9-2-12b', 'close_to_your_heart_alt']],
   'C9-2k': [['DK-9-2-9b', 'close_to_your_heart_alt']], 'C9-2m': [['DM-9-2-12b', 'close_to_your_heart_alt']],
   'PQ-14': [['PQ-14-9', 'melo_erfolg_piano']], 'OUT-JS': [['OUT-JS-2', 'close_to_your_heart_alt']], 'END-G3': [['G3-7', 'silence']],
+  'END-KG1': [['KG1-16', 'close_to_your_heart_alt']], // 母が眠り、吹雪がやんだ朝から少しだけ温かく
 });
 //  歌の入った曲を、まちがって鳴らさないための網(台本データの古い曲の鍵が残っていても、声の無い曲へ替える)
 const XMAS_NOVEL_VOCAL_BGM = Object.freeze({

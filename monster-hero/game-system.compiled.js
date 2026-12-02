@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 48d229026a24d5c5
+// source-sha256: ee021932918258d5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -163472,7 +163472,7 @@ const XMAS_NOVEL_SCRIPT = {
     "chapter": "END",
     "title": "もしも「おやすみ、おかあさん」",
     "cond": null,
-    "bgm": "close_to_your_heart_alt",
+    "bgm": "melo_sad_song_short",
     "bg": "裏口",
     "next": "OUT-KG",
     "rows": [{
@@ -186951,7 +186951,8 @@ const XMAS_NOVEL_BGM_SCENE = Object.freeze({
   'PQ-14': 'silence',
   'PO-6': 'silence',
   'END-PO2': 'melo_erfolg_piano',
-  'OUT-JS': 'silence'
+  'OUT-JS': 'silence',
+  'END-KG1': 'melo_erfolg_piano'
 });
 const XMAS_NOVEL_BGM_CUE = Object.freeze({
   'C0-1': '序章の頭',
@@ -187027,7 +187028,8 @@ const XMAS_NOVEL_BGM_SHIFT = Object.freeze({
   'C9-2m': [['DM-9-2-12b', 'close_to_your_heart_alt']],
   'PQ-14': [['PQ-14-9', 'melo_erfolg_piano']],
   'OUT-JS': [['OUT-JS-2', 'close_to_your_heart_alt']],
-  'END-G3': [['G3-7', 'silence']]
+  'END-G3': [['G3-7', 'silence']],
+  'END-KG1': [['KG1-16', 'close_to_your_heart_alt']]
 });
 const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
   kaze_ga_soyogu: 'original_profile',
