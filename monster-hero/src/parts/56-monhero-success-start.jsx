@@ -643,7 +643,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
             {!sameBond ? <small className="msx-t6b">親密度 {m.bond0}・{'\u200b'}タッグ +{m.tag}%</small> : null}
           </div>); })}
       </MonsucCardGrid></div>
-      <div className="msx-note msx-sl-legend" data-msx-slot-legend>{sameBond ? `どの枠も 初めの親密度 ${members[0].bond0}・友情タッグ +${members[0].tag}%。` : ''}カードの下は、そのモンスターといっしょにトレーニングしたときに伸びが上がる能力と割合(%)。{'\u200b'}効果が3つの子は絵と数だけ(❤️ライフ・🏋️ちから・📖かしこさ・🎯命中・👣回避・🛡️丈夫さ)。{'\u200b'}カードを押すと入れ替え</div>
+      <div className="msx-note msx-sl-legend" data-msx-slot-legend>{sameBond ? `どの枠も 初めの親密度 ${members[0].bond0}・友情タッグ +${members[0].tag}%。` : ''}カードの下は、そのモンスターといっしょにトレーニングしたときに伸びが上がる能力と割合(%)。{'\u200b'}効果が3つのモンスターは絵と数だけ(❤️ライフ・🏋️ちから・📖かしこさ・🎯命中・👣回避・🛡️丈夫さ)。{'\u200b'}カードを押すと入れ替え</div>
       <button type="button" className="v-card msx-heat-btn" data-msx-gather-open onClick={() => setGatherOpen(true)}><div className="sub" style={{ color: '#f9a8d4', fontWeight: 900 }}>この編成が集まりやすいトレーニング<span className="msx-dt-sm"> 押すと内訳を見る ▶</span></div>
         {/* 色の意味を見出しの下に小さく添える。能力の絵はカードと同じ ❤️🏋️📖🎯👣🛡️ にそろえる(育-241・242) */}
         <div className="msx-dt-sm" style={{ color: '#cbd5e1', marginTop: 1 }} data-msx-heat-legend>集まる体数。色は <span style={{ background: '#7c2d5e', color: '#fff', borderRadius: 6, padding: '0 5px' }}>2体</span> <span style={{ background: '#be185d', color: '#fff', borderRadius: 6, padding: '0 5px' }}>3体以上</span></div>
