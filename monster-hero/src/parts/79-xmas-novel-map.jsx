@@ -287,6 +287,21 @@ const xmasNovelJumpOf = (script, save, route, target, side) => {
   }
   return null;
 };
+// 読んだ印(「場面ID:行ID」)から、読んだ問いの ID の組を作る(場面ID に頼らない。問いの id は台本の中で1つずつ・錠 tools/novel/xmas-novel-mark-lock.json)
+const xmasNovelMapReadQ = (save) => {
+  const out = new Set();
+  (save && Array.isArray(save.read) ? save.read : []).forEach((k) => { if (typeof k === 'string') { const i = k.lastIndexOf(':'); if (i >= 0) out.add(k.slice(i + 1)); } });
+  return out;
+};
+// 読んだことのある派(1 あつ派・2 ソラシド派)。続きの場所・章の頭の記録・分かれ道の記録から。保存は読むだけ
+const xmasNovelMapSidesPlayed = (save, route) => {
+  const out = new Set();
+  const add = (c) => { const v = c && c.flags && Number.isFinite(c.flags.f_A1) ? c.flags.f_A1 : 0; if (v === 1 || v === 2) out.add(v); };
+  add(save && save.cur);
+  Object.values((save && save.snaps && typeof save.snaps === 'object') ? save.snaps : {}).forEach(add);
+  Object.keys((route && route.at) || {}).forEach((k) => { const m = /\|([12])$/.exec(k); if (m) out.add(Number(m[1])); });
+  return out;
+};
 const xmasNovelMapNum = (label) => { const m = String(label || '').match(/[①-⑨]/); return m ? m[0] : ''; };
 
 // ---- 時系列の見取り図(社長「全体的に時系列で管理しないと見づらい」・資料 docs/progress/event-xmas-2026/map-easier) ----
@@ -397,7 +412,13 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
   const at = (route && route.at) || {};
   const keyOf = (id) => `${id}|${id === 'A1' ? 0 : side}`;
   const arcNode = (n) => model.arcs.some((x) => x.nodes.includes(n)); // 編の中の問いは、どちらの派で読んでも明るく
-  const nodeLit = (n) => !!at[keyOf(n.id)] || (!!n.q.k && read.has(n.q.k) && (n.id === 'A1' || curSide === side || arcNode(n)));
+  // 「見た」分かれ道(2026-12-02 不具合「エンディング全部見れたけど見取り図で分かれ道見たことになってない」):
+  //   ① その派で問いに着いた記録(route.at) ② 問いの行を読んだ印 ③ その分かれ道から直に着く結末を見た、のどれか。
+  //   ②③ は派を持たないので、その派を読んだことがある(続きの場所・章の頭の記録・分かれ道の記録のどれかがその派)ときだけ数える。
+  //   読んだ印は「場面ID:問いID」だが、台本の書き直しで問いが別の場面へ移っても数えられるよう、問いID で引く(xmasNovelMapReadQ)
+  const readQ = useMemo(() => xmasNovelMapReadQ(save), [save]);
+  const sidePlayed = useMemo(() => xmasNovelMapSidesPlayed(save, route), [save, route]);
+  const nodeLit = (n) => !!at[keyOf(n.id)] || ((readQ.has(n.id) || n.ends.some((e) => endings.includes(e))) && (n.id === 'A1' || curSide === side || arcNode(n) || sidePlayed.has(side)));
   const chEntered = (c) => [...c.keys].some((k) => read.has(k));
   const chLit = (c) => {
     if (!c || !chEntered(c)) return false;
