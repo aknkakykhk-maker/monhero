@@ -2323,6 +2323,35 @@
         "subdivisionsPerBeat": 4,
         "source": "detected"
       }
+    },
+    "reason": {
+      "flowPlacement": true,
+      "audio": "monster-hero/audio/bgm-reason.mp3",
+      "chartRevision": 43,
+      "audioSha256": "2e8320b093520ad4de398a462e3d84f81c89ac114305887927741e9f4df42fa6",
+      "durationMs": 329535,
+      "analyzedTiming": {
+        "bpm": 184,
+        "beatZeroMs": 318.6,
+        "beatsPerBar": 4,
+        "subdivisionsPerBeat": 4,
+        "source": "command"
+      },
+      "playEndMs": 299014
+    },
+    "reason_short": {
+      "flowPlacement": true,
+      "audio": "monster-hero/audio/bgm-reason-short.mp3",
+      "chartRevision": 43,
+      "audioSha256": "37d33cda31c5c0731e7396b661d5cfa385747c421cde585edc4e15bf9b8ef46d",
+      "durationMs": 140173,
+      "analyzedTiming": {
+        "bpm": 184,
+        "beatZeroMs": 318.6,
+        "beatsPerBar": 4,
+        "subdivisionsPerBeat": 4,
+        "source": "command"
+      }
     }
   }
 }

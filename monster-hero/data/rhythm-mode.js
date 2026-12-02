@@ -77375,6 +77375,72 @@ const threeYThreeSHellNotes=((t,h,f,s,T,F,S)=>[
 // </three-y-three-s-v3-hell-notes>
 ])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const threeYThreeSHellChart=rhythmScrollFxChart(mhChart(77,threeYThreeSHellNotes,THREE_Y_THREE_S_DURATION_MS,6),THREE_Y_THREE_S_SCROLL_FX);
+const REASON_DURATION_MS=299014;
+const reasonEasyNotes=((t,h,f,s)=>[
+// <reason-v3-easy-notes>
+// </reason-v3-easy-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonNormalNotes=((t,h,f,s)=>[
+// <reason-v3-normal-notes>
+// </reason-v3-normal-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonHardNotes=((t,h,f,s)=>[
+// <reason-v3-hard-notes>
+// </reason-v3-hard-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonExpertNotes=((t,h,f,s)=>[
+// <reason-v3-expert-notes>
+// </reason-v3-expert-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonMasterNotes=((t,h,f,s)=>[
+// <reason-v3-master-notes>
+// </reason-v3-master-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonCharts=Object.freeze({
+  EASY:mhChart(1,reasonEasyNotes,REASON_DURATION_MS,6),
+  NORMAL:mhChart(1,reasonNormalNotes,REASON_DURATION_MS,6),
+  HARD:mhChart(1,reasonHardNotes,REASON_DURATION_MS,6),
+  EXPERT:mhChart(1,reasonExpertNotes,REASON_DURATION_MS,6),
+  MASTER:mhChart(1,reasonMasterNotes,REASON_DURATION_MS,6)
+});
+const reasonHellNotes=((t,h,f,s,T,F,S)=>[
+// <reason-v3-hell-notes>
+// </reason-v3-hell-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+const reasonHellChart=mhChart(1,reasonHellNotes,REASON_DURATION_MS,6);
+const REASON_SHORT_DURATION_MS=140173;
+const reasonShortEasyNotes=((t,h,f,s)=>[
+// <reason-short-v3-easy-notes>
+// </reason-short-v3-easy-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonShortNormalNotes=((t,h,f,s)=>[
+// <reason-short-v3-normal-notes>
+// </reason-short-v3-normal-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonShortHardNotes=((t,h,f,s)=>[
+// <reason-short-v3-hard-notes>
+// </reason-short-v3-hard-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonShortExpertNotes=((t,h,f,s)=>[
+// <reason-short-v3-expert-notes>
+// </reason-short-v3-expert-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonShortMasterNotes=((t,h,f,s)=>[
+// <reason-short-v3-master-notes>
+// </reason-short-v3-master-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
+const reasonShortCharts=Object.freeze({
+  EASY:mhChart(1,reasonShortEasyNotes,REASON_SHORT_DURATION_MS,6),
+  NORMAL:mhChart(1,reasonShortNormalNotes,REASON_SHORT_DURATION_MS,6),
+  HARD:mhChart(1,reasonShortHardNotes,REASON_SHORT_DURATION_MS,6),
+  EXPERT:mhChart(1,reasonShortExpertNotes,REASON_SHORT_DURATION_MS,6),
+  MASTER:mhChart(1,reasonShortMasterNotes,REASON_SHORT_DURATION_MS,6)
+});
+const reasonShortHellNotes=((t,h,f,s,T,F,S)=>[
+// <reason-short-v3-hell-notes>
+// </reason-short-v3-hell-notes>
+])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
+const reasonShortHellChart=mhChart(1,reasonShortHellNotes,REASON_SHORT_DURATION_MS,6);
 
 // HELL(デバッグ専用・2026-10-11)。参考譜面の空中(空中のタップ・高さのあるスライド)を土台に、親指2本で押せる形へ直した譜面
 // (tools/mode/rhythm-ref-thumbfix.js。同じ親指が地上と空中を行き来する間は1.5拍以上・押せない0・指の交差0)。速さの演出と組は MASTER と同じ
@@ -79769,6 +79835,8 @@ const RHYTHM_CHART_LEVELS = Object.freeze({
   glass_crown:Object.freeze({EASY:8,NORMAL:11,HARD:16,EXPERT:32,MASTER:42}),
   glass_crown_short:Object.freeze({EASY:9,NORMAL:11,HARD:15,EXPERT:29,MASTER:42}),
   three_y_three_s:Object.freeze({EASY:12,NORMAL:16,HARD:23,EXPERT:35,MASTER:49}),
+  reason:Object.freeze({EASY:1,NORMAL:1,HARD:1,EXPERT:1,MASTER:1}),
+  reason_short:Object.freeze({EASY:1,NORMAL:1,HARD:1,EXPERT:1,MASTER:1}),
   atsu_cup_theme_debug_short:Object.freeze({HARD:9}),
 // </rhythm-chart-levels>
 });
@@ -81007,6 +81075,27 @@ const RHYTHM_SONG_ENTRIES = [
     ])))
   }),
   Object.freeze({
+    songId:'reason',
+    displayName:'Reason',
+    bgmTrackId:'melo_reason',
+    // 2026-12-02 追加。新曲(VORVADOS・約5分27秒・184BPM)。音源の頭に2秒の無音を足した。遊ぶのは5分の内の小節の区切り(299.0秒)まで(playEndMs)
+    artwork:'images/song-art/reason.jpg',
+    difficulties:Object.freeze(Object.fromEntries(RHYTHM_DIFFICULTIES.map(({id})=>[
+      id,reasonCharts[id]||emptyRhythmChart()
+    ])))
+  }),
+  Object.freeze({
+    songId:'reason_short',
+    displayName:'Reason',
+    subtitle:'short ver.',
+    bgmTrackId:'melo_reason_short',
+    // 2026-12-02 追加。「Reason」のショート版(約2分18秒・原曲の頭から切った版・つなぎ目なし)。ジャケットは原曲と同じ絵
+    artwork:'images/song-art/reason.jpg',
+    difficulties:Object.freeze(Object.fromEntries(RHYTHM_DIFFICULTIES.map(({id})=>[
+      id,reasonShortCharts[id]||emptyRhythmChart()
+    ])))
+  }),
+  Object.freeze({
     songId:'atsu_cup_theme_debug_short',
     displayName:'あつ杯テーマ DEBUG 60s',
     debugDescription:'約60秒の総合テスト（正式候補・WIDTH TESTとは別）',
@@ -81302,6 +81391,8 @@ const RHYTHM_SONG_BEATS=Object.freeze({
   glass_crown:[434.7826,382,4],
   glass_crown_short:[434.7826,382,4,[[47300,-695.7]]],
   three_y_three_s:[314.167,1010.4,4],
+  reason:[326.087,318.6,4],
+  reason_short:[326.087,318.6,4],
   megalovania_sans:[250,200.5,4],
   megalovania_smash:[375,761,4],
 });
@@ -86543,7 +86634,7 @@ const monsterShortHellNotes=((t,h,f,s,T,F,S)=>[
 // </monster-short-v3-hell-notes>
 ])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const monsterShortHellChart=mhChart(35,monsterShortHellNotes,MONSTER_SHORT_DURATION_MS,6);
-const RHYTHM_HELL_CHARTS=Object.freeze({mf_ichika_mix:mfIchikaMixHellChart,monster_hero:monsterHeroHellChart,monster_hero_another:monsterHeroAnotherHellChart,six_eternel_beat:sixEternelBeatHellChart,six_eternel_remix:sixEternelRemixHellChart,stay_with_me:stayWithMeHellChart,kiki_issen:kikiIssenHellChart,close_to_your_heart:closeToYourHeartHellChart,eiki_boss_remix:eikiBossRemixHellChart,pandora_boss_remix:pandoraBossRemixHellChart,dullahan:dullahanHellChart,dullahan_clockwork:dullahanClockworkHellChart,toriko:torikoHellChart,'4u_hitasura':song4uHitasuraHellChart,kindan_no_resistance:kindanNoResistanceHellChart,crossing_field:crossingFieldHellChart,nothing_without_you:nothingWithoutYouHellChart,mou_hitotsu_no_sekai_e:mouHitotsuNoSekaiEHellChart,senjou_no_shippuu:senjouNoShippuuHellChart,makutsu_no_senritsu:makutsuNoSenritsuHellChart,the_city_beneath_the_comets:theCityBeneathTheCometsHellChart,freedom_dive:freedomDiveHellChart,only_my_railgun:onlyMyRailgunHellChart,big_bridge_no_shitou:bigBridgeNoShitouHellChart,rising_hope:risingHopeHellChart,haruka:harukaHellChart,stay_with_me_short:stayWithMeShortHellChart,kiki_issen_short:kikiIssenShortHellChart,crazy_party_night:crazyPartyNightHellChart,crazy_party_night_full:crazyPartyNightFullHellChart,emerald_rush:emeraldRushHellChart,wrath_of_the_thorn_king:wrathOfTheThornKingHellChart,monster:monsterHellChart,monster_short:monsterShortHellChart,anima:animaHellChart,journey:journeyHellChart,sheriruth:sheriruthHellChart,grievous_lady:grievousLadyHellChart,kaze_ga_soyogu:kazeGaSoyoguHellChart,against_my_own_shadow:againstMyOwnShadowHellChart,rose:roseHellChart,rose_short:roseShortHellChart,toward_the_stars_short:towardTheStarsShortHellChart,sad_song:sadSongHellChart,sad_song_short:sadSongShortHellChart,black_shout:blackShoutHellChart,light_player:lightPlayerHellChart,light_player_short:lightPlayerShortHellChart,tsuki_ga_michiru_mae_ni:tsukiGaMichiruMaeNiHellChart,tsuki_ga_michiru_mae_ni_short:tsukiGaMichiruMaeNiShortHellChart,rebellion:rebellionHellChart,rebellion_short:rebellionShortHellChart,altar_world_tree:altarWorldTreeHellChart,altar_world_tree_short:altarWorldTreeShortHellChart,evans:evansHellScrolledChart,humanoid:humanoidHellChart,lamia:lamiaHellChart,saudade:saudadeHellChart,saudade_short:saudadeShortHellChart,megalovania_sans:megalovaniaSansHellChart,megalovania_smash:megalovaniaSmashHellChart,departure:departureHellChart,departure_short:departureShortHellChart,rpg:rpgHellChart,rpg_short:rpgShortHellChart,midnight_studio:midnightStudioHellChart,midnight_studio_short:midnightStudioShortHellChart,hopes_and_dreams:hopesAndDreamsHellChart,hopes_and_dreams_short:hopesAndDreamsShortHellChart,sparkling_pink_overture:sparklingPinkOvertureHellChart,seasons_of_a_little_plaza:seasonsOfALittlePlazaHellChart,eiyuu_no_akashi:eiyuuNoAkashiHellChart,eiyuu_no_akashi_milktea:eiyuuNoAkashiMilkteaHellChart,gourmet_race_64:gourmetRace64HellChart,gourmet_race_dx:gourmetRaceDxHellChart,dr_wily_stage_1:drWilyStage1HellChart,dr_wily_stage_1_okkussenman:drWilyStage1OkkussenmanHellChart,erfolg:erfolgHellChart,erfolg_piano:erfolgPianoHellChart,amakakeru_tsubasa:amakakeruTsubasaHellChart,beyond_the_same_sky:beyondTheSameSkyHellChart,beyond_the_same_sky_short:beyondTheSameSkyShortHellChart,desert_crown:desertCrownHellChart,zenbu_hissatsuwaza:zenbuHissatsuwazaV4HellChart,brand_new_sky:brandNewSkyHellChart,walkure:walkureHellChart,walkure_short:walkureShortHellChart,battle_5:battle5HellChart,battle_5_short:battle5ShortHellChart,kimimachi_loop:kimimachiLoopHellChart,kiss_mystery:kissMysteryHellChart,kiss_mystery_short:kissMysteryShortHellChart,dear_santa:dearSantaHellChart,dear_santa_short:dearSantaShortHellChart,winter_fall:winterFallHellChart,glass_crown:glassCrownHellChart,glass_crown_short:glassCrownShortHellChart,winter_fall_short:winterFallShortHellChart,three_y_three_s:threeYThreeSHellChart});
+const RHYTHM_HELL_CHARTS=Object.freeze({mf_ichika_mix:mfIchikaMixHellChart,monster_hero:monsterHeroHellChart,monster_hero_another:monsterHeroAnotherHellChart,six_eternel_beat:sixEternelBeatHellChart,six_eternel_remix:sixEternelRemixHellChart,stay_with_me:stayWithMeHellChart,kiki_issen:kikiIssenHellChart,close_to_your_heart:closeToYourHeartHellChart,eiki_boss_remix:eikiBossRemixHellChart,pandora_boss_remix:pandoraBossRemixHellChart,dullahan:dullahanHellChart,dullahan_clockwork:dullahanClockworkHellChart,toriko:torikoHellChart,'4u_hitasura':song4uHitasuraHellChart,kindan_no_resistance:kindanNoResistanceHellChart,crossing_field:crossingFieldHellChart,nothing_without_you:nothingWithoutYouHellChart,mou_hitotsu_no_sekai_e:mouHitotsuNoSekaiEHellChart,senjou_no_shippuu:senjouNoShippuuHellChart,makutsu_no_senritsu:makutsuNoSenritsuHellChart,the_city_beneath_the_comets:theCityBeneathTheCometsHellChart,freedom_dive:freedomDiveHellChart,only_my_railgun:onlyMyRailgunHellChart,big_bridge_no_shitou:bigBridgeNoShitouHellChart,rising_hope:risingHopeHellChart,haruka:harukaHellChart,stay_with_me_short:stayWithMeShortHellChart,kiki_issen_short:kikiIssenShortHellChart,crazy_party_night:crazyPartyNightHellChart,crazy_party_night_full:crazyPartyNightFullHellChart,emerald_rush:emeraldRushHellChart,wrath_of_the_thorn_king:wrathOfTheThornKingHellChart,monster:monsterHellChart,monster_short:monsterShortHellChart,anima:animaHellChart,journey:journeyHellChart,sheriruth:sheriruthHellChart,grievous_lady:grievousLadyHellChart,kaze_ga_soyogu:kazeGaSoyoguHellChart,against_my_own_shadow:againstMyOwnShadowHellChart,rose:roseHellChart,rose_short:roseShortHellChart,toward_the_stars_short:towardTheStarsShortHellChart,sad_song:sadSongHellChart,sad_song_short:sadSongShortHellChart,black_shout:blackShoutHellChart,light_player:lightPlayerHellChart,light_player_short:lightPlayerShortHellChart,tsuki_ga_michiru_mae_ni:tsukiGaMichiruMaeNiHellChart,tsuki_ga_michiru_mae_ni_short:tsukiGaMichiruMaeNiShortHellChart,rebellion:rebellionHellChart,rebellion_short:rebellionShortHellChart,altar_world_tree:altarWorldTreeHellChart,altar_world_tree_short:altarWorldTreeShortHellChart,evans:evansHellScrolledChart,humanoid:humanoidHellChart,lamia:lamiaHellChart,saudade:saudadeHellChart,saudade_short:saudadeShortHellChart,megalovania_sans:megalovaniaSansHellChart,megalovania_smash:megalovaniaSmashHellChart,departure:departureHellChart,departure_short:departureShortHellChart,rpg:rpgHellChart,rpg_short:rpgShortHellChart,midnight_studio:midnightStudioHellChart,midnight_studio_short:midnightStudioShortHellChart,hopes_and_dreams:hopesAndDreamsHellChart,hopes_and_dreams_short:hopesAndDreamsShortHellChart,sparkling_pink_overture:sparklingPinkOvertureHellChart,seasons_of_a_little_plaza:seasonsOfALittlePlazaHellChart,eiyuu_no_akashi:eiyuuNoAkashiHellChart,eiyuu_no_akashi_milktea:eiyuuNoAkashiMilkteaHellChart,gourmet_race_64:gourmetRace64HellChart,gourmet_race_dx:gourmetRaceDxHellChart,dr_wily_stage_1:drWilyStage1HellChart,dr_wily_stage_1_okkussenman:drWilyStage1OkkussenmanHellChart,erfolg:erfolgHellChart,erfolg_piano:erfolgPianoHellChart,amakakeru_tsubasa:amakakeruTsubasaHellChart,beyond_the_same_sky:beyondTheSameSkyHellChart,beyond_the_same_sky_short:beyondTheSameSkyShortHellChart,desert_crown:desertCrownHellChart,zenbu_hissatsuwaza:zenbuHissatsuwazaV4HellChart,brand_new_sky:brandNewSkyHellChart,walkure:walkureHellChart,walkure_short:walkureShortHellChart,battle_5:battle5HellChart,battle_5_short:battle5ShortHellChart,kimimachi_loop:kimimachiLoopHellChart,kiss_mystery:kissMysteryHellChart,kiss_mystery_short:kissMysteryShortHellChart,dear_santa:dearSantaHellChart,dear_santa_short:dearSantaShortHellChart,winter_fall:winterFallHellChart,glass_crown:glassCrownHellChart,glass_crown_short:glassCrownShortHellChart,reason:reasonHellChart,reason_short:reasonShortHellChart,winter_fall_short:winterFallShortHellChart,three_y_three_s:threeYThreeSHellChart});
 // はじめての HELL の目安(2026-10-21 改善部 N6・社長の決定)。HELL は MASTER を1回クリアで開くが、MASTER と HELL の Lv. の差が大きい曲がある
 //   (デュラハンテーマ MASTER 25 → HELL 59 など)。HELL の譜面のうち Lv. がいちばん低い公開曲を、実データから選ぶ(曲名・Lv. を手で書かない)
 const rhythmHellEntrySong=()=>{
@@ -87649,6 +87740,26 @@ const RHYTHM_PROTO_SONGS=Object.freeze([
       id,rhythmChartOnRoad(id==='HELL'?threeYThreeSHellChart:emptyRhythmChart())
     ])))
   }),
+  Object.freeze({
+    songId:'reason_hell_debug',
+    displayName:'Reason',
+    subtitle:'HELL',
+    debugDescription:'曲の解析から HELL 用に一から作った譜面。遊んでも記録しない。',
+    bgmTrackId:'melo_reason',
+    difficulties:Object.freeze(Object.fromEntries(RHYTHM_PLAY_DIFFICULTIES.map(({id})=>[
+      id,rhythmChartOnRoad(id==='HELL'?reasonHellChart:emptyRhythmChart())
+    ])))
+  }),
+  Object.freeze({
+    songId:'reason_short_hell_debug',
+    displayName:'Reason short ver.',
+    subtitle:'HELL',
+    debugDescription:'曲の解析から HELL 用に一から作った譜面。遊んでも記録しない。',
+    bgmTrackId:'melo_reason_short',
+    difficulties:Object.freeze(Object.fromEntries(RHYTHM_PLAY_DIFFICULTIES.map(({id})=>[
+      id,rhythmChartOnRoad(id==='HELL'?reasonShortHellChart:emptyRhythmChart())
+    ])))
+  }),
   // BLACK SHOUT の HELL(2026-10-21)。公開曲の HELL(RHYTHM_HELL_CHARTS)と同じ譜面。rhythm-hell-mix.js が Lv. を測るときにも使う
   Object.freeze({
     songId:'black_shout_hell_debug',
@@ -87893,6 +88004,9 @@ const RHYTHM_DEMO_SONG_IDS=Object.freeze([
   // 2026-11-28 新曲 Glass Crown(原曲とショート版。台帳 r1126-106)
   'glass_crown',
   'glass_crown_short',
+  // 2026-12-02 新曲 Reason(原曲とショート版)
+  'reason',
+  'reason_short',
 ]);
 // 同じ曲の別の版(2026-10-03・ユーザー指示「同じ曲でショートとかリミックスとか色々あるけど
 // これを同じとこにまとめて難易度とか選ぶあたりに切り替えられるように」)。
@@ -87942,6 +88056,8 @@ const RHYTHM_SONG_VERSION_GROUPS=Object.freeze([
   Object.freeze([['battle_5','原曲'],['battle_5_short','short ver.']]),
   // 2026-11-28 Glass Crown(原曲とショート版。ジャケットは両版とも同じ絵)
   Object.freeze([['glass_crown','原曲'],['glass_crown_short','short ver.']]),
+  // 2026-12-02 Reason(原曲とショート版。ジャケットは両版とも同じ絵)
+  Object.freeze([['reason','原曲'],['reason_short','short ver.']]),
 ]);
 // 曲 → 組の表は最初に1回だけ作る(2026-11-28 r1126-104 案A)。曲えらびの一覧は描き直しのたびに曲の数×曲の数だけ呼ぶので、
 //   28組を毎回頭から探していた形だと、裏クイックが回っている間の曲の一覧が重かった(iPhone の目安で CPU がほぼ埋まる)。
