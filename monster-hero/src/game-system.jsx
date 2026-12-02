@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b02dc66fa86a8d90
+// generated-sha256: ec0a4023ce162895
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -69486,14 +69486,7 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([
   // 雪の栞(r1202-013・社長「解放条件があったほうがいい」): 真エンドを見ると挟まり、閉じこもりの夜の終わりに「もう一度、ノートを開く」が出る(arcs/KG-kanon-no-bourei.md)。白紙の条件には入れない
   { id: 'snow', name: '雪の栞', color: '雪色の', tone: '#b9cfe0', need: { all: ['END-G'] }, got: '疑心暗鬼の夜に、新しい選択肢が開いた' },
 ]);
-// 雪の栞の知らせ(r1202-013): 更新の前に真エンドを見ていた人へ、題の画面で1回だけ「新しい栞」を知らせた印。
-//  新しいキー mh_xmas_novel_ghost_notice_v1(値は '1')。mh_xmas_novel_v1 は形も中身も変えない(⑦)。'1' 以外(無い・壊れている)は「まだ知らせていない」。
-//  端末の保存が使えない(読むと例外)ときは、毎回出さないよう「知らせた」とみなす
-const XMAS_NOVEL_SNOW_NOTICE_KEY = 'mh_xmas_novel_ghost_notice_v1';
-const xmasNovelSnowNoticeDone = () => { try { return window.localStorage.getItem(XMAS_NOVEL_SNOW_NOTICE_KEY) === '1'; } catch (e) { return true; } };
-const xmasNovelSnowNoticeMark = () => { try { window.localStorage.setItem(XMAS_NOVEL_SNOW_NOTICE_KEY, '1'); } catch (e) { /* 書けない端末は何もしない */ } };
-// 題の画面で知らせるか: 雪の栞を持っていて(真エンドを見た)、まだ知らせていない
-const xmasNovelSnowNoticeDue = (endings) => xmasNovelBookmarks(endings).includes('snow') && !xmasNovelSnowNoticeDone();
+// 雪の栞の知らせの印(mh_xmas_novel_ghost_notice_v1)を読む・書く関数は、保存に触るので画面側の 79-screen-xmas-novel.jsx に置く(部品の決まり: エンジンは保存を掴まない)
 const xmasNovelBookmarkMet = (b, list, owned) => {
   const n = b.need || {};
   if (Array.isArray(n.all) && !n.all.every((e) => list.includes(e))) return false;
@@ -74978,7 +74971,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"KG-5-16","t":"band","x":"下のほうから、かすかに、誰かの泣き声。みゅあの声。それから、ドラの声","k":"KG-5:KG-5-16"},
 {"id":"KG-5-17[f_kg1<=1 かつ f_kg2<=1 かつ f_kg3<=1]","c":{"any":[{"all":[{"k":"f_kg1","op":"<=","v":1},{"k":"f_kg2","op":"<=","v":1},{"k":"f_kg3","op":"<=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"kyuko","st":"normal"}],"k":"KG-5:KG-5-17[f_kg1<=1 かつ f_kg2<=1 かつ f_kg3<=1]"}]},
 {"id":"KG-6","chapter":"END","title":"もしも・母の字","cond":null,"bgm":"silence","bg":"屋根裏","next":null,"rows":[{"id":"KG-6-1","t":"band","x":"ランタンの灯りを、屋根裏の奥へ向ける。古い作業机。その上に、物が、きちんと並べてあった","k":"KG-6:KG-6-1"},
-{"id":"KG-6-2","t":"band","x":"黒羽の楽譜のケースと、重い木の楽器のケースが並んでいた。中には、黒いサンタの服が2着。そのまわりに、もみの木の下から消えた名前の札つきの箱が、いくつも積まれていた","k":"KG-6:KG-6-2"},
+{"id":"KG-6-2","t":"band","x":"黒羽の楽譜のケースと、重い木の楽器のケースが並んでいた。中には、黒いサンタの服が2着。そのまわりに、もみの木の下から消えた名札つきの箱が、いくつも積まれていた","k":"KG-6:KG-6-2"},
 {"id":"KG-6-3","t":"band","x":"机の端に、破り取られた帳面のページ。もちまるの字で『12月21日』。最後の行『19時40分 白瀬さまのお部屋の前で、羽目板がぱたん。すき間風っちー』","k":"KG-6:KG-6-3"},
 {"id":"KG-6-4","t":"band","x":"その『すき間風』の字だけが、爪で、何度も何度も、引っかかれていた","k":"KG-6:KG-6-4"},
 {"id":"KG-6-5","t":"line","w":"kyuko","x":"(心の中で)……誰が、こんなの、集めたんだ。……俺じゃない。俺は、ずっと、寝てた","e":"troubled","k":"KG-6:KG-6-5"},
@@ -75018,7 +75011,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"KG-8-D-12[f_kg2=0]","c":{"any":[{"all":[{"k":"f_kg2","op":"=","v":0}]}]},"t":"flag","set":[{"k":"f_kgd","op":"+=","v":1}],"k":"KG-8:KG-8-D-12[f_kg2=0]"},
 {"id":"KG-8-D-13[f_kg2=0]","c":{"any":[{"all":[{"k":"f_kg2","op":"=","v":0}]}]},"t":"line","w":"kyuko","x":"(心の中で)……俺が、もたもたしてたから。……急げ。急げ、急げ","e":"crying","k":"KG-8:KG-8-D-13[f_kg2=0]"}]},
 {"id":"KG-10","chapter":"END","title":"もしも・狙われた人","cond":null,"bgm":"melo_dullahan_clockwork_alt","bg":"夜のホール","next":null,"rows":[{"id":"KG-10-1","t":"band","x":"柱時計の裏の小さな戸を押し開けて、ホールへ出る。暖炉の火は、まだ青い。息が、白い","k":"KG-10:KG-10-1"},
-{"id":"KG-10-2","t":"band","x":"もみの木の下。プレゼントの箱は、ほとんど残っていない。残っているのは、名前の札の無い物と、イチーカの箱と、助手たちの箱","k":"KG-10:KG-10-2"},
+{"id":"KG-10-2","t":"band","x":"もみの木の下。プレゼントの箱は、ほとんど残っていない。残っているのは、名札の無い物と、イチーカの箱と、助手たちの箱","k":"KG-10:KG-10-2"},
 {"id":"KG-10-3","t":"band","x":"暖炉のそばの椅子の上に、ききのノート。開いたままのページに、ききの字と、その下の丸い字","k":"KG-10:KG-10-3"},
 {"id":"KG-10-4","t":"line","w":"kyuko","x":"(心の中で)……おっちゃん。白瀬さん。えるニキ。ももすけ。もちまる。ききさん。イチーカさん。……それから","e":"troubled","k":"KG-10:KG-10-4"},
 {"id":"KG-10-5","t":"line","w":"kyuko","x":"(心の中で)最初は、扉を閉めた人だった。次は、閉める理由を作った人。それから、知ってたのに開けなかった人。扉の内側から、見てた人","e":"troubled","k":"KG-10:KG-10-5"},
@@ -76935,8 +76928,8 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"XB-14-1","chapter":"END","title":"黒い箱","cond":null,"bgm":"melo_dullahan_steel_ghost","bg":"ペンションのホール(朝)","next":"XB-14-2","rows":[{"id":"XB-14-1-1","t":"band","x":"もみの木の下。えるびんの箱のあった所だけ、ぽっかりと、床が見えている","k":"XB-14-1:XB-14-1-1"},
 {"id":"XB-14-1-2a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"あつは、木の根もとの暗がりに、手を差し入れた。指先に、知らない箱が触れた","k":"XB-14-1:XB-14-1-2a"},
 {"id":"XB-14-1-2s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"ソラシドは、木の根もとの暗がりに、手を差し入れた。指先に、知らない箱が触れた","k":"XB-14-1:XB-14-1-2s"},
-{"id":"XB-14-1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"はじめから木の下にあった10の箱の、どれでもない。11番目の箱。黒い紙に包まれ、札には、にじんだ赤い字で『あつへ』","k":"XB-14-1:XB-14-1-3a"},
-{"id":"XB-14-1-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"はじめから木の下にあった10の箱の、どれでもない。11番目の箱。黒い紙に包まれ、札には、にじんだ赤い字で『ソラシドへ』","k":"XB-14-1:XB-14-1-3s"},
+{"id":"XB-14-1-3a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"band","x":"はじめから木の下にあった10の箱の、どれでもない。11番目の箱。黒い紙に包まれ、荷札には、にじんだ赤い字で『あつへ』","k":"XB-14-1:XB-14-1-3a"},
+{"id":"XB-14-1-3s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"band","x":"はじめから木の下にあった10の箱の、どれでもない。11番目の箱。黒い紙に包まれ、荷札には、にじんだ赤い字で『ソラシドへ』","k":"XB-14-1:XB-14-1-3s"},
 {"id":"XB-14-1-4a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"sorashido","x":"……記録にありません。この箱は、昨日まで、ここには無かったはずです","e":"troubled","k":"XB-14-1:XB-14-1-4a"},
 {"id":"XB-14-1-4s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……そんな箱、昨日まで、無かったよな……？","e":"troubled","k":"XB-14-1:XB-14-1-4s"},
 {"id":"XB-14-1-5","t":"band","x":"カサ……(リボンをほどく音)","fx":["se"],"se":"tap","k":"XB-14-1:XB-14-1-5"},
@@ -76957,7 +76950,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"END-X14","chapter":"END","title":"","cond":null,"bgm":"melo_sad_song_short","bg":null,"next":"A10c","rows":[{"id":"X14-1","t":"band","x":"十三番目の鐘 エンディング「十一番目の箱」","k":"END-X14:X14-1"},
 {"id":"X14-10","t":"band","x":"誰かが、手さぐりでマッチを擦った。1本。2本。湿ってしまったように、火は、どうしても点かなかった","k":"END-X14:X14-10"},
 {"id":"X14-11","t":"line","w":"dra","x":"……誰も、通してない。おでは、ずっと、ここにいた……","e":"troubled","k":"END-X14:X14-11"},
-{"id":"X14-12","t":"band","x":"朝の光が窓から差しこんだ時、ろうそくの輪の真ん中には、誰もいなかった。床に、黒い紙の包みと、宛名の札だけが置かれていた","k":"END-X14:X14-12"},
+{"id":"X14-12","t":"band","x":"朝の光が窓から差しこんだ時、ろうそくの輪の真ん中には、誰もいなかった。床に、黒い紙の包みと、宛名の荷札だけが置かれていた","k":"END-X14:X14-12"},
 {"id":"X14-13a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"line","w":"myua","x":"……ずっと、手、握ってたんだよ。……鐘が鳴って、真っ暗になって……気づいたら、手の中、空っぽで……","f":"close","e":"crying","k":"END-X14:X14-13a"},
 {"id":"X14-13s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"line","w":"atsu","x":"……真ん中にいたんだぞ。みんなで囲んでたんだぞ。……なんでだよ……","e":"crying","k":"END-X14:X14-13s"},
 {"id":"X14-14","t":"band","x":"もみの木の下の、ぽっかり空いた床に、手を差し入れようとする者は、もう、いなかった","k":"END-X14:X14-14"},
@@ -81387,6 +81380,14 @@ const xmasNovelVolumeNormalize = (raw) => {
 const XMAS_NOVEL_VOLUME_CURVE = Object.freeze({ bgm: 4, se: 3, amb: 3, clock: 3 });
 const xmasNovelVolumeScale = (pct, k = 3) => (pct <= 0 ? 0 : Math.pow(Math.min(100, pct) / 100, k));
 const xmasNovelVolumeScales = (vol) => { const v = xmasNovelVolumeNormalize(vol); return Object.fromEntries(['bgm', 'se', 'amb', 'clock'].map((k) => [k, xmasNovelVolumeScale(v[k], XMAS_NOVEL_VOLUME_CURVE[k])])); };
+// 雪の栞の知らせ(r1202-013・エンジンの部品から移した。中身は同じ): 更新の前に真エンドを見ていた人へ、題の画面で1回だけ「新しい栞」を知らせた印。
+//  新しいキー mh_xmas_novel_ghost_notice_v1(値は '1')。mh_xmas_novel_v1 は形も中身も変えない(⑦)。'1' 以外(無い・壊れている)は「まだ知らせていない」。
+//  端末の保存が使えない(読むと例外)ときは、毎回出さないよう「知らせた」とみなす
+const XMAS_NOVEL_SNOW_NOTICE_KEY = 'mh_xmas_novel_ghost_notice_v1';
+const xmasNovelSnowNoticeDone = () => { try { return window.localStorage.getItem(XMAS_NOVEL_SNOW_NOTICE_KEY) === '1'; } catch (e) { return true; } };
+const xmasNovelSnowNoticeMark = () => { try { window.localStorage.setItem(XMAS_NOVEL_SNOW_NOTICE_KEY, '1'); } catch (e) { /* 書けない端末は何もしない */ } };
+// 題の画面で知らせるか: 雪の栞を持っていて(真エンドを見た)、まだ知らせていない
+const xmasNovelSnowNoticeDue = (endings) => xmasNovelBookmarks(endings).includes('snow') && !xmasNovelSnowNoticeDone();
 const xmasNovelVolumeLoad = async () => { try { return xmasNovelVolumeNormalize(await storeGet(XMAS_NOVEL_VOLUME_KEY, null, false)); } catch (e) { return xmasNovelVolumeNormalize(null); } };
 const xmasNovelVolumeStore = async (vol) => { try { await storeSet(XMAS_NOVEL_VOLUME_KEY, xmasNovelVolumeNormalize(vol), false); return true; } catch (e) { return false; } };
 const xmasNovelVolumeApply = (vol) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.setNovelVolume === 'function') Audio_.setNovelVolume(vol ? xmasNovelVolumeScales(vol) : null); } catch (e) { /* 音が出せなくても読み進める */ } };
