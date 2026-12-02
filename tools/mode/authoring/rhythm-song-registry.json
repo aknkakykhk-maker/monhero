@@ -2341,6 +2341,9 @@
       "sustainScale": {
         "MASTER": 0.2,
         "EXPERT": 0.2
+      },
+      "chartIntensityByDifficulty": {
+        "HELL": "none"
       }
     },
     "reason_short": {
@@ -2360,6 +2363,9 @@
       "sustainScale": {
         "MASTER": 0.2,
         "EXPERT": 0.7
+      },
+      "chartIntensityByDifficulty": {
+        "HELL": "none"
       }
     }
   }
