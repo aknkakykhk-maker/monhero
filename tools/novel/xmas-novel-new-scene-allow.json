@@ -1,0 +1,55 @@
+{
+  "_説明": "tools/novel/xmas-novel-new-scene-check.js の除外。台本の会話が直している最中の物と、狙いどおりの物だけ。直ったら「古い除外」と出るので消す。理由の番号は docs/progress/xmas-main-story-review/NEW-SCENES-AUDIT.md の件番号",
+  "allow": [
+    {
+      "kind": "印",
+      "re": "^(KG-4-5|KG-4-12|KG-6-D-0|KG-8-D-0|KG-10-D-0|KG-X2-9|KG1-17)",
+      "why": "NEW-SCENES-AUDIT #1 直し中(台本の会話)"
+    },
+    {
+      "kind": "一人称",
+      "re": "^(KG-1-16a|KG-4-1s|KG-4-12s)$",
+      "why": "NEW-SCENES-AUDIT #5 直し中(台本の会話)"
+    },
+    {
+      "kind": "最期",
+      "id": "KG-X2-12",
+      "why": "NEW-SCENES-AUDIT #6 直し中(台本の会話)"
+    },
+    {
+      "kind": "説明",
+      "id": "KG-5-2",
+      "why": "NEW-SCENES-AUDIT #10 直し中(視点の切り替えの演出・r1202)"
+    },
+    {
+      "kind": "説明",
+      "id": "AJ2",
+      "why": "本編・範囲外。イチーカの視点の編を選ぶ選択肢の文で、帯の説明ではない(参考として一覧の末尾に)"
+    },
+    {
+      "kind": "くり返し",
+      "re": "^KG-6-D-13",
+      "why": "NEW-SCENES-AUDIT #4 直し中(きゅうこの感情・r1202)"
+    },
+    {
+      "kind": "くり返し",
+      "id": "8-R-5",
+      "why": "本編・範囲外。助手ごとの並行の道で、同じ周では1回しか読まない"
+    },
+    {
+      "kind": "曲",
+      "re": "^(C10-4|C11-K)$",
+      "why": "NEW-SCENES-AUDIT #2・#13 直し待ち(亡くなった直後に推理の山場の曲)"
+    },
+    {
+      "kind": "曲",
+      "re": "^(C6-M|C12-7|OUT-JS)$",
+      "why": "本編・範囲外。NEW-SCENES-AUDIT の参考欄に載せた(社長の『明るすぎる』の目で別に見る)"
+    },
+    {
+      "kind": "曲",
+      "re": "^(DK-1-Z|END-O6|IH-3-2|END-O7)$",
+      "why": "ネタのエンド(ピースの手)。明るい曲は狙いどおり"
+    }
+  ]
+}
