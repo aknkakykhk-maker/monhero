@@ -8,6 +8,7 @@
 //       … 同じ本文を N 回(3まで)並べて送り、run-1.json… と summary.txt を書く。1回およそ 0.5 ドル
 //   node tools/novel/xmas-novel-blind-read.js --text <あらすじ.txt> --runs 2 --out <ディレクトリ>
 //       … 台本の代わりに、設計の仮組み(あらすじ)を読ませる
+//   [--max-tokens 16000] [--effort medium] … 出力の上限(考える分を含む)と考える深さ。2026-12-02 午後から high では本文が途中で切れるか窓口の150秒に間に合わなくなったので medium にした(それより前の数字は high)
 //   node tools/novel/xmas-novel-blind-read.js --summarize <ディレクトリ>
 //       … 書いてある run-*.json から集計だけやり直す
 //
@@ -140,7 +141,7 @@ const main = async () => {
   const N = Math.min(3, Math.max(1, Number(argOf('--runs', '3')) || 3));
   const gw = require(path.join(ROOT, 'tools/analysis/gateway-client.js'));
   if (gw.ensureProxyEnv()) return 0;
-  const request = { system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }] }], max_tokens: 10000, effort: 'high' };
+  const request = { system: SYSTEM, messages: [{ role: 'user', content: [{ type: 'text', text: prompt }] }], max_tokens: Number(argOf('--max-tokens', '16000')) || 16000, effort: argOf('--effort', 'medium') }; // 10000 だと考える分で使い切り、本文が途中で切れた(2026-12-02)
   const est = await gw.estimate(request);
   console.log(`見積り(多め・1回): ${JSON.stringify(est)}`);
   const results = await Promise.all(Array.from({ length: N }, (_, i) => gw.send({ action: 'message', kind: 'balance', label: `xmas-blind-read-${i + 1}`, request })
