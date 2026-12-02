@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e6c066464a2fb764
+// generated-sha256: 128ac6a4dfe4bcb3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -83231,6 +83231,81 @@ const xmasNovelJumpOf = (script, save, route, target, side) => {
   }
   return null;
 };
+// ---- 道しるべの飛び先(r1202-017 プレイヤーの報告「見取り図から未読のストーリーに進んだとき、全ての選択肢を試しても読破できないところがあるという罠があった」) ----
+//  分かれ道の記録(route.at)・章の頭の記録(snaps)は「最後にそこを通った時」の状態なので、別の道で来た時の物だと、
+//  その結末に要る印(遅れて効く旗・名指し・派・ほかの章で拾う手がかりなど)が立っておらず、どう選んでも着かなかった。
+//  ① 今までどおりの飛び先(分かれ道の直前 → 編の入口 → 章の頭)を、その状態から結末へ着けるか確かめて使う(案内の道探しに読み始めを渡す)
+//  ② どれも着けなければ、はじめからその結末へ着く道(案内と同じ探し方)を求め、その道で分かれ道に着いた時の状態に差し替える(入口で印を補う)。
+//     分かれ道がその道に無ければ、今までの道と違う選択をする最初の問いの直前から
+//  ③ それでも見つからなければ、今までどおりの飛び先(記録のまま)
+//  返す物: { jump:{ cur, node? }, node, kind:'node'|'arc'|'chapter'|'start', arc?, chapter?, filled, key } か null。保存は読むだけ
+const XMAS_NOVEL_MAP_REACH_BUDGET = 30000;
+// 同じ結末・同じ状態・同じ見た結末なら答えは同じなので、覚えておく(窓を開き直すたびに探さない。上限つき)
+const xmasNovelMapReachMemo = new Map();
+const xmasNovelMapMemo = (key, fn) => {
+  if (xmasNovelMapReachMemo.has(key)) return xmasNovelMapReachMemo.get(key);
+  const v = fn();
+  if (xmasNovelMapReachMemo.size > 400) xmasNovelMapReachMemo.clear();
+  xmasNovelMapReachMemo.set(key, v);
+  return v;
+};
+const xmasNovelMapSeenKey = (seen) => `${(seen.endings || []).join(',')}#${(seen.read || []).length}`;
+const xmasNovelMapCanReach = (script, seen, cur, endId) => {
+  if (!cur || !cur.scene || typeof xmasNovelGuideSearch !== 'function') return null; // null … 確かめられない
+  return xmasNovelMapMemo(`r|${endId}|${xmasNovelMapSeenKey(seen)}|${JSON.stringify([cur.scene, cur.idx, cur.flags, cur.ans, cur.clues, cur.panel])}`, () => xmasNovelMapCanReach0(script, seen, cur, endId));
+};
+const xmasNovelMapCanReach0 = (script, seen, cur, endId) => {
+  try {
+    const r = xmasNovelGuideSearch(script, seen, endId, { starts: [cur], jump: true, budget: XMAS_NOVEL_MAP_REACH_BUDGET });
+    if (r && r.path) return true;
+    const r2 = xmasNovelGuideSearch(script, seen, endId, { starts: [cur], jump: false, budget: XMAS_NOVEL_MAP_REACH_BUDGET });
+    return !!(r2 && r2.path);
+  } catch (e) { return null; }
+};
+const xmasNovelMapWayJump = (script, save, route, endId, side) => {
+  if (!script || !save || !endId) return null;
+  const model = xmasNovelMapModel(script);
+  const seen = typeof xmasNovelSeenOf === 'function' ? xmasNovelSeenOf(save) : { endings: save.endings || [], read: save.read || [] };
+  const allNodes = [...Object.values(model.chapters).flatMap((c) => c.nodes), ...model.arcs.flatMap((a) => a.nodes)];
+  const hits = allNodes.filter((n) => n.ends.includes(endId));
+  const chOfScene = (id) => { const sc = xmasNovelSceneById(script, id); return sc ? sc.chapter : null; };
+  // ① 今までどおりの飛び先の候補(着けるか確かめる)
+  const cands = [];
+  hits.forEach((n) => { const j = xmasNovelJumpOf(script, save, route, { node: n.id }, side); if (j) cands.push({ jump: j, node: n, kind: 'node', key: `node:${n.id}` }); });
+  const arc = model.arcs.find((x) => x.ends.includes(endId) || x.nodes.some((n) => n.ends.includes(endId)));
+  if (arc) { const j = xmasNovelJumpOf(script, save, route, { arc: arc.id }, side); if (j) cands.push({ jump: j, node: j.node || null, kind: 'arc', arc, key: `arc:${arc.id}` }); }
+  const gate = typeof xmasNovelEndsGateOf === 'function' ? (xmasNovelEndsGateOf(script)[endId] || null) : null;
+  const cid = gate && gate.scene ? gate.scene.chapter : null;
+  if (cid && model.chapters[cid]) { const j = xmasNovelJumpOf(script, save, route, { chapter: cid }, side); if (j) cands.push({ jump: j, node: j.node || null, kind: 'chapter', chapter: cid, key: `chapter:${cid}` }); }
+  let unsure = false;
+  for (const c of cands) {
+    const ok = xmasNovelMapCanReach(script, seen, c.jump.cur, endId);
+    if (ok) return { ...c, filled: false };
+    if (ok === null) unsure = true;
+  }
+  if (unsure && cands.length) return { ...cands[0], filled: false }; // 確かめられない時は今までどおり
+  // ② はじめからの道で、分かれ道に着いた時の状態に差し替える
+  let found = null;
+  if (typeof xmasNovelGuideFind === 'function') found = xmasNovelMapMemo(`f|${endId}|${xmasNovelMapSeenKey(seen)}`, () => { try { return xmasNovelGuideFind(script, seen, endId); } catch (e) { return null; } });
+  if (found && found.path) {
+    const path = found.path;
+    const hitIds = new Set(hits.map((n) => n.id));
+    let at = -1;
+    for (let i = path.length - 1; i >= 0; i -= 1) { if (hitIds.has(path[i].q)) { at = i; break; } }
+    if (at < 0 && arc) at = path.findIndex((p) => p.q === arc.from);
+    if (at < 0) at = path.findIndex((p) => !p.def);
+    if (at < 0 && path.length) at = path.length - 1;
+    const norm = (c) => (typeof xmasNovelNormalizeCur === 'function' ? (xmasNovelNormalizeCur(c, script) || c) : c);
+    if (at >= 0) {
+      const node = allNodes.find((n) => n.id === path[at].q) || null;
+      const cur = norm({ ...path[at].cur });
+      return { jump: { cur, node }, node, kind: node ? 'node' : 'start', chapter: chOfScene(cur.scene), filled: true, key: `fill:${path[at].q}` };
+    }
+    if (found.start) { const cur = norm({ ...found.start, idx: 0 }); return { jump: { cur }, node: null, kind: 'start', chapter: chOfScene(cur.scene), filled: true, key: `fill:${cur.scene}` }; }
+  }
+  // ③ 見つからない時は今までどおり
+  return cands.length ? { ...cands[0], filled: false } : null;
+};
 // 読んだ印(「場面ID:行ID」)から、読んだ問いの ID の組を作る(場面ID に頼らない。問いの id は台本の中で1つずつ・錠 tools/novel/xmas-novel-mark-lock.json)
 const xmasNovelMapReadQ = (save) => {
   const out = new Set();
@@ -83349,6 +83424,8 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
   const [view, setView] = useState(() => (save && Array.isArray(save.endings) && save.endings.length && todo.total ? 'todo' : 'time'));
   const [todoPick, setTodoPick] = useState(null); // 押したまだの結末 { e, ... }
   const [more, setMore] = useState(false); // 行き方の窓で「もう少しヒント」を開いているか
+  // 押したまだの結末の飛び先(着けるか確かめた物・足りない印は補う・r1202-017)。窓を開いた時に1回だけ求める
+  const pickWay = useMemo(() => (todoPick ? xmasNovelMapWayJump(script, save, route, todoPick.e, side) : null), [todoPick, script, save, route, side]);
   const bodyRef = useRef(null);
   const jumpTo = (target, title) => { const j = xmasNovelJumpOf(script, save, route, target, side); if (j) setPick({ title, q: j.node ? j.node.q : null, jump: j }); };
   const read = useMemo(() => new Set((save && save.read) || []), [save]);
@@ -83603,7 +83680,12 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
   );
   // 行き方の窓: 分かれる所・分かれ道・開く条件・もう少しヒント・読み直す
   const todoSheet = (t) => {
-    const w = todoWay(t);
+    const w0 = todoWay(t);
+    const pw = pickWay && pickWay.jump ? pickWay : null;
+    const pwCh = pw && pw.chapter ? model.chapters[pw.chapter] : null;
+    const pwGo = !pw ? '' : pw.node ? `${(() => { const c = chOfNode(pw.node); return c ? `${xmasNovelChapterLabel(c.ch)} ― ` : ''; })()}${nodeLabelOf(pw.node)}の直前から`
+      : pw.kind === 'arc' && pw.arc ? `${pw.arc.title}へ入る所から` : pwCh ? `${xmasNovelChapterLabel(pwCh.ch)}のはじめから` : w0.go;
+    const w = pw ? { ...w0, node: pw.node || w0.node, jump: pw.jump, go: pwGo, filled: !!pw.filled } : w0;
     const place = typeof xmasNovelEndsPlaceText === 'function' ? xmasNovelEndsPlaceText(script, t.gate, null) : '';
     const hint = typeof XMAS_NOVEL_END_HINTS === 'object' ? (XMAS_NOVEL_END_HINTS[t.e] || '') : '';
     const canGo = !t.locked && w.jump && w.jump.cur;
@@ -83623,6 +83705,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
           {canGo
             ? <button type="button" className="mh-nvm-btn" data-main="" data-xmas-novel-map-way-go="" onClick={() => { const c = w.jump.cur; setTodoPick(null); onRedo && onRedo(c); }}>↺ {xmasNovelWrap(w.go)}読み直す</button>
             : <div className="mh-nvm-way-why">{xmasNovelWrap(t.locked ? '封じられた頁です。条件がそろうと、ここから読み直せます' : 'その場面まで、まだ読んでいません。続きを読み進めると着きます')}</div>}
+          {canGo && w.filled && <div className="mh-nvm-way-why" data-xmas-novel-map-way-filled="">{xmasNovelWrap('そこまでの出来事は、この頁へ向かう道を通ったときのものに整えて読み始めます')}</div>}
           {canGo && <div className="mh-nvm-way-why">{xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')}</div>}
           {/* 案内つきで読む(79-xmas-novel-guide.jsx・2026-12-01): 開く条件がそろっている未読の頁だけ */}
           {!t.locked && onGuide && typeof XmasNovelGuideBox === 'function' && <XmasNovelGuideBox script={script} save={save} endId={t.e} onGuide={(plan) => { setTodoPick(null); onGuide(plan); }} />}
@@ -83880,8 +83963,9 @@ const xmasNovelGuideSearch = (script, seen, endId, opts = {}) => {
   };
   // 読み始め: はじめから。真エンドのあとは、章から読める過去の章の頭からも(xmasNovelJumpOf の章と同じ)
   const fresh = xmasNovelFreshCur(script);
-  const starts = [fresh];
-  if (seen.endings.includes('END-G') && typeof xmasNovelChapters === 'function') {
+  // opts.starts … 読み始めの状態を渡す時(見取り図から飛ぶ先で、その結末へ着けるかを確かめる・r1202-017)。渡さなければはじめから
+  const starts = Array.isArray(opts.starts) ? opts.starts.filter((c) => c && c.scene) : [fresh];
+  if (!Array.isArray(opts.starts) && seen.endings.includes('END-G') && typeof xmasNovelChapters === 'function') {
     xmasNovelChapters(script).filter((ch) => ch && ch.past).forEach((ch) => { const f = xmasNovelScenes(script).find((x) => x.chapter === ch.id); if (f) starts.push({ ...fresh, scene: f.id }); });
   }
   for (const s0 of starts) {

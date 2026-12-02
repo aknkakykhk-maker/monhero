@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 884f7aefb9b31de2
+// source-sha256: e8217c3d90a54ab8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -191223,6 +191223,164 @@ const xmasNovelJumpOf = (script, save, route, target, side) => {
   }
   return null;
 };
+const XMAS_NOVEL_MAP_REACH_BUDGET = 30000;
+const xmasNovelMapReachMemo = new Map();
+const xmasNovelMapMemo = (key, fn) => {
+  if (xmasNovelMapReachMemo.has(key)) return xmasNovelMapReachMemo.get(key);
+  const v = fn();
+  if (xmasNovelMapReachMemo.size > 400) xmasNovelMapReachMemo.clear();
+  xmasNovelMapReachMemo.set(key, v);
+  return v;
+};
+const xmasNovelMapSeenKey = seen => `${(seen.endings || []).join(',')}#${(seen.read || []).length}`;
+const xmasNovelMapCanReach = (script, seen, cur, endId) => {
+  if (!cur || !cur.scene || typeof xmasNovelGuideSearch !== 'function') return null;
+  return xmasNovelMapMemo(`r|${endId}|${xmasNovelMapSeenKey(seen)}|${JSON.stringify([cur.scene, cur.idx, cur.flags, cur.ans, cur.clues, cur.panel])}`, () => xmasNovelMapCanReach0(script, seen, cur, endId));
+};
+const xmasNovelMapCanReach0 = (script, seen, cur, endId) => {
+  try {
+    const r = xmasNovelGuideSearch(script, seen, endId, {
+      starts: [cur],
+      jump: true,
+      budget: XMAS_NOVEL_MAP_REACH_BUDGET
+    });
+    if (r && r.path) return true;
+    const r2 = xmasNovelGuideSearch(script, seen, endId, {
+      starts: [cur],
+      jump: false,
+      budget: XMAS_NOVEL_MAP_REACH_BUDGET
+    });
+    return !!(r2 && r2.path);
+  } catch (e) {
+    return null;
+  }
+};
+const xmasNovelMapWayJump = (script, save, route, endId, side) => {
+  if (!script || !save || !endId) return null;
+  const model = xmasNovelMapModel(script);
+  const seen = typeof xmasNovelSeenOf === 'function' ? xmasNovelSeenOf(save) : {
+    endings: save.endings || [],
+    read: save.read || []
+  };
+  const allNodes = [...Object.values(model.chapters).flatMap(c => c.nodes), ...model.arcs.flatMap(a => a.nodes)];
+  const hits = allNodes.filter(n => n.ends.includes(endId));
+  const chOfScene = id => {
+    const sc = xmasNovelSceneById(script, id);
+    return sc ? sc.chapter : null;
+  };
+  const cands = [];
+  hits.forEach(n => {
+    const j = xmasNovelJumpOf(script, save, route, {
+      node: n.id
+    }, side);
+    if (j) cands.push({
+      jump: j,
+      node: n,
+      kind: 'node',
+      key: `node:${n.id}`
+    });
+  });
+  const arc = model.arcs.find(x => x.ends.includes(endId) || x.nodes.some(n => n.ends.includes(endId)));
+  if (arc) {
+    const j = xmasNovelJumpOf(script, save, route, {
+      arc: arc.id
+    }, side);
+    if (j) cands.push({
+      jump: j,
+      node: j.node || null,
+      kind: 'arc',
+      arc,
+      key: `arc:${arc.id}`
+    });
+  }
+  const gate = typeof xmasNovelEndsGateOf === 'function' ? xmasNovelEndsGateOf(script)[endId] || null : null;
+  const cid = gate && gate.scene ? gate.scene.chapter : null;
+  if (cid && model.chapters[cid]) {
+    const j = xmasNovelJumpOf(script, save, route, {
+      chapter: cid
+    }, side);
+    if (j) cands.push({
+      jump: j,
+      node: j.node || null,
+      kind: 'chapter',
+      chapter: cid,
+      key: `chapter:${cid}`
+    });
+  }
+  let unsure = false;
+  for (const c of cands) {
+    const ok = xmasNovelMapCanReach(script, seen, c.jump.cur, endId);
+    if (ok) return {
+      ...c,
+      filled: false
+    };
+    if (ok === null) unsure = true;
+  }
+  if (unsure && cands.length) return {
+    ...cands[0],
+    filled: false
+  };
+  let found = null;
+  if (typeof xmasNovelGuideFind === 'function') found = xmasNovelMapMemo(`f|${endId}|${xmasNovelMapSeenKey(seen)}`, () => {
+    try {
+      return xmasNovelGuideFind(script, seen, endId);
+    } catch (e) {
+      return null;
+    }
+  });
+  if (found && found.path) {
+    const path = found.path;
+    const hitIds = new Set(hits.map(n => n.id));
+    let at = -1;
+    for (let i = path.length - 1; i >= 0; i -= 1) {
+      if (hitIds.has(path[i].q)) {
+        at = i;
+        break;
+      }
+    }
+    if (at < 0 && arc) at = path.findIndex(p => p.q === arc.from);
+    if (at < 0) at = path.findIndex(p => !p.def);
+    if (at < 0 && path.length) at = path.length - 1;
+    const norm = c => typeof xmasNovelNormalizeCur === 'function' ? xmasNovelNormalizeCur(c, script) || c : c;
+    if (at >= 0) {
+      const node = allNodes.find(n => n.id === path[at].q) || null;
+      const cur = norm({
+        ...path[at].cur
+      });
+      return {
+        jump: {
+          cur,
+          node
+        },
+        node,
+        kind: node ? 'node' : 'start',
+        chapter: chOfScene(cur.scene),
+        filled: true,
+        key: `fill:${path[at].q}`
+      };
+    }
+    if (found.start) {
+      const cur = norm({
+        ...found.start,
+        idx: 0
+      });
+      return {
+        jump: {
+          cur
+        },
+        node: null,
+        kind: 'start',
+        chapter: chOfScene(cur.scene),
+        filled: true,
+        key: `fill:${cur.scene}`
+      };
+    }
+  }
+  return cands.length ? {
+    ...cands[0],
+    filled: false
+  } : null;
+};
 const xmasNovelMapReadQ = save => {
   const out = new Set();
   (save && Array.isArray(save.read) ? save.read : []).forEach(k => {
@@ -191442,6 +191600,7 @@ const XmasNovelMap = ({
   const [view, setView] = useState(() => save && Array.isArray(save.endings) && save.endings.length && todo.total ? 'todo' : 'time');
   const [todoPick, setTodoPick] = useState(null);
   const [more, setMore] = useState(false);
+  const pickWay = useMemo(() => todoPick ? xmasNovelMapWayJump(script, save, route, todoPick.e, side) : null, [todoPick, script, save, route, side]);
   const bodyRef = useRef(null);
   const jumpTo = (target, title) => {
     const j = xmasNovelJumpOf(script, save, route, target, side);
@@ -191976,7 +192135,20 @@ const XmasNovelMap = ({
     className: "mh-nvm-foot"
   }, "「封じられた頁」は、栞やほかの結末が要る頁です。そろうと開きます。栞は結末を集めると手に入ります(持っている栞は「綴じた結末」の栞帳)。物語の流れは「時系列」で見られます。"));
   const todoSheet = t => {
-    const w = todoWay(t);
+    const w0 = todoWay(t);
+    const pw = pickWay && pickWay.jump ? pickWay : null;
+    const pwCh = pw && pw.chapter ? model.chapters[pw.chapter] : null;
+    const pwGo = !pw ? '' : pw.node ? `${(() => {
+      const c = chOfNode(pw.node);
+      return c ? `${xmasNovelChapterLabel(c.ch)} ― ` : '';
+    })()}${nodeLabelOf(pw.node)}の直前から` : pw.kind === 'arc' && pw.arc ? `${pw.arc.title}へ入る所から` : pwCh ? `${xmasNovelChapterLabel(pwCh.ch)}のはじめから` : w0.go;
+    const w = pw ? {
+      ...w0,
+      node: pw.node || w0.node,
+      jump: pw.jump,
+      go: pwGo,
+      filled: !!pw.filled
+    } : w0;
     const place = typeof xmasNovelEndsPlaceText === 'function' ? xmasNovelEndsPlaceText(script, t.gate, null) : '';
     const hint = typeof XMAS_NOVEL_END_HINTS === 'object' ? XMAS_NOVEL_END_HINTS[t.e] || '' : '';
     const canGo = !t.locked && w.jump && w.jump.cur;
@@ -192033,7 +192205,10 @@ const XmasNovelMap = ({
       }
     }, "↺ ", xmasNovelWrap(w.go), "読み直す") : React.createElement("div", {
       className: "mh-nvm-way-why"
-    }, xmasNovelWrap(t.locked ? '封じられた頁です。条件がそろうと、ここから読み直せます' : 'その場面まで、まだ読んでいません。続きを読み進めると着きます')), canGo && React.createElement("div", {
+    }, xmasNovelWrap(t.locked ? '封じられた頁です。条件がそろうと、ここから読み直せます' : 'その場面まで、まだ読んでいません。続きを読み進めると着きます')), canGo && w.filled && React.createElement("div", {
+      className: "mh-nvm-way-why",
+      "data-xmas-novel-map-way-filled": ""
+    }, xmasNovelWrap('そこまでの出来事は、この頁へ向かう道を通ったときのものに整えて読み始めます')), canGo && React.createElement("div", {
       className: "mh-nvm-way-why"
     }, xmasNovelWrap('いまの続き・手がかり帳・見た結末は消えません。「読み直す前の続きへ戻る」で戻れます')), !t.locked && onGuide && typeof XmasNovelGuideBox === 'function' && React.createElement(XmasNovelGuideBox, {
       script: script,
@@ -192445,8 +192620,8 @@ const xmasNovelGuideSearch = (script, seen, endId, opts = {}) => {
     }
   };
   const fresh = xmasNovelFreshCur(script);
-  const starts = [fresh];
-  if (seen.endings.includes('END-G') && typeof xmasNovelChapters === 'function') {
+  const starts = Array.isArray(opts.starts) ? opts.starts.filter(c => c && c.scene) : [fresh];
+  if (!Array.isArray(opts.starts) && seen.endings.includes('END-G') && typeof xmasNovelChapters === 'function') {
     xmasNovelChapters(script).filter(ch => ch && ch.past).forEach(ch => {
       const f = xmasNovelScenes(script).find(x => x.chapter === ch.id);
       if (f) starts.push({
