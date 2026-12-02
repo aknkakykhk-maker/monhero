@@ -80,7 +80,17 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([
   { id: 'white', name: '白紙の栞', color: '白い', tone: '#eeeae0', need: { marks: ['red', 'ash', 'green', 'silver'] } },
   // ピンクのしおり(2026-11-30 社長): 仮面のワルツの3つの結末を全部見ると手に入り、AR1 の④から「影だけの夜」(arcs/S-kage-dake.md)が開く。白紙の条件には入れない
   { id: 'pink', name: 'ピンクの栞', color: 'ピンクの', tone: '#e48fb0', need: { all: ['END-G', 'END-R1', 'END-R2', 'END-R3'] } },
+  // 雪の栞(r1202-013・社長「解放条件があったほうがいい」): 真エンドを見ると挟まり、閉じこもりの夜の終わりに「もう一度、ノートを開く」が出る(arcs/KG-kanon-no-bourei.md)。白紙の条件には入れない
+  { id: 'snow', name: '雪の栞', color: '雪色の', tone: '#b9cfe0', need: { all: ['END-G'] }, got: '疑心暗鬼の夜に、新しい選択肢が開いた' },
 ]);
+// 雪の栞の知らせ(r1202-013): 更新の前に真エンドを見ていた人へ、題の画面で1回だけ「新しい栞」を知らせた印。
+//  新しいキー mh_xmas_novel_ghost_notice_v1(値は '1')。mh_xmas_novel_v1 は形も中身も変えない(⑦)。'1' 以外(無い・壊れている)は「まだ知らせていない」。
+//  端末の保存が使えない(読むと例外)ときは、毎回出さないよう「知らせた」とみなす
+const XMAS_NOVEL_SNOW_NOTICE_KEY = 'mh_xmas_novel_ghost_notice_v1';
+const xmasNovelSnowNoticeDone = () => { try { return window.localStorage.getItem(XMAS_NOVEL_SNOW_NOTICE_KEY) === '1'; } catch (e) { return true; } };
+const xmasNovelSnowNoticeMark = () => { try { window.localStorage.setItem(XMAS_NOVEL_SNOW_NOTICE_KEY, '1'); } catch (e) { /* 書けない端末は何もしない */ } };
+// 題の画面で知らせるか: 雪の栞を持っていて(真エンドを見た)、まだ知らせていない
+const xmasNovelSnowNoticeDue = (endings) => xmasNovelBookmarks(endings).includes('snow') && !xmasNovelSnowNoticeDone();
 const xmasNovelBookmarkMet = (b, list, owned) => {
   const n = b.need || {};
   if (Array.isArray(n.all) && !n.all.every((e) => list.includes(e))) return false;

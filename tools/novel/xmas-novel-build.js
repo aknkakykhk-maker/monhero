@@ -140,6 +140,8 @@ Object.assign(ENDING_KIND, { Z: 'ifroute' });
 Object.assign(ENDING_KIND, { V: 'pov' });
 // 影だけの夜(ピンクのしおり・2026-11-30): END-S1〜。台本は arcs/S-kage-dake.md
 Object.assign(ENDING_KIND, { S: 'ifroute' });
+// カノンの亡霊(雪の栞・r1202-013): END-KG1〜KG4。台本は arcs/KG-kanon-no-bourei.md
+Object.assign(ENDING_KIND, { KG: 'ifroute' });
 const CHAPTER_NO = { 序章: 0, 終章: 9 };
 
 const warn = [];
