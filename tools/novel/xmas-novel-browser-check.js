@@ -143,7 +143,9 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       const keysAfter = await page.evaluate(() => Object.keys(localStorage).sort());
       // 裏で動くゲーム本体が書くキー(ノベルと関係ない)は数えない。クリスマス・ノベルの名前のキーだけ見る
       const added = keysAfter.filter((k) => !keysBefore.includes(k) && /^mh_.*(xmas|novel)/.test(k));
-      check(`③ ${vp.label}: 新しく書いたクリスマスのキーは mh_xmas_novel_v1 と分岐の地図の mh_xmas_novel_route_v1(r1126-102)だけ`, added.every((k) => k === 'mh_xmas_novel_v1' || k === 'mh_xmas_novel_route_v1'), added.join(','));
+      // 読んでよいキーは、事件簿の進み具合・分岐の地図(r1126-102)・周の記録(2026-12-01 の周ごとの一発正解。docs/spec/SAVE_DATA.md)だけ
+      const NOVEL_KEYS = ['mh_xmas_novel_v1', 'mh_xmas_novel_route_v1', 'mh_xmas_novel_runs_v1'];
+      check(`③ ${vp.label}: 新しく書いたクリスマスのキーは ${NOVEL_KEYS.join('・')} だけ`, added.every((k) => NOVEL_KEYS.includes(k)), added.join(','));
       await page.locator('[data-xmas-novel-to-title]').click();
       await page.locator('[data-xmas-novel-endings]').click();
       // 綴じた結末(r1126-115 追記23): 見た結末だけ頁が押せる。押すと調書の窓に名前と綴じた日時が出る(見ていない頁は押せない)

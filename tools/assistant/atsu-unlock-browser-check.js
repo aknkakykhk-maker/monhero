@@ -204,9 +204,16 @@ const pickerText = (page) => page.evaluate(() => {
       await page.evaluate(() => (document.querySelector('button[aria-label="ホームへ戻る"]') || document.querySelector('button[aria-label="戻る"]'))?.click());
       await page.waitForTimeout(2000);
       await dismiss(page);
-      const homeText = await bodyText(page);
       const onHome = await page.evaluate(() => !!document.querySelector('button[aria-label="プロフィールを開く"]'));
-      check('HOME の吹き出しに、あつの名前と顔が出る', onHome && /あつ/.test(homeText) && !!(await page.evaluate(() => document.querySelector('img[src*="atsu_"]'))));
+      // 2026-11-28 からの HOME は、吹き出しを選んでいない人は畳んだ形(助手の顔の丸ボタン)で始まる(r1126-086 追記1・HOME_ASSISTANT_COMMENT_STORE)。
+      //   畳んだ顔の丸があつになっていることを見てから、押して吹き出しを出し、吹き出しにもあつの名前と顔が出ることを見る
+      const fold = await page.evaluate(() => { const b = document.querySelector('[data-home-assistant-toggle="show"]');
+        return b ? { label: b.getAttribute('aria-label') || '', face: !!b.querySelector('img[src*="atsu_"]') } : null; });
+      if (fold) check('HOME の畳んだ顔の丸が、あつの顔になる', /^あつ/.test(fold.label) && fold.face, JSON.stringify(fold));
+      if (fold) { await page.evaluate(() => document.querySelector('[data-home-assistant-toggle="show"]')?.click()); await page.waitForTimeout(800); }
+      const bubble = await page.evaluate(() => { const el = document.querySelector('.mh-home-assistant');
+        return el ? { text: (el.innerText || '').replace(/あつかい/g, ''), face: !!el.querySelector('img[src*="atsu_"]') } : null; });
+      check('HOME の吹き出しに、あつの名前と顔が出る', onHome && !!bubble && /あつ/.test(bubble.text) && bubble.face, bubble ? bubble.text.slice(0, 60) : '吹き出しが無い');
       await shot(page, '10-home-bubble');
       await page.close();
     }
