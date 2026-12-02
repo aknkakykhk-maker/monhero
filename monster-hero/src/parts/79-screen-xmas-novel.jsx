@@ -595,6 +595,22 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 [data-xmas-novel-title] > *:not(.mh-hr-stalker) { position: relative; z-index: 1; }
 /* 名前を伏せた声(？？？): 影は出さず、名札を暗い赤ににじませて小さく震わせる(笑い声のときだけ揺れを強く) */
 .mh-nv-name[data-xmas-novel-unknown] { color: #e9b3b3; box-shadow: 0 0 0 1px rgba(150,14,24,.95), 0 0 14px rgba(150,14,24,.45); animation: mh-nv-unknown 2.6s ease-in-out infinite; }
+/* 〔白い静寂〕(2026-12-02・亡霊ルート): 暗転ではなく雪の白。絵と背景を覆い、文字の窓(z 5)と上の帯は上に残る。次の行でゆっくり戻る */
+.mh-nv-snowwhite { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, #ffffff 0%, #f3f6fa 52%, #dfe6ef 100%); animation: mh-nv-snowwhite-in .9s ease-out both; }
+.mh-nv-snowwhite.out { animation: mh-nv-snowwhite-out 1.5s ease-in both; }
+.mh-nv-snowwhite.fast { animation-duration: .2s; }
+@keyframes mh-nv-snowwhite-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mh-nv-snowwhite-out { from { opacity: 1; } to { opacity: 0; } }
+/* 主人公が替わる行の名札: 前の名前が霜になって溶け、新しい名前が白から浮かぶ。〔間〕(1秒)の白が戻る間に替わりきり、台詞は新しい名前で出る */
+.mh-nv-name.mh-nv-povswap { overflow: hidden; }
+.mh-nv-povswap .from { position: absolute; left: 20px; top: 3px; white-space: nowrap; animation: mh-nv-pov-from 1.3s ease-in both; }
+.mh-nv-povswap .to { display: inline-block; animation: mh-nv-pov-to 1.3s ease-out both; }
+@keyframes mh-nv-pov-from { 0%, 25% { opacity: 1; filter: none; letter-spacing: .08em; color: inherit; } 75% { opacity: .5; filter: blur(2px); letter-spacing: .3em; color: #eef4fb; } 100% { opacity: 0; filter: blur(4px); letter-spacing: .4em; color: #fff; } }
+@keyframes mh-nv-pov-to { 0%, 55% { opacity: 0; filter: blur(4px); color: #fff; } 100% { opacity: 1; filter: none; } }
+/* 主人公が替わっている間: 名札の刻みと選択肢の枠を、その人の色に(きゅうこ = 雪の青) */
+.mh-nv[data-xmas-novel-pov='kyuko'] { --nv-pov: #8fc4e8; }
+.mh-nv[data-xmas-novel-pov] .mh-nv-name::before { background: var(--nv-pov); }
+.mh-nv[data-xmas-novel-pov] .mh-nv-q { background: rgba(14,40,64,.45) !important; box-shadow: 0 0 0 1px var(--nv-pov) !important; }
 .mh-nv-name[data-xmas-novel-unknown='laugh'] { animation: mh-nv-tx-fear .16s steps(2) 8; }
 /* 名前を伏せた声の影: 話す間だけ輪郭がにじんで息づく・画面の端が暗く寄る(誰の声かは見せない) */
 .mh-nv-fig.voice .mh-nv-boss { animation: mh-nv-voice 3.4s ease-in-out infinite; }
@@ -2359,7 +2375,7 @@ const xmasNovelBgmAt = (scene, idx) => {
     const r = rows[i];
     if (!fixed && r && r.bgm) key = r.bgm;
     shifts.forEach(([rowId, k]) => { if (r && r.id === rowId) key = k; });
-    if (r && r.hush) key = 'silence'; // 〔無音〕の札(r1126-115 追記26 C1): その行から場面の終わりまで曲を切る(環境音は残る)
+    if (r && (r.hush || r.ws)) key = 'silence'; // 〔白い静寂〕も同じ(2026-12-02)。〔無音〕の札(r1126-115 追記26 C1): その行から場面の終わりまで曲を切る(環境音は残る)
   }
   return XMAS_NOVEL_VOCAL_BGM[key] || key;
 };
@@ -3282,6 +3298,10 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const putGuide = (g) => { guideRef.current = g; setGuide(g); };
   const [guideOff, setGuideOff] = useState(null); // 案内から外れる選択の確かめ { q, key }
   const [panelIntro, setPanelIntro] = useState(null); // { id, fast, done, at } 人物紹介の行
+  // 〔白い静寂〕の行(2026-12-02・亡霊ルート): { id, stage:'quiet'|'sound'|'done', beats, out, n }。白は次の白くない行で out にして、ゆっくり戻す
+  const [snow, setSnow] = useState(null);
+  // 〔主人公:きゅうこ〕で主人公が替わった行: { id, from, to, n }。その行の名札が、前の主人公の名前から替わる
+  const [povSwap, setPovSwap] = useState(null);
   const [titleOk, setTitleOk] = useState(false); // いまの場面を前に読み終えているか(場面の題を出すか)
   const fxFast = (unread) => !unread || !!(saveRef.current && saveRef.current.auto);
   const fireSw = (v) => {
@@ -3360,7 +3380,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   //  遺体・倒れた影を見つける行の暗転のあいだは、環境音も消して無音の間にする(死の見せ方の作り直し)。明けて低い一音が鳴ったあと、1.6 秒おいて戻す
   const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
   clockHereRef.current = ambClock;
-  const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip);
+  const snowHere = !!(snow && !snow.out && st && st.row && snow.id === st.row.id);
+  const snowQuiet = snowHere && snow.stage === 'quiet' && !skip;
+  const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip) || (snowHere && !skip);
   const ambHushWas = useRef(false);
   useEffect(() => {
     // 題の画面は時計を鳴らさず、壁の向こうの吹雪だけ(r1129。前は柱時計のチク・タク)
@@ -3434,10 +3456,15 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!bodyKeyOf(r, s) && bodyKeyOf(r, s) !== lastBodyRef.current;
     xmasNovelSeStop();
     soon(() => {
-      if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
+      if (r.t === 'band' && r.se && !r.ws) xmasNovelRowSe(r.se, r.seN, r); // 白い静寂の行の音は、拍のあと(下の snow)
       if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r); // 文に合わせた1回の音(r1126-093 追記3)
       else if (!opts.quiet && !xmasNovelSeQuiet && !deathReveal && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread'); // 倒れた人が見つかった帯に、不穏な一音(r1126-093 追記2)
     });
+    // 〔白い静寂〕: 雪の白に溶け、鳴っている音も消す(曲は xmasNovelBgmAt・環境音は ambHush)。返しの行・既読飛ばしは白を一瞬だけ
+    if (r.t === 'band' && r.ws) {
+      if (!skip && !opts.quiet) xmasNovelLibStopAll(0.6);
+      setSnow({ id: r.id, stage: skip || opts.quiet ? 'done' : 'quiet', beats: r.ws, out: false, n: Date.now() });
+    } else setSnow((v) => (v && !v.out ? { ...v, out: true, n: Date.now() } : v));
     // 章の札の下で着いた行は、札を閉じてから揺らす(札に隠れて見えなかった)
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) { if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id]; else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]); }
@@ -3572,6 +3599,13 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     }
     let cur = next.cur;
     let panelChanged = [];
+    if (typeof next.row.pov === 'string') { // 主人公を替える行(〔主人公:きゅうこ〕)
+      const was = xmasNovelPovWho(cur.flags);
+      cur = xmasNovelApplyRow(cur, next.row);
+      const now = xmasNovelPovWho(cur.flags);
+      const nm = (w) => { const c = xmasNovelCastOf(w); return c ? c.name : ''; };
+      setPovSwap(was !== now && !skip ? { id: next.row.id, from: nm(was), to: nm(now), n: Date.now() } : null);
+    }
     if (next.row.t === 'clue' || next.row.t === 'flag' || next.row.t === 'panel') {
       cur = xmasNovelApplyRow(cur, next.row);
       // 変わった人は、表(いまの場所から求め直す登場人物・r1201-018)のこの行の前と後で比べる。持ち歩いた cur.panel は見ない
@@ -3602,7 +3636,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     lastBgm.current = null; lastChapter.current = null;
     setLog([]); setCard(null); setSheet(null); setGot(null); setFx(null); setSkip(false);
     lastBgRef.current = null; pendingSwRef.current = null; seenWhoRef.current = new Set(); rubyRef.current = { seen: new Set(), at: new WeakMap() }; lastWhoRef.current = ''; setSw(null); setFigEnter(null);
-    setReveal(null); pendingFxRef.current = null; lastBodyRef.current = ''; setPanelIntro(null);
+    setReveal(null); pendingFxRef.current = null; lastBodyRef.current = ''; setPanelIntro(null); setSnow(null); setPovSwap(null);
     setMode('read');
     arrive(xmasNovelSettle(S, cur, xmasNovelSeenOf(saveRef.current)));
   };
@@ -3631,6 +3665,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const goNext = () => {
     if (sheet || !row) return;
     if (holding) { releaseHold(); return; } // 一拍はタップで抜ける
+    if (snowQuiet) { setSnow({ ...snow, stage: 'sound', n: Date.now() }); return; } // 白い静寂の拍はタップで抜けて、音へ
     if (typing) { setShown(text.length); if (sw && !sw.fast) setSw(null); return; }
     if (panelIntro && row && panelIntro.id === row.id && !panelIntro.done && Date.now() - panelIntro.at < (panelIntro.fast ? 900 : 3200)) { setPanelIntro({ ...panelIntro, done: true }); return; } // 人物紹介の途中は、まず全員そろえる
     if (!reply && reveal && row && reveal.id === row.id && reveal.stage === 'dark') { setReveal({ ...reveal, stage: 'show' }); xmasNovelQuake(stageRef.current, 1); xmasNovelDeathCue('show', row); return; } // 暗いままで進めない(見つける所を必ず見せる)
@@ -3700,6 +3735,21 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const id = setTimeout(releaseHold, hold.ms);
     return () => clearTimeout(id);
   }, [holding, skip, hold && hold.n]);
+  // 〔白い静寂〕の行(2026-12-02・亡霊ルート): 白に溶ける 0.9 秒 + 無音の拍(1拍 0.75 秒)→ 行の音を1回 → 少しおいて次の行へ。
+  //   オートでなくても進む(白い間そのものが演出)。既読飛ばしは上のスキップがそのまま進める
+  useEffect(() => {
+    if (!snowHere || skip) return undefined;
+    const sn = snow.n;
+    const to = (stage, ms) => { const id = setTimeout(() => setSnow((v) => (v && v.n === sn ? { ...v, stage, n: Date.now() } : v)), ms); return () => clearTimeout(id); };
+    if (snow.stage === 'quiet') return to('sound', 900 + snow.beats * 750);
+    if (snow.stage === 'sound') {
+      const r = st && st.row;
+      if (r && r.se) { xmasNovelRowSe(r.se, r.seN, r); return to('done', 1700); }
+      return to('done', 400);
+    }
+    if (snow.stage === 'done') goNext();
+    return undefined;
+  }, [snowHere, snow && snow.n, skip]);
   // 絵の先読み(r1126-115 追記11③): 行が進んだら、送りの合間(描き終えたあと)に、この先の数行と次の場面の頭の絵を読んでほどいておく
   const warmScene = st && st.scene ? st.scene : null;
   const warmIdx = st && st.cur ? st.cur.idx : 0;
@@ -3742,6 +3792,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (mode !== 'read' || !row || sheet || typing) return undefined;
     if (card && card.kind === 'ending') return undefined;
     if (revealDark && !skip) return undefined; // 明けるのを待つ
+    if (snowHere && !skip) return undefined; // 白い静寂は自分で進む
     if (card && !skip) return undefined;
     if (skip) {
       if ((row.t === 'q' && !reply) || (unreadRef.current && !reply)) { setSkip(false); return undefined; }
@@ -3867,6 +3918,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const axFadeText = rowAx.includes('fade') && !typing;
   const darkNow = fx && fx.kind === 'dark';
   const name = isLine ? xmasNovelNameOf(row) : '';
+  const povNow = st && st.cur ? xmasNovelPovOf(st.cur.flags) : ''; // 主人公が替わっている間(〔主人公:きゅうこ〕)は、名札の刻みと選択肢の枠がその人の色
   const rowRuby = (row && rubyRef.current.at.get(row)) || null; // ふりがな(r1126-117)
   const textFx = xmasNovelTextFx(row); // 文字の出方(r1126-115 追記10②)
   const q = sheet && typeof sheet === 'object' ? sheet.q : null;
@@ -3887,7 +3939,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   );
   const presentList = q && q.kind === 'present' ? xmasNovelPresentable(q, clues) : clues; // 候補を絞る問い(r1126-099 追記1)
   return (
-    <div className="mh-nv" data-xmas-novel="read" data-scene={scene ? scene.id : ''} data-nv-pink={scene && scene.pink ? '' : undefined} data-nv-pinklook={scene && scene.pink && typeof XMAS_NOVEL_PINK_LOOK !== 'undefined' ? XMAS_NOVEL_PINK_LOOK : undefined} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
+    <div className="mh-nv" data-xmas-novel="read" data-xmas-novel-pov={povNow || undefined} data-scene={scene ? scene.id : ''} data-nv-pink={scene && scene.pink ? '' : undefined} data-nv-pinklook={scene && scene.pink && typeof XMAS_NOVEL_PINK_LOOK !== 'undefined' ? XMAS_NOVEL_PINK_LOOK : undefined} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
       data-ax-tilt={vision.tilt || undefined} data-ax-last={axLast ? '' : undefined} data-ax-fadetext={axFadeText ? '' : undefined}>
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} data-xmas-novel-pink={scene && scene.pink ? '1' : undefined} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
@@ -3961,10 +4013,16 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             </div>
           </div>
         )}
-        {(isLine || isBand || (row && (row.t === 'clue' || row.t === 'panel' || row.t === 'q'))) && !(card && card.kind !== 'band') && (
+        {snow && <div key={`snow-${snow.id}`} className={`mh-nv-snowwhite${snow.out ? ' out' : ''}${skip ? ' fast' : ''}`} aria-hidden="true" data-xmas-novel-snowwhite={snow.out ? 'out' : snow.stage} onAnimationEnd={(e) => { if (e.target === e.currentTarget && snow.out) setSnow((v) => (v && v.out && v.id === snow.id ? null : v)); }} />}
+        {(isLine || isBand || (row && (row.t === 'clue' || row.t === 'panel' || row.t === 'q'))) && !(card && card.kind !== 'band') && !(isBand && row.ws && !text) && (
           <div className="mh-nv-box" style={{ zIndex: 5 }} data-xmas-novel-box>
             {scene && <div key={`turn-${scene.id}`} className={`mh-nv-pageturn${skip ? ' off' : ''}`} aria-hidden="true" data-xmas-novel-pageturn />}
-            {name && <div className="mh-nv-name mh-nv-serif" data-xmas-novel-unknown={row.n === '？？？' ? (xmasNovelIsLaugh(row) ? 'laugh' : '1') : undefined}>{rowRuby && rowRuby.name.length ? xmasNovelRubyText(name, rowRuby.name) : name}</div>}
+            {povSwap && row && povSwap.id === row.id && !reply ? (
+              // 主人公が替わる行(〔主人公:きゅうこ〕): 前の主人公の名前が雪に溶けて消え、新しい名前が白から浮かぶ
+              <div key={`pov-${povSwap.n}`} className="mh-nv-name mh-nv-serif mh-nv-povswap" data-xmas-novel-povswap={povSwap.to}>
+                <span className="from" aria-hidden="true">{povSwap.from}</span><span className="to">{povSwap.to}</span>
+              </div>
+            ) : name && <div className="mh-nv-name mh-nv-serif" data-xmas-novel-unknown={row.n === '？？？' ? (xmasNovelIsLaugh(row) ? 'laugh' : '1') : undefined}>{rowRuby && rowRuby.name.length ? xmasNovelRubyText(name, rowRuby.name) : name}</div>}
             <div className={`mh-nv-text${isBand ? (xmasNovelIsSeRow(row) ? ' se mh-nv-serif' : ` band mh-nv-serif${Array.isArray(row.fx) && row.fx.includes('letter') ? ' letter' : ''}`) : ''}${isLine ? ' say' : ''}`} data-xmas-novel-text data-xmas-novel-kind={isBand ? (xmasNovelIsSeRow(row) ? 'se' : 'band') : isLine ? 'line' : row.t}
               key={`text-${row.id}-${reply ? reply.i : ''}`} data-tx={textFx || undefined} data-typing={typing ? '' : undefined} data-xmas-novel-hold={holding ? '' : undefined} data-pace={skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined}>
               {row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`)
