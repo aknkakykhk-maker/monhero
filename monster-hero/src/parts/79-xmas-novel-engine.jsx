@@ -274,9 +274,22 @@ const xmasNovelJump = (script, cur, to, seen) => {
   if (row) return { ...cur, scene: row.scene.id, idx: row.idx };
   return cur;
 };
-// 行の効き目(読んだ瞬間に起きること): 手がかりをためる・フラグを書く
-const xmasNovelApplyRow = (cur, row) => {
-  if (!row) return cur;
+// 主人公の名札(2026-12-02・亡霊ルートの「きゅうこへの切り替え」)。台本の〔主人公:きゅうこ〕は行の pov('kyuko')、〔主人公:主役〕は pov ''(A1 で選んだ主役へ戻す)。
+//   周のフラグ f_pov に下の並びの番号で持つ(0 = 主役)。フラグなので、続きから・選択肢へ戻る・はじめからでも、ほかの状態と一緒に戻る。
+//   番号を保存しているので、並びは後ろへ足すだけ(途中に入れない・消さない)。pov の無い台本では f_pov は書かれず、今までどおり
+const XMAS_NOVEL_POV_IDS = Object.freeze(['', 'kyuko']);
+const xmasNovelLeadOf = (flags) => (flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu');
+const xmasNovelPovOf = (flags) => { const v = flags && Number.isFinite(flags.f_pov) ? flags.f_pov : 0; return XMAS_NOVEL_POV_IDS[v] || ''; };
+//  いまの主人公(人の id)。切り替えが無ければ A1 で選んだ主役
+const xmasNovelPovWho = (flags) => xmasNovelPovOf(flags) || xmasNovelLeadOf(flags);
+// 行の効き目(読んだ瞬間に起きること): 手がかりをためる・フラグを書く・主人公を替える
+const xmasNovelApplyRow = (curIn, row) => {
+  if (!row) return curIn;
+  let cur = curIn;
+  if (typeof row.pov === 'string' && (row.t === 'line' || row.t === 'band')) {
+    const i = XMAS_NOVEL_POV_IDS.indexOf(row.pov);
+    if (i >= 0) cur = { ...cur, flags: { ...(cur.flags || {}), f_pov: i } };
+  }
   if (row.t === 'clue' && row.clue) {
     const list = Array.isArray(cur.clues) ? cur.clues : [];
     const at = list.findIndex((c) => c.n === row.clue);

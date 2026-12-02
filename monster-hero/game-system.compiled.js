@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1e9d162c243a3267
+// source-sha256: 20b84836016ca9ab
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117756,8 +117756,26 @@ const xmasNovelJump = (script, cur, to, seen) => {
   };
   return cur;
 };
-const xmasNovelApplyRow = (cur, row) => {
-  if (!row) return cur;
+const XMAS_NOVEL_POV_IDS = Object.freeze(['', 'kyuko']);
+const xmasNovelLeadOf = flags => flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu';
+const xmasNovelPovOf = flags => {
+  const v = flags && Number.isFinite(flags.f_pov) ? flags.f_pov : 0;
+  return XMAS_NOVEL_POV_IDS[v] || '';
+};
+const xmasNovelPovWho = flags => xmasNovelPovOf(flags) || xmasNovelLeadOf(flags);
+const xmasNovelApplyRow = (curIn, row) => {
+  if (!row) return curIn;
+  let cur = curIn;
+  if (typeof row.pov === 'string' && (row.t === 'line' || row.t === 'band')) {
+    const i = XMAS_NOVEL_POV_IDS.indexOf(row.pov);
+    if (i >= 0) cur = {
+      ...cur,
+      flags: {
+        ...(cur.flags || {}),
+        f_pov: i
+      }
+    };
+  }
   if (row.t === 'clue' && row.clue) {
     const list = Array.isArray(cur.clues) ? cur.clues : [];
     const at = list.findIndex(c => c.n === row.clue);
@@ -183727,6 +183745,22 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 [data-xmas-novel-title] > *:not(.mh-hr-stalker) { position: relative; z-index: 1; }
 /* 名前を伏せた声(？？？): 影は出さず、名札を暗い赤ににじませて小さく震わせる(笑い声のときだけ揺れを強く) */
 .mh-nv-name[data-xmas-novel-unknown] { color: #e9b3b3; box-shadow: 0 0 0 1px rgba(150,14,24,.95), 0 0 14px rgba(150,14,24,.45); animation: mh-nv-unknown 2.6s ease-in-out infinite; }
+/* 〔白い静寂〕(2026-12-02・亡霊ルート): 暗転ではなく雪の白。絵と背景を覆い、文字の窓(z 5)と上の帯は上に残る。次の行でゆっくり戻る */
+.mh-nv-snowwhite { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, #ffffff 0%, #f3f6fa 52%, #dfe6ef 100%); animation: mh-nv-snowwhite-in .9s ease-out both; }
+.mh-nv-snowwhite.out { animation: mh-nv-snowwhite-out 1.5s ease-in both; }
+.mh-nv-snowwhite.fast { animation-duration: .2s; }
+@keyframes mh-nv-snowwhite-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mh-nv-snowwhite-out { from { opacity: 1; } to { opacity: 0; } }
+/* 主人公が替わる行の名札: 前の名前が霜になって溶け、新しい名前が白から浮かぶ。〔間〕(1秒)の白が戻る間に替わりきり、台詞は新しい名前で出る */
+.mh-nv-name.mh-nv-povswap { overflow: hidden; }
+.mh-nv-povswap .from { position: absolute; left: 20px; top: 3px; white-space: nowrap; animation: mh-nv-pov-from 1.3s ease-in both; }
+.mh-nv-povswap .to { display: inline-block; animation: mh-nv-pov-to 1.3s ease-out both; }
+@keyframes mh-nv-pov-from { 0%, 25% { opacity: 1; filter: none; letter-spacing: .08em; color: inherit; } 75% { opacity: .5; filter: blur(2px); letter-spacing: .3em; color: #eef4fb; } 100% { opacity: 0; filter: blur(4px); letter-spacing: .4em; color: #fff; } }
+@keyframes mh-nv-pov-to { 0%, 55% { opacity: 0; filter: blur(4px); color: #fff; } 100% { opacity: 1; filter: none; } }
+/* 主人公が替わっている間: 名札の刻みと選択肢の枠を、その人の色に(きゅうこ = 雪の青) */
+.mh-nv[data-xmas-novel-pov='kyuko'] { --nv-pov: #8fc4e8; }
+.mh-nv[data-xmas-novel-pov] .mh-nv-name::before { background: var(--nv-pov); }
+.mh-nv[data-xmas-novel-pov] .mh-nv-q { background: rgba(14,40,64,.45) !important; box-shadow: 0 0 0 1px var(--nv-pov) !important; }
 .mh-nv-name[data-xmas-novel-unknown='laugh'] { animation: mh-nv-tx-fear .16s steps(2) 8; }
 /* 名前を伏せた声の影: 話す間だけ輪郭がにじんで息づく・画面の端が暗く寄る(誰の声かは見せない) */
 .mh-nv-fig.voice .mh-nv-boss { animation: mh-nv-voice 3.4s ease-in-out infinite; }
@@ -187029,7 +187063,7 @@ const xmasNovelBgmAt = (scene, idx) => {
     shifts.forEach(([rowId, k]) => {
       if (r && r.id === rowId) key = k;
     });
-    if (r && r.hush) key = 'silence';
+    if (r && (r.hush || r.ws)) key = 'silence';
   }
   return XMAS_NOVEL_VOCAL_BGM[key] || key;
 };
@@ -188491,6 +188525,8 @@ const XmasNovelScreen = ({
   };
   const [guideOff, setGuideOff] = useState(null);
   const [panelIntro, setPanelIntro] = useState(null);
+  const [snow, setSnow] = useState(null);
+  const [povSwap, setPovSwap] = useState(null);
   const [titleOk, setTitleOk] = useState(false);
   const fxFast = unread => !unread || !!(saveRef.current && saveRef.current.auto);
   const fireSw = v => {
@@ -188607,7 +188643,9 @@ const XmasNovelScreen = ({
   const ambWait = !!(sheet && typeof sheet === 'object' && sheet.q);
   const ambClock = mode === 'read' && !!(st && st.scene) && xmasNovelClockAt(st.scene, st.cur ? st.cur.idx : 0, ambBg);
   clockHereRef.current = ambClock;
-  const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip);
+  const snowHere = !!(snow && !snow.out && st && st.row && snow.id === st.row.id);
+  const snowQuiet = snowHere && snow.stage === 'quiet' && !skip;
+  const ambHush = !!(reveal && reveal.stage === 'dark' && st && st.row && reveal.id === st.row.id && !skip) || snowHere && !skip;
   const ambHushWas = useRef(false);
   useEffect(() => {
     let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'stormIn' : 'none';
@@ -188703,9 +188741,23 @@ const XmasNovelScreen = ({
     const deathReveal = !skip && !opts.quiet && r.t === 'band' && !!bodyKeyOf(r, s) && bodyKeyOf(r, s) !== lastBodyRef.current;
     xmasNovelSeStop();
     soon(() => {
-      if (r.t === 'band' && r.se) xmasNovelRowSe(r.se, r.seN, r);
+      if (r.t === 'band' && r.se && !r.ws) xmasNovelRowSe(r.se, r.seN, r);
       if (!opts.quiet && r.t === 'band' && !r.se && XMAS_NOVEL_SE_ROW[r.id]) xmasNovelRowSe(XMAS_NOVEL_SE_ROW[r.id][0], XMAS_NOVEL_SE_ROW[r.id][1], r);else if (!opts.quiet && !xmasNovelSeQuiet && !deathReveal && r.t === 'band' && !r.se && Array.isArray(r.fx) && r.fx.includes('fallen')) xmasNovelSeHit('dread');
     });
+    if (r.t === 'band' && r.ws) {
+      if (!skip && !opts.quiet) xmasNovelLibStopAll(0.6);
+      setSnow({
+        id: r.id,
+        stage: skip || opts.quiet ? 'done' : 'quiet',
+        beats: r.ws,
+        out: false,
+        n: Date.now()
+      });
+    } else setSnow(v => v && !v.out ? {
+      ...v,
+      out: true,
+      n: Date.now()
+    } : v);
     pendingQuakeRef.current = 0;
     if (XMAS_NOVEL_SHAKE[r.id] && !skip) {
       if (opts.held) pendingQuakeRef.current = XMAS_NOVEL_SHAKE[r.id];else xmasNovelQuake(stageRef.current, XMAS_NOVEL_SHAKE[r.id]);
@@ -189019,6 +189071,21 @@ const XmasNovelScreen = ({
     }
     let cur = next.cur;
     let panelChanged = [];
+    if (typeof next.row.pov === 'string') {
+      const was = xmasNovelPovWho(cur.flags);
+      cur = xmasNovelApplyRow(cur, next.row);
+      const now = xmasNovelPovWho(cur.flags);
+      const nm = w => {
+        const c = xmasNovelCastOf(w);
+        return c ? c.name : '';
+      };
+      setPovSwap(was !== now && !skip ? {
+        id: next.row.id,
+        from: nm(was),
+        to: nm(now),
+        n: Date.now()
+      } : null);
+    }
     if (next.row.t === 'clue' || next.row.t === 'flag' || next.row.t === 'panel') {
       cur = xmasNovelApplyRow(cur, next.row);
       if (next.row.t === 'panel') {
@@ -189088,6 +189155,8 @@ const XmasNovelScreen = ({
     pendingFxRef.current = null;
     lastBodyRef.current = '';
     setPanelIntro(null);
+    setSnow(null);
+    setPovSwap(null);
     setMode('read');
     arrive(xmasNovelSettle(S, cur, xmasNovelSeenOf(saveRef.current)));
   };
@@ -189119,6 +189188,14 @@ const XmasNovelScreen = ({
     if (sheet || !row) return;
     if (holding) {
       releaseHold();
+      return;
+    }
+    if (snowQuiet) {
+      setSnow({
+        ...snow,
+        stage: 'sound',
+        n: Date.now()
+      });
       return;
     }
     if (typing) {
@@ -189262,6 +189339,29 @@ const XmasNovelScreen = ({
     const id = setTimeout(releaseHold, hold.ms);
     return () => clearTimeout(id);
   }, [holding, skip, hold && hold.n]);
+  useEffect(() => {
+    if (!snowHere || skip) return undefined;
+    const sn = snow.n;
+    const to = (stage, ms) => {
+      const id = setTimeout(() => setSnow(v => v && v.n === sn ? {
+        ...v,
+        stage,
+        n: Date.now()
+      } : v), ms);
+      return () => clearTimeout(id);
+    };
+    if (snow.stage === 'quiet') return to('sound', 900 + snow.beats * 750);
+    if (snow.stage === 'sound') {
+      const r = st && st.row;
+      if (r && r.se) {
+        xmasNovelRowSe(r.se, r.seN, r);
+        return to('done', 1700);
+      }
+      return to('done', 400);
+    }
+    if (snow.stage === 'done') goNext();
+    return undefined;
+  }, [snowHere, snow && snow.n, skip]);
   const warmScene = st && st.scene ? st.scene : null;
   const warmIdx = st && st.cur ? st.cur.idx : 0;
   useEffect(() => {
@@ -189321,6 +189421,7 @@ const XmasNovelScreen = ({
     if (mode !== 'read' || !row || sheet || typing) return undefined;
     if (card && card.kind === 'ending') return undefined;
     if (revealDark && !skip) return undefined;
+    if (snowHere && !skip) return undefined;
     if (card && !skip) return undefined;
     if (skip) {
       if (row.t === 'q' && !reply || unreadRef.current && !reply) {
@@ -189605,6 +189706,7 @@ const XmasNovelScreen = ({
   const axFadeText = rowAx.includes('fade') && !typing;
   const darkNow = fx && fx.kind === 'dark';
   const name = isLine ? xmasNovelNameOf(row) : '';
+  const povNow = st && st.cur ? xmasNovelPovOf(st.cur.flags) : '';
   const rowRuby = row && rubyRef.current.at.get(row) || null;
   const textFx = xmasNovelTextFx(row);
   const q = sheet && typeof sheet === 'object' ? sheet.q : null;
@@ -189655,6 +189757,7 @@ const XmasNovelScreen = ({
   return React.createElement("div", {
     className: "mh-nv",
     "data-xmas-novel": "read",
+    "data-xmas-novel-pov": povNow || undefined,
     "data-scene": scene ? scene.id : '',
     "data-nv-pink": scene && scene.pink ? '' : undefined,
     "data-nv-pinklook": scene && scene.pink && typeof XMAS_NOVEL_PINK_LOOK !== 'undefined' ? XMAS_NOVEL_PINK_LOOK : undefined,
@@ -189853,7 +189956,15 @@ const XmasNovelScreen = ({
     states: xmasNovelCastAt(S, st && st.cur),
     changed: st && st.panelChanged || [],
     big: true
-  }))), (isLine || isBand || row && (row.t === 'clue' || row.t === 'panel' || row.t === 'q')) && !(card && card.kind !== 'band') && React.createElement("div", {
+  }))), snow && React.createElement("div", {
+    key: `snow-${snow.id}`,
+    className: `mh-nv-snowwhite${snow.out ? ' out' : ''}${skip ? ' fast' : ''}`,
+    "aria-hidden": "true",
+    "data-xmas-novel-snowwhite": snow.out ? 'out' : snow.stage,
+    onAnimationEnd: e => {
+      if (e.target === e.currentTarget && snow.out) setSnow(v => v && v.out && v.id === snow.id ? null : v);
+    }
+  }), (isLine || isBand || row && (row.t === 'clue' || row.t === 'panel' || row.t === 'q')) && !(card && card.kind !== 'band') && !(isBand && row.ws && !text) && React.createElement("div", {
     className: "mh-nv-box",
     style: {
       zIndex: 5
@@ -189864,7 +189975,16 @@ const XmasNovelScreen = ({
     className: `mh-nv-pageturn${skip ? ' off' : ''}`,
     "aria-hidden": "true",
     "data-xmas-novel-pageturn": true
-  }), name && React.createElement("div", {
+  }), povSwap && row && povSwap.id === row.id && !reply ? React.createElement("div", {
+    key: `pov-${povSwap.n}`,
+    className: "mh-nv-name mh-nv-serif mh-nv-povswap",
+    "data-xmas-novel-povswap": povSwap.to
+  }, React.createElement("span", {
+    className: "from",
+    "aria-hidden": "true"
+  }, povSwap.from), React.createElement("span", {
+    className: "to"
+  }, povSwap.to)) : name && React.createElement("div", {
     className: "mh-nv-name mh-nv-serif",
     "data-xmas-novel-unknown": row.n === '？？？' ? xmasNovelIsLaugh(row) ? 'laugh' : '1' : undefined
   }, rowRuby && rowRuby.name.length ? xmasNovelRubyText(name, rowRuby.name) : name), React.createElement("div", {
