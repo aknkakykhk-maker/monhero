@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "cf75a9a5c190",
-  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":366299168,"count":1948},"card":{"bytes":38085297,"count":1046},"all":{"bytes":748672143,"count":3174},"core":{"bytes":29901403,"count":25}},
+  "id": "0b18ff6a9295",
+  "packs": {"beat":{"bytes":344287678,"count":180},"battle":{"bytes":373359891,"count":1955},"card":{"bytes":38085297,"count":1046},"all":{"bytes":755732866,"count":3181},"core":{"bytes":29906457,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -2669,6 +2669,7 @@
     "images/story-bg/xmas_backdoor.jpg": {"v":"ad17183533df","size":246610,"pack":"battle"},
     "images/story-bg/xmas_corridor_2f.jpg": {"v":"8086842dee89","size":249774,"pack":"battle"},
     "images/story-bg/xmas_dining.jpg": {"v":"8e96390095c5","size":285359,"pack":"battle"},
+    "images/story-bg/xmas_end_kg1_backdoor.jpg": {"v":"e42e09021c63","size":245990,"pack":"battle"},
     "images/story-bg/xmas_guest_room.jpg": {"v":"03314744243b","size":252913,"pack":"battle"},
     "images/story-bg/xmas_hall_day.jpg": {"v":"0dfaa2c61e56","size":305128,"pack":"battle"},
     "images/story-bg/xmas_hall_night.jpg": {"v":"c6af693c9ddb","size":206635,"pack":"battle"},
@@ -2678,10 +2679,14 @@
     "images/story-bg/xmas_mountain_road.jpg": {"v":"51d5aad86e46","size":278046,"pack":"battle"},
     "images/story-bg/xmas_secret_passage.jpg": {"v":"5c8331915a08","size":157158,"pack":"battle"},
     "images/story-bg/xmas_snowfield_cliff.jpg": {"v":"f6dac2b4cae6","size":252687,"pack":"battle"},
+    "images/story-bg/xmas_snowfield_dawn.jpg": {"v":"066553dcedeb","size":211999,"pack":"battle"},
     "images/story-bg/xmas_stairs_candle.jpg": {"v":"05bf310c9084","size":223881,"pack":"battle"},
     "images/story-bg/xmas_study.jpg": {"v":"49774cc57804","size":282660,"pack":"battle"},
     "images/story-guests/grandfather_face.png": {"v":"a752f5ac369f","size":1391471,"pack":"battle"},
     "images/story-guests/grandfather_full.png": {"v":"925c9125f91b","size":1409354,"pack":"battle"},
+    "images/story-guests/ichika_child_face.png": {"v":"73ad89aa67ae","size":1408596,"pack":"battle"},
+    "images/story-guests/ichika_child_face_crying.png": {"v":"560990274178","size":1322267,"pack":"battle"},
+    "images/story-guests/ichika_child_full.png": {"v":"57f6ee5c3264","size":417471,"pack":"battle"},
     "images/story-guests/kanon_face.png": {"v":"a6a3c4135fe0","size":1290435,"pack":"battle"},
     "images/story-guests/kanon_full.png": {"v":"d8ca37ca41d4","size":942735,"pack":"battle"},
     "images/story-guests/kuroba_face.png": {"v":"577ec9801d27","size":677091,"pack":"battle"},
@@ -2727,6 +2732,8 @@
     "images/story-sil/deaths_25_sorashido_side.png": {"v":"ed0e8544a1eb","size":853048,"pack":"battle"},
     "images/story-sil/deaths_26_atsu_crouch.png": {"v":"574a7e0fd58a","size":1532294,"pack":"battle"},
     "images/story-sil/deaths_27_sorashido_crouch.png": {"v":"25b41410f84d","size":1307734,"pack":"battle"},
+    "images/story-sil/ghost_01_kanon_window.png": {"v":"7e385fecfe5a","size":1364527,"pack":"battle"},
+    "images/story-sil/ghost_02_kanon_kneel.png": {"v":"d7947d67e379","size":2089873,"pack":"battle"},
     "images/story-sil/pink_01_erubin_shirase_mask.png": {"v":"91d81a8f0773","size":124985,"pack":"battle"},
     "images/story-sil/pink_02_erubin_shirase_kiss.png": {"v":"548748899202","size":94786,"pack":"battle"},
     "images/story-sil/pink_03_erubin_shirase_lean.png": {"v":"9059a8155e13","size":80732,"pack":"battle"},
@@ -3179,7 +3186,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"911627023b84","size":325425,"pack":"core"},
+    "tailwind.css": {"v":"a1429c2442af","size":325425,"pack":"core"},
     "data/images/images-ally.js": {"v":"7fcc9331d4b6","size":92225,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3192,7 +3199,7 @@
     "data/rhythm-geometry-calibration.js": {"v":"02534cca12f6","size":15552,"pack":"core"},
     "data/rhythm-result-replay-remount.js": {"v":"381554180360","size":5743,"pack":"core"},
     "data/rhythm-event.js": {"v":"cab7dc3975c8","size":110426,"pack":"core"},
-    "data/changelog.js": {"v":"c42954696728","size":2148375,"pack":"core"},
+    "data/changelog.js": {"v":"1ab715bdf826","size":2148774,"pack":"core"},
     "data/help.js": {"v":"5dbd84ba8ec4","size":944183,"pack":"core"},
     "data/mhsave-backup.js": {"v":"7845a4fd261f","size":14703,"pack":"core"},
     "data/rhythm-step3-release.js": {"v":"ae1d7f73f23a","size":8517,"pack":"core"},
@@ -3201,6 +3208,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"fa336fff4ddf","size":15565607,"pack":"core"}
+    "game-system.compiled.js": {"v":"b9e10ff0624d","size":15570262,"pack":"core"}
   }
 }

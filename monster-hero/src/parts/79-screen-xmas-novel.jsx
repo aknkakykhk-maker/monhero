@@ -48,6 +48,10 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-fig.pinksil img { filter: url(#mh-nv-sil-pink) drop-shadow(0 0 .6px var(--pk-rim, rgba(225,255,255,.95))) drop-shadow(0 0 10px var(--pk-glow, rgba(80,220,235,.35))) !important; animation: mh-nv-in .6s ease !important; }
 /* 2人の絵は濃淡: 地=青緑(明るさのむら)・人の境目と線=明るい水色の細い光(誰と誰か分かるように) */
 .mh-nv-fig.pinksil.tone img { filter: url(#mh-nv-sil-pinktone) drop-shadow(0 0 .6px var(--pk-rim, rgba(225,255,255,.95))) drop-shadow(0 0 10px var(--pk-glow, rgba(80,220,235,.35))) !important; }
+.mh-nv-fig.ghostsil img { filter: url(#mh-nv-sil-ghost) drop-shadow(0 0 1px rgba(235,245,255,.95)) drop-shadow(0 0 12px rgba(170,205,255,.55)) drop-shadow(0 0 32px rgba(120,160,230,.35)) !important; animation: mh-nv-ghost-in 1.4s ease both, mh-nv-ghost-breath 5.5s ease-in-out 1.4s infinite !important; } /* カノンの亡霊の白い影(r1202-013) */
+@keyframes mh-nv-ghost-in { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: .9; transform: none; } }
+@keyframes mh-nv-ghost-breath { 0%, 100% { opacity: .9; } 50% { opacity: .68; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-fig.ghostsil img { animation: none !important; opacity: .88; } }
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
 .mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
@@ -897,6 +901,8 @@ const XMAS_NOVEL_BG_IMG = Object.freeze({
   secret_passage: 'images/story-bg/xmas_secret_passage.jpg', mountain_road: 'images/story-bg/xmas_mountain_road.jpg',
   study: 'images/story-bg/xmas_study.jpg', stairs_candle: 'images/story-bg/xmas_stairs_candle.jpg',
   guest_room: 'images/story-bg/xmas_guest_room.jpg', corridor_2f: 'images/story-bg/xmas_corridor_2f.jpg',
+  // カノンの亡霊(r1202-013)だけで使う絵。台本の背景に絵の名前(xmas_snowfield_dawn など)で書く。足あととリボンが描かれているので、本編の「朝の雪原」には使わない
+  snowfield_dawn: 'images/story-bg/xmas_snowfield_dawn.jpg', end_kg1_backdoor: 'images/story-bg/xmas_end_kg1_backdoor.jpg',
 });
 //  かぶせる色。morning=朝の白い光 / night=昼の絵を夜にする / candle=ろうそくの灯りだけ / storm=吹雪の青 / blackout=停電(ほぼ真っ暗)
 const XMAS_NOVEL_TINT = Object.freeze({
@@ -953,6 +959,8 @@ const xmasNovelBgOf = (name) => {
 };
 //  1つの場面の途中で背景が変わる所(台本の「A→B」)。場面ID → [その行から先, 背景の名前]
 const XMAS_NOVEL_BG_SHIFT = Object.freeze({
+  // カノンの亡霊の結末(r1202-013): 母と向き合う所は一枚絵「開けた裏口」→ 鐘・暖炉はホール → 朝のホール → 雪原の足あとは明け方の雪原
+  'END-KG1': [['KG1-7', 'xmas_end_kg1_backdoor'], ['KG1-12', '夜のホール'], ['KG1-16', 'ペンションのホール(朝)'], ['KG1-25', 'xmas_snowfield_dawn']],
   'C10-3': [['10-3-4', 'ペンションのホール(朝)'], ['10-3-7', '朝の雪原(裏口の外)'], ['10-3-12', 'ペンションのホール(朝)']],
   // 亡くなっているのが見つかる行は、文の場所の絵にする(r1126-065 追記2・社長「倒れてる位置が絵とあってない」)
   'C5-4': [['5-4-2', '朝の鏡の廊下'], ['5-4-5', '鏡の裏の通り道']],
@@ -1095,7 +1103,9 @@ const xmasNovelRowWho = (row, scene) => {
   const id = typeof XMAS_NOVEL_PAST_FIGURES !== 'undefined' ? XMAS_NOVEL_PAST_FIGURES[row.n] : '';
   if (!id || !scene || !Array.isArray(scene.rows)) return '';
   const i = scene.rows.indexOf(row);
-  return /12年前/.test(xmasNovelSceneBgName(scene, i >= 0 ? i : 0)) ? id : '';
+  if (!/12年前/.test(xmasNovelSceneBgName(scene, i >= 0 ? i : 0))) return '';
+  const alt = typeof XMAS_NOVEL_PAST_FACE_ALT !== 'undefined' && XMAS_NOVEL_PAST_FACE_ALT[id] ? XMAS_NOVEL_PAST_FACE_ALT[id][row.e] : '';
+  return alt || id;
 };
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
@@ -1164,6 +1174,10 @@ const XMAS_NOVEL_MARKS = Object.freeze({
   grandfather: { chest: 0.25, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.4 },
   momosuke_child: { chest: 0.32, waist: 0.52, l: 0.03, r: 0.97, closeW: 1.5, s: 0.8 },
   momosuke_mother: { chest: 0.22, waist: 0.4, l: 0.03, r: 0.97, closeW: 1.6 },
+  ichika_child: { chest: 0.27, waist: 0.45, l: 0.03, r: 0.97, closeW: 1.5, s: 0.86 }, // 12年前のイチーカ(9歳くらい・人魚の尾びれまで全身)
+  ichika_child_cry: { chest: 1, waist: 1, l: 0.05, r: 0.95 }, // 同じ子の胸から上の泣き顔(全身の絵は無いので、切らずに出す)
+  ghostwin: { chest: 1, waist: 1, l: 0.03, r: 0.97 }, // 亡霊の白い影(窓の外に立つ全身・カノンの亡霊 r1202-013)
+  ghostkneel: { chest: 1, waist: 1, l: 0.03, r: 0.97 }, // 亡霊の白い影(眠る子の枕もとに膝をつく・横長)
   ichika: { chest: 0.42, waist: 0.66, l: 0.32, r: 0.68, eye: 0.231, chin: 0.287, ar: 1 },
   mochimaru: { chest: 0.5, waist: 0.75, l: 0.18, r: 0.82 },
   dra: { chest: 1, waist: 1, l: 0.1, r: 0.9 }, // 顔だけの絵なので顔の長さはそろえない(そろえると小さな顔が浮く・AT-2611E-137)
@@ -1324,8 +1338,21 @@ const XmasNovelPinkPair = ({ tab, dim = false }) => {
     </div>
   );
 };
+const XmasNovelGhostSil = ({ gh, dim }) => {
+  const ref = useXmasNovelPlace(gh.mark, gh.frame, gh.key);
+  return (
+    <div ref={ref} className={`mh-nv-fig ghostsil${dim ? ' dim' : ''}`} data-xmas-novel-ghost-art={gh.key}>
+      <img src={gh.src} alt="" draggable={false} />
+    </div>
+  );
+};
 const XmasNovelFigure = (props) => {
   const { row } = props;
+  // カノンの亡霊の白い影(r1202-013)。行の表(XMAS_NOVEL_GHOST_ROWS)に当たる行だけ
+  const gh = typeof xmasNovelGhostFor === 'function' ? xmasNovelGhostFor(props.scene, row) : null;
+  // 結末の一枚絵(背景の名前が xmas_end_ で始まる絵)には人物が描かれているので、その間は立ち絵を出さない(r1202-013 END-KG1)
+  if (props.scene && Array.isArray(props.scene.rows) && /^xmas_end_/.test(xmasNovelSceneBgName(props.scene, Math.max(0, props.scene.rows.indexOf(row))))) return null;
+  if (gh) return <XmasNovelGhostSil gh={gh} dim={props.dim} key={`ghost-${gh.key}`} />;
   const tab = props.scene && props.scene.pink && typeof xmasNovelPinkTabFor === 'function' ? xmasNovelPinkTabFor(props.scene, row) : null;
   if (tab) return <XmasNovelPinkPair tab={tab} dim={props.dim} key={`pink-${tab.key}-${tab.close ? 'c' : 'f'}`} />;
   if (props.scene && props.scene.pink && row && row.t === 'band') return null;
@@ -3857,6 +3884,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         {!darkNow && (isLine || (isBand && xmasNovelIsSilhouette(row))) && <XmasNovelFigure row={row} scene={scene} enter={isLine ? figEnter : null} />}
         {/* 影だけの夜(ピンクの栞の話)の地の文の行は、その文の2人の絵(79-xmas-novel-sil-art.jsx)。選択肢の行には出さない */}
         {!darkNow && isBand && !xmasNovelIsSilhouette(row) && scene && scene.pink && <XmasNovelFigure row={row} scene={scene} enter={null} />}
+        {/* カノンの亡霊の白い影(r1202-013): 地の文の行でも、影の表(XMAS_NOVEL_GHOST_ROWS)にある行は出す */}
+        {!darkNow && isBand && !xmasNovelIsSilhouette(row) && !(scene && scene.pink) && typeof xmasNovelGhostFor === 'function' && xmasNovelGhostFor(scene, row) && <XmasNovelFigure row={row} scene={scene} enter={null} />}
         {typeof XmasNovelSilDefs === 'function' && <XmasNovelSilDefs />}
         {scene && scene.pink && typeof XmasNovelPinkBokeh === 'function' && <XmasNovelPinkBokeh />}
         {scene && scene.pink && row && typeof XMAS_NOVEL_PINK_TITLE_ROW !== 'undefined' && row.id === XMAS_NOVEL_PINK_TITLE_ROW && <XmasNovelPinkTitle key={`pt-${row.id}`} />}
