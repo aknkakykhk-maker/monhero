@@ -80,7 +80,17 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([
   { id: 'white', name: '白紙の栞', color: '白い', tone: '#eeeae0', need: { marks: ['red', 'ash', 'green', 'silver'] } },
   // ピンクのしおり(2026-11-30 社長): 仮面のワルツの3つの結末を全部見ると手に入り、AR1 の④から「影だけの夜」(arcs/S-kage-dake.md)が開く。白紙の条件には入れない
   { id: 'pink', name: 'ピンクの栞', color: 'ピンクの', tone: '#e48fb0', need: { all: ['END-G', 'END-R1', 'END-R2', 'END-R3'] } },
+  // 雪の栞(r1202-013・社長「解放条件があったほうがいい」): 真エンドを見ると挟まり、閉じこもりの夜の終わりに「もう一度、ノートを開く」が出る(arcs/KG-kanon-no-bourei.md)。白紙の条件には入れない
+  { id: 'snow', name: '雪の栞', color: '雪色の', tone: '#b9cfe0', need: { all: ['END-G'] }, got: '疑心暗鬼の夜に、新しい選択肢が開いた' },
 ]);
+// 雪の栞の知らせ(r1202-013): 更新の前に真エンドを見ていた人へ、題の画面で1回だけ「新しい栞」を知らせた印。
+//  新しいキー mh_xmas_novel_ghost_notice_v1(値は '1')。mh_xmas_novel_v1 は形も中身も変えない(⑦)。'1' 以外(無い・壊れている)は「まだ知らせていない」。
+//  端末の保存が使えない(読むと例外)ときは、毎回出さないよう「知らせた」とみなす
+const XMAS_NOVEL_SNOW_NOTICE_KEY = 'mh_xmas_novel_ghost_notice_v1';
+const xmasNovelSnowNoticeDone = () => { try { return window.localStorage.getItem(XMAS_NOVEL_SNOW_NOTICE_KEY) === '1'; } catch (e) { return true; } };
+const xmasNovelSnowNoticeMark = () => { try { window.localStorage.setItem(XMAS_NOVEL_SNOW_NOTICE_KEY, '1'); } catch (e) { /* 書けない端末は何もしない */ } };
+// 題の画面で知らせるか: 雪の栞を持っていて(真エンドを見た)、まだ知らせていない
+const xmasNovelSnowNoticeDue = (endings) => xmasNovelBookmarks(endings).includes('snow') && !xmasNovelSnowNoticeDone();
 const xmasNovelBookmarkMet = (b, list, owned) => {
   const n = b.need || {};
   if (Array.isArray(n.all) && !n.all.every((e) => list.includes(e))) return false;
@@ -846,6 +856,12 @@ const XMAS_NOVEL_ENDING_KINDS = Object.freeze({
 //  { v:1, at:{ "<問いID>|<派 0〜2>": その問いの行に止まった時の cur }, back: 読み直す前の cur | null, seeded: 0|1 }
 //  付与・補償・数を足す処理は無い(上書きと読み出しだけ)。seeded は「今の保存から機械で作る」を1回だけにする印
 const XMAS_NOVEL_ROUTE_KEY = 'mh_xmas_novel_route_v1';
+// at のキー「<問いID>|<派>」の形。問いID は台本の問いの行の id そのまま(A1・Q2a・APM0・ADX10・AWZ1 …)。
+//   2026-12-02 まで /^[AQ]\d+[a-z]?/ だけを通していて、英字が2字以上の問い(APM0・AV1・ADX10 など)の記録を、書くたびに捨てていた
+//   (見取り図の「分かれ道 4/7」が埋まらない不具合)。台本の問いの id が全部この形に合うかは tools/novel/xmas-novel-mark-lock-check.js が見張る
+const XMAS_NOVEL_ROUTE_KEY_RE = /^([A-Za-z][A-Za-z0-9_]*)\|([0-2])$/;
+// at に持つ分かれ道の数の上限(問いの数 × 派 3 より多く。前は 120 で、両方の派を読むと後から通った分かれ道が残らなかった)
+const XMAS_NOVEL_ROUTE_MAX = 480;
 const xmasNovelRouteKeyOf = (qid, cur) => {
   const side = cur && cur.flags && Number.isFinite(cur.flags.f_A1) ? Math.max(0, Math.min(2, Math.floor(cur.flags.f_A1))) : 0;
   return `${qid}|${side}`;
@@ -893,8 +909,9 @@ const xmasNovelRouteNormalize = (raw, script = null) => {
     r = { at, back: xmasNovelRouteUnpackCur(r.back, cl, an), seeded: r.seeded };
   }
   const at = {};
-  if (r.at && typeof r.at === 'object') Object.keys(r.at).slice(0, 120).forEach((k) => {
-    const m = /^([AQ]\d+[a-z]?)\|([0-2])$/.exec(k);
+  if (r.at && typeof r.at === 'object') Object.keys(r.at).forEach((k) => {
+    if (Object.keys(at).length >= XMAS_NOVEL_ROUTE_MAX) return;
+    const m = XMAS_NOVEL_ROUTE_KEY_RE.exec(k);
     if (!m) return;
     let c = xmasNovelNormalizeCur(r.at[k], script);
     // 台本の書き換えで問いの行が動いた・場面が変わった分かれ目は、同じ問いの行を探して指し直す(見つからなければ捨てる)
