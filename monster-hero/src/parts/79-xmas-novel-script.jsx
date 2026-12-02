@@ -4691,7 +4691,7 @@ const XMAS_NOVEL_SCRIPT = {"v":1,"src":"docs/progress/event-xmas-2026/SCRIPT.md"
 {"id":"KG-X2-13","t":"band","x":"かんぬきに両手をかけたまま、扉にもたれて、ずるずると崩れる","fx":["fallen"],"body":"lead","death":{"w":"lead","p":"裏口","h":"かんぬきに手をかけたまま、凍っていた"},"k":"KG-X2:KG-X2-13"},
 {"id":"KG-X2-14a","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":1}]}]},"t":"panel","x":"","ops":[{"id":"atsu","st":"dead"}],"k":"KG-X2:KG-X2-14a"},
 {"id":"KG-X2-14s","c":{"any":[{"all":[{"k":"f_A1","op":"=","v":2}]}]},"t":"panel","x":"","ops":[{"id":"sorashido","st":"dead"}],"k":"KG-X2:KG-X2-14s"}]},
-{"id":"END-KG1","chapter":"END","title":"もしも「おやすみ、おかあさん」","cond":null,"bgm":"close_to_your_heart_alt","bg":"裏口","next":"OUT-KG","rows":[{"id":"KG1-0","t":"band","x":"十三番目の鐘 エンディング「おやすみ、おかあさん」","k":"END-KG1:KG1-0"},
+{"id":"END-KG1","chapter":"END","title":"もしも「おやすみ、おかあさん」","cond":null,"bgm":"melo_sad_song_short","bg":"裏口","next":"OUT-KG","rows":[{"id":"KG1-0","t":"band","x":"十三番目の鐘 エンディング「おやすみ、おかあさん」","k":"END-KG1:KG1-0"},
 {"id":"KG1-1","t":"line","w":"kyuko","x":"……ねえ、お母さん","e":"troubled","k":"END-KG1:KG1-1"},
 {"id":"KG1-2","t":"line","w":"kyuko","x":"俺、誰も、恨んでないよ。……黒羽のおっちゃんも。白瀬さんも。この家の人も。窓から見てた人も","e":"crying","k":"END-KG1:KG1-2"},
 {"id":"KG1-3","t":"line","w":"kyuko","x":"お母さんが雪の中にいた時、俺、熱出して、寝てただけだった。何にも、できなかった。……だから、ずっと、自分のことだけ、ちょっと恨んでた","e":"troubled","k":"END-KG1:KG1-3"},
