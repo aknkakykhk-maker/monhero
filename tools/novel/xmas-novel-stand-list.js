@@ -60,7 +60,7 @@ S.scenes.forEach((sc) => {
 // ---- 決まりに合わない所(CRAFT.md 9) ----
 const issues = [];
 const hasArt = (w) => ART[w] && !ART[w]._;
-const WARM_END = /^(END-G|OUT-KG$)/; // 真グッドの結び(曲は切ないが、マフラー・冗談で温かく閉じる。明るい差分を使ってよい)
+const WARM_END = /^(END-G|END-KG1$|OUT-KG$)/; // 真グッドの結び・亡霊ルートの「おやすみ、おかあさん」(曲は切ないが、朝に温かく閉じる。明るい差分を使ってよい)
 //  OUT-KG … カノンの亡霊の外側の締め(r1202-013)。重い結末のあと、画面の前の助手たちが「みんなで鍋しよ」と笑い合って閉じる。わざと明るくしている(ミハリの点検 #8584)
 const byScene = new Map();
 rows.forEach((r) => { if (!byScene.has(r.scene)) byScene.set(r.scene, []); byScene.get(r.scene).push(r); });

@@ -194,7 +194,9 @@ check('会話に出てくる助手だけを並べる（無関係な助手を映�
   (gameSrc.match(/const cast=ASSISTANT_LIST\.filter\(who=>script\.some\(l=>l\.who===who\.id\)\);/g) || []).length === 2
     // 2026-10-22: 登場まで顔を伏せる助手(hideUntilFirstLine・あつ)は、初めて話す行までは並べない。台本に出る人だけ、は変わらない
     // 2026-11-05: 衣装・シークレットの行(「助手id@…」)は元の助手として数える(storyBase)
-    && /const cast=storyCastOf\(script\)\.filter\(who=>who\.role!=='ゲスト'\)\s*\.filter\(who=>!hiddenUntil\.includes\(who\.id\)\|\|script\.slice\(0,step\+1\)\.some\(l=>l&&storyBase\(l\.who\)===who\.id\)\);/.test(gameSrc)
+    // 2026-11-28 r1126-090 追記2: 下の欄で話すお客さん(speakBottom)で顔の絵があり、顔を出す人(noFace でない)は並べる。台本に出る人だけ、は変わらない
+    // 同じ人の別の姿(storyFigureSlot)を1人にまとめる絞り込みが後ろに続いてもよい(人を足す絞り込みではない)
+    && /const cast=storyCastOf\(script\)\.filter\(who=>who\.role!=='ゲスト'(?:\|\|\(who\.speakBottom&&!who\.noFace&&!!who\.image\))?\)\s*\.filter\(who=>!hiddenUntil\.includes\(who\.id\)\|\|script\.slice\(0,step\+1\)\.some\(l=>l&&storyBase\(l\.who\)===who\.id\)\)(?:;|\s*\/\/)/.test(gameSrc)
     && /const storyCastOf = \(script\) => \[\.\.\.ASSISTANT_LIST, \.\.\.STORY_GUEST_LIST\]\.filter\(who => \(script \|\| \[\]\)\.some\(l => l && storyBaseWho\(l\.who\) === who\.id\)\);/.test(gameSrc));
 
 // ---- マーケット ----

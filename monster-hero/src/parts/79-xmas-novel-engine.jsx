@@ -89,14 +89,7 @@ const XMAS_NOVEL_BOOKMARKS = Object.freeze([
   // 雪の栞(r1202-013・社長「解放条件があったほうがいい」): 真エンドを見ると挟まり、閉じこもりの夜の終わりに「もう一度、ノートを開く」が出る(arcs/KG-kanon-no-bourei.md)。白紙の条件には入れない
   { id: 'snow', name: '雪の栞', color: '雪色の', tone: '#b9cfe0', need: { all: ['END-G'] }, got: '疑心暗鬼の夜に、新しい選択肢が開いた' },
 ]);
-// 雪の栞の知らせ(r1202-013): 更新の前に真エンドを見ていた人へ、題の画面で1回だけ「新しい栞」を知らせた印。
-//  新しいキー mh_xmas_novel_ghost_notice_v1(値は '1')。mh_xmas_novel_v1 は形も中身も変えない(⑦)。'1' 以外(無い・壊れている)は「まだ知らせていない」。
-//  端末の保存が使えない(読むと例外)ときは、毎回出さないよう「知らせた」とみなす
-const XMAS_NOVEL_SNOW_NOTICE_KEY = 'mh_xmas_novel_ghost_notice_v1';
-const xmasNovelSnowNoticeDone = () => { try { return window.localStorage.getItem(XMAS_NOVEL_SNOW_NOTICE_KEY) === '1'; } catch (e) { return true; } };
-const xmasNovelSnowNoticeMark = () => { try { window.localStorage.setItem(XMAS_NOVEL_SNOW_NOTICE_KEY, '1'); } catch (e) { /* 書けない端末は何もしない */ } };
-// 題の画面で知らせるか: 雪の栞を持っていて(真エンドを見た)、まだ知らせていない
-const xmasNovelSnowNoticeDue = (endings) => xmasNovelBookmarks(endings).includes('snow') && !xmasNovelSnowNoticeDone();
+// 雪の栞の知らせの印(mh_xmas_novel_ghost_notice_v1)を読む・書く関数は、保存に触るので画面側の 79-screen-xmas-novel.jsx に置く(部品の決まり: エンジンは保存を掴まない)
 const xmasNovelBookmarkMet = (b, list, owned) => {
   const n = b.need || {};
   if (Array.isArray(n.all) && !n.all.every((e) => list.includes(e))) return false;
@@ -274,9 +267,22 @@ const xmasNovelJump = (script, cur, to, seen) => {
   if (row) return { ...cur, scene: row.scene.id, idx: row.idx };
   return cur;
 };
-// 行の効き目(読んだ瞬間に起きること): 手がかりをためる・フラグを書く
-const xmasNovelApplyRow = (cur, row) => {
-  if (!row) return cur;
+// 主人公の名札(2026-12-02・亡霊ルートの「きゅうこへの切り替え」)。台本の〔主人公:きゅうこ〕は行の pov('kyuko')、〔主人公:主役〕は pov ''(A1 で選んだ主役へ戻す)。
+//   周のフラグ f_pov に下の並びの番号で持つ(0 = 主役)。フラグなので、続きから・選択肢へ戻る・はじめからでも、ほかの状態と一緒に戻る。
+//   番号を保存しているので、並びは後ろへ足すだけ(途中に入れない・消さない)。pov の無い台本では f_pov は書かれず、今までどおり
+const XMAS_NOVEL_POV_IDS = Object.freeze(['', 'kyuko']);
+const xmasNovelLeadOf = (flags) => (flags && flags.f_A1 === 2 ? 'sorashido' : 'atsu');
+const xmasNovelPovOf = (flags) => { const v = flags && Number.isFinite(flags.f_pov) ? flags.f_pov : 0; return XMAS_NOVEL_POV_IDS[v] || ''; };
+//  いまの主人公(人の id)。切り替えが無ければ A1 で選んだ主役
+const xmasNovelPovWho = (flags) => xmasNovelPovOf(flags) || xmasNovelLeadOf(flags);
+// 行の効き目(読んだ瞬間に起きること): 手がかりをためる・フラグを書く・主人公を替える
+const xmasNovelApplyRow = (curIn, row) => {
+  if (!row) return curIn;
+  let cur = curIn;
+  if (typeof row.pov === 'string' && (row.t === 'line' || row.t === 'band')) {
+    const i = XMAS_NOVEL_POV_IDS.indexOf(row.pov);
+    if (i >= 0) cur = { ...cur, flags: { ...(cur.flags || {}), f_pov: i } };
+  }
   if (row.t === 'clue' && row.clue) {
     const list = Array.isArray(cur.clues) ? cur.clues : [];
     const at = list.findIndex((c) => c.n === row.clue);

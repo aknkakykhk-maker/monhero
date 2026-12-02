@@ -133,7 +133,9 @@ for (const file of files) {
   check(`${file}: タブ・選択・試聴のタップ領域が44px以上`,
     (source.match(/min-h-\[44px\]/g) || []).length >= 3);
   check(`${file}: 曲別gainを上限付きで全体音量へ合成`,
-    /Math\.min\(1\.25/.test(source) && /_bgmGain\(bgmVolumePct\)\s*\*\s*safeTrackGain/.test(source));
+    // 2026-11-29 r1126-116 追記1: 事件簿の中だけ別枠の音量にするため、全体音量は nvBgmBase() を通す(ふだんは _bgmGain(bgmVolumePct) そのもの)
+    /Math\.min\(1\.25/.test(source) && (/_bgmGain\(bgmVolumePct\)\s*\*\s*safeTrackGain/.test(source)
+      || (/Math\.min\(1,\s*nvBgmBase\(\)\s*\*\s*safeTrackGain/.test(source) && /nvBgmBase = \(\) => \(?[^\n]*:\s*_bgmGain\(bgmVolumePct\)\)?;/.test(source))));
   check(`${file}: Web Audio試聴を単一ソースで管理`,
     /const previewBGM/.test(source) && /previewSource/.test(source) && !/new\s+Audio\s*\(/.test(source));
   // ミュートは mh_audio_muted だけを書き、SE/BGMの保存音量には触らない
@@ -141,7 +143,9 @@ for (const file of files) {
   check(`${file}: ミュート切替で保存音量を書き換えない`,
     /const nextMuted\s*=\s*!quickMuted;/.test(source) &&
     /storeSet\('mh_audio_muted', nextMuted, false\)/.test(source) &&
-    !/toggleQuickMute[\s\S]{0,400}mh_(?:se|bgm)_volume/.test(source));
+    // 関数の本体だけを見る(説明の文に出る「toggleQuickMute」「mh_se_volume」を拾わない)
+    (() => { const at = source.search(/const toggleQuickMute = /); if (at < 0) return false;
+      const body = source.slice(at, source.indexOf('\n  };', at)); return body.length > 0 && !/mh_(?:se|bgm)_volume|setSeVolume|setBgmVolume/.test(body); })());
 }
 // BGM_TRACKS が指しているMP3をすべて確かめる。曲を足すたびにここへ書き足す方式だと
 // 書き忘れて「登録したのにファイルが無い(本番で無音)」を取り逃すので、登録から引く
