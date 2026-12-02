@@ -122,7 +122,9 @@ const ENDING_KIND = { G: 'good', N: 'normal', B: 'bad', A: 'another', X: 'forced
 const ENDING_KIND_ID = { 'END-G2': 'truebad',
   // 助手が解く道の失敗(r1126-115 追記20): …2 = 推理を外す(名指し)・…3 = 倒れる / 間に合わない
   'END-DM2': 'accuse', 'END-DM3': 'truebad', 'END-DK2': 'accuse', 'END-DK3': 'forced', 'END-DE2': 'accuse', 'END-DE3': 'forced',
-  'END-G3': 'truebad' }; // END-G3 … 序章の真相のその先(r1126-115 追記32) // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
+  'END-G3': 'truebad',
+  // 外した道の閉じこもりの夜(2026-12-02): 犠牲の道の2回目の推理の結末
+  'END-NK': 'normal', 'END-AK': 'another', 'END-BK': 'bad' }; // END-G3 … 序章の真相のその先(r1126-115 追記32) // I … もしもの道(真グッドのあとだけ・r1126-108 第4弾)の END-I1〜I3
 // もしもの話(r1126-115): 別ジャンルの話は ifroute、助手の視点の編は pov。id の頭文字は if-routes-r1126-115/README.md の割り振り表で決める
 Object.assign(ENDING_KIND, { I: 'ifroute', R: 'ifroute', H: 'ifroute', T: 'ifroute', W: 'ifroute', Y: 'ifroute', U: 'ifroute', PD: 'pov', PM: 'pov', PK: 'pov', PE: 'pov', PO: 'pov', PQ: 'pov' });
 // 助手が推理を引っ張る道(r1126-115 追記19): みゅあ DM・きき DK・えるびん DE。割り振りは docs/progress/event-xmas-2026/detective-routes/ALLOCATION.md
