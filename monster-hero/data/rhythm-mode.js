@@ -77375,7 +77375,7 @@ const threeYThreeSHellNotes=((t,h,f,s,T,F,S)=>[
 // </three-y-three-s-v3-hell-notes>
 ])(mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const threeYThreeSHellChart=rhythmScrollFxChart(mhChart(77,threeYThreeSHellNotes,THREE_Y_THREE_S_DURATION_MS,6),THREE_Y_THREE_S_SCROLL_FX);
-const REASON_DURATION_MS=299014;
+const REASON_DURATION_MS=329535;
 const reasonEasyNotes=((t,h,f,s)=>[
 // <reason-v3-easy-notes>
   t(2601,7,4,0),t(2927,0,12,0),t(4884,4,6,0),t(5210,7,4,0),
@@ -83062,7 +83062,7 @@ const RHYTHM_SONG_ENTRIES = [
     songId:'reason',
     displayName:'Reason',
     bgmTrackId:'melo_reason',
-    // 2026-12-02 追加。新曲(VORVADOS・約5分27秒・184BPM)。音源の頭に2秒の無音を足した。遊ぶのは5分の内の小節の区切り(299.0秒)まで(playEndMs)
+    // 2026-12-02 追加。新曲(VORVADOS・約5分27秒・184BPM)。音源の頭に2秒の無音を足した。5分を超えるが最後まで遊べる(2026-12-02 社長が例外に)
     artwork:'images/song-art/reason.jpg',
     difficulties:Object.freeze(Object.fromEntries(RHYTHM_DIFFICULTIES.map(({id})=>[
       id,reasonCharts[id]||emptyRhythmChart()

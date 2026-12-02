@@ -45,6 +45,8 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
   **生成器は足した無音の手前の音にもノーツを置く**ので、足す長さは「最初の拍の頭が2秒を超える」だけ取る
   (Against My Own Shadow は1秒では 1.86秒になり、2秒足して 2.44秒になった)
 - 難易度が既存の帯から大きく外れるときは `chartIntensity:'extreme'` を使う
+- **遊ぶ長さは5分まで**(`rhythm-song-length-check.js` の `MAX_PLAY_MS`)。超える曲は一覧の `playEndMs` で小節の区切りに終える(デュラハンの形)。
+  最後まで遊べるのは社長が例外にした曲だけ(同じ検査の `LONG_PLAY_ALLOWED`: altar_world_tree・walkure・kiss_mystery・reason。reason は 2026-12-02 社長「最後まで遊べる例外」)。超えたら難易度と一緒に聞く
 - **新曲は手の流れを狙う配置を使う**(2026-10-21 社長「新しい譜面から流れを狙う」)。曲の一覧に `flowPlacement:true` を書いてから譜面を作る
   (なで・階段・往復・左右交互を狙い、同じ側の大きな跳びを減らす)。既存の曲には書かない(書くと作り直したときに譜面が変わる)。
   本文は `docs/rules/CHART_ENGINE.md`「手の流れを狙う配置」
