@@ -10,11 +10,10 @@
   "bars": [
    38,
    55,
-   57,
+   61,
+   62,
    65,
-   66,
-   67,
-   68
+   67
   ],
   "lastChorus": null
  },
@@ -2411,8 +2410,8 @@
   {
    "type": "TAP",
    "grid": 182,
-   "lane": 0,
-   "subLane": 0,
+   "lane": 2,
+   "subLane": 4,
    "subLaneWidth": 6,
    "sourceStrength": 1,
    "sourcePeakOffsetMs": 4.44,
@@ -2513,7 +2512,7 @@
    "type": "TAP",
    "grid": 234,
    "lane": 1,
-   "subLane": 3,
+   "subLane": 2,
    "subLaneWidth": 6,
    "sourceStrength": 0.79,
    "sourcePeakOffsetMs": 5.31,
@@ -2563,7 +2562,7 @@
    "type": "TAP",
    "grid": 254,
    "lane": 1,
-   "subLane": 3,
+   "subLane": 2,
    "subLaneWidth": 6,
    "sourceStrength": 0.85,
    "sourcePeakOffsetMs": 6.88,
@@ -2733,7 +2732,7 @@
    "type": "TAP",
    "grid": 328,
    "lane": 1,
-   "subLane": 3,
+   "subLane": 2,
    "subLaneWidth": 6,
    "sourceStrength": 0.56,
    "sourcePeakOffsetMs": 6.27,
@@ -2994,8 +2993,8 @@
   {
    "type": "TAP",
    "grid": 438,
-   "lane": 0,
-   "subLane": 0,
+   "lane": 2,
+   "subLane": 4,
    "subLaneWidth": 6,
    "sourceStrength": 0.73,
    "sourcePeakOffsetMs": -1.12,
@@ -3044,8 +3043,8 @@
   {
    "type": "TAP",
    "grid": 454,
-   "lane": 0,
-   "subLane": 0,
+   "lane": 1,
+   "subLane": 3,
    "subLaneWidth": 4,
    "sourceStrength": 0.83,
    "sourcePeakOffsetMs": -1.47,
@@ -3654,8 +3653,8 @@
   {
    "type": "TAP",
    "grid": 786,
-   "lane": 0,
-   "subLane": 0,
+   "lane": 2,
+   "subLane": 4,
    "subLaneWidth": 6,
    "sourceStrength": 1,
    "sourcePeakOffsetMs": 5.31,
@@ -3725,8 +3724,8 @@
   {
    "type": "TAP",
    "grid": 820,
-   "lane": 0,
-   "subLane": 0,
+   "lane": 2,
+   "subLane": 5,
    "subLaneWidth": 4,
    "sourceStrength": 1,
    "sourcePeakOffsetMs": 1.57,
@@ -3885,8 +3884,8 @@
   {
    "type": "TAP",
    "grid": 898,
-   "lane": 0,
-   "subLane": 0,
+   "lane": 1,
+   "subLane": 2,
    "subLaneWidth": 6,
    "sourceStrength": 0.84,
    "sourcePeakOffsetMs": 2.88,
@@ -4639,8 +4638,8 @@
   {
    "type": "TAP",
    "grid": 1256,
-   "lane": 0,
-   "subLane": 0,
+   "lane": 2,
+   "subLane": 4,
    "subLaneWidth": 6,
    "sourceStrength": 0.98,
    "sourcePeakOffsetMs": 2.1,
@@ -4699,8 +4698,8 @@
   {
    "type": "TAP",
    "grid": 1282,
-   "lane": 0,
-   "subLane": 0,
+   "lane": 1,
+   "subLane": 3,
    "subLaneWidth": 4,
    "sourceStrength": 0.69,
    "sourcePeakOffsetMs": 34.53,
@@ -5748,9 +5747,5 @@
    "maxPasses": 8
   },
   "fixes": []
- },
- "handFinish": {
-  "mode": "smooth",
-  "moved": 11
  }
 }
