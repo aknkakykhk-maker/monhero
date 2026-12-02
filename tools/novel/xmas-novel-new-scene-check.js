@@ -110,7 +110,7 @@ const stale = allow.filter((a) => !found.some((f) => f.kind === a.kind && (f.id 
 
 for (const f of ng) console.log(`NG [${f.kind}] ${f.id}: ${f.msg}`);
 if (showAll) for (const f of skipped) console.log(`除外 [${f.kind}] ${f.id}: ${f.msg} … ${isAllowed(f).why}`);
-for (const a of stale) console.log(`古い除外(直った・消してよい) [${a.kind}] ${a.id}`);
+for (const a of stale) console.log(`古い除外(直った・消してよい) [${a.kind}] ${a.id || a.re}`);
 const kinds = {};
 for (const f of found) kinds[f.kind] = (kinds[f.kind] || 0) + 1;
 console.log(`事件簿の新しい場面の点検: 場面 ${scenes.length} → NG ${ng.length} 件・除外 ${skipped.length} 件・古い除外 ${stale.length} 件(種類ごと ${JSON.stringify(kinds)})`);

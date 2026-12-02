@@ -2,16 +2,6 @@
   "_説明": "tools/novel/xmas-novel-new-scene-check.js の除外。台本の会話が直している最中の物と、狙いどおりの物だけ。直ったら「古い除外」と出るので消す。理由の番号は docs/progress/xmas-main-story-review/NEW-SCENES-AUDIT.md の件番号",
   "allow": [
     {
-      "kind": "印",
-      "re": "^(KG-4-5|KG-4-12|KG-6-D-0|KG-8-D-0|KG-10-D-0|KG-X2-9|KG1-17)",
-      "why": "NEW-SCENES-AUDIT #1 直し中(台本の会話)"
-    },
-    {
-      "kind": "一人称",
-      "re": "^(KG-1-16a|KG-4-1s|KG-4-12s)$",
-      "why": "NEW-SCENES-AUDIT #5 直し中(台本の会話)"
-    },
-    {
       "kind": "最期",
       "id": "KG-X2-12",
       "why": "NEW-SCENES-AUDIT #6 直し中(台本の会話)"
