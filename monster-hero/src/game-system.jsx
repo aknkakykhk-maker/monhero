@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 326ebdadf86d6178
+// generated-sha256: b69fad1ce12e1377
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -114340,7 +114340,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
             {!sameBond ? <small className="msx-t6b">親密度 {m.bond0}・{'\u200b'}タッグ +{m.tag}%</small> : null}
           </div>); })}
       </MonsucCardGrid></div>
-      <div className="msx-note msx-sl-legend" data-msx-slot-legend>{sameBond ? `どの枠も 初めの親密度 ${members[0].bond0}・友情タッグ +${members[0].tag}%。` : ''}カードの下は、そのモンスターといっしょにトレーニングしたときに伸びが上がる能力と割合(%)。カードを押すと入れ替え</div>
+      <div className="msx-note msx-sl-legend" data-msx-slot-legend>{sameBond ? `どの枠も 初めの親密度 ${members[0].bond0}・友情タッグ +${members[0].tag}%。` : ''}カードの下は、そのモンスターといっしょにトレーニングしたときに伸びが上がる能力と割合(%)。{'\u200b'}効果が3つのモンスターは絵と数だけ(❤️ライフ・🏋️ちから・📖かしこさ・🎯命中・👣回避・🛡️丈夫さ)。{'\u200b'}カードを押すと入れ替え</div>
       <button type="button" className="v-card msx-heat-btn" data-msx-gather-open onClick={() => setGatherOpen(true)}><div className="sub" style={{ color: '#f9a8d4', fontWeight: 900 }}>この編成が集まりやすいトレーニング<span className="msx-dt-sm"> 押すと内訳を見る ▶</span></div>
         {/* 色の意味を見出しの下に小さく添える。能力の絵はカードと同じ ❤️🏋️📖🎯👣🛡️ にそろえる(育-241・242) */}
         <div className="msx-dt-sm" style={{ color: '#cbd5e1', marginTop: 1 }} data-msx-heat-legend>集まる体数。色は <span style={{ background: '#7c2d5e', color: '#fff', borderRadius: 6, padding: '0 5px' }}>2体</span> <span style={{ background: '#be185d', color: '#fff', borderRadius: 6, padding: '0 5px' }}>3体以上</span></div>
@@ -114564,9 +114564,10 @@ const msxTpPow = (rec, mem) => (rec && Number.isFinite(rec.score) ? rec.score : 
 // カードの下の伸びの表示。絵文字だけでは能力が分からないので名前を添え、1つずつ折れないようにする(育-234・前は「🛡️+4% 🎯 ⏎ +3%」と数だけ次の行へ落ちていた)
 const msxTpBonusText = (mem) => {
   if (!(mem && Array.isArray(mem.top) && mem.top.length)) return '';
-  // 3つ目からは「ほか◯つ」の印だけ(詳細の窓には全部出る。カードと詳細が食い違って見えないように・育-126)
-  const more = mem.top.length - 2;
-  return [...mem.top.slice(0, 2).map((k, i) => <React.Fragment key={k}>{i ? ' ' : null}<span className="msx-tp-bn">{MSX_STAT_ICON[k]}<span className="n">{MSX_STAT_NAME[k]}</span>+{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></React.Fragment>), more > 0 ? <React.Fragment key="more"> <span className="msx-tp-more">ほか{more}つ</span></React.Fragment> : null];
+  // 3つとも出す(前は2つ+「ほか◯つ」で、2つだけだと思われていた・2026-12-02 プレイヤーの声)。
+  // 3つ以上のときは能力の名前を省いて絵と数だけにし、1〜2行に収める。名前は押したときの title と「効果・詳細」の窓で見られる
+  const ic = mem.top.length > 2;
+  return mem.top.map((k, i) => <React.Fragment key={k}>{i ? ' ' : null}<span className={ic ? 'msx-tp-bn ic' : 'msx-tp-bn'} title={`${MSX_STAT_NAME[k]}+${Math.round((mem.bonus && mem.bonus[k]) || 0)}%`} data-msx-tp-bn={k}>{MSX_STAT_ICON[k]}<span className="n">{MSX_STAT_NAME[k]}</span>+{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></React.Fragment>);
 };
 
 // おまかせ: 総合力の高い順に、空いている枠(フレンドのいる枠 skip を除く6枠)を埋める。足りない枠は空き(ベースモン)。返り値は新しい枠の並び
@@ -119250,6 +119251,9 @@ span.mcd{cursor:default}
 /* 狭いカード(320px 幅の5列など)では能力の名前を省き、絵と数だけにする(育-234) */
 .mcd .mcd-num:has(.msx-tp-bn){container-type:inline-size}
 @container (max-width:74px){.mcd .mcd-num .msx-tp-bn .n{display:none}}
+/* 効果が3つのときは名前を省いて絵と数だけ(3つとも1〜2行に入れる) */
+.mcd .mcd-num .msx-tp-bn.ic .n{display:none}
+@container (max-width:100px){.mcd .mcd-num .msx-tp-bn.ic{letter-spacing:-.04em;font-size:11px}}
 .mcd-grid{display:grid;gap:8px 6px;align-content:start;padding:6px 2px}
 .mcd-grid.s{grid-template-columns:repeat(5,minmax(0,1fr))}
 .mcd-grid.m{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}

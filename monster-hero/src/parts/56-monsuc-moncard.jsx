@@ -111,6 +111,9 @@ span.mcd{cursor:default}
 /* 狭いカード(320px 幅の5列など)では能力の名前を省き、絵と数だけにする(育-234) */
 .mcd .mcd-num:has(.msx-tp-bn){container-type:inline-size}
 @container (max-width:74px){.mcd .mcd-num .msx-tp-bn .n{display:none}}
+/* 効果が3つのときは名前を省いて絵と数だけ(3つとも1〜2行に入れる) */
+.mcd .mcd-num .msx-tp-bn.ic .n{display:none}
+@container (max-width:100px){.mcd .mcd-num .msx-tp-bn.ic{letter-spacing:-.04em;font-size:11px}}
 .mcd-grid{display:grid;gap:8px 6px;align-content:start;padding:6px 2px}
 .mcd-grid.s{grid-template-columns:repeat(5,minmax(0,1fr))}
 .mcd-grid.m{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
