@@ -66,6 +66,8 @@ Object.assign(SOUND_MARKS, {
   //   はっきり選びたいときは下の名前で
   オルゴール: 'L.musicBox', 荒く叩く: 'L.knockPound', 鼓動が速まる: 'Q.heartbeatRace', 鼓動が弱まる: 'Q.heartbeatFade', 床に倒れる: 'Q.fallFloor', 雪に倒れる: 'Q.fallSnow', 階段を落ちる: 'Q.fallStairs',
   // 手持ちの事件簿の音(79-screen-xmas-novel.jsx の XMAS_NOVEL_SE_SEQ)を名前で選ぶ
+  // 亡霊ルートの切り替え(2026-12-02): 落ちたランタンが小さな手に当たる音。専用の音ができるまでは、窓を叩く音の1打で代わりにする
+  ランタンが当たる: 'L.knockGlass',
   カチリ: 'S.lock', ガラスを叩く: 'S.glassKnock', ねじ: 'S.winding', // S. = 文から選び直さず、その音のまま
 });
 // (手紙) … 紙の手紙を赤い字で浮かべる(文の「／」で改行・r1126-058)
@@ -107,10 +109,33 @@ const takePauseMarks = (s, where) => {
     .replace(/〔(ゆっくり|一気に)〕/g, (_, n) => { pace = n === 'ゆっくり' ? 'slow' : 'fast'; return ''; });
   return { s, hush, wait, pace };
 };
-const putPauseMarks = (row, pm) => { if (pm.hush) row.hush = 1; if (pm.wait) row.wait = pm.wait; if (pm.pace) row.pace = pm.pace; if (pm.ax && pm.ax.length) row.ax = pm.ax; return row; };
+// 〔主人公:きゅうこ〕… この行から主人公(名札)を替える(2026-12-02・亡霊ルート)。〔主人公:主役〕で A1 で選んだ主役へ戻す。
+//   画面は、その行で名札が前の主人公の名前から雪に溶けるように替わり、選択肢の枠がその人の色になる。周のフラグ f_pov に入る(79-xmas-novel-engine.jsx の XMAS_NOVEL_POV_IDS)
+//   替えられる人は POV_OK だけ(エンジンの並びと同じ。足すときは両方に)
+const POV_OK = ['kyuko'];
+// 〔白い静寂〕〔白い静寂:3〕… 画面が雪の白に溶け、曲も環境音も消える(帯の行だけ・文は書かなくてよい)。数は無音の拍(既定3・1〜5)。
+//   拍のあと、その行の〔音:…〕を1回鳴らして、少しおいて次の行へ進む(タップで拍を飛ばして音へ)。白は次の白くない行でゆっくり戻る
+const takePovMarks = (s, where) => {
+  let pov; let ws = 0;
+  s = String(s || '').replace(/〔主人公\s*[:：]\s*([^〕]+)〕/g, (_, n) => {
+    const k = n.trim();
+    if (k === '主役') { pov = ''; return ''; }
+    const w = speakerOf(k).w;
+    if (w && POV_OK.includes(w)) pov = w; else note(where, `主人公に替えられない人「${k}」(替えられるのは ${POV_OK.join('・')})`);
+    return '';
+  }).replace(/〔白い静寂\s*(?:[:：]\s*([0-9]+)\s*拍?)?\s*〕/g, (_, n) => {
+    const v = n ? Number(n) : 3;
+    if (!Number.isFinite(v) || v < 1 || v > 5) note(where, `白い静寂の拍は1〜5(${n})`);
+    ws = Math.max(1, Math.min(5, Number.isFinite(v) ? v : 3));
+    return '';
+  });
+  return { s, pov, ws };
+};
+const putPauseMarks = (row, pm) => { if (typeof pm.pov === 'string') row.pov = pm.pov; if (pm.ws) row.ws = pm.ws; if (pm.hush) row.hush = 1; if (pm.wait) row.wait = pm.wait; if (pm.pace) row.pace = pm.pace; if (pm.ax && pm.ax.length) row.ax = pm.ax; return row; };
 const takeTextMarks = (s, where) => {
   let tx = ''; let paper = null;
   const pm = takePauseMarks(s, where); s = pm.s;
+  const vm = takePovMarks(s, where); s = vm.s; if (typeof vm.pov === 'string') pm.pov = vm.pov; if (vm.ws) pm.ws = vm.ws;
   const am = takeAxMarks(s, where); s = am.s; if (am.ax.length) pm.ax = am.ax;
   s = String(s || '').replace(/〔字\s*[:：]\s*([^〕]+)〕/g, (_, n) => { const k = TX_MARKS[n.trim()]; if (k) tx = k; else note(where, `知らない字の印「${n.trim()}」`); return ''; })
     .replace(/〔紙\s*[:：]\s*([^〕|｜]+)(?:[|｜]([^〕]*))?〕/g, (_, n, x) => { const k = PAPER_MARKS[n.trim()]; if (k) paper = x && x.trim() ? { k, x: x.trim() } : { k }; else note(where, `知らない紙の印「${n.trim()}」`); return ''; })
@@ -482,7 +507,7 @@ const parseRow = (cells, where) => {
     if (/幕が(上|あ)がる/.test(s)) fx.push('curtainUp');
     // 終わりの(…)は書いた人への覚え(画面に出さない)。「出す」「画面」「声の主」「確認」「幕が」を含むものだけ外す
     s = s.replace(/[(（][^)）]*(出す|画面|声の主|確認|ここ|幕が|やり直す)[^)）]*[)）]\s*$/, '').trim();
-    if (!s && !fx.some((f) => f !== 'band')) return null; // 書いた人への覚えだけの帯は出さない(「(帯)」の印だけ残った空の帯も出さない)
+    if (!s && !fx.some((f) => f !== 'band') && !tm.pm.ws && typeof tm.pm.pov !== 'string') return null; // 書いた人への覚えだけの帯は出さない(「(帯)」の印だけ残った空の帯も出さない)
     row.t = 'band'; row.x = s;
     const uniq = [...new Set(fx.filter((f) => f !== 'band'))];
     if (uniq.length) row.fx = uniq;
