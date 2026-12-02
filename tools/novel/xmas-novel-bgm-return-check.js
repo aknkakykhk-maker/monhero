@@ -54,8 +54,11 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.locator('[data-xmas-novel-menu]').click(); await page.locator('[data-xmas-novel-menu-title]').click(); await page.waitForTimeout(900);
       const onTitle = await key()(page);
       check('① メニューの「タイトルへ」で、エンドの曲を鳴らしたままにしない(題の画面は曲なし)', onTitle !== reading, `${reading} → ${onTitle}`);
-      for (const [sel, name] of [['[data-xmas-novel-open-map]', '地図'], ['[data-xmas-novel-endings]', 'エンドの一覧']]) {
-        if (await page.locator(sel).count()) { await page.locator(sel).first().click(); await page.waitForTimeout(500); const k = await key()(page); check(`④ ${name}を開いても事件簿の曲が戻らない`, k !== reading, String(k)); await page.keyboard.press('Escape'); }
+      // 地図・エンドの一覧は、画面の「戻る」(data-xmas-novel-map-back・data-xmas-novel-ending-back)で題の画面へ戻る。Escape では戻らない作り
+      for (const [sel, name, back] of [['[data-xmas-novel-open-map]', '地図', '[data-xmas-novel-map-back]'], ['[data-xmas-novel-endings]', 'エンドの一覧', '[data-xmas-novel-ending-back]']]) {
+        if (await page.locator(sel).count()) { await page.locator(sel).first().click(); await page.waitForTimeout(500); const k = await key()(page); check(`④ ${name}を開いても事件簿の曲が戻らない`, k !== reading, String(k));
+          await page.locator(back).first().click({ timeout: 8000 }).catch(() => {}); await page.waitForTimeout(500);
+          check(`④ ${name}から「戻る」で題の画面へ戻れる(閉じるボタンが出る)`, (await page.locator('[data-xmas-novel-close]').count()) > 0); }
       }
       await page.evaluate(() => { const b = document.querySelector('[data-xmas-novel-close]'); if (b) b.click(); }); await page.waitForTimeout(1200);
       const closed = await key()(page);
