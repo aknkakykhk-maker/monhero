@@ -81,6 +81,7 @@ const XmasNovelSilDefs = () => {
       <filter id="mh-nv-sil-pink" colorInterpolationFilters="sRGB"><feFlood floodColor={lk.flood} floodOpacity={lk.op} /><feComposite in2="SourceAlpha" operator="in" /></filter>
       <filter id="mh-nv-sil-pinktone" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={lk.tone} /></filter>
       <filter id="mh-nv-sil-black" colorInterpolationFilters="sRGB"><feFlood floodColor="#030204" /><feComposite in2="SourceAlpha" operator="in" /></filter>
+      <filter id="mh-nv-sil-ghost" colorInterpolationFilters="sRGB"><feFlood floodColor="#eef5ff" floodOpacity="0.92" /><feComposite in2="SourceAlpha" operator="in" /></filter>
     </svg>
   );
 };
@@ -167,4 +168,29 @@ const xmasNovelDeathArtFor = (who, rows, flags, others = []) => {
   const key = (who === 'atsu' || who === 'sorashido') ? `${who}_${pose || 'reach'}` : who;
   const a = XMAS_NOVEL_DEATH_ART[key];
   return a ? { key, ...a } : null;
+};
+
+// ---- カノンの亡霊の白い影(r1202-013・2026-12-02 社長がチャッピーで作った絵 ghost_01・ghost_02 を tools/art/sil-cutout.py で切り抜いた物) ----
+//   元絵: tools/art-sources/promo/xmas-2026/received/silhouette/(頼み文 docs/progress/xmas-main-story-review/GHOST-ART-PROMPTS.md の A)
+//   白く塗るのは filter(mh-nv-sil-ghost)。黒いサンタの影とは別(亡霊は白い影)。選択肢を待つ間・結末の一枚絵の上には出さない
+const XMAS_NOVEL_GHOST_ART = Object.freeze({
+  window: { src: 'images/story-sil/ghost_01_kanon_window.png', mark: 'ghostwin', frame: 'far' },
+  kneel: { src: 'images/story-sil/ghost_02_kanon_kneel.png', mark: 'ghostkneel', frame: 'pair' },
+});
+// 行ID → 出す影(場面の頭からその行まで、表の行が続く所だけ)
+const XMAS_NOVEL_GHOST_ROWS = Object.freeze({
+  // 窓の霜に手の形が浮かぶ(KG-1)
+  'KG-1-15': 'window', 'KG-1-16a': 'window', 'KG-1-16s': 'window', 'KG-1-17': 'window',
+  // 屋根裏で眠るきゅうこの枕もと(KG-4)
+  'KG-4-6': 'kneel', 'KG-4-7': 'kneel', 'KG-4-8': 'kneel', 'KG-4-9': 'kneel', 'KG-4-10': 'kneel',
+  // 開けた裏口の前の雪の中(KG-12・KG-13)
+  'KG-12-5': 'window', 'KG-12-6': 'window', 'KG-12-7': 'window', 'KG-12-8': 'window', 'KG-12-9': 'window', 'KG-12-10': 'window', 'KG-12-11': 'window',
+  'KG-13-1': 'window', 'KG-13-2': 'window', 'KG-13-3': 'window', 'KG-13-15': 'window', 'KG-13-16': 'window',
+  // 結末: 一緒に行く(KG3)・ひとりきり(KG4)。おやすみ(KG1)は一枚絵に描かれているので出さない
+  'KG3-1': 'window', 'KG3-2': 'window', 'KG3-3': 'window', 'KG4-1': 'window', 'KG4-2': 'window', 'KG4-3': 'window', 'KG4-4': 'window',
+});
+const xmasNovelGhostFor = (scene, row) => {
+  if (!row || !row.id || !Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GHOST_ROWS, row.id)) return null;
+  const a = XMAS_NOVEL_GHOST_ART[XMAS_NOVEL_GHOST_ROWS[row.id]];
+  return a ? { key: XMAS_NOVEL_GHOST_ROWS[row.id], src: a.src, mark: a.mark, frame: a.frame } : null;
 };

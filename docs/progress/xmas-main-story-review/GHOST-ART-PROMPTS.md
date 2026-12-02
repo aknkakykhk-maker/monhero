@@ -16,6 +16,17 @@
 - 背景・一枚絵は、事件簿の背景(`story-bg/xmas_*`・1536×1024)と同じ絵柄。文字の枠が重なる下 1/3 に大事な物を置かない
 - 届いたら: 影絵は `deaths_*` と同じ入れ方(縮めて `story-sil/` へ・`node tools/build.js` → `node tools/image-asset-check.js`)。背景と一枚絵は `XMAS_NOVEL_BG` に足し、台本の背景の言葉(「朝の雪原」・END-KG1 の場面)をつなぐ
 
+## 入れた形(2026-12-02・原本はコミット a381a8507)
+
+| 絵 | 入れた物 | 整え方 |
+| --- | --- | --- |
+| 亡霊の影 2枚 | `story-sil/ghost_01_kanon_window.png`(712×1575)・`ghost_02_kanon_kneel.png`(1556×1058) | `tools/art/sil-cutout.py`(透けをそのまま使い縁を1px縮める・余白2%)。画面では白く塗る(`mh-nv-sil-ghost`)。出す行は `79-xmas-novel-sil-art.jsx` の `XMAS_NOVEL_GHOST_ROWS` |
+| 結末の一枚絵 | `story-bg/xmas_end_kg1_backdoor.jpg`(1536×1024) | JPEG にそろえただけ(縮めない・今の背景と同じ画質)。END-KG1 の KG1-7 から(`XMAS_NOVEL_BG_SHIFT`)。一枚絵の間は立ち絵を出さない |
+| 明け方の雪原 | `story-bg/xmas_snowfield_dawn.jpg`(1536×1024) | 同上。足あととリボンが描かれているので、亡霊ルートの場面(END-KG1 の最後・END-KG2・END-KG3)だけ。本編の「朝の雪原」には使わない |
+| 12年前のイチーカ | `story-guests/ichika_child_full.png`(413×884)・`ichika_child_face.png`・`ichika_child_face_crying.png`(1003×1003) | 全身は透けの余白を切っただけ・顔は目が真ん中ほどに来る位置で切っただけ(縮めない)。泣き顔は表情 crying の行だけ(`XMAS_NOVEL_PAST_FACE_ALT`・台本 12-6-3c) |
+
+- 止め絵: `node tools/novel/xmas-novel-shots.js <置き場> --ghost-art`(縦・横 16枚)
+
 ---
 
 ## A 亡霊の影絵(2枚・1回で貼る)

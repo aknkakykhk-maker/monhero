@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fd0a484386f3ae4f
+// source-sha256: d399f5d3d5d182cd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -117427,6 +117427,22 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([{
   face: 'images/story-guests/momosuke_child_face.png',
   tone: '#7a3a3a'
 }, {
+  id: 'ichika_child',
+  name: '幼いイチーカ',
+  kind: 'guest',
+  past: true,
+  art: 'images/story-guests/ichika_child_full.png',
+  face: 'images/story-guests/ichika_child_face.png',
+  tone: '#3f8f8a'
+}, {
+  id: 'ichika_child_cry',
+  name: '幼いイチーカ',
+  kind: 'guest',
+  past: true,
+  art: 'images/story-guests/ichika_child_face_crying.png',
+  face: 'images/story-guests/ichika_child_face_crying.png',
+  tone: '#3f8f8a'
+}, {
   id: 'momosuke_mother',
   name: 'ももすけの母',
   kind: 'guest',
@@ -117440,7 +117456,13 @@ const XMAS_NOVEL_PAST_FIGURES = Object.freeze({
   幼いきゅうこ: 'kyuko_child',
   祖父: 'grandfather',
   幼いももすけ: 'momosuke_child',
-  ももすけの母: 'momosuke_mother'
+  ももすけの母: 'momosuke_mother',
+  幼いイチーカ: 'ichika_child'
+});
+const XMAS_NOVEL_PAST_FACE_ALT = Object.freeze({
+  ichika_child: {
+    crying: 'ichika_child_cry'
+  }
 });
 const xmasNovelCastOf = id => XMAS_NOVEL_CAST.find(c => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find(c => c.id === id) || null;
 const XMAS_NOVEL_BOOKMARK_ACCUSE = ['END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-M6', 'END-M7', 'END-M8', 'END-M9', 'END-K1'];
@@ -148902,6 +148924,7 @@ const XMAS_NOVEL_SCRIPT = {
       "t": "line",
       "n": "幼いイチーカ",
       "x": "おじいちゃん……あの子のお母さん、どうして、起きないの……？",
+      "e": "crying",
       "k": "C12-6:12-6-3c"
     }, {
       "id": "12-6-4",
@@ -163682,7 +163705,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「誰も開けなかった扉」",
     "cond": null,
     "bgm": "silence",
-    "bg": "朝の雪原",
+    "bg": "xmas_snowfield_dawn(朝の雪原)",
     "next": "OUT-KG",
     "rows": [{
       "id": "KG2-0",
@@ -163771,7 +163794,7 @@ const XMAS_NOVEL_SCRIPT = {
     "title": "もしも「雪の子守歌」",
     "cond": null,
     "bgm": "melo_sad_song_short",
-    "bg": "朝の雪原",
+    "bg": "xmas_snowfield_dawn(朝の雪原)",
     "next": "OUT-KG",
     "rows": [{
       "id": "KG3-0",
@@ -182768,6 +182791,15 @@ const XmasNovelSilDefs = () => {
   }), React.createElement("feComposite", {
     in2: "SourceAlpha",
     operator: "in"
+  })), React.createElement("filter", {
+    id: "mh-nv-sil-ghost",
+    colorInterpolationFilters: "sRGB"
+  }, React.createElement("feFlood", {
+    floodColor: "#eef5ff",
+    floodOpacity: "0.92"
+  }), React.createElement("feComposite", {
+    in2: "SourceAlpha",
+    operator: "in"
   })));
 };
 const XMAS_NOVEL_PINK_BOKEH = Object.freeze([{
@@ -183055,6 +183087,58 @@ const xmasNovelDeathArtFor = (who, rows, flags, others = []) => {
     ...a
   } : null;
 };
+const XMAS_NOVEL_GHOST_ART = Object.freeze({
+  window: {
+    src: 'images/story-sil/ghost_01_kanon_window.png',
+    mark: 'ghostwin',
+    frame: 'far'
+  },
+  kneel: {
+    src: 'images/story-sil/ghost_02_kanon_kneel.png',
+    mark: 'ghostkneel',
+    frame: 'pair'
+  }
+});
+const XMAS_NOVEL_GHOST_ROWS = Object.freeze({
+  'KG-1-15': 'window',
+  'KG-1-16a': 'window',
+  'KG-1-16s': 'window',
+  'KG-1-17': 'window',
+  'KG-4-6': 'kneel',
+  'KG-4-7': 'kneel',
+  'KG-4-8': 'kneel',
+  'KG-4-9': 'kneel',
+  'KG-4-10': 'kneel',
+  'KG-12-5': 'window',
+  'KG-12-6': 'window',
+  'KG-12-7': 'window',
+  'KG-12-8': 'window',
+  'KG-12-9': 'window',
+  'KG-12-10': 'window',
+  'KG-12-11': 'window',
+  'KG-13-1': 'window',
+  'KG-13-2': 'window',
+  'KG-13-3': 'window',
+  'KG-13-15': 'window',
+  'KG-13-16': 'window',
+  'KG3-1': 'window',
+  'KG3-2': 'window',
+  'KG3-3': 'window',
+  'KG4-1': 'window',
+  'KG4-2': 'window',
+  'KG4-3': 'window',
+  'KG4-4': 'window'
+});
+const xmasNovelGhostFor = (scene, row) => {
+  if (!row || !row.id || !Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GHOST_ROWS, row.id)) return null;
+  const a = XMAS_NOVEL_GHOST_ART[XMAS_NOVEL_GHOST_ROWS[row.id]];
+  return a ? {
+    key: XMAS_NOVEL_GHOST_ROWS[row.id],
+    src: a.src,
+    mark: a.mark,
+    frame: a.frame
+  } : null;
+};
 const XMAS_NOVEL_PAPER_FONT_V = '5ae2820a27';
 const XMAS_NOVEL_CSS = `
 /* 事件簿を開いているあいだ、下に隠れた画面(HOME・イベントページ)のアニメを止める(台帳 r1126-115 追記11③)。
@@ -183096,6 +183180,10 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-fig.pinksil img { filter: url(#mh-nv-sil-pink) drop-shadow(0 0 .6px var(--pk-rim, rgba(225,255,255,.95))) drop-shadow(0 0 10px var(--pk-glow, rgba(80,220,235,.35))) !important; animation: mh-nv-in .6s ease !important; }
 /* 2人の絵は濃淡: 地=青緑(明るさのむら)・人の境目と線=明るい水色の細い光(誰と誰か分かるように) */
 .mh-nv-fig.pinksil.tone img { filter: url(#mh-nv-sil-pinktone) drop-shadow(0 0 .6px var(--pk-rim, rgba(225,255,255,.95))) drop-shadow(0 0 10px var(--pk-glow, rgba(80,220,235,.35))) !important; }
+.mh-nv-fig.ghostsil img { filter: url(#mh-nv-sil-ghost) drop-shadow(0 0 1px rgba(235,245,255,.95)) drop-shadow(0 0 12px rgba(170,205,255,.55)) drop-shadow(0 0 32px rgba(120,160,230,.35)) !important; animation: mh-nv-ghost-in 1.4s ease both, mh-nv-ghost-breath 5.5s ease-in-out 1.4s infinite !important; } /* カノンの亡霊の白い影(r1202-013) */
+@keyframes mh-nv-ghost-in { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: .9; transform: none; } }
+@keyframes mh-nv-ghost-breath { 0%, 100% { opacity: .9; } 50% { opacity: .68; } }
+@media (prefers-reduced-motion: reduce) { .mh-nv-fig.ghostsil img { animation: none !important; opacity: .88; } }
 .mh-nv-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.42) 100%), radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.72) 100%); }
 .mh-nv-snow { position: absolute; inset: -10% 0 0 0; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1.6px 1.6px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 30% 70%, #fff 50%, transparent 51%),
@@ -183947,7 +184035,9 @@ const XMAS_NOVEL_BG_IMG = Object.freeze({
   study: 'images/story-bg/xmas_study.jpg',
   stairs_candle: 'images/story-bg/xmas_stairs_candle.jpg',
   guest_room: 'images/story-bg/xmas_guest_room.jpg',
-  corridor_2f: 'images/story-bg/xmas_corridor_2f.jpg'
+  corridor_2f: 'images/story-bg/xmas_corridor_2f.jpg',
+  snowfield_dawn: 'images/story-bg/xmas_snowfield_dawn.jpg',
+  end_kg1_backdoor: 'images/story-bg/xmas_end_kg1_backdoor.jpg'
 });
 const XMAS_NOVEL_TINT = Object.freeze({
   morning: 'linear-gradient(180deg, rgba(214,230,255,.30) 0%, rgba(255,244,228,.14) 55%, rgba(255,244,228,0) 100%)',
@@ -184053,6 +184143,7 @@ const xmasNovelBgOf = name => {
   };
 };
 const XMAS_NOVEL_BG_SHIFT = Object.freeze({
+  'END-KG1': [['KG1-7', 'xmas_end_kg1_backdoor'], ['KG1-12', '夜のホール'], ['KG1-16', 'ペンションのホール(朝)'], ['KG1-25', 'xmas_snowfield_dawn']],
   'C10-3': [['10-3-4', 'ペンションのホール(朝)'], ['10-3-7', '朝の雪原(裏口の外)'], ['10-3-12', 'ペンションのホール(朝)']],
   'C5-4': [['5-4-2', '朝の鏡の廊下'], ['5-4-5', '鏡の裏の通り道']],
   'C10-1': [['10-1-2', 'えるびんの部屋(朝)']],
@@ -184224,7 +184315,9 @@ const xmasNovelRowWho = (row, scene) => {
   const id = typeof XMAS_NOVEL_PAST_FIGURES !== 'undefined' ? XMAS_NOVEL_PAST_FIGURES[row.n] : '';
   if (!id || !scene || !Array.isArray(scene.rows)) return '';
   const i = scene.rows.indexOf(row);
-  return /12年前/.test(xmasNovelSceneBgName(scene, i >= 0 ? i : 0)) ? id : '';
+  if (!/12年前/.test(xmasNovelSceneBgName(scene, i >= 0 ? i : 0))) return '';
+  const alt = typeof XMAS_NOVEL_PAST_FACE_ALT !== 'undefined' && XMAS_NOVEL_PAST_FACE_ALT[id] ? XMAS_NOVEL_PAST_FACE_ALT[id][row.e] : '';
+  return alt || id;
 };
 const xmasNovelFigureSrc = (who, e) => {
   const c = xmasNovelCastOf(who);
@@ -184480,6 +184573,32 @@ const XMAS_NOVEL_MARKS = Object.freeze({
     l: 0.03,
     r: 0.97,
     closeW: 1.6
+  },
+  ichika_child: {
+    chest: 0.27,
+    waist: 0.45,
+    l: 0.03,
+    r: 0.97,
+    closeW: 1.5,
+    s: 0.86
+  },
+  ichika_child_cry: {
+    chest: 1,
+    waist: 1,
+    l: 0.05,
+    r: 0.95
+  },
+  ghostwin: {
+    chest: 1,
+    waist: 1,
+    l: 0.03,
+    r: 0.97
+  },
+  ghostkneel: {
+    chest: 1,
+    waist: 1,
+    l: 0.03,
+    r: 0.97
   },
   ichika: {
     chest: 0.42,
@@ -184811,10 +184930,32 @@ const XmasNovelPinkPair = ({
     draggable: false
   }));
 };
+const XmasNovelGhostSil = ({
+  gh,
+  dim
+}) => {
+  const ref = useXmasNovelPlace(gh.mark, gh.frame, gh.key);
+  return React.createElement("div", {
+    ref: ref,
+    className: `mh-nv-fig ghostsil${dim ? ' dim' : ''}`,
+    "data-xmas-novel-ghost-art": gh.key
+  }, React.createElement("img", {
+    src: gh.src,
+    alt: "",
+    draggable: false
+  }));
+};
 const XmasNovelFigure = props => {
   const {
     row
   } = props;
+  const gh = typeof xmasNovelGhostFor === 'function' ? xmasNovelGhostFor(props.scene, row) : null;
+  if (props.scene && Array.isArray(props.scene.rows) && /^xmas_end_/.test(xmasNovelSceneBgName(props.scene, Math.max(0, props.scene.rows.indexOf(row))))) return null;
+  if (gh) return React.createElement(XmasNovelGhostSil, {
+    gh: gh,
+    dim: props.dim,
+    key: `ghost-${gh.key}`
+  });
   const tab = props.scene && props.scene.pink && typeof xmasNovelPinkTabFor === 'function' ? xmasNovelPinkTabFor(props.scene, row) : null;
   if (tab) return React.createElement(XmasNovelPinkPair, {
     tab: tab,
@@ -189534,6 +189675,10 @@ const XmasNovelScreen = ({
     scene: scene,
     enter: isLine ? figEnter : null
   }), !darkNow && isBand && !xmasNovelIsSilhouette(row) && scene && scene.pink && React.createElement(XmasNovelFigure, {
+    row: row,
+    scene: scene,
+    enter: null
+  }), !darkNow && isBand && !xmasNovelIsSilhouette(row) && !(scene && scene.pink) && typeof xmasNovelGhostFor === 'function' && xmasNovelGhostFor(scene, row) && React.createElement(XmasNovelFigure, {
     row: row,
     scene: scene,
     enter: null

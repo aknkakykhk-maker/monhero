@@ -59,10 +59,16 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
   { id: 'kyuko_child', name: '幼いきゅうこ', kind: 'guest', past: true, art: 'images/story-guests/kyuko_child_full.png', face: 'images/story-guests/kyuko_child_face.png', tone: '#7a4a52' },
   { id: 'grandfather', name: '祖父', kind: 'guest', past: true, art: 'images/story-guests/grandfather_full.png', face: 'images/story-guests/grandfather_face.png', tone: '#5a6a86' },
   { id: 'momosuke_child', name: '幼いももすけ', kind: 'guest', past: true, art: 'images/story-guests/momosuke_child_full.png', face: 'images/story-guests/momosuke_child_face.png', tone: '#7a3a3a' },
+  // 12年前のイチーカ(r1202-013・2026-12-02 社長がチャッピーで作った絵・received/past-cast/ の透けの余白を切った物・縮小なし)。
+  //   泣き顔(crying)の行だけ、胸から上の泣き顔の絵(ichika_child_cry)に替える(XMAS_NOVEL_PAST_FACE_ALT)
+  { id: 'ichika_child', name: '幼いイチーカ', kind: 'guest', past: true, art: 'images/story-guests/ichika_child_full.png', face: 'images/story-guests/ichika_child_face.png', tone: '#3f8f8a' },
+  { id: 'ichika_child_cry', name: '幼いイチーカ', kind: 'guest', past: true, art: 'images/story-guests/ichika_child_face_crying.png', face: 'images/story-guests/ichika_child_face_crying.png', tone: '#3f8f8a' },
   { id: 'momosuke_mother', name: 'ももすけの母', kind: 'guest', past: true, art: 'images/story-guests/momosuke_mother_full.png', face: 'images/story-guests/momosuke_mother_face.png', tone: '#6a5038' },
 ]);
 // 台本の名札 → 12年前の人の id(名札はそのまま出し、立ち絵だけをこの人の絵にする)
-const XMAS_NOVEL_PAST_FIGURES = Object.freeze({ カノン: 'kanon', 幼いきゅうこ: 'kyuko_child', 祖父: 'grandfather', 幼いももすけ: 'momosuke_child', ももすけの母: 'momosuke_mother' });
+const XMAS_NOVEL_PAST_FIGURES = Object.freeze({ カノン: 'kanon', 幼いきゅうこ: 'kyuko_child', 祖父: 'grandfather', 幼いももすけ: 'momosuke_child', ももすけの母: 'momosuke_mother', 幼いイチーカ: 'ichika_child' });
+// 12年前の人の、表情ごとの別の絵(名札 → 人の id → 表情 → 出す人の id)。無い表情はふだんの絵
+const XMAS_NOVEL_PAST_FACE_ALT = Object.freeze({ ichika_child: { crying: 'ichika_child_cry' } });
 const xmasNovelCastOf = (id) => XMAS_NOVEL_CAST.find((c) => c.id === id) || XMAS_NOVEL_SPEAKERS_EXTRA.find((c) => c.id === id) || null;
 
 // ---- 条件 ----
