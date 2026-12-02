@@ -8,13 +8,12 @@
  "laneCount": 6,
  "develop": {
   "bars": [
-   43,
-   58,
-   60,
+   38,
+   55,
    61,
    62,
-   67,
-   69
+   65,
+   67
   ],
   "lastChorus": null
  },
