@@ -184,8 +184,9 @@ const xmasNovelGuideSearch = (script, seen, endId, opts = {}) => {
   };
   // 読み始め: はじめから。真エンドのあとは、章から読める過去の章の頭からも(xmasNovelJumpOf の章と同じ)
   const fresh = xmasNovelFreshCur(script);
-  const starts = [fresh];
-  if (seen.endings.includes('END-G') && typeof xmasNovelChapters === 'function') {
+  // opts.starts … 読み始めの状態を渡す時(見取り図から飛ぶ先で、その結末へ着けるかを確かめる・r1202-017)。渡さなければはじめから
+  const starts = Array.isArray(opts.starts) ? opts.starts.filter((c) => c && c.scene) : [fresh];
+  if (!Array.isArray(opts.starts) && seen.endings.includes('END-G') && typeof xmasNovelChapters === 'function') {
     xmasNovelChapters(script).filter((ch) => ch && ch.past).forEach((ch) => { const f = xmasNovelScenes(script).find((x) => x.chapter === ch.id); if (f) starts.push({ ...fresh, scene: f.id }); });
   }
   for (const s0 of starts) {
