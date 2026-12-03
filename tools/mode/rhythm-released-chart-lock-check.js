@@ -37,6 +37,8 @@ if(args.includes('--update')){
   const reason=argOf('--reason');if(!reason)throw new Error('--reason "<理由>" が要る(だれが決めた、どの直しか)');
   const old=fs.existsSync(LOCK)?JSON.parse(fs.readFileSync(LOCK,'utf8')):{charts:{},history:[]};
   const changed=Object.keys(current).filter(k=>old.charts[k]!==current[k]);
+  // 既存曲の譜面が変わる・消えるときは、台帳の社長の決めごとの印が要る(2026-12-03「ふさぐ」・rhythm-lock-president-mark.js)
+  require('./rhythm-lock-president-mark.js').requireMark(reason,old.charts||{},current,{tool:'rhythm-released-chart-lock-check.js'});
   const at=new Date(Date.now()+9*3600e3).toISOString().slice(0,16).replace('T',' ');
   const next={note:'公開中の譜面の指紋。勝手に書き換えない。意図して変えたときだけ rhythm-released-chart-lock-check.js --update --reason で更新する',
     charts:current,history:[...(old.history||[]),{at,reason,...(changed.length<=20?{changed}:{changedCount:changed.length})}]};
