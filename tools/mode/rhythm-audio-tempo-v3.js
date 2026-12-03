@@ -20,9 +20,13 @@
 const path=require('path');
 const {audioFeatures}=require('./rhythm-audio-features-v3.js');
 
-const MIN_BPM=70,MAX_BPM=210;
-// 人が「速い／遅い」と感じる真ん中あたり。同じくらいの点なら、ここに近いほうを選ぶ。
-const PREFERRED_BPM=125;
+// 上限は 300(2026-12-03)。210 のときは 222(FREEDOM DiVE↓)・240(MEGALOVANIA)・276(SIX ÉTERNEL)を最初から選べなかった。
+const MIN_BPM=70,MAX_BPM=300;
+// 同じくらいの点なら、ここに近いほうを選ぶ(2026-12-03 に 125 から 145)。モンヒロビートの曲は速い曲が多く、125 だと
+// 170〜220 の曲を3/4倍・半分で読んでいた。曲の一覧の104曲を正解表にして当たりを数え(rhythm-tempo-truth-report.js)、
+// 作った音の8本(rhythm-audio-general-check.js の3拍子120・跳ね130 など)を1本も外さない範囲(155 からは3拍子を4拍子で読む)の中で、
+// まわりの値でも当たりが変わらない所を選んだ(1曲に合わせ込まない)。
+const PREFERRED_BPM=145;
 const PREFERRED_WIDTH_OCTAVES=.85;
 // 16分格子に「乗った」と見なすずれ。刻みの幅に対する割合でも抑える。
 // 割合を**きつく**しすぎると、今度は遅いテンポほど窓が広くなり、速い曲を半分・3分の2で読む。
@@ -338,13 +342,16 @@ const estimateTempo=features=>{
       score:straight.fit**2*prefer(bpm)*Math.max(.2,presence)};
   };
   const coarse=[...candidateBpm].map(evaluate).sort((a,b)=>b.score-a.score);
-  // 上位だけ、粗い→細かいの3段で詰める（長い曲でもずれないよう0.02%まで）
-  const refined=coarse.slice(0,5).map(entry=>{
+  // **全部の候補**を、粗い→細かいの3段で詰める（長い曲でもずれないよう0.02%まで）。
+  // 2026-12-03 までは粗い点の上位5つだけを詰めていた。格子への乗りは正しい速さから0.4%ずれるだけで 0.98→0.56 に落ちるほど鋭く、
+  // 自己相関の山(コマの幅で0.5%ほどずれる)のままの点では、正解が上位5つに残らなかった(Glass Crown・Reason など)。
+  // 1段目の刻みも0.2%から0.05%へ細かくした(山の幅0.3%を飛び越えていた)。
+  const refined=coarse.map(entry=>{
     let best=entry;
     for(const span of [.02,.002,.0002]){
-      const from=best.bpm*(1-span),to=best.bpm*(1+span);
-      for(let i=0;i<=20;i++){
-        const candidate=evaluate(from+(to-from)*i/20);
+      const from=best.bpm*(1-span),to=best.bpm*(1+span),steps=span>=.02?80:20;
+      for(let i=0;i<=steps;i++){
+        const candidate=evaluate(from+(to-from)*i/steps);
         if(candidate.score>best.score)best=candidate;
       }
     }
