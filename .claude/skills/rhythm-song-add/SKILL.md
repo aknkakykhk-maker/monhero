@@ -391,7 +391,7 @@ node tools/mode/rhythm-chart-review.js --track <track_id> --picture docs/progres
 > 下の `node -e` は、表を出せないとき(マーカーの中身だけを見たいとき)の予備。
 >
 > **狙いを言われたら(「MASTER 600ノーツ前後」「Lv.44 あたり」)、つまみを手で回さない**:
-> `node tools/mode/rhythm-chart-tune.js --track <track_id> --target MASTER:notes=600`(約1〜2分・書かない)が近い順に候補を出す。
+> `node tools/mode/rhythm-chart-tune.js --track <track_id> --target MASTER:notes=600`(約3分・書かない)が近い順に候補を出す。
 > 選んだ設定を曲の一覧へ書いてからパイプラインを通し直す。`masterDensity`(MASTER だけ拾う音を増やす)・`sustainScale`(長押しを減らしてタップへ戻す)もここが試す。
 
 ```bash
@@ -541,7 +541,8 @@ node tools/run-checks.js --area required     # 14本。全部通すこと
 node tools/run-checks.js --area changelog     # お知らせ・ジャケット・リンク
 node tools/run-checks.js --area audio         # BGM_TRACKS の src が実在するか
 node tools/audio/rhythm-loudness-check.js --ffmpeg "$FF"   # 全曲の音量
-node tools/run-checks.js --area mode          # 175本・約14分。譜面まわり
+node tools/run-checks.js --area newsong       # 新曲で効く23本・約3分。譜面を作り直すたびにこれ(tools/mode/newsong-checks.json)
+node tools/run-checks.js --area mode          # 175本・約14分。譜面まわり全部。PR の前に1回だけ
 ```
 
 > ⚠️ **`strong` / `extreme` で作ると、生成のあとの手直しで MASTER のモンスターノーツが4個を切ったり、押さえている帯の中にノーツが戻ったりする**(2026-10-18 ROSE。
