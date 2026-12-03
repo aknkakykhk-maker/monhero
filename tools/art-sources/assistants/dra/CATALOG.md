@@ -29,7 +29,7 @@
 
 ## 旧版(正本ではない・保管庫)
 
-- `archive/old-art/assistant/dra/normal/2026-09-17-duplicate-of-current-bust/`(8枚)… 旧版ではなく重複。配信中のバスト絵と1バイトも違わない同じ物が2か所にある(「同じ中身を2か所で持たない」決まり)。原本のシート dra-expressions-sheet.png は正本として残す
+なし
 
 ## 寝顔(`_sleep`)
 
