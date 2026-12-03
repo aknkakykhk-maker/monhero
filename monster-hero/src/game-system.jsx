@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 93b09b06ea5777ab
+// generated-sha256: 205f9c13a1401f5d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -119993,12 +119993,13 @@ const msxOmaRead = async () => { try { return msxOmaNorm(await storeGet(MSX_OMA_
 const msxOmaRefunded = (o, via, day) => (via === 'free' ? { ...o, used: o.day === day ? Math.max(0, o.used - 1) : o.used } : { ...o, tickets: Math.min(MSX_OMA_TICKET_MAX, o.tickets + 1) });
 // 育てている途中で閉じた1回を戻す(ミハリ #8623)。使ったときに pending(育成の id)を残し、結果の保存が済んだら消す。
 //   次に開いたとき pending が残っていて、その育成が保存にも「終わった育成」にも無ければ、1回だけ戻して pending を消す(同じ書き込みで消すので二重に戻さない)。
-//   別のタブで育てている最中に戻さないよう、使ってから30秒たったものだけを見る
-const MSX_OMA_PENDING_MS = 30000;
+//   この画面でいま育てている1回(msxOmaRunning)だけは戻さない。閉じて開き直した画面は別の画面なので、すぐに戻る
+//   (前は「使ってから30秒」で見ていて、30秒以内に開き直すと戻らなかった・ミハリ #8623 の注意点)
+const msxOmaRunning = new Set();
 const msxOmaSettle = async () => {
   const cur = await msxOmaRead(); const p = cur.pending;
   if (!p) return cur;
-  if (Date.now() - p.at < MSX_OMA_PENDING_MS && p.at <= Date.now()) return cur;
+  if (msxOmaRunning.has(p.runId)) return cur;
   let done = false;
   try { const run = await storeGet(MSX_KEYS.run, null); if (run && run.id === p.runId) done = true; } catch (e) { return cur; }
   if (!done) { try { const g = typeof msxRunGoneList === 'function' ? await msxRunGoneList() : []; if (g.includes(p.runId)) done = true; } catch (e) { return cur; } }
@@ -120008,6 +120009,7 @@ const msxOmaSettle = async () => {
 };
 // 結果の保存が済んだ(pending を消す。消せなくても、次に開いたとき育成が保存にあるので戻さない)
 const msxOmaDone = async (runId) => {
+  msxOmaRunning.delete(runId);
   const cur = await msxOmaRead(); if (!cur.pending || cur.pending.runId !== runId) return;
   try { await storeSet(MSX_OMA_KEY, { ...cur, pending: null }); } catch (e) {}
 };
@@ -120019,6 +120021,7 @@ const msxOmaUse = async (oma, runId) => {
   else if (left.tickets > 0) { via = 'ticket'; next = { ...before, tickets: before.tickets - 1 }; }
   if (!next) return { ok: false, reason: 'none' };
   next.pending = { via, runId: String(runId || ''), day: today, at: Date.now() };
+  msxOmaRunning.add(next.pending.runId);
   if (oma && typeof oma === 'object') next.last = { policy: ['atk', 'def', 'bal', 'custom'].includes(oma.policy) ? oma.policy : 'custom', plan: msxOmaPlanNorm(oma.plan) };
   try { const r = await storeSet(MSX_OMA_KEY, next); if (r === false) return { ok: false, reason: 'save' }; } catch (e) { return { ok: false, reason: 'save' }; }
   return { ok: true, via, before, runId: String(runId || ''), day: today };
@@ -120026,6 +120029,7 @@ const msxOmaUse = async (oma, runId) => {
 // 育成を始められなかったとき(保存の失敗)だけ、使った1回を戻す
 const msxOmaUndo = async (use) => {
   if (!use || !use.ok) return;
+  msxOmaRunning.delete(use.runId);
   const cur = await msxOmaRead();
   if (!cur.pending || cur.pending.runId !== use.runId) return; // もう戻した・済んだ
   const next = { ...msxOmaRefunded(cur, use.via, use.day), pending: null };
