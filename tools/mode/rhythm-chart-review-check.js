@@ -34,12 +34,19 @@ try{
   const shape=()=>JSON.stringify(R.DIFFS.slice(0,5).map(d=>JSON.parse(fs.readFileSync(path.join(dir,`rose-short-v3-fixed-${d.toLowerCase()}.json`),'utf8')).notes.map(n=>[n.grid,n.type,n.subLaneWidth,n.durationGrids||0]).sort((a,b)=>a[0]-b[0]||String(a).localeCompare(String(b)))));
   const shape0=shape(),m=run('rhythm-chart-flow-fix.js',['--dir',dir,'--mode','must','--write']);
   const a=R.reviewOf(R.loadAuthoring(track,{dir}));
-  ok('手の仕上げ(must)が通り、ノーツの数・時刻・種類・幅を変えない',m.status===0&&shape()===shape0,String(m.stderr||'').slice(-200));
+  // Rev.44: 最後の手段(抜く・時刻をずらす・フリックへ)だけは変えてよい。変えた数が記録(handFinish.lastResort)と合うこと
+  const lastOf=()=>R.DIFFS.slice(0,5).map(d=>{const c=JSON.parse(fs.readFileSync(path.join(dir,`rose-short-v3-fixed-${d.toLowerCase()}.json`),'utf8'));return (c.handFinish&&c.handFinish.lastResort)||{actions:[],left:[]};});
+  const explained=(s0,s1)=>{const A=JSON.parse(s0),B=JSON.parse(s1),L=lastOf();return A.every((rows,i)=>{const cnt=w=>L[i].actions.filter(x=>x.what===w).length;
+    const key=r=>JSON.stringify(r),bm=new Map();for(const r of B[i])bm.set(key(r),(bm.get(key(r))||0)+1);let onlyA=0;for(const r of rows){const k=bm.get(key(r));if(k)bm.set(key(r),k-1);else onlyA++;}
+    const onlyB=[...bm.values()].reduce((a,v)=>a+v,0),changed=cnt('ずらす(時刻)')+cnt('フリックへ');
+    return rows.length-B[i].length===cnt('抜く')&&onlyA===changed+cnt('抜く')&&onlyB===changed;});};
+  ok('手の仕上げ(must)が通り、ノーツの数・時刻・種類・幅を変えるのは記録した最後の手段だけ',m.status===0&&explained(shape0,shape()),String(m.stderr||'').slice(-200));
+  ok('最後の手段のあと、直さないと出せない所(押さえ中の交差・押せない・帯の中・水平クロス)が残っていない',lastOf().every(x=>!x.left.length),lastOf().map(x=>x.left.join('/')).join(' | '));
   ok('モンスターノーツがどの難易度も4個',Object.values(a).every(x=>x.monsters===4),Object.entries(a).map(([d,x])=>`${d} ${x.monsters}`).join(' '));
   ok('押さえている帯の中が0個',Object.values(a).every(x=>x.heldBand===0),Object.entries(a).map(([d,x])=>`${d} ${x.heldBand}`).join(' '));
-  const k=run('rhythm-chart-flow-fix.js',['--dir',dir,'--mode','keep-climax','--write']),b=R.reviewOf(R.loadAuthoring(track,{dir}));
+  const shape1=shape(),k=run('rhythm-chart-flow-fix.js',['--dir',dir,'--mode','keep-climax','--write']),b=R.reviewOf(R.loadAuthoring(track,{dir}));
   const bad=x=>x.EXPERT.cross+x.EXPERT.reach+x.MASTER.cross+x.MASTER.reach,jump=x=>x.EXPERT.jump+x.MASTER.jump;
-  ok('keep-climax は交差+真ん中越えを増やさず、跳びも増やさない',k.status===0&&shape()===shape0&&bad(b)<=bad(a)&&jump(b)<=jump(a)+1,`交差+真ん中越え ${bad(a)}→${bad(b)}・跳び ${jump(a)}→${jump(b)}`);
+  ok('keep-climax は交差+真ん中越えを増やさず、跳びも増やさない',k.status===0&&explained(shape1,shape())&&bad(b)<=bad(a)&&jump(b)<=jump(a)+1,`交差+真ん中越え ${bad(a)}→${bad(b)}・跳び ${jump(a)}→${jump(b)}`);
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
 
 {const F=require('./rhythm-chart-flow-fix.js');ok('手の仕上げの既定は EXPERT・MASTER が keep-climax(社長の決定 A)',F.DEFAULT_FINISH.EXPERT==='keep-climax'&&F.DEFAULT_FINISH.MASTER==='keep-climax'&&!F.DEFAULT_FINISH.HARD);}

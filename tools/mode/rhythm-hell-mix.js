@@ -867,6 +867,18 @@ if(require.main===module){
         fs.writeFileSync(rt0.RUNTIME,nx);}
       const th2=thumbCheck(wn.slice().sort((a,b)=>startOf(a)-startOf(b)),HELL_LANDSCAPE,conf.beat).issues.filter(i=>!(hell.crossWindows||[]).some(([a,b])=>i.t>=a&&i.t<=b));
       console.log(`指の交差の後直し: ${moved}か所を動かした → 交差${th2.filter(i=>i.kind==='cross').length}・押せない${th2.filter(i=>i.kind==='impossible').length}(交差の区間の外・ノーツ ${wn.length})`);}
+    // 最後の手段(2026-12-03・MHB CHART ENGINE Rev.44・r1203-009 ④): ここまでの直しでまだ残る押さえ中の交差・押せない(横持ち・縦持ち)・帯の中・水平クロスを、
+    //   人が手でしていたやり方(横へずらす → だめなら抜く。モンスターノーツは横へずらすだけ)で直す(rhythm-chart-flow-fix.js の lastResortDraft)。何をしたかを出す
+    {const cur=fs.readFileSync(rt0.RUNTIME,'utf8'),{notes:wn,block}=readHellBlock(cur,`${conf.marker}-hell`);
+      const LR=require('./rhythm-chart-flow-fix.js').lastResortDraft(wn,toRuntime,conf.beat);
+      if(LR.actions.length){const nx=cur.slice(0,block.from)+render(wn)+cur.slice(block.to);
+        const names=t=>[...t.matchAll(/\/\/ <([a-z0-9-]+)-notes>/g)].map(m=>m[1]).filter(n=>n!==`${conf.marker}-hell`);
+        const bad3=names(cur).filter(n=>(rt0.markerBlock(cur,n)||{}).body!==(rt0.markerBlock(nx,n)||{}).body);
+        if(bad3.length)throw new Error(`HELL のほかのマーカーまで変わりそうなので止めた: ${bad3.join(' ')}`);
+        fs.writeFileSync(rt0.RUNTIME,nx);}
+      const sum={};for(const a of LR.actions)sum[a.what]=(sum[a.what]||0)+1;
+      console.log(`最後の手段: 直さないと出せない所 ${LR.before}→${LR.after}`+(Object.keys(sum).length?'・'+Object.entries(sum).map(([k,v])=>`${k} ${v}`).join(' / '):'')+(LR.left.length?'・残り '+LR.left.slice(0,6).join(' / '):''));
+      for(const a of LR.actions)console.log(`  ${(a.at/1000).toFixed(2)}秒 ${a.what}(${a.why})${a.from!=null?` ${a.from}→${a.to}`:''}`);}
     // Lv. はゲームに読み込んだ形(道の上へ置き直したあと)で式を通した値にする。社長の値(rhythm-chart-level.js の LEVEL_OVERRIDES)があればそちら(rhythm-chart-level-check.js が同じ値か見る)
     const {spawnSync}=require('child_process');
     const probe=spawnSync(process.execPath,['-e',`const {loadRuntimeSongs,chartLevel}=require(${JSON.stringify(path.join(__dirname,'rhythm-chart-level.js'))});
