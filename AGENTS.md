@@ -38,6 +38,7 @@ ChatGPT・Codex・Claude Code のどれで作業しても、ここは同じ手�
   (`*-once.yml` / `_tmp_*.yml` / `apply-*.yml` など)を追加しない。
 - ワークフローが失敗したら、別名のymlを作り直さない。同じワークフローを直すか、押し直す。
 - ワークフロー自身に `git commit` と `git push` をさせるのは `build-and-check.yml` の生成物コミットだけにする。
+  例外: `compiled-check.yml` の `tidy-branches` は、main に含まれた枝を消すためだけに push(削除)する(社長 2026-12-03。2026-12-03 の一度きりの枝の片づけ `branch-cleanup-once.yml` も社長の許可による例外で、使ったあと取り除いた)。
   `on: push` で起動して自分でpushする構成は、起動が連鎖して回数が読めなくなるため作らない。
 - **既存の2つのワークフローの `on:` 条件を一時的に書き換えて使わない。** 新しいymlを作らずに
   `build-and-check.yml` を `workflow_dispatch` から `push` へ変えてpushで連打し、
