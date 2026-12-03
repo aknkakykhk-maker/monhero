@@ -676,7 +676,9 @@
     "tools/art-sources/assistants/sorashido-faces-sheet.png"
    ],
    "why": "ソラシドの最初のバスト絵8表情のシート(2026-10-27)。バスト絵・顔は、ふだん・補正とも 2026-11-20〜21 に直接入れた物へ差し替え済み"
-  },
+  }
+ ],
+ "removed": [
   {
    "to": "archive/old-art/assistant/dra/normal/2026-09-17-duplicate-of-current-bust",
    "date": "2026-11-23",
@@ -690,7 +692,10 @@
     "tools/art-sources/assistants/dra_troubled.PNG",
     "tools/art-sources/assistants/dra_wink.PNG"
    ],
-   "why": "旧版ではなく重複。配信中のバスト絵と1バイトも違わない同じ物が2か所にある(「同じ中身を2か所で持たない」決まり)。原本のシート dra-expressions-sheet.png は正本として残す"
+   "why": "旧版ではなく重複。配信中のバスト絵と1バイトも違わない同じ物が2か所にある(「同じ中身を2か所で持たない」決まり)。原本のシート dra-expressions-sheet.png は正本として残す。2026-12-03 社長の判断で保管庫からも消した(r1203-005)",
+   "count": "8",
+   "size": "0.2MB",
+   "removedDate": "2026-12-03"
   },
   {
    "to": "archive/old-art/assistant/kyuko/santa/2026-11-28-old-upscaled-from-game",
@@ -701,7 +706,10 @@
     "tools/art-sources/assistants/kyuko/santa/upscaled-2026-11-28/stand-santa",
     "tools/art-sources/assistants/kyuko/santa/upscaled-2026-11-28/README.md"
    ],
-   "why": "きゅうこのサンタ服を、ゲームの絵を拡大した版(#7949・#7951)から、受け取った原本を拡大した版(upscaled-2026-11-28/received/)へ作り直した(r1126-095)"
+   "why": "きゅうこのサンタ服を、ゲームの絵を拡大した版(#7949・#7951)から、受け取った原本を拡大した版(upscaled-2026-11-28/received/)へ作り直した(r1126-095)。2026-12-03 社長の判断で保管庫からも消した(r1203-005)",
+   "count": "28",
+   "size": "79.8MB",
+   "removedDate": "2026-12-03"
   }
  ]
 }
