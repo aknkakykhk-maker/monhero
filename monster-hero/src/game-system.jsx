@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 756d119624071179
+// generated-sha256: 406b29d1a540c9f1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -103702,7 +103702,7 @@ const MscMyMon = ({ sp, colors, className }) => (mscDyed(colors)
   ? <DyedMonsterImage baseId={sp} src={mscMonImg(sp)} masuColors={colors} alt="" draggable={false} className={className}/>
   : <img className={className} src={mscMonImg(sp)} alt=""/>);
 const mscAssistant = (id) => (typeof ASSISTANT_LIST !== 'undefined' ? (ASSISTANT_LIST.find(a => a.id === id) || ASSISTANT_LIST[0]) : null);
-const mscFace = (id, ex) => { const a = mscAssistant(id); return a && typeof assistantFaceSrc === 'function' ? assistantFaceSrc(a, ex || 'normal') : ''; };
+const mscFace = (id, ex) => { const a = mscAssistant(id); return a && typeof assistantFaceSrc === 'function' ? (typeof msxWearPick === 'function' ? msxWearPick(a.id, ex || 'normal', (e) => assistantFaceSrc(a, e)) : assistantFaceSrc(a, ex || 'normal')) : ''; };
 
 // 大会の名前と会場(芯の battle から)
 const monsucCupTitle = (suc, s) => {
@@ -104162,7 +104162,7 @@ function MonsucBracket({ suc, s, info, catalog, result: resultProp, onFight, onR
       </div>
       {/* 2026-11-20 再点検 バ-07・20: 1回戦の途中で決勝の顔合わせを先に言っていた・「見せるだけの演出です」の裏話で冷めた → 決勝の顔合わせは表が決勝まで進んでから出し、裏話の文はやめる */}
       {peek != null && E[peek] ? <MscEntrantPeek suc={suc} s={s} info={info} catalog={catalog} e={E[peek]} isFoe={peek === fi && st >= 3} known={st >= 3} name={nm(E[peek])} no={no[peek]} colors={shownColors[peek]} onClose={() => setPeek(null)}/> : null}
-      <div className="msc-talk st">{(() => { const full = coach && typeof assistantFullBodyImage === 'function' ? assistantFullBodyImage(coach, 'happy') : null; return <span className="msc-stand" aria-hidden="true">{full ? <img src={full} alt=""/> : <img className="face" src={mscFace(s.aid)} alt=""/>}</span>; })()}<p className="msx-kp">{coach ? <b style={{ display: 'block', fontSize: 11, color: '#b45309' }}>解説 {coach.name}</b> : null}{st >= 3 ? finalLine : lines[st]}</p>{st < 3 ? <button type="button" className="msc-sk" data-msc-skip onClick={() => setStage(3)}>スキップ ⏭</button> : null}</div>
+      <div className="msc-talk st">{(() => { const full = coach && typeof assistantFullBodyImage === 'function' ? (typeof msxWearPick === 'function' ? msxWearPick(coach.id, 'happy', (e) => assistantFullBodyImage(coach, e)) : assistantFullBodyImage(coach, 'happy')) : null; return <span className="msc-stand" aria-hidden="true">{full ? <img src={full} alt=""/> : <img className="face" src={mscFace(s.aid)} alt=""/>}</span>; })()}<p className="msx-kp">{coach ? <b style={{ display: 'block', fontSize: 11, color: '#b45309' }}>解説 {coach.name}</b> : null}{st >= 3 ? finalLine : lines[st]}</p>{st < 3 ? <button type="button" className="msc-sk" data-msc-skip onClick={() => setStage(3)}>スキップ ⏭</button> : null}</div>
       <div className="msc-foot">
         {/* 「(優勝ずみ)」を後ろに付けると、半分の幅では単語の途中で折れて読めなかった(2026-11-17 社長)。押せないときの副題と同じ形で、優勝ずみも副題にする */}
         <button className="msc-btn y s" data-msc-quick disabled={!canSkip} onClick={() => canSkip && onResultOnly()}>⏩ 結果だけ見る{canSkip ? <small className="msc-qsub">1度優勝したので使えます</small> : <small className="msc-qsub" data-msc-quick-why>1度優勝すると使えます</small>}</button>
@@ -108139,14 +108139,69 @@ function MsxBuffChips({ s }) {
 const MSX_BETA_KEY = 'mh_monsuc_beta_v1';
 // β版で選べる助手(ほかは「準備中」)
 const MSX_BETA_AIDS = Object.freeze(['mua']);
-// デバッグの試し(追跡表 r1204-003 (2)・β3 に足す): 助手で「きき」も選べるようにする。既定は切。
+// デバッグの試し(追跡表 r1204-003 (2)・追記2・β3 に足す): 助手で「あつ」「きき」も選べるようにし、助手の絵を着替えに合わせる。既定は切。
 //   デバッグの入口(debug)の準備画面だけが読む。保存は新しいキー1つ(この端末の切替の印だけ・'1' か無し)。
-//   ききで始めた育成はランキングへ送らない(56-monsuc-rank.jsx・β3 で公開するときに MSX_BETA_AIDS へ足す)。更新履歴・ヘルプには載せない
+//   あつ・ききで始めた育成はランキングへ送らない(56-monsuc-rank.jsx・β3 で公開するときに MSX_BETA_AIDS へ足す)。更新履歴・ヘルプには載せない
 const MSX_DBG_KIKI_KEY = 'mh_monsuc_dbg_kiki_v1';
 const msxDbgKikiRead = () => { try { return localStorage.getItem(MSX_DBG_KIKI_KEY) === '1'; } catch (_) { return false; } };
 const msxDbgKikiWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_KIKI_KEY, '1'); else localStorage.removeItem(MSX_DBG_KIKI_KEY); } catch (_) {} };
-// dbg … デバッグの入口のときだけ true(ききの試しの切替を読む)。渡さなければ今までと同じ(みゅあだけ)
-const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (dbg === true && aid === 'kiki' && msxDbgKikiRead());
+// β3 の切替が入のとき、みゅあに足して選べる助手(r1204-003 追記2 (A)・r1204-005: あつは台本・札・あつ流まで揃っていて β版で絞っただけ)
+const MSX_BETA3_AIDS = Object.freeze(['atsu', 'kiki']);
+// dbg … デバッグの入口のときだけ true(β3 の試しの切替を読む)。渡さなければ今までと同じ(みゅあだけ)
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (dbg === true && MSX_BETA3_AIDS.includes(aid) && msxDbgKikiRead());
+
+// ---- 助手の着替え(r1204-003 追記2 (B)・追記6・r1204-009。β3 の切替の中) ----
+// 育成を始めたときに着ていた服(mh_assistant_costume_worn_v1 を読むだけ・書かない)を、育成の記録の wear へ1つ足して固定する。
+//   wear = { aid: 助手id, c: 服id('' はふだんの服) }。β3 の切替が入で始めた育成だけが持つ(無い育成は今までどおり)。
+//   wear を持つ育成は、家で着替えても その育成が終わるまで服を変えない。wear が壊れている・無い古い育成で切替が入なら、ふだんの服。
+// 服に絵が無い表情は、ふだんの服へ戻さず 同じ服の近い表情(無ければ同じ服の normal)で出す(場面の途中で服が変わらない)
+//   服ごとに絵が無い表情は images/assistant/<服>/ を見て書いた(tools/success/monsuc-wear-browser-check.js が絵と食い違わないか見張る)
+const MSX_WEAR_LACK = Object.freeze({ sorashido_hosei_v1: Object.freeze(['sleep']), erubin_sekiyuou_v1: Object.freeze(['sleep']) });
+const MSX_WEAR_NEAR = Object.freeze({ sleep: ['normal'], excited: ['happy', 'wink'], wink: ['happy', 'excited'], happy: ['wink', 'excited'], surprise: ['troubled', 'normal'], troubled: ['surprise', 'crying'], crying: ['troubled'], angry: ['troubled'] });
+const msxWearCostume = (id) => (typeof id === 'string' && id && typeof ASSISTANT_COSTUMES !== 'undefined' && Array.isArray(ASSISTANT_COSTUMES) ? ASSISTANT_COSTUMES.find((c) => c && c.id === id) || null : null);
+// 保存の wear を正す(壊れていたら持たない)
+const msxWearNorm = (raw) => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.aid !== 'string' || !raw.aid || raw.aid.length > 24) return null;
+  const c = typeof raw.c === 'string' && raw.c.length <= 64 ? raw.c : '';
+  return { aid: raw.aid, c };
+};
+// いま家で着せている服(読むだけ)。その助手の服でなければふだんの服 ''
+const msxWearLiveOf = (aid) => {
+  try {
+    const id = typeof ASSISTANT_COSTUME_WORN_NOW !== 'undefined' && ASSISTANT_COSTUME_WORN_NOW ? ASSISTANT_COSTUME_WORN_NOW[aid] : null;
+    const c = typeof assistantCostumeById === 'function' ? assistantCostumeById(id) : null;
+    return c && c.assistantId === aid ? c.id : '';
+  } catch (_) { return ''; }
+};
+// 育成を始めるときに記録へ足す形
+const msxWearAtStart = (aid) => ({ aid: String(aid || ''), c: msxWearLiveOf(aid) });
+// 画面が描く瞬間の「モンサクで出す服」。null … 今までどおり(何もしない)/ { live:true } … 始める前の準備(いまの服を固定する前の見せ方)/ { aid, c } … 育成の服
+let msxWearNow = null;
+const msxWearSet = (w) => { msxWearNow = w && typeof w === 'object' ? w : null; };
+// その助手に出す服の id('' ふだん)。undefined … 何もしない
+const msxWearFor = (aid) => {
+  const w = msxWearNow;
+  if (!w || !aid) return undefined;
+  if (w.live === true) return msxWearLiveOf(aid);
+  return w.aid === aid ? (typeof w.c === 'string' ? w.c : '') : undefined;
+};
+// 服に絵が無い表情を、同じ服の近い表情へ
+const msxWearEx = (cid, ex) => {
+  const lack = MSX_WEAR_LACK[cid];
+  if (!lack || !lack.includes(ex)) return ex;
+  const near = (MSX_WEAR_NEAR[ex] || []).find((e) => !lack.includes(e));
+  return near || 'normal';
+};
+// draw(表情) が絵の道筋を返す。服を固定しているときだけ、絵の出し口(assistants.js)が見る「いま着ている服」をその間だけ差し替えて呼び、すぐ戻す
+const msxWearDraw = (aid, ex, draw) => {
+  const cid = msxWearFor(aid);
+  if (cid === undefined || typeof setAssistantCostumeWornNow !== 'function' || typeof ASSISTANT_COSTUME_WORN_NOW === 'undefined') return draw(ex);
+  const prev = ASSISTANT_COSTUME_WORN_NOW;
+  const next = { ...(prev && typeof prev === 'object' ? prev : {}) };
+  if (cid && msxWearCostume(cid)) next[aid] = cid; else delete next[aid];
+  setAssistantCostumeWornNow(next);
+  try { return draw(next[aid] ? msxWearEx(cid, ex) : ex); } finally { setAssistantCostumeWornNow(prev); }
+};
 // 最初の1回だけ出す説明の名前(台本の tut.<名前>)と、β版の話(scn.mua.beta.<名前>)
 const MSX_BETA_TUT = Object.freeze(['scn', 'prep', 'team', 'bring', 'turn', 'train', 'result', 'rest', 'shugyo', 'cup', 'rank', 'meal', 'match', 'rematch', 'event', 'awake', 'retire']);
 const MSX_BETA_STORY = Object.freeze(['open', 'firstend', 'start']); // start … 育成の始まりの場面を1回見た(2回目から「とばす」を出す。56-monsuc-intro.jsx)
@@ -114352,6 +114407,8 @@ const msxNormRun = (raw, SUC) => {
     })(),
     // おまかせ育成(2026-12-03 足した項目・56-monsuc-omakase.jsx): 方針・名場面・見たか。無い保存は持たない
     ...(raw.omakase && typeof msxOmaNormRun === 'function' && msxOmaNormRun(raw.omakase) ? { omakase: msxOmaNormRun(raw.omakase) } : {}),
+    // 育成を始めたときの助手の服(2026-12-04 足した項目・β3 の切替の中・56-monsuc-beta.jsx)。無い・壊れた保存は持たない
+    ...(typeof msxWearNorm === 'function' && msxWearNorm(raw.wear) ? { wear: msxWearNorm(raw.wear) } : {}),
     rev: msxNum(raw.rev, 0), // 保存の版番号(r1115-200 3b・足した項目)。保存のたびに +1。無い保存は 0
     // 期のはじめの控え(期の区切りの演出で増えた分を出す。2026-11-13 足した項目・無い保存は null のまま)
     ki: msxIsObj(raw.ki) && Number.isInteger(raw.ki.p) && Number.isFinite(raw.ki.fame) && Number.isFinite(raw.ki.power) ? { p: Math.max(0, Math.min(9, raw.ki.p)), fame: Math.round(Math.min(1e7, raw.ki.fame * kiFameMul)), power: raw.ki.power } : null,
@@ -114624,7 +114681,9 @@ const MsxMonFace = ({ species, colors, className, style, alt = '' }) => (
       : <img src={msxMonThumb(species)} alt={alt} className={className} style={style} draggable={false}/>)
 );
 const msxWho = (aid) => (typeof assistantById === 'function' ? assistantById(aid) : null);
-const msxFace = (aid, ex = 'normal') => { const w = msxWho(aid); return w && typeof assistantFaceImage === 'function' ? assistantFaceImage(w, ex) : ''; };
+// 育成の服を固定しているとき(β3・56-monsuc-beta.jsx の msxWearDraw)は、その服で出す
+const msxWearPick = (aid, ex, draw) => (typeof msxWearDraw === 'function' ? msxWearDraw(aid, ex, draw) : draw(ex));
+const msxFace = (aid, ex = 'normal') => { const w = msxWho(aid); return w && typeof assistantFaceImage === 'function' ? msxWearPick(aid, ex, (e) => assistantFaceImage(w, e)) : ''; };
 // ---- ライバルの持ち主アイコン(2026-11-16 社長: ライバルはモンスターだけでなく持ち主のアイコンとセットで出す) ----
 // フレンドのプロフィールアイコンの引き方は、本体のランキングと同じ(モンスターの顔か、マーケットのアイコン商品)
 const msxBreederIconSrc = (icon) => {
@@ -114672,7 +114731,7 @@ const msxRivalFaceOf = (rivals, opp) => {
   const cand = Array.isArray(rivals) ? rivals.find((r) => r && ((opp.rivalId && r.id === opp.rivalId) || (!opp.rivalId && r.name === opp.name))) : null;
   return cand || { kind: opp.rivalKind || null, id: opp.rivalId || null };
 };
-const msxBody = (aid, ex = 'happy') => { const w = msxWho(aid); return w && typeof assistantFullImage === 'function' ? (assistantFullImage(w, ex) || msxFace(aid, ex)) : msxFace(aid, ex); };
+const msxBody = (aid, ex = 'happy') => { const w = msxWho(aid); return w && typeof assistantFullImage === 'function' ? (msxWearPick(aid, ex, (e) => assistantFullImage(w, e)) || msxFace(aid, ex)) : msxFace(aid, ex); };
 const msxAidName = (aid) => { const w = msxWho(aid); return w ? w.name : aid; };
 // この育成のライバル(芯 SUC.newRun の rivals。r1115-202 社長「出るように直す」・TOURNAMENT.md §8b)
 //   自分の助手(いっしょに育てる助手のほか)の助手ライフのマスモン(先頭の子)と、フレンドが貸し出している子から最大8体。
@@ -116605,6 +116664,11 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
   // 育成中は MsxPlay が場面の曲を鳴らすので、ここは何もしない(画面を閉じると入る前の曲へ戻る)
   // 後片付け(閉じたら入る前の曲へ)はここの1か所だけ。育成中(play)は MsxPlay が場面の曲を切り替える
   msxUseSound(view === 'play' || view === 'loading' || view === 'fail' ? null : 'menu');
+  // 助手の服(β3・56-monsuc-beta.jsx): 始める前の準備はいまの服で見せ、育成は記録の服(wear)で固定する。
+  //   切替が入で wear の無い古い育成は、ふだんの服。切のときは今までどおり(何もしない)。画面を閉じたら戻す
+  const wearOn = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+  if (typeof msxWearSet === 'function') msxWearSet(view === 'start' ? (wearOn ? { live: true } : null) : (run && run.wear ? run.wear : (wearOn && run && run.s ? { aid: run.s.aid, c: '' } : null)));
+  useEffect(() => () => { if (typeof msxWearSet === 'function') msxWearSet(null); }, []);
   const [tutTurn, setTutTurn] = useState(null); // メインで説明の窓を1つ見たターン(1ターンに1つまで。保存しない)
   useEffect(() => {
     const on = () => setLayout(msxLayout());
@@ -116672,7 +116736,9 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     const fitOn = !!debug && msxDbgFitRead(); // デバッグの試し: アシモンの効き方「相性(厳しめ)」
     const uk3On = !!debug && msxDbgUk3Read(); // デバッグの試し: 「受け継ぐもの」β3
     const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(uk3On ? { uketsugu3: true } : {}) });
-    let r = { v: 1, id, s, scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
+    // 育成を始めたときの助手の服を固定する(β3 の切替が入のときだけ・r1204-003 追記6。mh_assistant_costume_worn_v1 は読むだけ)
+    const wear = !!debug && msxDbgKikiRead() && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
+    let r = { v: 1, id, s, ...(wear ? { wear } : {}), scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
     const meta = { ...data.meta, team: cfg.teamSlots.map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), runs: (data.meta.runs || 0) + 1, picked: { ...(data.meta.picked || {}), [cfg.species]: ((data.meta.picked || {})[cfg.species] || 0) + 1 } };
     // おまかせ育成(56-monsuc-omakase.jsx・r1203-002): 1回分(無料が先・なければ券)を使ってから、最後まで育てて引退の前(phase 'over')から始める。
     //   育てられなかった・保存できなかったときは、使った1回を戻す
@@ -116872,12 +116938,12 @@ function MsxDbgUk3Toggle() {
   );
 }
 
-// デバッグ: 助手で「きき」も選べるようにする(β3 の試し・56-monsuc-beta.jsx の mh_monsuc_dbg_kiki_v1)
+// デバッグ: 助手で「あつ」「きき」も選べる・助手の絵を着替えに合わせる(β3 の試し・56-monsuc-beta.jsx の mh_monsuc_dbg_kiki_v1)
 function MsxDbgKikiToggle() {
   const [on, setOn] = useState(msxDbgKikiRead);
   return (
     <button type="button" className="msx-btn sub" data-msx-dbg-kiki={on ? 'on' : 'off'} onClick={() => { msxDbgKikiWrite(!on); setOn(!on); }}>
-      {on ? '✅' : '⬜'} 助手で「きき」も選べる(β3の試し・次の育成から・ランキングへ送らない)
+      {on ? '✅' : '⬜'} 助手で「あつ」「きき」も選べる・助手の絵を着替えに合わせる(β3の試し・次の育成から・ランキングへ送らない)
     </button>
   );
 }
@@ -121214,7 +121280,7 @@ const msxArcLines = (scene, ctx, bondLv, extra) => {
   try { const e = se && typeof se.event === 'function' ? se.event(scene, { ...ctx, bond: bondLv, ...(extra || {}) }) : null; return e && Array.isArray(e.lines) ? e.lines.concat(Array.isArray(e.after) ? e.after : []) : []; } catch (e) { return []; }
 };
 const msxArcHas = (SUC, aid) => Boolean(SUC && SUC.ARC && SUC.ARC[aid]);
-const msxArcFullBody = (aid, ex) => { const w = msxWho(aid); const f = w && typeof assistantFullBodyImage === 'function' ? assistantFullBodyImage(w, ex) : null; return f || msxBody(aid, ex); };
+const msxArcFullBody = (aid, ex) => { const w = msxWho(aid); const f = w && typeof assistantFullBodyImage === 'function' ? (typeof msxWearPick === 'function' ? msxWearPick(aid, ex, (e) => assistantFullBodyImage(w, e)) : assistantFullBodyImage(w, ex)) : null; return f || msxBody(aid, ex); };
 // エンディングの曲の場面(data/success-sounds.js)。エンディングが付いていなければ null(曲を替えない)
 const msxArcEndingScene = (s) => (s && s.ending && !s.ending.seen ? (s.ending.kind === 'bad' ? 'endingBad' : 'ending') : null);
 // 試合のあとの掛け合い(ヒーローズファイナルのときだけ)。MsxR3Battle が settle のときに run.arcAfter へ入れる

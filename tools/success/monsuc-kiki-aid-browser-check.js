@@ -2,7 +2,7 @@
 // モンサクの助手で「きき」も選べるようにするデバッグの試し(追跡表 r1204-003 (2)・β3 に足す・既定は切)を実ブラウザで確かめる。2026-12-03 クラフト
 //   ① 切(既定)のとき: デバッグの入口でも選べる助手はみゅあだけ・ききは「準備中」のまとめに入る(今と同じ)
 //   ② デバッグ欄の切替を押すと、新しいキー mh_monsuc_dbg_kiki_v1 に '1' が入る(もう一度押すと消える)
-//   ③ 入のとき: 準備画面でみゅあ・ききの2人を選べる。ききを押すと「きき編」の札(題・効き・1〜3話・台本1話の台詞)
+//   ③ 入のとき: 準備画面でみゅあ・あつ・ききの3人を選べる(r1204-005 であつも)。ききを押すと「きき編」の札(題・効き・1〜3話・台本1話の台詞)
 //   ④ ききで育成を始めると、途中の育成(mh_monsuc_run_v1)の助手が kiki。数ターン進めてもページのエラーが出ない
 //   ⑤ ききの育成はランキングの送る中身を作らない(monsucRankRowOf が null)。みゅあの育成は今までどおり作る
 // 使い方: node tools/success/monsuc-kiki-aid-browser-check.js(SHOT_DIR=<フォルダ> で撮影)
@@ -115,9 +115,9 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
     // ③ 入
     check('入: 助手の段まで進める', await toAid());
     const onFaces = await page.$$eval('.v-faces button', (a) => a.map((b) => b.querySelector('img') && b.querySelector('img').alt));
-    check('入: みゅあ・ききの2人を選べる', onFaces.length === 2 && onFaces.includes('きき'), onFaces.join(','));
+    check('入: みゅあ・あつ・ききの3人を選べる', onFaces.length === 3 && onFaces.includes('きき') && onFaces.includes('あつ'), onFaces.join(','));
     const soon2 = await page.evaluate(() => (document.querySelector('.v-soon1') || {}).innerText || '');
-    check('入: ほかの助手は6人が準備中', /6人は準備中/.test(soon2), soon2.replace(/\s+/g, ' '));
+    check('入: ほかの助手は5人が準備中', /5人は準備中/.test(soon2), soon2.replace(/\s+/g, ' '));
     await page.evaluate(() => { const b = [...document.querySelectorAll('.v-faces button')].find((x) => x.querySelector('img') && x.querySelector('img').alt === 'きき'); if (b) b.click(); });
     await page.waitForTimeout(300);
     const card = await page.evaluate(() => (document.querySelector('.v-card.sel') || {}).innerText || '');
@@ -163,9 +163,10 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
       if (typeof monsucRankRowOf !== 'function') return null;
       const base = { over: 'done', stats: { life: 300, pow: 300, wise: 300, hit: 300, eva: 300, tough: 300 }, species: 'Mocchi', techs: [] };
       const row = (aid) => { try { return monsucRankRowOf({ owner: 'x', run: { ...base, aid }, ev: { power: 10000, rank: 'C', grade: 'C' }, name: 'a', colors: [], userName: 'u' }); } catch (e) { return `err:${e.message}`; } };
-      return { kiki: row('kiki'), mua: row('mua') };
+      return { kiki: row('kiki'), atsu: row('atsu'), mua: row('mua') };
     });
     check('ききの育成はランキングへ送る中身を作らない', !!rk && rk.kiki === null, JSON.stringify(rk && rk.kiki).slice(0, 80));
+    check('あつの育成もランキングへ送る中身を作らない', !!rk && rk.atsu === null, JSON.stringify(rk && rk.atsu).slice(0, 80));
     check('みゅあの育成は今までどおり送る中身を作る', !!rk && rk.mua && typeof rk.mua === 'object', JSON.stringify(rk && rk.mua).slice(0, 80));
     check('ページのエラーが出ない', errors.length === 0, errors.slice(0, 2).join(' / '));
   } finally { await browser.close(); server.close(); }
