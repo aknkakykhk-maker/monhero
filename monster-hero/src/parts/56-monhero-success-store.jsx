@@ -160,6 +160,8 @@ const msxNormRun = (raw, SUC) => {
       if (!ps || ps.id !== s.id) return {};
       return { showPend: { s: ps, won: p.won === true, turn: s.turn, opp: msxIsObj(p.opp) ? p.opp : null, gameover: p.gameover === true } };
     })(),
+    // おまかせ育成(2026-12-03 足した項目・56-monsuc-omakase.jsx): 方針・名場面・見たか。無い保存は持たない
+    ...(raw.omakase && typeof msxOmaNormRun === 'function' && msxOmaNormRun(raw.omakase) ? { omakase: msxOmaNormRun(raw.omakase) } : {}),
     rev: msxNum(raw.rev, 0), // 保存の版番号(r1115-200 3b・足した項目)。保存のたびに +1。無い保存は 0
     // 期のはじめの控え(期の区切りの演出で増えた分を出す。2026-11-13 足した項目・無い保存は null のまま)
     ki: msxIsObj(raw.ki) && Number.isInteger(raw.ki.p) && Number.isFinite(raw.ki.fame) && Number.isFinite(raw.ki.power) ? { p: Math.max(0, Math.min(9, raw.ki.p)), fame: Math.round(Math.min(1e7, raw.ki.fame * kiFameMul)), power: raw.ki.power } : null,

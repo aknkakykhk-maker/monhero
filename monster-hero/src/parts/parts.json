@@ -753,6 +753,15 @@
       "role": "モンヒロサクセス 回3: 引退(E0 評価・E3 能力ポイント・E1 振り返り・E2 アシスト能力 → 保存枠へ)・ゲームオーバー G1・回2から呼ぶ入口 MsxR3(保存枠の一覧は 56-monhero-success-mm.jsx)"
     },
     {
+      "file": "56-monsuc-omakase-ai.jsx",
+      "role": "部品: モンヒロサクセスのおまかせ育成の頭(AI)。方針 MSX_OMA_POLICIES(攻め・守り・バランス)・最後まで育てる msxOmaPlay(芯の口だけ・試合は外から fight)・伸びを6割くらいにする MSX_OMA_GAIN・名場面を選ぶ msxOmaDigest。試算 tools/success/monsuc-omakase-sim.js。r1203-002",
+      "pure": true
+    },
+    {
+      "file": "56-monsuc-omakase.jsx",
+      "role": "部品: モンヒロサクセスのおまかせ育成(1日1回・おまかせ育成券)。新しいキー mh_monsuc_omakase_v1(msxOmaUse・msxOmaUndo・券の交換 msxOmaTicketBuy)・6/6 の段のボタンと方針の窓 MsxOmaStartBtn・本番で最後まで育てる msxOmaRunAll・名場面 MsxOmaDigest。公開の印 monheroSuccess の後ろ。r1203-002"
+    },
+    {
       "file": "56-monhero-success-mm.jsx",
       "role": "モンヒロサクセス: マスモン一覧(モンサク)の画面 MsxR3Box(入口・一覧・詳細・名前と染色・合体の入口・お別れ・貸し出し・ハート・並べ替えと表示の切り替え)。参考 mm-02〜04。新しいキーは mh_monsuc_fav_v1・mh_monsuc_box_view_v1"
     },
