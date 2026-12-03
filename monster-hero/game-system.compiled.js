@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fb87f3dd4ac34ff9
+// source-sha256: c08dd0167c0e235d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9094,24 +9094,28 @@ const Audio_ = (() => {
       buffers.delete(old);
     }
   };
-  const loadBuffer = (key, data = null) => {
+  const loadBuffer = (key, data = null, sceneBgm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);
     const ctx = getAudioCtx();
     if (!ctx || !data && typeof fetch !== 'function') return Promise.reject(new Error('Web Audio unavailable'));
     const light = String(key).endsWith(BGM_LIGHT_SUFFIX);
     const url = light ? String(key).slice(0, -BGM_LIGHT_SUFFIX.length) : key;
-    const request = (data ? Promise.resolve(data) : longSongBytes.has(url) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), {
+    const request = (data ? Promise.resolve(data) : longSongBytes.has(url) || sceneBgm && bgmLongBytes.has(url) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), {
       cache: 'force-cache'
     }).then(res => {
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
       return res.arrayBuffer();
     })).then(bytes => {
-      const known = longSongBytes.get(url);
+      const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
       if (!data) {
         const entry = longEntryOf(url, new Uint8Array(bytes));
         if (entry.long) throw longSongError(entry);
+        if (sceneBgm && entry.sec > BGM_LONG_SEC) {
+          rememberBgmLong(entry);
+          throw longSongError(entry);
+        }
       }
       return decode(ctx, bytes);
     }).then(decoded => {
@@ -9278,17 +9282,17 @@ const Audio_ = (() => {
       rememberSongBuffer(bufKey);
       return Promise.resolve();
     }
-    if (longSongBytes.has(track.src)) return startBgmLong(track.id, track, longSongBytes.get(track.src), request);
+    if (bgmLongEntry(track.src)) return startBgmLong(track.id, track, bgmLongEntry(track.src), request);
     const started = buffer => {
       rememberSongBuffer(bufKey);
       startBgmBuffer(track.id, track, buffer, request);
     };
     const stillWanted = () => request === bgmRequest && currentKey === track.id;
-    return loadBuffer(bufKey).then(started).catch(e => {
+    return loadBuffer(bufKey, null, true).then(started).catch(e => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
       if (stillWanted()) {
         releaseIdleSongBuffers();
-        return loadBuffer(bufKey).then(started);
+        return loadBuffer(bufKey, null, true).then(started);
       }
       throw e;
     }).catch(e => {
@@ -9559,6 +9563,15 @@ const Audio_ = (() => {
     LONG_POST_FRAMES = 16,
     LONG_FADE_SEC = 0.02;
   const longSongBytes = new Map();
+  const BGM_LONG_SEC = 200,
+    BGM_LONG_KEEP = 2;
+  const bgmLongBytes = new Map();
+  const rememberBgmLong = entry => {
+    bgmLongBytes.delete(entry.url);
+    bgmLongBytes.set(entry.url, entry);
+    while (bgmLongBytes.size > BGM_LONG_KEEP) bgmLongBytes.delete(bgmLongBytes.keys().next().value);
+  };
+  const bgmLongEntry = src => longSongBytes.get(src) || bgmLongBytes.get(src) || null;
   const MP3_BITRATE = {
     1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
     2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
@@ -9621,12 +9634,14 @@ const Audio_ = (() => {
     } catch (e) {
       map = null;
     }
-    const long = !!(map && map.offsets.length * map.spf / map.sr > LONG_SONG_SEC);
+    const sec = map ? map.offsets.length * map.spf / map.sr : 0;
+    const long = !!(map && sec > LONG_SONG_SEC);
     const entry = {
       url,
       bytes,
       map,
-      long
+      long,
+      sec
     };
     if (long) {
       longSongBytes.clear();
@@ -10297,13 +10312,13 @@ const Audio_ = (() => {
     const track = resolveTrack(key);
     if (!track) return;
     const bufKey = sceneBufferKey(track.src);
-    loadBuffer(bufKey).then(() => rememberSongBuffer(bufKey)).catch(() => {});
+    loadBuffer(bufKey, null, true).then(() => rememberSongBuffer(bufKey)).catch(() => {});
   };
   const prepareBGM = (key, timeoutMs = 2000) => {
     const track = resolveTrack(key);
     if (!track) return Promise.resolve(false);
     const bufKey = sceneBufferKey(track.src);
-    return Promise.race([loadBuffer(bufKey).then(() => {
+    return Promise.race([loadBuffer(bufKey, null, true).then(() => {
       rememberSongBuffer(bufKey);
       return true;
     }).catch(e => !!(e && e.longEntry)), new Promise(r => setTimeout(() => r(false), timeoutMs))]);
@@ -271042,9 +271057,11 @@ function MsxR3Retire({
       key: sc.key,
       "data-msx-r3-scene": sc.key,
       ref: el => {
-        if (el && V3 && atab === sc.key && el.parentElement && typeof centerCarouselChild === 'function') {
+        const bar = el && el.parentElement;
+        if (bar && V3 && atab === sc.key && bar.getAttribute('data-msx-r3-centered') !== sc.key && typeof centerCarouselChild === 'function') {
+          bar.setAttribute('data-msx-r3-centered', sc.key);
           try {
-            centerCarouselChild(el.parentElement, [...el.parentElement.children].indexOf(el));
+            centerCarouselChild(bar, [...bar.children].indexOf(el));
           } catch (e) {}
         }
       },
