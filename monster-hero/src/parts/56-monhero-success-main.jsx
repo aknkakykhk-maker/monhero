@@ -453,7 +453,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     if (cfg.omakase && typeof msxOmaUse === 'function' && typeof msxOmaRunAll === 'function') {
       setOmaBusy(true);
       try {
-        omaUse = await msxOmaUse(cfg.omakase);
+        omaUse = await msxOmaUse(cfg.omakase, id);
         if (!omaUse.ok) { setAsk({ text: omaUse.reason === 'none' ? '今日のおまかせ育成は使いました。朝4時に戻ります(おまかせ育成券があれば使えます)' : '保存できませんでした。もう1度押してください', yes: 'OK', onYes: () => {} }); return false; }
         let done = null; try { done = await msxOmaRunAll(SUC, s, cfg.omakase, cfg.nick); } catch (e) { done = null; }
         if (!done) { await msxOmaUndo(omaUse); setAsk({ text: '試合の準備を読み込めませんでした。おまかせ育成の回数はそのままです。通信のよいところで、もう1度押してください', yes: 'OK', onYes: () => {} }); return false; }
@@ -463,11 +463,14 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     // 持ちこんだ物は1つずつ減らす。芯がまだ知らない物(効き目が無い物)は減らさない
     if (cfg.items.some(known)) { const it = { ...meta.items }; cfg.items.filter(known).forEach((k) => { it[k] = Math.max(0, (it[k] || 0) - 1); if (!it[k]) delete it[k]; }); meta.items = it; }
     // r1115-200 1: 消費(meta)と途中の育成を一緒に書き、両方書けたときだけ育成へ進む。書けなければ両方元のまま(アイテムも前の育成も残る)→ もう一度押せる
-    const r1 = typeof msxBeatMark === 'function' ? { ...msxBeatMark(r), rev: 1 } : { ...r, rev: 1 };
+    // おまかせ育成は、育て終えた状態で始めるので、ここではビートPの印(beatSent)を進めない(0 のまま書く)。
+    //   名場面を見終えたときの保存(setRun → msxBeatMark)で、大会などで稼いだ分が1回だけ財布へ入る(ミハリ #8623)
+    const r1 = typeof msxBeatMark === 'function' && !r.omakase ? { ...msxBeatMark(r), rev: 1 } : { ...r, rev: 1 };
     let saved = false;
     try { saved = await (typeof msxStartRunSave === 'function' ? msxStartRunSave(r1, meta) : Promise.all([msxSaveMeta(meta), msxSaveRun(r1, !!debug)]).then((a) => a.every((x) => x === true))); } catch (e) { saved = false; }
     if (saved !== true) { if (omaUse && typeof msxOmaUndo === 'function') await msxOmaUndo(omaUse); setAsk({ text: '保存できませんでした。アイテムと前の育成はそのままです。もう1度「育成を始める」を押してください', yes: 'OK', onYes: () => {} }); return false; }
     lendRef.current = {};
+    if (omaUse && typeof msxOmaDone === 'function') msxOmaDone(id); // 結果を保存できた → 途中で閉じたときの返却の印を消す
     setData((d) => ({ ...d, meta })); revRef.current = 1; setRunState(r1); setView('play');
     return true;
   };

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e1a0e52cfa308757
+// generated-sha256: 93b09b06ea5777ab
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -116603,7 +116603,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     if (cfg.omakase && typeof msxOmaUse === 'function' && typeof msxOmaRunAll === 'function') {
       setOmaBusy(true);
       try {
-        omaUse = await msxOmaUse(cfg.omakase);
+        omaUse = await msxOmaUse(cfg.omakase, id);
         if (!omaUse.ok) { setAsk({ text: omaUse.reason === 'none' ? '今日のおまかせ育成は使いました。朝4時に戻ります(おまかせ育成券があれば使えます)' : '保存できませんでした。もう1度押してください', yes: 'OK', onYes: () => {} }); return false; }
         let done = null; try { done = await msxOmaRunAll(SUC, s, cfg.omakase, cfg.nick); } catch (e) { done = null; }
         if (!done) { await msxOmaUndo(omaUse); setAsk({ text: '試合の準備を読み込めませんでした。おまかせ育成の回数はそのままです。通信のよいところで、もう1度押してください', yes: 'OK', onYes: () => {} }); return false; }
@@ -116613,11 +116613,14 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     // 持ちこんだ物は1つずつ減らす。芯がまだ知らない物(効き目が無い物)は減らさない
     if (cfg.items.some(known)) { const it = { ...meta.items }; cfg.items.filter(known).forEach((k) => { it[k] = Math.max(0, (it[k] || 0) - 1); if (!it[k]) delete it[k]; }); meta.items = it; }
     // r1115-200 1: 消費(meta)と途中の育成を一緒に書き、両方書けたときだけ育成へ進む。書けなければ両方元のまま(アイテムも前の育成も残る)→ もう一度押せる
-    const r1 = typeof msxBeatMark === 'function' ? { ...msxBeatMark(r), rev: 1 } : { ...r, rev: 1 };
+    // おまかせ育成は、育て終えた状態で始めるので、ここではビートPの印(beatSent)を進めない(0 のまま書く)。
+    //   名場面を見終えたときの保存(setRun → msxBeatMark)で、大会などで稼いだ分が1回だけ財布へ入る(ミハリ #8623)
+    const r1 = typeof msxBeatMark === 'function' && !r.omakase ? { ...msxBeatMark(r), rev: 1 } : { ...r, rev: 1 };
     let saved = false;
     try { saved = await (typeof msxStartRunSave === 'function' ? msxStartRunSave(r1, meta) : Promise.all([msxSaveMeta(meta), msxSaveRun(r1, !!debug)]).then((a) => a.every((x) => x === true))); } catch (e) { saved = false; }
     if (saved !== true) { if (omaUse && typeof msxOmaUndo === 'function') await msxOmaUndo(omaUse); setAsk({ text: '保存できませんでした。アイテムと前の育成はそのままです。もう1度「育成を始める」を押してください', yes: 'OK', onYes: () => {} }); return false; }
     lendRef.current = {};
+    if (omaUse && typeof msxOmaDone === 'function') msxOmaDone(id); // 結果を保存できた → 途中で閉じたときの返却の印を消す
     setData((d) => ({ ...d, meta })); revRef.current = 1; setRunState(r1); setView('play');
     return true;
   };
@@ -119966,6 +119969,7 @@ const msxOmaDigest = (scenes, max = 8) => {
 //   ・終わったら名場面のダイジェスト(MsxOmaDigest)→ いつもの引退(評価・能力ポイント・保存枠・ランキング)へ
 // ★保存は新しいキー mh_monsuc_omakase_v1 だけ(CLAUDE.md ⑦)。{ v:1, day:'YYYY-MM-DD'(朝4時区切り), used:その日に使った無料の回数, tickets:券の数 }
 //   + last:{ policy:'atk'|'def'|'bal'|'custom', plan }(前に選んだ方針。次に開いたときの初めの値)
+//   + pending:{ via, runId, day, at }(使ってから結果を保存するまでの印。途中で閉じたら次に開いたとき1回戻す・msxOmaSettle)
 //   途中の育成 mh_monsuc_run_v1 には、足した項目 omakase:{ policy, scenes, seen } を持たせる(無い保存は今までどおり)
 //   券はビートPと1つの取引で保存する(どちらかが書けなければ両方戻す。持ちこみの交換 monsucShopBuy と同じ)
 
@@ -119979,27 +119983,52 @@ const msxOmaNorm = (raw) => {
   const n = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : 0);
   const lp = o.last && typeof o.last === 'object' && !Array.isArray(o.last) ? o.last : null;
   const last = lp && ['atk', 'def', 'bal', 'custom'].includes(lp.policy) ? { policy: lp.policy, plan: msxOmaPlanNorm(lp.plan) } : null;
-  return { ...o, v: 1, day: typeof o.day === 'string' ? o.day.slice(0, 12) : '', used: n(o.used), tickets: Math.min(MSX_OMA_TICKET_MAX, n(o.tickets)), last };
+  const pd = o.pending && typeof o.pending === 'object' && !Array.isArray(o.pending) && ['free', 'ticket'].includes(o.pending.via) && typeof o.pending.runId === 'string' ? { via: o.pending.via, runId: o.pending.runId.slice(0, 64), day: typeof o.pending.day === 'string' ? o.pending.day.slice(0, 12) : '', at: n(o.pending.at) } : null;
+  return { ...o, v: 1, day: typeof o.day === 'string' ? o.day.slice(0, 12) : '', used: n(o.used), tickets: Math.min(MSX_OMA_TICKET_MAX, n(o.tickets)), last, pending: pd };
 };
 // 今日の残り(無料・券)
 const msxOmaLeft = (o) => { const x = msxOmaNorm(o); const free = x.day === msxOmaToday() ? Math.max(0, MSX_OMA_FREE - x.used) : MSX_OMA_FREE; return { free, tickets: x.tickets, total: free + x.tickets }; };
 const msxOmaRead = async () => { try { return msxOmaNorm(await storeGet(MSX_OMA_KEY, null)); } catch (e) { return msxOmaNorm(null); } };
+// 戻す1回分(使ったときの日付の無料、または券)を o に足した値
+const msxOmaRefunded = (o, via, day) => (via === 'free' ? { ...o, used: o.day === day ? Math.max(0, o.used - 1) : o.used } : { ...o, tickets: Math.min(MSX_OMA_TICKET_MAX, o.tickets + 1) });
+// 育てている途中で閉じた1回を戻す(ミハリ #8623)。使ったときに pending(育成の id)を残し、結果の保存が済んだら消す。
+//   次に開いたとき pending が残っていて、その育成が保存にも「終わった育成」にも無ければ、1回だけ戻して pending を消す(同じ書き込みで消すので二重に戻さない)。
+//   別のタブで育てている最中に戻さないよう、使ってから30秒たったものだけを見る
+const MSX_OMA_PENDING_MS = 30000;
+const msxOmaSettle = async () => {
+  const cur = await msxOmaRead(); const p = cur.pending;
+  if (!p) return cur;
+  if (Date.now() - p.at < MSX_OMA_PENDING_MS && p.at <= Date.now()) return cur;
+  let done = false;
+  try { const run = await storeGet(MSX_KEYS.run, null); if (run && run.id === p.runId) done = true; } catch (e) { return cur; }
+  if (!done) { try { const g = typeof msxRunGoneList === 'function' ? await msxRunGoneList() : []; if (g.includes(p.runId)) done = true; } catch (e) { return cur; } }
+  const next = done ? { ...cur, pending: null } : { ...msxOmaRefunded(cur, p.via, p.day), pending: null };
+  try { if ((await storeSet(MSX_OMA_KEY, next)) === false) return cur; } catch (e) { return cur; }
+  return msxOmaNorm(next);
+};
+// 結果の保存が済んだ(pending を消す。消せなくても、次に開いたとき育成が保存にあるので戻さない)
+const msxOmaDone = async (runId) => {
+  const cur = await msxOmaRead(); if (!cur.pending || cur.pending.runId !== runId) return;
+  try { await storeSet(MSX_OMA_KEY, { ...cur, pending: null }); } catch (e) {}
+};
 // 1回使う(無料が先・なければ券)。選んだ方針も last に残す。返り値 { ok, via:'free'|'ticket', before }。保存できなければ ok:false
-const msxOmaUse = async (oma) => {
-  const before = await msxOmaRead(); const left = msxOmaLeft(before); const today = msxOmaToday();
+const msxOmaUse = async (oma, runId) => {
+  const before = await msxOmaSettle(); const left = msxOmaLeft(before); const today = msxOmaToday();
   let next = null; let via = null;
   if (left.free > 0) { via = 'free'; next = { ...before, day: today, used: (before.day === today ? before.used : 0) + 1 }; }
   else if (left.tickets > 0) { via = 'ticket'; next = { ...before, tickets: before.tickets - 1 }; }
   if (!next) return { ok: false, reason: 'none' };
+  next.pending = { via, runId: String(runId || ''), day: today, at: Date.now() };
   if (oma && typeof oma === 'object') next.last = { policy: ['atk', 'def', 'bal', 'custom'].includes(oma.policy) ? oma.policy : 'custom', plan: msxOmaPlanNorm(oma.plan) };
   try { const r = await storeSet(MSX_OMA_KEY, next); if (r === false) return { ok: false, reason: 'save' }; } catch (e) { return { ok: false, reason: 'save' }; }
-  return { ok: true, via, before };
+  return { ok: true, via, before, runId: String(runId || ''), day: today };
 };
 // 育成を始められなかったとき(保存の失敗)だけ、使った1回を戻す
 const msxOmaUndo = async (use) => {
   if (!use || !use.ok) return;
-  const cur = await msxOmaRead(); const today = msxOmaToday();
-  const next = use.via === 'free' ? { ...cur, used: cur.day === today ? Math.max(0, cur.used - 1) : cur.used } : { ...cur, tickets: Math.min(MSX_OMA_TICKET_MAX, cur.tickets + 1) };
+  const cur = await msxOmaRead();
+  if (!cur.pending || cur.pending.runId !== use.runId) return; // もう戻した・済んだ
+  const next = { ...msxOmaRefunded(cur, use.via, use.day), pending: null };
   try { await storeSet(MSX_OMA_KEY, next); } catch (e) {}
 };
 // 交換所: 券をビートPで交換する(値段は表から決め直す)
@@ -120095,7 +120124,7 @@ function MsxOmaStartBtn({ onGo, species, SUC }) {
   const [pol, setPol] = useState('bal');
   const [plan, setPlan] = useState(() => msxOmaPlanNorm(msxOmaPolicy('bal').plan));
   const inited = useRef(false);
-  useEffect(() => { let alive = true; msxOmaRead().then((o) => {
+  useEffect(() => { let alive = true; msxOmaSettle().then((o) => {
     if (!alive) return; setLeft(msxOmaLeft(o));
     if (!inited.current && o.last) { inited.current = true; setPol(o.last.policy); setPlan(o.last.policy === 'custom' ? o.last.plan : msxOmaPlanNorm(msxOmaPolicy(o.last.policy).plan)); if (o.last.policy === 'custom') setMode('detail'); }
   }); return () => { alive = false; }; }, [open]);

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6ba448f3ac7287aa
+// source-sha256: be410551b3f196b6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -262129,7 +262129,7 @@ function MonheroSuccessScreen({
     if (cfg.omakase && typeof msxOmaUse === 'function' && typeof msxOmaRunAll === 'function') {
       setOmaBusy(true);
       try {
-        omaUse = await msxOmaUse(cfg.omakase);
+        omaUse = await msxOmaUse(cfg.omakase, id);
         if (!omaUse.ok) {
           setAsk({
             text: omaUse.reason === 'none' ? '今日のおまかせ育成は使いました。朝4時に戻ります(おまかせ育成券があれば使えます)' : '保存できませんでした。もう1度押してください',
@@ -262178,7 +262178,7 @@ function MonheroSuccessScreen({
       });
       meta.items = it;
     }
-    const r1 = typeof msxBeatMark === 'function' ? {
+    const r1 = typeof msxBeatMark === 'function' && !r.omakase ? {
       ...msxBeatMark(r),
       rev: 1
     } : {
@@ -262201,6 +262201,7 @@ function MonheroSuccessScreen({
       return false;
     }
     lendRef.current = {};
+    if (omaUse && typeof msxOmaDone === 'function') msxOmaDone(id);
     setData(d => ({
       ...d,
       meta
@@ -271482,13 +271483,20 @@ const msxOmaNorm = raw => {
     policy: lp.policy,
     plan: msxOmaPlanNorm(lp.plan)
   } : null;
+  const pd = o.pending && typeof o.pending === 'object' && !Array.isArray(o.pending) && ['free', 'ticket'].includes(o.pending.via) && typeof o.pending.runId === 'string' ? {
+    via: o.pending.via,
+    runId: o.pending.runId.slice(0, 64),
+    day: typeof o.pending.day === 'string' ? o.pending.day.slice(0, 12) : '',
+    at: n(o.pending.at)
+  } : null;
   return {
     ...o,
     v: 1,
     day: typeof o.day === 'string' ? o.day.slice(0, 12) : '',
     used: n(o.used),
     tickets: Math.min(MSX_OMA_TICKET_MAX, n(o.tickets)),
-    last
+    last,
+    pending: pd
   };
 };
 const msxOmaLeft = o => {
@@ -271507,8 +271515,60 @@ const msxOmaRead = async () => {
     return msxOmaNorm(null);
   }
 };
-const msxOmaUse = async oma => {
-  const before = await msxOmaRead();
+const msxOmaRefunded = (o, via, day) => via === 'free' ? {
+  ...o,
+  used: o.day === day ? Math.max(0, o.used - 1) : o.used
+} : {
+  ...o,
+  tickets: Math.min(MSX_OMA_TICKET_MAX, o.tickets + 1)
+};
+const MSX_OMA_PENDING_MS = 30000;
+const msxOmaSettle = async () => {
+  const cur = await msxOmaRead();
+  const p = cur.pending;
+  if (!p) return cur;
+  if (Date.now() - p.at < MSX_OMA_PENDING_MS && p.at <= Date.now()) return cur;
+  let done = false;
+  try {
+    const run = await storeGet(MSX_KEYS.run, null);
+    if (run && run.id === p.runId) done = true;
+  } catch (e) {
+    return cur;
+  }
+  if (!done) {
+    try {
+      const g = typeof msxRunGoneList === 'function' ? await msxRunGoneList() : [];
+      if (g.includes(p.runId)) done = true;
+    } catch (e) {
+      return cur;
+    }
+  }
+  const next = done ? {
+    ...cur,
+    pending: null
+  } : {
+    ...msxOmaRefunded(cur, p.via, p.day),
+    pending: null
+  };
+  try {
+    if ((await storeSet(MSX_OMA_KEY, next)) === false) return cur;
+  } catch (e) {
+    return cur;
+  }
+  return msxOmaNorm(next);
+};
+const msxOmaDone = async runId => {
+  const cur = await msxOmaRead();
+  if (!cur.pending || cur.pending.runId !== runId) return;
+  try {
+    await storeSet(MSX_OMA_KEY, {
+      ...cur,
+      pending: null
+    });
+  } catch (e) {}
+};
+const msxOmaUse = async (oma, runId) => {
+  const before = await msxOmaSettle();
   const left = msxOmaLeft(before);
   const today = msxOmaToday();
   let next = null;
@@ -271531,6 +271591,12 @@ const msxOmaUse = async oma => {
     ok: false,
     reason: 'none'
   };
+  next.pending = {
+    via,
+    runId: String(runId || ''),
+    day: today,
+    at: Date.now()
+  };
   if (oma && typeof oma === 'object') next.last = {
     policy: ['atk', 'def', 'bal', 'custom'].includes(oma.policy) ? oma.policy : 'custom',
     plan: msxOmaPlanNorm(oma.plan)
@@ -271550,19 +271616,18 @@ const msxOmaUse = async oma => {
   return {
     ok: true,
     via,
-    before
+    before,
+    runId: String(runId || ''),
+    day: today
   };
 };
 const msxOmaUndo = async use => {
   if (!use || !use.ok) return;
   const cur = await msxOmaRead();
-  const today = msxOmaToday();
-  const next = use.via === 'free' ? {
-    ...cur,
-    used: cur.day === today ? Math.max(0, cur.used - 1) : cur.used
-  } : {
-    ...cur,
-    tickets: Math.min(MSX_OMA_TICKET_MAX, cur.tickets + 1)
+  if (!cur.pending || cur.pending.runId !== use.runId) return;
+  const next = {
+    ...msxOmaRefunded(cur, use.via, use.day),
+    pending: null
   };
   try {
     await storeSet(MSX_OMA_KEY, next);
@@ -271722,7 +271787,7 @@ function MsxOmaStartBtn({
   const inited = useRef(false);
   useEffect(() => {
     let alive = true;
-    msxOmaRead().then(o => {
+    msxOmaSettle().then(o => {
       if (!alive) return;
       setLeft(msxOmaLeft(o));
       if (!inited.current && o.last) {
