@@ -144,7 +144,7 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
     let turn0 = null; let turn1 = null;
     const runTurn = () => page.evaluate(() => { try { const r = JSON.parse(localStorage.getItem('mh_monsuc_run_v1')); return r && r.s ? r.s.turn : null; } catch (e) { return null; } });
     turn0 = await runTurn();
-    for (let i = 0; i < 160; i++) { // 場面を送る・休む・決める を押して数ターン進める
+    for (let i = 0; i < 400; i++) { // 場面を送る・休む・決める を押して数ターン進める
       await page.mouse.click(195, 700).catch(() => {});
       await page.evaluate(() => {
         const bs = [...document.querySelectorAll('.msx button:not([disabled])')];
