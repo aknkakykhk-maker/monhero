@@ -111,6 +111,8 @@ if(require.main===module){
     const old=L.readLock(LOCK).items||{};
     const {items,errors}=collect({force:true});if(errors.length)throw new Error(errors.join('\n'));
     const changed=Object.keys(items).filter(k=>JSON.stringify(old[k])!==JSON.stringify(items[k]));
+    // 既存曲の音源が変わる・消えるときは、台帳の社長の決めごとの印が要る(2026-12-03「ふさぐ」)
+    require('./rhythm-lock-president-mark.js').requireMark(reason,old,items,{tool:'rhythm-released-audio-lock-check.js'});
     L.writeLock(LOCK,NOTE,items,reason,changed);
     console.log(`控えを更新した(${changed.length}曲): ${changed.join(' ')||'なし'}`);
     process.exit(0);
