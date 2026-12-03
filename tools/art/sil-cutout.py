@@ -8,7 +8,10 @@
 #   6. --lines を付けると、出力を「濃淡の絵」にする: 地は中くらいの灰色、元絵の暗い線(色の境目の線画)は濃く、
 #      もちまるの目じるし(緑の葉っぱの甲羅・黄色いくちばし)は白。画面の filter で桃色の濃淡に置き換える。
 #      1色に塗ると人どうしの輪郭がくっつく絵(抱く・毛布のかたまり)で、境目を見せるために画面で薄く重ねる
-#   使い方: python3 -I tools/art/sil-cutout.py <元絵> <出力.png> [--lines]   /   --check <出力.png>(白い縁の残りを数える)
+#   7. --solid を付けると、体の中の白い所(ファー・羽・淡い尾びれ)を抜かずに埋める(2026-12-03 社長「イチーカとみゅあは変に透過されてて
+#      よくわかんない」)。白い服の多い絵は 1. 2. で白いファーが背景と一緒に抜け、影が穴だらけになる。背景を「縁につながった真っ白(250以上)」
+#      だけに絞って体の形を取り直し、その形を少しなめらかにしてから今の切り抜きに足して、囲まれた穴を埋める。外の輪郭は今の切り抜きのまま
+#   使い方: python3 -I tools/art/sil-cutout.py <元絵> <出力.png> [--lines] [--solid]   /   --check <出力.png>(白い縁の残りを数える)
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -20,7 +23,23 @@ HOLE = 247   # 体に囲まれた背景として抜く、真っ白の下限
 HOLE_MIN = 900  # 体に囲まれた背景として抜く広さ(画素)
 
 
-def cutout(src, dst, lines=False):
+SOLID_BG = 250  # --solid: 背景とみなす真っ白の下限(元絵の背景は 252〜255。白いファーは影が付いて 240 台が混ざる)
+
+
+def solid_body(mn, mx):
+    # 縁につながった真っ白だけを背景にした体の形(穴を埋め、2px ぼかして 0.5 で切って縁をなめらかにする)
+    white = (mn >= SOLID_BG) & (mx - mn <= 8)
+    lab, n = ndimage.label(white)
+    border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    body = ~np.isin(lab, border[border > 0])
+    body = ndimage.binary_opening(body, iterations=1)
+    body = ndimage.binary_fill_holes(body)
+    body = ndimage.binary_erosion(body, iterations=1)
+    sm = np.asarray(Image.fromarray((body * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))) >= 128
+    return sm
+
+
+def cutout(src, dst, lines=False, solid=False):
     raw = Image.open(src)
     im = raw.convert('RGB')
     a = np.asarray(im).astype(np.int16)
@@ -43,6 +62,8 @@ def cutout(src, dst, lines=False):
     fg = ~bg
     fg = ndimage.binary_opening(fg, iterations=1)  # 1px の髪くずのような点を消す
     fg = ndimage.binary_erosion(fg, iterations=1)  # 白い縁を残さない
+    if solid:
+        fg = ndimage.binary_fill_holes(fg | solid_body(mn, mx))
     return finish(im, fg, mn, dst, lines)
 
 
@@ -124,4 +145,4 @@ if __name__ == '__main__':
             w, e = check(p)
             print(f'{p}: 縁の白 {w} / 縁 {e} ({w / max(1, e) * 100:.2f}%)')
     else:
-        print(cutout(sys.argv[1], sys.argv[2], lines='--lines' in sys.argv))
+        print(cutout(sys.argv[1], sys.argv[2], lines='--lines' in sys.argv, solid='--solid' in sys.argv))

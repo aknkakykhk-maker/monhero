@@ -56,6 +56,13 @@ const CHANGELOG = [
     ],
   },
   {
+    // 死の場面の影絵2枚(イチーカ・みゅあ)の白い所が抜けて穴になっていたのを埋めた(2026-12-03 社長)。誰の影かは書かない(事件簿の更新履歴はぼかす)
+    date: "2026-12-03 22:13", type:'fix', group:'novel', title:'『モンヒロ事件簿』の影絵を見やすくしました', status:'new',
+    items:[
+      '一部の影絵が透けて形が分かりにくかったのを直し、ほかの影絵と同じくっきりした影にしました。',
+    ],
+  },
+  {
     date: "2026-12-03 22:11", type:'update', group:'success', status:'new', releaseFlag:'monheroSuccess',
     title:'マスモンの詳細画面を見やすくしました',
     items:[
