@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7f6da684d8a908f1
+// source-sha256: fb8ee4f39c417962
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -271006,9 +271006,11 @@ function MsxR3Retire({
       key: sc.key,
       "data-msx-r3-scene": sc.key,
       ref: el => {
-        if (el && V3 && atab === sc.key && el.parentElement && typeof centerCarouselChild === 'function') {
+        const bar = el && el.parentElement;
+        if (bar && V3 && atab === sc.key && bar.getAttribute('data-msx-r3-centered') !== sc.key && typeof centerCarouselChild === 'function') {
+          bar.setAttribute('data-msx-r3-centered', sc.key);
           try {
-            centerCarouselChild(el.parentElement, [...el.parentElement.children].indexOf(el));
+            centerCarouselChild(bar, [...bar.children].indexOf(el));
           } catch (e) {}
         }
       },
