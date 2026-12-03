@@ -21,7 +21,7 @@ const SHOT = process.env.MH_SHOT_DIR || '';
 if (SHOT) fs.mkdirSync(SHOT, { recursive: true });
 
 // 有料の曲の数(RHYTHM_SONG_PRICES の行数。short ver. は全編につくので数えない)
-const PAID_COUNT = (() => { const m = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-rhythm-song-owned.jsx'), 'utf8').match(/RHYTHM_SONG_PRICES = Object\.freeze\(\{([^}]*)\}\)/); return m ? m[1].split(',').filter((x) => x.trim()).length : 3; })();
+let PAID_COUNT = (() => { const m = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-rhythm-song-owned.jsx'), 'utf8').match(/RHYTHM_SONG_PRICES = Object\.freeze\(\{([^}]*)\}\)/); return m ? m[1].split(',').filter((x) => x.trim()).length : 3; })();
 
 let failed = 0;
 const check = (name, ok, detail = '') => {
@@ -120,6 +120,9 @@ const WRAP_PROBE = (sel) => {
         await page.getByRole('tab', { name: '曲' }).first().click({ timeout: 5000 }).catch(() => {});
         await page.waitForTimeout(900);
         const n = await page.evaluate(() => document.querySelectorAll('[data-rhythm-song-offer]').length);
+        // ★数は画面と同じ rhythmPaidSongList で数える(2026-12-03)。表 RHYTHM_SONG_PRICES に載らない曲も、イベントの無料期間が終わると
+        //   RHYTHM_SONG_DEFAULT_PRICE で有料になる(花の女3人のイベントの3曲)ので、表の行数だけでは足りなかった
+        PAID_COUNT = await page.evaluate(() => (typeof rhythmPaidSongList === 'function' ? rhythmPaidSongList().length : -1)).catch(() => PAID_COUNT);
         // 有料の曲(買える全編)の数だけ並ぶ。曲を足すたびに数が増える(2026-11-15 Hopes and Dreams で4つ)
         check(`${tag}: 曲の札が有料の曲の数(${PAID_COUNT}つ)並ぶ`, n === PAID_COUNT, `${n}個`);
         // 同じ段の札は、試し聴きの位置と値段(所持済み)の位置が札ごとにずれない(2026-11-15 r1115-162。作者の行が折れる・short ver. つきの有無でずれていた)
@@ -159,13 +162,13 @@ const WRAP_PROBE = (sel) => {
         await page.evaluate(() => { const m = [...document.querySelectorAll('[aria-label$="の拡大表示"]')][0]; const x = m && [...m.querySelectorAll('button')].find((e) => /閉じる|とじる|✕/.test(e.innerText || e.getAttribute('aria-label') || '')); x && x.click(); });
         await page.waitForTimeout(400);
         // 試し聴き: 押すと鳴り(previewBGM)、もう一度押すと止まる。別のタブへ移っても止まる
-        await page.evaluate(() => { window.__pv = []; if (!window.__pvWrapped) { window.__pvWrapped = true; const a = Audio_.previewBGM; Audio_.previewBGM = async (k) => { const r = await a(k); window.__pv.push(['start', k, r]); return r; }; const st = Audio_.stopPreview; Audio_.stopPreview = (...x) => { window.__pv.push(['stop']); return st(...x); }; } });
+        await page.evaluate(() => { window.__pv = []; if (!window.__pvWrapped) { window.__pvWrapped = true; const a = Audio_.previewBGM; Audio_.previewBGM = async (k) => { const r = await a(k); window.__pv.push(['start', k, r]); return r; }; const rt = Audio_.startRhythmTrack; Audio_.startRhythmTrack = async (k, ...x) => { const r = await rt(k, ...x); window.__pv.push(['start', k, !!r]); return r; }; const st = Audio_.stopPreview; Audio_.stopPreview = (...x) => { window.__pv.push(['stop']); return st(...x); }; } });
         const listenLabel = () => page.evaluate(() => (document.querySelector('[data-rhythm-song-listen="departure"]') || {}).innerText || '');
         const l0 = await listenLabel();
         await page.evaluate(() => document.querySelector('[data-rhythm-song-listen="departure"]').click());
         await page.waitForTimeout(1200);
         const l1 = await listenLabel(); const pv1 = await page.evaluate(() => JSON.stringify(window.__pv));
-        check(`${tag}: 「▶ 試し聴き」を押すと、その曲の試聴が始まる`, /試し聴き/.test(l0) && /melo_departure/.test(pv1), `${l0} → ${l1} / ${pv1}`);
+        check(`${tag}: 「▶ 試し聴き」を押すと、その曲の試聴が始まる`, /試し聴き/.test(l0) && /departure/.test(pv1), `${l0} → ${l1} / ${pv1}`);
         if (/とめる/.test(l1)) {
           await page.evaluate(() => document.querySelector('[data-rhythm-song-listen="departure"]').click());
           await page.waitForTimeout(800);
