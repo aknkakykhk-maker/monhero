@@ -345,8 +345,8 @@ node tools/mode/rhythm-chart-review.js --track <track_id> --picture docs/progres
 > 2026-10-21 の「重なって見える近いレーンへ短い間に高さの違うノーツ(見分けにくい所)」をいちばん重く、を足したもの)。
 > 新曲の songId を `rhythm-chart-level.js` の `LEVEL_V1_SONGS` へ**足さない**(足すと前の測り方になる)。決まりの本文は `docs/rules/CHART_ENGINE.md`「Lv. の新しい測り方」
 
-> ⚠️ `RHYTHM_SONGS[].bgmTrackId` が `BGM_TRACKS` に在るかを突き合わせる検査は**無い**。
-> 書き忘れると「曲えらびには並ぶのに無音で始まる」。ここは目で確かめる。
+> ⚠️ `RHYTHM_SONGS[].bgmTrackId` を書き忘れる・綴りを違えると「曲えらびには並ぶのに無音で始まる」。
+> `node tools/mode/rhythm-bgm-track-id-check.js` が `BGM_TRACKS` との突き合わせと音源ファイルの有無を見張る(2026-12-03 から。`--area mode` にも入る)。
 
 ### 6-2. HELL(新曲は基本あり・2026-10-18)
 
