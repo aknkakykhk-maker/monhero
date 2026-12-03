@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1620c46d8a532763
+// generated-sha256: 8801c04296f64697
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -114158,6 +114158,16 @@ const MSX_CSS = `
 .msx-md-low>.msx-md-btabs>.msx-md-tabs{position:sticky;top:0;z-index:6;background:#1d1740;padding-top:3px}
 }
 @container (max-width: 359px){.msx .msx-md-art img,.msx .msx-md-art>span{max-height:none}}
+/* 2026-12-04 社長の配置案: 総合力・ランクは絵の下端の帯に重ね、「技 覚えた技 N/M」「ⓘ 技の見方」は能力の枠の下へ(技の欄の上の1行を無くす) */
+.msx .msx-md-art .pw.ov{position:absolute;left:3px;right:3px;bottom:3px;margin:0;z-index:2;background:#0f172ae0;padding:1px 6px}
+.msx .msx-md-art .pw.ov b{font-size:13px}
+.msx .msx-md-art:has(>.pw.ov) img,.msx .msx-md-art:has(>.pw.ov)>span{margin-bottom:16px}
+.msx-md-tcap{flex:none;margin-top:3px;padding:0 2px 0 4px;background:#0f172a;border-radius:8px;min-height:30px}
+.msx .msx-md-tcap .msx-md-legb{min-height:28px;padding:0 6px;font-size:10.5px;white-space:nowrap}
+.msx-md-tcap small{white-space:nowrap}
+.msx-md-low>.msx-md-bot{margin-top:0}
+.msx-md-low>.msx-md-bot>.msx-md-tw{margin-top:3px}
+@container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
 .msx-md>.msx-md-ti{line-height:1.15}
@@ -115243,7 +115253,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
               {/* 名前を付けていない子は「スネグーラチカ / Lv.3・スネグーラチカ」と同じ名前が2行になっていたので、下の行の種の名前を落とす(2026-11-20 r1119-033 育-41) */}
               <div className="nm">{head ? <span className="msx-md-head">{head}</span> : null}{(() => { const nm0 = name || msxMonName(species); const sb = sub && typeof sub === 'string' && sub.endsWith(`・${nm0}`) ? sub.slice(0, -(nm0.length + 1)) : sub; return sb ? <small>{sb}</small> : null; })()}</div>
               {art || <img src={msxMonImg(species)} alt=""/>}
-              {power != null ? <div className="pw"><small>総合力</small><b>{msxFmt(power)}</b>{rank ? <i className={msxRankCls(rank)}>{rank}</i> : null}{gradeLabel ? <i className="msx-md-grade">{gradeLabel}</i> : null}</div> : null}
+              {/* 総合力は絵の下端に重ねる(左の列の背を足さない。2026-12-04 社長の配置案) */}{power != null ? <div className="pw ov" data-msx-md-power><small>総合力</small><b>{msxFmt(power)}</b>{rank ? <i className={msxRankCls(rank)}>{rank}</i> : null}{gradeLabel ? <i className="msx-md-grade">{gradeLabel}</i> : null}</div> : null}
             </div>
             <div className="msx-md-panel">
               <div className="msx-md-tabs">{TOP.map(([k, n]) => <button type="button" key={k} className={tab === k ? 'on' : ''} data-msx-detail-tab={k} onClick={() => setTab(k)}>{n}</button>)}</div>
@@ -115262,6 +115272,9 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
               {tab === 'apt' ? (<div className="msx-md-box"><div className="cap">間合い適性</div>
                 {/* 並びは技の升目の列と同じ 遠→中→近→零(前は零→遠で向きが逆だった。育-141) */}<div className="msx-dt-dist">{MSX_DIST_NAMES.map((d, i) => [d, i]).reverse().map(([d, i]) => <div key={d}><span>{d}</span><b>{grades ? grades[i] : '—'}</b></div>)}</div>
                 <div className="msx-note" style={{ marginTop: 4 }}>適性が高い間合いほど、その間合いの技がよく当たる</div></div>) : null}
+              {/* 「技 覚えた技 N/M」と「ⓘ 技の見方」は能力の枠の下に置き、技の欄の上の1行を無くす(2026-12-04 社長の配置案)。技の見方を押すと下の段は技のタブへ */}
+              {all.length ? <div className="msx-md-cap msx-md-tcap" data-msx-md-tcap>技<small>{Array.isArray(known) ? '覚えた技' : '初めから使える技'} {all.filter(has).length}/{all.length}</small>
+                <button type="button" className="msx-md-legb" aria-expanded={legOpen} onClick={() => { setLegOpen(!legOpen); setBtab('tech'); }} data-msx-detail-legend-open>{legOpen ? '▲ 閉じる' : 'ⓘ 技の見方'}</button></div> : null}
             </div>
           </div>
           {/* 技の欄(2026-11-14 社長「今なんの技を覚えてるかわかんない」→ 参考 monster-detail-basic の形): 左から 遠・中・近・零 の4列の升目+右に技の詳細。
@@ -115286,10 +115299,8 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
             </div>);
           })()}
           <div className="msx-md-bot" data-msx-detail-techs style={btab !== 'tech' && (Array.isArray(assists) || (Array.isArray(info) && info.some(Boolean))) ? { display: 'none' } : undefined}>
-            {/* 技の見方(2026-11-20 r1119-033 育-165・育-184: 列の「零」・升の数字・左下の丸に説明が無かった)。見出しと同じ1行に置く(2026-12-03)。
+            {/* 技の見方(2026-11-20 r1119-033 育-165・育-184: 列の「零」・升の数字・左下の丸に説明が無かった)。見出しの行は能力の枠の下へ移した(2026-12-04)。
                 「升目」は硬い言葉なので画面に出さない(2026-12-03 社長「升目とか気持ち悪い単語もやめてほしい」) */}
-            <div className="msx-md-cap">技<small>{Array.isArray(known) ? '覚えた技' : '初めから使える技'} {all.filter(has).length}/{all.length}</small>
-              <button type="button" className="msx-md-legb" aria-expanded={legOpen} onClick={() => setLegOpen(!legOpen)} data-msx-detail-legend-open>{legOpen ? '▲ 閉じる' : 'ⓘ 技の見方'}</button></div>
             {legOpen ? <div className="msx-md-leg" data-msx-detail-legend>{[`列は届く間合い(零はくっついた距離)${grades ? '・上の字は適性' : ''}`, '左上の数字はランク', '右上の✓は覚えた技・暗い絵はまだ覚えていない', '×は技が無い', pick ? '⇄は選べる技の数' : null, mastery ? '左下の丸は熟練' : null].filter(Boolean).map((t, i) => <span key={i} style={{ display: 'block' }}>・{t}</span>)}</div> : null}
             <div className="msx-md-tw">
               <MsxTechGrid all={all} head={grades ? (d) => ({ g: grades[d] }) : null} cell={(alts, r, d, cellK) => {

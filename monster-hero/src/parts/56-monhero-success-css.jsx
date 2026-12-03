@@ -1632,6 +1632,16 @@ const MSX_CSS = `
 .msx-md-low>.msx-md-btabs>.msx-md-tabs{position:sticky;top:0;z-index:6;background:#1d1740;padding-top:3px}
 }
 @container (max-width: 359px){.msx .msx-md-art img,.msx .msx-md-art>span{max-height:none}}
+/* 2026-12-04 社長の配置案: 総合力・ランクは絵の下端の帯に重ね、「技 覚えた技 N/M」「ⓘ 技の見方」は能力の枠の下へ(技の欄の上の1行を無くす) */
+.msx .msx-md-art .pw.ov{position:absolute;left:3px;right:3px;bottom:3px;margin:0;z-index:2;background:#0f172ae0;padding:1px 6px}
+.msx .msx-md-art .pw.ov b{font-size:13px}
+.msx .msx-md-art:has(>.pw.ov) img,.msx .msx-md-art:has(>.pw.ov)>span{margin-bottom:16px}
+.msx-md-tcap{flex:none;margin-top:3px;padding:0 2px 0 4px;background:#0f172a;border-radius:8px;min-height:30px}
+.msx .msx-md-tcap .msx-md-legb{min-height:28px;padding:0 6px;font-size:10.5px;white-space:nowrap}
+.msx-md-tcap small{white-space:nowrap}
+.msx-md-low>.msx-md-bot{margin-top:0}
+.msx-md-low>.msx-md-bot>.msx-md-tw{margin-top:3px}
+@container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
 .msx-md>.msx-md-ti{line-height:1.15}
