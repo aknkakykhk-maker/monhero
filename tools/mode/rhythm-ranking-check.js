@@ -109,6 +109,19 @@ check('dedupe: user_nameが無い行も名無しのブリーダーとして畳�
   return out.length===1&&out[0].score===20;
 })());
 
+// 2026-12-03 名前を変えた人が「この曲」で2行に分かれた不具合: 同じ人はブリーダーIDで束ね、最新の名前で出す
+check('dedupe: 同じブリーダーIDなら名前が違っても1行(最高点・いちばん新しい名前)',(()=>{
+  const rows=[{user_name:'旧名',breeder_id:'b1',score:300,created_at:'2026-11-11T00:00:00Z'},
+    {user_name:'新名',breeder_id:'b1',score:200,created_at:'2026-12-03T00:00:00Z'},
+    {user_name:'C',breeder_id:'b2',score:250,created_at:'2026-12-01T00:00:00Z'}];
+  const out=rhythmRankingDedupeByUser(rows);
+  return out.length===2&&out[0].score===300&&out[0].user_name==='新名'&&out[0].breeder_id==='b1'&&rows[0].user_name==='旧名';
+})());
+check('dedupe: 同じ名前でもIDが違えば別の人として2行',(()=>{
+  const rows=[{user_name:'A',breeder_id:'b1',score:300},{user_name:'A',breeder_id:'b2',score:200}];
+  return rhythmRankingDedupeByUser(rows).length===2;
+})());
+
 // 2026-09-04: party列は既存モードと同じ「配列」の形で送る(スキーマが配列前提でも
 // 衝突しない防御)。先頭要素をdetailとして読む
 check('entry変換: difficulty列からsongId/難易度idを取り出し、party配列の先頭要素をdetailとして残す',(()=>{
@@ -173,8 +186,8 @@ check('同じスコアなら JUST MARVELOUS が多い人が上、それも同じ
   return sorted[0]===early&&sorted[1]===boss&&sorted[2]===other&&sorted[3]===old&&sorted[4]===low;
 })());
 check('1人1件に絞るときも同じ並べ方を使い、サーバーからもスコア→出した時刻の順で受け取る',
-  data.includes('if(!cur||rhythmRankingCompareRows(r,cur)<0)byUser.set(name,r);')
-  &&data.includes('return [...byUser.values()].sort(rhythmRankingCompareRows);')
+  data.includes('if(!cur.best||rhythmRankingCompareRows(r,cur.best)<0)cur.best=r;')
+  &&data.includes('}).sort(rhythmRankingCompareRows);')
   &&game.includes('&order=score.desc.nullslast,created_at.asc&limit=${limit}&offset=${offset}'));
 // 総合・週間・イベントの同点(2026-10-15・社長の決定「案2」)。本物の並べ直しを取り出し、偽の通信で確かめる
 const tieDone=(async()=>{

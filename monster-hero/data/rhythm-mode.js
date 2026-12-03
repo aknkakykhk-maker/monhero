@@ -91316,7 +91316,7 @@ const rhythmRankingKeyToV1=key=>{const parts=String(key??'').split(RHYTHM_RANKIN
 const RHYTHM_RANKING_FETCH_LIMIT=200;
 const RHYTHM_RANKING_DISPLAY_LIMIT=50;
 const RHYTHM_RANKING_MAX_PAGES=10;
-// 同じユーザー名の行が複数あっても、いちばん高いスコアの1件だけを残す
+// 同じ人の行が複数あっても、いちばん高いスコアの1件だけを残す
 // (「自分のスコアはハイスコア1件のみ」という仕様。書き込み側は1プレイ=1行のまま増やし続け、
 // 表示のときにだけ集約する。既存のaggregateBreederLevelsと同じ考え方)
 // 行の並べ方(2026-10-15・社長の決定「同じスコアなら JUST MARVELOUS が多い人を上に。それも同じなら先に出した人が上」)。
@@ -91327,15 +91327,36 @@ const rhythmRankingRowTime=(r)=>{const t=Date.parse(r?.created_at||'');return Nu
 const rhythmRankingCompareRows=(a,b)=>((Number(b?.score)||0)-(Number(a?.score)||0))
   ||(rhythmRankingRowPrecise(b)-rhythmRankingRowPrecise(a))
   ||(rhythmRankingRowTime(a)===rhythmRankingRowTime(b)?0:(rhythmRankingRowTime(a)<rhythmRankingRowTime(b)?-1:1));
+// 「同じ人」はブリーダーIDで決める(2026-12-03・名前を変えた人が「この曲」で2行に分かれた不具合)。
+// 名前で束ねると改名で分かれ、同名の別人が混ざる。IDの決め方は総合・週間と同じ resolveBreederIdFor
+// (① 記録のID ② この一覧でその名前に1つのIDしかないときのID ③ プロフィール表で1人に定まる名前のID)。
+// 決められない古い記録だけ、いままでどおり名前で束ねる。記録は書き換えず、画面に出す1件だけを整える:
+// ・残した1件にIDが無ければ、束ねたIDを付ける(いまの名前・アイコンをIDで引けるように)
+// ・名前は、その人のいちばん新しい記録の名前(プロフィール表に登録があればそちらが勝つ)
 const rhythmRankingDedupeByUser=(rows)=>{
+  const list=Array.isArray(rows)?rows:[];
+  const asEntry=r=>({userName:r?.user_name||'名無しのブリーダー',breederId:(typeof r?.breeder_id==='string'&&r.breeder_id)?r.breeder_id:undefined});
+  const entries=list.map(asEntry);
+  const bridge=typeof breederIdBridgeFrom==='function'?breederIdBridgeFrom(entries):null;
   const byUser=new Map();
-  (rows||[]).forEach(r=>{
-    const name=r?.user_name||'名無しのブリーダー';
-    const cur=byUser.get(name);
+  list.forEach((r,i)=>{
+    const e=entries[i];
+    const id=(typeof resolveBreederIdFor==='function'?resolveBreederIdFor(e,bridge):e.breederId)||null;
+    const key=id?`id:${id}`:`name:${e.userName}`;
+    const cur=byUser.get(key)||{best:null,latest:null,id};
     // その人のいちばん良い1件(並べ方と同じ決まり。同点なら JUST MARVELOUS が多い方・先に出した方)
-    if(!cur||rhythmRankingCompareRows(r,cur)<0)byUser.set(name,r);
+    if(!cur.best||rhythmRankingCompareRows(r,cur.best)<0)cur.best=r;
+    const t=rhythmRankingRowTime(r);
+    const lt=cur.latest?rhythmRankingRowTime(cur.latest):-Infinity;
+    if(!cur.latest||(Number.isFinite(t)&&(!Number.isFinite(lt)||t>lt)))cur.latest=r;
+    byUser.set(key,cur);
   });
-  return [...byUser.values()].sort(rhythmRankingCompareRows);
+  return [...byUser.values()].map(({best,latest,id})=>{
+    const latestName=latest?.user_name;
+    const needId=id&&!(typeof best?.breeder_id==='string'&&best.breeder_id);
+    const needName=latestName&&latestName!==best?.user_name;
+    return (needId||needName)?{...best,...(needId?{breeder_id:id}:{}),...(needName?{user_name:latestName}:{})}:best;
+  }).sort(rhythmRankingCompareRows);
 };
 // Supabaseの生の行を画面表示用の形へ整える。partyには判定内訳等の詳細をJSONで持たせている
 // (種族チャレンジがpartyへ育て方の詳細を持たせているのと同じ、列を増やさない考え方)。
