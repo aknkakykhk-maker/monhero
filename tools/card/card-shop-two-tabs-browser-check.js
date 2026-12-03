@@ -124,6 +124,11 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       const press = (t) => t.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(買う|購入する|はい|開ける|買って開ける)$/.test(x.textContent.trim())); if (b) b.click(); return !!b; });
       await Promise.all([press(A), press(B)]);
       await A.sleep(3000);
+      // ★決まった3秒だけでは、ほかの検査と同時に回して重いときに結果が出る前に読んでしまう(2026-12-03)。
+      //   両方のタブが「パックが出た」か「足りません」になるまで待つ(最大20秒)
+      const settled = async (t) => (await packShown(t)) || (await t.page.evaluate(() => /足りません/.test(document.body.innerText || '')));
+      for (let w = 0; w < 40 && !((await settled(A)) && (await settled(B))); w++) await A.sleep(500);
+      await A.sleep(500);
       const shown = [await packShown(A), await packShown(B)];
       const after = await read(A.page);
       return { before, after, shown };
