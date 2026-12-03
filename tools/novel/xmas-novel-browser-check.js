@@ -143,13 +143,17 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       const keysAfter = await page.evaluate(() => Object.keys(localStorage).sort());
       // 裏で動くゲーム本体が書くキー(ノベルと関係ない)は数えない。クリスマス・ノベルの名前のキーだけ見る
       const added = keysAfter.filter((k) => !keysBefore.includes(k) && /^mh_.*(xmas|novel)/.test(k));
-      check(`③ ${vp.label}: 新しく書いたクリスマスのキーは mh_xmas_novel_v1 と分岐の地図の mh_xmas_novel_route_v1(r1126-102)だけ`, added.every((k) => k === 'mh_xmas_novel_v1' || k === 'mh_xmas_novel_route_v1'), added.join(','));
+      // 読んでよいキーは、事件簿の進み具合・分岐の地図(r1126-102)・周の記録(2026-12-01 の周ごとの一発正解。docs/spec/SAVE_DATA.md)だけ
+      const NOVEL_KEYS = ['mh_xmas_novel_v1', 'mh_xmas_novel_route_v1', 'mh_xmas_novel_runs_v1'];
+      check(`③ ${vp.label}: 新しく書いたクリスマスのキーは ${NOVEL_KEYS.join('・')} だけ`, added.every((k) => NOVEL_KEYS.includes(k)), added.join(','));
       await page.locator('[data-xmas-novel-to-title]').click();
       await page.locator('[data-xmas-novel-endings]').click();
+      // 綴じた結末(r1126-115 追記23): 見た結末だけ頁が押せる。押すと調書の窓に名前と綴じた日時が出る(見ていない頁は押せない)
       const seenList = await page.locator('[data-xmas-novel-ending][data-seen]').count();
-      const atText = await page.locator('[data-xmas-novel-ending-at]').first().innerText().catch(() => '');
-      check(`③ ${vp.label}: エンドヒストリーに、見たものだけ名前と日時が出る(見ていないのは？？？)`, seenList === 1 && /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/.test(atText), `見た ${seenList} 日時 ${atText}`);
       await shot('08-ending-list');
+      await page.locator(`[data-xmas-novel-ending="${ending}"][data-seen]`).click();
+      const atText = await page.locator('[data-xmas-novel-ending-file] [data-xmas-novel-ending-at]').first().innerText().catch(() => '');
+      check(`③ ${vp.label}: 綴じた結末に、見たものだけ頁が押せて、押すと綴じた日時が出る`, seenList === 1 && /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}/.test(atText), `見た ${seenList} 日時 ${atText}`);
 
       // ③-2 エンディングの記録から見返す(カーテンコールまで)。幕が下りる/上がる演出が出て、保存は変わらない
       const before = await page.evaluate(() => localStorage.getItem('mh_xmas_novel_v1'));
@@ -166,6 +170,8 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       check(`③ ${vp.label}: 記録から見返すと、カーテンコールまで流れて幕が出る`, replayEnd === ending && curtainSeen > 0, `end=${replayEnd} 幕=${curtainSeen}`);
       check(`③ ${vp.label}: 見返しでは保存が変わらない`, before === after);
       await tap('[data-xmas-novel-to-endings]');
+      await page.waitForTimeout(300);
+      await tap('[data-xmas-novel-ending-back]'); // 綴じた結末の「‹ 戻る」(左上に固定)で起動画面へ
       await page.waitForTimeout(300);
 
       // ④

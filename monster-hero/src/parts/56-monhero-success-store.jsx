@@ -160,6 +160,8 @@ const msxNormRun = (raw, SUC) => {
       if (!ps || ps.id !== s.id) return {};
       return { showPend: { s: ps, won: p.won === true, turn: s.turn, opp: msxIsObj(p.opp) ? p.opp : null, gameover: p.gameover === true } };
     })(),
+    // おまかせ育成(2026-12-03 足した項目・56-monsuc-omakase.jsx): 方針・名場面・見たか。無い保存は持たない
+    ...(raw.omakase && typeof msxOmaNormRun === 'function' && msxOmaNormRun(raw.omakase) ? { omakase: msxOmaNormRun(raw.omakase) } : {}),
     rev: msxNum(raw.rev, 0), // 保存の版番号(r1115-200 3b・足した項目)。保存のたびに +1。無い保存は 0
     // 期のはじめの控え(期の区切りの演出で増えた分を出す。2026-11-13 足した項目・無い保存は null のまま)
     ki: msxIsObj(raw.ki) && Number.isInteger(raw.ki.p) && Number.isFinite(raw.ki.fame) && Number.isFinite(raw.ki.power) ? { p: Math.max(0, Math.min(9, raw.ki.p)), fame: Math.round(Math.min(1e7, raw.ki.fame * kiFameMul)), power: raw.ki.power } : null,
@@ -190,6 +192,10 @@ const msxNormBoxMon = (m) => {
   return {
     ...m,
     gen: Math.max(1, Math.min(999, Math.floor(msxNum(m.gen, 1)))), techs: tm.techs,
+    // 受け継いだ技の元の種(「受け継ぐもの」β3 の試し・足すだけ)。文字の組だけ残し、持っている技のものに絞る。無ければ持たない
+    ...(msxIsObj(m.techFrom) ? (() => { const o = {}; Object.entries(m.techFrom).slice(0, 64).forEach(([id, sp]) => { const cid = msxTechCanon(id); if (typeof cid === 'string' && typeof sp === 'string' && sp.length <= 24 && tm.techs.includes(cid)) o[cid] = sp; }); return Object.keys(o).length ? { techFrom: o } : { techFrom: undefined }; })() : {}),
+    // 持ち主が選んだ「受け継がせる技」(r1119-005 (3)・足すだけ)。持っている技のときだけ残す
+    ...(typeof m.teachTech === 'string' ? { teachTech: tm.techs.includes(msxTechCanon(m.teachTech)) ? msxTechCanon(m.teachTech) : undefined } : {}),
     mast: tm.mast, fav: Array.isArray(m.fav) ? m.fav.filter((k) => MSX_STATS.includes(k)).slice(0, 3) : [],
     titles: Array.isArray(m.titles) ? m.titles.filter((x) => typeof x === 'string').slice(0, 64) : [],
     id: m.id.slice(0, 64), species: m.species.slice(0, 24), nick: msxStr(m.nick, 8), colors: msxColors(m.colors),
@@ -227,6 +233,11 @@ const msxNormAssist = (raw) => {
 //   新しいキー mh_monsuc_techpick_v1 = { v:1, base:{ 種族: { 升: 技id } }, mon:{ マスモンボックスの子のid: { 升: 技id } } }。升 = `${ランク}-${間合い}`。
 //   育成を始めるときに、その種族(または合体で生まれた子)の分を育成の状態 techPick へ写す(芯 data/monhero-success.js の techPick)。既存のキーは変えない。
 //   読めない値は _broken へ写して空で始める。項目が無い・壊れた升は「並びの1つ目」(芯の techPickNorm と同じ)
+// 「受け継ぐもの」で教える技(r1119-005 (3)・β3 の試し): 持ち主がマスモン・メモモンの画面で選んだ技。新しいキー(既存の箱の保存は書き換えない)
+//   形 { v: 1, mon: { 子のid: 技id } }。読めない・壊れているときは空。選んでいない子は「おまかせ(いちばん大きい技)」
+const MSX_TEACH_KEY = 'mh_monsuc_teach_v1';
+const msxTeachRead = () => { try { const raw = JSON.parse(localStorage.getItem(MSX_TEACH_KEY) || 'null'); const o = {}; if (msxIsObj(raw) && msxIsObj(raw.mon)) Object.keys(raw.mon).slice(0, 400).forEach((k) => { const v = raw.mon[k]; if (k.length <= 64 && typeof v === 'string' && v.length <= 48) o[k] = v; }); return o; } catch (_) { return {}; } };
+const msxTeachWrite = (id, tech) => { try { const o = msxTeachRead(); if (typeof tech === 'string' && tech) o[id] = tech; else delete o[id]; localStorage.setItem(MSX_TEACH_KEY, JSON.stringify({ v: 1, mon: o })); return true; } catch (_) { return false; } };
 const MSX_PICK_KEY = 'mh_monsuc_techpick_v1';
 const msxNormPickMap = (raw) => { const o = {}; if (!msxIsObj(raw)) return o; Object.keys(raw).slice(0, 32).forEach((c) => { if (/^[1-5]-[0-3]$/.test(c) && typeof raw[c] === 'string' && raw[c].length <= 48) o[c] = raw[c]; }); return o; };
 const msxNormTechPick = (raw) => {

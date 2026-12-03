@@ -25,7 +25,7 @@ const sandbox = {}; sandbox.globalThis = sandbox;
 vm.runInNewContext(fs.readFileSync(path.join(LIB, 'se-synth.js'), 'utf8'), sandbox);
 const synth = sandbox.MH_SE_SYNTH.list;
 
-const srcText = (s) => `\`${path.basename(s.src)}\` の ${s.at || 0}秒から${s.dur ? ` ${s.dur}秒` : '終わりまで'}`;
+const srcText = (s) => s.aevalsrc ? `式から作る(予告編の柱時計の鐘と同じ・${s.dur}秒)` : `\`${path.basename(s.src)}\` の ${s.at || 0}秒から${s.dur ? ` ${s.dur}秒` : '終わりまで'}`;
 const stepText = (st) => {
   const [op, v] = Object.entries(st)[0];
   switch (op) {

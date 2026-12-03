@@ -6,7 +6,7 @@
 //
 //   事件簿の入口が絵の札(雪の夜のペンション+事件記録の表紙)で出て、押すと事件簿が開く
 //   あらすじ・登場人物の影・「あなたの記録」・序章の札が並ぶ。記録にエンドの数(◯/◯)は出さない(r1126-112 追記5)
-//   はじめての人は「まだ一頁も」、読み進めた人は最後に読んだ所・読んだ章の印・挟まれたリボン
+//   はじめての人は「まだ一頁も」、読み進めた人は最後に読んだ所・読んだ章の印・持っているしおり
 //   事件簿の保存(mh_xmas_novel_v1)は物語タブを開いただけでは書き換わらない(読むだけ・⑦)
 //   横にはみ出さない。実行時エラーが無い
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -96,7 +96,7 @@ const CASES = [{ id: 'first', save: null }, { id: 'reader', save: READER_SAVE }]
       else {
         check('reader: 最後に読んだ所(第四章)が出る', /第四章/.test(st.record), st.record);
         check('reader: 読んだ章の印が5つ灯る(序〜四)', (await page.locator('[data-xmas-story-record] .mh-xmas-pip[data-on]').count()) === 5);
-        check('reader: 挟まれたリボンが出る', (await page.locator('[data-xmas-story-record-ribbons]').count()) === 1);
+        check('reader: 持っているしおりが出る', (await page.locator('[data-xmas-story-record-ribbons]').count()) === 1);
       }
       check(`${c.id}: 横にはみ出さない`, st.wide);
       const after = await page.evaluate(() => localStorage.getItem('mh_xmas_novel_v1'));
@@ -104,6 +104,22 @@ const CASES = [{ id: 'first', save: null }, { id: 'reader', save: READER_SAVE }]
       await page.locator('[data-xmas-novel-open]').first().click();
       await page.waitForTimeout(1200);
       check(`${c.id}: 入口を押すと事件簿が開く`, (await page.locator('[data-xmas-novel]').count()) > 0);
+      // しおり帳(2026-11-30): 6本の枠・持っている数・説明。持っている物は開いた結末の数、まだの物は手がかりが出る
+      const book = page.locator('[data-xmas-novel-bookmarks]');
+      await book.waitFor({ timeout: 8000 }).catch(() => {});
+      check(`${c.id}: しおり帳に6本の枠が並ぶ`, (await page.locator('[data-xmas-novel-bookmark]').count()) === 6);
+      check(`${c.id}: しおり帳の「しおりとは」が常に出る`, (await page.locator('[data-xmas-novel-bookmarks-about]').count()) === 1);
+      check(`${c.id}: 持っている数`, (await book.getAttribute('data-owned').catch(() => '')) === (c.id === 'reader' ? '1' : '0'));
+      await page.locator('[data-xmas-novel-bookmark="ash"]').click();
+      check(`${c.id}: まだのしおりを押すと手がかりが出る`, (await page.locator('[data-xmas-novel-bookmark-hint]').count()) === 1);
+      if (c.id === 'reader') {
+        await page.locator('[data-xmas-novel-bookmark="red"]').click();
+        const nt = await page.locator('[data-xmas-novel-bookmark-note="red"]').innerText().catch(() => '');
+        check('reader: 持っているしおりを押すと、開いた章と結末の数が出る', /第一章/.test(nt) && /\d+ \/ \d+ 見た/.test(nt.replace(/\s+/g, ' ')), nt.replace(/\s+/g, ' '));
+        if (SHOT_DIR) { await book.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await page.screenshot({ path: path.join(SHOT_DIR, 'bookmark-book-390x844.jpg'), type: 'jpeg', quality: 82 }); }
+        await page.locator('[data-xmas-novel-bookmark="pink"]').click();
+        if (SHOT_DIR) { await page.waitForTimeout(300); await page.screenshot({ path: path.join(SHOT_DIR, 'bookmark-book-hint-390x844.jpg'), type: 'jpeg', quality: 82 }); }
+      }
       check(`${c.id}: 実行時エラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / '));
       await ctx.close();
     }

@@ -129,6 +129,13 @@ const HOME_V2_CSS = `
 .mh-home-v2 .mh-home-top .mh-tod-clock i{font-size:12px}
 .mh-home-v2 .mh-home-menu-bp{display:flex;align-items:center;gap:4px;margin-left:auto;color:#ffe08a;font-size:13px;font-weight:900}
 .mh-home-v2 .mh-home-menu-bp small{font-size:11px;color:#f4e7c3}
+.mh-home-v2 .mh-home-side-pair{position:absolute;z-index:7;right:calc(8px + env(safe-area-inset-right));top:58px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mh-home-v2 .mh-home-side-pair.has-band{top:140px}
+.mh-home-v2 .mh-home-side-pair .mh-home-side-ic{width:44px;height:44px}
+.mh-home-v2 .mh-home-side-pair .mh-home-side-lb{font-size:10px;line-height:1.1}
+.mh-home-v2 .mh-home-side-pair .mh-home-side-btn em{top:-7px;right:-7px}
+@media(orientation:landscape) and (max-height:600px){.mh-home-v2 .mh-home-side-pair,.mh-home-v2 .mh-home-side-pair.has-band{top:58px;gap:6px}}
+@container (min-width:700px) and (min-height:560px){.mh-home-v2 .mh-home-side-pair,.mh-home-v2 .mh-home-side-pair.has-band{top:66px}}
 .mh-home-v2 .mh-home-menu .mh-home-side-btn{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;min-height:46px;padding:5px 10px 5px 6px;border-radius:12px;background:#ffffff10;color:#fff;text-align:left}
 .mh-home-v2 .mh-home-menu .mh-home-side-btn:active{background:#ffffff26;transform:none}
 .mh-home-v2 .mh-home-menu .mh-home-side-ic{flex:0 0 34px;width:34px;height:34px}
@@ -909,15 +916,16 @@ function HomeScreenV2({
   },[homeBandCount]);
   const homeBandShow=homeBandCount?((homeBandIdx%homeBandCount)+homeBandCount)%homeBandCount:0;
   const homeBandGo=(step)=>{homeBandTouchRef.current.at=Date.now();setHomeBandIdx(i=>i+step);};
-  // メニュー☰(案A)。右の列(時計・更新履歴・ミッション・ギフト)と設定・ブリーダーP をここへまとめる。赤い数字は合計
-  //   ボタンはいつも描いておき(閉じているときは見えないだけ)、案内(チュートリアル)がミッション・ギフト・設定を指すときは開いておく
+  // メニュー☰(案A)。時計・更新履歴・設定・ブリーダーP をここへまとめる。赤い数字は合計。
+  //   ミッションとギフトは 2026-12-01 社長「もともとあったように外に見えてたほうが使いやすそう」で、HOME の右の列へ丸い入口を戻した(メニューの中の行も残す)。
+  //   だから ☰ の赤い数字の合計には数えない(二重に数えない)。ボタンはいつも描いておき(閉じているときは見えないだけ)、案内(チュートリアル)が設定を指すときは開いておく
   const [homeMenuOpen,setHomeMenuOpen]=React.useState(false);
   const homeMissionCount=missionClaimableCount(normalizeMissions(missions));
   const homeGiftCount=giftClaimableCount(gifts);
   // 更新履歴は未読の数(r1126-074 小5)。数が分からないときだけ1と数える
   const homeChangelogCount=Number(changelogUnreadCount)||0;
-  const homeMenuBadge=homeMissionCount+homeGiftCount+(hasUnreadChangelog?Math.max(1,homeChangelogCount):0);
-  const homeMenuSpot=`${spotClass('reward')||''}${spotClass('settings')||''}`.trim();
+  const homeMenuBadge=(hasUnreadChangelog?Math.max(1,homeChangelogCount):0);
+  const homeMenuSpot=`${spotClass('settings')||''}`.trim();
   React.useEffect(()=>{if(homeMenuSpot)setHomeMenuOpen(true);},[homeMenuSpot]);
   const homeMenuGo=(fn)=>()=>{setHomeMenuOpen(false);if(typeof fn==='function')fn();};
   // HOMEの助手コメントを出すか(2026-11-17 あっくん「助手のコメントのオンオフ」)。設定は 21-assistant.jsx の
@@ -959,10 +967,10 @@ function HomeScreenV2({
             {typeof TimeOfDayClock==='function'&&<TimeOfDayClock home/>}
             <span className="mh-home-menu-bp"><Coins size={14}/><small>ブリーダーP</small><CompactCount value={breederPoints}/></span>
           </div>
-          <button onClick={homeMenuGo(openMissions)} className={`mh-home-side-btn mh-home-mission${spotClass('reward')}`} aria-label="ミッション"><span className="mh-home-side-ic"><List size={18}/></span><span className="mh-home-side-lb">ミッション</span>
+          <button onClick={homeMenuGo(openMissions)} className="mh-home-side-btn mh-home-mission" aria-label="ミッション"><span className="mh-home-side-ic"><List size={18}/></span><span className="mh-home-side-lb">ミッション</span>
             {homeMissionCount>0&&<em>{homeMissionCount}</em>}
           </button>
-          <button onClick={homeMenuGo(openGiftBox)} className={`mh-home-side-btn mh-home-gift${spotClass('reward')}`} aria-label="ギフト"><span className="mh-home-side-ic"><Package size={18}/></span><span className="mh-home-side-lb">ギフト</span>
+          <button onClick={homeMenuGo(openGiftBox)} className="mh-home-side-btn mh-home-gift" aria-label="ギフト"><span className="mh-home-side-ic"><Package size={18}/></span><span className="mh-home-side-lb">ギフト</span>
             {homeGiftCount>0&&<em>{homeGiftCount}</em>}
           </button>
           <button onClick={homeMenuGo(openChangelog)} className="mh-home-side-btn mh-home-update" aria-label="更新履歴"><span className="mh-home-side-ic"><RefreshCcw size={17}/></span><span className="mh-home-side-lb">更新履歴</span>{hasUnreadChangelog&&(homeChangelogCount>0
@@ -970,6 +978,16 @@ function HomeScreenV2({
             ?<em className="mh-unread-badge" data-changelog-entry-count={homeChangelogCount} aria-label={`未読${homeChangelogCount}件`}>{homeChangelogCount>99?'99+':homeChangelogCount}</em>
             :<em className="mh-unread-badge" aria-label="未読あり">!</em>)}</button>
           <button onClick={homeMenuGo(onOpenSettings)} className={`mh-home-side-btn mh-home-settings${spotClass('settings')}`} aria-label="設定"><span className="mh-home-side-ic"><Settings size={18}/></span><span className="mh-home-side-lb">設定</span></button>
+        </div>
+        {/* ミッション・ギフトの入口(2026-12-01 社長「外に見えてたほうが使いやすそう」)。右の列に丸い入口を縦に並べる。受け取れる物があるときの赤い数字つき。
+            縦向きは裏クイックの札の置き場(札の右の空き)の下、横向き・広い画面は ☰ の下。メニューの中の同じ行も残す */}
+        <div className={`mh-home-side-pair${homeBandCount>0?' has-band':''}`} data-home-side-pair>
+          <button onClick={openMissions} className={`mh-home-side-btn mh-home-mission${spotClass('reward')}`} data-home-side-mission aria-label={homeMissionCount>0?`ミッション(受け取れる物${homeMissionCount}件)`:'ミッション'}><span className="mh-home-side-ic"><List size={20}/></span><span className="mh-home-side-lb">ミッション</span>
+            {homeMissionCount>0&&<em>{Math.min(99,homeMissionCount)}</em>}
+          </button>
+          <button onClick={openGiftBox} className={`mh-home-side-btn mh-home-gift${spotClass('reward')}`} data-home-side-gift aria-label={homeGiftCount>0?`ギフト(受け取れる物${homeGiftCount}件)`:'ギフト'}><span className="mh-home-side-ic"><Package size={20}/></span><span className="mh-home-side-lb">ギフト</span>
+            {homeGiftCount>0&&<em>{Math.min(99,homeGiftCount)}</em>}
+          </button>
         </div>
         {/* イベントの札(r1126-088・追記3): 札1枚分の場所を左右に送る。並びと送り方は上の homeBandSlides */}
         {homeBandCount>0&&<div className="mh-home-band" data-home-band={homeBandSlides[homeBandShow]}>

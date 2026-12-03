@@ -132,6 +132,57 @@ const raidXmasStoryCandidates = (totals, nowMs) => {
   return out.filter(Boolean);
 };
 
+// ---- レイドバトル(A)のモンヒロバトルの伸び方(社長決定 r1129 レイド 追記3・案3「段階の伸び＋連携」) ----
+//  ・黒いサンタのレイドバトル(A)の戦いだけ。グランドスラム(B)・ジャック・ほかの遊び(モンヒロビート・カード)には効かない。
+//  ・① 段階の伸び: 黒いサンタが受けるダメージが段階で ×1.1 / 1.2 / 1.3 / 1.4 / 1.5(最後の段階を倒したあとのサンタも 1.5)。
+//  ・② 連携: 前の攻撃と「違う味方」かつ「違う種類の技」(近い攻撃・距離の攻撃・固有技・アシカ)でつなぐと1段上がる。
+//     1段ごとに +5%、15段まで。同じ味方が同じ種類の技を続けるか、味方が倒れると段が半分(切り捨て)。
+//     段はターンの終わりにまとめて動く(そのターンの攻撃はみな、ターンの始めの段で数える)。
+//     だから、カードを選んでいるときの予測のダメージと、実際のダメージがずれない(どちらも getDmg を通る)。
+//  ・掛けるのは 60-app.jsx の getDmg の最後の掛け算だけ(画面に出る数字・レイドへ送る数がそのまま大きくなる)。
+// 2026-11-30 社長「バトルで出過ぎ」→ #8314(×1.2〜2.0・1段+10%)と前(伸びなし)の間くらいへ抑えた。すでに入ったダメージは変えない
+const RAID_XMAS_BATTLE_TIER_MULTS = Object.freeze([1.1, 1.2, 1.3, 1.4, 1.5]);
+const RAID_XMAS_CHAIN = Object.freeze({ perStage: 0.05, max: 15 });
+const RAID_XMAS_CHAIN_KIND_LABELS = Object.freeze({ melee: '近い攻撃', range: '距離の攻撃', unique: '固有技', teaching: 'アシカ' });
+const raidXmasChainInitial = () => ({ stage: 0, last: null });
+// 黒いサンタのレイドバトル(A)の敵か(グランドスラムは raidJackTier が b で始まる)
+const raidXmasIsChainEnemy = (enemy) => !!enemy && enemy.raidXmas === true && /^a[1-6]$/.test(String(enemy.raidJackTier || ''));
+const raidXmasChainStageOf = (chain) => {
+  const n = Math.floor(Number(chain && chain.stage) || 0);
+  return Math.min(RAID_XMAS_CHAIN.max, Math.max(0, n));
+};
+const raidXmasBattleTierMult = (enemy) => {
+  if (!raidXmasIsChainEnemy(enemy)) return 1;
+  const i = Math.min(RAID_XMAS_BATTLE_TIER_MULTS.length, Math.max(1, Number(String(enemy.raidJackTier).slice(1)) || 1)) - 1;
+  return RAID_XMAS_BATTLE_TIER_MULTS[i];
+};
+// getDmg に掛ける倍率(黒いサンタのレイドバトル以外は 1)
+const raidXmasBattleDamageMult = (enemy, chain) => {
+  if (!raidXmasIsChainEnemy(enemy)) return 1;
+  return raidXmasBattleTierMult(enemy) * (1 + RAID_XMAS_CHAIN.perStage * raidXmasChainStageOf(chain));
+};
+// 1ターンの攻撃を連携の段へ。attacks は使った順の [{ monId, kind }]、downed はそのターンに倒れた味方がいたか
+//   返り値 { stage, last, gained(上がった段の数), broke(同じ技を続けた), halvedByDown }
+const raidXmasChainStep = (chain, attacks, downed = false) => {
+  let stage = raidXmasChainStageOf(chain);
+  let prev = chain && chain.last && typeof chain.last === 'object' ? chain.last : null;
+  let gained = 0, broke = false;
+  (Array.isArray(attacks) ? attacks : []).forEach((a) => {
+    if (!a || !a.monId || !RAID_XMAS_CHAIN_KIND_LABELS[a.kind]) return;
+    const cur = { monId: String(a.monId), kind: a.kind };
+    if (prev) {
+      if (prev.monId === cur.monId && prev.kind === cur.kind) broke = true;
+      else if (prev.monId !== cur.monId && prev.kind !== cur.kind) gained += 1;
+    }
+    prev = cur;
+  });
+  stage = Math.min(RAID_XMAS_CHAIN.max, stage + gained);
+  if (broke) stage = Math.floor(stage / 2);
+  const halvedByDown = downed === true && stage > 0;
+  if (halvedByDown) stage = Math.floor(stage / 2);
+  return { stage, last: prev, gained, broke, halvedByDown };
+};
+
 // ---- 期間中のモンヒロバトルのごほうび1.5倍(r1119-172 追記「期間中のボーナス」③・社長の選択) ----
 //  ・期間はクリスマスのイベントと同じ(11/28 10:00〜12/31 4:00)。見るたびに時刻で決める(保存しない)。
 //  ・掛けるのは、モンヒロバトルのランで配るブリーダー経験値・絆経験値・ダイヤ(60-app.jsx の awardRunRewards)と、

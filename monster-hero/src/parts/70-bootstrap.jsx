@@ -3192,6 +3192,14 @@ const createAnimationStyle = () => {
     [data-enemy-motion="jack"] { --em-c: 251,146,60; }
     [data-enemy-motion="pumpkin"] { --em-c: 253,186,116; }
     [data-enemy-motion="santa"] { --em-c: 239,68,68; }
+    /* 黒いサンタのレイドバトルの連携の札(r1129 レイド 追記3)。段が上がると跳ねて光り、下がると揺れる。動くのは transform / opacity だけ */
+    @keyframes raidXmasChainUp { 0% { transform: scale(1); } 30% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    @keyframes raidXmasChainGlow { 0% { opacity: .95; } 100% { opacity: 0; } }
+    @keyframes raidXmasChainDown { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+    [data-raid-xmas-chain-anim="up"] { animation: raidXmasChainUp .5s ease-out; }
+    [data-raid-xmas-chain-anim="up"] > [data-raid-xmas-chain-glow] { animation: raidXmasChainGlow .9s ease-out forwards; }
+    [data-raid-xmas-chain-anim="down"] { animation: raidXmasChainDown .4s ease-in-out; }
+    @media (prefers-reduced-motion: reduce) { [data-raid-xmas-chain-anim] { animation: none !important; } [data-raid-xmas-chain-anim] > [data-raid-xmas-chain-glow] { animation: none !important; opacity: 0; } }
     /* ジャックのオーラ(段階1〜5でどんどん派手に)。色: 橙 → 金橙 → 紫 → 赤 → 虹金。動くのは transform / opacity だけ */
     [data-jack-aura-el] { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
     [data-jack-aura-el] > i { position: absolute; inset: 10% 8% 6%; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
@@ -3432,6 +3440,10 @@ const createAnimationStyle = () => {
     }
     [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-sheet][data-story-sheet] { height: auto !important; }
     [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-body] > p, [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-cast-tiny], [data-mh-view-rotation="true"] [data-event-story][data-story-still-on] [data-story-cast-tiny-empty] { display: none; }
+    /* 絵だけを見る段階(台本の行の stillOnly・2026-11-30 社長「最後の演奏の絵が隠れて見えないから、全部見える段階も作って」)。
+       台詞の枠・名札・ボタン・モンスターを消し、絵を画面いっぱいに見せる。背景と絵と「次へ」の全面ボタンだけ残す(タップで次へ) */
+    [data-event-story][data-story-still-only] > *:not([data-story-bg]):not([data-story-still]):not(button[aria-label="次へ"]) { display: none !important; }
+    [data-event-story][data-story-still-only] [data-story-still-area] { bottom: 0; }
     /* 一枚絵の行の場面の説明の帯は、読んだころ(4秒ほど)に消して絵を見せる */
     @keyframes storyStillBannerAway { 0% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
     [data-story-still-tate] { display: none; }

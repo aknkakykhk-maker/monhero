@@ -216,6 +216,15 @@ const SCAN = () => {
         await btn.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250);
       }
       // ② HOME のイベントの帯
+      //   帯は札を左右に送る作り(r1126-088 追記3)で、ひとりでに次の札へ進む。見えていない札は枠の外に置かれるので、
+      //   クリスマスの札を表(点の「N枚目を見る」)に出してから測る(裏の札を「はみ出し」と数えない)
+      const bandAt = await page.evaluate(() => [...document.querySelectorAll('.mh-home-band-slide')].findIndex((el) => el.hasAttribute('data-home-xmas-entry-strip')));
+      if (bandAt >= 0 && (await page.locator('.mh-home-band').getAttribute('data-home-band').catch(() => '')) !== 'xmas') {
+        await page.locator(`[data-home-band-dots] button[aria-label="${bandAt + 1}枚目を見る"]`).click({ timeout: 5000 }).catch(() => {});
+        await page.waitForFunction(() => document.querySelector('.mh-home-band')?.getAttribute('data-home-band') === 'xmas', null, { timeout: 5000 }).catch(() => {});
+        await page.waitForTimeout(700); // 送りの動きが止まるまで
+      }
+      check(`${vp.label}: HOME の帯でクリスマスの札を表に出せた`, bandAt < 0 || (await page.locator('.mh-home-band').getAttribute('data-home-band').catch(() => '')) === 'xmas');
       await scan('[data-home-xmas-entry]', 'HOMEの帯');
       // ③ イベントページの3タブ
       await page.locator('[data-home-xmas-entry]').first().click({ timeout: 8000 }).catch(() => {});

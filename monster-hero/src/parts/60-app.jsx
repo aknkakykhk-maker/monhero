@@ -2509,6 +2509,9 @@ function MonsterHeroGame() {
   // レジェンドブリーダーへの招待状を見たか(LEGEND_BREEDER_PASS_SEEN_KEY・2026-11-05)。立っていれば優待パス還元
   const [legendPassSeenFlag, setLegendPassSeenFlag] = useState(false);
   const [legendPassSeenLoaded, setLegendPassSeenLoaded] = useState(false);
+  // ビートランク80の優待券のお話を見たか(BEAT_RANK_PASS_SEEN_KEY・2026-11-30)。立っていれば全曲の EXPERT・MASTER が最初から開く
+  const [beatRankPassSeenFlag, setBeatRankPassSeenFlag] = useState(false);
+  const [beatRankPassSeenLoaded, setBeatRankPassSeenLoaded] = useState(false);
   // 助手とおしゃべりのお話を見たか(ASSISTANT_CHAT_STORY_SEEN_KEY)。読み終えるまで流さない
   const [assistantChatStorySeenFlag, setAssistantChatStorySeenFlag] = useState(false);
   const [assistantChatStorySeenLoaded, setAssistantChatStorySeenLoaded] = useState(false);
@@ -3638,6 +3641,9 @@ function MonsterHeroGame() {
   const raidXmasClaimingRef = useRef(false);    // クリスマスの報酬の受け取りを同時に2つ走らせない(ジャックとは別)
   const raidXmasLastClaimRef = useRef(0);       // クリスマスの報酬の問い合わせ(ジャックと同じく5分あける)
   const raidJackLastClaimRef = useRef(0);       // HOMEへ戻るたびに問い合わせ直さない(5分あける。戦闘のあとは0に戻して今すぐ確かめる)
+  // 黒いサンタのレイドバトル(A)の連携の段(35-raid-xmas.jsx の raidXmasChainStep・r1129 レイド 追記3)。
+  //   段はターンの終わりにだけ動く。getDmg(予測も実際も)はこの state を読む。pulse は段が動いたときの演出の合図
+  const [raidXmasChain, setRaidXmasChain] = useState(() => ({ ...raidXmasChainInitial(), pulse: 0, change: null }));
   const raidJackDamageRef = useRef(0);          // ジャックへ出したダメージの累計(オーバーキルも含む・実際に出した分すべて)
   // レイドバトル(A)のEXスキルは、EXを持つ味方ごとに2回まで(専用ルール。2026-10-04 ユーザー指示で1回から変更)。ほかの戦いは今までどおり
   // レイドバトルのプレゼントの豪華さ(段階): WAVEが無いので、戦闘ターンが進むほど上がる(2ターンごとに1段階。2026-10-06 ユーザー指示)
@@ -6060,6 +6066,16 @@ function MonsterHeroGame() {
     if (rhythmEventStoryStartedRef.current.includes(LEGEND_BREEDER_PASS_STORY_ID)) return;
     setRhythmEventStoryPending(LEGEND_BREEDER_PASS_STORY_ID);
   }, [legendPassSeenLoaded, legendPassSeenFlag, breederLevel?.level, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  // ビートランク80の優待券を、ビートランク80に届いたあとの HOME で1回だけ流す(2026-11-30 社長)。置き方は上の招待状と同じ。
+  // ランクは見るたびに経験値から数え直す(playerRankInfo)。見たか(飛ばしたか)は新しいキーの印
+  const beatRankNow = playerRankInfo(beatRank?.xp).rank;
+  useEffect(() => {
+    if (!beatRankPassSeenLoaded || beatRankPassSeenFlag) return;
+    if (!(Number(beatRankNow) >= RHYTHM_BEAT_RANK_PASS_RANK)) return;
+    if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
+    if (rhythmEventStoryStartedRef.current.includes(BEAT_RANK_PASS_STORY_ID)) return;
+    setRhythmEventStoryPending(BEAT_RANK_PASS_STORY_ID);
+  }, [beatRankPassSeenLoaded, beatRankPassSeenFlag, beatRankNow, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   // 助手とおしゃべりのお話を、公開のあとの最初の HOME で1回だけ流す(2026-10-14・社長の決定)。置き方は上の HELL のお話と同じ
   useEffect(() => {
     if (!EVENT_REPLAY_RELEASE_FLAGS.assistantChat) return;
@@ -7398,9 +7414,21 @@ function MonsterHeroGame() {
       //   中身(経験値・ポイントの合計・記録)は変えない。日付だけ。キーの名前・形はそのまま。フラグを先に立てて二重に戻さない
       //   (オートで挑むのごほうびは 96 の CARD_AUTO_REWARD_RESET_* で別に戻している)。ほかの日は何もしない
       await runDayReset20261107({ storeGet, storeSet });
-      const savedSeVolume = await storeGet('mh_se_volume', DEFAULT_VOLUME, false);
+      // 音量の目盛りを新しい曲線へ一度だけ置き換える(volumeCurveMigratePct の説明のとおり)。
+      //   控え → 印 → 値 の順に書く(途中で止まっても二重には置き換わらない)。保存の無い・読めない値は触らない(既定 30 のまま)
+      if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY, false, false)) {
+        const rawSe = await storeGet('mh_se_volume', null, false), rawBgm = await storeGet('mh_bgm_volume', null, false);
+        const nextSe = volumeCurveMigratePct(rawSe, 'se'), nextBgm = volumeCurveMigratePct(rawBgm, 'bgm');
+        if ((nextSe !== null || nextBgm !== null) && (await storeGet(VOLUME_CURVE_PREV_KEY, null, false)) === null) {
+          await storeSet(VOLUME_CURVE_PREV_KEY, { v: 1, se: nextSe !== null ? rawSe : null, bgm: nextBgm !== null ? rawBgm : null }, false);
+        }
+        await storeSet(VOLUME_CURVE_MIGRATED_KEY, true, false);
+        if (nextSe !== null) await storeSet('mh_se_volume', nextSe, false);
+        if (nextBgm !== null) await storeSet('mh_bgm_volume', nextBgm, false);
+      }
+      const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_VOLUME, false));
       setSeVolumeState(savedSeVolume);
-      const savedBgmVolume = await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false);
+      const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false));
       setBgmVolumeState(savedBgmVolume);
       const savedAudioMuted = !!await storeGet('mh_audio_muted', false, false);
       setQuickMuted(savedAudioMuted);
@@ -7656,7 +7684,7 @@ function MonsterHeroGame() {
         const legacyDate = await storeGet(`mh_changelog_seen_${type}`, legacyChangelogSeen, false);
         // ふるいはタブ別ではなく「いま存在するID全部」で行う。タブ別にすると、
         // 振り分けを変えたときに既読が消えて未読へ戻る
-        migratedSeen[type] = Array.isArray(savedIds) ? savedIds.filter(id=>CHANGELOG_ALL_IDS.has(id)) : changelogEntriesOfTab(type).filter(entry=>legacyDate && entry.date<=legacyDate).map(entry=>entry.id);
+        migratedSeen[type] = Array.isArray(savedIds) ? changelogSeenNormalize(savedIds) : changelogEntriesOfTab(type).filter(entry=>legacyDate && entry.date<=legacyDate).map(entry=>entry.id);
         if (!Array.isArray(savedIds)) await storeSet(`mh_changelog_seen_ids_${type}`, migratedSeen[type], false);
       }
       // ★一度きりの補正。時刻で出しはじめる項目(visibleFrom)を、出る前に既読にしてしまった端末がある。
@@ -8029,6 +8057,10 @@ function MonsterHeroGame() {
       }
       // レジェンドブリーダーへの招待状を見たか(優待パス還元の印・2026-11-05)。true のときだけ見た扱い
       try { setLegendPassSeenFlag((await storeGet(LEGEND_BREEDER_PASS_SEEN_KEY, false, false)) === true); setLegendPassSeenLoaded(true); } catch {}
+      // ビートランク80の優待券を見たか(2026-11-30)。true のときだけ見た扱い。
+      // ビートランクはモンヒロビートを開いたときに読むので、HOME でお話を流すかを決めるために起動時にも読む(経験値の多いほうを残す・書きこまない)
+      try { setBeatRankPassSeenFlag((await storeGet(BEAT_RANK_PASS_SEEN_KEY, false, false)) === true); setBeatRankPassSeenLoaded(true); } catch {}
+      try { const savedRank = normalizeBeatRank(await storeGet(BEAT_RANK_KEY, null, false)); setBeatRank((prev) => (prev && prev.xp >= savedRank.xp ? prev : savedRank)); } catch {}
       // 助手とおしゃべりのお話を見たか。おしゃべりの公開(assistantChat)のあとだけ読む
       if (EVENT_REPLAY_RELEASE_FLAGS.assistantChat) {
         try { setAssistantChatStorySeenFlag((await storeGet(ASSISTANT_CHAT_STORY_SEEN_KEY, false, false)) === true); setAssistantChatStorySeenLoaded(true); } catch {}
@@ -9451,6 +9483,15 @@ function MonsterHeroGame() {
     setLegendPassSeenFlag(true);
     try { storeSet(LEGEND_BREEDER_PASS_SEEN_KEY, true, false); } catch {}
   }, []);
+  // ビートランク80の優待券を「見た」にする(=優待券を受け取る)。本編で流したときだけ通す(回想・デバッグからは立てない)。
+  // 難易度の判定(rhythmDifficultyUnlocked)とヘルプは、印を見て書きかえる
+  RHYTHM_BEAT_RANK_PASS.on = beatRankPassSeenFlag === true;
+  useEffect(() => { HELP_PLAYER_FLAGS.beatRankPass = beatRankPassSeenFlag === true; }, [beatRankPassSeenFlag]);
+  const markBeatRankPassSeen = useCallback(() => {
+    RHYTHM_BEAT_RANK_PASS.on = true;
+    setBeatRankPassSeenFlag(true);
+    try { storeSet(BEAT_RANK_PASS_SEEN_KEY, true, false); } catch {}
+  }, []);
   // 助手とおしゃべりのお話を「見た」にする。回想の画面からは保存へ直接書かず、この関数を通す
   const markAssistantChatStorySeen = useCallback(() => {
     setAssistantChatStorySeenFlag(true);
@@ -9474,6 +9515,7 @@ function MonsterHeroGame() {
     rhythmHellStorySeen: rhythmHellStorySeenFlag,
     assistantChatStorySeen: assistantChatStorySeenFlag,
     legendBreederPassSeen: legendPassSeenFlag,
+    beatRankPassSeen: beatRankPassSeenFlag,
     tacticsTypesSeen: tacticsTypesStorySeenFlag,
     cardBattleIntroSeen: cardBattleIntroSeenFlag,
     monbeatCupEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(MONBEAT_CUP_STORY_ID),
@@ -14816,7 +14858,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       *fateAtkMult(livePermaBuff('fateStacks',null),slotIdx);
     // ★skillDmgMult … 運命のコイン(表4倍・裏0.5倍)・運命の輪(3倍・2倍)の「この技のダメージ」。ほかの呼び出しは渡さないので1倍
     // ★運命の輪の「敵の被ダメ+30%」は、モッチーの被ダメUP・サイコロックオンと同じ足し算の枠へ入れる
-    let finalDmg=Math.floor(attackerAtk*distMult*baseDmgMult*(Number(skillDmgMult)>0?Number(skillDmgMult):1)*totalBuffMult*(1.0+getWaveBuff('enemyTakenDmgBonus')+fateWheelEnemyTakenBonus(fateWheelRef.current)+tacticsExPsychoLockNow().enemyTakenBonus+additionalDmgMod+dreamPainTakenBonus(dreamPainRef.current)));
+    let finalDmg=Math.floor(attackerAtk*distMult*baseDmgMult*(Number(skillDmgMult)>0?Number(skillDmgMult):1)*totalBuffMult*(1.0+getWaveBuff('enemyTakenDmgBonus')+fateWheelEnemyTakenBonus(fateWheelRef.current)+tacticsExPsychoLockNow().enemyTakenBonus+additionalDmgMod+dreamPainTakenBonus(dreamPainRef.current))*raidXmasBattleDamageMult(enemy,raidXmasChain));
     if (isSecondOrLaterAtk) finalDmg=Math.floor(finalDmg*0.5);
     const specialRuleDifficulty=specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty);
     const elapsedTotalTurns=totalTurnCount+Math.max(0,turnCount-1);
@@ -14828,7 +14870,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       distanceBrokenDmg=applyUltimateDistanceBreak(turnPressedDmg,slotIdx,ultimateDistanceBreakLevels,specialRuleDifficulty,card.type);
     }
     return applyExtremeIntegerRule(distanceBrokenDmg,specialRuleDifficulty,'damageDealt');
-  }, [enemyDist, mainHero, atk, turnBuffs, permaBuffs, waveBuffs, distDmgBonus, distAptPct, ultimateDistanceBreakLevels, totalTurnCount, turnCount, wave, runMode, difficulty, extremeDifficulty, enemy, enemyIntent]); // wave は適性(タクティクス)と段階の特殊ルールが読む
+  }, [enemyDist, mainHero, atk, turnBuffs, permaBuffs, waveBuffs, distDmgBonus, distAptPct, ultimateDistanceBreakLevels, totalTurnCount, turnCount, wave, runMode, difficulty, extremeDifficulty, enemy, enemyIntent, raidXmasChain]); // wave は適性(タクティクス)と段階の特殊ルールが読む
 
   // 確定している追加ヒットまで含めた攻撃1枚の予測値。中央合計と各スロットで必ず同じ入口を使う。
   // ランダム会心は含めず、会心予約だけは実処理と同じ倍率を適用する。
@@ -15741,6 +15783,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     if(raidJackRunRef.current){
       raidJackRunRef.current.turns=Math.min(nextTurn,RAID_JACK_TURNS);
       if(nextTurn>RAID_JACK_TURNS){ finishRaidJack('turns'); return; }
+      // 黒いサンタのレイドバトル(A): ターンの終わりに連携の段を動かす(時間停止のターンは動かさず、次の本当のターンの終わりにまとめて)
+      if(raidJackRunRef.current.ev==='xmas'&&raidJackRunRef.current.kind==='a'&&nextTurn!==turnCount) advanceRaidXmasChain();
       // Aは 3 / 5 / 8 / 11 ターン目に、編成の全員の固有技が2段階ずつ・選んだアシカが1段階ずつ上がる(Bは成長しない)
       // レイドバトル専用: ターンが進むたびに味方全員が強くなり、自動回復の割合も上がる
       if(raidJackRunRef.current.kind==='a'&&nextTurn>=2&&nextTurn!==turnCount) raidJackTurnGrowth(nextTurn);
@@ -16220,6 +16264,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       if(!payable) return;
     }
     setIsBusy(true);
+    // 黒いサンタのレイドバトル(A)の連携: このターンに使った攻撃を、使った順に覚えておく。段はターンの終わり(advanceRaidXmasChain)でまとめて動く。
+    //   時間停止などで同じターンに2回来ても、足していく(倒れた子の印は、そのターンで最初に見たときのもの)
+    if(raidJackRunRef.current&&raidJackRunRef.current.ev==='xmas'&&raidJackRunRef.current.kind==='a'){
+      const run=raidJackRunRef.current;
+      const turnAttacks=usedCardEntries.filter(entry=>isAttackCard(entry.card)).map(entry=>{
+        const idx=entry.slotIdx!=null?entry.slotIdx:defaultSlot;
+        const mon=(isTacticsMode(runMode)?tacticsUnitsRef.current[idx]:null)||slots[idx];
+        const c=entry.card;
+        return { monId: mon?.id||null, kind: isAssistCard(c)?'teaching':c.type==='unique'?'unique':c.type==='range_atk'?'range':'melee' };
+      });
+      run.chainAttacks=[...(Array.isArray(run.chainAttacks)?run.chainAttacks:[]),...turnAttacks];
+      if(!Array.isArray(run.chainDownedBefore)) run.chainDownedBefore=(tacticsUnitsRef.current||[]).map(u=>!!(u&&normalizeTacticsUnit(u).downed));
+    }
     // ヘイト(試作): 使ったカードを、使った子のぶんとしてためる(同じ子の2枚目からは半分)
     if(tacticsHateOnFor(runMode)){
       const usesBySlot={};
@@ -18319,6 +18376,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       :{...card,evoLevel:0,uid:Math.random()});
     raidJackRunRef.current={ev:req.ev==='xmas'?'xmas':'jack',kind:isB?'b':'a',tierIndex:Math.min(Math.max(Math.floor(Number(req.tierIndex)||0),0),4),hitId:(req.ev==='xmas'&&raidJackSafeId(req.hitId))?req.hitId:raidJackMakeHitId(),eventId:raidJackSafeEventId(req.eventId),turns:1,finished:false,startLife:(!isB&&Number.isFinite(req.startLife)&&req.startLife>0)?Math.floor(req.startLife):null,pumpkin:!isB&&req.pumpkin===true};
     raidJackDamageRef.current=0;
+    setRaidXmasChain({ ...raidXmasChainInitial(), pulse: 0, change: null });
     setRaidJackResult(null);
     speciesChallengeBattleRunRef.current=null; battleScenarioRef.current=null;
     debugBattleRef.current=true; extremeRunRef.current=false; debugResultRef.current=false;
@@ -18354,6 +18412,29 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 山札・手札・捨て札にすでに配られているカードも、名前と段階をその場で差し替える
   // レイドバトル専用ルール: 1ターン進むごとに、味方全員の全ステータスが5%ずつ(RAID_JACK_TURN_GROWTH・掛け算で)上がり、
   // ライフ・ガッツの自動回復の割合が1.5%ずつ(RAID_JACK_TURN_REGEN_STEP)上がる。上がった上限のぶんは、いまのライフ・ガッツにも足す
+  // 黒いサンタのレイドバトル(A)の連携の段を、ターンの終わりに動かす(式は 35-raid-xmas.jsx の raidXmasChainStep)。
+  //   このターンに使った攻撃(processTurn が覚えた順)と、このターンに倒れた味方がいたかで決める
+  const advanceRaidXmasChain = () => {
+    const run=raidJackRunRef.current;
+    if(!run||run.ev!=='xmas'||run.kind!=='a') return;
+    const before=Array.isArray(run.chainDownedBefore)?run.chainDownedBefore:[];
+    const downed=(tacticsUnitsRef.current||[]).some((u,i)=>!!(u&&normalizeTacticsUnit(u).downed)&&!before[i]);
+    const attacks=Array.isArray(run.chainAttacks)?run.chainAttacks:[];
+    run.chainAttacks=[]; run.chainDownedBefore=null;
+    const prev=raidXmasChain;
+    const was=raidXmasChainStageOf(prev);
+    const step=raidXmasChainStep(prev,attacks,downed);
+    const dir=step.stage>was?'up':step.stage<was?'down':null;
+    run.chainMax=Math.max(run.chainMax||0,step.stage);
+    setRaidXmasChain({ stage:step.stage, last:step.last, pulse:dir?(Number(prev.pulse)||0)+1:(Number(prev.pulse)||0), change:dir?{ dir, from:was, to:step.stage, broke:step.broke, down:step.halvedByDown }:(prev.change||null) });
+    if(dir==='up'){
+      pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(2)}`, 'up');
+      addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
+    } else if(dir==='down'){
+      pushBattleLog(`連携が途切れた…(${step.broke?'同じ技を続けた':'味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');
+      addPopup(`連携 ${step.stage}段に…`, 'ally', 'text-slate-300 font-black text-xl');
+    }
+  };
   const raidJackTurnGrowth = (turn) => {
     const before = tacticsUnitsRef.current || [];
     const grown = before.map((unit) => {
@@ -21701,7 +21782,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const speciesRewardClaimed=difficultyId=>isSpeciesChallengeFirstRewardClaimed(speciesChallengeProgress,speciesChallengeSelection.speciesId,difficultyId);
           const speciesCleared=difficultyId=>isSpeciesChallengeCleared(speciesChallengeProgress,speciesChallengeSelection.speciesId,difficultyId);
           return (
-          <div data-mh-screen className="mhms-stage mhbs-screen relative overflow-hidden flex-1 flex flex-col h-full min-h-0 px-4 text-white" style={{paddingTop:'.35rem',paddingBottom:'.35rem'}}>
+          <div data-mh-screen data-tactics-big={tacticsDiff?'':undefined} className="mhms-stage mhbs-screen relative overflow-hidden flex-1 flex flex-col h-full min-h-0 px-4 text-white" style={{paddingTop:'.35rem',paddingBottom:'.35rem'}}>
+            {/* タクティクスの難易度の札は大きく(r1119-155 案A)。縦は札の余白・難易度名・倍率・報酬・挑戦ボタンを大きくし、案内は上・吹き出しは画面の下へ。
+                横の背の低い画面は札が2列で収まっているので、難易度名と倍率の字だけ大きく。ほかのモード(クラシック・クイックなど)の札は今のまま */}
+            {tacticsDiff&&<style>{TACTICS_DIFFICULTY_BIG_CSS}</style>}
             <RhythmModeSelectStage notes={false}/>
             <BattleScreenHead eyebrow="MONHERO BATTLE ・ SELECT LEVEL" title={mode.label} accentStyle={{color:mode.color}} disabled={!!battleTutorial} onBack={()=>setGameState(species?'SPECIES_CHALLENGE_SELECT':(battleSystemOf(battleMode).direct?'BATTLE_SYSTEM_SELECT':'BATTLE_MODE_SELECT'))}/>
             {/* 横向きの背の低い画面(844×390 など)では、札を左右2列(左=記録・倍率/右=報酬・ボタン)にして、
@@ -21775,7 +21859,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <div className="mhbt-score">
                           {/* 種族チャレンジの自己ベストは「種族 × 難易度」ごとに独立している */}
                           
-                          <b>{species?`${speciesRecord(key).bestScore.toLocaleString()} pt`:ranked?`${rec.score.toLocaleString()} pt`:`WAVE ${rec.wave}`}</b>
+                          {/* タクティクスで記録が無い難易度は、大きな「0 pt」ではなく小さな「未挑戦」(r1119-155 案A。難易度名より目立っていた) */}
+                          {tacticsDiff&&!species&&!(Number(rec.score)>0)&&!(Number(rec.wave)>0)?<span data-tactics-untried className="inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-black not-italic" style={{borderColor:'currentColor',opacity:.8}}>未挑戦</span>:
+                          <b>{species?`${speciesRecord(key).bestScore.toLocaleString()} pt`:ranked?`${rec.score.toLocaleString()} pt`:`WAVE ${rec.wave}`}</b>}
                           <small>{species?'この種族での自己ベスト':ranked?'自己ベストスコア':'最高到達WAVE'} ・ {species?`クリア ${speciesRecord(key).clears}回${speciesRecord(key).bestTurns!==null?` ／ 最短 ${speciesRecord(key).bestTurns}T`:''}`:ranked?`最高到達 WAVE ${rec.wave}`:`クリア ${rec.clears}回`}</small>
                         </div>
                         <div className="mhbt-cells" style={{gridTemplateColumns:`repeat(${rateCells(setting).length},minmax(0,1fr))`}}>{rateCells(setting).map(([label,value,boosted])=><div key={label}>{label}<b className={boosted?'underline decoration-2':''}>{value}</b></div>)}</div>
@@ -21783,7 +21869,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         {/* 実際のクリア付与と同じ関数を使い、表示専用の報酬値を持たない。 */}
                         <div className={`mhbt-reward min-h-[54px] flex items-center gap-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:self-start ${species&&speciesRewardClaimed(key)?'opacity-70':''}`} data-psyche-reward={key} data-species-reward-claimed={species?String(speciesRewardClaimed(key)):undefined}>
                           <span className={`shrink-0 whitespace-nowrap text-[10px] leading-tight font-black text-center ${species&&speciesRewardClaimed(key)?'text-slate-500':'text-fuchsia-200'}`}>クリア<br/>報酬</span>
-                          <div className="flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35]">{species?(()=>{const claimed=speciesRewardClaimed(key);return <><b className={`block text-[11px] ${claimed?'text-slate-500 line-through':'text-amber-200'}`}>超越の実 ×{speciesChallengeFirstClearReward(key)}</b><small className={`block text-[8px] font-black ${claimed?'text-emerald-300':'text-slate-400'}`}>{claimed?'✅ 受取済み（初回のみ）':'初回クリアのみ'}</small></>;})():<><b className="block text-[10px] text-white">経験値：{quick&&quickRewardPolicy!==QUICK_REWARD_POLICY_GROWTH?'0':quick?bonusLabel(setting.xp||setting.score):pro?`絆×${PRO_BOND_XP_MULT}・ブリーダー×${PRO_BREEDER_XP_MULT}`:'通常'}</b><b className="block text-[10px] text-fuchsia-100"><span aria-hidden="true">🌈</span> 虹のプシュケー：{applyQuickPsychePolicy(clearPsycheReward(key),battleMode,quickRewardPolicy)}個{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_PSYCHE?'（×2）':''}</b><b className="block text-[10px] text-amber-200">💎 ダイヤ：{quick?bonusLabel(setting.gold*(quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?2:1)):`×${setting.gold}`}{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?'（×2）':''}</b>{pro&&(heroProofReward>0?<b data-hero-proof-reward={key} className="block text-[10px] text-amber-100">🏅勇者の証：{heroProofReward}個</b>:<span aria-hidden="true" className="block text-[10px]">&nbsp;</span>)}{quick&&heroProofShardReward>0&&<b data-hero-proof-shard-reward={key} className="block text-[10px] text-amber-100">🎖️ 勇者の証片：{heroProofShardReward}個</b>}</>}</div>
+                          {/* 横の背の低い画面では箱が狭く、「経験値：絆×3・ブリーダー×1.5」が箱の右端にくっついて切れかかっていた。その大きさだけ折り返す(AT-2611E-115) */}<div className="flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35] [@media(orientation:landscape)_and_(max-height:520px)]:whitespace-normal">{species?(()=>{const claimed=speciesRewardClaimed(key);return <><b className={`block text-[11px] ${claimed?'text-slate-500 line-through':'text-amber-200'}`}>超越の実 ×{speciesChallengeFirstClearReward(key)}</b><small className={`block text-[8px] font-black ${claimed?'text-emerald-300':'text-slate-400'}`}>{claimed?'✅ 受取済み（初回のみ）':'初回クリアのみ'}</small></>;})():<><b className="block text-[10px] text-white">経験値：{quick&&quickRewardPolicy!==QUICK_REWARD_POLICY_GROWTH?'0':quick?bonusLabel(setting.xp||setting.score):pro?<><span className="whitespace-nowrap">{`絆×${PRO_BOND_XP_MULT}・`}</span><wbr/><span className="whitespace-nowrap">{`ブリーダー×${PRO_BREEDER_XP_MULT}`}</span></>:'通常'}</b><b className="block text-[10px] text-fuchsia-100"><span aria-hidden="true">🌈</span> 虹のプシュケー：{applyQuickPsychePolicy(clearPsycheReward(key),battleMode,quickRewardPolicy)}個{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_PSYCHE?'（×2）':''}</b><b className="block text-[10px] text-amber-200">💎 ダイヤ：{quick?bonusLabel(setting.gold*(quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?2:1)):`×${setting.gold}`}{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?'（×2）':''}</b>{pro&&(heroProofReward>0?<b data-hero-proof-reward={key} className="block text-[10px] text-amber-100">🏅勇者の証：{heroProofReward}個</b>:<span aria-hidden="true" className="block text-[10px]">&nbsp;</span>)}{quick&&heroProofShardReward>0&&<b data-hero-proof-shard-reward={key} className="block text-[10px] text-amber-100">🎖️ 勇者の証片：{heroProofShardReward}個</b>}</>}</div>
                         </div>
                         <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-1.5 pt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-4 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 [@media(orientation:landscape)_and_(max-height:520px)]:self-end"><div className="flex min-w-0 items-stretch gap-1.5 max-[359px]:flex-col">
                           {!species&&<button disabled={!!battleTutorial} onClick={()=>{setDifficulty(key);setShowWaveDetails(true);}} className="mhbt-pb disabled:opacity-40">📋 全WAVE詳細</button>}
@@ -23046,6 +23132,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
           onBack={()=>{raidJackReturnTierRef.current=0;setGameState(raidJackDebugForce&&!RELEASE_FLAGS.raidXmas?'RAID_JACK_DEBUG':'HOME');}}
+          /* ボーナスの札から、その遊び・画面へ(総点検 AT-2611E-313・393)。HOME の入口と同じ開き方。MFバトルカードは HOME に入口が出る人だけ */
+          bonusGoable={['rhythm','battle','costume','art',...(((EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&cardBattleIntroSeenFlag)||cardBattleDebugHome)?['card']:[])]}
+          onGoBonus={(id)=>{if(id==='rhythm'){if(RHYTHM_MODE_PUBLIC_RELEASE)openRhythmDemo();else setGameState('RHYTHM_INFO');return;}if(id==='battle'){openBattleSystemSelect();return;}if(id==='card'){setCardOrigin('home');setGameState('CARD_TOP');return;}if(id==='costume'){void (async()=>{setMarketExchangeError('');setRhythmEventPoints(await loadRhythmEventPoints());setGameState('BREEDER_MARKET');})();return;}if(id==='art'){setGameState('SETTINGS');}}}
           storyVersion={xmasStoryVersion} fightWays={xmasStoryFightWays} onReadChapter={openXmasStoryChapter} onFightChapter={(chapter,way)=>{void xmasQuickSettleThen(()=>fightXmasStoryChapter(chapter,way));}}
           /* レイドのタブの中身(今までのクリスマスのレイド画面そのまま) */
           raid={{ev:RAID_EVENT_XMAS,
@@ -23100,7 +23189,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(!list.length) return false;
           const teachingIds=getActiveTeachingCards().map(c=>c.id).slice(0,RAID_JACK_TEACHING_MAX);
           setRunMode(mode); setDifficulty('Normal'); setExtremeRun(false);
-          setRaidJackStartRequest({mode,kind,tierIndex,party:list.slice(0,1+RAID_JACK_ALLY_MAX),teachingIds,eventId:RAID_JACK_DEBUG_EVENT_ID,pumpkin:!isB&&opts&&opts.pumpkin===true});
+          // opts.ev==='xmas' は黒いサンタと戦う確認(デバッグ用のイベントid raid_xmas_debug で送る・端末の記録には書かない)
+          const xmasFight=!isB&&!!opts&&opts.ev==='xmas';
+          setRaidJackStartRequest({mode,kind,tierIndex,party:list.slice(0,1+RAID_JACK_ALLY_MAX),teachingIds,eventId:xmasFight?RAID_XMAS_EVENT.debugId:RAID_JACK_DEBUG_EVENT_ID,pumpkin:!isB&&opts&&opts.pumpkin===true,...(xmasFight?{ev:'xmas'}:{})});
           return true;
         }}/>)}
         {gameState==='SPECIES_CHALLENGE_DEBUG'&&(()=>{
@@ -25156,6 +25247,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             guardValueOf={guardValueOf} tacticsSlotGuardValue={tacticsSlotGuardValue}
             tacticsExInfo={tacticsExInfo} activateTacticsEx={activateTacticsEx} tacticsExCutin={tacticsExCutin} hamCounterFx={hamCounterFx} skipHamCounterFx={skipHamCounterFx}
             tacticsExIntroVisible={tacticsExIntroVisible} dismissTacticsExIntro={dismissTacticsExIntro} tacticsPandoraForms={tacticsPandoraForms} trickStartView={trickStartView} kyubiOrihimeStackMarks={kyubiOrihimeStackMarks} tacticsShields={isTacticsMode(runMode)&&tacticsExEnabled?[0,1,2,3].map(i=>tacticsExShieldAt(tacticsExState,i,tacticsExNow)):null} sweetStackView={sweetStackView} bowStackView={bowStackView} fateWheelView={fateWheelView} enemyConfuseTurns={enemyConfuseTurns} luckBanners={luckBanners}
+            raidXmasChain={raidXmasIsChainEnemy(enemy)?{ stage:raidXmasChainStageOf(raidXmasChain), max:RAID_XMAS_CHAIN.max, mult:raidXmasBattleDamageMult(enemy,raidXmasChain), tierMult:raidXmasBattleTierMult(enemy), pulse:raidXmasChain.pulse||0, dir:raidXmasChain.change?.dir||null }:null}
             tacticsExTurnUsed={tacticsExTurnUsed} passTacticsTurn={passTacticsTurn} tacticsHate={tacticsHate} tacticsHateOn={tacticsHateOnFor(runMode)} aiCopy={EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido?aiCopy:null} aiCopyPreviewDmg={EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido?aiCopyPredictedDmg(aiCopy):0} aiCopyHitting={!!(attackAnim&&aiCopyHitRef.current&&!isTacticsMode(runMode))} tacticsCoverSlot={tacticsExEnabled?tacticsExCoverSlot(tacticsExState,tacticsUnits,tacticsExNow):null}
             guts={guts} hand={hand} heroCardBonus={heroCardBonus} heroDist={heroDist}
             hp={hp} iceLockActive={iceLockActive} iceLockPreparing={iceLockPreparing} iceLockTurns={iceLockTurns}
@@ -25740,6 +25832,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // 助手とおしゃべりのお話は、本編で流したときだけ「見た」にする(回想・デバッグでは立てない)
           if(event&&event.id===ASSISTANT_CHAT_STORY_ID&&eventReplay.live&&!eventReplay.debug) markAssistantChatStorySeen();
           if(event&&event.id===LEGEND_BREEDER_PASS_STORY_ID&&eventReplay.live&&!eventReplay.debug) markLegendPassSeen();
+          if(event&&event.id===BEAT_RANK_PASS_STORY_ID&&eventReplay.live&&!eventReplay.debug) markBeatRankPassSeen();
           if(event&&event.id===TACTICS_TYPES_STORY_ID&&eventReplay.live&&!eventReplay.debug) markTacticsTypesStorySeen();
           // ハロウィン・ナイトの終章は、本編で見終えたら「流し直した」も立てる(はじめて見た人にも、もう流さない)
           if(event&&(event.id===RAID_JACK_ENDING_CLEARED_ID||event.id===RAID_JACK_ENDING_NOTCLEARED_ID)&&eventReplay.live&&!eventReplay.debug) markRaidJackEndingReplayed();
@@ -25772,6 +25865,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===ASSISTANT_CHAT_STORY_ID) markAssistantChatStorySeen();
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===LEGEND_BREEDER_PASS_STORY_ID) markLegendPassSeen();
+          if(eventReplay.live&&!eventReplay.debug&&event&&event.id===BEAT_RANK_PASS_STORY_ID) markBeatRankPassSeen();
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===TACTICS_TYPES_STORY_ID) markTacticsTypesStorySeen();
           if(eventReplay.live&&!eventReplay.debug&&event&&(event.id===RAID_JACK_ENDING_CLEARED_ID||event.id===RAID_JACK_ENDING_NOTCLEARED_ID)) markRaidJackEndingReplayed();
           // MFバトルカードのはじまりは、飛ばしたら HOME のまま(入口から入れる)
@@ -25789,7 +25883,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           setEventReplay(null);
         };
         return(
-        <div data-event-story={eventReplay.id} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
+        <div data-event-story={eventReplay.id} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
@@ -26106,7 +26200,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <div key={e} className="flex flex-col items-center gap-1"><AssistantFace who={a} size={64} accent={a.accent} expression={e}/><span className="text-[8px] text-slate-400 font-black">{e}</span></div>
                 ))}</div>
                 <div className="mt-2 grid grid-cols-4 gap-2">{exprs.map(e=>(
-                  <img key={e} src={`${a.imageDir}/${a.imagePrefix}_${e}.PNG`} alt={`${a.name} ${e}`} loading="lazy" className="w-full rounded-lg bg-slate-900"/>
+                  <img key={e} src={typeof assistantArtFile==='function'?assistantArtFile(`${a.imageDir}/${a.imagePrefix}_${e}.PNG`):`${a.imageDir}/${a.imagePrefix}_${e}.PNG`} alt={`${a.name} ${e}`} loading="lazy" className="w-full rounded-lg bg-slate-900"/>
                 ))}</div>
               </div>
             ))}

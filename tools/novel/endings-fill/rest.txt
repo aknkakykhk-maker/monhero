@@ -1,0 +1,46 @@
+# おまけ(7個)・通常(3個)・助手の解決(3個)・真グッドの書き足し
+docs/progress/event-xmas-2026/SCRIPT.md || O-2 || O-10 || 帯 ||  || (帯)毛布の端から、7本の黒いフードがのぞいている。どれが誰なのか、寝顔を見るまで分からない
+docs/progress/event-xmas-2026/SCRIPT.md || O-10 || O-11 || もちまる || — || 「……朝ごはんだっちー。……黒いサンタさんたち、起きるっちー」
+docs/progress/event-xmas-2026/SCRIPT.md || O-11 || O-12 || 帯 ||  || (帯)7人の黒いサンタが、いっせいに、むくりと起き上がった。そのうち1人は、まだ、ケーキのお皿を抱えていた
+docs/progress/event-xmas-2026/SCRIPT.md || O-12 || O-13 || ドラ || happy || 「……おでじゃないぞ。おで、2皿だけだ」
+docs/progress/event-xmas-2026/SCRIPT.md || O-13 || O-14 || 黒羽 || — || 「(フードを脱ぎながら)……二度と着ないからな。……写真は、撮っていないだろうね」
+docs/progress/event-xmas-2026/SCRIPT.md || O-14 || O-15 || えるびん || happy || 「……ごめん、7枚撮った」
+docs/progress/event-xmas-2026/SCRIPT.md || O2-4 || O2-10 || 帯 ||  || (帯)その夜、ひじかけ椅子の前には、ココアと毛布と、なぜか枕が3つ置かれた
+docs/progress/event-xmas-2026/SCRIPT.md || O2-10 || O2-11 || ドラ || troubled || 「……針がないと、おで、眠れないぞ」
+docs/progress/event-xmas-2026/SCRIPT.md || O2-11 || O2-12 || ソラシド || normal || 「では、子守歌で。……ワトソンくん、お願いします」
+docs/progress/event-xmas-2026/SCRIPT.md || O2-12 || O2-13 || ワトソンくん || normal || 「了解しました。……ぐぅ……ぐぅ……」
+docs/progress/event-xmas-2026/SCRIPT.md || O2-13 || O2-14 || あつ || happy || 「それ、ばこっちゃんのいびきのまねじゃん！笑」
+docs/progress/event-xmas-2026/SCRIPT.md || O3-3 || O3-10 || みゅあ || excited || 「ほら！ クッキー、なくなってるぢゃん！ サンタさん、来たんだよ！ 勘、当たってたぢゃん！」
+docs/progress/event-xmas-2026/SCRIPT.md || O3-10 || O3-11 || ドラ || troubled || 「(口のまわりのくずを、そっとぬぐう)……おで、何も知らない」
+docs/progress/event-xmas-2026/SCRIPT.md || O3-11 || O3-12 || きき || troubled || 「……ドラさんの帽子から、また、くずが落ちてまつ」
+docs/progress/event-xmas-2026/SCRIPT.md || O3-12 || O3-13 || 帯 ||  || (帯)カードの裏には、太い字で、返事が書き足されていた。『じしゅは しません。おいしかったです。 サンタ』
+docs/progress/event-xmas-2026/SCRIPT.md || O3-13 || O3-14 || みゅあ || surprise || 「……ほらね！？ サンタさんぢゃん！！」
+docs/progress/event-xmas-2026/SCRIPT.md || O4-2 || O4-10 || 帯 ||  || (帯)プレゼント交換のくじは、3周した。誰のプレゼントも、最後は、ちゃんと誰かの手に渡った
+docs/progress/event-xmas-2026/SCRIPT.md || O4-10 || O4-11 || ももすけ || happy || 「ねえ、来年も、こうしようね！ ゲームの中じゃなくて、こっちで！」
+docs/progress/event-xmas-2026/SCRIPT.md || O4-11 || O4-12 || きゅうこ || normal || 「……ほい。来年も、耳あて、持ってくるよ」
+docs/progress/event-xmas-2026/SCRIPT.md || O4-12 || O4-13 || 帯 ||  || (帯)テーブルの隅のゲーム機は、朝まで、誰にも触られなかった。画面は、ずっと暗いままだった。……たぶん
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || O5-1 || O5-10 || 帯 ||  || (帯)次の朝。台所の床の4つめの扉は、どこにも見当たらなかった。調理台の陰には、ふつうの床板があるだけ
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || O5-10 || O5-11 || みゅあ || troubled || 「ひめちん、どこ行ったの……？ サンタの帽子とノートだけ、テーブルに置いてあるんだけど……」
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || O5-11 || O5-12 || 帯 ||  || (帯)ノートの最後の頁の小さな数は、まだ、少しずつ増え続けていた。誰も書いていないのに
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || O5-12 || O5-13 || 帯 ||  || (帯)頁の端には、ほかの数より少しだけ大きな字で、ひとこと。『ネジ 1本』
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || O6-1 || O6-10 || 帯 ||  || (帯)『100000』と書いた頁を閉じると、筒の中の白衣の影が、ほんの少しだけ、満足そうに見えた。……気のせいかもしれない
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || O6-10 || O6-11 || きき || troubled || 「……博士さん。大成功でつ。……でも、もう、自分で入っちゃだめでつ」
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || O6-11 || O6-12 || 帯 ||  || (帯)台所へ戻ると、4つめの扉は、もう、どこにも無かった。ききのノートの扉の欄には、ちゃんと『3』と書いてある
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || O6-12 || O6-13 || 帯 ||  || (帯)ポケットの中で、ネジが1本、ころりと鳴った。数えないでおいたはずのネジだった
+docs/progress/event-xmas-2026/arcs/N-small-r1126-115-32.md || O7-1 || O7-10 || 帯 ||  || (帯)次の朝。吹きだまりの上に突き出ていた手袋は、いつの間にか、ピースから、グーに変わっていた
+docs/progress/event-xmas-2026/arcs/N-small-r1126-115-32.md || O7-10 || O7-11 || ドラ || troubled || 「……掘ったほうが、いいか？」
+docs/progress/event-xmas-2026/arcs/N-small-r1126-115-32.md || O7-11 || O7-12 || ソラシド || troubled || 「……掘ると、山道が、また塞がる気がします」
+docs/progress/event-xmas-2026/arcs/N-small-r1126-115-32.md || O7-12 || O7-13 || 帯 ||  || (帯)山道があいたのは、それから3日後だった。ふもとの人たちは、吹きだまりの中から、扇風機と、そりと、白衣を1着、掘り出した。中身は、無かった
+docs/progress/event-xmas-2026/arcs/N-small-r1126-115-32.md || O7-13 || O7-14 || 帯 ||  || (帯)白衣のポケットには、メモが1枚。『次は、雪を溶かすドライヤー号で来ます』
+docs/progress/event-xmas-2026/SCRIPT.md || N-14 || N-17 || 帯 ||  || (帯)ふもとへ下りる車の窓から、ペンションの屋根が、雪の中に小さく見えた。煙突から、細い煙が1本だけ、まだ上っていた
+docs/progress/event-xmas-2026/SCRIPT.md || N-17 || N-18 || 帯 ||  || (帯)その年のクリスマス会は、開かれなかった。マフラーは、渡せる人の首にだけ巻かれ、残りは、ホールの椅子の上に、1本ずつ、そっと置いていかれた
+docs/progress/event-xmas-2026/SCRIPT.md || N-16 || N-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DKN1-15 || DKN1-17 || 帯 ||  || (帯)ききは、ノートを閉じなかった。閉じたら、線を引いた名前のことまで、終わりにしてしまう気がした
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DKN1-17 || DKN1-18 || きき || troubled || 「……次は、数えるのを、もっと早く始めまつ。……線を、引かなくていいように」
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DKN1-16 || DKN1-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DM-myua.md || DMN1-17 || DMN1-20 || 帯 ||  || (帯)柱時計の前に並んだランタンは、1つずつ、みゅあの手で片づけられた。火の消えた灯りの数は、もう戻らない人の数と、同じだった
+docs/progress/event-xmas-2026/arcs/DE-erubin.md || DE1-19 || DE1-22 || 帯 ||  || (帯)その写真は、えるびんのカメラの中で、いちばん新しい1枚になった。開くたびに、真ん中に写った自分が、少しだけ照れくさそうに笑っていた
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DK1-17 || DK1-20 || 帯 ||  || (帯)閉じたノートの表紙に、みゅあが、毛糸で小さな星を縫いつけた。数えきった人への、ごほうびの印
+docs/progress/event-xmas-2026/arcs/DM-myua.md || DM1-18 || DM1-21 || 帯 ||  || (帯)その日、みゅあは、もう一度だけ編み棒を出した。きゅうこのマフラーの端に、ひと目ずつ、長さを足していく。約束の日に、間に合うように
+docs/progress/event-xmas-2026/SCRIPT.md || G-19 || G-22 || 帯 ||  || (帯)夜。片づけの終わったホールで、柱時計が、正しい時刻に0時を打った。13回目の鐘は、もう、鳴らなかった
+docs/progress/event-xmas-2026/SCRIPT.md || G-22 || G-23 || 帯 ||  || (帯)もみの木の下の箱は、全部開けられて、空っぽになった。その空っぽの箱を、誰も片づけようとはしなかった。中身の代わりに、その夜のことが入っている気がしたから

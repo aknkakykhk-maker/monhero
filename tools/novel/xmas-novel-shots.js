@@ -3,6 +3,7 @@
 //   保存(mh_xmas_novel_v1)の「続き」を、撮りたい場面・行・派(f_A1)にして開き、「続きから」を押して撮る。
 //   撮る物は下の SHOTS。行は台本の番号(7-1-3a など)で書く
 // 使い方: node tools/novel/xmas-novel-shots.js <出力ディレクトリ>   (縦 390×844・2倍)
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --ghost-art  カノンの亡霊の絵と12年前のイチーカ(r1202-013)を縦と横で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-046   幕間と過去編(r1126-046)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-065   亡くなった人のシルエット(r1126-065)の組を縦と横で撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-071   改行の位置(r1126-071)の組を縦と横で撮る
@@ -19,6 +20,17 @@
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115wt  ワトソンくんの表情6枚を寄り・ふだん・引きで縦に撮る(絵の位置も出す・r1126-115 追記11①)
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115bm 真エンドのあとの変化(しおりの瞬間・予告・序章の違い)の組を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115xb 本編に足した強制バッド6つ(r1126-115 追記20)の選択・場面・エンドを撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115u  上書きの聖夜(r1126-115 追記32 案 N13)の選択・場面・エンドを撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --trailer9     予告編 第9版に挟む画面を 360×640 の2倍で撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115z  ワトソンくんの道(r1126-115 追記33)の組を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --assault     襲われる・死に近づく場面の演出(〔演出:…〕)を、台本を変えずに差し込んで撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --death-sil   死の場面の影の絵(遺体の行・2026-12-01)を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --pink-sil    影だけの夜の影絵(2人の絵・話し手の桃色の影・2026-12-01)を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --death-look  死の見せ方(登場人物の窓・倒れた帯)を縦と横で撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --past-cast    12年前の人5人の絵(過去編・もしもの道・上書きの聖夜)を縦と横で撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --shadow      黒いサンタの影が残る場面と消えた場面(r1129)を撮る
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --at137       総点検 137 立ち絵の顔の大きさと切れ方(縦と横)
+//         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --end-close   結末の題を最後に出す(結末の頭と締めの札の動き)を撮る
 //         node tools/novel/xmas-novel-shots.js <出力ディレクトリ> --r1126-115fx 読む画面の演出(紙・文字の出方・動きの途中)の組を撮る
 'use strict';
 const fs = require('fs');
@@ -150,6 +162,14 @@ const SHOTS_115_15 = [['1-out-kyuko', '0-20', 1, '外側 1件だけのセーブ�
   ['3-yuki-atsu', '3-1-5', 1, '第3章 雪の上の影(あつ)'], ['4-yuki-momo', '3-1-11', 1, '第3章 雪の上の影(ももすけの悲鳴)'], ['5-kako-kyuko', '8-3-7', 1, '第8章 12年前の聖夜(きゅうこ)'],
   ['6-q1-sora', '7-Q1-3a', 1, '第7章 疑われた助手(ソラシド)'], ['7-oikake-atsu', '6-7-4a', 1, '第6章 きゅうこを追うあつ'], ['8-kuroba-ikari', '2-1-3', 1, '第2章 楽譜が無い黒羽']]
   .map(([name, row, side, label]) => ({ name, row, side, label }));
+// 総点検 AT-2611E-137: 顔の大きさをそろえ、あつの指と腕が左端で切れないように当て直した。縦と横で、助手7人・ドラ・イチーカ・謎の客2人を撮る
+const SHOTS_AT137 = [];
+[['01-c8-atsu', '8-1-14a', 1, 'あつ派 第8章「謎は全て解けた!」(寄り)'], ['02-atsu', '8-1-3a', 1, 'あつ ふだん'], ['03-sora', '1-3-8', 1, 'ソラシド'], ['04-kyuko', '1-4-6', 1, 'きゅうこ'],
+  ['05-myua', '1-4-8', 1, 'みゅあ'], ['06-kiki', '1-5-5', 1, 'きき'], ['07-momo', '1-4-1', 1, 'ももすけ'], ['08-erubin', '1-3-13', 1, 'えるびん'], ['09-dra', '1-5-2', 1, 'ドラ'],
+  ['10-ichika', '1-3-10', 1, 'イチーカ'], ['11-kuroba', '2-1-3', 1, '黒羽'], ['12-shirase', '3-5-3', 1, '白瀬']].forEach(([name, row, side, label]) => {
+  SHOTS_AT137.push({ name: `${name}-tate`, row, side, label: `${label}(縦)` });
+  SHOTS_AT137.push({ name: `${name}-yoko`, row, side, land: true, label: `${label}(横)` });
+});
 // 謎の客2人の寄り・ふだん・引き(r1126-115 追記15 の続き)。1枚の全身の絵を助手と同じく切り分ける
 const SHOTS_115_15G = [['g1-kuroba-yori', '2-1-3', 1, '寄り 第2章 楽譜が無い黒羽'], ['g2-kuroba-fudan', '1-5-3', 1, 'ふだん 第1章 夕ごはんの黒羽'], ['g3-kuroba-hiki', '1-3-2', 1, '引き 第1章 黒羽の登場'],
   ['g4-shirase-yori', '3-5-4', 1, '寄り 第3章 窓辺の白瀬「12年前」'], ['g5-shirase-fudan', '3-5-3', 1, 'ふだん 第3章 窓辺の白瀬'], ['g6-shirase-hiki', 'IF1-2-16', 1, '引き もしも 扉の向こうの白瀬']]
@@ -257,6 +277,16 @@ const SHOTS_115PD = [
   { name: '64-ribbon', row: 'PD-3-4', side: 2, endings: ['END-G'], label: 'PD-3 崖の上のリボン' },
 ];
 // r1126-115 追記20 本編に足した強制バッド6つ(END-X9〜X14)
+// 黒いサンタの影は本当に現れた場面だけ(r1129): 影が残る帯・消えた選択肢と？？？の声
+const SHOTS_SHADOW = [
+  { name: 'sh01-a2b', row: 'A2b', side: 1, label: '第2章 A2b 待ちぶせの選択(影なし)' },
+  { name: 'sh02-q-voice', row: '1-6-3', side: 1, label: '第1章 ？？？の声(影が出てにじむ・端が暗い)' },
+  { name: 'sh03-a1b', row: 'A1b', side: 1, label: '第1章 ？？？の声のあとの選択(影は消える)' },
+  { name: 'sh07-b17-laugh', row: 'B-17', side: 1, label: 'END-B ？？？の笑い声(影が揺れる)' },
+  { name: 'sh04-4x3', row: '4-X-3', side: 1, label: '第4章 オルゴールの前の影(残す)' },
+  { name: 'sh05-10l6', row: '10-L-6', side: 1, label: '柱時計の前の影(残す)' },
+  { name: 'sh06-b16', row: 'B-16', side: 1, label: 'END-B 雪原の影(残す)' },
+];
 const SHOTS_115XB = [
   { name: 'xb01-a2c', row: 'A2c', side: 1, label: '第2章 A2c の選択' },
   { name: 'xb02-x9', row: 'XB-9-2-6', side: 1, label: 'END-X9 母屋の灯りが消える' },
@@ -266,6 +296,19 @@ const SHOTS_115XB = [
   { name: 'xb06-x13', row: 'XB-13-1-12', side: 1, label: 'END-X13 数を数え続ける' },
   { name: 'xb07-x14', row: 'XB-14-1-6s', side: 2, label: 'END-X14 黒い箱のカード' },
   { name: 'xb08-x14-end', row: 'X14-1', side: 2, label: 'END-X14 エンドの札' },
+];
+// r1126-115 追記32 次の案から足した小さな結末3つ(END-O7・G3・B2)
+const SHOTS_115NS = [
+  { name: 'ns01-a3', row: 'A3', side: 1, endings: ['END-G', 'END-O5', 'END-O6'], label: '第3章 A3 の③(O6 のあと)' },
+  { name: 'ns02-sled', row: 'IH-3-1-6', side: 2, endings: ['END-G', 'END-O5', 'END-O6'], label: 'END-O7 救助隊、到着' },
+  { name: 'ns03-glove', row: 'IH-3-2-9', side: 1, endings: ['END-G', 'END-O5', 'END-O6'], label: 'END-O7 吹きだまりの手袋' },
+  { name: 'ns04-o7', row: 'O7-1', side: 1, endings: ['END-G', 'END-O5', 'END-O6'], label: 'END-O7 エンドの札' },
+  { name: 'ns05-an20', row: 'AN20', side: 1, endings: ['END-G'], label: '序章 AN20 の選択(✦)' },
+  { name: 'ns06-letter', row: 'G3-8', side: 2, endings: ['END-G'], label: 'END-G3 きゅうこの書き置き' },
+  { name: 'ns07-g3', row: 'G3-12', side: 2, endings: ['END-G'], label: 'END-G3 誰もいないホールの柱時計' },
+  { name: 'ns08-an110', row: 'AN110', side: 1, endings: ['END-G'], label: '真ルート AN110 の選択(✦)' },
+  { name: 'ns09-dora', row: 'KB-8-2-5', side: 2, endings: ['END-G'], label: 'END-B2 「おでのだ」' },
+  { name: 'ns10-b2', row: 'B2-2', side: 1, endings: ['END-G'], label: 'END-B2 結びの1行' },
 ];
 // r1126-115 視点の編 えるびんの編
 const SHOTS_115PE = [
@@ -407,6 +450,23 @@ const SHOTS_108D = [
 ];
 // r1126-115 もしもの話 ④ 鳴りやまない鐘(銀のしおりを持っている人だけ)
 const Y_SEEN = ['END-G', 'END-G2', 'END-L1', 'END-L2'];
+// r1126-115 追記32 案 N13 上書きの聖夜(過去編 C12-7 のあと・白紙のしおりと I2 を見た人だけ)
+const U_SEEN = ['END-G', 'END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8', 'END-O', 'END-O2', 'END-O3', 'END-O4', 'END-G2', 'END-L1', 'END-L2', 'END-I2'];
+const SHOTS_115U = [
+  { name: 'u01-au0', row: 'AU0', side: 1, endings: U_SEEN, label: '過去編 C12-7 のあとの上書き' },
+  { name: 'u02-out', row: 'UW-1-3', side: 2, endings: U_SEEN, label: 'UW-1 画面の前(上書きしますか)' },
+  { name: 'u03-arrive', row: 'UW-2-6', side: 1, endings: U_SEEN, label: 'UW-2 12年前のホールのワトソンくん' },
+  { name: 'u04-rule', row: 'UW-3-7', side: 2, endings: U_SEEN, label: 'UW-3 1か所だけの決まり' },
+  { name: 'u05-au1', row: 'AU1', side: 1, endings: U_SEEN, label: 'AU1 3つの選択' },
+  { name: 'u06-hands', row: 'UW-4-12', side: 1, endings: U_SEEN, label: 'UW-4 針を戻す' },
+  { name: 'u07-bell', row: 'UW-5-12', side: 2, endings: U_SEEN, label: 'UW-5 正しい鐘' },
+  { name: 'u08-cliff', row: 'UW-7-6', side: 1, endings: U_SEEN, label: 'UW-7 崖の道' },
+  { name: 'u09-window', row: 'UW-8-10', side: 2, endings: U_SEEN, label: 'UW-8 窓の外の人' },
+  { name: 'u10-u1', row: 'U1-6', side: 1, endings: U_SEEN, label: 'END-U1 正しい鐘' },
+  { name: 'u11-u2', row: 'U2-4', side: 2, endings: U_SEEN, label: 'END-U2 ふもとの灯り' },
+  { name: 'u12-out3', row: 'OUT-UW3-3', side: 1, endings: U_SEEN, label: 'OUT-UW3 白紙の題字' },
+  { name: 'u13-u3-card', row: 'U3-5', side: 1, tap: 10, endings: U_SEEN, label: 'END-U3 エンドの札(もしも)' },
+];
 const SHOTS_115Y = [
   { name: '71-a2b-silver', row: 'A2b', side: 1, endings: Y_SEEN, label: 'しおりのあと 第2章 A2b の④' },
   { name: '72-pendulum', row: 'YL-1-6', side: 2, endings: Y_SEEN, label: 'YL-1 振り子の扉の彫り文字' },
@@ -418,6 +478,22 @@ const SHOTS_115Y = [
   { name: '78-y3', row: 'Y3-3', side: 2, endings: Y_SEEN, label: 'END-Y3 椅子が1つ多い' },
   { name: '79-out', row: 'OUT-YL-2', side: 1, endings: Y_SEEN, label: 'OUT-YL 画面の前で' },
   { name: '80-y2-card', row: 'Y2-4', side: 1, tap: 10, endings: Y_SEEN, label: 'END-Y2 エンドの札(もしも)' },
+];
+// r1126-115 追記33 ワトソンくんの道「十二の灯り」(真グッドのあと・第2章 A2 の⑤)
+const Z_SEEN = ['END-G'];
+const SHOTS_115Z = [
+  { name: 'z01-a2', row: 'A2', side: 1, endings: Z_SEEN, label: '真グッドのあと 第2章 A2 の⑤' },
+  { name: 'z02-lights', row: 'WZ-1-3', side: 2, endings: Z_SEEN, label: 'WZ-1 小さな灯り' },
+  { name: 'z03-shelf', row: 'WZ-1-8', side: 2, endings: Z_SEEN, label: 'WZ-1 物置の段(先回り)' },
+  { name: 'z04-mochi', row: 'WZ-2-11', side: 1, endings: Z_SEEN, label: 'WZ-2 階段の下(倒れた影)' },
+  { name: 'z05-door', row: 'WZ-5-12', side: 1, endings: Z_SEEN, label: 'WZ-5 開かない扉' },
+  { name: 'z06-dra', row: 'WZ-5-17', side: 2, endings: Z_SEEN, label: 'WZ-5 夜明けの扉' },
+  { name: 'z07-why', row: 'WZ-7-7', side: 2, endings: Z_SEEN, label: 'WZ-7 記録係(乱れ)' },
+  { name: 'z08-awz1', row: 'AWZ1', side: 1, endings: Z_SEEN, label: '0時まであと13分の選択' },
+  { name: 'z09-z1', row: 'Z1-6', side: 2, endings: Z_SEEN, label: 'END-Z1 次の頁の宛名' },
+  { name: 'z10-kyuko', row: 'WZ-8B-9', side: 1, endings: Z_SEEN, label: 'WZ-8B 雪の中の子守歌' },
+  { name: 'z11-z2', row: 'Z2-5', side: 1, endings: Z_SEEN, label: 'END-Z2 差出人のない小包' },
+  { name: 'z12-out', row: 'OUT-WZ-6', side: 2, endings: Z_SEEN, label: 'OUT-WZ 23時47分です' },
 ];
 // r1126-115 外側の短い話 ⑤ 次の頁(白紙のしおりを持っている人だけ)
 const W_SEEN = ['END-G', 'END-M1', 'END-M2', 'END-M3', 'END-M4', 'END-M5', 'END-X1', 'END-X2', 'END-X3', 'END-X4', 'END-X5', 'END-X6', 'END-X7', 'END-X8', 'END-O', 'END-O2', 'END-O3', 'END-O4', 'END-G2', 'END-L1', 'END-L2'];
@@ -497,7 +573,102 @@ const SHOTS_115BM = [
   { name: 'b07-clock', row: '0-41z[end_G=1]', side: 0, endings: ['END-G'], label: '序章 真エンドのあとだけの一行(振り子の音)' },
   { name: 'b08-hum', row: '1-1-10z[end_G=1]', side: 1, endings: ['END-G'], label: '第1章 真エンドのあとだけ(きゅうこの鼻歌・寄り)' },
 ];
-const LIST_ALL = process.argv.includes('--r1126-115xb') ? SHOTS_115XB : process.argv.includes('--r1126-115dm') ? SHOTS_115DM : process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115de') ? SHOTS_115DE : process.argv.includes('--r1126-115dk') ? SHOTS_115DK : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
+// 予告編 第9版(r1127-007・r1127-022)に挟む今の事件簿の画面。360×640 の2倍(= 動画の 720×1280)で撮る
+const VP_TRAILER = { width: 360, height: 640 };
+const SHOTS_TRAILER9 = [
+  { name: 'hall', row: '2-L-3', side: 1, vp: VP_TRAILER, label: '夜のホールと柱時計(封を切る音)' },
+  { name: 'letter', row: '2-L-4', side: 1, vp: VP_TRAILER, wait: 7000, label: '予告の手紙(赤い字)' },
+  { name: 'clue', row: '1-3-12c', side: 1, vp: VP_TRAILER, label: '手がかり帳「二通目の招待状」' },
+  { name: 'a1', row: 'A1', side: 0, vp: VP_TRAILER, label: '第1章 A1(どっちを手伝う？)' },
+  { name: 'kime-atsu', row: '8-1-14a', side: 1, vp: VP_TRAILER, label: 'あつの決め台詞' },
+  { name: 'kime-sora', row: '8-1-15s', side: 2, vp: VP_TRAILER, label: 'ソラシドの決め台詞' },
+];
+// r1126-115 追記32 N12 別の犯人の道「十三人目の黒いサンタ」(真グッド+きゅうこの編 END-PQ1 のあと)
+const SHOTS_N12 = [
+  { name: '01-aj0', row: 'AJ0', side: 1, endings: ['END-G', 'END-PQ1'], label: '第1章 幕間 C1-M の最後に出る新しい選択(もしも)' },
+  { name: '02-lantern', row: 'JS-1-8', side: 2, endings: ['END-G', 'END-PQ1'], label: 'JS-1 廊下の灯り' },
+  { name: '03-found', row: 'JS-2-13', side: 1, endings: ['END-G', 'END-PQ1'], label: 'JS-2 開かずの部屋(倒れた影+赤)' },
+  { name: '04-ribbon', row: 'JS-2-16', side: 2, endings: ['END-G', 'END-PQ1'], label: 'JS-2 結び直されたリボン' },
+  { name: '05-bell', row: 'JS-4-4', side: 1, endings: ['END-G', 'END-PQ1'], label: 'JS-4 13分早い鐘' },
+  { name: '06-aj3', row: 'AJ3', side: 2, endings: ['END-G', 'END-PQ1'], label: '強制バッドの分かれ目' },
+  { name: '07-aj1', row: 'AJ1', side: 1, endings: ['END-G', 'END-PQ1'], label: '推理・人を選ぶ' },
+  { name: '08-name', row: 'JS-6a-7', side: 2, endings: ['END-G', 'END-PQ1'], label: 'JS-6a 写真の裏' },
+  { name: '09-dora', row: 'JS-6b-13', side: 1, endings: ['END-G', 'END-PQ1'], label: '惨殺編 最後の灯り' },
+  { name: '10-pov', row: 'JS-P1-9', side: 2, endings: ['END-G', 'END-PQ1'], label: '犯人編 イチーカの目で' },
+  { name: '11-out', row: 'OUT-JS-2', side: 1, endings: ['END-G', 'END-PQ1'], label: 'OUT-JS 画面の前で' },
+];
+// 12年前の人5人の絵(2026-11-29)。過去編・もしもの道・上書きの聖夜で、名札だけだった人の立ち絵と、カノンの影。早い章の写真の手がかりは絵なしのまま
+const SHOTS_PAST_CAST = [];
+[['01-kanon', '12-1-4', 'C12-1 カノン'], ['02-kyuko-child', '12-1-6', 'C12-1 幼いきゅうこ'], ['03-grandfather', '12-2-5', 'C12-2 祖父'],
+  ['04-momosuke-child', '12-5-2', 'C12-5 幼いももすけ'], ['05-momosuke-mother', '12-5-4', 'C12-5 ももすけの母'], ['06-kanon-body', '12-6-1', 'C12-6 カノンの影(遺体)'],
+  ['07-if2-grandfather', 'IF2-1-3', 'もしもの道 IF2-1 祖父'], ['08-if2-kanon', 'IF2-3-3', 'もしもの道 IF2-3 カノン'],
+  ['09-uw-grandfather', 'UW-2-3', '上書きの聖夜 UW-2 祖父'], ['10-uw-kyuko-child', 'UW-5-14', '上書きの聖夜 UW-5 幼いきゅうこ'], ['11-uw-momosuke', 'UW-8-12', '上書きの聖夜 UW-8 ももすけの母'],
+  ['12-photo-clue', '4-1-6c', '第4章 写真の手がかり(絵を出さない)']].forEach(([name, row, label]) => {
+  const tap = name === '06-kanon-body' ? 1 : 0; // 章のはじめの行は章の札を1回送ってから撮る
+  SHOTS_PAST_CAST.push({ name: `${name}-tate`, row, side: 1, endings: U_SEEN, ...(tap ? { tap } : {}), label: `${label}(縦)` });
+  SHOTS_PAST_CAST.push({ name: `${name}-yoko`, row, side: 1, endings: U_SEEN, land: true, ...(tap ? { tap } : {}), label: `${label}(横)` });
+});
+// カノンの亡霊の絵(r1202-013・2026-12-02): 亡霊の白い影2つ・結末の一枚絵・明け方の雪原・12年前のイチーカ(ふつう・泣き顔)
+const SHOTS_GHOST_ART = [];
+[['01-ghost-window', 'KG-1-15', 'KG-1 窓の霜の白い影'], ['02-ghost-kneel', 'KG-4-6', 'KG-4 眠る子の枕もとの白い影'], ['03-ghost-door', 'KG-12-6', 'KG-12 開けた裏口の白い影'],
+  ['04-end-kg1-cg', 'KG1-10', 'END-KG1 一枚絵「開けた裏口」'], ['05-end-kg1-dawn', 'KG1-25', 'END-KG1 明け方の雪原'], ['06-end-kg3-dawn', 'KG3-7', 'END-KG3 明け方の雪原'],
+  ['07-ichika-child', '12-1-7', 'C12-1 幼いイチーカ'], ['08-ichika-child-cry', '12-6-3c', 'C12-6 幼いイチーカの泣き顔']].forEach(([name, row, label]) => {
+  SHOTS_GHOST_ART.push({ name: `${name}-tate`, row, side: 1, endings: U_SEEN, label: `${label}(縦)` });
+  SHOTS_GHOST_ART.push({ name: `${name}-yoko`, row, side: 1, endings: U_SEEN, land: true, label: `${label}(横)` });
+});
+// 死の見せ方(登場人物の窓・倒れた帯)を縦と横で撮る(死の見せ方の作り直し・docs/progress/event-xmas-2026/death-look/)
+const SHOTS_DL = [];
+[['p1-wz4', 'WZ-4-19', 1, ['END-G'], { kuroba: 'dead', mochimaru: 'dead' }, '登場人物の窓(記録係の聖夜・4人)'],
+ ['p2-c3', '3-1-17', 1, null, {}, '登場人物の窓(第3章・黒羽)'],
+ ['p3-intro', '1-6-4', 1, null, {}, '登場人物の窓(第1章・最初の夜の紹介)'],
+ ['m1-wz8a-7b', 'WZ-8A-7b', 1, ['END-G'], {}, '2人の遺体(あつ・きゅうこ)'],
+ ['m2-wz8a-7c', 'WZ-8A-7c', 1, ['END-G'], {}, '2人の遺体(続く行・暗転し直さない)'],
+ ['b1-kuroba', '3-1-4', 1, null, {}, '倒れた帯(第3章・黒羽)'],
+ ['b2-mochi', '10-3-7', 1, null, {}, '倒れた帯(第10章・もちまる)']].forEach(([name, row, side, endings, panel, label]) => {
+  SHOTS_DL.push({ name: `${name}-tate`, row, side, endings, panel, wait: name[0] === 'b' || name[0] === 'm' ? 7000 : 0, label: `${label}(縦)` });
+  if (name === 'p1-wz4' || name === 'b2-mochi') SHOTS_DL.push({ name: `${name}-move`, row, side, endings, panel, frames: name[0] === 'p' ? [400, 900, 1500, 2100, 2800, 3600, 4800] : [600, 2500, 4200, 4900, 5600, 7000], label: `${label}(動きの途中・縦)` });
+  SHOTS_DL.push({ name: `${name}-yoko`, row, side, endings, panel, wait: name[0] === 'b' || name[0] === 'm' ? 7000 : 0, land: true, label: `${label}(横)` });
+});
+// 死の場面の影の絵(2026-12-01・79-xmas-novel-sil-art.jsx の deaths_01〜21): 遺体の行を縦で撮る(--death-sil。--only で絞る)。文が出きって幕が明けるまで待つ
+const SHOTS_DEATH_SIL = [
+  ['3-1-4', 1, 'kuroba'], ['5-4-5', 1, 'shirase-sit'], ['10-1-4', 1, 'erubin-bed'], ['10-2-7', 1, 'momosuke'], ['10-3-7', 1, 'mochimaru'],
+  ['2-X-6a', 1, 'atsu-reach'], ['2-X-6s', 2, 'sorashido-reach'], ['5-X-4a', 1, 'atsu-desk'], ['5-X-4s', 2, 'sorashido-desk'], ['10-X-10a', 1, 'atsu-supine'], ['10-X-10s', 2, 'sorashido-supine'],
+  ['M5-5s', 1, 'atsu-sit'], ['M5-5a', 1, 'sorashido-sit'], ['12-6-1', 1, 'kanon'], ['DK-1-Z-5', 1, 'issa'], ['DK-8-X-9', 1, 'kiki'], ['JS-2-12', 1, 'kyuko'],
+  ['WZ-4-10', 1, 'ichika'], ['WZ-5-17', 1, 'dra'], ['WZ-6-16', 1, 'myua'], ['WZ-8A-7b', 1, 'atsu-kyuko'],
+  ['2-Y-13a', 1, 'atsu-twisted'], ['2-Y-13s', 2, 'sorashido-twisted'], ['1-X-9a', 1, 'atsu-side'], ['1-X-9s', 2, 'sorashido-side'], ['WZ-8A-14', 1, 'sorashido-side-fire'],
+].map(([row, side, name]) => ({ name: `dsil-${name}`, row, side, endings: ['END-G'], panel: {}, wait: 12000, label: `死の場面の影 ${name}(縦)` }));
+SHOTS_DEATH_SIL.push({ name: 'dsil-atsu-kyuko-yoko', row: 'WZ-8A-7b', side: 1, endings: ['END-G'], panel: {}, wait: 12000, land: true, label: '死の場面の影 2人(横)' });
+SHOTS_DEATH_SIL.push({ name: 'dsil-shirase-sit-yoko', row: '5-4-5', side: 1, endings: ['END-G'], panel: {}, wait: 12000, land: true, label: '死の場面の影 座る(横)' });
+// 影だけの夜(ピンクのしおりの話)の影絵(2026-12-01・79-xmas-novel-sil-art.jsx): 2人の絵と、話し手の桃色の影を縦で撮る(--pink-sil)
+const SHOTS_PINK_SIL = [
+  ['SK-1-6', 'p00-curtain-myua'], ['SK-E1-1', 'p01-mask'], ['SK-E1-9', 'p01-myua-speaker'], ['S1-6', 'p02-lower'], ['S1-7', 'p02-kiss'], ['S1-9', 'p03-lean'],
+  ['SK-D1-1', 'p04-shoulder'], ['S3-9', 'p05-cheek'], ['S4-3', 'p06-topple'], ['SK-H1-1', 'p07-candle'], ['S5-6', 'p08-hand'], ['S5-10', 'p09-tiptoe'],
+  ['SK-M1-6', 'p10-hug'], ['S7-9', 'p11-pile'], ['S8-3', 'p12-kagami'],
+].map(([row, name]) => ({ name: `pink-${name}`, row, side: 1, endings: ['END-G'], panel: {}, wait: 2200, label: `影だけの夜 ${name}(縦)` }));
+SHOTS_PINK_SIL.push({ name: 'pink-t0-title', row: 'SK-1-1', side: 1, endings: ['END-G'], panel: {}, wait: 2600, label: '影だけの夜の入口の題(縦)' });
+SHOTS_PINK_SIL.push({ name: 'pink-t1-got', row: 'R3-4', side: 1, tap: 2, tapY: 0.12, tapWait: 5200, endings: ['END-G', 'END-R1', 'END-R2'], label: 'ピンクのしおりを手に入れた(エンドの札)' });
+SHOTS_PINK_SIL.push({ name: 'pink-p11-pile-yoko', row: 'S7-9', side: 1, endings: ['END-G'], panel: {}, wait: 2200, land: true, label: '影だけの夜 毛布のかたまり(横)' });
+SHOTS_PINK_SIL.push({ name: 'pink-p02-kiss-yoko', row: 'S1-7', side: 1, endings: ['END-G'], panel: {}, wait: 2200, land: true, label: '影だけの夜 口づけ(横)' });
+// 襲われる・死に近づく場面の演出(〔演出:…〕・docs/progress/event-xmas-2026/assault-fx/)。台本は変えず、END-B の行に撮るときだけ差し込む
+const AX_DEMO = { 'B-3': ['hit', 'splat'], 'B-4': ['tunnel', 'pulse'], 'B-5': ['blur', 'tilt', 'hand'], 'B-8': ['fade'], 'B-9': ['tunnel', 'fade', 'culprit'], 'B-13': ['last'] };
+const SHOTS_AX = [
+  { name: 'ax1-hit', row: 'B-3', side: 1, ax: AX_DEMO, frames: [150, 350, 900, 1800], label: '衝撃' },
+  { name: 'ax2-tunnel-pulse', row: 'B-4', side: 1, ax: AX_DEMO, frames: [600, 1700, 2600], label: '視界狭まる・鼓動' },
+  { name: 'ax3-blur-tilt-hand', row: 'B-5', side: 1, ax: AX_DEMO, frames: [300, 600, 2600], label: 'ぼやける・傾く・手' },
+  { name: 'ax5-culprit', row: 'B-9', side: 1, ax: AX_DEMO, frames: [300, 600, 1200], label: '犯人の影(視界は重なって強く)' },
+  { name: 'ax6-last', row: 'B-13', side: 1, ax: AX_DEMO, frames: [800, 4000], label: '最後の思い' },
+  { name: 'ax6-last-yoko', row: 'B-13', side: 1, ax: AX_DEMO, land: true, frames: [4000], label: '最後の思い(横)' },
+  { name: 'ax5-culprit-yoko', row: 'B-9', side: 1, ax: AX_DEMO, land: true, frames: [600], label: '犯人の影(横)' },
+];
+// 結末の題を最後に出す(社長「最後に出るほうが臨場感ある」): 結末の頭(題が出ずに本文から)と、締めの「おしまい」の札の動き
+const SHOTS_ENDCLOSE = [
+  { name: 'ec1-start-x1', row: 'X1-1', label: '強制バッドの頭(題は出ず本文から)' },
+  { name: 'ec2-close-x1', row: 'X1-99', frames: [300, 1500, 2600, 4200, 5600], label: '強制バッドの締め(暗転→題→おしまい)' },
+  { name: 'ec3-start-g', row: 'G-1', label: '真グッドの頭' },
+  { name: 'ec4-close-g', row: 'G-21', frames: [5600], label: '真グッドの締め' },
+  { name: 'ec5-close-g-yoko', row: 'G-21', land: true, frames: [5600], label: '真グッドの締め(横)' },
+];
+const LIST_ALL = process.argv.includes('--ghost-art') ? SHOTS_GHOST_ART : process.argv.includes('--death-sil') ? SHOTS_DEATH_SIL : process.argv.includes('--pink-sil') ? SHOTS_PINK_SIL : process.argv.includes('--end-close') ? SHOTS_ENDCLOSE : process.argv.includes('--assault') ? SHOTS_AX : process.argv.includes('--at137') ? SHOTS_AT137 : process.argv.includes('--shadow') ? SHOTS_SHADOW : process.argv.includes('--death-look') ? SHOTS_DL : process.argv.includes('--past-cast') ? SHOTS_PAST_CAST : process.argv.includes('--n12') ? SHOTS_N12 : process.argv.includes('--trailer9') ? SHOTS_TRAILER9 : process.argv.includes('--r1126-115z') ? SHOTS_115Z : process.argv.includes('--r1126-115u') ? SHOTS_115U : process.argv.includes('--r1126-115xb') ? SHOTS_115XB : process.argv.includes('--r1126-115ns') ? SHOTS_115NS : process.argv.includes('--r1126-115dm') ? SHOTS_115DM : process.argv.includes('--r1126-115wt') ? SHOTS_115WT : process.argv.includes('--r1126-115-15g') ? SHOTS_115_15G : process.argv.includes('--r1126-115-15') ? SHOTS_115_15 : process.argv.includes('--r1126-115bm') ? SHOTS_115BM : process.argv.includes('--r1126-115fx') ? SHOTS_115FX : process.argv.includes('--r1126-115j') ? SHOTS_115J : process.argv.includes('--r1126-115pq') ? SHOTS_115PQ : process.argv.includes('--r1126-115w') ? SHOTS_115W : process.argv.includes('--r1126-115y') ? SHOTS_115Y : process.argv.includes('--r1126-108d') ? SHOTS_108D : process.argv.includes('--r1126-115pe') ? SHOTS_115PE : process.argv.includes('--r1126-115de') ? SHOTS_115DE : process.argv.includes('--r1126-115dk') ? SHOTS_115DK : process.argv.includes('--r1126-115pk') ? SHOTS_115PK : process.argv.includes('--r1126-115po') ? SHOTS_115PO : process.argv.includes('--r1126-115pm') ? SHOTS_115PM : process.argv.includes('--r1126-115h') ? SHOTS_115H : process.argv.includes('--r1126-115tk') ? SHOTS_115TK : process.argv.includes('--r1126-117') ? SHOTS_117 : process.argv.includes('--r1126-115pd') ? SHOTS_115PD : process.argv.includes('--r1126-115') ? SHOTS_115 : process.argv.includes('--r1126-108c') ? SHOTS_108C : process.argv.includes('--r1126-108b') ? SHOTS_108B : process.argv.includes('--r1126-108') ? SHOTS_108 : process.argv.includes('--spoil') ? SHOTS_SPOIL : process.argv.includes('--r1126-091') ? SHOTS_091 : process.argv.includes('--final') ? SHOTS_FINAL : process.argv.includes('--r1126-077') ? SHOTS_077 : process.argv.includes('--r1126-071') ? SHOTS_071 : process.argv.includes('--r1126-076') ? SHOTS_076 : process.argv.includes('--r1126-067') ? SHOTS_067 : process.argv.includes('--r1126-065') ? SHOTS_065 : process.argv.includes('--r1126-062') ? SHOTS_062 : process.argv.includes('--r1126-046') ? SHOTS_046 : process.argv.includes('--r1126-054') ? SHOTS_054 : process.argv.includes('--r1126-058') ? SHOTS_058 : SHOTS;
 
 //  --only <語>: 名前にその語を含む物だけ撮る(例: --only kuroba)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
@@ -516,7 +687,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
 
 (async () => {
-  const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'));
+  const { chromium } = require(fs.existsSync(path.join(ROOT, 'tools', 'node_modules', 'playwright')) ? path.join(ROOT, 'tools', 'node_modules', 'playwright') : 'playwright');
   fs.mkdirSync(OUT, { recursive: true });
   const server = await serve();
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
@@ -528,6 +699,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       const page = await (await browser.newContext({ viewport: sh.vp || (sh.land ? { width: 844, height: 390 } : { width: 390, height: 844 }), hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
       const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
       await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      if (sh.ax) { // 台本は変えずに、撮るときだけ行に〔演出〕(ax)を差し込む(配信JSの XMAS_NOVEL_AX_MOMENT の前で台本の行へ足す)
+        await page.route(/game-system\.compiled\.js/, async (route) => {
+          const res = await route.fetch();
+          const body = (await res.text()).replace('const XMAS_NOVEL_AX_MOMENT =', `(() => { const P = ${JSON.stringify(sh.ax)}; XMAS_NOVEL_SCRIPT.scenes.forEach((sc) => (sc.rows || []).forEach((r) => { if (P[r.id]) r.ax = P[r.id]; })); })();\nconst XMAS_NOVEL_AX_MOMENT =`);
+          await route.fulfill({ response: res, body });
+        });
+      }
       if (sh.frame) { // 見せ方を上書きして撮る(台本は変えない。配信JSの xmasNovelFrameOf の頭に1行足して返すだけ)
         await page.route(/game-system\.compiled\.js/, async (route) => {
           const res = await route.fetch();
@@ -541,7 +719,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_masu_migrated', true);
         put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
         put('mh_xmas_novel_v1', seed);
-      }, { cur: sh.list || sh.history ? null : { scene: at.scene, idx: at.idx, flags: { ...(sh.side ? { f_A1: sh.side } : {}), ...(sh.det ? { f_DET: sh.det } : {}), ...(sh.flags || {}) }, clues: [], ans: {}, panel: {} },
+      }, { cur: sh.list || sh.history ? null : { scene: at.scene, idx: at.idx, flags: { ...(sh.side ? { f_A1: sh.side } : {}), ...(sh.det ? { f_DET: sh.det } : {}), ...(sh.flags || {}) }, clues: [], ans: {}, panel: sh.panel || {} },
         ...(sh.endings ? { endings: sh.endings, endAt: Object.fromEntries(sh.endings.map((e) => [e, '2026-12-03T12:15:00.000Z'])) } : {}),
         ...(sh.list || LIST_ALL === SHOTS_046 ? { endings: ['END-G'], snaps: { C1: { scene: 'C1-1', idx: 0, flags: {}, clues: [], ans: {}, panel: {} } } } : {}) });
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
@@ -550,12 +728,20 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
-      await page.locator(sh.list ? '[data-xmas-novel-chapters]' : sh.history ? '[data-xmas-novel-endings]' : '[data-xmas-novel-continue]').click({ timeout: 8000 });
+      await page.locator(sh.list ? '[data-xmas-novel-map-open]' : sh.history ? '[data-xmas-novel-endings]' : '[data-xmas-novel-continue]').click({ timeout: 8000 });
+      if (sh.frames) { // 動きの途中を時間ごとに撮る(押してからのミリ秒)
+        const t0 = Date.now();
+        for (const ms of sh.frames) { await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); await page.screenshot({ path: path.join(OUT, `${sh.name}-${String(ms).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 82 }); }
+        console.log(`${errors.length ? 'NG' : 'OK'}: ${sh.name} ${sh.label} — ${sh.frames.length}枚${errors.length ? ` エラー ${errors[0]}` : ''}`);
+        if (errors.length) bad += 1;
+        await page.context().close();
+        continue;
+      }
       await page.waitForTimeout(sh.wait || 2600);
       // 文字送りを最後まで(1回だけ叩く。問いの行はそのまま)
       const row = await page.evaluate(() => { const r = document.querySelector('[data-xmas-novel]'); return r ? r.getAttribute('data-row') : null; });
       if (!sh.wait) await page.waitForTimeout(1200);
-      for (let t = 0; t < (sh.tap || 0); t += 1) { await page.mouse.click(195, 640); await page.waitForTimeout(t === sh.tap - 1 && sh.tapWait ? sh.tapWait : 1600); }
+      for (let t = 0; t < (sh.tap || 0); t += 1) { { const vp = page.viewportSize() || { width: 390, height: 844 }; await page.mouse.click(Math.round(vp.width / 2), Math.round(vp.height * (sh.tapY || 0.76))); } /* 横でも画面の中を押す */ await page.waitForTimeout(t === sh.tap - 1 && sh.tapWait ? sh.tapWait : 1600); }
       await page.screenshot({ path: path.join(OUT, `${sh.name}.jpg`), type: 'jpeg', quality: 82 });
       const rect = sh.rect ? await page.evaluate(() => {
         const img = document.querySelector('.mh-nv-fig img'); const box = document.querySelector('[data-xmas-novel-box]');
@@ -563,7 +749,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         const r = img.getBoundingClientRect(); const b = box ? box.getBoundingClientRect() : null; const fig = img.parentElement.getBoundingClientRect();
         return ` 絵 ${img.getAttribute('src').split('?')[0].split('/').pop()} 左${Math.round(r.left)} 上${Math.round(r.top)} 幅${Math.round(r.width)} 高${Math.round(r.height)} / 切れ目${Math.round(fig.bottom)} 文字の箱の上${b ? Math.round(b.top) : '-'}`;
       }) : '';
-      console.log(`${errors.length ? 'NG' : 'OK'}: ${sh.name} ${sh.label} — 画面の行 ${row}${rect}${errors.length ? ` エラー ${errors[0]}` : ''}`);
+      const probe = process.argv.includes('--probe') ? await page.evaluate(() => [...document.querySelectorAll('[data-xmas-novel-body]')].map((el) => { const lie = el.querySelector('.mh-nv-body-lie'); const r = lie ? lie.getBoundingClientRect() : null; return `${el.getAttribute('data-xmas-novel-body')}:${r ? `左${Math.round(r.left)} 上${Math.round(r.top)} 幅${Math.round(r.width)} 高${Math.round(r.height)}` : '-'}`; }).join(' / ')) : '';
+      console.log(`${errors.length ? 'NG' : 'OK'}: ${sh.name} ${sh.label} — 画面の行 ${row}${rect}${probe ? ` 遺体 ${probe}` : ''}${errors.length ? ` エラー ${errors[0]}` : ''}`);
       if (errors.length) bad += 1;
       await page.context().close();
     }

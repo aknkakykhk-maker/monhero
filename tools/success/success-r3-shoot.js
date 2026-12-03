@@ -111,7 +111,7 @@ const makeRun = async (kind) => {
     ['C4d', 'debutlose', ['cont', '@cupintro-go', '%quick']],
     ['Y1', 'win', ['cont', '@cupintro-go']], ['N1', 'winnew', ['cont', '@cupintro-go']], ['N2', 'winnew', ['cont', '@cupintro-go', '%go']], // 初めての大会: 結果だけ見るは押せず、理由が出る(r1115-057)
     ['Q1', 'mid', ['cont', /^⚔修行/]], ['Q6', 'mid', ['cont', /^⚔修行/]], ['Q7', 'mid', ['cont', /^⚔修行/, '$qok0']], // SHOT_SPECIES=Golem で撮ると、間合い適性(零 A・近 E・中 G・遠 G)で同じランクの技の率が分かれる(r1115-041)
-    ['Q4', 'mid', ['cont', /^⚔修行/, '$qok0']], ['Q5', 'mid', ['cont', /^⚔修行/, '$qok0', '$qok1']], ['Q2', 'mid', ['cont', /^⚔修行/, '@shugyo']], ['Q2b', 'mid', ['cont', /^⚔修行/, '@shugyo', '@qskip']], ['Q3', 'mid', ['cont', /^⚔修行/, '@shugyo', '@qskip', '@qnext']], // 修行の段の演出 → 「結果へ」(Fable ①-12)
+    ['Q4', 'mid', ['cont', /^⚔修行/, '$qok0']], ['Q5', 'mid', ['cont', /^⚔修行/, '$qok0', '$qok1']], ['Q2', 'mid', ['cont', /^⚔修行/, '$qok0', '@shugyo']], ['Q2b', 'mid', ['cont', /^⚔修行/, '$qok0', '@shugyo', '@qskip']], ['Q3', 'mid', ['cont', /^⚔修行/, '$qok0', '@shugyo', '@qskip', '@qnext']], // 修行の段の演出 → 「結果へ」(Fable ①-12)
     ['QL1', 'qhit', ['cont', /^⚔修行/, '$qok0', '@shugyo', '@qskip']], ['QL2', 'qmiss', ['cont', /^⚔修行/, '$qok0', '@shugyo', '@qskip']], ['QL3', 'qmix', ['cont', /^⚔修行/, '$qok0', '$qok1', '@shugyo', '@qskip']], // 技を覚えた/覚えられなかった/超修行で1つだけ(r1115-063)
     ['QH0', 'hplow', ['cont']], ['QH1', 'hpmid', ['cont', /^⚔修行/, '$qok0', '$qok1']], // 体力が足りない: ホームの修行が押せない/超修行だけ行けない(r1115-062)
     // 修行の段の演出(r1115-060): 超修行で2つ選び1つ当たり(qmix)。段ごとに待って撮る(0 一言 1.0秒 → STAGE 1・2 各2.6秒 → 編成のおかげ 2.4秒 → 技のくじ 2.8秒)
@@ -153,6 +153,8 @@ const makeRun = async (kind) => {
       await page.addInitScript((r) => { if (r) window.__MSC_BK_RESULT = r; }, process.env.SHOT_BK_RESULT || ''); // win / lose: 決勝のあとの表(勝った側の線が優勝の札へ)
       await page.addInitScript((k) => { if (k) window.__MSC_BK_T = k; }, Number(process.env.SHOT_BK) || 0); // SHOT_BK=<倍率> で、組み合わせ表の演出をゆっくりにして段ごとに撮る
       await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed());
+      // SHOT_LS='キー=値;キー=値' … 撮る前に端末の保存へ入れる(デバッグの切替の印など。例: mh_monsuc_dbg_uk3_v1=1 で「受け継ぐもの」β3 の試しの画面)
+      if (process.env.SHOT_LS) await page.addInitScript((kv) => { try { kv.split(';').filter(Boolean).forEach((p) => { const i = p.indexOf('='); if (i > 0) localStorage.setItem(p.slice(0, i), p.slice(i + 1)); }); } catch (e) {} }, process.env.SHOT_LS);
       // SHOT_CSS='…' … 撮る前にその CSS を足す(success-shoot.js と同じ口)
       if (process.env.SHOT_CSS) await page.addInitScript((css) => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }); }, process.env.SHOT_CSS);
       await page.addInitScript(() => { try { localStorage.setItem('mh_monsuc_beta_v1', JSON.stringify({ v: 1, seen: { open: 1, meal: 1, rank: 1, scn: 1, firstend: 1, prep: 1, turn: 1, train: 1, result: 1, rest: 1, shugyo: 1, cup: 1, match: 1, rematch: 1, event: 1, awake: 1, retire: 1 } })); /* β版の説明は monsuc-beta-browser-check.js が見る */ localStorage.setItem('mh_unlocked_monsters', JSON.stringify(['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Pixie', 'Undine', 'Kyubi'])); } catch (e) {} });
@@ -199,7 +201,7 @@ const makeRun = async (kind) => {
             if (st === 'cont') { const b = [...document.querySelectorAll('.msx button')].find((x) => /続きから|結果を見る/.test(x.innerText || '')); if (b) b.click(); return !!b; }
             if (/^w\d+$/.test(st)) return true; // 'w1000' は待つだけ
             if (st[0] === '=') { const [k, v] = st.slice(1).split(':'); const e = document.querySelector(`[data-monsuc-${k}]`); if (!e) return false; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); return true; } // '=k:文字' は [data-monsuc-k] の入力に文字を入れる
-            if (st.startsWith('$qok')) { const n = Number(st.slice(4)) || 0; const c = [...document.querySelectorAll('.q-card.ok, .q-cell.ok')][n]; if (!c) return false; c.click(); return true; } // '$qokN' は修行の「覚えられる技」の緑の札を上からN番目(0始まり)で選ぶ(r1113-034)
+            if (st.startsWith('$qok')) { const n = Number(st.slice(4)) || 0; const c = [...document.querySelectorAll('.q-card.ok, .q-cell.ok')][n]; if (!c) return false; c.click(); await new Promise((r) => setTimeout(r, 120)); const bs = [...document.querySelectorAll('.q-td-act button:not(.off)')]; const b = bs.find((x) => x.textContent.startsWith(n ? '2つ目' : '1つ目')) || bs[0]; if (b) b.click(); return true; } /* 押した技を枠にも入れる(r1129: 枠が空だと修行に行けない) */ // '$qokN' は修行の「覚えられる技」の緑の札を上からN番目(0始まり)で選ぶ(r1113-034)
             if (st[0] === '*') { const e = document.querySelector(st.slice(1)); if (e && !e.disabled) e.click(); return !!(e && !e.disabled); } // '*sel' は CSS の印で押す
             if (st === '@@h') { const b = document.querySelector('.msa-stagebox'); (window.__stageH = window.__stageH || []).push(b ? Math.round(b.getBoundingClientRect().height) : -1); return true; } // '@@h' は場の高さを覚える(番で変わらないかを見る)
             if (st[0] === '^') { const e = document.querySelector(`[data-msx-${st.slice(1)}]`); if (e) e.scrollIntoView({ block: 'start' }); return !!e; } // '^x' は [data-msx-x] が見出しの頭に来るところまでスクロール

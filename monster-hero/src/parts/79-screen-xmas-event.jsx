@@ -29,7 +29,8 @@ const xmasEventDateLabel = (iso, withYear = false) => {
   return `${y}${d.getUTCMonth() + 1}/${d.getUTCDate()}(${XMAS_EVENT_WEEK[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 };
 // 終わりは 4:00 ちょうどなので、画面には1分前の 3:59 と出す(ポスター・告知と同じ)
-const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())}`;
+// 終わりの「3:59」が夜か朝か紛らわしかった(総点検 AT-2611E-418)。午前0〜9時台は「午前」を付ける
+const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}`;
 
 // ボーナスのアイコン(10-core.jsx の _icon に無い形だけ、ここで描く)
 const XMAS_EVENT_ICON_PATHS = {
@@ -217,7 +218,9 @@ const xmasStoryNovelRecord = (save) => {
   const ends = sv.endAt && typeof sv.endAt === 'object' ? Object.values(sv.endAt).filter((t) => typeof t === 'string' && Number.isFinite(Date.parse(t))) : [];
   const lastEndAt = ends.length ? ends.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a)) : '';
   const ribbons = typeof xmasNovelBookmarks === 'function' ? xmasNovelBookmarks(sv.endings).map((id) => (typeof xmasNovelBookmarkOf === 'function' ? xmasNovelBookmarkOf(id) : null)).filter(Boolean) : [];
-  return { started: read.length > 0 || !!cur, pips, last, lastEndAt, ribbons };
+  //  真グッド(END-G)を見たか。結末のあとの一言を分ける(バッドエンドのあとに「読み終えた」と出さない・台帳 r1126-115 追記35)
+  const trueEnd = Array.isArray(sv.endings) && sv.endings.includes('END-G');
+  return { started: read.length > 0 || !!cur || ends.length > 0, pips, last, lastEndAt, ribbons, trueEnd };
 };
 const XmasStoryRecord = ({ save }) => {
   const r = xmasStoryNovelRecord(save);
@@ -228,20 +231,20 @@ const XmasStoryRecord = ({ save }) => {
         <span className="h-px flex-1 bg-gradient-to-r from-[#a3161f] to-transparent" aria-hidden="true" />
       </div>
       {!r.started ? (
-        <p data-xmas-story-record-empty className="mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#a59c87]" style={JA_LABEL_STYLE}>{jaWrap('まだ一頁も開かれていない。この記録の最初の読み手は、あなたです。')}</p>
+        <p data-xmas-story-record-empty className="mh-xmas-mincho py-2 text-[12px] leading-relaxed text-[#cfc5ae]" style={JA_LABEL_STYLE}>{jaWrap('まだ一頁も開かれていない。この記録の最初の読み手は、あなたです。')}</p>
       ) : (
         <div className="space-y-2">
           <div data-xmas-story-record-last>
-            <div className="text-[10px] font-bold tracking-[0.15em] text-[#8b8378]">最後に読んだ所</div>
+            <div className="text-[11px] font-bold tracking-[0.15em] text-[#b9af9b]">最後に読んだ所</div>
             {r.last ? (
               <div className="mh-xmas-mincho mt-0.5 text-[13px] font-black leading-snug" style={JA_LABEL_STYLE}>{jaWrap(r.last.chapter || '事件簿の外側')}{r.last.place ? <span className="ml-1.5 text-[11px] font-bold text-[#a59c87]">{r.last.place}</span> : null}</div>
             ) : (
-              <div className="mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]">続きの頁はありません(結末まで読みました)</div>
+              <div data-xmas-story-record-ended className="mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]" style={JA_LABEL_STYLE}>{jaWrap(r.trueEnd ? '続きの頁はありません(結末まで読みました)' : '結末の一つに辿り着きました。事件簿から、別の頁を開き直せます')}</div>
             )}
-            {r.lastEndAt && typeof xmasNovelDateText === 'function' ? <div className="mt-0.5 text-[10px] font-bold text-[#8b8378]">最後に結末を見た日 {xmasNovelDateText(r.lastEndAt)}</div> : null}
+            {r.lastEndAt && typeof xmasNovelDateText === 'function' ? <div className="mt-0.5 text-[11px] font-bold text-[#b9af9b]">最後に結末を見た日 {xmasNovelDateText(r.lastEndAt)}</div> : null}
           </div>
           <div data-xmas-story-record-chapters>
-            <div className="mb-1 text-[10px] font-bold tracking-[0.15em] text-[#8b8378]">読んだ章</div>
+            <div className="mb-1 text-[11px] font-bold tracking-[0.15em] text-[#b9af9b]">読んだ章</div>
             <div className="grid grid-cols-10 gap-1">
               {r.pips.map((p) => <span key={p.label} className="mh-xmas-pip mh-xmas-mincho" data-on={p.on ? '' : undefined}>{p.label}</span>)}
             </div>
@@ -249,7 +252,7 @@ const XmasStoryRecord = ({ save }) => {
           {r.ribbons.length > 0 && (
             <div data-xmas-story-record-ribbons className="flex items-end gap-1.5">
               {r.ribbons.map((b) => <span key={b.id} title={b.name} style={{ display: 'block', width: 8, height: 28, background: b.tone, clipPath: 'polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)', boxShadow: '0 2px 4px rgba(0,0,0,.6)' }} />)}
-              <span className="mh-xmas-mincho ml-1 text-[10px] tracking-[0.2em] text-[#a59c87]">挟まれたリボン</span>
+              <span className="mh-xmas-mincho ml-1 text-[10px] tracking-[0.1em] text-[#a59c87]">持っている栞(事件簿の「栞帳」で詳しく見られます)</span>
             </div>
           )}
         </div>
@@ -267,8 +270,18 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
     let alive = true;
     xmasStoryLoad().then((p) => { if (alive) setProgress(p); });
     // 事件簿の記録は読むだけ(書かない)
-    if (typeof xmasNovelLoad === 'function') xmasNovelLoad().then((sv) => { if (alive) setNovelSave(sv); }).catch(() => {});
-    return () => { alive = false; };
+    const loadNovel = () => { if (typeof xmasNovelLoad === 'function') xmasNovelLoad().then((sv) => { if (alive) setNovelSave(sv); }).catch(() => {}); };
+    loadNovel();
+    // 事件簿はこの画面の上に重ねて開くので、閉じてもこのタブは作り直されない。閉じたら読み直す(台帳 r1126-115 追記35・
+    //   前は開いたときに一度だけ読み、エンドを見て戻っても「まだ一頁も」のままだった)。閉じる時の書き込みを待つため、少しあとにもう一度読む
+    const timers = [];
+    const onPresence = () => {
+      if (typeof xmasNovelPresence !== 'undefined' && xmasNovelPresence.open) return;
+      loadNovel(); timers.push(setTimeout(loadNovel, 600));
+    };
+    const evName = typeof XMAS_NOVEL_PRESENCE_EVENT !== 'undefined' ? XMAS_NOVEL_PRESENCE_EVENT : '';
+    if (evName && typeof window !== 'undefined') window.addEventListener(evName, onPresence);
+    return () => { alive = false; timers.forEach((t) => clearTimeout(t)); if (evName && typeof window !== 'undefined') window.removeEventListener(evName, onPresence); };
   }, [version]);
   if (!progress) return <div className="py-6 text-center text-[11px] text-slate-300">読み込み中…</div>;
   const reached = xmasStoryReachedNo(progress);
@@ -292,17 +305,17 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
     <div data-xmas-story className="space-y-3">
       {!preMain && (
         <section data-xmas-novel-entry>
-          <div className="mh-xmas-case-tab mh-xmas-mincho" aria-hidden="true">事件記録　No.13</div>
+          <div className="mh-xmas-case-tab mh-xmas-mincho" aria-hidden="true">このイベントの物語</div>
           <button type="button" data-xmas-novel-open disabled={!novelOpen} onClick={() => { if (novelOpen) openXmasNovel({ force: allOpen }); }}
-            aria-label="事件簿を開く" className="mh-xmas-case pb-3 pt-[84px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100">
+            aria-label="事件簿を開く" className="mh-xmas-case pb-3 pt-[84px] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[20px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100">
             <span className="mh-xmas-case-bg" style={{ backgroundImage: `url(${XMAS_STORY_CASE_BG})` }} aria-hidden="true" />
             <span className="mh-xmas-case-glow" aria-hidden="true" />
             <span className="mh-xmas-case-file block">
-              <span className="mh-xmas-case-seal mh-xmas-mincho" aria-hidden="true">記録</span>
+              {/* 判子の「記録」は押せるボタンに見えるので置かない(総点検 AT-2611E-419) */}
               <span className="mh-xmas-case-series mh-xmas-mincho block text-[22px] font-black leading-tight">{typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.series : '事件簿'}</span>
               <span className="mh-xmas-mincho mt-0.5 block text-[13px] font-bold text-[#a59c87]">{typeof XMAS_NOVEL_GAME !== 'undefined' ? `―${XMAS_NOVEL_GAME.title}―` : ''}</span>
               <span className="mh-xmas-case-rule block" aria-hidden="true" />
-              <span className="mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]">{novelEnded ? '遊べる期間は終わりました(記録は残っています)' : typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.sub : ''}</span>
+              <span className="mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]" style={JA_LABEL_STYLE}>{jaWrap(novelEnded ? '遊べる期間は終わりました(記録は残っています)' : '推理のノベルゲーム。選んだ道で結末が変わります')}</span>
               <span className="mt-2.5 flex justify-end">
                 <span className="mh-xmas-case-go mh-xmas-mincho text-[14px]">事件簿を開く<ChevronRight size={18} /></span>
               </span>
@@ -319,7 +332,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
           <div className="relative" style={{ background: 'radial-gradient(70% 90% at 50% 100%, rgba(155,28,40,.35), transparent 70%), linear-gradient(180deg, transparent, rgba(30,44,80,.35))' }}>
             <img src={XMAS_STORY_SHADOWS_IMG} alt="登場人物の影" loading="lazy" className="block h-auto w-full" style={{ filter: 'drop-shadow(0 0 1px rgba(226,217,196,.35))' }} />
           </div>
-          <p className="px-3 pb-2 pt-1 text-[10px] font-bold text-[#8b8378]" style={JA_LABEL_STYLE}>{jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます')}</p>
+          <p className="px-3 pb-2 pt-1 text-[12px] font-bold text-[#cfc5ae]" style={JA_LABEL_STYLE}>{jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます')}</p>
         </section>
       )}
       {!preMain && novelSave && <XmasStoryRecord save={novelSave} />}
@@ -402,22 +415,29 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
 };
 
 // ---- ボーナスタブ ----
-const XmasBonusTab = () => (
+// 札を押すと、その遊び・画面へ行ける(総点検 AT-2611E-313・393)。行き先の無い札は今までどおりの説明だけ
+const XMAS_BONUS_GO = Object.freeze({ rhythm: 'モンヒロビートへ', card: 'MFバトルカードへ', battle: 'モンヒロバトルへ', costume: 'ビートP交換所へ', art: '設定を開く' });
+const XmasBonusTab = ({ onGo = null, goable = [] }) => (
   <div data-xmas-bonus className="space-y-2">
     <XmasSectionTitle>期間中のボーナス</XmasSectionTitle>
-    <p className="px-0.5 text-[10px] font-bold leading-relaxed text-slate-300" style={JA_LABEL_STYLE}>{jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')}</p>
-    {XMAS_EVENT_BONUSES.map((b) => (
-      <div key={b.id} data-xmas-bonus-item={b.id} className={`flex items-center gap-3 rounded-2xl border-2 p-3 shadow-lg shadow-black/30 ${b.tone}`}>
+    <p className="px-0.5 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap('イベントの期間中は、どれも自動でかかります。モンヒロビートの5倍だけは 11/30(月) 0:00 からです')}</p>
+    {XMAS_EVENT_BONUSES.map((b) => {
+      const can = typeof onGo === 'function' && goable.includes(b.id) && !!XMAS_BONUS_GO[b.id];
+      const Tag = can ? 'button' : 'div';
+      return (
+      <Tag key={b.id} {...(can ? { type: 'button', onClick: () => onGo(b.id), 'data-xmas-bonus-go': b.id } : {})} data-xmas-bonus-item={b.id} className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left shadow-lg shadow-black/30 ${can ? 'active:scale-[0.99]' : ''} ${b.tone}`}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-200/40 bg-black/35">{b.icon()}</span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[13px] font-black text-white" style={JA_LABEL_STYLE}>{jaWrap(b.title)}</span>
             {b.big && <b className="mh-xmas-title shrink-0 text-[20px] font-black">{b.big}</b>}
           </div>
-          <p className="mt-0.5 text-[11px] font-bold leading-snug" style={JA_LABEL_STYLE}>{jaWrap(b.body)}</p>
+          <p className="mt-0.5 text-[12px] font-bold leading-snug" style={JA_LABEL_STYLE}>{jaWrap(b.body)}</p>
+          {can && <span className="mt-1.5 flex items-center justify-end gap-0.5 text-[12px] font-black text-amber-100">{XMAS_BONUS_GO[b.id]}<ChevronRight size={16} /></span>}
         </div>
-      </div>
-    ))}
+      </Tag>
+      );
+    })}
   </div>
 );
 
@@ -431,7 +451,7 @@ const xmasCardStarterReady = async () => {
   if (typeof CARD_SAVE_KEYS === 'undefined' || typeof cardNormalizeStarter !== 'function') return true;
   try { return !!cardNormalizeStarter(await storeGet(CARD_SAVE_KEYS.starter, null)); } catch (e) { return true; }
 };
-const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter }) => {
+const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
   useXmasEventCss();
   // レイドの中身を出しているか(開幕の前は「11/28 10:00 から」の札だけ)
   const raidShown = tab === 'raid' && !!raid && !preOpen;
@@ -456,7 +476,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
     <div data-xmas-event-notice className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-4" onClick={() => setNotice('')}>
       <div role="dialog" aria-label="お知らせ" className="mh-xmas-frame w-full max-w-sm rounded-2xl bg-gradient-to-b from-[#16264a] to-[#0b1530] p-4 text-center" onClick={(e) => e.stopPropagation()}>
         <XmasHolly size={32} className="mx-auto mb-1" />
-        <p className="mb-3 text-[13px] font-bold leading-relaxed text-amber-50" style={JA_LABEL_STYLE}>{jaWrap(typeof notice === 'string' ? notice : notice.text)}</p>
+        <p className="mb-3 text-left text-[13px] font-bold leading-relaxed text-amber-50" style={JA_LABEL_STYLE}>{jaWrap(typeof notice === 'string' ? notice : notice.text)}</p>
         {typeof notice === 'object' && typeof notice.go === 'function' && <button type="button" data-xmas-event-notice-go onClick={() => { const go = notice.go; setNotice(''); go(); }}
           className="mb-2 w-full min-h-[44px] rounded-xl border border-sky-300/70 bg-sky-800 text-[13px] font-black text-white active:scale-95">MFバトルカードへ</button>}
         <button type="button" data-xmas-event-notice-close onClick={() => setNotice('')}
@@ -485,7 +505,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
           </div>
         ) : <img src={XMAS_EVENT_POSTER_IMG} alt="クリスマスイベント 聖夜の名探偵" className="block h-auto w-auto max-w-full max-h-[13vh]" />}
       </div>
-      <div data-xmas-event-period className="mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[10px] font-black text-amber-50">
+      <div data-xmas-event-period className="mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[11px] font-black text-amber-50">
         開催期間 {xmasEventPeriodText()}
       </div>
       <ScreenTabs items={XMAS_EVENT_TABS} value={tab} onChange={(id) => onTab && onTab(id)} />
@@ -503,7 +523,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
               <div className="mh-xmas-title text-[18px] font-black">{xmasEventDateLabel(RAID_XMAS_EVENT.startAt)} から</div>
               <p className="mt-2 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap(tab === 'raid' ? 'レイドはイベントの開幕と同時に始まります。いまは「物語」の序章が読めます' : '期間中のボーナスは、イベントの開幕と同時にかかります(モンヒロビートの5倍は 11/30(月) 0:00 から)')}</p>
             </div>
-          ) : tab === 'bonus' ? <XmasBonusTab />
+          ) : tab === 'bonus' ? <XmasBonusTab onGo={onGoBonus} goable={bonusGoable} />
             : <XmasStoryTab version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
         </div>
       </div>

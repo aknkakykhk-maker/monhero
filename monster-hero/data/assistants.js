@@ -829,10 +829,10 @@ const assistantExpressionName = (who, expression) => {
   return list.includes(expression) ? expression : fallback;
 };
 // 重い絵を WebP にした服(2026-11-28 r1126-095 社長「助手画像が全部荒い」→ 原本から2倍で作り直し。PNG だと重すぎるので WebP 画質90)。
-//   サンタ服の全身(fullbody/<名前>_santa…)・半身の置き場(santa/<接頭辞>_<表情>)・立ち絵(stand-santa/)と、きゅうこの冬服の全身・立ち絵(fullbody/kyuko_winter…・stand-winter/)だけ。
-//   顔アイコン(santa/face/ など)は軽いので PNG のまま。冬服の半身の置き場(winter/)は受け取った絵そのままなので PNG のまま
+//   はじめはサンタ服ときゅうこの冬服だけだった。顔アイコン(face/・santa/face/ など)は軽いので PNG のまま
 //   絵の道筋を作る所(assistantCostumeImage・assistantStandArt・assistantFullBodyImageOf・寝顔・事件簿)は、最後にこれを通す
-const ASSISTANT_WEBP_ART_RE = /(images\/assistant\/(?:santa\/(?!face\/)[^/?#]+|stand-(?:santa|winter)\/[^/?#]+|fullbody\/[a-z]+_(?:santa|winter)(?:__[a-z]+)?))\.(?:PNG|png)(?=$|[?#])/;
+// 2026-11-29 r1126-119 追記1 社長「全助手画像を見た目変えずに軽くする」→ 選択「A 画質90の WebP」: 顔アイコン(…/face/)を除く全部の絵(全身・胸像・立ち絵)を WebP 画質90 に。
+const ASSISTANT_WEBP_ART_RE = /(images\/assistant\/(?!face\/)(?:[a-z0-9-]+\/)?[a-z0-9_-]+)\.(?:PNG|png)(?=$|[?#])/;
 const assistantArtFile = (path) => (typeof path === 'string' ? path.replace(ASSISTANT_WEBP_ART_RE, '$1.webp') : path);
 // 吹き出しの丸い顔に使う軽い画像
 // ★着替え(data/breeder.js の assistantCostumeImage)を着ているときは、その服の絵を返す。服の絵が決まらないときは元の服
@@ -11770,6 +11770,25 @@ const LEGEND_BREEDER_PASS_STORY = [
   { who:'mua',      e:'happy',    t:'レジェンドの{name}、これからもいっしょにがんばろ！' },
 ];
 const LEGEND_BREEDER_PASS_STORY_CALLS = { mua: 'きき／ドラ', kiki: 'みゅあちん／ドラさん', dra: 'みゅあ／靴下さん' };
+// ビートマスターへの招待状(2026-11-30 社長「ビートランク80以上になったら優待券が配られるイベント」「モンビーの曲がはじめからマスターまで解放される」)。
+// ビートランク80に届いた人の HOME で一度だけ流す(見た印は新しいキー mh_rhythm_rank_pass_seen_v1)。作りはレジェンドブリーダーへの招待状と同じ。
+// 見たあと(飛ばしても)、モンヒロビートの全曲で EXPERT・MASTER が最初から選べる(data/rhythm-mode.js の RHYTHM_BEAT_RANK_PASS)。HELL は今までどおり
+// ★呼び方: みゅあ・ドラは「モンビー」、ももすけは「モンビート」、ききは「モンヒロビート」
+const BEAT_RANK_PASS_STORY = [
+  { bg:'monhero_plaza', who:'momosuke', e:'excited', fxText:'広場に、音符の封をした手紙を持ったももすけが駆けてくる', t:'{name}ちゃーん！ {name}ちゃんあてに、キラキラの手紙が来てるよ♡' },
+  { who:'mua',      e:'surprise', t:'音符の封！？ これ、もしかしてモンビーの……？' },
+  { who:'kiki',     e:'normal',   t:'差出人は、モンヒロビートの楽団でつ。読んでみまつね。' },
+  { who:'kiki',     e:'normal',   t:'『ビートランク80に届いた{name}さまへ。たくさんの曲を、たくさん鳴らしてくれて、ありがとうございます』……でつ。' },
+  { who:'kiki',     e:'happy',    fxText:'🎫 ビートマスター優待券が届きました', t:'『感謝のしるしに、ビートマスター優待券をお贈りします』' },
+  { who:'dra',      e:'normal',   t:'優待券？ 何に使うんだ、それ' },
+  { who:'momosuke', e:'wink',     t:'この券があると、どの曲もはじめから MASTER まで選べるんだって♡ HARD をクリアしなくても大丈夫なの！' },
+  { who:'mua',      e:'excited',  t:'えっ、ぜんぶの曲で！？ 気になってたあの曲の MASTER も、いきなり遊べちゃうってこと！？' },
+  { who:'dra',      e:'happy',    t:'{name}がずっと叩き続けてきたからな。楽団も腕を認めたってわけだ' },
+  { who:'kiki',     e:'normal',   t:'ただし HELL は今までどおり、その曲の MASTER をクリアすると開きまつ。空の上は、{name}さんの手で開けるのでつ。' },
+  { who:'momosuke', e:'excited',  t:'{name}ちゃんのMASTER、ももも聞きたいな♡ いっしょにモンビートしよ！' },
+  { who:'mua',      e:'happy',    t:'ビートマスターの{name}、これからもいっぱい鳴らそうね！' },
+];
+const BEAT_RANK_PASS_STORY_CALLS = { mua: 'もも／ドラケン', kiki: 'ももさん／ドラさん', momosuke: 'みゅあねぇ／ドラちゃん', dra: 'みゅあ／靴下さん／もも' };
 const ASSISTANT_CHAT_STORY = [
   { who:'mua',      e:'excited',  t:'{name}、聞いて聞いて！ あたしたち、ずっと思ってたことがあるの！' },
   { who:'kiki',     e:'normal',   t:'いつもは、決まったひとことしか言えなかったでつ。' },
@@ -12806,6 +12825,8 @@ const FLOWER3_EP8 = [
   { who:'momosuke', e:'excited', bgm:'melo_kimimachi_loop', still:'flower3_finale_live', fxText:'最後は「きみ待ち♡ループ」。広場のみんなが跳ねる', t:'ぱんぷきん、ステップいくよ♡' },
   { who:'pumpkin', e:'happy', still:'flower3_finale_live', t:'うん！ 1、2、1、2！' },
   { who:'momosuke', e:'happy', still:'flower3_finale_live', t:'さいごまで、おどりきった〜♡ ……ももがはじめて作った曲で、みんなが跳ねてくれた' },
+  // 絵だけを見る段階(2026-11-30 社長「最後の演奏の絵が隠れて見えないから、全部見える段階も作って」)。台詞の枠・名札・ボタンを消し、絵を画面いっぱいに出す。タップで次へ(60-app.jsx の stillOnly)
+  { who:'momosuke', e:'happy', still:'flower3_finale_live', stillOnly:true, t:'♪' },
   { who:'mua', e:'happy', t:'{name}、ほんとにありがと！ どの曲もいっぱい遊んでくれて、まぢでうれしかった✨' },
   { who:'kiki', e:'normal', t:'イベントは、これでおしまいでつ。ランキングに入った人には、ギフトでごほうびが届きまつ。' },
   { who:'momosuke', e:'normal', t:'この曲たちは、これからは曲えらびやビートP交換所で買える曲になるよ♡' },
@@ -13605,6 +13626,8 @@ const EVENT_REPLAYS = [
   // 助手とおしゃべりのお話(2026-10-14)。公開の印 assistantChat と一緒に出る。公開後の最初の HOME で1回流れ、そのあとは回想から見返せる。
   // 見たかどうかは新しいキー mh_story_assistant_chat_seen_v1(60-app.jsx の EVENT_REPLAY_UNLOCK_FLAGS の assistantChatStorySeen)
   // レジェンドブリーダーへの招待状(2026-11-05)。見た人だけ回想に出る(legendBreederPassSeen = 印 mh_beat_shop_vip_letter_seen_v1)
+  // ビートマスターへの招待状(2026-11-30)。見た人だけ回想に出る(beatRankPassSeen = 印 mh_rhythm_rank_pass_seen_v1)
+  { id: 'beat_rank_pass_2026_11', date: '2026-11-30 19:27', title: 'ビートマスターへの招待状', script: BEAT_RANK_PASS_STORY, calls: BEAT_RANK_PASS_STORY_CALLS, unlockedKey: 'beatRankPassSeen', group: 'update' },
   { id: 'legend_breeder_pass_2026_11', date: '2026-11-05 20:04', title: 'レジェンドブリーダーへの招待状', script: LEGEND_BREEDER_PASS_STORY, calls: LEGEND_BREEDER_PASS_STORY_CALLS, unlockedKey: 'legendBreederPassSeen', group: 'update' },
   { id: 'assistant_chat_story', date: '2026-10-14 11:59', title: '話せるようになった日 ～ことのはの鈴～', script: ASSISTANT_CHAT_STORY, calls: ASSISTANT_CHAT_STORY_CALLS, unlockedKey: 'assistantChatStorySeen', releaseFlag: 'assistantChat', group: 'update' },
   // あつの加入のお話(2026-10-22)。みゅあ・きき・ももすけの仲良し度がそろったあとの HOME で1回流れ、見終わるとあつを選べる。

@@ -1,0 +1,23 @@
+# 強制バッドの締めの1行(作法6・API の点検 solve・mb の高)
+docs/progress/event-xmas-2026/SCRIPT.md || X1-2 || X1-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || X2-2 || X2-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || X3-2 || X3-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || X4-2 || X4-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || X5-2 || X5-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || X6-2 || X6-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || X8-2 || X8-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/SCRIPT.md || X7-2 || X7-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DE-erubin.md || DE3-4 || DE3-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DE-erubin.md || X18-3 || X18-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || X15-2 || X15-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || X16-2 || X16-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || X19-2 || X19-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DK-kiki.md || DK3-2 || DK3-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/DM-myua.md || X17-2 || X17-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/J-juusannin.md || J4-2 || J4-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/X-bad-r1126-115-20.md || X9-2 || X9-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/X-bad-r1126-115-20.md || X10-2 || X10-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/X-bad-r1126-115-20.md || X11-2 || X11-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/X-bad-r1126-115-20.md || X12-2 || X12-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/X-bad-r1126-115-20.md || X13-2 || X13-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい
+docs/progress/event-xmas-2026/arcs/X-bad-r1126-115-20.md || X14-2 || X14-99 || 帯 ||  || (帯)十三番目の鐘 —— おしまい

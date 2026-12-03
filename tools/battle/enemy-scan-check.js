@@ -126,7 +126,7 @@ check('移動の吹き出しは2手先の行動から出す',
   has('mh-enemy-move-hint') && has('{RANGE_LABELS[enemyNextIntent.targetDist]}距離')
     && has("enemyNextIntent.type==='MOVE'"));
 // 吹き出しは行き先まで文章で書く(「近…！」だけでは何が起きるのか読み取れなかった)
-check('吹き出しに行き先と、何が起きるかを書く', has('{RANGE_LABELS[enemyNextIntent.targetDist]}距離に移動しようとしている…？'));
+check('吹き出しに行き先と、何が起きるかを書く', has('このあと{RANGE_LABELS[enemyNextIntent.targetDist]}距離へ動きそう…？'));
 // 大きいと敵の絵を隠してしまうので、画面下の行動予告バッジと同じ大きさで右へ寄せる
 check('吹き出しは行動予告と同じ大きさで右へ寄せる',
   /font-size: 9px; font-weight: 1000;/.test(src) && has('translateX(calc(min(50vw, 300px) - 100% - 8px))'));

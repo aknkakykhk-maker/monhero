@@ -513,6 +513,17 @@ const serve=()=>new Promise(resolve=>{
       rowMarks.shadows>0&&rowMarks.titles===rowMarks.rows,
       `本物${rowMarks.rows} / 影${rowMarks.shadows} / 曲名の目印${rowMarks.titles}`);
 
+    // 一度も遊んでいない曲は、ジャケットの角に「NEW」が出る。1つでも遊んだ曲(どの難易度でも)には出ない(2026-11-30 社長「未プレイ曲がひとめでわかるように」)
+    await page.evaluate(()=>window.__rerender([]));await page.waitForTimeout(500);
+    const allNew=await page.evaluate(()=>({rows:document.querySelectorAll('#song-select-probe [data-rhythm-song-row]').length,news:document.querySelectorAll('#song-select-probe [data-rhythm-song-row] [data-rhythm-song-new]').length}));
+    ok('1曲も遊んでいなければ、全部の行に NEW が出る',allNew.rows>0&&allNew.news===allNew.rows,JSON.stringify(allNew));
+    await page.evaluate(async()=>{const first=document.querySelector('#song-select-probe [data-rhythm-song-row]').getAttribute('data-rhythm-song-row');
+      window.__rerender({[first]:{EASY:{bestScore:500000,maxCombo:100,played:true,clear:true}}});window.__firstPlayed=first;});
+    await page.waitForTimeout(500);
+    const oneNew=await page.evaluate(()=>{const f=window.__firstPlayed;const row=document.querySelector(`#song-select-probe [data-rhythm-song-row="${f}"]`);
+      return {rows:document.querySelectorAll('#song-select-probe [data-rhythm-song-row]').length,news:document.querySelectorAll('#song-select-probe [data-rhythm-song-row] [data-rhythm-song-new]').length,firstHas:!!(row&&row.querySelector('[data-rhythm-song-new]'))};});
+    ok('遊んだ曲には NEW が出ず、ほかの曲には出る',!oneNew.firstHas&&oneNew.news===oneNew.rows-1,JSON.stringify(oneNew));
+
     ok('実行時エラーが出ていない',errors.length===0,errors.slice(0,2).join(' / '));
   }finally{
     if(browser)await browser.close();

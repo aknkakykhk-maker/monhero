@@ -124,6 +124,8 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
+  { re: /^docs\/progress\/.*\.md$|^tools\/art\/chappy-prompt-(check\.js|old\.json)$/, checks: ['art/chappy-prompt-check.js'], why: 'チャッピー用プロンプトに、手本のリンク・main へのコミット・クロードへの引き継ぎがあるか' },
   // 撮り比べ(2026-11-22 r1119-093 社長「点検して表示とか見てるのに逆に壊してまわってるの？」)。画面に関わるファイルを変えたら、主な画面を main と枝で撮って比べ、直していない画面の違いで止める
   { re: /^monster-hero\/(src\/parts\/|index\.html$|tailwind\.css$)|^tools\/browser\/(visual-compare-check|compare-scenes|stable-shot)\.js$/, checks: ['browser/visual-compare-check.js'], why: '主な画面を main と枝で撮り比べ、直していない画面が変わっていないか' },
   // フルコンボ等の音が設定ごとに1回だけ鳴る(2026-11-20 社長「フルコンボのとき鳴っていた SE が無くなっている」)
@@ -143,9 +145,12 @@ const FORCE_CHECKS = [
   // マルチの曲えらび(2026-11-14 社長の止め絵): 席の上の吹き出しの字が箱からはみ出さない・「この曲で決定」が難易度の札に重ならない(縦・横・🔄横・小さい横)
   { re: /^monster-hero\/src\/parts\/(56-monsuc-actfx|56-monhero-success-r3-quest)\.jsx$|^tools\/success\/act-no-peak-check\.js$/, checks: ['success/act-no-peak-check.js'], why: 'トレーニング・修行の演出の場面でピーク中の炎を出さない(r1114-011)' },
   { re: /^monster-hero\/src\/parts\/56-.*\.jsx$|^monster-hero\/data\/monhero-success-assist\.js$|^tools\/success\/assist-saved-display-check\.js$/, checks: ['success/assist-saved-display-check.js'], why: '保存したアシストの値を画面に出すとき、目盛りを fromSaved で読んでいるか(r1115-097)' },
+  { re: /^monster-hero\/data\/monhero-success\.js$|^monster-hero\/src\/parts\/(56-monsuc-rank|56-monhero-success-main)\.jsx$|^tools\/success\/monsuc-(fit-check|play-run)\.js$/, checks: ['success/monsuc-fit-check.js'], why: 'モンサクのアシモンの効き方「相性+使い回しの薄れ」(r1126-109 追記7): 切のとき前の芯と1点も違わない・入はデバッグだけ・ランキングへ送らない' },
+  { re: /^monster-hero\/data\/(monhero-success|assistant-masmon-battle)\.js$|^monster-hero\/src\/parts\/(56-monsuc-rank|56-monsuc-tevent|56-monhero-success-(main|mm|start|store|cup|r3-store|r3-cup|r3-retire))\.jsx$|^tools\/success\/monsuc-uketsugu3-check\.js$/, checks: ['success/monsuc-uketsugu3-check.js'], why: 'モンサクの「受け継ぐもの」β3 の試し(r1119-005): 切のとき今と同じ・入はデバッグだけ・条件と技そのもの・持ち主の選び・ランキングへ送らない' },
   { re: /^monster-hero\/src\/parts\/56-monhero-success-(store|r3-store|main)\.jsx$|^tools\/success\/monsuc-save-safety-check\.js$/, checks: ['success/monsuc-save-safety-check.js'], why: 'モンサクの保存の安全: 引退の失敗と再試行・ビートPの二重付与・古い画面からの保存・中断直後の再開(r1115-171)' },
   { re: /^monster-hero\/src\/parts\/(56-assistant-life-masmon-taste|60-app)\.jsx$|^tools\/assistant\/taste-multi-wire-check\.js$/, checks: ['assistant/taste-multi-wire-check.js'], why: 'マルチの結果から、助手の好き・苦手(win / lose)へつながっているか(r1115-007)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/button-tap-sound-check\.js$/, checks: ['audio/button-tap-sound-check.js'], why: 'ボタンのタップ音が、モンヒロビートの画面と助手ライフでも別の口(uiTap)で鳴るか(r1119-164)' },
+  { re: /^monster-hero\/src\/parts\/(14-audio|14-success-sound)\.jsx$|^monster-hero\/data\/success-sounds\.js$|^tools\/audio\/scene-bgm-memory-check\.js$/, checks: ['audio/scene-bgm-memory-check.js'], why: '画面ごとの BGM が、スマホのメモリが苦しいとき(大きい曲が解けない)も鳴り、持つ音が120MBまでか(2026-11-29 モンサクの BGM が鳴らない)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/audio-return-heal-check\.js$/, checks: ['audio/audio-return-heal-check.js'], why: 'ほかのアプリへ切り替えて戻ったとき、止まった音の出口を作り直して鳴らし直すか(r1115-205)' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi)\.jsx$|^tools\/mode\/rhythm-multi-spectate-start-check\.js$/, checks: ['mode/rhythm-multi-spectate-start-check.js'], why: 'マルチの観戦で、始まる前から見ても・見ている人が古い版でも、ノーツ・進みの棒・判定の数・観戦の曲が止まらないか(r1115-204)' },
   { re: /^monster-hero\/src\/parts\/(10-core|30-rhythm-play|60-app|77-screen-rhythm-multi)\.jsx$|^tools\/ui\/rhythm-multi-play-guard-check\.js$/, checks: ['ui/rhythm-multi-play-guard-check.js'], why: 'マルチの演奏中に、押していないのに画面が外へ替わろうとしたら止まるか(r1115-006)' },
