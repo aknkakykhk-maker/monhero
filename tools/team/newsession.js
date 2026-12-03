@@ -62,6 +62,7 @@ function build(d, job, { name, kind, failed, to } = {}) {
     P.push('');
   }
   P.push('■守ること');
+  P.push('・作業を始めたら最初に (cd tools && npm ci --no-audit --no-fund) で検査の部品を入れる(約5秒。入れないと検査が0秒でNGになる・2026-12-03)');
   P.push('・サブエージェントは使わない。Supabase には触れない(SQL の本文・配り直しの頼みは窓口へ)');
   P.push('・デバッグの合言葉・社長個人の情報・API キーを、コード・コミット・PR・資料・報告のどこにも書かない');
   P.push('・マージするのは、自分が作った PR の作成の結果に出た番号だけ');
