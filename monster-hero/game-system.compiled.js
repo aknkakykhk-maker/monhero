@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b430eded77cc5f4f
+// source-sha256: 7f6da684d8a908f1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -255941,6 +255941,40 @@ const MSX_CSS = `
 /* 幅 320 でも絵と能力は左右に並べる(縦に積むと能力だけで画面の半分を使い、技が見えなかった) */
 @container (max-width: 359px){.msx-md-top{grid-template-columns:minmax(0,33%) minmax(0,1fr);gap:4px}.msx-md-art{flex-direction:column;flex-wrap:nowrap}.msx-md-art img,.msx-md-art>span{width:100%;max-height:100px}.msx-md-st .n{width:4.6em;font-size:10.5px}.msx-md-st .v b{font-size:13px}.msx .msx-md-head button small{font-size:9px}
 .msx-md-tw{grid-template-columns:1fr}.msx-md-tw .msx-md-tg{justify-content:center;justify-self:center}.msx-md-tw>.msx-md-td{contain:none;min-height:300px;overflow:visible}}
+/* 2026-12-04 社長「技、アシスト、育成情報を固定にしてもう少し上に上げれない？スペース作れそう。そうすれば技5段まで全部出せそう」:
+   上段は能力の枠の高さに合わせる(絵の列は自分の高さを持たず、能力の枠に伸ばされた分だけ絵を描く)・能力の行を詰める。
+   背の高い画面では 技/アシスト/育成情報 のタブを下の段の上に止め、下の中身だけを送る */
+.msx-md-art{contain:size;min-height:0;padding:3px}
+.msx .msx-md-art img,.msx .msx-md-art>span{flex:1 1 0;min-height:0;max-height:none;height:0}
+.msx .msx-md-panel>.msx-md-tabs button{min-height:28px;padding:3px 0}
+.msx-md-box{padding:3px 6px 4px}
+.msx-md-st{margin:1px 0}
+.msx-md-st .v b{line-height:1.05}
+.msx-md-low>.msx-md-btabs{margin-top:3px}
+.msx .msx-md-low .msx-md-btabs>.msx-md-tabs button{padding:4px 0 3px;min-height:32px}
+.msx-md-low>.msx-md-bot{margin-top:2px}
+.msx .msx-md-cap .msx-md-legb{min-height:28px}
+@container (min-height: 600px){
+.msx-md-low>.msx-md-btabs{display:contents}
+.msx-md-low>.msx-md-btabs>.msx-md-tabs{position:sticky;top:0;z-index:6;background:#1d1740;padding-top:3px}
+}
+@container (max-width: 359px){.msx .msx-md-art img,.msx .msx-md-art>span{max-height:none}}
+/* 2026-12-04 社長の配置案: 総合力・ランクは絵の下端の帯に重ね、「技 覚えた技 N/M」「ⓘ 技の見方」は能力の枠の下へ(技の欄の上の1行を無くす) */
+.msx .msx-md-art .pw.ov{position:absolute;left:3px;right:3px;bottom:3px;margin:0;z-index:2;background:#0f172ae0;padding:1px 6px}
+.msx .msx-md-art .pw.ov b{font-size:13px}
+.msx .msx-md-art:has(>.pw.ov) img,.msx .msx-md-art:has(>.pw.ov)>span{margin-bottom:16px}
+.msx-md-tcap{flex:none;margin-top:3px;padding:0 2px 0 4px;background:#0f172a;border-radius:8px;min-height:30px}
+.msx .msx-md-tcap .msx-md-legb{min-height:28px;padding:0 6px;font-size:10.5px;white-space:nowrap}
+.msx-md-tcap small{white-space:nowrap}
+.msx-md-low>.msx-md-bot{margin-top:0}
+.msx-md-low>.msx-md-bot>.msx-md-tw{margin-top:3px}
+@container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
+@container (min-height: 600px){
+.msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
+.msx-md>.msx-md-ti{line-height:1.15}
+.msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
+.msx-md-st{margin:0}
+}
 `;
 const MSX_KEYS = Object.freeze({
   run: 'mh_monsuc_run_v1',
@@ -258195,7 +258229,8 @@ function MsxMonDetail({
       src: msxMonImg(species),
       alt: ""
     }), power != null ? React.createElement("div", {
-      className: "pw"
+      className: "pw ov",
+      "data-msx-md-power": true
     }, React.createElement("small", null, "総合力"), React.createElement("b", null, msxFmt(power)), rank ? React.createElement("i", {
       className: msxRankCls(rank)
     }, rank) : null, gradeLabel ? React.createElement("i", {
@@ -258277,7 +258312,19 @@ function MsxMonDetail({
       style: {
         marginTop: 4
       }
-    }, "適性が高い間合いほど、その間合いの技がよく当たる")) : null)), React.createElement("div", {
+    }, "適性が高い間合いほど、その間合いの技がよく当たる")) : null, all.length ? React.createElement("div", {
+      className: "msx-md-cap msx-md-tcap",
+      "data-msx-md-tcap": true
+    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '初めから使える技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
+      type: "button",
+      className: "msx-md-legb",
+      "aria-expanded": legOpen,
+      onClick: () => {
+        setLegOpen(!legOpen);
+        setBtab('tech');
+      },
+      "data-msx-detail-legend-open": true
+    }, legOpen ? '▲ 閉じる' : 'ⓘ 技の見方')) : null)), React.createElement("div", {
       className: "msx-md-low",
       "data-msx-md-low": true
     }, supportSummary ? React.createElement("div", {
@@ -258341,15 +258388,7 @@ function MsxMonDetail({
       style: btab !== 'tech' && (Array.isArray(assists) || Array.isArray(info) && info.some(Boolean)) ? {
         display: 'none'
       } : undefined
-    }, React.createElement("div", {
-      className: "msx-md-cap"
-    }, "技", React.createElement("small", null, Array.isArray(known) ? '覚えた技' : '初めから使える技', " ", all.filter(has).length, "/", all.length), React.createElement("button", {
-      type: "button",
-      className: "msx-md-legb",
-      "aria-expanded": legOpen,
-      onClick: () => setLegOpen(!legOpen),
-      "data-msx-detail-legend-open": true
-    }, legOpen ? '▲ 閉じる' : 'ⓘ 技の見方')), legOpen ? React.createElement("div", {
+    }, legOpen ? React.createElement("div", {
       className: "msx-md-leg",
       "data-msx-detail-legend": true
     }, [`列は届く間合い(零はくっついた距離)${grades ? '・上の字は適性' : ''}`, '左上の数字はランク', '右上の✓は覚えた技・暗い絵はまだ覚えていない', '×は技が無い', pick ? '⇄は選べる技の数' : null, mastery ? '左下の丸は熟練' : null].filter(Boolean).map((t, i) => React.createElement("span", {

@@ -2,6 +2,8 @@
 //   node tools/success/monsuc-detail-shot.js                 … 上端の切れ・技の表の切れを確かめる
 //   SHOT_DIR=<出力先> node tools/success/monsuc-detail-shot.js … 止め絵も撮る(<幅>x<高さ>.png)
 // 2026-12-03 社長「詳細画面めちゃくちゃみづらくなってる」(上のボタンとタブが上端で切れる・技の表が3段目から見えない)
+// 2026-12-04 社長「技、アシスト、育成情報を固定にしてもう少し上に上げれない？」: 幅390は iPhone の Safari で見える高さ(664)でも技5段が全部見える・下の段を送っても 技/アシスト/育成情報 のタブが止まっている
+//   SHOT_SIZES='[[390,664]]' で撮る大きさを選べる
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +17,7 @@ const { quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..'
 const PORT = Number(process.env.SHOT_PORT) || 8979;
 const SHOT_DIR = process.env.SHOT_DIR || '';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' };
-const SIZES = [[390, 844], [320, 640], [844, 390]];
+const SIZES = process.env.SHOT_SIZES ? JSON.parse(process.env.SHOT_SIZES) : [[390, 844], [390, 664], [320, 640], [844, 390]];
 (async () => {
   const server = await new Promise((r) => { const s = http.createServer((req, res) => {
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -52,7 +54,17 @@ const SIZES = [[390, 844], [320, 640], [844, 390]];
       check(`${W}x${H}: 題・お気に入り・基礎のタブが上端で切れない`, !!(m.title && m.fav && m.tabs && m.scroll) && m.title.t >= 0 && m.fav.t >= m.scroll.t - 1 && m.tabs.t >= m.scroll.t - 1, JSON.stringify({ title: m.title, fav: m.fav, tabs: m.tabs, scroll: m.scroll }));
       check(`${W}x${H}: 閉じるが画面の中`, !!m.close && m.close.b <= m.vh + 1, JSON.stringify(m.close));
       console.log(`   技の升 ${m.vis}/${m.cells} が送らずに見える`);
-      if (W === 390) check(`${W}x${H}: 技の表が送らずに全部見える`, m.cells > 0 && m.vis === m.cells, `${m.vis}/${m.cells}`);
+      if (W === 390 && H >= 600) check(`${W}x${H}: 技の表が送らずに全部見える`, m.cells > 0 && m.vis === m.cells, `${m.vis}/${m.cells}`);
+      const fix = await page.evaluate(async () => {
+        const lo = document.querySelector('[data-msx-md-low]'); const tb = document.querySelector('[data-msx-detail-btabs]>.msx-md-tabs');
+        if (!lo || !tb) return null;
+        const t0 = Math.round(tb.getBoundingClientRect().top);
+        const canScroll = getComputedStyle(lo).overflowY !== 'visible' && lo.scrollHeight > lo.clientHeight + 1;
+        const sp = Object.assign(document.createElement('div'), { style: 'height:600px' }); lo.appendChild(sp); lo.scrollTop = 300; await new Promise((r) => setTimeout(r, 80));
+        const out = { t0, t1: Math.round(tb.getBoundingClientRect().top), lowTop: Math.round(lo.getBoundingClientRect().top), scrolled: lo.scrollTop, canScroll };
+        lo.scrollTop = 0; sp.remove(); return out;
+      });
+      if (H >= 600) check(`${W}x${H}: 下の段を送っても 技/アシスト/育成情報 のタブが止まっている`, !!fix && fix.scrolled > 0 && Math.abs(fix.t1 - fix.t0) <= 1 && fix.t1 >= fix.lowTop - 1, JSON.stringify(fix));
       await page.close();
     }
     check('ページのエラーが出ない', errors.length === 0, errors.slice(0, 2).join(' / '));
