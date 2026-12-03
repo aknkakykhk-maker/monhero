@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 205f9c13a1401f5d
+// generated-sha256: a6fdd3c0b1ab4981
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -114113,6 +114113,33 @@ const MSX_CSS = `
 .msx .msx-tp .msx-tp-tabs button.fr:not(.on){background:#1e293b;color:#cbd5e1}
 .msx .msx-tp-bar .msx-tp-sel select{max-width:none;width:84px}
 .msx .msx-tp-bar .msx-pt-s select{max-width:none;width:auto}
+/* 2026-12-03 社長「詳細画面めちゃくちゃみづらくなってる」: 参考の配置(上段=絵と能力・中段=横長のタブ・下段=左に技の一覧/右に選んだ技・最下部に閉じる)にそろえる。
+   背の高い画面では上の絵・能力を止めて、下の段だけ枠の中で送る(送ってもお気に入り・基礎のタブが上端で切れない)。
+   技は小さな四角にして(名前は右の欄に出す)5段が送らずに見え、選んだ技の詳しい欄は右に並べる。左右の幕の余白も詰めて中身に回す */
+.msx .v-body>.msx-ov:has(>.msx-sheet.msx-md){padding-left:6px;padding-right:6px}
+@container (min-height: 600px){
+.msx-md>.msx-md-scroll{display:flex;flex-direction:column;overflow:hidden}
+.msx-md>.msx-md-scroll>.msx-md-top{flex:none}
+.msx-md-low{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+}
+.msx-md-low>.msx-md-btabs{margin-top:5px}
+.msx .msx-md-low .msx-md-btabs>.msx-md-tabs button{padding:6px 0 5px;min-height:36px}
+.msx-md-low>.msx-md-bot{margin-top:4px}
+.msx-md-cap{display:flex;align-items:center;gap:4px}
+.msx .msx-md-cap .msx-md-legb{margin:0 0 0 auto;min-height:30px;padding:0 8px;font-size:11px}
+.msx-md-tw{grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:stretch;padding:5px}
+.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px);gap:3px;align-self:start}
+.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px;margin-bottom:0}
+.msx-md-tw .msx-md-tg .tc .tnm{display:none}
+.msx-md-tw>.msx-md-td{contain:size;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain;background:#1e1a36;border:1px solid #3b3566;border-radius:8px;padding:5px 6px}
+.msx-md-tw>.msx-md-td .msx-md-kv{font-size:11px;padding:1px 0}
+.msx-md-tw>.msx-md-td .msx-md-kv>b{font-size:10.5px}
+.msx-md-tw>.msx-md-td .msx-md-kv .gd{font-size:13px}
+.msx-md-tw>.msx-md-td .msx-gd-note{font-size:10px;color:#94a3b8}
+.msx-md-tw>.msx-md-td>.msx-md-howrow{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+/* 幅 320 でも絵と能力は左右に並べる(縦に積むと能力だけで画面の半分を使い、技が見えなかった) */
+@container (max-width: 359px){.msx-md-top{grid-template-columns:minmax(0,33%) minmax(0,1fr);gap:4px}.msx-md-art{flex-direction:column;flex-wrap:nowrap}.msx-md-art img,.msx-md-art>span{width:100%;max-height:100px}.msx-md-st .n{width:4.6em;font-size:10.5px}.msx-md-st .v b{font-size:13px}.msx .msx-md-head button small{font-size:9px}
+.msx-md-tw{grid-template-columns:1fr}.msx-md-tw .msx-md-tg{justify-content:center;justify-self:center}.msx-md-tw>.msx-md-td{contain:none;min-height:300px;overflow:visible}}
 `;
 
 // ---- part: 56-monhero-success-store.jsx ----
@@ -115215,6 +115242,8 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
           </div>
           {/* 技の欄(2026-11-14 社長「今なんの技を覚えてるかわかんない」→ 参考 monster-detail-basic の形): 左から 遠・中・近・零 の4列の升目+右に技の詳細。
               升の中は技の絵と右下に消費ガッツ。覚えていない技は暗い升に錠、出ない枠は×。升を押すと右に詳細。参考の「移動間合い・技能力・連動能力」はこのゲームに無いので出さない */}
+          {/* 下の段(タブと技の表・アシスト・育成情報)は、背の高い画面ではこの枠の中だけで送る。上の絵・能力・お気に入りは送っても隠れない(2026-12-03 社長「詳細画面めちゃくちゃみづらくなってる」) */}
+          <div className="msx-md-low" data-msx-md-low>
           {supportSummary ? <div className="msx-md-box msx-md-sup" data-msx-detail-support>{supportSummary}</div> : null}
           {(() => {
             const AT = typeof window !== 'undefined' && window.MONHERO_SUCCESS_ASSIST && window.MONHERO_SUCCESS_ASSIST.VERSION === 3 ? window.MONHERO_SUCCESS_ASSIST : null;
@@ -115233,10 +115262,11 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
             </div>);
           })()}
           <div className="msx-md-bot" data-msx-detail-techs style={btab !== 'tech' && (Array.isArray(assists) || (Array.isArray(info) && info.some(Boolean))) ? { display: 'none' } : undefined}>
-            <div className="msx-md-cap">技<small>{Array.isArray(known) ? '覚えた技' : '初めから使える技'} {all.filter(has).length}/{all.length}</small></div>
-            {/* 升目の見方(2026-11-20 r1119-033 育-165・育-184: 列の「零」・升の数字・左下の丸に説明が無かった) */}
-            <button type="button" className="msx-md-legb" aria-expanded={legOpen} onClick={() => setLegOpen(!legOpen)} data-msx-detail-legend-open>{legOpen ? '▲ 見方を閉じる' : 'ⓘ 升目の見方'}</button>
-            {legOpen ? <div className="msx-md-leg" data-msx-detail-legend>{[`列は届く間合い(零はくっついた距離)${grades ? '・上の字は適性' : ''}`, '升の左上はランク', '右上の✓は覚えた技・暗い升はまだ覚えていない', '×は技が無い', pick ? '⇄は選べる技の数' : null, mastery ? '左下の丸は熟練' : null].filter(Boolean).map((t, i) => <span key={i} style={{ display: 'block' }}>・{t}</span>)}</div> : null}
+            {/* 技の見方(2026-11-20 r1119-033 育-165・育-184: 列の「零」・升の数字・左下の丸に説明が無かった)。見出しと同じ1行に置く(2026-12-03)。
+                「升目」は硬い言葉なので画面に出さない(2026-12-03 社長「升目とか気持ち悪い単語もやめてほしい」) */}
+            <div className="msx-md-cap">技<small>{Array.isArray(known) ? '覚えた技' : '初めから使える技'} {all.filter(has).length}/{all.length}</small>
+              <button type="button" className="msx-md-legb" aria-expanded={legOpen} onClick={() => setLegOpen(!legOpen)} data-msx-detail-legend-open>{legOpen ? '▲ 閉じる' : 'ⓘ 技の見方'}</button></div>
+            {legOpen ? <div className="msx-md-leg" data-msx-detail-legend>{[`列は届く間合い(零はくっついた距離)${grades ? '・上の字は適性' : ''}`, '左上の数字はランク', '右上の✓は覚えた技・暗い絵はまだ覚えていない', '×は技が無い', pick ? '⇄は選べる技の数' : null, mastery ? '左下の丸は熟練' : null].filter(Boolean).map((t, i) => <span key={i} style={{ display: 'block' }}>・{t}</span>)}</div> : null}
             <div className="msx-md-tw">
               <MsxTechGrid all={all} head={grades ? (d) => ({ g: grades[d] }) : null} cell={(alts, r, d, cellK) => {
                   // 升に出す技: 覚えた技(はじめからの技を含む)があればそれ → 選んだ技 → 並びの1つ目。
@@ -115247,7 +115277,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                   const got = has(t); const canAlt = !!pick && alts.length > 1;
                   // 技の種類で升の色を分ける(参考どおり ちから=金・かしこさ=緑)。覚えていない技も絵を出し、升の地を暗くして見分ける(2026-11-14 社長「鍵じゃなくて覚えてないやつも表示して色分けして」)。
                   // 覚える条件の数は升に出さず、押したときの右の「覚え方」に出す(社長「150とかその数字何?」→ 升目から消す)
-                  return <button type="button" key={`${r}-${d}`} className={`tc ${t.kind === 'wise' ? 'wise' : 'pow'}${got ? ' got' : ' tg-not'}${tech && tech.id === t.id ? ' on' : ''}`} data-msx-tech={t.id} data-msx-cell={cellK} aria-label={`${t.name}${got ? '' : '(まだ覚えていない)'}${canAlt ? '(選べる技が' + alts.length + 'つ)' : ''}`} onClick={(e) => { setPickT(t.id); const box = e.currentTarget.closest('[data-msx-detail-techs]'); setTimeout(() => { const td = box && box.querySelector('.msx-md-td'); const sc = box && box.closest('.msx-md-scroll'); if (!td || !sc) return; const a = td.getBoundingClientRect(); const c = sc.getBoundingClientRect(); if (a.bottom > c.bottom + 4) sc.scrollBy({ top: Math.round(a.bottom - c.bottom + 4) }); }, 30); }}>
+                  return <button type="button" key={`${r}-${d}`} className={`tc ${t.kind === 'wise' ? 'wise' : 'pow'}${got ? ' got' : ' tg-not'}${tech && tech.id === t.id ? ' on' : ''}`} data-msx-tech={t.id} data-msx-cell={cellK} aria-label={`${t.name}${got ? '' : '(まだ覚えていない)'}${canAlt ? '(選べる技が' + alts.length + 'つ)' : ''}`} onClick={(e) => { setPickT(t.id); const box = e.currentTarget.closest('[data-msx-detail-techs]'); setTimeout(() => { const td = box && box.querySelector('.msx-md-td'); const lo = box && box.closest('.msx-md-low'); const sc = lo && lo.scrollHeight > lo.clientHeight + 1 && getComputedStyle(lo).overflowY !== 'visible' ? lo : box && box.closest('.msx-md-scroll'); if (!td || !sc) return; const a = td.getBoundingClientRect(); const c = sc.getBoundingClientRect(); if (a.bottom > c.bottom + 4) sc.scrollBy({ top: Math.round(a.bottom - c.bottom + 4) }); }, 30); }}>
                     <span className="ti" aria-hidden="true"><MsxSkillArt t={t} uid={`${r}${d}`}/></span><span className="tnm" aria-hidden="true">{msxTechNmNode(t.name)}</span><span className={`tg-rk rk${Math.max(1, Math.min(5, Number(t.rank) || 1))}`} aria-hidden="true">{Math.max(1, Math.min(5, Number(t.rank) || 1))}</span>{/* 消費ガッツは右の欄の1か所だけ(升の右下の数と二重だった・2026-11-20 r1119-033 M1D) */}{got && msOf(t.id) != null ? <span className="tg-ms" aria-hidden="true" data-msx-tech-ms={msOf(t.id)}><i style={{ width: `${msOf(t.id)}%` }}/></span> : null}{canAlt ? <span className="tg-alt" aria-hidden="true" data-msx-alt={cellK} data-msx-alt-n={alts.length}>⇄{alts.length}</span> : null}</button>;
                 }}/>
               {tech ? (<div className="msx-md-td">
@@ -115268,6 +115298,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                 <div className="msx-md-kv msx-md-howrow"><b>覚え方</b><span>{has(tech) ? (Array.isArray(known) ? '覚えている' : '初めから') : (() => { const how = msxTechHow(tech, all); return how.startsWith('修行で覚える(') ? <>修行で覚える<small className="msx-md-how">{how.slice('修行で覚える'.length)}</small></> : how; })()}</span></div>
               </div>) : null}
             </div>
+          </div>
           </div>
         </div>
         {pick && pickCell ? (() => { const [pr, pd] = pickCell.split('-').map(Number); const alts = tgAt(pr, pd); const lock = !!pick.locked(pickCell); const cur = alts.find((x) => pick.sel && pick.sel[pickCell] === x.id) || alts.find(has) || alts[0];
@@ -115635,7 +115666,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
             <small style={JA_WRAP_STYLE}>{jaWrap(msxItemDesc(look))}</small>
             <small style={{ ...JA_WRAP_STYLE, color: '#7dd3fc' }}>{jaWrap(t.when === 'before' ? 'いつ: 育成を始める前に効き、その育成のあいだ続く' : look === 'pack' ? 'いつ: 持ちこんだ時点で中身が持ち物に入っている。中身は育成中の自分のターンに使う(1ターン1個まで・ターンは進まない)' : 'いつ: 育成中の自分のターンに使う(1ターン1個まで・ターンは進まない)')}</small>
             <small style={{ ...JA_WRAP_STYLE, color: '#fcd34d' }}>{jaWrap(n > 0 ? (items.includes(look) ? '持っていく物に入っている(もう1度押すと外す)' : items.length >= 2 ? '持っていけるのは2つまで(ほかを外すと選べる)' : '押すと持っていく物に入る') : '手に入れ方: マーケットのビートP交換所・助手ライフの拾い物や贈り物')}</small>
-          </div></div>); })() : <div className="msx-note" style={{ marginBottom: 6 }}>升目を押すと、効き目と手に入れ方が出ます</div>}
+          </div></div>); })() : <div className="msx-note" style={{ marginBottom: 6 }}>アイテムを押すと、効き目と手に入れ方が出ます</div>}
         {items.map((id) => <div key={id} className="v-item sel"><span style={{ fontSize: 22 }}>{MSX_ITEM_BY_ID[id].e}</span><div>{MSX_ITEM_BY_ID[id].name}<small>{msxItemDesc(id)}</small></div><span className="pr">✅ 持っていく・あと{has(id) - 1}</span></div>)}
         {/* 持っている物の効き目も下に並べる(下を空けない。docs/spec/MONSUC_UI.md の 1) */}
         {MSX_ITEMS.filter((t) => has(t.id) > 0 && !items.includes(t.id)).map((t) => <div key={t.id} className="v-item" style={{ opacity: .85 }}><span style={{ fontSize: 22 }}>{t.e}</span><div>{t.name}<small>{msxItemDesc(t.id)}</small></div><span className="pr" style={{ color: '#cbd5e1' }}>×{has(t.id)}</span></div>)}
@@ -116132,7 +116163,7 @@ function MsxBaseMons({ data, onClose }) {
       <MsxHd back="戻る" onBack={onClose} title="🌱 ベースモン"/>
       <div className="v-body">
         {/* 画面の名前は上の帯の「🌱 ベースモン」だけ。ここは使い方の1行(育-29) */}
-        <div className="msx-note msx-kp" style={{ padding: '6px 4px' }}>押すと、能力・素質・間合い適性・技の升目が見られます</div>
+        <div className="msx-note msx-kp" style={{ padding: '6px 4px' }}>押すと、能力・素質・間合い適性・技が見られます</div>
         <div className="msx-scroll" data-msx-basemon-scroll>
         <div className="msx-bm-grid" data-msx-basemon-list>
           {unlocked.map((id) => (

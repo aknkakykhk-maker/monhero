@@ -1587,5 +1587,32 @@ const MSX_CSS = `
 .msx .msx-tp .msx-tp-tabs button.fr:not(.on){background:#1e293b;color:#cbd5e1}
 .msx .msx-tp-bar .msx-tp-sel select{max-width:none;width:84px}
 .msx .msx-tp-bar .msx-pt-s select{max-width:none;width:auto}
+/* 2026-12-03 社長「詳細画面めちゃくちゃみづらくなってる」: 参考の配置(上段=絵と能力・中段=横長のタブ・下段=左に技の一覧/右に選んだ技・最下部に閉じる)にそろえる。
+   背の高い画面では上の絵・能力を止めて、下の段だけ枠の中で送る(送ってもお気に入り・基礎のタブが上端で切れない)。
+   技は小さな四角にして(名前は右の欄に出す)5段が送らずに見え、選んだ技の詳しい欄は右に並べる。左右の幕の余白も詰めて中身に回す */
+.msx .v-body>.msx-ov:has(>.msx-sheet.msx-md){padding-left:6px;padding-right:6px}
+@container (min-height: 600px){
+.msx-md>.msx-md-scroll{display:flex;flex-direction:column;overflow:hidden}
+.msx-md>.msx-md-scroll>.msx-md-top{flex:none}
+.msx-md-low{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+}
+.msx-md-low>.msx-md-btabs{margin-top:5px}
+.msx .msx-md-low .msx-md-btabs>.msx-md-tabs button{padding:6px 0 5px;min-height:36px}
+.msx-md-low>.msx-md-bot{margin-top:4px}
+.msx-md-cap{display:flex;align-items:center;gap:4px}
+.msx .msx-md-cap .msx-md-legb{margin:0 0 0 auto;min-height:30px;padding:0 8px;font-size:11px}
+.msx-md-tw{grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:stretch;padding:5px}
+.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,44px);gap:3px;align-self:start}
+.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:44px;margin-bottom:0}
+.msx-md-tw .msx-md-tg .tc .tnm{display:none}
+.msx-md-tw>.msx-md-td{contain:size;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain;background:#1e1a36;border:1px solid #3b3566;border-radius:8px;padding:5px 6px}
+.msx-md-tw>.msx-md-td .msx-md-kv{font-size:11px;padding:1px 0}
+.msx-md-tw>.msx-md-td .msx-md-kv>b{font-size:10.5px}
+.msx-md-tw>.msx-md-td .msx-md-kv .gd{font-size:13px}
+.msx-md-tw>.msx-md-td .msx-gd-note{font-size:10px;color:#94a3b8}
+.msx-md-tw>.msx-md-td>.msx-md-howrow{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+/* 幅 320 でも絵と能力は左右に並べる(縦に積むと能力だけで画面の半分を使い、技が見えなかった) */
+@container (max-width: 359px){.msx-md-top{grid-template-columns:minmax(0,33%) minmax(0,1fr);gap:4px}.msx-md-art{flex-direction:column;flex-wrap:nowrap}.msx-md-art img,.msx-md-art>span{width:100%;max-height:100px}.msx-md-st .n{width:4.6em;font-size:10.5px}.msx-md-st .v b{font-size:13px}.msx .msx-md-head button small{font-size:9px}
+.msx-md-tw{grid-template-columns:1fr}.msx-md-tw .msx-md-tg{justify-content:center;justify-self:center}.msx-md-tw>.msx-md-td{contain:none;min-height:300px;overflow:visible}}
 `;
 
