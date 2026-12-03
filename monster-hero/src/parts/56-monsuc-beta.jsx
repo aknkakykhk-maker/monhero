@@ -9,7 +9,14 @@
 const MSX_BETA_KEY = 'mh_monsuc_beta_v1';
 // β版で選べる助手(ほかは「準備中」)
 const MSX_BETA_AIDS = Object.freeze(['mua']);
-const msxBetaAidOk = (aid) => MSX_BETA_AIDS.includes(aid);
+// デバッグの試し(追跡表 r1204-003 (2)・β3 に足す): 助手で「きき」も選べるようにする。既定は切。
+//   デバッグの入口(debug)の準備画面だけが読む。保存は新しいキー1つ(この端末の切替の印だけ・'1' か無し)。
+//   ききで始めた育成はランキングへ送らない(56-monsuc-rank.jsx・β3 で公開するときに MSX_BETA_AIDS へ足す)。更新履歴・ヘルプには載せない
+const MSX_DBG_KIKI_KEY = 'mh_monsuc_dbg_kiki_v1';
+const msxDbgKikiRead = () => { try { return localStorage.getItem(MSX_DBG_KIKI_KEY) === '1'; } catch (_) { return false; } };
+const msxDbgKikiWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_KIKI_KEY, '1'); else localStorage.removeItem(MSX_DBG_KIKI_KEY); } catch (_) {} };
+// dbg … デバッグの入口のときだけ true(ききの試しの切替を読む)。渡さなければ今までと同じ(みゅあだけ)
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (dbg === true && aid === 'kiki' && msxDbgKikiRead());
 // 最初の1回だけ出す説明の名前(台本の tut.<名前>)と、β版の話(scn.mua.beta.<名前>)
 const MSX_BETA_TUT = Object.freeze(['scn', 'prep', 'team', 'bring', 'turn', 'train', 'result', 'rest', 'shugyo', 'cup', 'rank', 'meal', 'match', 'rematch', 'event', 'awake', 'retire']);
 const MSX_BETA_STORY = Object.freeze(['open', 'firstend', 'start']); // start … 育成の始まりの場面を1回見た(2回目から「とばす」を出す。56-monsuc-intro.jsx)

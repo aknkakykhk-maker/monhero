@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7f6da684d8a908f1
+// source-sha256: 1f4639e0bf97674e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -244751,7 +244751,7 @@ function MsxDex({
     const e = E && E.BY_ID ? E.BY_ID[x.id] : null;
     return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.ep ? ['a', 'b'] : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map(k => k.key) : [];
   };
-  const aidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a);
+  const aidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a) || a === aid;
   const eps = msxSuc && msxSuc.SUC && msxSuc.SUC.ASTORY ? msxSuc.SUC.ASTORY.eps : [];
   const subOf = x => {
     if (x.ep === 'special') return '最後の期・仲良し度 Lv5 から';
@@ -245343,7 +245343,20 @@ function MsxBuffChips({
 }
 const MSX_BETA_KEY = 'mh_monsuc_beta_v1';
 const MSX_BETA_AIDS = Object.freeze(['mua']);
-const msxBetaAidOk = aid => MSX_BETA_AIDS.includes(aid);
+const MSX_DBG_KIKI_KEY = 'mh_monsuc_dbg_kiki_v1';
+const msxDbgKikiRead = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_KIKI_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgKikiWrite = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_KIKI_KEY, '1');else localStorage.removeItem(MSX_DBG_KIKI_KEY);
+  } catch (_) {}
+};
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || dbg === true && aid === 'kiki' && msxDbgKikiRead();
 const MSX_BETA_TUT = Object.freeze(['scn', 'prep', 'team', 'bring', 'turn', 'train', 'result', 'rest', 'shugyo', 'cup', 'rank', 'meal', 'match', 'rematch', 'event', 'awake', 'retire']);
 const MSX_BETA_STORY = Object.freeze(['open', 'firstend', 'start']);
 const msxBetaScene = k => MSX_BETA_STORY.includes(k) ? `scn.mua.beta.${k}` : `tut.${k}`;
@@ -256006,8 +256019,17 @@ const MSX_SCENARIOS = Object.freeze([{
   tag: 'ふつう',
   perk: 'トレーニングの組み合わせが あつ流(ちから → ライフ・回避 など)',
   eps: ['はじめての特訓', '雨の日の作戦会議', '仕上げの約束']
+}, {
+  aid: 'kiki',
+  no: 4,
+  title: '静かな特訓と、火力の見せどころ',
+  lead: 'おとなしい口調で火力を信じる助手と、静かな特訓を重ねて一撃で押し切る物語',
+  tag: 'ふつう',
+  perk: 'トレーニングの疲れが15%少ない。静かな一撃の大会で優勝すると、いちばん得意な能力が+12',
+  eps: ['静かな特訓', '守りを忘れる', 'ためらいの一撃'],
+  hello: 'あの岩に、一撃だけ。全部のちからを、一本にのせてみましょ'
 }]);
-const MSX_SOON_AIDS = Object.freeze(['kiki', 'momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
+const MSX_SOON_AIDS = Object.freeze(['momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
 const MSX_STAT_ICON = Object.freeze({
   life: '❤️',
   pow: '🏋️',
@@ -258800,7 +258822,8 @@ function MsxStart({
   onStart,
   bondLvOf,
   callNameOf,
-  onOpenShop
+  onOpenShop,
+  debug = false
 }) {
   const {
     box,
@@ -258911,7 +258934,7 @@ function MsxStart({
     }
   };
   const [aid, setAid] = useState('mua');
-  const msxAidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a);
+  const msxAidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a, debug === true);
   const [lockTalk, setLockTalk] = useState(0);
   const betaCtx = {
     callName: callNameOf ? callNameOf('mua') : '',
@@ -259576,7 +259599,7 @@ function MsxStart({
       alt: ""
     }), React.createElement("div", {
       className: "bub f1"
-    }, "「", aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!', "」"))));
+    }, "「", sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!'), "」"))));
     go = `${msxAidName(aid)}編にする ▶`;
   } else if (step === 3) {
     const has = id => meta.items && meta.items[id] || 0;
@@ -262369,7 +262392,8 @@ function MonheroSuccessScreen({
     onStart: startRun,
     bondLvOf: bondLvOf,
     callNameOf: callNameOf,
-    onOpenShop: () => setCarryShop(true)
+    onOpenShop: () => setCarryShop(true),
+    debug: !!debug
   });else if (view === 'basemon' && typeof MsxBaseMons === 'function') content = React.createElement(MsxBaseMons, {
     data: data,
     onClose: () => setView('home')
@@ -262694,7 +262718,7 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgKikiToggle, null))));
 }
 function MsxDbgUk3Toggle() {
   const [on, setOn] = useState(msxDbgUk3Read);
@@ -262707,6 +262731,18 @@ function MsxDbgUk3Toggle() {
       setOn(!on);
     }
   }, on ? '✅' : '⬜', " 受け継ぐもの: β3の形(親密度100・助手80・友情タッグで50%・技そのもの・次の育成から・ランキングへ送らない)");
+}
+function MsxDbgKikiToggle() {
+  const [on, setOn] = useState(msxDbgKikiRead);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-kiki": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgKikiWrite(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " 助手で「きき」も選べる(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxDbgFitToggle() {
   const [on, setOn] = useState(msxDbgFitRead);
@@ -279722,6 +279758,7 @@ const monsucRankRowOf = ({
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null;
   if (run.uk3 !== undefined) return null;
+  if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => {
