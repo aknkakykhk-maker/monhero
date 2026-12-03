@@ -151,6 +151,12 @@
 //        ②折り返しの無い1区間に S字・弧・逆の弧を順に使う ③1区間ずつの折り返しを2回に1回 out → in の丸い折り返しにする。
 //        どれも山の速さが inout の上限(1秒6レーン×1.5)を超えない区間だけ。重なれば直線へ戻すのは今までどおり。
 //        スライド以外のノーツ・点の位置と時刻・ノーツ数は Rev.41 と同じ。配信中の譜面は変えていない
+//   44 … 手の仕上げの最後の手段(2026-12-03・追跡表 r1203-009 ④・社長「5案全部を進める」)。位置の並べ直し(rhythm-chart-flow-fix.js)のあとに
+//        まだ残る押さえ中の交差・押せない(横持ち・縦持ち)・押さえている帯の中・水平クロスを、①rhythm-held-cross.js の位置の直し
+//        ②タップ・フリックを横へずらす → だめなら時刻を隣の鳴っている格子へずらす ③それでも減らなければ抜く、で直す(モンスターノーツは横へずらすだけ)。
+//        MASTER のタップが9割を超えたら、拍の頭の単打を音の強い順にフリックへ替えて9割以下にする(曲の一覧の keepTapShare:true で切)。
+//        HELL も rhythm-hell-mix.js の書き込みの最後で同じ直し(横へずらす → 抜く)をする。何をしたかは書き出しの handFinish.lastResort と表示に出す。
+//        残っていた所が無い譜面は Rev.43 と同じ(Reason の書き出しで、手で直した 原曲 MASTER 抜く5・フリック11 / short MASTER 抜く4 が道具だけで0)。配信中の譜面は変えていない
 //   30〜 … 作法の重みを遊んだ感想(譜面メモ)から学び直したリビジョン。rhythm-chart-learn.js --write が
 //        tools/mode/authoring/chart-knowledge-weights.json へ書き足すと、自動でここが最新リビジョンになる。
 //        遊んだ記録から学ぶ調整値(tools/mode/authoring/chart-play-tuning.json)も同じ番号の並びへ書き足す。
@@ -162,7 +168,7 @@ const CHART_ENGINE_NAME='MHB CHART ENGINE';
 const chartRevisionLabel=revision=>`${CHART_ENGINE_NAME} Rev.${revision}`;
 const CHART_REVISION_LEGACY=1;
 // 作り方(コード)を改良した最新のリビジョン。改良を足したらここを上げる
-const CHART_REVISION_CODE_LATEST=42;
+const CHART_REVISION_CODE_LATEST=44;
 // 最新リビジョンは、作法の重みを書き足したリビジョンまで自動で上がる(学び直すたびに新しいリビジョンになる)
 const {latestKnowledgeRevision}=require('./rhythm-chart-knowledge.js');
 const {latestPlayTuningRevision}=require('./rhythm-chart-play-tuning.js');
