@@ -25,7 +25,7 @@ const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (dbg =
 //   wear = { aid: 助手id, c: 服id('' はふだんの服) }。β3 の切替が入で始めた育成だけが持つ(無い育成は今までどおり)。
 //   wear を持つ育成は、家で着替えても その育成が終わるまで服を変えない。wear が壊れている・無い古い育成で切替が入なら、ふだんの服。
 // 服に絵が無い表情は、ふだんの服へ戻さず 同じ服の近い表情(無ければ同じ服の normal)で出す(場面の途中で服が変わらない)
-//   服ごとに絵が無い表情は images/assistant/<服>/ を見て書いた(tools/success/monsuc-wear-browser-check.js が絵と食い違わないか見張る)
+//   服ごとに絵が無い表情は、服の絵のフォルダを見て書いた(tools/success/monsuc-wear-browser-check.js が絵と食い違わないか見張る)
 const MSX_WEAR_LACK = Object.freeze({ sorashido_hosei_v1: Object.freeze(['sleep']), erubin_sekiyuou_v1: Object.freeze(['sleep']) });
 const MSX_WEAR_NEAR = Object.freeze({ sleep: ['normal'], excited: ['happy', 'wink'], wink: ['happy', 'excited'], happy: ['wink', 'excited'], surprise: ['troubled', 'normal'], troubled: ['surprise', 'crying'], crying: ['troubled'], angry: ['troubled'] });
 const msxWearCostume = (id) => (typeof id === 'string' && id && typeof ASSISTANT_COSTUMES !== 'undefined' && Array.isArray(ASSISTANT_COSTUMES) ? ASSISTANT_COSTUMES.find((c) => c && c.id === id) || null : null);

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 406b29d1a540c9f1
+// generated-sha256: 9a0fc50559b05b3e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -108155,7 +108155,7 @@ const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (dbg =
 //   wear = { aid: 助手id, c: 服id('' はふだんの服) }。β3 の切替が入で始めた育成だけが持つ(無い育成は今までどおり)。
 //   wear を持つ育成は、家で着替えても その育成が終わるまで服を変えない。wear が壊れている・無い古い育成で切替が入なら、ふだんの服。
 // 服に絵が無い表情は、ふだんの服へ戻さず 同じ服の近い表情(無ければ同じ服の normal)で出す(場面の途中で服が変わらない)
-//   服ごとに絵が無い表情は images/assistant/<服>/ を見て書いた(tools/success/monsuc-wear-browser-check.js が絵と食い違わないか見張る)
+//   服ごとに絵が無い表情は、服の絵のフォルダを見て書いた(tools/success/monsuc-wear-browser-check.js が絵と食い違わないか見張る)
 const MSX_WEAR_LACK = Object.freeze({ sorashido_hosei_v1: Object.freeze(['sleep']), erubin_sekiyuou_v1: Object.freeze(['sleep']) });
 const MSX_WEAR_NEAR = Object.freeze({ sleep: ['normal'], excited: ['happy', 'wink'], wink: ['happy', 'excited'], happy: ['wink', 'excited'], surprise: ['troubled', 'normal'], troubled: ['surprise', 'crying'], crying: ['troubled'], angry: ['troubled'] });
 const msxWearCostume = (id) => (typeof id === 'string' && id && typeof ASSISTANT_COSTUMES !== 'undefined' && Array.isArray(ASSISTANT_COSTUMES) ? ASSISTANT_COSTUMES.find((c) => c && c.id === id) || null : null);
@@ -114266,7 +114266,7 @@ const MSX_SCENARIOS = Object.freeze([
   { aid: 'atsu', no: 2, title: '仕上げて、勝ちに行く', lead: '面倒見のいい兄貴分と、コツコツ仕上げて大会をとりにいく物語', tag: 'ふつう',
     perk: 'トレーニングの組み合わせが あつ流(ちから → ライフ・回避 など)', eps: ['はじめての特訓', '雨の日の作戦会議', '仕上げの約束'] },
   { aid: 'kiki', no: 4, title: '静かな特訓と、火力の見せどころ', lead: 'おとなしい口調で火力を信じる助手と、静かな特訓を重ねて一撃で押し切る物語', tag: 'ふつう',
-    perk: 'トレーニングの疲れが15%少ない。静かな一撃の大会で優勝すると、いちばん得意な能力が+12', eps: ['静かな特訓', '守りを忘れる', 'ためらいの一撃'],
+    perk: 'トレーニングの疲れが15%少ない。静かな一撃の大会で優勝すると、1番得意な能力が+12', eps: ['静かな特訓', '守りを忘れる', 'ためらいの一撃'],
     hello: 'あの岩に、一撃だけ。全部のちからを、一本にのせてみましょ' },
 ]);
 const MSX_SOON_AIDS = Object.freeze(['momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
