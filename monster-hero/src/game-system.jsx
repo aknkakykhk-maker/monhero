@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: bc9e0c34a61d4a0c
+// generated-sha256: b4f0de2691fc3211
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -107828,7 +107828,7 @@ function MsxDex({ aid = 'mua', nick = '', onClose }) {
   const who = (l) => (l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? (nick || 'モンスター') : (typeof msxAidName === 'function' ? msxAidName(l.who) : l.who));
   const chOf = (x) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const e = E && E.BY_ID ? E.BY_ID[x.id] : null; return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.ep ? ['a', 'b'] : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map((k) => k.key) : []; };
   // 2026-11-20 社長「見た目悪い」: 種類は 4つ×2段の札(読む間は隠す)、助手は顔の大きい別の見た目の列、一覧は 読んだ・まだ・準備中 を見分ける形に(閉じるは ModalSheet)
-  const aidOpen = (a) => (typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a)); // 遊べる助手(β はみゅあだけ・56-monsuc-beta.jsx)
+  const aidOpen = (a) => (typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a) || a === aid); // 遊べる助手(β はみゅあだけ・56-monsuc-beta.jsx)。いま育てている助手(デバッグの試しの「きき」など)も読める
   const eps = msxSuc && msxSuc.SUC && msxSuc.SUC.ASTORY ? msxSuc.SUC.ASTORY.eps : [];
   const subOf = (x) => { if (x.ep === 'special') return '最後の期・仲良し度 Lv5 から'; const e = Number.isInteger(x.ep) ? eps[x.ep - 1] : null; if (e && typeof msxSuc.SUC.periodOf === 'function') return `${msxSuc.SUC.periodOf(e.turn).name}・${e.turn}ターン目`; return x.aid && /\.uq\./.test(x.id) ? '助手の日々' : ''; };
   const TAB_ICON = { story: '📕', daily: '☀️', team: '🤝', self: '🌱', season: '🎐', cup: '🏆', issa: '🧪', awake: '✨' };
@@ -108159,7 +108159,14 @@ function MsxBuffChips({ s }) {
 const MSX_BETA_KEY = 'mh_monsuc_beta_v1';
 // β版で選べる助手(ほかは「準備中」)
 const MSX_BETA_AIDS = Object.freeze(['mua']);
-const msxBetaAidOk = (aid) => MSX_BETA_AIDS.includes(aid);
+// デバッグの試し(追跡表 r1204-003 (2)・β3 に足す): 助手で「きき」も選べるようにする。既定は切。
+//   デバッグの入口(debug)の準備画面だけが読む。保存は新しいキー1つ(この端末の切替の印だけ・'1' か無し)。
+//   ききで始めた育成はランキングへ送らない(56-monsuc-rank.jsx・β3 で公開するときに MSX_BETA_AIDS へ足す)。更新履歴・ヘルプには載せない
+const MSX_DBG_KIKI_KEY = 'mh_monsuc_dbg_kiki_v1';
+const msxDbgKikiRead = () => { try { return localStorage.getItem(MSX_DBG_KIKI_KEY) === '1'; } catch (_) { return false; } };
+const msxDbgKikiWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_KIKI_KEY, '1'); else localStorage.removeItem(MSX_DBG_KIKI_KEY); } catch (_) {} };
+// dbg … デバッグの入口のときだけ true(ききの試しの切替を読む)。渡さなければ今までと同じ(みゅあだけ)
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (dbg === true && aid === 'kiki' && msxDbgKikiRead());
 // 最初の1回だけ出す説明の名前(台本の tut.<名前>)と、β版の話(scn.mua.beta.<名前>)
 const MSX_BETA_TUT = Object.freeze(['scn', 'prep', 'team', 'bring', 'turn', 'train', 'result', 'rest', 'shugyo', 'cup', 'rank', 'meal', 'match', 'rematch', 'event', 'awake', 'retire']);
 const MSX_BETA_STORY = Object.freeze(['open', 'firstend', 'start']); // start … 育成の始まりの場面を1回見た(2回目から「とばす」を出す。56-monsuc-intro.jsx)
@@ -114216,14 +114223,18 @@ const MSX_SCENES_SRC = 'data/success-scenes.js'; // 住む場所の景色(季節
 const MSX_ARC_SRC = 'data/monhero-success-arc.js'; // 助手1人分のストーリーの表(固有イベント・ヒーローズファイナルの相手えらび・お祝い。2026-11-13)。芯が create のときに拾う
 const MSX_REGULARS_SRC = 'data/monhero-success-regulars.js'; // 大会の常連の表(const だけの形なので typeof で見る)
 const MSX_ISSA_ART = 'images/success/issa-hakase.png';
-// シナリオ(助手)。台本があるのは みゅあ・あつ(第1弾)。ほかは準備中。β版で選べるのはみゅあだけ(56-monsuc-beta.jsx の MSX_BETA_AIDS)
+// シナリオ(助手)。台本があるのは みゅあ・あつ(第1弾)・きき(第4弾)。ほかは準備中。β版で選べるのはみゅあだけ(56-monsuc-beta.jsx の MSX_BETA_AIDS)。
+//   ききはデバッグの試し(β3 に足す・mh_monsuc_dbg_kiki_v1)のときだけ選べる。題・紹介文は仮(台本 asst-kiki.js の頭と EVENTS.md ② から)
 const MSX_SCENARIOS = Object.freeze([
   { aid: 'mua', no: 1, title: 'いっしょに、ヒーローズファイナルへ!', lead: '明るく元気なムードメーカーと、笑いながらヒーローズファイナルの優勝を目指す物語。初めての育成におすすめ', tag: 'やさしい',
     perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めたときに上がる甘え度が+1', eps: ['はじめての おでかけ', 'はげまし合う夜', 'ふたりの約束'] },
   { aid: 'atsu', no: 2, title: '仕上げて、勝ちに行く', lead: '面倒見のいい兄貴分と、コツコツ仕上げて大会をとりにいく物語', tag: 'ふつう',
     perk: 'トレーニングの組み合わせが あつ流(ちから → ライフ・回避 など)', eps: ['はじめての特訓', '雨の日の作戦会議', '仕上げの約束'] },
+  { aid: 'kiki', no: 4, title: '静かな特訓と、火力の見せどころ', lead: 'おとなしい口調で火力を信じる助手と、静かな特訓を重ねて一撃で押し切る物語', tag: 'ふつう',
+    perk: 'トレーニングの疲れが15%少ない。静かな一撃の大会で優勝すると、1番得意な能力が+12', eps: ['静かな特訓', '守りを忘れる', 'ためらいの一撃'],
+    hello: 'あの岩に、一撃だけ。全部のちからを、一本にのせてみましょ' },
 ]);
-const MSX_SOON_AIDS = Object.freeze(['kiki', 'momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
+const MSX_SOON_AIDS = Object.freeze(['momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
 const MSX_STAT_ICON = Object.freeze({ life: '❤️', pow: '🏋️', wise: '📖', hit: '🎯', eva: '👣', tough: '🛡️' });
 const MSX_STAT_NAME = Object.freeze({ life: 'ライフ', pow: 'ちから', wise: 'かしこさ', hit: '命中', eva: '回避', tough: '丈夫さ' });
 // トレーニングの名前(2026-11-13 社長「トレごとに特色を」。うちのオリジナル)と、その場面の小物
@@ -115452,7 +115463,7 @@ const msxPeakWords = (peak) => {
   const w = ps.map((p) => MSX_PERIOD_WHEN[p]).filter(Boolean);
   return [peak, `(育成の${w.length > 1 && w[0] !== w[1] ? `${w[0]}〜${w[1]}` : w[0] || '中ごろ'})`, 'に', '1番', '伸びる']; // 言葉の途中で折れないよう、かたまりごとに折らない札にする
 };
-function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenShop }) {
+function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenShop, debug = false }) {
   const { box, meta, unlocked } = data;
   const stock = (data.assist && Array.isArray(data.assist.mons)) ? data.assist.mons : []; // メモリアルモンスター(育成には使えない・編成にだけ入る)
   const unraised = box.mons.filter((m) => !m.raised);
@@ -115514,8 +115525,8 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     try { const r = await monsucLendFriends(); setLendList(r && typeof r === 'object' ? r : { ok: false, reason: 'server', rows: [] }); } catch (e) { setLendList({ ok: false, reason: 'network', rows: [] }); }
   };
   const [aid, setAid] = useState('mua');
-  // β版(56-monsuc-beta.jsx): 選べる助手はみゅあだけ。準備中の助手を押すとみゅあの一言(tut.lock)
-  const msxAidOpen = (a) => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a);
+  // β版(56-monsuc-beta.jsx): 選べる助手はみゅあだけ(デバッグの入口で、ききの試しが入のときは ききも)。準備中の助手を押すとみゅあの一言(tut.lock)
+  const msxAidOpen = (a) => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a, debug === true);
   const [lockTalk, setLockTalk] = useState(0);
   const betaCtx = { callName: callNameOf ? callNameOf('mua') : '', bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1), mon: msxMonName(species) };
   const [items, setItems] = useState([]);
@@ -115690,7 +115701,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         {combo && <div className="v-kv v-kvst"><b>トレーニングの組み合わせ</b><div className="v-combo" data-msx-train-combo>{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><span className="v-ctag main" style={{ borderColor: MSX_STAT_COLOR[k], color: MSX_STAT_COLOR[k], background: `${MSX_STAT_COLOR[k]}1f` }}>{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</span><span className="v-combo-a">→</span>{combo[k].map((c) => <span key={c} className="v-ctag" style={{ color: MSX_STAT_COLOR[c] }}>+{MSX_STAT_ICON[c]}{MSX_STAT_NAME[c]}</span>)}</div>)}</div></div>}
         <div className="v-kv v-kvst"><b>初めの親密度</b><span><b className="v-kvnum">{Math.min((SUC.BOND && SUC.BOND.aidStartMax) || 40, aidLv * ((SUC.BOND && SUC.BOND.aidPerLv) || 4))}</b> / {(SUC.BOND && SUC.BOND.max) || 100}<small className="v-kvsub">{`ふだんの${msxAidName(aid)}との仲良し度 Lv${aidLv} × ${(SUC.BOND && SUC.BOND.aidPerLv) || 4} で決まる(最大${(SUC.BOND && SUC.BOND.aidStartMax) || 40})。助手もトレーニングに来て、タッグになる`}</small></span></div>{/* 仲良し度は上の札から消し、ここ1か所で親密度との関係を言う(開-39) */}
         <div className="v-eps">{sc.eps.map((t, i) => <div key={i}><b>{i + 1}話</b>{t}</div>)}<div className="lk"><b>4話</b>🔒 ？？？</div></div>
-        <div className="row" style={{ marginTop: 'auto' }}><img className="fc" src={msxFace(aid, 'wink')} alt=""/><div className="bub f1">「{aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!'}」</div></div>
+        <div className="row" style={{ marginTop: 'auto' }}><img className="fc" src={msxFace(aid, 'wink')} alt=""/><div className="bub f1">「{sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!')}」</div></div>
       </div>
     </>);
     go = `${msxAidName(aid)}編にする ▶`; // 「始める」は 6/6 の「育成を始める」だけに使う(押しても育成は始まらないため)
@@ -116734,7 +116745,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     </div>
   </>);
   else if (view === 'home') content = <MsxHome data={data} run={run} debug={debug} onClose={onClose} onBase={typeof MsxBaseMons === 'function' ? () => setView('basemon') : null} onBox={typeof MsxR3Box === 'function' ? () => setView('box') : null} onContinue={() => setView('play')} onNew={() => (run && !run.s.over ? setAsk({ text: '途中の育成があります。新しく始めると、いまの育成はなくなります', yes: '新しく始める', onYes: () => setView('start') }) : setView('start'))} setMeta={setMeta} onWipe={quit} onRank={() => setView('rank')}/>;
-  else if (view === 'start') content = <MsxStart data={data} SUC={msxSuc.SUC} onCancel={() => setView('home')} onStart={startRun} bondLvOf={bondLvOf} callNameOf={callNameOf} onOpenShop={() => setCarryShop(true)}/>;
+  else if (view === 'start') content = <MsxStart data={data} SUC={msxSuc.SUC} onCancel={() => setView('home')} onStart={startRun} bondLvOf={bondLvOf} callNameOf={callNameOf} onOpenShop={() => setCarryShop(true)} debug={!!debug}/>;
   else if (view === 'basemon' && typeof MsxBaseMons === 'function') content = <MsxBaseMons data={data} onClose={() => setView('home')}/>;
   else if (view === 'box' && typeof MsxR3Box === 'function') content = <MsxR3Box onClose={startView === 'box' ? onClose : toHome} fromMb={startView === 'box'}/>;
   // おまかせ育成の名場面(育成が終わってから1回だけ。見たら引退へ)
@@ -116863,6 +116874,7 @@ function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe
             {s && <button type="button" className="msx-btn sub" onClick={onWipe}>途中の育成を消す</button>}
             <MsxDbgFitToggle/>
             <MsxDbgUk3Toggle/>
+            <MsxDbgKikiToggle/>
           </div>
         )}
       </div>
@@ -116876,6 +116888,16 @@ function MsxDbgUk3Toggle() {
   return (
     <button type="button" className="msx-btn sub" data-msx-dbg-uk3={on ? 'on' : 'off'} onClick={() => { msxDbgUk3Write(!on); setOn(!on); }}>
       {on ? '✅' : '⬜'} 受け継ぐもの: β3の形(親密度100・助手80・友情タッグで50%・技そのもの・次の育成から・ランキングへ送らない)
+    </button>
+  );
+}
+
+// デバッグ: 助手で「きき」も選べるようにする(β3 の試し・56-monsuc-beta.jsx の mh_monsuc_dbg_kiki_v1)
+function MsxDbgKikiToggle() {
+  const [on, setOn] = useState(msxDbgKikiRead);
+  return (
+    <button type="button" className="msx-btn sub" data-msx-dbg-kiki={on ? 'on' : 'off'} onClick={() => { msxDbgKikiWrite(!on); setOn(!on); }}>
+      {on ? '✅' : '⬜'} 助手で「きき」も選べる(β3の試し・次の育成から・ランキングへ送らない)
     </button>
   );
 }
@@ -124477,6 +124499,7 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null; // デバッグの試し(アシモンの効き方「相性(厳しめ)」の育成・r1126-109 追記7・8)は今の枠へ送らない
   if (run.uk3 !== undefined) return null; // デバッグの試し(「受け継ぐもの」β3 の形の育成・r1119-005)は今の枠へ送らない
+  if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null; // β版で選べない助手(デバッグの試しの「きき」など・r1204-003)の育成は今の枠へ送らない
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => { stats[k] = monsucRankClamp(Math.round(monsucRankNum(st[k])), 0, 99999); }); // 能力の上限アップ(r1115-103): 999 を超えた分も送る(サーバ monsuc_rank_submit も 99,999 まで受ける)

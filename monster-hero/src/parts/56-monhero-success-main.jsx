@@ -498,7 +498,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     </div>
   </>);
   else if (view === 'home') content = <MsxHome data={data} run={run} debug={debug} onClose={onClose} onBase={typeof MsxBaseMons === 'function' ? () => setView('basemon') : null} onBox={typeof MsxR3Box === 'function' ? () => setView('box') : null} onContinue={() => setView('play')} onNew={() => (run && !run.s.over ? setAsk({ text: '途中の育成があります。新しく始めると、いまの育成はなくなります', yes: '新しく始める', onYes: () => setView('start') }) : setView('start'))} setMeta={setMeta} onWipe={quit} onRank={() => setView('rank')}/>;
-  else if (view === 'start') content = <MsxStart data={data} SUC={msxSuc.SUC} onCancel={() => setView('home')} onStart={startRun} bondLvOf={bondLvOf} callNameOf={callNameOf} onOpenShop={() => setCarryShop(true)}/>;
+  else if (view === 'start') content = <MsxStart data={data} SUC={msxSuc.SUC} onCancel={() => setView('home')} onStart={startRun} bondLvOf={bondLvOf} callNameOf={callNameOf} onOpenShop={() => setCarryShop(true)} debug={!!debug}/>;
   else if (view === 'basemon' && typeof MsxBaseMons === 'function') content = <MsxBaseMons data={data} onClose={() => setView('home')}/>;
   else if (view === 'box' && typeof MsxR3Box === 'function') content = <MsxR3Box onClose={startView === 'box' ? onClose : toHome} fromMb={startView === 'box'}/>;
   // おまかせ育成の名場面(育成が終わってから1回だけ。見たら引退へ)
@@ -627,6 +627,7 @@ function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe
             {s && <button type="button" className="msx-btn sub" onClick={onWipe}>途中の育成を消す</button>}
             <MsxDbgFitToggle/>
             <MsxDbgUk3Toggle/>
+            <MsxDbgKikiToggle/>
           </div>
         )}
       </div>
@@ -640,6 +641,16 @@ function MsxDbgUk3Toggle() {
   return (
     <button type="button" className="msx-btn sub" data-msx-dbg-uk3={on ? 'on' : 'off'} onClick={() => { msxDbgUk3Write(!on); setOn(!on); }}>
       {on ? '✅' : '⬜'} 受け継ぐもの: β3の形(親密度100・助手80・友情タッグで50%・技そのもの・次の育成から・ランキングへ送らない)
+    </button>
+  );
+}
+
+// デバッグ: 助手で「きき」も選べるようにする(β3 の試し・56-monsuc-beta.jsx の mh_monsuc_dbg_kiki_v1)
+function MsxDbgKikiToggle() {
+  const [on, setOn] = useState(msxDbgKikiRead);
+  return (
+    <button type="button" className="msx-btn sub" data-msx-dbg-kiki={on ? 'on' : 'off'} onClick={() => { msxDbgKikiWrite(!on); setOn(!on); }}>
+      {on ? '✅' : '⬜'} 助手で「きき」も選べる(β3の試し・次の育成から・ランキングへ送らない)
     </button>
   );
 }
