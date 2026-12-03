@@ -35,7 +35,8 @@ const sessionTitle = (dept, who, job) => {
     .replace(/[・、,+]{2,}/g, '・')
     .replace(/[(（]\s*[)）]/g, '')
     .replace(/\s{2,}/g, ' ').trim();
-  return `${api ? '[API] ' : ''}${dept} ${who}: ${cut(clean, 36)}`;
+  // 2026-12-04 社長「何をしてるかのわかるタイトルのほうがいい。名前は最後につけるかんじで」: 仕事を先に、部と担当は最後
+  return `${api ? '[API] ' : ''}${cut(clean, 36)} ─ ${dept} ${who}`;
 };
 
 function build(d, job, { name, kind, failed, to } = {}) {
