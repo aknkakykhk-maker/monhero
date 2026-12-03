@@ -1,6 +1,6 @@
 # 引き継ぎメモ: バトル部ケイサン「C 描き直しを減らす」(2026-11-11)
 
-次の会話は、CLAUDE.md → `docs/depts/battle.md` → `docs/progress/handoff/battle-2026-11-11.md`(部のメモ)→ このメモ、の順に読んで始める。
+次の会話は、CLAUDE.md → `docs/depts/battle.md` → `docs/progress/handoff/done/battle-2026-11-11.md`(部のメモ)→ このメモ、の順に読んで始める。
 前の会話(session_0113GBaAuRD52ScQW8MoavK5)の中身は読みに行かない。
 
 ## 済んだこと(触らなくてよい)
