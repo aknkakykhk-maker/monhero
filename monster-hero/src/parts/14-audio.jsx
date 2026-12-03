@@ -476,7 +476,8 @@ const Audio_ = (() => {
   };
   // key … 覚えておく鍵。ふつうは素のパス、場面のBGMを軽く持つときは末尾に '#light'(BGM_LIGHT_SUFFIX)
   // data … 取ってきた中身(ArrayBuffer)が手元にあれば渡す(長い曲かどうかを先に見るため、モンヒロビートが先に取る)。無ければ取りに行く
-  const loadBuffer = (key, data = null) => {
+  // sceneBgm … 場面の曲として読む(BGM_LONG_SEC より長ければ丸ごと広げず、区切って鳴らす側へ回す)
+  const loadBuffer = (key, data = null, sceneBgm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);
     const ctx = getAudioCtx();
@@ -488,13 +489,17 @@ const Audio_ = (() => {
     // 長い曲(LONG_SONG_SEC より長い mp3)は丸ごと広げない(スマホのメモリで広げ切れない)。
     // 中身を取ってきた時点で見分けて断り、区切って鳴らす側(演奏は startRhythmTrack、BGM は startBgmLong)へ回す。
     // 先読み(preloadBGM・prepareBGM)が長い曲を丸ごと広げてしまうこともこれで無くなる(2026-11-23 r1119-134)
-    const request = (data ? Promise.resolve(data) : (longSongBytes.has(url) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), { cache: 'force-cache' }).then((res) => {
+    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), { cache: 'force-cache' }).then((res) => {
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
       return res.arrayBuffer();
     }))).then((bytes) => {
-      const known = longSongBytes.get(url);
+      const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
-      if (!data) { const entry = longEntryOf(url, new Uint8Array(bytes)); if (entry.long) throw longSongError(entry); }
+      if (!data) {
+        const entry = longEntryOf(url, new Uint8Array(bytes));
+        if (entry.long) throw longSongError(entry);
+        if (sceneBgm && entry.sec > BGM_LONG_SEC) { rememberBgmLong(entry); throw longSongError(entry); }
+      }
       return decode(ctx, bytes);
     }).then((decoded) => { decodedBytes += bufferBytes(decoded); decodedCount += 1; return light ? lightenBuffer(decoded) : decoded; })
       .then((buffer) => { buffers.set(key, buffer); return buffer; })
@@ -576,13 +581,13 @@ const Audio_ = (() => {
       rememberSongBuffer(bufKey);
       return Promise.resolve();
     }
-    if (longSongBytes.has(track.src)) return startBgmLong(track.id, track, longSongBytes.get(track.src), request);
+    if (bgmLongEntry(track.src)) return startBgmLong(track.id, track, bgmLongEntry(track.src), request);
     const started = (buffer) => { rememberSongBuffer(bufKey); startBgmBuffer(track.id, track, buffer, request); };
     const stillWanted = () => request === bgmRequest && currentKey === track.id;
-    return loadBuffer(bufKey).then(started).catch((e) => {
+    return loadBuffer(bufKey, null, true).then(started).catch((e) => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
       // 解けなかった・取れなかった(スマホのメモリ不足など。2026-11-29 モンサクの BGM が鳴らない): 使っていない曲を手放して1回だけ読み直す
-      if (stillWanted()) { releaseIdleSongBuffers(); return loadBuffer(bufKey).then(started); }
+      if (stillWanted()) { releaseIdleSongBuffers(); return loadBuffer(bufKey, null, true).then(started); }
       throw e;
     }).catch((e) => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
@@ -747,6 +752,20 @@ const Audio_ = (() => {
   const LONG_SONG_SEC = 480, LONG_START_LEAD_SEC = 0.03, LONG_CHUNK_SEC = 20, LONG_PRE_FRAMES = 16, LONG_POST_FRAMES = 16, LONG_FADE_SEC = 0.02;
   // 長い曲の mp3 の中身(圧縮したまま。1曲で十数MB)。いちばん新しい1曲だけ持つ
   const longSongBytes = new Map();
+  // ★場面の曲(playBGM・先読み)は、BGM_LONG_SEC より長ければ丸ごと広げず区切って鳴らす(2026-12-03 プレイヤー報告
+  //   「最近レイドとグラスラでよく落ちる・ブラウザの『問題が発生しました』になる」iPhone)。
+  //   クリスマスの期間は HOME「Dear Santa」3分39秒・イベントページ「Kissからはじまるミステリー」5分6秒・レイド戦「winter fall」4分52秒で、
+  //   丸ごと広げると1曲 80〜117MB。持つ上限(SONG_BUFFER_MAX_BYTES 120MB)に2曲入らないので、イベントページ⇄レイド戦を
+  //   行き来するたびに捨てては解き直していた(Playwright で1往復あたり約227MB・2.3回)。iPhone ではこの解き直しのたびに
+  //   百MB単位の山ができ、ページごと落とされていた。区切って鳴らせば持つのは20秒の区切り2〜3個(十数MB)だけ。
+  //   モンヒロビートの演奏の判定(LONG_SONG_SEC)は変えない。中身は演奏の長い曲とは別に、新しい2曲まで持つ
+  const BGM_LONG_SEC = 200, BGM_LONG_KEEP = 2;
+  const bgmLongBytes = new Map();
+  const rememberBgmLong = (entry) => {
+    bgmLongBytes.delete(entry.url); bgmLongBytes.set(entry.url, entry);
+    while (bgmLongBytes.size > BGM_LONG_KEEP) bgmLongBytes.delete(bgmLongBytes.keys().next().value);
+  };
+  const bgmLongEntry = (src) => longSongBytes.get(src) || bgmLongBytes.get(src) || null;
   const MP3_BITRATE = { 1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], 2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160] };
   const MP3_RATE = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
   const mp3FrameAt = (u8, i) => {
@@ -777,8 +796,9 @@ const Audio_ = (() => {
   // 取ってきた中身が長い曲かを見分ける。長い曲なら中身を持っておく(いちばん新しい1曲だけ)
   const longEntryOf = (url, bytes) => {
     let map = null; try { map = parseMp3Frames(bytes); } catch (e) { map = null; }
-    const long = !!(map && map.offsets.length * map.spf / map.sr > LONG_SONG_SEC);
-    const entry = { url, bytes, map, long };
+    const sec = map ? map.offsets.length * map.spf / map.sr : 0;
+    const long = !!(map && sec > LONG_SONG_SEC);
+    const entry = { url, bytes, map, long, sec };
     if (long) { longSongBytes.clear(); longSongBytes.set(url, entry); }
     return entry;
   };
@@ -1094,12 +1114,12 @@ const Audio_ = (() => {
       };
     } catch(e){ return null; }
   };
-  const preloadBGM = (key) => { const track = resolveTrack(key); if (!track) return; const bufKey = sceneBufferKey(track.src); loadBuffer(bufKey).then(() => rememberSongBuffer(bufKey)).catch(() => {}); };
+  const preloadBGM = (key) => { const track = resolveTrack(key); if (!track) return; const bufKey = sceneBufferKey(track.src); loadBuffer(bufKey, null, true).then(() => rememberSongBuffer(bufKey)).catch(() => {}); };
   // 長い曲は丸ごと広げない(中身を取ってきたら用意できた扱い。鳴らすときに頭の区切りから広げる)
   const prepareBGM = (key, timeoutMs = 2000) => {
     const track = resolveTrack(key); if (!track) return Promise.resolve(false);
     const bufKey = sceneBufferKey(track.src);
-    return Promise.race([loadBuffer(bufKey).then(() => { rememberSongBuffer(bufKey); return true; }).catch((e) => !!(e && e.longEntry)), new Promise((r) => setTimeout(() => r(false), timeoutMs))]);
+    return Promise.race([loadBuffer(bufKey, null, true).then(() => { rememberSongBuffer(bufKey); return true; }).catch((e) => !!(e && e.longEntry)), new Promise((r) => setTimeout(() => r(false), timeoutMs))]);
   };
   const prepareSE = (timeoutMs = 5000) => Promise.race([
     load().then(() => true).catch(() => false),
