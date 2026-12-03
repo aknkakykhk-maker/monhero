@@ -1,0 +1,29 @@
+{
+  "about": "モンヒロビートの新曲を足すときに回す検査の束(2026-12-03 社長「譜面生成ツールの強化」⑤)。node tools/run-checks.js --area newsong。譜面を作り直すたびにこれだけ回し(約3分)、PR の前に一度だけ --area mode(約14分)を回す。rhythm-newsong-checks-check.js が、ここに書いた検査が在ることと、rhythm-song-add スキルが名指しする検査が漏れていないことを見張る。重い2本(rhythm-stall-check.js 約10分・rhythm-loudness-check.js は --ffmpeg が要る)はスキルの手順どおり別に回すので、ここには入れない",
+  "checks": [
+    "mode/rhythm-song-beats-check.js",
+    "mode/rhythm-song-version-check.js",
+    "mode/rhythm-song-length-check.js",
+    "mode/rhythm-song-challenge-check.js",
+    "mode/rhythm-song-paid-check.js",
+    "mode/rhythm-song-shop-check.js",
+    "mode/rhythm-bgm-track-id-check.js",
+    "mode/rhythm-expert-master-order-check.js",
+    "mode/rhythm-monster-four-check.js",
+    "mode/rhythm-chart-hand-rules-check.js",
+    "mode/rhythm-overlap-reach-check.js",
+    "mode/rhythm-chart-flow-check.js",
+    "mode/rhythm-width-variety-check.js",
+    "mode/rhythm-side-flick-check.js",
+    "mode/rhythm-chart-level-check.js",
+    "mode/rhythm-hell-level-check.js",
+    "mode/rhythm-hell-precision-check.js",
+    "mode/rhythm-climax-fx-check.js",
+    "mode/rhythm-chart-rev26-check.js",
+    "mode/rhythm-chart-rev28-check.js",
+    "mode/rhythm-released-chart-lock-check.js",
+    "mode/rhythm-assistant-session-check.js",
+    "changelog/song-art-notice-check.js"
+  ],
+  "separate": ["mode/rhythm-stall-check.js", "audio/rhythm-loudness-check.js"]
+}

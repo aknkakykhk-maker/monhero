@@ -4,6 +4,7 @@
 //   node tools/run-checks.js --area required        … CLAUDE.md の必須検査(本体を触ったら必ず通すもの)
 //   node tools/run-checks.js --area ci              … compiled-check.yml が回すものと同じ並び
 //   node tools/run-checks.js --area battle,masu     … フォルダ単位(tools/<分類>/ の *-check.js)
+//   node tools/run-checks.js --area newsong         … モンヒロビートの新曲を足すときの束(tools/mode/newsong-checks.json・約3分)
 //   node tools/run-checks.js --area all             … 全部(30分以上かかる)
 //   node tools/run-checks.js --changed              … いま変更しているファイルから、要る検査だけを選んで回す
 //   node tools/run-checks.js --changed --plan       … 選んだ検査を出すだけ(実行しない)
@@ -429,6 +430,8 @@ function discoverAreas() {
   areas.set('ci', ciCommands());
   areas.set('docs', ['rules-index-check.js']);
   areas.set('always', alwaysChecks());
+  // モンヒロビートの新曲を足すときの束(2026-12-03・tools/mode/newsong-checks.json。並びは rhythm-newsong-checks-check.js が見張る)
+  try { areas.set('newsong', JSON.parse(fs.readFileSync(path.join(TOOLS_DIR, 'mode', 'newsong-checks.json'), 'utf8')).checks.filter(c => fs.existsSync(path.join(TOOLS_DIR, c)))); } catch (e) { /* 一覧が無ければ領域を作らない */ }
   const rootChecks = fs.readdirSync(TOOLS_DIR).filter(f => f.endsWith('-check.js')).sort();
   areas.set('root', rootChecks);
   for (const dir of fs.readdirSync(TOOLS_DIR).sort()) {
