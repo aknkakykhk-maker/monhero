@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 812b5c1e0fcf6757
+// source-sha256: 551cdc103f3a8262
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -261409,7 +261409,7 @@ function MsxBand({
   const cal = msxCalendar(s.turn);
   const max = Math.max(1, s.hpMax);
   const hp = Math.max(0, Math.min(max, s.hp));
-  const after = Math.max(0, hp - use);
+  const after = Math.min(max, Math.max(0, hp - use));
   const SUCb = msxSuc && msxSuc.SUC;
   const loy = SUCb && typeof SUCb.loyalOf === 'function' ? Math.round(Number(SUCb.loyalOf(s)) || 0) : 0;
   const pop = Math.round(Number(s.pop) || 0);
@@ -261487,7 +261487,7 @@ function MsxBand({
       width: `${after / max * 100}%`,
       ...(grow(Number.isFinite(hpFrom) ? hpFrom / max * 100 : NaN, after / max * 100) || {})
     }
-  }), use ? React.createElement("u", {
+  }), use > 0 ? React.createElement("u", {
     style: {
       left: `${after / max * 100}%`,
       width: `${Math.min(hp, use) / max * 100}%`
@@ -261496,7 +261496,10 @@ function MsxBand({
     style: {
       left: `${100 / max * 100}%`
     }
-  }) : null), use ? React.createElement("em", null, "−", use) : hpGain && gainTag ? React.createElement("em", {
+  }) : null), use > 0 ? React.createElement("em", null, "−", use) : use < 0 ? React.createElement("em", {
+    className: "hl",
+    "data-msx-band-hp-gain": true
+  }, "+", -use) : hpGain && gainTag ? React.createElement("em", {
     className: hpGain > 0 ? 'hl' : '',
     "data-msx-band-hp-gain": true
   }, hpGain > 0 ? `+${hpGain}` : hpGain) : null, React.createElement("b", null, hp, React.createElement("small", {
@@ -261985,6 +261988,19 @@ const msxDbgFitWrite = on => {
   } catch (_) {}
 };
 const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
+const MSX_DBG_HP3_KEY = 'mh_monsuc_dbg_hp3_v1';
+const msxDbgHp3Read = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_HP3_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgHp3Write = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_HP3_KEY, '1');else localStorage.removeItem(MSX_DBG_HP3_KEY);
+  } catch (_) {}
+};
 const msxDbgUk3Read = () => {
   try {
     return localStorage.getItem(MSX_DBG_UK3_KEY) === '1';
@@ -262151,6 +262167,7 @@ function MonheroSuccessScreen({
     }
     const fitOn = !!debug && msxDbgFitRead();
     const uk3On = !!debug && msxDbgUk3Read();
+    const hp3On = !!debug && msxDbgHp3Read();
     const s = SUC.newRun({
       id,
       rivals,
@@ -262175,6 +262192,9 @@ function MonheroSuccessScreen({
       wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [],
       ...(fitOn ? {
         assistFit: true
+      } : {}),
+      ...(hp3On ? {
+        hpAssist3: true
       } : {}),
       ...(uk3On ? {
         uketsugu3: true
@@ -262709,7 +262729,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgHp3Toggle, null))));
+}
+function MsxDbgHp3Toggle() {
+  const [on, setOn] = useState(msxDbgHp3Read);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-hp3": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgHp3Write(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " 体力のアシスト: β3の形(トレ後回復・消費ダウンの効き目 ×0.28・次の育成から・ランキングへ送らない)");
 }
 function MsxDbgUk3Toggle() {
   const [on, setOn] = useState(msxDbgUk3Read);
@@ -279738,6 +279770,7 @@ const monsucRankRowOf = ({
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null;
+  if (run.hp3 !== undefined) return null;
   if (run.uk3 !== undefined) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
