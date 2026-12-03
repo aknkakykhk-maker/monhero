@@ -215,6 +215,24 @@ const makeRun = async (kind) => {
           await seqShot();
           keysSeen.push(await page.evaluate(() => (window.Audio_ && Audio_.currentBgmKey ? Audio_.currentBgmKey() : null)));
         }
+        // アシスト能力のタブ帯は指で横へ送れて、送った位置が勝手に戻らない(2026-12-03 社長「上のタブを横にスライドできない」)
+        if (name === 'E2' && tag !== 'land') { /* 縦の幅(390・320)で見る。横画面は2段組の別の並びで、指の送りが headless では通らない(見るのは縦だけ) */ const sw = async () => { const b = await page.$('[data-msx-r3-scenes]'); const r = b && await b.boundingBox(); if (!r) return null;
+            const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+            const y = r.y + r.height / 2; const x0 = r.x + r.width * 0.8; const x1 = r.x + r.width * 0.1;
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+            for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 10, y }] }); await page.waitForTimeout(16); }
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(700);
+            await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await cdp.detach(); return page.evaluate(() => { const e = document.querySelector('[data-msx-r3-scenes]'); return { sl: Math.round(e.scrollLeft), max: e.scrollWidth - e.clientWidth }; }); };
+          // 先にタブを1つ押してから送る(押したタブを真ん中へ寄せる処理が、そのあとの送りを引き戻していた)
+          const q0 = await page.evaluate(async () => { const e = document.querySelector('[data-msx-r3-scenes]'); e.scrollIntoView({ block: 'center' }); e.children[1].click(); await new Promise((r) => setTimeout(r, 400)); e.scrollLeft = 0; await new Promise((r) => setTimeout(r, 200)); return e.scrollWidth - e.clientWidth; });
+          const q1 = await sw(); await page.waitForTimeout(1500); const q1b = await page.evaluate(() => Math.round(document.querySelector('[data-msx-r3-scenes]').scrollLeft));
+          // 送ったあとに画面が描き直されても(札の＋を押す)、帯の位置は戻らない
+          const q2 = await page.evaluate(async () => { const e = document.querySelector('[data-msx-r3-scenes]'); const before = Math.round(e.scrollLeft); const p = [...document.querySelectorAll('.msx button')].find((x) => /おまかせ/.test(x.innerText || '')); if (p) p.click(); await new Promise((r) => setTimeout(r, 500)); return { before, after: Math.round(e.scrollLeft) }; });
+          // 送った先のタブを押すと、そのタブに切り替わる
+          const q3 = await page.evaluate(async () => { const bs = [...document.querySelectorAll('[data-msx-r3-scenes] > button')]; const t = bs[bs.length - 1]; t.click(); await new Promise((r) => setTimeout(r, 500)); return { on: t.classList.contains('on'), key: t.getAttribute('data-msx-r3-scene'), shown: [...document.querySelectorAll('[data-msx-r3-assist]')].length }; });
+          if (q0 > 4) { check(`${label}: アシストのタブ帯を指で横へ送れる`, q1 && q1.sl > 20 && Math.abs(q1b - q1.sl) <= 2, JSON.stringify({ max: q0, ...q1, later: q1b }));
+            check(`${label}: 送ったタブ帯の位置が描き直しで戻らない`, Math.abs(q2.after - q2.before) <= 2, JSON.stringify(q2)); }
+          check(`${label}: 送った先のタブを押すと切り替わる`, q3.on && q3.shown > 0, JSON.stringify(q3)); }
         if (name === 'A1') { const q = await page.evaluate(() => { const cs = [...document.querySelectorAll('[data-msx-assist-mon]')]; return { n: cs.length, mark: document.querySelectorAll('[data-msx-assist-mon] .mmg-as').length, hit: cs.filter((c) => { const nm = c.querySelector('.mmg-nm2, .mmg-lb'); if (!nm) return true; const r = nm.getBoundingClientRect(); return [...c.querySelectorAll('i')].some((e) => { const o = e.getBoundingClientRect(); return o.width > 0 && o.left < r.right && o.right > r.left && o.top < r.bottom && o.bottom > r.top; }); }).length }; });
           check(`${label}: メモモンの升の名前に札が重ならない(マスモンボックスと同じ見せ方)`, q.n === 4 && q.mark === 0 && q.hit === 0, JSON.stringify(q)); }
         if (name === 'A2') { const q = await page.evaluate(() => ({ det: !!document.querySelector('[data-msx-detail-btab="assist"].on'), why: !!document.querySelector('[data-msx-assist-why]'), txt: (document.body.innerText || '').includes('メモリアルモンスター') })); // 画面の呼び名はメモリアルモンスター(r1119-069 育-193)

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8801c04296f64697
+// generated-sha256: 98f7b7293ef6495d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -119815,7 +119815,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     {AT && Array.isArray(AT.SCENES) ? (
       <div className={`r3-bar${V3 ? ' sc' : ''}`} data-msx-r3-scenes>{AT.SCENES.filter((sc) => Object.values(A).some((a) => a.scene === sc.key)).map((sc) => {
         const n = Object.keys(pick).filter((id) => A[id] && A[id].scene === sc.key).length;
-        return <button type="button" key={sc.key} data-msx-r3-scene={sc.key} ref={(el) => { if (el && V3 && atab === sc.key && el.parentElement && typeof centerCarouselChild === 'function') { try { centerCarouselChild(el.parentElement, [...el.parentElement.children].indexOf(el)); } catch (e) {} } }} className={`r3-chip ${(atab || AT.SCENES[0].key) === sc.key ? 'on' : ''}`} onClick={() => setAtab(sc.key)} data-msx-r3-scene={sc.key}>{sc.name}{n ? ` ✓${n}つ` : ''}</button>;
+        return <button type="button" key={sc.key} data-msx-r3-scene={sc.key} ref={(el) => { /* 真ん中へ寄せるのはタブを押し替えたときだけ。描き直しのたびに寄せると、指で送った帯が押したタブへ引き戻されて横に送れなかった(2026-12-03 社長) */ const bar = el && el.parentElement; if (bar && V3 && atab === sc.key && bar.getAttribute('data-msx-r3-centered') !== sc.key && typeof centerCarouselChild === 'function') { bar.setAttribute('data-msx-r3-centered', sc.key); try { centerCarouselChild(bar, [...bar.children].indexOf(el)); } catch (e) {} } }} className={`r3-chip ${(atab || AT.SCENES[0].key) === sc.key ? 'on' : ''}`} onClick={() => setAtab(sc.key)} data-msx-r3-scene={sc.key}>{sc.name}{n ? ` ✓${n}つ` : ''}</button>;
       })}</div>) : null}
     {/* 効く長さと場面(育-195): 取ったアシストがいつまで・どこで効くかを1行で */}
     <div className="msx-note" data-msx-r3-assist-when>取ったアシストは、このモンスターを<b>編成に入れた育成のあいだずっと</b>効く</div>
