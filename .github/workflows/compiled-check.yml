@@ -179,6 +179,8 @@ jobs:
   #   ・頭のコミットが main に含まれている(=中身を失わない)
   #   ・開いている PR が無い
   #   ・頭のコミットが6時間より前(作業を始めたばかりの枝を消さない)
+  # 加えて .github/branch-delete-list.tsv(コミットの印<TAB>枝の名前)に載った枝は、頭のコミットが一覧の印と
+  # 同じときに限り、main に含まれていなくても消す(中身を見て「消してよい」と決めた枝。2026-12-03 r1203-005)。
   tidy-branches:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -203,7 +205,9 @@ jobs:
             case "$ref" in main|HEAD|gh-pages) continue;; esac
             grep -qxF "$ref" open.txt && { keep=$((keep+1)); continue; }
             [ $((now - ts)) -lt 21600 ] && { keep=$((keep+1)); continue; }
-            git merge-base --is-ancestor "$sha" origin/main 2>/dev/null || { keep=$((keep+1)); continue; }
+            if ! grep -qxF "$sha	$ref" .github/branch-delete-list.tsv 2>/dev/null; then
+              git merge-base --is-ancestor "$sha" origin/main 2>/dev/null || { keep=$((keep+1)); continue; }
+            fi
             git push --quiet --force-with-lease="refs/heads/$ref:$sha" origin ":refs/heads/$ref" 2>/dev/null && ok=$((ok+1)) || keep=$((keep+1))
           done < heads.tsv
           echo "消した枝: $ok / 残した枝: $keep"
