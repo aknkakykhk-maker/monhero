@@ -19,6 +19,8 @@ const monsucShopOffer = (id) => MONSUC_SHOP_OFFERS.find((o) => o.id === id) || n
 
 // 交換する(本体の exchangeRhythmEventPoints から呼ぶ)。値段は画面から来た値を使わず、表から決め直す
 const monsucShopBuy = async (offerId, quantity = 1) => {
+  // おまかせ育成券(56-monsuc-omakase.jsx・r1203-002)は持ちこみの数ではなく mh_monsuc_omakase_v1 の券に足す
+  if (typeof MSX_OMA_TICKET_OFFER !== 'undefined' && offerId === MSX_OMA_TICKET_OFFER.id && typeof msxOmaTicketBuy === 'function') return msxOmaTicketBuy(quantity);
   const offer = monsucShopOffer(offerId);
   if (!offer) return { ok: false, reason: 'unknown' };
   if (!monsucShopOpen()) return { ok: false, reason: 'soon' };
@@ -40,14 +42,16 @@ const monsucShopBuy = async (offerId, quantity = 1) => {
   if (!saved) return { ok: false, reason: 'save', eventPoints: beforePoints };
   return { ok: true, eventPoints: nextPoints, cost, have: had + q };
 };
-const monsucShopReasonText = (r) => (r === 'points' ? 'ビートPが足りません。' : r === 'max' ? `持てるのは${MONSUC_SHOP_MAX}個までです。` : r === 'soon' ? 'まだ交換できません。' : '交換を保存できませんでした。ビートPと持ちこみの数は変えていません。');
+const monsucShopReasonText = (r) => (r === 'points' ? 'ビートPが足りません。' : r === 'omaMax' ? 'おまかせ育成券は99枚まで持てます。' : r === 'max' ? `持てるのは${MONSUC_SHOP_MAX}個までです。` : r === 'soon' ? 'まだ交換できません。' : '交換を保存できませんでした。ビートPと持ちこみの数は変えていません。');
 
 // 交換所の「モンサク」タブの中身。効き目は持ちこみの画面と同じ数値の説明(msxItemFx)を出すので、芯を読みこんでから並べる
 function MonsucShopList({ points = 0, busy = false, disabled = false, openSheet, onExchange }) {
   const [have, setHave] = React.useState({});
+  const [omaTickets, setOmaTickets] = React.useState(0); // おまかせ育成券の数(mh_monsuc_omakase_v1)
   const [ready, setReady] = React.useState(false);
   const reload = React.useCallback(async () => {
     try { const m = await storeGet(MSX_KEYS.meta, null, false); setHave(m && m.items && typeof m.items === 'object' ? m.items : {}); } catch (e) { setHave({}); }
+    try { if (typeof msxOmaRead === 'function') setOmaTickets((await msxOmaRead()).tickets); } catch (e) {}
   }, []);
   React.useEffect(() => { let alive = true; (async () => { try { if (typeof msxLoad === 'function') await msxLoad(); } catch (e) {} await reload(); if (alive) setReady(true); })(); return () => { alive = false; }; }, [reload]);
   if (!ready) return <p className="col-span-full text-center text-[12px] font-bold text-slate-300">読み込んでいます…</p>;
@@ -55,6 +59,17 @@ function MonsucShopList({ points = 0, busy = false, disabled = false, openSheet,
     <p data-monsuc-shop-note className="col-span-full text-[11px] font-bold leading-snug text-slate-300" style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>
       {typeof jaWrap === 'function' ? jaWrap('モンヒロサクセスの育成に持っていくアイテムです。交換した物は、育成を始めるときの「持ちこみ」で選べます') : 'モンヒロサクセスの育成に持っていくアイテムです。交換した物は、育成を始めるときの「持ちこみ」で選べます'}
     </p>
+    {typeof MSX_OMA_TICKET_OFFER !== 'undefined' ? (() => {
+      const offer = MSX_OMA_TICKET_OFFER;
+      const item = { id: offer.id, name: 'おまかせ育成券', emoji: '🤖', type: 'item', currency: 'beatPoint', cost: offer.cost, desc: 'おまかせ育成を1回ふやす券。1日1回の無料の分を使ったあとでも、もう1回おまかせで育てられます' };
+      return <MarketProductCard key={offer.id} dataAttrs={{ 'data-monsuc-shop-offer': offer.itemId }}
+        item={item} owned={false} comingSoon={false}
+        canBuy={points >= offer.cost && !busy && omaTickets < MSX_OMA_TICKET_MAX}
+        disabled={disabled}
+        onBuy={() => openSheet({ item, stackable: true, confirm: async (count) => { const r = onExchange ? await onExchange(offer, count || 1) : false; await reload(); return r; } })}
+        middle={<span data-monsuc-shop-have className="block px-1 text-center text-[10px] font-bold leading-tight text-slate-300">{`おまかせ育成で使う・持っている数 ${omaTickets.toLocaleString()}`}</span>}
+      />;
+    })() : null}
     {MONSUC_SHOP_OFFERS.map((offer) => {
       const t = typeof MSX_ITEM_BY_ID !== 'undefined' ? MSX_ITEM_BY_ID[offer.itemId] : null;
       if (!t) return null;
