@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 98f7b7293ef6495d
+// generated-sha256: dcbd1a74d4dbc073
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -115432,7 +115432,7 @@ const msxPeakWords = (peak) => {
   const w = ps.map((p) => MSX_PERIOD_WHEN[p]).filter(Boolean);
   return [peak, `(育成の${w.length > 1 && w[0] !== w[1] ? `${w[0]}〜${w[1]}` : w[0] || '中ごろ'})`, 'に', '1番', '伸びる']; // 言葉の途中で折れないよう、かたまりごとに折らない札にする
 };
-function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenShop }) {
+function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenShop, debug = false }) {
   const { box, meta, unlocked } = data;
   const stock = (data.assist && Array.isArray(data.assist.mons)) ? data.assist.mons : []; // メモリアルモンスター(育成には使えない・編成にだけ入る)
   const unraised = box.mons.filter((m) => !m.raised);
@@ -115503,7 +115503,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   const [colors, setColors] = useState([]);
   const [nameErr, setNameErr] = useState('');
   const aidLv = Math.max(1, Math.min(10, Number(bondLvOf && bondLvOf(aid)) || 1));
-  const sc = MSX_SCENARIOS.find((x) => x.aid === aid) || MSX_SCENARIOS[0];
+  const sc0 = MSX_SCENARIOS.find((x) => x.aid === aid) || MSX_SCENARIOS[0];
+  // β3 の試し(デバッグの入口・みゅあの褒め 0.5 ずつ)が入のときは、みゅあの効きの文もそれに合わせる
+  const sc = debug === true && sc0.aid === 'mua' && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read() ? { ...sc0, perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる' } : sc0;
 
   const next = () => setStep((n) => Math.min(5, n + 1));
   const back = () => (step === 0 ? (typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel()) : setStep((n) => n - 1));
@@ -116577,6 +116579,11 @@ const msxDbgFitWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_FIT_
 //   (1) その子の親密度100・助手の親密度80以上・その子と友情タッグが起きたときに50% (2) 教える子の技そのもの (3) マスモン・メモモンの画面で持ち主が選んだ技
 //   既定は切。デバッグの入口(debug)からの育成だけが読む。保存は新しいキー1つ(この端末の切替の印だけ)。
 //   入で始めた育成は芯の uk3 を持ち、ランキングへは送らない(56-monsuc-rank.jsx)。更新履歴・ヘルプには載せない(デバッグ専用・β3 で出すときに書く)
+// デバッグの試し(r1204-003・β3 に足す): みゅあの褒めを「甘え度と恐れ度が0.5ずつ」にする(今は甘え度 +1)。
+//   既定は切。デバッグの入口(debug)からの育成だけが読む。保存は新しいキー1つ(この端末の切替の印だけ)。入で始めた育成は芯の mh05 を持ち、ランキングへは送らない
+const MSX_DBG_MUA05_KEY = 'mh_monsuc_dbg_mua05_v1';
+const msxDbgMua05Read = () => { try { return localStorage.getItem(MSX_DBG_MUA05_KEY) === '1'; } catch (_) { return false; } };
+const msxDbgMua05Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_MUA05_KEY, '1'); else localStorage.removeItem(MSX_DBG_MUA05_KEY); } catch (_) {} };
 const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
 const msxDbgUk3Read = () => { try { return localStorage.getItem(MSX_DBG_UK3_KEY) === '1'; } catch (_) { return false; } };
 const msxDbgUk3Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_UK3_KEY, '1'); else localStorage.removeItem(MSX_DBG_UK3_KEY); } catch (_) {} };
@@ -116660,7 +116667,8 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     let rivals = []; try { rivals = typeof msxRivalsBuild === 'function' ? await msxRivalsBuild(SUC, cfg.aid) : []; } catch (_) { rivals = []; } // この育成のライバル(r1115-202)
     const fitOn = !!debug && msxDbgFitRead(); // デバッグの試し: アシモンの効き方「相性(厳しめ)」
     const uk3On = !!debug && msxDbgUk3Read(); // デバッグの試し: 「受け継ぐもの」β3
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(uk3On ? { uketsugu3: true } : {}) });
+    const mua05On = !!debug && msxDbgMua05Read(); // デバッグの試し: みゅあの褒め「甘えと恐れが0.5ずつ」β3
+    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}) });
     let r = { v: 1, id, s, scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
     const meta = { ...data.meta, team: cfg.teamSlots.map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), runs: (data.meta.runs || 0) + 1, picked: { ...(data.meta.picked || {}), [cfg.species]: ((data.meta.picked || {})[cfg.species] || 0) + 1 } };
     // おまかせ育成(56-monsuc-omakase.jsx・r1203-002): 1回分(無料が先・なければ券)を使ってから、最後まで育てて引退の前(phase 'over')から始める。
@@ -116714,7 +116722,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     </div>
   </>);
   else if (view === 'home') content = <MsxHome data={data} run={run} debug={debug} onClose={onClose} onBase={typeof MsxBaseMons === 'function' ? () => setView('basemon') : null} onBox={typeof MsxR3Box === 'function' ? () => setView('box') : null} onContinue={() => setView('play')} onNew={() => (run && !run.s.over ? setAsk({ text: '途中の育成があります。新しく始めると、いまの育成はなくなります', yes: '新しく始める', onYes: () => setView('start') }) : setView('start'))} setMeta={setMeta} onWipe={quit} onRank={() => setView('rank')}/>;
-  else if (view === 'start') content = <MsxStart data={data} SUC={msxSuc.SUC} onCancel={() => setView('home')} onStart={startRun} bondLvOf={bondLvOf} callNameOf={callNameOf} onOpenShop={() => setCarryShop(true)}/>;
+  else if (view === 'start') content = <MsxStart data={data} SUC={msxSuc.SUC} onCancel={() => setView('home')} onStart={startRun} bondLvOf={bondLvOf} callNameOf={callNameOf} onOpenShop={() => setCarryShop(true)} debug={!!debug}/>;
   else if (view === 'basemon' && typeof MsxBaseMons === 'function') content = <MsxBaseMons data={data} onClose={() => setView('home')}/>;
   else if (view === 'box' && typeof MsxR3Box === 'function') content = <MsxR3Box onClose={startView === 'box' ? onClose : toHome} fromMb={startView === 'box'}/>;
   // おまかせ育成の名場面(育成が終わってから1回だけ。見たら引退へ)
@@ -116843,10 +116851,21 @@ function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe
             {s && <button type="button" className="msx-btn sub" onClick={onWipe}>途中の育成を消す</button>}
             <MsxDbgFitToggle/>
             <MsxDbgUk3Toggle/>
+            <MsxDbgMua05Toggle/>
           </div>
         )}
       </div>
     </>
+  );
+}
+
+// デバッグ: みゅあの褒め「甘え度と恐れ度が0.5ずつ」(β3 の試し)を、次に始める育成から入れる/切る
+function MsxDbgMua05Toggle() {
+  const [on, setOn] = useState(msxDbgMua05Read);
+  return (
+    <button type="button" className="msx-btn sub" data-msx-dbg-mua05={on ? 'on' : 'off'} onClick={() => { msxDbgMua05Write(!on); setOn(!on); }}>
+      {on ? '✅' : '⬜'} みゅあの褒め: 甘え度と恐れ度が0.5ずつ(β3の試し・次の育成から・ランキングへ送らない)
+    </button>
   );
 }
 
@@ -124456,6 +124475,7 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null; // デバッグの試し(アシモンの効き方「相性(厳しめ)」の育成・r1126-109 追記7・8)は今の枠へ送らない
+  if (run.mh05 !== undefined) return null; // デバッグの試し(みゅあの褒め 0.5 ずつ・β3・r1204-003)は今の枠へ送らない
   if (run.uk3 !== undefined) return null; // デバッグの試し(「受け継ぐもの」β3 の形の育成・r1119-005)は今の枠へ送らない
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};

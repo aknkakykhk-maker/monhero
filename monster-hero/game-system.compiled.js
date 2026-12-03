@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fb8ee4f39c417962
+// source-sha256: 697c8d39b0e13252
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -258800,7 +258800,8 @@ function MsxStart({
   onStart,
   bondLvOf,
   callNameOf,
-  onOpenShop
+  onOpenShop,
+  debug = false
 }) {
   const {
     box,
@@ -258923,7 +258924,11 @@ function MsxStart({
   const [colors, setColors] = useState([]);
   const [nameErr, setNameErr] = useState('');
   const aidLv = Math.max(1, Math.min(10, Number(bondLvOf && bondLvOf(aid)) || 1));
-  const sc = MSX_SCENARIOS.find(x => x.aid === aid) || MSX_SCENARIOS[0];
+  const sc0 = MSX_SCENARIOS.find(x => x.aid === aid) || MSX_SCENARIOS[0];
+  const sc = debug === true && sc0.aid === 'mua' && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read() ? {
+    ...sc0,
+    perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる'
+  } : sc0;
   const next = () => setStep(n => Math.min(5, n + 1));
   const back = () => step === 0 ? typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel() : setStep(n => n - 1);
   const start = oma => {
@@ -261969,6 +261974,19 @@ const msxDbgFitWrite = on => {
     if (on) localStorage.setItem(MSX_DBG_FIT_KEY, '1');else localStorage.removeItem(MSX_DBG_FIT_KEY);
   } catch (_) {}
 };
+const MSX_DBG_MUA05_KEY = 'mh_monsuc_dbg_mua05_v1';
+const msxDbgMua05Read = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_MUA05_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgMua05Write = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_MUA05_KEY, '1');else localStorage.removeItem(MSX_DBG_MUA05_KEY);
+  } catch (_) {}
+};
 const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
 const msxDbgUk3Read = () => {
   try {
@@ -262136,6 +262154,7 @@ function MonheroSuccessScreen({
     }
     const fitOn = !!debug && msxDbgFitRead();
     const uk3On = !!debug && msxDbgUk3Read();
+    const mua05On = !!debug && msxDbgMua05Read();
     const s = SUC.newRun({
       id,
       rivals,
@@ -262163,6 +262182,9 @@ function MonheroSuccessScreen({
       } : {}),
       ...(uk3On ? {
         uketsugu3: true
+      } : {}),
+      ...(mua05On ? {
+        muaHalf: true
       } : {})
     });
     let r = {
@@ -262369,7 +262391,8 @@ function MonheroSuccessScreen({
     onStart: startRun,
     bondLvOf: bondLvOf,
     callNameOf: callNameOf,
-    onOpenShop: () => setCarryShop(true)
+    onOpenShop: () => setCarryShop(true),
+    debug: !!debug
   });else if (view === 'basemon' && typeof MsxBaseMons === 'function') content = React.createElement(MsxBaseMons, {
     data: data,
     onClose: () => setView('home')
@@ -262694,7 +262717,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgMua05Toggle, null))));
+}
+function MsxDbgMua05Toggle() {
+  const [on, setOn] = useState(msxDbgMua05Read);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-mua05": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgMua05Write(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " みゅあの褒め: 甘え度と恐れ度が0.5ずつ(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxDbgUk3Toggle() {
   const [on, setOn] = useState(msxDbgUk3Read);
@@ -279723,6 +279758,7 @@ const monsucRankRowOf = ({
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null;
+  if (run.mh05 !== undefined) return null;
   if (run.uk3 !== undefined) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
