@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, '..', '..'), PORT = 9241;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, waitFaces, homeFacesProblems } = require(path.resolve(__dirname, 'life-browser-shared'));
 const shotArg = process.argv.indexOf('--shots');
-const shotDir = shotArg > 0 ? path.resolve(process.argv[shotArg + 1] || 'friend-shots') : null;
+const shotDir = shotArg > 0 ? path.resolve(process.argv[shotArg + 1] || 'docs/progress/friend-visit/shots') : null;
 if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
 let failed = 0;
 let presenceLife = false; // ⑰ のあいだ、偽サーバーが助手ライフの中の場所を返す

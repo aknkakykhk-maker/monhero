@@ -31,7 +31,7 @@
 
 ## 手で書く所(ここだけ人が書く。無ければ「なし」)
 
-- 書いた会話: 助手部キズナ6(キズナ5の後継)。前のメモ: docs/progress/handoff/battle-2026-11-14-kizuna5.md・段B〜D の中身は docs/progress/handoff/masmon-2026-11-14.md「残りの仕事」
+- 書いた会話: 助手部キズナ6(キズナ5の後継)。前のメモ: docs/progress/handoff/done/battle-2026-11-14-kizuna5.md・段B〜D の中身は docs/progress/handoff/done/masmon-2026-11-14.md「残りの仕事」
 - やりかけ(どのファイルのどこまで・次の1手):
   1. Fable の点検①-7 の見せ方の直しは PR #6143(枝 masmon/monsuc-forecast)。社長の止め絵の OK 待ちで**まだマージしていない**(マージはキズナ6が OK を受けてする)。中身: 予想=芯 simulate を40回(`monsucOdds`・56-monhero-success-cup.jsx の頭)/バトルカードに予想・相手の得意な間合い・技が届く間合い/負けたわけ1行(`monsucLossWhy`)/受付の札も同じ予想(56-monhero-success-r3-cup.jsx の `oddsBy`)
   2. ③ 芯の式(能力が低い所で差が効かない)は案と試算を docs/progress/masmon-battle/low-stat-scale-2026-11-14.md に出して社長の決め待ち。入れるなら芯 VERSION 9→10・サーバの写し supabase/functions/masmon-pvp/engine.js も同じ形に → 配り直しは窓口
