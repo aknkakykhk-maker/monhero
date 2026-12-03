@@ -7,6 +7,12 @@
 // ② --flow を付けると効く(同じ曲で譜面が変わり、流れの割合が下がらない)
 // ③ 曲の一覧(rhythm-song-registry.json)で、流れの配置より前(Rev.31 以下)の曲に flowPlacement を書いていない(書くのは新曲だけ)
 // ④ 数え方は rhythm-chart-flow-report.js と生成器で同じ区切り(半拍以内・1.6レーン・3.5レーン)
+// ⑤ Rev.32 以上で作った曲(新曲)は flowPlacement:true を書いている(書き忘れると流れを狙わない譜面になっても止まらなかった・2026-12-03)
+// ⑥ 公開中の新曲(flowPlacement:true)の EXPERT・MASTER は、流れの割合が下限以上・跳びの割合が上限以下
+//    (社長の決めごと「新しい譜面は流れで押せる配置にする(例外はあってよい)」。それまでは点検の表に数字が出るだけだった)。
+//    下限・上限は 2026-12-03 の公開中80曲の幅(流れ EXPERT 最小0.686・MASTER 最小0.768、跳び 最大0.074)から少し余裕をとった値。
+//    流れを狙わない曲(Rev.31 以下)は EXPERT 0.525・MASTER 0.592・跳び0.161 まで下がるので、狙い忘れはここで止まる。
+//    社長が例外にした曲は FLOW_EXCEPTIONS に理由と一緒に書く
 'use strict';
 const fs=require('fs'),path=require('path');
 const {generate,flowStats}=require('./rhythm-chart-flow-report.js');
@@ -26,6 +32,19 @@ ok('曲の一覧を読めた',Object.keys(songs).length>10,`${Object.keys(songs)
 const FLOW_FIRST_REVISION=32;
 const older=new Set(Object.entries(songs).filter(([,e])=>!(Number(e&&e.chartRevision)>=FLOW_FIRST_REVISION)).map(([id])=>id));
 ok('前からある曲(Rev.31 以下)には flowPlacement を書いていない(書くのは新曲だけ)',flagged.filter(id=>older.has(id)).length===0,flagged.join(' ')||'なし');
+// ⑤ 新曲の書き忘れ
+const FLOW_EXCEPTIONS={};// { <音源のid>: '理由(社長の決めごとの日付)' }
+const newer=Object.entries(songs).filter(([id,e])=>Number(e&&e.chartRevision)>=FLOW_FIRST_REVISION&&!FLOW_EXCEPTIONS[id]);
+const forgot=newer.filter(([,e])=>e.flowPlacement!==true).map(([id])=>id);
+ok(`Rev.${FLOW_FIRST_REVISION} 以上の曲(新曲)は flowPlacement:true を書いている`,forgot.length===0,forgot.join(' ')||`${newer.length}曲`);
+// ⑥ 公開中の新曲の流れ(公開している譜面をそのまま測る・書き込みなし・約10秒)
+{const FLOW_MIN={EXPERT:.65,MASTER:.72},JUMP_MAX=.09;
+  const R=require('./rhythm-chart-review.js');const bad=[];let measured=0;
+  for(const [id] of newer){let L;try{L=R.loadReleased(id,{difficulties:['EXPERT','MASTER']});}catch(e){continue;}// まだ公開していない曲は飛ばす
+    for(const d of ['EXPERT','MASTER']){const c=L.charts[d];if(!c)continue;const m=R.measureChart(c,L.audio,{formula:L.formula,difficulty:d});measured++;
+      if(!(m.flowRatio>=FLOW_MIN[d]))bad.push(`${id} ${d} 流れ${m.flowRatio}(下限${FLOW_MIN[d]})`);
+      if(!(m.jumpRate<=JUMP_MAX))bad.push(`${id} ${d} 跳び${m.jumpRate}(上限${JUMP_MAX})`);}}
+  ok(`公開中の新曲の EXPERT・MASTER は流れで押せる(流れ EXPERT≥${FLOW_MIN.EXPERT}・MASTER≥${FLOW_MIN.MASTER}・跳び≤${JUMP_MAX})`,measured>0&&bad.length===0,bad.slice(0,8).join(' / ')||`${measured}譜面`);}
 // ①② 実際に作って比べる(短い曲の HARD・書き込みなし)
 const track='toriko',diff='HARD';
 const plain=generate(track,diff,0,false);
