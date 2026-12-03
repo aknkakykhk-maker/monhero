@@ -2,7 +2,7 @@
 // おまかせ育成の回数・券の保存(56-monsuc-omakase.jsx)の検査。保存は手元の入れ物で真似る(ブラウザを開かない)。
 //   ① 使うと無料が先・なければ券。使った印 pending が残る
 //   ② 育てている途中で閉じた(結果の保存が無い)1回は、次に開いたとき1回だけ戻る。もう一度開いても二重に戻らない(ミハリ #8623)
-//   ③ 結果が保存済み・終わった育成にある・使ってすぐ(30秒以内)は戻さない
+//   ③ 結果が保存済み・終わった育成にある・同じ画面でいま育てている間は戻さない(閉じてすぐ開き直したら戻る)
 //   ④ 始められなかったときの戻し(msxOmaUndo)は、済んだあとや戻したあとには効かない
 //   ⑤ 券は 5000ビートPで、ビートPと券を一緒に保存する
 'use strict';
@@ -17,8 +17,8 @@ const plain = ui.slice(0, ui.indexOf('const MSX_OMA_CSS')); // 画面より前�
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 
-const make = () => {
-  const store = {}; let now = Date.UTC(2026, 11, 3, 3, 0, 0);
+const make = (shared) => {
+  const store = shared || {}; let now = Date.UTC(2026, 11, 3, 3, 0, 0);
   const RealDate = Date;
   class FakeDate extends RealDate { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
   const ctx = vm.createContext({
@@ -34,6 +34,7 @@ const make = () => {
   vm.runInContext(`${ai}\n${plain}\nglobalThis.__o = { msxOmaUse, msxOmaSettle, msxOmaDone, msxOmaUndo, msxOmaRead, msxOmaLeft, msxOmaTicketBuy, MSX_OMA_TICKET_OFFER, MSX_OMA_KEY };`, ctx);
   return { o: ctx.__o, store, tick: (ms) => { now += ms; } };
 };
+make.reopen = (store) => make(store); // 同じ保存のまま、画面だけ開き直す
 
 (async () => {
   // ①②
@@ -43,10 +44,10 @@ const make = () => {
     let s = await o.msxOmaRead();
     check('使うと無料の1回が減り、使った印が残る', u.ok && u.via === 'free' && s.used === 1 && s.pending && s.pending.runId === 'r1');
     s = await o.msxOmaSettle();
-    check('使ってすぐ(30秒以内)は戻さない', s.used === 1 && !!s.pending);
-    tick(60000);
-    s = await o.msxOmaSettle();
-    check('結果が保存されていない1回は、次に開いたとき戻る', s.used === 0 && !s.pending, JSON.stringify({ used: s.used, pending: s.pending }));
+    check('同じ画面でいま育てている1回は戻さない', s.used === 1 && !!s.pending);
+    const { o: re } = make.reopen(store); // 閉じてすぐ(30秒以内)開き直した画面
+    s = await re.msxOmaSettle();
+    check('閉じてすぐ開き直しても、結果が保存されていない1回は戻る', s.used === 0 && !s.pending, JSON.stringify({ used: s.used, pending: s.pending }));
     s = await o.msxOmaSettle();
     check('もう一度開いても二重に戻らない', s.used === 0 && !s.pending);
     check('戻ったので今日の無料がまた使える', o.msxOmaLeft(s).free === 1);
@@ -54,18 +55,17 @@ const make = () => {
     store[o.MSX_OMA_KEY] = { ...store[o.MSX_OMA_KEY], used: 1, tickets: 2 };
     const u2 = await o.msxOmaUse(null, 'r2');
     check('無料を使ったあとは券を使う', u2.ok && u2.via === 'ticket' && (await o.msxOmaRead()).tickets === 1);
-    tick(60000);
-    s = await o.msxOmaSettle();
+    s = await make.reopen(store).o.msxOmaSettle();
     check('券で使って閉じた1回は、券が戻る', s.tickets === 2 && s.used === 1 && !s.pending);
   }
   // ③
   {
     const { o, store, tick } = make();
-    await o.msxOmaUse(null, 'r3'); store.mh_monsuc_run_v1 = { id: 'r3' }; tick(60000);
-    let s = await o.msxOmaSettle();
+    await o.msxOmaUse(null, 'r3'); store.mh_monsuc_run_v1 = { id: 'r3' };
+    let s = await make.reopen(store).o.msxOmaSettle();
     check('結果が保存済みなら戻さない(印だけ消す)', s.used === 1 && !s.pending);
-    await o.msxOmaUse(null, 'r4'); delete store.mh_monsuc_run_v1; store.mh_monsuc_run_gone_v1 = ['r4']; tick(60000);
-    s = await o.msxOmaSettle();
+    await o.msxOmaUse(null, 'r4'); delete store.mh_monsuc_run_v1; store.mh_monsuc_run_gone_v1 = ['r4'];
+    s = await make.reopen(store).o.msxOmaSettle();
     check('引退などで終わった育成なら戻さない', !s.pending && s.tickets === 0 && s.used === 1);
     const u = await o.msxOmaUse(null, 'r5');
     check('無料も券も無ければ使えない', !u.ok && u.reason === 'none');

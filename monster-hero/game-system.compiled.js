@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: be410551b3f196b6
+// source-sha256: ea7e64768c16b7dc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -271522,12 +271522,12 @@ const msxOmaRefunded = (o, via, day) => via === 'free' ? {
   ...o,
   tickets: Math.min(MSX_OMA_TICKET_MAX, o.tickets + 1)
 };
-const MSX_OMA_PENDING_MS = 30000;
+const msxOmaRunning = new Set();
 const msxOmaSettle = async () => {
   const cur = await msxOmaRead();
   const p = cur.pending;
   if (!p) return cur;
-  if (Date.now() - p.at < MSX_OMA_PENDING_MS && p.at <= Date.now()) return cur;
+  if (msxOmaRunning.has(p.runId)) return cur;
   let done = false;
   try {
     const run = await storeGet(MSX_KEYS.run, null);
@@ -271558,6 +271558,7 @@ const msxOmaSettle = async () => {
   return msxOmaNorm(next);
 };
 const msxOmaDone = async runId => {
+  msxOmaRunning.delete(runId);
   const cur = await msxOmaRead();
   if (!cur.pending || cur.pending.runId !== runId) return;
   try {
@@ -271597,6 +271598,7 @@ const msxOmaUse = async (oma, runId) => {
     day: today,
     at: Date.now()
   };
+  msxOmaRunning.add(next.pending.runId);
   if (oma && typeof oma === 'object') next.last = {
     policy: ['atk', 'def', 'bal', 'custom'].includes(oma.policy) ? oma.policy : 'custom',
     plan: msxOmaPlanNorm(oma.plan)
@@ -271623,6 +271625,7 @@ const msxOmaUse = async (oma, runId) => {
 };
 const msxOmaUndo = async use => {
   if (!use || !use.ok) return;
+  msxOmaRunning.delete(use.runId);
   const cur = await msxOmaRead();
   if (!cur.pending || cur.pending.runId !== use.runId) return;
   const next = {
