@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 205f9c13a1401f5d
+// generated-sha256: 9d837ce6116c15e3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -78499,12 +78499,12 @@ const XMAS_NOVEL_DEATH_ART = Object.freeze({
   mochimaru: { src: 'images/story-sil/deaths_11_mochimaru_reach_v2.png', w: 1751, h: 650 },
   kiki: { src: 'images/story-sil/deaths_12_kiki_supine.png', w: 1693, h: 984, flip: true },
   kyuko: { src: 'images/story-sil/deaths_13_kyuko_side.png', w: 1408, h: 1017 },
-  myua: { src: 'images/story-sil/deaths_14_myua_curl.png', w: 1486, h: 1046, up: true },
+  myua: { src: 'images/story-sil/deaths_14_myua_curl.png', w: 1486, h: 1048, up: true },
   kanon: { src: 'images/story-sil/deaths_15_kanon_prone.png', w: 1700, h: 721 },
   atsu_kyuko: { src: 'images/story-sil/deaths_16_atsu_kyuko_pile.png', w: 1588, h: 849, pair: ['atsu', 'kyuko'] },
   atsu_supine: { src: 'images/story-sil/deaths_17_atsu_supine.png', w: 1717, h: 695 },
   sorashido_supine: { src: 'images/story-sil/deaths_18_sorashido_supine.png', w: 1718, h: 891, flip: true },
-  ichika: { src: 'images/story-sil/deaths_19_ichika_prone.png', w: 1502, h: 875 },
+  ichika: { src: 'images/story-sil/deaths_19_ichika_prone.png', w: 1503, h: 875 },
   dra: { src: 'images/story-sil/deaths_20_dra_slump.png', w: 1056, h: 858, up: true },
   issa: { src: 'images/story-sil/deaths_21_issa_supine.png', w: 1682, h: 798, flip: true },
   // 追加の6枚(2026-12-01): ねじれた姿(社長が選んだ高い所から見た別案)・横向き・玄関の外でうずくまる
