@@ -172,3 +172,38 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # 枝の片づけ(社長 2026-12-03「今後も意味のないものならたまらないようにしてほしい」)。
+  # main へ入るたびに、中身がもう main に含まれている枝(マージ後に main に合わせて送り直された枝など)を消す。
+  # 公開(build・deploy)とは別の仕事で、失敗しても公開は止まらない。消すのは次の全部に当てはまる枝だけ:
+  #   ・頭のコミットが main に含まれている(=中身を失わない)
+  #   ・開いている PR が無い
+  #   ・頭のコミットが6時間より前(作業を始めたばかりの枝を消さない)
+  tidy-branches:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Delete branches already contained in main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          git fetch --quiet --filter=tree:0 origin '+refs/heads/*:refs/remotes/origin/*'
+          gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" --jq '.[].head.ref' > open.txt || exit 0
+          now=$(date +%s); ok=0; keep=0
+          git for-each-ref --format='%(refname:lstrip=3)	%(objectname)	%(committerdate:unix)' refs/remotes/origin/ > heads.tsv
+          while IFS=$'\t' read -r ref sha ts; do
+            case "$ref" in main|HEAD|gh-pages) continue;; esac
+            grep -qxF "$ref" open.txt && { keep=$((keep+1)); continue; }
+            [ $((now - ts)) -lt 21600 ] && { keep=$((keep+1)); continue; }
+            git merge-base --is-ancestor "$sha" origin/main 2>/dev/null || { keep=$((keep+1)); continue; }
+            git push --quiet --force-with-lease="refs/heads/$ref:$sha" origin ":refs/heads/$ref" 2>/dev/null && ok=$((ok+1)) || keep=$((keep+1))
+          done < heads.tsv
+          echo "消した枝: $ok / 残した枝: $keep"
