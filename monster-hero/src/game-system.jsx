@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 465e8da3671db0ab
+// generated-sha256: e1a0e52cfa308757
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -115441,9 +115441,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
 
   const next = () => setStep((n) => Math.min(5, n + 1));
   const back = () => (step === 0 ? (typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel()) : setStep((n) => n - 1));
-  // oma: おまかせ育成の方針('atk'|'def'|'bal'・56-monsuc-omakase.jsx)。ふつうの「育成を始める」では渡らない(押した印のイベントは文字でないので見ない)
+  // oma: おまかせ育成の方針 { policy, plan }(56-monsuc-omakase.jsx)。ふつうの「育成を始める」では渡らない(押した印のイベントは文字でないので見ない)
   const start = (oma) => {
-    const omakase = typeof oma === 'string' && ['atk', 'def', 'bal'].includes(oma) ? { policy: oma } : null;
+    const omakase = oma && typeof oma === 'object' && typeof oma.policy === 'string' && oma.plan ? { policy: oma.policy, plan: oma.plan } : null;
     const name = msxNameGuard(nick || msxMonName(species).slice(0, MSX_NAME_MAX));
     if (!name) { setStep(4); setNameErr('その名前は使えません。ほかの名前にしてね'); return; }
     onStart({ scn: typeof msxScenarioId === 'function' ? msxScenarioId(scn) : 'hero', species, techPick: tpSel, from: pick.box ? { box: pick.box } : { base: species }, team: team.map((t) => (t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist))), teamSlots: team.filter((t) => !t.friend).map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), aid, aidBondLv: aidLv, items, nick: name, colors,
@@ -115698,7 +115698,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         <details className="v-s6det"><summary>内訳を見る</summary>{members.map((m, i) => (m.startAdd && m.startAdd.v > 0 ? <span key={i} className="v-s6row"><b>{m.name || msxMonName(m.species)}</b>{`${MSX_STAT_NAME[m.startAdd.stat]} +${m.startAdd.v * startMul}`}</span> : null))}</details></> : '編成のモンスターからの足し分はありません'}</span></div>
       {capUp.length ? <div className="v-sum" data-msx-start-cap><span className="k">能力の上限</span><span>{capUp.map(([k, v]) => `${MSX_STAT_NAME[k]} ${v.toLocaleString()}`).join('・')}</span></div> : null}
       <button type="button" className="v-big" onClick={() => start()}>🌱 育成を始める</button>
-      {typeof MsxOmaStartBtn === 'function' ? <MsxOmaStartBtn onGo={(pol) => start(pol)}/> : null}
+      {typeof MsxOmaStartBtn === 'function' ? <MsxOmaStartBtn species={species} SUC={SUC} onGo={(oma) => start(oma)}/> : null}
       </div>
     </>);
   }
@@ -116603,9 +116603,9 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     if (cfg.omakase && typeof msxOmaUse === 'function' && typeof msxOmaRunAll === 'function') {
       setOmaBusy(true);
       try {
-        omaUse = await msxOmaUse();
+        omaUse = await msxOmaUse(cfg.omakase);
         if (!omaUse.ok) { setAsk({ text: omaUse.reason === 'none' ? '今日のおまかせ育成は使いました。朝4時に戻ります(おまかせ育成券があれば使えます)' : '保存できませんでした。もう1度押してください', yes: 'OK', onYes: () => {} }); return false; }
-        let done = null; try { done = await msxOmaRunAll(SUC, s, cfg.omakase.policy, cfg.nick); } catch (e) { done = null; }
+        let done = null; try { done = await msxOmaRunAll(SUC, s, cfg.omakase, cfg.nick); } catch (e) { done = null; }
         if (!done) { await msxOmaUndo(omaUse); setAsk({ text: '試合の準備を読み込めませんでした。おまかせ育成の回数はそのままです。通信のよいところで、もう1度押してください', yes: 'OK', onYes: () => {} }); return false; }
         r = { ...r, s: done.s, phase: 'over', out: null, omakase: { policy: cfg.omakase.policy, scenes: done.scenes, seen: false } };
       } finally { setOmaBusy(false); }
@@ -119794,22 +119794,45 @@ function MsxR3({ kind, run, setRun, v, ev, ctx, bondLv, debug, onBack, onPause, 
 // ===== モンヒロサクセスの「おまかせ育成」の頭(AI)。2026-12-03 社長(追跡表 r1203-002) =====
 // 編成はプレイヤーが決め、そのあとの46ターンを AI が芯(data/monhero-success.js)の口だけで進める。
 //   ・大会にも出る・トレーニングも修行もする。ただし腕は低め(くじで選ぶ・期待値で選ばない・博士の選択は見送る)
-//   ・方針(攻め・守り・バランス)で、トレーニングで選ぶ能力と行動の重みを寄せる
+//   ・方針(簡易: 攻め・守り・バランス / 詳細: 伸ばす能力の順番・出る大会・休む目安・覚えたい技)に寄せる。どう決めても腕は低めのまま
 //   ・強さは自分で育てた場合の 6割くらい: 育成で伸びた能力の分に MSX_OMA_GAIN を掛ける(試算: tools/success/monsuc-omakase-sim.js)
 // ★純粋な計算だけ(React・保存・window・タイマーを使わない)。試合は外から fight(s) で受け取る(本番は msxR3Fight・試算は Node の同じ関数)。
 // ★乱数は育成の id から作る決まった乱数(同じ編成・同じ方針なら同じ結果)。Math.random は使わない。
 
 const MSX_OMA_KEYS6 = Object.freeze(['life', 'pow', 'wise', 'hit', 'eva', 'tough']);
-// 方針: tr = トレーニングで選ぶ能力の重み / act = 行動の重み(tr トレーニング・rest 休む・shu 修行・cup 大会)
+// 詳細方針(plan): order = 伸ばす能力の順番(6つ) / even = 順番を付けずまんべんなく / cups = 出る大会の種類(出る true・出ない false) /
+//   rest = 休む目安(体力がこの割合(%)を切ったら休む) / techs = 優先して覚えたい技(3つまで)
+// 簡易方針(攻め・守り・バランス)は、この plan の型を選ぶだけ(選ぶと詳細の欄にその中身が入る)
+const MSX_OMA_CUP_KINDS = Object.freeze([
+  Object.freeze({ id: 'big', name: '特別な大会', desc: '四大大会・記念の大会など' }),
+  Object.freeze({ id: 'normal', name: 'ふだんの大会', desc: '毎月の1つ目の大会' }),
+  Object.freeze({ id: 'small', name: '小さな大会', desc: '毎月の2つ目からの大会' }),
+  Object.freeze({ id: 'story', name: 'お話の大会', desc: '助手のストーリーの大会' }),
+]);
+const MSX_OMA_RESTS = Object.freeze([30, 40, 50, 70]);
+const MSX_OMA_TECH_MAX = 3;
 const MSX_OMA_POLICIES = Object.freeze([
-  Object.freeze({ id: 'atk', name: '攻め', icon: '⚔️', desc: 'ちから・かしこさ・命中を中心に伸ばし、大会にも多めに出ます',
-    tr: Object.freeze({ life: 1, pow: 3, wise: 3, hit: 2, eva: 0.5, tough: 0.5 }), act: Object.freeze({ tr: 6, rest: 2, shu: 2, cup: 3 }) }),
-  Object.freeze({ id: 'def', name: '守り', icon: '🛡️', desc: 'ライフ・丈夫さ・回避を中心に伸ばし、休みも多めにとります',
-    tr: Object.freeze({ life: 3, pow: 1, wise: 0.5, hit: 0.5, eva: 2, tough: 3 }), act: Object.freeze({ tr: 6, rest: 3, shu: 2, cup: 2 }) }),
+  Object.freeze({ id: 'atk', name: '攻め', icon: '⚔️', desc: 'ちから・かしこさ・命中を先に伸ばし、休みは少なめです',
+    plan: Object.freeze({ order: ['pow', 'wise', 'hit', 'life', 'eva', 'tough'], even: false, cups: { big: true, normal: true, small: true, story: true }, rest: 30, techs: [] }) }),
+  Object.freeze({ id: 'def', name: '守り', icon: '🛡️', desc: 'ライフ・丈夫さ・回避を先に伸ばし、早めに休みます',
+    plan: Object.freeze({ order: ['life', 'tough', 'eva', 'pow', 'wise', 'hit'], even: false, cups: { big: true, normal: true, small: false, story: true }, rest: 50, techs: [] }) }),
   Object.freeze({ id: 'bal', name: 'バランス', icon: '⚖️', desc: '6つの能力をまんべんなく伸ばします',
-    tr: Object.freeze({ life: 1, pow: 1, wise: 1, hit: 1, eva: 1, tough: 1 }), act: Object.freeze({ tr: 6, rest: 2, shu: 2, cup: 2 }) }),
+    plan: Object.freeze({ order: ['life', 'pow', 'wise', 'hit', 'eva', 'tough'], even: true, cups: { big: true, normal: true, small: true, story: true }, rest: 40, techs: [] }) }),
 ]);
 const msxOmaPolicy = (id) => MSX_OMA_POLICIES.find((p) => p.id === id) || MSX_OMA_POLICIES[2];
+// 壊れた・古い plan は既定(バランス)へ寄せる。order は6つの能力の並べ替えのときだけ使う
+const msxOmaPlanNorm = (raw) => {
+  const d = msxOmaPolicy('bal').plan; const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const ord = Array.isArray(o.order) && o.order.length === 6 && MSX_OMA_KEYS6.every((k) => o.order.includes(k)) ? o.order.slice() : d.order.slice();
+  const cups = {}; MSX_OMA_CUP_KINDS.forEach((c) => { cups[c.id] = o.cups && typeof o.cups === 'object' && typeof o.cups[c.id] === 'boolean' ? o.cups[c.id] : true; });
+  const rest = MSX_OMA_RESTS.includes(Number(o.rest)) ? Number(o.rest) : d.rest;
+  const techs = (Array.isArray(o.techs) ? o.techs : []).filter((x) => typeof x === 'string' && x).map((x) => x.slice(0, 40)).filter((x, i, a) => a.indexOf(x) === i).slice(0, MSX_OMA_TECH_MAX);
+  return { order: ord, even: o.even === true, cups, rest, techs };
+};
+// その大会がどの種類か(芯の cupsOf の札から)
+const msxOmaCupKind = (c) => (c.scenario ? 'story' : (c.ex || c.grade === 'gold' || c.sys === 'herosummer') ? 'big' : c.index === 0 ? 'normal' : 'small');
+// 能力の順番 → トレーニングで選ぶ重み(腕は低めなので、上の能力もくじで選ぶ)
+const msxOmaTrW = (plan) => { const w = {}; const W = [4, 3, 2, 1.5, 1, 0.5]; plan.order.forEach((k, i) => { w[k] = plan.even ? 1 : W[i]; }); return w; };
 // 育成で伸びた能力のうち、残す割合(自分で育てた場合の 6割くらいになるように試算で決めた値。tools/success/monsuc-omakase-sim.js)
 const MSX_OMA_GAIN = 0.58;
 
@@ -119828,12 +119851,14 @@ const msxOmaPick = (rnd, w) => {
 
 // 1回分の育成を最後まで進める。
 //   SUC … 芯 / s0 … newRun の直後の状態 / o.policy … 'atk' | 'def' | 'bal' / o.fight(s) … 大会の1戦 { won, use } を返す(無ければ負け)
+//   o.plan … 詳細方針(無ければ o.policy の簡易方針の中身)
 //   o.cupName(b) … 名場面に残す大会の名前(無ければ芯の名前) / o.techName(id) … 技の名前
 // 返り値: { s(終わった状態・能力は弱めたあと), start(弱める前の始まり), scenes(名場面), raw(弱める前の能力) }
 const msxOmaPlay = (SUC, s0, o) => {
   const opt = o || {};
-  const pol = msxOmaPolicy(opt.policy);
-  const rnd = msxOmaRng(`oma:${s0.id}:${pol.id}`);
+  const plan = msxOmaPlanNorm(opt.plan || msxOmaPolicy(opt.policy).plan);
+  const trW = msxOmaTrW(plan); const ACT = { tr: 6, rest: 2, shu: 2, cup: 2.5 };
+  const rnd = msxOmaRng(`oma:${s0.id}:${JSON.stringify(plan)}`);
   const start = JSON.parse(JSON.stringify(s0));
   const scenes = [];
   const techName = typeof opt.techName === 'function' ? opt.techName : (id) => id;
@@ -119878,16 +119903,18 @@ const msxOmaPlay = (SUC, s0, o) => {
     else if (can.includes('retry')) a = { kind: 'retry' };
     else if (can.includes('clinic')) a = { kind: 'clinic' };
     else {
-      const frac = s.hpMax > 0 ? s.hp / s.hpMax : 1; const w = { ...pol.act };
-      if (frac < 0.3) { w.rest += 8; w.tr = 0; w.shu = 0; } else if (frac < 0.5) w.rest += 3;
+      const frac = s.hpMax > 0 ? s.hp / s.hpMax : 1; const w = { ...ACT };
+      if (frac < plan.rest / 100) { w.rest += 8; w.tr = 0; w.shu = 0; } else if (frac < plan.rest / 100 + 0.15) w.rest += 2; // 休む目安
       if ((Number(s.stress) || 0) > 70) w.play = 5;
       const techs = v.shugyo && Array.isArray(v.shugyo.techs) ? v.shugyo.techs : [];
       if (!can.includes('shugyo') || !techs.length) w.shu = 0;
-      const cups = Array.isArray(v.cups) ? v.cups.filter((c) => c.entry && c.entry.ok) : [];
+      const want = techs.filter((x) => plan.techs.includes(x.id)); // 覚えたい技が修行に出ていれば、修行を選びやすく
+      if (want.length && w.shu > 0) w.shu += 3;
+      const cups = Array.isArray(v.cups) ? v.cups.filter((c) => c.entry && c.entry.ok && plan.cups[msxOmaCupKind(c)] !== false) : [];
       if (!cups.length) w.cup = 0;
       const k = msxOmaPick(rnd, w);
-      if (k === 'tr') a = { kind: 'train', stat: msxOmaPick(rnd, pol.tr) || 'life' };
-      else if (k === 'shu') { const t = techs[Math.floor(rnd() * techs.length)]; a = { kind: 'shugyo', course: 'fire', techs: [t.id] }; }
+      if (k === 'tr') a = { kind: 'train', stat: msxOmaPick(rnd, trW) || 'life' };
+      else if (k === 'shu') { const pool = want.length ? want : techs; const t = pool[Math.floor(rnd() * pool.length)]; a = { kind: 'shugyo', course: 'fire', techs: [t.id] }; }
       else if (k === 'cup') a = { kind: 'cup', id: cups[0].id };
       else a = { kind: k === 'play' ? 'play' : 'rest' };
     }
@@ -119917,8 +119944,8 @@ const msxOmaPlay = (SUC, s0, o) => {
     const a0 = Number(start.stats && start.stats[k]) || 0; const a1 = Number(raw[k]) || 0;
     st[k] = a1 > a0 ? Math.max(1, Math.round(a0 + (a1 - a0) * MSX_OMA_GAIN)) : a1;
   });
-  s = { ...s, stats: st, omakase: pol.id };
-  return { s, start, scenes, raw };
+  s = { ...s, stats: st };
+  return { s, start, scenes, raw, plan };
 };
 
 // 名場面のダイジェストに出す分を選ぶ(多すぎないように)。勝った大会 → 覚えた技 → 覚醒 → 大成功 の順に、全部で max 件まで。並びはターン順
@@ -119934,32 +119961,37 @@ const msxOmaDigest = (scenes, max = 8) => {
 // ===== モンヒロサクセスの「おまかせ育成」(2026-12-03 社長・追跡表 r1203-002) =====
 // 編成はいつもどおり自分で決め、最後の段(6/6)で「おまかせ育成」を選ぶと、方針(攻め・守り・バランス)に寄せて AI が最後まで育てる。
 //   ・1日1回(ほかの日替わりと同じ朝4時に戻る・jstDayKey4)。回数を増やす「おまかせ育成券」はマーケットのビートP交換所(モンサクのタブ)で交換
+//   ・方針は簡易(攻め・守り・バランス)と詳細(能力の順番・出る大会・休む目安・覚えたい技)の切り替え
 //   ・中身はオート育成(56-monsuc-omakase-ai.jsx の msxOmaPlay)。強さは自分で育てた場合の6割くらい
 //   ・終わったら名場面のダイジェスト(MsxOmaDigest)→ いつもの引退(評価・能力ポイント・保存枠・ランキング)へ
 // ★保存は新しいキー mh_monsuc_omakase_v1 だけ(CLAUDE.md ⑦)。{ v:1, day:'YYYY-MM-DD'(朝4時区切り), used:その日に使った無料の回数, tickets:券の数 }
+//   + last:{ policy:'atk'|'def'|'bal'|'custom', plan }(前に選んだ方針。次に開いたときの初めの値)
 //   途中の育成 mh_monsuc_run_v1 には、足した項目 omakase:{ policy, scenes, seen } を持たせる(無い保存は今までどおり)
 //   券はビートPと1つの取引で保存する(どちらかが書けなければ両方戻す。持ちこみの交換 monsucShopBuy と同じ)
 
 const MSX_OMA_KEY = 'mh_monsuc_omakase_v1';
 const MSX_OMA_FREE = 1; // 1日の無料の回数
 const MSX_OMA_TICKET_MAX = 99;
-const MSX_OMA_TICKET_OFFER = Object.freeze({ id: 'monsuc_omakaseTicket', itemId: 'omakaseTicket', cost: 300, kind: 'monsuc' });
+const MSX_OMA_TICKET_OFFER = Object.freeze({ id: 'monsuc_omakaseTicket', itemId: 'omakaseTicket', cost: 5000, kind: 'monsuc' }); // 値段は社長の決め(2026-12-03 r1203-002 追記)
 const msxOmaToday = () => (typeof jstDayKey4 === 'function' ? jstDayKey4() : new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10));
 const msxOmaNorm = (raw) => {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const n = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : 0);
-  return { ...o, v: 1, day: typeof o.day === 'string' ? o.day.slice(0, 12) : '', used: n(o.used), tickets: Math.min(MSX_OMA_TICKET_MAX, n(o.tickets)) };
+  const lp = o.last && typeof o.last === 'object' && !Array.isArray(o.last) ? o.last : null;
+  const last = lp && ['atk', 'def', 'bal', 'custom'].includes(lp.policy) ? { policy: lp.policy, plan: msxOmaPlanNorm(lp.plan) } : null;
+  return { ...o, v: 1, day: typeof o.day === 'string' ? o.day.slice(0, 12) : '', used: n(o.used), tickets: Math.min(MSX_OMA_TICKET_MAX, n(o.tickets)), last };
 };
 // 今日の残り(無料・券)
 const msxOmaLeft = (o) => { const x = msxOmaNorm(o); const free = x.day === msxOmaToday() ? Math.max(0, MSX_OMA_FREE - x.used) : MSX_OMA_FREE; return { free, tickets: x.tickets, total: free + x.tickets }; };
 const msxOmaRead = async () => { try { return msxOmaNorm(await storeGet(MSX_OMA_KEY, null)); } catch (e) { return msxOmaNorm(null); } };
-// 1回使う(無料が先・なければ券)。返り値 { ok, via:'free'|'ticket', before }。保存できなければ ok:false
-const msxOmaUse = async () => {
+// 1回使う(無料が先・なければ券)。選んだ方針も last に残す。返り値 { ok, via:'free'|'ticket', before }。保存できなければ ok:false
+const msxOmaUse = async (oma) => {
   const before = await msxOmaRead(); const left = msxOmaLeft(before); const today = msxOmaToday();
   let next = null; let via = null;
   if (left.free > 0) { via = 'free'; next = { ...before, day: today, used: (before.day === today ? before.used : 0) + 1 }; }
   else if (left.tickets > 0) { via = 'ticket'; next = { ...before, tickets: before.tickets - 1 }; }
   if (!next) return { ok: false, reason: 'none' };
+  if (oma && typeof oma === 'object') next.last = { policy: ['atk', 'def', 'bal', 'custom'].includes(oma.policy) ? oma.policy : 'custom', plan: msxOmaPlanNorm(oma.plan) };
   try { const r = await storeSet(MSX_OMA_KEY, next); if (r === false) return { ok: false, reason: 'save' }; } catch (e) { return { ok: false, reason: 'save' }; }
   return { ok: true, via, before };
 };
@@ -119993,7 +120025,7 @@ const msxOmaTicketBuy = async (quantity = 1) => {
 // 途中の育成に持たせる項目(msxNormRun から呼ぶ)。壊れていれば持たない
 const msxOmaNormRun = (raw) => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
-  const policy = ['atk', 'def', 'bal'].includes(raw.policy) ? raw.policy : 'bal';
+  const policy = ['atk', 'def', 'bal', 'custom'].includes(raw.policy) ? raw.policy : 'bal';
   const scenes = (Array.isArray(raw.scenes) ? raw.scenes : []).filter((x) => x && typeof x === 'object' && typeof x.k === 'string').slice(0, 12).map((x) => ({
     k: String(x.k).slice(0, 8), turn: Number.isFinite(Number(x.turn)) ? Math.max(1, Math.min(99, Math.floor(Number(x.turn)))) : 1,
     ...(typeof x.name === 'string' ? { name: x.name.slice(0, 40) } : {}), ...(typeof x.stat === 'string' ? { stat: x.stat.slice(0, 8) } : {}),
@@ -120004,13 +120036,13 @@ const msxOmaNormRun = (raw) => {
 };
 
 // 本番で最後まで育てる(試合の芯と表を読んでから)。返り値 { s, scenes } / 読めなければ null
-const msxOmaRunAll = async (SUC, s0, policy, nick) => {
+const msxOmaRunAll = async (SUC, s0, oma, nick) => {
   let engine = null;
   try { const a = await Promise.all([msxR3LoadEngine(), typeof msxR3LoadTables === 'function' ? msxR3LoadTables() : null]); engine = a[0]; } catch (e) { engine = null; }
   if (!engine) return null;
   const own = typeof SUC.techsOf === 'function' ? (SUC.techsOf(s0.species) || []) : [];
   const r = msxOmaPlay(SUC, s0, {
-    policy,
+    policy: oma && oma.policy, plan: oma && oma.plan,
     fight: (s) => msxR3Fight(engine, SUC, { s, nick: nick || '' }),
     cupName: (b) => (typeof msxR3BattleName === 'function' ? msxR3BattleName(SUC, b) : '大会'),
     techName: (id) => { const t = own.find((x) => x && x.id === id); return t && t.name ? t.name : String(id); },
@@ -120032,35 +120064,84 @@ const MSX_OMA_CSS = `
 .msx .oma-card .w{font-size:10.5px;color:#cbd5e1}
 .msx .oma-card b{display:block;font-size:15px;font-weight:900;margin-top:2px;word-break:auto-phrase}
 .msx .oma-stamp{paint-order:stroke fill}
+.msx .oma-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.msx .oma-tabs button{min-height:44px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#cbd5e1;font-weight:900;font-size:12.5px;display:flex;align-items:center;justify-content:center;text-align:center}
+.msx .oma-tabs button.sel{background:#4c1d95;color:#fff;border-color:#c4b5fd}
+.msx .oma-sec{margin-top:8px;font-size:12px;font-weight:900;color:#fde68a}
+.msx .oma-sec small{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1}
+.msx .oma-ord{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.msx .oma-ord .r{display:flex;align-items:center;gap:6px;background:#1e1a36;border:1px solid #3b3566;border-radius:10px;padding:2px 4px 2px 8px;font-size:12px;font-weight:900;color:#fff}
+.msx .oma-ord .r .n{width:18px;color:#fde047;text-align:center}
+.msx .oma-ord .r .nm{flex:1}
+.msx .oma-ord.even .r{opacity:.5}
+.msx .oma-ord .r button{width:44px;height:36px;border-radius:8px;border:1px solid #3b3566;background:#2e2752;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+.msx .oma-ord .r button:disabled{opacity:.3}
+.msx .oma-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.msx .oma-chips button{min-height:40px;padding:2px 10px;border-radius:999px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;line-height:1.25}
+.msx .oma-chips button small{font-size:10px;font-weight:700;color:#94a3b8}
+.msx .oma-chips button.sel{border-color:#fde047;background:#3f3a12;color:#fff}
+.msx .oma-chips button:disabled{opacity:.4}
 .msx .oma-dots{display:flex;justify-content:center;gap:5px;margin:6px 0 0}
 .msx .oma-dots i{width:7px;height:7px;border-radius:50%;background:#3b3566}
 .msx .oma-dots i.on{background:#fde047}
 `;
 
-// 6/6 の段の「おまかせ育成」ボタンと、方針を選ぶ窓。onGo(policy) で始める
-function MsxOmaStartBtn({ onGo }) {
+// 6/6 の段の「おまかせ育成」ボタンと、方針を選ぶ窓。onGo({ policy, plan }) で始める
+//   簡易方針(攻め・守り・バランス)と詳細方針の切り替え。簡易を選ぶと、その中身が詳細の欄に入る。詳細を1つでも変えると「詳細」(custom)になる
+function MsxOmaStartBtn({ onGo, species, SUC }) {
   const [left, setLeft] = useState(null);
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState('easy');
   const [pol, setPol] = useState('bal');
-  useEffect(() => { let alive = true; msxOmaRead().then((o) => { if (alive) setLeft(msxOmaLeft(o)); }); return () => { alive = false; }; }, [open]);
+  const [plan, setPlan] = useState(() => msxOmaPlanNorm(msxOmaPolicy('bal').plan));
+  const inited = useRef(false);
+  useEffect(() => { let alive = true; msxOmaRead().then((o) => {
+    if (!alive) return; setLeft(msxOmaLeft(o));
+    if (!inited.current && o.last) { inited.current = true; setPol(o.last.policy); setPlan(o.last.policy === 'custom' ? o.last.plan : msxOmaPlanNorm(msxOmaPolicy(o.last.policy).plan)); if (o.last.policy === 'custom') setMode('detail'); }
+  }); return () => { alive = false; }; }, [open]);
   const none = !!left && left.total <= 0;
-  const p = msxOmaPolicy(pol);
+  const techs = useMemo(() => { try { return (SUC && typeof SUC.techsOf === 'function' ? SUC.techsOf(species) || [] : []).filter((x) => x && x.id && !(x.learn || {}).start); } catch (e) { return []; } }, [SUC, species]);
+  const pickEasy = (id) => { setPol(id); setPlan(msxOmaPlanNorm(msxOmaPolicy(id).plan)); };
+  const edit = (f) => { setPol('custom'); setPlan((p) => msxOmaPlanNorm(f(JSON.parse(JSON.stringify(p))))); };
+  const move = (i, d) => edit((p) => { const j = i + d; const o = p.order; [o[i], o[j]] = [o[j], o[i]]; p.even = false; return p; });
+  const p = pol === 'custom' ? null : msxOmaPolicy(pol);
+  const planTechs = plan.techs.filter((id) => techs.some((x) => x.id === id)); // ほかのモンスターで選んだ技は数えない
+  const goPlan = { ...plan, techs: planTechs };
   return (<>
     <style>{MSX_OMA_CSS}</style>
     <button type="button" className="oma-btn" disabled={!left || none} onClick={() => setOpen(true)} data-msx-oma-open>
       <span>🤖 おまかせ育成</span>
       <small>{!left ? '読み込んでいます…' : none ? '今日の分は使いました(朝4時に戻ります)' : `今日の無料 あと${left.free}回・おまかせ育成券 ${left.tickets}枚`}</small>
     </button>
-    {open ? <div className="msx-ov msx-fade" data-msx-oma-sheet><div className="msx-sheet">
+    {open ? <div className="msx-ov msx-fade" data-msx-oma-sheet><div className="msx-sheet" style={{ maxHeight: '92%', overflowY: 'auto' }}>
       <div style={{ fontSize: 14, fontWeight: 900 }}>🤖 おまかせ育成</div>
       <div className="oma-desc" style={JA_WRAP_STYLE}>{jaWrap('この編成で、助手が最後まで育てます。大会・トレーニング・修行もします。強さは自分で育てたときの6割くらいです。終わったら名場面を見て、いつもどおり引退へ進みます')}</div>
-      <div style={{ fontSize: 12, fontWeight: 900, marginTop: 4 }}>方針を選ぶ</div>
-      <div className="oma-pol" role="radiogroup" aria-label="方針">
-        {MSX_OMA_POLICIES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={pol === x.id} className={pol === x.id ? 'sel' : ''} onClick={() => setPol(x.id)} data-msx-oma-pol={x.id}><i aria-hidden="true">{x.icon}</i>{x.name}</button>)}
+      <div className="oma-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={mode === 'easy'} className={mode === 'easy' ? 'sel' : ''} onClick={() => setMode('easy')} data-msx-oma-mode="easy">簡易方針</button>
+        <button type="button" role="tab" aria-selected={mode === 'detail'} className={mode === 'detail' ? 'sel' : ''} onClick={() => setMode('detail')} data-msx-oma-mode="detail">詳細方針</button>
       </div>
-      <div className="oma-desc" style={JA_WRAP_STYLE}>{jaWrap(p.desc)}</div>
-      <div className="oma-left">{left ? (left.free > 0 ? `今日の無料の1回を使います(券 ${left.tickets}枚はそのまま)` : `おまかせ育成券を1枚使います(残り ${left.tickets}枚)`) : ''}</div>
-      <button type="button" className="msx-btn go" disabled={!left || none} onClick={() => { setOpen(false); onGo(pol); }} data-msx-oma-go>{`${p.name}でおまかせ育成 ▶`}</button>
+      {mode === 'easy' ? <>
+        <div className="oma-pol" role="radiogroup" aria-label="簡易方針">
+          {MSX_OMA_POLICIES.map((x) => <button key={x.id} type="button" role="radio" aria-checked={pol === x.id} className={pol === x.id ? 'sel' : ''} onClick={() => pickEasy(x.id)} data-msx-oma-pol={x.id}><i aria-hidden="true">{x.icon}</i>{x.name}</button>)}
+        </div>
+        <div className="oma-desc" style={JA_WRAP_STYLE}>{jaWrap(p ? `${p.desc}。詳細方針で中身を細かく変えられます` : '詳細方針で決めた中身で育てます。簡易方針を選ぶと、その中身に置きかわります')}</div>
+      </> : <div data-msx-oma-detail>
+        <div className="oma-sec">① 伸ばす能力の順番<small>上ほど多くトレーニングします</small></div>
+        <div className="oma-chips"><button type="button" className={plan.even ? 'sel' : ''} aria-pressed={plan.even} onClick={() => edit((q) => { q.even = !q.even; return q; })} data-msx-oma-even>まんべんなく伸ばす</button></div>
+        <div className={`oma-ord${plan.even ? ' even' : ''}`}>
+          {plan.order.map((k, i) => <div key={k} className="r" data-msx-oma-ord={k}><span className="n">{i + 1}</span><span className="nm">{`${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`}</span>
+            <button type="button" aria-label={`${MSX_STAT_NAME[k]}を上へ`} disabled={i === 0} onClick={() => move(i, -1)}>▲</button>
+            <button type="button" aria-label={`${MSX_STAT_NAME[k]}を下へ`} disabled={i === 5} onClick={() => move(i, 1)}>▼</button></div>)}
+        </div>
+        <div className="oma-sec">② 出る大会<small>期末の大会とヒーローズファイナルには、いつも出ます</small></div>
+        <div className="oma-chips">{MSX_OMA_CUP_KINDS.map((c) => <button key={c.id} type="button" aria-pressed={plan.cups[c.id]} className={plan.cups[c.id] ? 'sel' : ''} onClick={() => edit((q) => { q.cups[c.id] = !q.cups[c.id]; return q; })} data-msx-oma-cup={c.id}>{`${plan.cups[c.id] ? '出る' : '出ない'}・${c.name}`}<small>{c.desc}</small></button>)}</div>
+        <div className="oma-sec">③ 休む目安<small>体力がこれより減ったら休みます</small></div>
+        <div className="oma-chips" role="radiogroup">{MSX_OMA_RESTS.map((r) => <button key={r} type="button" role="radio" aria-checked={plan.rest === r} className={plan.rest === r ? 'sel' : ''} onClick={() => edit((q) => { q.rest = r; return q; })} data-msx-oma-rest={r}>{`体力 ${r / 10}割`}</button>)}</div>
+        <div className="oma-sec">④ 覚えたい技<small>{`${MSX_OMA_TECH_MAX}つまで。修行で優先して覚えさせます(覚えられないこともあります)`}</small></div>
+        <div className="oma-chips">{techs.length ? techs.map((x) => { const on = planTechs.includes(x.id); return <button key={x.id} type="button" aria-pressed={on} className={on ? 'sel' : ''} disabled={!on && planTechs.length >= MSX_OMA_TECH_MAX} onClick={() => edit((q) => { q.techs = on ? planTechs.filter((y) => y !== x.id) : [...planTechs, x.id]; return q; })} data-msx-oma-tech={x.id}>{on ? `${planTechs.indexOf(x.id) + 1}. ${x.name}` : x.name}</button>; }) : <span className="oma-desc">選べる技はありません</span>}</div>
+      </div>}
+      <div className="oma-left" style={{ marginTop: 8 }}>{left ? (left.free > 0 ? `今日の無料の1回を使います(券 ${left.tickets}枚はそのまま)` : `おまかせ育成券を1枚使います(残り ${left.tickets}枚)`) : ''}</div>
+      <button type="button" className="msx-btn go" disabled={!left || none} onClick={() => { setOpen(false); onGo({ policy: pol, plan: goPlan }); }} data-msx-oma-go>{p ? `${p.name}でおまかせ育成 ▶` : '詳細方針でおまかせ育成 ▶'}</button>
       <button type="button" className="msx-btn sub" onClick={() => setOpen(false)}>閉じる</button>
     </div></div> : null}
   </>);
@@ -120084,7 +120165,7 @@ function MsxOmaDigest({ run, onDone }) {
   const x = last ? null : scenes[i];
   const t = x ? msxOmaSceneText(x) : null;
   const cal = msxCalendar(x ? x.turn : Math.min(s.turn, msxSuc.core.TOTAL_TURNS));
-  const pol = msxOmaPolicy(oma.policy);
+  const pol = oma.policy === 'custom' ? { icon: '📝', name: '詳細' } : msxOmaPolicy(oma.policy);
   const body = (<>
     <style>{MSX_OMA_CSS}</style>
     <div className="v-h">🤖 おまかせ育成の名場面<small>{`${pol.icon} ${pol.name}の方針で育てた ${run.nick || msxMonName(s.species)}`}</small></div>

@@ -523,9 +523,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
 
   const next = () => setStep((n) => Math.min(5, n + 1));
   const back = () => (step === 0 ? (typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel()) : setStep((n) => n - 1));
-  // oma: おまかせ育成の方針('atk'|'def'|'bal'・56-monsuc-omakase.jsx)。ふつうの「育成を始める」では渡らない(押した印のイベントは文字でないので見ない)
+  // oma: おまかせ育成の方針 { policy, plan }(56-monsuc-omakase.jsx)。ふつうの「育成を始める」では渡らない(押した印のイベントは文字でないので見ない)
   const start = (oma) => {
-    const omakase = typeof oma === 'string' && ['atk', 'def', 'bal'].includes(oma) ? { policy: oma } : null;
+    const omakase = oma && typeof oma === 'object' && typeof oma.policy === 'string' && oma.plan ? { policy: oma.policy, plan: oma.plan } : null;
     const name = msxNameGuard(nick || msxMonName(species).slice(0, MSX_NAME_MAX));
     if (!name) { setStep(4); setNameErr('その名前は使えません。ほかの名前にしてね'); return; }
     onStart({ scn: typeof msxScenarioId === 'function' ? msxScenarioId(scn) : 'hero', species, techPick: tpSel, from: pick.box ? { box: pick.box } : { base: species }, team: team.map((t) => (t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist))), teamSlots: team.filter((t) => !t.friend).map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), aid, aidBondLv: aidLv, items, nick: name, colors,
@@ -780,7 +780,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         <details className="v-s6det"><summary>内訳を見る</summary>{members.map((m, i) => (m.startAdd && m.startAdd.v > 0 ? <span key={i} className="v-s6row"><b>{m.name || msxMonName(m.species)}</b>{`${MSX_STAT_NAME[m.startAdd.stat]} +${m.startAdd.v * startMul}`}</span> : null))}</details></> : '編成のモンスターからの足し分はありません'}</span></div>
       {capUp.length ? <div className="v-sum" data-msx-start-cap><span className="k">能力の上限</span><span>{capUp.map(([k, v]) => `${MSX_STAT_NAME[k]} ${v.toLocaleString()}`).join('・')}</span></div> : null}
       <button type="button" className="v-big" onClick={() => start()}>🌱 育成を始める</button>
-      {typeof MsxOmaStartBtn === 'function' ? <MsxOmaStartBtn onGo={(pol) => start(pol)}/> : null}
+      {typeof MsxOmaStartBtn === 'function' ? <MsxOmaStartBtn species={species} SUC={SUC} onGo={(oma) => start(oma)}/> : null}
       </div>
     </>);
   }

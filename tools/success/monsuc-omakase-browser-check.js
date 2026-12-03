@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // おまかせ育成(r1203-002)の通し検査(本物のブラウザ・縦 390×844)。デバッグ設定の入口から押して進める。
 //   ① 新しく育成 → ストーリー → はじめる6段の最後(6/6)に「🤖 おまかせ育成」が出る(今日の無料 あと1回)
-//   ② 押すと方針の窓(攻め・守り・バランス)→ 攻めを選んで始める → 名場面のダイジェスト → 「育成の結果へ」で引退の画面へ
+//   ② 押すと方針の窓(簡易: 攻め・守り・バランス)→ 攻めを選ぶ → 詳細方針に攻めの中身が入っている → 詳細を変えて始める → 名場面のダイジェスト → 「育成の結果へ」で引退の画面へ
 //   ③ 保存: mh_monsuc_omakase_v1 の used が 1・mh_monsuc_run_v1 に omakase(方針 atk・見た印)と終わった育成(s.over)
 //   ④ 同じ日にもう一度 6/6 へ行くと「今日の分は使いました」で押せない
 //   ⑤ どこでもページのエラーが出ない
@@ -101,6 +101,18 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
     check('方針の窓に3つの方針が出る', (await page.$$('[data-msx-oma-pol]')).length === 3);
     await click('[data-msx-oma-pol="atk"]'); await page.waitForTimeout(200);
     await shot(page, 'oma-02-policy');
+    // 詳細方針: 攻めの中身が入っている(1番目が ちから)・4つの欄が出る・1つ変えると「詳細方針で」になる
+    await click('[data-msx-oma-mode="detail"]'); await page.waitForTimeout(250);
+    const dt = await page.evaluate(() => ({ ord: [...document.querySelectorAll('[data-msx-oma-ord]')].map((e) => e.getAttribute('data-msx-oma-ord')), cups: document.querySelectorAll('[data-msx-oma-cup]').length, rests: document.querySelectorAll('[data-msx-oma-rest]').length, techs: document.querySelectorAll('[data-msx-oma-tech]').length, rest30: !!document.querySelector('[data-msx-oma-rest="30"].sel') }));
+    check('詳細方針に 能力の順番・出る大会・休む目安・覚えたい技 が出る', dt.ord.length === 6 && dt.cups === 4 && dt.rests === 4 && dt.techs > 0, JSON.stringify(dt));
+    check('簡易方針(攻め)を選ぶと、詳細の欄にその中身が入る', dt.ord[0] === 'pow' && dt.rest30, JSON.stringify(dt.ord));
+    await shot(page, 'oma-02b-detail');
+    await click('[data-msx-oma-rest="50"]'); await click('[data-msx-oma-cup="small"]'); await click('[data-msx-oma-tech]');
+    await page.evaluate(() => { const b = document.querySelectorAll('[data-msx-oma-ord] button')[2]; if (b) b.click(); }); // 2番目(かしこさ)を上へ
+    await page.waitForTimeout(250);
+    const gt = await page.evaluate(() => (document.querySelector('[data-msx-oma-go]') || {}).innerText || '');
+    check('詳細を変えると「詳細方針で」始める', /詳細方針でおまかせ育成/.test(gt), gt);
+    await shot(page, 'oma-02c-detail-edit');
     await click('[data-msx-oma-go]');
     await page.waitForSelector('[data-msx-oma-digest]', { timeout: 90000 }).catch(() => {});
     check('名場面のダイジェストが出る', !!(await page.$('[data-msx-oma-digest]')));
@@ -122,8 +134,9 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
     await shot(page, 'oma-05-retire');
     // ③
     const sv = await page.evaluate(() => { const g = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }; return { oma: g('mh_monsuc_omakase_v1'), run: g('mh_monsuc_run_v1') }; });
-    check('mh_monsuc_omakase_v1 の used が 1', !!(sv.oma && sv.oma.used === 1 && /^\d{4}-\d{2}-\d{2}$/.test(sv.oma.day)), JSON.stringify(sv.oma));
-    check('途中の育成に omakase(攻め・見た印)と終わった育成', !!(sv.run && sv.run.omakase && sv.run.omakase.policy === 'atk' && sv.run.omakase.seen === true && sv.run.s && sv.run.s.over), JSON.stringify(sv.run && sv.run.omakase && { policy: sv.run.omakase.policy, seen: sv.run.omakase.seen, n: (sv.run.omakase.scenes || []).length, over: sv.run.s && sv.run.s.over }));
+    check('mh_monsuc_omakase_v1 の used が 1', !!(sv.oma && sv.oma.used === 1 && /^\d{4}-\d{2}-\d{2}$/.test(sv.oma.day)), JSON.stringify({ day: sv.oma && sv.oma.day, used: sv.oma && sv.oma.used }));
+    check('おまかせの記録に前の詳細方針が残る', !!(sv.oma && sv.oma.last && sv.oma.last.policy === 'custom' && sv.oma.last.plan && sv.oma.last.plan.rest === 50 && sv.oma.last.plan.order[0] === 'wise' && sv.oma.last.plan.cups.small === false && sv.oma.last.plan.techs.length === 1), JSON.stringify(sv.oma && sv.oma.last));
+    check('途中の育成に omakase(詳細・見た印)と終わった育成', !!(sv.run && sv.run.omakase && sv.run.omakase.policy === 'custom' && sv.run.omakase.seen === true && sv.run.s && sv.run.s.over), JSON.stringify(sv.run && sv.run.omakase && { policy: sv.run.omakase.policy, seen: sv.run.omakase.seen, n: (sv.run.omakase.scenes || []).length, over: sv.run.s && sv.run.s.over }));
     // ④ 引退の画面から HOME(モンサクルーム)へ戻って、もう一度 6/6 へ
     await enter(); // 読み直して入り直す(保存から読む)
     await toStep6();

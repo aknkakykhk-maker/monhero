@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2bf1b029f3972dbe
+// source-sha256: 6ba448f3ac7287aa
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -258857,8 +258857,9 @@ function MsxStart({
   const next = () => setStep(n => Math.min(5, n + 1));
   const back = () => step === 0 ? typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel() : setStep(n => n - 1);
   const start = oma => {
-    const omakase = typeof oma === 'string' && ['atk', 'def', 'bal'].includes(oma) ? {
-      policy: oma
+    const omakase = oma && typeof oma === 'object' && typeof oma.policy === 'string' && oma.plan ? {
+      policy: oma.policy,
+      plan: oma.plan
     } : null;
     const name = msxNameGuard(nick || msxMonName(species).slice(0, MSX_NAME_MAX));
     if (!name) {
@@ -259864,7 +259865,9 @@ function MsxStart({
       className: "v-big",
       onClick: () => start()
     }, "🌱 育成を始める"), typeof MsxOmaStartBtn === 'function' ? React.createElement(MsxOmaStartBtn, {
-      onGo: pol => start(pol)
+      species: species,
+      SUC: SUC,
+      onGo: oma => start(oma)
     }) : null));
   }
   if (full) return full;
@@ -262126,7 +262129,7 @@ function MonheroSuccessScreen({
     if (cfg.omakase && typeof msxOmaUse === 'function' && typeof msxOmaRunAll === 'function') {
       setOmaBusy(true);
       try {
-        omaUse = await msxOmaUse();
+        omaUse = await msxOmaUse(cfg.omakase);
         if (!omaUse.ok) {
           setAsk({
             text: omaUse.reason === 'none' ? '今日のおまかせ育成は使いました。朝4時に戻ります(おまかせ育成券があれば使えます)' : '保存できませんでした。もう1度押してください',
@@ -262137,7 +262140,7 @@ function MonheroSuccessScreen({
         }
         let done = null;
         try {
-          done = await msxOmaRunAll(SUC, s, cfg.omakase.policy, cfg.nick);
+          done = await msxOmaRunAll(SUC, s, cfg.omakase, cfg.nick);
         } catch (e) {
           done = null;
         }
@@ -271131,65 +271134,105 @@ function MsxR3({
   return null;
 }
 const MSX_OMA_KEYS6 = Object.freeze(['life', 'pow', 'wise', 'hit', 'eva', 'tough']);
+const MSX_OMA_CUP_KINDS = Object.freeze([Object.freeze({
+  id: 'big',
+  name: '特別な大会',
+  desc: '四大大会・記念の大会など'
+}), Object.freeze({
+  id: 'normal',
+  name: 'ふだんの大会',
+  desc: '毎月の1つ目の大会'
+}), Object.freeze({
+  id: 'small',
+  name: '小さな大会',
+  desc: '毎月の2つ目からの大会'
+}), Object.freeze({
+  id: 'story',
+  name: 'お話の大会',
+  desc: '助手のストーリーの大会'
+})]);
+const MSX_OMA_RESTS = Object.freeze([30, 40, 50, 70]);
+const MSX_OMA_TECH_MAX = 3;
 const MSX_OMA_POLICIES = Object.freeze([Object.freeze({
   id: 'atk',
   name: '攻め',
   icon: '⚔️',
-  desc: 'ちから・かしこさ・命中を中心に伸ばし、大会にも多めに出ます',
-  tr: Object.freeze({
-    life: 1,
-    pow: 3,
-    wise: 3,
-    hit: 2,
-    eva: 0.5,
-    tough: 0.5
-  }),
-  act: Object.freeze({
-    tr: 6,
-    rest: 2,
-    shu: 2,
-    cup: 3
+  desc: 'ちから・かしこさ・命中を先に伸ばし、休みは少なめです',
+  plan: Object.freeze({
+    order: ['pow', 'wise', 'hit', 'life', 'eva', 'tough'],
+    even: false,
+    cups: {
+      big: true,
+      normal: true,
+      small: true,
+      story: true
+    },
+    rest: 30,
+    techs: []
   })
 }), Object.freeze({
   id: 'def',
   name: '守り',
   icon: '🛡️',
-  desc: 'ライフ・丈夫さ・回避を中心に伸ばし、休みも多めにとります',
-  tr: Object.freeze({
-    life: 3,
-    pow: 1,
-    wise: 0.5,
-    hit: 0.5,
-    eva: 2,
-    tough: 3
-  }),
-  act: Object.freeze({
-    tr: 6,
-    rest: 3,
-    shu: 2,
-    cup: 2
+  desc: 'ライフ・丈夫さ・回避を先に伸ばし、早めに休みます',
+  plan: Object.freeze({
+    order: ['life', 'tough', 'eva', 'pow', 'wise', 'hit'],
+    even: false,
+    cups: {
+      big: true,
+      normal: true,
+      small: false,
+      story: true
+    },
+    rest: 50,
+    techs: []
   })
 }), Object.freeze({
   id: 'bal',
   name: 'バランス',
   icon: '⚖️',
   desc: '6つの能力をまんべんなく伸ばします',
-  tr: Object.freeze({
-    life: 1,
-    pow: 1,
-    wise: 1,
-    hit: 1,
-    eva: 1,
-    tough: 1
-  }),
-  act: Object.freeze({
-    tr: 6,
-    rest: 2,
-    shu: 2,
-    cup: 2
+  plan: Object.freeze({
+    order: ['life', 'pow', 'wise', 'hit', 'eva', 'tough'],
+    even: true,
+    cups: {
+      big: true,
+      normal: true,
+      small: true,
+      story: true
+    },
+    rest: 40,
+    techs: []
   })
 })]);
 const msxOmaPolicy = id => MSX_OMA_POLICIES.find(p => p.id === id) || MSX_OMA_POLICIES[2];
+const msxOmaPlanNorm = raw => {
+  const d = msxOmaPolicy('bal').plan;
+  const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const ord = Array.isArray(o.order) && o.order.length === 6 && MSX_OMA_KEYS6.every(k => o.order.includes(k)) ? o.order.slice() : d.order.slice();
+  const cups = {};
+  MSX_OMA_CUP_KINDS.forEach(c => {
+    cups[c.id] = o.cups && typeof o.cups === 'object' && typeof o.cups[c.id] === 'boolean' ? o.cups[c.id] : true;
+  });
+  const rest = MSX_OMA_RESTS.includes(Number(o.rest)) ? Number(o.rest) : d.rest;
+  const techs = (Array.isArray(o.techs) ? o.techs : []).filter(x => typeof x === 'string' && x).map(x => x.slice(0, 40)).filter((x, i, a) => a.indexOf(x) === i).slice(0, MSX_OMA_TECH_MAX);
+  return {
+    order: ord,
+    even: o.even === true,
+    cups,
+    rest,
+    techs
+  };
+};
+const msxOmaCupKind = c => c.scenario ? 'story' : c.ex || c.grade === 'gold' || c.sys === 'herosummer' ? 'big' : c.index === 0 ? 'normal' : 'small';
+const msxOmaTrW = plan => {
+  const w = {};
+  const W = [4, 3, 2, 1.5, 1, 0.5];
+  plan.order.forEach((k, i) => {
+    w[k] = plan.even ? 1 : W[i];
+  });
+  return w;
+};
 const MSX_OMA_GAIN = 0.58;
 const msxOmaRng = text => {
   let h = 2166136261;
@@ -271218,8 +271261,15 @@ const msxOmaPick = (rnd, w) => {
 };
 const msxOmaPlay = (SUC, s0, o) => {
   const opt = o || {};
-  const pol = msxOmaPolicy(opt.policy);
-  const rnd = msxOmaRng(`oma:${s0.id}:${pol.id}`);
+  const plan = msxOmaPlanNorm(opt.plan || msxOmaPolicy(opt.policy).plan);
+  const trW = msxOmaTrW(plan);
+  const ACT = {
+    tr: 6,
+    rest: 2,
+    shu: 2,
+    cup: 2.5
+  };
+  const rnd = msxOmaRng(`oma:${s0.id}:${JSON.stringify(plan)}`);
   const start = JSON.parse(JSON.stringify(s0));
   const scenes = [];
   const techName = typeof opt.techName === 'function' ? opt.techName : id => id;
@@ -271314,24 +271364,27 @@ const msxOmaPlay = (SUC, s0, o) => {
     };else {
       const frac = s.hpMax > 0 ? s.hp / s.hpMax : 1;
       const w = {
-        ...pol.act
+        ...ACT
       };
-      if (frac < 0.3) {
+      if (frac < plan.rest / 100) {
         w.rest += 8;
         w.tr = 0;
         w.shu = 0;
-      } else if (frac < 0.5) w.rest += 3;
+      } else if (frac < plan.rest / 100 + 0.15) w.rest += 2;
       if ((Number(s.stress) || 0) > 70) w.play = 5;
       const techs = v.shugyo && Array.isArray(v.shugyo.techs) ? v.shugyo.techs : [];
       if (!can.includes('shugyo') || !techs.length) w.shu = 0;
-      const cups = Array.isArray(v.cups) ? v.cups.filter(c => c.entry && c.entry.ok) : [];
+      const want = techs.filter(x => plan.techs.includes(x.id));
+      if (want.length && w.shu > 0) w.shu += 3;
+      const cups = Array.isArray(v.cups) ? v.cups.filter(c => c.entry && c.entry.ok && plan.cups[msxOmaCupKind(c)] !== false) : [];
       if (!cups.length) w.cup = 0;
       const k = msxOmaPick(rnd, w);
       if (k === 'tr') a = {
         kind: 'train',
-        stat: msxOmaPick(rnd, pol.tr) || 'life'
+        stat: msxOmaPick(rnd, trW) || 'life'
       };else if (k === 'shu') {
-        const t = techs[Math.floor(rnd() * techs.length)];
+        const pool = want.length ? want : techs;
+        const t = pool[Math.floor(rnd() * pool.length)];
         a = {
           kind: 'shugyo',
           course: 'fire',
@@ -271394,14 +271447,14 @@ const msxOmaPlay = (SUC, s0, o) => {
   });
   s = {
     ...s,
-    stats: st,
-    omakase: pol.id
+    stats: st
   };
   return {
     s,
     start,
     scenes,
-    raw
+    raw,
+    plan
   };
 };
 const msxOmaDigest = (scenes, max = 8) => {
@@ -271417,19 +271470,25 @@ const MSX_OMA_TICKET_MAX = 99;
 const MSX_OMA_TICKET_OFFER = Object.freeze({
   id: 'monsuc_omakaseTicket',
   itemId: 'omakaseTicket',
-  cost: 300,
+  cost: 5000,
   kind: 'monsuc'
 });
 const msxOmaToday = () => typeof jstDayKey4 === 'function' ? jstDayKey4() : new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10);
 const msxOmaNorm = raw => {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const n = v => Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : 0;
+  const lp = o.last && typeof o.last === 'object' && !Array.isArray(o.last) ? o.last : null;
+  const last = lp && ['atk', 'def', 'bal', 'custom'].includes(lp.policy) ? {
+    policy: lp.policy,
+    plan: msxOmaPlanNorm(lp.plan)
+  } : null;
   return {
     ...o,
     v: 1,
     day: typeof o.day === 'string' ? o.day.slice(0, 12) : '',
     used: n(o.used),
-    tickets: Math.min(MSX_OMA_TICKET_MAX, n(o.tickets))
+    tickets: Math.min(MSX_OMA_TICKET_MAX, n(o.tickets)),
+    last
   };
 };
 const msxOmaLeft = o => {
@@ -271448,7 +271507,7 @@ const msxOmaRead = async () => {
     return msxOmaNorm(null);
   }
 };
-const msxOmaUse = async () => {
+const msxOmaUse = async oma => {
   const before = await msxOmaRead();
   const left = msxOmaLeft(before);
   const today = msxOmaToday();
@@ -271471,6 +271530,10 @@ const msxOmaUse = async () => {
   if (!next) return {
     ok: false,
     reason: 'none'
+  };
+  if (oma && typeof oma === 'object') next.last = {
+    policy: ['atk', 'def', 'bal', 'custom'].includes(oma.policy) ? oma.policy : 'custom',
+    plan: msxOmaPlanNorm(oma.plan)
   };
   try {
     const r = await storeSet(MSX_OMA_KEY, next);
@@ -271554,7 +271617,7 @@ const msxOmaTicketBuy = async (quantity = 1) => {
 };
 const msxOmaNormRun = raw => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
-  const policy = ['atk', 'def', 'bal'].includes(raw.policy) ? raw.policy : 'bal';
+  const policy = ['atk', 'def', 'bal', 'custom'].includes(raw.policy) ? raw.policy : 'bal';
   const scenes = (Array.isArray(raw.scenes) ? raw.scenes : []).filter(x => x && typeof x === 'object' && typeof x.k === 'string').slice(0, 12).map(x => ({
     k: String(x.k).slice(0, 8),
     turn: Number.isFinite(Number(x.turn)) ? Math.max(1, Math.min(99, Math.floor(Number(x.turn)))) : 1,
@@ -271583,7 +271646,7 @@ const msxOmaNormRun = raw => {
     seen: raw.seen === true
   };
 };
-const msxOmaRunAll = async (SUC, s0, policy, nick) => {
+const msxOmaRunAll = async (SUC, s0, oma, nick) => {
   let engine = null;
   try {
     const a = await Promise.all([msxR3LoadEngine(), typeof msxR3LoadTables === 'function' ? msxR3LoadTables() : null]);
@@ -271594,7 +271657,8 @@ const msxOmaRunAll = async (SUC, s0, policy, nick) => {
   if (!engine) return null;
   const own = typeof SUC.techsOf === 'function' ? SUC.techsOf(s0.species) || [] : [];
   const r = msxOmaPlay(SUC, s0, {
-    policy,
+    policy: oma && oma.policy,
+    plan: oma && oma.plan,
     fight: s => msxR3Fight(engine, SUC, {
       s,
       nick: nick || ''
@@ -271624,27 +271688,83 @@ const MSX_OMA_CSS = `
 .msx .oma-card .w{font-size:10.5px;color:#cbd5e1}
 .msx .oma-card b{display:block;font-size:15px;font-weight:900;margin-top:2px;word-break:auto-phrase}
 .msx .oma-stamp{paint-order:stroke fill}
+.msx .oma-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.msx .oma-tabs button{min-height:44px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#cbd5e1;font-weight:900;font-size:12.5px;display:flex;align-items:center;justify-content:center;text-align:center}
+.msx .oma-tabs button.sel{background:#4c1d95;color:#fff;border-color:#c4b5fd}
+.msx .oma-sec{margin-top:8px;font-size:12px;font-weight:900;color:#fde68a}
+.msx .oma-sec small{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1}
+.msx .oma-ord{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.msx .oma-ord .r{display:flex;align-items:center;gap:6px;background:#1e1a36;border:1px solid #3b3566;border-radius:10px;padding:2px 4px 2px 8px;font-size:12px;font-weight:900;color:#fff}
+.msx .oma-ord .r .n{width:18px;color:#fde047;text-align:center}
+.msx .oma-ord .r .nm{flex:1}
+.msx .oma-ord.even .r{opacity:.5}
+.msx .oma-ord .r button{width:44px;height:36px;border-radius:8px;border:1px solid #3b3566;background:#2e2752;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+.msx .oma-ord .r button:disabled{opacity:.3}
+.msx .oma-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.msx .oma-chips button{min-height:40px;padding:2px 10px;border-radius:999px;border:1px solid #3b3566;background:#1e1a36;color:#e2e8f0;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;line-height:1.25}
+.msx .oma-chips button small{font-size:10px;font-weight:700;color:#94a3b8}
+.msx .oma-chips button.sel{border-color:#fde047;background:#3f3a12;color:#fff}
+.msx .oma-chips button:disabled{opacity:.4}
 .msx .oma-dots{display:flex;justify-content:center;gap:5px;margin:6px 0 0}
 .msx .oma-dots i{width:7px;height:7px;border-radius:50%;background:#3b3566}
 .msx .oma-dots i.on{background:#fde047}
 `;
 function MsxOmaStartBtn({
-  onGo
+  onGo,
+  species,
+  SUC
 }) {
   const [left, setLeft] = useState(null);
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState('easy');
   const [pol, setPol] = useState('bal');
+  const [plan, setPlan] = useState(() => msxOmaPlanNorm(msxOmaPolicy('bal').plan));
+  const inited = useRef(false);
   useEffect(() => {
     let alive = true;
     msxOmaRead().then(o => {
-      if (alive) setLeft(msxOmaLeft(o));
+      if (!alive) return;
+      setLeft(msxOmaLeft(o));
+      if (!inited.current && o.last) {
+        inited.current = true;
+        setPol(o.last.policy);
+        setPlan(o.last.policy === 'custom' ? o.last.plan : msxOmaPlanNorm(msxOmaPolicy(o.last.policy).plan));
+        if (o.last.policy === 'custom') setMode('detail');
+      }
     });
     return () => {
       alive = false;
     };
   }, [open]);
   const none = !!left && left.total <= 0;
-  const p = msxOmaPolicy(pol);
+  const techs = useMemo(() => {
+    try {
+      return (SUC && typeof SUC.techsOf === 'function' ? SUC.techsOf(species) || [] : []).filter(x => x && x.id && !(x.learn || {}).start);
+    } catch (e) {
+      return [];
+    }
+  }, [SUC, species]);
+  const pickEasy = id => {
+    setPol(id);
+    setPlan(msxOmaPlanNorm(msxOmaPolicy(id).plan));
+  };
+  const edit = f => {
+    setPol('custom');
+    setPlan(p => msxOmaPlanNorm(f(JSON.parse(JSON.stringify(p)))));
+  };
+  const move = (i, d) => edit(p => {
+    const j = i + d;
+    const o = p.order;
+    [o[i], o[j]] = [o[j], o[i]];
+    p.even = false;
+    return p;
+  });
+  const p = pol === 'custom' ? null : msxOmaPolicy(pol);
+  const planTechs = plan.techs.filter(id => techs.some(x => x.id === id));
+  const goPlan = {
+    ...plan,
+    techs: planTechs
+  };
   return React.createElement(React.Fragment, null, React.createElement("style", null, MSX_OMA_CSS), React.createElement("button", {
     type: "button",
     className: "oma-btn",
@@ -271655,7 +271775,11 @@ function MsxOmaStartBtn({
     className: "msx-ov msx-fade",
     "data-msx-oma-sheet": true
   }, React.createElement("div", {
-    className: "msx-sheet"
+    className: "msx-sheet",
+    style: {
+      maxHeight: '92%',
+      overflowY: 'auto'
+    }
   }, React.createElement("div", {
     style: {
       fontSize: 14,
@@ -271665,40 +271789,142 @@ function MsxOmaStartBtn({
     className: "oma-desc",
     style: JA_WRAP_STYLE
   }, jaWrap('この編成で、助手が最後まで育てます。大会・トレーニング・修行もします。強さは自分で育てたときの6割くらいです。終わったら名場面を見て、いつもどおり引退へ進みます')), React.createElement("div", {
-    style: {
-      fontSize: 12,
-      fontWeight: 900,
-      marginTop: 4
-    }
-  }, "方針を選ぶ"), React.createElement("div", {
+    className: "oma-tabs",
+    role: "tablist"
+  }, React.createElement("button", {
+    type: "button",
+    role: "tab",
+    "aria-selected": mode === 'easy',
+    className: mode === 'easy' ? 'sel' : '',
+    onClick: () => setMode('easy'),
+    "data-msx-oma-mode": "easy"
+  }, "簡易方針"), React.createElement("button", {
+    type: "button",
+    role: "tab",
+    "aria-selected": mode === 'detail',
+    className: mode === 'detail' ? 'sel' : '',
+    onClick: () => setMode('detail'),
+    "data-msx-oma-mode": "detail"
+  }, "詳細方針")), mode === 'easy' ? React.createElement(React.Fragment, null, React.createElement("div", {
     className: "oma-pol",
     role: "radiogroup",
-    "aria-label": "方針"
+    "aria-label": "簡易方針"
   }, MSX_OMA_POLICIES.map(x => React.createElement("button", {
     key: x.id,
     type: "button",
     role: "radio",
     "aria-checked": pol === x.id,
     className: pol === x.id ? 'sel' : '',
-    onClick: () => setPol(x.id),
+    onClick: () => pickEasy(x.id),
     "data-msx-oma-pol": x.id
   }, React.createElement("i", {
     "aria-hidden": "true"
   }, x.icon), x.name))), React.createElement("div", {
     className: "oma-desc",
     style: JA_WRAP_STYLE
-  }, jaWrap(p.desc)), React.createElement("div", {
-    className: "oma-left"
+  }, jaWrap(p ? `${p.desc}。詳細方針で中身を細かく変えられます` : '詳細方針で決めた中身で育てます。簡易方針を選ぶと、その中身に置きかわります'))) : React.createElement("div", {
+    "data-msx-oma-detail": true
+  }, React.createElement("div", {
+    className: "oma-sec"
+  }, "① 伸ばす能力の順番", React.createElement("small", null, "上ほど多くトレーニングします")), React.createElement("div", {
+    className: "oma-chips"
+  }, React.createElement("button", {
+    type: "button",
+    className: plan.even ? 'sel' : '',
+    "aria-pressed": plan.even,
+    onClick: () => edit(q => {
+      q.even = !q.even;
+      return q;
+    }),
+    "data-msx-oma-even": true
+  }, "まんべんなく伸ばす")), React.createElement("div", {
+    className: `oma-ord${plan.even ? ' even' : ''}`
+  }, plan.order.map((k, i) => React.createElement("div", {
+    key: k,
+    className: "r",
+    "data-msx-oma-ord": k
+  }, React.createElement("span", {
+    className: "n"
+  }, i + 1), React.createElement("span", {
+    className: "nm"
+  }, `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`), React.createElement("button", {
+    type: "button",
+    "aria-label": `${MSX_STAT_NAME[k]}を上へ`,
+    disabled: i === 0,
+    onClick: () => move(i, -1)
+  }, "▲"), React.createElement("button", {
+    type: "button",
+    "aria-label": `${MSX_STAT_NAME[k]}を下へ`,
+    disabled: i === 5,
+    onClick: () => move(i, 1)
+  }, "▼")))), React.createElement("div", {
+    className: "oma-sec"
+  }, "② 出る大会", React.createElement("small", null, "期末の大会とヒーローズファイナルには、いつも出ます")), React.createElement("div", {
+    className: "oma-chips"
+  }, MSX_OMA_CUP_KINDS.map(c => React.createElement("button", {
+    key: c.id,
+    type: "button",
+    "aria-pressed": plan.cups[c.id],
+    className: plan.cups[c.id] ? 'sel' : '',
+    onClick: () => edit(q => {
+      q.cups[c.id] = !q.cups[c.id];
+      return q;
+    }),
+    "data-msx-oma-cup": c.id
+  }, `${plan.cups[c.id] ? '出る' : '出ない'}・${c.name}`, React.createElement("small", null, c.desc)))), React.createElement("div", {
+    className: "oma-sec"
+  }, "③ 休む目安", React.createElement("small", null, "体力がこれより減ったら休みます")), React.createElement("div", {
+    className: "oma-chips",
+    role: "radiogroup"
+  }, MSX_OMA_RESTS.map(r => React.createElement("button", {
+    key: r,
+    type: "button",
+    role: "radio",
+    "aria-checked": plan.rest === r,
+    className: plan.rest === r ? 'sel' : '',
+    onClick: () => edit(q => {
+      q.rest = r;
+      return q;
+    }),
+    "data-msx-oma-rest": r
+  }, `体力 ${r / 10}割`))), React.createElement("div", {
+    className: "oma-sec"
+  }, "④ 覚えたい技", React.createElement("small", null, `${MSX_OMA_TECH_MAX}つまで。修行で優先して覚えさせます(覚えられないこともあります)`)), React.createElement("div", {
+    className: "oma-chips"
+  }, techs.length ? techs.map(x => {
+    const on = planTechs.includes(x.id);
+    return React.createElement("button", {
+      key: x.id,
+      type: "button",
+      "aria-pressed": on,
+      className: on ? 'sel' : '',
+      disabled: !on && planTechs.length >= MSX_OMA_TECH_MAX,
+      onClick: () => edit(q => {
+        q.techs = on ? planTechs.filter(y => y !== x.id) : [...planTechs, x.id];
+        return q;
+      }),
+      "data-msx-oma-tech": x.id
+    }, on ? `${planTechs.indexOf(x.id) + 1}. ${x.name}` : x.name);
+  }) : React.createElement("span", {
+    className: "oma-desc"
+  }, "選べる技はありません"))), React.createElement("div", {
+    className: "oma-left",
+    style: {
+      marginTop: 8
+    }
   }, left ? left.free > 0 ? `今日の無料の1回を使います(券 ${left.tickets}枚はそのまま)` : `おまかせ育成券を1枚使います(残り ${left.tickets}枚)` : ''), React.createElement("button", {
     type: "button",
     className: "msx-btn go",
     disabled: !left || none,
     onClick: () => {
       setOpen(false);
-      onGo(pol);
+      onGo({
+        policy: pol,
+        plan: goPlan
+      });
     },
     "data-msx-oma-go": true
-  }, `${p.name}でおまかせ育成 ▶`), React.createElement("button", {
+  }, p ? `${p.name}でおまかせ育成 ▶` : '詳細方針でおまかせ育成 ▶'), React.createElement("button", {
     type: "button",
     className: "msx-btn sub",
     onClick: () => setOpen(false)
@@ -271744,7 +271970,10 @@ function MsxOmaDigest({
   const x = last ? null : scenes[i];
   const t = x ? msxOmaSceneText(x) : null;
   const cal = msxCalendar(x ? x.turn : Math.min(s.turn, msxSuc.core.TOTAL_TURNS));
-  const pol = msxOmaPolicy(oma.policy);
+  const pol = oma.policy === 'custom' ? {
+    icon: '📝',
+    name: '詳細'
+  } : msxOmaPolicy(oma.policy);
   const body = React.createElement(React.Fragment, null, React.createElement("style", null, MSX_OMA_CSS), React.createElement("div", {
     className: "v-h"
   }, "🤖 おまかせ育成の名場面", React.createElement("small", null, `${pol.icon} ${pol.name}の方針で育てた ${run.nick || msxMonName(s.species)}`)), React.createElement("div", {

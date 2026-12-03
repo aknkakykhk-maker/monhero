@@ -453,9 +453,9 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     if (cfg.omakase && typeof msxOmaUse === 'function' && typeof msxOmaRunAll === 'function') {
       setOmaBusy(true);
       try {
-        omaUse = await msxOmaUse();
+        omaUse = await msxOmaUse(cfg.omakase);
         if (!omaUse.ok) { setAsk({ text: omaUse.reason === 'none' ? '今日のおまかせ育成は使いました。朝4時に戻ります(おまかせ育成券があれば使えます)' : '保存できませんでした。もう1度押してください', yes: 'OK', onYes: () => {} }); return false; }
-        let done = null; try { done = await msxOmaRunAll(SUC, s, cfg.omakase.policy, cfg.nick); } catch (e) { done = null; }
+        let done = null; try { done = await msxOmaRunAll(SUC, s, cfg.omakase, cfg.nick); } catch (e) { done = null; }
         if (!done) { await msxOmaUndo(omaUse); setAsk({ text: '試合の準備を読み込めませんでした。おまかせ育成の回数はそのままです。通信のよいところで、もう1度押してください', yes: 'OK', onYes: () => {} }); return false; }
         r = { ...r, s: done.s, phase: 'over', out: null, omakase: { policy: cfg.omakase.policy, scenes: done.scenes, seen: false } };
       } finally { setOmaBusy(false); }
