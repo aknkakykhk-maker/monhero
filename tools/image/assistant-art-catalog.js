@@ -29,6 +29,7 @@
 //   4 絵の中身が台帳と違う(絵を替えたのに目録を作り直していない → 引数なしで回す)
 //   5 現行の絵が正本より古い(正本だけ新しくして、現行を作り直していない)。分かっていて直している最中の物は catalog.json の knownStale に理由つきで書く
 //   6 保管庫へ移した旧版(catalog.json の moved)が無い・元の場所にまた在る・保管庫に目録に無い絵がある
+//     保管庫から消した旧版(catalog.json の removed)が、保管庫か元の場所にまた在る
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -269,6 +270,11 @@ const build = (cat, ledger, files) => {
     for (const p of m.from) if (expand(p).length) problems.push(`保管庫へ移した旧版が、元の場所にまた在る(旧版を戻していないか): ${p}`);
     moves.push({ ...m, files, bytes: files.reduce((t, f) => t + fs.statSync(abs(f)).size, 0) });
   }
+  // 保管庫から消した旧版(catalog.json の removed): 保管庫にも元の場所にも戻っていないか(2026-12-03 r1203-005)
+  for (const m of cat.removed || []) {
+    if (expand(m.to).length) problems.push(`消したはずの旧版が保管庫に在る(removed から外して moved へ戻す): ${m.to}`);
+    for (const p of m.from) if (expand(p).length) problems.push(`消した旧版が、元の場所にまた在る(旧版を戻していないか): ${p}`);
+  }
   // 保管庫の中に、目録(moved)に書いていない物が無いか
   const known = new Set(moves.flatMap(m => m.files));
   for (const f of walk('archive/old-art')) if (isImage(f) && !known.has(f)) problems.push(`保管庫に、目録(${CATALOG} の moved)に無い絵がある: ${f}`);
@@ -330,6 +336,11 @@ const renderOldArt = (cat, r) => {
   L.push(`合計 ${total} 枚・${mb(r.moves.reduce((t, m) => t + m.bytes, 0))}(${r.moves.length} 組)`, '');
   L.push('| 保管庫の場所 | 枚数 | 容量 | 移した日 | 元の場所 | 旧版とする理由 |', '| --- | ---: | ---: | --- | --- | --- |');
   for (const m of r.moves) L.push(`| \`${m.to}/\` | ${m.files.length} | ${mb(m.bytes)} | ${m.date} | ${m.from.map(p => '\`' + p + '\`').join('<br>')} | ${m.why} |`);
+  if ((cat.removed || []).length) {
+    L.push('', '## 保管庫から消した旧版', '', '要らないと決めて消した物(履歴には残っているので `git log --all -- <保管庫の場所>` で前の版から取り出せる)。', '');
+    L.push('| 消した場所 | 枚数 | 容量 | 消した日 | 元の場所 | 理由 |', '| --- | ---: | ---: | --- | --- | --- |');
+    for (const m of cat.removed) L.push(`| \`${m.to}/\` | ${m.count} | ${m.size} | ${m.removedDate} | ${m.from.map(p => '\`' + p + '\`').join('<br>')} | ${m.why} |`);
+  }
   return L.join('\n') + '\n';
 };
 const renderConfirm = (cat, r) => {
