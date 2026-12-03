@@ -35,6 +35,8 @@ if(require.main===module){
     const reason=L.argOf(args,'--reason');if(!reason)throw new Error('--reason "<理由>" が要る(だれが決めた、どの直しか)');
     const old=L.readLock(LOCK).items||{};
     const changed=Object.keys(items).filter(k=>JSON.stringify(old[k])!==JSON.stringify(items[k]));
+    // 既存曲の演奏のノーツが変わる・消えるときは、台帳の社長の決めごとの印が要る(2026-12-03「ふさぐ」)
+    require('./rhythm-lock-president-mark.js').requireMark(reason,old,items,{tool:'rhythm-released-play-notes-lock-check.js'});
     L.writeLock(LOCK,NOTE,items,reason,changed);
     console.log(`控えを更新した(${changed.length}譜面): ${changed.join(' ')||'なし'}`);
     process.exit(0);
