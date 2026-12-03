@@ -243,6 +243,8 @@ Rev.12 からは、パイプラインが生成の直後に区間の差し替え�
 `meter-rare`（5拍子・7拍子と判定した）が出たら、まず4拍子（`--beats-per-bar 4`）を試す（only my railgun は5拍子と読んでいた）。
 テンポが途中で揺れる曲は、Rev.21 から生成器が自動で合わせる（なめらかに揺れ、半分の区間で確かめられたときだけ。`node tools/mode/rhythm-chart-tempo-warp.js` で見られる）。
 `tempo-ambiguous`（ほかの候補と拮抗）が出たら、**必ず候補を比べる**。
+(2026-12-03 にテンポの自動判定を強化した。曲の一覧104曲での当たりは 71%→77%。それでも外れるので比べるのは変わらない。
+判定を直したときは `node tools/mode/rhythm-tempo-truth-report.js` で当たりが下がっていないかを数字で見る)
 このスキルで足した3曲は**全部これが出た**。
 
 ```bash
@@ -343,8 +345,8 @@ node tools/mode/rhythm-chart-review.js --track <track_id> --picture docs/progres
 > 2026-10-21 の「重なって見える近いレーンへ短い間に高さの違うノーツ(見分けにくい所)」をいちばん重く、を足したもの)。
 > 新曲の songId を `rhythm-chart-level.js` の `LEVEL_V1_SONGS` へ**足さない**(足すと前の測り方になる)。決まりの本文は `docs/rules/CHART_ENGINE.md`「Lv. の新しい測り方」
 
-> ⚠️ `RHYTHM_SONGS[].bgmTrackId` が `BGM_TRACKS` に在るかを突き合わせる検査は**無い**。
-> 書き忘れると「曲えらびには並ぶのに無音で始まる」。ここは目で確かめる。
+> ⚠️ `RHYTHM_SONGS[].bgmTrackId` を書き忘れる・綴りを違えると「曲えらびには並ぶのに無音で始まる」。
+> `node tools/mode/rhythm-bgm-track-id-check.js` が `BGM_TRACKS` との突き合わせと音源ファイルの有無を見張る(2026-12-03 から。`--area mode` にも入る)。
 
 ### 6-2. HELL(新曲は基本あり・2026-10-18)
 
