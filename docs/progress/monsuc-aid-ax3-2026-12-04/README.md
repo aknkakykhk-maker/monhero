@@ -68,27 +68,28 @@
 
 | メイン | 選ぶ | カットイン | 結果 |
 | --- | --- | --- | --- |
-| ![](shots/ax3-mua-01-main.png) | ![](shots/ax3-mua-02-select.png) | ![](shots/ax3-mua-03-cutin.png) | ![](shots/ax3-mua-04-result.png) |
-| ![](shots/ax3-kiki-01-main.png) | ![](shots/ax3-kiki-02-select.png) | ![](shots/ax3-kiki-03-cutin.png) | ![](shots/ax3-kiki-04-result.png) |
+| ![](shots/ax3-mua-01-main.jpg) | ![](shots/ax3-mua-02-select.jpg) | ![](shots/ax3-mua-03-cutin.jpg) | ![](shots/ax3-mua-04-result.jpg) |
+| ![](shots/ax3-kiki-01-main.jpg) | ![](shots/ax3-kiki-02-select.jpg) | ![](shots/ax3-kiki-03-cutin.jpg) | ![](shots/ax3-kiki-04-result.jpg) |
 
-## 台本の場面(いまは仮の文。バトル部が書いた物に差し替わる)
+## 台本の場面(バトル部 ジン #8710 の台本を使う)
 
-台本に `ax3.<助手>.<場面>` を足せば、部品の仮の文 `MSX_AX_LINES` より先に出る(`msxPickLine`)。みゅあは仲良し度の言い換え(`bond:[1,2]`)も使える。
+部品 `MSX_AX_SCN` が台本の場面を引く。台本に無いときだけ `ax3.<助手>.<場面>` → 仮の文 `MSX_AX_LINES` の順。
 
-| 場面の名前 | どこで出る | いまの仮の文 |
-| --- | --- | --- |
-| `ax3.mua.cut` | 声援のカットイン(3話の前) | いっけぇー! |
-| `ax3.mua.cut3a` | 〃(3話 a 深呼吸の後) | すぅー…はぁー…。いっけぇー! |
-| `ax3.mua.cut3b` | 〃(3話 b お守りの後) | お守りパワー! いっけぇー! |
-| `ax3.mua.first` | その育成ではじめての声援(紹介の1行) | エールがたまったら、ここぞってときに… |
-| `ax3.mua.ready` / `ax3.mua.stop` | (用意だけ・まだ出していない)たまった/ストレスでたまらない | |
-| `ax3.mua.ep1`〜`ep3`(`.a` `.b` で選び方ごと) | 1〜3話の結果の一言 | |
-| `ax3.mua.end4` | 4話いい結末の追加「声が届いた」 | |
-| `ax3.kiki.cut` | 一撃のカットイン | 一撃だけ、でつ |
-| `ax3.kiki.first` | その育成ではじめての一撃 | 体力が満ちてるときなら… |
-| `ax3.kiki.ready` / `ax3.kiki.short` | (用意だけ)使える/体力が足りない | |
-| `ax3.kiki.ep1`〜`ep3`(`.a` `.b`) | 1〜3話の結果の一言 | |
-| `ax3.kiki.end4` | 4話いい結末の追加「あの岩の続き」 | |
+| 台本の場面 | どこで出る |
+| --- | --- |
+| `turn.aid.mua.cheer` / `fx.voice` | 声援のカットインの吹き出しの小さい行(3話の前は交互)。大きな文字「いっけぇー!」は画面 |
+| `turn.aid.mua.fx.breath` / `fx.omamori` | 3話 a / b のあとのカットイン |
+| `turn.aid.mua.first` | その育成ではじめての声援(1行増える) |
+| `turn.aid.mua.gain` / `nogain` | 休む・遊ぶの結果(エールがたまった/ストレスでたまらない)と「📣 エール +2(いま 7)」 |
+| `turn.aid.mua.intro` / `turn.aid.kiki.intro` | 1話の結果のあと(仕組みの紹介・行を順に全部) |
+| `turn.aid.kiki.cut` | 一撃のカットインの小さい行(大きな文字「一撃だけ、でつ」と同じ文なら出さない) |
+| `turn.aid.kiki.pick` | その育成ではじめての一撃(1行増える) |
+| `turn.aid.kiki.rest` | 休むの結果 |
+
+**まだ使っていない台本**: `turn.aid.mua.fx.uchiwa`(固有イベント「応援うちわ作り」を見た印が芯に無い)・`turn.aid.kiki.lowhp`(使えないときの一言。札の文「体力90から」で足りるので出していない)。
+**台本の注意**: 台本の頭の説明に「体力が上限の7割以上」「7割に足りなくて」とあるが、社長の変更で **体力90以上(数)** になった(台詞の本文は数字を言っていないので直さなくてよい)。
+
+**台本がまだ無いので仮の文のまま**(バトル部へ): みゅあ・ききの2〜3話の結果の一言(`ax3.<助手>.ep2` `ep3`、選び方ごとなら `.a` `.b`)、4話いい結末の追加(`ax3.mua.end4`「声が届いた」・`ax3.kiki.end4`「あの岩の続き」)
 
 ## 要る絵・音(作っていない。今ある物で仮に置いた)
 

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9c6b92a20a3bf789
+// generated-sha256: 03c22864cf936821
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -109635,6 +109635,7 @@ const MSX_AX_LINES = Object.freeze({
     cut: 'いっけぇー!',
     cut3a: 'すぅー…はぁー…。いっけぇー!',
     cut3b: 'お守りパワー! いっけぇー!',
+    voice: '両手を口にあてて…いっけぇー!',
     first: 'エールがたまったら、ここぞってときに全力で声援するね! まぢで伸びるから!',
     ready: 'エール満タン! いつでも声援いけるよ!',
     stop: 'うぅ…いまはちょっと声が出ないかも。休んだり遊んだりして、元気になったらまたためよ',
@@ -109648,15 +109649,25 @@ const MSX_AX_LINES = Object.freeze({
     first: '体力が満ちてるときなら、一本に全部のせられまつ。そのあとは、ちゃんと休みましょ',
     ready: '体力、満ちてまつ。一撃、いけまつ',
     short: '一撃は、体力が満ちてから…でつ。いまは休みましょ',
+    rest: '次の一撃のために、今日は休みましょ',
     ep1: 'あの岩を思い出しまつ。一撃の重さが、少し変わりまつた',
     ep2: '攻めも守りも、一本にのせるやり方がありまつ',
     ep3: 'もう、ためらいまつん。押し切りまつ',
     end4: 'あの岩の続き…ちゃんと、割れまつた',
   }),
 });
+// バトル部の台本(#8710・docs/progress/player-raise/script/aid-b3.js)の場面。ここに無い物は ax3.<助手>.<場面> → 仮の文の順
+const MSX_AX_SCN = Object.freeze({
+  mua: Object.freeze({ cut: 'turn.aid.mua.cheer', voice: 'turn.aid.mua.fx.voice', cut3a: 'turn.aid.mua.fx.breath', cut3b: 'turn.aid.mua.fx.omamori', first: 'turn.aid.mua.first', ready: 'turn.aid.mua.gain', stop: 'turn.aid.mua.nogain', intro: 'turn.aid.mua.intro' }),
+  kiki: Object.freeze({ cut: 'turn.aid.kiki.cut', first: 'turn.aid.kiki.pick', ready: 'turn.aid.kiki.pick', short: 'turn.aid.kiki.lowhp', rest: 'turn.aid.kiki.rest', intro: 'turn.aid.kiki.intro' }),
+});
 const msxAxLine = (ctx, aid, key) => {
-  const got = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, `ax3.${aid}.${key}`, { who: aid }) : null;
-  if (got && got.t) return got.t;
+  const sc = (MSX_AX_SCN[aid] || {})[key];
+  for (const scene of [sc, `ax3.${aid}.${key}`]) {
+    if (!scene) continue;
+    const got = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, scene, { who: aid }) : null;
+    if (got && got.t) return got.t;
+  }
   const t = (MSX_AX_LINES[aid] || {})[key] || '';
   return typeof msxFill === 'function' ? msxFill(t, ctx || {}) : t;
 };
@@ -109764,22 +109775,24 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   const ex = aid === 'mua' ? 'excited' : 'normal';
   const body = typeof msxBody === 'function' ? msxBody(aid, ex) : '';
   if (aid === 'kiki') {
+    const kCut = msxAxLine(ctx, aid, 'cut'); // 画面の大きな文字と同じ文(「……一撃だけ、でつ」)なら小さい行は出さない
     return (<div className={`msx-ax kiki${short ? ' short' : ''}`} onClick={finish} data-msx-ax-cut="kiki" style={first && !short ? { '--kd': '.9s' } : undefined}>
       <span className="bg"/><span className="dots" aria-hidden="true">……</span><span className="lines" aria-hidden="true"/><span className="flash" aria-hidden="true"/>
       {body ? <div className="who"><img src={body} alt=""/></div> : null}
       <div className="big">🔥 一撃入魂</div>
-      <div className="bub">{msxAxLine(ctx, aid, 'cut')}{firstLine ? <small>{firstLine}</small> : null}<small>主の能力の伸び ×{mul}</small></div>
+      <div className="bub">一撃だけ、でつ{kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? <small>{kCut}</small> : null}{firstLine ? <small>{firstLine}</small> : null}<small>主の能力の伸び ×{mul}</small></div>
     </div>);
   }
   const st = msxAxStage(s);
-  const say = msxAxLine(ctx, aid, st === 'ep3a' ? 'cut3a' : st === 'ep3b' ? 'cut3b' : 'cut');
+  const n = s.ax3 && Number.isFinite(Number(s.ax3.n)) ? Number(s.ax3.n) : 1;
+  const say = msxAxLine(ctx, aid, st === 'ep3a' ? 'cut3a' : st === 'ep3b' ? 'cut3b' : n % 2 === 0 ? 'voice' : 'cut'); // 3話の前は「声だけ」と声援の一言を交互に
   const cols = ['#f472b6', '#fde047', '#67e8f9', '#a78bfa', '#fb7185', '#34d399'];
   return (<div className={`msx-ax mua${short ? ' short' : ''}`} onClick={finish} data-msx-ax-cut="mua">
     <span className="bg"/>
     <div className="band"><b>✨ キラキラ声援!</b></div>
     {body ? <div className="who"><img src={body} alt=""/></div> : null}
     <span className={`prop${st === 'ep3b' ? ' glow' : ''}`} aria-hidden="true">{st === 'ep3b' ? '🧿' : '📣'}</span>
-    <div className="bub">{say}{firstLine ? <small>{firstLine}</small> : null}<small>伸び ×{mul}・ストレスが増えない・失敗しにくい</small></div>
+    <div className="bub">いっけぇー!<small>{say}</small>{firstLine ? <small>{firstLine}</small> : null}<small>伸び ×{mul}・ストレスが増えない・失敗しにくい</small></div>
     {short ? null : Array.from({ length: 22 }, (_, i) => <i key={i} className="cf" style={{ left: `${(i * 37) % 100}%`, background: cols[i % cols.length], animationDelay: `${(i % 7) * 0.08}s`, animationDuration: `${0.9 + (i % 5) * 0.15}s` }}/>)}
   </div>);
 }
@@ -109801,9 +109814,26 @@ function MsxAxStory({ s, picked, ep, ctx }) {
   // 選び方ごとの文(ax3.<助手>.ep1.a など)があればそちら。無ければ話ごとの文
   const c = picked.axc === 'a' || picked.axc === 'b' ? picked.axc : '';
   const byC = c && !end && typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, `ax3.${aid}.${key}.${c}`, { who: aid }) : null;
+  // 1話のあと(初回だけ)は、台本の仕組みの紹介(turn.aid.<助手>.intro・行を順に全部)
+  if (key === 'ep1') {
+    const se = typeof msxSuc !== 'undefined' && msxSuc ? msxSuc.script : null;
+    let ev = null; try { ev = se && typeof se.event === 'function' ? se.event(MSX_AX_SCN[aid].intro, { ...(ctx || {}), aid }) : null; } catch (_) { ev = null; }
+    if (ev && ev.lines && ev.lines.length) return <div className="v-log" data-msx-ax-story="intro">{N.ico} <b className="ga">{msxAidName(aid)}の{N.name}</b>{ev.lines.map((l, i) => <div key={i}>「{l.t}」</div>)}</div>;
+  }
   const t = byC && byC.t ? byC.t : msxAxLine(ctx, aid, key);
   return t ? <div className="v-log" data-msx-ax-story={key}>{N.ico} <b className="ga">{msxAidName(aid)}</b>「{t}」{end && aid === 'mua' ? <><br/><small>エールが届いて、全部の能力が少し上がった</small></> : null}</div> : null;
 }
+
+// 休む・遊ぶの結果: みゅあのエール(たまった/ストレスでたまらない)・ききの休むの一言。{ say: { t, e }, note } か null
+const msxAxCareSay = (ctx, s, o) => {
+  if (!msxAxOn(s) || !o) return null;
+  if (s.aid === 'mua' && o.ax3) {
+    const got = o.ax3.earn > 0;
+    return { say: { t: msxAxLine(ctx, 'mua', got ? 'ready' : 'stop'), e: got ? 'happy' : 'troubled' }, note: got ? `📣 エール +${o.ax3.earn}(いま ${o.ax3.e})` : '📣 ストレスが高くて、エールがたまらなかった' };
+  }
+  if (s.aid === 'kiki' && o.kind === 'rest') return { say: { t: msxAxLine(ctx, 'kiki', 'rest'), e: 'happy' }, note: null };
+  return null;
+};
 
 // ---- part: 56-monsuc-itemfx.jsx ----
 // ===== モンヒロサクセスの持ち物を使ったときの演出(2026-11-15 社長 r1115-079「これももっと使った描写いれて」) =====
@@ -117347,7 +117377,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const gains = o.gain || {};
     const members = o.card && Array.isArray(o.card.members) ? o.card.members.map((i) => s.team[i]).filter(Boolean) : [];
     const restName = o.rest && SUC.REST ? (SUC.REST.find((x) => x.key === o.rest) || {}).name : null;
-    const say = isTrain ? line(o.result === 'sab' ? 'turn.result.slack' : `turn.result.${o.result}`, '') : o.kind === 'rest' ? line(`turn.rest.${o.rest === 'poor' ? 'little' : o.rest === 'great' ? 'deep' : 'normal'}`, '') : o.kind === 'play' ? line('turn.play', '') : o.kind === 'clinic' ? line((o.cured || []).length ? 'turn.clinic.cured' : 'turn.clinic.again', '') : { t: '' };
+    const axCare = !isTrain && typeof msxAxCareSay === 'function' ? msxAxCareSay(ctx, s, o) : null; // β3 のエール・ききの休む(56-monsuc-aidx.jsx)
+    const say = axCare && axCare.say && axCare.say.t ? axCare.say : isTrain ? line(o.result === 'sab' ? 'turn.result.slack' : `turn.result.${o.result}`, '') : o.kind === 'rest' ? line(`turn.rest.${o.rest === 'poor' ? 'little' : o.rest === 'great' ? 'deep' : 'normal'}`, '') : o.kind === 'play' ? line('turn.play', '') : o.kind === 'clinic' ? line((o.cured || []).length ? 'turn.clinic.cured' : 'turn.clinic.again', '') : { t: '' };
     const evMember = o.event && Number.isInteger(o.event.who) ? s.team[o.event.who] : null;
     const evLine = o.event ? (o.event.story ? ((typeof msxCheerType === 'function' && msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.${msxCheerType(evMember)}.ep${o.event.story}`, { who: 'narr' })) || msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.base.ep${o.event.story}`, { who: 'narr' })) : msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.lot.${MSX_LOT[o.event.lottery] || 'friend'}`, { who: '*' })) : null;
     const bandS = acting && actFrom ? actFrom : null; // 演出のあいだは押す前の値
@@ -117377,6 +117408,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
           : o.kind === 'rest' || o.kind === 'play' ? <><span className="hd2">{o.kind === 'rest' ? '🛌 休む' : '🎈 遊ぶ'}</span><br/>{typeof MsxGaugeFx === 'function' ? (hpUp > 0 || stDown > 0 ? '体力とストレスが動いた' : '体力が回復した') : <>{hpUp > 0 ? <>体力 <b className="gu" data-msx-rest-hp>+{hpUp}</b></> : '体力が回復した'}{stDown > 0 ? <>・ストレス <b className="gu">−{stDown}</b></> : null}</>}{(o.cured || []).includes('utsu') ? '。「どんより」が治った' : ''}</>
           : o.kind === 'clinic' ? <><span className="hd2">🏥 通院</span><br/>{msxClinicText(o.cured, s.yosu)}{typeof MsxGaugeFx === 'function' ? null : <><br/>{hpUp > 0 ? <>体力 <b className="gu">+{hpUp}</b></> : '体力も少し回復した'}{stDown > 0 ? <>・ストレス <b className="gu">−{stDown}</b></> : null}</>}</>
           : <><span className="hd2">🛌 休み</span><br/>{MSX_COND[o.cond] || '体調'}のため、このターンは休んだ</>}
+        {axCare && axCare.note ? <><br/><span data-msx-ax-earn>{axCare.note}</span></> : null}
         {o.event && typeof MsxTrainEvent !== 'function' ? <><br/><b className="ga">{msxMemberName(evMember)}</b>{o.event.story ? `との出来事 第${o.event.story}話` : 'との小さな出来事'}{evLine ? `: ${evLine.t}` : ''}</> : null}
         {o.cond && isTrain ? <><br/><b style={{ color: '#fca5a5' }}>{MSX_COND[o.cond]}</b>をしてしまった…しばらく休み</> : null}
       </div>}
