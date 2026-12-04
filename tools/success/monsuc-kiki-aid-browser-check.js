@@ -122,7 +122,7 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
     await page.waitForTimeout(300);
     const card = await page.evaluate(() => (document.querySelector('.v-card.sel') || {}).innerText || '');
     check('入: 「きき編」の札が出る', /きき編/.test(card) && /静かな特訓/.test(card) && /守りを忘れる/.test(card) && /ためらいの一撃/.test(card), card.replace(/\s+/g, ' ').slice(0, 80));
-    check('入: 効き(疲れ15%少ない)と台本1話の台詞', /15%/.test(card) && /あの岩に、一撃だけ/.test(card));
+    check('入: 効き(β3 の特色「トレーニングの失敗率 −5」・疲れ15%は出さない)と台本1話の台詞', /失敗率 −5/.test(card) && !/15%/.test(card) && /あの岩に、一撃だけ/.test(card)); // r1204-008 追記9
     const imgs = await page.$$eval('.v-card.sel img', (a) => a.map((i) => ({ src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0 })));
     await page.waitForTimeout(600);
     const imgs2 = await page.$$eval('.v-card.sel img', (a) => a.map((i) => ({ src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0 })));
