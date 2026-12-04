@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6d4cae6b3b51ffff
+// source-sha256: 4b87f9f9ba628923
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -23707,10 +23707,16 @@ const MarketPurchaseSheet = ({
 };
 const imagePreloadQueue = (() => {
   const queued = new Set();
+  const urgentPending = [];
   const pending = [];
   let active = 0;
   let scheduled = false;
+  let yieldingSince = 0;
+  let gaveUp = false;
   const MAX_CONCURRENT = 2;
+  const LOW_CONCURRENT = 1;
+  const YIELD_RETRY_MS = 300;
+  const YIELD_MAX_MS = 8000;
   const scheduleIdle = callback => {
     if (typeof window.requestIdleCallback === 'function') return window.requestIdleCallback(callback, {
       timeout: 500
@@ -23720,31 +23726,73 @@ const imagePreloadQueue = (() => {
       timeRemaining: () => 0
     }), 32);
   };
+  const screenImagesLoading = () => {
+    try {
+      const h = window.innerHeight || 0,
+        w = window.innerWidth || 0;
+      for (const im of document.images) {
+        if (im.complete) continue;
+        const r = im.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < h && r.left < w) return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+  const start = (url, low = false) => {
+    active += 1;
+    const image = new Image();
+    let settled = false;
+    let watch = 0;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (watch) window.clearInterval(watch);
+      image.onload = null;
+      image.onerror = null;
+      active -= 1;
+      requestRun();
+    };
+    if (low) watch = window.setInterval(() => {
+      if (settled || gaveUp || !screenImagesLoading()) return;
+      try {
+        image.src = '';
+      } catch (e) {}
+      pending.unshift(url);
+      finish();
+    }, 150);
+    image.onload = () => {
+      if (typeof image.decode === 'function') image.decode().catch(() => {}).then(finish);else finish();
+    };
+    image.onerror = finish;
+    image.src = url;
+    if (image.complete) image.onload();
+  };
   const run = () => {
     scheduled = false;
-    while (active < MAX_CONCURRENT && pending.length) {
-      const url = pending.shift();
-      active += 1;
-      const image = new Image();
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        image.onload = null;
-        image.onerror = null;
-        active -= 1;
-        requestRun();
-      };
-      image.onload = () => {
-        if (typeof image.decode === 'function') image.decode().catch(() => {}).then(finish);else finish();
-      };
-      image.onerror = finish;
-      image.src = url;
-      if (image.complete) image.onload();
+    while (active < MAX_CONCURRENT && urgentPending.length) start(urgentPending.shift());
+    if (urgentPending.length || !pending.length || active >= LOW_CONCURRENT) return;
+    const loading = screenImagesLoading();
+    if (!loading) gaveUp = false;
+    if (loading && !gaveUp) {
+      const now = Date.now();
+      if (!yieldingSince) yieldingSince = now;
+      if (now - yieldingSince < YIELD_MAX_MS) {
+        scheduled = true;
+        window.setTimeout(() => {
+          scheduled = false;
+          requestRun();
+        }, YIELD_RETRY_MS);
+        return;
+      }
+      gaveUp = true;
     }
+    yieldingSince = 0;
+    start(pending.shift(), true);
   };
   const requestRun = () => {
-    if (scheduled || active >= MAX_CONCURRENT || !pending.length) return;
+    if (scheduled) return;
+    if (!urgentPending.length && (!pending.length || active >= LOW_CONCURRENT)) return;
+    if (urgentPending.length && active >= MAX_CONCURRENT) return;
     scheduled = true;
     scheduleIdle(run);
   };
@@ -23758,7 +23806,7 @@ const imagePreloadQueue = (() => {
         queued.add(url);
         additions.push(url);
       });
-      if (urgent) pending.unshift(...additions);else pending.push(...additions);
+      if (urgent) urgentPending.push(...additions);else pending.push(...additions);
       requestRun();
     }
   };
@@ -329062,7 +329110,7 @@ function MonsterHeroGame() {
     if (bootPhase !== 'GAME' || gameState !== 'HOME') return;
     const rankingEntries = [...Object.values(localRankings).flat(), ...Object.values(breederRankingPool).flat(), ...(Array.isArray(bondLevelRows) ? bondLevelRows : []), ...Object.values(bondRankingData || {}).flat()];
     const rankingIconUrls = [...breederIconOptions({
-      includeUnowned: true
+      ownedMarketIconIds: expandOwnedMarketIcons(ownedMarketIcons)
     }).map(option => option.src), ...rankingEntries.map(entry => resolveIconUrl(entry?.icon))];
     imagePreloadQueue.add(rankingIconUrls);
     const rosterBaseIds = monsterRosterIds.map(id => {
@@ -329079,7 +329127,7 @@ function MonsterHeroGame() {
     imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
     imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
     imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly)));
-  }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons]);
+  }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons, ownedMarketIcons]);
   const openPastureSettings = () => {
     setDraftHomePastureIds([...homePastureIds]);
     setGameState('PASTURE_SETTINGS');

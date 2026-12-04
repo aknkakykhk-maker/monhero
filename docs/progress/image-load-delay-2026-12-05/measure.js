@@ -30,13 +30,15 @@ const server = http.createServer((req, res) => {
   ctx.on('requestfinished', fin); ctx.on('requestfailed', fin);
   const sizeOf = (u) => { try { return fs.statSync(path.join(root, 'monster-hero', u)).size; } catch { return 0; } };
   const waitImgs = async (t0) => {
-    let quietSince = 0;
+    let quietSince = 0, visMs = -1;
     for (;;) {
-      const st = await page.evaluate(() => { const im = [...document.images].filter(i => i.offsetParent || i.getClientRects().length); return { n: im.length, notDone: im.filter(i => !i.complete).length }; });
+      const st = await page.evaluate(() => { const H = innerHeight, W = innerWidth; const im = [...document.images].filter(i => { const r = i.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < H && r.left < W; }); return { n: im.length, notDone: im.filter(i => !i.complete).length }; });
+      if (!st.notDone && visMs < 0 && Date.now() - t0 > 150) visMs = Date.now() - t0;
+      if (visMs >= 0 && Date.now() - t0 > 20000) return { ms: -1, visMs, n: st.n, timeout: true };
       const pend = [...pending.values()].filter(t => t >= t0 - 50).length;
-      if (!st.notDone && !pend) { if (!quietSince) quietSince = Date.now(); if (Date.now() - quietSince > 400) return { ms: quietSince - t0, n: st.n }; }
+      if (!st.notDone && !pend) { if (!quietSince) quietSince = Date.now(); if (Date.now() - quietSince > 400) return { ms: quietSince - t0, visMs, n: st.n }; }
       else quietSince = 0;
-      if (Date.now() - t0 > 60000) return { ms: -1, n: st.n, timeout: true };
+      if (Date.now() - t0 > 60000) return { ms: -1, visMs, n: st.n, timeout: true };
       await page.waitForTimeout(40);
     }
   };
@@ -49,7 +51,7 @@ const server = http.createServer((req, res) => {
     const uniq = [...new Map(got.map(d => [d.url, d])).values()];
     const bytes = uniq.reduce((a, d) => a + sizeOf(d.url), 0);
     const slow = uniq.map(d => ({ u: d.url, ms: d.t1 - t0, kb: Math.round(sizeOf(d.url) / 1024) })).sort((a, b) => b.ms - a.ms).slice(0, 5);
-    out.push({ label, ms: r.ms, imgs: r.n, fetched: uniq.length, kb: Math.round(bytes / 1024), slow });
+    out.push({ label, visMs: r.visMs, ms: r.ms, imgs: r.n, fetched: uniq.length, kb: Math.round(bytes / 1024), slow });
     console.log(JSON.stringify(out[out.length - 1]));
   };
   const click = (s) => page.locator(s).first().click({ timeout: 8000 });
