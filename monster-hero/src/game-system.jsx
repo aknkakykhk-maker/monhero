@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5d87514a895953cc
+// generated-sha256: 327dc904527cc79e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -110011,6 +110011,8 @@ const msxAxLine = (ctx, aid, key) => {
 };
 const MSX_AX_NAME = Object.freeze({ mua: Object.freeze({ ico: '✨', name: 'キラキラ声援', short: '声援', col: '#f472b6' }), kiki: Object.freeze({ ico: '🔥', name: '一撃入魂', short: '一撃', col: '#ef4444' }) });
 const msxAxOn = (s) => !!(s && s.ax3 && typeof s.ax3 === 'object' && MSX_AX_NAME[s.aid]);
+// 助手ごとの見た目(#8714・56-monsuc-aidlook.jsx)が入っているか。入のときは、札と切り替えの代わりに枠のゲージと切り札のボタンを使う(320幅で押す物が3つ並ばない)
+const msxAxLookOn = (s) => { try { return typeof msxAidLookCur !== 'undefined' && !!msxAidLookCur && !!s && msxAidLookCur === s.aid; } catch (_) { return false; } };
 const msxAxShort = () => (typeof msxTfxOpt === 'function' ? msxTfxOpt().lite : (typeof msxFxCalm === 'function' && msxFxCalm()));
 const msxAxMs = (o) => (msxAxShort() ? 400 : o && o.ax && o.ax.first ? 2500 : 1200);
 // 話の段ごとのカットインの違い(資料 §8: 3話の前=声だけ/3話 a=深呼吸してから/3話 b=お守りが光る)
@@ -110052,6 +110054,7 @@ const MSX_AX_CSS = `
 .msx .msx-axres{position:absolute;right:6px;top:44px;z-index:6;padding:3px 10px;border-radius:999px;font-weight:900;font-size:14px;color:#422006;background:linear-gradient(135deg,#fde047,#f59e0b);border:2px solid #fff;box-shadow:0 0 10px #fde047}
 .msx .v-log b.gu.ax{color:#c2410c;background:linear-gradient(transparent 55%,#fde68a 55%);padding:0 2px}
 .msx .v-log .msx-axmul{margin-left:6px;padding:0 6px;border-radius:6px;background:#f59e0b;color:#fff;font-size:11px;font-weight:900}
+@media (max-width:359px){.msx .msx-axchip .v-chip-sub{display:none}.msx .msx-axtg{min-width:72px;font-size:12px}}
 @keyframes msxAxPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes msxAxIn{from{opacity:0}to{opacity:1}}
 @keyframes msxAxBand{from{transform:rotate(-8deg) translateX(-110%)}to{transform:rotate(-8deg)}}
@@ -110076,9 +110079,15 @@ const msxAxEnsureCss = () => {
 const msxAxCan = (s) => { try { const SUC = msxSuc && msxSuc.SUC; return SUC && typeof SUC.ax3Can === 'function' ? SUC.ax3Can(s) : null; } catch (_) { return null; } };
 
 function MsxAxChip({ s }) {
-  if (!msxAxOn(s)) return null;
+  if (!msxAxOn(s) || msxAxLookOn(s)) return null;
   msxAxEnsureCss();
   const can = msxAxCan(s); const N = MSX_AX_NAME[s.aid];
+  // 小さい画面(幅360未満か高さ640未満)は1行だけ(2行目の字が欠け・名札に重なっていた・ミハリの指摘)
+  let small = false; try { small = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { small = false; }
+  if (small) {
+    if (s.aid === 'mua') return <span className={`v-chip msx-axchip${can && can.ok ? ' rdy' : ''}${Number(s.stress) >= 60 ? ' dim' : ''}`} data-msx-ax-chip="mua">📣 {Math.round(Number(s.ax3.e) || 0)}{can && can.ok ? ' ✨' : ''}</span>;
+    return <span className={`v-chip msx-axchip kiki${can && can.ok ? ' rdy' : ' dim'}`} data-msx-ax-chip="kiki">🔥{can && can.ok ? ' いけまつ' : ''}</span>;
+  }
   if (s.aid === 'mua') {
     const e = Number.isFinite(Number(s.ax3.e)) ? Math.round(Number(s.ax3.e)) : 0; const need = can && can.need ? can.need : 5;
     const stop = Number(s.stress) >= 60;
@@ -110089,7 +110098,7 @@ function MsxAxChip({ s }) {
 }
 
 function MsxAxToggle({ s, pv, on, set }) {
-  if (!msxAxOn(s)) return null;
+  if (!msxAxOn(s) || msxAxLookOn(s)) return null;
   msxAxEnsureCss();
   const N = MSX_AX_NAME[s.aid]; const can = pv && pv.ax ? pv.ax : msxAxCan(s);
   const ok = !!(can && can.ok);
@@ -110172,6 +110181,31 @@ const msxAxCareSay = (ctx, s, o) => {
   if (s.aid === 'kiki' && o.kind === 'rest') return { say: { t: msxAxLine(ctx, 'kiki', 'rest'), e: 'happy' }, note: null };
   return null;
 };
+
+// ---- 助手ごとの見た目の枠(#8714 の MSX_AIDX_UI)への登録(r1204-022 追記1・2) ----
+//   ゲージ: みゅあ=エールの★(5でしるしが灯る・右に「いけるよ!」/「あと2」)・きき=体力の棒と「体力90」の白い線(越えると 🔥 が灯って「いけまつ」・下は「あと30」。「押せる」は使わない)
+//   切り札のボタン: 押すと、いま選んでいるトレーニングを声援・一撃つきでする(切り替えの段は無い)。線の数は芯の ax3Can の値を読む
+//   この部品は 56-monsuc-aidlook.jsx より後ろに並んでいる(parts.json)ので、ここで書き足せる
+if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 'object') {
+  const go = (ctx) => () => { if (ctx && ctx.card && typeof ctx.doAct === 'function') ctx.doAct({ kind: ctx.card.kind, stat: ctx.stat, ax: true }); };
+  MSX_AIDX_UI.mua = {
+    gauge: (s) => {
+      if (!msxAxOn(s) || s.aid !== 'mua') return null;
+      const can = msxAxCan(s); const need = can && can.need ? can.need : 5; const e = Math.round(Number(s.ax3.e) || 0);
+      let small = false; try { small = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { small = false; } // 小さい画面は帯の中に入るので、★5つだと右で切れる → 棒にする
+      return { kind: small ? 'bar' : 'pips', n: Math.min(e, need), max: need, label: 'エール', ready: e >= need, note: e >= need ? (e > need ? `いけるよ!(${e})` : 'いけるよ!') : Number(s.stress) >= 60 ? 'いまはたまらない' : `あと${need - e}` };
+    },
+    button: (s, v, ctx) => (msxAxOn(s) && s.aid === 'mua' ? { label: '✨ 声援', disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card), onPress: go(ctx) } : null),
+  };
+  MSX_AIDX_UI.kiki = {
+    gauge: (s) => {
+      if (!msxAxOn(s) || s.aid !== 'kiki') return null;
+      const can = msxAxCan(s); const line = can && Number.isFinite(can.line) ? can.line : 90; const hp = Math.round(Number(s.hp) || 0); const mx = Math.max(1, Math.round(Number(s.hpMax) || 100));
+      return { kind: 'bar', n: hp, max: mx, label: '入魂', line: Math.min(1, line / mx), ready: hp >= line, note: hp >= line ? 'いけまつ' : `あと${line - hp}` };
+    },
+    button: (s, v, ctx) => (msxAxOn(s) && s.aid === 'kiki' ? { label: '🔥 入魂', disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card), onPress: go(ctx) } : null),
+  };
+}
 
 // ---- part: 56-monsuc-itemfx.jsx ----
 // ===== モンヒロサクセスの持ち物を使ったときの演出(2026-11-15 社長 r1115-079「これももっと使った描写いれて」) =====

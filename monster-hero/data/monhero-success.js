@@ -211,8 +211,9 @@
       train: Object.freeze({ life: 0.08, eva: 0.08, wise: -0.08, tough: -0.08 }), pop: 1.2, tech: -5 }),
     kiki: Object.freeze({ hpNeed: 90, hpNeed3a: 80, gain: 2.4, gain1a: 2.6, hpAdd: 50, hpAdd1b: 45, tough2a: 0.5, next2b: 0.15,
       train: Object.freeze({ pow: 0.10, wise: -0.10, eva: -0.08 }),
-      // 特色(社長が選ぶまでは前からの「トレーニングの疲れ −15%」)。候補: 'hp15' 疲れ −15%(前から)/'inj' けがの率 −2割/'powgreat' ちからの大成功 +10%/'great' 大成功 +4%
-      trait: 'hp15', injMul: 0.8, powGreat: 0.10, allGreat: 0.04 }),
+      // 特色(2026-12-04 社長: 疲れ −15% はやめて「トレーニングの失敗率 −5ポイント」。0% より下にはしない)。
+      //   試した候補(けがの率・大成功の上乗せ)は差がほぼ出なかったので入れていない(docs/progress/monsuc-aid-ax3-2026-12-04)
+      failCut: 0.05 }),
   });
   const ax3Of = (s) => (s && s.ax3 && typeof s.ax3 === 'object' && AX3[s.aid] ? s.ax3 : null);
   const ax3Pick = (s, ep) => { const a = ax3Of(s); return a && typeof a.c === 'string' ? a.c.charAt(ep - 1) : ''; }; // その話で選んだ 'a' / 'b'(見ていない・切 → '')
@@ -972,6 +973,7 @@
       if (s.aid === 'dra') f *= 0.7;
       if (num(s.fear) >= 40) f *= RATE.failFearHi;
       if (card) f += evMod(s, 'fail', card.stat); // 出来事「好きなトレーニング」: そのトレーニングの失敗 −10%
+      if (s.aid === 'kiki' && ax3Of(s)) f -= AX3.kiki.failCut; // ききの特色(β3): 失敗率 −5ポイント(下の clamp で 0% より下にしない)
       return clamp(f, 0, RATE.failCap);
     };
     // card があれば、いっしょに来た子の「見張り役」でサボりの率が減る(合わせて −80% まで)
@@ -980,8 +982,6 @@
     const greatRateOf = (s, card) => {
       let g = RATE.great + (loyalOf(s) >= 80 ? RATE.greatLoyal80 : 0) + (s.hirameki ? 0.10 : 0) + evMod(s, 'great');
       if (card) g += withSum(s, card, 'hirameki') / 100; // 上限はアシストの表の CAP(いまは無し)
-      if (card && kikiTrait(s) === 'powgreat' && card.stat === 'pow') g += AX3.kiki.powGreat; // ききの特色の候補: ちからの大成功
-      if (card && kikiTrait(s) === 'great') g += AX3.kiki.allGreat; // ききの特色の候補: 大成功
       if (card) {
         g += withSum(s, card, 'ninkigreat') * clamp(num(s.pop), 0, 100) / 100 / 100; // 📣人気度効果大成功アップ
         g += withSum(s, card, 'challenge') * (Array.isArray(s.titles) ? s.titles.length : 0) / 100; // 🎖チャレンジ・幸運
@@ -1273,7 +1273,7 @@
     const condRoll = (s, rng, kind) => {
       // けが(体力が少ないときのトレーニング)・病気(ストレス)・家出(忠誠が低くストレスが高い)
       const ratio = s.hp / s.hpMax; const soft = (s.aid === 'sorashido' ? COND.sorashido : 1) * (1 - Math.min(0.8, stayNum(s, 'genki') / 100)); // 🍀元気のお守り
-      if (kind === 'train' && ratio < COND.injLowHp && rng() < COND.injTrain * soft * (EV ? EV.mod(s, 'inj') : 1) * (kikiTrait(s) === 'inj' ? AX3.kiki.injMul : 1)) { // ききの特色の候補 'inj': けがの率 −2割
+      if (kind === 'train' && ratio < COND.injLowHp && rng() < COND.injTrain * soft * (EV ? EV.mod(s, 'inj') : 1)) {
         let len = rng() < 0.5 ? COND.injLen[0] : COND.injLen[1]; if (s.aid === 'erubin') len = Math.max(1, len - 1);
         return { kind: 'injury', left: len };
       }
@@ -1285,8 +1285,9 @@
     // ---- 助手の独自の仕組み β3 の試し(AX3・既定は切。ax3 を持つ育成だけ) ----
     const ax3Need = (s) => (ax3Pick(s, 3) === 'a' ? AX3.mua.need3a : AX3.mua.need); // 3話 a(深呼吸): 声援がエール4で使える
     const ax3HpLine = (s) => (ax3Pick(s, 3) === 'a' && periodOf(s.turn).key === 'pro' ? AX3.kiki.hpNeed3a : AX3.kiki.hpNeed); // 体力の残りの数。3話 a: プロ期は80から
-    const kikiTrait = (s) => (s && s.aid === 'kiki' ? (ax3Of(s) ? AX3.kiki.trait : 'hp15') : null); // ききの特色(β3 の育成だけ候補を差し替えられる)
-    const kikiHpMul = (s) => (kikiTrait(s) === 'hp15' ? 0.85 : 1); // きき: トレーニングの疲れ −15%(前から)
+    // きき: トレーニングの疲れ −15%(β3 の前からの特色)。β3 の育成(ax3)では使わない(失敗率 −5ポイントに替えた・社長 2026-12-04)。
+    //   β3 より前に始めた ax3 の無いききの育成だけ今までどおり(途中の育成の数を変えない)
+    const kikiHpMul = (s) => (s && s.aid === 'kiki' && !ax3Of(s) ? 0.85 : 1);
     // その札で声援(みゅあ)・一撃(きき)が使えるか。{ ok, kind:'yell'|'one', why?, need?, line? }。切の育成は null
     const ax3Can = (s) => {
       const a = ax3Of(s); if (!a) return null;
