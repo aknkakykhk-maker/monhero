@@ -81,6 +81,16 @@ const next = (s) => NEW.endTurn({ ...s, acted: true }).state;
   }
   console.log(`  きき: ふつう 主 +${a.out.gain.pow}・体力 −${100 - a.state.hp} / 一撃 主 +${b.out.gain.pow}・体力 −${100 - b.state.hp}`);
 }
+// 4b ききの特色「失敗率 −5ポイント」(社長 2026-12-04): β3 の育成は疲れ −15% をやめる(ふつうの減り 16)。切の育成は今までどおり 14
+{
+  const on = fresh('kiki'); on.hp = 100; on.hpMax = 100; const off = NEW.newRun({ id: 'ax3-kiki', species: 'Mocchi', aid: 'kiki' }); off.hp = 100; off.hpMax = 100;
+  ok(NEW.preview(on, { kind: 'train', stat: 'pow' }).hp === 16, `β3 のききの見通しの体力が 16 でない(${NEW.preview(on, { kind: 'train', stat: 'pow' }).hp})`);
+  ok(NEW.preview(off, { kind: 'train', stat: 'pow' }).hp === 14, '切のききの疲れ −15% が変わった');
+  ok(NEW.AX3.kiki.failCut === 0.05 && !('trait' in NEW.AX3.kiki), 'ききの特色が「失敗率 −5ポイント」だけになっていない');
+  const lo = { ...on, hp: 30 }; const lo0 = { ...off, hp: 30 }; const f1 = NEW.preview(lo, { kind: 'train', stat: 'pow' }).fail; const f0 = NEW.preview(lo0, { kind: 'train', stat: 'pow' }).fail;
+  ok(Math.abs((f0 - f1) - 0.05) < 0.011, `体力が少ないときの失敗率が5ポイント下がらない(${f0} → ${f1})`);
+  ok(NEW.preview(on, { kind: 'train', stat: 'pow' }).fail >= 0, '失敗率が0%より下になった');
+}
 // 5
 { const s = NEW.newRun({ id: 'ax3-off', species: 'Mocchi', aid: 'mua' }); s.hp = 100; const x = NEW.act(s, { kind: 'train', stat: 'pow', ax: true }); ok(!x.out.ok && x.state === s, '切の育成で ax が通った'); ok(NEW.preview(s, { kind: 'train', stat: 'pow', ax: true }).ax === undefined, '切の育成の見通しに ax が出た'); }
 // 6
