@@ -40,8 +40,14 @@ const staleExempt = [...EXEMPT.keys()].filter((f) => !files.includes(f));
 check('例外の一覧に、もう無いファイルが残っていない', staleExempt.length === 0, staleExempt.join(', ') || '');
 
 // B. 曲の欄は BGM_TRACKS を絞らない
-const pickers = [...app.matchAll(/\{BGM_TRACKS\.([a-zA-Z]+)\(track=>/g)].map((m) => m[1]);
-check('BGMアレンジの曲の欄が BGM_TRACKS をそのまま並べている(絞り込みなし)', pickers.length >= 1 && pickers.every((f) => f === 'map'), `${pickers.length}か所`);
+// 2026-11 から、曲の欄は bgmListedTracks()(公開日 BGM_TRACK_LISTED_FROM より前の曲だけ隠す)を並べる。
+// 公開日のほかに絞っていないこと(bgmTrackListed が公開日だけを見ている)も確かめる
+const pickers = [...app.matchAll(/\{(?:BGM_TRACKS|bgmListedTracks\(\))\.([a-zA-Z]+)\(track=>/g)].map((m) => m[1]);
+check('BGMアレンジの曲の欄が BGM_TRACKS をそのまま並べている(公開日前の曲を隠すほかは絞り込みなし)', pickers.length >= 1 && pickers.every((f) => f === 'map'), `${pickers.length}か所`);
+const listedFn = (settings.match(/const bgmTrackListed = [\s\S]*?\n\};/) || [''])[0];
+const listedOnlyDate = /BGM_TRACK_LISTED_FROM\[id\]/.test(listedFn) && !/\b(unlock|owned|hidden|debug|isUnlocked|purchased)\b/i.test(listedFn)
+  && /const bgmListedTracks = \(nowMs = Date\.now\(\)\) => BGM_TRACKS\.filter\(\(track\) => bgmTrackListed\(track, nowMs\)\);/.test(settings);
+check('曲の欄の絞り込みは公開日だけ(bgmTrackListed・bgmListedTracks)', listedOnlyDate);
 
 // C. id が重ならない・音源が実在する
 const ids = tracks.map((t) => t.id);

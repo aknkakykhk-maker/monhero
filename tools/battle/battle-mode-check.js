@@ -154,7 +154,8 @@ const skipBlock = grab(source, 'const executeBattleSkip', 'const openBattleSkip'
 check('スキップの報酬計算は報酬方針を通さない',
   !skipBlock.includes('applyQuickXpPolicy') && !skipBlock.includes('applyQuickDiamondPolicy')
     && !skipBlock.includes('flow.rewardPolicy'));
-check('WAVEごとの内訳もモード倍率を使う', has('xpGain: waveXpGainInMode(wave, scoreMultiplier, runMode)') && has('goldGain: waveGoldGainInMode(wave, goldMultiplier, runMode)'));
+// 2026-11 から、表示の内訳にもクリスマスの倍率(xmasBattleBonusRateAt)を掛けてそろえる(配る量と同じ)。倍率を掛けても runMode を渡していることを見る
+check('WAVEごとの内訳もモード倍率を使う', /xpGain: ?waveXpGainInMode\(wave, scoreMultiplier(?:\*xmasBattleBonusRateAt\(Date\.now\(\)\))?, runMode\)/.test(source) && /goldGain: ?waveGoldGainInMode\(wave, goldMultiplier(?:\*xmasBattleBonusRateAt\(Date\.now\(\)\))?, runMode\)/.test(source));
 
 // --- ② 記録 ---
 check('保存キーがモードごとに分かれている',

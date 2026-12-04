@@ -61,6 +61,7 @@ function buildDepIndex(checks) {
   const defs = partDefinitions();
   const direct = new Map(); // ファイル -> Set(検査)
   const ident = new Map();
+  const identNames = new Map(); // ファイル -> Map(検査 -> Set(名前))。変えた行に関わる名前だけで選ぶため(2026-12-04)
   const libUsers = new Map(); // tools/ の道具 -> Set(検査)
   const sources = new Map(); // 検査 -> ソース(絵・音のファイル名で引くため)
   const add = (map, file, c) => { if (!map.has(file)) map.set(file, new Set()); map.get(file).add(c); };
@@ -100,7 +101,11 @@ function buildDepIndex(checks) {
         seen.add(id);
         if (own.has(id) || !/[a-z][A-Z]|^[A-Z][A-Z0-9_]+$|^data-/.test(id)) continue;
         const rel = defs.get(id);
-        if (rel && !(direct.get(rel) && direct.get(rel).has(c))) add(ident, rel, c);
+        if (rel && !(direct.get(rel) && direct.get(rel).has(c))) {
+          add(ident, rel, c);
+          if (!identNames.has(rel)) identNames.set(rel, new Map());
+          add(identNames.get(rel), c, id);
+        }
       }
     }
   }
@@ -117,7 +122,59 @@ function buildDepIndex(checks) {
     direct.set(rel, out);
     return out;
   };
-  return { direct, ident, named };
+  return { direct, ident, named, identNames };
 }
 
-module.exports = { buildDepIndex, LIB_DIRECT_MAX };
+// ---- 変えた行に関わる名前(2026-12-04 r1204-047) ----
+// ident 段は「そのファイルで定義された名前を1つでも見ている検査」を全部拾っていたので、HOME の1行を直しただけで
+// 助手の暮らしの画面を開く検査が20本(1本2〜7分)選ばれていた。変えた行を含む定義と、そこから同じファイルの中で
+// 呼んでいる定義(呼び出し元へさかのぼる)の名前だけに絞る。
+// 変えた行が分からないとき(新しいファイル・差分が取れない)は今までどおりファイル全体で選ぶ。
+function partDefsWithLines(src) {
+  const lines = src.split('\n');
+  const defs = [];
+  const re = /(?:^|[\s;(,{])(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]{7,})/;
+  for (let i = 0; i < lines.length; i++) {
+    const m = re.exec(lines[i]);
+    if (m) defs.push({ name: m[1], line: i + 1, indent: lines[i].match(/^\s*/)[0].length });
+  }
+  // 定義の範囲: 次の「同じか浅い字下げ」の定義の手前まで
+  for (let k = 0; k < defs.length; k++) {
+    let end = lines.length;
+    for (let j = k + 1; j < defs.length; j++) if (defs[j].indent <= defs[k].indent) { end = defs[j].line - 1; break; }
+    defs[k].end = end;
+  }
+  return { defs, lines };
+}
+
+// ranges: [[開始行, 終了行], …](今のファイルの行番号) / changedText: 足した行・消した行の中身
+function touchedNames(rel, ranges, changedText) {
+  let src = '';
+  try { src = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'); } catch { return null; }
+  const { defs, lines } = partDefsWithLines(src);
+  const touched = new Set();
+  const inRange = (a, b) => ranges.some(([s, e]) => s <= b && e >= a);
+  for (const d of defs) if (inRange(d.line, d.end)) touched.add(d.name);
+  // 画面の目印(data-…)は定義の形をしていないので、変えた行の前後15行にあるものを関わるとみなす(ボタンと押したときの処理が隣の行にあることが多い)
+  const NEAR = 15;
+  for (const [a, b] of ranges) {
+    for (let i = Math.max(0, a - 1 - NEAR); i < Math.min(lines.length, b + NEAR); i++) {
+      for (const d of (lines[i].match(/\bdata-[a-z0-9]+(?:-[a-z0-9]+)+\b/g) || [])) touched.add(d);
+    }
+  }
+  const known = new Set(defs.map(d => d.name));
+  for (const id of (String(changedText || '').match(/[A-Za-z_$][\w$]{7,}|\bdata-[a-z0-9]+(?:-[a-z0-9]+)+\b/g) || [])) touched.add(id);
+  // 呼び出し元へさかのぼる(同じファイルの中だけ)。触った名前を本文に含む定義も触ったとみなす
+  const bodies = defs.map(d => ({ name: d.name, body: lines.slice(d.line - 1, d.end).join('\n') }));
+  let grew = true;
+  for (let round = 0; grew && round < 12; round++) {
+    grew = false;
+    const pat = [...touched].filter(n => known.has(n));
+    if (!pat.length) break;
+    const re = new RegExp(`\\b(?:${pat.map(escRe).join('|')})\\b`);
+    for (const b of bodies) if (!touched.has(b.name) && re.test(b.body)) { touched.add(b.name); grew = true; }
+  }
+  return touched;
+}
+
+module.exports = { buildDepIndex, LIB_DIRECT_MAX, touchedNames };
