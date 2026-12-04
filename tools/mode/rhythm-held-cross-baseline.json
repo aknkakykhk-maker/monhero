@@ -205,7 +205,9 @@
   "reason/MASTER": 0,
   "reason/HELL": 0,
   "reason_short/MASTER": 0,
-  "reason_short/HELL": 0
+  "reason_short/HELL": 0,
+  "nnrt/MASTER": 0,
+  "nnrt/HELL": 0
  },
  "history": [
   {
@@ -266,6 +268,11 @@
   {
    "at": "2026-11-28T08:36",
    "reason": "新曲 3y3s を公開",
+   "changed": 2
+  },
+  {
+   "at": "2026-12-04T10:51",
+   "reason": "新曲 NNRT の行を足す",
    "changed": 2
   }
  ]

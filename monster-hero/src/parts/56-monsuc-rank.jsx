@@ -167,19 +167,40 @@ const monsucRankStatusOf = async (rawId) => {
   return (await monsucRankPendingList()).some(x => monsucRankTailOf(x.raw_id) === t) ? 'pending' : null;
 };
 
+// β2 の枠へ送れる助手(β2 で選べたのはみゅあだけ。β3 の公開で選べる助手が増えても、β2 の枠の決まりは変えない)
+const MONSUC_RANK_B2_AIDS = Object.freeze(['mua']);
+// β3 の育成(rankBeta 3)が β3 の中身をそろえて持っているか(芯の newRun に β3 の印を全部渡して始めた形)。欠けている育成は送らない
+//   共通: アシモンの相性 afit・体力のアシスト hp3・受け継ぐもの uk3 / みゅあ: 声援 ax3 と褒め 0.5 mh05 / きき: 一撃入魂 ax3 / あつ: あつ流アレンジ ar3
+const monsucRankB3Ok = (run) => {
+  if (!run || run.afit !== 1 || run.hp3 !== 1 || run.uk3 !== 1) return false;
+  const ax = !!(run.ax3 && typeof run.ax3 === 'object' && !Array.isArray(run.ax3));
+  if (run.aid === 'mua') return ax && run.mh05 === 1 && run.ar3 === undefined;
+  if (run.aid === 'kiki') return ax && run.mh05 === undefined && run.ar3 === undefined;
+  if (run.aid === 'atsu') return run.ar3 === 1 && !ax && run.mh05 === undefined;
+  return false;
+};
+// ランキング画面のはじめの枠と、並べる枠(β3 の公開のあとは β3 が先頭・r1204-044)
+const monsucRankB3Rel = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+const monsucRankBetaNow = () => (monsucRankB3Rel() ? 3 : 2);
+const monsucRankBetaTabs = () => (monsucRankB3Rel() ? [3, 2, 1] : [2, 1]);
+
 // 送る中身(サーバの monsuc_rank_submit の p_row の形)。送らない育成は null
 const MONSUC_RANK_APT = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S+', 'SS', 'SS+', 'M']; // 間合い適性の段(サーバの式と同じ並び)
 const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
+  // β3 の育成(rankBeta 3・β3 の公開のあとに始めた育成・r1204-044)は、β3 の中身がそろっているときだけ β3 の枠へ送る。下の「試しの印」の止めは通らない
+  if (run.rankBeta === 3) { if (!monsucRankB3Ok(run)) return null; }
+  else {
   if (run.afit !== undefined) return null; // デバッグの試し(アシモンの効き方「相性(厳しめ)」の育成・r1126-109 追記7・8)は今の枠へ送らない
   if (run.mh05 !== undefined) return null; // デバッグの試し(みゅあの褒め 0.5 ずつ・β3・r1204-003)は今の枠へ送らない
   if (run.hp3 !== undefined) return null; // デバッグの試し(体力のアシスト β3 の形の育成)は今の枠へ送らない
   if (run.ax3 !== undefined) return null; // β3 の試し(みゅあ「キラキラ声援」・きき「一撃入魂」の育成・r1204-008)は今の枠へ送らない
   if (run.uk3 !== undefined) return null; // デバッグの試し(「受け継ぐもの」β3 の形の育成・r1119-005)は今の枠へ送らない
   if (run.ar3 !== undefined) return null; // デバッグの試し(あつ流アレンジ・β3・r1204-008)は今の枠へ送らない
-  if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null; // β版で選べない助手(デバッグの試しの「きき」など・r1204-003)の育成は今の枠へ送らない
+  if (typeof run.aid === 'string' && !MONSUC_RANK_B2_AIDS.includes(run.aid)) return null; // β2 で選べない助手(デバッグの試しの「きき」など・r1204-003)の育成は今の枠へ送らない
+  }
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => { stats[k] = monsucRankClamp(Math.round(monsucRankNum(st[k])), 0, 99999); }); // 能力の上限アップ(r1115-103): 999 を超えた分も送る(サーバ monsuc_rank_submit も 99,999 まで受ける)
@@ -210,7 +231,7 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
     lv: monsucRankClamp(Math.round(monsucRankNum(e.lv !== undefined ? e.lv : run.lv, 1)), 1, 99),
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
-    engine_version: monsucRankEngineVersion(), rank_beta: run.rankBeta === 2 ? 2 : 1,
+    engine_version: monsucRankEngineVersion(), rank_beta: run.rankBeta === 3 ? 3 : run.rankBeta === 2 ? 2 : 1,
     // 育てた助手(シナリオは助手のお話から引く・表示専用。v7 の SQL が要る。未適用のサーバは知らない項目として読み捨てる・2026-12-04)
     coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null,
   };
@@ -221,7 +242,7 @@ const monsucRankPost = async (owner, key, row) => {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ac ? setTimeout(() => ac.abort(), MONSUC_RANK_TIMEOUT_MS) : null;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 3 ? 'monsuc_rank_submit_beta3' : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
       method: 'POST', headers: SB_HEADERS, body: JSON.stringify({ p_owner: owner, p_key: key, p_row: row }), signal: ac ? ac.signal : undefined,
     });
     if (!r.ok) return { ok: false, reason: 'network' };
@@ -329,7 +350,7 @@ const monsucRankGet = async (path, withCount) => {
 // lineage を渡すと血統別。上位の一覧と自分の順位は分けて読む(2026-11-16 UI改修: 一覧が届き次第出し、自分の順位は後から足す)
 const monsucRankViewOf = (lineage, beta) => {
   const lin = typeof lineage === 'string' && /^[A-Za-z_]{1,32}$/.test(lineage) ? lineage : null;
-  return { lin, view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 2 ? '_beta2' : ''), where: lin ? `&lineage=eq.${lin}` : '', limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL };
+  return { lin, view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''), where: lin ? `&lineage=eq.${lin}` : '', limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL };
 };
 // 上位の一覧 { rows, total, sent }(失敗は null)
 const monsucRankReadTop = async ({ beta = 2, lineage = null } = {}) => {
@@ -538,7 +559,7 @@ function MonsucRankLineageSheet({ lineages, tab, lineage, q, setQ, onPick, onClo
 
 // R1 全モンスター / R2 血統別。onBack で戻る
 function MonsucRankScreen({ onBack }) {
-  const [beta, setBeta] = React.useState(2);
+  const [beta, setBeta] = React.useState(monsucRankBetaNow);
   const [tab, setTab] = React.useState('all');
   const lineages = React.useMemo(() => monsucRankLineageTabs(), []);
   const [lineage, setLineage] = React.useState(() => lineages[0] || 'mocchi');
@@ -614,7 +635,7 @@ function MonsucRankScreen({ onBack }) {
       <div className="text-[18px] font-black">🏆 総合力ランキング</div>
       <div className="text-[11px] text-slate-300 leading-snug">育て終えたモンスターの、育てたときの総合力。育てたモンスターごとに全部載る(同じ人が何体でも)・助手マスモンとは別</div>
       <div className="flex gap-2 mt-2" role="group" aria-label="育成ルール">
-        {[2, 1].map(b => <button key={b} type="button" aria-pressed={beta === b}
+        {monsucRankBetaTabs().map(b => <button key={b} type="button" aria-pressed={beta === b}
           onClick={() => { if (b !== beta) { setData(null); setLoading(true); setBeta(b); } }}
           className={'flex-1 rounded-full py-2 font-bold ' + (beta === b ? 'bg-yellow-300 text-slate-900' : 'bg-slate-700 text-white')}>β{b}</button>)}
       </div>

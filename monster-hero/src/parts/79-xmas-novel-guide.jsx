@@ -231,6 +231,54 @@ const xmasNovelGuidePlan = (script, seen, endId, opts = {}) => {
   return { e: endId, start: { ...path[at].cur }, at: path[at].q, picks, steps: found.steps };
 };
 
+// ---- 綴じた結末を、分かれ道の少し手前から見返す(r1204-043 社長「綴じた結末で見たエンディングをもっと前から見れるようにしたい。選択肢の分岐のあたりから」) ----
+//  見た結末だけ。案内と同じ道探しで、はじめからその結末へ着く道を求め、その道の上で「分かれる所」(branchQs … 綴じた結末の
+//  xmasNovelEndsGateOf の場面の問い・見取り図でその結末の札が付く問い)に当たる最後の問い(= 結末に直接つながる選択)を選ぶ。
+//  当たらなければ道の最後の問い。読み始めはその問いの少し手前(同じ場面の中で、状態を変える行・ほかの問いの手前までの数行)。
+//  推理を引っ張る人(f_DET)・派などの印は、道で着いた時の物になる(見返しで別の結末に落ちない)。picks はその先で選ぶ物。
+//  保存は読むだけ・書かない。返す物: { e, start, at, picks, back } か null(道が見つからない・案内しない頁)
+const XMAS_NOVEL_REPLAY_BACK = 6; // 問いの前に戻す、台詞・地の文の行の数の上限
+const xmasNovelReplayRewind = (script, cur) => {
+  const sc = cur && xmasNovelSceneById(script, cur.scene);
+  const rows = (sc && sc.rows) || [];
+  let i = Number(cur && cur.idx) || 0;
+  let n = 0;
+  while (i > 0 && n < XMAS_NOVEL_REPLAY_BACK) {
+    const r = rows[i - 1];
+    // 印(flag)とほかの問いは越えない(足し算の印を二度つけない)。手がかり・パネル・主人公を替える行は、二度通っても同じ状態なので越えてよい
+    if (!r || r.t === 'q' || r.t === 'flag' || !['line', 'band', 'clue', 'panel'].includes(r.t)) break;
+    i -= 1;
+    if (r.t === 'line' || r.t === 'band') n += 1;
+  }
+  return { cur: { ...cur, idx: i }, back: n };
+};
+const xmasNovelReplayMemo = new Map();
+const xmasNovelGuideReplayPlan = (script, seen, endId, branchQs) => {
+  if (!script || !endId) return null;
+  if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, endId)) return null;
+  const sv = { endings: (seen && Array.isArray(seen.endings)) ? seen.endings : [], read: (seen && Array.isArray(seen.read)) ? seen.read : [] };
+  if (!sv.endings.includes(endId)) return null; // まだ見ていない結末は見返さない(ネタバレしない)
+  const qs = new Set(Array.isArray(branchQs) || branchQs instanceof Set ? [...branchQs] : []);
+  const key = `${endId}|${sv.endings.slice().sort().join(',')}|${[...qs].sort().join(',')}`;
+  if (xmasNovelReplayMemo.has(key)) return xmasNovelReplayMemo.get(key);
+  let found = null;
+  try { found = xmasNovelGuideFind(script, sv, endId); } catch (e) { found = null; }
+  let plan = null;
+  if (found && found.path && found.path.length) {
+    const path = found.path;
+    let at = -1;
+    path.forEach((p, i) => { if (qs.has(p.q)) at = i; });
+    if (at < 0) at = path.length - 1;
+    const picks = {};
+    path.slice(at).forEach((p) => { picks[p.q] = p.pick; });
+    const rw = xmasNovelReplayRewind(script, path[at].cur);
+    plan = { e: endId, start: rw.cur, at: path[at].q, picks, back: rw.back };
+  }
+  if (xmasNovelReplayMemo.size > 200) xmasNovelReplayMemo.clear();
+  xmasNovelReplayMemo.set(key, plan);
+  return plan;
+};
+
 // ---- 保存(mh_xmas_novel_guide_v1) ----
 const xmasNovelGuideNormalize = (raw) => {
   const out = { v: 1, bought: {} };

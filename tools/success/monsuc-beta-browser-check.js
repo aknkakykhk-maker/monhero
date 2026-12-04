@@ -153,9 +153,10 @@ const annivCheck = () => {
     for (let i = 0; i < 10 && await team.count(); i++) { await page.locator('.msx-beta-card').click(); await page.waitForTimeout(100); }
     await page.locator('.v-ft button.go').click(); await page.waitForTimeout(200);
     const opens = await page.locator('.v-faces button').count();
-    check('選べる助手はみゅあだけ', opens === 1, `選べる ${opens}`);
-    check('あつは準備中', await page.locator('[data-msx-soon="atsu"]').count() === 1);
-    await page.locator('[data-msx-soon="atsu"]').click();
+    // β3 の公開(r1204-044)のあとは、みゅあ・あつ・ききの3人が選べ、ほかは準備中
+    check('選べる助手はみゅあ・あつ・きき', opens === 3, `選べる ${opens}`);
+    check('ほかの助手は準備中', await page.locator('[data-msx-soon]').count() === 1 && await page.locator('[data-msx-soon="atsu"],[data-msx-soon="kiki"]').count() === 0);
+    await page.locator('[data-msx-soon]').click();
     const lock = page.locator('[data-msx-beta="lock"]');
     await lock.waitFor({ timeout: 5000 }).catch(() => {});
     check('準備中の助手を押すとみゅあの一言', await lock.count() === 1, await lock.innerText().catch(() => ''));

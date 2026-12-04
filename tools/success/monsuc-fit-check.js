@@ -7,7 +7,7 @@
 // 3. 入のとき: 999 までは今のまま/999 を超えた分は育てる子の得意な3能力だけ ×0.75 で効く/天井・薄れなし(強い子ほど効く)
 //    999 以下の子だけの編成は入でも afit のほかは同じ
 // 4. 入の育成を途中で保存して読み直しても(restore)、afit はそのまま・結果は読み直さない育成と同じ
-// 5. ゲーム側: 入はデバッグの入口だけ・ランキングへ送らない・使った回数などの保存を足していない(追記8)
+// 5. ゲーム側: 入は β3 の公開の印(r1204-044・β3 のランキングへ)かデバッグの入口だけ・β2 までの枠へ送らない・使った回数などの保存を足していない(追記8)
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -125,7 +125,7 @@ for (const c of CASES.filter(x => x.tk === 'highG').slice(0, 2)) {
   const body = rank.slice(rank.indexOf('const monsucRankRowOf'), rank.indexOf('const monsucRankPost'));
   ok(/if \(run\.afit !== undefined\) return null;/.test(body), 'monsucRankRowOf が afit の育成を送らないようになっていない');
   const main = P('56-monhero-success-main.jsx');
-  ok(/const fitOn = !!debug && msxDbgFitRead\(\);/.test(main) && (main.match(/assistFit:/g) || []).length === 1 && /\.\.\.\(fitOn \? \{ assistFit: true \} : \{\}\)/.test(main), 'ゲームが相性を入れるのがデバッグの入口だけになっていない');
+  ok(/const fitOn = b3 \|\| \(!!debug && msxDbgFitRead\(\)\);/.test(main) && /const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel\(\);/.test(main) && (main.match(/assistFit:/g) || []).length === 1 && /\.\.\.\(fitOn \? \{ assistFit: true \} : \{\}\)/.test(main), 'ゲームが相性を入れるのが β3 の公開の印かデバッグの入口だけになっていない');
   ok(!/uses/.test(main.slice(main.indexOf('const MSX_DBG_FIT_KEY'), main.indexOf('function MonheroSuccessScreen('))), '使った回数の保存が残っている(追記8でやめた)');
   const parts = fs.readdirSync(path.join(ROOT, 'monster-hero', 'src', 'parts')).filter(f => f.endsWith('.jsx') && f !== '56-monhero-success-main.jsx');
   const other = parts.filter(f => /assistFit\s*:/.test(P(f)));

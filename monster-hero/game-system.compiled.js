@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b656895a2b2a18f7
+// source-sha256: 6d4cae6b3b51ffff
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -6408,6 +6408,13 @@ const BGM_TRACKS = [{
   gain: 1,
   loop: true
 }, {
+  id: 'melo_nnrt',
+  name: 'NNRT',
+  creator: 'オリジナル',
+  src: 'audio/bgm-nnrt.mp3',
+  gain: 1,
+  loop: true
+}, {
   id: 'melo_emerald_rush',
   name: 'Emerald Rush',
   creator: 'オリジナル',
@@ -7023,7 +7030,9 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   lamia: Object.freeze(['boss']),
   three_y_three_s: Object.freeze(['boss']),
   humanoid: Object.freeze(['boss']),
-  freedom_dive: Object.freeze(['boss'])
+  freedom_dive: Object.freeze(['boss']),
+  nnrt: Object.freeze(['boss']),
+  anima: Object.freeze(['boss'])
 });
 const rhythmSongGenreTags = song => {
   const tags = song && RHYTHM_SONG_GENRE_TAGS[song.songId];
@@ -8808,6 +8817,7 @@ const Audio_ = (() => {
     "audio/bgm-monsuc-training.mp3": "9bfeb31fb38a",
     "audio/bgm-monsuc-win.mp3": "b708c1a263da",
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
+    "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
     "audio/bgm-only-my-railgun.mp3": "62fb741fe3f1",
     "audio/bgm-pandora-boss-beat.mp3": "b70636c619b2",
@@ -17393,7 +17403,7 @@ const RELEASE_FLAGS = {
   cardBattle: true,
   monheroSuccess: true,
   monsucStoryEp1: true,
-  monsucBeta3: false,
+  monsucBeta3: true,
   cardAssistantTalk: true,
   missionDailyLine: true,
   cardGrowStyle: true,
@@ -59002,6 +59012,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['excited', '0:18からいきなりいちばん強いの！ ずっとドキドキだよ♪']],
     'listen:megalovania_smash': [['excited', '0:10でもういちばん強くなるの！ 2分半にぎゅっと詰まってるよ♪']],
     'listen:midnight_studio': [['excited', '2:00でいちばん強くなるの！ ここまぢでアガる♪']],
+    'listen:nnrt': [['excited', '0:47でいちばん強いとこ来る！ 1:59でもっかいアガるのまぢ最高ぢゃん♪']],
     'listen:reason': [['excited', '1:09でいちばん強いとこ来るの！ BPM184の速さでアガりっぱなしぢゃん♪']],
     'listen:rpg': [['excited', '0:53でいきなりいちばん強いの！ ドキドキが止まらないよ♪']],
     'listen:saudade': [['excited', '2:44からいちばん強いところが続くの！ ずっとアガるよ♪']],
@@ -59107,6 +59118,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['normal', '最初の静かなところと、2:26の終わりぎわ、すてきでつ']],
     'listen:megalovania_smash': [['normal', '1:14と1:43の静かなところ、すーっと入ってすてきでつ']],
     'listen:midnight_studio': [['normal', '最初の静かなところ、夜みたいにやさしくてきれいでつ']],
+    'listen:nnrt': [['normal', '0:52からの静かな所、張りつめた中にひと息つける間がきれいです']],
     'listen:reason': [['normal', '0:00から0:24までの静かな入り、そこから一気に強くなる流れがきれいです♪']],
     'listen:rpg': [['normal', '0:24の静かなところ、すーっと入ってきてすてきでつ']],
     'listen:saudade': [['normal', '0:46の静かなところ、すーっと入ってきてすてきでつ']],
@@ -59212,6 +59224,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['excited', '0:52から1:18までいちばん強いのが続くよ♡ すごいね♡']],
     'listen:megalovania_smash': [['excited', '1:08と1:49でいちばん強くなるよ♡ ぐっとくるね♡']],
     'listen:midnight_studio': [['excited', '2:58からいちばん強いのが続くよ♡ 最高潮だよ♡']],
+    'listen:nnrt': [['excited', '0:47も1:59もいちばん強い！ ももはそこで全力でいくよ♡']],
     'listen:reason': [['excited', '1:09と1:50、いちばん強いとこが2回も来る！ ももはこの盛り上がりが大好き♡']],
     'listen:rpg': [['excited', '3:06と3:11、いちばん強いのが続くよ♡ すごいね♡']],
     'listen:saudade': [['excited', '1:00で強めに入って、2:44でいちばん強くなるよ♡']],
@@ -59317,6 +59330,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['happy', '2分39秒、ずっと強い音で押してくるな。戦いの前みたいだぞ']],
     'listen:megalovania_smash': [['happy', 'BPM160で強く打つ音が多いな。長い冒険みたいで元気が出るぞ']],
     'listen:midnight_studio': [['happy', 'BPM148でちょうどいいぞ。夜の冒険にぴったりだな']],
+    'listen:nnrt': [['normal', '2分ちょっとの決戦だな。BPM202で最後まで攻め続けるからな']],
     'listen:reason': [['normal', '5分半の長い冒険だな。BPM184で駆け抜けるからな、息を整えていけよ']],
     'listen:rpg': [['happy', 'BPM175で速いぞ。強い音が多くて冒険が走り出すみたいだな']],
     'listen:saudade': [['happy', 'BPM120でちょうどいいぞ。強く打つ音が多くて元気が出るな']],
@@ -59422,6 +59436,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['happy', '2:26でスッと静かになって終わるの、きれいだよね笑']],
     'listen:megalovania_smash': [['happy', '2:11からすっと落ち着いて終わるの、余韻があっていいよね笑']],
     'listen:midnight_studio': [['happy', '3:32で静かに締めるところ、余韻あっていいよね笑']],
+    'listen:nnrt': [['happy', '1:59からいちばん強いとこで押し切って終わるの、締めがかっこいいよね笑']],
     'listen:reason': [['happy', '5分半ずっと強い音で押し切る曲なんだよね笑 最後まで集中していこう']],
     'listen:rpg': [['happy', '3:58でスッと静かになって終わるの、余韻があっていいよね笑']],
     'listen:saudade': [['happy', '4:10で静かに終わるの、余韻があっていいよね笑']],
@@ -59527,6 +59542,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['happy', '1:22でひと息ついて、1:38からまた上げていくのがいいんだよね〜']],
     'listen:megalovania_smash': [['happy', '1:08で上げて、1:14で1回落とす緩急がいいんだよね〜']],
     'listen:midnight_studio': [['happy', '1:14でいったん落として、1:27からまた上げるのがいいんだよね〜']],
+    'listen:nnrt': [['happy', '0:52でいったん静かにして、1:11でまた強めに戻す。溜めの置き方がうまいんだよね〜']],
     'listen:reason': [['happy', '1:09で一度いちばん強くして、1:19で落として、1:50でまた上げる。構成が効いてるんだよね〜']],
     'listen:rpg': [['happy', '1:23でひと息ついて、2:00でまたいちばん強くするのがいいんだよね〜']],
     'listen:saudade': [['happy', '1:40で1回落として、2:04からまた上げるのがいいんだよね〜']],
@@ -59632,6 +59648,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['normal', 'BPM240です。強く打つ音が43%・・・！ 速くて力強いです']],
     'listen:megalovania_smash': [['normal', 'BPM160です。強く打つ音が64%・・・！ かなり力強いです']],
     'listen:midnight_studio': [['normal', 'BPM148です。強く打つ音が31%・・・！ まざる音がいいです']],
+    'listen:nnrt': [['normal', 'BPM202、強い音46%・軽い音1%。ほぼ全部が強打の配分だぜ・・・！']],
     'listen:reason': [['normal', 'BPM184、強い音43%・軽い音8%。強く打つ音で押していく配分だぜ・・・！']],
     'listen:rpg': [['normal', 'BPM175です。強く打つ音が59%・・・！ 速くて力強いです']],
     'listen:saudade': [['normal', 'BPM120です。強く打つ音が48%・・・！ 力強いです']],
@@ -59737,6 +59754,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:megalovania_sans': [['normal', '1:22と1:26は少し落ち着くから、ひと息つけるね']],
     'listen:megalovania_smash': [['normal', '1:43で1度静かになるから、そこでひと息つけるね']],
     'listen:midnight_studio': [['normal', '1:14の静かなところ、ひと息つけるね']],
+    'listen:nnrt': [['normal', '0:52から1:06の静かな所でひと息。そこで指を整えようかな']],
     'listen:reason': [['normal', '0:39から1:09のふつうの所でひと息。そこで整えてから強いとこへ行こうかな']],
     'listen:rpg': [['normal', '1:23の静かなところ、ひと息つけるね']],
     'listen:saudade': [['normal', '1:40で少し静かになるから、ひと息つけるね']],
@@ -67480,7 +67498,8 @@ const RHYTHM_SONG_PRICES = Object.freeze({
   winter_fall: 500,
   glass_crown: 500,
   three_y_three_s: 500,
-  reason: 500
+  reason: 500,
+  nnrt: 500
 });
 const RHYTHM_SONG_BUNDLE_OWNER = Object.freeze({
   departure_short: 'departure',
@@ -187067,7 +187086,8 @@ const XmasNovelCast = ({
   onPick = null,
   big = false,
   picked = '',
-  guided = ''
+  guided = '',
+  guideLabel = '案内'
 }) => React.createElement("div", {
   className: `mh-nv-cast${big ? ' big' : ''}`,
   "data-mourn": Object.values(states).some(v => v === 'dead' || v === 'santa') ? '' : undefined
@@ -187121,7 +187141,7 @@ const XmasNovelCast = ({
     style: {
       color: '#7fe0b8'
     }
-  }, "案内") : null) : React.createElement("div", {
+  }, guideLabel) : null) : React.createElement("div", {
     key: c.id,
     "data-xmas-novel-cast": c.id,
     "data-st": st || undefined,
@@ -189328,6 +189348,7 @@ const XmasNovelScreen = ({
   const replayRef = useRef(false);
   const endsReadRef = useRef(null);
   const lastSceneRef = useRef(null);
+  const replayBaseRef = useRef(null);
   const [cards, setCards] = useState([]);
   const card = cards[0] || null;
   const setCard = c => setCards(list => c ? [...list, c] : []);
@@ -189560,6 +189581,7 @@ const XmasNovelScreen = ({
     void xmasNovelRouteStore(next, S);
   };
   const redoFrom = cur => {
+    leaveReplay();
     const r = routeRef.current || xmasNovelRouteNormalize(null, S);
     const now = saveRef.current && saveRef.current.cur;
     putRoute({
@@ -189645,19 +189667,53 @@ const XmasNovelScreen = ({
       void xmasNovelStore(saveRef.current, S);
     }, 400);
   };
-  const replayEnding = (id, fromRead) => {
+  const replayEnding = (id, fromRead, how) => {
     if (storeTimer.current) {
       clearTimeout(storeTimer.current);
       storeTimer.current = null;
       void xmasNovelStore(saveRef.current, S);
     }
-    const keep = fromRead && saveRef.current && saveRef.current.cur ? saveRef.current : null;
-    start({
+    const base = replayRef.current && replayBaseRef.current ? replayBaseRef.current : saveRef.current;
+    const keep = fromRead && base && base.cur ? base : null;
+    if (replayRef.current && base) {
+      saveRef.current = base;
+      setSave(base);
+    }
+    replayBaseRef.current = base;
+    let plan = null;
+    if (how === 'branch' && typeof xmasNovelGuideReplayPlan === 'function') {
+      try {
+        plan = xmasNovelGuideReplayPlan(S, xmasNovelSeenOf(base), id, typeof xmasNovelEndsBranchQs === 'function' ? xmasNovelEndsBranchQs(S, id) : []);
+      } catch (e) {
+        plan = null;
+      }
+    }
+    if (plan) {
+      putGuide({
+        e: id,
+        at: plan.at,
+        picks: plan.picks,
+        replay: true
+      });
+      guideKeepRef.current = true;
+      start(plan.start, true);
+    } else start({
       ...xmasNovelFreshCur(S),
       scene: id,
       idx: 0
     }, true);
     endsReadRef.current = keep;
+  };
+  const leaveReplay = () => {
+    if (!replayRef.current) return;
+    replayRef.current = false;
+    const b = replayBaseRef.current;
+    replayBaseRef.current = null;
+    if (b) {
+      saveRef.current = b;
+      setSave(b);
+    }
+    if (guideRef.current && guideRef.current.replay) putGuide(null);
   };
   const close = () => {
     if (storeTimer.current) {
@@ -189905,6 +189961,7 @@ const XmasNovelScreen = ({
       const ending = next.ending;
       const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelRetryCur(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current), routeRef.current) : null;
       if (replayRef.current) {
+        if (guideRef.current) putGuide(null);
         setSt(next);
         setSkip(false);
         setSheet(null);
@@ -190097,6 +190154,7 @@ const XmasNovelScreen = ({
     start(xmasNovelFreshCur(S));
   };
   const start = (cur, replay = false) => {
+    if (!replay) leaveReplay();
     replayRef.current = replay;
     if (!guideKeepRef.current) putGuide(null);
     guideKeepRef.current = false;
@@ -190245,7 +190303,7 @@ const XmasNovelScreen = ({
     if (guided && String(g.picks[q.id]) !== String(pick)) putGuide(null);
     const res = xmasNovelAnswer(S, st.cur, q, pick, saveRef.current && saveRef.current.endings || [], saveRef.current && saveRef.current.read || []);
     let s = saveRef.current;
-    if (q.score) {
+    if (q.score && replayRef.current) xmasNovelSe(res.ok ? 'ok' : 'ng');else if (q.score) {
       const firstOk = guided ? false : !!res.ok;
       const rn = runsRef.current || xmasNovelRunsNormalize(null);
       const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
@@ -190665,7 +190723,7 @@ const XmasNovelScreen = ({
       save: save,
       route: route,
       onBack: () => setMode('title'),
-      onReplay: id => replayEnding(id, false),
+      onReplay: (id, how) => replayEnding(id, false, how),
       onJump: redoFrom
     })), volSheet);
   }
@@ -190706,7 +190764,7 @@ const XmasNovelScreen = ({
       color: '#06231a',
       background: '#7fe0b8'
     }
-  }, "案内");
+  }, guide && guide.replay ? 'この道' : '案内');
   const guideGlow = {
     boxShadow: '0 0 0 2px #7fe0b8, 0 0 14px rgba(127,224,184,.65)'
   };
@@ -191082,7 +191140,7 @@ const XmasNovelScreen = ({
       background: '#7fe0b8',
       pointerEvents: 'none'
     }
-  }, "案内つき"), guideOff && React.createElement("div", {
+  }, guide.replay ? '見返し中' : '案内つき'), guideOff && React.createElement("div", {
     className: "mh-nv-sheet q",
     "data-xmas-novel-guide-off": true,
     style: {
@@ -191092,7 +191150,16 @@ const XmasNovelScreen = ({
   }, React.createElement("div", {
     className: "mh-nv-panel",
     onClick: e => e.stopPropagation()
-  }, React.createElement("div", {
+  }, guide && guide.replay ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black"
+  }, xmasNovelWrap('いまは見返しの途中です')), React.createElement("p", {
+    className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
+  }, xmasNovelWrap('見返しでは、この結末へ続く選択だけを選べます。ほかの道は、ふつうに読むときに選べます。')), React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn wide",
+    "data-xmas-novel-guide-off-back": true,
+    onClick: () => setGuideOff(null)
+  }, "見返しに戻る")) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black"
   }, xmasNovelWrap('この道は、案内から外れます')), React.createElement("p", {
     className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
@@ -191111,7 +191178,7 @@ const XmasNovelScreen = ({
     className: "mh-nv-btn wide mt-2",
     "data-xmas-novel-guide-off-back": true,
     onClick: () => setGuideOff(null)
-  }, "案内の道に戻る"))), got && React.createElement("div", {
+  }, "案内の道に戻る")))), got && React.createElement("div", {
     className: "mh-nv-get",
     "data-xmas-novel-got": got.n,
     onClick: () => setGot(null)
@@ -191275,7 +191342,7 @@ const XmasNovelScreen = ({
       "data-xmas-novel-replay-back": true,
       onClick: () => {
         const sv = endsReadRef.current;
-        replayRef.current = false;
+        leaveReplay();
         saveRef.current = sv;
         setSave(sv);
         setCard(null);
@@ -191288,7 +191355,7 @@ const XmasNovelScreen = ({
       onClick: () => {
         setCard(null);
         setSt(null);
-        replayRef.current = false;
+        leaveReplay();
         xmasNovelLoad(S).then(v => {
           saveRef.current = v;
           setSave(v);
@@ -191320,7 +191387,7 @@ const XmasNovelScreen = ({
     route: route,
     inRead: true,
     onBack: () => setSheet(null),
-    onReplay: id => replayEnding(id, true),
+    onReplay: (id, how) => replayEnding(id, true, how),
     onJump: redoFrom
   }), sheet === 'deaths' && save && typeof XmasNovelDeaths === 'function' && React.createElement(XmasNovelDeaths, {
     script: S,
@@ -191436,6 +191503,7 @@ const XmasNovelScreen = ({
   }, React.createElement(XmasNovelCast, {
     picked: picked ? picked.key : '',
     guided: guidePick !== undefined ? String(guidePick) : '',
+    guideLabel: guide && guide.replay ? 'この道' : '案内',
     onPick: id => {
       const c = xmasNovelCastOf(id);
       choose(id, c ? c.name : id);
@@ -191575,6 +191643,7 @@ const XmasNovelScreen = ({
     "data-xmas-novel-menu-title": true,
     onClick: () => {
       setSheet(null);
+      leaveReplay();
       persist(saveRef.current, true);
       setSt(null);
       setMode('title');
@@ -193965,6 +194034,69 @@ const xmasNovelGuidePlan = (script, seen, endId, opts = {}) => {
     steps: found.steps
   };
 };
+const XMAS_NOVEL_REPLAY_BACK = 6;
+const xmasNovelReplayRewind = (script, cur) => {
+  const sc = cur && xmasNovelSceneById(script, cur.scene);
+  const rows = sc && sc.rows || [];
+  let i = Number(cur && cur.idx) || 0;
+  let n = 0;
+  while (i > 0 && n < XMAS_NOVEL_REPLAY_BACK) {
+    const r = rows[i - 1];
+    if (!r || r.t === 'q' || r.t === 'flag' || !['line', 'band', 'clue', 'panel'].includes(r.t)) break;
+    i -= 1;
+    if (r.t === 'line' || r.t === 'band') n += 1;
+  }
+  return {
+    cur: {
+      ...cur,
+      idx: i
+    },
+    back: n
+  };
+};
+const xmasNovelReplayMemo = new Map();
+const xmasNovelGuideReplayPlan = (script, seen, endId, branchQs) => {
+  if (!script || !endId) return null;
+  if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, endId)) return null;
+  const sv = {
+    endings: seen && Array.isArray(seen.endings) ? seen.endings : [],
+    read: seen && Array.isArray(seen.read) ? seen.read : []
+  };
+  if (!sv.endings.includes(endId)) return null;
+  const qs = new Set(Array.isArray(branchQs) || branchQs instanceof Set ? [...branchQs] : []);
+  const key = `${endId}|${sv.endings.slice().sort().join(',')}|${[...qs].sort().join(',')}`;
+  if (xmasNovelReplayMemo.has(key)) return xmasNovelReplayMemo.get(key);
+  let found = null;
+  try {
+    found = xmasNovelGuideFind(script, sv, endId);
+  } catch (e) {
+    found = null;
+  }
+  let plan = null;
+  if (found && found.path && found.path.length) {
+    const path = found.path;
+    let at = -1;
+    path.forEach((p, i) => {
+      if (qs.has(p.q)) at = i;
+    });
+    if (at < 0) at = path.length - 1;
+    const picks = {};
+    path.slice(at).forEach(p => {
+      picks[p.q] = p.pick;
+    });
+    const rw = xmasNovelReplayRewind(script, path[at].cur);
+    plan = {
+      e: endId,
+      start: rw.cur,
+      at: path[at].q,
+      picks,
+      back: rw.back
+    };
+  }
+  if (xmasNovelReplayMemo.size > 200) xmasNovelReplayMemo.clear();
+  xmasNovelReplayMemo.set(key, plan);
+  return plan;
+};
 const xmasNovelGuideNormalize = raw => {
   const out = {
     v: 1,
@@ -195038,6 +195170,20 @@ const xmasNovelEndsGateOf = script => {
   };
   return map;
 };
+const xmasNovelEndsBranchQs = (script, endId) => {
+  const out = new Set();
+  const g = (xmasNovelEndsGateOf(script) || {})[endId];
+  (g && g.scene && g.scene.rows || []).forEach(r => {
+    if (r && r.t === 'q' && r.id) out.add(r.id);
+  });
+  if (typeof xmasNovelMapModel === 'function') {
+    const m = xmasNovelMapModel(script);
+    [...Object.values(m.chapters).flatMap(c => c.nodes), ...m.arcs.flatMap(a => a.nodes)].forEach(n => {
+      if (n && Array.isArray(n.ends) && n.ends.includes(endId)) out.add(n.id);
+    });
+  }
+  return [...out];
+};
 const xmasNovelEndsGateLines = (script, gate, endings, owned) => {
   const atoms = gate ? gate.atoms : [];
   const bms = atoms.filter(a => a.startsWith('bm_')).map(a => a.slice(3));
@@ -195282,6 +195428,7 @@ const XmasNovelEndShelf = ({
     end: pick.e.id
   }, side) : null;
   const at = pick && save && save.endAt ? save.endAt[pick.e.id] : null;
+  const canBranch = !!(pick && !pick.hint && typeof XMAS_NOVEL_GUIDE_NONE !== 'undefined' && !Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, pick.e.id));
   const note = pick && !pick.hint ? xmasNovelEndNoteOf(pick.e.id) : null;
   const afterG = endings.includes('END-G');
   const chOf = useMemo(() => xmasNovelEndsChapterOf(script), [script]);
@@ -195623,7 +195770,17 @@ const XmasNovelEndShelf = ({
     "data-sub": "",
     "data-xmas-novel-ending-note-open": pick.e.id,
     onClick: () => setNoteOpen(true)
-  }, "解説を読む"), React.createElement("button", {
+  }, "解説を読む"), canBranch && React.createElement("button", {
+    type: "button",
+    className: "mh-nv-serif mh-nve-btn",
+    "data-sub": "",
+    "data-xmas-novel-replay-branch": pick.e.id,
+    onClick: () => {
+      const id = pick.e.id;
+      setPick(null);
+      onReplay && onReplay(id, 'branch');
+    }
+  }, "分かれ道の手前から見返す"), React.createElement("button", {
     type: "button",
     className: "mh-nve-btn",
     "data-sub": "",
@@ -195633,7 +195790,10 @@ const XmasNovelEndShelf = ({
       setPick(null);
       onReplay && onReplay(id);
     }
-  }, "結末だけ見返す"), React.createElement("button", {
+  }, "結末だけ見返す"), canBranch && React.createElement("div", {
+    className: "fork",
+    "data-xmas-novel-replay-note": true
+  }, React.createElement("small", null, xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・見取り図・綴じた結末の記録は変わりません'))), React.createElement("button", {
     type: "button",
     className: "mh-nve-btn",
     "data-lite": "",
@@ -245723,7 +245883,16 @@ const msxDbgKikiWrite = on => {
   } catch (_) {}
 };
 const MSX_BETA3_AIDS = Object.freeze(['atsu', 'kiki']);
-const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || dbg === true && MSX_BETA3_AIDS.includes(aid) && msxDbgKikiRead();
+const msxBeta3Rel = () => {
+  try {
+    return typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucBeta3 === true;
+  } catch (_) {
+    return false;
+  }
+};
+const msxBeta3On = (dbg = false) => msxBeta3Rel() || dbg === true && msxDbgKikiRead();
+const msxRunIsB3 = run => !!(run && run.s && run.s.rankBeta === 3);
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg);
 const MSX_WEAR_LACK = Object.freeze({
   sorashido_hosei_v1: Object.freeze(['sleep']),
   erubin_sekiyuou_v1: Object.freeze(['sleep'])
@@ -246031,7 +246200,8 @@ const MSX_AIDLOOK = Object.freeze({
   })
 });
 const msxAidLookAid = (run, debug) => {
-  if (debug !== true || !msxDbgAidLookRead()) return null;
+  const relOn = typeof msxBeta3Rel === 'function' && msxBeta3Rel() && typeof msxRunIsB3 === 'function' && msxRunIsB3(run);
+  if (!relOn && (debug !== true || !msxDbgAidLookRead())) return null;
   const aid = run && run.s && typeof run.s.aid === 'string' ? run.s.aid : null;
   return aid && Object.prototype.hasOwnProperty.call(MSX_AIDLOOK, aid) ? aid : null;
 };
@@ -260592,9 +260762,12 @@ function MsxStart({
       auto: true
     });
   }, [teamSlotsSt, autoBases, friend, friendAt]);
+  const fitPrev = useMemo(() => (typeof msxBeta3Rel === 'function' && msxBeta3Rel() || debug === true && typeof msxDbgFitRead === 'function' && msxDbgFitRead()) && typeof SUC.aptTop3 === 'function' ? {
+    apt: SUC.aptTop3(species)
+  } : null, [SUC, species, debug]);
   const members = useMemo(() => team.map(t => {
     const src = t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist);
-    const m = SUC.memberOf(src);
+    const m = SUC.memberOf(src, fitPrev);
     return {
       ...m,
       name: src.name,
@@ -260603,7 +260776,7 @@ function MsxStart({
       friend: t.friend ? t.friend.friend : null,
       auto: !!t.auto
     };
-  }), [team, box, SUC, species, data.assist]);
+  }), [team, box, SUC, species, data.assist, fitPrev]);
   const openLend = async () => {
     if (typeof monsucLendFriends !== 'function') return;
     setLendList('loading');
@@ -260636,14 +260809,19 @@ function MsxStart({
   const [nameErr, setNameErr] = useState('');
   const aidLv = Math.max(1, Math.min(10, Number(bondLvOf && bondLvOf(aid)) || 1));
   const sc0 = MSX_SCENARIOS.find(x => x.aid === aid) || MSX_SCENARIOS[0];
-  const sc1 = debug === true && sc0.aid === 'mua' && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read() ? {
+  const b3Rel = typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+  const sc1 = sc0.aid === 'mua' && (b3Rel || debug === true && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read()) ? {
     ...sc0,
     perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる'
   } : sc0;
-  const sc = debug === true && sc1.aid === 'kiki' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead() ? {
+  const sc2 = sc1.aid === 'kiki' && (b3Rel || debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()) ? {
     ...sc1,
     perk: sc1.perk.replace('トレーニングの疲れが15%少ない', 'トレーニングの失敗率 −5')
   } : sc1;
+  const sc = sc2.aid === 'atsu' && (b3Rel || debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()) ? {
+    ...sc2,
+    perk: `${sc2.perk}。同じトレーニングを2回目からやると、トレーニングレベルが2倍の速さで上がる`
+  } : sc2;
   const next = () => setStep(n => Math.min(5, n + 1));
   const back = () => step === 0 ? typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel() : setStep(n => n - 1);
   const start = oma => {
@@ -261512,7 +261690,7 @@ function MsxStart({
       if (m.startAdd && m.startAdd.v > 0) startAdd[m.startAdd.stat] = (startAdd[m.startAdd.stat] || 0) + m.startAdd.v * startMul;
     });
     const name = nick || msxMonName(species).slice(0, MSX_NAME_MAX);
-    const capUp = typeof SUC.capOfTeam === 'function' ? Object.entries(SUC.capOfTeam(members)).filter(([, v]) => v > 999) : [];
+    const capUp = typeof SUC.capOfTeam === 'function' ? Object.entries(SUC.capOfTeam(members, fitPrev)).filter(([, v]) => v > 999) : [];
     body = React.createElement(React.Fragment, null, React.createElement("div", {
       className: "v-h"
     }, "これで 始める?", React.createElement("small", null, "全46ターン・1回 約8〜15分。いつでも中断して続きから")), React.createElement("div", {
@@ -263749,10 +263927,11 @@ function MonheroSuccessScreen({
   const lendRef = useRef({});
   const [playSub, setPlaySub] = useState('main');
   msxUseSound(view === 'play' || view === 'loading' || view === 'fail' ? null : 'menu');
-  const wearOn = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+  const wearOn = typeof msxBeta3On === 'function' ? msxBeta3On(!!debug) : !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+  const wearDbg = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
   if (typeof msxWearSet === 'function') msxWearSet(view === 'start' ? wearOn ? {
     live: true
-  } : null : run && run.wear ? run.wear : wearOn && run && run.s ? {
+  } : null : run && run.wear ? run.wear : wearDbg && run && run.s ? {
     aid: run.s.aid,
     c: ''
   } : null);
@@ -263900,12 +264079,13 @@ function MonheroSuccessScreen({
     } catch (_) {
       rivals = [];
     }
-    const fitOn = !!debug && msxDbgFitRead();
-    const uk3On = !!debug && msxDbgUk3Read();
-    const mua05On = !!debug && msxDbgMua05Read();
-    const hp3On = !!debug && msxDbgHp3Read();
-    const arr3On = !!debug && cfg.aid === 'atsu' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
-    const ax3On = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+    const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+    const fitOn = b3 || !!debug && msxDbgFitRead();
+    const uk3On = b3 || !!debug && msxDbgUk3Read();
+    const mua05On = b3 && cfg.aid === 'mua' || !!debug && msxDbgMua05Read();
+    const hp3On = b3 || !!debug && msxDbgHp3Read();
+    const arr3On = cfg.aid === 'atsu' && (b3 || !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead());
+    const ax3On = b3 || !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
     const s = SUC.newRun({
       id,
       rivals,
@@ -263945,9 +264125,12 @@ function MonheroSuccessScreen({
       } : {}),
       ...(ax3On ? {
         aidSkill3: true
+      } : {}),
+      ...(b3 ? {
+        rankBeta3: true
       } : {})
     });
-    const wear = !!debug && msxDbgKikiRead() && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
+    const wear = (b3 || !!debug && msxDbgKikiRead()) && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = {
       v: 1,
       id,
@@ -272157,7 +272340,7 @@ function MsxR3Retire({
         let place = null;
         if (typeof monsucRankRead === 'function') {
           const d = await monsucRankRead({
-            beta: s.rankBeta === 2 ? 2 : 1
+            beta: s.rankBeta === 3 ? 3 : s.rankBeta === 2 ? 2 : 1
           });
           if (d && d.mine) place = d.mine.place;
         }
@@ -274346,6 +274529,7 @@ const MSX_MM_GRID_CSS = `
 .mmg .mm-art{display:block;position:relative;width:100%;height:100%}
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
 `;
+const msxTeachPickOn = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel() || typeof msxDbgUk3Read === 'function' && msxDbgUk3Read();
 function MsxTeachPick({
   m
 }) {
@@ -274384,7 +274568,7 @@ function MsxTeachPick({
       fontWeight: 900,
       color: '#fde68a'
     }
-  }, "受け継がせる技(β3の試し)"), React.createElement("div", {
+  }, "受け継がせる技", typeof msxBeta3Rel === 'function' && msxBeta3Rel() ? '' : '(β3の試し)'), React.createElement("div", {
     style: {
       fontSize: 11,
       color: '#cbd5e1',
@@ -274838,7 +275022,7 @@ function MsxR3Box({
       return React.createElement(MsxMonDetail, _extends({}, detailBase(acur), {
         sub: `Lv.${Math.round(Number(acur.lv) || 1)}・${msxMonName(acur.species)}・メモリアルモンスター`,
         info: detailInfo(acur, [kp ? ['残ったわけ', kp.from === 'fuse' ? '合体の親' : 'お別れ'] : null, kAt ? ['残った日', `${kAt.getFullYear()}/${kAt.getMonth() + 1}/${kAt.getDate()}`] : null]),
-        foot: React.createElement(React.Fragment, null, typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? React.createElement(MsxTeachPick, {
+        foot: React.createElement(React.Fragment, null, msxTeachPickOn() ? React.createElement(MsxTeachPick, {
           key: acur.id,
           m: acur
         }) : null, React.createElement("div", {
@@ -275101,7 +275285,7 @@ function MsxR3Box({
           "data-msx-r3-edit": true
         }, "✏", React.createElement("small", null, "名前・色"))),
         info: more,
-        foot: React.createElement(React.Fragment, null, cur.raised !== false && typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? React.createElement(MsxTeachPick, {
+        foot: React.createElement(React.Fragment, null, cur.raised !== false && msxTeachPickOn() ? React.createElement(MsxTeachPick, {
           key: cur.id,
           m: cur
         }) : null, msg ? React.createElement("div", {
@@ -281677,6 +281861,18 @@ const monsucRankStatusOf = async rawId => {
   const t = monsucRankTailOf(rawId);
   return (await monsucRankPendingList()).some(x => monsucRankTailOf(x.raw_id) === t) ? 'pending' : null;
 };
+const MONSUC_RANK_B2_AIDS = Object.freeze(['mua']);
+const monsucRankB3Ok = run => {
+  if (!run || run.afit !== 1 || run.hp3 !== 1 || run.uk3 !== 1) return false;
+  const ax = !!(run.ax3 && typeof run.ax3 === 'object' && !Array.isArray(run.ax3));
+  if (run.aid === 'mua') return ax && run.mh05 === 1 && run.ar3 === undefined;
+  if (run.aid === 'kiki') return ax && run.mh05 === undefined && run.ar3 === undefined;
+  if (run.aid === 'atsu') return run.ar3 === 1 && !ax && run.mh05 === undefined;
+  return false;
+};
+const monsucRankB3Rel = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+const monsucRankBetaNow = () => monsucRankB3Rel() ? 3 : 2;
+const monsucRankBetaTabs = () => monsucRankB3Rel() ? [3, 2, 1] : [2, 1];
 const MONSUC_RANK_APT = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S+', 'SS', 'SS+', 'M'];
 const monsucRankRowOf = ({
   owner,
@@ -281689,13 +281885,17 @@ const monsucRankRowOf = ({
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
-  if (run.afit !== undefined) return null;
-  if (run.mh05 !== undefined) return null;
-  if (run.hp3 !== undefined) return null;
-  if (run.ax3 !== undefined) return null;
-  if (run.uk3 !== undefined) return null;
-  if (run.ar3 !== undefined) return null;
-  if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null;
+  if (run.rankBeta === 3) {
+    if (!monsucRankB3Ok(run)) return null;
+  } else {
+    if (run.afit !== undefined) return null;
+    if (run.mh05 !== undefined) return null;
+    if (run.hp3 !== undefined) return null;
+    if (run.ax3 !== undefined) return null;
+    if (run.uk3 !== undefined) return null;
+    if (run.ar3 !== undefined) return null;
+    if (typeof run.aid === 'string' && !MONSUC_RANK_B2_AIDS.includes(run.aid)) return null;
+  }
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => {
@@ -281733,7 +281933,7 @@ const monsucRankRowOf = ({
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
     engine_version: monsucRankEngineVersion(),
-    rank_beta: run.rankBeta === 2 ? 2 : 1,
+    rank_beta: run.rankBeta === 3 ? 3 : run.rankBeta === 2 ? 2 : 1,
     coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null
   };
 };
@@ -281741,7 +281941,7 @@ const monsucRankPost = async (owner, key, row) => {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ac ? setTimeout(() => ac.abort(), MONSUC_RANK_TIMEOUT_MS) : null;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 3 ? 'monsuc_rank_submit_beta3' : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
       method: 'POST',
       headers: SB_HEADERS,
       body: JSON.stringify({
@@ -281972,7 +282172,7 @@ const monsucRankViewOf = (lineage, beta) => {
   const lin = typeof lineage === 'string' && /^[A-Za-z_]{1,32}$/.test(lineage) ? lineage : null;
   return {
     lin,
-    view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 2 ? '_beta2' : ''),
+    view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''),
     where: lin ? `&lineage=eq.${lin}` : '',
     limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL
   };
@@ -282367,7 +282567,7 @@ function MonsucRankLineageSheet({
 function MonsucRankScreen({
   onBack
 }) {
-  const [beta, setBeta] = React.useState(2);
+  const [beta, setBeta] = React.useState(monsucRankBetaNow);
   const [tab, setTab] = React.useState('all');
   const lineages = React.useMemo(() => monsucRankLineageTabs(), []);
   const [lineage, setLineage] = React.useState(() => lineages[0] || 'mocchi');
@@ -282518,7 +282718,7 @@ function MonsucRankScreen({
     className: "flex gap-2 mt-2",
     role: "group",
     "aria-label": "育成ルール"
-  }, [2, 1].map(b => React.createElement("button", {
+  }, monsucRankBetaTabs().map(b => React.createElement("button", {
     key: b,
     type: "button",
     "aria-pressed": beta === b,

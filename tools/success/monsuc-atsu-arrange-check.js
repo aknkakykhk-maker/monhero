@@ -4,6 +4,8 @@
 //   - 印のある育成: はじめから3回・使うたびに arrN が1つ増える・4回目は効かない・トレーニングLvの経験はもとの札に入る
 //   - 形の違う入れ替え(同じ能力2つ・知らない能力・2つだけ)は、ふだんのトレーニングとして扱う
 //   - 呼ぶ(call)は、3話で約束(astory.path 'good')を選んだときの、残りの最後の1回だけ
+//   - 特色「朝の積み重ね」(AX3.atsu・r1204-045): 印のある育成だけ、同じ種類の2回目から経験 +1・丈夫さ/かしこさ +8%・ちから/回避 −8%。
+//     印の無い育成・あつ以外・aidSkill3 を渡したあつ(ax3 を持たない)は今まで通り
 //   - 途中の記録の読み直し(restore): arrN を読む・壊れていれば0・印の無い記録には足さない
 'use strict';
 const path = require('path');
@@ -42,8 +44,20 @@ for (let i = 1; i <= 4; i++) {
   if (!x.out.ok) { bad(`${i}回目のトレーニングが通らない`); break; }
   if (i <= 3 && (!x.out.arrange || x.state.arrN !== i)) bad(`${i}回目で入れ替えが効かない・arrN が ${i} でない`);
   if (i === 4 && (x.out.arrange || x.state.arrN !== 3)) bad('4回目の入れ替えが効いてしまう');
-  if (x.state.trainXp['train:pow'] !== i) bad('トレーニングLvの経験がもとの札(ちから)に入っていない');
+  if (x.state.trainXp['train:pow'] !== 2 * i - 1) bad('トレーニングLvの経験がもとの札(ちから)に入っていない(特色「朝の積み重ね」で 1・3・5・7)');
   s = x.state;
+}
+// 特色「朝の積み重ね」
+{
+  let o = off; for (let i = 1; i <= 2; i++) o = SUC.act({ ...o, acted: false }, { kind: 'train', stat: 'pow' }).state;
+  if (o.trainXp['train:pow'] !== 2) bad('印の無い育成で、トレーニングLvの経験が1ずつでない');
+  if (SUC.atsuT(off) !== null || SUC.atsuT(on) !== SUC.AX3.atsu || SUC.atsuT(mua) !== null) bad('特色の効く育成が「印のある あつ」だけになっていない');
+  const g = (st, k) => Object.values(SUC.preview(st, { kind: 'train', stat: k }).gain).reduce((t, v) => t + v, 0); // その札の伸びの合計(1つずつだと丸めで同じに見える)
+  if (!(g(on, 'wise') > g(off, 'wise') && g(on, 'tough') > g(off, 'tough'))) bad('かしこさ・丈夫さのトレーニングが伸びやすくなっていない');
+  if (!(g(on, 'pow') < g(off, 'pow') && g(on, 'eva') < g(off, 'eva'))) bad('ちから・回避のトレーニングが伸びにくくなっていない');
+  if (!(g(on, 'life') === g(off, 'life') && g(on, 'hit') === g(off, 'hit'))) bad('ライフ・命中のトレーニングの伸びが変わってしまう');
+  const ax = mk({ aidSkill3: true, atsuArrange3: true });
+  if ('ax3' in ax || SUC.ax3Can(ax) !== null) bad('あつの育成が声援・一撃の項目(ax3)を持ってしまう');
 }
 // 呼ぶ
 const team6 = SUC.peek(on).cards['train:pow'];
