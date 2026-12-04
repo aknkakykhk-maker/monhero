@@ -29,7 +29,7 @@ const JSON_OUT = opt('--json', '');
 
 const rep = (s, a, b) => { if (s.split(a).length !== 2) throw new Error(`芯に元の文字が1つだけ無い: ${a.slice(0, 70)}`); return s.replace(a, b); };
 let src = fs.readFileSync(CORE, 'utf8');
-src = rep(src, '(v - FIT_AT) * FIT_MUL', 'globalThis.__MSX_FE(v - FIT_AT)');
+src = rep(src, '(fit.apt.includes(k) ? (v - FIT_AT) * FIT_MUL : 0)', '(fit.apt.includes(k) ? globalThis.__MSX_FE(v - FIT_AT, fit.apt.indexOf(k)) : 0)'); // 2つ目は得意の何番目か(0〜2)
 src = rep(src, 'const rate = capRateOf(t);', 'const rate = capRateOf(t) * (fit ? globalThis.__MSX_CAPR : 1);');
 const m = new Module(CORE, module); m.filename = CORE; m.paths = Module._nodeModulePaths(path.dirname(CORE)); m._compile(src, CORE);
 const SUC0 = m.exports.create(depsFor(loadDeps()));
@@ -44,6 +44,11 @@ const VARIANTS = {
   b3m60: { name: 'β3・合ったときの効き ×0.6', b3: true, fe: (x) => x * 0.6, capr: 1 },
   b3log: { name: 'β3・超えた分を曲線で(3000×ln(1+0.85x/3000))', b3: true, fe: (x) => 3000 * Math.log(1 + 0.85 * x / 3000), capr: 1 },
   b3cap: { name: 'β3・上限アップの割合 20%→12%', b3: true, fe: (x) => x * 0.85, capr: 0.6 },
+  // ---- 下げつつ伸び続ける案(r1204-003 追記・社長「もっと下げたい。でも、やればやるほど強くなるのは変えたくない。上振れも必要」) ----
+  b3m80: { name: 'β3・合ったときの効き ×0.8', b3: true, fe: (x) => x * 0.8, capr: 1 },
+  b3m70: { name: 'β3・合ったときの効き ×0.7', b3: true, fe: (x) => x * 0.7, capr: 1 },
+  b3top: { name: 'β3・得意1位にぴったり ×0.85/2・3位は ×0.55', b3: true, fe: (x, i) => x * (i === 0 ? 0.85 : 0.55), capr: 1 },
+  b3sqrt: { name: 'β3・超えた分をゆるい右肩上がりに(0.85x÷√(1+x/3000))', b3: true, fe: (x) => 0.85 * x / Math.sqrt(1 + x / 3000), capr: 1 },
 };
 let V = VARIANTS.b3;
 globalThis.__MSX_FE = (x) => V.fe(x); globalThis.__MSX_CAPR = 1;
@@ -124,7 +129,7 @@ for (const who of ['naive', 'clever']) {
   out.push(`|---|${POINTS.map(() => '---').join('|')}|`);
   for (const vk of vlist) {
     out.push(`| ${VARIANTS[vk].name} 総合力 | ${POINTS.map(([a, b]) => `${fmt(pick(vk, who, a, b, 'power'))}(${fmt(pick(vk, who, a, b, 'power', 0.9))})`).join(' | ')} |`);
-    out.push(`| 〃 いちばん高い能力 / その上限 | ${POINTS.map(([a, b]) => `${fmt(pick(vk, who, a, b, 'top'))} / ${fmt(pick(vk, who, a, b, 'cap'))}`).join(' | ')} |`);
+    out.push(`| 〃 いちばん高い能力(上位1割) / その上限 | ${POINTS.map(([a, b]) => `${fmt(pick(vk, who, a, b, 'top'))}(${fmt(pick(vk, who, a, b, 'top', 0.9))}) / ${fmt(pick(vk, who, a, b, 'cap'))}`).join(' | ')} |`);
   }
 }
 out.push('\n## 工夫の差(工夫する人 ÷ 回すだけの人・総合力の中央)\n');
