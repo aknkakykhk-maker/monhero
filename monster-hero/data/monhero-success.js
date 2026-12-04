@@ -183,7 +183,7 @@
   const STORY = Object.freeze([{ need: 0, p: 1, bond: 10 }, { need: 40, p: 0.7, bond: 10 }, { need: 60, p: 0.5, bond: 15 }]);
   const LOTTERY = Object.freeze([{ key: 'self', p: 0.4 }, { key: 'rest', p: 0.25 }, { key: 'talk', p: 0.15 }, { key: 'tip', p: 0.1 }, { key: 'pal', p: 0.1 }]);
   const START_STAT_DIV = 25; // はじめの能力 = 1位の値 ÷ 25
-  // アシモン(編成の子)の効き方「相性(厳しめ)+ 合ったときの効き ×0.85」(r1126-109 追記4・6・7・8・10。β3 へ向けたバランス調整の試し・2026-11-29 クラフト)
+  // アシモン(編成の子)の効き方「相性(厳しめ)+ 合ったときの効き ×0.75」(r1126-109 追記4・6・7・8・10。β3 へ向けたバランス調整の試し・2026-11-29 クラフト)
   //   編成の子の能力が次の子へ効く ①上限アップ ②トレーニングの能力の補正 ③はじめに受け継ぐ能力 の3か所で、
   //   999 までは今のまま。999 を超えた分は「育てる子の得意な3能力(種の素質の上位3つ)」のときだけ ×0.85 で効く(ほかの能力は 999 で数える)。
   //   6体すべてが得意と合う編成だけ1代の掛け算が 6×20%×0.85≈1.02 で伸び続け、回すだけはゆるやかに伸びる。天井・薄れは付けない(追記6・8)。
@@ -217,7 +217,7 @@
   });
   const ax3Of = (s) => (s && s.ax3 && typeof s.ax3 === 'object' && AX3[s.aid] ? s.ax3 : null);
   const ax3Pick = (s, ep) => { const a = ax3Of(s); return a && typeof a.c === 'string' ? a.c.charAt(ep - 1) : ''; }; // その話で選んだ 'a' / 'b'(見ていない・切 → '')
-  const FIT_MUL = 0.85; // 得意と合ったときの 999 超えの効き(r1126-109 追記10 社長)
+  const FIT_MUL = 0.75; // 得意と合ったときの 999 超えの効き(r1126-109 追記10 で 0.85 → r1204-030 追記1 社長が 0.75 に。β3 の育成 afit の中だけで効く)
   // fit … null(切)か { apt: 育てる子の得意な3能力 }
   const fitOf = (f) => (f && typeof f === 'object' && Array.isArray(f.apt) ? f : null);
   const fitEff = (v, k, fit) => (fit === null || !(v > FIT_AT) ? v : FIT_AT + (fit.apt.includes(k) ? (v - FIT_AT) * FIT_MUL : 0));
@@ -1088,7 +1088,7 @@
     const learnable = (s, course) => techsOf(s.species).filter(t => canLearn(s, t)).map(t => ({ id: t.id, name: t.name, role: t.role, power: t.power, rank: techRank(t), miss: techMissOf(s, t.id), rate: r2(techRate(s, t, { course })), superRate: r2(techRate(s, t, { course, super: true })) }));
     const learnTech = (s, id, from) => { s.techs.push(id); s.mastery[id] = 0; if (from && !techById(s.species, id) && techById(from, id)) s.techFrom = { ...(s.techFrom && typeof s.techFrom === 'object' ? s.techFrom : {}), [id]: from }; };
     // 修行で上がる決まった数値(①行き先の基礎 + ②編成の得意。③の倍率はかける前)。画面の見通しにも使う
-    // β3 の育成(afit)では、修行の「編成の得意」の分も アシモンの効き方「相性(厳しめ)×0.85」と同じ数え方にする(r1204-003 案1・社長が選択)。
+    // β3 の育成(afit)では、修行の「編成の得意」の分も アシモンの効き方「相性(厳しめ)×0.75」と同じ数え方にする(r1204-003 案1・社長が選択)。
     //   切の育成(afit が無い)は fit = null で、今と1点も違わない
     const shugyoFitOf = (s) => (s && s.afit === 1 ? { apt: aptTop3(s.species) } : null);
     const shugyoGainOf = (s, course) => {

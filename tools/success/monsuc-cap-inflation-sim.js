@@ -29,7 +29,7 @@ const JSON_OUT = opt('--json', '');
 
 const rep = (s, a, b) => { if (s.split(a).length !== 2) throw new Error(`芯に元の文字が1つだけ無い: ${a.slice(0, 70)}`); return s.replace(a, b); };
 let src = fs.readFileSync(CORE, 'utf8');
-src = rep(src, '(fit.apt.includes(k) ? (v - FIT_AT) * FIT_MUL : 0)', '(fit.apt.includes(k) ? globalThis.__MSX_FE(v - FIT_AT, fit.apt.indexOf(k)) : 0)'); // 2つ目は得意の何番目か(0〜2)
+src = rep(src, '(fit.apt.includes(k) ? (v - FIT_AT) * FIT_MUL : 0)', '(fit.apt.includes(k) ? globalThis.__MSX_FE(v - FIT_AT, fit.apt.indexOf(k), FIT_MUL) : 0)'); // 2つ目は得意の何番目か(0〜2)
 src = rep(src, 'const rate = capRateOf(t);', 'const rate = capRateOf(t) * (fit ? globalThis.__MSX_CAPR : 1);');
 const m = new Module(CORE, module); m.filename = CORE; m.paths = Module._nodeModulePaths(path.dirname(CORE)); m._compile(src, CORE);
 const SUC0 = m.exports.create(depsFor(loadDeps()));
@@ -39,7 +39,7 @@ const GAME = require('./game-fight.js').makeGameFight(catalog);
 
 const VARIANTS = {
   pub: { name: '今の公開版', b3: false, fe: (x) => x * 0.85, capr: 1 },
-  b3: { name: '今の β3(×0.85)', b3: true, fe: (x) => x * 0.85, capr: 1 },
+  b3: { name: '今の β3(芯の FIT_MUL)', b3: true, fe: (x, i, m) => x * m, capr: 1 },
   b3m75: { name: 'β3・合ったときの効き ×0.75', b3: true, fe: (x) => x * 0.75, capr: 1 },
   b3m60: { name: 'β3・合ったときの効き ×0.6', b3: true, fe: (x) => x * 0.6, capr: 1 },
   b3log: { name: 'β3・超えた分を曲線で(3000×ln(1+0.85x/3000))', b3: true, fe: (x) => 3000 * Math.log(1 + 0.85 * x / 3000), capr: 1 },
@@ -51,7 +51,7 @@ const VARIANTS = {
   b3sqrt: { name: 'β3・超えた分をゆるい右肩上がりに(0.85x÷√(1+x/3000))', b3: true, fe: (x) => 0.85 * x / Math.sqrt(1 + x / 3000), capr: 1 },
 };
 let V = VARIANTS.b3;
-globalThis.__MSX_FE = (x) => V.fe(x); globalThis.__MSX_CAPR = 1;
+globalThis.__MSX_FE = (x, i, m) => V.fe(x, i, m); globalThis.__MSX_CAPR = 1;
 const SUC = { ...SUC0, newRun: (o) => SUC0.newRun({ ...o, ...(V.b3 ? { assistFit: true, hpAssist3: true } : {}) }) };
 const fight = (s) => GAME.msxR3Fight(engine, SUC, { s, nick: '' });
 
