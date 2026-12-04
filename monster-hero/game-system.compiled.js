@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8453ecc23ed0e7bc
+// source-sha256: fb05650b2a35a002
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -245647,7 +245647,6 @@ const MSX_AIDX_UI = {};
 const MSX_AIDLOOK = Object.freeze({
   mua: Object.freeze({
     name: 'みゅあ',
-    img: 'myua',
     icon: '✨',
     main: '#ff4fa3',
     sub: '#ff9a3c',
@@ -245659,7 +245658,6 @@ const MSX_AIDLOOK = Object.freeze({
   }),
   atsu: Object.freeze({
     name: 'あつ',
-    img: 'atsu',
     icon: '🔀',
     main: '#f07b12',
     sub: '#1f86d1',
@@ -245671,7 +245669,6 @@ const MSX_AIDLOOK = Object.freeze({
   }),
   kiki: Object.freeze({
     name: 'きき',
-    img: 'kiki',
     icon: '🔥',
     main: '#e0332b',
     sub: '#7a0f12',
@@ -245820,10 +245817,10 @@ function MsxAidName({
   return React.createElement("div", {
     className: "lk-name",
     "data-msx-aidx-name": aid
-  }, React.createElement("img", {
-    src: face || `images/assistant/face/${t.img}_normal.PNG`,
+  }, face ? React.createElement("img", {
+    src: face,
     alt: ""
-  }), t.icon, " ", t.name, "の特訓");
+  }) : null, t.icon, " ", t.name, "の特訓");
 }
 function MsxAidSpBtn({
   s,

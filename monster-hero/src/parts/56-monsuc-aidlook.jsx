@@ -23,13 +23,13 @@ const MSX_AIDX_UI = {};
 
 // 助手ごとの色と形。主の色 → ボタンの終わりの色は、どちらも白い字が読める濃さ
 const MSX_AIDLOOK = Object.freeze({
-  mua: Object.freeze({ name: 'みゅあ', img: 'myua', icon: '✨', main: '#ff4fa3', sub: '#ff9a3c', deep: '#3d1036', glow: 'rgba(255,79,163,.6)',
+  mua: Object.freeze({ name: 'みゅあ', icon: '✨', main: '#ff4fa3', sub: '#ff9a3c', deep: '#3d1036', glow: 'rgba(255,79,163,.6)',
     bg: 'radial-gradient(circle at 12% 18%,rgba(255,226,90,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 8%,rgba(255,255,255,.5) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 60%,rgba(255,120,190,.45) 0 2px,transparent 3px),radial-gradient(circle at 88% 70%,rgba(255,226,90,.5) 0 2px,transparent 3px)', size: '90px 90px',
     tint: 'radial-gradient(ellipse at 50% 0%,rgba(255,120,190,.30),transparent 60%)' }),
-  atsu: Object.freeze({ name: 'あつ', img: 'atsu', icon: '🔀', main: '#f07b12', sub: '#1f86d1', deep: '#2a1a0a', glow: 'rgba(240,123,18,.55)',
+  atsu: Object.freeze({ name: 'あつ', icon: '🔀', main: '#f07b12', sub: '#1f86d1', deep: '#2a1a0a', glow: 'rgba(240,123,18,.55)',
     bg: 'repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 24px)', size: 'auto',
     tint: 'linear-gradient(180deg,rgba(240,123,18,.18),transparent 45%)' }),
-  kiki: Object.freeze({ name: 'きき', img: 'kiki', icon: '🔥', main: '#e0332b', sub: '#7a0f12', deep: '#141018', glow: 'rgba(224,51,43,.6)',
+  kiki: Object.freeze({ name: 'きき', icon: '🔥', main: '#e0332b', sub: '#7a0f12', deep: '#141018', glow: 'rgba(224,51,43,.6)',
     bg: 'repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 12px)', size: 'auto',
     tint: 'radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.45) 100%)' }),
 });
@@ -125,7 +125,7 @@ function MsxAidName({ s }) {
   if (!aid || !s || s.aid !== aid) return null;
   const t = MSX_AIDLOOK[aid];
   const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null; // 吹き出しと同じ出し口(着替えの服を固定しているときはその服の顔)
-  return <div className="lk-name" data-msx-aidx-name={aid}><img src={face || `images/assistant/face/${t.img}_normal.PNG`} alt=""/>{t.icon} {t.name}の特訓</div>;
+  return <div className="lk-name" data-msx-aidx-name={aid}>{face ? <img src={face} alt=""/> : null}{t.icon} {t.name}の特訓</div>;
 }
 // 置き場所: トレーニングの下の列・主なボタンの左(切り札)
 function MsxAidSpBtn({ s, v, ctx }) {
