@@ -142,6 +142,7 @@ const Audio_ = (() => {
 // <audio-cache-keys>
     "audio/bgm-4u-hitasura.mp3": "f4fb42472438",
     "audio/bgm-against-my-own-shadow.mp3": "b43d691d4773",
+    "audio/bgm-almagest.mp3": "38b066f6627f",
     "audio/bgm-altar-world-tree-short.mp3": "45860ac8bd1d",
     "audio/bgm-altar-world-tree.mp3": "eeeeada93d95",
     "audio/bgm-amakakeru-tsubasa.mp3": "2b283f9e6aea",
@@ -264,6 +265,7 @@ const Audio_ = (() => {
     "audio/bgm-stay-with-me-short.mp3": "d836a069998d",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
+    "audio/bgm-thunderbolt.mp3": "83edd9692808",
     "audio/bgm-title-theme.mp3": "8af0684e79e7",
     "audio/bgm-title.mp3": "b7bdc68bb0c0",
     "audio/bgm-toriko.mp3": "3870d26f6322",
