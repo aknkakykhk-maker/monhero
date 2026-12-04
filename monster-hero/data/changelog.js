@@ -36,14 +36,14 @@
 const CHANGELOG = [
   // 新曲「NNRT」(2026-12-04 社長・台帳 r1204-036。ボス曲・LAMIA・3y3s と同じく流れの速さが変わる譜面。ビートP500・HELL あり)
   {
-    date: "2026-12-04 19:37", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-04 22:42", type:'content', group:'rhythm', status:'new',
     title:'新曲「NNRT」を追加しました',
     image:'images/song-art/nnrt.jpg?v=107fd21a9219',
     items:[
       'モンヒロビートに「NNRT」（2分7秒・BPM 202）を追加しました。',
       '流れてくるノーツが曲に合わせて止まったり、戻ったり、速さが変わったりするボス曲の譜面です。',
-      'レベルは EASY Lv.12 ／ NORMAL Lv.14 ／ HARD Lv.21 ／ EXPERT Lv.34 ／ MASTER Lv.51 ／ HELL Lv.83 です。',
-      'ノーツ数は 337 ／ 397 ／ 488 ／ 586 ／ 683 ／ 699 です。',
+      'レベルは EASY Lv.12 ／ NORMAL Lv.14 ／ HARD Lv.22 ／ EXPERT Lv.34 ／ MASTER Lv.52 ／ HELL Lv.78 です。',
+      'ノーツ数は 337 ／ 397 ／ 488 ／ 586 ／ 683 ／ 664 です。',
       'この曲はビートP500で買って遊びます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
     ],
     assistantNotice:{ id:'update_notice_nnrt_v1', type:'content' },
