@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 26eddcb6be0a0af0
+// generated-sha256: de278f858eaddacb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -117400,7 +117400,7 @@ function MsxDbgFitToggle() {
   const [on, setOn] = useState(msxDbgFitRead);
   return (
     <button type="button" className="msx-btn sub" data-msx-dbg-fit={on ? 'on' : 'off'} onClick={() => { msxDbgFitWrite(!on); setOn(!on); }}>
-      {on ? '✅' : '⬜'} アシモンの効き方: 相性(厳しめ)×0.85(β3の試し・次の育成から・ランキングへ送らない)
+      {on ? '✅' : '⬜'} アシモンの効き方: 相性(厳しめ)×0.75(β3の試し・次の育成から・ランキングへ送らない)
     </button>
   );
 }
