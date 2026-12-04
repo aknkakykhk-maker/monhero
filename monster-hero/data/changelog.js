@@ -34,6 +34,20 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // 新曲「NNRT」(2026-12-04 社長・台帳 r1204-036。ボス曲・LAMIA・3y3s と同じく流れの速さが変わる譜面。ビートP500・HELL あり)
+  {
+    date: "2026-12-04 22:42", type:'content', group:'rhythm', status:'new',
+    title:'新曲「NNRT」を追加しました',
+    image:'images/song-art/nnrt.jpg?v=107fd21a9219',
+    items:[
+      'モンヒロビートに「NNRT」（2分7秒・BPM 202）を追加しました。',
+      '流れてくるノーツが曲に合わせて止まったり、戻ったり、速さが変わったりするボス曲の譜面です。',
+      'レベルは EASY Lv.12 ／ NORMAL Lv.14 ／ HARD Lv.22 ／ EXPERT Lv.34 ／ MASTER Lv.52 ／ HELL Lv.78 です。',
+      'ノーツ数は 337 ／ 397 ／ 488 ／ 586 ／ 683 ／ 664 です。',
+      'この曲はビートP500で買って遊びます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_nnrt_v1', type:'content' },
+  },
 
 
 
@@ -66,11 +80,11 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-04 20:47", type:'update', group:'rhythm', title:'曲選びのジャンルに「ボス曲」が入りました', status:'new',
+    date: "2026-12-04 20:47", seenAliases:['update-btpnd2'], type:'update', group:'rhythm', title:'曲選びのジャンルに「ボス曲」が入りました', status:'new',
     items:[
       'モンヒロビートの曲選びで「ジャンル」を押すと、「ボス曲」を選べるようになりました。',
       'ボス曲は、ノーツが止まる・速さが変わる・戻るなどの仕掛けがある曲や、とくに手ごわい曲です。',
-      'いまのボス曲は Sheriruth ／ Grievous Lady ／ Evans ／ LAMIA ／ 3y3s ／ ヒューマノイド ／ FREEDOM DiVE↓ です。',
+      'いまのボス曲は Sheriruth ／ Grievous Lady ／ Evans ／ LAMIA ／ 3y3s ／ NNRT ／ ヒューマノイド ／ FREEDOM DiVE↓ ／ ANiMA です。',
       '「ALL」に戻すと、今までどおり遊べる曲が全部並びます。',
     ],
   },
