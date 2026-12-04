@@ -34,7 +34,8 @@ const SIZES = process.env.SHOT_SIZES ? JSON.parse(process.env.SHOT_SIZES) : [[39
         localStorage.setItem('mh_unlocked_monsters', JSON.stringify(['Mocchi', 'Snegurochka']));
         localStorage.setItem('mh_monsuc_beta_v1', JSON.stringify({ v: 1, seen: { open: 1, firstend: 1, prep: 1, turn: 1, train: 1, result: 1, rest: 1, shugyo: 1, cup: 1, match: 1, rematch: 1, event: 1, awake: 1, retire: 1 } }));
         localStorage.setItem('mh_monsuc_box_v1', JSON.stringify({ v: 1, cap: 100, memory: [], mons: [{ id: 'shot1', species: 'Snegurochka', nick: 'ユキミ', lv: 12, gen: 1, rank: 'A', power: 4210, gt: 2,
-          st: { life: 812, pow: 455, wise: 903, hit: 690, eva: 720, tough: 540 }, techs: [], mast: [], loy: 80, pop: 40, endAt: Date.now() }] }));
+          st: { life: 812, pow: 455, wise: 903, hit: 690, eva: 720, tough: 540 }, techs: [], mast: [], loy: 80, pop: 40, endAt: Date.now(), coach: 'mua', scn: 'hero' },
+          { id: 'shot0', species: 'Mocchi', nick: 'モチ', lv: 8, gen: 1, rank: 'B', power: 2100, gt: 1, st: { life: 500, pow: 400, wise: 300, hit: 350, eva: 320, tough: 380 }, techs: [], mast: [], loy: 50, pop: 20, endAt: Date.now() }] }));
       } catch (e) {} });
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => typeof MonheroSuccessScreen === 'function', undefined, { timeout: 90000 });
@@ -65,6 +66,14 @@ const SIZES = process.env.SHOT_SIZES ? JSON.parse(process.env.SHOT_SIZES) : [[39
         lo.scrollTop = 0; sp.remove(); return out;
       });
       if (H >= 600) check(`${W}x${H}: 下の段を送っても 技/アシスト/育成情報 のタブが止まっている`, !!fix && fix.scrolled > 0 && Math.abs(fix.t1 - fix.t0) <= 1 && fix.t1 >= fix.lowTop - 1, JSON.stringify(fix));
+      // 育成情報のタブ: シナリオ・育てた助手が出る(2026-12-04)。助手の無い前の子は「—」
+      if (await click('[data-msx-detail-btab="info"]')) {
+        if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, `${W}x${H}-info.png`) });
+        const kv = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-msx-detail-info] .msx-md-kv')].map((r) => [r.querySelector('b')?.textContent || '', r.querySelector('span')?.textContent || ''])));
+        check(`${W}x${H}: 育成情報にシナリオと育てた助手が出る`, /ヒーローズファイナル/.test(kv['シナリオ'] || '') && kv['育てた助手'] === 'みゅあ', JSON.stringify({ s: kv['シナリオ'], a: kv['育てた助手'] }));
+        const ov = await page.evaluate(() => { const b = document.querySelector('[data-msx-detail-info]'); if (!b) return null; const w = b.getBoundingClientRect(); return [...b.querySelectorAll('.msx-md-kv span')].some((x) => x.getBoundingClientRect().right > w.right + 1); });
+        check(`${W}x${H}: 育成情報の字が枠からはみ出さない`, ov === false);
+      } else check(`${W}x${H}: 育成情報のタブがある`, false);
       await page.close();
     }
     check('ページのエラーが出ない', errors.length === 0, errors.slice(0, 2).join(' / '));
