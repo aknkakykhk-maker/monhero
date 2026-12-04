@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b656895a2b2a18f7
+// source-sha256: 8dbd9ebf0543be24
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17393,7 +17393,7 @@ const RELEASE_FLAGS = {
   cardBattle: true,
   monheroSuccess: true,
   monsucStoryEp1: true,
-  monsucBeta3: false,
+  monsucBeta3: true,
   cardAssistantTalk: true,
   missionDailyLine: true,
   cardGrowStyle: true,
@@ -245723,7 +245723,16 @@ const msxDbgKikiWrite = on => {
   } catch (_) {}
 };
 const MSX_BETA3_AIDS = Object.freeze(['atsu', 'kiki']);
-const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || dbg === true && MSX_BETA3_AIDS.includes(aid) && msxDbgKikiRead();
+const msxBeta3Rel = () => {
+  try {
+    return typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucBeta3 === true;
+  } catch (_) {
+    return false;
+  }
+};
+const msxBeta3On = (dbg = false) => msxBeta3Rel() || dbg === true && msxDbgKikiRead();
+const msxRunIsB3 = run => !!(run && run.s && (run.s.rankBeta === 3 || run.s.ax3 || run.s.ar3 === 1 || run.wear));
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg);
 const MSX_WEAR_LACK = Object.freeze({
   sorashido_hosei_v1: Object.freeze(['sleep']),
   erubin_sekiyuou_v1: Object.freeze(['sleep'])
@@ -246031,7 +246040,8 @@ const MSX_AIDLOOK = Object.freeze({
   })
 });
 const msxAidLookAid = (run, debug) => {
-  if (debug !== true || !msxDbgAidLookRead()) return null;
+  const relOn = typeof msxBeta3Rel === 'function' && msxBeta3Rel() && typeof msxRunIsB3 === 'function' && msxRunIsB3(run);
+  if (!relOn && (debug !== true || !msxDbgAidLookRead())) return null;
   const aid = run && run.s && typeof run.s.aid === 'string' ? run.s.aid : null;
   return aid && Object.prototype.hasOwnProperty.call(MSX_AIDLOOK, aid) ? aid : null;
 };
@@ -260592,9 +260602,12 @@ function MsxStart({
       auto: true
     });
   }, [teamSlotsSt, autoBases, friend, friendAt]);
+  const fitPrev = useMemo(() => (typeof msxBeta3Rel === 'function' && msxBeta3Rel() || debug === true && typeof msxDbgFitRead === 'function' && msxDbgFitRead()) && typeof SUC.aptTop3 === 'function' ? {
+    apt: SUC.aptTop3(species)
+  } : null, [SUC, species, debug]);
   const members = useMemo(() => team.map(t => {
     const src = t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist);
-    const m = SUC.memberOf(src);
+    const m = SUC.memberOf(src, fitPrev);
     return {
       ...m,
       name: src.name,
@@ -260603,7 +260616,7 @@ function MsxStart({
       friend: t.friend ? t.friend.friend : null,
       auto: !!t.auto
     };
-  }), [team, box, SUC, species, data.assist]);
+  }), [team, box, SUC, species, data.assist, fitPrev]);
   const openLend = async () => {
     if (typeof monsucLendFriends !== 'function') return;
     setLendList('loading');
@@ -260636,11 +260649,12 @@ function MsxStart({
   const [nameErr, setNameErr] = useState('');
   const aidLv = Math.max(1, Math.min(10, Number(bondLvOf && bondLvOf(aid)) || 1));
   const sc0 = MSX_SCENARIOS.find(x => x.aid === aid) || MSX_SCENARIOS[0];
-  const sc1 = debug === true && sc0.aid === 'mua' && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read() ? {
+  const b3Rel = typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+  const sc1 = sc0.aid === 'mua' && (b3Rel || debug === true && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read()) ? {
     ...sc0,
     perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる'
   } : sc0;
-  const sc = debug === true && sc1.aid === 'kiki' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead() ? {
+  const sc = sc1.aid === 'kiki' && (b3Rel || debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()) ? {
     ...sc1,
     perk: sc1.perk.replace('トレーニングの疲れが15%少ない', 'トレーニングの失敗率 −5')
   } : sc1;
@@ -261512,7 +261526,7 @@ function MsxStart({
       if (m.startAdd && m.startAdd.v > 0) startAdd[m.startAdd.stat] = (startAdd[m.startAdd.stat] || 0) + m.startAdd.v * startMul;
     });
     const name = nick || msxMonName(species).slice(0, MSX_NAME_MAX);
-    const capUp = typeof SUC.capOfTeam === 'function' ? Object.entries(SUC.capOfTeam(members)).filter(([, v]) => v > 999) : [];
+    const capUp = typeof SUC.capOfTeam === 'function' ? Object.entries(SUC.capOfTeam(members, fitPrev)).filter(([, v]) => v > 999) : [];
     body = React.createElement(React.Fragment, null, React.createElement("div", {
       className: "v-h"
     }, "これで 始める?", React.createElement("small", null, "全46ターン・1回 約8〜15分。いつでも中断して続きから")), React.createElement("div", {
@@ -263749,10 +263763,11 @@ function MonheroSuccessScreen({
   const lendRef = useRef({});
   const [playSub, setPlaySub] = useState('main');
   msxUseSound(view === 'play' || view === 'loading' || view === 'fail' ? null : 'menu');
-  const wearOn = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+  const wearOn = typeof msxBeta3On === 'function' ? msxBeta3On(!!debug) : !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+  const wearDbg = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
   if (typeof msxWearSet === 'function') msxWearSet(view === 'start' ? wearOn ? {
     live: true
-  } : null : run && run.wear ? run.wear : wearOn && run && run.s ? {
+  } : null : run && run.wear ? run.wear : wearDbg && run && run.s ? {
     aid: run.s.aid,
     c: ''
   } : null);
@@ -263900,12 +263915,13 @@ function MonheroSuccessScreen({
     } catch (_) {
       rivals = [];
     }
-    const fitOn = !!debug && msxDbgFitRead();
-    const uk3On = !!debug && msxDbgUk3Read();
-    const mua05On = !!debug && msxDbgMua05Read();
-    const hp3On = !!debug && msxDbgHp3Read();
-    const arr3On = !!debug && cfg.aid === 'atsu' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
-    const ax3On = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+    const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+    const fitOn = b3 || !!debug && msxDbgFitRead();
+    const uk3On = b3 || !!debug && msxDbgUk3Read();
+    const mua05On = b3 && cfg.aid === 'mua' || !!debug && msxDbgMua05Read();
+    const hp3On = b3 || !!debug && msxDbgHp3Read();
+    const arr3On = cfg.aid === 'atsu' && (b3 || !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead());
+    const ax3On = b3 || !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
     const s = SUC.newRun({
       id,
       rivals,
@@ -263945,9 +263961,12 @@ function MonheroSuccessScreen({
       } : {}),
       ...(ax3On ? {
         aidSkill3: true
+      } : {}),
+      ...(b3 ? {
+        rankBeta3: true
       } : {})
     });
-    const wear = !!debug && msxDbgKikiRead() && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
+    const wear = (b3 || !!debug && msxDbgKikiRead()) && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = {
       v: 1,
       id,
@@ -272157,7 +272176,7 @@ function MsxR3Retire({
         let place = null;
         if (typeof monsucRankRead === 'function') {
           const d = await monsucRankRead({
-            beta: s.rankBeta === 2 ? 2 : 1
+            beta: s.rankBeta === 3 ? 3 : s.rankBeta === 2 ? 2 : 1
           });
           if (d && d.mine) place = d.mine.place;
         }
@@ -274346,6 +274365,7 @@ const MSX_MM_GRID_CSS = `
 .mmg .mm-art{display:block;position:relative;width:100%;height:100%}
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
 `;
+const msxTeachPickOn = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel() || typeof msxDbgUk3Read === 'function' && msxDbgUk3Read();
 function MsxTeachPick({
   m
 }) {
@@ -274384,7 +274404,7 @@ function MsxTeachPick({
       fontWeight: 900,
       color: '#fde68a'
     }
-  }, "受け継がせる技(β3の試し)"), React.createElement("div", {
+  }, "受け継がせる技", typeof msxBeta3Rel === 'function' && msxBeta3Rel() ? '' : '(β3の試し)'), React.createElement("div", {
     style: {
       fontSize: 11,
       color: '#cbd5e1',
@@ -274838,7 +274858,7 @@ function MsxR3Box({
       return React.createElement(MsxMonDetail, _extends({}, detailBase(acur), {
         sub: `Lv.${Math.round(Number(acur.lv) || 1)}・${msxMonName(acur.species)}・メモリアルモンスター`,
         info: detailInfo(acur, [kp ? ['残ったわけ', kp.from === 'fuse' ? '合体の親' : 'お別れ'] : null, kAt ? ['残った日', `${kAt.getFullYear()}/${kAt.getMonth() + 1}/${kAt.getDate()}`] : null]),
-        foot: React.createElement(React.Fragment, null, typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? React.createElement(MsxTeachPick, {
+        foot: React.createElement(React.Fragment, null, msxTeachPickOn() ? React.createElement(MsxTeachPick, {
           key: acur.id,
           m: acur
         }) : null, React.createElement("div", {
@@ -275101,7 +275121,7 @@ function MsxR3Box({
           "data-msx-r3-edit": true
         }, "✏", React.createElement("small", null, "名前・色"))),
         info: more,
-        foot: React.createElement(React.Fragment, null, cur.raised !== false && typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? React.createElement(MsxTeachPick, {
+        foot: React.createElement(React.Fragment, null, cur.raised !== false && msxTeachPickOn() ? React.createElement(MsxTeachPick, {
           key: cur.id,
           m: cur
         }) : null, msg ? React.createElement("div", {
@@ -281677,6 +281697,18 @@ const monsucRankStatusOf = async rawId => {
   const t = monsucRankTailOf(rawId);
   return (await monsucRankPendingList()).some(x => monsucRankTailOf(x.raw_id) === t) ? 'pending' : null;
 };
+const MONSUC_RANK_B2_AIDS = Object.freeze(['mua']);
+const monsucRankB3Ok = run => {
+  if (!run || run.afit !== 1 || run.hp3 !== 1 || run.uk3 !== 1) return false;
+  const ax = !!(run.ax3 && typeof run.ax3 === 'object' && !Array.isArray(run.ax3));
+  if (run.aid === 'mua') return ax && run.mh05 === 1 && run.ar3 === undefined;
+  if (run.aid === 'kiki') return ax && run.mh05 === undefined && run.ar3 === undefined;
+  if (run.aid === 'atsu') return run.ar3 === 1 && !ax && run.mh05 === undefined;
+  return false;
+};
+const monsucRankB3Rel = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+const monsucRankBetaNow = () => monsucRankB3Rel() ? 3 : 2;
+const monsucRankBetaTabs = () => monsucRankB3Rel() ? [3, 2, 1] : [2, 1];
 const MONSUC_RANK_APT = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S+', 'SS', 'SS+', 'M'];
 const monsucRankRowOf = ({
   owner,
@@ -281689,13 +281721,17 @@ const monsucRankRowOf = ({
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
-  if (run.afit !== undefined) return null;
-  if (run.mh05 !== undefined) return null;
-  if (run.hp3 !== undefined) return null;
-  if (run.ax3 !== undefined) return null;
-  if (run.uk3 !== undefined) return null;
-  if (run.ar3 !== undefined) return null;
-  if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null;
+  if (run.rankBeta === 3) {
+    if (!monsucRankB3Ok(run)) return null;
+  } else {
+    if (run.afit !== undefined) return null;
+    if (run.mh05 !== undefined) return null;
+    if (run.hp3 !== undefined) return null;
+    if (run.ax3 !== undefined) return null;
+    if (run.uk3 !== undefined) return null;
+    if (run.ar3 !== undefined) return null;
+    if (typeof run.aid === 'string' && !MONSUC_RANK_B2_AIDS.includes(run.aid)) return null;
+  }
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => {
@@ -281733,7 +281769,7 @@ const monsucRankRowOf = ({
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
     engine_version: monsucRankEngineVersion(),
-    rank_beta: run.rankBeta === 2 ? 2 : 1,
+    rank_beta: run.rankBeta === 3 ? 3 : run.rankBeta === 2 ? 2 : 1,
     coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null
   };
 };
@@ -281741,7 +281777,7 @@ const monsucRankPost = async (owner, key, row) => {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ac ? setTimeout(() => ac.abort(), MONSUC_RANK_TIMEOUT_MS) : null;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 3 ? 'monsuc_rank_submit_beta3' : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
       method: 'POST',
       headers: SB_HEADERS,
       body: JSON.stringify({
@@ -281972,7 +282008,7 @@ const monsucRankViewOf = (lineage, beta) => {
   const lin = typeof lineage === 'string' && /^[A-Za-z_]{1,32}$/.test(lineage) ? lineage : null;
   return {
     lin,
-    view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 2 ? '_beta2' : ''),
+    view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''),
     where: lin ? `&lineage=eq.${lin}` : '',
     limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL
   };
@@ -282367,7 +282403,7 @@ function MonsucRankLineageSheet({
 function MonsucRankScreen({
   onBack
 }) {
-  const [beta, setBeta] = React.useState(2);
+  const [beta, setBeta] = React.useState(monsucRankBetaNow);
   const [tab, setTab] = React.useState('all');
   const lineages = React.useMemo(() => monsucRankLineageTabs(), []);
   const [lineage, setLineage] = React.useState(() => lineages[0] || 'mocchi');
@@ -282518,7 +282554,7 @@ function MonsucRankScreen({
     className: "flex gap-2 mt-2",
     role: "group",
     "aria-label": "育成ルール"
-  }, [2, 1].map(b => React.createElement("button", {
+  }, monsucRankBetaTabs().map(b => React.createElement("button", {
     key: b,
     type: "button",
     "aria-pressed": beta === b,

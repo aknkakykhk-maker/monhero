@@ -17,8 +17,16 @@ const msxDbgKikiRead = () => { try { return localStorage.getItem(MSX_DBG_KIKI_KE
 const msxDbgKikiWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_KIKI_KEY, '1'); else localStorage.removeItem(MSX_DBG_KIKI_KEY); } catch (_) {} };
 // β3 の切替が入のとき、みゅあに足して選べる助手(r1204-003 追記2 (A)・r1204-005: あつは台本・札・あつ流まで揃っていて β版で絞っただけ)
 const MSX_BETA3_AIDS = Object.freeze(['atsu', 'kiki']);
-// dbg … デバッグの入口のときだけ true(β3 の試しの切替を読む)。渡さなければ今までと同じ(みゅあだけ)
-const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (dbg === true && MSX_BETA3_AIDS.includes(aid) && msxDbgKikiRead());
+// β3 の公開(r1204-044・社長「すぐ公開の準備を始める」): 印 RELEASE_FLAGS.monsucBeta3 が真のあいだ、みんなの新しい育成が β3 の中身で始まる
+//   (助手3人・特別な力・得意苦手・助手ごとの見た目・服・体力のアシスト・アシモンの相性・受け継ぐもの・みゅあの褒め 0.5)。
+//   β3 の育成は芯の rankBeta が 3(β3 のランキングへ送る)。公開の前に始めた途中の育成は、記録の印のまま最後まで今までどおり(数を変えない)
+const msxBeta3Rel = () => { try { return typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucBeta3 === true; } catch (_) { return false; } };
+// β3 の中身が入るか。公開の印が真なら誰でも。偽のあいだは、デバッグの入口(dbg)で切替が入のときだけ(今までどおり)
+const msxBeta3On = (dbg = false) => msxBeta3Rel() || (dbg === true && msxDbgKikiRead());
+// その育成が β3 で始めたものか(公開のあとの育成 rankBeta 3・デバッグの試しで始めた育成は助手の印 ax3/ar3 か服 wear を持つ)
+const msxRunIsB3 = (run) => !!(run && run.s && (run.s.rankBeta === 3 || run.s.ax3 || run.s.ar3 === 1 || run.wear));
+// dbg … デバッグの入口のときだけ true(β3 の試しの切替を読む)。渡さなければ今までと同じ(β3 の公開の前はみゅあだけ)
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg));
 
 // ---- 助手の着替え(r1204-003 追記2 (B)・追記6・r1204-009。β3 の切替の中) ----
 // 育成を始めたときに着ていた服(mh_assistant_costume_worn_v1 を読むだけ・書かない)を、育成の記録の wear へ1つ足して固定する。
