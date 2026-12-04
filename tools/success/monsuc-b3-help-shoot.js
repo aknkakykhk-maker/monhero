@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // ヘルプ「助手ごとの特別な力」(success-aid-skills・β3 の印 monsucBeta3 の中)の絵を実ブラウザ(幅390)で撮って、
 // monster-hero/images/guide/monsuc-b3-*.jpg に書く。2026-12-04 クラフト(台帳 r1204-024)
-//   いま撮るもの: aids … 育成の準備の「助手」の段(β3 のデバッグの試しを入にして、みゅあ・あつ・ききの3人が並ぶところ)
-//   これから足すもの(仕組みが本体に入ったら SHOTS に足す): キラキラ声援のボタンと演出・あつ流アレンジの札・一撃入魂のボタンと演出
+//   aids … 育成の準備の「助手」の段(β3 のデバッグの試しを入にして、みゅあ・あつ・ききの3人が並ぶところ)
+//   mua-btn・mua-cut・kiki-btn・kiki-cut … キラキラ声援/一撃入魂の切り替えボタンと演出(monsuc-ax3-browser-check.js の止め絵から切り出す)
+//   arr … あつ流アレンジの札(monsuc-atsu-arrange-browser-check.js の止め絵から切り出す)
+//   助手の見た目の試し(aidlook)を切った絵を使う。撮り直したら、ヘルプの src のファイル名を変える(キャッシュキーが付かないため)
 //   --preview <フォルダ> … ヘルプのページそのもの(印を一時的に真にして開く)も撮って、そのフォルダへ置く(確かめる用・リポジトリへは入れない)
 // 使い方: node tools/build.js のあと node tools/success/monsuc-b3-help-shoot.js [--preview <フォルダ>]
 'use strict';
@@ -122,4 +124,30 @@ const toJpeg = async (buf, name) => {
     }
     if (errors.length) console.log('ページのエラー:', errors.slice(0, 2).join(' / '));
   } finally { await browser.close(); server.close(); }
+  await aidShots();
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// 助手の仕組みの絵: 2つの検査に止め絵を撮らせて、幅390の見た目(2倍)から要る所だけ切り出す。y は見た目の座標(幅390×高さ844)
+async function aidShots() {
+  const { execFileSync } = require('child_process');
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'monsuc-b3-help-'));
+  const env = { ...process.env, SHOT_DIR: tmp, SHOT_BREEDER: 'ブリーダー', SHOT_DPR: '2' };
+  for (const t of ['monsuc-ax3-browser-check.js', 'monsuc-atsu-arrange-browser-check.js']) {
+    try { execFileSync(process.execPath, [path.join(__dirname, t)], { env, stdio: 'ignore', timeout: 600000 }); } catch (e) { console.log(`NG: ${t} が通らなかった(止め絵が揃わないかもしれない)`); }
+  }
+  const CUTS = [
+    ['mua-btn', 'ax3-mua-02-select.png', 572, 844],
+    ['mua-cut', 'ax3-mua-03-cutin.png', 180, 660],
+    ['kiki-btn', 'ax3-kiki-02-select.png', 572, 844],
+    ['kiki-cut', 'ax3-kiki-03-cutin.png', 180, 660],
+    ['arr', 'sheet-390.png', 456, 844],
+  ];
+  for (const [name, file, y0, y1] of CUTS) {
+    const src = path.join(tmp, file);
+    if (!fs.existsSync(src)) { console.log(`まだ撮れない: ${name}(${file} が無い)`); continue; }
+    const m = await sharp(src).metadata(); const k = m.width / 390;
+    const buf = await sharp(src).extract({ left: 0, top: Math.round(y0 * k), width: m.width, height: Math.min(m.height, Math.round(y1 * k)) - Math.round(y0 * k) }).toBuffer();
+    await toJpeg(buf, name);
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
