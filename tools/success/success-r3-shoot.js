@@ -138,7 +138,7 @@ const makeRun = async (kind) => {
     ['F3', 'box', ['@openbox', '@mmlist', '@mmbye', '@boxmon=b2', '#mm-bye', '#mm-bye-yes']], ['K9', 'box', ['@openbox']],
     ['F4', 'box', ['@openbox', '@fuse', '~fuse-pick=b1', '~fuse-pick=b2', '~fuse-go', 'w1100', '~fuse-go']], ['F5', 'box', ['@openbox', '@fuse', '~fuse-pick=b1', '~fuse-pick=b2', '~fuse-go', 'w1100', '~fuse-go', '=fuse-nameinput:ぷにお', '~fuse-namego']],
     ['F6', 'box', ['@openbox', '@fuse', '~fuse-pick=b1', '~fuse-pick=b2', '~fuse-go', 'w1100', '~fuse-go', '=fuse-nameinput:ぷにお', '~fuse-namego', '!sheet-close', '#mm-open-assist']],
-    ['X7', 'box', ['@openbox', '@mmlist', '@mmbye']], ['X8', 'box', ['@openbox', '@mmlist', '@mmlabel']],
+    ['X0', 'boxu', ['@openbox', '@mmlist']] /* マスモンボックスの一覧の札(r1205-006 追記1) */, ['X7', 'box', ['@openbox', '@mmlist', '@mmbye']], ['X8', 'box', ['@openbox', '@mmlist', '@mmlabel']],
     ['X1', 'box', ['@openbox', '@mmlist', '@boxmon=b1', '@edit']], ['X2', 'box', ['@openbox', '@mmlist', '@boxmon=b1', '@edit', '@editsave']],
     // 引退: 能力ポイントが残っていれば E3(使う)→ E0(最終の評価)→ E1(振り返り)→ E2(アシスト)→ マスモンボックス(2026-11-14 参考 v4 の順)
     ['E3', 'retire', ['cont']], ['E3b', 'retire', ['cont', '@bal']], ['E3u', 'retire', ['cont', '@plus=pow', '@plus=hit', '@ptminus=pow']], ['E3v', 'retire', ['cont', '@bal', '@ptminus=pow']], // 引退の能力ポイント: 押した能力だけ戻る・まとめて振ったあとも個別に戻せる(r1115-172) ['E0', 'retire', ['cont', '@bal', '@e3']], ['E1', 'retire', ['cont', '@bal', '@e3', '@e0']],
@@ -170,12 +170,14 @@ const makeRun = async (kind) => {
           const make = new Function(`return (${mk})`)();
           if (window.__msxRoot) { window.__msxRoot.unmount(); window.__msxRoot = null; }
           window.__MSX_SHOT_RANK = null; localStorage.removeItem('mh_monsuc_box_v1'); localStorage.removeItem('mh_monsuc_assist_v1');
-          if (kind === 'box') { // 保存枠に2体(名前と染色を変える画面を見る)
+          if (kind === 'box' || kind === 'boxu') { // 保存枠に2体(名前と染色を変える画面を見る)
             const st = { life: 600, pow: 700, wise: 400, hit: 500, eva: 450, tough: 650 };
             localStorage.setItem('mh_monsuc_box_v1', JSON.stringify({ v: 1, cap: 30, memory: [], mons: [
               { id: 'b1', species: 'Mocchi', nick: 'もちまる', colors: [], gen: 1, st, techs: ['sk-0402', 'sk-0400', 'sk-0401'], mast: [40, 12, 0], fav: ['pow', 'tough'], coach: 'mua', endAt: Date.parse('2026-11-14T12:00:00+09:00'), ending: 'good', loy: 80, pop: 60, lv: 8, rank: 'A', grade: 'A2', score: 11800, raised: true, assists: [{ id: 'sokoji', lv: 5, n: 25 }, { id: 'kizuna', lv: 3, n: 12 }, { id: 'hirameki', lv: 2, n: 4 }], titles: [], keepMe: 'x' },
               { id: 'b2', species: 'Golem', nick: 'いわお', colors: [], gen: 1, st, techs: [], mast: [], loy: 70, pop: 40, lv: 6, rank: 'B', grade: 'B3', score: 9200, raised: true, assists: [], titles: [] },
-              ...['Snegurochka', 'Golem', 'Mocchi', 'Eiki', 'Mocchi', 'KenshiMocchi'].map((sp, i) => ({ id: `bx${i}`, species: sp, nick: '', colors: [], gen: 1 + (i % 3), st, techs: [], mast: [], loy: 50, pop: 30, lv: 3 + i, rank: 'C', grade: `C${i + 1}`, score: 6000 + i * 350, raised: true, assists: [], titles: [] }))] }));
+              ...['Snegurochka', 'Golem', 'Mocchi', 'Eiki', 'Mocchi', 'KenshiMocchi'].map((sp, i) => ({ id: `bx${i}`, species: sp, nick: '', colors: [], gen: 1 + (i % 3), st, techs: [], mast: [], loy: 50, pop: 30, lv: 3 + i, rank: 'C', grade: `C${i + 1}`, score: 6000 + i * 350, raised: true, assists: [], titles: [] })),
+              // boxu: 未育成の子と長い名前の子も入れて、一覧の札の形がそろうかを見る(r1205-006 追記1)
+              ...(kind === 'boxu' ? [{ id: 'bu1', species: 'KenshiMocchi', nick: 'キリモチ2', colors: [], gen: 1, st, techs: [], mast: [], loy: 50, pop: 30, lv: 1, raised: false, assists: [], titles: [] }, { id: 'bu2', species: 'Kyubi', nick: 'オリヒメノヨゾラ', colors: [], gen: 2, st, techs: [], mast: [], loy: 50, pop: 30, lv: 19, rank: 'B', grade: 'B6', score: 10577, raised: true, assists: [], titles: [] }] : [])] }));
             // アシスト用に残した子(合体の親・お別れした子)。育成には使えず、編成にだけ入る(2026-11-14 社長)
             localStorage.setItem('mh_monsuc_assist_v1', JSON.stringify({ v: 1, cap: 100, mons: ['Pixie', 'Tiger', 'Ghost', 'Plant'].map((sp, i) => ({ id: `as${i + 1}`, species: sp, nick: ['ぴくる', 'キリモチ', 'きき', ''][i], colors: [], gen: 1, st, techs: [], mast: [], loy: 60, pop: 40, lv: 5, rank: ['A', 'B', 'S', 'C'][i], grade: ['A1', 'B2', 'S1', 'C3'][i], score: 9000, raised: true, fav: i === 0 ? ['wise', 'eva'] : [], assists: i === 0 ? [{ id: 'sokoji', lv: 4, n: 18 }] : [], titles: [], keep: { from: i % 2 ? 'farewell' : 'fuse', at: 1 } })) }));
             localStorage.removeItem('mh_monsuc_run_v1');
