@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 551cdc103f3a8262
+// source-sha256: 823df38c4855c304
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -235717,7 +235717,7 @@ const MscMyMon = ({
 const mscAssistant = id => typeof ASSISTANT_LIST !== 'undefined' ? ASSISTANT_LIST.find(a => a.id === id) || ASSISTANT_LIST[0] : null;
 const mscFace = (id, ex) => {
   const a = mscAssistant(id);
-  return a && typeof assistantFaceSrc === 'function' ? assistantFaceSrc(a, ex || 'normal') : '';
+  return a && typeof assistantFaceSrc === 'function' ? typeof msxWearPick === 'function' ? msxWearPick(a.id, ex || 'normal', e => assistantFaceSrc(a, e)) : assistantFaceSrc(a, ex || 'normal') : '';
 };
 const monsucCupTitle = (suc, s) => {
   const b = s && s.battle;
@@ -236436,7 +236436,7 @@ function MonsucBracket({
   }) : null, React.createElement("div", {
     className: "msc-talk st"
   }, (() => {
-    const full = coach && typeof assistantFullBodyImage === 'function' ? assistantFullBodyImage(coach, 'happy') : null;
+    const full = coach && typeof assistantFullBodyImage === 'function' ? typeof msxWearPick === 'function' ? msxWearPick(coach.id, 'happy', e => assistantFullBodyImage(coach, e)) : assistantFullBodyImage(coach, 'happy') : null;
     return React.createElement("span", {
       className: "msc-stand",
       "aria-hidden": "true"
@@ -244766,7 +244766,7 @@ function MsxDex({
     const e = E && E.BY_ID ? E.BY_ID[x.id] : null;
     return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.ep ? ['a', 'b'] : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map(k => k.key) : [];
   };
-  const aidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a);
+  const aidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a) || a === aid;
   const eps = msxSuc && msxSuc.SUC && msxSuc.SUC.ASTORY ? msxSuc.SUC.ASTORY.eps : [];
   const subOf = x => {
     if (x.ep === 'special') return '最後の期・仲良し度 Lv5 から';
@@ -245358,7 +245358,88 @@ function MsxBuffChips({
 }
 const MSX_BETA_KEY = 'mh_monsuc_beta_v1';
 const MSX_BETA_AIDS = Object.freeze(['mua']);
-const msxBetaAidOk = aid => MSX_BETA_AIDS.includes(aid);
+const MSX_DBG_KIKI_KEY = 'mh_monsuc_dbg_kiki_v1';
+const msxDbgKikiRead = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_KIKI_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgKikiWrite = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_KIKI_KEY, '1');else localStorage.removeItem(MSX_DBG_KIKI_KEY);
+  } catch (_) {}
+};
+const MSX_BETA3_AIDS = Object.freeze(['atsu', 'kiki']);
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || dbg === true && MSX_BETA3_AIDS.includes(aid) && msxDbgKikiRead();
+const MSX_WEAR_LACK = Object.freeze({
+  sorashido_hosei_v1: Object.freeze(['sleep']),
+  erubin_sekiyuou_v1: Object.freeze(['sleep'])
+});
+const MSX_WEAR_NEAR = Object.freeze({
+  sleep: ['normal'],
+  excited: ['happy', 'wink'],
+  wink: ['happy', 'excited'],
+  happy: ['wink', 'excited'],
+  surprise: ['troubled', 'normal'],
+  troubled: ['surprise', 'crying'],
+  crying: ['troubled'],
+  angry: ['troubled']
+});
+const msxWearCostume = id => typeof id === 'string' && id && typeof ASSISTANT_COSTUMES !== 'undefined' && Array.isArray(ASSISTANT_COSTUMES) ? ASSISTANT_COSTUMES.find(c => c && c.id === id) || null : null;
+const msxWearNorm = raw => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.aid !== 'string' || !raw.aid || raw.aid.length > 24) return null;
+  const c = typeof raw.c === 'string' && raw.c.length <= 64 ? raw.c : '';
+  return {
+    aid: raw.aid,
+    c
+  };
+};
+const msxWearLiveOf = aid => {
+  try {
+    const id = typeof ASSISTANT_COSTUME_WORN_NOW !== 'undefined' && ASSISTANT_COSTUME_WORN_NOW ? ASSISTANT_COSTUME_WORN_NOW[aid] : null;
+    const c = typeof assistantCostumeById === 'function' ? assistantCostumeById(id) : null;
+    return c && c.assistantId === aid ? c.id : '';
+  } catch (_) {
+    return '';
+  }
+};
+const msxWearAtStart = aid => ({
+  aid: String(aid || ''),
+  c: msxWearLiveOf(aid)
+});
+let msxWearNow = null;
+const msxWearSet = w => {
+  msxWearNow = w && typeof w === 'object' ? w : null;
+};
+const msxWearFor = aid => {
+  const w = msxWearNow;
+  if (!w || !aid) return undefined;
+  if (w.live === true) return msxWearLiveOf(aid);
+  return w.aid === aid ? typeof w.c === 'string' ? w.c : '' : undefined;
+};
+const msxWearEx = (cid, ex) => {
+  const lack = MSX_WEAR_LACK[cid];
+  if (!lack || !lack.includes(ex)) return ex;
+  const near = (MSX_WEAR_NEAR[ex] || []).find(e => !lack.includes(e));
+  return near || 'normal';
+};
+const msxWearDraw = (aid, ex, draw) => {
+  const cid = msxWearFor(aid);
+  if (cid === undefined || typeof setAssistantCostumeWornNow !== 'function' || typeof ASSISTANT_COSTUME_WORN_NOW === 'undefined') return draw(ex);
+  const prev = ASSISTANT_COSTUME_WORN_NOW;
+  const next = {
+    ...(prev && typeof prev === 'object' ? prev : {})
+  };
+  if (cid && msxWearCostume(cid)) next[aid] = cid;else delete next[aid];
+  setAssistantCostumeWornNow(next);
+  try {
+    return draw(next[aid] ? msxWearEx(cid, ex) : ex);
+  } finally {
+    setAssistantCostumeWornNow(prev);
+  }
+};
 const MSX_BETA_TUT = Object.freeze(['scn', 'prep', 'team', 'bring', 'turn', 'train', 'result', 'rest', 'shugyo', 'cup', 'rank', 'meal', 'match', 'rematch', 'event', 'awake', 'retire']);
 const MSX_BETA_STORY = Object.freeze(['open', 'firstend', 'start']);
 const msxBetaScene = k => MSX_BETA_STORY.includes(k) ? `scn.mua.beta.${k}` : `tut.${k}`;
@@ -256021,8 +256102,17 @@ const MSX_SCENARIOS = Object.freeze([{
   tag: 'ふつう',
   perk: 'トレーニングの組み合わせが あつ流(ちから → ライフ・回避 など)',
   eps: ['はじめての特訓', '雨の日の作戦会議', '仕上げの約束']
+}, {
+  aid: 'kiki',
+  no: 4,
+  title: '静かな特訓と、火力の見せどころ',
+  lead: 'おとなしい口調で火力を信じる助手と、静かな特訓を重ねて一撃で押し切る物語',
+  tag: 'ふつう',
+  perk: 'トレーニングの疲れが15%少ない。静かな一撃の大会で優勝すると、1番得意な能力が+12',
+  eps: ['静かな特訓', '守りを忘れる', 'ためらいの一撃'],
+  hello: 'あの岩に、一撃だけ。全部のちからを、一本にのせてみましょ'
 }]);
-const MSX_SOON_AIDS = Object.freeze(['kiki', 'momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
+const MSX_SOON_AIDS = Object.freeze(['momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
 const MSX_STAT_ICON = Object.freeze({
   life: '❤️',
   pow: '🏋️',
@@ -256271,6 +256361,9 @@ const msxNormRun = (raw, SUC) => {
     })(),
     ...(raw.omakase && typeof msxOmaNormRun === 'function' && msxOmaNormRun(raw.omakase) ? {
       omakase: msxOmaNormRun(raw.omakase)
+    } : {}),
+    ...(typeof msxWearNorm === 'function' && msxWearNorm(raw.wear) ? {
+      wear: msxWearNorm(raw.wear)
     } : {}),
     rev: msxNum(raw.rev, 0),
     ki: msxIsObj(raw.ki) && Number.isInteger(raw.ki.p) && Number.isFinite(raw.ki.fame) && Number.isFinite(raw.ki.power) ? {
@@ -256773,9 +256866,10 @@ const MsxMonFace = ({
   draggable: false
 });
 const msxWho = aid => typeof assistantById === 'function' ? assistantById(aid) : null;
+const msxWearPick = (aid, ex, draw) => typeof msxWearDraw === 'function' ? msxWearDraw(aid, ex, draw) : draw(ex);
 const msxFace = (aid, ex = 'normal') => {
   const w = msxWho(aid);
-  return w && typeof assistantFaceImage === 'function' ? assistantFaceImage(w, ex) : '';
+  return w && typeof assistantFaceImage === 'function' ? msxWearPick(aid, ex, e => assistantFaceImage(w, e)) : '';
 };
 const msxBreederIconSrc = icon => {
   if (!icon) return null;
@@ -256901,7 +256995,7 @@ const msxRivalFaceOf = (rivals, opp) => {
 };
 const msxBody = (aid, ex = 'happy') => {
   const w = msxWho(aid);
-  return w && typeof assistantFullImage === 'function' ? assistantFullImage(w, ex) || msxFace(aid, ex) : msxFace(aid, ex);
+  return w && typeof assistantFullImage === 'function' ? msxWearPick(aid, ex, e => assistantFullImage(w, e)) || msxFace(aid, ex) : msxFace(aid, ex);
 };
 const msxAidName = aid => {
   const w = msxWho(aid);
@@ -258815,7 +258909,8 @@ function MsxStart({
   onStart,
   bondLvOf,
   callNameOf,
-  onOpenShop
+  onOpenShop,
+  debug = false
 }) {
   const {
     box,
@@ -258926,7 +259021,7 @@ function MsxStart({
     }
   };
   const [aid, setAid] = useState('mua');
-  const msxAidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a);
+  const msxAidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a, debug === true);
   const [lockTalk, setLockTalk] = useState(0);
   const betaCtx = {
     callName: callNameOf ? callNameOf('mua') : '',
@@ -259591,7 +259686,7 @@ function MsxStart({
       alt: ""
     }), React.createElement("div", {
       className: "bub f1"
-    }, "「", aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!', "」"))));
+    }, "「", sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!'), "」"))));
     go = `${msxAidName(aid)}編にする ▶`;
   } else if (step === 3) {
     const has = id => meta.items && meta.items[id] || 0;
@@ -262029,6 +262124,16 @@ function MonheroSuccessScreen({
   const lendRef = useRef({});
   const [playSub, setPlaySub] = useState('main');
   msxUseSound(view === 'play' || view === 'loading' || view === 'fail' ? null : 'menu');
+  const wearOn = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+  if (typeof msxWearSet === 'function') msxWearSet(view === 'start' ? wearOn ? {
+    live: true
+  } : null : run && run.wear ? run.wear : wearOn && run && run.s ? {
+    aid: run.s.aid,
+    c: ''
+  } : null);
+  useEffect(() => () => {
+    if (typeof msxWearSet === 'function') msxWearSet(null);
+  }, []);
   const [tutTurn, setTutTurn] = useState(null);
   useEffect(() => {
     const on = () => setLayout(msxLayout());
@@ -262200,10 +262305,14 @@ function MonheroSuccessScreen({
         uketsugu3: true
       } : {})
     });
+    const wear = !!debug && msxDbgKikiRead() && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = {
       v: 1,
       id,
       s,
+      ...(wear ? {
+        wear
+      } : {}),
       scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero',
       nick: cfg.nick,
       colors: cfg.colors,
@@ -262404,7 +262513,8 @@ function MonheroSuccessScreen({
     onStart: startRun,
     bondLvOf: bondLvOf,
     callNameOf: callNameOf,
-    onOpenShop: () => setCarryShop(true)
+    onOpenShop: () => setCarryShop(true),
+    debug: !!debug
   });else if (view === 'basemon' && typeof MsxBaseMons === 'function') content = React.createElement(MsxBaseMons, {
     data: data,
     onClose: () => setView('home')
@@ -262729,7 +262839,7 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgHp3Toggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgKikiToggle, null), React.createElement(MsxDbgHp3Toggle, null))));
 }
 function MsxDbgHp3Toggle() {
   const [on, setOn] = useState(msxDbgHp3Read);
@@ -262754,6 +262864,18 @@ function MsxDbgUk3Toggle() {
       setOn(!on);
     }
   }, on ? '✅' : '⬜', " 受け継ぐもの: β3の形(親密度100・助手80・友情タッグで50%・技そのもの・次の育成から・ランキングへ送らない)");
+}
+function MsxDbgKikiToggle() {
+  const [on, setOn] = useState(msxDbgKikiRead);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-kiki": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgKikiWrite(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " 助手で「あつ」「きき」も選べる・助手の絵を着替えに合わせる(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxDbgFitToggle() {
   const [on, setOn] = useState(msxDbgFitRead);
@@ -274050,7 +274172,7 @@ const msxArcLines = (scene, ctx, bondLv, extra) => {
 const msxArcHas = (SUC, aid) => Boolean(SUC && SUC.ARC && SUC.ARC[aid]);
 const msxArcFullBody = (aid, ex) => {
   const w = msxWho(aid);
-  const f = w && typeof assistantFullBodyImage === 'function' ? assistantFullBodyImage(w, ex) : null;
+  const f = w && typeof assistantFullBodyImage === 'function' ? typeof msxWearPick === 'function' ? msxWearPick(aid, ex, e => assistantFullBodyImage(w, e)) : assistantFullBodyImage(w, ex) : null;
   return f || msxBody(aid, ex);
 };
 const msxArcEndingScene = s => s && s.ending && !s.ending.seen ? s.ending.kind === 'bad' ? 'endingBad' : 'ending' : null;
@@ -279772,6 +279894,7 @@ const monsucRankRowOf = ({
   if (run.afit !== undefined) return null;
   if (run.hp3 !== undefined) return null;
   if (run.uk3 !== undefined) return null;
+  if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => {
