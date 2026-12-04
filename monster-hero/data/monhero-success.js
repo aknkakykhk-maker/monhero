@@ -204,8 +204,9 @@
       train: Object.freeze({ life: 0.08, eva: 0.08, wise: -0.08, tough: -0.08 }), pop: 1.2, tech: -5 }),
     kiki: Object.freeze({ hpNeed: 90, hpNeed3a: 80, gain: 2.4, gain1a: 2.6, hpAdd: 50, hpAdd1b: 45, tough2a: 0.5, next2b: 0.15,
       train: Object.freeze({ pow: 0.10, wise: -0.10, eva: -0.08 }),
-      // 特色(2026-12-04 社長「けがしにくい」に決定・疲れ −15% はやめる)。けがの率 ×0.5。ほかは試算の候補: 'hp15' 疲れ −15%(前から)/'powgreat' ちからの大成功 +10%/'great' 大成功 +4%
-      trait: 'inj', injMul: 0.5, powGreat: 0.10, allGreat: 0.04 }),
+      // 特色(2026-12-04 社長: 疲れ −15% はやめて「トレーニングの失敗率 −5ポイント」。0% より下にはしない)。
+      //   ほかは試算の候補: 'hp15' 疲れ −15%(前から)/'inj' けがの率 ×injMul/'powgreat' ちからの大成功 +10%/'great' 大成功 +4%
+      trait: 'fail5', failCut: 0.05, injMul: 0.5, powGreat: 0.10, allGreat: 0.04 }),
   });
   const ax3Of = (s) => (s && s.ax3 && typeof s.ax3 === 'object' && AX3[s.aid] ? s.ax3 : null);
   const ax3Pick = (s, ep) => { const a = ax3Of(s); return a && typeof a.c === 'string' ? a.c.charAt(ep - 1) : ''; }; // その話で選んだ 'a' / 'b'(見ていない・切 → '')
@@ -964,6 +965,7 @@
       if (s.aid === 'dra') f *= 0.7;
       if (num(s.fear) >= 40) f *= RATE.failFearHi;
       if (card) f += evMod(s, 'fail', card.stat); // 出来事「好きなトレーニング」: そのトレーニングの失敗 −10%
+      if (kikiTrait(s) === 'fail5') f -= AX3.kiki.failCut; // ききの特色(β3): 失敗率 −5ポイント(下の clamp で 0% より下にしない)
       return clamp(f, 0, RATE.failCap);
     };
     // card があれば、いっしょに来た子の「見張り役」でサボりの率が減る(合わせて −80% まで)
