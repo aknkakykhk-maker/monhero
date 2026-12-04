@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 938993139c426c2b
+// source-sha256: 2ed71b4f3eeaf63b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -20469,6 +20469,14 @@ const HELP_GUIDE = (typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HELP
 const HELP_GUIDE_INTRO = typeof HELP_INTRO !== 'undefined' && HELP_INTRO || '';
 const helpCategoryById = id => HELP_GUIDE.find(c => c.id === id) || null;
 const helpTopicById = (categoryId, topicId) => ((helpCategoryById(categoryId) || {}).topics || []).find(t => t.id === topicId) || null;
+const helpLocateTopic = topicId => {
+  if (typeof topicId !== 'string' || !topicId) return null;
+  const cat = HELP_GUIDE.find(c => (c.topics || []).some(t => t.id === topicId));
+  return cat ? {
+    catId: cat.id,
+    topicId
+  } : null;
+};
 const HELP_NEW_DAYS = 14;
 const helpTopicAddedMs = topic => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof topic?.added === 'string' ? topic.added : '');
@@ -261537,9 +261545,9 @@ function MsxStart({
       onClose: () => setGatherOpen(false)
     }));
   } else if (step === 2) {
-    const combo = SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid];
     const aidList = MSX_SCENARIOS.filter(x => msxAidOpen(x.aid)).map(x => x.aid);
     const aidB3 = b3Rel || debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+    const combo = typeof SUC.trainComboOf === 'function' ? SUC.trainComboOf(aid, aidB3) : SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid];
     const aidTr = msxAidTraits(aid, SUC, aidB3);
     body = React.createElement(React.Fragment, null, React.createElement("div", {
       className: "v-h"
@@ -274821,7 +274829,7 @@ const MSX_MM_GRID_CSS = `
 .mmg .mm-art{display:block;position:relative;width:100%;height:100%}
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
 
-/* 名前+総合力の札(r1205-006 追記1 社長「統一感ない」): どの子も 名前・種族・総合力 の3行を1行ずつ・同じ高さ。長い名前は省略。Lv は絵の左下、ランクは右上(未育成も札を出す) */
+/* 名前+総合力の札(r1205-006 追記1 社長「統一感ない」): どのモンスターも 名前・種族・総合力 の3行を1行ずつ・同じ高さ。長い名前は省略。Lv は絵の左下、ランクは右上(未育成にも札を出す) */
 .mmg .mmg-tx{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;height:42px;gap:1px}
 .mmg .mmg-tx>span{display:block;width:100%;height:13px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;letter-spacing:0}
 .mmg .mmg-tx .mmg-nm2{height:15px;line-height:15px;font-size:11.5px}
@@ -348557,7 +348565,32 @@ function MonsterHeroGame() {
           borderRadius: '12px',
           cursor: 'zoom-in'
         }
-      }))), changelogSafeLink(c.link) && React.createElement("a", {
+      }))), (() => {
+        const loc = helpLocateTopic(c.helpId);
+        return loc ? React.createElement("button", {
+          type: "button",
+          "data-changelog-help-link": true,
+          "data-help-id": loc.topicId,
+          onClick: () => {
+            closeChangelog();
+            setHelpCatId(loc.catId);
+            setHelpTopicId(loc.topicId);
+            setShowHelp(true);
+          },
+          style: {
+            display: 'block',
+            width: '100%',
+            minHeight: 44,
+            marginTop: 8,
+            borderRadius: 10,
+            border: '1px solid #c4b5fd88',
+            background: '#312e81',
+            color: '#fff',
+            fontSize: 13,
+            fontWeight: 900
+          }
+        }, "📖 詳しく見る(ヘルプ)") : null;
+      })(), changelogSafeLink(c.link) && React.createElement("a", {
         "data-changelog-link": true,
         href: changelogSafeLink(c.link),
         target: "_blank",

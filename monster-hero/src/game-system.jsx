@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e8ce175a035f0c74
+// generated-sha256: 63d28c6bd1012a13
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -13545,6 +13545,12 @@ const HELP_GUIDE = ((typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HEL
 const HELP_GUIDE_INTRO = (typeof HELP_INTRO !== 'undefined' && HELP_INTRO) || '';
 const helpCategoryById = (id) => HELP_GUIDE.find(c => c.id === id) || null;
 const helpTopicById = (categoryId, topicId) => ((helpCategoryById(categoryId) || {}).topics || []).find(t => t.id === topicId) || null;
+// 更新履歴の項目の helpId(ヘルプの頁の id)から、頁を開くための {catId, topicId} を引く。印で隠れた頁・無い id は null(ボタンを出さない)
+const helpLocateTopic = (topicId) => {
+  if (typeof topicId !== 'string' || !topicId) return null;
+  const cat = HELP_GUIDE.find(c => (c.topics || []).some(t => t.id === topicId));
+  return cat ? { catId: cat.id, topicId } : null;
+};
 // ヘルプの🆕(2026-10-18 社長「新しくヘルプに載ったやつは🆕のマークみたいなのつけといて」)。
 // トピックの added(載せた日・JST)から HELP_NEW_DAYS 日のあいだ、まだ開いていなければ一覧に🆕を付ける。
 // 開いたトピックは新しいキー mh_help_new_seen_v1(トピックidの配列)に覚える(保存の読み書きは 20-market-notices-help.jsx)。既存のキーには触らない(CLAUDE.md ⑦)
@@ -116905,9 +116911,10 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     if (effectsOpen) body = (<>{body}<MsxTeamEffects members={members} onClose={() => setEffectsOpen(false)}/></>);
     if (gatherOpen) body = (<>{body}<MsxGatherTable members={members} SUC={SUC} onClose={() => setGatherOpen(false)}/></>);
   } else if (step === 2) {
-    const combo = SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid];
     const aidList = MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => x.aid);
     const aidB3 = b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()); // 特別な力・得意苦手が効く育成か(上の sc と同じ切り替え)
+    // β3 の育成なら、ききは β3 の組み合わせ(r1205-004)
+    const combo = typeof SUC.trainComboOf === 'function' ? SUC.trainComboOf(aid, aidB3) : (SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid]);
     const aidTr = msxAidTraits(aid, SUC, aidB3);
     body = (<>
       <div className="v-h">どの助手と育てる?<small>助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる</small></div>
@@ -169156,6 +169163,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           https だけ通し、target="_blank" と rel="noopener noreferrer" を必ず付ける
                           (開いた先からこのページを触られないようにするため)。
                           リンクは更新履歴のエントリに link:{url,label} と書いたときだけ出る */}
+                      {/* ヘルプの頁へ飛ぶボタン(r1205-002)。項目に helpId を書いたときだけ。印で隠れた頁・無い頁は出さない */}
+                      {(()=>{const loc=helpLocateTopic(c.helpId);return loc?<button type="button" data-changelog-help-link data-help-id={loc.topicId} onClick={()=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}
+                        style={{display:'block',width:'100%',minHeight:44,marginTop:8,borderRadius:10,border:'1px solid #c4b5fd88',background:'#312e81',color:'#fff',fontSize:13,fontWeight:900}}>📖 詳しく見る(ヘルプ)</button>:null;})()}
                       {changelogSafeLink(c.link)&&<a data-changelog-link
                         href={changelogSafeLink(c.link)} target="_blank" rel="noopener noreferrer">
                         {(c.link&&c.link.label)||'詳しく見る'} ↗
