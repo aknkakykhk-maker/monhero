@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8dbd9ebf0543be24
+// source-sha256: 14049c5920ff1417
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -245731,7 +245731,7 @@ const msxBeta3Rel = () => {
   }
 };
 const msxBeta3On = (dbg = false) => msxBeta3Rel() || dbg === true && msxDbgKikiRead();
-const msxRunIsB3 = run => !!(run && run.s && (run.s.rankBeta === 3 || run.s.ax3 || run.s.ar3 === 1 || run.wear));
+const msxRunIsB3 = run => !!(run && run.s && run.s.rankBeta === 3);
 const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg);
 const MSX_WEAR_LACK = Object.freeze({
   sorashido_hosei_v1: Object.freeze(['sleep']),

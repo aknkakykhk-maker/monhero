@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: b7883ceb96810fa6
+// generated-sha256: dadc53b2ac61ebe4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -108410,8 +108410,8 @@ const MSX_BETA3_AIDS = Object.freeze(['atsu', 'kiki']);
 const msxBeta3Rel = () => { try { return typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucBeta3 === true; } catch (_) { return false; } };
 // β3 の中身が入るか。公開の印が真なら誰でも。偽のあいだは、デバッグの入口(dbg)で切替が入のときだけ(今までどおり)
 const msxBeta3On = (dbg = false) => msxBeta3Rel() || (dbg === true && msxDbgKikiRead());
-// その育成が β3 で始めたものか(公開のあとの育成 rankBeta 3・デバッグの試しで始めた育成は助手の印 ax3/ar3 か服 wear を持つ)
-const msxRunIsB3 = (run) => !!(run && run.s && (run.s.rankBeta === 3 || run.s.ax3 || run.s.ar3 === 1 || run.wear));
+// その育成が β3 の公開のあとに β3 で始めたものか(rankBeta 3)。デバッグの試しで始めた育成(rankBeta 2 で ax3 などを持つ)は含めない(今までどおり切替に従う)
+const msxRunIsB3 = (run) => !!(run && run.s && run.s.rankBeta === 3);
 // dbg … デバッグの入口のときだけ true(β3 の試しの切替を読む)。渡さなければ今までと同じ(β3 の公開の前はみゅあだけ)
 const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg));
 
