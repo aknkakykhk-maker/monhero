@@ -68,7 +68,8 @@ const sucOf = (name) => {
   const reps = VARIANTS[name]; if (!reps) throw new Error(`案 ${name} は無い`);
   if (!reps.length) return L.SUC;
   let src = fs.readFileSync(CORE, 'utf8');
-  reps.forEach(([a, b]) => { if (src.split(a).length !== 2) throw new Error(`案 ${name}: 置き換え元が1つでない: ${a}`); src = src.replace(a, b); });
+  reps.forEach(([a, b]) => { if (a === FIT_SHUGYO[0] && src.includes('shugyoFitOf')) return; // 案1 は芯に入った(r1204-003)。入った芯ではそのまま使う
+    if (src.split(a).length !== 2) throw new Error(`案 ${name}: 置き換え元が1つでない: ${a}`); src = src.replace(a, b); });
   const m = new Module(CORE, module); m.filename = CORE; m.paths = Module._nodeModulePaths(path.dirname(CORE));
   m._compile(src, CORE);
   return m.exports.create(depsFor(loadDeps()));

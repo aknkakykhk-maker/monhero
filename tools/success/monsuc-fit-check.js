@@ -97,6 +97,27 @@ for (const c of CASES.filter(x => x.tk === 'highG').slice(0, 2)) {
   const r0 = NEW.restore(JSON.parse(JSON.stringify(playRun(NEW, c).start))); ok(r0 && !('afit' in r0), `${c.id}: 切の育成を読み直したら afit が付いた`);
 }
 
+// ---- 4b. 修行の「編成の得意」の分(r1204-003 案1): 入は相性の数え方・切は能力そのまま ----
+{
+  const team = TEAMS.high; const sp = 'Golem';
+  const s0 = NEW.newRun({ id: 'fit-shu', species: sp, aid: 'mua', team });
+  const s1 = NEW.newRun({ id: 'fit-shu', species: sp, aid: 'mua', team, assistFit: true });
+  ['fire', 'ice', 'wind', 'star'].forEach((c) => {
+    const g0 = NEW.shugyoPartsOf(s0, c); const g1 = NEW.shugyoPartsOf(s1, c);
+    const sum = (g) => K.reduce((t, k) => t + g[k].base + g[k].team.reduce((a, x) => a + x.v, 0), 0);
+    ok(sum(g1) < sum(g0), `修行(${c}): 強い編成で、入の上がりが切より小さくない ${sum(g1)} / ${sum(g0)}`);
+    // 切: 能力そのまま(得意1位 2%)で数えている
+    const m = s0.team.find((x) => x.stats && x.top && x.top[0]); const k0 = m.top[0];
+    const raw = s0.team.map((x) => { const i = x.top.indexOf(k0); return i < 0 ? 0 : x.stats[k0] * [0.02, 0.0075, 0.005][i]; }).filter((v) => v > 0).sort((p, q) => q - p);
+    let w = 1; let e = 0; raw.forEach((v) => { e += v * w; w *= 0.5; });
+    ok(Math.abs(g0[k0].team.reduce((a, x) => a + x.v, 0) - e) < 1e-6, `修行(${c}): 切の編成の分が能力そのままの数え方と違う`);
+  });
+  // 999 以下の子だけの編成は、入でも同じ
+  const lo0 = NEW.newRun({ id: 'fit-shu2', species: sp, aid: 'mua', team: TEAMS.low });
+  const lo1 = NEW.newRun({ id: 'fit-shu2', species: sp, aid: 'mua', team: TEAMS.low, assistFit: true });
+  ok(same(NEW.shugyoPartsOf(lo0, 'fire'), NEW.shugyoPartsOf(lo1, 'fire')), '修行: 999 以下の編成で入と切の上がりが違う');
+}
+
 // ---- 5. ゲーム側 ----
 {
   const P = (f) => fs.readFileSync(path.join(ROOT, 'monster-hero', 'src', 'parts', f), 'utf8');
