@@ -974,8 +974,6 @@
     const greatRateOf = (s, card) => {
       let g = RATE.great + (loyalOf(s) >= 80 ? RATE.greatLoyal80 : 0) + (s.hirameki ? 0.10 : 0) + evMod(s, 'great');
       if (card) g += withSum(s, card, 'hirameki') / 100; // 上限はアシストの表の CAP(いまは無し)
-      if (card && kikiTrait(s) === 'powgreat' && card.stat === 'pow') g += AX3.kiki.powGreat; // ききの特色の候補: ちからの大成功
-      if (card && kikiTrait(s) === 'great') g += AX3.kiki.allGreat; // ききの特色の候補: 大成功
       if (card) {
         g += withSum(s, card, 'ninkigreat') * clamp(num(s.pop), 0, 100) / 100 / 100; // 📣人気度効果大成功アップ
         g += withSum(s, card, 'challenge') * (Array.isArray(s.titles) ? s.titles.length : 0) / 100; // 🎖チャレンジ・幸運
@@ -1267,7 +1265,7 @@
     const condRoll = (s, rng, kind) => {
       // けが(体力が少ないときのトレーニング)・病気(ストレス)・家出(忠誠が低くストレスが高い)
       const ratio = s.hp / s.hpMax; const soft = (s.aid === 'sorashido' ? COND.sorashido : 1) * (1 - Math.min(0.8, stayNum(s, 'genki') / 100)); // 🍀元気のお守り
-      if (kind === 'train' && ratio < COND.injLowHp && rng() < COND.injTrain * soft * (EV ? EV.mod(s, 'inj') : 1) * (kikiTrait(s) === 'inj' ? AX3.kiki.injMul : 1)) { // ききの特色の候補 'inj': けがの率 −2割
+      if (kind === 'train' && ratio < COND.injLowHp && rng() < COND.injTrain * soft * (EV ? EV.mod(s, 'inj') : 1)) {
         let len = rng() < 0.5 ? COND.injLen[0] : COND.injLen[1]; if (s.aid === 'erubin') len = Math.max(1, len - 1);
         return { kind: 'injury', left: len };
       }
