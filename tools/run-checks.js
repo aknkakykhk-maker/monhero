@@ -13,6 +13,9 @@
 //   オプション: --limit N(選ぶ上限。既定60・2026-11-11 に40から。名指しで読む検査はこの外) --wide(当たった領域を丸ごと) --base <ref>(そのrefとの差も見る)
 //   オプション: --skip-file <ファイル>(1行1検査。# で始まる行は無視。その検査を回さない)
 //   オプション: --no-server(実ブラウザ検査用の配信を起動しない) --timeout <秒> --json <出力先>
+//   オプション: --whole-file(変えた行ではなく、変えたファイル全体で選ぶ) --fresh(前回この中身で通った検査も回し直す) --resume(--area でも続きから)
+//   2026-12-04 r1204-047: 変えた行で選ぶ・続きから回す・ブラウザの検査は空きメモリを見て始める・main でも落ちる検査に印(run-checks-known-fail.json)。
+//     資料 docs/rules/BUILD_CHECKS.md「待ち時間を減らす4つの工夫」
 //   --changed は、検査が変えたファイルを名指しで読んでいれば必ず選び(上限の外)、ふつう組に分けて同時に回す(2026-11-11。
 //     1本ずつなら --serial)。どのファイルをどの検査が読むかは run-checks-deps.js が検査のソースから機械で決める
 //   node tools/run-checks.js --area all --parallel 5 … 全部を5組に分けて同時に回す(1時間弱)(2026-10-23。1本ずつだと2時間を超える)
@@ -37,7 +40,7 @@ const fs = require('fs');
 const path = require('path');
 const net = require('net');
 const { spawn, spawnSync } = require('child_process');
-const { buildDepIndex } = require('./run-checks-deps');
+const { buildDepIndex, touchedNames } = require('./run-checks-deps');
 
 const TOOLS_DIR = __dirname;
 const REPO_ROOT = path.resolve(TOOLS_DIR, '..');
@@ -133,7 +136,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/30-rhythm-play\.jsx$|^tools\/mode\/rhythm-fullcombo-se-check\.js$/, checks: ['mode/rhythm-fullcombo-se-check.js'], why: 'フルコンボ等の音が設定ごとに1回だけ鳴る' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi|43-player-rank-ui|14-audio)\.jsx$|^tools\/mode\/rhythm-scene-se-check\.js$/, checks: ['mode/rhythm-scene-se-check.js'], why: 'モンヒロビートの場面の音(3・2・1・新記録・入室・MVP・数え上げ)が何回・いつ鳴るか' },
   // 選び方そのもの(2026-11-11)。選び方を直したら、名指しで読む検査が漏れていないか・どの領域にも入らない検査が無いかを確かめる
-  { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-always\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
+  { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-(always|known-fail)\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
   // モンヒロビートの重さ(2026-11-21 r1119-058 社長「モンビーは重さチェックもちゃんとしたほうがいい」)。本物の演奏画面を CPU を遅くして測り、origin/main より止まりが増えたら NG
   { re: /^monster-hero\/src\/parts\/(28-rhythm-shared|30-rhythm-play)\.jsx$|^monster-hero\/data\/rhythm-mode\.js$|^tools\/mode\/rhythm-stall-check\.js$/, checks: ['mode/rhythm-stall-check.js'], why: 'モンヒロビートの演奏画面の止まり(50ms 超のコマ)が origin/main より増えていないか' },
   { re: /^monster-hero\/src\/parts\/(34-friends-api|60-app)\.jsx$|^tools\/friends\/friend-publish-song-quiet-check\.js$/, checks: ['friends/friend-publish-song-quiet-check.js'], why: '曲が鳴っているあいだ、フレンドの知らせを走らせないか(r1119-057)' },
@@ -326,6 +329,30 @@ function changedFiles(base) {
   return [...out].filter(Boolean);
 }
 
+// 本体の parts で変えた行(2026-12-04 r1204-047)。分かれ目(origin/main との)から今の作業ツリーまでの差を1回で取る。
+// 返す: Map(ファイル -> { ranges: [[開始, 終了]…], text }) / 取れないファイル(新しいファイルなど)は入れない(→ ファイル全体で選ぶ)
+function changedHunks(files, base) {
+  const out = new Map();
+  const git = args => spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const ref = base || 'origin/main';
+  const mb = git(['merge-base', ref, 'HEAD']);
+  const from = (mb.status === 0 && mb.stdout.trim()) || 'HEAD';
+  for (const f of files) {
+    if (!/^monster-hero\/src\/parts\/[^/]+\.jsx$/.test(f)) continue;
+    if (git(['cat-file', '-e', `${from}:${f}`]).status !== 0) continue; // 新しいファイル
+    const r = git(['diff', '-U0', '--no-color', from, '--', f]);
+    if (r.status !== 0) continue;
+    const ranges = []; const text = [];
+    for (const line of r.stdout.split('\n')) {
+      const h = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
+      if (h) { const a = Number(h[1]); const n = h[2] === undefined ? 1 : Number(h[2]); ranges.push(n === 0 ? [Math.max(1, a), a + 1] : [a, a + n - 1]); continue; }
+      if (/^[+-](?![+-]{2} )/.test(line)) text.push(line.slice(1));
+    }
+    out.set(f, { ranges, text: text.join('\n') });
+  }
+  return out;
+}
+
 function checkTokens(command) {
   return new Set(command.replace(/\.[^./]+$/, '').split(/[/\-_.\s]+/).map(t => t.toLowerCase()).filter(Boolean));
 }
@@ -333,7 +360,7 @@ function checkTokens(command) {
 // 変更から「通す検査の並び」を作る。
 // 語が当たる検査が多いほど、その語は大まかだということなので、当たりの少ない語から順に並べる。
 // 上限で切ったぶんは必ず本数を出す（黙って減らすと「全部通した」と読めてしまう）。
-function planForChanges(files, areas, wide, limit, depIndex) {
+function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   const core = files.some(f => !GENERATED_RE.test(f) && CORE_RE.test(f));
   const reasons = new Map();      // 検査 -> なぜ選ばれたか
   const rank = new Map();         // 検査 -> 当たった語の大まかさ（小さいほど的確）
@@ -346,6 +373,7 @@ function planForChanges(files, areas, wide, limit, depIndex) {
   const deps = depIndex || buildDepIndex(allChecks);
 
   const hitAreas = new Set();
+  const identSkipped = new Set(); // 変えた行に関わらないので選ばなかった検査(数だけ出す)
   for (const f of files) {
     if (GENERATED_RE.test(f)) continue;
     // 検査スクリプト自身を直したときは、その検査を回す。
@@ -361,8 +389,17 @@ function planForChanges(files, areas, wide, limit, depIndex) {
       if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); }
       must.add(c);
     }
+    // 変えた行が分かれば、その行に関わる名前を見ている検査だけ(2026-12-04 r1204-047)。分からなければファイル全体
+    const hunk = hunks && hunks.get(f);
+    const touched = hunk && deps.identNames && deps.identNames.has(f) ? touchedNames(f, hunk.ranges, hunk.text) : null;
     for (const c of deps.ident.get(f) || []) {
       if (!allChecks.includes(c) || reasons.has(c)) continue;
+      if (touched) {
+        const hit = [...(deps.identNames.get(f).get(c) || [])].find(n => touched.has(n));
+        if (!hit) { identSkipped.add(c); continue; }
+        reasons.set(c, `変えた所に関わる名前 ${hit} を見ている（${f}）`); rank.set(c, 0.5);
+        continue;
+      }
       reasons.set(c, `このファイルで定義された名前を見ている（${f}）`); rank.set(c, 0.5);
     }
     for (const token of tokensOf(f)) {
@@ -386,7 +423,8 @@ function planForChanges(files, areas, wide, limit, depIndex) {
   // 上限(--limit)から引くのは必須検査だけ。いつも回す短い検査と、上の must(確実に要るもの)は数に入れない
   const room = wide ? rest.length : Math.max(0, limit - (core ? areas.get('required').length : 0));
   const picked = [...required, ...mustList, ...rest.slice(0, room)];
-  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length) };
+  for (const c of picked) identSkipped.delete(c);
+  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size };
 }
 
 function parseArgs(argv) {
@@ -398,6 +436,10 @@ function parseArgs(argv) {
     else if (a === '--plan' || a === '--dry-run') opts.plan = true;
     else if (a === '--measure-always') opts.measureAlways = true;
     else if (a === '--wide') opts.wide = true;
+    else if (a === '--whole-file') opts.wholeFile = true;
+    else if (a === '--fresh') opts.fresh = true;
+    else if (a === '--resume') opts.resume = true;
+    else if (a === '--record-key') opts.recordKey = String(argv[++i] || '');
     else if (a === '--limit') opts.limit = Number(argv[++i]) || opts.limit;
     else if (a === '--base') opts.base = argv[++i];
     else if (a === '--no-server') opts.server = false;
@@ -494,6 +536,108 @@ async function startServer() {
   return { stop() {}, note: `serve.py を起動できなかった(:${SERVER_PORT})。実ブラウザ検査は NG になりうる` };
 }
 
+// ==================== 続きから回す(2026-12-04 r1204-047) ====================
+// 1時間の上限で止まると、回し直したときに最初から全部やり直していた。中身(作業ツリー)が同じなら、通った検査は通ったまま。
+// 「中身」= 今の作業ツリーを丸ごと入れた木の版(git write-tree)+ main との分かれ目。1文字でも変えたら別の中身になり、全部回し直す。
+// 通った検査は1本終わるごとに tools/out/run-checks-passed.jsonl へ足す(途中で止められても残る)。使わないときは --fresh
+const PASSED_FILE = path.join(TOOLS_DIR, 'out', 'run-checks-passed.jsonl');
+function treeKey(base) {
+  try {
+    const git = (args, env) => spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', env: { ...process.env, ...(env || {}) }, maxBuffer: 64 * 1024 * 1024 });
+    const gitDir = git(['rev-parse', '--git-dir']).stdout.trim();
+    const idx = path.join(require('os').tmpdir(), `run-checks-index-${process.pid}`);
+    fs.copyFileSync(path.resolve(REPO_ROOT, gitDir, 'index'), idx);
+    const env = { GIT_INDEX_FILE: idx };
+    git(['add', '-A', '.'], env);
+    const tree = git(['write-tree'], env).stdout.trim();
+    try { fs.unlinkSync(idx); } catch {}
+    const mb = git(['merge-base', base || 'origin/main', 'HEAD']);
+    return tree ? `${tree}:${(mb.status === 0 && mb.stdout.trim().slice(0, 12)) || '-'}` : '';
+  } catch { return ''; }
+}
+function readPassed(key) {
+  const out = new Set();
+  if (!key) return out;
+  try { for (const l of fs.readFileSync(PASSED_FILE, 'utf8').split('\n')) { try { const j = JSON.parse(l); if (j.key === key) out.add(j.command); } catch {} } } catch {}
+  return out;
+}
+function recordPassed(key, command, sec) {
+  if (!key) return;
+  try {
+    fs.mkdirSync(path.dirname(PASSED_FILE), { recursive: true });
+    // 大きくなりすぎたら古い方を捨てる(1MB を超えたら後ろ半分だけ残す)
+    try { const st = fs.statSync(PASSED_FILE); if (st.size > 1024 * 1024) { const t = fs.readFileSync(PASSED_FILE, 'utf8'); fs.writeFileSync(PASSED_FILE, t.slice(t.indexOf('\n', t.length / 2) + 1)); } } catch {}
+    fs.appendFileSync(PASSED_FILE, JSON.stringify({ key, command, sec: Math.round(sec * 10) / 10, at: Date.now() }) + '\n');
+  } catch {}
+}
+
+// ==================== ブラウザを開く検査の席(2026-12-04 r1204-047) ====================
+// 同じ箱で別の会話も run-checks を回すと、ブラウザが同時に何本も立ってメモリが尽き、ブラウザの検査がまとめて落ちていた。
+// 箱の中で共有する席(os.tmpdir() の下の印)を取ってからブラウザの検査を始める。席の数は空きメモリで決める
+// (1本あたり BROWSER_MEM_MB を見込む・上限 BROWSER_SLOTS_MAX)。誰も座っていなければ、メモリが少なくても1本は始める(止まらない)
+const BROWSER_SLOT_DIR = path.join(require('os').tmpdir(), 'monhero-run-checks-browser');
+const BROWSER_MEM_MB = Number(process.env.RUN_CHECKS_BROWSER_MB) || 1200;
+const BROWSER_SLOTS_MAX = Number(process.env.RUN_CHECKS_BROWSER_SLOTS) || 4;
+function availableMemMB() {
+  let mb = require('os').freemem() / 1048576;
+  try { const m = /MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8')); if (m) mb = Number(m[1]) / 1024; } catch {}
+  try { // 箱(cgroup)の上限があればそちらも見る
+    const max = fs.readFileSync('/sys/fs/cgroup/memory.max', 'utf8').trim();
+    if (/^\d+$/.test(max)) { const cur = Number(fs.readFileSync('/sys/fs/cgroup/memory.current', 'utf8').trim()); mb = Math.min(mb, (Number(max) - cur) / 1048576); }
+  } catch {}
+  return mb;
+}
+function liveSlots() {
+  let names = [];
+  try { names = fs.readdirSync(BROWSER_SLOT_DIR); } catch { return 0; }
+  let n = 0;
+  for (const f of names) {
+    const pid = Number(f.split('.')[0]);
+    let alive = false;
+    try { process.kill(pid, 0); alive = true; } catch (e) { alive = e && e.code === 'EPERM'; }
+    if (alive) n++; else { try { fs.unlinkSync(path.join(BROWSER_SLOT_DIR, f)); } catch {} }
+  }
+  return n;
+}
+let waitedForSlotSec = 0;
+async function acquireBrowserSlot() {
+  const t0 = Date.now();
+  fs.mkdirSync(BROWSER_SLOT_DIR, { recursive: true });
+  for (;;) {
+    const live = liveSlots();
+    if (live === 0 || (live < BROWSER_SLOTS_MAX && availableMemMB() > BROWSER_MEM_MB)) {
+      const mine = path.join(BROWSER_SLOT_DIR, `${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}`);
+      try { fs.writeFileSync(mine, ''); } catch {}
+      waitedForSlotSec += (Date.now() - t0) / 1000;
+      return () => { try { fs.unlinkSync(mine); } catch {} };
+    }
+    await new Promise(r => setTimeout(r, 700 + Math.random() * 600));
+  }
+}
+const isBrowserCheck = meta => !!(meta.needsPlaywright || meta.needsServer || meta.ownServer);
+
+// ==================== main でも元から落ちる検査(2026-12-04 r1204-047) ====================
+// 部の会話が NG のたびに「元からか」を main で確かめ直していた。一覧(run-checks-known-fail.json)に載っていて、
+// 落ち方(失敗を名指しする行)が一覧の控えと同じなら「元から」と印を付け、終わりのコードにも数えない。
+// 控えに無い行で落ちたら、元から落ちる検査でも「新しい落ち方」として今までどおり NG に数える。
+const KNOWN_FAIL_FILE = path.join(TOOLS_DIR, 'run-checks-known-fail.json');
+const FAIL_LINE_RE = /(^|\s)(NG|FAIL|失敗|不一致|エラー|Error|Cannot|undefined|✗|❌)/;
+const normFailLine = l => l.replace(/\x1b\[[0-9;]*m/g, '').replace(/\d+(\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().slice(0, 240);
+function readKnownFail() {
+  try { const j = JSON.parse(fs.readFileSync(KNOWN_FAIL_FILE, 'utf8')); return j && typeof j.checks === 'object' ? j.checks : {}; } catch { return {}; }
+}
+// r: { command, status, output } → null(元からではない) か 一覧の項目
+function knownFailOf(r, known) {
+  const k = known[r.command];
+  if (!k || !['NG', 'TIMEOUT'].includes(r.status)) return null;
+  if (r.status === 'TIMEOUT') return k.timeout ? k : null;
+  const allowed = new Set((k.lines || []).map(normFailLine));
+  const lines = String(r.output || '').split('\n').filter(l => FAIL_LINE_RE.test(l)).map(normFailLine).filter(Boolean);
+  if (!allowed.size || !lines.length) return null;
+  return lines.every(l => allowed.has(l)) ? k : null;
+}
+const KNOWN_MARK = '【元から: main でも落ちる】';
+
 function runOne(command, timeoutSec) {
   const [file, ...args] = command.split(' ');
   timeoutSec = Math.max(timeoutSec, scriptMeta(command).timeoutSec || 0);
@@ -589,7 +733,7 @@ async function runParallel(commands, opts, wanted) {
   if (opts.server) { server = await startServer(); console.log(`  (${server.note})`); }
   const runLane = (lane, idx) => new Promise((resolve) => {
     const list = path.join(tmp, `lane${idx}.txt`), out = path.join(tmp, `lane${idx}.json`);
-    const args = [__filename, '--lane', String(idx), '--no-server', '--timeout', String(opts.timeoutSec), '--json', out, '--script', lane.commands.join(',')];
+    const args = [__filename, '--lane', String(idx), '--no-server', '--timeout', String(opts.timeoutSec), '--json', out, '--script', lane.commands.join(','), ...(opts.recordKey ? ['--record-key', opts.recordKey] : [])];
     const child = spawn(process.execPath, args, { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
     let buf = '';
     const onData = (d) => { buf += d; let k; while ((k = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, k); buf = buf.slice(k + 1); if (/^(OK|NG|TIMEOUT|SKIP|MISSING)\s/.test(line)) console.log(`[組${idx + 1}] ${line}`); } };
@@ -609,32 +753,39 @@ async function runParallel(commands, opts, wanted) {
     else if (meta.needsPlaywright && !canResolve('playwright')) res = { status: 'SKIP', sec: 0, output: 'playwright が無い' };
     else {
       if (meta.ownServer) await releaseShared(); else if (meta.needsServer) await ensureShared();
-      res = runOne(command, opts.timeoutSec);
+      const release = isBrowserCheck(meta) ? await acquireBrowserSlot() : null;
+      try { res = runOne(command, opts.timeoutSec); } finally { if (release) release(); }
+      if (res.status === 'OK') recordPassed(opts.recordKey, command, res.sec);
     }
-    console.log(`[${label}] ${res.status.padEnd(4)} ${res.sec.toFixed(1).padStart(6)}s  ${command}`);
+    const kf = knownFailOf({ command, ...res }, known);
+    console.log(`[${label}] ${res.status.padEnd(4)} ${res.sec.toFixed(1).padStart(6)}s  ${command}${kf ? '  ' + KNOWN_MARK : ''}`);
     return { command, status: res.status, sec: Math.round(res.sec * 10) / 10, ...(['OK', 'SKIP'].includes(res.status) ? {} : { output: String(res.output || '').slice(-6000) }) };
   };
   const retried = [];
+  const known = readKnownFail();
   try {
     const laneResults = await Promise.all(lanes.map(runLane));
-    results = laneResults.flat();
+    results = (opts.reused || []).map(command => ({ command, status: 'OK', sec: 0, reused: true })).concat(laneResults.flat());
     // 自分で配信を立てる検査・時間を測る検査は、ほかが終わってから1本ずつ
     for (const command of solo) results.push(await runSolo(command, '1本ずつ'));
     // 同時に回して落ちたものは、もう一度だけ1本で回す。1本で通ったら「同時に回すと落ちる」として分けて出す(OK に数える)
     for (let i = 0; i < results.length; i++) {
       const r = results[i];
-      if (['OK', 'SKIP', 'MISSING'].includes(r.status) || solo.includes(r.command)) continue;
+      if (['OK', 'SKIP', 'MISSING'].includes(r.status) || solo.includes(r.command) || knownFailOf(r, known)) continue;
       const again = await runSolo(r.command, '1本で回し直し');
       if (again.status === 'OK') { retried.push(r.command); results[i] = { ...again, sec: r.sec, retriedAlone: true }; }
       else results[i] = again;
     }
   } finally { await releaseShared(); }
-  const order = new Map(commands.map((c, i) => [c, i]));
+  const order = new Map((opts.reused || []).concat(commands).map((c, i) => [c, i]));
   results.sort((a, b) => order.get(a.command) - order.get(b.command));
   const count = s => results.filter(r => r.status === s).length;
   const totalSec = (Date.now() - started) / 1000;
   console.log(`\n合計 ${results.length} 本 / OK ${count('OK')} / NG ${count('NG')} / TIMEOUT ${count('TIMEOUT')} / SKIP ${count('SKIP')} / MISSING ${count('MISSING')} / ${Math.round(totalSec)}秒(${lanes.length}組で同時)`);
-  const bad = results.filter(r => !['OK', 'SKIP'].includes(r.status));
+  const allBad = results.filter(r => !['OK', 'SKIP'].includes(r.status));
+  for (const r of allBad) if (knownFailOf(r, known)) r.knownFail = true;
+  const bad = allBad.filter(r => !r.knownFail);
+  printKnownSummary(results, allBad, known, opts);
   const FAIL_LINE = /(^|\s)(NG|FAIL|失敗|不一致|エラー|Error|Cannot|undefined|✗|❌)/;
   for (const r of bad.slice(0, 8)) {
     console.log(`\n--- ${r.status}: ${r.command}`);
@@ -646,7 +797,7 @@ async function runParallel(commands, opts, wanted) {
   if (retried.length) console.log(`\n同時に回すと落ちたが、1本で回し直すと通った検査(${retried.length}本・OK に数えた。続くなら最後に1本ずつ回す組へ):\n  ${retried.join('\n  ')}`);
   if (opts.saveTimes) {
     const times = readTimes();
-    for (const r of results) if (r.status !== 'SKIP' && r.status !== 'MISSING') times[r.command] = r.sec;
+    for (const r of results) if (r.status !== 'SKIP' && r.status !== 'MISSING' && !r.reused) times[r.command] = r.sec;
     const doc = { _説明: 'run-checks.js --parallel が組を分けるときに使う、検査1本ごとのかかった秒数(前回の記録)。作り直しは node tools/run-checks.js --area all --parallel 5 --save-times', times: Object.fromEntries(Object.entries(times).sort()) };
     fs.writeFileSync(TIMES_FILE, JSON.stringify(doc, null, 1) + '\n');
     console.log(`\nかかった時間を書き直した: ${path.relative(REPO_ROOT, TIMES_FILE)}`);
@@ -656,7 +807,23 @@ async function runParallel(commands, opts, wanted) {
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
+  if (opts.changed) printGate(opts);
   process.exit(bad.length ? 1 : 0);
+}
+
+// 元から落ちる検査のまとめ(今までの「合計 …」の行はそのまま。この行は足すだけ)
+function printKnownSummary(results, allBad, known, opts) {
+  const kb = allBad.filter(r => r.knownFail);
+  const reused = results.filter(r => r.reused).length;
+  if (reused) console.log(`(うち前回この中身で OK だったので回さなかった検査 ${reused} 本)`);
+  if (kb.length) {
+    console.log(`うち ${kb.length} 本は${KNOWN_MARK}(run-checks-known-fail.json。確かめ直さなくてよい・終わりのコードにも数えない): ${kb.map(r => r.command).join(' / ')}`);
+    console.log(allBad.length > kb.length ? `→ 新しく落ちた検査 ${allBad.length - kb.length} 本(下に中身)` : '→ 新しく落ちた検査はありません');
+  }
+  const healed = results.filter(r => r.status === 'OK' && !r.reused && known[r.command]).map(r => r.command);
+  if (healed.length) console.log(`元から落ちる一覧に載っているが、今回は通った(直っていれば一覧から外す): ${healed.join(' / ')}`);
+  if (opts.lane) return;
+  if (waitedForSlotSec >= 5) console.log(`(ブラウザの検査は、メモリの空きを待って合わせて ${Math.round(waitedForSlotSec)} 秒待った)`);
 }
 
 async function main() {
@@ -666,7 +833,7 @@ async function main() {
   if (opts.measureAlways) { measureAlways(areas); return; }
   if (opts.changed) {
     const files = changedFiles(opts.base);
-    const { picked, reasons, core, dropped } = planForChanges(files, areas, opts.wide, opts.limit);
+    const { picked, reasons, core, dropped, identSkipped } = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
     const src = files.filter(f => !GENERATED_RE.test(f));
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length} 件）→ 検査 ${picked.length} 本`);
     for (const f of src.slice(0, 15)) console.log(`  変更: ${f}`);
@@ -675,6 +842,7 @@ async function main() {
       console.log('該当する検査はありません。広げるなら --changed --wide か --area <名前>（--list で一覧）。');
       process.exit(0);
     }
+    if (identSkipped) console.log(`  ※ 変えたファイルの名前を見ているが、変えた行に関わらない検査 ${identSkipped} 本は選んでいません（ファイル全体で選ぶなら --whole-file）`);
     if (dropped) console.log(`  ※ 当てはまる検査があと ${dropped} 本ありますが、上限 ${opts.limit} 本で切りました（--limit で増やす / --wide で領域ごと）`);
     // 選んだ検査は、ふつう組に分けて同時に回す(2026-11-11)。名指しで読む検査を必ず選ぶようにして本数が増えたぶんを、
     // 同時に回して取り返す。1本ずつにしたいときは --serial(--parallel N で組の数も選べる)
@@ -714,6 +882,17 @@ async function main() {
     for (let i = commands.length - 1; i >= 0; i--) if (skip.has(commands[i])) commands.splice(i, 1);
   }
 
+  // 続きから(--changed では既定。--area でも --resume で使える。やめるなら --fresh)
+  let reused = [];
+  if ((opts.changed || opts.resume) && !opts.fresh && !opts.lane) {
+    opts.recordKey = treeKey(opts.base);
+    const passed = readPassed(opts.recordKey);
+    reused = commands.filter(c => passed.has(c));
+    for (let i = commands.length - 1; i >= 0; i--) if (passed.has(commands[i])) commands.splice(i, 1);
+    if (reused.length) console.log(`前回この中身で OK だった検査 ${reused.length} 本は回さずに OK とする(中身を1文字でも変えたら回し直す・全部回すなら --fresh)\n`);
+  }
+  opts.reused = reused;
+
   if (opts.parallel > 1 && !opts.lane) { await runParallel(commands, opts, wanted); return; }
   const hasPlaywright = canResolve('playwright');
   const hasCanvas = canResolve('canvas');
@@ -724,7 +903,8 @@ async function main() {
   const releaseServer = async () => { if (server) { server.stop(); server = null; for (let i = 0; i < 50 && await portOpen(SERVER_PORT); i++) await new Promise(r => setTimeout(r, 100)); } };
   console.log(`検査 ${commands.length} 本 / 領域: ${wanted.join(', ')} / playwright: ${hasPlaywright ? 'あり' : 'なし'} / canvas: ${hasCanvas ? 'あり' : 'なし'} / 配信: ${opts.server ? '必要なときだけ自動起動' : '起動しない(--no-server)'}`);
 
-  const results = [];
+  const results = (opts.reused || []).map(command => ({ command, status: 'OK', sec: 0, output: '', reused: true }));
+  const known = readKnownFail();
   const started = Date.now();
   try {
     for (const command of commands) {
@@ -736,11 +916,14 @@ async function main() {
       else if (meta.needsReact && !hasReact) res = { status: 'SKIP', sec: 0, output: 'react が無い' };
       else {
         if (meta.ownServer) await releaseServer(); else if (meta.needsServer) await ensureServer();
-        res = runOne(command, opts.timeoutSec);
+        const release = isBrowserCheck(meta) ? await acquireBrowserSlot() : null;
+        try { res = runOne(command, opts.timeoutSec); } finally { if (release) release(); }
+        if (res.status === 'OK') recordPassed(opts.recordKey, command, res.sec);
       }
       results.push({ command, ...res, needsServer: !!meta.needsServer, needsPlaywright: !!meta.needsPlaywright });
       const mark = res.status === 'OK' ? 'OK  ' : res.status === 'SKIP' ? 'SKIP' : res.status === 'NG' ? 'NG  ' : res.status;
-      console.log(`${mark} ${res.sec.toFixed(1).padStart(6)}s  ${command}`);
+      const kf = knownFailOf({ command, ...res }, known);
+      console.log(`${mark} ${res.sec.toFixed(1).padStart(6)}s  ${command}${kf ? '  ' + KNOWN_MARK : ''}`);
     }
   } finally {
     await releaseServer();
@@ -749,13 +932,16 @@ async function main() {
   const count = s => results.filter(r => r.status === s).length;
   const totalSec = (Date.now() - started) / 1000;
   console.log(`\n合計 ${results.length} 本 / OK ${count('OK')} / NG ${count('NG')} / TIMEOUT ${count('TIMEOUT')} / SKIP ${count('SKIP')} / MISSING ${count('MISSING')} / ${Math.round(totalSec)}秒`);
-  const bad = results.filter(r => !['OK', 'SKIP'].includes(r.status));
+  const allBad = results.filter(r => !['OK', 'SKIP'].includes(r.status));
+  for (const r of allBad) if (knownFailOf(r, known)) r.knownFail = true;
+  const bad = allBad.filter(r => !r.knownFail);
+  printKnownSummary(results, allBad, known, opts);
   // 失敗の中身は「最後の8行」ではなく、失敗をじかに言っている行を拾う。
   // 検査によっては原因が途中に出て、最後は集計だけということがあるため。
   const FAIL_LINE = /(^|\s)(NG|FAIL|失敗|不一致|エラー|Error|Cannot|undefined|✗|❌)/;
   for (const r of bad.slice(0, 5)) {
     console.log(`\n--- ${r.status}: ${r.command}`);
-    const lines = r.output.trim().split('\n').filter(l => l.trim());
+    const lines = String(r.output || '').trim().split('\n').filter(l => l.trim());
     const core = lines.filter(l => FAIL_LINE.test(l));
     const show = core.length ? core.slice(0, 10) : lines.slice(-8);
     console.log(show.map(l => '    ' + (l.length > 200 ? l.slice(0, 200) + ' …' : l)).join('\n'));
@@ -764,17 +950,21 @@ async function main() {
   }
   if (bad.length > 5) console.log(`\n… ほか ${bad.length - 5} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (opts.json) {
-    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, results: results.map(r => ({ command: r.command, status: r.status, sec: Math.round(r.sec * 10) / 10, ...(['OK', 'SKIP'].includes(r.status) ? {} : { output: String(r.output || '').slice(-6000) }), needsServer: r.needsServer, needsPlaywright: r.needsPlaywright, tail: r.status === 'OK' ? undefined : r.output.trim().split('\n').slice(-8) })) }, null, 2));
+    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, results: results.map(r => ({ command: r.command, status: r.status, sec: Math.round(r.sec * 10) / 10, ...(r.knownFail ? { knownFail: true } : {}), ...(r.reused ? { reused: true } : {}), ...(['OK', 'SKIP'].includes(r.status) ? {} : { output: String(r.output || '').slice(-6000) }), needsServer: r.needsServer, needsPlaywright: r.needsPlaywright, tail: r.status === 'OK' ? undefined : r.output.trim().split('\n').slice(-8) })) }, null, 2));
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   // 確認の段数(2026-11-11): ミハリ(検査部)の確認が要る変更かを、変えたファイルと差分から出す。
   // 出すだけで、検査の結果・終了コードは変えない(tools/team/review-gate.js)
-  if (opts.changed) {
-    try { const gate = require('./team/review-gate.js'); console.log('\n' + gate.format(gate.judge({ base: opts.base || undefined }))); const c = gate.compareLine && gate.compareLine(); if (c) console.log(c); } catch (e) { /* 判定が出せなくても検査の結果はそのまま */ }
-  }
+  if (opts.changed) printGate(opts);
   process.exit(bad.length ? 1 : 0);
 }
 
+function printGate(opts) {
+  {
+    try { const gate = require('./team/review-gate.js'); console.log('\n' + gate.format(gate.judge({ base: opts.base || undefined }))); const c = gate.compareLine && gate.compareLine(); if (c) console.log(c); } catch (e) { /* 判定が出せなくても検査の結果はそのまま */ }
+  }
+}
+
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

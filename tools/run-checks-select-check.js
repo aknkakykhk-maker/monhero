@@ -12,12 +12,14 @@
 //   ② tools/ の *-check.js は、どれかの領域に入っている(一度も回らない検査を作らない)
 //   ③ FORCE_CHECKS・必須検査・いつも回す検査に書いた検査が、ファイルとして在る
 //   ④ 検査そのものを変えたら、その検査が選ばれる
+//   ⑤ 変えた行が分かるときは、その行の定義(と同じファイルで呼んでいる所)の名前を見ている検査を選び、関わらない検査は選ばない(2026-12-04 r1204-047)
+//   ⑥ main でも元から落ちる検査の印は、控えと同じ行で落ちたときだけ付く(新しい行で落ちたら NG のまま)
 const fs = require('fs');
 const path = require('path');
 const TOOLS = __dirname;
 const ROOT = path.resolve(TOOLS, '..');
 const rc = require('./run-checks');
-const { buildDepIndex } = require('./run-checks-deps');
+const { buildDepIndex, touchedNames } = require('./run-checks-deps');
 
 let failed = 0;
 const ck = (name, ok, detail) => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || !detail ? '' : `\n    ${detail}`}`); if (!ok) failed++; };
@@ -72,6 +74,43 @@ ck(`検査そのものを変えたら、その検査が選ばれる(${sample.len
 // 選び方を変えたら、この検査が選ばれる
 const own = rc.planForChanges(['tools/run-checks-deps.js'], areas, false, 40, idx).picked.includes('run-checks-select-check.js');
 ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
+
+// ⑤ 変えた行に関わる名前で選ぶ
+{
+  const f = 'monster-hero/src/parts/69-screen-home.jsx';
+  const byCheck = idx.identNames && idx.identNames.get(f);
+  const lines = fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n');
+  let probe = null;
+  for (const [c, names] of byCheck || []) {
+    for (const n of names) {
+      const L = lines.findIndex(l => new RegExp(`(?:const|let|var|function\\*?|class)\\s+${n}\\b`).test(l));
+      if (L >= 0) { probe = { c, n, L: L + 1 }; break; }
+    }
+    if (probe) break;
+  }
+  ck('名前で選ぶ索引に 69-screen-home.jsx の項目がある', !!probe);
+  if (probe) {
+    const t = touchedNames(f, [[probe.L, probe.L]], '');
+    ck(`定義の行を変えたら、その名前が「関わる」になる(${probe.n})`, t && t.has(probe.n));
+    const plan = rc.planForChanges([f], areas, false, 1000, idx, new Map([[f, { ranges: [[probe.L, probe.L]], text: '' }]]));
+    ck(`定義の行を変えたら、その名前を見ている検査が選ばれる(${probe.c})`, plan.picked.includes(probe.c));
+    const whole = rc.planForChanges([f], areas, false, 1000, idx);
+    ck('変えた行が分からないときは、今までどおりファイル全体で選ぶ', whole.picked.length >= plan.picked.length && [...byCheck.keys()].every(c => whole.picked.includes(c) || !all.includes(c)));
+  }
+}
+
+// ⑥ 元から落ちる検査の印
+{
+  const known = { 'x/a-check.js': { lines: ['NG: 何かが 3 件おかしい'] } };
+  const same = rc.knownFailOf({ command: 'x/a-check.js', status: 'NG', output: 'OK: いい\nNG: 何かが 5 件おかしい\n' }, known);
+  const extra = rc.knownFailOf({ command: 'x/a-check.js', status: 'NG', output: 'NG: 何かが 3 件おかしい\nNG: 新しく壊れた\n' }, known);
+  const other = rc.knownFailOf({ command: 'x/b-check.js', status: 'NG', output: 'NG: 何かが 3 件おかしい\n' }, known);
+  ck('元から落ちる印: 控えと同じ行(数は違ってよい)なら付き、新しい行や一覧に無い検査には付かない', !!same && !extra && !other);
+  const list = rc.readKnownFail();
+  const missing = Object.keys(list).filter(c => !fs.existsSync(path.join(TOOLS, c.split(' ')[0])));
+  const noLines = Object.keys(list).filter(c => !Array.isArray(list[c].lines) || !list[c].lines.length);
+  ck('元から落ちる一覧(run-checks-known-fail.json)の検査が在り、控えの行がある', !missing.length && !noLines.length, `無い: ${missing.join(', ')} / 行が無い: ${noLines.join(', ')}`);
+}
 
 console.log(failed ? `\nNG ${failed}件` : '\nすべて OK');
 process.exit(failed ? 1 : 0);

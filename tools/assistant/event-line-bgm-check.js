@@ -70,7 +70,7 @@ check('⑤ 案Dはヘイトの公開の印と一緒に出る', /get tacticsTypes
 // ④
 const audio = read('monster-hero/src/parts/14-audio.jsx');
 const app = read('monster-hero/src/parts/60-app.jsx');
-check('④ 音の部品に fadeToBGM があり、外から呼べる', /const fadeToBGM = \(key, ms = 800\)/.test(audio) && /playBGM, fadeToBGM, stopBGM/.test(audio));
+check('④ 音の部品に fadeToBGM があり、外から呼べる', /const fadeToBGM = \(key, ms = 800\)/.test(audio) && /playBGM, fadeToBGM, (?:fadeOutBGM, )?stopBGM/.test(audio));
 check('④ 次の曲を鳴らすときは下げる予定を消してから音量を戻す', /const applyTrackGain = track => \{ if \(bgmGain\) \{ try \{ bgmGain\.gain\.cancelScheduledValues\(0\)/.test(audio));
 check('④ 同じお話の中で曲が替わるときだけ下げてから移す', /prev && prev\.id === eventId && prev\.key !== key\) Audio_\.fadeToBGM\(key, EVENT_BGM_FADE_MS\)/.test(app) && /const EVENT_BGM_FADE_MS = 800;/.test(bgm));
 check('④ 曲の決め方は、行の bgm → 会話イベントの曲 の順', /if \(eventLineBgm\) return eventLineBgm;\n\s*if \(eventBgmScene\) return bgmArrangementWithEventDefault/.test(app));
