@@ -138,6 +138,7 @@ const msxR3BoxMonOf = (run, s, ev, assists, parent) => ({
   st: { ...s.stats }, techs: Array.isArray(s.techs) ? s.techs.slice(0, 99) : [], mast: (Array.isArray(s.techs) ? s.techs : []).slice(0, 99).map((t) => Math.round((s.mastery && s.mastery[t]) || 0)),
   loy: ev.loyal, pop: s.pop, lv: s.lv, gt: s.type, rank: ev.rank, grade: msxR3Grade(ev.power).label, score: ev.power, fav: Array.isArray(ev.top) ? ev.top.slice(0, 3) : [],
   raised: true, coach: s.aid, endAt: Date.now(), paid: true, over: s.over || 'done', assists: msxR3AssistsToSave(assists),
+  ...(typeof run.scn === 'string' && /^[a-z]{1,16}$/.test(run.scn) ? { scn: run.scn } : {}), // どのお話(シナリオ)で育てたか(2026-12-04 社長「どのシナリオでどの助手でやったかも出して」・足すだけ。助手は coach)
   ...(s.masterySpent && (Array.isArray(s.techs) ? s.techs : []).some((t) => s.masterySpent[t] > 0) ? { mastSpent: s.techs.slice(0, 99).map((t) => Math.round(s.masterySpent[t] || 0)) } : {}), // 熟練の使った量(techs と同じ並び・あとでポイントに変える分。2026-11-13・足すだけ)
   ...(s.techFrom && typeof s.techFrom === 'object' && Object.keys(s.techFrom).length ? { techFrom: { ...s.techFrom } } : {}), // 受け継いだ技の元の種(「受け継ぐもの」β3 の試し・足すだけ。techs の技 id → 種)
   ...(s.ending && ['bad', 'good', 'super'].includes(s.ending.kind) ? { ending: s.ending.kind } : {}), // どのエンディングだったか(2026-11-13・足すだけ)
