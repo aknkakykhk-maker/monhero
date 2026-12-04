@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 95bc1aa97678d581
+// source-sha256: eb439db1477b4d97
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -248024,7 +248024,7 @@ const MSX_AX_LINES = Object.freeze({
     first: 'エールがたまったら、ここぞってときに全力で声援するね! まぢで伸びるから!',
     ready: 'エール満タン! いつでも声援いけるよ!',
     stop: 'うぅ…いまはちょっと声が出ないかも。休んだり遊んだりして、元気になったらまたためよ',
-    ep1: '{mon}の好きなこと、わかってきた! 声援にも気持ちがのりそう!',
+    ep1: '{mon}の好きなこと、分かってきた! 声援にも気持ちがのりそう!',
     ep2: '張り切りすぎは注意…だけど、そのぶんエールはいっぱい!',
     ep3: 'お守り(深呼吸)のおかげで、声援がもっと届く気がする!',
     end4: '最後の声援、ちゃんと届いたよね…! {mon}、ありがと!'
@@ -248084,7 +248084,7 @@ const MSX_AX_CSS = `
 .msx .msx-ax{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer}
 .msx .msx-ax .bg{position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,#fdf2f8cc,#f472b6aa 40%,#831843dd);animation:msxAxIn .25s ease-out both}
 .msx .msx-ax .band{position:absolute;left:-10%;right:-10%;top:12%;height:22%;transform:rotate(-8deg);background:repeating-linear-gradient(90deg,#f472b6 0 18px,#fde047 18px 36px,#67e8f9 36px 54px);opacity:.85;animation:msxAxBand .5s ease-out both}
-.msx .msx-ax .band b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:2px #9d174d;letter-spacing:2px;text-shadow:0 3px 0 #9d174d}
+.msx .msx-ax .band b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:5px #9d174d;paint-order:stroke fill;letter-spacing:2px;text-shadow:0 3px 0 #9d174d}
 .msx .msx-ax .who{position:absolute;right:-4%;bottom:0;width:62%;height:78%;overflow:hidden;animation:msxAxSlide .38s cubic-bezier(.2,1.4,.4,1) both}
 .msx .msx-ax .who img{position:absolute;left:0;top:0;width:100%;height:190%;object-fit:contain;object-position:center top;filter:drop-shadow(0 6px 8px #0007)}
 .msx .msx-ax .bub{position:absolute;left:5%;top:40%;max-width:60%;background:#fff;color:#9d174d;border:3px solid #9d174d;border-radius:18px;padding:8px 12px;font-size:24px;font-weight:900;line-height:1.2;animation:msxAxPop .3s .18s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 4px 0 #9d174d}
@@ -248097,12 +248097,13 @@ const MSX_AX_CSS = `
 .msx .msx-ax.kiki .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:msxAxFlash .3s var(--kd,.45s) ease-out both}
 .msx .msx-ax.kiki .who{left:-6%;right:auto;filter:brightness(.15);animation:msxAxKiki .5s var(--kd,.45s) ease-out both}
 .msx .msx-ax.kiki .dots{position:absolute;left:0;right:0;top:44%;text-align:center;color:#e5e7eb;font-size:22px;font-weight:700;letter-spacing:6px;animation:msxAxDots var(--kd,.45s) linear both}
+.msx .msx-ax.kiki .dots{animation-fill-mode:forwards}
 .msx .msx-ax.kiki .bub{left:auto;right:5%;color:#7f1d1d;border-color:#7f1d1d;box-shadow:0 4px 0 #7f1d1d;animation-delay:var(--kd,.45s)}
-.msx .msx-ax.kiki .big{position:absolute;left:0;right:0;top:16%;text-align:center;font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:2px #7f1d1d;text-shadow:0 4px 0 #7f1d1d,0 0 18px #f87171;animation:msxAxHit .4s var(--kd,.45s) cubic-bezier(.2,1.6,.4,1) both}
+.msx .msx-ax.kiki .big{position:absolute;left:0;right:0;top:16%;text-align:center;font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:6px #7f1d1d;paint-order:stroke fill;text-shadow:0 4px 0 #7f1d1d,0 0 18px #f87171;animation:msxAxHit .4s var(--kd,.45s) cubic-bezier(.2,1.6,.4,1) both}
 .msx .msx-ax.short .band,.msx .msx-ax.short .who,.msx .msx-ax.short .cf,.msx .msx-ax.short .lines,.msx .msx-ax.short .dots,.msx .msx-ax.short .prop{display:none}
 .msx .msx-ax.short{--kd:0s}
 .msx .msx-axres{position:absolute;right:6px;top:44px;z-index:6;padding:3px 10px;border-radius:999px;font-weight:900;font-size:14px;color:#422006;background:linear-gradient(135deg,#fde047,#f59e0b);border:2px solid #fff;box-shadow:0 0 10px #fde047}
-.msx .v-log b.gu.ax{color:#fbbf24;text-shadow:0 0 6px #f59e0b}
+.msx .v-log b.gu.ax{color:#c2410c;background:linear-gradient(transparent 55%,#fde68a 55%);padding:0 2px}
 .msx .v-log .msx-axmul{margin-left:6px;padding:0 6px;border-radius:6px;background:#f59e0b;color:#fff;font-size:11px;font-weight:900}
 @keyframes msxAxPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes msxAxIn{from{opacity:0}to{opacity:1}}
@@ -248114,7 +248115,7 @@ const MSX_AX_CSS = `
 @keyframes msxAxLines{0%{opacity:0;transform:scale(1.6)}30%{opacity:.95}100%{opacity:.55;transform:scale(1)}}
 @keyframes msxAxFlash{0%{opacity:.9}100%{opacity:0}}
 @keyframes msxAxKiki{0%{filter:brightness(.15);transform:translateX(-30%)}100%{filter:brightness(1);transform:none}}
-@keyframes msxAxDots{0%{opacity:0}30%{opacity:1}100%{opacity:1}}
+@keyframes msxAxDots{0%{opacity:0}30%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @keyframes msxAxHit{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.msx .msx-ax *{animation-duration:.01s !important;animation-delay:0s !important}}
 `;
@@ -248153,13 +248154,13 @@ function MsxAxChip({
       className: "v-chip-sub"
     }, stop ? 'ストレスが高くて、いまはたまらない' : can && can.ok ? `${N.ico} ${N.name}ができる` : `あと${Math.max(0, need - e)}で ${N.name}`));
   }
-  const line = can && can.line ? can.line : 0.7;
+  const line = can && can.line ? can.line : 90;
   return React.createElement("span", {
     className: `v-chip msx-axchip kiki${can && can.ok ? ' rdy' : ' dim'}`,
     "data-msx-ax-chip": "kiki"
   }, N.ico, " ", N.name, React.createElement("small", {
     className: "v-chip-sub"
-  }, can && can.ok ? 'いま使える' : `体力${Math.round(line * 10)}割から`));
+  }, can && can.ok ? 'いま使える' : `体力${line}から`));
 }
 function MsxAxToggle({
   s,
@@ -248172,7 +248173,7 @@ function MsxAxToggle({
   const N = MSX_AX_NAME[s.aid];
   const can = pv && pv.ax ? pv.ax : msxAxCan(s);
   const ok = !!(can && can.ok);
-  const sub = s.aid === 'mua' ? `エール ${Math.round(Number(s.ax3.e) || 0)}/${can && can.need ? can.need : 5}` : ok ? `伸び ×${pv && pv.ax && pv.ax.mul ? pv.ax.mul : 2.4}` : `体力${Math.round((can && can.line ? can.line : 0.7) * 10)}割から`;
+  const sub = s.aid === 'mua' ? `エール ${Math.round(Number(s.ax3.e) || 0)}/${can && can.need ? can.need : 5}` : ok ? `伸び ×${pv && pv.ax && pv.ax.mul ? pv.ax.mul : 2.4}` : `体力${can && can.line ? can.line : 90}から`;
   return React.createElement("button", {
     type: "button",
     className: `msx-axtg${s.aid === 'kiki' ? ' kiki' : ''}${on && ok ? ' on' : ''}`,
