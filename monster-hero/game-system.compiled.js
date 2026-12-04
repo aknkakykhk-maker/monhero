@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3fbcb0d7929bc0b6
+// source-sha256: fd69c5e405f38f20
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -214360,6 +214360,53 @@ function AssistantLifeSleepEyes({
     })));
   }));
 }
+const ASSISTANT_LIFE_SLEEP_FACE = Object.freeze({
+  'santa/atsu': {
+    top: 0.011,
+    eye: 0.124,
+    chin: 0.158,
+    m: 0.28
+  },
+  'santa/erubin': {
+    top: 0.071,
+    eye: 0.150,
+    chin: 0.206,
+    m: 0.424
+  },
+  'santa/momosuke': {
+    top: 0.19,
+    eye: 0.279,
+    chin: 0.33,
+    m: 0.6
+  },
+  'santa/kyuko': {
+    top: 0.09,
+    eye: 0.201,
+    chin: 0.247,
+    m: 0.342
+  },
+  'santa/sorashido': {
+    top: 0.011,
+    eye: 0.124,
+    chin: 0.165,
+    m: 0.32
+  },
+  'santa/dra': {
+    head: true,
+    top: 0.25,
+    eye: 0.49,
+    chin: 0.80,
+    m: 1.42
+  }
+});
+const assistantLifeSleepFaceOwn = src => {
+  const m = /\/assistant\/((?:[a-z0-9-]+\/)?[a-z]+)_sleep\.(?:png|webp)/i.exec(String(src || ''));
+  return m ? ASSISTANT_LIFE_SLEEP_FACE[m[1]] || null : null;
+};
+const assistantLifeSleepBaseSrc = src => {
+  const s = String(src || '');
+  return /_sleep\.(png|webp)(?:[?#].*)?$/i.test(s) ? s.replace(/_sleep\.(png|webp)/i, '_normal.$1') : null;
+};
 function AssistantLifeRoomBed({
   id,
   W,
@@ -214383,17 +214430,23 @@ function AssistantLifeRoomBed({
     const a = assistantById(pid);
     if (!a) return null;
     const src = assistantLifeSleepSrc(pid, assistantFullImage(a, 'normal'));
+    const own = assistantLifeSleepFaceOwn(src);
     return {
       pid,
       who: a,
       src,
-      face: assistantLifeRoomFaceOf(pid, src)
+      own: !!own,
+      face: own || assistantLifeRoomFaceOf(pid, src)
     };
   }).filter(Boolean);
   const key = items.map(x => x.src).join('|');
+  const boxOf = src => typeof assistantLifeStandBox === 'function' ? assistantLifeStandBox(src) : Promise.resolve(null);
   React.useEffect(() => {
     let alive = true;
-    Promise.all(items.map(x => typeof assistantLifeStandBox === 'function' ? assistantLifeStandBox(x.src) : Promise.resolve(null))).then(bs => {
+    Promise.all(items.map(x => {
+      const base = x.own ? null : assistantLifeSleepBaseSrc(x.src);
+      return Promise.all([boxOf(x.src), base ? boxOf(base) : null]).then(([b, nb]) => b && nb && Math.abs(nb.ar - b.ar) / b.ar < 0.02 ? nb : b);
+    })).then(bs => {
       if (!alive) return;
       const o = {};
       items.forEach((x, i) => {
@@ -214413,6 +214466,58 @@ function AssistantLifeRoomBed({
   }, [key]);
   const F = Math.min(30, W * 0.078);
   const night = look === 'night';
+  const heads = items.map((x, i) => {
+    const box = boxes[x.src];
+    if (!box) return null;
+    const r = assistantLifeRoomPlace({
+      ...x,
+      box
+    }, F, 0, 0);
+    const U = r.U || F * 2.63;
+    const cw0 = U * 1.2,
+      ch0 = U * 1.32;
+    const ex = 0.38 * U,
+      ey = 0.18 * U,
+      cw = cw0 + ey * 2,
+      ch = ch0 + ex,
+      y0 = -0.22 * U - ex;
+    const cx = pillow.left + ch0 / 2 + 2 + i * 14 - ex / 2,
+      cy = pillow.top + pillow.h * 0.6 - cw0 / 2 - i * 6;
+    const fadeAt = `${((0.82 * ch0 + ex) / ch * 100).toFixed(1)}%`;
+    const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent)`;
+    const imgLeft = r.left + cw / 2;
+    const k = 1;
+    const eyeOrigin = `${((box.l + box.r) / 2 * 100).toFixed(1)}% ${((box.t + (x.face.eye || 0.33) * (box.b - box.t)) * 100).toFixed(1)}%`;
+    const shrink = k < 0.999 ? {
+      transform: `scale(${k.toFixed(3)})`,
+      transformOrigin: eyeOrigin
+    } : {};
+    const vis = (box.b - box.t) * r.height,
+      imgTop = r.top - y0,
+      eyeF = x.face.eye || 0.33;
+    const chinF = Number.isFinite(x.face.chin) ? x.face.chin : Math.min(1, eyeF + (eyeF - (x.face.top || 0)) * 0.9);
+    const yAt = f => imgTop + (box.t + eyeF * (box.b - box.t)) * r.height + (f - eyeF) * vis * k - ch / 2;
+    const S = Math.sin(78 * Math.PI / 180);
+    return {
+      x,
+      i,
+      box,
+      r,
+      cw,
+      ch,
+      y0,
+      cx,
+      cy,
+      fadeAt,
+      feather,
+      imgLeft,
+      shrink,
+      k,
+      eyeX: cx + yAt(eyeF) * S,
+      chinX: cx + yAt(chinF) * S,
+      topX: cx + yAt(x.face.top || 0) * S
+    };
+  }).filter(Boolean);
   return React.createElement("div", {
     "aria-hidden": "true",
     "data-assistant-life-roomview-front": "bed",
@@ -214539,37 +214644,23 @@ function AssistantLifeRoomBed({
         filter: night ? 'brightness(.78)' : undefined
       }
     }));
-  }), items.map((x, i) => {
-    const box = boxes[x.src];
-    if (!box) return null;
-    const r = assistantLifeRoomPlace({
-      ...x,
-      box
-    }, F, 0, 0);
-    const U = r.U || F * 2.63;
-    const cw0 = U * 1.2,
-      ch0 = U * 1.32;
-    const ex = 0.38 * U,
-      ey = 0.18 * U,
-      cw = cw0 + ey * 2,
-      ch = ch0 + ex,
-      y0 = -0.22 * U - ex;
-    const cx = pillow.left + ch0 / 2 + 2 + i * 14 - ex / 2,
-      cy = pillow.top + pillow.h * 0.6 - cw0 / 2 - i * 6;
-    const fadeAt = `${((0.82 * ch0 + ex) / ch * 100).toFixed(1)}%`;
-    const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent)`;
-    const imgLeft = r.left + cw / 2;
-    const fullBody = (box.b - box.t) * r.height > 2.2 * (box.r - box.l) * r.width;
-    const visH = r.height * (box.b - box.t),
-      k = fullBody ? 1 : Math.min(1, 2.0 * U / Math.max(1, visH));
-    const eyeOrigin = `${((box.l + box.r) / 2 * 100).toFixed(1)}% ${((box.t + (x.face.eye || 0.33) * (box.b - box.t)) * 100).toFixed(1)}%`;
-    const shrink = k < 0.999 ? {
-      transform: `scale(${k.toFixed(3)})`,
-      transformOrigin: eyeOrigin
-    } : {};
+  }), heads.map(({
+    x,
+    r,
+    cw,
+    ch,
+    y0,
+    cx,
+    cy,
+    feather,
+    imgLeft,
+    shrink,
+    k
+  }) => {
     return React.createElement("div", {
       key: x.pid,
       "data-assistant-life-roomview-sleeper": x.pid,
+      "data-sleep-k": k.toFixed(2),
       style: {
         position: 'absolute',
         left: cx - cw / 2,
@@ -214610,13 +214701,11 @@ function AssistantLifeRoomBed({
       }
     }));
   }), (() => {
-    const U = U0(F),
-      ch = U * 1.32,
-      cw = U * 1.2;
-    const headLeft = pillow.left + 2,
-      cy = pillow.top + pillow.h * 0.6 - cw / 2;
-    const qx = items.length ? headLeft + 1.0 * U : pillow.left + pillow.w * 0.62;
-    const qTop = items.length ? cy - cw * 0.42 : mattTop - 30;
+    const U = U0(F);
+    const h0 = heads[0];
+    const qx = h0 ? h0.eyeX + 0.6 * (h0.chinX - h0.eyeX) : pillow.left + pillow.w * 0.62;
+    const Lh = h0 ? Math.min(U * 0.8, Math.max(U * 0.4, h0.chinX - h0.topX)) : U * 0.6;
+    const qTop = items.length ? mattTop + 2 - 0.95 * Lh : mattTop - 30;
     const qw = Math.max(60, left + bw - 14 - qx),
       qh = Math.max(50, mattTop + 34 - qTop);
     const pid = `mhlq-${id}`;
@@ -214862,11 +214951,13 @@ function AssistantLifeRoomScene({
     if (!a) return null;
     const s0 = assistantFullImage(a, sleepIds.includes(pid) ? 'normal' : 'happy'),
       src = sleepIds.includes(pid) ? assistantLifeSleepSrc(pid, s0) : s0;
+    const own = assistantLifeSleepFaceOwn(src);
     return {
       pid,
       who: a,
       src,
-      face: assistantLifeRoomFaceOf(pid, src)
+      own: !!own,
+      face: own || assistantLifeRoomFaceOf(pid, src)
     };
   }).filter(Boolean);
   const [boxes, setBoxes] = React.useState({});
