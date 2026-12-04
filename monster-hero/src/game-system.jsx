@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 444fddb042c273cc
+// generated-sha256: e84427520252c08c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -15471,42 +15471,92 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
 
 // 表示を待たせず、ブラウザキャッシュとデコードだけを少しずつ先へ進める画像キュー。
 // URLそのものをキーにして、Reactの再描画や複数の優先グループに同じ画像が含まれても1回だけ取得する。
+// 2026-12-05 r1205-010(社長「画面切り替わり後の画像系の表示が遅い」): 裏の先読みが回線を取り合い、
+//   開いた画面の絵が順番待ちになっていた(docs/progress/image-load-delay-2026-12-05)。
+//   急ぎ(urgent・タイトル中の HOME の絵)は今までどおり2枚ずつ。それ以外は1枚ずつにし、
+//   画面に見えている絵がまだ読み込み中のあいだは待つ(その画面の絵を先に出す)。待つのは続けて最大8秒まで。
+//   先読みの1枚を取っている途中で画面の絵が読み込みを始めたら、その1枚は取り消して後回しにする
 const imagePreloadQueue = (() => {
   const queued = new Set();
+  const urgentPending = [];
   const pending = [];
   let active = 0;
   let scheduled = false;
+  let yieldingSince = 0;
+  let gaveUp = false; // 8秒待っても画面の絵が読み終わらないとき。読み終わるまで取り消しをしない(取り消しの繰り返しを防ぐ)
   const MAX_CONCURRENT = 2;
+  const LOW_CONCURRENT = 1;
+  const YIELD_RETRY_MS = 300;
+  const YIELD_MAX_MS = 8000;
   const scheduleIdle = (callback) => {
     if (typeof window.requestIdleCallback === 'function') return window.requestIdleCallback(callback, { timeout: 500 });
     return window.setTimeout(() => callback({ didTimeout:true, timeRemaining:()=>0 }), 32);
   };
+  // 画面に見えている <img> で、まだ読み終わっていない物があるか
+  const screenImagesLoading = () => {
+    try {
+      const h = window.innerHeight || 0, w = window.innerWidth || 0;
+      for (const im of document.images) {
+        if (im.complete) continue;
+        const r = im.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < h && r.left < w) return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+  const start = (url, low = false) => {
+    active += 1;
+    const image = new Image();
+    let settled = false;
+    let watch = 0;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (watch) window.clearInterval(watch);
+      image.onload = null;
+      image.onerror = null;
+      active -= 1;
+      requestRun();
+    };
+    // 裏の先読み(1枚ずつの側)を取っている途中で、画面に見えている絵が読み込みを始めたら、取るのをやめて列の先頭へ戻す
+    //   (画面を切り替えた直後に、先読みの1枚が回線を使い切らないように)
+    if (low) watch = window.setInterval(() => {
+      if (settled || gaveUp || !screenImagesLoading()) return;
+      try { image.src = ''; } catch (e) {}
+      pending.unshift(url);
+      finish();
+    }, 150);
+    image.onload = () => {
+      if (typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
+      else finish();
+    };
+    image.onerror = finish;
+    image.src = url;
+    if (image.complete) image.onload();
+  };
   const run = () => {
     scheduled = false;
-    while (active < MAX_CONCURRENT && pending.length) {
-      const url = pending.shift();
-      active += 1;
-      const image = new Image();
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        image.onload = null;
-        image.onerror = null;
-        active -= 1;
-        requestRun();
-      };
-      image.onload = () => {
-        if (typeof image.decode === 'function') image.decode().catch(()=>{}).then(finish);
-        else finish();
-      };
-      image.onerror = finish;
-      image.src = url;
-      if (image.complete) image.onload();
+    while (active < MAX_CONCURRENT && urgentPending.length) start(urgentPending.shift());
+    if (urgentPending.length || !pending.length || active >= LOW_CONCURRENT) return;
+    const loading = screenImagesLoading();
+    if (!loading) gaveUp = false;
+    if (loading && !gaveUp) {
+      const now = Date.now();
+      if (!yieldingSince) yieldingSince = now;
+      if (now - yieldingSince < YIELD_MAX_MS) {
+        scheduled = true;
+        window.setTimeout(() => { scheduled = false; requestRun(); }, YIELD_RETRY_MS);
+        return;
+      }
+      gaveUp = true;
     }
+    yieldingSince = 0;
+    start(pending.shift(), true);
   };
   const requestRun = () => {
-    if (scheduled || active >= MAX_CONCURRENT || !pending.length) return;
+    if (scheduled) return;
+    if (!urgentPending.length && (!pending.length || active >= LOW_CONCURRENT)) return;
+    if (urgentPending.length && active >= MAX_CONCURRENT) return;
     scheduled = true;
     scheduleIdle(run);
   };
@@ -15518,7 +15568,7 @@ const imagePreloadQueue = (() => {
         queued.add(url);
         additions.push(url);
       });
-      if (urgent) pending.unshift(...additions);
+      if (urgent) urgentPending.push(...additions);
       else pending.push(...additions);
       requestRun();
     },
@@ -153875,8 +153925,10 @@ function MonsterHeroGame() {
       ...(Array.isArray(bondLevelRows) ? bondLevelRows : []),
       ...Object.values(bondRankingData || {}).flat(),
     ];
+    // 持っていない着せ替えの顔アイコン(約160枚・十数MB)は、ここでは読まない(アイコンを選ぶ画面を開いたときに読む)。
+    //   2026-12-05 r1205-010: 起動直後に回線を占めて、開いた画面の絵が遅れていた
     const rankingIconUrls = [
-      ...breederIconOptions({ includeUnowned:true }).map(option=>option.src),
+      ...breederIconOptions({ ownedMarketIconIds: expandOwnedMarketIcons(ownedMarketIcons) }).map(option=>option.src),
       ...rankingEntries.map(entry=>resolveIconUrl(entry?.icon)),
     ];
     imagePreloadQueue.add(rankingIconUrls);
@@ -153895,7 +153947,7 @@ function MonsterHeroGame() {
     imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
     imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
     imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly)));
-  }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons]);
+  }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons, ownedMarketIcons]);
   const openPastureSettings = () => { setDraftHomePastureIds([...homePastureIds]); setGameState('PASTURE_SETTINGS'); };
   const toggleDraftPasture = (id) => setDraftHomePastureIds(prev => {
     const key=String(id);

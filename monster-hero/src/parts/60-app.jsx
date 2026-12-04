@@ -4982,8 +4982,10 @@ function MonsterHeroGame() {
       ...(Array.isArray(bondLevelRows) ? bondLevelRows : []),
       ...Object.values(bondRankingData || {}).flat(),
     ];
+    // 持っていない着せ替えの顔アイコン(約160枚・十数MB)は、ここでは読まない(アイコンを選ぶ画面を開いたときに読む)。
+    //   2026-12-05 r1205-010: 起動直後に回線を占めて、開いた画面の絵が遅れていた
     const rankingIconUrls = [
-      ...breederIconOptions({ includeUnowned:true }).map(option=>option.src),
+      ...breederIconOptions({ ownedMarketIconIds: expandOwnedMarketIcons(ownedMarketIcons) }).map(option=>option.src),
       ...rankingEntries.map(entry=>resolveIconUrl(entry?.icon)),
     ];
     imagePreloadQueue.add(rankingIconUrls);
@@ -5002,7 +5004,7 @@ function MonsterHeroGame() {
     imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
     imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
     imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly)));
-  }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons]);
+  }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons, ownedMarketIcons]);
   const openPastureSettings = () => { setDraftHomePastureIds([...homePastureIds]); setGameState('PASTURE_SETTINGS'); };
   const toggleDraftPasture = (id) => setDraftHomePastureIds(prev => {
     const key=String(id);
