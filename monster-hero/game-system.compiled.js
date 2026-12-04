@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5dcb8faab5d80be1
+// source-sha256: 5db7e9f2a3757ae3
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7003,7 +7003,7 @@ const RHYTHM_GENRES = Object.freeze([Object.freeze({
 }), Object.freeze({
   id: 'boss',
   label: 'ボス曲',
-  note: '止まる・速さが変わる・戻るなど、ノーツの流れが変わる曲',
+  note: 'ノーツの流れが変わる仕掛けのある曲など、とくに手ごわい曲',
   tag: 'boss'
 }), Object.freeze({
   id: 'event',
@@ -7021,7 +7021,9 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   grievous_lady: Object.freeze(['boss']),
   evans: Object.freeze(['boss']),
   lamia: Object.freeze(['boss']),
-  three_y_three_s: Object.freeze(['boss'])
+  three_y_three_s: Object.freeze(['boss']),
+  humanoid: Object.freeze(['boss']),
+  freedom_dive: Object.freeze(['boss'])
 });
 const rhythmSongGenreTags = song => {
   const tags = song && RHYTHM_SONG_GENRE_TAGS[song.songId];

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ca539e46d84cfa1d
+// generated-sha256: 95f79572d497b0fa
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5126,14 +5126,15 @@ const RHYTHM_SORT_IDS = Object.freeze(RHYTHM_SORT_ORDERS.map(item => item.id));
 const RHYTHM_GENRES = Object.freeze([
   Object.freeze({ id:'all',      label:'ALL',        note:'遊べる曲を全部' }),
   // ボス曲(2026-12-04・社長「ジャンルでとりあえずボス曲だけ作ろうか」・台帳 r1204-038)。曲は下の RHYTHM_SONG_GENRE_TAGS の 'boss'
-  Object.freeze({ id:'boss',     label:'ボス曲',     note:'止まる・速さが変わる・戻るなど、ノーツの流れが変わる曲', tag:'boss' }),
+  Object.freeze({ id:'boss',     label:'ボス曲',     note:'ノーツの流れが変わる仕掛けのある曲など、とくに手ごわい曲', tag:'boss' }),
   Object.freeze({ id:'event',    label:'イベント',   note:'いま開催しているイベントの対象曲', whileEvent:true }),
   Object.freeze({ id:'favorite', label:'お気に入り', note:'♡を付けた曲', favorite:true }),
 ]);
 // 曲に付ける印(ジャンルの tag)。書いていない曲は 'original'。**曲のジャンルはここ1か所だけで決まる。**
 // ★tag で見分けるジャンルを足すときは、上の一覧へ1件足して、ここへ曲ごとの印を1行ずつ書く。
 //   1曲に2つ以上付けてよい(例: Object.freeze(['boss','collab']))。
-// ★ボス曲(2026-12-04 r1204-038): 譜面に止まる・速さが変わる・戻るの変動ギミック(scrollChanges)を持つ曲。
+// ★ボス曲(2026-12-04 r1204-038): 譜面に止まる・速さが変わる・戻るの変動ギミック(scrollChanges)を持つ曲と、
+//   社長が選んだ手ごわい曲(ヒューマノイド・FREEDOM DiVE↓。仕掛けは無い)。
 //   新しいボス曲を足したら、ここへ1行足す(例: nnrt: Object.freeze(['boss']))。
 //   見落としは tools/mode/rhythm-song-genre-check.js が止める(変動ギミックを持つのに印の無い曲)。
 const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
@@ -5142,6 +5143,8 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   evans:           Object.freeze(['boss']),
   lamia:           Object.freeze(['boss']),
   three_y_three_s: Object.freeze(['boss']),
+  humanoid:        Object.freeze(['boss']),
+  freedom_dive:    Object.freeze(['boss']),
 });
 const rhythmSongGenreTags = song => {
   const tags = song && RHYTHM_SONG_GENRE_TAGS[song.songId];
