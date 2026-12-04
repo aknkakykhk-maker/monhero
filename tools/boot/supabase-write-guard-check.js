@@ -33,6 +33,8 @@ check('① 自動操作: 読む(GET・HEAD)は通す', !blocked(true, undefined,
 check('① 自動操作: PATCH・DELETE も止める', blocked(true, undefined, T('breeder_profiles?id=eq.1'), 'PATCH') && blocked(true, undefined, T('breeder_profiles?id=eq.1'), 'DELETE'));
 check('② 集計を読む rpc は通す', !blocked(true, undefined, T('rpc/rhythm_week_score_totals?select=x'), 'POST') && !blocked(true, undefined, T('rpc/rhythm_event_totals'), 'POST'));
 check('② 表へ書く rpc(マルチの強さの点数)は止める', blocked(true, undefined, T('rpc/card_battle_pvp_report'), 'POST'));
+// モンサク・事件簿のランキングへ書く rpc も止める(2026-12-05 r1205-006: 撮影の道具の試しの記録が本番のモンサクのランキングに入っていた)
+check('② ランキングへ書く rpc(モンサク・事件簿)も止める', ['monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'xmas_novel_rank_submit'].every((f) => blocked(true, undefined, T(`rpc/${f}`), 'POST')) && !blocked(false, undefined, T('rpc/monsuc_rank_submit_beta3'), 'POST'));
 check('③ 差し替えた検査(true)は全部通す', !blocked(true, true, T('card_battle_ranks_v2'), 'POST') && !blocked(true, true, T('rpc/card_battle_pvp_report'), 'POST'));
 check('③ 表の名前を並べたときは、並べた物だけ通す', !blocked(true, ['card_battle_ranks'], T('card_battle_ranks_v2'), 'POST') && blocked(true, ['card_battle_ranks'], T('breeder_profiles'), 'POST')
   && !blocked(true, ['card_battle_pvp_report'], T('rpc/card_battle_pvp_report'), 'POST') && blocked(true, ['bond_levels'], T('rpc/card_battle_pvp_report'), 'POST'));
