@@ -20304,6 +20304,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           https だけ通し、target="_blank" と rel="noopener noreferrer" を必ず付ける
                           (開いた先からこのページを触られないようにするため)。
                           リンクは更新履歴のエントリに link:{url,label} と書いたときだけ出る */}
+                      {/* ヘルプの頁へ飛ぶボタン(r1205-002)。項目に helpId を書いたときだけ。印で隠れた頁・無い頁は出さない */}
+                      {(()=>{const loc=helpLocateTopic(c.helpId);return loc?<button type="button" data-changelog-help-link data-help-id={loc.topicId} onClick={()=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}
+                        style={{display:'block',width:'100%',minHeight:44,marginTop:8,borderRadius:10,border:'1px solid #c4b5fd88',background:'#312e81',color:'#fff',fontSize:13,fontWeight:900}}>📖 詳しく見る(ヘルプ)</button>:null;})()}
                       {changelogSafeLink(c.link)&&<a data-changelog-link
                         href={changelogSafeLink(c.link)} target="_blank" rel="noopener noreferrer">
                         {(c.link&&c.link.label)||'詳しく見る'} ↗

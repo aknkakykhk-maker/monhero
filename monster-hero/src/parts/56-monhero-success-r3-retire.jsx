@@ -301,19 +301,33 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     return <MsxR3Frame run={run} back="" onBack={() => setStep('done')} right={right} body={<MsxBest3 b={res.best3} run={run}/>} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('done')} data-msx-best3-next>次へ ▶</button></div>}/>;
   }
   if (step === 'done') {
-    const rankRes = rankFix || (res && res.rank) || null;
+    // 育成完了(r1205-006 社長「下の文字のはみ出し・サイズバランスが悪い・手抜き感」): 場面は「育成完了!」の帯だけにし、
+    //   名前・評価・総合力・順位はその下の見せ場の札に大きく。ボックスの数は札の下の1行。下のボタンは2つ同じ幅で字が必ず収まる
+    // window.__MSX_SHOT_RANK は撮影の道具(success-r3-shoot.js)だけが入れる(通信せずにランキングの欄の見え方を撮る)
+    const rankRes = (typeof window !== 'undefined' && window.__MSX_SHOT_RANK) || rankFix || (res && res.rank) || null;
+    const nm = run.nick || msxMonName(ws.species);
+    const sp = msxMonName(ws.species); // 種族は名前と同じでも出す(r1205-007 補足: 名前を付けたときだけ足すと札の形がそろわない)
+    const plain = grade.label === `${grade.rank}${grade.step}`;
+    const rk = rankRes && rankRes.ok ? { v: rankRes.placeAll ? `${msxFmt(rankRes.placeAll)}位` : '登録済み', s: rankRes.placeAll ? '全体' : '' }
+      : rankRes && rankRes.pending ? { v: '登録待ち', s: 'つながったら送る', w: true }
+      : rankRes && !['off', 'skip'].includes(rankRes.reason) ? { v: '載せられず', s: '', w: true } : null;
     const body = (<>
-      <div className="v-scene" style={{ flex: '1 1 0', minHeight: 260 }}><img className="bg" src={msxSceneBg().bg} alt=""/><div className="sh"/><div className="v-burst"/>
+      <div className="v-scene r3-done-scn" style={{ flex: '1 1 0', minHeight: 200 }}><img className="bg" src={msxSceneBg().bg} alt=""/><div className="sh"/><div className="v-burst"/>
         <div className="gr"/><MsxMonArt run={run} className="mon"/>
-        <div className="v-stamp msx-pop" style={{ top: '6%', fontSize: 30 }}>育成完了!<small>{run.nick || msxMonName(ws.species)}・評価 {grade.label}・総合力 {msxFmt(ev.power)}</small></div></div>
+        <div className="r3-done-band msx-pop" data-msx-r3-done-band><b>育成完了!</b></div></div>
+      {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="retire" title="育成完了!" sub={`${nm}・評価 ${grade.label}`} species={ws.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
+      <div className="v-card r3-done" data-msx-r3-done>
+        <div className="nm"><b>{nm}</b>{sp ? <small>{sp}</small> : null}</div>
+        <div className={`r3-done-t${rk ? '' : ' two'}`}>
+          <div className="t gd"><small>評価</small><b>{plain ? grade.rank : grade.label}{plain ? <span className="st">{grade.step}</span> : null}</b></div>
+          <div className="t v-num"><small>総合力</small><b>{msxFmt(ev.power)}</b></div>
+          {rk ? <div className={`t rk${rk.w ? ' w' : ''}`} data-msx-r3-done-rank><small>🏆 ランキング</small><b>{rk.v}</b>{rk.s ? <i>{rk.s}</i> : null}</div> : null}
+        </div>
+        <div className="bx">🐾 マスモンボックス <b>{box ? box.mons.length : '…'}</b> / {box ? box.cap : '…'}体</div>
+      </div>
       <MsxSay aid={ws.aid} ex="happy" text="「おつかれさま! 次の育成で、編成に入れてあげてね」"/>
-      {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="retire" title="育成完了!" sub={`${run.nick || msxMonName(ws.species)}・評価 ${grade.label}`} species={ws.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
-      <div className="v-card"><div className="v-kv"><b style={{ width: 'auto', whiteSpace: 'nowrap' }}>マスモンボックス</b><span>{box ? `${box.mons.length} / ${box.cap}体` : '…'}</span></div></div>
-      {rankRes && rankRes.ok ? <div className="v-card"><div className="sub">🏆 ランキングに登録しました{rankRes.placeAll ? `(全体 ${rankRes.placeAll}位)` : ''}</div></div> : null}
-      {rankRes && !rankRes.ok && rankRes.pending ? <div className="v-card"><div className="sub">⏳ ランキングの登録待ちです。つながったら自動で送ります</div></div> : null}
-      {rankRes && !rankRes.ok && !rankRes.pending && !['off', 'skip'].includes(rankRes.reason) ? <div className="v-card"><div className="sub">この記録はランキングに載せられませんでした</div></div> : null}
     </>);
-    return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft"><button type="button" onClick={() => setShowBox(true)}>🐾 マスモンボックスを見る</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>モンサクルームへ ▶</button></div>}/>;
+    return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft r3-done-ft"><button type="button" onClick={() => setShowBox(true)} data-msx-r3-done-box>マスモンボックス</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>モンサクルームへ ▶</button></div>}/>;
   }
   const body = (<>
     <div className="v-pt"><div className="n">アシストポイント<b>{left}<small style={{ fontSize: 11, color: '#cbd5e1' }}> / {points}</small></b></div>

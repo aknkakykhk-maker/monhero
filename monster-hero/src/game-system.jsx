@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 2de0b9f4faa54d15
+// generated-sha256: e84427520252c08c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -13545,6 +13545,12 @@ const HELP_GUIDE = ((typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HEL
 const HELP_GUIDE_INTRO = (typeof HELP_INTRO !== 'undefined' && HELP_INTRO) || '';
 const helpCategoryById = (id) => HELP_GUIDE.find(c => c.id === id) || null;
 const helpTopicById = (categoryId, topicId) => ((helpCategoryById(categoryId) || {}).topics || []).find(t => t.id === topicId) || null;
+// 更新履歴の項目の helpId(ヘルプの頁の id)から、頁を開くための {catId, topicId} を引く。印で隠れた頁・無い id は null(ボタンを出さない)
+const helpLocateTopic = (topicId) => {
+  if (typeof topicId !== 'string' || !topicId) return null;
+  const cat = HELP_GUIDE.find(c => (c.topics || []).some(t => t.id === topicId));
+  return cat ? { catId: cat.id, topicId } : null;
+};
 // ヘルプの🆕(2026-10-18 社長「新しくヘルプに載ったやつは🆕のマークみたいなのつけといて」)。
 // トピックの added(載せた日・JST)から HELP_NEW_DAYS 日のあいだ、まだ開いていなければ一覧に🆕を付ける。
 // 開いたトピックは新しいキー mh_help_new_seen_v1(トピックidの配列)に覚える(保存の読み書きは 20-market-notices-help.jsx)。既存のキーには触らない(CLAUDE.md ⑦)
@@ -21464,7 +21470,9 @@ const SB_HEADERS = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' 
 // ビートランク・カードランクの行を書く関数(2026-10-29)も、表へ書くのでここで止める
 const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank_put', 'card_rank_put', 'card_deck_replay_put',
   // 個人杯のごほうび・参加費・主催仲間(99-card-cup-prize。2026-10-31)
-  'card_cup_deposit', 'card_cup_join_pay', 'card_cup_claim', 'card_cup_prize_set', 'card_cup_cohost_invite', 'card_cup_cohost_answer', 'card_cup_cohost_remove']);
+  'card_cup_deposit', 'card_cup_join_pay', 'card_cup_claim', 'card_cup_prize_set', 'card_cup_cohost_invite', 'card_cup_cohost_answer', 'card_cup_cohost_remove',
+  // モンサクのランキング・事件簿のランキング(2026-12-05 r1205-006: 撮影の道具の試しの記録が β2 のランキングに80件入っていた)
+  'monsuc_rank_submit', 'monsuc_rank_submit_beta2', 'monsuc_rank_submit_beta3', 'xmas_novel_rank_submit']);
 const sbAutomationWriteBlocked = (url, method) => {
   try {
     if (typeof navigator === 'undefined' || navigator.webdriver !== true) return false;
@@ -94028,16 +94036,60 @@ function AssistantLifeSleepEyes({ pid, src, w, h, style }) {
     </svg>);
 }
 
+// 寝顔の絵が元の絵とちがう姿の組(クリスマスの服の寝顔は、座った姿・うつむいた姿の別の絵)の顔の点。寝顔の絵の見えている体で測った(r1205-009・目盛りつきで切り出して手で読んだ)。
+//   キーは絵の置き場所(◯◯ は助手の絵の接頭辞)。top は頭のてっぺん(帽子を除く。ももすけは大きな帽子の下の髪が目から遠く、枠の外へ顔が出たので、目から顔0.6個ぶん上に置いた)。m は、元の絵の m に「目から顎の長さ」の比を掛けたもの(元の絵と顔の大きさがそろう)(ももすけは並べて見て顔が大きかったので 0.6 に)。ドラは顔だけの絵(head)。
+//   ここに無い寝顔の絵は、元の絵と同じキャンバス・同じ顔の位置なので、元の絵の顔の表と見えている体を使う
+const ASSISTANT_LIFE_SLEEP_FACE = Object.freeze({
+  'santa/atsu': { top: 0.011, eye: 0.124, chin: 0.158, m: 0.28 },
+  'santa/erubin': { top: 0.071, eye: 0.150, chin: 0.206, m: 0.424 },
+  'santa/momosuke': { top: 0.19, eye: 0.279, chin: 0.33, m: 0.6 },
+  'santa/kyuko': { top: 0.09, eye: 0.201, chin: 0.247, m: 0.342 },
+  'santa/sorashido': { top: 0.011, eye: 0.124, chin: 0.165, m: 0.32 },
+  'santa/dra': { head: true, top: 0.25, eye: 0.49, chin: 0.80, m: 1.42 },
+});
+const assistantLifeSleepFaceOwn = (src) => { const m = /\/assistant\/((?:[a-z0-9-]+\/)?[a-z]+)_sleep\.(?:png|webp)/i.exec(String(src || '')); return m ? ASSISTANT_LIFE_SLEEP_FACE[m[1]] || null : null; };
+// 寝顔の絵(…/◯◯_sleep.webp)の元の絵(…/◯◯_normal.webp)。寝顔の絵でなければ null
+const assistantLifeSleepBaseSrc = (src) => { const s = String(src || ''); return /_sleep\.(png|webp)(?:[?#].*)?$/i.test(s) ? s.replace(/_sleep\.(png|webp)/i, '_normal.$1') : null; };
 function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
   const bw = Math.min(W * 0.8, 340), left = W / 2 - bw / 2, bottom = floorY + 58, mattTop = bottom - 50;
   const quilt = ASSISTANT_LIFE_ROOM_QUILT[id] || ASSISTANT_LIFE_ROOM_QUILT.mua;
   const pillow = { left: left + 22, top: mattTop - 20, w: Math.min(110, bw * 0.34), h: 36 };
   const [boxes, setBoxes] = React.useState({});
-  const items = sleepers.map(pid => { const a = assistantById(pid); if (!a) return null; const src = assistantLifeSleepSrc(pid, assistantFullImage(a, 'normal')); return { pid, who: a, src, face: assistantLifeRoomFaceOf(pid, src) }; }).filter(Boolean);
+  const items = sleepers.map(pid => { const a = assistantById(pid); if (!a) return null; const src = assistantLifeSleepSrc(pid, assistantFullImage(a, 'normal')); const own = assistantLifeSleepFaceOwn(src); return { pid, who: a, src, own: !!own, face: own || assistantLifeRoomFaceOf(pid, src) }; }).filter(Boolean);
   const key = items.map(x => x.src).join('|');
-  React.useEffect(() => { let alive = true; Promise.all(items.map(x => (typeof assistantLifeStandBox === 'function' ? assistantLifeStandBox(x.src) : Promise.resolve(null)))).then(bs => { if (!alive) return; const o = {}; items.forEach((x, i) => { o[x.src] = bs[i] || { t: 0, b: 1, l: 0, r: 1, ar: 0.7 }; }); setBoxes(o); }); return () => { alive = false; }; }, [key]);
+  // 寝顔の絵(◯◯_sleep)は、元の絵(◯◯_normal)と同じ縦横の比のキャンバスに同じ顔の位置で描いてある(life-sleep-faces-make.js)が、透けていない範囲(見えている体)は元の絵とちがう。
+  //   顔の表(目・顎の高さ)は元の絵の見えている体で測ってあるので、比が同じ組は元の絵の範囲を使う(r1205-009: 寝顔の絵の範囲で置いて、顔が 0.6〜1.4倍にばらついていた)
+  const boxOf = (src) => (typeof assistantLifeStandBox === 'function' ? assistantLifeStandBox(src) : Promise.resolve(null));
+  React.useEffect(() => { let alive = true; Promise.all(items.map(x => { const base = x.own ? null : assistantLifeSleepBaseSrc(x.src); return Promise.all([boxOf(x.src), base ? boxOf(base) : null]).then(([b, nb]) => (b && nb && Math.abs(nb.ar - b.ar) / b.ar < 0.02 ? nb : b)); })).then(bs => { if (!alive) return; const o = {}; items.forEach((x, i) => { o[x.src] = bs[i] || { t: 0, b: 1, l: 0, r: 1, ar: 0.7 }; }); setBoxes(o); }); return () => { alive = false; }; }, [key]);
   const F = Math.min(30, W * 0.078); // 顔の大きさ(m=1 の人の目から顎)。閉じた目が見える大きさ
   const night = look === 'night';
+  // 寝ている頭の置き場所(枠・絵・縮め)と、倒したあとの目・顎・頭のてっぺんの横の位置(px)。掛け布団の端と高さを、この顎と頭の長さに合わせる(r1205-009)
+  const heads = items.map((x, i) => {
+    const box = boxes[x.src]; if (!box) return null;
+    const r = assistantLifeRoomPlace({ ...x, box }, F, 0, 0);
+    const U = r.U || F * 2.63;
+    const cw0 = U * 1.2, ch0 = U * 1.32; // 頭の絵の大きさ(これまでの枠)。頭の位置はここから決める
+    // 枠は頭より広く取り、四角い切れ目を見せない(2026-11-14 社長「寝てるときの表示も上が切れてた」: 頭の上の飾り・角・髪が枠の上で四角く切れていた)。
+    //   上へ 0.38U・左右へ 0.18U ずつ広げ、枠の縁を広く薄く消す(広げすぎると絵の髪・羽まで出て頭が大きく見える・2026-11-15 社長)。頭の位置は変えない(広げた分だけ枠の中心をずらす)
+    const ex = 0.38 * U, ey = 0.18 * U, cw = cw0 + ey * 2, ch = ch0 + ex, y0 = -0.22 * U - ex;
+    // 倒すと縦横が入れかわる(見た目の幅 ch・高さ cw)。頭の後ろを枕の左端に、下端を枕の6割の高さに沈める
+    const cx = pillow.left + ch0 / 2 + 2 + i * 14 - ex / 2, cy = pillow.top + pillow.h * 0.6 - cw0 / 2 - i * 6;
+    const fadeAt = `${(((0.82 * ch0 + ex) / ch) * 100).toFixed(1)}%`; // 顎の側(布団の側)の消え始めは、これまでと同じ位置
+    const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent)`;
+    const imgLeft = r.left + cw / 2;
+    // 寝顔の絵が大きすぎて布団・家具にはみ出す(2026-11-15 社長 r1115-005)ので、見えている部分の高さが 2.0U を超える絵は目の位置で縮めていた。
+    //   2026-12-05 社長「寝るときのみゅあのサイズ感がわるい」(r1205-009): 縮めると顔まで 0.3〜0.6倍になり、みゅあ(0.62)・サンタの服(0.3〜0.4)・ハロウィン(0.47)の頭だけ小さく浮いていた。
+    //   いまは枠(cw×ch)の外を消しているので、はみ出しは枠が止める。顔の大きさは顔の表(目〜顎)どおりのまま、縮めない
+    const k = 1;
+    const eyeOrigin = `${(((box.l + box.r) / 2) * 100).toFixed(1)}% ${((box.t + (x.face.eye || 0.33) * (box.b - box.t)) * 100).toFixed(1)}%`;
+    const shrink = k < 0.999 ? { transform: `scale(${k.toFixed(3)})`, transformOrigin: eyeOrigin } : {};
+    // 倒した頭の目・顎・てっぺんの横の位置: 枠の中の縦の位置 dy(枠の真ん中から)が、-78度まわすと横へ dy×0.978 になる(顔の横の真ん中は枠の真ん中)
+    const vis = (box.b - box.t) * r.height, imgTop = r.top - y0, eyeF = x.face.eye || 0.33;
+    const chinF = Number.isFinite(x.face.chin) ? x.face.chin : Math.min(1, eyeF + (eyeF - (x.face.top || 0)) * 0.9); // 顔だけの絵(ドラ)は顎の点が無い
+    const yAt = (f) => imgTop + (box.t + eyeF * (box.b - box.t)) * r.height + (f - eyeF) * vis * k - ch / 2;
+    const S = Math.sin(78 * Math.PI / 180);
+    return { x, i, box, r, cw, ch, y0, cx, cy, fadeAt, feather, imgLeft, shrink, k, eyeX: cx + yAt(eyeF) * S, chinX: cx + yAt(chinF) * S, topX: cx + yAt(x.face.top || 0) * S };
+  }).filter(Boolean);
   return (
     <div aria-hidden="true" data-assistant-life-roomview-front="bed" className="pointer-events-none absolute inset-0">
       {/* 床の影・脚 */}
@@ -94060,38 +94112,24 @@ function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
           <AssistantLifeSleepGlassesPut pid={x.pid} src={x.src} gw={tw * 0.74} style={{ left: tx + tw * 0.055, top: ty - tw * 0.74 * 0.6, filter: night ? 'brightness(.78)' : undefined }}/>
         </span>); })}
       {/* 寝ている頭(倒して枕の上) */}
-      {items.map((x, i) => {
-        const box = boxes[x.src]; if (!box) return null;
-        const r = assistantLifeRoomPlace({ ...x, box }, F, 0, 0);
-        const U = r.U || F * 2.63;
-        const cw0 = U * 1.2, ch0 = U * 1.32; // 頭の絵の大きさ(これまでの枠)。頭の位置はここから決める
-        // 枠は頭より広く取り、四角い切れ目を見せない(2026-11-14 社長「寝てるときの表示も上が切れてた」: 頭の上の飾り・角・髪が枠の上で四角く切れていた)。
-        //   上へ 0.38U・左右へ 0.18U ずつ広げ、枠の縁を広く薄く消す(広げすぎると絵の髪・羽まで出て頭が大きく見える・2026-11-15 社長)。頭の位置は変えない(広げた分だけ枠の中心をずらす)
-        const ex = 0.38 * U, ey = 0.18 * U, cw = cw0 + ey * 2, ch = ch0 + ex, y0 = -0.22 * U - ex;
-        // 倒すと縦横が入れかわる(見た目の幅 ch・高さ cw)。頭の後ろを枕の左端に、下端を枕の6割の高さに沈める
-        const cx = pillow.left + ch0 / 2 + 2 + i * 14 - ex / 2, cy = pillow.top + pillow.h * 0.6 - cw0 / 2 - i * 6;
-        const fadeAt = `${(((0.82 * ch0 + ex) / ch) * 100).toFixed(1)}%`; // 顎の側(布団の側)の消え始めは、これまでと同じ位置
-        const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent)`;
-        const imgLeft = r.left + cw / 2;
-        // 寝顔の絵が大きすぎて布団・家具にはみ出す(2026-11-15 社長 r1115-005): 見えている部分の高さが 2.0U を超える絵は、目の位置を動かさずに縮めて枕に収める
-        //   全身の絵(ききのツインテール・きゅうこの冬の装いの寝顔など。縦が横の2.2倍より長い)には当てない: つま先まで数えて頭がとても小さく縮み、枕の左上に浮いていた(2026-11-22 社長「寝顔の表示方法変えた？かなりひどい」)
-        const fullBody = (box.b - box.t) * r.height > 2.2 * (box.r - box.l) * r.width;
-        const visH = r.height * (box.b - box.t), k = fullBody ? 1 : Math.min(1, (2.0 * U) / Math.max(1, visH));
-        const eyeOrigin = `${(((box.l + box.r) / 2) * 100).toFixed(1)}% ${((box.t + (x.face.eye || 0.33) * (box.b - box.t)) * 100).toFixed(1)}%`;
-        const shrink = k < 0.999 ? { transform: `scale(${k.toFixed(3)})`, transformOrigin: eyeOrigin } : {};
+      {heads.map(({ x, r, cw, ch, y0, cx, cy, feather, imgLeft, shrink, k }) => {
         return (
-          <div key={x.pid} data-assistant-life-roomview-sleeper={x.pid} style={{ position: 'absolute', left: cx - cw / 2, top: cy - ch / 2, width: cw, height: ch, transform: 'rotate(-78deg)', transformOrigin: '50% 50%',
+          <div key={x.pid} data-assistant-life-roomview-sleeper={x.pid} data-sleep-k={k.toFixed(2)} style={{ position: 'absolute', left: cx - cw / 2, top: cy - ch / 2, width: cw, height: ch, transform: 'rotate(-78deg)', transformOrigin: '50% 50%',
             WebkitMaskImage: feather, maskImage: feather, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' }}>
             <img src={x.src} alt="" draggable={false} style={{ position: 'absolute', left: imgLeft, top: r.top - y0, width: r.width, height: r.height, maxWidth: 'none', ...shrink, filter: `saturate(.9) brightness(${night ? 0.72 : 0.9})` }}/>
             <AssistantLifeSleepEyes pid={x.pid} src={x.src} w={r.width} h={r.height} style={{ left: imgLeft, top: r.top - y0, ...shrink, filter: `saturate(.9) brightness(${night ? 0.72 : 0.9})` }}/>
           </div>); })}
       {/* 掛け布団(2026-11-08 社長「布団を膨らませて顔にちょっとかかる感じに」): 肩・体・足のふくらみのある形で、顔の下半分〜目のあたりまでかぶせる(髪と頭のてっぺんは見せる) */}
       {(() => {
-        const U = U0(F), ch = U * 1.32, cw = U * 1.2;
-        const headLeft = pillow.left + 2, cy = pillow.top + pillow.h * 0.6 - cw / 2;
-        const qx = items.length ? headLeft + 1.0 * U : pillow.left + pillow.w * 0.62; // 閉じた目が見える所から右(顎の側)を覆う(2026-11-08 社長「目を閉じる」)
+        const U = U0(F);
+        const h0 = heads[0];
+        // 布団の顔の側の端は、その子の目と顎の間(目は見せ、口もと〜顎に少しかかる)。2026-12-05 社長「寝るときのみゅあのサイズ感がわるい」(r1205-009):
+        //   それまでは全員同じ所(頭の左から 1.0U)で切っていて、目の低い絵(きき)は顔がまるごと布団の下・顔の小さい絵は頭だけ浮いて見えた
+        const qx = h0 ? h0.eyeX + 0.6 * (h0.chinX - h0.eyeX) : pillow.left + pillow.w * 0.62;
         // 胴体(胸〜腰)がいちばん高く、腰で少し下がり、ひざの山・すねで下がり・足先でまたふくらむ(2026-11-08 社長「足の方とか胴体分を意識して膨らませたい」)
-        const qTop = items.length ? cy - cw * 0.42 : mattTop - 30; // 胴体のいちばん高い所は頭の上の端くらい
+        //   いちばん高い所は、敷き布団から頭の長さ(てっぺん〜顎)の 0.95倍(r1205-009: 頭の上の端まであって、布団だけ大きく頭が小さく見えた)
+        const Lh = h0 ? Math.min(U * 0.8, Math.max(U * 0.4, h0.chinX - h0.topX)) : U * 0.6; // 髪の高い子(あつのクリスマス)で山ばかり高くならないよう 0.8U まで
+        const qTop = items.length ? mattTop + 2 - 0.95 * Lh : mattTop - 30;
         const qw = Math.max(60, left + bw - 14 - qx), qh = Math.max(50, mattTop + 34 - qTop);
         const pid = `mhlq-${id}`;
         const X = (r) => (qw * r).toFixed(1), Y = (r) => (qh * r).toFixed(1);
@@ -94168,7 +94206,7 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
   const n = Math.max(1, Math.min(4, people.length));
   const deskTop = floorY - Math.round(usable * 0.05);
   // 立ち絵(①②③): 見えている体の範囲を測り、オクリモノ3の測り方で置く
-  const standItems = people.slice(0, 4).map(pid => { const a = assistantById(pid); if (!a) return null; const s0 = assistantFullImage(a, sleepIds.includes(pid) ? 'normal' : 'happy'), src = sleepIds.includes(pid) ? assistantLifeSleepSrc(pid, s0) : s0; /* 寝ている人は社長の寝顔の絵(部屋に起きている人もいるとき・2026-11-19) */ return { pid, who: a, src, face: assistantLifeRoomFaceOf(pid, src) }; }).filter(Boolean);
+  const standItems = people.slice(0, 4).map(pid => { const a = assistantById(pid); if (!a) return null; const s0 = assistantFullImage(a, sleepIds.includes(pid) ? 'normal' : 'happy'), src = sleepIds.includes(pid) ? assistantLifeSleepSrc(pid, s0) : s0; /* 寝ている人は社長の寝顔の絵(部屋に起きている人もいるとき・2026-11-19) */ const own = assistantLifeSleepFaceOwn(src); return { pid, who: a, src, own: !!own, face: own || assistantLifeRoomFaceOf(pid, src) }; }).filter(Boolean);
   const [boxes, setBoxes] = React.useState({});
   const srcKey = standItems.map(x => x.src).join('|');
   React.useEffect(() => { let alive = true; Promise.all(standItems.map(x => (typeof assistantLifeStandBox === 'function' ? assistantLifeStandBox(x.src) : Promise.resolve(null)))).then(bs => { if (!alive) return; const o = {}; standItems.forEach((x, i) => { o[x.src] = bs[i] || { t: 0, b: 1, l: 0, r: 1, ar: 0.7 }; }); setBoxes(o); }); return () => { alive = false; }; }, [srcKey]);
@@ -114294,6 +114332,35 @@ const MSX_CSS = `
 .msx .v-ctag{display:inline-flex;align-items:center;justify-content:center;text-align:center;border:1px solid #475569;border-radius:99px;padding:1px 7px;font-size:10.5px;font-weight:900;line-height:1.5;color:#cbd5e1;white-space:nowrap;background:#0f172a}
 .msx .v-ctag.main{border-width:2px}
 .msx .v-combo-a{color:#94a3b8;font-size:10px;font-weight:900}
+.msx .v-ci{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.3em;height:1.3em;font-style:normal;font-size:1em;line-height:1;margin-right:2px}
+.msx .v-cn{line-height:1.3}.msx .v-cpre{margin-right:1px}.msx .v-cmk{margin-left:2px;font-size:1.05em}
+.msx .v-combo-r{display:grid;grid-template-columns:6.4em 1.1em minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center}
+.msx .v-combo-r .v-ctag{min-width:0;padding:2px 4px;font-size:11.5px}.msx .v-combo-r .v-combo-a{text-align:center}
+.msx .v-aidbox{scroll-behavior:auto}
+.msx .v-aidbox>*{flex:none}.msx .v-sc.v-sc-aid{height:178px}.msx .v-sc.v-sc-aid .pic{min-height:0;height:100%}
+.msx .v-sc.v-sc-aid .tx{display:flex;flex-direction:column;gap:4px;font-size:12px;overflow:hidden}
+.msx .v-sc.v-sc-aid .v-scby{display:block;font-size:11px;font-weight:900;color:#f9a8d4;line-height:1.2}
+.msx .v-sc.v-sc-aid h4{font-size:15px}
+.msx .v-sc.v-sc-aid .v-sclead{font-size:12px;line-height:1.45;color:#e2e8f0}
+.msx .v-sc.v-sc-aid .v-sctag{margin-top:auto;display:flex;align-items:center;gap:6px}.msx .v-sctagh{font-size:11px;font-weight:900;color:#f9a8d4}
+.msx .v-aidsum{gap:4px;background:#0f172a99;border:1px solid #3b3566;border-radius:10px;padding:6px 8px}
+.msx .v-aidsum-h{display:flex;align-items:center;justify-content:space-between;gap:6px}.msx .v-aidsum-h>b{color:#f9a8d4;font-size:12px}
+.msx .v-cmp-go{flex:none;min-height:30px;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:900;background:#f472b6;color:#fff;box-shadow:0 2px 0 #9d174d}
+.msx .v-aidrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px;align-items:center;min-height:26px}
+.msx .v-aidh{font-size:11px;font-weight:900;color:#cbd5e1}
+.msx .v-aidpw .v-aidv small{min-height:2.8em}.msx .v-aidbox .v-kvperk{min-height:6.2em}
+@media (max-width:359px){.msx .v-sc.v-sc-aid{height:214px}.msx .v-sc.v-sc-aid .pic{width:32%}.msx .v-sc.v-sc-aid h4{font-size:14px}.msx .v-sc.v-sc-aid .v-sclead{font-size:11.5px;line-height:1.4}}
+.msx .v-aidv{min-width:0;font-size:12px;font-weight:800}.msx .v-aidv small{display:block;font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4}
+.msx .v-aidpwn{display:inline-flex;align-items:center;gap:3px;color:#fde047;font-size:13px}.msx .v-aidpwn i{font-style:normal}
+.msx .v-aidst{display:flex;flex-wrap:wrap;gap:4px}.msx .v-aidst .v-ctag{font-size:11.5px;padding:2px 6px}
+.msx .v-cmp-grid{display:grid;gap:6px 6px;align-items:center;margin-top:8px}
+.msx .v-cmp-face{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px;background:#0f172a;border:1px solid #475569;min-height:44px}
+.msx .v-cmp-face.on{border-color:#fde047;box-shadow:0 0 8px #fde04788}
+.msx .v-cmp-face img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top}.msx .v-cmp-face b{font-size:12px;color:#fff}
+.msx .v-cmp-h{font-size:11px;font-weight:900;color:#f9a8d4}
+.msx .v-cmp-c{min-width:0;display:flex;justify-content:center;text-align:center;font-size:12px;font-weight:800}
+.msx .v-cmp-pw{flex-direction:column;align-items:center;color:#fde047;line-height:1.3}.msx .v-cmp-pw i{font-style:normal;font-size:16px}
+.msx .v-cmp-st{flex-direction:column;align-items:center;gap:3px}.msx .v-cmp-st .v-ctag{font-size:11px;padding:1px 5px}.msx .v-cmp-none{color:#64748b}
 .msx .v-faces{display:flex;gap:5px;margin-top:6px}
 .msx .v-faces span,.msx .v-faces button{flex:1;min-width:0;position:relative}
 .msx .v-faces img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #475569;background:#312e5a}
@@ -116610,6 +116677,52 @@ function MsxSlotPicker({ idx, cur, own, unlocked, raised, stock = [], teamBox, t
   );
 }
 // この編成が集まりやすいトレーニングの表(2026-11-14 社長「押したら表を出す形に。文字とアイコンを両方」)。来やすさ・効き目は芯の数字
+// 助手を選ぶ画面の「助手ごとの違い」(r1205-003 追記1・社長「この助手の場面で助手ごとの違い見れるようにするべき」)。
+//   特別な力・伸びやすい能力・伸びにくい能力・難しさを、3人とも同じ形で返す。伸びやすさは芯の AX3[aid].train(+ が得意・− が苦手)をそのまま読む
+//   (中身の値を直す会話の変更がそのまま出る)。β3 の印が切のときは特別な力も偏りも効かないので null(どの助手でも欄ごと出さない)
+const MSX_AID_POWER = Object.freeze({
+  mua: Object.freeze({ ico: '✨', line: () => '遊ぶ・休む・褒めるでエールをため、トレーニング1回を大きく伸ばす' }),
+  atsu: Object.freeze({ ico: '🔀', line: (SUC) => `トレーニングで上がる3能力を、好きな3つに入れ替える(育成中${(SUC && SUC.ARRANGE && SUC.ARRANGE.max) || 3}回)` }),
+  kiki: Object.freeze({ ico: '🔥', line: () => '体力が多いときの一発で、主の能力を大きく伸ばす' }),
+});
+const msxAidTraits = (aid, SUC, on) => {
+  if (!on) return null;
+  const P = MSX_AID_POWER[aid];
+  const name = aid === 'atsu' ? (typeof MSX_ARR_NAME === 'string' ? MSX_ARR_NAME : 'あつ流アレンジ') : (typeof MSX_AX_NAME !== 'undefined' && MSX_AX_NAME[aid] ? MSX_AX_NAME[aid].name : '');
+  const T = SUC && SUC.AX3 && SUC.AX3[aid] && SUC.AX3[aid].train ? SUC.AX3[aid].train : {};
+  const v = (k) => (Number.isFinite(Number(T[k])) ? Number(T[k]) : 0);
+  const sc = MSX_SCENARIOS.find((x) => x.aid === aid);
+  return { power: P && name ? { ico: P.ico, name, line: P.line(SUC) } : null,
+    up: MSX_STATS.filter((k) => v(k) > 0).sort((a, b) => v(b) - v(a)), down: MSX_STATS.filter((k) => v(k) < 0).sort((a, b) => v(a) - v(b)), tag: sc ? sc.tag : '' };
+};
+// 能力の札(絵は決まった幅の箱に入れ、字との並びを3人・6能力でそろえる)
+const MsxStatTag = ({ k, pre, main, mark }) => (
+  <span className={`v-ctag${main ? ' main' : ''}`} style={main ? { borderColor: MSX_STAT_COLOR[k], color: MSX_STAT_COLOR[k], background: `${MSX_STAT_COLOR[k]}1f` } : { color: MSX_STAT_COLOR[k] }}>
+    {pre ? <span className="v-cpre">{pre}</span> : null}<i className="v-ci" aria-hidden="true">{MSX_STAT_ICON[k]}</i><span className="v-cn">{MSX_STAT_NAME[k]}</span>{mark ? <span className="v-cmk">{mark}</span> : null}
+  </span>);
+// 3人を横に並べて比べる表。顔を押すとその助手を選んで閉じる
+function MsxAidCompare({ aids, cur, SUC, on, onPick, onClose }) {
+  const rows = aids.map((a) => ({ a, t: msxAidTraits(a, SUC, on) || { power: null, up: [], down: [], tag: (MSX_SCENARIOS.find((x) => x.aid === a) || {}).tag || '' } }));
+  const tags = (list, mark) => (list.length ? list.map((k) => <MsxStatTag key={k} k={k} mark={mark}/>) : <span className="v-cmp-none">—</span>);
+  return (
+    <div className="msx-ov msx-fade" data-msx-aid-compare onClick={onClose}>
+      <div className="msx-sheet msx-dt v-cmp" onClick={(e) => e.stopPropagation()}>
+        <h3>助手をくらべる</h3>
+        <div className="msx-note">顔を押すと、その助手を選べます</div>
+        <div className="v-cmp-grid" style={{ gridTemplateColumns: `4.2em repeat(${rows.length}, minmax(0, 1fr))` }}>
+          <span/>
+          {rows.map(({ a }) => <button type="button" key={a} className={`v-cmp-face${a === cur ? ' on' : ''}`} onClick={() => onPick(a)} data-msx-aid-compare-pick={a}><img src={msxFace(a)} alt=""/><b>{msxAidName(a)}</b></button>)}
+          <b className="v-cmp-h">難しさ</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c"><span className="chip on">{t.tag}</span></span>)}
+          {on ? <><b className="v-cmp-h">特別な力</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-pw">{t.power ? <><i aria-hidden="true">{t.power.ico}</i>{t.power.name}</> : '—'}</span>)}
+            <b className="v-cmp-h">得意</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-st">{tags(t.up, '↑')}</span>)}
+            <b className="v-cmp-h">苦手</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-st">{tags(t.down, '↓')}</span>)}</> : null}
+        </div>
+        <button type="button" className="msx-dt-close" data-msx-aid-compare-close onClick={onClose}>閉じる</button>
+      </div>
+    </div>
+  );
+}
+
 function MsxGatherTable({ members, SUC, onClose }) {
   const RANK = ['1位', '2位', '3位'];
   return (
@@ -116717,6 +116830,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   // β版(56-monsuc-beta.jsx): 選べる助手はみゅあだけ(デバッグの入口で、ききの試しが入のときは ききも)。準備中の助手を押すとみゅあの一言(tut.lock)
   const msxAidOpen = (a) => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a, debug === true);
   const [lockTalk, setLockTalk] = useState(0);
+  const [aidCmp, setAidCmp] = useState(false); // 「くらべる」表(r1205-003 追記1)
+  const aidBoxRef = useRef(null); // 助手を替えたら枠の中を先頭へ戻す(社長の写真で、ききが途中から出ていた・r1205-003)
+  useEffect(() => { if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }, [aid, step]);
   const betaCtx = { callName: callNameOf ? callNameOf('mua') : '', bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1), mon: msxMonName(species) };
   const [items, setItems] = useState([]);
   const [nick, setNick] = useState('');
@@ -116877,29 +116993,41 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     if (effectsOpen) body = (<>{body}<MsxTeamEffects members={members} onClose={() => setEffectsOpen(false)}/></>);
     if (gatherOpen) body = (<>{body}<MsxGatherTable members={members} SUC={SUC} onClose={() => setGatherOpen(false)}/></>);
   } else if (step === 2) {
-    const combo = SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid];
+    const aidList = MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => x.aid);
+    const aidB3 = b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()); // 特別な力・得意苦手が効く育成か(上の sc と同じ切り替え)
+    // β3 の育成なら、ききは β3 の組み合わせ(r1205-004)
+    const combo = typeof SUC.trainComboOf === 'function' ? SUC.trainComboOf(aid, aidB3) : (SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid]);
+    const aidTr = msxAidTraits(aid, SUC, aidB3);
     body = (<>
       <div className="v-h">どの助手と育てる?<small>助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる</small></div>
       <div className="v-faces">
-        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => setAid(x.aid)}><img src={msxFace(x.aid)} alt={msxAidName(x.aid)}/></button>)}
+        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => { setAid(x.aid); if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }}><img src={msxFace(x.aid)} alt={msxAidName(x.aid)}/></button>)}
         {/* 準備中の助手は7人の黒い影を並べず、1枚にまとめる(Q-3-8)。押すとみゅあの一言(tut.lock) */}
         {(() => { const soon = [...MSX_SCENARIOS.filter((x) => !msxAidOpen(x.aid)).map((x) => x.aid), ...MSX_SOON_AIDS]; return soon.length ? (
           <span className="lk soon v-soon1" role="button" tabIndex={0} aria-label="ほかの助手は準備中" data-msx-soon={soon[0]} onClick={() => setLockTalk((n) => n + 1)}>
             <span className="fs">{soon.slice(0, 3).map((a) => <img key={a} src={msxFace(a)} alt=""/>)}</span><b>ほかの助手 {soon.length}人は準備中</b>
           </span>) : null; })()}
       </div>
-      <div className="v-card sel" style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 6, overflowY: 'auto' }}>
-        <div className="v-sc"><div className="pic"><img src={msxBody(aid, 'happy')} alt=""/></div><div className="tx">
-          <h4 style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}><small>{msxAidName(aid)}編</small>{String(sc.title).split('ヒーローズファイナル').map((t, i) => <React.Fragment key={i}>{i ? <span style={{ whiteSpace: 'nowrap' }}>ヒーローズファイナル</span> : null}{typeof jaWrap === 'function' ? jaWrap(t) : t}</React.Fragment>)}</h4>{/* 大会名は途中で折らない */}
-          <div style={{ marginTop: 4, ...(typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : {}) }}>{typeof jaWrap === 'function' ? jaWrap(sc.lead) : sc.lead}</div>
-          <div style={{ marginTop: 5 }}><span className="chip on">{sc.tag}</span></div></div></div>
-        <div className="v-kv v-kvst"><b>助手の効き</b><span style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(sc.perk) : sc.perk}<small className="v-kvsub">甘え度は褒めると上がり、高いほどトレーニングがよく伸びる</small></span></div>{/* 見出しを上・中身を下に(開-38: 左の細い見出しが言葉の途中で折れた)。忠誠度を一言で(開-40) */}
-        {combo && <div className="v-kv v-kvst"><b>トレーニングの組み合わせ</b><div className="v-combo" data-msx-train-combo>{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><span className="v-ctag main" style={{ borderColor: MSX_STAT_COLOR[k], color: MSX_STAT_COLOR[k], background: `${MSX_STAT_COLOR[k]}1f` }}>{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</span><span className="v-combo-a">→</span>{combo[k].map((c) => <span key={c} className="v-ctag" style={{ color: MSX_STAT_COLOR[c] }}>+{MSX_STAT_ICON[c]}{MSX_STAT_NAME[c]}</span>)}</div>)}</div></div>}
+      <div ref={aidBoxRef} className="v-card sel v-aidbox" style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 6, overflowY: 'auto' }} data-msx-aid-box={aid}>
+        {/* 3人とも同じ形・同じ順: 絵と見出し(〇〇編・題・説明・難しさ) → 助手ごとの違い → 助手の効き → 組み合わせ → 初めの親密度 → 話 → 台詞(r1205-003) */}
+        <div className="v-sc v-sc-aid"><div className="pic"><img src={msxBody(aid, 'happy')} alt=""/></div><div className="tx">
+          <small className="v-scby">{msxAidName(aid)}編</small>
+          <h4 style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{String(sc.title).split('ヒーローズファイナル').map((t, i) => <React.Fragment key={i}>{i ? <span style={{ whiteSpace: 'nowrap' }}>ヒーローズファイナル</span> : null}{typeof jaWrap === 'function' ? jaWrap(t) : t}</React.Fragment>)}</h4>{/* 大会名は途中で折らない */}
+          <div className="v-sclead" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(sc.lead) : sc.lead}</div>
+          <div className="v-sctag"><span className="v-sctagh">難しさ</span><span className="chip on">{sc.tag}</span></div></div></div>
+        {aidTr ? <div className="v-kv v-kvst v-aidsum" data-msx-aid-traits={aid}><div className="v-aidsum-h"><b>助手ごとの違い</b>{aidList.length > 1 ? <button type="button" className="v-cmp-go" onClick={() => setAidCmp(true)} data-msx-aid-compare-open>くらべる</button> : null}</div>
+          <div className="v-aidrow v-aidpw"><span className="v-aidh">特別な力</span><span className="v-aidv">{aidTr.power ? <><b className="v-aidpwn"><i aria-hidden="true">{aidTr.power.ico}</i>{aidTr.power.name}</b><small>{aidTr.power.line}</small></> : '—'}</span></div>
+          <div className="v-aidrow"><span className="v-aidh">得意</span><span className="v-aidv v-aidst">{aidTr.up.length ? aidTr.up.map((k) => <MsxStatTag key={k} k={k} mark="↑"/>) : '—'}</span></div>
+          <div className="v-aidrow"><span className="v-aidh">苦手</span><span className="v-aidv v-aidst">{aidTr.down.length ? aidTr.down.map((k) => <MsxStatTag key={k} k={k} mark="↓"/>) : '—'}</span></div>
+        </div> : null}
+        <div className="v-kv v-kvst"><b>助手の効き</b><span className="v-kvperk" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(sc.perk) : sc.perk}<small className="v-kvsub">甘え度は褒めると上がり、高いほどトレーニングがよく伸びる</small></span></div>{/* 見出しを上・中身を下に(開-38: 左の細い見出しが言葉の途中で折れた)。忠誠度を一言で(開-40) */}
+        {combo && <div className="v-kv v-kvst"><b>トレーニングの組み合わせ</b><div className="v-combo" data-msx-train-combo>{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><MsxStatTag k={k} main/><span className="v-combo-a">→</span>{combo[k].map((c) => <MsxStatTag key={c} k={c} pre="+"/>)}</div>)}</div></div>}
         <div className="v-kv v-kvst"><b>初めの親密度</b><span><b className="v-kvnum">{Math.min((SUC.BOND && SUC.BOND.aidStartMax) || 40, aidLv * ((SUC.BOND && SUC.BOND.aidPerLv) || 4))}</b> / {(SUC.BOND && SUC.BOND.max) || 100}<small className="v-kvsub">{`ふだんの${msxAidName(aid)}との仲良し度 Lv${aidLv} × ${(SUC.BOND && SUC.BOND.aidPerLv) || 4} で決まる(最大${(SUC.BOND && SUC.BOND.aidStartMax) || 40})。助手もトレーニングに来て、タッグになる`}</small></span></div>{/* 仲良し度は上の札から消し、ここ1か所で親密度との関係を言う(開-39) */}
         <div className="v-eps">{sc.eps.map((t, i) => <div key={i}><b>{i + 1}話</b>{t}</div>)}<div className="lk"><b>4話</b>🔒 ？？？</div></div>
         <div className="row" style={{ marginTop: 'auto' }}><img className="fc" src={msxFace(aid, 'wink')} alt=""/><div className="bub f1">「{sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!')}」</div></div>
       </div>
     </>);
+    if (aidCmp) body = (<>{body}<MsxAidCompare aids={aidList} cur={aid} SUC={SUC} on={aidB3} onPick={(a) => { setAid(a); setAidCmp(false); }} onClose={() => setAidCmp(false)}/></>);
     go = `${msxAidName(aid)}編にする ▶`; // 「始める」は 6/6 の「育成を始める」だけに使う(押しても育成は始まらないため)
   } else if (step === 3) {
     const has = (id) => (meta.items && meta.items[id]) || 0;
@@ -119412,6 +119540,32 @@ const MSX_R3_CSS = `
 .msx.land .r3-gcard{padding:3px 10px 4px;bottom:6px}.msx.land .r3-gcard .v-num>b{font-size:22px}.msx.land .r3-gcard .v-num>small{display:none}
 .msx.land .r3-gbar{margin-top:1px}.msx.land .r3-gbar .g small,.msx.land .r3-gnx{display:none}
 .msx .v-ft button:disabled{opacity:.45}
+/* 育成完了(r1205-006): 場面の上は濃い帯に「育成完了!」だけ。名前・評価・総合力・順位は下の金ふちの札(見せ場の札)に大きく */
+.msx .r3-done-band{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center;padding:6px 0 8px;border-radius:14px;background:linear-gradient(180deg,rgba(15,13,36,.82),rgba(15,13,36,.62));border:1px solid #fde04755;box-shadow:0 6px 18px #0008}
+.msx .r3-done-band b{font-size:34px;font-weight:900;line-height:1.05;letter-spacing:.06em;color:#fde047;-webkit-text-stroke:1.5px #9a3412;paint-order:stroke fill;text-shadow:0 3px 0 #9a3412,0 0 18px #fb923c;white-space:nowrap}
+.msx .r3-done{border-color:#fde047;box-shadow:0 0 0 1px #fde04733,0 6px 16px #0006;padding:8px 10px 9px}
+.msx .r3-done .nm{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0}
+.msx .r3-done .nm b{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.msx .r3-done .nm small{flex:none;font-size:11px;font-weight:700;color:#cbd5e1}
+.msx .r3-done-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.msx .r3-done-t.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.msx .r3-done-t .t{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:66px;padding:4px 2px;border-radius:12px;background:#15122b;border:1px solid #3b3566;text-align:center;line-height:1.1}
+.msx .r3-done-t .t small{font-size:10.5px;font-weight:900;color:#cbd5e1;white-space:nowrap}
+.msx .r3-done-t .t b{margin-top:3px;font-size:24px;font-weight:900;color:#fde68a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.msx .r3-done-t .t.gd b{font-size:30px;color:#fde047;-webkit-text-stroke:1px #9a3412;paint-order:stroke fill;text-shadow:0 2px 0 #9a3412}
+.msx .r3-done-t .t.gd .st{font-size:18px;margin-left:1px}
+.msx .r3-done-t .t.rk b{color:#fff}
+.msx .r3-done-t .t.rk.w b{font-size:15px;color:#e2e8f0}
+.msx .r3-done-t .t i{font-style:normal;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .r3-done .bx{margin-top:7px;padding-top:6px;border-top:1px dashed #3b3566;text-align:center;font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap}
+.msx .r3-done .bx b{font-size:15px;color:#f9a8d4}
+.msx .v-ft.r3-done-ft{height:52px}
+.msx .v-ft.r3-done-ft button,.msx .v-ft.r3-done-ft button.go{flex:1 1 0;height:40px;padding:0 4px;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.msx .v-ft.r3-done-ft button:not(.go){background:#2b3348;border:1px solid #475569;color:#e2e8f0}
+.msx.s320 .r3-done-band b{font-size:28px}
+.msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
+.msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
+.msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
 `;
 
 // ---- part: 56-monhero-success-r3-store.jsx ----
@@ -121112,19 +121266,33 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     return <MsxR3Frame run={run} back="" onBack={() => setStep('done')} right={right} body={<MsxBest3 b={res.best3} run={run}/>} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('done')} data-msx-best3-next>次へ ▶</button></div>}/>;
   }
   if (step === 'done') {
-    const rankRes = rankFix || (res && res.rank) || null;
+    // 育成完了(r1205-006 社長「下の文字のはみ出し・サイズバランスが悪い・手抜き感」): 場面は「育成完了!」の帯だけにし、
+    //   名前・評価・総合力・順位はその下の見せ場の札に大きく。ボックスの数は札の下の1行。下のボタンは2つ同じ幅で字が必ず収まる
+    // window.__MSX_SHOT_RANK は撮影の道具(success-r3-shoot.js)だけが入れる(通信せずにランキングの欄の見え方を撮る)
+    const rankRes = (typeof window !== 'undefined' && window.__MSX_SHOT_RANK) || rankFix || (res && res.rank) || null;
+    const nm = run.nick || msxMonName(ws.species);
+    const sp = msxMonName(ws.species); // 種族は名前と同じでも出す(r1205-007 補足: 名前を付けたときだけ足すと札の形がそろわない)
+    const plain = grade.label === `${grade.rank}${grade.step}`;
+    const rk = rankRes && rankRes.ok ? { v: rankRes.placeAll ? `${msxFmt(rankRes.placeAll)}位` : '登録済み', s: rankRes.placeAll ? '全体' : '' }
+      : rankRes && rankRes.pending ? { v: '登録待ち', s: 'つながったら送る', w: true }
+      : rankRes && !['off', 'skip'].includes(rankRes.reason) ? { v: '載せられず', s: '', w: true } : null;
     const body = (<>
-      <div className="v-scene" style={{ flex: '1 1 0', minHeight: 260 }}><img className="bg" src={msxSceneBg().bg} alt=""/><div className="sh"/><div className="v-burst"/>
+      <div className="v-scene r3-done-scn" style={{ flex: '1 1 0', minHeight: 200 }}><img className="bg" src={msxSceneBg().bg} alt=""/><div className="sh"/><div className="v-burst"/>
         <div className="gr"/><MsxMonArt run={run} className="mon"/>
-        <div className="v-stamp msx-pop" style={{ top: '6%', fontSize: 30 }}>育成完了!<small>{run.nick || msxMonName(ws.species)}・評価 {grade.label}・総合力 {msxFmt(ev.power)}</small></div></div>
+        <div className="r3-done-band msx-pop" data-msx-r3-done-band><b>育成完了!</b></div></div>
+      {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="retire" title="育成完了!" sub={`${nm}・評価 ${grade.label}`} species={ws.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
+      <div className="v-card r3-done" data-msx-r3-done>
+        <div className="nm"><b>{nm}</b>{sp ? <small>{sp}</small> : null}</div>
+        <div className={`r3-done-t${rk ? '' : ' two'}`}>
+          <div className="t gd"><small>評価</small><b>{plain ? grade.rank : grade.label}{plain ? <span className="st">{grade.step}</span> : null}</b></div>
+          <div className="t v-num"><small>総合力</small><b>{msxFmt(ev.power)}</b></div>
+          {rk ? <div className={`t rk${rk.w ? ' w' : ''}`} data-msx-r3-done-rank><small>🏆 ランキング</small><b>{rk.v}</b>{rk.s ? <i>{rk.s}</i> : null}</div> : null}
+        </div>
+        <div className="bx">🐾 マスモンボックス <b>{box ? box.mons.length : '…'}</b> / {box ? box.cap : '…'}体</div>
+      </div>
       <MsxSay aid={ws.aid} ex="happy" text="「おつかれさま! 次の育成で、編成に入れてあげてね」"/>
-      {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="retire" title="育成完了!" sub={`${run.nick || msxMonName(ws.species)}・評価 ${grade.label}`} species={ws.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
-      <div className="v-card"><div className="v-kv"><b style={{ width: 'auto', whiteSpace: 'nowrap' }}>マスモンボックス</b><span>{box ? `${box.mons.length} / ${box.cap}体` : '…'}</span></div></div>
-      {rankRes && rankRes.ok ? <div className="v-card"><div className="sub">🏆 ランキングに登録しました{rankRes.placeAll ? `(全体 ${rankRes.placeAll}位)` : ''}</div></div> : null}
-      {rankRes && !rankRes.ok && rankRes.pending ? <div className="v-card"><div className="sub">⏳ ランキングの登録待ちです。つながったら自動で送ります</div></div> : null}
-      {rankRes && !rankRes.ok && !rankRes.pending && !['off', 'skip'].includes(rankRes.reason) ? <div className="v-card"><div className="sub">この記録はランキングに載せられませんでした</div></div> : null}
     </>);
-    return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft"><button type="button" onClick={() => setShowBox(true)}>🐾 マスモンボックスを見る</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>モンサクルームへ ▶</button></div>}/>;
+    return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft r3-done-ft"><button type="button" onClick={() => setShowBox(true)} data-msx-r3-done-box>マスモンボックス</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>モンサクルームへ ▶</button></div>}/>;
   }
   const body = (<>
     <div className="v-pt"><div className="n">アシストポイント<b>{left}<small style={{ fontSize: 11, color: '#cbd5e1' }}> / {points}</small></b></div>
@@ -121676,17 +121844,19 @@ function MsxMmGrid({ mons, onPick, isOn, lockOf, label, attrs, fav, mark }) {
   return (<div className="mmg" data-msx-mm-grid>
     <style>{MSX_MM_GRID_CSS}</style>
     {/* 右上の札と下の数が何かを一覧の上に書く(育-158・168) */}
-    {lb === 'namepw' && mons.length ? <p className="mmg-lg" data-msx-mm-legend>右上はランク(英字は総合力の大きさ・数字はその中の段)・{'\u200b'}下は Lv と総合力</p> : null}
+    {lb === 'namepw' && mons.length ? <p className="mmg-lg" data-msx-mm-legend><b>右上</b> ランク　<b>左下</b> Lv　<b>下</b> 名前・種族・総合力</p> : null}
     {mons.map((m) => { const lock = lockOf ? lockOf(m) : null; const on = isOn ? isOn(m) : false;
       return (
         <button type="button" key={m.id} className={`mmg-c${on ? ' on' : ''}${lock ? ' lk' : ''}`} disabled={!!lock} onClick={() => onPick && onPick(m)} {...(attrs ? attrs(m) : {})}>
           <span className="mmg-fc"><MsxMmArt m={m} size="100%" thumb/></span>
-          {m.grade || m.rank ? <i className="mmg-gd">{m.grade || m.rank}</i> : null}
+          {lb === 'namepw' ? <i className={`mmg-gd${m.raised === false || !(m.grade || m.rank) ? ' no' : ''}`} data-msx-mm-gd>{m.raised === false ? '未育成' : (m.grade || m.rank || '—')}</i> : m.grade || m.rank ? <i className="mmg-gd">{m.grade || m.rank}</i> : null}
+          {lb === 'namepw' ? <i className="mmg-lv" data-msx-mm-lv>Lv.{Math.round(Number(m.lv) || 1)}</i> : null}
           {fv.includes(m.id) ? <i className="mmg-hr" aria-label="お気に入り">❤</i> : null}
           {on ? <i className="mmg-ck" aria-hidden="true">✓</i> : null}
           {lock ? <i className="mmg-lk">{lock}</i> : null}
           {mark && mark(m) ? <i className="mmg-as">{mark(m)}</i> : null}
-          {lb === 'namepw' || lb === 'name' ? <><span className="mmg-nm2" style={{ fontSize: `max(9px, min(12px, 94cqw / ${Math.max(1, [...String(msxMmLabelOf(m, lb))].length)}))` }}>{msxMmLabelOf(m, lb)}</span>{m.nick && m.nick !== msxMonName(m.species) ? <span className="mmg-sp">{msxMonName(m.species)}</span> : null}{lb === 'namepw' ? <span className="mmg-pw">{m.raised === false ? '未育成' : `Lv.${Math.round(Number(m.lv) || 1)}・${msxFmt(msxMmPow(m))}`}</span> : null}</> : <span className="mmg-lb">{msxMmLabelOf(m, lb)}</span>}
+          {lb === 'namepw' ? <span className="mmg-tx" data-msx-mm-tx data-ellipsis-ok><span className="mmg-nm2" style={{ fontSize: `max(9.5px, min(11.5px, 96cqw / ${Math.max(1, [...msxMmName(m)].length)}))` }}>{msxMmName(m)}</span><span className="mmg-sp" style={{ fontSize: `max(9px, min(10px, 96cqw / ${Math.max(1, [...msxMonName(m.species)].length)}))` }}>{msxMonName(m.species)}</span><span className="mmg-pw">{m.raised === false ? '—' : msxFmt(msxMmPow(m))}</span></span>
+            : lb === 'name' ? <><span className="mmg-nm2" style={{ fontSize: `max(9px, min(12px, 94cqw / ${Math.max(1, [...String(msxMmLabelOf(m, lb))].length)}))` }}>{msxMmLabelOf(m, lb)}</span>{m.nick && m.nick !== msxMonName(m.species) ? <span className="mmg-sp">{msxMonName(m.species)}</span> : null}</> : <span className="mmg-lb">{msxMmLabelOf(m, lb)}</span>}
         </button>);
     })}
   </div>);
@@ -121713,6 +121883,16 @@ const MSX_MM_GRID_CSS = `
 .mmg .mmg-lg{grid-column:1/-1;margin:0 2px;font-size:11px;font-weight:800;color:#cbd5e1}
 .mmg .mm-art{display:block;position:relative;width:100%;height:100%}
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
+
+/* 名前+総合力の札(r1205-006 追記1 社長「統一感ない」): どのモンスターも 名前・種族・総合力 の3行を1行ずつ・同じ高さ。長い名前は省略。Lv は絵の左下、ランクは右上(未育成にも札を出す) */
+.mmg .mmg-tx{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;height:42px;gap:1px}
+.mmg .mmg-tx>span{display:block;width:100%;height:13px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;letter-spacing:0}
+.mmg .mmg-tx .mmg-nm2{height:15px;line-height:15px;font-size:11.5px}
+.mmg .mmg-tx .mmg-sp{font-size:10px}
+.mmg .mmg-tx .mmg-pw{font-size:11px;color:#fde68a;font-variant-numeric:tabular-nums}
+.mmg .mmg-gd.no{background:#475569;border-color:#94a3b8;color:#e2e8f0}
+.mmg .mmg-lv{position:absolute;left:-2px;top:calc(100cqw - 17px);font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#0f0d24e6;border:1.5px solid #fde047;border-radius:8px;padding:0 4px;line-height:14px;white-space:nowrap}
+.mmg .mmg-lg b{color:#fde68a}
 `;
 
 // 「受け継ぐもの」で教える技を持ち主が選ぶ(r1119-005 (3)・β3 の試し)。デバッグ設定で β3 の形を入にした端末だけに出す(今の公開版には出ない)。
@@ -169067,6 +169247,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           https だけ通し、target="_blank" と rel="noopener noreferrer" を必ず付ける
                           (開いた先からこのページを触られないようにするため)。
                           リンクは更新履歴のエントリに link:{url,label} と書いたときだけ出る */}
+                      {/* ヘルプの頁へ飛ぶボタン(r1205-002)。項目に helpId を書いたときだけ。印で隠れた頁・無い頁は出さない */}
+                      {(()=>{const loc=helpLocateTopic(c.helpId);return loc?<button type="button" data-changelog-help-link data-help-id={loc.topicId} onClick={()=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}
+                        style={{display:'block',width:'100%',minHeight:44,marginTop:8,borderRadius:10,border:'1px solid #c4b5fd88',background:'#312e81',color:'#fff',fontSize:13,fontWeight:900}}>📖 詳しく見る(ヘルプ)</button>:null;})()}
                       {changelogSafeLink(c.link)&&<a data-changelog-link
                         href={changelogSafeLink(c.link)} target="_blank" rel="noopener noreferrer">
                         {(c.link&&c.link.label)||'詳しく見る'} ↗
