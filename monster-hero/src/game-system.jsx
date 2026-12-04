@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 9a0fc50559b05b3e
+// generated-sha256: 560420b3b78b2bfa
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6861,7 +6861,8 @@ const Audio_ = (() => {
   };
   // key … 覚えておく鍵。ふつうは素のパス、場面のBGMを軽く持つときは末尾に '#light'(BGM_LIGHT_SUFFIX)
   // data … 取ってきた中身(ArrayBuffer)が手元にあれば渡す(長い曲かどうかを先に見るため、モンヒロビートが先に取る)。無ければ取りに行く
-  const loadBuffer = (key, data = null) => {
+  // sceneBgm … 場面の曲として読む(BGM_LONG_SEC より長ければ丸ごと広げず、区切って鳴らす側へ回す)
+  const loadBuffer = (key, data = null, sceneBgm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);
     const ctx = getAudioCtx();
@@ -6873,13 +6874,17 @@ const Audio_ = (() => {
     // 長い曲(LONG_SONG_SEC より長い mp3)は丸ごと広げない(スマホのメモリで広げ切れない)。
     // 中身を取ってきた時点で見分けて断り、区切って鳴らす側(演奏は startRhythmTrack、BGM は startBgmLong)へ回す。
     // 先読み(preloadBGM・prepareBGM)が長い曲を丸ごと広げてしまうこともこれで無くなる(2026-11-23 r1119-134)
-    const request = (data ? Promise.resolve(data) : (longSongBytes.has(url) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), { cache: 'force-cache' }).then((res) => {
+    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), { cache: 'force-cache' }).then((res) => {
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
       return res.arrayBuffer();
     }))).then((bytes) => {
-      const known = longSongBytes.get(url);
+      const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
-      if (!data) { const entry = longEntryOf(url, new Uint8Array(bytes)); if (entry.long) throw longSongError(entry); }
+      if (!data) {
+        const entry = longEntryOf(url, new Uint8Array(bytes));
+        if (entry.long) throw longSongError(entry);
+        if (sceneBgm && entry.sec > BGM_LONG_SEC) { rememberBgmLong(entry); throw longSongError(entry); }
+      }
       return decode(ctx, bytes);
     }).then((decoded) => { decodedBytes += bufferBytes(decoded); decodedCount += 1; return light ? lightenBuffer(decoded) : decoded; })
       .then((buffer) => { buffers.set(key, buffer); return buffer; })
@@ -6961,13 +6966,13 @@ const Audio_ = (() => {
       rememberSongBuffer(bufKey);
       return Promise.resolve();
     }
-    if (longSongBytes.has(track.src)) return startBgmLong(track.id, track, longSongBytes.get(track.src), request);
+    if (bgmLongEntry(track.src)) return startBgmLong(track.id, track, bgmLongEntry(track.src), request);
     const started = (buffer) => { rememberSongBuffer(bufKey); startBgmBuffer(track.id, track, buffer, request); };
     const stillWanted = () => request === bgmRequest && currentKey === track.id;
-    return loadBuffer(bufKey).then(started).catch((e) => {
+    return loadBuffer(bufKey, null, true).then(started).catch((e) => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
       // 解けなかった・取れなかった(スマホのメモリ不足など。2026-11-29 モンサクの BGM が鳴らない): 使っていない曲を手放して1回だけ読み直す
-      if (stillWanted()) { releaseIdleSongBuffers(); return loadBuffer(bufKey).then(started); }
+      if (stillWanted()) { releaseIdleSongBuffers(); return loadBuffer(bufKey, null, true).then(started); }
       throw e;
     }).catch((e) => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
@@ -7132,6 +7137,20 @@ const Audio_ = (() => {
   const LONG_SONG_SEC = 480, LONG_START_LEAD_SEC = 0.03, LONG_CHUNK_SEC = 20, LONG_PRE_FRAMES = 16, LONG_POST_FRAMES = 16, LONG_FADE_SEC = 0.02;
   // 長い曲の mp3 の中身(圧縮したまま。1曲で十数MB)。いちばん新しい1曲だけ持つ
   const longSongBytes = new Map();
+  // ★場面の曲(playBGM・先読み)は、BGM_LONG_SEC より長ければ丸ごと広げず区切って鳴らす(2026-12-03 プレイヤー報告
+  //   「最近レイドとグラスラでよく落ちる・ブラウザの『問題が発生しました』になる」iPhone)。
+  //   クリスマスの期間は HOME「Dear Santa」3分39秒・イベントページ「Kissからはじまるミステリー」5分6秒・レイド戦「winter fall」4分52秒で、
+  //   丸ごと広げると1曲 80〜117MB。持つ上限(SONG_BUFFER_MAX_BYTES 120MB)に2曲入らないので、イベントページ⇄レイド戦を
+  //   行き来するたびに捨てては解き直していた(Playwright で1往復あたり約227MB・2.3回)。iPhone ではこの解き直しのたびに
+  //   百MB単位の山ができ、ページごと落とされていた。区切って鳴らせば持つのは20秒の区切り2〜3個(十数MB)だけ。
+  //   モンヒロビートの演奏の判定(LONG_SONG_SEC)は変えない。中身は演奏の長い曲とは別に、新しい2曲まで持つ
+  const BGM_LONG_SEC = 200, BGM_LONG_KEEP = 2;
+  const bgmLongBytes = new Map();
+  const rememberBgmLong = (entry) => {
+    bgmLongBytes.delete(entry.url); bgmLongBytes.set(entry.url, entry);
+    while (bgmLongBytes.size > BGM_LONG_KEEP) bgmLongBytes.delete(bgmLongBytes.keys().next().value);
+  };
+  const bgmLongEntry = (src) => longSongBytes.get(src) || bgmLongBytes.get(src) || null;
   const MP3_BITRATE = { 1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], 2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160] };
   const MP3_RATE = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
   const mp3FrameAt = (u8, i) => {
@@ -7162,8 +7181,9 @@ const Audio_ = (() => {
   // 取ってきた中身が長い曲かを見分ける。長い曲なら中身を持っておく(いちばん新しい1曲だけ)
   const longEntryOf = (url, bytes) => {
     let map = null; try { map = parseMp3Frames(bytes); } catch (e) { map = null; }
-    const long = !!(map && map.offsets.length * map.spf / map.sr > LONG_SONG_SEC);
-    const entry = { url, bytes, map, long };
+    const sec = map ? map.offsets.length * map.spf / map.sr : 0;
+    const long = !!(map && sec > LONG_SONG_SEC);
+    const entry = { url, bytes, map, long, sec };
     if (long) { longSongBytes.clear(); longSongBytes.set(url, entry); }
     return entry;
   };
@@ -7479,12 +7499,12 @@ const Audio_ = (() => {
       };
     } catch(e){ return null; }
   };
-  const preloadBGM = (key) => { const track = resolveTrack(key); if (!track) return; const bufKey = sceneBufferKey(track.src); loadBuffer(bufKey).then(() => rememberSongBuffer(bufKey)).catch(() => {}); };
+  const preloadBGM = (key) => { const track = resolveTrack(key); if (!track) return; const bufKey = sceneBufferKey(track.src); loadBuffer(bufKey, null, true).then(() => rememberSongBuffer(bufKey)).catch(() => {}); };
   // 長い曲は丸ごと広げない(中身を取ってきたら用意できた扱い。鳴らすときに頭の区切りから広げる)
   const prepareBGM = (key, timeoutMs = 2000) => {
     const track = resolveTrack(key); if (!track) return Promise.resolve(false);
     const bufKey = sceneBufferKey(track.src);
-    return Promise.race([loadBuffer(bufKey).then(() => { rememberSongBuffer(bufKey); return true; }).catch((e) => !!(e && e.longEntry)), new Promise((r) => setTimeout(() => r(false), timeoutMs))]);
+    return Promise.race([loadBuffer(bufKey, null, true).then(() => { rememberSongBuffer(bufKey); return true; }).catch((e) => !!(e && e.longEntry)), new Promise((r) => setTimeout(() => r(false), timeoutMs))]);
   };
   const prepareSE = (timeoutMs = 5000) => Promise.race([
     load().then(() => true).catch(() => false),
@@ -116419,7 +116439,7 @@ function MsxBand({ s, v, ev, use = 0, stAdd = 0, hpFrom = null, stFrom = null, g
   const [stOpen, setStOpen] = useState(false); // 総合力の札を押すと6つの能力の窓(育-215: トレーニング以外の画面で今の能力を確かめられなかった)
   const cal = msxCalendar(s.turn);
   const max = Math.max(1, s.hpMax); const hp = Math.max(0, Math.min(max, s.hp));
-  const after = Math.max(0, hp - use);
+  const after = Math.min(max, Math.max(0, hp - use)); // use が負 = トレ後回復で体力が増える見通し(体力のアシスト β3 の試しだけ)
   const SUCb = msxSuc && msxSuc.SUC;
   const loy = SUCb && typeof SUCb.loyalOf === 'function' ? Math.round(Number(SUCb.loyalOf(s)) || 0) : 0;
   const pop = Math.round(Number(s.pop) || 0);
@@ -116449,8 +116469,8 @@ function MsxBand({ s, v, ev, use = 0, stAdd = 0, hpFrom = null, stFrom = null, g
       </div>
       <div className="v-b2">
         <div className={`v-ga hp${after < max * 0.3 ? ' low' : ''}`}><span>❤️ 体力</span>
-          <div className="tr"><i style={{ width: `${after / max * 100}%`, ...(grow(Number.isFinite(hpFrom) ? hpFrom / max * 100 : NaN, after / max * 100) || {}) }}/>{use ? <u style={{ left: `${after / max * 100}%`, width: `${Math.min(hp, use) / max * 100}%` }}/> : null}{max > 100 ? <s style={{ left: `${100 / max * 100}%` }}/> : null}</div>
-          {use ? <em>−{use}</em> : hpGain && gainTag ? <em className={hpGain > 0 ? 'hl' : ''} data-msx-band-hp-gain>{hpGain > 0 ? `+${hpGain}` : hpGain}</em> : null}<b>{hp}<small className={max > 100 ? 'cap' : ''}>/{max}{max > 100 ? '▲' : ''}</small></b></div>
+          <div className="tr"><i style={{ width: `${after / max * 100}%`, ...(grow(Number.isFinite(hpFrom) ? hpFrom / max * 100 : NaN, after / max * 100) || {}) }}/>{use > 0 ? <u style={{ left: `${after / max * 100}%`, width: `${Math.min(hp, use) / max * 100}%` }}/> : null}{max > 100 ? <s style={{ left: `${100 / max * 100}%` }}/> : null}</div>
+          {use > 0 ? <em>−{use}</em> : use < 0 ? <em className="hl" data-msx-band-hp-gain>+{-use}</em> : hpGain && gainTag ? <em className={hpGain > 0 ? 'hl' : ''} data-msx-band-hp-gain>{hpGain > 0 ? `+${hpGain}` : hpGain}</em> : null}<b>{hp}<small className={max > 100 ? 'cap' : ''}>/{max}{max > 100 ? '▲' : ''}</small></b></div>
         <div className="v-ga st"><span>💢 ストレス</span>
           <div className="tr"><i style={{ width: `${s.stress}%`, ...(grow(stFrom, s.stress) || {}) }}/>{stAdd ? <u className="add" style={{ left: `${s.stress}%`, width: `${Math.min(100 - s.stress, stAdd)}%` }}/> : null}</div>
           {stAdd ? <em className="pl">+{stAdd}</em> : stGain && gainTag ? <em className={stGain < 0 ? 'hl' : 'pl'}>{stGain > 0 ? `+${stGain}` : stGain}</em> : null}<b>{s.stress}<small>/100</small></b></div>
@@ -116648,6 +116668,11 @@ const msxDbgFitWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_FIT_
 //   既定は切。デバッグの入口(debug)からの育成だけが読む。保存は新しいキー1つ(この端末の切替の印だけ)。
 //   入で始めた育成は芯の uk3 を持ち、ランキングへは送らない(56-monsuc-rank.jsx)。更新履歴・ヘルプには載せない(デバッグ専用・β3 で出すときに書く)
 const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
+// デバッグの試し(体力のアシスト β3・2026-12-04 社長 ②実際の育成の平均で −8 の版): 💧トレ後回復・🩹体力消費ダウンの効き目を ×0.28・1体ずつ足す・見通しに回復を入れる。
+//   既定は切。デバッグの入口からの育成だけが読む。保存は新しいキー1つ(この端末の切替の印だけ)。入で始めた育成は芯の hp3 を持ち、ランキングへは送らない
+const MSX_DBG_HP3_KEY = 'mh_monsuc_dbg_hp3_v1';
+const msxDbgHp3Read = () => { try { return localStorage.getItem(MSX_DBG_HP3_KEY) === '1'; } catch (_) { return false; } };
+const msxDbgHp3Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_HP3_KEY, '1'); else localStorage.removeItem(MSX_DBG_HP3_KEY); } catch (_) {} };
 const msxDbgUk3Read = () => { try { return localStorage.getItem(MSX_DBG_UK3_KEY) === '1'; } catch (_) { return false; } };
 const msxDbgUk3Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_UK3_KEY, '1'); else localStorage.removeItem(MSX_DBG_UK3_KEY); } catch (_) {} };
 
@@ -116735,7 +116760,8 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     let rivals = []; try { rivals = typeof msxRivalsBuild === 'function' ? await msxRivalsBuild(SUC, cfg.aid) : []; } catch (_) { rivals = []; } // この育成のライバル(r1115-202)
     const fitOn = !!debug && msxDbgFitRead(); // デバッグの試し: アシモンの効き方「相性(厳しめ)」
     const uk3On = !!debug && msxDbgUk3Read(); // デバッグの試し: 「受け継ぐもの」β3
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(uk3On ? { uketsugu3: true } : {}) });
+    const hp3On = !!debug && msxDbgHp3Read(); // デバッグの試し: 体力のアシスト β3
+    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(uk3On ? { uketsugu3: true } : {}) });
     // 育成を始めたときの助手の服を固定する(β3 の切替が入のときだけ・r1204-003 追記6。mh_assistant_costume_worn_v1 は読むだけ)
     const wear = !!debug && msxDbgKikiRead() && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = { v: 1, id, s, ...(wear ? { wear } : {}), scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
@@ -116921,10 +116947,21 @@ function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe
             <MsxDbgFitToggle/>
             <MsxDbgUk3Toggle/>
             <MsxDbgKikiToggle/>
+            <MsxDbgHp3Toggle/>
           </div>
         )}
       </div>
     </>
+  );
+}
+
+// デバッグ: 体力のアシスト β3 の試しを、次に始める育成から入れる/切る
+function MsxDbgHp3Toggle() {
+  const [on, setOn] = useState(msxDbgHp3Read);
+  return (
+    <button type="button" className="msx-btn sub" data-msx-dbg-hp3={on ? 'on' : 'off'} onClick={() => { msxDbgHp3Write(!on); setOn(!on); }}>
+      {on ? '✅' : '⬜'} 体力のアシスト: β3の形(トレ後回復・消費ダウンの効き目 ×0.28・次の育成から・ランキングへ送らない)
+    </button>
   );
 }
 
@@ -119903,7 +119940,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     {AT && Array.isArray(AT.SCENES) ? (
       <div className={`r3-bar${V3 ? ' sc' : ''}`} data-msx-r3-scenes>{AT.SCENES.filter((sc) => Object.values(A).some((a) => a.scene === sc.key)).map((sc) => {
         const n = Object.keys(pick).filter((id) => A[id] && A[id].scene === sc.key).length;
-        return <button type="button" key={sc.key} data-msx-r3-scene={sc.key} ref={(el) => { if (el && V3 && atab === sc.key && el.parentElement && typeof centerCarouselChild === 'function') { try { centerCarouselChild(el.parentElement, [...el.parentElement.children].indexOf(el)); } catch (e) {} } }} className={`r3-chip ${(atab || AT.SCENES[0].key) === sc.key ? 'on' : ''}`} onClick={() => setAtab(sc.key)} data-msx-r3-scene={sc.key}>{sc.name}{n ? ` ✓${n}つ` : ''}</button>;
+        return <button type="button" key={sc.key} data-msx-r3-scene={sc.key} ref={(el) => { /* 真ん中へ寄せるのはタブを押し替えたときだけ。描き直しのたびに寄せると、指で送った帯が押したタブへ引き戻されて横に送れなかった(2026-12-03 社長) */ const bar = el && el.parentElement; if (bar && V3 && atab === sc.key && bar.getAttribute('data-msx-r3-centered') !== sc.key && typeof centerCarouselChild === 'function') { bar.setAttribute('data-msx-r3-centered', sc.key); try { centerCarouselChild(bar, [...bar.children].indexOf(el)); } catch (e) {} } }} className={`r3-chip ${(atab || AT.SCENES[0].key) === sc.key ? 'on' : ''}`} onClick={() => setAtab(sc.key)} data-msx-r3-scene={sc.key}>{sc.name}{n ? ` ✓${n}つ` : ''}</button>;
       })}</div>) : null}
     {/* 効く長さと場面(育-195): 取ったアシストがいつまで・どこで効くかを1行で */}
     <div className="msx-note" data-msx-r3-assist-when>取ったアシストは、このモンスターを<b>編成に入れた育成のあいだずっと</b>効く</div>
@@ -124544,6 +124581,7 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null; // デバッグの試し(アシモンの効き方「相性(厳しめ)」の育成・r1126-109 追記7・8)は今の枠へ送らない
+  if (run.hp3 !== undefined) return null; // デバッグの試し(体力のアシスト β3 の形の育成)は今の枠へ送らない
   if (run.uk3 !== undefined) return null; // デバッグの試し(「受け継ぐもの」β3 の形の育成・r1119-005)は今の枠へ送らない
   if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null; // β版で選べない助手(デバッグの試しの「きき」など・r1204-003)の育成は今の枠へ送らない
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};

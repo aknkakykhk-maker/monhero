@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 216387387591cf36
+// source-sha256: 823df38c4855c304
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -9094,24 +9094,28 @@ const Audio_ = (() => {
       buffers.delete(old);
     }
   };
-  const loadBuffer = (key, data = null) => {
+  const loadBuffer = (key, data = null, sceneBgm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);
     const ctx = getAudioCtx();
     if (!ctx || !data && typeof fetch !== 'function') return Promise.reject(new Error('Web Audio unavailable'));
     const light = String(key).endsWith(BGM_LIGHT_SUFFIX);
     const url = light ? String(key).slice(0, -BGM_LIGHT_SUFFIX.length) : key;
-    const request = (data ? Promise.resolve(data) : longSongBytes.has(url) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), {
+    const request = (data ? Promise.resolve(data) : longSongBytes.has(url) || sceneBgm && bgmLongBytes.has(url) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), {
       cache: 'force-cache'
     }).then(res => {
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
       return res.arrayBuffer();
     })).then(bytes => {
-      const known = longSongBytes.get(url);
+      const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
       if (!data) {
         const entry = longEntryOf(url, new Uint8Array(bytes));
         if (entry.long) throw longSongError(entry);
+        if (sceneBgm && entry.sec > BGM_LONG_SEC) {
+          rememberBgmLong(entry);
+          throw longSongError(entry);
+        }
       }
       return decode(ctx, bytes);
     }).then(decoded => {
@@ -9278,17 +9282,17 @@ const Audio_ = (() => {
       rememberSongBuffer(bufKey);
       return Promise.resolve();
     }
-    if (longSongBytes.has(track.src)) return startBgmLong(track.id, track, longSongBytes.get(track.src), request);
+    if (bgmLongEntry(track.src)) return startBgmLong(track.id, track, bgmLongEntry(track.src), request);
     const started = buffer => {
       rememberSongBuffer(bufKey);
       startBgmBuffer(track.id, track, buffer, request);
     };
     const stillWanted = () => request === bgmRequest && currentKey === track.id;
-    return loadBuffer(bufKey).then(started).catch(e => {
+    return loadBuffer(bufKey, null, true).then(started).catch(e => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
       if (stillWanted()) {
         releaseIdleSongBuffers();
-        return loadBuffer(bufKey).then(started);
+        return loadBuffer(bufKey, null, true).then(started);
       }
       throw e;
     }).catch(e => {
@@ -9559,6 +9563,15 @@ const Audio_ = (() => {
     LONG_POST_FRAMES = 16,
     LONG_FADE_SEC = 0.02;
   const longSongBytes = new Map();
+  const BGM_LONG_SEC = 200,
+    BGM_LONG_KEEP = 2;
+  const bgmLongBytes = new Map();
+  const rememberBgmLong = entry => {
+    bgmLongBytes.delete(entry.url);
+    bgmLongBytes.set(entry.url, entry);
+    while (bgmLongBytes.size > BGM_LONG_KEEP) bgmLongBytes.delete(bgmLongBytes.keys().next().value);
+  };
+  const bgmLongEntry = src => longSongBytes.get(src) || bgmLongBytes.get(src) || null;
   const MP3_BITRATE = {
     1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
     2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
@@ -9621,12 +9634,14 @@ const Audio_ = (() => {
     } catch (e) {
       map = null;
     }
-    const long = !!(map && map.offsets.length * map.spf / map.sr > LONG_SONG_SEC);
+    const sec = map ? map.offsets.length * map.spf / map.sr : 0;
+    const long = !!(map && sec > LONG_SONG_SEC);
     const entry = {
       url,
       bytes,
       map,
-      long
+      long,
+      sec
     };
     if (long) {
       longSongBytes.clear();
@@ -10297,13 +10312,13 @@ const Audio_ = (() => {
     const track = resolveTrack(key);
     if (!track) return;
     const bufKey = sceneBufferKey(track.src);
-    loadBuffer(bufKey).then(() => rememberSongBuffer(bufKey)).catch(() => {});
+    loadBuffer(bufKey, null, true).then(() => rememberSongBuffer(bufKey)).catch(() => {});
   };
   const prepareBGM = (key, timeoutMs = 2000) => {
     const track = resolveTrack(key);
     if (!track) return Promise.resolve(false);
     const bufKey = sceneBufferKey(track.src);
-    return Promise.race([loadBuffer(bufKey).then(() => {
+    return Promise.race([loadBuffer(bufKey, null, true).then(() => {
       rememberSongBuffer(bufKey);
       return true;
     }).catch(e => !!(e && e.longEntry)), new Promise(r => setTimeout(() => r(false), timeoutMs))]);
@@ -261489,7 +261504,7 @@ function MsxBand({
   const cal = msxCalendar(s.turn);
   const max = Math.max(1, s.hpMax);
   const hp = Math.max(0, Math.min(max, s.hp));
-  const after = Math.max(0, hp - use);
+  const after = Math.min(max, Math.max(0, hp - use));
   const SUCb = msxSuc && msxSuc.SUC;
   const loy = SUCb && typeof SUCb.loyalOf === 'function' ? Math.round(Number(SUCb.loyalOf(s)) || 0) : 0;
   const pop = Math.round(Number(s.pop) || 0);
@@ -261567,7 +261582,7 @@ function MsxBand({
       width: `${after / max * 100}%`,
       ...(grow(Number.isFinite(hpFrom) ? hpFrom / max * 100 : NaN, after / max * 100) || {})
     }
-  }), use ? React.createElement("u", {
+  }), use > 0 ? React.createElement("u", {
     style: {
       left: `${after / max * 100}%`,
       width: `${Math.min(hp, use) / max * 100}%`
@@ -261576,7 +261591,10 @@ function MsxBand({
     style: {
       left: `${100 / max * 100}%`
     }
-  }) : null), use ? React.createElement("em", null, "−", use) : hpGain && gainTag ? React.createElement("em", {
+  }) : null), use > 0 ? React.createElement("em", null, "−", use) : use < 0 ? React.createElement("em", {
+    className: "hl",
+    "data-msx-band-hp-gain": true
+  }, "+", -use) : hpGain && gainTag ? React.createElement("em", {
     className: hpGain > 0 ? 'hl' : '',
     "data-msx-band-hp-gain": true
   }, hpGain > 0 ? `+${hpGain}` : hpGain) : null, React.createElement("b", null, hp, React.createElement("small", {
@@ -262065,6 +262083,19 @@ const msxDbgFitWrite = on => {
   } catch (_) {}
 };
 const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
+const MSX_DBG_HP3_KEY = 'mh_monsuc_dbg_hp3_v1';
+const msxDbgHp3Read = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_HP3_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgHp3Write = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_HP3_KEY, '1');else localStorage.removeItem(MSX_DBG_HP3_KEY);
+  } catch (_) {}
+};
 const msxDbgUk3Read = () => {
   try {
     return localStorage.getItem(MSX_DBG_UK3_KEY) === '1';
@@ -262241,6 +262272,7 @@ function MonheroSuccessScreen({
     }
     const fitOn = !!debug && msxDbgFitRead();
     const uk3On = !!debug && msxDbgUk3Read();
+    const hp3On = !!debug && msxDbgHp3Read();
     const s = SUC.newRun({
       id,
       rivals,
@@ -262265,6 +262297,9 @@ function MonheroSuccessScreen({
       wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [],
       ...(fitOn ? {
         assistFit: true
+      } : {}),
+      ...(hp3On ? {
+        hpAssist3: true
       } : {}),
       ...(uk3On ? {
         uketsugu3: true
@@ -262804,7 +262839,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgKikiToggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgKikiToggle, null), React.createElement(MsxDbgHp3Toggle, null))));
+}
+function MsxDbgHp3Toggle() {
+  const [on, setOn] = useState(msxDbgHp3Read);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-hp3": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgHp3Write(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " 体力のアシスト: β3の形(トレ後回復・消費ダウンの効き目 ×0.28・次の育成から・ランキングへ送らない)");
 }
 function MsxDbgUk3Toggle() {
   const [on, setOn] = useState(msxDbgUk3Read);
@@ -271128,9 +271175,11 @@ function MsxR3Retire({
       key: sc.key,
       "data-msx-r3-scene": sc.key,
       ref: el => {
-        if (el && V3 && atab === sc.key && el.parentElement && typeof centerCarouselChild === 'function') {
+        const bar = el && el.parentElement;
+        if (bar && V3 && atab === sc.key && bar.getAttribute('data-msx-r3-centered') !== sc.key && typeof centerCarouselChild === 'function') {
+          bar.setAttribute('data-msx-r3-centered', sc.key);
           try {
-            centerCarouselChild(el.parentElement, [...el.parentElement.children].indexOf(el));
+            centerCarouselChild(bar, [...bar.children].indexOf(el));
           } catch (e) {}
         }
       },
@@ -279843,6 +279892,7 @@ const monsucRankRowOf = ({
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null;
+  if (run.hp3 !== undefined) return null;
   if (run.uk3 !== undefined) return null;
   if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
