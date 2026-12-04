@@ -38,9 +38,9 @@ const runOf = (aid, e) => {
   s.turn = 8; s.ax3.e = e; s.hp = s.hpMax; s.stress = 20;
   return { v: 1, id: s.id, s, wear: { aid, c: '' }, scn: 'hero', nick: 'モッチ', colors: [], from: { base: 'Mocchi' }, items: [], used: 0, phase: 'main', out: null, log: [], startAt: Date.now() };
 };
-const SEED = ([run, look]) => {
+const SEED = ([run, look, name]) => {
   const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-  set('mh_breeder_name', '検査ブリーダー'); set('mh_breeder_icon', '🐣'); set('mh_onboarded', true); set('mh_tutorial_seen_v1', true);
+  set('mh_breeder_name', name || '検査ブリーダー'); set('mh_breeder_icon', '🐣'); set('mh_onboarded', true); set('mh_tutorial_seen_v1', true);
   set('mh_battle_tutorial_seen_v1', true); set('mh_battle_tutorial_guide_shown_v1', true);
   set('mh_inherited_unique_level_compensation_v1', true); set('mh_inherited_unique_level_compensation_pending_v1', false);
   set('mh_unlocked_monsters', ['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Pixie', 'Undine', 'Kyubi', 'Hare']);
@@ -59,7 +59,7 @@ const one = async (browser, port, aid, look = false, w = 390, h = 844) => {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
-  await page.addInitScript(SEED, [runOf(aid, aid === 'mua' ? 6 : 0), look]);
+  await page.addInitScript(SEED, [runOf(aid, aid === 'mua' ? 6 : 0), look, process.env.SHOT_BREEDER || '']); // SHOT_BREEDER … ヘルプの絵を撮るときのブリーダー名(monsuc-b3-help-shoot.js)
   await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(eventStorySeed());
   await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));

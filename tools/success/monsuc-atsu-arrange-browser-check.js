@@ -55,7 +55,7 @@ const makeRun = async (aid) => {
   fs.mkdirSync(OUT, { recursive: true });
   try {
     for (const [w, h] of [[390, 844], [320, 568]]) {
-      const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+      const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: Number(process.env.SHOT_DPR) === 2 ? 2 : 1 }); // SHOT_DPR=2 … ヘルプの絵を撮るとき(monsuc-b3-help-shoot.js)
       page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
       await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => r.abort());
       await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed());
