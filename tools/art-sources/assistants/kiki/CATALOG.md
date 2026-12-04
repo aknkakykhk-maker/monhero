@@ -13,7 +13,7 @@
 
 | 種類 | ゲームで使っているファイル | 枚数 | 最後に作った日・PR | 正本(最新の原本) | 作り方 |
 | --- | --- | ---: | --- | --- | --- |
-| 全身絵 | `monster-hero/images/assistant/fullbody/kiki.webp[__<表情>].png` | 9 | 未コミット (1枚・うち表情なし1) / 2026-11-23 d9a00168(8枚) | `tools/art-sources/assistants/kiki/normal/fullbody/kiki__*.png`<br>`tools/art-sources/assistants/kiki/normal/fullbody/kiki_transparent_fixed.png` | `tools/assistant/life-fullbody-art.py`。2026-11-18 に表示の大きさへ縮めた |
+| 全身絵 | `monster-hero/images/assistant/fullbody/kiki.webp[__<表情>].png` | 9 | 2026-12-04 #8730(1枚・うち表情なし1) / 2026-11-23 d9a00168(8枚) | `tools/art-sources/assistants/kiki/normal/fullbody/kiki__*.png`<br>`tools/art-sources/assistants/kiki/normal/fullbody/kiki_transparent_fixed.png` | `tools/assistant/life-fullbody-art.py`。2026-11-18 に表示の大きさへ縮めた |
 | 立ち絵 | `monster-hero/images/assistant/stand-normal/kiki_angry.webp<表情>.webp` | 8 | 2026-11-23 69cee4cd(8枚) | `tools/art-sources/assistants/kiki/normal/fullbody/kiki__*.png` | `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す) |
 | バスト絵 | `monster-hero/images/assistant/kiki_angry.webp<表情>.webp` | 9 | 2026-11-18 d09cb3dcd(4枚・うち寝顔1) / 2026-11-18 42fb3f2ab(5枚) | `tools/art-sources/assistants/kiki/normal/pre-resize-2026-11-17/bust/kiki_*.PNG` | 正本は表示の大きさへ縮める前(2026-11-17)の物。縮めただけ |
 | 顔アイコン | `monster-hero/images/assistant/face/kiki_<表情>.PNG` | 9 | 2026-11-23 69cee4cd(8枚) / 2026-11-12 #5492(1枚・うち寝顔1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | `tools/make-assistant-faces.js`(バスト絵から)で作った物。原本は別に無い |
@@ -22,7 +22,7 @@
 
 | 種類 | ゲームで使っているファイル | 枚数 | 最後に作った日・PR | 正本(最新の原本) | 作り方 |
 | --- | --- | ---: | --- | --- | --- |
-| 全身絵 | `monster-hero/images/assistant/fullbody/kiki_halloween.webp[__<表情>].png` | 9 | 未コミット (1枚・うち表情なし1) / 2026-11-25 fa7db52a(1枚) / 2026-11-23 40a38fb3(7枚) | `tools/art-sources/assistants/kiki/halloween/fullbody/kiki-halloween-8expressions-sheet*.png`<br>`tools/art-sources/assistants/kiki/halloween/fullbody/kiki_halloween_transparent_fixed.png` | `tools/assistant/life-fullbody-art.py` |
+| 全身絵 | `monster-hero/images/assistant/fullbody/kiki_halloween.webp[__<表情>].png` | 9 | 2026-12-04 #8730(1枚・うち表情なし1) / 2026-11-25 fa7db52a(1枚) / 2026-11-23 40a38fb3(7枚) | `tools/art-sources/assistants/kiki/halloween/fullbody/kiki-halloween-8expressions-sheet*.png`<br>`tools/art-sources/assistants/kiki/halloween/fullbody/kiki_halloween_transparent_fixed.png` | `tools/assistant/life-fullbody-art.py` |
 | 立ち絵 | `monster-hero/images/assistant/stand-halloween/kiki_angry.webp<表情>.webp` | 8 | 2026-11-27 #7838(8枚) | `tools/art-sources/assistants/kiki/halloween/fullbody/kiki-halloween-8expressions-sheet*.png` | `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す) |
 | バスト絵 | `monster-hero/images/assistant/halloween/kiki_angry.webp<表情>.webp` | 9 | 2026-11-18 492a7160d(1枚・うち寝顔1) / 2026-10-04 #2092(8枚) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 受け取った絵を配信の形にした物。原本は別に無い(道具で作り直さない) |
 | 顔アイコン | `monster-hero/images/assistant/halloween/face/kiki_<表情>.PNG` | 9 | 2026-11-25 1a44ce4fa(8枚) / 2026-11-12 #5492(1枚・うち寝顔1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | `tools/make-assistant-faces.js`(バスト絵から)で作った物。原本は別に無い |

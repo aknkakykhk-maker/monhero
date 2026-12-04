@@ -891,10 +891,16 @@ const ASSISTANT_FULLBODY_EXPRESSIONS = Object.freeze({
 });
 // 全身画の名前(ASSISTANT_FULLBODY_ART の値)と表情から、絵の置き場所を返す(画像のパスはここに集める)。
 //   その表情の絵が無いときは、表情なしの絵(<名前>.png)。マーケットの着替えの全身絵プレビュー(20-market-notices-help.jsx)もここを使う
+// 画面に出す版(縮小版)がある服(2026-12-05 r1205-010 案B)。原本は縦 5800px を超える物があり、画面では縦 600px 前後でしか出さないのに
+//   iPhone が毎回ほどいていた(画面を切り替えた直後に絵が遅れる原因)。縮小版は images/assistant/fullbody-view/ に同じ名前で置く
+//   (原本は fullbody/ のまま・消さない)。縦 1600px に収まる服(あつなど)は原本を出す。
+//   作り方・この一覧の出し方: python3 tools/assistant/fullbody-view-make.py --write(原本を作り直したら回し直す。--check で食い違いを見る)
+const ASSISTANT_FULLBODY_VIEW = new Set(['atsu_santa', 'erubin', 'erubin_santa', 'erubin_sekiyuou', 'kiki', 'kiki_halloween', 'kiki_santa', 'kiki_twintail', 'kyuko', 'kyuko_santa', 'kyuko_winter', 'momosuke_halloween', 'momosuke_santa', 'mua', 'mua_card-master', 'mua_halloween', 'mua_santa', 'sorashido', 'sorashido_hosei', 'sorashido_santa']);
 const assistantFullBodyImageOf = (name, expression = 'happy') => {
   if (!name) return null;
   const exprs = ASSISTANT_FULLBODY_EXPRESSIONS[name];
-  return assistantArtFile(`images/assistant/fullbody/${name}${Array.isArray(exprs) && exprs.includes(expression) ? `__${expression}` : ''}.png`);
+  const dir = ASSISTANT_FULLBODY_VIEW.has(name) ? 'fullbody-view' : 'fullbody';
+  return assistantArtFile(`images/assistant/${dir}/${name}${Array.isArray(exprs) && exprs.includes(expression) ? `__${expression}` : ''}.png`);
 };
 // その助手が(いま着ている服で)全身画を持っていれば絵の置き場所を返す。服の全身画が無いときは null(今の立ち絵へ)
 const assistantFullBodyImage = (who, expression = 'happy') => {
