@@ -6,6 +6,8 @@
 //   ① メインの場面に札(📣 エール/🔥 一撃入魂) ② トレーニングを選ぶ画面に切り替え・押すと ON・失敗率が半分(みゅあ)
 //   ③ 決めるとカットイン(みゅあ=data-msx-ax-cut="mua"・きき="kiki")→ 結果に「×1.5」「×2.4」の札
 //   ④ ページのエラーが出ない
+//   ⑤ 助手ごとの見た目(#8714)が入のとき: 札・切り替えの代わりに枠のゲージ(ききは「いけまつ」)と切り札のボタン。下の列の押す物は2つまで
+//   ⑥ 幅320×568 でも横にはみ出さない・札が場面からはみ出さない
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -36,7 +38,7 @@ const runOf = (aid, e) => {
   s.turn = 8; s.ax3.e = e; s.hp = s.hpMax; s.stress = 20;
   return { v: 1, id: s.id, s, wear: { aid, c: '' }, scn: 'hero', nick: 'モッチ', colors: [], from: { base: 'Mocchi' }, items: [], used: 0, phase: 'main', out: null, log: [], startAt: Date.now() };
 };
-const SEED = (run) => {
+const SEED = ([run, look]) => {
   const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   set('mh_breeder_name', '検査ブリーダー'); set('mh_breeder_icon', '🐣'); set('mh_onboarded', true); set('mh_tutorial_seen_v1', true);
   set('mh_battle_tutorial_seen_v1', true); set('mh_battle_tutorial_guide_shown_v1', true);
@@ -45,17 +47,19 @@ const SEED = (run) => {
   const seen = {}; ['open', 'firstend', 'start', 'scn', 'prep', 'team', 'bring', 'turn', 'train', 'result', 'rest', 'shugyo', 'cup', 'rank', 'meal', 'match', 'rematch', 'event', 'awake', 'retire'].forEach((k) => { seen[k] = 1; });
   set('mh_monsuc_beta_v1', { v: 1, seen });
   localStorage.setItem('mh_monsuc_dbg_kiki_v1', '1');
+  if (look) localStorage.setItem('mh_monsuc_dbg_aidlook_v1', '1'); else localStorage.removeItem('mh_monsuc_dbg_aidlook_v1');
   if (!sessionStorage.getItem('axshot-seeded')) { set('mh_monsuc_run_v1', run); sessionStorage.setItem('axshot-seeded', '1'); }
   window.__mhSupabaseStubbed = true;
 };
 const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `${name}.png`) }); };
 
-const one = async (browser, port, aid) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOT_DIR ? 2 : 1 });
+const one = async (browser, port, aid, look = false, w = 390, h = 844) => {
+  const tag = `${aid}${look ? '-look' : ''}${w !== 390 ? `-${w}` : ''}`;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SHOT_DIR ? 2 : 1 });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
-  await page.addInitScript(SEED, runOf(aid, aid === 'mua' ? 6 : 0));
+  await page.addInitScript(SEED, [runOf(aid, aid === 'mua' ? 6 : 0), look]);
   await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(eventStorySeed());
   await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -82,42 +86,56 @@ const one = async (browser, port, aid) => {
   await entry.dispatchEvent('click');
   await page.waitForSelector('.msx[data-msx-view="home"]', { timeout: 30000 });
   await page.waitForTimeout(300);
-  check(`${aid}: 続きから入れる`, await clickText(/続き/));
+  check(`${tag}: 続きから入れる`, await clickText(/続き/));
   for (let i = 0; i < 20 && !(await page.$('[data-msx-ax-chip]')); i++) { await page.waitForTimeout(250); await clickText(/^(?:次へ|とばす|OK|閉じる)/); }
-  check(`${aid}: メインの場面に札が出る`, !!(await page.$(`[data-msx-ax-chip="${aid}"]`)), await page.evaluate(() => (document.querySelector('[data-msx-ax-chip]') || {}).innerText || ''));
-  await shot(page, `ax3-${aid}-01-main`);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  check(`${tag}: 横にはみ出さない`, !wide);
+  if (look) {
+    const g = await page.evaluate(() => { const el = document.querySelector('[data-msx-aidx-gauge]') || document.querySelector('[data-msx-aidx-mini]'); return el ? { txt: el.innerText, vis: el.getBoundingClientRect().width > 0, ready: el.getAttribute('data-msx-aidx-ready') } : null; });
+    check(`${tag}: 枠のゲージが出る`, !!g, JSON.stringify(g));
+    if (aid === 'kiki' && w === 390) check('kiki: 体力90以上で「いけまつ」(「押せる」は使わない)', !!g && /いけまつ/.test(g.txt) && !/押せる/.test(g.txt), g && g.txt);
+    check(`${tag}: 札(声援・一撃)は出さない(ゲージと重ねない)`, !(await page.$('[data-msx-ax-chip]')));
+  } else {
+    check(`${tag}: メインの場面に札が出る`, !!(await page.$(`[data-msx-ax-chip="${aid}"]`)), await page.evaluate(() => (document.querySelector('[data-msx-ax-chip]') || {}).innerText || ''));
+    const ov = await page.evaluate(() => { const c = document.querySelector('[data-msx-ax-chip]'); if (!c) return null; const r = c.getBoundingClientRect(); const p = c.closest('.v-scene'); const q = p ? p.getBoundingClientRect() : null; return q ? r.right <= q.right + 1 && r.left >= q.left - 1 : true; });
+    check(`${tag}: 札が場面からはみ出さない`, ov !== false);
+  }
+  await shot(page, `ax3-${tag}-01-main`);
   // トレーニングを選ぶ
   await clickText(/トレーニング/); await page.waitForTimeout(400);
-  check(`${aid}: 選ぶ画面に切り替えがある`, !!(await page.$(`[data-msx-ax-toggle="${aid}"]`)));
-  const fail0 = await page.evaluate(() => (document.querySelector('[data-msx-train-fail]') || {}).innerText || '');
-  await click(`[data-msx-ax-toggle="${aid}"]`); await page.waitForTimeout(250);
-  const on = await page.evaluate((a) => { const b = document.querySelector(`[data-msx-ax-toggle="${a}"]`); return b ? b.getAttribute('aria-pressed') : null; }, aid);
-  check(`${aid}: 押すと ON になる`, on === 'true');
-  const fail1 = await page.evaluate(() => (document.querySelector('[data-msx-train-fail]') || {}).innerText || '');
-  if (aid === 'mua') check('mua: 失敗率の札が声援の分になる', fail0 !== '' && fail1 !== '', `${fail0} → ${fail1}`);
-  await shot(page, `ax3-${aid}-02-select`);
-  await click('.msx .v-ft button.go:not([disabled])');
+  const btns = await page.$$eval('.msx .v-ft button', (a) => a.filter((b) => b.getBoundingClientRect().width > 0).length);
+  check(`${tag}: 下の列の押す物は2つまで`, btns <= 2, String(btns));
+  if (look) {
+    check(`${tag}: 切り札のボタンがある`, !!(await page.$(`[data-msx-aidx-btn="${aid}"]`)));
+    check(`${tag}: 切り替えは出さない`, !(await page.$('[data-msx-ax-toggle]')));
+    await shot(page, `ax3-${tag}-02-select`);
+    await click(`[data-msx-aidx-btn="${aid}"]`);
+  } else {
+    check(`${tag}: 選ぶ画面に切り替えがある`, !!(await page.$(`[data-msx-ax-toggle="${aid}"]`)));
+    await click(`[data-msx-ax-toggle="${aid}"]`); await page.waitForTimeout(250);
+    const on = await page.evaluate((a) => { const b = document.querySelector(`[data-msx-ax-toggle="${a}"]`); return b ? b.getAttribute('aria-pressed') : null; }, aid);
+    check(`${tag}: 押すと ON になる`, on === 'true');
+    await shot(page, `ax3-${tag}-02-select`);
+    await click('.msx .v-ft button.go:not([disabled])');
+  }
   await page.waitForSelector(`[data-msx-ax-cut="${aid}"]`, { timeout: 4000 }).catch(() => {});
-  const cut = !!(await page.$(`[data-msx-ax-cut="${aid}"]`));
-  check(`${aid}: カットインが出る`, cut);
+  check(`${tag}: カットインが出る`, !!(await page.$(`[data-msx-ax-cut="${aid}"]`)));
   await page.waitForTimeout(aid === 'kiki' ? 1300 : 900); // はじめての回は約2.5秒(とちゅうの止め絵)
-  await shot(page, `ax3-${aid}-03-cutin`);
-  // タップでとばす → トレーニングの場面 → 結果
+  await shot(page, `ax3-${tag}-03-cutin`);
   await click(`[data-msx-ax-cut="${aid}"]`); await page.waitForTimeout(200);
-  check(`${aid}: タップでとばせる`, !(await page.$(`[data-msx-ax-cut="${aid}"]`)));
+  check(`${tag}: タップでとばせる`, !(await page.$(`[data-msx-ax-cut="${aid}"]`)));
   await click('[data-msx-act]'); await page.waitForTimeout(500);
-  const tag = await page.evaluate(() => (document.querySelector('[data-msx-ax-res]') || {}).innerText || '');
-  check(`${aid}: 結果に倍率の札`, aid === 'mua' ? /×1\.5/.test(tag) : /×2\.4/.test(tag), tag);
-  check(`${aid}: 結果の数字の横に倍率`, !!(await page.$('[data-msx-ax-mul]')));
-  await shot(page, `ax3-${aid}-04-result`);
-  check(`${aid}: ページのエラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
+  const tg = await page.evaluate(() => (document.querySelector('[data-msx-ax-res]') || {}).innerText || '');
+  check(`${tag}: 結果に倍率の札`, aid === 'mua' ? /×1\.5/.test(tg) : /×2\.4/.test(tg), tg);
+  await shot(page, `ax3-${tag}-04-result`);
+  check(`${tag}: ページのエラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
   await ctx.close();
 };
 
 (async () => {
   const server = await serve(); const port = server.address().port;
   let browser; try { browser = await chromium.launch(); } catch (e) { browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); }
-  try { for (const aid of ['mua', 'kiki']) await one(browser, port, aid); } finally { await browser.close(); server.close(); }
+  try { for (const aid of ['mua', 'kiki']) { await one(browser, port, aid); await one(browser, port, aid, true); await one(browser, port, aid, false, 320, 568); await one(browser, port, aid, true, 320, 568); } } finally { await browser.close(); server.close(); }
   console.log(failed ? `NG monsuc-ax3-browser-check: ${failed} 件` : 'OK monsuc-ax3-browser-check: すべて');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3434d759fe9fa68d
+// source-sha256: 50053ae783d6630b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -248320,6 +248320,13 @@ const MSX_AX_NAME = Object.freeze({
   })
 });
 const msxAxOn = s => !!(s && s.ax3 && typeof s.ax3 === 'object' && MSX_AX_NAME[s.aid]);
+const msxAxLookOn = s => {
+  try {
+    return typeof msxAidLookCur !== 'undefined' && !!msxAidLookCur && !!s && msxAidLookCur === s.aid;
+  } catch (_) {
+    return false;
+  }
+};
 const msxAxShort = () => typeof msxTfxOpt === 'function' ? msxTfxOpt().lite : typeof msxFxCalm === 'function' && msxFxCalm();
 const msxAxMs = o => msxAxShort() ? 400 : o && o.ax && o.ax.first ? 2500 : 1200;
 const msxAxStage = s => {
@@ -248362,6 +248369,7 @@ const MSX_AX_CSS = `
 .msx .msx-axres{position:absolute;right:6px;top:44px;z-index:6;padding:3px 10px;border-radius:999px;font-weight:900;font-size:14px;color:#422006;background:linear-gradient(135deg,#fde047,#f59e0b);border:2px solid #fff;box-shadow:0 0 10px #fde047}
 .msx .v-log b.gu.ax{color:#c2410c;background:linear-gradient(transparent 55%,#fde68a 55%);padding:0 2px}
 .msx .v-log .msx-axmul{margin-left:6px;padding:0 6px;border-radius:6px;background:#f59e0b;color:#fff;font-size:11px;font-weight:900}
+@media (max-width:359px){.msx .msx-axchip .v-chip-sub{display:none}.msx .msx-axtg{min-width:72px;font-size:12px}}
 @keyframes msxAxPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes msxAxIn{from{opacity:0}to{opacity:1}}
 @keyframes msxAxBand{from{transform:rotate(-8deg) translateX(-110%)}to{transform:rotate(-8deg)}}
@@ -248396,10 +248404,26 @@ const msxAxCan = s => {
 function MsxAxChip({
   s
 }) {
-  if (!msxAxOn(s)) return null;
+  if (!msxAxOn(s) || msxAxLookOn(s)) return null;
   msxAxEnsureCss();
   const can = msxAxCan(s);
   const N = MSX_AX_NAME[s.aid];
+  let small = false;
+  try {
+    small = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640);
+  } catch (_) {
+    small = false;
+  }
+  if (small) {
+    if (s.aid === 'mua') return React.createElement("span", {
+      className: `v-chip msx-axchip${can && can.ok ? ' rdy' : ''}${Number(s.stress) >= 60 ? ' dim' : ''}`,
+      "data-msx-ax-chip": "mua"
+    }, "📣 ", Math.round(Number(s.ax3.e) || 0), can && can.ok ? ' ✨' : '');
+    return React.createElement("span", {
+      className: `v-chip msx-axchip kiki${can && can.ok ? ' rdy' : ' dim'}`,
+      "data-msx-ax-chip": "kiki"
+    }, "🔥", can && can.ok ? ' いけまつ' : '');
+  }
   if (s.aid === 'mua') {
     const e = Number.isFinite(Number(s.ax3.e)) ? Math.round(Number(s.ax3.e)) : 0;
     const need = can && can.need ? can.need : 5;
@@ -248425,7 +248449,7 @@ function MsxAxToggle({
   on,
   set
 }) {
-  if (!msxAxOn(s)) return null;
+  if (!msxAxOn(s) || msxAxLookOn(s)) return null;
   msxAxEnsureCss();
   const N = MSX_AX_NAME[s.aid];
   const can = pv && pv.ax ? pv.ax : msxAxCan(s);
@@ -248609,6 +248633,65 @@ const msxAxCareSay = (ctx, s, o) => {
   };
   return null;
 };
+if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 'object') {
+  const go = ctx => () => {
+    if (ctx && ctx.card && typeof ctx.doAct === 'function') ctx.doAct({
+      kind: ctx.card.kind,
+      stat: ctx.stat,
+      ax: true
+    });
+  };
+  MSX_AIDX_UI.mua = {
+    gauge: s => {
+      if (!msxAxOn(s) || s.aid !== 'mua') return null;
+      const can = msxAxCan(s);
+      const need = can && can.need ? can.need : 5;
+      const e = Math.round(Number(s.ax3.e) || 0);
+      let small = false;
+      try {
+        small = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640);
+      } catch (_) {
+        small = false;
+      }
+      return {
+        kind: small ? 'bar' : 'pips',
+        n: Math.min(e, need),
+        max: need,
+        label: 'エール',
+        ready: e >= need,
+        note: e >= need ? e > need ? `いけるよ!(${e})` : 'いけるよ!' : Number(s.stress) >= 60 ? 'いまはたまらない' : `あと${need - e}`
+      };
+    },
+    button: (s, v, ctx) => msxAxOn(s) && s.aid === 'mua' ? {
+      label: '✨ 声援',
+      disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card),
+      onPress: go(ctx)
+    } : null
+  };
+  MSX_AIDX_UI.kiki = {
+    gauge: s => {
+      if (!msxAxOn(s) || s.aid !== 'kiki') return null;
+      const can = msxAxCan(s);
+      const line = can && Number.isFinite(can.line) ? can.line : 90;
+      const hp = Math.round(Number(s.hp) || 0);
+      const mx = Math.max(1, Math.round(Number(s.hpMax) || 100));
+      return {
+        kind: 'bar',
+        n: hp,
+        max: mx,
+        label: '入魂',
+        line: Math.min(1, line / mx),
+        ready: hp >= line,
+        note: hp >= line ? 'いけまつ' : `あと${line - hp}`
+      };
+    },
+    button: (s, v, ctx) => msxAxOn(s) && s.aid === 'kiki' ? {
+      label: '🔥 入魂',
+      disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card),
+      onPress: go(ctx)
+    } : null
+  };
+}
 const MSX_IFX_KIND = Object.freeze({
   heal: {
     c1: '#4ade80',
