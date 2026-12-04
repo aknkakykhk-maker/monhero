@@ -71,11 +71,11 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-04 20:47", type:'update', group:'rhythm', title:'曲選びのジャンルに「ボス曲」が入りました', status:'new',
+    date: "2026-12-04 20:47", seenAliases:['update-btpnd2'], type:'update', group:'rhythm', title:'曲選びのジャンルに「ボス曲」が入りました', status:'new',
     items:[
       'モンヒロビートの曲選びで「ジャンル」を押すと、「ボス曲」を選べるようになりました。',
       'ボス曲は、ノーツが止まる・速さが変わる・戻るなどの仕掛けがある曲や、とくに手ごわい曲です。',
-      'いまのボス曲は Sheriruth ／ Grievous Lady ／ Evans ／ LAMIA ／ 3y3s ／ ヒューマノイド ／ FREEDOM DiVE↓ です。',
+      'いまのボス曲は Sheriruth ／ Grievous Lady ／ Evans ／ LAMIA ／ 3y3s ／ NNRT ／ ヒューマノイド ／ FREEDOM DiVE↓ ／ ANiMA です。',
       '「ALL」に戻すと、今までどおり遊べる曲が全部並びます。',
     ],
   },

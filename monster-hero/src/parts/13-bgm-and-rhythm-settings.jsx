@@ -288,6 +288,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   humanoid:        Object.freeze(['boss']),
   freedom_dive:    Object.freeze(['boss']),
   nnrt:            Object.freeze(['boss']),
+  anima:           Object.freeze(['boss']),
 });
 const rhythmSongGenreTags = song => {
   const tags = song && RHYTHM_SONG_GENRE_TAGS[song.songId];

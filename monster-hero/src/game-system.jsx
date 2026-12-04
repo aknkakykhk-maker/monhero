@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4a237c8dd10db992
+// generated-sha256: 8e6251757a672a20
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -5148,6 +5148,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   humanoid:        Object.freeze(['boss']),
   freedom_dive:    Object.freeze(['boss']),
   nnrt:            Object.freeze(['boss']),
+  anima:           Object.freeze(['boss']),
 });
 const rhythmSongGenreTags = song => {
   const tags = song && RHYTHM_SONG_GENRE_TAGS[song.songId];
