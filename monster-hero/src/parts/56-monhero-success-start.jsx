@@ -413,6 +413,52 @@ function MsxSlotPicker({ idx, cur, own, unlocked, raised, stock = [], teamBox, t
   );
 }
 // この編成が集まりやすいトレーニングの表(2026-11-14 社長「押したら表を出す形に。文字とアイコンを両方」)。来やすさ・効き目は芯の数字
+// 助手を選ぶ画面の「助手ごとの違い」(r1205-003 追記1・社長「この助手の場面で助手ごとの違い見れるようにするべき」)。
+//   特別な力・伸びやすい能力・伸びにくい能力・難しさを、3人とも同じ形で返す。伸びやすさは芯の AX3[aid].train(+ が得意・− が苦手)をそのまま読む
+//   (中身の値を直す会話の変更がそのまま出る)。β3 の印が切のときは特別な力も偏りも効かないので null(どの助手でも欄ごと出さない)
+const MSX_AID_POWER = Object.freeze({
+  mua: Object.freeze({ ico: '✨', line: () => '遊ぶ・休む・褒めるでエールをため、トレーニング1回を大きく伸ばす' }),
+  atsu: Object.freeze({ ico: '🔀', line: (SUC) => `トレーニングで上がる3能力を、好きな3つに入れ替える(育成中${(SUC && SUC.ARRANGE && SUC.ARRANGE.max) || 3}回)` }),
+  kiki: Object.freeze({ ico: '🔥', line: () => '体力が多いときの一発で、主の能力を大きく伸ばす' }),
+});
+const msxAidTraits = (aid, SUC, on) => {
+  if (!on) return null;
+  const P = MSX_AID_POWER[aid];
+  const name = aid === 'atsu' ? (typeof MSX_ARR_NAME === 'string' ? MSX_ARR_NAME : 'あつ流アレンジ') : (typeof MSX_AX_NAME !== 'undefined' && MSX_AX_NAME[aid] ? MSX_AX_NAME[aid].name : '');
+  const T = SUC && SUC.AX3 && SUC.AX3[aid] && SUC.AX3[aid].train ? SUC.AX3[aid].train : {};
+  const v = (k) => (Number.isFinite(Number(T[k])) ? Number(T[k]) : 0);
+  const sc = MSX_SCENARIOS.find((x) => x.aid === aid);
+  return { power: P && name ? { ico: P.ico, name, line: P.line(SUC) } : null,
+    up: MSX_STATS.filter((k) => v(k) > 0).sort((a, b) => v(b) - v(a)), down: MSX_STATS.filter((k) => v(k) < 0).sort((a, b) => v(a) - v(b)), tag: sc ? sc.tag : '' };
+};
+// 能力の札(絵は決まった幅の箱に入れ、字との並びを3人・6能力でそろえる)
+const MsxStatTag = ({ k, pre, main, mark }) => (
+  <span className={`v-ctag${main ? ' main' : ''}`} style={main ? { borderColor: MSX_STAT_COLOR[k], color: MSX_STAT_COLOR[k], background: `${MSX_STAT_COLOR[k]}1f` } : { color: MSX_STAT_COLOR[k] }}>
+    {pre ? <span className="v-cpre">{pre}</span> : null}<i className="v-ci" aria-hidden="true">{MSX_STAT_ICON[k]}</i><span className="v-cn">{MSX_STAT_NAME[k]}</span>{mark ? <span className="v-cmk">{mark}</span> : null}
+  </span>);
+// 3人を横に並べて比べる表。顔を押すとその助手を選んで閉じる
+function MsxAidCompare({ aids, cur, SUC, on, onPick, onClose }) {
+  const rows = aids.map((a) => ({ a, t: msxAidTraits(a, SUC, on) || { power: null, up: [], down: [], tag: (MSX_SCENARIOS.find((x) => x.aid === a) || {}).tag || '' } }));
+  const tags = (list, mark) => (list.length ? list.map((k) => <MsxStatTag key={k} k={k} mark={mark}/>) : <span className="v-cmp-none">—</span>);
+  return (
+    <div className="msx-ov msx-fade" data-msx-aid-compare onClick={onClose}>
+      <div className="msx-sheet msx-dt v-cmp" onClick={(e) => e.stopPropagation()}>
+        <h3>助手をくらべる</h3>
+        <div className="msx-note">顔を押すと、その助手を選べます</div>
+        <div className="v-cmp-grid" style={{ gridTemplateColumns: `4.2em repeat(${rows.length}, minmax(0, 1fr))` }}>
+          <span/>
+          {rows.map(({ a }) => <button type="button" key={a} className={`v-cmp-face${a === cur ? ' on' : ''}`} onClick={() => onPick(a)} data-msx-aid-compare-pick={a}><img src={msxFace(a)} alt=""/><b>{msxAidName(a)}</b></button>)}
+          <b className="v-cmp-h">難しさ</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c"><span className="chip on">{t.tag}</span></span>)}
+          {on ? <><b className="v-cmp-h">特別な力</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-pw">{t.power ? <><i aria-hidden="true">{t.power.ico}</i>{t.power.name}</> : '—'}</span>)}
+            <b className="v-cmp-h">得意</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-st">{tags(t.up, '↑')}</span>)}
+            <b className="v-cmp-h">苦手</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-st">{tags(t.down, '↓')}</span>)}</> : null}
+        </div>
+        <button type="button" className="msx-dt-close" data-msx-aid-compare-close onClick={onClose}>閉じる</button>
+      </div>
+    </div>
+  );
+}
+
 function MsxGatherTable({ members, SUC, onClose }) {
   const RANK = ['1位', '2位', '3位'];
   return (
@@ -520,6 +566,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   // β版(56-monsuc-beta.jsx): 選べる助手はみゅあだけ(デバッグの入口で、ききの試しが入のときは ききも)。準備中の助手を押すとみゅあの一言(tut.lock)
   const msxAidOpen = (a) => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a, debug === true);
   const [lockTalk, setLockTalk] = useState(0);
+  const [aidCmp, setAidCmp] = useState(false); // 「くらべる」表(r1205-003 追記1)
+  const aidBoxRef = useRef(null); // 助手を替えたら枠の中を先頭へ戻す(社長の写真で、ききが途中から出ていた・r1205-003)
+  useEffect(() => { if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }, [aid, step]);
   const betaCtx = { callName: callNameOf ? callNameOf('mua') : '', bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1), mon: msxMonName(species) };
   const [items, setItems] = useState([]);
   const [nick, setNick] = useState('');
@@ -680,29 +729,41 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     if (effectsOpen) body = (<>{body}<MsxTeamEffects members={members} onClose={() => setEffectsOpen(false)}/></>);
     if (gatherOpen) body = (<>{body}<MsxGatherTable members={members} SUC={SUC} onClose={() => setGatherOpen(false)}/></>);
   } else if (step === 2) {
-    const combo = SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid];
+    const aidList = MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => x.aid);
+    const aidB3 = b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()); // 特別な力・得意苦手が効く育成か(上の sc と同じ切り替え)
+    // β3 の育成なら、ききは β3 の組み合わせ(r1205-004)
+    const combo = typeof SUC.trainComboOf === 'function' ? SUC.trainComboOf(aid, aidB3) : (SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid]);
+    const aidTr = msxAidTraits(aid, SUC, aidB3);
     body = (<>
       <div className="v-h">どの助手と育てる?<small>助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる</small></div>
       <div className="v-faces">
-        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => setAid(x.aid)}><img src={msxFace(x.aid)} alt={msxAidName(x.aid)}/></button>)}
+        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => { setAid(x.aid); if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }}><img src={msxFace(x.aid)} alt={msxAidName(x.aid)}/></button>)}
         {/* 準備中の助手は7人の黒い影を並べず、1枚にまとめる(Q-3-8)。押すとみゅあの一言(tut.lock) */}
         {(() => { const soon = [...MSX_SCENARIOS.filter((x) => !msxAidOpen(x.aid)).map((x) => x.aid), ...MSX_SOON_AIDS]; return soon.length ? (
           <span className="lk soon v-soon1" role="button" tabIndex={0} aria-label="ほかの助手は準備中" data-msx-soon={soon[0]} onClick={() => setLockTalk((n) => n + 1)}>
             <span className="fs">{soon.slice(0, 3).map((a) => <img key={a} src={msxFace(a)} alt=""/>)}</span><b>ほかの助手 {soon.length}人は準備中</b>
           </span>) : null; })()}
       </div>
-      <div className="v-card sel" style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 6, overflowY: 'auto' }}>
-        <div className="v-sc"><div className="pic"><img src={msxBody(aid, 'happy')} alt=""/></div><div className="tx">
-          <h4 style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}><small>{msxAidName(aid)}編</small>{String(sc.title).split('ヒーローズファイナル').map((t, i) => <React.Fragment key={i}>{i ? <span style={{ whiteSpace: 'nowrap' }}>ヒーローズファイナル</span> : null}{typeof jaWrap === 'function' ? jaWrap(t) : t}</React.Fragment>)}</h4>{/* 大会名は途中で折らない */}
-          <div style={{ marginTop: 4, ...(typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : {}) }}>{typeof jaWrap === 'function' ? jaWrap(sc.lead) : sc.lead}</div>
-          <div style={{ marginTop: 5 }}><span className="chip on">{sc.tag}</span></div></div></div>
-        <div className="v-kv v-kvst"><b>助手の効き</b><span style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(sc.perk) : sc.perk}<small className="v-kvsub">甘え度は褒めると上がり、高いほどトレーニングがよく伸びる</small></span></div>{/* 見出しを上・中身を下に(開-38: 左の細い見出しが言葉の途中で折れた)。忠誠度を一言で(開-40) */}
-        {combo && <div className="v-kv v-kvst"><b>トレーニングの組み合わせ</b><div className="v-combo" data-msx-train-combo>{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><span className="v-ctag main" style={{ borderColor: MSX_STAT_COLOR[k], color: MSX_STAT_COLOR[k], background: `${MSX_STAT_COLOR[k]}1f` }}>{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</span><span className="v-combo-a">→</span>{combo[k].map((c) => <span key={c} className="v-ctag" style={{ color: MSX_STAT_COLOR[c] }}>+{MSX_STAT_ICON[c]}{MSX_STAT_NAME[c]}</span>)}</div>)}</div></div>}
+      <div ref={aidBoxRef} className="v-card sel v-aidbox" style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 6, overflowY: 'auto' }} data-msx-aid-box={aid}>
+        {/* 3人とも同じ形・同じ順: 絵と見出し(〇〇編・題・説明・難しさ) → 助手ごとの違い → 助手の効き → 組み合わせ → 初めの親密度 → 話 → 台詞(r1205-003) */}
+        <div className="v-sc v-sc-aid"><div className="pic"><img src={msxBody(aid, 'happy')} alt=""/></div><div className="tx">
+          <small className="v-scby">{msxAidName(aid)}編</small>
+          <h4 style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{String(sc.title).split('ヒーローズファイナル').map((t, i) => <React.Fragment key={i}>{i ? <span style={{ whiteSpace: 'nowrap' }}>ヒーローズファイナル</span> : null}{typeof jaWrap === 'function' ? jaWrap(t) : t}</React.Fragment>)}</h4>{/* 大会名は途中で折らない */}
+          <div className="v-sclead" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(sc.lead) : sc.lead}</div>
+          <div className="v-sctag"><span className="v-sctagh">難しさ</span><span className="chip on">{sc.tag}</span></div></div></div>
+        {aidTr ? <div className="v-kv v-kvst v-aidsum" data-msx-aid-traits={aid}><div className="v-aidsum-h"><b>助手ごとの違い</b>{aidList.length > 1 ? <button type="button" className="v-cmp-go" onClick={() => setAidCmp(true)} data-msx-aid-compare-open>くらべる</button> : null}</div>
+          <div className="v-aidrow v-aidpw"><span className="v-aidh">特別な力</span><span className="v-aidv">{aidTr.power ? <><b className="v-aidpwn"><i aria-hidden="true">{aidTr.power.ico}</i>{aidTr.power.name}</b><small>{aidTr.power.line}</small></> : '—'}</span></div>
+          <div className="v-aidrow"><span className="v-aidh">得意</span><span className="v-aidv v-aidst">{aidTr.up.length ? aidTr.up.map((k) => <MsxStatTag key={k} k={k} mark="↑"/>) : '—'}</span></div>
+          <div className="v-aidrow"><span className="v-aidh">苦手</span><span className="v-aidv v-aidst">{aidTr.down.length ? aidTr.down.map((k) => <MsxStatTag key={k} k={k} mark="↓"/>) : '—'}</span></div>
+        </div> : null}
+        <div className="v-kv v-kvst"><b>助手の効き</b><span className="v-kvperk" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(sc.perk) : sc.perk}<small className="v-kvsub">甘え度は褒めると上がり、高いほどトレーニングがよく伸びる</small></span></div>{/* 見出しを上・中身を下に(開-38: 左の細い見出しが言葉の途中で折れた)。忠誠度を一言で(開-40) */}
+        {combo && <div className="v-kv v-kvst"><b>トレーニングの組み合わせ</b><div className="v-combo" data-msx-train-combo>{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><MsxStatTag k={k} main/><span className="v-combo-a">→</span>{combo[k].map((c) => <MsxStatTag key={c} k={c} pre="+"/>)}</div>)}</div></div>}
         <div className="v-kv v-kvst"><b>初めの親密度</b><span><b className="v-kvnum">{Math.min((SUC.BOND && SUC.BOND.aidStartMax) || 40, aidLv * ((SUC.BOND && SUC.BOND.aidPerLv) || 4))}</b> / {(SUC.BOND && SUC.BOND.max) || 100}<small className="v-kvsub">{`ふだんの${msxAidName(aid)}との仲良し度 Lv${aidLv} × ${(SUC.BOND && SUC.BOND.aidPerLv) || 4} で決まる(最大${(SUC.BOND && SUC.BOND.aidStartMax) || 40})。助手もトレーニングに来て、タッグになる`}</small></span></div>{/* 仲良し度は上の札から消し、ここ1か所で親密度との関係を言う(開-39) */}
         <div className="v-eps">{sc.eps.map((t, i) => <div key={i}><b>{i + 1}話</b>{t}</div>)}<div className="lk"><b>4話</b>🔒 ？？？</div></div>
         <div className="row" style={{ marginTop: 'auto' }}><img className="fc" src={msxFace(aid, 'wink')} alt=""/><div className="bub f1">「{sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!')}」</div></div>
       </div>
     </>);
+    if (aidCmp) body = (<>{body}<MsxAidCompare aids={aidList} cur={aid} SUC={SUC} on={aidB3} onPick={(a) => { setAid(a); setAidCmp(false); }} onClose={() => setAidCmp(false)}/></>);
     go = `${msxAidName(aid)}編にする ▶`; // 「始める」は 6/6 の「育成を始める」だけに使う(押しても育成は始まらないため)
   } else if (step === 3) {
     const has = (id) => (meta.items && meta.items[id]) || 0;

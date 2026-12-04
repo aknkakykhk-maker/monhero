@@ -71,17 +71,19 @@ function MsxMmGrid({ mons, onPick, isOn, lockOf, label, attrs, fav, mark }) {
   return (<div className="mmg" data-msx-mm-grid>
     <style>{MSX_MM_GRID_CSS}</style>
     {/* 右上の札と下の数が何かを一覧の上に書く(育-158・168) */}
-    {lb === 'namepw' && mons.length ? <p className="mmg-lg" data-msx-mm-legend>右上はランク(英字は総合力の大きさ・数字はその中の段)・{'\u200b'}下は Lv と総合力</p> : null}
+    {lb === 'namepw' && mons.length ? <p className="mmg-lg" data-msx-mm-legend><b>右上</b> ランク　<b>左下</b> Lv　<b>下</b> 名前・種族・総合力</p> : null}
     {mons.map((m) => { const lock = lockOf ? lockOf(m) : null; const on = isOn ? isOn(m) : false;
       return (
         <button type="button" key={m.id} className={`mmg-c${on ? ' on' : ''}${lock ? ' lk' : ''}`} disabled={!!lock} onClick={() => onPick && onPick(m)} {...(attrs ? attrs(m) : {})}>
           <span className="mmg-fc"><MsxMmArt m={m} size="100%" thumb/></span>
-          {m.grade || m.rank ? <i className="mmg-gd">{m.grade || m.rank}</i> : null}
+          {lb === 'namepw' ? <i className={`mmg-gd${m.raised === false || !(m.grade || m.rank) ? ' no' : ''}`} data-msx-mm-gd>{m.raised === false ? '未育成' : (m.grade || m.rank || '—')}</i> : m.grade || m.rank ? <i className="mmg-gd">{m.grade || m.rank}</i> : null}
+          {lb === 'namepw' ? <i className="mmg-lv" data-msx-mm-lv>Lv.{Math.round(Number(m.lv) || 1)}</i> : null}
           {fv.includes(m.id) ? <i className="mmg-hr" aria-label="お気に入り">❤</i> : null}
           {on ? <i className="mmg-ck" aria-hidden="true">✓</i> : null}
           {lock ? <i className="mmg-lk">{lock}</i> : null}
           {mark && mark(m) ? <i className="mmg-as">{mark(m)}</i> : null}
-          {lb === 'namepw' || lb === 'name' ? <><span className="mmg-nm2" style={{ fontSize: `max(9px, min(12px, 94cqw / ${Math.max(1, [...String(msxMmLabelOf(m, lb))].length)}))` }}>{msxMmLabelOf(m, lb)}</span>{m.nick && m.nick !== msxMonName(m.species) ? <span className="mmg-sp">{msxMonName(m.species)}</span> : null}{lb === 'namepw' ? <span className="mmg-pw">{m.raised === false ? '未育成' : `Lv.${Math.round(Number(m.lv) || 1)}・${msxFmt(msxMmPow(m))}`}</span> : null}</> : <span className="mmg-lb">{msxMmLabelOf(m, lb)}</span>}
+          {lb === 'namepw' ? <span className="mmg-tx" data-msx-mm-tx data-ellipsis-ok><span className="mmg-nm2" style={{ fontSize: `max(9.5px, min(11.5px, 96cqw / ${Math.max(1, [...msxMmName(m)].length)}))` }}>{msxMmName(m)}</span><span className="mmg-sp" style={{ fontSize: `max(9px, min(10px, 96cqw / ${Math.max(1, [...msxMonName(m.species)].length)}))` }}>{msxMonName(m.species)}</span><span className="mmg-pw">{m.raised === false ? '—' : msxFmt(msxMmPow(m))}</span></span>
+            : lb === 'name' ? <><span className="mmg-nm2" style={{ fontSize: `max(9px, min(12px, 94cqw / ${Math.max(1, [...String(msxMmLabelOf(m, lb))].length)}))` }}>{msxMmLabelOf(m, lb)}</span>{m.nick && m.nick !== msxMonName(m.species) ? <span className="mmg-sp">{msxMonName(m.species)}</span> : null}</> : <span className="mmg-lb">{msxMmLabelOf(m, lb)}</span>}
         </button>);
     })}
   </div>);
@@ -108,6 +110,16 @@ const MSX_MM_GRID_CSS = `
 .mmg .mmg-lg{grid-column:1/-1;margin:0 2px;font-size:11px;font-weight:800;color:#cbd5e1}
 .mmg .mm-art{display:block;position:relative;width:100%;height:100%}
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
+
+/* 名前+総合力の札(r1205-006 追記1 社長「統一感ない」): どのモンスターも 名前・種族・総合力 の3行を1行ずつ・同じ高さ。長い名前は省略。Lv は絵の左下、ランクは右上(未育成にも札を出す) */
+.mmg .mmg-tx{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;height:42px;gap:1px}
+.mmg .mmg-tx>span{display:block;width:100%;height:13px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;letter-spacing:0}
+.mmg .mmg-tx .mmg-nm2{height:15px;line-height:15px;font-size:11.5px}
+.mmg .mmg-tx .mmg-sp{font-size:10px}
+.mmg .mmg-tx .mmg-pw{font-size:11px;color:#fde68a;font-variant-numeric:tabular-nums}
+.mmg .mmg-gd.no{background:#475569;border-color:#94a3b8;color:#e2e8f0}
+.mmg .mmg-lv{position:absolute;left:-2px;top:calc(100cqw - 17px);font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#0f0d24e6;border:1.5px solid #fde047;border-radius:8px;padding:0 4px;line-height:14px;white-space:nowrap}
+.mmg .mmg-lg b{color:#fde68a}
 `;
 
 // 「受け継ぐもの」で教える技を持ち主が選ぶ(r1119-005 (3)・β3 の試し)。デバッグ設定で β3 の形を入にした端末だけに出す(今の公開版には出ない)。
