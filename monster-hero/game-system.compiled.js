@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8ca5e760f76c8e0e
+// source-sha256: 7e2683de350aaaf6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17380,6 +17380,7 @@ const RELEASE_FLAGS = {
   cardBattle: true,
   monheroSuccess: true,
   monsucStoryEp1: true,
+  monsucBeta3: false,
   cardAssistantTalk: true,
   missionDailyLine: true,
   cardGrowStyle: true,
@@ -257363,6 +257364,12 @@ const msxAidName = aid => {
   const w = msxWho(aid);
   return w ? w.name : aid;
 };
+const msxCoachRows = aid => {
+  const id = typeof aid === 'string' && /^[a-z]{1,16}$/.test(aid) ? aid : null;
+  const sc = id ? MSX_SCENARIOS.find(x => x.aid === id) : null;
+  const w = id ? msxWho(id) : null;
+  return [['シナリオ', sc ? `「${sc.title}」` : '—'], ['育てた助手', w && w.name ? w.name : '—']];
+};
 const MSX_RIVAL_WAIT_MS = 4000;
 const msxRivalsBuild = async (SUC, aid) => {
   const ok = sp => !!(SUC && Array.isArray(SUC.speciesList) && SUC.speciesList.includes(sp));
@@ -259395,7 +259402,11 @@ function MsxStart({
   const [colors, setColors] = useState([]);
   const [nameErr, setNameErr] = useState('');
   const aidLv = Math.max(1, Math.min(10, Number(bondLvOf && bondLvOf(aid)) || 1));
-  const sc = MSX_SCENARIOS.find(x => x.aid === aid) || MSX_SCENARIOS[0];
+  const sc0 = MSX_SCENARIOS.find(x => x.aid === aid) || MSX_SCENARIOS[0];
+  const sc = debug === true && sc0.aid === 'mua' && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read() ? {
+    ...sc0,
+    perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる'
+  } : sc0;
   const next = () => setStep(n => Math.min(5, n + 1));
   const back = () => step === 0 ? typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel() : setStep(n => n - 1);
   const start = oma => {
@@ -262444,6 +262455,19 @@ const msxDbgFitWrite = on => {
     if (on) localStorage.setItem(MSX_DBG_FIT_KEY, '1');else localStorage.removeItem(MSX_DBG_FIT_KEY);
   } catch (_) {}
 };
+const MSX_DBG_MUA05_KEY = 'mh_monsuc_dbg_mua05_v1';
+const msxDbgMua05Read = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_MUA05_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgMua05Write = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_MUA05_KEY, '1');else localStorage.removeItem(MSX_DBG_MUA05_KEY);
+  } catch (_) {}
+};
 const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
 const MSX_DBG_HP3_KEY = 'mh_monsuc_dbg_hp3_v1';
 const msxDbgHp3Read = () => {
@@ -262634,6 +262658,7 @@ function MonheroSuccessScreen({
     }
     const fitOn = !!debug && msxDbgFitRead();
     const uk3On = !!debug && msxDbgUk3Read();
+    const mua05On = !!debug && msxDbgMua05Read();
     const hp3On = !!debug && msxDbgHp3Read();
     const ax3On = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
     const s = SUC.newRun({
@@ -262666,6 +262691,9 @@ function MonheroSuccessScreen({
       } : {}),
       ...(uk3On ? {
         uketsugu3: true
+      } : {}),
+      ...(mua05On ? {
+        muaHalf: true
       } : {}),
       ...(ax3On ? {
         aidSkill3: true
@@ -263205,7 +263233,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgKikiToggle, null), React.createElement(MsxDbgHp3Toggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgMua05Toggle, null), React.createElement(MsxDbgKikiToggle, null), React.createElement(MsxDbgHp3Toggle, null))));
+}
+function MsxDbgMua05Toggle() {
+  const [on, setOn] = useState(msxDbgMua05Read);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-mua05": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgMua05Write(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " みゅあの褒め: 甘え度と恐れ度が0.5ずつ(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxDbgHp3Toggle() {
   const [on, setOn] = useState(msxDbgHp3Read);
@@ -267030,6 +267070,9 @@ const msxR3BoxMonOf = (run, s, ev, assists, parent) => ({
   paid: true,
   over: s.over || 'done',
   assists: msxR3AssistsToSave(assists),
+  ...(typeof run.scn === 'string' && /^[a-z]{1,16}$/.test(run.scn) ? {
+    scn: run.scn
+  } : {}),
   ...(s.masterySpent && (Array.isArray(s.techs) ? s.techs : []).some(t => s.masterySpent[t] > 0) ? {
     mastSpent: s.techs.slice(0, 99).map(t => Math.round(s.masterySpent[t] || 0))
   } : {}),
@@ -273207,7 +273250,7 @@ function MsxR3Box({
   const SUC = msxSuc && msxSuc.SUC;
   const detailInfo = (m, extra = []) => {
     const endAt = Number.isFinite(m.endAt) && m.endAt > 0 ? new Date(m.endAt) : null;
-    return [['忠誠 / 人気', `${Math.round(m.loy || 0)} / ${Math.round(m.pop || 0)}`], Array.isArray(m.fav) && m.fav.length ? ['得意な能力', m.fav.map(k => MSX_STAT_NAME[k] || k).join('・')] : null, m.awake ? ['覚醒', m.awake >= 2 ? '🌈 超覚醒' : '✨ 覚醒'] : null, Array.isArray(m.titles) && m.titles.length ? ['称号', m.titles.slice(0, 4).map(t => `「${msxR3TitleName(t)}」`).join('')] : null, m.coach ? ['育てた助手', msxAidName(m.coach)] : null, ['世代', `第${Math.max(1, Math.round(Number(m.gen) || 1))}世代`], endAt ? ['育成完了日', `${endAt.getFullYear()}/${endAt.getMonth() + 1}/${endAt.getDate()}`] : null, m.ending ? ['エンディング', {
+    return [['忠誠 / 人気', `${Math.round(m.loy || 0)} / ${Math.round(m.pop || 0)}`], Array.isArray(m.fav) && m.fav.length ? ['得意な能力', m.fav.map(k => MSX_STAT_NAME[k] || k).join('・')] : null, m.awake ? ['覚醒', m.awake >= 2 ? '🌈 超覚醒' : '✨ 覚醒'] : null, Array.isArray(m.titles) && m.titles.length ? ['称号', m.titles.slice(0, 4).map(t => `「${msxR3TitleName(t)}」`).join('')] : null, ...msxCoachRows(m.coach), ['世代', `第${Math.max(1, Math.round(Number(m.gen) || 1))}世代`], endAt ? ['育成完了日', `${endAt.getFullYear()}/${endAt.getMonth() + 1}/${endAt.getDate()}`] : null, m.ending ? ['エンディング', {
       super: 'スーパー',
       good: 'グッド',
       bad: 'ふつう'
@@ -280309,6 +280352,7 @@ const monsucRankRowOf = ({
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null;
+  if (run.mh05 !== undefined) return null;
   if (run.hp3 !== undefined) return null;
   if (run.ax3 !== undefined) return null;
   if (run.uk3 !== undefined) return null;
@@ -280350,7 +280394,8 @@ const monsucRankRowOf = ({
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
     engine_version: monsucRankEngineVersion(),
-    rank_beta: run.rankBeta === 2 ? 2 : 1
+    rank_beta: run.rankBeta === 2 ? 2 : 1,
+    coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null
   };
 };
 const monsucRankPost = async (owner, key, row) => {
@@ -280391,7 +280436,7 @@ const monsucRankPost = async (owner, key, row) => {
     if (timer) clearTimeout(timer);
   }
 };
-const MONSUC_RANK_ROW_KEYS = ['run_id', 'user_name', 'child_name', 'species', 'lineage', 'dye', 'stats', 'techs', 'tech_detail', 'cap_detail', 'apt_detail', 'lv', 'loyal', 'pop', 'engine_version', 'rank_beta'];
+const MONSUC_RANK_ROW_KEYS = ['run_id', 'user_name', 'child_name', 'species', 'lineage', 'dye', 'stats', 'techs', 'tech_detail', 'cap_detail', 'apt_detail', 'lv', 'loyal', 'pop', 'engine_version', 'rank_beta', 'coach'];
 const monsucRankCleanRow = e => {
   const r = {};
   for (const k of MONSUC_RANK_ROW_KEYS) r[k] = e[k];
@@ -280553,10 +280598,11 @@ const monsucRankFlush = async () => {
     };
   }
 };
+const MONSUC_RANK_COLS_V7 = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail,cap_detail,apt_detail,coach';
 const MONSUC_RANK_COLS = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail,cap_detail,apt_detail';
 const MONSUC_RANK_COLS_V5 = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail';
 const MONSUC_RANK_COLS_LEGACY = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place';
-const MONSUC_RANK_COLS_TRY = [MONSUC_RANK_COLS, MONSUC_RANK_COLS_V5, MONSUC_RANK_COLS_LEGACY];
+const MONSUC_RANK_COLS_TRY = [MONSUC_RANK_COLS_V7, MONSUC_RANK_COLS, MONSUC_RANK_COLS_V5, MONSUC_RANK_COLS_LEGACY];
 const monsucRankGet = async (path, withCount) => {
   try {
     const headers = withCount ? {
@@ -280797,7 +280843,7 @@ function MonsucRankDetail({
       }
       if (typeof SUC.speciesType === 'function') type = SUC.speciesType(row.species);
       const apt = typeof msxAptOf === 'function' ? msxAptOf(row.species) : ['C', 'C', 'C', 'C', 'C', 'C'];
-      const info = [['順位', `${Math.round(monsucRankNum(row.place))}位`], ['育てた人', pinned ? 'あなた' : row.user_name || 'ななしのブリーダー'], ['Lv', String(Math.round(monsucRankNum(row.lv)))], ...(row.loyal != null ? [['忠誠度', String(Math.round(monsucRankNum(row.loyal)))]] : []), ...(row.pop != null ? [['人気', String(Math.round(monsucRankNum(row.pop)))]] : []), ['習得技数', String(Math.round(monsucRankNum(row.tech_count, detail ? detail.length : 0)))]];
+      const info = [['順位', `${Math.round(monsucRankNum(row.place))}位`], ['育てた人', pinned ? 'あなた' : row.user_name || 'ななしのブリーダー'], ['Lv', String(Math.round(monsucRankNum(row.lv)))], ...(row.loyal != null ? [['忠誠度', String(Math.round(monsucRankNum(row.loyal)))]] : []), ...(row.pop != null ? [['人気', String(Math.round(monsucRankNum(row.pop)))]] : []), ['習得技数', String(Math.round(monsucRankNum(row.tech_count, detail ? detail.length : 0)))], ...(typeof msxCoachRows === 'function' ? msxCoachRows(row.coach) : [])];
       if (!detail) {
         if (Array.isArray(row.techs) && row.techs.length) info.push(['技の内訳(ランク・適性)', row.techs.slice(0, 99).map(t => t && typeof t === 'object' ? `ランク${monsucRankClamp(Math.round(monsucRankNum(t.r, 1)), 1, 5)}(${MONSUC_RANK_APT.includes(t.a) ? t.a : 'C'})` : `熟練${monsucRankClamp(Math.round(monsucRankNum(t)), 0, 100)}`).join('・')]);
         info.push(['技の名前と熟練', 'この登録には技の名前が保存されていないため、出せません(新しい登録から出ます)']);
