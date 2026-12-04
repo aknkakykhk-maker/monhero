@@ -20,14 +20,13 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : d; };
 const RUNS = Math.max(1, Number(opt('--runs', 24)) || 24);
 
-// --mua-plain みゅあの特色を外す / --kiki 伸び,足す体力,使える体力 / --trait ききの特色の候補(hp15|inj|powgreat|great) / --injmul けがの率の倍率 / --mua 要るエール,伸び … 目盛りを変えた写しで試す(本物のファイルは書き換えない)
+// --mua-plain みゅあの特色を外す / --kiki 伸び,足す体力,使える体力 / --mua 要るエール,伸び … 目盛りを変えた写しで試す(本物のファイルは書き換えない)
 const fs = require('fs'); const os = require('os');
 const coreSrc = () => {
   let src = fs.readFileSync(CORE, 'utf8');
   const kk = opt('--kiki', ''); const mu = opt('--mua', '');
   if (kk) { const [g, h, l] = kk.split(',').map(Number); const a = 'kiki: Object.freeze({ hpNeed: 90, hpNeed3a: 80, gain: 2.4, gain1a: 2.6, hpAdd: 50, hpAdd1b: 45,'; if (!src.includes(a)) throw new Error('芯の AX3.kiki が変わった'); src = src.replace(a, `kiki: Object.freeze({ hpNeed: ${l}, hpNeed3a: ${l - 10}, gain: ${g}, gain1a: ${g + 0.2}, hpAdd: ${h}, hpAdd1b: ${h - 5},`); }
-  const im = opt('--injmul', ''); if (im) { const a = 'injMul: 0.5,'; if (!src.includes(a)) throw new Error('芯の injMul が変わった'); src = src.replace(a, `injMul: ${Number(im)},`); }
-  const tr = opt('--trait', ''); if (tr) { const a = "trait: 'fail5',"; if (!src.includes(a)) throw new Error('芯の trait が変わった'); src = src.replace(a, `trait: '${tr}',`); }
+  // 特色の候補(--trait・--injmul)は芯から外した(2026-12-04 社長: ききは失敗率 −5ポイントに決定)
   if (mu) { const [n, g] = mu.split(',').map(Number); src = src.replace('mua: Object.freeze({ need: 5, need3a: 4, gain: 1.5, gain1a: 1.6,', `mua: Object.freeze({ need: ${n}, need3a: ${n - 1}, gain: ${g}, gain1a: ${g + 0.1},`); }
   if (args.includes('--mua-plain')) src = src.split("s.aid === 'mua' ? 1.3 : 1").join('1'); // みゅあの特色(遊ぶ・休むでストレス1.3倍減)を外した写し
   const f = path.join(os.tmpdir(), `ax3-core-${process.pid}.js`); fs.writeFileSync(f, src); return f;

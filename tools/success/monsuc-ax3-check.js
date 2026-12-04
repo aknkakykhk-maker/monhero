@@ -86,7 +86,7 @@ const next = (s) => NEW.endTurn({ ...s, acted: true }).state;
   const on = fresh('kiki'); on.hp = 100; on.hpMax = 100; const off = NEW.newRun({ id: 'ax3-kiki', species: 'Mocchi', aid: 'kiki' }); off.hp = 100; off.hpMax = 100;
   ok(NEW.preview(on, { kind: 'train', stat: 'pow' }).hp === 16, `β3 のききの見通しの体力が 16 でない(${NEW.preview(on, { kind: 'train', stat: 'pow' }).hp})`);
   ok(NEW.preview(off, { kind: 'train', stat: 'pow' }).hp === 14, '切のききの疲れ −15% が変わった');
-  ok(NEW.AX3.kiki.trait === 'fail5', 'ききの特色が「失敗率 −5ポイント」でない');
+  ok(NEW.AX3.kiki.failCut === 0.05 && !('trait' in NEW.AX3.kiki), 'ききの特色が「失敗率 −5ポイント」だけになっていない');
   const lo = { ...on, hp: 30 }; const lo0 = { ...off, hp: 30 }; const f1 = NEW.preview(lo, { kind: 'train', stat: 'pow' }).fail; const f0 = NEW.preview(lo0, { kind: 'train', stat: 'pow' }).fail;
   ok(Math.abs((f0 - f1) - 0.05) < 0.011, `体力が少ないときの失敗率が5ポイント下がらない(${f0} → ${f1})`);
   ok(NEW.preview(on, { kind: 'train', stat: 'pow' }).fail >= 0, '失敗率が0%より下になった');
