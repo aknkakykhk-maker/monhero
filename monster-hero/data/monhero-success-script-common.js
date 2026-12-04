@@ -3,6 +3,9 @@
 (function (root) {
   'use strict';
   const rows = [
+    {"id":"turn.aid.atsu.intro.narr1","who":"narr","t":"下見の帰り道。あつがトレーニングのメニュー表を広げて、赤ペンで何かを書きこんでいる。"},
+    {"id":"turn.aid.atsu.promise.narr1","who":"narr","t":"あつがメニュー表の最後の欄に、太い字で「約束」と書きこんだ。"},
+    {"id":"turn.aid.kiki.intro.narr1","who":"narr","t":"岩場からの帰り道。ききは、ひびの入った岩を何度もふり返っていた。"},
     {"id":"cheer.attacker.ep1.narr1","who":"narr","t":"トレーニング場に{cheer}がやってきた。拳をぶつけ合う音が、あたりに響く。"},
     {"id":"cheer.attacker.ep1.narr2","who":"narr","t":"{cheer}が、{mon}に「打ちこんでこい」と構えてみせた。"},
     {"id":"cheer.attacker.ep1.choice.a","who":"choice","c":"a","t":"全力で打ちこむ"},

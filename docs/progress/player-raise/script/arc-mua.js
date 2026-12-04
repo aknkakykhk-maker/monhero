@@ -76,7 +76,7 @@ const MONSUC_SCRIPT_ARC_MUA = Object.freeze([
   { id:'scn.mua.summit.r1.win.mua1', who:'mua', e:'excited', t:'勝ったぁー！ 見て、客席で{mon}のうちわ振ってる人いるよ！ 人気までもらっちゃったぢゃんｗ' },
   { id:'scn.mua.summit.r1.win.mua1b', who:'mua', e:'excited', bond:[1,2], t:'勝ちました！ 客席で{mon}を応援してくれている人もいます！' },
   { id:'scn.mua.summit.r1.win.mua2', who:'mua', e:'happy', t:'次の相手も、たぶん強いのが勝ち上がってくるよ。…{name}も同じこと考えてると思う' },
-  { id:'scn.mua.summit.r1.win.mua2b', who:'mua', e:'happy', bond:[1,2], t:'次の相手も、きっと強い子が勝ち上がってきますね。たぶん、{name}も同じことを考えていると思います' },
+  { id:'scn.mua.summit.r1.win.mua2b', who:'mua', e:'happy', bond:[1,2], t:'次の相手も、きっと強い相手が勝ち上がってきますね。たぶん、{name}も同じことを考えていると思います' },
   { id:'scn.mua.summit.r1.lose.mua1', who:'mua', e:'crying', t:'…負けちゃった。くやしい…！ 優勝候補だったもんね。でも、ほんとにあと少しだったよ😭' },
   { id:'scn.mua.summit.r1.lose.mua1b', who:'mua', e:'crying', bond:[1,2], t:'…負けてしまいました。くやしいです…！ 優勝候補でしたから。でも、本当にあと少しでした' },
   // 準決勝: この育成のライバル
