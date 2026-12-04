@@ -23,6 +23,12 @@ const HELP_GUIDE = ((typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HEL
 const HELP_GUIDE_INTRO = (typeof HELP_INTRO !== 'undefined' && HELP_INTRO) || '';
 const helpCategoryById = (id) => HELP_GUIDE.find(c => c.id === id) || null;
 const helpTopicById = (categoryId, topicId) => ((helpCategoryById(categoryId) || {}).topics || []).find(t => t.id === topicId) || null;
+// 更新履歴の項目の helpId(ヘルプの頁の id)から、頁を開くための {catId, topicId} を引く。印で隠れた頁・無い id は null(ボタンを出さない)
+const helpLocateTopic = (topicId) => {
+  if (typeof topicId !== 'string' || !topicId) return null;
+  const cat = HELP_GUIDE.find(c => (c.topics || []).some(t => t.id === topicId));
+  return cat ? { catId: cat.id, topicId } : null;
+};
 // ヘルプの🆕(2026-10-18 社長「新しくヘルプに載ったやつは🆕のマークみたいなのつけといて」)。
 // トピックの added(載せた日・JST)から HELP_NEW_DAYS 日のあいだ、まだ開いていなければ一覧に🆕を付ける。
 // 開いたトピックは新しいキー mh_help_new_seen_v1(トピックidの配列)に覚える(保存の読み書きは 20-market-notices-help.jsx)。既存のキーには触らない(CLAUDE.md ⑦)
