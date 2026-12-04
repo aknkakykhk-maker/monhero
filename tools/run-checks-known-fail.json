@@ -52,6 +52,159 @@
     "NG: ② 縦: ビートで挑むと曲えらびが開く",
     "NG 1 件"
    ]
+  },
+  "assistant/assistant-art-scenes-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: home 顔 小さすぎ 16件(最大 8.0px mua・small・mua・assistant-life-home-dot-face)/ mua,kiki / small",
+    "NG 1種類(絵 16 件・ばらつき 0・寝顔 0・開けない 0・エラー 0)"
+   ]
+  },
+  "assistant/assistant-life-browser-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: ① HOME の施設のボタンの顔バッジに、会った助手8人が全部出る(顔は最大3人ずつ+「+n」。居場所の記録は全員ぶん) — 記録 mua,kiki,atsu,kyuko,momosuke,dra,sorashido,erubin / 顔 4枚",
+    "NG: ① 家と町にいる助手は施設「ライフ」のバッジ(4人は顔3人+「+1」)",
+    "NG: ⑬ 声をかけたあとの一言は、別の部屋を開くと消える(前の一言が残らない) — 0→0",
+    "NG: ① 横 844×390 でも顔バッジが全部出て、はみ出さない",
+    "NG: ① 縦 390×664 でも顔バッジはボタンの右上にあり、何にも重ならない",
+    "5 件 NG"
+   ]
+  },
+  "assistant/assistant-life-clarity-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: [縦 390×844] ① 見守る・贈るの札に上がるもの — {\"w\":null,\"g\":null}",
+    "NG: [縦 390×844] ② にぎわいを押すと何の倍かが出る"
+   ]
+  },
+  "assistant/assistant-life-friend-bond-browser-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: ② お客さん帳の字が折れない・はみ出さない(small) — [data-alb-guests] が縦にはみ出す(740〜884/667) / 画面の外: ・🌸 スタンプ +1",
+    "NG: ③ 帯と札がはみ出さない・折れない(yokoS) — [data-alf-visit-acts] が縦にはみ出す(222〜389/375)",
+    "NG 3件"
+   ]
+  },
+  "assistant/assistant-life-friend-browser-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: ⑦ 戻った HOME で印が正しい所に出る(rot390) — 印が顔バッジに重なる / 印がほかのボタンに重なる(mh-home-dock-card)",
+    "NG: ⑦ 戻った HOME で印が正しい所に出る(rot375) — 印が顔バッジに重なる / 印がほかのボタンに重なる(mh-home-dock-card)",
+    "NG 5件"
+   ]
+  },
+  "assistant/assistant-life-furn-browser-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: ③ 縦 390: お知らせの帯に、贈った家具と仲良し度の量(好きな家具 +40)",
+    "NG: ③ 縦 375: お知らせの帯に、贈った家具と仲良し度の量(好きな家具 +40)",
+    "NG: ③ 横 844: お知らせの帯に、贈った家具と仲良し度の量(好きな家具 +40)",
+    "NG: ⑥ 横 844: 仲良し度の小さな札が、吹き出しなど下の文字・ボタンに重ならない — 重なる(高さ mini-busy-52)"
+   ]
+  },
+  "assistant/assistant-life-map-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: [縦 320×568] いつもの: ⑤ 札・人・上の帯・下の案内が重ならず地図の中・町の札は建物の近く・いない場所は薄い・名札が切れない — 札 temple×人 cafe / 札 cafe×人 studio / 札 plaza×札 clinic",
+    "NG: [縦 320×568] 散らばる: ⑤ 札・人・上の帯・下の案内が重ならず地図の中・町の札は建物の近く・いない場所は薄い・名札が切れない — 人 ranch×人 library / 人 temple×人 library",
+    "NG: [横 844×390] いつもの: ⑤ 札・人・上の帯・下の案内が重ならず地図の中・町の札は建物の近く・いない場所は薄い・名札が切れない — 札 ranch×札 home"
+   ]
+  },
+  "assistant/assistant-life-scene-stand-browser-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: ② 縦 390 mua・momosuke: 左右に分かれる(重なり 54%)・はみ出さない",
+    "NG 1件"
+   ]
+  },
+  "assistant/assistant-life-sheet-close-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: ① シートを出す部品は、どれも「閉じる」ボタン(data-mhl-sheet-close)を持つ — 56-assistant-life-friend-sent.jsx AlfNoteConfirm / 56-assistant-life-gifts.jsx AssistantLifeGiftSheet / 56-assistant-life-masmon-sleep.jsx AmgsSleepButton"
+   ]
+  },
+  "assistant/assistant-life-sleep-eyes-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: ② 地図の全身: 5人とソラシド(寝顔の絵)に閉じた目・ドラは眼鏡を外した顔 — dra",
+    "NG: ③④ 大きな部屋のベッド: 5人とソラシド(寝顔の絵)に閉じた目・ドラは眼鏡を外した顔・えるびんには付かない — dra",
+    "2 件 NG"
+   ]
+  },
+  "assistant/assistant-life-solo-browser-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: ④ お知らせの帯に、仲良し度の量が出る",
+    "NG 1件"
+   ]
+  },
+  "assistant/assistant-life-taste-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: 最後まで動く — locator.click: Timeout 30000ms exceeded.",
+    "NG 1 件"
+   ]
+  },
+  "assistant/assistant-life-ux-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: [縦 390×844] ⑦ HOME が施設へ行く口(goPlace)を入れている",
+    "NG: [縦 390×844] ⑧ mua: 対戦βの印が真だと「おしゃべり」のすぐ下(画面に最初から見える所)に行が出る — chat,give-solo,give,beat,masmon-battle,monhero-success,watch,invite,masmon,plan,furn",
+    "NG: [横 844×390] ⑦ 家の上の「得」の1行目(初めは1行・ほか◯件を開くとカード部屋・神殿の行) — {\"firstN\":0}",
+    "NG: [横 844×390] ⑦ 行は高さ44px以上・横にはみ出さない(置き場所は今日の得の板を作ったナカヨシ12・17の形に従う。「家の絵より上」は求めない) — null",
+    "NG: [横 844×390] ⑦ HOME が施設へ行く口(goPlace)を入れている",
+    "NG: [横 844×390] ⑧ mua: 対戦βの印が真だと「おしゃべり」のすぐ下(画面に最初から見える所)に行が出る — chat,give-solo,give,beat,masmon-battle,monhero-success,watch,invite,masmon,plan,furn",
+    "8 件 NG"
+   ]
+  },
+  "assistant/assistant-life-ux3-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": []
+  },
+  "assistant/assistant-masmon-battle-row-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: [縦 390×844] ① 部屋に「マスモンで対戦(β)」の行が出る — null",
+    "NG: [横 844×390] ① 部屋に「マスモンで対戦(β)」の行が出る — null",
+    "2 件 NG"
+   ]
+  },
+  "assistant/growth-fx-chip-place-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: 横 ビートP交換所: 仲良し度の知らせが押せるもの・字に重ならない — 2枚 mini-busy-14 🎟️ クリスマスイベン",
+    "NG: 🔄横 助手ライフ(house): 仲良し度の知らせが押せるもの・字に重ならない — 1枚 mini-236 5回🎁贈る道具 3個",
+    "NG: 🔄横 助手ライフ(friends): 仲良し度の知らせが押せるもの・字に重ならない — 1枚 mini-236 5回🎁贈る道具 3個",
+    "NG: 🔄横 助手ライフ(items): 仲良し度の知らせが押せるもの・字に重ならない — 1枚 mini-236 5回🎁贈る道具 3個",
+    "NG: 🔄横 助手ライフ(visit): 仲良し度の知らせが押せるもの・字に重ならない — 1枚 mini-236 5回🎁贈る道具 3個"
+   ]
+  },
+  "assistant/life-peer-label-check.js": {
+   "since": "2026-12-04",
+   "why": "助手の暮らしの画面を開く検査。main のままでも落ちる(部屋の作りが変わったあと検査が追いついていない見込み・担当の部で直す)",
+   "lines": [
+    "NG: 390×844: 線の上の札(0)が、顔と名前(0人)・ほかの札に重ならない — 札0",
+    "NG: 320×640: 線の上の札(0)が、顔と名前(0人)・ほかの札に重ならない — 札0",
+    "NG: 844×390: 線の上の札(0)が、顔と名前(0人)・ほかの札に重ならない — 札0",
+    "3 件 NG"
+   ]
   }
  }
 }

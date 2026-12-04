@@ -15,7 +15,7 @@
 //   オプション: --no-server(実ブラウザ検査用の配信を起動しない) --timeout <秒> --json <出力先>
 //   オプション: --whole-file(変えた行ではなく、変えたファイル全体で選ぶ) --fresh(前回この中身で通った検査も回し直す) --resume(--area でも続きから)
 //   2026-12-04 r1204-047: 変えた行で選ぶ・続きから回す・ブラウザの検査は空きメモリを見て始める・main でも落ちる検査に印(run-checks-known-fail.json)。
-//     資料 docs/rules/BUILD_CHECKS.md「待ち時間を減らす4つの工夫」
+//     資料 docs/rules/BUILD_CHECKS.md「待ち時間を減らす5つの工夫」(版の印だけ変わった index.html・asset-manifest.json は生成物扱い)
 //   --changed は、検査が変えたファイルを名指しで読んでいれば必ず選び(上限の外)、ふつう組に分けて同時に回す(2026-11-11。
 //     1本ずつなら --serial)。どのファイルをどの検査が読むかは run-checks-deps.js が検査のソースから機械で決める
 //   node tools/run-checks.js --area all --parallel 5 … 全部を5組に分けて同時に回す(1時間弱)(2026-10-23。1本ずつだと2時間を超える)
@@ -349,6 +349,33 @@ function changedHunks(files, base) {
       if (/^[+-](?![+-]{2} )/.test(line)) text.push(line.slice(1));
     }
     out.set(f, { ranges, text: text.join('\n') });
+  }
+  return out;
+}
+
+// build.js が毎回書き換える「版の印」だけが変わったファイル(2026-12-04 r1204-047)。
+// parts を直して build すると index.html(GAME_BUILD・日時・?v=)と asset-manifest.json(v・id・本体の大きさ)が必ず変わり、
+// 「boot」の語で起動まわりのブラウザ検査(1本5〜10分)が毎回選ばれていた。印のほかに変わった行があれば今までどおり変更に数える
+const STAMP_FILES_RE = /^monster-hero\/(index\.html|asset-manifest\.json)$/;
+function stampOnlyFiles(files, base) {
+  const out = new Set();
+  const git = args => spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const mb = git(['merge-base', base || 'origin/main', 'HEAD']);
+  const from = (mb.status === 0 && mb.stdout.trim()) || 'HEAD';
+  const norm = l => l.replace(/\b[0-9a-f]{8,40}\b/g, 'H').replace(/\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?/g, 'D')
+    .replace(/("(?:game-system\.compiled\.js|tailwind\.css)":\s*\{[^}]*"size":)\d+/g, '$1N').trim();
+  for (const f of files) {
+    if (!STAMP_FILES_RE.test(f)) continue;
+    if (git(['cat-file', '-e', `${from}:${f}`]).status !== 0) continue;
+    const r = git(['diff', '-U0', '--no-color', from, '--', f]);
+    if (r.status !== 0) continue;
+    const minus = [], plus = [];
+    for (const l of r.stdout.split('\n')) {
+      if (/^(---|\+\+\+) /.test(l)) continue;
+      if (l.startsWith('-')) minus.push(norm(l.slice(1))); else if (l.startsWith('+')) plus.push(norm(l.slice(1)));
+    }
+    minus.sort(); plus.sort();
+    if (minus.length === plus.length && minus.every((x, i) => x === plus[i])) out.add(f);
   }
   return out;
 }
@@ -832,10 +859,12 @@ async function main() {
 
   if (opts.measureAlways) { measureAlways(areas); return; }
   if (opts.changed) {
-    const files = changedFiles(opts.base);
+    const rawFiles = changedFiles(opts.base);
+    const stamps = stampOnlyFiles(rawFiles, opts.base);
+    const files = rawFiles.filter(f => !stamps.has(f));
     const { picked, reasons, core, dropped, identSkipped } = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
     const src = files.filter(f => !GENERATED_RE.test(f));
-    console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length} 件）→ 検査 ${picked.length} 本`);
+    console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${picked.length} 本`);
     for (const f of src.slice(0, 15)) console.log(`  変更: ${f}`);
     if (src.length > 15) console.log(`  … ほか ${src.length - 15} 件`);
     if (!picked.length) {
@@ -966,5 +995,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
