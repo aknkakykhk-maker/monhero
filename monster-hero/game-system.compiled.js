@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6d4cae6b3b51ffff
+// source-sha256: a49ba653a5e2698c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -268252,6 +268252,32 @@ const MSX_R3_CSS = `
 .msx.land .r3-gcard{padding:3px 10px 4px;bottom:6px}.msx.land .r3-gcard .v-num>b{font-size:22px}.msx.land .r3-gcard .v-num>small{display:none}
 .msx.land .r3-gbar{margin-top:1px}.msx.land .r3-gbar .g small,.msx.land .r3-gnx{display:none}
 .msx .v-ft button:disabled{opacity:.45}
+/* 育成完了(r1205-006): 場面の上は濃い帯に「育成完了!」だけ。名前・評価・総合力・順位は下の金ふちの札(見せ場の札)に大きく */
+.msx .r3-done-band{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center;padding:6px 0 8px;border-radius:14px;background:linear-gradient(180deg,rgba(15,13,36,.82),rgba(15,13,36,.62));border:1px solid #fde04755;box-shadow:0 6px 18px #0008}
+.msx .r3-done-band b{font-size:34px;font-weight:900;line-height:1.05;letter-spacing:.06em;color:#fde047;-webkit-text-stroke:1.5px #9a3412;paint-order:stroke fill;text-shadow:0 3px 0 #9a3412,0 0 18px #fb923c;white-space:nowrap}
+.msx .r3-done{border-color:#fde047;box-shadow:0 0 0 1px #fde04733,0 6px 16px #0006;padding:8px 10px 9px}
+.msx .r3-done .nm{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0}
+.msx .r3-done .nm b{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.msx .r3-done .nm small{flex:none;font-size:11px;font-weight:700;color:#cbd5e1}
+.msx .r3-done-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.msx .r3-done-t.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.msx .r3-done-t .t{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:66px;padding:4px 2px;border-radius:12px;background:#15122b;border:1px solid #3b3566;text-align:center;line-height:1.1}
+.msx .r3-done-t .t small{font-size:10.5px;font-weight:900;color:#cbd5e1;white-space:nowrap}
+.msx .r3-done-t .t b{margin-top:3px;font-size:24px;font-weight:900;color:#fde68a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.msx .r3-done-t .t.gd b{font-size:30px;color:#fde047;-webkit-text-stroke:1px #9a3412;paint-order:stroke fill;text-shadow:0 2px 0 #9a3412}
+.msx .r3-done-t .t.gd .st{font-size:18px;margin-left:1px}
+.msx .r3-done-t .t.rk b{color:#fff}
+.msx .r3-done-t .t.rk.w b{font-size:15px;color:#e2e8f0}
+.msx .r3-done-t .t i{font-style:normal;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .r3-done .bx{margin-top:7px;padding-top:6px;border-top:1px dashed #3b3566;text-align:center;font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap}
+.msx .r3-done .bx b{font-size:15px;color:#f9a8d4}
+.msx .v-ft.r3-done-ft{height:52px}
+.msx .v-ft.r3-done-ft button,.msx .v-ft.r3-done-ft button.go{flex:1 1 0;height:40px;padding:0 4px;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.msx .v-ft.r3-done-ft button:not(.go){background:#2b3348;border:1px solid #475569;color:#e2e8f0}
+.msx.s320 .r3-done-band b{font-size:28px}
+.msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
+.msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
+.msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
 `;
 const MSX_R3_GEAR = Object.freeze({
   debut: 5,
@@ -273045,12 +273071,27 @@ function MsxR3Retire({
     });
   }
   if (step === 'done') {
-    const rankRes = rankFix || res && res.rank || null;
+    const rankRes = typeof window !== 'undefined' && window.__MSX_SHOT_RANK || rankFix || res && res.rank || null;
+    const nm = run.nick || msxMonName(ws.species);
+    const sp = run.nick && run.nick !== msxMonName(ws.species) ? msxMonName(ws.species) : '';
+    const plain = grade.label === `${grade.rank}${grade.step}`;
+    const rk = rankRes && rankRes.ok ? {
+      v: rankRes.placeAll ? `${msxFmt(rankRes.placeAll)}位` : '登録済み',
+      s: rankRes.placeAll ? '全体' : ''
+    } : rankRes && rankRes.pending ? {
+      v: '登録待ち',
+      s: 'つながったら送る',
+      w: true
+    } : rankRes && !['off', 'skip'].includes(rankRes.reason) ? {
+      v: '載せられず',
+      s: '',
+      w: true
+    } : null;
     const body = React.createElement(React.Fragment, null, React.createElement("div", {
-      className: "v-scene",
+      className: "v-scene r3-done-scn",
       style: {
         flex: '1 1 0',
-        minHeight: 260
+        minHeight: 200
       }
     }, React.createElement("img", {
       className: "bg",
@@ -273066,44 +273107,38 @@ function MsxR3Retire({
       run: run,
       className: "mon"
     }), React.createElement("div", {
-      className: "v-stamp msx-pop",
-      style: {
-        top: '6%',
-        fontSize: 30
-      }
-    }, "育成完了!", React.createElement("small", null, run.nick || msxMonName(ws.species), "・評価 ", grade.label, "・総合力 ", msxFmt(ev.power)))), React.createElement(MsxSay, {
-      aid: ws.aid,
-      ex: "happy",
-      text: "「おつかれさま! 次の育成で、編成に入れてあげてね」"
-    }), !fxDone && typeof MsxFxMoment === 'function' ? React.createElement(MsxFxMoment, {
+      className: "r3-done-band msx-pop",
+      "data-msx-r3-done-band": true
+    }, React.createElement("b", null, "育成完了!"))), !fxDone && typeof MsxFxMoment === 'function' ? React.createElement(MsxFxMoment, {
       kind: "retire",
       title: "育成完了!",
-      sub: `${run.nick || msxMonName(ws.species)}・評価 ${grade.label}`,
+      sub: `${nm}・評価 ${grade.label}`,
       species: ws.species,
       colors: run.colors,
       onDone: () => setFxDone(true)
     }) : null, React.createElement("div", {
-      className: "v-card"
+      className: "v-card r3-done",
+      "data-msx-r3-done": true
     }, React.createElement("div", {
-      className: "v-kv"
-    }, React.createElement("b", {
-      style: {
-        width: 'auto',
-        whiteSpace: 'nowrap'
-      }
-    }, "マスモンボックス"), React.createElement("span", null, box ? `${box.mons.length} / ${box.cap}体` : '…'))), rankRes && rankRes.ok ? React.createElement("div", {
-      className: "v-card"
+      className: "nm"
+    }, React.createElement("b", null, nm), sp ? React.createElement("small", null, sp) : null), React.createElement("div", {
+      className: `r3-done-t${rk ? '' : ' two'}`
     }, React.createElement("div", {
-      className: "sub"
-    }, "🏆 ランキングに登録しました", rankRes.placeAll ? `(全体 ${rankRes.placeAll}位)` : '')) : null, rankRes && !rankRes.ok && rankRes.pending ? React.createElement("div", {
-      className: "v-card"
-    }, React.createElement("div", {
-      className: "sub"
-    }, "⏳ ランキングの登録待ちです。つながったら自動で送ります")) : null, rankRes && !rankRes.ok && !rankRes.pending && !['off', 'skip'].includes(rankRes.reason) ? React.createElement("div", {
-      className: "v-card"
-    }, React.createElement("div", {
-      className: "sub"
-    }, "この記録はランキングに載せられませんでした")) : null);
+      className: "t gd"
+    }, React.createElement("small", null, "評価"), React.createElement("b", null, plain ? grade.rank : grade.label, plain ? React.createElement("span", {
+      className: "st"
+    }, grade.step) : null)), React.createElement("div", {
+      className: "t v-num"
+    }, React.createElement("small", null, "総合力"), React.createElement("b", null, msxFmt(ev.power))), rk ? React.createElement("div", {
+      className: `t rk${rk.w ? ' w' : ''}`,
+      "data-msx-r3-done-rank": true
+    }, React.createElement("small", null, "🏆 ランキング"), React.createElement("b", null, rk.v), rk.s ? React.createElement("i", null, rk.s) : null) : null), React.createElement("div", {
+      className: "bx"
+    }, "🐾 マスモンボックス ", React.createElement("b", null, box ? box.mons.length : '…'), " / ", box ? box.cap : '…', "体")), React.createElement(MsxSay, {
+      aid: ws.aid,
+      ex: "happy",
+      text: "「おつかれさま! 次の育成で、編成に入れてあげてね」"
+    }));
     return React.createElement(MsxR3Frame, {
       run: run,
       back: "",
@@ -273114,11 +273149,12 @@ function MsxR3Retire({
       right: right,
       body: body,
       foot: React.createElement("div", {
-        className: "v-ft"
+        className: "v-ft r3-done-ft"
       }, React.createElement("button", {
         type: "button",
-        onClick: () => setShowBox(true)
-      }, "🐾 マスモンボックスを見る"), React.createElement("button", {
+        onClick: () => setShowBox(true),
+        "data-msx-r3-done-box": true
+      }, "マスモンボックス"), React.createElement("button", {
         type: "button",
         className: "go",
         onClick: () => {
