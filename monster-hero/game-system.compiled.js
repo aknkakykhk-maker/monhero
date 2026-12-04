@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b656895a2b2a18f7
+// source-sha256: a7c652833bfa381a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -187067,7 +187067,8 @@ const XmasNovelCast = ({
   onPick = null,
   big = false,
   picked = '',
-  guided = ''
+  guided = '',
+  guideLabel = '案内'
 }) => React.createElement("div", {
   className: `mh-nv-cast${big ? ' big' : ''}`,
   "data-mourn": Object.values(states).some(v => v === 'dead' || v === 'santa') ? '' : undefined
@@ -187121,7 +187122,7 @@ const XmasNovelCast = ({
     style: {
       color: '#7fe0b8'
     }
-  }, "案内") : null) : React.createElement("div", {
+  }, guideLabel) : null) : React.createElement("div", {
     key: c.id,
     "data-xmas-novel-cast": c.id,
     "data-st": st || undefined,
@@ -189328,6 +189329,7 @@ const XmasNovelScreen = ({
   const replayRef = useRef(false);
   const endsReadRef = useRef(null);
   const lastSceneRef = useRef(null);
+  const replayBaseRef = useRef(null);
   const [cards, setCards] = useState([]);
   const card = cards[0] || null;
   const setCard = c => setCards(list => c ? [...list, c] : []);
@@ -189560,6 +189562,7 @@ const XmasNovelScreen = ({
     void xmasNovelRouteStore(next, S);
   };
   const redoFrom = cur => {
+    leaveReplay();
     const r = routeRef.current || xmasNovelRouteNormalize(null, S);
     const now = saveRef.current && saveRef.current.cur;
     putRoute({
@@ -189645,19 +189648,53 @@ const XmasNovelScreen = ({
       void xmasNovelStore(saveRef.current, S);
     }, 400);
   };
-  const replayEnding = (id, fromRead) => {
+  const replayEnding = (id, fromRead, how) => {
     if (storeTimer.current) {
       clearTimeout(storeTimer.current);
       storeTimer.current = null;
       void xmasNovelStore(saveRef.current, S);
     }
-    const keep = fromRead && saveRef.current && saveRef.current.cur ? saveRef.current : null;
-    start({
+    const base = replayRef.current && replayBaseRef.current ? replayBaseRef.current : saveRef.current;
+    const keep = fromRead && base && base.cur ? base : null;
+    if (replayRef.current && base) {
+      saveRef.current = base;
+      setSave(base);
+    }
+    replayBaseRef.current = base;
+    let plan = null;
+    if (how === 'branch' && typeof xmasNovelGuideReplayPlan === 'function') {
+      try {
+        plan = xmasNovelGuideReplayPlan(S, xmasNovelSeenOf(base), id, typeof xmasNovelEndsBranchQs === 'function' ? xmasNovelEndsBranchQs(S, id) : []);
+      } catch (e) {
+        plan = null;
+      }
+    }
+    if (plan) {
+      putGuide({
+        e: id,
+        at: plan.at,
+        picks: plan.picks,
+        replay: true
+      });
+      guideKeepRef.current = true;
+      start(plan.start, true);
+    } else start({
       ...xmasNovelFreshCur(S),
       scene: id,
       idx: 0
     }, true);
     endsReadRef.current = keep;
+  };
+  const leaveReplay = () => {
+    if (!replayRef.current) return;
+    replayRef.current = false;
+    const b = replayBaseRef.current;
+    replayBaseRef.current = null;
+    if (b) {
+      saveRef.current = b;
+      setSave(b);
+    }
+    if (guideRef.current && guideRef.current.replay) putGuide(null);
   };
   const close = () => {
     if (storeTimer.current) {
@@ -189905,6 +189942,7 @@ const XmasNovelScreen = ({
       const ending = next.ending;
       const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelRetryCur(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current), routeRef.current) : null;
       if (replayRef.current) {
+        if (guideRef.current) putGuide(null);
         setSt(next);
         setSkip(false);
         setSheet(null);
@@ -190097,6 +190135,7 @@ const XmasNovelScreen = ({
     start(xmasNovelFreshCur(S));
   };
   const start = (cur, replay = false) => {
+    if (!replay) leaveReplay();
     replayRef.current = replay;
     if (!guideKeepRef.current) putGuide(null);
     guideKeepRef.current = false;
@@ -190245,7 +190284,7 @@ const XmasNovelScreen = ({
     if (guided && String(g.picks[q.id]) !== String(pick)) putGuide(null);
     const res = xmasNovelAnswer(S, st.cur, q, pick, saveRef.current && saveRef.current.endings || [], saveRef.current && saveRef.current.read || []);
     let s = saveRef.current;
-    if (q.score) {
+    if (q.score && replayRef.current) xmasNovelSe(res.ok ? 'ok' : 'ng');else if (q.score) {
       const firstOk = guided ? false : !!res.ok;
       const rn = runsRef.current || xmasNovelRunsNormalize(null);
       const sendFirst = rn.run > 1 ? !rn.ans[q.id] : !(s.first && s.first[q.id]);
@@ -190665,7 +190704,7 @@ const XmasNovelScreen = ({
       save: save,
       route: route,
       onBack: () => setMode('title'),
-      onReplay: id => replayEnding(id, false),
+      onReplay: (id, how) => replayEnding(id, false, how),
       onJump: redoFrom
     })), volSheet);
   }
@@ -190706,7 +190745,7 @@ const XmasNovelScreen = ({
       color: '#06231a',
       background: '#7fe0b8'
     }
-  }, "案内");
+  }, guide && guide.replay ? 'この道' : '案内');
   const guideGlow = {
     boxShadow: '0 0 0 2px #7fe0b8, 0 0 14px rgba(127,224,184,.65)'
   };
@@ -191082,7 +191121,7 @@ const XmasNovelScreen = ({
       background: '#7fe0b8',
       pointerEvents: 'none'
     }
-  }, "案内つき"), guideOff && React.createElement("div", {
+  }, guide.replay ? '見返し中' : '案内つき'), guideOff && React.createElement("div", {
     className: "mh-nv-sheet q",
     "data-xmas-novel-guide-off": true,
     style: {
@@ -191092,7 +191131,16 @@ const XmasNovelScreen = ({
   }, React.createElement("div", {
     className: "mh-nv-panel",
     onClick: e => e.stopPropagation()
-  }, React.createElement("div", {
+  }, guide && guide.replay ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black"
+  }, xmasNovelWrap('いまは見返しの途中です')), React.createElement("p", {
+    className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
+  }, xmasNovelWrap('見返しでは、この結末へ続く選択だけを選べます。ほかの道は、ふつうに読むときに選べます。')), React.createElement("button", {
+    type: "button",
+    className: "mh-nv-btn wide",
+    "data-xmas-novel-guide-off-back": true,
+    onClick: () => setGuideOff(null)
+  }, "見返しに戻る")) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black"
   }, xmasNovelWrap('この道は、案内から外れます')), React.createElement("p", {
     className: "mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200"
@@ -191111,7 +191159,7 @@ const XmasNovelScreen = ({
     className: "mh-nv-btn wide mt-2",
     "data-xmas-novel-guide-off-back": true,
     onClick: () => setGuideOff(null)
-  }, "案内の道に戻る"))), got && React.createElement("div", {
+  }, "案内の道に戻る")))), got && React.createElement("div", {
     className: "mh-nv-get",
     "data-xmas-novel-got": got.n,
     onClick: () => setGot(null)
@@ -191275,7 +191323,7 @@ const XmasNovelScreen = ({
       "data-xmas-novel-replay-back": true,
       onClick: () => {
         const sv = endsReadRef.current;
-        replayRef.current = false;
+        leaveReplay();
         saveRef.current = sv;
         setSave(sv);
         setCard(null);
@@ -191288,7 +191336,7 @@ const XmasNovelScreen = ({
       onClick: () => {
         setCard(null);
         setSt(null);
-        replayRef.current = false;
+        leaveReplay();
         xmasNovelLoad(S).then(v => {
           saveRef.current = v;
           setSave(v);
@@ -191320,7 +191368,7 @@ const XmasNovelScreen = ({
     route: route,
     inRead: true,
     onBack: () => setSheet(null),
-    onReplay: id => replayEnding(id, true),
+    onReplay: (id, how) => replayEnding(id, true, how),
     onJump: redoFrom
   }), sheet === 'deaths' && save && typeof XmasNovelDeaths === 'function' && React.createElement(XmasNovelDeaths, {
     script: S,
@@ -191436,6 +191484,7 @@ const XmasNovelScreen = ({
   }, React.createElement(XmasNovelCast, {
     picked: picked ? picked.key : '',
     guided: guidePick !== undefined ? String(guidePick) : '',
+    guideLabel: guide && guide.replay ? 'この道' : '案内',
     onPick: id => {
       const c = xmasNovelCastOf(id);
       choose(id, c ? c.name : id);
@@ -191575,6 +191624,7 @@ const XmasNovelScreen = ({
     "data-xmas-novel-menu-title": true,
     onClick: () => {
       setSheet(null);
+      leaveReplay();
       persist(saveRef.current, true);
       setSt(null);
       setMode('title');
@@ -193965,6 +194015,69 @@ const xmasNovelGuidePlan = (script, seen, endId, opts = {}) => {
     steps: found.steps
   };
 };
+const XMAS_NOVEL_REPLAY_BACK = 6;
+const xmasNovelReplayRewind = (script, cur) => {
+  const sc = cur && xmasNovelSceneById(script, cur.scene);
+  const rows = sc && sc.rows || [];
+  let i = Number(cur && cur.idx) || 0;
+  let n = 0;
+  while (i > 0 && n < XMAS_NOVEL_REPLAY_BACK) {
+    const r = rows[i - 1];
+    if (!r || r.t === 'q' || r.t === 'flag' || !['line', 'band', 'clue', 'panel'].includes(r.t)) break;
+    i -= 1;
+    if (r.t === 'line' || r.t === 'band') n += 1;
+  }
+  return {
+    cur: {
+      ...cur,
+      idx: i
+    },
+    back: n
+  };
+};
+const xmasNovelReplayMemo = new Map();
+const xmasNovelGuideReplayPlan = (script, seen, endId, branchQs) => {
+  if (!script || !endId) return null;
+  if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, endId)) return null;
+  const sv = {
+    endings: seen && Array.isArray(seen.endings) ? seen.endings : [],
+    read: seen && Array.isArray(seen.read) ? seen.read : []
+  };
+  if (!sv.endings.includes(endId)) return null;
+  const qs = new Set(Array.isArray(branchQs) || branchQs instanceof Set ? [...branchQs] : []);
+  const key = `${endId}|${sv.endings.slice().sort().join(',')}|${[...qs].sort().join(',')}`;
+  if (xmasNovelReplayMemo.has(key)) return xmasNovelReplayMemo.get(key);
+  let found = null;
+  try {
+    found = xmasNovelGuideFind(script, sv, endId);
+  } catch (e) {
+    found = null;
+  }
+  let plan = null;
+  if (found && found.path && found.path.length) {
+    const path = found.path;
+    let at = -1;
+    path.forEach((p, i) => {
+      if (qs.has(p.q)) at = i;
+    });
+    if (at < 0) at = path.length - 1;
+    const picks = {};
+    path.slice(at).forEach(p => {
+      picks[p.q] = p.pick;
+    });
+    const rw = xmasNovelReplayRewind(script, path[at].cur);
+    plan = {
+      e: endId,
+      start: rw.cur,
+      at: path[at].q,
+      picks,
+      back: rw.back
+    };
+  }
+  if (xmasNovelReplayMemo.size > 200) xmasNovelReplayMemo.clear();
+  xmasNovelReplayMemo.set(key, plan);
+  return plan;
+};
 const xmasNovelGuideNormalize = raw => {
   const out = {
     v: 1,
@@ -195038,6 +195151,20 @@ const xmasNovelEndsGateOf = script => {
   };
   return map;
 };
+const xmasNovelEndsBranchQs = (script, endId) => {
+  const out = new Set();
+  const g = (xmasNovelEndsGateOf(script) || {})[endId];
+  (g && g.scene && g.scene.rows || []).forEach(r => {
+    if (r && r.t === 'q' && r.id) out.add(r.id);
+  });
+  if (typeof xmasNovelMapModel === 'function') {
+    const m = xmasNovelMapModel(script);
+    [...Object.values(m.chapters).flatMap(c => c.nodes), ...m.arcs.flatMap(a => a.nodes)].forEach(n => {
+      if (n && Array.isArray(n.ends) && n.ends.includes(endId)) out.add(n.id);
+    });
+  }
+  return [...out];
+};
 const xmasNovelEndsGateLines = (script, gate, endings, owned) => {
   const atoms = gate ? gate.atoms : [];
   const bms = atoms.filter(a => a.startsWith('bm_')).map(a => a.slice(3));
@@ -195282,6 +195409,7 @@ const XmasNovelEndShelf = ({
     end: pick.e.id
   }, side) : null;
   const at = pick && save && save.endAt ? save.endAt[pick.e.id] : null;
+  const canBranch = !!(pick && !pick.hint && typeof XMAS_NOVEL_GUIDE_NONE !== 'undefined' && !Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, pick.e.id));
   const note = pick && !pick.hint ? xmasNovelEndNoteOf(pick.e.id) : null;
   const afterG = endings.includes('END-G');
   const chOf = useMemo(() => xmasNovelEndsChapterOf(script), [script]);
@@ -195623,7 +195751,17 @@ const XmasNovelEndShelf = ({
     "data-sub": "",
     "data-xmas-novel-ending-note-open": pick.e.id,
     onClick: () => setNoteOpen(true)
-  }, "解説を読む"), React.createElement("button", {
+  }, "解説を読む"), canBranch && React.createElement("button", {
+    type: "button",
+    className: "mh-nv-serif mh-nve-btn",
+    "data-sub": "",
+    "data-xmas-novel-replay-branch": pick.e.id,
+    onClick: () => {
+      const id = pick.e.id;
+      setPick(null);
+      onReplay && onReplay(id, 'branch');
+    }
+  }, "分かれ道の手前から見返す"), React.createElement("button", {
     type: "button",
     className: "mh-nve-btn",
     "data-sub": "",
@@ -195633,7 +195771,10 @@ const XmasNovelEndShelf = ({
       setPick(null);
       onReplay && onReplay(id);
     }
-  }, "結末だけ見返す"), React.createElement("button", {
+  }, "結末だけ見返す"), canBranch && React.createElement("div", {
+    className: "fork",
+    "data-xmas-novel-replay-note": true
+  }, React.createElement("small", null, xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・見取り図・綴じた結末の記録は変わりません'))), React.createElement("button", {
     type: "button",
     className: "mh-nve-btn",
     "data-lite": "",
