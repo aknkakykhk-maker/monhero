@@ -126,7 +126,7 @@ function MsxArrSheet({ SUC, s, stat, card, ctx, init, onOk, onClose, onClear }) 
         {typeof MsxSay === 'function' && head.t ? <MsxSay aid="atsu" ex={head.e} text={head.t}/> : null}
         <div className="sub">いま上がる能力({MSX_STAT_NAME[stat]}のトレーニング)</div>
         <div className="now" data-msx-arr-base>{base ? gainTx(base.gain) : null}</div>
-        <div className="sub">伸ばしたい能力を、伸ばしたい順に3つ押す(1つ目が1番伸びる)</div>
+        <div className="sub">伸ばしたい順に3つ押す。1つ目が1番伸びる</div>
         <div className="st">
           {MSX_STATS.map((k) => { const i = order.indexOf(k); return (
             <button type="button" key={k} className={`${i >= 0 ? 'sel' : ''}${capped(k) ? ' cap' : ''}`} data-msx-arr-stat={k} onClick={() => press(k)}>

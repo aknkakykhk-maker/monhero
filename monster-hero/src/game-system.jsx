@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a0838b027e959d02
+// generated-sha256: 3984f53dba94ec34
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -109639,7 +109639,7 @@ function MsxArrSheet({ SUC, s, stat, card, ctx, init, onOk, onClose, onClear }) 
         {typeof MsxSay === 'function' && head.t ? <MsxSay aid="atsu" ex={head.e} text={head.t}/> : null}
         <div className="sub">いま上がる能力({MSX_STAT_NAME[stat]}のトレーニング)</div>
         <div className="now" data-msx-arr-base>{base ? gainTx(base.gain) : null}</div>
-        <div className="sub">伸ばしたい能力を、伸ばしたい順に3つ押す(1つ目が1番伸びる)</div>
+        <div className="sub">伸ばしたい順に3つ押す。1つ目が1番伸びる</div>
         <div className="st">
           {MSX_STATS.map((k) => { const i = order.indexOf(k); return (
             <button type="button" key={k} className={`${i >= 0 ? 'sel' : ''}${capped(k) ? ' cap' : ''}`} data-msx-arr-stat={k} onClick={() => press(k)}>

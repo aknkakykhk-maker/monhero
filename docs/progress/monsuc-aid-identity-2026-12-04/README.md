@@ -610,6 +610,8 @@
 | 画面 `56-monhero-success-main.jsx` | トレーニングを選ぶ画面に帯と札・決めたらカットイン → いつものトレーニング。結果の札に「🔀アレンジ」の印。育成を始めるとき、β3 の切替(`mh_monsuc_dbg_kiki_v1`)が入で助手があつなら印を渡す |
 | 保存 | 芯の育成の記録に `ar3`・`arrN` を足すだけ(`docs/spec/SAVE_DATA.md` の `mh_monsuc_dbg_kiki_v1` の行に追記)。新しいキーは無し |
 | 見張り | `tools/success/monsuc-atsu-arrange-check.js`(切の育成は今まで通り・3回・形の見張り・約束の1枚・読み直し) |
+| 画面の確かめ | `tools/success/monsuc-atsu-arrange-browser-check.js`(幅390・320。見た目の枠が切なら帯・入なら枠のゲージ★3とボタン「🔀 アレンジ」で二重に出ない・札の下のボタンが能力のボタンに重ならない・使うと回数が減る・みゅあには出ない) |
+| 見た目の枠 | `56-monsuc-aidlook.jsx` の `MSX_AIDX_UI.atsu` に登録(gauge = ★で残り回数・button = 札を開く)。ランキングの行 `monsucRankRowOf` は印 `ar3` の育成を送らない |
 | 試算 | `tools/success/monsuc-atsu-arrange-sim.js`(使わない/回すだけ/上手 の総合力) |
 
 おまかせ育成は入れ替えを使わない(今まで通り)。ランキングへは送らない(β3 の切替の育成は今まで通り送らない)。
