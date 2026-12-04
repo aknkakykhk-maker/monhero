@@ -169,7 +169,7 @@ function MsxBand({ s, v, ev, use = 0, stAdd = 0, hpFrom = null, stFrom = null, g
           <div className="tr"><i style={{ width: `${s.stress}%`, ...(grow(stFrom, s.stress) || {}) }}/>{stAdd ? <u className="add" style={{ left: `${s.stress}%`, width: `${Math.min(100 - s.stress, stAdd)}%` }}/> : null}</div>
           {stAdd ? <em className="pl">+{stAdd}</em> : stGain && gainTag ? <em className={stGain < 0 ? 'hl' : 'pl'}>{stGain > 0 ? `+${stGain}` : stGain}</em> : null}<b>{s.stress}<small>/100</small></b></div>
       </div>
-      <div className="v-b3" data-msx-band-loy><span>🤝 忠誠 <b>{loy}</b><small>/100</small>{dTag(M.dl, M.tl)}</span><span>⭐ 人気 <b>{pop}</b>{dTag(M.dp, M.tp)}</span><span>方針 <b>{MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3]}</b></span>
+      <div className="v-b3" data-msx-band-loy>{typeof MsxAidMini === 'function' ? <MsxAidMini s={s}/> : null}<span>🤝 忠誠 <b>{loy}</b><small>/100</small>{dTag(M.dl, M.tl)}</span><span>⭐ 人気 <b>{pop}</b>{dTag(M.dp, M.tp)}</span><span>方針 <b>{MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3]}</b></span>
         {(() => { const l = msxLwNow(s); if (!l.length) return null; const x = l[l.length - 1]; return <span className="v-lw" data-msx-band-lw title={l.map((y) => `${msxLwWhy(y.w, true)}: ${msxLwAmt(y)}`).join(' / ')}><small>{(Number(x.t) || 0) < (Number(s.turn) || 0) && (x.w === 'turnHp' || x.w === 'turnLow') ? '前のターン ' : ''}{msxLwWhy(x.w)}で </small>{msxLwAmt(x)}{l.length > 1 ? <small>{` ほか${l.length - 1}`}</small> : null}</span>; })()}</div>
       {stOpen ? <MsxStatSheet s={s} ev={ev} onClose={() => setStOpen(false)}/> : null}
     </div>
@@ -361,6 +361,11 @@ const msxDbgFitWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_FIT_
 //   (1) その子の親密度100・助手の親密度80以上・その子と友情タッグが起きたときに50% (2) 教える子の技そのもの (3) マスモン・メモモンの画面で持ち主が選んだ技
 //   既定は切。デバッグの入口(debug)からの育成だけが読む。保存は新しいキー1つ(この端末の切替の印だけ)。
 //   入で始めた育成は芯の uk3 を持ち、ランキングへは送らない(56-monsuc-rank.jsx)。更新履歴・ヘルプには載せない(デバッグ専用・β3 で出すときに書く)
+// デバッグの試し(r1204-003・β3 に足す): みゅあの褒めを「甘え度と恐れ度が0.5ずつ」にする(今は甘え度 +1)。
+//   既定は切。デバッグの入口(debug)からの育成だけが読む。保存は新しいキー1つ(この端末の切替の印だけ)。入で始めた育成は芯の mh05 を持ち、ランキングへは送らない
+const MSX_DBG_MUA05_KEY = 'mh_monsuc_dbg_mua05_v1';
+const msxDbgMua05Read = () => { try { return localStorage.getItem(MSX_DBG_MUA05_KEY) === '1'; } catch (_) { return false; } };
+const msxDbgMua05Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_MUA05_KEY, '1'); else localStorage.removeItem(MSX_DBG_MUA05_KEY); } catch (_) {} };
 const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
 // デバッグの試し(体力のアシスト β3・2026-12-04 社長 ②実際の育成の平均で −8 の版): 💧トレ後回復・🩹体力消費ダウンの効き目を ×0.28・1体ずつ足す・見通しに回復を入れる。
 //   既定は切。デバッグの入口からの育成だけが読む。保存は新しいキー1つ(この端末の切替の印だけ)。入で始めた育成は芯の hp3 を持ち、ランキングへは送らない
@@ -388,6 +393,10 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
   const wearOn = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
   if (typeof msxWearSet === 'function') msxWearSet(view === 'start' ? (wearOn ? { live: true } : null) : (run && run.wear ? run.wear : (wearOn && run && run.s ? { aid: run.s.aid, c: '' } : null)));
   useEffect(() => () => { if (typeof msxWearSet === 'function') msxWearSet(null); }, []);
+  // 助手ごとの育成画面の見た目(β3 の試し・56-monsuc-aidlook.jsx)。デバッグの入口で切替が入のときだけ助手の id、ほかは null
+  const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
+  if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = lookAid;
+  useEffect(() => () => { if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = null; }, []);
   const [tutTurn, setTutTurn] = useState(null); // メインで説明の窓を1つ見たターン(1ターンに1つまで。保存しない)
   useEffect(() => {
     const on = () => setLayout(msxLayout());
@@ -454,9 +463,10 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     let rivals = []; try { rivals = typeof msxRivalsBuild === 'function' ? await msxRivalsBuild(SUC, cfg.aid) : []; } catch (_) { rivals = []; } // この育成のライバル(r1115-202)
     const fitOn = !!debug && msxDbgFitRead(); // デバッグの試し: アシモンの効き方「相性(厳しめ)」
     const uk3On = !!debug && msxDbgUk3Read(); // デバッグの試し: 「受け継ぐもの」β3
+    const mua05On = !!debug && msxDbgMua05Read(); // デバッグの試し: みゅあの褒め「甘えと恐れが0.5ずつ」β3
     const hp3On = !!debug && msxDbgHp3Read(); // デバッグの試し: 体力のアシスト β3
     const arr3On = !!debug && cfg.aid === 'atsu' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead(); // β3 の切替: あつ流アレンジ(あつの育成だけ)
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true } : {}), ...(uk3On ? { uketsugu3: true } : {}) });
+    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}) });
     // 育成を始めたときの助手の服を固定する(β3 の切替が入のときだけ・r1204-003 追記6。mh_assistant_costume_worn_v1 は読むだけ)
     const wear = !!debug && msxDbgKikiRead() && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = { v: 1, id, s, ...(wear ? { wear } : {}), scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
@@ -543,7 +553,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
       {view === 'rank' && typeof MonsucRankScreen === 'function' ? <MonsucRankScreen onBack={() => setView('home')}/> : null}
       {/* 持ちこみの段から開くビートP交換所(Tailwind で組まれているので、ランキングと同じく .msx の外に重ねる) */}
       {carryShop && typeof MonsucCarryShop === 'function' ? <MonsucCarryShop onClose={(bought) => { setCarryShop(false); if (bought) refreshMeta(); }}/> : null}
-      <div className={`msx v3 ${layout}`} data-msx-view={view}>
+      <div className={`msx v3 ${layout}${lookAid ? ' lk' : ''}`} data-msx-view={view} data-msx-aidlook={lookAid || undefined}>
         {content}
         {omaBusy ? <div className="msx-ov msx-fade" data-msx-oma-busy><div className="msx-sheet" style={{ textAlign: 'center', fontSize: 13, fontWeight: 900 }}>🤖 助手が育てています…</div></div> : null}
         {betaKeys && !ask && typeof MsxBetaTalk === 'function' ? <MsxBetaTalk keys={betaKeys.keys} ctx={betaKeys.ctx} onDone={betaKeys.onDone}/> : null}
@@ -641,12 +651,24 @@ function MsxHome({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe
             {s && <button type="button" className="msx-btn sub" onClick={onWipe}>途中の育成を消す</button>}
             <MsxDbgFitToggle/>
             <MsxDbgUk3Toggle/>
+            <MsxDbgMua05Toggle/>
             <MsxDbgKikiToggle/>
             <MsxDbgHp3Toggle/>
+            {typeof MsxDbgAidLookToggle === 'function' ? <MsxDbgAidLookToggle/> : null}
           </div>
         )}
       </div>
     </>
+  );
+}
+
+// デバッグ: みゅあの褒め「甘え度と恐れ度が0.5ずつ」(β3 の試し)を、次に始める育成から入れる/切る
+function MsxDbgMua05Toggle() {
+  const [on, setOn] = useState(msxDbgMua05Read);
+  return (
+    <button type="button" className="msx-btn sub" data-msx-dbg-mua05={on ? 'on' : 'off'} onClick={() => { msxDbgMua05Write(!on); setOn(!on); }}>
+      {on ? '✅' : '⬜'} みゅあの褒め: 甘え度と恐れ度が0.5ずつ(β3の試し・次の育成から・ランキングへ送らない)
+    </button>
   );
 }
 
@@ -694,6 +716,7 @@ function MsxDbgFitToggle() {
 function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, onSub }) {
   const { SUC } = msxSuc;
   const s = run.s;
+  const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null; // 助手ごとの見た目(β3 の試し・56-monsuc-aidlook.jsx)
   const v = useMemo(() => SUC.peek(s), [s]);
   const ev = useMemo(() => SUC.evaluate(s), [s]);
   const [sub, setSub] = useState('main');
@@ -1038,7 +1061,9 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     };
     body = (<>
       <MsxBand s={s} v={v} ev={ev} {...bandProps}/>
-      <div className={`v-scene${swipe.n ? (swipe.dir > 0 ? ' msx-swl' : ' msx-swr') : ''}`} key={`trsw${swipe.n}`} data-msx-train-swipe {...swipeOn} style={{ ...swipeOn.style, flex: '1 1 0' }}>
+      {typeof MsxAidStrip === 'function' ? <MsxAidStrip s={s} v={v}/> : null}
+      <div className={`v-scene${swipe.n ? (swipe.dir > 0 ? ' msx-swl' : ' msx-swr') : ''}${lookAid ? ' lk-sc' : ''}`} key={`trsw${swipe.n}`} data-msx-train-swipe {...swipeOn} style={{ ...swipeOn.style, flex: '1 1 0' }}>
+        {typeof MsxAidName === 'function' ? <MsxAidName s={s}/> : null}
         <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
         <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)', width: '22%' }}/><MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '30%' }} live/>
         {/* トレーニングの名前は下の丸と「◯◯をする」ボタンにあるので、場面の札は出さない(2026-11-20 r1119-033 観点8: 名前が3か所に出ていた) */}
@@ -1066,10 +1091,10 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       </div>
       {typeof MsxArrBar === 'function' && typeof msxArrOn === 'function' && msxArrOn(s) ? <MsxArrBar SUC={SUC} s={s} pick={arrUse} onOpen={() => setArrOpen(true)} onClear={() => setArrPick(null)}/> : null}
       {/* 下の「上がる能力・失敗率・体力」の行はやめた(2026-11-20 社長: 能力の欄の +・丸の上の失敗率・上の帯の体力に同じ物が出ている)。空いた分は場面が伸びて埋める */}
-      {arrOpen && card && typeof MsxArrSheet === 'function' ? <MsxArrSheet SUC={SUC} s={s} stat={stat} card={card} ctx={ctx} init={arrUse} onOk={(p) => { setArrPick({ stat, ...p }); setArrOpen(false); }} onClose={() => setArrOpen(false)}/> : null}
+      {arrOpen && card && typeof MsxArrSheet === 'function' ? <MsxArrSheet SUC={SUC} s={s} stat={stat} card={card} ctx={ctx} init={arrUse} onOk={(p) => { setArrPick({ stat, ...p }); setArrOpen(false); }} onClose={() => setArrOpen(false)} onClear={() => { setArrPick(null); setArrOpen(false); }}/> : null}
       {arrCut && typeof MsxArrCutin === 'function' ? <MsxArrCutin s={s} n={arrCut.n} call={arrCut.call} ctx={ctx} onDone={() => { const a = arrCut.a; setArrCut(null); setArrPick(null); doAct(a); }}/> : null}
     </>);
-    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}<button type="button" className="go" disabled={!card || !!arrCut} onClick={() => { const a = { kind: card.kind, stat, ...arrArgs }; if (arrUse && typeof MsxArrCutin === 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else doAct(a); }}>{arrUse ? '🔀 ' : ''}{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
+    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}<button type="button" className="go" disabled={!card || !!arrCut} onClick={() => { const a = { kind: card.kind, stat, ...arrArgs }; if (arrUse && typeof MsxArrCutin === 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else doAct(a); }}>{arrUse ? '🔀 ' : ''}{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
   }
   // ---- 休む・遊ぶ・通院を選ぶ(Issue #6807 UI-2: 入口の1タップで即確定せず、選ぶ前に見込みを出し、共通位置の実行ボタンで確定。トレーニングと同じ形) ----
   else if (sub === 'care') {
@@ -1127,8 +1152,10 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const bag = Object.keys(s.bag || {}).filter((k) => s.bag[k] > 0);
     body = (<>
       <MsxBand s={s} v={v} ev={ev}/>
+      {typeof MsxAidStrip === 'function' ? <MsxAidStrip s={s} v={v}/> : null}
       <MsxSay aid={s.aid} ex={omenK ? (sayL.e || 'surprise') : yosu || low ? 'troubled' : (sayL.e || 'happy')} text={sayL.t}/>
-      <div className="v-scene home">
+      <div className={`v-scene home${lookAid ? ' lk-sc' : ''}`}>
+        {typeof MsxAidName === 'function' ? <MsxAidName s={s}/> : null}
         <img className="bg" src={scn.bg} alt=""/><div className="sh"/>
         <div className="msx-roam" data-msx-roam><div className="msx-roam-h"><div className="msx-roam-f"><div className="gr"/><MsxMonArt run={run} className={`mon${low ? ' low' : ''}`} live/></div></div>{/* 名札は歩く層に入れて足元に付いて行く(跳ね・向きの反転は受けない・育-244) */}<span className="v-nm">{run.nick}</span></div>
         <div className="v-chips"><span className="v-chip">{MSX_SEASON[cal.season]}・{scn.time}</span>

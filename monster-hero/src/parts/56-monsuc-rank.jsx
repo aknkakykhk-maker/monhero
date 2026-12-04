@@ -174,8 +174,10 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null; // デバッグの試し(アシモンの効き方「相性(厳しめ)」の育成・r1126-109 追記7・8)は今の枠へ送らない
+  if (run.mh05 !== undefined) return null; // デバッグの試し(みゅあの褒め 0.5 ずつ・β3・r1204-003)は今の枠へ送らない
   if (run.hp3 !== undefined) return null; // デバッグの試し(体力のアシスト β3 の形の育成)は今の枠へ送らない
   if (run.uk3 !== undefined) return null; // デバッグの試し(「受け継ぐもの」β3 の形の育成・r1119-005)は今の枠へ送らない
+  if (run.ar3 !== undefined) return null; // デバッグの試し(あつ流アレンジ・β3・r1204-008)は今の枠へ送らない
   if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null; // β版で選べない助手(デバッグの試しの「きき」など・r1204-003)の育成は今の枠へ送らない
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
@@ -208,6 +210,8 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
     engine_version: monsucRankEngineVersion(), rank_beta: run.rankBeta === 2 ? 2 : 1,
+    // 育てた助手(シナリオは助手のお話から引く・表示専用。v7 の SQL が要る。未適用のサーバは知らない項目として読み捨てる・2026-12-04)
+    coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null,
   };
 };
 
@@ -229,7 +233,7 @@ const monsucRankPost = async (owner, key, row) => {
   } finally { if (timer) clearTimeout(timer); }
 };
 // サーバへ送る中身は決まった項目だけ(登録待ちに付いた印などは送らない)
-const MONSUC_RANK_ROW_KEYS = ['run_id', 'user_name', 'child_name', 'species', 'lineage', 'dye', 'stats', 'techs', 'tech_detail', 'cap_detail', 'apt_detail', 'lv', 'loyal', 'pop', 'engine_version', 'rank_beta'];
+const MONSUC_RANK_ROW_KEYS = ['run_id', 'user_name', 'child_name', 'species', 'lineage', 'dye', 'stats', 'techs', 'tech_detail', 'cap_detail', 'apt_detail', 'lv', 'loyal', 'pop', 'engine_version', 'rank_beta', 'coach'];
 const monsucRankCleanRow = (e) => { const r = {}; for (const k of MONSUC_RANK_ROW_KEYS) r[k] = e[k]; return r; };
 // 登録待ちの1件を送る。run_id がまだ無ければ、いまの持ち主で作る(送る瞬間に作るのが決めごと)
 //   送れたら: 送れた印を付けて登録待ちから外す。形・上限・鍵で断られたものは送り直しても通らないので外す。電波・混雑は残す
@@ -303,10 +307,12 @@ const monsucRankFlush = async () => {
 // 完全版の列(忠誠・人気・技の並び・技の表示用詳細・上限・適性)は v6 の SQL の見え方にだけある。未適用の間はこの読み方が失敗するので、
 //   そのときは v5 の列(上限・適性なし)で読み直し、それも無ければ今までの列だけで読み直す
 //   (サーバ未適用でもランキング自体は壊れない・詳細は上限が目安表示・適性が種類の素に倒れる)
+// 育てた助手(coach)は v7 の SQL(202612040001_monsuc_rank_v7_coach.sql)の見え方にだけある。未適用の間は v6 の列で読み直す(シナリオ・助手は「—」)
+const MONSUC_RANK_COLS_V7 = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail,cap_detail,apt_detail,coach';
 const MONSUC_RANK_COLS = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail,cap_detail,apt_detail';
 const MONSUC_RANK_COLS_V5 = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail';
 const MONSUC_RANK_COLS_LEGACY = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place';
-const MONSUC_RANK_COLS_TRY = [MONSUC_RANK_COLS, MONSUC_RANK_COLS_V5, MONSUC_RANK_COLS_LEGACY]; // 新しい列から順に試す
+const MONSUC_RANK_COLS_TRY = [MONSUC_RANK_COLS_V7, MONSUC_RANK_COLS, MONSUC_RANK_COLS_V5, MONSUC_RANK_COLS_LEGACY]; // 新しい列から順に試す
 const monsucRankGet = async (path, withCount) => {
   try {
     const headers = withCount ? { ...SB_HEADERS, Prefer: 'count=exact' } : SB_HEADERS;
@@ -433,6 +439,8 @@ function MonsucRankDetail({ row, pinned, onBack }) {
         ...(row.loyal != null ? [['忠誠度', String(Math.round(monsucRankNum(row.loyal)))]] : []),
         ...(row.pop != null ? [['人気', String(Math.round(monsucRankNum(row.pop)))]] : []),
         ['習得技数', String(Math.round(monsucRankNum(row.tech_count, detail ? detail.length : 0)))],
+        // シナリオ・育てた助手(2026-12-04)。助手の入っていない前の登録は「—」
+        ...(typeof msxCoachRows === 'function' ? msxCoachRows(row.coach) : []),
       ];
       if (!detail) {
         if (Array.isArray(row.techs) && row.techs.length) info.push(['技の内訳(ランク・適性)', row.techs.slice(0, 99).map(t => (t && typeof t === 'object' ? `ランク${monsucRankClamp(Math.round(monsucRankNum(t.r, 1)), 1, 5)}(${MONSUC_RANK_APT.includes(t.a) ? t.a : 'C'})` : `熟練${monsucRankClamp(Math.round(monsucRankNum(t)), 0, 100)}`)).join('・')]);

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7b4b0ab1a7f2e39f
+// source-sha256: 3d380604db1545ad
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17380,6 +17380,7 @@ const RELEASE_FLAGS = {
   cardBattle: true,
   monheroSuccess: true,
   monsucStoryEp1: true,
+  monsucBeta3: false,
   cardAssistantTalk: true,
   missionDailyLine: true,
   cardGrowStyle: true,
@@ -245630,6 +245631,236 @@ const MSX_BETA_CSS = `
 .msx .v-faces .lk.soon{position:relative}
 .msx .v-faces .lk.soon b{position:absolute;left:0;right:0;bottom:-3px;font-size:10px;color:#fde68a;text-align:center;font-weight:900}
 `;
+const MSX_DBG_AIDLOOK_KEY = 'mh_monsuc_dbg_aidlook_v1';
+const msxDbgAidLookRead = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_AIDLOOK_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgAidLookWrite = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_AIDLOOK_KEY, '1');else localStorage.removeItem(MSX_DBG_AIDLOOK_KEY);
+  } catch (_) {}
+};
+const MSX_AIDX_UI = {};
+const MSX_AIDLOOK = Object.freeze({
+  mua: Object.freeze({
+    name: 'みゅあ',
+    icon: '✨',
+    main: '#ff4fa3',
+    sub: '#ff9a3c',
+    deep: '#3d1036',
+    glow: 'rgba(255,79,163,.6)',
+    bg: 'radial-gradient(circle at 12% 18%,rgba(255,226,90,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 8%,rgba(255,255,255,.5) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 60%,rgba(255,120,190,.45) 0 2px,transparent 3px),radial-gradient(circle at 88% 70%,rgba(255,226,90,.5) 0 2px,transparent 3px)',
+    size: '90px 90px',
+    tint: 'radial-gradient(ellipse at 50% 0%,rgba(255,120,190,.30),transparent 60%)'
+  }),
+  atsu: Object.freeze({
+    name: 'あつ',
+    icon: '🔀',
+    main: '#f07b12',
+    sub: '#1f86d1',
+    deep: '#2a1a0a',
+    glow: 'rgba(240,123,18,.55)',
+    bg: 'repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 24px)',
+    size: 'auto',
+    tint: 'linear-gradient(180deg,rgba(240,123,18,.18),transparent 45%)'
+  }),
+  kiki: Object.freeze({
+    name: 'きき',
+    icon: '🔥',
+    main: '#e0332b',
+    sub: '#7a0f12',
+    deep: '#141018',
+    glow: 'rgba(224,51,43,.6)',
+    bg: 'repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 12px)',
+    size: 'auto',
+    tint: 'radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.45) 100%)'
+  })
+});
+const msxAidLookAid = (run, debug) => {
+  if (debug !== true || !msxDbgAidLookRead()) return null;
+  const aid = run && run.s && typeof run.s.aid === 'string' ? run.s.aid : null;
+  return aid && Object.prototype.hasOwnProperty.call(MSX_AIDLOOK, aid) ? aid : null;
+};
+let msxAidLookCur = null;
+const msxAidLookCss = aid => {
+  const t = MSX_AIDLOOK[aid];
+  if (!t) return '';
+  return `
+.msx.lk{background:${t.bg},linear-gradient(180deg,${t.deep},#0f0c1d)!important;background-size:${t.size},auto!important;box-shadow:inset 0 0 0 3px ${t.main}}
+.msx.lk .v-band{border-color:${t.main}!important;box-shadow:0 0 0 1px ${t.main}66,0 0 14px ${t.glow}!important}
+.msx.lk .v-p.main,.msx.lk .v-ft button.go{background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
+.msx.lk .v-tr.sel .o{box-shadow:0 0 0 3px ${t.main},0 0 14px ${t.glow}!important}
+.msx.lk .v-scene.lk-sc{position:relative}
+.msx.lk .v-scene.lk-sc::after{content:'';position:absolute;inset:0;background:${t.tint};pointer-events:none;z-index:2;border-radius:inherit}
+.msx.lk .lk-name{position:absolute;left:8px;top:6px;z-index:5;display:flex;align-items:center;gap:4px;padding:2px 10px 2px 2px;border-radius:999px;background:${t.main};color:#fff;font-size:11px;font-weight:900;pointer-events:none;white-space:nowrap}
+.msx.lk .lk-name img{width:22px;height:22px;border-radius:50%;background:#fff;object-fit:cover;object-position:50% 15%}
+.msx.lk .v-scene[data-msx-train-swipe] .v-chips{top:36px!important}
+.msx.lk .lk-strip{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:0 10px;min-height:32px;border-radius:10px;font-size:12px;font-weight:800;color:#fff;box-sizing:border-box;flex:0 0 auto;background:linear-gradient(90deg,${t.main}40,${t.main}b0);border:1.5px solid ${t.main};box-shadow:0 0 12px ${t.glow}}
+.msx.lk .lk-strip .lk-ic{font-size:16px}.msx.lk .lk-strip .lk-lb{white-space:nowrap}.msx.lk .lk-strip .lk-n{margin-left:auto;font-size:11px;white-space:nowrap}
+.msx.lk .lk-pips{display:flex;gap:2px}.msx.lk .lk-pips i{font-style:normal;font-size:14px;opacity:.28}.msx.lk .lk-pips i.on{opacity:1;color:#ffe25a;text-shadow:0 0 6px ${t.glow}}
+.msx.lk .lk-pips i.tk{filter:grayscale(1)}.msx.lk .lk-pips i.tk.on{filter:none}
+.msx.lk .lk-bar{position:relative;flex:1 1 auto;min-width:50px;height:11px;border-radius:2px;background:#000b;overflow:hidden;transform:skewX(-20deg);box-shadow:0 0 0 1px #fff4}
+.msx.lk .lk-bar b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff9a3c,${t.main})}
+.msx.lk .lk-bar em{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff}
+.msx.lk .lk-mini{display:none;order:9;margin-left:auto;align-items:center;gap:3px;padding:1px 8px;border-radius:999px;border:1.5px solid ${t.main};background:${t.main}33;font-size:12px;white-space:nowrap}
+.msx.lk .lk-mini .lk-pips i{font-size:11px}.msx.lk .lk-mini .lk-bar{width:46px;min-width:46px;flex:0 0 auto;height:8px}
+.msx.lk .v-ft .lk-sp{flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;min-width:84px;padding:0 10px;border-radius:14px;font-weight:900;font-size:12px;color:#fff;border:2px solid #fff8;background:linear-gradient(135deg,${t.main},${t.sub});box-shadow:0 0 10px ${t.glow};white-space:nowrap}
+.msx.lk .v-ft .lk-sp.on{border-color:#fde047;box-shadow:0 0 0 2px #fde047,0 0 12px ${t.glow}}
+.msx.lk .v-ft .lk-sp:disabled{opacity:.45;box-shadow:none}
+.msx.lk .lk-strip.wait .lk-ic,.msx.lk .lk-mini.wait .lk-ic{filter:grayscale(1);opacity:.45}
+.msx.lk .lk-strip.ready .lk-ic,.msx.lk .lk-mini.ready .lk-ic{filter:drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 8px ${t.main});animation:lkLit 1.4s ease-in-out infinite}
+.msx.lk .lk-strip.ready .lk-n{color:#ffe25a;text-shadow:0 0 6px ${t.glow}}
+@keyframes lkLit{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.msx.lk .lk-ic{animation:none!important}}
+@media (max-height:700px){.msx.lk .lk-strip,.msx.lk .lk-name{display:none}.msx.lk .lk-mini{display:inline-flex}}
+`;
+};
+const msxAidGaugeOf = (aid, s, v) => {
+  const ui = MSX_AIDX_UI[aid];
+  if (!ui || typeof ui.gauge !== 'function') return null;
+  let g = null;
+  try {
+    g = ui.gauge(s, v);
+  } catch (_) {
+    g = null;
+  }
+  if (!g || typeof g !== 'object') return null;
+  const kind = g.kind === 'tickets' || g.kind === 'bar' ? g.kind : 'pips';
+  const max = Math.max(1, Math.min(kind === 'bar' ? 99999 : 10, Math.round(Number(g.max) || 0)));
+  const n = Math.max(0, Math.min(max, Number(g.n) || 0));
+  const line = Number.isFinite(Number(g.line)) ? Math.max(0, Math.min(1, Number(g.line))) : null;
+  const ready = g.ready === true ? true : g.ready === false ? false : null;
+  return {
+    kind,
+    n,
+    max,
+    line,
+    ready,
+    label: typeof g.label === 'string' ? g.label.slice(0, 6) : '',
+    note: typeof g.note === 'string' ? g.note.slice(0, 12) : ''
+  };
+};
+const MsxAidGaugeBody = ({
+  g
+}) => {
+  if (g.kind === 'bar') {
+    return React.createElement("span", {
+      className: "lk-bar"
+    }, React.createElement("b", {
+      style: {
+        width: `${Math.round(g.n / g.max * 100)}%`
+      }
+    }), g.line != null ? React.createElement("em", {
+      style: {
+        left: `${Math.round(g.line * 100)}%`
+      }
+    }) : null);
+  }
+  const tk = g.kind === 'tickets';
+  return React.createElement("span", {
+    className: "lk-pips"
+  }, Array.from({
+    length: g.max
+  }, (_, i) => React.createElement("i", {
+    key: i,
+    className: `${tk ? 'tk' : ''}${i < g.n ? ' on' : ''}`
+  }, tk ? '🎫' : '★')));
+};
+function MsxAidStrip({
+  s,
+  v
+}) {
+  const aid = msxAidLookCur;
+  if (!aid || !s || s.aid !== aid) return null;
+  const t = MSX_AIDLOOK[aid];
+  const g = msxAidGaugeOf(aid, s, v);
+  return React.createElement(React.Fragment, null, React.createElement("style", null, msxAidLookCss(aid)), g ? React.createElement("div", {
+    className: `lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`,
+    "data-msx-aidx-gauge": aid,
+    "data-msx-aidx-ready": g.ready == null ? undefined : String(g.ready)
+  }, React.createElement("span", {
+    className: "lk-ic"
+  }, t.icon), g.label ? React.createElement("span", {
+    className: "lk-lb"
+  }, g.label) : null, React.createElement(MsxAidGaugeBody, {
+    g: g
+  }), g.note ? React.createElement("span", {
+    className: "lk-n"
+  }, g.note) : null) : null);
+}
+function MsxAidMini({
+  s
+}) {
+  const aid = msxAidLookCur;
+  if (!aid || !s || s.aid !== aid) return null;
+  const g = msxAidGaugeOf(aid, s, null);
+  if (!g) return null;
+  return React.createElement("span", {
+    className: `lk-mini${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`,
+    "data-msx-aidx-mini": aid
+  }, React.createElement("span", {
+    className: "lk-ic"
+  }, MSX_AIDLOOK[aid].icon), React.createElement(MsxAidGaugeBody, {
+    g: g
+  }));
+}
+function MsxAidName({
+  s
+}) {
+  const aid = msxAidLookCur;
+  if (!aid || !s || s.aid !== aid) return null;
+  const t = MSX_AIDLOOK[aid];
+  const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null;
+  return React.createElement("div", {
+    className: "lk-name",
+    "data-msx-aidx-name": aid
+  }, face ? React.createElement("img", {
+    src: face,
+    alt: ""
+  }) : null, t.icon, " ", t.name, "の特訓");
+}
+function MsxAidSpBtn({
+  s,
+  v,
+  ctx
+}) {
+  const aid = msxAidLookCur;
+  if (!aid || !s || s.aid !== aid) return null;
+  const ui = MSX_AIDX_UI[aid];
+  if (!ui || typeof ui.button !== 'function') return null;
+  let b = null;
+  try {
+    b = ui.button(s, v, ctx || {});
+  } catch (_) {
+    b = null;
+  }
+  if (!b || typeof b !== 'object' || typeof b.label !== 'string') return null;
+  return React.createElement("button", {
+    type: "button",
+    className: `lk-sp${b.on ? ' on' : ''}`,
+    disabled: !!b.disabled,
+    "data-msx-aidx-btn": aid,
+    onClick: () => {
+      if (typeof b.onPress === 'function') b.onPress();
+    }
+  }, b.label);
+}
+function MsxDbgAidLookToggle() {
+  const [on, setOn] = useState(msxDbgAidLookRead);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-aidlook": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgAidLookWrite(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " 助手ごとの育成画面の見た目(β3の試し・案B・見た目だけ・すぐ効く)");
+}
 const MSX_STORIES = Object.freeze([Object.freeze({
   id: 'hero',
   name: 'ヒーローへの道',
@@ -247560,6 +247791,7 @@ const msxArrLine = (ctx, id) => {
   };
 };
 const msxArrCutId = (n, call) => call ? 'scn.atsu.arr.cut.call' : n >= 5 ? 'scn.atsu.arr.cut.l' : n >= 4 ? 'scn.atsu.arr.cut.m' : 'scn.atsu.arr.cut.s';
+const msxArrFrameOn = () => typeof msxAidLookCur !== 'undefined' && msxAidLookCur === 'atsu' && typeof MSX_AIDX_UI !== 'undefined';
 const msxArrReduced = () => {
   try {
     return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -247592,11 +247824,11 @@ const MSX_ARR_CSS = `
 .msx .msx-arr-sheet .cl .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .msx .msx-arr-sheet .cl button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:5px 8px;font-size:12px;cursor:pointer}
 .msx .msx-arr-sheet .cl button.sel{border-color:#fbbf24;background:rgba(251,191,36,.22)}
-.msx .msx-arr-sheet .ft{display:flex;gap:8px;margin-top:10px}
-.msx .msx-arr-sheet .ft button{flex:1;border:0;border-radius:12px;padding:11px 6px;font-weight:900;font-size:14px;cursor:pointer}
-.msx .msx-arr-sheet .ft .ok{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#3b2600}
-.msx .msx-arr-sheet .ft .ok[disabled]{filter:grayscale(1);opacity:.5;cursor:default}
-.msx .msx-arr-sheet .ft .ng{background:rgba(255,255,255,.12);color:#fff}
+.msx .msx-arr-sheet .arr-ft{display:flex;gap:8px;margin-top:10px}
+.msx .msx-arr-sheet .arr-ft button{flex:1;border:0;border-radius:12px;padding:11px 6px;font-weight:900;font-size:14px;cursor:pointer}
+.msx .msx-arr-sheet .arr-ft .ok{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#3b2600}
+.msx .msx-arr-sheet .arr-ft .ok[disabled]{filter:grayscale(1);opacity:.5;cursor:default}
+.msx .msx-arr-sheet .arr-ft .ng{background:rgba(255,255,255,.12);color:#fff}
 .msx .msx-arr-cut{position:fixed;inset:0;z-index:9510;display:flex;align-items:center;justify-content:center;background:linear-gradient(100deg,rgba(15,23,42,.0) 0%,rgba(15,23,42,.82) 18%,rgba(120,53,15,.85) 50%,rgba(15,23,42,.82) 82%,rgba(15,23,42,0) 100%);cursor:pointer;animation:msxArrCutIn .18s ease-out}
 .msx .msx-arr-cut .in{display:flex;align-items:center;gap:10px;padding:0 14px;animation:msxArrSlide .28s ease-out}
 .msx .msx-arr-cut img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
@@ -247626,6 +247858,7 @@ function MsxArrBar({
 }) {
   msxArrEnsureCss();
   if (!msxArrOn(s)) return null;
+  if (msxArrFrameOn()) return null;
   const left = msxArrLeft(SUC, s);
   if (pick) {
     return React.createElement("div", {
@@ -247664,7 +247897,8 @@ function MsxArrSheet({
   ctx,
   init,
   onOk,
-  onClose
+  onClose,
+  onClear
 }) {
   msxArrEnsureCss();
   const [order, setOrder] = useState(() => init && Array.isArray(init.arr) ? init.arr.slice(0, 3) : []);
@@ -247753,13 +247987,18 @@ function MsxArrSheet({
     "data-msx-arr-call-pick": i,
     onClick: () => setCall(call === i ? null : i)
   }, msxMemberName(team[i]))))) : null, React.createElement("div", {
-    className: "ft"
+    className: "arr-ft"
   }, React.createElement("button", {
     type: "button",
     className: "ng",
     "data-msx-arr-cancel": true,
     onClick: onClose
-  }, "やめる"), React.createElement("button", {
+  }, "やめる"), init && typeof onClear === 'function' ? React.createElement("button", {
+    type: "button",
+    className: "ng",
+    "data-msx-arr-off": true,
+    onClick: onClear
+  }, "外す") : null, React.createElement("button", {
     type: "button",
     className: "ok",
     disabled: order.length !== 3,
@@ -247807,6 +248046,31 @@ function MsxArrCutin({
   }, MSX_ARR_ICON, " ", MSX_ARR_NAME), React.createElement("div", {
     className: "ln"
   }, l.t))));
+}
+if (typeof MSX_AIDX_UI !== 'undefined') {
+  MSX_AIDX_UI.atsu = {
+    gauge: s => {
+      if (!msxArrOn(s)) return null;
+      const left = msxArrLeft(msxSuc.SUC, s);
+      return {
+        kind: 'pips',
+        n: left,
+        max: msxSuc.SUC.ARRANGE ? msxSuc.SUC.ARRANGE.max : 3,
+        label: 'アレンジ',
+        ready: left > 0
+      };
+    },
+    button: (s, v, ctx) => {
+      if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
+      const left = msxArrLeft(msxSuc.SUC, s);
+      return {
+        label: `${MSX_ARR_ICON} アレンジ`,
+        on: !!ctx.arrOn,
+        disabled: left <= 0 && !ctx.arrOn,
+        onPress: () => ctx.setArrOpen(true)
+      };
+    }
+  };
 }
 const MSX_TFX_MS = Object.freeze({
   base: 2000,
@@ -257281,6 +257545,12 @@ const msxAidName = aid => {
   const w = msxWho(aid);
   return w ? w.name : aid;
 };
+const msxCoachRows = aid => {
+  const id = typeof aid === 'string' && /^[a-z]{1,16}$/.test(aid) ? aid : null;
+  const sc = id ? MSX_SCENARIOS.find(x => x.aid === id) : null;
+  const w = id ? msxWho(id) : null;
+  return [['シナリオ', sc ? `「${sc.title}」` : '—'], ['育てた助手', w && w.name ? w.name : '—']];
+};
 const MSX_RIVAL_WAIT_MS = 4000;
 const msxRivalsBuild = async (SUC, aid) => {
   const ok = sp => !!(SUC && Array.isArray(SUC.speciesList) && SUC.speciesList.includes(sp));
@@ -259313,7 +259583,11 @@ function MsxStart({
   const [colors, setColors] = useState([]);
   const [nameErr, setNameErr] = useState('');
   const aidLv = Math.max(1, Math.min(10, Number(bondLvOf && bondLvOf(aid)) || 1));
-  const sc = MSX_SCENARIOS.find(x => x.aid === aid) || MSX_SCENARIOS[0];
+  const sc0 = MSX_SCENARIOS.find(x => x.aid === aid) || MSX_SCENARIOS[0];
+  const sc = debug === true && sc0.aid === 'mua' && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read() ? {
+    ...sc0,
+    perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる'
+  } : sc0;
   const next = () => setStep(n => Math.min(5, n + 1));
   const back = () => step === 0 ? typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel() : setStep(n => n - 1);
   const start = oma => {
@@ -261901,7 +262175,9 @@ function MsxBand({
   }, stGain > 0 ? `+${stGain}` : stGain) : null, React.createElement("b", null, s.stress, React.createElement("small", null, "/100")))), React.createElement("div", {
     className: "v-b3",
     "data-msx-band-loy": true
-  }, React.createElement("span", null, "🤝 忠誠 ", React.createElement("b", null, loy), React.createElement("small", null, "/100"), dTag(M.dl, M.tl)), React.createElement("span", null, "⭐ 人気 ", React.createElement("b", null, pop), dTag(M.dp, M.tp)), React.createElement("span", null, "方針 ", React.createElement("b", null, MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3])), (() => {
+  }, typeof MsxAidMini === 'function' ? React.createElement(MsxAidMini, {
+    s: s
+  }) : null, React.createElement("span", null, "🤝 忠誠 ", React.createElement("b", null, loy), React.createElement("small", null, "/100"), dTag(M.dl, M.tl)), React.createElement("span", null, "⭐ 人気 ", React.createElement("b", null, pop), dTag(M.dp, M.tp)), React.createElement("span", null, "方針 ", React.createElement("b", null, MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3])), (() => {
     const l = msxLwNow(s);
     if (!l.length) return null;
     const x = l[l.length - 1];
@@ -262362,6 +262638,19 @@ const msxDbgFitWrite = on => {
     if (on) localStorage.setItem(MSX_DBG_FIT_KEY, '1');else localStorage.removeItem(MSX_DBG_FIT_KEY);
   } catch (_) {}
 };
+const MSX_DBG_MUA05_KEY = 'mh_monsuc_dbg_mua05_v1';
+const msxDbgMua05Read = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_MUA05_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgMua05Write = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_MUA05_KEY, '1');else localStorage.removeItem(MSX_DBG_MUA05_KEY);
+  } catch (_) {}
+};
 const MSX_DBG_UK3_KEY = 'mh_monsuc_dbg_uk3_v1';
 const MSX_DBG_HP3_KEY = 'mh_monsuc_dbg_hp3_v1';
 const msxDbgHp3Read = () => {
@@ -262413,6 +262702,11 @@ function MonheroSuccessScreen({
   } : null);
   useEffect(() => () => {
     if (typeof msxWearSet === 'function') msxWearSet(null);
+  }, []);
+  const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
+  if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = lookAid;
+  useEffect(() => () => {
+    if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = null;
   }, []);
   const [tutTurn, setTutTurn] = useState(null);
   useEffect(() => {
@@ -262552,6 +262846,7 @@ function MonheroSuccessScreen({
     }
     const fitOn = !!debug && msxDbgFitRead();
     const uk3On = !!debug && msxDbgUk3Read();
+    const mua05On = !!debug && msxDbgMua05Read();
     const hp3On = !!debug && msxDbgHp3Read();
     const arr3On = !!debug && cfg.aid === 'atsu' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
     const s = SUC.newRun({
@@ -262587,6 +262882,9 @@ function MonheroSuccessScreen({
       } : {}),
       ...(uk3On ? {
         uketsugu3: true
+      } : {}),
+      ...(mua05On ? {
+        muaHalf: true
       } : {})
     });
     const wear = !!debug && msxDbgKikiRead() && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
@@ -262866,8 +263164,9 @@ function MonheroSuccessScreen({
       if (bought) refreshMeta();
     }
   }) : null, React.createElement("div", {
-    className: `msx v3 ${layout}`,
-    "data-msx-view": view
+    className: `msx v3 ${layout}${lookAid ? ' lk' : ''}`,
+    "data-msx-view": view,
+    "data-msx-aidlook": lookAid || undefined
   }, content, omaBusy ? React.createElement("div", {
     className: "msx-ov msx-fade",
     "data-msx-oma-busy": true
@@ -263123,7 +263422,19 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgKikiToggle, null), React.createElement(MsxDbgHp3Toggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgMua05Toggle, null), React.createElement(MsxDbgKikiToggle, null), React.createElement(MsxDbgHp3Toggle, null), typeof MsxDbgAidLookToggle === 'function' ? React.createElement(MsxDbgAidLookToggle, null) : null)));
+}
+function MsxDbgMua05Toggle() {
+  const [on, setOn] = useState(msxDbgMua05Read);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-mua05": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgMua05Write(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " みゅあの褒め: 甘え度と恐れ度が0.5ずつ(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxDbgHp3Toggle() {
   const [on, setOn] = useState(msxDbgHp3Read);
@@ -263187,6 +263498,7 @@ function MsxPlay({
     SUC
   } = msxSuc;
   const s = run.s;
+  const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
   const v = useMemo(() => SUC.peek(s), [s]);
   const ev = useMemo(() => SUC.evaluate(s), [s]);
   const [sub, setSub] = useState('main');
@@ -264340,8 +264652,11 @@ function MsxPlay({
       s: s,
       v: v,
       ev: ev
-    }, bandProps)), React.createElement("div", _extends({
-      className: `v-scene${swipe.n ? swipe.dir > 0 ? ' msx-swl' : ' msx-swr' : ''}`,
+    }, bandProps)), typeof MsxAidStrip === 'function' ? React.createElement(MsxAidStrip, {
+      s: s,
+      v: v
+    }) : null, React.createElement("div", _extends({
+      className: `v-scene${swipe.n ? swipe.dir > 0 ? ' msx-swl' : ' msx-swr' : ''}${lookAid ? ' lk-sc' : ''}`,
       key: `trsw${swipe.n}`,
       "data-msx-train-swipe": true
     }, swipeOn, {
@@ -264349,7 +264664,9 @@ function MsxPlay({
         ...swipeOn.style,
         flex: '1 1 0'
       }
-    }), React.createElement("img", {
+    }), typeof MsxAidName === 'function' ? React.createElement(MsxAidName, {
+      s: s
+    }) : null, React.createElement("img", {
       className: "bg",
       src: msxSceneBg(s.turn).bg,
       alt: ""
@@ -264507,7 +264824,11 @@ function MsxPlay({
         });
         setArrOpen(false);
       },
-      onClose: () => setArrOpen(false)
+      onClose: () => setArrOpen(false),
+      onClear: () => {
+        setArrPick(null);
+        setArrOpen(false);
+      }
     }) : null, arrCut && typeof MsxArrCutin === 'function' ? React.createElement(MsxArrCutin, {
       s: s,
       n: arrCut.n,
@@ -264522,7 +264843,19 @@ function MsxPlay({
     }) : null);
     foot = React.createElement("div", {
       className: "v-ft"
-    }, React.createElement("button", {
+    }, typeof MsxAidSpBtn === 'function' ? React.createElement(MsxAidSpBtn, {
+      s: s,
+      v: v,
+      ctx: {
+        run,
+        setRun,
+        stat,
+        card,
+        doAct,
+        setArrOpen,
+        arrOn: !!arrUse
+      }
+    }) : null, React.createElement("button", {
       type: "button",
       className: "go",
       disabled: !card || !!arrCut,
@@ -264674,13 +265007,18 @@ function MsxPlay({
       s: s,
       v: v,
       ev: ev
-    }), React.createElement(MsxSay, {
+    }), typeof MsxAidStrip === 'function' ? React.createElement(MsxAidStrip, {
+      s: s,
+      v: v
+    }) : null, React.createElement(MsxSay, {
       aid: s.aid,
       ex: omenK ? sayL.e || 'surprise' : yosu || low ? 'troubled' : sayL.e || 'happy',
       text: sayL.t
     }), React.createElement("div", {
-      className: "v-scene home"
-    }, React.createElement("img", {
+      className: `v-scene home${lookAid ? ' lk-sc' : ''}`
+    }, typeof MsxAidName === 'function' ? React.createElement(MsxAidName, {
+      s: s
+    }) : null, React.createElement("img", {
       className: "bg",
       src: scn.bg,
       alt: ""
@@ -266951,6 +267289,9 @@ const msxR3BoxMonOf = (run, s, ev, assists, parent) => ({
   paid: true,
   over: s.over || 'done',
   assists: msxR3AssistsToSave(assists),
+  ...(typeof run.scn === 'string' && /^[a-z]{1,16}$/.test(run.scn) ? {
+    scn: run.scn
+  } : {}),
   ...(s.masterySpent && (Array.isArray(s.techs) ? s.techs : []).some(t => s.masterySpent[t] > 0) ? {
     mastSpent: s.techs.slice(0, 99).map(t => Math.round(s.masterySpent[t] || 0))
   } : {}),
@@ -273128,7 +273469,7 @@ function MsxR3Box({
   const SUC = msxSuc && msxSuc.SUC;
   const detailInfo = (m, extra = []) => {
     const endAt = Number.isFinite(m.endAt) && m.endAt > 0 ? new Date(m.endAt) : null;
-    return [['忠誠 / 人気', `${Math.round(m.loy || 0)} / ${Math.round(m.pop || 0)}`], Array.isArray(m.fav) && m.fav.length ? ['得意な能力', m.fav.map(k => MSX_STAT_NAME[k] || k).join('・')] : null, m.awake ? ['覚醒', m.awake >= 2 ? '🌈 超覚醒' : '✨ 覚醒'] : null, Array.isArray(m.titles) && m.titles.length ? ['称号', m.titles.slice(0, 4).map(t => `「${msxR3TitleName(t)}」`).join('')] : null, m.coach ? ['育てた助手', msxAidName(m.coach)] : null, ['世代', `第${Math.max(1, Math.round(Number(m.gen) || 1))}世代`], endAt ? ['育成完了日', `${endAt.getFullYear()}/${endAt.getMonth() + 1}/${endAt.getDate()}`] : null, m.ending ? ['エンディング', {
+    return [['忠誠 / 人気', `${Math.round(m.loy || 0)} / ${Math.round(m.pop || 0)}`], Array.isArray(m.fav) && m.fav.length ? ['得意な能力', m.fav.map(k => MSX_STAT_NAME[k] || k).join('・')] : null, m.awake ? ['覚醒', m.awake >= 2 ? '🌈 超覚醒' : '✨ 覚醒'] : null, Array.isArray(m.titles) && m.titles.length ? ['称号', m.titles.slice(0, 4).map(t => `「${msxR3TitleName(t)}」`).join('')] : null, ...msxCoachRows(m.coach), ['世代', `第${Math.max(1, Math.round(Number(m.gen) || 1))}世代`], endAt ? ['育成完了日', `${endAt.getFullYear()}/${endAt.getMonth() + 1}/${endAt.getDate()}`] : null, m.ending ? ['エンディング', {
       super: 'スーパー',
       good: 'グッド',
       bad: 'ふつう'
@@ -280230,8 +280571,10 @@ const monsucRankRowOf = ({
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null;
   if (run.over === 'gameover') return null;
   if (run.afit !== undefined) return null;
+  if (run.mh05 !== undefined) return null;
   if (run.hp3 !== undefined) return null;
   if (run.uk3 !== undefined) return null;
+  if (run.ar3 !== undefined) return null;
   if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
@@ -280270,7 +280613,8 @@ const monsucRankRowOf = ({
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
     engine_version: monsucRankEngineVersion(),
-    rank_beta: run.rankBeta === 2 ? 2 : 1
+    rank_beta: run.rankBeta === 2 ? 2 : 1,
+    coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null
   };
 };
 const monsucRankPost = async (owner, key, row) => {
@@ -280311,7 +280655,7 @@ const monsucRankPost = async (owner, key, row) => {
     if (timer) clearTimeout(timer);
   }
 };
-const MONSUC_RANK_ROW_KEYS = ['run_id', 'user_name', 'child_name', 'species', 'lineage', 'dye', 'stats', 'techs', 'tech_detail', 'cap_detail', 'apt_detail', 'lv', 'loyal', 'pop', 'engine_version', 'rank_beta'];
+const MONSUC_RANK_ROW_KEYS = ['run_id', 'user_name', 'child_name', 'species', 'lineage', 'dye', 'stats', 'techs', 'tech_detail', 'cap_detail', 'apt_detail', 'lv', 'loyal', 'pop', 'engine_version', 'rank_beta', 'coach'];
 const monsucRankCleanRow = e => {
   const r = {};
   for (const k of MONSUC_RANK_ROW_KEYS) r[k] = e[k];
@@ -280473,10 +280817,11 @@ const monsucRankFlush = async () => {
     };
   }
 };
+const MONSUC_RANK_COLS_V7 = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail,cap_detail,apt_detail,coach';
 const MONSUC_RANK_COLS = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail,cap_detail,apt_detail';
 const MONSUC_RANK_COLS_V5 = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail';
 const MONSUC_RANK_COLS_LEGACY = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place';
-const MONSUC_RANK_COLS_TRY = [MONSUC_RANK_COLS, MONSUC_RANK_COLS_V5, MONSUC_RANK_COLS_LEGACY];
+const MONSUC_RANK_COLS_TRY = [MONSUC_RANK_COLS_V7, MONSUC_RANK_COLS, MONSUC_RANK_COLS_V5, MONSUC_RANK_COLS_LEGACY];
 const monsucRankGet = async (path, withCount) => {
   try {
     const headers = withCount ? {
@@ -280717,7 +281062,7 @@ function MonsucRankDetail({
       }
       if (typeof SUC.speciesType === 'function') type = SUC.speciesType(row.species);
       const apt = typeof msxAptOf === 'function' ? msxAptOf(row.species) : ['C', 'C', 'C', 'C', 'C', 'C'];
-      const info = [['順位', `${Math.round(monsucRankNum(row.place))}位`], ['育てた人', pinned ? 'あなた' : row.user_name || 'ななしのブリーダー'], ['Lv', String(Math.round(monsucRankNum(row.lv)))], ...(row.loyal != null ? [['忠誠度', String(Math.round(monsucRankNum(row.loyal)))]] : []), ...(row.pop != null ? [['人気', String(Math.round(monsucRankNum(row.pop)))]] : []), ['習得技数', String(Math.round(monsucRankNum(row.tech_count, detail ? detail.length : 0)))]];
+      const info = [['順位', `${Math.round(monsucRankNum(row.place))}位`], ['育てた人', pinned ? 'あなた' : row.user_name || 'ななしのブリーダー'], ['Lv', String(Math.round(monsucRankNum(row.lv)))], ...(row.loyal != null ? [['忠誠度', String(Math.round(monsucRankNum(row.loyal)))]] : []), ...(row.pop != null ? [['人気', String(Math.round(monsucRankNum(row.pop)))]] : []), ['習得技数', String(Math.round(monsucRankNum(row.tech_count, detail ? detail.length : 0)))], ...(typeof msxCoachRows === 'function' ? msxCoachRows(row.coach) : [])];
       if (!detail) {
         if (Array.isArray(row.techs) && row.techs.length) info.push(['技の内訳(ランク・適性)', row.techs.slice(0, 99).map(t => t && typeof t === 'object' ? `ランク${monsucRankClamp(Math.round(monsucRankNum(t.r, 1)), 1, 5)}(${MONSUC_RANK_APT.includes(t.a) ? t.a : 'C'})` : `熟練${monsucRankClamp(Math.round(monsucRankNum(t)), 0, 100)}`).join('・')]);
         info.push(['技の名前と熟練', 'この登録には技の名前が保存されていないため、出せません(新しい登録から出ます)']);
