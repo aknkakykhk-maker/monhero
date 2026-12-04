@@ -125,7 +125,7 @@ const MscMyMon = ({ sp, colors, className }) => (mscDyed(colors)
   ? <DyedMonsterImage baseId={sp} src={mscMonImg(sp)} masuColors={colors} alt="" draggable={false} className={className}/>
   : <img className={className} src={mscMonImg(sp)} alt=""/>);
 const mscAssistant = (id) => (typeof ASSISTANT_LIST !== 'undefined' ? (ASSISTANT_LIST.find(a => a.id === id) || ASSISTANT_LIST[0]) : null);
-const mscFace = (id, ex) => { const a = mscAssistant(id); return a && typeof assistantFaceSrc === 'function' ? assistantFaceSrc(a, ex || 'normal') : ''; };
+const mscFace = (id, ex) => { const a = mscAssistant(id); return a && typeof assistantFaceSrc === 'function' ? (typeof msxWearPick === 'function' ? msxWearPick(a.id, ex || 'normal', (e) => assistantFaceSrc(a, e)) : assistantFaceSrc(a, ex || 'normal')) : ''; };
 
 // 大会の名前と会場(芯の battle から)
 const monsucCupTitle = (suc, s) => {
@@ -585,7 +585,7 @@ function MonsucBracket({ suc, s, info, catalog, result: resultProp, onFight, onR
       </div>
       {/* 2026-11-20 再点検 バ-07・20: 1回戦の途中で決勝の顔合わせを先に言っていた・「見せるだけの演出です」の裏話で冷めた → 決勝の顔合わせは表が決勝まで進んでから出し、裏話の文はやめる */}
       {peek != null && E[peek] ? <MscEntrantPeek suc={suc} s={s} info={info} catalog={catalog} e={E[peek]} isFoe={peek === fi && st >= 3} known={st >= 3} name={nm(E[peek])} no={no[peek]} colors={shownColors[peek]} onClose={() => setPeek(null)}/> : null}
-      <div className="msc-talk st">{(() => { const full = coach && typeof assistantFullBodyImage === 'function' ? assistantFullBodyImage(coach, 'happy') : null; return <span className="msc-stand" aria-hidden="true">{full ? <img src={full} alt=""/> : <img className="face" src={mscFace(s.aid)} alt=""/>}</span>; })()}<p className="msx-kp">{coach ? <b style={{ display: 'block', fontSize: 11, color: '#b45309' }}>解説 {coach.name}</b> : null}{st >= 3 ? finalLine : lines[st]}</p>{st < 3 ? <button type="button" className="msc-sk" data-msc-skip onClick={() => setStage(3)}>スキップ ⏭</button> : null}</div>
+      <div className="msc-talk st">{(() => { const full = coach && typeof assistantFullBodyImage === 'function' ? (typeof msxWearPick === 'function' ? msxWearPick(coach.id, 'happy', (e) => assistantFullBodyImage(coach, e)) : assistantFullBodyImage(coach, 'happy')) : null; return <span className="msc-stand" aria-hidden="true">{full ? <img src={full} alt=""/> : <img className="face" src={mscFace(s.aid)} alt=""/>}</span>; })()}<p className="msx-kp">{coach ? <b style={{ display: 'block', fontSize: 11, color: '#b45309' }}>解説 {coach.name}</b> : null}{st >= 3 ? finalLine : lines[st]}</p>{st < 3 ? <button type="button" className="msc-sk" data-msc-skip onClick={() => setStage(3)}>スキップ ⏭</button> : null}</div>
       <div className="msc-foot">
         {/* 「(優勝ずみ)」を後ろに付けると、半分の幅では単語の途中で折れて読めなかった(2026-11-17 社長)。押せないときの副題と同じ形で、優勝ずみも副題にする */}
         <button className="msc-btn y s" data-msc-quick disabled={!canSkip} onClick={() => canSkip && onResultOnly()}>⏩ 結果だけ見る{canSkip ? <small className="msc-qsub">1度優勝したので使えます</small> : <small className="msc-qsub" data-msc-quick-why>1度優勝すると使えます</small>}</button>

@@ -17,14 +17,18 @@ const MSX_SCENES_SRC = 'data/success-scenes.js'; // 住む場所の景色(季節
 const MSX_ARC_SRC = 'data/monhero-success-arc.js'; // 助手1人分のストーリーの表(固有イベント・ヒーローズファイナルの相手えらび・お祝い。2026-11-13)。芯が create のときに拾う
 const MSX_REGULARS_SRC = 'data/monhero-success-regulars.js'; // 大会の常連の表(const だけの形なので typeof で見る)
 const MSX_ISSA_ART = 'images/success/issa-hakase.png';
-// シナリオ(助手)。台本があるのは みゅあ・あつ(第1弾)。ほかは準備中。β版で選べるのはみゅあだけ(56-monsuc-beta.jsx の MSX_BETA_AIDS)
+// シナリオ(助手)。台本があるのは みゅあ・あつ(第1弾)・きき(第4弾)。ほかは準備中。β版で選べるのはみゅあだけ(56-monsuc-beta.jsx の MSX_BETA_AIDS)。
+//   ききはデバッグの試し(β3 に足す・mh_monsuc_dbg_kiki_v1)のときだけ選べる。題・紹介文は仮(台本 asst-kiki.js の頭と EVENTS.md ② から)
 const MSX_SCENARIOS = Object.freeze([
   { aid: 'mua', no: 1, title: 'いっしょに、ヒーローズファイナルへ!', lead: '明るく元気なムードメーカーと、笑いながらヒーローズファイナルの優勝を目指す物語。初めての育成におすすめ', tag: 'やさしい',
     perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めたときに上がる甘え度が+1', eps: ['はじめての おでかけ', 'はげまし合う夜', 'ふたりの約束'] },
   { aid: 'atsu', no: 2, title: '仕上げて、勝ちに行く', lead: '面倒見のいい兄貴分と、コツコツ仕上げて大会をとりにいく物語', tag: 'ふつう',
     perk: 'トレーニングの組み合わせが あつ流(ちから → ライフ・回避 など)', eps: ['はじめての特訓', '雨の日の作戦会議', '仕上げの約束'] },
+  { aid: 'kiki', no: 4, title: '静かな特訓と、火力の見せどころ', lead: 'おとなしい口調で火力を信じる助手と、静かな特訓を重ねて一撃で押し切る物語', tag: 'ふつう',
+    perk: 'トレーニングの疲れが15%少ない。静かな一撃の大会で優勝すると、1番得意な能力が+12', eps: ['静かな特訓', '守りを忘れる', 'ためらいの一撃'],
+    hello: 'あの岩に、一撃だけ。全部のちからを、一本にのせてみましょ' },
 ]);
-const MSX_SOON_AIDS = Object.freeze(['kiki', 'momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
+const MSX_SOON_AIDS = Object.freeze(['momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
 const MSX_STAT_ICON = Object.freeze({ life: '❤️', pow: '🏋️', wise: '📖', hit: '🎯', eva: '👣', tough: '🛡️' });
 const MSX_STAT_NAME = Object.freeze({ life: 'ライフ', pow: 'ちから', wise: 'かしこさ', hit: '命中', eva: '回避', tough: '丈夫さ' });
 // トレーニングの名前(2026-11-13 社長「トレごとに特色を」。うちのオリジナル)と、その場面の小物
@@ -162,6 +166,8 @@ const msxNormRun = (raw, SUC) => {
     })(),
     // おまかせ育成(2026-12-03 足した項目・56-monsuc-omakase.jsx): 方針・名場面・見たか。無い保存は持たない
     ...(raw.omakase && typeof msxOmaNormRun === 'function' && msxOmaNormRun(raw.omakase) ? { omakase: msxOmaNormRun(raw.omakase) } : {}),
+    // 育成を始めたときの助手の服(2026-12-04 足した項目・β3 の切替の中・56-monsuc-beta.jsx)。無い・壊れた保存は持たない
+    ...(typeof msxWearNorm === 'function' && msxWearNorm(raw.wear) ? { wear: msxWearNorm(raw.wear) } : {}),
     rev: msxNum(raw.rev, 0), // 保存の版番号(r1115-200 3b・足した項目)。保存のたびに +1。無い保存は 0
     // 期のはじめの控え(期の区切りの演出で増えた分を出す。2026-11-13 足した項目・無い保存は null のまま)
     ki: msxIsObj(raw.ki) && Number.isInteger(raw.ki.p) && Number.isFinite(raw.ki.fame) && Number.isFinite(raw.ki.power) ? { p: Math.max(0, Math.min(9, raw.ki.p)), fame: Math.round(Math.min(1e7, raw.ki.fame * kiFameMul)), power: raw.ki.power } : null,
@@ -434,7 +440,9 @@ const MsxMonFace = ({ species, colors, className, style, alt = '' }) => (
       : <img src={msxMonThumb(species)} alt={alt} className={className} style={style} draggable={false}/>)
 );
 const msxWho = (aid) => (typeof assistantById === 'function' ? assistantById(aid) : null);
-const msxFace = (aid, ex = 'normal') => { const w = msxWho(aid); return w && typeof assistantFaceImage === 'function' ? assistantFaceImage(w, ex) : ''; };
+// 育成の服を固定しているとき(β3・56-monsuc-beta.jsx の msxWearDraw)は、その服で出す
+const msxWearPick = (aid, ex, draw) => (typeof msxWearDraw === 'function' ? msxWearDraw(aid, ex, draw) : draw(ex));
+const msxFace = (aid, ex = 'normal') => { const w = msxWho(aid); return w && typeof assistantFaceImage === 'function' ? msxWearPick(aid, ex, (e) => assistantFaceImage(w, e)) : ''; };
 // ---- ライバルの持ち主アイコン(2026-11-16 社長: ライバルはモンスターだけでなく持ち主のアイコンとセットで出す) ----
 // フレンドのプロフィールアイコンの引き方は、本体のランキングと同じ(モンスターの顔か、マーケットのアイコン商品)
 const msxBreederIconSrc = (icon) => {
@@ -482,7 +490,7 @@ const msxRivalFaceOf = (rivals, opp) => {
   const cand = Array.isArray(rivals) ? rivals.find((r) => r && ((opp.rivalId && r.id === opp.rivalId) || (!opp.rivalId && r.name === opp.name))) : null;
   return cand || { kind: opp.rivalKind || null, id: opp.rivalId || null };
 };
-const msxBody = (aid, ex = 'happy') => { const w = msxWho(aid); return w && typeof assistantFullImage === 'function' ? (assistantFullImage(w, ex) || msxFace(aid, ex)) : msxFace(aid, ex); };
+const msxBody = (aid, ex = 'happy') => { const w = msxWho(aid); return w && typeof assistantFullImage === 'function' ? (msxWearPick(aid, ex, (e) => assistantFullImage(w, e)) || msxFace(aid, ex)) : msxFace(aid, ex); };
 const msxAidName = (aid) => { const w = msxWho(aid); return w ? w.name : aid; };
 // この育成のライバル(芯 SUC.newRun の rivals。r1115-202 社長「出るように直す」・TOURNAMENT.md §8b)
 //   自分の助手(いっしょに育てる助手のほか)の助手ライフのマスモン(先頭の子)と、フレンドが貸し出している子から最大8体。
