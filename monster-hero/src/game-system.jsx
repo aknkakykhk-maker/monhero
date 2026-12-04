@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 48f3888c3482c6dc
+// generated-sha256: def8acff04ff05dd
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -109365,7 +109365,7 @@ function MsxBondChips({ s, card, add }) {
 
 // 仮の文(台本が届いたら docs/progress/player-raise/script/ の正本へ同じ id で書けば、そちらが優先される)
 const MSX_ARR_LINES = Object.freeze({
-  'scn.atsu.arr.intro': 'トレーニングで上がる能力、3回まで俺が組み替えてやるよ。人がそろった札で使うと効くぞ笑',
+  'scn.atsu.arr.intro': 'トレーニングで上がる能力、3回まで俺が組み替えてやるよ。人がそろったトレーニングで使うと効くぞ笑',
   'scn.atsu.arr.pick': 'どれを伸ばしたい？ 押した順に、よく伸びるからな',
   'scn.atsu.arr.last': 'これが最後の組み替えだな。大事に使えよ笑',
   'scn.atsu.arr.call': '約束、覚えてるからな。来てないやつも1人、呼んでやるよ笑',
@@ -109489,7 +109489,7 @@ function MsxArrSheet({ SUC, s, stat, card, ctx, init, onOk, onClose }) {
         </div>
         <div className="warn" data-msx-arr-warn={warn ? 'cap' : ''}>{warn ? msxArrLine(ctx, 'scn.atsu.arr.cap').t : ''}</div>
         {callOk && outs.length ? <div className="cl" data-msx-arr-call>
-          <div className="sub" style={{ margin: 0 }}>約束の1枚: 来ていない仲間を1人、この札へ呼べる</div>
+          <div className="sub" style={{ margin: 0 }}>約束の1枚: 来ていない仲間を1人、このトレーニングへ呼べる</div>
           <div className="row">{outs.map((i) => <button type="button" key={i} className={call === i ? 'sel' : ''} data-msx-arr-call-pick={i} onClick={() => setCall(call === i ? null : i)}>{msxMemberName(team[i])}</button>)}</div>
         </div> : null}
         <div className="ft">

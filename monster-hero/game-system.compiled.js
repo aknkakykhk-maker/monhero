@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a6ab19c27f709a7b
+// source-sha256: b6f66eecf9b3dcfd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -247529,7 +247529,7 @@ function MsxBondChips({
   }, "親密度 +", add)) : null);
 }
 const MSX_ARR_LINES = Object.freeze({
-  'scn.atsu.arr.intro': 'トレーニングで上がる能力、3回まで俺が組み替えてやるよ。人がそろった札で使うと効くぞ笑',
+  'scn.atsu.arr.intro': 'トレーニングで上がる能力、3回まで俺が組み替えてやるよ。人がそろったトレーニングで使うと効くぞ笑',
   'scn.atsu.arr.pick': 'どれを伸ばしたい？ 押した順に、よく伸びるからな',
   'scn.atsu.arr.last': 'これが最後の組み替えだな。大事に使えよ笑',
   'scn.atsu.arr.call': '約束、覚えてるからな。来てないやつも1人、呼んでやるよ笑',
@@ -247744,7 +247744,7 @@ function MsxArrSheet({
     style: {
       margin: 0
     }
-  }, "約束の1枚: 来ていない仲間を1人、この札へ呼べる"), React.createElement("div", {
+  }, "約束の1枚: 来ていない仲間を1人、このトレーニングへ呼べる"), React.createElement("div", {
     className: "row"
   }, outs.map(i => React.createElement("button", {
     type: "button",
