@@ -2,7 +2,8 @@
 // モンサク β3 あつの「特色」の案の試算(r1204-045・2026-12-04 クラフト)。資料 docs/progress/monsuc-atsu-trait-2026-12-04/README.md
 //   node tools/success/monsuc-atsu-trait-sim.js                 … 既定 30育成 × 種4つ × 編成2種(みゅあ・ききの物差し monsuc-aid3-compare-sim.js と同じ)
 //   node tools/success/monsuc-atsu-trait-sim.js --runs 10 --only A,B
-// ★芯は書き換えない。読み込みの中だけで芯の文字に「あつの特色」の差し口を足し、globalThis.__ATSU で案を切り替える。
+// ★芯は書き換えない。2026-12-04 案A が芯に入った(AX3.atsu)ので、読み込みの中でそれを消してから案を足す(「いま」= 特色なし)。
+// 読み込みの中だけで芯の文字に「あつの特色」の差し口を足し、globalThis.__ATSU で案を切り替える。
 //   差し口が効くのは あつ流アレンジの印(ar3 = 1)がある あつの育成だけ(みゅあ・ききの特色が ax3 の育成だけに効くのと同じ)。
 // 案の形(どれも運に頼らない・大会の上乗せでもない):
 //   train   … トレーニングの種類ごとの伸びの倍率(みゅあ・ききの AX3.*.train と同じ形・その札の能力で決まり、主もほかの2つも同じだけ)
@@ -20,13 +21,15 @@ const ONLY = String(opt('--only', '')).split(',').filter(Boolean);
 
 // ---- 芯の文字に差し口を足す(読み込みの中だけ) ----
 const PATCHES = [
+  // 0. 芯に入った あつの特色(AX3.atsu・#r1204-045 案A)を消して「いま(特色なし)」から比べる。案は下の差し口で足し直す
+  ["const atsuT = (s) => (s && s.aid === 'atsu' && s.ar3 === 1 ? AX3.atsu : null);", 'const atsuT = (s) => null;'],
   // 1. 案の値を、トレーニングの計算の頭で読む
   ['        s.hirameki = false;\n        const R = RESULTS[res];',
     '        s.hirameki = false;\n        const R = RESULTS[res];\n        const __at = (s.aid === \'atsu\' && s.ar3 === 1 && globalThis.__ATSU) ? globalThis.__ATSU : null; const __atg = __at ? (1 + num((__at.train || {})[stat])) * (1 + num(__at.member) * card.members.length) : 1;'],
   // 2. トレーニングLvの経験
-  ['s.trainXp[ck] = num(s.trainXp[ck]) + 1; out.trainLv', 's.trainXp[ck] = num(s.trainXp[ck]) + 1 + (__at && !(__at.xp2 && !(num(s.trainXp[ck]) > 0)) ? num(__at.xp) : 0); out.trainLv'],
+  ['s.trainXp[ck] = num(s.trainXp[ck]) + 1 + (atsuT(s) && num(s.trainXp[ck]) > 0 ? AX3.atsu.xp : 0); out.trainLv', 's.trainXp[ck] = num(s.trainXp[ck]) + 1 + (__at && !(__at.xp2 && !(num(s.trainXp[ck]) > 0)) ? num(__at.xp) : 0); out.trainLv'],
   // 3. 伸び(主もほかの2つも)
-  ['const g = mult * shares[j] * (j === 0 ? axm.main : axm.sub) * aptMult(s.species, k) * fruitMul(s, k);', 'const g = mult * shares[j] * (j === 0 ? axm.main : axm.sub) * __atg * aptMult(s.species, k) * fruitMul(s, k);'],
+  ['const g = mult * shares[j] * (j === 0 ? axm.main : axm.sub) * atsuG(s, stat) * aptMult(s.species, k) * fruitMul(s, k);', 'const g = mult * shares[j] * (j === 0 ? axm.main : axm.sub) * __atg * aptMult(s.species, k) * fruitMul(s, k);'],
   // 4. 体力の減り
   ['* R.hp * (1 - (s.hp3 === 1 ? it : Math.min(capOf(\'itawari\', 60) / 100, it))) * axm.hp;', '* R.hp * (1 - (s.hp3 === 1 ? it : Math.min(capOf(\'itawari\', 60) / 100, it))) * axm.hp * (__at ? 1 - num(__at.hpCut) : 1);'],
 ];

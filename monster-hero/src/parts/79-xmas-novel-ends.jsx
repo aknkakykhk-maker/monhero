@@ -404,6 +404,17 @@ const xmasNovelEndsGateOf = (script) => {
   xmasNovelEndsGateCache = { script, map };
   return map;
 };
+// 見返しの始まりを決める「分かれる所」の問い(r1204-043): 上の分かれる所の場面の問いと、見取り図でその結末の札が付く問い
+const xmasNovelEndsBranchQs = (script, endId) => {
+  const out = new Set();
+  const g = (xmasNovelEndsGateOf(script) || {})[endId];
+  ((g && g.scene && g.scene.rows) || []).forEach((r) => { if (r && r.t === 'q' && r.id) out.add(r.id); });
+  if (typeof xmasNovelMapModel === 'function') {
+    const m = xmasNovelMapModel(script);
+    [...Object.values(m.chapters).flatMap((c) => c.nodes), ...m.arcs.flatMap((a) => a.nodes)].forEach((n) => { if (n && Array.isArray(n.ends) && n.ends.includes(endId)) out.add(n.id); });
+  }
+  return [...out];
+};
 // 開く条件の行: [{ key, text, ok, tone? }]。しおりが要る物は、真エンド(しおりの前提)を重ねて書かない
 const xmasNovelEndsGateLines = (script, gate, endings, owned) => {
   const atoms = gate ? gate.atoms : [];
@@ -557,6 +568,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
   const side = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 1;
   const jump = pick && !pick.hint ? xmasNovelJumpOf(script, save, route, { end: pick.e.id }, side) : null;
   const at = pick && save && save.endAt ? save.endAt[pick.e.id] : null;
+  const canBranch = !!(pick && !pick.hint && typeof XMAS_NOVEL_GUIDE_NONE !== 'undefined' && !Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, pick.e.id)); // 分かれ道の手前から見返せる頁(r1204-043)
   const note = pick && !pick.hint ? xmasNovelEndNoteOf(pick.e.id) : null; // 解説は見た結末だけ(まだの窓では引かない)
   const afterG = endings.includes('END-G'); // 真エンドのあとに開く物は、真エンドを見るまで種類も章も伏せる(追記26 F1)
   const chOf = useMemo(() => xmasNovelEndsChapterOf(script), [script]);
@@ -713,7 +725,10 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                   )}
                   {jump && <button type="button" className="mh-nv-serif mh-nve-btn" data-xmas-novel-ending-jump onClick={() => { const c = jump.cur; setPick(null); onJump && onJump(c); }}>分かれ道へ飛ぶ</button>}
                   {note && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-ending-note-open={pick.e.id} onClick={() => setNoteOpen(true)}>解説を読む</button>}
+                  {/* 見返し(r1204-043): 分かれ道の少し手前から、その結末まで読み返す。続き・見取り図・綴じた結末の記録は変わらない */}
+                  {canBranch && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-replay-branch={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id, 'branch'); }}>分かれ道の手前から見返す</button>}
                   <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
+                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・見取り図・綴じた結末の記録は変わりません')}</small></div>}
                   <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
                 </>
               )}

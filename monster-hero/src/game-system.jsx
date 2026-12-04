@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8e6251757a672a20
+// generated-sha256: 0cbbdf24b0095567
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -80515,7 +80515,7 @@ const XmasNovelAxCrack = () => (
 const xmasNovelAxCue = (list, row) => { try { if (typeof window !== 'undefined' && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('mh-xmas-novel-ax-cue', { detail: { ax: list, row: row ? row.id : '' } })); } catch (e) { /* 合図が出せなくても読み進める */ } };
 // 遺影の印の読み上げ
 const XMAS_NOVEL_MOURN_LABEL = '亡くなった(写真に喪章)';
-const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, picked = '', guided = '' }) => (
+const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, picked = '', guided = '', guideLabel = '案内' }) => (
   <div className={`mh-nv-cast${big ? ' big' : ''}`} data-mourn={Object.values(states).some((v) => v === 'dead' || v === 'santa') ? '' : undefined}>
     {XMAS_NOVEL_CAST.map((c, i) => {
       const st = states[c.id] || '';
@@ -80532,7 +80532,7 @@ const XmasNovelCast = ({ states = {}, changed = [], onPick = null, big = false, 
         </>
       );
       return onPick
-        ? <button type="button" key={c.id} data-xmas-novel-person={c.id} data-st={st || undefined} data-pick={picked === c.id ? '' : undefined} aria-pressed={picked === c.id} data-xmas-novel-guide-mark={guided && guided === c.id ? '' : undefined} style={guided && guided === c.id ? { boxShadow: '0 0 0 2px #7fe0b8, 0 0 14px rgba(127,224,184,.65)', borderRadius: 10 } : undefined} className="mh-nv-person active:scale-95" onClick={() => onPick(c.id)}>{inner}{guided && guided === c.id ? <span data-xmas-novel-guide-tag className="mh-nv-plain text-[10px] font-black" style={{ color: '#7fe0b8' }}>案内</span> : null}</button>
+        ? <button type="button" key={c.id} data-xmas-novel-person={c.id} data-st={st || undefined} data-pick={picked === c.id ? '' : undefined} aria-pressed={picked === c.id} data-xmas-novel-guide-mark={guided && guided === c.id ? '' : undefined} style={guided && guided === c.id ? { boxShadow: '0 0 0 2px #7fe0b8, 0 0 14px rgba(127,224,184,.65)', borderRadius: 10 } : undefined} className="mh-nv-person active:scale-95" onClick={() => onPick(c.id)}>{inner}{guided && guided === c.id ? <span data-xmas-novel-guide-tag className="mh-nv-plain text-[10px] font-black" style={{ color: '#7fe0b8' }}>{guideLabel}</span> : null}</button>
         : <div key={c.id} data-xmas-novel-cast={c.id} data-st={st || undefined} data-fresh={fresh ? (st === 'dead' ? 'dead' : '') : undefined} className="mh-nv-person" style={{ '--i': i }}>{inner}</div>;
     })}
   </div>
@@ -81832,6 +81832,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const replayRef = useRef(false);
   const endsReadRef = useRef(null); // 読んでいる途中の「綴じた結末」から見返したときの、見返す前の保存(見返しの終わりの「読んでいた所へ戻る」でこれに戻す)
   const lastSceneRef = useRef(null); // エンディングの記録から見返している(進み具合・記録は書かない)
+  const replayBaseRef = useRef(null); // 見返す前の保存(r1204-043)。見返しの間はメモリの保存が見返しの位置になるので、抜けるときにこれへ戻す
   const [cards, setCards] = useState([]); // 札の並び { kind:'chapter'|'title'|'band'|'ending', ... }。先頭を出す
   const card = cards[0] || null;
   const setCard = (c) => setCards((list) => (c ? [...list, c] : []));
@@ -81990,6 +81991,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   // 地図の「↺ ここから読み直す」: 読み直す前の続きを back に逃がしてから(すでにあれば、一番はじめの続きを残す)、その分かれ道の状態で始める
   const redoFrom = (cur) => {
+    leaveReplay();
     const r = routeRef.current || xmasNovelRouteNormalize(null, S);
     const now = saveRef.current && saveRef.current.cur;
     putRoute({ ...r, back: r.back || now || null });
@@ -82052,11 +82054,29 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   // 綴じた結末から見返す(r1126-115 追記23)。見返しの間はメモリの保存が見返しの位置になるので、
   //   始める前に待っている書き込みを済ませ(見返しの位置が端末に書かれないように)、読んでいる途中なら見返す前の保存を取っておく
-  const replayEnding = (id, fromRead) => {
+  //   how === 'branch' … 分かれ道の少し手前から(r1204-043 社長「選択肢の分岐のあたりから」)。道は案内と同じ探し方(xmasNovelGuideReplayPlan)で、
+  //   その先はこの結末へ続く選択だけを選べる(案内の光と同じ見せ方・ほかは選べない)。道が見つからない頁は結末だけ
+  const replayEnding = (id, fromRead, how) => {
     if (storeTimer.current) { clearTimeout(storeTimer.current); storeTimer.current = null; void xmasNovelStore(saveRef.current, S); }
-    const keep = fromRead && saveRef.current && saveRef.current.cur ? saveRef.current : null;
-    start({ ...xmasNovelFreshCur(S), scene: id, idx: 0 }, true);
+    const base = replayRef.current && replayBaseRef.current ? replayBaseRef.current : saveRef.current; // 見返しの途中から見返す時も、見返す前の保存から
+    const keep = fromRead && base && base.cur ? base : null;
+    if (replayRef.current && base) { saveRef.current = base; setSave(base); }
+    replayBaseRef.current = base;
+    let plan = null;
+    if (how === 'branch' && typeof xmasNovelGuideReplayPlan === 'function') {
+      try { plan = xmasNovelGuideReplayPlan(S, xmasNovelSeenOf(base), id, typeof xmasNovelEndsBranchQs === 'function' ? xmasNovelEndsBranchQs(S, id) : []); } catch (e) { plan = null; }
+    }
+    if (plan) { putGuide({ e: id, at: plan.at, picks: plan.picks, replay: true }); guideKeepRef.current = true; start(plan.start, true); }
+    else start({ ...xmasNovelFreshCur(S), scene: id, idx: 0 }, true);
     endsReadRef.current = keep;
+  };
+  // 見返しを抜ける(ほかの所から読む・タイトルへ): 見返す前の保存に戻し、見返しの光を消す
+  const leaveReplay = () => {
+    if (!replayRef.current) return;
+    replayRef.current = false;
+    const b = replayBaseRef.current; replayBaseRef.current = null;
+    if (b) { saveRef.current = b; setSave(b); }
+    if (guideRef.current && guideRef.current.replay) putGuide(null);
   };
   const close = () => {
     if (storeTimer.current) { clearTimeout(storeTimer.current); void xmasNovelStore(saveRef.current, S); }
@@ -82200,7 +82220,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const ending = next.ending;
       // 「選び直す」はエンディングの「次」が問いの行(Q7a)のときだけ。場面(カーテンコール)へは settle が続けて入る
       const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelRetryCur(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current), routeRef.current) : null; // 戻る先の問いに着いた時の状態へ丸ごと戻す(死の分岐の印を残さない・2026-12-01)
-      if (replayRef.current) { setSt(next); setSkip(false); setSheet(null); setCard({ kind: 'ending', ending, replay: true }); return; }
+      if (replayRef.current) { if (guideRef.current) putGuide(null); setSt(next); setSkip(false); setSheet(null); setCard({ kind: 'ending', ending, replay: true }); return; }
       const firstTime = !s.endings.includes(ending.id); const marksBefore = xmasNovelBookmarks(s.endings); // 特別なしおり(r1126-115)は見たエンドから数えるだけ(保存は増やさない)
       s = { ...xmasNovelRecordEnding(s, ending.id, new Date().toISOString()), cur: after };
       if (typeof xmasNovelRankNote === 'function') xmasNovelRankNote({ k: 'end', id: ending.id }, { off: rankOff, script: S }); // ランキング(r1126-107)。見返すときは通らない
@@ -82275,6 +82295,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     start(xmasNovelFreshCur(S));
   };
   const start = (cur, replay = false) => {
+    if (!replay) leaveReplay();
     replayRef.current = replay;
     if (!guideKeepRef.current) putGuide(null); // ほかの所から読み始めたら、案内はおしまい
     guideKeepRef.current = false; setGuideOff(null);
@@ -82348,7 +82369,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     let s = saveRef.current;
     // 案内つきで答えた問いは「一発で当てられなかった」として記録する(答えを見て解いたため・ミハリ #8530)。
     //   空のままだと、あとでふつうに答え直したときに一発正解として記録されてしまう。すでに記録がある問いは上書きしない(一番はじめの答えだけ)
-    if (q.score) {
+    if (q.score && replayRef.current) xmasNovelSe(res.ok ? 'ok' : 'ng'); // 見返しは読み返すだけ。一発正解・周・ランキングに数えない(r1204-043)
+    else if (q.score) {
       const firstOk = guided ? false : !!res.ok;
       const rn = runsRef.current || xmasNovelRunsNormalize(null);
       // ランキングへ: 1周目は一番はじめの答えだけ(r1126-107)。2周目からは、その周で最初の答えを周の番号つきで(2026-12-01)
@@ -82547,7 +82569,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           {/* 綴じた結末(台帳 r1126-115 追記23): 種類ごとの頁の束。部品は 79-xmas-novel-ends.jsx。戻るは左上に固定 */}
           {mode === 'endings' && typeof XmasNovelEndShelf === 'function' && (
             <XmasNovelEndShelf script={S} save={save} route={route} onBack={() => setMode('title')}
-              onReplay={(id) => replayEnding(id, false)} onJump={redoFrom} />
+              onReplay={(id, how) => replayEnding(id, false, how)} onJump={redoFrom} />
           )}
         </div>
         {volSheet}
@@ -82576,7 +82598,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const guidePick = guide && q && guide.picks && Object.prototype.hasOwnProperty.call(guide.picks, q.id) ? guide.picks[q.id] : undefined;
   const isGuided = (key) => guidePick !== undefined && String(guidePick) === String(key);
   const guardAnswer = (qq, key) => { if (guidePick !== undefined && !isGuided(key)) { setGuideOff({ q: qq, key }); return; } answer(qq, key); };
-  const guideMark = <span data-xmas-novel-guide-tag className="mr-1.5 inline-block rounded px-1 align-[1px] text-[10px] font-black leading-[16px]" style={{ color: '#06231a', background: '#7fe0b8' }}>案内</span>;
+  const guideMark = <span data-xmas-novel-guide-tag className="mr-1.5 inline-block rounded px-1 align-[1px] text-[10px] font-black leading-[16px]" style={{ color: '#06231a', background: '#7fe0b8' }}>{guide && guide.replay ? 'この道' : '案内'}</span>;
   const guideGlow = { boxShadow: '0 0 0 2px #7fe0b8, 0 0 14px rgba(127,224,184,.65)' };
   const decideBar = (verb) => (
     <div className="mh-nv-decide" data-xmas-novel-decide-bar>
@@ -82697,14 +82719,20 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-map onClick={() => setSheet('map')} aria-label="地図"><XmasNovelIcon d={XMAS_NOVEL_ICONS.map} /><span className="lbl">地図</span></button>
         {volBtn}
       </div>
-      {guide && <span data-xmas-novel-guide-on className="rounded px-1.5 text-[11px] font-black leading-[20px]" style={{ position: 'absolute', top: 'calc(var(--nv-art-top, 64px) + 2px)', right: 10, zIndex: 6, color: '#06231a', background: '#7fe0b8', pointerEvents: 'none' }}>案内つき</span>}
+      {guide && <span data-xmas-novel-guide-on className="rounded px-1.5 text-[11px] font-black leading-[20px]" style={{ position: 'absolute', top: 'calc(var(--nv-art-top, 64px) + 2px)', right: 10, zIndex: 6, color: '#06231a', background: '#7fe0b8', pointerEvents: 'none' }}>{guide.replay ? '見返し中' : '案内つき'}</span>}
       {guideOff && (
         <div className="mh-nv-sheet q" data-xmas-novel-guide-off style={{ zIndex: 40 }} onClick={() => setGuideOff(null)}>
           <div className="mh-nv-panel" onClick={(e) => e.stopPropagation()}>
+            {guide && guide.replay ? (<>
+              <div className="mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black">{xmasNovelWrap('いまは見返しの途中です')}</div>
+              <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('見返しでは、この結末へ続く選択だけを選べます。ほかの道は、ふつうに読むときに選べます。')}</p>
+              <button type="button" className="mh-nv-btn wide" data-xmas-novel-guide-off-back onClick={() => setGuideOff(null)}>見返しに戻る</button>
+            </>) : (<>
             <div className="mh-nv-serif mh-nv-gold mb-2 text-[16px] font-black">{xmasNovelWrap('この道は、案内から外れます')}</div>
             <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('選ぶと、ここから先の案内はなくなります。支払いずみの頁は、見取り図からまた案内つきで読み直せます。')}</p>
             <button type="button" className="mh-nv-btn wide" data-xmas-novel-guide-off-go onClick={() => { const x = guideOff; setGuideOff(null); putGuide(null); answer(x.q, x.key); }}>それでも選ぶ</button>
             <button type="button" className="mh-nv-btn wide mt-2" data-xmas-novel-guide-off-back onClick={() => setGuideOff(null)}>案内の道に戻る</button>
+            </>)}
           </div>
         </div>
       )}
@@ -82773,7 +82801,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 <div className="mt-5 space-y-2">
                   {card.retry && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-retry onClick={() => { setCard(null); start(saveRef.current.cur); }}>{card.ending && card.ending.kind === 'forced' ? '選択の直前からやり直す' : '選び直す'}</button>}
                   {card.replay
-                    ? <>{endsReadRef.current && endsReadRef.current.cur && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-replay-back onClick={() => { const sv = endsReadRef.current; replayRef.current = false; saveRef.current = sv; setSave(sv); setCard(null); start(sv.cur); }}>読んでいた所へ戻る</button>}<button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-to-endings onClick={() => { setCard(null); setSt(null); replayRef.current = false; xmasNovelLoad(S).then((v) => { saveRef.current = v; setSave(v); }); setMode('endings'); }}>綴じた結末へ</button></>
+                    ? <>{endsReadRef.current && endsReadRef.current.cur && <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-replay-back onClick={() => { const sv = endsReadRef.current; leaveReplay(); saveRef.current = sv; setSave(sv); setCard(null); start(sv.cur); }}>読んでいた所へ戻る</button>}<button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-to-endings onClick={() => { setCard(null); setSt(null); leaveReplay(); xmasNovelLoad(S).then((v) => { saveRef.current = v; setSave(v); }); setMode('endings'); }}>綴じた結末へ</button></>
                     : <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-to-title onClick={() => { setCard(null); setSt(null); setMode('title'); }}>タイトルへ</button>}
                 </div>
               </div>
@@ -82788,7 +82816,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       {/* 読んでいる途中の「綴じた結末」(≡ から)。閉じると読んでいた行へ。見返しは保存しないので続きの場所は動かない */}
       {sheet === 'endings' && save && typeof XmasNovelEndShelf === 'function' && (
         <XmasNovelEndShelf script={S} save={save} route={route} inRead onBack={() => setSheet(null)}
-          onReplay={(id) => replayEnding(id, true)} onJump={redoFrom} />
+          onReplay={(id, how) => replayEnding(id, true, how)} onJump={redoFrom} />
       )}
       {/* 読んでいる途中の「遺された影」(≡ から)。閉じると読んでいた行へ */}
       {sheet === 'deaths' && save && typeof XmasNovelDeaths === 'function' && (
@@ -82846,7 +82874,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 {xmasNovelWrap(xmasNovelFill(q.x, playerName))}
                 {typeof XmasNovelSplitNote === 'function' && <XmasNovelSplitNote script={S} q={q} cur={st.cur} />}
               </div>
-              <div className="mh-nv-scroll"><XmasNovelCast picked={picked ? picked.key : ''} guided={guidePick !== undefined ? String(guidePick) : ''} onPick={(id) => { const c = xmasNovelCastOf(id); choose(id, c ? c.name : id); }} /></div>
+              <div className="mh-nv-scroll"><XmasNovelCast picked={picked ? picked.key : ''} guided={guidePick !== undefined ? String(guidePick) : ''} guideLabel={guide && guide.replay ? 'この道' : '案内'} onPick={(id) => { const c = xmasNovelCastOf(id); choose(id, c ? c.name : id); }} /></div>
               {(q.extra || []).map((x) => (
                 <button type="button" key={x.key} className="mh-nv-choice mh-nv-serif mt-2" data-xmas-novel-extra={x.key} data-pick={picked && picked.key === x.key ? '' : undefined} aria-pressed={!!(picked && picked.key === x.key)} data-xmas-novel-guide-mark={isGuided(x.key) ? '' : undefined} style={isGuided(x.key) ? guideGlow : undefined} onClick={() => choose(x.key, String(x.x || '').replace(/[「」]/g, ''))}>{isGuided(x.key) ? guideMark : null}{xmasNovelWrap(x.x)}</button>
               ))}
@@ -82916,7 +82944,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 {typeof XmasNovelFloor === 'function' && xmasNovelFloorOpen(save) && (
                   <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-menu-floor onClick={() => setSheet('floor')}>館の間取り</button>
                 )}
-                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={() => { setSheet(null); persist(saveRef.current, true); setSt(null); setMode('title'); }}>事件簿のタイトルへ</button>
+                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={() => { setSheet(null); leaveReplay(); persist(saveRef.current, true); setSt(null); setMode('title'); }}>事件簿のタイトルへ</button>
                 <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる(イベントの画面へ)</button>
               </div>
               <div className="mh-nv-plain mt-2 text-center text-[12px] text-slate-300">どれを選んでも、読んでいた所は残ります</div>
@@ -84302,6 +84330,54 @@ const xmasNovelGuidePlan = (script, seen, endId, opts = {}) => {
   return { e: endId, start: { ...path[at].cur }, at: path[at].q, picks, steps: found.steps };
 };
 
+// ---- 綴じた結末を、分かれ道の少し手前から見返す(r1204-043 社長「綴じた結末で見たエンディングをもっと前から見れるようにしたい。選択肢の分岐のあたりから」) ----
+//  見た結末だけ。案内と同じ道探しで、はじめからその結末へ着く道を求め、その道の上で「分かれる所」(branchQs … 綴じた結末の
+//  xmasNovelEndsGateOf の場面の問い・見取り図でその結末の札が付く問い)に当たる最後の問い(= 結末に直接つながる選択)を選ぶ。
+//  当たらなければ道の最後の問い。読み始めはその問いの少し手前(同じ場面の中で、状態を変える行・ほかの問いの手前までの数行)。
+//  推理を引っ張る人(f_DET)・派などの印は、道で着いた時の物になる(見返しで別の結末に落ちない)。picks はその先で選ぶ物。
+//  保存は読むだけ・書かない。返す物: { e, start, at, picks, back } か null(道が見つからない・案内しない頁)
+const XMAS_NOVEL_REPLAY_BACK = 6; // 問いの前に戻す、台詞・地の文の行の数の上限
+const xmasNovelReplayRewind = (script, cur) => {
+  const sc = cur && xmasNovelSceneById(script, cur.scene);
+  const rows = (sc && sc.rows) || [];
+  let i = Number(cur && cur.idx) || 0;
+  let n = 0;
+  while (i > 0 && n < XMAS_NOVEL_REPLAY_BACK) {
+    const r = rows[i - 1];
+    // 印(flag)とほかの問いは越えない(足し算の印を二度つけない)。手がかり・パネル・主人公を替える行は、二度通っても同じ状態なので越えてよい
+    if (!r || r.t === 'q' || r.t === 'flag' || !['line', 'band', 'clue', 'panel'].includes(r.t)) break;
+    i -= 1;
+    if (r.t === 'line' || r.t === 'band') n += 1;
+  }
+  return { cur: { ...cur, idx: i }, back: n };
+};
+const xmasNovelReplayMemo = new Map();
+const xmasNovelGuideReplayPlan = (script, seen, endId, branchQs) => {
+  if (!script || !endId) return null;
+  if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, endId)) return null;
+  const sv = { endings: (seen && Array.isArray(seen.endings)) ? seen.endings : [], read: (seen && Array.isArray(seen.read)) ? seen.read : [] };
+  if (!sv.endings.includes(endId)) return null; // まだ見ていない結末は見返さない(ネタバレしない)
+  const qs = new Set(Array.isArray(branchQs) || branchQs instanceof Set ? [...branchQs] : []);
+  const key = `${endId}|${sv.endings.slice().sort().join(',')}|${[...qs].sort().join(',')}`;
+  if (xmasNovelReplayMemo.has(key)) return xmasNovelReplayMemo.get(key);
+  let found = null;
+  try { found = xmasNovelGuideFind(script, sv, endId); } catch (e) { found = null; }
+  let plan = null;
+  if (found && found.path && found.path.length) {
+    const path = found.path;
+    let at = -1;
+    path.forEach((p, i) => { if (qs.has(p.q)) at = i; });
+    if (at < 0) at = path.length - 1;
+    const picks = {};
+    path.slice(at).forEach((p) => { picks[p.q] = p.pick; });
+    const rw = xmasNovelReplayRewind(script, path[at].cur);
+    plan = { e: endId, start: rw.cur, at: path[at].q, picks, back: rw.back };
+  }
+  if (xmasNovelReplayMemo.size > 200) xmasNovelReplayMemo.clear();
+  xmasNovelReplayMemo.set(key, plan);
+  return plan;
+};
+
 // ---- 保存(mh_xmas_novel_guide_v1) ----
 const xmasNovelGuideNormalize = (raw) => {
   const out = { v: 1, bought: {} };
@@ -85208,6 +85284,17 @@ const xmasNovelEndsGateOf = (script) => {
   xmasNovelEndsGateCache = { script, map };
   return map;
 };
+// 見返しの始まりを決める「分かれる所」の問い(r1204-043): 上の分かれる所の場面の問いと、見取り図でその結末の札が付く問い
+const xmasNovelEndsBranchQs = (script, endId) => {
+  const out = new Set();
+  const g = (xmasNovelEndsGateOf(script) || {})[endId];
+  ((g && g.scene && g.scene.rows) || []).forEach((r) => { if (r && r.t === 'q' && r.id) out.add(r.id); });
+  if (typeof xmasNovelMapModel === 'function') {
+    const m = xmasNovelMapModel(script);
+    [...Object.values(m.chapters).flatMap((c) => c.nodes), ...m.arcs.flatMap((a) => a.nodes)].forEach((n) => { if (n && Array.isArray(n.ends) && n.ends.includes(endId)) out.add(n.id); });
+  }
+  return [...out];
+};
 // 開く条件の行: [{ key, text, ok, tone? }]。しおりが要る物は、真エンド(しおりの前提)を重ねて書かない
 const xmasNovelEndsGateLines = (script, gate, endings, owned) => {
   const atoms = gate ? gate.atoms : [];
@@ -85361,6 +85448,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
   const side = save && save.cur && save.cur.flags && Number.isFinite(save.cur.flags.f_A1) ? save.cur.flags.f_A1 : 1;
   const jump = pick && !pick.hint ? xmasNovelJumpOf(script, save, route, { end: pick.e.id }, side) : null;
   const at = pick && save && save.endAt ? save.endAt[pick.e.id] : null;
+  const canBranch = !!(pick && !pick.hint && typeof XMAS_NOVEL_GUIDE_NONE !== 'undefined' && !Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, pick.e.id)); // 分かれ道の手前から見返せる頁(r1204-043)
   const note = pick && !pick.hint ? xmasNovelEndNoteOf(pick.e.id) : null; // 解説は見た結末だけ(まだの窓では引かない)
   const afterG = endings.includes('END-G'); // 真エンドのあとに開く物は、真エンドを見るまで種類も章も伏せる(追記26 F1)
   const chOf = useMemo(() => xmasNovelEndsChapterOf(script), [script]);
@@ -85517,7 +85605,10 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                   )}
                   {jump && <button type="button" className="mh-nv-serif mh-nve-btn" data-xmas-novel-ending-jump onClick={() => { const c = jump.cur; setPick(null); onJump && onJump(c); }}>分かれ道へ飛ぶ</button>}
                   {note && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-ending-note-open={pick.e.id} onClick={() => setNoteOpen(true)}>解説を読む</button>}
+                  {/* 見返し(r1204-043): 分かれ道の少し手前から、その結末まで読み返す。続き・見取り図・綴じた結末の記録は変わらない */}
+                  {canBranch && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-replay-branch={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id, 'branch'); }}>分かれ道の手前から見返す</button>}
                   <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
+                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・見取り図・綴じた結末の記録は変わりません')}</small></div>}
                   <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
                 </>
               )}
@@ -116572,7 +116663,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   // β3 の試し(デバッグの入口・みゅあの褒め 0.5 ずつ)が入のときは、みゅあの効きの文もそれに合わせる
   const sc1 = debug === true && sc0.aid === 'mua' && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read() ? { ...sc0, perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる' } : sc0;
   // β3 の切替(mh_monsuc_dbg_kiki_v1)が入で始める育成は、ききの特色が「トレーニングの失敗率 −5」(芯の AX3.kiki.failCut・r1204-008 追記9)。切のときは今のまま
-  const sc = debug === true && sc1.aid === 'kiki' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead() ? { ...sc1, perk: sc1.perk.replace('トレーニングの疲れが15%少ない', 'トレーニングの失敗率 −5') } : sc1;
+  const sc2 = debug === true && sc1.aid === 'kiki' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead() ? { ...sc1, perk: sc1.perk.replace('トレーニングの疲れが15%少ない', 'トレーニングの失敗率 −5') } : sc1;
+  // 同じ切替で始める あつの育成は、特色「朝の積み重ね」(芯の AX3.atsu・r1204-045)が効く
+  const sc = debug === true && sc2.aid === 'atsu' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead() ? { ...sc2, perk: `${sc2.perk}。同じトレーニングを2回目からやると、トレーニングレベルが2倍の速さで上がる` } : sc2;
 
   const next = () => setStep((n) => Math.min(5, n + 1));
   const back = () => (step === 0 ? (typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel()) : setStep((n) => n - 1));
