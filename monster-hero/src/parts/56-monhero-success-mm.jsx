@@ -231,7 +231,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
       Array.isArray(m.fav) && m.fav.length ? ['得意な能力', m.fav.map((k) => MSX_STAT_NAME[k] || k).join('・')] : null,
       m.awake ? ['覚醒', m.awake >= 2 ? '🌈 超覚醒' : '✨ 覚醒'] : null,
       Array.isArray(m.titles) && m.titles.length ? ['称号', m.titles.slice(0, 4).map((t) => `「${msxR3TitleName(t)}」`).join('')] : null,
-      m.coach ? ['育てた助手', msxAidName(m.coach)] : null,
+      ...msxCoachRows(m.coach), // シナリオ・育てた助手(分からない子は「—」・2026-12-04)
       ['世代', `第${Math.max(1, Math.round(Number(m.gen) || 1))}世代`],
       endAt ? ['育成完了日', `${endAt.getFullYear()}/${endAt.getMonth() + 1}/${endAt.getDate()}`] : null,
       m.ending ? ['エンディング', { super: 'スーパー', good: 'グッド', bad: 'ふつう' }[m.ending] || m.ending] : null,
