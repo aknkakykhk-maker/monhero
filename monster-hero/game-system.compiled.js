@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 00863e109e449526
+// source-sha256: b640db31cbde403a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -249038,27 +249038,45 @@ const MSX_AX_CSS = `
 .msx .msx-axtg.on{background:linear-gradient(135deg,#db2777,#f59e0b);color:#fff;border-color:#fff;box-shadow:0 0 12px #f9a8d4}
 .msx .msx-axtg.kiki.on{background:linear-gradient(135deg,#7f1d1d,#ef4444);box-shadow:0 0 12px #f87171}
 .msx .msx-axtg:disabled{opacity:.5;filter:grayscale(.6)}
-.msx .msx-ax{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer}
-.msx .msx-ax .bg{position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,#fdf2f8cc,#f472b6aa 40%,#831843dd);animation:msxAxIn .25s ease-out both}
-.msx .msx-ax .band{position:absolute;left:-10%;right:-10%;top:12%;height:22%;transform:rotate(-8deg);background:repeating-linear-gradient(90deg,#f472b6 0 18px,#fde047 18px 36px,#67e8f9 36px 54px);opacity:.85;animation:msxAxBand .5s ease-out both}
-.msx .msx-ax .band b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:5px #9d174d;paint-order:stroke fill;letter-spacing:2px;text-shadow:0 3px 0 #9d174d}
+.msx .msx-ax{position:absolute;inset:0;z-index:30;overflow:hidden;cursor:pointer;contain:layout paint}
+.msx .msx-ax .bg{position:absolute;inset:0;background:radial-gradient(circle at 70% 46%,#fdf2f8ee,#f472b6bb 38%,#831843ee);animation:msxAxIn .25s ease-out both}
+.msx .msx-ax .rays{position:absolute;left:70%;top:52%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,#fff6 0deg 9deg,#fff0 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 8%,#0000 42%);mask:radial-gradient(circle,#000 8%,#0000 42%);animation:msxAxIn .3s ease-out both,msxAxSpin 6s linear infinite;will-change:transform}
+.msx .msx-ax .band{position:absolute;left:-10%;right:-10%;top:10%;height:20%;transform:rotate(-8deg);background:repeating-linear-gradient(90deg,#f472b6 0 18px,#fde047 18px 36px,#67e8f9 36px 54px);opacity:.88;animation:msxAxBand .5s ease-out both;box-shadow:0 0 0 3px #fff,0 6px 0 3px #9d174d55}
+.msx .msx-ax .band b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;-webkit-text-stroke:5px #9d174d;paint-order:stroke fill;letter-spacing:2px;text-shadow:0 3px 0 #9d174d;white-space:nowrap}
 .msx .msx-ax .who{position:absolute;right:-4%;bottom:0;width:62%;height:78%;overflow:hidden;animation:msxAxSlide .38s cubic-bezier(.2,1.4,.4,1) both}
 .msx .msx-ax .who img{position:absolute;left:0;top:0;width:100%;height:190%;object-fit:contain;object-position:center top;filter:drop-shadow(0 6px 8px #0007)}
-.msx .msx-ax .bub{position:absolute;left:5%;top:40%;max-width:60%;background:#fff;color:#9d174d;border:3px solid #9d174d;border-radius:18px;padding:8px 12px;font-size:24px;font-weight:900;line-height:1.2;animation:msxAxPop .3s .18s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 4px 0 #9d174d}
+.msx .msx-ax.mua .who img{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px #f9a8d4);animation:msxAxHop .42s .38s ease-in-out 3 both;transform-origin:50% 60%}
+.msx .msx-ax .bub{position:absolute;left:5%;top:40%;max-width:60%;background:#fff;color:#9d174d;border:3px solid #9d174d;border-radius:18px;padding:8px 12px;font-size:24px;font-weight:900;line-height:1.2;animation:msxAxPop .3s .18s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 4px 0 #9d174d;z-index:2}
 .msx .msx-ax .bub small{display:block;font-size:12px;font-weight:700;color:#831843;margin-top:4px}
-.msx .msx-ax .prop{position:absolute;right:48%;bottom:30%;font-size:40px;animation:msxAxPop .3s .1s both}
+.msx .msx-ax .prop{position:absolute;right:36%;top:31%;font-size:40px;z-index:3;animation:msxAxPop .3s .1s both,msxAxShout .3s .4s ease-in-out 3;transform-origin:70% 60%}
 .msx .msx-ax .prop.glow{filter:drop-shadow(0 0 10px #fde047)}
+.msx .msx-ax .wave{position:absolute;right:calc(36% + 30px);top:calc(31% + 2px);width:46px;height:46px;border-radius:50%;border:4px solid #fff;border-right-color:#0000;border-bottom-color:#0000;transform:rotate(-45deg);filter:drop-shadow(0 0 4px #f472b6);opacity:0;animation:msxAxWave .7s var(--wd,.4s) ease-out both;z-index:2}
+.msx .msx-ax .tw{position:absolute;font-style:normal;line-height:1;color:#fff;text-shadow:0 0 6px #fde047,0 0 12px #f472b6;opacity:0;animation:msxAxTw var(--td,1s) var(--tl,0s) ease-out both;will-change:transform,opacity}
 .msx .msx-ax .cf{position:absolute;top:-8%;width:8px;height:12px;border-radius:2px;animation:msxAxFall 1.2s linear both}
-.msx .msx-ax.kiki .bg{background:#000;opacity:.88;animation:msxAxDark .22s ease-out both}
+.msx .msx-ax.kiki .bg{background:#000;opacity:.9;animation:msxAxDark .22s ease-out both}
+.msx .msx-ax.kiki .shk{position:absolute;inset:-12px;animation:msxAxShake .36s var(--kd,.45s) linear both}
+.msx .msx-ax.kiki .aura{position:absolute;left:-6%;bottom:-6%;width:66%;height:86%;border-radius:50% 50% 40% 40%;background:radial-gradient(ellipse at 50% 70%,#fde047cc,#f97316aa 30%,#dc262666 55%,#0000 72%);filter:blur(2px);opacity:0;animation:msxAxAura var(--kd,.45s) ease-in both,msxAxFlick .18s var(--kd,.45s) ease-in-out infinite alternate;transform-origin:50% 100%}
+.msx .msx-ax.kiki .emb{position:absolute;bottom:4%;width:6px;height:6px;border-radius:50%;background:#fdba74;box-shadow:0 0 6px #f97316,0 0 10px #dc2626;opacity:0;animation:msxAxEmber .9s var(--ed,0s) ease-out infinite;will-change:transform,opacity}
 .msx .msx-ax.kiki .lines{position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 50% 50%,#fff0 0deg 7deg,#fff 7deg 8deg,#fff0 8deg 15deg);opacity:0;animation:msxAxLines .5s var(--kd,.45s) ease-out both;-webkit-mask:radial-gradient(circle,#0000 22%,#000 48%);mask:radial-gradient(circle,#0000 22%,#000 48%)}
-.msx .msx-ax.kiki .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:msxAxFlash .3s var(--kd,.45s) ease-out both}
+.msx .msx-ax.kiki .flash{position:absolute;inset:0;background:radial-gradient(circle at 34% 62%,#fff,#fde68a 40%,#fff 70%);opacity:0;animation:msxAxFlash .3s var(--kd,.45s) ease-out both}
+.msx .msx-ax.kiki .burst{position:absolute;left:34%;top:62%;width:120%;aspect-ratio:1;margin-left:-60%;margin-top:-60%;background:conic-gradient(from 10deg,#fde047,#f97316,#dc2626,#fde047,#f97316,#dc2626,#fde047);clip-path:polygon(50% 0,57% 36%,85% 15%,64% 43%,100% 50%,64% 57%,85% 85%,57% 64%,50% 100%,43% 64%,15% 85%,36% 57%,0 50%,36% 43%,15% 15%,43% 36%);opacity:0;animation:msxAxBurst .5s var(--kd,.45s) cubic-bezier(.1,.9,.3,1) both}
+.msx .msx-ax.kiki .ring{position:absolute;left:34%;top:62%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:6px solid #fff;box-shadow:0 0 14px #f97316,inset 0 0 10px #f97316;opacity:0;animation:msxAxRing .55s var(--kd,.45s) ease-out both}
 .msx .msx-ax.kiki .who{left:-6%;right:auto;filter:brightness(.15);animation:msxAxKiki .5s var(--kd,.45s) ease-out both}
-.msx .msx-ax.kiki .dots{position:absolute;left:0;right:0;top:44%;text-align:center;color:#e5e7eb;font-size:22px;font-weight:700;letter-spacing:6px;animation:msxAxDots var(--kd,.45s) linear both}
+.msx .msx-ax.kiki .who img{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px #ef4444)}
+.msx .msx-ax.kiki .dots{position:absolute;left:0;right:0;top:44%;text-align:center;color:#e5e7eb;font-size:22px;font-weight:700;letter-spacing:6px;animation:msxAxDots var(--kd,.45s) linear both;z-index:2}
 .msx .msx-ax.kiki .dots{animation-fill-mode:forwards}
-.msx .msx-ax.kiki .bub{left:auto;right:5%;color:#7f1d1d;border-color:#7f1d1d;box-shadow:0 4px 0 #7f1d1d;animation-delay:var(--kd,.45s)}
-.msx .msx-ax.kiki .big{position:absolute;left:0;right:0;top:16%;text-align:center;font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:6px #7f1d1d;paint-order:stroke fill;text-shadow:0 4px 0 #7f1d1d,0 0 18px #f87171;animation:msxAxHit .4s var(--kd,.45s) cubic-bezier(.2,1.6,.4,1) both}
-.msx .msx-ax.short .band,.msx .msx-ax.short .who,.msx .msx-ax.short .cf,.msx .msx-ax.short .lines,.msx .msx-ax.short .dots,.msx .msx-ax.short .prop{display:none}
+.msx .msx-ax.kiki .bub{left:auto;right:5%;top:auto;bottom:6%;color:#7f1d1d;border-color:#7f1d1d;box-shadow:0 4px 0 #7f1d1d;animation-delay:var(--kd,.45s)}
+.msx .msx-ax.kiki .big{position:absolute;left:0;right:0;top:9%;text-align:center;font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:6px #7f1d1d;paint-order:stroke fill;text-shadow:0 4px 0 #7f1d1d,0 0 18px #f87171;animation:msxAxHit .4s var(--kd,.45s) cubic-bezier(.2,1.6,.4,1) both;white-space:nowrap;z-index:2}
+.msx .msx-ax.sm .band b{font-size:26px;-webkit-text-stroke:4px #9d174d}
+.msx .msx-ax.sm .bub{top:34%;max-width:62%;font-size:17px;padding:5px 9px;border-radius:14px;border-width:2px}
+.msx .msx-ax.sm .bub small{font-size:10px;margin-top:2px;line-height:1.25}
+.msx .msx-ax.sm .prop{font-size:28px;top:auto;bottom:3%;right:3%}
+.msx .msx-ax.sm .wave{display:none}
+.msx .msx-ax.kiki.sm .big{font-size:32px;-webkit-text-stroke:5px #7f1d1d;top:5%}
+.msx .msx-ax.kiki.sm .bub{top:auto;bottom:4%;max-width:60%}
+.msx .msx-ax.short .band,.msx .msx-ax.short .who,.msx .msx-ax.short .cf,.msx .msx-ax.short .lines,.msx .msx-ax.short .dots,.msx .msx-ax.short .prop,.msx .msx-ax.short .rays,.msx .msx-ax.short .tw,.msx .msx-ax.short .wave,.msx .msx-ax.short .aura,.msx .msx-ax.short .emb,.msx .msx-ax.short .burst,.msx .msx-ax.short .ring{display:none}
 .msx .msx-ax.short{--kd:0s}
+.msx .msx-ax.short .shk{animation:none}
 .msx .msx-axres{position:absolute;right:6px;top:44px;z-index:6;padding:3px 10px;border-radius:999px;font-weight:900;font-size:14px;color:#422006;background:linear-gradient(135deg,#fde047,#f59e0b);border:2px solid #fff;box-shadow:0 0 10px #fde047}
 .msx .v-log b.gu.ax{color:#c2410c;background:linear-gradient(transparent 55%,#fde68a 55%);padding:0 2px}
 .msx .v-log .msx-axmul{margin-left:6px;padding:0 6px;border-radius:6px;background:#f59e0b;color:#fff;font-size:11px;font-weight:900}
@@ -249075,10 +249093,22 @@ const MSX_AX_CSS = `
 @keyframes msxAxKiki{0%{filter:brightness(.15);transform:translateX(-30%)}100%{filter:brightness(1);transform:none}}
 @keyframes msxAxDots{0%{opacity:0}30%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @keyframes msxAxHit{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.msx .msx-ax *{animation-duration:.01s !important;animation-delay:0s !important}}
+@keyframes msxAxSpin{to{transform:rotate(360deg)}}
+@keyframes msxAxHop{0%,100%{transform:none}40%{transform:translateY(-6%) rotate(-2deg)}70%{transform:translateY(1%) rotate(1deg)}}
+@keyframes msxAxShout{0%,100%{transform:none}50%{transform:scale(1.18) rotate(-10deg)}}
+@keyframes msxAxWave{0%{opacity:.95;transform:translateX(0) rotate(-45deg) scale(.5)}100%{opacity:0;transform:translateX(-44px) rotate(-45deg) scale(1.7)}}
+@keyframes msxAxTw{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}25%{opacity:1;transform:translate(calc(var(--tx,0px)*.4),calc(var(--ty,0px)*.4)) scale(1.15) rotate(40deg)}100%{opacity:0;transform:translate(var(--tx,0px),var(--ty,0px)) scale(.6) rotate(140deg)}}
+@keyframes msxAxShake{0%{transform:translate(0,0)}15%{transform:translate(-10px,6px)}30%{transform:translate(9px,-7px)}45%{transform:translate(-7px,-4px)}60%{transform:translate(6px,5px)}75%{transform:translate(-3px,2px)}100%{transform:none}}
+@keyframes msxAxAura{0%{opacity:0;transform:scale(.6,.4)}100%{opacity:.95;transform:scale(1.05,1.1)}}
+@keyframes msxAxFlick{from{filter:blur(2px) brightness(1)}to{filter:blur(3px) brightness(1.35)}}
+@keyframes msxAxEmber{0%{opacity:0;transform:translate(0,0) scale(1)}20%{opacity:1}100%{opacity:0;transform:translate(var(--ex,0px),-170px) scale(.3)}}
+@keyframes msxAxBurst{0%{opacity:1;transform:scale(.1) rotate(0)}60%{opacity:.95}100%{opacity:0;transform:scale(1) rotate(25deg)}}
+@keyframes msxAxRing{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(5)}}
+@media (prefers-reduced-motion: reduce){.msx .msx-ax *{animation-duration:.01s !important;animation-delay:0s !important;animation-iteration-count:1 !important}}
 `;
 let msxAxCssDone = false;
 const msxAxEnsureCss = () => {
+  if (typeof msxAxPreload === 'function') msxAxPreload();
   if (msxAxCssDone || typeof document === 'undefined') return;
   msxAxCssDone = true;
   const el = document.createElement('style');
@@ -249157,6 +249187,130 @@ function MsxAxToggle({
     "data-msx-ax-toggle": s.aid
   }, N.ico, " ", N.name, React.createElement("small", null, on && ok ? 'ON' : sub));
 }
+const MSX_AX_FILE = Object.freeze({
+  shimmer: Object.freeze({
+    src: 'audio/se-xmas-love-shimmer.mp3',
+    db: 3
+  }),
+  heavy: Object.freeze({
+    src: 'audio/se-xmas-fall-heavy.mp3',
+    db: -8
+  })
+});
+const MSX_AX_SND = Object.freeze({
+  mua: Object.freeze([['file', 'shimmer', 0], ['se', 'actTagSpark', 380]]),
+  muaFirst: Object.freeze([['file', 'shimmer', 0], ['se', 'actTagSpark', 380], ['se', 'actTagSpark', 1500]]),
+  kiki: Object.freeze([['swell', '', 0], ['file', 'heavy', 'kd'], ['se', 'actGreatBoom', 'kd']])
+});
+let msxAxPreloaded = false;
+const msxAxPreload = () => {
+  if (msxAxPreloaded) return;
+  try {
+    if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.preloadSE === 'function' && Audio_.isEnabled && Audio_.isEnabled()) {
+      msxAxPreloaded = true;
+      Object.values(MSX_AX_FILE).forEach(f => Audio_.preloadSE(f.src));
+    }
+  } catch (_) {}
+};
+const msxAxSwell = (ctx, out, sec) => {
+  const t = ctx.currentTime + 0.02;
+  const end = t + Math.max(0.3, sec);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(1.6, end - 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, end + 0.06);
+  g.connect(out);
+  const o1 = ctx.createOscillator();
+  o1.type = 'sawtooth';
+  o1.frequency.setValueAtTime(70, t);
+  o1.frequency.exponentialRampToValueAtTime(260, end);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(300, t);
+  lp.frequency.exponentialRampToValueAtTime(2400, end);
+  const o1g = ctx.createGain();
+  o1g.gain.value = 0.3;
+  o1.connect(lp).connect(o1g).connect(g);
+  const len = Math.ceil(ctx.sampleRate * (end - t + 0.1));
+  const nb = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = nb.getChannelData(0);
+  let seed = 7;
+  for (let i = 0; i < len; i += 1) {
+    seed = seed * 16807 % 2147483647;
+    d[i] = seed / 2147483647 * 2 - 1;
+  }
+  const ns = ctx.createBufferSource();
+  ns.buffer = nb;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(400, t);
+  bp.frequency.exponentialRampToValueAtTime(3200, end);
+  const ng = ctx.createGain();
+  ng.gain.value = 0.45;
+  ns.connect(bp).connect(ng).connect(g);
+  o1.start(t);
+  ns.start(t);
+  o1.stop(end + 0.1);
+  ns.stop(end + 0.1);
+  return () => {
+    try {
+      const n = ctx.currentTime;
+      g.gain.cancelScheduledValues(n);
+      g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), n);
+      g.gain.exponentialRampToValueAtTime(0.0001, n + 0.12);
+      o1.stop(n + 0.15);
+      ns.stop(n + 0.15);
+    } catch (_) {}
+  };
+};
+const msxAxUseSound = (key, kdMs) => {
+  React.useEffect(() => {
+    const list = MSX_AX_SND[key];
+    if (!list || typeof SuccessSound === 'undefined' || !SuccessSound.isActive()) return undefined;
+    let gone = false;
+    const timers = [];
+    const stops = [];
+    const at = w => w === 'kd' ? kdMs : Number(w) || 0;
+    list.forEach(([kind, id, w]) => {
+      const fire = () => {
+        if (gone) return;
+        try {
+          if (kind === 'se') {
+            SuccessSound.se(id);
+            return;
+          }
+          if (typeof Audio_ === 'undefined' || !Audio_) return;
+          if (kind === 'file' && MSX_AX_FILE[id] && typeof Audio_.fgPlaySeFile === 'function') {
+            const f = MSX_AX_FILE[id];
+            Promise.resolve(Audio_.fgPlaySeFile(f.src, f.db ? {
+              db: f.db
+            } : undefined)).then(h => {
+              if (!h) return;
+              if (gone) h.stop(0.3);else stops.push(() => h.stop(0.3));
+            }).catch(() => {});
+          } else if (kind === 'swell' && typeof Audio_.nvSynthOut === 'function') {
+            Promise.resolve(Audio_.nvSynthOut('se')).then(o => {
+              if (!o || !o.ctx || !o.out || gone) return;
+              stops.push(msxAxSwell(o.ctx, o.out, kdMs / 1000));
+            }).catch(() => {});
+          }
+        } catch (_) {}
+      };
+      const ms = Math.max(0, at(w));
+      if (ms > 0) timers.push(setTimeout(fire, ms));else fire();
+    });
+    return () => {
+      gone = true;
+      timers.forEach(clearTimeout);
+      stops.forEach(f => {
+        try {
+          f();
+        } catch (_) {}
+      });
+    };
+  }, []);
+};
 function MsxAxCutin({
   run,
   o,
@@ -249178,53 +249332,88 @@ function MsxAxCutin({
     const id = setTimeout(finish, ms);
     return () => clearTimeout(id);
   }, []);
-  if (typeof msxUseTimedSe === 'function') msxUseTimedSe(short ? [] : aid === 'mua' ? [['actTagJoin', 60], ['actTagSpark', 380]] : [['actGreatCharge', 0], ['actGreatBoom', 450], ['actHit', 470]], []);
   const first = !!(o && o.ax && o.ax.first);
+  const kdMs = first && !short ? 900 : 450;
+  msxAxUseSound(short ? '' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  let sm = false;
+  try {
+    sm = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640);
+  } catch (_) {
+    sm = false;
+  }
   const firstLine = first && !short ? msxAxLine(ctx, aid, 'first') : '';
   const mul = o && o.ax && o.ax.mul ? o.ax.mul : aid === 'mua' ? 1.5 : 2.4;
-  const ex = aid === 'mua' ? 'excited' : 'normal';
-  const body = typeof msxBody === 'function' ? msxBody(aid, ex) : '';
+  const body = typeof msxBody === 'function' ? msxBody(aid, aid === 'kiki' ? 'angry' : 'excited') : '';
+  const n = c => Array.from({
+    length: c
+  }, (_, i) => i);
   if (aid === 'kiki') {
     const kCut = msxAxLine(ctx, aid, 'cut');
+    const kStyle = first && !short ? {
+      '--kd': '.9s'
+    } : undefined;
     return React.createElement("div", {
-      className: `msx-ax kiki${short ? ' short' : ''}`,
+      className: `msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}`,
       onClick: finish,
       "data-msx-ax-cut": "kiki",
-      style: first && !short ? {
-        '--kd': '.9s'
-      } : undefined
+      style: kStyle
     }, React.createElement("span", {
       className: "bg"
-    }), React.createElement("span", {
-      className: "dots",
+    }), React.createElement("div", {
+      className: "shk"
+    }, React.createElement("span", {
+      className: "aura",
       "aria-hidden": "true"
-    }, "……"), React.createElement("span", {
+    }), short ? null : n(sm ? 7 : 10).map(i => React.createElement("i", {
+      key: i,
+      className: "emb",
+      "aria-hidden": "true",
+      style: {
+        left: `${4 + i * 23 % 52}%`,
+        '--ed': `${i % 5 * 0.16}s`,
+        '--ex': `${i * 37 % 60 - 30}px`
+      }
+    })), React.createElement("span", {
       className: "lines",
       "aria-hidden": "true"
     }), React.createElement("span", {
-      className: "flash",
+      className: "burst",
+      "aria-hidden": "true"
+    }), React.createElement("span", {
+      className: "ring",
       "aria-hidden": "true"
     }), body ? React.createElement("div", {
       className: "who"
     }, React.createElement("img", {
       src: body,
       alt: ""
-    })) : null, React.createElement("div", {
+    })) : null, React.createElement("span", {
+      className: "flash",
+      "aria-hidden": "true"
+    }), React.createElement("div", {
       className: "big"
-    }, "🔥 一撃入魂"), React.createElement("div", {
+    }, "🔥 一撃入魂")), React.createElement("span", {
+      className: "dots",
+      "aria-hidden": "true"
+    }, "……"), React.createElement("div", {
       className: "bub"
-    }, "一撃だけ、でつ", kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? React.createElement("small", null, kCut) : null, firstLine ? React.createElement("small", null, firstLine) : null, React.createElement("small", null, "主の能力の伸び ×", mul)));
+    }, "一撃だけ、でつ", !(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? React.createElement("small", null, kCut) : null, firstLine ? React.createElement("small", null, firstLine) : null, React.createElement("small", null, "主の能力の伸び ×", mul)));
   }
   const st = msxAxStage(s);
-  const n = s.ax3 && Number.isFinite(Number(s.ax3.n)) ? Number(s.ax3.n) : 1;
-  const say = msxAxLine(ctx, aid, st === 'ep3a' ? 'cut3a' : st === 'ep3b' ? 'cut3b' : n % 2 === 0 ? 'voice' : 'cut');
+  const cnt = s.ax3 && Number.isFinite(Number(s.ax3.n)) ? Number(s.ax3.n) : 1;
+  const say = msxAxLine(ctx, aid, st === 'ep3a' ? 'cut3a' : st === 'ep3b' ? 'cut3b' : cnt % 2 === 0 ? 'voice' : 'cut');
   const cols = ['#f472b6', '#fde047', '#67e8f9', '#a78bfa', '#fb7185', '#34d399'];
+  const tw = ['✨', '★', '✦', '♥', '✨', '★'];
+  const twN = sm ? 10 : 16;
   return React.createElement("div", {
-    className: `msx-ax mua${short ? ' short' : ''}`,
+    className: `msx-ax mua${short ? ' short' : ''}${sm ? ' sm' : ''}`,
     onClick: finish,
     "data-msx-ax-cut": "mua"
   }, React.createElement("span", {
     className: "bg"
+  }), React.createElement("span", {
+    className: "rays",
+    "aria-hidden": "true"
   }), React.createElement("div", {
     className: "band"
   }, React.createElement("b", null, "✨ キラキラ声援!")), body ? React.createElement("div", {
@@ -249232,14 +249421,37 @@ function MsxAxCutin({
   }, React.createElement("img", {
     src: body,
     alt: ""
-  })) : null, React.createElement("span", {
+  })) : null, short ? null : n(twN).map(i => {
+    const a = i / twN * Math.PI * 2;
+    const r = 90 + i % 3 * 40;
+    return React.createElement("i", {
+      key: `t${i}`,
+      className: "tw",
+      "aria-hidden": "true",
+      style: {
+        left: '68%',
+        top: '52%',
+        fontSize: `${14 + i % 4 * 5}px`,
+        color: i % 6 === 3 ? '#fb7185' : undefined,
+        '--tx': `${Math.round(Math.cos(a) * r)}px`,
+        '--ty': `${Math.round(Math.sin(a) * r * 0.8)}px`,
+        '--tl': `${0.3 + i % 5 * 0.12}s`,
+        '--td': `${0.8 + i % 4 * 0.15}s`
+      }
+    }, tw[i % tw.length]);
+  }), React.createElement("span", {
     className: `prop${st === 'ep3b' ? ' glow' : ''}`,
     "aria-hidden": "true"
-  }, st === 'ep3b' ? '🧿' : '📣'), React.createElement("div", {
+  }, st === 'ep3b' ? '🧿' : '📣'), short || st === 'ep3b' ? null : n(3).map(i => React.createElement("span", {
+    key: `w${i}`,
+    className: "wave",
+    "aria-hidden": "true",
+    style: {
+      '--wd': `${0.4 + i * 0.22}s`
+    }
+  })), React.createElement("div", {
     className: "bub"
-  }, "いっけぇー!", React.createElement("small", null, say), firstLine ? React.createElement("small", null, firstLine) : null, React.createElement("small", null, "伸び ×", mul, "・ストレスが増えない・失敗しにくい")), short ? null : Array.from({
-    length: 22
-  }, (_, i) => React.createElement("i", {
+  }, "いっけぇー!", !(sm && firstLine) ? React.createElement("small", null, say) : null, firstLine ? React.createElement("small", null, firstLine) : null, React.createElement("small", null, "伸び ×", mul, "・ストレスが増えない・失敗しにくい")), short ? null : n(sm ? 12 : 18).map(i => React.createElement("i", {
     key: i,
     className: "cf",
     style: {
@@ -249337,6 +249549,7 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
   MSX_AIDX_UI.mua = {
     gauge: s => {
       if (!msxAxOn(s) || s.aid !== 'mua') return null;
+      msxAxPreload();
       const can = msxAxCan(s);
       const need = can && can.need ? can.need : 5;
       const e = Math.round(Number(s.ax3.e) || 0);
@@ -249364,6 +249577,7 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
   MSX_AIDX_UI.kiki = {
     gauge: s => {
       if (!msxAxOn(s) || s.aid !== 'kiki') return null;
+      msxAxPreload();
       const can = msxAxCan(s);
       const line = can && Number.isFinite(can.line) ? can.line : 90;
       const hp = Math.round(Number(s.hp) || 0);

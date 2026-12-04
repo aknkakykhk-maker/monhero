@@ -3,7 +3,9 @@
 //   node tools/assistant/life-success-entry-check.js --shots   止め絵も撮る(docs/progress/assistant-life/success-entry/)
 // 見るもの
 //   ① 印 monheroSuccess が偽のあいだは、部屋にも地図にも入口が出ない
-//   ② 印を真にすると(ページの中でだけ)、部屋の「できること」に「モンヒロサクセス(β)」。みゅあは「みゅあ編で」、ほかの助手は「いまはみゅあ編だけ」
+//   ② 印を真にすると(ページの中でだけ)、部屋の「誘う」(型に載せた部屋・段8。前の部屋では「できること」)に「モンヒロサクセス(β)」。
+//      みゅあは「みゅあ編で」、ほかの助手は「いまはみゅあ編だけ」。モンサクβ3 の試しの切替(mh_monsuc_dbg_kiki_v1)が入でも、
+//      助手ライフの入口の文は変わらない(β3 で選べる助手が増えるのはモンサクのデバッグの入口だけ・2026-12-04)
 //   ③ 押すとモンヒロサクセスの画面が助手ライフの上(最前面)に出て、始める画面ではみゅあが選ばれている
 //   ④ 地図のモンヒロバトルにいる助手の札に入口が出る
 //   ⑤ ページのエラーが出ない
@@ -27,8 +29,16 @@ const VIEWS = [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko
   await new Promise(r => server.listen(PORT, r));
   const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined });
   const errors = []; if (SHOTS) fs.mkdirSync(shotDir, { recursive: true });
-  const rowText = (page) => page.evaluate(() => { const b = document.querySelector('[data-assistant-life-room-do="monhero-success"]'); return b ? b.innerText.replace(/\s+/g, ' ') : null; });
+  // 型に載せた部屋では入口は「誘う」のシートの中にあり、押すボタン(誘う)と文(題・注)が別。行(data-alu-row)ごと読む
+  const rowEl = '[data-assistant-life-room-do="monhero-success"]';
+  const openPlay = async (page) => {
+    if (await page.locator(rowEl).count()) return;
+    const play = page.locator('[data-assistant-life-room-do="play"]');
+    if (await play.count()) { await play.first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(500); }
+  };
+  const rowText = async (page) => { await openPlay(page); return page.evaluate((sel) => { const b = document.querySelector(sel); if (!b) return null; const r = b.closest('[data-alu-row]') || b; return r.innerText.replace(/\s+/g, ' '); }, rowEl); };
   const openRoom = async (page, who) => {
+    await page.locator('[data-alu-sheet-close]').first().click({ timeout: 800 }).catch(() => {});
     await page.locator('[data-assistant-life-roomview-close], [data-assistant-life-room-sheet] button:has-text("閉じる"), [data-assistant-life-room-sheet] [aria-label="閉じる"]').first().click({ timeout: 1500 }).catch(() => {});
     await page.waitForTimeout(400);
     await page.locator(`[data-assistant-life-room="${who}"]`).first().click({ timeout: 5000 }); await page.waitForTimeout(900);
@@ -60,6 +70,14 @@ const VIEWS = [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko
     await openRoom(page, 'mua');
     const mua = await rowText(page);
     check(`${T}② みゅあは「みゅあ編で」`, !!mua && mua.includes('みゅあ編で'), String(mua));
+    // ② β3 の試しの切替が入でも、助手ライフの入口の文は同じ(ページの中でだけ入にして戻す)
+    await page.evaluate(() => localStorage.setItem('mh_monsuc_dbg_kiki_v1', '1'));
+    await openRoom(page, 'kiki');
+    const kiki3 = await rowText(page);
+    check(`${T}② β3 の切替が入でも、みゅあ以外は「いまはみゅあ編だけ」`, !!kiki3 && kiki3.includes('いまはみゅあ編だけ'), String(kiki3));
+    await page.evaluate(() => localStorage.removeItem('mh_monsuc_dbg_kiki_v1'));
+    await openRoom(page, 'mua');
+    await openPlay(page);
     const row = page.locator('[data-assistant-life-room-do="monhero-success"]');
     if (mua) {
       await row.scrollIntoViewIfNeeded(); if (SHOTS) await page.screenshot({ path: path.join(shotDir, `1-room-${v.id}.png`) });
