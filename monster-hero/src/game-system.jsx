@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ec36f9e818eecc2d
+// generated-sha256: ddbb177210bcce99
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -109510,6 +109510,189 @@ function MsxBondChips({ s, card, add }) {
   );
 }
 
+// ---- part: 56-monsuc-atsuarr.jsx ----
+// ===== モンサクの「あつ流アレンジ」(β3・r1204-008。決めた形: docs/progress/monsuc-aid-identity-2026-12-04/ の「決まったこと」) =====
+// あつの育成だけ。はじめから3回、トレーニングの1回だけ「上がる3つの能力」を好きな3つに変える。計算は芯(data/monhero-success.js の ARRANGE・arrPick)。
+//   3話で約束を選んだら、残りの最後の1回(約束の1枚)だけ、その札に来ていない編成の子を1人呼べる。
+// β3 の切替(56-monsuc-beta.jsx の mh_monsuc_dbg_kiki_v1)が入で、あつで始めた育成だけが芯の印 ar3 を持つ。印の無い育成には何も出ない。
+// 保存は芯の育成の記録(ar3・arrN)だけ。この部品は何も保存しない・公開の印は持たない。更新履歴・ヘルプには載せない(β3 を公開するときに書く)。
+// 台詞はバトル部の台本(scn.atsu.arr.*)があればそれを使い、無ければ下の仮の文(MSX_ARR_LINES)で出す。
+
+// 仮の文(台本が届いたら docs/progress/player-raise/script/ の正本へ同じ id で書けば、そちらが優先される)
+const MSX_ARR_LINES = Object.freeze({
+  'scn.atsu.arr.intro': 'トレーニングで上がる能力、3回まで俺が組み替えてやるよ。人がそろったトレーニングで使うと効くぞ笑',
+  'scn.atsu.arr.pick': 'どれを伸ばしたい？ 押した順に、よく伸びるからな',
+  'scn.atsu.arr.last': 'これが最後の組み替えだな。大事に使えよ笑',
+  'scn.atsu.arr.call': '約束、覚えてるからな。来てないやつも1人、呼んでやるよ笑',
+  'scn.atsu.arr.cap': 'そっちはもう仕上がってる。別のを伸ばそうぜ笑',
+  'scn.atsu.arr.cut.s': '今日のメニュー、組み替えるぞ笑',
+  'scn.atsu.arr.cut.m': 'いい人数そろってんな。今日のメニュー、組み替えるぞ笑',
+  'scn.atsu.arr.cut.l': '全員そろった。こりゃ組み替えがいがあるわ笑',
+  'scn.atsu.arr.cut.call': '約束の1枚だ。…おーい、こっち来い！ 全員で行くぞ！',
+});
+const MSX_ARR_NAME = 'あつ流アレンジ';
+const MSX_ARR_ICON = '🔀';
+const MSX_ARR_CUT_MS = 1200; // カットインの長さ(タップでとばせる)
+const MSX_ARR_CUT_FAST_MS = 400; // 設定で動きを減らしているとき
+
+// 印のある育成か(芯に入れ替えの口があって、育成が印 ar3 を持つ)
+const msxArrOn = (s) => !!(s && s.ar3 === 1 && typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.arrLeft === 'function');
+const msxArrLeft = (SUC, s) => (SUC && typeof SUC.arrLeft === 'function' ? SUC.arrLeft(s) : 0);
+// 台詞: 台本(scn.atsu.arr.*)→ 仮の文の順。差しこみ({mon} など)は台本エンジンで埋める
+const msxArrLine = (ctx, id) => {
+  const l = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, id, { who: 'atsu' }) : null;
+  if (l && l.t) return { t: l.t, e: l.e || 'normal' };
+  const t = MSX_ARR_LINES[id] || '';
+  return { t: typeof msxFill === 'function' ? msxFill(t, ctx || {}) : t, e: 'happy' };
+};
+// 札の人数でカットインの一言を変える
+const msxArrCutId = (n, call) => (call ? 'scn.atsu.arr.cut.call' : n >= 5 ? 'scn.atsu.arr.cut.l' : n >= 4 ? 'scn.atsu.arr.cut.m' : 'scn.atsu.arr.cut.s');
+// 助手ごとの見た目の枠(56-monsuc-aidlook.jsx)が、いまあつの画面で入っているか
+const msxArrFrameOn = () => typeof msxAidLookCur !== 'undefined' && msxAidLookCur === 'atsu' && typeof MSX_AIDX_UI !== 'undefined';
+const msxArrReduced = () => { try { return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+
+const MSX_ARR_CSS = `
+.msx .msx-arr-bar{display:flex;align-items:center;gap:6px;margin:4px 8px 0;padding:6px 8px;border-radius:12px;background:rgba(15,23,42,.72);border:1px solid rgba(251,191,36,.55);color:#fde68a;font-size:12px;font-weight:700}
+.msx .msx-arr-bar button{border:0;border-radius:10px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer}
+.msx .msx-arr-bar .go{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#3b2600;flex:1 1 auto;text-align:left}
+.msx .msx-arr-bar .go[disabled]{filter:grayscale(1);opacity:.55;cursor:default}
+.msx .msx-arr-bar .x{background:rgba(255,255,255,.14);color:#fff}
+.msx .msx-arr-bar .on{flex:1 1 auto;color:#fff}
+.msx .msx-arr-sheet{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:rgba(2,6,23,.55)}
+.msx .msx-arr-sheet .pn{width:100%;max-width:520px;box-sizing:border-box;background:#0f172a;border-top:2px solid #fbbf24;border-radius:16px 16px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));color:#fff;max-height:86%;overflow:auto}
+.msx .msx-arr-sheet .hd{font-weight:900;font-size:15px;color:#fde68a;margin-bottom:6px}
+.msx .msx-arr-sheet .sub{font-size:11px;color:#cbd5e1;margin:2px 0 6px}
+.msx .msx-arr-sheet .now{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;margin:4px 0 8px}
+.msx .msx-arr-sheet .now span{background:rgba(255,255,255,.08);border-radius:8px;padding:3px 7px}
+.msx .msx-arr-sheet .now b{color:#86efac}
+.msx .msx-arr-sheet .st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.msx .msx-arr-sheet .st button{position:relative;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:9px 4px;font-weight:800;font-size:13px;cursor:pointer}
+.msx .msx-arr-sheet .st button.sel{border-color:#fbbf24;background:rgba(251,191,36,.18)}
+.msx .msx-arr-sheet .st button.cap{opacity:.45}
+.msx .msx-arr-sheet .st i{position:absolute;top:-6px;left:-4px;width:20px;height:20px;border-radius:50%;background:#f59e0b;color:#1f1300;font-style:normal;font-size:12px;line-height:20px}
+.msx .msx-arr-sheet .st small{display:block;font-size:11px;color:#86efac;font-weight:700;min-height:14px}
+.msx .msx-arr-sheet .warn{font-size:11px;color:#fca5a5;margin-top:4px;min-height:14px}
+.msx .msx-arr-sheet .cl{margin-top:8px;padding:6px;border-radius:10px;background:rgba(251,191,36,.08);border:1px dashed rgba(251,191,36,.5)}
+.msx .msx-arr-sheet .cl .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.msx .msx-arr-sheet .cl button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:5px 8px;font-size:12px;cursor:pointer}
+.msx .msx-arr-sheet .cl button.sel{border-color:#fbbf24;background:rgba(251,191,36,.22)}
+.msx .msx-arr-sheet .arr-ft{display:flex;gap:8px;margin-top:10px}
+.msx .msx-arr-sheet .arr-ft button{flex:1;border:0;border-radius:12px;padding:11px 6px;font-weight:900;font-size:14px;cursor:pointer}
+.msx .msx-arr-sheet .arr-ft .ok{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#3b2600}
+.msx .msx-arr-sheet .arr-ft .ok[disabled]{filter:grayscale(1);opacity:.5;cursor:default}
+.msx .msx-arr-sheet .arr-ft .ng{background:rgba(255,255,255,.12);color:#fff}
+.msx .msx-arr-cut{position:fixed;inset:0;z-index:9510;display:flex;align-items:center;justify-content:center;background:linear-gradient(100deg,rgba(15,23,42,.0) 0%,rgba(15,23,42,.82) 18%,rgba(120,53,15,.85) 50%,rgba(15,23,42,.82) 82%,rgba(15,23,42,0) 100%);cursor:pointer;animation:msxArrCutIn .18s ease-out}
+.msx .msx-arr-cut .in{display:flex;align-items:center;gap:10px;padding:0 14px;animation:msxArrSlide .28s ease-out}
+.msx .msx-arr-cut img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.msx .msx-arr-cut .tx{color:#fff}
+.msx .msx-arr-cut .nm{font-size:22px;font-weight:900;color:#fde68a;letter-spacing:.04em;text-shadow:0 2px 0 #92400e}
+.msx .msx-arr-cut .ln{font-size:13px;font-weight:700;margin-top:2px}
+.msx .msx-arr-mark{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#f59e0b;color:#1f1300;font-size:11px;font-weight:900;vertical-align:middle}
+@keyframes msxArrCutIn{from{opacity:0}to{opacity:1}}
+@keyframes msxArrSlide{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.msx .msx-arr-cut,.msx .msx-arr-cut .in{animation:none}}
+`;
+let msxArrCssDone = false;
+const msxArrEnsureCss = () => {
+  if (msxArrCssDone || typeof document === 'undefined') return;
+  msxArrCssDone = true;
+  const el = document.createElement('style'); el.setAttribute('data-msx-arr-css', '1'); el.textContent = MSX_ARR_CSS; document.head.appendChild(el);
+};
+
+// トレーニングを選ぶ画面の帯: 「🔀 あつ流アレンジ(のこりN)」/選んだあとは「アレンジ中: ちから → かしこさ → 命中 ✕」
+function MsxArrBar({ SUC, s, pick, onOpen, onClear }) {
+  msxArrEnsureCss();
+  if (!msxArrOn(s)) return null;
+  if (msxArrFrameOn()) return null; // 助手ごとの見た目(56-monsuc-aidlook.jsx)が入なら、枠の帯とボタン(下の MSX_AIDX_UI.atsu)に寄せる
+  const left = msxArrLeft(SUC, s);
+  if (pick) {
+    return <div className="msx-arr-bar" data-msx-arr-bar="on"><span className="on">{MSX_ARR_ICON} アレンジ中: {pick.arr.map((k) => MSX_STAT_NAME[k]).join(' → ')}{Number.isInteger(pick.call) ? ' ・1人呼ぶ' : ''}</span>
+      <button type="button" className="x" data-msx-arr-edit onClick={onOpen}>変える</button><button type="button" className="x" data-msx-arr-clear onClick={onClear}>✕</button></div>;
+  }
+  return <div className="msx-arr-bar" data-msx-arr-bar={left > 0 ? 'ready' : 'empty'}>
+    <button type="button" className="go" disabled={left <= 0} data-msx-arr-open onClick={onOpen}>{MSX_ARR_ICON} {MSX_ARR_NAME}(残り{left})</button>
+  </div>;
+}
+
+// 入れ替えの札: 能力を押した順に 1・2・3。見込みの数字はその場で芯の preview から出す。やめれば減らない
+function MsxArrSheet({ SUC, s, stat, card, ctx, init, onOk, onClose, onClear }) {
+  msxArrEnsureCss();
+  const [order, setOrder] = useState(() => (init && Array.isArray(init.arr) ? init.arr.slice(0, 3) : []));
+  const [call, setCall] = useState(() => (init && Number.isInteger(init.call) ? init.call : null));
+  if (!msxArrOn(s) || !card) return null;
+  const left = msxArrLeft(SUC, s);
+  const callOk = typeof SUC.arrCallOk === 'function' && SUC.arrCallOk(s);
+  const team = Array.isArray(s.team) ? s.team : [];
+  const outs = callOk ? team.map((m, i) => i).filter((i) => team[i] && !card.members.includes(i)) : [];
+  const capOf = (k) => (typeof SUC.statCapOf === 'function' ? SUC.statCapOf(s, k) : 999);
+  const capped = (k) => Number(s.stats[k]) >= capOf(k);
+  const base = SUC.preview(s, { kind: 'train', stat });
+  const pv = order.length === 3 ? SUC.preview(s, { kind: 'train', stat, arr: order, ...(Number.isInteger(call) ? { call } : {}) }) : null;
+  const press = (k) => { if (order.includes(k)) setOrder(order.filter((x) => x !== k)); else if (order.length < 3) setOrder([...order, k]); };
+  const warn = order.some(capped);
+  const head = callOk ? msxArrLine(ctx, 'scn.atsu.arr.call') : left === 1 ? msxArrLine(ctx, 'scn.atsu.arr.last') : msxArrLine(ctx, s.arrN ? 'scn.atsu.arr.pick' : 'scn.atsu.arr.intro');
+  const gainTx = (g) => Object.entries(g || {}).filter(([, v]) => v).map(([k, v]) => <span key={k}>{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]} <b>+{v}</b></span>);
+  return (
+    <div className="msx-arr-sheet" data-msx-arr-sheet onClick={onClose}>
+      <div className="pn" onClick={(e) => e.stopPropagation()}>
+        <div className="hd">{MSX_ARR_ICON} {MSX_ARR_NAME}<small style={{ marginLeft: 8, color: '#cbd5e1', fontSize: 11 }}>残り {left} 回</small></div>
+        {typeof MsxSay === 'function' && head.t ? <MsxSay aid="atsu" ex={head.e} text={head.t}/> : null}
+        <div className="sub">いま上がる能力({MSX_STAT_NAME[stat]}のトレーニング)</div>
+        <div className="now" data-msx-arr-base>{base ? gainTx(base.gain) : null}</div>
+        <div className="sub">伸ばしたい順に3つ押す。1つ目が1番伸びる</div>
+        <div className="st">
+          {MSX_STATS.map((k) => { const i = order.indexOf(k); return (
+            <button type="button" key={k} className={`${i >= 0 ? 'sel' : ''}${capped(k) ? ' cap' : ''}`} data-msx-arr-stat={k} onClick={() => press(k)}>
+              {i >= 0 ? <i>{i + 1}</i> : null}{MSX_STAT_ICON[k]} {MSX_STAT_NAME[k]}<small>{pv && pv.gain[k] ? `+${pv.gain[k]}` : capped(k) ? 'もう上限' : ''}</small></button>); })}
+        </div>
+        <div className="warn" data-msx-arr-warn={warn ? 'cap' : ''}>{warn ? msxArrLine(ctx, 'scn.atsu.arr.cap').t : ''}</div>
+        {callOk && outs.length ? <div className="cl" data-msx-arr-call>
+          <div className="sub" style={{ margin: 0 }}>約束の1枚: 来ていない仲間を1人、このトレーニングへ呼べる</div>
+          <div className="row">{outs.map((i) => <button type="button" key={i} className={call === i ? 'sel' : ''} data-msx-arr-call-pick={i} onClick={() => setCall(call === i ? null : i)}>{msxMemberName(team[i])}</button>)}</div>
+        </div> : null}
+        <div className="arr-ft">
+          <button type="button" className="ng" data-msx-arr-cancel onClick={onClose}>やめる</button>
+          {init && typeof onClear === 'function' ? <button type="button" className="ng" data-msx-arr-off onClick={onClear}>外す</button> : null}
+          <button type="button" className="ok" disabled={order.length !== 3} data-msx-arr-ok onClick={() => onOk({ arr: order.slice(), ...(Number.isInteger(call) ? { call } : {}) })}>これでいく</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 決めたあとのカットイン(短く・タップでとばせる。動きを減らす設定では短く)
+function MsxArrCutin({ s, n, call, ctx, onDone }) {
+  msxArrEnsureCss();
+  const doneRef = useRef(false);
+  const finish = () => { if (doneRef.current) return; doneRef.current = true; onDone(); };
+  useEffect(() => { const t = setTimeout(finish, msxArrReduced() ? MSX_ARR_CUT_FAST_MS : MSX_ARR_CUT_MS); return () => clearTimeout(t); }, []);
+  const l = msxArrLine(ctx, msxArrCutId(n, call));
+  return (
+    <div className="msx-arr-cut" data-msx-arr-cut onClick={finish}>
+      <div className="in">{typeof msxFace === 'function' ? <img src={msxFace('atsu', l.e === 'normal' ? 'happy' : l.e)} alt=""/> : null}
+        <div className="tx"><div className="nm">{MSX_ARR_ICON} {MSX_ARR_NAME}</div><div className="ln">{l.t}</div></div></div>
+    </div>
+  );
+}
+
+// 助手ごとの見た目の枠(56-monsuc-aidlook.jsx の MSX_AIDX_UI)への登録。枠が入のときは、上の帯の代わりにこちらが出る
+//   gauge … 残りの回数を ★3つで(灯っている数 = 残り)/ button … トレーニングの下の列の「🔀 アレンジ」(押すと能力を選ぶ札を開く)
+//   ctx は トレーニングの画面の { run, setRun, stat, card, doAct, setArrOpen, arrOn }(56-monhero-success-main.jsx)
+if (typeof MSX_AIDX_UI !== 'undefined') {
+  MSX_AIDX_UI.atsu = {
+    gauge: (s) => {
+      if (!msxArrOn(s)) return null;
+      const left = msxArrLeft(msxSuc.SUC, s);
+      return { kind: 'pips', n: left, max: msxSuc.SUC.ARRANGE ? msxSuc.SUC.ARRANGE.max : 3, label: 'アレンジ', ready: left > 0 };
+    },
+    button: (s, v, ctx) => {
+      if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
+      const left = msxArrLeft(msxSuc.SUC, s);
+      return { label: `${MSX_ARR_ICON} アレンジ`, on: !!ctx.arrOn, disabled: left <= 0 && !ctx.arrOn, onPress: () => ctx.setArrOpen(true) };
+    },
+  };
+}
+
 // ---- part: 56-monsuc-trainfx.jsx ----
 // ===== モンヒロサクセスのトレーニングの決めの演出: 友情タッグ・大成功・重なり(2026-11-15 社長 r1115-067〜069・案 docs/progress/r1115-067/plan.md を社長 OK) =====
 // 何も保存しない・公開の印は持たない(MsxTrainAct と結果の画面の中からだけ呼ぶ)。数は芯の act の結果(out.result・out.card.tags・out.card.tag・out.gain)だけを使う。
@@ -117194,8 +117377,9 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     const uk3On = !!debug && msxDbgUk3Read(); // デバッグの試し: 「受け継ぐもの」β3
     const mua05On = !!debug && msxDbgMua05Read(); // デバッグの試し: みゅあの褒め「甘えと恐れが0.5ずつ」β3
     const hp3On = !!debug && msxDbgHp3Read(); // デバッグの試し: 体力のアシスト β3
+    const arr3On = !!debug && cfg.aid === 'atsu' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead(); // β3 の切替: あつ流アレンジ(あつの育成だけ)
     const ax3On = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead(); // β3 の切替(助手の着替え・あつ/ききと同じ印): みゅあ「キラキラ声援」・きき「一撃入魂」(芯の ax3)
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}) });
+    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}) });
     // 育成を始めたときの助手の服を固定する(β3 の切替が入のときだけ・r1204-003 追記6。mh_assistant_costume_worn_v1 は読むだけ)
     const wear = !!debug && msxDbgKikiRead() && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = { v: 1, id, s, ...(wear ? { wear } : {}), scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
@@ -117426,7 +117610,7 @@ function MsxDbgKikiToggle() {
   const [on, setOn] = useState(msxDbgKikiRead);
   return (
     <button type="button" className="msx-btn sub" data-msx-dbg-kiki={on ? 'on' : 'off'} onClick={() => { msxDbgKikiWrite(!on); setOn(!on); }}>
-      {on ? '✅' : '⬜'} 助手で「あつ」「きき」も選べる・助手の絵を着替えに合わせる(β3の試し・次の育成から・ランキングへ送らない)
+      {on ? '✅' : '⬜'} 助手で「あつ」「きき」も選べる・助手の絵を着替えに合わせる・あつ流アレンジ(β3の試し・次の育成から・ランキングへ送らない)
     </button>
   );
 }
@@ -117436,7 +117620,7 @@ function MsxDbgFitToggle() {
   const [on, setOn] = useState(msxDbgFitRead);
   return (
     <button type="button" className="msx-btn sub" data-msx-dbg-fit={on ? 'on' : 'off'} onClick={() => { msxDbgFitWrite(!on); setOn(!on); }}>
-      {on ? '✅' : '⬜'} アシモンの効き方: 相性(厳しめ)×0.85(β3の試し・次の育成から・ランキングへ送らない)
+      {on ? '✅' : '⬜'} アシモンの効き方: 相性(厳しめ)×0.75(β3の試し・次の育成から・ランキングへ送らない)
     </button>
   );
 }
@@ -117453,6 +117637,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   const [tevAt, setTevAt] = useState({ k: '', i: 0 }); // 編成の子のイベントの拍の位置(56-monsuc-tevent.jsx・6つの拍。-1 = 飛ばして結果だけ)。保存しない
   const [askLeave, setAskLeave] = useState(false); // 能力の画面で、決定していない振り分けがあるまま戻るとき(r1115-202 L8)
   const [sel, setSel] = useState(null);
+  // あつ流アレンジ(β3・56-monsuc-atsuarr.jsx): 選んだ入れ替え { stat, arr, call } / 札を開いているか / カットイン中の行動
+  const [arrPick, setArrPick] = useState(null); const [arrOpen, setArrOpen] = useState(false); const [arrCut, setArrCut] = useState(null);
   // トレーニングを選ぶ画面: 場面か丸いボタンの列を左右にスライドすると、となりのトレーニングに替わる(2026-11-14 社長「スライドでも動くようにして」)。
   //   左へスライドで次・右へで前。端で止める。横に 48px 以上、しかも縦の動きより大きいときだけ替える(縦のスクロールやタップの邪魔をしない)
   const swipeRef = useRef(null);
@@ -117628,7 +117814,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       {isTrain ? <MsxStRow who={s} stats={(!acting && typeof MsxTrainEvent === 'function' && o.event && o.event.d && o.event.d.stat && Number.isFinite(o.event.d.up) && o.event.d.up > 0) ? { ...s.stats, [o.event.d.stat]: s.stats[o.event.d.stat] - o.event.d.up } : s.stats} ups={acting ? null : gains} main={o.card && o.card.stat}/> : null}
       {acting ? <div className="v-log" style={{ visibility: 'hidden' }} aria-hidden="true" data-msx-acting-log><span className="hd2">{msxTrainIcon(o.card.stat, tlv)} {msxTrainName(o.card.stat, tlv)}をしている…</span></div> : <div className="v-log">
         {isTrain && o.lvUp ? <div className="v-lvup">⬆ トレーニングLvアップ! {MSX_STAT_ICON[o.card.stat]} {MSX_STAT_NAME[o.card.stat]} <b>Lv.{o.trainLv - 1} → Lv.{o.trainLv}</b><small>次から、{MSX_STAT_NAME[o.card.stat]}のトレーニングの基本の伸びが上がる</small></div> : null}
-        {isTrain ? <><span className="hd2">{msxTrainIcon(o.card.stat, tlv)} {msxTrainName(o.card.stat, tlv)}({MSX_STAT_NAME[o.card.stat]}のトレーニング)</span><br/>
+        {isTrain ? <><span className="hd2">{msxTrainIcon(o.card.stat, tlv)} {msxTrainName(o.card.stat, tlv)}({MSX_STAT_NAME[o.card.stat]}のトレーニング){o.arrange ? <span className="msx-arr-mark" data-msx-arr-mark>🔀アレンジ</span> : null}</span><br/>
           {Object.keys(gains).length ? <>{Object.entries(gains).map(([k, g], i) => <span key={k}>{i ? '・' : ''}{MSX_STAT_NAME[k]} <b className={`gu${o.ax && (o.ax.kind === 'yell' || k === o.card.stat) ? ' ax' : ''}`}>{g > 0 ? `+${g}` : g}</b></span>)}{o.ax ? <span className="msx-axmul" data-msx-ax-mul>×{o.ax.mul}</span> : null}</> : '能力は上がらなかった'}{hpLost ? <><br/><span data-msx-hp-lost>体力が <b style={{ color: '#dc2626' }}>{hpLost}</b> 下がった</span></> : null}</>
           : o.kind === 'rest' || o.kind === 'play' ? <><span className="hd2">{o.kind === 'rest' ? '🛌 休む' : '🎈 遊ぶ'}</span><br/>{typeof MsxGaugeFx === 'function' ? (hpUp > 0 || stDown > 0 ? '体力とストレスが動いた' : '体力が回復した') : <>{hpUp > 0 ? <>体力 <b className="gu" data-msx-rest-hp>+{hpUp}</b></> : '体力が回復した'}{stDown > 0 ? <>・ストレス <b className="gu">−{stDown}</b></> : null}</>}{(o.cured || []).includes('utsu') ? '。「どんより」が治った' : ''}</>
           : o.kind === 'clinic' ? <><span className="hd2">🏥 通院</span><br/>{msxClinicText(o.cured, s.yosu)}{typeof MsxGaugeFx === 'function' ? null : <><br/>{hpUp > 0 ? <>体力 <b className="gu">+{hpUp}</b></> : '体力も少し回復した'}{stDown > 0 ? <>・ストレス <b className="gu">−{stDown}</b></> : null}</>}</>
@@ -117753,7 +117939,9 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const pull = (k) => { const c = msxCardOf(v, k); return c ? c.tags.length * 10 + c.members.length + (c.aid ? 1 : 0) : 0; };
     const stat = sel || MSX_STATS.slice().sort((a, b) => pull(b) - pull(a))[0];
     const card = msxCardOf(v, stat);
-    const pv = card && typeof SUC.preview === 'function' ? SUC.preview(s, { kind: card.kind, stat, ...(axSel ? { ax: true } : {}) }) : null;
+    const arrUse = card && arrPick && arrPick.stat === stat && typeof msxArrOn === 'function' && msxArrOn(s) && SUC.arrLeft(s) > 0 ? arrPick : null; // あつ流アレンジ(その札で選んだときだけ)
+    const arrArgs = arrUse ? { arr: arrUse.arr, ...(Number.isInteger(arrUse.call) ? { call: arrUse.call } : {}) } : {};
+    const pv = card && typeof SUC.preview === 'function' ? SUC.preview(s, { kind: card.kind, stat, ...arrArgs, ...(axSel ? { ax: true } : {}) }) : null;
     const axGo = !!(axSel && pv && pv.ax && pv.ax.on); // 声援・一撃を付けて決める(β3・56-monsuc-aidx.jsx)
     const lvOf = (c) => (!c ? null : Number.isFinite(c.lv) ? c.lv : typeof SUC.trainLvOf === 'function' && s.trainXp ? SUC.trainLvOf(s.trainXp[`${c.kind}:${c.stat}`]) : null);
     const tags = card ? card.tags : [];
@@ -117824,9 +118012,12 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
             {k === stat && c ? <span className="fb" data-msx-train-fail>失敗率 {Math.round((axGo && pv && Number.isFinite(pv.fail) ? pv.fail : c.fail) * 100)}%</span> : null}
             <div className="o">{MSX_STAT_ICON[k]}{lv ? <i className="lv">Lv.{lv}</i> : null}{c && c.tags.length ? <i className="tgm" data-msx-train-tagmark title="友情タッグが起きる">🤝</i> : null}</div><b className="nm">{MSX_STAT_NAME[k]}</b><small className="tn one">{msxTrainName(k, lv)}</small></button>); })}
       </div>
+      {typeof MsxArrBar === 'function' && typeof msxArrOn === 'function' && msxArrOn(s) ? <MsxArrBar SUC={SUC} s={s} pick={arrUse} onOpen={() => setArrOpen(true)} onClear={() => setArrPick(null)}/> : null}
       {/* 下の「上がる能力・失敗率・体力」の行はやめた(2026-11-20 社長: 能力の欄の +・丸の上の失敗率・上の帯の体力に同じ物が出ている)。空いた分は場面が伸びて埋める */}
+      {arrOpen && card && typeof MsxArrSheet === 'function' ? <MsxArrSheet SUC={SUC} s={s} stat={stat} card={card} ctx={ctx} init={arrUse} onOk={(p) => { setArrPick({ stat, ...p }); setArrOpen(false); }} onClose={() => setArrOpen(false)} onClear={() => { setArrPick(null); setArrOpen(false); }}/> : null}
+      {arrCut && typeof MsxArrCutin === 'function' ? <MsxArrCutin s={s} n={arrCut.n} call={arrCut.call} ctx={ctx} onDone={() => { const a = arrCut.a; setArrCut(null); setArrPick(null); doAct(a); }}/> : null}
     </>);
-    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}<button type="button" className="go" disabled={!card} onClick={() => doAct({ kind: card.kind, stat, ...(axGo ? { ax: true } : {}) })}>{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
+    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}<button type="button" className="go" disabled={!card || !!arrCut} onClick={() => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else doAct(a); }}>{arrUse ? '🔀 ' : ''}{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
   }
   // ---- 休む・遊ぶ・通院を選ぶ(Issue #6807 UI-2: 入口の1タップで即確定せず、選ぶ前に見込みを出し、共通位置の実行ボタンで確定。トレーニングと同じ形) ----
   else if (sub === 'care') {
@@ -125049,6 +125240,7 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (run.hp3 !== undefined) return null; // デバッグの試し(体力のアシスト β3 の形の育成)は今の枠へ送らない
   if (run.ax3 !== undefined) return null; // β3 の試し(みゅあ「キラキラ声援」・きき「一撃入魂」の育成・r1204-008)は今の枠へ送らない
   if (run.uk3 !== undefined) return null; // デバッグの試し(「受け継ぐもの」β3 の形の育成・r1119-005)は今の枠へ送らない
+  if (run.ar3 !== undefined) return null; // デバッグの試し(あつ流アレンジ・β3・r1204-008)は今の枠へ送らない
   if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null; // β版で選べない助手(デバッグの試しの「きき」など・r1204-003)の育成は今の枠へ送らない
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};

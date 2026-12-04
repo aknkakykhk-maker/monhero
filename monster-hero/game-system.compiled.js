@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: eb6f31be92a6e901
+// source-sha256: a34a257594fd85ba
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -247759,6 +247759,319 @@ function MsxBondChips({
     className: "bc-up"
   }, "親密度 +", add)) : null);
 }
+const MSX_ARR_LINES = Object.freeze({
+  'scn.atsu.arr.intro': 'トレーニングで上がる能力、3回まで俺が組み替えてやるよ。人がそろったトレーニングで使うと効くぞ笑',
+  'scn.atsu.arr.pick': 'どれを伸ばしたい？ 押した順に、よく伸びるからな',
+  'scn.atsu.arr.last': 'これが最後の組み替えだな。大事に使えよ笑',
+  'scn.atsu.arr.call': '約束、覚えてるからな。来てないやつも1人、呼んでやるよ笑',
+  'scn.atsu.arr.cap': 'そっちはもう仕上がってる。別のを伸ばそうぜ笑',
+  'scn.atsu.arr.cut.s': '今日のメニュー、組み替えるぞ笑',
+  'scn.atsu.arr.cut.m': 'いい人数そろってんな。今日のメニュー、組み替えるぞ笑',
+  'scn.atsu.arr.cut.l': '全員そろった。こりゃ組み替えがいがあるわ笑',
+  'scn.atsu.arr.cut.call': '約束の1枚だ。…おーい、こっち来い！ 全員で行くぞ！'
+});
+const MSX_ARR_NAME = 'あつ流アレンジ';
+const MSX_ARR_ICON = '🔀';
+const MSX_ARR_CUT_MS = 1200;
+const MSX_ARR_CUT_FAST_MS = 400;
+const msxArrOn = s => !!(s && s.ar3 === 1 && typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.arrLeft === 'function');
+const msxArrLeft = (SUC, s) => SUC && typeof SUC.arrLeft === 'function' ? SUC.arrLeft(s) : 0;
+const msxArrLine = (ctx, id) => {
+  const l = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, id, {
+    who: 'atsu'
+  }) : null;
+  if (l && l.t) return {
+    t: l.t,
+    e: l.e || 'normal'
+  };
+  const t = MSX_ARR_LINES[id] || '';
+  return {
+    t: typeof msxFill === 'function' ? msxFill(t, ctx || {}) : t,
+    e: 'happy'
+  };
+};
+const msxArrCutId = (n, call) => call ? 'scn.atsu.arr.cut.call' : n >= 5 ? 'scn.atsu.arr.cut.l' : n >= 4 ? 'scn.atsu.arr.cut.m' : 'scn.atsu.arr.cut.s';
+const msxArrFrameOn = () => typeof msxAidLookCur !== 'undefined' && msxAidLookCur === 'atsu' && typeof MSX_AIDX_UI !== 'undefined';
+const msxArrReduced = () => {
+  try {
+    return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (_) {
+    return false;
+  }
+};
+const MSX_ARR_CSS = `
+.msx .msx-arr-bar{display:flex;align-items:center;gap:6px;margin:4px 8px 0;padding:6px 8px;border-radius:12px;background:rgba(15,23,42,.72);border:1px solid rgba(251,191,36,.55);color:#fde68a;font-size:12px;font-weight:700}
+.msx .msx-arr-bar button{border:0;border-radius:10px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer}
+.msx .msx-arr-bar .go{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#3b2600;flex:1 1 auto;text-align:left}
+.msx .msx-arr-bar .go[disabled]{filter:grayscale(1);opacity:.55;cursor:default}
+.msx .msx-arr-bar .x{background:rgba(255,255,255,.14);color:#fff}
+.msx .msx-arr-bar .on{flex:1 1 auto;color:#fff}
+.msx .msx-arr-sheet{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:rgba(2,6,23,.55)}
+.msx .msx-arr-sheet .pn{width:100%;max-width:520px;box-sizing:border-box;background:#0f172a;border-top:2px solid #fbbf24;border-radius:16px 16px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));color:#fff;max-height:86%;overflow:auto}
+.msx .msx-arr-sheet .hd{font-weight:900;font-size:15px;color:#fde68a;margin-bottom:6px}
+.msx .msx-arr-sheet .sub{font-size:11px;color:#cbd5e1;margin:2px 0 6px}
+.msx .msx-arr-sheet .now{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;margin:4px 0 8px}
+.msx .msx-arr-sheet .now span{background:rgba(255,255,255,.08);border-radius:8px;padding:3px 7px}
+.msx .msx-arr-sheet .now b{color:#86efac}
+.msx .msx-arr-sheet .st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.msx .msx-arr-sheet .st button{position:relative;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:9px 4px;font-weight:800;font-size:13px;cursor:pointer}
+.msx .msx-arr-sheet .st button.sel{border-color:#fbbf24;background:rgba(251,191,36,.18)}
+.msx .msx-arr-sheet .st button.cap{opacity:.45}
+.msx .msx-arr-sheet .st i{position:absolute;top:-6px;left:-4px;width:20px;height:20px;border-radius:50%;background:#f59e0b;color:#1f1300;font-style:normal;font-size:12px;line-height:20px}
+.msx .msx-arr-sheet .st small{display:block;font-size:11px;color:#86efac;font-weight:700;min-height:14px}
+.msx .msx-arr-sheet .warn{font-size:11px;color:#fca5a5;margin-top:4px;min-height:14px}
+.msx .msx-arr-sheet .cl{margin-top:8px;padding:6px;border-radius:10px;background:rgba(251,191,36,.08);border:1px dashed rgba(251,191,36,.5)}
+.msx .msx-arr-sheet .cl .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.msx .msx-arr-sheet .cl button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:5px 8px;font-size:12px;cursor:pointer}
+.msx .msx-arr-sheet .cl button.sel{border-color:#fbbf24;background:rgba(251,191,36,.22)}
+.msx .msx-arr-sheet .arr-ft{display:flex;gap:8px;margin-top:10px}
+.msx .msx-arr-sheet .arr-ft button{flex:1;border:0;border-radius:12px;padding:11px 6px;font-weight:900;font-size:14px;cursor:pointer}
+.msx .msx-arr-sheet .arr-ft .ok{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#3b2600}
+.msx .msx-arr-sheet .arr-ft .ok[disabled]{filter:grayscale(1);opacity:.5;cursor:default}
+.msx .msx-arr-sheet .arr-ft .ng{background:rgba(255,255,255,.12);color:#fff}
+.msx .msx-arr-cut{position:fixed;inset:0;z-index:9510;display:flex;align-items:center;justify-content:center;background:linear-gradient(100deg,rgba(15,23,42,.0) 0%,rgba(15,23,42,.82) 18%,rgba(120,53,15,.85) 50%,rgba(15,23,42,.82) 82%,rgba(15,23,42,0) 100%);cursor:pointer;animation:msxArrCutIn .18s ease-out}
+.msx .msx-arr-cut .in{display:flex;align-items:center;gap:10px;padding:0 14px;animation:msxArrSlide .28s ease-out}
+.msx .msx-arr-cut img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.msx .msx-arr-cut .tx{color:#fff}
+.msx .msx-arr-cut .nm{font-size:22px;font-weight:900;color:#fde68a;letter-spacing:.04em;text-shadow:0 2px 0 #92400e}
+.msx .msx-arr-cut .ln{font-size:13px;font-weight:700;margin-top:2px}
+.msx .msx-arr-mark{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#f59e0b;color:#1f1300;font-size:11px;font-weight:900;vertical-align:middle}
+@keyframes msxArrCutIn{from{opacity:0}to{opacity:1}}
+@keyframes msxArrSlide{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.msx .msx-arr-cut,.msx .msx-arr-cut .in{animation:none}}
+`;
+let msxArrCssDone = false;
+const msxArrEnsureCss = () => {
+  if (msxArrCssDone || typeof document === 'undefined') return;
+  msxArrCssDone = true;
+  const el = document.createElement('style');
+  el.setAttribute('data-msx-arr-css', '1');
+  el.textContent = MSX_ARR_CSS;
+  document.head.appendChild(el);
+};
+function MsxArrBar({
+  SUC,
+  s,
+  pick,
+  onOpen,
+  onClear
+}) {
+  msxArrEnsureCss();
+  if (!msxArrOn(s)) return null;
+  if (msxArrFrameOn()) return null;
+  const left = msxArrLeft(SUC, s);
+  if (pick) {
+    return React.createElement("div", {
+      className: "msx-arr-bar",
+      "data-msx-arr-bar": "on"
+    }, React.createElement("span", {
+      className: "on"
+    }, MSX_ARR_ICON, " アレンジ中: ", pick.arr.map(k => MSX_STAT_NAME[k]).join(' → '), Number.isInteger(pick.call) ? ' ・1人呼ぶ' : ''), React.createElement("button", {
+      type: "button",
+      className: "x",
+      "data-msx-arr-edit": true,
+      onClick: onOpen
+    }, "変える"), React.createElement("button", {
+      type: "button",
+      className: "x",
+      "data-msx-arr-clear": true,
+      onClick: onClear
+    }, "✕"));
+  }
+  return React.createElement("div", {
+    className: "msx-arr-bar",
+    "data-msx-arr-bar": left > 0 ? 'ready' : 'empty'
+  }, React.createElement("button", {
+    type: "button",
+    className: "go",
+    disabled: left <= 0,
+    "data-msx-arr-open": true,
+    onClick: onOpen
+  }, MSX_ARR_ICON, " ", MSX_ARR_NAME, "(残り", left, ")"));
+}
+function MsxArrSheet({
+  SUC,
+  s,
+  stat,
+  card,
+  ctx,
+  init,
+  onOk,
+  onClose,
+  onClear
+}) {
+  msxArrEnsureCss();
+  const [order, setOrder] = useState(() => init && Array.isArray(init.arr) ? init.arr.slice(0, 3) : []);
+  const [call, setCall] = useState(() => init && Number.isInteger(init.call) ? init.call : null);
+  if (!msxArrOn(s) || !card) return null;
+  const left = msxArrLeft(SUC, s);
+  const callOk = typeof SUC.arrCallOk === 'function' && SUC.arrCallOk(s);
+  const team = Array.isArray(s.team) ? s.team : [];
+  const outs = callOk ? team.map((m, i) => i).filter(i => team[i] && !card.members.includes(i)) : [];
+  const capOf = k => typeof SUC.statCapOf === 'function' ? SUC.statCapOf(s, k) : 999;
+  const capped = k => Number(s.stats[k]) >= capOf(k);
+  const base = SUC.preview(s, {
+    kind: 'train',
+    stat
+  });
+  const pv = order.length === 3 ? SUC.preview(s, {
+    kind: 'train',
+    stat,
+    arr: order,
+    ...(Number.isInteger(call) ? {
+      call
+    } : {})
+  }) : null;
+  const press = k => {
+    if (order.includes(k)) setOrder(order.filter(x => x !== k));else if (order.length < 3) setOrder([...order, k]);
+  };
+  const warn = order.some(capped);
+  const head = callOk ? msxArrLine(ctx, 'scn.atsu.arr.call') : left === 1 ? msxArrLine(ctx, 'scn.atsu.arr.last') : msxArrLine(ctx, s.arrN ? 'scn.atsu.arr.pick' : 'scn.atsu.arr.intro');
+  const gainTx = g => Object.entries(g || {}).filter(([, v]) => v).map(([k, v]) => React.createElement("span", {
+    key: k
+  }, MSX_STAT_ICON[k], MSX_STAT_NAME[k], " ", React.createElement("b", null, "+", v)));
+  return React.createElement("div", {
+    className: "msx-arr-sheet",
+    "data-msx-arr-sheet": true,
+    onClick: onClose
+  }, React.createElement("div", {
+    className: "pn",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "hd"
+  }, MSX_ARR_ICON, " ", MSX_ARR_NAME, React.createElement("small", {
+    style: {
+      marginLeft: 8,
+      color: '#cbd5e1',
+      fontSize: 11
+    }
+  }, "残り ", left, " 回")), typeof MsxSay === 'function' && head.t ? React.createElement(MsxSay, {
+    aid: "atsu",
+    ex: head.e,
+    text: head.t
+  }) : null, React.createElement("div", {
+    className: "sub"
+  }, "いま上がる能力(", MSX_STAT_NAME[stat], "のトレーニング)"), React.createElement("div", {
+    className: "now",
+    "data-msx-arr-base": true
+  }, base ? gainTx(base.gain) : null), React.createElement("div", {
+    className: "sub"
+  }, "伸ばしたい順に3つ押す。1つ目が1番伸びる"), React.createElement("div", {
+    className: "st"
+  }, MSX_STATS.map(k => {
+    const i = order.indexOf(k);
+    return React.createElement("button", {
+      type: "button",
+      key: k,
+      className: `${i >= 0 ? 'sel' : ''}${capped(k) ? ' cap' : ''}`,
+      "data-msx-arr-stat": k,
+      onClick: () => press(k)
+    }, i >= 0 ? React.createElement("i", null, i + 1) : null, MSX_STAT_ICON[k], " ", MSX_STAT_NAME[k], React.createElement("small", null, pv && pv.gain[k] ? `+${pv.gain[k]}` : capped(k) ? 'もう上限' : ''));
+  })), React.createElement("div", {
+    className: "warn",
+    "data-msx-arr-warn": warn ? 'cap' : ''
+  }, warn ? msxArrLine(ctx, 'scn.atsu.arr.cap').t : ''), callOk && outs.length ? React.createElement("div", {
+    className: "cl",
+    "data-msx-arr-call": true
+  }, React.createElement("div", {
+    className: "sub",
+    style: {
+      margin: 0
+    }
+  }, "約束の1枚: 来ていない仲間を1人、このトレーニングへ呼べる"), React.createElement("div", {
+    className: "row"
+  }, outs.map(i => React.createElement("button", {
+    type: "button",
+    key: i,
+    className: call === i ? 'sel' : '',
+    "data-msx-arr-call-pick": i,
+    onClick: () => setCall(call === i ? null : i)
+  }, msxMemberName(team[i]))))) : null, React.createElement("div", {
+    className: "arr-ft"
+  }, React.createElement("button", {
+    type: "button",
+    className: "ng",
+    "data-msx-arr-cancel": true,
+    onClick: onClose
+  }, "やめる"), init && typeof onClear === 'function' ? React.createElement("button", {
+    type: "button",
+    className: "ng",
+    "data-msx-arr-off": true,
+    onClick: onClear
+  }, "外す") : null, React.createElement("button", {
+    type: "button",
+    className: "ok",
+    disabled: order.length !== 3,
+    "data-msx-arr-ok": true,
+    onClick: () => onOk({
+      arr: order.slice(),
+      ...(Number.isInteger(call) ? {
+        call
+      } : {})
+    })
+  }, "これでいく"))));
+}
+function MsxArrCutin({
+  s,
+  n,
+  call,
+  ctx,
+  onDone
+}) {
+  msxArrEnsureCss();
+  const doneRef = useRef(false);
+  const finish = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onDone();
+  };
+  useEffect(() => {
+    const t = setTimeout(finish, msxArrReduced() ? MSX_ARR_CUT_FAST_MS : MSX_ARR_CUT_MS);
+    return () => clearTimeout(t);
+  }, []);
+  const l = msxArrLine(ctx, msxArrCutId(n, call));
+  return React.createElement("div", {
+    className: "msx-arr-cut",
+    "data-msx-arr-cut": true,
+    onClick: finish
+  }, React.createElement("div", {
+    className: "in"
+  }, typeof msxFace === 'function' ? React.createElement("img", {
+    src: msxFace('atsu', l.e === 'normal' ? 'happy' : l.e),
+    alt: ""
+  }) : null, React.createElement("div", {
+    className: "tx"
+  }, React.createElement("div", {
+    className: "nm"
+  }, MSX_ARR_ICON, " ", MSX_ARR_NAME), React.createElement("div", {
+    className: "ln"
+  }, l.t))));
+}
+if (typeof MSX_AIDX_UI !== 'undefined') {
+  MSX_AIDX_UI.atsu = {
+    gauge: s => {
+      if (!msxArrOn(s)) return null;
+      const left = msxArrLeft(msxSuc.SUC, s);
+      return {
+        kind: 'pips',
+        n: left,
+        max: msxSuc.SUC.ARRANGE ? msxSuc.SUC.ARRANGE.max : 3,
+        label: 'アレンジ',
+        ready: left > 0
+      };
+    },
+    button: (s, v, ctx) => {
+      if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
+      const left = msxArrLeft(msxSuc.SUC, s);
+      return {
+        label: `${MSX_ARR_ICON} アレンジ`,
+        on: !!ctx.arrOn,
+        disabled: left <= 0 && !ctx.arrOn,
+        onPress: () => ctx.setArrOpen(true)
+      };
+    }
+  };
+}
 const MSX_TFX_MS = Object.freeze({
   base: 2000,
   tag: 2100,
@@ -262984,6 +263297,7 @@ function MonheroSuccessScreen({
     const uk3On = !!debug && msxDbgUk3Read();
     const mua05On = !!debug && msxDbgMua05Read();
     const hp3On = !!debug && msxDbgHp3Read();
+    const arr3On = !!debug && cfg.aid === 'atsu' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
     const ax3On = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
     const s = SUC.newRun({
       id,
@@ -263012,6 +263326,9 @@ function MonheroSuccessScreen({
       } : {}),
       ...(hp3On ? {
         hpAssist3: true
+      } : {}),
+      ...(arr3On ? {
+        atsuArrange3: true
       } : {}),
       ...(uk3On ? {
         uketsugu3: true
@@ -263606,7 +263923,7 @@ function MsxDbgKikiToggle() {
       msxDbgKikiWrite(!on);
       setOn(!on);
     }
-  }, on ? '✅' : '⬜', " 助手で「あつ」「きき」も選べる・助手の絵を着替えに合わせる(β3の試し・次の育成から・ランキングへ送らない)");
+  }, on ? '✅' : '⬜', " 助手で「あつ」「きき」も選べる・助手の絵を着替えに合わせる・あつ流アレンジ(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxDbgFitToggle() {
   const [on, setOn] = useState(msxDbgFitRead);
@@ -263618,7 +263935,7 @@ function MsxDbgFitToggle() {
       msxDbgFitWrite(!on);
       setOn(!on);
     }
-  }, on ? '✅' : '⬜', " アシモンの効き方: 相性(厳しめ)×0.85(β3の試し・次の育成から・ランキングへ送らない)");
+  }, on ? '✅' : '⬜', " アシモンの効き方: 相性(厳しめ)×0.75(β3の試し・次の育成から・ランキングへ送らない)");
 }
 function MsxPlay({
   run,
@@ -263645,6 +263962,9 @@ function MsxPlay({
   });
   const [askLeave, setAskLeave] = useState(false);
   const [sel, setSel] = useState(null);
+  const [arrPick, setArrPick] = useState(null);
+  const [arrOpen, setArrOpen] = useState(false);
+  const [arrCut, setArrCut] = useState(null);
   const swipeRef = useRef(null);
   const [swipe, setSwipe] = useState({
     n: 0,
@@ -264164,7 +264484,10 @@ function MsxPlay({
       className: "v-lvup"
     }, "⬆ トレーニングLvアップ! ", MSX_STAT_ICON[o.card.stat], " ", MSX_STAT_NAME[o.card.stat], " ", React.createElement("b", null, "Lv.", o.trainLv - 1, " → Lv.", o.trainLv), React.createElement("small", null, "次から、", MSX_STAT_NAME[o.card.stat], "のトレーニングの基本の伸びが上がる")) : null, isTrain ? React.createElement(React.Fragment, null, React.createElement("span", {
       className: "hd2"
-    }, msxTrainIcon(o.card.stat, tlv), " ", msxTrainName(o.card.stat, tlv), "(", MSX_STAT_NAME[o.card.stat], "のトレーニング)"), React.createElement("br", null), Object.keys(gains).length ? React.createElement(React.Fragment, null, Object.entries(gains).map(([k, g], i) => React.createElement("span", {
+    }, msxTrainIcon(o.card.stat, tlv), " ", msxTrainName(o.card.stat, tlv), "(", MSX_STAT_NAME[o.card.stat], "のトレーニング)", o.arrange ? React.createElement("span", {
+      className: "msx-arr-mark",
+      "data-msx-arr-mark": true
+    }, "🔀アレンジ") : null), React.createElement("br", null), Object.keys(gains).length ? React.createElement(React.Fragment, null, Object.entries(gains).map(([k, g], i) => React.createElement("span", {
       key: k
     }, i ? '・' : '', MSX_STAT_NAME[k], " ", React.createElement("b", {
       className: `gu${o.ax && (o.ax.kind === 'yell' || k === o.card.stat) ? ' ax' : ''}`
@@ -264663,9 +264986,17 @@ function MsxPlay({
     };
     const stat = sel || MSX_STATS.slice().sort((a, b) => pull(b) - pull(a))[0];
     const card = msxCardOf(v, stat);
+    const arrUse = card && arrPick && arrPick.stat === stat && typeof msxArrOn === 'function' && msxArrOn(s) && SUC.arrLeft(s) > 0 ? arrPick : null;
+    const arrArgs = arrUse ? {
+      arr: arrUse.arr,
+      ...(Number.isInteger(arrUse.call) ? {
+        call: arrUse.call
+      } : {})
+    } : {};
     const pv = card && typeof SUC.preview === 'function' ? SUC.preview(s, {
       kind: card.kind,
       stat,
+      ...arrArgs,
       ...(axSel ? {
         ax: true
       } : {})
@@ -264955,7 +265286,43 @@ function MsxPlay({
       }, MSX_STAT_NAME[k]), React.createElement("small", {
         className: "tn one"
       }, msxTrainName(k, lv)));
-    })));
+    })), typeof MsxArrBar === 'function' && typeof msxArrOn === 'function' && msxArrOn(s) ? React.createElement(MsxArrBar, {
+      SUC: SUC,
+      s: s,
+      pick: arrUse,
+      onOpen: () => setArrOpen(true),
+      onClear: () => setArrPick(null)
+    }) : null, arrOpen && card && typeof MsxArrSheet === 'function' ? React.createElement(MsxArrSheet, {
+      SUC: SUC,
+      s: s,
+      stat: stat,
+      card: card,
+      ctx: ctx,
+      init: arrUse,
+      onOk: p => {
+        setArrPick({
+          stat,
+          ...p
+        });
+        setArrOpen(false);
+      },
+      onClose: () => setArrOpen(false),
+      onClear: () => {
+        setArrPick(null);
+        setArrOpen(false);
+      }
+    }) : null, arrCut && typeof MsxArrCutin === 'function' ? React.createElement(MsxArrCutin, {
+      s: s,
+      n: arrCut.n,
+      call: arrCut.call,
+      ctx: ctx,
+      onDone: () => {
+        const a = arrCut.a;
+        setArrCut(null);
+        setArrPick(null);
+        doAct(a);
+      }
+    }) : null);
     foot = React.createElement("div", {
       className: "v-ft"
     }, typeof MsxAidSpBtn === 'function' ? React.createElement(MsxAidSpBtn, {
@@ -264966,7 +265333,9 @@ function MsxPlay({
         setRun,
         stat,
         card,
-        doAct
+        doAct,
+        setArrOpen,
+        arrOn: !!arrUse
       }
     }) : null, typeof MsxAxToggle === 'function' ? React.createElement(MsxAxToggle, {
       s: s,
@@ -264976,15 +265345,23 @@ function MsxPlay({
     }) : null, React.createElement("button", {
       type: "button",
       className: "go",
-      disabled: !card,
-      onClick: () => doAct({
-        kind: card.kind,
-        stat,
-        ...(axGo ? {
-          ax: true
-        } : {})
-      })
-    }, msxTrainIcon(stat, trainLv), " ", msxTrainName(stat, trainLv), "をする"));
+      disabled: !card || !!arrCut,
+      onClick: () => {
+        const a = {
+          kind: card.kind,
+          stat,
+          ...arrArgs,
+          ...(axGo ? {
+            ax: true
+          } : {})
+        };
+        if (arrUse && typeof MsxArrCutin === 'function') setArrCut({
+          a,
+          n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0),
+          call: Number.isInteger(arrUse.call)
+        });else doAct(a);
+      }
+    }, arrUse ? '🔀 ' : '', msxTrainIcon(stat, trainLv), " ", msxTrainName(stat, trainLv), "をする"));
   } else if (sub === 'care') {
     const canC = v.can || [];
     const careKinds = [{
@@ -280702,6 +281079,7 @@ const monsucRankRowOf = ({
   if (run.hp3 !== undefined) return null;
   if (run.ax3 !== undefined) return null;
   if (run.uk3 !== undefined) return null;
+  if (run.ar3 !== undefined) return null;
   if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null;
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};

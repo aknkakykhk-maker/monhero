@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// モンサクのアシモン(編成の子)の効き方「相性(厳しめ)+ 合ったときの効き ×0.85」(r1126-109 追記4・6・7・8・10・β3 へ向けたバランス調整の試し)の見張り。2026-11-29 クラフト
+// モンサクのアシモン(編成の子)の効き方「相性(厳しめ)+ 合ったときの効き ×0.75」(r1126-109 追記10・r1204-030 追記1 で 0.85 → 0.75 追記4・6・7・8・10・β3 へ向けたバランス調整の試し)の見張り。2026-11-29 クラフト
 //   node tools/success/monsuc-fit-check.js
 // 1. 切(既定)のとき、前の芯(この仕組みを入れる前のコミット)と同じ種・同じ手で育てて、はじめの状態・終わりの状態・評価が1点も違わない
 //    (強い子 3,000〜15,000 を編成に入れた育成も含む。前の芯が git から引けないときは、その突き合わせだけ飛ばして知らせる)
 // 2. 切のとき、育成に afit の項目が無い(保存の形が今と同じ)。true 以外(1・'true'・0・null など)を渡しても切のまま
-// 3. 入のとき: 999 までは今のまま/999 を超えた分は育てる子の得意な3能力だけ ×0.85 で効く/天井・薄れなし(強い子ほど効く)
+// 3. 入のとき: 999 までは今のまま/999 を超えた分は育てる子の得意な3能力だけ ×0.75 で効く/天井・薄れなし(強い子ほど効く)
 //    999 以下の子だけの編成は入でも afit のほかは同じ
 // 4. 入の育成を途中で保存して読み直しても(restore)、afit はそのまま・結果は読み直さない育成と同じ
 // 5. ゲーム側: 入はデバッグの入口だけ・ランキングへ送らない・使った回数などの保存を足していない(追記8)
@@ -62,8 +62,8 @@ if (OLD) {
 // ---- 3. 入の数え方 ----
 for (const sp of ['Mocchi', 'Golem']) {
   const apt = NEW.aptTop3(sp); const fit = { apt };
-  ok(NEW.FIT_MUL === 0.85, `合ったときの効きが ${NEW.FIT_MUL}(社長の決め 0.85)`);
-  const eff = (v, k) => (v > 999 ? 999 + (apt.includes(k) ? (v - 999) * 0.85 : 0) : v);
+  ok(NEW.FIT_MUL === 0.75, `合ったときの効きが ${NEW.FIT_MUL}(社長の決め 0.75・r1204-030 追記1)`);
+  const eff = (v, k) => (v > 999 ? 999 + (apt.includes(k) ? (v - 999) * 0.75 : 0) : v);
   for (const m of [...TEAMS.mid, ...TEAMS.high, ...TEAMS.highG]) {
     const off = NEW.memberOf(m); const on = NEW.memberOf(m, fit);
     K.forEach(k => { const i = off.top.indexOf(k); if (i < 0) return; const want = Math.round((off.bonus[k] + (eff(m.stats[k], k) - m.stats[k]) / 40 * [1, 0.9, 0.8][i]) * 100) / 100; ok(Math.abs(on.bonus[k] - want) < 0.011, `${sp}/${m.species}: ${k} の補正 ${on.bonus[k]}(欲しい ${want})`); });
@@ -76,7 +76,7 @@ for (const sp of ['Mocchi', 'Golem']) {
   const base600 = () => Object.fromEntries(K.map(k => [k, 600]));
   const k0 = apt[0]; const one = (v, f = fit) => { const st = base600(); st[k0] = v; return NEW.capOfTeam([NEW.memberOf({ kind: 'raised', species: 'Undine', stats: st }, f)], f)[k0]; };
   ok(one(5000) < one(20000) && one(20000) < one(80000), `${sp}: 得意な能力の上限が強い子ほど上がっていない(天井ができている)`);
-  { const offC = one(20000, null); const want = 999 + Math.floor((999 + 19001 * 0.85) * (offC - 999) / 20000 + 1e-6); ok(one(20000) < offC && Math.abs(one(20000) - want) <= 1, `${sp}: 得意な能力の効きが ×0.85 になっていない(${one(20000)} / 欲しい ${want} / 切 ${offC})`); }
+  { const offC = one(20000, null); const want = 999 + Math.floor((999 + 19001 * 0.75) * (offC - 999) / 20000 + 1e-6); ok(one(20000) < offC && Math.abs(one(20000) - want) <= 1, `${sp}: 得意な能力の効きが ×0.85 になっていない(${one(20000)} / 欲しい ${want} / 切 ${offC})`); }
   const kx = K.find(k => !apt.includes(k)); const two = (v) => { const st = base600(); st[kx] = v; return NEW.capOfTeam([NEW.memberOf({ kind: 'raised', species: 'Undine', stats: st }, fit)], fit)[kx]; };
   ok(two(5000) === two(80000), `${sp}: 得意でない能力の 999 超えが効いている`);
 }
