@@ -325,6 +325,8 @@ function changedFiles(base) {
   // 2026-11-06 #4623: 先にコミット・プッシュしてから --changed を回したら「変更 0 件 → 検査 0 本」で何も回らず、
   // 終わりも成功のまま。落ちる検査5本(いつも回す検査に入っていた)が一度も回らずに main へ入った
   if (!base && run(['rev-parse', '--verify', '--quiet', 'origin/main']).length) base = 'origin/main';
+  // 浅い clone で origin/main が古いと分かれ目が無く、コミット済みの変更が黙って0件になる(2026-12-04 r1204-047 で見つけた)
+  if (base && !run(['merge-base', base, 'HEAD']).length) console.log(`※ ${base} との分かれ目が見つからない(コミット済みの変更を数えられない)。先に  git fetch origin main  を`);
   if (base) for (const f of run(['diff', '--name-only', `${base}...HEAD`])) out.add(f.trim());
   return [...out].filter(Boolean);
 }
