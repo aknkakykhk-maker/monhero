@@ -14,19 +14,19 @@
 //   turn.aid.mua.fx.omamori   say    演出の一言: 3話 b(お守り)のあと
 //   turn.aid.mua.fx.uchiwa    say    演出の一言: 固有イベント「応援うちわ作り」のあと
 //  あつ(🔀 あつ流アレンジ・最大3回・いつでも使える。号令はふだん無し・3話 a の「約束の1枚」だけで1人呼べる = 追記4)
+//   場面 id は 56-monsuc-atsuarr.jsx が引く scn.atsu.arr.*(資料 monsuc-aid-identity-2026-12-04 §20-4)
 //   turn.aid.atsu.intro       event  仕組みの紹介(1話のあと・初回だけ)
-//   turn.aid.atsu.cut         say    入れ替えのカットイン(ふつう)。文字「今日のメニュー、組み替えるぞ笑」は画面側
-//   turn.aid.atsu.cut.full    say    入れ替えのカットイン(5人そろった札)
-//   turn.aid.atsu.cut.last    say    3回目(最後の1回)を使ったとき
-//   turn.aid.atsu.promise     event  「約束の1枚」を使うとき(3話 a を選んだ育成の3回目)
-//   turn.aid.atsu.call.<役割> say    約束の1枚で1人呼ぶ一言({cheer} = 呼んだ子)。役割は cheer.js と同じ attacker/tank/supporter/healer/shadow/base
-//   turn.aid.atsu.cap         say    上限に当たっている能力を外して、ほかへ逃がしたとき({stat} = 上限の能力)
+//   scn.atsu.arr.intro        say    札をはじめて開いたとき / .pick 2回目から / .last 最後の1回 / .call 約束の1枚 / .cap 上限の能力を選んだとき
+//   scn.atsu.arr.cut.s|m|l    say    カットイン(札の人数 3人まで / 4人 / 5人以上)/ .cut.call 約束の1枚で呼んだとき
+//   scn.atsu.arr.ep2.a|b・ep3.a|b  say  お話の結果の一言(選び方ごと)
+//   scn.atsu.arr.end4         event  4話のいい結末の追加(アレンジを3回とも使って入ったとき)
 //  きき(🔥 一撃入魂・体力が上限の7割以上)
 //   turn.aid.kiki.intro       event  仕組みの紹介(1話のあと・初回だけ)
 //   turn.aid.kiki.pick        say    札で一撃入魂を選んだとき
 //   turn.aid.kiki.cut         say    カットイン(画面が暗く止まる → 衝撃の線)。文字「一撃だけ、でつ」は画面側
 //   turn.aid.kiki.lowhp       say    体力が7割に足りなくて選べないとき
 //   turn.aid.kiki.rest        say    一撃のあと、休むをすすめる(体力が7割を切ったターンのはじめなど)
+//  お話の結果(みゅあ・きき): ax3.<助手>.ep2.a|b・ep3.a|b(say)/ ax3.<助手>.end4(say・4話のいい結末の追加)
 //
 // 結果の数字(×1.5・×2.4 など)は台本に書かない(画面が出す)。助手は数字を言わない(PLAN §6)。
 const MONSUC_SCRIPT_AID_B3 = Object.freeze([
@@ -75,35 +75,48 @@ const MONSUC_SCRIPT_AID_B3 = Object.freeze([
   { id:'turn.aid.mua.fx.uchiwa.mua1b', who:'mua', e:'excited', bond:[1,2], t:'うちわを思いきり振りますね！ 「{mon} 世界一」、ちゃんと見えていますか？' },
 
   // ═══════════ あつ「あつ流アレンジ」 ═══════════
-  // 紹介(1話のあと・初回だけ)
+  // 紹介(1話のあと・初回だけ。event)
   { id:'turn.aid.atsu.intro.narr1', who:'narr', t:'下見の帰り道。あつがトレーニングのメニュー表を広げて、赤ペンで何かを書きこんでいる。' },
   { id:'turn.aid.atsu.intro.atsu1', who:'atsu', e:'normal', t:'ふだんのメニューは、トレーニングごとに上がる能力が決まってるだろ？ そこ、俺が組み替えてやるよ笑' },
-  { id:'turn.aid.atsu.intro.atsu2', who:'atsu', e:'wink', t:'その1回だけ、上がる3つを{name}の好きな3つにできる。「あつ流アレンジ」な！' },
-  { id:'turn.aid.atsu.intro.atsu3', who:'atsu', e:'happy', t:'ただし育成中に3回まで。いつ使うかは任せるけど、仲間がたくさん集まったトレーニングで使うのがおすすめだよ笑' },
-  // 入れ替えのカットイン(ふつう)
-  { id:'turn.aid.atsu.cut.atsu1', who:'atsu', e:'excited', t:'よし、今日はこっち伸ばすぞ。メニューは俺が組み直した笑' },
-  { id:'turn.aid.atsu.cut.atsu2', who:'atsu', e:'wink', t:'いつもの場所で、いつもと違うとこ鍛える。これがあつ流！' },
-  { id:'turn.aid.atsu.cut.atsu3', who:'atsu', e:'happy', t:'{mon}、今日は狙いがはっきりしてる。迷わずいけよ笑' },
-  // 入れ替えのカットイン(5人そろった札)
-  { id:'turn.aid.atsu.cut.full.atsu1', who:'atsu', e:'excited', t:'全員そろってんじゃん！ この1回、ぜんぶ狙いどおりに回すぞ笑' },
-  { id:'turn.aid.atsu.cut.full.atsu2', who:'atsu', e:'excited', t:'パーティ全員集合…！ いちばんおいしいとこで使うの、分かってるね{name}笑' },
-  // 3回目(最後の1回)
-  { id:'turn.aid.atsu.cut.last.atsu1', who:'atsu', e:'normal', t:'これでアレンジは打ち止め。最後の1回、いちばん効くとこに入れてこ…！' },
-  { id:'turn.aid.atsu.cut.last.atsu2', who:'atsu', e:'happy', t:'3回とも使い切ったな。あとは{mon}が自分で積むだけだよ笑' },
-  // 約束の1枚(3話 a を選んだ育成の3回目)
-  { id:'turn.aid.atsu.promise.narr1', who:'narr', t:'あつがメニュー表の最後の欄に、太い字で「約束」と書きこんだ。' },
-  { id:'turn.aid.atsu.promise.atsu1', who:'atsu', e:'normal', t:'これは約束の1枚。あの舞台で勝つって決めたからな…' },
-  { id:'turn.aid.atsu.promise.atsu2', who:'atsu', e:'excited', t:'来てないやつ、1人呼んでくる。今日だけは総力戦な笑' },
-  // 約束の1枚で1人呼ぶ(役割ごと)
-  { id:'turn.aid.atsu.call.attacker.atsu1', who:'atsu', e:'excited', t:'{cheer}、出番だ！ 前に出て、{mon}といっしょに打ちこんでくれ！' },
-  { id:'turn.aid.atsu.call.tank.atsu1', who:'atsu', e:'normal', t:'{cheer}、来てくれ！ 受けの手本は、おまえがいちばんうまいからさ笑' },
-  { id:'turn.aid.atsu.call.supporter.atsu1', who:'atsu', e:'happy', t:'{cheer}、手かして！ おまえがいると、みんなの動きがそろうんだよ笑' },
-  { id:'turn.aid.atsu.call.healer.atsu1', who:'atsu', e:'happy', t:'{cheer}、ちょっと来て！ 今日は飛ばすから、後ろで支えてやってくれ笑' },
-  { id:'turn.aid.atsu.call.shadow.atsu1', who:'atsu', e:'wink', t:'{cheer}、いるんだろ？ 隠れてないで出てこいって笑' },
-  { id:'turn.aid.atsu.call.base.atsu1', who:'atsu', e:'normal', t:'{cheer}、今日はおまえの力も借りるぞ。{mon}の横、たのんだ！' },
-  // 上限の能力を逃がしたとき
-  { id:'turn.aid.atsu.cap.atsu1', who:'atsu', e:'wink', t:'{stat}はもう仕上がってる笑 そのぶん、まだ伸びるとこに回しとこ！' },
-  { id:'turn.aid.atsu.cap.atsu2', who:'atsu', e:'happy', t:'{stat}はこれ以上入らないからな。むだにしないのが準備ってやつだよ笑' },
+  { id:'turn.aid.atsu.intro.atsu2', who:'atsu', e:'wink', t:'上がるとこを、{name}の好きなとこにできる。「あつ流アレンジ」な！' },
+  { id:'turn.aid.atsu.intro.atsu3', who:'atsu', e:'happy', t:'ただし回数は決まってる。仲間がたくさん集まった日に使うのがおすすめだよ笑' },
+  // 札をはじめて開いたとき
+  { id:'scn.atsu.arr.intro.atsu1', who:'atsu', e:'happy', t:'メニュー表、{name}の好きに組み替えていいぞ。人が多い日ほど、組み替えがいがあるからな笑' },
+  { id:'scn.atsu.arr.intro.atsu2', who:'atsu', e:'wink', t:'さ、どこを伸ばす？ 赤ペンはもう持ってるぞ笑' },
+  // 2回目からの札
+  { id:'scn.atsu.arr.pick.atsu1', who:'atsu', e:'normal', t:'今日はどこ伸ばす？ 先に押したとこほど、しっかり伸ばしてやるよ笑' },
+  { id:'scn.atsu.arr.pick.atsu2', who:'atsu', e:'happy', t:'得意を伸ばすか、穴を埋めるか。{name}の作戦に乗るよ笑' },
+  { id:'scn.atsu.arr.pick.atsu3', who:'atsu', e:'wink', t:'{mon}の次の一手、いっしょに組もうぜ笑' },
+  // 最後の1回の札
+  { id:'scn.atsu.arr.last.atsu1', who:'atsu', e:'normal', t:'これがラストの組み替えな。いちばん効くとこに入れてこ笑' },
+  { id:'scn.atsu.arr.last.atsu2', who:'atsu', e:'happy', t:'最後の1回か…。ここは{name}の勘を信じるわ笑' },
+  // 約束の1枚の札(3話で約束を選んだ育成の最後の1回)
+  { id:'scn.atsu.arr.call.atsu1', who:'atsu', e:'normal', t:'これは約束の1枚。来てないやつも1人、呼んでくるからな！' },
+  { id:'scn.atsu.arr.call.atsu2', who:'atsu', e:'excited', t:'約束、覚えてるぞ。今日だけは総力戦な笑' },
+  // 上限の能力を選んだとき
+  { id:'scn.atsu.arr.cap.atsu1', who:'atsu', e:'wink', t:'そっちはもう仕上がってる。まだ伸びるとこに回しとこ笑' },
+  { id:'scn.atsu.arr.cap.atsu2', who:'atsu', e:'happy', t:'そこはこれ以上入らないって。むだにしないのが準備ってやつだよ笑' },
+  // カットイン(札の人数 3人まで)
+  { id:'scn.atsu.arr.cut.s.atsu1', who:'atsu', e:'excited', t:'よし、今日はこっち伸ばすぞ。メニューは俺が組み直した笑' },
+  { id:'scn.atsu.arr.cut.s.atsu2', who:'atsu', e:'normal', t:'人数は少なくても、狙いがはっきりしてりゃ十分だろ笑' },
+  { id:'scn.atsu.arr.cut.s.atsu3', who:'atsu', e:'happy', t:'{mon}、今日は狙いがはっきりしてる。迷わずいけよ笑' },
+  // カットイン(4人)
+  { id:'scn.atsu.arr.cut.m.atsu1', who:'atsu', e:'wink', t:'いい人数そろってんな。いつもの場所で、いつもと違うとこ鍛えるぞ笑' },
+  { id:'scn.atsu.arr.cut.m.atsu2', who:'atsu', e:'excited', t:'これだけいりゃ回せる。あつ流、見せてやるよ笑' },
+  // カットイン(5人以上)
+  { id:'scn.atsu.arr.cut.l.atsu1', who:'atsu', e:'excited', t:'全員そろってんじゃん！ この1回、ぜんぶ狙いどおりに回すぞ笑' },
+  { id:'scn.atsu.arr.cut.l.atsu2', who:'atsu', e:'excited', t:'パーティ全員集合…！ いちばんおいしいとこで使うの、分かってるな、{name}笑' },
+  // カットイン(約束の1枚で呼んだとき)
+  { id:'scn.atsu.arr.cut.call.atsu1', who:'atsu', e:'excited', t:'約束の1枚だ。…おーい、こっち来い！ 今日は全員で行くぞ！' },
+  { id:'scn.atsu.arr.cut.call.atsu2', who:'atsu', e:'excited', t:'来てないやつも連れてきた。あの舞台の前の、総仕上げだ！' },
+  // お話の結果の一言(2話・3話。選び方ごと)
+  { id:'scn.atsu.arr.ep2.a.atsu1', who:'atsu', e:'happy', t:'作戦どおりに組むなら、メニュー表は俺の得意分野だ。アレンジもきっちり決めてこうぜ笑' },
+  { id:'scn.atsu.arr.ep2.b.atsu1', who:'atsu', e:'wink', t:'{mon}の得意で押すなら、アレンジもそこに寄せる。とことん尖らせてこ笑' },
+  { id:'scn.atsu.arr.ep3.a.atsu1', who:'atsu', e:'normal', t:'最後のアレンジは、約束の1枚にとっとく。そのときは、来てないやつも呼んでくるからな！' },
+  { id:'scn.atsu.arr.ep3.b.atsu1', who:'atsu', e:'happy', t:'自分たちのペースで、な。アレンジも、ここぞってときに使えば十分だよ笑' },
+  // 4話のいい結末の追加(アレンジを3回とも使って4話に入ったとき。event)
+  { id:'scn.atsu.arr.end4.narr1', who:'narr', t:'客席の最前列に、見覚えのある顔がそろっていた。メニュー表を組み替えるたびに、いっしょに汗を流した仲間たちだ。' },
+  { id:'scn.atsu.arr.end4.atsu1', who:'atsu', e:'excited', t:'あいつら、ぜんぶ見てたんだな…。{mon}、おまえの背中、ちゃんと届いてたぞ笑' },
 
   // ═══════════ きき「一撃入魂」 ═══════════
   // 紹介(1話のあと・初回だけ)
@@ -126,6 +139,28 @@ const MONSUC_SCRIPT_AID_B3 = Object.freeze([
   // 一撃のあと休むをすすめる
   { id:'turn.aid.kiki.rest.kiki1', who:'kiki', e:'happy', t:'おつかれさまでつ。全部のせたあとは、しっかり休むのも特訓でつ (´ー`*)ウンウン' },
   { id:'turn.aid.kiki.rest.kiki2', who:'kiki', e:'normal', t:'次の一撃のために、今日は休みましょ。火力は、ためるものでつ' },
+  // ═══════════ お話の結果の一言(2話・3話。選び方ごと)と4話のいい結末の追加 ═══════════
+  // 場面 id は 56-monsuc-aidx.jsx の MsxAxStory が引く ax3.<助手>.ep<話>.<a|b> / ax3.<助手>.end4(say)
+  //  みゅあ 2話 a 今日は休もう / b もう1本   3話 a 深呼吸 / b お守り   4話 エールをためて入ったいい結末(声が届いた)
+  { id:'ax3.mua.ep2.a.mua1', who:'mua', e:'happy', t:'休むのも作戦！ のんびりしてる{mon}見てると、エールじわじわたまるんだよねｗ' },
+  { id:'ax3.mua.ep2.a.mua1b', who:'mua', e:'happy', bond:[1,2], t:'休むのも作戦です！ のんびりしている{mon}を見ていると、エールがじわじわたまります' },
+  { id:'ax3.mua.ep2.b.mua1', who:'mua', e:'excited', t:'張り切る{mon}見てたら、エール一気にあふれちゃった！ …ちょっとだけ、のど休ませるねｗ' },
+  { id:'ax3.mua.ep2.b.mua1b', who:'mua', e:'excited', bond:[1,2], t:'張り切る{mon}を見ていたら、エールが一気にあふれました！ …少しだけ、のどを休ませますね' },
+  { id:'ax3.mua.ep3.a.mua1', who:'mua', e:'happy', t:'すー…はー…。深呼吸したら、いつもより早く声出せそう！ まぢで！' },
+  { id:'ax3.mua.ep3.a.mua1b', who:'mua', e:'happy', bond:[1,2], t:'すー…はー…。深呼吸をしたら、いつもより早く声が出せそうです！' },
+  { id:'ax3.mua.ep3.b.mua1', who:'mua', e:'wink', t:'このお守り、大会にも持ってくね！ 試合のたびに、あたしの声もいっしょに行くからｗ' },
+  { id:'ax3.mua.ep3.b.mua1b', who:'mua', e:'wink', bond:[1,2], t:'このお守り、大会にも持っていきますね。試合のたびに、あたしの声もいっしょです' },
+  { id:'ax3.mua.end4.mua1', who:'mua', e:'excited', t:'ちゃんと…届いたよね、あたしの声！ {mon}、いちばん近くで見てたよ💖' },
+  { id:'ax3.mua.end4.mua1b', who:'mua', e:'excited', bond:[1,2], t:'ちゃんと…届きましたよね、あたしの声！ {mon}、いちばん近くで見ていました💖' },
+  { id:'ax3.mua.end4.mua2', who:'mua', e:'happy', t:'最後の声援、ぜったい届いてた！ {mon}、ありがと。まぢで世界一ｗ' },
+  { id:'ax3.mua.end4.mua2b', who:'mua', e:'happy', bond:[1,2], t:'最後の声援、ぜったい届いていました！ {mon}、ありがとう。本当に世界一です' },
+  //  きき 2話 a 守りも練習 / b 攻めを磨く   3話 a 迷わず押し切る / b 無理しない   4話 一撃入魂を使っていたいい結末(あの岩の続き)
+  { id:'ax3.kiki.ep2.a.kiki1', who:'kiki', e:'normal', t:'守りにも、一撃はのせられまつ。受けきるのも、立派な一本でつ' },
+  { id:'ax3.kiki.ep2.b.kiki1', who:'kiki', e:'excited', t:'一本のあとは、体がまだ熱いでつ。その熱のまま、ちからを打ちこみましょ ( ˘ω˘)9グッ!' },
+  { id:'ax3.kiki.ep3.a.kiki1', who:'kiki', e:'excited', t:'少しくらい疲れていても、もうためらいません。のせると決めたら、のせまつ' },
+  { id:'ax3.kiki.ep3.b.kiki1', who:'kiki', e:'happy', t:'無理はしません。全部のせても、心は静かなままでいられそうでつ♪♪' },
+  { id:'ax3.kiki.end4.kiki1', who:'kiki', e:'happy', t:'あの岩の続き……今度は、ちゃんと割れまつた' },
+  { id:'ax3.kiki.end4.kiki2', who:'kiki', e:'excited', t:'考えるより先に、体が動いてまつた。……一撃、届きまつたね ( ˘ω˘)9グッ!' },
 ]);
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { MONSUC_SCRIPT_AID_B3 };

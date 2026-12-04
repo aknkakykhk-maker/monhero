@@ -3,9 +3,9 @@
 //   3話で約束を選んだら、残りの最後の1回(約束の1枚)だけ、その札に来ていない編成の子を1人呼べる。
 // β3 の切替(56-monsuc-beta.jsx の mh_monsuc_dbg_kiki_v1)が入で、あつで始めた育成だけが芯の印 ar3 を持つ。印の無い育成には何も出ない。
 // 保存は芯の育成の記録(ar3・arrN)だけ。この部品は何も保存しない・公開の印は持たない。更新履歴・ヘルプには載せない(β3 を公開するときに書く)。
-// 台詞はバトル部の台本(scn.atsu.arr.*)があればそれを使い、無ければ下の仮の文(MSX_ARR_LINES)で出す。
+// 台詞はバトル部の台本(aid-b3.js の scn.atsu.arr.*)で出す。台本が読めないときだけ下の予備の文(MSX_ARR_LINES)。
 
-// 仮の文(台本が届いたら docs/progress/player-raise/script/ の正本へ同じ id で書けば、そちらが優先される)
+// 予備の文(台本の正本 docs/progress/player-raise/script/aid-b3.js が先に出る)
 const MSX_ARR_LINES = Object.freeze({
   'scn.atsu.arr.intro': 'トレーニングで上がる能力、3回まで俺が組み替えてやるよ。人がそろったトレーニングで使うと効くぞ笑',
   'scn.atsu.arr.pick': 'どれを伸ばしたい？ 押した順に、よく伸びるからな',
@@ -25,7 +25,7 @@ const MSX_ARR_CUT_FAST_MS = 400; // 設定で動きを減らしているとき
 // 印のある育成か(芯に入れ替えの口があって、育成が印 ar3 を持つ)
 const msxArrOn = (s) => !!(s && s.ar3 === 1 && typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.arrLeft === 'function');
 const msxArrLeft = (SUC, s) => (SUC && typeof SUC.arrLeft === 'function' ? SUC.arrLeft(s) : 0);
-// 台詞: 台本(scn.atsu.arr.*)→ 仮の文の順。差しこみ({mon} など)は台本エンジンで埋める
+// 台詞: 台本(scn.atsu.arr.*)→ 予備の文の順。差しこみ({mon} など)は台本エンジンで埋める
 const msxArrLine = (ctx, id) => {
   const l = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, id, { who: 'atsu' }) : null;
   if (l && l.t) return { t: l.t, e: l.e || 'normal' };
@@ -148,6 +148,27 @@ function MsxArrSheet({ SUC, s, stat, card, ctx, init, onOk, onClose, onClear }) 
 }
 
 // 決めたあとのカットイン(短く・タップでとばせる。動きを減らす設定では短く)
+// お話の結果に足す一言(β3・あつの育成だけ。表示だけで何も変えない・保存しない)。台本はバトル部 aid-b3.js
+//   1話: 仕組みの紹介(turn.aid.atsu.intro・行を順に全部)/ 2・3話: 選び方ごとの一言(scn.atsu.arr.ep<話>.<a|b>)
+//   4話のいい結末: アレンジを使い切って入ったら「仲間が客席にそろう」追加の文(scn.atsu.arr.end4・資料 §19-6)
+function MsxArrStory({ s, picked, ep, ctx }) {
+  if (!msxArrOn(s) || !picked) return null;
+  const se = typeof msxSuc !== 'undefined' && msxSuc ? msxSuc.script : null;
+  const evOf = (id) => { try { return se && typeof se.event === 'function' ? se.event(id, { ...(ctx || {}), aid: 'atsu' }) : null; } catch (_) { return null; } };
+  const max = msxSuc.SUC.ARRANGE && Number.isFinite(msxSuc.SUC.ARRANGE.max) ? msxSuc.SUC.ARRANGE.max : 3;
+  const used = Math.round(Number(s.arrN) || 0);
+  const evId = ep === 1 ? 'turn.aid.atsu.intro' : ep === 4 && s.storyEnd === 'good' && used >= max ? 'scn.atsu.arr.end4' : null;
+  if (evId) {
+    const ev = evOf(evId);
+    if (!ev || !ev.lines || !ev.lines.length) return null;
+    return <div className="v-log" data-msx-arr-story={ep === 1 ? 'intro' : 'end4'}>{MSX_ARR_ICON} <b className="ga">{ep === 1 ? `${msxAidName('atsu')}の${MSX_ARR_NAME}` : msxAidName('atsu')}</b>{ev.lines.map((l, i) => <div key={i}>{l.who === 'narr' ? l.t : `「${l.t}」`}</div>)}</div>;
+  }
+  const c = picked.arc === 'a' || picked.arc === 'b' ? picked.arc : '';
+  if ((ep !== 2 && ep !== 3) || !c) return null;
+  const t = msxArrLine(ctx, `scn.atsu.arr.ep${ep}.${c}`).t;
+  return t ? <div className="v-log" data-msx-arr-story={`ep${ep}`}>{MSX_ARR_ICON} <b className="ga">{msxAidName('atsu')}</b>「{t}」</div> : null;
+}
+
 function MsxArrCutin({ s, n, call, ctx, onDone }) {
   msxArrEnsureCss();
   const doneRef = useRef(false);

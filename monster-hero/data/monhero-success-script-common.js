@@ -4,7 +4,6 @@
   'use strict';
   const rows = [
     {"id":"turn.aid.atsu.intro.narr1","who":"narr","t":"下見の帰り道。あつがトレーニングのメニュー表を広げて、赤ペンで何かを書きこんでいる。"},
-    {"id":"turn.aid.atsu.promise.narr1","who":"narr","t":"あつがメニュー表の最後の欄に、太い字で「約束」と書きこんだ。"},
     {"id":"turn.aid.kiki.intro.narr1","who":"narr","t":"岩場からの帰り道。ききは、ひびの入った岩を何度もふり返っていた。"},
     {"id":"cheer.attacker.ep1.narr1","who":"narr","t":"トレーニング場に{cheer}がやってきた。拳をぶつけ合う音が、あたりに響く。"},
     {"id":"cheer.attacker.ep1.narr2","who":"narr","t":"{cheer}が、{mon}に「打ちこんでこい」と構えてみせた。"},
@@ -477,7 +476,7 @@
     {"id":"ev.rival.meet.friend.narr1","who":"narr","t":"会場の入口で、{owner}さんの{rival}が待っていた。礼儀正しくおじぎをしてくる。"},
     {"id":"ev.rival.reward.narr1","who":"narr","t":"ライバルに勝った！ いつもより能力ポイントが多くもらえた。"},
   ];
-  const heads = [{"prefix":"scn.","head":"main","label":"メインのお話"},{"prefix":"cheer.","head":"cheer","label":"編成の子のイベント"},{"prefix":"ev.team.","head":"cheer","label":"編成の子のイベント"},{"prefix":"ev.","head":"train","label":"育成イベント"},{"prefix":"issa.","head":"train","label":"育成イベント"},{"prefix":"turn.","head":"none","label":""},{"prefix":"mon.","head":"none","label":""},{"prefix":"item.","head":"none","label":""},{"prefix":"tut.","head":"none","label":""}];
+  const heads = [{"prefix":"scn.","head":"main","label":"メインのお話"},{"prefix":"cheer.","head":"cheer","label":"編成の子のイベント"},{"prefix":"ev.team.","head":"cheer","label":"編成の子のイベント"},{"prefix":"ev.","head":"train","label":"育成イベント"},{"prefix":"issa.","head":"train","label":"育成イベント"},{"prefix":"turn.","head":"none","label":""},{"prefix":"mon.","head":"none","label":""},{"prefix":"item.","head":"none","label":""},{"prefix":"tut.","head":"none","label":""},{"prefix":"ax3.","head":"none","label":""}];
   const part = Object.freeze({ rows: Object.freeze(rows), heads });
   if (root) { root.MONSUC_SCRIPT_PARTS = root.MONSUC_SCRIPT_PARTS || {}; root.MONSUC_SCRIPT_PARTS["common"] = part; }
   if (typeof module !== 'undefined' && module.exports) module.exports = part;
