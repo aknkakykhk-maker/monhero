@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6d4cae6b3b51ffff
+// source-sha256: 36413727664a06c0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -20469,6 +20469,14 @@ const HELP_GUIDE = (typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HELP
 const HELP_GUIDE_INTRO = typeof HELP_INTRO !== 'undefined' && HELP_INTRO || '';
 const helpCategoryById = id => HELP_GUIDE.find(c => c.id === id) || null;
 const helpTopicById = (categoryId, topicId) => ((helpCategoryById(categoryId) || {}).topics || []).find(t => t.id === topicId) || null;
+const helpLocateTopic = topicId => {
+  if (typeof topicId !== 'string' || !topicId) return null;
+  const cat = HELP_GUIDE.find(c => (c.topics || []).some(t => t.id === topicId));
+  return cat ? {
+    catId: cat.id,
+    topicId
+  } : null;
+};
 const HELP_NEW_DAYS = 14;
 const helpTopicAddedMs = topic => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof topic?.added === 'string' ? topic.added : '');
@@ -348255,7 +348263,32 @@ function MonsterHeroGame() {
           borderRadius: '12px',
           cursor: 'zoom-in'
         }
-      }))), changelogSafeLink(c.link) && React.createElement("a", {
+      }))), (() => {
+        const loc = helpLocateTopic(c.helpId);
+        return loc ? React.createElement("button", {
+          type: "button",
+          "data-changelog-help-link": true,
+          "data-help-id": loc.topicId,
+          onClick: () => {
+            closeChangelog();
+            setHelpCatId(loc.catId);
+            setHelpTopicId(loc.topicId);
+            setShowHelp(true);
+          },
+          style: {
+            display: 'block',
+            width: '100%',
+            minHeight: 44,
+            marginTop: 8,
+            borderRadius: 10,
+            border: '1px solid #c4b5fd88',
+            background: '#312e81',
+            color: '#fff',
+            fontSize: 13,
+            fontWeight: 900
+          }
+        }, "📖 詳しく見る(ヘルプ)") : null;
+      })(), changelogSafeLink(c.link) && React.createElement("a", {
         "data-changelog-link": true,
         href: changelogSafeLink(c.link),
         target: "_blank",

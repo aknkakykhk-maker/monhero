@@ -73,7 +73,7 @@ const CHANGELOG = [
   },
   {
     // モンサクβ3の公開(r1204-044)。印 monsucBeta3 が真のあいだだけ出る。助手ごとの特別な力の詳しい説明はヘルプ「助手ごとの特別な力」(success-aid-skills)
-    date: "2026-12-05 00:21", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3',
+    date: "2026-12-05 00:21", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3', helpId:'success-aid-skills',
     title:'モンヒロサクセスで、あつ・ききとも育成できるようになりました',
     assistantNotice:{ id:'update_notice_monsuc_beta3_v1', type:'content' },
     items:[
