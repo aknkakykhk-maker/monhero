@@ -31,7 +31,7 @@ E.load(E.ASSTS).then((ok) => {
     tech: 'たいあたり', cup: 'ジュニアしめくくり杯', food: 'にがうり', rival: 'ガルム', owner: 'あつ', item: 'いのちの実' };
 
   // ② 助手が話す場面(あつの場面を物差しに、助手の名前が入る場面は人ごとに置きかえる)
-  const ATSU_ONLY = /^issa\.(tease\.|after\.fire)|^turn\.aid\.|^scn\.atsu\.(uq|summit|end|party|fx)\./; // あつだけのかけ合い・受けて立った/β3 の助手別の仕組みと1連のストーリー(arc-*.js・助手ごとに持つ物)
+  const ATSU_ONLY = /^issa\.(tease\.|after\.fire)|^turn\.aid\.|^scn\.atsu\.(uq|summit|end|party|fx|arr)\./; // あつだけのかけ合い・受けて立った/β3 の助手別の仕組み(aid-b3.js の scn.atsu.arr.* = あつ流アレンジ)と1連のストーリー(arc-*.js・助手ごとに持つ物)
   const ref = scenes.filter(sc => !ATSU_ONLY.test(sc) && E.say(sc, { ...ctxFull, aid: 'atsu' }));
   const miss = [];
   for (const aid of E.ASSTS) {

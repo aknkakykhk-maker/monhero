@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ddbb177210bcce99
+// generated-sha256: 5e7ea777314dcb2a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -109516,9 +109516,9 @@ function MsxBondChips({ s, card, add }) {
 //   3話で約束を選んだら、残りの最後の1回(約束の1枚)だけ、その札に来ていない編成の子を1人呼べる。
 // β3 の切替(56-monsuc-beta.jsx の mh_monsuc_dbg_kiki_v1)が入で、あつで始めた育成だけが芯の印 ar3 を持つ。印の無い育成には何も出ない。
 // 保存は芯の育成の記録(ar3・arrN)だけ。この部品は何も保存しない・公開の印は持たない。更新履歴・ヘルプには載せない(β3 を公開するときに書く)。
-// 台詞はバトル部の台本(scn.atsu.arr.*)があればそれを使い、無ければ下の仮の文(MSX_ARR_LINES)で出す。
+// 台詞はバトル部の台本(aid-b3.js の scn.atsu.arr.*)で出す。台本が読めないときだけ下の予備の文(MSX_ARR_LINES)。
 
-// 仮の文(台本が届いたら docs/progress/player-raise/script/ の正本へ同じ id で書けば、そちらが優先される)
+// 予備の文(台本の正本 docs/progress/player-raise/script/aid-b3.js が先に出る)
 const MSX_ARR_LINES = Object.freeze({
   'scn.atsu.arr.intro': 'トレーニングで上がる能力、3回まで俺が組み替えてやるよ。人がそろったトレーニングで使うと効くぞ笑',
   'scn.atsu.arr.pick': 'どれを伸ばしたい？ 押した順に、よく伸びるからな',
@@ -109538,7 +109538,7 @@ const MSX_ARR_CUT_FAST_MS = 400; // 設定で動きを減らしているとき
 // 印のある育成か(芯に入れ替えの口があって、育成が印 ar3 を持つ)
 const msxArrOn = (s) => !!(s && s.ar3 === 1 && typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.arrLeft === 'function');
 const msxArrLeft = (SUC, s) => (SUC && typeof SUC.arrLeft === 'function' ? SUC.arrLeft(s) : 0);
-// 台詞: 台本(scn.atsu.arr.*)→ 仮の文の順。差しこみ({mon} など)は台本エンジンで埋める
+// 台詞: 台本(scn.atsu.arr.*)→ 予備の文の順。差しこみ({mon} など)は台本エンジンで埋める
 const msxArrLine = (ctx, id) => {
   const l = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, id, { who: 'atsu' }) : null;
   if (l && l.t) return { t: l.t, e: l.e || 'normal' };
@@ -109661,6 +109661,27 @@ function MsxArrSheet({ SUC, s, stat, card, ctx, init, onOk, onClose, onClear }) 
 }
 
 // 決めたあとのカットイン(短く・タップでとばせる。動きを減らす設定では短く)
+// お話の結果に足す一言(β3・あつの育成だけ。表示だけで何も変えない・保存しない)。台本はバトル部 aid-b3.js
+//   1話: 仕組みの紹介(turn.aid.atsu.intro・行を順に全部)/ 2・3話: 選び方ごとの一言(scn.atsu.arr.ep<話>.<a|b>)
+//   4話のいい結末: アレンジを使い切って入ったら「仲間が客席にそろう」追加の文(scn.atsu.arr.end4・資料 §19-6)
+function MsxArrStory({ s, picked, ep, ctx }) {
+  if (!msxArrOn(s) || !picked) return null;
+  const se = typeof msxSuc !== 'undefined' && msxSuc ? msxSuc.script : null;
+  const evOf = (id) => { try { return se && typeof se.event === 'function' ? se.event(id, { ...(ctx || {}), aid: 'atsu' }) : null; } catch (_) { return null; } };
+  const max = msxSuc.SUC.ARRANGE && Number.isFinite(msxSuc.SUC.ARRANGE.max) ? msxSuc.SUC.ARRANGE.max : 3;
+  const used = Math.round(Number(s.arrN) || 0);
+  const evId = ep === 1 ? 'turn.aid.atsu.intro' : ep === 4 && s.storyEnd === 'good' && used >= max ? 'scn.atsu.arr.end4' : null;
+  if (evId) {
+    const ev = evOf(evId);
+    if (!ev || !ev.lines || !ev.lines.length) return null;
+    return <div className="v-log" data-msx-arr-story={ep === 1 ? 'intro' : 'end4'}>{MSX_ARR_ICON} <b className="ga">{ep === 1 ? `${msxAidName('atsu')}の${MSX_ARR_NAME}` : msxAidName('atsu')}</b>{ev.lines.map((l, i) => <div key={i}>{l.who === 'narr' ? l.t : `「${l.t}」`}</div>)}</div>;
+  }
+  const c = picked.arc === 'a' || picked.arc === 'b' ? picked.arc : '';
+  if ((ep !== 2 && ep !== 3) || !c) return null;
+  const t = msxArrLine(ctx, `scn.atsu.arr.ep${ep}.${c}`).t;
+  return t ? <div className="v-log" data-msx-arr-story={`ep${ep}`}>{MSX_ARR_ICON} <b className="ga">{msxAidName('atsu')}</b>「{t}」</div> : null;
+}
+
 function MsxArrCutin({ s, n, call, ctx, onDone }) {
   msxArrEnsureCss();
   const doneRef = useRef(false);
@@ -109964,10 +109985,10 @@ function MsxTrainResFx({ run, o, layer }) {
 //   msxAxMs(o)                       … 長さ: ふつう 1.2秒・その育成ではじめて 2.5秒・設定の軽さ「軽め/最軽量」や端末の「動きを減らす」は 0.4秒(吹き出しと札だけ)
 //   MsxAxResTag({ o })               … 結果の場面の札「✨ 声援 ×1.5」「🔥 一撃 ×2.4」
 //   MsxAxStory({ s, picked, ep, ctx }) … 助手のお話(1〜4話)の結果に、選び方で変わった効き方の一言
-//   msxAxLine(ctx, aid, key)         … 台本。バトル部の台本に ax3.<助手>.<場面> があればそちら、無ければ仮の文 MSX_AX_LINES
+//   msxAxLine(ctx, aid, key)         … 台本。バトル部の台本(aid-b3.js)の場面 → ax3.<助手>.<場面> → 予備の文 MSX_AX_LINES
 // 絵: いまは立ち絵(msxBody・育成を始めたときの服)の上半分を切り出して仮に使う。専用の「応援」「構え」の上半身は報告の「要る絵」へ
 
-// 仮の文(バトル部が台本 ax3.<助手>.<場面> を書いたら、そちらが先に出る)。{mon} は育てる子の名前
+// 予備の文(台本が読めないときだけ。台本の ax3.<助手>.<場面>・turn.aid.* が先に出る)。{mon} は育てる子の名前
 const MSX_AX_LINES = Object.freeze({
   mua: Object.freeze({
     cut: 'いっけぇー!',
@@ -118435,7 +118456,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
     if (isStory) {
       const r = SUC.storyStep(s, c); if (!r.out || !r.out.ok) { onDone(run); return; }
       const tail = r.out.ep === 4 && r.out.end ? `${scene}.${r.out.end}` : `${scene}.${c}`;
-      setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [tail], before: s.stats, delta: r.out.delta || null, branch: !!r.out.branch, ...(r.out.ax3 || r.out.ax3End ? { ax3: 1, axc: c, ...(r.out.ax3End ? { ax3End: r.out.ax3End } : {}) } : {}), hp0: s.hp, st0: s.stress, ...gfxSnap(s) } } }); // r1115-056: 動いた数・結末の分かれ道も出す
+      setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [tail], before: s.stats, delta: r.out.delta || null, branch: !!r.out.branch, ...(r.out.ax3 || r.out.ax3End ? { ax3: 1, axc: c, ...(r.out.ax3End ? { ax3End: r.out.ax3End } : {}) } : {}), ...(s.ar3 === 1 ? { arc: c } : {}), hp0: s.hp, st0: s.stress, ...gfxSnap(s) } } }); // r1115-056: 動いた数・結末の分かれ道も出す
       return;
     }
     const r = SUC.events.pick(s, c); if (!r.out || !r.out.ok) return;
@@ -118473,6 +118494,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       {typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? <MsxEvResult delta={picked.delta} hasStats={Object.keys(ups).length > 0} skip={typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter((x) => Math.round(x.from) !== Math.round(x.to)).map((x) => x.k) : null}/> : null}
       {isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? <MsxEvNext text={`第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`}/> : null}
       {isStory && picked.ax3 && typeof MsxAxStory === 'function' ? <MsxAxStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}
+      {isStory && s.ar3 === 1 && typeof MsxArrStory === 'function' ? <MsxArrStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}
       {isStory && picked.branch ? <div className="v-log" data-msx-story-branch>🔀 この選び方で、<b className="ga">最後のお話(第4話)の結末</b>が変わる</div> : null}
       {gotGift ? <div className="v-log" data-msx-ev-gift>{msxItemIco(giftItem)} <b className="gu">{giftItem.name}</b> を手に入れた!(🎒持ち物に入った)<br/><small>{giftItem.desc}</small></div> : null}
       {picked.apt ? <div className="v-log" data-msx-ev-apt>📏 「{['零', '近', '中', '遠'][picked.apt.dist]}」の間合い適性が <b className="ga">{picked.apt.from} → {picked.apt.grade}</b> に上がった!</div> : null}

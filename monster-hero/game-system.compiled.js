@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a34a257594fd85ba
+// source-sha256: 651f17275e4710a5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -248011,6 +248011,49 @@ function MsxArrSheet({
     })
   }, "これでいく"))));
 }
+function MsxArrStory({
+  s,
+  picked,
+  ep,
+  ctx
+}) {
+  if (!msxArrOn(s) || !picked) return null;
+  const se = typeof msxSuc !== 'undefined' && msxSuc ? msxSuc.script : null;
+  const evOf = id => {
+    try {
+      return se && typeof se.event === 'function' ? se.event(id, {
+        ...(ctx || {}),
+        aid: 'atsu'
+      }) : null;
+    } catch (_) {
+      return null;
+    }
+  };
+  const max = msxSuc.SUC.ARRANGE && Number.isFinite(msxSuc.SUC.ARRANGE.max) ? msxSuc.SUC.ARRANGE.max : 3;
+  const used = Math.round(Number(s.arrN) || 0);
+  const evId = ep === 1 ? 'turn.aid.atsu.intro' : ep === 4 && s.storyEnd === 'good' && used >= max ? 'scn.atsu.arr.end4' : null;
+  if (evId) {
+    const ev = evOf(evId);
+    if (!ev || !ev.lines || !ev.lines.length) return null;
+    return React.createElement("div", {
+      className: "v-log",
+      "data-msx-arr-story": ep === 1 ? 'intro' : 'end4'
+    }, MSX_ARR_ICON, " ", React.createElement("b", {
+      className: "ga"
+    }, ep === 1 ? `${msxAidName('atsu')}の${MSX_ARR_NAME}` : msxAidName('atsu')), ev.lines.map((l, i) => React.createElement("div", {
+      key: i
+    }, l.who === 'narr' ? l.t : `「${l.t}」`)));
+  }
+  const c = picked.arc === 'a' || picked.arc === 'b' ? picked.arc : '';
+  if (ep !== 2 && ep !== 3 || !c) return null;
+  const t = msxArrLine(ctx, `scn.atsu.arr.ep${ep}.${c}`).t;
+  return t ? React.createElement("div", {
+    className: "v-log",
+    "data-msx-arr-story": `ep${ep}`
+  }, MSX_ARR_ICON, " ", React.createElement("b", {
+    className: "ga"
+  }, msxAidName('atsu')), "「", t, "」") : null;
+}
 function MsxArrCutin({
   s,
   n,
@@ -266838,6 +266881,9 @@ function MsxEvent({
                 ax3End: r.out.ax3End
               } : {})
             } : {}),
+            ...(s.ar3 === 1 ? {
+              arc: c
+            } : {}),
             hp0: s.hp,
             st0: s.stress,
             ...gfxSnap(s)
@@ -266998,6 +267044,11 @@ function MsxEvent({
   }) : null, isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? React.createElement(MsxEvNext, {
     text: `第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`
   }) : null, isStory && picked.ax3 && typeof MsxAxStory === 'function' ? React.createElement(MsxAxStory, {
+    s: s,
+    picked: picked,
+    ep: o.ep,
+    ctx: ctx
+  }) : null, isStory && s.ar3 === 1 && typeof MsxArrStory === 'function' ? React.createElement(MsxArrStory, {
     s: s,
     picked: picked,
     ep: o.ep,
