@@ -383,5 +383,31 @@ const MSX_R3_CSS = `
 .msx.land .r3-gcard{padding:3px 10px 4px;bottom:6px}.msx.land .r3-gcard .v-num>b{font-size:22px}.msx.land .r3-gcard .v-num>small{display:none}
 .msx.land .r3-gbar{margin-top:1px}.msx.land .r3-gbar .g small,.msx.land .r3-gnx{display:none}
 .msx .v-ft button:disabled{opacity:.45}
+/* 育成完了(r1205-006): 場面の上は濃い帯に「育成完了!」だけ。名前・評価・総合力・順位は下の金ふちの札(見せ場の札)に大きく */
+.msx .r3-done-band{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center;padding:6px 0 8px;border-radius:14px;background:linear-gradient(180deg,rgba(15,13,36,.82),rgba(15,13,36,.62));border:1px solid #fde04755;box-shadow:0 6px 18px #0008}
+.msx .r3-done-band b{font-size:34px;font-weight:900;line-height:1.05;letter-spacing:.06em;color:#fde047;-webkit-text-stroke:1.5px #9a3412;paint-order:stroke fill;text-shadow:0 3px 0 #9a3412,0 0 18px #fb923c;white-space:nowrap}
+.msx .r3-done{border-color:#fde047;box-shadow:0 0 0 1px #fde04733,0 6px 16px #0006;padding:8px 10px 9px}
+.msx .r3-done .nm{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0}
+.msx .r3-done .nm b{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.msx .r3-done .nm small{flex:none;font-size:11px;font-weight:700;color:#cbd5e1}
+.msx .r3-done-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.msx .r3-done-t.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.msx .r3-done-t .t{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:66px;padding:4px 2px;border-radius:12px;background:#15122b;border:1px solid #3b3566;text-align:center;line-height:1.1}
+.msx .r3-done-t .t small{font-size:10.5px;font-weight:900;color:#cbd5e1;white-space:nowrap}
+.msx .r3-done-t .t b{margin-top:3px;font-size:24px;font-weight:900;color:#fde68a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.msx .r3-done-t .t.gd b{font-size:30px;color:#fde047;-webkit-text-stroke:1px #9a3412;paint-order:stroke fill;text-shadow:0 2px 0 #9a3412}
+.msx .r3-done-t .t.gd .st{font-size:18px;margin-left:1px}
+.msx .r3-done-t .t.rk b{color:#fff}
+.msx .r3-done-t .t.rk.w b{font-size:15px;color:#e2e8f0}
+.msx .r3-done-t .t i{font-style:normal;font-size:10px;font-weight:700;color:#cbd5e1;white-space:nowrap}
+.msx .r3-done .bx{margin-top:7px;padding-top:6px;border-top:1px dashed #3b3566;text-align:center;font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap}
+.msx .r3-done .bx b{font-size:15px;color:#f9a8d4}
+.msx .v-ft.r3-done-ft{height:52px}
+.msx .v-ft.r3-done-ft button,.msx .v-ft.r3-done-ft button.go{flex:1 1 0;height:40px;padding:0 4px;font-size:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.msx .v-ft.r3-done-ft button:not(.go){background:#2b3348;border:1px solid #475569;color:#e2e8f0}
+.msx.s320 .r3-done-band b{font-size:28px}
+.msx.s320 .r3-done-t .t{height:58px}.msx.s320 .r3-done-t .t b{font-size:19px}.msx.s320 .r3-done-t .t.gd b{font-size:24px}.msx.s320 .r3-done-t .t.gd .st{font-size:14px}.msx.s320 .r3-done-t .t.rk.w b{font-size:13px}
+.msx.s320 .v-ft.r3-done-ft button,.msx.s320 .v-ft.r3-done-ft button.go{font-size:12px}
+.msx.land .r3-done-band b{font-size:26px}.msx.land .r3-done-t .t{height:56px}.msx.land .r3-done-t .t b{font-size:19px}.msx.land .r3-done-t .t.gd b{font-size:24px}.msx.land .v-ft.r3-done-ft{height:44px}.msx.land .v-ft.r3-done-ft button,.msx.land .v-ft.r3-done-ft button.go{height:34px}
 `;
 

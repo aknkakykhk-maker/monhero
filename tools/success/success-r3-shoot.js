@@ -142,11 +142,13 @@ const makeRun = async (kind) => {
     ['X1', 'box', ['@openbox', '@mmlist', '@boxmon=b1', '@edit']], ['X2', 'box', ['@openbox', '@mmlist', '@boxmon=b1', '@edit', '@editsave']],
     // 引退: 能力ポイントが残っていれば E3(使う)→ E0(最終の評価)→ E1(振り返り)→ E2(アシスト)→ マスモンボックス(2026-11-14 参考 v4 の順)
     ['E3', 'retire', ['cont']], ['E3b', 'retire', ['cont', '@bal']], ['E3u', 'retire', ['cont', '@plus=pow', '@plus=hit', '@ptminus=pow']], ['E3v', 'retire', ['cont', '@bal', '@ptminus=pow']], // 引退の能力ポイント: 押した能力だけ戻る・まとめて振ったあとも個別に戻せる(r1115-172) ['E0', 'retire', ['cont', '@bal', '@e3']], ['E1', 'retire', ['cont', '@bal', '@e3', '@e0']],
-    ['E2', 'retire', ['cont', '@bal', '@e3', '@e0', '@e1', '@auto']], ['E2S', 'retire', ['cont', '@bal', '@e3', '@e0', '@e1', '@auto', '*[data-msx-r3-scene="shugyo"]']] /* 修行のタブ(育-195: 小数の効き目の見え方) */, ['E9', 'retire', ['cont', '@bal', '@e3', '@e0', '@e1', '@auto', '@decide', '@decide', 'w1200']] /* w1200: ベスト3のせり上がり(650ms 待ち+0.8秒)が終わってから撮る。途中を撮ると1位が空に見えた(API 点検 r3-E9) */,
+    ['E2', 'retire', ['cont', '@bal', '@e3', '@e0', '@e1', '@auto']], ['E2S', 'retire', ['cont', '@bal', '@e3', '@e0', '@e1', '@auto', '*[data-msx-r3-scene="shugyo"]']] /* 修行のタブ(育-195: 小数の効き目の見え方) */, ['E9', 'retire', ['cont', '@bal', '@e3', '@e0', '@e1', '@auto', '@decide', '@decide', 'w1200']] /* w1200: ベスト3のせり上がり(650ms 待ち+0.8秒)が終わってから撮る。途中を撮ると1位が空に見えた(API 点検 r3-E9) */, ['E10', 'retire', ['@@rank=1', 'cont', '@bal', '@e3', '@e0', '@e1', '@auto', '@decide', '@decide', 'w1200', '?[data-msx-best3-next]', 'w2600']] /* 育成完了の段(r1205-006)。ランキングの欄は通信せずに 1位 を入れて撮る */, ['E10p', 'retire', ['@@rank=p', 'cont', '@bal', '@e3', '@e0', '@e1', '@auto', '@decide', '@decide', 'w1200', '?[data-msx-best3-next]', 'w2600']] /* 登録待ちの見え方 */,
   ];
   try {
     for (const [w, h, tag] of sizes) {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
+      // 本物の Supabase へ書かない(2026-12-05 r1205-006: 引退の段でモンサクのランキングへ本当に送っていた。monsuc_rank_submit* は本体の守り SB_WRITE_RPCS に無い)。読むのは通す
+      await page.route(/supabase\.co/, (route) => (route.request().method() === 'GET' ? route.continue() : route.abort()));
       page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
       await page.addInitScript((g) => { window.__SHOT_GOAL = g; }, Number(process.env.SHOT_GOAL) || 0);
       await page.addInitScript((sp) => { window.__SHOT_SPECIES = sp; }, process.env.SHOT_SPECIES || '');
@@ -167,7 +169,7 @@ const makeRun = async (kind) => {
           // eslint-disable-next-line no-new-func
           const make = new Function(`return (${mk})`)();
           if (window.__msxRoot) { window.__msxRoot.unmount(); window.__msxRoot = null; }
-          localStorage.removeItem('mh_monsuc_box_v1'); localStorage.removeItem('mh_monsuc_assist_v1');
+          window.__MSX_SHOT_RANK = null; localStorage.removeItem('mh_monsuc_box_v1'); localStorage.removeItem('mh_monsuc_assist_v1');
           if (kind === 'box') { // 保存枠に2体(名前と染色を変える画面を見る)
             const st = { life: 600, pow: 700, wise: 400, hit: 500, eva: 450, tough: 650 };
             localStorage.setItem('mh_monsuc_box_v1', JSON.stringify({ v: 1, cap: 30, memory: [], mons: [
@@ -203,6 +205,8 @@ const makeRun = async (kind) => {
             if (st[0] === '=') { const [k, v] = st.slice(1).split(':'); const e = document.querySelector(`[data-monsuc-${k}]`); if (!e) return false; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); return true; } // '=k:文字' は [data-monsuc-k] の入力に文字を入れる
             if (st.startsWith('$qok')) { const n = Number(st.slice(4)) || 0; const c = [...document.querySelectorAll('.q-card.ok, .q-cell.ok')][n]; if (!c) return false; c.click(); await new Promise((r) => setTimeout(r, 120)); const bs = [...document.querySelectorAll('.q-td-act button:not(.off)')]; const b = bs.find((x) => x.textContent.startsWith(n ? '2つ目' : '1つ目')) || bs[0]; if (b) b.click(); return true; } /* 押した技を枠にも入れる(r1129: 枠が空だと修行に行けない) */ // '$qokN' は修行の「覚えられる技」の緑の札を上からN番目(0始まり)で選ぶ(r1113-034)
             if (st[0] === '*') { const e = document.querySelector(st.slice(1)); if (e && !e.disabled) e.click(); return !!(e && !e.disabled); } // '*sel' は CSS の印で押す
+            if (st[0] === '?') { const e = document.querySelector(st.slice(1)); if (e) e.click(); return true; } // '?sel' はあれば押す(ベスト3の段は入ったときだけ出る)
+            if (st.startsWith('@@rank=')) { const v = st.slice(7); window.__MSX_SHOT_RANK = v === 'p' ? { ok: false, reason: 'network', pending: true } : { ok: true, placeAll: Number(v) || 1 }; return true; } // 育成完了の段のランキングの欄(通信しない)
             if (st === '@@h') { const b = document.querySelector('.msa-stagebox'); (window.__stageH = window.__stageH || []).push(b ? Math.round(b.getBoundingClientRect().height) : -1); return true; } // '@@h' は場の高さを覚える(番で変わらないかを見る)
             if (st[0] === '^') { const e = document.querySelector(`[data-msx-${st.slice(1)}]`); if (e) e.scrollIntoView({ block: 'start' }); return !!e; } // '^x' は [data-msx-x] が見出しの頭に来るところまでスクロール
             const [k, val] = st.slice(1).split('=');
