@@ -8,7 +8,7 @@
 | --- | --- |
 | 公開の印 | `RELEASE_FLAGS.monsucBeta3: true`(`src/parts/17-release-changelog-login-missions.jsx`) |
 | β3 の入り方 | `56-monsuc-beta.jsx` の `msxBeta3Rel()`(印が真か)・`msxBeta3On(dbg)`(印が真、または印が偽のときデバッグの入口で切替が入)・`msxRunIsB3(run)` |
-| 新しい育成 | 印が真なら、デバッグの切替が無くても、みんなの新しい育成が β3 の中身ぜんぶで始まる(`56-monhero-success-main.jsx` の `startRunNow`)。<br>共通: アシモンの相性 `assistFit`(afit)・体力のアシスト `hpAssist3`(hp3)・受け継ぐもの `uketsugu3`(uk3)・助手の服 `wear`<br>みゅあ: キラキラ声援 `aidSkill3`(ax3)+褒め 0.5 `muaHalf`(mh05) / きき: 一撃入魂 `aidSkill3`(ax3) / あつ: あつ流アレンジ `atsuArrange3`(ar3)<br>芯へ `rankBeta3: true` を渡し、育成の記録の `rankBeta` が 3 になる |
+| 新しい育成 | 印が真なら、デバッグの切替が無くても、みんなの新しい育成が β3 の中身ぜんぶで始まる(`56-monhero-success-main.jsx` の `startRunNow`)。<br>共通: アシモンの相性 `assistFit`(afit)・体力のアシスト `hpAssist3`(hp3)・受け継ぐもの `uketsugu3`(uk3)・助手の服 `wear`<br>みゅあ: キラキラ声援 `aidSkill3`(ax3)+褒め 0.5 `muaHalf`(mh05) / きき: 一撃入魂 `aidSkill3`(ax3) / あつ: あつ流アレンジ `atsuArrange3`(ar3)(あつの特色「朝の積み重ね」#8760 も ar3 の育成で効く。あつは ax3 を持たない)<br>芯へ `rankBeta3: true` を渡し、育成の記録の `rankBeta` が 3 になる |
 | 選べる助手 | みゅあ・あつ・きき(`msxBetaAidOk`)。ほかの5人は「準備中」のまま |
 | 見た目 | 助手ごとの見た目(aidlook)は β3 で始めた育成だけ。準備画面の札(ききの効き「失敗率 −5」・みゅあの褒め)は β3 の文。始める前の見込み(はじめの能力・上限アップ)も相性の数え方で出す |
 | 受け継がせる技 | マスモン・メモモンの画面の「受け継がせる技」の欄が誰にでも出る(題の「(β3の試し)」は外れる) |
