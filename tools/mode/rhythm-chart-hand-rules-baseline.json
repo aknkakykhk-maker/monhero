@@ -3892,6 +3892,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 58,
    "heldHandSwitch": 0
+  },
+  "nnrt/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "nnrt/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "nnrt/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 27,
+   "heldHandSwitch": 0
+  },
+  "nnrt/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 24,
+   "heldHandSwitch": 0
+  },
+  "nnrt/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 40,
+   "heldHandSwitch": 0
   }
  },
  "history": [
@@ -4098,6 +4133,11 @@
   {
    "at": "2026-11-28T08:36",
    "reason": "新曲 3y3s を公開",
+   "changed": 5
+  },
+  {
+   "at": "2026-12-04T10:51",
+   "reason": "新曲 NNRT の行を足す",
    "changed": 5
   }
  ]
