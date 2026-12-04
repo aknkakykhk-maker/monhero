@@ -1523,7 +1523,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
     if (isStory) {
       const r = SUC.storyStep(s, c); if (!r.out || !r.out.ok) { onDone(run); return; }
       const tail = r.out.ep === 4 && r.out.end ? `${scene}.${r.out.end}` : `${scene}.${c}`;
-      setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [tail], before: s.stats, delta: r.out.delta || null, branch: !!r.out.branch, ...(r.out.ax3 || r.out.ax3End ? { ax3: 1, axc: c, ...(r.out.ax3End ? { ax3End: r.out.ax3End } : {}) } : {}), hp0: s.hp, st0: s.stress, ...gfxSnap(s) } } }); // r1115-056: 動いた数・結末の分かれ道も出す
+      setRun({ ...run, s: r.state, out: { ...o, picked: { scenes: [tail], before: s.stats, delta: r.out.delta || null, branch: !!r.out.branch, ...(r.out.ax3 || r.out.ax3End ? { ax3: 1, axc: c, ...(r.out.ax3End ? { ax3End: r.out.ax3End } : {}) } : {}), ...(s.ar3 === 1 ? { arc: c } : {}), hp0: s.hp, st0: s.stress, ...gfxSnap(s) } } }); // r1115-056: 動いた数・結末の分かれ道も出す
       return;
     }
     const r = SUC.events.pick(s, c); if (!r.out || !r.out.ok) return;
@@ -1561,6 +1561,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       {typeof MsxEvResult === 'function' && (!isStory || picked.delta) ? <MsxEvResult delta={picked.delta} hasStats={Object.keys(ups).length > 0} skip={typeof MsxGaugeFx === 'function' ? msxGfxItemsOf(picked, s).filter((x) => Math.round(x.from) !== Math.round(x.to)).map((x) => x.k) : null}/> : null}
       {isStory && Number.isInteger(o.ep) && o.ep < 4 && SUC.ASTORY && SUC.ASTORY.eps[o.ep] ? <MsxEvNext text={`第${o.ep + 1}話は ${Math.max(SUC.ASTORY.eps[o.ep].turn, s.turn + 1)}ターン目`}/> : null}
       {isStory && picked.ax3 && typeof MsxAxStory === 'function' ? <MsxAxStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}
+      {isStory && s.ar3 === 1 && typeof MsxArrStory === 'function' ? <MsxArrStory s={s} picked={picked} ep={o.ep} ctx={ctx}/> : null}
       {isStory && picked.branch ? <div className="v-log" data-msx-story-branch>🔀 この選び方で、<b className="ga">最後のお話(第4話)の結末</b>が変わる</div> : null}
       {gotGift ? <div className="v-log" data-msx-ev-gift>{msxItemIco(giftItem)} <b className="gu">{giftItem.name}</b> を手に入れた!(🎒持ち物に入った)<br/><small>{giftItem.desc}</small></div> : null}
       {picked.apt ? <div className="v-log" data-msx-ev-apt>📏 「{['零', '近', '中', '遠'][picked.apt.dist]}」の間合い適性が <b className="ga">{picked.apt.from} → {picked.apt.grade}</b> に上がった!</div> : null}
