@@ -1050,11 +1050,14 @@
     const learnable = (s, course) => techsOf(s.species).filter(t => canLearn(s, t)).map(t => ({ id: t.id, name: t.name, role: t.role, power: t.power, rank: techRank(t), miss: techMissOf(s, t.id), rate: r2(techRate(s, t, { course })), superRate: r2(techRate(s, t, { course, super: true })) }));
     const learnTech = (s, id, from) => { s.techs.push(id); s.mastery[id] = 0; if (from && !techById(s.species, id) && techById(from, id)) s.techFrom = { ...(s.techFrom && typeof s.techFrom === 'object' ? s.techFrom : {}), [id]: from }; };
     // 修行で上がる決まった数値(①行き先の基礎 + ②編成の得意。③の倍率はかける前)。画面の見通しにも使う
+    // β3 の育成(afit)では、修行の「編成の得意」の分も アシモンの効き方「相性(厳しめ)×0.85」と同じ数え方にする(r1204-003 案1・社長が選択)。
+    //   切の育成(afit が無い)は fit = null で、今と1点も違わない
+    const shugyoFitOf = (s) => (s && s.afit === 1 ? { apt: aptTop3(s.species) } : null);
     const shugyoGainOf = (s, course) => {
-      const F = SHUGYO.fixed; const o = Object.fromEntries(KEYS.map(k => [k, 0]));
+      const F = SHUGYO.fixed; const o = Object.fromEntries(KEYS.map(k => [k, 0])); const fit = shugyoFitOf(s);
       ((SHUGYO.courses[course] || SHUGYO.courses.fire).stages || []).forEach(pair => pair.forEach(k => { o[k] += F.base; }));
       KEYS.forEach(k => {
-        const c = (s.team || []).map(m => { const i = (m && Array.isArray(m.top) ? m.top : []).indexOf(k); return i < 0 || !m.stats ? 0 : num(m.stats[k]) * (F.pct[i] || 0); }).filter(v => v > 0).sort((x, y) => y - x);
+        const c = (s.team || []).map(m => { const i = (m && Array.isArray(m.top) ? m.top : []).indexOf(k); return i < 0 || !m.stats ? 0 : fitEff(num(m.stats[k]), k, fit) * (F.pct[i] || 0); }).filter(v => v > 0).sort((x, y) => y - x);
         let w = 1; c.forEach(v => { o[k] += v * w; w *= F.overlap; });
       });
       KEYS.forEach(k => { o[k] = Math.round(o[k] * 10) / 10; });
@@ -1063,10 +1066,10 @@
     // 修行の上がりの内訳(画面の演出用・2026-11-15 社長 r1115-060)。shugyoGainOf と同じ数え方で、能力ごとに
     //   { base: 行き先の基礎, team: [{ i: 編成の何番目, v: その子の分(重なりの 1/2 をかけた後), top: 得意の何位(0〜2) }] }
     const shugyoPartsOf = (s, course) => {
-      const F = SHUGYO.fixed; const o = Object.fromEntries(KEYS.map(k => [k, { base: 0, team: [] }]));
+      const F = SHUGYO.fixed; const o = Object.fromEntries(KEYS.map(k => [k, { base: 0, team: [] }])); const fit = shugyoFitOf(s);
       ((SHUGYO.courses[course] || SHUGYO.courses.fire).stages || []).forEach(pair => pair.forEach(k => { o[k].base += F.base; }));
       KEYS.forEach(k => {
-        const c = (s.team || []).map((m, i) => { const t = (m && Array.isArray(m.top) ? m.top : []).indexOf(k); return { i, top: t, v: t < 0 || !m.stats ? 0 : num(m.stats[k]) * (F.pct[t] || 0) }; }).filter(x => x.v > 0).sort((x, y) => y.v - x.v);
+        const c = (s.team || []).map((m, i) => { const t = (m && Array.isArray(m.top) ? m.top : []).indexOf(k); return { i, top: t, v: t < 0 || !m.stats ? 0 : fitEff(num(m.stats[k]), k, fit) * (F.pct[t] || 0) }; }).filter(x => x.v > 0).sort((x, y) => y.v - x.v);
         let w = 1; c.forEach(x => { o[k].team.push({ i: x.i, top: x.top, v: x.v * w }); w *= F.overlap; });
       });
       return o;
