@@ -40,6 +40,7 @@
 | --- | --- | --- |
 | HOME の parts 1行(同じ変更・同じ箱) | 421(選ばなかった名前の当たり 75本・版の印の2ファイル) | **35分5秒**(実測。長い検査の回し直しをやめる前。撮り比べの回し直し11分を除くと約24分) |
 | 同じ中身で打ち直し | 通った物は飛ばす | 落ちた物の分だけ |
+| この PR 自身(tools 13ファイル) | 460 | 21分24秒(NG 8・TIMEOUT 1。NG は全部 main でも落ちる物) |
 
 見込み(前回の記録から): parts 1ファイル(ミッション)2分 / data 1ファイル 2分 / docs だけ 1〜2分(どれも「いつも回す」が大半)。
 
@@ -55,12 +56,14 @@
 - `ui/rotation-height-check.js` … モンサクの手動の試合の技の一覧の窓(78vh まで・中は送れる・モンサクの中だけ)を確かめた一覧に足した
 - `novel/xmas-novel-bell-count-check.js` … 鐘の数の一覧(生成物)を `--write` で作り直した
 
-すぐ直せない物は `tools/run-checks-known-fail.json` に載せた(27本)。担当の部で直したら項目を消す。
+すぐ直せない物は `tools/run-checks-known-fail.json` に載せた(35本)。担当の部で直したら項目を消す。
 
 - モンサク: `battle/monsuc-arena-check.js`(技の札の字がはみ出す)・`boot/monsuc-story-wrap-check.js`(台詞の折れ1件)
 - 事件簿: `novel/xmas-novel-wrap-check.js`・`novel/xmas-novel-se-check.js`(glass-shatter の音が無い)・`battle/xmas-story-tab-browser-check.js`・`battle/xmas-flow-browser-check.js`
 - 助手の暮らし(16本): `assistant/assistant-life-*`・`assistant/life-peer-label-check.js` など。部屋の作りが変わったあと検査が追いついていない見込み
 - HOME まわり(5本): `assistant/assistant-life-home-layout-check.js`・`boot/home-screen-guide-check.js`・`mode/raid-jack-home-say-tap-check.js`・`assistant/assistant-life-home-faces-small-check.js`・`card/card-tour-home-browser-check.js`
+- 音・モンヒロビートほか(8本・この PR の検査で選ばれ、main の写しでも落ちた): `assistant/bubble-fold-all-check.js`・`mode/rhythm-flower3-event-check.js`・`ui/screen-effects-check.js`・`audio/auto-bgm-picker-browser-check.js`・`audio/title-bgm-check.js`・`audio/bgm-check.js`・`mode/rhythm-audio-meter-autofix-check.js`・`ui/rhythm-multi-assist-result-check.js`
+- `audio/rhythm-loudness-check.js` は 4組で同時に回すと10分の上限で TIMEOUT(元から落ちるかは未確認・印なし)
 - 印の付かない物(落ち方が「止まった場所」で控えの行が作れない): `assistant/assistant-life-ux3-check.js`(main でも落ちる)
 
 ## 5. 使い方

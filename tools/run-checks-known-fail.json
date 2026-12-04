@@ -263,6 +263,73 @@
     "✗ ⑦「結果を見る」で結果のタブが開いていない",
     "✗ ⑦ 大会の画面で戻ってもプロフィールに帰らない"
    ]
+  },
+  "assistant/bubble-fold-all-check.js": {
+   "since": "2026-12-04",
+   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
+   "lines": [
+    "NG  ① HOME の吹き出しはあり、💬▲ は付かない — {\"bubble\":false,\"fold\":false}",
+    "NG  ④ 読み込み直しても HOME の吹き出しはそのまま出る — {\"bubble\":false,\"fold\":false}"
+   ]
+  },
+  "mode/rhythm-flower3-event-check.js": {
+   "since": "2026-12-04",
+   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
+   "lines": [
+    "NG: D. 開催中は無料(鍵にならない)",
+    "1件 NG"
+   ]
+  },
+  "ui/screen-effects-check.js": {
+   "since": "2026-12-04",
+   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
+   "lines": [
+    "NG: 表の目印はすべて本体か切り出した画面にちょうど1つある — const done = totals && totals.a && totals.a[prep.tierIndex + 1](2件) / const done = totals && totals.a && totals.a[rr.tierIndex + 1](0件) / const done = totals && totals.a && totals.a[run.tierIndex + 1](0件)",
+    "NG: 表の件数と setTimeout の数が合っている — 本体と画面で 191 箇所 / 表 164 行",
+    "NG 2 件"
+   ]
+  },
+  "audio/auto-bgm-picker-browser-check.js": {
+   "since": "2026-12-04",
+   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
+   "lines": [
+    "NG: BGM設定を閉じられる"
+   ]
+  },
+  "audio/title-bgm-check.js": {
+   "since": "2026-12-04",
+   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
+   "lines": [
+    "NG  トップ画面へ進むとHOMEのBGMへ切り替わる — 既定は bgm-title.mp3 / いま bgm-dear-santa.mp3"
+   ]
+  },
+  "audio/bgm-check.js": {
+   "since": "2026-12-04",
+   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
+   "lines": [
+    "OK  デコードに失敗した曲が1つも無い — エラーなし",
+    "NG  BGMアレンジ画面を閉じられる",
+    "NG  アレンジで選んだ曲がHOMEで実際に鳴る — 再生開始なし"
+   ]
+  },
+  "mode/rhythm-audio-meter-autofix-check.js": {
+   "since": "2026-12-04",
+   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
+   "lines": [
+    "NG: crossing_field: 人が決めた値(178.97 BPM・4拍子)へ自動で直る — 89.49 BPM・4拍子(detected)",
+    "NG: crossing_field: 止める警告ではなく注意(meter-corrected)を出す",
+    "NG: six_eternel_beat: 人が決めた値(275.99 BPM・4拍子)へ自動で直る — 138.005 BPM・4拍子(detected)",
+    "NG: six_eternel_beat: 止める警告ではなく注意(meter-corrected)を出す — tempo-ambiguous / beat-weak",
+    "NG: --no-auto-meter なら直さず、止める警告のまま",
+    "✗ 5件NG"
+   ]
+  },
+  "ui/rhythm-multi-assist-result-check.js": {
+   "since": "2026-12-04",
+   "why": "main のままでも落ちる(r1204-047 で main の写しで確かめた・担当の部で直す)",
+   "lines": [
+    "NG: rot-iphone: 定型のあいさつが切れずに並び、🏆・チャットと重ならない — 「次いこう!」が切れる"
+   ]
   }
  }
 }
