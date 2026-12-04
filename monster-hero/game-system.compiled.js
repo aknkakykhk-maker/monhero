@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a49ba653a5e2698c
+// source-sha256: d9c0997dac7f9cf9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -256756,6 +256756,35 @@ const MSX_CSS = `
 .msx .v-ctag{display:inline-flex;align-items:center;justify-content:center;text-align:center;border:1px solid #475569;border-radius:99px;padding:1px 7px;font-size:10.5px;font-weight:900;line-height:1.5;color:#cbd5e1;white-space:nowrap;background:#0f172a}
 .msx .v-ctag.main{border-width:2px}
 .msx .v-combo-a{color:#94a3b8;font-size:10px;font-weight:900}
+.msx .v-ci{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.3em;height:1.3em;font-style:normal;font-size:1em;line-height:1;margin-right:2px}
+.msx .v-cn{line-height:1.3}.msx .v-cpre{margin-right:1px}.msx .v-cmk{margin-left:2px;font-size:1.05em}
+.msx .v-combo-r{display:grid;grid-template-columns:6.4em 1.1em minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center}
+.msx .v-combo-r .v-ctag{min-width:0;padding:2px 4px;font-size:11.5px}.msx .v-combo-r .v-combo-a{text-align:center}
+.msx .v-aidbox{scroll-behavior:auto}
+.msx .v-aidbox>*{flex:none}.msx .v-sc.v-sc-aid{height:178px}.msx .v-sc.v-sc-aid .pic{min-height:0;height:100%}
+.msx .v-sc.v-sc-aid .tx{display:flex;flex-direction:column;gap:4px;font-size:12px;overflow:hidden}
+.msx .v-sc.v-sc-aid .v-scby{display:block;font-size:11px;font-weight:900;color:#f9a8d4;line-height:1.2}
+.msx .v-sc.v-sc-aid h4{font-size:15px}
+.msx .v-sc.v-sc-aid .v-sclead{font-size:12px;line-height:1.45;color:#e2e8f0}
+.msx .v-sc.v-sc-aid .v-sctag{margin-top:auto;display:flex;align-items:center;gap:6px}.msx .v-sctagh{font-size:11px;font-weight:900;color:#f9a8d4}
+.msx .v-aidsum{gap:4px;background:#0f172a99;border:1px solid #3b3566;border-radius:10px;padding:6px 8px}
+.msx .v-aidsum-h{display:flex;align-items:center;justify-content:space-between;gap:6px}.msx .v-aidsum-h>b{color:#f9a8d4;font-size:12px}
+.msx .v-cmp-go{flex:none;min-height:30px;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:900;background:#f472b6;color:#fff;box-shadow:0 2px 0 #9d174d}
+.msx .v-aidrow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px;align-items:center;min-height:26px}
+.msx .v-aidh{font-size:11px;font-weight:900;color:#cbd5e1}
+.msx .v-aidpw .v-aidv small{min-height:2.8em}.msx .v-aidbox .v-kvperk{min-height:6.2em}
+@media (max-width:359px){.msx .v-sc.v-sc-aid{height:214px}.msx .v-sc.v-sc-aid .pic{width:32%}.msx .v-sc.v-sc-aid h4{font-size:14px}.msx .v-sc.v-sc-aid .v-sclead{font-size:11.5px;line-height:1.4}}
+.msx .v-aidv{min-width:0;font-size:12px;font-weight:800}.msx .v-aidv small{display:block;font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4}
+.msx .v-aidpwn{display:inline-flex;align-items:center;gap:3px;color:#fde047;font-size:13px}.msx .v-aidpwn i{font-style:normal}
+.msx .v-aidst{display:flex;flex-wrap:wrap;gap:4px}.msx .v-aidst .v-ctag{font-size:11.5px;padding:2px 6px}
+.msx .v-cmp-grid{display:grid;gap:6px 6px;align-items:center;margin-top:8px}
+.msx .v-cmp-face{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px;background:#0f172a;border:1px solid #475569;min-height:44px}
+.msx .v-cmp-face.on{border-color:#fde047;box-shadow:0 0 8px #fde04788}
+.msx .v-cmp-face img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top}.msx .v-cmp-face b{font-size:12px;color:#fff}
+.msx .v-cmp-h{font-size:11px;font-weight:900;color:#f9a8d4}
+.msx .v-cmp-c{min-width:0;display:flex;justify-content:center;text-align:center;font-size:12px;font-weight:800}
+.msx .v-cmp-pw{flex-direction:column;align-items:center;color:#fde047;line-height:1.3}.msx .v-cmp-pw i{font-style:normal;font-size:16px}
+.msx .v-cmp-st{flex-direction:column;align-items:center;gap:3px}.msx .v-cmp-st .v-ctag{font-size:11px;padding:1px 5px}.msx .v-cmp-none{color:#64748b}
 .msx .v-faces{display:flex;gap:5px;margin-top:6px}
 .msx .v-faces span,.msx .v-faces button{flex:1;min-width:0;position:relative}
 .msx .v-faces img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #475569;background:#312e5a}
@@ -260597,6 +260626,154 @@ function MsxSlotPicker({
     onClick: onClose
   }, "閉じる")));
 }
+const MSX_AID_POWER = Object.freeze({
+  mua: Object.freeze({
+    ico: '✨',
+    line: () => '遊ぶ・休む・褒めるでエールをため、トレーニング1回を大きく伸ばす'
+  }),
+  atsu: Object.freeze({
+    ico: '🔀',
+    line: SUC => `トレーニングで上がる3能力を、好きな3つに入れ替える(育成中${SUC && SUC.ARRANGE && SUC.ARRANGE.max || 3}回)`
+  }),
+  kiki: Object.freeze({
+    ico: '🔥',
+    line: () => '体力が多いときの一発で、主の能力を大きく伸ばす'
+  })
+});
+const msxAidTraits = (aid, SUC, on) => {
+  if (!on) return null;
+  const P = MSX_AID_POWER[aid];
+  const name = aid === 'atsu' ? typeof MSX_ARR_NAME === 'string' ? MSX_ARR_NAME : 'あつ流アレンジ' : typeof MSX_AX_NAME !== 'undefined' && MSX_AX_NAME[aid] ? MSX_AX_NAME[aid].name : '';
+  const T = SUC && SUC.AX3 && SUC.AX3[aid] && SUC.AX3[aid].train ? SUC.AX3[aid].train : {};
+  const v = k => Number.isFinite(Number(T[k])) ? Number(T[k]) : 0;
+  const sc = MSX_SCENARIOS.find(x => x.aid === aid);
+  return {
+    power: P && name ? {
+      ico: P.ico,
+      name,
+      line: P.line(SUC)
+    } : null,
+    up: MSX_STATS.filter(k => v(k) > 0).sort((a, b) => v(b) - v(a)),
+    down: MSX_STATS.filter(k => v(k) < 0).sort((a, b) => v(a) - v(b)),
+    tag: sc ? sc.tag : ''
+  };
+};
+const MsxStatTag = ({
+  k,
+  pre,
+  main,
+  mark
+}) => React.createElement("span", {
+  className: `v-ctag${main ? ' main' : ''}`,
+  style: main ? {
+    borderColor: MSX_STAT_COLOR[k],
+    color: MSX_STAT_COLOR[k],
+    background: `${MSX_STAT_COLOR[k]}1f`
+  } : {
+    color: MSX_STAT_COLOR[k]
+  }
+}, pre ? React.createElement("span", {
+  className: "v-cpre"
+}, pre) : null, React.createElement("i", {
+  className: "v-ci",
+  "aria-hidden": "true"
+}, MSX_STAT_ICON[k]), React.createElement("span", {
+  className: "v-cn"
+}, MSX_STAT_NAME[k]), mark ? React.createElement("span", {
+  className: "v-cmk"
+}, mark) : null);
+function MsxAidCompare({
+  aids,
+  cur,
+  SUC,
+  on,
+  onPick,
+  onClose
+}) {
+  const rows = aids.map(a => ({
+    a,
+    t: msxAidTraits(a, SUC, on) || {
+      power: null,
+      up: [],
+      down: [],
+      tag: (MSX_SCENARIOS.find(x => x.aid === a) || {}).tag || ''
+    }
+  }));
+  const tags = (list, mark) => list.length ? list.map(k => React.createElement(MsxStatTag, {
+    key: k,
+    k: k,
+    mark: mark
+  })) : React.createElement("span", {
+    className: "v-cmp-none"
+  }, "—");
+  return React.createElement("div", {
+    className: "msx-ov msx-fade",
+    "data-msx-aid-compare": true,
+    onClick: onClose
+  }, React.createElement("div", {
+    className: "msx-sheet msx-dt v-cmp",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("h3", null, "助手をくらべる"), React.createElement("div", {
+    className: "msx-note"
+  }, "顔を押すと、その助手を選べます"), React.createElement("div", {
+    className: "v-cmp-grid",
+    style: {
+      gridTemplateColumns: `4.2em repeat(${rows.length}, minmax(0, 1fr))`
+    }
+  }, React.createElement("span", null), rows.map(({
+    a
+  }) => React.createElement("button", {
+    type: "button",
+    key: a,
+    className: `v-cmp-face${a === cur ? ' on' : ''}`,
+    onClick: () => onPick(a),
+    "data-msx-aid-compare-pick": a
+  }, React.createElement("img", {
+    src: msxFace(a),
+    alt: ""
+  }), React.createElement("b", null, msxAidName(a)))), React.createElement("b", {
+    className: "v-cmp-h"
+  }, "難しさ"), rows.map(({
+    a,
+    t
+  }) => React.createElement("span", {
+    key: a,
+    className: "v-cmp-c"
+  }, React.createElement("span", {
+    className: "chip on"
+  }, t.tag))), on ? React.createElement(React.Fragment, null, React.createElement("b", {
+    className: "v-cmp-h"
+  }, "特別な力"), rows.map(({
+    a,
+    t
+  }) => React.createElement("span", {
+    key: a,
+    className: "v-cmp-c v-cmp-pw"
+  }, t.power ? React.createElement(React.Fragment, null, React.createElement("i", {
+    "aria-hidden": "true"
+  }, t.power.ico), t.power.name) : '—')), React.createElement("b", {
+    className: "v-cmp-h"
+  }, "得意"), rows.map(({
+    a,
+    t
+  }) => React.createElement("span", {
+    key: a,
+    className: "v-cmp-c v-cmp-st"
+  }, tags(t.up, '↑'))), React.createElement("b", {
+    className: "v-cmp-h"
+  }, "苦手"), rows.map(({
+    a,
+    t
+  }) => React.createElement("span", {
+    key: a,
+    className: "v-cmp-c v-cmp-st"
+  }, tags(t.down, '↓')))) : null), React.createElement("button", {
+    type: "button",
+    className: "msx-dt-close",
+    "data-msx-aid-compare-close": true,
+    onClick: onClose
+  }, "閉じる")));
+}
 function MsxGatherTable({
   members,
   SUC,
@@ -260798,6 +260975,11 @@ function MsxStart({
   const [aid, setAid] = useState('mua');
   const msxAidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a, debug === true);
   const [lockTalk, setLockTalk] = useState(0);
+  const [aidCmp, setAidCmp] = useState(false);
+  const aidBoxRef = useRef(null);
+  useEffect(() => {
+    if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0;
+  }, [aid, step]);
   const betaCtx = {
     callName: callNameOf ? callNameOf('mua') : '',
     bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1),
@@ -261356,6 +261538,9 @@ function MsxStart({
     }));
   } else if (step === 2) {
     const combo = SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid];
+    const aidList = MSX_SCENARIOS.filter(x => msxAidOpen(x.aid)).map(x => x.aid);
+    const aidB3 = b3Rel || debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+    const aidTr = msxAidTraits(aid, SUC, aidB3);
     body = React.createElement(React.Fragment, null, React.createElement("div", {
       className: "v-h"
     }, "どの助手と育てる?", React.createElement("small", null, "助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる")), React.createElement("div", {
@@ -261364,7 +261549,10 @@ function MsxStart({
       type: "button",
       key: x.aid,
       className: aid === x.aid ? 'on' : '',
-      onClick: () => setAid(x.aid)
+      onClick: () => {
+        setAid(x.aid);
+        if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0;
+      }
     }, React.createElement("img", {
       src: msxFace(x.aid),
       alt: msxAidName(x.aid)
@@ -261385,7 +261573,8 @@ function MsxStart({
         alt: ""
       }))), React.createElement("b", null, "ほかの助手 ", soon.length, "人は準備中")) : null;
     })()), React.createElement("div", {
-      className: "v-card sel",
+      ref: aidBoxRef,
+      className: "v-card sel v-aidbox",
       style: {
         flex: '1 1 0',
         minHeight: 0,
@@ -261393,9 +261582,10 @@ function MsxStart({
         flexDirection: 'column',
         gap: 6,
         overflowY: 'auto'
-      }
+      },
+      "data-msx-aid-box": aid
     }, React.createElement("div", {
-      className: "v-sc"
+      className: "v-sc v-sc-aid"
     }, React.createElement("div", {
       className: "pic"
     }, React.createElement("img", {
@@ -261403,28 +261593,69 @@ function MsxStart({
       alt: ""
     })), React.createElement("div", {
       className: "tx"
-    }, React.createElement("h4", {
+    }, React.createElement("small", {
+      className: "v-scby"
+    }, msxAidName(aid), "編"), React.createElement("h4", {
       style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
-    }, React.createElement("small", null, msxAidName(aid), "編"), String(sc.title).split('ヒーローズファイナル').map((t, i) => React.createElement(React.Fragment, {
+    }, String(sc.title).split('ヒーローズファイナル').map((t, i) => React.createElement(React.Fragment, {
       key: i
     }, i ? React.createElement("span", {
       style: {
         whiteSpace: 'nowrap'
       }
     }, "ヒーローズファイナル") : null, typeof jaWrap === 'function' ? jaWrap(t) : t))), React.createElement("div", {
-      style: {
-        marginTop: 4,
-        ...(typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : {})
-      }
+      className: "v-sclead",
+      style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
     }, typeof jaWrap === 'function' ? jaWrap(sc.lead) : sc.lead), React.createElement("div", {
-      style: {
-        marginTop: 5
-      }
+      className: "v-sctag"
     }, React.createElement("span", {
+      className: "v-sctagh"
+    }, "難しさ"), React.createElement("span", {
       className: "chip on"
-    }, sc.tag)))), React.createElement("div", {
+    }, sc.tag)))), aidTr ? React.createElement("div", {
+      className: "v-kv v-kvst v-aidsum",
+      "data-msx-aid-traits": aid
+    }, React.createElement("div", {
+      className: "v-aidsum-h"
+    }, React.createElement("b", null, "助手ごとの違い"), aidList.length > 1 ? React.createElement("button", {
+      type: "button",
+      className: "v-cmp-go",
+      onClick: () => setAidCmp(true),
+      "data-msx-aid-compare-open": true
+    }, "くらべる") : null), React.createElement("div", {
+      className: "v-aidrow v-aidpw"
+    }, React.createElement("span", {
+      className: "v-aidh"
+    }, "特別な力"), React.createElement("span", {
+      className: "v-aidv"
+    }, aidTr.power ? React.createElement(React.Fragment, null, React.createElement("b", {
+      className: "v-aidpwn"
+    }, React.createElement("i", {
+      "aria-hidden": "true"
+    }, aidTr.power.ico), aidTr.power.name), React.createElement("small", null, aidTr.power.line)) : '—')), React.createElement("div", {
+      className: "v-aidrow"
+    }, React.createElement("span", {
+      className: "v-aidh"
+    }, "得意"), React.createElement("span", {
+      className: "v-aidv v-aidst"
+    }, aidTr.up.length ? aidTr.up.map(k => React.createElement(MsxStatTag, {
+      key: k,
+      k: k,
+      mark: "↑"
+    })) : '—')), React.createElement("div", {
+      className: "v-aidrow"
+    }, React.createElement("span", {
+      className: "v-aidh"
+    }, "苦手"), React.createElement("span", {
+      className: "v-aidv v-aidst"
+    }, aidTr.down.length ? aidTr.down.map(k => React.createElement(MsxStatTag, {
+      key: k,
+      k: k,
+      mark: "↓"
+    })) : '—'))) : null, React.createElement("div", {
       className: "v-kv v-kvst"
     }, React.createElement("b", null, "助手の効き"), React.createElement("span", {
+      className: "v-kvperk",
       style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
     }, typeof jaWrap === 'function' ? jaWrap(sc.perk) : sc.perk, React.createElement("small", {
       className: "v-kvsub"
@@ -261436,22 +261667,16 @@ function MsxStart({
     }, MSX_STATS.map(k => React.createElement("div", {
       key: k,
       className: "v-combo-r"
-    }, React.createElement("span", {
-      className: "v-ctag main",
-      style: {
-        borderColor: MSX_STAT_COLOR[k],
-        color: MSX_STAT_COLOR[k],
-        background: `${MSX_STAT_COLOR[k]}1f`
-      }
-    }, MSX_STAT_ICON[k], MSX_STAT_NAME[k]), React.createElement("span", {
+    }, React.createElement(MsxStatTag, {
+      k: k,
+      main: true
+    }), React.createElement("span", {
       className: "v-combo-a"
-    }, "→"), combo[k].map(c => React.createElement("span", {
+    }, "→"), combo[k].map(c => React.createElement(MsxStatTag, {
       key: c,
-      className: "v-ctag",
-      style: {
-        color: MSX_STAT_COLOR[c]
-      }
-    }, "+", MSX_STAT_ICON[c], MSX_STAT_NAME[c])))))), React.createElement("div", {
+      k: c,
+      pre: "+"
+    })))))), React.createElement("div", {
       className: "v-kv v-kvst"
     }, React.createElement("b", null, "初めの親密度"), React.createElement("span", null, React.createElement("b", {
       className: "v-kvnum"
@@ -261475,6 +261700,17 @@ function MsxStart({
     }), React.createElement("div", {
       className: "bub f1"
     }, "「", sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!'), "」"))));
+    if (aidCmp) body = React.createElement(React.Fragment, null, body, React.createElement(MsxAidCompare, {
+      aids: aidList,
+      cur: aid,
+      SUC: SUC,
+      on: aidB3,
+      onPick: a => {
+        setAid(a);
+        setAidCmp(false);
+      },
+      onClose: () => setAidCmp(false)
+    }));
     go = `${msxAidName(aid)}編にする ▶`;
   } else if (step === 3) {
     const has = id => meta.items && meta.items[id] || 0;
