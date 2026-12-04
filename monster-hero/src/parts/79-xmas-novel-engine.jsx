@@ -605,6 +605,31 @@ const xmasNovelEndingAhead = (script, to) => {
   }
   return null;
 };
+// 上の xmasNovelEndingAhead の広い版(r1204-034 社長「名指しの結末の分かれ方」・見取り図と綴じた結末の「分かれる所」に使う)。
+//   ① 行き先が行ID(DM-9-2-5 など)なら、その行のある場面の、その行から先を読む
+//   ② 外しても話が進む突きつけ(pass・行き先を持たない Q11b など)は、分かれ道ではないので通り抜ける
+//   強制バッドの印(上の関数)の働きは変えない
+const xmasNovelQPassable = (r) => !!(r && r.t === 'q' && r.kind === 'present' && !r.route && !(Array.isArray(r.options) && r.options.length)
+  && !Object.values(r.replies || {}).some((l) => Array.isArray(l) && l.some((x) => x && x.to)));
+const xmasNovelEndingAheadPass = (script, to) => {
+  let s = to ? xmasNovelSceneById(script, to) : null;
+  let from = 0;
+  if (!s && to) { const hit = xmasNovelFindRow(script, to); if (hit) { s = hit.scene; from = hit.idx; } }
+  for (let k = 0; s && k < 12; k += 1) {
+    if (s.ending && s.ending.id) return s.ending.id;
+    if ((s.rows || []).some((r, i) => i >= from && r && r.t === 'q' && !xmasNovelQPassable(r))) return null;
+    from = 0;
+    s = typeof s.next === 'string' ? xmasNovelSceneById(script, s.next) : null;
+  }
+  return null;
+};
+// 推理を引っ張る人の名前(r1204-034)。主役の探偵(f_DET)がいればその子、いなければ A1 の派の主(あつ/ソラシド)。派も無ければ ''
+const xmasNovelLeadNameOf = (cur) => {
+  const d = xmasNovelDetectiveOf(cur);
+  if (d) return d.name;
+  const v = cur && cur.flags && Number.isFinite(cur.flags.f_A1) ? cur.flags.f_A1 : 0;
+  return v === 2 ? 'ソラシド' : v === 1 ? 'あつ' : '';
+};
 // 手がかり帳のうち、問いで突きつけられる物(q.narrow があれば、その候補だけ・r1126-099 追記1)。絞った結果に正解が無ければ全部
 const xmasNovelPresentable = (q, clues) => {
   const list = Array.isArray(clues) ? clues : [];

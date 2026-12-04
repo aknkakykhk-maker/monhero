@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fa1408d95690b683
+// source-sha256: b640db31cbde403a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -118361,6 +118361,31 @@ const xmasNovelEndingAhead = (script, to) => {
   }
   return null;
 };
+const xmasNovelQPassable = r => !!(r && r.t === 'q' && r.kind === 'present' && !r.route && !(Array.isArray(r.options) && r.options.length) && !Object.values(r.replies || {}).some(l => Array.isArray(l) && l.some(x => x && x.to)));
+const xmasNovelEndingAheadPass = (script, to) => {
+  let s = to ? xmasNovelSceneById(script, to) : null;
+  let from = 0;
+  if (!s && to) {
+    const hit = xmasNovelFindRow(script, to);
+    if (hit) {
+      s = hit.scene;
+      from = hit.idx;
+    }
+  }
+  for (let k = 0; s && k < 12; k += 1) {
+    if (s.ending && s.ending.id) return s.ending.id;
+    if ((s.rows || []).some((r, i) => i >= from && r && r.t === 'q' && !xmasNovelQPassable(r))) return null;
+    from = 0;
+    s = typeof s.next === 'string' ? xmasNovelSceneById(script, s.next) : null;
+  }
+  return null;
+};
+const xmasNovelLeadNameOf = cur => {
+  const d = xmasNovelDetectiveOf(cur);
+  if (d) return d.name;
+  const v = cur && cur.flags && Number.isFinite(cur.flags.f_A1) ? cur.flags.f_A1 : 0;
+  return v === 2 ? 'ソラシド' : v === 1 ? 'あつ' : '';
+};
 const xmasNovelPresentable = (q, clues) => {
   const list = Array.isArray(clues) ? clues : [];
   if (!q || !Array.isArray(q.narrow) || !q.narrow.length) return list;
@@ -191389,7 +191414,11 @@ const XmasNovelScreen = ({
     }
   }, q.label && React.createElement("div", {
     className: "mh-nv-serif text-[11px] font-black text-rose-200"
-  }, q.label), xmasNovelWrap(xmasNovelFill(q.x, playerName))), React.createElement("div", {
+  }, q.label), xmasNovelWrap(xmasNovelFill(q.x, playerName)), typeof XmasNovelSplitNote === 'function' && React.createElement(XmasNovelSplitNote, {
+    script: S,
+    q: q,
+    cur: st.cur
+  })), React.createElement("div", {
     className: "mh-nv-scroll"
   }, React.createElement(XmasNovelCast, {
     picked: picked ? picked.key : '',
@@ -191420,7 +191449,12 @@ const XmasNovelScreen = ({
   }, "話をもう1度見る")), q && q.kind === 'action' && React.createElement(React.Fragment, null, React.createElement("div", {
     "data-xmas-novel-question": q.id,
     className: "mh-nv-plain mh-nv-serif mh-nv-gold mb-3 text-[17px] font-black"
-  }, xmasNovelWrap(xmasNovelFill(q.x, playerName))), React.createElement("div", {
+  }, xmasNovelWrap(xmasNovelFill(q.x, playerName))), typeof XmasNovelSplitNote === 'function' && React.createElement(XmasNovelSplitNote, {
+    script: S,
+    q: q,
+    cur: st.cur,
+    below: true
+  }), React.createElement("div", {
     className: "space-y-2.5"
   }, (() => {
     const opts = xmasNovelOptionsOf(q, xmasNovelCtx(S, st.cur, save.endings, save.read));
@@ -192156,6 +192190,7 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-way li b { display: block; font-size: 12px; color: #9fb0d8; }
 .mh-nvm-need { display: block; }
 .mh-nvm-need[data-ok] { color: #8fd6a8; }
+.mh-nvm-need[data-split] { color: #f0d9a8; }
 .mh-nvm-need i { display: inline-block; width: 8px; height: 14px; margin-right: 4px; background: var(--rb); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%); vertical-align: -2px; }
 .mh-nvm-more { margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px dashed #e8c873; font-size: 14px; line-height: 1.6; }
 .mh-nvm-more b { display: block; font-size: 12px; color: #e8c873; }
@@ -192244,9 +192279,9 @@ const xmasNovelMapModel = script => {
       });
     });
     tos.forEach(to => {
-      const sc = xmasNovelSceneById(script, to);
+      const sc = xmasNovelSceneById(script, to) || ((typeof xmasNovelFindRow === 'function' ? xmasNovelFindRow(script, to) : null) || {}).scene || null;
       if (!sc || sc.chapter !== chId && laneChapters.has(sc.chapter)) return;
-      const e = xmasNovelEndingAhead(script, to);
+      const e = typeof xmasNovelEndingAheadPass === 'function' ? xmasNovelEndingAheadPass(script, to) : xmasNovelEndingAhead(script, to);
       if (e && !out.includes(e)) out.push(e);
     });
     return out;
@@ -192839,6 +192874,8 @@ const XmasNovelMap = ({
   const seenCount = Object.keys(model.endInfo).filter(e => endings.includes(e)).length;
   const unreadAll = todo.total + todo.unread + todo.veiled;
   const pickedSnap = pick ? pick.jump.cur : null;
+  const pickLead = pickedSnap && typeof xmasNovelLeadNameOf === 'function' ? xmasNovelLeadNameOf(pickedSnap) : '';
+  const pickSplit = !!(pick && pick.q && typeof xmasNovelEndsSplitOf === 'function' && (xmasNovelEndsSplitOf(script).byQ[pick.q.id] || []).length);
   const chOfNode = n => {
     const sc = n ? xmasNovelSceneById(script, n.scene) : null;
     return sc ? model.chapters[sc.chapter] : null;
@@ -192897,9 +192934,10 @@ const XmasNovelMap = ({
     const q = n.q || {};
     if (n.id === 'A1') return 'どちらの推理に乗るか決めるとき';
     if (q.kind === 'present') return '推理の問いに答えるとき';
-    if (q.kind === 'person') return '誰かの名を挙げるとき';
+    if (q.kind === 'person') return q.label ? `${q.label}で、誰かの名を挙げるとき` : '誰かの名を挙げるとき';
     return 'ある決断をするとき';
   };
+  const splitOf = e => typeof xmasNovelEndsSplitFor === 'function' ? xmasNovelEndsSplitFor(script, e) : [];
   const todoOf = e => {
     for (const g of todo.groups) {
       const t = g.list.find(x => x.e === e);
@@ -193265,6 +193303,7 @@ const XmasNovelMap = ({
     const inArc = !!(t.gate && t.gate.arc);
     const where = w.node ? `${bg ? `${bg.replace(/のあたり$/, '')}で、` : ''}${nodeProse(w.node)}` : `${bg ? `${bg.replace(/のあたり$/, '')}の、` : ''}まだ読んでいない場面で`;
     const need = t.lines.filter(l => !l.ok);
+    const split = splitOf(t.e);
     return React.createElement("button", {
       type: "button",
       key: t.e,
@@ -193281,7 +193320,11 @@ const XmasNovelMap = ({
       className: "mh-nvm-todo-p"
     }, xmasNovelWrap(where), inArc ? React.createElement("small", {
       className: "mh-nvm-todo-s"
-    }, "その先に続く、別の話の中で") : null), need.length > 0 ? React.createElement("span", {
+    }, "その先に続く、別の話の中で") : null, split.map(x => x.when.length ? React.createElement("small", {
+      key: x.g.key,
+      className: "mh-nvm-todo-s",
+      "data-xmas-novel-map-todo-split": x.total
+    }, xmasNovelWrap(`⑂ ${x.when.join('/')}`)) : null)), need.length > 0 ? React.createElement("span", {
       className: "mh-nvm-todo-c"
     }, "封じられた頁 ― 開くには: ", need.map(l => l.text).join('・')) : React.createElement("span", {
       className: "mh-nvm-todo-go"
@@ -193372,7 +193415,12 @@ const XmasNovelMap = ({
       "data-step": "2"
     }, React.createElement("b", null, "分かれるとき"), xmasNovelWrap(w.node ? nodeProse(w.node) : 'まだ読んでいない場面で'), t.gate && t.gate.arc ? React.createElement("small", {
       className: "mh-nvm-todo-s"
-    }, xmasNovelWrap('その先に続く、別の話の中で')) : null), React.createElement("li", {
+    }, xmasNovelWrap('その先に続く、別の話の中で')) : null, splitOf(t.e).map(x => React.createElement("span", {
+      key: x.g.key,
+      className: "mh-nvm-need",
+      "data-split": "",
+      "data-xmas-novel-map-way-split": x.total
+    }, xmasNovelWrap(`⑂ ${xmasNovelEndsSplitChoiceName(x.g)}から、結末が${x.total}つに分かれます。${x.when.length ? `この頁へは: ${x.when.join('/')}` : ''}`)))), React.createElement("li", {
       "data-step": "3"
     }, React.createElement("b", null, "開く条件"), t.lines.length ? t.lines.map(l => React.createElement("span", {
       key: l.key,
@@ -193520,7 +193568,11 @@ const XmasNovelMap = ({
     className: "mh-nv-serif"
   }, xmasNovelWrap(pick.title)), pick.q && pick.q.x ? React.createElement("div", {
     className: "mh-nvm-q"
-  }, xmasNovelWrap(xmasNovelFill(pick.q.x, playerName))) : null, React.createElement("ul", null, React.createElement("li", null, "・手がかり帳: ", (pickedSnap.clues || []).length, "個(その時のまま)"), React.createElement("li", null, "・登場人物パネル・選んだ派も、その時のまま"), React.createElement("li", null, "・一発で当てた記録・見たエンドは消えません")), React.createElement("button", {
+  }, xmasNovelWrap(xmasNovelFill(pick.q.x, playerName))) : null, React.createElement("ul", null, React.createElement("li", null, "・手がかり帳: ", (pickedSnap.clues || []).length, "個(その時のまま)"), React.createElement("li", null, "・登場人物パネル・選んだ派も、その時のまま"), pickLead ? React.createElement("li", {
+    "data-xmas-novel-map-sheet-lead": ""
+  }, "・推理を引っ張る人: ", pickLead, "(その時のまま)") : null, pickSplit ? React.createElement("li", {
+    "data-xmas-novel-map-sheet-split": ""
+  }, "・", xmasNovelWrap('この選択の先の結末は、推理を引っ張る人で変わります')) : null, React.createElement("li", null, "・一発で当てた記録・見たエンドは消えません")), React.createElement("button", {
     type: "button",
     className: "mh-nvm-btn",
     "data-main": "",
@@ -194529,6 +194581,15 @@ const XMAS_NOVEL_ENDS_CSS = `
 .mh-nve-p .chn { position: absolute; inset: 4px 0 0; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: rgba(226,217,196,.42); }
 .mh-nve-p[data-hint]:active { transform: translateY(1px) scale(.97); }
 .mh-nve-file[data-hint] .nm { color: #8a8170; letter-spacing: .2em; }
+.mh-nve-p .fk { position: absolute; right: 1px; top: 6px; z-index: 1; font-size: 10px; font-weight: 900; line-height: 1; color: #f0d9a8; text-shadow: 0 0 2px #000, 0 0 3px #000; pointer-events: none; }
+.mh-nve-split { margin-top: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.65; background: rgba(0,0,0,.4); box-shadow: inset 2px 0 0 #f0d9a8; }
+.mh-nve-split .h { font-size: 11px; font-weight: 900; letter-spacing: .12em; color: #f0d9a8; }
+.mh-nve-split .h .n { margin-left: 6px; letter-spacing: 0; color: #a59c87; }
+.mh-nve-split .me { color: #f3e7cc; font-weight: 800; }
+.mh-nve-split li { display: flex; gap: 6px; align-items: baseline; }
+.mh-nve-split li .mk { flex: none; width: 1.1em; text-align: center; color: #7d776c; font-size: 10px; }
+.mh-nve-split li[data-ok] .mk { color: #e8c873; }
+.mh-nve-split li small { display: block; font-size: 10.5px; color: #a59c87; }
 .mh-nve-leg { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 10.5px; color: #a59c87; align-items: center; }
 .mh-nve-leg > span { display: flex; align-items: center; gap: 5px; }
 .mh-nve-leg .mh-nve-p { width: 14px; height: 19px; transform: none; }
@@ -194928,6 +194989,36 @@ const xmasNovelEndsGateOf = script => {
       });
     });
   });
+  xmasNovelScenes(script).forEach(s => {
+    if (s.chapter === 'END' || s.ending && s.ending.id) return;
+    (s.rows || []).forEach(r => {
+      if (!r || r.t !== 'q') return;
+      const base = [...xmasNovelEndsGateMin(s.cond), ...xmasNovelEndsGateMin(r.c)];
+      const tos = [...(Array.isArray(r.options) ? r.options : []).map(o => o && typeof o.to === 'string' ? {
+        to: o.to,
+        add: xmasNovelEndsGateMin(o.c)
+      } : null), ...Object.values(r.route || {}).map(to => typeof to === 'string' ? {
+        to,
+        add: []
+      } : null)].filter(Boolean);
+      tos.forEach(({
+        to,
+        add
+      }) => {
+        const first = xmasNovelSceneById(script, to);
+        if (first && first.chapter === 'END') return;
+        const ids = [to, ...xmasNovelScenes(script).filter(x => x.id !== to && xmasNovelSceneBase(x.id) === xmasNovelSceneBase(to)).map(x => x.id)];
+        ids.forEach(id => {
+          const e = xmasNovelEndingAheadPass(script, id);
+          if (e && !map[e]) map[e] = {
+            atoms: [...new Set([...base, ...add])],
+            scene: s,
+            arc: false
+          };
+        });
+      });
+    });
+  });
   xmasNovelEndsGateCache = {
     script,
     map
@@ -194972,6 +195063,180 @@ const xmasNovelEndsPlaceText = (script, gate, ch) => {
   const bg = /^[\x00-\x7f]*$/.test(bg0) ? '' : bg0;
   return `${xmasNovelEndsChName(c)}${bg ? `、${bg}のあたり` : ''}${gate && gate.arc ? 'から入る話の中で分かれる' : 'で分かれる'}`;
 };
+const XMAS_NOVEL_SPLIT_COMBOS = Object.freeze([[0, 1], [0, 2], [1, 1], [2, 2], [3, 1], [3, 2]]);
+let xmasNovelEndsSplitCache = null;
+const xmasNovelEndsSplitOf = script => {
+  if (xmasNovelEndsSplitCache && xmasNovelEndsSplitCache.script === script) return xmasNovelEndsSplitCache.map;
+  const groups = {};
+  const aheadAll = to => {
+    const e0 = xmasNovelEndingAheadPass(script, to);
+    if (e0) return [{
+      e: e0,
+      after: false
+    }];
+    const out = [];
+    const seen = new Set();
+    const todo = [to];
+    while (todo.length && seen.size < 40) {
+      const id = todo.shift();
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const e = xmasNovelEndingAheadPass(script, id);
+      if (e) {
+        if (!out.some(x => x.e === e)) out.push({
+          e,
+          after: true
+        });
+        continue;
+      }
+      let s = xmasNovelSceneById(script, id);
+      let from = 0;
+      if (!s) {
+        const hit = xmasNovelFindRow(script, id);
+        if (!hit) continue;
+        s = hit.scene;
+        from = hit.idx;
+      }
+      if (s.ending) continue;
+      const q = (s.rows || []).find((r, i) => i >= from && r && r.t === 'q' && !xmasNovelQPassable(r));
+      if (!q) {
+        if (typeof s.next === 'string') todo.push(s.next);
+        continue;
+      }
+      (q.options || []).forEach(o => {
+        if (o && typeof o.to === 'string') todo.push(o.to);
+      });
+      Object.values(q.route || {}).forEach(t => {
+        if (typeof t === 'string') todo.push(t);
+      });
+    }
+    return out;
+  };
+  xmasNovelScenes(script).forEach(s => {
+    if (s.ending && s.ending.id) return;
+    (s.rows || []).forEach(r => {
+      if (!r || r.t !== 'q') return;
+      const dests = [...(Array.isArray(r.options) ? r.options.map((o, i) => [String(i), o && o.to]) : []), ...Object.entries(r.route || {})].filter(([, to]) => typeof to === 'string' && to && to !== 'END');
+      dests.forEach(([pick, to]) => {
+        const per = {};
+        XMAS_NOVEL_SPLIT_COMBOS.forEach(([v, a]) => {
+          const ctx = {
+            flags: {
+              f_DET: v,
+              f_A1: a
+            },
+            clues: [],
+            score: 0,
+            endings: [],
+            read: []
+          };
+          const sc = xmasNovelSceneById(script, to) ? xmasNovelResolveScene(script, to, ctx) : null;
+          const list = sc ? aheadAll(sc.id) : xmasNovelFindRow(script, to) ? aheadAll(to) : [];
+          list.forEach(({
+            e,
+            after
+          }) => {
+            const m = per[e] || (per[e] = {
+              e,
+              combos: [],
+              after
+            });
+            m.combos.push([v, a]);
+          });
+        });
+        const ms = Object.values(per);
+        if (!ms.length) return;
+        const key = r.kind === 'person' ? `p|${r.label || r.id}|${pick}` : `q|${r.id}|${pick}`;
+        const g = groups[key] || (groups[key] = {
+          key,
+          kind: r.kind,
+          label: r.label || '',
+          members: []
+        });
+        ms.forEach(m => {
+          if (!g.members.some(x => x.e === m.e && x.q === r.id)) g.members.push({
+            ...m,
+            q: r.id,
+            scene: s.id,
+            ch: s.chapter
+          });
+        });
+      });
+    });
+  });
+  const comboKey = m => m.combos.map(c => c.join('')).join(',');
+  const byEnd = {};
+  const byQ = {};
+  Object.values(groups).forEach(g => {
+    const direct = g.members.filter(m => !m.after);
+    const es = new Set(direct.map(m => m.e));
+    const ways = new Set(direct.map(m => `${m.q}|${comboKey(m)}`));
+    if (es.size < 2 || ways.size < 2) {
+      delete groups[g.key];
+      return;
+    }
+    g.members.forEach(m => {
+      byEnd[m.e] = byEnd[m.e] || [];
+      if (!byEnd[m.e].includes(g.key)) byEnd[m.e].push(g.key);
+    });
+    [...new Set(g.members.map(m => m.q))].forEach(qid => {
+      const inQ = g.members.filter(m => m.q === qid);
+      if (new Set(inQ.map(comboKey)).size > 1) {
+        byQ[qid] = byQ[qid] || [];
+        if (!byQ[qid].includes(g.key)) byQ[qid].push(g.key);
+      }
+    });
+  });
+  const map = {
+    groups,
+    byEnd,
+    byQ
+  };
+  xmasNovelEndsSplitCache = {
+    script,
+    map
+  };
+  return map;
+};
+const xmasNovelEndsSplitWho = combos => {
+  const names = [];
+  (combos || []).forEach(([v, a]) => {
+    const d = typeof XMAS_NOVEL_DETECTIVES !== 'undefined' ? XMAS_NOVEL_DETECTIVES.find(x => x.v === v) : null;
+    const n = d ? d.name : a === 2 ? 'ソラシド' : 'あつ';
+    if (!names.includes(n)) names.push(n);
+  });
+  return names;
+};
+const xmasNovelEndsSplitChoiceName = g => g.kind === 'person' ? `${g.label || '推理'}の同じ名指し` : '同じ選択肢';
+const xmasNovelEndsSplitWhen = (script, g, m) => {
+  const chs = xmasNovelChapters(script);
+  const qs = [...new Set(g.members.map(x => x.q))];
+  const parts = [];
+  if (qs.length > 1) {
+    const c = chs.find(x => x.id === m.ch);
+    const cn = c && c.id !== 'END' && !c.outside ? xmasNovelEndsChName(c) : '編の中';
+    parts.push(`${cn}の${g.label || '分かれ道'}で`);
+  }
+  const inQ = g.members.filter(x => x.q === m.q);
+  if (new Set(inQ.map(x => x.combos.map(c => c.join('')).join(','))).size > 1) parts.push(`推理を引っ張るのが ${xmasNovelEndsSplitWho(m.combos).join('・')} の周`);
+  if (m.after) parts.push('そのあと、もう一度選ぶ所がある');
+  return parts.join('、');
+};
+const xmasNovelEndsSplitFor = (script, e) => {
+  const sp = xmasNovelEndsSplitOf(script);
+  return (sp.byEnd[e] || []).map(key => {
+    const g = sp.groups[key];
+    const mine = g.members.filter(m => m.e === e);
+    const others = g.members.filter(m => m.e !== e).filter((m, i, a) => a.findIndex(x => x.e === m.e) === i);
+    return {
+      g,
+      mine,
+      others,
+      when: mine.map(m => xmasNovelEndsSplitWhen(script, g, m)).filter(Boolean),
+      total: new Set(g.members.map(m => m.e)).size
+    };
+  });
+};
 const xmasNovelEndNoteOf = id => {
   const n = typeof XMAS_NOVEL_END_NOTES !== 'undefined' ? XMAS_NOVEL_END_NOTES[id] : null;
   return n && typeof n.t === 'string' && n.t ? n : null;
@@ -195008,6 +195273,46 @@ const XmasNovelEndShelf = ({
   const afterG = endings.includes('END-G');
   const chOf = useMemo(() => xmasNovelEndsChapterOf(script), [script]);
   const gates = useMemo(() => xmasNovelEndsGateOf(script), [script]);
+  const split = useMemo(() => xmasNovelEndsSplitOf(script), [script]);
+  const isSplit = id => !!(split.byEnd[id] && split.byEnd[id].length);
+  const nonMain = useMemo(() => new Set(shelves.filter(s => s.id !== 'main').flatMap(s => s.list.map(e => e.id))), [shelves]);
+  const endName = id => {
+    for (const s of shelves) {
+      const e = s.list.find(x => x.id === id);
+      if (e) return e.name || '';
+    }
+    return '';
+  };
+  const splitBlock = id => xmasNovelEndsSplitFor(script, id).map(x => {
+    const ids = [...new Set(x.g.members.map(m => m.e))];
+    const seenN = ids.filter(e => endings.includes(e)).length;
+    return React.createElement("div", {
+      key: x.g.key,
+      className: "mh-nve-split",
+      "data-xmas-novel-ending-split": x.total
+    }, React.createElement("div", {
+      className: "mh-nv-serif h"
+    }, "⑂ ", xmasNovelWrap(`${xmasNovelEndsSplitChoiceName(x.g)}から分かれる結末`), React.createElement("span", {
+      className: "n"
+    }, seenN, "/", x.total, " 綴じた")), x.when.length ? React.createElement("p", {
+      className: "mt-1 me"
+    }, xmasNovelWrap(`この頁: ${x.when.join('/')}`)) : null, React.createElement("ul", {
+      className: "mt-1"
+    }, x.others.map(m => {
+      const seen = endings.includes(m.e);
+      const hide = !seen && !afterG && nonMain.has(m.e);
+      const when = hide ? '' : xmasNovelEndsSplitWhen(script, x.g, m);
+      return React.createElement("li", {
+        key: m.e,
+        "data-ok": seen ? '' : undefined,
+        "data-xmas-novel-ending-split-other": m.e
+      }, React.createElement("span", {
+        className: "mk"
+      }, seen ? '綴' : '・'), React.createElement("span", {
+        className: "tx"
+      }, xmasNovelWrap(seen ? `「${endName(m.e)}」` : 'まだ白紙の頁'), when ? React.createElement("small", null, xmasNovelWrap(when)) : null));
+    })));
+  });
   return React.createElement(React.Fragment, null, inRead && React.createElement("div", {
     className: "mh-nve-dim",
     onClick: onBack
@@ -195132,7 +195437,11 @@ const XmasNovelEndShelf = ({
           })
         }, React.createElement("span", {
           className: "mh-nv-serif chn"
-        }, xmasNovelEndsChShort(ch)));
+        }, xmasNovelEndsChShort(ch)), isSplit(e.id) ? React.createElement("span", {
+          className: "fk",
+          "data-xmas-novel-ending-fork-mark": true,
+          "aria-hidden": "true"
+        }, "⑂") : null);
       }
       const tilt = `${((i * 37 + e.id.length * 11) % 7 - 3) * 0.45}deg`;
       return React.createElement("button", {
@@ -195157,7 +195466,11 @@ const XmasNovelEndShelf = ({
         className: "ln"
       }), React.createElement("span", {
         className: "seal"
-      }, "綴"));
+      }, "綴"), isSplit(e.id) ? React.createElement("span", {
+        className: "fk",
+        "data-xmas-novel-ending-fork-mark": true,
+        "aria-hidden": "true"
+      }, "⑂") : null);
     })));
   })))), React.createElement("div", {
     className: "mh-nve-leg"
@@ -195174,7 +195487,13 @@ const XmasNovelEndShelf = ({
     style: {
       fontSize: 8
     }
-  }, "二")), "まだ(分かれる章と種類)"))), pick && pick.hint && React.createElement("div", {
+  }, "二")), "まだ(分かれる章と種類)"), React.createElement("span", {
+    "data-xmas-novel-ending-fork-legend": ""
+  }, React.createElement("b", {
+    style: {
+      color: '#f0d9a8'
+    }
+  }, "⑂"), "同じ選択から、別の結末にも分かれる"))), pick && pick.hint && React.createElement("div", {
     className: "mh-nve-sheet",
     onClick: () => setPick(null)
   }, React.createElement("div", {
@@ -195218,7 +195537,7 @@ const XmasNovelEndShelf = ({
       }
     }) : null, xmasNovelWrap(l.text))))) : React.createElement("p", {
       className: "mt-1"
-    }, xmasNovelWrap('なし。はじめから行けます'))), hint ? more ? React.createElement("div", {
+    }, xmasNovelWrap('なし。はじめから行けます'))), splitBlock(pick.e.id), hint ? more ? React.createElement("div", {
       className: "mh-nve-more",
       "data-xmas-novel-ending-more": true
     }, React.createElement("div", {
@@ -195271,7 +195590,7 @@ const XmasNovelEndShelf = ({
     "data-sub": "",
     "data-xmas-novel-ending-note-close": true,
     onClick: () => setNoteOpen(false)
-  }, "閉じる")) : React.createElement(React.Fragment, null, jump ? React.createElement("div", {
+  }, "閉じる")) : React.createElement(React.Fragment, null, splitBlock(pick.e.id), jump ? React.createElement("div", {
     className: "fork",
     "data-xmas-novel-ending-fork": true
   }, React.createElement("b", null, xmasNovelWrap(xmasNovelEndsForkText(script, jump.node))), React.createElement("small", null, xmasNovelWrap('この結末へ分かれる直前から読み直します。手がかり帳・登場人物パネルはその時のまま。いまの続きは残り、見取り図の「読み直す前の続きへ戻る」で戻れます'))) : React.createElement("div", {
@@ -195307,6 +195626,24 @@ const XmasNovelEndShelf = ({
     "data-lite": "",
     onClick: () => setPick(null)
   }, "やめる"))))));
+};
+const XmasNovelSplitNote = ({
+  script,
+  q,
+  cur,
+  below
+}) => {
+  if (!q || !script) return null;
+  const keys = xmasNovelEndsSplitOf(script).byQ[q.id] || [];
+  if (!keys.length) return null;
+  const who = typeof xmasNovelLeadNameOf === 'function' ? xmasNovelLeadNameOf(cur) : '';
+  return React.createElement("div", {
+    className: `mh-nv-plain ${below ? '-mt-2 mb-3' : 'mt-1'} text-[11px] font-bold leading-relaxed`,
+    "data-xmas-novel-split-note": q.id,
+    style: {
+      color: '#f0d9a8'
+    }
+  }, "⑂ ", xmasNovelWrap(`この選択の先の結末は、推理を引っ張る人で変わります。${who ? `いま推理を引っ張っているのは ${who}` : ''}`));
 };
 const XMAS_NOVEL_PROFILE_STEPS = Object.freeze([{
   key: 'met',

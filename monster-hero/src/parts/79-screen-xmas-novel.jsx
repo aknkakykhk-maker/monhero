@@ -4200,6 +4200,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
               <div data-xmas-novel-question={q.id} className="mh-nv-q mb-3 rounded-lg p-2 text-[13px] font-bold leading-relaxed" style={{ background: 'rgba(120,20,30,.35)', boxShadow: '0 0 0 1px rgba(232,120,120,.6)' }}>
                 {q.label && <div className="mh-nv-serif text-[11px] font-black text-rose-200">{q.label}</div>}
                 {xmasNovelWrap(xmasNovelFill(q.x, playerName))}
+                {typeof XmasNovelSplitNote === 'function' && <XmasNovelSplitNote script={S} q={q} cur={st.cur} />}
               </div>
               <div className="mh-nv-scroll"><XmasNovelCast picked={picked ? picked.key : ''} guided={guidePick !== undefined ? String(guidePick) : ''} onPick={(id) => { const c = xmasNovelCastOf(id); choose(id, c ? c.name : id); }} /></div>
               {(q.extra || []).map((x) => (
@@ -4211,6 +4212,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             </>)}
             {q && q.kind === 'action' && (<>
               <div data-xmas-novel-question={q.id} className="mh-nv-plain mh-nv-serif mh-nv-gold mb-3 text-[17px] font-black">{xmasNovelWrap(xmasNovelFill(q.x, playerName))}</div>
+              {typeof XmasNovelSplitNote === 'function' && <XmasNovelSplitNote script={S} q={q} cur={st.cur} below />}
               <div className="space-y-2.5">
                 {(() => {
                   const opts = xmasNovelOptionsOf(q, xmasNovelCtx(S, st.cur, save.endings, save.read));
