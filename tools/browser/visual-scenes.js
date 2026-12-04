@@ -225,7 +225,7 @@ const fakeRankRows = (beta) => RANK_SPECIES.flatMap((sp, i) => [0, 1].map((k) =>
   const base = 880 - n * 37 - (beta === 1 ? 40 : 0);
   const st = { life: base + 40, pow: base - 20, wise: base - 120, hit: base + 10, eva: base - 60, tough: base + 25 };
   return { run_id: `vis-${beta}-${n}`, user_name: `ブリーダー${String.fromCharCode(0x30a2 + n * 2)}`, child_name: ['もちまる', 'ごろた', 'とらきち', 'ぴくる', 'すえぞう', 'みなも', 'こんこ', 'ゆきな'][i] + (k ? '2' : ''),
-    species: sp, lineage: sp, dye: null, stats: st, tech_count: 6 + (n % 4), lv: 40 - n, power: 5200 - n * 180, grade: n < 3 ? 'S' : n < 8 ? 'A' : 'B', place: n + 1, loyal: 80, pop: 60 - n, techs: [] };
+    species: sp, lineage: sp, dye: null, stats: st, tech_count: 6 + (n % 4), lv: 40 - n, power: 5200 - n * 180, grade: n < 3 ? 'S' : n < 8 ? 'A' : 'B', place: n + 1, loyal: 80, pop: 60 - n, techs: [], coach: ['mua', 'atsu', 'kiki', null][n % 4] };
 }));
 const seedRanking = (s) => {
   for (const b of [1, 2]) {

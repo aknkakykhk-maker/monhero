@@ -492,6 +492,15 @@ const msxRivalFaceOf = (rivals, opp) => {
 };
 const msxBody = (aid, ex = 'happy') => { const w = msxWho(aid); return w && typeof assistantFullImage === 'function' ? (msxWearPick(aid, ex, (e) => assistantFullImage(w, e)) || msxFace(aid, ex)) : msxFace(aid, ex); };
 const msxAidName = (aid) => { const w = msxWho(aid); return w ? w.name : aid; };
+// 育てた子の「シナリオ・助手」(2026-12-04 社長「育成後のマスモンとかのデータに、どのシナリオでどの助手でやったかも出して。ランキングからも見れるように」)。
+//   シナリオ = 助手のお話の題名(MSX_SCENARIOS の title)。記録の助手(マスモンの coach・ランキングの行の coach)から引く。
+//   助手が残っていない子・知らない助手は推測で埋めず「—」。服(着替え)は出さない。どの助手でも同じ作り(β3 のあつ・ききも)
+const msxCoachRows = (aid) => {
+  const id = typeof aid === 'string' && /^[a-z]{1,16}$/.test(aid) ? aid : null;
+  const sc = id ? MSX_SCENARIOS.find((x) => x.aid === id) : null;
+  const w = id ? msxWho(id) : null;
+  return [['シナリオ', sc ? `「${sc.title}」` : '—'], ['育てた助手', w && w.name ? w.name : '—']];
+};
 // この育成のライバル(芯 SUC.newRun の rivals。r1115-202 社長「出るように直す」・TOURNAMENT.md §8b)
 //   自分の助手(いっしょに育てる助手のほか)の助手ライフのマスモン(先頭の子)と、フレンドが貸し出している子から最大8体。
 //   読めない・無い分は飛ばす(1体も無ければ [] のまま。芯はライバル抜きで進む)。フレンドの読み込みは待ちすぎない
