@@ -21,7 +21,7 @@ const path = require('path');
 const DIR = path.resolve(__dirname, '../../docs/progress/player-raise/script');
 // 第4弾から、残りの助手はひとり1ファイル(asst-<助手>.js)。あるものを全部読む
 const ASST_FILES = fs.readdirSync(DIR).filter(f => /^asst-[a-z]+\.js$/.test(f)).sort();
-const FILES = ['turn.js', 'turn-bond12.js', 'turn2.js', 'scenario.js', 'cheer.js', 'issa.js', 'random.js', 'rival.js', 'rival-owner.js', 'events-bond12.js', 'items.js', 'mon.js', 'beta-mua.js', ...ASST_FILES];
+const FILES = ['turn.js', 'turn-bond12.js', 'turn2.js', 'scenario.js', 'cheer.js', 'issa.js', 'random.js', 'rival.js', 'rival-owner.js', 'events-bond12.js', 'items.js', 'mon.js', 'beta-mua.js', 'arc-mua.js', 'arc-atsu.js', 'arc-kiki.js', 'aid-b3.js', ...ASST_FILES];
 const SHOW_COUNT = process.argv.includes('--count');
 
 let failed = 0;
@@ -165,7 +165,7 @@ const VOICE = {
 };
 // あつの行がある場面(シナリオを除く)= シナリオの助手が話す場面。あつだけの場面(博士のかけ合いの組・受けて立った)は除く
 const sceneOf = id => id.replace(/\.[^.]+$/, '');
-const ATSU_ONLY = /^issa\.(tease\.|after\.fire)/;
+const ATSU_ONLY = /^issa\.(tease\.|after\.fire)|^turn\.aid\./; // turn.aid.* は β3 の助手別の仕組み(助手ごとに場面が違う)
 const needScenes = new Set(rows.filter(r => r.who === 'atsu' && !r.id.startsWith('scn.') && !r.id.startsWith('ev.rival.owner.') && !ATSU_ONLY.test(r.id)).map(r => sceneOf(r.id)));
 for (const f of ASST_FILES) {
   const who = f.replace(/^asst-|\.js$/g, '');
@@ -188,6 +188,29 @@ for (const f of ASST_FILES) {
     miss.length ? `場面が足りない ${miss.length}: ${miss.slice(0, 3).join(', ')}` : '',
     scn.length ? `話が足りない: ${scn.join(',')}` : '', ends.length ? `4話の結末が足りない: ${ends.join(',')}` : ''].filter(Boolean).join(' / ');
   check(`${f}(口調・シナリオの話・場面のそろい)`, okAll, detail);
+}
+
+// ⑪-2 β3(2026-12-04): 1連のストーリー(arc-<助手>.js)と助手別の仕組み(aid-b3.js)
+//   助手の口調の決まり(VOICE)を asst- 以外のファイルの行にも当てる。arc-<助手>.js はみゅあ編と同じ場面(固有4つ・3戦・結末3つ・お祝い・特別演出)をそろえる
+{
+  const ARC_FILES = ['arc-atsu.js', 'arc-kiki.js', 'aid-b3.js'];
+  for (const [who, v] of Object.entries(VOICE)) {
+    const mine = rows.filter(r => ARC_FILES.includes(r.file) && r.who === who);
+    if (!mine.length) continue;
+    for (const r of mine) if (v.ng.test(r.t)) bad(v.ngName, r);
+    const rate = mine.filter(r => v.must.test(r.t)).length / mine.length;
+    check(`β3 の台本の ${who} の口調`, rate >= v.mustRate, `${mine.length}本 / ${v.mustName} ${Math.round(rate * 100)}%`);
+  }
+  const arcScenes = who => new Set(rows.filter(r => r.file === `arc-${who}.js`).map(r => sceneOf(r.id).replace(`scn.${who}.`, '')));
+  const muaArc = [...arcScenes('mua')].filter(s => !s.startsWith('uq.')); // 固有イベントは名前が助手ごとに違う
+  for (const who of ['atsu', 'kiki']) {
+    const have = arcScenes(who);
+    const miss = muaArc.filter(s => !have.has(s));
+    const uq = new Set([...have].filter(s => /^uq\.[a-z0-9]+$/.test(s)));
+    const uqBad = [...uq].filter(u => !['choice', 'a', 'b'].every(k => have.has(`${u}.${k}`)));
+    check(`arc-${who}.js(みゅあ編と同じ場面・固有イベント4つに札と a/b)`, miss.length === 0 && uq.size === 4 && uqBad.length === 0,
+      [miss.length ? `足りない: ${miss.slice(0, 3).join(', ')}` : '', `固有 ${uq.size}`, uqBad.length ? `札か a/b が無い: ${uqBad.join(', ')}` : ''].filter(Boolean).join(' / '));
+  }
 }
 
 // ⑫ ソラシドの段ごとの版(窓口 2026-11-12「仲良し度で話し方が変わる子は段ごとに持つ」)
