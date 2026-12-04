@@ -94,7 +94,7 @@ function MsxArrBar({ SUC, s, pick, onOpen, onClear }) {
       <button type="button" className="x" data-msx-arr-edit onClick={onOpen}>変える</button><button type="button" className="x" data-msx-arr-clear onClick={onClear}>✕</button></div>;
   }
   return <div className="msx-arr-bar" data-msx-arr-bar={left > 0 ? 'ready' : 'empty'}>
-    <button type="button" className="go" disabled={left <= 0} data-msx-arr-open onClick={onOpen}>{MSX_ARR_ICON} {MSX_ARR_NAME}(のこり{left})</button>
+    <button type="button" className="go" disabled={left <= 0} data-msx-arr-open onClick={onOpen}>{MSX_ARR_ICON} {MSX_ARR_NAME}(残り{left})</button>
   </div>;
 }
 
@@ -119,11 +119,11 @@ function MsxArrSheet({ SUC, s, stat, card, ctx, init, onOk, onClose }) {
   return (
     <div className="msx-arr-sheet" data-msx-arr-sheet onClick={onClose}>
       <div className="pn" onClick={(e) => e.stopPropagation()}>
-        <div className="hd">{MSX_ARR_ICON} {MSX_ARR_NAME}<small style={{ marginLeft: 8, color: '#cbd5e1', fontSize: 11 }}>のこり {left} 回</small></div>
+        <div className="hd">{MSX_ARR_ICON} {MSX_ARR_NAME}<small style={{ marginLeft: 8, color: '#cbd5e1', fontSize: 11 }}>残り {left} 回</small></div>
         {typeof MsxSay === 'function' && head.t ? <MsxSay aid="atsu" ex={head.e} text={head.t}/> : null}
         <div className="sub">いま上がる能力({MSX_STAT_NAME[stat]}のトレーニング)</div>
         <div className="now" data-msx-arr-base>{base ? gainTx(base.gain) : null}</div>
-        <div className="sub">伸ばしたい能力を、伸ばしたい順に3つ押す(1つ目がいちばん伸びる)</div>
+        <div className="sub">伸ばしたい能力を、伸ばしたい順に3つ押す(1つ目が1番伸びる)</div>
         <div className="st">
           {MSX_STATS.map((k) => { const i = order.indexOf(k); return (
             <button type="button" key={k} className={`${i >= 0 ? 'sel' : ''}${capped(k) ? ' cap' : ''}`} data-msx-arr-stat={k} onClick={() => press(k)}>
