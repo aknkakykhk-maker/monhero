@@ -491,6 +491,11 @@
   "three_y_three_s/hard": "5a02742762061eab",
   "three_y_three_s/expert": "309575961f509963",
   "three_y_three_s/master": "2aa10cc471bc97ad",
+  "nnrt/easy": "fe7b80b39c44bd55",
+  "nnrt/normal": "beb5f9df7f3530fe",
+  "nnrt/hard": "18bc198823cfe8cb",
+  "nnrt/expert": "5fb8573312472045",
+  "nnrt/master": "f033b161755770d6",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -604,6 +609,7 @@
   "reason/hell": "61a1dac2814f2d6e",
   "reason_short/hell": "79458291511f0fe4",
   "three_y_three_s/hell": "86de881618dc56b8",
+  "nnrt/hell": "5446bdca1c24e527",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1457,6 +1463,18 @@
    "reason": "新曲 Reason を公開(short の MASTER を社長の例外で下げた版)",
    "changed": [
     "reason_short/master"
+   ]
+  },
+  {
+   "at": "2026-12-04 22:45",
+   "reason": "新曲 NNRT を公開(台帳 r1204-036 追記2・社長の選択 案B)",
+   "changed": [
+    "nnrt/easy",
+    "nnrt/normal",
+    "nnrt/hard",
+    "nnrt/expert",
+    "nnrt/master",
+    "nnrt/hell"
    ]
   }
  ]
