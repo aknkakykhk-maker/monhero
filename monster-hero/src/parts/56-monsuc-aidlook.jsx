@@ -35,8 +35,10 @@ const MSX_AIDLOOK = Object.freeze({
 });
 
 // いまの画面で見た目を替える助手(無ければ null)。debug … デバッグの入口から開いたときだけ true
+//   β3 の公開(r1204-044)のあとは、β3 で始めた育成(msxRunIsB3)なら誰でも。公開の前に始めた途中の育成は今までどおり(替えない)
 const msxAidLookAid = (run, debug) => {
-  if (debug !== true || !msxDbgAidLookRead()) return null;
+  const relOn = typeof msxBeta3Rel === 'function' && msxBeta3Rel() && typeof msxRunIsB3 === 'function' && msxRunIsB3(run);
+  if (!relOn && (debug !== true || !msxDbgAidLookRead())) return null;
   const aid = run && run.s && typeof run.s.aid === 'string' ? run.s.aid : null;
   return aid && Object.prototype.hasOwnProperty.call(MSX_AIDLOOK, aid) ? aid : null;
 };

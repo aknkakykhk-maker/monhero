@@ -76,7 +76,7 @@ const one = (team, members, aid = 'mua') => {
 // 5
 const read = (f) => fs.readFileSync(path.join(ROOT, 'monster-hero', 'src', 'parts', f), 'utf8');
 const main = read('56-monhero-success-main.jsx');
-ok(/const hp3On = !!debug && msxDbgHp3Read\(\)/.test(main), '入がデバッグの入口だけになっていない');
+ok(/const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel\(\);/.test(main) && /const hp3On = b3 \|\| \(!!debug && msxDbgHp3Read\(\)\)/.test(main), '入が β3 の公開の印かデバッグの入口だけになっていない');
 ok(/if \(run\.hp3 !== undefined\) return null;/.test(read('56-monsuc-rank.jsx')), 'hp3 の育成をランキングへ送らない印が無い');
 
 console.log(ng ? `NG ${ng}件` : 'OK: 体力のアシスト β3 の試し(切は前と同じ・入は ×0.28・1体ずつ足す・見通しに回復)');

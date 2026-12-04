@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 0cbbdf24b0095567
+// generated-sha256: be5da4d3e83e9e1d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11348,9 +11348,11 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // モンヒロサクセス 第1話のお話(monsuc_beta_ep1・2026-11-14 社長「β版公開の前に1話」)。monheroSuccess とは切り離した予告のお話。
   //   真のあいだ、公開のあとの最初の HOME で1回だけ流し、回想にも出す(β版の公開のあとも回想に残す)
   monsucStoryEp1: true, // 2026-11-14 社長 OK(窓口経由)
-  // モンヒロサクセス β3(助手をみゅあ・あつ・ききから選べる・助手ごとの特別な力など)。β3 を公開するときに真にする(窓口の合図)。
-  //   偽のあいだは、ヘルプの「助手ごとの特別な力」(success-aid-skills)と β3 公開のお知らせが出ない。遊びの中身の切替はまだデバッグの試しだけ(56-monsuc-beta.jsx)
-  monsucBeta3: false,
+  // モンヒロサクセス β3(助手をみゅあ・あつ・ききから選べる・助手ごとの特別な力など)。
+  //   真のあいだ、みんなの新しい育成が β3 の中身で始まり、β3 のランキング(monsuc_rank_*_beta3)へ送る(56-monsuc-beta.jsx の msxBeta3Rel)。
+  //   ヘルプの「助手ごとの特別な力」(success-aid-skills)と β3 公開のお知らせもこの印で出る。公開の前に始めた途中の育成は最後まで今までどおり。
+  //   サーバの SQL(supabase/migrations/202612040002_monsuc_rank_beta3.sql)を流してから公開する
+  monsucBeta3: true, // 2026-12-04 β3 公開(r1204-044・社長「すぐ公開の準備を始める」)
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
   //   偽のあいだは、デバッグ端末だけが呼べる(83-card-battle-talk-ai.jsx の cardTalkOpen)。オプションの入/切もデバッグ端末だけに出る
   cardAssistantTalk: true, // 2026-10-26 社長「公開する」
@@ -108506,8 +108508,16 @@ const msxDbgKikiRead = () => { try { return localStorage.getItem(MSX_DBG_KIKI_KE
 const msxDbgKikiWrite = (on) => { try { if (on) localStorage.setItem(MSX_DBG_KIKI_KEY, '1'); else localStorage.removeItem(MSX_DBG_KIKI_KEY); } catch (_) {} };
 // β3 の切替が入のとき、みゅあに足して選べる助手(r1204-003 追記2 (A)・r1204-005: あつは台本・札・あつ流まで揃っていて β版で絞っただけ)
 const MSX_BETA3_AIDS = Object.freeze(['atsu', 'kiki']);
-// dbg … デバッグの入口のときだけ true(β3 の試しの切替を読む)。渡さなければ今までと同じ(みゅあだけ)
-const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (dbg === true && MSX_BETA3_AIDS.includes(aid) && msxDbgKikiRead());
+// β3 の公開(r1204-044・社長「すぐ公開の準備を始める」): 印 RELEASE_FLAGS.monsucBeta3 が真のあいだ、みんなの新しい育成が β3 の中身で始まる
+//   (助手3人・特別な力・得意苦手・助手ごとの見た目・服・体力のアシスト・アシモンの相性・受け継ぐもの・みゅあの褒め 0.5)。
+//   β3 の育成は芯の rankBeta が 3(β3 のランキングへ送る)。公開の前に始めた途中の育成は、記録の印のまま最後まで今までどおり(数を変えない)
+const msxBeta3Rel = () => { try { return typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucBeta3 === true; } catch (_) { return false; } };
+// β3 の中身が入るか。公開の印が真なら誰でも。偽のあいだは、デバッグの入口(dbg)で切替が入のときだけ(今までどおり)
+const msxBeta3On = (dbg = false) => msxBeta3Rel() || (dbg === true && msxDbgKikiRead());
+// その育成が β3 の公開のあとに β3 で始めたものか(rankBeta 3)。デバッグの試しで始めた育成(rankBeta 2 で ax3 などを持つ)は含めない(今までどおり切替に従う)
+const msxRunIsB3 = (run) => !!(run && run.s && run.s.rankBeta === 3);
+// dbg … デバッグの入口のときだけ true(β3 の試しの切替を読む)。渡さなければ今までと同じ(β3 の公開の前はみゅあだけ)
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg));
 
 // ---- 助手の着替え(r1204-003 追記2 (B)・追記6・r1204-009。β3 の切替の中) ----
 // 育成を始めたときに着ていた服(mh_assistant_costume_worn_v1 を読むだけ・書かない)を、育成の記録の wear へ1つ足して固定する。
@@ -108706,8 +108716,10 @@ const MSX_AIDLOOK = Object.freeze({
 });
 
 // いまの画面で見た目を替える助手(無ければ null)。debug … デバッグの入口から開いたときだけ true
+//   β3 の公開(r1204-044)のあとは、β3 で始めた育成(msxRunIsB3)なら誰でも。公開の前に始めた途中の育成は今までどおり(替えない)
 const msxAidLookAid = (run, debug) => {
-  if (debug !== true || !msxDbgAidLookRead()) return null;
+  const relOn = typeof msxBeta3Rel === 'function' && msxBeta3Rel() && typeof msxRunIsB3 === 'function' && msxRunIsB3(run);
+  if (!relOn && (debug !== true || !msxDbgAidLookRead())) return null;
   const aid = run && run.s && typeof run.s.aid === 'string' ? run.s.aid : null;
   return aid && Object.prototype.hasOwnProperty.call(MSX_AIDLOOK, aid) ? aid : null;
 };
@@ -116643,7 +116655,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     let ai = 0;
     return teamSlotsSt.slice(0, 6).map((t, i) => (friend && i === friendAt ? { friend } : t || { base: autoBases[(ai++) % autoBases.length], auto: true }));
   }, [teamSlotsSt, autoBases, friend, friendAt]);
-  const members = useMemo(() => team.map((t) => { const src = t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist); const m = SUC.memberOf(src); return { ...m, name: src.name, boxId: src.boxId || null, assistId: src.assistId || null, friend: t.friend ? t.friend.friend : null, auto: !!t.auto }; }), [team, box, SUC, species, data.assist]);
+  // アシモンの効き方「相性」(β3 の公開のあと・デバッグの試しの切替が入のとき)で始める育成は、見込み(はじめに受け継ぐ能力・上限アップ)も同じ数え方で出す(芯の newRun と同じ fit)
+  const fitPrev = useMemo(() => ((typeof msxBeta3Rel === 'function' && msxBeta3Rel()) || (debug === true && typeof msxDbgFitRead === 'function' && msxDbgFitRead())) && typeof SUC.aptTop3 === 'function' ? { apt: SUC.aptTop3(species) } : null, [SUC, species, debug]);
+  const members = useMemo(() => team.map((t) => { const src = t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist); const m = SUC.memberOf(src, fitPrev); return { ...m, name: src.name, boxId: src.boxId || null, assistId: src.assistId || null, friend: t.friend ? t.friend.friend : null, auto: !!t.auto }; }), [team, box, SUC, species, data.assist, fitPrev]);
   const openLend = async () => {
     if (typeof monsucLendFriends !== 'function') return;
     setLendList('loading');
@@ -116661,11 +116675,12 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   const aidLv = Math.max(1, Math.min(10, Number(bondLvOf && bondLvOf(aid)) || 1));
   const sc0 = MSX_SCENARIOS.find((x) => x.aid === aid) || MSX_SCENARIOS[0];
   // β3 の試し(デバッグの入口・みゅあの褒め 0.5 ずつ)が入のときは、みゅあの効きの文もそれに合わせる
-  const sc1 = debug === true && sc0.aid === 'mua' && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read() ? { ...sc0, perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる' } : sc0;
+  const b3Rel = typeof msxBeta3Rel === 'function' && msxBeta3Rel(); // β3 の公開のあと(r1204-044)は、みんなの札が β3 の文
+  const sc1 = sc0.aid === 'mua' && (b3Rel || (debug === true && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read())) ? { ...sc0, perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる' } : sc0;
   // β3 の切替(mh_monsuc_dbg_kiki_v1)が入で始める育成は、ききの特色が「トレーニングの失敗率 −5」(芯の AX3.kiki.failCut・r1204-008 追記9)。切のときは今のまま
-  const sc2 = debug === true && sc1.aid === 'kiki' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead() ? { ...sc1, perk: sc1.perk.replace('トレーニングの疲れが15%少ない', 'トレーニングの失敗率 −5') } : sc1;
-  // 同じ切替で始める あつの育成は、特色「朝の積み重ね」(芯の AX3.atsu・r1204-045)が効く
-  const sc = debug === true && sc2.aid === 'atsu' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead() ? { ...sc2, perk: `${sc2.perk}。同じトレーニングを2回目からやると、トレーニングレベルが2倍の速さで上がる` } : sc2;
+  const sc2 = sc1.aid === 'kiki' && (b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())) ? { ...sc1, perk: sc1.perk.replace('トレーニングの疲れが15%少ない', 'トレーニングの失敗率 −5') } : sc1;
+  // 同じ切替(β3 の公開のあとは誰でも)で始める あつの育成は、特色「朝の積み重ね」(芯の AX3.atsu・r1204-045)が効く
+  const sc = sc2.aid === 'atsu' && (b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())) ? { ...sc2, perk: `${sc2.perk}。同じトレーニングを2回目からやると、トレーニングレベルが2倍の速さで上がる` } : sc2;
 
   const next = () => setStep((n) => Math.min(5, n + 1));
   const back = () => (step === 0 ? (typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel()) : setStep((n) => n - 1));
@@ -116897,7 +116912,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     const startAdd = {}; members.forEach((m) => { if (m.startAdd && m.startAdd.v > 0) startAdd[m.startAdd.stat] = (startAdd[m.startAdd.stat] || 0) + m.startAdd.v * startMul; });
     const name = nick || msxMonName(species).slice(0, MSX_NAME_MAX);
     // 能力の上限アップ(r1115-103): 編成で 999 より上がる能力だけ出す
-    const capUp = typeof SUC.capOfTeam === 'function' ? Object.entries(SUC.capOfTeam(members)).filter(([, v]) => v > 999) : [];
+    const capUp = typeof SUC.capOfTeam === 'function' ? Object.entries(SUC.capOfTeam(members, fitPrev)).filter(([, v]) => v > 999) : [];
     body = (<>
       <div className="v-h">これで 始める?<small>全46ターン・1回 約8〜15分。いつでも中断して続きから</small></div>
       <div className="v-scene" style={{ flex: '1 1 0' }}>
@@ -117768,8 +117783,10 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
   msxUseSound(view === 'play' || view === 'loading' || view === 'fail' ? null : 'menu');
   // 助手の服(β3・56-monsuc-beta.jsx): 始める前の準備はいまの服で見せ、育成は記録の服(wear)で固定する。
   //   切替が入で wear の無い古い育成は、ふだんの服。切のときは今までどおり(何もしない)。画面を閉じたら戻す
-  const wearOn = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
-  if (typeof msxWearSet === 'function') msxWearSet(view === 'start' ? (wearOn ? { live: true } : null) : (run && run.wear ? run.wear : (wearOn && run && run.s ? { aid: run.s.aid, c: '' } : null)));
+  //   β3 の公開(r1204-044)のあとは、準備をいまの服で見せ、β3 で始めた育成は記録の服。公開の前に始めた途中の育成(wear なし)は今までどおり
+  const wearOn = typeof msxBeta3On === 'function' ? msxBeta3On(!!debug) : (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead());
+  const wearDbg = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead();
+  if (typeof msxWearSet === 'function') msxWearSet(view === 'start' ? (wearOn ? { live: true } : null) : (run && run.wear ? run.wear : (wearDbg && run && run.s ? { aid: run.s.aid, c: '' } : null)));
   useEffect(() => () => { if (typeof msxWearSet === 'function') msxWearSet(null); }, []);
   // 助手ごとの育成画面の見た目(β3 の試し・56-monsuc-aidlook.jsx)。デバッグの入口で切替が入のときだけ助手の id、ほかは null
   const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
@@ -117839,15 +117856,18 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
     const bag = {}; cfg.items.filter((k) => MSX_ITEM_BY_ID[k] && MSX_ITEM_BY_ID[k].when === 'both').forEach((k) => { bag[k] = 1; });
     const fromMon = cfg.from && typeof cfg.from.box === 'string' ? data.box.mons.find((m) => m.id === cfg.from.box && !m.raised) || null : null; // 未育成の子だけ(育て終えた能力から始まる道を本体でも塞ぐ) // 合体円盤石(未育成)から始めるなら、継いだ間合い適性の段数を写す
     let rivals = []; try { rivals = typeof msxRivalsBuild === 'function' ? await msxRivalsBuild(SUC, cfg.aid) : []; } catch (_) { rivals = []; } // この育成のライバル(r1115-202)
-    const fitOn = !!debug && msxDbgFitRead(); // デバッグの試し: アシモンの効き方「相性(厳しめ)」
-    const uk3On = !!debug && msxDbgUk3Read(); // デバッグの試し: 「受け継ぐもの」β3
-    const mua05On = !!debug && msxDbgMua05Read(); // デバッグの試し: みゅあの褒め「甘えと恐れが0.5ずつ」β3
-    const hp3On = !!debug && msxDbgHp3Read(); // デバッグの試し: 体力のアシスト β3
-    const arr3On = !!debug && cfg.aid === 'atsu' && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead(); // β3 の切替: あつ流アレンジ(あつの育成だけ)
-    const ax3On = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead(); // β3 の切替(助手の着替え・あつ/ききと同じ印): みゅあ「キラキラ声援」・きき「一撃入魂」(芯の ax3)
-    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}) });
+    // β3 の公開(RELEASE_FLAGS.monsucBeta3・r1204-044): 真なら、新しい育成はみんな β3 の中身ぜんぶで始め、β3 のランキング(rankBeta 3)へ送る。
+    //   偽のあいだは今までどおり、デバッグの入口の切替ごとの試し(ランキングへは送らない)
+    const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+    const fitOn = b3 || (!!debug && msxDbgFitRead()); // アシモンの効き方「相性(厳しめ)」(β3)
+    const uk3On = b3 || (!!debug && msxDbgUk3Read()); // 「受け継ぐもの」β3
+    const mua05On = (b3 && cfg.aid === 'mua') || (!!debug && msxDbgMua05Read()); // みゅあの褒め「甘えと恐れが0.5ずつ」β3(みゅあの特色・r1204-003 追記4)
+    const hp3On = b3 || (!!debug && msxDbgHp3Read()); // 体力のアシスト β3
+    const arr3On = cfg.aid === 'atsu' && (b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())); // あつ流アレンジ(あつの育成だけ)
+    const ax3On = b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()); // みゅあ「キラキラ声援」・きき「一撃入魂」(芯の ax3)
+    const s = SUC.newRun({ id, rivals, species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}), ...(b3 ? { rankBeta3: true } : {}) });
     // 育成を始めたときの助手の服を固定する(β3 の切替が入のときだけ・r1204-003 追記6。mh_assistant_costume_worn_v1 は読むだけ)
-    const wear = !!debug && msxDbgKikiRead() && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
+    const wear = (b3 || (!!debug && msxDbgKikiRead())) && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = { v: 1, id, s, ...(wear ? { wear } : {}), scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
     const meta = { ...data.meta, team: cfg.teamSlots.map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), runs: (data.meta.runs || 0) + 1, picked: { ...(data.meta.picked || {}), [cfg.species]: ((data.meta.picked || {})[cfg.species] || 0) + 1 } };
     // おまかせ育成(56-monsuc-omakase.jsx・r1203-002): 1回分(無料が先・なければ券)を使ってから、最後まで育てて引退の前(phase 'over')から始める。
@@ -120845,7 +120865,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
         const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id) : null;
         if (!alive || st !== 'sent') return; // 送れたのが別の保留だった・まだ送れていないときは「登録待ち」のまま
         let place = null;
-        if (typeof monsucRankRead === 'function') { const d = await monsucRankRead({ beta: s.rankBeta === 2 ? 2 : 1 }); if (d && d.mine) place = d.mine.place; }
+        if (typeof monsucRankRead === 'function') { const d = await monsucRankRead({ beta: s.rankBeta === 3 ? 3 : s.rankBeta === 2 ? 2 : 1 }); if (d && d.mine) place = d.mine.place; }
         if (alive) setRankFix({ ok: true, placeAll: place });
       } catch (_) {}
     })();
@@ -121647,6 +121667,8 @@ const MSX_MM_GRID_CSS = `
 
 // 「受け継ぐもの」で教える技を持ち主が選ぶ(r1119-005 (3)・β3 の試し)。デバッグ設定で β3 の形を入にした端末だけに出す(今の公開版には出ない)。
 //   保存は新しいキー mh_monsuc_teach_v1(msxTeachWrite)。選べるのはその子が覚えている技だけ。ベースモンは技を教えない
+// 「受け継がせる技」を選ぶ欄を出すか。β3 の公開(r1204-044)のあとは誰でも。偽のあいだは今までどおりデバッグの試しの切替が入のときだけ
+const msxTeachPickOn = () => (typeof msxBeta3Rel === 'function' && msxBeta3Rel()) || (typeof msxDbgUk3Read === 'function' && msxDbgUk3Read());
 function MsxTeachPick({ m }) {
   const SUC = msxSuc && msxSuc.SUC;
   const [sel, setSel] = useState(() => (typeof msxTeachRead === 'function' ? msxTeachRead()[m.id] || null : null));
@@ -121658,7 +121680,7 @@ function MsxTeachPick({ m }) {
   const pick = (id) => { if (msxTeachWrite(m.id, id)) setSel(id); };
   const cur = sel && list.some((t) => t.id === sel) ? sel : null;
   return (<div className="mm-teach" data-msx-teach-pick={m.id} style={{ margin: '6px 0', padding: '6px 8px', borderRadius: 10, background: 'rgba(15,23,42,.55)', border: '1px solid rgba(250,204,21,.4)' }}>
-    <div style={{ fontSize: 12, fontWeight: 900, color: '#fde68a' }}>受け継がせる技(β3の試し)</div>
+    <div style={{ fontSize: 12, fontWeight: 900, color: '#fde68a' }}>受け継がせる技{typeof msxBeta3Rel === 'function' && msxBeta3Rel() ? '' : '(β3の試し)'}</div>
     <div style={{ fontSize: 11, color: '#cbd5e1', margin: '2px 0 4px' }}>編成に入れて「受け継ぐもの」が起きたとき、育てるモンスターに教える技</div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
       <button type="button" className={`mm-sel${cur ? '' : ' on'}`} onClick={() => pick(null)} data-msx-teach-auto>おまかせ({top.name})</button>
@@ -121855,7 +121877,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
         const kAt = kp && Number.isFinite(kp.at) && kp.at > 0 ? new Date(kp.at) : null;
         return (<MsxMonDetail {...detailBase(acur)} sub={`Lv.${Math.round(Number(acur.lv) || 1)}・${msxMonName(acur.species)}・メモリアルモンスター`}
           info={detailInfo(acur, [kp ? ['残ったわけ', kp.from === 'fuse' ? '合体の親' : 'お別れ'] : null, kAt ? ['残った日', `${kAt.getFullYear()}/${kAt.getMonth() + 1}/${kAt.getDate()}`] : null])}
-          foot={<>{typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? <MsxTeachPick key={acur.id} m={acur}/> : null}{/* 使い道の注意文は一覧の上の1か所だけ(詳細の窓と二重だった・2026-11-20 r1119-033 育-53) */}
+          foot={<>{msxTeachPickOn() ? <MsxTeachPick key={acur.id} m={acur}/> : null}{/* 使い道の注意文は一覧の上の1か所だけ(詳細の窓と二重だった・2026-11-20 r1119-033 育-53) */}
             <div className="mm-acts"><button type="button" onClick={() => { setApick([acur.id]); setAAsk(true); }} data-msx-assist-detail-rm>外す</button></div></>}
           onClose={() => { setAsel(null); setMsg(''); }}/>);
       })() : null}
@@ -121921,7 +121943,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
           head={<><button type="button" className={`mm-fav${fav.includes(cur.id) ? ' on' : ''}`} onClick={() => toggleFav(cur.id)} aria-label="お気に入り" data-msx-mm-fav>{fav.includes(cur.id) ? '❤' : '♡'}<small>お気に入り</small></button>
             <button type="button" className="mm-ed" aria-label="名前と染色を変える" onClick={() => { setEdit({ nick: cur.nick || msxMonName(cur.species), colors: Array.isArray(cur.colors) ? cur.colors.slice(0, 6) : [], err: '' }); setPage('edit'); }} data-msx-r3-edit>✏<small>名前・色</small></button></>}
           info={more}
-          foot={<>{cur.raised !== false && typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? <MsxTeachPick key={cur.id} m={cur}/> : null}{msg ? <div className="mm-hint ok">{msg}</div> : null}<div className="mm-acts">
+          foot={<>{cur.raised !== false && msxTeachPickOn() ? <MsxTeachPick key={cur.id} m={cur}/> : null}{msg ? <div className="mm-hint ok">{msg}</div> : null}<div className="mm-acts">
             {lendOn && cur.raised !== false ? (lendId === cur.id ? <button type="button" onClick={unlend}>貸し出しをやめる</button> : <button type="button" onClick={lend}>貸し出す</button>) : null}</div>
             {/* お別れは取り返しがつかないので、大きいボタンにせず下の隅の小さな文字にする(押すと確かめの窓が出る。r1119-033 窓-24・27) */}
             <div className="mm-bye-row"><button type="button" className="mm-bye-sm" disabled={!!lock} onClick={() => setByeAsk({ ids: [cur.id] })} data-msx-r3-bye>{lock ? `お別れできません(${lock})` : 'このモンスターとお別れする'}</button></div></>}
@@ -125696,19 +125718,40 @@ const monsucRankStatusOf = async (rawId) => {
   return (await monsucRankPendingList()).some(x => monsucRankTailOf(x.raw_id) === t) ? 'pending' : null;
 };
 
+// β2 の枠へ送れる助手(β2 で選べたのはみゅあだけ。β3 の公開で選べる助手が増えても、β2 の枠の決まりは変えない)
+const MONSUC_RANK_B2_AIDS = Object.freeze(['mua']);
+// β3 の育成(rankBeta 3)が β3 の中身をそろえて持っているか(芯の newRun に β3 の印を全部渡して始めた形)。欠けている育成は送らない
+//   共通: アシモンの相性 afit・体力のアシスト hp3・受け継ぐもの uk3 / みゅあ: 声援 ax3 と褒め 0.5 mh05 / きき: 一撃入魂 ax3 / あつ: あつ流アレンジ ar3
+const monsucRankB3Ok = (run) => {
+  if (!run || run.afit !== 1 || run.hp3 !== 1 || run.uk3 !== 1) return false;
+  const ax = !!(run.ax3 && typeof run.ax3 === 'object' && !Array.isArray(run.ax3));
+  if (run.aid === 'mua') return ax && run.mh05 === 1 && run.ar3 === undefined;
+  if (run.aid === 'kiki') return ax && run.mh05 === undefined && run.ar3 === undefined;
+  if (run.aid === 'atsu') return run.ar3 === 1 && !ax && run.mh05 === undefined;
+  return false;
+};
+// ランキング画面のはじめの枠と、並べる枠(β3 の公開のあとは β3 が先頭・r1204-044)
+const monsucRankB3Rel = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel();
+const monsucRankBetaNow = () => (monsucRankB3Rel() ? 3 : 2);
+const monsucRankBetaTabs = () => (monsucRankB3Rel() ? [3, 2, 1] : [2, 1]);
+
 // 送る中身(サーバの monsuc_rank_submit の p_row の形)。送らない育成は null
 const MONSUC_RANK_APT = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S+', 'SS', 'SS+', 'M']; // 間合い適性の段(サーバの式と同じ並び)
 const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
   if (!run || typeof run !== 'object') return null;
   if (!['done', 'lost'].includes(run.over) && run.retired !== true) return null; // まだ終わっていない・デビュー戦のゲームオーバーは送らない
   if (run.over === 'gameover') return null;
+  // β3 の育成(rankBeta 3・β3 の公開のあとに始めた育成・r1204-044)は、β3 の中身がそろっているときだけ β3 の枠へ送る。下の「試しの印」の止めは通らない
+  if (run.rankBeta === 3) { if (!monsucRankB3Ok(run)) return null; }
+  else {
   if (run.afit !== undefined) return null; // デバッグの試し(アシモンの効き方「相性(厳しめ)」の育成・r1126-109 追記7・8)は今の枠へ送らない
   if (run.mh05 !== undefined) return null; // デバッグの試し(みゅあの褒め 0.5 ずつ・β3・r1204-003)は今の枠へ送らない
   if (run.hp3 !== undefined) return null; // デバッグの試し(体力のアシスト β3 の形の育成)は今の枠へ送らない
   if (run.ax3 !== undefined) return null; // β3 の試し(みゅあ「キラキラ声援」・きき「一撃入魂」の育成・r1204-008)は今の枠へ送らない
   if (run.uk3 !== undefined) return null; // デバッグの試し(「受け継ぐもの」β3 の形の育成・r1119-005)は今の枠へ送らない
   if (run.ar3 !== undefined) return null; // デバッグの試し(あつ流アレンジ・β3・r1204-008)は今の枠へ送らない
-  if (typeof run.aid === 'string' && typeof msxBetaAidOk === 'function' && !msxBetaAidOk(run.aid)) return null; // β版で選べない助手(デバッグの試しの「きき」など・r1204-003)の育成は今の枠へ送らない
+  if (typeof run.aid === 'string' && !MONSUC_RANK_B2_AIDS.includes(run.aid)) return null; // β2 で選べない助手(デバッグの試しの「きき」など・r1204-003)の育成は今の枠へ送らない
+  }
   const st = run.stats && typeof run.stats === 'object' ? run.stats : {};
   const stats = {};
   MONSUC_RANK_STAT_KEYS.forEach(k => { stats[k] = monsucRankClamp(Math.round(monsucRankNum(st[k])), 0, 99999); }); // 能力の上限アップ(r1115-103): 999 を超えた分も送る(サーバ monsuc_rank_submit も 99,999 まで受ける)
@@ -125739,7 +125782,7 @@ const monsucRankRowOf = ({ owner, run, ev, name, colors, userName }) => {
     lv: monsucRankClamp(Math.round(monsucRankNum(e.lv !== undefined ? e.lv : run.lv, 1)), 1, 99),
     loyal: monsucRankClamp(Math.round(monsucRankNum(e.loyal)), 0, 100),
     pop: monsucRankClamp(Math.round(monsucRankNum(e.pop !== undefined ? e.pop : run.pop)), 0, 100),
-    engine_version: monsucRankEngineVersion(), rank_beta: run.rankBeta === 2 ? 2 : 1,
+    engine_version: monsucRankEngineVersion(), rank_beta: run.rankBeta === 3 ? 3 : run.rankBeta === 2 ? 2 : 1,
     // 育てた助手(シナリオは助手のお話から引く・表示専用。v7 の SQL が要る。未適用のサーバは知らない項目として読み捨てる・2026-12-04)
     coach: typeof run.aid === 'string' && /^[a-z]{1,16}$/.test(run.aid) ? run.aid : null,
   };
@@ -125750,7 +125793,7 @@ const monsucRankPost = async (owner, key, row) => {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ac ? setTimeout(() => ac.abort(), MONSUC_RANK_TIMEOUT_MS) : null;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${row.rank_beta === 3 ? 'monsuc_rank_submit_beta3' : row.rank_beta === 2 ? 'monsuc_rank_submit_beta2' : 'monsuc_rank_submit'}`, {
       method: 'POST', headers: SB_HEADERS, body: JSON.stringify({ p_owner: owner, p_key: key, p_row: row }), signal: ac ? ac.signal : undefined,
     });
     if (!r.ok) return { ok: false, reason: 'network' };
@@ -125858,7 +125901,7 @@ const monsucRankGet = async (path, withCount) => {
 // lineage を渡すと血統別。上位の一覧と自分の順位は分けて読む(2026-11-16 UI改修: 一覧が届き次第出し、自分の順位は後から足す)
 const monsucRankViewOf = (lineage, beta) => {
   const lin = typeof lineage === 'string' && /^[A-Za-z_]{1,32}$/.test(lineage) ? lineage : null;
-  return { lin, view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 2 ? '_beta2' : ''), where: lin ? `&lineage=eq.${lin}` : '', limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL };
+  return { lin, view: (lin ? 'monsuc_rank_lineage' : 'monsuc_rank_all') + (beta === 3 ? '_beta3' : beta === 2 ? '_beta2' : ''), where: lin ? `&lineage=eq.${lin}` : '', limit: lin ? MONSUC_RANK_LIMIT_LINEAGE : MONSUC_RANK_LIMIT_ALL };
 };
 // 上位の一覧 { rows, total, sent }(失敗は null)
 const monsucRankReadTop = async ({ beta = 2, lineage = null } = {}) => {
@@ -126067,7 +126110,7 @@ function MonsucRankLineageSheet({ lineages, tab, lineage, q, setQ, onPick, onClo
 
 // R1 全モンスター / R2 血統別。onBack で戻る
 function MonsucRankScreen({ onBack }) {
-  const [beta, setBeta] = React.useState(2);
+  const [beta, setBeta] = React.useState(monsucRankBetaNow);
   const [tab, setTab] = React.useState('all');
   const lineages = React.useMemo(() => monsucRankLineageTabs(), []);
   const [lineage, setLineage] = React.useState(() => lineages[0] || 'mocchi');
@@ -126143,7 +126186,7 @@ function MonsucRankScreen({ onBack }) {
       <div className="text-[18px] font-black">🏆 総合力ランキング</div>
       <div className="text-[11px] text-slate-300 leading-snug">育て終えたモンスターの、育てたときの総合力。育てたモンスターごとに全部載る(同じ人が何体でも)・助手マスモンとは別</div>
       <div className="flex gap-2 mt-2" role="group" aria-label="育成ルール">
-        {[2, 1].map(b => <button key={b} type="button" aria-pressed={beta === b}
+        {monsucRankBetaTabs().map(b => <button key={b} type="button" aria-pressed={beta === b}
           onClick={() => { if (b !== beta) { setData(null); setLoading(true); setBeta(b); } }}
           className={'flex-1 rounded-full py-2 font-bold ' + (beta === b ? 'bg-yellow-300 text-slate-900' : 'bg-slate-700 text-white')}>β{b}</button>)}
       </div>

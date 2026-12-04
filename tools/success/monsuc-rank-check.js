@@ -305,6 +305,30 @@ const ev = { loyal: 70, lv: 20, pop: 30, power: 9999 };
     }
   }
 
+  // ⑫ β3(r1204-044): β3 の中身をそろえた育成(rankBeta 3)は β3 の登録先・見え方へ。欠けた β3 の育成と、β3 の印を持つ β2 の育成は送らない
+  {
+    const b3 = { afit: 1, hp3: 1, uk3: 1 };
+    const c = loadCtx({}, { server: () => ({ status: 503, body: '{}' }) });
+    await c.ctx.monsucRankSubmit({ run: runOf({ id: 'run3mua0001', rankBeta: 3, aid: 'mua', ...b3, mh05: 1, ax3: { e: 0, n: 0, c: '' } }), ev, name: 'β3' });
+    c.env.server = okServer;
+    await c.ctx.monsucRankFlush();
+    check('⑫ β3は送り直してもβ3の登録先', c.calls.length === 2 && c.calls.every(x => x.url.endsWith('/monsuc_rank_submit_beta3')) && c.calls.every(x => x.body.p_row.rank_beta === 3), JSON.stringify(c.calls.map(x => x.url)));
+    const R = (o) => c.ctx.monsucRankRowOf({ owner: 'o', run: runOf(o), ev, name: 'x', colors: [], userName: 'u' });
+    check('⑫ β3 のきき・あつも送る', !!R({ rankBeta: 3, aid: 'kiki', ...b3, ax3: { e: 0, n: 1, c: 'a' } }) && !!R({ rankBeta: 3, aid: 'atsu', ...b3, ar3: 1, arrN: 2 }));
+    check('⑫ β3 の中身が欠けた育成は送らない', R({ rankBeta: 3, aid: 'mua', ...b3, ax3: { e: 0 } }) === null && R({ rankBeta: 3, aid: 'kiki', afit: 1, hp3: 1, ax3: {} }) === null
+      && R({ rankBeta: 3, aid: 'atsu', ...b3 }) === null && R({ rankBeta: 3, aid: 'erubin', ...b3 }) === null);
+    check('⑫ β3 の印を持つ β2 の育成(デバッグの試し)は送らない', R({ rankBeta: 2, aid: 'mua', ...b3, mh05: 1, ax3: {} }) === null && R({ rankBeta: 2, aid: 'kiki' }) === null && R({ rankBeta: 2, aid: 'atsu' }) === null);
+    check('⑫ 印の無い β2・β1 の育成は今までどおり送る', !!R({ rankBeta: 2, aid: 'mua' }) && R({ rankBeta: 2, aid: 'mua' }).rank_beta === 2 && R({}).rank_beta === 1);
+    for (const lineage of [null, 'mocchi']) check('⑫ β3 の見え方', c.ctx.monsucRankViewOf(lineage, 3).view === (lineage ? 'monsuc_rank_lineage_beta3' : 'monsuc_rank_all_beta3'));
+    check('⑫ 公開の印が偽ならランキング画面は β2・β1 のまま', JSON.stringify(c.ctx.monsucRankBetaTabs()) === '[2,1]' && c.ctx.monsucRankBetaNow() === 2);
+    c.ctx.msxBeta3Rel = () => true;
+    check('⑫ 公開の印が真ならランキング画面は β3 が先頭', JSON.stringify(c.ctx.monsucRankBetaTabs()) === '[3,2,1]' && c.ctx.monsucRankBetaNow() === 3);
+    const q = fs.readFileSync(path.join(root, 'docs/sql/monsuc-rank/MONSUC_RANK_BETA3.sql'), 'utf8');
+    check('⑫ docs/sql と migrations が同じ(β3)', q === fs.readFileSync(path.join(root, 'supabase/migrations/202612040002_monsuc_rank_beta3.sql'), 'utf8'));
+    check('⑫ β3 の SQL は見え方・入口を足すだけ(行を消さない・β1/β2 の見え方を変えない)', q.includes('monsuc_rank_all_beta3') && q.includes('monsuc_rank_submit_beta3') && !/delete from|truncate|drop table|drop view/i.test(q)
+      && !/create or replace view public\.monsuc_rank_(all|lineage)(_beta2)? /.test(q));
+  }
+
   console.log(failed ? `NG ${failed}件` : 'OK: モンヒロサクセスの総合力ランキングの端末の口');
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.log('NG: 例外', e && e.stack); process.exit(1); });

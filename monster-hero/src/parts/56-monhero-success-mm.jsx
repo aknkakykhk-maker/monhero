@@ -112,6 +112,8 @@ const MSX_MM_GRID_CSS = `
 
 // 「受け継ぐもの」で教える技を持ち主が選ぶ(r1119-005 (3)・β3 の試し)。デバッグ設定で β3 の形を入にした端末だけに出す(今の公開版には出ない)。
 //   保存は新しいキー mh_monsuc_teach_v1(msxTeachWrite)。選べるのはその子が覚えている技だけ。ベースモンは技を教えない
+// 「受け継がせる技」を選ぶ欄を出すか。β3 の公開(r1204-044)のあとは誰でも。偽のあいだは今までどおりデバッグの試しの切替が入のときだけ
+const msxTeachPickOn = () => (typeof msxBeta3Rel === 'function' && msxBeta3Rel()) || (typeof msxDbgUk3Read === 'function' && msxDbgUk3Read());
 function MsxTeachPick({ m }) {
   const SUC = msxSuc && msxSuc.SUC;
   const [sel, setSel] = useState(() => (typeof msxTeachRead === 'function' ? msxTeachRead()[m.id] || null : null));
@@ -123,7 +125,7 @@ function MsxTeachPick({ m }) {
   const pick = (id) => { if (msxTeachWrite(m.id, id)) setSel(id); };
   const cur = sel && list.some((t) => t.id === sel) ? sel : null;
   return (<div className="mm-teach" data-msx-teach-pick={m.id} style={{ margin: '6px 0', padding: '6px 8px', borderRadius: 10, background: 'rgba(15,23,42,.55)', border: '1px solid rgba(250,204,21,.4)' }}>
-    <div style={{ fontSize: 12, fontWeight: 900, color: '#fde68a' }}>受け継がせる技(β3の試し)</div>
+    <div style={{ fontSize: 12, fontWeight: 900, color: '#fde68a' }}>受け継がせる技{typeof msxBeta3Rel === 'function' && msxBeta3Rel() ? '' : '(β3の試し)'}</div>
     <div style={{ fontSize: 11, color: '#cbd5e1', margin: '2px 0 4px' }}>編成に入れて「受け継ぐもの」が起きたとき、育てるモンスターに教える技</div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
       <button type="button" className={`mm-sel${cur ? '' : ' on'}`} onClick={() => pick(null)} data-msx-teach-auto>おまかせ({top.name})</button>
@@ -320,7 +322,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
         const kAt = kp && Number.isFinite(kp.at) && kp.at > 0 ? new Date(kp.at) : null;
         return (<MsxMonDetail {...detailBase(acur)} sub={`Lv.${Math.round(Number(acur.lv) || 1)}・${msxMonName(acur.species)}・メモリアルモンスター`}
           info={detailInfo(acur, [kp ? ['残ったわけ', kp.from === 'fuse' ? '合体の親' : 'お別れ'] : null, kAt ? ['残った日', `${kAt.getFullYear()}/${kAt.getMonth() + 1}/${kAt.getDate()}`] : null])}
-          foot={<>{typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? <MsxTeachPick key={acur.id} m={acur}/> : null}{/* 使い道の注意文は一覧の上の1か所だけ(詳細の窓と二重だった・2026-11-20 r1119-033 育-53) */}
+          foot={<>{msxTeachPickOn() ? <MsxTeachPick key={acur.id} m={acur}/> : null}{/* 使い道の注意文は一覧の上の1か所だけ(詳細の窓と二重だった・2026-11-20 r1119-033 育-53) */}
             <div className="mm-acts"><button type="button" onClick={() => { setApick([acur.id]); setAAsk(true); }} data-msx-assist-detail-rm>外す</button></div></>}
           onClose={() => { setAsel(null); setMsg(''); }}/>);
       })() : null}
@@ -386,7 +388,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
           head={<><button type="button" className={`mm-fav${fav.includes(cur.id) ? ' on' : ''}`} onClick={() => toggleFav(cur.id)} aria-label="お気に入り" data-msx-mm-fav>{fav.includes(cur.id) ? '❤' : '♡'}<small>お気に入り</small></button>
             <button type="button" className="mm-ed" aria-label="名前と染色を変える" onClick={() => { setEdit({ nick: cur.nick || msxMonName(cur.species), colors: Array.isArray(cur.colors) ? cur.colors.slice(0, 6) : [], err: '' }); setPage('edit'); }} data-msx-r3-edit>✏<small>名前・色</small></button></>}
           info={more}
-          foot={<>{cur.raised !== false && typeof msxDbgUk3Read === 'function' && msxDbgUk3Read() ? <MsxTeachPick key={cur.id} m={cur}/> : null}{msg ? <div className="mm-hint ok">{msg}</div> : null}<div className="mm-acts">
+          foot={<>{cur.raised !== false && msxTeachPickOn() ? <MsxTeachPick key={cur.id} m={cur}/> : null}{msg ? <div className="mm-hint ok">{msg}</div> : null}<div className="mm-acts">
             {lendOn && cur.raised !== false ? (lendId === cur.id ? <button type="button" onClick={unlend}>貸し出しをやめる</button> : <button type="button" onClick={lend}>貸し出す</button>) : null}</div>
             {/* お別れは取り返しがつかないので、大きいボタンにせず下の隅の小さな文字にする(押すと確かめの窓が出る。r1119-033 窓-24・27) */}
             <div className="mm-bye-row"><button type="button" className="mm-bye-sm" disabled={!!lock} onClick={() => setByeAsk({ ids: [cur.id] })} data-msx-r3-bye>{lock ? `お別れできません(${lock})` : 'このモンスターとお別れする'}</button></div></>}

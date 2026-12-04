@@ -161,10 +161,10 @@ const startOf = (E, i, extra = {}) => { const sp = SP[i % SP.length]; return E.n
 {
   const P = (f) => fs.readFileSync(path.join(ROOT, 'monster-hero', 'src', 'parts', f), 'utf8');
   const main = P('56-monhero-success-main.jsx');
-  ok(/const uk3On = !!debug && msxDbgUk3Read\(\)/.test(main) && /\.\.\.\(uk3On \? \{ uketsugu3: true \} : \{\}\)/.test(main), '「受け継ぐもの」β3 の入がデバッグの入口だけになっていない');
+  ok(/const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel\(\);/.test(main) && /const uk3On = b3 \|\| \(!!debug && msxDbgUk3Read\(\)\)/.test(main) && /\.\.\.\(uk3On \? \{ uketsugu3: true \} : \{\}\)/.test(main), '「受け継ぐもの」β3 の入が β3 の公開の印かデバッグの入口だけになっていない');
   ok(/if \(run\.uk3 !== undefined\) return null;/.test(P('56-monsuc-rank.jsx')), 'β3 の試しの育成をランキングへ送ってしまう');
   const mm = P('56-monhero-success-mm.jsx');
-  ok((mm.match(/msxDbgUk3Read\(\) \? <MsxTeachPick/g) || []).length === 2, '教える技の選びが、β3 の印の入のとき(マスモン・メモモンの2か所)だけになっていない');
+  ok((mm.match(/msxTeachPickOn\(\) \? <MsxTeachPick/g) || []).length === 2 && /const msxTeachPickOn = \(\) => \(typeof msxBeta3Rel === 'function' && msxBeta3Rel\(\)\) \|\| \(typeof msxDbgUk3Read === 'function' && msxDbgUk3Read\(\)\);/.test(mm), '教える技の選びが、β3 の印の入のとき(マスモン・メモモンの2か所)だけになっていない');
   ok(/const MSX_TEACH_KEY = 'mh_monsuc_teach_v1';/.test(P('56-monhero-success-store.jsx')), '教える技の保存が新しいキー mh_monsuc_teach_v1 でない');
 }
 

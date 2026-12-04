@@ -8,7 +8,7 @@
 // 5. 切の育成で ax を付けて押しても断る(数は変わらない)
 // 6. 保存して読み直しても(restore)、ax3 はそのまま・壊れた数は 0。古い育成(ax3 なし)には足さない
 // 7. 話の選び方を覚える(ax3.c)・2話 b のエール+5
-// 8. ゲーム側: 入はデバッグの入口の β3 の切替だけ・ランキングへ送らない
+// 8. ゲーム側: 入は β3 の公開の印(r1204-044・β3 のランキングへ)か、デバッグの入口の β3 の切替だけ・β2 までの枠へ送らない
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -111,7 +111,7 @@ const next = (s) => NEW.endTurn({ ...s, acted: true }).state;
 // 8
 const read = (f) => fs.readFileSync(path.join(ROOT, 'monster-hero', 'src', 'parts', f), 'utf8');
 const main = read('56-monhero-success-main.jsx');
-ok(/const ax3On = !!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead\(\)/.test(main), '入がデバッグの入口の β3 の切替だけになっていない');
+ok(/const b3 = typeof msxBeta3Rel === 'function' && msxBeta3Rel\(\);/.test(main) && /const ax3On = b3 \|\| \(!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead\(\)\)/.test(main), '入が β3 の公開の印か、デバッグの入口の β3 の切替だけになっていない');
 ok(/if \(run\.ax3 !== undefined\) return null;/.test(read('56-monsuc-rank.jsx')), 'ax3 の育成をランキングへ送らない印が無い');
 
 console.log(ng ? `モンサク β3 助手の独自の仕組み: NG ${ng} 件` : 'モンサク β3 助手の独自の仕組み: OK');
