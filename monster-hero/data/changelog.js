@@ -34,6 +34,23 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  {
+    date: "2026-12-05 03:23", type:'update', group:'success', status:'new',
+    title:'育成完了の画面が見やすくなりました',
+    items:[
+      'モンヒロサクセスの育成完了の画面で、評価・総合力・順位を大きく見せ、下のボタンの字が枠からはみ出さないようにしました。',
+    ],
+  },
+  // モンサクの助手を選ぶ画面をそろえる・くらべる表(2026-12-05 社長・台帳 r1205-003・追記1)
+  {
+    date: "2026-12-05 02:42", type:'update', group:'success', status:'new',
+    title:'助手を選ぶ画面を見やすくしました',
+    items:[
+      'モンヒロサクセスの「どの助手と育てる?」で、みゅあ・あつ・ききのどれを選んでも、同じ並び・同じ位置で出るようにしました。',
+      'トレーニングの組み合わせの札で、絵と文字の並びをそろえました。',
+      '助手ごとに「特別な力」「得意」「苦手」が並ぶようになりました。「くらべる」を押すと、3人を横に並べて見られます。',
+    ],
+  },
   // ききのトレーニングの組み合わせを特色に合わせた(2026-12-05 社長「ききのステの上がり方変じゃない？」・r1205-004)
   {
     date: "2026-12-05 02:38", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3',
@@ -84,7 +101,7 @@ const CHANGELOG = [
   },
   {
     // モンサクβ3の公開(r1204-044)。印 monsucBeta3 が真のあいだだけ出る。助手ごとの特別な力の詳しい説明はヘルプ「助手ごとの特別な力」(success-aid-skills)
-    date: "2026-12-05 00:21", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3',
+    date: "2026-12-05 00:21", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3', helpId:'success-aid-skills',
     title:'モンヒロサクセスで、あつ・ききとも育成できるようになりました',
     assistantNotice:{ id:'update_notice_monsuc_beta3_v1', type:'content' },
     items:[
