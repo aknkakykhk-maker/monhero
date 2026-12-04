@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: be5da4d3e83e9e1d
+// generated-sha256: 36bbbca983dd5c39
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -116827,7 +116827,8 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     if (effectsOpen) body = (<>{body}<MsxTeamEffects members={members} onClose={() => setEffectsOpen(false)}/></>);
     if (gatherOpen) body = (<>{body}<MsxGatherTable members={members} SUC={SUC} onClose={() => setGatherOpen(false)}/></>);
   } else if (step === 2) {
-    const combo = SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid];
+    // β3 の育成(ax3 が入る条件 = 上の sc2 と同じ)なら、ききは β3 の組み合わせ(r1205-004)
+    const combo = typeof SUC.trainComboOf === 'function' ? SUC.trainComboOf(aid, b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())) : (SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid]);
     body = (<>
       <div className="v-h">どの助手と育てる?<small>助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる</small></div>
       <div className="v-faces">

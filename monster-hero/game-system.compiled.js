@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6d4cae6b3b51ffff
+// source-sha256: c8d256d28c82de58
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -261355,7 +261355,7 @@ function MsxStart({
       onClose: () => setGatherOpen(false)
     }));
   } else if (step === 2) {
-    const combo = SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid];
+    const combo = typeof SUC.trainComboOf === 'function' ? SUC.trainComboOf(aid, b3Rel || debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()) : SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid];
     body = React.createElement(React.Fragment, null, React.createElement("div", {
       className: "v-h"
     }, "どの助手と育てる?", React.createElement("small", null, "助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる")), React.createElement("div", {
