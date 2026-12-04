@@ -85,7 +85,7 @@ const SCAN = () => {
     // 「…」で切れて読めない(text-overflow:ellipsis)
     for (let e = el, n = 0; e && e !== document.body && n < 4; e = e.parentElement, n++) {
       const st = getComputedStyle(e);
-      if (st.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) {
+      if (st.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && !e.closest('[data-ellipsis-ok]')) { // data-ellipsis-ok: 長い名前を省略して1行にする決まりの所(マスモンボックスの札・r1205-006 社長「長い名前は省略して1行に」)
         add('…で切れた文字', (e.innerText || '').replace(/\s+/g, ' ').slice(0, 30), e, `幅 ${e.clientWidth}px に対して文字が ${e.scrollWidth}px ある`);
         break;
       }

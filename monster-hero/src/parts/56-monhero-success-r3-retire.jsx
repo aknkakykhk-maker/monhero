@@ -306,7 +306,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     // window.__MSX_SHOT_RANK は撮影の道具(success-r3-shoot.js)だけが入れる(通信せずにランキングの欄の見え方を撮る)
     const rankRes = (typeof window !== 'undefined' && window.__MSX_SHOT_RANK) || rankFix || (res && res.rank) || null;
     const nm = run.nick || msxMonName(ws.species);
-    const sp = run.nick && run.nick !== msxMonName(ws.species) ? msxMonName(ws.species) : '';
+    const sp = msxMonName(ws.species); // 種族は名前と同じでも出す(r1205-007 補足: 名前を付けたときだけ足すと札の形がそろわない)
     const plain = grade.label === `${grade.rank}${grade.step}`;
     const rk = rankRes && rankRes.ok ? { v: rankRes.placeAll ? `${msxFmt(rankRes.placeAll)}位` : '登録済み', s: rankRes.placeAll ? '全体' : '' }
       : rankRes && rankRes.pending ? { v: '登録待ち', s: 'つながったら送る', w: true }

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7d045624e089cef3
+// source-sha256: 2ed71b4f3eeaf63b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -273317,7 +273317,7 @@ function MsxR3Retire({
   if (step === 'done') {
     const rankRes = typeof window !== 'undefined' && window.__MSX_SHOT_RANK || rankFix || res && res.rank || null;
     const nm = run.nick || msxMonName(ws.species);
-    const sp = run.nick && run.nick !== msxMonName(ws.species) ? msxMonName(ws.species) : '';
+    const sp = msxMonName(ws.species);
     const plain = grade.label === `${grade.rank}${grade.step}`;
     const rk = rankRes && rankRes.ok ? {
       v: rankRes.placeAll ? `${msxFmt(rankRes.placeAll)}位` : '登録済み',
@@ -274745,7 +274745,7 @@ function MsxMmGrid({
   }, React.createElement("style", null, MSX_MM_GRID_CSS), lb === 'namepw' && mons.length ? React.createElement("p", {
     className: "mmg-lg",
     "data-msx-mm-legend": true
-  }, "右上はランク(英字は総合力の大きさ・数字はその中の段)・", '\u200b', "下は Lv と総合力") : null, mons.map(m => {
+  }, React.createElement("b", null, "右上"), " ランク\u3000", React.createElement("b", null, "左下"), " Lv\u3000", React.createElement("b", null, "下"), " 名前・種族・総合力") : null, mons.map(m => {
     const lock = lockOf ? lockOf(m) : null;
     const on = isOn ? isOn(m) : false;
     return React.createElement("button", _extends({
@@ -274760,9 +274760,15 @@ function MsxMmGrid({
       m: m,
       size: "100%",
       thumb: true
-    })), m.grade || m.rank ? React.createElement("i", {
+    })), lb === 'namepw' ? React.createElement("i", {
+      className: `mmg-gd${m.raised === false || !(m.grade || m.rank) ? ' no' : ''}`,
+      "data-msx-mm-gd": true
+    }, m.raised === false ? '未育成' : m.grade || m.rank || '—') : m.grade || m.rank ? React.createElement("i", {
       className: "mmg-gd"
-    }, m.grade || m.rank) : null, fv.includes(m.id) ? React.createElement("i", {
+    }, m.grade || m.rank) : null, lb === 'namepw' ? React.createElement("i", {
+      className: "mmg-lv",
+      "data-msx-mm-lv": true
+    }, "Lv.", Math.round(Number(m.lv) || 1)) : null, fv.includes(m.id) ? React.createElement("i", {
       className: "mmg-hr",
       "aria-label": "お気に入り"
     }, "❤") : null, on ? React.createElement("i", {
@@ -274772,16 +274778,30 @@ function MsxMmGrid({
       className: "mmg-lk"
     }, lock) : null, mark && mark(m) ? React.createElement("i", {
       className: "mmg-as"
-    }, mark(m)) : null, lb === 'namepw' || lb === 'name' ? React.createElement(React.Fragment, null, React.createElement("span", {
+    }, mark(m)) : null, lb === 'namepw' ? React.createElement("span", {
+      className: "mmg-tx",
+      "data-msx-mm-tx": true,
+      "data-ellipsis-ok": true
+    }, React.createElement("span", {
+      className: "mmg-nm2",
+      style: {
+        fontSize: `max(9.5px, min(11.5px, 96cqw / ${Math.max(1, [...msxMmName(m)].length)}))`
+      }
+    }, msxMmName(m)), React.createElement("span", {
+      className: "mmg-sp",
+      style: {
+        fontSize: `max(9px, min(10px, 96cqw / ${Math.max(1, [...msxMonName(m.species)].length)}))`
+      }
+    }, msxMonName(m.species)), React.createElement("span", {
+      className: "mmg-pw"
+    }, m.raised === false ? '—' : msxFmt(msxMmPow(m)))) : lb === 'name' ? React.createElement(React.Fragment, null, React.createElement("span", {
       className: "mmg-nm2",
       style: {
         fontSize: `max(9px, min(12px, 94cqw / ${Math.max(1, [...String(msxMmLabelOf(m, lb))].length)}))`
       }
     }, msxMmLabelOf(m, lb)), m.nick && m.nick !== msxMonName(m.species) ? React.createElement("span", {
       className: "mmg-sp"
-    }, msxMonName(m.species)) : null, lb === 'namepw' ? React.createElement("span", {
-      className: "mmg-pw"
-    }, m.raised === false ? '未育成' : `Lv.${Math.round(Number(m.lv) || 1)}・${msxFmt(msxMmPow(m))}`) : null) : React.createElement("span", {
+    }, msxMonName(m.species)) : null) : React.createElement("span", {
       className: "mmg-lb"
     }, msxMmLabelOf(m, lb)));
   }));
@@ -274808,6 +274828,16 @@ const MSX_MM_GRID_CSS = `
 .mmg .mmg-lg{grid-column:1/-1;margin:0 2px;font-size:11px;font-weight:800;color:#cbd5e1}
 .mmg .mm-art{display:block;position:relative;width:100%;height:100%}
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
+
+/* 名前+総合力の札(r1205-006 追記1 社長「統一感ない」): どのモンスターも 名前・種族・総合力 の3行を1行ずつ・同じ高さ。長い名前は省略。Lv は絵の左下、ランクは右上(未育成にも札を出す) */
+.mmg .mmg-tx{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;height:42px;gap:1px}
+.mmg .mmg-tx>span{display:block;width:100%;height:13px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;letter-spacing:0}
+.mmg .mmg-tx .mmg-nm2{height:15px;line-height:15px;font-size:11.5px}
+.mmg .mmg-tx .mmg-sp{font-size:10px}
+.mmg .mmg-tx .mmg-pw{font-size:11px;color:#fde68a;font-variant-numeric:tabular-nums}
+.mmg .mmg-gd.no{background:#475569;border-color:#94a3b8;color:#e2e8f0}
+.mmg .mmg-lv{position:absolute;left:-2px;top:calc(100cqw - 17px);font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#0f0d24e6;border:1.5px solid #fde047;border-radius:8px;padding:0 4px;line-height:14px;white-space:nowrap}
+.mmg .mmg-lg b{color:#fde68a}
 `;
 const msxTeachPickOn = () => typeof msxBeta3Rel === 'function' && msxBeta3Rel() || typeof msxDbgUk3Read === 'function' && msxDbgUk3Read();
 function MsxTeachPick({

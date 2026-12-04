@@ -35,6 +35,13 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-05 03:29", type:'update', group:'success', status:'new',
+    title:'マスモンボックスの一覧の札がそろいました',
+    items:[
+      'マスモンボックスの一覧で、どのモンスターも名前・種族・総合力を同じ形で並べ、Lv は絵の左下、未育成のモンスターにも札を出すようにしました。',
+    ],
+  },
+  {
     date: "2026-12-05 03:23", type:'update', group:'success', status:'new',
     title:'育成完了の画面が見やすくなりました',
     items:[
