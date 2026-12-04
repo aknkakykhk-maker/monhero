@@ -789,6 +789,7 @@ async function runParallel(commands, opts, wanted) {
     return { command, status: res.status, sec: Math.round(res.sec * 10) / 10, ...(['OK', 'SKIP'].includes(res.status) ? {} : { output: String(res.output || '').slice(-6000) }) };
   };
   const retried = [];
+  const longNotRetried = [];
   const known = readKnownFail();
   try {
     const laneResults = await Promise.all(lanes.map(runLane));
@@ -799,6 +800,8 @@ async function runParallel(commands, opts, wanted) {
     for (let i = 0; i < results.length; i++) {
       const r = results[i];
       if (['OK', 'SKIP', 'MISSING'].includes(r.status) || solo.includes(r.command) || knownFailOf(r, known)) continue;
+      // 5分を超える検査(撮り比べなど)は回し直さない(1回で11分かかる物を2回回していた・2026-12-04)。ブラウザの席で取り合いは減っている
+      if (r.sec > 300) { longNotRetried.push(r.command); continue; }
       const again = await runSolo(r.command, '1本で回し直し');
       if (again.status === 'OK') { retried.push(r.command); results[i] = { ...again, sec: r.sec, retriedAlone: true }; }
       else results[i] = again;
@@ -821,6 +824,7 @@ async function runParallel(commands, opts, wanted) {
     console.log((core.length ? core.slice(0, 10) : lines.slice(-8)).map(l => '    ' + (l.length > 200 ? l.slice(0, 200) + ' …' : l)).join('\n'));
   }
   if (bad.length > 8) console.log(`\n… ほか ${bad.length - 8} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
+  if (longNotRetried.length) console.log(`\n5分を超える検査なので1本での回し直しはしていない(確かめるなら  node tools/run-checks.js --script <名前>): ${longNotRetried.join(' / ')}`);
   if (retried.length) console.log(`\n同時に回すと落ちたが、1本で回し直すと通った検査(${retried.length}本・OK に数えた。続くなら最後に1本ずつ回す組へ):\n  ${retried.join('\n  ')}`);
   if (opts.saveTimes) {
     const times = readTimes();
