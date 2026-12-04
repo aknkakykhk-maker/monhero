@@ -92,6 +92,8 @@ const BGM_TRACKS = [
   { id:'melo_reason', name:'Reason', creator:'オリジナル', src:'audio/bgm-reason.mp3', gain:1, loop:true },
   { id:'melo_reason_short', name:'Reason short ver.', creator:'オリジナル', src:'audio/bgm-reason-short.mp3', gain:1, loop:true },
   { id:'melo_three_y_three_s', name:'3y3s', creator:'オリジナル', src:'audio/bgm-three-y-three-s.mp3', gain:1, loop:true },
+  // NNRT(2026-12-04 社長・台帳 r1204-036・ボス曲)。頭に2秒の無音を足した版。元の音源(mp3)は tools/art-sources/song-audio/nnrt/
+  { id:'melo_nnrt', name:'NNRT', creator:'オリジナル', src:'audio/bgm-nnrt.mp3', gain:1, loop:true },
   { id:'melo_emerald_rush', name:'Emerald Rush', creator:'オリジナル', src:'audio/bgm-emerald-rush.mp3', gain:1, loop:true },
   { id:'melo_wrath_of_the_thorn_king', name:'Wrath of the Thorn King「茨の王の怒り」', creator:'オリジナル', src:'audio/bgm-wrath-of-the-thorn-king.mp3', gain:1, loop:true },
   { id:'melo_monster', name:'Monster', creator:'オリジナル', src:'audio/bgm-monster.mp3', gain:1, loop:true },

@@ -410,7 +410,11 @@
   "reason_short/MASTER/landscape": 0,
   "reason_short/MASTER/portrait": 0,
   "reason_short/HELL/landscape": 0,
-  "reason_short/HELL/portrait": 0
+  "reason_short/HELL/portrait": 0,
+  "nnrt/MASTER/landscape": 0,
+  "nnrt/MASTER/portrait": 0,
+  "nnrt/HELL/landscape": 0,
+  "nnrt/HELL/portrait": 0
  },
  "history": [
   {
@@ -471,6 +475,11 @@
   {
    "at": "2026-11-28T08:36",
    "reason": "新曲 3y3s を公開",
+   "changed": 4
+  },
+  {
+   "at": "2026-12-04T10:51",
+   "reason": "新曲 NNRT の行を足す",
    "changed": 4
   }
  ]
