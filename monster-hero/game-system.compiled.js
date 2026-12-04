@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 90334801c23631f7
+// source-sha256: 8453ecc23ed0e7bc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -245713,6 +245713,11 @@ const msxAidLookCss = aid => {
 .msx.lk .v-ft .lk-sp{flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;min-width:84px;padding:0 10px;border-radius:14px;font-weight:900;font-size:12px;color:#fff;border:2px solid #fff8;background:linear-gradient(135deg,${t.main},${t.sub});box-shadow:0 0 10px ${t.glow};white-space:nowrap}
 .msx.lk .v-ft .lk-sp.on{border-color:#fde047;box-shadow:0 0 0 2px #fde047,0 0 12px ${t.glow}}
 .msx.lk .v-ft .lk-sp:disabled{opacity:.45;box-shadow:none}
+.msx.lk .lk-strip.wait .lk-ic,.msx.lk .lk-mini.wait .lk-ic{filter:grayscale(1);opacity:.45}
+.msx.lk .lk-strip.ready .lk-ic,.msx.lk .lk-mini.ready .lk-ic{filter:drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 8px ${t.main});animation:lkLit 1.4s ease-in-out infinite}
+.msx.lk .lk-strip.ready .lk-n{color:#ffe25a;text-shadow:0 0 6px ${t.glow}}
+@keyframes lkLit{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.msx.lk .lk-ic{animation:none!important}}
 @media (max-height:700px){.msx.lk .lk-strip,.msx.lk .lk-name{display:none}.msx.lk .lk-mini{display:inline-flex}}
 `;
 };
@@ -245726,15 +245731,17 @@ const msxAidGaugeOf = (aid, s, v) => {
     g = null;
   }
   if (!g || typeof g !== 'object') return null;
-  const max = Math.max(1, Math.min(10, Math.round(Number(g.max) || 0)));
-  const n = Math.max(0, Math.min(max, Number(g.n) || 0));
   const kind = g.kind === 'tickets' || g.kind === 'bar' ? g.kind : 'pips';
+  const max = Math.max(1, Math.min(kind === 'bar' ? 99999 : 10, Math.round(Number(g.max) || 0)));
+  const n = Math.max(0, Math.min(max, Number(g.n) || 0));
   const line = Number.isFinite(Number(g.line)) ? Math.max(0, Math.min(1, Number(g.line))) : null;
+  const ready = g.ready === true ? true : g.ready === false ? false : null;
   return {
     kind,
     n,
     max,
     line,
+    ready,
     label: typeof g.label === 'string' ? g.label.slice(0, 6) : '',
     note: typeof g.note === 'string' ? g.note.slice(0, 12) : ''
   };
@@ -245774,8 +245781,9 @@ function MsxAidStrip({
   const t = MSX_AIDLOOK[aid];
   const g = msxAidGaugeOf(aid, s, v);
   return React.createElement(React.Fragment, null, React.createElement("style", null, msxAidLookCss(aid)), g ? React.createElement("div", {
-    className: "lk-strip",
-    "data-msx-aidx-gauge": aid
+    className: `lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`,
+    "data-msx-aidx-gauge": aid,
+    "data-msx-aidx-ready": g.ready == null ? undefined : String(g.ready)
   }, React.createElement("span", {
     className: "lk-ic"
   }, t.icon), g.label ? React.createElement("span", {
@@ -245794,9 +245802,11 @@ function MsxAidMini({
   const g = msxAidGaugeOf(aid, s, null);
   if (!g) return null;
   return React.createElement("span", {
-    className: "lk-mini",
+    className: `lk-mini${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`,
     "data-msx-aidx-mini": aid
-  }, MSX_AIDLOOK[aid].icon, React.createElement(MsxAidGaugeBody, {
+  }, React.createElement("span", {
+    className: "lk-ic"
+  }, MSX_AIDLOOK[aid].icon), React.createElement(MsxAidGaugeBody, {
     g: g
   }));
 }

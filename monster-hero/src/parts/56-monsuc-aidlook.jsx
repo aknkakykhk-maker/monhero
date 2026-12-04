@@ -7,7 +7,7 @@
 // ■ 独自の仕組みの枠(ほかの会話が中身を入れる)
 //   この部品は「置き場所」だけを作る。中身は助手の仕組みを作る会話が MSX_AIDX_UI[助手id] に登録する:
 //     MSX_AIDX_UI.mua = {
-//       gauge(s, v) → null か { kind: 'pips' | 'tickets' | 'bar', n: 今の数, max: 最大, label?: '名前(6字まで)', line?: 0〜1(bar の押せる線), note?: '右の短い字(12字まで)' },
+//       gauge(s, v) → null か { kind: 'pips' | 'tickets' | 'bar', n: 今の数, max: 最大, label?: '名前(6字まで)', line?: 0〜1(bar の白い線), ready?: 切り札が使える(true=しるしが灯る・false=しるしが灰色), note?: '右の短い字(12字まで)' },
 //       button(s, v, ctx) → null か { label: '✨ 声援', on?: 入っているか, disabled?: 押せないか, onPress() },
 //     };
 //   ctx = { run, setRun, stat, card, doAct }(トレーニングの画面の中のもの)。登録が無い助手は帯もボタンも出さない(名札・色だけ)。
@@ -68,6 +68,11 @@ const msxAidLookCss = (aid) => {
 .msx.lk .v-ft .lk-sp{flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;min-width:84px;padding:0 10px;border-radius:14px;font-weight:900;font-size:12px;color:#fff;border:2px solid #fff8;background:linear-gradient(135deg,${t.main},${t.sub});box-shadow:0 0 10px ${t.glow};white-space:nowrap}
 .msx.lk .v-ft .lk-sp.on{border-color:#fde047;box-shadow:0 0 0 2px #fde047,0 0 12px ${t.glow}}
 .msx.lk .v-ft .lk-sp:disabled{opacity:.45;box-shadow:none}
+.msx.lk .lk-strip.wait .lk-ic,.msx.lk .lk-mini.wait .lk-ic{filter:grayscale(1);opacity:.45}
+.msx.lk .lk-strip.ready .lk-ic,.msx.lk .lk-mini.ready .lk-ic{filter:drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 8px ${t.main});animation:lkLit 1.4s ease-in-out infinite}
+.msx.lk .lk-strip.ready .lk-n{color:#ffe25a;text-shadow:0 0 6px ${t.glow}}
+@keyframes lkLit{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.msx.lk .lk-ic{animation:none!important}}
 @media (max-height:700px){.msx.lk .lk-strip,.msx.lk .lk-name{display:none}.msx.lk .lk-mini{display:inline-flex}}
 `;
 };
@@ -79,11 +84,12 @@ const msxAidGaugeOf = (aid, s, v) => {
   let g = null;
   try { g = ui.gauge(s, v); } catch (_) { g = null; }
   if (!g || typeof g !== 'object') return null;
-  const max = Math.max(1, Math.min(10, Math.round(Number(g.max) || 0)));
-  const n = Math.max(0, Math.min(max, Number(g.n) || 0));
   const kind = g.kind === 'tickets' || g.kind === 'bar' ? g.kind : 'pips';
+  const max = Math.max(1, Math.min(kind === 'bar' ? 99999 : 10, Math.round(Number(g.max) || 0))); // ★・券は並べる数なので10まで。棒は割合だけ(体力の最大など)
+  const n = Math.max(0, Math.min(max, Number(g.n) || 0));
   const line = Number.isFinite(Number(g.line)) ? Math.max(0, Math.min(1, Number(g.line))) : null;
-  return { kind, n, max, line, label: typeof g.label === 'string' ? g.label.slice(0, 6) : '', note: typeof g.note === 'string' ? g.note.slice(0, 12) : '' };
+  const ready = g.ready === true ? true : g.ready === false ? false : null;
+  return { kind, n, max, line, ready, label: typeof g.label === 'string' ? g.label.slice(0, 6) : '', note: typeof g.note === 'string' ? g.note.slice(0, 12) : '' };
 };
 const MsxAidGaugeBody = ({ g }) => {
   if (g.kind === 'bar') {
@@ -101,7 +107,7 @@ function MsxAidStrip({ s, v }) {
   return (
     <>
       <style>{msxAidLookCss(aid)}</style>
-      {g ? <div className="lk-strip" data-msx-aidx-gauge={aid}><span className="lk-ic">{t.icon}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{g.note ? <span className="lk-n">{g.note}</span> : null}</div> : null}
+      {g ? <div className={`lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-gauge={aid} data-msx-aidx-ready={g.ready == null ? undefined : String(g.ready)}><span className="lk-ic">{t.icon}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{g.note ? <span className="lk-n">{g.note}</span> : null}</div> : null}
     </>
   );
 }
@@ -111,7 +117,7 @@ function MsxAidMini({ s }) {
   if (!aid || !s || s.aid !== aid) return null;
   const g = msxAidGaugeOf(aid, s, null);
   if (!g) return null;
-  return <span className="lk-mini" data-msx-aidx-mini={aid}>{MSX_AIDLOOK[aid].icon}<MsxAidGaugeBody g={g}/></span>;
+  return <span className={`lk-mini${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-mini={aid}><span className="lk-ic">{MSX_AIDLOOK[aid].icon}</span><MsxAidGaugeBody g={g}/></span>;
 }
 // 場面の左上の名札「(顔)✨ みゅあの特訓」
 function MsxAidName({ s }) {

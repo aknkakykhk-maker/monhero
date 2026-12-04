@@ -20,7 +20,7 @@ let failed = 0;
 const check = (name, ok, detail = '') => { if (!ok || process.env.VERBOSE) console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 
 // 途中の育成を決まった手で作る(success-shoot.js の makeRun を、助手を選べる形にした写し)
-const makeRun = async (aid) => {
+const makeRun = async (aid, hpTo = null) => {
   /* global msxLoad, msxSuc */
   await msxLoad();
   const SUC = msxSuc.SUC;
@@ -43,7 +43,7 @@ const makeRun = async (aid) => {
     s = SUC.endTurn(s).state;
     let g2 = 0; while (s.battle && g2++ < 5) { const opp = SUC.opponents(s); s = SUC.settle(s, opp.map(() => true)).state; }
   }
-  s = { ...s, hp: Math.round(s.hpMax * 0.92) };
+  s = { ...s, hp: Number.isFinite(hpTo) ? hpTo : Math.round(s.hpMax * 0.92) }; // ききの線(体力90)の上で撮る。hpTo で線の下も
   return { v: 1, id: s.id, s, nick: 'もちまる', colors: [], from: { base: 'Mocchi' }, items: ['juice'], used: 0, phase: 'main', out: null, log: [], startAt: 1 };
 };
 // 見本の中身(ほかの会話が作る物の形だけ真似る)
@@ -53,7 +53,7 @@ const registerSample = (which) => {
   if (!which) return;
   MSX_AIDX_UI.mua = { gauge: () => ({ kind: 'pips', n: 4, max: 5, label: 'エール', note: 'あと1で声援' }), button: () => ({ label: '✨ 声援', disabled: true }) };
   MSX_AIDX_UI.atsu = { gauge: () => ({ kind: 'tickets', n: 2, max: 3, label: 'アレンジ', note: 'のこり2回' }), button: () => ({ label: '🔀 組替え' }) };
-  MSX_AIDX_UI.kiki = { gauge: (s) => ({ kind: 'bar', n: s.hp, max: s.hpMax, label: '入魂', line: 0.7, note: '押せる' }), button: () => ({ label: '🔥 入魂', on: true }) };
+  MSX_AIDX_UI.kiki = { gauge: (s) => ({ kind: 'bar', n: s.hp, max: s.hpMax, label: '入魂', line: Math.min(1, 90 / s.hpMax), ready: s.hp >= 90, note: s.hp >= 90 ? 'いけまつ' : 'あと' + (90 - s.hp) }), button: (s) => ({ label: '🔥 入魂', disabled: s.hp < 90 }) };
 };
 
 (async () => {
@@ -76,23 +76,24 @@ const registerSample = (which) => {
       await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => typeof MonheroSuccessScreen === 'function' && typeof msxLoad === 'function' && typeof MSX_AIDX_UI === 'object', undefined, { timeout: 90000 });
       // [名前, 切替, 見本の中身, デバッグの入口]
-      const modes = [['now', false, true, true], ['B', true, true, true], ['Bnoui', true, false, true], ['Bnodbg', true, true, false]];
+      const modes = [['now', false, true, true], ['B', true, true, true], ['Bnoui', true, false, true], ['Bnodbg', true, true, false], ['Bwait', true, true, true]];
       for (const aid of ['mua', 'atsu', 'kiki']) {
         for (const screen of ['home', 'train']) {
           for (const [mode, on, ui, dbg] of modes) {
-            if ((mode === 'Bnoui' || mode === 'Bnodbg') && (tag || screen !== 'train')) continue; // 中身なし・入口が違うは縦のトレーニングだけで見る
-            await page.evaluate(async ({ aid, mk, rs, on, ui, dbg }) => {
+            if ((mode === 'Bnoui' || mode === 'Bnodbg') && (tag || screen !== 'train')) continue;
+            if (mode === 'Bwait' && (tag || aid !== 'kiki' || screen !== 'home')) continue; // 線の下(灯る前)はききのホームだけ // 中身なし・入口が違うは縦のトレーニングだけで見る
+            await page.evaluate(async ({ aid, mk, rs, on, ui, dbg, hpTo }) => {
               // eslint-disable-next-line no-new-func
               const make = new Function(`return (${mk})`)(); const reg = new Function(`return (${rs})`)();
               if (window.__msxRoot) { window.__msxRoot.unmount(); window.__msxRoot = null; }
               if (on) localStorage.setItem('mh_monsuc_dbg_aidlook_v1', '1'); else localStorage.removeItem('mh_monsuc_dbg_aidlook_v1');
               reg(ui);
-              const run = await make(aid); localStorage.setItem(MSX_KEYS.run, JSON.stringify(run)); // eslint-disable-line no-undef
+              const run = await make(aid, hpTo); localStorage.setItem(MSX_KEYS.run, JSON.stringify(run)); // eslint-disable-line no-undef
               const el = document.getElementById('msx-shot') || Object.assign(document.createElement('div'), { id: 'msx-shot' });
               document.body.appendChild(el);
               window.__msxRoot = ReactDOM.createRoot(el);
               window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4, debug: dbg }));
-            }, { aid, mk: makeRun.toString(), rs: registerSample.toString(), on, ui, dbg });
+            }, { aid, mk: makeRun.toString(), rs: registerSample.toString(), on, ui, dbg, hpTo: mode === 'Bwait' ? 60 : null });
             await page.waitForSelector('[data-msx-view="home"]', { timeout: 30000 });
             const clickRe = (src) => page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll('.msx button')].find((x) => r.test(x.innerText || '') && !x.disabled); if (b) b.click(); return !!b; }, src);
             await clickRe('続きから'); await page.waitForTimeout(700);
@@ -101,11 +102,12 @@ const registerSample = (which) => {
               const vis = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return cs.display !== 'none' && r.width > 0 && r.height > 0 ? r : null; };
               const root = document.querySelector('.msx');
               const strip = vis(document.querySelector('.lk-strip')); const mini = vis(document.querySelector('.lk-mini')); const sp = vis(document.querySelector('.lk-sp'));
-              const name = vis(document.querySelector('.lk-name')); const go = vis(document.querySelector('.v-ft button.go'));
+              const bb = document.querySelector('.lk-strip .lk-bar b'); const barPct = bb ? Math.round(parseFloat(bb.style.width)) : null;
+              const name = vis(document.querySelector('.lk-name')); const gs = document.querySelector('[data-msx-aidx-gauge]'); const ready = gs ? gs.getAttribute('data-msx-aidx-ready') : null; const note = gs && gs.querySelector('.lk-n') ? gs.querySelector('.lk-n').innerText : ''; const go = vis(document.querySelector('.v-ft button.go'));
               const fonts = [...document.querySelectorAll('.lk-strip span, .lk-mini, .lk-name, .lk-sp')].filter((x) => vis(x)).map((x) => parseFloat(getComputedStyle(x).fontSize));
               return { lk: !!(root && root.classList.contains('lk')), hscroll: document.documentElement.scrollWidth > window.innerWidth + 1, iw: window.innerWidth,
                 strip: strip ? Math.round(strip.height) : 0, mini: mini ? Math.round(mini.right) : 0, sp: sp ? Math.round(Math.min(sp.width, sp.height)) : 0, name: !!name,
-                goW: go ? Math.round(go.width) : 0, minFont: fonts.length ? Math.min(...fonts) : null };
+                goW: go ? Math.round(go.width) : 0, ready, note, barPct, minFont: fonts.length ? Math.min(...fonts) : null };
             });
             const nm = `${aid}-${screen}-${mode}${tag}`;
             check(`${nm}: 横にはみ出さない`, !m.hscroll);
@@ -117,8 +119,10 @@ const registerSample = (which) => {
               if (screen === 'train') check(`${nm}: 切り札のボタンが 44px 以上・主なボタンも押せる幅`, m.sp >= 44 && m.goW >= 120, JSON.stringify(m));
               check(`${nm}: 字は 10px 以上`, m.minFont == null || m.minFont >= 10, String(m.minFont));
             }
+            if (mode === 'B' && aid === 'kiki' && !tag) check(`${nm}: ききは体力90以上でしるしが灯り「いけまつ」`, m.ready === 'true' && m.note === 'いけまつ', JSON.stringify(m));
+            if (mode === 'Bwait') check(`${nm}: ききは体力90未満でしるしが灰色・あと何か・棒は体力の割合(60/最大)`, m.ready === 'false' && /^あと\d+$/.test(m.note) && m.barPct > 0 && m.barPct < 70, JSON.stringify(m));
             if (mode === 'Bnoui') check(`${nm}: 中身の登録が無ければ帯もボタンも出さない(名札は出る)`, m.lk && m.name && !m.strip && !m.sp, JSON.stringify(m));
-            if (mode === 'now' || mode === 'B') { await page.screenshot({ path: path.join(OUT, `${nm}.png`) }); n++; }
+            if (mode === 'now' || mode === 'B' || mode === 'Bwait') { await page.screenshot({ path: path.join(OUT, `${nm}.png`) }); n++; }
           }
         }
       }
