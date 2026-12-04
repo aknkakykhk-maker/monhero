@@ -649,6 +649,10 @@
       "role": "部品: モンヒロサクセスのβ版(選べる助手はみゅあだけ msxBetaAidOk・はじめて開いたとき/はじめての育成を終えたときのβ版の話・最初の1回だけのみゅあの説明の重ね窓 MsxBetaTalk・タイトルの「β」MsxBetaMark)。台本は script/beta-mua.js。新しいキー mh_monsuc_beta_v1 = { v:1, seen }(見た印だけ・足すだけ)。公開の印 monheroSuccess の後ろ"
     },
     {
+      "file": "56-monsuc-aidlook.jsx",
+      "role": "部品: モンヒロサクセスの助手ごとの育成画面の見た目(案B・β3 の試し・既定は切)。地の模様・外枠・場面の色・名札 MsxAidName・独自の仕組みの置き場所(上の帯の下 MsxAidStrip・帯の中 MsxAidMini・トレーニングの下の列 MsxAidSpBtn)と中身の登録先 MSX_AIDX_UI。保存は切替の印 mh_monsuc_dbg_aidlook_v1 だけ。公開の印 monheroSuccess の後ろ"
+    },
+    {
       "file": "56-monsuc-scenario.jsx",
       "role": "部品: モンヒロサクセスのストーリー選択(育成を始める前にシナリオを選ぶ段 MsxScenarioSelect・シナリオの表 MSX_STORIES・いまは「ヒーローへの道」1つ・ストーリー詳細の窓)。途中の育成 mh_monsuc_run_v1 に scn を足すだけ(無ければ hero・msxScenarioId)。公開の印 monheroSuccess の後ろ"
     },

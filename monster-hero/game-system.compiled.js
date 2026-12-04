@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7e2683de350aaaf6
+// source-sha256: 3434d759fe9fa68d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -245631,6 +245631,236 @@ const MSX_BETA_CSS = `
 .msx .v-faces .lk.soon{position:relative}
 .msx .v-faces .lk.soon b{position:absolute;left:0;right:0;bottom:-3px;font-size:10px;color:#fde68a;text-align:center;font-weight:900}
 `;
+const MSX_DBG_AIDLOOK_KEY = 'mh_monsuc_dbg_aidlook_v1';
+const msxDbgAidLookRead = () => {
+  try {
+    return localStorage.getItem(MSX_DBG_AIDLOOK_KEY) === '1';
+  } catch (_) {
+    return false;
+  }
+};
+const msxDbgAidLookWrite = on => {
+  try {
+    if (on) localStorage.setItem(MSX_DBG_AIDLOOK_KEY, '1');else localStorage.removeItem(MSX_DBG_AIDLOOK_KEY);
+  } catch (_) {}
+};
+const MSX_AIDX_UI = {};
+const MSX_AIDLOOK = Object.freeze({
+  mua: Object.freeze({
+    name: 'みゅあ',
+    icon: '✨',
+    main: '#ff4fa3',
+    sub: '#ff9a3c',
+    deep: '#3d1036',
+    glow: 'rgba(255,79,163,.6)',
+    bg: 'radial-gradient(circle at 12% 18%,rgba(255,226,90,.55) 0 2px,transparent 3px),radial-gradient(circle at 70% 8%,rgba(255,255,255,.5) 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 60%,rgba(255,120,190,.45) 0 2px,transparent 3px),radial-gradient(circle at 88% 70%,rgba(255,226,90,.5) 0 2px,transparent 3px)',
+    size: '90px 90px',
+    tint: 'radial-gradient(ellipse at 50% 0%,rgba(255,120,190,.30),transparent 60%)'
+  }),
+  atsu: Object.freeze({
+    name: 'あつ',
+    icon: '🔀',
+    main: '#f07b12',
+    sub: '#1f86d1',
+    deep: '#2a1a0a',
+    glow: 'rgba(240,123,18,.55)',
+    bg: 'repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 24px)',
+    size: 'auto',
+    tint: 'linear-gradient(180deg,rgba(240,123,18,.18),transparent 45%)'
+  }),
+  kiki: Object.freeze({
+    name: 'きき',
+    icon: '🔥',
+    main: '#e0332b',
+    sub: '#7a0f12',
+    deep: '#141018',
+    glow: 'rgba(224,51,43,.6)',
+    bg: 'repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 12px)',
+    size: 'auto',
+    tint: 'radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.45) 100%)'
+  })
+});
+const msxAidLookAid = (run, debug) => {
+  if (debug !== true || !msxDbgAidLookRead()) return null;
+  const aid = run && run.s && typeof run.s.aid === 'string' ? run.s.aid : null;
+  return aid && Object.prototype.hasOwnProperty.call(MSX_AIDLOOK, aid) ? aid : null;
+};
+let msxAidLookCur = null;
+const msxAidLookCss = aid => {
+  const t = MSX_AIDLOOK[aid];
+  if (!t) return '';
+  return `
+.msx.lk{background:${t.bg},linear-gradient(180deg,${t.deep},#0f0c1d)!important;background-size:${t.size},auto!important;box-shadow:inset 0 0 0 3px ${t.main}}
+.msx.lk .v-band{border-color:${t.main}!important;box-shadow:0 0 0 1px ${t.main}66,0 0 14px ${t.glow}!important}
+.msx.lk .v-p.main,.msx.lk .v-ft button.go{background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
+.msx.lk .v-tr.sel .o{box-shadow:0 0 0 3px ${t.main},0 0 14px ${t.glow}!important}
+.msx.lk .v-scene.lk-sc{position:relative}
+.msx.lk .v-scene.lk-sc::after{content:'';position:absolute;inset:0;background:${t.tint};pointer-events:none;z-index:2;border-radius:inherit}
+.msx.lk .lk-name{position:absolute;left:8px;top:6px;z-index:5;display:flex;align-items:center;gap:4px;padding:2px 10px 2px 2px;border-radius:999px;background:${t.main};color:#fff;font-size:11px;font-weight:900;pointer-events:none;white-space:nowrap}
+.msx.lk .lk-name img{width:22px;height:22px;border-radius:50%;background:#fff;object-fit:cover;object-position:50% 15%}
+.msx.lk .v-scene[data-msx-train-swipe] .v-chips{top:36px!important}
+.msx.lk .lk-strip{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:0 10px;min-height:32px;border-radius:10px;font-size:12px;font-weight:800;color:#fff;box-sizing:border-box;flex:0 0 auto;background:linear-gradient(90deg,${t.main}40,${t.main}b0);border:1.5px solid ${t.main};box-shadow:0 0 12px ${t.glow}}
+.msx.lk .lk-strip .lk-ic{font-size:16px}.msx.lk .lk-strip .lk-lb{white-space:nowrap}.msx.lk .lk-strip .lk-n{margin-left:auto;font-size:11px;white-space:nowrap}
+.msx.lk .lk-pips{display:flex;gap:2px}.msx.lk .lk-pips i{font-style:normal;font-size:14px;opacity:.28}.msx.lk .lk-pips i.on{opacity:1;color:#ffe25a;text-shadow:0 0 6px ${t.glow}}
+.msx.lk .lk-pips i.tk{filter:grayscale(1)}.msx.lk .lk-pips i.tk.on{filter:none}
+.msx.lk .lk-bar{position:relative;flex:1 1 auto;min-width:50px;height:11px;border-radius:2px;background:#000b;overflow:hidden;transform:skewX(-20deg);box-shadow:0 0 0 1px #fff4}
+.msx.lk .lk-bar b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff9a3c,${t.main})}
+.msx.lk .lk-bar em{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff}
+.msx.lk .lk-mini{display:none;order:9;margin-left:auto;align-items:center;gap:3px;padding:1px 8px;border-radius:999px;border:1.5px solid ${t.main};background:${t.main}33;font-size:12px;white-space:nowrap}
+.msx.lk .lk-mini .lk-pips i{font-size:11px}.msx.lk .lk-mini .lk-bar{width:46px;min-width:46px;flex:0 0 auto;height:8px}
+.msx.lk .v-ft .lk-sp{flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;min-width:84px;padding:0 10px;border-radius:14px;font-weight:900;font-size:12px;color:#fff;border:2px solid #fff8;background:linear-gradient(135deg,${t.main},${t.sub});box-shadow:0 0 10px ${t.glow};white-space:nowrap}
+.msx.lk .v-ft .lk-sp.on{border-color:#fde047;box-shadow:0 0 0 2px #fde047,0 0 12px ${t.glow}}
+.msx.lk .v-ft .lk-sp:disabled{opacity:.45;box-shadow:none}
+.msx.lk .lk-strip.wait .lk-ic,.msx.lk .lk-mini.wait .lk-ic{filter:grayscale(1);opacity:.45}
+.msx.lk .lk-strip.ready .lk-ic,.msx.lk .lk-mini.ready .lk-ic{filter:drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 8px ${t.main});animation:lkLit 1.4s ease-in-out infinite}
+.msx.lk .lk-strip.ready .lk-n{color:#ffe25a;text-shadow:0 0 6px ${t.glow}}
+@keyframes lkLit{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.msx.lk .lk-ic{animation:none!important}}
+@media (max-height:700px){.msx.lk .lk-strip,.msx.lk .lk-name{display:none}.msx.lk .lk-mini{display:inline-flex}}
+`;
+};
+const msxAidGaugeOf = (aid, s, v) => {
+  const ui = MSX_AIDX_UI[aid];
+  if (!ui || typeof ui.gauge !== 'function') return null;
+  let g = null;
+  try {
+    g = ui.gauge(s, v);
+  } catch (_) {
+    g = null;
+  }
+  if (!g || typeof g !== 'object') return null;
+  const kind = g.kind === 'tickets' || g.kind === 'bar' ? g.kind : 'pips';
+  const max = Math.max(1, Math.min(kind === 'bar' ? 99999 : 10, Math.round(Number(g.max) || 0)));
+  const n = Math.max(0, Math.min(max, Number(g.n) || 0));
+  const line = Number.isFinite(Number(g.line)) ? Math.max(0, Math.min(1, Number(g.line))) : null;
+  const ready = g.ready === true ? true : g.ready === false ? false : null;
+  return {
+    kind,
+    n,
+    max,
+    line,
+    ready,
+    label: typeof g.label === 'string' ? g.label.slice(0, 6) : '',
+    note: typeof g.note === 'string' ? g.note.slice(0, 12) : ''
+  };
+};
+const MsxAidGaugeBody = ({
+  g
+}) => {
+  if (g.kind === 'bar') {
+    return React.createElement("span", {
+      className: "lk-bar"
+    }, React.createElement("b", {
+      style: {
+        width: `${Math.round(g.n / g.max * 100)}%`
+      }
+    }), g.line != null ? React.createElement("em", {
+      style: {
+        left: `${Math.round(g.line * 100)}%`
+      }
+    }) : null);
+  }
+  const tk = g.kind === 'tickets';
+  return React.createElement("span", {
+    className: "lk-pips"
+  }, Array.from({
+    length: g.max
+  }, (_, i) => React.createElement("i", {
+    key: i,
+    className: `${tk ? 'tk' : ''}${i < g.n ? ' on' : ''}`
+  }, tk ? '🎫' : '★')));
+};
+function MsxAidStrip({
+  s,
+  v
+}) {
+  const aid = msxAidLookCur;
+  if (!aid || !s || s.aid !== aid) return null;
+  const t = MSX_AIDLOOK[aid];
+  const g = msxAidGaugeOf(aid, s, v);
+  return React.createElement(React.Fragment, null, React.createElement("style", null, msxAidLookCss(aid)), g ? React.createElement("div", {
+    className: `lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`,
+    "data-msx-aidx-gauge": aid,
+    "data-msx-aidx-ready": g.ready == null ? undefined : String(g.ready)
+  }, React.createElement("span", {
+    className: "lk-ic"
+  }, t.icon), g.label ? React.createElement("span", {
+    className: "lk-lb"
+  }, g.label) : null, React.createElement(MsxAidGaugeBody, {
+    g: g
+  }), g.note ? React.createElement("span", {
+    className: "lk-n"
+  }, g.note) : null) : null);
+}
+function MsxAidMini({
+  s
+}) {
+  const aid = msxAidLookCur;
+  if (!aid || !s || s.aid !== aid) return null;
+  const g = msxAidGaugeOf(aid, s, null);
+  if (!g) return null;
+  return React.createElement("span", {
+    className: `lk-mini${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`,
+    "data-msx-aidx-mini": aid
+  }, React.createElement("span", {
+    className: "lk-ic"
+  }, MSX_AIDLOOK[aid].icon), React.createElement(MsxAidGaugeBody, {
+    g: g
+  }));
+}
+function MsxAidName({
+  s
+}) {
+  const aid = msxAidLookCur;
+  if (!aid || !s || s.aid !== aid) return null;
+  const t = MSX_AIDLOOK[aid];
+  const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null;
+  return React.createElement("div", {
+    className: "lk-name",
+    "data-msx-aidx-name": aid
+  }, face ? React.createElement("img", {
+    src: face,
+    alt: ""
+  }) : null, t.icon, " ", t.name, "の特訓");
+}
+function MsxAidSpBtn({
+  s,
+  v,
+  ctx
+}) {
+  const aid = msxAidLookCur;
+  if (!aid || !s || s.aid !== aid) return null;
+  const ui = MSX_AIDX_UI[aid];
+  if (!ui || typeof ui.button !== 'function') return null;
+  let b = null;
+  try {
+    b = ui.button(s, v, ctx || {});
+  } catch (_) {
+    b = null;
+  }
+  if (!b || typeof b !== 'object' || typeof b.label !== 'string') return null;
+  return React.createElement("button", {
+    type: "button",
+    className: `lk-sp${b.on ? ' on' : ''}`,
+    disabled: !!b.disabled,
+    "data-msx-aidx-btn": aid,
+    onClick: () => {
+      if (typeof b.onPress === 'function') b.onPress();
+    }
+  }, b.label);
+}
+function MsxDbgAidLookToggle() {
+  const [on, setOn] = useState(msxDbgAidLookRead);
+  return React.createElement("button", {
+    type: "button",
+    className: "msx-btn sub",
+    "data-msx-dbg-aidlook": on ? 'on' : 'off',
+    onClick: () => {
+      msxDbgAidLookWrite(!on);
+      setOn(!on);
+    }
+  }, on ? '✅' : '⬜', " 助手ごとの育成画面の見た目(β3の試し・案B・見た目だけ・すぐ効く)");
+}
 const MSX_STORIES = Object.freeze([Object.freeze({
   id: 'hero',
   name: 'ヒーローへの道',
@@ -261994,7 +262224,9 @@ function MsxBand({
   }, stGain > 0 ? `+${stGain}` : stGain) : null, React.createElement("b", null, s.stress, React.createElement("small", null, "/100")))), React.createElement("div", {
     className: "v-b3",
     "data-msx-band-loy": true
-  }, React.createElement("span", null, "🤝 忠誠 ", React.createElement("b", null, loy), React.createElement("small", null, "/100"), dTag(M.dl, M.tl)), React.createElement("span", null, "⭐ 人気 ", React.createElement("b", null, pop), dTag(M.dp, M.tp)), React.createElement("span", null, "方針 ", React.createElement("b", null, MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3])), (() => {
+  }, typeof MsxAidMini === 'function' ? React.createElement(MsxAidMini, {
+    s: s
+  }) : null, React.createElement("span", null, "🤝 忠誠 ", React.createElement("b", null, loy), React.createElement("small", null, "/100"), dTag(M.dl, M.tl)), React.createElement("span", null, "⭐ 人気 ", React.createElement("b", null, pop), dTag(M.dp, M.tp)), React.createElement("span", null, "方針 ", React.createElement("b", null, MSX_POLICY_SCALE[Math.max(-3, Math.min(3, s.pol || 0)) + 3])), (() => {
     const l = msxLwNow(s);
     if (!l.length) return null;
     const x = l[l.length - 1];
@@ -262520,6 +262752,11 @@ function MonheroSuccessScreen({
   useEffect(() => () => {
     if (typeof msxWearSet === 'function') msxWearSet(null);
   }, []);
+  const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
+  if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = lookAid;
+  useEffect(() => () => {
+    if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = null;
+  }, []);
   const [tutTurn, setTutTurn] = useState(null);
   useEffect(() => {
     const on = () => setLayout(msxLayout());
@@ -262976,8 +263213,9 @@ function MonheroSuccessScreen({
       if (bought) refreshMeta();
     }
   }) : null, React.createElement("div", {
-    className: `msx v3 ${layout}`,
-    "data-msx-view": view
+    className: `msx v3 ${layout}${lookAid ? ' lk' : ''}`,
+    "data-msx-view": view,
+    "data-msx-aidlook": lookAid || undefined
   }, content, omaBusy ? React.createElement("div", {
     className: "msx-ov msx-fade",
     "data-msx-oma-busy": true
@@ -263233,7 +263471,7 @@ function MsxHome({
     type: "button",
     className: "msx-btn sub",
     onClick: onWipe
-  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgMua05Toggle, null), React.createElement(MsxDbgKikiToggle, null), React.createElement(MsxDbgHp3Toggle, null))));
+  }, "途中の育成を消す"), React.createElement(MsxDbgFitToggle, null), React.createElement(MsxDbgUk3Toggle, null), React.createElement(MsxDbgMua05Toggle, null), React.createElement(MsxDbgKikiToggle, null), React.createElement(MsxDbgHp3Toggle, null), typeof MsxDbgAidLookToggle === 'function' ? React.createElement(MsxDbgAidLookToggle, null) : null)));
 }
 function MsxDbgMua05Toggle() {
   const [on, setOn] = useState(msxDbgMua05Read);
@@ -263309,6 +263547,7 @@ function MsxPlay({
     SUC
   } = msxSuc;
   const s = run.s;
+  const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
   const v = useMemo(() => SUC.peek(s), [s]);
   const ev = useMemo(() => SUC.evaluate(s), [s]);
   const [sub, setSub] = useState('main');
@@ -264477,8 +264716,11 @@ function MsxPlay({
       s: s,
       v: v,
       ev: ev
-    }, bandProps)), React.createElement("div", _extends({
-      className: `v-scene${swipe.n ? swipe.dir > 0 ? ' msx-swl' : ' msx-swr' : ''}`,
+    }, bandProps)), typeof MsxAidStrip === 'function' ? React.createElement(MsxAidStrip, {
+      s: s,
+      v: v
+    }) : null, React.createElement("div", _extends({
+      className: `v-scene${swipe.n ? swipe.dir > 0 ? ' msx-swl' : ' msx-swr' : ''}${lookAid ? ' lk-sc' : ''}`,
       key: `trsw${swipe.n}`,
       "data-msx-train-swipe": true
     }, swipeOn, {
@@ -264486,7 +264728,9 @@ function MsxPlay({
         ...swipeOn.style,
         flex: '1 1 0'
       }
-    }), React.createElement("img", {
+    }), typeof MsxAidName === 'function' ? React.createElement(MsxAidName, {
+      s: s
+    }) : null, React.createElement("img", {
       className: "bg",
       src: msxSceneBg(s.turn).bg,
       alt: ""
@@ -264627,7 +264871,17 @@ function MsxPlay({
     })));
     foot = React.createElement("div", {
       className: "v-ft"
-    }, typeof MsxAxToggle === 'function' ? React.createElement(MsxAxToggle, {
+    }, typeof MsxAidSpBtn === 'function' ? React.createElement(MsxAidSpBtn, {
+      s: s,
+      v: v,
+      ctx: {
+        run,
+        setRun,
+        stat,
+        card,
+        doAct
+      }
+    }) : null, typeof MsxAxToggle === 'function' ? React.createElement(MsxAxToggle, {
       s: s,
       pv: pv,
       on: axSel,
@@ -264779,13 +265033,18 @@ function MsxPlay({
       s: s,
       v: v,
       ev: ev
-    }), React.createElement(MsxSay, {
+    }), typeof MsxAidStrip === 'function' ? React.createElement(MsxAidStrip, {
+      s: s,
+      v: v
+    }) : null, React.createElement(MsxSay, {
       aid: s.aid,
       ex: omenK ? sayL.e || 'surprise' : yosu || low ? 'troubled' : sayL.e || 'happy',
       text: sayL.t
     }), React.createElement("div", {
-      className: "v-scene home"
-    }, React.createElement("img", {
+      className: `v-scene home${lookAid ? ' lk-sc' : ''}`
+    }, typeof MsxAidName === 'function' ? React.createElement(MsxAidName, {
+      s: s
+    }) : null, React.createElement("img", {
       className: "bg",
       src: scn.bg,
       alt: ""
