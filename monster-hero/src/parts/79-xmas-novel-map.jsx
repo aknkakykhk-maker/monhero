@@ -142,6 +142,7 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-way li b { display: block; font-size: 12px; color: #9fb0d8; }
 .mh-nvm-need { display: block; }
 .mh-nvm-need[data-ok] { color: #8fd6a8; }
+.mh-nvm-need[data-split] { color: #f0d9a8; }
 .mh-nvm-need i { display: inline-block; width: 8px; height: 14px; margin-right: 4px; background: var(--rb); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%); vertical-align: -2px; }
 .mh-nvm-more { margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px dashed #e8c873; font-size: 14px; line-height: 1.6; }
 .mh-nvm-more b { display: block; font-size: 12px; color: #e8c873; }
@@ -198,9 +199,11 @@ const xmasNovelMapModel = (script) => {
     // 派で入れ替わる場面(C7-4a / C7-4b のように条件ちがいで同じ名前の物)の先も見る(ソラシド派の END-M5 が出ていなかった・r1126-115 追記7④)
     [...tos].forEach((to) => { const base = xmasNovelSceneBase(to); scenes.forEach((x) => { if (x.id !== to && xmasNovelSceneBase(x.id) === base && !tos.includes(x.id)) tos.push(x.id); }); });
     tos.forEach((to) => {
-      const sc = xmasNovelSceneById(script, to);
+      // 行き先が行ID(同じ場面の続き・DM-9-2-5 など)でも、その行のある場面で見る(r1204-034)
+      const sc = xmasNovelSceneById(script, to) || ((typeof xmasNovelFindRow === 'function' ? xmasNovelFindRow(script, to) : null) || {}).scene || null;
       if (!sc || (sc.chapter !== chId && laneChapters.has(sc.chapter))) return; // ほかの章へ続く道(真相・後半)は、地図の道で見せる。強制バッド・おまけ(章 END)は札で
-      const e = xmasNovelEndingAhead(script, to);
+      // 外しても進む突きつけ(2回目の推理のあとの Q11b など)は通り抜けて、その先の結末を見る(r1204-034: 名指しの先の結末が札に出ていなかった)
+      const e = typeof xmasNovelEndingAheadPass === 'function' ? xmasNovelEndingAheadPass(script, to) : xmasNovelEndingAhead(script, to);
       if (e && !out.includes(e)) out.push(e);
     });
     return out;
@@ -516,6 +519,9 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
   // 未読の頁の数 = 並べた頁 + まだ開いていない章の頁 + 伏せられた頁(= 全部の結末 − 綴じた結末)
   const unreadAll = todo.total + todo.unread + todo.veiled;
   const pickedSnap = pick ? pick.jump.cur : null;
+  // 飛ぶ先の記録の、推理を引っ張る人(r1204-034: 読み直したら視点が分からないまま別の結末へ着いた)
+  const pickLead = pickedSnap && typeof xmasNovelLeadNameOf === 'function' ? xmasNovelLeadNameOf(pickedSnap) : '';
+  const pickSplit = !!(pick && pick.q && typeof xmasNovelEndsSplitOf === 'function' && (xmasNovelEndsSplitOf(script).byQ[pick.q.id] || []).length);
   const chOfNode = (n) => { const sc = n ? xmasNovelSceneById(script, n.scene) : null; return sc ? model.chapters[sc.chapter] : null; };
   // 分かれ道の呼び名(同じ名前が章に2つ以上あれば「(2つめ)」)
   const nodeLabelOf = (n) => {
@@ -547,9 +553,11 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
     const q = n.q || {};
     if (n.id === 'A1') return 'どちらの推理に乗るか決めるとき';
     if (q.kind === 'present') return '推理の問いに答えるとき';
-    if (q.kind === 'person') return '誰かの名を挙げるとき';
+    if (q.kind === 'person') return q.label ? `${q.label}で、誰かの名を挙げるとき` : '誰かの名を挙げるとき'; // どの推理の名指しか(r1204-034)
     return 'ある決断をするとき';
   };
+  // 同じ選択から分かれる結末(r1204-034)。まだの頁は、分かれる条件(章・推理を引っ張る人)だけ出す。名前・名指しの相手・選択肢の文は出さない
+  const splitOf = (e) => (typeof xmasNovelEndsSplitFor === 'function' ? xmasNovelEndsSplitFor(script, e) : []);
   const todoOf = (e) => { for (const g of todo.groups) { const t = g.list.find((x) => x.e === e); if (t) return t; } return null; };
   const openTodo = (t) => { setMore(false); setTodoPick(t); };
   const past = xmasNovelChapters(script).find((c) => c.past);
@@ -696,10 +704,11 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
     const inArc = !!(t.gate && t.gate.arc);
     const where = w.node ? `${bg ? `${bg.replace(/のあたり$/, '')}で、` : ''}${nodeProse(w.node)}` : `${bg ? `${bg.replace(/のあたり$/, '')}の、` : ''}まだ読んでいない場面で`;
     const need = t.lines.filter((l) => !l.ok);
+    const split = splitOf(t.e);
     return (
       <button type="button" key={t.e} className="mh-nvm-todo" style={{ '--k': t.tone }} data-xmas-novel-map-todo={t.e} data-locked={t.locked ? '' : undefined} onClick={() => openTodo(t)}>
         <span className="mh-nvm-todo-k">{t.label}</span>
-        <span className="mh-nvm-todo-p">{xmasNovelWrap(where)}{inArc ? <small className="mh-nvm-todo-s">その先に続く、別の話の中で</small> : null}</span>
+        <span className="mh-nvm-todo-p">{xmasNovelWrap(where)}{inArc ? <small className="mh-nvm-todo-s">その先に続く、別の話の中で</small> : null}{split.map((x) => (x.when.length ? <small key={x.g.key} className="mh-nvm-todo-s" data-xmas-novel-map-todo-split={x.total}>{xmasNovelWrap(`⑂ ${x.when.join('/')}`)}</small> : null))}</span>
         {need.length > 0
           ? <span className="mh-nvm-todo-c">封じられた頁 ― 開くには: {need.map((l) => l.text).join('・')}</span>
           : <span className="mh-nvm-todo-go">道しるべを見る</span>}
@@ -752,7 +761,11 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
           <h3 className="mh-nv-serif">{t.locked ? '封じられた頁への道しるべ' : '未読の頁への道しるべ'}</h3>
           <ol className="mh-nvm-way">
             <li data-step="1"><b>分かれる所</b>{xmasNovelWrap(place)}</li>
-            <li data-step="2"><b>分かれるとき</b>{xmasNovelWrap(w.node ? nodeProse(w.node) : 'まだ読んでいない場面で')}{t.gate && t.gate.arc ? <small className="mh-nvm-todo-s">{xmasNovelWrap('その先に続く、別の話の中で')}</small> : null}</li>
+            <li data-step="2"><b>分かれるとき</b>{xmasNovelWrap(w.node ? nodeProse(w.node) : 'まだ読んでいない場面で')}{t.gate && t.gate.arc ? <small className="mh-nvm-todo-s">{xmasNovelWrap('その先に続く、別の話の中で')}</small> : null}
+              {/* 同じ選択から分かれる結末なら、分かれ方の条件(r1204-034) */}
+              {splitOf(t.e).map((x) => (
+                <span key={x.g.key} className="mh-nvm-need" data-split="" data-xmas-novel-map-way-split={x.total}>{xmasNovelWrap(`⑂ ${xmasNovelEndsSplitChoiceName(x.g)}から、結末が${x.total}つに分かれます。${x.when.length ? `この頁へは: ${x.when.join('/')}` : ''}`)}</span>
+              ))}</li>
             <li data-step="3"><b>開く条件</b>{t.lines.length ? t.lines.map((l) => <span key={l.key} className="mh-nvm-need" data-ok={l.ok ? '' : undefined}>{l.ok ? '✓ ' : '・ '}{l.tone ? <i style={{ '--rb': l.tone }} /> : null}{xmasNovelWrap(l.text)}</span>) : xmasNovelWrap('なし。はじめから行けます')}</li>
           </ol>
           {hint ? (more
@@ -820,6 +833,8 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
             <ul>
               <li>・手がかり帳: {(pickedSnap.clues || []).length}個(その時のまま)</li>
               <li>・登場人物パネル・選んだ派も、その時のまま</li>
+              {pickLead ? <li data-xmas-novel-map-sheet-lead="">・推理を引っ張る人: {pickLead}(その時のまま)</li> : null}
+              {pickSplit ? <li data-xmas-novel-map-sheet-split="">・{xmasNovelWrap('この選択の先の結末は、推理を引っ張る人で変わります')}</li> : null}
               <li>・一発で当てた記録・見たエンドは消えません</li>
             </ul>
             <button type="button" className="mh-nvm-btn" data-main="" data-xmas-novel-map-go onClick={() => { const c = pickedSnap; setPick(null); onRedo && onRedo(c); }}>ここから読み直す</button>
