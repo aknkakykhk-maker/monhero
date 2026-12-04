@@ -531,7 +531,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   const b3Rel = typeof msxBeta3Rel === 'function' && msxBeta3Rel(); // β3 の公開のあと(r1204-044)は、みんなの札が β3 の文
   const sc1 = sc0.aid === 'mua' && (b3Rel || (debug === true && typeof msxDbgMua05Read === 'function' && msxDbgMua05Read())) ? { ...sc0, perk: '遊ぶ・休むで、ストレスが1.3倍よく減る。褒めると甘え度と恐れ度が0.5ずつ上がる' } : sc0;
   // β3 の切替(mh_monsuc_dbg_kiki_v1)が入で始める育成は、ききの特色が「トレーニングの失敗率 −5」(芯の AX3.kiki.failCut・r1204-008 追記9)。切のときは今のまま
-  const sc = sc1.aid === 'kiki' && (b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())) ? { ...sc1, perk: sc1.perk.replace('トレーニングの疲れが15%少ない', 'トレーニングの失敗率 −5') } : sc1;
+  const sc2 = sc1.aid === 'kiki' && (b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())) ? { ...sc1, perk: sc1.perk.replace('トレーニングの疲れが15%少ない', 'トレーニングの失敗率 −5') } : sc1;
+  // 同じ切替(β3 の公開のあとは誰でも)で始める あつの育成は、特色「朝の積み重ね」(芯の AX3.atsu・r1204-045)が効く
+  const sc = sc2.aid === 'atsu' && (b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())) ? { ...sc2, perk: `${sc2.perk}。同じトレーニングを2回目からやると、トレーニングレベルが2倍の速さで上がる` } : sc2;
 
   const next = () => setStep((n) => Math.min(5, n + 1));
   const back = () => (step === 0 ? (typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel()) : setStep((n) => n - 1));
