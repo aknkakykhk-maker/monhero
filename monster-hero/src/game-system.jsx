@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f43b9c9339753961
+// generated-sha256: a5349017b0099d1e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -86920,6 +86920,13 @@ const XMAS_NOVEL_PROFILE_CSS = `
 //  ネタバレの線: その場所が出てくる場面を1行でも読むまでは「？」で伏せる(読んだ印は save.read の「場面ID:行ID」から数える)。
 //   壁の中の通り道は第6章「音の軽い板」(C6-1)を読むまで描かない。屋根裏は第8章の屋根裏の場面を読むまで「？」。
 //   通り道が2階のどの部屋に抜けるかは描かない(客室の並びの壁の裏、とだけ)。1回目の推理(C7-2)の前に答えが分かる図にしない。
+//  2階の部屋割り(r1205 社長「全員の部屋ないよ」): 台本 1-2-8h「あつとソラシド、みゅあとももすけ、きゅうことえるびんが2人部屋。
+//   ききは、階段のそばの小さな部屋」・1-2-8i ドラは1人部屋 が正本。第1章の到着(C1-2)で語られるので、そこを読めば全部出す(早い段階の事実)。
+//   並びは台本の描写から: ドラの部屋は「廊下のいちばん奥」(10-Q1-20)・えるびんの部屋も「2階の廊下の奥」(10-1-1c3)・
+//   開かずの部屋は「奥の開かずの部屋」(6-1-4)→ 大きな階段で上がった反対側を奥にし、つきあたりに開かずの部屋・その手前にドラ。
+//   ききは大きな階段のそば。あつの部屋はみゅあの部屋の隣(10-Q1-3a)。主役は裏の階段の上から黒羽の扉を見張れる(C2 の分かれ道)ので、黒羽は裏の階段の向かい寄り。
+//   きゅうこ・えるびんの部屋と白瀬の部屋は、通り道を描く北の並びに置かない(通り道がどの部屋に抜けるかを図で教えない線を守る)。
+//   黒羽・白瀬の名前は、これまでどおりその部屋が出てくる場面まで「客室」。イチーカ・もちまるは館の人で、本編に寝る部屋の描写は無いので描かない。
 //  保存は読むだけ(mh_xmas_novel_v1)。新しい保存キーは足さない。
 const XMAS_NOVEL_FLOOR_SPOTS = Object.freeze({
   // 場所 → それが分かる場面(どれか1つの行を読めば開く)
@@ -86930,6 +86937,7 @@ const XMAS_NOVEL_FLOOR_SPOTS = Object.freeze({
   pantry: ['C2-2', 'C2-3', 'C4-3', 'C5-M'],
   backdoor: ['C2-3', 'C2-5', 'C3-4'],
   hall2: ['C1-M', 'C2-1', 'C3-M'],
+  rooms: ['C1-2', 'C1-3', 'C1-4', 'C1-5', 'C1-6', 'C1-M'],
   kuroha: ['C1-M', 'C2-M', 'C2-4'],
   shirase: ['C4-M', 'C5-5'],
   locked: ['C1-4', 'C3-M', 'C4-1'],
@@ -86962,7 +86970,7 @@ const xmasNovelFloorKnown = (save) => {
 const xmasNovelFloorOpen = (save) => { const k = xmasNovelFloorKnown(save); return !!(k.hall || k.road); };
 
 // 部屋の箱。分からない間は点線と「？」
-const XmasNovelFloorRoom = ({ x, y, w, h, on, label, sub, id, hideIfOff, vertical, vx = 0 }) => {
+const XmasNovelFloorRoom = ({ x, y, w, h, on, label, sub, id, hideIfOff, vertical, vx = 0, small }) => {
   if (!on && hideIfOff) return null;
   const cx = x + w / 2 + (vertical ? vx : 0); const cy = y + h / 2;
   return (
@@ -86972,7 +86980,7 @@ const XmasNovelFloorRoom = ({ x, y, w, h, on, label, sub, id, hideIfOff, vertica
         ? (vertical
           ? <text x={cx} y={cy - ((label.length - 1) * 6.5)} className="lb" textAnchor="middle">{label.split('').map((ch, i) => <tspan key={i} x={cx} dy={i ? 13 : 0}>{ch}</tspan>)}</text>
           : <>
-            {String(label).split('\n').map((ln, i, a) => <text key={i} x={cx} y={(sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * 14} className="lb" textAnchor="middle">{ln}</text>)}
+            {String(label).split('\n').map((ln, i, a) => <text key={i} x={cx} y={(sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * (small ? 13 : 14)} className={small ? 'lb nm' : 'lb'} textAnchor="middle">{ln}</text>)}
             {sub && <text x={cx} y={cy + 11 + (String(label).split('\n').length - 1) * 7} className="sb" textAnchor="middle">{sub}</text>}
           </>)
         : <text x={cx} y={cy + 6} className="q" textAnchor="middle">？</text>}
@@ -87056,28 +87064,28 @@ const XmasNovelFloorGround = ({ k }) => (
 const XmasNovelFloorUpper = ({ k }) => (
   <svg viewBox="0 0 340 196" className="mh-nvf-svg" data-xmas-novel-floor-svg="2f" role="img" aria-label="2階の間取り">
     <rect x="18" y="14" width="304" height="168" className="wall" />
-    {/* 廊下 */}
-    <rect x="18" y="78" width="248" height="30" className={k.hall2 ? 'cor' : 'rm off'} data-xmas-novel-floor-room="hall2" />
-    {k.hall2 ? <text x="120" y="97" className="lb" textAnchor="middle">2階の廊下</text> : <text x="120" y="99" className="q" textAnchor="middle">？</text>}
-    {/* 北の並び(壁の裏を通り道が走る) */}
-    <XmasNovelFloorRoom id="r-n1" x={18} y={14} w={62} h={64} on={k.hall2} label="客室" />
-    <XmasNovelFloorRoom id="dora" x={80} y={14} w={62} h={64} on={k.hall2} label={k.dora ? 'ドラの\n部屋' : '客室'} sub={k.dora && k.passage ? '暖炉' : ''} />
-    <XmasNovelFloorRoom id="kyuko" x={142} y={14} w={62} h={64} on={k.hall2} label={k.kyuko ? 'きゅうこの\n部屋' : '客室'} />
-    <XmasNovelFloorRoom id="kuroha" x={204} y={14} w={62} h={64} on={k.hall2} label={k.kuroha ? '黒羽の\n部屋' : '客室'} />
+    {/* 廊下(右の大きな階段から上がって、左が奥) */}
+    <rect x="74" y="78" width="248" height="30" className={k.hall2 || k.rooms ? 'cor' : 'rm off'} data-xmas-novel-floor-room="hall2" />
+    {k.hall2 || k.rooms ? <text x="200" y="97" className="lb" textAnchor="middle">2階の廊下</text> : <text x="200" y="99" className="q" textAnchor="middle">？</text>}
+    {/* 北の並び(壁の裏を通り道が走る)。名前の部屋割りは第1章の到着で語られる */}
+    <XmasNovelFloorRoom id="dora" x={74} y={14} w={56} h={64} on={k.hall2 || k.rooms} small label={k.rooms || k.dora ? 'ドラ' : '客室'} sub={k.dora && k.passage ? '暖炉' : ''} />
+    <XmasNovelFloorRoom id="kuroha" x={130} y={14} w={56} h={64} on={k.hall2 || k.rooms} small label={k.kuroha ? '黒羽' : '客室'} />
+    <XmasNovelFloorRoom id="atsu" x={186} y={14} w={68} h={64} on={k.hall2 || k.rooms} small label={k.rooms ? 'あつ\nソラシド' : '客室'} />
+    <XmasNovelFloorRoom id="myua" x={254} y={14} w={68} h={64} on={k.hall2 || k.rooms} small label={k.rooms ? 'みゅあ\nももすけ' : '客室'} />
     {/* 南の並び */}
-    <XmasNovelFloorRoom id="r-s1" x={58} y={108} w={62} h={74} on={k.hall2} label="客室" />
-    <XmasNovelFloorRoom id="r-s2" x={120} y={108} w={58} h={74} on={k.hall2} label="客室" />
-    <XmasNovelFloorRoom id="shirase" x={178} y={108} w={50} h={74} on={k.hall2} label={k.shirase ? '白瀬の\n部屋' : '客室'} />
-    {k.hall2 && <><XmasNovelFloorStairs x={22} y={112} w={32} h={20} n={5} horiz /><text x="38" y="146" className="sb" textAnchor="middle">裏の階段</text><text x="38" y="158" className="sb" textAnchor="middle">(台所へ)</text></>}
-    {k.hall2 && <><XmasNovelFloorStairs x={232} y={112} w={30} h={66} n={7} /><text x="247" y="194" className="sb" textAnchor="middle">大きな階段(ホールへ)</text></>}
-    {/* つきあたり */}
-    <XmasNovelFloorRoom id="locked" x={266} y={14} w={56} h={168} on={k.locked} label="開かずの部屋" vertical />
-    {k.locked && <rect x="262" y="84" width="8" height="18" className={k.lockedIn ? 'door' : 'door shut'} />}
+    {(k.hall2 || k.rooms) && <><XmasNovelFloorStairs x={78} y={112} w={26} h={20} n={4} horiz /><text x="91" y="146" className="sb" textAnchor="middle">裏の</text><text x="91" y="157" className="sb" textAnchor="middle">階段</text></>}
+    <XmasNovelFloorRoom id="kyuko" x={108} y={108} w={70} h={74} on={k.hall2 || k.rooms} small label={k.rooms ? 'きゅうこ\nえるびん' : '客室'} />
+    <XmasNovelFloorRoom id="shirase" x={178} y={108} w={58} h={74} on={k.hall2 || k.rooms} small label={k.shirase ? '白瀬' : '客室'} />
+    <XmasNovelFloorRoom id="kiki" x={236} y={108} w={52} h={74} on={k.hall2 || k.rooms} small label={k.rooms ? 'きき' : '客室'} sub={k.rooms ? '小さな部屋' : ''} />
+    {(k.hall2 || k.rooms) && <><XmasNovelFloorStairs x={292} y={112} w={26} h={66} n={7} /><text x="322" y="194" className="sb" textAnchor="end">大きな階段(ホールへ)</text></>}
+    {/* つきあたり(奥) */}
+    <XmasNovelFloorRoom id="locked" x={18} y={14} w={56} h={168} on={k.locked} label="開かずの部屋" vertical />
+    {k.locked && <rect x="70" y="84" width="8" height="18" className={k.lockedIn ? 'door' : 'door shut'} />}
     {/* 通り道: 北の並びの壁の裏(どの部屋に抜けるかは描かない) */}
     {k.passage && (
       <g data-xmas-novel-floor-passage="">
         <path d="M24 18 L258 18" className="pass" />
-        {k.dora && <XmasNovelFloorNode x={111} y={18} />}
+        {k.dora && <XmasNovelFloorNode x={102} y={18} />}
         <path d="M252 18 L252 8" className="pass" /><path d="M252 4 l-4 6 h8 z" className="up" />
         <text x="22" y="10" className="ps">客室の並びの壁の裏</text>
         <text x="244" y="10" className="ps" textAnchor="end">はしご(上へ)</text>
@@ -87110,7 +87118,9 @@ const XMAS_NOVEL_FLOOR_NOTES = Object.freeze([
   { on: 'study', floor: '1階', name: '書斎', text: '本と古い楽譜の匂い。窓から薪小屋が見える' },
   { on: 'mirror', floor: '1階', name: '鏡の廊下', text: '人の背丈ほどの鏡が、壁いっぱいに並ぶ細い廊下' },
   { on: 'hall2', floor: '2階', name: '2階の廊下', text: '客室の扉が並ぶ。上がり口は大きな階段と裏の階段' },
-  { on: 'locked', floor: '2階', name: '開かずの部屋', text: '2階の奥。イチーカが鍵を持つ' },
+  { on: 'rooms', floor: '2階', name: '部屋割り', text: 'あつとソラシド、みゅあとももすけ、きゅうことえるびんは2人部屋。ききは階段のそばの小さな部屋、ドラは1人部屋' },
+  { on: 'rooms', floor: '館', name: '館の人', text: 'イチーカともちまるは館で働く人。客室の部屋割りには入っていない' },
+  { on: 'locked', floor: '2階', name: '開かずの部屋', text: '2階の廊下のつきあたり。イチーカが鍵を持つ' },
   { on: 'lockedIn', floor: '2階', name: '開かずの部屋の中', text: '小さなベッドと木の作業机。机の上にオルゴール' },
   { on: 'field', floor: '外', name: '雪原', text: '裏口の外に広がる。足あとがよく残る' },
   { on: 'shed', floor: '外', name: '薪小屋', text: '裏手。もちまるが毎朝、薪を運んでくる' },
@@ -87148,7 +87158,7 @@ const XmasNovelFloor = ({ save, inRead, onBack }) => {
             ))}
           </ul>
           {hidden > 0 && <p className="mh-nvf-foot" data-xmas-novel-floor-hidden={hidden}>まだ伏せてある所が、あと{hidden}つ</p>}
-          <p className="mh-nvf-foot">{typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋割りは目安です') : '部屋の広さ・向き・部屋割りは目安です'}</p>
+          <p className="mh-nvf-foot">{typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋の並びは目安です') : '部屋の広さ・向き・部屋の並びは目安です'}</p>
         </div>
       </div>
     </>
@@ -87178,6 +87188,7 @@ const XMAS_NOVEL_FLOOR_CSS = `
 .mh-nvf-svg .rm.off { fill: rgba(0,0,0,.28); stroke: #5d5140; stroke-dasharray: 3 3; }
 .mh-nvf-svg .cor { fill: rgba(232,214,170,.1); stroke: #9c8a66; stroke-width: 1.1; }
 .mh-nvf-svg .lb { fill: #eee3c8; font-size: 12px; font-weight: 800; }
+.mh-nvf-svg .lb.nm { font-size: 10.5px; }
 .mh-nvf-svg .sb { fill: #b9ab8c; font-size: 9px; }
 .mh-nvf-svg .out { fill: #d7e2ea; font-size: 10.5px; font-weight: 700; }
 .mh-nvf-svg .q { fill: #6d604c; font-size: 16px; font-weight: 900; }
@@ -109245,9 +109256,9 @@ const MSX_EV_TITLE = Object.freeze({
   issa: 'イッサ博士があらわれた', 'aw.awake': '覚醒', 'aw.super': '超覚醒',
 });
 const MSX_DEX_TABS = Object.freeze([
-  { key: 'story', name: 'メインストーリー', short: ['メイン', 'ストーリー'] }, { key: 'daily', name: 'ふだん', short: ['ふだん'], kinds: ['daily', 'small'] }, { key: 'team', name: '編成のモンスター', short: ['編成の', 'モンスター'], kinds: ['team'] },
-  { key: 'self', name: '育成モンスター', short: ['育成', 'モンスター'], kinds: ['self', 'body', 'goal'] }, { key: 'season', name: '季節の行事', short: ['季節の', '行事'], kinds: ['season'] }, { key: 'cup', name: '大会まわり', short: ['大会', 'まわり'], kinds: ['cup'] },
-  { key: 'issa', name: 'イッサ博士', short: ['イッサ', '博士'] }, { key: 'awake', name: '覚醒・超覚醒', short: ['覚醒・', '超覚醒'] },
+  { key: 'story', tab: 'メイン', name: 'メインストーリー', short: ['メイン', 'ストーリー'] }, { key: 'daily', tab: 'ふだん', name: 'ふだん', short: ['ふだん'], kinds: ['daily', 'small'] }, { key: 'team', tab: '編成', name: '編成のモンスター', short: ['編成の', 'モンスター'], kinds: ['team'] },
+  { key: 'self', tab: '育成', name: '育成モンスター', short: ['育成', 'モンスター'], kinds: ['self', 'body', 'goal'] }, { key: 'season', tab: '季節', name: '季節の行事', short: ['季節の', '行事'], kinds: ['season'] }, { key: 'cup', tab: '大会', name: '大会まわり', short: ['大会', 'まわり'], kinds: ['cup'] },
+  { key: 'issa', tab: '博士', name: 'イッサ博士', short: ['イッサ', '博士'] }, { key: 'awake', tab: '覚醒', name: '覚醒・超覚醒', short: ['覚醒・', '超覚醒'] },
 ]);
 // 図鑑に並べる出来事 { id, title, aid?, scene, ep? }。表から作る(足された出来事も自動で入る)
 const msxDexList = () => {
@@ -109293,18 +109304,17 @@ function MsxDex({ aid = 'mua', nick = '', onClose }) {
   const aidOpen = (a) => (typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a) || a === aid); // 遊べる助手(β はみゅあだけ・56-monsuc-beta.jsx)。いま育てている助手(デバッグの試しの「きき」など)も読める
   const eps = msxSuc && msxSuc.SUC && msxSuc.SUC.ASTORY ? msxSuc.SUC.ASTORY.eps : [];
   const subOf = (x) => { if (x.ep === 'special') return '最後の期・仲良し度 Lv5 から'; const e = Number.isInteger(x.ep) ? eps[x.ep - 1] : null; if (e && typeof msxSuc.SUC.periodOf === 'function') return `${msxSuc.SUC.periodOf(e.turn).name}・${e.turn}ターン目`; return x.aid && /\.uq\./.test(x.id) ? '助手の日々' : ''; };
-  const TAB_ICON = { story: '📕', daily: '☀️', team: '🤝', self: '🌱', season: '🎐', cup: '🏆', issa: '🧪', awake: '✨' };
   const aids = [...new Set(list.story.map((x) => x.aid))];
   return (
     // 1つ前へは見出しの左の「← 戻る」、下のボタンはいつも「閉じる」(図鑑ごと閉じる)にそろえる(下の働きが画面ごとに変わっていた。r1119-033 窓-15)
-    <ModalSheet title={<span className="mdx-ttl">{open ? <button type="button" className="mdx-hbk" data-mh-back onClick={(e) => { e.stopPropagation(); if (chosen) setChosen(null); else setOpen(null); }} data-msx-dex-back>← 戻る</button> : null}📖 イベント図鑑<b>{got}<small> / {all.length}</small></b></span>} label="イベント図鑑" onClose={onClose} dataProps={{ 'data-msx-dex': '' }} bodyClassName="mdx">
+    <ModalSheet title={<span className="mdx-ttl">{open ? <button type="button" className="mdx-hbk" data-mh-back onClick={(e) => { e.stopPropagation(); if (chosen) setChosen(null); else setOpen(null); }} data-msx-dex-back>← 戻る</button> : null}イベント図鑑<b>{got}<small> / {all.length}</small></b></span>} label="イベント図鑑" onClose={onClose} dataProps={{ 'data-msx-dex': '' }} bodyClassName="mdx">
       {/* 出口は1つ(⑥ #6889・#6898): 読んでいる間は足のボタンが「戻る」、一覧では「閉じる」 */}
       {open ? null : <div className="mdx-bar"><i style={{ width: `${all.length ? (got / all.length) * 100 : 0}%` }}/></div>}
       {/* 分類の札は 4つ×2段の升目(2026-11-20 API 点検: 横に流すと右の札が「育成モン」で切れて読めない)。字は短い名前、正式な名前は読み上げの名札に */}
       {open ? null : <div className="mdx-tabs" role="tablist">{MSX_DEX_TABS.map((tb) => { const L = list[tb.key] || []; const n = L.filter((x) => seen.ev[x.id]).length; return (
         <button type="button" role="tab" aria-selected={tb.key === tab} key={tb.key} className={tb.key === tab ? 'on' : ''} aria-label={tb.name} onClick={() => { setTab(tb.key); setOpen(null); }} data-msx-dex-tab={tb.key}>
-          <span className="i">{TAB_ICON[tb.key] || '📄'}</span><span className="n">{(tb.short || [tb.name]).map((w, i) => <React.Fragment key={i}>{i ? <br/> : null}{w}</React.Fragment>)}</span><small>{n}/{L.length}</small></button>); })}</div>}
-      {tab === 'story' && !open ? <div className="mdx-aids" style={{ gridTemplateColumns: `repeat(${Math.max(1, aids.length)},minmax(0,1fr))` }}>{aids.map((a) => { const L = list.story.filter((x) => x.aid === a); const op = aidOpen(a); return (
+          <span className="n">{tb.tab || tb.name}</span><small>{n}/{L.length}</small></button>); })}</div>}
+      {tab === 'story' && !open ? <div className="mdx-aids" style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(5, aids.length))},minmax(0,1fr))` }}>{aids.map((a) => { const L = list.story.filter((x) => x.aid === a); const op = aidOpen(a); return (
         <button type="button" key={a} className={`${a === pickAid ? 'on' : ''}${op ? '' : ' lock'}`} onClick={() => { setPickAid(a); setOpen(null); }} data-msx-dex-aid={a}>
           <span className="f">{typeof msxFace === 'function' ? <img src={msxFace(a, 'normal')} alt=""/> : null}{op ? null : <em>🔒</em>}</span>
           <b>{typeof msxAidName === 'function' ? msxAidName(a) : a}</b><small>{op ? `${L.filter((x) => seen.ev[x.id]).length}/${L.length}` : '近日'}</small></button>); })}</div> : null}
@@ -109319,15 +109329,15 @@ function MsxDex({ aid = 'mua', nick = '', onClose }) {
               {ev0 && Array.isArray(ev0.after) ? ev0.after.slice(0, 4).map((l, i) => <div key={`a${i}`} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : null}</> : null}
             {chosen && cont ? null : ev0 ? ev0.lines.slice(0, 8).map((l, i) => <div key={i} className="ln">{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : null}
             {chosen && cont ? null : chOf(open).length ? <div className="chs">{chOf(open).map((c) => { const t = ev0 && ev0.choices ? (ev0.choices.find((x) => x.c === c) || {}).t : open.id === 'issa' ? ((MSX_ISSA_KEYS.find((k) => k.key === c) || {}).name || c) : c; const known = Boolean(seen.ch[`${open.id}.${c}`]); return (
-              <div key={c} className={`ch${known && ev0 && ev0.choices && open.id !== 'issa' ? ' tap' : ''}`} {...(known && ev0 && ev0.choices && open.id !== 'issa' ? { role: 'button', tabIndex: 0, onClick: () => setChosen(c), 'data-msx-dex-ch': c } : {})}><b>{known ? t : '？？？'}{known && ev0 && ev0.choices && open.id !== 'issa' ? <small className="msx-dex-go"> 続きを読む ▶</small> : null}</b><span>{known ? (open.id === 'issa' ? (() => { const k = MSX_ISSA_KEYS.find((x) => x.key === c) || {}; return `⭕ ${k.ok} / ❌ ${k.ng}`; })() : open.ep != null ? 'お話の続きが変わる' : msxChoiceLines(msxEvChoice(open.id, c)).join(' / ')) : 'まだ選んだことがない'}</span></div>); })}</div> : null}
+              <div key={c} className={`ch${known && ev0 && ev0.choices && open.id !== 'issa' ? ' tap mhg-tap' : ''}`} {...(known && ev0 && ev0.choices && open.id !== 'issa' ? { role: 'button', tabIndex: 0, onClick: () => setChosen(c), 'data-msx-dex-ch': c } : {})}><b>{known ? t : '？？？'}</b><span>{known ? (open.id === 'issa' ? (() => { const k = MSX_ISSA_KEYS.find((x) => x.key === c) || {}; return `⭕ ${k.ok} / ❌ ${k.ng}`; })() : open.ep != null ? 'お話の続きが変わる' : msxChoiceLines(msxEvChoice(open.id, c)).join(' / ')) : 'まだ選んだことがない'}</span></div>); })}</div> : null}
             {chOf(open).length && /\+\d+〜\d+/.test(String(msxChoiceNoteSrc(open, ev0, chOf))) ? <div className="msx-note" style={{ fontSize: 10 }}>{MSX_FX_NOTE}</div> : null}
           </div>
       ) : (
         <div className="mdx-list">{rows.length ? rows.map((x) => { const known = Boolean(seen.ev[x.id]); const lock = x.aid && !aidOpen(x.aid); const st = known ? 'got' : lock ? 'lock' : 'no'; const sub = subOf(x); return (
-          <button type="button" key={x.id} className={`mdx-row ${st}`} disabled={!known} onClick={() => setOpen(x)} data-msx-dex-row={x.id}>
-            <span className="ic">{st === 'got' ? (x.aid && typeof msxFace === 'function' ? <img src={msxFace(x.aid, 'happy')} alt=""/> : (TAB_ICON[tab] || '📄')) : st === 'lock' ? '🔒' : '？'}</span>
+          <button type="button" key={x.id} className={`mdx-row ${st}${st === 'got' ? ' mhg-tap' : ''}`} disabled={!known} onClick={() => setOpen(x)} data-msx-dex-row={x.id}>
+            {x.aid && typeof msxFace === 'function' ? <span className="ic">{st === 'got' ? <img src={msxFace(x.aid, 'happy')} alt=""/> : st === 'lock' ? '🔒' : '？'}</span> : null}
             <span className="tx"><b>{known ? x.title : x.ep ? x.title : '？？？'}</b>{sub ? <small>{sub}</small> : null}</span>
-            <em>{st === 'got' ? '読む ›' : st === 'lock' ? '近日追加' : '未発見'}</em></button>); }) : <div className="mdx-none">まだありません</div>}</div>
+            {st === 'got' ? null : <em>{st === 'lock' ? '近日追加' : '未発見'}</em>}</button>); }) : <div className="mdx-none">まだありません</div>}</div>
       )}
     </ModalSheet>
   );
@@ -109339,20 +109349,22 @@ const MSX_DEX_CSS = `
 .mdx-ttl b{margin-left:auto;font-size:17px;color:#fde047}.mdx-ttl b small{font-size:12px;color:#cbd5e1}
 .mdx{display:flex;flex-direction:column;gap:8px;color:#f1f5f9}
 .mdx-bar{height:7px;border-radius:9px;background:#1e293b;overflow:hidden;flex:none}
-.mdx-bar i{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#fde047)}
+.mdx-bar i{display:block;height:100%;background:#fde047}
 .mdx-tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;border-bottom:2px solid #334155;flex:none;margin:0 -2px}
 .mdx-tabs::-webkit-scrollbar{display:none}
 .msx-dex .mdx-tabs,.mdx .mdx-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;touch-action:auto}
 .mdx .mdx-tabs button{min-width:0;padding:5px 2px 4px}
-.mdx .mdx-tabs button .n{font-size:12px;line-height:1.15;white-space:nowrap;text-align:center;min-height:2.3em;display:flex;align-items:center}
+.mdx .mdx-tabs button .n{font-size:13px;line-height:1.3;white-space:nowrap;text-align:center}
 .mdx .mdx-tabs{row-gap:5px;column-gap:4px;border-bottom:0;margin:0}
 /* 選んでいない札にも枠を付け、押して切り替える物と分かるようにする。数は明るく */
-.mdx .mdx-tabs button{border:1.5px solid #334155;border-radius:10px;margin:0;background:#1e1a36;padding:3px 2px}
-.mdx .mdx-tabs button.on{border-color:#fb923c;background:linear-gradient(180deg,#fb923c33,#1e1a36)}
+/* 分類の札は薄い板・選んだ札は押し込まれて黄(ui-rules §3-3。絵文字と橙のぼかしはやめた・r1205-045) */
+.mdx .mdx-tabs button{min-height:48px;justify-content:center;border:1px solid #55618a;border-radius:12px;margin:0 0 3px;background:#2a3350;color:#e2e8f0;padding:3px 2px;box-shadow:0 3px 0 #0c1020}
+.mdx .mdx-tabs button.on{border:2px solid #fde047;background:#151b30;color:#fde047;transform:translateY(3px);box-shadow:inset 0 2px 0 #0008}.mdx .mdx-tabs button.on small{color:#fde047}
 .mdx .mdx-tabs button .i{font-size:15px}.mdx .mdx-tabs button small{font-size:11px;color:#cbd5e1}
 /* キャラは顔を小さくして1行に全員(一覧に高さを回す) */
 .mdx .mdx-aids{gap:2px}
 .mdx .mdx-aids .f{width:min(38px,100%);height:auto;aspect-ratio:1}
+/* 助手は5人ずつの段に(9人を1段に詰めて名前が切れていた・ui-rules §9) */
 .mdx .mdx-aids b{font-size:11px;overflow:hidden;text-overflow:clip}.mdx .mdx-aids small{font-size:10.5px;color:#cbd5e1;white-space:nowrap}
 .mdx-row .tx small{color:#cbd5e1}
 .mdx-tabs button{flex:0 0 auto;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 8px 5px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;color:#94a3b8;font-weight:900}
@@ -109376,9 +109388,10 @@ const MSX_DEX_CSS = `
 .mdx-row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .mdx-row .tx b{font-size:13px;font-weight:900;line-height:1.3}.mdx-row .tx small{font-size:10.5px;color:#94a3b8;font-weight:800}
 .mdx-row em{flex:none;font-style:normal;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px}
-.mdx-row.got{border-color:#a78bfa;background:linear-gradient(90deg,#2e1065,#1e1a36)}.mdx-row.got em{background:none;padding:0;color:#c4b5fd;font-size:12px}
-.mdx-row.no{opacity:.85}.mdx-row.no .ic{color:#64748b;border:1.5px dashed #475569}.mdx-row.no .tx b{color:#94a3b8}.mdx-row.no em{background:none;padding:0;color:#94a3b8}
-.mdx-row.lock{opacity:.6}.mdx-row.lock em{background:none;padding:0;color:#94a3b8}
+/* 読める行は押せる札(右下の角の印 + 下の影 + 押すと沈む)。「読む ›」の字と紫のぼかしはやめた。まだの行は平らで暗い */
+.mdx-row.got{border:1px solid #55618a;background:#232b46;box-shadow:0 3px 0 #0c1020;padding-right:22px}.mdx-row.got:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}
+.mdx-row.no{opacity:.85;background:#14182a;border:1px solid #2a3148}.mdx-row.no .ic{color:#64748b;border:1px solid #475569}.mdx-row.no .tx b{color:#94a3b8}.mdx-row.no em{background:none;padding:0;color:#94a3b8}
+.mdx-row.lock{opacity:.6;background:#14182a;border:1px solid #2a3148}.mdx-row.lock em{background:none;padding:0;color:#94a3b8}
 .mdx-none{font-size:12px;color:#94a3b8;text-align:center;padding:12px}
 .mdx-read .h{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px}
 .mdx-read .h .chip{flex:none;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:900;border:1.5px solid #475569;background:#1e1a36;color:#fff}
@@ -109387,7 +109400,7 @@ const MSX_DEX_CSS = `
 .mdx-read .chs{display:grid;gap:4px;margin-top:4px}
 .mdx-read .ch{padding:6px 10px;border-radius:10px;background:#0f172a;border:1px solid #334155;font-size:11.5px;line-height:1.45}
 .mdx-read .ch b{display:block;color:#fde047}.mdx-read .ch span{color:#cbd5e1;font-weight:700}
-.mdx-read .ch.tap{border-color:#7dd3fc;cursor:pointer}.mdx-read .ch .msx-dex-go{color:#7dd3fc;font-size:10px;font-weight:800}
+.mdx-read .ch.tap{border-color:#55618a;background:#232b46;box-shadow:0 3px 0 #0c1020;padding-right:22px;cursor:pointer}.mdx-read .ch.tap:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}.mdx-read .ch .msx-dex-go{color:#7dd3fc;font-size:10px;font-weight:800}
 .mdx-read .msx-dex-picked{color:#fde047;font-weight:900}
 .mdx .msx-note{font-size:11px;color:#94a3b8}
 .mh-msheet-bd.mdx{height:min(72vh,640px);min-height:0}
