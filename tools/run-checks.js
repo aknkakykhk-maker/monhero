@@ -14,6 +14,10 @@
 //   オプション: --skip-file <ファイル>(1行1検査。# で始まる行は無視。その検査を回さない)
 //   オプション: --no-server(実ブラウザ検査用の配信を起動しない) --timeout <秒> --json <出力先>
 //   オプション: --whole-file(変えた行ではなく、変えたファイル全体で選ぶ) --fresh(前回この中身で通った検査も回し直す) --resume(--area でも続きから)
+//   2026-12-05 r1205-033: --changed は手元で約15分の分(必須・いつも回す・直した検査・FORCE・保存/ランキング/譜面の錠・変えた所に近い検査)だけ回し、
+//     残りは PR の CI「広い検査」(compiled-check.yml の wide-checks)が --changed --full で全部回す。
+//     オプション: --full(分けずに全部手元) --local-min N(手元の見込みの上限・分) --local-limit N(手元に足す近い検査の本数)
+//   node tools/run-checks.js --refresh-known-fail [--area <名前>] [--script a,b] [--from <main の結果.json>] … 元から落ちる一覧を main の結果から作り直す
 //   2026-12-04 r1204-047: 変えた行で選ぶ・続きから回す・ブラウザの検査は空きメモリを見て始める・main でも落ちる検査に印(run-checks-known-fail.json)。
 //     資料 docs/rules/BUILD_CHECKS.md「待ち時間を減らす5つの工夫」(版の印だけ変わった index.html・asset-manifest.json は生成物扱い)
 //   --changed は、検査が変えたファイルを名指しで読んでいれば必ず選び(上限の外)、ふつう組に分けて同時に回す(2026-11-11。
@@ -403,20 +407,24 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
 
   const hitAreas = new Set();
   const identSkipped = new Set(); // 変えた行に関わらないので選ばなかった検査(数だけ出す)
+  // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
+  const kind = new Map();
+  const readers = new Map(); // 検査 -> 名指しで読むファイルのうち、読み手がいちばん少ない物の読み手の数(多いほど「広く読まれるファイル」)
   for (const f of files) {
     if (GENERATED_RE.test(f)) continue;
     // 検査スクリプト自身を直したときは、その検査を回す。
     // ファイル名から語を取る仕組みでは拾えず、直した本人だけが素通りしていた。
     const self = /^tools\/(.+\.js)$/.exec(f);
-    if (self && allChecks.includes(self[1])) { reasons.set(self[1], `この検査自体を変えた（${f}）`); rank.set(self[1], 0); must.add(self[1]); }
+    if (self && allChecks.includes(self[1])) { reasons.set(self[1], `この検査自体を変えた（${f}）`); rank.set(self[1], 0); must.add(self[1]); kind.set(self[1], 'self'); }
     for (const rule of FORCE_CHECKS) {
       if (!rule.re.test(f)) continue;
-      for (const c of rule.checks) { if (!reasons.has(c)) { reasons.set(c, `${rule.why}（${f}）`); rank.set(c, 0); } must.add(c); }
+      for (const c of rule.checks) { if (!reasons.has(c)) { reasons.set(c, `${rule.why}（${f}）`); rank.set(c, 0); } must.add(c); if (kind.get(c) !== 'self') kind.set(c, 'force'); }
     }
-    for (const c of (deps.named ? deps.named(f) : deps.direct.get(f)) || []) {
-      if (!allChecks.includes(c)) continue;
-      if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); }
+    const namedBy = [...((deps.named ? deps.named(f) : deps.direct.get(f)) || [])].filter(c => allChecks.includes(c));
+    for (const c of namedBy) {
+      if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); kind.set(c, 'named'); }
       must.add(c);
+      if (kind.get(c) === 'named') readers.set(c, Math.min(readers.has(c) ? readers.get(c) : Infinity, namedBy.length));
     }
     // 変えた行が分かれば、その行に関わる名前を見ている検査だけ(2026-12-04 r1204-047)。分からなければファイル全体
     const hunk = hunks && hunks.get(f);
@@ -426,26 +434,26 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
       if (touched) {
         const hit = [...(deps.identNames.get(f).get(c) || [])].find(n => touched.has(n));
         if (!hit) { identSkipped.add(c); continue; }
-        reasons.set(c, `変えた所に関わる名前 ${hit} を見ている（${f}）`); rank.set(c, 0.5);
+        reasons.set(c, `変えた所に関わる名前 ${hit} を見ている（${f}）`); rank.set(c, 0.5); kind.set(c, 'ident');
         continue;
       }
-      reasons.set(c, `このファイルで定義された名前を見ている（${f}）`); rank.set(c, 0.5);
+      reasons.set(c, `このファイルで定義された名前を見ている（${f}）`); rank.set(c, 0.5); kind.set(c, 'identFile');
     }
     for (const token of tokensOf(f)) {
       const matched = tokenIndex.filter(x => x.t.has(token));
       for (const x of matched) {
         hitAreas.add(x.area);
-        if (!reasons.has(x.c) || matched.length < rank.get(x.c)) { reasons.set(x.c, `${token}（${f}）`); rank.set(x.c, matched.length); }
+        if (!reasons.has(x.c) || matched.length < rank.get(x.c)) { reasons.set(x.c, `${token}（${f}）`); rank.set(x.c, matched.length); kind.set(x.c, 'token'); }
       }
     }
   }
   if (wide) {
-    for (const a of hitAreas) for (const c of areas.get(a) || []) if (!reasons.has(c)) { reasons.set(c, `領域 ${a} を丸ごと（--wide）`); rank.set(c, 9999); }
+    for (const a of hitAreas) for (const c of areas.get(a) || []) if (!reasons.has(c)) { reasons.set(c, `領域 ${a} を丸ごと（--wide）`); rank.set(c, 9999); kind.set(c, 'wide'); }
   }
   const required = core ? areas.get('required').slice() : [];
-  for (const c of required) if (!reasons.has(c)) reasons.set(c, 'ゲーム本体を触った（CLAUDE.md ⑥ の必須検査）');
+  for (const c of required) { if (!reasons.has(c)) reasons.set(c, 'ゲーム本体を触った（CLAUDE.md ⑥ の必須検査）'); kind.set(c, 'required'); }
   // いつも回す短い検査(上限の数には入れない)。生成物だけの変更では足さない
-  if (files.some(f => !GENERATED_RE.test(f))) for (const c of areas.get('always') || []) if (!required.includes(c)) { required.push(c); if (!reasons.has(c)) reasons.set(c, 'いつも回す短い検査（run-checks-always.json）'); }
+  if (files.some(f => !GENERATED_RE.test(f))) for (const c of areas.get('always') || []) if (!required.includes(c)) { required.push(c); if (!reasons.has(c)) reasons.set(c, 'いつも回す短い検査（run-checks-always.json）'); kind.set(c, 'always'); }
   const mustList = [...must].filter(c => !required.includes(c)).sort();
   const rest = [...reasons.keys()].filter(c => !required.includes(c) && !must.has(c))
     .sort((a, b) => (rank.get(a) - rank.get(b)) || a.localeCompare(b));
@@ -453,7 +461,79 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   const room = wide ? rest.length : Math.max(0, limit - (core ? areas.get('required').length : 0));
   const picked = [...required, ...mustList, ...rest.slice(0, room)];
   for (const c of picked) identSkipped.delete(c);
-  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size };
+  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank };
+}
+
+// ==================== 手元で回す検査と CI に回す検査を分ける(2026-12-05 r1205-033) ====================
+// 社長「待ち時間長くない？」「仕組みとしてどうなの？」。ノーツの描き方の中心を直したら --changed が 570 本を選び
+// (名指しで読む検査は上限の外。更新履歴・ヘルプ・譜面のデータは数十〜百本以上の検査が読む)、部の会話の 50 分の上限で止まった。
+// 検査は減らさない。「どこで回すか」だけを分ける:
+//   手元 … 必須(CLAUDE.md ⑥)・いつも回す短い検査・直した検査そのもの・FORCE_CHECKS・保存データ/ランキング/譜面を守る検査(⑦・錠)は必ず。
+//          そのほかは「変えた所に近い」順(変えた行の名前を見る → 読み手の少ないファイルを名指しで読む → 名前の語が当たる → 広く読まれるファイルを読む)に、
+//          見込みの時間が LOCAL_BUDGET_MIN に収まるまで足す
+//   CI   … 残り(多くは広く読まれるファイルを読むだけで選ばれた物)。compiled-check.yml の「広い検査」ジョブが --changed --full で PR ごとに全部回す
+// --full を付けると今までどおり全部を手元で回す。
+const LOCAL_BUDGET_MIN = 14;   // 手元の見込みの上限(分)。時間の表(run-checks-times.json)は4組で同時に回したときの実測
+const LOCAL_LIMIT = 40;        // 手元に足す「近い検査」の本数の上限(必ず手元の物は数えない)
+const BROAD_READERS = 30;      // これより多くの検査に名指しで読まれるファイルは「広く読まれる」(更新履歴・ヘルプ・譜面のデータなど)
+// 保存データ・ランキング・譜面を守る検査。選ばれたら必ず手元で回す(⑦・錠)。「unlock(解放)」と、画面の収まりだけを見る物(landscape・fit など)は錠ではない
+const PROTECT_NAME_RE = /(save|storage|ranking|(?<!un)lock|backup|migrat|restore|mhsave|released|supabase|pending-resend|first-timer)/i;
+const PROTECT_LOOK_RE = /(landscape|-fit|layout|shot|wrap|scroll|-ui-)/i;
+const PROTECT_RE = { test: c => PROTECT_NAME_RE.test(c) && !PROTECT_LOOK_RE.test(c) };
+function checkCost(c, times) {
+  const meta = scriptMeta(c);
+  const browser = !!(meta.needsPlaywright || meta.needsServer || meta.ownServer);
+  // 表に無いブラウザの検査は60秒と見る(30秒と見ていたら、実際は100〜370秒の物が多く、手元が見込みの3倍かかった・2026-12-05)
+  const sec = Number.isFinite(times[c]) ? times[c] : (browser ? 60 : 2);
+  return { sec, solo: !!(browser && TIMING_SENSITIVE_RE.test(c)) };
+}
+// 並べた検査を parallel 組で回したときの見込み(秒)。planLanes と同じ考え方を足し算で近似する(1本ずつ足すたびに全部を読み直さない)
+function estimateSec(costs, parallel) {
+  let sum = 0, max = 0, solo = 0;
+  for (const k of costs) { if (k.solo) solo += k.sec; else { sum += k.sec; if (k.sec > max) max = k.sec; } }
+  return Math.max(sum / Math.max(1, parallel), max) + solo;
+}
+function splitLocal(plan, opts) {
+  const { picked, kind, readers, rank } = plan;
+  const times = readTimes();
+  const parallel = Math.max(1, opts.parallel || 1);
+  const budgetSec = (Number.isFinite(opts.localMin) ? opts.localMin : LOCAL_BUDGET_MIN) * 60;
+  const limit = Number.isFinite(opts.localLimit) ? opts.localLimit : LOCAL_LIMIT;
+  const fixed = [], cand = [];
+  for (const c of picked) {
+    const k = kind.get(c);
+    if (['required', 'always', 'self', 'force'].includes(k) || PROTECT_RE.test(c)) fixed.push(c); else cand.push(c);
+  }
+  const score = c => {
+    const k = kind.get(c), n = readers.get(c) || 0;
+    if (k === 'ident') return 0;
+    if (k === 'named') return n <= BROAD_READERS ? 1 + n / 1000 : 10 + n / 1000;
+    if (k === 'identFile') return 2;
+    if (k === 'token') return 3 + Math.min(999, rank.get(c) || 0) / 1000;
+    return 20;
+  };
+  const cost = new Map(picked.map(c => [c, checkCost(c, times)]));
+  cand.sort((a, b) => (score(a) - score(b)) || (cost.get(a).sec - cost.get(b).sec) || a.localeCompare(b));
+  const local = fixed.slice(), ci = [];
+  const costs = fixed.map(c => cost.get(c));
+  let added = 0;
+  // 必ず手元の分が枠より長いとき(撮り比べは1本で12分)は、その長さまでほかの組の空きに近い検査を入れる(終わる時刻は延ばさない)
+  const capSec = Math.max(budgetSec, estimateSec(costs, parallel));
+  for (const c of cand) {
+    if (added >= limit || estimateSec(costs.concat(cost.get(c)), parallel) > capSec) { ci.push(c); continue; }
+    local.push(c); costs.push(cost.get(c)); added++;
+  }
+  const order = new Map(picked.map((c, i) => [c, i]));
+  local.sort((a, b) => order.get(a) - order.get(b));
+  return { local, ci, fixed: fixed.length, localSec: estimateSec(costs, parallel), fullSec: estimateSec(picked.map(c => cost.get(c)), parallel) };
+}
+// 出力の最後に出す「どこで回したか」(1〜2行)
+function printWhere(opts) {
+  const w = opts.where;
+  if (!w) return;
+  if (!w.ci.length) { console.log(`\n回した場所: 選んだ ${w.local.length} 本を全部手元で回した${opts.full ? '(--full)' : ''}`); return; }
+  console.log(`\n回した場所: 手元 ${w.local.length} 本(必須・いつも回す・直した検査・保存/ランキング/譜面の錠 ${w.fixed} 本 + 変えた所に近い検査 ${w.local.length - w.fixed} 本・見込み ${Math.round(w.localSec / 60)}分) / GitHub の CI ${w.ci.length} 本(広く読まれるファイルを読む検査など)`);
+  console.log(`  CI の分は PR の「広い検査」ジョブ(compiled-check.yml)が --changed --full で回す。手元で全部回すなら --full(見込み ${Math.round(w.fullSec / 60)}分)・CI の分の名前は --plan`);
 }
 
 function parseArgs(argv) {
@@ -465,6 +545,11 @@ function parseArgs(argv) {
     else if (a === '--plan' || a === '--dry-run') opts.plan = true;
     else if (a === '--measure-always') opts.measureAlways = true;
     else if (a === '--wide') opts.wide = true;
+    else if (a === '--full') opts.full = true;
+    else if (a === '--local-min') opts.localMin = Number(argv[++i]);
+    else if (a === '--local-limit') opts.localLimit = Number(argv[++i]);
+    else if (a === '--refresh-known-fail') opts.refreshKnownFail = true;
+    else if (a === '--from') opts.from = String(argv[++i] || '');
     else if (a === '--whole-file') opts.wholeFile = true;
     else if (a === '--fresh') opts.fresh = true;
     else if (a === '--resume') opts.resume = true;
@@ -666,6 +751,69 @@ function knownFailOf(r, known) {
   return lines.every(l => allowed.has(l)) ? k : null;
 }
 const KNOWN_MARK = '【元から: main でも落ちる】';
+// 失敗を名指しする行(控え用。色を外し、同じ行は1つに)。結果の json に入れておくと、出力の末尾で切れた行も控えにできる
+const failLinesOf = out => [...new Set(String(out || '').split('\n').filter(l => FAIL_LINE_RE.test(l)).map(l => l.replace(/\x1b\[[0-9;]*m/g, '').trim()).filter(Boolean))].slice(0, 80);
+
+// ---- 元から落ちる一覧を main の結果から作り直す(2026-12-05 r1205-033) ----
+//   node tools/run-checks.js --refresh-known-fail                     … 一覧に載っている検査を main の中身で回し直し、通った物は外し、落ち方の控えを今のものに
+//   node tools/run-checks.js --refresh-known-fail --area mode,boot    … 加えてその領域も回し、main で落ちる物を足す(--script a,b でも)
+//   node tools/run-checks.js --refresh-known-fail --from <結果.json>  … main で回した結果(--json)から作る(回さない)。長い一覧は --area all --parallel 4 --json で取っておく
+// main と同じ中身(検査の道具と資料・ワークフローの差は見ない)でないと書かない。新しい落ち方を NG にする作り(lines の控え)はそのまま
+const KNOWN_FAIL_IGNORE_RE = /^(tools\/run-checks[^/]*|docs\/.*|\.github\/.*|CLAUDE\.md|AGENTS\.md|tools\/out\/.*)$/;
+function differsFromMain() {
+  const r = spawnSync('git', ['diff', '--name-only', 'origin/main'], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  if (r.status !== 0) return ['(origin/main と比べられない。git fetch origin main を)'];
+  const u = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  return (r.stdout + '\n' + (u.stdout || '')).split('\n').map(l => l.trim()).filter(f => f && !KNOWN_FAIL_IGNORE_RE.test(f) && !GENERATED_RE.test(f));
+}
+async function refreshKnownFail(opts, areas) {
+  const diff = differsFromMain();
+  let results;
+  if (opts.from) {
+    const j = JSON.parse(fs.readFileSync(path.resolve(opts.from), 'utf8'));
+    if (!j.onMain) { console.error(`NG: ${opts.from} は main と同じ中身で回した結果ではない(onMain が無い)。main で --json を付けて回した結果を渡す`); process.exit(2); }
+    results = j.results || [];
+  } else {
+    if (diff.length) { console.error(`NG: 作業ツリーが main と違う(${diff.slice(0, 5).join(' / ')}${diff.length > 5 ? ` ほか ${diff.length - 5} 件` : ''})。git checkout main && git pull してから回す`); process.exit(2); }
+    const list = Object.keys(readKnownFail());
+    for (const a of opts.areas) for (const c of (areas.get(a) || [])) if (!list.includes(c)) list.push(c);
+    for (const c of opts.scripts || []) if (!list.includes(c)) list.push(c);
+    const out = path.join(require('os').tmpdir(), `run-checks-refresh-${process.pid}.json`);
+    console.log(`main の中身で ${list.length} 本を回して、元から落ちる一覧を作り直す`);
+    spawnSync(process.execPath, [__filename, '--script', list.join(','), '--parallel', String(opts.parallel || 4), '--fresh', '--timeout', String(opts.timeoutSec), '--json', out], { cwd: REPO_ROOT, stdio: ['ignore', 'inherit', 'inherit'] });
+    results = JSON.parse(fs.readFileSync(out, 'utf8')).results || [];
+    try { fs.unlinkSync(out); } catch {}
+  }
+  const doc = (() => { try { return JSON.parse(fs.readFileSync(KNOWN_FAIL_FILE, 'utf8')); } catch { return {}; } })();
+  const checks = doc.checks && typeof doc.checks === 'object' ? doc.checks : {};
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const added = [], removed = [], updated = [], noLine = [];
+  for (const r of results) {
+    const old = checks[r.command];
+    if (r.status === 'OK' || r.status === 'MISSING') { if (old) { delete checks[r.command]; removed.push(r.command); } continue; }
+    if (r.status === 'SKIP') continue;
+    const base = { since: (old && old.since) || today, why: (old && old.why) || 'main でも落ちる(--refresh-known-fail で main の結果から載せた・担当の部で直す)' };
+    let next;
+    if (r.status === 'TIMEOUT') next = { ...base, timeout: true };
+    else {
+      const lines = Array.isArray(r.failLines) ? r.failLines : failLinesOf(r.output);
+      if (!lines.length) { noLine.push(r.command); continue; } // 失敗を名指しする行が無いと「同じ落ち方」を見分けられないので載せない
+      next = { ...base, lines };
+    }
+    if (!old) added.push(r.command); else if (JSON.stringify(old) !== JSON.stringify(next)) updated.push(r.command);
+    checks[r.command] = next;
+  }
+  const sorted = Object.fromEntries(Object.entries(checks).sort((a, b) => a[0].localeCompare(b[0])));
+  const out = {
+    _説明: 'main でも元から落ちている検査。run-checks.js は、ここに載った検査が「控えと同じ行」で落ちたときだけ【元から: main でも落ちる】と印を付け、終わりのコードに数えない。控えに無い行で落ちたら今までどおり NG。lines は失敗を名指しする行の控え(数字は比べない)。作り直し: main で node tools/run-checks.js --refresh-known-fail(載っている物を回し直す。--area/--script で足す・--from <main の結果.json> で回さずに作る)。手で書き足さない',
+    updatedAt: today,
+    checks: sorted,
+  };
+  fs.writeFileSync(KNOWN_FAIL_FILE, JSON.stringify(out, null, 1) + '\n');
+  console.log(`\n元から落ちる一覧を作り直した(${path.relative(REPO_ROOT, KNOWN_FAIL_FILE)}): ${Object.keys(sorted).length} 本 / 足した ${added.length} / 外した(main で通った) ${removed.length} / 控えを今のものにした ${updated.length}`);
+  for (const [label, l] of [['足した', added], ['外した', removed], ['控えを直した', updated]]) if (l.length) console.log(`  ${label}: ${l.join(' / ')}`);
+  if (noLine.length) console.log(`  失敗を名指しする行が出ないので載せなかった(検査の出力に NG の行を足すと載せられる): ${noLine.join(' / ')}`);
+}
 
 function runOne(command, timeoutSec) {
   const [file, ...args] = command.split(' ');
@@ -788,7 +936,7 @@ async function runParallel(commands, opts, wanted) {
     }
     const kf = knownFailOf({ command, ...res }, known);
     console.log(`[${label}] ${res.status.padEnd(4)} ${res.sec.toFixed(1).padStart(6)}s  ${command}${kf ? '  ' + KNOWN_MARK : ''}`);
-    return { command, status: res.status, sec: Math.round(res.sec * 10) / 10, ...(['OK', 'SKIP'].includes(res.status) ? {} : { output: String(res.output || '').slice(-6000) }) };
+    return { command, status: res.status, sec: Math.round(res.sec * 10) / 10, ...(['OK', 'SKIP'].includes(res.status) ? {} : { output: String(res.output || '').slice(-6000), failLines: failLinesOf(res.output) }) };
   };
   const retried = [];
   const longNotRetried = [];
@@ -836,11 +984,11 @@ async function runParallel(commands, opts, wanted) {
     console.log(`\nかかった時間を書き直した: ${path.relative(REPO_ROOT, TIMES_FILE)}`);
   }
   if (opts.json) {
-    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, parallel: lanes.length, results }, null, 1));
+    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, parallel: lanes.length, onMain: opts.onMain, results }, null, 1));
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
-  if (opts.changed) printGate(opts);
+  if (opts.changed) { printGate(opts); printWhere(opts); }
   process.exit(bad.length ? 1 : 0);
 }
 
@@ -864,13 +1012,22 @@ async function main() {
   const areas = discoverAreas();
 
   if (opts.measureAlways) { measureAlways(areas); return; }
+  if (opts.refreshKnownFail) { await refreshKnownFail(opts, areas); return; }
+  // 結果の json に「main と同じ中身で回したか」を残す(--refresh-known-fail --from が読む)
+  if (opts.json && !opts.lane) opts.onMain = differsFromMain().length === 0;
   if (opts.changed) {
     const rawFiles = changedFiles(opts.base);
     const stamps = stampOnlyFiles(rawFiles, opts.base);
     const files = rawFiles.filter(f => !stamps.has(f));
-    const { picked, reasons, core, dropped, identSkipped } = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
+    const plan = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
+    const { reasons, core, dropped, identSkipped } = plan;
     const src = files.filter(f => !GENERATED_RE.test(f));
-    console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${picked.length} 本`);
+    if (!opts.parallel && !opts.serial) opts.parallel = Math.max(1, Math.min(4, require('os').cpus().length));
+    // 手元と CI に分ける(2026-12-05 r1205-033)。--full なら全部手元
+    const split = opts.full ? null : splitLocal(plan, opts);
+    opts.where = split ? split : { local: plan.picked, ci: [], fixed: plan.picked.length };
+    const picked = opts.where.local;
+    console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
     for (const f of src.slice(0, 15)) console.log(`  変更: ${f}`);
     if (src.length > 15) console.log(`  … ほか ${src.length - 15} 件`);
     if (!picked.length) {
@@ -880,17 +1037,21 @@ async function main() {
     if (identSkipped) console.log(`  ※ 変えたファイルの名前を見ているが、変えた行に関わらない検査 ${identSkipped} 本は選んでいません（ファイル全体で選ぶなら --whole-file）`);
     if (dropped) console.log(`  ※ 当てはまる検査があと ${dropped} 本ありますが、上限 ${opts.limit} 本で切りました（--limit で増やす / --wide で領域ごと）`);
     // 選んだ検査は、ふつう組に分けて同時に回す(2026-11-11)。名指しで読む検査を必ず選ぶようにして本数が増えたぶんを、
-    // 同時に回して取り返す。1本ずつにしたいときは --serial(--parallel N で組の数も選べる)
-    if (!opts.parallel && !opts.serial) opts.parallel = Math.max(1, Math.min(4, require('os').cpus().length));
+    // 同時に回して取り返す。1本ずつにしたいときは --serial(--parallel N で組の数も選べる)。組の数は上で決めた
     if (opts.plan) {
-      console.log(`\n通す検査 ${picked.length} 本${core ? '（必須検査を含む）' : ''}:`);
+      console.log(`\n手元で通す検査 ${picked.length} 本${core ? '（必須検査を含む）' : ''}:`);
       for (const c of picked) console.log(`  ${c.padEnd(46)} ← ${reasons.get(c)}`);
+      if (split && split.ci.length) {
+        console.log(`\nGitHub の CI に回す検査 ${split.ci.length} 本(PR の「広い検査」ジョブが回す。手元で回すなら --full):`);
+        for (const c of split.ci) console.log(`  ${c.padEnd(46)} ← ${reasons.get(c)}`);
+      }
       const times = readTimes();
       const serialSec = picked.reduce((a, c) => a + (Number.isFinite(times[c]) ? times[c] : 5), 0);
       let est = `見込み(前回の実測): 1本ずつなら ${Math.round(serialSec / 60)}分`;
       if (opts.parallel > 1) { const { lanes, soloSec } = planLanes(picked, opts.parallel); est += ` / ${lanes.length}組で同時に回すと ${Math.round((Math.max(0, ...lanes.map(l => l.sec)) + soloSec) / 60)}分`; }
       console.log(`\n${est}`);
       console.log('実行するなら --plan を外してください。広げるなら --wide。');
+      printWhere(opts);
       return;
     }
     opts.scripts = (opts.scripts || []).concat(picked);
@@ -985,12 +1146,12 @@ async function main() {
   }
   if (bad.length > 5) console.log(`\n… ほか ${bad.length - 5} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (opts.json) {
-    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, results: results.map(r => ({ command: r.command, status: r.status, sec: Math.round(r.sec * 10) / 10, ...(r.knownFail ? { knownFail: true } : {}), ...(r.reused ? { reused: true } : {}), ...(['OK', 'SKIP'].includes(r.status) ? {} : { output: String(r.output || '').slice(-6000) }), needsServer: r.needsServer, needsPlaywright: r.needsPlaywright, tail: r.status === 'OK' ? undefined : r.output.trim().split('\n').slice(-8) })) }, null, 2));
+    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, ...(opts.lane ? {} : { onMain: opts.onMain }), results: results.map(r => ({ command: r.command, status: r.status, sec: Math.round(r.sec * 10) / 10, ...(r.knownFail ? { knownFail: true } : {}), ...(r.reused ? { reused: true } : {}), ...(['OK', 'SKIP'].includes(r.status) ? {} : { output: String(r.output || '').slice(-6000), failLines: failLinesOf(r.output) }), needsServer: r.needsServer, needsPlaywright: r.needsPlaywright, tail: r.status === 'OK' ? undefined : r.output.trim().split('\n').slice(-8) })) }, null, 2));
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   // 確認の段数(2026-11-11): ミハリ(検査部)の確認が要る変更かを、変えたファイルと差分から出す。
   // 出すだけで、検査の結果・終了コードは変えない(tools/team/review-gate.js)
-  if (opts.changed) printGate(opts);
+  if (opts.changed) { printGate(opts); printWhere(opts); }
   process.exit(bad.length ? 1 : 0);
 }
 
@@ -1001,5 +1162,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { splitLocal, failLinesOf, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
