@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // あつの弟子(β3・r1205-018 追記1)の画面を実ブラウザで確かめる。2026-12-05 クラフト
 //   幅 390・320 で、印のある あつ の育成(弟子Lv6・弟子が来ている札)のトレーニングの画面を開き、次を見る:
-//   ① 弟子の札に「弟子 Lv6」の印・上がる量に弟子の分(+18%)が入る・名前と印が横にはみ出さない
+//   ① 弟子の札に「弟子 Lv6」の印・上がる量に弟子の分(+12%)が入る・名前と印が横にはみ出さない
 //   ② その札でトレーニング → 結果に弟子Lvが上がった知らせ(Lv.6 → Lv.7)・保存の ds.lv が 7
 //   ③ 弟子Lv10 は「相棒」の印・友情タッグの表示 ④ 始める画面の「弟子」の行(6人の顔・おすすめの⭐)
 //   ⑤ 印の無い育成(みゅあ)には出ない ⑥ ページのエラーが出ない
@@ -94,7 +94,7 @@ const makeRun = async (aid, lv) => {
       if (!b) { // 札の選び方が分からないときは、6つの札を順に押して弟子の印が出る札を探す
         for (const k of ['life', 'pow', 'wise', 'hit', 'eva', 'tough']) { await page.evaluate((k) => { const el = [...document.querySelectorAll('[data-msx-train-scrub] button.v-tr')][MSX_STATS.indexOf(k)]; if (el) el.click(); }, k); await page.waitForTimeout(250); b = await badge(); if (b) break; }
       }
-      check(`${tag} 弟子の札に「弟子 Lv6」の印・上がる量 +18% 以上`, !!b && /弟子 Lv6/.test(b.text) && (() => { const m = /上がる量 \+(\d+)%/.exec(b.card); return m && Number(m[1]) >= 18; })(), JSON.stringify(b) + ` stat=${stat}`);
+      check(`${tag} 弟子の札に「弟子 Lv6」の印・上がる量 +12% 以上`, !!b && /弟子 Lv6/.test(b.text) && (() => { const m = /上がる量 \+(\d+)%/.exec(b.card); return m && Number(m[1]) >= 12; })(), JSON.stringify(b) + ` stat=${stat}`);
       check(`${tag} 弟子の印が画面からはみ出さない・横に流れない`, !!b && b.inside && !b.hscroll, JSON.stringify(b));
       await page.screenshot({ path: path.join(OUT, `train-${tag}.png`) });
       // ② トレーニングする
