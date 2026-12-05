@@ -23,7 +23,7 @@ node tools/ctx.js brief               いまの状態
 - node tools/rules-index-check.js(決まり・手引きを触ったとき)
 - node tools/team/decision-lock-check.js(台帳の進め方・道具・フックを触ったとき)
 - node tools/team/requests-check.js(台帳・追跡表を触ったとき)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
 
 ## 関係する決まり
 

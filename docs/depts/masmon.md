@@ -39,7 +39,7 @@ node tools/ctx.js brief               いまの状態
 
 - node tools/run-checks.js --changed(tools/assistant から選ばれる)
 - node tools/assistant/assistant-chat-check.js --unit(中継役の masmon_names・masmon_suggest を触ったとき)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
 
 ## 関係する決まり
 
