@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c12060cfb2453a9f
+// source-sha256: cc733d9b0eea5891
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8919,12 +8919,14 @@ const Audio_ = (() => {
     "audio/se-ms-cheer.mp3": "674795f6861d",
     "audio/se-ms-cut-rise.mp3": "3c1b180bb900",
     "audio/se-ms-dark.mp3": "9c1bd2496818",
+    "audio/se-ms-fanfare.mp3": "87e2fa7811eb",
     "audio/se-ms-fire.mp3": "aa27d8c3a136",
     "audio/se-ms-kiki-charge.mp3": "efbad691f5f6",
     "audio/se-ms-kiki-hit.mp3": "e7d872622471",
     "audio/se-ms-ko.mp3": "e55d203c0d7e",
     "audio/se-ms-magic-l.mp3": "30681b04401a",
     "audio/se-ms-magic-s.mp3": "4a377f945170",
+    "audio/se-ms-miss.mp3": "fd4abffe2d6e",
     "audio/se-ms-slash-l.mp3": "6f7ea094393b",
     "audio/se-ms-slash-s.mp3": "187b66145cc3",
     "audio/se-ms-strike-l.mp3": "2b35673e98e5",
@@ -253277,6 +253279,12 @@ const MSB_SE = Object.freeze({
   },
   guard: {
     src: 'audio/se-bt-guard.mp3'
+  },
+  fanfare: {
+    src: 'audio/se-ms-fanfare.mp3'
+  },
+  miss: {
+    src: 'audio/se-ms-miss.mp3'
   }
 });
 const MSB_KIND = Object.freeze({
@@ -253364,7 +253372,7 @@ const msbHue = hex => {
   const h = mx === r ? (g - b) / d % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   return Math.round((h * 60 + 360) % 360);
 };
-const MSB_NAME_KIND = Object.freeze([['fire', /火|炎|焔|煉獄|バーン|ファイア|フレイム/], ['thunder', /雷|サンダー|ライトニング|ボルト|スタナー/], ['magic', /氷|冷|吹雪|ブリザード|フリーズ/], ['water', /水|泡|しぶき|アクア|スプラッシュ/], ['dark', /闇|影|ダーク|シャドウ|宵|呪|アビス|ドクロ/], ['slash', /斬|刃|ひっかき|クロウ|ナイフ|突き刺し|爪|牙|閃/]]);
+const MSB_NAME_KIND = Object.freeze([['fire', /火|炎|焔|煉獄|バーン|ファイア|フレイム/], ['thunder', /雷|サンダー|ライトニング|ボルト|スタナー/], ['magic', /氷|冷|吹雪|ブリザード|フリーズ/], ['water', /水|泡|しぶき|アクア|スプラッシュ/], ['dark', /闇|影|ダーク|シャドウ|宵|呪|アビス|ドクロ/], ['slash', /斬|刃|ひっかき|クロウ|ナイフ|突き刺し|爪|牙|閃/], ['fire', /爆弾|グレネード|ボム/], ['thunder', /プラズマ/], ['strike', /地震/]]);
 const msbKindOf = (motionKind, kind, name = '') => {
   const nm = String(name || '');
   const byName = nm ? MSB_NAME_KIND.find(([, re]) => re.test(nm)) : null;
@@ -253437,7 +253445,10 @@ const msbRowSe = (info, timers) => {
   const at = Math.max(0, Number(info.hitMs) || 0);
   if (fx.cut > 0) msbSe('cutRise', 0, timers);
   if (rank >= 4 && at - (fx.cut || 0) > 300) msbSe('bigRise', fx.cut || 0, timers);
-  if (!e.hit) return false;
+  if (!e.hit) {
+    msbSe('miss', at, timers);
+    return true;
+  }
   if (e.guarded) {
     msbSe('guard', at, timers);
     return true;
@@ -285788,7 +285799,7 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
         hitMs,
         motionKind: mk
       }, timers.current);
-      if (e.ev === 'tech' && !e.hit) later(hitMs, 'miss');else if (e.ev === 'tech' && e.crit) later(hitMs, 'crit');
+      if (e.ev === 'tech' && e.hit && e.crit) later(hitMs, 'crit');
       return;
     }
     if (e.ev === 'tech') {
@@ -286259,6 +286270,14 @@ function MsaStage({
   useEffect(() => {
     if (msbNow && typeof msbPreload === 'function') msbPreload();
   }, [msbNow]);
+  useEffect(() => {
+    if (msbNow && sound && ended && win === 'A' && typeof msbSe === 'function') {
+      const t = [];
+      msbSe('fanfare', 120, t);
+      return () => t.forEach(clearTimeout);
+    }
+    return undefined;
+  }, [ended, win]);
   const p = Number.isFinite(e.p) ? Math.round(e.p) : null;
   const liveOf = side => liveGuts && Number.isFinite(Number(liveGuts[side])) ? Number(liveGuts[side]) : null;
   const gutsOf = side => liveOf(side) != null ? liveOf(side) : f.g && Number.isFinite(Number(f.g[side])) ? Number(f.g[side]) : null;

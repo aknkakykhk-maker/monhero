@@ -1490,8 +1490,7 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
       const fx = e.ev === 'tech' ? msaFxOf(log, e, reduce, sf) : null;
       const hitMs = e.ev === 'tech' ? fx.pre + msaMotionMs(mk).hit : 0;
       msbRowSe({ e, fx, hitMs, motionKind: mk }, timers.current);
-      if (e.ev === 'tech' && !e.hit) later(hitMs, 'miss');
-      else if (e.ev === 'tech' && e.crit) later(hitMs, 'crit');
+      if (e.ev === 'tech' && e.hit && e.crit) later(hitMs, 'crit');
       return;
     }
     if (e.ev === 'tech') {
@@ -1807,6 +1806,8 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   const msbNow = typeof msbActive === 'function' && msbActive(reduce);
   const msbShk = typeof useMsbShake === 'function' ? useMsbShake(msbNow && shake ? pos : null, Math.min(4, shakeLv), hitMs) : '';
   useEffect(() => { if (msbNow && typeof msbPreload === 'function') msbPreload(); }, [msbNow]);
+  // 勝ちの判でファンファーレ(社長 問い2「B 大会でも新しいファンファーレを重ねる」。大会の勝ちのジングルにも重ねる)
+  useEffect(() => { if (msbNow && sound && ended && win === 'A' && typeof msbSe === 'function') { const t = []; msbSe('fanfare', 120, t); return () => t.forEach(clearTimeout); } return undefined; }, [ended, win]);
   const p = Number.isFinite(e.p) ? Math.round(e.p) : null;
   // liveGuts … 手番待ちのあいだの「いまの」ガッツ { A, B }。新しいラウンドの自動回復は記録の行に残らないので、上の帯を下の操作欄にそろえる(r1115-187)
   const liveOf = (side) => (liveGuts && Number.isFinite(Number(liveGuts[side])) ? Number(liveGuts[side]) : null);

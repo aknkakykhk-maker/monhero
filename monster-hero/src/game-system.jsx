@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 5ed7cea6a7510793
+// generated-sha256: 086a49c6f34507bb
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6725,12 +6725,14 @@ const Audio_ = (() => {
     "audio/se-ms-cheer.mp3": "674795f6861d",
     "audio/se-ms-cut-rise.mp3": "3c1b180bb900",
     "audio/se-ms-dark.mp3": "9c1bd2496818",
+    "audio/se-ms-fanfare.mp3": "87e2fa7811eb",
     "audio/se-ms-fire.mp3": "aa27d8c3a136",
     "audio/se-ms-kiki-charge.mp3": "efbad691f5f6",
     "audio/se-ms-kiki-hit.mp3": "e7d872622471",
     "audio/se-ms-ko.mp3": "e55d203c0d7e",
     "audio/se-ms-magic-l.mp3": "30681b04401a",
     "audio/se-ms-magic-s.mp3": "4a377f945170",
+    "audio/se-ms-miss.mp3": "fd4abffe2d6e",
     "audio/se-ms-slash-l.mp3": "6f7ea094393b",
     "audio/se-ms-slash-s.mp3": "187b66145cc3",
     "audio/se-ms-strike-l.mp3": "2b35673e98e5",
@@ -112401,6 +112403,7 @@ const MSB_SE = Object.freeze({
   bigRise: { src: 'audio/se-ms-big-rise.mp3' }, bigBoom: { src: 'audio/se-ms-big-boom.mp3' }, cutRise: { src: 'audio/se-ms-cut-rise.mp3' },
   cheer: { src: 'audio/se-ms-cheer.mp3' }, kikiCharge: { src: 'audio/se-ms-kiki-charge.mp3' }, kikiHit: { src: 'audio/se-ms-kiki-hit.mp3' },
   ko: { src: 'audio/se-ms-ko.mp3' }, guard: { src: 'audio/se-bt-guard.mp3' },
+  fanfare: { src: 'audio/se-ms-fanfare.mp3' }, miss: { src: 'audio/se-ms-miss.mp3' },
 });
 // 当たりの種類。s: コマ送りの絵・col: 光と輪の色・hit: 当たりの音 [弱い技(ランク1・2), 強い技(ランク3から)]・p: 粒の飛び方(burst 外へ / rise 上へ / fall 下へ)
 const MSB_KIND = Object.freeze({
@@ -112427,6 +112430,8 @@ const msbHue = (hex) => {
 const MSB_NAME_KIND = Object.freeze([
   ['fire', /火|炎|焔|煉獄|バーン|ファイア|フレイム/], ['thunder', /雷|サンダー|ライトニング|ボルト|スタナー/], ['magic', /氷|冷|吹雪|ブリザード|フリーズ/],
   ['water', /水|泡|しぶき|アクア|スプラッシュ/], ['dark', /闇|影|ダーク|シャドウ|宵|呪|アビス|ドクロ/], ['slash', /斬|刃|ひっかき|クロウ|ナイフ|突き刺し|爪|牙|閃/],
+  // ステップ2で全部の技を並べて見直した分(上のどれにも当たらない名前だけ): 爆弾・ボムは爆ぜる炎、プラズマは雷、地震は打撃
+  ['fire', /爆弾|グレネード|ボム/], ['thunder', /プラズマ/], ['strike', /地震/],
 ]);
 // 技の当たりの種類。motionKind … 試合の場が引いた技の動き(monsucMotionKind)・kind … 'pow' ちから / 'wise' かしこさ・name … 技の名前
 const msbKindOf = (motionKind, kind, name = '') => {
@@ -112480,7 +112485,7 @@ const msbRowSe = (info, timers) => {
   const at = Math.max(0, Number(info.hitMs) || 0);
   if (fx.cut > 0) msbSe('cutRise', 0, timers); // カットイン: シュイーン
   if (rank >= 4 && at - (fx.cut || 0) > 300) msbSe('bigRise', fx.cut || 0, timers); // 大技の構え: 溜めの上昇音
-  if (!e.hit) return false; // はずれは今までの音(よけた)
+  if (!e.hit) { msbSe('miss', at, timers); return true; } // はずれ・よけた: 風切り
   if (e.guarded) { msbSe('guard', at, timers); return true; }
   msbSe(k.hit[rank >= 3 ? 1 : 0], at, timers);
   if (rank >= 5 || (fx.fin && rank >= 3)) msbSe('bigBoom', at + 10, timers); // 大技・強いとどめ: 爆発と地鳴り
@@ -127581,8 +127586,7 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
       const fx = e.ev === 'tech' ? msaFxOf(log, e, reduce, sf) : null;
       const hitMs = e.ev === 'tech' ? fx.pre + msaMotionMs(mk).hit : 0;
       msbRowSe({ e, fx, hitMs, motionKind: mk }, timers.current);
-      if (e.ev === 'tech' && !e.hit) later(hitMs, 'miss');
-      else if (e.ev === 'tech' && e.crit) later(hitMs, 'crit');
+      if (e.ev === 'tech' && e.hit && e.crit) later(hitMs, 'crit');
       return;
     }
     if (e.ev === 'tech') {
@@ -127898,6 +127902,8 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   const msbNow = typeof msbActive === 'function' && msbActive(reduce);
   const msbShk = typeof useMsbShake === 'function' ? useMsbShake(msbNow && shake ? pos : null, Math.min(4, shakeLv), hitMs) : '';
   useEffect(() => { if (msbNow && typeof msbPreload === 'function') msbPreload(); }, [msbNow]);
+  // 勝ちの判でファンファーレ(社長 問い2「B 大会でも新しいファンファーレを重ねる」。大会の勝ちのジングルにも重ねる)
+  useEffect(() => { if (msbNow && sound && ended && win === 'A' && typeof msbSe === 'function') { const t = []; msbSe('fanfare', 120, t); return () => t.forEach(clearTimeout); } return undefined; }, [ended, win]);
   const p = Number.isFinite(e.p) ? Math.round(e.p) : null;
   // liveGuts … 手番待ちのあいだの「いまの」ガッツ { A, B }。新しいラウンドの自動回復は記録の行に残らないので、上の帯を下の操作欄にそろえる(r1115-187)
   const liveOf = (side) => (liveGuts && Number.isFinite(Number(liveGuts[side])) ? Number(liveGuts[side]) : null);

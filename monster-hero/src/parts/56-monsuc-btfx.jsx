@@ -43,6 +43,7 @@ const MSB_SE = Object.freeze({
   bigRise: { src: 'audio/se-ms-big-rise.mp3' }, bigBoom: { src: 'audio/se-ms-big-boom.mp3' }, cutRise: { src: 'audio/se-ms-cut-rise.mp3' },
   cheer: { src: 'audio/se-ms-cheer.mp3' }, kikiCharge: { src: 'audio/se-ms-kiki-charge.mp3' }, kikiHit: { src: 'audio/se-ms-kiki-hit.mp3' },
   ko: { src: 'audio/se-ms-ko.mp3' }, guard: { src: 'audio/se-bt-guard.mp3' },
+  fanfare: { src: 'audio/se-ms-fanfare.mp3' }, miss: { src: 'audio/se-ms-miss.mp3' },
 });
 // 当たりの種類。s: コマ送りの絵・col: 光と輪の色・hit: 当たりの音 [弱い技(ランク1・2), 強い技(ランク3から)]・p: 粒の飛び方(burst 外へ / rise 上へ / fall 下へ)
 const MSB_KIND = Object.freeze({
@@ -69,6 +70,8 @@ const msbHue = (hex) => {
 const MSB_NAME_KIND = Object.freeze([
   ['fire', /火|炎|焔|煉獄|バーン|ファイア|フレイム/], ['thunder', /雷|サンダー|ライトニング|ボルト|スタナー/], ['magic', /氷|冷|吹雪|ブリザード|フリーズ/],
   ['water', /水|泡|しぶき|アクア|スプラッシュ/], ['dark', /闇|影|ダーク|シャドウ|宵|呪|アビス|ドクロ/], ['slash', /斬|刃|ひっかき|クロウ|ナイフ|突き刺し|爪|牙|閃/],
+  // ステップ2で全部の技を並べて見直した分(上のどれにも当たらない名前だけ): 爆弾・ボムは爆ぜる炎、プラズマは雷、地震は打撃
+  ['fire', /爆弾|グレネード|ボム/], ['thunder', /プラズマ/], ['strike', /地震/],
 ]);
 // 技の当たりの種類。motionKind … 試合の場が引いた技の動き(monsucMotionKind)・kind … 'pow' ちから / 'wise' かしこさ・name … 技の名前
 const msbKindOf = (motionKind, kind, name = '') => {
@@ -122,7 +125,7 @@ const msbRowSe = (info, timers) => {
   const at = Math.max(0, Number(info.hitMs) || 0);
   if (fx.cut > 0) msbSe('cutRise', 0, timers); // カットイン: シュイーン
   if (rank >= 4 && at - (fx.cut || 0) > 300) msbSe('bigRise', fx.cut || 0, timers); // 大技の構え: 溜めの上昇音
-  if (!e.hit) return false; // はずれは今までの音(よけた)
+  if (!e.hit) { msbSe('miss', at, timers); return true; } // はずれ・よけた: 風切り
   if (e.guarded) { msbSe('guard', at, timers); return true; }
   msbSe(k.hit[rank >= 3 ? 1 : 0], at, timers);
   if (rank >= 5 || (fx.fin && rank >= 3)) msbSe('bigBoom', at + 10, timers); // 大技・強いとどめ: 爆発と地鳴り

@@ -57,6 +57,9 @@ const SOUNDS = [
   { id: 'cheer', note: 'キラキラ声援: シュイーン + きらめき + 鈴', lufs: -17.5, layers: [{ src: O + '50-cc0-sci-fi-sfx/teleport_02.ogg', dur: 0.9, fadeOut: 0.4, db: -3 }, { src: O + 'wind-hit-time-morph/qubodup-megaswosh2.wav', t: 0.1, db: -5 }, { src: O + 'magic-spell-sfx/magical_1.ogg', t: 0.25, dur: 1.2, fadeOut: 0.4 }, { src: O + 'magic-spell-sfx/magical_4.ogg', t: 0.45, dur: 1.2, fadeOut: 0.6, db: -5 }] },
   { id: 'kiki-charge', note: '一撃入魂: 気を溜める(上昇)', lufs: -19, layers: [{ src: O + 'electricity-game-sound-pack/charge.ogg', dur: 0.48, fadeIn: 0.12, fadeOut: 0.05 }, { src: O + '80-cc0-rpg-sfx/spell_fire_07.ogg', t: 0.05, db: -5 }] },
   { id: 'kiki-hit', note: '一撃入魂: 打つ瞬間(爆発 + 炎 + 破裂)', lufs: -16.5, layers: [{ src: O + 'explosion-0/explosion.wav' }, { src: O + 'fireball-1/105016__julien-matthey__jm-fx-fireball-01.ogg', dur: 1.0, fadeOut: 0.4, db: -3 }, { src: O + 'thwack-sounds/thwack-06.wav', db: -4 }, RUMBLE({ t: 0.05, dur: 1.2, fadeOut: 0.8, db: -6 })] },
+  // ステップ2(社長 問い2「B 大会でも新しいファンファーレを重ねる」): 勝ちの判で鳴らすファンファーレ・はずれ(よけた)の風切り
+  { id: 'fanfare', note: '勝ち: ファンファーレ + 花火のはじけ + 鈴', lufs: -17.5, layers: [{ src: O + 'superpowers-assets-sound-effects/victory-1.ogg' }, { src: O + '25-cc0-bang-firework-sfx/fw_01.ogg', t: 0.1, db: -9 }, { src: O + 'magic-spell-sfx/magical_4.ogg', t: 0.3, dur: 1.4, fadeOut: 0.7, db: -9 }] },
+  { id: 'miss', note: 'はずれ・よけた: 風切り2つ', lufs: -20, layers: [{ src: O + 'swishes-sound-pack/swish-3.wav' }, { src: O + 'wind-hit-time-morph/qubodup-megaswosh1.wav', t: 0.04, db: -6 }] },
   // KO: 重い一撃 + 砕ける + 地鳴り(鳴らす前に一瞬の無音を置くのは画面の側)
   { id: 'ko', note: 'KO: 重い一撃', lufs: -16.5, layers: [LOW8({ dur: 0.7, fadeOut: 0.4, pitch: -5 }), { src: O + '75-cc0-breaking-falling-hit-sfx/bfh1_breaking_01.ogg', db: -3 }, { src: O + '100-cc0-sfx/slam_07.ogg', db: -3 }, RUMBLE({ t: 0.05, dur: 1.6, fadeOut: 1.0, db: -3 })] },
 ];
