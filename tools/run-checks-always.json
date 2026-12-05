@@ -152,6 +152,7 @@
   "mode/inferno-rules-check.js",
   "mode/cocytus-rules-check.js",
   "mode/erebus-rules-check.js",
+  "mode/acheron-rules-check.js",
   "mode/underworld-tab-check.js",
   "mode/extreme-challenge-check.js",
   "mode/extreme-difficulty-theme-check.js",

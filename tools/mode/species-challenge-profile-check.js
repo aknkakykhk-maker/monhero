@@ -19,7 +19,7 @@ vm.runInContext(`${source.slice(start,end)}\nglobalThis.api={SPECIES_CHALLENGE_D
 const { api } = context;
 const assert = (condition,message) => { if(!condition)throw new Error(message); };
 
-assert(api.SPECIES_CHALLENGE_DIFFICULTY_IDS.length===21,'難易度は既存定義の21件を使う(2026-11-04 EREBUS を足した)');
+assert(api.SPECIES_CHALLENGE_DIFFICULTY_IDS.length===22,'難易度は既存定義の22件を使う(2026-11-04 EREBUS・2026-12-06 ACHERON を足した)');
 const summary=api.speciesChallengeProfileSummary({ species:{
   mocchi:{
     cleared:{Beginner:true,Hard:true},
@@ -29,11 +29,11 @@ const summary=api.speciesChallengeProfileSummary({ species:{
   pixie:{cleared:{Normal:true},records:{Beginner:{bestScore:1234567}}},
   unknown:{cleared:{Beginner:true},records:{Beginner:{bestScore:9999999}}},
 } });
-assert(summary.totalCount===231,'全11種族×21難易度を231組として集計する');
+assert(summary.totalCount===242,'全11種族×22難易度を242組として集計する');
 assert(summary.bestScore===1234567&&summary.bestSpeciesId==='mocchi'&&summary.bestDifficultyId==='Hard','最高scoreと対応する種族・難易度を抽出し、同点は既存順で固定する');
 assert(summary.clearedCount===3,'clearedだけを重複なく集計し、firstRewardClaimedや未知種族を数えない');
 const empty=api.speciesChallengeProfileSummary(null);
-assert(empty.bestScore===0&&empty.bestSpeciesId===null&&empty.bestDifficultyId===null&&empty.clearedCount===0&&empty.totalCount===231,'未記録を安全に0/231へ正規化する');
+assert(empty.bestScore===0&&empty.bestSpeciesId===null&&empty.bestDifficultyId===null&&empty.clearedCount===0&&empty.totalCount===242,'未記録を安全に0/242へ正規化する');
 
 const profileStart=source.indexOf('{/* 保存済みの各モード記録を読むだけのプロフィール表示。新しい保存キーは作らない。 */}');
 // 2026-11-23 案B: いちばん下の回想の入口は扉「思い出」へ移した。記録のページの終わり(助手とのセッション)までを見る
