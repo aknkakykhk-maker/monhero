@@ -661,7 +661,7 @@ check('実際に開いて押せることを確かめる道具がある',
 check('プロの勇者モン選択はベースモンだけ',
   has("setMonSelection(pro?baseMons:getActiveMonsterList());setHeroPickTab(pro?'base':'roster');")
     && has("const savedRawList=pickMode==='hero'&&(heroPickTab==='base'||isProMode(runMode))?getUnlockedBaseMonsterList():monSelection;")
-    && has('{!isProMode(runMode)&&<div className="flex gap-1.5">'));
+    && has('{!isProMode(runMode)&&<ScreenTabs className="!mb-0" value={heroPickTab}'));
 check('プロの勇者モン選択に編成タブを出さない',
   has("isProMode(runMode)?'プロモードはベースモンだけ(育てたマスモンは連れていけません)'"));
 // 供モンの候補は「始める前に選んだ5体」からしか出さない
