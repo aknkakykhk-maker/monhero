@@ -673,6 +673,10 @@
       "role": "部品: モンヒロサクセスの「あつ流アレンジ」(β3・r1204-008)。トレーニングを選ぶ画面の帯 MsxArrBar・上がる能力を3つ選ぶ札 MsxArrSheet・決めたあとのカットイン MsxArrCutin・仮の台詞 MSX_ARR_LINES(台本 scn.atsu.arr.* があれば優先)。計算は芯の ARRANGE。何も保存しない(使った回数は芯の育成の記録 arrN)・公開の印 monheroSuccess の後ろ"
     },
     {
+      "file": "56-monsuc-disciple.jsx",
+      "role": "部品: モンサク β3 の「あつの弟子」(r1205-018 追記1)。トレーニング画面の札の「弟子 Lv」MsxDscBadge・弟子Lvが上がった知らせ MsxDscUp・始める画面で弟子を選ぶ行 MsxDscPickRow・画面に出す文 MSX_DSC_TEXT。計算は芯の DISCIPLE・dscOf。何も保存しない(弟子は芯の育成の記録 ds)・公開の印 monheroSuccess の後ろ"
+    },
+    {
       "file": "56-monsuc-trainfx.jsx",
       "role": "部品: モンヒロサクセスのトレーニングの決めの演出(r1115-067〜069)。友情タッグ=桃と水色の光の糸と光の輪・大成功=金色の溜め→衝撃→揺れ→叩きつけ・重なり=絆の大爆発。MsxTrainAct に重ねる MsxTrainFinish と、結果の画面の飾り MsxTrainResFx。数は芯の結果だけ・何も保存しない・公開の印 monheroSuccess の後ろ"
     },

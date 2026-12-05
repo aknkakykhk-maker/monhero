@@ -571,6 +571,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   useEffect(() => { if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }, [aid, step]);
   const betaCtx = { callName: callNameOf ? callNameOf('mua') : '', bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1), mon: msxMonName(species) };
   const [items, setItems] = useState([]);
+  const [dsc, setDsc] = useState(null); // あつの弟子(r1205-018 追記1)。押さなければ null = おすすめの子
   const [nick, setNick] = useState('');
   const [colors, setColors] = useState([]);
   const [nameErr, setNameErr] = useState('');
@@ -582,7 +583,8 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   // β3 の切替(mh_monsuc_dbg_kiki_v1)が入で始める育成は、ききの特色が「トレーニングの失敗率 −5」(芯の AX3.kiki.failCut・r1204-008 追記9)。切のときは今のまま
   const sc2 = sc1.aid === 'kiki' && (b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())) ? { ...sc1, perk: sc1.perk.replace('トレーニングの疲れが15%少ない', 'トレーニングの失敗率 −5') } : sc1;
   // 同じ切替(β3 の公開のあとは誰でも)で始める あつの育成は、特色「朝の積み重ね」(芯の AX3.atsu・r1204-045)が効く
-  const sc = sc2.aid === 'atsu' && (b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())) ? { ...sc2, perk: `${sc2.perk}。同じトレーニングを2回目からやると、トレーニングレベルが2倍の速さで上がる` } : sc2;
+  const sc = sc2.aid === 'atsu' && (b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())) ? { ...sc2, perk: `${sc2.perk}。${typeof MSX_DSC_TEXT !== 'undefined' ? `${MSX_DSC_TEXT.morning}。${MSX_DSC_TEXT.perk}` : '同じトレーニングを3回目からやると、トレーニングレベルが2倍の速さで上がる'}` } : sc2;
+  const atsuB3 = sc !== sc2; // あつで β3 の中身(弟子を選ぶ行を出す)
 
   const next = () => setStep((n) => Math.min(5, n + 1));
   const back = () => (step === 0 ? (typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel()) : setStep((n) => n - 1));
@@ -591,7 +593,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     const omakase = oma && typeof oma === 'object' && typeof oma.policy === 'string' && oma.plan ? { policy: oma.policy, plan: oma.plan } : null;
     const name = msxNameGuard(nick || msxMonName(species).slice(0, MSX_NAME_MAX));
     if (!name) { setStep(4); setNameErr('その名前は使えません。ほかの名前にしてね'); return; }
-    onStart({ scn: typeof msxScenarioId === 'function' ? msxScenarioId(scn) : 'hero', species, techPick: tpSel, from: pick.box ? { box: pick.box } : { base: species }, team: team.map((t) => (t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist))), teamSlots: team.filter((t) => !t.friend).map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), aid, aidBondLv: aidLv, items, nick: name, colors,
+    onStart({ scn: typeof msxScenarioId === 'function' ? msxScenarioId(scn) : 'hero', species, techPick: tpSel, from: pick.box ? { box: pick.box } : { base: species }, team: team.map((t) => (t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist))), teamSlots: team.filter((t) => !t.friend).map((t) => (t.box ? { box: t.box } : t.assist ? { assist: t.assist } : { base: t.base })), aid, aidBondLv: aidLv, items, nick: name, colors, ...(atsuB3 && Number.isInteger(dsc) ? { disciple: dsc } : {}),
       friendId: friend && friend.friend ? friend.friend.id : null, baseFill: autoBases[0] || species, omakase });
   };
 
@@ -848,6 +850,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       </div>
       {typeof msxScenarioOf === 'function' ? <button type="button" className="v-sum" onClick={() => setScn(null)}><span className="k">ストーリー</span><span>{msxScenarioOf(scn).name}</span><span className="ed">変える</span></button> : null}
       <button type="button" className="v-sum" onClick={() => setStep(2)}><span className="k">助手</span><span>{msxAidName(aid)}</span>{/* 題はストーリーの行の1つだけ(再点検 msx-S6: 題が2つ並んでいた) */}<span className="ed">変える</span></button>
+      {atsuB3 && typeof MsxDscPickRow === 'function' ? <MsxDscPickRow SUC={SUC} members={members} species={species} value={dsc} onChange={setDsc}/> : null}
       <button type="button" className="v-sum" onClick={() => setStep(3)}><span className="k">持ちこみ</span><span style={JA_LABEL_STYLE}>{jaWrap(items.length ? items.map((id) => `${MSX_ITEM_BY_ID[id].e}${MSX_ITEM_BY_ID[id].name}`).join('・') : 'なし')}</span><span className="ed">変える</span></button>
       {/* 何に何を足すのかを言葉で(「初めの上乗せ」だけでは伝わらなかった) */}
       <div className="v-sum v-s6add" data-msx-s6-add><span className="k">初めの能力に足す分</span><span>{Object.keys(startAdd).length ? <>{Object.entries(startAdd).map(([k, v]) => `${MSX_STAT_NAME[k]} +${v}`).join('・')}<small className="v-sumsub">{`編成の6体それぞれの、1番高い能力の 1/25 を、その能力に足します${startMul > 1 ? `(受け継ぎ草で ×${startMul})` : ""}`}</small>
