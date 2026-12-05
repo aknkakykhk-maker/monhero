@@ -34,3 +34,11 @@
 - 止め絵: `shots/judge-before-*.png` / `shots/judge-after-*.png`(ワルキューレ MASTER 縦 40秒・NNRT HELL 横 50秒)
 - 動画(縦390・8秒): `judge-before-walkure-master-tate.mp4` / `judge-after-walkure-master-tate.mp4`
 - 重さ(NNRT HELL・密な30秒・CPU4倍): 1コマ平均 63.5 / 63.8ms(前・①-3 の「下げない」2回)→ **58.7ms**(後)。増えていない(ぶれの範囲)
+
+## ③-1 判定ごとに形の違う光
+
+- `rhythm-mode.js` の `drawJudgeShape`(`drawOneHit` から呼ぶ): MARVELOUS は床に寝かせた**二重の輪**(2本目は少し遅れて内側)、EXCELLENT は**細い輪1本**、GREAT は**小さな光の玉**がふくらんで消える。ぴったりの MARVELOUS は白金の輪
+- 作り: 輪・玉は色ごとに1回だけ焼き(`hitRingSprite`・`hitOrbSprite`)、毎コマは位置・大きさ・濃さだけ変えて drawImage(1打につき +1〜2回)。光の枠(`hitSlots`)の数の上限はそのまま。軽量モード・演出量「最小」は光自体が出ない。モンスターノーツ(big)・空中の奥までの柱(far)には足さない
+- 止め絵: `shots/shape-after-walkure-master-rings.png`(ワルキューレ MASTER 40.0〜40.25秒を 50ms ごと・判定線のまわりだけ)
+- 動画: `shape-after-walkure-master-tate.mp4`(前は `judge-after-walkure-master-tate.mp4` と同じ場面)
+- 重さ(NNRT HELL・密な30秒・CPU4倍): 1コマ平均 58.7ms(②-1 の後)→ **60.3ms**。ぶれの範囲
