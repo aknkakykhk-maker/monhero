@@ -104,3 +104,27 @@
 
 お布施の量の 320×568 は、撮る道具がはじめての案内の札の下の子を押せず撮れていない(画面の形は 390 と同じ・低い画面は帯の絵が外れて石の札だけ)。
 残り(固有技選択・超越の儀式・魂格進化の儀・転生の固有技選択・合体の確認)は、条件を満たすマスモンが要るので次の仕事に回す。
+
+## 4. 選んだ後の画面の残り(固有技選択・超越の儀式・魂格進化の儀・合体の確認)
+
+撮り方: `SHOT_MASU=2 node tools/browser/visual-shoot.js --only temple-rebirth-skill,temple-reincarnate-skill,temple-transcend-ritual,temple-soul-ritual,temple-fusion-confirm --sizes tate,tate-s`
+(`SHOT_MASU=2` は8体に、転生・超越・魂格進化に届いた3体と、虹のプシュケー・勇者の証を足す。ボットのまっさらなブラウザだけ)
+
+### 4-1. 固有技選択(限界突破・転生)
+
+| 画面 | 直す前 390×844 | 直した後 390×844 | 直す前 320×568 | 直した後 320×568 |
+| --- | --- | --- | --- | --- |
+| 限界突破 | ![](ritual/rebirth-skill-before-390x844.png) | ![](ritual/rebirth-skill-after-390x844.png) | ![](ritual/rebirth-skill-before-320x568.png) | ![](ritual/rebirth-skill-after-320x568.png) |
+| 転生 | ![](ritual/reincarnate-skill-before-390x844.png) | ![](ritual/reincarnate-skill-after-390x844.png) | ![](ritual/reincarnate-skill-before-320x568.png) | ![](ritual/reincarnate-skill-after-320x568.png) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 紺の札に 80px の丸い顔。神殿の中だと分からない | **神殿の絵にモンスターを全身で立たせる舞台**(`TempleStage`。再生詳細の `.stage` と同じ)。名前・Lv・上限・強化ポイントは下の端の石の札に1行ずつ | §0b-2・9・10 |
+| 黒い枠が2〜3つ(必要ダイヤと式・プシュケーと式・所持) | 下の列に**石の札1行**(必要 💎 🌈 / 所持 💎 🌈。足りない数は赤)。ダイヤの式は注 10px の1行 | §0b-6・§6 |
+| 2行の説明「LvUPする固有技を1つ選べます…」 | 1行「上げる固有技を1つ選ぶ(最大Lv.8)」 | §0b-6 |
+| 選んだ技が紫・「あとで決める」が橙の地に白いふち | 札のふちを石の色(`.mh-temple-card`)、選んだ札は黄のふち 2px(§6 の選択中) | §4・§6 |
+| 紫の丸いボタン | 金の板 `PlateButton`。押せない理由をボタンの字で(「固有技を選んでください」「ダイヤが足りません」) | §3 |
+| 転生の回数の ±・MAX が紺のボタン | 薄い板(`PlateButton thin`)・「MAX」は「最大」 | §3 |
+| 画面の名前「限界突破・固有技選択」が 390 でも 320 でも切れる | 「固有技を選ぶ」(どちらの儀式かは戻るの言葉で分かる) | §2・§9 |
+
+変えていない物: 押した先・値段・数字・回数の決め方・ボタンを押せる条件・検査の目印(`data-reincarnate-times`)。

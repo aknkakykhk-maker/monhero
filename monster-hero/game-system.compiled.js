@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 7ac02f8215ee8caf
+// source-sha256: 53c630a8d5705cda
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -72836,6 +72836,22 @@ const TempleBand = ({
 }, mon) : null, plate ? React.createElement("div", {
   className: "mhp-hero-plate"
 }, plate) : null);
+const TempleStage = ({
+  mon = null,
+  plate = null,
+  tall = false,
+  ...rest
+}) => React.createElement(PlaceHero, _extends({
+  src: TEMPLE_SCENE_SRC,
+  pos: "50% 70%",
+  className: `stage${tall ? ' tall' : ''} w-full max-w-md mx-auto`,
+  "data-temple-hero": true
+}, rest), mon ? React.createElement("span", {
+  className: "mhp-stage-mon",
+  "aria-hidden": "true"
+}, mon) : null, plate ? React.createElement("div", {
+  className: "mhp-hero-plate"
+}, plate) : null);
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
 const PLACE_ROOM_CSS = `
   /* 場所の中の画面(2026-12-06 r1206-003): 絵の帯と、素材の色の選ぶ札(PlaceCard)。色は .mhp-tile の --pt-* と同じ */
@@ -72870,6 +72886,11 @@ const PLACE_ROOM_CSS = `
   /* 選んだ後の画面の主役: 場所の絵の上にモンスターを全身で立たせる(.stage・帯の左 .mhp-band-mon)・費用の石の札(.mhp-plate-row) */
   .mhp-hero.stage { height: clamp(180px, 34vh, 300px); }
   .mhp-hero > img.mhp-hero-mon { position: absolute; left: 50%; bottom: 44px; width: auto; max-width: 80%; height: calc(100% - 56px); transform: translateX(-50%); object-fit: contain; object-position: 50% 100%; }
+  .mhp-stage-mon { position: absolute; left: 50%; bottom: 60px; width: 80%; height: calc(100% - 68px); transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+  /* 札が2〜3行に折れる狭い画面は、モンスターを札の上へ上げる。下の一覧が短い画面(tall)は、高い縦の画面だけ舞台を伸ばして空きを吸う */
+  @media (max-width: 360px) { .mhp-stage-mon { bottom: 78px; height: calc(100% - 86px); } }
+  @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.tall { height: clamp(180px, 46vh, 400px); } }
+  .mhp-stage-mon > img, .mhp-stage-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
   .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-hero.band.has-mon .mhp-hero-plate { left: 34%; flex-direction: column; align-items: flex-start; gap: 0; bottom: 50%; transform: translateY(50%); }
@@ -83511,101 +83532,81 @@ function MasuRebirthScreen({
     lvl = masuBondLevelInfo(selected),
     cost = masuRebirthCost(lvl.level),
     skills = getRebirthSkillChoices(selected);
+  const nextCount = normalized.rebirthCount + 1,
+    nextCap = normalized.rebirthCount >= BREAKTHROUGH_MAX_COUNT ? breakthroughLevelCap(nextCount) : normalized.levelCap + BREAKTHROUGH_LEVEL_CAP_GAIN;
+  const psycheNeed = breakthroughItemCost(nextCount),
+    psycheHave = ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID);
+  const choiceClass = on => `${TEMPLE_CARD_CLASS} w-full min-h-[44px] rounded-xl p-3 text-left active:translate-y-px disabled:opacity-30 ${on ? 'is-on border-2' : 'border'}`;
   return React.createElement("div", {
     "data-mh-screen": true,
     className: SCREEN_SHELL_CLASS
   }, React.createElement(ScreenHead, {
-    title: "限界突破・固有技選択",
+    title: "固有技を選ぶ",
     accent: "text-violet-300",
     onBack: () => setRebirthSelectedId(null),
     backLabel: "限界突破の一覧へ戻る",
     disabled: rebirthProcessingRef.current
   }), React.createElement("div", {
-    className: "shrink-0 mb-3 flex items-center gap-3 mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3"
-  }, React.createElement("div", {
-    className: "relative w-20 h-20 rounded-full overflow-hidden"
-  }, React.createElement(DyedMonsterImage, {
-    baseId: selected.baseId,
-    src: base?.iconUrl,
-    alt: selected.name,
-    masuColors: getMasuColors(selected),
-    className: "w-full h-full object-cover"
-  }), React.createElement(RebirthStars, {
-    count: selected.rebirthCount,
-    className: "mh-rebirth-stars-overlay"
-  })), React.createElement("div", null, React.createElement("b", null, selected.name), React.createElement("div", {
-    className: "text-pink-300 text-xs"
-  }, "Lv.", lvl.level, " / 上限Lv.", normalized.levelCap), React.createElement("div", {
-    className: "text-slate-400 text-[10px]"
-  }, normalized.rebirthCount >= BREAKTHROUGH_MAX_COUNT ? `次は${normalized.rebirthCount + 1}凸：上限Lv.${breakthroughLevelCap(normalized.rebirthCount + 1)}、虹★が1個増えます${normalized.rebirthCount + 1 >= 34 ? `（LvUP強化ポイント×${levelUpPointMultiplier(normalized.rebirthCount + 1)}）` : ''}` : `星が1つ増えて上限が+${BREAKTHROUGH_LEVEL_CAP_GAIN}。レベルと強化はそのまま残ります`), React.createElement("div", {
-    className: "text-amber-300 text-[10px] font-black"
-  }, "強化ポイント +", normalized.rebirthCount === 0 ? BREAKTHROUGH_FIRST_POINTS : BREAKTHROUGH_POINTS))), React.createElement("div", {
-    className: "shrink-0 mb-3 rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5"
-  }, React.createElement(CostRow, {
-    needLabel: "必要ダイヤ",
-    haveLabel: "所持ダイヤ",
-    shortLabel: "ダイヤが足りません",
-    need: cost,
-    have: gold,
-    icon: React.createElement(Gem, {
-      size: 12
-    }),
-    note: React.createElement("div", {
-      className: "text-[10px] text-slate-400"
-    }, "（絆Lv.", lvl.level, "）× ", REBIRTH_COST_PER_LEVEL)
-  })), (() => {
-    const need = breakthroughItemCost(normalizeMasuProgression(selected).rebirthCount + 1);
-    const have = ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID);
-    return React.createElement("div", {
-      className: "shrink-0 mb-3 rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5"
-    }, React.createElement("div", {
-      className: "flex justify-between text-[10px] font-bold"
-    }, React.createElement("span", {
-      className: "text-slate-400"
-    }, "必要な虹のプシュケー"), React.createElement("span", {
-      className: `font-black flex items-center gap-1 ${have >= need ? 'text-fuchsia-300' : 'text-red-400'}`
-    }, React.createElement("span", {
-      "aria-hidden": "true"
-    }, "🌈"), need.toLocaleString())), React.createElement("div", {
-      className: "text-[10px] text-slate-400"
-    }, "（", normalizeMasuProgression(selected).rebirthCount + 1, "回目の限界突破：", BREAKTHROUGH_ITEM_BASE, " +（回数-1）×", BREAKTHROUGH_ITEM_STEP, "）"), React.createElement("div", {
-      className: "flex justify-between text-[10px] font-bold"
-    }, React.createElement("span", {
-      className: "text-slate-400"
-    }, "所持数"), React.createElement("span", {
-      className: "text-slate-300 font-black"
-    }, have.toLocaleString())), have < need && React.createElement("div", {
-      className: "text-[10px] text-red-400 font-black"
-    }, "虹のプシュケーが足りません（あと ", (need - have).toLocaleString(), "）"));
-  })(), React.createElement(ScreenLead, null, "LvUPする固有技を1つ選べます（最大Lv.8）。選ばないときは「あとで決める」でポイントとして残せます"), React.createElement("div", {
     className: `${SCREEN_LIST_CLASS} space-y-2 pb-3`
-  }, skills.map(skill => React.createElement("button", {
+  }, React.createElement(TempleStage, {
+    tall: true,
+    mon: React.createElement(DyedMonsterImage, {
+      baseId: selected.baseId,
+      src: base?.imgUrl || base?.iconUrl,
+      alt: selected.name,
+      masuColors: getMasuColors(selected)
+    }),
+    plate: React.createElement(React.Fragment, null, React.createElement("span", null, React.createElement("b", null, selected.name)), React.createElement("span", null, "Lv.", lvl.level, " ・ 上限Lv.", normalized.levelCap, " → ", React.createElement("b", null, nextCap)), React.createElement("span", null, "強化ポイント ", React.createElement("b", null, "+", normalized.rebirthCount === 0 ? BREAKTHROUGH_FIRST_POINTS : BREAKTHROUGH_POINTS), nextCount >= 34 ? ` ・ LvUP強化ポイント×${levelUpPointMultiplier(nextCount)}` : ''))
+  }), React.createElement(ScreenLead, null, "上げる固有技を1つ選ぶ(最大Lv.", MAX_UNIQUE_SKILL_LEVEL, ")"), skills.map(skill => React.createElement("button", {
     key: skill.key,
     disabled: skill.level >= MAX_UNIQUE_SKILL_LEVEL,
     onClick: () => setRebirthSkillKey(skill.key),
-    className: `w-full min-h-[44px] rounded-xl border p-3 text-left active:scale-[.99] disabled:opacity-30 ${rebirthSkillKey === skill.key ? 'bg-violet-700 border-white' : 'bg-slate-900 border-violet-500/40'}`
+    "aria-pressed": rebirthSkillKey === skill.key,
+    className: choiceClass(rebirthSkillKey === skill.key)
   }, React.createElement("div", {
-    className: "font-black text-xs"
+    className: "font-black text-[13px]"
   }, skill.name), React.createElement("div", {
-    className: "text-[10px] text-amber-300"
-  }, "現在Lv.", skill.level, " → Lv.", Math.min(MAX_UNIQUE_SKILL_LEVEL, skill.level + 1)))), React.createElement("button", {
+    className: "text-[11px] font-bold text-amber-300"
+  }, "Lv.", skill.level, " → Lv.", Math.min(MAX_UNIQUE_SKILL_LEVEL, skill.level + 1)))), React.createElement("button", {
     onClick: () => setRebirthSkillKey(''),
-    className: `w-full min-h-[44px] rounded-xl border p-3 text-left active:scale-[.99] ${rebirthSkillKey === '' ? 'bg-amber-700 border-white' : 'bg-slate-900 border-amber-500/40'}`
+    "aria-pressed": rebirthSkillKey === '',
+    className: choiceClass(rebirthSkillKey === '')
   }, React.createElement("div", {
-    className: "font-black text-xs"
+    className: "font-black text-[13px]"
   }, "あとで決める（ポイントとして残す）"), React.createElement("div", {
-    className: "text-[10px] text-amber-300"
+    className: "text-[11px] font-bold text-amber-300"
   }, "固有技ポイント +1（いまの所持 ", normalized.uniqueSkillPoints, "）"), React.createElement("div", {
-    className: "text-[10px] text-slate-300 mt-1"
+    className: "text-[10px] font-bold text-slate-400 mt-1"
   }, "保留したポイントはマスモン詳細の「固有技強化」から使用できます"))), rebirthError && React.createElement("div", {
-    className: "shrink-0 text-red-300 text-[10px] my-2"
+    className: "shrink-0 text-red-300 text-[11px] my-2"
   }, rebirthError), React.createElement("div", {
-    className: SCREEN_FOOTER_CLASS
-  }, React.createElement("button", {
-    disabled: rebirthSkillKey == null || gold < cost || ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID) < breakthroughItemCost(normalizeMasuProgression(selected).rebirthCount + 1) || rebirthProcessingRef.current,
+    className: `${SCREEN_FOOTER_CLASS} space-y-2`
+  }, React.createElement("section", {
+    className: "mhp-plate-row",
+    "aria-label": "限界突破に必要な物"
+  }, React.createElement("span", null, "必要 ", React.createElement(Gem, {
+    size: 12,
+    "aria-hidden": "true"
+  }), React.createElement("b", {
+    className: gold >= cost ? '' : 'is-short'
+  }, cost.toLocaleString()), " ", React.createElement("span", {
+    "aria-hidden": "true"
+  }, "🌈"), React.createElement("b", {
+    "aria-label": `必要な虹のプシュケー ${psycheNeed}`,
+    className: psycheHave >= psycheNeed ? '' : 'is-short'
+  }, psycheNeed.toLocaleString())), React.createElement("span", null, "所持 ", React.createElement(Gem, {
+    size: 12,
+    "aria-hidden": "true"
+  }), React.createElement("b", null, gold.toLocaleString()), " ", React.createElement("span", {
+    "aria-hidden": "true"
+  }, "🌈"), React.createElement("b", null, psycheHave.toLocaleString()))), React.createElement("p", {
+    className: "text-center text-[10px] font-bold text-slate-400"
+  }, "ダイヤ =（絆Lv.", lvl.level, "）× ", REBIRTH_COST_PER_LEVEL), React.createElement(PlateButton, {
+    wide: true,
+    disabled: rebirthSkillKey == null || gold < cost || ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID) < breakthroughItemCost(nextCount) || rebirthProcessingRef.current,
     onClick: executeMasuBreakthrough,
-    className: "w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30"
-  }, "限界突破する")));
+    className: "w-full"
+  }, gold < cost ? 'ダイヤが足りません' : psycheHave < psycheNeed ? '虹のプシュケーが足りません' : rebirthSkillKey == null ? '固有技を選んでください' : '限界突破する')));
 }
 function MasuReincarnateScreen({
   MONSTER_CARD_CLASS,
@@ -83933,53 +83934,43 @@ function MasuReincarnateScreen({
   const cost = batch.ok ? batch.cost : masuRebirthCost(lvl.level);
   const nextLevel = batch.ok ? batch.nextLevel : Math.max(1, lvl.level - REINCARNATE_LEVEL_DROP);
   const nextPoints = batch.ok ? batch.nextPoints : nextLevel - 1 + totalBreakthroughPoints(normalized.rebirthCount) + normalized.reincarnateBonusPoints + REINCARNATE_POINTS + normalized.inheritedReincarnateBonusPoints;
+  const choiceClass = on => `${TEMPLE_CARD_CLASS} w-full min-h-[44px] rounded-xl p-3 text-left active:translate-y-px disabled:opacity-30 ${on ? 'is-on border-2' : 'border'}`;
   return React.createElement("div", {
     "data-mh-screen": true,
     className: SCREEN_SHELL_CLASS
   }, React.createElement(ScreenHead, {
-    title: "転生・固有技選択",
+    title: "固有技を選ぶ",
     accent: "text-violet-300",
     onBack: () => setReincarnateSelectedId(null),
     backLabel: "転生の一覧へ戻る",
     disabled: reincarnateProcessingRef.current
   }), React.createElement("div", {
-    className: "shrink-0 mb-3 flex items-center gap-3 mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3"
-  }, React.createElement("div", {
-    className: "relative w-20 h-20 rounded-full overflow-hidden"
-  }, React.createElement(DyedMonsterImage, {
-    baseId: selected.baseId,
-    src: base?.iconUrl,
-    alt: selected.name,
-    masuColors: getMasuColors(selected),
-    className: "w-full h-full object-cover"
-  }), React.createElement(RebirthStars, {
-    count: selected.rebirthCount,
-    className: "mh-rebirth-stars-overlay"
-  }), React.createElement(ReincarnateBadge, {
-    count: normalized.reincarnateCount
-  })), React.createElement("div", null, React.createElement("b", null, selected.name), React.createElement("div", {
-    className: "text-pink-300 text-xs"
-  }, "Lv.", lvl.level, " → Lv.", nextLevel), React.createElement("div", {
-    className: "text-slate-400 text-[10px]"
-  }, "上限Lv.", normalized.levelCap, "はそのまま。振った強化は白紙に戻ります"), React.createElement("div", {
-    className: "text-amber-300 text-[10px] font-black"
-  }, "振り直せる強化ポイント ", nextPoints, "（うち転生ぶん +", REINCARNATE_POINTS, "）"))), React.createElement("div", {
+    className: `${SCREEN_LIST_CLASS} space-y-2 pb-3`
+  }, React.createElement(TempleStage, {
+    mon: React.createElement(DyedMonsterImage, {
+      baseId: selected.baseId,
+      src: base?.imgUrl || base?.iconUrl,
+      alt: selected.name,
+      masuColors: getMasuColors(selected)
+    }),
+    plate: React.createElement(React.Fragment, null, React.createElement("span", null, React.createElement("b", null, selected.name)), React.createElement("span", null, "Lv.", lvl.level, " → ", React.createElement("b", null, "Lv.", nextLevel), " ・ 上限", normalized.levelCap, "のまま"), React.createElement("span", null, "振り直せる強化ポイント ", React.createElement("b", null, nextPoints)))
+  }), React.createElement(ScreenLead, null, "振った強化は白紙に戻ります(うち転生ぶん +", REINCARNATE_POINTS, ")"), React.createElement("div", {
     "data-reincarnate-times": true,
-    className: "shrink-0 mb-3 rounded-xl border border-white/10 bg-black/30 p-3"
+    className: `${TEMPLE_CARD_CLASS} rounded-xl border p-3`
   }, React.createElement("div", {
     className: "flex justify-between text-[11px] font-black"
   }, React.createElement("span", {
     className: "text-slate-300"
   }, "転生する回数"), React.createElement("span", {
-    className: "font-mono text-violet-200"
+    className: "font-mono text-slate-300"
   }, "最大 ", maxTimes, "回")), React.createElement("div", {
     className: "mt-2 grid grid-cols-5 items-center gap-1.5"
-  }, [['-10', -10], ['-1', -1]].map(([l, d]) => React.createElement("button", {
+  }, [['-10', -10], ['-1', -1]].map(([l, d]) => React.createElement(PlateButton, {
+    thin: true,
     key: l,
-    type: "button",
     disabled: times <= 1,
     onClick: () => setReincarnateTimes(Math.max(1, times + d)),
-    className: "mh-button mh-button-secondary min-h-[44px] rounded-xl bg-slate-800 font-black active:scale-95 disabled:opacity-30"
+    className: "w-full min-w-0 px-0"
   }, l)), React.createElement(CountInput, {
     value: times,
     max: maxTimes,
@@ -83987,70 +83978,63 @@ function MasuReincarnateScreen({
     unit: "回",
     label: "転生する回数",
     className: "w-full"
-  }), [['+1', 1], ['+10', 10]].map(([l, d]) => React.createElement("button", {
+  }), [['+1', 1], ['+10', 10]].map(([l, d]) => React.createElement(PlateButton, {
+    thin: true,
     key: l,
-    type: "button",
     disabled: times >= maxTimes,
     onClick: () => setReincarnateTimes(Math.min(maxTimes, times + d)),
-    className: "mh-button mh-button-secondary min-h-[44px] rounded-xl bg-slate-800 font-black active:scale-95 disabled:opacity-30"
-  }, l))), React.createElement("button", {
-    type: "button",
+    className: "w-full min-w-0 px-0"
+  }, l))), React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     disabled: times >= maxTimes,
     onClick: () => setReincarnateTimes(maxTimes),
-    className: "mh-button mh-button-secondary mt-2 min-h-[44px] w-full rounded-xl font-black active:scale-95 disabled:opacity-30"
-  }, "MAX（", maxTimes, "回）"), times > 1 && React.createElement("div", {
+    className: "mt-2 w-full"
+  }, "最大（", maxTimes, "回）"), times > 1 && React.createElement("div", {
     className: "mt-2 text-[10px] font-bold text-slate-400"
   }, "Lv.", lvl.level, " → Lv.", nextLevel, "（", times, "回ぶんまとめて転生）。固有技は選んだものを毎回上げ、最大になったあとはポイントとして残します"), batch.ok && batch.stopReason && React.createElement("div", {
     className: "mt-1 text-[10px] font-bold text-amber-300"
-  }, batch.stopReason)), React.createElement("div", {
-    className: "shrink-0 mb-3 rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5"
-  }, React.createElement("div", {
-    className: "flex justify-between text-[10px] font-bold"
-  }, React.createElement("span", {
-    className: "text-slate-400"
-  }, "必要ダイヤ", times > 1 ? `（${times}回ぶん）` : ``), React.createElement("span", {
-    className: `font-black flex items-center gap-1 ${gold >= cost ? 'text-amber-300' : 'text-red-400'}`
-  }, React.createElement(Gem, {
-    size: 12
-  }), cost.toLocaleString())), React.createElement("div", {
-    className: "text-[10px] text-slate-400"
-  }, times > 1 ? `その時点の絆Lv × ${REBIRTH_COST_PER_LEVEL} を回数ぶん` : `（絆Lv.${lvl.level}）× ${REBIRTH_COST_PER_LEVEL}`), React.createElement("div", {
-    className: "flex justify-between text-[10px] font-bold"
-  }, React.createElement("span", {
-    className: "text-slate-400"
-  }, "所持ダイヤ"), React.createElement("span", {
-    className: "text-slate-300 font-black"
-  }, gold.toLocaleString())), gold < cost && React.createElement("div", {
-    className: "text-[10px] text-red-400 font-black"
-  }, "ダイヤが足りません（あと ", (cost - gold).toLocaleString(), "）")), React.createElement(ScreenLead, null, "LvUPする固有技を1つ選べます（最大Lv.8）。選ばないときは「あとで決める」でポイントとして残せます"), React.createElement("div", {
-    className: `${SCREEN_LIST_CLASS} space-y-2 pb-3`
-  }, skills.map(skill => React.createElement("button", {
+  }, batch.stopReason)), React.createElement(ScreenLead, null, "上げる固有技を1つ選ぶ(最大Lv.", MAX_UNIQUE_SKILL_LEVEL, ")"), skills.map(skill => React.createElement("button", {
     key: skill.key,
     disabled: skill.level >= MAX_UNIQUE_SKILL_LEVEL,
     onClick: () => setReincarnateSkillKey(skill.key),
-    className: `w-full min-h-[44px] rounded-xl border p-3 text-left active:scale-[.99] disabled:opacity-30 ${reincarnateSkillKey === skill.key ? 'bg-violet-700 border-white' : 'bg-slate-900 border-violet-500/40'}`
+    "aria-pressed": reincarnateSkillKey === skill.key,
+    className: choiceClass(reincarnateSkillKey === skill.key)
   }, React.createElement("div", {
-    className: "font-black text-xs"
+    className: "font-black text-[13px]"
   }, skill.name), React.createElement("div", {
-    className: "text-[10px] text-amber-300"
-  }, "現在Lv.", skill.level, " → Lv.", Math.min(MAX_UNIQUE_SKILL_LEVEL, skill.level + 1)))), React.createElement("button", {
+    className: "text-[11px] font-bold text-amber-300"
+  }, "Lv.", skill.level, " → Lv.", Math.min(MAX_UNIQUE_SKILL_LEVEL, skill.level + 1)))), React.createElement("button", {
     onClick: () => setReincarnateSkillKey(''),
-    className: `w-full min-h-[44px] rounded-xl border p-3 text-left active:scale-[.99] ${reincarnateSkillKey === '' ? 'bg-amber-700 border-white' : 'bg-slate-900 border-amber-500/40'}`
+    "aria-pressed": reincarnateSkillKey === '',
+    className: choiceClass(reincarnateSkillKey === '')
   }, React.createElement("div", {
-    className: "font-black text-xs"
+    className: "font-black text-[13px]"
   }, "あとで決める（ポイントとして残す）"), React.createElement("div", {
-    className: "text-[10px] text-amber-300"
+    className: "text-[11px] font-bold text-amber-300"
   }, "固有技ポイント +1（いまの所持 ", normalized.uniqueSkillPoints, "）"), React.createElement("div", {
-    className: "text-[10px] text-slate-300 mt-1"
+    className: "text-[10px] font-bold text-slate-400 mt-1"
   }, "保留したポイントはマスモン詳細の「固有技強化」から使用できます"))), reincarnateError && React.createElement("div", {
-    className: "shrink-0 text-red-300 text-[10px] my-2"
+    className: "shrink-0 text-red-300 text-[11px] my-2"
   }, reincarnateError), React.createElement("div", {
-    className: SCREEN_FOOTER_CLASS
-  }, React.createElement("button", {
+    className: `${SCREEN_FOOTER_CLASS} space-y-2`
+  }, React.createElement("section", {
+    className: "mhp-plate-row",
+    "aria-label": "転生に必要なダイヤ"
+  }, React.createElement("span", null, "必要 ", React.createElement(Gem, {
+    size: 12,
+    "aria-hidden": "true"
+  }), React.createElement("b", {
+    className: gold >= cost ? '' : 'is-short'
+  }, cost.toLocaleString()), times > 1 ? `（${times}回ぶん）` : ''), React.createElement("span", null, "所持 ", React.createElement(Gem, {
+    size: 12,
+    "aria-hidden": "true"
+  }), React.createElement("b", null, gold.toLocaleString()))), React.createElement(PlateButton, {
+    wide: true,
     disabled: reincarnateSkillKey == null || !batch.ok || gold < cost || reincarnateProcessingRef.current,
     onClick: executeMasuReincarnation,
-    className: "mh-button mh-button-primary w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30"
-  }, times > 1 ? `${times}回まとめて転生する` : '転生する')));
+    className: "w-full"
+  }, gold < cost ? 'ダイヤが足りません' : reincarnateSkillKey == null ? '固有技を選んでください' : times > 1 ? `${times}回まとめて転生する` : '転生する')));
 }
 function MasuTranscendenceScreen({
   MONSTER_CARD_CLASS,
