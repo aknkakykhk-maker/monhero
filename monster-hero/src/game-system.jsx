@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3f7f1ef3a5277519
+// generated-sha256: 43da1577d347b9f4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6640,6 +6640,10 @@ const Audio_ = (() => {
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
+    "audio/bgm-nv-forgotten-tombs.mp3": "ad90fb6471d5",
+    "audio/bgm-nv-insistent.mp3": "ebf1849e1325",
+    "audio/bgm-nv-iswear.mp3": "11c16dbee3ba",
+    "audio/bgm-nv-snowfall.mp3": "89c98c7275d8",
     "audio/bgm-only-my-railgun.mp3": "62fb741fe3f1",
     "audio/bgm-pandora-boss-beat.mp3": "b70636c619b2",
     "audio/bgm-pandora-boss-remix.mp3": "0faa4d713fdc",
@@ -6687,6 +6691,16 @@ const Audio_ = (() => {
     "audio/bgm-wrath-of-the-thorn-king.mp3": "d1ea326a4ee2",
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
+    "audio/nv-amb-blizzard.mp3": "7bfea5f641ff",
+    "audio/nv-amb-boil.mp3": "80ad8b27dbcc",
+    "audio/nv-amb-draft.mp3": "a3b4300f43ad",
+    "audio/nv-amb-drip.mp3": "d8671e933514",
+    "audio/nv-amb-dungeon.mp3": "68c80827c157",
+    "audio/nv-amb-fire.mp3": "ad05c212e8ac",
+    "audio/nv-amb-hollow.mp3": "6b9260c705a8",
+    "audio/nv-amb-wall-wind.mp3": "9b51d236e3b2",
+    "audio/nv-amb-wind-soft.mp3": "9a3dd5b5665d",
+    "audio/nv-amb-wind.mp3": "765781f9e9d8",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-bt-blade-1.mp3": "97cf36993d66",
     "audio/se-bt-blade-2.mp3": "e8e24a090a2a",
@@ -6728,6 +6742,8 @@ const Audio_ = (() => {
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
     "audio/se-xmas-glass-break.mp3": "0ed694ed6846",
+    "audio/se-xmas-gust.mp3": "35524a0cb585",
+    "audio/se-xmas-heartbeat-slow.mp3": "3c94c9fc8353",
     "audio/se-xmas-knock-heavy-1.mp3": "a1a1915c80f5",
     "audio/se-xmas-knock-heavy-2.mp3": "e03178e21240",
     "audio/se-xmas-knock-wood-1.mp3": "44a832b34110",
@@ -6738,8 +6754,13 @@ const Audio_ = (() => {
     "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
     "audio/se-xmas-novel-laugh.mp3": "3d471d7fc744",
     "audio/se-xmas-scream-distant.mp3": "bd1155aab31e",
+    "audio/se-xmas-steps-snow.mp3": "cecfda1716f1",
+    "audio/se-xmas-steps-wood-stairs.mp3": "ad14d2ba34a5",
+    "audio/se-xmas-steps-wood.mp3": "7fcd2506a2c5",
     "audio/se-xmas-swell-reverse.mp3": "cbe822989d65",
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
+    "audio/se-xmas-wind-gust-long.mp3": "616de60bc1ab",
+    "audio/se-xmas-wind-whistle.mp3": "9866200bea3e",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
   };
@@ -7906,7 +7927,8 @@ const Audio_ = (() => {
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
       // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
-      const NV_AMB_TRIM_DB = { blizzard: -5, kitchen: -4, room: -4, wind: -3.5, roomNight: -2.5, corridorNight: -2.5 };
+      //   r1205-055 ステップ2: 層を録音へ替え、素材の側で大きさをそろえたので、場所ごとの上げ下げは要らなくなった(合成のときの値は git の履歴)
+      const NV_AMB_TRIM_DB = {};
       const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       // 2026-11-28 r1126-093 追記4: 前の作りは -74〜-89dB と小さく、音の大半がスマホのスピーカーで出ない 300Hz より下だった(社長「無音になってる？」)。
       //   大きさを上げ、帯域を 400〜2000Hz 寄り(スピーカーで聞こえる高さ)へ移した。目安: 効果音の音量が初期値のとき、ボタンの音と同じくらいに聞こえる
@@ -7917,13 +7939,24 @@ const Audio_ = (() => {
       //   gale = 予告編の風(docs/progress/xmas-trailer/make/build9.sh: ピンクの雑音を 80〜500Hz に絞る)を、ゆっくり強まったり弱まったりさせた低い風の胴
       //   avalanche = 遠くの雪崩(45〜110 秒にまれに1回・低く長い地鳴り)/ roof = 屋根のきしみ(低く長い「ギ……」)/ floor = 廊下の床鳴り(短い「ギッ」が1〜2回)
       const NV_AMB_LAYERS = {
-        wind: ['wind', 'gale', 'avalanche-'], blizzard: ['blizzard', 'gale', 'avalanche-'], room: ['room'], fire: ['fire'], clock: ['clock'],
+        // 2026-12-05 台帳 r1205-055 ステップ2(社長「A」= 全場面へ): 合成の雑音でずっと鳴らしていた層を、CC0 の録音を輪にした層(rec:)へ替えた。
+        //   ずっと鳴る層は2つまで(曲・1回の効果音と合わせて同時に3つまでに収める)。ときどき1回鳴るきしみ・床鳴り・雪崩(合成)はそのまま残す。
+        //   素材の作り方は tools/battle/xmas-novel-sound-make.js(録音はどれも -27〜-37 LUFS。効果音の録音より小さい)
+        wind: ['rec:wind', 'avalanche-'], blizzard: ['rec:blizzard', 'rec:hollow-'], room: ['rec:draft'], fire: ['rec:fire'], clock: ['clock'],
         // r1129(社長「ずっと時計のカチカチ音なってるのが気になる。ストーリー上ひつようなとこだけにしたほうがいい」): 館の中の環境音からは時計の層を外し、
         //   時計に意味がある所だけ '…Clock' の物を使う(どこで使うかは 79-screen-xmas-novel.jsx の xmasNovelClockAt)
-        hall: ['fire-'], hallNight: ['storm', 'roof-'], hearth: ['fire'], stormIn: ['storm', 'gale-'],
-        hallClock: ['clock', 'fire-'], hallNightClock: ['clock', 'storm', 'roof-'], hearthClock: ['fire', 'clock-'],
-        roomNight: ['room-', 'storm', 'creak', 'roof-'], attic: ['wind-', 'gale-', 'creak', 'roof'], passage: ['hollow', 'drip'], kitchen: ['room', 'drip-'], snowCalm: ['wind-', 'gale-', 'avalanche-'],
-        corridor: ['room-', 'floor'], corridorNight: ['room-', 'storm', 'floor', 'roof-'],
+        hall: ['rec:fire'], hallNight: ['rec:wallWind', 'roof-'], hearth: ['rec:fire'], stormIn: ['rec:wallWind'],
+        hallClock: ['clock', 'rec:fire-'], hallNightClock: ['clock', 'rec:wallWind'], hearthClock: ['rec:fire', 'clock-'],
+        roomNight: ['rec:wallWind', 'creak'], attic: ['rec:hollow', 'creak'], passage: ['rec:dungeon', 'rec:drip'], kitchen: ['rec:draft-', 'rec:boil'], snowCalm: ['rec:windSoft', 'avalanche-'],
+        corridor: ['rec:draft-', 'floor'], corridorNight: ['rec:wallWind', 'floor'],
+        // ステップ1(3場面の試し)で使った名前。今は hall・snowCalm と同じ中身
+        hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
+      };
+      //  録音の環境音(輪にした mp3)
+      const NV_AMB_REC = {
+        fire: 'audio/nv-amb-fire.mp3', windSoft: 'audio/nv-amb-wind-soft.mp3', wind: 'audio/nv-amb-wind.mp3', blizzard: 'audio/nv-amb-blizzard.mp3',
+        wallWind: 'audio/nv-amb-wall-wind.mp3', draft: 'audio/nv-amb-draft.mp3', hollow: 'audio/nv-amb-hollow.mp3', dungeon: 'audio/nv-amb-dungeon.mp3',
+        drip: 'audio/nv-amb-drip.mp3', boil: 'audio/nv-amb-boil.mp3',
       };
       const layers = NV_AMB_LAYERS[kind] || [];
       // 柱時計のチク・タク(clock の層)だけは「時計の音」の口へ通す(2026-11-29 社長「ここの、ちっちっちっていってる音の音量が変わらない」:
@@ -7934,6 +7967,16 @@ const Audio_ = (() => {
       const every = (fn, lo, hi) => { const go = () => { if (nvAmb !== me) return; if (enabled) { try { fn(); } catch (e) {} } timers.push(setTimeout(go, lo + Math.random() * (hi - lo))); }; timers.push(setTimeout(go, lo * 0.5 + Math.random() * lo)); };
       layers.forEach((nameIn) => {
         const name = nameIn.replace(/-$/, ''); const out = layerOut(nameIn);
+        if (/^rec:/.test(name)) {
+          // 録音の層: 読めたら、輪にして途中のどこかから鳴らす(毎回同じ所から始まらないように)。読めなければ黙る
+          const src = NV_AMB_REC[name.slice(4)];
+          if (src) loadBuffer(src).then((buf) => {
+            if (nvAmb !== me || !buf || !enabled) return;
+            const p = new Tone.Player(buf); p.loop = true; p.connect(out); nodes.push(p);
+            p.start(undefined, Math.random() * Math.max(0, (buf.duration || 0) - 1));
+          }).catch(() => {});
+          return;
+        }
         if (name === 'wind' || name === 'blizzard' || name === 'room') {
           const n = new Tone.Noise(name === 'room' ? 'brown' : 'pink'); n.volume.value = name === 'blizzard' ? 4 : name === 'wind' ? 1 : 2;
           const f = new Tone.Filter({ frequency: name === 'blizzard' ? 900 : name === 'wind' ? 650 : 450, type: 'bandpass', Q: 0.7 });
@@ -81556,18 +81599,18 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   musicbox: { gap: 0, hold: 1800, play: ['L.musicBox'] }, // r1130: 前は fgSe.nvMusicBox(-26.9dB で吹雪の環境音に埋もれた・ミハリの点検 #8426)。節は同じ
   clap: { gap: 0, hold: 1200, play: ['nvRustle', ['nvRustle', undefined, 650]] },
   fire: { gap: 0, hold: 1500, play: ['nvFire'] },
-  wind: { gap: 0, hold: 2500, play: ['nvWind'] },
+  wind: { gap: 0, hold: 2500, play: ['F.wind-gust-long'] }, // r1205-055: 前は合成(nvWind)
   //   r1126-093 追記3: 足音・駆ける・殴られる・倒れる・悲鳴の手前の息・扉・吹きこむ風
-  steps: { gap: 0, hold: 1700, play: [['L.stepWood', 2, 0, { vol: 1.6 }]] },
+  steps: { gap: 0, hold: 1700, play: ['F.steps-wood'] }, // r1205-055: 前は合成(L.stepWood)。CC0 の録音の木の床の足音
   run: { gap: 0, hold: 1300, play: ['nvRun'] },
   hit: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] },
   hitFall: { gap: 0, hold: 1400, play: [['L.thudHeavy', 0, 0, { hard: true }], ['F.fall-heavy', 0, 420]] },
   fall: { gap: 0, hold: 1200, play: ['F.fall-heavy'] },
   scream: { gap: 0, hold: 1500, play: ['nvGasp', ['nvDread', undefined, 260]] },
   door: { gap: 0, hold: 1500, play: ['F.door-creak'] },
-  doorGust: { gap: 0, hold: 1500, play: ['F.door-creak', ['nvGust', undefined, 200]] },
+  doorGust: { gap: 0, hold: 1500, play: ['F.door-creak', ['F.gust', 0, 200]] }, // r1205-055: 吹きこむ風を録音へ
   glassBreak: { gap: 0, hold: 1500, play: ['F.glass-break'] },
-  gust: { gap: 0, hold: 1500, play: ['nvGust'] },
+  gust: { gap: 0, hold: 1500, play: ['F.gust'] }, // r1205-055: 前は合成(nvGust)
   glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
   winding: { gap: 900, hold: 800, play: [['L.clockWind', 0, 0, { count: 5 }]] }, // r1129: 前は時計のチクを2つ。ねじの歯止めが落ちる「ジリ……」
   //   r1130(社長「死ぬまでの描写があっさり」): 人が倒れる音を、倒れた所で替える(xmasNovelFallKind)。木の床は体の合成(膝・胴・腕)の下に前の「ドサッ」の録音を重ねる
@@ -81606,6 +81649,8 @@ const XMAS_NOVEL_SE_ROW = Object.freeze({
   '6-7-4': ['doorGust'], '7-P1-8': ['doorGust'], '9-1-2': ['winding', 2], '9-1-5': ['doorGust'], '6-X-1a': ['doorGust'], '6-X-1s': ['doorGust'],
   '10-3-9': ['fall'], 'M5-2': ['steps'], 'B-13': ['fall'], 'G-3': ['winding', 3], 'N-3': ['winding', 2], '1-O-19': ['winding', 2],
   '12-2-9': ['lock'], '12-3-6': ['knock', 3], '12-5-3': ['glassKnock', 3],
+  // 入れ替えの試し(r1205-055・3場面): CC0 の録音。荷物を2階へ(木の階段の足音)・羽目板のすき間風(細い笛)・裏口が開く・雪を踏みしめる・倒れた影(暗転の間の心臓の音)
+  '1-2-8f': ['F.steps-wood-stairs'], '1-2-8g': ['F.wind-whistle'], '3-1-2b': ['F.door-creak'], '3-1-6': ['F.steps-snow'], '3-1-4': ['F.heartbeat-slow'],
 });
 //  帯の効果音を、文に合わせて選び直す(台本データの印は 物音(tap)・衝撃(impact)・拍手・オルゴールの4つだけで、どれも同じ音だった・r1126-093 追記2)
 //  叩く音を、叩いた物で選び分ける(r1129 社長「ドアだか窓だかを叩く音もしょぼい」)。窓・ガラスを「コン」= 窓ガラスを指で /
@@ -81759,6 +81804,27 @@ const xmasNovelRowSe = (kindIn, times, row) => {
 //  場所の環境音(ずっと小さく鳴る・r1126-093 追記3)。背景の名前で決め、場面・背景が替わったらつなぎ目なく替える(14-audio.jsx の nvAmbient)
 //    外側(助手たちの前)・エンドの札(背景なし)は鳴らさない。下の表は背景と話が合わない所だけ
 //    C1-1 は「雪が、音を全部吸いこんでるみたい」と言う静かな山道なので静かな風。最初の夜(C1-6)・赤い字の手紙(C2-L)は夜のホール
+//  2026-12-05 台帳 r1205-055(社長「事件簿のSEや環境音や場面によっては音楽ももっと雰囲気出るように変えることはできる？」→「案→動画→全部」→ 社長「A」= 全場面へ):
+//    環境音は場所ごとの層(14-audio.jsx の NV_AMB_LAYERS)を CC0 の録音へ替えた。曲は鳴らす場面・行は今のまま、中身だけを下の XMAS_NOVEL_BGM_SWAP で替える。
+//    ここは場面の頭の曲だけを替える所(ペンションの暖かい場面 = Snowfall)。案と動画: docs/progress/xmas-novel-sound-2026-12-05/README.md
+//    ネタバレにしない: 曲を鳴らす所(発見の行・推理を語り出す行)は変えない。先の場面の曲を早く鳴らさない
+const XMAS_NOVEL_SOUND_TRY = Object.freeze({
+  'C1-2': { bgm: 'nv_snowfall' },
+  'C12-1': { bgm: 'nv_snowfall' },
+});
+//  曲の中身の入れ替え(鳴らす所はそのまま): 発見の曲 → Forgotten Tombs / 推理の曲 → Insistent / 推理の -Another- → I swear I saw it
+const XMAS_NOVEL_BGM_SWAP = Object.freeze({
+  melo_dullahan_steel_ghost: 'nv_forgotten_tombs', melo_dullahan_steel_ghost_alt: 'nv_forgotten_tombs',
+  melo_dullahan_clockwork: 'nv_insistent', melo_dullahan_clockwork_alt: 'nv_iswear',
+});
+//  入れ替えで使う曲(CC0)。BGMアレンジなどの一覧(BGM_TRACKS)には出さず、鳴らす口(BGM_TRACK_BY_ID)にだけ足す(試作曲と同じ扱い)
+const XMAS_NOVEL_EXTRA_TRACKS = Object.freeze([
+  { id: 'nv_snowfall', name: 'Snowfall', creator: 'kistol (CC0)', src: 'audio/bgm-nv-snowfall.mp3', gain: 1, loop: true },
+  { id: 'nv_forgotten_tombs', name: 'Forgotten Tombs', creator: 'halafi (CC0)', src: 'audio/bgm-nv-forgotten-tombs.mp3', gain: 1, loop: true },
+  { id: 'nv_insistent', name: 'Insistent', creator: 'yd (CC0)', src: 'audio/bgm-nv-insistent.mp3', gain: 1, loop: true },
+  { id: 'nv_iswear', name: 'I swear I saw it', creator: 'yd (CC0)', src: 'audio/bgm-nv-iswear.mp3', gain: 1, loop: true },
+]);
+if (typeof BGM_TRACK_BY_ID !== 'undefined') XMAS_NOVEL_EXTRA_TRACKS.forEach((t) => { if (!BGM_TRACK_BY_ID[t.id]) BGM_TRACK_BY_ID[t.id] = t; });
 const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'END-G3': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
 //  2026-11-29 r1126-115 追記11②: 場所と時刻で音を重ねる(ホールは柱時計と暖炉・夜は壁越しの吹雪・屋根裏は梁のきしみ・壁の中は水滴)。
 //    夜 = 背景の名前に「夜・ろうそく・明け方・停電」がある所。12年前の場面も同じ決め方(あの夜も吹雪)
@@ -81806,9 +81872,9 @@ const xmasNovelClockAt = (scene, idx, bgName) => {
   return xmasNovelClockRows(scene).has(Number.isFinite(idx) ? idx : 0);
 };
 //  館の中の環境音 → 時計に意味がある所で使う、時計の層つきの物
-const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock' });
+const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock', hallWarm: 'hallWarmClock' });
 //  選ぶのを待つ間は、待つ間の柱時計とかぶらないよう、柱時計の層を抜いた物にする
-const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth' });
+const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth', hallWarmClock: 'hallWarm' });
 const xmasNovelSetAmbient = (kind) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none'); } catch (e) { /* 音が出せなくても読み進める */ } };
 //  事件簿の曲(2026-11-28 社長「音楽で声有りはやめて」「ちゃんとばめんにあったやつに」「音無しとかばめんによって」「全体的に暗く」・台帳 r1126-093)。
 //    歌(声)の入った曲は使わない。声の有無は声の分離器で測った(表と測り方: docs/progress/event-xmas-2026/NOVEL-BGM-R1126-093.md)。
@@ -81906,18 +81972,20 @@ const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
 const xmasNovelBgmAt = (scene, idx) => {
   if (!scene) return '';
   if (!xmasNovelBgmCued(scene)) return 'silence'; // 「ここぞ」でない場面は曲を止める(環境音は鳴る)
-  const fixed = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
-  let key = fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : (scene.bgm || '');
+  const tr = XMAS_NOVEL_SOUND_TRY[scene.id] && XMAS_NOVEL_SOUND_TRY[scene.id].bgm ? XMAS_NOVEL_SOUND_TRY[scene.id] : null; // 入れ替えの試し(r1205-055)が先
+  const fixed = !!tr || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
+  let key = tr ? tr.bgm : fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : (scene.bgm || '');
   const rows = Array.isArray(scene.rows) ? scene.rows : [];
   const at = Number.isFinite(idx) ? idx : 0;
-  const shifts = XMAS_NOVEL_BGM_SHIFT[scene.id] || [];
+  const shifts = (tr && tr.shift) || XMAS_NOVEL_BGM_SHIFT[scene.id] || [];
   for (let i = 0; i <= at && i < rows.length; i += 1) {
     const r = rows[i];
     if (!fixed && r && r.bgm) key = r.bgm;
     shifts.forEach(([rowId, k]) => { if (r && r.id === rowId) key = k; });
     if (r && (r.hush || r.ws)) key = 'silence'; // 〔白い静寂〕も同じ(2026-12-02)。〔無音〕の札(r1126-115 追記26 C1): その行から場面の終わりまで曲を切る(環境音は残る)
   }
-  return XMAS_NOVEL_VOCAL_BGM[key] || key;
+  const k2 = XMAS_NOVEL_VOCAL_BGM[key] || key;
+  return XMAS_NOVEL_BGM_SWAP[k2] || k2; // r1205-055 曲の中身の入れ替え
 };
 const xmasNovelBgm = (keyIn) => {
   let key = keyIn;
@@ -81925,6 +81993,7 @@ const xmasNovelBgm = (keyIn) => {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
     if (!key) return;
     key = XMAS_NOVEL_VOCAL_BGM[key] || key; // 歌の入った曲は鳴らさない(r1126-093)
+    key = XMAS_NOVEL_BGM_SWAP[key] || key; // r1205-055 曲の中身の入れ替え
     if (key === 'silence') { if (typeof Audio_.fadeOutBGM === 'function') Audio_.fadeOutBGM(1200); else Audio_.stopBGM(); return; } // 曲を止めて環境音だけへ: 1.2 秒で小さくしてから
     if (typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(key, 700); else Audio_.playBGM(key);
   } catch (e) { /* 曲が鳴らせなくても読み進める */ }
@@ -150988,6 +151057,15 @@ function MonsterHeroGame() {
   const [bootPhase, setBootPhase] = useState('LOADING');
   const [titleStarting, setTitleStarting] = useState(false);
   const [entryAnimating, setEntryAnimating] = useState(false);
+  // 起動の画面の背景(タイトルの絵)。静的な画面ですでに出ていたら、こちらは溶かさずに最初から出す(bootArtInstant)。
+  // 絵が出たら(取れなかったときも)静的な画面を外す。軽さは index.html が読んだ値(バトル設定「画面の軽さ」の軽め・最軽量)をそのまま使う
+  const [bootArtOn, setBootArtOn] = useState(false);
+  const [bootArtInstant] = useState(() => { try { return !!document.querySelector('#loading .mhb-art.is-on'); } catch { return false; } });
+  const [bootCalm] = useState(() => { try { return window.__mhBootCalm === true; } catch { return false; } });
+  const [titleFromBoot, setTitleFromBoot] = useState(false);
+  const bootStaticHide = () => { try { if (window.__mhHideStaticLoading) window.__mhHideStaticLoading(); } catch {} };
+  const bootArtShown = () => { setBootArtOn(true); bootStaticHide(); };
+  const bootArtFailed = () => { bootStaticHide(); };
   const [enteringSlow, setEnteringSlow] = useState(false);
   // ハブ側の操作はこのDocumentのuser activationにならないため、起動画面内での解除だけを記録する。
   // refも併用し、pointerdown直後のclickが同じ操作でトップ遷移を始めないよう同期的に判定する。
@@ -157532,6 +157610,7 @@ function MonsterHeroGame() {
       }
     } catch {}
     // 音声の成否とは分離し、1回の操作から最大1秒で必ずタイトルへ進める。
+    setTitleFromBoot(true);
     setBootPhase('TITLE');
   };
 
@@ -163840,6 +163919,7 @@ function MonsterHeroGame() {
     titleStartingRef.current = false; setTitleStarting(false);
     entryAnimatingRef.current = false; setEntryAnimating(false);
     setEnteringSlow(false);
+    setTitleFromBoot(false);
     setBootPhase('TITLE');
   };
 
@@ -170767,11 +170847,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <div className="mh-title-modal" {...settingsBackdropProps(()=>setShowBackup(false))}><div className="mh-title-dialog"><div className="mh-dialog-head"><h3>データ引き継ぎ</h3></div><div className="mh-changelog-tabs"><button className={backupTab==='export'?'active':''} onClick={()=>setBackupTab('export')}>バックアップ</button><button className={backupTab==='import'?'active':''} onClick={()=>setBackupTab('import')}>復元</button></div>{/* 大事なボタンを使い方より上に置く(320・375 で開いたとき、窓の下で切れていた。2026-10-26 ダメダシの見回り s03) */}{backupTab==='export'?<><button data-mhsave-action="export" className="mh-dialog-choice mh-button mh-button-primary justify-center text-center" style={{justifyContent:'center'}} onClick={saveBackupFile}><span style={{...JA_LABEL_STYLE,textAlign:'center'}}>{jaWrap('バックアップファイルを保存（.mhsave）')}</span></button><div style={{background:'rgba(15,23,42,.72)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'12px 14px',margin:'10px 0',textAlign:'left',fontSize:12,lineHeight:1.65,color:'#e2e8f0'}}><div style={{fontWeight:900,color:'#fff',marginBottom:4}}>使い方</div><div>1. 上の「バックアップファイルを保存」を押す</div><div>2. iPhone / iPadは共有メニューで「ファイルに保存」を選ぶ</div><div>3. Android / PCはダウンロードフォルダへ直接保存されます</div><div>4. 端末間で移すときはGoogle Driveなどへ同じファイルを置く</div><div style={{marginTop:8,fontWeight:900,color:'#fff'}}>保存ファイル名</div><code style={{display:'block',marginTop:2,wordBreak:'break-all',color:'#c4b5fd'}}>MonsterHero_Backup_YYYYMMDD_HHMM.mhsave</code><div style={{marginTop:6,color:'#94a3b8'}}>※ YYYYMMDD_HHMM は保存した日時に置き換わります。</div></div>{backupCode&&<textarea readOnly value={backupCode}/>}<button className="mh-dialog-choice justify-center text-center" style={{justifyContent:'center'}} onClick={generateBackupCode}><span style={{...JA_LABEL_STYLE,textAlign:'center'}}>{jaWrap('バックアップコードを作成')}</span></button></>:<><button data-mhsave-action="import" className="mh-dialog-choice justify-center text-center" style={{justifyContent:'center'}} onClick={restoreFromBackupFile}><span style={{...JA_LABEL_STYLE,textAlign:'center'}}>{jaWrap('バックアップファイルから復元（.mhsave）')}</span></button><div style={{background:'rgba(15,23,42,.72)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:'12px 14px',margin:'10px 0',textAlign:'left',fontSize:12,lineHeight:1.65,color:'#e2e8f0'}}><div style={{fontWeight:900,color:'#fff',marginBottom:4}}>使い方</div><div>1. 上の「バックアップファイルから復元」を押す</div><div>2. 保存した <code style={{color:'#c4b5fd'}}>MonsterHero_Backup_....mhsave</code> を選ぶ</div><div>3. 復元後、ゲームは自動で再読み込みされます</div><div style={{marginTop:7,color:'#fbbf24'}}>※ 選んだバックアップ内のデータで現在のセーブが上書きされます。</div></div><textarea value={restoreInput} onChange={e=>setRestoreInput(e.target.value)} placeholder="バックアップコードを貼り付け"/><button className="mh-dialog-choice justify-center text-center" style={{justifyContent:'center'}} onClick={restoreFromBackupCode}><span style={{...JA_LABEL_STYLE,textAlign:'center'}}>{jaWrap('このコードで復元する')}</span></button></>}{restoreMsg&&<p>{restoreMsg}</p>}<button className="mh-dialog-close" data-mh-back onClick={()=>setShowBackup(false)}>閉じる</button></div></div>
   ) : null;
 
+  // 起動の画面(2026-12-05 社長「起動時の画面も一新したい」)。形は index.html の .mhb-*(静的な画面と同じ物)。
+  // 進み具合は --p の1つの値で、ゲージ・歩くモッチー・夜の幕が一緒に動く(transform と opacity だけ)。
+  // 静的な画面は、こちらの背景の絵が出てから消す(bootArtShown)。同じ形が下にできてから上を外すので、切り替わりで跳ねない
   if (bootPhase === 'LOADING' || bootPhase === 'ENTRY_READY') return (
-    <><main className={`mh-boot-screen ${bootPhase==='ENTRY_READY'?'is-ready':''} ${entryAnimating?'is-entering':''}`}>
-      <div className="mh-boot-stars" aria-hidden="true"></div><div className="mh-mocchi-wrap"><img src={MOCCHI_IMG} alt="モッチー"/><span></span><i>✦</i><i>✧</i></div>
-      <section className="mh-boot-copy">{bootPhase==='LOADING'?<><h1>NOW LOADING</h1><h2>冒険の準備をしています</h2><div className="mh-progress"><span style={{width:`${pct}%`}}></span></div><strong>{pct}%</strong><p>{bootProgress.label}</p></>:<><h1>READY</h1><button disabled={entryAnimating} onPointerDown={unlockBootSound}>TAP TO START</button><h2>― 冒険の扉を開く ―</h2><p>追加データはバックグラウンドで読み込みを続けます</p></>}</section>
-      <footer>VERSION {BUILD_DATE}</footer><div className="mh-entry-flash"></div>
+    <><main className={`mh-boot-screen mhb ${bootCalm?'is-calm':''} ${bootPhase==='LOADING'&&pct>=100?'is-full':''} ${bootPhase==='ENTRY_READY'?'is-ready':''} ${entryAnimating?'is-entering':''}`} style={{'--p':pct/100}}>
+      <i className="mhb-sky" aria-hidden="true"></i><img className={`mhb-art ${bootArtOn?'is-on':''} ${bootArtInstant?'is-now':''}`} data-boot-bg src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true" onLoad={bootArtShown} onError={bootArtFailed}/><i className="mhb-veil" aria-hidden="true"></i>
+      <div className="mhb-band"><div className="mhb-in">
+        <div className="mhb-lane"><div className="mhb-run"><span className="mhb-mon" data-boot-art><img src={MOCCHI_IMG} alt="モッチー"/><i></i></span></div><b className="mhb-flag"></b></div>
+        <div className="mhb-foot">{bootPhase==='LOADING'?<><div className="mhb-gauge" data-boot-gauge><span></span></div><div className="mhb-row"><p data-boot-label>{bootProgress.label}</p><strong data-boot-pct>{pct}%</strong></div></>:<><button type="button" className={`mhg-plate wide mhb-start ${entryAnimating?'is-down':''}`} aria-disabled={entryAnimating} onPointerDown={unlockBootSound}>TAP TO START</button></>}</div>
+        <small className="mhb-ver">VERSION {BUILD_DATE}</small>
+      </div></div><div className="mhb-flash"></div>
     </main>{updateNotice}{storageTroubleNotice}</>
   );
   const rankingPlace = index => <div className={`w-7 h-7 rounded-full flex items-center justify-center font-black text-[9px] shrink-0 ${index===0?'bg-amber-500 text-black':index===1?'bg-slate-300 text-black':index===2?'bg-orange-600 text-white':'bg-slate-800 text-slate-400'}`}>{index+1}</div>;
@@ -171050,7 +171136,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     <><div className="flex gap-1 overflow-x-auto pb-1.5 shrink-0">{[{id:'all',label:'全て'},...bondRankingLineages.map(l=>({id:l.id,label:`${l.name}種`}))].map(t=><button key={t.id} onClick={()=>setPowerRankMonFilter(t.id)} className={`px-2.5 py-1 rounded-full text-[8px] font-black shrink-0 border ${powerRankMonFilter===t.id?'bg-amber-600 border-amber-400':'bg-slate-900 border-white/10 text-slate-400'}`}>{t.label}</button>)}</div><div className="flex-1 overflow-y-auto mh-scroll space-y-1.5">{bondRankingLoading&&bondRankingData&&<div className="text-center text-[9px] text-indigo-300">更新中…</div>}{bondRankingError&&bondRankingData&&<div className="text-center text-[9px] text-amber-300">{bondRankingError}</div>}{powerRanking.map(renderPowerRankingEntry)}{powerRanking.length===0&&(bondRankingLoading&&!bondRankingData?<div className="text-center text-slate-400 py-8">Loading...</div>:bondRankingError&&!bondRankingData?rankingRetryButton(()=>loadRankings(null,true,true,'bond')):rankingEmptyText)}{powerRanking.length>0&&<p className="rounded-xl border border-white/10 bg-slate-900/60 p-3 text-center text-[9px] leading-relaxed text-slate-400">総合力は、その記録を出したときの値をそのまま並べています。育て方が記録に残る前の古い記録は載りません。</p>}</div></>
   );
   if (bootPhase === 'TITLE') return (
-    <><main className="mh-title-gate" aria-label="Monster Hero タイトル画面">
+    <><main className={`mh-title-gate ${titleFromBoot?'from-boot':''}`} aria-label="Monster Hero タイトル画面">
       <img className="mh-title-backdrop" src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true"/><img className="mh-title-visual" src={titleArtSrc(titleArt, titleShape)} alt="モンスターヒーロー タイトル画面"/>
       <header className="mh-title-header"><div className="mh-title-build"><b>VERSION</b><span>{BUILD_DATE}</span><b>PLAYER ID</b><span>{titlePlayerId}</span></div><div className="mh-title-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();openChangelog()}}><Sparkles size={19}/><span>更新履歴</span>{hasUnreadChangelog&&<em data-changelog-entry-count={changelogUnreadCount} aria-label={`未読${changelogUnreadCount}件`}>{changelogUnreadCount>99?'99+':changelogUnreadCount}</em>}</button><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setShowTitleSettings(true)}}><Settings size={19}/><span>設定</span></button></div></header>
       <button type="button" className="mh-title-start" disabled={!!titleModal || titleStarting} onPointerDown={startGame} aria-label="トップ画面へ進む"></button>{titleModal}
@@ -183212,18 +183298,13 @@ const createAnimationStyle = () => {
     @media(orientation:landscape) and (max-height:340px){.mh-home-assistant{width:56%!important}}@media(orientation:landscape) and (max-height:600px){.mh-home-assistant{margin-left:2%;width:36%}.mh-home-facility>span{padding:6px 12px}[data-assistant-life-map] .mh-home-facility.management{left:2.4%;top:calc(146px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.rhythm{left:132px;top:calc(156px + env(safe-area-inset-top))}[data-assistant-life-map] .mh-home-facility.temple{right:2.4%;top:35.76%}[data-assistant-life-map] .mh-home-facility.market{right:2.4%;top:59.76%}[data-assistant-life-map] .mh-home-facility.life{left:auto;right:calc(2.4% + 118px);top:59.76%}[data-assistant-life-map]:has(.mh-home-facility.life) .mh-home-card-battle{bottom:32px}[data-assistant-life-map] .mh-home-facility.battle>span{padding:8px 16px;font-size:18px;animation:none}.mh-home-masumon-layer{left:30%;right:30%;top:28%;bottom:44%}}
     /* 横画面でも幅が 760px までの端末(667×375 など)では、ミッションがモンヒロバトルの札に33px重なっていた。ミッション・ギフトを細く、バトルの札を小さくして、すき間をあける(2026-10-27) */
     @media(orientation:landscape) and (max-height:600px) and (max-width:760px){[data-assistant-life-map] .mh-home-facility.battle>span{min-width:120px;padding:8px 8px;font-size:15px}}
-    .mh-boot-screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:calc(12px + env(safe-area-inset-top)) 24px calc(16px + env(safe-area-inset-bottom));color:#fff;text-align:center;background:radial-gradient(circle at 50% 35%,#34205c 0,#100c29 38%,#040511 76%);isolation:isolate}
-    .mh-boot-stars{position:absolute;inset:0;background-image:radial-gradient(circle,#e9d5ff 0 1px,transparent 1.5px);background-size:39px 41px;opacity:.28}
-    .mh-mocchi-wrap{position:relative;z-index:2;width:min(42vw,180px);height:min(42vw,180px);display:flex;align-items:flex-end;justify-content:center;margin-bottom:clamp(8px,3vh,24px)}
-    .mh-mocchi-wrap img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px #000);transform-origin:50% 88%;animation:mhMocchiHop 1.2s ease-in-out infinite}.mh-mocchi-wrap span{position:absolute;bottom:-5px;width:60%;height:13px;border-radius:50%;background:#0008;filter:blur(3px);animation:mhShadow 1.2s ease-in-out infinite}.mh-mocchi-wrap i{display:none;position:absolute;color:#ffeaa7;font-style:normal;font-size:22px;filter:drop-shadow(0 0 8px #fff)}
-    .mh-boot-copy{position:relative;z-index:2;width:min(100%,340px)}.mh-boot-copy h1{font-size:clamp(20px,6vw,30px);font-weight:1000;letter-spacing:.22em;color:#fff;text-shadow:0 0 18px #c084fc;margin:0 0 8px}.mh-boot-copy h2{font-size:12px;color:#ddd6fe;letter-spacing:.12em;margin:0 0 18px}.mh-boot-copy p{min-height:18px;font-size:10px;color:#c4b5fd;margin-top:10px}.mh-progress{height:10px;border:1px solid #c4b5fd88;border-radius:99px;background:#080617;overflow:hidden}.mh-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7c3aed,#d8b4fe,#fbbf24);box-shadow:0 0 14px #c084fc;transition:width .25s}.mh-boot-copy strong{display:block;margin-top:7px;font:800 11px monospace}.mh-boot-copy button{width:100%;min-height:56px;border:1px solid #f8d477;border-radius:18px;background:linear-gradient(135deg,#4c1d95dd,#7e22cedd);box-shadow:0 0 25px #a855f766;color:#fff;font-size:clamp(15px,5vw,20px);font-weight:1000;letter-spacing:.12em;touch-action:manipulation}.mh-boot-screen footer{position:absolute;z-index:2;bottom:calc(8px + env(safe-area-inset-bottom));font:8px monospace;color:#7773a0;letter-spacing:.15em}
-    .mh-boot-screen.is-ready .mh-mocchi-wrap img{animation:mhReadyHop .75s ease-out 1,mhMocchiHop 1.8s ease-in-out .75s infinite}.mh-boot-screen.is-ready .mh-boot-copy{animation:titleReveal .55s ease-out both}.mh-boot-screen.is-ready .mh-mocchi-wrap i{display:block;animation:mhSparkle 1.5s infinite}.mh-boot-screen.is-ready .mh-mocchi-wrap i:nth-of-type(1){top:10%;left:4%}.mh-boot-screen.is-ready .mh-mocchi-wrap i:nth-of-type(2){top:24%;right:0;animation-delay:.55s}.mh-boot-screen.is-entering .mh-mocchi-wrap img{animation:mhBigHop .75s ease-in-out both}.mh-entry-flash{position:absolute;z-index:9;inset:0;pointer-events:none;background:radial-gradient(circle,#fff 0,#d8b4fe 18%,transparent 58%);opacity:0}.mh-boot-screen.is-entering .mh-entry-flash{animation:mhEntryFlash .76s ease-in both}
+    /* 起動の画面(.mh-boot-screen)の見た目は index.html の .mhb-*(静的な画面と同じ形を使う・2026-12-05) */
     .mh-title-gate,.mh-entering{position:fixed;inset:0;overflow:hidden;color:#fff;background:#05020e;isolation:isolate}.mh-title-gate{animation:titleReveal .65s ease-out both}.mh-title-visual,.mh-entering>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
     .mh-title-header{position:absolute;z-index:22;top:0;left:0;right:0;padding:calc(11px + env(safe-area-inset-top)) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 5px #000;pointer-events:none}.mh-title-build{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));display:grid;padding:6px 8px;text-align:left;font-family:monospace;line-height:1.15;border:1px solid #ffffff30;border-radius:10px;background:#160d2588;backdrop-filter:blur(3px)}.mh-title-build b{font-size:7px;letter-spacing:.18em;color:#eadcff}.mh-title-build span{font-size:8px;margin-bottom:5px;color:#fff;max-width:130px;overflow:hidden;text-overflow:ellipsis}.mh-title-actions{display:flex;gap:7px;margin-left:auto;pointer-events:auto}.mh-title-actions button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:50px;height:50px;border-radius:50%;background:#26152ecc;border:1px solid #ffd87a;color:#fff;font-size:8px;font-weight:800;box-shadow:0 2px 8px #000}.mh-title-actions em{position:absolute;right:-7px;top:-9px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:24px;height:24px;padding:0 6px;background:#e33;border:2px solid #fff;border-radius:999px;color:#fff;font-size:14px;font-weight:900;line-height:1;white-space:nowrap;font-style:normal;box-shadow:0 1px 4px #0008}.mh-title-start{position:absolute;z-index:21;inset:0;width:100%;height:100%;border:0;background:transparent;touch-action:manipulation}.mh-title-start:disabled{pointer-events:none}
     .mh-title-modal{position:fixed;z-index:100;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));background:#03020eef}.mh-title-dialog{display:flex;flex-direction:column;gap:12px;width:min(100%,380px);max-height:86vh;padding:18px;border:1px solid #a78bfa77;border-radius:22px;background:#0f172a;color:#fff;overflow:auto}.mh-dialog-head{display:flex;align-items:center;justify-content:space-between}.mh-dialog-head h3{font-weight:900}.mh-dialog-head button{padding:13px;margin:-6px -8px -6px 0}.mh-dialog-choice{display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff0c;font-weight:800}/* 窓の閉じる(2026-11-19 r1119-013 ⑥ B-1・B-2)。メニューの行(.mh-dialog-choice)の形だと項目の1つに見えたので、参考の窓と同じ「下の中央の丸いボタン」にし、窓の中を送っても下に貼り付けて画面の外へ出さない */.mh-dialog-close{position:sticky;bottom:0;z-index:2;flex:none;align-self:center;min-width:168px;min-height:46px;margin-top:auto;padding:0 28px;border:1px solid #ffffff38;border-radius:999px;background:#334155;color:#f1f5f9;font-weight:900;box-shadow:0 3px 0 #0009,0 -14px 14px 2px #0f172a}.mh-dialog-close:active{transform:translateY(1px) scale(.98)}.mh-dialog-head:has(>h3:only-child){justify-content:center}/* 更新履歴の窓(2026-11-19 r1119-010・U-14)。参考の窓(見出しの帯/中身/下の中央のとじる)にそろえ、窓の中で送るのは一覧だけにする。送った札は日付の見出しと上のふちの下へもぐり、切れた枠に見えない。字は 10px より小さくしない */.mh-title-dialog--changelog{width:min(100%,440px);height:min(calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px);max-height:none;padding:0;gap:0;overflow:hidden;border:2px solid #a78bfa88}.mh-title-dialog--changelog>.mh-dialog-head{flex:none;justify-content:center;min-height:44px;padding:8px 16px;background:linear-gradient(180deg,#2b3150,#1b2036);border-bottom:1px solid #ffffff1f}.mh-title-dialog--changelog>.mh-dialog-head h3{font-size:15px;letter-spacing:.04em}.mh-title-dialog--changelog>.mh-changelog-tabs{flex:none;margin:10px 12px 0;padding:3px;gap:3px;border-radius:12px;background:#0b1222;border:1px solid #ffffff14}.mh-title-dialog--changelog>.mh-changelog-tabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 4px;white-space:nowrap;border-radius:9px;background:transparent;color:#94a3b8;font-size:12px;font-weight:900}.mh-title-dialog--changelog>.mh-changelog-tabs button.active{background:linear-gradient(180deg,#d97706,#b45309);color:#fff;box-shadow:0 2px 0 #0006}.mh-title-dialog--changelog .mh-changelog-tabs .mh-unread-badge{position:static;width:16px;height:16px;border-width:1.5px;font-size:10px;box-shadow:none}.mh-title-dialog--changelog>.mh-changelog-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;padding:0 12px 12px;border-top:1px solid #ffffff1a;box-shadow:inset 0 8px 8px -8px #000c}.mh-title-dialog--changelog .mh-changelog-day{margin:0 -12px 8px;padding:6px 12px;background:#0f172af2;border-bottom:1px solid #ffffff12;box-shadow:0 6px 8px -6px #000c;font-size:11px;color:#c7d2fe}.mh-title-dialog--changelog .mh-changelog-day:first-child{margin-top:0}.mh-title-dialog--changelog .mh-changelog-list>details:first-child{margin-top:10px!important}.mh-title-dialog--changelog .mh-changelog-list article{padding:10px 12px;margin-bottom:8px;border-radius:14px;background:#111a2e}.mh-title-dialog--changelog .mh-changelog-list article.unread{border-color:#f59e0bb0;box-shadow:inset 3px 0 0 #f59e0b}.mh-title-dialog--changelog .mh-changelog-head{min-height:40px}.mh-title-dialog--changelog .mh-changelog-head b{font-size:13px;line-height:1.4}.mh-title-dialog--changelog .mh-changelog-head small{font-size:10px}.mh-title-dialog--changelog .mh-changelog-count{font-size:10px}.mh-title-dialog--changelog .mh-changelog-count em,.mh-title-dialog--changelog .mh-changelog-item time em{font-size:9px}.mh-title-dialog--changelog .mh-changelog-kind{font-size:10px}.mh-title-dialog--changelog .mh-changelog-peek{font-size:11px;color:#a8b3c7}.mh-title-dialog--changelog .mh-changelog-list p{font-size:12px;line-height:1.65}.mh-title-dialog--changelog .mh-changelog-item time{font-size:10px}.mh-title-dialog--changelog .mh-changelog-item b{font-size:12.5px}.mh-title-dialog--changelog>.mh-dialog-close{position:static;margin:10px auto 12px;box-shadow:0 3px 0 #0009}@media(orientation:landscape) and (max-height:500px){.mh-title-dialog--changelog{display:grid;grid-template-columns:minmax(150px,24%) 1fr;grid-template-rows:auto auto 1fr auto;width:min(100%,860px);height:calc(var(--mh-vh) - 16px);padding:0}.mh-title-dialog--changelog>.mh-dialog-head{grid-column:1;grid-row:1;border-right:1px solid #ffffff14}.mh-title-dialog--changelog>.mh-changelog-tabs{grid-column:1;grid-row:2;grid-template-columns:1fr;margin:10px}.mh-title-dialog--changelog>.mh-dialog-close{grid-column:1;grid-row:4;align-self:end;justify-self:center;min-width:0;width:calc(100% - 20px);margin:0 10px 10px}.mh-title-dialog--changelog>.mh-changelog-list{grid-column:2;grid-row:1/-1;margin:0;padding-top:0;border-top:0;border-left:1px solid #ffffff1a;box-shadow:none}}/* 2026-11-27 r1126-074 小4: タブレットでは窓を広げる。縦は幅680まで・高さは画面に合わせる。横は小さい横と同じ左右の組(左に見出し・タブ・閉じる、右に一覧) */@media(min-width:700px) and (orientation:portrait){.mh-title-dialog--changelog{width:min(100%,680px);height:min(calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),1100px)}}@media(orientation:landscape) and (min-height:501px){.mh-title-dialog--changelog{display:grid;grid-template-columns:minmax(190px,24%) 1fr;grid-template-rows:auto auto 1fr auto;width:min(100%,1040px);height:min(calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),860px);padding:0}.mh-title-dialog--changelog>.mh-dialog-head{grid-column:1;grid-row:1;border-right:1px solid #ffffff14}.mh-title-dialog--changelog>.mh-changelog-tabs{grid-column:1;grid-row:2;grid-template-columns:1fr;margin:10px}.mh-title-dialog--changelog>.mh-dialog-close{grid-column:1;grid-row:4;align-self:end;justify-self:center;min-width:0;width:calc(100% - 20px);margin:0 10px 10px}.mh-title-dialog--changelog>.mh-changelog-list{grid-column:2;grid-row:1/-1;margin:0;padding-top:0;border-top:0;border-left:1px solid #ffffff1a;box-shadow:none}}@media(orientation:landscape) and (max-height:500px){.mh-title-dialog--menu{display:grid;grid-template-columns:1fr 1fr;align-content:start}.mh-title-dialog--menu>.mh-dialog-head,.mh-title-dialog--menu>.mh-dialog-close{grid-column:1/-1;justify-self:center}.mh-title-dialog--menu>.mh-dialog-choice{padding:10px 12px}}.mh-changelog-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mh-changelog-tabs button{position:relative;padding:9px;border-radius:10px;background:#1e293b;font-size:11px;font-weight:800}.mh-changelog-tabs button.active{background:#b45309}.mh-unread-badge{position:absolute;right:-5px;top:-6px;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border:2px solid #fff;border-radius:50%;background:#dc2626;color:#fff;font:900 11px/1 sans-serif;font-style:normal;box-shadow:0 2px 5px #0008;pointer-events:none}.mh-changelog-list{overflow:auto}.mh-changelog-list article{padding:11px;margin-bottom:8px;border:1px solid #ffffff18;border-radius:13px;background:#0005}.mh-changelog-list time,.mh-changelog-list b{display:block}.mh-changelog-list time{font:9px monospace;color:#94a3b8}.mh-changelog-list b{font-size:12px;margin:4px 0}.mh-changelog-kind{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:999px;border:1px solid currentColor;font:900 9px/1.5 sans-serif}.mh-changelog-kind[data-kind="fix"]{color:#fca5a5;background:#7f1d1d55}.mh-changelog-kind[data-kind="feature"]{color:#86efac;background:#14532d55}.mh-changelog-kind[data-kind="update"]{color:#93c5fd;background:#1e3a8a55}.mh-changelog-kind[data-kind="market"]{color:#fcd34d;background:#78350f55}.mh-changelog-kind[data-kind="issue"]{color:#d8b4fe;background:#4c1d9555}.mh-changelog-kind[data-kind="mode"]{color:#67e8f9;background:#164e6355}.mh-changelog-kind[data-kind="content"]{color:#f9a8d4;background:#83184355}.mh-changelog-kind[data-kind="event"]{color:#fdba74;background:#7c2d1255}.mh-changelog-list p{font-size:10px;color:#cbd5e1}.mh-changelog-head{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0;border:0;background:transparent;color:inherit;text-align:left}.mh-changelog-head b{flex:1;min-width:0;margin:4px 0}.mh-changelog-head small{flex:none;font-size:8px;font-weight:900;color:#94a3b8;white-space:nowrap}.mh-changelog-detail{margin-top:2px;padding-top:6px;border-top:1px solid #ffffff14}.mh-changelog-empty{padding:18px 12px;text-align:center;line-height:1.7;color:#fbbf24}.mh-changelog-day{position:sticky;top:0;z-index:1;margin:10px 0 6px;padding:3px 0;background:#0f172a;color:#a5b4fc;font:900 10px/1.4 monospace;letter-spacing:.04em}.mh-changelog-day:first-child{margin-top:0}.mh-changelog-group-emoji{flex:none;font-size:13px;line-height:1}.mh-changelog-count{flex:none;position:relative;padding:2px 7px;border-radius:999px;background:#ffffff14;color:#cbd5e1;font:900 9px/1.5 sans-serif;white-space:nowrap}.mh-changelog-count em{margin-left:5px;padding:1px 4px;border-radius:5px;background:#dc2626;color:#fff;font:900 7px sans-serif;font-style:normal}.mh-changelog-peek{margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:9px;line-height:1.5;color:#94a3b8}.mh-changelog-kinds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.mh-changelog-kinds .mh-changelog-kind{margin-top:0}.mh-changelog-kind i{margin-left:3px;font-style:normal;opacity:.85}.mh-changelog-item{padding:9px 0;border-top:1px solid #ffffff14}.mh-changelog-item:first-child{padding-top:2px;border-top:0}.mh-changelog-item time{display:inline-block;margin-right:6px;font:9px monospace;color:#94a3b8}.mh-changelog-item time em{margin-left:4px;padding:1px 4px;border-radius:5px;background:#dc2626;color:#fff;font:900 7px sans-serif;font-style:normal}.mh-changelog-item b{display:block;margin:4px 0;font-size:11px;line-height:1.5}.mh-changelog-item .mh-changelog-kind{margin-top:0}[data-changelog-link]{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:8px 13px;border:1px solid #7dd3fc55;border-radius:11px;background:#0ea5e922;color:#7dd3fc;font:900 10px/1.4 sans-serif;text-decoration:none}.mh-title-dialog textarea{min-height:90px;padding:8px;border-radius:10px;background:#0008;font:9px monospace}
     .mh-tile-viewport{touch-action:none;overscroll-behavior:contain;cursor:grab}.mh-tile-viewport:active{cursor:grabbing}.mh-tile-viewport.overview{overflow:auto}.mh-tile-viewport.overview .mh-tile-board{transform:none}.mh-training-tile{transform:scale(var(--map-scale,1))}.mh-training-tile.current{transform:scale(calc(var(--map-scale,1)*1.08))}.mh-tile-board>i.route{height:17px;border-color:#fef08a;background:#facc15;box-shadow:0 0 14px #fde047;animation:trainingRoutePulse .7s infinite alternate}.mh-training-tile.route-preview{border-color:#fde047;box-shadow:0 0 16px #fde047,0 5px 0 #713f12}.mh-training-tile.stop-preview{z-index:7;border-color:#fff;box-shadow:0 0 0 5px #f97316,0 0 25px #fb923c}.mh-board-buttons{display:flex;align-items:center;gap:4px}.mh-board-buttons button{min-height:34px;padding:0 8px;border-radius:9px;background:#164e63;font-size:8px;font-weight:900}.mh-board-buttons span{padding:3px 5px;border-radius:7px;background:#020617;color:#bae6fd;font:8px monospace}.mh-changelog-list article.unread{border-color:#f59e0b88}.mh-changelog-list time em{float:right;padding:2px 5px;border-radius:6px;background:#dc2626;color:#fff;font:900 7px sans-serif;font-style:normal}.mh-training-effect{position:fixed;z-index:45000;left:50%;top:43%;width:min(78vw,300px);min-height:150px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:3px solid #fff;border-radius:28px;background:radial-gradient(circle,#0ea5e9dd,#020617ee 72%);box-shadow:0 0 55px #38bdf8;pointer-events:none;animation:trainingEffectPop 1.25s ease-out both}.mh-training-effect>span{font-size:58px;filter:drop-shadow(0 0 15px #fff)}.mh-training-effect>b{z-index:2;max-width:90%;text-align:center;color:#fff;font-size:16px;text-shadow:0 2px 5px #000}.mh-training-effect.xp,.mh-training-effect.effect,.mh-training-effect.turn{background:radial-gradient(circle,#22c55edd,#052e16ee 72%);box-shadow:0 0 55px #4ade80}.mh-training-effect.diamond{background:radial-gradient(circle,#38bdf8ee,#172554ee 72%)}.mh-training-effect.item,.mh-training-effect.tool,.mh-training-effect.goal{background:radial-gradient(circle,#fbbf24ee,#581c87ee 72%);box-shadow:0 0 70px #fde047}.mh-training-effect.move,.mh-training-effect.happening{background:radial-gradient(circle,#ef4444dd,#450a0aee 72%);box-shadow:0 0 55px #fb7185}.mh-training-effect i{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff;animation:trainingParticle 1s ease-out both}.mh-training-effect i:nth-of-type(1){--a:0deg}.mh-training-effect i:nth-of-type(2){--a:60deg}.mh-training-effect i:nth-of-type(3){--a:120deg}.mh-training-effect i:nth-of-type(4){--a:180deg}.mh-training-effect i:nth-of-type(5){--a:240deg}.mh-training-effect i:nth-of-type(6){--a:300deg}@keyframes trainingEffectPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}}@keyframes trainingParticle{from{transform:rotate(var(--a)) translateX(18px);opacity:1}to{transform:rotate(var(--a)) translateX(115px) scale(.2);opacity:0}}@keyframes trainingRoutePulse{to{filter:brightness(1.6)}}
     .mh-entering>img{animation:mhGateZoom 1.15s ease-in both}.mh-gate-core{position:absolute;z-index:3;left:50%;top:44%;width:12vmin;height:12vmin;border-radius:50%;background:#fff;box-shadow:0 0 25px 12px #d8b4fe,0 0 90px 40px #7e22ce;transform:translate(-50%,-50%);animation:mhCoreGrow 1.15s ease-in both}.mh-gate-particles{position:absolute;z-index:2;inset:-30%;background:repeating-conic-gradient(from 0deg,transparent 0 8deg,#fbbf2444 9deg,#a855f766 10deg,transparent 11deg 19deg);animation:mhParticles 1.1s ease-in both}.mh-gate-flash{position:absolute;z-index:4;inset:0;background:#f5f0ff;animation:mhGateFlash 1.15s ease-in both}.mh-entering p{position:absolute;z-index:6;left:0;right:0;bottom:calc(9% + env(safe-area-inset-bottom));text-align:center;font-size:11px;font-weight:800;text-shadow:0 2px 6px #000}
-    @keyframes mhMocchiHop{0%,100%{transform:translateY(0) scale(1.05,.95)}45%{transform:translateY(-14px) rotate(-2deg) scale(.98,1.02)}70%{transform:translateY(0) scale(1.08,.9)}}@keyframes mhReadyHop{45%{transform:translateY(-25px) scale(1.1)}100%{transform:translateY(0)}}@keyframes mhShadow{0%,100%{transform:scaleX(1);opacity:.6}45%{transform:scaleX(.65);opacity:.3}}@keyframes mhSparkle{50%{transform:scale(1.5) rotate(90deg);opacity:.35}}@keyframes mhBigHop{45%{transform:translateY(-34px) scale(.95,1.08)}100%{transform:translateY(5px) scale(1.12,.88)}}@keyframes mhEntryFlash{45%{opacity:0}80%{opacity:1}100%{opacity:0}}@keyframes titleReveal{from{opacity:0;filter:brightness(2)}to{opacity:1;filter:none}}@keyframes mhGateZoom{to{transform:scale(1.16);filter:blur(2px) brightness(1.5)}}@keyframes mhCoreGrow{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(18)}}@keyframes mhParticles{to{transform:rotate(35deg) scale(.2);opacity:0}}@keyframes mhGateFlash{0%,68%{opacity:0}85%{opacity:.95}100%{opacity:1}}
+    @keyframes titleReveal{from{opacity:0;filter:brightness(2)}to{opacity:1;filter:none}}@keyframes mhGateZoom{to{transform:scale(1.16);filter:blur(2px) brightness(1.5)}}@keyframes mhCoreGrow{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(18)}}@keyframes mhParticles{to{transform:rotate(35deg) scale(.2);opacity:0}}@keyframes mhGateFlash{0%,68%{opacity:0}85%{opacity:.95}100%{opacity:1}}
     /* 横画面のタイトル。横長の絵は左上にロゴがあるので、VERSION の札を左下へ逃がし、絵は上を切らない位置で見せる */
     /* 背の低い横向き(844×390 など)では、更新履歴などの窓が縦長のまま小さく、中身が1件ぶんしか見えなかった(2026-10-27 ダメダシくんの見回り)。幅を広げ、余白を詰める */
     @media(orientation:landscape) and (max-height:500px){.mh-title-modal{padding:calc(8px + env(safe-area-inset-top)) 16px calc(8px + env(safe-area-inset-bottom))}.mh-title-dialog{width:min(100%,720px);max-height:calc(var(--mh-vh) - 16px);padding:12px 16px;gap:8px}}
@@ -183242,9 +183323,8 @@ const createAnimationStyle = () => {
     /* ほぼ正方形の絵は、ロゴが下にあるので、縦に切れるとき(横向きの 4:3 など)は下寄りに合わせる */
     @media(min-aspect-ratio:1/1){.mh-title-visual[src*="halloween-square"],.mh-entering>img[src*="halloween-square"]{object-position:50% 80%}}
     @container (max-aspect-ratio:941/1672){.mh-home-background img.mh-home-main{object-fit:cover}}
-    @media(max-width:350px){.mh-title-actions button{width:46px;height:46px}.mh-mocchi-wrap{width:130px;height:130px}.mh-title-header{padding-left:9px;padding-right:9px}}
-    @media(max-height:620px){.mh-mocchi-wrap{width:105px;height:105px;margin-bottom:5px}.mh-boot-copy h2{margin-bottom:10px}.mh-boot-copy p{margin-top:5px}}
-    @media(prefers-reduced-motion:reduce){.mh-mocchi-wrap img,.mh-mocchi-wrap span,.mh-mocchi-wrap i{animation:none!important}.mh-entering>img{animation:mhReducedFade .85s ease both}.mh-gate-core,.mh-gate-particles{display:none}.mh-gate-flash{animation:mhReducedFlash .85s ease both}}@keyframes mhReducedFade{to{opacity:.4}}@keyframes mhReducedFlash{0%,55%{opacity:0}100%{opacity:1}}
+    @media(max-width:350px){.mh-title-actions button{width:46px;height:46px}.mh-title-header{padding-left:9px;padding-right:9px}}
+        @media(prefers-reduced-motion:reduce){.mh-entering>img{animation:mhReducedFade .85s ease both}.mh-gate-core,.mh-gate-particles{display:none}.mh-gate-flash{animation:mhReducedFlash .85s ease both}}@keyframes mhReducedFade{to{opacity:.4}}@keyframes mhReducedFlash{0%,55%{opacity:0}100%{opacity:1}}
     [data-assistant-life-map] .mh-home-facility.rhythm{left:1.9%;top:55.25%}[data-assistant-life-map] .mh-home-facility.life{left:2.52%;top:37%}@media (orientation:portrait){[data-assistant-life-map] .mh-home-facility.life{top:37%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:49.5%}}@media (orientation:portrait) and (max-height:620px){[data-assistant-life-map] .mh-home-facility.life{top:39%}[data-assistant-life-map] .mh-home-facilities:has(.mh-home-facility.life) .mh-home-facility.rhythm{top:52%}}.mh-home-facility.life>span{border-color:#f9a8d4dd;background:linear-gradient(135deg,#4a1d3bf2,#1e1b4bf2);box-shadow:0 3px 12px #0009,0 0 15px #f472b666}.mh-home-facility.rhythm>span{border-color:#67e8f9dd;background:linear-gradient(135deg,#0e7490ee,#4c1d95ee);box-shadow:0 3px 12px #0009,0 0 15px #22d3ee66}
     /* ===== ホーム一新(2026-11-17): 下部ドック・期間ものの細バナー・右端スタック =====
        施設は背景の建物に合わせた札をやめ、下のドック(絶対配置・下固定)に集約した。上の帯と吹き出しは流れで置くので、
@@ -183378,6 +183458,12 @@ _root.render(React.createElement(MhErrorBoundary, { screen: 'root' }, React.crea
 // 事前ロードの進捗表示はReact側の起動画面(bootPhase)が受け持つので、
 // ここではHTMLに置いてある簡易ローディングを消すだけにする
 try {
-  const l=document.getElementById('loading'); if(l) l.style.display='none';
+  // 静的な画面は、React の起動の画面(同じ形)が背景の絵まで出してから外す(60-app.jsx の bootArtShown が呼ぶ)。
+  // 描き終わりを2コマ待ってから外すので、切り替わりで絵が抜けない。呼ばれなくても 1.2 秒で必ず外す(エラーの画面を隠し続けない)
+  const l=document.getElementById('loading');
+  let staticGone=false;
+  const dropStatic=()=>{ if(staticGone) return; staticGone=true; if(l) l.style.display='none'; };
+  window.__mhHideStaticLoading=()=>{ try{ requestAnimationFrame(()=>requestAnimationFrame(dropStatic)); }catch(e){ dropStatic(); } };
+  setTimeout(dropStatic,1200);
   const b=document.getElementById('ver-banner'); if(b) b.style.display='none';
 } catch(e){ window.__mhErr && window.__mhErr('render tail: '+e.message); }

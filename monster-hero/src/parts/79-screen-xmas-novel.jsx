@@ -2019,18 +2019,18 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   musicbox: { gap: 0, hold: 1800, play: ['L.musicBox'] }, // r1130: 前は fgSe.nvMusicBox(-26.9dB で吹雪の環境音に埋もれた・ミハリの点検 #8426)。節は同じ
   clap: { gap: 0, hold: 1200, play: ['nvRustle', ['nvRustle', undefined, 650]] },
   fire: { gap: 0, hold: 1500, play: ['nvFire'] },
-  wind: { gap: 0, hold: 2500, play: ['nvWind'] },
+  wind: { gap: 0, hold: 2500, play: ['F.wind-gust-long'] }, // r1205-055: 前は合成(nvWind)
   //   r1126-093 追記3: 足音・駆ける・殴られる・倒れる・悲鳴の手前の息・扉・吹きこむ風
-  steps: { gap: 0, hold: 1700, play: [['L.stepWood', 2, 0, { vol: 1.6 }]] },
+  steps: { gap: 0, hold: 1700, play: ['F.steps-wood'] }, // r1205-055: 前は合成(L.stepWood)。CC0 の録音の木の床の足音
   run: { gap: 0, hold: 1300, play: ['nvRun'] },
   hit: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] },
   hitFall: { gap: 0, hold: 1400, play: [['L.thudHeavy', 0, 0, { hard: true }], ['F.fall-heavy', 0, 420]] },
   fall: { gap: 0, hold: 1200, play: ['F.fall-heavy'] },
   scream: { gap: 0, hold: 1500, play: ['nvGasp', ['nvDread', undefined, 260]] },
   door: { gap: 0, hold: 1500, play: ['F.door-creak'] },
-  doorGust: { gap: 0, hold: 1500, play: ['F.door-creak', ['nvGust', undefined, 200]] },
+  doorGust: { gap: 0, hold: 1500, play: ['F.door-creak', ['F.gust', 0, 200]] }, // r1205-055: 吹きこむ風を録音へ
   glassBreak: { gap: 0, hold: 1500, play: ['F.glass-break'] },
-  gust: { gap: 0, hold: 1500, play: ['nvGust'] },
+  gust: { gap: 0, hold: 1500, play: ['F.gust'] }, // r1205-055: 前は合成(nvGust)
   glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
   winding: { gap: 900, hold: 800, play: [['L.clockWind', 0, 0, { count: 5 }]] }, // r1129: 前は時計のチクを2つ。ねじの歯止めが落ちる「ジリ……」
   //   r1130(社長「死ぬまでの描写があっさり」): 人が倒れる音を、倒れた所で替える(xmasNovelFallKind)。木の床は体の合成(膝・胴・腕)の下に前の「ドサッ」の録音を重ねる
@@ -2069,6 +2069,8 @@ const XMAS_NOVEL_SE_ROW = Object.freeze({
   '6-7-4': ['doorGust'], '7-P1-8': ['doorGust'], '9-1-2': ['winding', 2], '9-1-5': ['doorGust'], '6-X-1a': ['doorGust'], '6-X-1s': ['doorGust'],
   '10-3-9': ['fall'], 'M5-2': ['steps'], 'B-13': ['fall'], 'G-3': ['winding', 3], 'N-3': ['winding', 2], '1-O-19': ['winding', 2],
   '12-2-9': ['lock'], '12-3-6': ['knock', 3], '12-5-3': ['glassKnock', 3],
+  // 入れ替えの試し(r1205-055・3場面): CC0 の録音。荷物を2階へ(木の階段の足音)・羽目板のすき間風(細い笛)・裏口が開く・雪を踏みしめる・倒れた影(暗転の間の心臓の音)
+  '1-2-8f': ['F.steps-wood-stairs'], '1-2-8g': ['F.wind-whistle'], '3-1-2b': ['F.door-creak'], '3-1-6': ['F.steps-snow'], '3-1-4': ['F.heartbeat-slow'],
 });
 //  帯の効果音を、文に合わせて選び直す(台本データの印は 物音(tap)・衝撃(impact)・拍手・オルゴールの4つだけで、どれも同じ音だった・r1126-093 追記2)
 //  叩く音を、叩いた物で選び分ける(r1129 社長「ドアだか窓だかを叩く音もしょぼい」)。窓・ガラスを「コン」= 窓ガラスを指で /
@@ -2222,6 +2224,27 @@ const xmasNovelRowSe = (kindIn, times, row) => {
 //  場所の環境音(ずっと小さく鳴る・r1126-093 追記3)。背景の名前で決め、場面・背景が替わったらつなぎ目なく替える(14-audio.jsx の nvAmbient)
 //    外側(助手たちの前)・エンドの札(背景なし)は鳴らさない。下の表は背景と話が合わない所だけ
 //    C1-1 は「雪が、音を全部吸いこんでるみたい」と言う静かな山道なので静かな風。最初の夜(C1-6)・赤い字の手紙(C2-L)は夜のホール
+//  2026-12-05 台帳 r1205-055(社長「事件簿のSEや環境音や場面によっては音楽ももっと雰囲気出るように変えることはできる？」→「案→動画→全部」→ 社長「A」= 全場面へ):
+//    環境音は場所ごとの層(14-audio.jsx の NV_AMB_LAYERS)を CC0 の録音へ替えた。曲は鳴らす場面・行は今のまま、中身だけを下の XMAS_NOVEL_BGM_SWAP で替える。
+//    ここは場面の頭の曲だけを替える所(ペンションの暖かい場面 = Snowfall)。案と動画: docs/progress/xmas-novel-sound-2026-12-05/README.md
+//    ネタバレにしない: 曲を鳴らす所(発見の行・推理を語り出す行)は変えない。先の場面の曲を早く鳴らさない
+const XMAS_NOVEL_SOUND_TRY = Object.freeze({
+  'C1-2': { bgm: 'nv_snowfall' },
+  'C12-1': { bgm: 'nv_snowfall' },
+});
+//  曲の中身の入れ替え(鳴らす所はそのまま): 発見の曲 → Forgotten Tombs / 推理の曲 → Insistent / 推理の -Another- → I swear I saw it
+const XMAS_NOVEL_BGM_SWAP = Object.freeze({
+  melo_dullahan_steel_ghost: 'nv_forgotten_tombs', melo_dullahan_steel_ghost_alt: 'nv_forgotten_tombs',
+  melo_dullahan_clockwork: 'nv_insistent', melo_dullahan_clockwork_alt: 'nv_iswear',
+});
+//  入れ替えで使う曲(CC0)。BGMアレンジなどの一覧(BGM_TRACKS)には出さず、鳴らす口(BGM_TRACK_BY_ID)にだけ足す(試作曲と同じ扱い)
+const XMAS_NOVEL_EXTRA_TRACKS = Object.freeze([
+  { id: 'nv_snowfall', name: 'Snowfall', creator: 'kistol (CC0)', src: 'audio/bgm-nv-snowfall.mp3', gain: 1, loop: true },
+  { id: 'nv_forgotten_tombs', name: 'Forgotten Tombs', creator: 'halafi (CC0)', src: 'audio/bgm-nv-forgotten-tombs.mp3', gain: 1, loop: true },
+  { id: 'nv_insistent', name: 'Insistent', creator: 'yd (CC0)', src: 'audio/bgm-nv-insistent.mp3', gain: 1, loop: true },
+  { id: 'nv_iswear', name: 'I swear I saw it', creator: 'yd (CC0)', src: 'audio/bgm-nv-iswear.mp3', gain: 1, loop: true },
+]);
+if (typeof BGM_TRACK_BY_ID !== 'undefined') XMAS_NOVEL_EXTRA_TRACKS.forEach((t) => { if (!BGM_TRACK_BY_ID[t.id]) BGM_TRACK_BY_ID[t.id] = t; });
 const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'END-G3': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
 //  2026-11-29 r1126-115 追記11②: 場所と時刻で音を重ねる(ホールは柱時計と暖炉・夜は壁越しの吹雪・屋根裏は梁のきしみ・壁の中は水滴)。
 //    夜 = 背景の名前に「夜・ろうそく・明け方・停電」がある所。12年前の場面も同じ決め方(あの夜も吹雪)
@@ -2269,9 +2292,9 @@ const xmasNovelClockAt = (scene, idx, bgName) => {
   return xmasNovelClockRows(scene).has(Number.isFinite(idx) ? idx : 0);
 };
 //  館の中の環境音 → 時計に意味がある所で使う、時計の層つきの物
-const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock' });
+const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock', hallWarm: 'hallWarmClock' });
 //  選ぶのを待つ間は、待つ間の柱時計とかぶらないよう、柱時計の層を抜いた物にする
-const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth' });
+const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth', hallWarmClock: 'hallWarm' });
 const xmasNovelSetAmbient = (kind) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none'); } catch (e) { /* 音が出せなくても読み進める */ } };
 //  事件簿の曲(2026-11-28 社長「音楽で声有りはやめて」「ちゃんとばめんにあったやつに」「音無しとかばめんによって」「全体的に暗く」・台帳 r1126-093)。
 //    歌(声)の入った曲は使わない。声の有無は声の分離器で測った(表と測り方: docs/progress/event-xmas-2026/NOVEL-BGM-R1126-093.md)。
@@ -2369,18 +2392,20 @@ const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
 const xmasNovelBgmAt = (scene, idx) => {
   if (!scene) return '';
   if (!xmasNovelBgmCued(scene)) return 'silence'; // 「ここぞ」でない場面は曲を止める(環境音は鳴る)
-  const fixed = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
-  let key = fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : (scene.bgm || '');
+  const tr = XMAS_NOVEL_SOUND_TRY[scene.id] && XMAS_NOVEL_SOUND_TRY[scene.id].bgm ? XMAS_NOVEL_SOUND_TRY[scene.id] : null; // 入れ替えの試し(r1205-055)が先
+  const fixed = !!tr || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
+  let key = tr ? tr.bgm : fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : (scene.bgm || '');
   const rows = Array.isArray(scene.rows) ? scene.rows : [];
   const at = Number.isFinite(idx) ? idx : 0;
-  const shifts = XMAS_NOVEL_BGM_SHIFT[scene.id] || [];
+  const shifts = (tr && tr.shift) || XMAS_NOVEL_BGM_SHIFT[scene.id] || [];
   for (let i = 0; i <= at && i < rows.length; i += 1) {
     const r = rows[i];
     if (!fixed && r && r.bgm) key = r.bgm;
     shifts.forEach(([rowId, k]) => { if (r && r.id === rowId) key = k; });
     if (r && (r.hush || r.ws)) key = 'silence'; // 〔白い静寂〕も同じ(2026-12-02)。〔無音〕の札(r1126-115 追記26 C1): その行から場面の終わりまで曲を切る(環境音は残る)
   }
-  return XMAS_NOVEL_VOCAL_BGM[key] || key;
+  const k2 = XMAS_NOVEL_VOCAL_BGM[key] || key;
+  return XMAS_NOVEL_BGM_SWAP[k2] || k2; // r1205-055 曲の中身の入れ替え
 };
 const xmasNovelBgm = (keyIn) => {
   let key = keyIn;
@@ -2388,6 +2413,7 @@ const xmasNovelBgm = (keyIn) => {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
     if (!key) return;
     key = XMAS_NOVEL_VOCAL_BGM[key] || key; // 歌の入った曲は鳴らさない(r1126-093)
+    key = XMAS_NOVEL_BGM_SWAP[key] || key; // r1205-055 曲の中身の入れ替え
     if (key === 'silence') { if (typeof Audio_.fadeOutBGM === 'function') Audio_.fadeOutBGM(1200); else Audio_.stopBGM(); return; } // 曲を止めて環境音だけへ: 1.2 秒で小さくしてから
     if (typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(key, 700); else Audio_.playBGM(key);
   } catch (e) { /* 曲が鳴らせなくても読み進める */ }
