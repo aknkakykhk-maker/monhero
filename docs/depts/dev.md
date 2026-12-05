@@ -41,7 +41,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/56-monhero-success-*.jsx`
 - `monster-hero/src/parts/56-monsuc-*.jsx`
 - `monster-hero/src/parts/59-*`
-- `monster-hero/src/parts/60-app.jsx`(2.4MB・開かない)
+- `monster-hero/src/parts/60-app.jsx`(開かない)
 - `monster-hero/src/parts/61-*`
 - `monster-hero/src/parts/62-*`
 - `monster-hero/src/parts/63-*`
@@ -49,13 +49,13 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/65-*`
 - `monster-hero/src/parts/66-*`
 - `monster-hero/src/parts/69-screen-home.jsx`
-- `monster-hero/src/parts/70-bootstrap.jsx`(0.6MB・開かない)
+- `monster-hero/src/parts/70-bootstrap.jsx`(開かない)
 - `monster-hero/src/parts/72-*`
 - `monster-hero/src/parts/76-*`
 - `monster-hero/src/parts/81-*`
 - `monster-hero/data/breeder.js`
-- `monster-hero/data/help.js`(1.1MB・開かない)
-- `monster-hero/data/changelog.js`(2.1MB・開かない)
+- `monster-hero/data/help.js`(開かない)
+- `monster-hero/data/changelog.js`(開かない)
 - `monster-hero/data/mhsave-backup.js`
 - `tools/boot/*`
 - `tools/market/*`
