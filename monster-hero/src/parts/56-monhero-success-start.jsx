@@ -813,7 +813,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   } else if (step === 2) {
     const aidList = MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => x.aid);
     const aidB3 = b3Rel || (debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()); // 特別な力・得意苦手が効く育成か(上の sc と同じ切り替え)
-    // β3 の育成なら、ききは β3 の組み合わせ(r1205-004)
+    // β3 の育成なら、3人とも β3 の組み合わせ(r1205-004・r1205-013)
     const combo = typeof SUC.trainComboOf === 'function' ? SUC.trainComboOf(aid, aidB3) : (SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid]);
     const aidTr = msxAidTraits(aid, SUC, aidB3);
     body = (<>
