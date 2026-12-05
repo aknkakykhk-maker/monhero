@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1e1e39f8d2e1f4be
+// generated-sha256: 70b45cc07f09e7e7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6720,6 +6720,25 @@ const Audio_ = (() => {
     "audio/se-bt-punch.mp3": "1665e058142a",
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
+    "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
+    "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
+    "audio/se-ms-cheer.mp3": "674795f6861d",
+    "audio/se-ms-cut-rise.mp3": "3c1b180bb900",
+    "audio/se-ms-dark.mp3": "9c1bd2496818",
+    "audio/se-ms-fanfare.mp3": "87e2fa7811eb",
+    "audio/se-ms-fire.mp3": "aa27d8c3a136",
+    "audio/se-ms-kiki-charge.mp3": "efbad691f5f6",
+    "audio/se-ms-kiki-hit.mp3": "e7d872622471",
+    "audio/se-ms-ko.mp3": "e55d203c0d7e",
+    "audio/se-ms-magic-l.mp3": "30681b04401a",
+    "audio/se-ms-magic-s.mp3": "4a377f945170",
+    "audio/se-ms-miss.mp3": "fd4abffe2d6e",
+    "audio/se-ms-slash-l.mp3": "6f7ea094393b",
+    "audio/se-ms-slash-s.mp3": "187b66145cc3",
+    "audio/se-ms-strike-l.mp3": "2b35673e98e5",
+    "audio/se-ms-strike-s.mp3": "5323808ea091",
+    "audio/se-ms-thunder.mp3": "89d64f5e9f81",
+    "audio/se-ms-water.mp3": "4370afbb690f",
     "audio/se-raid-bell.mp3": "e8fef734cfde",
     "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
     "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
@@ -8282,7 +8301,9 @@ const SuccessSound = (() => {
     if (withSe) se(sceneId, opts && opts.delayMs);
   };
 
-  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, isActive: () => active };
+  // 録音の効果音ファイルを表の画面の音で鳴らす(モンサクのバトルの一新 56-monsuc-btfx.jsx・r1205-056)。音量・消音は Audio_ 側がそのまま効く
+  const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { return; } }; // 鳴らせなくても続ける
+  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, isActive: () => active };
 })();
 
 // モンサクの画面の内側(育成中・修行・大会・引退など)で使う入り口。sceneId が替わるたびに場面の曲と効果音を鳴らすだけで、
@@ -11250,6 +11271,9 @@ const RHYTHM_MULTI_PUBLIC_RELEASE = true;
 // モンヒロバトルの技の演出の一新(24-battle-fx-renew.jsx・台帳 r1205-056)。コマ送りの絵と録音の効果音。
 //   false のあいだは今までの演出と合成音のまま(本番は変わらない)。ミハリの確認のあとで true にする
 const BATTLE_FX_RENEW_PUBLIC_RELEASE = false;
+// モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
+//   false のあいだは今までの演出と音のまま(本番は変わらない)。社長が動画で OK を出し、ミハリの確認のあとで true にする
+const MONSUC_FX_RENEW_PUBLIC_RELEASE = false;
 // フレンド機能(フレンドコード・申請・プロフィール閲覧)。docs/spec/FRIENDS.md
 // ★Supabase の friend_codes / friend_links を使うので、docs/sql/friends/FRIENDS_APPLY.sql を
 //   適用するまでは中身が出せない。適用して画面を確かめてから true にする。
@@ -44395,6 +44419,14 @@ const TempleBand = ({ plate = null, mon = null }) => (
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
   </PlaceHero>
 );
+// 選んだ後の画面の主役(2026-12-06 r1206-003 残り4画面): 神殿の絵の上に、選んだマスモン(mon = 染めた絵)を全身で立たせ、下の端に石の札(plate)。
+// 再生詳細の .stage と同じ大きさ。mon は img でも canvas でもよい(.mhp-stage-mon が下合わせで収める)
+const TempleStage = ({ mon = null, plate = null, tall = false, ...rest }) => (
+  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className={`stage${tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
+    {mon ? <span className="mhp-stage-mon" aria-hidden="true">{mon}</span> : null}
+    {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
+  </PlaceHero>
+);
 // 神殿の中の一覧の札のふち(石の色)。中身は共通のモンスターの札(renderMonsterCardBody)のまま。見た目は index.html の .mh-temple-card
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
 
@@ -44444,6 +44476,11 @@ const PLACE_ROOM_CSS = `
   /* 選んだ後の画面の主役: 場所の絵の上にモンスターを全身で立たせる(.stage・帯の左 .mhp-band-mon)・費用の石の札(.mhp-plate-row) */
   .mhp-hero.stage { height: clamp(180px, 34vh, 300px); }
   .mhp-hero > img.mhp-hero-mon { position: absolute; left: 50%; bottom: 44px; width: auto; max-width: 80%; height: calc(100% - 56px); transform: translateX(-50%); object-fit: contain; object-position: 50% 100%; }
+  .mhp-stage-mon { position: absolute; left: 50%; bottom: 60px; width: 80%; height: calc(100% - 68px); transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+  /* 札が2〜3行に折れる狭い画面は、モンスターを札の上へ上げる。下の一覧が短い画面(tall)は、高い縦の画面だけ舞台を伸ばして空きを吸う */
+  @media (max-width: 360px) { .mhp-stage-mon { bottom: 78px; height: calc(100% - 86px); } }
+  @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.tall { height: clamp(180px, 46vh, 400px); } }
+  .mhp-stage-mon > img, .mhp-stage-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
   .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-hero.band.has-mon .mhp-hero-plate { left: 34%; flex-direction: column; align-items: flex-start; gap: 0; bottom: 50%; transform: translateY(50%); }
@@ -50796,10 +50833,23 @@ function MasuRebirthScreen({
 // 押せない子は、何が足りないかをカードに出す(2026-10-05。薄くなるだけで理由が分からなかった)
 const why=cap>=MAX_MASU_LEVEL_CAP?'最大まで突破済み':lvl.level<cap?`あとLv.${cap-lvl.level}で突破`:!enoughPsyche?`🌈あと${(need-ownedItemCount(ownedItems,BREAKTHROUGH_ITEM_ID)).toLocaleString()}個`:'';return <button key={masu.id} disabled={!can} data-breakthrough-why={why||undefined} onClick={()=>{setRebirthSelectedId(masu.id);setRebirthSkillKey(null);}} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS} disabled:opacity-60`}>{renderMonsterCardBody({masu,base,status:<span className="block text-center leading-tight"><span className={`text-[10px] font-black ${enoughPsyche?'text-fuchsia-300':'text-red-400'}`}>🌈{need}</span>{!can&&why&&<small className="block text-[10px] font-bold text-slate-300">{why}</small>}{can&&<small className="block text-[10px] font-black text-emerald-300">突破できます</small>}</span>})}</button>})}</div>}</div></div>; }
       const normalized=normalizeMasuProgression(selected), base=ALL_PLAYER_MONSTERS[selected.baseId], lvl=masuBondLevelInfo(selected), cost=masuRebirthCost(lvl.level), skills=getRebirthSkillChoices(selected);
-      return <div data-mh-screen className={SCREEN_SHELL_CLASS}><ScreenHead title="限界突破・固有技選択" accent="text-violet-300" onBack={()=>setRebirthSelectedId(null)} backLabel="限界突破の一覧へ戻る" disabled={rebirthProcessingRef.current}/><div className="shrink-0 mb-3 flex items-center gap-3 mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3"><div className="relative w-20 h-20 rounded-full overflow-hidden"><DyedMonsterImage baseId={selected.baseId} src={base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)} className="w-full h-full object-cover"/><RebirthStars count={selected.rebirthCount} className="mh-rebirth-stars-overlay"/></div><div><b>{selected.name}</b><div className="text-pink-300 text-xs">Lv.{lvl.level} / 上限Lv.{normalized.levelCap}</div><div className="text-slate-400 text-[10px]">{normalized.rebirthCount>=BREAKTHROUGH_MAX_COUNT?`次は${normalized.rebirthCount+1}凸：上限Lv.${breakthroughLevelCap(normalized.rebirthCount+1)}、虹★が1個増えます${normalized.rebirthCount+1>=34?`（LvUP強化ポイント×${levelUpPointMultiplier(normalized.rebirthCount+1)}）`:''}`:`星が1つ増えて上限が+${BREAKTHROUGH_LEVEL_CAP_GAIN}。レベルと強化はそのまま残ります`}</div><div className="text-amber-300 text-[10px] font-black">強化ポイント +{normalized.rebirthCount===0?BREAKTHROUGH_FIRST_POINTS:BREAKTHROUGH_POINTS}</div></div></div>{/* 必要ダイヤは合体の確認画面と同じように、独立した枠で目立たせる */}<div className="shrink-0 mb-3 rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5"><CostRow needLabel="必要ダイヤ" haveLabel="所持ダイヤ" shortLabel="ダイヤが足りません" need={cost} have={gold} icon={<Gem size={12}/>} note={<div className="text-[10px] text-slate-400">（絆Lv.{lvl.level}）× {REBIRTH_COST_PER_LEVEL}</div>}/></div>{/* 限界突破には虹のプシュケーも要る。必要数と所持数を必ず並べて出す */}{(()=>{const need=breakthroughItemCost(normalizeMasuProgression(selected).rebirthCount+1);const have=ownedItemCount(ownedItems,BREAKTHROUGH_ITEM_ID);return <div className="shrink-0 mb-3 rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5"><div className="flex justify-between text-[10px] font-bold"><span className="text-slate-400">必要な虹のプシュケー</span><span className={`font-black flex items-center gap-1 ${have>=need?'text-fuchsia-300':'text-red-400'}`}><span aria-hidden="true">🌈</span>{need.toLocaleString()}</span></div><div className="text-[10px] text-slate-400">（{normalizeMasuProgression(selected).rebirthCount+1}回目の限界突破：{BREAKTHROUGH_ITEM_BASE} +（回数-1）×{BREAKTHROUGH_ITEM_STEP}）</div><div className="flex justify-between text-[10px] font-bold"><span className="text-slate-400">所持数</span><span className="text-slate-300 font-black">{have.toLocaleString()}</span></div>{have<need&&<div className="text-[10px] text-red-400 font-black">虹のプシュケーが足りません（あと {(need-have).toLocaleString()}）</div>}</div>;})()}<ScreenLead>LvUPする固有技を1つ選べます（最大Lv.8）。選ばないときは「あとで決める」でポイントとして残せます</ScreenLead><div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>{skills.map(skill=><button key={skill.key} disabled={skill.level>=MAX_UNIQUE_SKILL_LEVEL} onClick={()=>setRebirthSkillKey(skill.key)} className={`w-full min-h-[44px] rounded-xl border p-3 text-left active:scale-[.99] disabled:opacity-30 ${rebirthSkillKey===skill.key?'bg-violet-700 border-white':'bg-slate-900 border-violet-500/40'}`}><div className="font-black text-xs">{skill.name}</div><div className="text-[10px] text-amber-300">現在Lv.{skill.level} → Lv.{Math.min(MAX_UNIQUE_SKILL_LEVEL,skill.level+1)}</div></button>)}
+      // 2026-12-06 r1206-003: 紺の札に丸い顔 + 黒い枠3つ(費用の式・プシュケーの式)を、神殿の絵の帯にモンスターを立たせる形へ。
+      // 費用は下の石の札1行(必要と所持)・決めるボタンは金の板。押した先・値・disabled の条件は前と同じ
+      const nextCount=normalized.rebirthCount+1, nextCap=normalized.rebirthCount>=BREAKTHROUGH_MAX_COUNT?breakthroughLevelCap(nextCount):normalized.levelCap+BREAKTHROUGH_LEVEL_CAP_GAIN;
+      const psycheNeed=breakthroughItemCost(nextCount), psycheHave=ownedItemCount(ownedItems,BREAKTHROUGH_ITEM_ID);
+      const choiceClass=(on)=>`${TEMPLE_CARD_CLASS} w-full min-h-[44px] rounded-xl p-3 text-left active:translate-y-px disabled:opacity-30 ${on?'is-on border-2':'border'}`;
+      return <div data-mh-screen className={SCREEN_SHELL_CLASS}><ScreenHead title="固有技を選ぶ" accent="text-violet-300" onBack={()=>setRebirthSelectedId(null)} backLabel="限界突破の一覧へ戻る" disabled={rebirthProcessingRef.current}/>
+<div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
+<TempleStage tall mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
+  plate={<><span><b>{selected.name}</b></span><span>Lv.{lvl.level} ・ 上限Lv.{normalized.levelCap} → <b>{nextCap}</b></span><span>強化ポイント <b>+{normalized.rebirthCount===0?BREAKTHROUGH_FIRST_POINTS:BREAKTHROUGH_POINTS}</b>{nextCount>=34?` ・ LvUP強化ポイント×${levelUpPointMultiplier(nextCount)}`:''}</span></>}/>
+<ScreenLead>上げる固有技を1つ選ぶ(最大Lv.{MAX_UNIQUE_SKILL_LEVEL})</ScreenLead>
+{skills.map(skill=><button key={skill.key} disabled={skill.level>=MAX_UNIQUE_SKILL_LEVEL} onClick={()=>setRebirthSkillKey(skill.key)} aria-pressed={rebirthSkillKey===skill.key} className={choiceClass(rebirthSkillKey===skill.key)}><div className="font-black text-[13px]">{skill.name}</div><div className="text-[11px] font-bold text-amber-300">Lv.{skill.level} → Lv.{Math.min(MAX_UNIQUE_SKILL_LEVEL,skill.level+1)}</div></button>)}
 {/* 固有技を上げずに突破する道。全部の技が最大まで育っていても限界突破できるようにするためのもの。
 残したぶんはマスモンの詳細からいつでも使える */}
-<button onClick={()=>setRebirthSkillKey('')} className={`w-full min-h-[44px] rounded-xl border p-3 text-left active:scale-[.99] ${rebirthSkillKey===''?'bg-amber-700 border-white':'bg-slate-900 border-amber-500/40'}`}><div className="font-black text-xs">あとで決める（ポイントとして残す）</div><div className="text-[10px] text-amber-300">固有技ポイント +1（いまの所持 {normalized.uniqueSkillPoints}）</div><div className="text-[10px] text-slate-300 mt-1">保留したポイントはマスモン詳細の「固有技強化」から使用できます</div></button></div>{rebirthError&&<div className="shrink-0 text-red-300 text-[10px] my-2">{rebirthError}</div>}<div className={SCREEN_FOOTER_CLASS}><button disabled={rebirthSkillKey==null||gold<cost||ownedItemCount(ownedItems,BREAKTHROUGH_ITEM_ID)<breakthroughItemCost(normalizeMasuProgression(selected).rebirthCount+1)||rebirthProcessingRef.current} onClick={executeMasuBreakthrough} className="w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30">限界突破する</button></div></div>;
+<button onClick={()=>setRebirthSkillKey('')} aria-pressed={rebirthSkillKey===''} className={choiceClass(rebirthSkillKey==='')}><div className="font-black text-[13px]">あとで決める（ポイントとして残す）</div><div className="text-[11px] font-bold text-amber-300">固有技ポイント +1（いまの所持 {normalized.uniqueSkillPoints}）</div><div className="text-[10px] font-bold text-slate-400 mt-1">保留したポイントはマスモン詳細の「固有技強化」から使用できます</div></button></div>{rebirthError&&<div className="shrink-0 text-red-300 text-[11px] my-2">{rebirthError}</div>}
+<div className={`${SCREEN_FOOTER_CLASS} space-y-2`}><section className="mhp-plate-row" aria-label="限界突破に必要な物"><span>必要 <Gem size={12} aria-hidden="true"/><b className={gold>=cost?'':'is-short'}>{cost.toLocaleString()}</b> <span aria-hidden="true">🌈</span><b aria-label={`必要な虹のプシュケー ${psycheNeed}`} className={psycheHave>=psycheNeed?'':'is-short'}>{psycheNeed.toLocaleString()}</b></span><span>所持 <Gem size={12} aria-hidden="true"/><b>{gold.toLocaleString()}</b> <span aria-hidden="true">🌈</span><b>{psycheHave.toLocaleString()}</b></span></section>
+<p className="text-center text-[10px] font-bold text-slate-400">ダイヤ =（絆Lv.{lvl.level}）× {REBIRTH_COST_PER_LEVEL}</p>
+<PlateButton wide disabled={rebirthSkillKey==null||gold<cost||ownedItemCount(ownedItems,BREAKTHROUGH_ITEM_ID)<breakthroughItemCost(nextCount)||rebirthProcessingRef.current} onClick={executeMasuBreakthrough} className="w-full">{gold<cost?'ダイヤが足りません':psycheHave<psycheNeed?'虹のプシュケーが足りません':rebirthSkillKey==null?'固有技を選んでください':'限界突破する'}</PlateButton></div></div>;
     
 }
 
@@ -50888,16 +50938,22 @@ function MasuReincarnateScreen({
       const cost=batch.ok?batch.cost:masuRebirthCost(lvl.level);
       const nextLevel=batch.ok?batch.nextLevel:Math.max(1, lvl.level-REINCARNATE_LEVEL_DROP);
       const nextPoints=batch.ok?batch.nextPoints:(nextLevel-1)+totalBreakthroughPoints(normalized.rebirthCount)+normalized.reincarnateBonusPoints+REINCARNATE_POINTS+normalized.inheritedReincarnateBonusPoints;
-      return <div data-mh-screen className={SCREEN_SHELL_CLASS}><ScreenHead title="転生・固有技選択" accent="text-violet-300" onBack={()=>setReincarnateSelectedId(null)} backLabel="転生の一覧へ戻る" disabled={reincarnateProcessingRef.current}/>
-        <div className="shrink-0 mb-3 flex items-center gap-3 mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3"><div className="relative w-20 h-20 rounded-full overflow-hidden"><DyedMonsterImage baseId={selected.baseId} src={base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)} className="w-full h-full object-cover"/><RebirthStars count={selected.rebirthCount} className="mh-rebirth-stars-overlay"/><ReincarnateBadge count={normalized.reincarnateCount}/></div><div><b>{selected.name}</b><div className="text-pink-300 text-xs">Lv.{lvl.level} → Lv.{nextLevel}</div><div className="text-slate-400 text-[10px]">上限Lv.{normalized.levelCap}はそのまま。振った強化は白紙に戻ります</div><div className="text-amber-300 text-[10px] font-black">振り直せる強化ポイント {nextPoints}（うち転生ぶん +{REINCARNATE_POINTS}）</div></div></div>
-        <div data-reincarnate-times className="shrink-0 mb-3 rounded-xl border border-white/10 bg-black/30 p-3"><div className="flex justify-between text-[11px] font-black"><span className="text-slate-300">転生する回数</span><span className="font-mono text-violet-200">最大 {maxTimes}回</span></div><div className="mt-2 grid grid-cols-5 items-center gap-1.5">{[['-10',-10],['-1',-1]].map(([l,d])=><button key={l} type="button" disabled={times<=1} onClick={()=>setReincarnateTimes(Math.max(1,times+d))} className="mh-button mh-button-secondary min-h-[44px] rounded-xl bg-slate-800 font-black active:scale-95 disabled:opacity-30">{l}</button>)}<CountInput value={times} max={maxTimes} onChange={(n)=>setReincarnateTimes(n)} unit="回" label="転生する回数" className="w-full"/>{[['+1',1],['+10',10]].map(([l,d])=><button key={l} type="button" disabled={times>=maxTimes} onClick={()=>setReincarnateTimes(Math.min(maxTimes,times+d))} className="mh-button mh-button-secondary min-h-[44px] rounded-xl bg-slate-800 font-black active:scale-95 disabled:opacity-30">{l}</button>)}</div><button type="button" disabled={times>=maxTimes} onClick={()=>setReincarnateTimes(maxTimes)} className="mh-button mh-button-secondary mt-2 min-h-[44px] w-full rounded-xl font-black active:scale-95 disabled:opacity-30">MAX（{maxTimes}回）</button>{times>1&&<div className="mt-2 text-[10px] font-bold text-slate-400">Lv.{lvl.level} → Lv.{nextLevel}（{times}回ぶんまとめて転生）。固有技は選んだものを毎回上げ、最大になったあとはポイントとして残します</div>}{batch.ok&&batch.stopReason&&<div className="mt-1 text-[10px] font-bold text-amber-300">{batch.stopReason}</div>}</div>
-        <div className="shrink-0 mb-3 rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5"><div className="flex justify-between text-[10px] font-bold"><span className="text-slate-400">必要ダイヤ{times>1?`（${times}回ぶん）`:``}</span><span className={`font-black flex items-center gap-1 ${gold>=cost?'text-amber-300':'text-red-400'}`}><Gem size={12}/>{cost.toLocaleString()}</span></div><div className="text-[10px] text-slate-400">{times>1?`その時点の絆Lv × ${REBIRTH_COST_PER_LEVEL} を回数ぶん`:`（絆Lv.${lvl.level}）× ${REBIRTH_COST_PER_LEVEL}`}</div><div className="flex justify-between text-[10px] font-bold"><span className="text-slate-400">所持ダイヤ</span><span className="text-slate-300 font-black">{gold.toLocaleString()}</span></div>{gold<cost&&<div className="text-[10px] text-red-400 font-black">ダイヤが足りません（あと {(cost-gold).toLocaleString()}）</div>}</div>
-        <ScreenLead>LvUPする固有技を1つ選べます（最大Lv.8）。選ばないときは「あとで決める」でポイントとして残せます</ScreenLead>
-        <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>{skills.map(skill=><button key={skill.key} disabled={skill.level>=MAX_UNIQUE_SKILL_LEVEL} onClick={()=>setReincarnateSkillKey(skill.key)} className={`w-full min-h-[44px] rounded-xl border p-3 text-left active:scale-[.99] disabled:opacity-30 ${reincarnateSkillKey===skill.key?'bg-violet-700 border-white':'bg-slate-900 border-violet-500/40'}`}><div className="font-black text-xs">{skill.name}</div><div className="text-[10px] text-amber-300">現在Lv.{skill.level} → Lv.{Math.min(MAX_UNIQUE_SKILL_LEVEL,skill.level+1)}</div></button>)}
+      // 2026-12-06 r1206-003: 紺の札に丸い顔 + 黒い枠(回数・費用の式)を、神殿の絵の帯にモンスターを立たせる形へ。回数の ± は薄い板・費用は下の石の札1行・決めるボタンは金の板。
+      // 押した先・値・回数の決め方・disabled の条件は前と同じ
+      const choiceClass=(on)=>`${TEMPLE_CARD_CLASS} w-full min-h-[44px] rounded-xl p-3 text-left active:translate-y-px disabled:opacity-30 ${on?'is-on border-2':'border'}`;
+      return <div data-mh-screen className={SCREEN_SHELL_CLASS}><ScreenHead title="固有技を選ぶ" accent="text-violet-300" onBack={()=>setReincarnateSelectedId(null)} backLabel="転生の一覧へ戻る" disabled={reincarnateProcessingRef.current}/>
+        <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
+        <TempleStage mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
+          plate={<><span><b>{selected.name}</b></span><span>Lv.{lvl.level} → <b>Lv.{nextLevel}</b> ・ 上限{normalized.levelCap}のまま</span><span>振り直せる強化ポイント <b>{nextPoints}</b></span></>}/>
+        <ScreenLead>振った強化は白紙に戻ります(うち転生ぶん +{REINCARNATE_POINTS})</ScreenLead>
+        <div data-reincarnate-times className={`${TEMPLE_CARD_CLASS} rounded-xl border p-3`}><div className="flex justify-between text-[11px] font-black"><span className="text-slate-300">転生する回数</span><span className="font-mono text-slate-300">最大 {maxTimes}回</span></div><div className="mt-2 grid grid-cols-5 items-center gap-1.5">{[['-10',-10],['-1',-1]].map(([l,d])=><PlateButton thin key={l} disabled={times<=1} onClick={()=>setReincarnateTimes(Math.max(1,times+d))} className="w-full min-w-0 px-0">{l}</PlateButton>)}<CountInput value={times} max={maxTimes} onChange={(n)=>setReincarnateTimes(n)} unit="回" label="転生する回数" className="w-full"/>{[['+1',1],['+10',10]].map(([l,d])=><PlateButton thin key={l} disabled={times>=maxTimes} onClick={()=>setReincarnateTimes(Math.min(maxTimes,times+d))} className="w-full min-w-0 px-0">{l}</PlateButton>)}</div><PlateButton thin wide disabled={times>=maxTimes} onClick={()=>setReincarnateTimes(maxTimes)} className="mt-2 w-full">最大（{maxTimes}回）</PlateButton>{times>1&&<div className="mt-2 text-[10px] font-bold text-slate-400">Lv.{lvl.level} → Lv.{nextLevel}（{times}回ぶんまとめて転生）。固有技は選んだものを毎回上げ、最大になったあとはポイントとして残します</div>}{batch.ok&&batch.stopReason&&<div className="mt-1 text-[10px] font-bold text-amber-300">{batch.stopReason}</div>}</div>
+        <ScreenLead>上げる固有技を1つ選ぶ(最大Lv.{MAX_UNIQUE_SKILL_LEVEL})</ScreenLead>
+        {skills.map(skill=><button key={skill.key} disabled={skill.level>=MAX_UNIQUE_SKILL_LEVEL} onClick={()=>setReincarnateSkillKey(skill.key)} aria-pressed={reincarnateSkillKey===skill.key} className={choiceClass(reincarnateSkillKey===skill.key)}><div className="font-black text-[13px]">{skill.name}</div><div className="text-[11px] font-bold text-amber-300">Lv.{skill.level} → Lv.{Math.min(MAX_UNIQUE_SKILL_LEVEL,skill.level+1)}</div></button>)}
         {/* 固有技を上げずに転生する道。全部の技が最大まで育っていても転生できるようにする */}
-        <button onClick={()=>setReincarnateSkillKey('')} className={`w-full min-h-[44px] rounded-xl border p-3 text-left active:scale-[.99] ${reincarnateSkillKey===''?'bg-amber-700 border-white':'bg-slate-900 border-amber-500/40'}`}><div className="font-black text-xs">あとで決める（ポイントとして残す）</div><div className="text-[10px] text-amber-300">固有技ポイント +1（いまの所持 {normalized.uniqueSkillPoints}）</div><div className="text-[10px] text-slate-300 mt-1">保留したポイントはマスモン詳細の「固有技強化」から使用できます</div></button></div>
-        {reincarnateError&&<div className="shrink-0 text-red-300 text-[10px] my-2">{reincarnateError}</div>}
-        <div className={SCREEN_FOOTER_CLASS}><button disabled={reincarnateSkillKey==null||!batch.ok||gold<cost||reincarnateProcessingRef.current} onClick={executeMasuReincarnation} className="mh-button mh-button-primary w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30">{times>1?`${times}回まとめて転生する`:'転生する'}</button></div></div>;
+        <button onClick={()=>setReincarnateSkillKey('')} aria-pressed={reincarnateSkillKey===''} className={choiceClass(reincarnateSkillKey==='')}><div className="font-black text-[13px]">あとで決める（ポイントとして残す）</div><div className="text-[11px] font-bold text-amber-300">固有技ポイント +1（いまの所持 {normalized.uniqueSkillPoints}）</div><div className="text-[10px] font-bold text-slate-400 mt-1">保留したポイントはマスモン詳細の「固有技強化」から使用できます</div></button></div>
+        {reincarnateError&&<div className="shrink-0 text-red-300 text-[11px] my-2">{reincarnateError}</div>}
+        <div className={`${SCREEN_FOOTER_CLASS} space-y-2`}><section className="mhp-plate-row" aria-label="転生に必要なダイヤ"><span>必要 <Gem size={12} aria-hidden="true"/><b className={gold>=cost?'':'is-short'}>{cost.toLocaleString()}</b>{times>1?`（${times}回ぶん）`:''}</span><span>所持 <Gem size={12} aria-hidden="true"/><b>{gold.toLocaleString()}</b></span></section>
+        <PlateButton wide disabled={reincarnateSkillKey==null||!batch.ok||gold<cost||reincarnateProcessingRef.current} onClick={executeMasuReincarnation} className="w-full">{gold<cost?'ダイヤが足りません':reincarnateSkillKey==null?'固有技を選んでください':times>1?`${times}回まとめて転生する`:'転生する'}</PlateButton></div></div>;
     
 }
 
@@ -70354,9 +70410,10 @@ const XMAS_EVENT_POSTER_OPEN_IMG = null;
 const XMAS_EVENT_TITLE_BAND_BG = 'images/story-bg/xmas_mountain_road.jpg';
 
 const XMAS_EVENT_TABS = Object.freeze([
+  // 選んでいるタブの色は3つとも同じ(束8 r1206-011・ui-rules §6「同じ役に2色を使わない」。前は タブごとに赤・緑・茶)
   { id: 'story', label: '物語', color: '#b4232c' },
-  { id: 'raid', label: 'レイド', color: '#15803d' },
-  { id: 'bonus', label: 'ボーナス', color: '#a16207' },
+  { id: 'raid', label: 'レイド', color: '#b4232c' },
+  { id: 'bonus', label: 'ボーナス', color: '#b4232c' },
 ]);
 
 // 日時を「12/1(火) 4:00」の形で(日本時間)
@@ -70370,7 +70427,8 @@ const xmasEventDateLabel = (iso, withYear = false) => {
 };
 // 終わりは 4:00 ちょうどなので、画面には1分前の 3:59 と出す(ポスター・告知と同じ)
 // 終わりの「3:59」が夜か朝か紛らわしかった(総点検 AT-2611E-418)。午前0〜9時台は「午前」を付ける
-const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}`;
+//  withYear=false は 320 幅の帯の1行に収める版(束8 r1206-011。年を付けると「午/前3:59」と折れていた)
+const xmasEventPeriodText = (withYear = true) => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, withYear)} 〜 ${String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}`;
 
 // ボーナスのアイコン(10-core.jsx の _icon に無い形だけ、ここで描く)
 const XMAS_EVENT_ICON_PATHS = {
@@ -70409,7 +70467,7 @@ const XMAS_EVENT_CSS = `
 @keyframes mh-xmas-snow { from { background-position: 0 0; } to { background-position: 40px 260px; } }
 .mh-xmas-title { background: linear-gradient(180deg, #fff6d6 0%, #f3cf72 55%, #c8923a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; letter-spacing: .04em; }
 .mh-xmas-frame { border: 2px solid #e6c068; box-shadow: 0 0 0 2px #5c1414, 0 0 0 3px #e6c06866, 0 6px 16px #0008; }
-.mh-xmas-ribbon { position: relative; background: linear-gradient(180deg, #b3202a 0%, #7d1018 100%); border-top: 1.5px solid #f0c96c; border-bottom: 1.5px solid #f0c96c;
+.mh-xmas-ribbon { position: relative; background: #9b1c24; border-top: 1.5px solid #f0c96c; border-bottom: 1.5px solid #f0c96c;
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%); }
 .mh-xmas-card { background: linear-gradient(180deg, #13213f 0%, #0c162d 100%); border: 1px solid #e6c06855; }
 .mh-xmas-card[data-status="locked"], .mh-xmas-card[data-status="waiting"] { background: #0a1124; border-color: #ffffff12; }
@@ -70439,15 +70497,15 @@ const XMAS_EVENT_CSS = `
 .mh-xmas-case-series { color: #e2d9c4; text-shadow: 0 0 1px rgba(163,22,31,.85), 0 2px 6px rgba(109,11,18,.8); }
 .mh-xmas-case-rule { height: 1px; margin: 6px 0; background: linear-gradient(90deg, #a3161f, transparent); }
 .mh-xmas-case-seal { position: absolute; right: 12px; top: 10px; width: 46px; height: 46px; border: 2.5px solid #9b1c28; border-radius: 50%; display: grid; place-items: center; color: #c0242f; font-size: 12px; font-weight: 900; letter-spacing: .1em; transform: rotate(-12deg); opacity: .85; }
-.mh-xmas-case-go { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 900; color: #fff1e6;
-  background: linear-gradient(180deg, #a3161f, #5e0a10); box-shadow: 0 0 0 1px #e2d9c455, 0 0 14px rgba(200,30,40,.55); animation: mh-xmas-case-go 2.4s ease-in-out infinite; }
-@keyframes mh-xmas-case-go { 0%, 100% { box-shadow: 0 0 0 1px #e2d9c455, 0 0 8px rgba(200,30,40,.35); } 50% { box-shadow: 0 0 0 1px #e2d9c488, 0 0 20px rgba(220,40,50,.8); } }
-.mh-xmas-case:disabled .mh-xmas-case-go { animation: none; background: #2a2226; color: #8b8378; box-shadow: none; }
+.mh-xmas-case-go { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 16px; border-radius: 12px; font-weight: 900; color: #fff1e6;
+  background: linear-gradient(180deg, #b3202a 0 50%, #8f1520 50% 100%); border: 2px solid #e2d9c4aa; box-shadow: inset 0 1px 0 #ffffff40, 0 4px 0 #3a0508; }
+.mh-xmas-case:active .mh-xmas-case-go { transform: translateY(3px); box-shadow: inset 0 1px 0 #ffffff40, 0 1px 0 #3a0508; }
+.mh-xmas-case:disabled .mh-xmas-case-go { background: #2a2226; color: #8b8378; border-color: #ffffff22; box-shadow: 0 2px 0 #000; }
 .mh-xmas-paper { background: linear-gradient(180deg, rgba(20,15,13,.94), rgba(10,8,9,.96)); box-shadow: 0 0 0 1px rgba(109,11,18,.55), inset 0 0 30px rgba(0,0,0,.5); color: #e2d9c4; }
 .mh-xmas-mincho { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
 .mh-xmas-pip { display: grid; place-items: center; height: 22px; border-radius: 3px; font-size: 11px; font-weight: 900; color: #5b5048; background: #17110f; box-shadow: inset 0 0 0 1px rgba(226,217,196,.12); }
 .mh-xmas-pip[data-on] { color: #fff1e6; background: linear-gradient(180deg, #8f1520, #4a070d); box-shadow: inset 0 0 0 1px rgba(240,180,160,.35), 0 0 6px rgba(200,30,40,.45); }
-@media (prefers-reduced-motion: reduce) { .mh-xmas-case-glow, .mh-xmas-case-go { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mh-xmas-case-glow { animation: none !important; } }
 `;
 const useXmasEventCss = () => {
   useEffect(() => {
@@ -70467,11 +70525,10 @@ const XmasHolly = ({ size = 22, className = '' }) => (
   </svg>
 );
 // 小見出し(柊+金の字)。物語・ボーナスの区切りに使う
+//  見出しの頭の柊・金のぼかしの線は飾りなのでやめた(束8 r1206-011・ui-rules §0b-3・5)
 const XmasSectionTitle = ({ children, right = null }) => (
   <div className="mb-1.5 flex items-center gap-1.5 px-0.5">
-    <XmasHolly size={18} />
-    <span className="mh-xmas-title text-[13px] font-black">{children}</span>
-    <span className="h-px flex-1 bg-gradient-to-r from-amber-300/50 to-transparent" aria-hidden="true" />
+    <span className="mh-xmas-title min-w-0 flex-1 text-[13px] font-black">{children}</span>
     {right}
   </div>
 );
@@ -70645,7 +70702,6 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
     <div data-xmas-story className="space-y-3">
       {!preMain && (
         <section data-xmas-novel-entry>
-          <div className="mh-xmas-case-tab mh-xmas-mincho" aria-hidden="true">このイベントの物語</div>
           <button type="button" data-xmas-novel-open disabled={!novelOpen} onClick={() => { if (novelOpen) openXmasNovel({ force: allOpen }); }}
             aria-label="事件簿を開く" className="mh-xmas-case pb-3 pt-[84px] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[20px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100">
             <span className="mh-xmas-case-bg" style={{ backgroundImage: `url(${XMAS_STORY_CASE_BG})` }} aria-hidden="true" />
@@ -70665,14 +70721,11 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
         </section>
       )}
       {!preMain && (
-        <section data-xmas-story-shadows className="mh-xmas-paper overflow-hidden rounded-xl pt-2">
-          <div className="mb-1 flex items-center gap-2 px-3">
-            <span className="mh-xmas-mincho text-[13px] font-black tracking-[0.2em]">その夜、ペンションにいた人たち</span>
-          </div>
-          <div className="relative" style={{ background: 'radial-gradient(70% 90% at 50% 100%, rgba(155,28,40,.35), transparent 70%), linear-gradient(180deg, transparent, rgba(30,44,80,.35))' }}>
-            <img src={XMAS_STORY_SHADOWS_IMG} alt="登場人物の影" loading="lazy" className="block h-auto w-full" style={{ filter: 'drop-shadow(0 0 1px rgba(226,217,196,.35))' }} />
-          </div>
-          <p className="px-3 pb-2 pt-1 text-[12px] font-bold text-[#cfc5ae]" style={JA_LABEL_STYLE}>{jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます')}</p>
+        <section data-xmas-story-shadows className="mh-xmas-paper relative overflow-hidden rounded-xl">
+          {/* 見出しは影絵の上に重ねる(札の上の帯を1段減らす)。地のぼかしの飾りはやめた(束8 r1206-011・ui-rules §0b-3) */}
+          <img src={XMAS_STORY_SHADOWS_IMG} alt="登場人物の影" loading="lazy" className="block h-auto w-full" style={{ filter: 'drop-shadow(0 0 1px rgba(226,217,196,.35))' }} />
+          <span className="mh-xmas-mincho absolute left-3 top-2 text-[13px] font-black tracking-[0.12em]" style={{ textShadow: '0 1px 3px #000, 0 0 6px #000' }}>その夜、ペンションにいた人たち</span>
+          <p className="truncate px-3 pb-2 pt-1 text-[11px] font-bold text-[#cfc5ae]">名前と顔は「人物調書」で明かされます</p>
         </section>
       )}
       {!preMain && novelSave && <XmasStoryRecord save={novelSave} />}
@@ -70689,7 +70742,9 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
             return (
               <li key={c.id}>
                 <button type="button" data-xmas-story-chapter={c.id} data-status={st} disabled={!can} onClick={() => select(c)}
-                  className="mh-xmas-card flex w-full min-h-[56px] items-center gap-2.5 rounded-xl px-2.5 py-2 text-left active:scale-[0.99] disabled:active:scale-100">
+                  className={`mh-xmas-card relative flex w-full min-h-[56px] items-center gap-2.5 overflow-hidden rounded-xl px-2.5 py-2 text-left ${can ? 'shadow-[0_3px_0_#0c1020] active:translate-y-[2px] active:shadow-[0_1px_0_#0c1020]' : ''}`}>
+                  {/* 押せる話は右下の角の印と下の影で分からせる(「›」の矢印はやめた・束8 r1206-011・ui-rules §3-4) */}
+                  {can && <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 h-[18px] w-[18px]" style={{ background: 'linear-gradient(135deg, transparent 0 50%, #f3d494 50% 100%)' }} />}
                   <span className="mh-xmas-medal flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-full leading-none" data-dim={can ? undefined : ''}>
                     {c.prologue ? <b className="text-[12px] font-black">序章</b> : <><small className="text-[10px] font-black">第</small><b className="text-[14px] font-black">{c.no}</b></>}
                   </span>
@@ -70704,7 +70759,7 @@ const XmasStoryTab = ({ version = 0, allOpen = false, fightWays = [], onRead, on
                   <span className="flex w-12 shrink-0 justify-center text-[10px] font-black">
                     {st === 'cleared' ? <span data-xmas-story-done className="flex flex-col items-center text-emerald-300"><Check size={16} />{c.type === 'fight' ? 'クリア' : '読んだ'}</span>
                       : st === 'new' ? <span className="mh-xmas-new rounded px-1.5 py-0.5 text-white">NEW</span>
-                      : can ? <ChevronRight size={18} className="text-amber-200/80" /> : null}
+                      : null}
                   </span>
                 </button>
               </li>
@@ -70828,7 +70883,7 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
     // 看板・期間の帯・タブの段は、どのタブでも同じ大きさ・同じ位置(台帳 r1126-097 追記1・社長「タブごとに位置が変わるのやだ」)。
     //  高さは前のレイドのタブくらいにそろえ、ボスの一覧を広く見せる(r1126-097)。背の低い横画面では、どのタブでも看板を出さない
     <div data-xmas-event-head className="mx-auto w-full shrink-0">
-      <ScreenHead title={<span className="flex items-center gap-1"><XmasHolly size={24} /><span className="mh-xmas-title whitespace-nowrap">聖夜の名探偵</span></span>}
+      <ScreenHead title={<span className="mh-xmas-title whitespace-nowrap">聖夜の名探偵</span>}
         onBack={onBack} compact note={forced ? '(デバッグ表示・開始前でも見えます)' : ''} />
       <div data-xmas-event-poster className="mh-xmas-frame mx-auto mb-1.5 w-fit max-w-full overflow-hidden rounded-xl bg-slate-950 [@media(orientation:landscape)_and_(max-height:520px)]:hidden">
         {posterOpen ? (
@@ -70837,16 +70892,17 @@ const XmasEventScreen = ({ tab = 'story', onTab, onBack, forced = false, preOpen
             <img src={XMAS_EVENT_POSTER_OPEN_IMG || XMAS_EVENT_TITLE_BAND_BG} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: '50% 40%' }} />
             {!XMAS_EVENT_POSTER_OPEN_IMG && (
               <span className="absolute inset-0 flex flex-col items-center justify-center text-center" style={{ background: 'radial-gradient(80% 70% at 50% 55%, #0b1733cc 0%, #0b173388 55%, transparent 100%)' }}>
-                <span className="text-[8px] font-black text-amber-100" style={{ letterSpacing: '.2em', textShadow: '0 1px 3px #000' }}>クリスマスイベント</span>
+                <span className="text-[10px] font-black text-amber-100" style={{ letterSpacing: '.12em', textShadow: '0 1px 3px #000' }}>クリスマスイベント</span>
                 <b className="mh-xmas-title whitespace-nowrap text-[20px] leading-tight" style={{ fontFamily: "'Hiragino Mincho ProN', 'Yu Mincho', serif", filter: 'drop-shadow(0 2px 2px #000) drop-shadow(0 0 6px #000a)' }}>聖夜の名探偵</b>
-                <span className="text-[7px] font-bold text-amber-50" style={{ textShadow: '0 1px 3px #000' }}>～十三番目の鐘が鳴る夜～</span>
+                <span className="whitespace-nowrap text-[10px] font-bold text-amber-50" style={{ textShadow: '0 1px 3px #000' }}>～十三番目の鐘が鳴る夜～</span>
               </span>
             )}
           </div>
         ) : <img src={XMAS_EVENT_POSTER_IMG} alt="クリスマスイベント 聖夜の名探偵" className="block h-auto w-auto max-w-full max-h-[13vh]" />}
       </div>
-      <div data-xmas-event-period className="mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[11px] font-black text-amber-50">
-        開催期間 {xmasEventPeriodText()}
+      <div data-xmas-event-period className="mh-xmas-ribbon mx-auto mb-1.5 max-w-md whitespace-nowrap px-5 py-0.5 text-center text-[11px] font-black text-amber-50">
+        <span className="max-[359px]:hidden">開催期間 {xmasEventPeriodText()}</span>
+        <span className="hidden max-[359px]:inline">{xmasEventPeriodText(false)}</span>
       </div>
       <ScreenTabs items={XMAS_EVENT_TABS} value={tab} onChange={(id) => onTab && onTab(id)} />
     </div>
@@ -112356,6 +112412,335 @@ function MsxTrainResFx({ run, o, layer }) {
     </div>);
 }
 
+// ---- part: 56-monsuc-btfx.jsx ----
+// ===== モンサク(モンヒロサクセス)のバトルの演出と音の一新(ステップ1・台帳 r1205-056・r1205-057 とその追記) =====
+// 社長 2026-12-05「モンバトとかモンサクのバトルとかも一新したいね」→ モンヒロバトルの一新(24-battle-fx-renew.jsx)のあと、モンサクの試合へ。
+// 試合の場(56-monhero-success-arena.jsx の MsaStage)と、助手の声援・一撃入魂のカットイン(56-monsuc-aidx.jsx の MsxAxCutin)から呼ぶ。
+//   ★見せるだけ。数字・効き目・試合の結果・1行の長さ(msaStepMs・msaFxOf の pre/stop)は変えない。時刻は今の「当たる瞬間」(hitMs)に合わせる
+//   ★物の絵・絵文字を飛ばさず、エフェクトで見せる(r1205-057 追記1): コマ送りの光(はじけ・炎・刃の跡・雷・粒)・衝撃波の輪・速度線・粒・
+//     小さな揺れ(useMsbShake。triggerShake と同じく一度切ってから次のコマで入れる・設定「揺れ」が切なら揺らさない)
+//   ★当たりを技ごとに作り分ける(r1205-057 追記2): 技の動きの表(重ね over・体の動き body・色 c2)から当たりの種類を決め、
+//     技 id で角度・位置・数を変える。今までの共通の当たり(MsaHitFx の光の玉・輪・放射線・小片)は使わない
+//   ★画面の白い閃光は弱く: 場全体の光(MsaRankFlash)と白い閃光(msa-flash・カットインの白)は出さず、受け手のまわりの技の色の光だけ
+//   ★重くしない: 動きは transform と opacity だけ。コマ送りの絵は1つの当たりで最大3枚。画面の軽さ「軽め」「最軽量」・
+//     端末の「動きを減らす」では出さない(今までの演出のまま)。音は効果音の音量設定に従う(表の画面の音 SuccessSound.seFile)
+//   ★公開の印 MONSUC_FX_RENEW_PUBLIC_RELEASE(17)が切のあいだは出さない。動画を撮る道具だけ window.__mhMonsucFxRenewPreview で見られる
+//   絵と音の作り方: node tools/battle/battle-fx-renew-assets.js(モンヒロバトルと同じ8枚と音)・node tools/battle/monsuc-fx-renew-assets.js(足りない分)
+//   何も保存しない
+
+const msbOn = () => (typeof MONSUC_FX_RENEW_PUBLIC_RELEASE !== 'undefined' && MONSUC_FX_RENEW_PUBLIC_RELEASE === true)
+  || (typeof window !== 'undefined' && window.__mhMonsucFxRenewPreview === true);
+// 設定の軽さ(読むだけ)。msxTfxOpt が無いとき(読み込み順)は豪華・揺れあり
+const msbOpt = () => (typeof msxTfxOpt === 'function' ? msxTfxOpt() : { lite: false, shake: true, calm: false });
+// いまの画面で一新した演出を出すか。lite … 呼ぶ側の軽さ(MsaStage の lite・動きを減らす)
+const msbActive = (lite = false) => { if (lite || !msbOn()) return false; const o = msbOpt(); return !o.lite && !o.calm; };
+
+// コマ送りの絵(1コマを横に並べた帯)。モンヒロバトルの一新と同じ絵 + かしこさ技の水色の粒
+const MSB_SHEETS = Object.freeze({
+  'toon-star':    { src: 'images/fx/battle/toon-star.webp', n: 11, w: 120, h: 120 },
+  'flame-swirl':  { src: 'images/fx/battle/flame-swirl.webp', n: 14, w: 120, h: 120 },
+  'sparkle-pink': { src: 'images/fx/battle/sparkle-pink.webp', n: 16, w: 112, h: 112 },
+  'sparkle-cyan': { src: 'images/fx/battle/sparkle-cyan.webp', n: 16, w: 112, h: 112 },
+  'slash-cyan':   { src: 'images/fx/battle/slash-cyan.webp', n: 6, w: 120, h: 144 },
+  'spark-rise':   { src: 'images/fx/battle/spark-rise.webp', n: 12, w: 112, h: 112 },
+  'thunder-ball': { src: 'images/fx/battle/thunder-ball.webp', n: 20, w: 104, h: 120 },
+  'water-splash': { src: 'images/fx/battle/water-splash.webp', n: 16, w: 112, h: 112 },
+  'smoke-dark':   { src: 'images/fx/battle/smoke-dark.webp', n: 19, w: 112, h: 112 },
+});
+// 効果音(v2・社長「音がしょぼい」→ 1音でなく重ねた音 se-ms-*。作り方 tools/battle/monsuc-fx-renew-assets.js)。
+//   音量は -18 LUFS を軸に、弱い技 -19・強い技 -17 で厚みと長さに差をつけた。lead … 当たる瞬間より前から鳴り始める長さ(ms。雷の放電の溜め)
+const MSB_SE = Object.freeze({
+  strikeS: { src: 'audio/se-ms-strike-s.mp3' }, strikeL: { src: 'audio/se-ms-strike-l.mp3' },
+  slashS: { src: 'audio/se-ms-slash-s.mp3' }, slashL: { src: 'audio/se-ms-slash-l.mp3' },
+  fire: { src: 'audio/se-ms-fire.mp3' }, thunder: { src: 'audio/se-ms-thunder.mp3', lead: 220 },
+  magicS: { src: 'audio/se-ms-magic-s.mp3' }, magicL: { src: 'audio/se-ms-magic-l.mp3' },
+  dark: { src: 'audio/se-ms-dark.mp3' }, water: { src: 'audio/se-ms-water.mp3' },
+  bigRise: { src: 'audio/se-ms-big-rise.mp3' }, bigBoom: { src: 'audio/se-ms-big-boom.mp3' }, cutRise: { src: 'audio/se-ms-cut-rise.mp3' },
+  cheer: { src: 'audio/se-ms-cheer.mp3' }, kikiCharge: { src: 'audio/se-ms-kiki-charge.mp3' }, kikiHit: { src: 'audio/se-ms-kiki-hit.mp3' },
+  ko: { src: 'audio/se-ms-ko.mp3' }, guard: { src: 'audio/se-bt-guard.mp3' },
+  fanfare: { src: 'audio/se-ms-fanfare.mp3' }, miss: { src: 'audio/se-ms-miss.mp3' },
+});
+// 当たりの種類。s: コマ送りの絵・col: 光と輪の色・hit: 当たりの音 [弱い技(ランク1・2), 強い技(ランク3から)]・p: 粒の飛び方(burst 外へ / rise 上へ / fall 下へ)
+const MSB_KIND = Object.freeze({
+  strike:  { s: 'toon-star', col: '#fb923c', c2: '#fde047', hit: ['strikeS', 'strikeL'], p: 'burst' },
+  slash:   { s: 'slash-cyan', col: '#67e8f9', c2: '#e0f2fe', hit: ['slashS', 'slashL'], p: 'burst' },
+  fire:    { s: 'flame-swirl', col: '#f97316', c2: '#fde047', hit: ['fire', 'fire'], p: 'rise' },
+  thunder: { s: 'thunder-ball', col: '#fde047', c2: '#fff7cc', hit: ['thunder', 'thunder'], p: 'burst' },
+  magic:   { s: 'sparkle-cyan', col: '#67e8f9', c2: '#c4b5fd', hit: ['magicS', 'magicL'], p: 'burst' },
+  pink:    { s: 'sparkle-pink', col: '#f472b6', c2: '#fbcfe8', hit: ['magicS', 'magicL'], p: 'rise' },
+  dark:    { s: 'smoke-dark', col: '#a855f7', c2: '#e9d5ff', hit: ['dark', 'dark'], p: 'burst' },
+  water:   { s: 'water-splash', col: '#38bdf8', c2: '#e0f2fe', hit: ['water', 'water'], p: 'fall' },
+  holy:    { s: 'spark-rise', col: '#fde68a', c2: '#fffbeb', hit: ['magicL', 'magicL'], p: 'rise' },
+});
+const msbHash = (s) => { let h = 2166136261; const t = String(s || ''); for (let i = 0; i < t.length; i += 1) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+// 色(#rrggbb)の色相 0〜360。読めなければ -1
+const msbHue = (hex) => {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || '')); if (!m) return -1;
+  const [r, g, b] = [m[1], m[2], m[3]].map((x) => parseInt(x, 16) / 255); const mx = Math.max(r, g, b); const mn = Math.min(r, g, b); const d = mx - mn;
+  if (d < 0.12) return -1; // 灰色・白っぽい
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return Math.round((h * 60 + 360) % 360);
+};
+// 技の名前の字から決まる当たり(名前が一番その技らしい。動きの表より先に見る)
+const MSB_NAME_KIND = Object.freeze([
+  ['fire', /火|炎|焔|煉獄|バーン|ファイア|フレイム/], ['thunder', /雷|サンダー|ライトニング|ボルト|スタナー/], ['magic', /氷|冷|吹雪|ブリザード|フリーズ/],
+  ['water', /水|泡|しぶき|アクア|スプラッシュ/], ['dark', /闇|影|ダーク|シャドウ|宵|呪|アビス|ドクロ/], ['slash', /斬|刃|ひっかき|クロウ|ナイフ|突き刺し|爪|牙|閃/],
+  // ステップ2で全部の技を並べて見直した分(上のどれにも当たらない名前だけ): 爆弾・ボムは爆ぜる炎、プラズマは雷、地震は打撃
+  ['fire', /爆弾|グレネード|ボム/], ['thunder', /プラズマ/], ['strike', /地震/],
+]);
+// 技の当たりの種類。motionKind … 試合の場が引いた技の動き(monsucMotionKind)・kind … 'pow' ちから / 'wise' かしこさ・name … 技の名前
+const msbKindOf = (motionKind, kind, name = '') => {
+  const nm = String(name || ''); const byName = nm ? MSB_NAME_KIND.find(([, re]) => re.test(nm)) : null;
+  if (byName) return byName[0];
+  const sp = motionKind && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(motionKind) : null;
+  const over = sp ? String(sp.over || '') : ''; const body = sp ? String(sp.body || '') : '';
+  const bits = sp && Array.isArray(sp.fx) ? sp.fx.map((f) => String((f && f.p) || (f && f.kind) || '')).join(',') : '';
+  if (/xslash|claw|slash/.test(over) || /slash/.test(body)) return 'slash';
+  if (/thunder|bolt/.test(over) || /bolt/.test(bits)) return 'thunder';
+  if (/fire|flame/.test(over) || /fire/.test(bits)) return 'fire';
+  if (/shadow|ghost/.test(over)) return 'dark';
+  if (/pillar|aurora/.test(over)) return 'holy';
+  if (/bloom|heart/.test(over) || /heart|petal|sakura/.test(bits)) return 'pink';
+  const hue = sp ? msbHue(sp.c2) : -1;
+  if (kind === 'wise') {
+    if (hue >= 270 && hue < 300) return 'dark';
+    if (hue >= 300 || (hue >= 0 && hue < 15)) return 'pink';
+    if (hue >= 15 && hue < 45) return 'fire';
+    if (hue >= 45 && hue < 70) return 'thunder';
+    return 'magic';
+  }
+  if (/fist|boom|dust|wave/.test(over) || /jab|kick|punch|hop|roll|dive|dash|jump|flip/.test(body)) return 'strike';
+  return hue >= 15 && hue < 40 && /cast|gather/.test(body) ? 'fire' : 'strike';
+};
+
+// ---- 音 ----
+// 鳴らす(表の画面の音。効果音の音量・消音の設定がそのまま効く)。timers に積むと、呼ぶ側が片付けで止められる
+const msbSe = (name, ms = 0, timers = null) => {
+  const se = MSB_SE[name]; if (!se) return; const src = se.src;
+  const play = () => { try { if (typeof SuccessSound !== 'undefined' && SuccessSound && typeof SuccessSound.seFile === 'function') SuccessSound.seFile(src); } catch (_) { /* 鳴らせなくても演出は続ける */ } };
+  const w = Math.max(0, Math.round((Number(ms) || 0) - (Number(se.lead) || 0)));
+  if (w <= 0) { play(); return; }
+  const id = setTimeout(play, w); if (Array.isArray(timers)) timers.push(id);
+};
+let msbPreloaded = false;
+// 試合の場・カットインを開いたら、絵と音を先に読む(最初の1回だけ絵が遅れて出るのを防ぐ)。起動時の読み込みには入れない
+const msbPreload = () => {
+  if (msbPreloaded || typeof window === 'undefined') return; msbPreloaded = true;
+  Object.values(MSB_SHEETS).forEach((sh) => { try { const im = new Image(); im.decoding = 'async'; im.src = sh.src; } catch (_) { /* 次に出すときに読む */ } });
+  // 音は最初に鳴らすときに読む(モンサクの画面は Audio_ を直接触らない決まり・success-sound-check.js)
+};
+// 試合の1行の音(useMsaSfx から。一新が出ているときだけ)。鳴らしたら true(呼ぶ側は今までの合成音を鳴らさない)
+//   info: { e, fx, hitMs, motionKind }。技は「カットインの帯 → 構え → 当たり」、KO は砕ける音、ガードは盾で受ける音
+const msbRowSe = (info, timers) => {
+  const e = info && info.e; if (!e) return false;
+  if (e.ev === 'ko') { msbSe('ko', 160, timers); return true; } // 一瞬の無音 → 重い一撃
+  if (e.ev === 'guard') { msbSe('guard', 0, timers); return true; }
+  if (e.ev !== 'tech') return false;
+  const fx = info.fx || {}; const k = MSB_KIND[msbKindOf(info.motionKind, e.kind, e.name)] || MSB_KIND.strike; const rank = Math.max(1, Number(fx.rank) || 1);
+  const at = Math.max(0, Number(info.hitMs) || 0);
+  if (fx.cut > 0) msbSe('cutRise', 0, timers); // カットイン: シュイーン
+  if (rank >= 4 && at - (fx.cut || 0) > 300) msbSe('bigRise', fx.cut || 0, timers); // 大技の構え: 溜めの上昇音
+  if (!e.hit) { msbSe('miss', at, timers); return true; } // はずれ・よけた: 風切り
+  if (e.guarded) { msbSe('guard', at, timers); return true; }
+  msbSe(k.hit[rank >= 3 ? 1 : 0], at, timers);
+  if (rank >= 5 || (fx.fin && rank >= 3)) msbSe('bigBoom', at + 10, timers); // 大技・強いとどめ: 爆発と地鳴り
+  return true;
+};
+
+// ---- 揺れ(triggerShake と同じ作り: 一度切ってから次のコマで入れる。設定「揺れ」が切・動きを減らすなら揺らさない) ----
+//   key が変わるたびに、delay ms 後に lv(1〜4)の小さな揺れを1回。返す値は揺れの箱に付けるクラス
+function useMsbShake(key, lv, delay) {
+  const [on, setOn] = React.useState(0);
+  React.useEffect(() => {
+    setOn(0);
+    if (key == null || !lv || !msbOpt().shake) return undefined;
+    let t2 = null; let raf = 0;
+    const t1 = setTimeout(() => {
+      setOn(0);
+      raf = requestAnimationFrame(() => { setOn(lv); t2 = setTimeout(() => setOn(0), lv >= 4 ? 520 : lv >= 3 ? 400 : 280); });
+    }, Math.max(0, Number(delay) || 0));
+    return () => { clearTimeout(t1); if (t2) clearTimeout(t2); if (raf) cancelAnimationFrame(raf); };
+  }, [key]);
+  return on ? `msb-shk m${on}` : '';
+}
+
+// ---- 見た目(この部品だけが使う。1回だけ head へ入れる) ----
+const MSB_CSS = `
+.msb{position:absolute;width:0;height:0;pointer-events:none;z-index:8}
+.msb>i{position:absolute;left:0;top:0;display:block;pointer-events:none;opacity:0}
+.msb>[data-msbfx]{overflow:hidden;contain:layout paint;transform:rotate(var(--r,0deg));animation:msbShow var(--d,300ms) linear var(--at,0ms) forwards}
+.msb>[data-msbfx]>img{display:block;height:100%;width:calc(100% * var(--n));max-width:none;will-change:transform;animation:msbStep var(--fd,300ms) steps(var(--n)) var(--at,0ms) both}
+.msb>[data-msbfx].loop>img{animation-iteration-count:infinite}
+.msb>[data-msbfx].loop{animation-name:msbShowLoop}
+@keyframes msbStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes msbShow{0%,85%{opacity:1}100%{opacity:0}}
+@keyframes msbShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
+.msb>.ring{border-radius:50%;border:var(--bw,4px) solid var(--c,#fde047);box-shadow:0 0 10px var(--c,#fde047);animation:msbRing var(--d,460ms) cubic-bezier(.2,.7,.3,1) var(--at,0ms) forwards}
+@keyframes msbRing{0%{opacity:0;transform:scale(.25)}15%{opacity:1}100%{opacity:0;transform:scale(var(--s,2))}}
+.msb>.wave{border-radius:50%;border:3px solid var(--c,#fde047);box-shadow:0 0 12px var(--c,#fde047);animation:msbWave var(--d,620ms) ease-out var(--at,0ms) forwards}
+@keyframes msbWave{0%{opacity:0;transform:scale(.2,.12)}20%{opacity:.9}100%{opacity:0;transform:scale(1,.6)}}
+.msb>.glow{border-radius:50%;background:radial-gradient(circle,var(--c,#fde047) 0,transparent 68%);mix-blend-mode:screen;animation:msbGlow var(--d,420ms) ease-out var(--at,0ms) forwards}
+@keyframes msbGlow{0%{opacity:0;transform:scale(.6)}20%{opacity:var(--a,.35);transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+.msb>.lines{border-radius:50%;background:repeating-conic-gradient(transparent 0 9deg,var(--c,#fff) 9deg 11deg,transparent 11deg 24deg);-webkit-mask:radial-gradient(circle,transparent 34%,#000 44%,transparent 70%);mask:radial-gradient(circle,transparent 34%,#000 44%,transparent 70%);animation:msbLines var(--d,300ms) ease-out var(--at,0ms) forwards}
+@keyframes msbLines{0%{opacity:0;transform:scale(.6) rotate(var(--r,0deg))}25%{opacity:.95}100%{opacity:0;transform:scale(1.3) rotate(var(--r,0deg))}}
+.msb>.slit{height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#fff 45%,var(--c,#67e8f9) 60%,transparent);box-shadow:0 0 8px var(--c,#67e8f9);transform-origin:50% 50%;animation:msbSlit var(--d,200ms) ease-out var(--at,0ms) forwards}
+@keyframes msbSlit{0%{opacity:0;transform:rotate(var(--r,0deg)) scaleX(.1)}30%{opacity:1;transform:rotate(var(--r,0deg)) scaleX(1)}100%{opacity:0;transform:rotate(var(--r,0deg)) scaleX(1.15)}}
+.msb>.pt{width:var(--z,7px);height:var(--z,7px);margin:calc(var(--z,7px) / -2) 0 0 calc(var(--z,7px) / -2);border-radius:50%;background:var(--c2,#fff);box-shadow:0 0 6px var(--c,#fde047);animation:msbPt var(--d,520ms) cubic-bezier(.15,.8,.3,1) var(--at,0ms) forwards}
+@keyframes msbPt{0%{opacity:0;transform:translate(0,0) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.4)}}
+.msb>.in{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--c2,#fff);box-shadow:0 0 8px var(--c,#fde047);animation:msbIn var(--d,500ms) ease-in var(--at,0ms) forwards}
+@keyframes msbIn{0%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(1.4)}20%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(.3)}}
+.msb-shk.m1{animation:msbShk1 .28s linear both}.msb-shk.m2{animation:msbShk2 .32s linear both}.msb-shk.m3{animation:msbShk3 .4s linear both}.msb-shk.m4{animation:msbShk4 .52s linear both}
+@keyframes msbShk1{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,0)}}
+@keyframes msbShk2{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(1px,0)}}
+@keyframes msbShk3{0%,100%{transform:translate(0,0)}15%{transform:translate(-4px,2px)}30%{transform:translate(4px,-2px)}45%{transform:translate(-3px,1px)}60%{transform:translate(3px,-1px)}80%{transform:translate(-1px,0)}}
+@keyframes msbShk4{0%,100%{transform:translate(0,0)}12%{transform:translate(-5px,3px)}24%{transform:translate(5px,-2px)}36%{transform:translate(-4px,2px)}50%{transform:translate(4px,-1px)}66%{transform:translate(-2px,1px)}82%{transform:translate(1px,0)}}
+.msa-stage.msb-on .msa-cut .cf{display:none}
+.msx .msx-ax.msb-on .flash{background:radial-gradient(circle at 34% 62%,#fde68acc,#f9731666 38%,transparent 66%)}
+.msx .msx-ax.msb-on.noshk .shk{animation:none}
+.msx .msx-ax.msb-on .msb{z-index:4}
+.msx .msx-ax.msb-on .dot{position:absolute;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 6px var(--c,#f472b6),0 0 12px var(--c,#f472b6);opacity:0;animation:msbDot var(--d,900ms) cubic-bezier(.15,.8,.3,1) var(--at,0s) both;will-change:transform,opacity}
+@keyframes msbDot{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(1)}}
+.msx .msx-ax.msb-on .orb{position:absolute;right:36%;top:33%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff,#fde047 40%,transparent 70%);z-index:3;animation:msbOrb .6s .1s ease-in-out infinite alternate}
+@keyframes msbOrb{from{opacity:.6;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
+.msx .msx-ax.msb-on .sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffffaa 48%,transparent 62%);transform:translateX(-120%);animation:msbSweep .5s .25s ease-out both}
+@keyframes msbSweep{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion: reduce){.msb,.msb-shk{display:none;animation:none}}`;
+const msbEnsureCss = () => {
+  if (typeof document === 'undefined' || document.getElementById('msb-css')) return;
+  const el = document.createElement('style'); el.id = 'msb-css'; el.textContent = MSB_CSS; document.head.appendChild(el);
+};
+
+// 1枚のコマ送りの絵。size … 幅(px)・at … 出す時刻・d … 見せる長さ・r … 回す角度・x/y … ずれ(px)
+const MsbSprite = ({ k, size, at, d, r = 0, x = 0, y = 0, loop = false }) => {
+  const sh = MSB_SHEETS[k]; if (!sh) return null;
+  const w = Math.round(size); const h = Math.round(size * sh.h / sh.w);
+  const fd = loop ? Math.max(320, sh.n * 55) : d;
+  return <i data-msbfx={k} className={loop ? 'loop' : undefined} style={{ left: Math.round(x - w / 2), top: Math.round(y - h / 2), width: w, height: h, '--n': sh.n, '--r': `${r}deg`, '--at': `${Math.round(at)}ms`, '--d': `${Math.round(d)}ms`, '--fd': `${Math.round(fd)}ms` }}>
+    <img src={sh.src} alt="" draggable={false}/></i>;
+};
+
+// 当たり(試合の場の「当たりの光」の位置に置く。親の .msa-hx の位置決め(高さ)を借りる)
+//   e … 試合の記録の行(tech)・motionKind … 技の動き・rank … 技のランク(1〜5)・at … 当たる瞬間(ms)・fin … とどめ
+function MsbHit({ e, x, motionKind, rank, at, fin }) {
+  if (!e || !e.hit) return null;
+  msbEnsureCss();
+  const kd = msbKindOf(motionKind, e.kind, e.name); const K = MSB_KIND[kd] || MSB_KIND.strike;
+  const rk = Math.max(1, Math.min(5, Number(rank) || 1));
+  const h = msbHash(`${e.move || e.name}|${kd}`); const vary = (n, m) => ((h >>> n) % m);
+  const U = [92, 104, 118, 136, 160][rk - 1]; // 当たりの大きさ(px)
+  const dir = e.side === 'B' ? -1 : 1; // 攻め手から見た向き(粒が後ろへ抜ける)
+  const out = [];
+  const g = e.guarded ? 0.6 : 1; // ガードされた当たりは小さく
+  const rot = vary(0, 40) - 20;
+  // 1) 受け手のまわりの技の色の光(場全体は光らせない)
+  out.push(<i key="g" className="glow" style={{ width: U * 2.3, height: U * 2.3, marginLeft: -U * 1.15, marginTop: -U * 1.15, '--c': K.col, '--a': (0.16 + rk * 0.05 + (e.crit ? 0.08 : 0)).toFixed(2), '--at': `${at}ms`, '--d': `${380 + rk * 40}ms` }}/>);
+  // 2) コマ送りの絵(最大3枚)。種類ごとに重ね方を変える
+  const S = (key, p) => out.push(<MsbSprite key={key} k={K.s} {...p}/>);
+  if (kd === 'slash') {
+    const base = 10 + vary(3, 50);
+    const n = rk >= 4 ? 3 : rk >= 2 ? 2 : 1;
+    [0, 62, -34].slice(0, n).forEach((a, j) => S(`s${j}`, { size: U * 1.2 * g * (j ? 0.92 : 1), at: at - 20 + j * 55, d: 170, r: base + a }));
+    [0, 62].slice(0, n >= 2 ? 2 : 1).forEach((a, j) => out.push(<i key={`sl${j}`} className="slit" style={{ width: U * 1.6, marginLeft: -U * 0.8, marginTop: -2, '--c': K.col, '--r': `${base + a - 90}deg`, '--at': `${at - 30 + j * 55}ms`, '--d': '200ms' }}/>));
+  } else if (kd === 'fire' || kd === 'thunder' || kd === 'dark' || kd === 'water') {
+    S('a', { size: U * 1.25 * g, at: at - 15, d: kd === 'thunder' ? 320 : 420, r: rot });
+    if (rk >= 3) S('b', { size: U * 0.85 * g, at: at + 110, d: 340, r: -rot * 1.5, x: dir * U * (0.18 + vary(6, 10) / 50), y: -U * 0.22 });
+    if (rk >= 5) S('c', { size: U * 0.9, at: at + 230, d: 360, r: rot + 40, x: -dir * U * 0.25, y: U * 0.05 });
+  } else if (kd === 'holy') {
+    S('a', { size: U * 1.2, at: at - 30, d: 520, y: -U * 0.25 });
+    if (rk >= 3) S('b', { size: U * 0.8, at: at + 80, d: 420, x: dir * U * 0.3, y: -U * 0.1, r: 8 });
+  } else { // strike・magic・pink: 小さいはじけ → 大きいはじけ(ランク1は1つ)
+    if (rk >= 2) S('a', { size: U * 0.6 * g, at: at - 40, d: 220, r: rot - 15, x: -dir * U * 0.14, y: -U * 0.12 });
+    S('b', { size: U * 1.15 * g, at: at + (rk >= 2 ? 40 : 0), d: 330, r: rot });
+    if (rk >= 4) S('c', { size: U * 0.8, at: at + 170, d: 320, r: rot + 30, x: dir * U * 0.22, y: -U * 0.2 });
+  }
+  // 3) 衝撃波の輪(ランク2から。ランク4で2重・5で3重と地をはう波)
+  const rings = rk >= 5 ? 3 : rk >= 4 ? 2 : rk >= 2 ? 1 : 0;
+  for (let j = 0; j < rings; j += 1) out.push(<i key={`r${j}`} className="ring" style={{ width: U * 0.8, height: U * 0.8, marginLeft: -U * 0.4, marginTop: -U * 0.4, '--c': j === 1 ? K.c2 : K.col, '--bw': `${Math.max(2, 5 - j)}px`, '--s': (1.8 + j * 0.7 + rk * 0.1).toFixed(2), '--at': `${at + j * 90}ms`, '--d': `${420 + j * 110}ms` }}/>);
+  if (rk >= 5 || fin) out.push(<i key="w" className="wave" style={{ width: U * 3.4, height: U * 0.9, marginLeft: -U * 1.7, marginTop: U * 0.35, '--c': K.col, '--at': `${at + 40}ms`, '--d': '640ms' }}/>);
+  // 4) 打撃・斬撃の速度線(ランク3から)
+  if (rk >= 3 && (kd === 'strike' || kd === 'slash')) out.push(<i key="l" className="lines" style={{ width: U * 2.2, height: U * 2.2, marginLeft: -U * 1.1, marginTop: -U * 1.1, '--c': K.c2, '--r': `${rot}deg`, '--at': `${at}ms`, '--d': '300ms' }}/>);
+  // 5) 粒(数はランクで増やす。飛び方は種類ごと)
+  const np = 3 + rk * 2;
+  for (let j = 0; j < np; j += 1) {
+    const a = ((j / np) * 360 + vary(9, 30)) * Math.PI / 180; const r = U * (0.55 + ((j * 7 + vary(12, 5)) % 5) * 0.14);
+    let dx = Math.cos(a) * r; let dy = Math.sin(a) * r;
+    if (K.p === 'rise') { dx *= 0.55; dy = -Math.abs(dy) - U * 0.35; } else if (K.p === 'fall') { dx *= 0.8; dy = Math.abs(dy) * 0.6 + U * 0.1; } else dx += dir * U * 0.15;
+    out.push(<i key={`p${j}`} className="pt" style={{ '--c': K.col, '--c2': j % 3 ? K.c2 : '#fff', '--z': `${4 + (j % 3) * 2}px`, '--dx': `${Math.round(dx)}px`, '--dy': `${Math.round(dy)}px`, '--at': `${at + 20 + (j % 4) * 18}ms`, '--d': `${460 + (j % 3) * 90}ms` }}/>);
+  }
+  return <div className="msa-hx msb" style={{ left: `${x * 100}%` }} aria-hidden="true" data-msb-hit={kd} data-msb-rank={rk}>{out}</div>;
+}
+
+// 大技(ランク4・5)の構え: 攻め手へ技の色の粒が集まり、足元から光が立ちのぼる(カットインのあと・構えのあいだ)
+function MsbCharge({ e, x, motionKind, rank, at, dur }) {
+  if (!e || !(rank >= 4) || !(dur > 120)) return null;
+  msbEnsureCss();
+  const K = MSB_KIND[msbKindOf(motionKind, e.kind, e.name)] || MSB_KIND.strike;
+  const U = rank >= 5 ? 130 : 110; const out = [];
+  out.push(<MsbSprite key="sr" k="spark-rise" size={U * 1.3} at={at} d={dur + 120} y={-U * 0.2} loop/>);
+  const n = rank >= 5 ? 12 : 8;
+  for (let j = 0; j < n; j += 1) {
+    const a = (j / n) * Math.PI * 2; const r = U * (0.9 + (j % 3) * 0.25);
+    out.push(<i key={`i${j}`} className="in" style={{ '--c': K.col, '--c2': K.c2, '--dx': `${Math.round(Math.cos(a) * r)}px`, '--dy': `${Math.round(Math.sin(a) * r)}px`, '--at': `${Math.round(at + (j % 4) * (dur / 8))}ms`, '--d': `${Math.round(Math.max(260, dur * 0.55))}ms` }}/>);
+  }
+  return <div className="msa-hx msb" style={{ left: `${x * 100}%` }} aria-hidden="true" data-msb-charge={rank}>{out}</div>;
+}
+
+// KO: 倒れた子の上で大きなはじけと衝撃の輪(画面全体は光らせない)
+function MsbKo({ x }) {
+  msbEnsureCss();
+  const U = 150;
+  return (
+    <div className="msa-hx msb" style={{ left: `${x * 100}%` }} aria-hidden="true" data-msb-ko="1">
+      <i className="glow" style={{ width: U * 2.2, height: U * 2.2, marginLeft: -U * 1.1, marginTop: -U * 1.1, '--c': '#fbbf24', '--a': '.4', '--at': '60ms', '--d': '600ms' }}/>
+      <MsbSprite k="toon-star" size={U * 1.4} at={40} d={560} r={8}/>
+      <i className="ring" style={{ width: U * 0.7, height: U * 0.7, marginLeft: -U * 0.35, marginTop: -U * 0.35, '--c': '#fef08a', '--bw': '5px', '--s': '2.6', '--at': '60ms', '--d': '560ms' }}/>
+      <i className="ring" style={{ width: U * 0.7, height: U * 0.7, marginLeft: -U * 0.35, marginTop: -U * 0.35, '--c': '#fb923c', '--bw': '3px', '--s': '3.4', '--at': '180ms', '--d': '640ms' }}/>
+      <i className="wave" style={{ width: U * 3.2, height: U * 0.8, marginLeft: -U * 1.6, marginTop: U * 0.35, '--c': '#fbbf24', '--at': '80ms', '--d': '700ms' }}/>
+    </div>
+  );
+}
+
+// ---- 助手のカットイン(MsxAxCutin)の一新 ----
+// みゅあ「キラキラ声援」: 絵文字(✨★✦♥・📣)のかわりに、胸のあたりから光の粒が弾け、桃色の光が3回はじける。メガホンの絵文字は出さず、声の波(輪)だけ
+// きき「一撃入魂」: 字の前の 🔥 をやめ、打つ瞬間に炎が渦を巻く。白い閃光は炎の色の光に弱める
+//   返す値: { cls, layer, sounds }。cls … カットインの箱に足すクラス・layer … 重ねる絵・sounds … 音([名前, ms] の並び。kd はききの打つ瞬間)
+const msbAxFx = (aid, { short, sm, kdMs, first } = {}) => {
+  if (!msbActive() || short) return null;
+  msbEnsureCss(); msbPreload();
+  const noshk = msbOpt().shake ? '' : ' noshk';
+  if (aid === 'kiki') {
+    const kd = Number(kdMs) || 450;
+    const layer = (
+      <div className="msb" style={{ left: '34%', top: '62%' }} aria-hidden="true" data-msb-ax="kiki">
+        <MsbSprite k="flame-swirl" size={sm ? 200 : 250} at={kd - 40} d={620}/>
+        <MsbSprite k="toon-star" size={sm ? 150 : 190} at={kd} d={360} r={14}/>
+        <i className="ring" style={{ width: 90, height: 90, marginLeft: -45, marginTop: -45, '--c': '#fb923c', '--bw': '5px', '--s': '3', '--at': `${kd + 30}ms`, '--d': '560ms' }}/>
+      </div>
+    );
+    return { cls: ` msb-on${noshk}`, layer, sounds: [['kikiCharge', 0], ['kikiHit', kd]] };
+  }
+  const n = sm ? 12 : 18; const cols = ['#f472b6', '#fde047', '#67e8f9', '#a78bfa'];
+  const dots = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + (i % 2) * 0.2; const r = (sm ? 80 : 110) + (i % 3) * 36; return <i key={`d${i}`} className="dot" style={{ left: '68%', top: '52%', '--c': cols[i % cols.length], '--dx': `${Math.round(Math.cos(a) * r)}px`, '--dy': `${Math.round(Math.sin(a) * r * 0.8)}px`, '--at': `${0.3 + (i % 5) * 0.07}s`, '--d': `${0.8 + (i % 4) * 0.12}s` }}/>; });
+  const layer = (<React.Fragment>
+    <div className="msb" style={{ left: '68%', top: '50%' }} aria-hidden="true" data-msb-ax="mua">
+      <MsbSprite k="sparkle-pink" size={sm ? 150 : 190} at={300} d={520}/>
+      <MsbSprite k="sparkle-pink" size={sm ? 100 : 130} at={560} d={460} x={-70} y={-60} r={30}/>
+      <MsbSprite k="sparkle-cyan" size={sm ? 100 : 130} at={first ? 1400 : 760} d={460} x={60} y={40} r={-20}/>
+    </div>
+    {dots}
+  </React.Fragment>);
+  return { cls: ` msb-on${noshk}`, layer, sounds: first ? [['cheer', 0], ['magicS', 1400]] : [['cheer', 0]] };
+};
+// カットインの音(msbAxFx の sounds)。消えたら、まだ鳴っていない音を捨てる
+function useMsbAxSound(list) {
+  React.useEffect(() => {
+    if (!Array.isArray(list) || !list.length) return undefined;
+    if (typeof SuccessSound !== 'undefined' && SuccessSound && typeof SuccessSound.isActive === 'function' && !SuccessSound.isActive() && !(typeof window !== 'undefined' && window.__mhMonsucFxRenewPreview)) return undefined;
+    const timers = []; list.forEach(([k, ms]) => msbSe(k, ms, timers));
+    return () => timers.forEach(clearTimeout);
+  }, []);
+}
+
 // ---- part: 56-monsuc-aidx.jsx ----
 // ===== モンサク β3 助手の独自の仕組みの画面: みゅあ「✨ キラキラ声援」・きき「🔥 一撃入魂」(r1204-008 追記1〜3・資料 docs/progress/monsuc-aid-identity-2026-12-04 §1・§8・§10・§18) =====
 // 何も保存しない(数は芯の ax3 と、act の out.ax・preview の ax だけ)。芯の育成が ax3 を持つとき(β3 の切替が入で始めた育成)だけ出る。公開の印は持たない。
@@ -112667,7 +113052,11 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   React.useEffect(() => { const id = setTimeout(finish, ms); return () => clearTimeout(id); }, []);
   const first = arrOnly ? Number(s.arrN) === 1 : !!(o && o.ax && o.ax.first);
   const kdMs = arrOnly ? (first && !short ? 600 : 300) : first && !short ? 900 : 450; // ききの溜めの長さ(CSS の --kd と同じ)・あつは1枚目の札を押す時
-  msxAxUseSound(short ? '' : arrOnly ? 'atsu' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  // 一新(56-monsuc-btfx.jsx・公開の印 MONSUC_FX_RENEW_PUBLIC_RELEASE)が出ているときは、絵文字のかわりにエフェクト・録音の音にする。あつの見せ場は今のまま
+  let sm0 = false; try { sm0 = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { sm0 = false; }
+  const rn = !arrOnly && typeof msbAxFx === 'function' ? msbAxFx(aid, { short, sm: sm0, kdMs: first && !short ? 900 : 450, first }) : null;
+  msxAxUseSound(short || rn ? '' : arrOnly ? 'atsu' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  if (typeof useMsbAxSound === 'function') useMsbAxSound(rn ? rn.sounds : null);
   // 小さい画面(幅360未満か高さ640未満)は字を小さく・吹き出しの行を減らす(320×568 で場面からはみ出していた)
   let sm = false; try { sm = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { sm = false; }
   const mul = o && o.ax && o.ax.mul ? o.ax.mul : aid === 'mua' ? 1.5 : 2.4;
@@ -112677,15 +113066,16 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   if (arrOnly) return <MsxAxAtsuCut s={s} o={o} ctx={ctx} first={first} short={short} sm={sm} kdMs={kdMs} finish={finish}/>;
   if (aid === 'kiki') {
     const kStyle = first && !short ? { '--kd': '.9s' } : undefined;
-    return (<div className={`msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="kiki" style={kStyle}>
+    return (<div className={`msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}${rn ? rn.cls : ''}`} onClick={finish} data-msx-ax-cut="kiki" style={kStyle}>
       <span className="bg"/>
       <div className="shk">
         <span className="aura" aria-hidden="true"/>
         {short ? null : n(sm ? 7 : 10).map((i) => <i key={i} className="emb" aria-hidden="true" style={{ left: `${4 + ((i * 23) % 52)}%`, '--ed': `${(i % 5) * 0.16}s`, '--ex': `${((i * 37) % 60) - 30}px` }}/>)}
         <span className="lines" aria-hidden="true"/><span className="burst" aria-hidden="true"/><span className="ring" aria-hidden="true"/>
         {body ? <div className="who"><img src={body} alt=""/></div> : null}
+        {rn ? rn.layer : null}
         <span className="flash" aria-hidden="true"/>
-        <div className="big">🔥 一撃入魂</div>
+        <div className="big">{rn ? '一撃入魂' : '🔥 一撃入魂'}</div>
       </div>
       <span className="dots" aria-hidden="true">……</span>
       <div className="bub">一撃だけ、でつ<small>上がる能力全ての伸び ×{mul}</small></div>
@@ -112696,13 +113086,14 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   // ✨★♥ の舞い: みゅあの胸のあたり(右寄り)から外へ広がる。数は小さい画面で減らす
   const tw = ['✨', '★', '✦', '♥', '✨', '★'];
   const twN = sm ? 10 : 16;
-  return (<div className={`msx-ax mua${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="mua">
+  return (<div className={`msx-ax mua${short ? ' short' : ''}${sm ? ' sm' : ''}${rn ? rn.cls : ''}`} onClick={finish} data-msx-ax-cut="mua">
     <span className="bg"/>
     <span className="rays" aria-hidden="true"/>
-    <div className="band"><b>✨ キラキラ声援!</b></div>
+    <div className="band"><b>{rn ? 'キラキラ声援!' : '✨ キラキラ声援!'}</b>{rn ? <span className="sweep" aria-hidden="true"/> : null}</div>
     {body ? <div className="who"><img src={body} alt=""/></div> : null}
-    {short ? null : n(twN).map((i) => { const a = (i / twN) * Math.PI * 2; const r = 90 + (i % 3) * 40; return <i key={`t${i}`} className="tw" aria-hidden="true" style={{ left: '68%', top: '52%', fontSize: `${14 + (i % 4) * 5}px`, color: i % 6 === 3 ? '#fb7185' : undefined, '--tx': `${Math.round(Math.cos(a) * r)}px`, '--ty': `${Math.round(Math.sin(a) * r * 0.8)}px`, '--tl': `${0.3 + (i % 5) * 0.12}s`, '--td': `${0.8 + (i % 4) * 0.15}s` }}>{tw[i % tw.length]}</i>; })}
-    <span className={`prop${st === 'ep3b' ? ' glow' : ''}`} aria-hidden="true">{st === 'ep3b' ? '🧿' : '📣'}</span>
+    {rn ? rn.layer : null}
+    {short || rn ? null : n(twN).map((i) => { const a = (i / twN) * Math.PI * 2; const r = 90 + (i % 3) * 40; return <i key={`t${i}`} className="tw" aria-hidden="true" style={{ left: '68%', top: '52%', fontSize: `${14 + (i % 4) * 5}px`, color: i % 6 === 3 ? '#fb7185' : undefined, '--tx': `${Math.round(Math.cos(a) * r)}px`, '--ty': `${Math.round(Math.sin(a) * r * 0.8)}px`, '--tl': `${0.3 + (i % 5) * 0.12}s`, '--td': `${0.8 + (i % 4) * 0.15}s` }}>{tw[i % tw.length]}</i>; })}
+    {rn ? (st === 'ep3b' ? <span className="orb" aria-hidden="true"/> : null) : <span className={`prop${st === 'ep3b' ? ' glow' : ''}`} aria-hidden="true">{st === 'ep3b' ? '🧿' : '📣'}</span>}
     {short || st === 'ep3b' ? null : n(3).map((i) => <span key={`w${i}`} className="wave" aria-hidden="true" style={{ '--wd': `${0.4 + i * 0.22}s` }}/>)}
     <div className="bub">いっけぇー!<small>伸び ×{mul}・ストレスが増えない・失敗しにくい</small></div>
     {short ? null : n(sm ? 12 : 18).map((i) => <i key={i} className="cf" style={{ left: `${(i * 37) % 100}%`, background: cols[i % cols.length], animationDelay: `${(i % 7) * 0.08}s`, animationDuration: `${0.9 + (i % 5) * 0.15}s` }}/>)}
@@ -127242,6 +127633,17 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
     if (!on || pos <= prev) return;
     const e = log[pos]; if (!e) return;
     const later = (ms, k) => { if (ms <= 0) { msaSe(k); return; } timers.current.push(setTimeout(() => msaSe(k), ms)); };
+    // 一新(56-monsuc-btfx.jsx)が出ているときは、技の構え・当たり・ガード・KO を録音の音にする(はずれ・会心の決めの音・ほかの行は今のまま)
+    const rnw = typeof msbActive === 'function' && typeof msbRowSe === 'function' && msbActive(reduce);
+    if (rnw && (e.ev === 'tech' || e.ev === 'guard' || e.ev === 'ko')) {
+      const m = e.ev === 'tech' ? ((teams[e.side] && teams[e.side].members && teams[e.side].members[e.i]) || {}) : {};
+      const mk = e.ev === 'tech' ? motionKindOf(m.species, msaTechInfo(log, e)) : null;
+      const fx = e.ev === 'tech' ? msaFxOf(log, e, reduce, sf) : null;
+      const hitMs = e.ev === 'tech' ? fx.pre + msaMotionMs(mk).hit : 0;
+      msbRowSe({ e, fx, hitMs, motionKind: mk }, timers.current);
+      if (e.ev === 'tech' && e.hit && e.crit) later(hitMs, 'crit');
+      return;
+    }
     if (e.ev === 'tech') {
       const m = (teams[e.side] && teams[e.side].members && teams[e.side].members[e.i]) || {};
       const hitMs = reduce ? 0 : msaFxOf(log, e, reduce, sf).pre + msaMotionMs(motionKindOf(m.species, msaTechInfo(log, e))).hit;
@@ -127551,6 +127953,12 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   const rkFx = MSA_RANK_FX[fx.rank] || MSA_RANK_FX[1];
   const shakeLv = reduce || !e.hit || e.ev !== 'tech' ? 0 : Math.max(rkFx.shake || 0, tier >= 4 ? 3 : tier >= 3 ? 2 : tier >= 2 ? 1 : 0);
   const shake = shakeLv > 0;
+  // 一新(56-monsuc-btfx.jsx): 技ごとの当たり・弱めた光・揺れは設定に従う小さな揺れ(triggerShake と同じ作り)
+  const msbNow = typeof msbActive === 'function' && msbActive(reduce);
+  const msbShk = typeof useMsbShake === 'function' ? useMsbShake(msbNow && shake ? pos : null, Math.min(4, shakeLv), hitMs) : '';
+  useEffect(() => { if (msbNow && typeof msbPreload === 'function') msbPreload(); }, [msbNow]);
+  // 勝ちの判でファンファーレ(社長 問い2「B 大会でも新しいファンファーレを重ねる」。大会の勝ちのジングルにも重ねる)
+  useEffect(() => { if (msbNow && sound && ended && win === 'A' && typeof msbSe === 'function') { const t = []; msbSe('fanfare', 120, t); return () => t.forEach(clearTimeout); } return undefined; }, [ended, win]);
   const p = Number.isFinite(e.p) ? Math.round(e.p) : null;
   // liveGuts … 手番待ちのあいだの「いまの」ガッツ { A, B }。新しいラウンドの自動回復は記録の行に残らないので、上の帯を下の操作欄にそろえる(r1115-187)
   const liveOf = (side) => (liveGuts && Number.isFinite(Number(liveGuts[side])) ? Number(liveGuts[side]) : null);
@@ -127579,8 +127987,8 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   };
   const mA = memberOf('A'); const mB = memberOf('B');
   return (
-    <div className={`msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}`} ref={stageRef} data-msa-stage style={wide ? { '--msa-fw': `${bigFw}px`, '--msa-fh': `${bigFh}px`, '--msa-ab': `${Math.min(150, Math.round(bigFw * 1.15))}px`, '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px` } : undefined}>
-     <div className={`msa-shk ${shake ? `shake s${shakeLv}` : ''}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
+    <div className={`msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`} ref={stageRef} data-msa-stage style={wide ? { '--msa-fw': `${bigFw}px`, '--msa-fh': `${bigFh}px`, '--msa-ab': `${Math.min(150, Math.round(bigFw * 1.15))}px`, '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px` } : undefined}>
+     <div className={`msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
       <div className="msa-cam" ref={camRef} data-msa-cam>
       <div className="msa-pan" style={{ transform: `translateX(${Math.round(panX)}px)` }} data-msa-pan>
       <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}/>
@@ -127594,7 +128002,11 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       <MsaFighter side="B" lean={e0.side === 'B' ? walkLean : 0} member={mB} x={xB} prevX={xBPf} sf={sf} e={e} foeX={{ x: xA, w: stageW }} fwPx={wide ? bigFw : fill ? 140 : 96} hpNow={hpOf('B')} reduce={reduce} idleOk gd={null} fx={fx} motionOn={!fx.pre || preAt === pos} maxHp={maxHpOf('B')} gutsNow={gutsOf('B')}/>
       {e.ev === 'tech' && !reduce && fx.rank >= 3 && fx.pre > fx.cut && preAt !== pos && <MsaSpeedLines key={`sl-${pos}`} x={e.side === 'A' ? xA : xB} kind={e.kind} pre={fx.pre - fx.cut} at={fx.cut} rank={fx.rank}/>}
       {e.ev === 'tech' && !reduce && fx.rank >= 2 && pf && pf.d >= 2 && <MsaTrail key={`tr-${pos}`} x0={e.side === 'A' ? xA : xB} x1={e.side === 'A' ? xB : xA} kind={e.kind} rank={fx.rank} delay={Math.max(fx.pre, hitMs - 240)} dur={Math.min(300, Math.max(140, hitMs - fx.pre))}/>}
-      {e.ev === 'tech' && !reduce && <MsaHitFx key={`hx-${pos}`} x={e.side === 'A' ? xB : xA} kind={e.kind} lv={rkFx.hit} delay={hitMs} hit={!!e.hit}/>}
+      {e.ev === 'tech' && msbNow && fx.rank >= 4 && fx.pre > fx.cut && preAt !== pos && <MsbCharge key={`mc-${pos}`} e={e} x={e.side === 'A' ? xA : xB} motionKind={e.motionKind} rank={fx.rank} at={fx.cut} dur={fx.pre - fx.cut}/>}
+      {e.ev === 'tech' && !reduce && (msbNow
+        ? <MsbHit key={`mh-${pos}`} e={e} x={e.side === 'A' ? xB : xA} motionKind={e.motionKind} rank={fx.rank || 1} at={hitMs} fin={fx.fin}/>
+        : <MsaHitFx key={`hx-${pos}`} x={e.side === 'A' ? xB : xA} kind={e.kind} lv={rkFx.hit} delay={hitMs} hit={!!e.hit}/>)}
+      {e.ev === 'ko' && msbNow && (e.side === 'A' || e.side === 'B') && <MsbKo key={`mk-${pos}`} x={e.side === 'A' ? xA : xB}/>}
       {e.ev === 'tech' && <MsaDmgLayer key={`dl-${pos}`} e={e} x={dmgX(e.side === 'A' ? xB : xA)} delay={hitMs} tier={tier || 1}/>}
       {e.ev === 'tech' && fx.fin && !reduce && <i key={`fin-${pos}`} className="msa-fin" aria-hidden="true" style={{ animationDelay: `${hitMs}ms` }}/>}
       </div>
@@ -127610,8 +128022,8 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       {e.ev === 'tech' && <div key={`c-${pos}`} className={`msa-plate ${e.side === 'B' ? 'B' : 'A'} ${e.kind} ${big ? 'big' : ''}`} data-msa-cut={p == null ? '' : p} data-msa-rank={fx.rank || 1} style={fx.cut ? { animationDelay: `${fx.cut}ms` } : undefined}>
         <div><small>{e.kind === 'pow' ? '🏋️ ちから技' : '📖 かしこさ技'}{p != null ? `・命中 ${p}%` : ''}{e.tech.guts ? `・ガッツ −${e.tech.guts}` : ''}</small>
           <b>{big && e.side === 'B' ? <span className="msa-bigtag">大技</span> : null}{e.name}{big && e.side !== 'B' ? <span className="msa-bigtag">大技</span> : null}</b></div></div>}
-      {e.ev === 'tech' && e.hit && !reduce && rkFx.flash > 0 && <MsaRankFlash key={`rf-${pos}`} kind={e.kind} a={rkFx.flash} delay={hitMs}/>}
-      {e.ev === 'tech' && e.hit && (e.crit || fx.fin) && !reduce && <i key={`fl-${pos}`} className={`msa-flash ${e.crit ? 'big' : 'fin'}`} aria-hidden="true" style={{ animationDelay: `${hitMs}ms` }}/>}
+      {e.ev === 'tech' && e.hit && !reduce && !msbNow && rkFx.flash > 0 && <MsaRankFlash key={`rf-${pos}`} kind={e.kind} a={rkFx.flash} delay={hitMs}/>}
+      {e.ev === 'tech' && e.hit && (e.crit || fx.fin) && !reduce && !msbNow && <i key={`fl-${pos}`} className={`msa-flash ${e.crit ? 'big' : 'fin'}`} aria-hidden="true" style={{ animationDelay: `${hitMs}ms` }}/>}
       {e.ev === 'tech' && e.hit && e.crit && !reduce && <div key={`cc-${pos}`} className="msa-critcut" data-msa-critcut style={{ animationDelay: `${hitMs + fx.stop}ms` }}><b>会心の一撃!</b></div>}
       {intro && (
         <div className="msa-intro" data-msa-intro aria-hidden="true">
@@ -177710,31 +178122,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       })()}
 
       {/* モードの説明(タブ横の「？」) */}
+      {/* 詳しいルールの窓(仕組み・モード共通)。共通の窓 ModalSheet に載せた(2026-12-06 束4 r1206-007):
+          見出しの絵文字・項目ごとの絵文字の丸と札・上と下の2つの「閉じる」をやめ、見出し(モードの色の線)+ 本文を細い線で区切る */}
       {modeInfoId&&(()=>{const mode=battleInfoById(modeInfoId);return(
-        <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex:60000}} role="dialog" aria-modal="true" aria-label={`${mode.label}の説明`}>
-          <div className="w-full max-w-sm rounded-3xl border-2 bg-slate-950 flex flex-col" style={{borderColor:mode.color,maxHeight:'86vh'}}>
-            <div className="shrink-0 flex items-center gap-2 p-4 border-b border-white/10">
-              <span className="text-2xl">{mode.emoji}</span>
-              {/* 見出し・説明は「…」で切らず、言葉の切れ目で折る(320で「クラシックバトルと…」「モン/スター」になっていた。ダメダシ見回り 10/26 #6) */}
-              <div className="flex-1 min-w-0"><h3 className="text-base font-black leading-tight" style={{color:mode.color,...JA_LABEL_STYLE}}>{jaWrap(`${mode.label}とは？`)}</h3><p className="text-[10px] text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(mode.tagline)}</p></div>
-              <button onClick={()=>setModeInfoId(null)} className="mh-hit-expand relative shrink-0 px-3 py-2 bg-white/10 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button>
-            </div>
-            <div className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 space-y-2.5">
-              {mode.points.map(([icon,title,text])=>(
-                <div key={title} className="rounded-2xl bg-black/50 border px-3 py-2 flex items-start gap-2.5" style={{borderColor:`${mode.color}44`}}>
-                  <span className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-base" style={{backgroundColor:`${mode.color}22`}}>{icon}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-black" style={{color:mode.color,...JA_LABEL_STYLE}}>{jaWrap(title)}</div>
-                    <div className="text-[11px] text-slate-300 leading-relaxed mt-0.5" style={JA_WRAP_STYLE}>{jaWrap(text)}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="shrink-0 p-4 pt-2" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-              <button onClick={()=>setModeInfoId(null)} className="w-full min-h-[48px] rounded-2xl font-black text-sm text-black active:scale-[.98]" style={{backgroundColor:mode.color}}>閉じる</button>
-            </div>
-          </div>
-        </div>);})()}
+        <ModalSheet label={`${mode.label}の説明`} rim={mode.color} onClose={()=>setModeInfoId(null)} dataProps={{'data-battle-rule-sheet':modeInfoId}}
+          title={<span style={{color:mode.color,...JA_LABEL_STYLE}}>{jaWrap(`${mode.label}とは？`)}</span>}>
+          {mode.tagline&&<p className="text-[11px] font-bold leading-relaxed text-slate-400 text-center" style={JA_LABEL_STYLE}>{jaWrap(mode.tagline)}</p>}
+          <ol className="mt-2">
+            {mode.points.map(([,title,text])=>(
+              <li key={title} data-battle-rule-point className="border-t border-white/10 py-3 first:border-t-0">
+                <div className="flex items-center gap-2 text-[13px] font-black leading-snug" style={{color:mode.color,...JA_LABEL_STYLE}}>
+                  <span aria-hidden="true" className="h-4 w-1 shrink-0 rounded-full" style={{backgroundColor:mode.color}}/>{jaWrap(title)}</div>
+                <p className="mt-1 text-[13px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{jaWrap(text)}</p>
+              </li>
+            ))}
+          </ol>
+        </ModalSheet>);})()}
       {gameState==='UPGRADE_SKILL'&&(
         <UpgradeSkillScreen
           canRecoverGutsWithPoint={canRecoverGutsWithPoint} continueAfterUniqueUpgrade={continueAfterUniqueUpgrade}

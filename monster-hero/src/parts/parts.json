@@ -697,6 +697,10 @@
       "role": "部品: モンヒロサクセスのトレーニングの決めの演出(r1115-067〜069)。友情タッグ=桃と水色の光の糸と光の輪・大成功=金色の溜め→衝撃→揺れ→叩きつけ・重なり=絆の大爆発。MsxTrainAct に重ねる MsxTrainFinish と、結果の画面の飾り MsxTrainResFx。数は芯の結果だけ・何も保存しない・公開の印 monheroSuccess の後ろ"
     },
     {
+      "file": "56-monsuc-btfx.jsx",
+      "role": "部品: モンサクのバトルの演出と音の一新(台帳 r1205-056)。試合の場の技ごとの当たり MsbHit・大技の構え MsbCharge・KO MsbKo・設定に従う小さな揺れ useMsbShake・1行の音 msbRowSe・声援と一撃入魂のカットインの絵と音 msbAxFx。見せるだけ・何も保存しない・公開の印 MONSUC_FX_RENEW_PUBLIC_RELEASE の後ろ"
+    },
+    {
       "file": "56-monsuc-aidx.jsx",
       "role": "部品: モンサク β3 の助手の独自の仕組みの画面(r1204-008)。みゅあ「キラキラ声援」・きき「一撃入魂」の札 MsxAxChip・切り替え MsxAxToggle・トレーニングの直前のカットイン MsxAxCutin・結果の札 MsxAxResTag・お話の一言 MsxAxStory と仮の台本。数は芯の ax3 だけ・何も保存しない・β3 の切替で始めた育成だけ・公開の印 monheroSuccess の後ろ"
     },
