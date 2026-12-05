@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5ab80b3659ad0137
+// source-sha256: 937c85e57559fa1d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77736,9 +77736,7 @@ function BreederMarketScreen({
     onBack: handleBack,
     icon: marketSection ? React.createElement("span", {
       "aria-hidden": "true"
-    }, sectionMeta[marketSection].emoji) : React.createElement(ShoppingBag, {
-      size: 20
-    })
+    }, sectionMeta[marketSection].emoji) : null
   }), React.createElement("div", {
     className: "shrink-0 w-full max-w-md mx-auto mb-2"
   }, marketSection === 'card' ? React.createElement(AssistantBubble, {
@@ -77758,91 +77756,67 @@ function BreederMarketScreen({
       exchange: 'shopExchange',
       event: 'shopEvent'
     }[marketSection] || (Number.isFinite(CHEAPEST_GOLD_ITEM_COST) && gold < CHEAPEST_GOLD_ITEM_COST ? 'lowGold' : null)
-  })), !marketSection && React.createElement("div", {
-    "data-market-top": true,
-    className: `relative ${SCREEN_LIST_CLASS}`
-  }, React.createElement("div", {
-    "aria-hidden": "true",
-    className: "pointer-events-none absolute inset-x-4 top-1 h-60 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-amber-500/5 to-violet-500/10 blur-2xl"
-  }), React.createElement("div", {
-    "data-market-top-list": true,
-    className: "relative grid min-h-full grid-cols-1 auto-rows-fr gap-2.5 pt-1 pb-2"
-  }, [{
-    key: 'diamond',
-    emoji: '💎',
-    label: 'ダイヤショップ',
-    titleLines: ['ダイヤ', 'ショップ'],
-    value: compactCount(gold),
-    hint: costumeItems.length ? '円盤石・アシスト・アイテム・着替えが買える' : '円盤石・アシスト・アイテムが買える',
-    border: 'border-cyan-400/35',
-    title: 'text-cyan-200',
-    arrow: 'text-cyan-300/80'
-  }, {
-    key: 'breeder',
-    emoji: '🪙',
-    label: 'ブリーダーP交換所',
-    titleLines: ['ブリーダーP', '交換所'],
-    value: compactCount(breederPoints),
-    hint: 'アイコン・フレームが買える(Pはレベルアップで獲得)',
-    border: 'border-amber-400/35',
-    title: 'text-amber-200',
-    arrow: 'text-amber-300/80'
-  }, {
-    key: 'exchange',
-    emoji: '🔄',
-    label: 'アイテム交換所',
-    titleLines: ['アイテム', '交換所'],
-    value: `🌈${ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID).toLocaleString()}`,
-    hint: 'プシュケー・勇者の証と交換',
-    border: 'border-emerald-400/35',
-    title: 'text-emerald-200',
-    arrow: 'text-emerald-300/80'
-  }, {
-    key: 'event',
-    emoji: '🎟️',
-    label: 'ビートP交換所',
-    titleLines: ['ビートP', '交換所'],
-    value: compactCount(safeEventPoints),
-    hint: '円盤石・アシストなどと交換',
-    border: 'border-violet-400/35',
-    title: 'text-violet-200',
-    arrow: 'text-violet-300/80'
-  }, ...(cardShop ? [{
-    key: 'card',
-    emoji: '🃏',
-    label: 'MFバトルカード',
-    titleLines: ['MFバトル', 'カード'],
-    value: `🎟️${compactCount(cardShop.point)}`,
-    hint: 'ビートPでパックなど',
-    border: 'border-orange-400/35',
-    title: 'text-orange-200',
-    arrow: 'text-orange-300/80'
-  }] : [])].map(section => React.createElement("button", {
-    key: section.key,
-    "data-market-section": section.key,
-    "aria-label": section.label,
-    onClick: () => setMarketSection(section.key),
-    className: `relative flex min-h-[76px] items-center gap-3.5 rounded-2xl border ${section.border} bg-slate-950/70 py-3 pl-4 pr-9 text-left active:scale-[.98] [@media(orientation:portrait)]:gap-4`
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "shrink-0 text-[34px] leading-none [@media(orientation:portrait)_and_(min-height:700px)]:text-[46px]"
-  }, section.emoji), React.createElement("span", {
-    className: "flex min-w-0 flex-1 flex-col gap-1"
-  }, React.createElement("span", {
-    className: `whitespace-nowrap text-[15px] font-black leading-tight ${section.title} [@media(orientation:portrait)_and_(min-height:700px)]:text-[17px]`
-  }, section.label), React.createElement("span", {
-    className: "text-[11px] font-bold leading-snug text-slate-400",
-    style: JA_LABEL_STYLE
-  }, jaWrap(section.hint))), React.createElement("span", {
-    className: "flex shrink-0 flex-col items-end"
-  }, React.createElement("span", {
-    className: "text-[10px] font-black text-slate-400"
-  }, "所持"), React.createElement("span", {
-    className: "font-mono text-[22px] font-black leading-tight text-white [@media(orientation:portrait)_and_(min-height:700px)]:text-[28px]"
-  }, section.value !== null ? section.value : ' ')), React.createElement("span", {
-    "aria-hidden": "true",
-    className: `absolute right-3 top-1/2 -translate-y-1/2 text-xl font-black ${section.arrow}`
-  }, "›"))))), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
+  })), !marketSection && React.createElement(PlaceHero, {
+    src: "images/home/market-scene.webp",
+    pos: "50% 42%",
+    className: "short w-full max-w-md mx-auto",
+    "data-market-hero": true
+  }), !marketSection && (() => {
+    const shops = [{
+      key: 'breeder',
+      label: 'ブリーダーP交換所',
+      short: 'ブリーダーP',
+      sub: `所持 ${compactCount(breederPoints)}`
+    }, {
+      key: 'exchange',
+      label: 'アイテム交換所',
+      short: 'アイテム交換',
+      sub: `プシュケー ${compactCount(ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID))}`
+    }, {
+      key: 'event',
+      label: 'ビートP交換所',
+      short: 'ビートP',
+      sub: `所持 ${compactCount(safeEventPoints)}`
+    }, ...(cardShop ? [{
+      key: 'card',
+      label: 'MFバトルカード',
+      short: 'MFバトルカード',
+      sub: `ビートP ${compactCount(cardShop.point)}`
+    }] : [])];
+    const tile = (x, shape, pic = null) => React.createElement(PlaceTile, {
+      key: x.key,
+      tone: "wood",
+      shape: shape,
+      pic: pic,
+      label: x.short,
+      sub: x.sub,
+      "aria-label": x.label,
+      "data-market-section": x.key,
+      onClick: () => setMarketSection(x.key)
+    });
+    return React.createElement("div", {
+      "data-market-top": true,
+      className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`
+    }, React.createElement("div", {
+      "data-market-top-list": true
+    }, React.createElement(PlaceRow, {
+      cols: 1
+    }, tile({
+      key: 'diamond',
+      label: 'ダイヤショップ',
+      short: 'ダイヤショップ',
+      sub: `所持 ${compactCount(gold)}`
+    }, 'big', React.createElement("img", {
+      src: "images/disc-icons/disc-stone-base.PNG",
+      alt: "",
+      draggable: false,
+      style: {
+        transform: 'scale(1.35)'
+      }
+    }))), React.createElement(PlaceRow, {
+      cols: shops.length <= 3 ? shops.length : 2
+    }, shops.map(x => tile(x, 'small')))));
+  })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
     balances: marketSection === 'diamond' ? [{
       currency: 'diamond',
       value: gold
@@ -299063,13 +299037,16 @@ const CardStatusSheet = ({
 }, React.createElement("div", {
   className: "w-full max-w-sm rounded-2xl border-2 border-amber-300/80 bg-slate-950/95 p-3 text-slate-100"
 }, React.createElement("div", {
-  className: "mb-2 text-[15px] font-black",
+  className: "mb-2 flex items-start gap-2"
+}, React.createElement("span", {
+  className: "min-w-0 flex-1 text-[16px] font-black",
   style: JA_WRAP_STYLE
-}, name, "にかかっている効果"), React.createElement(CardStatusList, {
+}, name, "にかかっている効果"), React.createElement("span", {
+  "aria-hidden": "true",
+  className: "shrink-0 text-[16px] font-black leading-none text-slate-400"
+}, "✕")), React.createElement(CardStatusList, {
   list: list
-}), React.createElement("div", {
-  className: "mt-2 text-right text-[10px] font-bold text-slate-400"
-}, "タップで閉じる")));
+})));
 const cardBigHeight = n => {
   const k = Math.max(1, n || 1);
   return `min(${k > 1 ? 30 : 38}vh, 300px, calc((100vw - ${32 + 6 * (k - 1)}px) / ${k} * 1.4))`;
@@ -302727,8 +302704,9 @@ const CardBattleBoard = ({
       className: "mt-1 block text-center text-[28px] font-black leading-tight text-amber-200 [text-shadow:0_3px_0_#7c2d12]",
       style: JA_WRAP_STYLE
     }, jaWrap(head)), React.createElement("span", {
-      className: "absolute bottom-5 text-[12px] font-bold text-white/70"
-    }, "タップで盤面を見る"));
+      "aria-hidden": "true",
+      className: "absolute bottom-5 right-5 animate-bounce text-[20px] leading-none text-white/80"
+    }, "▼"));
   })(), endFx && React.createElement("div", {
     "data-card-end-fx": st.winner === CARD_ME ? 'win' : 'lose',
     role: "button",
@@ -302750,8 +302728,9 @@ const CardBattleBoard = ({
     className: `relative mt-2 rounded-xl bg-slate-950/70 px-4 py-1 text-center text-[15px] font-black [text-shadow:0_2px_4px_rgba(0,0,0,.8)] ${st.winner === CARD_ME ? 'text-white' : 'text-slate-300'}`,
     style: JA_LABEL_STYLE
   }, st.winner === CARD_ME ? `${who.name}に勝った！` : 'おしかった！ もう1回いってみよう'), React.createElement("span", {
-    className: "absolute bottom-5 text-[12px] font-bold text-white/70"
-  }, "タップで次へ")), cutIn && React.createElement(CardCutIn, {
+    "aria-hidden": "true",
+    className: "absolute bottom-5 right-5 animate-bounce text-[20px] leading-none text-white/80"
+  }, "▼")), cutIn && React.createElement(CardCutIn, {
     key: cutIn.key,
     db: db,
     cut: cutIn
@@ -302810,10 +302789,15 @@ const CardBattleBoard = ({
       right: 'calc(min(42%, 420px) + 8px)'
     } : undefined
   }, React.createElement("div", {
+    className: "flex items-start gap-2"
+  }, React.createElement("span", {
     "data-card-fit": true,
-    className: "text-[14px] font-black text-rose-200",
+    className: "min-w-0 flex-1 text-[16px] font-black text-rose-200",
     style: JA_WRAP_STYLE
-  }, jaWrap(`${who.name}のターンにしたこと`)), React.createElement("ol", {
+  }, jaWrap(`${who.name}のターンにしたこと`)), React.createElement("span", {
+    "aria-hidden": "true",
+    className: "shrink-0 text-[16px] font-black leading-none text-slate-400"
+  }, "✕")), React.createElement("ol", {
     className: "mt-1 space-y-0.5"
   }, turnSummary.lines.map((t, i) => React.createElement("li", {
     key: i,
@@ -302821,10 +302805,8 @@ const CardBattleBoard = ({
     className: "text-[13px] font-bold leading-snug text-white",
     style: JA_WRAP_STYLE
   }, i + 1, ". ", jaWrap(t)))), React.createElement("div", {
-    className: "mt-2 flex items-center justify-between gap-2"
+    className: "mt-2 flex items-center justify-end gap-2"
   }, React.createElement("span", {
-    className: "text-[11px] font-bold text-slate-400"
-  }, "タップで閉じる"), React.createElement("span", {
     role: "button",
     "data-card-log-open": true,
     onClick: e => {
@@ -307050,31 +307032,28 @@ const CardBattleScreen = ({
       "data-card-options-quick": true,
       "data-card-setting": "quickAutoStart",
       className: "mt-2.5 border-t border-white/10 pt-2.5"
-    }, React.createElement("b", {
-      className: "block text-[12px] font-black text-slate-200"
-    }, "裏のクイック周回"), React.createElement("div", {
-      className: "mt-2 flex items-center gap-2"
-    }, React.createElement("span", {
-      className: "min-w-0 flex-1 text-[12px] font-bold leading-snug text-slate-200",
-      style: JA_LABEL_STYLE
-    }, jaWrap('MFバトルカードを開いたら自動で始める')), React.createElement("button", {
-      type: "button",
+    }, React.createElement(LampToggle, {
       "data-card-quick-auto": true,
-      "aria-pressed": save.settings.quickAutoStart,
-      onClick: () => {
+      on: !!save.settings.quickAutoStart,
+      onChange: v => {
         Audio_.fgSe.tap();
         void persist({
           settings: {
             ...save.settings,
-            quickAutoStart: !save.settings.quickAutoStart
+            quickAutoStart: v
           }
         });
       },
-      className: `min-h-[36px] shrink-0 rounded-full border px-3 text-[11px] font-black ${save.settings.quickAutoStart ? 'border-emerald-300 bg-emerald-700/85 text-white' : 'border-white/25 bg-slate-900/75 text-slate-200'}`
-    }, save.settings.quickAutoStart ? 'ON' : 'OFF')), React.createElement("p", {
-      className: "mt-1.5 text-[10px] font-bold leading-snug text-slate-400",
+      label: "裏のクイック周回",
+      sub: "開いたら自動で始める",
+      style: {
+        display: 'flex',
+        width: '100%'
+      }
+    }), React.createElement("p", {
+      className: "mt-1.5 text-[11px] font-bold leading-snug text-slate-400",
       style: JA_WRAP_STYLE
-    }, jaWrap('ONにすると、MFバトルカードを開いたときに、裏でクイックの∞周回を始めます。負けたときは、少しおいて1周目から始め直します。編成は、AUTO設定の「モンヒロビート中に回すクイック周回」と同じです')), !quickAutoReady && React.createElement("p", {
+    }, jaWrap('編成はAUTO設定の「モンヒロビート中に回すクイック周回」と同じです')), !quickAutoReady && React.createElement("p", {
       "data-card-quick-auto-needs": true,
       className: "mt-1 text-[10px] font-bold leading-snug text-amber-200",
       style: JA_WRAP_STYLE
@@ -307158,42 +307137,38 @@ const CardBattleScreen = ({
     }, cardTalkOpen() && React.createElement("div", {
       "data-card-ai-talk-panel": true,
       className: SCREEN_PANEL_CLASS
-    }, React.createElement("div", {
-      className: "flex items-center gap-2"
-    }, React.createElement("b", {
-      className: "min-w-0 flex-1 text-[13px] font-black text-white"
-    }, "助手のおしゃべり(AI)"), React.createElement("button", {
-      type: "button",
+    }, React.createElement(LampToggle, {
       "data-card-ai-talk": true,
-      "aria-pressed": aiTalk,
-      onClick: () => {
+      on: !!aiTalk,
+      onChange: () => {
         Audio_.fgSe.tap();
         toggleAiTalk();
       },
-      className: `min-h-[36px] shrink-0 rounded-full border px-3 text-[11px] font-black ${aiTalk ? 'border-emerald-300 bg-emerald-700/85 text-white' : 'border-white/25 bg-slate-900/75 text-slate-200'}`
-    }, aiTalk ? 'ON' : 'OFF')), React.createElement("p", {
-      className: "mt-1.5 text-[10px] font-bold leading-snug text-slate-400",
-      style: JA_WRAP_STYLE
-    }, jaWrap('ONにすると、対戦のあと・対戦の山場・デッキ相談で、助手がその場に合わせたひとことを話します。うまく届かないときは、いつものセリフになります'))), cardGrowStyleOn() && cardTalkOpen() && React.createElement("div", {
+      label: "助手のおしゃべり(AI)",
+      sub: "その場に合わせたひとこと",
+      style: {
+        display: 'flex',
+        width: '100%'
+      }
+    })), cardGrowStyleOn() && cardTalkOpen() && React.createElement("div", {
       "data-card-ai-deck-panel": true,
       className: SCREEN_PANEL_CLASS
-    }, React.createElement("div", {
-      className: "flex items-center gap-2"
-    }, React.createElement("b", {
-      className: "min-w-0 flex-1 text-[13px] font-black text-white"
-    }, "助手のデッキ(AI)"), React.createElement("button", {
-      type: "button",
+    }, React.createElement(LampToggle, {
       "data-card-ai-deck": true,
-      "aria-pressed": aiDeckOn,
-      onClick: () => {
+      on: !!aiDeckOn,
+      onChange: () => {
         Audio_.fgSe.tap();
         const next = !aiDeckOn;
         setAiDeckOn(next);
         void cardSaveAiDeck(next);
       },
-      className: `min-h-[36px] shrink-0 rounded-full border px-3 text-[11px] font-black ${aiDeckOn ? 'border-emerald-300 bg-emerald-700/85 text-white' : 'border-white/25 bg-slate-900/75 text-slate-200'}`
-    }, aiDeckOn ? 'ON' : 'OFF')), React.createElement("p", {
-      className: "mt-1.5 text-[10px] font-bold leading-snug text-slate-400",
+      label: "助手のデッキ(AI)",
+      style: {
+        display: 'flex',
+        width: '100%'
+      }
+    }), React.createElement("p", {
+      className: "mt-1.5 text-[11px] font-bold leading-snug text-slate-400",
       style: JA_WRAP_STYLE
     }, jaWrap('ONにすると、助手がときどき自分でデッキを組み直します。OFFでも助手のデッキは少しずつ変わります'))), CARD_SETTING_GROUPS.map(g => React.createElement(React.Fragment, {
       key: g.title

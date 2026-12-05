@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3d296bf598668733
+// generated-sha256: a0d77ff866205301
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -47383,45 +47383,35 @@ function BreederMarketScreen({
   return (
     <div data-mh-screen className={SCREEN_SHELL_CLASS}>
       <ScreenHead title={headerTitle} accent="text-amber-400" onBack={handleBack}
-        icon={marketSection?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:<ShoppingBag size={20}/>}/>
+        icon={marketSection?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
       <div className="shrink-0 w-full max-w-md mx-auto mb-2">{marketSection==='card'
         ? <AssistantBubble key="card-shop" assistantId="mua" line={cardShopLine.t} expression={cardShopLine.e} compact collapseKey="market:card"/>
         // 売り場ごとにひとことを変える(ダイヤが足りない話は、入口とダイヤショップだけ。2026-10-26)。key で売り場を替えたときに選び直す
         : <AssistantBubble key={`market-${marketSection||'top'}`} scene="market" compact collapseKey={`market:${marketSection||'top'}`} condition={({breeder:'shopBreeder',exchange:'shopExchange',event:'shopEvent'})[marketSection]||(Number.isFinite(CHEAPEST_GOLD_ITEM_COST)&&gold<CHEAPEST_GOLD_ITEM_COST?'lowGold':null)}/>}</div>
 
-      {!marketSection&&<div data-market-top className={`relative ${SCREEN_LIST_CLASS}`}>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-4 top-1 h-60 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-amber-500/5 to-violet-500/10 blur-2xl"/>
-        {/* 入口は1列の横長の札にして画面の下まで並べる(r1119-155 案A。2列だと下半分が空いていた)。名前は1行 */}
-        <div data-market-top-list className="relative grid min-h-full grid-cols-1 auto-rows-fr gap-2.5 pt-1 pb-2">
-          {[
-            // 所持数は9桁(1億)から縮めて出す(N5)。細かい数は各ショップの中の大きな欄で見られる
-            {key:'diamond',emoji:'💎',label:'ダイヤショップ',titleLines:['ダイヤ','ショップ'],value:compactCount(gold),hint:costumeItems.length?'円盤石・アシスト・アイテム・着替えが買える':'円盤石・アシスト・アイテムが買える',border:'border-cyan-400/35',title:'text-cyan-200',arrow:'text-cyan-300/80'},
-            {key:'breeder',emoji:'🪙',label:'ブリーダーP交換所',titleLines:['ブリーダーP','交換所'],value:compactCount(breederPoints),hint:'アイコン・フレームが買える(Pはレベルアップで獲得)',border:'border-amber-400/35',title:'text-amber-200',arrow:'text-amber-300/80'},
-            {key:'exchange',emoji:'🔄',label:'アイテム交換所',titleLines:['アイテム','交換所'],value:`🌈${ownedItemCount(ownedItems,BREAKTHROUGH_ITEM_ID).toLocaleString()}`,hint:'プシュケー・勇者の証と交換',border:'border-emerald-400/35',title:'text-emerald-200',arrow:'text-emerald-300/80'},
-            {key:'event',emoji:'🎟️',label:'ビートP交換所',titleLines:['ビートP','交換所'],value:compactCount(safeEventPoints),hint:'円盤石・アシストなどと交換',border:'border-violet-400/35',title:'text-violet-200',arrow:'text-violet-300/80'},
-            ...(cardShop?[{key:'card',emoji:'🃏',label:'MFバトルカード',titleLines:['MFバトル','カード'],value:`🎟️${compactCount(cardShop.point)}`,hint:'ビートPでパックなど',border:'border-orange-400/35',title:'text-orange-200',arrow:'text-orange-300/80'}]:[]),
-          ].map(section=>(
-            <button
-              key={section.key}
-              data-market-section={section.key}
-              aria-label={section.label}
-              onClick={()=>setMarketSection(section.key)}
-              className={`relative flex min-h-[76px] items-center gap-3.5 rounded-2xl border ${section.border} bg-slate-950/70 py-3 pl-4 pr-9 text-left active:scale-[.98] [@media(orientation:portrait)]:gap-4`}
-            >
-              <span aria-hidden="true" className="shrink-0 text-[34px] leading-none [@media(orientation:portrait)_and_(min-height:700px)]:text-[46px]">{section.emoji}</span>
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className={`whitespace-nowrap text-[15px] font-black leading-tight ${section.title} [@media(orientation:portrait)_and_(min-height:700px)]:text-[17px]`}>{section.label}</span>
-                <span className="text-[11px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(section.hint)}</span>
-              </span>
-              <span className="flex shrink-0 flex-col items-end">
-                <span className="text-[10px] font-black text-slate-400">所持</span>
-                <span className="font-mono text-[22px] font-black leading-tight text-white [@media(orientation:portrait)_and_(min-height:700px)]:text-[28px]">{section.value!==null?section.value:' '}</span>
-              </span>
-              <span aria-hidden="true" className={`absolute right-3 top-1/2 -translate-y-1/2 text-xl font-black ${section.arrow}`}>›</span>
-            </button>
-          ))}
-        </div>
-      </div>}
+      {/* マーケットの入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は絵文字 + 名前 + 説明 + 所持 + 「›」の同じ札が4つと、
+          紫〜水色のぼかしだった。市場の絵(HOME の看板の原本)を主役に置き、入口は屋台と同じ木の板にした:
+          いちばん使うダイヤショップ(大きい板・円盤石の絵)→ 交換所(小さい板)。所持は板の一言に1行で出す。
+          板の字は短くし、正式な名前は aria-label に渡す(読み上げ・検査・撮る道具はそれで探す)。押した先は前と同じ。部品は 41-place-ui.jsx */}
+      {!marketSection&&<PlaceHero src="images/home/market-scene.webp" pos="50% 42%" className="short w-full max-w-md mx-auto" data-market-hero/>}
+      {!marketSection&&(()=>{
+        // 所持数は9桁(1億)から縮めて出す(N5)。細かい数は各ショップの中の大きな欄で見られる
+        const shops=[
+          {key:'breeder',label:'ブリーダーP交換所',short:'ブリーダーP',sub:`所持 ${compactCount(breederPoints)}`},
+          {key:'exchange',label:'アイテム交換所',short:'アイテム交換',sub:`プシュケー ${compactCount(ownedItemCount(ownedItems,BREAKTHROUGH_ITEM_ID))}`},
+          {key:'event',label:'ビートP交換所',short:'ビートP',sub:`所持 ${compactCount(safeEventPoints)}`},
+          ...(cardShop?[{key:'card',label:'MFバトルカード',short:'MFバトルカード',sub:`ビートP ${compactCount(cardShop.point)}`}]:[]),
+        ];
+        const tile=(x,shape,pic=null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
+        return <div data-market-top className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`}>
+          <div data-market-top-list>
+            <PlaceRow cols={1}>
+              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',<img src="images/disc-icons/disc-stone-base.PNG" alt="" draggable={false} style={{transform:'scale(1.35)'}}/>)}
+            </PlaceRow>
+            <PlaceRow cols={shops.length<=3?shops.length:2}>{shops.map(x=>tile(x,'small'))}</PlaceRow>
+          </div>
+        </div>;
+      })()}
 
       {marketSection&&<>
         {/* カード売り場の所持ビートPは、タブの下へ(パックのタブはガチャポイントと同じ帯。2026-10-29 社長 案B) */}
@@ -135601,9 +135591,11 @@ const CardStatusList = ({ list }) => (!list || !list.length ? null : (
 const CardStatusSheet = ({ name, list, onClose }) => (
   <div data-card-status-sheet onClick={onClose} className="fixed inset-0 flex items-center justify-center bg-black/60 px-4" style={{ ...cardSafePad('.5rem'), zIndex: MODAL_Z.dialog }}>
     <div className="w-full max-w-sm rounded-2xl border-2 border-amber-300/80 bg-slate-950/95 p-3 text-slate-100">
-      <div className="mb-2 text-[15px] font-black" style={JA_WRAP_STYLE}>{name}にかかっている効果</div>
+      <div className="mb-2 flex items-start gap-2">
+        <span className="min-w-0 flex-1 text-[16px] font-black" style={JA_WRAP_STYLE}>{name}にかかっている効果</span>
+        <span aria-hidden="true" className="shrink-0 text-[16px] font-black leading-none text-slate-400">✕</span>
+      </div>
       <CardStatusList list={list}/>
-      <div className="mt-2 text-right text-[10px] font-bold text-slate-400">タップで閉じる</div>
     </div>
   </div>
 );
@@ -137874,7 +137866,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
             <span className="text-[11px] font-black tracking-widest text-amber-200/80">決着</span>
             <span data-card-watch-over-sub className="mt-1 text-center text-[15px] font-black text-white" style={JA_WRAP_STYLE}>{jaWrap(sub)}</span>
             <b data-card-watch-over-head className="mt-1 block text-center text-[28px] font-black leading-tight text-amber-200 [text-shadow:0_3px_0_#7c2d12]" style={JA_WRAP_STYLE}>{jaWrap(head)}</b>
-            <span className="absolute bottom-5 text-[12px] font-bold text-white/70">タップで盤面を見る</span>
+            <span aria-hidden="true" className="absolute bottom-5 right-5 animate-bounce text-[20px] leading-none text-white/80">▼</span>
           </div>
         );
       })()}
@@ -137886,7 +137878,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
           <b data-card-end-title className={`mh-card-end-title relative block font-black italic leading-none ${st.winner === CARD_ME ? 'text-amber-200 [-webkit-text-stroke:2px_#7c2d12] [text-shadow:0_6px_0_#7c2d12,0_0_40px_rgba(251,191,36,.9)]' : 'text-slate-300 [text-shadow:0_4px_0_#0f172a]'}`}
             style={{ fontSize: st.winner === CARD_ME ? 'clamp(64px, 22vw, 96px)' : 'clamp(44px, 15vw, 64px)' }}>{st.winner === CARD_ME ? 'WIN!' : 'LOSE'}</b>
           <span className={`relative mt-2 rounded-xl bg-slate-950/70 px-4 py-1 text-center text-[15px] font-black [text-shadow:0_2px_4px_rgba(0,0,0,.8)] ${st.winner === CARD_ME ? 'text-white' : 'text-slate-300'}`} style={JA_LABEL_STYLE}>{st.winner === CARD_ME ? `${who.name}に勝った！` : 'おしかった！ もう1回いってみよう'}</span>
-          <span className="absolute bottom-5 text-[12px] font-bold text-white/70">タップで次へ</span>
+          <span aria-hidden="true" className="absolute bottom-5 right-5 animate-bounce text-[20px] leading-none text-white/80">▼</span>
         </div>
       )}
       {/* 倒れたときの帯(改良の案 B・カゲあつくん 4・9)。番の帯より下・指の操作は帯の外では下へ通す。
@@ -137922,10 +137914,12 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
           // 横の画面は、左の盤のまんなかへ小さく出す(右の手札にかからない。もとは盤の上の段と案内に大きく重なった。QA 2)
           className={`mh-card-big absolute z-[54] overflow-y-auto rounded-2xl border-2 border-rose-300/80 bg-slate-950/95 text-left shadow-2xl ${wide ? 'left-2 top-[34%] max-h-[42%] p-2' : 'inset-x-3 top-[18%] mx-auto max-h-[56%] max-w-md p-3'}`}
           style={wide ? { right: 'calc(min(42%, 420px) + 8px)' } : undefined}>
-          <div data-card-fit className="text-[14px] font-black text-rose-200" style={JA_WRAP_STYLE}>{jaWrap(`${who.name}のターンにしたこと`)}</div>
+          <div className="flex items-start gap-2">
+            <span data-card-fit className="min-w-0 flex-1 text-[16px] font-black text-rose-200" style={JA_WRAP_STYLE}>{jaWrap(`${who.name}のターンにしたこと`)}</span>
+            <span aria-hidden="true" className="shrink-0 text-[16px] font-black leading-none text-slate-400">✕</span>
+          </div>
           <ol className="mt-1 space-y-0.5">{turnSummary.lines.map((t, i) => <li key={i} data-card-fit className="text-[13px] font-bold leading-snug text-white" style={JA_WRAP_STYLE}>{i + 1}. {jaWrap(t)}</li>)}</ol>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-slate-400">タップで閉じる</span>
+          <div className="mt-2 flex items-center justify-end gap-2">
             <span role="button" data-card-log-open onClick={(e) => { e.stopPropagation(); setTurnSummary(null); setLogSheet(true); }} className="whitespace-nowrap rounded-lg bg-violet-700 px-2.5 py-1 text-[12px] font-black text-white">記録を見る</span>
           </div>
         </button>
@@ -140040,13 +140034,9 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
     );
     const quickAutoPanel = (
           <div data-card-options-quick data-card-setting="quickAutoStart" className="mt-2.5 border-t border-white/10 pt-2.5">
-            <b className="block text-[12px] font-black text-slate-200">裏のクイック周回</b>
-            <div className="mt-2 flex items-center gap-2">
-              <span className="min-w-0 flex-1 text-[12px] font-bold leading-snug text-slate-200" style={JA_LABEL_STYLE}>{jaWrap('MFバトルカードを開いたら自動で始める')}</span>
-              <button type="button" data-card-quick-auto aria-pressed={save.settings.quickAutoStart} onClick={() => { Audio_.fgSe.tap(); void persist({ settings: { ...save.settings, quickAutoStart: !save.settings.quickAutoStart } }); }}
-                className={`min-h-[36px] shrink-0 rounded-full border px-3 text-[11px] font-black ${save.settings.quickAutoStart ? 'border-emerald-300 bg-emerald-700/85 text-white' : 'border-white/25 bg-slate-900/75 text-slate-200'}`}>{save.settings.quickAutoStart ? 'ON' : 'OFF'}</button>
-            </div>
-            <p className="mt-1.5 text-[10px] font-bold leading-snug text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('ONにすると、MFバトルカードを開いたときに、裏でクイックの∞周回を始めます。負けたときは、少しおいて1周目から始め直します。編成は、AUTO設定の「モンヒロビート中に回すクイック周回」と同じです')}</p>
+            <LampToggle data-card-quick-auto on={!!save.settings.quickAutoStart} onChange={(v) => { Audio_.fgSe.tap(); void persist({ settings: { ...save.settings, quickAutoStart: v } }); }}
+              label="裏のクイック周回" sub="開いたら自動で始める" style={{ display: 'flex', width: '100%' }}/>
+            <p className="mt-1.5 text-[11px] font-bold leading-snug text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('編成はAUTO設定の「モンヒロビート中に回すクイック周回」と同じです')}</p>
             {!quickAutoReady && <p data-card-quick-auto-needs className="mt-1 text-[10px] font-bold leading-snug text-amber-200" style={JA_WRAP_STYLE}>{jaWrap('AUTO設定で、勇者モン・配置距離・難易度の3つを決めると使えます')}</p>}
           </div>
     );
@@ -140094,23 +140084,16 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
         <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>
           {cardTalkOpen() && (
             <div data-card-ai-talk-panel className={SCREEN_PANEL_CLASS}>
-              <div className="flex items-center gap-2">
-                <b className="min-w-0 flex-1 text-[13px] font-black text-white">助手のおしゃべり(AI)</b>
-                <button type="button" data-card-ai-talk aria-pressed={aiTalk} onClick={() => { Audio_.fgSe.tap(); toggleAiTalk(); }}
-                  className={`min-h-[36px] shrink-0 rounded-full border px-3 text-[11px] font-black ${aiTalk ? 'border-emerald-300 bg-emerald-700/85 text-white' : 'border-white/25 bg-slate-900/75 text-slate-200'}`}>{aiTalk ? 'ON' : 'OFF'}</button>
-              </div>
-              <p className="mt-1.5 text-[10px] font-bold leading-snug text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('ONにすると、対戦のあと・対戦の山場・デッキ相談で、助手がその場に合わせたひとことを話します。うまく届かないときは、いつものセリフになります')}</p>
+              <LampToggle data-card-ai-talk on={!!aiTalk} onChange={() => { Audio_.fgSe.tap(); toggleAiTalk(); }}
+                label="助手のおしゃべり(AI)" sub="その場に合わせたひとこと" style={{ display: 'flex', width: '100%' }}/>
             </div>
           )}
           {cardGrowStyleOn() && cardTalkOpen() && (
             <div data-card-ai-deck-panel className={SCREEN_PANEL_CLASS}>
-              <div className="flex items-center gap-2">
-                <b className="min-w-0 flex-1 text-[13px] font-black text-white">助手のデッキ(AI)</b>
-                <button type="button" data-card-ai-deck aria-pressed={aiDeckOn} onClick={() => { Audio_.fgSe.tap(); const next = !aiDeckOn; setAiDeckOn(next); void cardSaveAiDeck(next); }}
-                  className={`min-h-[36px] shrink-0 rounded-full border px-3 text-[11px] font-black ${aiDeckOn ? 'border-emerald-300 bg-emerald-700/85 text-white' : 'border-white/25 bg-slate-900/75 text-slate-200'}`}>{aiDeckOn ? 'ON' : 'OFF'}</button>
-              </div>
+              <LampToggle data-card-ai-deck on={!!aiDeckOn} onChange={() => { Audio_.fgSe.tap(); const next = !aiDeckOn; setAiDeckOn(next); void cardSaveAiDeck(next); }}
+                label="助手のデッキ(AI)" style={{ display: 'flex', width: '100%' }}/>
               {/* ★見出し・説明は社長の「この文で」待ちの案 */}
-              <p className="mt-1.5 text-[10px] font-bold leading-snug text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('ONにすると、助手がときどき自分でデッキを組み直します。OFFでも助手のデッキは少しずつ変わります')}</p>
+              <p className="mt-1.5 text-[11px] font-bold leading-snug text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('ONにすると、助手がときどき自分でデッキを組み直します。OFFでも助手のデッキは少しずつ変わります')}</p>
             </div>
           )}
           {/* 対戦中の設定(社長 2026-10-25「オプションでバトル中の設定関係を各種作って」)。並べ方・名前はモンヒロバトルの「バトルの見た目」と同じ形(題・説明・選択肢の名前と一言)。
