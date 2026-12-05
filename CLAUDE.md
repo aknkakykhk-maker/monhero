@@ -104,8 +104,8 @@ node tools/run-checks.js --changed       # 変更から要る検査を選んで�
 必ず入る4つ: `check-syntax.js`(構文) / `undefined-reference-check.js`(見えない変数) /
 `jsx-text-brace-check.js`(「{」「}」が文字で出る) / `render-error-check.js`(開いて真っ白にならない)。
 
-- 絵やアイコンを差し替え・追加したら `node tools/build.js` のあと `node tools/image-asset-check.js`
-- HOMEの配置を触ったら `node tools/home-layout-check.js`。表示が絡む改修は画面ごとの見た目チェックも通す
+- 絵やアイコンを差し替え・足したら `node tools/build.js` のあと `node tools/image-asset-check.js`
+- HOMEの配置を触ったら `node tools/home-layout-check.js`。画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 
 ### ⑦ 既存のデータは絶対に壊さない
 

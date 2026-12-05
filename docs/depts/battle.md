@@ -1,6 +1,6 @@
 # バトル部(モンヒロバトル)の手引き
 
-<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->
+<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->
 
 部長: ジンくん / 受け持ち: モンヒロバトル(難易度とルール・敵・戦闘画面・演出・タクティクス・レイドのジャック・編成・結果)
 
@@ -59,10 +59,11 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/battle から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
 
 ## 関係する決まり
 
+- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 - 敵の数字・まだ出ていない敵は更新履歴・ヘルプに書かない(ネタバレ)
 - ランキング対象外の遊び方(スキップチケット・クイック)は、送信しないだけでなく自己ベストも上書きしない(CLAUDE.md ⑦)
 - 数字の釣り合いは自分で決めず、案を窓口へ

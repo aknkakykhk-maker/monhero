@@ -1,6 +1,6 @@
 # ビート部(モンヒロビート)の手引き
 
-<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->
+<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->
 
 部長: テンポくん / 受け持ち: モンヒロビート(曲えらび・演奏・判定・マルチ・ランキング・相棒・助手とのセッション)、譜面生成ツール、曲の音源
 
@@ -42,10 +42,11 @@ node tools/ctx.js brief               いまの状態
 
 - node tools/run-checks.js --changed(tools/mode・tools/audio から選ばれる)
 - 新曲: rhythm-song-add スキルの検査の並び
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
 
 ## 関係する決まり
 
+- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 - 配信中の曲の譜面を作り直さない・既存の解析を作り直さない(CLAUDE.md ⑩-2)。イベント対象曲の譜面は開催中に触らない
 - 新曲は rhythm-song-add スキルを最後まで通す。聞き返すのは難易度だけ
 - D/rhythm-mode.js(1.3MB)・docs/spec/RHYTHM_MODE.md(0.5MB)・tools/mode/authoring/*.json は開かない。node tools/ctx.js doc / read で切り出す

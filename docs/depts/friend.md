@@ -1,6 +1,6 @@
 # 助手部オトズレ(フレンドの家・フレンド)の手引き
 
-<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->
+<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->
 
 部長: オトズレ / 受け持ち: フレンドの家(助手の行き来・場面)とフレンド機能(一覧・申請・通信)
 
@@ -28,10 +28,11 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/friends・tools/assistant から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
 
 ## 関係する決まり
 
+- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 - フレンドの通信は Supabase。表・関数を変える SQL は自分で流さず、本文を窓口へ。変えたら ミハリ確認が要る
 - ほかのプレイヤーの個人の情報を画面・ログに出さない
 

@@ -1,6 +1,6 @@
 # 助手部オクリモノ(贈り物・道具・家具)の手引き
 
-<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->
+<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->
 
 部長: オクリモノ / 受け持ち: 助手ライフの贈り物(買って贈る)・道具・家具
 
@@ -27,10 +27,11 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/assistant から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
 
 ## 関係する決まり
 
+- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 - ダイヤ・ポイントが減る/増える所は保存データ。新しいキーに足す。変えたら ミハリ確認が要る
 - 値段・ごほうびの数字は自分で決めず、案を窓口へ
 

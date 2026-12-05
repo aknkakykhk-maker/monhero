@@ -1,6 +1,6 @@
 # カード部(MFバトルカード)の手引き
 
-<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->
+<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->
 
 部長: ソランドくん / 受け持ち: MFバトルカード(対戦・デッキ・パック・マルチ・リプレイ・観戦・大会・カップ・ランキング・助手の台詞)
 
@@ -45,10 +45,11 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/card から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
 
 ## 関係する決まり
 
+- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 - 大会用の game.js を変えたら、窓口へ「card-tournament-run の配り直し」を頼む(部は Supabase に触れない)
 - カードの数字・ルールの釣り合いは自分で決めず、案を窓口へ
 - ランキング・戦績の送信を変えるときは ミハリ確認が要る(node tools/ctx.js gate が判定)

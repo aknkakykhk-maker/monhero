@@ -55,7 +55,9 @@ for (let i = 1; i <= 4; i++) {
   const g = (st, k) => Object.values(SUC.preview(st, { kind: 'train', stat: k }).gain).reduce((t, v) => t + v, 0); // その札の伸びの合計(1つずつだと丸めで同じに見える)
   if (!(g(on, 'wise') > g(off, 'wise') && g(on, 'tough') > g(off, 'tough'))) bad('かしこさ・丈夫さのトレーニングが伸びやすくなっていない');
   if (!(g(on, 'pow') < g(off, 'pow') && g(on, 'eva') < g(off, 'eva'))) bad('ちから・回避のトレーニングが伸びにくくなっていない');
-  if (!(g(on, 'life') === g(off, 'life') && g(on, 'hit') === g(off, 'hit'))) bad('ライフ・命中のトレーニングの伸びが変わってしまう');
+  // r1205-013 から印のある あつは組み合わせ(いっしょに上がる能力)が切と違うので、主の能力の伸びだけを比べる
+  const gm = (st, k) => SUC.preview(st, { kind: 'train', stat: k }).gain[k] || 0;
+  if (!(gm(on, 'life') === gm(off, 'life') && gm(on, 'hit') === gm(off, 'hit'))) bad('ライフ・命中のトレーニングの伸びが変わってしまう');
   const ax = mk({ aidSkill3: true, atsuArrange3: true });
   if ('ax3' in ax || SUC.ax3Can(ax) !== null) bad('あつの育成が声援・一撃の項目(ax3)を持ってしまう');
 }

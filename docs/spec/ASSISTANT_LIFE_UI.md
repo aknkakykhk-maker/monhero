@@ -1,5 +1,7 @@
 # 助手ライフの画面の決まり(ASSISTANT_LIFE_UI)
 
+> **ゲーム全体の見た目の決まりは `ui-rules` スキル([`.claude/skills/ui-rules/SKILL.md`](../../.claude/skills/ui-rules/SKILL.md)・2026-12-05 r1205-021)。** 画面を作る・直す前に先にそちらを読む。段(字の大きさ・角・余白・色の役)が食い違ったらスキルに寄せる。
+
 - 状態: 段6(2026-11-21 ナカヨシ)で型の部品を作り、段7で家・段8で部屋(2026-11-22)を載せた。町は段9…
 - 元: [`ASSISTANT_LIFE.md`](ASSISTANT_LIFE.md) §5(画面の型と、いちばん押してほしい物)・配置図 [`overhaul-design/`](../progress/assistant-life/overhaul-design/README.md)
 - 考え方は [`MONSUC_UI.md`](MONSUC_UI.md) にそろえる(1画面に主なボタンは1つ・大きさは決まった段だけ・色はモンサクと同じ紺の地と桃→橙)
