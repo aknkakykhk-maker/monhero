@@ -23,6 +23,7 @@ const path = require('path');
 const http = require('http');
 const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
+// SHOT_SCROLL=mid|bottom … 送れる所を真ん中・下まで送ってから撮る
 // SHOT_REV=<コミット> … ゲームの画面だけその版から配る(社長の指摘の較正。tools/browser/serve-rev.js)
 const serveRev = require('./serve-rev');
 const FROM_REV = serveRev.make(ROOT);
@@ -111,11 +112,25 @@ async function shootSize(size, server) {
   try {
     await prepareVeteran(s);
     // SHOT_MASU=1 … マスモンを8体入れて撮る(神殿の中の画面の一覧が空にならないように・2026-12-06 r1206-003)。ボットのまっさらなブラウザだけ
-    if (process.env.SHOT_MASU === '1') {
+    // SHOT_MASU=2 … 上の8体に、転生・超越・魂格進化に届いた3体と、虹のプシュケー・勇者の証を足す(選んだ後の画面を撮るため)
+    if (process.env.SHOT_MASU === '2') {
+      await s.page.addInitScript(() => { try { if (localStorage.getItem('mh_masu_mons')) return;
+        const now = Date.now();
+        localStorage.setItem('mh_shot_masu_extra', JSON.stringify([
+          { id: 'shot-r', baseId: 'Tiger', name: 'テンセイ', bondXp: 1e13, rebirthCount: 30, levelCap: 180, createdAt: now - 9000 },
+          { id: 'shot-t', baseId: 'Pixie', name: 'チョウエツ', bondXp: 1e13, rebirthCount: 35, levelCap: 400, createdAt: now - 9100 },
+          { id: 'shot-s', baseId: 'Suezo', name: 'シンカ', bondXp: 1e13, rebirthCount: 35, levelCap: 500, transcended: true, soulRankStage: 0, createdAt: now - 9200 },
+        ]));
+        const items = (() => { try { return JSON.parse(localStorage.getItem('mh_owned_items') || '{}') || {}; } catch (e) { return {}; } })();
+        localStorage.setItem('mh_owned_items', JSON.stringify({ ...items, rainbow_psyche: 6000, hero_proof: 30 }));
+      } catch (e) {} });
+    }
+    if (process.env.SHOT_MASU === '1' || process.env.SHOT_MASU === '2') {
       await s.page.addInitScript(() => { try { if (localStorage.getItem('mh_masu_mons')) return;
         const ids = [['Mocchi', 'モッチー'], ['Suezo', 'スエゾー'], ['Golem', 'ゴーレム'], ['Tiger', 'ライガー'], ['Ham', 'ハム'], ['Pixie', 'ピクシー'], ['Oboro', 'オボロゲソウ'], ['Zan', 'ザン']];
         const now = Date.now();
-        localStorage.setItem('mh_masu_mons', JSON.stringify(ids.map(([baseId, name], i) => ({ id: `shot-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 2500, 400][i], createdAt: now - i * 1000 }))));
+        const extra = (() => { try { const v = JSON.parse(localStorage.getItem('mh_shot_masu_extra') || '[]'); localStorage.removeItem('mh_shot_masu_extra'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
+        localStorage.setItem('mh_masu_mons', JSON.stringify([...ids.map(([baseId, name], i) => ({ id: `shot-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 2500, 400][i], createdAt: now - i * 1000 })), ...extra]));
       } catch (e) {} });
     }
     await s.boot();
@@ -131,6 +146,9 @@ async function shootSize(size, server) {
       await s.page.evaluate(() => { scrollTo(0, 0); document.querySelectorAll('*').forEach((e) => { if (e.scrollTop) e.scrollTop = 0; if (e.scrollLeft) e.scrollLeft = 0; }); }).catch(() => {});
       // 場面に afterTop があれば、頭へ戻したあとに走らせる(下まで送ってから撮る場面など)
       if (typeof sc.afterTop === 'function') await sc.afterTop(s).catch(() => {});
+      // SHOT_SCROLL=mid|bottom … 送れる所を真ん中・下まで送ってから撮る(長い一覧の下の方を見る。2026-12-06 設定の作り直し)
+      if (/^(mid|bottom)$/.test(process.env.SHOT_SCROLL || '')) await s.page.evaluate((v) => { document.querySelectorAll('*').forEach((e) => {
+        if (e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) e.scrollTop = v === 'bottom' ? e.scrollHeight : (e.scrollHeight - e.clientHeight) / 2; }); }, process.env.SHOT_SCROLL).catch(() => {});
       await s.wait(1200);
       const png = await s.page.screenshot().catch(() => null);
       if (!png) { add(sc, size, '開けなかった', '止め絵が撮れない', ''); continue; }

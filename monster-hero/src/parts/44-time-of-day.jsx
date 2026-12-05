@@ -209,20 +209,16 @@ const timeOfDayLabelAt = (now = Date.now()) => timeOfDayAt(now).label;
 // 設定の欄(設定画面の「画面テーマ」の下)
 const TimeOfDaySettingsPanel = () => {
   const st = useTimeOfDay();
+  // 入/切はランプ(ui-rules PARTS §10・r1205-064)。灯っている = 'on'。保存する値は前のまま 'on' / 'off'
   const row = (key, title, desc) => (
-    <div className="flex items-center gap-3 mt-2">
-      <div className="min-w-0 flex-1"><b className="block text-[12px] font-black text-slate-200">{title}</b><p className="text-[10px] font-bold leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(desc)}</p></div>
-      <div className="flex shrink-0 gap-1">
-        {['on', 'off'].map(v => (
-          <button key={v} type="button" data-time-of-day-setting={`${key}-${v}`} aria-pressed={st.settings[key] === v} onClick={() => timeOfDaySetSettings({ [key]: v })}
-            className={`min-h-[36px] min-w-[44px] rounded-xl border px-2 text-[11px] font-black ${st.settings[key] === v ? 'border-amber-300 bg-amber-300 text-slate-950' : 'border-slate-600 bg-slate-800 text-slate-300'}`}>{v === 'on' ? '入' : '切'}</button>
-        ))}
-      </div>
+    <div className="mt-2">
+      <LampToggle data-time-of-day-setting={key} on={st.settings[key] === 'on'} onChange={on => timeOfDaySetSettings({ [key]: on ? 'on' : 'off' })} label={title} style={{ width: '100%' }}/>
+      <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(desc)}</p>
     </div>
   );
   return (
     <div data-time-of-day-settings className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
-      <b className="block text-[13px] font-black text-slate-200">{st.slot.icon} 時間帯</b>
+      <b className="block text-[13px] font-black text-slate-200">時間帯</b>
       {row('mood', '時間帯で雰囲気を変える', '日本時間に合わせて、朝・昼・夕・夜で背景の色が変わります。')}
       {row('clock', 'いまの時刻を出す', 'ホームとプロフィールに、いまの時刻(日本時間)を小さく出します。')}
     </div>
