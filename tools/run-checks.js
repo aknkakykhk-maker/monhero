@@ -14,6 +14,10 @@
 //   オプション: --skip-file <ファイル>(1行1検査。# で始まる行は無視。その検査を回さない)
 //   オプション: --no-server(実ブラウザ検査用の配信を起動しない) --timeout <秒> --json <出力先>
 //   オプション: --whole-file(変えた行ではなく、変えたファイル全体で選ぶ) --fresh(前回この中身で通った検査も回し直す) --resume(--area でも続きから)
+//   2026-12-05 r1205-033: --changed は手元で約15分の分(必須・いつも回す・直した検査・FORCE・保存/ランキング/譜面の錠・変えた所に近い検査)だけ回し、
+//     残りは PR の CI「広い検査」(compiled-check.yml の wide-checks)が --changed --full で全部回す。
+//     オプション: --full(分けずに全部手元) --local-min N(手元の見込みの上限・分) --local-limit N(手元に足す近い検査の本数)
+//   node tools/run-checks.js --refresh-known-fail [--area <名前>] [--script a,b] [--from <main の結果.json>] … 元から落ちる一覧を main の結果から作り直す
 //   2026-12-04 r1204-047: 変えた行で選ぶ・続きから回す・ブラウザの検査は空きメモリを見て始める・main でも落ちる検査に印(run-checks-known-fail.json)。
 //     資料 docs/rules/BUILD_CHECKS.md「待ち時間を減らす5つの工夫」(版の印だけ変わった index.html・asset-manifest.json は生成物扱い)
 //   --changed は、検査が変えたファイルを名指しで読んでいれば必ず選び(上限の外)、ふつう組に分けて同時に回す(2026-11-11。
