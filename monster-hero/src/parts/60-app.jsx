@@ -249,6 +249,7 @@ function MonsterHeroGame() {
   const [rhythmFloor3dPref,setRhythmFloor3dPref]=useState(()=>rhythmFloor3dPreference());
   const [rhythmPreparePref,setRhythmPreparePref]=useState(()=>rhythmPreparePreference());
   const [rhythmCanvasHitsPref,setRhythmCanvasHitsPref]=useState(()=>rhythmCanvasHitsPreference());
+  const [rhythmStageCanvasPref,setRhythmStageCanvasPref]=useState(()=>rhythmStageCanvasPreference());
   const [rhythmHitSparkPref,setRhythmHitSparkPref]=useState(()=>rhythmHitSparkPreference());
   const [rhythmJudgmentSnapPref,setRhythmJudgmentSnapPref]=useState(()=>rhythmJudgmentSnapPreference());
   // デバッグ設定を一度でも開いた端末だけ、設定の画面にも入口を出す(2026-10-16 社長「デバッグモードがわかりづらい」)。
@@ -22903,6 +22904,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <section data-rhythm-input-rec-panel className="mb-3 rounded-2xl border border-amber-400/40 bg-amber-950/20 p-3"><h3 className="text-xs font-black text-amber-200">入力の記録（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-amber-100/80">「入」にすると、モンヒロビートの演奏中の指の動き（時刻・位置・接触の幅）と判定の出来事を端末の中だけに記録します。名前などは入りません。ランキングには影響しません。演奏が終わったら下のボタンで最後の1曲分をコピーして送ってください。</p><div className="mt-2 flex gap-2">{[[true,'入'],[false,'切']].map(([value,label])=><button key={label} type="button" data-rhythm-input-rec-pref={value?'on':'off'} aria-pressed={rhythmInputRecOn===value} onClick={()=>{try{RHYTHM_INPUT_REC.setEnabled(value);setRhythmInputRecOn(RHYTHM_INPUT_REC.enabled());}catch{}}} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmInputRecOn===value?'bg-amber-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div><button type="button" data-rhythm-input-rec-copy onClick={async()=>{let text='';let sum=null;try{RHYTHM_INPUT_REC.close();text=RHYTHM_INPUT_REC.text();sum=RHYTHM_INPUT_REC.summary();}catch{}if(!text){setRhythmInputRecMsg('まだ記録がありません（「入」にしてから1曲演奏してください）');return;}const info=sum?`（指の動き ${sum.touches||0}件・判定 ${sum.judges||0}件）`:'';try{await navigator.clipboard.writeText(text);setRhythmInputRecMsg(`コピーしました${info}`);}catch{setRhythmInputRecMsg('コピーできませんでした');}}} className="mt-2 min-h-[40px] w-full rounded-xl border border-amber-300/50 bg-slate-900 text-[11px] font-black text-amber-100">最後の演奏の記録をコピー</button>{rhythmInputRecMsg&&<p data-rhythm-input-rec-msg className="mt-1 text-[10px] font-bold text-amber-100">{rhythmInputRecMsg}</p>}</section>
             <section data-rhythm-judgment-snap-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">判定の文字の大きさの変わり方（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">判定の文字（PERFECT など）は判定ごとに大きさが違い、今は 0.12秒かけてなめらかに大きさを変えています（そのあいだ毎コマ画面の組み直しが起きます）。「1度で」は大きさをすぐに変えます。弾む動き・色・光は変わりません。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（1度で）'],['on','1度で'],['off','なめらかに']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-judgment-snap-pref={value||'default'} aria-pressed={rhythmJudgmentSnapPref===value} onClick={()=>setRhythmJudgmentSnapPref(rhythmJudgmentSnapSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmJudgmentSnapPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             <section data-rhythm-canvas-hits-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">叩いたときの光の描き方（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「canvas」は、ノーツを叩いたときに判定ラインで弾ける光を、ノーツと同じ canvas へ描きます（WebGL の描き方で使っている絵と同じ）。既定は canvas です。「画面の要素」は今までの描き方（光の部品を画面の要素として動かす。発熱の元になっていた）です。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（canvas）'],['canvas','canvas'],['dom','画面の要素']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-canvas-hits-pref={value||'default'} aria-pressed={rhythmCanvasHitsPref===value} onClick={()=>setRhythmCanvasHitsPref(rhythmCanvasHitsSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmCanvasHitsPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
+            {/* 試作「動く物を1枚の板へ描く」(2026-12-05・30-rhythm-stage-canvas.jsx)。既定は切。社長が実機で前と比べるための切り替え */}
+            <section data-rhythm-stage-canvas-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">動く物を1枚の板へ描く</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「入」は、指で押した道の光を、画面の部品ではなくノーツと同じ板へ描きます（見た目は同じ）。全曲に効きます。既定は入です（2026-12-06 から）。「切」で前の描き方に戻ります。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（入）'],['on','入'],['off','切']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-stage-canvas-pref={value||'default'} aria-pressed={rhythmStageCanvasPref===value} onClick={()=>setRhythmStageCanvasPref(rhythmStageCanvasSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmStageCanvasPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             <section data-rhythm-prepare-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">演奏前の準備（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「する」は、曲の最初のコマで初めて起きていた重い仕事（道の大きさを測る・ノーツの絵を描く準備）を、曲の前の幕のあいだに済ませます。準備が済むまで幕は閉じません（最長6秒）。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（する）'],['on','する'],['off','しない']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-prepare-pref={value||'default'} aria-pressed={rhythmPreparePref===value} onClick={()=>setRhythmPreparePref(rhythmPrepareSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmPreparePref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             {/* ホールド・スライドを離した合図が遅れて届いたときに、離した時刻をどこまで戻すかの切り替え(2026-10-11 社長「たまに、ちゃんと押しているのに MISS」)。
                 標準は押した合図と同じ 0.08秒まで。社長の iPhone で「広く(0.3秒)」を試してから標準にするか決める。プレイヤーの通常プレイには出ないので更新履歴・ヘルプには載せない */}
@@ -26584,7 +26587,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // どの階層でも上の戻るは「← 戻る」にそろえ、今いる所は見出しで分かるようにする(r1119-033 窓-19。下の「項目一覧へ」は外した)
         const backLabel = (topic || cat) ? '戻る' : '閉じる';
         // 見出しは「ヘルプ」の名前 + 今いる場所の補足(10px)にそろえる。題の頭の飾りの絵文字は置かない(束2・r1206-004・ui-rules §0b-5)
-        const headSub = cat ? cat.title : '攻略情報局';
+        // 項目一覧はカテゴリ名を本文の頭に大きく出すので、補足に重ねて書かない。本文の頁では補足がカテゴリ名(どの章か)
+        const headSub = topic ? cat.title : '攻略情報局';
         const topicIndex = topic ? cat.topics.findIndex(t=>t.id===topic.id) : -1;
         const nextTopic = topicIndex>=0 ? cat.topics[topicIndex+1] : null;
         // 🆕(載せてから HELP_NEW_DAYS 日・まだ開いていない項目)。開いた項目はここで「見た」にする(保存は新しいキーだけ)
@@ -26654,7 +26658,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             )}
             {cat&&!topic&&(
               <div className="space-y-2">
-                <p className="text-[11px] text-slate-400 leading-relaxed mb-3">{helpWrap(cat.summary)}</p>
+                {/* 束2(r1206-004): 頭はカテゴリの題 16px(絵のあるカテゴリは入口と同じ施設の絵を添える)+ 項目の数。
+                    中身の言い直しだった summary の行(下の一覧と同じ並び)は出さない。行は入口の目次と同じ押せる札で、
+                    絵文字・「›」・色のふちはやめ、左に番号(目次の頁の番号の代わり)を置く */}
+                <div data-help-cat-head className="flex items-center gap-3 pb-1">
+                  {HELP_CATEGORY_ART[cat.id]&&<img src={HELP_CATEGORY_ART[cat.id]} alt="" draggable={false} className="w-11 h-11 shrink-0 rounded-xl object-cover border border-slate-700"/>}
+                  <div className="min-w-0 flex-1 border-l-4 pl-2.5" style={{borderLeftColor:cat.color}}>
+                    <h3 className="text-[16px] font-black leading-snug text-white" style={JA_LABEL_STYLE}>{jaWrap(cat.title)}</h3>
+                    <div className="text-[11px] font-bold leading-snug text-slate-400">{cat.topics.length}項目</div>
+                  </div>
+                </div>
                 {/* 項目に group が書いてあるカテゴリは、切り替わり目に小見出しを挟む。
                     モンヒロビートのように項目が20を超えるカテゴリで、どこに何があるかを
                     一覧のまま見渡せるようにするため(2026-09-06)。group の無いカテゴリは
@@ -26662,13 +26675,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {cat.topics.map((t,i)=>(
                   <React.Fragment key={t.id}>
                     {t.group&&t.group!==(cat.topics[i-1]||{}).group&&(
-                      <div data-help-topic-group className="pt-2 pb-0.5 text-[10px] font-black tracking-[0.18em]" style={{color:cat.color}}>{t.group}</div>
+                      <div data-help-topic-group className="pt-3 pb-0.5 text-[11px] font-black" style={{color:cat.color}}>{t.group}</div>
                     )}
-                    <button onClick={()=>{setHelpTopicId(t.id);}} className="w-full rounded-2xl border px-4 py-3 flex items-center gap-3 text-left active:scale-95" style={{borderColor:`${cat.color}55`,backgroundColor:'rgba(15,23,42,0.7)'}}>
-                      <span className="shrink-0 text-base leading-none">{t.emoji}</span>
-                      <span className="flex-1 min-w-0 text-[12px] font-black text-white leading-tight">{t.title}</span>
-                      {helpTopicIsNew(t,helpSeen)&&helpNewBadge}
-                      <ChevronRight size={16} className="shrink-0 text-slate-500"/>
+                    <button type="button" data-help-topic={t.id} onClick={()=>{setHelpTopicId(t.id);}} className="mhg-tap rounded-2xl border border-slate-700 bg-slate-900 min-h-[48px]" style={{'--tap-mark':cat.color,display:'flex',alignItems:'center'}}>
+                      <span aria-hidden="true" className="w-9 shrink-0 text-center text-[11px] font-black tabular-nums text-slate-500">{i+1}</span>
+                      <span className="flex-1 min-w-0 py-2 pr-2 text-[13px] font-black leading-snug text-white" style={JA_LABEL_STYLE}>{jaWrap(t.title)}</span>
+                      {helpTopicIsNew(t,helpSeen)&&<span className="shrink-0 pr-5">{helpNewBadge}</span>}
                     </button>
                   </React.Fragment>
                 ))}

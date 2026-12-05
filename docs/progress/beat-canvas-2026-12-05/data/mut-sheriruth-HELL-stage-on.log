@@ -1,0 +1,30 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G →F 0 BEST 0 HELL Lv.50 ♪ Sheriruth ♥
+  DOM の書き換え(10秒・174コマ): 合計 527回(3.0回/コマ・書き換えのあったコマ 48%) / React の描き直し 66回(6.6回/秒)
+       80 (0.46/コマ) b[combo,combo-pop] characterData
+       59 (0.34/コマ) i<hud @style
+       59 (0.34/コマ) b[score] characterData
+       38 (0.22/コマ) b[judgment-text,judgment-pop] @data-rhythm-judgment-pop
+       38 (0.22/コマ) b[combo,combo-pop] @data-rhythm-combo-pop
+       38 (0.22/コマ) i[luck-gauge] @style
+       36 (0.21/コマ) b[judgment-text,judgment-pop] @data-judgment
+       33 (0.19/コマ) small<play-area @class
+       33 (0.19/コマ) small<play-area characterData
+       29 (0.17/コマ) b[judgment-text,judgment-pop] childList
+       20 (0.11/コマ) b[judgment-text,judgment-pop] @data-judgment-precise
+       14 (0.08/コマ) i<song-clock @style
+       10 (0.06/コマ) b[song-time] characterData
+        9 (0.05/コマ) div[play-area,judgment-snap] childList
+        7 (0.04/コマ) b[judgment-text,judgment-pop] characterData
+        4 (0.02/コマ) b[combo,combo-pop] @data-combo-tier
+        4 (0.02/コマ) b[combo,combo-pop] @style
+        4 (0.02/コマ) div[combo-box] @data-combo-tier
+        3 (0.02/コマ) b[luck-points] characterData
+        2 (0.01/コマ) i[life-bar] @style
+        1 (0.01/コマ) div[luck] @data-rush
+        1 (0.01/コマ) div[life,life-hit] @data-rhythm-life-hit
+        1 (0.01/コマ) b[life-damage,life-damage-show] @data-rhythm-life-damage-show
+        1 (0.01/コマ) b[life-value] characterData
+        1 (0.01/コマ) b[rank] characterData
+        1 (0.01/コマ) div<hud @class
+        1 (0.01/コマ) b[rank-next] characterData
