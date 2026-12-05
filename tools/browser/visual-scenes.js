@@ -290,6 +290,12 @@ const helpScrollBottom = async (s) => {
   await s.wait(400);
 };
 
+// イベント・レイドの画面を下まで送る(束8 r1206-011 で足した。送る所は SCREEN_LIST_CLASS の .mh-scroll の中の、いちばん背の高い送れる箱)
+const scrollListBottom = async (s) => {
+  await s.page.evaluate(() => { const els = [...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)); els.forEach((e) => { e.scrollTop = e.scrollHeight; }); });
+  await s.wait(400);
+};
+
 const SCENES = [
   // ---- HOME まわり ----
   { id: 'home', area: 'HOME', name: 'HOME', go: async () => true },
@@ -496,10 +502,12 @@ const SCENES = [
   { id: 'monsuc-box', area: 'モンサク', group: 'monsuc', name: 'マスモンボックス(M/B管理から)', go: via([/^M\/B管理$/, /^マスモンボックス\(モンサク\)/]) },
   // 全点検 r1205-019 で足した(期間イベント・レイド。group: 'audit' は名指し --only のときだけ撮る。ランキングの送信までは進めない)
   { id: 'xmas-event', area: 'イベント', group: 'audit', name: '聖夜の名探偵(イベントの入口)', go: openXmas([]) },
+  { id: 'xmas-event-bottom', area: 'イベント', group: 'audit', name: '聖夜の名探偵(物語タブを下まで送った所)', go: openXmas([]), afterTop: scrollListBottom },
   { id: 'xmas-case', area: 'イベント', group: 'audit', name: '事件簿(章の一覧)', go: openXmas([/^事件簿を開く$/], { keepLast: true }) },
   { id: 'xmas-cast', area: 'イベント', group: 'audit', name: '登場人物', go: openXmas([/^登場人物$/], { keepLast: true }) },
   { id: 'raid-top', area: 'レイド', group: 'audit', name: 'レイド画面(HOME の黒いサンタから)', go: via([/タップでレイド画面を開く$/]) },
   { id: 'raid-reward', area: 'レイド', group: 'audit', name: 'レイドの報酬一覧', go: via([/タップでレイド画面を開く$/, /^報酬一覧$/], { keepLast: true }) },
+  { id: 'raid-top-bottom', area: 'レイド', group: 'audit', name: 'レイド画面(下まで送った所)', go: via([/タップでレイド画面を開く$/]), afterTop: scrollListBottom },
   { id: 'raid-gs', area: 'レイド', group: 'audit', name: 'グランドスラム(レイド画面のタブ)', go: via([/タップでレイド画面を開く$/, /^グランドスラム$/], { keepLast: true }) },
   { id: 'life-masmon', area: '助手ライフ', group: 'audit', name: '助手ライフ → 下のタブ「マスモン」', go: lifeTab('マスモン') },
   { id: 'life-masmon-row', area: '助手ライフ', group: 'audit', name: '助手ライフ → マスモン → 1行目を押した所', go: async (s) => { if (!(await lifeTab('マスモン')(s))) return false; return s.page.evaluate(() => { const b = [...document.querySelectorAll('[data-assistant-masmon-row]')].find((x) => x.getClientRects().length); if (!b) return false; b.click(); return true; }).then(async (ok) => { await s.wait(900); return ok; }).catch(() => false); } },
