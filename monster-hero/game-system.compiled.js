@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5ba2b50224ecf6b8
+// source-sha256: f1b4a478771e20b9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -367037,13 +367037,9 @@ function MonsterHeroGame() {
       }, React.createElement("div", {
         className: "w-full flex justify-between items-center mb-2"
       }, React.createElement("span", {
-        className: "text-[10px] font-black tracking-widest",
-        style: {
-          color: who.accent
-        }
-      }, tutorialStep + 1, " / ", pages.length), !guideLook && React.createElement("button", {
-        onClick: () => finishTutorial(true),
-        className: "px-3 py-1.5 rounded-full bg-white/10 text-slate-300 text-[10px] font-black active:scale-95"
+        className: "text-[11px] font-black tabular-nums text-slate-300"
+      }, tutorialStep + 1, " / ", pages.length), !guideLook && React.createElement(ChipButton, {
+        onClick: () => finishTutorial(true)
       }, "スキップ")), React.createElement("div", {
         className: "w-full flex items-end gap-3"
       }, React.createElement(AssistantFace, {
@@ -367069,58 +367065,53 @@ function MonsterHeroGame() {
           borderRight: `9px solid ${who.accent}`
         }
       }), React.createElement("span", {
-        className: "block text-[10px] font-black tracking-widest",
+        className: "block text-[11px] font-black",
         style: {
           color: who.accent
         }
       }, who.name), page.title && React.createElement("span", {
-        className: "block text-[11px] font-black text-white mt-0.5",
+        className: "block text-[13px] font-black text-white mt-0.5",
         style: JA_WRAP_STYLE
       }, jaWrap(String(page.title))), React.createElement("span", {
         className: "block text-[13px] text-white leading-relaxed mt-1",
         style: JA_WRAP_STYLE
-      }, jaWrap(String(page.t).replace('{name}', breederName || 'あなた'))))), topicRef && React.createElement("button", {
+      }, jaWrap(String(page.t).replace('{name}', breederName || 'あなた'))))), topicRef && React.createElement(PlateButton, {
+        thin: true,
+        wide: true,
+        className: "mt-2",
         onClick: () => {
           setHelpCatId(page.help.split('/')[0]);
           setHelpTopicId(page.help.split('/')[1]);
           setShowHelp(true);
-        },
-        className: "w-full mt-2 min-h-[38px] rounded-xl bg-slate-800 border border-white/10 text-slate-200 text-[11px] font-black active:scale-[.98]"
-      }, "この話をヘルプで詳しく見る"), page.offer === 'battle' && React.createElement("button", {
+        }
+      }, "ヘルプで詳しく見る"), page.offer === 'battle' && React.createElement(PlateButton, {
+        wide: true,
+        className: "mt-3",
         onClick: () => {
           finishTutorial(true);
           startBattleTutorial('HOME', 'first');
-        },
-        className: "w-full mt-3 min-h-[52px] rounded-2xl font-black text-sm text-black active:scale-[.98]",
-        style: {
-          backgroundColor: who.accent
         }
       }, "バトルのれんしゅうをやってみる！"), page.offer === 'battleGuide' && React.createElement("div", {
         className: "w-full grid grid-cols-1 gap-2 mt-3"
-      }, React.createElement("button", {
+      }, React.createElement(PlateButton, {
+        wide: true,
         onClick: () => {
           finishTutorial(false);
           startBattleTutorial('HOME', 'first');
-        },
-        className: "min-h-[52px] rounded-2xl font-black text-sm text-black active:scale-[.98]",
-        style: {
-          backgroundColor: who.accent
         }
-      }, "チュートリアルを見る"), React.createElement("button", {
-        onClick: () => setTutorialStep(v => v + 1),
-        className: "min-h-[48px] rounded-2xl bg-slate-800 text-slate-200 font-black text-sm active:scale-[.98]"
+      }, "チュートリアルを見る"), React.createElement(PlateButton, {
+        thin: true,
+        wide: true,
+        onClick: () => setTutorialStep(v => v + 1)
       }, "今は見ない")), page.offer === 'battleMore' && React.createElement("div", {
         className: "w-full grid grid-cols-1 gap-2 mt-3",
         "data-battle-more-offer": true
-      }, React.createElement("button", {
+      }, React.createElement(PlateButton, {
+        wide: true,
         "data-battle-more-start": true,
         onClick: () => {
           finishTutorial(false);
           startBattleTutorial('HOME', 'more');
-        },
-        className: "min-h-[52px] rounded-2xl font-black text-sm text-black active:scale-[.98]",
-        style: {
-          backgroundColor: who.accent
         }
       }, "つづきのれんしゅうをやる"), React.createElement("button", {
         "data-battle-more-later": true,
@@ -367138,32 +367129,27 @@ function MonsterHeroGame() {
           setTutorialStep(v => v + 1);
         },
         className: "min-h-[48px] rounded-2xl bg-slate-800 text-slate-200 font-black text-sm active:scale-[.98]"
-      }, "今は見ない")), page.declined && React.createElement("button", {
-        onClick: () => finishTutorial(false),
-        className: "w-full mt-3 min-h-[48px] rounded-2xl font-black text-sm text-black active:scale-[.98]",
-        style: {
-          backgroundColor: who.accent
-        }
+      }, "今は見ない")), page.declined && React.createElement(PlateButton, {
+        wide: true,
+        className: "mt-3",
+        onClick: () => finishTutorial(false)
       }, "分かった！"), !guideLook && React.createElement("div", {
         className: "w-full grid grid-cols-2 gap-2 mt-3"
-      }, React.createElement("button", {
+      }, React.createElement(PlateButton, {
+        thin: true,
+        wide: true,
         disabled: tutorialStep <= 0,
-        onClick: () => setTutorialStep(v => Math.max(0, v - 1)),
-        className: "min-h-[48px] rounded-2xl bg-slate-800 text-slate-300 font-black text-sm disabled:opacity-30 active:scale-[.98]"
-      }, "戻る"), React.createElement("button", {
+        onClick: () => setTutorialStep(v => Math.max(0, v - 1))
+      }, "戻る"), React.createElement(PlateButton, {
+        thin: page.offer === 'battle',
+        wide: true,
         onClick: () => {
           if (last) finishTutorial(true);else setTutorialStep(v => v + 1);
-        },
-        className: `min-h-[48px] rounded-2xl font-black text-sm active:scale-[.98] ${page.offer === 'battle' ? 'bg-slate-800 text-slate-300' : 'text-black'}`,
-        style: page.offer === 'battle' ? undefined : {
-          backgroundColor: who.accent
         }
-      }, last ? intro ? '名前を決める！' : page.offer === 'battle' ? 'あとでやる' : '始める！' : '次へ')), guideLook && !page.offer && !page.declined && React.createElement("button", {
-        onClick: () => setTutorialStep(v => v + 1),
-        className: "w-full mt-3 min-h-[48px] rounded-2xl font-black text-sm text-black active:scale-[.98]",
-        style: {
-          backgroundColor: who.accent
-        }
+      }, last ? intro ? '名前を決める！' : page.offer === 'battle' ? 'あとでやる' : '始める！' : '次へ')), guideLook && !page.offer && !page.declined && React.createElement(PlateButton, {
+        wide: true,
+        className: "mt-3",
+        onClick: () => setTutorialStep(v => v + 1)
       }, "次へ")));
     })(), modeInfoId && (() => {
       const mode = battleInfoById(modeInfoId);
