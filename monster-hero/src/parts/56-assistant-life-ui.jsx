@@ -31,7 +31,7 @@ const ALU_CSS = `
 .alu-tabs button.on{background:#2a2350;border-top-color:#f472b6;color:#fff}
 .alu-card{background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:10px 12px}
 .alu-card:empty{display:none}
-.alu-card.gold{border-color:#fde047;background:linear-gradient(180deg,#3b2f12,#1e1a36)}
+.alu-card.gold{border-color:#fde047;background:#2e2614}
 .alu .alu-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:120px;min-height:52px;padding:8px 14px;border:0;border-radius:999px;
   background:linear-gradient(90deg,#f472b6,#fb923c);box-shadow:0 4px 0 #9d174d66;color:#fff;font-size:16px;font-weight:900;text-align:center;line-height:1.3}
 .alu .alu-go .gain,.alu .alu-btn .gain{font-size:11px;font-weight:900;opacity:.85}
@@ -48,8 +48,9 @@ const ALU_CSS = `
 .alu-chip{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;background:#0f172a;border:1px solid #475569;color:#cbd5e1;white-space:nowrap}
 .alu-chip.ok{background:#064e3b;border-color:#34d399;color:#a7f3d0}
 .alu-goal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-.alu-goal span,.alu .alu-goal button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#0f172a;border:1px solid #475569;font-size:11px;font-weight:900;color:#cbd5e1;white-space:nowrap}
-.alu-goal span.on,.alu .alu-goal button.on{background:#064e3b;border-color:#34d399;color:#fff}
+.alu-goal span,.alu .alu-goal button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;margin-bottom:2px;border-radius:10px;background:linear-gradient(180deg,#2a3350 0 54%,#222a44 54% 100%);border:1px solid #55618a;box-shadow:0 2px 0 #0c1020;font-size:13px;font-weight:900;color:#eef2ff;white-space:nowrap}
+.alu .alu-goal button:active{transform:translateY(2px);box-shadow:none}
+.alu-goal span.on,.alu .alu-goal button.on{background:#064e3b;border-color:#34d399;box-shadow:inset 0 2px 0 #022c22;color:#d1fae5}
 .alu-mask{position:absolute;inset:0;z-index:30;background:rgba(8,6,20,.72);display:flex;align-items:flex-end;justify-content:center}
 .alu[data-alu-wide="1"] .alu-mask{align-items:center}
 .alu[data-alu-wide="1"] .alu-sheet .sb{padding-bottom:14px}
@@ -214,7 +215,7 @@ const AluResult = ({ title = '結果', line, gains = [], finds = [], next, onClo
 // 次のごほうびまで(家のいちばん上だけ)
 const AluNextReward = ({ rest, text }) => (
   <div className="alu-card gold" data-alu-next-reward>
-    <div className="alu-t">💗 次のごほうび{rest != null ? <>まで あと <b className="alu-num">{rest}</b></> : null}</div>
+    <div className="alu-t">次のごほうび{rest != null ? <>まで あと <b className="alu-num">{rest}</b></> : null}</div>
     {text ? <div className="alu-n">{text}</div> : null}
   </div>);
 
@@ -225,13 +226,14 @@ const AluGoalCard = ({ view, onKind, below, extra }) => {
   if (!v) return null;
   const labels = typeof ASSISTANT_LIFE_GOAL_LABEL !== 'undefined' ? ASSISTANT_LIFE_GOAL_LABEL : {};
   const kinds = typeof ASSISTANT_LIFE_GOAL_KINDS !== 'undefined' ? ASSISTANT_LIFE_GOAL_KINDS : Object.keys(v.done || {});
+  const word = (k) => String(labels[k] || k).replace(/^[^\p{L}\p{N}]+\s*/u, ''); // 升の頭の絵文字は出さない(§0b-5)
   return (
     <div className="alu-card" data-alu-goal>
       <div className="alu-t">今日の目標 <b className="alu-num">{Math.min(v.count, v.need)}</b>/{v.need}{v.achieved ? ' ✓ 達成' : ''}</div>
       <div className="alu-goal">
         {kinds.map(k => onKind
-          ? <button type="button" key={k} className={v.done && v.done[k] ? 'on' : ''} data-alu-goal-kind={k} onClick={() => onKind(k)}>{v.done && v.done[k] ? '✓ ' : ''}{labels[k] || k}</button>
-          : <span key={k} className={v.done && v.done[k] ? 'on' : ''}>{v.done && v.done[k] ? '✓ ' : ''}{labels[k] || k}</span>)}
+          ? <button type="button" key={k} className={v.done && v.done[k] ? 'on' : ''} data-alu-goal-kind={k} onClick={() => onKind(k)}>{v.done && v.done[k] ? '✓ ' : ''}{word(k)}</button>
+          : <span key={k} className={v.done && v.done[k] ? 'on' : ''}>{v.done && v.done[k] ? '✓ ' : ''}{word(k)}</span>)}
       </div>
       <div className="alu-n" style={{ marginTop: 6 }}>4つのうち3つで達成{extra ? <> · {extra}</> : null}</div>
       {below || null}

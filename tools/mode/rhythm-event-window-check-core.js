@@ -797,7 +797,8 @@ check('ビートP交換所はイベント非開催中・0Pでも常設表示す�
   marketScreen.includes("event:{label:'ビートP交換所'")
   &&marketScreen.includes("marketSection==='event'&&<>")
   // 2026-10-21(改善部 N5): 入口の札の所持数は9桁から縮めて出す(compactCount)。8桁までは今までどおりの数
-  &&(marketScreen.includes('value:safeEventPoints.toLocaleString()')||marketScreen.includes('value:compactCount(safeEventPoints)'))
+  // 2026-12-05 r1205-045: 入口は木の板になり、所持は板の一言(`所持 ${compactCount(...)}`)
+  &&(marketScreen.includes('value:safeEventPoints.toLocaleString()')||marketScreen.includes('value:compactCount(safeEventPoints)')||marketScreen.includes('所持 ${compactCount(safeEventPoints)}'))
   &&marketScreen.includes('所持ビートP')
   &&!marketScreen.includes("marketSection==='event'&&!eventPointReleased")
   &&!marketScreen.includes('ビートP交換所は準備中'));
