@@ -493,7 +493,7 @@ const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', ...attr
 const bubbleWrap = (text) => (typeof jaWrap === 'function' ? jaWrap(text) : text);
 // (どちらも後ろの部品で宣言されるので、読み込み時ではなく描くときに引く)
 const bubbleWrapStyle = () => (typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined);
-const AssistantBubble = ({ scene=null, assistantId=null, line=null, detail=null, helpRef=null, condition=null, expression=null, accent=null, faceSize=null, compact=false, defaultOpen=false, footerSpace=0, maxLines=0, collapseKey=undefined, collapseHidden=false, oneLine=false, menu=null }) => {
+const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null, detail=null, helpRef=null, condition=null, expression=null, accent=null, faceSize=null, compact=false, defaultOpen=false, footerSpace=0, maxLines=0, collapseKey=undefined, collapseHidden=false, oneLine=false, menu=null }) => {
   const [open, setOpen] = useState(defaultOpen);
   // menu … [{ key, label, onClick }]。渡すと、吹き出しを押したときに小さなメニュー(渡した項目+「📖 詳しく見る」)を出す。
   //   HOME は吹き出しの中に「💬 おしゃべり」と「タップで詳しく」の2つの押し所があり、違いが分からなかった(r1119-050 窓-36)。押し所を吹き出し1つにまとめ、機能は減らさない
@@ -521,7 +521,11 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, detail=null,
   // 親密度。呼び方と、候補に入るセリフがこれで変わる
   const bond = useAssistantBond();
   // だれが話すか。画面から指定が無ければ、いま選んでいる助手がそのまま話す
-  const activeId = assistantId || sceneDef?.assistantId || bond.assistantId || null;
+  // lineBy … { 助手id: その子の口調の文 }。line はみゅあの口調なので、lineBy を渡す画面(ヘルプ)では、
+  //   選んでいる助手の文があればそれで、無ければ「みゅあの顔と名前」でみゅあの文を出す(あつの顔でみゅあの文を言わせない・r1205-035)
+  const wantedId = assistantId || sceneDef?.assistantId || bond.assistantId || null;
+  const lineByOwn = (lineBy && line && wantedId && typeof lineBy[wantedId] === 'string') ? lineBy[wantedId] : null;
+  const activeId = (lineBy && line && !lineByOwn) ? 'mua' : wantedId;
   const who = assistantById(activeId);
   const color = accent || who.accent || ASSISTANT_FALLBACK.accent;
   // 場面ごとに用意した複数のセリフから1つ選ぶ。同じ画面でも毎回ちがうことを話す。
@@ -572,7 +576,7 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, detail=null,
   const shown = spamLine || tapped || pickedRef.current.value;
   const picked = pickedRef.current.value;
   // セリフの中の {name} は、そのときの呼び方(さん付け・呼び捨て・ちん付けなど)になる
-  const text = assistantSpeakText(line || shown?.t || who.greeting || '', bond.name, bond.level, bond.callStyle, who.id);
+  const text = assistantSpeakText(lineByOwn || line || shown?.t || who.greeting || '', bond.name, bond.level, bond.callStyle, who.id);
   const face = expression || shown?.e || null;
   const paragraphs = detail || sceneDef?.detail || null;
   const ref = helpRef || sceneDef?.help || null;
