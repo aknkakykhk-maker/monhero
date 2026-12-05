@@ -55,6 +55,7 @@ const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error
     // 台を作る(このページの中だけ。ゲームのファイルは変えない)。効果音を鳴らした時刻を書き留める口も差し込む
     await page.evaluate((before) => {
       window.__btBefore = before;
+      window.__mhBattleFxRenewPreview = true; // 公開の印が切でも、一新した版を撮る
       window.__btLog = [];
       Audio_.playSeFile = (src) => { window.__btLog.push({ src, at: performance.timeOrigin + performance.now() }); return Promise.resolve(null); };
       // ゲームの画面は隠し、台は一番下に置く(必殺技の帯・技の絵は body へ重ねる部品なので、台より上に出るように)

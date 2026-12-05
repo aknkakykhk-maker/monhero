@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ffe0141da6bee349
+// source-sha256: 7d30749e3d0d4478
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -17380,6 +17380,7 @@ const RHYTHM_MODE_PUBLIC_RELEASE = true;
 const QUICK_RHYTHM_LINK_PUBLIC_RELEASE = true;
 const RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE = true;
 const RHYTHM_MULTI_PUBLIC_RELEASE = true;
+const BATTLE_FX_RENEW_PUBLIC_RELEASE = false;
 const FRIENDS_PUBLIC_RELEASE = true;
 const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
 const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
@@ -34925,13 +34926,13 @@ const BATTLE_FX_RENEW = Object.freeze({
       rot: 20
     }],
     se: [['thunder', ['hit', -20]]],
-    hide: '[data-skill-fx^="Tiger-u"] .skfx-over--thunder,[data-skill-fx^="Tiger-u"] .uex-impact,[data-skill-fx^="Tiger-u"] .thm-atk__core,[data-skill-fx^="Tiger-u"] .thm-atk__ring,.spm__finish,.spm__shock',
-    softFlash: true
+    hide: '[data-skill-fx^="Tiger-u"] .skfx-over--thunder,[data-skill-fx^="Tiger-u"] .uex-impact,[data-skill-fx^="Tiger-u"] .thm-atk__core,[data-skill-fx^="Tiger-u"] .thm-atk__ring,.spm__finish,.spm__shock'
   }
 });
 const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Tiger-u5']);
+const battleFxRenewOn = () => typeof BATTLE_FX_RENEW_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_RENEW_PUBLIC_RELEASE === true || typeof window !== 'undefined' && window.__mhBattleFxRenewPreview === true;
 const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
-  if (!anim) return null;
+  if (!anim || !battleFxRenewOn()) return null;
   const name = String(skillName || anim.skillName || '');
   const out = (kind, theme = null) => {
     const sp = theme && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(theme) : null;
@@ -35041,8 +35042,6 @@ const BATTLE_FX_RENEW_CSS = `
 @keyframes btfxShow{0%,88%{opacity:1}100%{opacity:0}}
 @keyframes btfxShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-btfx]{display:none}}`;
-const BATTLE_FX_RENEW_SOFT_FLASH = `.spm__flash{background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), color-mix(in srgb, var(--spm-c1) 80%, #fff) 0 3%, color-mix(in srgb, var(--spm-c1) 45%, transparent) 12%, transparent 26%) !important;animation-name:btfxSoftFlash !important}
-@keyframes btfxSoftFlash{0%{opacity:0}25%{opacity:.6}100%{opacity:0}}`;
 const BattleFxRenewLayer = ({
   anim,
   attackerId,
@@ -35080,7 +35079,8 @@ const BattleFxRenewLayer = ({
   }, [kind, anim]);
   if (!kind || !geo) return null;
   const spec = BATTLE_FX_RENEW[kind];
-  const scale = 1 / (typeof normalizeBattleSpeed === 'function' ? normalizeBattleSpeed(speed) : 1);
+  const sp = Number(speed);
+  const scale = 1 / (Number.isFinite(sp) && sp > 0 ? sp : 1);
   const out = [];
   spec.fx.forEach((p, i) => {
     const base = p.on === 'slot' ? geo.slot : geo.enemy;
@@ -35106,7 +35106,7 @@ const BattleFxRenewLayer = ({
     style: {
       zIndex: 9600
     }
-  }, React.createElement("style", null, BATTLE_FX_RENEW_CSS + (spec.hide ? `${spec.hide}{display:none !important}` : '') + (spec.softFlash ? BATTLE_FX_RENEW_SOFT_FLASH : '')), out), document.body);
+  }, React.createElement("style", null, BATTLE_FX_RENEW_CSS + (spec.hide ? `${spec.hide}{display:none !important}` : '')), out), document.body);
 };
 const BATTLE_FEEL_STOP_MS = Object.freeze({
   normal: 50,
@@ -369228,9 +369228,10 @@ const createAnimationStyle = () => {
     .spm__name { margin-top:3px; font:italic 900 22px/1.1 system-ui, sans-serif; color:#fff; white-space:nowrap;
       text-shadow:0 0 2px var(--spm-c2), 2px 2px 0 var(--spm-c2), 0 0 14px var(--spm-c2); }
     /* 放った瞬間 */
-    .spm__flash { inset:0; background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), #fff 0 6%, color-mix(in srgb, var(--spm-c1) 70%, transparent) 30%, transparent 75%); opacity:0;
+    /* 2026-12-05 社長「白い光が強すぎて技の違いが消える」(台帳 r1205-056): 画面全体の白い閃光をやめ、敵のまわりだけの技の色の光にする */
+    .spm__flash { inset:0; background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), color-mix(in srgb, var(--spm-c1) 80%, #fff) 0 3%, color-mix(in srgb, var(--spm-c1) 45%, transparent) 12%, transparent 26%); opacity:0;
       animation:spmFlash 360ms ease-out 140ms forwards; }
-    @keyframes spmFlash { 0% { opacity:0; } 20% { opacity:.95; } 100% { opacity:0; } }
+    @keyframes spmFlash { 0% { opacity:0; } 25% { opacity:.6; } 100% { opacity:0; } }
     .spm__shock { left:var(--spm-tx); top:var(--spm-ty); width:0; height:0; }
     .spm__shock i { position:absolute; left:-40px; top:-40px; width:80px; height:80px; border-radius:50%; opacity:0;
       border:5px solid var(--spm-c1); box-shadow:0 0 18px var(--spm-c2), 0 0 36px var(--spm-c2); animation:spmShock 520ms ease-out 200ms forwards; }

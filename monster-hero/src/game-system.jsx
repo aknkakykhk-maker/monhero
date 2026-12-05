@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 07cf53df1fca44af
+// generated-sha256: c5ad23febe95d396
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11198,6 +11198,9 @@ const QUICK_RHYTHM_LINK_PUBLIC_RELEASE = true;
 const RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE = true;
 // モンヒロビートのマルチ(同じ曲でスコア対決)。曲えらびの「対戦」ボタンの出し入れ
 const RHYTHM_MULTI_PUBLIC_RELEASE = true;
+// モンヒロバトルの技の演出の一新(24-battle-fx-renew.jsx・台帳 r1205-056)。コマ送りの絵と録音の効果音。
+//   false のあいだは今までの演出と合成音のまま(本番は変わらない)。ミハリの確認のあとで true にする
+const BATTLE_FX_RENEW_PUBLIC_RELEASE = false;
 // フレンド機能(フレンドコード・申請・プロフィール閲覧)。docs/spec/FRIENDS.md
 // ★Supabase の friend_codes / friend_links を使うので、docs/sql/friends/FRIENDS_APPLY.sql を
 //   適用するまでは中身が出せない。適用して画面を確かめてから true にする。
@@ -20542,18 +20545,21 @@ const BATTLE_FX_RENEW = Object.freeze({
   // ライガーの必殺技「雷撃」の溜め(650ms): 使う子の足元から金の電気が立ちのぼる
   tigerCharge: { fx: [{ s: 'spark-rise', on: 'slot', at: 0, dur: 650, size: 1.5, y: -0.1, loop: true }], se: [['elecCharge', 20]] },
   // ライガーの必殺技「雷撃」「超雷撃」「落雷共鳴」(技ごとの動き Tiger-u0 / u2 / u5・その場で溜めて雷を落とす): 金の雷が2度はじける
-  //   今までの使い回しの雷の絵(skfx-over--thunder)・締めの線(SpecialFinish)・必殺技の衝撃の輪は隠し、白い閃光は敵のまわりだけに弱める
+  //   今までの使い回しの雷の絵(skfx-over--thunder)・締めの線(SpecialFinish)・必殺技の衝撃の輪は隠す
   tigerThunder: { fx: [{ s: 'thunder-ball', on: 'enemy', at: ['hit', -20], dur: 320, size: 1.5 }, { s: 'thunder-ball', on: 'enemy', at: ['hit2', -10], dur: 300, size: 1.1, x: 0.18, y: -0.12, rot: 20 }],
     se: [['thunder', ['hit', -20]]],
-    hide: '[data-skill-fx^="Tiger-u"] .skfx-over--thunder,[data-skill-fx^="Tiger-u"] .uex-impact,[data-skill-fx^="Tiger-u"] .thm-atk__core,[data-skill-fx^="Tiger-u"] .thm-atk__ring,.spm__finish,.spm__shock', softFlash: true },
+    hide: '[data-skill-fx^="Tiger-u"] .skfx-over--thunder,[data-skill-fx^="Tiger-u"] .uex-impact,[data-skill-fx^="Tiger-u"] .thm-atk__core,[data-skill-fx^="Tiger-u"] .thm-atk__ring,.spm__finish,.spm__shock' },
 });
 // ライガーの固有技のうち、雷を落とす技(段階 0・2・5)だけをステップ1で替える
 const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Tiger-u5']);
 // いまの攻撃(attackAnim)が一新した技かを返す。どれでもなければ null(今までの演出・音のまま)
 //   返す値: { kind, hit, hit2 }(hit/hit2 は技ごとの動きの当たる時刻 ms。種族の動き・ザンは null)
 //   attackerId: 攻撃する子の種族 / skillName: 技の名前(固有技の溜めは attackAnim に名前が無いので、呼ぶ側が渡す)
+// 公開の印(17 の BATTLE_FX_RENEW_PUBLIC_RELEASE)が切のあいだは出さない。動画を撮る道具だけ window.__mhBattleFxRenewPreview で見られる
+const battleFxRenewOn = () => (typeof BATTLE_FX_RENEW_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_RENEW_PUBLIC_RELEASE === true)
+  || (typeof window !== 'undefined' && window.__mhBattleFxRenewPreview === true);
 const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
-  if (!anim) return null;
+  if (!anim || !battleFxRenewOn()) return null;
   const name = String(skillName || anim.skillName || '');
   const out = (kind, theme = null) => {
     const sp = theme && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(theme) : null;
@@ -20614,7 +20620,7 @@ const BattleFxRenewSprite = ({ k, x, y, size, delay, dur, loop, rot }) => {
     </i>
   );
 };
-// 見た目(この部品だけが使う)。必殺技の閃光(.spm__flash)は、一新した技のあいだだけ「敵のまわりの色の光」に弱める
+// 見た目(この部品だけが使う)。必殺技の閃光は全部の必殺技で弱めた(70-bootstrap の .spm__flash)
 const BATTLE_FX_RENEW_CSS = `
 [data-btfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--btfx-rot,0deg));animation-name:btfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
 [data-btfx-loop]{animation-name:btfxShowLoop}
@@ -20624,8 +20630,6 @@ const BATTLE_FX_RENEW_CSS = `
 @keyframes btfxShow{0%,88%{opacity:1}100%{opacity:0}}
 @keyframes btfxShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-btfx]{display:none}}`;
-const BATTLE_FX_RENEW_SOFT_FLASH = `.spm__flash{background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), color-mix(in srgb, var(--spm-c1) 80%, #fff) 0 3%, color-mix(in srgb, var(--spm-c1) 45%, transparent) 12%, transparent 26%) !important;animation-name:btfxSoftFlash !important}
-@keyframes btfxSoftFlash{0%{opacity:0}25%{opacity:.6}100%{opacity:0}}`;
 // 技の絵をまとめて置く。敵の丸枠(data-attack-target)と使う子の枠(data-slot-index)の位置を測って、画面に重ねる
 //   off: 画面の軽さが「軽め」「最軽量」など(絵を出さない)/ speed: 戦闘の速さ(時刻を縮める)
 const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off = false }) => {
@@ -20642,7 +20646,8 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
   }, [kind, anim]);
   if (!kind || !geo) return null;
   const spec = BATTLE_FX_RENEW[kind];
-  const scale = 1 / (typeof normalizeBattleSpeed === 'function' ? normalizeBattleSpeed(speed) : 1);
+  const sp = Number(speed);
+  const scale = 1 / (Number.isFinite(sp) && sp > 0 ? sp : 1);
   const out = [];
   spec.fx.forEach((p, i) => {
     const base = p.on === 'slot' ? geo.slot : geo.enemy;
@@ -20654,7 +20659,7 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
   });
   return ReactDOM.createPortal(
     <div data-battle-fx-renew={kind} aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 9600 }}>
-      <style>{BATTLE_FX_RENEW_CSS + (spec.hide ? `${spec.hide}{display:none !important}` : '') + (spec.softFlash ? BATTLE_FX_RENEW_SOFT_FLASH : '')}</style>
+      <style>{BATTLE_FX_RENEW_CSS + (spec.hide ? `${spec.hide}{display:none !important}` : '')}</style>
       {out}
     </div>,
     document.body
@@ -179662,9 +179667,10 @@ const createAnimationStyle = () => {
     .spm__name { margin-top:3px; font:italic 900 22px/1.1 system-ui, sans-serif; color:#fff; white-space:nowrap;
       text-shadow:0 0 2px var(--spm-c2), 2px 2px 0 var(--spm-c2), 0 0 14px var(--spm-c2); }
     /* 放った瞬間 */
-    .spm__flash { inset:0; background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), #fff 0 6%, color-mix(in srgb, var(--spm-c1) 70%, transparent) 30%, transparent 75%); opacity:0;
+    /* 2026-12-05 社長「白い光が強すぎて技の違いが消える」(台帳 r1205-056): 画面全体の白い閃光をやめ、敵のまわりだけの技の色の光にする */
+    .spm__flash { inset:0; background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), color-mix(in srgb, var(--spm-c1) 80%, #fff) 0 3%, color-mix(in srgb, var(--spm-c1) 45%, transparent) 12%, transparent 26%); opacity:0;
       animation:spmFlash 360ms ease-out 140ms forwards; }
-    @keyframes spmFlash { 0% { opacity:0; } 20% { opacity:.95; } 100% { opacity:0; } }
+    @keyframes spmFlash { 0% { opacity:0; } 25% { opacity:.6; } 100% { opacity:0; } }
     .spm__shock { left:var(--spm-tx); top:var(--spm-ty); width:0; height:0; }
     .spm__shock i { position:absolute; left:-40px; top:-40px; width:80px; height:80px; border-radius:50%; opacity:0;
       border:5px solid var(--spm-c1); box-shadow:0 0 18px var(--spm-c2), 0 0 36px var(--spm-c2); animation:spmShock 520ms ease-out 200ms forwards; }
