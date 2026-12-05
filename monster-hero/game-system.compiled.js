@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3502c0ca64f1df6b
+// source-sha256: c173e95c2eaffc83
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -355164,16 +355164,16 @@ function MonsterHeroGame() {
       });
       const tileLook = {
         [BATTLE_SYSTEM_CLASSIC]: {
-          grad: 'from-orange-200 via-orange-400 to-rose-500',
-          mark: 'CLASSIC BATTLE'
+          tone: 'ember',
+          sub: '育てて10WAVEに挑む'
         },
         [BATTLE_SYSTEM_TACTICS]: {
-          grad: 'from-sky-200 via-blue-400 to-violet-600',
-          mark: 'TACTICS BATTLE'
+          tone: 'sky',
+          sub: '守りの読み合い'
         },
         [BATTLE_SYSTEM_QUICK]: {
-          grad: 'from-lime-200 via-emerald-300 to-teal-500',
-          mark: 'QUICK MODE'
+          tone: 'leaf',
+          sub: '短い時間で周回'
         }
       };
       const assistShown = !!battleSelectAssistant && (battleSelectAssist.modeSelectArt || battleSelectAssist.modeSelectComment);
@@ -355186,7 +355186,7 @@ function MonsterHeroGame() {
       }), React.createElement("header", {
         className: "relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/55 px-2 py-1 backdrop-blur-sm"
       }, React.createElement("button", {
-        "aria-label": "戻る",
+        "aria-label": systemRankTab ? '戻る' : 'HOMEへ戻る',
         disabled: !!battleTutorial,
         onClick: () => {
           if (systemRankTab) {
@@ -355195,16 +355195,16 @@ function MonsterHeroGame() {
           }
           returnToHome();
         },
-        className: "min-h-[44px] min-w-[44px] shrink-0 rounded-xl text-lg font-black text-slate-300 active:scale-90 disabled:opacity-30"
-      }, "←"), React.createElement("div", {
+        className: "flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"
+      }, React.createElement(ArrowLeft, {
+        size: 20
+      }), React.createElement("span", {
+        className: "whitespace-nowrap text-[11px] font-black"
+      }, systemRankTab ? '戻る' : 'HOMEへ戻る')), React.createElement("div", {
         className: "min-w-0 flex-1 leading-none"
-      }, React.createElement("small", {
-        className: "block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300"
-      }, "MONHERO BATTLE ・ SELECT"), React.createElement("b", {
-        className: "mhms-title block truncate text-lg font-black leading-tight tracking-wider"
-      }, "モンヒロバトル"), React.createElement("small", {
-        className: "block truncate text-[9px] font-black text-slate-300/90"
-      }, systemRankTab ? 'ランキング(ブリーダーLv・絆Lv・総合力)' : 'どのバトルで遊ぶかを選びます'))), systemRankTab && React.createElement("div", {
+      }, React.createElement("b", {
+        className: "mhms-title block truncate text-xl font-black leading-tight tracking-wider"
+      }, systemRankTab ? 'ランキング' : 'モンヒロバトル'))), systemRankTab && React.createElement("div", {
         "data-battle-system-rank": systemRankTab,
         className: "relative z-[1] mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col px-3 pt-2 pb-1"
       }, React.createElement("div", {
@@ -355235,7 +355235,18 @@ function MonsterHeroGame() {
         className: "shrink-0 pt-1.5 text-center text-[10px] font-bold text-slate-300/80"
       }, "モードごとの記録は、それぞれのモードの「ランキング」から見られます")), !systemRankTab && React.createElement("div", {
         className: `relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto landscape:flex-row landscape:overflow-hidden ${assistShown ? '' : 'portrait:justify-center'}`
+      }, assistShown && battleSelectAssist.modeSelectArt ? React.createElement("div", {
+        "data-battle-system-art-floor": true,
+        className: "flex shrink-0 flex-col landscape:contents",
+        style: {
+          minHeight: 'max(150px, calc(100% - 300px))'
+        }
       }, React.createElement(ModeSelectAssistantPanel, {
+        assistant: battleSelectAssistant,
+        showArt: battleSelectAssist.modeSelectArt,
+        showComment: battleSelectAssist.modeSelectComment,
+        onToggle: toggleBattleSelectAssist
+      })) : React.createElement(ModeSelectAssistantPanel, {
         assistant: battleSelectAssistant,
         showArt: battleSelectAssist.modeSelectArt,
         showComment: battleSelectAssist.modeSelectComment,
@@ -355262,84 +355273,65 @@ function MonsterHeroGame() {
         const tutorialLocked = !!battleTutorial && sys.id !== battleTutorialSystem;
         const sysSpot = sys.id === BATTLE_SYSTEM_CLASSIC ? battleTutorialSpotClass('systemClassic') : sys.id === BATTLE_SYSTEM_TACTICS ? battleTutorialSpotClass('systemTactics') : sys.id === BATTLE_SYSTEM_QUICK ? battleTutorialSpotClass('systemQuick') : '';
         const look = tileLook[sys.id] || tileLook[BATTLE_SYSTEM_CLASSIC];
+        const big = sys.id === BATTLE_SYSTEM_CLASSIC;
         return React.createElement("div", {
           key: sys.id,
           "data-battle-system-card": sys.id,
           className: `relative${sysSpot}`
-        }, React.createElement("button", {
+        }, React.createElement(PlaceTile, {
+          tone: look.tone,
+          shape: big ? 'big' : 'small',
           "data-battle-system": sys.id,
           "data-battle-system-soon": soon ? '1' : undefined,
           disabled: soon || tutorialLocked,
           onClick: () => openBattleSystem(sys.id),
           "aria-label": soon ? `${sys.label}（準備中）` : sys.label,
-          className: `mhms-card mhms-in flex min-h-[84px] w-full min-w-0 items-center gap-3 bg-gradient-to-br ${look.grad} px-3 pr-14 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] portrait:[@media(max-height:600px)]:min-h-[70px] ${soon ? 'opacity-60 grayscale' : ''}`,
-          style: {
-            animationDelay: `${.05 + idx * .07}s`
-          }
-        }, React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mhms-mark"
-        }, look.mark), React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mhms-ico relative shrink-0 text-3xl leading-none"
-        }, sys.emoji), React.createElement("span", {
-          className: "relative min-w-0 flex-1",
-          style: {
-            containerType: 'inline-size'
-          }
-        }, React.createElement("span", {
-          className: "flex items-center gap-1.5"
-        }, React.createElement("b", {
-          "data-battle-system-title": true,
-          className: "block min-w-0 whitespace-nowrap font-black italic leading-tight",
-          style: {
-            fontSize: `min(18px, calc((100cqw - ${soon || beta || sys.id === BATTLE_SYSTEM_TACTICS && !TACTICS_MODE_PUBLIC_RELEASE ? 46 : 0}px) / ${[...String(sys.label)].length + 0.8}))`
-          }
-        }, sys.label), soon && React.createElement("span", {
-          className: "shrink-0 rounded border border-slate-700/60 bg-white/40 px-1.5 py-0.5 text-[9px] font-black"
-        }, "準備中"), beta && React.createElement("span", {
-          "data-battle-system-beta": true,
-          className: "shrink-0 rounded border border-slate-900/50 bg-slate-950/80 px-1.5 py-0.5 text-[9px] font-black text-amber-200"
-        }, "β版"), !soon && !beta && sys.id === BATTLE_SYSTEM_TACTICS && !TACTICS_MODE_PUBLIC_RELEASE && React.createElement("span", {
-          className: "shrink-0 rounded border border-slate-900/50 bg-slate-950/80 px-1 py-0.5 text-[8px] font-black text-amber-300"
-        }, "DEBUG")), React.createElement("small", {
-          className: "block text-[10px] font-black leading-tight text-slate-900/80",
-          style: JA_LABEL_STYLE
-        }, jaWrap(sys.tagline)), soon && React.createElement("small", {
-          className: "mt-0.5 block text-[9px] font-black leading-tight text-slate-900/70"
-        }, "いま準備しています。遊べるようになったらお知らせします"))), React.createElement("button", {
+          className: `mhbs-sys-tile w-full ${big ? 'is-main' : 'is-sub'}${soon ? ' is-soon' : ''}`,
+          label: React.createElement("span", {
+            className: "flex min-w-0 items-center gap-1.5"
+          }, React.createElement("span", {
+            "data-battle-system-title": true,
+            className: "min-w-0 truncate"
+          }, sys.label), soon && React.createElement("span", {
+            className: "shrink-0 rounded-lg border border-black/30 bg-black/15 px-1.5 py-0.5 text-[10px] font-black"
+          }, "準備中"), beta && React.createElement("span", {
+            "data-battle-system-beta": true,
+            className: "shrink-0 rounded-lg bg-slate-950/85 px-1.5 py-0.5 text-[10px] font-black text-amber-200"
+          }, "β版"), !soon && !beta && sys.id === BATTLE_SYSTEM_TACTICS && !TACTICS_MODE_PUBLIC_RELEASE && React.createElement("span", {
+            className: "shrink-0 rounded-lg bg-slate-950/85 px-1 py-0.5 text-[10px] font-black text-amber-300"
+          }, "DEBUG")),
+          sub: look.sub
+        }), React.createElement(ChipButton, {
           "data-battle-system-info": sys.id,
           disabled: !!battleTutorial,
           onClick: () => setModeInfoId(sys.id),
           "aria-label": `${sys.label}の詳しいルール`,
-          className: "absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-slate-950/55 text-[17px] font-black text-white backdrop-blur-sm active:scale-90 disabled:opacity-40"
-        }, "？"));
+          icon: React.createElement(GameIcon, {
+            mark: "?",
+            size: 16
+          }),
+          className: "mhbs-sys-info",
+          style: {
+            position: 'absolute',
+            right: 10,
+            top: 'calc(50% - 18px)',
+            zIndex: 10
+          }
+        }, "ルール"));
       })), React.createElement("div", {
         "data-battle-system-shortcuts": true,
-        className: "flex gap-2 pt-1"
-      }, React.createElement("button", {
+        className: "grid grid-cols-2 gap-2"
+      }, React.createElement(PlateButton, {
+        thin: true,
         "data-battle-system-ranking": true,
-        type: "button",
         disabled: !!battleTutorial,
-        onClick: () => openSystemRank('breeder'),
-        className: "mhms-glass flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 leading-none text-emerald-100 active:scale-95 disabled:opacity-40"
-      }, React.createElement("span", {
-        "aria-hidden": "true",
-        className: "text-lg"
-      }, "🏆"), React.createElement("b", {
-        className: "text-[11px] font-black"
-      }, "ランキング")), React.createElement("button", {
+        onClick: () => openSystemRank('breeder')
+      }, "ランキング"), React.createElement(PlateButton, {
+        thin: true,
         "data-battle-system-help": true,
-        type: "button",
         disabled: !!battleTutorial,
-        onClick: () => openHelp(),
-        className: "mhms-glass flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 leading-none text-amber-100 active:scale-95 disabled:opacity-40"
-      }, React.createElement("span", {
-        "aria-hidden": "true",
-        className: "text-lg"
-      }, "📖"), React.createElement("b", {
-        className: "text-[11px] font-black"
-      }, "ヘルプ"))), typeof AssistantLifeBattleHall === 'function' && !battleTutorial && React.createElement(AssistantLifeBattleHall, {
+        onClick: () => openHelp()
+      }, "ヘルプ")), typeof AssistantLifeBattleHall === 'function' && !battleTutorial && React.createElement(AssistantLifeBattleHall, {
         metIds: assistantsUnlockedFrom(rhythmEventStorySeen).filter(who => who.id !== 'momosuke' || momosukeIntroSeenFlag).map(who => who.id)
       }))));
     })(), gameState === 'BATTLE_MODE_SELECT' && (() => {
