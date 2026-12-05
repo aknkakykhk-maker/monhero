@@ -59,19 +59,28 @@ async function run({ check = false } = {}) {
   const entries = [];
   const problems = [];
   let made = 0;
-  let sharp = null;
+  let sharp = null; // null=まだ読んでいない / false=読めない
   const data = fs.readFileSync(DATA, 'utf8');
   for (const rel of artSources(data)) {
     const src = path.join(GAME, rel);
     if (!fs.existsSync(src)) { problems.push(`ジャケットが見つかりません(${rel})`); continue; }
     const buf = fs.readFileSync(src);
-    if (!sharp) sharp = require(path.join(REPO, 'tools', 'node_modules', 'sharp'));
-    const meta = await sharp(buf).metadata();
-    if (!meta.width || !meta.height || Math.min(meta.width, meta.height) < THUMB_SIDE * 1.5) continue;
     const name = path.basename(rel);
     const thumbRel = `images/song-art-thumbs/${name}`;
     const thumbAbs = path.join(GAME, thumbRel);
     const v = hashOf(buf);
+    if (sharp === null) {
+      // CI は npm ci --omit=optional で sharp の本体が入らない。読めなければ控え(STATE)で判定する(2026-12-05 #8880 で main の公開が止まった)
+      try { sharp = require(path.join(REPO, 'tools', 'node_modules', 'sharp')); } catch (e) { sharp = false; }
+    }
+    if (sharp === false) {
+      // 控えに同じジャケットの小さい版があればそれを使う。無いもの(小さい元絵・新しい絵)は作れないので、新しい絵だけ問題にする
+      if (state[thumbRel] === v && fs.existsSync(thumbAbs)) { next[thumbRel] = v; entries.push({ name, thumb: thumbRel }); continue; }
+      if (state[thumbRel]) problems.push(`${thumbRel} を作り直すには sharp が要ります(手元で node tools/build.js)`);
+      continue;
+    }
+    const meta = await sharp(buf).metadata();
+    if (!meta.width || !meta.height || Math.min(meta.width, meta.height) < THUMB_SIDE * 1.5) continue;
     next[thumbRel] = v;
     entries.push({ name, thumb: thumbRel });
     if (state[thumbRel] === v && fs.existsSync(thumbAbs)) continue;
