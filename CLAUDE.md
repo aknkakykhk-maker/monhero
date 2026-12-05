@@ -98,7 +98,7 @@ parts を触ったら、コミット前に必ず次を通す(何を防ぐ検査�
 
 ```
 node tools/build.js                      # 配信用JSと見た目のCSSを作り直す(忘れると変更が反映されない)
-node tools/run-checks.js --changed       # 変更から要る検査を選んで回す(下の4つを含む)
+node tools/run-checks.js --changed       # 近い検査を手元で(下の4つを含む)・広い物はCI
 ```
 
 必ず入る4つ: `check-syntax.js`(構文) / `undefined-reference-check.js`(見えない変数) /

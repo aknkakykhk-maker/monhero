@@ -45,6 +45,7 @@ function render(d) {
   }
   L.push('## 回す検査', '');
   for (const c of d['検査']) L.push(`- ${c}`);
+  L.push('- `run-checks.js --changed` は手元で15分ほどの分(必須・変えた所に近い検査・保存/ランキング/譜面の錠)だけ回し、広く読む検査は PR の CI「広い検査」が回す(最後の「回した場所」の行。手元で全部なら `--full`)');
   L.push('- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)', '');
   // 部ごとの点検の道具(あれば。題 + 行。安いモデルで回せる形の使い方を置く)
   if (d['点検'] && Array.isArray(d['点検'].行) && d['点検'].行.length) { L.push(`## ${d['点検'].題}`, ''); for (const r of d['点検'].行) L.push(r); L.push(''); }
