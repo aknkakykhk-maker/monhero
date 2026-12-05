@@ -1,0 +1,185 @@
+# 見た目の決まり — 部品の見本(コードの書き方)
+
+[`SKILL.md`](SKILL.md) の決まりを、いまある部品でどう書くか。**ここに無い形を新しく手書きしない。**
+部品の本体を読むとき: `node tools/ctx.js read <名前>`(`41-screen-ui.jsx`・`56-assistant-life-ui.jsx`・`56-monsuc-moncard.jsx`)。
+
+## 1. 共通の画面の骨組み(§2)
+
+```jsx
+<div data-mh-screen className={SCREEN_SHELL_CLASS}>
+  <ScreenHead title="マーケット" icon={<ShoppingBag size={20}/>} onBack={onBack} backLabel="ホームへ戻る"
+    right={<span className="text-[11px] font-black text-slate-300">所持 {count}</span>} />
+  <ScreenLead>アイコンや円盤石を交換できます</ScreenLead>
+  <ScreenTabs items={[{ id:'a', label:'アイコン' }, { id:'b', label:'円盤石' }]} value={tab} onChange={setTab} />
+  {/* 決めるボタンがある画面: 一覧と帯を1つの箱に(横の低い画面で帯が外へ出ない) */}
+  <div className={SCREEN_LIST_PANE_CLASS}>
+    <div className={SCREEN_LIST_CLASS}>
+      {items.length === 0
+        ? <ScreenEmpty emoji="📭" lines={['まだ何もありません', 'バトルに勝つと手に入ります']} />
+        : <div className="grid gap-2">{items.map(renderCard)}</div>}
+    </div>
+    <div className={SCREEN_FOOTER_CLASS}>
+      <button type="button" className="mh-button mh-button-primary w-full min-h-[48px] text-[16px] font-black active:scale-[.98]">決定</button>
+    </div>
+  </div>
+</div>
+```
+
+- 根と一覧のあいだに包みの `div` を足さない(横画面の2列の組み替えが壊れる)
+- safe-area は body が持っている。根で足さない
+
+## 2. ボタン3種類(§3)
+
+```jsx
+{/* 主: 1画面に1つ */}
+<button type="button" className="mh-button mh-button-primary min-h-[48px] w-full px-4 text-[16px] font-black whitespace-nowrap active:scale-[.98]">受け取る</button>
+
+{/* 副 */}
+<button type="button" className="mh-button mh-button-secondary min-h-[44px] px-3 text-[13px] font-black whitespace-nowrap active:scale-95">並べ替え</button>
+
+{/* 小: 見た目は小さく、押せる範囲だけ広げる。mh-hit-expand(上下左右 8px)/ -y(上下だけ)/ -down(下だけ)。
+    使う側に relative を付ける。隣のボタンへ食い込まない版を選ぶ(index.html の .mh-hit-expand) */}
+<button type="button" className="mh-button mh-button-secondary mh-hit-expand-y relative h-8 rounded-full px-3 text-[11px] font-black whitespace-nowrap active:scale-95">詳細</button>
+
+{/* 注意(消す・戻せない) */}
+<button type="button" className="mh-button mh-button-danger min-h-[44px] px-3 text-[13px] font-black">お別れする</button>
+```
+
+2つ並べる下の列(字が必ず収まる・同じ高さ):
+
+```jsx
+<div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-2 gap-2`}>
+  <button type="button" className="mh-button mh-button-secondary min-h-[48px] min-w-0 px-2 text-[13px] font-black whitespace-nowrap">マスモンボックス</button>
+  <button type="button" className="mh-button mh-button-primary min-h-[48px] min-w-0 px-2 text-[13px] font-black whitespace-nowrap">ルームへ ▶</button>
+</div>
+```
+
+- 言葉は 320 幅の半分(約 140px・13px の字で全角10字)に入る長さにする。入らない言葉は短く言い換える
+- モンサクは `.v-ft` の中に `<button>`(副)と `<button className="go">`(主)。助手ライフは `AluGo`(主)と `AluBtn`(副)
+
+## 3. 札(§4・§5)
+
+```jsx
+<section className={SCREEN_PANEL_CLASS}>
+  <h3 className="text-[16px] font-black leading-snug">今日の目標</h3>
+  <p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-300" style={JA_LABEL_STYLE}>{jaWrap('4つのうち3つで達成')}</p>
+  <div className="mt-2 grid grid-cols-2 gap-2">
+    <div className={SCREEN_PANEL_FLAT_CLASS}>…</div>
+    <div className={SCREEN_PANEL_FLAT_CLASS}>…</div>
+  </div>
+</section>
+```
+
+- 選択中の札: ふちを 2px の黄 `#fde047` に(地は替えない)。見せ場の札: 金のふち(1画面に1つ)
+- モンサク `.v-card`(選択中 `.sel`)/ 助手ライフ `.alu-card`(見せ場 `.gold`)
+
+## 4. アイコンと字の行(§7)
+
+```jsx
+{/* アイコンは幅を決めた箱。字と縦の中心がそろい、行を並べても字の頭がそろう */}
+<div className="flex min-h-[44px] items-center gap-1.5">
+  <span aria-hidden="true" className="w-5 shrink-0 text-center text-[16px] leading-none">🏋️</span>
+  <span className="min-w-0 flex-1 truncate text-[13px] font-black">ちから</span>
+  <span className="shrink-0 text-[13px] font-black tabular-nums text-amber-300">+12</span>
+</div>
+
+{/* 何列も並べるとき(組み合わせの表など)は升にして列の左端をそろえる */}
+<div className="grid items-center gap-x-2 gap-y-1" style={{ gridTemplateColumns:'minmax(0,1fr) 16px minmax(0,1fr) minmax(0,1fr)' }}>…</div>
+```
+
+## 5. 一覧の札(項目をそろえる・§8)
+
+```jsx
+{/* どの子も: 絵(同じ比の箱)→ 名前 1行 → 種族 1行 → 総合力 1行。無い値は「—」で場所を埋める */}
+<div className="grid grid-cols-4 gap-2">
+  {list.map(m => (
+    <button key={m.id} type="button" className="min-w-0 text-center active:scale-95">
+      <div className="relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-black/30">
+        <img src={m.img} alt="" className="h-full w-full object-contain" />
+        <span className="absolute right-1 top-1 rounded-md px-1 text-[10px] font-black">{m.grade || '未育成'}</span>
+        <span className="absolute bottom-1 left-1 rounded-md bg-black/60 px-1 text-[10px] font-black">Lv.{m.lv}</span>
+      </div>
+      <div className="mt-1 h-4 truncate text-[11px] font-black leading-4">{m.name || m.species}</div>
+      <div className="h-4 truncate text-[10px] font-bold leading-4 text-slate-400">{m.species}</div>
+      <div className="h-4 text-[11px] font-black leading-4 tabular-nums text-amber-300">{m.power ? m.power.toLocaleString() : '—'}</div>
+    </button>
+  ))}
+</div>
+```
+
+- `{m.nick && <div>…</div>}` のような「あるときだけ出す行」を一覧の札に書かない
+- モンサクでは手書きせず `<MonsucCardGrid size="s">` + `<MonsucMonCard … />`
+
+## 6. 字を収める(§9)
+
+```jsx
+{/* 決まった言葉のボタン・印: 1行 */}
+<span className="whitespace-nowrap">受け取る</span>
+
+{/* 自由な名前: 1行で省略。親に min-w-0 が無いと truncate が効かず、はみ出す */}
+<div className="flex min-w-0 items-center gap-2"><span className="min-w-0 flex-1 truncate">{name}</span><span className="shrink-0">Lv.{lv}</span></div>
+
+{/* 説明・台詞: 言葉の切れ目で折る */}
+<p style={JA_LABEL_STYLE}>{jaWrap(text)}</p>
+
+{/* 行数を決める(2行まで) */}
+<p className="line-clamp-2" style={JA_LABEL_STYLE}>{jaWrap(text)}</p>
+```
+
+- flex の子で字が切れる・はみ出すときは、まず `min-w-0`(字の側)と `shrink-0`(アイコン・値の側)を見る
+- 幅を組み立てたクラス名(`grid-cols-${n}`・`w-[${x}px]`)は効かない。数で変わる所は `style` で渡す
+
+## 7. 窓(§14)
+
+```jsx
+<ModalSheet title="お別れの確認" onClose={close}
+  footer={<>
+    <ModalSheetButton back onClick={close}>キャンセル</ModalSheetButton>
+    <ModalSheetButton kind="danger" onClick={doIt}>お別れする</ModalSheetButton>
+  </>}>
+  <p className="text-[13px] font-bold leading-relaxed" style={JA_LABEL_STYLE}>{jaWrap('お別れすると元に戻せません')}</p>
+</ModalSheet>
+```
+
+- 閉じるだけの窓は `footer` を渡さない(足に「閉じる」が1つ出る)。決める窓は `kind="go"`
+- 助手ライフ: `<AluSheet title gain help onClose>`(右上 ✕)、結果は `<AluResult … next={{ label, onClick }} />`
+
+## 8. 見せ場の札(お祝い・§11)
+
+```jsx
+{/* 題は濃い帯の上 */}
+<div className="rounded-xl border border-amber-300/60 bg-slate-950/85 px-3 py-2 text-center text-[20px] font-black text-amber-200">育成完了!</div>
+
+{/* 見せ場の札は1つ。升は同じ大きさ・真ん中そろえ */}
+<section className="rounded-2xl border-2 p-3 text-center" style={{ borderColor:'#fde047', background:'linear-gradient(180deg,#3b2f12,#1e1a36)' }}>
+  <div className="h-5 truncate text-[16px] font-black leading-5">{name}</div>
+  <div className="h-4 truncate text-[11px] font-bold leading-4 text-slate-300">{species}</div>
+  <div className="mt-2 grid gap-2" style={{ gridTemplateColumns:`repeat(${cells.length},minmax(0,1fr))` }}>
+    {cells.map(c => (
+      <div key={c.label} className="rounded-xl bg-black/30 px-1 py-2">
+        <div className="text-[11px] font-black text-slate-200">{c.label}</div>
+        <div className="text-[24px] font-black leading-tight tabular-nums">{c.value}</div>
+        <div className="h-4 text-[11px] font-black leading-4 text-amber-300">{c.diff || ' '}</div>
+      </div>
+    ))}
+  </div>
+</section>
+```
+
+- モンサクでは `.v-num`(小さな見出し → 大きな数字 → 差)と見せ場の札を使う(`MONSUC_UI.md` §2・§4)。実物は育成完了の画面(`docs/progress/monsuc-finish-polish-2026-12-05/after/r3-E10.png`)
+
+## 9. 助手の顔・差し色(§12・§13)
+
+```jsx
+{/* 顔は 32 / 44 / 64 / 88 の4段。差し色は assistants.js の accent */}
+<AssistantFace who={who} size={44} accent={who.accent} />
+
+{/* 助手ごとに替えるのは色だけ。箱の位置・高さは全員同じ */}
+<div className="h-[120px] rounded-2xl border-2 p-3" style={{ borderColor: who.accent }}>
+  <div className="h-5 truncate text-[16px] font-black leading-5" style={{ color: who.accent }}>{who.name}</div>
+  <div className="mt-1 h-4 truncate text-[11px] font-bold leading-4">特別な力: {power ? power.name : 'なし'}</div>
+</div>
+```
+
+- 欄の高さを決めておく(中身の長さで下の欄の位置が動かない)。長い説明は「くわしく」の窓へ
+- 助手を切り替えたら一覧の送り位置を先頭へ(`ref.current.scrollTop = 0`)

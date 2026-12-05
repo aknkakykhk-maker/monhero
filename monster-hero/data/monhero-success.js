@@ -113,11 +113,14 @@
     erubin: { life: ['tough', 'eva'], pow: ['tough', 'life'], wise: ['life', 'tough'], hit: ['tough', 'eva'], eva: ['tough', 'life'], tough: ['life', 'eva'] },
   });
   const AIDS = Object.freeze(Object.keys(TRAIN_COMBO));
-  // β3 の印(ax3)の育成だけの組み合わせ(r1205-004・社長「ききのステの上がり方変じゃない？むしろ力が上がりやすいならわかる」)。
-  //   ききの特色(ちから +10%・かしこさ −10%・回避 −8%)に合わせ、ほか1(主の35%)を ちから に寄せ、かしこさ・回避 はほとんど足さない。
-  //   足される量の合計(6札で主の 3.0 倍ぶん)は上と同じ。β3 が切・ax3 の無い育成は上の TRAIN_COMBO のまま
+  // β3 の印(ax3・あつは ar3)の育成だけの組み合わせ(r1205-004 → r1205-013 で3人とも直した)。
+  //   社長「パターン違うだけで上がるステータスは満遍なくにして」: 6つの能力が、ほか1(35%)とほか2(15%)にちょうど1回ずつ出る
+  //   (6札で一緒に上がる量は どの能力も 0.50・合計 3.0 は上と同じ)。助手ごとに違うのは、どのトレーニングで何が一緒に上がるかの並びだけ
+  //   β3 が切・印の無い育成は上の TRAIN_COMBO のまま
   const TRAIN_COMBO_B3 = Object.freeze({
-    kiki: Object.freeze({ life: ['pow', 'tough'], pow: ['tough', 'life'], wise: ['pow', 'hit'], hit: ['pow', 'tough'], eva: ['pow', 'hit'], tough: ['pow', 'life'] }),
+    kiki: Object.freeze({ life: ['pow', 'wise'], pow: ['life', 'eva'], wise: ['hit', 'tough'], hit: ['wise', 'life'], eva: ['tough', 'pow'], tough: ['eva', 'hit'] }),
+    mua: Object.freeze({ life: ['eva', 'tough'], pow: ['hit', 'wise'], wise: ['life', 'eva'], hit: ['pow', 'life'], eva: ['tough', 'pow'], tough: ['wise', 'hit'] }),
+    atsu: Object.freeze({ life: ['tough', 'hit'], pow: ['wise', 'eva'], wise: ['eva', 'pow'], hit: ['life', 'tough'], eva: ['hit', 'life'], tough: ['pow', 'wise'] }),
   });
   // 画面用: 助手と β3 の入切から組み合わせを返す(育成の中は comboOf(s))
   const trainComboOf = (aid, b3) => (b3 === true && TRAIN_COMBO_B3[aid]) || TRAIN_COMBO[aid] || null;
@@ -208,7 +211,8 @@
   const HP3_MUL = 0.28;
   // 助手の独自の仕組み β3 の試し(r1204-008 追記1〜3・資料 docs/progress/monsuc-aid-identity-2026-12-04 §1・§8・§10・§18):
   //   みゅあ「✨ キラキラ声援」… 遊ぶ・休む・褒めるで「エール」がたまり(ストレス60以上のときはたまらない)、5使うとそのトレーニングの伸び ×1.5・ストレスが増えない・失敗率半分
-  //   きき「🔥 一撃入魂」… 体力が 90 以上(残りの数そのもの・割合ではない)のとき選べる一発トレーニング。主の能力の伸び ×G・減る体力はふつう(16)+50 = 66
+  //   きき「🔥 一撃入魂」… 体力が 90 以上(残りの数そのもの・割合ではない)のとき選べる一発トレーニング。上がる能力すべて(主もほか2つも)の伸び ×G・減る体力はふつう(16)+50 = 66
+  //     (r1205-014 社長「トレで上がるステータスを倍率分上げるとかじゃないの？」: 主だけ ×2.4 → 全部に ×1.95。G は試算 monsuc-aid3-top-sim.js で前の一撃入魂の強さにそろえた)
   //     (2026-12-04 社長: ×2.8 は強すぎ → 体力90以上・+50 に。体力消費ダウン・トレ後回復のアシスト効果はそのまま効く。伸び G は試算 tools/success/monsuc-ax3-sim.js で他の助手とそろえた)
   //   得意・苦手(資料 §1・§10 の共通の欄)もこの印の育成だけに効く。1〜3話の選び方で効き方が少し変わる(資料の「物語との結びつき」)
   //   ★既定は切: newRun に aidSkill3: true を渡したときだけ、みゅあ・ききの育成に ax3 を持たせる。切の育成は今と1点も違わない。ランキングへは送らない
@@ -217,7 +221,7 @@
     mua: Object.freeze({ need: 5, need3a: 4, gain: 1.5, gain1a: 1.6, gain1aStats: ['life', 'eva'], failMul: 0.5, stressStop: 60, earn: Object.freeze({ play: 2, rest: 1, praise: 1 }),
       play1b: 1, rest2a: 1, now2b: 5, stop2b: 2, guts3b: 5, end4Need: 10, end4All: 0.25,
       train: Object.freeze({ life: 0.08, eva: 0.08, wise: -0.08, tough: -0.08 }), pop: 1.2, tech: -5 }),
-    kiki: Object.freeze({ hpNeed: 90, hpNeed3a: 80, gain: 2.4, gain1a: 2.6, hpAdd: 50, hpAdd1b: 45, tough2a: 0.5, next2b: 0.15,
+    kiki: Object.freeze({ hpNeed: 90, hpNeed3a: 80, gain: 1.95, gain1a: 2.1, hpAdd: 50, hpAdd1b: 45, tough2a: 0.5, next2b: 0.15,
       train: Object.freeze({ pow: 0.10, wise: -0.10, eva: -0.08 }),
       // 特色(2026-12-04 社長: 疲れ −15% はやめて「トレーニングの失敗率 −5ポイント」。0% より下にはしない)。
       //   試した候補(けがの率・大成功の上乗せ)は差がほぼ出なかったので入れていない(docs/progress/monsuc-aid-ax3-2026-12-04)
@@ -228,8 +232,9 @@
     atsu: Object.freeze({ train: Object.freeze({ tough: 0.08, wise: 0.08, pow: -0.08, eva: -0.08 }), xp: 1 }),
   });
   const ax3Of = (s) => (s && s.ax3 && typeof s.ax3 === 'object' && AX3[s.aid] && s.aid !== 'atsu' ? s.ax3 : null);
-  const comboOf = (s) => ((ax3Of(s) && TRAIN_COMBO_B3[s.aid]) || TRAIN_COMBO[s.aid] || TRAIN_COMBO.mua); // 1回のトレーニングの組み合わせ(主 → [ほか1, ほか2])
   const atsuT = (s) => (s && s.aid === 'atsu' && s.ar3 === 1 ? AX3.atsu : null); // あつの特色(ar3 の育成だけ。切・ar3 の無い育成は null)
+  // 1回のトレーニングの組み合わせ(主 → [ほか1, ほか2])。β3 の印はあつだけ ar3、ほかは ax3
+  const comboOf = (s) => (((ax3Of(s) || atsuT(s)) && TRAIN_COMBO_B3[s.aid]) || TRAIN_COMBO[s.aid] || TRAIN_COMBO.mua);
   const atsuG = (s, stat) => { const T = atsuT(s); return T ? 1 + num(T.train[stat]) : 1; }; // その札の伸びの倍率
   const ax3Pick = (s, ep) => { const a = ax3Of(s); return a && typeof a.c === 'string' ? a.c.charAt(ep - 1) : ''; }; // その話で選んだ 'a' / 'b'(見ていない・切 → '')
   const FIT_MUL = 0.75; // 得意と合ったときの 999 超えの効き(r1126-109 追記10 で 0.85 → r1204-030 追記1 社長が 0.75 に。β3 の育成 afit の中だけで効く)
@@ -1318,7 +1323,7 @@
       if (s.aid === 'kiki' && num(a.k) === s.turn && stat === 'pow') { r.main *= 1 + T.next2b; r.sub *= 1 + T.next2b; } // 2話 b: 一撃の次のターンのちから
       if (!on) return r;
       if (s.aid === 'mua') { const m = ax3Pick(s, 1) === 'a' && T.gain1aStats.includes(stat) ? T.gain1a : T.gain; r.main *= m; r.sub *= m; r.stress = 0; r.fail = T.failMul; r.skill = m; }
-      else { r.skill = ax3Pick(s, 1) === 'a' ? T.gain1a : T.gain; r.main *= r.skill; r.hpAdd = ax3Pick(s, 1) === 'b' ? T.hpAdd1b : T.hpAdd; r.hp = ax3Pick(s, 2) === 'a' && stat === 'tough' ? T.tough2a : 1; if (ax3Pick(s, 3) === 'b') r.stress = 0; } // きき: ふつうの減りに +50(アシスト効果はそのまま効く・疲れ −15% は乗せない)
+      else { r.skill = ax3Pick(s, 1) === 'a' ? T.gain1a : T.gain; r.main *= r.skill; r.sub *= r.skill; r.hpAdd = ax3Pick(s, 1) === 'b' ? T.hpAdd1b : T.hpAdd; r.hp = ax3Pick(s, 2) === 'a' && stat === 'tough' ? T.tough2a : 1; if (ax3Pick(s, 3) === 'b') r.stress = 0; } // きき: ふつうの減りに +50(アシスト効果はそのまま効く・疲れ −15% は乗せない)
       return r;
     };
     // エールがたまる(みゅあ)。st0 = その行動の前のストレス。60以上・2話 b の直後はたまらない。out.ax3 = { earn, e, stop? }

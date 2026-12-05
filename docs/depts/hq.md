@@ -1,6 +1,6 @@
 # 本社(窓口)の手引き
 
-<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->
+<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->
 
 部長: 統括部長モンヒロくん / 受け持ち: 社長の頼みを受けて部へ振る・台帳・Supabase の操作(SQL・配り直し)・新しい会話を作る。自分では改修しない
 
@@ -23,10 +23,11 @@ node tools/ctx.js brief               いまの状態
 - node tools/rules-index-check.js(決まり・手引きを触ったとき)
 - node tools/team/decision-lock-check.js(台帳の進め方・道具・フックを触ったとき)
 - node tools/team/requests-check.js(台帳・追跡表を触ったとき)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
 
 ## 関係する決まり
 
+- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 - 新しい会話は node tools/ctx.js newsession <部> "<仕事>" の出力どおりに作る(モデル・最初に読むもの・報告先が入る)
 - claude-fable-5-2 を使ってよいのは決まりの3つ(道具・仕組みを作る/強化する1回・新機能の公開前の最終確認・2回直しても直らない不具合)だけ。外れるときは社長に選択式で聞いてから
 - 配り直しは node tools/ctx.js redeploy assistant-chat の出力をそのまま deploy_edge_function に渡す

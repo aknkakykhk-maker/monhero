@@ -4,7 +4,7 @@
 //   SHOT_DIR=<フォルダ> node tools/success/monsuc-ax3-browser-check.js … 止め絵も撮る
 // 芯で作った途中の育成(ax3 つき・メインの画面)を保存へ置いてから、デバッグの入口でモンサクを開き「続きから」で入る。
 //   ① メインの場面に札(📣 エール/🔥 一撃入魂) ② トレーニングを選ぶ画面に切り替え・押すと ON・失敗率が半分(みゅあ)
-//   ③ 決めるとカットイン(みゅあ=data-msx-ax-cut="mua"・きき="kiki")→ 結果に「×1.5」「×2.4」の札
+//   ③ 決めるとカットイン(みゅあ=data-msx-ax-cut="mua"・きき="kiki")→ 結果に「×1.5」「×1.95」の札
 //   ④ ページのエラーが出ない
 //   ⑤ 助手ごとの見た目(#8714)が入のとき: 札・切り替えの代わりに枠のゲージ(ききは「いけまつ」)と切り札のボタン。下の列の押す物は2つまで
 //   ⑥ 幅320×568 でも横にはみ出さない・札が場面からはみ出さない
@@ -126,7 +126,7 @@ const one = async (browser, port, aid, look = false, w = 390, h = 844) => {
   check(`${tag}: タップでとばせる`, !(await page.$(`[data-msx-ax-cut="${aid}"]`)));
   await click('[data-msx-act]'); await page.waitForTimeout(500);
   const tg = await page.evaluate(() => (document.querySelector('[data-msx-ax-res]') || {}).innerText || '');
-  check(`${tag}: 結果に倍率の札`, aid === 'mua' ? /×1\.5/.test(tg) : /×2\.4/.test(tg), tg);
+  check(`${tag}: 結果に倍率の札`, aid === 'mua' ? /×1\.5/.test(tg) : /×1\.95/.test(tg), tg);
   await shot(page, `ax3-${tag}-04-result`);
   check(`${tag}: ページのエラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
   await ctx.close();

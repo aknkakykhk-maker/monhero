@@ -16,7 +16,7 @@ const uiMeasure = require('./ui-measure');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : d; };
 const OUT = path.resolve(opt('--out', 'life-shots'));
-const SIZES = { tate: { w: 390, h: 844 }, pc: { w: 1280, h: 800 }, yoko: { w: 844, h: 390 } };
+const SIZES = { tate: { w: 390, h: 844 }, pc: { w: 1280, h: 800 }, yoko: { w: 844, h: 390 }, 'tate-s': { w: 320, h: 568 } }; // tate-s は全点検 r1205-019 で足した
 const sizes = opt('--sizes', 'tate,pc').split(',').filter(s => SIZES[s]);
 const only = (opt('--only', '') || '').split(',').filter(Boolean);
 const PORT = 9283;
