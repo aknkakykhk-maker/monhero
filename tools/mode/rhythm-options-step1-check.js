@@ -97,7 +97,7 @@ ok('サイズはノーツ頭の描画scaleだけで、帯・ENDバー・入力hi
   &&data.includes('transform:scale(var(--rhythm-note-size-scale,1)) scaleY(var(--rhythm-note-depth-scale,1))')
   &&!game.includes('scale(${settings.noteSize/100})')
   &&!game.includes('rhythmMatchInputBatch(run.notes,inputs,now,settings.noteSize'));
-ok('表示と入力で同じ判定offsetを使い窓幅は不変',game.includes('visualTime=songTimeMs-settings.judgmentTimingOffsetMs')&&game.includes('rhythmMatchInputBatch(run.notes,inputs,now,settings.judgmentTimingOffsetMs)')&&game.includes('const rhythmJudgeTap = deltaMs => RHYTHM_JUDGMENTS.find'));
+ok('表示と入力で同じ判定offsetを使い窓幅は不変',game.includes('visualTime=RHYTHM_VISUAL_CLOCK.tick(songTimeMs,frameNowMs)-settings.judgmentTimingOffsetMs')&&game.includes('rhythmMatchInputBatch(run.notes,inputs,now,settings.judgmentTimingOffsetMs)')&&game.includes('const rhythmJudgeTap = deltaMs => RHYTHM_JUDGMENTS.find'));
 // 判定の文字と FAST/SLOW は、判定のたびに作り直さないよう hud(useRhythmHud)から読むようにした(a129602・2026-09-26)
 // 2026-10-12: 要る値だけを読む useRhythmHudPick(hud, 取り出し方) に変わった(#2798)ので、それを見る
 ok('表示切替・レーン発光は入力を消さない',game.includes('settings.judgmentTextDisplay?last')&&game.includes('settings.fastSlowDisplay?(fastSlow')&&game.includes('useRhythmHudPick(hud,')&&game.includes("settings.laneGlow==='NONE'?'0'")&&game.includes('inputStarts(starts,ageMs)'));

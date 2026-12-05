@@ -1,0 +1,1410 @@
+{
+ "summary": {
+  "song": "nnrt",
+  "diff": "HELL",
+  "cpu": 4,
+  "size": "390x844",
+  "notes": 664,
+  "backend": "webgl",
+  "frames": 272,
+  "avgMs": 115.6816176470588,
+  "p95": 283.4,
+  "p99": 366.6,
+  "maxMs": 449.9,
+  "o33": 242,
+  "o50": 199,
+  "denseRate33": 0.9726027397260274,
+  "sparseRate33": 0.8592964824120602,
+  "denseQ75": 8,
+  "drawAvg": 13.751102941176468,
+  "drawMax": 25,
+  "busyMsPerSec": 126.62756477051005,
+  "gcMsPerSec": 0,
+  "heapMB": {
+   "min": 149.80498790740967,
+   "max": 181.7159013748169,
+   "first": 180.54854679107666,
+   "last": 159.1216630935669
+  },
+  "judge": {
+   "n": 203,
+   "miss": 48,
+   "avg": 58.343502786992666,
+   "p95": 150.9476190476489,
+   "max": 174.15056689344783
+  },
+  "clock": {
+   "stallRate": 0,
+   "stepMax": 998.4580498866198,
+   "judgeMsAvg": 1.380079681275457,
+   "judgeMsMax": 7.5
+  },
+  "decode": {
+   "count": 0,
+   "nearFrames": 0,
+   "near33": 0,
+   "other33": 0.8897058823529411,
+   "nearMax": 0
+  },
+  "look": {
+   "styleMsPerSec": 67.53060787184191,
+   "layoutMsPerSec": 14.76796278127561,
+   "scriptMsPerSec": 151.67653517564412,
+   "taskMsPerSec": 354.91922894823165
+  },
+  "worst": [
+   {
+    "s": 48,
+    "frames": 20,
+    "o33": 17,
+    "o50": 7,
+    "max": 83.4,
+    "draw": 7.6,
+    "tick": 5.4,
+    "dens": 4
+   },
+   {
+    "s": 27,
+    "frames": 17,
+    "o33": 17,
+    "o50": 10,
+    "max": 83.3,
+    "draw": 14.9,
+    "tick": 5,
+    "dens": 6
+   },
+   {
+    "s": 23,
+    "frames": 13,
+    "o33": 13,
+    "o50": 9,
+    "max": 266.7,
+    "draw": 13.9,
+    "tick": 6.2,
+    "dens": 3
+   },
+   {
+    "s": 26,
+    "frames": 14,
+    "o33": 13,
+    "o50": 12,
+    "max": 233.3,
+    "draw": 13.5,
+    "tick": 7.8,
+    "dens": 5
+   },
+   {
+    "s": 47,
+    "frames": 11,
+    "o33": 11,
+    "o50": 6,
+    "max": 250,
+    "draw": 9.9,
+    "tick": 4.2,
+    "dens": 8
+   },
+   {
+    "s": 22,
+    "frames": 14,
+    "o33": 11,
+    "o50": 10,
+    "max": 200,
+    "draw": 11.5,
+    "tick": 5.5,
+    "dens": 7
+   },
+   {
+    "s": 25,
+    "frames": 11,
+    "o33": 10,
+    "o50": 7,
+    "max": 250,
+    "draw": 13.9,
+    "tick": 6.1,
+    "dens": 9
+   },
+   {
+    "s": 21,
+    "frames": 9,
+    "o33": 9,
+    "o50": 9,
+    "max": 266.7,
+    "draw": 13.3,
+    "tick": 12.8,
+    "dens": 5
+   },
+   {
+    "s": 32,
+    "frames": 9,
+    "o33": 9,
+    "o50": 9,
+    "max": 266.6,
+    "draw": 11.4,
+    "tick": 8.7,
+    "dens": 3
+   },
+   {
+    "s": 34,
+    "frames": 10,
+    "o33": 9,
+    "o50": 8,
+    "max": 250,
+    "draw": 22.3,
+    "tick": 6.4,
+    "dens": 4
+   },
+   {
+    "s": 40,
+    "frames": 8,
+    "o33": 8,
+    "o50": 6,
+    "max": 266.6,
+    "draw": 13,
+    "tick": 7,
+    "dens": 6
+   },
+   {
+    "s": 46,
+    "frames": 8,
+    "o33": 8,
+    "o50": 8,
+    "max": 266.6,
+    "draw": 16.4,
+    "tick": 3.8,
+    "dens": 9
+   }
+  ]
+ },
+ "drawCalls": {
+  "d2": 1373,
+  "gl": 39452,
+  "frames": 1695,
+  "area": 10944
+ },
+ "trace": {
+  "ms": 30000,
+  "threads": [
+   {
+    "thread": "CrGpuMain",
+    "totalMsPerSec": 992,
+    "top": [
+     [
+      "RunTask",
+      964.1
+     ],
+     [
+      "GPUTask",
+      28.4
+     ]
+    ]
+   },
+   {
+    "thread": "CrRendererMain",
+    "totalMsPerSec": 339,
+    "top": [
+     [
+      "FunctionCall",
+      98.8
+     ],
+     [
+      "Layout",
+      64.2
+     ],
+     [
+      "v8.callFunction",
+      63.9
+     ],
+     [
+      "RunTask",
+      31.9
+     ],
+     [
+      "UpdateLayoutTree",
+      19.8
+     ],
+     [
+      "Layerize",
+      12
+     ],
+     [
+      "Paint",
+      8.9
+     ],
+     [
+      "Commit",
+      8.6
+     ],
+     [
+      "EventDispatch",
+      8.4
+     ],
+     [
+      "PrePaint",
+      8.2
+     ],
+     [
+      "TimerFire",
+      1.9
+     ],
+     [
+      "PaintImage",
+      1.5
+     ],
+     [
+      "FireAnimationFrame",
+      1.4
+     ],
+     [
+      "HitTest",
+      1.3
+     ]
+    ]
+   },
+   {
+    "thread": "Compositor",
+    "totalMsPerSec": 14,
+    "top": [
+     [
+      "RunTask",
+      13.8
+     ]
+    ]
+   },
+   {
+    "thread": "VizCompositorThread",
+    "totalMsPerSec": 11,
+    "top": [
+     [
+      "RunTask",
+      10.6
+     ]
+    ]
+   },
+   {
+    "thread": "ThreadPoolForegroundWorker",
+    "totalMsPerSec": 7,
+    "top": [
+     [
+      "V8.GC_MC_BACKGROUND_MARKING",
+      3.4
+     ],
+     [
+      "RasterTask",
+      2.5
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_SWEEPING",
+      1
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      0.4
+     ],
+     [
+      "Decode Image",
+      0.1
+     ],
+     [
+      "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_STRING_TABLE",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_MAPS",
+      0
+     ],
+     [
+      "Sweeper::ConcurrentMajorSweeper Finished",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE",
+      0
+     ],
+     [
+      "ImageDecodeTask",
+      0
+     ]
+    ]
+   },
+   {
+    "thread": "ThreadPoolForegroundWorker",
+    "totalMsPerSec": 6,
+    "top": [
+     [
+      "V8.GC_MC_BACKGROUND_MARKING",
+      3.8
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_SWEEPING",
+      1.3
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      0.4
+     ],
+     [
+      "V8.GC_MC_CLEAR_STRING_TABLE",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_LISTS",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_SWEEP_TRUSTED_POINTER_TABLE",
+      0
+     ],
+     [
+      "Sweeper::ConcurrentMajorSweeper Finished",
+      0
+     ],
+     [
+      "ConcurrentMarking::RunMajor Finished",
+      0
+     ]
+    ]
+   },
+   {
+    "thread": "ThreadPoolForegroundWorker",
+    "totalMsPerSec": 5,
+    "top": [
+     [
+      "V8.GC_MC_BACKGROUND_MARKING",
+      3.3
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_SWEEPING",
+      1.1
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      0.4
+     ],
+     [
+      "ConcurrentMarking::RunMajor Preempted",
+      0.2
+     ],
+     [
+      "V8.GC_MC_CLEAR_STRING_TABLE",
+      0.1
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_EVACUATE_COPY",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      0
+     ],
+     [
+      "RasterTask",
+      0
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_REFERENCES_NON_TRIVIAL",
+      0
+     ],
+     [
+      "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+      0
+     ]
+    ]
+   }
+  ],
+  "longTasks": {
+   "overMs": 40,
+   "count": 75,
+   "totalMs": 4349,
+   "top": [
+    {
+     "ms": 111,
+     "top": "v8.callFunction 39, JS:tick 21, Layout 21, JS:? 7"
+    },
+    {
+     "ms": 91,
+     "top": "Layout 33, v8.callFunction 22, JS:tick 11, UpdateLayoutTree 6"
+    },
+    {
+     "ms": 91,
+     "top": "v8.callFunction 29, Layout 18, JS:tick 13, FireAnimationFrame 6"
+    },
+    {
+     "ms": 88,
+     "top": "Layout 32, v8.callFunction 31, JS:? 8, JS:tick 7"
+    },
+    {
+     "ms": 87,
+     "top": "JS:tick 23, Layout 17, v8.callFunction 15, PrePaint 4"
+    },
+    {
+     "ms": 85,
+     "top": "Layout 26, JS:tick 17, JS:? 14, v8.callFunction 13"
+    },
+    {
+     "ms": 80,
+     "top": "Layout 34, JS:tick 18, v8.callFunction 11, JS:? 5"
+    },
+    {
+     "ms": 79,
+     "top": "Layout 40, v8.callFunction 14, Paint 6, Commit 5"
+    },
+    {
+     "ms": 77,
+     "top": "v8.callFunction 25, Layout 24, JS:tick 12, Layerize 4"
+    },
+    {
+     "ms": 76,
+     "top": "Layout 40, JS:tick 9, Paint 6, Commit 4"
+    },
+    {
+     "ms": 75,
+     "top": "Layout 30, JS:tick 14, v8.callFunction 11, Commit 5"
+    },
+    {
+     "ms": 72,
+     "top": "v8.callFunction 21, JS:tick 16, Layout 16, UpdateLayoutTree 5"
+    },
+    {
+     "ms": 72,
+     "top": "Layout 42, v8.callFunction 16, JS:tick 4, JS:? 3"
+    },
+    {
+     "ms": 72,
+     "top": "v8.callFunction 19, Layout 14, JS:tick 13, Commit 5"
+    },
+    {
+     "ms": 71,
+     "top": "Layout 20, v8.callFunction 13, Ev:pointerdown 8, UpdateLayoutTree 6"
+    },
+    {
+     "ms": 69,
+     "top": "Layout 18, v8.callFunction 14, JS:tick 10, JS:? 7"
+    },
+    {
+     "ms": 67,
+     "top": "Layout 23, JS:tick 12, v8.callFunction 10, Paint 9"
+    },
+    {
+     "ms": 65,
+     "top": "Layout 29, JS:tick 13, v8.callFunction 8, JS:? 7"
+    },
+    {
+     "ms": 64,
+     "top": "Layout 31, v8.callFunction 12, Paint 4, JS:tick 3"
+    },
+    {
+     "ms": 63,
+     "top": "Layout 25, v8.callFunction 14, JS:tick 7, Commit 2"
+    },
+    {
+     "ms": 63,
+     "top": "Layout 23, v8.callFunction 11, JS:tick 8, JS:? 7"
+    },
+    {
+     "ms": 63,
+     "top": "Layout 19, v8.callFunction 12, JS:tick 10, UpdateLayoutTree 6"
+    },
+    {
+     "ms": 62,
+     "top": "JS:tick 21, Layout 15, v8.callFunction 6, PrePaint 5"
+    },
+    {
+     "ms": 62,
+     "top": "Layout 20, v8.callFunction 16, UpdateLayoutTree 9, JS:tick 7"
+    },
+    {
+     "ms": 61,
+     "top": "v8.callFunction 23, Layout 17, UpdateLayoutTree 5, JS:tick 4"
+    }
+   ]
+  }
+ },
+ "callers": [
+  [
+   "getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4207 < evaluatePosition@rm:4395",
+   15
+  ],
+  [
+   "getBoundingClientRect ← rectOf@rm:1174 < startOrMove@rm:4919 < document.addEventListener.capture@rm:4979",
+   10
+  ],
+  [
+   "getBoundingClientRect ← rectOf@rm:1174 < dispatchTapProbe@rm:4861 < (無名)@rm:4960",
+   3
+  ],
+  [
+   "bufferData ← issue@rm:96127 < flush@rm:96152 < stroke@rm:96320",
+   1
+  ],
+  [
+   "removeChild ← Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:170 < Fi@react-dom.production.min.js:171",
+   1
+  ],
+  [
+   "bufferData ← issue@rm:96127 < flush@rm:96152 < fill@rm:96314",
+   1
+  ],
+  [
+   "querySelector ← load@rm:98982",
+   1
+  ],
+  [
+   "querySelectorAll ← syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156",
+   1
+  ]
+ ],
+ "rows": [
+  {
+   "s": 2,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 3,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 4,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 2
+  },
+  {
+   "s": 5,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 6,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 7,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 8,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 9,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 10,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 11,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 12,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 2
+  },
+  {
+   "s": 13,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 14,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 15,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 16,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 17,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 18,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 19,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 20,
+   "frames": 17,
+   "o33": 6,
+   "o50": 3,
+   "max": 266.6,
+   "draw": 10.6,
+   "tick": 6.4,
+   "dens": 2
+  },
+  {
+   "s": 21,
+   "frames": 9,
+   "o33": 9,
+   "o50": 9,
+   "max": 266.7,
+   "draw": 13.3,
+   "tick": 12.8,
+   "dens": 5
+  },
+  {
+   "s": 22,
+   "frames": 14,
+   "o33": 11,
+   "o50": 10,
+   "max": 200,
+   "draw": 11.5,
+   "tick": 5.5,
+   "dens": 7
+  },
+  {
+   "s": 23,
+   "frames": 13,
+   "o33": 13,
+   "o50": 9,
+   "max": 266.7,
+   "draw": 13.9,
+   "tick": 6.2,
+   "dens": 3
+  },
+  {
+   "s": 24,
+   "frames": 7,
+   "o33": 7,
+   "o50": 6,
+   "max": 333.3,
+   "draw": 15.6,
+   "tick": 7.5,
+   "dens": 4
+  },
+  {
+   "s": 25,
+   "frames": 11,
+   "o33": 10,
+   "o50": 7,
+   "max": 250,
+   "draw": 13.9,
+   "tick": 6.1,
+   "dens": 9
+  },
+  {
+   "s": 26,
+   "frames": 14,
+   "o33": 13,
+   "o50": 12,
+   "max": 233.3,
+   "draw": 13.5,
+   "tick": 7.8,
+   "dens": 5
+  },
+  {
+   "s": 27,
+   "frames": 17,
+   "o33": 17,
+   "o50": 10,
+   "max": 83.3,
+   "draw": 14.9,
+   "tick": 5,
+   "dens": 6
+  },
+  {
+   "s": 28,
+   "frames": 7,
+   "o33": 6,
+   "o50": 6,
+   "max": 316.7,
+   "draw": 17.1,
+   "tick": 10.3,
+   "dens": 4
+  },
+  {
+   "s": 29,
+   "frames": 9,
+   "o33": 8,
+   "o50": 8,
+   "max": 250.1,
+   "draw": 14.8,
+   "tick": 5.1,
+   "dens": 8
+  },
+  {
+   "s": 30,
+   "frames": 3,
+   "o33": 3,
+   "o50": 3,
+   "max": 283.3,
+   "draw": 11.3,
+   "tick": 6.5,
+   "dens": 7
+  },
+  {
+   "s": 31,
+   "frames": 8,
+   "o33": 7,
+   "o50": 6,
+   "max": 283.4,
+   "draw": 11.4,
+   "tick": 6.7,
+   "dens": 4
+  },
+  {
+   "s": 32,
+   "frames": 9,
+   "o33": 9,
+   "o50": 9,
+   "max": 266.6,
+   "draw": 11.4,
+   "tick": 8.7,
+   "dens": 3
+  },
+  {
+   "s": 33,
+   "frames": 7,
+   "o33": 6,
+   "o50": 5,
+   "max": 250,
+   "draw": 16.9,
+   "tick": 8,
+   "dens": 7
+  },
+  {
+   "s": 34,
+   "frames": 10,
+   "o33": 9,
+   "o50": 8,
+   "max": 250,
+   "draw": 22.3,
+   "tick": 6.4,
+   "dens": 4
+  },
+  {
+   "s": 35,
+   "frames": 4,
+   "o33": 4,
+   "o50": 4,
+   "max": 366.7,
+   "draw": 22.5,
+   "tick": 4.4,
+   "dens": 11
+  },
+  {
+   "s": 36,
+   "frames": 2,
+   "o33": 2,
+   "o50": 2,
+   "max": 449.9,
+   "draw": 21.5,
+   "tick": 14.4,
+   "dens": 10
+  },
+  {
+   "s": 37,
+   "frames": 6,
+   "o33": 6,
+   "o50": 6,
+   "max": 283.4,
+   "draw": 22.5,
+   "tick": 4.4,
+   "dens": 8
+  },
+  {
+   "s": 38,
+   "frames": 5,
+   "o33": 5,
+   "o50": 5,
+   "max": 266.7,
+   "draw": 21.4,
+   "tick": 6.3,
+   "dens": 10
+  },
+  {
+   "s": 39,
+   "frames": 4,
+   "o33": 4,
+   "o50": 4,
+   "max": 300.1,
+   "draw": 14.8,
+   "tick": 5.4,
+   "dens": 10
+  },
+  {
+   "s": 40,
+   "frames": 8,
+   "o33": 8,
+   "o50": 6,
+   "max": 266.6,
+   "draw": 13,
+   "tick": 7,
+   "dens": 6
+  },
+  {
+   "s": 41,
+   "frames": 6,
+   "o33": 6,
+   "o50": 6,
+   "max": 266.7,
+   "draw": 15.5,
+   "tick": 9.1,
+   "dens": 3
+  },
+  {
+   "s": 42,
+   "frames": 6,
+   "o33": 6,
+   "o50": 6,
+   "max": 250,
+   "draw": 12.2,
+   "tick": 5.8,
+   "dens": 9
+  },
+  {
+   "s": 43,
+   "frames": 4,
+   "o33": 4,
+   "o50": 4,
+   "max": 300,
+   "draw": 9.8,
+   "tick": 10.6,
+   "dens": 4
+  },
+  {
+   "s": 44,
+   "frames": 4,
+   "o33": 4,
+   "o50": 4,
+   "max": 366.6,
+   "draw": 16,
+   "tick": 6.4,
+   "dens": 2
+  },
+  {
+   "s": 45,
+   "frames": 7,
+   "o33": 7,
+   "o50": 6,
+   "max": 283.3,
+   "draw": 21.1,
+   "tick": 3.9,
+   "dens": 8
+  },
+  {
+   "s": 46,
+   "frames": 8,
+   "o33": 8,
+   "o50": 8,
+   "max": 266.6,
+   "draw": 16.4,
+   "tick": 3.8,
+   "dens": 9
+  },
+  {
+   "s": 47,
+   "frames": 11,
+   "o33": 11,
+   "o50": 6,
+   "max": 250,
+   "draw": 9.9,
+   "tick": 4.2,
+   "dens": 8
+  },
+  {
+   "s": 48,
+   "frames": 20,
+   "o33": 17,
+   "o50": 7,
+   "max": 83.4,
+   "draw": 7.6,
+   "tick": 5.4,
+   "dens": 4
+  },
+  {
+   "s": 49,
+   "frames": 10,
+   "o33": 6,
+   "o50": 4,
+   "max": 233.3,
+   "draw": 9.2,
+   "tick": 7.8,
+   "dens": 4
+  },
+  {
+   "s": 50,
+   "frames": 7,
+   "o33": 6,
+   "o50": 6,
+   "max": 316.6,
+   "draw": 11,
+   "tick": 6.1,
+   "dens": 4
+  },
+  {
+   "s": 51,
+   "frames": 5,
+   "o33": 4,
+   "o50": 4,
+   "max": 150,
+   "draw": 11.2,
+   "tick": 6.8,
+   "dens": 7
+  }
+ ],
+ "segs": [
+  {
+   "from": 51495.98185941043,
+   "to": 52857.251700680274,
+   "wallMs": 1355.092,
+   "busyMs": 171.592,
+   "gcMs": 0,
+   "top": [
+    [
+     "getBoundingClientRect@:-1",
+     28
+    ],
+    [
+     "startOrMove@rhythm-mode.js:4918",
+     13
+    ],
+    [
+     "slide@rhythm-mode.js:95628",
+     7
+    ],
+    [
+     "tick@game-system.compiled.js:49180",
+     5
+    ],
+    [
+     "pointForSubLane@rhythm-mode.js:4849",
+     5
+    ],
+    [
+     "draw@rhythm-mode.js:95853",
+     5
+    ],
+    [
+     "bindBuffer@:-1",
+     5
+    ],
+    [
+     "rhythmLaneCoordinateAtPoint@rhythm-mode.js:1222",
+     4
+    ]
+   ],
+   "incl": {
+    "tick": 126,
+    "paintCanvasNote": 52,
+    "drawNote": 47,
+    "drawSlide": 0,
+    "applyJudgment": 0,
+    "getBoundingClientRect": 28,
+    "performWorkUntilDeadline": 0,
+    "commitRoot": 0,
+    "renderWithHooks": 0
+   }
+  }
+ ],
+ "heap": [
+  [
+   0,
+   189318873
+  ],
+  [
+   0,
+   189360900
+  ],
+  [
+   0,
+   189421984
+  ],
+  [
+   0,
+   190120967
+  ],
+  [
+   0,
+   190391721
+  ],
+  [
+   0,
+   190542933
+  ],
+  [
+   0,
+   157081915
+  ],
+  [
+   75,
+   158112888
+  ],
+  [
+   1077,
+   158156662
+  ],
+  [
+   2075,
+   159011913
+  ],
+  [
+   3077,
+   160825896
+  ],
+  [
+   4078,
+   161397505
+  ],
+  [
+   5076,
+   162149082
+  ],
+  [
+   6107,
+   161092362
+  ],
+  [
+   7076,
+   162225872
+  ],
+  [
+   8078,
+   161980491
+  ],
+  [
+   9076,
+   161320685
+  ],
+  [
+   10098,
+   161946465
+  ],
+  [
+   11076,
+   162836510
+  ],
+  [
+   12077,
+   161950951
+  ],
+  [
+   13076,
+   163139452
+  ],
+  [
+   14077,
+   162850505
+  ],
+  [
+   15075,
+   163743535
+  ],
+  [
+   16086,
+   163873733
+  ],
+  [
+   17075,
+   165332154
+  ],
+  [
+   18077,
+   164454022
+  ],
+  [
+   19078,
+   165748190
+  ],
+  [
+   20076,
+   165648499
+  ],
+  [
+   21078,
+   167040292
+  ],
+  [
+   22088,
+   166707089
+  ],
+  [
+   23078,
+   162675231
+  ],
+  [
+   24096,
+   161618189
+  ],
+  [
+   25066,
+   163308417
+  ],
+  [
+   26067,
+   162552365
+  ],
+  [
+   27066,
+   162331759
+  ],
+  [
+   28067,
+   162741704
+  ],
+  [
+   29066,
+   162117838
+  ],
+  [
+   30067,
+   164068304
+  ],
+  [
+   31065,
+   165082337
+  ],
+  [
+   32067,
+   163843175
+  ],
+  [
+   33068,
+   162983375
+  ],
+  [
+   34087,
+   162635483
+  ],
+  [
+   35068,
+   165413008
+  ],
+  [
+   36066,
+   163249949
+  ],
+  [
+   37076,
+   164322795
+  ],
+  [
+   38115,
+   165758564
+  ],
+  [
+   39068,
+   163773292
+  ],
+  [
+   40066,
+   164944637
+  ],
+  [
+   41067,
+   163705930
+  ],
+  [
+   42066,
+   165145304
+  ],
+  [
+   43096,
+   161311657
+  ],
+  [
+   44066,
+   162718814
+  ],
+  [
+   45067,
+   163731812
+  ],
+  [
+   46065,
+   161547552
+  ],
+  [
+   47067,
+   163540701
+  ],
+  [
+   48065,
+   162280390
+  ],
+  [
+   49067,
+   162293341
+  ],
+  [
+   50106,
+   164091071
+  ],
+  [
+   51066,
+   165209616
+  ],
+  [
+   52477,
+   166851157
+  ]
+ ]
+}
