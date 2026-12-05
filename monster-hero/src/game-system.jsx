@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 597690c06844b9b2
+// generated-sha256: e6bb3d81e12444c3
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -170860,7 +170860,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <div className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS}`}>
               <PlaceRow cols={2}>
                 {templeLink('big',<img src="images/disc-icons/disc-stone-base.PNG" alt="" draggable={false} style={{transform:'scale(1.35)'}}/>,'再生','命を生み出す',()=>{setRegenerationSelectedId(null);setRegenerationResult(null);setGameState('MASU_REGENERATION');})}
-                {templeLink('big',<PlacePair a="images/monster-icons/face/mocchi.png" b="images/monster-icons/face/tiger.png"/>,'合体','2体をひとつに',()=>{resetFusionFlow();setGameState('MASU_FUSION');})}
+                {templeLink('big',<PlacePair a="images/monster-icons/face/mocchi.png" b="images/monster-icons/face/tiger.png"/>,'合体','2体を一つに',()=>{resetFusionFlow();setGameState('MASU_FUSION');})}
               </PlaceRow>
               <PlaceSteps>
                 {templeLink('step',null,'限界突破',`Lv${MAX_MASU_LEVEL_CAP}まで`,()=>{setRebirthSelectedId(null);setRebirthSkillKey(null);setRebirthError('');setGameState('MASU_REBIRTH');})}
