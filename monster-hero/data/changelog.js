@@ -34,6 +34,15 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // 声援・一撃入魂の吹き出しを決め台詞と効き目だけに(2026-12-05 社長・r1205-037)
+  {
+    date: "2026-12-05 14:12", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3', helpId:'success-aid-skills',
+    title:'声援・一撃入魂の演出が見やすくなりました',
+    items:[
+      'みゅあの「キラキラ声援」・ききの「一撃入魂」の演出では、決め台詞と効き目だけを出すようにしました。',
+      'その場の一言は、演出のあとの結果の場面で、助手の吹き出しに出ます。',
+    ],
+  },
   {
     date: "2026-12-05 10:32", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3', helpId:'success-aid-skills', title:'あつと育てると、弟子のモンスターも育つようになりました',
     items:[

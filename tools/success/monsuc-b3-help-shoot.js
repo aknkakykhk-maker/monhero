@@ -137,9 +137,9 @@ async function aidShots() {
   }
   const CUTS = [
     ['mua-btn', 'ax3-mua-02-select.png', 572, 844],
-    ['mua-cut', 'ax3-mua-03-cutin.png', 180, 660],
+    ['mua-cut2', 'ax3-mua-03-cutin.png', 180, 660],
     ['kiki-btn', 'ax3-kiki-02-select.png', 572, 844],
-    ['kiki-cut', 'ax3-kiki-03-cutin.png', 180, 660],
+    ['kiki-cut2', 'ax3-kiki-03-cutin.png', 180, 660],
     ['arr', 'sheet-390.png', 456, 844],
   ];
   for (const [name, file, y0, y1] of CUTS) {
