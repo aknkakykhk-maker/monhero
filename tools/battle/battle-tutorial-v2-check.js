@@ -119,7 +119,7 @@ const check = (name, ok, detail = '') => {
     await startButton.dispatchEvent('click');
     // ★2026-09-21: ふだん HOME の「モンヒロバトル」を押すと最初に出るのは
     //   バトルの仕組みえらび。練習もここから始める
-    await page.getByText('どのバトルで遊ぶかを選びます').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-system-select]').first().waitFor({ timeout: 15000 });
     check('ふだんの入口(バトルの仕組みえらび)から始まる', true);
 
     // 吹き出しの見出しを読みながら「次へ」で進める

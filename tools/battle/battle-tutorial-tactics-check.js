@@ -103,7 +103,7 @@ const check = (name, ok, detail = '') => {
     const startButton = page.getByRole('button', { name: 'タクティクスのれんしゅうを見る（公開前・記録は残りません）' });
     check('デバッグ設定にタクティクスの入口がある', await startButton.count() === 1);
     await startButton.dispatchEvent('click');
-    await page.getByText('どのバトルで遊ぶかを選びます').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-system-select]').first().waitFor({ timeout: 15000 });
     check('ふだんの入口(バトルの仕組みえらび)から始まる', true);
 
     const bubbleText = () => page.evaluate(() => {
