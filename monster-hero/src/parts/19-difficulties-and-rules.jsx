@@ -618,11 +618,23 @@ const infernoStageRules = (waveNumber) => {
 const COCYTUS_SHIELD_LAYERS = Object.freeze({ 1:4, 2:4, 3:5, 4:5, 5:5, 6:5, 7:5, 8:5, 9:5, 10:5 });
 const COCYTUS_FIRST_LAYER_RATE = Object.freeze({ 9:3.8, 10:4.4 });
 const COCYTUS_RUSH_AT_BROKEN = INFERNO_RUSH_AT_BROKEN; // 連撃はINFERNOと同じ(デュラハン4枚目で2・ムー4枚目で2/5枚目で3)
-const cocytusStageRules = (waveNumber) => {
+// 2026-12-05 までの COCYTUS の決まり。ACHERON(2026-12-06)はこれを土台にする(社長「今の強さ(COCYTUS)のまま」)
+const cocytusBaseStageRules = (waveNumber) => {
   const base=eternalStageRules(waveNumber);
   const w=Math.floor(Number(waveNumber)||0);
   return Object.freeze({ ...base, shieldLayers:COCYTUS_SHIELD_LAYERS[w]||0, bossWave:INFERNO_BOSS_WAVES.includes(w), layerGrowth:0.3, layerAtkGain:0.2,
     layerFirstRate:COCYTUS_FIRST_LAYER_RATE[w]||3.0, layerBodyBossOnly:true, rushAtBroken:COCYTUS_RUSH_AT_BROKEN[w]||null });
+};
+// COCYTUS の WAVE3 からの強化(2026-12-06 社長「コキュートスは逆にウェーブ3以降強化して」・台帳 r1206-001 追記2。量はジンくんが決めた)。
+//   WAVE1・2 はそのまま。WAVE3〜10 は 1枚目のシールドを約3割厚く(W3〜8 3.0→3.9倍・W9 3.8→4.9倍・W10 4.4→5.7倍)、
+//   割るたび(と蘇るたび)の攻撃の上がり方を +20% → +25% にする。10WAVE の固さは強化前の約1.23倍・ACHERON の約1.33倍(sim.js)
+const COCYTUS_BOOST_FROM_WAVE = 3;
+const COCYTUS_BOOST_FIRST_LAYER_RATE = Object.freeze({ 9:4.9, 10:5.7 });
+const cocytusStageRules = (waveNumber) => {
+  const base=cocytusBaseStageRules(waveNumber);
+  const w=Math.floor(Number(waveNumber)||0);
+  if(w<COCYTUS_BOOST_FROM_WAVE)return base;
+  return Object.freeze({ ...base, layerAtkGain:0.25, layerFirstRate:COCYTUS_BOOST_FIRST_LAYER_RATE[w]||3.9 });
 };
 // EREBUS の段階ルール(2026-11-04 社長の決定)。層の枚数は COCYTUS と同じ。1枚目は最大ライフの1.8倍(W9 2.6倍・W10 3.0倍)。
 //   割るたびの攻撃は、ふつうの敵 +20%・ボス +30%(INFERNO の+60% と COCYTUS の+20% のあいだ。1 WAVE に敵は1体なので WAVE で分ける)
@@ -636,11 +648,11 @@ const erebusStageRules = (waveNumber) => {
     layerFirstRate:EREBUS_FIRST_LAYER_RATE[w]||1.8, layerBodyBossOnly:true, rushAtBroken:COCYTUS_RUSH_AT_BROKEN[w]||null });
 };
 // ACHERON の段階ルール(2026-12-06 社長「今の強さ(COCYTUS)のまま、ウェーブ1と2のシールドを2枚減らしてみて」)。
-//   COCYTUS の決まりをそのまま使い、層の枚数だけ W1・W2 を 4枚→2枚にする(W3〜10 は5枚のまま)
+//   強化する前の COCYTUS の決まり(cocytusBaseStageRules)をそのまま使い、層の枚数だけ W1・W2 を 4枚→2枚にする(W3〜10 は5枚のまま)
 const ACHERON_SHIELD_LAYERS = Object.freeze({ ...COCYTUS_SHIELD_LAYERS, 1:2, 2:2 });
 const acheronStageRules = (waveNumber) => {
   const w=Math.floor(Number(waveNumber)||0);
-  return Object.freeze({ ...cocytusStageRules(waveNumber), shieldLayers:ACHERON_SHIELD_LAYERS[w]||0 });
+  return Object.freeze({ ...cocytusBaseStageRules(waveNumber), shieldLayers:ACHERON_SHIELD_LAYERS[w]||0 });
 };
 // 「WAVEで段階が動く難易度」の一覧。ここに1行足せば、実効倍率・与ダメ・BREAK・表示まで
 // すべて同じ経路を通るので、難易度名の分岐を各所へ書き足さなくてよい。
@@ -1007,8 +1019,8 @@ const extremeRuleDetailGroups = (difficultyId, quick=false) => {
       ['蘇り','デュラハンは1回・ムーは2回、本体を倒すとライフ全回復・最大ライフ1.5倍で蘇る(ムーの2回目は2.25倍)。シールドは張り直さない'],
       ['層の数','W1・W2の敵 4枚 / W3〜W8の敵(ボスも) 5枚 / W9 デュラハン 5枚 / W10 ムー 5枚'],
       ['WAVEの初めのシールド','エターナルの50%のシールドは、層のシールドに置き換わる'],
-      ['シールドの量','1枚目はその敵の最大ライフの3倍(デュラハン3.8倍・ムー4.4倍)。割れるたびに次の1枚が30%ずつ大きくなる。割りきったあとのボスのライフにも同じ倍率(ふつうの敵のライフはそのまま)'],
-      ['割れるたび','敵の攻撃力 +20%(最後の1枚も。蘇るたびにも+20%)'],
+      ['シールドの量','1枚目はその敵の最大ライフの3倍。WAVE3からは3.9倍(デュラハン4.9倍・ムー5.7倍)。割れるたびに次の1枚が30%ずつ大きくなる。割りきったあとのボスのライフにも同じ倍率(ふつうの敵のライフはそのまま)'],
+      ['割れるたび','敵の攻撃力 +20%。WAVE3からは +25%(最後の1枚も。蘇るたびにも同じだけ)'],
       ['連撃','デュラハンは4枚目が割れたら必殺技が2連撃、ムーは4枚目で2連撃・5枚目で3連撃(合計の威力は同じ。ガードは1枚で1発ずつ止まり、2枚以上で全部止まる)'],
     ]);
     if(difficultyId===ETERNAL_SETTING.id||difficultyId===INFERNO_SETTING.id||difficultyId===EREBUS_SETTING.id||difficultyId===ACHERON_SETTING.id||difficultyId===COCYTUS_SETTING.id) push('シールドと貫き',[

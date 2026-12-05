@@ -49,12 +49,16 @@ check('EREBUSクリアで解放・COCYTUSはACHERONクリアで解放',!G('isAch
 check('種族チャレンジ: 初回クリア報酬155・EREBUSのあとに開く・COCYTUSはACHERONのあと',G('speciesChallengeFirstClearReward')(M.id)===155
   &&(()=>{const f=G('isSpeciesChallengeDifficultyUnlocked');return !f(M.id,['INFERNO'])&&f(M.id,['EREBUS'])&&!f('COCYTUS',['EREBUS'])&&f('COCYTUS',['ACHERON']);})());
 check('クイックに入れない',G('QUICK_EXTREME_SETTINGS')[M.id]===undefined);
-check('COCYTUSと同じ: 敵ライフ50倍・デュラハン1.3倍・冥府・貫き',G('extremeEnemyStatAdjust')(M.id,'Dino').lifeRate===50&&near(G('extremeEnemyStatAdjust')(M.id,'Durahan').lifeRate,65)
-  &&[1,3,9,10].every(w=>{const a=rules(w),b=coc(w);return a.level===b.level&&a.enemyMultiplier===b.enemyMultiplier&&a.pierceRate===b.pierceRate&&a.layerFirstRate===b.layerFirstRate&&a.layerAtkGain===b.layerAtkGain;}));
+const cocBase=G('cocytusBaseStageRules');
+check('強化する前のCOCYTUSと同じ: 敵ライフ50倍・デュラハン1.3倍・冥府・貫き・1枚目の厚さ・攻撃の上がり方',G('extremeEnemyStatAdjust')(M.id,'Dino').lifeRate===50&&near(G('extremeEnemyStatAdjust')(M.id,'Durahan').lifeRate,65)
+  &&[1,3,9,10].every(w=>{const a=rules(w),b=cocBase(w);return a.level===b.level&&a.enemyMultiplier===b.enemyMultiplier&&a.pierceRate===b.pierceRate&&a.layerFirstRate===b.layerFirstRate&&a.layerAtkGain===b.layerAtkGain;}));
 check('層の数: W1・2 だけ2枚(COCYTUS より2枚少ない)・W3〜10 5枚',[[1,2],[2,2],[3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5]].every(([w,n])=>rules(w).shieldLayers===n)
   &&coc(1).shieldLayers===4&&coc(2).shieldLayers===4);
-check('1枚目の厚さはCOCYTUSと同じ(W1 は2枚)',(()=>{const a=plan(M.id,1,1000,500),c=plan('COCYTUS',1,1000,500),b=plan(M.id,10,1000,500),d=plan('COCYTUS',10,1000,500);
-  return a.layers.join()==='3000,3900'&&c.layers.length===4&&b.layers.join()===d.layers.join()&&near(b.bodyRate,d.bodyRate);})());
+check('1枚目の厚さ: W1 は COCYTUS と同じ厚さで2枚、W3〜10 は強化前の COCYTUS のまま(W10 1枚目=最大ライフ×4.4)',(()=>{const a=plan(M.id,1,1000,500),c=plan('COCYTUS',1,1000,500),b=plan(M.id,10,1000,500);
+  return a.layers.join()==='3000,3900'&&c.layers.length===4&&b.layers[0]===4400&&b.layers.length===5;})());
+check('COCYTUS は WAVE3 から強化(W1・2 はそのまま・1枚目 3.9/4.9/5.7倍・攻撃+25%)',(()=>{const r=coc,b=cocBase;
+  return [1,2].every(w=>JSON.stringify(r(w))===JSON.stringify(b(w)))&&[3,4,5,6,7,8].every(w=>r(w).layerFirstRate===3.9&&r(w).layerAtkGain===0.25)
+    &&r(9).layerFirstRate===4.9&&r(10).layerFirstRate===5.7&&r(10).layerAtkGain===0.25&&r(10).shieldLayers===5&&plan('COCYTUS',10,1000,500).layers[0]===5700;})());
 check('連撃は COCYTUS と同じ',rush(M.id,9,4)===2&&rush(M.id,10,4)===2&&rush(M.id,10,5)===3&&rush(M.id,3,5)===1);
 check('蘇りはデュラハン1回・ムー2回(COCYTUS と同じ)',G('extremeRevivalCount')(M.id,9)===1&&G('extremeRevivalCount')(M.id,10)===2&&[3,5,7].every(w=>G('extremeRevivalCount')(M.id,w)===0));
 check('蘇りの札の名前は「悲嘆の再起」',(()=>{const r=G('extremeRevivalRule')(M.id);return r&&r.reveal[9][0].name==='悲嘆の再起'&&r.reveal[10].every(x=>x.name==='悲嘆の再起');})());
