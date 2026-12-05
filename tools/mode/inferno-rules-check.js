@@ -69,5 +69,5 @@ check('本体: ボスのWAVEは層を作る・ヒットの見積もりは層の�
   &&source.includes('markShellAbsorbedHits(attackHits,enemyShellPool(enemy))')&&source.includes('markShellAbsorbedHits(ca.hits, enemyShellPool(enemy))'));
 check('本体: 本編の必殺技の連撃はタクティクスの連撃と同じ受け方',source.includes('resolveTacticsGuardedHit(incomingBeforeTurnReduction,rushHits,guardValue,guardCards>=TACTICS_RUSH_GUARD_CARDS?rushHits:1)'));
 check('本体: 通常UIへ公開しETERNALクリアで解放',source.includes("setting.id==='INFERNO'?infernoUnlocked:")&&source.includes("'ETERNALクリアで解放'"));
-check('勇者の証はINFERNOで5個',/speciesChallenge:Object\.freeze\(\{ GOD:1, RAGNAROK:2, HELHEIM:3, ETERNAL:4, INFERNO:5(, EREBUS:5)?(, COCYTUS:6)? \}\)/.test(source));
+check('勇者の証はINFERNOで5個',/speciesChallenge:Object\.freeze\(\{ GOD:1, RAGNAROK:2, HELHEIM:3, ETERNAL:4, INFERNO:5(, EREBUS:5)?(, ACHERON:5)?(, COCYTUS:6)? \}\)/.test(source));
 process.exit(failed?1:0);

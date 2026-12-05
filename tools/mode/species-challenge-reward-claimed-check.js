@@ -112,7 +112,7 @@ const UNCLAIMED_DIFFICULTY = 'Easy';
     await page.locator('[data-debug-battle-mode]').dispatchEvent('click');
     // ★2026-09-20 にモード選択の1つ上へ「どのバトルで遊ぶか」の画面が増えた
     await page.locator('[data-battle-system="systemClassic"]').dispatchEvent('click', {}, { timeout: 20000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 20000 });
     const speciesCard = page.locator('article').filter({ hasText: '種族チャレンジ' }).first();
     await speciesCard.scrollIntoViewIfNeeded();
     await speciesCard.getByRole('button', { name: '種族を選ぶ' }).dispatchEvent('click');

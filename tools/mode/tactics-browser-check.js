@@ -95,7 +95,7 @@ const check = (name, ok, detail = '') => {
     await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click', {}, { timeout: 15000 });
     await page.waitForTimeout(600);
     await page.locator('[data-battle-system="systemClassic"]').dispatchEvent('click', {}, { timeout: 15000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     const publicModes = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
     // ★β公開で開くのはプロだけ。タクティクスチャレンジの名前はまだどこにも出さない
     check('本公開まで、クラシック側の入口にタクティクスの名前を出さない', !publicModes.includes(MODE_LABEL), MODE_LABEL);
@@ -148,7 +148,7 @@ const check = (name, ok, detail = '') => {
     check('詳しいルールを閉じると入口へ戻る',
       await page.locator('[data-battle-system="systemTactics"]').count() > 0);
     await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     const cardCount = await page.evaluate((label) =>
       [...document.querySelectorAll('article')].filter(a => a.textContent.includes(label)).length, MODE_CARD_LABEL);
     // ぐるぐる回すため同じ並びを3回置いているので、1モードにつき3枚出る
@@ -160,7 +160,7 @@ const check = (name, ok, detail = '') => {
     check('タクティクスの中にモードが3つ並ぶ', dots === 3, `${dots}個`);
     const innerModes = await page.evaluate(() => [...document.querySelectorAll('article')]
       .map(a => (a.querySelector('h3') || {}).textContent || '')
-      .filter(Boolean).map(t => t.replace(/^\S+\s*/, '')));
+      .filter(Boolean).map(t => t.trim()));
     check('種族チャレンジとプロもタクティクス側にある',
       innerModes.some(t => t.includes('種族')) && innerModes.some(t => t.includes('プロ')),
       [...new Set(innerModes)].join(' / '));
@@ -185,7 +185,7 @@ const check = (name, ok, detail = '') => {
     // 回数を決め打ちにせず、モード選択が出るまで押す
     const backToModes = async () => {
       for (let i = 0; i < 4; i += 1) {
-        const done = await page.evaluate(() => document.body.innerText.includes('BATTLE MODE'));
+        const done = await page.evaluate(() => !!document.querySelector('[data-battle-mode]'));
         if (done) return true;
         await page.evaluate(() => {
           const b = [...document.querySelectorAll('button')]
@@ -194,7 +194,7 @@ const check = (name, ok, detail = '') => {
         });
         await page.waitForTimeout(1200);
       }
-      return page.evaluate(() => document.body.innerText.includes('BATTLE MODE'));
+      return page.evaluate(() => !!document.querySelector('[data-battle-mode]'));
     };
     const species = await openInner('tacticsSpecies', '種族を選ぶ');
     check('タクティクスの種族チャレンジは種族えらびへ進む',

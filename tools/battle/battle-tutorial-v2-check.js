@@ -168,7 +168,7 @@ const check = (name, ok, detail = '') => {
 
     // --- ②-3 クラシックを選ぶとモードえらびへ進む ---
     await page.locator('[data-battle-system="systemClassic"]').dispatchEvent('click');
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     check('クラシックを選ぶとモード選択へ進む', true);
     const saidMode = [];
     for (let i = 0; i < 10; i++) {

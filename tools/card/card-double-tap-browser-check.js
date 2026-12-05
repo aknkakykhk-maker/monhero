@@ -111,7 +111,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     check('⑤ デッキ編成のカードを続けて2回タップすると2枚入り、詳しい画面は出ない', in1 === Math.min(in0 + 2, Number((await page.locator(`[data-card-deck-in="${no5}"]`).innerText()).split('/')[1])) && !(await detailOpen()), `${in0} → ${in1}・詳しい画面 ${await detailOpen()}`);
     const ta = await page.evaluate(() => getComputedStyle(document.querySelector('[data-card-deck-tile]')).touchAction);
     check('⑥ 押せるカードは touch-action: manipulation', ta === 'manipulation', ta);
-    await page.getByRole('button', { name: /^やめる$/ }).click().catch(() => {});
+    await page.locator('header.mh-screen-head').getByRole('button', { name: '戻る' }).click().catch(() => {});
     await sleep(300);
     await page.getByRole('button', { name: /^保存せずに戻る$/ }).click().catch(() => {});
     await sleep(500);
