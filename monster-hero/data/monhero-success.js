@@ -113,11 +113,17 @@
     erubin: { life: ['tough', 'eva'], pow: ['tough', 'life'], wise: ['life', 'tough'], hit: ['tough', 'eva'], eva: ['tough', 'life'], tough: ['life', 'eva'] },
   });
   const AIDS = Object.freeze(Object.keys(TRAIN_COMBO));
-  // β3 の印(ax3)の育成だけの組み合わせ(r1205-004・社長「ききのステの上がり方変じゃない？むしろ力が上がりやすいならわかる」)。
-  //   ききの特色(ちから +10%・かしこさ −10%・回避 −8%)に合わせ、ほか1(主の35%)を ちから に寄せ、かしこさ・回避 はほとんど足さない。
-  //   足される量の合計(6札で主の 3.0 倍ぶん)は上と同じ。β3 が切・ax3 の無い育成は上の TRAIN_COMBO のまま
+  // β3 の印(ax3・あつは ar3)の育成だけの組み合わせ(r1205-004 → r1205-013 で3人とも直した)。
+  //   決まり: 6つの能力すべてが少なくとも1か所で一緒に上がる(0 の能力を作らない)。得意な能力は多め・苦手な能力は少なめ(0.15)。
+  //   一緒に上がる量(6札で主の何倍ぶん・合計 3.0 は上と同じ)
+  //     きき  : ちから 1.75・丈夫さ 0.35・ライフ 0.30・命中 0.30・かしこさ 0.15・回避 0.15
+  //     みゅあ: ライフ 0.85・回避 0.85・命中 0.85・ちから 0.15・かしこさ 0.15・丈夫さ 0.15
+  //     あつ  : 丈夫さ 0.85・かしこさ 0.85・ライフ 0.50・命中 0.50・ちから 0.15・回避 0.15
+  //   β3 が切・印の無い育成は上の TRAIN_COMBO のまま
   const TRAIN_COMBO_B3 = Object.freeze({
-    kiki: Object.freeze({ life: ['pow', 'tough'], pow: ['tough', 'life'], wise: ['pow', 'hit'], hit: ['pow', 'tough'], eva: ['pow', 'hit'], tough: ['pow', 'life'] }),
+    kiki: Object.freeze({ life: ['pow', 'wise'], pow: ['tough', 'life'], wise: ['pow', 'hit'], hit: ['pow', 'eva'], eva: ['pow', 'life'], tough: ['pow', 'hit'] }),
+    mua: Object.freeze({ life: ['eva', 'tough'], pow: ['life', 'hit'], wise: ['hit', 'eva'], hit: ['eva', 'life'], eva: ['life', 'wise'], tough: ['hit', 'pow'] }),
+    atsu: Object.freeze({ life: ['tough', 'pow'], pow: ['wise', 'life'], wise: ['tough', 'hit'], hit: ['wise', 'eva'], eva: ['hit', 'tough'], tough: ['life', 'wise'] }),
   });
   // 画面用: 助手と β3 の入切から組み合わせを返す(育成の中は comboOf(s))
   const trainComboOf = (aid, b3) => (b3 === true && TRAIN_COMBO_B3[aid]) || TRAIN_COMBO[aid] || null;
@@ -228,8 +234,9 @@
     atsu: Object.freeze({ train: Object.freeze({ tough: 0.08, wise: 0.08, pow: -0.08, eva: -0.08 }), xp: 1 }),
   });
   const ax3Of = (s) => (s && s.ax3 && typeof s.ax3 === 'object' && AX3[s.aid] && s.aid !== 'atsu' ? s.ax3 : null);
-  const comboOf = (s) => ((ax3Of(s) && TRAIN_COMBO_B3[s.aid]) || TRAIN_COMBO[s.aid] || TRAIN_COMBO.mua); // 1回のトレーニングの組み合わせ(主 → [ほか1, ほか2])
   const atsuT = (s) => (s && s.aid === 'atsu' && s.ar3 === 1 ? AX3.atsu : null); // あつの特色(ar3 の育成だけ。切・ar3 の無い育成は null)
+  // 1回のトレーニングの組み合わせ(主 → [ほか1, ほか2])。β3 の印はあつだけ ar3、ほかは ax3
+  const comboOf = (s) => (((ax3Of(s) || atsuT(s)) && TRAIN_COMBO_B3[s.aid]) || TRAIN_COMBO[s.aid] || TRAIN_COMBO.mua);
   const atsuG = (s, stat) => { const T = atsuT(s); return T ? 1 + num(T.train[stat]) : 1; }; // その札の伸びの倍率
   const ax3Pick = (s, ep) => { const a = ax3Of(s); return a && typeof a.c === 'string' ? a.c.charAt(ep - 1) : ''; }; // その話で選んだ 'a' / 'b'(見ていない・切 → '')
   const FIT_MUL = 0.75; // 得意と合ったときの 999 超えの効き(r1126-109 追記10 で 0.85 → r1204-030 追記1 社長が 0.75 に。β3 の育成 afit の中だけで効く)
