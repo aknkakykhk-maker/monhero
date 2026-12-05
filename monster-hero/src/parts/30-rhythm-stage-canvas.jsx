@@ -15,8 +15,8 @@
 //   形 … clip-path: rhythmSubLanePolygon(サブレーン)。道の左右の境目(rhythmProjectBoundary)を高さ 16 等分でつないだ台形
 //   色 … background: RHYTHM_LANE_PRESS_GRADIENT(上から下への線形グラデーション。判定ラインの位置の変数を含むので、計算済みの値を部品から1回だけ読む)
 //   光り始め … すぐ --mh-lane-glow の濃さ。animation: mhRhythmLaneTap 460ms ease-out forwards(0〜30% は濃さそのまま、100% で 3割)
-//   光り終わり … transition: opacity 320ms ease-out で 0 へ
-//   押せている帯の道(data-rhythm-trace-off) … opacity:0・animation:none(押している間に付いたら 40ms linear で 0 へ。外れたら光り始めからやり直し)
+//   光り終わり … すぐ 0(CSS には transition: opacity 320ms ease-out とあるが、光り始めの動きが付いていた部品では始まらない。下の FADE_MS の説明)
+//   押せている帯の道(data-rhythm-trace-off) … opacity:0・animation:none(付いたらすぐ 0。外れたら光り始めからやり直し)
 //   軽量モード … transition・animation なし(付いたら濃さそのまま・消えたらすぐ 0)
 const RHYTHM_STAGE_CANVAS_KEY='mh_rhythm_stage_canvas_v1';
 const rhythmStageCanvasPreference=()=>{try{if(typeof localStorage==='undefined')return '';const v=localStorage.getItem(RHYTHM_STAGE_CANVAS_KEY);return v==='on'?v:'';}catch{return '';}};
@@ -65,7 +65,12 @@ const rhythmStageParseGradient=(text,vars={})=>{
   return out;
 };
 const RHYTHM_STAGE_CANVAS=(()=>{
-  const TAP_MS=460,TAP_HOLD=.3,TAP_LOW=.3,FADE_MS=320,TRACE_MS=40,GL_STOPS=6;
+  // FADE_MS・TRACE_MS … 光り終わり・押せている帯の印が付いたときに 0 へ消えるまでの長さ。**いまの画面は瞬時に消える**ので 0。
+  //   CSS には transition: opacity 320ms ease-out(消え方)と 40ms linear(印)が書いてあるが、光り始めの動き(animation)が付いていた部品は、
+  //   CSS の決まり(消え方の動きは「前の時点の animation を当てた値」どうしを比べて始める)で、動きが始まらずにそのまま 0 になる。
+  //   Chrome の実画面で毎コマ濃さを読んで確かめた(docs/progress/beat-canvas-2026-12-05/data/curve-check.log)。
+  //   「離すとふわっと消える」元の設計にしたいときは FADE_MS=320・TRACE_MS=40 にするだけ(見た目が変わるので社長に確かめてから)
+  const TAP_MS=460,TAP_HOLD=.3,TAP_LOW=.3,FADE_MS=0,TRACE_MS=0,GL_STOPS=6;
   const nowMs=()=>typeof performance!=='undefined'&&performance.now?performance.now():0;
   let on=false,failed=false,subs=[],traceMask=0,light=false,stops=null,chunks=null,geoKey='',geo=null,idle=null,idleQueued=false,drawn=0,gradientText='';
   const blank=()=>({lit:false,off:false,litAt:0,fadeFrom:0,fadeAt:0,fadeMs:0,fadeLinear:false});
@@ -114,7 +119,7 @@ const RHYTHM_STAGE_CANVAS=(()=>{
       const el=typeof document!=='undefined'?document.querySelector('[data-rhythm-sublane-feedback]'):null;if(!el||!gradientText)return false;
       const name='--mh-judgment-line-bottom',parsed=rhythmStageParseGradient(gradientText,{[name]:getComputedStyle(el).getPropertyValue(name)});
       if(!parsed)return false;
-      const gl=!(typeof CanvasRenderingContext2D!=='undefined'&&ctx instanceof CanvasRenderingContext2D);
+      const C2D=typeof window!=='undefined'?window.CanvasRenderingContext2D:null,gl=!(C2D&&ctx instanceof C2D);
       const list=chunksOf(parsed,gl?GL_STOPS:parsed.length+1);if(!list.length)return false;
       stops=parsed;chunks=list;return true;
     }catch(e){return false;}

@@ -9,7 +9,7 @@ module.exports = async (page) => {
       const t = performance.now();
       if (phase === 0) { el._mhGlowWantPressed = true; el._mhGlowWantOpacity = '1'; rhythmLaneGlowApply(el); t0 = t; phase = 1; }
       else if (phase === 1) { const e = t - t0; rows.push(['on', Math.round(e), read(), RHYTHM_STAGE_CANVAS.tapLevel(e)]); if (e > 700) { vOff = read(); el._mhGlowWantPressed = false; rhythmLaneGlowApply(el); tOff = t; phase = 2; } }
-      else { const e = t - tOff; rows.push(['off', Math.round(e), read(), RHYTHM_STAGE_CANVAS.fadeLevel(vOff, e, 320, false)]); if (e > 420) return done(rows); }
+      else { const e = t - tOff; rows.push(['off', Math.round(e), read(), 0 /* 離したらすぐ 0(板も同じ・FADE_MS=0) */]); if (e > 420) return done(rows); }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);

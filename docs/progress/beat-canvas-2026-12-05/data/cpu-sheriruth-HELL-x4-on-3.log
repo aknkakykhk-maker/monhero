@@ -1,0 +1,47 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G →F 0 BEST 0 HELL Lv.50 ♪ Sheriruth ♥
+  長い仕事(50ms超・メインスレッド): 18回 合計1005ms / いちばん重い中身ごとの回数: Commit×13 / v8.callFunction×3 / JS:tick×1 / Layerize×1
+    68ms: v8.callFunction 15, Commit 13, JS:tick 11, Layout 10
+    68ms: Commit 13, v8.callFunction 12, JS:tick 11, Layout 10
+    63ms: Commit 16, Layout 10, v8.callFunction 8, JS:? 8
+    61ms: Commit 18, JS:tick 11, Layout 10, v8.callFunction 10
+    60ms: Commit 17, v8.callFunction 13, Layout 9, JS:tick 8
+    59ms: Commit 16, v8.callFunction 10, JS:? 8, JS:tick 8
+    55ms: Commit 16, v8.callFunction 10, Layout 10, JS:tick 8
+    55ms: Commit 16, v8.callFunction 12, JS:tick 10, Layout 7
+    53ms: Commit 15, v8.callFunction 10, JS:tick 9, Layout 6
+    53ms: Commit 17, Layout 10, v8.callFunction 5, JS:? 4
+  ブラウザの記録(28秒・実時間1秒あたりの ms・自分の時間):
+    [CrRendererMain] 合計991ms/秒: Commit 531.4 / FunctionCall 230.5 / v8.callFunction 55.8 / RunTask 43.6 / Layout 29.7 / UpdateLayoutTree 26.1 / Layerize 25.3 / PrePaint 16.7 / EventDispatch 7.8 / Paint 7.2 / UpdateLayer 4.4 / FireAnimationFrame 4.1 / TimerFire 1.9 / HitTest 1.5
+    [VizCompositorThread] 合計253ms/秒: RunTask 252.5
+    [CrGpuMain] 合計115ms/秒: GPUTask 111.5 / RunTask 3.8
+    [Compositor] 合計25ms/秒: RunTask 24.9
+    [ThreadPoolForegroundWorker] 合計18ms/秒: RasterTask 15.1 / V8.GC_MC_BACKGROUND_MARKING 1.9
+    [ThreadPoolForegroundWorker] 合計14ms/秒: RasterTask 12 / V8.GC_MC_BACKGROUND_MARKING 1.4
+    [Chrome_ChildIOThread] 合計7ms/秒: RunTask 6.8
+  108〜110秒 忙しさ349ms GC23ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    23 (garbage collector) ← (なし)
+    18 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < evaluatePosition@rm:4444
+    10 bufferData ← issue@rm:96263 < flush@rm:96288 < stroke@rm:96456
+    3 uniform4f ← applyState@rm:96236 < issue@rm:96263 < flush@rm:96288
+    2 querySelectorAll ← bodyForIndex@rhythm-step3-release.js:22 < updateBody@rhythm-step3-release.js:28 < paintCanvasNote@compiled:50479
+    2 animate ← tick@compiled:50223
+    2 querySelector ← scan@rm:99105
+    1 bufferData ← issue@rm:96263 < flush@rm:96288 < fill@rm:96450
+    1 querySelector ← bodyForIndex@rhythm-step3-release.js:22 < updateBody@rhythm-step3-release.js:28 < paintCanvasNote@compiled:50479
+    1 bufferData ← issue@rm:96263 < flush@rm:96288 < drawImage@rm:96477
+    1 bufferData ← issue@rm:96263 < flush@rm:96288 < fillRect@rm:96475
+    1 querySelector ← tick@rm:4626
+    0 bufferData ← _slide@rm:95774 < slide@rm:95765 < drawSlideGpu@rm:97980
+  描く命令: 2D 0.0回/コマ・WebGL 87.9回/コマ(1217コマ)
+sheriruth HELL CPU4倍 390x844 ノーツ624 描き方webgl
+  見た目の計算 スタイル39ms/秒・配置15ms/秒 / JS 273ms/秒 / メインスレッドの仕事 990ms/秒
+  1コマ: 1200コマ 平均25.0ms 95%50.0 99%50.1 最長100.0ms 33ms超82 50ms超20
+  密度上位(1秒7ノーツ以上)の33ms超の割合 6.6% / それ以外 7.0%
+  描いたノーツ 平均13.9/コマ 最大22 / 忙しさ 192ms/秒 GC 12.5ms/秒
+  ヒープ 173.2→195.3MB (最小161.2 最大195.3)
+  判定のずれ(絶対値) 平均10.5ms 95%21.8 最大178.6 MISS3 / 時計 止まり0.1% 最大飛び1271.3ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 6.8%
+  重い秒の上位: 84s(33超7・最長67・密度6・描9.8) 83s(33超6・最長67・密度2・描11.4) 96s(33超6・最長67・密度8・描19.5) 89s(33超5・最長67・密度6・描17.2) 95s(33超5・最長50・密度9・描20.7) 107s(33超4・最長100・密度1・描2) 80s(33超4・最長67・密度8・描14) 104s(33超3・最長50・密度3・描15.8)
+  自分の時間の上位: (無名)@rhythm-mode.js:96248 26ms / (garbage collector)@:-1 23ms / rhythmSlideSegmentEase@rhythm-mode.js:2493 18ms / getBoundingClientRect@:-1 18ms / applyState@rhythm-mode.js:96235 14ms / ensure@rhythm-mode.js:96229 14ms / bufferData@:-1 14ms / rhythmSlideSegmentStart@rhythm-mode.js:1431 14ms

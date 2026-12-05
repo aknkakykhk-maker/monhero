@@ -13,7 +13,7 @@ module.exports = async (page, { arg }) => {
     const st = document.createElement('style'); st.textContent = '[data-rhythm-play-area]~*,[data-rhythm-hud],[data-rhythm-song-clock],[data-rhythm-lucky-rush],[data-rhythm-lucky-banner],[data-rhythm-combo-box],[data-rhythm-judgment-display],[data-rhythm-sky-judgment-display],[role="dialog"]{visibility:hidden!important}*{animation-play-state:paused!important}'; document.head.appendChild(st);
     // 「PAUSE」の窓(全面の覆い)を探して隠す
     const title = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'PAUSE'); let cover = title;
-    while (cover && !(cover.getBoundingClientRect().height > 700 && /fixed|absolute/.test(getComputedStyle(cover).position))) cover = cover.parentElement;
+    while (cover && !(cover.getBoundingClientRect().height > innerHeight * .8 && cover.getBoundingClientRect().width > innerWidth * .8 && /fixed|absolute/.test(getComputedStyle(cover).position))) cover = cover.parentElement;
     if (cover && !cover.contains(area)) cover.style.visibility = 'hidden';
     const r = area.getBoundingClientRect();
     RHYTHM_CANVAS_RENDERER.begin(r, { nowMs: performance.now() }); RHYTHM_CANVAS_RENDERER.end();
