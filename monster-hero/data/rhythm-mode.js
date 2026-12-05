@@ -3860,6 +3860,8 @@ const RHYTHM_TOUCH_BRIDGE_UP_SLACK_MS=8;  // 離した時刻より、これ以�
 // 書くのは光り始め・光り終わり・理由の入れ替わりのときだけ(初めの1回だけ DOM を読む)
 const rhythmLaneGlowApply=el=>{
   if(!el)return;
+  // 試作「動く物を1枚の板へ描く」が入のあいだは、部品に書かず、板の描き手が光らせる(既定は切。30-rhythm-stage-canvas.jsx)
+  if(typeof RHYTHM_STAGE_CANVAS!=='undefined'&&RHYTHM_STAGE_CANVAS.on){RHYTHM_STAGE_CANVAS.glow(el);return;}
   const pressed=el._mhGlowWantPressed===true,touch=el._mhGlowWantTouch===true;
   const curPressed=el._mhGlowPressed!==undefined?el._mhGlowPressed:el.dataset.pressed,curOpacity=el._mhGlowOpacity!==undefined?el._mhGlowOpacity:el.style.opacity;
   const curTouch=el._mhTouchspan!==undefined?el._mhTouchspan:el.dataset.rhythmTouchspan==='true';
@@ -98735,6 +98737,8 @@ const rhythmBuildCanvasRenderer=()=>{
 
     // 焼いてあるスプライトの枚数(検査で「曲の中で増えないこと」を見るために使う)
     spriteCount(){return sprites.size;},
+    // 試作「動く物を1枚の板へ描く」(30-rhythm-stage-canvas.jsx)が、ノーツより先に同じ板へ描くための口。begin() の直後に呼ぶ(まだ消していなければここで消す)
+    stageCtx(){if(!ctx||!canvas||!cssW||!cssH)return null;touch();return {ctx,dpr,w:cssW,h:cssH};},
     // 毎フレームの最初に呼ぶ。プレイエリアの大きさ・画素密度が変わっていたら canvas を作り直し、全面を消す
     // ★画素密度の上限は RHYTHM_NOTE_CANVAS_MAX_DPR(2)。options.maxDpr を渡すとさらに下げられる
     //   (warmSprites にも同じ値を渡すこと)
