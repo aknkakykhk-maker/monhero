@@ -72,12 +72,13 @@ const next = (s) => NEW.endTurn({ ...s, acted: true }).state;
   s.hp = 90; ok(NEW.act(s, { kind: 'train', stat: 'pow', ax: true }).out.ok, '体力90で一撃が通らない(割合でなく数で見る)'); s.hpMax = 100;
   s.hp = 100;
   const a = NEW.act(s, { kind: 'train', stat: 'pow' }); const b = NEW.act(s, { kind: 'train', stat: 'pow', ax: true });
-  ok(b.out.ok && b.out.ax && b.out.ax.kind === 'one' && b.out.ax.mul === 2.4, '一撃の結果に out.ax が無い');
+  ok(b.out.ok && b.out.ax && b.out.ax.kind === 'one' && b.out.ax.mul === 1.95, '一撃の結果に out.ax が無い');
   if (a.out.result === b.out.result && ['ok', 'great'].includes(a.out.result)) {
     const lostA = 100 - a.state.hp; const lostB = 100 - b.state.hp;
     ok(lostB === 66, `一撃の体力の減りが 16+50=66 にならない(${lostA} → ${lostB})`);
-    ok(Math.abs((b.out.gain.pow || 0) / Math.max(1, a.out.gain.pow || 0) - 2.4) < 0.15, `一撃の主の伸びが ×2.4 にならない(${a.out.gain.pow} → ${b.out.gain.pow})`);
-    const sub = Object.keys(a.out.gain).find(k => k !== 'pow'); if (sub) ok(Math.abs((b.out.gain[sub] || 0) - (a.out.gain[sub] || 0)) <= 1, `一撃でほかの能力まで伸びた(${sub})`);
+    ok(Math.abs((b.out.gain.pow || 0) / Math.max(1, a.out.gain.pow || 0) - 1.95) < 0.15, `一撃の主の伸びが ×1.95 にならない(${a.out.gain.pow} → ${b.out.gain.pow})`);
+    // r1205-014: 一撃は上がる能力すべてに倍率(いっしょに上がる能力も ×1.95)
+    const sub = Object.keys(a.out.gain).find(k => k !== 'pow' && (a.out.gain[k] || 0) >= 4); if (sub) ok(Math.abs((b.out.gain[sub] || 0) / Math.max(1, a.out.gain[sub] || 0) - 1.95) < 0.35, `一撃でいっしょに上がる能力が ×1.95 にならない(${sub} ${a.out.gain[sub]} → ${b.out.gain[sub]})`);
   }
   console.log(`  きき: ふつう 主 +${a.out.gain.pow}・体力 −${100 - a.state.hp} / 一撃 主 +${b.out.gain.pow}・体力 −${100 - b.state.hp}`);
 }

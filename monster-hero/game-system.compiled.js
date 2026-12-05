@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b470f0e2f6555ad4
+// source-sha256: 5d21c92006ceb8bc
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -246374,7 +246374,7 @@ const msxAidLookCss = aid => {
 .msx.lk .lk-bar b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff9a3c,${t.main})}
 .msx.lk .lk-bar em{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff}
 .msx.lk .lk-mini{display:none;order:9;margin-left:auto;align-items:center;gap:3px;padding:1px 8px;border-radius:999px;border:1.5px solid ${t.main};background:${t.main}33;font-size:12px;white-space:nowrap}
-.msx.lk .lk-mini .lk-pips i{font-size:11px}.msx.lk .lk-mini .lk-bar{width:46px;min-width:46px;flex:0 0 auto;height:8px}
+.msx.lk .lk-mini .lk-pips i{font-size:11px}.msx.lk .lk-mini .lk-mn{font-size:11px;font-weight:900;color:#cbd5e1}.msx.lk .lk-mini .lk-bar{width:46px;min-width:46px;flex:0 0 auto;height:8px}
 .msx.lk .v-ft .lk-sp{flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;min-width:84px;padding:0 10px;border-radius:14px;font-weight:900;font-size:12px;color:#fff;border:2px solid #fff8;background:linear-gradient(135deg,${t.main},${t.sub});box-shadow:0 0 10px ${t.glow};white-space:nowrap}
 .msx.lk .v-ft .lk-sp.on{border-color:#fde047;box-shadow:0 0 0 2px #fde047,0 0 12px ${t.glow}}
 .msx.lk .v-ft .lk-sp:disabled{opacity:.45;box-shadow:none}
@@ -246408,7 +246408,8 @@ const msxAidGaugeOf = (aid, s, v) => {
     line,
     ready,
     label: typeof g.label === 'string' ? g.label.slice(0, 6) : '',
-    note: typeof g.note === 'string' ? g.note.slice(0, 12) : ''
+    note: typeof g.note === 'string' ? g.note.slice(0, 12) : '',
+    mini: typeof g.mini === 'string' ? g.mini.slice(0, 6) : ''
   };
 };
 const MsxAidGaugeBody = ({
@@ -246471,7 +246472,9 @@ function MsxAidMini({
     "data-msx-aidx-mini": aid
   }, React.createElement("span", {
     className: "lk-ic"
-  }, MSX_AIDLOOK[aid].icon), React.createElement(MsxAidGaugeBody, {
+  }, MSX_AIDLOOK[aid].icon), g.mini && g.n <= 0 ? React.createElement("span", {
+    className: "lk-mn"
+  }, g.mini) : React.createElement(MsxAidGaugeBody, {
     g: g
   }));
 }
@@ -248554,7 +248557,17 @@ function MsxArrBar({
     disabled: left <= 0,
     "data-msx-arr-open": true,
     onClick: onOpen
-  }, MSX_ARR_ICON, " ", MSX_ARR_NAME, "(残り", left, ")"));
+  }, MSX_ARR_ICON, " ", MSX_ARR_NAME, left > 0 ? `(残り${left}回)` : '(使い切った)'));
+}
+function MsxArrChip({
+  s
+}) {
+  if (!msxArrOn(s) || msxArrFrameOn()) return null;
+  const left = msxArrLeft(msxSuc.SUC, s);
+  return React.createElement("span", {
+    className: `v-chip${left > 0 ? '' : ' dim'}`,
+    "data-msx-arr-chip": left
+  }, MSX_ARR_ICON, " アレンジ ", left > 0 ? `残り${left}回` : '使い切った');
 }
 function MsxArrSheet({
   SUC,
@@ -248767,14 +248780,16 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
         n: left,
         max: msxSuc.SUC.ARRANGE ? msxSuc.SUC.ARRANGE.max : 3,
         label: 'アレンジ',
-        ready: left > 0
+        ready: left > 0,
+        note: left > 0 ? `残り${left}回` : '使い切った',
+        mini: '使い切った'
       };
     },
     button: (s, v, ctx) => {
       if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
       const left = msxArrLeft(msxSuc.SUC, s);
       return {
-        label: `${MSX_ARR_ICON} アレンジ`,
+        label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`,
         on: !!ctx.arrOn,
         disabled: left <= 0 && !ctx.arrOn,
         onPress: () => ctx.setArrOpen(true)
@@ -249826,7 +249841,7 @@ function MsxAxCutin({
       "aria-hidden": "true"
     }, "……"), React.createElement("div", {
       className: "bub"
-    }, "一撃だけ、でつ", !(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? React.createElement("small", null, kCut) : null, firstLine ? React.createElement("small", null, firstLine) : null, React.createElement("small", null, "主の能力の伸び ×", mul)));
+    }, "一撃だけ、でつ", !(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? React.createElement("small", null, kCut) : null, firstLine ? React.createElement("small", null, firstLine) : null, React.createElement("small", null, "上がる能力全ての伸び ×", mul)));
   }
   const st = msxAxStage(s);
   const cnt = s.ax3 && Number.isFinite(Number(s.ax3.n)) ? Number(s.ax3.n) : 1;
@@ -257021,6 +257036,17 @@ const MSX_CSS = `
 .msx .v-aidpw .v-aidv small{min-height:2.8em}.msx .v-aidbox .v-kvperk{min-height:6.2em}
 @media (max-width:359px){.msx .v-sc.v-sc-aid{height:214px}.msx .v-sc.v-sc-aid .pic{width:32%}.msx .v-sc.v-sc-aid h4{font-size:14px}.msx .v-sc.v-sc-aid .v-sclead{font-size:11.5px;line-height:1.4}}
 .msx .v-aidv{min-width:0;font-size:12px;font-weight:800}.msx .v-aidv small{display:block;font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4}
+.msx .v-aidfeat{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:7px 10px;border-radius:12px;text-align:left;background:linear-gradient(90deg,#3b1d5aee,#1e1b4bee);border:2px solid #fde047;box-shadow:0 2px 0 #a16207;color:#fff;min-height:52px}
+.msx .v-aidfeat .ic{flex:none;font-size:24px;line-height:1}.msx .v-aidfeat .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.msx .v-aidfeat .tx b{font-size:14px;font-weight:900;color:#fde047;line-height:1.25}.msx .v-aidfeat .tx small{font-size:12px;font-weight:800;color:#f1f5f9;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.msx .v-aidfeat .go{flex:none;display:flex;align-items:center;gap:2px;font-size:11px;font-weight:900;color:#fde047;white-space:nowrap}.msx .v-aidfeat .go i{font-style:normal;font-size:10px}
+.msx .v-aiddt-hd{display:flex;align-items:center;gap:10px}.msx .v-aiddt-hd img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #fde047}
+.msx .v-aiddt-hd small{display:block;font-size:11px;font-weight:900;color:#f9a8d4}.msx .v-aiddt-hd h3{margin:0;display:flex;align-items:center;gap:4px;color:#fde047}.msx .v-aiddt-hd h3 i{font-style:normal}
+.msx .v-aiddt-ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.5;color:#f1f5f9}
+.msx .v-aiddt-pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:6px}.msx .v-aiddt-pics figure{margin:0}
+.msx .v-aiddt-pics img{width:100%;border-radius:8px;border:1px solid #475569;display:block}.msx .v-aiddt-pics figcaption{font-size:10.5px;color:#cbd5e1;text-align:center;margin-top:2px;line-height:1.3}
+.msx .v-aiddt .msx-dt-cap{margin-top:10px}.msx .v-aiddt .msx-dt-body>.msx-dt-cap:first-child{margin-top:2px}
+.msx .v-aiddt-p{font-size:12.5px;line-height:1.5;color:#f1f5f9}.msx .v-aiddt-p.sub{font-size:11.5px;color:#cbd5e1;margin-top:3px}
 .msx .v-aidpwn{display:inline-flex;align-items:center;gap:3px;color:#fde047;font-size:13px}.msx .v-aidpwn i{font-style:normal}
 .msx .v-aidst{display:flex;flex-wrap:wrap;gap:4px}.msx .v-aidst .v-ctag{font-size:11.5px;padding:2px 6px}
 .msx .v-cmp-grid{display:grid;gap:6px 6px;align-items:center;margin-top:8px}
@@ -261020,6 +261046,154 @@ function MsxAidCompare({
     onClick: onClose
   }, "閉じる")));
 }
+const msxAidAx = (SUC, aid) => SUC && SUC.AX3 && SUC.AX3[aid] ? SUC.AX3[aid] : {};
+const msxAidNum = (v, d) => Number.isFinite(Number(v)) ? Number(v) : d;
+const msxArrMax = SUC => msxAidNum(SUC && SUC.ARRANGE && SUC.ARRANGE.max, 3);
+const MSX_AID_FEAT = Object.freeze({
+  mua: Object.freeze({
+    short: SUC => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,
+    how: SUC => {
+      const A = msxAidAx(SUC, 'mua');
+      return [`遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`, `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面で「✨ キラキラ声援」を ON にできる`, `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`, '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう'];
+    },
+    pics: [['images/guide/monsuc-b3-mua-btn.jpg', 'トレーニングを選ぶ画面で声援を ON にする'], ['images/guide/monsuc-b3-mua-cut.jpg', '声援のトレーニング']]
+  }),
+  atsu: Object.freeze({
+    short: SUC => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
+    how: SUC => [`1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`, 'トレーニングの画面で「🔀 あつ流アレンジ」を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる', '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる', 'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる', 'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる'],
+    pics: [['images/guide/monsuc-b3-arr.jpg', '上がる能力を選び直す']]
+  }),
+  kiki: Object.freeze({
+    short: SUC => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
+    how: SUC => {
+      const A = msxAidAx(SUC, 'kiki');
+      return [`体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面で「🔥 一撃入魂」を ON にできる`, `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`, '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く', '休んで体力をためてから一気に伸ばす、メリハリのある育て方'];
+    },
+    pics: [['images/guide/monsuc-b3-kiki-btn.jpg', 'トレーニングを選ぶ画面で一撃入魂を ON にする'], ['images/guide/monsuc-b3-kiki-cut.jpg', '一撃入魂のトレーニング']]
+  })
+});
+function MsxAidFeat({
+  aid,
+  SUC,
+  tr,
+  sc,
+  onOpen
+}) {
+  const F = MSX_AID_FEAT[aid];
+  const pw = tr && tr.power;
+  return React.createElement("button", {
+    type: "button",
+    className: "v-aidfeat",
+    onClick: onOpen,
+    "data-msx-aid-feat": aid,
+    "aria-label": `${msxAidName(aid)}の特色を詳しく見る`
+  }, React.createElement("span", {
+    className: "ic",
+    "aria-hidden": "true"
+  }, pw ? pw.ico : '💡'), React.createElement("span", {
+    className: "tx"
+  }, React.createElement("b", null, pw ? pw.name : `${msxAidName(aid)}の特色`), React.createElement("small", null, (() => {
+    const t = pw && F ? F.short(SUC) : sc && sc.perk || '';
+    return typeof jaWrap === 'function' ? jaWrap(t) : t;
+  })())), React.createElement("span", {
+    className: "go"
+  }, "詳しく", React.createElement("i", {
+    "aria-hidden": "true"
+  }, "▶")));
+}
+function MsxAidDetail({
+  aid,
+  SUC,
+  tr,
+  sc,
+  combo,
+  onClose
+}) {
+  const F = MSX_AID_FEAT[aid];
+  const pw = tr && tr.power;
+  return React.createElement("div", {
+    className: "msx-ov msx-fade",
+    "data-msx-aid-detail": aid,
+    onClick: onClose
+  }, React.createElement("div", {
+    className: "msx-sheet msx-dt v-aiddt",
+    onClick: e => e.stopPropagation()
+  }, React.createElement("div", {
+    className: "v-aiddt-hd"
+  }, React.createElement("img", {
+    src: msxFace(aid, 'happy'),
+    alt: ""
+  }), React.createElement("div", null, React.createElement("small", null, msxAidName(aid), "編"), React.createElement("h3", null, pw ? React.createElement(React.Fragment, null, React.createElement("i", {
+    "aria-hidden": "true"
+  }, pw.ico), pw.name) : `${msxAidName(aid)}の特色`))), React.createElement("div", {
+    className: "msx-dt-body"
+  }, pw && F ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "msx-dt-cap"
+  }, "特別な力の使い方"), React.createElement("ul", {
+    className: "v-aiddt-ul"
+  }, F.how(SUC).map((t, i) => React.createElement("li", {
+    key: i,
+    style: typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined
+  }, typeof jaWrap === 'function' ? jaWrap(t) : t))), React.createElement("div", {
+    className: "v-aiddt-pics"
+  }, F.pics.map(([src, cap]) => React.createElement("figure", {
+    key: src
+  }, React.createElement("img", {
+    src: src,
+    alt: cap,
+    loading: "lazy"
+  }), React.createElement("figcaption", null, cap))))) : null, tr && (tr.up.length || tr.down.length) ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "msx-dt-cap"
+  }, "得意・苦手"), React.createElement("div", {
+    className: "v-aidrow"
+  }, React.createElement("span", {
+    className: "v-aidh"
+  }, "得意"), React.createElement("span", {
+    className: "v-aidv v-aidst"
+  }, tr.up.length ? tr.up.map(k => React.createElement(MsxStatTag, {
+    key: k,
+    k: k,
+    mark: "↑"
+  })) : '—')), React.createElement("div", {
+    className: "v-aidrow"
+  }, React.createElement("span", {
+    className: "v-aidh"
+  }, "苦手"), React.createElement("span", {
+    className: "v-aidv v-aidst"
+  }, tr.down.length ? tr.down.map(k => React.createElement(MsxStatTag, {
+    key: k,
+    k: k,
+    mark: "↓"
+  })) : '—'))) : null, React.createElement("div", {
+    className: "msx-dt-cap"
+  }, "助手の効き・性格"), React.createElement("div", {
+    className: "v-aiddt-p",
+    style: typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined
+  }, sc && sc.perk ? typeof jaWrap === 'function' ? jaWrap(sc.perk) : sc.perk : '—'), React.createElement("div", {
+    className: "v-aiddt-p sub"
+  }, "甘え度は褒めると、恐れ度は叱ると上がる。甘え度が高いほどトレーニングがよく伸び、恐れ度が高いと失敗が少し減る"), combo ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "msx-dt-cap"
+  }, "トレーニングの組み合わせ"), React.createElement("div", {
+    className: "v-combo"
+  }, MSX_STATS.map(k => React.createElement("div", {
+    key: k,
+    className: "v-combo-r"
+  }, React.createElement(MsxStatTag, {
+    k: k,
+    main: true
+  }), React.createElement("span", {
+    className: "v-combo-a"
+  }, "→"), (Array.isArray(combo[k]) ? combo[k] : []).map(c => React.createElement(MsxStatTag, {
+    key: c,
+    k: c,
+    pre: "+"
+  })))))) : null), React.createElement("button", {
+    type: "button",
+    className: "msx-dt-close",
+    "data-msx-aid-detail-close": true,
+    onClick: onClose
+  }, "閉じる")));
+}
 function MsxGatherTable({
   members,
   SUC,
@@ -261222,6 +261396,7 @@ function MsxStart({
   const msxAidOpen = a => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a, debug === true);
   const [lockTalk, setLockTalk] = useState(0);
   const [aidCmp, setAidCmp] = useState(false);
+  const [aidDt, setAidDt] = useState(false);
   const aidBoxRef = useRef(null);
   useEffect(() => {
     if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0;
@@ -261823,7 +261998,13 @@ function MsxStart({
         src: msxFace(a),
         alt: ""
       }))), React.createElement("b", null, "ほかの助手 ", soon.length, "人は準備中")) : null;
-    })()), React.createElement("div", {
+    })()), React.createElement(MsxAidFeat, {
+      aid: aid,
+      SUC: SUC,
+      tr: aidTr,
+      sc: sc,
+      onOpen: () => setAidDt(true)
+    }), React.createElement("div", {
       ref: aidBoxRef,
       className: "v-card sel v-aidbox",
       style: {
@@ -261874,16 +262055,6 @@ function MsxStart({
       onClick: () => setAidCmp(true),
       "data-msx-aid-compare-open": true
     }, "くらべる") : null), React.createElement("div", {
-      className: "v-aidrow v-aidpw"
-    }, React.createElement("span", {
-      className: "v-aidh"
-    }, "特別な力"), React.createElement("span", {
-      className: "v-aidv"
-    }, aidTr.power ? React.createElement(React.Fragment, null, React.createElement("b", {
-      className: "v-aidpwn"
-    }, React.createElement("i", {
-      "aria-hidden": "true"
-    }, aidTr.power.ico), aidTr.power.name), React.createElement("small", null, aidTr.power.line)) : '—')), React.createElement("div", {
       className: "v-aidrow"
     }, React.createElement("span", {
       className: "v-aidh"
@@ -261951,6 +262122,14 @@ function MsxStart({
     }), React.createElement("div", {
       className: "bub f1"
     }, "「", sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!'), "」"))));
+    if (aidDt) body = React.createElement(React.Fragment, null, body, React.createElement(MsxAidDetail, {
+      aid: aid,
+      SUC: SUC,
+      tr: aidTr,
+      sc: sc,
+      combo: combo,
+      onClose: () => setAidDt(false)
+    }));
     if (aidCmp) body = React.createElement(React.Fragment, null, body, React.createElement(MsxAidCompare, {
       aids: aidList,
       cur: aid,
@@ -266846,6 +267025,8 @@ function MsxPlay({
     }), s.cond ? React.createElement("span", {
       className: "v-chip bad"
     }, "🤕 ", MSX_COND[s.cond.kind], "(あと", s.cond.left, ")") : null, typeof MsxAxChip === 'function' ? React.createElement(MsxAxChip, {
+      s: s
+    }) : null, typeof MsxArrChip === 'function' ? React.createElement(MsxArrChip, {
       s: s
     }) : null, typeof MsxBuffChips === 'function' ? React.createElement(MsxBuffChips, {
       s: s

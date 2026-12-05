@@ -53,13 +53,15 @@ for (let i = 1; i <= 4; i++) {
   if (o.trainXp['train:pow'] !== 2) bad('印の無い育成で、トレーニングLvの経験が1ずつでない');
   if (SUC.atsuT(off) !== null || SUC.atsuT(on) !== SUC.AX3.atsu || SUC.atsuT(mua) !== null) bad('特色の効く育成が「印のある あつ」だけになっていない');
   const g = (st, k) => Object.values(SUC.preview(st, { kind: 'train', stat: k }).gain).reduce((t, v) => t + v, 0); // その札の伸びの合計(1つずつだと丸めで同じに見える)
-  // 弟子入りの「ひとりの練習 −15%」が重ならないよう、アシモンのいる札だけで比べる(いない札は −15% を戻して比べる)
+  // 弟子入りの「ひとりの練習 −15%」が重ならないよう、アシモンのいない札は −15% を戻して比べる
   const pv = SUC.peek(on); const solo = (k) => (pv.cards[`train:${k}`].members.length === 0 ? (1 - SUC.DISCIPLE.solo) : 1);
   const gO = (k) => g(on, k); const gF = (k) => g(off, k) * solo(k);
   const near = (a, b) => Math.abs(a - b) <= Math.max(1, b * 0.03);
   if (!(gO('wise') > gF('wise') && gO('tough') > gF('tough'))) bad('かしこさ・丈夫さのトレーニングが伸びやすくなっていない');
   if (!(gO('pow') < gF('pow') && gO('eva') < gF('eva'))) bad('ちから・回避のトレーニングが伸びにくくなっていない');
-  if (!(near(gO('life'), gF('life')) && near(gO('hit'), gF('hit')))) bad('ライフ・命中のトレーニングの伸びが変わってしまう');
+  // r1205-013 から印のある あつは組み合わせ(いっしょに上がる能力)が切と違うので、主の能力の伸びだけを比べる
+  const gm = (st, k) => SUC.preview(st, { kind: 'train', stat: k }).gain[k] || 0;
+  if (!(near(gm(on, 'life'), gm(off, 'life') * solo('life')) && near(gm(on, 'hit'), gm(off, 'hit') * solo('hit')))) bad('ライフ・命中のトレーニングの伸びが変わってしまう');
   const ax = mk({ aidSkill3: true, atsuArrange3: true });
   if ('ax3' in ax || SUC.ax3Can(ax) !== null) bad('あつの育成が声援・一撃の項目(ax3)を持ってしまう');
 }

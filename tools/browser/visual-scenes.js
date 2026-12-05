@@ -51,6 +51,23 @@ const via = (steps, { keepLast = false } = {}) => async (s) => {
   return true;
 };
 
+// 期間イベント(聖夜の名探偵)を HOME の帯から開く(帯の読み上げはイベントの見出しで変わるので、帯の印 data-home-event-banner を押す)
+const openXmas = (steps, o) => async (s) => {
+  const ok = await s.page.evaluate(() => { const b = [...document.querySelectorAll('[data-home-xmas-entry-strip] button, [data-home-xmas-entry] , [data-home-event-banner]')].find((x) => x.getClientRects().length); if (!b) return false; b.click(); return true; }).catch(() => false);
+  if (!ok) return false;
+  await s.wait(1500); await s.dismissOverlays(6);
+  return steps.length ? via(steps, o)(s) : true;
+};
+
+// 助手ライフを開いて、画面の下端のタブ(家・町・友情・フレンド・マスモン)を字で探して押す
+const lifeTab = (label) => async (s) => {
+  if (!(await homeBtn('助手ライフ')(s))) return false;
+  await s.wait(1200); await s.dismissOverlays(6);
+  const ok = await s.page.evaluate((t) => { const h = innerHeight; const b = [...document.querySelectorAll('button')].filter((x) => { const r = x.getBoundingClientRect(); return r.height && r.bottom > h - 90 && (x.innerText || '').replace(/\s+/g, '').endsWith(t); }).pop(); if (!b) return false; b.click(); return true; }, label).catch(() => false);
+  await s.wait(1200);
+  return ok;
+};
+
 // イベント回想を開く(プロフィール → イベント回想 → 先頭のまとまり)。end=true なら1話目を再生して締めの「終わり」まで送る
 const openReplay = async (s, end) => {
   if (!(await via([/^プロフィールを開く$/])(s))) return false;
@@ -419,6 +436,16 @@ const SCENES = [
   { id: 'monsuc-help-beta', area: 'モンサク', group: 'monsuc', name: 'ヘルプ「β版について」', go: monsucHelp(/β版について/) },
   { id: 'monsuc-assistant-help', area: 'モンサク', group: 'monsuc', name: '助手の説明(HOME の助手を押した窓)', go: via([/の説明を開く$/]) },
   { id: 'monsuc-box', area: 'モンサク', group: 'monsuc', name: 'マスモンボックス(M/B管理から)', go: via([/^M\/B管理$/, /^マスモンボックス\(モンサク\)/]) },
+  // 全点検 r1205-019 で足した(期間イベント・レイド。group: 'audit' は名指し --only のときだけ撮る。ランキングの送信までは進めない)
+  { id: 'xmas-event', area: 'イベント', group: 'audit', name: '聖夜の名探偵(イベントの入口)', go: openXmas([]) },
+  { id: 'xmas-case', area: 'イベント', group: 'audit', name: '事件簿(章の一覧)', go: openXmas([/^事件簿を開く$/], { keepLast: true }) },
+  { id: 'xmas-cast', area: 'イベント', group: 'audit', name: '登場人物', go: openXmas([/^登場人物$/], { keepLast: true }) },
+  { id: 'raid-top', area: 'レイド', group: 'audit', name: 'レイド画面(HOME の黒いサンタから)', go: via([/タップでレイド画面を開く$/]) },
+  { id: 'raid-reward', area: 'レイド', group: 'audit', name: 'レイドの報酬一覧', go: via([/タップでレイド画面を開く$/, /^報酬一覧$/], { keepLast: true }) },
+  { id: 'raid-gs', area: 'レイド', group: 'audit', name: 'グランドスラム(レイド画面のタブ)', go: via([/タップでレイド画面を開く$/, /^グランドスラム$/], { keepLast: true }) },
+  { id: 'life-masmon', area: '助手ライフ', group: 'audit', name: '助手ライフ → 下のタブ「マスモン」', go: lifeTab('マスモン') },
+  { id: 'life-masmon-row', area: '助手ライフ', group: 'audit', name: '助手ライフ → マスモン → 1行目を押した所', go: async (s) => { if (!(await lifeTab('マスモン')(s))) return false; return s.page.evaluate(() => { const b = [...document.querySelectorAll('[data-assistant-masmon-row]')].find((x) => x.getClientRects().length); if (!b) return false; b.click(); return true; }).then(async (ok) => { await s.wait(900); return ok; }).catch(() => false); } },
+  { id: 'raid-rank', area: 'レイド', group: 'audit', name: 'レイドのランキング(見るだけ)', go: via([/タップでレイド画面を開く$/, /^ランキング$/], { keepLast: true }) },
 ];
 
 // 4つの大きさ(依頼文: 縦 390×844・横 844×390・小さい横 568×320・PC 1280×800)
@@ -427,6 +454,8 @@ const SIZES = [
   { tag: 'yoko', w: 844, h: 390, name: '横' },
   { tag: 'yoko-s', w: 568, h: 320, name: '小さい横' },
   { tag: 'pc', w: 1280, h: 800, name: 'PC' },
+  // 小さい縦(iPhone SE 初代 320×568)。全点検 r1205-019 で足した。名指し(--sizes tate-s)したときだけ撮る
+  { tag: 'tate-s', w: 320, h: 568, name: '小さい縦', optIn: true },
 ];
 
 // モンサクの奥の画面は既存の道具で撮る(どれも画面の部品を直接置いて開く。偽のデータでページの中だけ。合言葉は使わない)。

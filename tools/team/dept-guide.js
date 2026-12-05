@@ -25,7 +25,7 @@ const fileSizeNote = (rel) => {
 function render(d) {
   const L = [];
   L.push(`# ${d['部']}の手引き`, '');
-  L.push('<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->', '');
+  L.push('<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->', '');
   L.push(`部長: ${d['部長']} / 受け持ち: ${d['受け持ち']}`, '');
   L.push('## 最初に打つもの', '', '```');
   L.push(`node tools/ctx.js decisions ${d.id}     社長の決めごと(進め方 + この部に関わる行だけ)`);
@@ -45,10 +45,12 @@ function render(d) {
   }
   L.push('## 回す検査', '');
   for (const c of d['検査']) L.push(`- ${c}`);
-  L.push('- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)', '');
+  L.push('- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)', '');
   // 部ごとの点検の道具(あれば。題 + 行。安いモデルで回せる形の使い方を置く)
   if (d['点検'] && Array.isArray(d['点検'].行) && d['点検'].行.length) { L.push(`## ${d['点検'].題}`, ''); for (const r of d['点検'].行) L.push(r); L.push(''); }
   L.push('## 関係する決まり', '');
+  // どの部にも出す1行(2026-12-05 r1205-021 見た目の決まり)。部ごとの決まりは depts.json
+  L.push('- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)');
   for (const r of d['決まり']) L.push(`- ${r}`);
   L.push('');
   if (d['資料'].length) {
@@ -71,6 +73,7 @@ function renderIndex(depts) {
     '新しい会話は、CLAUDE.md のあと**自分の部の1枚だけ**を読んで始める。ほかの部の手引きは読まない。',
     'どの部のファイルか分からないとき: `node tools/ctx.js dept --of <ファイル>`', '',
     '**どの部も、公開の前に撮り比べの違いを見る。** `node tools/ctx.js gate` に「撮り比べ: 違い n 画面」と出たら、止め絵(左 main・右 枝)を見て、意図した違いだけ控えて PR に書く([`BUILD_CHECKS.md`](../rules/BUILD_CHECKS.md)「撮り比べ」)。', '',
+    '**どの部も、画面を作る・直すときは `ui-rules` スキル(見た目の決まり)を先に開く。** 出す前に最後の確かめ表を通す([`SKILL.md`](../../.claude/skills/ui-rules/SKILL.md))。', '',
     '| 部 | 部長 | 受け持ち | 手引き |', '| --- | --- | --- | --- |'];
   for (const d of depts) L.push(`| ${d['部']} | ${d['部長']} | ${d['受け持ち']} | [\`${d.id}.md\`](${d.id}.md) |`);
   L.push('', '部を足す・受け持ちを変えるとき: `tools/team/depts.json` を直して `node tools/team/dept-guide.js --write`。', '');

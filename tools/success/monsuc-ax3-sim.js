@@ -25,7 +25,7 @@ const fs = require('fs'); const os = require('os');
 const coreSrc = () => {
   let src = fs.readFileSync(CORE, 'utf8');
   const kk = opt('--kiki', ''); const mu = opt('--mua', '');
-  if (kk) { const [g, h, l] = kk.split(',').map(Number); const a = 'kiki: Object.freeze({ hpNeed: 90, hpNeed3a: 80, gain: 2.4, gain1a: 2.6, hpAdd: 50, hpAdd1b: 45,'; if (!src.includes(a)) throw new Error('芯の AX3.kiki が変わった'); src = src.replace(a, `kiki: Object.freeze({ hpNeed: ${l}, hpNeed3a: ${l - 10}, gain: ${g}, gain1a: ${g + 0.2}, hpAdd: ${h}, hpAdd1b: ${h - 5},`); }
+  if (kk) { const [g, h, l] = kk.split(',').map(Number); const a = 'kiki: Object.freeze({ hpNeed: 90, hpNeed3a: 80, gain: 1.95, gain1a: 2.1, hpAdd: 50, hpAdd1b: 45,'; if (!src.includes(a)) throw new Error('芯の AX3.kiki が変わった'); src = src.replace(a, `kiki: Object.freeze({ hpNeed: ${l}, hpNeed3a: ${l - 10}, gain: ${g}, gain1a: ${g + 0.2}, hpAdd: ${h}, hpAdd1b: ${h - 5},`); }
   // 特色の候補(--trait・--injmul)は芯から外した(2026-12-04 社長: ききは失敗率 −5ポイントに決定)
   if (mu) { const [n, g] = mu.split(',').map(Number); src = src.replace('mua: Object.freeze({ need: 5, need3a: 4, gain: 1.5, gain1a: 1.6,', `mua: Object.freeze({ need: ${n}, need3a: ${n - 1}, gain: ${g}, gain1a: ${g + 0.1},`); }
   if (args.includes('--mua-plain')) src = src.split("s.aid === 'mua' ? 1.3 : 1").join('1'); // みゅあの特色(遊ぶ・休むでストレス1.3倍減)を外した写し
