@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 23add85d3f0c3385
+// source-sha256: 6f21569d8992c9eb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -353434,6 +353434,22 @@ function MonsterHeroGame() {
     emoji: "🏆",
     lines: ['記録はまだありません', 'このモードを遊ぶと、ここに記録が並びます']
   });
+  const levelRankingEmpty = React.createElement("div", {
+    "data-level-rank-empty": true,
+    className: "flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center"
+  }, MOCCHI_IMG ? React.createElement("img", {
+    src: MOCCHI_IMG,
+    alt: "",
+    draggable: false,
+    className: "h-[240px] w-[240px] object-contain",
+    style: {
+      maxHeight: "32vh"
+    }
+  }) : null, React.createElement("span", {
+    className: "block text-[16px] font-black text-white"
+  }, "まだだれも載っていません"), React.createElement("span", {
+    className: "block text-[13px] font-bold text-slate-300"
+  }, "モンヒロバトルを遊ぶと、ここに載ります"));
   const renderScoreRankingBody = (mode = BATTLE_MODE_CHALLENGE) => {
     const isExtreme = mode === EXTREME_MODE.id;
     const keyOf = diff => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode) ? rankingDifficultyForMode(EXTREME_MODE.id, diff) : rankingDifficultyForMode(mode, diff));
@@ -353580,7 +353596,7 @@ function MonsterHeroGame() {
       className: "text-center text-[9px] text-amber-300"
     }, status.error), breederRanking.map(renderBreederRankingEntry), breederRanking.length === 0 && (status.loading ? React.createElement("div", {
       className: "text-center text-slate-400 py-8"
-    }, "Loading...") : status.error && !status.fetched ? rankingRetryButton(() => loadRankings(null, true, true, 'breeder')) : rankingEmptyText));
+    }, "Loading...") : status.error && !status.fetched ? rankingRetryButton(() => loadRankings(null, true, true, 'breeder')) : levelRankingEmpty));
   };
   const renderBondRankingBody = () => React.createElement(React.Fragment, null, React.createElement("div", {
     className: "flex gap-1 overflow-x-auto pb-1.5 shrink-0"
@@ -353602,7 +353618,7 @@ function MonsterHeroGame() {
     className: "text-center text-[9px] text-amber-300"
   }, bondRankingError), bondRanking.map(renderBondRankingEntry), bondRanking.length === 0 && (bondRankingLoading && !bondRankingData ? React.createElement("div", {
     className: "text-center text-slate-400 py-8"
-  }, "Loading...") : bondRankingError && !bondRankingData ? rankingRetryButton(() => loadRankings(null, true, true, 'bond')) : rankingEmptyText)));
+  }, "Loading...") : bondRankingError && !bondRankingData ? rankingRetryButton(() => loadRankings(null, true, true, 'bond')) : levelRankingEmpty)));
   const renderPowerRankingBody = () => React.createElement(React.Fragment, null, React.createElement("div", {
     className: "flex gap-1 overflow-x-auto pb-1.5 shrink-0"
   }, [{
@@ -353623,7 +353639,7 @@ function MonsterHeroGame() {
     className: "text-center text-[9px] text-amber-300"
   }, bondRankingError), powerRanking.map(renderPowerRankingEntry), powerRanking.length === 0 && (bondRankingLoading && !bondRankingData ? React.createElement("div", {
     className: "text-center text-slate-400 py-8"
-  }, "Loading...") : bondRankingError && !bondRankingData ? rankingRetryButton(() => loadRankings(null, true, true, 'bond')) : rankingEmptyText), powerRanking.length > 0 && React.createElement("p", {
+  }, "Loading...") : bondRankingError && !bondRankingData ? rankingRetryButton(() => loadRankings(null, true, true, 'bond')) : levelRankingEmpty), powerRanking.length > 0 && React.createElement("p", {
     className: "rounded-xl border border-white/10 bg-slate-900/60 p-3 text-center text-[9px] leading-relaxed text-slate-400"
   }, "総合力は、その記録を出したときの値をそのまま並べています。育て方が記録に残る前の古い記録は載りません。")));
   if (bootPhase === 'TITLE') return React.createElement(React.Fragment, null, React.createElement("main", {
@@ -355716,11 +355732,8 @@ function MonsterHeroGame() {
         role: "tab",
         "aria-selected": systemRankTab === key,
         onClick: () => openSystemRank(key),
-        className: `mhbs-tab text-[11px] active:scale-95 ${systemRankTab === key ? 'on' : ''}`
-      }, React.createElement("span", {
-        "aria-hidden": "true",
-        className: "mr-0.5"
-      }, "🏆"), label))), React.createElement("div", {
+        className: `mhbs-tab !min-h-[44px] text-[11px] active:scale-95 ${systemRankTab === key ? 'on' : ''}`
+      }, label))), React.createElement("div", {
         className: "shrink-0 w-full mb-2"
       }, React.createElement(AssistantBubble, {
         scene: "ranking",
@@ -355733,7 +355746,7 @@ function MonsterHeroGame() {
         className: "flex-1 min-h-0 flex flex-col"
       }, renderPowerRankingBody()), React.createElement("p", {
         className: "shrink-0 pt-1.5 text-center text-[10px] font-bold text-slate-300/80"
-      }, "モードごとの記録は、それぞれのモードの「ランキング」から見られます")), !systemRankTab && React.createElement("div", {
+      }, "モードごとの記録は、各モードの「ランキング」へ")), !systemRankTab && React.createElement("div", {
         className: `relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto landscape:flex-row landscape:overflow-hidden ${assistShown ? '' : 'portrait:justify-center'}`
       }, assistShown && battleSelectAssist.modeSelectArt ? React.createElement("div", {
         "data-battle-system-art-floor": true,
