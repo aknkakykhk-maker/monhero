@@ -141,7 +141,7 @@ ok('③ 1コマで動く量が道の25%以下',worstFrame<=LIMIT_PER_FRAME,`最�
   ok('⑦ 描く時計は1コマの進みが一定(曲の時計が段になっていても)',worst<1.5,`ずれの最大 ${worst.toFixed(2)}ms`);
   ok('⑦ 描く時計は曲の時計より24ms以上先へ行かない',lead<=24+1e-9,`${lead.toFixed(1)}ms`);
   const jumpT=C.tick(90000,1000+241*1000/60);ok('⑦ 描く時計は大きく飛んだら合わせ直す',jumpT===90000);
-  for(let k=0;k<30;k++)C.tick(90000,1000+(242+k)*1000/60);ok('⑦ 曲の時計が止まっている間(一時停止)は24msより先へ流れない',C.t<=90024);
+  for(let k=0;k<30;k++)C.tick(90000,1000+(242+k)*1000/60);ok('⑦ 曲の時計が止まっている間(一時停止)は描く時刻も曲の時計に合わせて止まる',C.t===90000,`${C.t}`);
   C.reset();
   const play=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/30-rhythm-play.jsx'),'utf8');
   ok('⑦ 演奏画面は描く時刻だけを描くための時計で出す(判定は songTimeMs)',/visualTime=RHYTHM_VISUAL_CLOCK\.tick\(songTimeMs,frameNowMs\)/.test(play));

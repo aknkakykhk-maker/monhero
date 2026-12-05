@@ -1642,12 +1642,14 @@ const rhythmScrollForward=()=>!RHYTHM_SCROLL.back;
 // ノーツを描く時刻だけを、画面の更新の時刻(requestAnimationFrame の時刻)の差で進め、曲の時計へ少しずつ寄せる。
 // 40ms 以上離れたら合わせ直す(曲の頭・一時停止の明け・飛んだとき)。曲の時計より 24ms 以上は先へ行かない(一時停止の間に先へ流れない)。
 // 押した判定・取りこぼしの判定は今までどおり曲の時計(songTimeMs)で決める。調べ: docs/progress/beat-smooth-2026-12-05/(追記1)
-const RHYTHM_VISUAL_CLOCK={t:null,at:0,
-  reset(){this.t=null;this.at=0;},
+// 曲の時計が 40ms 以上同じ値のまま(一時停止・止めて撮る)のときは、描く時刻も曲の時計に合わせて止める(画面だけ先へ流れない)。
+const RHYTHM_VISUAL_CLOCK={t:null,at:0,song:null,songAt:0,
+  reset(){this.t=null;this.at=0;this.song=null;this.songAt=0;},
   tick(song,now){
     if(!Number.isFinite(song)||!Number.isFinite(now))return song;
     if(this.t!=null&&now===this.at)return this.t;
-    if(this.t==null||now<this.at||now-this.at>100){this.t=song;this.at=now;return song;}
+    if(song!==this.song){this.song=song;this.songAt=now;}
+    if(this.t==null||now<this.at||now-this.at>100||now-this.songAt>40){this.t=song;this.at=now;return song;}
     let next=this.t+(now-this.at);const d=song-next;
     if(Math.abs(d)>40)this.t=song;else this.t=Math.min(song+24,Math.max(this.t,next+d*.08));
     this.at=now;return this.t;}};
