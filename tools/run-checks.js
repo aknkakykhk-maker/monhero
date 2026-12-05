@@ -132,6 +132,8 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める
+  { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/ui-emoji-label-(check|scan)\.js$|^tools\/ui\/ui-emoji-label-known\.json$/, checks: ['ui/ui-emoji-label-check.js'], why: 'ボタン・タブ・札の字に新しく絵文字を足していないか(ui-rules §0b)' },
   // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
   { re: /^docs\/progress\/.*\.md$|^tools\/art\/chappy-prompt-(check\.js|old\.json)$/, checks: ['art/chappy-prompt-check.js'], why: 'チャッピー用プロンプトに、手本のリンク・main へのコミット・クロードへの引き継ぎがあるか' },
   // 撮り比べ(2026-11-22 r1119-093 社長「点検して表示とか見てるのに逆に壊してまわってるの？」)。画面に関わるファイルを変えたら、主な画面を main と枝で撮って比べ、直していない画面の違いで止める

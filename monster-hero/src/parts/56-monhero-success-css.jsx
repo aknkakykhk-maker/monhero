@@ -774,6 +774,11 @@ const MSX_CSS = `
 .msx .v-cupmon b{flex:1;text-align:center;font-size:13px;font-weight:900}.msx .v-cupmon b small{margin-left:6px;font-size:10px;border-radius:6px;padding:1px 6px;background:#334155;color:#cbd5e1}.msx .v-cupmon b small.now{background:#f472b6;color:#fff}
 .msx .v-cupmon .ar{width:44px;min-height:30px;border-radius:9px;background:#1e293b;border:1px solid #475569;color:#fde047;font-size:13px;text-align:center}
 .msx .v-cup2{align-items:stretch;padding:6px 8px;min-height:66px;flex:none}
+/* 大会の札は押すと詳細の窓: 右下の角の印で分からせる(「押すと…」を書かない・ui-rules §3-4・r1205-045)。説明の帯は注の1行に */
+.msx .v-cup2{position:relative}
+.msx .v-cup2>.v-tapmk{position:absolute;right:0;bottom:0;width:16px;height:16px;border-bottom-right-radius:inherit;background:linear-gradient(135deg,transparent 0 50%,#fde68a 50% 100%);pointer-events:none}
+.msx .v-cup2.ng>.v-tapmk,.msx .v-cup2.later>.v-tapmk{background:linear-gradient(135deg,transparent 0 50%,#64748b 50% 100%)}
+.msx .v-cupnote{flex:none;margin:2px 4px 0;font-size:11px;font-weight:700;line-height:1.5;color:#cbd5e1;text-align:center}
 .msx .v-cup2 .lg{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#0f172a;border-radius:10px;padding:3px 0}
 .msx .v-cup2 .lg .e{font-size:26px;line-height:1}
 .msx .v-cup2 .fcst{display:block;width:auto;height:auto;font-size:9px;letter-spacing:-.02em;font-weight:900;border-radius:5px;padding:0 4px;white-space:nowrap;text-align:center;line-height:1.5}
@@ -823,6 +828,9 @@ const MSX_CSS = `
 .msx-kp{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 .msx .v-cupwin .pz button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #e5e7eb;border-radius:10px;padding:4px 2px;text-align:center}
 .msx .v-cupwin .pz button span{font-size:24px;line-height:1}.msx .v-cupwin .pz button small{font-size:9.5px;font-weight:900;line-height:1.2;color:#1e1b4b}
+/* 賞品の名前は 10px・1行(9.5px と「修行チケッ/ト」の折れをやめた)。320 幅は3列に */
+.msx .v-cupwin .pz button small{font-size:10px;white-space:nowrap}
+@media (max-width:359px){.msx .v-cupwin .pz{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .msx .v-cupwin .pz button.rare{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#f43f5e,#eab308,#22c55e,#3b82f6,#a855f7) border-box}
 .msx .v-cupwin .q{margin-top:8px;text-align:center;font-weight:900;font-size:13px}.msx .v-cupwin .q.ng{color:#dc2626;font-size:12px}
 .msx .v-cupwin .bt{display:flex;gap:8px;margin-top:8px}

@@ -373,19 +373,37 @@ node tools/mode/rhythm-chart-review.js --track <track_id> --picture docs/progres
    `rhythm-chart-hand-rules-check.js` が超えたら止める。曲が `RHYTHM_HELL_CHARTS` に無いと直さないので、手順2を先に済ませる
 6. **HELL をもっと重くしてほしいと言われたら**(2026-10-18・Toward the Stars): 曲の一覧に `hellDensity`(例 1.3)を書いて拾う音を増やし、
    `SONGS` の `phrases`(例 `['L','both','R','both']`)で両手とも地上の小節を減らす。どちらも書いた曲の HELL にだけ効く。本文は `docs/rules/CHART_ENGINE.md`「HELL を重くする」。
-   MASTER だけ重くするのは `chartIntensityByDifficulty`(例 `{"MASTER":"extreme","HELL":"extreme"}`)。EASY〜EXPERT は変わらない
+   上げても山と休みは残す(6-4・検査 ⑨)。MASTER だけ重くするのは `chartIntensityByDifficulty`(例 `{"MASTER":"extreme","HELL":"extreme"}`)。EASY〜EXPERT は変わらない
 
-### 6-3. 流れの速さの演出(ボス曲など・2026-12-05 r1205-062)
+### 6-3. 流れの速さの演出(ボス曲など・2026-12-05 r1205-062 追記2)
 
-社長「急に通り過ぎるぐらいの感じ…さすがにおかしくない？」「こんなふざけた譜面つくるな」(Thunderbolt・Almagest)。
-手本は社長が「いちばんいいかんじ」と言った **Sheriruth・Grievous Lady**: 曲の 96〜99% は等速 1.0 で、変化は1曲に数か所だけ。
+社長「急に通り過ぎる」「こんなふざけた譜面つくるな」(前の Thunderbolt・Almagest)、そのあと
+「ほかは同じじゃなくてちゃんと音楽にあってと言うか理不尽じゃなかったよ。そういうのを見習ってほしい」。
+**手本は公開中の6曲(LAMIA・3y3s・NNRT・Sheriruth・Grievous Lady・Evans)。** 止まる・戻る・一気に来るも使ってよいが、6曲の範囲に入れる。
 付けるなら `<NAME>_SCROLL_FX` を `rhythmScrollFxChart(mhChart(…),<NAME>_SCROLL_FX)` で全難易度(HELL も)に同じ物を付ける。
 
-- **使うのは `kind:'ease'` だけ。** `stop`・`rush`(止まって奥から一気に来る=目で追えず通り過ぎて見える)・`backHold`・`back`(戻る)・`speed`(段差)は使わない
-- **ease は最短1小節**(1小節 = 240000 / BPM ms)。**速さは 0.7〜1.5 倍**(目安は 0.85〜1.25)。`from` は前の速さ(初めは 1)と同じにして段差を作らない
-- 大半は等速 1.0 に戻す。速い・遅いを長く続けない。上位のボスでも幅を少し大きくする程度
-- 例外は**最後のノーツのあと**の減速だけ(`to:0.1`・1秒ほどでよい。0 にはしない)
-- `node tools/mode/rhythm-scroll-fx-check.js` の ⑧ が止める。公開中の LAMIA・3y3s・NNRT・Sheriruth・Grievous Lady・Evans は既存の例外(社長に聞く。新しい曲を例外に足さない)
+**新しい曲を作るときに見る所(3行)**
+1. **止まったら、来るまで待つ**: 一気に来る演出は止まり始めから来終わるまで **2.5拍以上**(6曲 2.6〜7.6拍。前の2曲は半拍止まって半拍で来る 0.9〜2.0拍)。止まるのは音が抜ける所・曲の区切りの前
+2. **来る速さは目で追える所まで**: 山は **15倍まで**(ノーツ速度6。6曲 4〜14.6倍 / 前の2曲 16〜25倍)。`rush` の `len` は2拍前後(500〜650ms)が目安
+3. **叩くノーツは目で追える速さで**: 演出の最中・直後に叩くノーツは、判定の前0.3秒に **15倍より速く動かさない**(6曲 最大12.9倍 / 前の2曲 23〜25倍)。だんだん変える速さを続けるなら **0.5〜1.6倍**。演出の数では縛らない(追記4 社長「演出が多いのが悪いんじゃなくて演出自体にわるいのがまざってる」)
+
+- 止まる・戻る間に叩くノーツは口が組1(ふつうの速さ)で流す。Grievous Lady のように演出の最中にノーツを置かない(`quiet:true`)のもよい
+- 最後のノーツのあとの減速は `to:0.1`(0 にはしない)
+- `node tools/mode/rhythm-scroll-fx-check.js` の ⑧ が出来上がった流れの速さを測って止める(書き方は問わない。名前を挙げた例外は無い)。
+  良い例と悪い例の数字: `docs/progress/beat/scroll-fx-good-bad-2026-12-05/README.md`
+
+### 6-4. HELL は Sheriruth・Grievous Lady に寄せる(2026-12-05 r1205-062 追記3)
+
+社長「Sheriruth・Grievous Lady この2つは完璧のヘル演出だね。新しくなるにつれていまいちになってってる」。
+原因は、自動生成に任せて山と休みが消えた・`hellDensity` を上げて量で重くした・演出の中に悪い物(目で追えない速さで来る物)が混ざった、の3つ
+(数字: `docs/progress/beat/hell-model-2026-12-05/README.md`)。新しい HELL は道具で作った後に次を守る。
+
+- **山と休み**: 4秒のノーツ数の最多が平均の **1.6倍以上**、1秒以上の休みが **1分に3回以上**(手本 1.72・2.10倍 / 3.2・7.9回)
+- **重さは量でなく山で**: `hellDensity` を1より上げない。重くしたいときは山の区間だけ厚くして、休みは残す
+- **演出は1つずつ良い物に**: 数は縛らない(追記4)。どの演出も 6-3 の3つ(止まってから来るまで2.5拍以上・山15倍まで・叩くノーツは目で追える速さ)を守る。叩かせにくい所は `quiet:true` で外すのもよい(Grievous Lady のやり方)
+- **見せ場は人が選ぶ**: 曲の聴きどころ2〜3か所を選び、そこにだけ交差・空中スライドの見せ場を置く(`rhythm-hell-mix.js` の `showcase`・`crosses` を時刻で書く。Sheriruth のやり方)。
+  `rhythm-chart-review.js` の止め絵で山と休みを目で確かめる
+- 検査 `rhythm-scroll-fx-check.js` の ⑨ が、まだ控えに無い HELL(作っている新曲)を止める
 
 ---
 

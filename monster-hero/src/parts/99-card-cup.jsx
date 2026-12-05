@@ -73,14 +73,14 @@ const cardCupTimeText = (c) => (c.mode === 'auto'
   : `始まり ${cardTourTimeLabel(c.startAt)}`);
 
 const CardCupRow = ({ c, now, onOpen }) => (
-  <button type="button" data-card-cup-row={c.id} onClick={() => { Audio_.fgSe.tap(); onOpen(c.id); }} className="block w-full rounded-2xl border-2 border-amber-600/60 bg-indigo-950/60 p-2.5 text-left">
+  <TapCard data-card-cup-row={c.id} onClick={() => { Audio_.fgSe.tap(); onOpen(c.id); }} className="rounded-2xl border border-amber-600/60 bg-indigo-950 p-3" style={{ paddingRight: 18 }}>
     <span className="flex items-center gap-2">
       <b className="min-w-0 flex-1 truncate text-[15px] font-black text-amber-100">{c.name}</b>
       <span className="shrink-0 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950">{cardCupStatusText(c, now)}</span>
     </span>
     <span className="mt-0.5 block text-[12px] font-bold text-slate-200">{`${CARD_CUP_MODE_LABEL[c.mode]}・${CARD_CUP_FORMAT_LABEL[c.format]}・${c.players}/${c.max}人・主催 ${c.hostName}`}</span>
     <span className="block text-[11px] font-bold text-slate-400">{cardCupTimeText(c)}</span>
-  </button>
+  </TapCard>
 );
 
 // ---- 参加の画面(④のリアルタイム杯でも使う)----
@@ -93,7 +93,7 @@ const CardCupJoinPanel = ({ mine, onJoin, onOpenRegister, busy = false, label = 
       <div data-card-cup-join-nodeck className="space-y-2 rounded-2xl border-2 border-amber-500/70 bg-slate-950/70 p-3">
         <b className="block text-[14px] font-black text-amber-200">参加にはデッキ登録が必要です</b>
         <p className="text-[12px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{jaWrap('来られないときは、登録したデッキが代わりに自動で戦います。デッキ登録をしてから参加してください')}</p>
-        {onOpenRegister && <button type="button" data-card-cup-register onClick={() => { Audio_.fgSe.tap(); onOpenRegister(); }} className="w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950">デッキを登録する</button>}
+        {onOpenRegister && <PlateButton wide data-card-cup-register onClick={() => { Audio_.fgSe.tap(); onOpenRegister(); }}>デッキを登録する</PlateButton>}
       </div>
     );
   }
@@ -106,7 +106,7 @@ const CardCupJoinPanel = ({ mine, onJoin, onOpenRegister, busy = false, label = 
         <span className="min-w-0 flex-1"><b className="block truncate text-[15px] font-black text-white">{(mine.tactics && mine.tactics.name) || '登録したデッキ'}</b>{smart && <small className="block text-[11px] font-black text-amber-200">{`賢さ ${smart}`}</small>}</span>
       </div>
       <p className="text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('来られないときは、このデッキが代わりに自動で戦います')}</p>
-      {onJoin && <button type="button" data-card-cup-join-go disabled={busy} onClick={() => { Audio_.fgSe.tap(); onJoin(); }} className="w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950 disabled:opacity-50">{label}</button>}
+      {onJoin && <PlateButton wide data-card-cup-join-go disabled={busy} onClick={() => { Audio_.fgSe.tap(); onJoin(); }}>{label}</PlateButton>}
     </div>
   );
 };
@@ -182,7 +182,7 @@ const CardCupBracket = ({ rounds, matches, entries, done }) => {
           <small data-card-cup-champ className="block truncate text-[10px] font-black text-amber-200">{champ !== null && bySeat(champ) ? (bySeat(champ).mine ? 'あなた' : bySeat(champ).name) : '優勝'}</small>
         </div>
       </div>
-      {done && lit >= total && <button type="button" data-card-cup-bracket-replay onClick={() => { Audio_.fgSe.tap(); setLit(0); }} className="ml-auto block rounded-xl border-2 border-amber-500/70 bg-amber-100 px-3 py-1 text-[12px] font-black text-amber-900">演出リプレイ</button>}
+      {done && lit >= total && <div className="flex justify-end"><ChipButton data-card-cup-bracket-replay onClick={() => { Audio_.fgSe.tap(); setLit(0); }} icon={<GameIcon mark="▶" size={16}/>}>演出リプレイ</ChipButton></div>}
     </div>
   );
 };
@@ -217,8 +217,8 @@ const CardCupCreate = ({ now, mine, onOpenRegister, onCreated, selfId, profile }
   const maxOpts = format === 'rr' ? [4, 6, 8] : [4, 8, 16];
   const maxNow = maxOpts.includes(max) ? max : maxOpts[maxOpts.length - 1];
   const seg = (list, cur, set, key) => (
-    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>
-      {list.map(([v, label]) => <button key={String(v)} type="button" data-card-cup-opt={`${key}-${v}`} onClick={() => set(v)} className={`rounded-xl py-2 text-[13px] font-black ${cur === v ? 'bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950' : 'border-2 border-amber-500/60 bg-amber-100 text-amber-900'}`}>{label}</button>)}
+    <div className="mhg-seg" role="group" style={{ display: 'flex', width: '100%' }}>
+      {list.map(([v, label]) => <button key={String(v)} type="button" data-card-cup-opt={`${key}-${v}`} aria-pressed={cur === v} onClick={() => set(v)}>{label}</button>)}
     </div>
   );
   const create = async () => {
@@ -244,8 +244,8 @@ const CardCupCreate = ({ now, mine, onOpenRegister, onCreated, selfId, profile }
         <b className="block text-[13px] font-black text-amber-200">大会の名前(20字まで)</b>
         <input data-card-cup-name value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="例: 金曜の夜カップ" className="w-full rounded-xl border-2 border-slate-600 bg-slate-950 px-3 py-2 text-[15px] font-bold text-white"/>
         <b className="block text-[13px] font-black text-amber-200">遊び方</b>
-        {seg([['auto', '⏰ オート'], ['live', '⚡ リアルタイム']], mode, setMode, 'mode')}
-        <p className="text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(mode === 'auto' ? 'オート: 登録したデッキで出て、決めた時刻に結果がいっせいに出ます' : 'リアルタイム: 決めた時刻に集まって、1試合ずつ自分で戦います。来られない人は登録したデッキが代わりに自動で戦います')}</p>
+        {seg([['auto', 'オート'], ['live', 'リアルタイム']], mode, setMode, 'mode')}
+        <p className="text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(mode === 'auto' ? '登録したデッキで出て、決めた時刻に結果が出ます' : '決めた時刻に集まって、1試合ずつ自分で戦います')}</p>
         <b className="block text-[13px] font-black text-amber-200">形式</b>
         {seg([['ko', 'トーナメント'], ['rr', '総当たり']], format, setFormat, 'format')}
         <b className="block text-[13px] font-black text-amber-200">人数(主催もふくむ)</b>
@@ -261,11 +261,11 @@ const CardCupCreate = ({ now, mine, onOpenRegister, onCreated, selfId, profile }
           {startOpts.map((t) => <option key={t} value={t}>{cardTourTimeLabel(t)}</option>)}
         </select>
         <b className="block text-[13px] font-black text-amber-200">募り方</b>
-        {seg([[true, '公開の一覧にも出す'], [false, '合言葉だけ']], listed, setListed, 'listed')}
+        {seg([[true, '公開の一覧に出す'], [false, '合言葉だけ']], listed, setListed, 'listed')}
       </div>
       <CardCupJoinPanel mine={mine} onOpenRegister={onOpenRegister}/>
       {msg && <p data-card-cup-msg className="rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(msg)}</p>}
-      {mine && <button type="button" data-card-cup-create-go disabled={busy} onClick={() => { Audio_.fgSe.tap(); void create(); }} className="w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-3 text-[16px] font-black text-slate-950 disabled:opacity-50">この内容で開く</button>}
+      {mine && <PlateButton wide data-card-cup-create-go disabled={busy} onClick={() => { Audio_.fgSe.tap(); void create(); }}>この内容で開く</PlateButton>}
     </div>
   );
 };
@@ -294,8 +294,8 @@ const CardCupMatches = ({ v, onOpenReplay, selfId = null }) => {
             <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-white">
               <b className={m.winner === 0 ? 'text-orange-300' : 'text-slate-300'}>{nm(a)}</b> 対 <b className={m.winner === 1 ? 'text-orange-300' : 'text-slate-300'}>{nm(b)}</b>
             </span>
-            <button type="button" data-card-cup-replay={m.id} disabled={!onOpenReplay || m.winner === null} onClick={() => { Audio_.fgSe.tap(); void onOpenReplay(m.id, c.name, selfId); }}
-              className="shrink-0 rounded-lg border-2 border-amber-500/70 bg-amber-100 px-2 py-0.5 text-[12px] font-black text-amber-900 disabled:opacity-40">見返す</button>
+            <ChipButton data-card-cup-replay={m.id} disabled={!onOpenReplay || m.winner === null} onClick={() => { Audio_.fgSe.tap(); void onOpenReplay(m.id, c.name, selfId); }}
+              className="shrink-0" icon={<GameIcon mark="▶" size={16}/>}>見返す</ChipButton>
           </div>
         );
       })}
@@ -375,8 +375,8 @@ const CardCupDetail = ({ v, now, mine, selfId, profile, onChanged, onOpenRegiste
       {open && !v.me && <CardCupJoinPanel mine={mine} busy={busy} onOpenRegister={onOpenRegister}
         label={prize && prize.fee && !prize.me.host ? `参加費 ${cardCupItemText(prize.fee.item, prize.fee.amount)} を払って参加` : 'このデッキで参加'}
         onJoin={() => (prize && prize.fee ? void joinPaid() : void act('card_cup_join', { p_name: (profile && profile.name) || 'ブリーダー', p_icon: (profile && profile.icon) || null }))}/>}
-      {open && v.me && !host && <button type="button" data-card-cup-leave disabled={busy} onClick={() => { Audio_.fgSe.tap(); void act('card_cup_leave'); }} className="w-full rounded-2xl border-2 border-slate-500 bg-slate-800 py-2.5 text-[14px] font-black text-slate-100 disabled:opacity-50">参加を取り消す</button>}
-      {c.status === 'entry' && host && <button type="button" data-card-cup-cancel disabled={busy} onClick={() => { Audio_.fgSe.tap(); void act('card_cup_cancel'); }} className="w-full rounded-2xl border-2 border-rose-500/70 bg-slate-800 py-2.5 text-[14px] font-black text-rose-100 disabled:opacity-50">この個人杯を取り消す</button>}
+      {open && v.me && !host && <PlateButton thin wide data-card-cup-leave disabled={busy} onClick={() => { Audio_.fgSe.tap(); void act('card_cup_leave'); }}>参加を取り消す</PlateButton>}
+      {c.status === 'entry' && host && <PlateButton thin wide data-card-cup-cancel disabled={busy} onClick={() => { Audio_.fgSe.tap(); void act('card_cup_cancel'); }} style={{ color: '#fecdd3' }}>この個人杯を取り消す</PlateButton>}
       {msg && <p data-card-cup-msg className="rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(msg)}</p>}
     </div>
   );
@@ -438,13 +438,13 @@ const CardCup = ({ onBack, onOpenRegister = null, initialCup = null, onCupChange
   };
   const tabs = [['list', '公開の一覧'], ['mine', '自分の杯'], ['code', '合言葉'], ['create', '開く']];
   return shell(<>
-    <div className="grid grid-cols-4 gap-1">
-      {tabs.map(([k, label]) => <button key={k} type="button" data-card-cup-tab={k} onClick={() => { Audio_.fgSe.tap(); setTab(k); setMsg(''); }} className={`rounded-xl py-2 text-[12px] font-black ${tab === k ? 'bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950' : 'border-2 border-amber-500/60 bg-amber-100 text-amber-900'}`}>{label}</button>)}
+    <div role="tablist" className="grid grid-cols-4 gap-1.5">
+      {tabs.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-card-cup-tab={k} onClick={() => { Audio_.fgSe.tap(); setTab(k); setMsg(''); }} className={`min-h-[44px] whitespace-nowrap rounded-xl px-1 text-[11px] font-black ${tab === k ? 'bg-amber-400 text-slate-950' : 'border border-white/10 bg-slate-900 text-slate-400'}`}>{label}</button>)}
     </div>
     {tab === 'list' && (list.length ? list.map((c) => <CardCupRow key={c.id} c={c} now={now} onOpen={setCupId}/>) : <ScreenEmpty emoji="🏆" lines={['いま募集中の個人杯はありません', '「開く」から自分で開けます']}/>)}
     {tab === 'list' && done.length > 0 && (
       <div data-card-cup-done className="space-y-2">
-        <b className="block px-1 pt-1 text-[13px] font-black text-amber-200">終わった杯(終わって30日まで・だれでも結果と見返しが見られます)</b>
+        <b className="block px-1 pt-1 text-[13px] font-black text-amber-200">終わった杯(30日まで結果と見返しが見られます)</b>
         {done.map((c) => <CardCupRow key={c.id} c={c} now={now} onOpen={setCupId}/>)}
       </div>
     )}
@@ -453,7 +453,7 @@ const CardCup = ({ onBack, onOpenRegister = null, initialCup = null, onCupChange
       <div data-card-cup-find className="space-y-2 rounded-2xl border-2 border-amber-600/60 bg-indigo-950/60 p-3">
         <b className="block text-[13px] font-black text-amber-200">合言葉(6けたの数字)</b>
         <input data-card-cup-code-input inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={6} value={code} onChange={(e) => setCode(String(e.target.value).replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '').slice(0, 6))} className="w-full rounded-xl border-2 border-slate-600 bg-slate-950 px-3 py-2 text-center text-[24px] font-black tracking-[0.3em] text-white"/>
-        <button type="button" data-card-cup-find-go onClick={() => { Audio_.fgSe.tap(); void find(); }} className="w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950">探す</button>
+        <PlateButton wide data-card-cup-find-go onClick={() => { Audio_.fgSe.tap(); void find(); }}>探す</PlateButton>
       </div>
     )}
     {tab === 'create' && <CardCupCreate now={now} mine={mine} selfId={selfId} profile={profile} onOpenRegister={onOpenRegister} onCreated={(id) => { setCupId(id); if (selfId) void cardCupMine(selfId).then(setMineCups); }}/>}

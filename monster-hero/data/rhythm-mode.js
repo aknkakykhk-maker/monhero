@@ -98220,6 +98220,8 @@ const rhythmBuildCanvasRenderer=()=>{
     return painted;
   };
   const hitSlots=new Array(RHYTHM_HIT_EFFECT_POOL).fill(null),hitFilters=new Map();
+  // コンボの節目・フルコンボの締め(2026-12-05 r1205-066 ③-2)。道の左右のふちを、判定線から奥へ光が駆け上がる。同時に2つまで
+  const edgeRuns=[];
   // ホールド・スライドで線を通ったときの小さな光(2026-10-17 案A)。叩いた光の枠(hitSlots)とは別の6枠を順に使い回す(線の光で叩いた光を押し出さない)
   const tickSlots=new Array(6).fill(null);let tickNext=0;
   const readHitFilters=area=>{
@@ -98254,6 +98256,86 @@ const rhythmBuildCanvasRenderer=()=>{
     g.addColorStop(0,hitText(center));g.addColorStop(.4,hitText(mid));g.addColorStop(1,hitText([mid[0],mid[1],mid[2],0]));
     c.fillStyle=g;c.fillRect(-8,-8,16,16);c.restore();
     sprites.set(id,s);return s;
+  };
+  // 立ち上がる光の柱(2026-12-05 r1205-066 ②-1)。角の立った長方形をやめ、奥(上)ほど細く・左右のふちがぼけて、上へ消えていく柔らかい柱にした。
+  // 色ごとに1回だけ焼き、叩いたときは drawImage 1回で貼る(以前は毎回の道+グラデーションの塗り)。色の段(下が濃く上で消える)は以前と同じ
+  const hitBeamSprite=(color,filter,precise)=>{
+    const id=`hitbeam:${precise?'p':color}:${filter?filter.join(','):''}:${dpr}`;
+    if(sprites.has(id))return sprites.get(id);
+    const BW=64,BHt=200,s=makeSpriteCanvas(BW,BHt),c=s.ctx;
+    const g=c.createLinearGradient(0,BHt,0,0);
+    if(precise)HIT_BEAM_RAINBOW.forEach(([t,col])=>g.addColorStop(t,hitText(hitFilter(hitRgba(col),filter))));
+    else{
+      const base=hitFilter(hitRgba(color),filter),white=hitFilter([255,255,255,.32],filter);
+      [0,1/3,2/3,1].forEach(u=>g.addColorStop(.42*u,hitText(hitPremulMix(base,white,u))));
+      g.addColorStop(1,hitText([white[0],white[1],white[2],0]));
+    }
+    c.fillStyle=g;c.fillRect(0,0,BW,BHt);
+    // 形の型: 下の端は幅いっぱい・上の端は6割。左右の各3割をぼかす。型を別の板に描いてから1回で切り抜く
+    // 型は画素の行ごとに1本ずつ(行を重ねると、ぼけた所が二重に濃くなって横縞に見える)
+    const m=makeSpriteCanvas(BW,BHt),mc=m.ctx,PW=m.canvas.width,ROWS=m.canvas.height;mc.setTransform(1,0,0,1,0,0);
+    for(let i=0;i<ROWS;i++){const u=(i+.5)/ROWS,wf=.6+.4*u,x0=(1-wf)/2*PW,x1=PW-x0;
+      const hg=mc.createLinearGradient(x0,0,x1,0);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(.3,'#fff');hg.addColorStop(.7,'#fff');hg.addColorStop(1,'rgba(255,255,255,0)');
+      mc.fillStyle=hg;mc.fillRect(x0,i,x1-x0,1);}
+    // 焼いたあとこの板へは描かないので、描き方を戻さなくてよい
+    c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.drawImage(m.canvas,0,0);
+    sprites.set(id,s);return s;
+  };
+  // 判定ごとの形(2026-12-05 r1205-066 ③-1)。床に寝かせた輪(MARVELOUS は二重・EXCELLENT は細い1本)と、GREAT の小さな光の玉。
+  // 色ごとに1回だけ焼き、毎コマは位置・大きさ・濃さだけ変えて drawImage 1回で貼る。ぼかし・影をその場で作らない
+  const hitRingSprite=(color,thin)=>{
+    const id=`hitring:${color}:${thin?1:0}:${dpr}`;
+    if(sprites.has(id))return sprites.get(id);
+    const s=makeSpriteCanvas(128,128),c=s.ctx,col=hitRgba(color),g=c.createRadialGradient(64,64,0,64,64,64);
+    const a0=hitText([col[0],col[1],col[2],0]),a1=hitText([col[0],col[1],col[2],.9]);
+    if(thin){g.addColorStop(0,a0);g.addColorStop(.8,a0);g.addColorStop(.88,a1);g.addColorStop(.92,'rgba(255,255,255,.95)');g.addColorStop(.96,a1);g.addColorStop(1,a0);}
+    else{g.addColorStop(0,a0);g.addColorStop(.66,a0);g.addColorStop(.8,a1);g.addColorStop(.88,'rgba(255,255,255,1)');g.addColorStop(.94,a1);g.addColorStop(1,a0);}
+    c.fillStyle=g;c.fillRect(0,0,128,128);
+    sprites.set(id,s);return s;
+  };
+  const hitOrbSprite=color=>{
+    const id=`hitorb:${color}:${dpr}`;
+    if(sprites.has(id))return sprites.get(id);
+    const s=makeSpriteCanvas(64,64),c=s.ctx,col=hitRgba(color),g=c.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,hitText([col[0],col[1],col[2],.85]));g.addColorStop(1,hitText([col[0],col[1],col[2],0]));
+    c.fillStyle=g;c.fillRect(0,0,64,64);
+    sprites.set(id,s);return s;
+  };
+  // h … 叩いた光 / p … 0..1 / W・cx … 幅と真ん中(CSS px)。演出量「最小」・軽量モード(beamOnly)と空中の柱(far)では出さない
+  const drawJudgeShape=(h,p,hitY,W,cx)=>{
+    const j=h.judgment;if(h.beamOnly||h.far||h.big||!(j==='MARVELOUS'||j==='EXCELLENT'||j==='GREAT'))return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const ease=q=>1-(1-q)*(1-q)*(1-q);
+    if(j==='GREAT'){
+      // 小さな光の玉が、ふくらんで消える(0.2秒ほど)
+      const q=Math.min(1,p/.6);if(q>=1)return;
+      const r=(9+9*ease(q))*Math.min(1.4,Math.max(.8,W/60));
+      ctx.globalAlpha=.85*(1-q);ctx.drawImage(hitOrbSprite(h.color).canvas,cx-r,hitY-r,r*2,r*2);return;
+    }
+    // 床に寝かせた輪(縦は横の3割)。ノーツの幅から外へ広がって消える。ぴったりの MARVELOUS は白金の輪
+    const color=h.precise?'#fef3c7':h.color,marv=j==='MARVELOUS';
+    const ring=(q,grow,alpha)=>{if(q<=0||q>=1)return;const rx=W*(.42+grow*ease(q)),ry=rx*.3;
+      ctx.globalAlpha=alpha*(1-q)*(1-q*.4);ctx.drawImage(hitRingSprite(color,!marv).canvas,cx-rx,hitY-ry,rx*2,ry*2);};
+    ring(Math.min(1,p/.85),marv?.62:.5,marv?1:.8);
+    if(marv)ring((p-.16)/.84,.36,.75);
+  };
+  // ふちを駆け上がる光。先頭の玉+後ろに8つの尾(重ねて1本の筋に見せる)(奥ほど小さく)。締め(full)は大きく、判定線を幅いっぱいに光らせる
+  const EDGE_RUN_MS={combo:800,fc:1100,ae:1100,am:1100};
+  const drawEdgeRun=(r,now,hitY)=>{
+    const t=(now-r.start)/r.ms;if(!(t>=0&&t<1))return false;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const full=r.kind!=='combo',base=hitY/cssH,ease=t*(1.6-.6*t),fade=t<.7?1:(1-t)/.3;
+    const orb=hitOrbSprite(r.color).canvas;
+    if(full){ctx.globalAlpha=.9*(1-t);const fw=cssW*(.7+.3*ease);ctx.drawImage(hitCoreSprite(r.color,null).canvas,(cssW-fw)/2,hitY-10,fw,20);}
+    for(const boundary of [0,RHYTHM_LANE_COUNT]){
+      for(let k=0;k<9;k++){
+        const yr=base*(1-ease)+k*.016*base;if(yr>base||yr<0)continue;
+        const sc=rhythmProjectionScale(yr),size=(full?34:26)*(1-k*.09)*Math.max(.45,sc);
+        const x=rhythmProjectBoundary(boundary,yr)*cssW,y=yr*cssH;
+        ctx.globalAlpha=fade*(1-k*.1);ctx.drawImage(orb,x-size,y-size,size*2,size*2);
+      }
+    }
+    return true;
   };
   // 白い十字の光。形も色も固定なので1枚だけ焼く。CSS の背景は先に書いたものが上なので、縦の帯→横の帯→中心の丸の順に重ねる
   const hitFlareSprite=()=>{
@@ -98346,13 +98428,6 @@ const rhythmBuildCanvasRenderer=()=>{
     const rad=deg*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
     const a=sx*cos,b=sy*sin,c=-sx*sin,d=sy*cos;
     ctx.setTransform(a*dpr,b*dpr,c*dpr,d*dpr,(ox-(a*ox+c*oy))*dpr,(oy-(b*ox+d*oy))*dpr);
-  };
-  const hitBeamPath=(x,y,w,h)=>{
-    // 上の角は 14px まで丸める(CSS の border-radius:14px 14px 0 0 と同じ)。柱を高くした(2026-09-27)ので、
-    // 以前の「幅の半分の丸」だと幅の広いノーツで半円のお椀に見えた
-    const r=Math.max(0,Math.min(w/2,h,14));
-    ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+r);ctx.arc(x+r,y+r,r,Math.PI,Math.PI*1.5);
-    ctx.lineTo(x+w-r,y);ctx.arc(x+w-r,y+r,r,Math.PI*1.5,Math.PI*2);ctx.lineTo(x+w,y+h);ctx.closePath();
   };
   // 空中のノーツを取ったときの弾け方(試作)。2026-10-10 社長「表示方法は参考動画を参考にするのが1番良い」→ 参考(Arcaea の Sky Input)の順番と形を手本にする。
   // オンプくんの言葉化: 線の上で「白〜差し色の星形の閃光+線に沿って左右へ伸びる光の筋」→「細い輪が広がる」→「真ん中に光の点が残る」→「四角い小さな破片が散る」。
@@ -98483,20 +98558,8 @@ const rhythmBuildCanvasRenderer=()=>{
     else if(f.o>.002){
       const BH=h.finish?Math.max(120,Math.min(260,hitY*.56)):Math.max(96,Math.min(200,hitY*.42));
       ctx.globalAlpha=Math.min(1,f.o);hitTransform(cx,hitY,f.sx,f.sy);
-      hitBeamPath(left,hitY-BH,W,BH);
-      // 色の段は叩いた1回につき1度だけ作り、消えるまで使い回す(2026-09-27・柱を高く長くしたぶん、毎フレーム作り直さない)。
-      // 判定ラインの高さが変わったら作り直す
-      if(!h._beam||h._beamY!==hitY||h._beamH!==BH){
-        const g=ctx.createLinearGradient(0,hitY,0,hitY-BH);
-        if(h.precise)HIT_BEAM_RAINBOW.forEach(([t,col])=>g.addColorStop(t,hitText(hitFilter(hitRgba(col),h.filter.beam))));
-        else{
-          const base=hitFilter(hitRgba(h.color),h.filter.beam),white=hitFilter([255,255,255,.32],h.filter.beam);
-          [0,1/3,2/3,1].forEach(u=>g.addColorStop(.42*u,hitText(hitPremulMix(base,white,u))));
-          g.addColorStop(1,hitText([white[0],white[1],white[2],0]));
-        }
-        h._beam=g;h._beamY=hitY;h._beamH=BH;
-      }
-      ctx.fillStyle=h._beam;ctx.fill();
+      // ふちをぼかしたぶん見える幅が細るので、ノーツの幅より左右に1割ずつ広く貼る(r1205-066 ②-1)
+      ctx.drawImage(hitBeamSprite(h.color,h.filter.beam,h.precise).canvas,left-W*.1,hitY-BH,W*1.2,BH);
     }
     // はじける粒(7pxの丸が5つ)。フィルターはかからない
     f=hitFrame(HIT_KEYS.spark,p);
@@ -98507,6 +98570,8 @@ const rhythmBuildCanvasRenderer=()=>{
         else{ctx.fillStyle=h.precise?RHYTHM_JUDGMENT_RAINBOW[i]:h.color;ctx.beginPath();ctx.arc(cx+ox*h.sparkScale*f.k,hitY+oy*h.sparkScale*f.k,2.5*f.s,0,Math.PI*2);ctx.fill();}
       });
     }
+    // 判定ごとの形(③-1)。輪と光の玉は柱・粒の上、十字の光の下
+    drawJudgeShape(h,p,hitY,W,cx);
     // 白い十字の光(演出量「多め」では出さない)
     // フリックの炎の筋。焼いた1枚を、払った向きへ回して進める(先端が判定ラインの位置から飛び出す)
     if(h.flare){
@@ -98652,6 +98717,13 @@ const rhythmBuildCanvasRenderer=()=>{
       tickNext=(tickNext+1)%tickSlots.length;
       return true;
     },
+    // kind … 'combo'(コンボの節目)/ 'fc'・'ae'・'am'(最後の1打で FULL COMBO・ALL EXCELLENT・ALL MARVELOUS)。叩いた光と同じく、光が出ない設定(軽量・最小)では出さない
+    pushEdgeRun(kind){
+      if(!hitArea||hitLevel==='MINIMAL'||hitLight||!EDGE_RUN_MS[kind])return false;
+      if(edgeRuns.length>=2)edgeRuns.shift();
+      edgeRuns.push({kind,ms:EDGE_RUN_MS[kind],color:kind==='combo'?'#fde68a':kind==='am'?'#ffffff':kind==='ae'?'#f0abfc':'#fde047',start:typeof performance!=='undefined'?performance.now():Date.now()});
+      return true;
+    },
     pushHit(hit){
       if(!(hit.sky?(hitArea||skyHitArea):hitArea))return;
       const lite=hitLevel==='MINIMAL'||hitLight;
@@ -98673,6 +98745,7 @@ const rhythmBuildCanvasRenderer=()=>{
         if(t>=1||t<0){tickSlots[slot]=null;continue;}
         touch();glowBegin();drawTick(tk,t,tk.sky?hitY-cssH*RHYTHM_SKY_LIFT.ratio:hitY);glowEnd();count++;
       }
+      for(let i=edgeRuns.length-1;i>=0;i--){touch();glowBegin();const on=drawEdgeRun(edgeRuns[i],now,hitY);glowEnd();if(on)count++;else edgeRuns.splice(i,1);}
       for(let slot=0;slot<hitSlots.length;slot++){
         const hit=hitSlots[slot];if(!hit)continue;
         const elapsed=now-hit.start,t=elapsed/hit.ms,end=hit.plume?Math.max(hit.ms,HIT_PLUME_MS):hit.ms;

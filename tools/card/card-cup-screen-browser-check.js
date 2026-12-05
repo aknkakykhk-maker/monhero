@@ -2,7 +2,7 @@
 // MFバトルカード 個人杯の画面(99-card-cup.jsx)を、偽物の表の答えで実際のブラウザに描いて確かめる(2026-10-31 ルールくん・個人杯の3本目)
 //
 //   node tools/card/card-cup-screen-browser-check.js
-//   SHOT_DIR=<フォルダ> を付けると、画面ごとの写真を残す
+//   SHOT_DIR=<フォルダ> を付けると、画面ごとの写真を残す(SHOT_W・SHOT_H で大きさ。既定 390×844)
 //
 //   ゲームを開いたあと、個人杯の画面(CardCup)だけを、ゲームの上に重ねて描く(本物の Supabase には行かない)
 //   ① 公開の一覧: 杯の名前・遊び方・形式・人数が出る。悪い言葉は「●」に置き換わる。下に「終わった杯」
@@ -52,7 +52,7 @@ const rrMatches = [[0, 1, 0], [2, 3, 1], [0, 2, 0], [1, 3, 0], [0, 3, 0], [1, 2,
   let browser;
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await browser.newPage({ viewport: { width: Number(process.env.SHOT_W) || 390, height: Number(process.env.SHOT_H) || 844 } });
     page.on('pageerror', (e) => errors.push(String(e)));
     let hasDeck = true, tablesOff = false, joined = false, ng = '';
     await page.route(/supabase\.co/, async (route) => {
@@ -110,7 +110,7 @@ const rrMatches = [[0, 1, 0], [2, 3, 1], [0, 2, 0], [1, 3, 0], [0, 3, 0], [1, 2,
     check('① 一覧: 名前・遊び方・形式・人数・主催が出る', /のんびり杯/.test(s) && /リアルタイム・総当たり・5\/6人・主催 もちお/.test(s) && /オート・トーナメント・3\/8人/.test(s), s.slice(0, 200));
     check('① 悪い言葉は「●」に置き換わる', !!ng && !s.includes(ng) && /●+カップ/.test(s), ng);
     await T('[data-card-cup-done] [data-card-cup-row="cko"]').waitFor({ timeout: 10000 });
-    check('① 一覧の下に「終わった杯」(終わって30日まで・だれでも見られる)', /終わった杯\(終わって30日まで/.test(await text()));
+    check('① 一覧の下に「終わった杯」(終わって30日まで・だれでも見られる)', /終わった杯\(30日まで/.test(await text()));
     await shot(page, '1-一覧');
     // ② 参加
     await T('[data-card-cup-row="c2"]').click();
