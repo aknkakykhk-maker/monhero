@@ -1,0 +1,572 @@
+{
+ "summary": {
+  "song": "nnrt",
+  "diff": "HELL",
+  "cpu": 4,
+  "size": "390x844",
+  "notes": 664,
+  "backend": "2d",
+  "frames": 501,
+  "avgMs": 26.204590818363187,
+  "p95": 83.3,
+  "p99": 116.7,
+  "maxMs": 866.6,
+  "o33": 55,
+  "o50": 45,
+  "denseRate33": 0.8846153846153846,
+  "sparseRate33": 0.06736842105263158,
+  "denseQ75": 3,
+  "drawAvg": 1.199001996007984,
+  "drawMax": 11,
+  "busyMsPerSec": 213.69145344868934,
+  "gcMsPerSec": 33.372129488495645,
+  "heapMB": {
+   "min": 152.41291522979736,
+   "max": 188.08037757873535,
+   "first": 183.4512996673584,
+   "last": 154.13127994537354
+  },
+  "judge": {
+   "n": 10,
+   "miss": 1,
+   "avg": 28.803310657652673,
+   "p95": 71.97732426303855,
+   "max": 71.97732426303855
+  },
+  "clock": {
+   "stallRate": 0,
+   "stepMax": 220.589569160996,
+   "judgeMsAvg": 2.8363636363382367,
+   "judgeMsMax": 6.600000000093132
+  },
+  "decode": {
+   "count": 0,
+   "nearFrames": 0,
+   "near33": 0,
+   "other33": 0.10978043912175649,
+   "nearMax": 0
+  },
+  "look": {
+   "styleMsPerSec": 19.867167772658302,
+   "layoutMsPerSec": 4.765816592465381,
+   "scriptMsPerSec": 136.94248059386572,
+   "taskMsPerSec": 767.1214607849641
+  },
+  "worst": [
+   {
+    "s": 4,
+    "frames": 13,
+    "o33": 13,
+    "o50": 13,
+    "max": 116.7,
+    "draw": 9.1,
+    "tick": 11.8,
+    "dens": 2
+   },
+   {
+    "s": 5,
+    "frames": 16,
+    "o33": 13,
+    "o50": 9,
+    "max": 83.3,
+    "draw": 9.7,
+    "tick": 4.5,
+    "dens": 3
+   },
+   {
+    "s": 3,
+    "frames": 10,
+    "o33": 10,
+    "o50": 10,
+    "max": 116.7,
+    "draw": 6.4,
+    "tick": 16.5,
+    "dens": 3
+   },
+   {
+    "s": 2,
+    "frames": 20,
+    "o33": 9,
+    "o50": 7,
+    "max": 150,
+    "draw": 6,
+    "tick": 8.4,
+    "dens": 1
+   },
+   {
+    "s": 1,
+    "frames": 30,
+    "o33": 6,
+    "o50": 2,
+    "max": 200,
+    "draw": 3.4,
+    "tick": 9.3,
+    "dens": 0
+   },
+   {
+    "s": 0,
+    "frames": 412,
+    "o33": 4,
+    "o50": 4,
+    "max": 866.6,
+    "draw": 0.1,
+    "tick": 0.3,
+    "dens": 0
+   }
+  ]
+ },
+ "drawCalls": null,
+ "trace": {
+  "ms": 6000,
+  "threads": [
+   {
+    "thread": "CrRendererMain",
+    "totalMsPerSec": 513,
+    "top": [
+     [
+      "Commit",
+      312.1
+     ],
+     [
+      "RunTask",
+      64.3
+     ],
+     [
+      "FunctionCall",
+      57.7
+     ],
+     [
+      "v8.callFunction",
+      23.6
+     ],
+     [
+      "UpdateLayoutTree",
+      20.5
+     ],
+     [
+      "PrePaint",
+      9
+     ],
+     [
+      "Paint",
+      6.9
+     ],
+     [
+      "FireAnimationFrame",
+      6
+     ],
+     [
+      "Layerize",
+      5.5
+     ],
+     [
+      "Layout",
+      2.6
+     ],
+     [
+      "UpdateLayer",
+      1.9
+     ],
+     [
+      "TimerFire",
+      1.8
+     ],
+     [
+      "HitTest",
+      0.7
+     ],
+     [
+      "PaintImage",
+      0.3
+     ]
+    ]
+   },
+   {
+    "thread": "VizCompositorThread",
+    "totalMsPerSec": 126,
+    "top": [
+     [
+      "RunTask",
+      125.7
+     ]
+    ]
+   },
+   {
+    "thread": "Compositor",
+    "totalMsPerSec": 28,
+    "top": [
+     [
+      "RunTask",
+      27.5
+     ]
+    ]
+   },
+   {
+    "thread": "ThreadPoolForegroundWorker",
+    "totalMsPerSec": 12,
+    "top": [
+     [
+      "RasterTask",
+      12.1
+     ],
+     [
+      "ImageDecodeTask",
+      0
+     ]
+    ]
+   },
+   {
+    "thread": "ThreadPoolForegroundWorker",
+    "totalMsPerSec": 10,
+    "top": [
+     [
+      "RasterTask",
+      9.8
+     ],
+     [
+      "ImageDecodeTask",
+      0
+     ]
+    ]
+   }
+  ],
+  "longTasks": {
+   "overMs": 100,
+   "count": 0,
+   "totalMs": 0,
+   "top": []
+  }
+ },
+ "callers": [
+  [
+   "(garbage collector) ← (なし)",
+   233
+  ],
+  [
+   "getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < evaluatePosition@rm:4442",
+   45
+  ],
+  [
+   "drawImage ← draw3Slice@rm:96879 < drawEndBar@rm:98062 < drawNote@rm:98888",
+   27
+  ],
+  [
+   "fill ← fillSkyQuad@rm:97793 < (無名)@rm:97824 < drawSkySlideZ@rm:97770",
+   14
+  ],
+  [
+   "drawImage ← hitBeamSprite@rm:98260 < drawOneHit@rm:98520 < drawHits@rm:98711",
+   12
+  ],
+  [
+   "drawImage ← draw3Slice@rm:96879 < drawHeadGlows@rm:96903 < drawHead@rm:97036",
+   12
+  ],
+  [
+   "drawImage ← drawOneHit@rm:98520 < drawHits@rm:98711 < tick@compiled:49844",
+   11
+  ],
+  [
+   "fillRect ← hitBeamSprite@rm:98260 < drawOneHit@rm:98520 < drawHits@rm:98711",
+   10
+  ],
+  [
+   "setTransform ← begin@rm:98786 < tick@compiled:49844",
+   8
+  ],
+  [
+   "stroke ← stroke@rm:98987 < drawSkyCover@rm:98979 < tick@compiled:49844",
+   8
+  ],
+  [
+   "drawImage ← ring@rm:98315 < drawJudgeShape@rm:98303 < drawOneHit@rm:98520",
+   8
+  ],
+  [
+   "fill ← drawHead@rm:97036 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   8
+  ],
+  [
+   "drawImage ← drawHoldSpark@rm:97194 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   6
+  ],
+  [
+   "fill ← (無名)@rm:97937 < drawSlide@rm:97890 < drawNote@rm:98888",
+   6
+  ],
+  [
+   "stroke ← drawHead@rm:97036 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   5
+  ],
+  [
+   "createLinearGradient ← drawEndBar@rm:98062 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   5
+  ],
+  [
+   "getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254",
+   5
+  ],
+  [
+   "querySelectorAll ← syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156",
+   4
+  ],
+  [
+   "createLinearGradient ← fillGradient@rm:97019 < drawHead@rm:97036 < drawNote@rm:98888",
+   4
+  ],
+  [
+   "getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < dispatchTapProbe@rm:4908",
+   3
+  ],
+  [
+   "createLinearGradient ← drawSlide@rm:97890 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   3
+  ],
+  [
+   "fill ← drawSkyCover@rm:98979 < tick@compiled:49844",
+   3
+  ],
+  [
+   "drawImage ← drawHoldTrace@rm:98856 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   3
+  ],
+  [
+   "stroke ← (無名)@rm:97970 < drawSlide@rm:97890 < drawNote@rm:98888",
+   3
+  ],
+  [
+   "querySelector ← tick@rm:4624",
+   3
+  ],
+  [
+   "clearRect ← touch@rm:96762 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   3
+  ],
+  [
+   "createLinearGradient ← hitBeamSprite@rm:98260 < drawOneHit@rm:98520 < drawHits@rm:98711",
+   3
+  ],
+  [
+   "fillRect ← drawTick@rm:98502 < drawHits@rm:98711 < tick@compiled:49844",
+   3
+  ],
+  [
+   "fill ← drawBand@rm:97321 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   2
+  ],
+  [
+   "drawImage ← (無名)@rm:98548 < drawOneHit@rm:98520 < drawHits@rm:98711",
+   2
+  ],
+  [
+   "clearRect ← touch@rm:96762 < drawHits@rm:98711 < tick@compiled:49844",
+   2
+  ],
+  [
+   "fill ← (無名)@rm:97356 < drawSkyShadowBand@rm:97353 < drawNote@rm:98888",
+   2
+  ],
+  [
+   "closePath ← (無名)@rm:97847 < drawSkySlideZ@rm:97770 < drawSlide@rm:97890",
+   2
+  ],
+  [
+   "animate ← tick@compiled:49844",
+   2
+  ],
+  [
+   "querySelector ← scan@rm:99101",
+   2
+  ],
+  [
+   "stroke ← drawSlide@rm:97890 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   2
+  ],
+  [
+   "stroke ← drawHoldTrace@rm:98856 < drawNote@rm:98888 < paintCanvasNote@compiled:50095",
+   2
+  ],
+  [
+   "drawImage ← drawPlume@rm:98350 < drawOneHit@rm:98520 < drawHits@rm:98711",
+   1
+  ],
+  [
+   "getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < inputAreaRect@compiled:51419",
+   1
+  ],
+  [
+   "getBoundingClientRect ← rectOf@rm:1174 < (無名)@compiled:48912 < tick@compiled:49844",
+   1
+  ]
+ ],
+ "rows": [
+  {
+   "s": 0,
+   "frames": 412,
+   "o33": 4,
+   "o50": 4,
+   "max": 866.6,
+   "draw": 0.1,
+   "tick": 0.3,
+   "dens": 0
+  },
+  {
+   "s": 1,
+   "frames": 30,
+   "o33": 6,
+   "o50": 2,
+   "max": 200,
+   "draw": 3.4,
+   "tick": 9.3,
+   "dens": 0
+  },
+  {
+   "s": 2,
+   "frames": 20,
+   "o33": 9,
+   "o50": 7,
+   "max": 150,
+   "draw": 6,
+   "tick": 8.4,
+   "dens": 1
+  },
+  {
+   "s": 3,
+   "frames": 10,
+   "o33": 10,
+   "o50": 10,
+   "max": 116.7,
+   "draw": 6.4,
+   "tick": 16.5,
+   "dens": 3
+  },
+  {
+   "s": 4,
+   "frames": 13,
+   "o33": 13,
+   "o50": 13,
+   "max": 116.7,
+   "draw": 9.1,
+   "tick": 11.8,
+   "dens": 2
+  },
+  {
+   "s": 5,
+   "frames": 16,
+   "o33": 13,
+   "o50": 9,
+   "max": 83.3,
+   "draw": 9.7,
+   "tick": 4.5,
+   "dens": 3
+  }
+ ],
+ "segs": [
+  {
+   "from": 0,
+   "to": 6008.090702947847,
+   "wallMs": 6992.961,
+   "busyMs": 1494.336,
+   "gcMs": 233.37,
+   "top": [
+    [
+     "(garbage collector)@:-1",
+     233
+    ],
+    [
+     "drawImage@:-1",
+     84
+    ],
+    [
+     "getBoundingClientRect@:-1",
+     56
+    ],
+    [
+     "tick@game-system.compiled.js:49843",
+     44
+    ],
+    [
+     "fill@:-1",
+     37
+    ],
+    [
+     "drawNote@rhythm-mode.js:98887",
+     36
+    ],
+    [
+     "drawHead@rhythm-mode.js:97035",
+     25
+    ],
+    [
+     "rhythmNoteCanvasGeometry@rhythm-mode.js:95373",
+     24
+    ]
+   ],
+   "incl": {
+    "tick": 1077,
+    "paintCanvasNote": 477,
+    "drawNote": 322,
+    "drawSlide": 124,
+    "applyJudgment": 0,
+    "getBoundingClientRect": 56,
+    "performWorkUntilDeadline": 0,
+    "commitRoot": 0,
+    "renderWithHooks": 0
+   }
+  }
+ ],
+ "heap": [
+  [
+   0,
+   192362630
+  ],
+  [
+   0,
+   192376934
+  ],
+  [
+   0,
+   192389762
+  ],
+  [
+   0,
+   192835471
+  ],
+  [
+   0,
+   193115025
+  ],
+  [
+   0,
+   193498563
+  ],
+  [
+   49,
+   194340948
+  ],
+  [
+   818,
+   197216570
+  ],
+  [
+   1849,
+   159816525
+  ],
+  [
+   2908,
+   160430483
+  ],
+  [
+   3881,
+   160121557
+  ],
+  [
+   4870,
+   160757040
+  ],
+  [
+   5869,
+   161618361
+  ]
+ ]
+}
