@@ -61,3 +61,13 @@
 - 通信の中身・演奏のループには触っていない(知らせを受けた時の描き直しの中だけ)
 - 検査 `rhythm-multi-live-board-check.js` は、行の位置を読む前に滑り終わるのを待つ(0.45秒)ようにした。`MH_SHOT_DIR` を付けると抜いた瞬間の止め絵(`pass-up-a/b.png`)も撮る
 - 止め絵: `shots/multi-pass-up-yoko.png`(左: 抜いた 0.12秒後・右: 0.37秒後)
+
+## ②-2 上の HUD を2段に(社長に見せる・OK まで公開しない)
+
+- 縦(鑑賞以外)の左上を「1段目 = ランクと点数(BEST)」「2段目 = 難易度の札・Lv・小さいジャケット(18px)・曲名」の2段にした。前は 点数 / 難易度と Lv / ジャケット(28px)と曲名(最大3〜5行)の3段+。曲名は … で切らず2行まで折り返す(前の指摘「切ると曲が分からない」を守る)
+- 形は `index.html` の `[data-rhythm-hud-left][data-hud-compact="1"]` だけで作った(左の列を折り返しの flex に)。JSX の形は変えていない(HUD の検査 `rhythm-hud-wedge-check`・`rhythm-landscape-hud-check` は JSX を写して測るので、形を変えると誤ったはみ出しを出す。この2本の落ち方は main と同じ)
+- 「RUSH 延長!」「LUCKY RUSH!!」の字が、縦では時間・自己ベスト比に重なっていた(調べの止め絵の不具合)。縦は道の上の 23% へ下げた(横は今まで通り)
+- 時間・ラッキーゲージ・自己ベスト比の欄は、HUD の下へ自分で位置を決める作りなので、2段になったぶん上へ詰まる
+- 横はもとから2段なので変わらない
+- 止め絵: `shots/hud-compare-tate.png`(左が前・右が後。上 ワルキューレ MASTER・下 NNRT HELL)/ 横 `shots/hud-after-nnrt-hell-yoko.png`
+- 動画(縦390・8秒・NNRT HELL 1:30〜): `hud-before-nnrt-hell-tate.mp4` / `hud-after-nnrt-hell-tate.mp4`

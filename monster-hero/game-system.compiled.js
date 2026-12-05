@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 94bbb645009009a1
+// source-sha256: a5ecc68d7fca3d9d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -48711,6 +48711,7 @@ const RhythmTapTest = ({
   }, [stageGl, stageArtSrc, renderQualityStill, stageArtSize]);
   const comboPosition = RHYTHM_COMBO_POSITIONS.includes(settings.comboPosition) ? settings.comboPosition : 'CENTER';
   const [isLandscape, setIsLandscape] = useState(() => orientationIsLandscape());
+  const hudCompact = !isLandscape && !listenLook;
   const hudSongLong = !isLandscape && rhythmSongFullName(song).length > 30;
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -52867,6 +52868,7 @@ const RhythmTapTest = ({
     }
   }, React.createElement("div", {
     ref: hudLeftRef,
+    "data-hud-compact": hudCompact ? '1' : undefined,
     "data-rhythm-hud-left": true,
     className: "min-w-0 max-w-[35cqw] text-left landscape:max-w-[28cqw]",
     style: listenLook ? isLandscape ? {
@@ -53399,6 +53401,7 @@ const RhythmTapTest = ({
     key: luckyBanner.id,
     "data-rhythm-lucky-banner": true,
     "data-kind": luckyBanner.kind,
+    "data-wide": isLandscape ? '1' : undefined,
     "aria-hidden": "true"
   }, React.createElement("b", null, luckyBanner.text)), comboMilestone > 0 && React.createElement("div", {
     "data-rhythm-combo-milestone": true,
