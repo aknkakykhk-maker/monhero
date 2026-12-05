@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f904b347356284c7
+// generated-sha256: dc502209b56db929
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6688,6 +6688,17 @@ const Audio_ = (() => {
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
+    "audio/se-raid-bell.mp3": "e8fef734cfde",
+    "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
+    "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
+    "audio/se-raid-charge.mp3": "c4e9c04bd61e",
+    "audio/se-raid-dark.mp3": "9af270e5019d",
+    "audio/se-raid-gas.mp3": "62a48f18699f",
+    "audio/se-raid-gong.mp3": "ec0975c76970",
+    "audio/se-raid-ice.mp3": "1e2f2ab3c0ab",
+    "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
+    "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
+    "audio/se-raid-whoosh.mp3": "d741752e2574",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
@@ -55264,7 +55275,125 @@ const TACTICS_ENEMY_FINISH = Object.freeze({
   splatter:     { special:[{t:'blade',a:-58,len:440,w:16,d:240},{t:'col',w:44,h:440,d:320,sky:true},{t:'bits',n:12,shape:'drop',dist:130,d:340},{t:'ring',d:340,r:3.6}],
                   allout:[{t:'col',w:60,h:400,d:260,flame:true},{t:'bits',n:14,shape:'spark',dist:120,d:300},{t:'ring',d:300,r:3.8,flat:.45}] },
 });
-const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = false }) => {
+// ==================== レイドボスの技の絵と音(2026-12-05 社長「新しいSEやエフェクトを活用してレイドボスの技エフェクト一新強化」) ====================
+// 集めた素材(CC0)から作ったコマ送りの絵と効果音で、技ごとに「溜め → 放つ → 当たる」を見せる。作り方: node tools/battle/raid-fx-assets.js
+//   ★見せるだけ。数字・当たり方・待ち時間(tacticsEnemyMotionMs)は変えない。時刻は技の長さ ms に対する割合で書く(戦闘の速さの設定に付いてくる)
+//   ★重くしない: 絵は1コマ 112px 前後の帯。動きは transform(コマ送りの steps)と opacity だけ。同時に出すのは味方の枠の数+数個まで
+//   ★演出の負荷が「軽い」「最小」・動きを減らす設定(prefers-reduced-motion)では絵を出さない。音は効果音の音量設定に従う(Audio_.playSeFile)
+// 絵の帯: n = コマ数(道具の出力と合わせる)・w/h = 1コマの縦横の比
+const RAID_FX_SHEETS = Object.freeze({
+  'aura-dark':    { src: 'images/fx/raid/aura-dark.webp', n: 8, w: 112, h: 112 },
+  'ice-ring':     { src: 'images/fx/raid/ice-ring.webp', n: 16, w: 112, h: 112 },
+  'dark-burst':   { src: 'images/fx/raid/dark-burst.webp', n: 13, w: 112, h: 112 },
+  'blast':        { src: 'images/fx/raid/blast.webp', n: 12, w: 112, h: 112 },
+  'slash-violet': { src: 'images/fx/raid/slash-violet.webp', n: 14, w: 120, h: 144 },
+  'gas':          { src: 'images/fx/raid/gas.webp', n: 16, w: 112, h: 94 },
+  'bolt-violet':  { src: 'images/fx/raid/bolt-violet.webp', n: 11, w: 60, h: 124 },
+});
+const RAID_FX_SE = Object.freeze({
+  punch: 'audio/se-raid-punch.mp3', whoosh: 'audio/se-raid-whoosh.mp3', slash: 'audio/se-raid-slash.mp3', charge: 'audio/se-raid-charge.mp3',
+  dark: 'audio/se-raid-dark.mp3', ice: 'audio/se-raid-ice.mp3', boom: 'audio/se-raid-boom.mp3', boomBig: 'audio/se-raid-boom-big.mp3',
+  bell: 'audio/se-raid-bell.mp3', gong: 'audio/se-raid-gong.mp3', gas: 'audio/se-raid-gas.mp3',
+});
+// 技ごとの組み立て。fx = 絵 / se = 音。at の書き方: 数字(技の長さに対する割合)・'hit'(当たる瞬間)・'release'(放つ瞬間 = 当たる少し前)。
+//   後ろに + の数を付けたいときは [at, ずらす割合]。
+//   on: 'boss'(敵の上・溜め)/ 'slot'(狙われた味方の枠)/ 'all'(味方の全部の枠)。'hits' は連撃の1発ごと
+//   size: boss は敵の丸枠の直径に対する倍率、枠は枠の幅に対する倍率 / dur: 見せる長さ(割合) / loop: コマを回し続ける(溜めのオーラ)
+//   rot: 回す角度 / stagger: 枠ごとにずらす割合
+const RAID_FX_SKILLS = Object.freeze({
+  // 覚醒サンタ(クリスマスのレイドボス): 闇の紫・氷・爆炎・鐘
+  santa: {
+    // 正拳・闇: 拳に闇を溜め、突いた先で氷の輪がはじける
+    normal: { fx: [{ s: 'aura-dark', on: 'boss', at: 0.04, until: 'release', loop: true, size: 1.5 }, { s: 'ice-ring', on: 'slot', at: ['hit', 0.02], dur: 0.6, size: 1.7 }],
+      se: [['whoosh', 'release'], ['punch', 'hit'], ['ice', ['hit', 0.03]]] },
+    // 超宝屁: ぷしゅうっと噴き出し、緑のガスが味方の列を包む
+    sweep: { fx: [{ s: 'gas', on: 'all', at: ['hit', -0.04], dur: 0.5, size: 1.8, stagger: 0.04 }],
+      se: [['gas', ['release', -0.06]]] },
+    // 超飛び蹴り: 跳んで3度蹴り落とし、1発ごとに爆ぜる
+    rush: { fx: [{ s: 'blast', on: 'hits', dur: 0.3, size: 1.2 }],
+      se: [['whoosh', 0.12], ['punch', 'hits'], ['boom', 'hit']] },
+    // 超暗けい: 闇を溜めて掌の気を通す。当たった所で白から紫の光が散る
+    pierce: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 'release', loop: true, size: 1.9 }, { s: 'dark-burst', on: 'slot', at: ['hit', 0.02], dur: 0.6, size: 2.1 }],
+      se: [['dark', 0.04], ['punch', 'hit'], ['boom', ['hit', 0.02]]] },
+    // 瞬黒撃: 大きく溜め、一瞬で踏み込んで紫の斬り跡を2度刻む
+    special: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 'release', loop: true, size: 2.3 },
+      { s: 'slash-violet', on: 'slot', at: 'hit', dur: 0.24, size: 1.9, rot: -25 }, { s: 'slash-violet', on: 'slot', at: ['hit', 0.06], dur: 0.24, size: 1.7, rot: 150 },
+      { s: 'dark-burst', on: 'slot', at: ['hit', 0.05], dur: 0.32, size: 2.1 }],
+      se: [['charge', 0.02], ['whoosh', 'release'], ['slash', 'hit'], ['slash', ['hit', 0.06]], ['boom', ['hit', 0.05]]] },
+    // X’マスプレデター: 鈴を鳴らして駆け、ソリが味方全員へ突っ込んで爆ぜる。凍った輪が残る
+    allout: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 'release', loop: true, size: 2.1 },
+      { s: 'blast', on: 'all', at: 'hit', dur: 0.45, size: 1.7, stagger: 0.03 }, { s: 'ice-ring', on: 'all', at: ['hit', 0.08], dur: 0.4, size: 1.9, stagger: 0.03 }],
+      se: [['bell', 0.04], ['bell', 0.22], ['whoosh', 'release'], ['boomBig', 'hit']] },
+    // 怪しこの夜: 闇を立ちのぼらせ、鐘が響くたびに紫の稲妻が落ちる
+    roar: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 0.92, loop: true, size: 2.6 }, { s: 'bolt-violet', on: 'all', at: 0.3, dur: 0.32, size: 1.7, stagger: 0.09 }],
+      se: [['gong', 0.08], ['dark', 0.32]] },
+    // 必殺技の準備: 闇を溜める
+    charge: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 0.95, loop: true, size: 2.2 }], se: [['charge', 0.02]] },
+  },
+});
+// 演出のある敵へ切り替わったら、絵と音を先に読んでおく(最初の1回だけ絵が遅れて出るのを防ぐ)
+const raidFxPreloaded = new Set();
+const raidFxPreload = (motion) => {
+  if (!motion || !RAID_FX_SKILLS[motion] || raidFxPreloaded.has(motion)) return;
+  raidFxPreloaded.add(motion);
+  const used = new Set(), sounds = new Set();
+  Object.values(RAID_FX_SKILLS[motion]).forEach((spec) => { (spec.fx || []).forEach((p) => used.add(p.s)); (spec.se || []).forEach(([k]) => sounds.add(k)); });
+  used.forEach((k) => { const sh = RAID_FX_SHEETS[k]; if (sh && typeof Image === 'function') { const im = new Image(); im.decoding = 'async'; im.src = sh.src; } });
+  sounds.forEach((k) => { if (RAID_FX_SE[k] && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(RAID_FX_SE[k]); });
+};
+// at の書き方を、技の長さに対する割合へ直す
+const raidFxFrac = (at, hit) => {
+  const [base, add] = Array.isArray(at) ? at : [at, 0];
+  const b = base === 'hit' ? hit : base === 'release' ? Math.max(0, hit - 0.16) : (Number.isFinite(base) ? base : 0);
+  return Math.max(0, b + (Number.isFinite(add) ? add : 0));
+};
+// 1つの絵(コマ送り)。外の枠が見える時間と位置、中の帯が横へコマを送る
+const RaidFxSprite = ({ k, x, y, size, delay, dur, loop, rot }) => {
+  const sh = RAID_FX_SHEETS[k];
+  if (!sh) return null;
+  const w = Math.round(size), h = Math.round(size * sh.h / sh.w);
+  const frameMs = loop ? Math.max(320, sh.n * 60) : dur;
+  return (
+    <i data-rfx={k} data-rfx-loop={loop ? 'true' : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
+      '--rfx-n': sh.n, '--rfx-rot': `${rot || 0}deg`, animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
+      <img src={sh.src} alt="" draggable={false} style={{ animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
+    </i>
+  );
+};
+// 見た目(この部品だけが使う。70-bootstrap の共通の CSS には足さない)。
+//   外の枠: 出る時刻まで透明 → 出ている間だけ見える(最後に少し消えていく)。中の帯: steps() で横へコマを送る(transform だけ)
+const RAID_FX_CSS = `
+[data-rfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--rfx-rot,0deg));animation-name:rfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
+[data-rfx-loop]{animation-name:rfxShowLoop}
+[data-rfx]>img{display:block;height:100%;width:calc(100% * var(--rfx-n));max-width:none;will-change:transform;animation-name:rfxStep;animation-timing-function:steps(var(--rfx-n));animation-fill-mode:both}
+[data-rfx-loop]>img{animation-iteration-count:infinite}
+@keyframes rfxStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes rfxShow{0%,92%{opacity:1}100%{opacity:0}}
+@keyframes rfxShowLoop{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){[data-rfx]{display:none}}`;
+// 技の絵をまとめて置く。geo は TacticsEnemyStageFx が測った敵と味方の枠の位置
+const RaidFxLayer = ({ spec, geo, ms, hit, hits }) => {
+  if (!spec || !geo) return null;
+  const out = [<style key="css">{RAID_FX_CSS}</style>];
+  (spec.fx || []).forEach((p, pi) => {
+    const dur = (frac) => Math.max(180, ms * frac);
+    if (p.on === 'boss') {
+      const from = raidFxFrac(p.at, hit), until = raidFxFrac(p.until != null ? p.until : 'release', hit);
+      if (until <= from) return;
+      out.push(<RaidFxSprite key={`b${pi}`} k={p.s} x={geo.sx} y={geo.sy + geo.sr * 0.35} size={geo.sr * 2 * (p.size || 1)} delay={ms * from} dur={ms * (until - from)} loop={!!p.loop} rot={p.rot}/>);
+      return;
+    }
+    const targets = p.on === 'all' ? (geo.all.length ? geo.all : geo.slots) : geo.slots;
+    const times = p.on === 'hits' ? hits : [raidFxFrac(p.at, hit)];
+    targets.forEach((t, ti) => times.forEach((f, hi) => {
+      const size = Math.min(t.w, t.h * 1.6) * (p.size || 1);
+      const delay = ms * (f + (p.stagger || 0) * ti);
+      out.push(<RaidFxSprite key={`${pi}-${ti}-${hi}`} k={p.s} x={t.x} y={t.y} size={size} delay={delay} dur={dur(p.dur || 0.4)} rot={p.rot}/>);
+    }));
+  });
+  return out;
+};
+const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = false, raidFxOff = false }) => {
   const [geo, setGeo] = useState(null);
   React.useLayoutEffect(() => {
     if (!fx || !fx.skill || !motion) { setGeo(null); return; }
@@ -55280,6 +55409,24 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
     setGeo({ sx: r.left + r.width / 2, sy: r.top + r.height * (isMoo ? 0.42 : 0.5), sr: Math.min(r.width, r.height) / (isMoo ? 3 : 2), slots, all,
       vw: window.innerWidth || 390, vh: window.innerHeight || 844 });
   }, [fx, motion, isMoo]);
+  // レイドボスの技の音(RAID_FX_SKILLS)。技の長さに対する割合の時刻に鳴らす。技が替わったら鳴らしていない分は取り消す
+  React.useEffect(() => { raidFxPreload(motion); }, [motion]);
+  React.useEffect(() => {
+    const spec = fx && fx.skill && motion && RAID_FX_SKILLS[motion] ? RAID_FX_SKILLS[motion][fx.skill] : null;
+    if (!spec || !spec.se || fx.afterMovie || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return undefined;
+    const ms = Number.isFinite(fx.ms) && fx.ms > 0 ? fx.ms : tacticsEnemyMotionMs(enemyId, fx.skill, 1000);
+    const hit = tacticsEnemyHitFrac(enemyId, fx.skill);
+    const hits = fx.skill === 'rush' ? [hit - 0.4, hit - 0.2, hit] : [hit];
+    const timers = [];
+    spec.se.forEach(([k, at]) => {
+      const src = RAID_FX_SE[k];
+      if (!src) return;
+      (at === 'hits' ? hits : [raidFxFrac(at, hit)]).forEach((f) => {
+        timers.push(setTimeout(() => { try { Audio_.playSeFile(src); } catch (e) {} }, Math.round(ms * Math.max(0, f))));
+      });
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [fx, motion, enemyId]);
   if (!fx || !fx.skill || !motion || !geo) return null;
   const skill = fx.skill;
   const ms = Number.isFinite(fx.ms) && fx.ms > 0 ? fx.ms : tacticsEnemyMotionMs(enemyId, skill, 1000);
@@ -55298,6 +55445,8 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
   // 覚醒サンタ(id は Jack なのでムーと同じ全画面の演出を通る)だけ、降る物・横切る物・稲妻を雪・ソリ・鐘に替え、
   //   瞬黒撃・X’マスプレデターの締めの飾り(TACTICS_ENEMY_FINISH.santa)も出す。ジャック・ムーは今までどおり
   const santa = motion === 'santa';
+  // レイドボスの技の絵(RAID_FX_SKILLS)。演出の負荷が軽い・最小のとき、ムービーのあとは出さない
+  const raidSpec = !lite && !raidFxOff && !afterMovie && RAID_FX_SKILLS[motion] ? (RAID_FX_SKILLS[motion][skill] || null) : null;
   const at = (frac) => `${Math.round(ms * Math.max(0, frac))}ms`;
   const { sx, sy, sr } = geo;
   return ReactDOM.createPortal(
@@ -55349,7 +55498,9 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
       {isMoo && !lite && !afterMovie && skill === 'special' && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
         <i key={k} data-moo-meteor style={{ left: `${8 + ((k * 29) % 90)}%`, animationDelay: at(0.18 + k * 0.07) }}>{santa ? '❄️' : '☄️'}</i>
       ))}
-      {santa && !lite && skill === 'sweep' && geo.all.map((t, k) => (
+      {raidSpec && <RaidFxLayer spec={raidSpec} geo={geo} ms={ms} hit={hit} hits={hits}/>}
+      {/* 超宝屁のガスの雲(CSS)。コマ送りのガスの絵(raidSpec)を出すときは重ねない */}
+      {santa && !lite && !raidSpec && skill === 'sweep' && geo.all.map((t, k) => (
         <i key={`gas-${k}`} data-santa-gas style={{ left: t.x, top: t.y, '--w': `${Math.round(Math.max(t.w, t.h) * 1.6)}px`, animationDelay: at(0.48 + k * 0.04), animationDuration: at(0.52) }}>
           <b>{k % 2 ? '❄️' : '✨'}</b><b>{k % 2 ? '✨' : '❄️'}</b>
         </i>
@@ -57066,7 +57217,7 @@ function BattleScreen({
             {/* 敵の技の全画面の演出(攻撃が味方の枠まで届く・必殺技で暗くなる・覚醒ムーのカットインなど) */}
             {/* ボスの必殺技ムービー(画面を切り替えて流す)。流すかどうかは 60-app が playBossMovie で決める */}
             <BossMovieLayer shake={battleFx.shake!=='OFF'}/>
-            {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={tacticsEnemyMotionKey(enemy)} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'}/>}
+            {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={tacticsEnemyMotionKey(enemy)} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'} raidFxOff={fxLoad==='LIGHT'||fxLoad==='MINIMAL'}/>}
             {/* ★覚醒ムーのカットインが出ている技は、上の小さな技名の札を出さない(同じ名前が2か所に出る) */}
             {enemySkillName&&!(enemyIsMoo&&emSet&&enemyAttackFx?.skill&&TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill))&&ReactDOM.createPortal(
               <div data-battle-float data-enemy-skill-pill className="fixed left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap" style={{top:'14%',zIndex:65000,animation:liteBattleView?undefined:'skillNamePop 350ms ease-out forwards'}}>
