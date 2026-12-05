@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // あつの弟子(β3・r1205-018 追記1)の画面を実ブラウザで確かめる。2026-12-05 クラフト
-//   幅 390・320 で、印のある あつ の育成(弟子Lv6・弟子が来ている札)のトレーニングの画面を開き、次を見る:
-//   ① 弟子の札に「弟子 Lv6」の印・上がる量に弟子の分(+12%)が入る・名前と印が横にはみ出さない
-//   ② その札でトレーニング → 結果に弟子Lvが上がった知らせ(Lv.6 → Lv.7)・保存の ds.lv が 7
-//   ③ 弟子Lv10 は「相棒」の印・友情タッグの表示 ④ 始める画面の「弟子」の行(6人の顔・おすすめの⭐)
+//   幅 390・320 で、印のある あつ の育成(弟子Lv4・弟子が来ている札)のトレーニングの画面を開き、次を見る:
+//   ① 弟子の札に「弟子 Lv4」の印・上がる量に弟子の分(+4%)が入る・名前と印が横にはみ出さない
+//   ② その札でトレーニング → 結果に弟子Lvが上がった知らせ(Lv.4 → Lv.5)・保存の ds.lv が 5
+//   ③ 弟子Lv6(一人前)は「相棒」の印・友情タッグの表示 ④ 始める画面の「弟子」の行(6人の顔・おすすめの⭐)
 //   ⑤ 印の無い育成(みゅあ)には出ない ⑥ ページのエラーが出ない
 //   node tools/success/monsuc-atsu-disciple-browser-check.js      SHOT_DIR=<フォルダ> で止め絵の置き場(既定は一時フォルダ)
 'use strict';
@@ -88,13 +88,13 @@ const makeRun = async (aid, lv) => {
         return { text: b.innerText, card: cm.innerText.replace(/\s+/g, ' '), tag: cm.classList.contains('tag'), inside: br.right <= window.innerWidth && br.left >= r.left && br.top >= 0, iw: window.innerWidth, hscroll: document.documentElement.scrollWidth > window.innerWidth + 1 };
       });
       const tag = `${w}`;
-      // ① 弟子Lv6
-      const stat = await open('atsu', 6);
+      // ① 弟子Lv4
+      const stat = await open('atsu', 4);
       let b = await badge();
       if (!b) { // 札の選び方が分からないときは、6つの札を順に押して弟子の印が出る札を探す
         for (const k of ['life', 'pow', 'wise', 'hit', 'eva', 'tough']) { await page.evaluate((k) => { const el = [...document.querySelectorAll('[data-msx-train-scrub] button.v-tr')][MSX_STATS.indexOf(k)]; if (el) el.click(); }, k); await page.waitForTimeout(250); b = await badge(); if (b) break; }
       }
-      check(`${tag} 弟子の札に「弟子 Lv6」の印・上がる量 +12% 以上`, !!b && /弟子 Lv6/.test(b.text) && (() => { const m = /上がる量 \+(\d+)%/.exec(b.card); return m && Number(m[1]) >= 12; })(), JSON.stringify(b) + ` stat=${stat}`);
+      check(`${tag} 弟子の札に「弟子 Lv4」の印・上がる量 +4% 以上`, !!b && /弟子 Lv4/.test(b.text) && (() => { const m = /上がる量 \+(\d+)%/.exec(b.card); return m && Number(m[1]) >= 4; })(), JSON.stringify(b) + ` stat=${stat}`);
       check(`${tag} 弟子の印が画面からはみ出さない・横に流れない`, !!b && b.inside && !b.hscroll, JSON.stringify(b));
       await page.screenshot({ path: path.join(OUT, `train-${tag}.png`) });
       // ② トレーニングする
@@ -102,13 +102,13 @@ const makeRun = async (aid, lv) => {
       const up = await page.waitForSelector('[data-msx-dsc-up]', { timeout: 10000 }).then(() => true).catch(() => false);
       const lv = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem(MSX_KEYS.run)).s.ds.lv; } catch (_) { return null; } }); // eslint-disable-line no-undef
       const upTx = up ? await page.evaluate(() => document.querySelector('[data-msx-dsc-up]').innerText) : '';
-      check(`${tag} 結果に弟子Lvの知らせ(Lv.6 → Lv.7)・保存の弟子Lvが7`, up && /Lv\.6 → Lv\.7/.test(upTx) && lv === 7, `up=${up} lv=${lv} ${upTx}`);
+      check(`${tag} 結果に弟子Lvの知らせ(Lv.4 → Lv.5)・保存の弟子Lvが5`, up && /Lv\.4 → Lv\.5/.test(upTx) && lv === 5, `up=${up} lv=${lv} ${upTx}`);
       if (up) await page.screenshot({ path: path.join(OUT, `result-${tag}.png`) });
       // ③ 相棒
-      await open('atsu', 10);
+      await open('atsu', 6); // 一番弟子は Lv6 で一人前(r1205-043)
       b = await badge();
       if (!b) { for (const k of ['life', 'pow', 'wise', 'hit', 'eva', 'tough']) { await page.evaluate((k) => { const el = [...document.querySelectorAll('[data-msx-train-scrub] button.v-tr')][MSX_STATS.indexOf(k)]; if (el) el.click(); }, k); await page.waitForTimeout(250); b = await badge(); if (b) break; } }
-      check(`${tag} 弟子Lv10 は「相棒」の印・友情タッグの表示`, !!b && /相棒/.test(b.text) && b.tag && /タッグ/.test(b.card), JSON.stringify(b));
+      check(`${tag} 弟子Lv6(一人前)は「相棒」の印・友情タッグの表示`, !!b && /相棒/.test(b.text) && b.tag && /タッグ/.test(b.card), JSON.stringify(b));
       await page.screenshot({ path: path.join(OUT, `partner-${tag}.png`) });
       // ④ 始める画面の行(部品だけを描く)
       const pick = await page.evaluate(async () => {
