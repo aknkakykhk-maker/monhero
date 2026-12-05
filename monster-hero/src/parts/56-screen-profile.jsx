@@ -375,7 +375,7 @@ function ProfileScreen({
         {page==='looks'&&(
           <div className={`${SCREEN_PANEL_CLASS} mb-3`} data-profile-looks>
           {/* 主役: いまの見た目(アイコン + フレーム)を大きく。押すとアイコンを選び直す(2026-12-06 束1 r1206-004) */}
-          <div data-profile-looks-stage className="mb-3 flex items-center justify-center rounded-xl bg-black/25" style={{height:'clamp(120px, calc(100vh - 480px), 340px)'}}>
+          <div data-profile-looks-stage className="mb-3 flex items-center justify-center rounded-xl bg-black/25" style={{height:'clamp(120px, calc(var(--mh-vh) - 480px), 340px)'}}>
             <button type="button" data-profile-looks-hero onClick={onOpenIconPicker} aria-label="ブリーダーアイコンを変える"
               className={`block rounded-full bg-slate-800 active:translate-y-0.5 ${hasProfileFrame(profileFrameId)?'':'border-2 border-indigo-400/50'}`} style={{height:'min(220px, calc(100% - 16px))',aspectRatio:'1 / 1'}}>
               <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="icon" className="w-full h-full" fallback={<User size={44} className="text-indigo-400"/>}/>
@@ -600,7 +600,7 @@ function ProfileScreen({
             ★見るだけ。報酬の受け取りには一切関わらない。
             ★まだ終わった回が1つも無いあいだは出さない(押しても空の一覧しか出ないため) */}
         {page==='records'&&onboarded&&!onboardingPreview&&Number(rhythmHistoryCount)>0&&(
-          <TapCard data-profile-rhythm-history onClick={onOpenRhythmHistory} className="mb-4 w-full min-h-[56px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-left">
+          <TapCard data-profile-rhythm-history onClick={onOpenRhythmHistory} className="mb-4 w-full min-h-[64px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-left">
             <span className="flex items-center gap-2">
               <span className="min-w-0 flex-1">
                 <b className="block text-[13px] font-black text-white">モンヒロビート これまでの記録</b>
