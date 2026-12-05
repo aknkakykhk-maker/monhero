@@ -12,7 +12,7 @@ const MSX_DSC_TEXT = Object.freeze({
   perk: '始めに選んだ1人の弟子が、一緒にトレーニングするたびに育つ(弟子Lv10で相棒・いつでも友情タッグ)',
   morning: '同じトレーニングを3回目からやると、トレーニングレベルが2倍の速さで上がる',
   pickHead: '弟子',
-  pickNote: '一緒にトレーニングすると弟子Lvが上がり、弟子の札の上がる量が増える。Lv10で相棒(いつでも友情タッグ)',
+  pickNote: '一緒にトレーニングすると弟子Lvが上がり、弟子がいるトレーニングの上がる量が増える。Lv10で相棒(いつでも友情タッグ)',
 });
 // あつの一言(Lvが上がったとき。Lv で選ぶ・最後は相棒)
 const MSX_DSC_LINES = Object.freeze({
@@ -57,7 +57,7 @@ function MsxDscUp({ s, o }) {
   const u = o && o.dsc; if (!u || !s || !Array.isArray(s.team) || !s.team[u.i]) return null;
   const m = s.team[u.i]; const nm = typeof msxMemberName === 'function' ? msxMemberName(m) : (m.name || m.species);
   return <div className="v-lvup msx-dsc-up" data-msx-dsc-up={u.lv}>{MSX_DSC_TEXT.icon} 弟子の{nm} <b>{u.max ? `Lv.${u.lv} 相棒になった!` : `Lv.${u.lv - 1} → Lv.${u.lv}`}</b>
-    <small>{u.max ? 'いつでも友情タッグ・' : ''}弟子の札の上がる量 +{u.add}% 。あつ「{msxDscLine(u.lv, u.max)}」</small></div>;
+    <small>{u.max ? 'いつでも友情タッグ・' : ''}弟子がいるトレーニングの上がる量 +{u.add}% 。あつ「{msxDscLine(u.lv, u.max)}」</small></div>;
 }
 
 // 始める画面の確かめの段: 弟子を選ぶ行(押さなければ、おすすめの子のまま)

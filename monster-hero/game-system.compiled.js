@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 09f043860397ff86
+// source-sha256: b470f0e2f6555ad4
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -248788,7 +248788,7 @@ const MSX_DSC_TEXT = Object.freeze({
   perk: '始めに選んだ1人の弟子が、一緒にトレーニングするたびに育つ(弟子Lv10で相棒・いつでも友情タッグ)',
   morning: '同じトレーニングを3回目からやると、トレーニングレベルが2倍の速さで上がる',
   pickHead: '弟子',
-  pickNote: '一緒にトレーニングすると弟子Lvが上がり、弟子の札の上がる量が増える。Lv10で相棒(いつでも友情タッグ)'
+  pickNote: '一緒にトレーニングすると弟子Lvが上がり、弟子がいるトレーニングの上がる量が増える。Lv10で相棒(いつでも友情タッグ)'
 });
 const MSX_DSC_LINES = Object.freeze({
   pick: 'こいつは俺が見とくわ笑',
@@ -248842,7 +248842,7 @@ function MsxDscUp({
   return React.createElement("div", {
     className: "v-lvup msx-dsc-up",
     "data-msx-dsc-up": u.lv
-  }, MSX_DSC_TEXT.icon, " 弟子の", nm, " ", React.createElement("b", null, u.max ? `Lv.${u.lv} 相棒になった!` : `Lv.${u.lv - 1} → Lv.${u.lv}`), React.createElement("small", null, u.max ? 'いつでも友情タッグ・' : '', "弟子の札の上がる量 +", u.add, "% 。あつ「", msxDscLine(u.lv, u.max), "」"));
+  }, MSX_DSC_TEXT.icon, " 弟子の", nm, " ", React.createElement("b", null, u.max ? `Lv.${u.lv} 相棒になった!` : `Lv.${u.lv - 1} → Lv.${u.lv}`), React.createElement("small", null, u.max ? 'いつでも友情タッグ・' : '', "弟子がいるトレーニングの上がる量 +", u.add, "% 。あつ「", msxDscLine(u.lv, u.max), "」"));
 }
 function MsxDscPickRow({
   SUC,
