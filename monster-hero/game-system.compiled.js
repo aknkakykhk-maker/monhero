@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f07ba1403f73054d
+// source-sha256: 54990d46b27b9d00
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -354890,7 +354890,16 @@ function MonsterHeroGame() {
         title: "神殿",
         accent: "text-violet-300",
         onBack: returnToHome,
-        backLabel: "HOMEへ戻る"
+        backLabel: "HOMEへ戻る",
+        right: React.createElement("span", {
+          className: "mh-temple-quick-slot block pointer-events-none",
+          style: {
+            width: 96,
+            height: 40
+          },
+          "data-quick-anywhere-slot": true,
+          "aria-hidden": "true"
+        })
       }), React.createElement("div", {
         className: "shrink-0 w-full max-w-md mx-auto mb-2"
       }, React.createElement(AssistantBubble, {
@@ -354899,10 +354908,10 @@ function MonsterHeroGame() {
       })), React.createElement(PlaceHero, {
         src: "images/home/temple-scene.webp",
         pos: "50% 55%",
-        className: "w-full max-w-md mx-auto",
+        className: "short w-full max-w-md mx-auto",
         "data-temple-hero": true
       }), React.createElement("div", {
-        className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS}`
+        className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`
       }, React.createElement(PlaceRow, {
         cols: 2
       }, templeLink('big', React.createElement("img", {
