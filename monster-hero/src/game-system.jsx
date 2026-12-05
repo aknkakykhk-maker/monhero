@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 054b2eedc6f82160
+// generated-sha256: 50ff69901f9f3c09
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -27523,6 +27523,28 @@ const rhythmCreateStageGL=canvas=>{
 };
 // 画質「自動」で下げた段。アプリを開いているあいだだけ覚えておき、次の曲もこの段から始める(保存はしない)
 const rhythmAutoQualityMemory={level:'HIGH'};
+// 熱の手当て(2026-12-05 r1205-066 ①-3)。曲の序盤(5〜35秒)の1コマの平均を物差しにして、そのあと15秒ずつの平均が
+// 2回続けて 1.25倍かつ +2.5ms より重くなったら、ノーツの板の画素の上限を 1.5倍へ一段下げる(設定の画質に関わらず。見た目が少し甘くなるだけで、位置・判定は同じ)。
+// 曲の間は上げ直さない。端末はすぐ冷めないので、アプリを開いているあいだは次の曲もこの段から始め、最後に下げた曲の終わりから10分あいたら元へ戻す(保存はしない)
+const RHYTHM_HEAT_DPR_CAP=1.5,RHYTHM_HEAT_BASE_FROM_MS=5000,RHYTHM_HEAT_BASE_TO_MS=35000,RHYTHM_HEAT_WINDOW_MS=15000,RHYTHM_HEAT_RATIO=1.25,RHYTHM_HEAT_PLUS_MS=2.5,RHYTHM_HEAT_COOL_MS=600000;
+const rhythmHeatMemory={capped:false,until:0};
+const rhythmHeatCappedNow=()=>{if(rhythmHeatMemory.capped&&rhythmHeatMemory.until>0&&Date.now()>rhythmHeatMemory.until){rhythmHeatMemory.capped=false;rhythmHeatMemory.until=0;}return rhythmHeatMemory.capped;};
+// 1コマごとに呼ぶ。h … 曲ごとの数え(run._heat)。gap … rAF の間隔。止まっていた間(250ms以上)は数えない。下げる時が来たら true
+const rhythmHeatStep=(h,frameNowMs,gap)=>{
+  if(h.done||!(gap>0&&gap<250))return false;
+  if(!h.first){h.first=frameNowMs;return false;}
+  const t=frameNowMs-h.first;
+  if(t<RHYTHM_HEAT_BASE_FROM_MS)return false;
+  if(t<RHYTHM_HEAT_BASE_TO_MS){h.bn=(h.bn||0)+1;h.bs=(h.bs||0)+gap;return false;}
+  if(!h.base){if(!(h.bn>=60)){h.done=true;return false;}h.base=h.bs/h.bn;h.ws=frameNowMs;h.wn=0;h.wsum=0;h.hot=0;}
+  h.wn++;h.wsum+=gap;
+  if(frameNowMs-h.ws<RHYTHM_HEAT_WINDOW_MS)return false;
+  const avg=h.wn?h.wsum/h.wn:0;
+  h.hot=h.wn>=30&&avg>h.base*RHYTHM_HEAT_RATIO&&avg>h.base+RHYTHM_HEAT_PLUS_MS?h.hot+1:0;
+  h.ws=frameNowMs;h.wn=0;h.wsum=0;
+  if(h.hot>=2){h.done=true;h.at=t;h.avg=Math.round(avg*10)/10;return true;}
+  return false;
+};
 const RHYTHM_FACE_BOX=42,RHYTHM_FACE_ZOOM=1.28,RHYTHM_FACE_PAD=12;
 const rhythmBakeMonsterFace=async(monster,dpr)=>{
   if(!monster||!monster.imageUrl||typeof document==='undefined')return null;
@@ -28685,6 +28707,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
       dpr:typeof window!=='undefined'?Math.round((window.devicePixelRatio||1)*100)/100:1,w:rect?Math.round(rect.width):0,h:rect?Math.round(rect.height):0,
       cores:typeof navigator!=='undefined'&&Number.isFinite(navigator.hardwareConcurrency)?navigator.hardwareConcurrency:0,
       effect:String(settings?.stageEffect||''),fps:String(settings?.frameRateMode||''),light:!!settings?.lightweightMode,
+      // 熱の手当て(①-3)で板の画素を下げたか。1 … この曲の途中で下げた / 2 … 前の曲から下げたまま
+      heat:heatCappedRef.current?(rhythmHeatCappedAtStartRef.current?2:1):0,
       // 空中を叩いたときの手ごたえ A(デバッグの切り替え・既定は off)。実機で入/切の重さを比べるため(2026-10-12 社長「実機で測ってから決める」)
       skyHit:typeof RHYTHM_HELL_SKY_HIT==='object'?String(RHYTHM_HELL_SKY_HIT.id||''):'',
       // 演奏前の準備(prep: したか・prepMs: かかった時間・prepWaitMs: 幕が閉じたあと READY の前に待った時間)
@@ -28757,7 +28781,11 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const renderQualityStill=rhythmEffectiveRenderQuality(settings.renderQuality,autoQualityAtStart);
   const stepAutoQualityRef=useRef(null);
   stepAutoQualityRef.current=()=>setAutoQuality(level=>{const index=RHYTHM_RENDER_QUALITY_STEPS.indexOf(level);const next=RHYTHM_RENDER_QUALITY_STEPS[Math.min(RHYTHM_RENDER_QUALITY_STEPS.length-1,Math.max(0,index)+1)];rhythmAutoQualityMemory.level=next;return next;});
-  const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR));
+  // 熱の手当て(①-3)で下げた段。曲の途中で切り替えるのはノーツの板だけ(画質「自動」と同じ道を通る)
+  const [heatCapped,setHeatCapped]=useState(()=>rhythmHeatCappedNow());
+  const heatCappedRef=useRef(heatCapped);heatCappedRef.current=heatCapped;
+  const rhythmHeatCappedAtStartRef=useRef(heatCapped);
+  const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR),heatCapped?RHYTHM_HEAT_DPR_CAP:RHYTHM_NOTE_CANVAS_MAX_DPR);
   // 毎フレームの処理は作り直さないので、いまの値はここから読む(「自動」で曲の途中に変わるため)
   const noteCanvasMaxDprRef=useRef(noteCanvasMaxDpr);noteCanvasMaxDprRef.current=noteCanvasMaxDpr;
   const noteCanvasRef=useRef(null);
@@ -29911,6 +29939,10 @@ const tick=(frameNowMs)=>{RHYTHM_PERF.frame(frameNowMs);RHYTHM_GESTURE_RUNTIME.i
    (以前は250ms以上を数えなかったが、1フレームに200〜500msかかるほど遅い端末では、ほとんどのフレームが数えられず判断しなかった)
    3秒で5フレームあれば判断する(RHYTHM_AUTO_QUALITY_MIN_FRAMES。以前は30→10フレーム。10のときも、1秒に3フレームを割る端末では
    3秒の枠に10フレーム入らず、いつまでも判断しなかった。2026-09-27、性能計測の「自動で下げた記録」を足して確かめたら約2fpsで0件だった) */
+/* 熱の手当て(①-3)。数えるだけで、判定・描画には触らない。下げたら画質「自動」と同じく次の枠は数えない */
+if(canvasNotes){const h=run._heat||(run._heat={last:0});const hg=h.last?frameNowMs-h.last:0;h.last=frameNowMs;
+  if(heatCappedRef.current){if(frameNowMs-(h.touch||0)>5000){h.touch=frameNowMs;rhythmHeatMemory.until=Date.now()+RHYTHM_HEAT_COOL_MS;}}
+  else if(noteCanvasMaxDprRef.current>RHYTHM_HEAT_DPR_CAP&&rhythmHeatStep(h,frameNowMs,hg)){rhythmHeatMemory.capped=true;rhythmHeatMemory.until=Date.now()+RHYTHM_HEAT_COOL_MS;RHYTHM_PERF.autoStep('熱',String(RHYTHM_HEAT_DPR_CAP),Math.round(h.avg||0),Math.round((h.base||0)*10)/10);setHeatCapped(true);if(run._autoQuality)run._autoQuality.settle=1;}}
 if(settings.renderQuality==='AUTO'){const aq=run._autoQuality||(run._autoQuality={last:0,start:frameNowMs,frames:0,slow:0,minGap:1e9});const gap=aq.last?frameNowMs-aq.last:0;aq.last=frameNowMs;
   // ★ずっと一様に遅い端末(1秒に20フレームを割る)は「いちばん短い間隔の1.8倍」では拾えないので、50ms 以上のフレームは常に遅いと数える(2026-09-27)
   if(gap>0&&gap<1000){aq.frames++;if(gap>=5&&gap<aq.minGap)aq.minGap=gap;if((gap>Math.max(5,aq.minGap)*1.8&&gap>20)||gap>=50)aq.slow++;}

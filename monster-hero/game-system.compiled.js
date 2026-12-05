@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b6a26b016482938a
+// source-sha256: cf7ada4bc29d4cfa
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -44963,6 +44963,64 @@ const rhythmCreateStageGL = canvas => {
 const rhythmAutoQualityMemory = {
   level: 'HIGH'
 };
+const RHYTHM_HEAT_DPR_CAP = 1.5,
+  RHYTHM_HEAT_BASE_FROM_MS = 5000,
+  RHYTHM_HEAT_BASE_TO_MS = 35000,
+  RHYTHM_HEAT_WINDOW_MS = 15000,
+  RHYTHM_HEAT_RATIO = 1.25,
+  RHYTHM_HEAT_PLUS_MS = 2.5,
+  RHYTHM_HEAT_COOL_MS = 600000;
+const rhythmHeatMemory = {
+  capped: false,
+  until: 0
+};
+const rhythmHeatCappedNow = () => {
+  if (rhythmHeatMemory.capped && rhythmHeatMemory.until > 0 && Date.now() > rhythmHeatMemory.until) {
+    rhythmHeatMemory.capped = false;
+    rhythmHeatMemory.until = 0;
+  }
+  return rhythmHeatMemory.capped;
+};
+const rhythmHeatStep = (h, frameNowMs, gap) => {
+  if (h.done || !(gap > 0 && gap < 250)) return false;
+  if (!h.first) {
+    h.first = frameNowMs;
+    return false;
+  }
+  const t = frameNowMs - h.first;
+  if (t < RHYTHM_HEAT_BASE_FROM_MS) return false;
+  if (t < RHYTHM_HEAT_BASE_TO_MS) {
+    h.bn = (h.bn || 0) + 1;
+    h.bs = (h.bs || 0) + gap;
+    return false;
+  }
+  if (!h.base) {
+    if (!(h.bn >= 60)) {
+      h.done = true;
+      return false;
+    }
+    h.base = h.bs / h.bn;
+    h.ws = frameNowMs;
+    h.wn = 0;
+    h.wsum = 0;
+    h.hot = 0;
+  }
+  h.wn++;
+  h.wsum += gap;
+  if (frameNowMs - h.ws < RHYTHM_HEAT_WINDOW_MS) return false;
+  const avg = h.wn ? h.wsum / h.wn : 0;
+  h.hot = h.wn >= 30 && avg > h.base * RHYTHM_HEAT_RATIO && avg > h.base + RHYTHM_HEAT_PLUS_MS ? h.hot + 1 : 0;
+  h.ws = frameNowMs;
+  h.wn = 0;
+  h.wsum = 0;
+  if (h.hot >= 2) {
+    h.done = true;
+    h.at = t;
+    h.avg = Math.round(avg * 10) / 10;
+    return true;
+  }
+  return false;
+};
 const RHYTHM_FACE_BOX = 42,
   RHYTHM_FACE_ZOOM = 1.28,
   RHYTHM_FACE_PAD = 12;
@@ -47654,6 +47712,7 @@ const RhythmTapTest = ({
         effect: String(settings?.stageEffect || ''),
         fps: String(settings?.frameRateMode || ''),
         light: !!settings?.lightweightMode,
+        heat: heatCappedRef.current ? rhythmHeatCappedAtStartRef.current ? 2 : 1 : 0,
         skyHit: typeof RHYTHM_HELL_SKY_HIT === 'object' ? String(RHYTHM_HELL_SKY_HIT.id || '') : '',
         prep: prepareOn ? 1 : 0,
         prepMs: prepareRef.current ? prepareRef.current.ms : null,
@@ -47776,7 +47835,11 @@ const RhythmTapTest = ({
     rhythmAutoQualityMemory.level = next;
     return next;
   });
-  const noteCanvasMaxDpr = Math.min(settings.effectAmount === 'MINIMAL' ? 2 : RHYTHM_NOTE_CANVAS_MAX_DPR, rhythmRenderQualityCap(renderQualityNow, RHYTHM_NOTE_CANVAS_MAX_DPR));
+  const [heatCapped, setHeatCapped] = useState(() => rhythmHeatCappedNow());
+  const heatCappedRef = useRef(heatCapped);
+  heatCappedRef.current = heatCapped;
+  const rhythmHeatCappedAtStartRef = useRef(heatCapped);
+  const noteCanvasMaxDpr = Math.min(settings.effectAmount === 'MINIMAL' ? 2 : RHYTHM_NOTE_CANVAS_MAX_DPR, rhythmRenderQualityCap(renderQualityNow, RHYTHM_NOTE_CANVAS_MAX_DPR), heatCapped ? RHYTHM_HEAT_DPR_CAP : RHYTHM_NOTE_CANVAS_MAX_DPR);
   const noteCanvasMaxDprRef = useRef(noteCanvasMaxDpr);
   noteCanvasMaxDprRef.current = noteCanvasMaxDpr;
   const noteCanvasRef = useRef(null);
@@ -49769,6 +49832,25 @@ const RhythmTapTest = ({
       if (RHYTHM_TOUCH_BRIDGE.hasPending() && touchSweepRef.current) touchSweepRef.current();
       const run = runRef.current;
       if (!run || run.finished || run.paused) return;
+      if (canvasNotes) {
+        const h = run._heat || (run._heat = {
+          last: 0
+        });
+        const hg = h.last ? frameNowMs - h.last : 0;
+        h.last = frameNowMs;
+        if (heatCappedRef.current) {
+          if (frameNowMs - (h.touch || 0) > 5000) {
+            h.touch = frameNowMs;
+            rhythmHeatMemory.until = Date.now() + RHYTHM_HEAT_COOL_MS;
+          }
+        } else if (noteCanvasMaxDprRef.current > RHYTHM_HEAT_DPR_CAP && rhythmHeatStep(h, frameNowMs, hg)) {
+          rhythmHeatMemory.capped = true;
+          rhythmHeatMemory.until = Date.now() + RHYTHM_HEAT_COOL_MS;
+          RHYTHM_PERF.autoStep('熱', String(RHYTHM_HEAT_DPR_CAP), Math.round(h.avg || 0), Math.round((h.base || 0) * 10) / 10);
+          setHeatCapped(true);
+          if (run._autoQuality) run._autoQuality.settle = 1;
+        }
+      }
       if (settings.renderQuality === 'AUTO') {
         const aq = run._autoQuality || (run._autoQuality = {
           last: 0,
