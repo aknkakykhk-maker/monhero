@@ -13,7 +13,7 @@
 //   E 二番弟子 … 弟子が Lv10(相棒)になったら、次の子が二番弟子(Lv0 から・同じ育ち方)
 //   per … 弟子Lv 1つで上がる量 +per%(いまは 3)
 //   F … 弟子イベント(案F): 弟子Lvが上がったあと、この割合で起きる(節目 Lv3・6・10 は必ず)。厳しく(Lv+1・体力−hardHp)/褒める(親密度+praiseBond・ストレス−5)/任せる(技の段+1・案A と組むとき)
-//   noTag … 相棒の「必ずタッグ」をやめる
+//   noTag … 相棒の「必ずタッグ」をやめる / A・E … 技・二番弟子をほかの案と組む(案F と組むと二番弟子にもイベント・技が付く)
 //   global … 技を育成中ずっと効かせる(資料の決めた形)/ lvEvery … 弟子Lvは一緒に n 回で +1 / recFav … 朝練のおすすめを弟子の得意の札に固定
 //   max・max2 … 一番弟子・二番弟子の上限(相棒) / examTurn … 卒業試験が Lv で来なかったときの時
 // 遊び方の列: 回す(push)・上手(smart)・追う(上手 + 弟子が来ている札を選び続ける。人数がいちばん多い札より1人少ないまでなら弟子の札)
@@ -46,16 +46,21 @@ const PATCHES = [
 const K = ['life', 'pow', 'wise', 'hit', 'eva', 'tough'];
 const V = () => globalThis.__DSV;
 const on = (s) => (V() && s && s.aid === 'atsu' && s.ar3 === 1 && s.ds && Number.isInteger(s.ds.i) ? V() : null);
+const isA = (v) => Boolean(v && (v.kind === 'A' || v.A)); const isE = (v) => Boolean(v && (v.kind === 'E' || v.E));
 const tierOf = (lv) => (lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 ? 1 : 0);
 const st = (s) => { if (!s.__dv) s.__dv = { lv10: 0, rec: null, inh: null, pend: 0, ds2: null }; return s.__dv; };
 const techOf = (s, v) => (v.tech === 'real' ? s.team[s.ds.i].top[0] : v.tech);
 // 技: 弟子が来ている札でだけ効く。段 t は いまの弟子Lv から
-const tech = (s, card, key) => { const v = on(s); if (!v || v.kind !== 'A' || !card || !card.members || (!v.global && !card.members.includes(s.ds.i))) return 0; return techOf(s, v) === key ? (v.F ? Math.min(3, st(s).tk || 0) : tierOf(s.ds.lv)) : 0; };
+const tech = (s, card, key) => { const v = on(s); if (!v || !isA(v) || !card || !card.members) return 0; let t = 0;
+  if ((v.global || card.members.includes(s.ds.i)) && techOf(s, v) === key) t += v.F ? Math.min(3, st(s).tk || 0) : tierOf(s.ds.lv);
+  const d2 = isE(v) ? st(s).ds2 : null; // 二番弟子の技(その子の得意で決まる・1人目と同じ技なら重なる)
+  if (d2 && (v.global || card.members.includes(d2.i)) && s.team[d2.i].top[0] === key) t += v.F ? Math.min(3, d2.tk || 0) : tierOf(d2.lv);
+  return t; };
 globalThis.__dsAdd = (s, i, card) => { const v = on(s); if (!v) return 0; let a = 0;
-  if (v.kind === 'A' && i === s.ds.i) { const t = tech(s, card, 'pow'); a += t * (v.pow || 0); }
-  if (v.kind === 'A' && i !== s.ds.i) { const t = tech(s, card, 'tough'); a += t * (v.mate || 0); }
-  if (v.kind === 'A' && v.global && i === s.ds.i) a -= tech(s, card, 'pow') * (v.pow || 0); // 全体に効く版は下の __dsGain で掛ける
-  if (v.kind === 'E') { const d2 = st(s).ds2; if (d2 && d2.i === i) a += d2.lv * (v.per2 != null ? v.per2 : 3); }
+  if (isA(v) && i === s.ds.i) { const t = tech(s, card, 'pow'); a += t * (v.pow || 0); }
+  if (isA(v) && i !== s.ds.i) { const t = tech(s, card, 'tough'); a += t * (v.mate || 0); }
+  if (isA(v) && v.global && i === s.ds.i) a -= tech(s, card, 'pow') * (v.pow || 0); // 全体に効く版は下の __dsGain で掛ける
+  if (isE(v)) { const d2 = st(s).ds2; if (d2 && d2.i === i) a += d2.lv * (v.per2 != null ? v.per2 : 3); }
   return a; };
 globalThis.__dsTag = (s, i) => { const v = on(s); if (!v || v.kind !== 'E') return false; const d2 = st(s).ds2; return Boolean(d2 && d2.i === i && d2.lv >= (v.max2 || 10)); };
 globalThis.__dsGate = (s) => { const v = on(s); if (!v || !v.lvEvery) return true; const x = st(s); x.n = (x.n || 0) + 1; return x.n % v.lvEvery === 0; };
@@ -75,25 +80,25 @@ globalThis.__dsPick = (s, a, view) => { const v = on(s); if (!v || a.kind !== 't
 globalThis.__dsFollow = (s, card, stat) => { const v = on(s); return Boolean(v && v.kind === 'C' && v.clv && st(s).rec === stat); };
 globalThis.__dsNoTag = (s) => Boolean(on(s) && on(s).noTag);
 const hashR = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
-const dsEvent = (s, v, x) => { const lv0 = s.ds.lv - 1; const mile = [3, 6, 10].some((m) => lv0 < m && s.ds.lv >= m);
-  if (!mile && hashR(`${s.id}:${s.turn}:dsev`) >= v.F) return; x.ev = (x.ev || 0) + 1;
-  const smart = globalThis.__DSMODE === 'smart'; const max = v.max || 10; const frac = s.hpMax > 0 ? s.hp / s.hpMax : 0;
+const dsEvent = (s, v, x, d = s.ds, max = v.max || 10, tkOwner = x) => { const lv0 = d.lv - 1; const mile = [3, 6, 10].some((m) => lv0 < m && d.lv >= m);
+  if (!mile && hashR(`${s.id}:${s.turn}:dsev:${d.i}`) >= v.F) return; x.ev = (x.ev || 0) + 1;
+  const smart = globalThis.__DSMODE === 'smart'; const frac = s.hpMax > 0 ? s.hp / s.hpMax : 0;
   let pick = 'hard'; // 回すは いつも上の選択肢(厳しく)。節目で技を覚えられるときは、どちらも「任せてみる」
-  if (v.kind === 'A' && (x.tk || 0) < 3 && mile) pick = 'trust';
-  else if (smart) pick = frac > 0.5 && s.ds.lv < max ? 'hard' : 'praise';
-  if (pick === 'hard') { s.ds.lv = Math.min(max, s.ds.lv + 1); s.hp = Math.max(0, s.hp - (v.hardHp || 10)); }
-  if (pick === 'praise') { s.bond[s.ds.i] = Math.min(100, (s.bond[s.ds.i] || 0) + (v.praiseBond || 5)); s.stress = Math.max(0, (s.stress || 0) - 5); }
-  if (pick === 'trust') x.tk = (x.tk || 0) + 1; };
+  if (isA(v) && (tkOwner.tk || 0) < 3 && mile) pick = 'trust';
+  else if (smart) pick = frac > 0.5 && d.lv < max ? 'hard' : 'praise';
+  if (pick === 'hard') { d.lv = Math.min(max, d.lv + 1); s.hp = Math.max(0, s.hp - (v.hardHp || 10)); }
+  if (pick === 'praise') { s.bond[d.i] = Math.min(100, (s.bond[d.i] || 0) + (v.praiseBond || 5)); s.stress = Math.max(0, (s.stress || 0) - 5); }
+  if (pick === 'trust') tkOwner.tk = (tkOwner.tk || 0) + 1; };
 globalThis.__dsLv = (s) => { const v = on(s); if (!v) return; const x = st(s); if (v.F) dsEvent(s, v, x); if (s.ds.lv >= (v.max || 10) && !x.lv10) { x.lv10 = s.turn; x.bond10 = s.bond[s.ds.i];
   if (v.kind === 'B') { x.inh = s.team[s.ds.i].top[0]; x.pend = 1; }
-  if (v.kind === 'E') { const order = globalThis.__SUC.dscRank(s.team, s.species).filter((i) => i !== s.ds.i); x.ds2 = { i: order[0], lv: 0 }; } } };
+  if (isE(v)) { const order = globalThis.__SUC.dscRank(s.team, s.species).filter((i) => i !== s.ds.i); x.ds2 = { i: order[0], lv: 0 }; } } };
 const examByTime = (s, v, x) => { if (v.kind === 'B' && v.examTurn && !x.inh && s.turn >= v.examTurn) { x.inh = s.team[s.ds.i].top[0]; x.pend = 1; x.f = Math.min(1, s.ds.lv / (v.max || 10)); } };
 globalThis.__dsGain = (s, card, gains, mult, stat) => { const v = on(s); if (!v) return; const x = st(s);
-  if (v.kind === 'A' && v.global) { const t = tech(s, card, 'pow'); if (t) Object.keys(gains).forEach((k) => { gains[k] *= 1 + t * (v.pow || 0) / 100; }); }
-  if (v.kind === 'A') { const t = tech(s, card, 'wise'); if (t) { const low = K.slice().sort((p, q) => s.stats[p] - s.stats[q])[0]; gains[low] = (gains[low] || 0) + mult * (v.spill || 0) * t; } }
+  if (isA(v) && v.global) { const t = tech(s, card, 'pow'); if (t) Object.keys(gains).forEach((k) => { gains[k] *= 1 + t * (v.pow || 0) / 100; }); }
+  if (isA(v)) { const t = tech(s, card, 'wise'); if (t) { const low = K.slice().sort((p, q) => s.stats[p] - s.stats[q])[0]; gains[low] = (gains[low] || 0) + mult * (v.spill || 0) * t; } }
   examByTime(s, v, x); const f = x.f != null ? x.f : 1;
   if (v.kind === 'B' && x.inh) { if (gains[x.inh]) gains[x.inh] *= 1 + (v.inh || 0) * f; if (x.pend) { gains[x.inh] = (gains[x.inh] || 0) + (v.lump || 0) * f; x.pend = 0; } }
-  if (v.kind === 'E' && x.ds2 && card.members.includes(x.ds2.i) && x.ds2.lv < (v.max2 || 10)) x.ds2.lv += 1; };
+  if (isE(v) && x.ds2 && card.members.includes(x.ds2.i) && x.ds2.lv < (v.max2 || 10)) { x.ds2.lv += 1; if (v.F) dsEvent(s, v, x, x.ds2, v.max2 || 10, x.ds2); x.ev2 = x.ds2.lv; } };
 
 const rf = fs.readFileSync;
 const patch = (src) => { for (const [a, b] of PATCHES) { const n = src.split(a).length - 1; if (n !== 1) throw new Error(`芯の差し口が見つからない(${n}か所): ${a.slice(0, 60)}`); src = src.split(a).join(b); } return src; };
@@ -113,13 +118,12 @@ const AT3 = { hp: 0.20, pow: 1.25, spill: 0.05, great: 0.10, xp: 0.75, mate: 1.5
 const FE = { F: 0.25, hardHp: 5, noTag: true }; // 案F: イベント 25%(節目は必ず)・厳しくは体力 −5・相棒の必ずタッグはやめる
 const VARIANTS = {
   now: { name: 'いま(1Lv +3%・Lv10 で相棒)', v: null },
-  D1: { name: '(物差し)1Lv +1%・相棒なし', v: { kind: 'Z', per: 1, noTag: true } },
-  DF1: { name: 'D+F 1Lv +1%・イベント', v: { kind: 'Z', per: 1, ...FE } },
-  DF2: { name: 'D+F 1Lv +2%・イベント', v: { kind: 'Z', per: 2, ...FE } },
-  ADF1: { name: 'A+D+F 1Lv +1%・イベント・技2倍', v: { kind: 'A', global: true, tech: 'real', per: 1, ...AT2, ...FE } },
-  ADF2: { name: 'A+D+F 1Lv +1%・イベント・技2.5倍', v: { kind: 'A', global: true, tech: 'real', per: 1, ...AT3, ...FE } },
-  ADF3: { name: 'A+D+F 1Lv +2%・イベント・技そのまま', v: { kind: 'A', global: true, tech: 'real', per: 2, ...AT, ...FE } },
-  AD1: { name: 'A+D 1Lv +1%・技2.5倍(イベントなし・技は Lv3/6/10)', v: { kind: 'A', global: true, tech: 'real', per: 1, ...AT3, noTag: true } },
+  E3: { name: 'D+E 二番弟子(1人目 Lv6 で一人前・1Lv +2%)', v: { kind: 'E', per: 2, max: 6, per2: 2 } },
+  EF: { name: 'D+E+F(1Lv +2%・イベント・相棒の必ずタッグなし)', v: { kind: 'E', per: 2, max: 6, per2: 2, ...FE } },
+  EF_tag: { name: 'D+E+F(1Lv +2%・イベント・1人目は Lv6 で必ずタッグ)', v: { kind: 'E', per: 2, max: 6, per2: 2, F: 0.25, hardHp: 5 } },
+  AEF: { name: 'A+D+E+F(1Lv +2%・技そのまま・2人とも技)', v: { kind: 'E', A: true, global: true, tech: 'real', per: 2, max: 6, per2: 2, ...AT, ...FE } },
+  AEF1: { name: 'A+D+E+F(1Lv +1%・技2倍)', v: { kind: 'E', A: true, global: true, tech: 'real', per: 1, max: 6, per2: 1, ...AT2, ...FE } },
+  AEF2: { name: 'A+D+E+F(1Lv +1%・技2.5倍)', v: { kind: 'E', A: true, global: true, tech: 'real', per: 1, max: 6, per2: 1, ...AT3, ...FE } },
 };
 for (const [k, x] of Object.entries(JSON.parse(opt('--extra', '{}')))) VARIANTS[k] = x;
 
