@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6d4d6df5f64e509c
+// source-sha256: 052218aaee4fa288
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -214231,7 +214231,44 @@ const assistantLifeFindOnSlot = async (life, slot, now = Date.now(), rand = Math
     return null;
   }
 };
-function AssistantLifeFindCard() {
+const ASSISTANT_LIFE_FIND_FRAMES = {
+  stack: [],
+  subs: new Set(),
+  seq: 0
+};
+const assistantLifeFindFramesTell = () => ASSISTANT_LIFE_FIND_FRAMES.subs.forEach(f => {
+  try {
+    f();
+  } catch (_) {}
+});
+const useAssistantLifeFindFrame = () => {
+  const [id] = React.useState(() => {
+    ASSISTANT_LIFE_FIND_FRAMES.seq += 1;
+    return ASSISTANT_LIFE_FIND_FRAMES.seq;
+  });
+  React.useEffect(() => {
+    ASSISTANT_LIFE_FIND_FRAMES.stack.push(id);
+    assistantLifeFindFramesTell();
+    return () => {
+      ASSISTANT_LIFE_FIND_FRAMES.stack = ASSISTANT_LIFE_FIND_FRAMES.stack.filter(x => x !== id);
+      assistantLifeFindFramesTell();
+    };
+  }, [id]);
+  return id;
+};
+function AssistantLifeFindCard({
+  frameId = 0
+}) {
+  const [, setFrames] = React.useState(0);
+  React.useEffect(() => {
+    const f = () => setFrames(n => n + 1);
+    ASSISTANT_LIFE_FIND_FRAMES.subs.add(f);
+    return () => {
+      ASSISTANT_LIFE_FIND_FRAMES.subs.delete(f);
+    };
+  }, []);
+  const stack = ASSISTANT_LIFE_FIND_FRAMES.stack;
+  const mine = frameId ? stack[stack.length - 1] === frameId : stack.length === 0;
   const [st, setSt] = React.useState(null);
   const read = React.useCallback(async () => {
     try {
@@ -214248,7 +214285,7 @@ function AssistantLifeFindCard() {
     return () => window.removeEventListener('mh-life-find', read);
   }, [read]);
   const p = st && st.pending[0];
-  if (!p) return null;
+  if (!p || !mine) return null;
   const item = typeof MSX_ITEM_BY_ID !== 'undefined' ? MSX_ITEM_BY_ID[p.item] : null;
   const who = typeof assistantById === 'function' && p.who ? assistantById(p.who) : null;
   const own = who && ASSISTANT_LIFE_FIND_LINES_BY[who.id] && ASSISTANT_LIFE_FIND_LINES_BY[who.id][p.kind];
@@ -214263,7 +214300,7 @@ function AssistantLifeFindCard() {
   };
   return React.createElement("div", {
     "data-assistant-life-find": true,
-    className: "mx-2 mb-1 flex items-center gap-2 rounded-xl border border-amber-300/70 bg-slate-950/90 px-2.5 py-1.5"
+    className: `mx-2 mb-1 ${frameId ? 'mt-1' : ''} flex items-center gap-2 rounded-xl border border-amber-300/70 bg-slate-950/90 px-2.5 py-1.5`
   }, React.createElement("span", {
     className: "text-[24px]",
     "aria-hidden": "true"
@@ -217768,6 +217805,7 @@ const AluFrame = ({
   ...rest
 }) => {
   const [ref, wide, frameH, frameW] = useAluWide();
+  const findFrameId = typeof useAssistantLifeFindFrame === 'function' ? useAssistantLifeFindFrame() : 0;
   const fit = typeof scene === 'function';
   const sceneHeight = frameH ? Math.max(140, Math.min(sceneH, Math.round(frameH * 0.3))) : sceneH;
   const avail = Math.max(0, frameW - 36),
@@ -217803,11 +217841,26 @@ const AluFrame = ({
     className: "alu-scene",
     "data-alu-scene": true,
     style: sceneFill ? {
-      flex: `1 0 ${Math.round((frameH || 600) * sceneFill)}px`
+      flex: `1 1 ${Math.round((frameH || 600) * sceneFill)}px`,
+      minHeight: Math.round((frameH || 600) * sceneFill * 0.55)
     } : fit ? undefined : {
       height: sceneHeight
     }
-  }, frameW ? sceneNode : null) : null, children)), React.createElement(AluTabBar, {
+  }, frameW ? sceneNode : null) : null, children)), findFrameId && typeof AssistantLifeFindCard === 'function' ? React.createElement("div", {
+    "data-alu-find": true,
+    style: {
+      flex: '0 0 auto',
+      paddingLeft: 'var(--mh-sa-left,0px)',
+      paddingRight: 'var(--mh-sa-right,0px)'
+    }
+  }, React.createElement("div", {
+    style: {
+      maxWidth: 480,
+      margin: '0 auto'
+    }
+  }, React.createElement(AssistantLifeFindCard, {
+    frameId: findFrameId
+  }))) : null, React.createElement(AluTabBar, {
     tab: tab,
     onTab: onTab,
     tabs: tabs || ALU_TABS

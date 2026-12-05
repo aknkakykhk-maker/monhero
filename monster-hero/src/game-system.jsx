@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 597690c06844b9b2
+// generated-sha256: 1c6152ca0469e832
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -94003,22 +94003,40 @@ const assistantLifeFindOnSlot = async (life, slot, now = Date.now(), rand = Math
     return found;
   } catch (_) { return null; }
 };
+// 札を置く枠(AluFrame)の登録。型に載せた画面(AluFrame)では、札を画面に重ねて固定せず、下のタブのすぐ上に場所を取って置く。
+//   重ねて固定すると、部屋の「話す・贈る・誘う」など下の段のボタンを覆って押せなかった(2026-12-05 タップの点検・社長「なんかボタンのタップ関係けっこうおかしくなってない？」)。
+//   いちばん新しく開いた枠だけが札を出す。枠が1つも無い画面(前の作り)は、今までどおり重ねて出す(56-assistant-life-house.jsx)
+const ASSISTANT_LIFE_FIND_FRAMES = { stack: [], subs: new Set(), seq: 0 };
+const assistantLifeFindFramesTell = () => ASSISTANT_LIFE_FIND_FRAMES.subs.forEach((f) => { try { f(); } catch (_) {} });
+const useAssistantLifeFindFrame = () => {
+  const [id] = React.useState(() => { ASSISTANT_LIFE_FIND_FRAMES.seq += 1; return ASSISTANT_LIFE_FIND_FRAMES.seq; });
+  React.useEffect(() => {
+    ASSISTANT_LIFE_FIND_FRAMES.stack.push(id); assistantLifeFindFramesTell();
+    return () => { ASSISTANT_LIFE_FIND_FRAMES.stack = ASSISTANT_LIFE_FIND_FRAMES.stack.filter((x) => x !== id); assistantLifeFindFramesTell(); };
+  }, [id]);
+  return id;
+};
 // 助手ライフの上に出す小さな札(もらった物を知らせる)。印が偽のあいだは何も出さない
-function AssistantLifeFindCard() {
+//   frameId … AluFrame の中に置くとき、その枠の番号(いちばん新しい枠のときだけ出す)。無いとき = 重ねて出す版(枠が1つも無いときだけ出す)
+function AssistantLifeFindCard({ frameId = 0 }) {
+  const [, setFrames] = React.useState(0);
+  React.useEffect(() => { const f = () => setFrames((n) => n + 1); ASSISTANT_LIFE_FIND_FRAMES.subs.add(f); return () => { ASSISTANT_LIFE_FIND_FRAMES.subs.delete(f); }; }, []);
+  const stack = ASSISTANT_LIFE_FIND_FRAMES.stack;
+  const mine = frameId ? stack[stack.length - 1] === frameId : stack.length === 0;
   const [st, setSt] = React.useState(null);
   const read = React.useCallback(async () => {
     try { if (typeof msxReleased !== 'function' || !msxReleased()) { setSt(null); return; } setSt(assistantLifeFindNorm(await storeGet(ASSISTANT_LIFE_FIND_KEY, null))); } catch (_) {}
   }, []);
   React.useEffect(() => { void read(); window.addEventListener('mh-life-find', read); return () => window.removeEventListener('mh-life-find', read); }, [read]);
   const p = st && st.pending[0];
-  if (!p) return null;
+  if (!p || !mine) return null;
   const item = typeof MSX_ITEM_BY_ID !== 'undefined' ? MSX_ITEM_BY_ID[p.item] : null;
   const who = typeof assistantById === 'function' && p.who ? assistantById(p.who) : null;
   const own = who && ASSISTANT_LIFE_FIND_LINES_BY[who.id] && ASSISTANT_LIFE_FIND_LINES_BY[who.id][p.kind];
   const lines = own && own.length ? own : (ASSISTANT_LIFE_FIND_LINES[p.kind] || ASSISTANT_LIFE_FIND_LINES.trip);
   const close = async () => { try { const n = assistantLifeFindNorm(await storeGet(ASSISTANT_LIFE_FIND_KEY, null)); n.pending = n.pending.slice(1); await storeSet(ASSISTANT_LIFE_FIND_KEY, n); setSt(n); } catch (_) {} };
   return (
-    <div data-assistant-life-find className="mx-2 mb-1 flex items-center gap-2 rounded-xl border border-amber-300/70 bg-slate-950/90 px-2.5 py-1.5">
+    <div data-assistant-life-find className={`mx-2 mb-1 ${frameId ? 'mt-1' : ''} flex items-center gap-2 rounded-xl border border-amber-300/70 bg-slate-950/90 px-2.5 py-1.5`}>
       <span className="text-[24px]" aria-hidden="true">{item ? item.e : '🎁'}</span>
       <div className="min-w-0 flex-1">
         <p className="text-[12px] font-black text-amber-100">🎁 {item ? item.name : '持ちこみアイテム'}をもらった</p>
@@ -95566,9 +95584,11 @@ const AluTabBar = ({ tab, onTab, tabs = ALU_TABS }) => (
 //   縦: head → 場面の絵 → 中身。場面の絵は画面の高さの3割まで(小さい画面でも主なボタンが最初から見える)
 //   2段組(PC・横): 左に場面の絵、右に head → 中身
 //   scene に関数を渡すと、枠の大きさ { wide, w, h }(縦の h は使ってよい高さの上限=画面の4割)を受け取って絵を返す(家の絵の幅を高さから決める)
-//   sceneFill … 縦のとき、場面の絵を残りの高さいっぱいに伸ばす(下に空きを残さない・主役を大きく)。値は画面の高さに対するいちばん小さい割合(部屋は 0.46・2026-12-05 r1205-028)
+//   sceneFill … 縦のとき、場面の絵を残りの高さいっぱいに伸ばす(下に空きを残さない・主役を大きく)。もらった物の札が下に出たときだけ、札のぶん絵が縮む(下のボタンを押せる所に残す・2026-12-05)。値は画面の高さに対するいちばん小さい割合(部屋は 0.46・2026-12-05 r1205-028)
 const AluFrame = ({ title, onBack, backProps, tab, onTab, tabs, now, head, scene, sceneH = 300, sceneFill = 0, children, overlay, ...rest }) => {
   const [ref, wide, frameH, frameW] = useAluWide();
+  // もらった物の札は、下のタブのすぐ上に場所を取って置く(重ねるとボタンを覆う・56-assistant-life-finds.jsx)
+  const findFrameId = typeof useAssistantLifeFindFrame === 'function' ? useAssistantLifeFindFrame() : 0; // eslint-disable-line react-hooks/rules-of-hooks
   const fit = typeof scene === 'function';
   const sceneHeight = frameH ? Math.max(140, Math.min(sceneH, Math.round(frameH * 0.3))) : sceneH;
   // 2段組の左の枠: 中身は 1:1.35 で幅 560px まで(ALU_CSS と同じ数)
@@ -95584,10 +95604,11 @@ const AluFrame = ({ title, onBack, backProps, tab, onTab, tabs, now, head, scene
         {wide && scene ? <div className="alu-scene" data-alu-scene>{frameW ? sceneNode : null}</div> : null}
         <div className="alu-main" data-alu-main>
           {head || null}
-          {!wide && scene ? <div className="alu-scene" data-alu-scene style={sceneFill ? { flex: `1 0 ${Math.round((frameH || 600) * sceneFill)}px` } : fit ? undefined : { height: sceneHeight }}>{frameW ? sceneNode : null}</div> : null}
+          {!wide && scene ? <div className="alu-scene" data-alu-scene style={sceneFill ? { flex: `1 1 ${Math.round((frameH || 600) * sceneFill)}px`, minHeight: Math.round((frameH || 600) * sceneFill * 0.55) } : fit ? undefined : { height: sceneHeight }}>{frameW ? sceneNode : null}</div> : null}
           {children}
         </div>
       </div>
+      {findFrameId && typeof AssistantLifeFindCard === 'function' ? <div data-alu-find style={{ flex: '0 0 auto', paddingLeft: 'var(--mh-sa-left,0px)', paddingRight: 'var(--mh-sa-right,0px)' }}><div style={{ maxWidth: 480, margin: '0 auto' }}><AssistantLifeFindCard frameId={findFrameId}/></div></div> : null}
       <AluTabBar tab={tab} onTab={onTab} tabs={tabs || ALU_TABS} />
       {overlay}
     </div>);

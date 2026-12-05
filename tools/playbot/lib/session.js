@@ -25,7 +25,7 @@ const KNOWN = [
 const IGNORE_CONSOLE = /ERR_FAILED|ERR_BLOCKED|net::|Failed to load resource|AudioContext|play\(\) failed|NotAllowedError|autoplay|The play\(\) request/i;
 
 // viewport … 画面の大きさ(小さい画面係が幅320pxにする)。cpuSlowdown … CPU を何倍遅くするか(1 = そのまま)
-async function openSession({ playwright, pageUrl, port, out, rand, persona, report, viewport = { width: 390, height: 844 }, cpuSlowdown = 1 }) {
+async function openSession({ playwright, pageUrl, port, out, rand, persona, report, viewport = { width: 390, height: 844 }, cpuSlowdown = 1, contextOptions = null }) {
   const browser = await playwright.chromium.launch({
     executablePath: '/opt/pw-browsers/chromium',
     headless: !report.headed,
@@ -33,7 +33,9 @@ async function openSession({ playwright, pageUrl, port, out, rand, persona, repo
   });
   // SHOT_DSF=3 … iPhone 相当の倍率で撮る(小さい字のにじみの見比べ。2026-11-23 r1119-130)。無ければ 1 のまま
   const dsf = Number(process.env.SHOT_DSF);
-  const context = await browser.newContext({ viewport, hasTouch: true, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', ...(Number.isFinite(dsf) && dsf > 0 ? { deviceScaleFactor: dsf } : {}) });
+  // contextOptions … 端末を名前で真似るとき(playwright.devices['iPhone 13'] など。タップの点検 tools/browser/tap-audit.js)
+  const context = await browser.newContext(contextOptions ? { ...contextOptions, locale: 'ja-JP', timezoneId: 'Asia/Tokyo' }
+    : { viewport, hasTouch: true, locale: 'ja-JP', timezoneId: 'Asia/Tokyo', ...(Number.isFinite(dsf) && dsf > 0 ? { deviceScaleFactor: dsf } : {}) });
   const page = await context.newPage();
   if (cpuSlowdown > 1) { const cdp = await context.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuSlowdown }); }
   const supabase = createFakeSupabase();
