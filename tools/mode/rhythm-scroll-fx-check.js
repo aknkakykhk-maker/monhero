@@ -12,8 +12,10 @@
 // ⑤ 変動の口を使った譜面(scrollFx を持つ)は、演出の時刻が読めて種類が正しく、区間が重ならない
 // ⑦ 止まる所だけ 0.15秒で滑らかに・一気に来る所の勢いは今のまま・描くための時計(2026-12-05 r1205-020)
 // ⑧ 流れの演出は「音楽に合って理不尽でない」範囲に(2026-12-05 r1205-062 追記2・手本は公開中の6曲 LAMIA・3y3s・NNRT・Sheriruth・Grievous Lady・Evans)。
-//    書き方や種類の名前ではなく、出来上がった流れの速さを測る: 一気に来る演出は止まり始めから2.5拍以上・山15倍まで・1曲3回まで・15秒以上あける、
-//    1拍以上続ける速さは0.5〜1.6倍。前の Thunderbolt・Almagest(悪い例 FX_BAD_OLD)が止まることも毎回確かめる。名前を挙げた例外は無い
+//    書き方や種類の名前ではなく、出来上がった流れの速さを演出1つずつ測る(数では縛らない・追記4): 一気に来る演出は止まり始めから2.5拍以上・山15倍まで、
+//    叩くノーツは判定の前0.3秒に15倍より速く動かない(目で追える)、1拍以上続ける速さは0.5〜1.6倍。前の Thunderbolt・Almagest(悪い例 FX_BAD_OLD)が止まることも毎回確かめる。名前を挙げた例外は無い
+// ⑨ HELL は手本の2曲(Sheriruth・Grievous Lady)に寄せる: まだ控えに無い HELL(作っている新曲)は、密度の山(4秒の最多÷平均1.6以上)・休み(1秒以上が1分に3回以上)・
+//    (r1205-062 追記3)。演出の数では縛らない(追記4・演出1つずつは ⑧)
 //   node tools/mode/rhythm-scroll-fx-check.js
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -158,8 +160,7 @@ const FX_RULE=Object.freeze({
   slow:.5,fast:1.8,     // 0.5倍より遅い・1.8倍より速い所を「演出」と見る(150ms 以内のすき間はひと続き)
   rushMinBeats:2.5,     // 一気に来る演出は、止まり始めから来終わるまで2.5拍以上(6曲 2.6〜7.6拍 / 前の2曲 0.9〜2.0拍)
   rushMaxPeak:15,       // 一気に来る速さの山は15倍まで(6曲 4.1〜14.6倍 / 前の2曲 16〜25倍)
-  rushMaxCount:3,       // 1曲に3回まで(6曲 0〜3回 / 前の Thunderbolt 5回)
-  rushMinGapMs:15000,   // 一気に来る演出どうしは15秒以上あける(6曲 最短20秒 / 前の Thunderbolt 最短4.5秒)
+  hitLookMs:300,        // 叩くノーツは、判定の前0.3秒に15倍(rushMaxPeak)より速く動かない=目で追える(6曲 最大12.9倍 / 前の2曲 23〜25倍)
   holdMin:.5,holdMax:1.6, // 1拍以上続ける速さは0.5〜1.6倍(6曲 0.55〜1.6倍)
 });
 // 前の版(悪い例・#8947 で直す前)。この決まりで止まることを毎回確かめる
@@ -196,8 +197,14 @@ function fxJudge(c,beat){
     if(r.beats<FX_RULE.rushMinBeats)errs.push(`${sec(r.at)} 止まってから来るまでが短い(${r.beats.toFixed(1)}拍・${FX_RULE.rushMinBeats}拍以上)`);
     if(r.peak>FX_RULE.rushMaxPeak)errs.push(`${sec(r.at)} 一気に来る速さが速すぎる(${r.peak.toFixed(1)}倍・${FX_RULE.rushMaxPeak}倍まで)`);
   }
-  if(rush.length>FX_RULE.rushMaxCount)errs.push(`一気に来る演出が${rush.length}回(${FX_RULE.rushMaxCount}回まで)`);
-  for(let i=1;i<rush.length;i++)if(rush[i].at-rush[i-1].end<FX_RULE.rushMinGapMs)errs.push(`${sec(rush[i].at)} 前の一気に来る演出から${sec(rush[i].at-rush[i-1].end)}(${FX_RULE.rushMinGapMs/1000}秒以上あける)`);
+  // 演出の最中・直後に叩くノーツは、数ではなく目で追えるか(判定の前0.3秒に、そのノーツ自身の組の速さが山の上限を超えない)
+  R.rhythmScrollSet(c.scrollChanges,T,c.scrollGroups);
+  const fastHits=[];
+  for(const n of c.notes){const t0=Number(n.timeMs);if(!(t0<endI*DT))continue;let mx=0;
+    for(let t=t0-FX_RULE.hitLookMs;t<=t0;t+=DT)mx=Math.max(mx,(R.rhythmScrollPos(t+DT/2,n.scrollGroup)-R.rhythmScrollPos(t-DT/2,n.scrollGroup))/DT);
+    if(mx>FX_RULE.rushMaxPeak)fastHits.push(`${sec(t0)}(${mx.toFixed(0)}倍)`);}
+  R.rhythmScrollSet(null);
+  if(fastHits.length)errs.push(`叩く直前に目で追えない速さで来るノーツ ${fastHits.slice(0,3).join(' ')}(判定の前${FX_RULE.hitLookMs/1000}秒に${FX_RULE.rushMaxPeak}倍まで)`);
   // 1拍以上変わらない速さ
   const k=Math.round(beat/DT),holds=[];
   for(let i=0;i+k<endI;){let j=i;while(j+1<endI&&Math.abs(vs[j+1]-vs[i])<.002)j++;if(j-i>=k&&vs[i]>.05)holds.push([i*DT,vs[i]]);i=j+1;}
@@ -206,14 +213,14 @@ function fxJudge(c,beat){
 }
 {
   const seen=new Set();let judged=0;
-  const stat={beats:[],peak:[],count:[],hold:[]};
+  const stat={beats:[],peak:[],hold:[]};
   for(const [id,d,c] of charts){
     const beat=beatMsOf(id);
     ok(`⑧ ${id}: 拍の長さが解析から読める`,Number.isFinite(beat),`tools/mode/authoring/${id.replace(/_/g,'-')}-v3-audio.json`);
     if(!Number.isFinite(beat))continue;
     const j=fxJudge(c,beat);judged++;
     ok(`⑧ ${id} ${d}: 流れの演出が音楽に合って理不尽でない範囲`,!j.errs.length,j.errs.slice(0,4).join(' / '));
-    if(!seen.has(id)){seen.add(id);stat.count.push(j.rush.length);for(const r of j.rush){stat.beats.push(r.beats);stat.peak.push(r.peak);}for(const [,v] of j.holds)stat.hold.push(v);}
+    if(!seen.has(id)){seen.add(id);for(const r of j.rush){stat.beats.push(r.beats);stat.peak.push(r.peak);}for(const [,v] of j.holds)stat.hold.push(v);}
   }
   ok('⑧ 流れの演出の範囲で見る譜面がある',judged>=15,`${judged}譜面`);
   // 悪い例(前の Thunderbolt・Almagest)は止まる
@@ -226,7 +233,50 @@ function fxJudge(c,beat){
     if(process.env.VERBOSE)console.log(`   前の ${id}: ${j.errs.join(' / ')}`);
   }
   if(process.env.VERBOSE){const r=a=>a.length?`${Math.min(...a).toFixed(2)}〜${Math.max(...a).toFixed(2)}`:'なし';
-    console.log(`   公開中の実測: 一気に来る演出の全体 ${r(stat.beats)}拍・山 ${r(stat.peak)}倍・1曲の回数 ${r(stat.count)}・続ける速さ ${r(stat.hold)}倍`);}
+    console.log(`   公開中の実測: 一気に来る演出の全体 ${r(stat.beats)}拍・山 ${r(stat.peak)}倍・続ける速さ ${r(stat.hold)}倍`);}
+}
+// ⑨ HELL は手本の2曲(Sheriruth・Grievous Lady)に寄せる(2026-12-05 r1205-062 追記3・社長「この2つは完璧のヘル演出だね。新しくなるにつれていまいちになってってる」)。
+//    見るのは、まだ控え(rhythm-released-chart-lock.json)に無い HELL = 作っている途中の新曲だけ(公開中の HELL は変えない)。
+//    手本2曲は毎回通り、Thunderbolt・Almagest(新しくなっていまいちになった例)は止まることも確かめる。資料: docs/progress/beat/hell-model-2026-12-05/README.md
+const HELL_MODEL=Object.freeze({
+  peakRatio:1.6,     // 4秒のノーツ数の最多 ÷ 平均(手本 1.72・2.10 / Thunderbolt 1.36・Almagest 1.39)
+  restPerMin:3,      // 1秒以上ノーツの無い休みが1分に3回以上(手本 3.2・7.9 / Thunderbolt 0・Almagest 1.3)
+  // 演出の数・最中のノーツの数では縛らない(2026-12-05 追記4 社長「演出が多いのが悪いんじゃなくて演出自体にわるいのがまざってる」)。演出1つずつは ⑧ が見る
+});
+function hellModelJudge(c){
+  const n=c.notes.map(x=>Number(x.timeMs)).filter(Number.isFinite).sort((a,b)=>a-b);
+  const first=n[0],last=n[n.length-1],sec=(last-first)/1000;
+  let max=0;for(let t=first;t<last;t+=500){let k=0;for(const x of n)if(x>=t&&x<t+4000)k++;max=Math.max(max,k);}
+  const ratio=max/(n.length/sec*4);
+  let rests=0;for(let i=1;i<n.length;i++)if(n[i]-n[i-1]>=1000)rests++;
+  const restPerMin=rests/(sec/60);
+  const DT=1000/120,ev=[];let e=null;
+  if(Array.isArray(c.scrollChanges)){
+    R.rhythmScrollSet(c.scrollChanges,FX_RULE.travel,c.scrollGroups);
+    for(let t=first;t<last-500;t+=DT){const v=(R.rhythmScrollPos(t+DT/2)-R.rhythmScrollPos(t-DT/2))/DT;if(v<FX_RULE.slow||v>FX_RULE.fast){if(!e||t-e.b>150){e={a:t,b:t};ev.push(e);}e.b=t;}}
+    R.rhythmScrollSet(null);
+  }
+  let places=0,prevEnd=-1e9;for(const x of ev){if(x.a-prevEnd>1500)places++;prevEnd=x.b;}
+  const fxNotes=n.filter(t=>ev.some(x=>t>=x.a&&t<=x.b+DT)).length;
+  const errs=[];
+  if(ratio<HELL_MODEL.peakRatio)errs.push(`密度の山が小さい(4秒の最多÷平均 ${ratio.toFixed(2)}・${HELL_MODEL.peakRatio}以上)`);
+  if(restPerMin<HELL_MODEL.restPerMin)errs.push(`休みが少ない(1秒以上の休み 1分に${restPerMin.toFixed(1)}回・${HELL_MODEL.restPerMin}回以上)`);
+  return {errs,ratio,restPerMin,places,fxNotes};
+}
+{
+  let locked=new Set();try{locked=new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT,'tools/mode/rhythm-released-chart-lock.json'),'utf8')).charts||{}));}catch(_){}
+  ok('⑨ 公開中の譜面の控えが読める',locked.size>0);
+  let fresh=0;
+  for(const [id,c] of Object.entries(R.hell||{})){
+    if(!c||!Array.isArray(c.notes)||c.notes.length<50||locked.has(`${id}/hell`))continue;
+    fresh++;const j=hellModelJudge(c);
+    ok(`⑨ ${id} HELL(作っている新曲): 手本の2曲に寄せた密度の山と休み`,!j.errs.length,j.errs.join(' / '));
+  }
+  const show=(id,j)=>`${id} 山${j.ratio.toFixed(2)} 休み${j.restPerMin.toFixed(1)}/分 演出${j.places}か所 最中${j.fxNotes}個`;
+  for(const id of ['sheriruth','grievous_lady']){const c=R.hell[id];const j=c&&hellModelJudge(c);ok(`⑨ 手本 ${id} HELL はこの範囲に入る`,!!j&&!j.errs.length,j?show(id,j)+' '+j.errs.join(' / '):'譜面が無い');}
+  for(const id of ['thunderbolt','almagest']){const c=R.hell[id];const j=c&&hellModelJudge(c);ok(`⑨ いまいちになった例 ${id} HELL はこの範囲で止まる`,!!j&&j.errs.length>0,j?show(id,j):'譜面が無い');}
+  if(process.env.VERBOSE)for(const id of ['evans','lamia','three_y_three_s','nnrt'])if(R.hell[id])console.log('   '+show(id,hellModelJudge(R.hell[id]))+' '+hellModelJudge(R.hell[id]).errs.join(' / '));
+  if(process.env.VERBOSE)console.log(`   ⑨ 作っている新曲の HELL: ${fresh}譜面`);
 }
 console.log(failed?`NG ${failed}件`:`OK: 速さの表 ${charts.length}譜面・ノーツ速度1〜12(公開中の既知の早触れ ${known}件・1コマの最大 ${(worstFrame*100).toFixed(1)}%)`);
 process.exit(failed?1:0);

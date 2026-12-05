@@ -25,3 +25,20 @@
 ふつうは効かない「保険」として入れた。
 
 データ: `data/heat-*.json|log`
+
+## ②-1 判定の字と押した光を「じゃましない形」に
+
+- 判定の字(`13-bgm-and-rhythm-settings.jsx` の `rhythmJudgeScaleStyle`): 設定「判定文字の大きさ」の各段を一回り小さく(おまかせ・標準 1→**0.8**・大 1.3→1.1・小 0.75→0.65)。保存の値と意味(大・標準・小)はそのまま
+- 置き場所(`30-rhythm-play.jsx`): 空中の無い譜面は判定線の 38px 上 → **道の 18% 上**(着く直前のノーツの通り道から外す)。空中のある譜面は今までどおり(地上と空中の線のあいだ)。デバッグの案A〜C(`RHYTHM_JUDGE_TEXT_POS`)は触っていない
+- 押した光の柱(`rhythm-mode.js` の `drawOneHit`): 上の角だけ丸めた長方形+縦のグラデーションの塗り → **奥ほど細く(上の端は6割)・左右の3割がぼける柔らかい柱を色ごとに1回焼いて drawImage 1回で貼る**(`hitBeamSprite`)。色の段は以前と同じ。ぴったりの MARVELOUS の虹も同じ作り。WebGL の描き方でも同じ絵を貼る
+- 止め絵: `shots/judge-before-*.png` / `shots/judge-after-*.png`(ワルキューレ MASTER 縦 40秒・NNRT HELL 横 50秒)
+- 動画(縦390・8秒): `judge-before-walkure-master-tate.mp4` / `judge-after-walkure-master-tate.mp4`
+- 重さ(NNRT HELL・密な30秒・CPU4倍): 1コマ平均 63.5 / 63.8ms(前・①-3 の「下げない」2回)→ **58.7ms**(後)。増えていない(ぶれの範囲)
+
+## ③-1 判定ごとに形の違う光
+
+- `rhythm-mode.js` の `drawJudgeShape`(`drawOneHit` から呼ぶ): MARVELOUS は床に寝かせた**二重の輪**(2本目は少し遅れて内側)、EXCELLENT は**細い輪1本**、GREAT は**小さな光の玉**がふくらんで消える。ぴったりの MARVELOUS は白金の輪
+- 作り: 輪・玉は色ごとに1回だけ焼き(`hitRingSprite`・`hitOrbSprite`)、毎コマは位置・大きさ・濃さだけ変えて drawImage(1打につき +1〜2回)。光の枠(`hitSlots`)の数の上限はそのまま。軽量モード・演出量「最小」は光自体が出ない。モンスターノーツ(big)・空中の奥までの柱(far)には足さない
+- 止め絵: `shots/shape-after-walkure-master-rings.png`(ワルキューレ MASTER 40.0〜40.25秒を 50ms ごと・判定線のまわりだけ)
+- 動画: `shape-after-walkure-master-tate.mp4`(前は `judge-after-walkure-master-tate.mp4` と同じ場面)
+- 重さ(NNRT HELL・密な30秒・CPU4倍): 1コマ平均 58.7ms(②-1 の後)→ **60.3ms**。ぶれの範囲

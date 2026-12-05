@@ -32,7 +32,8 @@ ok('上限は50%。これを超えると「まだ形が決まっていない」�
 ok('ライン・弾ける光・判定文字が同じ変数を見る',
   game.includes("bottom:'var(--mh-judgment-line-bottom,12%)'")
   // 地上の判定の文字は、既定(今の位置)が判定線の38px上。デバッグの切り替え(#2849 RHYTHM_JUDGE_TEXT_POS)の案A・Cは同じ変数から26%上。どちらも同じ変数を基準にする
-  &&game.includes("'calc(var(--mh-judgment-line-bottom,12%) + 26%)':'calc(var(--mh-judgment-line-bottom,12%) + 38px)'")
+  // 2026-12-05 r1205-066 ②-1: 空中の無い譜面は判定線の18%上(来るノーツを隠さない)。空中のある譜面は今までどおり38px上
+  &&game.includes("'calc(var(--mh-judgment-line-bottom,12%) + 26%)':!skyChart?'calc(var(--mh-judgment-line-bottom,12%) + 18%)':'calc(var(--mh-judgment-line-bottom,12%) + 38px)'")
   // 弾ける光は、空中のノーツのときだけ空中の判定線まで持ち上げる(--rhythm-hit-lift・地上は0%)。基準の変数は同じ
   &&data.includes('[data-rhythm-hit-effect]{position:absolute;bottom:calc(var(--mh-judgment-line-bottom,12%) + var(--rhythm-hit-lift,0%));'));
 // 2026-10-11 社長「地上は今まで通り、空中は地上と同じ仕組みを空中版の位置にする」:
