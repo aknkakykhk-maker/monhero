@@ -321,15 +321,11 @@ function AssistantLifeUiSettingRow() {
   return (
     <div data-assistant-life-ui-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
       <b className="block text-[13px] font-black text-slate-200">助手ライフの画面</b>
-      <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400">助手ライフの見た目を選びます。「前の画面」は、新しい機能が入らない前の形です。助手との仲良し度やごほうびは、どちらでも同じです。</p>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        {[{ on: true, label: '新しい画面', note: 'タブ4つ・おすすめ' }, { on: false, label: '前の画面', note: '今までの形' }].map(option => (
-          <button key={option.label} type="button" data-assistant-life-ui-setting-pick={option.on ? 'new' : 'old'} aria-pressed={v2 === option.on} onClick={() => pick(option.on)}
-            className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${v2 === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>
-            <span className="block">{option.label}</span>
-            <small className="mt-0.5 block text-[10px] font-bold opacity-80">{option.note}</small>
-          </button>))}
-      </div>
+      <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('助手ライフの見た目を選びます。「前の画面」は、新しい機能が入らない前の形です。助手との仲良し度やごほうびは、どちらでも同じです。')}</p>
+      {/* 2択は「へこむ切り替え」(ui-rules PARTS §10・r1205-064)。値と保存は前のまま */}
+      <SegSwitch items={[{ id: 'new', label: '新しい画面', attrs: { 'data-assistant-life-ui-setting-pick': 'new' } }, { id: 'old', label: '前の画面', attrs: { 'data-assistant-life-ui-setting-pick': 'old' } }]}
+        value={v2 === true ? 'new' : v2 === false ? 'old' : null} onChange={id => pick(id === 'new')} style={{ display: 'flex', width: '100%', marginTop: 8 }}/>
+      <p className="mt-1 h-4 truncate text-[11px] font-bold leading-4 text-slate-300">{v2 === true ? 'タブ4つ・おすすめ' : v2 === false ? '今までの形' : ''}</p>
     </div>);
 }
 

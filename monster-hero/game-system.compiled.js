@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2916a4875b34e2fe
+// source-sha256: 501a724d2fe2af1d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -572,7 +572,7 @@ const BATTLE_FX_SETTING_ITEMS = Object.freeze([{
 }, {
   key: 'countUp',
   title: '数字が増える動き',
-  desc: 'トレーニングの結果・WAVEリザルト・勝敗の画面などで、数字が元の値から新しい値へ増えていく動きです。オフにすると、最初から新しい値を出します。',
+  desc: 'トレーニングの結果・WAVEリザルト・勝敗の画面などで、数字が元の値から新しい値へ増えていく動きです。消すと、最初から新しい値を出します。',
   options: [{
     id: 'ON',
     label: '増える',
@@ -8914,6 +8914,25 @@ const Audio_ = (() => {
     "audio/se-bt-punch.mp3": "1665e058142a",
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
+    "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
+    "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
+    "audio/se-ms-cheer.mp3": "674795f6861d",
+    "audio/se-ms-cut-rise.mp3": "3c1b180bb900",
+    "audio/se-ms-dark.mp3": "9c1bd2496818",
+    "audio/se-ms-fanfare.mp3": "87e2fa7811eb",
+    "audio/se-ms-fire.mp3": "aa27d8c3a136",
+    "audio/se-ms-kiki-charge.mp3": "efbad691f5f6",
+    "audio/se-ms-kiki-hit.mp3": "e7d872622471",
+    "audio/se-ms-ko.mp3": "e55d203c0d7e",
+    "audio/se-ms-magic-l.mp3": "30681b04401a",
+    "audio/se-ms-magic-s.mp3": "4a377f945170",
+    "audio/se-ms-miss.mp3": "fd4abffe2d6e",
+    "audio/se-ms-slash-l.mp3": "6f7ea094393b",
+    "audio/se-ms-slash-s.mp3": "187b66145cc3",
+    "audio/se-ms-strike-l.mp3": "2b35673e98e5",
+    "audio/se-ms-strike-s.mp3": "5323808ea091",
+    "audio/se-ms-thunder.mp3": "89d64f5e9f81",
+    "audio/se-ms-water.mp3": "4370afbb690f",
     "audio/se-raid-bell.mp3": "e8fef734cfde",
     "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
     "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
@@ -13148,6 +13167,13 @@ const SuccessSound = (() => {
     bgm(sceneId, season);
     if (withSe) se(sceneId, opts && opts.delayMs);
   };
+  const seFile = src => {
+    try {
+      if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src);
+    } catch (_) {
+      return;
+    }
+  };
   return {
     enter,
     leave,
@@ -13157,6 +13183,7 @@ const SuccessSound = (() => {
     keep,
     se,
     sfx,
+    seFile,
     isActive: () => active
   };
 })();
@@ -17426,6 +17453,7 @@ const QUICK_RHYTHM_LINK_PUBLIC_RELEASE = true;
 const RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE = true;
 const RHYTHM_MULTI_PUBLIC_RELEASE = true;
 const BATTLE_FX_RENEW_PUBLIC_RELEASE = false;
+const MONSUC_FX_RENEW_PUBLIC_RELEASE = false;
 const FRIENDS_PUBLIC_RELEASE = true;
 const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
 const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
@@ -72724,12 +72752,13 @@ const SegSwitch = ({
   className: "mhg-seg",
   style: style,
   role: "group"
-}), (Array.isArray(items) ? items : []).map(it => React.createElement("button", {
+}), (Array.isArray(items) ? items : []).map(it => React.createElement("button", _extends({
   key: it.id,
-  type: "button",
+  type: "button"
+}, it.attrs || {}, {
   "aria-pressed": it.id === value,
   onClick: () => onChange && onChange(it.id)
-}, it.label)));
+}), it.label)));
 const PlaceHero = ({
   src,
   pos = '50% 40%',
@@ -72853,6 +72882,18 @@ const TempleStage = ({
   className: "mhp-hero-plate"
 }, plate) : null);
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
+const MB_SCENE_SRC = 'images/home/management-scene.webp';
+const MbBand = ({
+  plate = null
+}) => React.createElement(PlaceHero, {
+  src: MB_SCENE_SRC,
+  pos: "50% 14%",
+  className: "band w-full max-w-md mx-auto",
+  "data-mb-hero": true
+}, plate ? React.createElement("div", {
+  className: "mhp-hero-plate wood"
+}, plate) : null);
+const MB_CARD_CLASS = 'mh-mb-card w-full rounded-2xl border p-2 flex flex-col items-center gap-1 select-none';
 const PLACE_ROOM_CSS = `
   /* 場所の中の画面(2026-12-06 r1206-003): 絵の帯と、素材の色の選ぶ札(PlaceCard)。色は .mhp-tile の --pt-* と同じ */
   .mhp-hero.band { height: clamp(84px, 14vh, 120px); }
@@ -72902,6 +72943,15 @@ const PLACE_ROOM_CSS = `
   .mhp-plate-row b { font-size: 13px; font-weight: 900; }
   .mhp-plate-row .is-short { color: #b91c1c; }
   .mhp-plate-row > span { display: inline-flex; align-items: center; gap: 4px; }
+  /* M/B管理の中の一覧の札(2026-12-06 r1206-006): ふちを木の色に・地を温かい暗さに。押すと沈む(縮まない)。選んだ札は黄(決まり §6) */
+  .mh-mb-card { position: relative; border-color: rgba(243, 211, 164, .30); background: #1c1714; box-shadow: 0 3px 0 #0b0806; margin-bottom: 3px;
+    transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden; }
+  .mh-mb-card:enabled:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b0806; }
+  .mh-mb-card.is-tap::after { content: ''; position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: linear-gradient(135deg, transparent 0 50%, #f3d3a4 50% 100%); pointer-events: none; }
+  .mh-mb-card[aria-pressed="true"], .mh-mb-card.is-on { border-width: 2px; padding: 7px; border-color: #fde047; background: #2a2618; }
+  .mh-mb-card.is-masu:not([aria-pressed="true"]) { border-color: rgba(244, 114, 182, .38); }
+  .mh-mb-check { position: absolute; left: 4px; top: 4px; z-index: 10; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 999px; background: #fde047; color: #1c1714; }
+  .mh-mb-slot { box-sizing: border-box; border: 1px solid rgba(243, 211, 164, .30); background: #1c1714; box-shadow: inset 0 2px 0 #00000059; color: rgba(243, 211, 164, .55); }
   .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
   .mh-temple-card.is-on,
   .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
@@ -74686,32 +74736,27 @@ const timeOfDayLabelAt = (now = Date.now()) => timeOfDayAt(now).label;
 const TimeOfDaySettingsPanel = () => {
   const st = useTimeOfDay();
   const row = (key, title, desc) => React.createElement("div", {
-    className: "flex items-center gap-3 mt-2"
-  }, React.createElement("div", {
-    className: "min-w-0 flex-1"
-  }, React.createElement("b", {
-    className: "block text-[12px] font-black text-slate-200"
-  }, title), React.createElement("p", {
-    className: "text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_LABEL_STYLE
-  }, jaWrap(desc))), React.createElement("div", {
-    className: "flex shrink-0 gap-1"
-  }, ['on', 'off'].map(v => React.createElement("button", {
-    key: v,
-    type: "button",
-    "data-time-of-day-setting": `${key}-${v}`,
-    "aria-pressed": st.settings[key] === v,
-    onClick: () => timeOfDaySetSettings({
-      [key]: v
+    className: "mt-2"
+  }, React.createElement(LampToggle, {
+    "data-time-of-day-setting": key,
+    on: st.settings[key] === 'on',
+    onChange: on => timeOfDaySetSettings({
+      [key]: on ? 'on' : 'off'
     }),
-    className: `min-h-[36px] min-w-[44px] rounded-xl border px-2 text-[11px] font-black ${st.settings[key] === v ? 'border-amber-300 bg-amber-300 text-slate-950' : 'border-slate-600 bg-slate-800 text-slate-300'}`
-  }, v === 'on' ? '入' : '切'))));
+    label: title,
+    style: {
+      width: '100%'
+    }
+  }), React.createElement("p", {
+    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
+    style: JA_LABEL_STYLE
+  }, jaWrap(desc)));
   return React.createElement("div", {
     "data-time-of-day-settings": true,
     className: `${SCREEN_PANEL_CLASS} w-full text-left`
   }, React.createElement("b", {
     className: "block text-[13px] font-black text-slate-200"
-  }, st.slot.icon, " 時間帯"), row('mood', '時間帯で雰囲気を変える', '日本時間に合わせて、朝・昼・夕・夜で背景の色が変わります。'), row('clock', 'いまの時刻を出す', 'ホームとプロフィールに、いまの時刻(日本時間)を小さく出します。'));
+  }, "時間帯"), row('mood', '時間帯で雰囲気を変える', '日本時間に合わせて、朝・昼・夕・夜で背景の色が変わります。'), row('clock', 'いまの時刻を出す', 'ホームとプロフィールに、いまの時刻(日本時間)を小さく出します。'));
 };
 const GROWTH_FX_KINDS = Object.freeze({
   bond: {
@@ -76493,6 +76538,62 @@ function SettingsMenuLink({
     className: "shrink-0 opacity-60"
   }));
 }
+function SettingsChoice({
+  title,
+  desc = null,
+  items,
+  value,
+  onChange,
+  children = null,
+  ...rest
+}) {
+  const list = Array.isArray(items) ? items : [];
+  const picked = list.find(o => o.id === value);
+  return React.createElement("div", rest, React.createElement("b", {
+    className: "block text-[13px] font-black text-slate-200"
+  }, title), desc && React.createElement("p", {
+    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
+    style: JA_WRAP_STYLE
+  }, desc), children, React.createElement(SegSwitch, {
+    items: list.map(o => ({
+      id: o.id,
+      label: o.label,
+      attrs: o.attrs
+    })),
+    value: value,
+    onChange: onChange,
+    style: {
+      display: 'flex',
+      width: '100%',
+      marginTop: 8
+    }
+  }), React.createElement("p", {
+    "data-settings-choice-note": true,
+    className: "mt-1 h-4 truncate text-[11px] font-bold leading-4 text-slate-300"
+  }, picked ? picked.note : ''));
+}
+function SettingsLamp({
+  label,
+  desc = null,
+  on,
+  onChange,
+  lampAttrs = {},
+  disabled = false,
+  ...rest
+}) {
+  return React.createElement("div", rest, React.createElement(LampToggle, _extends({}, lampAttrs, {
+    on: !!on,
+    onChange: onChange,
+    label: label,
+    disabled: disabled,
+    style: {
+      width: '100%'
+    }
+  })), desc && React.createElement("p", {
+    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
+    style: JA_WRAP_STYLE
+  }, desc));
+}
 function AssetDownloadPage({
   onBack
 }) {
@@ -76592,30 +76693,17 @@ function AssetDownloadPage({
       },
       className: "min-h-[48px] rounded-xl border border-red-500/40 bg-red-950/50 px-2 text-[12px] font-black text-red-200 active:scale-95 disabled:opacity-40"
     }, "端末から消す")));
-  }), React.createElement("section", {
+  }), React.createElement(SettingsLamp, {
     "data-asset-auto": true,
-    className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "自動ダウンロード"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('よく使う画像と、選んだ曲・遊んだ曲を、すきまの時間に少しずつ入れます。演奏中は止まり、モバイル回線では控えめです。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-2 gap-2"
-  }, [{
-    id: true,
-    label: 'する'
-  }, {
-    id: false,
-    label: 'しない'
-  }].map(option => React.createElement("button", {
-    key: String(option.id),
-    type: "button",
-    "data-asset-auto-option": String(option.id),
-    "aria-pressed": asset.auto === option.id,
-    onClick: () => asset.setAuto(option.id),
-    className: `min-h-[48px] rounded-xl px-1 py-1.5 text-[12px] font-black active:scale-95 ${asset.auto === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, option.label)))), React.createElement("p", {
+    className: `${SCREEN_PANEL_CLASS} w-full text-left`,
+    label: "自動ダウンロード",
+    desc: jaWrap('よく使う画像と、選んだ曲・遊んだ曲を、すきまの時間に少しずつ入れます。演奏中は止まり、モバイル回線では控えめです。'),
+    on: asset.auto === true,
+    onChange: on => asset.setAuto(on),
+    lampAttrs: {
+      'data-asset-auto-lamp': asset.auto === true ? 'on' : 'off'
+    }
+  }), React.createElement("p", {
     "data-asset-usage": true,
     className: `${SCREEN_PANEL_CLASS} w-full text-left text-[10px] font-bold leading-relaxed text-slate-400`
   }, Number.isFinite(usage) ? `このゲームがこの端末で使っている容量: 約${formatAssetMB(usage)}。` : '', "しばらく遊ばないと、端末が空きを作るために消すことがあります。消えても、開いたときにネットから読み込むので遊べます。セーブデータはここでは消えません。")));
@@ -76670,74 +76758,66 @@ function SettingsScreen({
     }, React.createElement("section", {
       "data-battle-settings": true,
       className: `${SCREEN_PANEL_CLASS} w-full text-left space-y-3`
-    }, React.createElement("div", {
-      "data-battle-screen-setting": true
-    }, React.createElement("b", {
-      className: "block text-[13px] font-black text-slate-200"
-    }, "タクティクスバトル画面"), React.createElement("p", {
-      className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-      style: JA_WRAP_STYLE
-    }, jaWrap('タクティクスバトルの表示を選びます。通常のクラシックバトルには影響しません。戦闘ルールは旧／新で共通です。')), React.createElement("div", {
-      className: "mt-2 grid grid-cols-2 gap-2"
-    }, BATTLE_SCREEN_STYLE_LABELS.map(option => React.createElement("button", {
-      key: option.id,
-      type: "button",
-      "data-battle-screen-style": option.id,
-      "aria-pressed": battleScreenStyle === option.id,
-      onClick: () => onChangeBattleScreenStyle(option.id),
-      className: `flex min-h-[58px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[10px] font-black leading-tight active:scale-95 ${battleScreenStyle === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-    }, React.createElement("span", {
-      className: "block"
-    }, option.label), React.createElement("small", {
-      className: "mt-0.5 block text-[9px] font-bold opacity-80"
-    }, option.note))))), React.createElement("div", {
+    }, React.createElement(SettingsChoice, {
+      "data-battle-screen-setting": true,
+      title: "タクティクスバトル画面",
+      desc: jaWrap('タクティクスバトルの表示を選びます。通常のクラシックバトルには影響しません。戦闘ルールは旧／新で共通です。'),
+      items: BATTLE_SCREEN_STYLE_LABELS.map(o => ({
+        ...o,
+        attrs: {
+          'data-battle-screen-style': o.id
+        }
+      })),
+      value: battleScreenStyle,
+      onChange: onChangeBattleScreenStyle
+    }), React.createElement(SettingsChoice, {
       "data-battle-card-look-setting": true,
-      className: "border-t border-white/10 pt-3"
-    }, React.createElement("b", {
-      className: "block text-[13px] font-black text-slate-200"
-    }, "行動カードの見た目"), React.createElement("p", {
-      className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-      style: JA_WRAP_STYLE
-    }, jaWrap('タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。')), React.createElement("div", {
-      className: "mt-2 grid grid-cols-2 gap-2"
-    }, BATTLE_CARD_LOOKS.map(option => React.createElement("button", {
-      key: option.id,
-      type: "button",
-      "data-battle-card-look": option.id,
-      "aria-pressed": battleCardLook === option.id,
-      onClick: () => setBattleCardLook(BATTLE_CARD_LOOK.set(option.id)),
-      className: `flex min-h-[58px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[10px] font-black leading-tight active:scale-95 ${battleCardLook === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-    }, React.createElement("span", {
-      className: "block"
-    }, option.label), React.createElement("small", {
-      className: "mt-0.5 block text-[9px] font-bold opacity-80"
-    }, option.note))))), BATTLE_FX_SETTING_ITEMS.map(item => {
+      className: "border-t border-white/10 pt-3",
+      title: "行動カードの見た目",
+      desc: jaWrap('タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。'),
+      items: BATTLE_CARD_LOOKS.map(o => ({
+        ...o,
+        attrs: {
+          'data-battle-card-look': o.id
+        }
+      })),
+      value: battleCardLook,
+      onChange: id => setBattleCardLook(BATTLE_CARD_LOOK.set(id))
+    }), BATTLE_FX_SETTING_ITEMS.map(item => {
       const current = normalizeBattleFxSettings(battleFxSettings)[item.key];
-      return React.createElement("div", {
+      const isLamp = item.options.length === 2 && item.options.every(o => o.id === 'ON' || o.id === 'OFF');
+      if (isLamp) {
+        return React.createElement(SettingsLamp, {
+          key: item.key,
+          "data-battle-fx-setting": item.key,
+          className: "border-t border-white/10 pt-3",
+          label: item.title,
+          desc: helpWrap(item.desc),
+          on: current === 'ON',
+          onChange: on => onChangeBattleFxSetting(item.key, on ? 'ON' : 'OFF'),
+          lampAttrs: {
+            'data-battle-fx-lamp': item.key
+          }
+        });
+      }
+      return React.createElement(SettingsChoice, {
         key: item.key,
         "data-battle-fx-setting": item.key,
-        className: "border-t border-white/10 pt-3"
-      }, React.createElement("b", {
-        className: "block text-[13px] font-black text-slate-200"
-      }, item.title), React.createElement("p", {
-        className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400"
-      }, helpWrap(item.desc)), item.key === 'load' && battleFxAutoLoad && battleFxAutoLoad !== current && React.createElement("p", {
+        className: "border-t border-white/10 pt-3",
+        title: item.title,
+        desc: helpWrap(item.desc),
+        items: item.options.map(o => ({
+          ...o,
+          attrs: {
+            'data-battle-fx-option': o.id
+          }
+        })),
+        value: current,
+        onChange: id => onChangeBattleFxSetting(item.key, id)
+      }, item.key === 'load' && battleFxAutoLoad && battleFxAutoLoad !== current && React.createElement("p", {
         "data-battle-fx-auto-note": true,
         className: "mt-1 rounded-lg border border-amber-400/40 bg-amber-950/30 px-2 py-1 text-[10px] font-bold leading-relaxed text-amber-100"
-      }, "かくつきが続いたので、いまは「", (item.options.find(o => o.id === battleFxAutoLoad) || {}).label, "」で表示しています。アプリを開き直すか、ここで選び直すと元に戻ります。"), React.createElement("div", {
-        className: "mt-2 grid grid-cols-2 gap-2"
-      }, item.options.map(option => React.createElement("button", {
-        key: option.id,
-        type: "button",
-        "data-battle-fx-option": option.id,
-        "aria-pressed": current === option.id,
-        onClick: () => onChangeBattleFxSetting(item.key, option.id),
-        className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${current === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-      }, React.createElement("span", {
-        className: "block"
-      }, option.label), React.createElement("small", {
-        className: "mt-0.5 block text-[10px] font-bold opacity-80"
-      }, option.note)))));
+      }, "かくつきが続いたので、いまは「", (item.options.find(o => o.id === battleFxAutoLoad) || {}).label, "」で表示しています。アプリを開き直すか、ここで選び直すと元に戻ります。"));
     }))));
   }
   return React.createElement("div", {
@@ -76829,107 +76909,54 @@ function SettingsScreen({
   }), React.createElement("div", {
     "data-update-notice-setting": true,
     className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "新しいバージョンのお知らせ"), React.createElement("p", {
+  }, React.createElement(SettingsChoice, {
+    title: "新しいバージョンのお知らせ",
+    desc: jaWrap('新しいバージョンが出たときに画面へ出るお知らせです。「出さない」を選んでも、上の「ゲームを更新」からいつでも更新できます。'),
+    items: UPDATE_NOTICE_STYLE_LABELS.map(o => ({
+      ...o,
+      attrs: {
+        'data-update-notice-style': o.id
+      }
+    })),
+    value: updateNoticeStyle,
+    onChange: onChangeUpdateNoticeStyle
+  }), React.createElement("p", {
     className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('新しいバージョンが出たときに画面へ出るお知らせです。「小さく」にすると端に小さく出ます。「出さない」を選んでも、上の「ゲームを更新」からいつでも更新できます。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-3 gap-2"
-  }, UPDATE_NOTICE_STYLE_LABELS.map(option => React.createElement("button", {
-    key: option.id,
-    type: "button",
-    "data-update-notice-style": option.id,
-    "aria-pressed": updateNoticeStyle === option.id,
-    onClick: () => onChangeUpdateNoticeStyle(option.id),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${updateNoticeStyle === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note)))), React.createElement("p", {
-    className: "mt-2 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('モンヒロビートの演奏中は、どの設定でも出ません（レーンの上に重なってしまうため）。曲が終わってから出ます。'))), React.createElement("div", {
+  }, jaWrap('モンヒロビートの演奏中は、どの設定でも出ません（レーンの上に重なってしまうため）。曲が終わってから出ます。'))), React.createElement(SettingsChoice, {
     "data-assistant-bubble-setting": true,
-    className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "助手のひとこと"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('画面の上に出る助手の吹き出しです。「1日1回」にすると、同じ画面のひとことは1日1回だけ出ます(朝4:00で戻ります)。「出さない」にしても、初めての案内やHOMEの助手、新しい機能のお知らせは出ます。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-3 gap-2"
-  }, ASSISTANT_BUBBLE_MODE_LABELS.map(option => React.createElement("button", {
-    key: option.id,
-    type: "button",
-    "data-assistant-bubble-mode": option.id,
-    "aria-pressed": assistantBubble.mode === option.id,
-    onClick: () => ASSISTANT_BUBBLE_STORE.setMode(option.id),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${assistantBubble.mode === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note))))), React.createElement("div", {
+    className: `${SCREEN_PANEL_CLASS} w-full text-left`,
+    title: "助手のひとこと",
+    desc: jaWrap('画面の上に出る助手の吹き出しです。「1日1回」にすると、同じ画面のひとことは1日1回だけ出ます(朝4:00で戻ります)。「出さない」にしても、初めての案内やHOMEの助手、新しい機能のお知らせは出ます。'),
+    items: ASSISTANT_BUBBLE_MODE_LABELS.map(o => ({
+      ...o,
+      attrs: {
+        'data-assistant-bubble-mode': o.id
+      }
+    })),
+    value: assistantBubble.mode,
+    onChange: id => ASSISTANT_BUBBLE_STORE.setMode(id)
+  }), React.createElement(SettingsLamp, {
     "data-home-assistant-comment-setting": true,
-    className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "ホームの助手コメント"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ホーム画面の上に出る助手の吹き出しです。はじめは「切」で、助手の顔だけが出ます(顔を押すと吹き出しが開きます)。「入」にすると、いつも吹き出しが出ます。新しい機能のお知らせは、これまでどおり出ます。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-2 gap-2"
-  }, [{
-    on: false,
-    label: '切',
-    note: '顔だけ(初めの形)'
-  }, {
-    on: true,
-    label: '入',
-    note: '吹き出しを出す'
-  }].map(option => React.createElement("button", {
-    key: option.label,
-    type: "button",
-    "data-home-assistant-comment": option.on ? 'on' : 'off',
-    "aria-pressed": homeComment.on === option.on,
-    onClick: () => HOME_ASSISTANT_COMMENT_STORE.setOn(option.on),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${homeComment.on === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note))))), peerAuto && typeof assistantPeerEnabled === 'function' && assistantPeerEnabled() && React.createElement("div", {
+    className: `${SCREEN_PANEL_CLASS} w-full text-left`,
+    label: "ホームの助手コメント",
+    desc: jaWrap('ホーム画面の上に出る助手の吹き出しです。はじめは消えていて、助手の顔だけが出ます(顔を押すと吹き出しが開きます)。灯すと、いつも吹き出しが出ます。新しい機能のお知らせは、これまでどおり出ます。'),
+    on: homeComment.on,
+    onChange: on => HOME_ASSISTANT_COMMENT_STORE.setOn(on),
+    lampAttrs: {
+      'data-home-assistant-comment': homeComment.on ? 'on' : 'off'
+    }
+  }), peerAuto && typeof assistantPeerEnabled === 'function' && assistantPeerEnabled() && React.createElement(SettingsLamp, {
     "data-assistant-peer-auto-setting": true,
-    className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "助手どうしの会話を自動で進める"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('助手たちの掛け合いや特別なお話、助手ライフの場面の言葉の進め方です。「切」のときは、タップするまで次へ進みません。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-2 gap-2"
-  }, [{
-    on: false,
-    label: '切',
-    note: 'タップで次へ'
-  }, {
-    on: true,
-    label: '入',
-    note: '自動で進む'
-  }].map(option => React.createElement("button", {
-    key: option.label,
-    type: "button",
-    "data-assistant-peer-auto": option.on ? 'on' : 'off',
-    "aria-pressed": peerAuto.on === option.on,
-    onClick: () => ASSISTANT_PEER_AUTO_STORE.setOn(option.on),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${peerAuto.on === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note))))), typeof AssistantLifeUiSettingRow === 'function' && React.createElement(AssistantLifeUiSettingRow, null), React.createElement("div", {
+    className: `${SCREEN_PANEL_CLASS} w-full text-left`,
+    label: "助手どうしの会話を自動で進める",
+    desc: jaWrap('助手たちの掛け合いや特別なお話、助手ライフの場面の言葉の進め方です。消えているときは、タップするまで次へ進みません。'),
+    on: peerAuto.on,
+    onChange: on => ASSISTANT_PEER_AUTO_STORE.setOn(on),
+    lampAttrs: {
+      'data-assistant-peer-auto': peerAuto.on ? 'on' : 'off'
+    }
+  }), typeof AssistantLifeUiSettingRow === 'function' && React.createElement(AssistantLifeUiSettingRow, null), React.createElement("div", {
     className: "border-t border-white/10 pt-6 space-y-3"
   }, React.createElement("div", {
     className: "text-center text-[10px] font-mono text-slate-400"
@@ -82796,7 +82823,9 @@ function MasuMonsScreen({
   }, React.createElement(AssistantBubble, {
     scene: "masuList",
     compact: true
-  })), React.createElement(ScreenLead, null, "勇者モンをラン終了時に登録すると、ここに並びます。編成画面で選ぶと次の周回で使えます(同じ種は1体まで)。"), renderMonsterSortFilterBar({
+  })), React.createElement(MbBand, {
+    plate: React.createElement(React.Fragment, null, React.createElement("span", null, "マスモン ", React.createElement("b", null, masuMons.length), "体"), React.createElement("span", null, "編成は同じ種1体まで"))
+  }), renderMonsterSortFilterBar({
     singleType: true
   }), React.createElement("div", {
     className: SCREEN_LIST_CLASS
@@ -82811,30 +82840,33 @@ function MasuMonsScreen({
           draggable: false,
           className: "mx-auto block rounded-full border-2 border-white/15 bg-slate-800/60 opacity-70",
           style: {
-            width: 'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',
-            height: 'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',
+            width: 'clamp(72px,calc(var(--mh-vh, 100svh) - 540px),300px)',
+            height: 'clamp(72px,calc(var(--mh-vh, 100svh) - 540px),300px)',
             objectFit: 'cover'
           }
         }),
         lines: masuMons.length === 0 ? ['まだマスモンがいません。', '勇者モンでランを終えると登録できます。'] : ['表示設定で対象が全てオフになっています。']
       }))
     );
+    const anyActive = monsterDisplayFlags.active && entries.some(e => e.active);
     return React.createElement("div", {
-      className: "grid grid-cols-3 gap-2.5 pb-4"
+      className: "grid grid-cols-3 gap-2 pb-4"
     }, entries.map(e => {
       const masu = e.masu,
         base = e.base;
       return React.createElement("button", {
         key: e.key,
+        type: "button",
         onClick: () => onOpenDetail(masu),
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-white/10 bg-slate-900`
+        className: `${MB_CARD_CLASS} is-tap is-masu`
       }, renderMonsterCardBody({
         masu,
         base,
         nameBand: true,
-        status: monsterDisplayFlags.active && e.active ? React.createElement("span", {
-          className: "text-[10px] font-black px-1.5 py-0.5 rounded-full bg-pink-500 text-white"
+        big: true,
+        status: anyActive ? React.createElement("span", {
+          className: `text-[11px] font-black leading-none ${e.active ? 'text-indigo-200' : 'invisible'}`
         }, "編成中") : null
       }));
     }));
@@ -117922,13 +117954,13 @@ const RaidJackRewardRow = ({
   className: "text-[10px] font-black leading-tight text-orange-200",
   style: JA_WRAP_STYLE
 }, jaWrap(label)), note && React.createElement("div", {
-  className: "text-[8px] leading-tight text-slate-400"
+  className: "text-[10px] leading-tight text-slate-400"
 }, note)), React.createElement("div", {
   className: "min-w-0 flex-1"
 }, React.createElement(RaidJackRewardChips, {
   reward: reward
 })), got && React.createElement("span", {
-  className: "shrink-0 rounded-full bg-emerald-700 px-1.5 py-0.5 text-[8px] font-black text-white"
+  className: "shrink-0 rounded-full bg-emerald-700 px-1.5 py-0.5 text-[10px] font-black text-white"
 }, "ギフトに届いた"));
 const RaidJackTierRewards = ({
   kind,
@@ -117955,12 +117987,12 @@ const RaidJackTierRewards = ({
       got: have.includes(raidJackPlaceId(raidJackClaimId('rank_a', index), k + 1))
     })), have.includes(raidJackClaimId('rank_a', index)) && !RW.aRank[index].some((r, k) => have.includes(raidJackPlaceId(raidJackClaimId('rank_a', index), k + 1))) && React.createElement("div", {
       "data-raid-jack-rank-note": "delivered",
-      className: "mt-1 rounded-lg bg-emerald-950/40 px-2 py-1 text-[9px] font-black text-emerald-200"
+      className: "mt-1 rounded-lg bg-emerald-950/40 px-2 py-1 text-[10px] font-black text-emerald-200"
     }, "順位の報酬は、ギフトに届いています(何位かは、ギフトの名前で分かります)"), have.includes(raidJackNoneId(raidJackClaimId('rank_a', index))) && React.createElement("div", {
       "data-raid-jack-rank-note": "none",
-      className: "mt-1 rounded-lg bg-slate-800/60 px-2 py-1 text-[9px] font-black text-slate-300"
+      className: "mt-1 rounded-lg bg-slate-800/60 px-2 py-1 text-[10px] font-black text-slate-300"
     }, "この段階では、順位の報酬の対象(5位まで)になりませんでした"), React.createElement("div", {
-      className: "mt-1 text-[9px] text-slate-400"
+      className: "mt-1 text-[10px] text-slate-400"
     }, index === ev.aTiers.length - 1 ? `${ev.lastTierWord}の貢献順位は、期間の終わり(${ev.endLabel})に確定してギフトで届きます。` : '倒したときに順位が確定して、ギフトで届きます。'));
   }
   return React.createElement("div", {
@@ -117972,7 +118004,7 @@ const RaidJackTierRewards = ({
     reward: RW.bClear[index],
     got: have.includes(raidJackClaimId('clear_b', index))
   }), React.createElement("div", {
-    className: "mt-1 text-[9px] text-slate-400"
+    className: "mt-1 text-[10px] text-slate-400"
   }, "倒した直後にギフトで届きます。順位の報酬は、全難易度の累計ダメージで決まります(報酬一覧)。"));
 };
 const RaidJackRewardList = ({
@@ -118048,7 +118080,7 @@ const RaidJackRewardList = ({
     reward: r,
     got: have.includes(raidJackPlaceId(raidJackClaimId('final_b'), k + 1))
   })), React.createElement("div", {
-    className: "mt-1 text-[9px] text-slate-400"
+    className: "mt-1 text-[10px] text-slate-400"
   }, "期間の終わり(", ev.endLabel, ")に確定して、ギフトで届きます。")), React.createElement("div", {
     className: "rounded-2xl border border-white/10 bg-black/30 p-3 text-[10px] leading-relaxed text-slate-300"
   }, "🔮 魂格の結晶は、マスモンの魂格特性の画面で使うと、そのマスモンの魂格Pが1個につき+1されます。", React.createElement("br", null), "🌈 虹の超越の実は、超越強化で超越ポイント+1に変えられます。")));
@@ -118326,17 +118358,17 @@ const RAID_WAY_BUTTONS = Object.freeze({
   battle: {
     label: 'バトルで',
     data: 'data-raid-jack-challenge',
-    tone: 'border-orange-300/70 bg-orange-700'
+    img: 'images/home/facility-battle.webp'
   },
   rhythm: {
     label: 'モンヒロビートで',
     data: 'data-raid-jack-challenge-rhythm',
-    tone: 'border-fuchsia-300/70 bg-fuchsia-800'
+    img: 'images/home/facility-beat.webp'
   },
   card: {
     label: 'バトルカードで',
     data: 'data-raid-challenge-card',
-    tone: 'border-sky-300/70 bg-sky-800'
+    img: 'images/home/facility-card.webp'
   }
 });
 const RaidJackScreen = ({
@@ -118494,17 +118526,29 @@ const RaidJackScreen = ({
     "data-raid-jack-guide-close": true,
     onClick: onDismissGuide,
     className: "mt-1 w-full min-h-[44px] rounded-xl border border-orange-300/50 bg-orange-950/40 text-[12px] font-black text-orange-100 active:scale-95"
-  }, "分かった")), React.createElement(ScreenTabs, {
-    items: [{
-      id: 'a',
-      label: 'レイドバトル'
-    }, {
-      id: 'b',
-      label: 'グランドスラム'
-    }],
-    value: tab,
-    onChange: setTab
-  }), compact ? React.createElement("div", {
+  }, "分かった")), React.createElement("div", {
+    role: "tablist",
+    "data-raid-mode-switch": true,
+    className: "mhg-seg mb-2 shrink-0",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)',
+      width: '100%'
+    }
+  }, [{
+    id: 'a',
+    label: 'レイドバトル'
+  }, {
+    id: 'b',
+    label: 'グランドスラム'
+  }].map(it => React.createElement("button", {
+    key: it.id,
+    type: "button",
+    role: "tab",
+    "aria-selected": tab === it.id,
+    "aria-pressed": tab === it.id,
+    onClick: () => setTab(it.id)
+  }, it.label))), compact ? React.createElement("div", {
     "data-raid-compact-bar": true,
     className: "mb-1.5 flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-black/30 py-1 pl-2.5 pr-1 text-[10px] text-slate-100"
   }, React.createElement("div", {
@@ -118531,18 +118575,14 @@ const RaidJackScreen = ({
     "data-raid-jack-ranking-open": true,
     onClick: () => setShowRanking(true),
     "aria-label": "ランキング",
-    className: "min-h-[44px] w-[48px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95"
-  }, React.createElement("span", {
-    className: "block text-[14px]"
-  }, "🏆"), "順位"), React.createElement("button", {
+    className: "min-h-[44px] w-[44px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95"
+  }, "順位"), React.createElement("button", {
     type: "button",
     "data-raid-jack-reward-list-open-top": true,
     onClick: () => setShowRewards(true),
     "aria-label": "報酬一覧",
-    className: "min-h-[44px] w-[48px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95"
-  }, React.createElement("span", {
-    className: "block text-[14px]"
-  }, "🎁"), "報酬")) : React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "min-h-[44px] w-[44px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95"
+  }, "報酬")) : React.createElement(React.Fragment, null, React.createElement("div", {
     className: "mb-2 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[11px] text-slate-100"
   }, React.createElement("div", null, React.createElement("div", {
     className: "font-black text-orange-200"
@@ -118559,7 +118599,7 @@ const RaidJackScreen = ({
     onClick: buy,
     className: "min-h-[44px] shrink-0 rounded-xl border border-amber-400/60 bg-amber-950/40 px-3 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:border-white/15 disabled:bg-slate-900 disabled:text-slate-400"
   }, "1回追加", React.createElement("br", null), React.createElement("small", {
-    className: "text-[9px] opacity-80"
+    className: "text-[10px] opacity-80"
   }, "ビートP ", Number(ev.extraCost).toLocaleString(), "(所持 ", (Number(beatPoints) || 0).toLocaleString(), ")"))), React.createElement("div", {
     className: "mb-2 grid shrink-0 grid-cols-2 gap-2"
   }, React.createElement("button", {
@@ -118567,12 +118607,12 @@ const RaidJackScreen = ({
     "data-raid-jack-ranking-open": true,
     onClick: () => setShowRanking(true),
     className: "min-h-[44px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
-  }, "🏆 ランキング"), React.createElement("button", {
+  }, "ランキング"), React.createElement("button", {
     type: "button",
     "data-raid-jack-reward-list-open-top": true,
     onClick: () => setShowRewards(true),
     className: "min-h-[44px] rounded-xl border border-orange-300/60 bg-orange-950/50 px-3 text-[12px] font-black text-orange-100 active:scale-95"
-  }, "🎁 報酬一覧"))), message && React.createElement("div", {
+  }, "報酬一覧"))), message && React.createElement("div", {
     className: "mb-2 shrink-0 text-center text-[11px] font-black text-amber-200",
     role: "status"
   }, message), totals === null && React.createElement("div", {
@@ -118584,6 +118624,8 @@ const RaidJackScreen = ({
     className: "py-6 text-center text-[11px] text-slate-300"
   }, "読み込み中…"), !(tab === 'a' && totals === undefined) && tiers.map((t, i) => {
     const isOpen = unlocked(i);
+    const firstLocked = tiers.findIndex((_, k) => !unlocked(k));
+    const quiet = !isOpen && i !== current;
     const left = tab === 'a' ? Math.max(0, t.hp - aTotalOf(i)) : t.hp;
     const done = tab === 'a' ? aDefeated(i) : state.b.defeated.includes(t.id);
     const isPumpkin = tab === 'a' && i === tiers.length - 1 && done;
@@ -118596,11 +118638,11 @@ const RaidJackScreen = ({
         ...prev,
         [tab]: i
       })),
-      className: `flex w-full items-center rounded-2xl border-2 text-left active:scale-[0.99] ${compact ? 'gap-2 px-2 py-1' : 'gap-3 p-2'} ${on ? 'border-orange-300 bg-orange-950/40' : 'border-white/10 bg-slate-900/60'}`
+      className: `flex w-full items-center rounded-2xl text-left active:translate-y-[1px] ${compact ? 'gap-2 px-2 py-1' : 'gap-3 p-2'} ${quiet ? 'min-h-[44px] py-0.5' : ''} ${on ? 'border-2 border-[#fde047] bg-orange-950/40' : 'border border-white/10 bg-slate-900/60'}`
     }, React.createElement("span", {
       "data-jack-aura": ev.aura && isOpen && !isPumpkin ? i + 1 : undefined,
       "data-raid-pumpkin": isPumpkin ? 'true' : undefined,
-      className: `relative block shrink-0 ${compact ? 'h-11 w-12' : 'h-14 w-16'}`
+      className: `relative block shrink-0 ${on ? compact ? 'h-14 w-16' : 'h-[72px] w-20' : quiet ? compact ? 'h-8 w-12' : 'h-10 w-16' : compact ? 'h-11 w-12' : 'h-14 w-16'}`
     }, ev.aura && isOpen && !isPumpkin && React.createElement(JackAuraLayer, {
       tier: i + 1,
       limit: 8
@@ -118611,7 +118653,7 @@ const RaidJackScreen = ({
     }) : React.createElement("img", {
       src: ev.bossImg(),
       alt: "",
-      className: `relative object-contain ${compact ? 'h-11 w-12' : 'h-14 w-16'}`,
+      className: "relative mx-auto h-full w-full object-contain",
       style: isOpen ? ev.aura ? {
         filter: raidJackAuraGlowFilter(i + 1, 0.4)
       } : undefined : {
@@ -118625,7 +118667,7 @@ const RaidJackScreen = ({
     }, React.createElement("span", {
       className: "truncate text-[13px] font-black text-white"
     }, i + 1, ". ", isPumpkin ? ev.afterBoss.name : raidTierNameOf(ev, tab, i, lockedOf)), React.createElement("span", {
-      className: `shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-black ${isPumpkin ? 'bg-amber-500 text-slate-950' : done ? 'bg-emerald-600 text-white' : isOpen ? 'bg-orange-600 text-white' : 'bg-slate-700 text-slate-300'}`
+      className: `shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-black ${isPumpkin ? 'bg-amber-500 text-slate-950' : done ? 'bg-emerald-600 text-white' : isOpen ? 'bg-orange-600 text-white' : 'bg-slate-700 text-slate-300'}`
     }, isPumpkin ? ev.afterBossBadge : done ? '討伐済み' : isOpen ? '挑戦できる' : '未解放')), tab === 'a' ? isPumpkin ? React.createElement("div", {
       "data-raid-pumpkin-note": true,
       className: "text-[10px] leading-snug text-amber-100"
@@ -118635,11 +118677,13 @@ const RaidJackScreen = ({
       tone: done ? 'emerald' : 'orange'
     }), React.createElement("div", {
       className: "mt-0.5 text-[11px] font-bold text-slate-100"
-    }, "ライフ ", left.toLocaleString(), " / ", t.hp.toLocaleString(), totals && totals.a && totals.a[i + 1] ? `(${totals.a[i + 1].players.toLocaleString()}人が参加)` : '')) : React.createElement("div", {
-      className: "text-[10px] text-slate-400"
-    }, ev.lockedNote) : React.createElement("div", {
-      className: "text-[10px] text-slate-300"
-    }, "ライフ ", t.hp.toLocaleString(), " / 技 ", t.actionCount, "本", isOpen ? '' : '(前の段階を倒すと開く)')));
+    }, "ライフ ", left.toLocaleString(), " / ", t.hp.toLocaleString(), totals && totals.a && totals.a[i + 1] ? `(${totals.a[i + 1].players.toLocaleString()}人が参加)` : '')) : i === firstLocked ? React.createElement("div", {
+      className: "truncate text-[10px] text-slate-400"
+    }, ev.lockedNote) : null : React.createElement(React.Fragment, null, React.createElement("div", {
+      className: "truncate text-[10px] text-slate-300"
+    }, "ライフ ", t.hp.toLocaleString(), " / 技 ", t.actionCount, "本"), !isOpen && i === firstLocked && React.createElement("div", {
+      className: "truncate text-[10px] text-slate-400"
+    }, "前の段階を倒すと開きます"))));
   }), React.createElement("div", {
     "data-raid-jack-rewards": true,
     className: "rounded-2xl border border-white/10 bg-black/30 p-3 text-[11px] text-slate-100"
@@ -118647,11 +118691,9 @@ const RaidJackScreen = ({
     className: "mb-1 flex items-center justify-between gap-2"
   }, React.createElement("span", {
     className: "font-black text-orange-200"
-  }, raidTierNameOf(ev, tab, current, lockedOf), "の報酬"), React.createElement("button", {
-    type: "button",
+  }, raidTierNameOf(ev, tab, current, lockedOf), "の報酬"), React.createElement(ChipButton, {
     "data-raid-jack-reward-list-open": true,
-    onClick: () => setShowRewards(true),
-    className: "min-h-[32px] shrink-0 rounded-xl border border-orange-300/50 bg-orange-950/40 px-3 text-[10px] font-black text-orange-100 active:scale-95"
+    onClick: () => setShowRewards(true)
   }, "報酬一覧")), React.createElement(RaidJackTierRewards, {
     kind: tab,
     index: current,
@@ -118668,13 +118710,18 @@ const RaidJackScreen = ({
     className: "text-[10px] text-slate-200"
   }, "あなた ", myTotalHere.toLocaleString(), ahead !== null ? `(${ahead + 1}位)` : '')), bossDownNow && React.createElement("div", {
     "data-raid-jack-all-toggle": true,
-    className: "mb-2 flex gap-1.5 text-[10px] font-black"
+    className: "mhg-seg mb-2 text-[11px] font-black",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)',
+      width: '100%'
+    }
   }, [[false, `${ev.lastTierWord}への貢献`], [true, '累計ダメージ']].map(([v, label]) => React.createElement("button", {
     type: "button",
     key: label,
     "data-raid-jack-all-mode": v ? 'all' : 'tier',
-    onClick: () => setAAll(v),
-    className: `min-h-[32px] flex-1 rounded-xl border px-2 active:scale-95 ${aAll === v ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    "aria-pressed": aAll === v,
+    onClick: () => setAAll(v)
   }, label))), rows === undefined && React.createElement("div", {
     className: "py-3 text-center text-[10px] text-slate-400"
   }, "読み込み中…"), rows === null && React.createElement("div", {
@@ -118705,12 +118752,26 @@ const RaidJackScreen = ({
       key: way,
       [w.data]: true,
       onClick: () => onChallenge(tab, current, way),
-      className: `${compact ? 'min-h-[44px] rounded-xl py-0.5 text-[11px]' : 'min-h-[48px] rounded-2xl text-[12px]'} [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] border-2 px-1 font-black leading-tight text-white active:scale-95 ${w.tone}`
-    }, w.label, React.createElement("br", {
-      className: "[@media(orientation:landscape)_and_(max-height:520px)]:hidden"
-    }), compact ? React.createElement("small", {
-      className: "text-[9px] opacity-90"
-    }, "挑戦する") : '挑戦する') : null;
+      "data-raid-way-plate": way,
+      className: "mhg-plate thin",
+      style: {
+        flexDirection: 'column',
+        gap: 2,
+        minHeight: compact ? 48 : 68,
+        padding: '3px 2px 2px',
+        minWidth: 0
+      }
+    }, React.createElement("img", {
+      src: w.img,
+      alt: "",
+      draggable: false,
+      className: `w-full rounded-lg object-cover [@media(orientation:landscape)_and_(max-height:520px)]:hidden ${compact ? 'h-5' : 'h-9'}`,
+      style: {
+        objectPosition: '50% 30%'
+      }
+    }), React.createElement("span", {
+      className: "block w-full whitespace-nowrap text-center text-[11px] font-black leading-tight tracking-tight max-[359px]:text-[10px] max-[359px]:tracking-tighter"
+    }, w.label)) : null;
   }))) : tab === 'a' && open && isOpenTier && !closedTier && remaining > 0 && !Array.isArray(ways) && (RELEASE_FLAGS.raidJackRhythm === true || forced) ? React.createElement("div", {
     className: "grid grid-cols-2 gap-2"
   }, React.createElement("button", {
@@ -118727,12 +118788,11 @@ const RaidJackScreen = ({
     className: "min-h-[48px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[44px] rounded-2xl border-2 border-fuchsia-300/70 bg-fuchsia-800 px-2 text-[12px] font-black leading-tight text-white active:scale-95"
   }, "モンヒロビートで", React.createElement("br", {
     className: "[@media(orientation:landscape)_and_(max-height:520px)]:hidden"
-  }), "挑戦する")) : React.createElement("button", {
-    type: "button",
+  }), "挑戦する")) : React.createElement(PlateButton, {
+    wide: true,
     "data-raid-jack-challenge": true,
     disabled: !open || !isOpenTier || closedTier || remaining <= 0,
-    onClick: () => onChallenge(tab, current, 'battle'),
-    className: `w-full ${compact ? 'min-h-[44px] rounded-xl' : 'min-h-[48px] rounded-2xl'} border-2 border-orange-300/70 bg-orange-700 px-3 text-[13px] font-black text-white active:scale-95 disabled:border-white/10 disabled:bg-slate-800 disabled:text-slate-400`
+    onClick: () => onChallenge(tab, current, 'battle')
   }, challengeLabel)), showRanking && React.createElement(RaidJackRankingList, {
     ev: ev,
     lockedOf: lockedOf,
@@ -219211,29 +219271,32 @@ function AssistantLifeUiSettingRow() {
   }, React.createElement("b", {
     className: "block text-[13px] font-black text-slate-200"
   }, "助手ライフの画面"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400"
-  }, "助手ライフの見た目を選びます。「前の画面」は、新しい機能が入らない前の形です。助手との仲良し度やごほうびは、どちらでも同じです。"), React.createElement("div", {
-    className: "mt-2 grid grid-cols-2 gap-2"
-  }, [{
-    on: true,
-    label: '新しい画面',
-    note: 'タブ4つ・おすすめ'
-  }, {
-    on: false,
-    label: '前の画面',
-    note: '今までの形'
-  }].map(option => React.createElement("button", {
-    key: option.label,
-    type: "button",
-    "data-assistant-life-ui-setting-pick": option.on ? 'new' : 'old',
-    "aria-pressed": v2 === option.on,
-    onClick: () => pick(option.on),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${v2 === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note)))));
+    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
+    style: JA_WRAP_STYLE
+  }, jaWrap('助手ライフの見た目を選びます。「前の画面」は、新しい機能が入らない前の形です。助手との仲良し度やごほうびは、どちらでも同じです。')), React.createElement(SegSwitch, {
+    items: [{
+      id: 'new',
+      label: '新しい画面',
+      attrs: {
+        'data-assistant-life-ui-setting-pick': 'new'
+      }
+    }, {
+      id: 'old',
+      label: '前の画面',
+      attrs: {
+        'data-assistant-life-ui-setting-pick': 'old'
+      }
+    }],
+    value: v2 === true ? 'new' : v2 === false ? 'old' : null,
+    onChange: id => pick(id === 'new'),
+    style: {
+      display: 'flex',
+      width: '100%',
+      marginTop: 8
+    }
+  }), React.createElement("p", {
+    className: "mt-1 h-4 truncate text-[11px] font-bold leading-4 text-slate-300"
+  }, v2 === true ? 'タブ4つ・おすすめ' : v2 === false ? '今までの形' : ''));
 }
 const ASSISTANT_LIFE_DAILY_KEY = 'mh_assistant_life_daily_v1';
 const ASSISTANT_LIFE_DAILY_NEED = 7;
@@ -253118,6 +253181,846 @@ function MsxTrainResFx({
     "data-msx-tfx-badge": gm
   }, "伸び ×", gm) : null);
 }
+const msbOn = () => typeof MONSUC_FX_RENEW_PUBLIC_RELEASE !== 'undefined' && MONSUC_FX_RENEW_PUBLIC_RELEASE === true || typeof window !== 'undefined' && window.__mhMonsucFxRenewPreview === true;
+const msbOpt = () => typeof msxTfxOpt === 'function' ? msxTfxOpt() : {
+  lite: false,
+  shake: true,
+  calm: false
+};
+const msbActive = (lite = false) => {
+  if (lite || !msbOn()) return false;
+  const o = msbOpt();
+  return !o.lite && !o.calm;
+};
+const MSB_SHEETS = Object.freeze({
+  'toon-star': {
+    src: 'images/fx/battle/toon-star.webp',
+    n: 11,
+    w: 120,
+    h: 120
+  },
+  'flame-swirl': {
+    src: 'images/fx/battle/flame-swirl.webp',
+    n: 14,
+    w: 120,
+    h: 120
+  },
+  'sparkle-pink': {
+    src: 'images/fx/battle/sparkle-pink.webp',
+    n: 16,
+    w: 112,
+    h: 112
+  },
+  'sparkle-cyan': {
+    src: 'images/fx/battle/sparkle-cyan.webp',
+    n: 16,
+    w: 112,
+    h: 112
+  },
+  'slash-cyan': {
+    src: 'images/fx/battle/slash-cyan.webp',
+    n: 6,
+    w: 120,
+    h: 144
+  },
+  'spark-rise': {
+    src: 'images/fx/battle/spark-rise.webp',
+    n: 12,
+    w: 112,
+    h: 112
+  },
+  'thunder-ball': {
+    src: 'images/fx/battle/thunder-ball.webp',
+    n: 20,
+    w: 104,
+    h: 120
+  },
+  'water-splash': {
+    src: 'images/fx/battle/water-splash.webp',
+    n: 16,
+    w: 112,
+    h: 112
+  },
+  'smoke-dark': {
+    src: 'images/fx/battle/smoke-dark.webp',
+    n: 19,
+    w: 112,
+    h: 112
+  }
+});
+const MSB_SE = Object.freeze({
+  strikeS: {
+    src: 'audio/se-ms-strike-s.mp3'
+  },
+  strikeL: {
+    src: 'audio/se-ms-strike-l.mp3'
+  },
+  slashS: {
+    src: 'audio/se-ms-slash-s.mp3'
+  },
+  slashL: {
+    src: 'audio/se-ms-slash-l.mp3'
+  },
+  fire: {
+    src: 'audio/se-ms-fire.mp3'
+  },
+  thunder: {
+    src: 'audio/se-ms-thunder.mp3',
+    lead: 220
+  },
+  magicS: {
+    src: 'audio/se-ms-magic-s.mp3'
+  },
+  magicL: {
+    src: 'audio/se-ms-magic-l.mp3'
+  },
+  dark: {
+    src: 'audio/se-ms-dark.mp3'
+  },
+  water: {
+    src: 'audio/se-ms-water.mp3'
+  },
+  bigRise: {
+    src: 'audio/se-ms-big-rise.mp3'
+  },
+  bigBoom: {
+    src: 'audio/se-ms-big-boom.mp3'
+  },
+  cutRise: {
+    src: 'audio/se-ms-cut-rise.mp3'
+  },
+  cheer: {
+    src: 'audio/se-ms-cheer.mp3'
+  },
+  kikiCharge: {
+    src: 'audio/se-ms-kiki-charge.mp3'
+  },
+  kikiHit: {
+    src: 'audio/se-ms-kiki-hit.mp3'
+  },
+  ko: {
+    src: 'audio/se-ms-ko.mp3'
+  },
+  guard: {
+    src: 'audio/se-bt-guard.mp3'
+  },
+  fanfare: {
+    src: 'audio/se-ms-fanfare.mp3'
+  },
+  miss: {
+    src: 'audio/se-ms-miss.mp3'
+  }
+});
+const MSB_KIND = Object.freeze({
+  strike: {
+    s: 'toon-star',
+    col: '#fb923c',
+    c2: '#fde047',
+    hit: ['strikeS', 'strikeL'],
+    p: 'burst'
+  },
+  slash: {
+    s: 'slash-cyan',
+    col: '#67e8f9',
+    c2: '#e0f2fe',
+    hit: ['slashS', 'slashL'],
+    p: 'burst'
+  },
+  fire: {
+    s: 'flame-swirl',
+    col: '#f97316',
+    c2: '#fde047',
+    hit: ['fire', 'fire'],
+    p: 'rise'
+  },
+  thunder: {
+    s: 'thunder-ball',
+    col: '#fde047',
+    c2: '#fff7cc',
+    hit: ['thunder', 'thunder'],
+    p: 'burst'
+  },
+  magic: {
+    s: 'sparkle-cyan',
+    col: '#67e8f9',
+    c2: '#c4b5fd',
+    hit: ['magicS', 'magicL'],
+    p: 'burst'
+  },
+  pink: {
+    s: 'sparkle-pink',
+    col: '#f472b6',
+    c2: '#fbcfe8',
+    hit: ['magicS', 'magicL'],
+    p: 'rise'
+  },
+  dark: {
+    s: 'smoke-dark',
+    col: '#a855f7',
+    c2: '#e9d5ff',
+    hit: ['dark', 'dark'],
+    p: 'burst'
+  },
+  water: {
+    s: 'water-splash',
+    col: '#38bdf8',
+    c2: '#e0f2fe',
+    hit: ['water', 'water'],
+    p: 'fall'
+  },
+  holy: {
+    s: 'spark-rise',
+    col: '#fde68a',
+    c2: '#fffbeb',
+    hit: ['magicL', 'magicL'],
+    p: 'rise'
+  }
+});
+const msbHash = s => {
+  let h = 2166136261;
+  const t = String(s || '');
+  for (let i = 0; i < t.length; i += 1) {
+    h ^= t.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+};
+const msbHue = hex => {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || ''));
+  if (!m) return -1;
+  const [r, g, b] = [m[1], m[2], m[3]].map(x => parseInt(x, 16) / 255);
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const d = mx - mn;
+  if (d < 0.12) return -1;
+  const h = mx === r ? (g - b) / d % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return Math.round((h * 60 + 360) % 360);
+};
+const MSB_NAME_KIND = Object.freeze([['fire', /火|炎|焔|煉獄|バーン|ファイア|フレイム/], ['thunder', /雷|サンダー|ライトニング|ボルト|スタナー/], ['magic', /氷|冷|吹雪|ブリザード|フリーズ/], ['water', /水|泡|しぶき|アクア|スプラッシュ/], ['dark', /闇|影|ダーク|シャドウ|宵|呪|アビス|ドクロ/], ['slash', /斬|刃|ひっかき|クロウ|ナイフ|突き刺し|爪|牙|閃/], ['fire', /爆弾|グレネード|ボム/], ['thunder', /プラズマ/], ['strike', /地震/]]);
+const msbKindOf = (motionKind, kind, name = '') => {
+  const nm = String(name || '');
+  const byName = nm ? MSB_NAME_KIND.find(([, re]) => re.test(nm)) : null;
+  if (byName) return byName[0];
+  const sp = motionKind && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(motionKind) : null;
+  const over = sp ? String(sp.over || '') : '';
+  const body = sp ? String(sp.body || '') : '';
+  const bits = sp && Array.isArray(sp.fx) ? sp.fx.map(f => String(f && f.p || f && f.kind || '')).join(',') : '';
+  if (/xslash|claw|slash/.test(over) || /slash/.test(body)) return 'slash';
+  if (/thunder|bolt/.test(over) || /bolt/.test(bits)) return 'thunder';
+  if (/fire|flame/.test(over) || /fire/.test(bits)) return 'fire';
+  if (/shadow|ghost/.test(over)) return 'dark';
+  if (/pillar|aurora/.test(over)) return 'holy';
+  if (/bloom|heart/.test(over) || /heart|petal|sakura/.test(bits)) return 'pink';
+  const hue = sp ? msbHue(sp.c2) : -1;
+  if (kind === 'wise') {
+    if (hue >= 270 && hue < 300) return 'dark';
+    if (hue >= 300 || hue >= 0 && hue < 15) return 'pink';
+    if (hue >= 15 && hue < 45) return 'fire';
+    if (hue >= 45 && hue < 70) return 'thunder';
+    return 'magic';
+  }
+  if (/fist|boom|dust|wave/.test(over) || /jab|kick|punch|hop|roll|dive|dash|jump|flip/.test(body)) return 'strike';
+  return hue >= 15 && hue < 40 && /cast|gather/.test(body) ? 'fire' : 'strike';
+};
+const msbSe = (name, ms = 0, timers = null) => {
+  const se = MSB_SE[name];
+  if (!se) return;
+  const src = se.src;
+  const play = () => {
+    try {
+      if (typeof SuccessSound !== 'undefined' && SuccessSound && typeof SuccessSound.seFile === 'function') SuccessSound.seFile(src);
+    } catch (_) {}
+  };
+  const w = Math.max(0, Math.round((Number(ms) || 0) - (Number(se.lead) || 0)));
+  if (w <= 0) {
+    play();
+    return;
+  }
+  const id = setTimeout(play, w);
+  if (Array.isArray(timers)) timers.push(id);
+};
+let msbPreloaded = false;
+const msbPreload = () => {
+  if (msbPreloaded || typeof window === 'undefined') return;
+  msbPreloaded = true;
+  Object.values(MSB_SHEETS).forEach(sh => {
+    try {
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = sh.src;
+    } catch (_) {}
+  });
+};
+const msbRowSe = (info, timers) => {
+  const e = info && info.e;
+  if (!e) return false;
+  if (e.ev === 'ko') {
+    msbSe('ko', 160, timers);
+    return true;
+  }
+  if (e.ev === 'guard') {
+    msbSe('guard', 0, timers);
+    return true;
+  }
+  if (e.ev !== 'tech') return false;
+  const fx = info.fx || {};
+  const k = MSB_KIND[msbKindOf(info.motionKind, e.kind, e.name)] || MSB_KIND.strike;
+  const rank = Math.max(1, Number(fx.rank) || 1);
+  const at = Math.max(0, Number(info.hitMs) || 0);
+  if (fx.cut > 0) msbSe('cutRise', 0, timers);
+  if (rank >= 4 && at - (fx.cut || 0) > 300) msbSe('bigRise', fx.cut || 0, timers);
+  if (!e.hit) {
+    msbSe('miss', at, timers);
+    return true;
+  }
+  if (e.guarded) {
+    msbSe('guard', at, timers);
+    return true;
+  }
+  msbSe(k.hit[rank >= 3 ? 1 : 0], at, timers);
+  if (rank >= 5 || fx.fin && rank >= 3) msbSe('bigBoom', at + 10, timers);
+  return true;
+};
+function useMsbShake(key, lv, delay) {
+  const [on, setOn] = React.useState(0);
+  React.useEffect(() => {
+    setOn(0);
+    if (key == null || !lv || !msbOpt().shake) return undefined;
+    let t2 = null;
+    let raf = 0;
+    const t1 = setTimeout(() => {
+      setOn(0);
+      raf = requestAnimationFrame(() => {
+        setOn(lv);
+        t2 = setTimeout(() => setOn(0), lv >= 4 ? 520 : lv >= 3 ? 400 : 280);
+      });
+    }, Math.max(0, Number(delay) || 0));
+    return () => {
+      clearTimeout(t1);
+      if (t2) clearTimeout(t2);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [key]);
+  return on ? `msb-shk m${on}` : '';
+}
+const MSB_CSS = `
+.msb{position:absolute;width:0;height:0;pointer-events:none;z-index:8}
+.msb>i{position:absolute;left:0;top:0;display:block;pointer-events:none;opacity:0}
+.msb>[data-msbfx]{overflow:hidden;contain:layout paint;transform:rotate(var(--r,0deg));animation:msbShow var(--d,300ms) linear var(--at,0ms) forwards}
+.msb>[data-msbfx]>img{display:block;height:100%;width:calc(100% * var(--n));max-width:none;will-change:transform;animation:msbStep var(--fd,300ms) steps(var(--n)) var(--at,0ms) both}
+.msb>[data-msbfx].loop>img{animation-iteration-count:infinite}
+.msb>[data-msbfx].loop{animation-name:msbShowLoop}
+@keyframes msbStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes msbShow{0%,85%{opacity:1}100%{opacity:0}}
+@keyframes msbShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
+.msb>.ring{border-radius:50%;border:var(--bw,4px) solid var(--c,#fde047);box-shadow:0 0 10px var(--c,#fde047);animation:msbRing var(--d,460ms) cubic-bezier(.2,.7,.3,1) var(--at,0ms) forwards}
+@keyframes msbRing{0%{opacity:0;transform:scale(.25)}15%{opacity:1}100%{opacity:0;transform:scale(var(--s,2))}}
+.msb>.wave{border-radius:50%;border:3px solid var(--c,#fde047);box-shadow:0 0 12px var(--c,#fde047);animation:msbWave var(--d,620ms) ease-out var(--at,0ms) forwards}
+@keyframes msbWave{0%{opacity:0;transform:scale(.2,.12)}20%{opacity:.9}100%{opacity:0;transform:scale(1,.6)}}
+.msb>.glow{border-radius:50%;background:radial-gradient(circle,var(--c,#fde047) 0,transparent 68%);mix-blend-mode:screen;animation:msbGlow var(--d,420ms) ease-out var(--at,0ms) forwards}
+@keyframes msbGlow{0%{opacity:0;transform:scale(.6)}20%{opacity:var(--a,.35);transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+.msb>.lines{border-radius:50%;background:repeating-conic-gradient(transparent 0 9deg,var(--c,#fff) 9deg 11deg,transparent 11deg 24deg);-webkit-mask:radial-gradient(circle,transparent 34%,#000 44%,transparent 70%);mask:radial-gradient(circle,transparent 34%,#000 44%,transparent 70%);animation:msbLines var(--d,300ms) ease-out var(--at,0ms) forwards}
+@keyframes msbLines{0%{opacity:0;transform:scale(.6) rotate(var(--r,0deg))}25%{opacity:.95}100%{opacity:0;transform:scale(1.3) rotate(var(--r,0deg))}}
+.msb>.slit{height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#fff 45%,var(--c,#67e8f9) 60%,transparent);box-shadow:0 0 8px var(--c,#67e8f9);transform-origin:50% 50%;animation:msbSlit var(--d,200ms) ease-out var(--at,0ms) forwards}
+@keyframes msbSlit{0%{opacity:0;transform:rotate(var(--r,0deg)) scaleX(.1)}30%{opacity:1;transform:rotate(var(--r,0deg)) scaleX(1)}100%{opacity:0;transform:rotate(var(--r,0deg)) scaleX(1.15)}}
+.msb>.pt{width:var(--z,7px);height:var(--z,7px);margin:calc(var(--z,7px) / -2) 0 0 calc(var(--z,7px) / -2);border-radius:50%;background:var(--c2,#fff);box-shadow:0 0 6px var(--c,#fde047);animation:msbPt var(--d,520ms) cubic-bezier(.15,.8,.3,1) var(--at,0ms) forwards}
+@keyframes msbPt{0%{opacity:0;transform:translate(0,0) scale(1)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.4)}}
+.msb>.in{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--c2,#fff);box-shadow:0 0 8px var(--c,#fde047);animation:msbIn var(--d,500ms) ease-in var(--at,0ms) forwards}
+@keyframes msbIn{0%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(1.4)}20%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translate(0,0) scale(.3)}}
+.msb-shk.m1{animation:msbShk1 .28s linear both}.msb-shk.m2{animation:msbShk2 .32s linear both}.msb-shk.m3{animation:msbShk3 .4s linear both}.msb-shk.m4{animation:msbShk4 .52s linear both}
+@keyframes msbShk1{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,0)}}
+@keyframes msbShk2{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(1px,0)}}
+@keyframes msbShk3{0%,100%{transform:translate(0,0)}15%{transform:translate(-4px,2px)}30%{transform:translate(4px,-2px)}45%{transform:translate(-3px,1px)}60%{transform:translate(3px,-1px)}80%{transform:translate(-1px,0)}}
+@keyframes msbShk4{0%,100%{transform:translate(0,0)}12%{transform:translate(-5px,3px)}24%{transform:translate(5px,-2px)}36%{transform:translate(-4px,2px)}50%{transform:translate(4px,-1px)}66%{transform:translate(-2px,1px)}82%{transform:translate(1px,0)}}
+.msa-stage.msb-on .msa-cut .cf{display:none}
+.msx .msx-ax.msb-on .flash{background:radial-gradient(circle at 34% 62%,#fde68acc,#f9731666 38%,transparent 66%)}
+.msx .msx-ax.msb-on.noshk .shk{animation:none}
+.msx .msx-ax.msb-on .msb{z-index:4}
+.msx .msx-ax.msb-on .dot{position:absolute;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 6px var(--c,#f472b6),0 0 12px var(--c,#f472b6);opacity:0;animation:msbDot var(--d,900ms) cubic-bezier(.15,.8,.3,1) var(--at,0s) both;will-change:transform,opacity}
+@keyframes msbDot{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(1)}}
+.msx .msx-ax.msb-on .orb{position:absolute;right:36%;top:33%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff,#fde047 40%,transparent 70%);z-index:3;animation:msbOrb .6s .1s ease-in-out infinite alternate}
+@keyframes msbOrb{from{opacity:.6;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
+.msx .msx-ax.msb-on .sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffffaa 48%,transparent 62%);transform:translateX(-120%);animation:msbSweep .5s .25s ease-out both}
+@keyframes msbSweep{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion: reduce){.msb,.msb-shk{display:none;animation:none}}`;
+const msbEnsureCss = () => {
+  if (typeof document === 'undefined' || document.getElementById('msb-css')) return;
+  const el = document.createElement('style');
+  el.id = 'msb-css';
+  el.textContent = MSB_CSS;
+  document.head.appendChild(el);
+};
+const MsbSprite = ({
+  k,
+  size,
+  at,
+  d,
+  r = 0,
+  x = 0,
+  y = 0,
+  loop = false
+}) => {
+  const sh = MSB_SHEETS[k];
+  if (!sh) return null;
+  const w = Math.round(size);
+  const h = Math.round(size * sh.h / sh.w);
+  const fd = loop ? Math.max(320, sh.n * 55) : d;
+  return React.createElement("i", {
+    "data-msbfx": k,
+    className: loop ? 'loop' : undefined,
+    style: {
+      left: Math.round(x - w / 2),
+      top: Math.round(y - h / 2),
+      width: w,
+      height: h,
+      '--n': sh.n,
+      '--r': `${r}deg`,
+      '--at': `${Math.round(at)}ms`,
+      '--d': `${Math.round(d)}ms`,
+      '--fd': `${Math.round(fd)}ms`
+    }
+  }, React.createElement("img", {
+    src: sh.src,
+    alt: "",
+    draggable: false
+  }));
+};
+function MsbHit({
+  e,
+  x,
+  motionKind,
+  rank,
+  at,
+  fin
+}) {
+  if (!e || !e.hit) return null;
+  msbEnsureCss();
+  const kd = msbKindOf(motionKind, e.kind, e.name);
+  const K = MSB_KIND[kd] || MSB_KIND.strike;
+  const rk = Math.max(1, Math.min(5, Number(rank) || 1));
+  const h = msbHash(`${e.move || e.name}|${kd}`);
+  const vary = (n, m) => (h >>> n) % m;
+  const U = [92, 104, 118, 136, 160][rk - 1];
+  const dir = e.side === 'B' ? -1 : 1;
+  const out = [];
+  const g = e.guarded ? 0.6 : 1;
+  const rot = vary(0, 40) - 20;
+  out.push(React.createElement("i", {
+    key: "g",
+    className: "glow",
+    style: {
+      width: U * 2.3,
+      height: U * 2.3,
+      marginLeft: -U * 1.15,
+      marginTop: -U * 1.15,
+      '--c': K.col,
+      '--a': (0.16 + rk * 0.05 + (e.crit ? 0.08 : 0)).toFixed(2),
+      '--at': `${at}ms`,
+      '--d': `${380 + rk * 40}ms`
+    }
+  }));
+  const S = (key, p) => out.push(React.createElement(MsbSprite, _extends({
+    key: key,
+    k: K.s
+  }, p)));
+  if (kd === 'slash') {
+    const base = 10 + vary(3, 50);
+    const n = rk >= 4 ? 3 : rk >= 2 ? 2 : 1;
+    [0, 62, -34].slice(0, n).forEach((a, j) => S(`s${j}`, {
+      size: U * 1.2 * g * (j ? 0.92 : 1),
+      at: at - 20 + j * 55,
+      d: 170,
+      r: base + a
+    }));
+    [0, 62].slice(0, n >= 2 ? 2 : 1).forEach((a, j) => out.push(React.createElement("i", {
+      key: `sl${j}`,
+      className: "slit",
+      style: {
+        width: U * 1.6,
+        marginLeft: -U * 0.8,
+        marginTop: -2,
+        '--c': K.col,
+        '--r': `${base + a - 90}deg`,
+        '--at': `${at - 30 + j * 55}ms`,
+        '--d': '200ms'
+      }
+    })));
+  } else if (kd === 'fire' || kd === 'thunder' || kd === 'dark' || kd === 'water') {
+    S('a', {
+      size: U * 1.25 * g,
+      at: at - 15,
+      d: kd === 'thunder' ? 320 : 420,
+      r: rot
+    });
+    if (rk >= 3) S('b', {
+      size: U * 0.85 * g,
+      at: at + 110,
+      d: 340,
+      r: -rot * 1.5,
+      x: dir * U * (0.18 + vary(6, 10) / 50),
+      y: -U * 0.22
+    });
+    if (rk >= 5) S('c', {
+      size: U * 0.9,
+      at: at + 230,
+      d: 360,
+      r: rot + 40,
+      x: -dir * U * 0.25,
+      y: U * 0.05
+    });
+  } else if (kd === 'holy') {
+    S('a', {
+      size: U * 1.2,
+      at: at - 30,
+      d: 520,
+      y: -U * 0.25
+    });
+    if (rk >= 3) S('b', {
+      size: U * 0.8,
+      at: at + 80,
+      d: 420,
+      x: dir * U * 0.3,
+      y: -U * 0.1,
+      r: 8
+    });
+  } else {
+    if (rk >= 2) S('a', {
+      size: U * 0.6 * g,
+      at: at - 40,
+      d: 220,
+      r: rot - 15,
+      x: -dir * U * 0.14,
+      y: -U * 0.12
+    });
+    S('b', {
+      size: U * 1.15 * g,
+      at: at + (rk >= 2 ? 40 : 0),
+      d: 330,
+      r: rot
+    });
+    if (rk >= 4) S('c', {
+      size: U * 0.8,
+      at: at + 170,
+      d: 320,
+      r: rot + 30,
+      x: dir * U * 0.22,
+      y: -U * 0.2
+    });
+  }
+  const rings = rk >= 5 ? 3 : rk >= 4 ? 2 : rk >= 2 ? 1 : 0;
+  for (let j = 0; j < rings; j += 1) out.push(React.createElement("i", {
+    key: `r${j}`,
+    className: "ring",
+    style: {
+      width: U * 0.8,
+      height: U * 0.8,
+      marginLeft: -U * 0.4,
+      marginTop: -U * 0.4,
+      '--c': j === 1 ? K.c2 : K.col,
+      '--bw': `${Math.max(2, 5 - j)}px`,
+      '--s': (1.8 + j * 0.7 + rk * 0.1).toFixed(2),
+      '--at': `${at + j * 90}ms`,
+      '--d': `${420 + j * 110}ms`
+    }
+  }));
+  if (rk >= 5 || fin) out.push(React.createElement("i", {
+    key: "w",
+    className: "wave",
+    style: {
+      width: U * 3.4,
+      height: U * 0.9,
+      marginLeft: -U * 1.7,
+      marginTop: U * 0.35,
+      '--c': K.col,
+      '--at': `${at + 40}ms`,
+      '--d': '640ms'
+    }
+  }));
+  if (rk >= 3 && (kd === 'strike' || kd === 'slash')) out.push(React.createElement("i", {
+    key: "l",
+    className: "lines",
+    style: {
+      width: U * 2.2,
+      height: U * 2.2,
+      marginLeft: -U * 1.1,
+      marginTop: -U * 1.1,
+      '--c': K.c2,
+      '--r': `${rot}deg`,
+      '--at': `${at}ms`,
+      '--d': '300ms'
+    }
+  }));
+  const np = 3 + rk * 2;
+  for (let j = 0; j < np; j += 1) {
+    const a = (j / np * 360 + vary(9, 30)) * Math.PI / 180;
+    const r = U * (0.55 + (j * 7 + vary(12, 5)) % 5 * 0.14);
+    let dx = Math.cos(a) * r;
+    let dy = Math.sin(a) * r;
+    if (K.p === 'rise') {
+      dx *= 0.55;
+      dy = -Math.abs(dy) - U * 0.35;
+    } else if (K.p === 'fall') {
+      dx *= 0.8;
+      dy = Math.abs(dy) * 0.6 + U * 0.1;
+    } else dx += dir * U * 0.15;
+    out.push(React.createElement("i", {
+      key: `p${j}`,
+      className: "pt",
+      style: {
+        '--c': K.col,
+        '--c2': j % 3 ? K.c2 : '#fff',
+        '--z': `${4 + j % 3 * 2}px`,
+        '--dx': `${Math.round(dx)}px`,
+        '--dy': `${Math.round(dy)}px`,
+        '--at': `${at + 20 + j % 4 * 18}ms`,
+        '--d': `${460 + j % 3 * 90}ms`
+      }
+    }));
+  }
+  return React.createElement("div", {
+    className: "msa-hx msb",
+    style: {
+      left: `${x * 100}%`
+    },
+    "aria-hidden": "true",
+    "data-msb-hit": kd,
+    "data-msb-rank": rk
+  }, out);
+}
+function MsbCharge({
+  e,
+  x,
+  motionKind,
+  rank,
+  at,
+  dur
+}) {
+  if (!e || !(rank >= 4) || !(dur > 120)) return null;
+  msbEnsureCss();
+  const K = MSB_KIND[msbKindOf(motionKind, e.kind, e.name)] || MSB_KIND.strike;
+  const U = rank >= 5 ? 130 : 110;
+  const out = [];
+  out.push(React.createElement(MsbSprite, {
+    key: "sr",
+    k: "spark-rise",
+    size: U * 1.3,
+    at: at,
+    d: dur + 120,
+    y: -U * 0.2,
+    loop: true
+  }));
+  const n = rank >= 5 ? 12 : 8;
+  for (let j = 0; j < n; j += 1) {
+    const a = j / n * Math.PI * 2;
+    const r = U * (0.9 + j % 3 * 0.25);
+    out.push(React.createElement("i", {
+      key: `i${j}`,
+      className: "in",
+      style: {
+        '--c': K.col,
+        '--c2': K.c2,
+        '--dx': `${Math.round(Math.cos(a) * r)}px`,
+        '--dy': `${Math.round(Math.sin(a) * r)}px`,
+        '--at': `${Math.round(at + j % 4 * (dur / 8))}ms`,
+        '--d': `${Math.round(Math.max(260, dur * 0.55))}ms`
+      }
+    }));
+  }
+  return React.createElement("div", {
+    className: "msa-hx msb",
+    style: {
+      left: `${x * 100}%`
+    },
+    "aria-hidden": "true",
+    "data-msb-charge": rank
+  }, out);
+}
+function MsbKo({
+  x
+}) {
+  msbEnsureCss();
+  const U = 150;
+  return React.createElement("div", {
+    className: "msa-hx msb",
+    style: {
+      left: `${x * 100}%`
+    },
+    "aria-hidden": "true",
+    "data-msb-ko": "1"
+  }, React.createElement("i", {
+    className: "glow",
+    style: {
+      width: U * 2.2,
+      height: U * 2.2,
+      marginLeft: -U * 1.1,
+      marginTop: -U * 1.1,
+      '--c': '#fbbf24',
+      '--a': '.4',
+      '--at': '60ms',
+      '--d': '600ms'
+    }
+  }), React.createElement(MsbSprite, {
+    k: "toon-star",
+    size: U * 1.4,
+    at: 40,
+    d: 560,
+    r: 8
+  }), React.createElement("i", {
+    className: "ring",
+    style: {
+      width: U * 0.7,
+      height: U * 0.7,
+      marginLeft: -U * 0.35,
+      marginTop: -U * 0.35,
+      '--c': '#fef08a',
+      '--bw': '5px',
+      '--s': '2.6',
+      '--at': '60ms',
+      '--d': '560ms'
+    }
+  }), React.createElement("i", {
+    className: "ring",
+    style: {
+      width: U * 0.7,
+      height: U * 0.7,
+      marginLeft: -U * 0.35,
+      marginTop: -U * 0.35,
+      '--c': '#fb923c',
+      '--bw': '3px',
+      '--s': '3.4',
+      '--at': '180ms',
+      '--d': '640ms'
+    }
+  }), React.createElement("i", {
+    className: "wave",
+    style: {
+      width: U * 3.2,
+      height: U * 0.8,
+      marginLeft: -U * 1.6,
+      marginTop: U * 0.35,
+      '--c': '#fbbf24',
+      '--at': '80ms',
+      '--d': '700ms'
+    }
+  }));
+}
+const msbAxFx = (aid, {
+  short,
+  sm,
+  kdMs,
+  first
+} = {}) => {
+  if (!msbActive() || short) return null;
+  msbEnsureCss();
+  msbPreload();
+  const noshk = msbOpt().shake ? '' : ' noshk';
+  if (aid === 'kiki') {
+    const kd = Number(kdMs) || 450;
+    const layer = React.createElement("div", {
+      className: "msb",
+      style: {
+        left: '34%',
+        top: '62%'
+      },
+      "aria-hidden": "true",
+      "data-msb-ax": "kiki"
+    }, React.createElement(MsbSprite, {
+      k: "flame-swirl",
+      size: sm ? 200 : 250,
+      at: kd - 40,
+      d: 620
+    }), React.createElement(MsbSprite, {
+      k: "toon-star",
+      size: sm ? 150 : 190,
+      at: kd,
+      d: 360,
+      r: 14
+    }), React.createElement("i", {
+      className: "ring",
+      style: {
+        width: 90,
+        height: 90,
+        marginLeft: -45,
+        marginTop: -45,
+        '--c': '#fb923c',
+        '--bw': '5px',
+        '--s': '3',
+        '--at': `${kd + 30}ms`,
+        '--d': '560ms'
+      }
+    }));
+    return {
+      cls: ` msb-on${noshk}`,
+      layer,
+      sounds: [['kikiCharge', 0], ['kikiHit', kd]]
+    };
+  }
+  const n = sm ? 12 : 18;
+  const cols = ['#f472b6', '#fde047', '#67e8f9', '#a78bfa'];
+  const dots = Array.from({
+    length: n
+  }, (_, i) => {
+    const a = i / n * Math.PI * 2 + i % 2 * 0.2;
+    const r = (sm ? 80 : 110) + i % 3 * 36;
+    return React.createElement("i", {
+      key: `d${i}`,
+      className: "dot",
+      style: {
+        left: '68%',
+        top: '52%',
+        '--c': cols[i % cols.length],
+        '--dx': `${Math.round(Math.cos(a) * r)}px`,
+        '--dy': `${Math.round(Math.sin(a) * r * 0.8)}px`,
+        '--at': `${0.3 + i % 5 * 0.07}s`,
+        '--d': `${0.8 + i % 4 * 0.12}s`
+      }
+    });
+  });
+  const layer = React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "msb",
+    style: {
+      left: '68%',
+      top: '50%'
+    },
+    "aria-hidden": "true",
+    "data-msb-ax": "mua"
+  }, React.createElement(MsbSprite, {
+    k: "sparkle-pink",
+    size: sm ? 150 : 190,
+    at: 300,
+    d: 520
+  }), React.createElement(MsbSprite, {
+    k: "sparkle-pink",
+    size: sm ? 100 : 130,
+    at: 560,
+    d: 460,
+    x: -70,
+    y: -60,
+    r: 30
+  }), React.createElement(MsbSprite, {
+    k: "sparkle-cyan",
+    size: sm ? 100 : 130,
+    at: first ? 1400 : 760,
+    d: 460,
+    x: 60,
+    y: 40,
+    r: -20
+  })), dots);
+  return {
+    cls: ` msb-on${noshk}`,
+    layer,
+    sounds: first ? [['cheer', 0], ['magicS', 1400]] : [['cheer', 0]]
+  };
+};
+function useMsbAxSound(list) {
+  React.useEffect(() => {
+    if (!Array.isArray(list) || !list.length) return undefined;
+    if (typeof SuccessSound !== 'undefined' && SuccessSound && typeof SuccessSound.isActive === 'function' && !SuccessSound.isActive() && !(typeof window !== 'undefined' && window.__mhMonsucFxRenewPreview)) return undefined;
+    const timers = [];
+    list.forEach(([k, ms]) => msbSe(k, ms, timers));
+    return () => timers.forEach(clearTimeout);
+  }, []);
+}
 const MSX_AX_LINES = Object.freeze({
   mua: Object.freeze({
     cut: 'いっけぇー!',
@@ -253585,7 +254488,20 @@ function MsxAxCutin({
   }, []);
   const first = arrOnly ? Number(s.arrN) === 1 : !!(o && o.ax && o.ax.first);
   const kdMs = arrOnly ? first && !short ? 600 : 300 : first && !short ? 900 : 450;
-  msxAxUseSound(short ? '' : arrOnly ? 'atsu' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  let sm0 = false;
+  try {
+    sm0 = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640);
+  } catch (_) {
+    sm0 = false;
+  }
+  const rn = !arrOnly && typeof msbAxFx === 'function' ? msbAxFx(aid, {
+    short,
+    sm: sm0,
+    kdMs: first && !short ? 900 : 450,
+    first
+  }) : null;
+  msxAxUseSound(short || rn ? '' : arrOnly ? 'atsu' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  if (typeof useMsbAxSound === 'function') useMsbAxSound(rn ? rn.sounds : null);
   let sm = false;
   try {
     sm = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640);
@@ -253612,7 +254528,7 @@ function MsxAxCutin({
       '--kd': '.9s'
     } : undefined;
     return React.createElement("div", {
-      className: `msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}`,
+      className: `msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}${rn ? rn.cls : ''}`,
       onClick: finish,
       "data-msx-ax-cut": "kiki",
       style: kStyle
@@ -253646,12 +254562,12 @@ function MsxAxCutin({
     }, React.createElement("img", {
       src: body,
       alt: ""
-    })) : null, React.createElement("span", {
+    })) : null, rn ? rn.layer : null, React.createElement("span", {
       className: "flash",
       "aria-hidden": "true"
     }), React.createElement("div", {
       className: "big"
-    }, "🔥 一撃入魂")), React.createElement("span", {
+    }, rn ? '一撃入魂' : '🔥 一撃入魂')), React.createElement("span", {
       className: "dots",
       "aria-hidden": "true"
     }, "……"), React.createElement("div", {
@@ -253663,7 +254579,7 @@ function MsxAxCutin({
   const tw = ['✨', '★', '✦', '♥', '✨', '★'];
   const twN = sm ? 10 : 16;
   return React.createElement("div", {
-    className: `msx-ax mua${short ? ' short' : ''}${sm ? ' sm' : ''}`,
+    className: `msx-ax mua${short ? ' short' : ''}${sm ? ' sm' : ''}${rn ? rn.cls : ''}`,
     onClick: finish,
     "data-msx-ax-cut": "mua"
   }, React.createElement("span", {
@@ -253673,12 +254589,15 @@ function MsxAxCutin({
     "aria-hidden": "true"
   }), React.createElement("div", {
     className: "band"
-  }, React.createElement("b", null, "✨ キラキラ声援!")), body ? React.createElement("div", {
+  }, React.createElement("b", null, rn ? 'キラキラ声援!' : '✨ キラキラ声援!'), rn ? React.createElement("span", {
+    className: "sweep",
+    "aria-hidden": "true"
+  }) : null), body ? React.createElement("div", {
     className: "who"
   }, React.createElement("img", {
     src: body,
     alt: ""
-  })) : null, short ? null : n(twN).map(i => {
+  })) : null, rn ? rn.layer : null, short || rn ? null : n(twN).map(i => {
     const a = i / twN * Math.PI * 2;
     const r = 90 + i % 3 * 40;
     return React.createElement("i", {
@@ -253696,7 +254615,10 @@ function MsxAxCutin({
         '--td': `${0.8 + i % 4 * 0.15}s`
       }
     }, tw[i % tw.length]);
-  }), React.createElement("span", {
+  }), rn ? st === 'ep3b' ? React.createElement("span", {
+    className: "orb",
+    "aria-hidden": "true"
+  }) : null : React.createElement("span", {
     className: `prop${st === 'ep3b' ? ' glow' : ''}`,
     "aria-hidden": "true"
   }, st === 'ep3b' ? '🧿' : '📣'), short || st === 'ep3b' ? null : n(3).map(i => React.createElement("span", {
@@ -284889,6 +285811,21 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
       }
       timers.current.push(setTimeout(() => msaSe(k), ms));
     };
+    const rnw = typeof msbActive === 'function' && typeof msbRowSe === 'function' && msbActive(reduce);
+    if (rnw && (e.ev === 'tech' || e.ev === 'guard' || e.ev === 'ko')) {
+      const m = e.ev === 'tech' ? teams[e.side] && teams[e.side].members && teams[e.side].members[e.i] || {} : {};
+      const mk = e.ev === 'tech' ? motionKindOf(m.species, msaTechInfo(log, e)) : null;
+      const fx = e.ev === 'tech' ? msaFxOf(log, e, reduce, sf) : null;
+      const hitMs = e.ev === 'tech' ? fx.pre + msaMotionMs(mk).hit : 0;
+      msbRowSe({
+        e,
+        fx,
+        hitMs,
+        motionKind: mk
+      }, timers.current);
+      if (e.ev === 'tech' && e.hit && e.crit) later(hitMs, 'crit');
+      return;
+    }
     if (e.ev === 'tech') {
       const m = teams[e.side] && teams[e.side].members && teams[e.side].members[e.i] || {};
       const hitMs = reduce ? 0 : msaFxOf(log, e, reduce, sf).pre + msaMotionMs(motionKindOf(m.species, msaTechInfo(log, e))).hit;
@@ -285352,6 +286289,19 @@ function MsaStage({
   const rkFx = MSA_RANK_FX[fx.rank] || MSA_RANK_FX[1];
   const shakeLv = reduce || !e.hit || e.ev !== 'tech' ? 0 : Math.max(rkFx.shake || 0, tier >= 4 ? 3 : tier >= 3 ? 2 : tier >= 2 ? 1 : 0);
   const shake = shakeLv > 0;
+  const msbNow = typeof msbActive === 'function' && msbActive(reduce);
+  const msbShk = typeof useMsbShake === 'function' ? useMsbShake(msbNow && shake ? pos : null, Math.min(4, shakeLv), hitMs) : '';
+  useEffect(() => {
+    if (msbNow && typeof msbPreload === 'function') msbPreload();
+  }, [msbNow]);
+  useEffect(() => {
+    if (msbNow && sound && ended && win === 'A' && typeof msbSe === 'function') {
+      const t = [];
+      msbSe('fanfare', 120, t);
+      return () => t.forEach(clearTimeout);
+    }
+    return undefined;
+  }, [ended, win]);
   const p = Number.isFinite(e.p) ? Math.round(e.p) : null;
   const liveOf = side => liveGuts && Number.isFinite(Number(liveGuts[side])) ? Number(liveGuts[side]) : null;
   const gutsOf = side => liveOf(side) != null ? liveOf(side) : f.g && Number.isFinite(Number(f.g[side])) ? Number(f.g[side]) : null;
@@ -285414,7 +286364,7 @@ function MsaStage({
   const mA = memberOf('A');
   const mB = memberOf('B');
   return React.createElement("div", {
-    className: `msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}`,
+    className: `msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`,
     ref: stageRef,
     "data-msa-stage": true,
     style: wide ? {
@@ -285424,7 +286374,7 @@ function MsaStage({
       '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px`
     } : undefined
   }, React.createElement("div", {
-    className: `msa-shk ${shake ? `shake s${shakeLv}` : ''}`,
+    className: `msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`,
     key: shake ? `sh-${pos}` : 'st',
     style: shake ? {
       animationDelay: `${hitMs}ms`
@@ -285554,13 +286504,32 @@ function MsaStage({
     rank: fx.rank,
     delay: Math.max(fx.pre, hitMs - 240),
     dur: Math.min(300, Math.max(140, hitMs - fx.pre))
-  }), e.ev === 'tech' && !reduce && React.createElement(MsaHitFx, {
+  }), e.ev === 'tech' && msbNow && fx.rank >= 4 && fx.pre > fx.cut && preAt !== pos && React.createElement(MsbCharge, {
+    key: `mc-${pos}`,
+    e: e,
+    x: e.side === 'A' ? xA : xB,
+    motionKind: e.motionKind,
+    rank: fx.rank,
+    at: fx.cut,
+    dur: fx.pre - fx.cut
+  }), e.ev === 'tech' && !reduce && (msbNow ? React.createElement(MsbHit, {
+    key: `mh-${pos}`,
+    e: e,
+    x: e.side === 'A' ? xB : xA,
+    motionKind: e.motionKind,
+    rank: fx.rank || 1,
+    at: hitMs,
+    fin: fx.fin
+  }) : React.createElement(MsaHitFx, {
     key: `hx-${pos}`,
     x: e.side === 'A' ? xB : xA,
     kind: e.kind,
     lv: rkFx.hit,
     delay: hitMs,
     hit: !!e.hit
+  })), e.ev === 'ko' && msbNow && (e.side === 'A' || e.side === 'B') && React.createElement(MsbKo, {
+    key: `mk-${pos}`,
+    x: e.side === 'A' ? xA : xB
   }), e.ev === 'tech' && React.createElement(MsaDmgLayer, {
     key: `dl-${pos}`,
     e: e,
@@ -285619,12 +286588,12 @@ function MsaStage({
     className: "msa-bigtag"
   }, "大技") : null, e.name, big && e.side !== 'B' ? React.createElement("span", {
     className: "msa-bigtag"
-  }, "大技") : null))), e.ev === 'tech' && e.hit && !reduce && rkFx.flash > 0 && React.createElement(MsaRankFlash, {
+  }, "大技") : null))), e.ev === 'tech' && e.hit && !reduce && !msbNow && rkFx.flash > 0 && React.createElement(MsaRankFlash, {
     key: `rf-${pos}`,
     kind: e.kind,
     a: rkFx.flash,
     delay: hitMs
-  }), e.ev === 'tech' && e.hit && (e.crit || fx.fin) && !reduce && React.createElement("i", {
+  }), e.ev === 'tech' && e.hit && (e.crit || fx.fin) && !reduce && !msbNow && React.createElement("i", {
     key: `fl-${pos}`,
     className: `msa-flash ${e.crit ? 'big' : 'fin'}`,
     "aria-hidden": "true",
@@ -332027,7 +332996,7 @@ function MonsterHeroGame() {
   };
   const MONSTER_CARD_ICON_CLASS = 'w-12 h-12 rounded-full overflow-hidden shrink-0';
   const monsterCardName = (node, className = 'text-white', band = false) => {
-    const long = band && typeof node === 'string' && node.length >= 9;
+    const long = band && typeof node === 'string' && node.length >= 6;
     const fit = !band && typeof node === 'string';
     return React.createElement("div", {
       className: `mh-monster-card-name ${long ? 'text-[10px]' : 'text-[11px]'} font-black w-full text-center ${band ? `min-h-[28px] ${long ? 'px-0.5' : 'px-1'} py-0.5 rounded-lg border border-white/15 bg-slate-950/80 whitespace-normal break-words leading-[13px] flex items-center justify-center` : fit ? 'h-[16px] overflow-hidden whitespace-nowrap leading-tight [container-type:inline-size]' : 'h-[16px] truncate leading-tight'} ${className}`,
@@ -332053,7 +333022,7 @@ function MonsterHeroGame() {
       height: '20px'
     }
   }, React.createElement("span", {
-    className: "shrink-0 whitespace-nowrap text-[9px] text-amber-400/70 font-black"
+    className: "shrink-0 whitespace-nowrap text-[10px] text-amber-400/70 font-black"
   }, "総合力"), React.createElement("span", {
     className: "text-[14px] font-mono font-black text-amber-200 tabular-nums"
   }, formatMonsterPower(power)));
@@ -332088,7 +333057,8 @@ function MonsterHeroGame() {
     status = null,
     extra = null,
     badge = null,
-    nameBand = false
+    nameBand = false,
+    big = false
   }) => {
     if (!base) return null;
     const fused = (masu?.fusionHistory || []).length > 0;
@@ -332102,7 +333072,7 @@ function MonsterHeroGame() {
         isolation: 'isolate'
       }
     }, React.createElement("div", {
-      className: `${MONSTER_CARD_ICON_CLASS} border ${masu ? fused ? 'border-amber-400 ring-1 ring-amber-400' : 'border-pink-400/40' : 'border-white/10'}`
+      className: `${big ? 'w-16 h-16 rounded-full overflow-hidden shrink-0' : MONSTER_CARD_ICON_CLASS} border ${masu ? fused ? 'border-amber-400 ring-1 ring-amber-400' : 'border-pink-400/40' : 'border-white/10'}`
     }, masu ? React.createElement(DyedMonsterImage, {
       baseId: masu.baseId,
       src: getMasuColors(masu).some(Boolean) ? iconSrc : smallIconSrc,
@@ -337814,7 +338784,7 @@ function MonsterHeroGame() {
       "data-monster-sort-label": true,
       className: "min-w-0 text-left leading-tight"
     }, React.createElement("small", {
-      className: "block text-[9px] font-black text-slate-400"
+      className: "block text-[10px] font-black text-slate-400"
     }, "並べ替え"), React.createElement("b", {
       className: "block truncate text-[11px] font-black text-white"
     }, currentSortOpt?.label, monsterSortKey === currentSortOpt?.key && React.createElement("span", null, monsterSortDir === 'asc' ? '▲' : '▼'))), React.createElement(ChevronRight, {
@@ -353429,10 +354399,16 @@ function MonsterHeroGame() {
     }
   }, React.createElement("div", {
     className: "mh-dialog-head"
-  }, React.createElement("h3", null, "音量設定")), React.createElement("button", {
-    className: "mh-dialog-choice",
-    onClick: toggleQuickMute
-  }, audioMuted ? '🔇 音がオフです' : '🔊 音はオンです'), React.createElement(VolumeSlider, {
+  }, React.createElement("h3", null, "音量設定")), React.createElement(LampToggle, {
+    "data-audio-mute-lamp": audioMuted ? 'off' : 'on',
+    on: !audioMuted,
+    onChange: () => toggleQuickMute(),
+    label: "音を出す",
+    style: {
+      width: '100%',
+      marginBottom: 8
+    }
+  }), React.createElement(VolumeSlider, {
     label: "SE",
     icon: "🔔",
     value: seVolume,
@@ -362011,7 +362987,9 @@ function MonsterHeroGame() {
     }, React.createElement(AssistantBubble, {
       scene: "monsterList",
       compact: true
-    })), React.createElement(ScreenLead, null, "解放済み", unlockedMonsterIds.length, "体・タップで詳細を確認できます"), renderMonsterSortFilterBar({
+    })), React.createElement(MbBand, {
+      plate: React.createElement("span", null, "解放済み ", React.createElement("b", null, unlockedMonsterIds.length), "体")
+    }), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -362020,39 +362998,33 @@ function MonsterHeroGame() {
       lines: [jaWrap('表示するベースモンがいません。'), React.createElement("span", {
         style: JA_LABEL_STYLE
       }, jaWrap('上の「表示」「種族」で絞り込みを見直してください。'))]
-    }), React.createElement("div", {
-      className: "grid grid-cols-3 gap-2.5 pb-4"
-    }, unifiedMonsterEntriesSingleType.filter(e => e.type === 'base').map(e => {
-      const m = e.base;
-      const masuCount = masuMons.filter(ms => ms.baseId === m.id).length;
+    }), (() => {
+      const baseEntries = unifiedMonsterEntriesSingleType.filter(e => e.type === 'base');
+      const baseAnyActive = monsterDisplayFlags.active && baseEntries.some(e => e.active);
       return React.createElement("div", {
-        key: e.key,
-        className: "relative"
-      }, React.createElement("button", {
-        onClick: () => setRosterDetailMon(m),
-        style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-slate-800 bg-slate-900`
-      }, renderMonsterCardBody({
-        base: m,
-        info: React.createElement("div", {
-          className: "text-[10px] text-pink-400 font-bold text-center leading-none",
-          style: JA_LABEL_STYLE
-        }, jaWrap(masuCount > 0 ? `マスモン${masuCount}体` : 'マスモン未登録')),
-        status: monsterDisplayFlags.active && e.active ? React.createElement("span", {
-          className: "text-[10px] font-black px-1.5 py-0.5 rounded-full bg-indigo-500 text-white leading-none"
-        }, "編成中") : null
-      })), React.createElement("button", {
-        onClick: ev => {
-          ev.stopPropagation();
-          setRosterDetailMon(m);
-        },
-        "aria-label": `${m.name}の詳細`,
-        className: "mh-hit-expand absolute top-1 right-1 z-10 w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center active:scale-90"
-      }, React.createElement(Info, {
-        size: 13,
-        className: "text-white"
-      })));
-    })))), gameState === 'PASTURE_SETTINGS' && (() => {
+        className: "grid grid-cols-3 gap-2 pb-4"
+      }, baseEntries.map(e => {
+        const m = e.base;
+        const masuCount = masuMons.filter(ms => ms.baseId === m.id).length;
+        return React.createElement("button", {
+          key: e.key,
+          type: "button",
+          onClick: () => setRosterDetailMon(m),
+          "aria-label": `${m.name}の詳細`,
+          style: MONSTER_CARD_STYLE,
+          className: `${MB_CARD_CLASS} is-tap`
+        }, renderMonsterCardBody({
+          base: m,
+          big: true,
+          info: React.createElement("div", {
+            className: `text-[11px] font-bold text-center leading-none whitespace-nowrap ${masuCount > 0 ? 'text-pink-300' : 'text-slate-500'}`
+          }, masuCount > 0 ? `マスモン ${masuCount}体` : 'マスモン —'),
+          status: baseAnyActive ? React.createElement("span", {
+            className: `text-[11px] font-black leading-none ${e.active ? 'text-indigo-200' : 'invisible'}`
+          }, "編成中") : null
+        }));
+      }));
+    })())), gameState === 'PASTURE_SETTINGS' && (() => {
       const pastureEntries = sortMonsterEntries(buildUnifiedMonsterEntries([], masuMons, monsterRosterIds)).filter(e => e.type === 'masu' && monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags) && monsterEntryMatchesLineage(e));
       return React.createElement("div", {
         "data-mh-screen": true,
