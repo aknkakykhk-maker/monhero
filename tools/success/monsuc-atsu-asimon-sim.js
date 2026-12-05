@@ -110,12 +110,16 @@ const VARIANTS = {
   A1: { name: '案A ★1つ +5点・合わせ(ひとり・朝)', v: { kind: 'A', per: 5, at: [5, 12, 20], focus: 2, ...FIT } },
   A2: { name: '案A ★1つ +5点・合わせ(ひとり・朝・アレンジ)', v: { kind: 'A', per: 5, at: [5, 12, 20], focus: 2, ...FIT, shares: SH } },
   A3: { name: '案A ★1つ +4点・合わせ(ひとり・朝・アレンジ)', v: { kind: 'A', per: 4, at: [5, 12, 20], focus: 2, ...FIT, shares: SH } },
+  A4: { name: '案A ★1つ +3点・合わせ(ひとり・朝・アレンジ)', v: { kind: 'A', per: 3, at: [5, 12, 20], focus: 2, ...FIT, shares: SH } },
+  A5: { name: '案A ★1つ +4点・指導 6/14/24・合わせ(ひとり・朝・アレンジ)', v: { kind: 'A', per: 4, at: [6, 14, 24], focus: 2, ...FIT, shares: SH } },
   // 案B 指導券(4ターンに1枚・★3でタッグ)
   B0: { name: '案B ★1つ +5点・★3でタッグ(合わせなし)', v: { kind: 'B', per: 5, tag3: true, every: 4 } },
   B2: { name: '案B ★1つ +4点・★3でタッグ・合わせ(ひとり・朝・アレンジ)', v: { kind: 'B', per: 4, tag3: true, every: 4, ...FIT, shares: SH } },
   B3: { name: '案B ★1つ +3点・★3でタッグ・合わせ(ひとり・朝・アレンジ)', v: { kind: 'B', per: 3, tag3: true, every: 4, ...FIT, shares: SH } },
   B4: { name: '案B ★1つ +5点・タッグなし・合わせ(ひとり・朝・アレンジ)', v: { kind: 'B', per: 5, every: 4, ...FIT, shares: SH } },
   B5: { name: '案B ★1つ +4点・タッグなし・6ターンに1枚・合わせ(ひとり・朝・アレンジ)', v: { kind: 'B', per: 4, every: 6, ...FIT, shares: SH } },
+  B6: { name: '案B ★1つ +4点・★3でタッグ・6ターンに1枚・合わせ(ひとり・朝・アレンジ)', v: { kind: 'B', per: 4, tag3: true, every: 6, ...FIT, shares: SH } },
+  B7: { name: '案B ★1つ +3点・★3でタッグ・6ターンに1枚・合わせ(ひとり・朝・アレンジ)', v: { kind: 'B', per: 3, tag3: true, every: 6, ...FIT, shares: SH } },
   // 案C 弟子入り(1人・Lv10まで・最大でタッグ)
   C0: { name: '案C 1Lv +3点・Lv10でタッグ(合わせなし)', v: { kind: 'C', per: 3, lvMax: 10, tagMax: true } },
   C1: { name: '案C 1Lv +3点・Lv10でタッグ・合わせ(ひとり・朝)', v: { kind: 'C', per: 3, lvMax: 10, tagMax: true, ...FIT } },
