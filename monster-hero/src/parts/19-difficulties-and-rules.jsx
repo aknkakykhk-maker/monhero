@@ -74,7 +74,7 @@ const EXTREME_DIFFICULTIES = Object.freeze([
 const SPECIES_CHALLENGE_DIFFICULTY_IDS = Object.freeze([
   ...Object.keys(DIFFICULTY_SETTINGS),
   ...EXTREME_DIFFICULTIES.map(setting=>setting.id),
-  'GOD','RAGNAROK','HELHEIM','ETERNAL','INFERNO','EREBUS','COCYTUS',
+  'GOD','RAGNAROK','HELHEIM','ETERNAL','INFERNO','EREBUS','ACHERON','COCYTUS',
 ]);
 // タクティクスバトルも、難易度の定義を複製せずIDの順序だけを参照する(種族チャレンジと同じ)。
 // 通常9段階＋極限5段階の14段階。GOD / RAGNAROK は極限チャレンジ専用なので入れない
@@ -339,7 +339,7 @@ const isSpeciesChallengeDifficultyUnlocked = (difficultyId, clearedDifficultyIds
 const SPECIES_CHALLENGE_FIRST_CLEAR_REWARDS = Object.freeze({
   Beginner:1, Easy:2, Normal:3, Hard:4, Expert:5, Master:6, GrandMaster:8,
   Hell:10, Legend:12, EXTREME:15, NIGHTMARE:20, CHAOS:25, ULTIMATE:30, INFINITY:40,
-  GOD:60, RAGNAROK:80, HELHEIM:100, ETERNAL:120, INFERNO:140, EREBUS:150, COCYTUS:160,
+  GOD:60, RAGNAROK:80, HELHEIM:100, ETERNAL:120, INFERNO:140, EREBUS:150, ACHERON:155, COCYTUS:160,
 });
 const speciesChallengeFirstClearReward = (difficultyId) =>
   Object.prototype.hasOwnProperty.call(SPECIES_CHALLENGE_FIRST_CLEAR_REWARDS,difficultyId)
@@ -455,12 +455,16 @@ const INFERNO_SETTING = Object.freeze({ id:'INFERNO', label:'INFERNO', japanese:
 //   固さは INFERNO の約6倍(掛け算の中間)。強度450・敵ライフ15倍。層のシールドの枚数は COCYTUS と同じ(どの敵も W1・2 4枚 / W3〜10 5枚)で、
 //   1枚目は最大ライフの1.8倍(デュラハン2.6倍・ムー3.0倍)。割るたびの攻撃はふつう+20%・ボス+30%。蘇りはムーだけ1回(全回復・最大ライフ1.5倍)。
 const EREBUS_SETTING = Object.freeze({ id:'EREBUS', label:'EREBUS', japanese:'エレボス', tab:'underworld', available:true, debugAvailable:true, power:450, score:20, xp:150, gold:130, psyche:235, waveCount:10, unlockRequirement:'INFERNO', rankingId:'ExtremeEREBUS', recordId:'EREBUS', description:'どの敵も何枚ものシールドをまとって現れる。1枚割るごとに敵は強くなり、ムーは倒しても大きくなって1回蘇る、インフェルノとコキュートスのあいだの難易度。', cardDescription:'どの敵も4〜5枚のシールドをまとい、割るたびに攻撃が上がる。ムーは1回、全回復して大きくなって蘇る。冥府・貫きはインフェルノのまま。', specialRules:Object.freeze({ assistCardEffect:0.30, positiveModifier:0.30, negativeModifier:3.0, distanceEnhancement:0.10, gutsCost:2.0, enemyTurnRate:0.0125, allyJoinPenaltyRate:0.0125, minimumAllyJoinBonus:0.03, damageTurnRate:0.0175, minimumDamageDealt:0.15, awakeningPenaltyRate:0.01, awakeningZeroTurns:12, awakeningPenaltyExcludes:Object.freeze(['distance']), distanceBreak:Object.freeze({ interval:12, damageDealtPerLevel:0.5, safeDistanceCount:0, persistsForRun:true }), revival:Object.freeze({ waves:Object.freeze({ 10:1 }), hpRate:1, maxHpRatePerRevival:1.5, atkStepsWithLayers:true, reveal:Object.freeze({ 10:Object.freeze([Object.freeze({ stage:'moo1', name:'常闇の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' })]) }) }), enemyAdjust:Object.freeze({ lifeRate:15, byEnemy:Object.freeze({ Durahan:Object.freeze({ lifeRate:1.3, atkRate:1.3 }) }) }) }) });
+// ACHERON(アケロン・冥界の悲嘆の川。COCYTUS はこの川へ流れ込む)は EREBUS と COCYTUS のあいだの段(2026-12-06 社長の決定)。
+//   社長「今の強さ(COCYTUS)のまま、ウェーブ1と2のシールドを2枚減らしてみて」。強度・敵ライフ50倍・1枚目の厚さ・蘇り・攻撃の上がり方は COCYTUS と同じで、
+//   層のシールドの枚数だけ W1・W2 が 4枚→2枚(acheronStageRules)。ごほうびは EREBUS と COCYTUS のあいだ。
+const ACHERON_SETTING = Object.freeze({ id:'ACHERON', label:'ACHERON', japanese:'アケロン', tab:'underworld', available:true, debugAvailable:true, power:500, score:20, xp:155, gold:135, psyche:242, waveCount:10, unlockRequirement:'EREBUS', rankingId:'ExtremeACHERON', recordId:'ACHERON', description:'どの敵も厚いシールドをまとって現れる。WAVE1・2はシールドが2枚と少なく、そこから先はコキュートスと同じ。デュラハンとムーは倒しても大きくなって蘇る、エレボスとコキュートスのあいだの難易度。', cardDescription:'WAVE1・2の敵はシールド2枚、そこから先は4〜5枚の厚いシールド。割るたびに攻撃が上がり、デュラハンは1回・ムーは2回蘇る。そのほかはコキュートスと同じ。', specialRules:Object.freeze({ assistCardEffect:0.30, positiveModifier:0.30, negativeModifier:3.0, distanceEnhancement:0.10, gutsCost:2.0, enemyTurnRate:0.0125, allyJoinPenaltyRate:0.0125, minimumAllyJoinBonus:0.03, damageTurnRate:0.0175, minimumDamageDealt:0.15, awakeningPenaltyRate:0.01, awakeningZeroTurns:12, awakeningPenaltyExcludes:Object.freeze(['distance']), distanceBreak:Object.freeze({ interval:12, damageDealtPerLevel:0.5, safeDistanceCount:0, persistsForRun:true }), revival:Object.freeze({ waves:Object.freeze({ 9:1, 10:2 }), hpRate:1, maxHpRatePerRevival:1.5, atkStepsWithLayers:true, reveal:Object.freeze({ 9:Object.freeze([Object.freeze({ stage:'durahan', name:'悲嘆の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' })]), 10:Object.freeze([Object.freeze({ stage:'moo1', name:'悲嘆の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' }),Object.freeze({ stage:'moo2', name:'悲嘆の再起', desc:'ライフ全回復・最大ライフ2.25倍で復活' })]) }) }), enemyAdjust:Object.freeze({ lifeRate:50, byEnemy:Object.freeze({ Durahan:Object.freeze({ lifeRate:1.3, atkRate:1.3 }) }) }) }) });
 // COCYTUSはINFERNOの次の極限難易度(2026-11-01 社長の決定)。冥府・貫き・デュラハンの上乗せはINFERNOのまま。
 // 敵のライフの上乗せは 10倍→50倍(2026-11-01 社長「ライフをさらに5倍ぐらいに」。1枚目は最大ライフ×3.0/3.8/4.4 のままなのでシールドも同じだけ厚くなる)。
 // デュラハンは1回・ムーは2回、本体を倒すと全回復+最大ライフ1.5倍(掛け算)で蘇る(シールドは張り直さない)。蘇るたびに攻撃も+20%(層1枚ぶんと同じ)。
 // ふつうの敵も層のシールドをまとい(WAVEのはじめの50%は層に置き換え)、層は厚く・枚数は多い。層の決まりは cocytusStageRules
-const COCYTUS_SETTING = Object.freeze({ id:'COCYTUS', label:'COCYTUS', japanese:'コキュートス', tab:'underworld', available:true, debugAvailable:true, power:500, score:20, xp:160, gold:140, psyche:250, waveCount:10, unlockRequirement:'EREBUS', rankingId:'ExtremeCOCYTUS', recordId:'COCYTUS', description:'どの敵も何枚もの厚いシールドをまとって現れる。1枚割るごとに敵は強くなり、デュラハンとムーは倒しても大きくなって蘇る、極限チャレンジの最奥の難易度。', cardDescription:'どの敵も4〜5枚の厚いシールドをまとい、割るたびに攻撃が上がる。デュラハンは1回・ムーは2回、全回復して大きくなって蘇る。冥府・貫き・敵ライフ10倍はインフェルノのまま。', specialRules:Object.freeze({ assistCardEffect:0.30, positiveModifier:0.30, negativeModifier:3.0, distanceEnhancement:0.10, gutsCost:2.0, enemyTurnRate:0.0125, allyJoinPenaltyRate:0.0125, minimumAllyJoinBonus:0.03, damageTurnRate:0.0175, minimumDamageDealt:0.15, awakeningPenaltyRate:0.01, awakeningZeroTurns:12, awakeningPenaltyExcludes:Object.freeze(['distance']), distanceBreak:Object.freeze({ interval:12, damageDealtPerLevel:0.5, safeDistanceCount:0, persistsForRun:true }), revival:Object.freeze({ waves:Object.freeze({ 9:1, 10:2 }), hpRate:1, maxHpRatePerRevival:1.5, atkStepsWithLayers:true, reveal:Object.freeze({ 9:Object.freeze([Object.freeze({ stage:'durahan', name:'凍土の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' })]), 10:Object.freeze([Object.freeze({ stage:'moo1', name:'凍土の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' }),Object.freeze({ stage:'moo2', name:'凍土の再起', desc:'ライフ全回復・最大ライフ2.25倍で復活' })]) }) }), enemyAdjust:Object.freeze({ lifeRate:50, byEnemy:Object.freeze({ Durahan:Object.freeze({ lifeRate:1.3, atkRate:1.3 }) }) }) }) });
-const ALL_EXTREME_DIFFICULTIES = Object.freeze([...EXTREME_DIFFICULTIES,GOD_SETTING,RAGNAROK_SETTING,HELHEIM_SETTING,ETERNAL_SETTING,INFERNO_SETTING,EREBUS_SETTING,COCYTUS_SETTING]);
+const COCYTUS_SETTING = Object.freeze({ id:'COCYTUS', label:'COCYTUS', japanese:'コキュートス', tab:'underworld', available:true, debugAvailable:true, power:500, score:20, xp:160, gold:140, psyche:250, waveCount:10, unlockRequirement:'ACHERON', rankingId:'ExtremeCOCYTUS', recordId:'COCYTUS', description:'どの敵も何枚もの厚いシールドをまとって現れる。1枚割るごとに敵は強くなり、デュラハンとムーは倒しても大きくなって蘇る、極限チャレンジの最奥の難易度。', cardDescription:'どの敵も4〜5枚の厚いシールドをまとい、割るたびに攻撃が上がる。デュラハンは1回・ムーは2回、全回復して大きくなって蘇る。冥府・貫き・敵ライフ10倍はインフェルノのまま。', specialRules:Object.freeze({ assistCardEffect:0.30, positiveModifier:0.30, negativeModifier:3.0, distanceEnhancement:0.10, gutsCost:2.0, enemyTurnRate:0.0125, allyJoinPenaltyRate:0.0125, minimumAllyJoinBonus:0.03, damageTurnRate:0.0175, minimumDamageDealt:0.15, awakeningPenaltyRate:0.01, awakeningZeroTurns:12, awakeningPenaltyExcludes:Object.freeze(['distance']), distanceBreak:Object.freeze({ interval:12, damageDealtPerLevel:0.5, safeDistanceCount:0, persistsForRun:true }), revival:Object.freeze({ waves:Object.freeze({ 9:1, 10:2 }), hpRate:1, maxHpRatePerRevival:1.5, atkStepsWithLayers:true, reveal:Object.freeze({ 9:Object.freeze([Object.freeze({ stage:'durahan', name:'凍土の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' })]), 10:Object.freeze([Object.freeze({ stage:'moo1', name:'凍土の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' }),Object.freeze({ stage:'moo2', name:'凍土の再起', desc:'ライフ全回復・最大ライフ2.25倍で復活' })]) }) }), enemyAdjust:Object.freeze({ lifeRate:50, byEnemy:Object.freeze({ Durahan:Object.freeze({ lifeRate:1.3, atkRate:1.3 }) }) }) }) });
+const ALL_EXTREME_DIFFICULTIES = Object.freeze([...EXTREME_DIFFICULTIES,GOD_SETTING,RAGNAROK_SETTING,HELHEIM_SETTING,ETERNAL_SETTING,INFERNO_SETTING,EREBUS_SETTING,ACHERON_SETTING,COCYTUS_SETTING]);
 // 極限チャレンジの難易度カラー。カード構造は共通のまま、上位ほど発光を少しずつ強める。
 // 常時アニメーションは使わず、iPhone縦画面でも視認性と軽さを優先する。
 const EXTREME_DIFFICULTY_THEMES = Object.freeze({
@@ -482,6 +486,8 @@ const EXTREME_DIFFICULTY_THEMES = Object.freeze({
   ETERNAL:Object.freeze({accent:'#f9a8d4',rgb:'236,72,153',background:'linear-gradient(180deg,#3b0a2a,#12030d)',action:'linear-gradient(135deg,#db2777,#f9a8d4)',actionText:'#3b0a2a',glow:0.70,titleGlow:0.94,actionGlow:0.70,shadowBlur:56}),
   INFERNO:Object.freeze({accent:'#fb923c',rgb:'249,115,22',background:'linear-gradient(180deg,#431407,#120502)',action:'linear-gradient(135deg,#ea580c,#fdba74)',actionText:'#431407',glow:0.74,titleGlow:0.96,actionGlow:0.74,shadowBlur:60}),
   EREBUS:Object.freeze({accent:'#f9a8d4',rgb:'236,72,153',background:'linear-gradient(180deg,#4a044e,#0b0418)',action:'linear-gradient(135deg,#be185d,#fbcfe8)',actionText:'#4a044e',glow:0.76,titleGlow:0.97,actionGlow:0.76,shadowBlur:62}),
+  // ACHERON は冥界の川の藍(EREBUS の赤紫と COCYTUS の水色のあいだ・2026-12-06)
+  ACHERON:Object.freeze({accent:'#a5b4fc',rgb:'99,102,241',background:'linear-gradient(180deg,#1e1b4b,#030712)',action:'linear-gradient(135deg,#4338ca,#e0e7ff)',actionText:'#1e1b4b',glow:0.77,titleGlow:0.975,actionGlow:0.77,shadowBlur:63}),
   COCYTUS:Object.freeze({accent:'#a5f3fc',rgb:'103,232,249',background:'linear-gradient(180deg,#082f49,#020617)',action:'linear-gradient(135deg,#0891b2,#e0f2fe)',actionText:'#082f49',glow:0.78,titleGlow:0.98,actionGlow:0.78,shadowBlur:64}),
 });
 const extremeDifficultyTheme = (difficultyId) => EXTREME_DIFFICULTY_THEMES[difficultyId] || EXTREME_DIFFICULTY_THEMES.EXTREME;
@@ -612,11 +618,23 @@ const infernoStageRules = (waveNumber) => {
 const COCYTUS_SHIELD_LAYERS = Object.freeze({ 1:4, 2:4, 3:5, 4:5, 5:5, 6:5, 7:5, 8:5, 9:5, 10:5 });
 const COCYTUS_FIRST_LAYER_RATE = Object.freeze({ 9:3.8, 10:4.4 });
 const COCYTUS_RUSH_AT_BROKEN = INFERNO_RUSH_AT_BROKEN; // 連撃はINFERNOと同じ(デュラハン4枚目で2・ムー4枚目で2/5枚目で3)
-const cocytusStageRules = (waveNumber) => {
+// 2026-12-05 までの COCYTUS の決まり。ACHERON(2026-12-06)はこれを土台にする(社長「今の強さ(COCYTUS)のまま」)
+const cocytusBaseStageRules = (waveNumber) => {
   const base=eternalStageRules(waveNumber);
   const w=Math.floor(Number(waveNumber)||0);
   return Object.freeze({ ...base, shieldLayers:COCYTUS_SHIELD_LAYERS[w]||0, bossWave:INFERNO_BOSS_WAVES.includes(w), layerGrowth:0.3, layerAtkGain:0.2,
     layerFirstRate:COCYTUS_FIRST_LAYER_RATE[w]||3.0, layerBodyBossOnly:true, rushAtBroken:COCYTUS_RUSH_AT_BROKEN[w]||null });
+};
+// COCYTUS の WAVE3 からの強化(2026-12-06 社長「コキュートスは逆にウェーブ3以降強化して」・台帳 r1206-001 追記2。量はジンくんが決めた)。
+//   WAVE1・2 はそのまま。WAVE3〜10 は 1枚目のシールドを約3割厚く(W3〜8 3.0→3.9倍・W9 3.8→4.9倍・W10 4.4→5.7倍)、
+//   割るたび(と蘇るたび)の攻撃の上がり方を +20% → +25% にする。10WAVE の固さは強化前の約1.23倍・ACHERON の約1.33倍(sim.js)
+const COCYTUS_BOOST_FROM_WAVE = 3;
+const COCYTUS_BOOST_FIRST_LAYER_RATE = Object.freeze({ 9:4.9, 10:5.7 });
+const cocytusStageRules = (waveNumber) => {
+  const base=cocytusBaseStageRules(waveNumber);
+  const w=Math.floor(Number(waveNumber)||0);
+  if(w<COCYTUS_BOOST_FROM_WAVE)return base;
+  return Object.freeze({ ...base, layerAtkGain:0.25, layerFirstRate:COCYTUS_BOOST_FIRST_LAYER_RATE[w]||3.9 });
 };
 // EREBUS の段階ルール(2026-11-04 社長の決定)。層の枚数は COCYTUS と同じ。1枚目は最大ライフの1.8倍(W9 2.6倍・W10 3.0倍)。
 //   割るたびの攻撃は、ふつうの敵 +20%・ボス +30%(INFERNO の+60% と COCYTUS の+20% のあいだ。1 WAVE に敵は1体なので WAVE で分ける)
@@ -629,6 +647,13 @@ const erebusStageRules = (waveNumber) => {
   return Object.freeze({ ...base, shieldLayers:EREBUS_SHIELD_LAYERS[w]||0, bossWave:boss, layerGrowth:0.3, layerAtkGain:boss?0.3:0.2,
     layerFirstRate:EREBUS_FIRST_LAYER_RATE[w]||1.8, layerBodyBossOnly:true, rushAtBroken:COCYTUS_RUSH_AT_BROKEN[w]||null });
 };
+// ACHERON の段階ルール(2026-12-06 社長「今の強さ(COCYTUS)のまま、ウェーブ1と2のシールドを2枚減らしてみて」)。
+//   強化する前の COCYTUS の決まり(cocytusBaseStageRules)をそのまま使い、層の枚数だけ W1・W2 を 4枚→2枚にする(W3〜10 は5枚のまま)
+const ACHERON_SHIELD_LAYERS = Object.freeze({ ...COCYTUS_SHIELD_LAYERS, 1:2, 2:2 });
+const acheronStageRules = (waveNumber) => {
+  const w=Math.floor(Number(waveNumber)||0);
+  return Object.freeze({ ...cocytusBaseStageRules(waveNumber), shieldLayers:ACHERON_SHIELD_LAYERS[w]||0 });
+};
 // 「WAVEで段階が動く難易度」の一覧。ここに1行足せば、実効倍率・与ダメ・BREAK・表示まで
 // すべて同じ経路を通るので、難易度名の分岐を各所へ書き足さなくてよい。
 const EXTREME_WAVE_STAGES = Object.freeze({
@@ -638,6 +663,7 @@ const EXTREME_WAVE_STAGES = Object.freeze({
   ETERNAL:Object.freeze({ label:'冥府', rules:eternalStageRules }),
   INFERNO:Object.freeze({ label:'冥府', rules:infernoStageRules }),
   EREBUS:Object.freeze({ label:'冥府', rules:erebusStageRules }),
+  ACHERON:Object.freeze({ label:'冥府', rules:acheronStageRules }),
   COCYTUS:Object.freeze({ label:'冥府', rules:cocytusStageRules }),
 });
 const extremeWaveStage = (difficultyId) => EXTREME_WAVE_STAGES[difficultyId] || null;
@@ -948,7 +974,7 @@ const extremeRuleDetailGroups = (difficultyId, quick=false) => {
     ['Lv5','与ダメ低下 -1.75pt/T・最低15%'],
   ]);
   // ETERNALは冥府(HELHEIM)をそのまま引き継ぐので、同じ説明にシールドと貫きを足す
-  if(difficultyId===HELHEIM_SETTING.id||difficultyId===ETERNAL_SETTING.id||difficultyId===INFERNO_SETTING.id||difficultyId===EREBUS_SETTING.id||difficultyId===COCYTUS_SETTING.id){
+  if(difficultyId===HELHEIM_SETTING.id||difficultyId===ETERNAL_SETTING.id||difficultyId===INFERNO_SETTING.id||difficultyId===EREBUS_SETTING.id||difficultyId===ACHERON_SETTING.id||difficultyId===COCYTUS_SETTING.id){
     const adjust=rules.enemyAdjust||{};
     const durahan=adjust.byEnemy?.Durahan;
     push('冥府',[
@@ -981,15 +1007,23 @@ const extremeRuleDetailGroups = (difficultyId, quick=false) => {
       ['割れるたび','ふつうの敵の攻撃力 +20%・ボスの攻撃力 +30%(最後の1枚も。ムーは蘇るときにも+30%)'],
       ['連撃','デュラハンは4枚目が割れたら必殺技が2連撃、ムーは4枚目で2連撃・5枚目で3連撃(合計の威力は同じ。ガードは1枚で1発ずつ止まり、2枚以上で全部止まる)'],
     ]);
-    if(difficultyId===COCYTUS_SETTING.id) push('層のシールド',[
+    if(difficultyId===ACHERON_SETTING.id) push('層のシールド',[
       ['蘇り','デュラハンは1回・ムーは2回、本体を倒すとライフ全回復・最大ライフ1.5倍で蘇る(ムーの2回目は2.25倍)。シールドは張り直さない'],
-      ['層の数','W1・W2の敵 4枚 / W3〜W8の敵(ボスも) 5枚 / W9 デュラハン 5枚 / W10 ムー 5枚'],
+      ['層の数','W1・W2の敵 2枚 / W3〜W8の敵(ボスも) 5枚 / W9 デュラハン 5枚 / W10 ムー 5枚'],
       ['WAVEの初めのシールド','エターナルの50%のシールドは、層のシールドに置き換わる'],
       ['シールドの量','1枚目はその敵の最大ライフの3倍(デュラハン3.8倍・ムー4.4倍)。割れるたびに次の1枚が30%ずつ大きくなる。割りきったあとのボスのライフにも同じ倍率(ふつうの敵のライフはそのまま)'],
       ['割れるたび','敵の攻撃力 +20%(最後の1枚も。蘇るたびにも+20%)'],
       ['連撃','デュラハンは4枚目が割れたら必殺技が2連撃、ムーは4枚目で2連撃・5枚目で3連撃(合計の威力は同じ。ガードは1枚で1発ずつ止まり、2枚以上で全部止まる)'],
     ]);
-    if(difficultyId===ETERNAL_SETTING.id||difficultyId===INFERNO_SETTING.id||difficultyId===EREBUS_SETTING.id||difficultyId===COCYTUS_SETTING.id) push('シールドと貫き',[
+    if(difficultyId===COCYTUS_SETTING.id) push('層のシールド',[
+      ['蘇り','デュラハンは1回・ムーは2回、本体を倒すとライフ全回復・最大ライフ1.5倍で蘇る(ムーの2回目は2.25倍)。シールドは張り直さない'],
+      ['層の数','W1・W2の敵 4枚 / W3〜W8の敵(ボスも) 5枚 / W9 デュラハン 5枚 / W10 ムー 5枚'],
+      ['WAVEの初めのシールド','エターナルの50%のシールドは、層のシールドに置き換わる'],
+      ['シールドの量','1枚目はその敵の最大ライフの3倍。WAVE3からは3.9倍(デュラハン4.9倍・ムー5.7倍)。割れるたびに次の1枚が30%ずつ大きくなる。割りきったあとのボスのライフにも同じ倍率(ふつうの敵のライフはそのまま)'],
+      ['割れるたび','敵の攻撃力 +20%。WAVE3からは +25%(最後の1枚も。蘇るたびにも同じだけ)'],
+      ['連撃','デュラハンは4枚目が割れたら必殺技が2連撃、ムーは4枚目で2連撃・5枚目で3連撃(合計の威力は同じ。ガードは1枚で1発ずつ止まり、2枚以上で全部止まる)'],
+    ]);
+    if(difficultyId===ETERNAL_SETTING.id||difficultyId===INFERNO_SETTING.id||difficultyId===EREBUS_SETTING.id||difficultyId===ACHERON_SETTING.id||difficultyId===COCYTUS_SETTING.id) push('シールドと貫き',[
       ['シールド','WAVEの始めに、敵が最大ライフ50%ぶんのシールドをまとう。シールドを割るまで敵のライフは減らない'],
       ['シールドと距離強化','シールドに当てたダメージは、距離強化(間合いのボーナス)に数えない'],
       ['貫き','敵の攻撃の一部が丈夫さを無視する（冥府Lvごと 30% / 35% / 40% / 45% / 50%）'],
@@ -1284,9 +1318,13 @@ const isEternalUnlocked = (helheimClearCount) => (Number(helheimClearCount) || 0
 const isInfernoUnlocked = (eternalClearCount) => (Number(eternalClearCount) || 0) > 0;
 // EREBUS(INFERNO と COCYTUS のあいだ・2026-11-04)は INFERNO を1回以上クリアすると開く
 const isErebusUnlocked = (infernoClearCount) => (Number(infernoClearCount) || 0) > 0;
-// COCYTUS は EREBUS を1回以上クリアすると開く。★EREBUS を足す前に COCYTUS が開いていた人は閉じない(2026-11-04 社長の決め)。
-//   開いていたかは、公開のあと最初の読み込みで1回だけ作る印 mh_cocytus_open_kept_v1(cocytusOpenKept)で見る。COCYTUS の記録がある人も開いたまま
-const isCocytusUnlocked = (erebusClearCount, kept = null, cocytusRecord = 0) => (Number(erebusClearCount) || 0) > 0
+// ACHERON(EREBUS と COCYTUS のあいだ・2026-12-06)は EREBUS を1回以上クリアすると開く
+const isAcheronUnlocked = (erebusClearCount) => (Number(erebusClearCount) || 0) > 0;
+// COCYTUS は ACHERON を1回以上クリアすると開く(2026-12-06 から。それまでは EREBUS のクリアで開いていた)。
+//   ★段を間に足す前に COCYTUS が開いていた人は閉じない(2026-11-04 EREBUS のとき・2026-12-06 ACHERON のときの社長の決め)。
+//   開いていたかは、公開のあと最初の読み込みで1回だけ作る印で見る: mh_cocytus_open_kept_v1(EREBUS を足したとき)と
+//   mh_cocytus_open_kept_2nd_v1(ACHERON を足したとき)。呼ぶ側は2つを mergeCocytusOpenKept でまとめて渡す。COCYTUS の記録がある人も開いたまま
+const isCocytusUnlocked = (acheronClearCount, kept = null, cocytusRecord = 0) => (Number(acheronClearCount) || 0) > 0
   || normalizeCocytusOpenKept(kept).extreme === true || (Number(cocytusRecord) || 0) > 0;
 // 印の中身: { version:1, extreme: 極限で INFERNO をクリアしていたか, species: 種族チャレンジで INFERNO をクリアしていた種族の id }。
 //   読めない・壊れているときは「どれも開いていなかった」(閉じる側)ではなく、作り直さずに既定の空として読む(作るのは読み込みの1回だけ)
@@ -1302,6 +1340,20 @@ const buildCocytusOpenKept = (extremeClearCounts, speciesProgress) => {
   const species = Object.entries(normalizeSpeciesChallengeProgress(speciesProgress).species)
     .filter(([, entry]) => entry?.cleared?.[INFERNO_SETTING.id] === true).map(([id]) => id);
   return normalizeCocytusOpenKept({ extreme, species });
+};
+// ACHERON を足したとき(2026-12-06)の印。中身の形は v1 と同じ。公開のあと最初の読み込みで1回だけ、いまの記録から作る
+//   (極限で EREBUS をクリアしていれば、そこで COCYTUS が開いていた。種族チャレンジで EREBUS をクリアしていた種族も同じ)。v1 には触らない
+const COCYTUS_OPEN_KEPT_2ND_KEY = 'mh_cocytus_open_kept_2nd_v1';
+const buildCocytusOpenKept2nd = (extremeClearCounts, speciesProgress) => {
+  const extreme = (Number(extremeClearCounts?.[EREBUS_SETTING.id]) || 0) > 0;
+  const species = Object.entries(normalizeSpeciesChallengeProgress(speciesProgress).species)
+    .filter(([, entry]) => entry?.cleared?.[EREBUS_SETTING.id] === true).map(([id]) => id);
+  return normalizeCocytusOpenKept({ extreme, species });
+};
+// 2つの印をまとめる(どちらかで開いていれば開いたまま)
+const mergeCocytusOpenKept = (...list) => {
+  const all = list.map(normalizeCocytusOpenKept);
+  return normalizeCocytusOpenKept({ extreme: all.some(k => k.extreme === true), species: all.flatMap(k => k.species) });
 };
 // 種族チャレンジで、その種族の COCYTUS を印で開いたままにするか(isSpeciesChallengeDifficultyUnlocked の keptOpenIds に渡す)
 const cocytusKeptOpenIdsFor = (kept, speciesId) => normalizeCocytusOpenKept(kept).species.includes(speciesId) ? [COCYTUS_SETTING.id] : [];
