@@ -2171,9 +2171,10 @@ const createAnimationStyle = () => {
     .spm__name { margin-top:3px; font:italic 900 22px/1.1 system-ui, sans-serif; color:#fff; white-space:nowrap;
       text-shadow:0 0 2px var(--spm-c2), 2px 2px 0 var(--spm-c2), 0 0 14px var(--spm-c2); }
     /* 放った瞬間 */
-    .spm__flash { inset:0; background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), #fff 0 6%, color-mix(in srgb, var(--spm-c1) 70%, transparent) 30%, transparent 75%); opacity:0;
+    /* 2026-12-05 社長「白い光が強すぎて技の違いが消える」(台帳 r1205-056): 画面全体の白い閃光をやめ、敵のまわりだけの技の色の光にする */
+    .spm__flash { inset:0; background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), color-mix(in srgb, var(--spm-c1) 80%, #fff) 0 3%, color-mix(in srgb, var(--spm-c1) 45%, transparent) 12%, transparent 26%); opacity:0;
       animation:spmFlash 360ms ease-out 140ms forwards; }
-    @keyframes spmFlash { 0% { opacity:0; } 20% { opacity:.95; } 100% { opacity:0; } }
+    @keyframes spmFlash { 0% { opacity:0; } 25% { opacity:.6; } 100% { opacity:0; } }
     .spm__shock { left:var(--spm-tx); top:var(--spm-ty); width:0; height:0; }
     .spm__shock i { position:absolute; left:-40px; top:-40px; width:80px; height:80px; border-radius:50%; opacity:0;
       border:5px solid var(--spm-c1); box-shadow:0 0 18px var(--spm-c2), 0 0 36px var(--spm-c2); animation:spmShock 520ms ease-out 200ms forwards; }

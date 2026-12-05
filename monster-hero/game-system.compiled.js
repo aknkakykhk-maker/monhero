@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a64bd22ee165c74f
+// source-sha256: a1fa7804ab7253d0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8884,6 +8884,18 @@ const Audio_ = (() => {
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
+    "audio/se-bt-blade-1.mp3": "97cf36993d66",
+    "audio/se-bt-blade-2.mp3": "e8e24a090a2a",
+    "audio/se-bt-blade-3.mp3": "391510f19a72",
+    "audio/se-bt-elec-charge.mp3": "6fa9e08ca759",
+    "audio/se-bt-fire-cast.mp3": "cd93a7217155",
+    "audio/se-bt-fire-hit.mp3": "6d3207260486",
+    "audio/se-bt-jab.mp3": "9fcad22b6e85",
+    "audio/se-bt-magic-cast.mp3": "0d6f9290459c",
+    "audio/se-bt-magic-hit.mp3": "723033baf76a",
+    "audio/se-bt-punch.mp3": "1665e058142a",
+    "audio/se-bt-swing.mp3": "02acee26e429",
+    "audio/se-bt-thunder.mp3": "7c223cf459bd",
     "audio/se-raid-bell.mp3": "e8fef734cfde",
     "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
     "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
@@ -17368,6 +17380,7 @@ const RHYTHM_MODE_PUBLIC_RELEASE = true;
 const QUICK_RHYTHM_LINK_PUBLIC_RELEASE = true;
 const RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE = true;
 const RHYTHM_MULTI_PUBLIC_RELEASE = true;
+const BATTLE_FX_RENEW_PUBLIC_RELEASE = false;
 const FRIENDS_PUBLIC_RELEASE = true;
 const RAID_JACK_START_AT = '2026-10-05T04:00:00+09:00';
 const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
@@ -34760,6 +34773,340 @@ const TapRippleLayer = ({
       animation: 'mhRipple 550ms ease-out forwards'
     }
   })));
+};
+const BATTLE_FX_RENEW_SHEETS = Object.freeze({
+  'toon-star': {
+    src: 'images/fx/battle/toon-star.webp',
+    n: 11,
+    w: 120,
+    h: 120
+  },
+  'flame-swirl': {
+    src: 'images/fx/battle/flame-swirl.webp',
+    n: 14,
+    w: 120,
+    h: 120
+  },
+  'sparkle-pink': {
+    src: 'images/fx/battle/sparkle-pink.webp',
+    n: 16,
+    w: 112,
+    h: 112
+  },
+  'slash-cyan': {
+    src: 'images/fx/battle/slash-cyan.webp',
+    n: 6,
+    w: 120,
+    h: 144
+  },
+  'spark-rise': {
+    src: 'images/fx/battle/spark-rise.webp',
+    n: 12,
+    w: 112,
+    h: 112
+  },
+  'thunder-ball': {
+    src: 'images/fx/battle/thunder-ball.webp',
+    n: 20,
+    w: 104,
+    h: 120
+  }
+});
+const BATTLE_FX_RENEW_SE = Object.freeze({
+  jab: 'audio/se-bt-jab.mp3',
+  punch: 'audio/se-bt-punch.mp3',
+  swing: 'audio/se-bt-swing.mp3',
+  fireCast: 'audio/se-bt-fire-cast.mp3',
+  fireHit: 'audio/se-bt-fire-hit.mp3',
+  magicCast: 'audio/se-bt-magic-cast.mp3',
+  magicHit: 'audio/se-bt-magic-hit.mp3',
+  blade1: 'audio/se-bt-blade-1.mp3',
+  blade2: 'audio/se-bt-blade-2.mp3',
+  blade3: 'audio/se-bt-blade-3.mp3',
+  elecCharge: 'audio/se-bt-elec-charge.mp3',
+  thunder: 'audio/se-bt-thunder.mp3'
+});
+const BATTLE_FX_RENEW = Object.freeze({
+  punch: {
+    fx: [{
+      s: 'toon-star',
+      on: 'enemy',
+      at: 180,
+      dur: 220,
+      size: 0.6,
+      x: -0.12,
+      y: -0.08,
+      rot: -20
+    }, {
+      s: 'toon-star',
+      on: 'enemy',
+      at: 306,
+      dur: 320,
+      size: 1.15,
+      rot: 12
+    }],
+    se: [['swing', 110], ['jab', 186], ['punch', 314]],
+    hide: '.thm-atk--punch .thm-atk__core,.thm-atk--punch .thm-atk__ring'
+  },
+  fire: {
+    fx: [{
+      s: 'flame-swirl',
+      on: 'enemy',
+      at: 190,
+      dur: 360,
+      size: 1.2
+    }],
+    se: [['fireCast', 30], ['fireHit', 200]],
+    hide: '.thm-atk--fire .thm-atk__core,.thm-atk--fire .thm-atk__ring'
+  },
+  zan: {
+    fx: [{
+      s: 'slash-cyan',
+      on: 'enemy',
+      at: 76,
+      dur: 150,
+      size: 1.25,
+      rot: 13
+    }, {
+      s: 'slash-cyan',
+      on: 'enemy',
+      at: 120,
+      dur: 150,
+      size: 1.15,
+      rot: 69
+    }, {
+      s: 'slash-cyan',
+      on: 'enemy',
+      at: 164,
+      dur: 160,
+      size: 1.3,
+      rot: 39
+    }],
+    se: [['blade1', 80], ['blade2', 124], ['blade3', 168]],
+    hide: '.atk-target-fx--zan .atk-target-fx__slash,.atk-target-fx--zan .atk-target-fx__bloom'
+  },
+  pixieKiss: {
+    fx: [{
+      s: 'sparkle-pink',
+      on: 'enemy',
+      at: ['hit', -10],
+      dur: 300,
+      size: 1.1
+    }],
+    se: [['magicCast', 0], ['magicHit', ['hit', 0]]],
+    hide: '.skfx--Pixie-n7 .thm-atk__core,.skfx--Pixie-n7 .thm-atk__ring'
+  },
+  tigerCharge: {
+    fx: [{
+      s: 'spark-rise',
+      on: 'slot',
+      at: 0,
+      dur: 650,
+      size: 1.5,
+      y: -0.1,
+      loop: true
+    }],
+    se: [['elecCharge', 20]]
+  },
+  tigerThunder: {
+    fx: [{
+      s: 'thunder-ball',
+      on: 'enemy',
+      at: ['hit', -20],
+      dur: 320,
+      size: 1.5
+    }, {
+      s: 'thunder-ball',
+      on: 'enemy',
+      at: ['hit2', -10],
+      dur: 300,
+      size: 1.1,
+      x: 0.18,
+      y: -0.12,
+      rot: 20
+    }],
+    se: [['thunder', ['hit', -20]]],
+    hide: '[data-skill-fx^="Tiger-u"] .skfx-over--thunder,[data-skill-fx^="Tiger-u"] .uex-impact,[data-skill-fx^="Tiger-u"] .thm-atk__core,[data-skill-fx^="Tiger-u"] .thm-atk__ring,.spm__finish,.spm__shock'
+  }
+});
+const BATTLE_FX_RENEW_TIGER_THUNDER = Object.freeze(['Tiger-u0', 'Tiger-u2', 'Tiger-u5']);
+const battleFxRenewOn = () => typeof BATTLE_FX_RENEW_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_RENEW_PUBLIC_RELEASE === true || typeof window !== 'undefined' && window.__mhBattleFxRenewPreview === true;
+const battleFxRenewKindOf = (anim, attackerId, skillName = null) => {
+  if (!anim || !battleFxRenewOn()) return null;
+  const name = String(skillName || anim.skillName || '');
+  const out = (kind, theme = null) => {
+    const sp = theme && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(theme) : null;
+    return {
+      kind,
+      hit: sp && Number.isFinite(sp.hit) ? sp.hit : null,
+      hit2: sp && Number.isFinite(sp.hit2) ? sp.hit2 : null
+    };
+  };
+  if (anim.charge === true) {
+    if (attackerId !== 'Tiger' || typeof skillAttackThemeOf !== 'function') return null;
+    return BATTLE_FX_RENEW_TIGER_THUNDER.includes(skillAttackThemeOf(attackerId, name, true)) ? out('tigerCharge') : null;
+  }
+  if (anim.zanCombo) return !anim.sakura && anim.charge !== false ? out('zan') : null;
+  const theme = typeof themedAttackKindOf === 'function' ? themedAttackKindOf(anim, attackerId) : null;
+  if (!theme) return null;
+  if (anim.charge === false) return BATTLE_FX_RENEW_TIGER_THUNDER.includes(theme) ? out('tigerThunder', theme) : null;
+  if (theme === 'Pixie-n7') return out('pixieKiss', theme);
+  return theme === 'punch' || theme === 'fire' ? out(theme) : null;
+};
+const battleFxRenewAt = (at, info) => {
+  if (Number.isFinite(at)) return at;
+  if (!Array.isArray(at)) return null;
+  const base = at[0] === 'hit2' ? info && info.hit2 : info && info.hit;
+  return Number.isFinite(base) ? Math.max(0, base + (Number(at[1]) || 0)) : null;
+};
+const battleFxRenewPlaySe = (info, msOf) => {
+  const spec = info && info.kind ? BATTLE_FX_RENEW[info.kind] : null;
+  if (!spec || !spec.se || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
+  const ms = typeof msOf === 'function' ? msOf : v => v;
+  spec.se.forEach(([k, at]) => {
+    const src = BATTLE_FX_RENEW_SE[k];
+    if (!src) return;
+    const play = () => {
+      try {
+        Audio_.playSeFile(src);
+      } catch (e) {}
+    };
+    const t = battleFxRenewAt(at, info);
+    if (t == null) return;
+    const wait = Math.max(0, Math.round(ms(t)));
+    if (wait <= 0) play();else setTimeout(play, wait);
+  });
+  return true;
+};
+let battleFxRenewPreloaded = false;
+const battleFxRenewPreload = () => {
+  if (battleFxRenewPreloaded) return;
+  battleFxRenewPreloaded = true;
+  Object.values(BATTLE_FX_RENEW_SHEETS).forEach(sh => {
+    if (typeof Image === 'function') {
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = sh.src;
+    }
+  });
+  Object.values(BATTLE_FX_RENEW_SE).forEach(src => {
+    if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(src);
+  });
+};
+const BattleFxRenewSprite = ({
+  k,
+  x,
+  y,
+  size,
+  delay,
+  dur,
+  loop,
+  rot
+}) => {
+  const sh = BATTLE_FX_RENEW_SHEETS[k];
+  if (!sh) return null;
+  const w = Math.round(size),
+    h = Math.round(size * sh.h / sh.w);
+  const frameMs = loop ? Math.max(320, sh.n * 55) : dur;
+  return React.createElement("i", {
+    "data-btfx": k,
+    "data-btfx-loop": loop ? 'true' : undefined,
+    style: {
+      left: Math.round(x),
+      top: Math.round(y),
+      width: w,
+      height: h,
+      marginLeft: -Math.round(w / 2),
+      marginTop: -Math.round(h / 2),
+      '--btfx-n': sh.n,
+      '--btfx-rot': `${rot || 0}deg`,
+      animationDelay: `${Math.round(delay)}ms`,
+      animationDuration: `${Math.round(dur)}ms`
+    }
+  }, React.createElement("img", {
+    src: sh.src,
+    alt: "",
+    draggable: false,
+    style: {
+      animationDelay: `${Math.round(delay)}ms`,
+      animationDuration: `${Math.round(frameMs)}ms`
+    }
+  }));
+};
+const BATTLE_FX_RENEW_CSS = `
+[data-btfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--btfx-rot,0deg));animation-name:btfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
+[data-btfx-loop]{animation-name:btfxShowLoop}
+[data-btfx]>img{display:block;height:100%;width:calc(100% * var(--btfx-n));max-width:none;will-change:transform;animation-name:btfxStep;animation-timing-function:steps(var(--btfx-n));animation-fill-mode:both}
+[data-btfx-loop]>img{animation-iteration-count:infinite}
+@keyframes btfxStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes btfxShow{0%,88%{opacity:1}100%{opacity:0}}
+@keyframes btfxShowLoop{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){[data-btfx]{display:none}}`;
+const BattleFxRenewLayer = ({
+  anim,
+  attackerId,
+  skillName = null,
+  speed = 1,
+  off = false
+}) => {
+  const info = off ? null : battleFxRenewKindOf(anim, attackerId, skillName);
+  const kind = info ? info.kind : null;
+  const [geo, setGeo] = React.useState(null);
+  React.useEffect(() => {
+    battleFxRenewPreload();
+  }, []);
+  React.useLayoutEffect(() => {
+    if (!kind || typeof document === 'undefined') {
+      setGeo(null);
+      return;
+    }
+    const box = el => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2,
+        y: r.top + r.height / 2,
+        w: r.width,
+        h: r.height
+      };
+    };
+    const enemy = box(document.querySelector('[data-attack-target]'));
+    const slotEl = anim && anim.slotIndex != null ? document.querySelector(`[data-slot-index="${anim.slotIndex}"]`) : null;
+    setGeo({
+      enemy,
+      slot: box(slotEl)
+    });
+  }, [kind, anim]);
+  if (!kind || !geo) return null;
+  const spec = BATTLE_FX_RENEW[kind];
+  const sp = Number(speed);
+  const scale = 1 / (Number.isFinite(sp) && sp > 0 ? sp : 1);
+  const out = [];
+  spec.fx.forEach((p, i) => {
+    const base = p.on === 'slot' ? geo.slot : geo.enemy;
+    const at = battleFxRenewAt(p.at, info);
+    if (!base || at == null) return;
+    const unit = p.on === 'slot' ? Math.max(48, Math.min(base.w, 120)) : Math.max(90, Math.min(base.w, 170));
+    out.push(React.createElement(BattleFxRenewSprite, {
+      key: `${kind}-${i}`,
+      k: p.s,
+      x: base.x + (p.x || 0) * unit,
+      y: base.y + (p.y || 0) * unit,
+      size: unit * (p.size || 1),
+      delay: at * scale,
+      dur: Math.max(120, p.dur * scale),
+      loop: !!p.loop,
+      rot: p.rot
+    }));
+  });
+  return ReactDOM.createPortal(React.createElement("div", {
+    "data-battle-fx-renew": kind,
+    "aria-hidden": "true",
+    className: "fixed inset-0 pointer-events-none overflow-hidden",
+    style: {
+      zIndex: 9600
+    }
+  }, React.createElement("style", null, BATTLE_FX_RENEW_CSS + (spec.hide ? `${spec.hide}{display:none !important}` : '')), out), document.body);
 };
 const BATTLE_FEEL_STOP_MS = Object.freeze({
   normal: 50,
@@ -98174,6 +98521,12 @@ function BattleScreen({
   }, enemy?.emoji)), !ecoBattleView && attackAnim && React.createElement(AttackTargetFx, {
     anim: attackAnim,
     attackerId: slots[attackAnim.slotIndex]?.id
+  }), attackAnim && React.createElement(BattleFxRenewLayer, {
+    anim: attackAnim,
+    attackerId: slots[attackAnim.slotIndex]?.id,
+    skillName: slotSkill && slotSkill.slotIndex === attackAnim.slotIndex ? slotSkill.name : null,
+    speed: battleSpeed,
+    off: !!(ecoBattleView || liteBattleView || fxLoad === 'LIGHT' || fxLoad === 'MINIMAL')
   }), React.createElement(TacticsExCutin, {
     cutin: tacticsExCutin
   }), React.createElement(HamCounterFx, {
@@ -346239,7 +346592,10 @@ function MonsterHeroGame() {
                   triggerShake();
                   await battleWait(130);
                 } else {
-                  Audio_.se.zanSlash();
+                  if (!battleFxRenewPlaySe(battleFxRenewKindOf({
+                    zanCombo: true,
+                    sakura: hitMotion === 'eikiSakuraCombo'
+                  }, slots[animSlot]?.id), battleMs)) Audio_.se.zanSlash();
                   await battleWait(hitMotion === 'eikiSakuraCombo' ? 500 : 320);
                 }
               }
@@ -346282,7 +346638,9 @@ function MonsterHeroGame() {
                 slotIndex: animSlot,
                 charge: true
               });
-              Audio_.se.special();
+              if (!battleFxRenewPlaySe(battleFxRenewKindOf({
+                charge: true
+              }, slots[animSlot]?.id, hit.skillName), battleMs)) Audio_.se.special();
               await battleWait(650);
               const isKenshiTwin = motion === 'kenshiTwinBlade';
               setAttackAnim({
@@ -346293,7 +346651,11 @@ function MonsterHeroGame() {
                 sakura: motion === 'eikiSakuraCombo',
                 skillName: hit.skillName
               });
-              specialMoveImpact();
+              if (battleFxRenewPlaySe(battleFxRenewKindOf({
+                charge: false,
+                motion,
+                skillName: hit.skillName
+              }, slots[animSlot]?.id), battleMs)) setTimeout(() => triggerShake(true), battleMs(240));else specialMoveImpact();
               if (isKenshiTwin) {
                 await battleWait(135);
                 Audio_.se.zanSlash();
@@ -346326,7 +346688,15 @@ function MonsterHeroGame() {
                 triggerShake();
                 await battleWait(130);
               } else {
-                if (hit.isSpecial) Audio_.se.special();else if (hit.isCrit) Audio_.se.crit();else Audio_.se.attack();
+                if (hit.isSpecial) Audio_.se.special();else if (battleFxRenewPlaySe(battleFxRenewKindOf({
+                  motion,
+                  skillName: themeHit.skillName,
+                  ...(themeHit.isUnique ? {
+                    charge: false
+                  } : {})
+                }, slots[animSlot]?.id), battleMs)) {
+                  if (hit.isCrit) Audio_.se.crit();
+                } else if (hit.isCrit) Audio_.se.crit();else Audio_.se.attack();
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion === 'pandoraDualThunder' ? 900 : motion === 'arkHolyRain' ? ARK_HOLY_RAIN_MOTION_MS : motion === 'miaSongNotes' ? MIA_SONG_NOTES_MOTION_MS : motion === 'floatStab' ? 650 : motion === 'waterBurst' ? WATER_BURST_MOTION_MS : 450));
               }
             }
@@ -369149,9 +369519,10 @@ const createAnimationStyle = () => {
     .spm__name { margin-top:3px; font:italic 900 22px/1.1 system-ui, sans-serif; color:#fff; white-space:nowrap;
       text-shadow:0 0 2px var(--spm-c2), 2px 2px 0 var(--spm-c2), 0 0 14px var(--spm-c2); }
     /* 放った瞬間 */
-    .spm__flash { inset:0; background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), #fff 0 6%, color-mix(in srgb, var(--spm-c1) 70%, transparent) 30%, transparent 75%); opacity:0;
+    /* 2026-12-05 社長「白い光が強すぎて技の違いが消える」(台帳 r1205-056): 画面全体の白い閃光をやめ、敵のまわりだけの技の色の光にする */
+    .spm__flash { inset:0; background:radial-gradient(circle at var(--spm-tx) var(--spm-ty), color-mix(in srgb, var(--spm-c1) 80%, #fff) 0 3%, color-mix(in srgb, var(--spm-c1) 45%, transparent) 12%, transparent 26%); opacity:0;
       animation:spmFlash 360ms ease-out 140ms forwards; }
-    @keyframes spmFlash { 0% { opacity:0; } 20% { opacity:.95; } 100% { opacity:0; } }
+    @keyframes spmFlash { 0% { opacity:0; } 25% { opacity:.6; } 100% { opacity:0; } }
     .spm__shock { left:var(--spm-tx); top:var(--spm-ty); width:0; height:0; }
     .spm__shock i { position:absolute; left:-40px; top:-40px; width:80px; height:80px; border-radius:50%; opacity:0;
       border:5px solid var(--spm-c1); box-shadow:0 0 18px var(--spm-c2), 0 0 36px var(--spm-c2); animation:spmShock 520ms ease-out 200ms forwards; }
