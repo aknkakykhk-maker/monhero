@@ -262,7 +262,7 @@ const monsucRank = (beta, after = []) => async (s) => {
 // ヘルプの「モンヒロサクセス」のページ(モンヒロバトル → ヘルプ → モンヒロサクセス)
 const monsucHelp = (sub) => async (s) => {
   if (!(await homeBtn('モンヒロバトル')(s))) return false;
-  await s.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /^📖\s*ヘルプ$/.test(x.textContent.trim())); if (b) b.click(); });
+  await s.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /ヘルプ$/.test(x.textContent.trim())); if (b) b.click(); });
   await s.wait(2000);
   const ok = await s.page.evaluate(() => {
     const bs = [...document.querySelectorAll('button')].filter((x) => x.getClientRects().length && /モンヒロサクセス/.test(x.textContent) && !/モンスターを育てる/.test(x.textContent));
@@ -273,6 +273,21 @@ const monsucHelp = (sub) => async (s) => {
   await s.wait(1200);
   if (!ok) return false;
   return sub ? tapAny(s, sub) : true;
+};
+
+// ヘルプ(攻略情報局)を開いて、字で項目を順に押す(束2・2026-12-06。項目一覧と本文の止め絵)
+const helpVia = (...subs) => async (s) => {
+  if (!(await homeBtn('モンヒロバトル')(s))) return false;
+  if (!(await tapAny(s, /ヘルプ$/))) return false;
+  await s.wait(1200);
+  for (const sub of subs) { if (!(await tapAny(s, sub))) return false; await s.wait(900); }
+  return true;
+};
+
+// ヘルプの一覧・本文を下まで送ってから撮る(下の段の札と、送った先の見え方)。撮る道具が頭へ戻したあとに走る(afterTop)
+const helpScrollBottom = async (s) => {
+  await s.page.evaluate(() => { const e = document.querySelector('[data-mh-help] .mh-scroll'); if (e) e.scrollTop = e.scrollHeight; });
+  await s.wait(400);
 };
 
 const SCENES = [
@@ -438,6 +453,13 @@ const SCENES = [
   { id: 'settings-theme', area: '設定', name: '画面テーマ', go: via([/^設定$/, /^画面テーマ/]) },
   // ---- ヘルプ ----
   { id: 'help', area: 'ヘルプ', name: 'ヘルプ(モンヒロバトルから)', go: then(homeBtn('モンヒロバトル'), [/ヘルプ$/], { keepLast: true }) },
+  { id: 'help-bottom', area: 'ヘルプ', name: 'ヘルプ(下まで送った所)', go: helpVia(), afterTop: helpScrollBottom },
+  { id: 'help-topic-launch-bottom', area: 'ヘルプ', name: 'ヘルプの本文「バトルのれんしゅう」(下まで送った所)', go: helpVia(/バトルのれんしゅう/), afterTop: helpScrollBottom },
+  { id: 'help-cat', area: 'ヘルプ', name: 'ヘルプの項目一覧「基本ルール」', go: helpVia(/基本ルール・ゲーム/) },
+  { id: 'help-cat-beat', area: 'ヘルプ', name: 'ヘルプの項目一覧「モンヒロビート」(小見出しあり)', go: helpVia(/モンヒロビート（リズム/) },
+  { id: 'help-topic', area: 'ヘルプ', name: 'ヘルプの本文「3分で分かる」(手順・注)', go: helpVia(/基本ルール・ゲーム/, /3分で分かる/) },
+  { id: 'help-topic-table', area: 'ヘルプ', name: 'ヘルプの本文「pt とダイヤ」(表)', go: helpVia(/ホームの機能とお金/, /pt とダイヤ/) },
+  { id: 'help-topic-launch', area: 'ヘルプ', name: 'ヘルプの本文「バトルのれんしゅう」(始めるボタン)', go: helpVia(/バトルのれんしゅう/) },
   // ---- モンサク(既定では撮らない) ----
   { id: 'monsuc-story', area: 'モンサク', group: 'monsuc', name: 'モンサクの入口(β版のお話の1ページ目)', go: (s) => monsucHome(s, { keepStory: true }) },
   { id: 'monsuc-home', area: 'モンサク', group: 'monsuc', name: 'モンサクのホーム(入口)', go: (s) => monsucHome(s) },

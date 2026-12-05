@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 23add85d3f0c3385
+// source-sha256: 1bee4111fa9182fd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -20572,6 +20572,16 @@ const helpTopicAddedMs = topic => {
 const helpTopicIsNew = (topic, seen, now = Date.now()) => {
   const at = helpTopicAddedMs(topic);
   return at != null && now >= at && now < at + HELP_NEW_DAYS * 86400000 && !(Array.isArray(seen) && seen.includes(topic.id));
+};
+const HELP_CATEGORY_ART = Object.freeze({
+  battle: 'images/home/facility-battle.webp',
+  rhythm: 'images/home/facility-beat.webp',
+  card: 'images/home/facility-card.webp',
+  success: 'images/home/facility-success.webp'
+});
+const helpSplitTitle = title => {
+  const m = /^(.+?)[（(](.+)[）)]$/.exec(String(title || ''));
+  return m ? [m[1], m[2]] : [String(title || ''), ''];
 };
 const DIFFICULTY_SETTINGS = {
   Beginner: {
@@ -366701,17 +366711,25 @@ function MonsterHeroGame() {
         if (topic) setHelpTopicId(null);else if (cat) setHelpCatId(null);else setShowHelp(false);
       };
       const backLabel = topic || cat ? '戻る' : '閉じる';
-      const headEmoji = topic ? topic.emoji : cat ? cat.emoji : '📚';
-      const headTitle = topic ? topic.title : cat ? cat.title : 'ヘルプ（攻略情報局）';
+      const headSub = cat ? cat.title : '攻略情報局';
       const topicIndex = topic ? cat.topics.findIndex(t => t.id === topic.id) : -1;
       const nextTopic = topicIndex >= 0 ? cat.topics[topicIndex + 1] : null;
       if (topic) helpMarkTopicSeen(topic);
       const helpSeen = helpNewSeenIds();
+      const tc = helpCategoryById('battle');
+      const tt = tc && helpTopicById('battle', 'tutorial');
+      const withArt = HELP_GUIDE.filter(c => HELP_CATEGORY_ART[c.id]);
+      const rows = HELP_GUIDE.filter(c => !HELP_CATEGORY_ART[c.id]);
+      const hasNew = c => (c.topics || []).some(t => helpTopicIsNew(t, helpSeen));
+      const open = c => {
+        setHelpCatId(c.id);
+        setHelpTopicId(null);
+      };
       const helpNewBadge = React.createElement("span", {
         "data-help-new": true,
         "aria-label": "新しい項目",
-        className: "shrink-0 text-[17px] leading-none"
-      }, "🆕");
+        className: "shrink-0 inline-block rounded-lg bg-red-600 px-1.5 py-0.5 text-[10px] font-black leading-none text-white"
+      }, "NEW");
       return React.createElement("div", {
         "data-mh-help": true,
         className: "fixed inset-0 flex flex-col",
@@ -366731,21 +366749,22 @@ function MonsterHeroGame() {
         onClick: goBack,
         "data-mh-help-back": true,
         "data-mh-back": true,
-        className: "shrink-0 max-w-[40%] min-h-[44px] -ml-1 px-1 flex items-center gap-0.5 text-[12px] font-black text-sky-300 active:scale-95"
+        className: "shrink-0 max-w-[40%] min-h-[44px] -ml-1 px-1 flex items-center gap-0.5 text-[13px] font-black text-sky-300 active:translate-y-px"
       }, React.createElement(ArrowLeft, {
         size: 16
       }), React.createElement("span", {
         className: "truncate"
       }, backLabel)), React.createElement("div", {
-        className: "flex-1 min-w-0 flex items-center justify-center gap-1.5"
-      }, React.createElement("span", {
-        className: "text-base shrink-0"
-      }, headEmoji), React.createElement("h2", {
-        className: "text-[13px] font-black truncate",
+        className: "flex-1 min-w-0 flex flex-col items-center justify-center"
+      }, React.createElement("h2", {
+        className: "text-[20px] font-black leading-none text-white"
+      }, "ヘルプ"), React.createElement("span", {
+        "data-help-head-sub": true,
+        className: "mt-1 max-w-full truncate text-[10px] font-bold leading-none",
         style: {
           color: accent
         }
-      }, headTitle)), React.createElement(BubbleFoldButton, {
+      }, headSub)), React.createElement(BubbleFoldButton, {
         open: helpAssistantOpen,
         onToggle: () => helpShort ? setHelpBubbleOpenShort(!helpAssistantOpen) : setHelpBubbleFolded(helpAssistantOpen),
         "data-help-bubble-toggle": ""
@@ -366776,68 +366795,83 @@ function MonsterHeroGame() {
           paddingRight: 'max(1rem, calc((100% - 48rem) / 2))'
         }
       }, !cat && React.createElement("div", {
-        className: "space-y-2.5"
-      }, (() => {
-        const c = helpCategoryById('battle');
-        const t = c && helpTopicById('battle', 'tutorial');
-        if (!t) return null;
-        return React.createElement("button", {
-          onClick: () => {
-            setHelpCatId('battle');
-            setHelpTopicId('tutorial');
-          },
-          className: "w-full rounded-2xl border-2 px-4 py-3.5 flex items-center gap-3 text-left active:scale-95 mb-1",
-          style: {
-            borderColor: c.color,
-            backgroundColor: 'rgba(56,189,248,0.12)'
-          }
-        }, React.createElement("span", {
-          className: "shrink-0 text-lg leading-none"
-        }, t.emoji), React.createElement("span", {
-          className: "flex-1 min-w-0"
-        }, React.createElement("span", {
-          className: "block text-[13px] font-black leading-tight",
-          style: {
-            color: c.color
-          }
-        }, t.title), React.createElement("span", {
-          className: "block text-[10px] text-slate-300 leading-tight mt-0.5",
-          style: JA_LABEL_STYLE
-        }, jaWrap('みゅあと一緒に、実際に動かして遊び方を覚えられます'))), React.createElement(ChevronRight, {
-          size: 16,
-          className: "shrink-0 text-slate-400"
-        }));
-      })(), React.createElement("p", {
-        className: "text-[11px] text-slate-400 leading-relaxed mb-3",
-        style: JA_WRAP_STYLE
-      }, jaWrap(HELP_GUIDE_INTRO)), HELP_GUIDE.length === 0 && React.createElement("div", {
-        className: "text-center text-[11px] text-slate-500 font-bold py-10 leading-relaxed"
-      }, "ヘルプの内容を読み込めませんでした。", React.createElement("br", null), "通信環境を確認して、ページを再読み込みしてください。"), HELP_GUIDE.map(c => React.createElement("button", {
-        key: c.id,
+        className: "space-y-3"
+      }, tt && React.createElement("div", null, React.createElement("button", {
+        type: "button",
+        "data-help-tutorial": true,
         onClick: () => {
-          setHelpCatId(c.id);
-          setHelpTopicId(null);
+          setHelpCatId('battle');
+          setHelpTopicId('tutorial');
         },
-        className: "w-full rounded-2xl border-2 px-4 py-3.5 flex items-center gap-3 text-left active:scale-95",
+        className: "mhg-plate wide"
+      }, tt.title, " ▶"), React.createElement("p", {
+        className: "mt-1 text-center text-[11px] font-bold text-slate-400 leading-snug"
+      }, "みゅあと一緒に、実際に動かして遊び方を覚えられます")), HELP_GUIDE.length === 0 && React.createElement("div", {
+        className: "text-center text-[11px] text-slate-500 font-bold py-10 leading-relaxed"
+      }, "ヘルプの内容を読み込めませんでした。", React.createElement("br", null), "通信環境を確認して、ページを再読み込みしてください。"), withArt.length > 0 && React.createElement("div", {
+        className: "grid grid-cols-2 gap-2"
+      }, withArt.map(c => {
+        const [name, sub] = helpSplitTitle(c.title);
+        return React.createElement("button", {
+          key: c.id,
+          type: "button",
+          "data-help-cat": c.id,
+          onClick: () => open(c),
+          className: "mhg-tap rounded-2xl border border-slate-700 bg-slate-900",
+          style: {
+            '--tap-mark': c.color
+          }
+        }, React.createElement("span", {
+          className: "relative block aspect-[16/10] bg-slate-800 overflow-hidden"
+        }, React.createElement("img", {
+          src: HELP_CATEGORY_ART[c.id],
+          alt: "",
+          loading: "lazy",
+          draggable: false,
+          className: "absolute inset-0 w-full h-full object-cover",
+          style: {
+            objectPosition: '50% 30%'
+          }
+        }), hasNew(c) && React.createElement("span", {
+          className: "absolute right-1.5 top-1.5"
+        }, helpNewBadge)), React.createElement("span", {
+          className: "block border-t-4 px-2.5 pt-1.5 pb-2",
+          style: {
+            borderTopColor: c.color
+          }
+        }, React.createElement("span", {
+          className: "block truncate text-[13px] font-black leading-tight text-white"
+        }, name), React.createElement("span", {
+          className: "block h-[14px] truncate text-[10px] font-bold leading-[14px] text-slate-400"
+        }, sub || '\u00a0')));
+      })), rows.length > 0 && React.createElement("div", {
+        className: "space-y-2"
+      }, rows.map(c => React.createElement("button", {
+        key: c.id,
+        type: "button",
+        "data-help-cat": c.id,
+        onClick: () => open(c),
+        className: "mhg-tap rounded-2xl border border-slate-700 bg-slate-900 min-h-[48px]",
         style: {
-          borderColor: c.color,
-          backgroundColor: 'rgba(15,23,42,0.85)'
+          '--tap-mark': c.color,
+          display: 'flex',
+          alignItems: 'stretch'
         }
       }, React.createElement("span", {
-        className: "shrink-0 text-base leading-none"
-      }, c.emoji, c.subEmoji), React.createElement("span", {
-        className: "flex-1 min-w-0"
-      }, React.createElement("span", {
-        className: "block text-[13px] font-black leading-tight",
+        "aria-hidden": "true",
+        className: "w-2 shrink-0",
         style: {
-          color: c.color
+          backgroundColor: c.color
         }
-      }, c.title), React.createElement("span", {
-        className: "block text-[10px] text-slate-400 leading-tight mt-0.5"
-      }, helpWrap(c.summary))), (c.topics || []).some(t => helpTopicIsNew(t, helpSeen)) && helpNewBadge, React.createElement(ChevronRight, {
-        size: 16,
-        className: "shrink-0 text-slate-500"
-      })))), cat && !topic && React.createElement("div", {
+      }), React.createElement("span", {
+        className: "flex-1 min-w-0 flex items-center px-3 py-2 text-[13px] font-black leading-tight text-white",
+        style: JA_LABEL_STYLE
+      }, jaWrap(c.title)), hasNew(c) && React.createElement("span", {
+        className: "shrink-0 flex items-center pr-5"
+      }, helpNewBadge)))), HELP_GUIDE_INTRO && React.createElement("p", {
+        className: "pt-1 text-[11px] text-slate-500 leading-relaxed",
+        style: JA_WRAP_STYLE
+      }, jaWrap(HELP_GUIDE_INTRO))), cat && !topic && React.createElement("div", {
         className: "space-y-2"
       }, React.createElement("p", {
         className: "text-[11px] text-slate-400 leading-relaxed mb-3"

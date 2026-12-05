@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1958b55a10f8e7eb
+// generated-sha256: 290bc28be974e168
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -13644,6 +13644,18 @@ const helpTopicAddedMs = (topic) => {
 const helpTopicIsNew = (topic, seen, now = Date.now()) => {
   const at = helpTopicAddedMs(topic);
   return at != null && now >= at && now < at + HELP_NEW_DAYS * 86400000 && !(Array.isArray(seen) && seen.includes(topic.id));
+};
+// ヘルプの入口で、遊び(モード)のカテゴリに付ける施設の絵(HOME の看板と同じ絵。束2・r1206-004)。ここに無いカテゴリは目次の行で出る
+const HELP_CATEGORY_ART = Object.freeze({
+  battle: 'images/home/facility-battle.webp',
+  rhythm: 'images/home/facility-beat.webp',
+  card: 'images/home/facility-card.webp',
+  success: 'images/home/facility-success.webp',
+});
+// 札の題を「名前」と「（補足）」に分ける(「モンヒロビート（リズムゲーム）」→ 名前 + 下の小さい行)。字は変えない
+const helpSplitTitle = (title) => {
+  const m = /^(.+?)[（(](.+)[）)]$/.exec(String(title || ''));
+  return m ? [m[1], m[2]] : [String(title || ''), ''];
 };
 const DIFFICULTY_SETTINGS = {
   Beginner:    { label: "Beginner",     power: 0.25, score: 0.25, gold: 0.25, bg: '#0891b2', text: '#67e8f9', color: "bg-cyan-600", shadow: "shadow-cyan-600/50" },
@@ -177384,19 +177396,27 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 出口は上の戻る1つ(2026-11-19 r1119-025 社長: 下の「分かった！冒険に戻る」は外す)。行き先が分かる言葉にする(B-3「行き先+へ戻る」)
         // どの階層でも上の戻るは「← 戻る」にそろえ、今いる所は見出しで分かるようにする(r1119-033 窓-19。下の「項目一覧へ」は外した)
         const backLabel = (topic || cat) ? '戻る' : '閉じる';
-        const headEmoji = topic ? topic.emoji : cat ? cat.emoji : '📚';
-        const headTitle = topic ? topic.title : cat ? cat.title : 'ヘルプ（攻略情報局）';
+        // 見出しは「ヘルプ」の名前 + 今いる場所の補足(10px)にそろえる。題の頭の飾りの絵文字は置かない(束2・r1206-004・ui-rules §0b-5)
+        const headSub = cat ? cat.title : '攻略情報局';
         const topicIndex = topic ? cat.topics.findIndex(t=>t.id===topic.id) : -1;
         const nextTopic = topicIndex>=0 ? cat.topics[topicIndex+1] : null;
         // 🆕(載せてから HELP_NEW_DAYS 日・まだ開いていない項目)。開いた項目はここで「見た」にする(保存は新しいキーだけ)
         if (topic) helpMarkTopicSeen(topic);
         const helpSeen = helpNewSeenIds();
-        const helpNewBadge = <span data-help-new aria-label="新しい項目" className="shrink-0 text-[17px] leading-none">🆕</span>;
+        // 入口(束2・r1206-004・ui-rules §0b-1): 「線のアイコン+題+説明+›」の色違いの行を10個並べていたのをやめ、
+        // ① いちばん押してほしい「バトルのれんしゅう」を主の板1つ ② 遊び(モード)のカテゴリは HOME の看板と同じ施設の絵の札
+        // ③ 残りは目次の行(左の付箋にカテゴリの色・押せる札の角の印) にする。札・行の部品は 41-game-buttons の .mhg-plate / .mhg-tap
+        const tc=helpCategoryById('battle');const tt=tc&&helpTopicById('battle','tutorial');
+        const withArt=HELP_GUIDE.filter(c=>HELP_CATEGORY_ART[c.id]);
+        const rows=HELP_GUIDE.filter(c=>!HELP_CATEGORY_ART[c.id]);
+        const hasNew=(c)=>(c.topics||[]).some(t=>helpTopicIsNew(t,helpSeen));
+        const open=(c)=>{setHelpCatId(c.id);setHelpTopicId(null);};
+        const helpNewBadge = <span data-help-new aria-label="新しい項目" className="shrink-0 inline-block rounded-lg bg-red-600 px-1.5 py-0.5 text-[10px] font-black leading-none text-white">NEW</span>;
         return (
         <div data-mh-help className="fixed inset-0 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#000000',zIndex:99999}}>
           <header className="shrink-0 px-3 py-3 [@media(orientation:landscape)_and_(max-height:520px)]:py-1 border-b border-white/10 flex items-center gap-2 bg-slate-900 shadow-xl" style={{backgroundColor:'#0f172a',paddingTop:'calc(0.75rem + env(safe-area-inset-top))'}}>
-            <button onClick={goBack} data-mh-help-back data-mh-back className="shrink-0 max-w-[40%] min-h-[44px] -ml-1 px-1 flex items-center gap-0.5 text-[12px] font-black text-sky-300 active:scale-95"><ArrowLeft size={16}/><span className="truncate">{backLabel}</span></button>
-            <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5"><span className="text-base shrink-0">{headEmoji}</span><h2 className="text-[13px] font-black truncate" style={{color:accent}}>{headTitle}</h2></div>
+            <button onClick={goBack} data-mh-help-back data-mh-back className="shrink-0 max-w-[40%] min-h-[44px] -ml-1 px-1 flex items-center gap-0.5 text-[13px] font-black text-sky-300 active:translate-y-px"><ArrowLeft size={16}/><span className="truncate">{backLabel}</span></button>
+            <div className="flex-1 min-w-0 flex flex-col items-center justify-center"><h2 className="text-[20px] font-black leading-none text-white">ヘルプ</h2><span data-help-head-sub className="mt-1 max-w-full truncate text-[10px] font-bold leading-none" style={{color:accent}}>{headSub}</span></div>
             {/* 右上は顔を出さない(下の吹き出しの顔と二重だった)。押すと何が起きるか分かるよう、言葉のボタンでひとことを開く・たたむ(r1119-033 窓-06・20)。2026-11-23 から全画面と同じ「💬▲▼」の形(r1119-135) */}
             <BubbleFoldButton open={helpAssistantOpen} onToggle={()=>helpShort?setHelpBubbleOpenShort(!helpAssistantOpen):setHelpBubbleFolded(helpAssistantOpen)} data-help-bubble-toggle=""/>
           </header>
@@ -177409,33 +177429,40 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {/* PC など広い画面では札と吹き出しが横いっぱいに伸び、題名と「›」が離れていた(API 総点検③)。中身の幅を48remで止める */}
           <div className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black" style={{backgroundColor:'#000000',paddingLeft:'max(1rem, calc((100% - 48rem) / 2))',paddingRight:'max(1rem, calc((100% - 48rem) / 2))'}}>
             {!cat&&(
-              <div className="space-y-2.5">
-                {/* ヘルプを開いてすぐ目に入る場所に、バトルのれんしゅうへの導線を置く。
-                    押すと説明の項目が開き、そこの「始める」から何度でも遊べる */}
-                {(()=>{const c=helpCategoryById('battle');const t=c&&helpTopicById('battle','tutorial');if(!t)return null;return(
-                  <button onClick={()=>{setHelpCatId('battle');setHelpTopicId('tutorial');}} className="w-full rounded-2xl border-2 px-4 py-3.5 flex items-center gap-3 text-left active:scale-95 mb-1" style={{borderColor:c.color,backgroundColor:'rgba(56,189,248,0.12)'}}>
-                    <span className="shrink-0 text-lg leading-none">{t.emoji}</span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[13px] font-black leading-tight" style={{color:c.color}}>{t.title}</span>
-                      <span className="block text-[10px] text-slate-300 leading-tight mt-0.5" style={JA_LABEL_STYLE}>{jaWrap('みゅあと一緒に、実際に動かして遊び方を覚えられます')}</span>
-                    </span>
-                    <ChevronRight size={16} className="shrink-0 text-slate-400"/>
-                  </button>
-                );})()}
-                {/* 導入文は文節で折る(API 総点検③: 「全てまとめてあ/ります」と言葉の途中で折れていた) */}
-                <p className="text-[11px] text-slate-400 leading-relaxed mb-3" style={JA_WRAP_STYLE}>{jaWrap(HELP_GUIDE_INTRO)}</p>
+              <div className="space-y-3">
+                {tt&&(
+                  <div>
+                    <button type="button" data-help-tutorial onClick={()=>{setHelpCatId('battle');setHelpTopicId('tutorial');}} className="mhg-plate wide">{tt.title} ▶</button>
+                    <p className="mt-1 text-center text-[11px] font-bold text-slate-400 leading-snug">みゅあと一緒に、実際に動かして遊び方を覚えられます</p>
+                  </div>
+                )}
                 {HELP_GUIDE.length===0&&<div className="text-center text-[11px] text-slate-500 font-bold py-10 leading-relaxed">ヘルプの内容を読み込めませんでした。<br/>通信環境を確認して、ページを再読み込みしてください。</div>}
-                {HELP_GUIDE.map(c=>(
-                  <button key={c.id} onClick={()=>{setHelpCatId(c.id);setHelpTopicId(null);}} className="w-full rounded-2xl border-2 px-4 py-3.5 flex items-center gap-3 text-left active:scale-95" style={{borderColor:c.color,backgroundColor:'rgba(15,23,42,0.85)'}}>
-                    <span className="shrink-0 text-base leading-none">{c.emoji}{c.subEmoji}</span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[13px] font-black leading-tight" style={{color:c.color}}>{c.title}</span>
-                      <span className="block text-[10px] text-slate-400 leading-tight mt-0.5">{helpWrap(c.summary)}</span>
-                    </span>
-                    {(c.topics||[]).some(t=>helpTopicIsNew(t,helpSeen))&&helpNewBadge}
-                    <ChevronRight size={16} className="shrink-0 text-slate-500"/>
-                  </button>
-                ))}
+                {withArt.length>0&&(
+                  <div className="grid grid-cols-2 gap-2">
+                    {withArt.map(c=>{const [name,sub]=helpSplitTitle(c.title);return(
+                      <button key={c.id} type="button" data-help-cat={c.id} onClick={()=>open(c)} className="mhg-tap rounded-2xl border border-slate-700 bg-slate-900" style={{'--tap-mark':c.color}}>
+                        <span className="relative block aspect-[16/10] bg-slate-800 overflow-hidden"><img src={HELP_CATEGORY_ART[c.id]} alt="" loading="lazy" draggable={false} className="absolute inset-0 w-full h-full object-cover" style={{objectPosition:'50% 30%'}}/>{hasNew(c)&&<span className="absolute right-1.5 top-1.5">{helpNewBadge}</span>}</span>
+                        <span className="block border-t-4 px-2.5 pt-1.5 pb-2" style={{borderTopColor:c.color}}>
+                          <span className="block truncate text-[13px] font-black leading-tight text-white">{name}</span>
+                          <span className="block h-[14px] truncate text-[10px] font-bold leading-[14px] text-slate-400">{sub||'\u00a0'}</span>
+                        </span>
+                      </button>
+                    );})}
+                  </div>
+                )}
+                {rows.length>0&&(
+                  <div className="space-y-2">
+                    {rows.map(c=>(
+                      <button key={c.id} type="button" data-help-cat={c.id} onClick={()=>open(c)} className="mhg-tap rounded-2xl border border-slate-700 bg-slate-900 min-h-[48px]" style={{'--tap-mark':c.color,display:'flex',alignItems:'stretch'}}>
+                        <span aria-hidden="true" className="w-2 shrink-0" style={{backgroundColor:c.color}}/>
+                        <span className="flex-1 min-w-0 flex items-center px-3 py-2 text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{jaWrap(c.title)}</span>
+                        {hasNew(c)&&<span className="shrink-0 flex items-center pr-5">{helpNewBadge}</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {/* 導入文(help.js の HELP_INTRO)は一覧の下に注で。上に置くと3行ぶん一覧が下がっていた */}
+                {HELP_GUIDE_INTRO&&<p className="pt-1 text-[11px] text-slate-500 leading-relaxed" style={JA_WRAP_STYLE}>{jaWrap(HELP_GUIDE_INTRO)}</p>}
               </div>
             )}
             {cat&&!topic&&(

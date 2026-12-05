@@ -162,7 +162,9 @@ const text = (html) => html.replace(/<[^>]*>/g, '');
 // --- ① カテゴリ一覧 ---
 const hub = render({});
 check('カテゴリ一覧が描ける', hub.length > 0);
-check('カテゴリ一覧に全カテゴリが出る', HELP_GUIDE.every(c => text(hub).includes(c.title)), `${HELP_GUIDE.length}件`);
+// 絵の札は題を「名前」と「（補足）」の2行に分けて出す(束2・r1206-004)。かっこを除いた字が続けて出ていればよい
+const noParen = (x) => String(x).replace(/[（）()]/g, '');
+check('カテゴリ一覧に全カテゴリが出る', HELP_GUIDE.every(c => text(hub).includes(c.title) || noParen(text(hub)).includes(noParen(c.title))), `${HELP_GUIDE.length}件`);
 // 助手のセリフは毎回ランダムなので、helpTopの候補のどれかが出ていればよい
 const HELP_TOP_LINES = (() => {
   const c = {}; require('vm').createContext(c);

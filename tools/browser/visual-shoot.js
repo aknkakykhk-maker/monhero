@@ -121,6 +121,8 @@ async function shootSize(size, server) {
       await s.page.addStyleTag({ content: FREEZE }).catch(() => {});
       // 押すためにスクロールした所を戻し、画面の頭から撮る(場面ごとに同じ絵になるように)
       await s.page.evaluate(() => { scrollTo(0, 0); document.querySelectorAll('*').forEach((e) => { if (e.scrollTop) e.scrollTop = 0; if (e.scrollLeft) e.scrollLeft = 0; }); }).catch(() => {});
+      // 場面に afterTop があれば、頭へ戻したあとに走らせる(下まで送ってから撮る場面など)
+      if (typeof sc.afterTop === 'function') await sc.afterTop(s).catch(() => {});
       await s.wait(1200);
       const png = await s.page.screenshot().catch(() => null);
       if (!png) { add(sc, size, '開けなかった', '止め絵が撮れない', ''); continue; }
