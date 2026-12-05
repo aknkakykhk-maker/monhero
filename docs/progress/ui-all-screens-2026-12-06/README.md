@@ -40,9 +40,9 @@
 | 9 | ヘルプ(トップ) | ![](shots/help.webp) | まだ | 線アイコン+題+説明+›の同じ行が並ぶ(§0b-1)・色の縁取りが行ごとに違う | 開発 | 束2 |
 | 10 | ヘルプの中の頁(遊び方・ルール・攻略) | 未撮 | まだ | 未撮。長い説明の札・絵文字の見出し(推定) | 開発 | 束2 |
 | 11 | モンサクのヘルプ(3頁) | 未撮 | まだ | 未撮。同上 | 開発 | 束2 |
-| 12 | 設定(トップ) | ![](shots/settings.webp) | 作業中 | B 設定(順番待ち) | - | - |
-| 13 | バトル設定 | ![](shots/settings-battle.webp) | 作業中 | B(選択中の色が水色) | - | - |
-| 14 | 音量設定の窓 | ![](shots/settings-sound.webp) | 作業中 | B | - | - |
+| 12 | 設定(トップ) | ![](shots/settings.webp) | 済み | [B](../settings-lamp-2026-12-06/README.md) 選択は へこむ切り替え・入/切は ランプ(行の入口の羅列は残り) | 開発 | B |
+| 13 | バトル設定 | ![](shots/settings-battle.webp) | 済み | [B](../settings-lamp-2026-12-06/README.md) 水色の選択中をやめ、へこむ切り替え(黄)とランプに | 開発 | B |
+| 14 | 音量設定の窓 | ![](shots/settings-sound.webp) | 済み | [B](../settings-lamp-2026-12-06/README.md) 「音はオンです」の字をランプ「音を出す」に | 開発 | B |
 | 15 | BGMアレンジの窓 | ![](shots/settings-bgm.webp) | 作業中 | B | - | - |
 | 16 | タイトル画像アレンジの窓 | ![](shots/settings-title.webp) | 作業中 | B | - | - |
 | 17 | ホーム画面アレンジの窓 | ![](shots/settings-home.webp) | 作業中 | B | - | - |

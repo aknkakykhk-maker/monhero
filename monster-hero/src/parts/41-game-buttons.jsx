@@ -67,11 +67,11 @@ const ChipButton = ({ icon = null, className = '', children, ...rest }) => (
   </button>
 );
 
-// 2〜3択の切り替え。選んだ側が押し込まれた形。items: [{ id, label }]
+// 2〜3択の切り替え。選んだ側が押し込まれた形。items: [{ id, label, attrs? }](attrs はそのボタンに付ける data-* など)
 const SegSwitch = ({ items, value, onChange, style, ...rest }) => (
   <div {...rest} className="mhg-seg" style={style} role="group">
     {(Array.isArray(items) ? items : []).map(it => (
-      <button key={it.id} type="button" aria-pressed={it.id === value} onClick={() => onChange && onChange(it.id)}>{it.label}</button>
+      <button key={it.id} type="button" {...(it.attrs || {})} aria-pressed={it.id === value} onClick={() => onChange && onChange(it.id)}>{it.label}</button>
     ))}
   </div>
 );

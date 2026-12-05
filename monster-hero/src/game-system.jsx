@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 70b45cc07f09e7e7
+// generated-sha256: c688b329b2f19caa
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -373,7 +373,7 @@ const BATTLE_FX_SETTING_ITEMS = Object.freeze([
     desc:'トレーニング・供モンの合流・アシストカードのあとに出る、結果の画面の長さです。「短め」は半分の長さ、「出さない」は結果の画面を飛ばして先へ進みます。結果は強化の画面やステータスで確認できます。',
     options:[{ id:'FULL', label:'ふつう', note:'じっくり見せる' }, { id:'SHORT', label:'短め', note:'半分の長さ' }, { id:'OFF', label:'出さない', note:'すぐ先へ進む' }] },
   { key:'countUp', title:'数字が増える動き',
-    desc:'トレーニングの結果・WAVEリザルト・勝敗の画面などで、数字が元の値から新しい値へ増えていく動きです。オフにすると、最初から新しい値を出します。',
+    desc:'トレーニングの結果・WAVEリザルト・勝敗の画面などで、数字が元の値から新しい値へ増えていく動きです。消すと、最初から新しい値を出します。',
     options:[{ id:'ON', label:'増える', note:'駆け上がる' }, { id:'OFF', label:'すぐ出す', note:'最初から最後の値' }] },
   { key:'endFx', title:'ラン終了の飾り',
     desc:'CHAMPIONの紙ふぶきや王冠、敗北・リタイアの演出などの飾りです。スコアなどの内容はそのまま出ます。',
@@ -44345,11 +44345,11 @@ const ChipButton = ({ icon = null, className = '', children, ...rest }) => (
   </button>
 );
 
-// 2〜3択の切り替え。選んだ側が押し込まれた形。items: [{ id, label }]
+// 2〜3択の切り替え。選んだ側が押し込まれた形。items: [{ id, label, attrs? }](attrs はそのボタンに付ける data-* など)
 const SegSwitch = ({ items, value, onChange, style, ...rest }) => (
   <div {...rest} className="mhg-seg" style={style} role="group">
     {(Array.isArray(items) ? items : []).map(it => (
-      <button key={it.id} type="button" aria-pressed={it.id === value} onClick={() => onChange && onChange(it.id)}>{it.label}</button>
+      <button key={it.id} type="button" {...(it.attrs || {})} aria-pressed={it.id === value} onClick={() => onChange && onChange(it.id)}>{it.label}</button>
     ))}
   </div>
 );
@@ -45498,20 +45498,16 @@ const timeOfDayLabelAt = (now = Date.now()) => timeOfDayAt(now).label;
 // 設定の欄(設定画面の「画面テーマ」の下)
 const TimeOfDaySettingsPanel = () => {
   const st = useTimeOfDay();
+  // 入/切はランプ(ui-rules PARTS §10・r1205-064)。灯っている = 'on'。保存する値は前のまま 'on' / 'off'
   const row = (key, title, desc) => (
-    <div className="flex items-center gap-3 mt-2">
-      <div className="min-w-0 flex-1"><b className="block text-[12px] font-black text-slate-200">{title}</b><p className="text-[10px] font-bold leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(desc)}</p></div>
-      <div className="flex shrink-0 gap-1">
-        {['on', 'off'].map(v => (
-          <button key={v} type="button" data-time-of-day-setting={`${key}-${v}`} aria-pressed={st.settings[key] === v} onClick={() => timeOfDaySetSettings({ [key]: v })}
-            className={`min-h-[36px] min-w-[44px] rounded-xl border px-2 text-[11px] font-black ${st.settings[key] === v ? 'border-amber-300 bg-amber-300 text-slate-950' : 'border-slate-600 bg-slate-800 text-slate-300'}`}>{v === 'on' ? '入' : '切'}</button>
-        ))}
-      </div>
+    <div className="mt-2">
+      <LampToggle data-time-of-day-setting={key} on={st.settings[key] === 'on'} onChange={on => timeOfDaySetSettings({ [key]: on ? 'on' : 'off' })} label={title} style={{ width: '100%' }}/>
+      <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(desc)}</p>
     </div>
   );
   return (
     <div data-time-of-day-settings className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
-      <b className="block text-[13px] font-black text-slate-200">{st.slot.icon} 時間帯</b>
+      <b className="block text-[13px] font-black text-slate-200">時間帯</b>
       {row('mood', '時間帯で雰囲気を変える', '日本時間に合わせて、朝・昼・夕・夜で背景の色が変わります。')}
       {row('clock', 'いまの時刻を出す', 'ホームとプロフィールに、いまの時刻(日本時間)を小さく出します。')}
     </div>
@@ -46603,6 +46599,32 @@ function SettingsMenuLink({ icon, label, desc, onClick, disabled = false, accent
   );
 }
 
+// 設定の選び方の部品(2026-12-05 AIっぽさをなくす 広げ B・r1205-064)。見た目は ui-rules の PARTS §10。
+// ・2〜4択は「へこむ切り替え」(SegSwitch)。選んだ側が押し込まれて黄。各選択肢の短い説明は、選んでいる物の1行だけを下に出す
+// ・入/切は「ランプ」(LampToggle)。灯っていれば入。「ON」「入」の字で状態を書かない
+// 値・保存キー・押したときの処理は前のまま(見た目だけ)
+function SettingsChoice({ title, desc = null, items, value, onChange, children = null, ...rest }) {
+  const list = Array.isArray(items) ? items : [];
+  const picked = list.find(o => o.id === value);
+  return (
+    <div {...rest}>
+      <b className="block text-[13px] font-black text-slate-200">{title}</b>
+      {desc && <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{desc}</p>}
+      {children}
+      <SegSwitch items={list.map(o => ({ id: o.id, label: o.label, attrs: o.attrs }))} value={value} onChange={onChange} style={{ display: 'flex', width: '100%', marginTop: 8 }}/>
+      <p data-settings-choice-note className="mt-1 h-4 truncate text-[11px] font-bold leading-4 text-slate-300">{picked ? picked.note : ''}</p>
+    </div>
+  );
+}
+function SettingsLamp({ label, desc = null, on, onChange, lampAttrs = {}, disabled = false, ...rest }) {
+  return (
+    <div {...rest}>
+      <LampToggle {...lampAttrs} on={!!on} onChange={onChange} label={label} disabled={disabled} style={{ width: '100%' }}/>
+      {desc && <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{desc}</p>}
+    </div>
+  );
+}
+
 // 設定の「ダウンロード」ページ(2026-10-11 社長依頼「よくゲームにある事前ダウンロード」)。
 // まとまり(ASSET_PACKS)ごとに、落とす・取り消す・消すと進み具合を出す。仕組みは 25-asset-cache.jsx(ASSET_CACHE)
 function AssetDownloadPage({ onBack }) {
@@ -46660,17 +46682,10 @@ function AssetDownloadPage({ onBack }) {
             </section>
           );
         })}
-        <section data-asset-auto className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
-          <b className="block text-[13px] font-black text-slate-200">自動ダウンロード</b>
-          <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('よく使う画像と、選んだ曲・遊んだ曲を、すきまの時間に少しずつ入れます。演奏中は止まり、モバイル回線では控えめです。')}</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {[{ id: true, label: 'する' }, { id: false, label: 'しない' }].map(option => (
-              <button key={String(option.id)} type="button" data-asset-auto-option={String(option.id)} aria-pressed={asset.auto === option.id}
-                onClick={() => asset.setAuto(option.id)}
-                className={`min-h-[48px] rounded-xl px-1 py-1.5 text-[12px] font-black active:scale-95 ${asset.auto === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>{option.label}</button>
-            ))}
-          </div>
-        </section>
+        <SettingsLamp data-asset-auto className={`${SCREEN_PANEL_CLASS} w-full text-left`} label="自動ダウンロード"
+          desc={jaWrap('よく使う画像と、選んだ曲・遊んだ曲を、すきまの時間に少しずつ入れます。演奏中は止まり、モバイル回線では控えめです。')}
+          on={asset.auto === true} onChange={on => asset.setAuto(on)}
+          lampAttrs={{ 'data-asset-auto-lamp': asset.auto === true ? 'on' : 'off' }}/>
         <p data-asset-usage className={`${SCREEN_PANEL_CLASS} w-full text-left text-[10px] font-bold leading-relaxed text-slate-400`}>
           {Number.isFinite(usage) ? `このゲームがこの端末で使っている容量: 約${formatAssetMB(usage)}。` : ''}
           しばらく遊ばないと、端末が空きを作るために消すことがあります。消えても、開いたときにネットから読み込むので遊べます。セーブデータはここでは消えません。
@@ -46707,61 +46722,39 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
           {/* バトル設定(2026-09-24 ユーザー指示「バトル設定を作って。タクティクスの旧画面とかあるし何項目か」)。
               バトルの見た目に関わる設定をここへまとめる。項目と文言は BATTLE_FX_SETTING_ITEMS が正本 */}
           <section data-battle-settings className={`${SCREEN_PANEL_CLASS} w-full text-left space-y-3`}>
-            <div data-battle-screen-setting>
-              <b className="block text-[13px] font-black text-slate-200">タクティクスバトル画面</b>
-              <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('タクティクスバトルの表示を選びます。通常のクラシックバトルには影響しません。戦闘ルールは旧／新で共通です。')}</p>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {BATTLE_SCREEN_STYLE_LABELS.map(option => (
-                  <button key={option.id} type="button" data-battle-screen-style={option.id}
-                    aria-pressed={battleScreenStyle === option.id}
-                    onClick={() => onChangeBattleScreenStyle(option.id)}
-                    className={`flex min-h-[58px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[10px] font-black leading-tight active:scale-95 ${battleScreenStyle === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>
-                    <span className="block">{option.label}</span>
-                    <small className="mt-0.5 block text-[9px] font-bold opacity-80">{option.note}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <SettingsChoice data-battle-screen-setting title="タクティクスバトル画面"
+              desc={jaWrap('タクティクスバトルの表示を選びます。通常のクラシックバトルには影響しません。戦闘ルールは旧／新で共通です。')}
+              items={BATTLE_SCREEN_STYLE_LABELS.map(o => ({ ...o, attrs: { 'data-battle-screen-style': o.id } }))}
+              value={battleScreenStyle} onChange={onChangeBattleScreenStyle}/>
             {/* 行動カードの見た目(2026-10-16 社長「前のカードも選べる」)。タクティクスバトル(新)の手札だけ。既定は新しいカードの絵 */}
-            <div data-battle-card-look-setting className="border-t border-white/10 pt-3">
-              <b className="block text-[13px] font-black text-slate-200">行動カードの見た目</b>
-              <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。')}</p>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {BATTLE_CARD_LOOKS.map(option => (
-                  <button key={option.id} type="button" data-battle-card-look={option.id}
-                    aria-pressed={battleCardLook === option.id}
-                    onClick={() => setBattleCardLook(BATTLE_CARD_LOOK.set(option.id))}
-                    className={`flex min-h-[58px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[10px] font-black leading-tight active:scale-95 ${battleCardLook === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>
-                    <span className="block">{option.label}</span>
-                    <small className="mt-0.5 block text-[9px] font-bold opacity-80">{option.note}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <SettingsChoice data-battle-card-look-setting className="border-t border-white/10 pt-3" title="行動カードの見た目"
+              desc={jaWrap('タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。')}
+              items={BATTLE_CARD_LOOKS.map(o => ({ ...o, attrs: { 'data-battle-card-look': o.id } }))}
+              value={battleCardLook} onChange={id => setBattleCardLook(BATTLE_CARD_LOOK.set(id))}/>
             {BATTLE_FX_SETTING_ITEMS.map(item => {
               const current = normalizeBattleFxSettings(battleFxSettings)[item.key];
+              // 「入れる/入れない」の2つだけの項目はランプ。灯っている = ON(保存する値は前のまま 'ON' / 'OFF')
+              const isLamp = item.options.length === 2 && item.options.every(o => o.id === 'ON' || o.id === 'OFF');
+              if (isLamp) {
+                return (
+                  <SettingsLamp key={item.key} data-battle-fx-setting={item.key} className="border-t border-white/10 pt-3"
+                    label={item.title} desc={helpWrap(item.desc)} on={current === 'ON'}
+                    onChange={on => onChangeBattleFxSetting(item.key, on ? 'ON' : 'OFF')}
+                    lampAttrs={{ 'data-battle-fx-lamp': item.key }}/>
+                );
+              }
               return (
-                <div key={item.key} data-battle-fx-setting={item.key} className="border-t border-white/10 pt-3">
-                  <b className="block text-[13px] font-black text-slate-200">{item.title}</b>
-                  <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400">{helpWrap(item.desc)}</p>
+                <SettingsChoice key={item.key} data-battle-fx-setting={item.key} className="border-t border-white/10 pt-3"
+                  title={item.title} desc={helpWrap(item.desc)}
+                  items={item.options.map(o => ({ ...o, attrs: { 'data-battle-fx-option': o.id } }))}
+                  value={current} onChange={id => onChangeBattleFxSetting(item.key, id)}>
                   {/* 「重いときは自動で軽く」で、いま自動で下げている軽さ(保存はしていない)。選び直すと消える */}
                   {item.key === 'load' && battleFxAutoLoad && battleFxAutoLoad !== current && (
                     <p data-battle-fx-auto-note className="mt-1 rounded-lg border border-amber-400/40 bg-amber-950/30 px-2 py-1 text-[10px] font-bold leading-relaxed text-amber-100">
                       かくつきが続いたので、いまは「{(item.options.find(o => o.id === battleFxAutoLoad) || {}).label}」で表示しています。アプリを開き直すか、ここで選び直すと元に戻ります。
                     </p>
                   )}
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {item.options.map(option => (
-                      <button key={option.id} type="button" data-battle-fx-option={option.id}
-                        aria-pressed={current === option.id}
-                        onClick={() => onChangeBattleFxSetting(item.key, option.id)}
-                        className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${current === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>
-                        <span className="block">{option.label}</span>
-                        <small className="mt-0.5 block text-[10px] font-bold opacity-80">{option.note}</small>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                </SettingsChoice>
               );
             })}
           </section>
@@ -46800,76 +46793,32 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
             選べるのは3つ(UPDATE_NOTICE_STYLE_LABELS が正本。ここへ手で書き写さない)。
             「出さない」を選んでも、すぐ上の「ゲームを更新」からいつでも更新できる。 */}
         <div data-update-notice-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
-          <b className="block text-[13px] font-black text-slate-200">新しいバージョンのお知らせ</b>
-          <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('新しいバージョンが出たときに画面へ出るお知らせです。「小さく」にすると端に小さく出ます。「出さない」を選んでも、上の「ゲームを更新」からいつでも更新できます。')}</p>
-          {/* 選ばれている側にも枠を持たせる。tailwind の preflight が border:0 を敷いているので、
-              片方だけ border クラスが無いと、選ぶたびに中身が1pxずれる */}
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {UPDATE_NOTICE_STYLE_LABELS.map(option => (
-              <button key={option.id} type="button" data-update-notice-style={option.id}
-                aria-pressed={updateNoticeStyle === option.id}
-                onClick={() => onChangeUpdateNoticeStyle(option.id)}
-                className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${updateNoticeStyle === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>
-                <span className="block">{option.label}</span>
-                <small className="mt-0.5 block text-[10px] font-bold opacity-80">{option.note}</small>
-              </button>
-            ))}
-          </div>
-          <p className="mt-2 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートの演奏中は、どの設定でも出ません（レーンの上に重なってしまうため）。曲が終わってから出ます。')}</p>
+          <SettingsChoice title="新しいバージョンのお知らせ"
+            desc={jaWrap('新しいバージョンが出たときに画面へ出るお知らせです。「出さない」を選んでも、上の「ゲームを更新」からいつでも更新できます。')}
+            items={UPDATE_NOTICE_STYLE_LABELS.map(o => ({ ...o, attrs: { 'data-update-notice-style': o.id } }))}
+            value={updateNoticeStyle} onChange={onChangeUpdateNoticeStyle}/>
+          <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートの演奏中は、どの設定でも出ません（レーンの上に重なってしまうため）。曲が終わってから出ます。')}</p>
         </div>
         {/* 助手のひとことを出す回数(2026-10-10・改善 G6)。選べるのは3つ(ASSISTANT_BUBBLE_MODE_LABELS が正本)。
             止めるのは画面ごとのひとことだけ。はじめての案内・1度きりの案内・HOMEの助手・助手の告知は出る(21-assistant.jsx) */}
-        <div data-assistant-bubble-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
-          <b className="block text-[13px] font-black text-slate-200">助手のひとこと</b>
-          <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('画面の上に出る助手の吹き出しです。「1日1回」にすると、同じ画面のひとことは1日1回だけ出ます(朝4:00で戻ります)。「出さない」にしても、初めての案内やHOMEの助手、新しい機能のお知らせは出ます。')}</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {ASSISTANT_BUBBLE_MODE_LABELS.map(option => (
-              <button key={option.id} type="button" data-assistant-bubble-mode={option.id}
-                aria-pressed={assistantBubble.mode === option.id}
-                onClick={() => ASSISTANT_BUBBLE_STORE.setMode(option.id)}
-                className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${assistantBubble.mode === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>
-                <span className="block">{option.label}</span>
-                <small className="mt-0.5 block text-[10px] font-bold opacity-80">{option.note}</small>
-              </button>
-            ))}
-          </div>
-        </div>
+        <SettingsChoice data-assistant-bubble-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`} title="助手のひとこと"
+          desc={jaWrap('画面の上に出る助手の吹き出しです。「1日1回」にすると、同じ画面のひとことは1日1回だけ出ます(朝4:00で戻ります)。「出さない」にしても、初めての案内やHOMEの助手、新しい機能のお知らせは出ます。')}
+          items={ASSISTANT_BUBBLE_MODE_LABELS.map(o => ({ ...o, attrs: { 'data-assistant-bubble-mode': o.id } }))}
+          value={assistantBubble.mode} onChange={id => ASSISTANT_BUBBLE_STORE.setMode(id)}/>
         {/* HOMEの助手コメントを出すか(2026-11-17 あっくん「ファームが狭く感じる。助手のコメントのオンオフがほしい」)。
             上の「助手のひとこと」の3択は HOME を対象外にしているので、HOME専用の入/切をここに置く。
             「切」にすると HOME の吹き出しと「おしゃべり」のボタンが消えて、広場が広くなる */}
-        <div data-home-assistant-comment-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
-          <b className="block text-[13px] font-black text-slate-200">ホームの助手コメント</b>
-          <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('ホーム画面の上に出る助手の吹き出しです。はじめは「切」で、助手の顔だけが出ます(顔を押すと吹き出しが開きます)。「入」にすると、いつも吹き出しが出ます。新しい機能のお知らせは、これまでどおり出ます。')}</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {[{ on: false, label: '切', note: '顔だけ(初めの形)' }, { on: true, label: '入', note: '吹き出しを出す' }].map(option => (
-              <button key={option.label} type="button" data-home-assistant-comment={option.on ? 'on' : 'off'}
-                aria-pressed={homeComment.on === option.on}
-                onClick={() => HOME_ASSISTANT_COMMENT_STORE.setOn(option.on)}
-                className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${homeComment.on === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>
-                <span className="block">{option.label}</span>
-                <small className="mt-0.5 block text-[10px] font-bold opacity-80">{option.note}</small>
-              </button>
-            ))}
-          </div>
-        </div>
+        <SettingsLamp data-home-assistant-comment-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`} label="ホームの助手コメント"
+          desc={jaWrap('ホーム画面の上に出る助手の吹き出しです。はじめは消えていて、助手の顔だけが出ます(顔を押すと吹き出しが開きます)。灯すと、いつも吹き出しが出ます。新しい機能のお知らせは、これまでどおり出ます。')}
+          on={homeComment.on} onChange={on => HOME_ASSISTANT_COMMENT_STORE.setOn(on)}
+          lampAttrs={{ 'data-home-assistant-comment': homeComment.on ? 'on' : 'off' }}/>
         {/* 助手どうしの会話を自動で進める(2026-11-08 社長「勝手にコメントが進むのやめてほしい。設定でオフをデフォルトで」)。
             HOME の掛け合い・特別なお話・助手ライフの場面・見返しが、この1つで切り替わる */}
         {peerAuto && typeof assistantPeerEnabled === 'function' && assistantPeerEnabled() && (
-          <div data-assistant-peer-auto-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
-            <b className="block text-[13px] font-black text-slate-200">助手どうしの会話を自動で進める</b>
-            <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('助手たちの掛け合いや特別なお話、助手ライフの場面の言葉の進め方です。「切」のときは、タップするまで次へ進みません。')}</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {[{ on: false, label: '切', note: 'タップで次へ' }, { on: true, label: '入', note: '自動で進む' }].map(option => (
-                <button key={option.label} type="button" data-assistant-peer-auto={option.on ? 'on' : 'off'}
-                  aria-pressed={peerAuto.on === option.on}
-                  onClick={() => ASSISTANT_PEER_AUTO_STORE.setOn(option.on)}
-                  className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${peerAuto.on === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>
-                  <span className="block">{option.label}</span>
-                  <small className="mt-0.5 block text-[10px] font-bold opacity-80">{option.note}</small>
-                </button>
-              ))}
-            </div>
-          </div>)}
+          <SettingsLamp data-assistant-peer-auto-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`} label="助手どうしの会話を自動で進める"
+            desc={jaWrap('助手たちの掛け合いや特別なお話、助手ライフの場面の言葉の進め方です。消えているときは、タップするまで次へ進みません。')}
+            on={peerAuto.on} onChange={on => ASSISTANT_PEER_AUTO_STORE.setOn(on)}
+            lampAttrs={{ 'data-assistant-peer-auto': peerAuto.on ? 'on' : 'off' }}/>)}
         {/* 助手ライフの画面(新しい画面/前の画面)。部品は 56-assistant-life-ux.jsx */}
         {typeof AssistantLifeUiSettingRow === 'function' && <AssistantLifeUiSettingRow/>}
         {/* 「タイトルへ戻る」は後戻りの大きい操作なので、区切り線でメニューから切り離す */}
@@ -96363,15 +96312,11 @@ function AssistantLifeUiSettingRow() {
   return (
     <div data-assistant-life-ui-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
       <b className="block text-[13px] font-black text-slate-200">助手ライフの画面</b>
-      <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400">助手ライフの見た目を選びます。「前の画面」は、新しい機能が入らない前の形です。助手との仲良し度やごほうびは、どちらでも同じです。</p>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        {[{ on: true, label: '新しい画面', note: 'タブ4つ・おすすめ' }, { on: false, label: '前の画面', note: '今までの形' }].map(option => (
-          <button key={option.label} type="button" data-assistant-life-ui-setting-pick={option.on ? 'new' : 'old'} aria-pressed={v2 === option.on} onClick={() => pick(option.on)}
-            className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${v2 === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`}>
-            <span className="block">{option.label}</span>
-            <small className="mt-0.5 block text-[10px] font-bold opacity-80">{option.note}</small>
-          </button>))}
-      </div>
+      <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('助手ライフの見た目を選びます。「前の画面」は、新しい機能が入らない前の形です。助手との仲良し度やごほうびは、どちらでも同じです。')}</p>
+      {/* 2択は「へこむ切り替え」(ui-rules PARTS §10・r1205-064)。値と保存は前のまま */}
+      <SegSwitch items={[{ id: 'new', label: '新しい画面', attrs: { 'data-assistant-life-ui-setting-pick': 'new' } }, { id: 'old', label: '前の画面', attrs: { 'data-assistant-life-ui-setting-pick': 'old' } }]}
+        value={v2 === true ? 'new' : v2 === false ? 'old' : null} onChange={id => pick(id === 'new')} style={{ display: 'flex', width: '100%', marginTop: 8 }}/>
+      <p className="mt-1 h-4 truncate text-[11px] font-bold leading-4 text-slate-300">{v2 === true ? 'タブ4つ・おすすめ' : v2 === false ? '今までの形' : ''}</p>
     </div>);
 }
 
@@ -171996,7 +171941,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   ) : showHomeArt ? (
     <ArtPickerModal pickerId="home" heading="ホーム画面アレンジ" note="ホーム画面の背景を選べます。横画面では、どの絵も横長の絵になります。" options={homeArtOptionsAt()} value={homeArt} resolved={resolveHomeArt(homeArt)} onChange={changeHomeArt} onClose={()=>setShowHomeArt(false)}/>
   ) : showAudioSettings ? (
-    <div className="mh-title-modal" {...settingsBackdropProps(()=>setShowAudioSettings(false))}><div className="mh-title-dialog" style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)',overflowY:'auto'}}><div className="mh-dialog-head"><h3>音量設定</h3></div><button className="mh-dialog-choice" onClick={toggleQuickMute}>{audioMuted?'🔇 音がオフです':'🔊 音はオンです'}</button><VolumeSlider label="SE" icon="🔔" value={seVolume} onChange={changeSeVolume} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/><VolumeSlider label="BGM" icon="🎵" value={bgmVolume} onChange={changeBgmVolume} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/><button className="mh-dialog-choice mt-3" aria-expanded={showAudioDiag} onClick={()=>setShowAudioDiag(v=>!v)}>🔧 音が出ないとき {showAudioDiag?'▲':'▼'}</button>{showAudioDiag&&<><AudioTroubleshootPanel info={audioDiag} peak={audioDiagPeak} muted={audioMuted} onTest={testAudioOutput} onRepair={repairAudioOutput} repairing={audioRepairing}/><ReloadLogPanel/></>}<button className="mh-dialog-close" data-mh-back onClick={()=>setShowAudioSettings(false)}>閉じる</button></div></div>
+    <div className="mh-title-modal" {...settingsBackdropProps(()=>setShowAudioSettings(false))}><div className="mh-title-dialog" style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)',overflowY:'auto'}}><div className="mh-dialog-head"><h3>音量設定</h3></div><LampToggle data-audio-mute-lamp={audioMuted?'off':'on'} on={!audioMuted} onChange={()=>toggleQuickMute()} label="音を出す" style={{width:'100%',marginBottom:8}}/><VolumeSlider label="SE" icon="🔔" value={seVolume} onChange={changeSeVolume} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/><VolumeSlider label="BGM" icon="🎵" value={bgmVolume} onChange={changeBgmVolume} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/><button className="mh-dialog-choice mt-3" aria-expanded={showAudioDiag} onClick={()=>setShowAudioDiag(v=>!v)}>🔧 音が出ないとき {showAudioDiag?'▲':'▼'}</button>{showAudioDiag&&<><AudioTroubleshootPanel info={audioDiag} peak={audioDiagPeak} muted={audioMuted} onTest={testAudioOutput} onRepair={repairAudioOutput} repairing={audioRepairing}/><ReloadLogPanel/></>}<button className="mh-dialog-close" data-mh-back onClick={()=>setShowAudioSettings(false)}>閉じる</button></div></div>
   ) : showBgmArrangement ? (
     <div className="mh-title-modal" {...settingsBackdropProps(closeBgmArrangement)}><div className="mh-title-dialog" style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)',overflowY:'auto'}}><div className="mh-dialog-head"><h3>BGMアレンジ</h3></div>{(()=>{const categories=[
       {id:'basic',label:'基本',items:[['home','HOME BGM'],['title','タイトル BGM'],['autoBattle','AUTOモード BGM'],['management','M/B管理 BGM'],['clear','ゲームクリア BGM'],
