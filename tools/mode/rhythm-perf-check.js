@@ -267,10 +267,16 @@ check('FLICKの矢印は疑似要素ではなく [data-rhythm-flick-arrow] と�
 // (食い違うと、焼いておいた光を最初の begin() で捨てて作り直す)
 // 画質「自動」は曲の途中で段を下げるので、毎フレームの処理は ref から今の値を読む(作り直さない関数が古い値を持ち続けないように)
 check('画質の設定がノーツの canvas の画素密度に効き、描く前の準備と同じ値を渡す',
-  gameSrc.includes("const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR));")
+  gameSrc.includes("const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR),heatCapped?RHYTHM_HEAT_DPR_CAP:RHYTHM_NOTE_CANVAS_MAX_DPR);")
   &&gameSrc.includes('noteCanvasMaxDprRef.current=noteCanvasMaxDpr;')
   &&gameSrc.includes('maxDpr:noteCanvasMaxDprRef.current,sizeScale:')
   &&gameSrc.includes("lightweight:settings.lightweightMode,tapLight:rhythmTapLightOnly(settings)||!['AUTO','NONE'].includes(rhythmFxPick(settings,'burst')),maxDpr:noteCanvasMaxDpr});"));
+// 熱の手当て(2026-12-05 r1205-066 ①-3): 序盤より後が重くなり続けたら板の画素だけ 1.5倍へ。上げ直さない・数えるだけ
+check('熱の手当ては序盤の平均と比べて2回続けて重いときだけ板の画素を1.5倍へ下げ、曲の間は上げ直さない',
+  gameSrc.includes('const RHYTHM_HEAT_DPR_CAP=1.5,')
+  &&gameSrc.includes('if(h.hot>=2){h.done=true;')
+  &&gameSrc.includes('noteCanvasMaxDprRef.current>RHYTHM_HEAT_DPR_CAP&&rhythmHeatStep(h,frameNowMs,hg)')
+  &&!/setHeatCapped\(false\)/.test(gameSrc));
 check('画質「自動」は詰まりが続いたときだけ一段下げ、上げ直さない',
   gameSrc.includes("if(settings.renderQuality==='AUTO'){const aq=run._autoQuality")
   &&gameSrc.includes('aq.slow/aq.frames>RHYTHM_AUTO_QUALITY_SLOW_RATIO&&stepAutoQualityRef.current')

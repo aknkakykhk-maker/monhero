@@ -471,14 +471,24 @@ const assistantBubbleFoldKey = (scene) => {
   const hit = ASSISTANT_BUBBLE_FOLD_GROUPS.find(([re]) => re.test(id));
   return `screen:${hit ? hit[1] : id}`;
 };
-// 💬▲(開いている・押すと畳む)/ 💬▼(畳んでいる・押すと開く)。形はモンヒロビートの曲えらびと同じ
-const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', ...attrs }) => (
-  <button type="button" onClick={(ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); onToggle(); }} aria-pressed={!!open}
-    aria-label={open ? 'ひとことをたたむ' : 'ひとことを開く'} title={open ? '助手のひとことを畳む' : '助手のひとことを出す'} {...attrs}
-    className={`mh-bubble-fold relative flex shrink-0 items-center justify-center gap-0.5 rounded-xl border font-black active:scale-95 ${size === 'sm' ? 'h-[36px] w-[44px] text-[10px]' : 'h-[40px] w-[52px] text-[11px]'} ${open ? 'border-fuchsia-300/60 bg-fuchsia-900/40 text-fuchsia-100' : 'border-white/15 bg-slate-900/80 text-slate-300'} ${className}`}>
-    <span aria-hidden="true">💬</span><span aria-hidden="true">{open ? '▲' : '▼'}</span>
-  </button>
-);
+// ひとことを畳む・開く小ボタン。2026-12-05 r1205-045(見た目だけ): 記号だけの「💬▲/▼」をやめ、
+//   小ボタン(.mhg-chip・ui-rules §3-5「絵 + 最小の字」)に助手の顔の絵と「たたむ」「ひらく」を縦に積む。
+//   幅と高さは前と同じ枠(sm 44×44・md 52×44)に収め、吹き出しの横幅を削らない。押した先(畳む・開く・覚える名前)は前のまま
+//   who … 顔を出す助手。渡さなければ、いま選んでいる助手
+const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', who = null, ...attrs }) => {
+  const bond = useAssistantBond();
+  const face = who || assistantById(bond.assistantId || null);
+  const faceSrc = face && !face.secret ? assistantFaceSrc(face, null) : null;
+  return (
+    <button type="button" onClick={(ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); onToggle(); }} aria-pressed={!!open}
+      aria-label={open ? 'ひとことをたたむ' : 'ひとことを開く'} title={open ? '助手のひとことを畳む' : '助手のひとことを出す'} {...attrs}
+      className={`mh-bubble-fold mhg-chip shrink-0 ${className}`}
+      style={{ flexDirection:'column', justifyContent:'center', gap:'2px', width: size === 'sm' ? '44px' : '52px', height:'44px', padding:'3px 0 2px', borderRadius:'12px', margin:'0 0 2px' }}>
+      {faceSrc && <img src={faceSrc} alt="" aria-hidden="true" draggable={false} className="block shrink-0 rounded-full object-cover" style={{ width:'20px', height:'20px', border:`1px solid ${(face && face.accent) || '#55618a'}` }}/>}
+      <span style={{ fontSize:'11px', lineHeight:1 }}>{open ? 'たたむ' : '開く'}</span>
+    </button>
+  );
+};
 // 助手の吹き出し。どの画面でもこれ1つ置けばよい。
 //   scene       … data/assistants.js の ASSISTANT_SCENES のキー(これだけで完結する)
 //   line/detail … sceneを使わず直接セリフと詳細を渡したいとき
@@ -588,14 +598,19 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
   const directLabel = directItem ? String(directItem.label || '').replace(/^\S+\s+/, '').replace(/する$/, '') : '';
   const helpCategory = directItem && ref ? helpCategoryById(ref.split('/')[0]) : null;
   const Wrapper = hasDetail || useMenu || directItem ? 'button' : 'div';
+  // 押せる吹き出しは、押せる札(.mhg-tap・ui-rules §3-4)の形で分からせる: 右下の角の印(助手の差し色)+ 下のべた影 + 押すと沈む。
+  //   「タップで詳しく ›」の字は書かない(2026-12-05 r1205-045)。押せない吹き出しには角の印も影も付けない。
+  //   しっぽが外へ出るので overflow は見せたまま・並びは今までどおり(.mhg-tap の block・width・下の余白はここで戻す)
+  const tappable = Wrapper === 'button';
+  const tapStyle = tappable ? { '--tap-mark': color, display: oneLine ? 'flex' : 'block', width: 'auto', margin: 0, overflow: 'visible', paddingRight: directItem && hasDetail ? '40px' : '20px' } : {};
   const size = faceSize != null ? faceSize : (compact ? 48 : 88);
   if (bubbleHidden) return null;
-  // 畳んでいる間は、右に「💬▼」のボタンだけ(押すと開く。モンヒロビートの曲えらびと同じ形・r1119-135)
+  // 畳んでいる間は、右に「ひらく」の小ボタンだけ(押すと開く。モンヒロビートの曲えらびと同じ形・r1119-135)
   if (foldKey && collapsed) {
     if (collapseHidden) return null;
     return (
       <div data-bubble-collapsed className="w-full flex items-center justify-end">
-        <BubbleFoldButton open={false} onToggle={() => setCollapsed(false)} size="sm"/>
+        <BubbleFoldButton open={false} onToggle={() => setCollapsed(false)} size="sm" who={who}/>
       </div>
     );
   }
@@ -608,16 +623,16 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
         </button>
         <Wrapper
           {...(directItem ? { ...(directItem.attr||{}), onClick:directItem.onClick, 'aria-label':`${who.name}と${directLabel}する`, 'data-bubble-direct':'' } : useMenu ? { onClick:()=>setMenuOpen(!menuOpen), 'aria-label':`${who.name}のメニューを開く`, 'aria-expanded':menuOpen, 'data-bubble-menu-toggle':'' } : hasDetail ? { onClick:()=>setOpen(true), 'aria-label':`${who.name}の説明を開く` } : {})}
-          className={`relative flex-1 min-w-0 text-left rounded-2xl border-2 ${oneLine?'flex items-center gap-1.5 px-2.5 py-1 max-h-[36px]':compact?'px-2.5 py-1.5':'px-3 py-2'} ${hasDetail?'active:scale-[.99]':''} ${directItem&&hasDetail?'pr-10':''}`}
-          style={{ borderColor:color, backgroundColor:'var(--mh-bubble-bg, rgba(15,23,42,0.92))' }}>
-          {/* oneLine … 名前とセリフを1行に並べ、はみ出す分は … で切る。「タップで詳しく」は右端の小さな「›」(高さ36px以内。
+          data-bubble-tap={tappable?'':undefined}
+          className={`relative flex-1 min-w-0 text-left rounded-2xl border-2 ${tappable?'mhg-tap ':''}${oneLine?'flex items-center gap-1.5 px-2.5 py-1 max-h-[36px]':compact?'px-2.5 py-1.5':'px-3 py-2'}`}
+          style={{ borderColor:color, backgroundColor:'var(--mh-bubble-bg, rgba(15,23,42,0.92))', ...tapStyle }}>
+          {/* oneLine … 名前とセリフを1行に並べ、はみ出す分は … で切る。押せることは右下の角の印で(高さ36px以内。
               2026-11-08 マモリ: 曲えらびの横の欄は空きが40pxほどしかなく、3行の吹き出しが画面の下へはみ出していた) */}
           {oneLine ? <>
             <span className="absolute" style={{ left:'-9px', top:'50%', marginTop:'-7px', width:0, height:0, borderTop:'7px solid transparent', borderBottom:'7px solid transparent', borderRight:`9px solid ${color}` }}/>
             <span className="absolute" style={{ left:'-6px', top:'50%', marginTop:'-7px', width:0, height:0, borderTop:'7px solid transparent', borderBottom:'7px solid transparent', borderRight:'9px solid rgba(15,23,42,0.92)' }}/>
             <span className="shrink-0 text-[11px] font-black tracking-widest" style={{ color }}>{who.name}</span>
             <span data-bubble-text data-bubble-max-lines={1} className="min-w-0 flex-1 truncate text-[10px] leading-snug text-white" style={{ whiteSpace:'nowrap', textWrap:'nowrap' }}>{text}</span>{/* index.html の text-wrap: balance が折らない指定を上書きするので、ここで直に止める */}
-            {hasDetail&&<span data-bubble-more-text aria-hidden="true" className="shrink-0" style={{ color }}><ChevronRight size={12}/></span>}
           </> : <>
           {/* 吹き出しのしっぽ(左向き) */}
           <span className="absolute" style={{ left:'-9px', bottom:'14px', width:0, height:0, borderTop:'7px solid transparent', borderBottom:'7px solid transparent', borderRight:`9px solid ${color}` }}/>
@@ -625,19 +640,20 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
           {/* 名前は小さい吹き出しでも 11px(2026-11-22 点検 #7059「みゅあ」が 9px で読めない・r1119-080) */}
           <span className="block font-black tracking-widest text-[11px]" style={{ color, lineHeight: compact ? '13px' : '15px' }}>{who.name}</span>{/* 行の高さは 9px・10px のときと同じ(吹き出しの高さを変えない。HOME の細いバナーに重なった) */}
           {/* maxLines … セリフをこの行数で切る(0なら切らない)。HOMEは吹き出しの下に施設の札があるので2行まで
-              (2026-10-23 社長「MB管理に助手のコメントが被ってくる」)。全文は「タップで詳しく」で開く画面の上に出る */}
+              (2026-10-23 社長「MB管理に助手のコメントが被ってくる」)。全文は吹き出しを押して開く画面の上に出る */}
           {/* 本文は言葉の切れ目で折り、行の長さをそろえる(2026-10-24。「ここからが本番じゃ／ん！」と最後の1字が落ちていた) */}
           <span data-bubble-text data-bubble-max-lines={maxLines>0?maxLines:undefined} className={`block text-white leading-relaxed ${compact?'text-[10px]':'text-[12px]'}`}
             style={maxLines>0?{...bubbleWrapStyle(),display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:maxLines,overflow:'hidden'}:bubbleWrapStyle()}>{bubbleWrap(text)}</span>
-          {(hasDetail||directItem||footerSpace>0)&&<span className="mt-0.5 flex items-center justify-end gap-0.5 text-[10px] font-black" style={{ color, lineHeight:'13.5px', ...(footerSpace>0?{paddingLeft:`${footerSpace}px`,minHeight:'18px',whiteSpace:'nowrap'}:{}) }}>{directItem?<><span data-bubble-more-text>{`タップで${directLabel}`}</span><ChevronRight size={11}/></>:<>{useMenu&&!hasDetail&&<span data-bubble-more-text>タップでメニュー</span>}{hasDetail&&<><span data-bubble-more-text>{useMenu?'タップでメニュー':'タップで詳しく'}</span><ChevronRight size={11}/></>}</>}</span>}
+          {/* 下の行(「タップで詳しく ›」の字)は 2026-12-05 r1205-045 でやめた。押せることは角の印で分かる。footerSpace は HOME の重ねボタン用に空きだけ残す */}
+          {footerSpace>0&&<span aria-hidden="true" className="block" style={{ minHeight:'18px', paddingLeft:`${footerSpace}px` }}/>}
           </>}
         </Wrapper>
         {/* 吹き出しの角の「?」… この画面の遊び方(説明の窓)を開く。吹き出しを押したときはおしゃべり(r1119-155 案A) */}
         {directItem&&hasDetail&&<button type="button" onClick={()=>{ setOpenTopic(null); setOpen(true); }} aria-label={`${who.name}にこの画面の遊び方を聞く`} data-bubble-help-q
           className="mh-hit-expand absolute top-1 flex h-8 w-8 items-center justify-center rounded-full border-2 text-[14px] font-black shadow active:scale-90"
           style={{ right: foldKey&&!collapseHidden ? '56px' : '4px', zIndex:5, borderColor:color, color, backgroundColor:'rgba(15,23,42,0.97)' }}>?</button>}
-        {/* 開いている間は、吹き出しの右に「💬▲」(押すと畳む・画面ごとに覚える。r1119-135) */}
-        {foldKey&&!collapseHidden&&<BubbleFoldButton open onToggle={() => setCollapsed(true)} size="sm" className="self-center" data-bubble-collapse=""/>}
+        {/* 開いている間は、吹き出しの右に「たたむ」の小ボタン(押すと畳む・画面ごとに覚える。r1119-135・形は r1205-045) */}
+        {foldKey&&!collapseHidden&&<BubbleFoldButton open onToggle={() => setCollapsed(true)} size="sm" className="self-center" who={who} data-bubble-collapse=""/>}
         {useMenu&&menuOpen&&<>
           {/* 外を押すとメニューが閉じる(幕は透明。後ろの施設をうっかり押さない) */}
           {/* 横の低い画面は項目を横に並べ、下の入口の札まで届かないようにする(AT-2611E-116) */}
