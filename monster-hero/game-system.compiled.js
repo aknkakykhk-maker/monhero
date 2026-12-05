@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 422cfd5e8ffde68d
+// source-sha256: 81df56d74092ea8b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -72837,6 +72837,18 @@ const TempleBand = ({
   className: "mhp-hero-plate"
 }, plate) : null);
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
+const MB_SCENE_SRC = 'images/home/management-scene.webp';
+const MbBand = ({
+  plate = null
+}) => React.createElement(PlaceHero, {
+  src: MB_SCENE_SRC,
+  pos: "50% 14%",
+  className: "band w-full max-w-md mx-auto",
+  "data-mb-hero": true
+}, plate ? React.createElement("div", {
+  className: "mhp-hero-plate wood"
+}, plate) : null);
+const MB_CARD_CLASS = 'mh-mb-card w-full rounded-2xl border p-2 flex flex-col items-center gap-1 select-none';
 const PLACE_ROOM_CSS = `
   /* 場所の中の画面(2026-12-06 r1206-003): 絵の帯と、素材の色の選ぶ札(PlaceCard)。色は .mhp-tile の --pt-* と同じ */
   .mhp-hero.band { height: clamp(84px, 14vh, 120px); }
@@ -72881,6 +72893,15 @@ const PLACE_ROOM_CSS = `
   .mhp-plate-row b { font-size: 13px; font-weight: 900; }
   .mhp-plate-row .is-short { color: #b91c1c; }
   .mhp-plate-row > span { display: inline-flex; align-items: center; gap: 4px; }
+  /* M/B管理の中の一覧の札(2026-12-06 r1206-006): ふちを木の色に・地を温かい暗さに。押すと沈む(縮まない)。選んだ札は黄(決まり §6) */
+  .mh-mb-card { position: relative; border-color: rgba(243, 211, 164, .30); background: #1c1714; box-shadow: 0 3px 0 #0b0806; margin-bottom: 3px;
+    transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden; }
+  .mh-mb-card:enabled:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b0806; }
+  .mh-mb-card.is-tap::after { content: ''; position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: linear-gradient(135deg, transparent 0 50%, #f3d3a4 50% 100%); pointer-events: none; }
+  .mh-mb-card[aria-pressed="true"], .mh-mb-card.is-on { border-width: 2px; padding: 7px; border-color: #fde047; background: #2a2618; }
+  .mh-mb-card.is-masu:not([aria-pressed="true"]) { border-color: rgba(244, 114, 182, .38); }
+  .mh-mb-check { position: absolute; left: 4px; top: 4px; z-index: 10; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 999px; background: #fde047; color: #1c1714; }
+  .mh-mb-slot { box-sizing: border-box; border: 1px solid rgba(243, 211, 164, .30); background: #1c1714; box-shadow: inset 0 2px 0 #00000059; color: rgba(243, 211, 164, .55); }
   .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
   .mh-temple-card.is-on,
   .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
@@ -82775,7 +82796,9 @@ function MasuMonsScreen({
   }, React.createElement(AssistantBubble, {
     scene: "masuList",
     compact: true
-  })), React.createElement(ScreenLead, null, "勇者モンをラン終了時に登録すると、ここに並びます。編成画面で選ぶと次の周回で使えます(同じ種は1体まで)。"), renderMonsterSortFilterBar({
+  })), React.createElement(MbBand, {
+    plate: React.createElement(React.Fragment, null, React.createElement("span", null, "マスモン ", React.createElement("b", null, masuMons.length), "体"), React.createElement("span", null, "編成は同じ種1体まで"))
+  }), renderMonsterSortFilterBar({
     singleType: true
   }), React.createElement("div", {
     className: SCREEN_LIST_CLASS
@@ -82790,30 +82813,33 @@ function MasuMonsScreen({
           draggable: false,
           className: "mx-auto block rounded-full border-2 border-white/15 bg-slate-800/60 opacity-70",
           style: {
-            width: 'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',
-            height: 'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',
+            width: 'clamp(72px,calc(var(--mh-vh, 100svh) - 540px),300px)',
+            height: 'clamp(72px,calc(var(--mh-vh, 100svh) - 540px),300px)',
             objectFit: 'cover'
           }
         }),
         lines: masuMons.length === 0 ? ['まだマスモンがいません。', '勇者モンでランを終えると登録できます。'] : ['表示設定で対象が全てオフになっています。']
       }))
     );
+    const anyActive = monsterDisplayFlags.active && entries.some(e => e.active);
     return React.createElement("div", {
-      className: "grid grid-cols-3 gap-2.5 pb-4"
+      className: "grid grid-cols-3 gap-2 pb-4"
     }, entries.map(e => {
       const masu = e.masu,
         base = e.base;
       return React.createElement("button", {
         key: e.key,
+        type: "button",
         onClick: () => onOpenDetail(masu),
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-white/10 bg-slate-900`
+        className: `${MB_CARD_CLASS} is-tap is-masu`
       }, renderMonsterCardBody({
         masu,
         base,
         nameBand: true,
-        status: monsterDisplayFlags.active && e.active ? React.createElement("span", {
-          className: "text-[10px] font-black px-1.5 py-0.5 rounded-full bg-pink-500 text-white"
+        big: true,
+        status: anyActive ? React.createElement("span", {
+          className: `text-[11px] font-black leading-none ${e.active ? 'text-indigo-200' : 'invisible'}`
         }, "編成中") : null
       }));
     }));
@@ -332040,7 +332066,7 @@ function MonsterHeroGame() {
   };
   const MONSTER_CARD_ICON_CLASS = 'w-12 h-12 rounded-full overflow-hidden shrink-0';
   const monsterCardName = (node, className = 'text-white', band = false) => {
-    const long = band && typeof node === 'string' && node.length >= 9;
+    const long = band && typeof node === 'string' && node.length >= 6;
     const fit = !band && typeof node === 'string';
     return React.createElement("div", {
       className: `mh-monster-card-name ${long ? 'text-[10px]' : 'text-[11px]'} font-black w-full text-center ${band ? `min-h-[28px] ${long ? 'px-0.5' : 'px-1'} py-0.5 rounded-lg border border-white/15 bg-slate-950/80 whitespace-normal break-words leading-[13px] flex items-center justify-center` : fit ? 'h-[16px] overflow-hidden whitespace-nowrap leading-tight [container-type:inline-size]' : 'h-[16px] truncate leading-tight'} ${className}`,
@@ -332066,7 +332092,7 @@ function MonsterHeroGame() {
       height: '20px'
     }
   }, React.createElement("span", {
-    className: "shrink-0 whitespace-nowrap text-[9px] text-amber-400/70 font-black"
+    className: "shrink-0 whitespace-nowrap text-[10px] text-amber-400/70 font-black"
   }, "総合力"), React.createElement("span", {
     className: "text-[14px] font-mono font-black text-amber-200 tabular-nums"
   }, formatMonsterPower(power)));
@@ -332101,7 +332127,8 @@ function MonsterHeroGame() {
     status = null,
     extra = null,
     badge = null,
-    nameBand = false
+    nameBand = false,
+    big = false
   }) => {
     if (!base) return null;
     const fused = (masu?.fusionHistory || []).length > 0;
@@ -332115,7 +332142,7 @@ function MonsterHeroGame() {
         isolation: 'isolate'
       }
     }, React.createElement("div", {
-      className: `${MONSTER_CARD_ICON_CLASS} border ${masu ? fused ? 'border-amber-400 ring-1 ring-amber-400' : 'border-pink-400/40' : 'border-white/10'}`
+      className: `${big ? 'w-16 h-16 rounded-full overflow-hidden shrink-0' : MONSTER_CARD_ICON_CLASS} border ${masu ? fused ? 'border-amber-400 ring-1 ring-amber-400' : 'border-pink-400/40' : 'border-white/10'}`
     }, masu ? React.createElement(DyedMonsterImage, {
       baseId: masu.baseId,
       src: getMasuColors(masu).some(Boolean) ? iconSrc : smallIconSrc,
@@ -337827,7 +337854,7 @@ function MonsterHeroGame() {
       "data-monster-sort-label": true,
       className: "min-w-0 text-left leading-tight"
     }, React.createElement("small", {
-      className: "block text-[9px] font-black text-slate-400"
+      className: "block text-[10px] font-black text-slate-400"
     }, "並べ替え"), React.createElement("b", {
       className: "block truncate text-[11px] font-black text-white"
     }, currentSortOpt?.label, monsterSortKey === currentSortOpt?.key && React.createElement("span", null, monsterSortDir === 'asc' ? '▲' : '▼'))), React.createElement(ChevronRight, {
@@ -362024,7 +362051,9 @@ function MonsterHeroGame() {
     }, React.createElement(AssistantBubble, {
       scene: "monsterList",
       compact: true
-    })), React.createElement(ScreenLead, null, "解放済み", unlockedMonsterIds.length, "体・タップで詳細を確認できます"), renderMonsterSortFilterBar({
+    })), React.createElement(MbBand, {
+      plate: React.createElement("span", null, "解放済み ", React.createElement("b", null, unlockedMonsterIds.length), "体")
+    }), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -362033,39 +362062,33 @@ function MonsterHeroGame() {
       lines: [jaWrap('表示するベースモンがいません。'), React.createElement("span", {
         style: JA_LABEL_STYLE
       }, jaWrap('上の「表示」「種族」で絞り込みを見直してください。'))]
-    }), React.createElement("div", {
-      className: "grid grid-cols-3 gap-2.5 pb-4"
-    }, unifiedMonsterEntriesSingleType.filter(e => e.type === 'base').map(e => {
-      const m = e.base;
-      const masuCount = masuMons.filter(ms => ms.baseId === m.id).length;
+    }), (() => {
+      const baseEntries = unifiedMonsterEntriesSingleType.filter(e => e.type === 'base');
+      const baseAnyActive = monsterDisplayFlags.active && baseEntries.some(e => e.active);
       return React.createElement("div", {
-        key: e.key,
-        className: "relative"
-      }, React.createElement("button", {
-        onClick: () => setRosterDetailMon(m),
-        style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-slate-800 bg-slate-900`
-      }, renderMonsterCardBody({
-        base: m,
-        info: React.createElement("div", {
-          className: "text-[10px] text-pink-400 font-bold text-center leading-none",
-          style: JA_LABEL_STYLE
-        }, jaWrap(masuCount > 0 ? `マスモン${masuCount}体` : 'マスモン未登録')),
-        status: monsterDisplayFlags.active && e.active ? React.createElement("span", {
-          className: "text-[10px] font-black px-1.5 py-0.5 rounded-full bg-indigo-500 text-white leading-none"
-        }, "編成中") : null
-      })), React.createElement("button", {
-        onClick: ev => {
-          ev.stopPropagation();
-          setRosterDetailMon(m);
-        },
-        "aria-label": `${m.name}の詳細`,
-        className: "mh-hit-expand absolute top-1 right-1 z-10 w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center active:scale-90"
-      }, React.createElement(Info, {
-        size: 13,
-        className: "text-white"
-      })));
-    })))), gameState === 'PASTURE_SETTINGS' && (() => {
+        className: "grid grid-cols-3 gap-2 pb-4"
+      }, baseEntries.map(e => {
+        const m = e.base;
+        const masuCount = masuMons.filter(ms => ms.baseId === m.id).length;
+        return React.createElement("button", {
+          key: e.key,
+          type: "button",
+          onClick: () => setRosterDetailMon(m),
+          "aria-label": `${m.name}の詳細`,
+          style: MONSTER_CARD_STYLE,
+          className: `${MB_CARD_CLASS} is-tap`
+        }, renderMonsterCardBody({
+          base: m,
+          big: true,
+          info: React.createElement("div", {
+            className: `text-[11px] font-bold text-center leading-none whitespace-nowrap ${masuCount > 0 ? 'text-pink-300' : 'text-slate-500'}`
+          }, masuCount > 0 ? `マスモン ${masuCount}体` : 'マスモン —'),
+          status: baseAnyActive ? React.createElement("span", {
+            className: `text-[11px] font-black leading-none ${e.active ? 'text-indigo-200' : 'invisible'}`
+          }, "編成中") : null
+        }));
+      }));
+    })())), gameState === 'PASTURE_SETTINGS' && (() => {
       const pastureEntries = sortMonsterEntries(buildUnifiedMonsterEntries([], masuMons, monsterRosterIds)).filter(e => e.type === 'masu' && monsterEntryMatchesDisplayFlags(e, monsterDisplayFlags) && monsterEntryMatchesLineage(e));
       return React.createElement("div", {
         "data-mh-screen": true,
