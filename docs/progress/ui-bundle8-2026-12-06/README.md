@@ -130,3 +130,36 @@ node tools/browser/visual-shoot.js --with-monsuc --only xmas-event,xmas-event-bo
 | 10 下の空き | — | ✓ 0件はボスの絵が空きの真ん中 |
 | 17 絵文字 | ✓ | ✓ |
 | 18 説明1行 | ✓ | ✓ |
+
+## 4. モンサクの大会・負け・合体(一覧の 74)
+
+撮り方: `SHOT_DIR=<フォルダ> ONLY=B1,C2,C4,F2 SHOT_SIZES=base,s320 node tools/success/success-r3-shoot.js`
+
+| | 390×844 | 320×568 |
+| --- | --- | --- |
+| 組み合わせ表 前 | ![](shots/cup-bracket-before-390.webp) | ![](shots/cup-bracket-before-320.webp) |
+| 組み合わせ表 後 | ![](shots/cup-bracket-after-390.webp) | ![](shots/cup-bracket-after-320.webp) |
+| 試合の前 前 | ![](shots/cup-ready-before-390.webp) | ![](shots/cup-ready-before-320.webp) |
+| 試合の前 後 | ![](shots/cup-ready-after-390.webp) | ![](shots/cup-ready-after-320.webp) |
+| 負けた 前 | ![](shots/cup-lose-before-390.webp) | ![](shots/cup-lose-before-320.webp) |
+| 負けた 後 | ![](shots/cup-lose-after-390.webp) | ![](shots/cup-lose-after-320.webp) |
+| 合体 前 | ![](shots/fuse-before-390.webp) | ![](shots/fuse-before-320.webp) |
+| 合体 後 | ![](shots/fuse-after-390.webp) | ![](shots/fuse-after-320.webp) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 「⚔ 試合へ ▶」が桃→橙の丸い帯、「⏩ 結果だけ見る」が黄の丸(色で競う2つ) | 「試合へ ▶」は橙の厚い板(モンサクの主・`.go` と同じ)、「結果だけ見る」は薄い板。絵文字をやめた | §3-1・§3-2・§0b-5 |
+| 負けたときの砂時計の札が橙のぼかし・桃→紫→青の虹のぼかし | 時渡りの砂時計は橙の厚い板、虹の砂時計・あきらめるは薄い板(砂時計の絵と持っている数はそのまま) | §0b-3・§3-1 |
+| 合体の「🧬 合体する」が桃の塗り・2度目は赤の塗り、キャンセルは灰の四角 | 橙の板「合体する」/ 2度目は赤の板(戻せない操作)/ キャンセルは薄い板 | §3-2・§6 |
+
+- 変えていない物: 字(絵文字のほか)・押した先(`data-msc-quick`・`data-msc-go`・`data-msc-ready`・`data-msc-rematch`・`data-msc-giveup`・`data-monsuc-fuse-go`)・2度押しの守り・大会の結果・保存
+- 決まりは `56-monhero-success-css.jsx` の末尾にまとめた(大会の画面の CSS より強い書き方 `.msc-btn.msc-btn.msc-btn`)
+
+### 確かめ表(§15)
+
+| # | 大会 | 負けた | 合体 |
+| --- | --- | --- | --- |
+| 2 同じ高さ | ✓ | ✓ | ✓ |
+| 3 主ボタン1つ | ✓ 試合へ | ✓ 時渡りの砂時計 | ✓ 合体する |
+| 17 飾りの絵文字・グラデーション | ✓ ⚔⏩ をやめた | ✓ 虹のぼかしをやめた | ✓ 🧬 をやめた |
+| 19 板・押すと沈む | ✓ | ✓ | ✓ |
