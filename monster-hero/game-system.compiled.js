@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6b56777ec1b3f491
+// source-sha256: 7d9d6a9af03aabca
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -72869,11 +72869,12 @@ const TempleStage = ({
   mon = null,
   plate = null,
   tall = false,
+  xl = false,
   ...rest
 }) => React.createElement(PlaceHero, _extends({
   src: TEMPLE_SCENE_SRC,
   pos: "50% 70%",
-  className: `stage${tall ? ' tall' : ''} w-full max-w-md mx-auto`,
+  className: `stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`,
   "data-temple-hero": true
 }, rest), mon ? React.createElement("span", {
   className: "mhp-stage-mon",
@@ -72931,6 +72932,8 @@ const PLACE_ROOM_CSS = `
   /* 札が2〜3行に折れる狭い画面は、モンスターを札の上へ上げる。下の一覧が短い画面(tall)は、高い縦の画面だけ舞台を伸ばして空きを吸う */
   @media (max-width: 360px) { .mhp-stage-mon { bottom: 78px; height: calc(100% - 86px); } }
   @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.tall { height: clamp(180px, 46vh, 400px); } }
+  @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.xl { height: clamp(180px, 58vh, 500px); } }
+  @media (orientation: portrait) and (max-height: 699px) { .mhp-hero.stage.xl { height: clamp(180px, 44vh, 300px); } }
   .mhp-stage-mon > img, .mhp-stage-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
   .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
@@ -84053,15 +84056,21 @@ function MasuReincarnateScreen({
   }, React.createElement("section", {
     className: "mhp-plate-row",
     "aria-label": "転生に必要なダイヤ"
-  }, React.createElement("span", null, "必要 ", React.createElement(Gem, {
+  }, React.createElement("span", null, React.createElement("span", {
+    className: "font-bold"
+  }, "必要ダイヤ"), React.createElement(Gem, {
     size: 12,
     "aria-hidden": "true"
   }), React.createElement("b", {
     className: gold >= cost ? '' : 'is-short'
-  }, cost.toLocaleString()), times > 1 ? `（${times}回ぶん）` : ''), React.createElement("span", null, "所持 ", React.createElement(Gem, {
+  }, cost.toLocaleString()), times > 1 ? `（${times}回ぶん）` : ''), React.createElement("span", null, React.createElement("span", {
+    className: "font-bold"
+  }, "所持ダイヤ"), React.createElement(Gem, {
     size: 12,
     "aria-hidden": "true"
-  }), React.createElement("b", null, gold.toLocaleString()))), React.createElement(PlateButton, {
+  }), React.createElement("b", null, gold.toLocaleString()))), gold < cost && React.createElement("p", {
+    className: "text-center text-[11px] font-black text-red-300"
+  }, "ダイヤが足りません（あと ", (cost - gold).toLocaleString(), "）"), React.createElement(PlateButton, {
     wide: true,
     disabled: reincarnateSkillKey == null || !batch.ok || gold < cost || reincarnateProcessingRef.current,
     onClick: executeMasuReincarnation,
@@ -84163,6 +84172,8 @@ function MasuTranscendenceScreen({
     gold,
     psycheOwned: psycheHave
   });
+  const psycheShort = psycheHave < TRANSCEND_PSYCHE_COST,
+    goldShort = gold < TRANSCEND_DIAMOND_COST;
   return React.createElement("div", {
     "data-mh-screen": true,
     className: SCREEN_SHELL_CLASS,
@@ -84178,71 +84189,51 @@ function MasuTranscendenceScreen({
     disabled: transcendProcessingRef.current
   }), React.createElement("div", {
     className: `${SCREEN_LIST_CLASS} space-y-2 pb-3`
-  }, React.createElement("div", {
-    className: "flex items-center gap-3 mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3"
-  }, React.createElement("div", {
-    className: "relative w-20 h-20 rounded-full overflow-visible shrink-0"
-  }, React.createElement("div", {
-    className: "w-20 h-20 rounded-full overflow-hidden"
-  }, React.createElement(DyedMonsterImage, {
-    baseId: selected.baseId,
-    src: base?.iconUrl,
-    alt: selected.name,
-    masuColors: getMasuColors(selected),
-    className: "w-full h-full object-cover"
-  })), React.createElement(RebirthStars, {
-    count: selected.rebirthCount,
-    className: "mh-rebirth-stars-overlay"
-  }), React.createElement(TranscendenceBadge, {
-    transcended: normalized.transcended,
-    soulRankStage: normalized.soulRankStage
-  })), React.createElement("div", {
-    className: "min-w-0"
-  }, React.createElement("b", {
-    className: "block truncate"
-  }, selected.name), React.createElement("div", {
-    className: "text-pink-300 text-xs"
-  }, "Lv.", lvl.level, " / ", normalized.levelCap), React.createElement("div", {
-    className: "text-amber-200 text-[10px] font-black"
-  }, "虹★", BREAKTHROUGH_STARS_PER_TIER, "（限界突破", normalized.rebirthCount, "回）"), React.createElement("div", {
-    className: "text-emerald-300 text-[10px] font-black"
-  }, "超越するとLv上限が", TRANSCEND_LEVEL_CAP, "になります"))), React.createElement("div", {
-    className: "rounded-xl border border-white/10 bg-black/30 p-3 text-[10px] leading-relaxed text-slate-200 space-y-1.5"
-  }, React.createElement("p", null, "Lv.", MAX_MASU_LEVEL_CAP, "・虹★", BREAKTHROUGH_STARS_PER_TIER, "まで育ったマスモンだけが行える、限界の先へ進むための特別な儀式です。"), React.createElement("p", null, "超越するとLv", MAX_MASU_LEVEL_CAP + 1, "以降の成長が解放され、Lv上限が", TRANSCEND_LEVEL_CAP, "になります。"), React.createElement("p", null, "Lv", MAX_MASU_LEVEL_CAP + 1, "以降のレベルアップでは通常の強化ポイントではなく「超越ポイント」を獲得します。"), React.createElement("p", null, "超越ポイントは通常の強化とは別に、モンスターの基礎能力を永久的に強化できます。"), React.createElement("p", null, "超越状態と超越強化は、転生や強化ポイントリセットを行っても失われません。")), React.createElement("div", {
-    className: "rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5"
-  }, React.createElement(CostRow, {
-    needLabel: "必要な虹のプシュケー",
-    haveLabel: "所持している虹のプシュケー",
-    shortLabel: "虹のプシュケーが足りません",
-    need: TRANSCEND_PSYCHE_COST,
-    have: psycheHave,
-    icon: React.createElement("span", {
-      "aria-hidden": "true"
-    }, "🌈"),
-    okClass: "text-fuchsia-300"
-  })), React.createElement("div", {
-    className: "rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5"
-  }, React.createElement(CostRow, {
-    needLabel: "必要ダイヤ",
-    haveLabel: "所持ダイヤ",
-    shortLabel: "ダイヤが足りません",
-    need: TRANSCEND_DIAMOND_COST,
-    have: gold,
-    icon: React.createElement(Gem, {
-      size: 12
-    })
-  })), React.createElement("div", {
-    className: "rounded-xl border-2 border-red-400/60 bg-red-950/40 px-3 py-2 text-center text-[11px] font-black text-red-200"
-  }, "⚠ 超越は取り消せません"), transcendError && React.createElement("div", {
-    className: "text-[10px] text-red-400 font-black text-center"
+  }, React.createElement(TempleStage, {
+    tall: true,
+    mon: React.createElement(DyedMonsterImage, {
+      baseId: selected.baseId,
+      src: base?.imgUrl || base?.iconUrl,
+      alt: selected.name,
+      masuColors: getMasuColors(selected)
+    }),
+    plate: React.createElement(React.Fragment, null, React.createElement("span", null, React.createElement("b", null, selected.name)), React.createElement("span", null, "Lv.", lvl.level, " ・ 虹★", BREAKTHROUGH_STARS_PER_TIER), React.createElement("span", null, "上限Lv.", normalized.levelCap, " → ", React.createElement("b", null, TRANSCEND_LEVEL_CAP)))
+  }), React.createElement("div", {
+    className: `${TEMPLE_CARD_CLASS} rounded-xl border p-3 space-y-1 text-[11px] font-bold leading-relaxed text-slate-300`
+  }, React.createElement("p", {
+    style: JA_LABEL_STYLE
+  }, jaWrap(`Lv.${MAX_MASU_LEVEL_CAP + 1}からは強化ポイントの代わりに「超越ポイント」。基礎能力を永久に強化できます`)), React.createElement("p", {
+    style: JA_LABEL_STYLE
+  }, jaWrap('超越と超越強化は、転生や強化ポイントリセットでも失われません'))), transcendError && React.createElement("div", {
+    className: "text-[11px] text-red-400 font-black text-center"
   }, transcendError)), React.createElement("div", {
-    className: SCREEN_FOOTER_CLASS
-  }, React.createElement("button", {
+    className: `${SCREEN_FOOTER_CLASS} space-y-2`
+  }, React.createElement("section", {
+    className: "mhp-plate-row",
+    "aria-label": "超越に必要な物"
+  }, React.createElement("span", null, "必要 ", React.createElement("span", {
+    "aria-hidden": "true"
+  }, "🌈"), React.createElement("b", {
+    className: psycheShort ? 'is-short' : ''
+  }, TRANSCEND_PSYCHE_COST.toLocaleString()), " ", React.createElement(Gem, {
+    size: 12,
+    "aria-hidden": "true"
+  }), React.createElement("b", {
+    className: goldShort ? 'is-short' : ''
+  }, TRANSCEND_DIAMOND_COST.toLocaleString())), React.createElement("span", null, "所持 ", React.createElement("span", {
+    "aria-hidden": "true"
+  }, "🌈"), React.createElement("b", null, psycheHave.toLocaleString()), " ", React.createElement(Gem, {
+    size: 12,
+    "aria-hidden": "true"
+  }), React.createElement("b", null, gold.toLocaleString()))), React.createElement("p", {
+    className: "text-center text-[11px] font-black text-red-300"
+  }, "超越は取り消せません"), React.createElement(PlateButton, {
+    wide: true,
     "data-transcend-execute": true,
     disabled: !plan.ok || transcendProcessingRef.current,
     onClick: executeMasuTranscendence,
-    className: "mh-button mh-button-primary min-h-[52px] w-full rounded-2xl bg-gradient-to-r from-amber-500 via-fuchsia-500 to-sky-400 text-slate-950 font-black text-sm disabled:opacity-40 disabled:from-slate-700 disabled:via-slate-700 disabled:to-slate-700 disabled:text-slate-400 active:scale-[.98]"
-  }, "超越する")));
+    className: "w-full min-h-[52px]"
+  }, psycheShort ? '虹のプシュケーが足りません' : goldShort ? 'ダイヤが足りません' : '超越する')));
 }
 function MasuSoulRankScreen({
   MONSTER_CARD_CLASS,
@@ -84359,6 +84350,7 @@ function MasuSoulRankScreen({
   const level = masuBondLevelInfo(selected).level;
   const goldShort = Math.max(0, next.diamondCost - gold);
   const proofShort = Math.max(0, next.heroProofCost - heroProofHave);
+  const levelShort = level < next.requiredLevel;
   return React.createElement("div", {
     "data-mh-screen": true,
     "data-soul-rank-confirm": selected.id,
@@ -84378,77 +84370,50 @@ function MasuSoulRankScreen({
     disabled: soulRankProcessingRef.current
   }), React.createElement("div", {
     className: `${SCREEN_LIST_CLASS} space-y-2 pb-3`
-  }, React.createElement("div", {
-    className: "flex items-center gap-3 rounded-2xl bg-slate-900 p-3 border",
-    style: {
-      borderColor: next.accent + '66'
-    }
-  }, React.createElement("div", {
-    className: "w-20 h-20 rounded-full overflow-hidden shrink-0 border-2",
-    style: {
-      borderColor: next.accent
-    }
-  }, React.createElement(DyedMonsterImage, {
-    baseId: selected.baseId,
-    src: base?.iconUrl,
-    alt: selected.name,
-    masuColors: getMasuColors(selected),
-    className: "w-full h-full object-cover"
-  })), React.createElement("div", {
-    className: "min-w-0 flex-1"
-  }, React.createElement("b", {
-    className: "block truncate"
-  }, selected.name), React.createElement("div", {
-    className: "text-pink-300 text-xs"
-  }, "Lv.", level, " / ", normalized.levelCap), React.createElement("div", {
-    className: "text-[10px] font-black text-slate-300"
-  }, status.currentLabel, " → ", React.createElement("span", {
-    style: {
-      color: next.accent
-    }
-  }, next.label)), React.createElement("div", {
-    className: "text-[10px] font-black text-emerald-300"
-  }, "Lv上限 ", normalized.levelCap, " → ", next.levelCap))), React.createElement("div", {
-    className: "rounded-xl border border-white/10 bg-black/30 p-3 space-y-2"
-  }, React.createElement("div", {
-    className: "flex justify-between text-[10px]"
-  }, React.createElement("span", {
-    className: "text-slate-400"
-  }, "必要Lv"), React.createElement("b", {
-    className: level >= next.requiredLevel ? 'text-emerald-300' : 'text-red-300'
-  }, "Lv.", level, " / Lv.", next.requiredLevel)), React.createElement("div", {
-    className: "flex justify-between text-[10px]"
-  }, React.createElement("span", {
-    className: "text-slate-400"
-  }, "必要ダイヤ"), React.createElement("b", {
-    className: goldShort === 0 ? 'text-amber-300' : 'text-red-300'
-  }, gold.toLocaleString(), " / ", next.diamondCost.toLocaleString())), React.createElement("div", {
-    className: "flex justify-between text-[10px]"
-  }, React.createElement("span", {
-    className: "text-slate-400"
-  }, "必要な勇者の証"), React.createElement("b", {
-    className: proofShort === 0 ? 'text-amber-200' : 'text-red-300'
-  }, heroProofHave.toLocaleString(), " / ", next.heroProofCost.toLocaleString())), goldShort > 0 && React.createElement("div", {
-    className: "text-[10px] text-red-300 font-black"
-  }, "ダイヤ あと ", goldShort.toLocaleString()), proofShort > 0 && React.createElement("div", {
-    className: "text-[10px] text-red-300 font-black"
-  }, "勇者の証 あと ", proofShort.toLocaleString())), React.createElement("div", {
-    className: "rounded-xl border border-white/10 bg-black/30 p-3 text-[10px] text-slate-300 leading-relaxed"
-  }, "進化後も現在Lv.", level, "のままです。Lv上限だけ", next.levelCap, "へ解放され、その後の初到達Lvで魂格Pを獲得できます。"), React.createElement("div", {
-    className: "rounded-xl border-2 border-red-400/60 bg-red-950/40 px-3 py-2 text-center text-[11px] font-black text-red-200"
-  }, "⚠ 魂格進化は取り消せません"), soulRankError && React.createElement("div", {
-    className: "text-[10px] text-red-400 font-black text-center"
+  }, React.createElement(TempleStage, {
+    xl: true,
+    mon: React.createElement(DyedMonsterImage, {
+      baseId: selected.baseId,
+      src: base?.imgUrl || base?.iconUrl,
+      alt: selected.name,
+      masuColors: getMasuColors(selected)
+    }),
+    plate: React.createElement(React.Fragment, null, React.createElement("span", null, React.createElement("b", null, selected.name)), React.createElement("span", null, status.currentLabel, " → ", React.createElement("b", null, next.label)), React.createElement("span", null, "上限Lv.", normalized.levelCap, " → ", React.createElement("b", null, next.levelCap)))
+  }), React.createElement(ScreenLead, null, `進化しても現在Lv.${level}のまま。上限だけ${next.levelCap}へ`), soulRankError && React.createElement("div", {
+    className: "text-[11px] text-red-400 font-black text-center"
   }, soulRankError)), React.createElement("div", {
-    className: SCREEN_FOOTER_CLASS
-  }, React.createElement("button", {
+    className: `${SCREEN_FOOTER_CLASS} space-y-2`
+  }, React.createElement("section", {
+    className: "mhp-plate-row",
+    "aria-label": "魂格進化に必要な物"
+  }, React.createElement("span", null, "必要 Lv.", React.createElement("b", {
+    "aria-label": `必要Lv ${next.requiredLevel}`,
+    className: levelShort ? 'is-short' : ''
+  }, next.requiredLevel), " ", React.createElement(Gem, {
+    size: 12,
+    "aria-hidden": "true"
+  }), React.createElement("b", {
+    "aria-label": `必要ダイヤ ${next.diamondCost}`,
+    className: goldShort > 0 ? 'is-short' : ''
+  }, next.diamondCost.toLocaleString()), " ", React.createElement("span", {
+    "aria-hidden": "true"
+  }, "🏅"), React.createElement("b", {
+    "aria-label": `必要な勇者の証 ${next.heroProofCost}`,
+    className: proofShort > 0 ? 'is-short' : ''
+  }, next.heroProofCost.toLocaleString())), React.createElement("span", null, "所持 Lv.", React.createElement("b", null, level), " ", React.createElement(Gem, {
+    size: 12,
+    "aria-hidden": "true"
+  }), React.createElement("b", null, gold.toLocaleString()), " ", React.createElement("span", {
+    "aria-hidden": "true"
+  }, "🏅"), React.createElement("b", null, heroProofHave.toLocaleString()))), React.createElement("p", {
+    className: "text-center text-[11px] font-black text-red-300"
+  }, "魂格進化は取り消せません"), React.createElement(PlateButton, {
+    wide: true,
     "data-soul-rank-execute": true,
     disabled: !plan.ok || soulRankProcessingRef.current,
     onClick: executeMasuSoulRankEvolution,
-    className: "mh-button mh-button-primary min-h-[52px] w-full rounded-2xl text-slate-950 font-black text-sm disabled:opacity-35 active:scale-[.98]",
-    style: {
-      background: next.stage === 5 ? 'linear-gradient(90deg,#60a5fa,#facc15,#4ade80,#f87171,#e879f9)' : next.accent
-    }
-  }, plan.ok ? next.label + 'へ進化する' : plan.reason)));
+    className: "w-full min-h-[52px]"
+  }, plan.ok ? next.label + 'へ進化する' : levelShort ? 'Lv.が足りません' : goldShort > 0 ? 'ダイヤが足りません' : proofShort > 0 ? '勇者の証が足りません' : String(plan.reason || '').replace(/。$/, ''))));
 }
 function MasuRegenerationResult({
   onCloseRegenerationResult,

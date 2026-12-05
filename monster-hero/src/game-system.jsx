@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c861669d9a71e596
+// generated-sha256: ced156808f910f82
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44421,8 +44421,9 @@ const TempleBand = ({ plate = null, mon = null }) => (
 );
 // 選んだ後の画面の主役(2026-12-06 r1206-003 残り4画面): 神殿の絵の上に、選んだマスモン(mon = 染めた絵)を全身で立たせ、下の端に石の札(plate)。
 // 再生詳細の .stage と同じ大きさ。mon は img でも canvas でもよい(.mhp-stage-mon が下合わせで収める)
-const TempleStage = ({ mon = null, plate = null, tall = false, ...rest }) => (
-  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className={`stage${tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
+// tall / xl = 高い縦の画面だけ舞台を伸ばす(下の中身が短い画面で、空きを主役の大きさに変える)
+const TempleStage = ({ mon = null, plate = null, tall = false, xl = false, ...rest }) => (
+  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className={`stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
     {mon ? <span className="mhp-stage-mon" aria-hidden="true">{mon}</span> : null}
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
   </PlaceHero>
@@ -44480,6 +44481,8 @@ const PLACE_ROOM_CSS = `
   /* 札が2〜3行に折れる狭い画面は、モンスターを札の上へ上げる。下の一覧が短い画面(tall)は、高い縦の画面だけ舞台を伸ばして空きを吸う */
   @media (max-width: 360px) { .mhp-stage-mon { bottom: 78px; height: calc(100% - 86px); } }
   @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.tall { height: clamp(180px, 46vh, 400px); } }
+  @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.xl { height: clamp(180px, 58vh, 500px); } }
+  @media (orientation: portrait) and (max-height: 699px) { .mhp-hero.stage.xl { height: clamp(180px, 44vh, 300px); } }
   .mhp-stage-mon > img, .mhp-stage-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
   .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
@@ -50901,7 +50904,8 @@ function MasuReincarnateScreen({
         {/* 固有技を上げずに転生する道。全部の技が最大まで育っていても転生できるようにする */}
         <button onClick={()=>setReincarnateSkillKey('')} aria-pressed={reincarnateSkillKey===''} className={choiceClass(reincarnateSkillKey==='')}><div className="font-black text-[13px]">あとで決める（ポイントとして残す）</div><div className="text-[11px] font-bold text-amber-300">固有技ポイント +1（いまの所持 {normalized.uniqueSkillPoints}）</div><div className="text-[10px] font-bold text-slate-400 mt-1">保留したポイントはマスモン詳細の「固有技強化」から使用できます</div></button></div>
         {reincarnateError&&<div className="shrink-0 text-red-300 text-[11px] my-2">{reincarnateError}</div>}
-        <div className={`${SCREEN_FOOTER_CLASS} space-y-2`}><section className="mhp-plate-row" aria-label="転生に必要なダイヤ"><span>必要 <Gem size={12} aria-hidden="true"/><b className={gold>=cost?'':'is-short'}>{cost.toLocaleString()}</b>{times>1?`（${times}回ぶん）`:''}</span><span>所持 <Gem size={12} aria-hidden="true"/><b>{gold.toLocaleString()}</b></span></section>
+        <div className={`${SCREEN_FOOTER_CLASS} space-y-2`}><section className="mhp-plate-row" aria-label="転生に必要なダイヤ"><span><span className="font-bold">必要ダイヤ</span><Gem size={12} aria-hidden="true"/><b className={gold>=cost?'':'is-short'}>{cost.toLocaleString()}</b>{times>1?`（${times}回ぶん）`:''}</span><span><span className="font-bold">所持ダイヤ</span><Gem size={12} aria-hidden="true"/><b>{gold.toLocaleString()}</b></span></section>
+        {gold<cost&&<p className="text-center text-[11px] font-black text-red-300">ダイヤが足りません（あと {(cost-gold).toLocaleString()}）</p>}
         <PlateButton wide disabled={reincarnateSkillKey==null||!batch.ok||gold<cost||reincarnateProcessingRef.current} onClick={executeMasuReincarnation} className="w-full">{gold<cost?'ダイヤが足りません':reincarnateSkillKey==null?'固有技を選んでください':times>1?`${times}回まとめて転生する`:'転生する'}</PlateButton></div></div>;
     
 }
@@ -50939,35 +50943,25 @@ function MasuTranscendenceScreen({
       const lvl=masuBondLevelInfo(selected);
       const normalized=normalizeMasuProgression(selected);
       const plan=buildMasuTranscendence({ masu:selected, gold, psycheOwned:psycheHave });
+      // 2026-12-06 r1206-003: 紺の札に丸い顔 + 5段落の説明 + 黒い枠2つ + 赤い帯 + 3色のグラデーションのボタンを、
+      // 神殿の絵にモンスターを全身で立たせる形へ。説明は石の色の札に2行・費用は下の石の札1行・決めるボタンは金の板。押した先・値・条件は前と同じ
+      const psycheShort=psycheHave<TRANSCEND_PSYCHE_COST, goldShort=gold<TRANSCEND_DIAMOND_COST;
       return <div data-mh-screen className={SCREEN_SHELL_CLASS} data-transcend-confirm={selected.id}>
         <ScreenHead title="超越の儀式" accent="text-amber-200" onBack={()=>{setTranscendSelectedId(null);setTranscendError('');}} backLabel="超越の一覧へ戻る" disabled={transcendProcessingRef.current}/>
         <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
-          <div className="flex items-center gap-3 mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3">
-            <div className="relative w-20 h-20 rounded-full overflow-visible shrink-0"><div className="w-20 h-20 rounded-full overflow-hidden"><DyedMonsterImage baseId={selected.baseId} src={base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)} className="w-full h-full object-cover"/></div><RebirthStars count={selected.rebirthCount} className="mh-rebirth-stars-overlay"/><TranscendenceBadge transcended={normalized.transcended} soulRankStage={normalized.soulRankStage}/></div>
-            <div className="min-w-0">
-              <b className="block truncate">{selected.name}</b>
-              <div className="text-pink-300 text-xs">Lv.{lvl.level} / {normalized.levelCap}</div>
-              <div className="text-amber-200 text-[10px] font-black">虹★{BREAKTHROUGH_STARS_PER_TIER}（限界突破{normalized.rebirthCount}回）</div>
-              <div className="text-emerald-300 text-[10px] font-black">超越するとLv上限が{TRANSCEND_LEVEL_CAP}になります</div>
-            </div>
+          <TempleStage tall mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
+            plate={<><span><b>{selected.name}</b></span><span>Lv.{lvl.level} ・ 虹★{BREAKTHROUGH_STARS_PER_TIER}</span><span>上限Lv.{normalized.levelCap} → <b>{TRANSCEND_LEVEL_CAP}</b></span></>}/>
+          <div className={`${TEMPLE_CARD_CLASS} rounded-xl border p-3 space-y-1 text-[11px] font-bold leading-relaxed text-slate-300`}>
+            <p style={JA_LABEL_STYLE}>{jaWrap(`Lv.${MAX_MASU_LEVEL_CAP+1}からは強化ポイントの代わりに「超越ポイント」。基礎能力を永久に強化できます`)}</p>
+            <p style={JA_LABEL_STYLE}>{jaWrap('超越と超越強化は、転生や強化ポイントリセットでも失われません')}</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-[10px] leading-relaxed text-slate-200 space-y-1.5">
-            <p>Lv.{MAX_MASU_LEVEL_CAP}・虹★{BREAKTHROUGH_STARS_PER_TIER}まで育ったマスモンだけが行える、限界の先へ進むための特別な儀式です。</p>
-            <p>超越するとLv{MAX_MASU_LEVEL_CAP+1}以降の成長が解放され、Lv上限が{TRANSCEND_LEVEL_CAP}になります。</p>
-            <p>Lv{MAX_MASU_LEVEL_CAP+1}以降のレベルアップでは通常の強化ポイントではなく「超越ポイント」を獲得します。</p>
-            <p>超越ポイントは通常の強化とは別に、モンスターの基礎能力を永久的に強化できます。</p>
-            <p>超越状態と超越強化は、転生や強化ポイントリセットを行っても失われません。</p>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5">
-            <CostRow needLabel="必要な虹のプシュケー" haveLabel="所持している虹のプシュケー" shortLabel="虹のプシュケーが足りません" need={TRANSCEND_PSYCHE_COST} have={psycheHave} icon={<span aria-hidden="true">🌈</span>} okClass="text-fuchsia-300"/>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-1.5">
-            <CostRow needLabel="必要ダイヤ" haveLabel="所持ダイヤ" shortLabel="ダイヤが足りません" need={TRANSCEND_DIAMOND_COST} have={gold} icon={<Gem size={12}/>}/>
-          </div>
-          <div className="rounded-xl border-2 border-red-400/60 bg-red-950/40 px-3 py-2 text-center text-[11px] font-black text-red-200">⚠ 超越は取り消せません</div>
-          {transcendError&&<div className="text-[10px] text-red-400 font-black text-center">{transcendError}</div>}
+          {transcendError&&<div className="text-[11px] text-red-400 font-black text-center">{transcendError}</div>}
         </div>
-        <div className={SCREEN_FOOTER_CLASS}><button data-transcend-execute disabled={!plan.ok||transcendProcessingRef.current} onClick={executeMasuTranscendence} className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl bg-gradient-to-r from-amber-500 via-fuchsia-500 to-sky-400 text-slate-950 font-black text-sm disabled:opacity-40 disabled:from-slate-700 disabled:via-slate-700 disabled:to-slate-700 disabled:text-slate-400 active:scale-[.98]">超越する</button></div>
+        <div className={`${SCREEN_FOOTER_CLASS} space-y-2`}>
+          <section className="mhp-plate-row" aria-label="超越に必要な物"><span>必要 <span aria-hidden="true">🌈</span><b className={psycheShort?'is-short':''}>{TRANSCEND_PSYCHE_COST.toLocaleString()}</b> <Gem size={12} aria-hidden="true"/><b className={goldShort?'is-short':''}>{TRANSCEND_DIAMOND_COST.toLocaleString()}</b></span><span>所持 <span aria-hidden="true">🌈</span><b>{psycheHave.toLocaleString()}</b> <Gem size={12} aria-hidden="true"/><b>{gold.toLocaleString()}</b></span></section>
+          <p className="text-center text-[11px] font-black text-red-300">超越は取り消せません</p>
+          <PlateButton wide data-transcend-execute disabled={!plan.ok||transcendProcessingRef.current} onClick={executeMasuTranscendence} className="w-full min-h-[52px]">{psycheShort?'虹のプシュケーが足りません':goldShort?'ダイヤが足りません':'超越する'}</PlateButton>
+        </div>
       </div>;
     
 }
@@ -51016,25 +51010,22 @@ function MasuSoulRankScreen({
       const level=masuBondLevelInfo(selected).level;
       const goldShort=Math.max(0,next.diamondCost-gold);
       const proofShort=Math.max(0,next.heroProofCost-heroProofHave);
+      // 2026-12-06 r1206-003: 紺の札に丸い顔 + 黒い枠(必要な物の3行)+ 説明の枠 + 赤い帯 + 色の帯のボタンを、
+      // 神殿の絵にモンスターを全身で立たせる形へ。必要な物は下の石の札1行(足りない物は赤)・決めるボタンは金の板。押した先・値・条件は前と同じ
+      const levelShort=level<next.requiredLevel;
       return <div data-mh-screen data-soul-rank-confirm={selected.id} className={SCREEN_SHELL_CLASS}>
         <ScreenHead title={<span style={{color:next.accent}}>魂格進化の儀</span>} accent="text-sky-200" onBack={()=>{setSoulRankSelectedId(null);setSoulRankError('');}} backLabel="魂格進化の一覧へ戻る" disabled={soulRankProcessingRef.current}/>
         <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
-          <div className="flex items-center gap-3 rounded-2xl bg-slate-900 p-3 border" style={{borderColor:next.accent+'66'}}>
-            <div className="w-20 h-20 rounded-full overflow-hidden shrink-0 border-2" style={{borderColor:next.accent}}><DyedMonsterImage baseId={selected.baseId} src={base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)} className="w-full h-full object-cover"/></div>
-            <div className="min-w-0 flex-1"><b className="block truncate">{selected.name}</b><div className="text-pink-300 text-xs">Lv.{level} / {normalized.levelCap}</div><div className="text-[10px] font-black text-slate-300">{status.currentLabel} → <span style={{color:next.accent}}>{next.label}</span></div><div className="text-[10px] font-black text-emerald-300">Lv上限 {normalized.levelCap} → {next.levelCap}</div></div>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2">
-            <div className="flex justify-between text-[10px]"><span className="text-slate-400">必要Lv</span><b className={level>=next.requiredLevel?'text-emerald-300':'text-red-300'}>Lv.{level} / Lv.{next.requiredLevel}</b></div>
-            <div className="flex justify-between text-[10px]"><span className="text-slate-400">必要ダイヤ</span><b className={goldShort===0?'text-amber-300':'text-red-300'}>{gold.toLocaleString()} / {next.diamondCost.toLocaleString()}</b></div>
-            <div className="flex justify-between text-[10px]"><span className="text-slate-400">必要な勇者の証</span><b className={proofShort===0?'text-amber-200':'text-red-300'}>{heroProofHave.toLocaleString()} / {next.heroProofCost.toLocaleString()}</b></div>
-            {goldShort>0&&<div className="text-[10px] text-red-300 font-black">ダイヤ あと {goldShort.toLocaleString()}</div>}
-            {proofShort>0&&<div className="text-[10px] text-red-300 font-black">勇者の証 あと {proofShort.toLocaleString()}</div>}
-          </div>
-          <div className="rounded-xl border border-white/10 bg-black/30 p-3 text-[10px] text-slate-300 leading-relaxed">進化後も現在Lv.{level}のままです。Lv上限だけ{next.levelCap}へ解放され、その後の初到達Lvで魂格Pを獲得できます。</div>
-          <div className="rounded-xl border-2 border-red-400/60 bg-red-950/40 px-3 py-2 text-center text-[11px] font-black text-red-200">⚠ 魂格進化は取り消せません</div>
-          {soulRankError&&<div className="text-[10px] text-red-400 font-black text-center">{soulRankError}</div>}
+          <TempleStage xl mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
+            plate={<><span><b>{selected.name}</b></span><span>{status.currentLabel} → <b>{next.label}</b></span><span>上限Lv.{normalized.levelCap} → <b>{next.levelCap}</b></span></>}/>
+          <ScreenLead>{`進化しても現在Lv.${level}のまま。上限だけ${next.levelCap}へ`}</ScreenLead>
+          {soulRankError&&<div className="text-[11px] text-red-400 font-black text-center">{soulRankError}</div>}
         </div>
-        <div className={SCREEN_FOOTER_CLASS}><button data-soul-rank-execute disabled={!plan.ok||soulRankProcessingRef.current} onClick={executeMasuSoulRankEvolution} className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl text-slate-950 font-black text-sm disabled:opacity-35 active:scale-[.98]" style={{background:next.stage===5?'linear-gradient(90deg,#60a5fa,#facc15,#4ade80,#f87171,#e879f9)':next.accent}}>{plan.ok?next.label+'へ進化する':plan.reason}</button></div>
+        <div className={`${SCREEN_FOOTER_CLASS} space-y-2`}>
+          <section className="mhp-plate-row" aria-label="魂格進化に必要な物"><span>必要 Lv.<b aria-label={`必要Lv ${next.requiredLevel}`} className={levelShort?'is-short':''}>{next.requiredLevel}</b> <Gem size={12} aria-hidden="true"/><b aria-label={`必要ダイヤ ${next.diamondCost}`} className={goldShort>0?'is-short':''}>{next.diamondCost.toLocaleString()}</b> <span aria-hidden="true">🏅</span><b aria-label={`必要な勇者の証 ${next.heroProofCost}`} className={proofShort>0?'is-short':''}>{next.heroProofCost.toLocaleString()}</b></span><span>所持 Lv.<b>{level}</b> <Gem size={12} aria-hidden="true"/><b>{gold.toLocaleString()}</b> <span aria-hidden="true">🏅</span><b>{heroProofHave.toLocaleString()}</b></span></section>
+          <p className="text-center text-[11px] font-black text-red-300">魂格進化は取り消せません</p>
+          <PlateButton wide data-soul-rank-execute disabled={!plan.ok||soulRankProcessingRef.current} onClick={executeMasuSoulRankEvolution} className="w-full min-h-[52px]">{plan.ok?next.label+'へ進化する':levelShort?'Lv.が足りません':goldShort>0?'ダイヤが足りません':proofShort>0?'勇者の証が足りません':String(plan.reason||'').replace(/。$/,'')}</PlateButton>
+        </div>
       </div>;
     
 }
