@@ -98279,6 +98279,44 @@ const rhythmBuildCanvasRenderer=()=>{
     c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.drawImage(m.canvas,0,0);
     sprites.set(id,s);return s;
   };
+  // 判定ごとの形(2026-12-05 r1205-066 ③-1)。床に寝かせた輪(MARVELOUS は二重・EXCELLENT は細い1本)と、GREAT の小さな光の玉。
+  // 色ごとに1回だけ焼き、毎コマは位置・大きさ・濃さだけ変えて drawImage 1回で貼る。ぼかし・影をその場で作らない
+  const hitRingSprite=(color,thin)=>{
+    const id=`hitring:${color}:${thin?1:0}:${dpr}`;
+    if(sprites.has(id))return sprites.get(id);
+    const s=makeSpriteCanvas(128,128),c=s.ctx,col=hitRgba(color),g=c.createRadialGradient(64,64,0,64,64,64);
+    const a0=hitText([col[0],col[1],col[2],0]),a1=hitText([col[0],col[1],col[2],.9]);
+    if(thin){g.addColorStop(0,a0);g.addColorStop(.8,a0);g.addColorStop(.88,a1);g.addColorStop(.92,'rgba(255,255,255,.95)');g.addColorStop(.96,a1);g.addColorStop(1,a0);}
+    else{g.addColorStop(0,a0);g.addColorStop(.66,a0);g.addColorStop(.8,a1);g.addColorStop(.88,'rgba(255,255,255,1)');g.addColorStop(.94,a1);g.addColorStop(1,a0);}
+    c.fillStyle=g;c.fillRect(0,0,128,128);
+    sprites.set(id,s);return s;
+  };
+  const hitOrbSprite=color=>{
+    const id=`hitorb:${color}:${dpr}`;
+    if(sprites.has(id))return sprites.get(id);
+    const s=makeSpriteCanvas(64,64),c=s.ctx,col=hitRgba(color),g=c.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,hitText([col[0],col[1],col[2],.85]));g.addColorStop(1,hitText([col[0],col[1],col[2],0]));
+    c.fillStyle=g;c.fillRect(0,0,64,64);
+    sprites.set(id,s);return s;
+  };
+  // h … 叩いた光 / p … 0..1 / W・cx … 幅と真ん中(CSS px)。演出量「最小」・軽量モード(beamOnly)と空中の柱(far)では出さない
+  const drawJudgeShape=(h,p,hitY,W,cx)=>{
+    const j=h.judgment;if(h.beamOnly||h.far||h.big||!(j==='MARVELOUS'||j==='EXCELLENT'||j==='GREAT'))return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const ease=q=>1-(1-q)*(1-q)*(1-q);
+    if(j==='GREAT'){
+      // 小さな光の玉が、ふくらんで消える(0.2秒ほど)
+      const q=Math.min(1,p/.6);if(q>=1)return;
+      const r=(9+9*ease(q))*Math.min(1.4,Math.max(.8,W/60));
+      ctx.globalAlpha=.85*(1-q);ctx.drawImage(hitOrbSprite(h.color).canvas,cx-r,hitY-r,r*2,r*2);return;
+    }
+    // 床に寝かせた輪(縦は横の3割)。ノーツの幅から外へ広がって消える。ぴったりの MARVELOUS は白金の輪
+    const color=h.precise?'#fef3c7':h.color,marv=j==='MARVELOUS';
+    const ring=(q,grow,alpha)=>{if(q<=0||q>=1)return;const rx=W*(.42+grow*ease(q)),ry=rx*.3;
+      ctx.globalAlpha=alpha*(1-q)*(1-q*.4);ctx.drawImage(hitRingSprite(color,!marv).canvas,cx-rx,hitY-ry,rx*2,ry*2);};
+    ring(Math.min(1,p/.85),marv?.62:.5,marv?1:.8);
+    if(marv)ring((p-.16)/.84,.36,.75);
+  };
   // 白い十字の光。形も色も固定なので1枚だけ焼く。CSS の背景は先に書いたものが上なので、縦の帯→横の帯→中心の丸の順に重ねる
   const hitFlareSprite=()=>{
     const id=`hitflare:${dpr}`;
@@ -98512,6 +98550,8 @@ const rhythmBuildCanvasRenderer=()=>{
         else{ctx.fillStyle=h.precise?RHYTHM_JUDGMENT_RAINBOW[i]:h.color;ctx.beginPath();ctx.arc(cx+ox*h.sparkScale*f.k,hitY+oy*h.sparkScale*f.k,2.5*f.s,0,Math.PI*2);ctx.fill();}
       });
     }
+    // 判定ごとの形(③-1)。輪と光の玉は柱・粒の上、十字の光の下
+    drawJudgeShape(h,p,hitY,W,cx);
     // 白い十字の光(演出量「多め」では出さない)
     // フリックの炎の筋。焼いた1枚を、払った向きへ回して進める(先端が判定ラインの位置から飛び出す)
     if(h.flare){
