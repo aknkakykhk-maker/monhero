@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 78fd3a0c52840f06
+// source-sha256: 5bddd149bea2c6e5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -362867,7 +362867,7 @@ function MonsterHeroGame() {
         "aria-label": `${t.baseName}を編成から外す`,
         className: "shrink-0 w-9 h-9 rounded-full overflow-hidden border border-amber-100/40 active:scale-90 flex items-center justify-center bg-black/30"
       }, cardIconNode(t.icon, 32, t.id));
-    }))), React.createElement(ScreenLead, null, "解放済み ", unlockedTeachingIds.length, "枚から", TEACHING_ROSTER_SIZE, "枚えらぶ"), React.createElement("div", {
+    }))), React.createElement(ScreenLead, null, "解放済み ", unlockedTeachingIds.length, "枚から", TEACHING_ROSTER_SIZE, "枚選ぶ"), React.createElement("div", {
       className: SCREEN_LIST_PANE_CLASS
     }, React.createElement("div", {
       className: "flex-1 min-h-0 overflow-y-auto mh-scroll"
@@ -362889,9 +362889,7 @@ function MonsterHeroGame() {
         className: MB_CARD_CLASS
       }, React.createElement("div", {
         className: "mh-mb-art-l w-24 h-24 rounded-full overflow-hidden shrink-0 border border-white/10 flex items-center justify-center bg-black/30"
-      }, cardIconNode(t.icon, 96, t.id)), React.createElement("div", {
-        className: "w-full truncate text-center text-[13px] font-black text-white"
-      }, t.baseName), selected && React.createElement("span", {
+      }, cardIconNode(t.icon, 96, t.id)), monsterCardName(t.baseName), selected && React.createElement("span", {
         className: "mh-mb-check",
         "aria-hidden": "true"
       }, React.createElement(Check, {

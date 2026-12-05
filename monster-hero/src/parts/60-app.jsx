@@ -23722,7 +23722,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   </div>
                 </div>
                 {/* 操作の説明(「アイコンタップで編成/解除、iボタンで詳細」)はやめ、1行に(2026-12-06 r1206-006・§0b-6・8) */}
-                <ScreenLead>解放済み {unlockedTeachingIds.length}枚から{TEACHING_ROSTER_SIZE}枚えらぶ</ScreenLead>
+                <ScreenLead>解放済み {unlockedTeachingIds.length}枚から{TEACHING_ROSTER_SIZE}枚選ぶ</ScreenLead>
                 {/* 一覧と「決定」の帯をまとめて右の列へ(横の低い画面で、左の列が高く「決定」が画面の外へ出ていた。2026-11-21 r1119-066①) */}
                 <div className={SCREEN_LIST_PANE_CLASS}>
                 <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
@@ -23736,7 +23736,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           {/* モンスターのカードと同じ形にそろえる。選択状態は角のチェックで出す */}
                           <button type="button" aria-pressed={selected} onClick={()=>toggleDraftTeaching(t.id)} style={MONSTER_CARD_STYLE} className={MB_CARD_CLASS}>
                             <div className="mh-mb-art-l w-24 h-24 rounded-full overflow-hidden shrink-0 border border-white/10 flex items-center justify-center bg-black/30">{cardIconNode(t.icon,96,t.id)}</div>
-                            <div className="w-full truncate text-center text-[13px] font-black text-white">{t.baseName}</div>
+                            {monsterCardName(t.baseName)}
                             {selected&&<span className="mh-mb-check" aria-hidden="true"><Check size={12} strokeWidth={4}/></span>}
                           </button>
                           <button type="button" onClick={(e)=>{e.stopPropagation(); setRosterDetailTeaching(t);}} aria-label={`${t.baseName}の詳細`} className="mh-hit-expand mh-mb-info absolute top-1 right-1 z-10 w-7 h-7 rounded-full flex items-center justify-center"><Info size={13}/></button>
