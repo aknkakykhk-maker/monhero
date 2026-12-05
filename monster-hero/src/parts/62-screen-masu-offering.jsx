@@ -100,14 +100,9 @@ function MasuOfferingScreen({
   return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
     <ScreenHead title="お布施" accent="text-violet-300" onBack={()=>{setSelectedId(null);resetInputs();}} backLabel="お布施の一覧へ戻る" disabled={busy||!!fx}/>
     <div className={`${SCREEN_LIST_CLASS} space-y-3 pb-2`}>
-      <div className="flex items-center gap-3 mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3">
-        <div className="relative w-16 h-16 shrink-0 rounded-full overflow-hidden"><DyedMonsterImage baseId={selected.baseId} src={base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)} className="w-full h-full object-cover"/><RebirthStars count={selected.rebirthCount} className="mh-rebirth-stars-overlay"/></div>
-        <div className="min-w-0 flex-1">
-          <b className="block truncate">{selected.name}</b>
-          <div className="text-pink-300 text-xs font-black">絆Lv.{lvl.level} / 上限Lv.{normalized.levelCap}</div>
-          <div className="text-[10px] font-bold text-slate-400">限界突破 {normalized.rebirthCount}回 ・ 転生 {normalized.reincarnateCount}回</div>
-        </div>
-      </div>
+      {/* 2026-12-06 r1206-003: 紺の札に 64px の丸い顔だったのを、神殿の絵の帯の左にモンスターを立たせ、名前・Lv・回数は石の札へ */}
+      <TempleBand mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
+        plate={<><span><b>{selected.name}</b></span><span>絆Lv.<b>{lvl.level}</b> / 上限Lv.{normalized.levelCap}</span><span>限界突破 {normalized.rebirthCount}回 ・ 転生 {normalized.reincarnateCount}回</span></>}/>
       <div className="grid grid-cols-2 gap-2">
         <div className={SCREEN_PANEL_FLAT_CLASS}><div className="text-[10px] font-bold text-slate-400">所持ダイヤ</div><div className="flex items-center gap-1 font-mono font-black text-amber-300"><Gem size={13}/>{fmt(gold)}</div></div>
         <div className={SCREEN_PANEL_FLAT_CLASS}><div className="text-[10px] font-bold text-slate-400">虹のプシュケー</div><div className="font-mono font-black text-violet-200">{fmt(psyche)}個</div></div>
