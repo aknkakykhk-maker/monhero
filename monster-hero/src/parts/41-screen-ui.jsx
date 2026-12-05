@@ -223,8 +223,9 @@ const ModalFrame = ({ label, border='border-amber-400/70', onClose, children, na
     <div onClick={e=>e.stopPropagation()} className={`w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
   </div>
 );
+// 2026-12-06 束1(r1206-004): 全部の窓の「閉じる・キャンセル」を副の薄い板(PlateButton thin)にそろえた
 const ModalCloseButton = ({ onClick, label='閉じる', disabled=false }) => (
-  <button type="button" disabled={disabled} onClick={onClick} data-mh-back className="mh-button mh-button-secondary w-full min-h-[48px] rounded-2xl border border-white/20 bg-slate-900 font-black active:scale-[.98] disabled:opacity-40">{label}</button>
+  <PlateButton thin wide disabled={disabled} onClick={onClick} data-mh-back style={{ minHeight: 48 }}>{label}</PlateButton>
 );
 
 // ==================== 窓の3段の型(ModalSheet)・2026-11-19 r1119-013 ⑥窓と戻るの土台 ====================
@@ -847,12 +848,13 @@ const NameEditModal = ({ title, value, onChange, maxLength, onCancel, onSave, bo
 // danger のときは決定ボタンを危険な操作の型(mh-button-danger)にする(削除など、元に戻せない操作)
 const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onConfirm, onCancel }) => (
   <ModalFrame label={title} border={danger?'border-red-400/70':'border-amber-400/70'} onClose={onCancel} zIndex={MODAL_Z.confirm}>
-    <h3 data-confirm-sheet className={`text-center text-base font-black leading-snug ${danger?'text-red-200':'text-amber-200'}`}>{title}</h3>
-    {message&&<p className="mt-3 whitespace-pre-line text-[12px] font-bold leading-relaxed text-slate-200">{message}</p>}
-    <div className="mt-4 grid grid-cols-1 gap-2">
-      <button type="button" onClick={onConfirm} className={`mh-button ${danger?'mh-button-danger':'mh-button-primary'} min-h-[52px] rounded-2xl font-black active:scale-[.98]`}>{confirmLabel}</button>
-      <ModalCloseButton onClick={onCancel} label="キャンセル"/>
-    </div>
+    <h3 data-confirm-sheet className={`text-center text-base font-black leading-snug ${danger?'text-red-200':'text-amber-200'}`} style={JA_LABEL_STYLE}>{typeof title==='string'?jaWrap(title):title}</h3>
+    {message&&<p className="mt-3 whitespace-pre-line text-[13px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{typeof message==='string'?jaWrap(message):message}</p>}
+    {/* 足は「キャンセル(左・副)/ 決める(右・主)」の順(ui-rules §14)。消す操作は赤の板(2026-12-06 束1) */}
+    {/* 決める字が長い(7字以上)ときは 320 幅で収まらないので、縦に2段(上が決める) */}
+    {String(confirmLabel).length > 6
+      ? <div className="mt-4 grid grid-cols-1 gap-2"><PlateButton wide tone={danger ? 'danger' : 'gold'} onClick={onConfirm}>{confirmLabel}</PlateButton><ModalCloseButton onClick={onCancel} label="キャンセル"/></div>
+      : <div className="mt-4 grid gap-2" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.3fr)' }}><ModalCloseButton onClick={onCancel} label="キャンセル"/><PlateButton wide tone={danger ? 'danger' : 'gold'} onClick={onConfirm}>{confirmLabel}</PlateButton></div>}
   </ModalFrame>
 );
 
