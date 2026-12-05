@@ -228,11 +228,12 @@ check('助手の名前が吹き出しに出る', text(withBubble).includes('み�
 check('助手のセリフが出る', text(withBubble).includes(helpTopicById('battle','distance').assistant));
 // 表情ごとの顔アイコン(images/assistant/face/myua_<表情>.PNG)が使われる
 check('助手の画像が表情つきで出る', /images\/assistant\/face\/myua_[a-z]+\.PNG/.test(withBubble), (withBubble.match(/images\/assistant\/face\/myua_[a-z]+\.PNG/)||['見つからず'])[0]);
-check('吹き出しは詳細を開けることが分かる', text(withBubble).includes('タップで詳しく') && withBubble.includes('aria-label="みゅあの説明を開く"'));
+// 押せることは「タップで詳しく」の字でなく、押せる札の形(角の印・下の影)で分からせる(r1205-045)
+check('吹き出しは詳細を開けることが分かる', withBubble.includes('data-bubble-tap') && withBubble.includes('mhg-tap') && !text(withBubble).includes('タップで詳しく') && withBubble.includes('aria-label="みゅあの説明を開く"'));
 const hubBubble = text(render({}));
 check('カテゴリ一覧では場面(helpTop)のセリフを話す', HELP_TOP_LINES.some(t => hubBubble.includes(t)));
 const catBubble = text(render({ helpCatId: 'battle' }));
-check('カテゴリでは中身の案内を詳細に出せる', catBubble.includes('タップで詳しく'));
+check('カテゴリでは中身の案内を詳細に出せる', render({ helpCatId: 'battle' }).includes('data-bubble-tap'));
 
 // タップで開く詳細。defaultOpen で開いた状態を作って中身を確かめる
 const openedTopic = text(ReactDOMServer.renderToStaticMarkup(React.createElement(moduleScope.exports.AssistantBubble, { helpRef:'battle/distance', line:'テスト', defaultOpen:true })));
@@ -246,7 +247,7 @@ check('場面キーだけで吹き出しと詳細が出せる', openedScene.incl
 const noDetail = ReactDOMServer.renderToStaticMarkup(React.createElement(moduleScope.exports.AssistantBubble, { line:'ひとことだけ' }));
 // 顔は常にタップできる(次のセリフへ送るため)ので、見るのは吹き出し側だけ
 check('詳細が無いときは吹き出しをタップできる見た目にしない',
-  !text(noDetail).includes('タップで詳しく') && !noDetail.includes('の説明を開く'));
+  !noDetail.includes('data-bubble-tap') && !noDetail.includes('mhg-tap') && !noDetail.includes('の説明を開く'));
 check('顔はいつでもタップして話しかけられる', noDetail.includes('に話しかける'));
 
 // --- 助手の開閉と、最後の項目 ---
