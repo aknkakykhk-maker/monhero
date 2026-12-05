@@ -96,6 +96,18 @@
 | カードを選ぶ・戻す | `card-game-sounds/draw.wav` / `interface-sounds/back_001.ogg` |
 | ガード | `10-impactshield-blocks/impact.2.ogg`(盾で受ける音) |
 
+## ステップ2の進み具合(社長 2026-12-05 19時20分ごろ: 問い1〜4 すべて A)
+
+| 仕事 | PR | 本番 |
+| --- | --- | --- |
+| 全部の必殺技の白い閃光を、敵のまわりの技の色の光に弱める | #8921 | **出ている**(更新履歴・ヘルプ済み) |
+| よく見る技5つの絵と音 | #8921 | 公開の印 `BATTLE_FX_RENEW_PUBLIC_RELEASE`(切)の中 |
+| 勝ち負けの演出(撃破のはじけと砕ける音・会心の金の光と決めの音・負けとリタイアの音)・操作音(カードを選ぶ・出す・ガード) | #8929 | 同じ印の中 |
+| 敵の技の絵文字 → エフェクト(水しぶき `water-splash` ← `animated-particle-effects-2/teleporter_hit.png`・闇の煙 `smoke-dark` ← `2d-spell-effects/smoke_black_1_19_*.png` を足した) | この PR | 同じ印の中 |
+
+- 印を入れる(`monster-hero/src/parts/17-release-changelog-login-missions.jsx` の `BATTLE_FX_RENEW_PUBLIC_RELEASE = true`)前に、ミハリが main で確かめる(gate「印を切って先にマージ可」)。入れる PR で更新履歴とヘルプを書く
+- 撮り直し: `node tools/battle/battle-fx-renew-video.js`(印が切でも一新した版を撮る)
+
 ## 守っていること
 
 - 数字・技の効き目・待ち時間は変えない(見せるだけ。`battleWait` と技の尺はそのまま)

@@ -25,7 +25,7 @@ const IMG_OUT = path.join(ROOT, 'monster-hero/images/fx/battle');
 const SE_OUT = path.join(ROOT, 'monster-hero/audio');
 
 // ---- 絵 ---- grid: [列, 行] の1枚絵から frames を取り出す / seq: 連番の絵。cell: 1コマの幅・h: 高さ。
-//   hue: 色相を回す(度)・tint: 明るさに応じてその色で塗る・alpha: 透明度の倍率
+//   hue: 色相を回す(度)・tint: 明るさに応じてその色で塗る・fill: 色を1色で塗る(黒い煙を見えるように)・alpha: 透明度の倍率
 const SHEETS = [
   { id: 'toon-star', note: '橙の星形にはじける(打撃の当たり・ハム)', grid: { file: 'opengameart/lots-of-game-effects/ToonExplosion31.png', cols: 4, rows: 4 }, frames: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], cell: 120 },
   { id: 'flame-swirl', note: '渦を巻く炎(炎の当たり・ミタラシ)', grid: { file: 'opengameart/explosion-effects-and-more/Explosion21.png', cols: 4, rows: 4 }, frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], cell: 120 },
@@ -33,6 +33,9 @@ const SHEETS = [
   { id: 'slash-cyan', note: '水色の斜めの斬り跡(斬撃・ザン。黒いサンタの回る三日月とは別の形)', seq: { pattern: 'opengameart/weapon-slash-effect/Alternative_2_%02d.png', from: 25, to: 30, step: 1 }, cell: 120, h: 144 },
   { id: 'spark-rise', note: '金の電気が立ちのぼる(必殺技の溜め・ライガー)', grid: { file: 'opengameart/explosion-effects-and-more/Effect47.png', cols: 4, rows: 4 }, frames: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], cell: 112, tint: { r: 255, g: 222, b: 90 }, alpha: 1.8 },
   { id: 'thunder-ball', note: '金の雷がはじける(雷撃の当たり・ライガー)', seq: { pattern: 'opengameart/2d-spell-effects/lighteningball_1_20_%d.png', from: 1, to: 20, step: 1 }, cell: 104, h: 120, tint: { r: 255, g: 236, b: 120 }, alpha: 1.15 },
+  // 敵の技の絵文字のかわり(ステップ2・社長「敵の技の絵文字をエフェクトに」)
+  { id: 'water-splash', note: '水色のしぶきがはじける(水の技)', grid: { file: 'opengameart/animated-particle-effects-2/teleporter_hit.png', cols: 8, rows: 8 }, frames: [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45], cell: 112, alpha: 1.4 },
+  { id: 'smoke-dark', note: '紫がかった黒い煙(闇・お化けの技)', seq: { pattern: 'opengameart/2d-spell-effects/smoke_black_1_19_%d.png', from: 1, to: 19, step: 1 }, cell: 112, fill: { r: 150, g: 90, b: 220 }, alpha: 1.1 },
 ];
 
 // ---- 音 ---- src: 素材(se-library 内)・at/dur: 切り出し(秒)・fadeIn/fadeOut(秒)・lufs: 目標(既定 -18)・peak: ピークの上限(既定 -1 dB。操作音は小さめ)・pitch: 半音
@@ -105,7 +108,7 @@ const buildSheet = async (spec) => {
     let img = sharp(buf).ensureAlpha().resize(cw, ch, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } });
     if (spec.hue) img = img.modulate({ hue: spec.hue });
     let out = await img.png().toBuffer();
-    if (spec.tint || spec.alpha) {
+    if (spec.tint || spec.alpha || spec.fill) {
       const { data, info } = await sharp(out).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       for (let p = 0; p < data.length; p += 4) {
         if (spec.tint) {
@@ -114,6 +117,7 @@ const buildSheet = async (spec) => {
           const k = Math.max(0, lum - 0.75) * 4;
           data[p] = Math.round(spec.tint.r * lum * (1 - k) + 255 * k); data[p + 1] = Math.round(spec.tint.g * lum * (1 - k) + 255 * k); data[p + 2] = Math.round(spec.tint.b * lum * (1 - k) + 255 * k);
         }
+        if (spec.fill) { data[p] = spec.fill.r; data[p + 1] = spec.fill.g; data[p + 2] = spec.fill.b; }
         if (spec.alpha) data[p + 3] = Math.min(255, Math.round(data[p + 3] * spec.alpha));
       }
       out = await sharp(data, { raw: info }).png().toBuffer();

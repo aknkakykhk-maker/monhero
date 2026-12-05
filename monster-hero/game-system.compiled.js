@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f53661cdc9af094a
+// source-sha256: 6f6ba11eefb6a5a6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -34857,6 +34857,18 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
     n: 20,
     w: 104,
     h: 120
+  },
+  'water-splash': {
+    src: 'images/fx/battle/water-splash.webp',
+    n: 16,
+    w: 112,
+    h: 112
+  },
+  'smoke-dark': {
+    src: 'images/fx/battle/smoke-dark.webp',
+    n: 19,
+    w: 112,
+    h: 112
   }
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
@@ -35212,6 +35224,109 @@ const BattleFxRenewKoBurst = () => {
     dur: 560,
     rot: 8
   }));
+};
+const BATTLE_FX_RENEW_EMOJI_SHEET = Object.freeze({
+  '💥': 'toon-star',
+  '🐾': 'toon-star',
+  '🎲': 'toon-star',
+  '✋': 'toon-star',
+  '👊': 'toon-star',
+  '🔥': 'flame-swirl',
+  '🎃': 'flame-swirl',
+  '☄️': 'flame-swirl',
+  '⚡': 'thunder-ball',
+  '🌊': 'water-splash',
+  '💧': 'water-splash',
+  '💦': 'water-splash',
+  '💨': 'slash-cyan',
+  '🌪️': 'slash-cyan',
+  '💀': 'smoke-dark',
+  '👻': 'smoke-dark',
+  '🌀': 'smoke-dark',
+  '🩸': 'smoke-dark',
+  '💜': 'smoke-dark',
+  '👁️': 'smoke-dark',
+  '☯️': 'smoke-dark',
+  '🌺': 'sparkle-pink',
+  '🎤': 'sparkle-pink',
+  '💗': 'sparkle-pink',
+  '💤': 'sparkle-pink',
+  '💋': 'sparkle-pink',
+  '🍬': 'sparkle-pink',
+  '🌙': 'sparkle-pink',
+  '✨': 'sparkle-pink',
+  '🪶': 'sparkle-pink',
+  '🔧': 'sparkle-pink'
+});
+const battleFxRenewEmojiSheet = emoji => {
+  if (!emoji) return null;
+  const e = String(emoji).trim();
+  return BATTLE_FX_RENEW_EMOJI_SHEET[e] || BATTLE_FX_RENEW_EMOJI_SHEET[e.replace(/\uFE0F/g, '')] || BATTLE_FX_RENEW_EMOJI_SHEET[`${e.replace(/\uFE0F/g, '')}\uFE0F`] || 'toon-star';
+};
+const BattleFxRenewGlyph = ({
+  emoji,
+  scale = 1.8
+}) => {
+  const sh = BATTLE_FX_RENEW_SHEETS[battleFxRenewEmojiSheet(emoji)];
+  if (!sh) return null;
+  return React.createElement("span", {
+    "data-btfx-glyph": "",
+    "aria-hidden": "true",
+    style: {
+      display: 'inline-block',
+      position: 'relative',
+      overflow: 'hidden',
+      verticalAlign: 'middle',
+      width: `${scale}em`,
+      height: `${scale * sh.h / sh.w}em`,
+      '--btfx-n': sh.n
+    }
+  }, React.createElement("style", null, '[data-btfx-glyph]>img{display:block;height:100%;width:calc(100% * var(--btfx-n));max-width:none;animation:btfxGlyph 640ms steps(var(--btfx-n)) infinite}@keyframes btfxGlyph{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media (prefers-reduced-motion: reduce){[data-btfx-glyph]>img{animation:none}}'), React.createElement("img", {
+    src: sh.src,
+    alt: "",
+    draggable: false
+  }));
+};
+const BattleFxRenewEmojiBurst = ({
+  emoji
+}) => {
+  const sh = BATTLE_FX_RENEW_SHEETS[battleFxRenewEmojiSheet(emoji)];
+  if (!sh) return null;
+  return React.createElement("span", {
+    "aria-hidden": "true",
+    style: {
+      position: 'absolute',
+      left: '50%',
+      top: '50%',
+      width: 0,
+      height: 0
+    }
+  }, React.createElement("style", null, BATTLE_FX_RENEW_CSS), React.createElement(BattleFxRenewSprite, {
+    k: battleFxRenewEmojiSheet(emoji),
+    x: 0,
+    y: 0,
+    size: 130,
+    delay: 160,
+    dur: 620
+  }));
+};
+const BattleFxRenewEnemyHit = ({
+  emoji,
+  slots,
+  ms,
+  hit
+}) => {
+  const k = battleFxRenewEmojiSheet(emoji);
+  if (!k || !Array.isArray(slots) || !slots.length) return null;
+  return React.createElement(React.Fragment, null, React.createElement("style", null, BATTLE_FX_RENEW_CSS), slots.map((t, i) => React.createElement(BattleFxRenewSprite, {
+    key: `eh-${i}`,
+    k: k,
+    x: t.x,
+    y: t.y,
+    size: Math.min(t.w, t.h * 1.6) * 1.35,
+    delay: Math.round(ms * hit),
+    dur: Math.max(300, Math.round(ms * 0.4))
+  })));
 };
 const BATTLE_FEEL_STOP_MS = Object.freeze({
   normal: 50,
@@ -95141,7 +95256,9 @@ const TacticsEnemyStageFx = ({
   const strikes = !TACTICS_ENEMY_NO_STRIKE_SKILLS.includes(skill);
   const hits = skill === 'rush' ? [hit - 0.4, hit - 0.2, hit] : [hit];
   const trail = skill === 'pierce' ? 'beam' : skill === 'sweep' && !isMoo ? 'wave' : look.trail || 'orb';
-  const shot = spec && spec[3] === 'shoot' ? spec[2] : isMoo && skill === 'sweep' ? '👊' : look.shot || null;
+  const shotRaw = spec && spec[3] === 'shoot' ? spec[2] : isMoo && skill === 'sweep' ? '👊' : look.shot || null;
+  const renewFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
+  const shot = renewFx ? null : shotRaw;
   const big = skill === 'special' || skill === 'allout' || isMoo;
   const santa = motion === 'santa';
   const raidSpec = !lite && !raidFxOff && !afterMovie && RAID_FX_SKILLS[motion] ? RAID_FX_SKILLS[motion][skill] || null : null;
@@ -95199,7 +95316,7 @@ const TacticsEnemyStageFx = ({
         animationDelay: at(h),
         animationDuration: `${Math.max(280, Math.round(ms * 0.36))}ms`
       }
-    }, look.mark || null));
+    }, renewFx ? null : look.mark || null));
   })), !isMoo && !lite && !afterMovie && TACTICS_ENEMY_BANNER_SKILLS.includes(skill) && skillLabel && React.createElement("div", {
     "data-enemy-banner": skill
   }, React.createElement("div", {
@@ -95263,12 +95380,19 @@ const TacticsEnemyStageFx = ({
       left: `${8 + k * 29 % 90}%`,
       animationDelay: at(0.18 + k * 0.07)
     }
-  }, "☄️")), raidSpec && React.createElement(RaidFxLayer, {
+  }, renewFx ? React.createElement(BattleFxRenewGlyph, {
+    emoji: "☄️"
+  }) : '☄️')), raidSpec && React.createElement(RaidFxLayer, {
     spec: raidSpec,
     geo: geo,
     ms: ms,
     hit: hit,
     hits: hits
+  }), renewFx && !lite && !raidSpec && !afterMovie && strikes && (shotRaw || look.mark) && React.createElement(BattleFxRenewEnemyHit, {
+    emoji: shotRaw || look.mark,
+    slots: geo.slots,
+    ms: ms,
+    hit: hit
   }), santa && !lite && React.createElement(SantaFxLayer, {
     skill: skill,
     geo: geo,
@@ -95294,7 +95418,9 @@ const TacticsEnemyStageFx = ({
       top: `${44 + k * 14}%`,
       animationDelay: at(0.22 + k * 0.1)
     }
-  }, "🌪️")), isMoo && !santa && !lite && skill === 'roar' && [0, 1, 2, 3, 4, 5].map(k => React.createElement("i", {
+  }, renewFx ? React.createElement(BattleFxRenewGlyph, {
+    emoji: "🌪️"
+  }) : '🌪️')), isMoo && !santa && !lite && skill === 'roar' && [0, 1, 2, 3, 4, 5].map(k => React.createElement("i", {
     key: k,
     "data-moo-bolt": true,
     style: {
@@ -95302,7 +95428,9 @@ const TacticsEnemyStageFx = ({
       top: `${8 + k * 53 % 70}%`,
       animationDelay: at(0.18 + k * 0.08)
     }
-  }, "⚡")), isMoo && !lite && skill === 'regen' && React.createElement(React.Fragment, null, React.createElement("i", {
+  }, renewFx ? React.createElement(BattleFxRenewGlyph, {
+    emoji: "⚡"
+  }) : '⚡')), isMoo && !lite && skill === 'regen' && React.createElement(React.Fragment, null, React.createElement("i", {
     "data-moo-heaven": true
   }), [0, 1, 2, 3, 4, 5].map(k => React.createElement("i", {
     key: k,
@@ -95311,7 +95439,9 @@ const TacticsEnemyStageFx = ({
       left: `${20 + k * 12}%`,
       animationDelay: at(0.1 + k * 0.08)
     }
-  }, k % 2 ? '✨' : '🪶'))), isMoo && !lite && skill === 'charge' && [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => React.createElement("i", {
+  }, renewFx ? React.createElement(BattleFxRenewGlyph, {
+    emoji: k % 2 ? '✨' : '🪶'
+  }) : k % 2 ? '✨' : '🪶'))), isMoo && !lite && skill === 'charge' && [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => React.createElement("i", {
     key: k,
     "data-moo-gather": true,
     style: {
@@ -97523,7 +97653,8 @@ function BattleScreen({
   };
   const jackAuraTier = enemy?.id === 'Jack' && !enemy.raidJackPumpkin && !enemy.raidXmas ? Number(String(enemy.raidJackTier || '').slice(1)) || 0 : 0;
   const enemyBossImgSrc = enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(enemySkillNow) ? enemy.poseImgUrl : enemy?.imgUrl;
-  const emFxStyle = emSpec && emSpec[2] ? {
+  const renewEnemyFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
+  const emFxStyle = emSpec && emSpec[2] && !renewEnemyFx ? {
     '--em-e': JSON.stringify(emSpec[2])
   } : undefined;
   const enemyHurtNow = !!(enemyMotion && attackAnim && !enemyAttackAnim);
@@ -98580,17 +98711,24 @@ function BattleScreen({
   }, enemyMotion === 'kawazumo' && React.createElement(React.Fragment, null, React.createElement("i", {
     "aria-hidden": "true",
     "data-kz-palm": "l"
-  }, "✋"), React.createElement("i", {
+  }, renewEnemyFx ? React.createElement(BattleFxRenewGlyph, {
+    emoji: "✋"
+  }) : '✋'), React.createElement("i", {
     "aria-hidden": "true",
     "data-kz-palm": "r"
-  }, "✋"), React.createElement("i", {
+  }, renewEnemyFx ? React.createElement(BattleFxRenewGlyph, {
+    emoji: "✋"
+  }) : '✋'), React.createElement("i", {
     "aria-hidden": "true",
     "data-kz-fx": true
   })), emSet && !enemyIsMoo && React.createElement("i", {
     "aria-hidden": "true",
     "data-em-fx-el": true,
     style: emFxStyle
-  }), !ecoBattleView && React.createElement("div", {
+  }, renewEnemyFx && emSpec && emSpec[2] && !liteBattleView && React.createElement(BattleFxRenewEmojiBurst, {
+    key: `${enemySkillNow}-${enemyAttackAnim ? 1 : 0}`,
+    emoji: emSpec[2]
+  })), !ecoBattleView && React.createElement("div", {
     "aria-hidden": "true",
     "data-enemy-shadow": true,
     className: "pointer-events-none absolute left-1/2 z-0 -translate-x-1/2",

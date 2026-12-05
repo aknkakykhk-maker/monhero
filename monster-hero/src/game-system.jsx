@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 25f00942e797a51f
+// generated-sha256: 43da1577d347b9f4
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -20565,6 +20565,8 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   'slash-cyan':   { src: 'images/fx/battle/slash-cyan.webp', n: 6, w: 120, h: 144 },
   'spark-rise':   { src: 'images/fx/battle/spark-rise.webp', n: 12, w: 112, h: 112 },
   'thunder-ball': { src: 'images/fx/battle/thunder-ball.webp', n: 20, w: 104, h: 120 },
+  'water-splash': { src: 'images/fx/battle/water-splash.webp', n: 16, w: 112, h: 112 },
+  'smoke-dark':   { src: 'images/fx/battle/smoke-dark.webp', n: 19, w: 112, h: 112 },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -20746,6 +20748,60 @@ const BattleFxRenewKoBurst = () => {
       <i data-btfx-ko-ring style={{ left: pos.x - pos.w / 2, top: pos.y - pos.w / 2, width: pos.w, height: pos.w }}/>
       <BattleFxRenewSprite k="toon-star" x={pos.x} y={pos.y} size={pos.w * 1.9} delay={0} dur={560} rot={8}/>
     </div>
+  );
+};
+
+// ==== 敵の技の絵文字 → エフェクトの絵(ステップ2・社長「敵の技の絵文字をエフェクトに」・窓口「絵文字を演出の絵に使わない」) ====
+// 公開の印が入っているときだけ、71 の敵の技(TACTICS_ENEMY_MOTION_SETS の絵文字・飛ばす物・当たりの印・覚醒ムーとカワズモーの飾り)を
+// 絵文字のかわりにこの表の絵で出す。表に無い絵文字は星形のはじけ(打撃)にする
+const BATTLE_FX_RENEW_EMOJI_SHEET = Object.freeze({
+  '💥':'toon-star', '🐾':'toon-star', '🎲':'toon-star', '✋':'toon-star', '👊':'toon-star',
+  '🔥':'flame-swirl', '🎃':'flame-swirl', '☄️':'flame-swirl',
+  '⚡':'thunder-ball',
+  '🌊':'water-splash', '💧':'water-splash', '💦':'water-splash',
+  '💨':'slash-cyan', '🌪️':'slash-cyan',
+  '💀':'smoke-dark', '👻':'smoke-dark', '🌀':'smoke-dark', '🩸':'smoke-dark', '💜':'smoke-dark', '👁️':'smoke-dark', '☯️':'smoke-dark',
+  '🌺':'sparkle-pink', '🎤':'sparkle-pink', '💗':'sparkle-pink', '💤':'sparkle-pink', '💋':'sparkle-pink', '🍬':'sparkle-pink',
+  '🌙':'sparkle-pink', '✨':'sparkle-pink', '🪶':'sparkle-pink', '🔧':'sparkle-pink',
+});
+const battleFxRenewEmojiSheet = (emoji) => {
+  if (!emoji) return null;
+  const e = String(emoji).trim();
+  return BATTLE_FX_RENEW_EMOJI_SHEET[e] || BATTLE_FX_RENEW_EMOJI_SHEET[e.replace(/\uFE0F/g, '')] || BATTLE_FX_RENEW_EMOJI_SHEET[`${e.replace(/\uFE0F/g, '')}\uFE0F`] || 'toon-star';
+};
+// 動く飾り(<i> の中の絵文字)の代わりに、同じ大きさでコマを回し続ける絵。外の <i> の動き(落ちる・回る)はそのまま
+const BattleFxRenewGlyph = ({ emoji, scale = 1.8 }) => {
+  const sh = BATTLE_FX_RENEW_SHEETS[battleFxRenewEmojiSheet(emoji)];
+  if (!sh) return null;
+  return (
+    <span data-btfx-glyph="" aria-hidden="true" style={{ display: 'inline-block', position: 'relative', overflow: 'hidden', verticalAlign: 'middle', width: `${scale}em`, height: `${scale * sh.h / sh.w}em`, '--btfx-n': sh.n }}>
+      <style>{'[data-btfx-glyph]>img{display:block;height:100%;width:calc(100% * var(--btfx-n));max-width:none;animation:btfxGlyph 640ms steps(var(--btfx-n)) infinite}@keyframes btfxGlyph{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media (prefers-reduced-motion: reduce){[data-btfx-glyph]>img{animation:none}}'}</style>
+      <img src={sh.src} alt="" draggable={false}/>
+    </span>
+  );
+};
+// 敵の丸枠の上に重ねていた絵文字(--em-e)の代わり。技が出るたびに1回はじける(親の data-em-fx-el の中に置く)
+const BattleFxRenewEmojiBurst = ({ emoji }) => {
+  const sh = BATTLE_FX_RENEW_SHEETS[battleFxRenewEmojiSheet(emoji)];
+  if (!sh) return null;
+  return (
+    <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', width: 0, height: 0 }}>
+      <style>{BATTLE_FX_RENEW_CSS}</style>
+      <BattleFxRenewSprite k={battleFxRenewEmojiSheet(emoji)} x={0} y={0} size={130} delay={160} dur={620}/>
+    </span>
+  );
+};
+// 味方の枠に当たったときの絵(飛ばしていた絵文字・当たりの印の代わり)。geo は TacticsEnemyStageFx が測った枠の位置
+const BattleFxRenewEnemyHit = ({ emoji, slots, ms, hit }) => {
+  const k = battleFxRenewEmojiSheet(emoji);
+  if (!k || !Array.isArray(slots) || !slots.length) return null;
+  return (
+    <>
+      <style>{BATTLE_FX_RENEW_CSS}</style>
+      {slots.map((t, i) => (
+        <BattleFxRenewSprite key={`eh-${i}`} k={k} x={t.x} y={t.y} size={Math.min(t.w, t.h * 1.6) * 1.35} delay={Math.round(ms * hit)} dur={Math.max(300, Math.round(ms * 0.4))}/>
+      ))}
+    </>
   );
 };
 
@@ -55990,7 +56046,10 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
   const hits = skill === 'rush' ? [hit - 0.4, hit - 0.2, hit] : [hit];
   // 覚醒ムーのドラゴンパンチは三日月ではなく、大きな拳そのものを飛ばす
   const trail = skill === 'pierce' ? 'beam' : (skill === 'sweep' && !isMoo) ? 'wave' : (look.trail || 'orb');
-  const shot = spec && spec[3] === 'shoot' ? spec[2] : (isMoo && skill === 'sweep' ? '👊' : (look.shot || null));
+  const shotRaw = spec && spec[3] === 'shoot' ? spec[2] : (isMoo && skill === 'sweep' ? '👊' : (look.shot || null));
+  // 一新の演出(24-battle-fx-renew.jsx)が入っているときは絵文字を飛ばさず、光の玉だけを飛ばして当たった枠でエフェクトを出す
+  const renewFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
+  const shot = renewFx ? null : shotRaw;
   const big = skill === 'special' || skill === 'allout' || isMoo;
   // 覚醒サンタ(id は Jack なのでムーと同じ全画面の演出を通る)だけ、降る物・横切る物・稲妻を雪・ソリ・鐘に替え、
   //   瞬黒撃・X’マスプレデターの締めの飾り(TACTICS_ENEMY_FINISH.santa)も出す。ジャック・ムーは今までどおり
@@ -56014,7 +56073,7 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
             {!lite && !(santa && (skill === 'rush' || skill === 'allout')) && <i data-strike={trail} data-big={big ? 'true' : undefined} style={{ left: sx, top: sy, '--dx': `${dx}px`, '--dy': `${dy}px`, '--len': `${len}px`, '--ang': `${ang}deg`,
               animationDelay: at(from), animationDuration: at(h - from + 0.08) }}>{trail === 'orb' && shot ? shot : null}</i>}
             {!(santa && !lite) && <i data-impact={look.impact || 'burst'} data-big={big ? 'true' : undefined} style={{ left: t.x, top: t.y, '--w': `${Math.round(Math.min(t.w, t.h * 1.6))}px`,
-              animationDelay: at(h), animationDuration: `${Math.max(280, Math.round(ms * 0.36))}ms` }}>{look.mark || null}</i>}
+              animationDelay: at(h), animationDuration: `${Math.max(280, Math.round(ms * 0.36))}ms` }}>{renewFx ? null : (look.mark || null)}</i>}
           </React.Fragment>
         );
       }))}
@@ -56046,9 +56105,10 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
           animationDelay: at(0.25 + k * 0.07), animationDuration: '380ms' }}/>
       ))}
       {isMoo && !santa && !lite && !afterMovie && skill === 'special' && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
-        <i key={k} data-moo-meteor style={{ left: `${8 + ((k * 29) % 90)}%`, animationDelay: at(0.18 + k * 0.07) }}>☄️</i>
+        <i key={k} data-moo-meteor style={{ left: `${8 + ((k * 29) % 90)}%`, animationDelay: at(0.18 + k * 0.07) }}>{renewFx ? <BattleFxRenewGlyph emoji="☄️"/> : '☄️'}</i>
       ))}
       {raidSpec && <RaidFxLayer spec={raidSpec} geo={geo} ms={ms} hit={hit} hits={hits}/>}
+      {renewFx && !lite && !raidSpec && !afterMovie && strikes && (shotRaw || look.mark) && <BattleFxRenewEnemyHit emoji={shotRaw || look.mark} slots={geo.slots} ms={ms} hit={hit}/>}
       {santa && !lite && <SantaFxLayer skill={skill} geo={geo} ms={ms} hit={hit} hits={hits} rich={!raidFxOff && !afterMovie} afterMovie={afterMovie}/>}
       {/* 超宝屁のガスの雲(CSS)。コマ送りのガスの絵(raidSpec)を出すときは重ねない */}
       {santa && !lite && !raidSpec && skill === 'sweep' && geo.all.map((t, k) => (
@@ -56057,13 +56117,13 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
         </i>
       ))}
       {isMoo && !santa && !lite && skill === 'allout' && [0, 1, 2].map((k) => (
-        <i key={k} data-moo-tornado style={{ top: `${44 + k * 14}%`, animationDelay: at(0.22 + k * 0.1) }}>🌪️</i>
+        <i key={k} data-moo-tornado style={{ top: `${44 + k * 14}%`, animationDelay: at(0.22 + k * 0.1) }}>{renewFx ? <BattleFxRenewGlyph emoji="🌪️"/> : '🌪️'}</i>
       ))}
       {isMoo && !santa && !lite && skill === 'roar' && [0, 1, 2, 3, 4, 5].map((k) => (
-        <i key={k} data-moo-bolt style={{ left: `${6 + ((k * 41) % 86)}%`, top: `${8 + ((k * 53) % 70)}%`, animationDelay: at(0.18 + k * 0.08) }}>⚡</i>
+        <i key={k} data-moo-bolt style={{ left: `${6 + ((k * 41) % 86)}%`, top: `${8 + ((k * 53) % 70)}%`, animationDelay: at(0.18 + k * 0.08) }}>{renewFx ? <BattleFxRenewGlyph emoji="⚡"/> : '⚡'}</i>
       ))}
       {isMoo && !lite && skill === 'regen' && <><i data-moo-heaven/>{[0, 1, 2, 3, 4, 5].map((k) => (
-        <i key={k} data-moo-feather style={{ left: `${20 + k * 12}%`, animationDelay: at(0.1 + k * 0.08) }}>{k % 2 ? '✨' : '🪶'}</i>
+        <i key={k} data-moo-feather style={{ left: `${20 + k * 12}%`, animationDelay: at(0.1 + k * 0.08) }}>{renewFx ? <BattleFxRenewGlyph emoji={k % 2 ? '✨' : '🪶'}/> : (k % 2 ? '✨' : '🪶')}</i>
       ))}</>}
       {isMoo && !lite && skill === 'charge' && [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => (
         <i key={k} data-moo-gather style={{ '--gx': `${Math.cos(k * 0.63) * 200}px`, '--gy': `${Math.sin(k * 0.63) * 200}px`, animationDelay: at(k * 0.06) }}/>
@@ -57209,7 +57269,9 @@ function BattleScreen({
   // ジャックのオーラ: 段階(a1〜a5 / b1〜b5)の数字が大きいほど派手になる。見た目は CSS(data-jack-aura)
   const jackAuraTier = (enemy?.id === 'Jack' && !enemy.raidJackPumpkin && !enemy.raidXmas) ? (Number(String(enemy.raidJackTier || '').slice(1)) || 0) : 0;
   const enemyBossImgSrc = (enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(enemySkillNow)) ? enemy.poseImgUrl : enemy?.imgUrl;
-  const emFxStyle = emSpec && emSpec[2] ? { '--em-e': JSON.stringify(emSpec[2]) } : undefined;
+  // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、敵の丸枠に絵文字を重ねず、エフェクトの絵をはじけさせる
+  const renewEnemyFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
+  const emFxStyle = emSpec && emSpec[2] && !renewEnemyFx ? { '--em-e': JSON.stringify(emSpec[2]) } : undefined;
   const enemyHurtNow = !!(enemyMotion && attackAnim && !enemyAttackAnim);
   // 絵を明るく光らせる板(data-enemy-flash)。同じ絵を明るくした複製を重ね、濃さだけを変える。
   // ★切り抜き(mask)と重ね方(mix-blend-mode)は使わない。iPhone で切り抜きが外れると、光るたびに四角い板が出てしまう
@@ -57904,9 +57966,9 @@ function BattleScreen({
                   絵が1枚なので手は別に描く。ふだんは見えず、攻撃(data-enemy-attack="fly")のときだけ CSS が突き出す。
                   ★span にしない。「> span」は敵の絵を包む要素を指す決めごとで、span だと絵の動きが手にも当たる */}
               {/* data-kz-fx: 技ごとの飾り(かわずつきの弧・大回転の渦・たまやの花火・かえるのうたの音符)。::before / ::after を CSS が描く */}
-              {enemyMotion==='kawazumo'&&<><i aria-hidden="true" data-kz-palm="l">✋</i><i aria-hidden="true" data-kz-palm="r">✋</i><i aria-hidden="true" data-kz-fx/></>}
+              {enemyMotion==='kawazumo'&&<><i aria-hidden="true" data-kz-palm="l">{renewEnemyFx?<BattleFxRenewGlyph emoji="✋"/>:'✋'}</i><i aria-hidden="true" data-kz-palm="r">{renewEnemyFx?<BattleFxRenewGlyph emoji="✋"/>:'✋'}</i><i aria-hidden="true" data-kz-fx/></>}
               {/* data-em-fx-el: カワズモー以外の敵の技の飾り。::before が形(data-em-fx)、::after が絵文字(--em-e) */}
-              {emSet&&!enemyIsMoo&&<i aria-hidden="true" data-em-fx-el style={emFxStyle}/>}
+              {emSet&&!enemyIsMoo&&<i aria-hidden="true" data-em-fx-el style={emFxStyle}>{renewEnemyFx&&emSpec&&emSpec[2]&&!liteBattleView&&<BattleFxRenewEmojiBurst key={`${enemySkillNow}-${enemyAttackAnim?1:0}`} emoji={emSpec[2]}/>}</i>}
               {!ecoBattleView&&<div aria-hidden="true" data-enemy-shadow className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2" style={{bottom:'11%',width:'64%',height:'13%',borderRadius:'50%',background:'radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.62) 0%, rgba(0,0,0,.28) 52%, rgba(0,0,0,0) 76%)'}}></div>}
               {enemy?.imgUrl?(isMooBoss(enemy?.id)?<div style={{width:'clamp(92px,16dvh,142px)',height:'clamp(86px,15dvh,132px)'}}/>:<span className={extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?'mh-nightmare-enemy-aura-shell':'mh-extreme-enemy-aura-shell'):''} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:'clamp(92px,16dvh,142px)',height:'clamp(86px,15dvh,132px)'}}>{enemyMotion&&<i aria-hidden="true" data-enemy-glow/>}<img src={enemy.imgUrl} alt={enemy?.name} className={`relative z-[1] w-full h-full object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}/>{enemyFlashNode}</span>):(<span className={extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?'mh-nightmare-enemy-aura-shell':'mh-extreme-enemy-aura-shell'):''}><div style={{fontSize:'clamp(58px,10.5dvh,96px)',lineHeight:1}} className={`relative z-[1] drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}>{enemy?.emoji}</div></span>)}
               {/* 味方の攻撃が敵に当たった瞬間の着弾(体当たり・突進・ザン/エイキの斬撃)。攻撃中だけ出る */}
