@@ -137,7 +137,7 @@ const NAMES = ['ねこまる', 'ハム次郎', 'もちお', 'ゆうき', 'こん
     S.ready = false;
     await mount();
     await T('[data-card-cup-live-play]').waitFor({ timeout: 15000 });
-    check('⑥ 戦える回戦でないときは「前の回戦が終わるのを待っています」', /前の回戦が終わるのを待っています/.test(await T('[data-card-cup-live-play]').innerText()));
+    check('⑥ 戦える回戦でないときは「前の回戦を待っています」', /前の回戦を待っています/.test(await T('[data-card-cup-live-play]').innerText()));
     S.lost = true; S.ready = true;
     await mount();
     await T('[data-card-cup-live-out]').waitFor({ timeout: 15000 });

@@ -11,9 +11,9 @@
 //    観戦用の位置 rhythmScrollLocal が、演奏画面の rhythmScrollPos と全譜面・全組で一致し、表の無い譜面は null。レーンがそれを使っている
 // ⑤ 変動の口を使った譜面(scrollFx を持つ)は、演出の時刻が読めて種類が正しく、区間が重ならない
 // ⑦ 止まる所だけ 0.15秒で滑らかに・一気に来る所の勢いは今のまま・描くための時計(2026-12-05 r1205-020)
-// ⑧ 新しい曲の流れの演出は穏やかに(2026-12-05 r1205-062 社長「急に通り過ぎる」「こんなふざけた譜面つくるな」・手本 Sheriruth・Grievous Lady)。
-//    使ってよいのは ease だけ(stop・rush・backHold・back・speed は使わない)・ease は最短1小節・速さは 0.7〜1.5 倍・前の速さから段差なくつなぐ。
-//    最後のノーツのあとの減速(0.1 まで)だけは短くてよい。手書きの表(scrollChanges)も新しい曲では使わない。既存の例外は FX_CALM_EXISTING
+// ⑧ 流れの演出は「音楽に合って理不尽でない」範囲に(2026-12-05 r1205-062 追記2・手本は公開中の6曲 LAMIA・3y3s・NNRT・Sheriruth・Grievous Lady・Evans)。
+//    書き方や種類の名前ではなく、出来上がった流れの速さを測る: 一気に来る演出は止まり始めから2.5拍以上・山15倍まで・1曲3回まで・15秒以上あける、
+//    1拍以上続ける速さは0.5〜1.6倍。前の Thunderbolt・Almagest(悪い例 FX_BAD_OLD)が止まることも毎回確かめる。名前を挙げた例外は無い
 //   node tools/mode/rhythm-scroll-fx-check.js
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -149,40 +149,84 @@ ok('③ 1コマで動く量が道の25%以下',worstFrame<=LIMIT_PER_FRAME,`最�
   const play=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/30-rhythm-play.jsx'),'utf8');
   ok('⑦ 演奏画面は描く時刻だけを描くための時計で出す(判定は songTimeMs)',/visualTime=RHYTHM_VISUAL_CLOCK\.tick\(songTimeMs,frameNowMs\)/.test(play));
 }
-// ⑧ 新しい曲の流れの演出は穏やかに(r1205-062)。既存の例外は社長に聞く(2026-12-05 時点で同じ演出を使っている公開中の曲・今回は触らない)
-const FX_CALM_EXISTING=new Set(['sheriruth','grievous_lady','evans','lamia','three_y_three_s','nnrt']);
-const FX_CALM={kinds:new Set(['ease']),min:.7,max:1.5,endMin:.1};
-{
-  const bySong=new Map();for(const [id,d,c] of charts){if(!bySong.has(id))bySong.set(id,[]);bySong.get(id).push([d,c]);}
-  const barMs=id=>{try{const t=fs.readFileSync(path.join(ROOT,`tools/mode/authoring/${id}-v3-audio.json`),'utf8').slice(0,20000);const m=/"bpm":\s*([\d.]+)/.exec(t);const bpm=m?Number(m[1]):NaN;return bpm>40&&bpm<400?240000/bpm:1200;}catch(_){return 1200;}};
-  let calm=0;
-  for(const [id,list] of bySong){
-    if(FX_CALM_EXISTING.has(id))continue;
-    calm++;
-    const fxc=list.find(([,c])=>Array.isArray(c.scrollFx));
-    ok(`⑧ ${id}: 手書きの速さの表ではなく変動の口(scrollFx)で書く`,!!fxc&&list.every(([,c])=>Array.isArray(c.scrollFx)));
-    if(!fxc)continue;
-    const lastNote=Math.max(...list.flatMap(([,c])=>c.notes.map(n=>Math.max(Number(n.timeMs)||0,Number(n.endTimeMs)||0))));
-    const bar=barMs(id),beat=bar/4;
-    const items=fxc[1].scrollFx.map(f=>({...f,at:R.rhythmScrollFxMs(f.at),len:Number(f.len)||0})).sort((a,b)=>a.at-b.at);
-    const bad=items.filter(f=>!FX_CALM.kinds.has(f.kind));
-    ok(`⑧ ${id}: 止まる・一気に来る・戻る・段差(stop・rush・backHold・back・speed)を使わない`,!bad.length,bad.map(f=>`${f.kind}@${f.at}`).join(' '));
-    let cur=1;const errs=[];
-    for(const f of items.filter(f=>f.kind==='ease')){
-      const from=Number.isFinite(Number(f.from))?Number(f.from):1,to=Number(f.to),ending=f.at>=lastNote;
-      if(Math.abs(from-cur)>1e-9)errs.push(`${f.at}ms 前の速さ${cur}から段差(from ${from})`);
-      if(!ending){
-        if(f.len<bar*.98)errs.push(`${f.at}ms 短すぎる(${f.len}ms・1小節 ${Math.round(bar)}ms)`);
-        if(!(to>=FX_CALM.min&&to<=FX_CALM.max)||!(from>=FX_CALM.min&&from<=FX_CALM.max))errs.push(`${f.at}ms 幅が${FX_CALM.min}〜${FX_CALM.max}倍の外(${from}→${to})`);
-        if(Math.abs(to-from)>Math.min(from,to)*(f.len/beat))errs.push(`${f.at}ms 1拍で倍以上変わる`);
-        if(f.hold)errs.push(`${f.at}ms hold で終わりの速さを書いていない`);
-      }else if(!(to>=FX_CALM.endMin))errs.push(`${f.at}ms 終わりの減速は0ではなく${FX_CALM.endMin}以上`);
-      cur=to;
-    }
-    ok(`⑧ ${id}: ease は最短1小節・${FX_CALM.min}〜${FX_CALM.max}倍・段差なし(最後のノーツの後の減速だけ短くてよい)`,!errs.length,errs.slice(0,4).join(' / '));
+// ⑧ 流れの演出は「音楽に合って理不尽でない」範囲に(2026-12-05 r1205-062 追記・社長「ほかは同じじゃなくてちゃんと音楽にあってと言うか理不尽じゃなかったよ。そういうのを見習ってほしい」)。
+//    書き方(口 scrollFx・手書きの表)や種類の名前ではなく、出来上がった流れの速さ(組の無いノーツ・ノーツ速度6)を測って見る。
+//    範囲は公開中の6曲(LAMIA・3y3s・NNRT・Sheriruth・Grievous Lady・Evans)の実測と、前の Thunderbolt・Almagest(悪い例)の間に引いた。
+//    資料: docs/progress/beat/scroll-fx-good-bad-2026-12-05/README.md
+const FX_RULE=Object.freeze({
+  travel:2150,          // ノーツ速度6 の道の時間
+  slow:.5,fast:1.8,     // 0.5倍より遅い・1.8倍より速い所を「演出」と見る(150ms 以内のすき間はひと続き)
+  rushMinBeats:2.5,     // 一気に来る演出は、止まり始めから来終わるまで2.5拍以上(6曲 2.6〜7.6拍 / 前の2曲 0.9〜2.0拍)
+  rushMaxPeak:15,       // 一気に来る速さの山は15倍まで(6曲 4.1〜14.6倍 / 前の2曲 16〜25倍)
+  rushMaxCount:3,       // 1曲に3回まで(6曲 0〜3回 / 前の Thunderbolt 5回)
+  rushMinGapMs:15000,   // 一気に来る演出どうしは15秒以上あける(6曲 最短20秒 / 前の Thunderbolt 最短4.5秒)
+  holdMin:.5,holdMax:1.6, // 1拍以上続ける速さは0.5〜1.6倍(6曲 0.55〜1.6倍)
+});
+// 前の版(悪い例・#8947 で直す前)。この決まりで止まることを毎回確かめる
+const FX_BAD_OLD={
+  thunderbolt:[{at:'0:07.620',kind:'ease',from:1,to:1.25,len:2553},{at:'0:15.280',kind:'ease',from:1.25,to:1,len:1277},
+    {at:'0:48.790',kind:'stop',len:160,hold:true,groupTo:'0:49.109'},{at:'0:48.950',kind:'rush',len:159,peak:0.3},
+    {at:'1:06.342',kind:'ease',from:1,to:0.7,len:1277},{at:'1:21.661',kind:'ease',from:0.7,to:1.3,len:3830},
+    {at:'1:26.129',kind:'stop',len:400,hold:true,groupSpeed:1.3,groupTo:'1:26.768'},{at:'1:26.529',kind:'rush',len:239,peak:0.3,resume:1.3},
+    {at:'1:38.257',kind:'stop',len:160,hold:true,groupSpeed:1.3,groupTo:'1:38.576'},{at:'1:38.417',kind:'rush',len:159,peak:0.3,resume:1.3},
+    {at:'1:51.341',kind:'stop',len:160,hold:true,groupSpeed:1.3,groupTo:'1:51.661'},{at:'1:51.501',kind:'rush',len:159,peak:0.3,resume:1.3},
+    {at:'1:56.129',kind:'stop',len:160,hold:true,groupSpeed:1.3,groupTo:'1:56.448'},{at:'1:56.289',kind:'rush',len:159,peak:0.3,resume:1.3},
+    {at:'1:56.448',kind:'ease',from:1.3,to:1.5,len:3830},{at:'2:01.873',kind:'ease',from:1.5,to:0.1,len:1000}],
+  almagest:[{at:'0:12.825',kind:'stop',len:169,hold:true,groupTo:'0:13.163'},{at:'0:12.995',kind:'rush',len:168,peak:0.3},
+    {at:'0:14.174',kind:'ease',from:1,to:1.3,len:1348},{at:'0:38.439',kind:'ease',from:1.3,to:0.75,len:1348},{at:'0:46.528',kind:'ease',from:0.75,to:1,len:2696},
+    {at:'0:49.898',kind:'backHold',len:337,amount:0.15,hold:true},{at:'0:50.235',kind:'stop',len:169,hold:true,groupSpeed:1,groupTo:'0:50.572'},
+    {at:'0:50.404',kind:'rush',len:169,peak:0.3,resume:1.4},{at:'1:04.053',kind:'ease',from:1.4,to:1.1,len:1348},
+    {at:'1:14.164',kind:'ease',from:1.1,to:0.25,len:169,hold:true},{at:'1:14.333',kind:'ease',from:0.25,to:1.1,len:505},
+    {at:'1:18.882',kind:'ease',from:1.1,to:1.5,len:1348},{at:'1:25.286',kind:'stop',len:169,hold:true,groupSpeed:1.5,groupTo:'1:25.623'},
+    {at:'1:25.455',kind:'rush',len:168,peak:0.3,resume:0.75},{at:'1:36.745',kind:'ease',from:0.75,to:0.1,len:1000}],
+};
+const beatMsOf=id=>{try{const t=JSON.parse(fs.readFileSync(path.join(ROOT,`tools/mode/authoring/${id.replace(/_/g,'-')}-v3-audio.json`),'utf8')).timing;const b=Number(t&&t.beatMs);return b>150&&b<1500?b:NaN;}catch(_){return NaN;}};
+// 流れの速さを測って、演出(一気に来る所)と続ける速さを取り出し、決まりの外の物を返す
+function fxJudge(c,beat){
+  const DT=1000/120,T=FX_RULE.travel,vs=[];
+  R.rhythmScrollSet(c.scrollChanges,T,c.scrollGroups);
+  for(let t=0;t<c.durationMs;t+=DT)vs.push((R.rhythmScrollPos(t+DT/2)-R.rhythmScrollPos(t-DT/2))/DT);
+  R.rhythmScrollSet(null);
+  let endI=vs.length;for(let i=vs.length-1;i>=0;i--)if(vs[i]>=.9){endI=i+1;break;} // ここから先は終わりの減速(② が見る)
+  const evs=[];let e=null;
+  for(let i=0;i<endI;i++){const v=vs[i];if(v<FX_RULE.slow||v>FX_RULE.fast){if(!e||(i-e.b)*DT>150){e={a:i,b:i,peak:v};evs.push(e);}e.b=i;e.peak=Math.max(e.peak,v);}}
+  const rush=evs.filter(x=>x.peak>FX_RULE.fast).map(x=>({at:x.a*DT,end:(x.b+1)*DT,beats:(x.b+1-x.a)*DT/beat,peak:x.peak}));
+  const errs=[],sec=ms=>(ms/1000).toFixed(1)+'秒';
+  for(const r of rush){
+    if(r.beats<FX_RULE.rushMinBeats)errs.push(`${sec(r.at)} 止まってから来るまでが短い(${r.beats.toFixed(1)}拍・${FX_RULE.rushMinBeats}拍以上)`);
+    if(r.peak>FX_RULE.rushMaxPeak)errs.push(`${sec(r.at)} 一気に来る速さが速すぎる(${r.peak.toFixed(1)}倍・${FX_RULE.rushMaxPeak}倍まで)`);
   }
-  ok('⑧ 穏やかな演出の決まりで見る曲がある(Thunderbolt・Almagest から)',calm>=2,`${calm}曲`);
-  ok('⑧ 既存の例外が実在の曲',[...FX_CALM_EXISTING].every(id=>bySong.has(id)),[...FX_CALM_EXISTING].filter(id=>!bySong.has(id)).join(','));
+  if(rush.length>FX_RULE.rushMaxCount)errs.push(`一気に来る演出が${rush.length}回(${FX_RULE.rushMaxCount}回まで)`);
+  for(let i=1;i<rush.length;i++)if(rush[i].at-rush[i-1].end<FX_RULE.rushMinGapMs)errs.push(`${sec(rush[i].at)} 前の一気に来る演出から${sec(rush[i].at-rush[i-1].end)}(${FX_RULE.rushMinGapMs/1000}秒以上あける)`);
+  // 1拍以上変わらない速さ
+  const k=Math.round(beat/DT),holds=[];
+  for(let i=0;i+k<endI;){let j=i;while(j+1<endI&&Math.abs(vs[j+1]-vs[i])<.002)j++;if(j-i>=k&&vs[i]>.05)holds.push([i*DT,vs[i]]);i=j+1;}
+  for(const [t,v] of holds)if(v<FX_RULE.holdMin-1e-6||v>FX_RULE.holdMax+1e-6)errs.push(`${sec(t)} ${v.toFixed(2)}倍を続けている(${FX_RULE.holdMin}〜${FX_RULE.holdMax}倍)`);
+  return {errs,rush,holds};
+}
+{
+  const seen=new Set();let judged=0;
+  const stat={beats:[],peak:[],count:[],hold:[]};
+  for(const [id,d,c] of charts){
+    const beat=beatMsOf(id);
+    ok(`⑧ ${id}: 拍の長さが解析から読める`,Number.isFinite(beat),`tools/mode/authoring/${id.replace(/_/g,'-')}-v3-audio.json`);
+    if(!Number.isFinite(beat))continue;
+    const j=fxJudge(c,beat);judged++;
+    ok(`⑧ ${id} ${d}: 流れの演出が音楽に合って理不尽でない範囲`,!j.errs.length,j.errs.slice(0,4).join(' / '));
+    if(!seen.has(id)){seen.add(id);stat.count.push(j.rush.length);for(const r of j.rush){stat.beats.push(r.beats);stat.peak.push(r.peak);}for(const [,v] of j.holds)stat.hold.push(v);}
+  }
+  ok('⑧ 流れの演出の範囲で見る譜面がある',judged>=15,`${judged}譜面`);
+  // 悪い例(前の Thunderbolt・Almagest)は止まる
+  for(const [id,fx] of Object.entries(FX_BAD_OLD)){
+    const s=R.songs.find(x=>x.songId===id),c=s&&s.difficulties.MASTER;
+    if(!c){ok(`⑧ 悪い例 ${id} の譜面がある`,false);continue;}
+    const bad=R.rhythmScrollFxChart(R.mhChart(c.level,c.notes.map(n=>{const {scrollGroup:_g,...rest}=n;return rest;}),c.durationMs,c.laneCount),fx);
+    const j=fxJudge(bad,beatMsOf(id));
+    ok(`⑧ 悪い例(前の ${id})はこの範囲で止まる`,j.errs.length>0&&j.rush.some(r=>r.beats<FX_RULE.rushMinBeats),`${j.errs.length}件`);
+    if(process.env.VERBOSE)console.log(`   前の ${id}: ${j.errs.join(' / ')}`);
+  }
+  if(process.env.VERBOSE){const r=a=>a.length?`${Math.min(...a).toFixed(2)}〜${Math.max(...a).toFixed(2)}`:'なし';
+    console.log(`   公開中の実測: 一気に来る演出の全体 ${r(stat.beats)}拍・山 ${r(stat.peak)}倍・1曲の回数 ${r(stat.count)}・続ける速さ ${r(stat.hold)}倍`);}
 }
 console.log(failed?`NG ${failed}件`:`OK: 速さの表 ${charts.length}譜面・ノーツ速度1〜12(公開中の既知の早触れ ${known}件・1コマの最大 ${(worstFrame*100).toFixed(1)}%)`);
 process.exit(failed?1:0);
