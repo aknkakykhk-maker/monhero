@@ -20,7 +20,8 @@ const app = read('monster-hero/src/parts/60-app.jsx');
 const ctx = { Object, Array, Math, String };
 vm.createContext(ctx);
 vm.runInContext(slice(battle, 'const TACTICS_ENEMY_MOTIONS =', 'const tacticsEnemyMotionMs =') + '\nthis.__m = { TACTICS_ENEMY_MOTIONS };', ctx);
-vm.runInContext(slice(battle, 'const TACTICS_ENEMY_BANNER_SKILLS =', 'const TacticsEnemyStageFx =')
+// 表だけを切り出す。後ろのレイドボスの技の絵(RAID_FX_*・#8891)は JSX を含むので vm で評価できない。その手前で切る
+vm.runInContext(slice(battle, 'const TACTICS_ENEMY_BANNER_SKILLS =', battle.includes('const RAID_FX_SHEETS =') ? 'const RAID_FX_SHEETS =' : 'const TacticsEnemyStageFx =')
   + '\nthis.__f = { TACTICS_ENEMY_BANNER_SKILLS, TACTICS_ENEMY_FLASH_SKILLS, TACTICS_ENEMY_PIERCE_FINISH, TACTICS_ENEMY_FINISH };', ctx);
 const { TACTICS_ENEMY_MOTIONS } = ctx.__m;
 const { TACTICS_ENEMY_BANNER_SKILLS, TACTICS_ENEMY_FLASH_SKILLS, TACTICS_ENEMY_PIERCE_FINISH, TACTICS_ENEMY_FINISH } = ctx.__f;
