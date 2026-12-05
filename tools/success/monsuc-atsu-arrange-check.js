@@ -89,20 +89,37 @@ if (out !== undefined) {
     const st = withK.split(':')[1];
     const x = SUC.act({ ...on, acted: false }, { kind: 'train', stat: st });
     if (x.state.ds.lv !== 1 || !x.out.dsc || x.out.dsc.lv !== 1) bad('弟子と一緒にトレーニングしても Lv が上がらない');
-    const lv9 = { ...JSON.parse(JSON.stringify(on)), ds: { i: di, lv: 9 } };
-    const y = SUC.act({ ...lv9, acted: false }, { kind: 'train', stat: st });
-    if (y.state.ds.lv !== 10 || !y.out.dsc.max) bad('Lv10 で相棒にならない');
-    const z = SUC.act({ ...y.state, acted: false, turn: lv9.turn }, { kind: 'train', stat: st });
-    if (z.state.ds.lv !== 10) bad('Lv10 より上がってしまう');
-    const c10 = SUC.cardMult({ ...lv9, ds: { i: di, lv: 10 } }, v.cards[withK]); const c0 = SUC.cardMult(on, v.cards[withK]);
-    if (!(c10.add > c0.add) || !c10.tags.includes(di)) bad('相棒の札で上がる量が増えない・友情タッグにならない');
+    // 一番弟子は Lv6 で一人前(必ずタッグ)・節目のイベント → おまかせで二番弟子を迎える(r1205-043)
+    const lv5 = { ...JSON.parse(JSON.stringify(on)), ds: { i: di, lv: 5 } };
+    const y = SUC.act({ ...lv5, acted: false }, { kind: 'train', stat: st });
+    if (y.state.ds.lv !== 6 || !y.out.dsc.max) bad('Lv6 で一人前にならない');
+    if (!y.state.dsEv || y.state.dsEv.mile !== 6 || !y.out.dsEv) bad('一人前の節目でイベントが起きない');
+    if (!SUC.dscChoices(y.state).includes('trust')) bad('節目のイベントに「任せてみる」が無い');
+    const yt = SUC.dscChoose(y.state, 'trust'); if (!yt.out.ok || yt.state.ds.tk !== 1 || !yt.state.ds2 || yt.state.ds2.i === di || yt.state.dsEv) bad('任せてみるで技の段が上がらない・二番弟子が来ない');
+    const ye = SUC.endTurn(y.state).state; if (ye.dsEv || !ye.ds2 || ye.ds.tk !== 1) bad('選ばずにターンを終えたとき おまかせにならない');
+    const z = SUC.act({ ...yt.state, acted: false, turn: lv5.turn }, { kind: 'train', stat: st });
+    if (z.state.ds.lv !== 6) bad('Lv6 より上がってしまう');
+    const c6 = SUC.cardMult({ ...lv5, ds: { i: di, lv: 6 } }, v.cards[withK]); const c0 = SUC.cardMult(on, v.cards[withK]);
+    if (!(c6.add > c0.add) || !c6.tags.includes(di)) bad('一人前の札で上がる量が増えない・友情タッグにならない');
+    // 二番弟子: Lv が上がる・必ずタッグは無い・厳しく鍛えるで Lv +1 と体力 −5
+    const t2 = { ...JSON.parse(JSON.stringify(yt.state)), acted: false, turn: lv5.turn };
+    const k2 = Object.keys(v.cards).find(k => v.cards[k].members.includes(t2.ds2.i));
+    if (k2) { const w = SUC.act(t2, { kind: 'train', stat: k2.split(':')[1] }); if (w.state.ds2.lv !== 1 || !w.out.dsc2) bad('二番弟子と一緒にトレーニングしても Lv が上がらない'); }
+    const c2 = SUC.cardMult({ ...t2, ds2: { i: t2.ds2.i, lv: 10, tk: 0 }, bond: t2.bond.map(() => 0) }, { ...v.cards[withK], members: [t2.ds2.i] });
+    if (c2.tags.includes(t2.ds2.i)) bad('二番弟子が親密度に関係なくタッグになってしまう');
+    const ev = { ...JSON.parse(JSON.stringify(t2)), dsEv: { who: 2, lv: 2, mile: 0 } }; const hp0 = ev.hp;
+    const h = SUC.dscChoose(ev, 'hard'); if (!h.out.ok || h.state.ds2.lv !== t2.ds2.lv + 1 || h.state.hp !== Math.max(0, hp0 - 5)) bad('厳しく鍛えるで Lv +1・体力 −5 にならない');
+    if (SUC.dscChoose(ev, 'trust').out.ok) bad('節目でないのに任せてみるが選べる');
+    // 技: 弟子の得意で効きが変わる(段 1 で効き、段 0 では効かない)
+    const tkey = SUC.dscTech({ ...lv5, ds: { i: di, lv: 3, tk: 1 } }, on.team[di].top[0]); if (tkey !== 1) bad('技の段が数えられない');
   }
   if (noK) { const x = SUC.act({ ...on, acted: false }, { kind: 'train', stat: noK.split(':')[1] }); if (x.state.ds.lv !== 0 || x.out.dsc) bad('弟子がいない札で Lv が上がってしまう'); }
   const emptyK = Object.keys(v.cards).find(k => v.cards[k].members.length === 0);
   if (emptyK && !(SUC.cardMult(on, v.cards[emptyK]).add < SUC.cardMult(off, v.cards[emptyK]).add)) bad('アシモンのいない札(ひとりの練習)が −15% になっていない');
-  const r = SUC.restore({ ...JSON.parse(JSON.stringify(on)), ds: { i: 3, lv: 7 } }); if (!r || r.ds.i !== 3 || r.ds.lv !== 7) bad('読み直しで弟子が戻らない');
+  const r = SUC.restore({ ...JSON.parse(JSON.stringify(on)), ds: { i: 3, lv: 4, tk: 2, m: 3, ev: 5 }, ds2: { i: 1, lv: 7, tk: 1 }, dsEv: { who: 2, lv: 7, mile: 6 } }); if (!r || r.ds.i !== 3 || r.ds.lv !== 4 || r.ds.tk !== 2 || r.ds.ev !== 5 || !r.ds2 || r.ds2.lv !== 7 || !r.dsEv || r.dsEv.mile !== 6) bad('読み直しで弟子・二番弟子・イベントが戻らない');
+  const rb = SUC.restore({ ...JSON.parse(JSON.stringify(on)), ds: { i: 3, lv: 2 }, ds2: { i: 3, lv: 'x' }, dsEv: 'x' }); if (!rb || rb.ds2 || rb.dsEv || rb.ds.tk !== 0) bad('壊れた二番弟子・イベントが消えない');
   const r2 = SUC.restore({ ...JSON.parse(JSON.stringify(on)), ds: 'x' }); if (!r2 || r2.ds.lv !== 0 || r2.ds.i !== on.ds.i) bad('壊れた弟子の保存が、おすすめの子・Lv 0 にならない');
-  const r3 = SUC.restore({ ...JSON.parse(JSON.stringify(on)), ds: { i: 1, lv: 99 } }); if (!r3 || r3.ds.lv !== 10) bad('弟子の Lv が上限で止まらない');
+  const r3 = SUC.restore({ ...JSON.parse(JSON.stringify(on)), ds: { i: 1, lv: 99 } }); if (!r3 || r3.ds.lv !== 6 || !r3.ds2) bad('弟子の Lv が上限で止まらない・前の形で一人前の育成に二番弟子が来ない');
 }
 // 読み直し
 const saved = JSON.parse(JSON.stringify(s));
