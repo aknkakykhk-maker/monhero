@@ -1,0 +1,35 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G →F 0 BEST 0 HELL Lv.50 ♪ Sheriruth ♥
+  長い仕事(50ms超・メインスレッド): 1回 合計54ms / いちばん重い中身ごとの回数: Commit×1
+    54ms: Commit 35, JS:tick 18, UpdateLayoutTree 0, v8.callFunction 0
+  ブラウザの記録(25秒・実時間1秒あたりの ms・自分の時間):
+    [CrRendererMain] 合計410ms/秒: Commit 292.6 / FunctionCall 67.3 / v8.callFunction 15.2 / RunTask 12.2 / UpdateLayoutTree 7.3 / PrePaint 4.1 / Layerize 2.3 / Layout 2.2 / FireAnimationFrame 1.4 / EventDispatch 1
+    [VizCompositorThread] 合計213ms/秒: RunTask 213.5
+    [CrGpuMain] 合計148ms/秒: GPUTask 144.3 / RunTask 3.3
+    [Compositor] 合計20ms/秒: RunTask 20.2
+    [ThreadPoolForegroundWorker] 合計6ms/秒: RasterTask 3.3 / V8.GC_MC_BACKGROUND_MARKING 1.7
+    [ThreadPoolForegroundWorker] 合計5ms/秒: RasterTask 2.4 / V8.GC_MC_BACKGROUND_MARKING 1.5
+    [Chrome_ChildIOThread] 合計5ms/秒: RunTask 4.8
+  106〜108秒 忙しさ304ms GC40ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    40 (garbage collector) ← (なし)
+    8 bufferData ← issue@rm:96263 < flush@rm:96288 < stroke@rm:96456
+    6 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < evaluatePosition@rm:4444
+    4 bufferData ← issue@rm:96263 < flush@rm:96288 < fill@rm:96450
+    3 bufferData ← issue@rm:96263 < flush@rm:96288 < drawImage@rm:96477
+    3 querySelector ← tick@rm:4626
+    1 querySelector ← areaRect@rm:4256 < evaluatePosition@rm:4444 < (無名)@rm:4631
+    1 uniform4f ← applyState@rm:96236 < issue@rm:96263 < flush@rm:96288
+    1 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256
+    1 bufferData ← _slide@rm:95774 < slide@rm:95765 < drawSlideGpu@rm:97980
+  描く命令: 2D 0.2回/コマ・WebGL 89.8回/コマ(1800コマ)
+sheriruth HELL CPU1倍 390x844 ノーツ624 描き方webgl
+  見た目の計算 スタイル7ms/秒・配置2ms/秒 / JS 80ms/秒 / メインスレッドの仕事 420ms/秒
+  1コマ: 1780コマ 平均16.9ms 95%16.8 99%16.8 最長266.7ms 33ms超2 50ms超2
+  密度上位(1秒7ノーツ以上)の33ms超の割合 0.1% / それ以外 0.1%
+  描いたノーツ 平均13.8/コマ 最大23 / 忙しさ 133ms/秒 GC 17.7ms/秒
+  ヒープ 178.6→188.0MB (最小160.5 最大192.1)
+  判定のずれ(絶対値) 平均9.8ms 95%18.9 最大178.6 MISS3 / 時計 止まり0.1% 最大飛び269.9ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 0.1%
+  重い秒の上位: 105s(33超1・最長267・密度7・描13.2) 84s(33超1・最長50・密度6・描10.2) 86s(33超0・最長33・密度1・描12.9) 95s(33超0・最長33・密度9・描20.8) 93s(33超0・最長33・密度5・描16.6) 94s(33超0・最長33・密度7・描19.3) 77s(33超0・最長17・密度7・描7.9) 78s(33超0・最長17・密度4・描9.2)
+  自分の時間の上位: (garbage collector)@:-1 40ms / bufferData@:-1 17ms / stroke@rhythm-mode.js:96455 15ms / ensure@rhythm-mode.js:96229 15ms / unitCircle@rhythm-mode.js:96306 12ms / rhythmSlideSegmentStart@rhythm-mode.js:1431 10ms / parseColor@rhythm-mode.js:96211 8ms / getBoundingClientRect@:-1 7ms

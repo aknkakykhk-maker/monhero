@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a05fb46f5eba10e1
+// generated-sha256: e130a5a3e6976d37
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -15373,7 +15373,7 @@ const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabe
     const stop=(e)=>e.stopPropagation();
     return <div {...(dataAttrs||{})} data-market-row-card role={onCard?'button':undefined} tabIndex={onCard?0:undefined} aria-label={onCard?`${item.name}を詳しく見る`:undefined}
       onClick={onCard||undefined} onKeyDown={onCard?(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onCard(); } }:undefined}
-      className={`relative flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left ${onCard?'cursor-pointer active:scale-[.98]':''} ${owned?'bg-emerald-900/30 border-emerald-500/60':comingSoon?'bg-slate-900/60 border-white/10':'bg-slate-900 border-white/10'}`}>
+      className={`relative flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left ${onCard?'cursor-pointer active:scale-[.98]':''} ${owned?'bg-emerald-900/30 border-emerald-500/60':comingSoon?'bg-slate-900/60 border-white/10':'mh-market-card-face'}`}>
       {ribbon&&<span data-market-ribbon className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow">{ribbon}</span>}
       <span className="shrink-0" onClick={stop}><MarketProductIcon item={item} onZoom={onZoom} disabled={disabled} previewIcon={previewIcon}/></span>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
@@ -15383,11 +15383,11 @@ const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabe
           :owned?<div className="whitespace-nowrap rounded-full bg-emerald-950/50 px-2 py-0.5 text-[10px] font-black text-emerald-400">所持済み</div>
           :<button onClick={(e)=>{ stop(e); onBuy&&onBuy(); }} disabled={disabled||!canBuy} aria-label={`${item.name}${disabled?'（デバッグのため購入不可）':`を${priceLabel}で${usesHeroProof||usesHeroProofShard||usesBeatPoint||usesCardPoint?'交換':'購入'}`}`}
             style={lacking?{color:'#f87171',opacity:1}:undefined}
-            className={`mh-button flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black ${lacking?'bg-slate-800':disabled||!canBuy?'bg-slate-800 text-slate-500':'bg-amber-500 text-black active:scale-95'}`}>{usesCardPoint?<><span aria-hidden="true">🃏</span><span>{item.cost.toLocaleString()}</span></>:usesBeatPoint?<><span aria-hidden="true">🎟️</span><span>{item.cost.toLocaleString()}</span></>:usesHeroProofShard?<><span aria-hidden="true">🎖️</span><span className="text-[10px]">証片 ×{item.cost.toLocaleString()}</span></>:usesHeroProof?<><span aria-hidden="true">🏅</span><span className="text-[10px]">勇者の証 ×{item.cost.toLocaleString()}</span></>:usesPsyche?<><span aria-hidden="true">🌈</span><span>{item.cost.toLocaleString()}</span></>:<>{usesGold?<Gem size={11} className="shrink-0"/>:<Coins size={11} className="shrink-0"/>}<span>{item.cost.toLocaleString()}</span></>}</button>}
+            className={`mh-button flex min-h-[44px] max-w-full items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black max-[359px]:px-1.5 max-[359px]:text-[11px] ${lacking?'bg-slate-800':disabled||!canBuy?'bg-slate-800 text-slate-500':'bg-amber-500 text-black mh-market-buybtn'}`}>{usesCardPoint?<><span aria-hidden="true">🃏</span><span>{item.cost.toLocaleString()}</span></>:usesBeatPoint?<><span aria-hidden="true">🎟️</span><span>{item.cost.toLocaleString()}</span></>:usesHeroProofShard?<><span aria-hidden="true">🎖️</span><span className="text-[10px]">証片 ×{item.cost.toLocaleString()}</span></>:usesHeroProof?<><span aria-hidden="true">🏅</span><span className="text-[10px]">勇者の証 ×{item.cost.toLocaleString()}</span></>:usesPsyche?<><span aria-hidden="true">🌈</span><span>{item.cost.toLocaleString()}</span></>:<>{usesGold?<Gem size={11} className="shrink-0"/>:<Coins size={11} className="shrink-0"/>}<span>{item.cost.toLocaleString()}</span></>}</button>}
       </div>
     </div>;
   }
-  return <div data-market-card {...(dataAttrs||{})} className={`relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned?'bg-emerald-900/30 border-emerald-500/60':comingSoon?'bg-slate-900/60 border-white/10':'bg-slate-900 border-white/10'}`}>
+  return <div data-market-card {...(dataAttrs||{})} className={`relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned?'bg-emerald-900/30 border-emerald-500/60':comingSoon?'bg-slate-900/60 border-white/10':'mh-market-card-face'}`}>
     {ribbon&&<span data-market-ribbon className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow">{ribbon}</span>}
     <MarketProductIcon item={item} onZoom={onZoom} disabled={disabled} previewIcon={previewIcon}/>
     {/* 商品名(2026-09-18・ユーザー指摘「商品名の行ズレがださい」)。
@@ -15404,7 +15404,7 @@ const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabe
     {/* 詳細は「近日追加」の品でも出す(2026-09-28。近日公開予定の新モンスターの中身を先に見られるように) */}
     <div data-market-card-mid className="w-full flex items-center justify-center gap-1" style={{height:'22px'}}>{middle||detail?<>{middle}{!middle&&<MarketDetailChip label={`${item.name}の詳細を見る`} onClick={onDetail}/>}</>:null}</div>
     {/* 予告の品は買うボタンの代わりに札が出るので、値段は札の上に出す(どの売り場でも同じ) */}
-    <div data-market-card-buy className="w-full flex items-center justify-center mt-auto pt-2">{comingSoon?<div className="flex w-full min-w-0 flex-col items-center gap-1 [container-type:inline-size]"><span data-market-coming-soon-price className="text-[10px] font-black text-slate-400 whitespace-nowrap">{item.giftOnly?'プレゼント':marketPriceText(item)}</span>{/* 札はカードの幅で折り返す(2026-10-20 窓口「条件を達成すると買えます」がカードの外へはみ出していた・幅の狭い3列のカード) */}<div data-market-coming-soon-label className="max-w-full text-center font-black leading-tight text-slate-400 bg-slate-800/60 px-1 py-1 rounded-xl" style={{wordBreak:'keep-all',overflowWrap:'anywhere',fontSize:marketLabelFitSize(comingSoonLabel)}}>{marketLabelNodes(comingSoonLabel)}</div></div>:owned?<div className="text-[10px] font-black text-emerald-400 bg-emerald-950/50 px-2 py-1 rounded-full whitespace-nowrap">所持済み</div>:<button onClick={onBuy} disabled={disabled||!canBuy} aria-label={`${item.name}${disabled?'（デバッグのため購入不可）':`を${priceLabel}で${usesHeroProof||usesHeroProofShard||usesBeatPoint||usesCardPoint?'交換':'購入'}`}`} className={`mh-button mh-button-primary text-[11px] font-black px-2 min-h-[44px] w-full max-w-full rounded-xl flex items-center justify-center gap-1 whitespace-nowrap ${disabled||!canBuy?'bg-slate-800 text-slate-500':usesCardPoint?'bg-orange-500 text-white active:scale-95':usesBeatPoint?'bg-violet-500 text-white active:scale-95':usesPsyche?'bg-fuchsia-600 text-white active:scale-95':'bg-amber-500 text-black active:scale-95'}`}>{usesCardPoint?<><span aria-hidden="true">🃏</span><span>{item.cost.toLocaleString()}</span></>:usesBeatPoint?<><span aria-hidden="true">🎟️</span><span>{item.cost.toLocaleString()}</span></>:usesHeroProofShard?<><span aria-hidden="true">🎖️</span><span className="text-[10px]">証片 ×{item.cost.toLocaleString()}</span></>:usesHeroProof?<><span aria-hidden="true">🏅</span><span className="text-[10px]">勇者の証 ×{item.cost.toLocaleString()}</span></>:usesPsyche?<><span aria-hidden="true">🌈</span><span>{item.cost.toLocaleString()}</span></>:<>{usesGold?<Gem size={11} className="shrink-0"/>:<Coins size={11} className="shrink-0"/>}<span>{item.cost.toLocaleString()}</span></>}</button>}</div>
+    <div data-market-card-buy className="w-full flex items-center justify-center mt-auto pt-2">{comingSoon?<div className="flex w-full min-w-0 flex-col items-center gap-1 [container-type:inline-size]"><span data-market-coming-soon-price className="text-[10px] font-black text-slate-400 whitespace-nowrap">{item.giftOnly?'プレゼント':marketPriceText(item)}</span>{/* 札はカードの幅で折り返す(2026-10-20 窓口「条件を達成すると買えます」がカードの外へはみ出していた・幅の狭い3列のカード) */}<div data-market-coming-soon-label className="max-w-full text-center font-black leading-tight text-slate-400 bg-slate-800/60 px-1 py-1 rounded-xl" style={{wordBreak:'keep-all',overflowWrap:'anywhere',fontSize:marketLabelFitSize(comingSoonLabel)}}>{marketLabelNodes(comingSoonLabel)}</div></div>:owned?<div className="text-[10px] font-black text-emerald-400 bg-emerald-950/50 px-2 py-1 rounded-full whitespace-nowrap">所持済み</div>:<button onClick={onBuy} disabled={disabled||!canBuy} aria-label={`${item.name}${disabled?'（デバッグのため購入不可）':`を${priceLabel}で${usesHeroProof||usesHeroProofShard||usesBeatPoint||usesCardPoint?'交換':'購入'}`}`} className={`mh-button mh-button-primary text-[11px] font-black px-2 min-h-[44px] w-full max-w-full rounded-xl flex items-center justify-center gap-1 whitespace-nowrap ${disabled||!canBuy?'bg-slate-800 text-slate-500':usesCardPoint?'bg-orange-500 text-white active:scale-95':usesBeatPoint?'bg-violet-500 text-white active:scale-95':usesPsyche?'bg-fuchsia-600 text-white mh-market-buybtn psyche':'bg-amber-500 text-black mh-market-buybtn'}`}>{usesCardPoint?<><span aria-hidden="true">🃏</span><span>{item.cost.toLocaleString()}</span></>:usesBeatPoint?<><span aria-hidden="true">🎟️</span><span>{item.cost.toLocaleString()}</span></>:usesHeroProofShard?<><span aria-hidden="true">🎖️</span><span className="text-[10px]">証片 ×{item.cost.toLocaleString()}</span></>:usesHeroProof?<><span aria-hidden="true">🏅</span><span className="text-[10px]">勇者の証 ×{item.cost.toLocaleString()}</span></>:usesPsyche?<><span aria-hidden="true">🌈</span><span>{item.cost.toLocaleString()}</span></>:<>{usesGold?<Gem size={11} className="shrink-0"/>:<Coins size={11} className="shrink-0"/>}<span>{item.cost.toLocaleString()}</span></>}</button>}</div>
   </div>;
 };
 
@@ -15481,18 +15481,21 @@ const assistantMarketPerkToday = () => {
 
 // 売り場の上に出す「いま持っている量」。1つでも3つでも同じ形のマスを並べる
 // 1つだけのとき(アイテム交換所のほかの売り場)は、数とラベルを1行に並べて低くする(2026-10-26 ダメダシくん「ビートP交換所で品物が1段も見えない」)
+// 2026-12-06 r1206-003 社長「中に入った画面はまだしょぼい表示なんだね」(写真: ダイヤショップ): 色つきの帯に所持を並べていたのを、
+// 入口と同じ市場の絵の帯(縦 84〜120px)の下の端に木の札を1枚敷き、所持を1行で出す形にした。低い画面では絵を外して札だけ(index.html の .mhp-hero.band)。
+// 検査・撮る道具の目印(data-market-balances・data-market-balance)はそのまま
 const MarketBalanceBar = ({ balances }) => (
-  <div data-market-balances className={`mb-2 shrink-0 grid gap-2 ${balances.length>=3?'grid-cols-3':balances.length===2?'grid-cols-2':'grid-cols-1'}`}>
-    {balances.map(({ currency, value })=>{const meta=MARKET_CURRENCY_META[currency];const one=balances.length===1;return(
-      <div key={currency} data-market-balance={currency} className={`flex items-center justify-center rounded-2xl border ${one?'flex-row-reverse gap-2 py-1.5':'flex-col py-2'} ${meta.bar}`}>
-        <div className="flex items-baseline gap-1">
-          <span aria-hidden="true" className="text-[11px]">{meta.emoji}</span>
-          <span className="font-mono text-base font-black">{Math.max(0, Math.floor(Number(value)||0)).toLocaleString()}</span>
-        </div>
-        <span className="text-[10px] font-bold leading-tight text-slate-400">{meta.have}</span>
-      </div>
-    );})}
-  </div>
+  <PlaceHero src="images/home/market-scene.webp" pos="50% 64%" className="band w-full max-w-md mx-auto" data-market-band>
+    <div data-market-balances className="mhp-hero-plate wood">
+      {balances.map(({ currency, value })=>{const meta=MARKET_CURRENCY_META[currency];return(
+        <span key={currency} data-market-balance={currency}>
+          <span>{balances.length===1?meta.have:meta.label.replace(/^虹の/,'')}</span>
+          <span aria-hidden="true">{meta.emoji}</span>
+          <b>{Math.max(0, Math.floor(Number(value)||0)).toLocaleString()}</b>
+        </span>
+      );})}
+    </div>
+  </PlaceHero>
 );
 // 売り場の中に出す知らせ(失敗したとき・キャンペーン中など)。どの売り場も同じ場所・同じ形
 // 文を言葉の切れ目で折る指定(JA_WRAP_STYLE)を付ける。jaWrap を通した文が「演奏のク/イック」と途中で折れていた(2026-10-27 横画面)
@@ -27204,6 +27207,197 @@ const RhythmHellGuide=({pageIndex,onPage,onClose})=>{
   </div>;
 };
 
+// ---- part: 30-rhythm-stage-canvas.jsx ----
+// ===== 演奏中に動く物を、ノーツと同じ板(canvas)へまとめて描く試作(2026-12-05・社長「モンビーの重さやかくつきはずっとある課題」) =====
+// 資料: docs/progress/beat-canvas-2026-12-05/README.md(今の作りとの対応表・移す順・戻し方・測った数字)。
+//
+// いまの演奏画面は、ノーツ・ロングノーツ・叩いた光・空中の押した光・道の拍の線は、もうノーツの板(WebGL)1枚に描いている。
+// 画面の部品(DOM)として残っている「動く物」は、指が触れるたびに書き換わる物だけ(地上の押した光・判定の字・コンボ・HUD)。
+// この試作は、そのうち数のいちばん多い「地上の押した光」(サブレーン12本の <i data-rhythm-sublane-feedback>)を、
+// ノーツと同じ板へ、ノーツより先に描く。印が入のあいだ、12本の部品には1度も書かない(見た目の計算・層の作り直し・塗り直しが起きない)。
+//
+// ・公開の印: localStorage の mh_rhythm_stage_canvas_v1。既定(未設定)は入・全曲(2026-12-06 から)。デバッグ画面の
+//   「動く物を1枚の板へ描く」で「切」を選ぶと 'off' が入り、前の描き方に戻る
+// ・戻し方: 印を切にする(次の演奏から前の描き方)。板の用意に失敗したときも、その演奏は自動で前の描き方に戻る
+// ・変えない物: 入力・判定・音・譜面・流れの速さ・保存・ランキング。光の形・色・濃さ・消え方は CSS の決まりを写した(下の表)
+//
+// 写した CSS(data/rhythm-mode.js の installRhythmGeometryStyles と 30-rhythm-play.jsx の laneElements):
+//   形 … clip-path: rhythmSubLanePolygon(サブレーン)。道の左右の境目(rhythmProjectBoundary)を高さ 16 等分でつないだ台形
+//   色 … background: RHYTHM_LANE_PRESS_GRADIENT(上から下への線形グラデーション。判定ラインの位置の変数を含むので、計算済みの値を部品から1回だけ読む)
+//   光り始め … すぐ --mh-lane-glow の濃さ。animation: mhRhythmLaneTap 460ms ease-out forwards(0〜30% は濃さそのまま、100% で 3割)
+//   光り終わり … すぐ 0(CSS には transition: opacity 320ms ease-out とあるが、光り始めの動きが付いていた部品では始まらない。下の FADE_MS の説明)
+//   押せている帯の道(data-rhythm-trace-off) … opacity:0・animation:none(付いたらすぐ 0。外れたら光り始めからやり直し)
+//   軽量モード … transition・animation なし(付いたら濃さそのまま・消えたらすぐ 0)
+const RHYTHM_STAGE_CANVAS_KEY='mh_rhythm_stage_canvas_v1';
+// 2026-12-06 社長「デバッグじゃなくて実装して みんなの声聞きたい」(台帳 r1205-070 追記2): 全員・全曲で既定を入にした。
+// 保存値は '' (未設定=既定=入)/ 'on'(入)/ 'off'(切)。キーの名前と 'on' の意味は前と同じ。前の版の「既定(切)」はキーを消していたので、
+// その人も未設定として入になる。'off' は今回足した値(デバッグ画面で「切」を選んだ人だけ)
+const rhythmStageCanvasPreference=()=>{try{if(typeof localStorage==='undefined')return '';const v=localStorage.getItem(RHYTHM_STAGE_CANVAS_KEY);return v==='on'||v==='off'?v:'';}catch{return '';}};
+const rhythmStageCanvasSetPreference=value=>{
+  const next=value==='on'||value==='off'?value:'';
+  try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_STAGE_CANVAS_KEY,next);else localStorage.removeItem(RHYTHM_STAGE_CANVAS_KEY);}}catch{}
+  return next;
+};
+// 試作のあいだは Sheriruth HELL だけに絞っていた。2026-12-06 に絞りを外し、全曲・全難易度で使う(切は 'off' のときだけ)
+const rhythmStageCanvasWanted=()=>rhythmStageCanvasPreference()!=='off';
+// CSS の ease-out(cubic-bezier(0,0,.58,1))は、30-rhythm-play.jsx の rhythmStageEaseOut(時間の割合 → 進み)を使う
+// 光の色の定義(RHYTHM_LANE_PRESS_GRADIENT。上から下への linear-gradient)から、色と位置(0〜1)の並びを作る。
+// 位置は「N%」か「calc(100% - var(--名前,既定) ± N%)」。変数の値は vars(名前 → 文字)から引く。読めない形が1つでもあれば null(→ 前の描き方に戻る)。
+// ★計算済みの値(getComputedStyle の backgroundImage)は読まない。ブラウザごとに calc の書き出し方が違い、読み落とすと色がずれるため
+const rhythmStageParseGradient=(text,vars={})=>{
+  const m=/^linear-gradient\(\s*to bottom\s*,(.*)\)\s*$/.exec(String(text||''));if(!m)return null;
+  const parts=[];let depth=0,cur='';
+  for(const ch of m[1]){if(ch==='(')depth++;else if(ch===')')depth--;if(ch===','&&depth===0){parts.push(cur);cur='';}else cur+=ch;}
+  parts.push(cur);
+  const stops=[];
+  for(const raw of parts){
+    const c=/^\s*rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)\s*(.+?)\s*$/.exec(raw);if(!c)return null;
+    let pos=c[5].replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)/g,(_,name,fallback)=>{const v=String(vars[name]||'').trim();return v||String(fallback||'').trim();});
+    const inner=/^calc\((.*)\)$/.exec(pos);if(inner)pos=inner[1];
+    let sum=0,rest=pos.replace(/\s+/g,'');if(!/^[+-]?[\d.]+%([+-][\d.]+%)*$/.test(rest))return null;
+    rest.replace(/([+-]?)([\d.]+)%/g,(_,sign,num)=>{sum+=(sign==='-'?-1:1)*Number(num);return '';});
+    stops.push({t:sum/100,r:Number(c[1]),g:Number(c[2]),b:Number(c[3]),a:Number(c[4])});
+  }
+  if(stops.length<2||stops.some(s=>![s.t,s.r,s.g,s.b,s.a].every(Number.isFinite)))return null;
+  for(let i=0;i<stops.length;i++)stops[i].t=Math.max(i?stops[i-1].t:0,Math.min(1,stops[i].t));   // CSS と同じく、前より手前の位置は前の位置に寄せる
+  // 最初の色より上・最後の色より下は、その色のまま
+  if(stops[0].t>0)stops.unshift({...stops[0],t:0});
+  if(stops[stops.length-1].t<1)stops.push({...stops[stops.length-1],t:1});
+  // CSS のグラデーションは「色に濃さを掛けた値」で混ぜる。板は掛ける前の色で混ぜるので、色と濃さの両方が変わる区間は真ん中がずれる
+  // (判定ラインのすぐ下の白 → 水色で最大 30/255)。ずれの大きい区間にだけ、CSS と同じ混ぜ方で出した途中の色を足して合わせる
+  const mixCss=(p,q,k)=>{const a=p.a+(q.a-p.a)*k,f=c=>a>0?(p[c]*p.a*(1-k)+q[c]*q.a*k)/a:p[c]+(q[c]-p[c])*k;return {t:p.t+(q.t-p.t)*k,r:f('r'),g:f('g'),b:f('b'),a};};
+  const out=[stops[0]];
+  for(let i=1;i<stops.length;i++){
+    const p=stops[i-1],q=stops[i],mid=mixCss(p,q,.5);
+    const err=Math.max(Math.abs(mid.r-(p.r+q.r)/2),Math.abs(mid.g-(p.g+q.g)/2),Math.abs(mid.b-(p.b+q.b)/2))*mid.a;
+    const parts=q.t>p.t?Math.max(1,Math.min(4,Math.ceil(Math.sqrt(err/2)))):1;
+    for(let k=1;k<parts;k++)out.push(mixCss(p,q,k/parts));
+    out.push(q);
+  }
+  return out;
+};
+const RHYTHM_STAGE_CANVAS=(()=>{
+  // FADE_MS・TRACE_MS … 光り終わり・押せている帯の印が付いたときに 0 へ消えるまでの長さ。**いまの画面は瞬時に消える**ので 0。
+  //   CSS には transition: opacity 320ms ease-out(消え方)と 40ms linear(印)が書いてあるが、光り始めの動き(animation)が付いていた部品は、
+  //   CSS の決まり(消え方の動きは「前の時点の animation を当てた値」どうしを比べて始める)で、動きが始まらずにそのまま 0 になる。
+  //   Chrome の実画面で毎コマ濃さを読んで確かめた(docs/progress/beat-canvas-2026-12-05/data/curve-check.log)。
+  //   「離すとふわっと消える」元の設計にしたいときは FADE_MS=320・TRACE_MS=40 にするだけ(見た目が変わるので社長に確かめてから)
+  const TAP_MS=460,TAP_HOLD=.3,TAP_LOW=.3,FADE_MS=0,TRACE_MS=0,GL_STOPS=6;
+  const nowMs=()=>typeof performance!=='undefined'&&performance.now?performance.now():0;
+  let on=false,failed=false,subs=[],traceMask=0,light=false,stops=null,chunks=null,geoKey='',geo=null,idle=null,idleQueued=false,drawn=0,gradientText='';
+  const blank=()=>({lit:false,off:false,litAt:0,fadeFrom:0,fadeAt:0,fadeMs:0,fadeLinear:false});
+  const count=()=>typeof RHYTHM_SUB_LANE_COUNT==='number'?RHYTHM_SUB_LANE_COUNT:12;
+  const reset=()=>{subs=Array.from({length:count()},blank);traceMask=0;stops=null;chunks=null;geoKey='';geo=null;idleQueued=false;drawn=0;failed=false;};
+  // 光り始めてから e ミリ秒の濃さ(mhRhythmLaneTap)と、消え始めてから e ミリ秒の濃さ(transition)。0〜1。設定の濃さ --mh-lane-glow を掛ける前
+  const tapLevel=e=>{if(e<=TAP_MS*TAP_HOLD)return 1;if(e>=TAP_MS)return TAP_LOW;return 1-(1-TAP_LOW)*rhythmStageEaseOut((e-TAP_MS*TAP_HOLD)/(TAP_MS*(1-TAP_HOLD)));};
+  const fadeLevel=(from,e,ms,linear)=>{if(!(from>0)||!(ms>0))return 0;const k=e/ms;if(k>=1)return 0;if(!(k>0))return from;return from*(1-(linear?k:rhythmStageEaseOut(k)));};
+  const levelOf=(s,t)=>{
+    if(s.lit&&!s.off)return light?1:tapLevel(Math.max(0,t-s.litAt));
+    return light?0:fadeLevel(s.fadeFrom,t-s.fadeAt,s.fadeMs,s.fadeLinear);
+  };
+  const fade=(s,t,ms,linear)=>{s.fadeFrom=levelOf(s,t);s.fadeAt=t;s.fadeMs=ms;s.fadeLinear=linear;};
+  const queueIdle=()=>{if(idleQueued||!idle||typeof requestAnimationFrame!=='function')return;idleQueued=true;requestAnimationFrame(()=>{idleQueued=false;if(on&&idle)try{idle();}catch(e){}});};
+  const setLit=(index,want)=>{
+    const s=subs[index];if(!s||s.lit===want)return;
+    const t=nowMs();
+    if(want){s.lit=true;s.litAt=t;}else{if(!s.off)fade(s,t,FADE_MS,false);s.lit=false;}
+    queueIdle();
+  };
+  const setTrace=mask=>{
+    const next=Number(mask)||0;if(next===traceMask)return;
+    const t=nowMs();
+    for(let i=0;i<subs.length;i++){const off=!!(next>>i&1),s=subs[i];if(off===s.off)continue;
+      if(off){if(s.lit)fade(s,t,TRACE_MS,true);s.off=true;}else{s.off=false;if(s.lit)s.litAt=t;}}
+    traceMask=next;
+  };
+  // 道の左右の境目(0〜1)。大きさ・道の幅が変わったら作り直す
+  const geometry=(w,h)=>{
+    const steps=typeof RHYTHM_PROJECTION_EDGE_STEPS==='number'?RHYTHM_PROJECTION_EDGE_STEPS:16,n=count();
+    const key=`${w}x${h}|${n}|${rhythmProjectBoundary(0,1)}|${rhythmProjectBoundary(n/2,0)}|${rhythmProjectBoundary(n/2,1)}`;
+    if(geo&&geoKey===key)return geo;
+    const edges=[];for(let b=0;b<=n;b++){const xs=new Float32Array(steps+1);for(let i=0;i<=steps;i++)xs[i]=rhythmProjectBoundary(b/2,i/steps);edges.push(xs);}
+    geoKey=key;geo={steps,edges};return geo;
+  };
+  const edgeX=(xs,steps,y)=>{const f=Math.max(0,Math.min(steps,y*steps)),i=Math.min(steps-1,Math.floor(f)),k=f-i;return xs[i]+(xs[i+1]-xs[i])*k;};
+  // 色の並びを、板(WebGL)が1回で塗れる数(6つ)ごとの段に分ける(段の境目の色は両方の段に入れる)。2D の板は数の上限が無いので1段
+  const chunksOf=(list,limit)=>{
+    const out=[];for(let i=0;i<list.length-1;i+=limit-1)out.push(list.slice(i,Math.min(list.length,i+limit)));
+    return out.filter(c=>c.length>=2&&c[c.length-1].t>c[0].t);
+  };
+  const css=s=>`rgba(${Math.round(s.r*100)/100},${Math.round(s.g*100)/100},${Math.round(s.b*100)/100},${Math.round(s.a*10000)/10000})`;
+  const ready=(ctx)=>{
+    if(stops)return true;
+    try{
+      const el=typeof document!=='undefined'?document.querySelector('[data-rhythm-sublane-feedback]'):null;if(!el||!gradientText)return false;
+      const name='--mh-judgment-line-bottom',parsed=rhythmStageParseGradient(gradientText,{[name]:getComputedStyle(el).getPropertyValue(name)});
+      if(!parsed)return false;
+      const C2D=typeof window!=='undefined'?window.CanvasRenderingContext2D:null,gl=!(C2D&&ctx instanceof C2D);
+      const list=chunksOf(parsed,gl?GL_STOPS:parsed.length+1);if(!list.length)return false;
+      stops=parsed;chunks=list;return true;
+    }catch(e){return false;}
+  };
+  return {
+    get on(){return on;},
+    get drawn(){return drawn;},
+    // 検査用(CSS の動きと突き合わせる): 光り始めからの濃さ・消え始めからの濃さ
+    tapLevel,fadeLevel,
+    // 演奏画面を開いたときに1回。active が偽なら前の描き方(何もしない)。idlePaint … 曲が始まる前(tick が動いていない間)に1コマ描く関数。
+    // gradient … 光の色の定義(RHYTHM_LANE_PRESS_GRADIENT の文字)
+    start(active,idlePaint,gradient){reset();gradientText=String(gradient||'');on=!!active&&!!gradientText;idle=on&&typeof idlePaint==='function'?idlePaint:null;},
+    stop(){on=false;idle=null;gradientText='';reset();},
+    // rhythmLaneGlowApply の代わり。部品には書かず、光らせたいか(指の位置・触れている幅)だけを覚える
+    glow(el){
+      if(!el)return;
+      let index=el._mhStageIndex;
+      if(index===undefined){index=Number(el.getAttribute('data-rhythm-sublane-feedback'));el._mhStageIndex=Number.isFinite(index)?index:-1;index=el._mhStageIndex;}
+      if(index<0)return;
+      setLit(index,el._mhGlowWantPressed===true||el._mhGlowWantTouch===true);
+    },
+    // begin() の直後(ノーツより先)に呼ぶ。描いた光がまだ動いていれば true(曲の前はもう1コマ描く合図)
+    draw(frameNowMs,options={}){
+      if(!on||failed)return false;
+      const glow=Number(options.glow);if(!(glow>0)){setTrace(options.traceMask);return false;}
+      light=options.lightweight===true;
+      setTrace(options.traceMask);
+      const t=Math.max(Number(frameNowMs)||0,0);
+      let any=false,moving=false;
+      for(let i=0;i<subs.length;i++){const s=subs[i],v=levelOf(s,t);s._v=v;if(v>.002){any=true;if(!(s.lit&&!s.off)||(!light&&t-s.litAt<TAP_MS))moving=true;}}
+      if(!any)return false;
+      const renderer=typeof RHYTHM_CANVAS_RENDERER!=='undefined'?RHYTHM_CANVAS_RENDERER:null;
+      const stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
+      if(!stage||!stage.ctx||!(stage.w>0)||!(stage.h>0))return false;
+      const ctx=stage.ctx,w=stage.w,h=stage.h;
+      // 色を読めなかったら、この演奏は前の描き方に戻す(覚えていた光を部品へ書き直す)
+      if(!ready(ctx)){failed=true;on=false;try{document.querySelectorAll('[data-rhythm-sublane-feedback]').forEach(el=>rhythmLaneGlowApply(el));}catch(e){}return false;}
+      const g=geometry(w,h),steps=g.steps;
+      ctx.save();ctx.setTransform(stage.dpr,0,0,stage.dpr,0,0);
+      for(let i=0;i<subs.length;i++){
+        const v=subs[i]._v;if(!(v>.002))continue;
+        // となりも同じ濃さで光っていれば、1つの台形にまとめて塗る(指は2本のサブレーンにまたがることが多い。境目に線も出ない)
+        let j=i;while(j+1<subs.length&&Math.abs(subs[j+1]._v-v)<.004)j++;
+        const left=g.edges[i],right=g.edges[j+1];
+        ctx.globalAlpha=Math.min(1,v*glow);
+        for(const chunk of chunks){
+          const y0=chunk[0].t,y1=chunk[chunk.length-1].t;
+          // グラデーションは段ごとに1回だけ作って覚える(板・高さが変わったら作り直す)
+          let grad=chunk._grad;
+          if(!grad||chunk._ctx!==ctx||chunk._h!==h){grad=ctx.createLinearGradient(0,y0*h,0,y1*h);for(const s of chunk)grad.addColorStop((s.t-y0)/(y1-y0),css(s));chunk._grad=grad;chunk._ctx=ctx;chunk._h=h;}
+          // その段の高さで切った台形(左の境目を上から下へ、右の境目を下から上へ)
+          const ys=[y0];for(let k=Math.floor(y0*steps+1e-9)+1;k/steps<y1-1e-9;k++)ys.push(k/steps);ys.push(y1);
+          ctx.beginPath();
+          for(let k=0;k<ys.length;k++){const x=edgeX(left,steps,ys[k])*w,y=ys[k]*h;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+          for(let k=ys.length-1;k>=0;k--)ctx.lineTo(edgeX(right,steps,ys[k])*w,ys[k]*h);
+          ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+        }
+        drawn+=j-i+1;i=j;
+      }
+      ctx.globalAlpha=1;ctx.restore();
+      if(moving&&options.idle===true)queueIdle();
+      return moving;
+    },
+  };
+})();
+
 // ---- part: 30-rhythm-play.jsx ----
 // ============================================================================
 // 振動(ハプティクス)
@@ -28785,6 +28979,11 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // ref も付け直すため、タップのたびに一瞬止まって見える(2026-09-04の実機報告)。
   // ノーツを canvas 1枚へ描くか(発熱対策・2026-09-07)。公開フラグとデバッグ画面の上書きで決まり、演奏の途中では変えない
   const canvasNotes=useState(()=>rhythmCanvasNotesActive(RELEASE_FLAGS.rhythmCanvasNotes))[0];
+  // 「動く物を1枚の板へ描く」(30-rhythm-stage-canvas.jsx・2026-12-06 から全員・全曲で既定は入・デバッグで切にできる)。画面を開いたときに一度だけ決める。
+  // 入のあいだ、地上の押した光は部品(DOM)に書かず、ノーツと同じ板へ描く。stageIdleRef … 曲の前(tick が動いていない間)に1コマ描く関数
+  const stageCanvas=useState(()=>canvasNotes&&!debugPlay&&!tutorial&&!calibrating&&rhythmStageCanvasWanted())[0];
+  const stageIdleRef=useRef(null);
+  useEffect(()=>{RHYTHM_STAGE_CANVAS.start(stageCanvas,()=>{if(stageIdleRef.current)stageIdleRef.current();},RHYTHM_LANE_PRESS_GRADIENT);return()=>RHYTHM_STAGE_CANVAS.stop();},[]);
   // 演奏前の準備(rhythmPrepareActive・デバッグの切り替え)。画面を開いたときに一度だけ決める。
   // prepareRef … この回の準備 {generation,promise,done,ms(準備にかかった時間),waitMs(READY の前に待った時間)}
   const prepareOn=useState(()=>rhythmPrepareActive())[0];
@@ -28799,6 +28998,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
       heat:heatCappedRef.current?(rhythmHeatCappedAtStartRef.current?2:1):0,
       // 空中を叩いたときの手ごたえ A(デバッグの切り替え・既定は off)。実機で入/切の重さを比べるため(2026-10-12 社長「実機で測ってから決める」)
       skyHit:typeof RHYTHM_HELL_SKY_HIT==='object'?String(RHYTHM_HELL_SKY_HIT.id||''):'',
+      // 試作「動く物を1枚の板へ描く」の入/切(実機の記録で、同じ曲の入と切を比べるため・2026-12-05)
+      ...(stageCanvas?{stage:'on'}:null),
       // 演奏前の準備(prep: したか・prepMs: かかった時間・prepWaitMs: 幕が閉じたあと READY の前に待った時間)
       prep:prepareOn?1:0,prepMs:prepareRef.current?prepareRef.current.ms:null,prepWaitMs:prepareRef.current?prepareRef.current.waitMs:null,
       // どちらの描き方で遊んだか(2026-10-11・GPU を既定にした前後を本番の記録で比べる): 描画方式の設定・GPU の帯の切り替え(default/gpu/off)・
@@ -30065,6 +30266,8 @@ if(stagePulseOn){const pulseEl=stagePulseRef.current,notes=run.notes;let index=r
 const placeable=!!travel&&travel.ready!==false;
 // canvas で描くフレームの準備(全面を消し、大きさが変わっていれば作り直す)。DOM 版では何もしない
 const canvasReady=canvasNotes&&placeable&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{nowMs:frameNowMs,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,bloom:settingsLiveRef.current.noteBloom===true,motion:settingsLiveRef.current.noteMotionFx===true,...rhythmFxRenderOptions(settings,settingsLiveRef.current)});
+// 試作「動く物を1枚の板へ描く」: 地上の押した光を、ノーツより先に同じ板へ描く(既定は切)
+if(canvasReady&&RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(frameNowMs,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:holdTraceRef.current.g});
 // 空中のある譜面では、空中のノーツをこのフレームの最後(地上のノーツと、その上に重ね直す空中の面と線のあと)に回す(r1119-165)
 const skyCover=canvasReady?skyCoverRef.current:null,skyDefer=skyDeferRef.current;skyDefer.length=0;
 // 叩いたときの光(WebGL のときだけ canvas で描く)。光の層はノーツの下なので、ノーツより先に描く
@@ -30258,7 +30461,7 @@ if(settings.holdTrace===false){traceGround=0;traceSky=0;}
 if(traceGround!==holdTraceRef.current.g||traceSky!==holdTraceRef.current.s){
   const groundChanged=traceGround!==holdTraceRef.current.g;holdTraceRef.current={g:traceGround,s:traceSky};
   // 地上: 押せている帯のサブレーンの道の光に印を付けて消す(指の位置の光・接触幅の光のどちらも CSS でまとめて止める)
-  if(groundChanged){const area=playAreaRef.current;let nodes=glowNodesRef.current;if(area&&(!nodes||!nodes.length||!nodes[0].isConnected))nodes=glowNodesRef.current=Array.from(area.querySelectorAll('[data-rhythm-sublane-feedback]'));
+  if(groundChanged&&!RHYTHM_STAGE_CANVAS.on){const area=playAreaRef.current;let nodes=glowNodesRef.current;if(area&&(!nodes||!nodes.length||!nodes[0].isConnected))nodes=glowNodesRef.current=Array.from(area.querySelectorAll('[data-rhythm-sublane-feedback]'));
     (nodes||[]).forEach((el,index)=>{const off=!!(traceGround>>index&1);if(off===(el.dataset.rhythmTraceOff==='true'))return;if(off)el.dataset.rhythmTraceOff='true';else delete el.dataset.rhythmTraceOff;});}
   // 空中: canvas に描く押した光から、押せている帯のサブレーンを外す
   setPressedLanes(pressedLanesNow());
@@ -30697,8 +30900,10 @@ const inputEnds=inputs=>{const run=runRef.current;if(!run||run.finished||run.pau
     const run=runRef.current;if(run&&(run.paused||run.finished))return;
     const travel=measureTravel();if(!travel||!travel.ready)return;
     if(!RHYTHM_CANVAS_RENDERER.begin(travel.rect,{nowMs:typeof performance!=='undefined'?performance.now():0,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,...rhythmFxRenderOptions(settings)}))return;
+    if(RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(typeof performance!=='undefined'?performance.now():0,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:0,idle:true});
     RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);RHYTHM_CANVAS_RENDERER.end();
   };
+  stageIdleRef.current=paintIdleSkyPress;
   // 演奏中は、演奏エリアの外に触れた指でもブラウザの既定の動き(ピンチ・ダブルタップ拡大)を止める
   // (2026-09-29・ユーザー報告「iPhoneだけだと思うんだけど両手操作で連続押しとかしてるときにたまにタップがきかなくなる」)。
   // 演奏エリアは自分で touch を preventDefault しているが、横持ちのiPhoneではノッチとホームバーの余白
@@ -44217,6 +44422,12 @@ const PLACE_ROOM_CSS = `
     .mhp-hero.band .mhp-hero-plate { position: static; }
   }
   /* 神殿の中の一覧の札(2026-12-06 r1206-003): ふちを石の色に・地を少し温かい暗さに。選んだ札は黄(決まり §6) */
+  /* マーケットの中の札(2026-12-06 r1206-003): 所持の札は屋台の木の色・札のふちを木の色に・地を少し温かい暗さに。買うボタンは板(下のべた影・押すと沈む) */
+  .mhp-hero-plate.wood { border-color: #f3d3a4; background: #d9a566; color: #2b1605; box-shadow: 0 3px 0 #5d3713; }
+  .mh-market-card-face { border-color: rgba(243, 211, 164, .32); background: #1c1714; }
+  .mh-market-buybtn { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #92400e; transition: transform 60ms ease-out, box-shadow 60ms ease-out; }
+  .mh-market-buybtn.psyche { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #701a75; }
+  .mh-market-buybtn:enabled:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 #0000001f, 0 1px 0 #92400e; }
   .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
   .mh-temple-card.is-on,
   .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
@@ -47585,8 +47796,7 @@ function BreederMarketScreen({
         <div className={SCREEN_LIST_CLASS}>
           {/* ダイヤショップは横長の札を2列(r1119-155 案B)。札を押すと詳しく見られ、値段のボタンで買う */}
           {diamondItems.length===0?<ScreenEmpty emoji="🛒" lines={['まだ商品がありません']}/>:<>
-            <div data-market-row-hint className="mb-2 rounded-xl border border-cyan-400/30 bg-cyan-950/40 px-3 py-1.5 text-[11px] font-black text-slate-200">品を押すと詳しく見られます。ダイヤが足りない品は値段が赤</div>
-            <div data-market-row-grid className="grid grid-cols-2 gap-2 pb-4 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1">{diamondItems.map(item=>renderMarketItem(item,{row:true}))}</div>
+            <div data-market-row-grid className="grid grid-cols-2 gap-2 pb-4 max-[359px]:grid-cols-1 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1">{diamondItems.map(item=>renderMarketItem(item,{row:true}))}</div>
           </>}
         </div>
       </>}
@@ -47873,16 +48083,16 @@ function RhythmAchievementPanel({ rows, who = 'self' }) {
   const heads = [[['クリア'], 'text-emerald-300'], [['フル', 'コンボ'], 'text-sky-300'], [['オール', 'エクセレント'], 'text-amber-300'], [['オール', 'マーベラス'], 'text-pink-300']];
   return (
     <section data-rhythm-achievements={who} className={`${SCREEN_PANEL_FLAT_CLASS} mb-3`}>
-      <b className="block text-[12px] font-black text-amber-100">モンヒロビートの実績</b>
-      <small className="mb-2 block text-[9px] font-bold text-slate-400">難易度ごとに、曲をいくつ達成したか（分母は、その難易度がある曲の数）</small>
+      <b className="block text-[13px] font-black text-amber-100">モンヒロビートの実績</b>
+      <small className="mb-2 block text-[10px] font-bold text-slate-400">難易度ごとの達成した曲の数</small>
       <div className="grid grid-cols-[auto_repeat(4,minmax(0,1fr))] items-center gap-x-1 gap-y-1 text-center">
         <span></span>
-        {heads.map(([t, c]) => <span key={t.join('')} data-rhythm-achievement-head className={`text-[9px] font-black leading-tight ${c}`}>{t.map((line) => <span key={line} className="block whitespace-nowrap">{line}</span>)}</span>)}
+        {heads.map(([t, c]) => <span key={t.join('')} data-rhythm-achievement-head className={`text-[10px] font-black leading-tight ${c}`}>{t.map((line) => <span key={line} className="block whitespace-nowrap">{line}</span>)}</span>)}
         {list.map((r) => (
           <React.Fragment key={r.d}>
-            <b data-rhythm-achievement-row={r.d} className="pr-1 text-left text-[10px] font-black text-white">{r.d}</b>
+            <b data-rhythm-achievement-row={r.d} className="pr-1 text-left text-[11px] font-black text-white">{r.d}</b>
             {[r.clear, r.fc, r.ae, r.am].map((n, i) => (
-              <span key={i} className={`rounded-lg bg-black/30 py-1 text-[11px] font-black tabular-nums ${n >= r.total ? 'text-amber-200' : n > 0 ? 'text-white' : 'text-slate-500'}`}>{n}<span className="text-[8px] font-bold text-slate-400">/{r.total}</span></span>
+              <span key={i} className={`rounded-lg bg-black/30 py-1 text-[11px] font-black tabular-nums ${n >= r.total ? 'text-amber-200' : n > 0 ? 'text-white' : 'text-slate-500'}`}>{n}<span className="text-[10px] font-bold text-slate-400">/{r.total}</span></span>
             ))}
           </React.Fragment>
         ))}
@@ -48225,51 +48435,53 @@ function ProfileScreen({
         {/* 見た目(案B の扉): 性別・アイコン・フレーム・図鑑・着替え */}
         {page==='looks'&&(
           <div className={`${SCREEN_PANEL_CLASS} mb-3`} data-profile-looks>
+          {/* 主役: いまの見た目(アイコン + フレーム)を大きく。押すとアイコンを選び直す(2026-12-06 束1 r1206-004) */}
+          <div data-profile-looks-stage className="mb-3 flex items-center justify-center rounded-xl bg-black/25" style={{height:'clamp(120px, calc(var(--mh-vh) - 480px), 340px)'}}>
+            <button type="button" data-profile-looks-hero onClick={onOpenIconPicker} aria-label="ブリーダーアイコンを変える"
+              className={`block rounded-full bg-slate-800 active:translate-y-0.5 ${hasProfileFrame(profileFrameId)?'':'border-2 border-indigo-400/50'}`} style={{height:'min(220px, calc(100% - 16px))',aspectRatio:'1 / 1'}}>
+              <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="icon" className="w-full h-full" fallback={<User size={44} className="text-indigo-400"/>}/>
+            </button>
+          </div>
           {onSelectBreederGender&&!onboardingPreview&&(
-            <div className="mb-2 rounded-xl border border-white/10 bg-black/25 px-2.5 py-1.5" data-profile-gender>
+            <div className="mb-3" data-profile-gender>
               <div className="flex items-center gap-2">
-                <small className="shrink-0 text-[11px] font-black leading-tight text-sky-300">性別</small>
-                <div className="grid flex-1 grid-cols-3 gap-1.5" role="radiogroup" aria-label="性別">
+                <small className="w-9 shrink-0 text-[11px] font-black leading-tight text-slate-300">性別</small>
+                <div className="mhg-seg flex-1" role="radiogroup" aria-label="性別">
                   {[['male','男の子'],['female','女の子'],['none','答えない']].map(([id,label])=>(
-                    <button key={id} type="button" role="radio" aria-checked={breederGender===id} data-gender={id} onClick={()=>onSelectBreederGender(id)}
-                      className={`min-h-[36px] rounded-lg border text-[11px] font-black active:scale-95 ${breederGender===id?'border-sky-300 bg-sky-500/30 text-white':'border-white/10 bg-slate-800/80 text-slate-300'}`}>{label}</button>
+                    <button key={id} type="button" role="radio" aria-checked={breederGender===id} aria-pressed={breederGender===id} data-gender={id} onClick={()=>onSelectBreederGender(id)}
+                      className="whitespace-nowrap text-[11px] font-black max-[359px]:px-1">{label}</button>
                   ))}
                 </div>
               </div>
               {/* 左の「非公開」が「答えない」と同じ意味に読めた(2026-11-22 点検 #7059・r1119-080)。ほかの人に見せないことは下に1行で書く */}
-              <p className="mt-1 text-[10px] font-bold leading-tight text-slate-400">ほかの人には見せません</p>
+              <p className="mt-1 pl-11 text-[10px] font-bold leading-tight text-slate-400">ほかの人には見せません</p>
             </div>
           )}
-          {/* ② 着せかえのタイル(アイコン・フレーム・図鑑・着替え)。ひとことと好きなモンスターは、下の「見せる札」へ移した(2026-10-29 案B)。
+          {/* ② 着せかえの札(アイコン・フレーム・図鑑・着替え)。絵がある物は絵を見せ、見出しの色分け・絵文字はやめた(束1)。
               増えても、ここへ同じ形で足していく */}
           {(()=>{
             const frameName=(profileFrameById(normalizeProfileFrameId(profileFrameId))||{}).name||'フレームなし';
-            // 幅360未満は、余白と絵を詰めて値の字を1段小さくし、「書いていません」「えらびなおす」が言葉の途中で折れずに入るようにする(2026-10-21)
-            const tile='flex min-h-[56px] items-center gap-2 rounded-xl border border-white/10 bg-slate-800/80 px-2.5 py-2 text-left active:scale-95 max-[359px]:gap-1.5 max-[359px]:px-2';
+            const tile='min-h-[68px] min-w-0 rounded-2xl border border-white/10 bg-slate-900 px-2.5 py-2 text-left max-[359px]:px-2';
+            const art='flex h-11 w-11 shrink-0 items-center justify-center max-[359px]:h-8 max-[359px]:w-8';
+            const body=(head,value)=>(<span className="min-w-0 flex-1"><small className="block text-[11px] font-black text-slate-400">{head}</small><b className="block break-words text-[13px] max-[359px]:text-[11px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{value}</b></span>);
             return (
-            <div className="mt-3 grid grid-cols-2 gap-2" data-profile-settings>
-              {/* 札の折り目は手で決める(<wbr/>)。言葉の切れ目の道具は「書い|て|い|ませ|ん」と細かく切るので、jaWrap だと「まだ書い／ていません」と折れた。
-                  「えらびなおす」は truncate だと幅320で「えらびな…」と切れて読めなかったので、2行にする(2026-10-21 窓口) */}
-              <button type="button" data-profile-tile="icon" onClick={onOpenIconPicker} className={tile}>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center text-xl max-[359px]:h-6 max-[359px]:w-6 max-[359px]:text-base" aria-hidden="true">🖼️</span>
-                <span className="min-w-0 flex-1"><small className="block text-[10px] font-black text-indigo-300">アイコン</small><b className="block text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>選び<wbr/>なおす</b></span>
-              </button>
-              <button type="button" data-profile-tile="frame" onClick={onOpenFramePicker} className={tile}>
-                <Sparkles size={18} className="mx-1.5 shrink-0 text-amber-300 max-[359px]:mx-0.5"/>
-                <span className="min-w-0 flex-1"><small className="block text-[10px] font-black text-amber-300">フレーム</small><b className="block break-words text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white">{frameName}</b></span>
-              </button>
+            <div className="grid grid-cols-2 gap-2" data-profile-settings>
+              <TapCard data-profile-tile="icon" onClick={onOpenIconPicker} className={tile}>
+                <span className="flex items-center gap-2 max-[359px]:gap-1.5"><span className={art}><ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} alt="" fit small className="h-full w-full" fallback={<User size={24} className="text-indigo-400"/>}/></span>{body('アイコン',<>選び<wbr/>なおす</>)}</span>
+              </TapCard>
+              <TapCard data-profile-tile="frame" onClick={onOpenFramePicker} className={tile}>
+                <span className="flex items-center gap-2 max-[359px]:gap-1.5"><span className={art}><ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="" fit small className="h-full w-full" fallback={<User size={24} className="text-indigo-400"/>}/></span>{body('フレーム',jaWrap(frameName))}</span>
+              </TapCard>
               {/* アイコン・フレーム図鑑(2026-10-25)。集めたもの・まだのものを一覧で見る */}
               {onboarded&&!onboardingPreview&&onOpenDex&&(
-                <button type="button" data-profile-tile="dex" onClick={onOpenDex} className={tile}>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center text-xl max-[359px]:h-6 max-[359px]:w-6 max-[359px]:text-base" aria-hidden="true">📖</span>
-                  <span className="min-w-0 flex-1"><small className="block text-[10px] font-black text-emerald-300">図鑑</small><b className="block text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>アイコン・<wbr/>フレーム</b></span>
-                </button>
+                <TapCard data-profile-tile="dex" onClick={onOpenDex} className={tile}>
+                  <span className="flex items-center gap-2">{body('図鑑',<>アイコン・<wbr/>フレーム</>)}</span>
+                </TapCard>
               )}
               {costumeEnabled&&onOpenCostumePicker&&(
-                <button type="button" data-profile-tile="costume" onClick={onOpenCostumePicker} className={tile}>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center text-xl max-[359px]:h-6 max-[359px]:w-6 max-[359px]:text-base" aria-hidden="true">👗</span>
-                  <span className="min-w-0 flex-1"><small className="block text-[10px] font-black text-pink-300">着替え</small><b className="block break-words text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white">{wornCostume?wornCostume.name:(typeof assistantDefaultOutfitName==='function'?assistantDefaultOutfitName(selectedAssistantId):'元の服')}</b></span>
-                </button>
+                <TapCard data-profile-tile="costume" onClick={onOpenCostumePicker} className={tile}>
+                  <span className="flex items-center gap-2">{activeAssistant&&<span className={art}><AssistantFace who={activeAssistant} size={40} accent={activeAssistant.accent} expression="happy"/></span>}{body('着替え',wornCostume?wornCostume.name:(typeof assistantDefaultOutfitName==='function'?assistantDefaultOutfitName(selectedAssistantId):'元の服'))}</span>
+                </TapCard>
               )}
             </div>);
           })()}
@@ -48317,13 +48529,10 @@ function ProfileScreen({
                   <div className="min-w-0 max-w-[45%] px-2 text-right"><div className="text-[10px] text-slate-400">呼び方</div><div className="text-[12px] font-black leading-tight" style={{color:accent,...JA_LABEL_STYLE}}>{jaWrap(assistantSpeakText('{name}',breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId))}</div></div>
                 )}
               </div>
-              <div className="mt-2 h-2 rounded-full border border-white/5 bg-black/40 overflow-hidden"><i className="block h-full rounded-full" style={{width:`${width}%`,background:`linear-gradient(90deg,${accent},#fbbf24)`}}/></div>
+              <div className="mt-2 h-2 rounded-full border border-white/5 bg-black/40 overflow-hidden"><i className="block h-full rounded-full" style={{width:`${width}%`,backgroundColor:accent}}/></div>
               <div className="text-[10px] text-slate-400 font-bold mt-1 text-right">{next?`次のLv.${next.level}まで あと${next.remain}`:'1番仲良し！'}</div>
               {/* ごほうび一覧(2026-10-21)。Lvごとにもらえるもの(ギフト・飾り枠・呼び方)を見る */}
-              <button type="button" data-assistant-bond-reward-open onClick={()=>setBondRewardListOpen(true)}
-                className="mt-2 flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-pink-400/50 bg-pink-950/40 px-3 text-[12px] font-black text-pink-100 active:scale-[.98]">
-                <Package size={15}/>ごほうび一覧<ChevronRight size={15} className="text-pink-300"/>
-              </button>
+              <PlateButton thin wide data-assistant-bond-reward-open onClick={()=>setBondRewardListOpen(true)} className="mt-2">ごほうび一覧</PlateButton>
               {bondRewardListOpen&&<AssistantBondRewardList who={activeAssistant} level={assistantBondLevelNow} breederIcon={breederIcon} resolveIconUrl={resolveIconUrl} onClose={()=>setBondRewardListOpen(false)}/>}
               {/* 次にもらえる飾り枠(2026-09-16)。貯める理由がその場で見えるように、
                   仲良し度の下へ1行だけ出す。全部もらっていれば出さない */}
@@ -48333,15 +48542,16 @@ function ProfileScreen({
                 if(!nextFrame) return null;
                 const unlock=profileFrameUnlock(nextFrame);
                 return (
-                  <button type="button" data-assistant-next-frame={nextFrame.id} onClick={onOpenFramePicker}
-                    className="mt-2 flex w-full min-h-[44px] items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-950/40 px-3 py-2 active:scale-[.98]">
-                    <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={nextFrame.id} alt={nextFrame.name} fit small className="w-8 h-8 shrink-0" fallback={null}/>
-                    <span className="flex-1 min-w-0 text-left">
-                      <span className="block text-[10px] font-black text-amber-400 leading-tight">Lv.{unlock.bondLevel}でもらえる飾り枠</span>
-                      <span className="block text-[12px] font-black text-white leading-tight truncate">{nextFrame.name}</span>
+                  <TapCard data-assistant-next-frame={nextFrame.id} onClick={onOpenFramePicker}
+                    className="mt-2 w-full min-h-[56px] rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-left">
+                    <span className="flex items-center gap-3">
+                      <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={nextFrame.id} alt={nextFrame.name} fit small className="w-11 h-11 shrink-0" fallback={null}/>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-[11px] font-black text-slate-400 leading-tight">Lv.{unlock.bondLevel}でもらえる飾り枠</span>
+                        <span className="block text-[13px] font-black text-white leading-tight truncate">{nextFrame.name}</span>
+                      </span>
                     </span>
-                    <ChevronRight size={16} className="shrink-0 text-amber-400"/>
-                  </button>
+                  </TapCard>
                 );
               })()}
               {/* 助手の切り替え。もう片方の仲良し度Lvもここで確認できる */}
@@ -48356,10 +48566,10 @@ function ProfileScreen({
                       return(
                         <button key={who.id} type="button" onClick={()=>{ if(!active) onOpenAssistantPicker(); }} aria-pressed={active}
                           className={`min-h-[52px] rounded-xl px-2 py-1.5 flex items-center gap-1.5 text-left active:scale-95 ${active?'':'opacity-60'}`}
-                          style={{border:`2px solid ${active?who.accent:'rgba(255,255,255,.1)'}`,backgroundColor:active?`${who.accent}22`:'rgba(15,23,42,.6)'}}>
+                          style={{border:active?'2px solid #fde047':'1px solid rgba(255,255,255,.1)',backgroundColor:active?`${who.accent}22`:'rgba(15,23,42,.6)'}}>
                           <AssistantFace who={who} size={30} accent={who.accent} expression={active?'happy':'normal'}/>
                           <span className="min-w-0 flex-1">
-                            <b className="block text-[12px] font-black leading-tight text-white break-words [text-wrap:balance]">{who.name}{active&&'（選択中）'}</b>
+                            <b className="block text-[12px] font-black leading-tight text-white break-words [text-wrap:balance]">{who.name}</b>
                             {/* 幅320で「Lv.1 はじめま…」と切れていた(2026-10-27 ダメダシくんの指摘 e02)。切らずに出す。
                                 「はじめまし/て」と言葉の途中で折れないよう、Lv と名前をそれぞれ折れない塊にし、折れるのはそのあいだだけ */}
                             <small className="flex flex-wrap gap-x-1 text-[10px] leading-snug text-slate-400"><span className="whitespace-nowrap">Lv.{lv}</span>{t&&t.title?<span className="whitespace-nowrap">{t.title}</span>:null}</small>
@@ -48368,14 +48578,13 @@ function ProfileScreen({
                       );
                     })}
                   </div>
-                  <div className="mt-1 text-[10px] text-slate-400">仲良し度は助手ごとに別々に貯まります。切り替えても消えません。</div>
+                  <div className="mt-1 text-[11px] font-bold text-slate-400">仲良し度は助手ごとに貯まります</div>
                   {/* 助手どうしの関係図(2026-11-07)。公開の印 assistantPeer の後ろ。特別なお話の見返しは 60-app が流す */}
                   {typeof AssistantPeerMap==='function'&&assistantPeerEnabled()&&(
                     <div className="mt-3">
                       {/* 助手たちの今(公開の印 assistantLife)の入口 */}
                       {typeof assistantLifeEnabled==='function'&&assistantLifeEnabled()&&(
-                        <button type="button" data-assistant-life-open-profile onClick={assistantLifeOpenScreen}
-                          className="mb-2 min-h-[44px] w-full rounded-xl border border-pink-300/50 bg-pink-400/10 px-3 text-left text-[12px] font-black text-pink-100 active:scale-[.98]">🏡 助手ライフを開く ▸</button>)}
+                        <PlateButton thin wide data-assistant-life-open-profile onClick={assistantLifeOpenScreen} className="mb-2">助手ライフを開く ▶</PlateButton>)}
                       <AssistantPeerMap metIds={assistantChoices.map(w=>w.id)} onReplay={onReplayPeerTalk} peerItems={peerItems} onUseItem={onUsePeerItem}/>
                     </div>
                   )}
@@ -48418,13 +48627,12 @@ function ProfileScreen({
           };
           return <><section className="mb-4" data-profile-battle-records>
             <ScreenSectionLabel>バトル記録</ScreenSectionLabel>
-            <ScreenLead>モードをタップすると詳しい記録を確認できます</ScreenLead>
             {!selected?(
               <div className="flex flex-col gap-1.5">
                 {/* 1モード1行(2026-10-29 案B)。押すと今までどおり詳しい記録が開く */}
-                {modes.map(mode=>{const species=isSpeciesChallengeMode(mode.id);return <button key={mode.id} type="button" data-profile-mode={mode.id} onClick={()=>species?onOpenSpeciesRecords(mode.id):onSelectBattleMode(mode.id)} className="w-full min-h-[52px] rounded-xl border bg-slate-900/70 px-2.5 py-2 text-left active:scale-[.98]" style={{borderColor:`${mode.color}66`}}>
-                  <span className="flex items-center gap-1.5"><span className="text-xl" aria-hidden="true">{mode.emoji}</span><span className="min-w-0 flex-1"><b className="block whitespace-nowrap text-[12px] text-white">{mode.label}</b><small className="block text-[11px] font-black" style={{color:mode.color}}>{representativeFor(mode)}</small>{species&&<><small className="block truncate text-[10px] font-black text-cyan-100">最高記録: {speciesSummary.bestScore>0?`${speciesChallengeSpeciesName(speciesSummary.bestSpeciesId)} / ${speciesDifficultyLabel(speciesSummary.bestDifficultyId)}`:'記録なし'}</small><small className="block text-[10px] font-black text-emerald-300">クリア: {speciesSummary.clearedCount} / {speciesSummary.totalCount}</small></>}</span></span>
-                </button>})}
+                {modes.map(mode=>{const species=isSpeciesChallengeMode(mode.id);return <TapCard key={mode.id} data-profile-mode={mode.id} onClick={()=>species?onOpenSpeciesRecords(mode.id):onSelectBattleMode(mode.id)} className="w-full min-h-[52px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-left">
+                  <span className="flex items-center gap-2"><i aria-hidden="true" className="block w-1 self-stretch shrink-0 rounded-full" style={{backgroundColor:mode.color}}/><span className="min-w-0 flex-1"><b className="block whitespace-nowrap text-[13px] font-black text-white">{mode.label}</b><small className="block text-[11px] font-black" style={{color:mode.color}}>{representativeFor(mode)}</small>{species&&<><small className="block truncate text-[11px] font-black text-slate-300">最高記録: {speciesSummary.bestScore>0?`${speciesChallengeSpeciesName(speciesSummary.bestSpeciesId)} / ${speciesDifficultyLabel(speciesSummary.bestDifficultyId)}`:'記録なし'}</small><small className="block text-[11px] font-black text-slate-300">クリア: {speciesSummary.clearedCount} / {speciesSummary.totalCount}</small></>}</span></span>
+                </TapCard>})}
               </div>
             ):(
               <div className={SCREEN_PANEL_CLASS} style={{borderColor:`${selected.color}66`}}>
@@ -48453,14 +48661,15 @@ function ProfileScreen({
             ★見るだけ。報酬の受け取りには一切関わらない。
             ★まだ終わった回が1つも無いあいだは出さない(押しても空の一覧しか出ないため) */}
         {page==='records'&&onboarded&&!onboardingPreview&&Number(rhythmHistoryCount)>0&&(
-          <button type="button" data-profile-rhythm-history onClick={onOpenRhythmHistory} className="mb-4 flex w-full min-h-[64px] items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-950/40 px-3 py-2.5 active:scale-[.98]">
-            <Trophy size={16} className="text-amber-300 shrink-0"/>
-            <span className="flex-1 min-w-0 text-left">
-              <b className="block text-[13px] font-black text-amber-100">モンヒロビート これまでの記録</b>
-              <small className="block text-[10px] text-amber-300">終わった週間ランキング・イベントの順位を見られます（{rhythmHistoryCount}件）</small>
+          <TapCard data-profile-rhythm-history onClick={onOpenRhythmHistory} className="mb-4 w-full min-h-[64px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-left">
+            <span className="flex items-center gap-2">
+              <span className="min-w-0 flex-1">
+                <b className="block text-[13px] font-black text-white">モンヒロビート これまでの記録</b>
+                <small className="block text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('終わった週間ランキングとイベントの順位')}</small>
+              </span>
+              <b className="shrink-0 text-[16px] font-black tabular-nums text-amber-200">{rhythmHistoryCount}<small className="ml-0.5 text-[11px] text-slate-400">件</small></b>
             </span>
-            <ChevronRight size={16} className="shrink-0 text-amber-400"/>
-          </button>
+          </TapCard>
         )}
         {/* 助手とのセッション(2026-11-07 ビート部マモリ): セッションLv.50 の札・Lv.100 の称号「セッションマスター」。公開の印が偽・まだだれも Lv.50 でないあいだは出さない */}
         {page==='records'&&onboarded&&!onboardingPreview&&typeof RhythmAssistSessionProfileBadges==='function'&&<RhythmAssistSessionProfileBadges/>}
@@ -89734,7 +89943,7 @@ function AssistantPeerMap({ metIds, onReplay, peerItems = null, onUseItem = null
   return (
     <div data-assistant-peer-map className="rounded-2xl border border-white/10 bg-slate-950/85 p-3">
       <p className={v2 ? 'text-[14px] font-black text-pink-200' : 'text-[12px] font-black text-pink-200'}>{v2 ? '🤝 助手どうしの友情Lv' : '助手どうしの関係図'}</p>
-      <p className={v2 ? 'mb-2 text-[11.5px] font-bold leading-snug text-slate-200' : 'mb-2 text-[9px] leading-tight text-slate-400'} style={v2 ? { wordBreak: 'auto-phrase' } : undefined}>助手どうしも仲良くなります。{assistantPeerLvLabel(3)} になった2人は線で結ばれます。ペアを押すと思い出アルバムが開きます。</p>
+      <p className={v2 ? 'mb-2 text-[11.5px] font-bold leading-snug text-slate-200' : 'mb-2 text-[10px] leading-tight text-slate-400'} style={v2 ? { wordBreak: 'auto-phrase' } : undefined}>助手どうしも仲良くなります。{assistantPeerLvLabel(3)} になった2人は線で結ばれます。ペアを押すと思い出アルバムが開きます。</p>
       {v2 && (<div data-assistant-peer-legend className="mb-2 rounded-xl border border-white/10 bg-slate-900/70 px-2.5 py-2">
         <p className="text-[11.5px] font-black text-slate-100">線の見方(太さ・色=友情Lv。数字は Lv)</p>
         <div className="mt-1 flex flex-wrap gap-1">
@@ -151196,6 +151405,7 @@ function MonsterHeroGame() {
   const [rhythmFloor3dPref,setRhythmFloor3dPref]=useState(()=>rhythmFloor3dPreference());
   const [rhythmPreparePref,setRhythmPreparePref]=useState(()=>rhythmPreparePreference());
   const [rhythmCanvasHitsPref,setRhythmCanvasHitsPref]=useState(()=>rhythmCanvasHitsPreference());
+  const [rhythmStageCanvasPref,setRhythmStageCanvasPref]=useState(()=>rhythmStageCanvasPreference());
   const [rhythmHitSparkPref,setRhythmHitSparkPref]=useState(()=>rhythmHitSparkPreference());
   const [rhythmJudgmentSnapPref,setRhythmJudgmentSnapPref]=useState(()=>rhythmJudgmentSnapPreference());
   // デバッグ設定を一度でも開いた端末だけ、設定の画面にも入口を出す(2026-10-16 社長「デバッグモードがわかりづらい」)。
@@ -173850,6 +174060,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <section data-rhythm-input-rec-panel className="mb-3 rounded-2xl border border-amber-400/40 bg-amber-950/20 p-3"><h3 className="text-xs font-black text-amber-200">入力の記録（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-amber-100/80">「入」にすると、モンヒロビートの演奏中の指の動き（時刻・位置・接触の幅）と判定の出来事を端末の中だけに記録します。名前などは入りません。ランキングには影響しません。演奏が終わったら下のボタンで最後の1曲分をコピーして送ってください。</p><div className="mt-2 flex gap-2">{[[true,'入'],[false,'切']].map(([value,label])=><button key={label} type="button" data-rhythm-input-rec-pref={value?'on':'off'} aria-pressed={rhythmInputRecOn===value} onClick={()=>{try{RHYTHM_INPUT_REC.setEnabled(value);setRhythmInputRecOn(RHYTHM_INPUT_REC.enabled());}catch{}}} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmInputRecOn===value?'bg-amber-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div><button type="button" data-rhythm-input-rec-copy onClick={async()=>{let text='';let sum=null;try{RHYTHM_INPUT_REC.close();text=RHYTHM_INPUT_REC.text();sum=RHYTHM_INPUT_REC.summary();}catch{}if(!text){setRhythmInputRecMsg('まだ記録がありません（「入」にしてから1曲演奏してください）');return;}const info=sum?`（指の動き ${sum.touches||0}件・判定 ${sum.judges||0}件）`:'';try{await navigator.clipboard.writeText(text);setRhythmInputRecMsg(`コピーしました${info}`);}catch{setRhythmInputRecMsg('コピーできませんでした');}}} className="mt-2 min-h-[40px] w-full rounded-xl border border-amber-300/50 bg-slate-900 text-[11px] font-black text-amber-100">最後の演奏の記録をコピー</button>{rhythmInputRecMsg&&<p data-rhythm-input-rec-msg className="mt-1 text-[10px] font-bold text-amber-100">{rhythmInputRecMsg}</p>}</section>
             <section data-rhythm-judgment-snap-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">判定の文字の大きさの変わり方（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">判定の文字（PERFECT など）は判定ごとに大きさが違い、今は 0.12秒かけてなめらかに大きさを変えています（そのあいだ毎コマ画面の組み直しが起きます）。「1度で」は大きさをすぐに変えます。弾む動き・色・光は変わりません。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（1度で）'],['on','1度で'],['off','なめらかに']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-judgment-snap-pref={value||'default'} aria-pressed={rhythmJudgmentSnapPref===value} onClick={()=>setRhythmJudgmentSnapPref(rhythmJudgmentSnapSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmJudgmentSnapPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             <section data-rhythm-canvas-hits-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">叩いたときの光の描き方（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「canvas」は、ノーツを叩いたときに判定ラインで弾ける光を、ノーツと同じ canvas へ描きます（WebGL の描き方で使っている絵と同じ）。既定は canvas です。「画面の要素」は今までの描き方（光の部品を画面の要素として動かす。発熱の元になっていた）です。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（canvas）'],['canvas','canvas'],['dom','画面の要素']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-canvas-hits-pref={value||'default'} aria-pressed={rhythmCanvasHitsPref===value} onClick={()=>setRhythmCanvasHitsPref(rhythmCanvasHitsSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmCanvasHitsPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
+            {/* 試作「動く物を1枚の板へ描く」(2026-12-05・30-rhythm-stage-canvas.jsx)。既定は切。社長が実機で前と比べるための切り替え */}
+            <section data-rhythm-stage-canvas-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">動く物を1枚の板へ描く</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「入」は、指で押した道の光を、画面の部品ではなくノーツと同じ板へ描きます（見た目は同じ）。全曲に効きます。既定は入です（2026-12-06 から）。「切」で前の描き方に戻ります。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（入）'],['on','入'],['off','切']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-stage-canvas-pref={value||'default'} aria-pressed={rhythmStageCanvasPref===value} onClick={()=>setRhythmStageCanvasPref(rhythmStageCanvasSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmStageCanvasPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             <section data-rhythm-prepare-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">演奏前の準備（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「する」は、曲の最初のコマで初めて起きていた重い仕事（道の大きさを測る・ノーツの絵を描く準備）を、曲の前の幕のあいだに済ませます。準備が済むまで幕は閉じません（最長6秒）。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（する）'],['on','する'],['off','しない']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-prepare-pref={value||'default'} aria-pressed={rhythmPreparePref===value} onClick={()=>setRhythmPreparePref(rhythmPrepareSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmPreparePref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             {/* ホールド・スライドを離した合図が遅れて届いたときに、離した時刻をどこまで戻すかの切り替え(2026-10-11 社長「たまに、ちゃんと押しているのに MISS」)。
                 標準は押した合図と同じ 0.08秒まで。社長の iPhone で「広く(0.3秒)」を試してから標準にするか決める。プレイヤーの通常プレイには出ないので更新履歴・ヘルプには載せない */}
