@@ -2611,6 +2611,7 @@ function RhythmMultiLiveBoard({ resolveIconUrl = null }) {
   const [ended, setEnded] = React.useState(false);
   const layRef = React.useRef(null);
   layRef.current = lay;
+  const passRef = React.useRef(0); // 前の知らせのときの自分の順位(0 … まだ)
   const paint = React.useCallback(() => {
     const v = RHYTHM_MULTI.liveView();
     if (!v || v.round !== round) return;
@@ -2619,6 +2620,18 @@ function RhythmMultiLiveBoard({ resolveIconUrl = null }) {
     if (!l) return;
     const order = rhythmMultiLiveOrder(people, v.rows);
     const vis = rhythmMultiLiveVisible(order, selfId, l.max);
+    // 抜いた・抜かれた(2026-12-05 r1205-066 ④-4)。3秒に1回の知らせで自分の順位が変わったときだけ、行を光らせる。
+    // 抜いた → 自分の行が金に光り、抜かれた人の行が沈む / 抜かれた → 自分の行が赤く光り、抜いた人の行が光る。観戦(自分がいない)は光らせない
+    const selfRank = order.indexOf(selfId) + 1;
+    const prev = passRef.current;
+    if (selfRank > 0 && prev > 0 && selfRank !== prev && typeof rhythmRestartAnimations === 'function') {
+      const flash = []; const rowOf = (id) => (rowRefs.current[id] || {}).row;
+      const up = selfRank < prev;
+      if (rowOf(selfId)) flash.push({ el: rowOf(selfId), attr: 'rhythmMultiPass', value: up ? 'up' : 'down' });
+      (up ? order.slice(selfRank, prev) : order.slice(prev - 1, selfRank - 1)).forEach((id) => { if (id !== selfId && rowOf(id)) flash.push({ el: rowOf(id), attr: 'rhythmMultiPass', value: up ? 'passed' : 'over' }); });
+      if (flash.length) rhythmRestartAnimations(flash);
+    }
+    passRef.current = selfRank;
     const step = l.land ? 22 : 28;
     people.forEach((p) => {
       const r = rowRefs.current[p.id];
@@ -2690,7 +2703,7 @@ function RhythmMultiLiveBoard({ resolveIconUrl = null }) {
             {src ? <BreederIcon src={src} id={p.icon} alt="" roundedClass="rounded-full" className="h-full w-full" /> : <span className="flex h-full w-full items-center justify-center text-[10px]">🎵</span>}
           </span>
         );
-        const rank = <b ref={keep('rank')} data-rhythm-multi-live-rank className="w-[9px] shrink-0 text-center text-[10px] font-black leading-none text-amber-200">1</b>;
+        const rank = <b ref={keep('rank')} data-rhythm-multi-live-rank className={`shrink-0 text-center font-black leading-none text-amber-200 ${self ? 'w-[11px] text-[13px]' : 'w-[9px] text-[10px]'}`}>1</b>;
         const name = <span className="min-w-0 flex-1 truncate text-[9px] font-black leading-none text-slate-100">{p.name}</span>;
         const score = <b ref={keep('score')} data-rhythm-multi-live-score className={`shrink-0 font-black leading-none tabular-nums text-white ${land ? 'text-[10px]' : 'text-[9.5px]'}`}>0</b>;
         // コンボは 🔥 と数だけ(「コンボ」と字で書くと、縦長の形で名前が1文字しか残らなかった)
@@ -3003,14 +3016,15 @@ function RhythmModeSelectStage({ notes = true }) {
 }
 // モンヒロバトルの「モード→難易度→ランキング」の画面の見出し。ScreenHead と同じ引数で、英字の小見出し(eyebrow)と
 // 題名を舞台の上へ載せる作りにしたもの(モンヒロビートのモードえらびの見出しと同じ並び)
-function BattleScreenHead({ eyebrow, title, accent = 'text-white', accentStyle = null, note = '', onBack = null, disabled = false, right = null }) {
+function BattleScreenHead({ eyebrow, title, accent = 'text-white', accentStyle = null, note = '', onBack = null, disabled = false, right = null, backLabel = '戻る' }) {
+  // 2026-12-05 r1205-045(AIっぽさをなくす): 題の上の英字の飾り(eyebrow)は出さない(引数は呼ぶ側のために残す)。戻るは「← + 言葉」・名前は 20px の1行。
+  //   高さは right の有無で変わらない(右の小ボタンは 32px で見出しの行に収まる。タブを替えても下の物が動かないように)
   return (
-    <header className="relative z-10 -mx-4 mb-1.5 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1">
-      {onBack && <button type="button" aria-label="戻る" onClick={onBack} disabled={disabled} className="min-h-[44px] min-w-[44px] shrink-0 rounded-xl text-lg font-black text-slate-300 active:scale-90 disabled:opacity-30">←</button>}
+    <header className="relative z-10 -mx-4 mb-1.5 flex h-[52px] shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2">
+      {onBack && <button type="button" aria-label={backLabel} onClick={onBack} disabled={disabled} className="flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">{backLabel}</span></button>}
       <div className="min-w-0 flex-1 leading-none">
-        <small className="block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300">{eyebrow}</small>
-        <b className={`block truncate text-lg font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`} style={accentStyle || undefined}>{title}</b>
-        {note && <small className="block truncate text-[9px] font-black text-slate-300/90">{note}</small>}
+        <b className={`block truncate text-xl font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`} style={accentStyle || undefined}>{title}</b>
+        {note && <small className="block truncate text-[10px] font-black text-slate-300/90">{note}</small>}
       </div>
       {right && <div className="shrink-0">{right}</div>}
     </header>
