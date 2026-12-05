@@ -313,7 +313,8 @@ function BreederMarketScreen({
 
       {/* マーケットの入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は絵文字 + 名前 + 説明 + 所持 + 「›」の同じ札が4つと、
           紫〜水色のぼかしだった。市場の絵(HOME の看板の原本)を主役に置き、入口は屋台と同じ木の板にした:
-          いちばん使うダイヤショップ(大きい板・円盤石の絵)→ 交換所(小さい板)。所持は板の一言に1行で出す。
+          いちばん使うダイヤショップ(大きい板・ダイヤの印)→ 交換所(小さい板)。
+          ダイヤショップの板の絵は、ゲームでダイヤを表す決まった印 💎(所持ダイヤと同じ)。円盤石は中の品の絵なので板には使わない(2026-12-06 社長 r1206-003 追記1)。所持は板の一言に1行で出す。
           板の字は短くし、正式な名前は aria-label に渡す(読み上げ・検査・撮る道具はそれで探す)。押した先は前と同じ。部品は 41-place-ui.jsx */}
       {!marketSection&&<PlaceHero src="images/home/market-scene.webp" pos="50% 42%" className="short w-full max-w-md mx-auto" data-market-hero/>}
       {!marketSection&&(()=>{
@@ -328,7 +329,7 @@ function BreederMarketScreen({
         return <div data-market-top className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`}>
           <div data-market-top-list>
             <PlaceRow cols={1}>
-              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',<img src="images/disc-icons/disc-stone-base.PNG" alt="" draggable={false} style={{transform:'scale(1.35)'}}/>)}
+              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',<span aria-hidden="true" style={{fontSize:'clamp(26px,9vw,34px)',lineHeight:1}}>{MARKET_CURRENCY_META.diamond.emoji}</span>)}
             </PlaceRow>
             <PlaceRow cols={shops.length<=3?shops.length:2}>{shops.map(x=>tile(x,'small'))}</PlaceRow>
           </div>

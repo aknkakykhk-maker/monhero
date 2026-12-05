@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6f08a7a429f9530b
+// source-sha256: 65555e0c07f37ffb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -77825,14 +77825,13 @@ function BreederMarketScreen({
       label: 'ダイヤショップ',
       short: 'ダイヤショップ',
       sub: `所持 ${compactCount(gold)}`
-    }, 'big', React.createElement("img", {
-      src: "images/disc-icons/disc-stone-base.PNG",
-      alt: "",
-      draggable: false,
+    }, 'big', React.createElement("span", {
+      "aria-hidden": "true",
       style: {
-        transform: 'scale(1.35)'
+        fontSize: 'clamp(26px,9vw,34px)',
+        lineHeight: 1
       }
-    }))), React.createElement(PlaceRow, {
+    }, MARKET_CURRENCY_META.diamond.emoji))), React.createElement(PlaceRow, {
       cols: shops.length <= 3 ? shops.length : 2
     }, shops.map(x => tile(x, 'small')))));
   })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
