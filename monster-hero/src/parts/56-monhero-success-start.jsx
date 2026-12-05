@@ -484,7 +484,7 @@ const MSX_AID_FEAT = Object.freeze({
       'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる',
       'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる',
     ],
-    pics: [['images/guide/monsuc-b3-arr.jpg', '上がる能力を選び直す']],
+    pics: [['images/guide/monsuc-b3-arr2.jpg', '上がる能力を選び直す']],
   }),
   kiki: Object.freeze({
     short: (SUC) => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,

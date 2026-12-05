@@ -36,11 +36,18 @@
 const CHANGELOG = [
   // 声援・一撃入魂の吹き出しを決め台詞と効き目だけに(2026-12-05 社長・r1205-037)
   {
-    date: "2026-12-05 14:12", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3', helpId:'success-aid-skills',
+    date: "2026-12-05 14:54", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3', helpId:'success-aid-skills',
     title:'声援・一撃入魂の演出が見やすくなりました',
     items:[
       'みゅあの「キラキラ声援」・ききの「一撃入魂」の演出では、決め台詞と効き目だけを出すようにしました。',
       'その場の一言は、演出のあとの結果の場面で、助手の吹き出しに出ます。',
+    ],
+  },
+  // ヘルプの吹き出し、ももすけ・ドラの口調(2026-12-05 社長 r1205-035)
+  {
+    date: "2026-12-05 14:47", type:'update', status:'new', title:'ヘルプの吹き出しで、ももすけとドラもその子らしい言葉で話すようになりました',
+    items:[
+      'ヘルプの吹き出しが、ももすけ・ドラを選んでいるときは、その子の口調になりました',
     ],
   },
   // ヘルプの吹き出しを助手ごとの口調に(2026-12-05 社長 r1205-035。help.js の assistantBy)
