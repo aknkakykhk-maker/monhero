@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 664d6b0e6eb88f1a
+// generated-sha256: 3ad80d96f2786b0c
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6691,10 +6691,16 @@ const Audio_ = (() => {
     "audio/se-bt-blade-1.mp3": "97cf36993d66",
     "audio/se-bt-blade-2.mp3": "e8e24a090a2a",
     "audio/se-bt-blade-3.mp3": "391510f19a72",
+    "audio/se-bt-card-pick.mp3": "0430ecc6a8e0",
+    "audio/se-bt-card-play.mp3": "048c7759e14c",
+    "audio/se-bt-crit.mp3": "34ff242e5f7a",
     "audio/se-bt-elec-charge.mp3": "6fa9e08ca759",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
+    "audio/se-bt-guard.mp3": "4974ffcaffb4",
     "audio/se-bt-jab.mp3": "9fcad22b6e85",
+    "audio/se-bt-ko.mp3": "6ced2b52421f",
+    "audio/se-bt-lose.mp3": "6dc96144e777",
     "audio/se-bt-magic-cast.mp3": "0d6f9290459c",
     "audio/se-bt-magic-hit.mp3": "723033baf76a",
     "audio/se-bt-punch.mp3": "1665e058142a",
@@ -20523,6 +20529,9 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   magicCast: 'audio/se-bt-magic-cast.mp3', magicHit: 'audio/se-bt-magic-hit.mp3',
   blade1: 'audio/se-bt-blade-1.mp3', blade2: 'audio/se-bt-blade-2.mp3', blade3: 'audio/se-bt-blade-3.mp3',
   elecCharge: 'audio/se-bt-elec-charge.mp3', thunder: 'audio/se-bt-thunder.mp3',
+  // 勝ち負け・操作音(battleFxRenewUiSe)
+  ko: 'audio/se-bt-ko.mp3', crit: 'audio/se-bt-crit.mp3', lose: 'audio/se-bt-lose.mp3',
+  cardPick: 'audio/se-bt-card-pick.mp3', cardPlay: 'audio/se-bt-card-play.mp3', guard: 'audio/se-bt-guard.mp3',
 });
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
 //   size = 敵の丸枠(slot なら枠)の幅に対する倍率・x/y = ずれ(倍率と同じ単位)・rot = 回す角度・loop = コマを回し続ける(溜め)
@@ -20666,6 +20675,37 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
   );
 };
 
+// ==== 勝ち負け・操作音(ステップ2・社長「勝ち負けの演出・操作音も新しく」) ====
+// 鳴らしたら true(呼ぶ側は今までの合成音を鳴らさない)。公開の印が切なら何もせず false
+//   ko 敵を倒した / crit 会心 / lose 負け・リタイアの画面 / cardPick カードを選ぶ / cardPlay カードを出す / guard ガード
+const battleFxRenewUiSe = (name) => {
+  if (!battleFxRenewOn() || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
+  const src = BATTLE_FX_RENEW_SE[name];
+  if (!src) return false;
+  try { Audio_.playSeFile(src); } catch (e) {}
+  return true;
+};
+// 敵を倒した瞬間: 画面全体の白い光のかわりに、敵の上で大きな星形のはじけと衝撃の輪(公開の印が入っているときだけ。41 の EnemyDefeatFx が呼ぶ)
+const BattleFxRenewKoBurst = () => {
+  const [pos, setPos] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-attack-target]') : null;
+    if (!el) { setPos(null); return; }
+    const r = el.getBoundingClientRect();
+    setPos({ x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.max(90, Math.min(r.width, 170)) });
+  }, []);
+  if (!pos) return null;
+  return (
+    <div data-battle-fx-renew="ko" aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 68000 }}>
+      <style>{BATTLE_FX_RENEW_CSS + `[data-btfx-ko-ring]{position:absolute;border-radius:50%;border:4px solid rgba(254,240,138,.95);box-shadow:0 0 14px rgba(251,191,36,.9);opacity:0;animation:btfxKoRing 520ms ease-out 40ms forwards}
+@keyframes btfxKoRing{0%{opacity:0;transform:scale(.3)}20%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+@media (prefers-reduced-motion: reduce){[data-btfx-ko-ring]{display:none}}`}</style>
+      <i data-btfx-ko-ring style={{ left: pos.x - pos.w / 2, top: pos.y - pos.w / 2, width: pos.w, height: pos.w }}/>
+      <BattleFxRenewSprite k="toon-star" x={pos.x} y={pos.y} size={pos.w * 1.9} delay={0} dur={560} rot={8}/>
+    </div>
+  );
+};
+
 // ---- part: 24-battle-hit-feel.jsx ----
 // バトルの「手ごたえ」(2026-11-11 社長が選んだ形: 案A キレを土台 + 会心と撃破だけ案B ドカン + 効果の知らせは案C の札。
 // 「当たりの間は入れる・設定で切れる・はじめは入」)。資料: docs/progress/battle-feel/README.md
@@ -20779,7 +20819,10 @@ function BattleHitFeel({ popups, enemyHp, speed = 1, stopOn = true, shakeOn = tr
 
     if (tier === 'crit') {
       // 会心(案B): 白い光・光の筋・金の輪・「会心!!」・舞台が少し寄る。画面全体の揺れは今までどおり 60-app が出す
-      if (richOn) { flash('width:4000px;height:4000px;margin-left:-2000px;margin-top:-2000px;background:#fff;', .42, 150); burst('#fde047', 12, 80); }
+      // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、画面全体の白をやめて敵のまわりの金の光にする
+      const renewOn = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
+      if (richOn) { if (renewOn) flash('width:240px;height:240px;margin-left:-120px;margin-top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(254,240,138,.85) 0%,rgba(251,191,36,.35) 40%,rgba(251,191,36,0) 70%);', .8, 200);
+        else flash('width:4000px;height:4000px;margin-left:-2000px;margin-top:-2000px;background:#fff;', .42, 150); burst('#fde047', 12, 80); }
       ring('#fde047', 80, 2.6);
       stamp('会心!!', '#fde047', 20, -44, -108, 620);
       if (shakeOn) run(stage, [{ scale: '1.07' }, { scale: '1' }], { duration: 240, fill: 'none' });
@@ -43687,7 +43730,8 @@ const EnemyDefeatFx = ({ fx }) => {
   if (!fx) return null;
   return (
     <div key={fx.key} data-enemy-defeat-fx aria-hidden="true">
-      <div className="mh-defeat-flash"/>
+      {/* 一新の演出(24-battle-fx-renew.jsx)が入っているときは、画面全体の白い光のかわりに敵の上ではじける */}
+      {typeof battleFxRenewOn === 'function' && battleFxRenewOn() ? <BattleFxRenewKoBurst/> : <div className="mh-defeat-flash"/>}
       <div className={`mh-waveintro mh-defeat${fx.boss ? ' mh-defeat-boss' : ''}`}>
         <div className="mh-waveintro-line"/>
         <div className="mh-waveintro-body">
@@ -53400,6 +53444,8 @@ function GameOverScreen({
   finalRewardSummary, handleRetry, masuRegisterButtonNode, resultActionPending, returnToHome,
   runHighlights, runMode, runResultActionOnce, score,
 }) {
+  // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、開いたときに1回だけ下がる音
+  React.useEffect(() => { if (typeof battleFxRenewUiSe === 'function') battleFxRenewUiSe('lose'); }, []);
   return (
 <div className="mh-game-over-screen fixed inset-0 flex flex-col items-center text-center" style={{position:'fixed',inset:0,zIndex:80000,backgroundColor:'rgba(0,0,0,0.97)'}}><span aria-hidden="true" className="mh-end-vignette"/><div className="mh-game-over-head relative z-10 shrink-0 flex flex-col items-center"><Skull size={48} className="mh-end-skull text-red-700 mb-3"/><h2 className="mh-end-title text-2xl font-black italic text-white uppercase">敗 北</h2>{!isQuickMode(runMode)&&<div className="mh-end-score bg-white/5 border border-white/10 rounded-2xl p-4 mb-3 mt-3 w-full max-w-xs"><div className="text-3xl font-mono font-black text-white"><FitNumber finalText={Number(score).toLocaleString()}><TrainingCountUp from={0} to={score} delay={500} duration={1000} format={v=>v.toLocaleString()}/></FitNumber></div></div>}</div><div className="flex-1 min-h-0 w-full flex flex-col items-center overflow-y-auto mh-scroll"><div className="m-auto w-full flex flex-col items-center">{masuRegisterButtonNode()}{finalRewardSummary&&<RewardSummaryCard summary={finalRewardSummary}/>}{runHighlights.rankingFailed&&<RankingFailedNote/>}<div className="w-full max-w-xs mx-auto mt-3 text-left"><AssistantBubble scene="resultLose" condition={runHighlights.firstLose?'firstLose':null} compact/></div></div></div><div className="mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"><button onClick={()=>runResultActionOnce(handleRetry)} disabled={resultActionPending} className="w-full bg-red-600 text-white py-4 rounded-2xl font-black text-lg uppercase shadow-2xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><RotateCcw size={20}/> {resultActionPending?'処理中…':'再挑戦'}</button><button onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} className="w-full bg-slate-800 text-slate-400 py-3 rounded-2xl font-black text-sm uppercase disabled:opacity-50 disabled:cursor-not-allowed">トップへ</button></div></div>
   );
@@ -53409,6 +53455,8 @@ function GaveUpScreen({
   finalRewardSummary, handleRetry, masuRegisterButtonNode, resultActionPending, returnToHome,
   runMode, runResultActionOnce, score,
 }) {
+  // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、開いたときに1回だけ下がる音
+  React.useEffect(() => { if (typeof battleFxRenewUiSe === 'function') battleFxRenewUiSe('lose'); }, []);
   return (
 <div className="mh-game-over-screen fixed inset-0 flex flex-col items-center text-center" style={{position:'fixed',inset:0,zIndex:80000,backgroundColor:'rgba(0,0,0,0.97)'}}><div className="mh-game-over-head shrink-0 flex flex-col items-center"><Flag size={48} className="mh-end-flag text-slate-400 mb-3"/><h2 className="mh-end-title text-2xl font-black italic text-white uppercase">リタイア</h2>{!isQuickMode(runMode)&&<div className="mh-end-score bg-white/5 border border-white/10 rounded-2xl p-4 mb-3 mt-3 w-full max-w-xs"><div className="text-3xl font-mono font-black text-white"><FitNumber finalText={Number(score).toLocaleString()}><TrainingCountUp from={0} to={score} delay={500} duration={1000} format={v=>v.toLocaleString()}/></FitNumber></div></div>}</div><div className="flex-1 min-h-0 w-full flex flex-col items-center overflow-y-auto mh-scroll"><div className="m-auto w-full flex flex-col items-center">{masuRegisterButtonNode()}{finalRewardSummary&&<RewardSummaryCard summary={finalRewardSummary}/>}<div className="w-full max-w-xs mx-auto mt-3 text-left"><AssistantBubble scene="resultRetire" compact/></div></div></div><div className="mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"><button onClick={()=>runResultActionOnce(handleRetry)} disabled={resultActionPending} className="w-full bg-red-600 text-white py-4 rounded-2xl font-black text-lg uppercase shadow-2xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><RotateCcw size={20}/> {resultActionPending?'処理中…':'再挑戦'}</button><button onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} className="w-full bg-slate-800 text-slate-400 py-3 rounded-2xl font-black text-sm uppercase disabled:opacity-50 disabled:cursor-not-allowed">トップへ</button></div></div>
   );
@@ -151434,7 +151482,7 @@ function MonsterHeroGame() {
   // 効果音と、少し遅れて(動きが敵に届くころ)画面を大きく揺らす。見た目だけで待ち時間は足さない。
   // 閃光・衝撃の輪・暗転・技名の帯は 24-battle-fx.jsx の SpecialMoveFx が出す
   const specialMoveImpact = useCallback(() => {
-    Audio_.se.crit();
+    (battleFxRenewUiSe('crit')||Audio_.se.crit());
     setTimeout(() => triggerShake(true), battleMs(240));
   }, [battleMs, triggerShake]);
   // ★待ちは「そのランのもの」。片付けられたあとに目を覚ました待ちは、そこで止まる。
@@ -164793,7 +164841,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       // ★併用できないEXを使った子は tacticsUsableSlots が外すので、ここで別に見なくてよい
       const isSelectable=(tacticsMode?usable.length>0:remainingGuts>=curGuts) && actionUsed<cardLimit;
       if(isSelectable){
-        Audio_.se.card();
+        if(!battleFxRenewUiSe('cardPick')) Audio_.se.card();
         setSelectedCards(p=>[...p,i]);
         focus(c);
         // 使える子が1体しかいないときは選ぶ手間を省く(WAVE1は勇者モンだけなので毎回これになる)
@@ -164810,7 +164858,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const c=hand[cardIndex]; if(!c||discardCards.includes(cardIndex)) { setFocusedCard(null); return; }
     const wasSelected=selectedCards.includes(cardIndex);
     if(actionUsed-(wasSelected?1:0)>=cardLimit){ setFocusedCard(null); return; }
-    Audio_.se.card();
+    if(!battleFxRenewUiSe('cardPlay')) Audio_.se.card();
     if(wasSelected){
       setSelectedCards(p=>p.filter(x=>x!==cardIndex));
       setCardAssignments(p=>{const n={...p}; delete n[cardIndex]; return n;});
@@ -164850,7 +164898,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(remainingGuts<curGuts){ setFocusedCard(null); return; }
           if(assignedCount>=maxUses){ setFocusedCard(null); return; }
         }
-        Audio_.se.card();
+        if(!battleFxRenewUiSe('cardPlay')) Audio_.se.card();
         setSelectedCards(p=>[...p,cardIndex]);
         setCardAssignments(p=>({...p,[cardIndex]:slotIdx}));
         setPendingCard(null);
@@ -164863,7 +164911,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const otherGuts=selectedCards.filter(idx=>idx!==cardIndex).reduce((sum,idx)=>sum+selectedCardGuts(idx),0);
           if(otherGuts+getCardGuts(c,slotIdx)>guts){ setFocusedCard(null); return; }
         }
-        Audio_.se.card();
+        if(!battleFxRenewUiSe('cardPlay')) Audio_.se.card();
         setCardAssignments(p=>({...p,[cardIndex]:slotIdx}));
         if(pendingCard===cardIndex) setPendingCard(null);
         setFocusedCard(null);
@@ -165212,6 +165260,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // 倒した瞬間に閃光と敵が消える動き(data-enemy-down)。「VICTORY!」は敵が消えたあとに出す(70-bootstrap の .mh-defeat の delay)。
     // 待ち時間は、消える0.6秒＋VICTORY!の1秒に合わせる
     if(defeatFxOn) setDefeatFx({name:enemy?.name||'敵',boss:wave>=10,key:Date.now()});
+    battleFxRenewUiSe('ko'); // 一新の演出(公開の印が入っているときだけ鳴る)
     // 裏クイックがクリスマスのイベントページ・事件簿で回っているあいだは鳴らさない(ジングルは曲を止めるので、事件簿の曲が途切れる・r1126-072)
     //   MFバトルカードの画面で裏の周回が回っているあいだも鳴らさない(ジングルがカードの曲を止める・台帳 r1126-101 追記2)
     if ((!autoBattleRef.current || bgmArrangement.autoVictoryJingle === 'on') && !(runBackgroundAllowedRef.current && (isXmasQuietScreen(gameStateNowRef.current) || isCardRunScreen(gameStateNowRef.current)))) Audio_.playJingle('victory');
@@ -165560,7 +165609,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         if(fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
           const hitAt = battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill)));
           const big = fxSkill!=='rush';
-          setTimeout(()=>{ triggerShake(big); if(big) Audio_.se.crit(); }, hitAt);
+          setTimeout(()=>{ triggerShake(big); if(big) (battleFxRenewUiSe('crit')||Audio_.se.crit()); }, hitAt);
         }
         await battleWait(fxMs);
         setEnemyAttackAnim(false);
@@ -165813,7 +165862,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               const impact={};
               Object.entries(slotFx).forEach(([key,fx])=>{ if(fx?.guard) impact[key]=(Number(fx.dmg)||0)>0?'break':'block'; });
               showGuardImpact(impact);
-              setGuardFx(true); Audio_.se.guard(); triggerShake(); await battleWait(450); setGuardFx(false);
+              setGuardFx(true); if(!battleFxRenewUiSe('guard')) Audio_.se.guard(); triggerShake(); await battleWait(450); setGuardFx(false);
             }
             currentHp=commitTacticsUnits(units);
             // ★減ったぶん・受け止めたぶん・戻ったぶんは、**枠ごとに出している**ので
@@ -165851,7 +165900,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const diff=rushGuard?(rushGuard.taken>0?-rushGuard.taken:rushGuard.saved):guardValue-incomingBeforeTurnReduction;
           // キーンと弾くガード演出。既存5モードのガードはパーティ全体なので、全員の枠のバリアに結果を出す
           showGuardImpact(Object.fromEntries(slots.map((s, i) => [i, s]).filter(([, s]) => s).map(([i]) => [i, diff<0?'break':'block'])));
-          setGuardFx(true); Audio_.se.guard(); triggerShake();
+          setGuardFx(true); if(!battleFxRenewUiSe('guard')) Audio_.se.guard(); triggerShake();
           await battleWait(550); setGuardFx(false);
           if (diff<0) { const fd=applyImmediateTakenReduction(Math.abs(diff)); const remainingHp=calculateRemainingHp(currentHp,fd); currentHp=remainingHp; addPopup(`貫通! -${fd}`,'hero','text-pink-600 text-3xl font-black drop-shadow-lg'); setHp(remainingHp); await battleWait(1000); }
           else { const gGain=Math.floor(diff*0.1); currentHp=Math.min(liveEffectiveMaxHp(),currentHp+diff); setHp(currentHp);
@@ -166270,9 +166319,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     if (hamCounterFxDoneRef.current) skipHamCounterFx();
     setHamCounterFx({ key: Date.now(), tier, name: fx.name, mult: fx.mult, counter: fx.counter, slotIndex: slotIdx, ms,
       monId: mon && mon.id, imgUrl: mon && mon.imgUrl, colors: mon && mon.colors, monName: (mon && (mon.masuName || mon.name)) || 'ハム' });
-    if (tier === 'cross') { Audio_.se.crit(); triggerShake(false); }
-    else if (tier === 'full') { Audio_.se.special(); triggerShake(true); setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.22)); }
-    else { Audio_.se.special(); triggerShake(true); setTimeout(() => { Audio_.se.crit(); triggerShake(true); }, Math.round(ms * 0.28)); setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.36)); }
+    if (tier === 'cross') { (battleFxRenewUiSe('crit')||Audio_.se.crit()); triggerShake(false); }
+    else if (tier === 'full') { Audio_.se.special(); triggerShake(true); setTimeout(() => (battleFxRenewUiSe('crit')||Audio_.se.crit()), Math.round(ms * 0.22)); }
+    else { Audio_.se.special(); triggerShake(true); setTimeout(() => { (battleFxRenewUiSe('crit')||Audio_.se.crit()); triggerShake(true); }, Math.round(ms * 0.28)); setTimeout(() => (battleFxRenewUiSe('crit')||Audio_.se.crit()), Math.round(ms * 0.36)); }
     hamCounterFxDoneRef.current = resolve;
     hamCounterFxTimerRef.current = setTimeout(skipHamCounterFx, ms);
     // クロスは見せるだけで待たない(文字と揺れは時間で消える)
@@ -166681,7 +166730,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           }
         }
       }
-      if (card.type==='guard') { Audio_.se.guard(); guardTypeInTurn='guard'; currentTurnGuardFlat+=GUARD_EVOLUTION[guardLevel].flat*effMul; currentTurnGuardMult+=GUARD_EVOLUTION[guardLevel].mult*effMul; addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*effMul,GUARD_EVOLUTION[guardLevel].mult*effMul,guardCardWeight(card)); }
+      if (card.type==='guard') { if(!battleFxRenewUiSe('guard')) Audio_.se.guard(); guardTypeInTurn='guard'; currentTurnGuardFlat+=GUARD_EVOLUTION[guardLevel].flat*effMul; currentTurnGuardMult+=GUARD_EVOLUTION[guardLevel].mult*effMul; addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*effMul,GUARD_EVOLUTION[guardLevel].mult*effMul,guardCardWeight(card)); }
       else if (card.type==='weak_guard') { if(guardTypeInTurn!=='guard') guardTypeInTurn='weak_guard'; currentTurnGuardFlat+=(GUARD_EVOLUTION[guardLevel].flat*0.5*effMul); currentTurnGuardMult+=(GUARD_EVOLUTION[guardLevel].mult*0.5*effMul); addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*0.5*effMul,GUARD_EVOLUTION[guardLevel].mult*0.5*effMul,guardCardWeight(card)); }
       // 払うのは「使う子」。新モード以外は今までどおりパーティのガッツから引く
       const cardCost=getCardGuts(card,slotIdx);
@@ -167228,8 +167277,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               }else{
                 // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす(会心はその上に今までの会心の音も重ねる)。ほかは今までどおり
                 if(hit.isSpecial) Audio_.se.special();
-                else if(battleFxRenewPlaySe(battleFxRenewKindOf({motion, skillName: themeHit.skillName, ...(themeHit.isUnique?{charge:false}:{})}, slots[animSlot]?.id), battleMs)) { if(hit.isCrit) Audio_.se.crit(); }
-                else if(hit.isCrit) Audio_.se.crit(); else Audio_.se.attack();
+                else if(battleFxRenewPlaySe(battleFxRenewKindOf({motion, skillName: themeHit.skillName, ...(themeHit.isUnique?{charge:false}:{})}, slots[animSlot]?.id), battleMs)) { if(hit.isCrit) (battleFxRenewUiSe('crit')||Audio_.se.crit()); }
+                else if(hit.isCrit) (battleFxRenewUiSe('crit')||Audio_.se.crit()); else Audio_.se.attack();
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion==='pandoraDualThunder'?900:(motion==='arkHolyRain'?ARK_HOLY_RAIN_MOTION_MS:(motion==='miaSongNotes'?MIA_SONG_NOTES_MOTION_MS:(motion==='floatStab'?650:(motion==='waterBurst'?WATER_BURST_MOTION_MS:450))))));
               }
             }

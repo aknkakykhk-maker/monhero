@@ -69,7 +69,7 @@ const battleAnims = (atkMotion, isUnique, monId = 'TestMon', skillName = null) =
     // 固有技を放った瞬間の衝撃(効果音と画面の揺れ)は見た目だけなので、何もしない関数にしておく
     specialMoveImpact: ()=>{},
     // 一新した技の音(24-battle-fx-renew.jsx)も見た目と音だけ。鳴らさず「替えていない」扱い(false)にして、今までの流れを通す
-    battleFxRenewKindOf: ()=>null, battleFxRenewPlaySe: ()=>false, battleMs: (ms)=>ms,
+    battleFxRenewKindOf: ()=>null, battleFxRenewPlaySe: ()=>false, battleFxRenewUiSe: ()=>false, battleMs: (ms)=>ms,
   };
   vm.createContext(env);
   vm.runInContext(babel.transformSync(`(async()=>{\n${battleLoop}\n})().then(()=>{globalThis.__done=true;},e=>{globalThis.__err=e;});`).code, env);
