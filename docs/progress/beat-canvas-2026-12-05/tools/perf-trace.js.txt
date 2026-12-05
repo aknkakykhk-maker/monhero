@@ -37,7 +37,7 @@ const BOT = arg('bot', '1') !== '0';
 const INVAL = arg('inval', '0') === '1';
 const SET = (() => { try { const v = JSON.parse(arg('set', '{}')); return v && typeof v === 'object' ? v : {}; } catch { return {}; } })();
 const LS = (() => { try { const v = JSON.parse(arg('ls', '{}')); return v && typeof v === 'object' ? v : {}; } catch { return {}; } })();
-const W = LAND ? 844 : 390, H = LAND ? 390 : 844;
+const W = Number(arg('vw', 0)) || (LAND ? 844 : 390), H = Number(arg('vh', 0)) || (LAND ? 390 : 844);   // --vw 320 --vh 568 … 小さい画面(見た目の決まりの確かめ)
 const req = (m) => { try { return require(path.join(ROOT_DEFAULT, 'tools/node_modules', m)); } catch { return require(m); } };
 const { chromium } = req('playwright');
 const { createFakeSupabase } = require(path.join(ROOT_DEFAULT, 'tools/playbot/lib/fake-supabase.js'));
