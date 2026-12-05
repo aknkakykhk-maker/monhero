@@ -237,3 +237,52 @@ Tailwind のクラスで形を上書きしない(幅と並びだけ `style` / `c
 - `TapCard` の右下 18px は角の印が乗る。右端の値は `paddingRight: 10px` 取る
 - いまの `mh-button`・`.go`・`AluGo`・`AluBtn` は、その画面を置き換えるときに上の部品へ替える(置き換える順: `docs/progress/ui-rules-buttons-2026-12-05/README.md`)。新しい画面は最初から上の部品で作る
 - 撮り直す: `node tools/ui/game-buttons-shoot.js`(はみ出し・44px より低いボタンも測る)
+
+## 11. 場所の絵を主役にする入口(§0b の 1・2・9)
+
+部品は `monster-hero/src/parts/41-place-ui.jsx`、見た目は `index.html` の `.mhp-*`。手本は神殿(`60-app.jsx` の `gameState==='TEMPLE'`)。
+前と後の止め絵と真似る手順: `docs/progress/ui-rules-model-screens-2026-12-05/README.md`。
+
+| 部品 | CSS | 役 |
+| --- | --- | --- |
+| `PlaceHero` | `.mhp-hero` | その場所の絵(見出しのすぐ下・一覧の外に置く) |
+| `PlaceTile` | `.mhp-tile`(素材 `.stone` `.wood` `.navy` / 形 `.big` `.step` `.small`) | 入口の板(面・ふち・下のべた影。押すと沈む。「›」なし) |
+| `PlaceRow` | `.mhp-row` | 板を横に並べる行(`cols` = 2〜4) |
+| `PlaceSteps` | `.mhp-steps` | 階段(中の `shape="step"` の板が左から順に高くなる。2〜4段) |
+| `PlacePair` | `.mhp-pair` | 板の絵: 2つの顔を重ねる |
+
+```jsx
+<div data-mh-screen className={SCREEN_SHELL_CLASS}>
+  <ScreenHead title="神殿" onBack={returnToHome} backLabel="HOMEへ戻る"/>
+  <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="temple" compact/></div>
+  {/* 場所の絵は一覧の外(横の低い画面では左の列の残りを埋める) */}
+  <PlaceHero src="images/home/temple-scene.webp" pos="50% 55%" className="w-full max-w-md mx-auto"/>
+  <div className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS}`}>
+    {/* いちばん使う1〜2つ: 大きい板・絵つき */}
+    <PlaceRow cols={2}>
+      <PlaceTile tone="stone" shape="big" pic={<img src="images/disc-icons/disc-stone-base.PNG" alt=""/>} label="再生" sub="命を生み出す" onClick={toRegen}/>
+      <PlaceTile tone="stone" shape="big" pic={<PlacePair a="images/monster-icons/face/mocchi.png" b="images/monster-icons/face/tiger.png"/>} label="合体" sub="2体をひとつに" onClick={toFusion}/>
+    </PlaceRow>
+    {/* 順番に意味がある物: 階段(Lv上限が高くなる順) */}
+    <PlaceSteps>
+      <PlaceTile tone="stone" shape="step" label="限界突破" sub={`Lv${MAX_MASU_LEVEL_CAP}まで`} onClick={toRebirth}/>
+      <PlaceTile tone="stone" shape="step" label="超越" sub={`Lv${TRANSCEND_LEVEL_CAP}まで`} onClick={toTranscend}/>
+      <PlaceTile tone="stone" shape="step" label="魂格進化" sub={`Lv${SOUL_RANK_LEVEL_CAP}まで`} onClick={toSoulRank}/>
+    </PlaceSteps>
+    {/* 残り: 小さい板(320 幅で3つまで) */}
+    <PlaceRow cols={3}>
+      <PlaceTile tone="stone" label="お布施" sub="ダイヤで経験値" onClick={toOffering}/>
+      …
+    </PlaceRow>
+  </div>
+</div>
+```
+
+- **素材の色**は `tone`(石 `stone`・木 `wood`・紺 `navy`)。新しい素材は `.mhp-tile.<名前>` に `--pt-face` `--pt-edge` `--pt-under` `--pt-ink` `--pt-sub` `--pt-pic` の6つを足す(形は足さない)
+- `label` は 16px(大きい板)/ 13px、`sub` は 11px / 10px の1行。**320 幅で大きい板の `sub` は全角7字まで**(それより長い言葉は短く言い換える)
+- `pic` は絵がある物だけ。無い物は渡さない(字だけの板になる)。`shape="step"` と `"small"` は絵を持たない
+- 板は下に影のぶんの余白(4px)を自分で持つ。行のあいだは `PlaceRow` が 8px 取る。`mb-*` を足さない
+- 低い縦の画面(高さ 640px まで)は絵が自動で低くなり、板が最初から見える。横の低い画面は絵が左の列に入る
+- 検査の目印(`data-*`・目印のクラス)は `PlaceTile` にそのまま渡せる(残りの属性は `<button>` に渡る)
+- モンサク(`.msx`)の中で `PlateButton` を使うときは、`index.html` の `.msx .mhg-plate` の決まりが形を守る(`.msx button{padding:0}` に負けない)
+
