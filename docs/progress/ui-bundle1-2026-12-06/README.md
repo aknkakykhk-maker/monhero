@@ -89,3 +89,25 @@
 | 手に入れたもの: 💎 の水色の帯のヒント | 注の1行 |
 
 撮る場面を足した: `visual-shoot.js --only reward-receipt,confirm-sheet`(`tools/browser/visual-scenes.js`)。
+
+## プロフィールの中の頁: 記録・助手・見た目(`56-screen-profile.jsx` の `page==='records'|'assistant'|'looks'`)
+
+| | 前 390 | 後 390 | 前 320 | 後 320 |
+| --- | --- | --- | --- | --- |
+| 記録 | ![](shots/profile-records-390-before.webp) | ![](shots/profile-records-390-after.webp) | ![](shots/profile-records-320-before.webp) | ![](shots/profile-records-320-after.webp) |
+| 助手 | ![](shots/profile-assistant-390-before.webp) | ![](shots/profile-assistant-390-after.webp) | ![](shots/profile-assistant-320-before.webp) | ![](shots/profile-assistant-320-after.webp) |
+| 見た目 | ![](shots/profile-looks-390-before.webp) | ![](shots/profile-looks-390-after.webp) | ![](shots/profile-looks-320-before.webp) | ![](shots/profile-looks-320-after.webp) |
+
+| AIっぽかった所 | 直し方 |
+| --- | --- |
+| 記録: モードの札の頭の絵文字(🏆⚡🎓🔥🧬)・札ごとに違う色のふち | 絵文字を外し、ふちは1色。モードの色は札の左の細い線と値の字だけ。札そのものを押す `TapCard`(角の印) |
+| 記録: 「モードをタップすると詳しい記録を確認できます」 | 消した(押せることは角の印で分かる) |
+| 記録: ビートの履歴の金の札・トロフィーの線のアイコン・「›」・長い説明 | 静かな札 + 件数を数字の主役(16px)に。説明は1行 |
+| 記録: モンヒロビートの実績表の 8〜9px の字・長い説明 | 10〜11px・説明は1行に |
+| 助手: 仲良し度のゲージのグラデ | 助手の差し色1色 |
+| 助手: 桃の「ごほうび一覧」(線のアイコン+「›」)・🏡 の「助手ライフを開く ▸」 | 薄い板 `PlateButton thin`(絵文字なし) |
+| 助手: 金の「次にもらえる飾り枠」の札と「›」 | 押せる札 `TapCard`・飾り枠の絵を 44px に |
+| 助手: 選んでいる助手が差し色の2pxのふち +「(選択中)」の字 | 選択中は黄のふち(全画面で同じ)・字は外した |
+| 見た目: 画面の半分が空き・主役なし | いまのアイコン + フレームを大きく(押すと選び直す)。空きの高さに合わせて伸びる |
+| 見た目: 性別の選択中が水色 | 押し込む切り替え(`.mhg-seg`・選んだ側がへこんで黄) |
+| 見た目: 札の頭の絵文字(🖼️📖👗)・見出しの色分け | 絵がある物は絵(アイコン・フレームの絵・助手の顔)。図鑑は絵なし。見出しは1色。札は `TapCard` |
