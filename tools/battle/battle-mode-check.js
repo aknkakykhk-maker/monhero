@@ -601,9 +601,9 @@ check('クイックの全難易度カードは報酬方針で外寸とボタン�
 check('クリア報酬は見出しを横書きに保ち、同じ高さの3行へ収める',
   has('flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35]')
     && has('経験値：{quick&&quickRewardPolicy!==QUICK_REWARD_POLICY_GROWTH')
-    && has('虹のプシュケー：{applyQuickPsychePolicy') && has('💎 ダイヤ：{quick?bonusLabel'));
+    && has('虹のプシュケー：{applyQuickPsychePolicy') && has('ダイヤ：{quick?bonusLabel'));
 check('クイック難易度画面の助手は縦画面向けのコンパクト表示にする',
-  has('data-difficulty-assistant') && has('faceSize={quick?48:56} compact={quick}'));
+  has('data-difficulty-assistant') && has('faceSize={quick?48:56} compact={quick||challengeExtremeTab}'));
 check('全モードのクリアが共通の虹のプシュケー付与処理を通る',
   grab(source, 'const recordClearOnce = async () => {', 'const recordBestWave').indexOf('await awardClearPsyche();')
     < grab(source, 'const recordClearOnce = async () => {', 'const recordBestWave').indexOf('if (isQuickMode(runMode))'));

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 94bbb645009009a1
+// source-sha256: 3b9c6240fde53657
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -109324,25 +109324,28 @@ function BattleScreenHead({
   note = '',
   onBack = null,
   disabled = false,
-  right = null
+  right = null,
+  backLabel = '戻る'
 }) {
   return React.createElement("header", {
-    className: "relative z-10 -mx-4 mb-1.5 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1"
+    className: "relative z-10 -mx-4 mb-1.5 flex h-[52px] shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2"
   }, onBack && React.createElement("button", {
     type: "button",
-    "aria-label": "戻る",
+    "aria-label": backLabel,
     onClick: onBack,
     disabled: disabled,
-    className: "min-h-[44px] min-w-[44px] shrink-0 rounded-xl text-lg font-black text-slate-300 active:scale-90 disabled:opacity-30"
-  }, "←"), React.createElement("div", {
+    className: "flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"
+  }, React.createElement(ArrowLeft, {
+    size: 20
+  }), React.createElement("span", {
+    className: "whitespace-nowrap text-[11px] font-black"
+  }, backLabel)), React.createElement("div", {
     className: "min-w-0 flex-1 leading-none"
-  }, React.createElement("small", {
-    className: "block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300"
-  }, eyebrow), React.createElement("b", {
-    className: `block truncate text-lg font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`,
+  }, React.createElement("b", {
+    className: `block truncate text-xl font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`,
     style: accentStyle || undefined
   }, title), note && React.createElement("small", {
-    className: "block truncate text-[9px] font-black text-slate-300/90"
+    className: "block truncate text-[10px] font-black text-slate-300/90"
   }, note)), right && React.createElement("div", {
     className: "shrink-0"
   }, right));
@@ -355507,7 +355510,7 @@ function MonsterHeroGame() {
       }), React.createElement("header", {
         className: "relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/55 px-2 py-1 backdrop-blur-sm"
       }, React.createElement("button", {
-        "aria-label": systemRankTab ? '戻る' : 'HOMEへ戻る',
+        "aria-label": "戻る",
         disabled: !!battleTutorial,
         onClick: () => {
           if (systemRankTab) {
@@ -355827,7 +355830,7 @@ function MonsterHeroGame() {
           disabled: extremeLocked || !!battleTutorial,
           onClick: () => openModeScoreRanking(m.id, EXTREME_SETTING.id, 'BATTLE_MODE_SELECT'),
           className: "mhbt-pb disabled:opacity-40"
-        }, "🏆 ランキング"), isSpecies && !modeSoon && React.createElement("button", {
+        }, "ランキング"), isSpecies && !modeSoon && React.createElement("button", {
           "data-species-record-link": true,
           disabled: speciesLocked || !!battleTutorial,
           onClick: () => openSpeciesChallengeRecords('BATTLE_MODE_SELECT', {
@@ -355839,7 +355842,7 @@ function MonsterHeroGame() {
           disabled: !!battleTutorial,
           onClick: () => openModeScoreRanking(m.id, safeDifficulty, 'BATTLE_MODE_SELECT'),
           className: "mhbt-pb disabled:opacity-40"
-        }, "🏆 ランキング")), React.createElement("button", {
+        }, "ランキング")), React.createElement("button", {
           "data-battle-mode-soon": modeSoon ? '1' : undefined,
           disabled: extremeLocked || speciesLocked || modeSoon || !!battleTutorial && m.id !== battleTutorialMode,
           onClick: () => {
@@ -355924,14 +355927,15 @@ function MonsterHeroGame() {
         title: underworldTab ? '冥界チャレンジ' : '極限チャレンジ',
         accent: underworldTab ? 'text-cyan-200' : 'text-fuchsia-300',
         onBack: () => setGameState('BATTLE_MODE_SELECT'),
-        right: React.createElement("button", {
+        right: React.createElement(ChipButton, {
           "data-extreme-mode-info": true,
           "aria-label": "極限チャレンジの説明を開く",
           onClick: () => setModeInfoId(EXTREME_MODE.id),
-          className: "shrink-0 min-h-[38px] px-3 max-[359px]:px-2.5 rounded-xl bg-slate-800 border border-fuchsia-400/40 text-fuchsia-200 font-black text-[11px] active:scale-95"
-        }, React.createElement("span", {
-          className: "max-[359px]:hidden"
-        }, "このモードの"), "説明")
+          icon: React.createElement(GameIcon, {
+            mark: "?",
+            size: 16
+          })
+        }, "説明")
       }), React.createElement("div", {
         className: "w-full max-w-md [@media(orientation:landscape)_and_(max-height:520px)]:max-w-2xl mx-auto flex-1 min-h-0 flex flex-col pt-1"
       }, React.createElement("div", {
@@ -355965,15 +355969,10 @@ function MonsterHeroGame() {
             requestAnimationFrame(() => centerCarouselChild(modeDifficultyCarouselRef.current, isUw ? 0 : PUBLIC_EXTREME_TAB_DIFFICULTIES.length - 1, 'auto'));
           },
           className: `mhbs-tab text-[12px] active:scale-95 disabled:opacity-40 ${isUw ? 'uw' : ''} ${on ? 'on x' : ''}`
-        }, isUw && React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mr-0.5"
-        }, "🛡"), tabLabel, React.createElement("span", {
+        }, tabLabel, React.createElement("span", {
           className: "ml-1 text-[9px] opacity-75"
         }, locked ? '🔒' : count));
       })), React.createElement("div", {
-        className: "mhbs-hint mt-auto mb-1 shrink-0"
-      }, "左右にスワイプして難易度を選ぶ"), React.createElement("div", {
         className: "relative shrink-0"
       }, React.createElement("button", {
         "aria-label": "前の難易度",
@@ -355998,7 +355997,7 @@ function MonsterHeroGame() {
           });
           if (difficulties[best]?.id !== extremeDifficulty) setExtremeDifficulty(difficulties[best].id);
         },
-        className: "flex items-start gap-2.5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain py-0.5 mh-scroll max-[359px]:!px-[4%]",
+        className: "flex items-start gap-2.5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain py-1 mh-scroll max-[359px]:!px-[4%]",
         style: {
           paddingLeft: '11%',
           paddingRight: '11%',
@@ -356022,12 +356021,7 @@ function MonsterHeroGame() {
           style: {
             '--acc': theme.accent
           }
-        }, React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mhbt-mark"
-        }, setting.label), React.createElement("div", {
-          className: "mhbt-eyebrow"
-        }, "EXTREME DIFFICULTY"), React.createElement("h3", {
+        }, React.createElement("h3", {
           className: "mhbt-name truncate text-[22px]"
         }, setting.label), React.createElement("div", {
           className: "mt-1 h-[42px] shrink-0 rounded-xl bg-black/40 px-2.5 py-1 shadow-[inset_0_0_0_1px_rgba(255,255,255,.12)]"
@@ -356068,7 +356062,7 @@ function MonsterHeroGame() {
           }
         }, React.createElement("b", {
           className: "text-[10px] leading-tight text-amber-300"
-        }, "⚠ ", setting.label, " ", extremeRuleSummaryText(setting.id)))) : React.createElement("div", {
+        }, setting.label, " ", extremeRuleSummaryText(setting.id)))) : React.createElement("div", {
           className: "mt-1.5 rounded-xl border border-white/10 bg-black/25 px-3 py-8 text-center text-lg font-black tracking-[.35em] text-slate-500"
         }, "？？？"), React.createElement("div", {
           "data-extreme-card-actions": true,
@@ -356108,7 +356102,7 @@ function MonsterHeroGame() {
           className: "mhbt-pb w-full flex items-center justify-center gap-1 px-2 disabled:opacity-30"
         }, React.createElement("span", {
           className: "whitespace-nowrap"
-        }, "🏆 ", setting.label, "のランキング"))));
+        }, setting.label, "のランキング"))));
       })), React.createElement("button", {
         "aria-label": "次の難易度",
         disabled: selectedIndex === difficulties.length - 1,
@@ -356118,12 +356112,12 @@ function MonsterHeroGame() {
         size: 18
       }))), React.createElement("div", {
         "data-extreme-page-dots": true,
-        className: "flex justify-center gap-1 pt-1.5 pb-1"
+        className: "flex justify-center items-center gap-1 pt-1.5 pb-1"
       }, difficulties.map((setting, i) => React.createElement("button", {
         key: setting.id,
         "aria-label": `${i + 1}ページ目`,
         onClick: () => selectDifficultyIndex(i),
-        className: `relative mx-1.5 mh-hit-expand-dot w-1.5 h-1.5 rounded-full ${setting.id === extremeDifficulty ? 'bg-fuchsia-300 scale-125' : 'bg-slate-700'}`
+        className: `mhbs-dot relative mx-1 mh-hit-expand-dot ${setting.id === extremeDifficulty ? 'on' : ''}`
       }))), React.createElement("div", {
         "data-extreme-assistant": true,
         className: "shrink-0 pt-2 pb-1"
@@ -356134,8 +356128,9 @@ function MonsterHeroGame() {
         faceSize: 56,
         compact: true
       })), React.createElement("div", {
-        className: "shrink-0 pt-1.5 pb-1 text-center text-[9px] text-slate-500"
-      }, "スコアは極限チャレンジ専用のランキングへ載り、チャレンジの記録は変わりません"))));
+        "data-difficulty-foot": true,
+        className: "mt-auto shrink-0 pt-1.5 pb-1 text-center text-[10px] text-slate-500"
+      }, "スコアは極限専用のランキングへ。チャレンジの記録は別です"))));
     })(), gameState === 'BATTLE_DIFFICULTY_SELECT' && (() => {
       const species = isSpeciesChallengeMode(battleMode),
         quick = isQuickMode(battleMode);
@@ -356188,14 +356183,22 @@ function MonsterHeroGame() {
           color: mode.color
         },
         disabled: !!battleTutorial,
-        onBack: () => setGameState(species ? 'SPECIES_CHALLENGE_SELECT' : battleSystemOf(battleMode).direct ? 'BATTLE_SYSTEM_SELECT' : 'BATTLE_MODE_SELECT')
+        onBack: () => setGameState(species ? 'SPECIES_CHALLENGE_SELECT' : battleSystemOf(battleMode).direct ? 'BATTLE_SYSTEM_SELECT' : 'BATTLE_MODE_SELECT'),
+        right: React.createElement(ChipButton, {
+          "data-difficulty-mode-info": true,
+          disabled: !!battleTutorial,
+          onClick: () => setModeInfoId(battleMode),
+          "aria-label": `${mode.label}の説明を開く`,
+          icon: React.createElement(GameIcon, {
+            mark: "?",
+            size: 16
+          })
+        }, "説明")
       }), React.createElement("div", {
         className: "w-full max-w-md [@media(orientation:landscape)_and_(max-height:520px)]:max-w-2xl mx-auto flex-1 min-h-0 flex flex-col pt-1"
       }, React.createElement("div", {
         className: "flex-1 min-h-0 flex flex-col overflow-y-auto mh-scroll"
       }, React.createElement("div", {
-        className: "mhbs-hint mt-auto mb-1 shrink-0 [@media(orientation:landscape)_and_(max-height:520px)]:hidden"
-      }, "左右にスワイプして難易度を選ぶ"), React.createElement("div", {
         "data-difficulty-top-row": true,
         className: `shrink-0 ${quick && hasExtremeTab ? '[@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] [@media(orientation:landscape)_and_(max-height:520px)]:items-end [@media(orientation:landscape)_and_(max-height:520px)]:gap-2' : ''}`
       }, quick && React.createElement("fieldset", {
@@ -356252,10 +356255,7 @@ function MonsterHeroGame() {
             if (group[0]) chooseDifficulty(group[0][0]);
           },
           className: `mhbs-tab text-[12px] active:scale-95 disabled:opacity-40 ${isUw ? 'uw' : ''} ${on ? toExtreme ? 'on x' : 'on' : ''}`
-        }, isUw && React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mr-0.5"
-        }, "🛡"), tabLabel, React.createElement("span", {
+        }, tabLabel, React.createElement("span", {
           className: "ml-1 text-[9px] opacity-75"
         }, locked ? '🔒' : count));
       }))), challengeExtremeTab && !extremeUnlocked && !debugBattle && React.createElement("p", {
@@ -356314,16 +356314,11 @@ function MonsterHeroGame() {
           "aria-disabled": !quickUnlocked,
           "data-difficulty-card": key,
           "data-difficulty-look": key,
-          className: `mhbt-tile mhbt-d-${key} ${BATTLE_DIFFICULTY_DARK_LOOKS.has(key) ? 'dark' : ''} snap-center shrink-0 w-[82%] max-[359px]:w-[90%] px-4 pt-3.5 pb-4 transition-all flex flex-col [@media(orientation:landscape)_and_(max-height:520px)]:pt-2.5 [@media(orientation:landscape)_and_(max-height:520px)]:pb-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-4 [@media(orientation:landscape)_and_(max-height:520px)]:content-start ${active ? 'on scale-100 opacity-100' : 'scale-[.92] opacity-45'} ${quickUnlocked ? '' : 'dim'}`,
+          className: `mhbt-tile mhbt-d-${key} ${BATTLE_DIFFICULTY_DARK_LOOKS.has(key) ? 'dark' : ''} snap-center shrink-0 w-[82%] max-[359px]:w-[90%] ${challengeExtremeTab ? 'h-[400px] [@media(orientation:landscape)_and_(max-height:520px)]:h-auto ' : ''}px-4 pt-3.5 pb-4 transition-all flex flex-col [@media(orientation:landscape)_and_(max-height:520px)]:pt-2.5 [@media(orientation:landscape)_and_(max-height:520px)]:pb-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-4 [@media(orientation:landscape)_and_(max-height:520px)]:content-start ${active ? 'on scale-100 opacity-100' : 'scale-[.92] opacity-45'} ${quickUnlocked ? '' : 'dim'}`,
           style: {
             '--acc': setting.text
           }
-        }, React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mhbt-mark"
-        }, String(key).toUpperCase()), React.createElement("div", {
-          className: "mhbt-eyebrow"
-        }, key === 'EXTREME' ? '―― 極限難易度 ――' : 'BATTLE DIFFICULTY'), React.createElement("h3", {
+        }, React.createElement("h3", {
           className: `mhbt-name truncate ${setting.label.length >= 10 ? 'text-[19px]' : 'text-[24px]'}`
         }, setting.label, species && speciesCleared(key) && React.createElement("span", {
           role: "img",
@@ -356378,11 +356373,9 @@ function MonsterHeroGame() {
           className: "whitespace-nowrap"
         }, `ブリーダー×${PRO_BREEDER_XP_MULT}`)) : '通常'), React.createElement("b", {
           className: "block text-[10px] text-fuchsia-100"
-        }, React.createElement("span", {
-          "aria-hidden": "true"
-        }, "🌈"), " 虹のプシュケー：", applyQuickPsychePolicy(clearPsycheReward(key), battleMode, quickRewardPolicy), "個", quick && quickRewardPolicy === QUICK_REWARD_POLICY_PSYCHE ? '（×2）' : ''), React.createElement("b", {
+        }, "虹のプシュケー：", applyQuickPsychePolicy(clearPsycheReward(key), battleMode, quickRewardPolicy), "個", quick && quickRewardPolicy === QUICK_REWARD_POLICY_PSYCHE ? '（×2）' : ''), React.createElement("b", {
           className: "block text-[10px] text-amber-200"
-        }, "💎 ダイヤ：", quick ? bonusLabel(setting.gold * (quickRewardPolicy === QUICK_REWARD_POLICY_DIAMOND ? 2 : 1)) : `×${setting.gold}`, quick && quickRewardPolicy === QUICK_REWARD_POLICY_DIAMOND ? '（×2）' : ''), pro && (heroProofReward > 0 ? React.createElement("b", {
+        }, "ダイヤ：", quick ? bonusLabel(setting.gold * (quickRewardPolicy === QUICK_REWARD_POLICY_DIAMOND ? 2 : 1)) : `×${setting.gold}`, quick && quickRewardPolicy === QUICK_REWARD_POLICY_DIAMOND ? '（×2）' : ''), pro && (heroProofReward > 0 ? React.createElement("b", {
           "data-hero-proof-reward": key,
           className: "block text-[10px] text-amber-100"
         }, "🏅勇者の証：", heroProofReward, "個") : React.createElement("span", {
@@ -356402,12 +356395,12 @@ function MonsterHeroGame() {
             setShowWaveDetails(true);
           },
           className: "mhbt-pb disabled:opacity-40"
-        }, "📋 全WAVE詳細"), ranked && React.createElement("button", {
+        }, "全WAVE詳細"), ranked && React.createElement("button", {
           disabled: !!battleTutorial,
           onClick: () => openModeScoreRanking(battleMode, key, 'BATTLE_DIFFICULTY_SELECT'),
           "aria-label": `${setting.label}のランキング`,
           className: "mhbt-pb disabled:opacity-40"
-        }, "🏆 ランキング"), species && React.createElement("button", {
+        }, "ランキング"), species && React.createElement("button", {
           "data-species-difficulty-record-link": true,
           disabled: !!battleTutorial,
           onClick: () => openSpeciesChallengeRecords('BATTLE_DIFFICULTY_SELECT', {
@@ -356417,7 +356410,7 @@ function MonsterHeroGame() {
           }),
           "aria-label": `${lineageById(speciesChallengeSelection.speciesId).name}種のランキング`,
           className: "mhbt-pb disabled:opacity-40"
-        }, "🏆 種族の記録")), React.createElement("button", {
+        }, "種族の記録")), React.createElement("button", {
           disabled: pro && !proReady || !quickUnlocked || !!battleTutorial && key !== 'Beginner',
           onClick: () => {
             if (battleTutorial) {
@@ -356496,22 +356489,25 @@ function MonsterHeroGame() {
       }, React.createElement(ChevronRight, {
         size: 18
       }))), React.createElement("div", {
-        className: "flex justify-center items-center gap-1 py-0.5"
+        className: "flex justify-center items-center gap-1 pt-1.5 pb-1"
       }, difficulties.map(([key], i) => React.createElement("button", {
         key: key,
         "aria-label": `${i + 1}ページ目`,
         onClick: () => selectDifficultyIndex(i),
         className: `mhbs-dot relative mx-1 mh-hit-expand-dot ${key === safeDifficulty ? 'on' : ''}`
       }))), React.createElement("div", {
-        className: `shrink-0 mb-auto ${quick ? 'pt-0.5 pb-0' : 'pt-1.5 pb-1'} [@media(orientation:landscape)_and_(max-height:520px)]:hidden`,
+        className: `shrink-0 ${quick ? 'pt-0.5 pb-0' : 'pt-2 pb-1'} [@media(orientation:landscape)_and_(max-height:520px)]:hidden`,
         "data-difficulty-assistant": true
       }, React.createElement(AssistantBubble, {
         key: battleMode,
         scene: battleModeAssistantScene(battleMode),
         accent: mode.color,
         faceSize: quick ? 48 : 56,
-        compact: quick
-      })))));
+        compact: quick || challengeExtremeTab
+      })), challengeExtremeTab && React.createElement("div", {
+        "data-difficulty-foot": true,
+        className: "mt-auto shrink-0 pt-1.5 pb-1 text-center text-[10px] text-slate-500"
+      }, "スコアはチャレンジのランキングへ載ります"))));
     })(), gameState === 'BATTLE_SCORE_RANKING' && (() => {
       const mode = battleModeInfo(scoreRankingMode);
       const species = isSpeciesChallengeMode(scoreRankingMode);

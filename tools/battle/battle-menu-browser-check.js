@@ -103,7 +103,7 @@ const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.h
     await middle.getByRole('button', { name:'難易度を選ぶ' }).click();
     await page.getByRole('button', { name:'前の難易度' }).waitFor();
     await page.getByRole('button', { name:'次の難易度' }).waitFor();
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor();
+    await page.locator('[data-difficulty-card]').first().waitFor();
   };
   const openBattleMenu = async () => { await openModeSelect(); await openDifficultyFromModeSelect(); };
   await openBattleMenu();
