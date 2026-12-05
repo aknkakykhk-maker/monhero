@@ -25,3 +25,12 @@
 ふつうは効かない「保険」として入れた。
 
 データ: `data/heat-*.json|log`
+
+## ②-1 判定の字と押した光を「じゃましない形」に
+
+- 判定の字(`13-bgm-and-rhythm-settings.jsx` の `rhythmJudgeScaleStyle`): 設定「判定文字の大きさ」の各段を一回り小さく(おまかせ・標準 1→**0.8**・大 1.3→1.1・小 0.75→0.65)。保存の値と意味(大・標準・小)はそのまま
+- 置き場所(`30-rhythm-play.jsx`): 空中の無い譜面は判定線の 38px 上 → **道の 18% 上**(着く直前のノーツの通り道から外す)。空中のある譜面は今までどおり(地上と空中の線のあいだ)。デバッグの案A〜C(`RHYTHM_JUDGE_TEXT_POS`)は触っていない
+- 押した光の柱(`rhythm-mode.js` の `drawOneHit`): 上の角だけ丸めた長方形+縦のグラデーションの塗り → **奥ほど細く(上の端は6割)・左右の3割がぼける柔らかい柱を色ごとに1回焼いて drawImage 1回で貼る**(`hitBeamSprite`)。色の段は以前と同じ。ぴったりの MARVELOUS の虹も同じ作り。WebGL の描き方でも同じ絵を貼る
+- 止め絵: `shots/judge-before-*.png` / `shots/judge-after-*.png`(ワルキューレ MASTER 縦 40秒・NNRT HELL 横 50秒)
+- 動画(縦390・8秒): `judge-before-walkure-master-tate.mp4` / `judge-after-walkure-master-tate.mp4`
+- 重さ(NNRT HELL・密な30秒・CPU4倍): 1コマ平均 63.5 / 63.8ms(前・①-3 の「下げない」2回)→ **58.7ms**(後)。増えていない(ぶれの範囲)

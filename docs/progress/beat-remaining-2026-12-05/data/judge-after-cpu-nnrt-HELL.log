@@ -1,0 +1,37 @@
+いちばん密な30秒: 98.0〜128.0秒 215ノーツ
+演奏: nnrt HELL ノーツ 664 / 描き方 2d / ♪ LIVE START NNRT HELL Lv.78 タップでとばす G →F 0 BEST 0 HELL Lv.78 ♪ NNRT ♥ 1000 Ⅱ 0:
+  98〜128秒 忙しさ10089ms GC240ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    417 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < evaluatePosition@rm:4442
+    256 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254
+    240 (garbage collector) ← (なし)
+    100 querySelectorAll ← syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156
+    68 createLinearGradient ← fillGradient@rm:97019 < drawHead@rm:97036 < drawNote@rm:98847
+    49 clearRect ← touch@rm:96762 < drawHits@rm:98670 < tick@compiled:49826
+    46 closePath ← (無名)@rm:97847 < drawSkySlideZ@rm:97770 < drawSlide@rm:97890
+    44 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < dispatchTapProbe@rm:4908
+    38 querySelector ← tick@rm:4624
+    37 setAttribute ← (無名)@rhythm-lane-svg.js:58 < syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156
+    33 setTransform ← begin@rm:98745 < tick@compiled:49826
+    30 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < inputAreaRect@compiled:51401
+    26 createLinearGradient ← fillSkyQuad@rm:97793 < (無名)@rm:97801 < drawSkySlideZ@rm:97770
+    24 save ← drawSkyCover@rm:98938 < tick@compiled:49826
+    22 setTransform ← hitTransform@rm:98366 < drawOneHit@rm:98481 < drawHits@rm:98670
+    18 setTransform ← drawSkyCover@rm:98938 < tick@compiled:49826
+    14 closePath ← roundRectPath@rm:96767 < drawHead@rm:97036 < drawNote@rm:98847
+    14 createLinearGradient ← drawOneHit@rm:98481 < drawHits@rm:98670 < tick@compiled:49826
+    13 querySelectorAll ← bodyForIndex@rhythm-step3-release.js:22 < updateBody@rhythm-step3-release.js:28 < runtime.slideVisualLaneForIndex@rhythm-step3-release.js:49
+    13 querySelector ← areaRect@rm:4254 < evaluatePosition@rm:4442 < (無名)@rm:4629
+    13 animate ← tick@compiled:49826
+    12 closePath ← fillSkyQuad@rm:97793 < (無名)@rm:97824 < drawSkySlideZ@rm:97770
+  描く命令: 2D 308.3回/コマ・WebGL 0.0回/コマ(1135コマ)
+nnrt HELL CPU4倍 390x844 ノーツ664 描き方2d
+  見た目の計算 スタイル104ms/秒・配置23ms/秒 / JS 309ms/秒 / メインスレッドの仕事 955ms/秒
+  1コマ: 1115コマ 平均26.9ms 95%50.0 99%66.7 最長1066.6ms 33ms超143 50ms超52
+  密度上位(1秒9ノーツ以上)の33ms超の割合 17.8% / それ以外 10.6%
+  描いたノーツ 平均13.1/コマ 最大24 / 忙しさ 334ms/秒 GC 7.9ms/秒
+  ヒープ 161.5→166.0MB (最小150.4 最大169.5)
+  判定のずれ(絶対値) 平均11.2ms 95%25.4 最大158.5 MISS11 / 時計 止まり0.0% 最大飛び1018.8ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 12.8%
+  重い秒の上位: 123s(33超12・最長67・密度9・描12.5) 126s(33超10・最長83・密度6・描12.4) 124s(33超9・最長83・密度7・描7.7) 116s(33超9・最長67・密度6・描10.7) 125s(33超8・最長83・密度3・描8.9) 122s(33超8・最長83・密度11・描15) 115s(33超8・最長83・密度9・描12.7) 119s(33超8・最長67・密度10・描13.6)
+  自分の時間の上位: getBoundingClientRect@:-1 749ms / rhythmSkySlideMixRgb@rhythm-mode.js:1380 350ms / drawHead@rhythm-mode.js:97035 306ms / (garbage collector)@:-1 240ms / tick@game-system.compiled.js:49825 236ms / addColorStop@:-1 233ms / fillSkyQuad@rhythm-mode.js:97792 232ms / p2.<computed>@:4 196ms
