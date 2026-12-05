@@ -375,6 +375,18 @@ node tools/mode/rhythm-chart-review.js --track <track_id> --picture docs/progres
    `SONGS` の `phrases`(例 `['L','both','R','both']`)で両手とも地上の小節を減らす。どちらも書いた曲の HELL にだけ効く。本文は `docs/rules/CHART_ENGINE.md`「HELL を重くする」。
    MASTER だけ重くするのは `chartIntensityByDifficulty`(例 `{"MASTER":"extreme","HELL":"extreme"}`)。EASY〜EXPERT は変わらない
 
+### 6-3. 流れの速さの演出(ボス曲など・2026-12-05 r1205-062)
+
+社長「急に通り過ぎるぐらいの感じ…さすがにおかしくない？」「こんなふざけた譜面つくるな」(Thunderbolt・Almagest)。
+手本は社長が「いちばんいいかんじ」と言った **Sheriruth・Grievous Lady**: 曲の 96〜99% は等速 1.0 で、変化は1曲に数か所だけ。
+付けるなら `<NAME>_SCROLL_FX` を `rhythmScrollFxChart(mhChart(…),<NAME>_SCROLL_FX)` で全難易度(HELL も)に同じ物を付ける。
+
+- **使うのは `kind:'ease'` だけ。** `stop`・`rush`(止まって奥から一気に来る=目で追えず通り過ぎて見える)・`backHold`・`back`(戻る)・`speed`(段差)は使わない
+- **ease は最短1小節**(1小節 = 240000 / BPM ms)。**速さは 0.7〜1.5 倍**(目安は 0.85〜1.25)。`from` は前の速さ(初めは 1)と同じにして段差を作らない
+- 大半は等速 1.0 に戻す。速い・遅いを長く続けない。上位のボスでも幅を少し大きくする程度
+- 例外は**最後のノーツのあと**の減速だけ(`to:0.1`・1秒ほどでよい。0 にはしない)
+- `node tools/mode/rhythm-scroll-fx-check.js` の ⑧ が止める。公開中の LAMIA・3y3s・NNRT・Sheriruth・Grievous Lady・Evans は既存の例外(社長に聞く。新しい曲を例外に足さない)
+
 ---
 
 ## 7. ★ここで止まって難易度を聞く

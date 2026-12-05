@@ -81972,22 +81972,14 @@ const thunderboltMasterNotes=((t,h,f,s)=>[
 ])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // 流れの速さの演出(2026-12-05 社長「両方ボス曲」・台帳 r1205-001)。書き方は LAMIA・3y3s・NNRT と同じ変動の口(rhythmScrollFxChart)
 const THUNDERBOLT_SCROLL_FX=Object.freeze([
-  {at:'0:07.620',kind:'ease',from:1,to:1.25,len:2553}, // 前奏の後半2小節でだんだん速く(0:10.2 からいちばん強い所)
-  {at:'0:15.280',kind:'ease',from:1.25,to:1,len:1277}, // 0:15.3 から強めの所で元の速さへ
-  {at:'0:48.790',kind:'stop',len:160,hold:true,groupTo:'0:49.109'},
-  {at:'0:48.950',kind:'rush',len:159,peak:0.3}, // 0:48.8 の1拍の抜けで一瞬止まって奥から来る
-  {at:'1:06.342',kind:'ease',from:1,to:0.7,len:1277}, // 1:06.3 から静かな間奏で、ゆっくりへ
-  {at:'1:21.661',kind:'ease',from:0.7,to:1.3,len:3830}, // 1:21.7 からのせり上がり3小節でだんだん速く
-  {at:'1:26.129',kind:'stop',len:400,hold:true,groupSpeed:1.3,groupTo:'1:26.768'},
-  {at:'1:26.529',kind:'rush',len:239,peak:0.3,resume:1.3}, // 1:26.8 の突入の前の2拍で止まり、奥から一気に来る
-  {at:'1:38.257',kind:'stop',len:160,hold:true,groupSpeed:1.3,groupTo:'1:38.576'},
-  {at:'1:38.417',kind:'rush',len:159,peak:0.3,resume:1.3}, // 1:38.3 の拍の抜けで止まって奥から来る
-  {at:'1:51.341',kind:'stop',len:160,hold:true,groupSpeed:1.3,groupTo:'1:51.661'},
-  {at:'1:51.501',kind:'rush',len:159,peak:0.3,resume:1.3}, // 1:51.3 の1拍の抜けでも同じ
-  {at:'1:56.129',kind:'stop',len:160,hold:true,groupSpeed:1.3,groupTo:'1:56.448'},
-  {at:'1:56.289',kind:'rush',len:159,peak:0.3,resume:1.3}, // 1:56.1 の最後の山の頭の抜けで止まって奥から来る
-  {at:'1:56.448',kind:'ease',from:1.3,to:1.5,len:3830}, // 最後の山でだんだん速く
-  {at:'2:01.873',kind:'ease',from:1.5,to:0.1,len:1000}, // 最後の一打で音が切れたら、だんだん遅く(0ではなく0.1)
+  // 2026-12-05 r1205-062 社長「急に通り過ぎるぐらい…さすがにおかしくない？」: 止まって奥から一気に来る所(stop+rush 5か所)を外し、
+  // 手本の Sheriruth・Grievous Lady のように、ほとんどを等速にして、数小節かけてだんだん変わる所だけにした(0.85〜1.15倍・最短2小節)
+  {at:'0:07.620',kind:'ease',from:1,to:1.15,len:2553}, // 前奏の後半2小節でだんだん少し速く(0:10.2 からいちばん強い所)
+  {at:'0:15.280',kind:'ease',from:1.15,to:1,len:2553}, // 0:15.3 から2小節かけて元の速さへ
+  {at:'1:06.342',kind:'ease',from:1,to:0.85,len:2553}, // 1:06.3 から静かな間奏で、2小節かけて少しゆっくりへ
+  {at:'1:21.661',kind:'ease',from:0.85,to:1,len:3830}, // 1:21.7 からのせり上がり3小節でだんだん元の速さへ(1:26.8 の突入は等速)
+  {at:'1:56.448',kind:'ease',from:1,to:1.15,len:3830}, // 最後の山で3小節かけて少しだけ速く
+  {at:'2:01.873',kind:'ease',from:1.15,to:0.1,len:1000}, // 最後の一打で音が切れたら、だんだん遅く(0ではなく0.1)
 ]);
 const thunderboltCharts=Object.freeze({
   EASY:rhythmScrollFxChart(mhChart(1,thunderboltEasyNotes,THUNDERBOLT_DURATION_MS,6),THUNDERBOLT_SCROLL_FX),
@@ -82709,20 +82701,16 @@ const almagestMasterNotes=((t,h,f,s)=>[
 ])(mhTap,mhHoldV2,mhFlick,mhSlideV2);
 // 流れの速さの演出(2026-12-05 社長「両方ボス曲」・台帳 r1205-001)。書き方は LAMIA・3y3s・NNRT と同じ変動の口(rhythmScrollFxChart)
 const ALMAGEST_SCROLL_FX=Object.freeze([
-  {at:'0:12.825',kind:'stop',len:169,hold:true,groupTo:'0:13.163'},
-  {at:'0:12.995',kind:'rush',len:168,peak:0.3}, // 0:12.8 の1拍の抜けで止まって奥から来る
-  {at:'0:14.174',kind:'ease',from:1,to:1.3,len:1348}, // 0:14.2 の畳みかける1小節でだんだん速く(0:15.5 の突入で1.3倍)
-  {at:'0:38.439',kind:'ease',from:1.3,to:0.75,len:1348}, // 0:38.4 から少し落ち着く所で、ふわっとゆっくりへ
-  {at:'0:46.528',kind:'ease',from:0.75,to:1,len:2696}, // いちばん強い所の前の2小節で元の速さへ戻していく
-  {at:'0:49.898',kind:'backHold',len:337,amount:0.15,hold:true},
-  {at:'0:50.235',kind:'stop',len:169,hold:true,groupSpeed:1,groupTo:'0:50.572'},
-  {at:'0:50.404',kind:'rush',len:169,peak:0.3,resume:1.4}, // 0:50.6 のいちばん強い所の前の2拍で戻って止まり、奥から一気に来て1.4倍
-  {at:'1:04.053',kind:'ease',from:1.4,to:1.1,len:1348}, // 1:04.1 から強めの所で少し落とす
-  {at:'1:14.164',kind:'ease',from:1.1,to:0.25,len:169,hold:true},{at:'1:14.333',kind:'ease',from:0.25,to:1.1,len:505}, // 1:14.2 の区切りの前で止まりかけて動き出す
-  {at:'1:18.882',kind:'ease',from:1.1,to:1.5,len:1348}, // 1:20.2 のいちばん強い所へ向けて1小節でだんだん速く
-  {at:'1:25.286',kind:'stop',len:169,hold:true,groupSpeed:1.5,groupTo:'1:25.623'},
-  {at:'1:25.455',kind:'rush',len:168,peak:0.3,resume:0.75}, // 1:25.3 の拍の抜けで止まり、静かな終わりへゆっくり(0.75倍)
-  {at:'1:36.745',kind:'ease',from:0.75,to:0.1,len:1000}, // 最後の音が消えたら、だんだん遅く(0ではなく0.1)
+  // 2026-12-05 r1205-062 社長「アルマゲストもおかしい」: 止まって奥から一気に来る所(stop+rush 3か所)・一瞬戻る所(backHold)・1:14 の 0.25倍まで落ちる所を外し、
+  // 手本の Sheriruth・Grievous Lady のように、数小節かけてだんだん変わる所だけにした(0.85〜1.25倍・最短1小節。Thunderbolt より少しだけ幅が大きい上位のボス)
+  {at:'0:14.174',kind:'ease',from:1,to:1.15,len:1348}, // 0:14.2 の畳みかける1小節でだんだん速く(0:15.5 の突入で1.15倍)
+  {at:'0:38.439',kind:'ease',from:1.15,to:0.85,len:2696}, // 0:38.4 から少し落ち着く所で、2小節かけてゆっくりへ
+  {at:'0:46.528',kind:'ease',from:0.85,to:1,len:2696}, // いちばん強い所の前の2小節で元の速さへ戻していく
+  {at:'0:49.224',kind:'ease',from:1,to:1.2,len:1348}, // 0:50.6 のいちばん強い所へ向けて1小節でだんだん速く
+  {at:'1:04.053',kind:'ease',from:1.2,to:1,len:2696}, // 1:04.1 から2小節かけて元の速さへ
+  {at:'1:18.882',kind:'ease',from:1,to:1.25,len:1348}, // 1:20.2 のいちばん強い所へ向けて1小節でだんだん速く
+  {at:'1:25.286',kind:'ease',from:1.25,to:0.85,len:2696}, // 1:25.3 から静かな終わりへ、2小節かけてゆっくり
+  {at:'1:36.745',kind:'ease',from:0.85,to:0.1,len:1000}, // 最後の音が消えたら、だんだん遅く(0ではなく0.1)
 ]);
 const almagestCharts=Object.freeze({
   EASY:rhythmScrollFxChart(mhChart(1,almagestEasyNotes,ALMAGEST_DURATION_MS,6),ALMAGEST_SCROLL_FX),
@@ -86564,7 +86552,7 @@ const RHYTHM_SONG_ENTRIES = [
     displayName:'Thunderbolt',
     bgmTrackId:'melo_thunderbolt',
     // 2026-12-05 追加。ボス曲(社長から届いた mp3・約2分3秒・188.00BPM・4拍子)。音源の頭に1秒の無音を足した(最初のノーツを2〜3秒の間に)。HELL あり。
-    // LAMIA・3y3s・NNRT と同じ流れの速さの演出つき(THUNDERBOLT_SCROLL_FX)。ジャケットは社長から(雷雲の中の金の龍)
+    // 穏やかな流れの速さの演出つき(THUNDERBOLT_SCROLL_FX・r1205-062 で stop・rush を外した)。ジャケットは社長から(雷雲の中の金の龍)
     artwork:'images/song-art/thunderbolt.jpg?v=4cb2348d659a',
     difficulties:Object.freeze(Object.fromEntries(RHYTHM_DIFFICULTIES.map(({id})=>[
       id,thunderboltCharts[id]||emptyRhythmChart()
@@ -86575,7 +86563,7 @@ const RHYTHM_SONG_ENTRIES = [
     displayName:'Almagest',
     bgmTrackId:'melo_almagest',
     // 2026-12-05 追加。ボス曲(社長から届いた mp3・約1分40秒・178.03BPM・4拍子)。音源は頭の無音を足さずにそのまま(最初のノーツが元から2〜3秒の間)。HELL あり。
-    // LAMIA・3y3s・NNRT と同じ流れの速さの演出つき(ALMAGEST_SCROLL_FX)。ジャケットは社長から(地球を抱く白いロボ)
+    // 穏やかな流れの速さの演出つき(ALMAGEST_SCROLL_FX・r1205-062 で stop・rush・backHold を外した)。ジャケットは社長から(地球を抱く白いロボ)
     artwork:'images/song-art/almagest.jpg?v=334001de7163',
     difficulties:Object.freeze(Object.fromEntries(RHYTHM_DIFFICULTIES.map(({id})=>[
       id,almagestCharts[id]||emptyRhythmChart()
