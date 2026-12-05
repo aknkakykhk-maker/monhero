@@ -390,6 +390,13 @@ const SCENES = [
     await s.page.waitForTimeout(1500);
     return !!(await s.page.$('[data-rhythm-mode-ranking-tabs]'));
   } })),
+  { id: 'beat-rank-hub-weekly', area: 'モンヒロビート', name: 'ランキング(上のタブ: 週間)', group: 'beat-extra', go: async (s) => {
+    const h = SCENES.find((x) => x.id === 'beat-rank-hub-national');
+    if (!(await h.go(s))) return false;
+    await s.page.evaluate(() => { const b = document.querySelector('[data-rhythm-ranking-tab="weekly"]'); if (b) b.click(); });
+    await s.page.waitForTimeout(2000);
+    return true;
+  } },
   { id: 'beat-result-close', area: 'モンヒロビート', name: '結果(ランクアップを閉じたあと)', group: 'beat-extra', go: async (s) => {
     const r = SCENES.find((x) => x.id === 'beat-result');
     if (!(await r.go(s))) return false;
