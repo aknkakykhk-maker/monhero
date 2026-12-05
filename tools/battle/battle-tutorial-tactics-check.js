@@ -168,7 +168,7 @@ const check = (name, ok, detail = '') => {
     check('タクティクスプロの「難易度を選ぶ」は押せない', await startOf('tacticsPro').isDisabled());
 
     await startOf('tactics').dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 15000 });
     check('難易度選択へ進める', true);
 
     // --- ⑤ ビギナーから始まり、ビギナー以外は押せない ---

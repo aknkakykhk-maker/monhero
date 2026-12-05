@@ -93,7 +93,7 @@ const check = (name, ok, detail = '') => {
     await page.getByRole('button', { name: '3ページ目' }).dispatchEvent('click');
     await page.waitForTimeout(700);
     await page.locator('article').filter({ hasText: 'プロモード' }).first().getByRole('button', { name: '難易度を選ぶ' }).dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 15000 });
 
     // いちばん簡単なビギナーで始める(検査を短く終わらせるため)
     const beginner = page.locator('.snap-mandatory > article').filter({ hasText: 'Beginner' }).first();

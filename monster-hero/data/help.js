@@ -537,7 +537,7 @@ const HELP_CATEGORIES = [
           { t:'note', title:'ETERNAL専用ルール「貫き」', text:'敵の攻撃の一部が丈夫さを貫きます。貫く割合は冥府Lv1で30%、Lvが上がるごとに5%ずつ増え、Lv5で50%です。貫いたぶんは丈夫さで減らないため、丈夫さを上げて耐えるだけでは受けきれなくなります。' },
           { t:'note', title:'RAGNAROK・HELHEIM・ETERNAL・INFERNO・EREBUS・COCYTUSはクイックでは遊べません', text:'クイックモードにRAGNAROK・HELHEIM・ETERNAL・INFERNO・EREBUS・COCYTUSはありません。クイックで選べる極限難易度はEXTREME・NIGHTMARE・CHAOS・ULTIMATE・INFINITY・GODまでです(INFINITY・GODは、極限チャレンジでクリアしていると選べます)。' },
           { t:'note', title:'ランキング', text:'スコアは極限チャレンジ専用のスコアランキングに反映されます。チャレンジ・プロとは別の枠なので、同じ条件で挑んだ人どうしで競えます。モードのカードと難易度のカードにある「ランキング」から見られます。' },
-          { t:'p', text:'モードのカードの「このモードの説明」では、極限チャレンジ全体の概要を確認できます。EXTREME固有の内容は、難易度選択画面とこのヘルプの難易度情報で確認してください。' },
+          { t:'p', text:'極限チャレンジの難易度を選ぶ画面の右上の「？ 説明」では、極限チャレンジ全体の概要を確認できます。EXTREME固有の内容は、難易度選択画面とこのヘルプの難易度情報で確認してください。' },
         ],
       },
       {

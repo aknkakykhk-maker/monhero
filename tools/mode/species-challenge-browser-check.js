@@ -175,7 +175,7 @@ const check = (name, ok, detail = '') => {
     await page.getByRole('button', { name: '難易度選択へ' }).dispatchEvent('click');
 
     // --- 難易度選択 ---
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
     // ★難易度は「通常 / 極限」のタブに分かれた(2026-09-19)。1つの画面には片方しか並ばないので、
     //   両方を数えて18段階そろっているかを見る(2026-10-29 ETERNAL を足して18段階)(種族チャレンジの極限は同じ画面のタブ)
     const difficultyCards = page.locator('.snap-mandatory > article');
@@ -254,7 +254,7 @@ const check = (name, ok, detail = '') => {
     check('難易度タブを切り替えられる', switchedText !== allText, `${allText.slice(0, 12)} → ${switchedText.slice(0, 12)}`);
     await checkNoSideScroll('種族チャレンジランキング');
     await page.getByRole('button', { name: '戻る' }).first().dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
 
     await beginner.scrollIntoViewIfNeeded();
     await beginner.getByRole('button', { name: 'この難易度で挑戦' }).dispatchEvent('click');
