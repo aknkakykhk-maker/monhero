@@ -8,6 +8,7 @@
 // 数字は一般化した例(参考譜面のノーツは使わない)。
 //   node tools/mode/rhythm-scroll-back-check.js
 'use strict';
+// ※ この検査は速さの表そのものの計算を見る。止まる所のならし(r1205-020)は rhythm-scroll-fx-check.js ⑦ が見るので、ここはならす前の位置(rhythmScrollPosRaw)を使う
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..','..');
 let failed=0;
@@ -15,7 +16,7 @@ const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail
 const source=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8');
 const ctx={Object,Number,Math,JSON,Array,String,Date,Infinity,NaN,console};
 vm.runInNewContext(`${source}
-this.out={RHYTHM_SCROLL,rhythmScrollSet,rhythmScrollPos,rhythmScrollTimeAt,rhythmScrollMinAfter,rhythmScrollEarlyTouches,
+this.out={RHYTHM_SCROLL,rhythmScrollSet,rhythmScrollPos:rhythmScrollPosRaw,rhythmScrollTimeAt,rhythmScrollMinAfter,rhythmScrollEarlyTouches,
   songs:[...RHYTHM_SONGS,...(typeof RHYTHM_PROTO_SONGS!=='undefined'?RHYTHM_PROTO_SONGS:[])]};`,ctx);
 const R=ctx.out;
 // ノーツ速度 3〜10 の、道を流れる時間(28-rhythm-shared.jsx の RHYTHM_NOTE_TRAVEL_MS_POINTS と同じ。速度1始まり)

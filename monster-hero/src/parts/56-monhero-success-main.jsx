@@ -813,6 +813,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     setRun({ ...r, phase: 'react' });
   };
   const afterAct = (r0) => {
+    // あつの弟子のイベント(r1205-043・56-monsuc-disciple.jsx)。選ぶまでここに来る。選ばずに進めたときは芯の endTurn が おまかせで決める
+    if (r0.s && r0.s.dsEv && typeof MsxDscEvent === 'function' && typeof SUC.dscChoose === 'function') { setRun({ ...r0, phase: 'dsev' }); return; }
     if (SUC.events && r0.s.last && r0.s.last.kind === 'train') {
       const o = SUC.events.open(r0.s, 'after');
       if (o.out && o.out.ev) { setRun({ ...r0, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'after' } }); return; }
@@ -846,7 +848,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const text = r.out.result ? `${MSX_STAT_NAME[a.stat] || ''}のトレーニング: ${MSX_RES[r.out.result].word}` : a.kind === 'rest' ? '休んだ' : a.kind === 'play' ? '遊んだ' : a.kind === 'clinic' ? '通院した' : '休み';
     next = pushLog(next, text);
     if (r.out.result && typeof MsxTrainAct === 'function') { setActAt(r.state.turn); setActFrom(s); }
-    if (r.out.ax && typeof MsxAxCutin === 'function') { setAxCut(r.state.turn); if (!(r.out.result && typeof MsxTrainAct === 'function')) setActFrom(s); } // 声援・一撃のカットイン(トレーニングの場面の直前に1回)
+    if ((r.out.ax || r.out.arrange) && typeof MsxAxCutin === 'function') { setAxCut(r.state.turn); if (!(r.out.result && typeof MsxTrainAct === 'function')) setActFrom(s); } // 声援・一撃のカットイン(トレーニングの場面の直前に1回)
     setRun({ ...next, phase: 'result' });
   };
 
@@ -874,7 +876,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   if (phase === 'result' && run.out) {
     const o = run.out; const isTrain = !!o.result;
     const R = isTrain ? MSX_RES[o.result] : null;
-    const axCutOn = isTrain && !!o.ax && axCut === s.turn && typeof MsxAxCutin === 'function'; // 声援・一撃のカットイン(56-monsuc-aidx.jsx)
+    const axCutOn = isTrain && !!(o.ax || o.arrange) && axCut === s.turn && typeof MsxAxCutin === 'function'; // 声援・一撃のカットイン(56-monsuc-aidx.jsx)
     const acting = (isTrain && actAt === s.turn && typeof MsxTrainAct === 'function') || axCutOn;
     const hpLost = isTrain && Number.isFinite(o.hpFrom) && Number.isFinite(s.hp) ? Math.max(0, Math.round(o.hpFrom - s.hp)) : 0;
     const tlv = isTrain && Number.isFinite(o.trainLv) ? o.trainLv - (o.lvUp ? 1 : 0) : 1;
@@ -882,7 +884,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const members = o.card && Array.isArray(o.card.members) ? o.card.members.map((i) => s.team[i]).filter(Boolean) : [];
     const restName = o.rest && SUC.REST ? (SUC.REST.find((x) => x.key === o.rest) || {}).name : null;
     const axCare = !isTrain && typeof msxAxCareSay === 'function' ? msxAxCareSay(ctx, s, o) : null; // β3 のエール・ききの休む(56-monsuc-aidx.jsx)
-    const say = axCare && axCare.say && axCare.say.t ? axCare.say : isTrain ? line(o.result === 'sab' ? 'turn.result.slack' : `turn.result.${o.result}`, '') : o.kind === 'rest' ? line(`turn.rest.${o.rest === 'poor' ? 'little' : o.rest === 'great' ? 'deep' : 'normal'}`, '') : o.kind === 'play' ? line('turn.play', '') : o.kind === 'clinic' ? line((o.cured || []).length ? 'turn.clinic.cured' : 'turn.clinic.again', '') : { t: '' };
+    const axAfter = isTrain && typeof msxAxAfterSay === 'function' ? msxAxAfterSay(ctx, s, o) : null; // 声援・一撃の一言は、カットインのあとの結果の場面で助手の吹き出しに出す(r1205-037)
+    const say = axCare && axCare.say && axCare.say.t ? axCare.say : axAfter ? axAfter : isTrain ? line(o.result === 'sab' ? 'turn.result.slack' : `turn.result.${o.result}`, '') : o.kind === 'rest' ? line(`turn.rest.${o.rest === 'poor' ? 'little' : o.rest === 'great' ? 'deep' : 'normal'}`, '') : o.kind === 'play' ? line('turn.play', '') : o.kind === 'clinic' ? line((o.cured || []).length ? 'turn.clinic.cured' : 'turn.clinic.again', '') : { t: '' };
     const evMember = o.event && Number.isInteger(o.event.who) ? s.team[o.event.who] : null;
     const evLine = o.event ? (o.event.story ? ((typeof msxCheerType === 'function' && msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.${msxCheerType(evMember)}.ep${o.event.story}`, { who: 'narr' })) || msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.base.ep${o.event.story}`, { who: 'narr' })) : msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.lot.${MSX_LOT[o.event.lottery] || 'friend'}`, { who: '*' })) : null;
     const bandS = acting && actFrom ? actFrom : null; // 演出のあいだは押す前の値
@@ -945,6 +948,10 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const showRun = later.length ? { ...run, s: { ...s, stats: Object.fromEntries(Object.entries(s.stats).map(([k, x]) => [k, x - later.reduce((a, r) => a + ((r.ups && r.ups[k]) || 0), 0)])) } } : run;
     body = <MsxAwakeShow key={`${s.turn}-${f.kind}`} run={showRun} fire={f} v={v} ev={ev} line={line}/>;
     foot = <div className="v-ft"><button type="button" className="go" onClick={done} data-msx-awake-next>次へ ▶</button></div>;
+  }
+  // ---- あつの弟子のイベント(56-monsuc-disciple.jsx)。窓の中に「次へ」まで持つ ----
+  else if (phase === 'dsev' && typeof MsxDscEvent === 'function') {
+    body = <MsxDscEvent key={`dsev-${s.turn}`} run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} onDone={(r) => afterAct({ ...r, phase: 'main' })}/>;
   }
   // ---- 出来事(ランダムイベント・助手の連続イベント) ----
   else if ((phase === 'event' && run.out && run.out.ev) || (phase === 'story' && run.out && run.out.ep != null)) {
@@ -1086,7 +1093,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         {/* トレーニングの名前は下の丸と「◯◯をする」ボタンにあるので、場面の札は出さない(2026-11-20 r1119-033 観点8: 名前が3か所に出ていた) */}
         <div className="v-chips" style={{ right: 'auto', left: 7, alignItems: 'flex-start' }}>{typeof MsxBuffChips === 'function' ? <MsxBuffChips s={s}/> : null}</div>
         <div className="v-come">
-          {members.map((i) => { const m = s.team[i]; const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null; const isD = !!(dsc && dsc.i === i); const tag = s.bond[i] >= tagAt || (isD && dsc.tag); const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s)) + (isD ? dsc.add : 0); return ( // あつの弟子: 上がる量に弟子Lvの分・相棒はタッグ(r1205-018)
+          {members.map((i) => { const m = s.team[i]; const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null; const isD = !!(dsc && (dsc.i === i || (dsc.d2 && dsc.d2.i === i))); const tag = s.bond[i] >= tagAt || (dsc && dsc.i === i && dsc.tag); const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s)) + (isD ? dsc.add : 0); return ( // あつの弟子: 上がる量に弟子Lvの分・相棒はタッグ(r1205-018)
             <MsxCmTap key={i} m={m} className={`v-cm${tag ? ' tag' : ''}${isD ? ' msx-dsc' : ''}`} attrs={{ 'data-msx-cm': i }}><MsxPf m={m} bond={s.bond[i]} tagAt={999}/>
               <div className="tx"><div className="r1"><b>{msxMemberName(m)}</b>{isD && typeof MsxDscBadge === 'function' ? <MsxDscBadge s={s} i={i}/> : null}</div><div className="afl"><small>{tag ? `🤝 タッグ +${m.tag}%` : `上がる量 +${Math.round(eff)}%`}</small>親密度<i><b style={{ width: `${s.bond[i]}%` }}/></i>{s.bond[i]}</div></div></MsxCmTap>); })}
           {card && card.aid ? <div className={`v-cm${s.aidBond >= tagAt ? ' tag' : ''}`}><MsxPf aid={s.aid} bond={s.aidBond} tagAt={999}/><div className="tx"><div className="r1"><b>{msxAidName(s.aid)}</b></div><div className="afl"><small>{s.aidBond >= tagAt ? '🤝 タッグ' : '助手'}</small>親密度<i><b style={{ width: `${s.aidBond}%` }}/></i>{s.aidBond}</div></div></div> : null}
@@ -1111,7 +1118,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       {arrOpen && card && typeof MsxArrSheet === 'function' ? <MsxArrSheet SUC={SUC} s={s} stat={stat} card={card} ctx={ctx} init={arrUse} onOk={(p) => { setArrPick({ stat, ...p }); setArrOpen(false); }} onClose={() => setArrOpen(false)} onClear={() => { setArrPick(null); setArrOpen(false); }}/> : null}
       {arrCut && typeof MsxArrCutin === 'function' ? <MsxArrCutin s={s} n={arrCut.n} call={arrCut.call} ctx={ctx} onDone={() => { const a = arrCut.a; setArrCut(null); setArrPick(null); doAct(a); }}/> : null}
     </>);
-    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}<button type="button" className="go" disabled={!card || !!arrCut} onClick={() => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else doAct(a); }}>{arrUse ? '🔀 ' : ''}{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
+    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}<button type="button" className="go" disabled={!card || !!arrCut} onClick={() => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function' && typeof MsxAxCutin !== 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else { if (arrUse) setArrPick(null); doAct(a); } }}>{arrUse ? '🔀 ' : ''}{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
   }
   // ---- 休む・遊ぶ・通院を選ぶ(Issue #6807 UI-2: 入口の1タップで即確定せず、選ぶ前に見込みを出し、共通位置の実行ボタンで確定。トレーニングと同じ形) ----
   else if (sub === 'care') {

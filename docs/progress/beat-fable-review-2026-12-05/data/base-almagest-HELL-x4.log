@@ -1,0 +1,38 @@
+演奏: almagest HELL ノーツ 613 / 描き方 2d / ♪ LIVE START Almagest HELL Lv.73 タップでとばす G →F 0 BEST 0 HELL Lv.73 ♪ Almagest ♥ 1
+  0〜27秒 忙しさ5915ms GC320ms
+  27〜57秒 忙しさ5606ms GC157ms
+  58〜88秒 忙しさ4791ms GC119ms
+  88〜98秒 忙しさ1091ms GC8ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    810 getBoundingClientRect ← rectOf@rm:1174 < startOrMove@rm:4919 < document.addEventListener.capture@rm:4979
+    716 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4207
+    604 (garbage collector) ← (なし)
+    518 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4207 < evaluatePosition@rm:4395
+    416 getBoundingClientRect ← rectOf@rm:1174 < dispatchTapProbe@rm:4861 < (無名)@rm:4960
+    262 drawImage ← draw3Slice@rm:96745 < drawHeadGlows@rm:96769 < drawHead@rm:96902
+    236 fill ← drawHead@rm:96902 < drawNote@rm:98709 < paintCanvasNote@compiled:49413
+    228 drawImage ← rhythmBakeJudgmentHalos@compiled:43837
+    167 drawImage ← drawOneHit@rm:98331 < drawHits@rm:98532 < tick@compiled:49181
+    160 drawImage ← (無名)@rm:98371 < drawOneHit@rm:98331 < drawHits@rm:98532
+    138 getBoundingClientRect ← rectOf@rm:1174 < startOrMove@rm:4919 < document.addEventListener.capture@rm:4980
+    120 querySelectorAll ← syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156
+    119 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4207 < inputAreaRect@compiled:50736
+    84 fill ← fillSkyQuad@rm:97659 < (無名)@rm:97690 < drawSkySlideZ@rm:97636
+    77 stroke ← drawHead@rm:96902 < drawNote@rm:98709 < paintCanvasNote@compiled:49413
+    71 createLinearGradient ← fillGradient@rm:96885 < drawHead@rm:96902 < drawNote@rm:98709
+    64 setTransform ← begin@rm:98607 < tick@compiled:49181
+    60 clearRect ← touch@rm:96628 < drawHits@rm:98532 < tick@compiled:49181
+    59 drawImage ← draw3Slice@rm:96745 < drawEndBar@rm:97928 < drawNote@rm:98709
+    50 setAttribute ← (無名)@rhythm-lane-svg.js:58 < syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156
+    46 fill ← drawOneHit@rm:98331 < drawHits@rm:98532 < tick@compiled:49181
+    42 fillRect ← drawHead@rm:96902 < drawNote@rm:98709 < paintCanvasNote@compiled:49413
+almagest HELL CPU4倍 390x844 ノーツ613 描き方2d
+  見た目の計算 スタイル62ms/秒・配置12ms/秒 / JS 142ms/秒 / メインスレッドの仕事 957ms/秒
+  1コマ: 2135コマ 平均48.9ms 95%83.4 99%133.3 最長1016.7ms 33ms超1226 50ms超703
+  密度上位(1秒8ノーツ以上)の33ms超の割合 73.8% / それ以外 50.7%
+  描いたノーツ 平均10.8/コマ 最大28 / 忙しさ 167ms/秒 GC 5.8ms/秒
+  ヒープ 172.5→150.9MB (最小146.0 最大175.0)
+  判定のずれ(絶対値) 平均30.6ms 95%74.6 最大160.5 MISS20 / 時計 止まり0.2% 最大飛び969.4ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 57.4%
+  重い秒の上位: 81s(33超18・最長83・密度8・描10.5) 17s(33超18・最長83・密度3・描10.2) 14s(33超17・最長83・密度5・描15.1) 20s(33超17・最長67・密度9・描9.8) 80s(33超17・最長67・密度10・描14.4) 90s(33超16・最長117・密度7・描17.6) 49s(33超16・最長100・密度7・描10.5) 52s(33超16・最長100・密度8・描15)
+  自分の時間の上位: getBoundingClientRect@:-1 2716ms / drawImage@:-1 956ms / (garbage collector)@:-1 596ms / fill@:-1 543ms / tick@game-system.compiled.js:49180 397ms / RhythmHudScore@game-system.compiled.js:45817 311ms / drawHead@rhythm-mode.js:96901 263ms / dispatchEvent@:-1 221ms
