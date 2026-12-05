@@ -141,7 +141,9 @@ const SuccessSound = (() => {
     if (withSe) se(sceneId, opts && opts.delayMs);
   };
 
-  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, isActive: () => active };
+  // 録音の効果音ファイルを表の画面の音で鳴らす(モンサクのバトルの一新 56-monsuc-btfx.jsx・r1205-056)。音量・消音は Audio_ 側がそのまま効く
+  const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { /* 鳴らせなくても続ける */ } };
+  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, isActive: () => active };
 })();
 
 // モンサクの画面の内側(育成中・修行・大会・引退など)で使う入り口。sceneId が替わるたびに場面の曲と効果音を鳴らすだけで、
