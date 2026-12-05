@@ -1,0 +1,64 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G →F 0 BEST 0 HELL Lv.50 ♪ Sheriruth ♥
+  DOM の書き換え(10秒・601コマ): 合計 500回(0.8回/コマ・書き換えのあったコマ 17%) / React の描き直し 68回(6.8回/秒)
+       77 (0.13/コマ) b[combo,combo-pop] characterData
+       60 (0.10/コマ) i<hud @style
+       60 (0.10/コマ) b[score] characterData
+       38 (0.06/コマ) b[judgment-text,judgment-pop] @data-rhythm-judgment-pop
+       38 (0.06/コマ) b[combo,combo-pop] @data-rhythm-combo-pop
+       38 (0.06/コマ) i[luck-gauge] @style
+       32 (0.05/コマ) b[judgment-text,judgment-pop] @data-judgment
+       27 (0.04/コマ) b[judgment-text,judgment-pop] childList
+       25 (0.04/コマ) small<play-area @class
+       25 (0.04/コマ) small<play-area characterData
+       21 (0.03/コマ) b[judgment-text,judgment-pop] @data-judgment-precise
+       15 (0.02/コマ) i<song-clock @style
+       10 (0.02/コマ) div[play-area,judgment-snap] childList
+       10 (0.02/コマ) b[song-time] characterData
+        5 (0.01/コマ) b[judgment-text,judgment-pop] characterData
+        3 (0.00/コマ) b[luck-points] characterData
+        2 (0.00/コマ) b[combo,combo-pop] @data-combo-tier
+        2 (0.00/コマ) b[combo,combo-pop] @style
+        2 (0.00/コマ) div[combo-box] @data-combo-tier
+        2 (0.00/コマ) i[life-bar] @style
+        1 (0.00/コマ) div[life,life-hit] @data-rhythm-life-hit
+        1 (0.00/コマ) b[life-damage,life-damage-show] @data-rhythm-life-damage-show
+        1 (0.00/コマ) b[life-value] characterData
+        1 (0.00/コマ) b[combo] childList
+        1 (0.00/コマ) b[combo] characterData
+        1 (0.00/コマ) b[rank] characterData
+        1 (0.00/コマ) div<hud @class
+        1 (0.00/コマ) b[rank-next] characterData
+  長い仕事(50ms超・メインスレッド): 2回 合計143ms / いちばん重い中身ごとの回数: Commit×2
+    86ms: Commit 85, JS:tick 1, v8.callFunction 0, UpdateLayoutTree 0
+    57ms: Commit 14, V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS 12, JS:tick 5, V8.GC_MARK_COMPACTOR 3
+  ブラウザの記録(20秒・実時間1秒あたりの ms・自分の時間):
+    [CrRendererMain] 合計989ms/秒: Commit 585.3 / FunctionCall 220.6 / v8.callFunction 54 / RunTask 41.4 / UpdateLayoutTree 26.4 / PrePaint 14.3 / Layerize 10.8 / Layout 9.9 / EventDispatch 6.6 / FireAnimationFrame 4.4 / Paint 4 / UpdateLayer 3.8 / TimerFire 1.4 / HitTest 1.4
+    [VizCompositorThread] 合計206ms/秒: RunTask 206.2
+    [CrGpuMain] 合計122ms/秒: GPUTask 118.8 / RunTask 3.6
+    [Compositor] 合計19ms/秒: RunTask 19.5
+    [Chrome_ChildIOThread] 合計6ms/秒: RunTask 6
+    [ThreadPoolForegroundWorker] 合計6ms/秒: V8.GC_MC_BACKGROUND_MARKING 2.9 / RasterTask 2.3
+    [ThreadPoolForegroundWorker] 合計5ms/秒: V8.GC_MC_BACKGROUND_MARKING 2.4 / RasterTask 1.8
+  109〜111秒 忙しさ316ms GC14ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    14 (garbage collector) ← (なし)
+    10 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < evaluatePosition@rm:4444
+    5 bufferData ← issue@rm:96263 < flush@rm:96288 < stroke@rm:96456
+    3 animate ← tick@compiled:50239
+    3 bufferData ← issue@rm:96263 < flush@rm:96288 < fill@rm:96450
+    1 querySelector ← areaRect@rm:4256 < evaluatePosition@rm:4444 < (無名)@rm:4631
+    1 uniform4f ← applyState@rm:96236 < issue@rm:96263 < flush@rm:96288
+    1 querySelectorAll ← bodyForIndex@rhythm-step3-release.js:22 < updateBody@rhythm-step3-release.js:28 < runtime.slideVisualLaneForIndex@rhythm-step3-release.js:49
+    0 bufferData ← issue@rm:96263 < flush@rm:96288 < drawImage@rm:96477
+  描く命令: 2D 0.0回/コマ・WebGL 84.1回/コマ(990コマ)
+sheriruth HELL CPU4倍 390x844 ノーツ624 描き方webgl
+  見た目の計算 スタイル26ms/秒・配置9ms/秒 / JS 268ms/秒 / メインスレッドの仕事 988ms/秒
+  1コマ: 1528コマ 平均19.6ms 95%33.4 99%49.9 最長100.0ms 33ms超22 50ms超5
+  密度上位(1秒7ノーツ以上)の33ms超の割合 2.3% / それ以外 0.9%
+  描いたノーツ 平均13.7/コマ 最大23 / 忙しさ 177ms/秒 GC 7.9ms/秒
+  ヒープ 176.6→190.6MB (最小161.9 最大194.6)
+  判定のずれ(絶対値) 平均9.9ms 95%19.6 最大178.6 MISS3 / 時計 止まり0.0% 最大飛び1268.4ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 1.4%
+  重い秒の上位: 87s(33超3・最長83・密度4・描17.3) 88s(33超3・最長67・密度9・描19.3) 96s(33超3・最長50・密度8・描19.3) 101s(33超2・最長50・密度6・描14.6) 106s(33超2・最長50・密度7・描4.6) 90s(33超2・最長50・密度10・描14.1) 104s(33超1・最長100・密度3・描15.9) 93s(33超1・最長50・密度5・描16.5)
+  自分の時間の上位: unitCircle@rhythm-mode.js:96306 22ms / (garbage collector)@:-1 14ms / ensure@rhythm-mode.js:96229 13ms / eb@react-dom.production.min.js:203 10ms / stroke@rhythm-mode.js:96455 10ms / getBoundingClientRect@:-1 10ms / rhythmLaneGlowApply@rhythm-mode.js:3860 9ms / bufferData@:-1 8ms

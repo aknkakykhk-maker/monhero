@@ -1,0 +1,64 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G →F 0 BEST 0 HELL Lv.50 ♪ Sheriruth ♥
+  DOM の書き換え(10秒・600コマ): 合計 503回(0.8回/コマ・書き換えのあったコマ 17%) / React の描き直し 69回(6.9回/秒)
+       77 (0.13/コマ) b[combo,combo-pop] characterData
+       61 (0.10/コマ) i<hud @style
+       61 (0.10/コマ) b[score] characterData
+       38 (0.06/コマ) b[judgment-text,judgment-pop] @data-rhythm-judgment-pop
+       38 (0.06/コマ) b[combo,combo-pop] @data-rhythm-combo-pop
+       38 (0.06/コマ) i[luck-gauge] @style
+       32 (0.05/コマ) b[judgment-text,judgment-pop] @data-judgment
+       27 (0.04/コマ) b[judgment-text,judgment-pop] childList
+       26 (0.04/コマ) small<play-area @class
+       26 (0.04/コマ) small<play-area characterData
+       21 (0.04/コマ) b[judgment-text,judgment-pop] @data-judgment-precise
+       15 (0.03/コマ) i<song-clock @style
+       10 (0.02/コマ) b[song-time] characterData
+        9 (0.01/コマ) div[play-area,judgment-snap] childList
+        5 (0.01/コマ) b[judgment-text,judgment-pop] characterData
+        2 (0.00/コマ) b[luck-points] characterData
+        2 (0.00/コマ) b[combo,combo-pop] @data-combo-tier
+        2 (0.00/コマ) b[combo,combo-pop] @style
+        2 (0.00/コマ) div[combo-box] @data-combo-tier
+        2 (0.00/コマ) i[life-bar] @style
+        1 (0.00/コマ) div[luck] @data-rush
+        1 (0.00/コマ) div[life,life-hit] @data-rhythm-life-hit
+        1 (0.00/コマ) b[life-damage,life-damage-show] @data-rhythm-life-damage-show
+        1 (0.00/コマ) b[life-value] characterData
+        1 (0.00/コマ) b[combo] childList
+        1 (0.00/コマ) b[combo] characterData
+        1 (0.00/コマ) b[rank] characterData
+        1 (0.00/コマ) div<hud @class
+        1 (0.00/コマ) b[rank-next] characterData
+  長い仕事(50ms超・メインスレッド): 0回 合計0ms / いちばん重い中身ごとの回数: 
+  ブラウザの記録(20秒・実時間1秒あたりの ms・自分の時間):
+    [CrRendererMain] 合計965ms/秒: Commit 613.5 / FunctionCall 222.2 / v8.callFunction 51.7 / RunTask 35.8 / PrePaint 12.8 / FireAnimationFrame 5.4 / EventDispatch 5.3 / UpdateLayoutTree 5.3 / UpdateLayer 3.8 / TimerFire 1.7 / Layerize 1.7 / V8.GC_SCAVENGER_SCAVENGE_ROOTS 1.7 / HitTest 1.3
+    [VizCompositorThread] 合計133ms/秒: RunTask 132.9
+    [CrGpuMain] 合計127ms/秒: GPUTask 123.5 / RunTask 3.9
+    [Compositor] 合計15ms/秒: RunTask 14.7
+    [Chrome_ChildIOThread] 合計6ms/秒: RunTask 6.2
+  109〜111秒 忙しさ288ms GC1ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    5 bufferData ← issue@rm:96263 < flush@rm:96288 < stroke@rm:96456
+    5 bufferData ← issue@rm:96263 < flush@rm:96288 < drawImage@rm:96477
+    4 animate ← tick@compiled:50239
+    3 querySelector ← tick@rm:4626
+    2 bufferData ← _slide@rm:95774 < slide@rm:95765 < drawSkyShadowGpu@rm:98039
+    2 querySelector ← bodyForIndex@rhythm-step3-release.js:22 < updateBody@rhythm-step3-release.js:28 < runtime.slideVisualLaneForIndex@rhythm-step3-release.js:49
+    2 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < evaluatePosition@rm:4444
+    1 (garbage collector) ← (なし)
+    1 querySelectorAll ← bodyForIndex@rhythm-step3-release.js:22 < updateBody@rhythm-step3-release.js:28 < runtime.slideVisualLaneForIndex@rhythm-step3-release.js:49
+    1 bufferData ← _slide@rm:95774 < slide@rm:95765 < drawSlideGpu@rm:97980
+    1 uniform4f ← applyState@rm:96236 < issue@rm:96263 < flush@rm:96288
+    1 bufferData ← issue@rm:96263 < flush@rm:96288 < fill@rm:96450
+  描く命令: 2D 0.0回/コマ・WebGL 84.6回/コマ(1114コマ)
+sheriruth HELL CPU4倍 390x844 ノーツ624 描き方webgl
+  見た目の計算 スタイル5ms/秒・配置1ms/秒 / JS 272ms/秒 / メインスレッドの仕事 968ms/秒
+  1コマ: 1642コマ 平均18.3ms 95%33.3 99%33.4 最長83.4ms 33ms超3 50ms超1
+  密度上位(1秒7ノーツ以上)の33ms超の割合 0.0% / それ以外 0.3%
+  描いたノーツ 平均13.9/コマ 最大23 / 忙しさ 179ms/秒 GC 0.8ms/秒
+  ヒープ 167.2→181.2MB (最小162.2 最大194.2)
+  判定のずれ(絶対値) 平均9.6ms 95%18.9 最大181.5 MISS3 / 時計 止まり0.1% 最大飛び1108.8ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 0.2%
+  重い秒の上位: 87s(33超1・最長83・密度4・描17.4) 103s(33超1・最長50・密度6・描11.4) 104s(33超1・最長34・密度3・描15.8) 88s(33超0・最長33・密度9・描19.2) 89s(33超0・最長33・密度6・描17) 90s(33超0・最長33・密度10・描14.1) 91s(33超0・最長33・密度4・描12.3) 92s(33超0・最長33・密度5・描13.6)
+  自分の時間の上位: stroke@rhythm-mode.js:96455 27ms / ensure@rhythm-mode.js:96229 26ms / bufferData@:-1 15ms / unitCircle@rhythm-mode.js:96306 12ms / applyTouchSpanGlow@rhythm-mode.js:4933 10ms / uniform1f@:-1 6ms / rhythmProjectionDepth@rhythm-mode.js:801 6ms / rhythmSlideHasSky@rhythm-mode.js:1416 6ms
