@@ -93338,9 +93338,103 @@ const RHYTHM_PROTO_SONGS=Object.freeze([
 // 絵を足すときは、その曲のデータへ artwork（images/song-art/ 以下のパス）を1行書く。
 // 実体は monster-hero/images/ 以下に置き、ここにはパスだけを書く(base64で埋め戻さない)。
 // キャッシュキー(?v=…)は tools/build.js が付け直す。
+// <song-art-thumbs>
+// 曲えらびの一覧の小さい札(48px)で使うジャケットの小さい版。tools/image/make-song-art-thumbs.js が作る(手で書かない)
+const RHYTHM_SONG_ART_THUMBS = {
+  "4u-hitasura.jpg": "images/song-art-thumbs/4u-hitasura.jpg?v=67d1b05b7300",
+  "against-my-own-shadow.jpg": "images/song-art-thumbs/against-my-own-shadow.jpg?v=7bba770a9748",
+  "almagest.jpg": "images/song-art-thumbs/almagest.jpg?v=993978bc8bc8",
+  "altar-world-tree.jpg": "images/song-art-thumbs/altar-world-tree.jpg?v=9fc115a6fa80",
+  "amakakeru-tsubasa.jpg": "images/song-art-thumbs/amakakeru-tsubasa.jpg?v=7fe3a76ada06",
+  "anima.jpg": "images/song-art-thumbs/anima.jpg?v=82b66acf860e",
+  "battle-5-short.jpg": "images/song-art-thumbs/battle-5-short.jpg?v=281b3b7648a4",
+  "battle-5.jpg": "images/song-art-thumbs/battle-5.jpg?v=b73365982fc2",
+  "beyond-the-same-sky-short.jpg": "images/song-art-thumbs/beyond-the-same-sky-short.jpg?v=64d6281253e1",
+  "beyond-the-same-sky.jpg": "images/song-art-thumbs/beyond-the-same-sky.jpg?v=a931f0932bb2",
+  "big-bridge-no-shitou.jpg": "images/song-art-thumbs/big-bridge-no-shitou.jpg?v=8bd7d0dac450",
+  "black-shout.jpg": "images/song-art-thumbs/black-shout.jpg?v=40179f8c7469",
+  "brand-new-sky.jpg": "images/song-art-thumbs/brand-new-sky.jpg?v=52c86f8f2439",
+  "crazy-party-night.jpg": "images/song-art-thumbs/crazy-party-night.jpg?v=19ffa5a79678",
+  "crossing-field.jpg": "images/song-art-thumbs/crossing-field.jpg?v=77544ea86659",
+  "dear-santa.jpg": "images/song-art-thumbs/dear-santa.jpg?v=95729be60684",
+  "departure.jpg": "images/song-art-thumbs/departure.jpg?v=2e863b86ff8c",
+  "desert-crown.jpg": "images/song-art-thumbs/desert-crown.jpg?v=dcc450e5c251",
+  "dr-wily-stage-1-okkussenman.jpg": "images/song-art-thumbs/dr-wily-stage-1-okkussenman.jpg?v=0246d06d663c",
+  "dr-wily-stage-1.jpg": "images/song-art-thumbs/dr-wily-stage-1.jpg?v=6bd825ba37c1",
+  "dullahan-clockwork.jpg": "images/song-art-thumbs/dullahan-clockwork.jpg?v=605bcd228c2a",
+  "dullahan.jpg": "images/song-art-thumbs/dullahan.jpg?v=d59dac76e6cd",
+  "eiyuu-no-akashi-milktea.jpg": "images/song-art-thumbs/eiyuu-no-akashi-milktea.jpg?v=fc62234d0088",
+  "eiyuu-no-akashi.jpg": "images/song-art-thumbs/eiyuu-no-akashi.jpg?v=8d8d4b8d5359",
+  "emerald-rush.jpg": "images/song-art-thumbs/emerald-rush.jpg?v=1953ae6caac5",
+  "erfolg.jpg": "images/song-art-thumbs/erfolg.jpg?v=5e868a969a98",
+  "evans.jpg": "images/song-art-thumbs/evans.jpg?v=1f586f8c06b4",
+  "freedom-dive.jpg": "images/song-art-thumbs/freedom-dive.jpg?v=e24dc2827aa5",
+  "glass-crown.jpg": "images/song-art-thumbs/glass-crown.jpg?v=9a884095f7aa",
+  "gourmet-race-64.jpg": "images/song-art-thumbs/gourmet-race-64.jpg?v=7c3a387fd54e",
+  "gourmet-race-dx.jpg": "images/song-art-thumbs/gourmet-race-dx.jpg?v=d5ec43defa03",
+  "grievous-lady.jpg": "images/song-art-thumbs/grievous-lady.jpg?v=5d597162badf",
+  "haruka.jpg": "images/song-art-thumbs/haruka.jpg?v=558682a855e4",
+  "hopes-and-dreams-short.jpg": "images/song-art-thumbs/hopes-and-dreams-short.jpg?v=13f19f97c3a6",
+  "hopes-and-dreams.jpg": "images/song-art-thumbs/hopes-and-dreams.jpg?v=d5bb358c4790",
+  "humanoid.jpg": "images/song-art-thumbs/humanoid.jpg?v=0f28094d4741",
+  "journey.jpg": "images/song-art-thumbs/journey.jpg?v=1dcea1fd4d21",
+  "kaze-ga-soyogu.jpg": "images/song-art-thumbs/kaze-ga-soyogu.jpg?v=f265c8ba18fe",
+  "kiki-issen.jpg": "images/song-art-thumbs/kiki-issen.jpg?v=781e3253e98c",
+  "kimimachi-loop.jpg": "images/song-art-thumbs/kimimachi-loop.jpg?v=23aa3128362c",
+  "kindan-no-resistance.jpg": "images/song-art-thumbs/kindan-no-resistance.jpg?v=8c4c1a9dca51",
+  "kiss-mystery.jpg": "images/song-art-thumbs/kiss-mystery.jpg?v=f2213ba1aa31",
+  "lamia.jpg": "images/song-art-thumbs/lamia.jpg?v=41defcab3986",
+  "light-player.jpg": "images/song-art-thumbs/light-player.jpg?v=68492aebbc31",
+  "makutsu-no-senritsu.jpg": "images/song-art-thumbs/makutsu-no-senritsu.jpg?v=95730e0bb2d2",
+  "megalovania-sans.jpg": "images/song-art-thumbs/megalovania-sans.jpg?v=ca4ad71e102e",
+  "megalovania-smash.jpg": "images/song-art-thumbs/megalovania-smash.jpg?v=be6327bbca9c",
+  "mf-ichika-mix.jpg": "images/song-art-thumbs/mf-ichika-mix.jpg?v=9bb2f019fc27",
+  "midnight-studio.jpg": "images/song-art-thumbs/midnight-studio.jpg?v=868608b3dc85",
+  "monster-hero.jpg": "images/song-art-thumbs/monster-hero.jpg?v=a24eea45ac3a",
+  "monster.jpg": "images/song-art-thumbs/monster.jpg?v=975d473b5b7e",
+  "mou-hitotsu-no-sekai-e.jpg": "images/song-art-thumbs/mou-hitotsu-no-sekai-e.jpg?v=57850d294c3e",
+  "nnrt.jpg": "images/song-art-thumbs/nnrt.jpg?v=d7d3d2afa93c",
+  "nothing-without-you.jpg": "images/song-art-thumbs/nothing-without-you.jpg?v=7d23fb401b42",
+  "only-my-railgun.jpg": "images/song-art-thumbs/only-my-railgun.jpg?v=0930d5182a9c",
+  "reason.jpg": "images/song-art-thumbs/reason.jpg?v=a8f550356e59",
+  "rebellion.jpg": "images/song-art-thumbs/rebellion.jpg?v=876e25cc1d19",
+  "rising-hope.jpg": "images/song-art-thumbs/rising-hope.jpg?v=31c6c82c62db",
+  "rose.jpg": "images/song-art-thumbs/rose.jpg?v=64c9fb3ee043",
+  "rpg.jpg": "images/song-art-thumbs/rpg.jpg?v=9861aa17aa63",
+  "sad-song.jpg": "images/song-art-thumbs/sad-song.jpg?v=b3b3c53dfe08",
+  "saudade-short.jpg": "images/song-art-thumbs/saudade-short.jpg?v=f987c9fed5f1",
+  "saudade.jpg": "images/song-art-thumbs/saudade.jpg?v=11b1ea44a0bd",
+  "seasons-of-a-little-plaza.jpg": "images/song-art-thumbs/seasons-of-a-little-plaza.jpg?v=608f9b614765",
+  "senjou-no-shippuu.jpg": "images/song-art-thumbs/senjou-no-shippuu.jpg?v=6a185c3e7823",
+  "sheriruth.jpg": "images/song-art-thumbs/sheriruth.jpg?v=2bfe8d7108ab",
+  "six-eternel-ai-wa-hitotsu-janai.jpg": "images/song-art-thumbs/six-eternel-ai-wa-hitotsu-janai.jpg?v=cd0ecbb2cf1f",
+  "six-eternel.jpg": "images/song-art-thumbs/six-eternel.jpg?v=049a787c176a",
+  "sparkling-pink-overture.jpg": "images/song-art-thumbs/sparkling-pink-overture.jpg?v=84d8d8dc37f1",
+  "stay-with-me.jpg": "images/song-art-thumbs/stay-with-me.jpg?v=46c3e650e86a",
+  "the-city-beneath-the-comets.jpg": "images/song-art-thumbs/the-city-beneath-the-comets.jpg?v=e33fc55a91f9",
+  "three-y-three-s.jpg": "images/song-art-thumbs/three-y-three-s.jpg?v=0b2a1cc19002",
+  "thunderbolt.jpg": "images/song-art-thumbs/thunderbolt.jpg?v=97494f4a808e",
+  "toriko.jpg": "images/song-art-thumbs/toriko.jpg?v=d54a17a53a0d",
+  "toward-the-stars.jpg": "images/song-art-thumbs/toward-the-stars.jpg?v=9726f2473bd9",
+  "tsuki-ga-michiru-mae-ni.jpg": "images/song-art-thumbs/tsuki-ga-michiru-mae-ni.jpg?v=279a7a16eae7",
+  "walkure.jpg": "images/song-art-thumbs/walkure.jpg?v=fbd731e9d289",
+  "winter-fall.jpg": "images/song-art-thumbs/winter-fall.jpg?v=2bcba1765f48",
+  "wrath-of-the-thorn-king.jpg": "images/song-art-thumbs/wrath-of-the-thorn-king.jpg?v=62901c37dbc6",
+  "zenbu-hissatsuwaza.jpg": "images/song-art-thumbs/zenbu-hissatsuwaza.jpg?v=4a108d0a763b",
+};
+// </song-art-thumbs>
 const rhythmSongArtSrc=song=>{
   const own=song&&typeof song.artwork==='string'?song.artwork.trim():'';
   return own||'';
+};
+// 一覧の小さい札(48px)で出すジャケット。小さい版があればそれを、無ければ元の絵を返す(2026-12-05 r1205-039)。
+// 元の絵は 512〜1254 四方で、一覧に並ぶぶんだけ展開するとメモリと GPU を使う。選んだ曲の欄・拡大・演奏の始まりは元の絵のまま
+const rhythmSongArtThumbSrc=song=>{
+  const own=rhythmSongArtSrc(song);
+  if(!own)return '';
+  const name=own.split('?')[0].split('/').pop();
+  const thumb=typeof RHYTHM_SONG_ART_THUMBS==='object'&&RHYTHM_SONG_ART_THUMBS?RHYTHM_SONG_ART_THUMBS[name]:'';
+  return typeof thumb==='string'&&thumb?thumb:own;
 };
 // 歌詞カード(2026-11-02 社長「ジャケット拡大画面で歌詞カードがある曲は、それもスクロールか次ページかで見れるようにして」)。
 //   社長から届いた絵だけを置く(images/song-lyrics/)。ショート版・確かめ用の版も、元の曲と同じカードを出す。

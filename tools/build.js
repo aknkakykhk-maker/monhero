@@ -109,6 +109,9 @@ if (process.argv.includes('--check')) {
       const { spawnSync } = require('child_process');
       const t = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-monster-thumbs.js'), '--check'], { encoding: 'utf8' });
       if (t.status !== 0) { process.stderr.write(t.stderr || t.stdout || ''); process.exit(1); }
+      // ジャケットの小さい版(tools/image/make-song-art-thumbs.js)が、今のジャケットから作られているか
+      const t2 = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-song-art-thumbs.js'), '--check'], { encoding: 'utf8' });
+      if (t2.status !== 0) { process.stderr.write(t2.stderr || t2.stdout || ''); process.exit(1); }
     }
     const r = require('./build-asset-manifest').run({ check: true });
     if (!r.ok) { console.error(`NG: ${r.reason}。node tools/build.js を実行してください`); process.exit(1); }
@@ -177,6 +180,9 @@ if (process.argv.includes('--check')) {
   const { spawnSync } = require('child_process');
   const t = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-monster-thumbs.js')], { encoding: 'utf8' });
   if (t.status !== 0) { process.stderr.write(t.stderr || t.stdout || ''); process.exit(1); }
+  // 曲えらびのジャケットの小さい版も同じ所で作る(一覧を data/rhythm-mode.js に書く。2026-12-05 r1205-039)
+  const t2 = spawnSync(process.execPath, [path.join(__dirname, 'image', 'make-song-art-thumbs.js')], { encoding: 'utf8' });
+  if (t2.status !== 0) { process.stderr.write(t2.stderr || t2.stdout || ''); process.exit(1); }
 }
 
 // 助手とおしゃべりの材料(ヘルプの中身・助手の人柄)を、いまの data/help.js・data/assistants.js から作り直す。

@@ -38,10 +38,17 @@ const MSX_AX_LINES = Object.freeze({
     ep3: 'もう、ためらいまつん。押し切りまつ',
     end4: 'あの岩の続き…ちゃんと、割れまつた',
   }),
+  // あつ流アレンジの見せ場(演1・r1205-043)。吹き出しは決め台詞だけ(r1205-037)。その場の一言は結果の場面で(56-monsuc-atsuarr.jsx の cut.s/m/l/call)
+  atsu: Object.freeze({
+    cut: '型ってのは、崩してナンボだろ笑',
+    cutFirst: '見とけよ。型ってのは、崩してナンボだ笑',
+    cutCall: '約束の1枚だ。全員で行くぞ!',
+  }),
 });
 // バトル部の台本(#8710・docs/progress/player-raise/script/aid-b3.js)の場面。ここに無い物は ax3.<助手>.<場面> → 仮の文の順
 const MSX_AX_SCN = Object.freeze({
   mua: Object.freeze({ cut: 'turn.aid.mua.cheer', voice: 'turn.aid.mua.fx.voice', cut3a: 'turn.aid.mua.fx.breath', cut3b: 'turn.aid.mua.fx.omamori', first: 'turn.aid.mua.first', ready: 'turn.aid.mua.gain', stop: 'turn.aid.mua.nogain', intro: 'turn.aid.mua.intro' }),
+  atsu: Object.freeze({ cut: 'scn.atsu.arr.kime', cutFirst: 'scn.atsu.arr.kime.first', cutCall: 'scn.atsu.arr.kime.call' }),
   kiki: Object.freeze({ cut: 'turn.aid.kiki.cut', first: 'turn.aid.kiki.pick', ready: 'turn.aid.kiki.pick', short: 'turn.aid.kiki.lowhp', rest: 'turn.aid.kiki.rest', intro: 'turn.aid.kiki.intro' }),
 });
 const msxAxLine = (ctx, aid, key) => {
@@ -117,6 +124,49 @@ const MSX_AX_CSS = `
 .msx .msx-axres{position:absolute;right:6px;top:44px;z-index:6;padding:3px 10px;border-radius:999px;font-weight:900;font-size:14px;color:#422006;background:linear-gradient(135deg,#fde047,#f59e0b);border:2px solid #fff;box-shadow:0 0 10px #fde047}
 .msx .v-log b.gu.ax{color:#c2410c;background:linear-gradient(transparent 55%,#fde68a 55%);padding:0 2px}
 .msx .v-log .msx-axmul{margin-left:6px;padding:0 6px;border-radius:6px;background:#f59e0b;color:#fff;font-size:11px;font-weight:900}
+.msx .msx-ax.atsu .bg{background-color:#1c1410;background-image:linear-gradient(#fb923c33 1px,#0000 1px),linear-gradient(90deg,#fb923c33 1px,#0000 1px);background-size:22px 22px;animation:msxAxIn .2s ease-out both,msxAxGrid .8s linear infinite}
+.msx .msx-ax.atsu .run{position:absolute;inset:0;background:repeating-linear-gradient(100deg,#0000 0 46px,#fdba7455 46px 49px,#0000 49px 120px);animation:msxAxRun .5s linear infinite;opacity:.8}
+.msx .msx-ax.atsu .band{background:repeating-linear-gradient(90deg,#c2410c 0 22px,#1c1410 22px 26px);box-shadow:0 0 0 3px #fde68a,0 6px 0 3px #7c2d1255}
+.msx .msx-ax.atsu .band b{-webkit-text-stroke:5px #7c2d12;text-shadow:0 3px 0 #7c2d12}
+.msx .msx-ax.atsu .who img{filter:drop-shadow(0 6px 8px #0008) drop-shadow(0 0 10px #fb923c)}
+.msx .msx-ax.atsu .bub{top:32%;max-width:58%;color:#7c2d12;border-color:#7c2d12;box-shadow:0 4px 0 #7c2d12;font-size:20px}
+.msx .msx-ax.atsu .bub small{color:#9a3412}
+.msx .msx-ax.atsu .cards{position:absolute;left:4%;right:30%;bottom:5%;display:flex;gap:6px;align-items:flex-end;z-index:3}
+.msx .msx-ax.atsu .cd{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:12px;background:#fffbeb;border:2px solid #7c2d12;box-shadow:0 4px 0 #7c2d12;color:#7c2d12;font-weight:900;line-height:1.15;opacity:0;animation:msxAxStamp .32s var(--cd,.45s) cubic-bezier(.2,1.6,.4,1) both}
+.msx .msx-ax.atsu .cd .ic{font-size:20px}
+.msx .msx-ax.atsu .cd b{font-size:13px;white-space:nowrap}
+.msx .msx-ax.atsu .cd small{font-size:11px;font-weight:800;color:#c2410c}
+.msx .msx-ax.atsu .cd i{position:absolute;margin:-14px 0 0 -30px;width:20px;height:20px;border-radius:50%;background:#c2410c;color:#fff;font-style:normal;font-size:11px;line-height:20px;text-align:center}
+.msx .msx-ax.atsu .cd{position:relative}
+.msx .msx-ax.atsu .side{position:absolute;left:4%;bottom:calc(5% + 78px);display:flex;gap:6px;z-index:3;opacity:0;animation:msxAxIn .25s var(--cd3,.85s) ease-out both}
+.msx .msx-ax.atsu .side span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;border-radius:999px;background:#1c1410ee;border:1px solid #fdba74;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+.msx .msx-ax.atsu .side img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#fff2}
+.msx .msx-ax.atsu .side i{display:inline-block;width:14px;height:6px;border-radius:2px;background:var(--bc);border:1px solid #0008}
+.msx .msx-ax.atsu .call{position:absolute;right:36%;bottom:24%;width:76px;height:76px;z-index:4;opacity:0;animation:msxAxJump .4s var(--cd3,.85s) cubic-bezier(.2,1.6,.4,1) both}
+.msx .msx-ax.atsu .call img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px #0008)}
+.msx .msx-ax.atsu .pips{position:absolute;right:4%;top:4%;z-index:4;display:flex;gap:2px;font-size:18px;color:#fde047;text-shadow:0 2px 0 #7c2d12}
+.msx .msx-ax.atsu .pips .gone{animation:msxAxGone .4s var(--cd3,.85s) ease-in both}
+.msx .msx-ax.atsu .pips .off{color:#57534e}
+.msx .msx-ax.atsu.sm .band{top:3%;height:17%}
+.msx .msx-ax.atsu.sm .band b{font-size:22px;-webkit-text-stroke:4px #7c2d12}
+.msx .msx-ax.atsu.sm .bub{font-size:13px;top:25%;max-width:56%;padding:4px 8px}
+.msx .msx-ax.atsu.sm .cards{left:3%;right:3%;bottom:4%;gap:4px}
+.msx .msx-ax.atsu.sm .cd{flex-direction:row;justify-content:center;gap:3px;padding:4px 2px;border-radius:8px}
+.msx .msx-ax.atsu.sm .cd .ic{font-size:13px}
+.msx .msx-ax.atsu.sm .cd b{font-size:11px}
+.msx .msx-ax.atsu.sm .cd small{font-size:10px}
+.msx .msx-ax.atsu.sm .cd i{display:none}
+.msx .msx-ax.atsu.sm .side{display:none}
+.msx .msx-ax.atsu.sm .pips{font-size:14px}
+.msx .msx-ax.atsu.short .run,.msx .msx-ax.atsu.short .side,.msx .msx-ax.atsu.short .call{display:none}
+.msx .msx-ax.atsu.short .cd,.msx .msx-ax.atsu.short .pips .gone{animation:none;opacity:1}
+.msx .msx-ax.atsu.short .cards{right:4%}
+@keyframes msxAxGrid{to{background-position:0 22px,22px 0}}
+@keyframes msxAxRun{from{background-position:0 0}to{background-position:-120px 0}}
+@keyframes msxAxStamp{0%{opacity:0;transform:scale(1.8) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes msxAxJump{0%{opacity:0;transform:translate(60px,40px) scale(.4)}100%{opacity:1;transform:none}}
+@keyframes msxAxGone{0%{opacity:1;transform:none}100%{opacity:.25;transform:scale(.6)}}
+@media (prefers-reduced-motion: reduce){.msx .msx-ax.atsu .bg,.msx .msx-ax.atsu .run{animation:none}}
 @media (max-width:359px){.msx .msx-axchip .v-chip-sub{display:none}.msx .msx-axtg{min-width:72px;font-size:12px}}
 @keyframes msxAxPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes msxAxIn{from{opacity:0}to{opacity:1}}
@@ -200,6 +250,8 @@ const MSX_AX_SND = Object.freeze({
   mua: Object.freeze([['file', 'shimmer', 0], ['se', 'actTagSpark', 380]]),
   muaFirst: Object.freeze([['file', 'shimmer', 0], ['se', 'actTagSpark', 380], ['se', 'actTagSpark', 1500]]),
   kiki: Object.freeze([['swell', '', 0], ['file', 'heavy', 'kd'], ['se', 'actGreatBoom', 'kd']]),
+  // あつ: 札を押す音 ×3(kd = 1枚目の札。2・3枚目は少しずつ後)
+  atsu: Object.freeze([['se', 'actTagSpark', 'kd'], ['se', 'actTagSpark', 'kd2'], ['se', 'actGreatBoom', 'kd3']]),
 });
 let msxAxPreloaded = false;
 const msxAxPreload = () => {
@@ -226,7 +278,7 @@ const msxAxUseSound = (key, kdMs) => {
     const list = MSX_AX_SND[key];
     if (!list || typeof SuccessSound === 'undefined' || !SuccessSound.isActive()) return undefined;
     let gone = false; const timers = []; const stops = [];
-    const at = (w) => (w === 'kd' ? kdMs : Number(w) || 0);
+    const at = (w) => (w === 'kd' ? kdMs : w === 'kd2' ? kdMs * 1.4 : w === 'kd3' ? kdMs * 1.8 : Number(w) || 0);
     list.forEach(([kind, id, w]) => {
       const fire = () => {
         if (gone) return;
@@ -249,19 +301,21 @@ const msxAxUseSound = (key, kdMs) => {
 
 function MsxAxCutin({ run, o, ctx, onDone }) {
   msxAxEnsureCss();
-  const s = run.s; const aid = s.aid; const ms = msxAxMs(o); const short = ms <= 400;
+  const s = run.s; const aid = s.aid; const arrOnly = aid === 'atsu' && o && o.arrange && !o.ax; // あつ流アレンジの見せ場(演1)
+  const ms = arrOnly ? (msxAxShort() ? 400 : Number(s.arrN) === 1 ? 2500 : 1200) : msxAxMs(o); const short = ms <= 400;
   const done = React.useRef(false);
   const finish = () => { if (done.current) return; done.current = true; onDone(); };
   React.useEffect(() => { const id = setTimeout(finish, ms); return () => clearTimeout(id); }, []);
-  const first = !!(o && o.ax && o.ax.first);
-  const kdMs = first && !short ? 900 : 450; // ききの溜めの長さ(CSS の --kd と同じ)
-  msxAxUseSound(short ? '' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  const first = arrOnly ? Number(s.arrN) === 1 : !!(o && o.ax && o.ax.first);
+  const kdMs = arrOnly ? (first && !short ? 600 : 300) : first && !short ? 900 : 450; // ききの溜めの長さ(CSS の --kd と同じ)・あつは1枚目の札を押す時
+  msxAxUseSound(short ? '' : arrOnly ? 'atsu' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
   // 小さい画面(幅360未満か高さ640未満)は字を小さく・吹き出しの行を減らす(320×568 で場面からはみ出していた)
   let sm = false; try { sm = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { sm = false; }
   const mul = o && o.ax && o.ax.mul ? o.ax.mul : aid === 'mua' ? 1.5 : 2.4;
   // 絵: 育成を始めたときの服(msxBody → msxWearDraw・#8682)の表情。みゅあ=はしゃぐ顔・きき=気合いの入った顔(怒り顔を「本気」に使う)
   const body = typeof msxBody === 'function' ? msxBody(aid, aid === 'kiki' ? 'angry' : 'excited') : '';
   const n = (c) => Array.from({ length: c }, (_, i) => i);
+  if (arrOnly) return <MsxAxAtsuCut s={s} o={o} ctx={ctx} first={first} short={short} sm={sm} kdMs={kdMs} finish={finish}/>;
   if (aid === 'kiki') {
     const kStyle = first && !short ? { '--kd': '.9s' } : undefined;
     return (<div className={`msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="kiki" style={kStyle}>
@@ -296,8 +350,48 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   </div>);
 }
 
+// あつ流アレンジの見せ場(演1・r1205-043)。MsxAxCutin の骨組み(長さ・とばす・軽め設定・音)のまま、あつの場面だけ描く
+//   ① あつの方眼の地に線が走る ② 立ち絵の上半分(みゅあ・ききと同じ大きさ)+ 吹き出し(決め台詞+効き目だけ)
+//   ③ 選んだ3つの能力の札が 1→2→3 の順に押される(割合つき) ④ 残りの★がひとつ消える。弟子 Lv3 以上なら弟子の顔と帯、技があれば技の札。約束の1枚は呼んだ仲間が飛び込む
+function MsxAxAtsuCut({ s, o, ctx, first, short, sm, kdMs, finish }) {
+  const SUC = msxSuc && msxSuc.SUC; const A = SUC && SUC.ARRANGE ? SUC.ARRANGE : { max: 3, shares: [1, 0.35, 0.15] };
+  const st = o.arrange && Array.isArray(o.arrange.stats) ? o.arrange.stats : [];
+  const call = o.arrange && Number.isInteger(o.arrange.call) && s.team[o.arrange.call] ? s.team[o.arrange.call] : null;
+  const left = SUC && typeof SUC.arrLeft === 'function' ? SUC.arrLeft(s) : 0; // 使ったあとの残り
+  const body = typeof msxBody === 'function' ? msxBody('atsu', 'happy') : '';
+  const kime = msxAxLine(ctx, 'atsu', call ? 'cutCall' : first ? 'cutFirst' : 'cut');
+  const nm = (k) => (typeof MSX_STAT_NAME !== 'undefined' ? MSX_STAT_NAME[k] : k);
+  const ic = (k) => (typeof MSX_STAT_ICON !== 'undefined' ? MSX_STAT_ICON[k] : '');
+  const step = kdMs / 1000; const cd = (j) => `${(step * (1 + j * 0.4)).toFixed(2)}s`; // 札を押す時(音の kd・kd2・kd3 と同じ)
+  const d = SUC && typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null;
+  const side = []; // 弟子の顔と帯(Lv3 以上)・技の札
+  if (d && typeof msxDscBelt === 'function') {
+    [[1, d.i, d.lv, d.tk], ...(d.d2 ? [[2, d.d2.i, d.d2.lv, d.d2.tk]] : [])].forEach(([w, i, lv, tk]) => {
+      if (lv < 3 || !s.team[i]) return; const b = msxDscBelt(w, lv);
+      side.push(<span key={`d${w}`} data-msx-ax-dsc={w}><img src={msxMonImg(s.team[i].species)} alt=""/><i style={{ '--bc': b.c }} aria-hidden="true"/>{b.star ? '★' : ''}{b.title}</span>);
+      const key = Array.isArray(s.team[i].top) ? s.team[i].top[0] : null;
+      if (tk > 0 && typeof MSX_DSC_TECH !== 'undefined' && MSX_DSC_TECH[key]) side.push(<span key={`t${w}`} data-msx-ax-tech={key}>🥋 {MSX_DSC_TECH[key].n}</span>);
+    });
+  }
+  return (<div className={`msx-ax atsu${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="atsu" data-msx-arr-cut style={{ '--cd3': cd(2) }}>
+    <span className="bg"/><span className="run" aria-hidden="true"/>
+    <div className="band"><b>🔀 あつ流アレンジ!</b></div>
+    {body ? <div className="who"><img src={body} alt=""/></div> : null}
+    <div className="bub">{kime}<small>上がる能力を組み替え</small></div>
+    <div className="pips" aria-label={`残り${left}回`}>{Array.from({ length: A.max }, (_, j) => <span key={j} className={j < left ? '' : j === left ? 'gone' : 'off'}>★</span>)}</div>
+    {side.length ? <div className="side">{side}</div> : null}
+    {call ? <div className="call" data-msx-ax-call><img src={msxMonImg(call.species)} alt=""/></div> : null}
+    <div className="cards">{st.map((k, j) => <div key={k} className="cd" style={{ '--cd': cd(j) }} data-msx-ax-card={k}><i>{j + 1}</i><span className="ic" aria-hidden="true">{ic(k)}</span><b>{nm(k)}</b><small>×{A.shares[j]}</small></div>)}</div>
+  </div>);
+}
+
 // カットインのあと、結果の場面で助手の吹き出しに出す一言(その場の一言+初回の一言)。{ t, e } か null(r1205-037)
 const msxAxAfterSay = (ctx, s, o) => {
+  // あつ流アレンジ: 札の人数で変わる その場の一言(56-monsuc-atsuarr.jsx の台本)
+  if (s && s.aid === 'atsu' && o && o.arrange && !o.ax && typeof msxArrLine === 'function' && typeof msxArrCutId === 'function') {
+    const l = msxArrLine(ctx, msxArrCutId((o.card && Array.isArray(o.card.members) ? o.card.members.length : 0), Number.isInteger(o.arrange.call)));
+    return l && l.t ? { t: l.t, e: 'happy' } : null;
+  }
   if (!msxAxOn(s) || !o || !o.ax) return null;
   const aid = s.aid;
   const st = msxAxStage(s);

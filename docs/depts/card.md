@@ -15,7 +15,7 @@ node tools/ctx.js brief               いまの状態
 
 - `monster-hero/src/parts/82-card-*`
 - `monster-hero/src/parts/83-card-*`
-- `monster-hero/src/parts/84-screen-card-battle.jsx`(0.5MB・開かない)
+- `monster-hero/src/parts/84-screen-card-battle.jsx`(開かない)
 - `monster-hero/src/parts/85-card-*`
 - `monster-hero/src/parts/86-card-*`
 - `monster-hero/src/parts/87-card-*`
@@ -45,7 +45,7 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/card から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
 
 ## 関係する決まり
 

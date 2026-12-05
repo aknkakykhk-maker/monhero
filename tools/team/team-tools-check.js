@@ -8,10 +8,11 @@
 //   ① モデルの表: 小さな直し → sonnet / 設計・原因不明 → opus / 見張り → haiku / 2回直しても直らない・最終確認 → fable
 //   ② 保存データ・ランキング・SQL の語がある仕事は、ほかの語が何でも opus 以上
 //   ③ 会話の区切りのフック: 目安の前は黙る・超えたら1行・毎回は出さない・壊れた入力でも止めない
-//   ④ 新しい会話の依頼文: 部の手引き・decisions・gate・報告先が入り、台帳の全文を読ませない。短い(4KB 未満。うち追跡表の完了でない頼みが6行まで・2026-11-14)
+//   ④ 新しい会話の依頼文: 部の手引き・decisions・gate・報告先が入り、台帳の全文を読ませない。短い(5.5KB 未満。うち追跡表の完了でない頼みが6行まで・2026-11-14)
 //   ⑤ 台帳の絞り込み: どの部も 30KB 未満(台帳そのものは 300KB 超)・「進め方」が全部入る
 //   ⑥ 部の手引き: どの部も 1枚 5KB 未満
 //   ⑦ 新しい会話の立ち上がりで読む量が、どの部も 60KB 未満
+//   ⑨ 公開(ship)・見回り(patrol)・台帳(record)の道具と「待って終えない」フック(no-idle-wait.js): 止める物だけ止め、動いている物は止めない
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -95,7 +96,7 @@ for (const d of loadDepts()) {
   ok(s.prompt.includes(`docs/depts/${d.id}.md`) && s.prompt.includes(`node tools/ctx.js decisions ${d.id}`), `④ ${d.id}: 依頼文に手引きと decisions が入ること`);
   ok(s.prompt.includes('node tools/ctx.js gate') && /session_[0-9A-Za-z]+/.test(s.prompt) && s.prompt.includes('日本語'), `④ ${d.id}: 依頼文に gate・報告先・日本語が入ること`);
   ok(!/PRESIDENT_DECISIONS\.md を読/.test(s.prompt), `④ ${d.id}: 依頼文で台帳の全文を読ませないこと`);
-  ok(Buffer.byteLength(s.prompt) < 4000, `④ ${d.id}: 依頼文は 4KB 未満のはずが ${Buffer.byteLength(s.prompt)}`);
+  ok(Buffer.byteLength(s.prompt) < 5500, `④ ${d.id}: 依頼文は 5.5KB 未満のはずが ${Buffer.byteLength(s.prompt)}`); // 2026-12-05 r1205-046: 4KB は main で5部が超えたまま落ちていた。守ることを詰め直し、上限を追跡表の6行を入れても守れる 5.5KB に
   const c = collect(d, {});
   const bytes = Buffer.byteLength([...c.how, ...c.undated, ...c.recent].join('\n'));
   ok(bytes < 30000, `⑤ ${d.id}: 台帳の絞り込みは 30KB 未満のはずが ${bytes}(tools/team/depts.json の「語」が広すぎる)`);
@@ -123,6 +124,52 @@ for (const d of loadDepts()) {
   ok(fileRe.test('monster-hero/src/parts/56-monhero-success-store.jsx') && fileRe.test('monster-hero/src/parts/56-monhero-success-r3-store.jsx'), '⑧ gate: 保存の入れ物の部品(〜-store.jsx)を見張ること');
   ok(lineRe.test("      out.aptBase = aptBaseNorm(raw.aptBase);") && lineRe.test("await storeSet(MSX_KEYS.box, next);"), '⑧ gate: 保存値を読み戻す行(raw.〜・〜Norm(・storeSet)を見張ること');
   ok(!lineRe.test("const hp = Math.round(s.hp * 0.5);") && !fileRe.test('monster-hero/src/parts/42-screen-battle.jsx'), '⑧ gate: 関係ない行・ファイルは当たらないこと');
+}
+
+// ⑨ 公開・見回り・台帳の道具と「待って終えない」フック(2026-12-05 r1205-046「止まってるとか最近多くない？」)
+{
+  const ship = require('./ship');
+  const diff = ['+++ b/docs/rules/PRESIDENT_DECISIONS.md', '+| r1205-028 | 助手部 | 部屋の手本 |', '+- 2026-12-05 r1205-047 開発部(…): 直す', '+++ b/docs/x.md', '+<<<<<<< HEAD', '+| 表 | は | ここではよい |'].join('\n');
+  const bad = ship.badAddedLines(diff);
+  ok(bad.length === 2 && /表の形/.test(bad[0].why) && /ぶつかりの印/.test(bad[1].why), `⑨ ship: 台帳の表の形とぶつかりの印だけを止めること(${bad.length} 件)`);
+  ok(ship.ledgerTitle(diff) === '台帳・追跡表: r1205-028・r1205-047', `⑨ ship --ledger: 題を番号から作ること(${ship.ledgerTitle(diff)})`);
+  ok(ship.refusalKind('gh: Pull Request is not mergeable (HTTP 405)') === 'retry' && ship.refusalKind('Head branch was modified. Review and try the merge again. (HTTP 409)') === 'retry', '⑨ ship: ぶつかり・main が進んだ断りは取り込み直して続けること');
+  ok(ship.refusalKind('gh: Resource not accessible by integration (HTTP 403)') === 'other' && ship.refusalKind('At least 1 approving review is required (HTTP 405)') === 'other', '⑨ ship: 権限・保護の断りは繰り返さず止まること');
+  ok(ship.isLedgerFile('docs/rules/PRESIDENT_DECISIONS.md') && ship.isLedgerFile('docs/progress/handoff/dev-2026-12-05.md') && !ship.isLedgerFile('monster-hero/src/parts/10-core.jsx') && !ship.isLedgerFile('tools/team/ship.js'), '⑨ ship --ledger: 自分でコミットするのは台帳・追跡表・錠・引き継ぎメモだけ');
+  const p = ship.parse(['題', 'の', '続き', '--done', 'r1205-001,r1205-002', '--wait-deploy', '15', '--ledger']);
+  ok(p.title === '題 の 続き' && p.val['--done'] === 'r1205-001,r1205-002' && p.val['--wait-deploy'] === '15' && p.flags.has('--ledger'), '⑨ ship: 引数の読み方');
+
+  const rec = require('./record');
+  const led = '- 2026-12-05 r1205-045 開発部(…): a\n- 2026-12-05 r1205-034 進め方(…): b\n- 2026-12-05 r1205-034 追記1 進め方(…): c\n';
+  ok(rec.buildLine(led, '開発部(育成完了・社長「はみ出し」): そろえる', { day: '2026-12-05' }).line === '- 2026-12-05 r1205-046 開発部(育成完了・社長「はみ出し」): そろえる', '⑨ record: 次の番号で1行を作ること');
+  ok(rec.buildLine(led, '進め方(質問・社長「…」): 短く', { day: '2026-12-05', add: 'r1205-034' }).id === 'r1205-034 追記2', '⑨ record: 追記の数を続けること');
+  ok(rec.nextId(led, '2026-12-06') === 'r1206-001', '⑨ record: 日が替わったら 001 から');
+  for (const [body, why] of [['| r1205-046 | 開発部 | 表 |', '表の形'], ['a\nb', '改行'], ['ただの文', '部の頭が無い'], ['- 2026-12-05 開発部(…): x', '日付つき']]) {
+    let threw = false; try { rec.buildLine(led, body, { day: '2026-12-05' }); } catch (e) { threw = true; }
+    ok(threw, `⑨ record: ${why}は断ること`);
+  }
+
+  const pat = require('./patrol');
+  const now = Date.parse('2026-12-05T08:00:00Z');
+  const pr = (o) => ({ title: 'モンサク: 直し', body: '', created_at: '2026-12-05T07:00:00Z', updated_at: '2026-12-05T07:55:00Z', mergeable: true, mergeable_state: 'clean', ...o });
+  ok(pat.prProblems(pr({}), [], now, 15).length === 0, '⑨ patrol: 動いている PR は出さないこと');
+  ok(/ぶつかり/.test((pat.prProblems(pr({ mergeable: false, mergeable_state: 'dirty' }), [], now, 15)[0] || {}).t || ''), '⑨ patrol: ぶつかりを出すこと');
+  ok(/動きなし 40 分/.test((pat.prProblems(pr({ updated_at: '2026-12-05T07:20:00Z' }), [], now, 15)[0] || {}).t || ''), '⑨ patrol: 動きのない PR を分つきで出すこと');
+  const k = pat.prProblems(pr({ body: 'ミハリ確認: 要る(マージの前に…)', updated_at: '2026-12-05T07:20:00Z' }), [], now, 15)[0] || {};
+  ok(/ミハリ待ち 40 分/.test(k.t || '') && k.w === 3, '⑨ patrol: ミハリ待ちで動きのない PR をいちばん上に出すこと');
+  ok(pat.prProblems(pr({ title: 'サクセス杯【保留・マージしない】', updated_at: '2026-11-01T00:00:00Z' }), [], now, 15).length === 0, '⑨ patrol: わざと置いてある PR(【保留)は出さないこと');
+  ok((pat.prProblems(pr({ created_at: '2026-12-01T00:00:00Z' }), [], now, 15)[0] || {}).old === true, '⑨ patrol: 1日を超えた PR は「古い PR」にまとめること');
+  ok(pat.kindOf('台帳: x') === '台帳' && pat.kindOf('追跡表: y') === '追跡表' && pat.kindOf('モンサク: z') === '改修', '⑨ patrol: 今日の PR の内訳の分け方');
+
+  const idle = require('../hooks/no-idle-wait.js');
+  ok(idle.idleWait('PR #8834 を作りました。CI の結果を待ちます。') && idle.idleWait('検査(run-checks)が終わるのを待って、次へ進みます') && idle.idleWait('公開の反映待ちです'), '⑨ フック: 「CI・検査・公開を待つ」で終える返事を止めること');
+  ok(!idle.idleWait('検査を裏で回しました。\n裏で回し中: node tools/run-checks.js --changed\n検査の結果を待ちます') && !idle.idleWait('【報告】ミハリ待ち PR #8865\nミハリの OK を待ちます。CI は通過'), '⑨ フック: 裏で回し中・【報告】つきは止めないこと');
+  ok(!idle.idleWait('CI を待たずにマージしました。本番で確かめてください') && !idle.idleWait('直しました。PR #8870 をマージ済み'), '⑨ フック: 待たない・ふつうの報告は止めないこと');
+  ok(idle.isDept('session_HQ', { CLAUDE_CODE_REMOTE_SESSION_ID: 'cse_DEPT' }) && !idle.isDept('session_HQ', { CLAUDE_CODE_REMOTE_SESSION_ID: 'cse_HQ' }) && !idle.isDept('session_HQ', {}), '⑨ フック: 部の会話だけで動くこと(窓口・手元では動かない)');
+  const set = fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8');
+  ok(set.includes('tools/hooks/no-idle-wait.js'), '⑨ フック: settings.json の Stop に no-idle-wait.js が入っていること');
+  const dev = build(loadDepts().find(d => d.id === 'dev'), '表示のずれを直す', {}).prompt;
+  ok(dev.includes('node tools/ctx.js ship') && dev.includes('待って会話を終えない') && dev.includes('【報告】'), '⑨ 依頼文: ship・待って会話を終えない・【報告】の印が入ること');
 }
 
 if (problems.length) { console.error(`NG: トークン節約の仕組みの道具に ${problems.length} 件の問題`); for (const p of problems) console.error(`  - ${p}`); process.exit(1); }

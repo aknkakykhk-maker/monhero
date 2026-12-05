@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1fe7f76792b45de9
+// source-sha256: 045910794751ba1e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -41723,12 +41723,17 @@ const RhythmSongArt = ({
 }) => {
   const hue = rhythmSongArtHue(song && song.songId);
   const src = typeof rhythmSongArtSrc !== 'undefined' ? rhythmSongArtSrc(song) : song && typeof song.artwork === 'string' ? song.artwork : '';
+  const shownSrc = !large && src && typeof rhythmSongArtThumbSrc !== 'undefined' ? rhythmSongArtThumbSrc(song) : src;
   const initial = String(song && song.displayName || '♪').trim().charAt(0) || '♪';
   const zoomable = !!src && typeof onZoom === 'function';
   const inner = React.createElement(React.Fragment, null, src ? React.createElement("img", {
-    src: src,
+    src: shownSrc,
     alt: "",
-    className: "absolute inset-0 h-full w-full object-cover"
+    className: "absolute inset-0 h-full w-full object-cover",
+    onError: shownSrc !== src ? e => {
+      const el = e.currentTarget;
+      if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
+    } : undefined
   }) : React.createElement("b", {
     "aria-hidden": "true",
     className: `absolute inset-0 flex items-center justify-center font-black text-white/90 ${large ? 'text-5xl' : 'text-xl'}`,
@@ -207168,7 +207173,7 @@ function AssistantLifeRoomSheet({
     };
     const distant = !!(w && w.reason === 'distance');
     const talk = {
-      label: asleep ? '💤 そっと話しかける' : `💬 ${who.name}と話す`,
+      label: asleep ? 'そっと話しかける' : `${who.name}と話す`,
       on: () => onInvite(id),
       disabled: distant,
       why: distant ? 'いまは遠くにいて声が届きません' : ''
@@ -207369,7 +207374,7 @@ function AssistantLifeRoomSheet({
     }, React.createElement(AluBtn, {
       onClick: () => onChat(id, follow),
       "data-assistant-life-room-follow-chat": true
-    }, "💬 おしゃべりする"), React.createElement(AluBtn, {
+    }, "おしゃべりする"), React.createElement(AluBtn, {
       onClick: () => onFollowDone && onFollowDone(),
       "data-assistant-life-room-follow-bye": true
     }, "またね"))) : null;
@@ -207392,21 +207397,17 @@ function AssistantLifeRoomSheet({
     }, React.createElement("div", {
       className: "alu-n"
     }, "詳しく"), React.createElement(AluRow, {
-      pic: "🤝",
       text: `友情Lv ${friends.map(f => `${assistantLifeName(f.id)} Lv${f.lv}`).join('・')}`,
       note: "1番仲のいい3人"
     }), sess ? React.createElement(AluRow, {
-      pic: "🎵",
       text: `セッションLv${sess.level}`,
       note: `一緒に ${sess.lives}回`
     }) : null, rhythm ? React.createElement(AluRow, {
-      pic: "🕰",
       text: rhythm.replace(/^🕰 /, ''),
       note: ""
     }) : null, typeof AssistantLifeRoomTypedLikes === 'function' && React.createElement(AssistantLifeRoomTypedLikes, {
       id: id
     }), typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function' && React.createElement(AluRow, {
-      pic: "📒",
       text: "育成ノート",
       note: "予定を組む・疲れとストレスを見る",
       action: React.createElement(AluBtn, {
@@ -207422,7 +207423,6 @@ function AssistantLifeRoomSheet({
       }
     }, "今日あったこと"), items.length ? items.map((x, i) => React.createElement(AluRow, {
       key: i,
-      pic: "📝",
       text: x.text,
       note: x.t
     })) : React.createElement("div", {
@@ -207443,7 +207443,8 @@ function AssistantLifeRoomSheet({
       onPerson: null,
       onMasmon: onMasmon ? () => onMasmon(id) : null,
       dock: null,
-      layoutWho: layoutOn ? id : null
+      layoutWho: layoutOn ? id : null,
+      hero: true
     }) : null;
     const canGiveAny = !give.disabled;
     return React.createElement("div", {
@@ -207486,7 +207487,7 @@ function AssistantLifeRoomSheet({
       result: typed.result,
       onResultClose: typed.onResultClose,
       nextAfter: canGiveAny ? {
-        label: '🎁 贈る',
+        label: '贈る',
         on: give.on
       } : null
     }), furnOpen && typeof AssistantLifeFurnSheet === 'function' && React.createElement(AssistantLifeFurnSheet, {
@@ -211173,8 +211174,8 @@ const AssistantLifeRoomTypedRow = ({
   why = ''
 }) => {
   const off = disabled || typeof on !== 'function';
+  const gainText = String(gain || '').replace(/🤝💗\+?/, '友情+').replace(/💗\+?/, '仲良し度+').replace(/🤝\+?/, '友情+');
   return React.createElement(AluRow, {
-    pic: icon,
     text: label,
     note: off && why ? why : sub,
     action: React.createElement(AluBtn, {
@@ -211182,7 +211183,9 @@ const AssistantLifeRoomTypedRow = ({
       disabled: off,
       "data-assistant-life-room-act": k,
       "data-assistant-life-room-do": k
-    }, go, gain && !off ? ` ${gain}` : '')
+    }, go, gainText && !off ? React.createElement("span", {
+      className: "gain"
+    }, gainText) : null)
   });
 };
 function AssistantLifeRoomTyped({
@@ -211226,6 +211229,10 @@ function AssistantLifeRoomTyped({
   const hour = typeof timeOfDayJstParts === 'function' ? timeOfDayJstParts(Date.now()).h : new Date().getHours();
   const head = React.createElement("div", {
     className: "alu-card",
+    style: {
+      flex: 'none',
+      padding: '6px 12px'
+    },
     "data-assistant-life-room-head": true,
     "data-assistant-life-bond-road": lv != null ? lv : undefined
   }, React.createElement("div", {
@@ -211238,7 +211245,9 @@ function AssistantLifeRoomTyped({
     }
   }, lv != null ? React.createElement("span", {
     className: "alu-nw"
-  }, "💗 仲良し度 ", React.createElement("b", null, "Lv", lv)) : null, lv != null ? React.createElement("span", {
+  }, "仲良し度 ", React.createElement("b", {
+    className: "alu-h"
+  }, "Lv", lv)) : null, lv != null ? React.createElement("span", {
     className: "alu-n alu-nw",
     "data-assistant-life-bond-road-remain": next ? next.remain : undefined
   }, next ? `あと ${next.remain} で Lv${next.level}` : '1番上まで来ました') : null, React.createElement(AluCond, {
@@ -211248,15 +211257,37 @@ function AssistantLifeRoomTyped({
   })), statusLine ? React.createElement("div", {
     className: "alu-n",
     style: {
-      marginTop: 2
+      marginTop: 0,
+      minHeight: 30,
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      alignContent: 'center',
+      gap: '0 12px'
     },
     "data-assistant-life-room-where": true
-  }, String(statusLine).split(' · ').map((x, i) => React.createElement(React.Fragment, {
-    key: i
-  }, i ? React.createElement(React.Fragment, null, ' · ', React.createElement("wbr", null)) : null, React.createElement("span", {
+  }, String(statusLine).split(' · ').map(x => x.replace(/^[^\p{L}\p{N}(]+/u, '')).filter(Boolean).map((x, i) => React.createElement("span", {
+    key: i,
     className: "alu-nw"
-  }, x)))) : null);
+  }, x))) : null);
   const playable = play.filter(p => !p.disabled && typeof p.on === 'function');
+  const plate = typeof PlateButton === 'function';
+  const Sub = ({
+    gain = '',
+    children,
+    ...rest
+  }) => plate ? React.createElement(PlateButton, _extends({
+    thin: true,
+    wide: true,
+    gain: gain
+  }, rest), children) : React.createElement(AluBtn, _extends({
+    className: "alu-btn quiet",
+    style: {
+      width: '100%'
+    }
+  }, rest), children, gain ? React.createElement("span", {
+    className: "gain"
+  }, gain) : null);
   let resultNode = null;
   if (result) {
     const now = typeof assistantLifeSceneSnap === 'function' ? assistantLifeSceneSnap(result.ids) : {
@@ -211285,7 +211316,7 @@ function AssistantLifeRoomTyped({
         nextAfter.on();
       }
     } : {
-      label: '🏡 部屋に戻る',
+      label: '部屋に戻る',
       onClick: onResultClose
     };
     resultNode = React.createElement("div", {
@@ -211299,8 +211330,8 @@ function AssistantLifeRoomTyped({
     }));
   }
   const playSheet = playOpen ? React.createElement(AluSheet, {
-    title: `🎉 ${who.name}を誘う`,
-    gain: "💗 仲良し度 · ごほうび",
+    title: `${who.name}を誘う`,
+    gain: "仲良し度・ごほうび",
     onClose: () => setPlayOpen(false)
   }, play.map(p => React.createElement(AssistantLifeRoomTypedRow, _extends({
     key: p.k
@@ -211311,9 +211342,12 @@ function AssistantLifeRoomTyped({
     } : null
   })))) : null;
   const sceneFn = box => React.createElement("div", {
-    style: {
+    style: box.wide ? {
       position: 'relative',
-      height: box.wide ? '100%' : Math.max(240, Math.round(box.h / 0.42 * 0.36))
+      height: '100%'
+    } : {
+      position: 'absolute',
+      inset: 0
     },
     "data-assistant-life-roomview-typed-scene": true
   }, scene);
@@ -211330,14 +211364,31 @@ function AssistantLifeRoomTyped({
     tabs: tabs,
     head: head,
     scene: sceneFn,
+    sceneFill: 0.44,
     overlay: resultNode || playSheet || overlay,
     "data-assistant-life-typed-room": id
-  }, rel, follow, React.createElement(AluGo, {
+  }, rel, follow, plate ? React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      minHeight: 50,
+      flex: 'none'
+    },
+    gain: talk.disabled ? '' : '仲良し度+',
+    onClick: talk.on,
+    disabled: !!talk.disabled,
+    "data-alu-go": true,
+    "data-assistant-life-room-act": "invite",
+    "data-assistant-life-room-do": "invite"
+  }, talk.label) : React.createElement(AluGo, {
     onClick: talk.on,
     disabled: !!talk.disabled,
     "data-assistant-life-room-act": "invite",
     "data-assistant-life-room-do": "invite"
-  }, talk.label, talk.disabled ? '' : ' · 💗+'), talk.disabled && talk.why ? React.createElement("div", {
+  }, talk.label, talk.disabled ? null : React.createElement("span", {
+    className: "gain"
+  }, "仲良し度+")), talk.disabled && talk.why ? React.createElement("div", {
     className: "alu-n",
     style: {
       marginTop: -4
@@ -211349,45 +211400,42 @@ function AssistantLifeRoomTyped({
       gap: 8
     },
     "data-assistant-life-room-acts": true
-  }, React.createElement(AluBtn, {
+  }, React.createElement(Sub, {
     onClick: give.on,
     disabled: !!give.disabled,
     "data-assistant-life-room-act": give.k,
     "data-assistant-life-room-do": give.k,
-    style: {
-      width: '100%'
-    }
-  }, "🎁 贈る", give.disabled ? '' : ' 💗+'), React.createElement(AluBtn, {
+    gain: give.disabled ? '' : '仲良し度+'
+  }, "贈る"), React.createElement(Sub, {
     onClick: () => setPlayOpen(true),
     disabled: !playable.length,
     "data-assistant-life-room-act": "play",
     "data-assistant-life-room-do": "play",
-    style: {
-      width: '100%'
-    }
-  }, "🎉 誘う", playable.length ? ' ごほうび' : '')), give.disabled && give.why ? React.createElement("div", {
+    gain: playable.length ? 'ごほうび' : ''
+  }, "誘う")), give.disabled && give.why ? React.createElement("div", {
     className: "alu-n",
     style: {
       marginTop: -4
     }
-  }, "🎁 ", give.why) : null, hot ? React.createElement("div", {
+  }, "贈る: ", give.why) : null, hot ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-room-hot": true
   }, hot) : null, React.createElement("div", {
-    className: "alu-card",
-    "data-assistant-life-room-do-list": true
-  }, React.createElement(AluBtn, {
+    style: {
+      flex: 'none'
+    }
+  }, React.createElement(Sub, {
     onClick: toggleMore,
     "aria-expanded": open,
-    "data-assistant-life-room-more": true,
-    style: {
-      width: '100%'
-    }
-  }, open ? 'もっと見る ▲' : `もっと見る ▼ ${more.map(m => m.short).filter(Boolean).join('・')}`), open ? React.createElement("div", {
+    "data-assistant-life-room-more": true
+  }, open ? '閉じる ▲' : 'もっと見る ▼')), open ? React.createElement("div", {
+    className: "alu-card",
+    "data-assistant-life-room-do-list": true
+  }, React.createElement("div", {
     "data-assistant-life-room-more-list": true
   }, more.map(m => React.createElement(AssistantLifeRoomTypedRow, _extends({
     key: m.k
-  }, m))), details) : null));
+  }, m))), details)) : null);
 }
 function AssistantLifeRoomTypedLikes({
   id
@@ -211406,7 +211454,6 @@ function AssistantLifeRoomTypedLikes({
   return React.createElement("div", {
     "data-assistant-life-gift-likes": id
   }, React.createElement(AluRow, {
-    pic: "🎁",
     text: "贈り物の好み",
     note: `${gifts.length}種類のうち ${known} 分かった`,
     action: hint ? React.createElement(AluBtn, {
@@ -211418,7 +211465,7 @@ function AssistantLifeRoomTypedLikes({
     style: {
       marginBottom: 4
     }
-  }, "💡 ", hint.t) : null, React.createElement("div", {
+  }, hint.t) : null, React.createElement("div", {
     style: {
       display: 'flex',
       flexWrap: 'wrap',
@@ -211443,7 +211490,6 @@ function AssistantLifeRoomTypedCheki({
   return React.createElement("div", {
     "data-assistant-life-cheki": id
   }, React.createElement(AluRow, {
-    pic: "📸",
     text: `チェキ ${days.length}枚`,
     note: `1番新しい日 ${String(days[days.length - 1]).slice(5).replace('-', '/')}`
   }));
@@ -213980,14 +214026,19 @@ const assistantLifeRoomPlace = (x, F, topY, cx) => {
     U
   };
 };
-const assistantLifeRoomStandLayout = (items, W, usable, deskTop, land, bed = false) => {
+const assistantLifeRoomStandLayout = (items, W, usable, deskTop, land, bed = false, hero = false) => {
   const n = items.length;
   if (!n || items.some(x => !x.box)) return null;
   const D = ASSISTANT_LIFE_ROOM_STAND_DEF;
   const span = W * (land ? 0.8 : 0.86),
     sw = span / n,
     x0 = (W - span) / 2;
-  let F = Math.min(usable * {
+  let F = hero ? Math.min(usable * {
+    1: 0.105,
+    2: 0.105,
+    3: 0.092,
+    4: 0.082
+  }[Math.min(4, n)], W * 0.115) : Math.min(usable * {
     1: 0.07,
     2: 0.07,
     3: 0.062,
@@ -215139,7 +215190,8 @@ function AssistantLifeRoomScene({
   padLeft = 0,
   layoutWho = null,
   layoutEdit = null,
-  layoutItems = null
+  layoutItems = null,
+  hero = false
 }) {
   const ref = React.useRef(null);
   const [size, setSize] = React.useState({
@@ -215174,9 +215226,9 @@ function AssistantLifeRoomScene({
     h: H
   } = size;
   const dockH = dock ? land ? 96 : 104 : 0;
-  const topH = land ? 46 : 64;
+  const topH = hero ? 12 : land ? 46 : 64;
   const usable = Math.max(200, H - dockH - topH);
-  const floorY = topH + Math.round(usable * (land ? 0.58 : 0.56));
+  const floorY = topH + Math.round(usable * (hero ? 0.6 : land ? 0.58 : 0.56));
   const night = look === 'night',
     evening = look === 'evening';
   const n = Math.max(1, Math.min(4, people.length));
@@ -215220,7 +215272,7 @@ function AssistantLifeRoomScene({
   const lay = assistantLifeRoomStandLayout(standItems.map(x => ({
     ...x,
     box: boxes[x.src]
-  })), W, usable, deskTop, land, people.length > 0 && people.every(x => sleepIds.includes(x)));
+  })), W, usable, deskTop, land, people.length > 0 && people.every(x => sleepIds.includes(x)), hero);
   const asleep = people.length > 0 && people.every(x => sleepIds.includes(x));
   const frontKind = asleep ? 'bed' : ASSISTANT_LIFE_ROOM_FRONT[id] || 'desk';
   const frontW = Math.min(W - 24, lay ? Math.round(Math.max(...lay.map(p => p.cx + p.w / 2)) - Math.min(...lay.map(p => p.cx - p.w / 2)) + 60) : Math.round(W * 0.6));
@@ -215248,7 +215300,7 @@ function AssistantLifeRoomScene({
     const span = W - 24,
       x = 12 + span / cnt * (k + 0.5) - s / 2 + (row === 1 && rows === 2 ? span / cnt / 4 : 0);
     const yTop = asleep ? floorY + 70 : floorY + 18;
-    const y = Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4)));
+    const y = hero && !asleep ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0) : Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4)));
     const d = Math.round((j % 2 ? -1 : 1) * Math.min(28, span / cnt / 3));
     return {
       s,
@@ -215484,7 +215536,37 @@ function AssistantLifeRoomScene({
     geom: layoutGeom,
     front: true,
     onTip: layoutEdit ? null : setTip
-  }), away && React.createElement("div", {
+  }), away && hero && (() => {
+    const aw = assistantById(id),
+      plain = t => String(t || '').replace(/^[^\p{L}\p{N}]+/u, '');
+    return React.createElement("div", {
+      className: "absolute flex items-center gap-3 rounded-2xl border border-[#3b3566] bg-[#151130] p-3 text-left",
+      style: {
+        left: '50%',
+        top: Math.round((topH + floorY) / 2 + usable * 0.08),
+        transform: 'translate(-50%,-50%)',
+        width: 'max-content',
+        maxWidth: 'calc(100% - 24px)'
+      },
+      "data-assistant-life-roomview-away": true,
+      "data-assistant-life-roomview-away-hero": true
+    }, aw && typeof AssistantFace === 'function' ? React.createElement(AssistantFace, {
+      who: aw,
+      size: W < 340 ? 64 : 88,
+      accent: aw.accent || '#f472b6'
+    }) : null, React.createElement("div", {
+      className: "min-w-0"
+    }, React.createElement("p", {
+      className: "text-[11px] font-bold leading-tight text-slate-300"
+    }, "お出かけ中"), React.createElement("p", {
+      className: "whitespace-nowrap text-[16px] font-black leading-snug text-white"
+    }, plain(away.title)), away.sub && React.createElement("p", {
+      className: "text-[11px] font-bold leading-snug text-slate-300",
+      style: {
+        wordBreak: 'auto-phrase'
+      }
+    }, away.sub)));
+  })(), away && !hero && React.createElement("div", {
     className: "absolute rounded-2xl border-2 border-pink-300 bg-slate-950/90 px-3 py-2 text-left",
     style: {
       top: topH + 10,
@@ -217060,15 +217142,21 @@ const ALU_CSS = `
 .alu[data-alu-wide="1"] .alu-scene{flex:1.35 1 0;min-width:0;align-self:stretch;margin-bottom:12px}
 .alu[data-alu-wide="1"] .alu-main{flex:1 1 0;padding:0 0 12px;max-width:560px}
 .alu-tabs{flex:none;display:flex;box-sizing:content-box!important;height:56px;background:#151130;border-top:1px solid #3b3566;padding-bottom:var(--alu-sab,var(--mh-sa-bottom,0px));padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}
-.alu-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:none;border:0;color:#cbd5e1;font-size:11px;font-weight:900;white-space:nowrap}
-.alu-tabs button i{font-style:normal;font-size:16px;line-height:1.2}
-.alu-tabs button.on{background:linear-gradient(90deg,#f472b6,#fb923c);color:#fff}
+.alu-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:none;border:0;border-top:3px solid transparent;color:#cbd5e1;font-size:13px;font-weight:900;white-space:nowrap}
+.alu-tabs button.on{background:#2a2350;border-top-color:#f472b6;color:#fff}
 .alu-card{background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:10px 12px}
+.alu-card:empty{display:none}
 .alu-card.gold{border-color:#fde047;background:linear-gradient(180deg,#3b2f12,#1e1a36)}
 .alu .alu-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:120px;min-height:52px;padding:8px 14px;border:0;border-radius:999px;
   background:linear-gradient(90deg,#f472b6,#fb923c);box-shadow:0 4px 0 #9d174d66;color:#fff;font-size:16px;font-weight:900;text-align:center;line-height:1.3}
+.alu .alu-go .gain,.alu .alu-btn .gain{font-size:11px;font-weight:900;opacity:.85}
+.alu .alu-go:active,.alu .alu-btn:active{transform:translateY(2px)}
 .alu .alu-go:disabled{filter:grayscale(.8);opacity:.6}
 .alu .alu-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:64px;padding:6px 12px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e1b4b !important;font-size:13px;font-weight:900;white-space:nowrap}
+/* 板のボタン(41-game-buttons.jsx の PlateButton・見た目の決まり §3)を .alu の中で使うとき、上の「.alu button{font:inherit;color:inherit}」に字の大きさと色を消されないようにする */
+.alu button.mhg-plate{font-size:16px;font-weight:900;line-height:1;color:var(--pl-ink)}
+.alu button.mhg-plate.thin{font-size:13px}
+.alu .alu-btn.quiet{background:#2b3348;border-color:#475569;color:#fff !important}
 .alu-row{display:flex;align-items:center;gap:10px;min-height:56px}
 .alu-row .pic{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#312e5a;display:grid;place-items:center;font-size:20px}
 .alu-row .tx{flex:1;min-width:0}
@@ -217218,7 +217306,7 @@ const AluTabBar = ({
   "data-alu-tab": t.key,
   "data-assistant-life-icon": t.key,
   onClick: () => onTab && onTab(t.key)
-}, React.createElement("i", null, cardIconNode(t.icon, 16)), t.label)));
+}, t.label)));
 const AluFrame = ({
   title,
   onBack,
@@ -217230,6 +217318,7 @@ const AluFrame = ({
   head,
   scene,
   sceneH = 300,
+  sceneFill = 0,
   children,
   overlay,
   ...rest
@@ -217269,7 +217358,9 @@ const AluFrame = ({
   }, head || null, !wide && scene ? React.createElement("div", {
     className: "alu-scene",
     "data-alu-scene": true,
-    style: fit ? undefined : {
+    style: sceneFill ? {
+      flex: `1 0 ${Math.round((frameH || 600) * sceneFill)}px`
+    } : fit ? undefined : {
       height: sceneHeight
     }
   }, frameW ? sceneNode : null) : null, children)), React.createElement(AluTabBar, {
@@ -217309,9 +217400,9 @@ const AluRow = ({
 }) => React.createElement("div", {
   className: "alu-row",
   "data-alu-row": true
-}, React.createElement("div", {
+}, pic != null ? React.createElement("div", {
   className: "pic"
-}, pic), React.createElement("div", {
+}, pic) : null, React.createElement("div", {
   className: "tx"
 }, React.createElement("div", {
   className: "alu-t"
@@ -249008,18 +249099,129 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
 const MSX_DSC_TEXT = Object.freeze({
   name: 'あつの弟子',
   icon: '🎓',
-  perk: '始めに選んだ1人の弟子が、一緒にトレーニングするたびに育つ(弟子Lv10で相棒・いつでも友情タッグ)',
+  perk: '始めに選んだ弟子が一緒に育つ。弟子Lv6で一人前(いつでも友情タッグ)、そのあと二番弟子を迎える',
   morning: '同じトレーニングを3回目からやると、トレーニングレベルが2倍の速さで上がる',
   pickHead: '弟子',
-  pickNote: '一緒にトレーニングすると弟子Lvが上がり、弟子がいるトレーニングの上がる量が増える。Lv10で相棒(いつでも友情タッグ)'
+  pickNote: '一緒にトレーニングすると弟子Lvが上がる。Lv6で一人前、二番弟子を迎える'
 });
-const MSX_DSC_LINES = Object.freeze({
+const MSX_DSC_TECH = Object.freeze({
+  life: Object.freeze({
+    n: '打たれ強さ',
+    d: (T, k) => `トレーニングの体力の減り −${Math.round(T.hp * k * 100)}%`
+  }),
+  pow: Object.freeze({
+    n: 'ど根性',
+    d: (T, k) => `失敗しない・上がる量 +${Math.round(T.gain * k * 100)}%`
+  }),
+  wise: Object.freeze({
+    n: '見て覚える',
+    d: (T, k) => `いちばん低い能力にも ${Math.round(T.spill * k * 100)}%`
+  }),
+  hit: Object.freeze({
+    n: '狙いすまし',
+    d: (T, k) => `大成功の率 +${Math.round(T.great * k * 100)}%`
+  }),
+  eva: Object.freeze({
+    n: '身軽',
+    d: (T, k) => `トレーニングLvの経験 +${Math.round(T.xp * k * 10) / 10}`
+  }),
+  tough: Object.freeze({
+    n: '仲間思い',
+    d: (T, k) => `ほかの仲間の上がる量 +${Math.round(T.mate * k * 10) / 10}%`
+  })
+});
+const MSX_DSC_BELT = Object.freeze({
+  w: Object.freeze({
+    n: '白',
+    c: '#f8fafc',
+    t: '#0f172a'
+  }),
+  y: Object.freeze({
+    n: '黄',
+    c: '#facc15',
+    t: '#422006'
+  }),
+  g: Object.freeze({
+    n: '緑',
+    c: '#16a34a',
+    t: '#fff'
+  }),
+  k: Object.freeze({
+    n: '黒',
+    c: '#0b0b12',
+    t: '#fde047'
+  })
+});
+const msxDscBelt = (who, lv) => {
+  const max = who === 2 ? 10 : 6;
+  const b = lv >= 10 && who === 2 ? 'k' : lv >= 6 ? 'g' : lv >= 3 ? 'y' : 'w';
+  const t = b === 'k' ? '免許皆伝' : b === 'g' ? who === 2 ? '二番弟子' : '一番弟子' : b === 'y' ? '弟子' : '見習い';
+  return {
+    key: b,
+    ...MSX_DSC_BELT[b],
+    title: t,
+    star: who === 2,
+    top: lv >= max
+  };
+};
+const MSX_DSC_SAY = Object.freeze({
   pick: 'こいつは俺が見とくわ笑',
   up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな']),
-  max: 'もう一人前だな。…俺の自慢の弟子だ'
+  max1: 'もう一人前だな。…俺の自慢の弟子だ',
+  max2: '免許皆伝だ。…お前ら二人とも、俺の自慢だよ',
+  open: Object.freeze([Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ', 'あつ兄、もっと教えてくれ!']), Object.freeze(['{d}、今日はやけに張り切ってんな笑', '{mon}に負けてらんないからな!']), Object.freeze(['お、{d}が自主練してるぞ', 'あ、見られてた…!']), Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しようぜ!'])]),
+  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ伸びる', 'お前ならいける。兄弟子が見ててやる']),
+  reply: Object.freeze({
+    hard: 'くっ…もう一本お願いします!',
+    praise: 'へへっ、もっと頑張れそうだ!',
+    trust: '任せてくれ! 見てろよ!'
+  }),
+  after: Object.freeze({
+    hard: '弱音吐かなかったな。えらいぞ笑',
+    praise: '褒めて伸びるタイプだな笑',
+    trust: '…ほらな。やればできるじゃねぇか'
+  }),
+  mile3: Object.freeze(['{d}、帯の色、今日から黄色だ笑', 'あつ兄、見てた!?']),
+  mile6: Object.freeze(['昨日の自分に勝ってる。それで十分だ', 'あつ兄…!']),
+  mile10: Object.freeze(['{d}、黒帯だ。もう俺から教えることは無ぇよ', '…ありがとうございました!']),
+  grad: Object.freeze(['……今日からお前は一人前だ。俺が教えることは、もう無ぇよ笑', 'あつ兄……!', 'で、だ。次のやつ、お前も一緒に見てやれ。兄弟子なんだからな']),
+  welcome: Object.freeze(['よろしくお願いします!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
+  tech: Object.freeze({
+    life: '打たれても倒れねぇ。それが一番強ぇんだ',
+    pow: '最後の一歩で踏ん張れるやつは伸びるぞ笑',
+    wise: '見てるだけで覚えちまうタイプだな笑',
+    hit: 'ここぞで決める目、持ってるじゃねぇか',
+    eva: '身軽だな。練習の飲み込みが早ぇ',
+    tough: '仲間のために頑張れるやつは強ぇよ'
+  })
 });
+const msxDscSay = (ctx, id, t0, fill, type) => {
+  let l = null;
+  for (const sc of [type ? `scn.atsu.dsc.${id}.${type}` : null, `scn.atsu.dsc.${id}`]) {
+    if (!sc || l) continue;
+    const x = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, sc, {
+      who: '*'
+    }) : null;
+    if (x && x.t) l = x;
+  }
+  let t = l && l.t ? l.t : String(t0 || '');
+  Object.entries(fill || {}).forEach(([k, v]) => {
+    t = t.split(`{${k}}`).join(v);
+  });
+  return typeof msxFill === 'function' ? msxFill(t, ctx || {}) : t;
+};
 const msxDscOf = s => typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.dscOf === 'function' ? msxSuc.SUC.dscOf(s) : null;
-const msxDscLine = (lv, max) => max ? MSX_DSC_LINES.max : MSX_DSC_LINES.up[Math.min(MSX_DSC_LINES.up.length - 1, Math.floor((Math.max(1, lv) - 1) / 2))];
+const msxDscLine = (lv, max, who) => {
+  const j = Math.min(MSX_DSC_SAY.up.length - 1, Math.floor((Math.max(1, lv) - 1) / 2));
+  return max ? msxDscSay({}, who === 2 ? 'max2' : 'max1', who === 2 ? MSX_DSC_SAY.max2 : MSX_DSC_SAY.max1) : msxDscSay({}, `up${j + 1}`, MSX_DSC_SAY.up[j]);
+};
+const msxDscName = m => !m ? '' : typeof msxMemberName === 'function' ? msxMemberName(m) : m.name || m.species;
+const msxDscTechKey = (s, i) => s && s.team && s.team[i] && Array.isArray(s.team[i].top) ? s.team[i].top[0] : null;
+const msxDscTechDesc = (key, k) => {
+  const T = msxSuc && msxSuc.SUC && msxSuc.SUC.DSC_TECH ? msxSuc.SUC.DSC_TECH[key] : null;
+  const x = MSX_DSC_TECH[key];
+  return T && x ? x.d(T, Math.max(1, k)) : '';
+};
 let msxDscCssDone = false;
 function msxDscEnsureCss() {
   if (msxDscCssDone || typeof document === 'undefined') return;
@@ -249028,18 +249230,47 @@ function msxDscEnsureCss() {
   el.setAttribute('data-msx-dsc-css', '');
   el.textContent = `
 .v-cm.msx-dsc{position:relative;overflow:visible}
-.msx-dsc-b{position:absolute;right:-3px;top:-7px;z-index:2;display:inline-block;padding:0 5px;border-radius:7px;background:#ff7a1a;color:#fff;font-size:10px;font-weight:800;line-height:15px;vertical-align:1px;white-space:nowrap;border:1px solid #fff9}
-.msx-dsc-b.max{background:linear-gradient(90deg,#f59e0b,#ef4444)}
-.v-cm.msx-dsc{box-shadow:0 0 0 2px #ff9a1a,0 0 10px #ff8c1eaa}
+.msx-dsc-b{position:absolute;right:-3px;top:-8px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:0 5px 0 3px;border-radius:8px;background:#1e1a36;color:#fff;font-size:10px;font-weight:800;line-height:15px;white-space:nowrap;border:1px solid #fff9}
+.msx-dsc-b i{display:inline-block;width:12px;height:6px;border-radius:2px;background:var(--bc);border:1px solid #0006;font-style:normal}
+.msx-dsc-b.k{background:#0b0b12;border-color:#fde047;color:#fde047}
+.v-cm.msx-dsc{box-shadow:0 0 0 2px #ff9a1a}
 .msx-dsc-up{border-color:#ff9a1a !important}
 .msx-dsc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.msx-dsc-row .fc{display:flex;gap:4px;flex-wrap:wrap}
-.msx-dsc-row button.f{width:40px;height:40px;padding:0;border-radius:9px;border:2px solid #475569;background:#1e293b;overflow:hidden;position:relative}
-.msx-dsc-row button.f.on{border-color:#ff9a1a;box-shadow:0 0 0 2px #ff7a1a66}
+.msx-dsc-row .dfc{display:flex;gap:4px;flex-wrap:wrap}
+.msx-dsc-row button.f{width:44px;height:44px;padding:0;border-radius:12px;border:2px solid #475569;background:#1e293b;overflow:hidden;position:relative}
+.msx-dsc-row button.f.on{border-color:#fde047}
+.msx-dsc-row button.f:disabled{opacity:.35}
 .msx-dsc-row button.f img{width:100%;height:100%;object-fit:cover}
 .msx-dsc-row button.f u{position:absolute;right:1px;bottom:0;font-size:10px;text-decoration:none}
+.msx .v-talk .msx-dsc-who{color:#c2410c;margin-right:4px;font-weight:900}
+.msx .msx-dsc-ev .v-talk{font-size:13px}
+.msx .msx-dsc-belt{position:absolute;left:8px;top:44px;z-index:3;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:12px;background:#1e1a36ee;border:1px solid #3b3566;color:#fff;font-size:13px;font-weight:900}
+.msx .msx-dsc-belt i{display:inline-block;width:28px;height:10px;border-radius:3px;background:var(--bc);border:1px solid #0008;font-style:normal}
+.msx .msx-dsc-belt small{font-size:11px;font-weight:700;color:#cbd5e1}
+.msx .msx-dsc-belt.pop{animation:msxDscPop .45s cubic-bezier(.2,1.6,.4,1) both}
+.msx .msx-dsc-pick{margin:6px 0 0;padding:8px;border-radius:14px;background:#1e1a36;border:1px solid #3b3566}
+.msx .msx-dsc-pick .k{font-size:13px;font-weight:900;color:#fde68a}
+.msx .msx-dsc-pick small{display:block;font-size:11px;color:#cbd5e1;font-weight:700;margin-top:4px}
+@keyframes msxDscPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.msx .msx-dsc-belt.pop{animation:none}}
 `;
   document.head.appendChild(el);
+}
+function MsxDscBeltTag({
+  who,
+  lv,
+  className = '',
+  attrs
+}) {
+  const b = msxDscBelt(who, lv);
+  return React.createElement("span", _extends({
+    className: `msx-dsc-b ${b.key}${className ? ` ${className}` : ''}`,
+    style: {
+      '--bc': b.c
+    }
+  }, attrs || {}), React.createElement("i", {
+    "aria-hidden": "true"
+  }), b.star ? '★' : '', b.title, b.top ? '' : ` Lv${lv}`);
 }
 function MsxDscBadge({
   s,
@@ -249047,25 +249278,331 @@ function MsxDscBadge({
 }) {
   msxDscEnsureCss();
   const d = msxDscOf(s);
-  if (!d || d.i !== i) return null;
-  return React.createElement("span", {
-    className: `msx-dsc-b${d.tag ? ' max' : ''}`,
-    "data-msx-dsc-badge": d.lv
-  }, d.tag ? '相棒' : `弟子 Lv${d.lv}`);
+  if (!d) return null;
+  if (d.i === i) return React.createElement(MsxDscBeltTag, {
+    who: 1,
+    lv: d.lv,
+    attrs: {
+      'data-msx-dsc-badge': d.lv
+    }
+  });
+  if (d.d2 && d.d2.i === i) return React.createElement(MsxDscBeltTag, {
+    who: 2,
+    lv: d.d2.lv,
+    attrs: {
+      'data-msx-dsc-badge': d.d2.lv,
+      'data-msx-dsc2-badge': d.d2.lv
+    }
+  });
+  return null;
 }
+const msxDscIs = (s, i) => {
+  const d = msxDscOf(s);
+  return !!(d && (d.i === i || d.d2 && d.d2.i === i));
+};
 function MsxDscUp({
   s,
   o
 }) {
   msxDscEnsureCss();
-  const u = o && o.dsc;
-  if (!u || !s || !Array.isArray(s.team) || !s.team[u.i]) return null;
-  const m = s.team[u.i];
-  const nm = typeof msxMemberName === 'function' ? msxMemberName(m) : m.name || m.species;
+  if (!o || !s || !Array.isArray(s.team)) return null;
+  const list = [o.dsc, o.dsc2].filter(u => u && s.team[u.i]);
+  if (!list.length) return null;
+  return React.createElement(React.Fragment, null, list.map(u => {
+    const who = u.who === 2 ? 2 : 1;
+    const nm = msxDscName(s.team[u.i]);
+    const b = msxDscBelt(who, u.lv);
+    return React.createElement("div", {
+      key: who,
+      className: "v-lvup msx-dsc-up",
+      "data-msx-dsc-up": u.lv,
+      "data-msx-dsc-who": who
+    }, MSX_DSC_TEXT.icon, " ", who === 2 ? '二番弟子' : '弟子', "の", nm, " ", React.createElement("b", null, u.max ? who === 2 ? `Lv.${u.lv} 免許皆伝!` : `Lv.${u.lv} 一人前になった!` : `Lv.${u.lv - 1} → Lv.${u.lv}`), React.createElement("small", null, u.max && who === 1 ? 'いつでも友情タッグ・' : '', b.n, "帯「", b.title, "」・上がる量 +", u.add, "%。あつ「", msxDscLine(u.lv, u.max, who), "」"));
+  }));
+}
+function MsxDscEvent({
+  run,
+  setRun,
+  v,
+  ev,
+  ctx,
+  onDone
+}) {
+  msxDscEnsureCss();
+  const {
+    SUC
+  } = msxSuc;
+  const s = run.s;
+  const o = run.out || {};
+  const res = o.dsPick || null;
+  const [hold, setHold] = useState(null);
+  const [nx, setNx] = useState(null);
+  const d = msxDscOf(s);
+  const e = s.dsEv;
+  if (!d || !e && !res) return React.createElement("div", {
+    className: "v-ft",
+    style: {
+      marginTop: 6
+    }
+  }, React.createElement("button", {
+    type: "button",
+    className: "go",
+    onClick: () => onDone(run),
+    "data-msx-dsc-next": true
+  }, "次へ ▶"));
+  const DS = SUC.DISCIPLE || {
+    max: 6,
+    max2: 10,
+    hardHp: 5,
+    praiseBond: 5,
+    praiseStress: 5
+  };
+  const who = res ? res.who : e.who;
+  const mile = res ? res.mile : e.mile;
+  const tgtI = res ? res.i : who === 2 && d.d2 ? d.d2.i : d.i;
+  const tgt = s.team[tgtI];
+  const nm = msxDscName(tgt);
+  const d1nm = msxDscName(s.team[d.i]);
+  const lvNow = who === 2 && d.d2 ? d.d2.lv : d.lv;
+  const maxW = who === 2 ? DS.max2 : DS.max;
+  const tkNow = who === 2 && d.d2 ? d.d2.tk : d.tk;
+  const tkey = msxDscTechKey(s, tgtI);
+  const tech = MSX_DSC_TECH[tkey];
+  const fill = {
+    d: nm,
+    d1: d1nm
+  };
+  const say = (id, t, type = tkey) => msxDscSay(ctx, id, t, fill, type);
+  const nAt = Math.max(0, Number(s.ds && s.ds.ev) || 0);
+  const L = (w, id, t) => ({
+    w,
+    t: say(id, t)
+  });
+  const wA = 'あつ';
+  const wD = nm;
+  const wD1 = d1nm;
+  let lines;
+  if (hold) lines = MSX_DSC_SAY.grad.map((t, j) => L(j === 1 ? wD1 : wA, `grad.${j + 1}`, t));else if (res) {
+    lines = [L(wD, `reply.${res.pick}`, MSX_DSC_SAY.reply[res.pick]), res.pick === 'trust' && res.tech && MSX_DSC_SAY.tech[res.tech] ? {
+      w: wA,
+      t: say(`tech.${res.tech}`, MSX_DSC_SAY.tech[res.tech], String(res.tk || 1))
+    } : L(wA, `after.${res.pick}`, MSX_DSC_SAY.after[res.pick])];
+    if (Number.isInteger(res.ds2) && s.team[res.ds2]) {
+      const n2 = msxDscName(s.team[res.ds2]);
+      const t2 = msxDscTechKey(s, res.ds2);
+      lines = [{
+        w: n2,
+        t: say('welcome.1', MSX_DSC_SAY.welcome[0], t2)
+      }, {
+        w: wD1,
+        t: say('welcome.2', MSX_DSC_SAY.welcome[1], t2)
+      }];
+    }
+  } else if (mile) {
+    const m = MSX_DSC_SAY[`mile${mile}`] || MSX_DSC_SAY.mile3;
+    lines = [L(wA, `mile${mile}.1`, m[0]), L(wD, `mile${mile}.2`, m[1])];
+  } else {
+    const op = MSX_DSC_SAY.open[nAt % MSX_DSC_SAY.open.length];
+    lines = [L(wA, `open${nAt % 4 + 1}.1`, op[0]), L(wD, `open${nAt % 4 + 1}.2`, op[1])];
+    if (who === 2) lines.push(L(wD1, `senpai${nAt % 4 + 1}`, MSX_DSC_SAY.senpai[nAt % MSX_DSC_SAY.senpai.length]));
+  }
+  const choices = res || hold ? [] : typeof SUC.dscChoices === 'function' ? SUC.dscChoices(s) : [];
+  const label = {
+    hard: '厳しく鍛える',
+    praise: '褒めて伸ばす',
+    trust: who === 2 ? '兄弟子に任せる' : '任せてみる'
+  };
+  const fx = p => p === 'hard' ? `${lvNow < maxW ? '弟子Lv +1・' : ''}体力 −${DS.hardHp}` : p === 'praise' ? `親密度 +${DS.praiseBond}・ストレス −${DS.praiseStress}` : tech ? `技「${tech.n}」${tkNow > 0 ? 'が強くなる' : 'を覚える'}` : '技を覚える';
+  const willGrad = p => who === 1 && !d.d2 && (d.lv >= DS.max || p === 'hard' && d.lv + 1 >= DS.max);
+  const apply = (p, next) => {
+    const r = SUC.dscChoose(s, p, next);
+    if (!r.out || !r.out.ok) {
+      onDone(run);
+      return;
+    }
+    setHold(null);
+    setRun({
+      ...run,
+      s: r.state,
+      out: {
+        ...o,
+        dsPick: {
+          ...r.out,
+          hp0: s.hp,
+          st0: s.stress
+        }
+      }
+    });
+  };
+  const choose = p => willGrad(p) ? setHold(p) : apply(p);
+  const rec = hold ? SUC.dscRank(s.team, s.species).filter(x => x !== d.i)[0] : null;
+  const cur = hold ? Number.isInteger(nx) && nx !== d.i ? nx : rec : null;
+  const belt = msxDscBelt(who, lvNow);
+  const showBelt = !!mile || res && res.pick === 'hard';
+  const monImg = (m, style) => !m ? null : Array.isArray(m.colors) && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? React.createElement(DyedMonsterImage, {
+    baseId: m.species,
+    src: msxMonImg(m.species),
+    masuColors: m.colors,
+    alt: "",
+    draggable: false,
+    className: "mon",
+    style: style
+  }) : React.createElement("img", {
+    className: "mon",
+    src: msxMonImg(m.species),
+    alt: "",
+    style: style
+  });
+  const sideI = who === 2 && d.i !== tgtI ? d.i : null;
   return React.createElement("div", {
-    className: "v-lvup msx-dsc-up",
-    "data-msx-dsc-up": u.lv
-  }, MSX_DSC_TEXT.icon, " 弟子の", nm, " ", React.createElement("b", null, u.max ? `Lv.${u.lv} 相棒になった!` : `Lv.${u.lv - 1} → Lv.${u.lv}`), React.createElement("small", null, u.max ? 'いつでも友情タッグ・' : '', "弟子がいるトレーニングの上がる量 +", u.add, "% 。あつ「", msxDscLine(u.lv, u.max), "」"));
+    className: "msx-dsc-ev",
+    "data-msx-dsc-ev": res ? `done-${res.pick}` : hold ? 'grad' : mile ? `mile${mile}` : 'open',
+    style: {
+      display: 'contents'
+    }
+  }, res && Number.isFinite(res.hp0) ? React.createElement(MsxBand, {
+    s: s,
+    v: v,
+    ev: ev,
+    hpFrom: res.hp0,
+    stFrom: res.st0
+  }) : React.createElement(MsxBand, {
+    s: s,
+    v: v,
+    ev: ev
+  }), React.createElement("div", {
+    className: "v-scene",
+    style: {
+      flex: '1 1 0'
+    }
+  }, React.createElement("img", {
+    className: "bg",
+    src: msxSceneBg(s.turn).bg,
+    alt: ""
+  }), React.createElement("div", {
+    className: "sh"
+  }), React.createElement("img", {
+    src: msxBody('atsu', res ? 'happy' : mile ? 'happy' : 'normal'),
+    alt: "",
+    style: {
+      position: 'absolute',
+      right: '-3%',
+      bottom: '17%',
+      height: '88%',
+      width: '52%',
+      objectFit: 'contain',
+      objectPosition: 'right bottom'
+    }
+  }), sideI != null ? monImg(s.team[sideI], {
+    left: '14%',
+    bottom: '34%',
+    height: '24%'
+  }) : null, React.createElement("div", {
+    className: "gr",
+    style: {
+      left: '30%',
+      bottom: 'calc(30% - 5px)'
+    }
+  }), monImg(hold && Number.isInteger(cur) ? s.team[cur] : res && Number.isInteger(res.ds2) ? s.team[res.ds2] : tgt, {
+    left: '30%',
+    bottom: '30%',
+    height: '34%'
+  }), React.createElement(MsxEvHead, {
+    kind: "team",
+    label: MSX_DSC_TEXT.name,
+    title: hold ? '一人前' : res && Number.isInteger(res.ds2) ? '二番弟子' : `${who === 2 ? '二番弟子' : '弟子'} ${nm}`
+  }), showBelt && !hold ? React.createElement("div", {
+    className: `msx-dsc-belt${res ? ' pop' : ''}`,
+    style: {
+      '--bc': belt.c
+    },
+    "data-msx-dsc-belt": belt.key
+  }, React.createElement("i", {
+    "aria-hidden": "true"
+  }), belt.star ? '★' : '', belt.title, React.createElement("small", null, belt.n, "帯")) : null, React.createElement("div", {
+    className: "v-talk"
+  }, lines.map((l, j) => React.createElement("div", {
+    key: j
+  }, React.createElement("b", {
+    className: "msx-dsc-who"
+  }, l.w), "「", l.t, "」")))), hold ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "msx-dsc-pick msx-dsc-row",
+    "data-msx-dsc-next-pick": cur
+  }, React.createElement("span", {
+    className: "k"
+  }, MSX_DSC_TEXT.icon, " 二番弟子を迎える"), React.createElement("span", {
+    className: "dfc"
+  }, s.team.map((m, i) => React.createElement("button", {
+    type: "button",
+    key: i,
+    className: `f${i === cur ? ' on' : ''}`,
+    disabled: i === d.i,
+    "aria-pressed": i === cur,
+    "aria-label": msxDscName(m),
+    "data-msx-dsc2-face": i,
+    onClick: () => setNx(i)
+  }, React.createElement("img", {
+    src: msxMonImg(m.species),
+    alt: ""
+  }), i === rec ? React.createElement("u", null, "⭐") : null))), React.createElement("small", {
+    style: {
+      flexBasis: '100%'
+    }
+  }, msxDscName(s.team[cur]), cur === rec ? '(おすすめ)' : '', MSX_DSC_TECH[msxDscTechKey(s, cur)] ? `・技「${MSX_DSC_TECH[msxDscTechKey(s, cur)].n}」` : '')), React.createElement("div", {
+    className: "v-ft",
+    style: {
+      marginTop: 6
+    }
+  }, React.createElement("button", {
+    type: "button",
+    onClick: () => setHold(null)
+  }, "戻る"), React.createElement("button", {
+    type: "button",
+    className: "go",
+    onClick: () => apply(hold, cur),
+    "data-msx-dsc2-ok": true
+  }, "二番弟子にする ▶"))) : res ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "v-log",
+    "data-msx-dsc-res": res.pick
+  }, res.pick === 'hard' ? React.createElement(React.Fragment, null, MSX_DSC_TEXT.icon, " ", nm, " ", React.createElement("b", {
+    className: "gu"
+  }, "弟子Lv ", res.lv), "・体力 −", DS.hardHp) : null, res.pick === 'praise' ? React.createElement(React.Fragment, null, MSX_DSC_TEXT.icon, " ", nm, " 親密度 ", React.createElement("b", {
+    className: "gu"
+  }, "+", DS.praiseBond), "・ストレス ", React.createElement("b", {
+    className: "gu"
+  }, "−", DS.praiseStress)) : null, res.pick === 'trust' && MSX_DSC_TECH[res.tech] ? React.createElement(React.Fragment, null, "🥋 技「", React.createElement("b", {
+    className: "ga"
+  }, MSX_DSC_TECH[res.tech].n), "」", res.tk > 1 ? `が段${res.tk}に!` : 'を覚えた!', React.createElement("br", null), React.createElement("small", null, msxDscTechDesc(res.tech, res.tk), "(育成中ずっと)")) : null, Number.isInteger(res.ds2) && s.team[res.ds2] ? React.createElement(React.Fragment, null, React.createElement("br", null), MSX_DSC_TEXT.icon, " 二番弟子に ", React.createElement("b", {
+    className: "ga"
+  }, msxDscName(s.team[res.ds2])), " を迎えた") : null), React.createElement("div", {
+    className: "v-ft",
+    style: {
+      marginTop: 6
+    }
+  }, React.createElement("button", {
+    type: "button",
+    className: "go",
+    onClick: () => onDone({
+      ...run,
+      out: {
+        ...o,
+        dsPick: undefined
+      }
+    }),
+    "data-msx-dsc-next": true
+  }, "次へ ▶"))) : React.createElement("div", {
+    className: "v-opts"
+  }, choices.map(p => React.createElement("button", {
+    key: p,
+    type: "button",
+    className: "v-opt",
+    onClick: () => choose(p),
+    "data-msx-dsc-pick": p
+  }, React.createElement("span", {
+    style: JA_LABEL_STYLE
+  }, jaWrap(label[p])), React.createElement("small", {
+    style: JA_LABEL_STYLE
+  }, jaWrap(fx(p)))))));
 }
 function MsxDscPickRow({
   SUC,
@@ -249079,13 +249616,14 @@ function MsxDscPickRow({
   const rec = SUC.dscRank(members, species)[0] || 0;
   const cur = Number.isInteger(value) && value >= 0 && value < members.length ? value : rec;
   const nm = m => m.name && m.name !== m.species ? m.name : typeof msxMonName === 'function' ? msxMonName(m.species) : m.species;
+  const tk = members[cur] && Array.isArray(members[cur].top) ? MSX_DSC_TECH[members[cur].top[0]] : null;
   return React.createElement("div", {
     className: "v-sum msx-dsc-row",
     "data-msx-dsc-pick": cur
   }, React.createElement("span", {
     className: "k"
   }, MSX_DSC_TEXT.icon, " ", MSX_DSC_TEXT.pickHead), React.createElement("span", {
-    className: "fc"
+    className: "dfc"
   }, members.map((m, i) => React.createElement("button", {
     type: "button",
     key: i,
@@ -249102,7 +249640,7 @@ function MsxDscPickRow({
     style: {
       flexBasis: '100%'
     }
-  }, nm(members[cur]), cur === rec ? '(おすすめ)' : '', "。", MSX_DSC_TEXT.pickNote));
+  }, nm(members[cur]), cur === rec ? '(おすすめ)' : '', tk ? `・技「${tk.n}」` : '', "。", MSX_DSC_TEXT.pickNote));
 }
 const MSX_TFX_MS = Object.freeze({
   base: 2000,
@@ -249616,6 +250154,11 @@ const MSX_AX_LINES = Object.freeze({
     ep2: '攻めも守りも、一本にのせるやり方がありまつ',
     ep3: 'もう、ためらいまつん。押し切りまつ',
     end4: 'あの岩の続き…ちゃんと、割れまつた'
+  }),
+  atsu: Object.freeze({
+    cut: '型ってのは、崩してナンボだろ笑',
+    cutFirst: '見とけよ。型ってのは、崩してナンボだ笑',
+    cutCall: '約束の1枚だ。全員で行くぞ!'
   })
 });
 const MSX_AX_SCN = Object.freeze({
@@ -249628,6 +250171,11 @@ const MSX_AX_SCN = Object.freeze({
     ready: 'turn.aid.mua.gain',
     stop: 'turn.aid.mua.nogain',
     intro: 'turn.aid.mua.intro'
+  }),
+  atsu: Object.freeze({
+    cut: 'scn.atsu.arr.kime',
+    cutFirst: 'scn.atsu.arr.kime.first',
+    cutCall: 'scn.atsu.arr.kime.call'
   }),
   kiki: Object.freeze({
     cut: 'turn.aid.kiki.cut',
@@ -249734,6 +250282,49 @@ const MSX_AX_CSS = `
 .msx .msx-axres{position:absolute;right:6px;top:44px;z-index:6;padding:3px 10px;border-radius:999px;font-weight:900;font-size:14px;color:#422006;background:linear-gradient(135deg,#fde047,#f59e0b);border:2px solid #fff;box-shadow:0 0 10px #fde047}
 .msx .v-log b.gu.ax{color:#c2410c;background:linear-gradient(transparent 55%,#fde68a 55%);padding:0 2px}
 .msx .v-log .msx-axmul{margin-left:6px;padding:0 6px;border-radius:6px;background:#f59e0b;color:#fff;font-size:11px;font-weight:900}
+.msx .msx-ax.atsu .bg{background-color:#1c1410;background-image:linear-gradient(#fb923c33 1px,#0000 1px),linear-gradient(90deg,#fb923c33 1px,#0000 1px);background-size:22px 22px;animation:msxAxIn .2s ease-out both,msxAxGrid .8s linear infinite}
+.msx .msx-ax.atsu .run{position:absolute;inset:0;background:repeating-linear-gradient(100deg,#0000 0 46px,#fdba7455 46px 49px,#0000 49px 120px);animation:msxAxRun .5s linear infinite;opacity:.8}
+.msx .msx-ax.atsu .band{background:repeating-linear-gradient(90deg,#c2410c 0 22px,#1c1410 22px 26px);box-shadow:0 0 0 3px #fde68a,0 6px 0 3px #7c2d1255}
+.msx .msx-ax.atsu .band b{-webkit-text-stroke:5px #7c2d12;text-shadow:0 3px 0 #7c2d12}
+.msx .msx-ax.atsu .who img{filter:drop-shadow(0 6px 8px #0008) drop-shadow(0 0 10px #fb923c)}
+.msx .msx-ax.atsu .bub{top:32%;max-width:58%;color:#7c2d12;border-color:#7c2d12;box-shadow:0 4px 0 #7c2d12;font-size:20px}
+.msx .msx-ax.atsu .bub small{color:#9a3412}
+.msx .msx-ax.atsu .cards{position:absolute;left:4%;right:30%;bottom:5%;display:flex;gap:6px;align-items:flex-end;z-index:3}
+.msx .msx-ax.atsu .cd{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:12px;background:#fffbeb;border:2px solid #7c2d12;box-shadow:0 4px 0 #7c2d12;color:#7c2d12;font-weight:900;line-height:1.15;opacity:0;animation:msxAxStamp .32s var(--cd,.45s) cubic-bezier(.2,1.6,.4,1) both}
+.msx .msx-ax.atsu .cd .ic{font-size:20px}
+.msx .msx-ax.atsu .cd b{font-size:13px;white-space:nowrap}
+.msx .msx-ax.atsu .cd small{font-size:11px;font-weight:800;color:#c2410c}
+.msx .msx-ax.atsu .cd i{position:absolute;margin:-14px 0 0 -30px;width:20px;height:20px;border-radius:50%;background:#c2410c;color:#fff;font-style:normal;font-size:11px;line-height:20px;text-align:center}
+.msx .msx-ax.atsu .cd{position:relative}
+.msx .msx-ax.atsu .side{position:absolute;left:4%;bottom:calc(5% + 78px);display:flex;gap:6px;z-index:3;opacity:0;animation:msxAxIn .25s var(--cd3,.85s) ease-out both}
+.msx .msx-ax.atsu .side span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;border-radius:999px;background:#1c1410ee;border:1px solid #fdba74;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+.msx .msx-ax.atsu .side img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#fff2}
+.msx .msx-ax.atsu .side i{display:inline-block;width:14px;height:6px;border-radius:2px;background:var(--bc);border:1px solid #0008}
+.msx .msx-ax.atsu .call{position:absolute;right:36%;bottom:24%;width:76px;height:76px;z-index:4;opacity:0;animation:msxAxJump .4s var(--cd3,.85s) cubic-bezier(.2,1.6,.4,1) both}
+.msx .msx-ax.atsu .call img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px #0008)}
+.msx .msx-ax.atsu .pips{position:absolute;right:4%;top:4%;z-index:4;display:flex;gap:2px;font-size:18px;color:#fde047;text-shadow:0 2px 0 #7c2d12}
+.msx .msx-ax.atsu .pips .gone{animation:msxAxGone .4s var(--cd3,.85s) ease-in both}
+.msx .msx-ax.atsu .pips .off{color:#57534e}
+.msx .msx-ax.atsu.sm .band{top:3%;height:17%}
+.msx .msx-ax.atsu.sm .band b{font-size:22px;-webkit-text-stroke:4px #7c2d12}
+.msx .msx-ax.atsu.sm .bub{font-size:13px;top:25%;max-width:56%;padding:4px 8px}
+.msx .msx-ax.atsu.sm .cards{left:3%;right:3%;bottom:4%;gap:4px}
+.msx .msx-ax.atsu.sm .cd{flex-direction:row;justify-content:center;gap:3px;padding:4px 2px;border-radius:8px}
+.msx .msx-ax.atsu.sm .cd .ic{font-size:13px}
+.msx .msx-ax.atsu.sm .cd b{font-size:11px}
+.msx .msx-ax.atsu.sm .cd small{font-size:10px}
+.msx .msx-ax.atsu.sm .cd i{display:none}
+.msx .msx-ax.atsu.sm .side{display:none}
+.msx .msx-ax.atsu.sm .pips{font-size:14px}
+.msx .msx-ax.atsu.short .run,.msx .msx-ax.atsu.short .side,.msx .msx-ax.atsu.short .call{display:none}
+.msx .msx-ax.atsu.short .cd,.msx .msx-ax.atsu.short .pips .gone{animation:none;opacity:1}
+.msx .msx-ax.atsu.short .cards{right:4%}
+@keyframes msxAxGrid{to{background-position:0 22px,22px 0}}
+@keyframes msxAxRun{from{background-position:0 0}to{background-position:-120px 0}}
+@keyframes msxAxStamp{0%{opacity:0;transform:scale(1.8) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes msxAxJump{0%{opacity:0;transform:translate(60px,40px) scale(.4)}100%{opacity:1;transform:none}}
+@keyframes msxAxGone{0%{opacity:1;transform:none}100%{opacity:.25;transform:scale(.6)}}
+@media (prefers-reduced-motion: reduce){.msx .msx-ax.atsu .bg,.msx .msx-ax.atsu .run{animation:none}}
 @media (max-width:359px){.msx .msx-axchip .v-chip-sub{display:none}.msx .msx-axtg{min-width:72px;font-size:12px}}
 @keyframes msxAxPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes msxAxIn{from{opacity:0}to{opacity:1}}
@@ -249870,7 +250461,8 @@ const MSX_AX_FILE = Object.freeze({
 const MSX_AX_SND = Object.freeze({
   mua: Object.freeze([['file', 'shimmer', 0], ['se', 'actTagSpark', 380]]),
   muaFirst: Object.freeze([['file', 'shimmer', 0], ['se', 'actTagSpark', 380], ['se', 'actTagSpark', 1500]]),
-  kiki: Object.freeze([['swell', '', 0], ['file', 'heavy', 'kd'], ['se', 'actGreatBoom', 'kd']])
+  kiki: Object.freeze([['swell', '', 0], ['file', 'heavy', 'kd'], ['se', 'actGreatBoom', 'kd']]),
+  atsu: Object.freeze([['se', 'actTagSpark', 'kd'], ['se', 'actTagSpark', 'kd2'], ['se', 'actGreatBoom', 'kd3']])
 });
 let msxAxPreloaded = false;
 const msxAxPreload = () => {
@@ -249941,7 +250533,7 @@ const msxAxUseSound = (key, kdMs) => {
     let gone = false;
     const timers = [];
     const stops = [];
-    const at = w => w === 'kd' ? kdMs : Number(w) || 0;
+    const at = w => w === 'kd' ? kdMs : w === 'kd2' ? kdMs * 1.4 : w === 'kd3' ? kdMs * 1.8 : Number(w) || 0;
     list.forEach(([kind, id, w]) => {
       const fire = () => {
         if (gone) return;
@@ -249990,7 +250582,8 @@ function MsxAxCutin({
   msxAxEnsureCss();
   const s = run.s;
   const aid = s.aid;
-  const ms = msxAxMs(o);
+  const arrOnly = aid === 'atsu' && o && o.arrange && !o.ax;
+  const ms = arrOnly ? msxAxShort() ? 400 : Number(s.arrN) === 1 ? 2500 : 1200 : msxAxMs(o);
   const short = ms <= 400;
   const done = React.useRef(false);
   const finish = () => {
@@ -250002,9 +250595,9 @@ function MsxAxCutin({
     const id = setTimeout(finish, ms);
     return () => clearTimeout(id);
   }, []);
-  const first = !!(o && o.ax && o.ax.first);
-  const kdMs = first && !short ? 900 : 450;
-  msxAxUseSound(short ? '' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  const first = arrOnly ? Number(s.arrN) === 1 : !!(o && o.ax && o.ax.first);
+  const kdMs = arrOnly ? first && !short ? 600 : 300 : first && !short ? 900 : 450;
+  msxAxUseSound(short ? '' : arrOnly ? 'atsu' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
   let sm = false;
   try {
     sm = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640);
@@ -250016,6 +250609,16 @@ function MsxAxCutin({
   const n = c => Array.from({
     length: c
   }, (_, i) => i);
+  if (arrOnly) return React.createElement(MsxAxAtsuCut, {
+    s: s,
+    o: o,
+    ctx: ctx,
+    first: first,
+    short: short,
+    sm: sm,
+    kdMs: kdMs,
+    finish: finish
+  });
   if (aid === 'kiki') {
     const kStyle = first && !short ? {
       '--kd': '.9s'
@@ -250128,7 +250731,115 @@ function MsxAxCutin({
     }
   })));
 }
+function MsxAxAtsuCut({
+  s,
+  o,
+  ctx,
+  first,
+  short,
+  sm,
+  kdMs,
+  finish
+}) {
+  const SUC = msxSuc && msxSuc.SUC;
+  const A = SUC && SUC.ARRANGE ? SUC.ARRANGE : {
+    max: 3,
+    shares: [1, 0.35, 0.15]
+  };
+  const st = o.arrange && Array.isArray(o.arrange.stats) ? o.arrange.stats : [];
+  const call = o.arrange && Number.isInteger(o.arrange.call) && s.team[o.arrange.call] ? s.team[o.arrange.call] : null;
+  const left = SUC && typeof SUC.arrLeft === 'function' ? SUC.arrLeft(s) : 0;
+  const body = typeof msxBody === 'function' ? msxBody('atsu', 'happy') : '';
+  const kime = msxAxLine(ctx, 'atsu', call ? 'cutCall' : first ? 'cutFirst' : 'cut');
+  const nm = k => typeof MSX_STAT_NAME !== 'undefined' ? MSX_STAT_NAME[k] : k;
+  const ic = k => typeof MSX_STAT_ICON !== 'undefined' ? MSX_STAT_ICON[k] : '';
+  const step = kdMs / 1000;
+  const cd = j => `${(step * (1 + j * 0.4)).toFixed(2)}s`;
+  const d = SUC && typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null;
+  const side = [];
+  if (d && typeof msxDscBelt === 'function') {
+    [[1, d.i, d.lv, d.tk], ...(d.d2 ? [[2, d.d2.i, d.d2.lv, d.d2.tk]] : [])].forEach(([w, i, lv, tk]) => {
+      if (lv < 3 || !s.team[i]) return;
+      const b = msxDscBelt(w, lv);
+      side.push(React.createElement("span", {
+        key: `d${w}`,
+        "data-msx-ax-dsc": w
+      }, React.createElement("img", {
+        src: msxMonImg(s.team[i].species),
+        alt: ""
+      }), React.createElement("i", {
+        style: {
+          '--bc': b.c
+        },
+        "aria-hidden": "true"
+      }), b.star ? '★' : '', b.title));
+      const key = Array.isArray(s.team[i].top) ? s.team[i].top[0] : null;
+      if (tk > 0 && typeof MSX_DSC_TECH !== 'undefined' && MSX_DSC_TECH[key]) side.push(React.createElement("span", {
+        key: `t${w}`,
+        "data-msx-ax-tech": key
+      }, "🥋 ", MSX_DSC_TECH[key].n));
+    });
+  }
+  return React.createElement("div", {
+    className: `msx-ax atsu${short ? ' short' : ''}${sm ? ' sm' : ''}`,
+    onClick: finish,
+    "data-msx-ax-cut": "atsu",
+    "data-msx-arr-cut": true,
+    style: {
+      '--cd3': cd(2)
+    }
+  }, React.createElement("span", {
+    className: "bg"
+  }), React.createElement("span", {
+    className: "run",
+    "aria-hidden": "true"
+  }), React.createElement("div", {
+    className: "band"
+  }, React.createElement("b", null, "🔀 あつ流アレンジ!")), body ? React.createElement("div", {
+    className: "who"
+  }, React.createElement("img", {
+    src: body,
+    alt: ""
+  })) : null, React.createElement("div", {
+    className: "bub"
+  }, kime, React.createElement("small", null, "上がる能力を組み替え")), React.createElement("div", {
+    className: "pips",
+    "aria-label": `残り${left}回`
+  }, Array.from({
+    length: A.max
+  }, (_, j) => React.createElement("span", {
+    key: j,
+    className: j < left ? '' : j === left ? 'gone' : 'off'
+  }, "★"))), side.length ? React.createElement("div", {
+    className: "side"
+  }, side) : null, call ? React.createElement("div", {
+    className: "call",
+    "data-msx-ax-call": true
+  }, React.createElement("img", {
+    src: msxMonImg(call.species),
+    alt: ""
+  })) : null, React.createElement("div", {
+    className: "cards"
+  }, st.map((k, j) => React.createElement("div", {
+    key: k,
+    className: "cd",
+    style: {
+      '--cd': cd(j)
+    },
+    "data-msx-ax-card": k
+  }, React.createElement("i", null, j + 1), React.createElement("span", {
+    className: "ic",
+    "aria-hidden": "true"
+  }, ic(k)), React.createElement("b", null, nm(k)), React.createElement("small", null, "×", A.shares[j])))));
+}
 const msxAxAfterSay = (ctx, s, o) => {
+  if (s && s.aid === 'atsu' && o && o.arrange && !o.ax && typeof msxArrLine === 'function' && typeof msxArrCutId === 'function') {
+    const l = msxArrLine(ctx, msxArrCutId(o.card && Array.isArray(o.card.members) ? o.card.members.length : 0, Number.isInteger(o.arrange.call)));
+    return l && l.t ? {
+      t: l.t,
+      e: 'happy'
+    } : null;
+  }
   if (!msxAxOn(s) || !o || !o.ax) return null;
   const aid = s.aid;
   const st = msxAxStage(s);
@@ -265840,6 +266551,13 @@ function MsxPlay({
     });
   };
   const afterAct = r0 => {
+    if (r0.s && r0.s.dsEv && typeof MsxDscEvent === 'function' && typeof SUC.dscChoose === 'function') {
+      setRun({
+        ...r0,
+        phase: 'dsev'
+      });
+      return;
+    }
     if (SUC.events && r0.s.last && r0.s.last.kind === 'train') {
       const o = SUC.events.open(r0.s, 'after');
       if (o.out && o.out.ev) {
@@ -265943,7 +266661,7 @@ function MsxPlay({
       setActAt(r.state.turn);
       setActFrom(s);
     }
-    if (r.out.ax && typeof MsxAxCutin === 'function') {
+    if ((r.out.ax || r.out.arrange) && typeof MsxAxCutin === 'function') {
       setAxCut(r.state.turn);
       if (!(r.out.result && typeof MsxTrainAct === 'function')) setActFrom(s);
     }
@@ -266037,7 +266755,7 @@ function MsxPlay({
     const o = run.out;
     const isTrain = !!o.result;
     const R = isTrain ? MSX_RES[o.result] : null;
-    const axCutOn = isTrain && !!o.ax && axCut === s.turn && typeof MsxAxCutin === 'function';
+    const axCutOn = isTrain && !!(o.ax || o.arrange) && axCut === s.turn && typeof MsxAxCutin === 'function';
     const acting = isTrain && actAt === s.turn && typeof MsxTrainAct === 'function' || axCutOn;
     const hpLost = isTrain && Number.isFinite(o.hpFrom) && Number.isFinite(s.hp) ? Math.max(0, Math.round(o.hpFrom - s.hp)) : 0;
     const tlv = isTrain && Number.isFinite(o.trainLv) ? o.trainLv - (o.lvUp ? 1 : 0) : 1;
@@ -266363,6 +267081,19 @@ function MsxPlay({
       onClick: done,
       "data-msx-awake-next": true
     }, "次へ ▶"));
+  } else if (phase === 'dsev' && typeof MsxDscEvent === 'function') {
+    body = React.createElement(MsxDscEvent, {
+      key: `dsev-${s.turn}`,
+      run: run,
+      setRun: setRun,
+      v: v,
+      ev: ev,
+      ctx: ctx,
+      onDone: r => afterAct({
+        ...r,
+        phase: 'main'
+      })
+    });
   } else if (phase === 'event' && run.out && run.out.ev || phase === 'story' && run.out && run.out.ep != null) {
     body = React.createElement(MsxEvent, {
       run: run,
@@ -266895,8 +267626,8 @@ function MsxPlay({
     }, members.map(i => {
       const m = s.team[i];
       const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null;
-      const isD = !!(dsc && dsc.i === i);
-      const tag = s.bond[i] >= tagAt || isD && dsc.tag;
+      const isD = !!(dsc && (dsc.i === i || dsc.d2 && dsc.d2.i === i));
+      const tag = s.bond[i] >= tagAt || dsc && dsc.i === i && dsc.tag;
       const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s)) + (isD ? dsc.add : 0);
       return (React.createElement(MsxCmTap, {
           key: i,
@@ -267069,11 +267800,14 @@ function MsxPlay({
             ax: true
           } : {})
         };
-        if (arrUse && typeof MsxArrCutin === 'function') setArrCut({
+        if (arrUse && typeof MsxArrCutin === 'function' && typeof MsxAxCutin !== 'function') setArrCut({
           a,
           n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0),
           call: Number.isInteger(arrUse.call)
-        });else doAct(a);
+        });else {
+          if (arrUse) setArrPick(null);
+          doAct(a);
+        }
       };
       return typeof PlateButton === 'function' ? React.createElement(PlateButton, {
         tone: "orange",

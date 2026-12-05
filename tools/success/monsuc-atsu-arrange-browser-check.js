@@ -110,7 +110,14 @@ const makeRun = async (aid) => {
       await page.evaluate(() => { const b = document.querySelector('.v-ft .go'); if (b) b.click(); });
       const cut = await page.waitForSelector('[data-msx-arr-cut]', { timeout: 3000 }).then(() => true).catch(() => false);
       check(`${tag} カットインが出る`, cut);
-      if (cut) await page.screenshot({ path: path.join(OUT, `cut-${tag}.png`) });
+      if (cut) {
+        // 演1(r1205-043): 声援・一撃と同じ骨組みの大きな見せ場。立ち絵・決め台詞・選んだ3つの札(はじめては 2.5 秒なので、札が押し終わった所で撮る)
+        await page.waitForTimeout(1300);
+        const big = await page.evaluate(() => { const c = document.querySelector('[data-msx-ax-cut="atsu"]'); if (!c) return null; const r = c.getBoundingClientRect();
+          return { who: !!c.querySelector('.who img'), cards: [...c.querySelectorAll('[data-msx-ax-card]')].map((x) => x.getAttribute('data-msx-ax-card')).join(), bub: (c.querySelector('.bub') || {}).innerText || '', inside: [...c.querySelectorAll('.cd,.bub')].every((x) => { const b = x.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.bottom <= r.bottom + 1; }) }; });
+        check(`${tag} カットインは見せ場の形(立ち絵・吹き出し・選んだ順の札3枚・はみ出さない)`, !!big && big.who && big.cards === 'wise,hit,pow' && big.bub.length > 0 && big.inside, JSON.stringify(big));
+        await page.screenshot({ path: path.join(OUT, `cut-${tag}.png`) });
+      }
       await page.waitForSelector('[data-msx-arr-cut]', { state: 'detached', timeout: 5000 }).catch(() => {});
       const mark = await page.waitForSelector('[data-msx-arr-mark]', { timeout: 8000 }).then(() => true).catch(() => false);
       const used = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem(MSX_KEYS.run)).s.arrN; } catch (_) { return null; } }); // eslint-disable-line no-undef
