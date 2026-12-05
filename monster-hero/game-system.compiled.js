@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 454949e8cd48b1a0
+// source-sha256: 6b56777ec1b3f491
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -89031,7 +89031,7 @@ function PickHeroAllyScreen({
       },
       className: `absolute inset-0 p-4 pt-6 flex flex-col justify-start overflow-hidden${pickMode === 'ally' ? ' mh-phase mh-ph-bg' : ''}`
     }, pickMode === 'hero' && !isProMode(runMode) && React.createElement("style", null, '@media (orientation: landscape) and (max-height: 520px) { #root > div[data-mh-portrait-layout="true"]:has([data-pick-hero-wide]) { max-width: none !important; } }'), React.createElement("div", {
-      className: "mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1 text-center flex items-center justify-between px-2 shrink-0"
+      className: `mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1 flex items-center px-2 shrink-0 ${pickMode === 'hero' ? 'gap-2 text-left' : 'text-center justify-between'}`
     }, React.createElement("button", {
       type: "button",
       "aria-label": "戻る",
@@ -89045,11 +89045,11 @@ function PickHeroAllyScreen({
     }, "戻る")), React.createElement("div", {
       className: "min-w-0"
     }, React.createElement("h2", {
-      className: `text-xl font-black italic uppercase tracking-widest ${pickMode === 'ally' ? 'mh-ph-title' : 'text-indigo-400'}`
+      className: pickMode === 'ally' ? 'text-xl font-black italic uppercase tracking-widest mh-ph-title' : 'whitespace-nowrap text-[20px] font-black leading-tight text-indigo-100'
     }, pickMode === 'hero' ? '勇者モンを選ぶ' : '供モンを選ぶ'), React.createElement("p", {
       "data-pick-term-note": true,
       className: `mt-0.5 text-[10px] font-bold leading-snug text-slate-400${pickMode === 'hero' && isProMode(runMode) && !battleTutorial ? ' [@media(max-height:760px)]:hidden' : ''}${pickMode === 'hero' || pickMode === 'ally' ? ' [@media(orientation:landscape)_and_(max-height:520px)]:hidden' : ''}`
-    }, helpWrap(pickMode === 'hero' ? '勇者モン＝主役。勇者特性が効く' : '供モン＝勇者モンと一緒に戦う仲間'))), React.createElement("div", {
+    }, helpWrap(pickMode === 'hero' ? '勇者モン＝主役。勇者特性が効く' : '供モン＝勇者モンと一緒に戦う仲間'))), pickMode !== 'hero' && React.createElement("div", {
       className: "w-[76px]"
     })), pickMode === 'ally' && React.createElement("div", {
       className: "-mt-1 mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1 flex shrink-0 flex-col items-center gap-1.5"
@@ -89162,19 +89162,25 @@ function PickHeroAllyScreen({
       }, formatAptPct(cur)));
     })))), pickMode === 'hero' && React.createElement("div", {
       className: `shrink-0 w-full max-w-md mx-auto mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1${!isProMode(runMode) ? ' [@media(orientation:landscape)_and_(max-height:520px)]:max-w-2xl' : ''}`
-    }, !isProMode(runMode) && React.createElement("div", {
-      className: "flex gap-1.5"
-    }, [['roster', '編成'], ['base', 'ベースモン']].map(([key, label]) => React.createElement("button", {
-      key: key,
-      onClick: () => {
+    }, !isProMode(runMode) && React.createElement(ScreenTabs, {
+      className: "!mb-0",
+      value: heroPickTab,
+      items: [{
+        id: 'roster',
+        label: '編成'
+      }, {
+        id: 'base',
+        label: 'ベースモン'
+      }],
+      onChange: key => {
         setHeroPickTab(key);
         setCurrentPickingMon(null);
-      },
-      "aria-pressed": heroPickTab === key,
-      className: `flex-1 min-h-[40px] [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[32px] rounded-2xl font-black text-[12px] border-2 active:scale-95 ${heroPickTab === key ? 'bg-indigo-600 border-indigo-300 text-white shadow-lg' : 'bg-slate-900 border-slate-700 text-slate-400'}`
-    }, label))), React.createElement("div", {
-      className: `text-[9px] text-slate-500 font-bold mt-1 px-1 text-center${isProMode(runMode) && !battleTutorial ? ' [@media(max-height:760px)]:hidden' : ''}${battleTutorial ? '' : ' [@media(orientation:landscape)_and_(max-height:520px)]:hidden'}`
-    }, isProMode(runMode) ? 'プロモードはベースモンだけ(育てたマスモンは連れていけません)' : heroPickTab === 'base' ? '解放済みのベースモンから選べます。編成に入れていなくても、ラン終了時にマスモン登録できます' : 'M/B管理で組んだ編成から選びます')), React.createElement("div", {
+      }
+    }), (isProMode(runMode) || heroPickTab === 'base') && React.createElement("div", {
+      "data-pick-hero-note": true,
+      className: `text-[10px] text-slate-400 font-bold mt-1 px-1 text-center${isProMode(runMode) && !battleTutorial ? ' [@media(max-height:760px)]:hidden' : ''}${battleTutorial ? '' : ' [@media(orientation:landscape)_and_(max-height:520px)]:hidden'}`,
+      style: JA_LABEL_STYLE
+    }, jaWrap(isProMode(runMode) ? 'プロモードはベースモンだけ(育てたマスモンは連れていけません)' : '編成に入れていなくても、終わればマスモン登録できます'))), React.createElement("div", {
       className: `flex-1 ${pickMode === 'hero' && isProMode(runMode) ? 'overflow-hidden' : 'overflow-y-auto mh-scroll'} w-full max-w-md mx-auto pb-4 min-h-0 flex flex-col${pickMode === 'hero' && !isProMode(runMode) ? ' [@media(orientation:landscape)_and_(max-height:520px)]:max-w-4xl' : ''}`
     }, React.createElement("div", {
       className: `w-full${pickMode === 'ally' ? ' m-auto' : ''}${pickMode === 'hero' && isProMode(runMode) ? ' flex-1 min-h-0 flex flex-col' : ''}`
@@ -89283,10 +89289,18 @@ function PickHeroAllyScreen({
           },
           "data-ph-kind": pickMode === 'ally' ? 'ally' : undefined,
           "data-ph-on": pickMode === 'ally' && isSel ? '' : undefined,
-          className: `${MONSTER_CARD_CLASS}${pickMode === 'ally' ? ' mh-phase-enter mh-ph-frame' : ''} bg-slate-900 transition-all disabled:opacity-25${pickMode !== 'hero' || scenarioPicksHero(m.id) ? battleTutorialSpotClass('monCards') : ''}${allyCarousel ? ` snap-center shrink-0 ${focused ? 'scale-100 opacity-100' : 'scale-[.92] opacity-55'}` : ''} ${isSel ? 'border-indigo-400 bg-indigo-900/30 ring-4 ring-indigo-500/50 scale-[1.03] shadow-[0_0_25px_rgba(99,102,241,0.6)]' : 'border-slate-800'}`
+          "data-pick-hero-card": pickMode === 'hero' ? m.id : undefined,
+          className: `${MONSTER_CARD_CLASS}${pickMode === 'ally' ? ' mh-phase-enter mh-ph-frame' : ' relative overflow-hidden shadow-[0_3px_0_#0c1020] active:translate-y-[2px] active:shadow-[0_1px_0_#0c1020]'} bg-slate-900 transition-all disabled:opacity-25${pickMode !== 'hero' || scenarioPicksHero(m.id) ? battleTutorialSpotClass('monCards') : ''}${allyCarousel ? ` snap-center shrink-0 ${focused ? 'scale-100 opacity-100' : 'scale-[.92] opacity-55'}` : ''} ${isSel ? 'border-indigo-400 bg-indigo-900/30 ring-4 ring-indigo-500/50 scale-[1.03] shadow-[0_0_25px_rgba(99,102,241,0.6)]' : 'border-slate-800'}`
         }, React.createElement("i", {
           "aria-hidden": "true",
           className: "mh-ph-ring"
+        }), pickMode === 'hero' && React.createElement("i", {
+          "aria-hidden": "true",
+          "data-pick-hero-tapmark": true,
+          className: "pointer-events-none absolute bottom-0 right-0 z-10 h-[18px] w-[18px]",
+          style: {
+            background: 'linear-gradient(135deg,transparent 0 50%,var(--mh-gold-light,#f3d494) 50% 100%)'
+          }
         }), renderMonsterCardBody({
           masu: pickMasu,
           base: pickBase,
@@ -89299,7 +89313,9 @@ function PickHeroAllyScreen({
             size: 12,
             className: "text-white"
           })) : null,
-          extra: React.createElement(React.Fragment, null, React.createElement("div", {
+          extra: React.createElement(React.Fragment, null, pickMode === 'hero' ? React.createElement("div", {
+            className: "w-full truncate px-1 text-center text-[11px] font-black leading-tight text-amber-300"
+          }, m.unique.name) : React.createElement("div", {
             className: "text-amber-400 font-black flex items-center gap-1 leading-tight",
             style: {
               fontSize: '9px'
@@ -89307,10 +89323,7 @@ function PickHeroAllyScreen({
           }, React.createElement(Zap, {
             size: 9
           }), " ", m.unique.name), pickMode === 'hero' ? React.createElement("div", {
-            className: "grid grid-cols-2 gap-x-2 gap-y-0 w-full px-1 [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-1 [@media(orientation:landscape)_and_(max-height:520px)]:px-0 font-mono",
-            style: {
-              fontSize: '9px'
-            }
+            className: "grid grid-cols-2 gap-x-2 gap-y-0 w-full px-1 [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-1 [@media(orientation:landscape)_and_(max-height:520px)]:px-0 font-mono text-[10px]"
           }, React.createElement("div", {
             className: "flex justify-between gap-0.5"
           }, React.createElement("span", {
@@ -89390,12 +89403,12 @@ function PickHeroAllyScreen({
             }, formatAptPct(range.after)), preview.tactics ? null : React.createElement("span", {
               className: `block leading-none ${range.diff > 0 ? 'text-emerald-400' : range.diff < 0 ? 'text-red-400' : 'text-slate-700'}`
             }, range.diff !== 0 ? `${range.normalDiff !== range.diff ? '実際 ' : ''}${formatAptPct(range.diff)}` : '±0')))));
-          })(), React.createElement("div", {
-            className: `min-h-[32px] w-full rounded-xl font-black mt-1 flex items-center justify-center gap-1 ${pickMode === 'ally' ? 'mh-ph-btn' : 'border border-indigo-400/40 bg-indigo-950/50 text-indigo-200'}`,
+          })(), pickMode !== 'hero' && React.createElement("div", {
+            className: "min-h-[32px] w-full rounded-xl font-black mt-1 flex items-center justify-center gap-1 mh-ph-btn",
             style: {
               fontSize: '10px'
             }
-          }, pickMode === 'hero' ? '勇者にする' : '詳しく見る', " ", React.createElement(ChevronRight, {
+          }, "詳しく見る ", React.createElement(ChevronRight, {
             size: 11
           })))
         }));
