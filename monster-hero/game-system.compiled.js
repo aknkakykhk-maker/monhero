@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: fadfc513ed143f19
+// source-sha256: 83d3b800a2433345
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -324341,9 +324341,9 @@ const CardTourEntry = ({
     className: "mt-1 text-[13px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
   }, jaWrap('「デッキ登録」で登録したデッキで出ます。まだ登録していません')), React.createElement("p", {
-    className: "mt-2 text-[12px] font-bold leading-relaxed text-slate-300",
+    className: "mt-2 text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('・受付が終わるまでは、デッキ登録でデッキと戦術カードを何度でも変えられます'), React.createElement("br", null), jaWrap('・受付が終わると、そのときのデッキと戦術カードで最後まで戦います(あとで変えても大会には影響しません)')), Number.isInteger(t.players) && React.createElement("p", {
+  }, jaWrap('受付が終わったときのデッキで最後まで戦います')), Number.isInteger(t.players) && React.createElement("p", {
     className: "mt-1 text-[12px] font-black text-amber-100"
   }, `いまのエントリー: ${t.players}人`)), view && view.me && React.createElement("p", {
     "data-card-tour-entered": true,
@@ -324352,32 +324352,31 @@ const CardTourEntry = ({
     "data-card-tour-msg": true,
     className: "rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100",
     style: JA_WRAP_STYLE
-  }, jaWrap(msg)), open && mine && !(view && view.me) && React.createElement("button", {
-    type: "button",
+  }, jaWrap(msg)), open && mine && !(view && view.me) && React.createElement(PlateButton, {
+    wide: true,
     "data-card-tour-enter": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_tournament_enter');
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-3 text-[16px] font-black text-slate-950 disabled:opacity-50"
-  }, "このデッキでエントリーする"), open && view && view.me && React.createElement("button", {
-    type: "button",
+    }
+  }, "このデッキでエントリーする"), open && view && view.me && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-tour-withdraw": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_tournament_withdraw');
-    },
-    className: "w-full rounded-2xl border-2 border-slate-500 bg-slate-800 py-2.5 text-[14px] font-black text-slate-100 disabled:opacity-50"
-  }, "エントリーを取り消す"), onOpenRegister && React.createElement("button", {
-    type: "button",
+    }
+  }, "エントリーを取り消す"), onOpenRegister && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-tour-register": true,
     onClick: () => {
       Audio_.fgSe.tap();
       onOpenRegister();
-    },
-    className: "w-full rounded-2xl border-2 border-amber-500/70 bg-amber-100 py-2.5 text-[14px] font-black text-amber-900"
+    }
   }, mine ? 'デッキと戦術カードを変える' : 'デッキを登録する'));
 };
 const CARD_TOUR_REVEAL_CSS = `
@@ -324493,15 +324492,19 @@ const CardTourGrid = ({
       key: j,
       className: "h-9 w-9 min-w-[34px] rounded-md border border-slate-600 bg-slate-900 p-0 text-center align-middle"
     }, cell(i, j))));
-  })))), done && !playing && shown.length > 0 && React.createElement("button", {
-    type: "button",
+  })))), done && !playing && shown.length > 0 && React.createElement("div", {
+    className: "flex justify-end"
+  }, React.createElement(ChipButton, {
     "data-card-tour-reveal-replay": true,
     onClick: () => {
       Audio_.fgSe.tap();
       setStep(0);
     },
-    className: "ml-auto block rounded-xl border-2 border-amber-500/70 bg-amber-100 px-3 py-1 text-[12px] font-black text-amber-900"
-  }, "演出リプレイ"), !playing && React.createElement("div", {
+    icon: React.createElement(GameIcon, {
+      mark: "▶",
+      size: 16
+    })
+  }, "演出リプレイ")), !playing && React.createElement("div", {
     className: "rounded-2xl bg-slate-950/70 p-2.5 text-[12px] font-bold text-slate-200",
     style: JA_WRAP_STYLE
   }, React.createElement("b", {
@@ -324668,14 +324671,16 @@ const CardTourResult = ({
     style: JA_WRAP_STYLE
   }, jaWrap(`${me.place ? `${me.place}位` : '参加賞'}・${me.wins || 0}勝: ${cardTourRewardText(myReward) || 'なし'}`)), got ? React.createElement("p", {
     className: "mt-2 text-[13px] font-black text-emerald-700"
-  }, "受け取りました") : React.createElement("button", {
-    type: "button",
+  }, "受け取りました") : React.createElement(PlateButton, {
+    wide: true,
     "data-card-tour-claim": true,
     onClick: () => {
       Audio_.fgSe.tap();
       void onClaim();
     },
-    className: "mt-2 w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950"
+    style: {
+      marginTop: 8
+    }
   }, "ごほうびを受け取る")));
 };
 const CardTournament = ({
@@ -324797,15 +324802,14 @@ const CardTournament = ({
       emoji: "🏆",
       lines: ['いま開いている大会はありません', '次の大会はお知らせで案内します']
     }));
-    return shell(list.map(t => React.createElement("button", {
+    return shell(list.map(t => React.createElement(TapCard, {
       key: t.id,
-      type: "button",
       "data-card-tour-pick": t.id,
       onClick: () => {
         Audio_.fgSe.tap();
         setTourId(t.id);
       },
-      className: "block w-full text-left"
+      className: "rounded-2xl"
     }, React.createElement(CardTourHeadCard, {
       t: t,
       now: now
@@ -324854,6 +324858,7 @@ const CardTournament = ({
     t: t,
     now: now
   }), React.createElement("div", {
+    role: "tablist",
     className: "grid gap-1.5",
     style: {
       gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`
@@ -324861,12 +324866,14 @@ const CardTournament = ({
   }, tabs.map(([k, label]) => React.createElement("button", {
     key: k,
     type: "button",
+    role: "tab",
+    "aria-selected": shownTab === k,
     "data-card-tour-tab": k,
     onClick: () => {
       Audio_.fgSe.tap();
       setTab(k);
     },
-    className: `rounded-xl py-2 text-[14px] font-black ${shownTab === k ? 'bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950' : 'border-2 border-amber-500/60 bg-amber-100 text-amber-900'}`
+    className: `min-h-[44px] whitespace-nowrap rounded-xl text-[13px] font-black ${shownTab === k ? 'bg-amber-400 text-slate-950' : 'border border-white/10 bg-slate-900 text-slate-400'}`
   }, label))), shownTab === 'grid' && stages.length > 1 && React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, stages.map(s => React.createElement("button", {
@@ -324874,7 +324881,7 @@ const CardTournament = ({
     type: "button",
     "data-card-tour-stage": s.key,
     onClick: () => setStageKey(s.key),
-    className: `rounded-full px-3 py-1 text-[12px] font-black ${s.key === st.key ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`
+    className: `min-h-[44px] rounded-xl px-3 text-[13px] font-black ${s.key === st.key ? 'border-2 border-yellow-300 bg-slate-900 text-yellow-200' : 'border border-white/10 bg-slate-900 text-slate-300'}`
   }, s.label))), shownTab === 'grid' && React.createElement(CardTourGrid, {
     key: `${t.id}|${st.key}`,
     view: view,
@@ -324957,26 +324964,24 @@ const CardTourHistoryList = ({
     "data-card-tour-history-me": true,
     className: `shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black ${t.myPlace && t.myPlace <= 3 ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-100'}`
   }, "あなた ", me)), React.createElement("div", {
-    className: "mt-1 text-[11.5px] font-bold text-slate-300",
+    className: "mt-1 text-[11px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
   }, jaWrap([t.openOn && t.doneDay ? `${cardTourDayLabel(t.openOn)}〜${cardTourDayLabel(t.doneDay)}` : '', winner ? `優勝 ${winner}` : '', first > 0 ? `1位 ビートP ${first.toLocaleString()}` : ''].filter(Boolean).join(' ・ '))), React.createElement("div", {
     className: "mt-2 grid grid-cols-2 gap-1.5"
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    thin: true,
     "data-card-tour-history-open": "result",
     onClick: () => {
       Audio_.fgSe.tap();
       onOpen(t.id, 'result');
-    },
-    className: "rounded-xl bg-amber-500 py-2 text-[12px] font-black text-slate-950 active:scale-[.98]"
-  }, "結果を見る"), React.createElement("button", {
-    type: "button",
+    }
+  }, "結果を見る"), React.createElement(PlateButton, {
+    thin: true,
     "data-card-tour-history-open": "grid",
     onClick: () => {
       Audio_.fgSe.tap();
       onOpen(t.id, 'grid');
-    },
-    className: "rounded-xl bg-indigo-800 py-2 text-[12px] font-black text-indigo-50 active:scale-[.98]"
+    }
   }, "対戦表・見返し")));
 }))));
 const CardTourHistoryButton = ({
@@ -325149,14 +325154,16 @@ const CardCupRow = ({
   c,
   now,
   onOpen
-}) => React.createElement("button", {
-  type: "button",
+}) => React.createElement(TapCard, {
   "data-card-cup-row": c.id,
   onClick: () => {
     Audio_.fgSe.tap();
     onOpen(c.id);
   },
-  className: "block w-full rounded-2xl border-2 border-amber-600/60 bg-indigo-950/60 p-2.5 text-left"
+  className: "rounded-2xl border border-amber-600/60 bg-indigo-950 p-3",
+  style: {
+    paddingRight: 18
+  }
 }, React.createElement("span", {
   className: "flex items-center gap-2"
 }, React.createElement("b", {
@@ -325187,14 +325194,13 @@ const CardCupJoinPanel = ({
     }, "参加にはデッキ登録が必要です"), React.createElement("p", {
       className: "text-[12px] font-bold leading-relaxed text-slate-200",
       style: JA_WRAP_STYLE
-    }, jaWrap('来られないときは、登録したデッキが代わりに自動で戦います。デッキ登録をしてから参加してください')), onOpenRegister && React.createElement("button", {
-      type: "button",
+    }, jaWrap('来られないときは、登録したデッキが代わりに自動で戦います。デッキ登録をしてから参加してください')), onOpenRegister && React.createElement(PlateButton, {
+      wide: true,
       "data-card-cup-register": true,
       onClick: () => {
         Audio_.fgSe.tap();
         onOpenRegister();
-      },
-      className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950"
+      }
     }, "デッキを登録する"));
   }
   const smart = typeof cardShareSmartText === 'function' ? cardShareSmartText(mine.tactics) : '';
@@ -325216,15 +325222,14 @@ const CardCupJoinPanel = ({
   }, `賢さ ${smart}`))), React.createElement("p", {
     className: "text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('来られないときは、このデッキが代わりに自動で戦います')), onJoin && React.createElement("button", {
-    type: "button",
+  }, jaWrap('来られないときは、このデッキが代わりに自動で戦います')), onJoin && React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-join-go": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       onJoin();
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950 disabled:opacity-50"
+    }
   }, label));
 };
 const CARD_CUP_BRACKET_GAP = 30;
@@ -325360,15 +325365,19 @@ const CardCupBracket = ({
   }, "🏆"), React.createElement("small", {
     "data-card-cup-champ": true,
     className: "block truncate text-[10px] font-black text-amber-200"
-  }, champ !== null && bySeat(champ) ? bySeat(champ).mine ? 'あなた' : bySeat(champ).name : '優勝'))), done && lit >= total && React.createElement("button", {
-    type: "button",
+  }, champ !== null && bySeat(champ) ? bySeat(champ).mine ? 'あなた' : bySeat(champ).name : '優勝'))), done && lit >= total && React.createElement("div", {
+    className: "flex justify-end"
+  }, React.createElement(ChipButton, {
     "data-card-cup-bracket-replay": true,
     onClick: () => {
       Audio_.fgSe.tap();
       setLit(0);
     },
-    className: "ml-auto block rounded-xl border-2 border-amber-500/70 bg-amber-100 px-3 py-1 text-[12px] font-black text-amber-900"
-  }, "演出リプレイ"));
+    icon: React.createElement(GameIcon, {
+      mark: "▶",
+      size: 16
+    })
+  }, "演出リプレイ")));
 };
 const cardCupAsTourView = v => ({
   tour: {
@@ -325425,16 +325434,18 @@ const CardCupCreate = ({
   const maxOpts = format === 'rr' ? [4, 6, 8] : [4, 8, 16];
   const maxNow = maxOpts.includes(max) ? max : maxOpts[maxOpts.length - 1];
   const seg = (list, cur, set, key) => React.createElement("div", {
-    className: "grid gap-1.5",
+    className: "mhg-seg",
+    role: "group",
     style: {
-      gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))`
+      display: 'flex',
+      width: '100%'
     }
   }, list.map(([v, label]) => React.createElement("button", {
     key: String(v),
     type: "button",
     "data-card-cup-opt": `${key}-${v}`,
-    onClick: () => set(v),
-    className: `rounded-xl py-2 text-[13px] font-black ${cur === v ? 'bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950' : 'border-2 border-amber-500/60 bg-amber-100 text-amber-900'}`
+    "aria-pressed": cur === v,
+    onClick: () => set(v)
   }, label)));
   const create = async () => {
     if (busy) return;
@@ -325502,10 +325513,10 @@ const CardCupCreate = ({
     className: "w-full rounded-xl border-2 border-slate-600 bg-slate-950 px-3 py-2 text-[15px] font-bold text-white"
   }), React.createElement("b", {
     className: "block text-[13px] font-black text-amber-200"
-  }, "遊び方"), seg([['auto', '⏰ オート'], ['live', '⚡ リアルタイム']], mode, setMode, 'mode'), React.createElement("p", {
+  }, "遊び方"), seg([['auto', 'オート'], ['live', 'リアルタイム']], mode, setMode, 'mode'), React.createElement("p", {
     className: "text-[11px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
-  }, jaWrap(mode === 'auto' ? 'オート: 登録したデッキで出て、決めた時刻に結果がいっせいに出ます' : 'リアルタイム: 決めた時刻に集まって、1試合ずつ自分で戦います。来られない人は登録したデッキが代わりに自動で戦います')), React.createElement("b", {
+  }, jaWrap(mode === 'auto' ? '登録したデッキで出て、決めた時刻に結果が出ます' : '決めた時刻に集まって、1試合ずつ自分で戦います')), React.createElement("b", {
     className: "block text-[13px] font-black text-amber-200"
   }, "形式"), seg([['ko', 'トーナメント'], ['rr', '総当たり']], format, setFormat, 'format'), React.createElement("b", {
     className: "block text-[13px] font-black text-amber-200"
@@ -325531,22 +325542,21 @@ const CardCupCreate = ({
     value: t
   }, cardTourTimeLabel(t)))), React.createElement("b", {
     className: "block text-[13px] font-black text-amber-200"
-  }, "募り方"), seg([[true, '公開の一覧にも出す'], [false, '合言葉だけ']], listed, setListed, 'listed')), React.createElement(CardCupJoinPanel, {
+  }, "募り方"), seg([[true, '公開の一覧に出す'], [false, '合言葉だけ']], listed, setListed, 'listed')), React.createElement(CardCupJoinPanel, {
     mine: mine,
     onOpenRegister: onOpenRegister
   }), msg && React.createElement("p", {
     "data-card-cup-msg": true,
     className: "rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100",
     style: JA_WRAP_STYLE
-  }, jaWrap(msg)), mine && React.createElement("button", {
-    type: "button",
+  }, jaWrap(msg)), mine && React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-create-go": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void create();
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-3 text-[16px] font-black text-slate-950 disabled:opacity-50"
+    }
   }, "この内容で開く"));
 };
 const cardCupRoundLabel = (c, r, rounds) => {
@@ -325584,15 +325594,18 @@ const CardCupMatches = ({
       className: m.winner === 0 ? 'text-orange-300' : 'text-slate-300'
     }, nm(a)), " 対 ", React.createElement("b", {
       className: m.winner === 1 ? 'text-orange-300' : 'text-slate-300'
-    }, nm(b))), React.createElement("button", {
-      type: "button",
+    }, nm(b))), React.createElement(ChipButton, {
       "data-card-cup-replay": m.id,
       disabled: !onOpenReplay || m.winner === null,
       onClick: () => {
         Audio_.fgSe.tap();
         void onOpenReplay(m.id, c.name, selfId);
       },
-      className: "shrink-0 rounded-lg border-2 border-amber-500/70 bg-amber-100 px-2 py-0.5 text-[12px] font-black text-amber-900 disabled:opacity-40"
+      className: "shrink-0",
+      icon: React.createElement(GameIcon, {
+        mark: "▶",
+        size: 16
+      })
     }, "見返す"));
   }));
 };
@@ -325770,24 +325783,27 @@ const CardCupDetail = ({
       p_name: profile && profile.name || 'ブリーダー',
       p_icon: profile && profile.icon || null
     })
-  }), open && v.me && !host && React.createElement("button", {
-    type: "button",
+  }), open && v.me && !host && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-cup-leave": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_cup_leave');
-    },
-    className: "w-full rounded-2xl border-2 border-slate-500 bg-slate-800 py-2.5 text-[14px] font-black text-slate-100 disabled:opacity-50"
-  }, "参加を取り消す"), c.status === 'entry' && host && React.createElement("button", {
-    type: "button",
+    }
+  }, "参加を取り消す"), c.status === 'entry' && host && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-cup-cancel": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_cup_cancel');
     },
-    className: "w-full rounded-2xl border-2 border-rose-500/70 bg-slate-800 py-2.5 text-[14px] font-black text-rose-100 disabled:opacity-50"
+    style: {
+      color: '#fecdd3'
+    }
   }, "この個人杯を取り消す"), msg && React.createElement("p", {
     "data-card-cup-msg": true,
     className: "rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100",
@@ -325905,17 +325921,20 @@ const CardCup = ({
   };
   const tabs = [['list', '公開の一覧'], ['mine', '自分の杯'], ['code', '合言葉'], ['create', '開く']];
   return shell(React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "grid grid-cols-4 gap-1"
+    role: "tablist",
+    className: "grid grid-cols-4 gap-1.5"
   }, tabs.map(([k, label]) => React.createElement("button", {
     key: k,
     type: "button",
+    role: "tab",
+    "aria-selected": tab === k,
     "data-card-cup-tab": k,
     onClick: () => {
       Audio_.fgSe.tap();
       setTab(k);
       setMsg('');
     },
-    className: `rounded-xl py-2 text-[12px] font-black ${tab === k ? 'bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950' : 'border-2 border-amber-500/60 bg-amber-100 text-amber-900'}`
+    className: `min-h-[44px] whitespace-nowrap rounded-xl px-1 text-[11px] font-black ${tab === k ? 'bg-amber-400 text-slate-950' : 'border border-white/10 bg-slate-900 text-slate-400'}`
   }, label))), tab === 'list' && (list.length ? list.map(c => React.createElement(CardCupRow, {
     key: c.id,
     c: c,
@@ -325929,7 +325948,7 @@ const CardCup = ({
     className: "space-y-2"
   }, React.createElement("b", {
     className: "block px-1 pt-1 text-[13px] font-black text-amber-200"
-  }, "終わった杯(終わって30日まで・だれでも結果と見返しが見られます)"), done.map(c => React.createElement(CardCupRow, {
+  }, "終わった杯(30日まで結果と見返しが見られます)"), done.map(c => React.createElement(CardCupRow, {
     key: c.id,
     c: c,
     now: now,
@@ -325959,14 +325978,13 @@ const CardCup = ({
     value: code,
     onChange: e => setCode(String(e.target.value).replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '').slice(0, 6)),
     className: "w-full rounded-xl border-2 border-slate-600 bg-slate-950 px-3 py-2 text-center text-[24px] font-black tracking-[0.3em] text-white"
-  }), React.createElement("button", {
-    type: "button",
+  }), React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-find-go": true,
     onClick: () => {
       Audio_.fgSe.tap();
       void find();
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950"
+    }
   }, "探す")), tab === 'create' && React.createElement(CardCupCreate, {
     now: now,
     mine: mine,
@@ -326150,27 +326168,25 @@ const CardCupLivePanel = ({
     "data-card-cup-live-here": true,
     className: "text-[12px] font-bold text-slate-200",
     style: JA_WRAP_STYLE
-  }, jaWrap(`集合 ${here}/${v.entries.length}人。始まる10分前から集合できます。来られない人の試合は、その人の登録デッキが代わりに自動で戦います`)), v.me && meE && meE.checkin && React.createElement("div", {
+  }, jaWrap(`集合 ${here}/${v.entries.length}人・来られない人は登録デッキが代わりに自動で戦います`)), v.me && meE && meE.checkin && React.createElement("div", {
     "data-card-cup-live-checked": true,
     className: "rounded-xl bg-emerald-900/50 p-2 text-[13px] font-black text-emerald-200"
-  }, "集合しました。始まるまでこの画面で待っていてください"), v.me && meE && !meE.checkin && React.createElement("button", {
-    type: "button",
+  }, "集合しました。始まるまでこの画面で待っていてください"), v.me && meE && !meE.checkin && React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-live-checkin": true,
     disabled: busy || !canCheckin,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_cup_live_checkin', 'checkin');
-    },
-    className: `w-full rounded-2xl py-3 text-[15px] font-black ${canCheckin ? 'bg-gradient-to-b from-sky-300 to-sky-600 text-slate-950' : 'bg-slate-800 text-slate-400'}`
-  }, canCheckin ? '集合する' : `集合は ${cardTourTimeLabel(c.startAt - CARD_CUP_LIVE_CHECKIN_MS)} から`), host && now < c.startAt && allHere && now >= c.startAt - CARD_CUP_LIVE_CHECKIN_MS && React.createElement("button", {
-    type: "button",
+    }
+  }, canCheckin ? '集合する' : `集合は ${cardTourTimeLabel(c.startAt - CARD_CUP_LIVE_CHECKIN_MS)} から`), host && now < c.startAt && allHere && now >= c.startAt - CARD_CUP_LIVE_CHECKIN_MS && React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-live-start": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_cup_live_start', 'start');
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-3 text-[15px] font-black text-slate-950"
+    }
   }, "全員そろったので始める")), c.status === 'running' && next && React.createElement("div", {
     "data-card-cup-live-next": true,
     className: "space-y-1.5"
@@ -326192,16 +326208,15 @@ const CardCupLivePanel = ({
   }, foe && foe.checkin ? '来ています' : '来ていません')), React.createElement("div", {
     className: "text-[12px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
-  }, jaWrap(foe && foe.checkin ? 'マルチ対戦の部屋で、相手と2人で戦います(相手が2分たっても部屋に来なければ、相手の登録デッキと戦います)' : '相手が来ていないので、相手の登録デッキと戦います')), React.createElement("button", {
-    type: "button",
+  }, jaWrap(foe && foe.checkin ? '相手と2人で戦います(2分来なければ相手の登録デッキと)' : '相手が来ていないので、相手の登録デッキと戦います')), React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-live-play": next.match.id,
     disabled: !next.match.ready || !onPlay,
     onClick: () => {
       Audio_.fgSe.tap();
       if (onPlay) onPlay(next.match);
-    },
-    className: `w-full rounded-2xl py-3 text-[15px] font-black ${next.match.ready && onPlay ? 'bg-gradient-to-b from-sky-300 to-sky-600 text-slate-950' : 'bg-slate-800 text-slate-400'}`
-  }, !next.match.ready ? '前の回戦が終わるのを待っています' : !onPlay ? '試合の画面は準備中です' : foe && foe.checkin ? '試合へ(相手と2人で戦う)' : '試合へ'))), c.status === 'running' && c.format === 'ko' && typeof CardCupBracket === 'function' && React.createElement(CardCupBracket, {
+    }
+  }, !next.match.ready ? '前の回戦を待っています' : !onPlay ? '試合の画面は準備中です' : '試合へ ▶'))), c.status === 'running' && c.format === 'ko' && typeof CardCupBracket === 'function' && React.createElement(CardCupBracket, {
     rounds: c.bracket,
     matches: v.matches,
     entries: v.entries,
@@ -327107,8 +327122,8 @@ const CardCupPrizePanel = ({
     className: "text-[13px] font-black text-amber-100"
   }, `あなたのごほうび: ${myPay.map(p => cardCupItemText(p.item, p.amount)).join('・')}`), canClaim && (prize.me.claimed ? React.createElement("p", {
     className: "text-[12px] font-bold text-slate-400"
-  }, "受け取り済みです") : React.createElement("button", {
-    type: "button",
+  }, "受け取り済みです") : React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-claim": true,
     disabled: busy,
     onClick: () => run(async () => {
@@ -327124,8 +327139,8 @@ const CardCupPrizePanel = ({
         pending: 'pending'
       }[r.status] || 'off';
     }),
-    className: "w-full rounded-xl bg-gradient-to-b from-amber-300 to-orange-500 py-2 text-[14px] font-black text-slate-950"
-  }, c.status === 'closed' ? '預けた物を戻す(ギフトボックスへ)' : 'ごほうびを受け取る(ギフトボックスへ)')), claimed && React.createElement("p", {
+    gain: "ギフトボックスへ"
+  }, c.status === 'closed' ? '預けた物を戻す' : 'ごほうびを受け取る')), claimed && React.createElement("p", {
     "data-card-cup-claimed": true,
     className: "text-[12px] font-black text-emerald-200",
     style: JA_WRAP_STYLE
