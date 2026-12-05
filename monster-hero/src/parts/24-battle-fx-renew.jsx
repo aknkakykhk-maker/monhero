@@ -24,7 +24,7 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   blade1: 'audio/se-bt-blade-1.mp3', blade2: 'audio/se-bt-blade-2.mp3', blade3: 'audio/se-bt-blade-3.mp3',
   elecCharge: 'audio/se-bt-elec-charge.mp3', thunder: 'audio/se-bt-thunder.mp3',
   // 勝ち負け・操作音(battleFxRenewUiSe)
-  ko: 'audio/se-bt-ko.mp3', crit: 'audio/se-bt-crit.mp3', lose: 'audio/se-bt-lose.mp3',
+  ko: 'audio/se-bt-ko.mp3', lose: 'audio/se-bt-lose.mp3',
   cardPick: 'audio/se-bt-card-pick.mp3', cardPlay: 'audio/se-bt-card-play.mp3', guard: 'audio/se-bt-guard.mp3',
 });
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
@@ -171,7 +171,7 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
 
 // ==== 勝ち負け・操作音(ステップ2・社長「勝ち負けの演出・操作音も新しく」) ====
 // 鳴らしたら true(呼ぶ側は今までの合成音を鳴らさない)。公開の印が切なら何もせず false
-//   ko 敵を倒した / crit 会心 / lose 負け・リタイアの画面 / cardPick カードを選ぶ / cardPlay カードを出す / guard ガード
+//   ko 敵を倒した / lose 負け・リタイアの画面 / cardPick カードを選ぶ / cardPlay カードを出す / guard ガード
 const battleFxRenewUiSe = (name) => {
   if (!battleFxRenewOn() || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
   const src = BATTLE_FX_RENEW_SE[name];
