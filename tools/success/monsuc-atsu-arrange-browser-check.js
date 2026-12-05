@@ -6,6 +6,7 @@
 //   ③ 能力を選ぶ札: 下の「やめる」「これでいく」が能力のボタンに重ならない・横にはみ出さない
 //   ④ 3つ選んで決める → カットイン → 結果に「🔀アレンジ」の印・使った回数が1つ増える
 //   ⑤ 印の無い育成(みゅあ)には帯も枠のボタンも出ない ⑥ ページのエラーが出ない
+//   ⑦ 育成の画面(ホーム)でも残りの回数が字で見え、使い切ったら「使い切った」と出る(r1205-017)
 //   node tools/success/monsuc-atsu-arrange-browser-check.js      SHOT_DIR=<フォルダ> で止め絵の置き場(既定は一時フォルダ)
 'use strict';
 const fs = require('fs');
@@ -62,21 +63,22 @@ const makeRun = async (aid) => {
       await page.addInitScript(() => { try { localStorage.setItem('mh_monsuc_beta_v1', JSON.stringify({ v: 1, seen: { open: 1, firstend: 1, prep: 1, team: 1, bring: 1, turn: 1, train: 1, result: 1, rest: 1, shugyo: 1, cup: 1, match: 1, rematch: 1, event: 1, awake: 1, care: 1 } })); } catch (_) {} });
       await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => typeof MonheroSuccessScreen === 'function' && typeof msxLoad === 'function' && typeof MSX_AIDX_UI === 'object', undefined, { timeout: 90000 });
-      const open = async (aid, look) => {
-        await page.evaluate(async ({ aid, mk, look }) => {
+      const open = async (aid, look, opt = {}) => {
+        await page.evaluate(async ({ aid, mk, look, arrN }) => {
           // eslint-disable-next-line no-new-func
           const make = new Function(`return (${mk})`)();
           if (window.__msxRoot) { window.__msxRoot.unmount(); window.__msxRoot = null; }
           if (look) localStorage.setItem('mh_monsuc_dbg_aidlook_v1', '1'); else localStorage.removeItem('mh_monsuc_dbg_aidlook_v1');
-          const run = await make(aid); localStorage.setItem(MSX_KEYS.run, JSON.stringify(run)); // eslint-disable-line no-undef
+          const run = await make(aid); if (Number.isInteger(arrN)) run.s = { ...run.s, arrN }; localStorage.setItem(MSX_KEYS.run, JSON.stringify(run)); // eslint-disable-line no-undef
           const el = document.getElementById('msx-shot') || Object.assign(document.createElement('div'), { id: 'msx-shot' });
           document.body.appendChild(el);
           window.__msxRoot = ReactDOM.createRoot(el);
           window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4, debug: true }));
-        }, { aid, mk: makeRun.toString(), look });
+        }, { aid, mk: makeRun.toString(), look, arrN: opt.arrN });
         await page.waitForSelector('[data-msx-view="home"]', { timeout: 30000 });
         const clickRe = (src) => page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll('.msx button')].find((x) => r.test(x.innerText || '') && !x.disabled); if (b) b.click(); return !!b; }, src);
         await clickRe('続きから'); await page.waitForTimeout(700);
+        if (opt.home) return;
         await clickRe('^💪 トレーニング'); await page.waitForTimeout(700);
       };
       const tag = `${w}`;
@@ -122,6 +124,18 @@ const makeRun = async (aid) => {
       const sheet2 = await page.$('[data-msx-arr-sheet]');
       check(`${tag} 見た目が入: 枠のボタンで札が開く`, !!sheet2);
       await page.screenshot({ path: path.join(OUT, `look-${tag}.png`) });
+      // ⑦ 育成の画面(ホーム)でも残りの回数が見える・使い切ったら「使い切った」(r1205-017)
+      for (const [look, arrN] of [[false, 1], [false, 3], [true, 1], [true, 3]]) {
+        await open('atsu', look, { arrN, home: true });
+        const hv = await page.evaluate(() => {
+          const vis = (el) => { if (!el) return ''; const r = el.getBoundingClientRect(); return getComputedStyle(el).display !== 'none' && r.width > 0 && r.height > 0 && r.right <= innerWidth + 0.5 ? (el.innerText || '').replace(/\s+/g, ' ') : ''; };
+          return { chip: vis(document.querySelector('[data-msx-arr-chip]')), strip: vis(document.querySelector('[data-msx-aidx-gauge="atsu"]')), mini: vis(document.querySelector('[data-msx-aidx-mini="atsu"]')) };
+        });
+        const want = arrN >= 3 ? /使い切った/ : look && !hv.strip ? /★/ : /2/; // 低い画面は帯の中の★(灯っている数 = 残り)
+        const tx = look ? `${hv.strip} ${hv.mini}` : hv.chip;
+        check(`${tag} ホーム(見た目が${look ? '入' : '切'}・使った${arrN}回): 残りが見える`, want.test(tx) && (look ? !hv.chip : true), JSON.stringify(hv));
+        await page.screenshot({ path: path.join(OUT, `home-${tag}-${look ? 'look' : 'plain'}-${arrN}.png`) });
+      }
       // ⑤ 印の無い育成
       await open('mua', false);
       m = await seen();
