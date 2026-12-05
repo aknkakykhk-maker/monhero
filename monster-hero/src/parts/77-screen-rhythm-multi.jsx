@@ -3016,14 +3016,15 @@ function RhythmModeSelectStage({ notes = true }) {
 }
 // モンヒロバトルの「モード→難易度→ランキング」の画面の見出し。ScreenHead と同じ引数で、英字の小見出し(eyebrow)と
 // 題名を舞台の上へ載せる作りにしたもの(モンヒロビートのモードえらびの見出しと同じ並び)
-function BattleScreenHead({ eyebrow, title, accent = 'text-white', accentStyle = null, note = '', onBack = null, disabled = false, right = null }) {
+function BattleScreenHead({ eyebrow, title, accent = 'text-white', accentStyle = null, note = '', onBack = null, disabled = false, right = null, backLabel = '戻る' }) {
+  // 2026-12-05 r1205-045(AIっぽさをなくす): 題の上の英字の飾り(eyebrow)は出さない(引数は呼ぶ側のために残す)。戻るは「← + 言葉」・名前は 20px の1行。
+  //   高さは right の有無で変わらない(右の小ボタンは 32px で見出しの行に収まる。タブを替えても下の物が動かないように)
   return (
-    <header className="relative z-10 -mx-4 mb-1.5 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1">
-      {onBack && <button type="button" aria-label="戻る" onClick={onBack} disabled={disabled} className="min-h-[44px] min-w-[44px] shrink-0 rounded-xl text-lg font-black text-slate-300 active:scale-90 disabled:opacity-30">←</button>}
+    <header className="relative z-10 -mx-4 mb-1.5 flex h-[52px] shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2">
+      {onBack && <button type="button" aria-label={backLabel} onClick={onBack} disabled={disabled} className="flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">{backLabel}</span></button>}
       <div className="min-w-0 flex-1 leading-none">
-        <small className="block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300">{eyebrow}</small>
-        <b className={`block truncate text-lg font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`} style={accentStyle || undefined}>{title}</b>
-        {note && <small className="block truncate text-[9px] font-black text-slate-300/90">{note}</small>}
+        <b className={`block truncate text-xl font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`} style={accentStyle || undefined}>{title}</b>
+        {note && <small className="block truncate text-[10px] font-black text-slate-300/90">{note}</small>}
       </div>
       {right && <div className="shrink-0">{right}</div>}
     </header>

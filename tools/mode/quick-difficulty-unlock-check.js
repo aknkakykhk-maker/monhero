@@ -78,7 +78,8 @@ assert(source.includes("INFINITY: { label:'INFINITY', power:INFINITY_SETTING.pow
 assert(source.includes("GOD: { label:'GOD', power:GOD_SETTING.power, xp:45, gold:24, psyche:100"), 'GODのクイック基準報酬が正しい');
 // 極限本体の定義を引くだけにして、敵強度をクイック側へ書き写さない
 assert(!/QUICK_EXTREME_SETTINGS[\s\S]{0,700}power:\s*\d/.test(source), 'クイックの敵強度は極限本体の定義を参照する');
-assert(source.includes("key==='EXTREME'?'―― 極限難易度 ――':'BATTLE DIFFICULTY'"), 'Legendの次のEXTREMEカードに極限難易度の区切りを表示する');
+// 2026-12-05(r1205-045): 札の上の英字・区切りの飾りはやめた。極限は「通常 / 極限」のタブで分かれる
+assert(source.includes("[DIFFICULTY_TAB_EXTREME,'極限']"), '極限の難易度は「極限」のタブで分かれる');
 assert(source.includes('disabled={(pro&&!proReady)||!quickUnlocked'), 'クイックだけに解放条件を適用する');
 
 // ===== AUTO設定「モンヒロビート中に回すクイック周回」の難易度 =====
