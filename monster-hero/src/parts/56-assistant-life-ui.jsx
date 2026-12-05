@@ -137,9 +137,11 @@ const AluTabBar = ({ tab, onTab, tabs = ALU_TABS }) => (
 //   縦: head → 場面の絵 → 中身。場面の絵は画面の高さの3割まで(小さい画面でも主なボタンが最初から見える)
 //   2段組(PC・横): 左に場面の絵、右に head → 中身
 //   scene に関数を渡すと、枠の大きさ { wide, w, h }(縦の h は使ってよい高さの上限=画面の4割)を受け取って絵を返す(家の絵の幅を高さから決める)
-//   sceneFill … 縦のとき、場面の絵を残りの高さいっぱいに伸ばす(下に空きを残さない・主役を大きく)。値は画面の高さに対するいちばん小さい割合(部屋は 0.46・2026-12-05 r1205-028)
+//   sceneFill … 縦のとき、場面の絵を残りの高さいっぱいに伸ばす(下に空きを残さない・主役を大きく)。もらった物の札が下に出たときだけ、札のぶん絵が縮む(下のボタンを押せる所に残す・2026-12-05)。値は画面の高さに対するいちばん小さい割合(部屋は 0.46・2026-12-05 r1205-028)
 const AluFrame = ({ title, onBack, backProps, tab, onTab, tabs, now, head, scene, sceneH = 300, sceneFill = 0, children, overlay, ...rest }) => {
   const [ref, wide, frameH, frameW] = useAluWide();
+  // もらった物の札は、下のタブのすぐ上に場所を取って置く(重ねるとボタンを覆う・56-assistant-life-finds.jsx)
+  const findFrameId = typeof useAssistantLifeFindFrame === 'function' ? useAssistantLifeFindFrame() : 0; // eslint-disable-line react-hooks/rules-of-hooks
   const fit = typeof scene === 'function';
   const sceneHeight = frameH ? Math.max(140, Math.min(sceneH, Math.round(frameH * 0.3))) : sceneH;
   // 2段組の左の枠: 中身は 1:1.35 で幅 560px まで(ALU_CSS と同じ数)
@@ -155,10 +157,11 @@ const AluFrame = ({ title, onBack, backProps, tab, onTab, tabs, now, head, scene
         {wide && scene ? <div className="alu-scene" data-alu-scene>{frameW ? sceneNode : null}</div> : null}
         <div className="alu-main" data-alu-main>
           {head || null}
-          {!wide && scene ? <div className="alu-scene" data-alu-scene style={sceneFill ? { flex: `1 0 ${Math.round((frameH || 600) * sceneFill)}px` } : fit ? undefined : { height: sceneHeight }}>{frameW ? sceneNode : null}</div> : null}
+          {!wide && scene ? <div className="alu-scene" data-alu-scene style={sceneFill ? { flex: `1 1 ${Math.round((frameH || 600) * sceneFill)}px`, minHeight: Math.round((frameH || 600) * sceneFill * 0.55) } : fit ? undefined : { height: sceneHeight }}>{frameW ? sceneNode : null}</div> : null}
           {children}
         </div>
       </div>
+      {findFrameId && typeof AssistantLifeFindCard === 'function' ? <div data-alu-find style={{ flex: '0 0 auto', paddingLeft: 'var(--mh-sa-left,0px)', paddingRight: 'var(--mh-sa-right,0px)' }}><div style={{ maxWidth: 480, margin: '0 auto' }}><AssistantLifeFindCard frameId={findFrameId}/></div></div> : null}
       <AluTabBar tab={tab} onTab={onTab} tabs={tabs || ALU_TABS} />
       {overlay}
     </div>);

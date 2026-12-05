@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 13d11c1c76aac695
+// source-sha256: a6222c71695eb6fd
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -92958,13 +92958,13 @@ const TACTICS_ENEMY_MOTION_SETS = Object.freeze({
   santa: {
     idle: 'menace',
     skills: {
-      normal: ['jab', 'burst', '❄️', 'shoot'],
-      sweep: ['toot', 'sparkle', '💨', 'shoot'],
-      rush: ['leap', 'burst', '🦵', 'shoot'],
-      pierce: ['windup', 'beam', '🖤', 'rise'],
+      normal: ['jab', 'burst', null, 'shoot'],
+      sweep: ['toot', 'sparkle', null, 'shoot'],
+      rush: ['leap', 'burst'],
+      pierce: ['windup', 'beam'],
       special: ['dash', 'slash'],
-      allout: ['dash', 'widebeam', '🛷', 'shoot'],
-      roar: ['rise', 'aura', '🔔', 'rise'],
+      allout: ['dash', 'widebeam'],
+      roar: ['rise', 'aura'],
       regen: ['heal', 'sparkle'],
       charge: ['power', 'aura'],
       pierceCharge: ['stance', 'lock']
@@ -93032,8 +93032,7 @@ const TACTICS_ENEMY_STRIKE_LOOK = Object.freeze({
     mark: '🎃'
   },
   santa: {
-    impact: 'stamp',
-    mark: '❄️'
+    impact: 'stamp'
   }
 });
 const TACTICS_ENEMY_NO_STRIKE_SKILLS = Object.freeze(['roar', 'charge', 'pierceCharge', 'regen']);
@@ -94087,6 +94086,262 @@ const RaidFxLayer = ({
   });
   return out;
 };
+const SANTA_FX_CSS = `
+[data-sfx]{position:absolute;display:block;pointer-events:none;opacity:0;animation-fill-mode:both;will-change:transform,opacity}
+[data-sfx="dash"]{height:var(--h,18px);margin-top:calc(var(--h,18px) / -2);transform-origin:0 50%;transform:rotate(var(--ang)) scaleX(0);border-radius:999px;
+  background:linear-gradient(90deg,rgba(126,34,206,0),rgba(168,85,247,.55) 45%,rgba(233,213,255,.95) 85%,#fff);animation-name:sfxDash;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+@keyframes sfxDash{0%{opacity:0;transform:rotate(var(--ang)) scaleX(0)}20%{opacity:var(--o,1)}55%{opacity:var(--o,1);transform:rotate(var(--ang)) scaleX(1)}100%{opacity:0;transform:rotate(var(--ang)) scaleX(1)}}
+[data-sfx="arc"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:calc(var(--s) * .07) solid transparent;border-top-color:rgba(192,132,252,.9);
+  animation-name:sfxArc;animation-timing-function:cubic-bezier(.15,.8,.3,1)}
+[data-sfx="arc"]::after{content:'';position:absolute;inset:calc(var(--s) * .02);border-radius:50%;border:calc(var(--s) * .025) solid transparent;border-top-color:#fff}
+@keyframes sfxArc{0%{opacity:0;transform:scaleX(var(--fx,1)) rotate(var(--a0)) scale(.8)}15%{opacity:1}70%{opacity:1;transform:scaleX(var(--fx,1)) rotate(var(--a1)) scale(1)}100%{opacity:0;transform:scaleX(var(--fx,1)) rotate(calc(var(--a1) + 12deg)) scale(1.05)}}
+[data-sfx="shock"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:3px solid #fff;
+  box-shadow:0 0 0 calc(var(--s) * .05) rgba(168,85,247,.55);transform:scale(.2);animation-name:sfxShock;animation-timing-function:ease-out}
+[data-sfx="shock"][data-flat]{transform:scaleY(.42) scale(.2);animation-name:sfxShockFlat}
+@keyframes sfxShock{0%{opacity:1;transform:scale(.2)}16%,30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes sfxShockFlat{0%{opacity:1;transform:scaleY(.42) scale(.2)}16%,30%{opacity:1;transform:scaleY(.42) scale(1)}100%{opacity:0;transform:scaleY(.42) scale(1.9)}}
+[data-sfx="flash"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(circle,#fff 0 18%,rgba(233,213,255,.85) 32%,rgba(168,85,247,0) 68%);animation-name:sfxFlash;animation-timing-function:ease-out}
+@keyframes sfxFlash{0%{opacity:0;transform:scale(.3)}12%,28%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+[data-sfx="lines"]{width:0;height:0;transform:rotate(var(--ang));opacity:1}
+[data-sfx="lines"]>b{position:absolute;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);opacity:0;animation:sfxLine var(--d) linear both;animation-delay:inherit}
+@keyframes sfxLine{0%{opacity:0;transform:translateX(-90px)}30%{opacity:.95}100%{opacity:0;transform:translateX(30px)}}
+[data-sfx="spark"]{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(192,132,252,.9);animation-name:sfxSpark;animation-timing-function:cubic-bezier(.1,.8,.3,1)}
+@keyframes sfxSpark{0%{opacity:1;transform:translate(0,0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.3)}}
+[data-sfx="sweep"]{left:0;width:100%;height:var(--h,44px);margin-top:calc(var(--h,44px) / -2);
+  background:linear-gradient(90deg,rgba(126,34,206,0),rgba(168,85,247,.5) 60%,rgba(243,232,255,.95) 92%,rgba(255,255,255,0));animation-name:sfxSweep;animation-timing-function:cubic-bezier(.5,0,.5,1)}
+@keyframes sfxSweep{0%{opacity:0;transform:translateX(-110%) scaleY(.6)}15%{opacity:var(--o,1)}70%{opacity:var(--o,1);transform:translateX(30%) scaleY(1)}100%{opacity:0;transform:translateX(110%) scaleY(.8)}}
+[data-sfx="streak"]{top:-20%;width:3px;height:34vh;border-radius:3px;background:linear-gradient(180deg,rgba(168,85,247,0),rgba(216,180,254,.8) 70%,#fff);animation-name:sfxStreak;animation-timing-function:cubic-bezier(.4,0,1,1)}
+@keyframes sfxStreak{0%{opacity:0;transform:rotate(20deg) translateY(-10vh)}20%{opacity:1}100%{opacity:0;transform:rotate(20deg) translateY(110vh)}}
+[data-sfx="pulse"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(circle,rgba(243,232,255,.75) 0 12%,rgba(168,85,247,.45) 38%,rgba(88,28,135,0) 70%);animation-name:sfxPulse;animation-timing-function:ease-in-out}
+@keyframes sfxPulse{0%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(.7)}}
+[data-sfx="toll"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:2px solid rgba(233,213,255,.95);
+  box-shadow:0 0 0 6px rgba(126,34,206,.35);animation-name:sfxToll;animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+@keyframes sfxToll{0%{opacity:0;transform:scale(.4)}10%{opacity:1}100%{opacity:0;transform:scale(3.2)}}
+@media (prefers-reduced-motion: reduce){[data-sfx]{display:none}}`;
+const SantaFxLayer = ({
+  skill,
+  geo,
+  ms,
+  hit,
+  hits,
+  rich,
+  afterMovie
+}) => {
+  if (!geo) return null;
+  const {
+    sx,
+    sy,
+    sr
+  } = geo;
+  const out = [React.createElement("style", {
+    key: "css"
+  }, SANTA_FX_CSS)];
+  const t0 = f => `${Math.round(ms * Math.max(0, f))}ms`;
+  const d = (f, min) => `${Math.max(min || 160, Math.round(ms * f))}ms`;
+  const size = t => Math.min(t.w, t.h * 1.6);
+  const toward = t => {
+    const dx = t.x - sx,
+      dy = t.y - sy;
+    return {
+      len: Math.hypot(dx, dy),
+      ang: Math.atan2(dy, dx) * 180 / Math.PI
+    };
+  };
+  const impact = (key, t, f, big, flat) => {
+    const s = size(t) * (big ? 1.25 : 0.95);
+    out.push(React.createElement("i", {
+      key: `${key}f`,
+      "data-sfx": "flash",
+      style: {
+        left: t.x,
+        top: t.y,
+        '--s': `${Math.round(s * 0.9)}px`,
+        animationDelay: t0(f),
+        animationDuration: d(0.18, 200)
+      }
+    }));
+    out.push(React.createElement("i", {
+      key: `${key}s`,
+      "data-sfx": "shock",
+      "data-flat": flat ? 'true' : undefined,
+      style: {
+        left: t.x,
+        top: t.y,
+        '--s': `${Math.round(s)}px`,
+        animationDelay: t0(f),
+        animationDuration: d(0.26, 280)
+      }
+    }));
+    if (rich) {
+      for (let k = 0; k < (big ? 8 : 5); k++) {
+        const a = k / (big ? 8 : 5) * Math.PI * 2 + f * 7;
+        const r = s * (0.55 + k % 3 * 0.12);
+        out.push(React.createElement("i", {
+          key: `${key}p${k}`,
+          "data-sfx": "spark",
+          style: {
+            left: t.x,
+            top: t.y,
+            '--tx': `${Math.round(Math.cos(a) * r)}px`,
+            '--ty': `${Math.round(Math.sin(a) * r)}px`,
+            animationDelay: t0(f),
+            animationDuration: d(0.22, 240)
+          }
+        }));
+      }
+    }
+  };
+  const dash = (key, t, f, h) => {
+    if (afterMovie) return;
+    const {
+      len,
+      ang
+    } = toward(t);
+    const bands = rich ? [[0, 0, 1], [0.025, -h * 0.6, 0.45], [0.05, h * 0.6, 0.3]] : [[0, 0, 1]];
+    bands.forEach(([lag, off, o], bi) => {
+      out.push(React.createElement("i", {
+        key: `${key}d${bi}`,
+        "data-sfx": "dash",
+        style: {
+          left: sx,
+          top: sy + off,
+          width: Math.round(len),
+          '--ang': `${ang}deg`,
+          '--h': `${Math.round(bi ? h * 0.55 : h)}px`,
+          '--o': o,
+          animationDelay: t0(f + lag),
+          animationDuration: d(0.15, 180)
+        }
+      }));
+    });
+  };
+  const slots = geo.slots;
+  if (skill === 'rush') {
+    const arcs = [{
+      a0: -170,
+      a1: -20,
+      fx: 1,
+      k: 1.25
+    }, {
+      a0: -170,
+      a1: -20,
+      fx: -1,
+      k: 1.25
+    }, {
+      a0: -135,
+      a1: 25,
+      fx: 1,
+      k: 1.6
+    }];
+    slots.forEach((t, ti) => hits.forEach((h, k) => {
+      const key = `r${ti}-${k}`,
+        arc = arcs[k] || arcs[0];
+      dash(key, t, h - 0.12, 16);
+      out.push(React.createElement("i", {
+        key: `${key}a`,
+        "data-sfx": "arc",
+        style: {
+          left: t.x,
+          top: t.y - size(t) * 0.1,
+          '--s': `${Math.round(size(t) * arc.k)}px`,
+          '--a0': `${arc.a0}deg`,
+          '--a1': `${arc.a1}deg`,
+          '--fx': arc.fx,
+          animationDelay: t0(h - 0.06),
+          animationDuration: d(0.14, 170)
+        }
+      }));
+      if (rich) {
+        const {
+          ang
+        } = toward(t);
+        out.push(React.createElement("i", {
+          key: `${key}l`,
+          "data-sfx": "lines",
+          style: {
+            left: t.x,
+            top: t.y,
+            '--ang': `${ang}deg`,
+            '--d': d(0.16, 180),
+            animationDelay: t0(h - 0.07)
+          }
+        }, [-30, -14, 0, 15, 28].map((y, j) => React.createElement("b", {
+          key: j,
+          style: {
+            top: y,
+            width: 50 + j * 23 % 40
+          }
+        }))));
+      }
+      impact(key, t, h, k === hits.length - 1);
+    }));
+  } else if (skill === 'allout') {
+    const all = geo.all.length ? geo.all : slots;
+    all.forEach((t, ti) => {
+      const f = hit + 0.03 * ti;
+      dash(`x${ti}`, t, hit - 0.14 + 0.03 * ti, 34);
+      impact(`x${ti}`, t, f, true, true);
+    });
+    if (all.length) {
+      const y = all.reduce((a, t) => a + t.y, 0) / all.length;
+      const lanes = rich ? [[0, 1, 56], [0.035, 0.5, 34], [0.07, 0.28, 22]] : [[0, 1, 56]];
+      lanes.forEach(([lag, o, h], li) => out.push(React.createElement("i", {
+        key: `xs${li}`,
+        "data-sfx": "sweep",
+        style: {
+          top: y + (li ? li % 2 ? -20 : 20 : 0),
+          '--h': `${h}px`,
+          '--o': o,
+          animationDelay: t0(hit - 0.08 + lag),
+          animationDuration: d(0.22, 240)
+        }
+      })));
+    }
+  } else if (skill === 'special') {
+    if (!afterMovie) [0, 1, 2, 3, 4, 5, 6].forEach(k => out.push(React.createElement("i", {
+      key: `st${k}`,
+      "data-sfx": "streak",
+      style: {
+        left: `${10 + k * 31 % 84}%`,
+        animationDelay: t0(0.2 + k * 0.06),
+        animationDuration: d(0.3, 320)
+      }
+    })));
+    slots.forEach((t, ti) => impact(`sp${ti}`, t, hit, true));
+  } else if (skill === 'roar') {
+    [0.08, 0.3, 0.52].forEach((f, k) => out.push(React.createElement("i", {
+      key: `tl${k}`,
+      "data-sfx": "toll",
+      style: {
+        left: sx,
+        top: sy,
+        '--s': `${Math.round(sr * 1.6)}px`,
+        animationDelay: t0(f),
+        animationDuration: d(0.4, 420)
+      }
+    })));
+  } else if (skill === 'normal' || skill === 'pierce' || skill === 'sweep') {
+    slots.forEach((t, ti) => impact(`n${ti}`, t, hit, skill === 'pierce', skill === 'sweep'));
+  }
+  if (!afterMovie && (skill === 'charge' || skill === 'pierce' || skill === 'special')) {
+    const until = skill === 'charge' ? 0.9 : Math.max(0.1, hit - 0.16);
+    const n = Math.max(1, Math.min(4, Math.round(until / 0.22)));
+    for (let k = 0; k < n; k++) out.push(React.createElement("i", {
+      key: `pl${k}`,
+      "data-sfx": "pulse",
+      style: {
+        left: sx,
+        top: sy,
+        '--s': `${Math.round(sr * 2.4)}px`,
+        animationDelay: t0(until / n * k),
+        animationDuration: d(until / n, 220)
+      }
+    }));
+  }
+  return out;
+};
 const TacticsEnemyStageFx = ({
   fx,
   motion,
@@ -94203,7 +94458,7 @@ const TacticsEnemyStageFx = ({
     const from = Math.max(0, h - 0.22);
     return React.createElement(React.Fragment, {
       key: `${t.i}-${k}`
-    }, !lite && React.createElement("i", {
+    }, !lite && !(santa && (skill === 'rush' || skill === 'allout')) && React.createElement("i", {
       "data-strike": trail,
       "data-big": big ? 'true' : undefined,
       style: {
@@ -94283,19 +94538,27 @@ const TacticsEnemyStageFx = ({
       animationDelay: at(0.25 + k * 0.07),
       animationDuration: '380ms'
     }
-  })), isMoo && !lite && !afterMovie && skill === 'special' && [0, 1, 2, 3, 4, 5, 6, 7].map(k => React.createElement("i", {
+  })), isMoo && !santa && !lite && !afterMovie && skill === 'special' && [0, 1, 2, 3, 4, 5, 6, 7].map(k => React.createElement("i", {
     key: k,
     "data-moo-meteor": true,
     style: {
       left: `${8 + k * 29 % 90}%`,
       animationDelay: at(0.18 + k * 0.07)
     }
-  }, santa ? '❄️' : '☄️')), raidSpec && React.createElement(RaidFxLayer, {
+  }, "☄️")), raidSpec && React.createElement(RaidFxLayer, {
     spec: raidSpec,
     geo: geo,
     ms: ms,
     hit: hit,
     hits: hits
+  }), santa && !lite && React.createElement(SantaFxLayer, {
+    skill: skill,
+    geo: geo,
+    ms: ms,
+    hit: hit,
+    hits: hits,
+    rich: !raidFxOff && !afterMovie,
+    afterMovie: afterMovie
   }), santa && !lite && !raidSpec && skill === 'sweep' && geo.all.map((t, k) => React.createElement("i", {
     key: `gas-${k}`,
     "data-santa-gas": true,
@@ -94306,14 +94569,14 @@ const TacticsEnemyStageFx = ({
       animationDelay: at(0.48 + k * 0.04),
       animationDuration: at(0.52)
     }
-  }, React.createElement("b", null, k % 2 ? '❄️' : '✨'), React.createElement("b", null, k % 2 ? '✨' : '❄️'))), isMoo && !lite && skill === 'allout' && [0, 1, 2].map(k => React.createElement("i", {
+  }, React.createElement("b", null), React.createElement("b", null))), isMoo && !santa && !lite && skill === 'allout' && [0, 1, 2].map(k => React.createElement("i", {
     key: k,
     "data-moo-tornado": true,
     style: {
       top: `${44 + k * 14}%`,
       animationDelay: at(0.22 + k * 0.1)
     }
-  }, santa ? '🛷' : '🌪️')), isMoo && !lite && skill === 'roar' && [0, 1, 2, 3, 4, 5].map(k => React.createElement("i", {
+  }, "🌪️")), isMoo && !santa && !lite && skill === 'roar' && [0, 1, 2, 3, 4, 5].map(k => React.createElement("i", {
     key: k,
     "data-moo-bolt": true,
     style: {
@@ -94321,7 +94584,7 @@ const TacticsEnemyStageFx = ({
       top: `${8 + k * 53 % 70}%`,
       animationDelay: at(0.18 + k * 0.08)
     }
-  }, santa ? '🔔' : '⚡')), isMoo && !lite && skill === 'regen' && React.createElement(React.Fragment, null, React.createElement("i", {
+  }, "⚡")), isMoo && !lite && skill === 'regen' && React.createElement(React.Fragment, null, React.createElement("i", {
     "data-moo-heaven": true
   }), [0, 1, 2, 3, 4, 5].map(k => React.createElement("i", {
     key: k,
@@ -214309,7 +214572,44 @@ const assistantLifeFindOnSlot = async (life, slot, now = Date.now(), rand = Math
     return null;
   }
 };
-function AssistantLifeFindCard() {
+const ASSISTANT_LIFE_FIND_FRAMES = {
+  stack: [],
+  subs: new Set(),
+  seq: 0
+};
+const assistantLifeFindFramesTell = () => ASSISTANT_LIFE_FIND_FRAMES.subs.forEach(f => {
+  try {
+    f();
+  } catch (_) {}
+});
+const useAssistantLifeFindFrame = () => {
+  const [id] = React.useState(() => {
+    ASSISTANT_LIFE_FIND_FRAMES.seq += 1;
+    return ASSISTANT_LIFE_FIND_FRAMES.seq;
+  });
+  React.useEffect(() => {
+    ASSISTANT_LIFE_FIND_FRAMES.stack.push(id);
+    assistantLifeFindFramesTell();
+    return () => {
+      ASSISTANT_LIFE_FIND_FRAMES.stack = ASSISTANT_LIFE_FIND_FRAMES.stack.filter(x => x !== id);
+      assistantLifeFindFramesTell();
+    };
+  }, [id]);
+  return id;
+};
+function AssistantLifeFindCard({
+  frameId = 0
+}) {
+  const [, setFrames] = React.useState(0);
+  React.useEffect(() => {
+    const f = () => setFrames(n => n + 1);
+    ASSISTANT_LIFE_FIND_FRAMES.subs.add(f);
+    return () => {
+      ASSISTANT_LIFE_FIND_FRAMES.subs.delete(f);
+    };
+  }, []);
+  const stack = ASSISTANT_LIFE_FIND_FRAMES.stack;
+  const mine = frameId ? stack[stack.length - 1] === frameId : stack.length === 0;
   const [st, setSt] = React.useState(null);
   const read = React.useCallback(async () => {
     try {
@@ -214326,7 +214626,7 @@ function AssistantLifeFindCard() {
     return () => window.removeEventListener('mh-life-find', read);
   }, [read]);
   const p = st && st.pending[0];
-  if (!p) return null;
+  if (!p || !mine) return null;
   const item = typeof MSX_ITEM_BY_ID !== 'undefined' ? MSX_ITEM_BY_ID[p.item] : null;
   const who = typeof assistantById === 'function' && p.who ? assistantById(p.who) : null;
   const own = who && ASSISTANT_LIFE_FIND_LINES_BY[who.id] && ASSISTANT_LIFE_FIND_LINES_BY[who.id][p.kind];
@@ -214341,7 +214641,7 @@ function AssistantLifeFindCard() {
   };
   return React.createElement("div", {
     "data-assistant-life-find": true,
-    className: "mx-2 mb-1 flex items-center gap-2 rounded-xl border border-amber-300/70 bg-slate-950/90 px-2.5 py-1.5"
+    className: `mx-2 mb-1 ${frameId ? 'mt-1' : ''} flex items-center gap-2 rounded-xl border border-amber-300/70 bg-slate-950/90 px-2.5 py-1.5`
   }, React.createElement("span", {
     className: "text-[24px]",
     "aria-hidden": "true"
@@ -217846,6 +218146,7 @@ const AluFrame = ({
   ...rest
 }) => {
   const [ref, wide, frameH, frameW] = useAluWide();
+  const findFrameId = typeof useAssistantLifeFindFrame === 'function' ? useAssistantLifeFindFrame() : 0;
   const fit = typeof scene === 'function';
   const sceneHeight = frameH ? Math.max(140, Math.min(sceneH, Math.round(frameH * 0.3))) : sceneH;
   const avail = Math.max(0, frameW - 36),
@@ -217881,11 +218182,26 @@ const AluFrame = ({
     className: "alu-scene",
     "data-alu-scene": true,
     style: sceneFill ? {
-      flex: `1 0 ${Math.round((frameH || 600) * sceneFill)}px`
+      flex: `1 1 ${Math.round((frameH || 600) * sceneFill)}px`,
+      minHeight: Math.round((frameH || 600) * sceneFill * 0.55)
     } : fit ? undefined : {
       height: sceneHeight
     }
-  }, frameW ? sceneNode : null) : null, children)), React.createElement(AluTabBar, {
+  }, frameW ? sceneNode : null) : null, children)), findFrameId && typeof AssistantLifeFindCard === 'function' ? React.createElement("div", {
+    "data-alu-find": true,
+    style: {
+      flex: '0 0 auto',
+      paddingLeft: 'var(--mh-sa-left,0px)',
+      paddingRight: 'var(--mh-sa-right,0px)'
+    }
+  }, React.createElement("div", {
+    style: {
+      maxWidth: 480,
+      margin: '0 auto'
+    }
+  }, React.createElement(AssistantLifeFindCard, {
+    frameId: findFrameId
+  }))) : null, React.createElement(AluTabBar, {
     tab: tab,
     onTab: onTab,
     tabs: tabs || ALU_TABS
@@ -352847,7 +353163,7 @@ function MonsterHeroGame() {
       }), templeLink('big', React.createElement(PlacePair, {
         a: "images/monster-icons/face/mocchi.png",
         b: "images/monster-icons/face/tiger.png"
-      }), '合体', '2体をひとつに', () => {
+      }), '合体', '2体を一つに', () => {
         resetFusionFlow();
         setGameState('MASU_FUSION');
       })), React.createElement(PlaceSteps, null, templeLink('step', null, '限界突破', `Lv${MAX_MASU_LEVEL_CAP}まで`, () => {
@@ -368686,9 +369002,10 @@ const createAnimationStyle = () => {
     .fin-shape--note::before { content:'♪'; }
     .fin-shape--heart { width:auto; height:auto; background:none; box-shadow:none; border-radius:0; font:900 22px/1 system-ui, sans-serif; color:var(--spm-c1); text-shadow:0 0 8px var(--spm-c2); }
     .fin-shape--heart::before { content:'♥'; }
-    /* 覚醒サンタの雪と黒いプレゼント(TACTICS_ENEMY_FINISH.santa)。雪は文字の形(後ろに文字の形の印を付けて絵文字にしない)、プレゼントは黒い箱に赤いリボン */
-    .fin-shape--snow { width:auto; height:auto; background:none; box-shadow:none; border-radius:0; font:900 20px/1 system-ui, sans-serif; color:#fff; text-shadow:0 0 8px var(--spm-c2); }
-    .fin-shape--snow::before { content:'❄︎'; }
+    /* 覚醒サンタの雪と黒いプレゼント(TACTICS_ENEMY_FINISH.santa)。雪は細い棒3本を60度ずつ重ねた六つの枝(文字・絵文字は使わない)、プレゼントは黒い箱に赤いリボン */
+    .fin-shape--snow { width:3px; height:18px; margin:-9px 0 0 -1.5px; border-radius:2px; background:#fff; box-shadow:0 0 6px var(--spm-c2); }
+    .fin-shape--snow::before, .fin-shape--snow::after { content:''; position:absolute; left:0; top:0; width:100%; height:100%; border-radius:2px; background:#fff; transform:rotate(60deg); }
+    .fin-shape--snow::after { transform:rotate(-60deg); }
     .fin-shape--gift { width:16px; height:16px; border-radius:2px; box-shadow:0 0 6px var(--spm-c2);
       background:linear-gradient(90deg, transparent 42%, var(--spm-c2) 42% 58%, transparent 58%), linear-gradient(0deg, transparent 42%, var(--spm-c2) 42% 58%, transparent 58%), #1c1917; }
     .fin-bit.fin-shape--note:nth-child(3n+1)::before { content:'♫'; }
@@ -370454,8 +370771,8 @@ const createAnimationStyle = () => {
     [data-santa-gas] { position: absolute; width: var(--w); height: calc(var(--w) * .72); margin: calc(var(--w) * -.36) 0 0 calc(var(--w) * -.5); opacity: 0; pointer-events: none;
       border-radius: 50%; background: radial-gradient(closest-side at 30% 58%, rgba(163,230,53,.95) 35%, rgba(163,230,53,0)), radial-gradient(closest-side at 68% 44%, rgba(192,132,252,.92) 35%, rgba(192,132,252,0)),
         radial-gradient(closest-side at 50% 72%, rgba(74,222,128,.9) 35%, rgba(74,222,128,0)), radial-gradient(closest-side at 50% 40%, rgba(126,34,206,.7), rgba(126,34,206,0)); animation: santaGas 1s ease-out both; will-change: transform, opacity; }
-    [data-santa-gas] > b { position: absolute; font-size: 20px; line-height: 1; left: 30%; top: 30%; opacity: .9; }
-    [data-santa-gas] > b + b { left: 62%; top: 52%; font-size: 16px; }
+    [data-santa-gas] > b { position: absolute; width: 8px; height: 8px; border-radius: 50%; left: 30%; top: 30%; background: #f0fdf4; box-shadow: 0 0 8px 3px rgba(167,243,208,.85); opacity: .9; }
+    [data-santa-gas] > b + b { left: 62%; top: 52%; width: 6px; height: 6px; background: #f3e8ff; box-shadow: 0 0 8px 3px rgba(216,180,254,.85); }
     @keyframes santaGas { 0% { opacity: 0; transform: scale(.3) translateY(10px); } 25% { opacity: 1; } 75% { opacity: .9; transform: scale(1.15) translateY(-4px); } 100% { opacity: 0; transform: scale(1.35) translateY(-14px); } }
     @media (prefers-reduced-motion: reduce) { [data-santa-gas] { animation: none; display: none; } }
     [data-moo-meteor] { top: -12%; font-size: 64px; opacity: 0; filter: drop-shadow(0 0 16px rgba(251,146,60,1)); animation: mooMeteor 700ms cubic-bezier(.4,0,1,1) both; }

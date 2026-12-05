@@ -2237,9 +2237,10 @@ const createAnimationStyle = () => {
     .fin-shape--note::before { content:'♪'; }
     .fin-shape--heart { width:auto; height:auto; background:none; box-shadow:none; border-radius:0; font:900 22px/1 system-ui, sans-serif; color:var(--spm-c1); text-shadow:0 0 8px var(--spm-c2); }
     .fin-shape--heart::before { content:'♥'; }
-    /* 覚醒サンタの雪と黒いプレゼント(TACTICS_ENEMY_FINISH.santa)。雪は文字の形(後ろに文字の形の印を付けて絵文字にしない)、プレゼントは黒い箱に赤いリボン */
-    .fin-shape--snow { width:auto; height:auto; background:none; box-shadow:none; border-radius:0; font:900 20px/1 system-ui, sans-serif; color:#fff; text-shadow:0 0 8px var(--spm-c2); }
-    .fin-shape--snow::before { content:'❄︎'; }
+    /* 覚醒サンタの雪と黒いプレゼント(TACTICS_ENEMY_FINISH.santa)。雪は細い棒3本を60度ずつ重ねた六つの枝(文字・絵文字は使わない)、プレゼントは黒い箱に赤いリボン */
+    .fin-shape--snow { width:3px; height:18px; margin:-9px 0 0 -1.5px; border-radius:2px; background:#fff; box-shadow:0 0 6px var(--spm-c2); }
+    .fin-shape--snow::before, .fin-shape--snow::after { content:''; position:absolute; left:0; top:0; width:100%; height:100%; border-radius:2px; background:#fff; transform:rotate(60deg); }
+    .fin-shape--snow::after { transform:rotate(-60deg); }
     .fin-shape--gift { width:16px; height:16px; border-radius:2px; box-shadow:0 0 6px var(--spm-c2);
       background:linear-gradient(90deg, transparent 42%, var(--spm-c2) 42% 58%, transparent 58%), linear-gradient(0deg, transparent 42%, var(--spm-c2) 42% 58%, transparent 58%), #1c1917; }
     .fin-bit.fin-shape--note:nth-child(3n+1)::before { content:'♫'; }
@@ -4005,8 +4006,8 @@ const createAnimationStyle = () => {
     [data-santa-gas] { position: absolute; width: var(--w); height: calc(var(--w) * .72); margin: calc(var(--w) * -.36) 0 0 calc(var(--w) * -.5); opacity: 0; pointer-events: none;
       border-radius: 50%; background: radial-gradient(closest-side at 30% 58%, rgba(163,230,53,.95) 35%, rgba(163,230,53,0)), radial-gradient(closest-side at 68% 44%, rgba(192,132,252,.92) 35%, rgba(192,132,252,0)),
         radial-gradient(closest-side at 50% 72%, rgba(74,222,128,.9) 35%, rgba(74,222,128,0)), radial-gradient(closest-side at 50% 40%, rgba(126,34,206,.7), rgba(126,34,206,0)); animation: santaGas 1s ease-out both; will-change: transform, opacity; }
-    [data-santa-gas] > b { position: absolute; font-size: 20px; line-height: 1; left: 30%; top: 30%; opacity: .9; }
-    [data-santa-gas] > b + b { left: 62%; top: 52%; font-size: 16px; }
+    [data-santa-gas] > b { position: absolute; width: 8px; height: 8px; border-radius: 50%; left: 30%; top: 30%; background: #f0fdf4; box-shadow: 0 0 8px 3px rgba(167,243,208,.85); opacity: .9; }
+    [data-santa-gas] > b + b { left: 62%; top: 52%; width: 6px; height: 6px; background: #f3e8ff; box-shadow: 0 0 8px 3px rgba(216,180,254,.85); }
     @keyframes santaGas { 0% { opacity: 0; transform: scale(.3) translateY(10px); } 25% { opacity: 1; } 75% { opacity: .9; transform: scale(1.15) translateY(-4px); } 100% { opacity: 0; transform: scale(1.35) translateY(-14px); } }
     @media (prefers-reduced-motion: reduce) { [data-santa-gas] { animation: none; display: none; } }
     [data-moo-meteor] { top: -12%; font-size: 64px; opacity: 0; filter: drop-shadow(0 0 16px rgba(251,146,60,1)); animation: mooMeteor 700ms cubic-bezier(.4,0,1,1) both; }

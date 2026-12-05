@@ -5,7 +5,7 @@
 //   ページの中で書き留め、その時刻に ffmpeg で効果音を重ねる(効果音の音量 100 = 素材そのままの大きさ・BGM なし)。
 //   動画の時刻とページの時計は、撮り始めに左上へ白い四角を一瞬出して合わせる。
 //
-//   node tools/battle/raid-fx-video.js [santa]
+//   node tools/battle/raid-fx-video.js [santa] [--tag v2]
 //   出力: docs/progress/raid-fx/video/<敵>-<技>.mp4(技ごと)と <敵>-all.mp4(続けた1本・冒頭に技名の字幕)
 //   ゲームのコード・数字・保存データには触れない(見るだけ)
 'use strict';
@@ -14,7 +14,10 @@ const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'docs/progress/raid-fx/video');
 const PORT = 8972;
-const motion = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'santa';
+const argv = process.argv.slice(2);
+const motion = argv.find((a, i) => !a.startsWith('--') && argv[i - 1] !== '--tag') || 'santa';
+// --tag v2 … <敵>-<技>-v2.mp4 に書く(前の動画を上書きしない)
+const tag = (() => { const i = argv.indexOf('--tag'); return i >= 0 && argv[i + 1] ? `-${argv[i + 1]}` : ''; })();
 const SKILLS = { santa: ['normal', 'sweep', 'rush', 'pierce', 'special', 'allout', 'roar', 'charge'] };
 const ENEMY_ID = { santa: 'Santa' };
 const EXTRA_NAMES = { charge: '必殺技の準備' };
@@ -126,7 +129,7 @@ const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error
     const start = ev.at / 1000 + offset - PRE;
     const dur = ev.ms / 1000 + PRE + POST;
     const sounds = ev.se.map((s) => ({ file: path.join(ROOT, 'monster-hero', s.src), t: Math.max(0, s.at / 1000 + offset - start) }));
-    const file = path.join(OUT, `${motion}-${ev.skill}.mp4`);
+    const file = path.join(OUT, `${motion}-${ev.skill}${tag}.mp4`);
     const inputs = ['-ss', start.toFixed(3), '-t', dur.toFixed(3), '-i', webm];
     sounds.forEach((s) => inputs.push('-i', s.file));
     const fl = [`[0:v]fps=30,format=yuv420p[v]`];
@@ -150,7 +153,7 @@ const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '128k', title]);
     parts.push(title, c.file);
   });
-  const all = path.join(OUT, `${motion}-all.mp4`);
+  const all = path.join(OUT, `${motion}-all${tag}.mp4`);
   const cin = []; parts.forEach((p) => cin.push('-i', p));
   const cf = parts.map((_, i) => `[${i}:v][${i}:a]`).join('') + `concat=n=${parts.length}:v=1:a=1[v][a]`;
   ff([...cin, '-filter_complex', cf, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-profile:v', 'high',
