@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 7fa3468e2b5ae7fc
+// generated-sha256: 52605e7bc424888b
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -27212,8 +27212,8 @@ const RhythmHellGuide=({pageIndex,onPage,onClose})=>{
 // この試作は、そのうち数のいちばん多い「地上の押した光」(サブレーン12本の <i data-rhythm-sublane-feedback>)を、
 // ノーツと同じ板へ、ノーツより先に描く。印が入のあいだ、12本の部品には1度も書かない(見た目の計算・層の作り直し・塗り直しが起きない)。
 //
-// ・公開の印: localStorage の mh_rhythm_stage_canvas_v1 が 'on' のときだけ(既定は切)。デバッグ画面の
-//   「動く物を1枚の板へ描く(試作)」で切り替える。試作のあいだは Sheriruth の HELL だけに効く(RHYTHM_STAGE_CANVAS_PROTO)
+// ・公開の印: localStorage の mh_rhythm_stage_canvas_v1。既定(未設定)は入・全曲(2026-12-06 から)。デバッグ画面の
+//   「動く物を1枚の板へ描く」で「切」を選ぶと 'off' が入り、前の描き方に戻る
 // ・戻し方: 印を切にする(次の演奏から前の描き方)。板の用意に失敗したときも、その演奏は自動で前の描き方に戻る
 // ・変えない物: 入力・判定・音・譜面・流れの速さ・保存・ランキング。光の形・色・濃さ・消え方は CSS の決まりを写した(下の表)
 //
@@ -27225,15 +27225,17 @@ const RhythmHellGuide=({pageIndex,onPage,onClose})=>{
 //   押せている帯の道(data-rhythm-trace-off) … opacity:0・animation:none(付いたらすぐ 0。外れたら光り始めからやり直し)
 //   軽量モード … transition・animation なし(付いたら濃さそのまま・消えたらすぐ 0)
 const RHYTHM_STAGE_CANVAS_KEY='mh_rhythm_stage_canvas_v1';
-const rhythmStageCanvasPreference=()=>{try{if(typeof localStorage==='undefined')return '';const v=localStorage.getItem(RHYTHM_STAGE_CANVAS_KEY);return v==='on'?v:'';}catch{return '';}};
+// 2026-12-06 社長「デバッグじゃなくて実装して みんなの声聞きたい」(台帳 r1205-070 追記2): 全員・全曲で既定を入にした。
+// 保存値は '' (未設定=既定=入)/ 'on'(入)/ 'off'(切)。キーの名前と 'on' の意味は前と同じ。前の版の「既定(切)」はキーを消していたので、
+// その人も未設定として入になる。'off' は今回足した値(デバッグ画面で「切」を選んだ人だけ)
+const rhythmStageCanvasPreference=()=>{try{if(typeof localStorage==='undefined')return '';const v=localStorage.getItem(RHYTHM_STAGE_CANVAS_KEY);return v==='on'||v==='off'?v:'';}catch{return '';}};
 const rhythmStageCanvasSetPreference=value=>{
-  const next=value==='on'?'on':'';
+  const next=value==='on'||value==='off'?value:'';
   try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_STAGE_CANVAS_KEY,next);else localStorage.removeItem(RHYTHM_STAGE_CANVAS_KEY);}}catch{}
   return next;
 };
-// 試作のあいだ効かせる曲と難易度(社長の実機で前と比べる1曲)。全曲へ広げるときはこの絞りを外す
-const RHYTHM_STAGE_CANVAS_PROTO=Object.freeze({songId:'sheriruth',difficultyId:'HELL'});
-const rhythmStageCanvasWanted=(songId,difficultyId)=>rhythmStageCanvasPreference()==='on'&&String(songId||'')===RHYTHM_STAGE_CANVAS_PROTO.songId&&String(difficultyId||'')===RHYTHM_STAGE_CANVAS_PROTO.difficultyId;
+// 試作のあいだは Sheriruth HELL だけに絞っていた。2026-12-06 に絞りを外し、全曲・全難易度で使う(切は 'off' のときだけ)
+const rhythmStageCanvasWanted=()=>rhythmStageCanvasPreference()!=='off';
 // CSS の ease-out(cubic-bezier(0,0,.58,1))は、30-rhythm-play.jsx の rhythmStageEaseOut(時間の割合 → 進み)を使う
 // 光の色の定義(RHYTHM_LANE_PRESS_GRADIENT。上から下への linear-gradient)から、色と位置(0〜1)の並びを作る。
 // 位置は「N%」か「calc(100% - var(--名前,既定) ± N%)」。変数の値は vars(名前 → 文字)から引く。読めない形が1つでもあれば null(→ 前の描き方に戻る)。
@@ -28973,9 +28975,9 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // ref も付け直すため、タップのたびに一瞬止まって見える(2026-09-04の実機報告)。
   // ノーツを canvas 1枚へ描くか(発熱対策・2026-09-07)。公開フラグとデバッグ画面の上書きで決まり、演奏の途中では変えない
   const canvasNotes=useState(()=>rhythmCanvasNotesActive(RELEASE_FLAGS.rhythmCanvasNotes))[0];
-  // 試作「動く物を1枚の板へ描く」(30-rhythm-stage-canvas.jsx・既定は切・デバッグの切り替え・Sheriruth HELL だけ)。画面を開いたときに一度だけ決める。
+  // 「動く物を1枚の板へ描く」(30-rhythm-stage-canvas.jsx・2026-12-06 から全員・全曲で既定は入・デバッグで切にできる)。画面を開いたときに一度だけ決める。
   // 入のあいだ、地上の押した光は部品(DOM)に書かず、ノーツと同じ板へ描く。stageIdleRef … 曲の前(tick が動いていない間)に1コマ描く関数
-  const stageCanvas=useState(()=>canvasNotes&&!debugPlay&&!tutorial&&!calibrating&&rhythmStageCanvasWanted(song?.songId,difficulty?.id))[0];
+  const stageCanvas=useState(()=>canvasNotes&&!debugPlay&&!tutorial&&!calibrating&&rhythmStageCanvasWanted())[0];
   const stageIdleRef=useRef(null);
   useEffect(()=>{RHYTHM_STAGE_CANVAS.start(stageCanvas,()=>{if(stageIdleRef.current)stageIdleRef.current();},RHYTHM_LANE_PRESS_GRADIENT);return()=>RHYTHM_STAGE_CANVAS.stop();},[]);
   // 演奏前の準備(rhythmPrepareActive・デバッグの切り替え)。画面を開いたときに一度だけ決める。
@@ -174051,7 +174053,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <section data-rhythm-judgment-snap-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">判定の文字の大きさの変わり方（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">判定の文字（PERFECT など）は判定ごとに大きさが違い、今は 0.12秒かけてなめらかに大きさを変えています（そのあいだ毎コマ画面の組み直しが起きます）。「1度で」は大きさをすぐに変えます。弾む動き・色・光は変わりません。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（1度で）'],['on','1度で'],['off','なめらかに']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-judgment-snap-pref={value||'default'} aria-pressed={rhythmJudgmentSnapPref===value} onClick={()=>setRhythmJudgmentSnapPref(rhythmJudgmentSnapSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmJudgmentSnapPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             <section data-rhythm-canvas-hits-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">叩いたときの光の描き方（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「canvas」は、ノーツを叩いたときに判定ラインで弾ける光を、ノーツと同じ canvas へ描きます（WebGL の描き方で使っている絵と同じ）。既定は canvas です。「画面の要素」は今までの描き方（光の部品を画面の要素として動かす。発熱の元になっていた）です。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（canvas）'],['canvas','canvas'],['dom','画面の要素']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-canvas-hits-pref={value||'default'} aria-pressed={rhythmCanvasHitsPref===value} onClick={()=>setRhythmCanvasHitsPref(rhythmCanvasHitsSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmCanvasHitsPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             {/* 試作「動く物を1枚の板へ描く」(2026-12-05・30-rhythm-stage-canvas.jsx)。既定は切。社長が実機で前と比べるための切り替え */}
-            <section data-rhythm-stage-canvas-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">動く物を1枚の板へ描く（試作）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「入」は、指で押した道の光を、画面の部品ではなくノーツと同じ板へ描きます（見た目は同じ）。試作のあいだは Sheriruth の HELL だけに効きます。既定は切です。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（切）'],['on','入']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-stage-canvas-pref={value||'default'} aria-pressed={rhythmStageCanvasPref===value} onClick={()=>setRhythmStageCanvasPref(rhythmStageCanvasSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmStageCanvasPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
+            <section data-rhythm-stage-canvas-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">動く物を1枚の板へ描く</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「入」は、指で押した道の光を、画面の部品ではなくノーツと同じ板へ描きます（見た目は同じ）。全曲に効きます。既定は入です（2026-12-06 から）。「切」で前の描き方に戻ります。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（入）'],['on','入'],['off','切']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-stage-canvas-pref={value||'default'} aria-pressed={rhythmStageCanvasPref===value} onClick={()=>setRhythmStageCanvasPref(rhythmStageCanvasSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmStageCanvasPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             <section data-rhythm-prepare-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">演奏前の準備（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">「する」は、曲の最初のコマで初めて起きていた重い仕事（道の大きさを測る・ノーツの絵を描く準備）を、曲の前の幕のあいだに済ませます。準備が済むまで幕は閉じません（最長6秒）。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['','既定（する）'],['on','する'],['off','しない']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-prepare-pref={value||'default'} aria-pressed={rhythmPreparePref===value} onClick={()=>setRhythmPreparePref(rhythmPrepareSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmPreparePref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             {/* ホールド・スライドを離した合図が遅れて届いたときに、離した時刻をどこまで戻すかの切り替え(2026-10-11 社長「たまに、ちゃんと押しているのに MISS」)。
                 標準は押した合図と同じ 0.08秒まで。社長の iPhone で「広く(0.3秒)」を試してから標準にするか決める。プレイヤーの通常プレイには出ないので更新履歴・ヘルプには載せない */}
