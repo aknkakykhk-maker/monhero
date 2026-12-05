@@ -324,8 +324,6 @@ function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
     const ex = 0.38 * U, ey = 0.18 * U, cw = cw0 + ey * 2, ch = ch0 + ex, y0 = -0.22 * U - ex;
     // 倒すと縦横が入れかわる(見た目の幅 ch・高さ cw)。頭の後ろを枕の左端に、下端を枕の6割の高さに沈める
     const cx = pillow.left + ch0 / 2 + 2 + i * 14 - ex / 2, cy = pillow.top + pillow.h * 0.6 - cw0 / 2 - i * 6;
-    const fadeAt = `${(((0.82 * ch0 + ex) / ch) * 100).toFixed(1)}%`; // 顎の側(布団の側)の消え始めは、これまでと同じ位置
-    const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent)`;
     const imgLeft = r.left + cw / 2;
     // 寝顔の絵が大きすぎて布団・家具にはみ出す(2026-11-15 社長 r1115-005)ので、見えている部分の高さが 2.0U を超える絵は目の位置で縮めていた。
     //   2026-12-05 社長「寝るときのみゅあのサイズ感がわるい」(r1205-009): 縮めると顔まで 0.3〜0.6倍になり、みゅあ(0.62)・サンタの服(0.3〜0.4)・ハロウィン(0.47)の頭だけ小さく浮いていた。
@@ -338,6 +336,12 @@ function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
     const chinF = Number.isFinite(x.face.chin) ? x.face.chin : Math.min(1, eyeF + (eyeF - (x.face.top || 0)) * 0.9); // 顔だけの絵(ドラ)は顎の点が無い
     const yAt = (f) => imgTop + (box.t + eyeF * (box.b - box.t)) * r.height + (f - eyeF) * vis * k - ch / 2;
     const S = Math.sin(78 * Math.PI / 180);
+    // 顎の側(布団の側)の消え方: 前は枠の下の端まで薄く残し、首・肩が布団の上の空中に半透明で見えていた(2026-12-05 社長「透けてる？」)。
+    //   顎の少し先で消し切る(その先の体は布団の下)。消え始めはこれまでの位置か、顎の手前の早いほう
+    const chinPct = Math.max(30, Math.min(100, ((yAt(chinF) + ch / 2) / ch) * 100));
+    const fadeEnd = Math.min(100, chinPct + 2), fadeStart = Math.min(((0.82 * ch0 + ex) / ch) * 100, fadeEnd - 7);
+    const fadeAt = `${fadeStart.toFixed(1)}%`;
+    const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent ${fadeEnd.toFixed(1)}%)`;
     return { x, i, box, r, cw, ch, y0, cx, cy, fadeAt, feather, imgLeft, shrink, k, eyeX: cx + yAt(eyeF) * S, chinX: cx + yAt(chinF) * S, topX: cx + yAt(x.face.top || 0) * S };
   }).filter(Boolean);
   return (
@@ -401,7 +405,7 @@ function AssistantLifeRoomBed({ id, W, floorY, sleepers = [], look }) {
             </defs>
             <path d={d} fill={`url(#${pid})`}/>
             <path d={d} fill={`url(#${pid}-s)`}/>
-            {folds.map(([x1, y1, x2, y2], i) => <path key={i} d={`M${X(x1)},${Y(y1)} Q${X((x1 + x2) / 2 + 0.02)},${Y((y1 + y2) / 2)} ${X(x2)},${Y(y2)}`} fill="none" stroke="#000" strokeOpacity=".16" strokeWidth="3" strokeLinecap="round"/>)}
+            {folds.map(([x1, y1, x2, y2], i) => <path key={i} d={`M${X(x1)},${Y(y1)} Q${X((x1 + x2) / 2 + 0.02)},${Y((y1 + y2) / 2)} ${X(x2)},${Y(y2)}`} fill="none" stroke={quilt[1]} strokeOpacity=".22" strokeWidth="2" strokeLinecap="round"/>)}{/* しわは布団の色で薄く(黒い線は布団の下の体の線に見えた・2026-12-05 社長) */}
             {/* ふくらみの上の光 */}
             <path d={`M${X(0.18)},${Y(0.07)} C${X(0.26)},${Y(0.02)} ${X(0.36)},${Y(0.03)} ${X(0.42)},${Y(0.1)}`} fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round"/>
             <path d={`M${X(0.66)},${Y(0.15)} C${X(0.69)},${Y(0.12)} ${X(0.72)},${Y(0.13)} ${X(0.74)},${Y(0.17)}`} fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="2.5" strokeLinecap="round"/>
@@ -469,7 +473,10 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
   // ミニキャラ(2026-11-12 社長「今のアップも残しつつ、ミニキャラでモンスターと一緒に出す」): 起きている助手の全身画を、マスモンと同じ床の列に並べる。全身画が無い助手(ドラなど)は出さない
   const minis = !asleep ? people.slice(0, 4).filter(pid => !sleepIds.includes(pid)).map(pid => { const a = assistantById(pid); const ex = assistantLifeMiniExpr(pid); const src = a && typeof assistantFullBodyImage === 'function' ? assistantFullBodyImage(a, ex) : null; return src ? { pid, who: a, src } : null; }).filter(Boolean) : [];
   const miniN = minis.length, mN = team.length + miniN, rows = mN > 4 ? 2 : 1, perRow = Math.ceil(mN / rows);
-  const mBig = Math.round(Math.min(78, (W - 24) / Math.max(4, perRow) * 0.9, (H - dockH - floorY - 40) / (rows === 2 ? 1.9 : 1.15)));
+  // 寝ているときはベッド(床の線の 64px 下まで)より下に収める。前は部屋が高くなった分マスモンが大きくなり、ベッドの脚や互いに重なっていた(2026-12-05 社長「表示なんか変じゃない？」)
+  const bedLow = floorY + 66;
+  const mBig = Math.round(Math.min(78, (W - 24) / Math.max(4, perRow) * 0.9, (H - dockH - floorY - 40) / (rows === 2 ? 1.9 : 1.15),
+    asleep ? Math.max(24, (H - dockH - bedLow - 6) / (rows === 2 ? 1.62 : 1)) : 999));
   const calm = assistantLifeRoomCalm();
   // 床の列の j 番目の置き場所(ミニキャラもマスモンも同じ計算。足もとの高さは y + s)
   const rvSlot = (j) => {
@@ -479,6 +486,7 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
     const yTop = asleep ? floorY + 70 : floorY + 18; // ベッドは床の手前まで出るので、マスモンはその下
     // hero(主役を大きく置く部屋)は前の家具も大きいので、床の列をいちばん手前(部屋の下の端)へ寄せる(机やソファの上に乗って見えない)
     const y = hero && !asleep ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0)
+      : asleep ? (rows === 2 && row === 0 ? Math.max(bedLow, H - dockH - 6 - mBig - Math.round(s * 0.78)) : Math.max(bedLow, H - dockH - 6 - s - (rows === 2 ? 0 : Math.max(0, Math.round((H - dockH - bedLow - s - 6) * 0.35)))))
       : Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4))); // 部屋の下にはみ出さない
     const d = Math.round(((j % 2) ? -1 : 1) * Math.min(28, span / cnt / 3));
     return { s, y, d, left: Math.max(4, Math.min(W - s - 4, x)) };

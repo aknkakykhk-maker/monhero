@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c725f6fa8dbdd8cd
+// source-sha256: 6d4d6df5f64e509c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8884,6 +8884,17 @@ const Audio_ = (() => {
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
+    "audio/se-raid-bell.mp3": "e8fef734cfde",
+    "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
+    "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
+    "audio/se-raid-charge.mp3": "c4e9c04bd61e",
+    "audio/se-raid-dark.mp3": "9af270e5019d",
+    "audio/se-raid-gas.mp3": "62a48f18699f",
+    "audio/se-raid-gong.mp3": "ec0975c76970",
+    "audio/se-raid-ice.mp3": "1e2f2ab3c0ab",
+    "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
+    "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
+    "audio/se-raid-whoosh.mp3": "d741752e2574",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
@@ -93723,13 +93734,339 @@ const TACTICS_ENEMY_FINISH = Object.freeze({
     }]
   }
 });
+const RAID_FX_SHEETS = Object.freeze({
+  'aura-dark': {
+    src: 'images/fx/raid/aura-dark.webp',
+    n: 8,
+    w: 112,
+    h: 112
+  },
+  'ice-ring': {
+    src: 'images/fx/raid/ice-ring.webp',
+    n: 16,
+    w: 112,
+    h: 112
+  },
+  'dark-burst': {
+    src: 'images/fx/raid/dark-burst.webp',
+    n: 13,
+    w: 112,
+    h: 112
+  },
+  'blast': {
+    src: 'images/fx/raid/blast.webp',
+    n: 12,
+    w: 112,
+    h: 112
+  },
+  'slash-violet': {
+    src: 'images/fx/raid/slash-violet.webp',
+    n: 14,
+    w: 120,
+    h: 144
+  },
+  'gas': {
+    src: 'images/fx/raid/gas.webp',
+    n: 16,
+    w: 112,
+    h: 94
+  },
+  'bolt-violet': {
+    src: 'images/fx/raid/bolt-violet.webp',
+    n: 11,
+    w: 60,
+    h: 124
+  }
+});
+const RAID_FX_SE = Object.freeze({
+  punch: 'audio/se-raid-punch.mp3',
+  whoosh: 'audio/se-raid-whoosh.mp3',
+  slash: 'audio/se-raid-slash.mp3',
+  charge: 'audio/se-raid-charge.mp3',
+  dark: 'audio/se-raid-dark.mp3',
+  ice: 'audio/se-raid-ice.mp3',
+  boom: 'audio/se-raid-boom.mp3',
+  boomBig: 'audio/se-raid-boom-big.mp3',
+  bell: 'audio/se-raid-bell.mp3',
+  gong: 'audio/se-raid-gong.mp3',
+  gas: 'audio/se-raid-gas.mp3'
+});
+const RAID_FX_SKILLS = Object.freeze({
+  santa: {
+    normal: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0.04,
+        until: 'release',
+        loop: true,
+        size: 1.5
+      }, {
+        s: 'ice-ring',
+        on: 'slot',
+        at: ['hit', 0.02],
+        dur: 0.6,
+        size: 1.7
+      }],
+      se: [['whoosh', 'release'], ['punch', 'hit'], ['ice', ['hit', 0.03]]]
+    },
+    sweep: {
+      fx: [{
+        s: 'gas',
+        on: 'all',
+        at: ['hit', -0.04],
+        dur: 0.5,
+        size: 1.8,
+        stagger: 0.04
+      }],
+      se: [['gas', ['release', -0.06]]]
+    },
+    rush: {
+      fx: [{
+        s: 'blast',
+        on: 'hits',
+        dur: 0.3,
+        size: 1.2
+      }],
+      se: [['whoosh', 0.12], ['punch', 'hits'], ['boom', 'hit']]
+    },
+    pierce: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 'release',
+        loop: true,
+        size: 1.9
+      }, {
+        s: 'dark-burst',
+        on: 'slot',
+        at: ['hit', 0.02],
+        dur: 0.6,
+        size: 2.1
+      }],
+      se: [['dark', 0.04], ['punch', 'hit'], ['boom', ['hit', 0.02]]]
+    },
+    special: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 'release',
+        loop: true,
+        size: 2.3
+      }, {
+        s: 'slash-violet',
+        on: 'slot',
+        at: 'hit',
+        dur: 0.24,
+        size: 1.9,
+        rot: -25
+      }, {
+        s: 'slash-violet',
+        on: 'slot',
+        at: ['hit', 0.06],
+        dur: 0.24,
+        size: 1.7,
+        rot: 150
+      }, {
+        s: 'dark-burst',
+        on: 'slot',
+        at: ['hit', 0.05],
+        dur: 0.32,
+        size: 2.1
+      }],
+      se: [['charge', 0.02], ['whoosh', 'release'], ['slash', 'hit'], ['slash', ['hit', 0.06]], ['boom', ['hit', 0.05]]]
+    },
+    allout: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 'release',
+        loop: true,
+        size: 2.1
+      }, {
+        s: 'blast',
+        on: 'all',
+        at: 'hit',
+        dur: 0.45,
+        size: 1.7,
+        stagger: 0.03
+      }, {
+        s: 'ice-ring',
+        on: 'all',
+        at: ['hit', 0.08],
+        dur: 0.4,
+        size: 1.9,
+        stagger: 0.03
+      }],
+      se: [['bell', 0.04], ['bell', 0.22], ['whoosh', 'release'], ['boomBig', 'hit']]
+    },
+    roar: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 0.92,
+        loop: true,
+        size: 2.6
+      }, {
+        s: 'bolt-violet',
+        on: 'all',
+        at: 0.3,
+        dur: 0.32,
+        size: 1.7,
+        stagger: 0.09
+      }],
+      se: [['gong', 0.08], ['dark', 0.32]]
+    },
+    charge: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 0.95,
+        loop: true,
+        size: 2.2
+      }],
+      se: [['charge', 0.02]]
+    }
+  }
+});
+const raidFxPreloaded = new Set();
+const raidFxPreload = motion => {
+  if (!motion || !RAID_FX_SKILLS[motion] || raidFxPreloaded.has(motion)) return;
+  raidFxPreloaded.add(motion);
+  const used = new Set(),
+    sounds = new Set();
+  Object.values(RAID_FX_SKILLS[motion]).forEach(spec => {
+    (spec.fx || []).forEach(p => used.add(p.s));
+    (spec.se || []).forEach(([k]) => sounds.add(k));
+  });
+  used.forEach(k => {
+    const sh = RAID_FX_SHEETS[k];
+    if (sh && typeof Image === 'function') {
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = sh.src;
+    }
+  });
+  sounds.forEach(k => {
+    if (RAID_FX_SE[k] && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(RAID_FX_SE[k]);
+  });
+};
+const raidFxFrac = (at, hit) => {
+  const [base, add] = Array.isArray(at) ? at : [at, 0];
+  const b = base === 'hit' ? hit : base === 'release' ? Math.max(0, hit - 0.16) : Number.isFinite(base) ? base : 0;
+  return Math.max(0, b + (Number.isFinite(add) ? add : 0));
+};
+const RaidFxSprite = ({
+  k,
+  x,
+  y,
+  size,
+  delay,
+  dur,
+  loop,
+  rot
+}) => {
+  const sh = RAID_FX_SHEETS[k];
+  if (!sh) return null;
+  const w = Math.round(size),
+    h = Math.round(size * sh.h / sh.w);
+  const frameMs = loop ? Math.max(320, sh.n * 60) : dur;
+  return React.createElement("i", {
+    "data-rfx": k,
+    "data-rfx-loop": loop ? 'true' : undefined,
+    style: {
+      left: Math.round(x),
+      top: Math.round(y),
+      width: w,
+      height: h,
+      marginLeft: -Math.round(w / 2),
+      marginTop: -Math.round(h / 2),
+      '--rfx-n': sh.n,
+      '--rfx-rot': `${rot || 0}deg`,
+      animationDelay: `${Math.round(delay)}ms`,
+      animationDuration: `${Math.round(dur)}ms`
+    }
+  }, React.createElement("img", {
+    src: sh.src,
+    alt: "",
+    draggable: false,
+    style: {
+      animationDelay: `${Math.round(delay)}ms`,
+      animationDuration: `${Math.round(frameMs)}ms`
+    }
+  }));
+};
+const RAID_FX_CSS = `
+[data-rfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--rfx-rot,0deg));animation-name:rfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
+[data-rfx-loop]{animation-name:rfxShowLoop}
+[data-rfx]>img{display:block;height:100%;width:calc(100% * var(--rfx-n));max-width:none;will-change:transform;animation-name:rfxStep;animation-timing-function:steps(var(--rfx-n));animation-fill-mode:both}
+[data-rfx-loop]>img{animation-iteration-count:infinite}
+@keyframes rfxStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes rfxShow{0%,92%{opacity:1}100%{opacity:0}}
+@keyframes rfxShowLoop{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){[data-rfx]{display:none}}`;
+const RaidFxLayer = ({
+  spec,
+  geo,
+  ms,
+  hit,
+  hits
+}) => {
+  if (!spec || !geo) return null;
+  const out = [React.createElement("style", {
+    key: "css"
+  }, RAID_FX_CSS)];
+  (spec.fx || []).forEach((p, pi) => {
+    const dur = frac => Math.max(180, ms * frac);
+    if (p.on === 'boss') {
+      const from = raidFxFrac(p.at, hit),
+        until = raidFxFrac(p.until != null ? p.until : 'release', hit);
+      if (until <= from) return;
+      out.push(React.createElement(RaidFxSprite, {
+        key: `b${pi}`,
+        k: p.s,
+        x: geo.sx,
+        y: geo.sy + geo.sr * 0.35,
+        size: geo.sr * 2 * (p.size || 1),
+        delay: ms * from,
+        dur: ms * (until - from),
+        loop: !!p.loop,
+        rot: p.rot
+      }));
+      return;
+    }
+    const targets = p.on === 'all' ? geo.all.length ? geo.all : geo.slots : geo.slots;
+    const times = p.on === 'hits' ? hits : [raidFxFrac(p.at, hit)];
+    targets.forEach((t, ti) => times.forEach((f, hi) => {
+      const size = Math.min(t.w, t.h * 1.6) * (p.size || 1);
+      const delay = ms * (f + (p.stagger || 0) * ti);
+      out.push(React.createElement(RaidFxSprite, {
+        key: `${pi}-${ti}-${hi}`,
+        k: p.s,
+        x: t.x,
+        y: t.y,
+        size: size,
+        delay: delay,
+        dur: dur(p.dur || 0.4),
+        rot: p.rot
+      }));
+    }));
+  });
+  return out;
+};
 const TacticsEnemyStageFx = ({
   fx,
   motion,
   isMoo,
   enemyId,
   skillLabel,
-  lite = false
+  lite = false,
+  raidFxOff = false
 }) => {
   const [geo, setGeo] = useState(null);
   React.useLayoutEffect(() => {
@@ -93770,6 +94107,29 @@ const TacticsEnemyStageFx = ({
       vh: window.innerHeight || 844
     });
   }, [fx, motion, isMoo]);
+  React.useEffect(() => {
+    raidFxPreload(motion);
+  }, [motion]);
+  React.useEffect(() => {
+    const spec = fx && fx.skill && motion && RAID_FX_SKILLS[motion] ? RAID_FX_SKILLS[motion][fx.skill] : null;
+    if (!spec || !spec.se || fx.afterMovie || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return undefined;
+    const ms = Number.isFinite(fx.ms) && fx.ms > 0 ? fx.ms : tacticsEnemyMotionMs(enemyId, fx.skill, 1000);
+    const hit = tacticsEnemyHitFrac(enemyId, fx.skill);
+    const hits = fx.skill === 'rush' ? [hit - 0.4, hit - 0.2, hit] : [hit];
+    const timers = [];
+    spec.se.forEach(([k, at]) => {
+      const src = RAID_FX_SE[k];
+      if (!src) return;
+      (at === 'hits' ? hits : [raidFxFrac(at, hit)]).forEach(f => {
+        timers.push(setTimeout(() => {
+          try {
+            Audio_.playSeFile(src);
+          } catch (e) {}
+        }, Math.round(ms * Math.max(0, f))));
+      });
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [fx, motion, enemyId]);
   if (!fx || !fx.skill || !motion || !geo) return null;
   const skill = fx.skill;
   const ms = Number.isFinite(fx.ms) && fx.ms > 0 ? fx.ms : tacticsEnemyMotionMs(enemyId, skill, 1000);
@@ -93783,6 +94143,7 @@ const TacticsEnemyStageFx = ({
   const shot = spec && spec[3] === 'shoot' ? spec[2] : isMoo && skill === 'sweep' ? '👊' : look.shot || null;
   const big = skill === 'special' || skill === 'allout' || isMoo;
   const santa = motion === 'santa';
+  const raidSpec = !lite && !raidFxOff && !afterMovie && RAID_FX_SKILLS[motion] ? RAID_FX_SKILLS[motion][skill] || null : null;
   const at = frac => `${Math.round(ms * Math.max(0, frac))}ms`;
   const {
     sx,
@@ -93901,7 +94262,13 @@ const TacticsEnemyStageFx = ({
       left: `${8 + k * 29 % 90}%`,
       animationDelay: at(0.18 + k * 0.07)
     }
-  }, santa ? '❄️' : '☄️')), santa && !lite && skill === 'sweep' && geo.all.map((t, k) => React.createElement("i", {
+  }, santa ? '❄️' : '☄️')), raidSpec && React.createElement(RaidFxLayer, {
+    spec: raidSpec,
+    geo: geo,
+    ms: ms,
+    hit: hit,
+    hits: hits
+  }), santa && !lite && !raidSpec && skill === 'sweep' && geo.all.map((t, k) => React.createElement("i", {
     key: `gas-${k}`,
     "data-santa-gas": true,
     style: {
@@ -96976,7 +97343,8 @@ function BattleScreen({
     isMoo: enemyIsMoo,
     enemyId: tacticsEnemyMotionKey(enemy),
     skillLabel: enemySkillName?.label || null,
-    lite: fxLoad === 'LIGHT'
+    lite: fxLoad === 'LIGHT',
+    raidFxOff: fxLoad === 'LIGHT' || fxLoad === 'MINIMAL'
   }), enemySkillName && !(enemyIsMoo && emSet && enemyAttackFx?.skill && TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill)) && ReactDOM.createPortal(React.createElement("div", {
     "data-battle-float": true,
     "data-enemy-skill-pill": true,
@@ -214841,8 +215209,6 @@ function AssistantLifeRoomBed({
       y0 = -0.22 * U - ex;
     const cx = pillow.left + ch0 / 2 + 2 + i * 14 - ex / 2,
       cy = pillow.top + pillow.h * 0.6 - cw0 / 2 - i * 6;
-    const fadeAt = `${((0.82 * ch0 + ex) / ch * 100).toFixed(1)}%`;
-    const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent)`;
     const imgLeft = r.left + cw / 2;
     const k = 1;
     const eyeOrigin = `${((box.l + box.r) / 2 * 100).toFixed(1)}% ${((box.t + (x.face.eye || 0.33) * (box.b - box.t)) * 100).toFixed(1)}%`;
@@ -214856,6 +215222,11 @@ function AssistantLifeRoomBed({
     const chinF = Number.isFinite(x.face.chin) ? x.face.chin : Math.min(1, eyeF + (eyeF - (x.face.top || 0)) * 0.9);
     const yAt = f => imgTop + (box.t + eyeF * (box.b - box.t)) * r.height + (f - eyeF) * vis * k - ch / 2;
     const S = Math.sin(78 * Math.PI / 180);
+    const chinPct = Math.max(30, Math.min(100, (yAt(chinF) + ch / 2) / ch * 100));
+    const fadeEnd = Math.min(100, chinPct + 2),
+      fadeStart = Math.min((0.82 * ch0 + ex) / ch * 100, fadeEnd - 7);
+    const fadeAt = `${fadeStart.toFixed(1)}%`;
+    const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent ${fadeEnd.toFixed(1)}%)`;
     return {
       x,
       i,
@@ -215130,9 +215501,9 @@ function AssistantLifeRoomBed({
       key: i,
       d: `M${X(x1)},${Y(y1)} Q${X((x1 + x2) / 2 + 0.02)},${Y((y1 + y2) / 2)} ${X(x2)},${Y(y2)}`,
       fill: "none",
-      stroke: "#000",
-      strokeOpacity: ".16",
-      strokeWidth: "3",
+      stroke: quilt[1],
+      strokeOpacity: ".22",
+      strokeWidth: "2",
       strokeLinecap: "round"
     })), React.createElement("path", {
       d: `M${X(0.18)},${Y(0.07)} C${X(0.26)},${Y(0.02)} ${X(0.36)},${Y(0.03)} ${X(0.42)},${Y(0.1)}`,
@@ -215362,7 +215733,8 @@ function AssistantLifeRoomScene({
     mN = team.length + miniN,
     rows = mN > 4 ? 2 : 1,
     perRow = Math.ceil(mN / rows);
-  const mBig = Math.round(Math.min(78, (W - 24) / Math.max(4, perRow) * 0.9, (H - dockH - floorY - 40) / (rows === 2 ? 1.9 : 1.15)));
+  const bedLow = floorY + 66;
+  const mBig = Math.round(Math.min(78, (W - 24) / Math.max(4, perRow) * 0.9, (H - dockH - floorY - 40) / (rows === 2 ? 1.9 : 1.15), asleep ? Math.max(24, (H - dockH - bedLow - 6) / (rows === 2 ? 1.62 : 1)) : 999));
   const calm = assistantLifeRoomCalm();
   const rvSlot = j => {
     const row = rows === 2 && j < perRow ? 0 : 1,
@@ -215372,7 +215744,7 @@ function AssistantLifeRoomScene({
     const span = W - 24,
       x = 12 + span / cnt * (k + 0.5) - s / 2 + (row === 1 && rows === 2 ? span / cnt / 4 : 0);
     const yTop = asleep ? floorY + 70 : floorY + 18;
-    const y = hero && !asleep ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0) : Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4)));
+    const y = hero && !asleep ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0) : asleep ? rows === 2 && row === 0 ? Math.max(bedLow, H - dockH - 6 - mBig - Math.round(s * 0.78)) : Math.max(bedLow, H - dockH - 6 - s - (rows === 2 ? 0 : Math.max(0, Math.round((H - dockH - bedLow - s - 6) * 0.35)))) : Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4)));
     const d = Math.round((j % 2 ? -1 : 1) * Math.min(28, span / cnt / 3));
     return {
       s,
@@ -247017,7 +247389,7 @@ function MsxScenarioSelect({
     "data-t": sc.name
   }, sc.name)), React.createElement("div", {
     className: "scn-goal"
-  }, "めざすは ", React.createElement("b", null, sc.badge))), React.createElement("div", {
+  }, "目指すは ", React.createElement("b", null, sc.badge))), React.createElement("div", {
     className: "scn-dt"
   }, many ? React.createElement("div", null, MSX_STORIES.map((x, i) => React.createElement("i", {
     key: x.id,
@@ -249189,7 +249561,7 @@ const MSX_DSC_TECH = Object.freeze({
   }),
   wise: Object.freeze({
     n: '見て覚える',
-    d: (T, k) => `いちばん低い能力にも ${Math.round(T.spill * k * 100)}%`
+    d: (T, k) => `1番低い能力にも ${Math.round(T.spill * k * 100)}%`
   }),
   hit: Object.freeze({
     n: '狙いすまし',
@@ -249251,7 +249623,7 @@ const MSX_DSC_SAY = Object.freeze({
     trust: 'はいっ! 任せてください!'
   }),
   after: Object.freeze({
-    hard: '弱音ひとつ吐かなかったな。えらいぞ笑',
+    hard: '弱音一つ吐かなかったな。えらいぞ笑',
     praise: 'いい顔になったな。褒められて伸びるタイプだ笑',
     trust: '…ほらな。やりゃできんじゃねぇか笑'
   }),
@@ -262093,20 +262465,20 @@ const MSX_AID_FEAT = Object.freeze({
     short: SUC => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,
     how: SUC => {
       const A = msxAidAx(SUC, 'mua');
-      return [`遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`, `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面の「キラキラ声援」の札で、声援の判子を押せる`, `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`, '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう'];
+      return [`遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`, `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面の「キラキラ声援」のボタンで、声援の判子を押せる`, `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`, '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう'];
     },
     pics: [['images/guide/monsuc-b3-mua-btn2.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']]
   }),
   atsu: Object.freeze({
     short: SUC => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
-    how: SUC => [`1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`, 'トレーニングの画面の「あつ流アレンジ」の札を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる', '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる', 'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる', 'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる'],
+    how: SUC => [`1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`, 'トレーニングの画面の「あつ流アレンジ」のボタンを押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる', '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる', 'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる', 'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる'],
     pics: [['images/guide/monsuc-b3-arr2.jpg', '上がる能力を選び直す']]
   }),
   kiki: Object.freeze({
     short: SUC => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
     how: SUC => {
       const A = msxAidAx(SUC, 'kiki');
-      return [`体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面の「一撃入魂」の札で、入魂の判子を押せる`, `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`, '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く', '休んで体力をためてから一気に伸ばす、メリハリのある育て方'];
+      return [`体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面の「一撃入魂」のボタンで、入魂の判子を押せる`, `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`, '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く', '休んで体力をためてから一気に伸ばす、メリハリのある育て方'];
     },
     pics: [['images/guide/monsuc-b3-kiki-btn2.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']]
   })

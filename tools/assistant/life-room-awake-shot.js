@@ -2,6 +2,7 @@
 //   node tools/assistant/life-room-awake-shot.js [出力先.png]
 //   SHOT_W=390(既定)/320 で画面の幅を変える。SHOT_IDS=mua,kiki で撮る助手を絞る
 //   SHOT_H=844(既定)/568 で画面の高さ。SHOT_FULL=1 で画面を下まで撮る(既定は上の 560px)。SHOT_MODE=alone(既定)/pair(2人で部屋)/away(留守)/sleep(寝ている) で場面を変える(見た目の決まりの手本・2026-12-05 r1205-028)
+//   SHOT_TEAM=6 … どの助手にもマスモンを6体持たせる(床の列が2段になる)
 //   SHOT_REV=<コミット> … ゲームの画面だけその版から配る(直す前を撮る。tools/browser/serve-rev.js)
 //   8人とも家で起きている(idle)様子にして、それぞれの大きな部屋の上の部分を撮り、4人×2段の1枚に並べる
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -42,6 +43,11 @@ const out = path.resolve(process.argv[2] || path.join(root, `docs/progress/assis
   await page.locator('[data-home-assistant-life]').click({ timeout: 20000 });
   await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(1500);
+  // SHOT_TEAM=N … どの助手にもマスモンを N 体(3〜6)持たせて、床の列が並んだ所を撮る(r1205 寝ている部屋の崩れ)
+  const TEAM = Number(process.env.SHOT_TEAM) || 0;
+  if (TEAM >= 3) console.log(await page.evaluate((n) => { const mons = Object.keys(ALL_PLAYER_MONSTERS).slice(0, n).map((k, i) => ({ monster: k, nick: ALL_PLAYER_MONSTERS[k].name || k, slot: i + 1, lv: 5, colors: [] }));
+    const made = {}, welcomed = {}; ['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'].forEach(id => { made[id] = mons; welcomed[id] = Object.fromEntries(mons.map(m => [m.monster, true])); }); ASSISTANT_MASMON_STORE.set({ ...ASSISTANT_MASMON_STORE.state, made, welcomed, draw: null }); return assistantLifeMasmonTeamOf('atsu').length; }, Math.min(6, TEAM)));
+  if (TEAM >= 3) await page.waitForTimeout(800);
   const shots = {};
   for (const id of IDS) {
     await page.locator(`[data-assistant-life-room="${id}"]`).first().click({ timeout: 4000 }).catch(() => console.log(`${id}: 部屋が押せない`));
@@ -50,13 +56,14 @@ const out = path.resolve(process.argv[2] || path.join(root, `docs/progress/assis
     if (process.env.SHOT_MORE === '1') { await page.locator('[data-assistant-life-room-more]').first().click({ timeout: 3000 }).catch(() => console.log(`${id}: もっと見るが押せない`)); await page.waitForTimeout(500); await page.evaluate(() => { const m = document.querySelector('[data-assistant-life-typed-room] [data-alu-main]'), b = document.querySelector('[data-assistant-life-room-acts]'); if (m && b) m.scrollTop += b.getBoundingClientRect().top - m.getBoundingClientRect().top - 8; }); await page.waitForTimeout(300); }
     // 主役の大きさ(見た目の決まり §0b-9: 画面の高さの 1/3 以上)。顔の長さ F から、見せている範囲(頭の上の余白 0.55 + 体 1.8 + 下へ広げた 0.6 = 顔の長さ U の 2.95 個ぶん・U = F × 2.63)を出す
     if (process.env.SHOT_MEASURE === '1') { const fs2 = await page.locator('[data-assistant-life-roomview-person]').evaluateAll(els => els.map(e => Number(e.getAttribute('data-assistant-life-roomview-face')) || 0)); const sc = await page.locator('[data-assistant-life-roomview]').first().boundingBox().catch(() => null); console.log(`${id}: 顔の長さ ${fs2.join('・')}px → 助手の見えている高さ ${fs2.map(f => Math.round(f * 2.63 * 2.95)).join('・')}px(画面 ${VH}px の ${fs2.map(f => Math.round(f * 2.63 * 2.95 / VH * 100)).join('・')}%)・場面の絵の高さ ${sc ? Math.round(sc.height) : '?'}px(${sc ? Math.round(sc.height / VH * 100) : '?'}%)`); }
+    if (TEAM) console.log(id, 'マスモン', await page.locator('[data-assistant-life-roomview-masmon]').count());
     shots[id] = await page.screenshot({ clip: { x: 0, y: 0, width: W, height: FULL ? VH : 560 } });
     await page.locator('[data-assistant-life-roomview-close]').first().click({ timeout: 3000 }).catch(() => page.mouse.click(20, 60));
     await page.waitForTimeout(600);
   }
   await page.close();
   const sheet = await browser.newPage({ viewport: { width: 1800, height: 900 }, deviceScaleFactor: 1 });
-  const cw = 300;
+  const cw = Number(process.env.SHOT_CW) || 300;
   const cell = (id) => `<div><div style="color:#cbd5e1;font:bold 15px sans-serif;margin-bottom:4px">${id}</div><img src="data:image/png;base64,${shots[id].toString('base64')}" style="width:${cw}px;display:block;border-radius:6px"></div>`;
   await sheet.setContent(`<body style="margin:0;background:#111"><div id="all" style="display:inline-block;padding:14px"><div style="color:#fff;font:bold 18px sans-serif;margin-bottom:10px">部屋に入った画面(${MODE === 'pair' ? '2人' : MODE === 'away' ? '留守' : MODE === 'sleep' ? '寝ている' : '起きているとき'})・${W}×${VH}</div><div style="display:grid;grid-template-columns:repeat(4,${cw}px);gap:14px">${IDS.map(cell).join('')}</div></div></body>`);
   await sheet.waitForTimeout(500);
