@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 747b46da93e2d71b
+// source-sha256: 60a89a8d321646d0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -207173,7 +207173,7 @@ function AssistantLifeRoomSheet({
     };
     const distant = !!(w && w.reason === 'distance');
     const talk = {
-      label: asleep ? '💤 そっと話しかける' : `💬 ${who.name}と話す`,
+      label: asleep ? 'そっと話しかける' : `${who.name}と話す`,
       on: () => onInvite(id),
       disabled: distant,
       why: distant ? 'いまは遠くにいて声が届きません' : ''
@@ -207374,7 +207374,7 @@ function AssistantLifeRoomSheet({
     }, React.createElement(AluBtn, {
       onClick: () => onChat(id, follow),
       "data-assistant-life-room-follow-chat": true
-    }, "💬 おしゃべりする"), React.createElement(AluBtn, {
+    }, "おしゃべりする"), React.createElement(AluBtn, {
       onClick: () => onFollowDone && onFollowDone(),
       "data-assistant-life-room-follow-bye": true
     }, "またね"))) : null;
@@ -207397,21 +207397,17 @@ function AssistantLifeRoomSheet({
     }, React.createElement("div", {
       className: "alu-n"
     }, "詳しく"), React.createElement(AluRow, {
-      pic: "🤝",
       text: `友情Lv ${friends.map(f => `${assistantLifeName(f.id)} Lv${f.lv}`).join('・')}`,
       note: "1番仲のいい3人"
     }), sess ? React.createElement(AluRow, {
-      pic: "🎵",
       text: `セッションLv${sess.level}`,
       note: `一緒に ${sess.lives}回`
     }) : null, rhythm ? React.createElement(AluRow, {
-      pic: "🕰",
       text: rhythm.replace(/^🕰 /, ''),
       note: ""
     }) : null, typeof AssistantLifeRoomTypedLikes === 'function' && React.createElement(AssistantLifeRoomTypedLikes, {
       id: id
     }), typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function' && React.createElement(AluRow, {
-      pic: "📒",
       text: "育成ノート",
       note: "予定を組む・疲れとストレスを見る",
       action: React.createElement(AluBtn, {
@@ -207427,7 +207423,6 @@ function AssistantLifeRoomSheet({
       }
     }, "今日あったこと"), items.length ? items.map((x, i) => React.createElement(AluRow, {
       key: i,
-      pic: "📝",
       text: x.text,
       note: x.t
     })) : React.createElement("div", {
@@ -207448,7 +207443,8 @@ function AssistantLifeRoomSheet({
       onPerson: null,
       onMasmon: onMasmon ? () => onMasmon(id) : null,
       dock: null,
-      layoutWho: layoutOn ? id : null
+      layoutWho: layoutOn ? id : null,
+      hero: true
     }) : null;
     const canGiveAny = !give.disabled;
     return React.createElement("div", {
@@ -207491,7 +207487,7 @@ function AssistantLifeRoomSheet({
       result: typed.result,
       onResultClose: typed.onResultClose,
       nextAfter: canGiveAny ? {
-        label: '🎁 贈る',
+        label: '贈る',
         on: give.on
       } : null
     }), furnOpen && typeof AssistantLifeFurnSheet === 'function' && React.createElement(AssistantLifeFurnSheet, {
@@ -211178,8 +211174,8 @@ const AssistantLifeRoomTypedRow = ({
   why = ''
 }) => {
   const off = disabled || typeof on !== 'function';
+  const gainText = String(gain || '').replace(/🤝💗\+?/, '友情+').replace(/💗\+?/, '仲良し度+').replace(/🤝\+?/, '友情+');
   return React.createElement(AluRow, {
-    pic: icon,
     text: label,
     note: off && why ? why : sub,
     action: React.createElement(AluBtn, {
@@ -211187,7 +211183,9 @@ const AssistantLifeRoomTypedRow = ({
       disabled: off,
       "data-assistant-life-room-act": k,
       "data-assistant-life-room-do": k
-    }, go, gain && !off ? ` ${gain}` : '')
+    }, go, gainText && !off ? React.createElement("span", {
+      className: "gain"
+    }, gainText) : null)
   });
 };
 function AssistantLifeRoomTyped({
@@ -211231,6 +211229,10 @@ function AssistantLifeRoomTyped({
   const hour = typeof timeOfDayJstParts === 'function' ? timeOfDayJstParts(Date.now()).h : new Date().getHours();
   const head = React.createElement("div", {
     className: "alu-card",
+    style: {
+      flex: 'none',
+      padding: '6px 12px'
+    },
     "data-assistant-life-room-head": true,
     "data-assistant-life-bond-road": lv != null ? lv : undefined
   }, React.createElement("div", {
@@ -211243,7 +211245,9 @@ function AssistantLifeRoomTyped({
     }
   }, lv != null ? React.createElement("span", {
     className: "alu-nw"
-  }, "💗 仲良し度 ", React.createElement("b", null, "Lv", lv)) : null, lv != null ? React.createElement("span", {
+  }, "仲良し度 ", React.createElement("b", {
+    className: "alu-h"
+  }, "Lv", lv)) : null, lv != null ? React.createElement("span", {
     className: "alu-n alu-nw",
     "data-assistant-life-bond-road-remain": next ? next.remain : undefined
   }, next ? `あと ${next.remain} で Lv${next.level}` : '1番上まで来ました') : null, React.createElement(AluCond, {
@@ -211253,15 +211257,37 @@ function AssistantLifeRoomTyped({
   })), statusLine ? React.createElement("div", {
     className: "alu-n",
     style: {
-      marginTop: 2
+      marginTop: 0,
+      minHeight: 30,
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      alignContent: 'center',
+      gap: '0 12px'
     },
     "data-assistant-life-room-where": true
-  }, String(statusLine).split(' · ').map((x, i) => React.createElement(React.Fragment, {
-    key: i
-  }, i ? React.createElement(React.Fragment, null, ' · ', React.createElement("wbr", null)) : null, React.createElement("span", {
+  }, String(statusLine).split(' · ').map(x => x.replace(/^[^\p{L}\p{N}(]+/u, '')).filter(Boolean).map((x, i) => React.createElement("span", {
+    key: i,
     className: "alu-nw"
-  }, x)))) : null);
+  }, x))) : null);
   const playable = play.filter(p => !p.disabled && typeof p.on === 'function');
+  const plate = typeof PlateButton === 'function';
+  const Sub = ({
+    gain = '',
+    children,
+    ...rest
+  }) => plate ? React.createElement(PlateButton, _extends({
+    thin: true,
+    wide: true,
+    gain: gain
+  }, rest), children) : React.createElement(AluBtn, _extends({
+    className: "alu-btn quiet",
+    style: {
+      width: '100%'
+    }
+  }, rest), children, gain ? React.createElement("span", {
+    className: "gain"
+  }, gain) : null);
   let resultNode = null;
   if (result) {
     const now = typeof assistantLifeSceneSnap === 'function' ? assistantLifeSceneSnap(result.ids) : {
@@ -211290,7 +211316,7 @@ function AssistantLifeRoomTyped({
         nextAfter.on();
       }
     } : {
-      label: '🏡 部屋に戻る',
+      label: '部屋に戻る',
       onClick: onResultClose
     };
     resultNode = React.createElement("div", {
@@ -211304,8 +211330,8 @@ function AssistantLifeRoomTyped({
     }));
   }
   const playSheet = playOpen ? React.createElement(AluSheet, {
-    title: `🎉 ${who.name}を誘う`,
-    gain: "💗 仲良し度 · ごほうび",
+    title: `${who.name}を誘う`,
+    gain: "仲良し度・ごほうび",
     onClose: () => setPlayOpen(false)
   }, play.map(p => React.createElement(AssistantLifeRoomTypedRow, _extends({
     key: p.k
@@ -211316,9 +211342,12 @@ function AssistantLifeRoomTyped({
     } : null
   })))) : null;
   const sceneFn = box => React.createElement("div", {
-    style: {
+    style: box.wide ? {
       position: 'relative',
-      height: box.wide ? '100%' : Math.max(240, Math.round(box.h / 0.42 * 0.36))
+      height: '100%'
+    } : {
+      position: 'absolute',
+      inset: 0
     },
     "data-assistant-life-roomview-typed-scene": true
   }, scene);
@@ -211335,14 +211364,31 @@ function AssistantLifeRoomTyped({
     tabs: tabs,
     head: head,
     scene: sceneFn,
+    sceneFill: 0.44,
     overlay: resultNode || playSheet || overlay,
     "data-assistant-life-typed-room": id
-  }, rel, follow, React.createElement(AluGo, {
+  }, rel, follow, plate ? React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      minHeight: 50,
+      flex: 'none'
+    },
+    gain: talk.disabled ? '' : '仲良し度+',
+    onClick: talk.on,
+    disabled: !!talk.disabled,
+    "data-alu-go": true,
+    "data-assistant-life-room-act": "invite",
+    "data-assistant-life-room-do": "invite"
+  }, talk.label) : React.createElement(AluGo, {
     onClick: talk.on,
     disabled: !!talk.disabled,
     "data-assistant-life-room-act": "invite",
     "data-assistant-life-room-do": "invite"
-  }, talk.label, talk.disabled ? '' : ' · 💗+'), talk.disabled && talk.why ? React.createElement("div", {
+  }, talk.label, talk.disabled ? null : React.createElement("span", {
+    className: "gain"
+  }, "仲良し度+")), talk.disabled && talk.why ? React.createElement("div", {
     className: "alu-n",
     style: {
       marginTop: -4
@@ -211354,45 +211400,42 @@ function AssistantLifeRoomTyped({
       gap: 8
     },
     "data-assistant-life-room-acts": true
-  }, React.createElement(AluBtn, {
+  }, React.createElement(Sub, {
     onClick: give.on,
     disabled: !!give.disabled,
     "data-assistant-life-room-act": give.k,
     "data-assistant-life-room-do": give.k,
-    style: {
-      width: '100%'
-    }
-  }, "🎁 贈る", give.disabled ? '' : ' 💗+'), React.createElement(AluBtn, {
+    gain: give.disabled ? '' : '仲良し度+'
+  }, "贈る"), React.createElement(Sub, {
     onClick: () => setPlayOpen(true),
     disabled: !playable.length,
     "data-assistant-life-room-act": "play",
     "data-assistant-life-room-do": "play",
-    style: {
-      width: '100%'
-    }
-  }, "🎉 誘う", playable.length ? ' ごほうび' : '')), give.disabled && give.why ? React.createElement("div", {
+    gain: playable.length ? 'ごほうび' : ''
+  }, "誘う")), give.disabled && give.why ? React.createElement("div", {
     className: "alu-n",
     style: {
       marginTop: -4
     }
-  }, "🎁 ", give.why) : null, hot ? React.createElement("div", {
+  }, "贈る: ", give.why) : null, hot ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-room-hot": true
   }, hot) : null, React.createElement("div", {
-    className: "alu-card",
-    "data-assistant-life-room-do-list": true
-  }, React.createElement(AluBtn, {
+    style: {
+      flex: 'none'
+    }
+  }, React.createElement(Sub, {
     onClick: toggleMore,
     "aria-expanded": open,
-    "data-assistant-life-room-more": true,
-    style: {
-      width: '100%'
-    }
-  }, open ? 'もっと見る ▲' : `もっと見る ▼ ${more.map(m => m.short).filter(Boolean).join('・')}`), open ? React.createElement("div", {
+    "data-assistant-life-room-more": true
+  }, open ? '閉じる ▲' : 'もっと見る ▼')), open ? React.createElement("div", {
+    className: "alu-card",
+    "data-assistant-life-room-do-list": true
+  }, React.createElement("div", {
     "data-assistant-life-room-more-list": true
   }, more.map(m => React.createElement(AssistantLifeRoomTypedRow, _extends({
     key: m.k
-  }, m))), details) : null));
+  }, m))), details)) : null);
 }
 function AssistantLifeRoomTypedLikes({
   id
@@ -211411,7 +211454,6 @@ function AssistantLifeRoomTypedLikes({
   return React.createElement("div", {
     "data-assistant-life-gift-likes": id
   }, React.createElement(AluRow, {
-    pic: "🎁",
     text: "贈り物の好み",
     note: `${gifts.length}種類のうち ${known} 分かった`,
     action: hint ? React.createElement(AluBtn, {
@@ -211423,7 +211465,7 @@ function AssistantLifeRoomTypedLikes({
     style: {
       marginBottom: 4
     }
-  }, "💡 ", hint.t) : null, React.createElement("div", {
+  }, hint.t) : null, React.createElement("div", {
     style: {
       display: 'flex',
       flexWrap: 'wrap',
@@ -211448,7 +211490,6 @@ function AssistantLifeRoomTypedCheki({
   return React.createElement("div", {
     "data-assistant-life-cheki": id
   }, React.createElement(AluRow, {
-    pic: "📸",
     text: `チェキ ${days.length}枚`,
     note: `1番新しい日 ${String(days[days.length - 1]).slice(5).replace('-', '/')}`
   }));
@@ -213985,14 +214026,19 @@ const assistantLifeRoomPlace = (x, F, topY, cx) => {
     U
   };
 };
-const assistantLifeRoomStandLayout = (items, W, usable, deskTop, land, bed = false) => {
+const assistantLifeRoomStandLayout = (items, W, usable, deskTop, land, bed = false, hero = false) => {
   const n = items.length;
   if (!n || items.some(x => !x.box)) return null;
   const D = ASSISTANT_LIFE_ROOM_STAND_DEF;
   const span = W * (land ? 0.8 : 0.86),
     sw = span / n,
     x0 = (W - span) / 2;
-  let F = Math.min(usable * {
+  let F = hero ? Math.min(usable * {
+    1: 0.105,
+    2: 0.105,
+    3: 0.092,
+    4: 0.082
+  }[Math.min(4, n)], W * 0.115) : Math.min(usable * {
     1: 0.07,
     2: 0.07,
     3: 0.062,
@@ -215144,7 +215190,8 @@ function AssistantLifeRoomScene({
   padLeft = 0,
   layoutWho = null,
   layoutEdit = null,
-  layoutItems = null
+  layoutItems = null,
+  hero = false
 }) {
   const ref = React.useRef(null);
   const [size, setSize] = React.useState({
@@ -215179,9 +215226,9 @@ function AssistantLifeRoomScene({
     h: H
   } = size;
   const dockH = dock ? land ? 96 : 104 : 0;
-  const topH = land ? 46 : 64;
+  const topH = hero ? 12 : land ? 46 : 64;
   const usable = Math.max(200, H - dockH - topH);
-  const floorY = topH + Math.round(usable * (land ? 0.58 : 0.56));
+  const floorY = topH + Math.round(usable * (hero ? 0.6 : land ? 0.58 : 0.56));
   const night = look === 'night',
     evening = look === 'evening';
   const n = Math.max(1, Math.min(4, people.length));
@@ -215225,7 +215272,7 @@ function AssistantLifeRoomScene({
   const lay = assistantLifeRoomStandLayout(standItems.map(x => ({
     ...x,
     box: boxes[x.src]
-  })), W, usable, deskTop, land, people.length > 0 && people.every(x => sleepIds.includes(x)));
+  })), W, usable, deskTop, land, people.length > 0 && people.every(x => sleepIds.includes(x)), hero);
   const asleep = people.length > 0 && people.every(x => sleepIds.includes(x));
   const frontKind = asleep ? 'bed' : ASSISTANT_LIFE_ROOM_FRONT[id] || 'desk';
   const frontW = Math.min(W - 24, lay ? Math.round(Math.max(...lay.map(p => p.cx + p.w / 2)) - Math.min(...lay.map(p => p.cx - p.w / 2)) + 60) : Math.round(W * 0.6));
@@ -215253,7 +215300,7 @@ function AssistantLifeRoomScene({
     const span = W - 24,
       x = 12 + span / cnt * (k + 0.5) - s / 2 + (row === 1 && rows === 2 ? span / cnt / 4 : 0);
     const yTop = asleep ? floorY + 70 : floorY + 18;
-    const y = Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4)));
+    const y = hero && !asleep ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0) : Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4)));
     const d = Math.round((j % 2 ? -1 : 1) * Math.min(28, span / cnt / 3));
     return {
       s,
@@ -215489,7 +215536,37 @@ function AssistantLifeRoomScene({
     geom: layoutGeom,
     front: true,
     onTip: layoutEdit ? null : setTip
-  }), away && React.createElement("div", {
+  }), away && hero && (() => {
+    const aw = assistantById(id),
+      plain = t => String(t || '').replace(/^[^\p{L}\p{N}]+/u, '');
+    return React.createElement("div", {
+      className: "absolute flex items-center gap-3 rounded-2xl border border-[#3b3566] bg-[#151130] p-3 text-left",
+      style: {
+        left: '50%',
+        top: Math.round((topH + floorY) / 2 + usable * 0.08),
+        transform: 'translate(-50%,-50%)',
+        width: 'max-content',
+        maxWidth: 'calc(100% - 24px)'
+      },
+      "data-assistant-life-roomview-away": true,
+      "data-assistant-life-roomview-away-hero": true
+    }, aw && typeof AssistantFace === 'function' ? React.createElement(AssistantFace, {
+      who: aw,
+      size: W < 340 ? 64 : 88,
+      accent: aw.accent || '#f472b6'
+    }) : null, React.createElement("div", {
+      className: "min-w-0"
+    }, React.createElement("p", {
+      className: "text-[11px] font-bold leading-tight text-slate-300"
+    }, "お出かけ中"), React.createElement("p", {
+      className: "whitespace-nowrap text-[16px] font-black leading-snug text-white"
+    }, plain(away.title)), away.sub && React.createElement("p", {
+      className: "text-[11px] font-bold leading-snug text-slate-300",
+      style: {
+        wordBreak: 'auto-phrase'
+      }
+    }, away.sub)));
+  })(), away && !hero && React.createElement("div", {
     className: "absolute rounded-2xl border-2 border-pink-300 bg-slate-950/90 px-3 py-2 text-left",
     style: {
       top: topH + 10,
@@ -217065,15 +217142,21 @@ const ALU_CSS = `
 .alu[data-alu-wide="1"] .alu-scene{flex:1.35 1 0;min-width:0;align-self:stretch;margin-bottom:12px}
 .alu[data-alu-wide="1"] .alu-main{flex:1 1 0;padding:0 0 12px;max-width:560px}
 .alu-tabs{flex:none;display:flex;box-sizing:content-box!important;height:56px;background:#151130;border-top:1px solid #3b3566;padding-bottom:var(--alu-sab,var(--mh-sa-bottom,0px));padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}
-.alu-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:none;border:0;color:#cbd5e1;font-size:11px;font-weight:900;white-space:nowrap}
-.alu-tabs button i{font-style:normal;font-size:16px;line-height:1.2}
-.alu-tabs button.on{background:linear-gradient(90deg,#f472b6,#fb923c);color:#fff}
+.alu-tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:none;border:0;border-top:3px solid transparent;color:#cbd5e1;font-size:13px;font-weight:900;white-space:nowrap}
+.alu-tabs button.on{background:#2a2350;border-top-color:#f472b6;color:#fff}
 .alu-card{background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:10px 12px}
+.alu-card:empty{display:none}
 .alu-card.gold{border-color:#fde047;background:linear-gradient(180deg,#3b2f12,#1e1a36)}
 .alu .alu-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:120px;min-height:52px;padding:8px 14px;border:0;border-radius:999px;
   background:linear-gradient(90deg,#f472b6,#fb923c);box-shadow:0 4px 0 #9d174d66;color:#fff;font-size:16px;font-weight:900;text-align:center;line-height:1.3}
+.alu .alu-go .gain,.alu .alu-btn .gain{font-size:11px;font-weight:900;opacity:.85}
+.alu .alu-go:active,.alu .alu-btn:active{transform:translateY(2px)}
 .alu .alu-go:disabled{filter:grayscale(.8);opacity:.6}
 .alu .alu-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:64px;padding:6px 12px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e1b4b !important;font-size:13px;font-weight:900;white-space:nowrap}
+/* 板のボタン(41-game-buttons.jsx の PlateButton・見た目の決まり §3)を .alu の中で使うとき、上の「.alu button{font:inherit;color:inherit}」に字の大きさと色を消されないようにする */
+.alu button.mhg-plate{font-size:16px;font-weight:900;line-height:1;color:var(--pl-ink)}
+.alu button.mhg-plate.thin{font-size:13px}
+.alu .alu-btn.quiet{background:#2b3348;border-color:#475569;color:#fff !important}
 .alu-row{display:flex;align-items:center;gap:10px;min-height:56px}
 .alu-row .pic{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#312e5a;display:grid;place-items:center;font-size:20px}
 .alu-row .tx{flex:1;min-width:0}
@@ -217223,7 +217306,7 @@ const AluTabBar = ({
   "data-alu-tab": t.key,
   "data-assistant-life-icon": t.key,
   onClick: () => onTab && onTab(t.key)
-}, React.createElement("i", null, cardIconNode(t.icon, 16)), t.label)));
+}, t.label)));
 const AluFrame = ({
   title,
   onBack,
@@ -217235,6 +217318,7 @@ const AluFrame = ({
   head,
   scene,
   sceneH = 300,
+  sceneFill = 0,
   children,
   overlay,
   ...rest
@@ -217274,7 +217358,9 @@ const AluFrame = ({
   }, head || null, !wide && scene ? React.createElement("div", {
     className: "alu-scene",
     "data-alu-scene": true,
-    style: fit ? undefined : {
+    style: sceneFill ? {
+      flex: `1 0 ${Math.round((frameH || 600) * sceneFill)}px`
+    } : fit ? undefined : {
       height: sceneHeight
     }
   }, frameW ? sceneNode : null) : null, children)), React.createElement(AluTabBar, {
@@ -217314,9 +217400,9 @@ const AluRow = ({
 }) => React.createElement("div", {
   className: "alu-row",
   "data-alu-row": true
-}, React.createElement("div", {
+}, pic != null ? React.createElement("div", {
   className: "pic"
-}, pic), React.createElement("div", {
+}, pic) : null, React.createElement("div", {
   className: "tx"
 }, React.createElement("div", {
   className: "alu-t"
