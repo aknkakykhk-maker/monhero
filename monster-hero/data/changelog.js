@@ -34,6 +34,16 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // Thunderbolt・Almagest の流れの速さの演出を穏やかに(2026-12-05 社長「急に通り過ぎるぐらい…さすがにおかしくない？」・台帳 r1205-062)。ノーツ・判定は変えていない
+  {
+    date: "2026-12-05 22:16", type:'update', group:'rhythm', status:'new',
+    title:'Thunderbolt・Almagest の流れを見やすくしました',
+    items:[
+      'Thunderbolt・Almagest の流れの速さの変化を、見やすく穏やかにしました。',
+      '途中で止まって奥から一気に来る所や、一瞬戻る所をなくし、何小節かかけてだんだん速く・遅くなるだけにしました。',
+      'ノーツの位置・数・叩くタイミング・レベルは変わりません。',
+    ],
+  },
   // マスモンの詳細の技の説明(2026-12-05 社長「スペース空いてるから覚えかたまで1画面で出して」)。見た目だけ
   {
     date: "2026-12-05 21:36", type:'update', group:'success', title:'マスモンの詳細で、技の覚え方まで送らずに見えるようになりました', status:'new',
@@ -244,12 +254,12 @@ const CHANGELOG = [
   },
   // 新曲「Thunderbolt」「Almagest」(2026-12-05 社長・台帳 r1205-001。どちらもボス曲で Almagest が上位・流れの速さが変わる譜面。ビートP500・HELL あり)
   {
-    date: "2026-12-05 09:12", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-05 09:12", seenAliases:['content-zme4ag'], type:'content', group:'rhythm', status:'new',
     title:'新曲「Almagest」を追加しました',
     image:'images/song-art/almagest.jpg?v=334001de7163',
     items:[
       'モンヒロビートに「Almagest」（1分40秒・BPM 178）を追加しました。',
-      '同時に入った「Thunderbolt」よりさらに手ごわい、上位のボス曲です。流れてくるノーツが曲に合わせて止まったり、戻ったり、速さが変わったりします。',
+      '同時に入った「Thunderbolt」よりさらに手ごわい、上位のボス曲です。流れてくるノーツの速さが、曲に合わせてだんだん変わります。',
       'レベルは EASY Lv.11 ／ NORMAL Lv.15 ／ HARD Lv.22 ／ EXPERT Lv.38 ／ MASTER Lv.53 ／ HELL Lv.73 です。',
       'ノーツ数は 255 ／ 315 ／ 381 ／ 526 ／ 588 ／ 613 です。',
       'この曲はビートP500で買って遊びます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
@@ -257,12 +267,12 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_almagest_v1', type:'content' },
   },
   {
-    date: "2026-12-05 09:12", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-05 09:12", seenAliases:['content-z6fv7x'], type:'content', group:'rhythm', status:'new',
     title:'新曲「Thunderbolt」を追加しました',
     image:'images/song-art/thunderbolt.jpg?v=4cb2348d659a',
     items:[
       'モンヒロビートに「Thunderbolt」（2分4秒・BPM 188）を追加しました。',
-      '流れてくるノーツが曲に合わせて止まったり、速さが変わったりするボス曲の譜面です。',
+      '流れてくるノーツの速さが、曲に合わせてだんだん変わるボス曲の譜面です。',
       'レベルは EASY Lv.10 ／ NORMAL Lv.12 ／ HARD Lv.18 ／ EXPERT Lv.28 ／ MASTER Lv.39 ／ HELL Lv.62 です。',
       'ノーツ数は 281 ／ 322 ／ 444 ／ 522 ／ 641 ／ 656 です。',
       'この曲はビートP500で買って遊びます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',

@@ -11,6 +11,9 @@
 //    観戦用の位置 rhythmScrollLocal が、演奏画面の rhythmScrollPos と全譜面・全組で一致し、表の無い譜面は null。レーンがそれを使っている
 // ⑤ 変動の口を使った譜面(scrollFx を持つ)は、演出の時刻が読めて種類が正しく、区間が重ならない
 // ⑦ 止まる所だけ 0.15秒で滑らかに・一気に来る所の勢いは今のまま・描くための時計(2026-12-05 r1205-020)
+// ⑧ 新しい曲の流れの演出は穏やかに(2026-12-05 r1205-062 社長「急に通り過ぎる」「こんなふざけた譜面つくるな」・手本 Sheriruth・Grievous Lady)。
+//    使ってよいのは ease だけ(stop・rush・backHold・back・speed は使わない)・ease は最短1小節・速さは 0.7〜1.5 倍・前の速さから段差なくつなぐ。
+//    最後のノーツのあとの減速(0.1 まで)だけは短くてよい。手書きの表(scrollChanges)も新しい曲では使わない。既存の例外は FX_CALM_EXISTING
 //   node tools/mode/rhythm-scroll-fx-check.js
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -145,6 +148,41 @@ ok('③ 1コマで動く量が道の25%以下',worstFrame<=LIMIT_PER_FRAME,`最�
   C.reset();
   const play=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/30-rhythm-play.jsx'),'utf8');
   ok('⑦ 演奏画面は描く時刻だけを描くための時計で出す(判定は songTimeMs)',/visualTime=RHYTHM_VISUAL_CLOCK\.tick\(songTimeMs,frameNowMs\)/.test(play));
+}
+// ⑧ 新しい曲の流れの演出は穏やかに(r1205-062)。既存の例外は社長に聞く(2026-12-05 時点で同じ演出を使っている公開中の曲・今回は触らない)
+const FX_CALM_EXISTING=new Set(['sheriruth','grievous_lady','evans','lamia','three_y_three_s','nnrt']);
+const FX_CALM={kinds:new Set(['ease']),min:.7,max:1.5,endMin:.1};
+{
+  const bySong=new Map();for(const [id,d,c] of charts){if(!bySong.has(id))bySong.set(id,[]);bySong.get(id).push([d,c]);}
+  const barMs=id=>{try{const t=fs.readFileSync(path.join(ROOT,`tools/mode/authoring/${id}-v3-audio.json`),'utf8').slice(0,20000);const m=/"bpm":\s*([\d.]+)/.exec(t);const bpm=m?Number(m[1]):NaN;return bpm>40&&bpm<400?240000/bpm:1200;}catch(_){return 1200;}};
+  let calm=0;
+  for(const [id,list] of bySong){
+    if(FX_CALM_EXISTING.has(id))continue;
+    calm++;
+    const fxc=list.find(([,c])=>Array.isArray(c.scrollFx));
+    ok(`⑧ ${id}: 手書きの速さの表ではなく変動の口(scrollFx)で書く`,!!fxc&&list.every(([,c])=>Array.isArray(c.scrollFx)));
+    if(!fxc)continue;
+    const lastNote=Math.max(...list.flatMap(([,c])=>c.notes.map(n=>Math.max(Number(n.timeMs)||0,Number(n.endTimeMs)||0))));
+    const bar=barMs(id),beat=bar/4;
+    const items=fxc[1].scrollFx.map(f=>({...f,at:R.rhythmScrollFxMs(f.at),len:Number(f.len)||0})).sort((a,b)=>a.at-b.at);
+    const bad=items.filter(f=>!FX_CALM.kinds.has(f.kind));
+    ok(`⑧ ${id}: 止まる・一気に来る・戻る・段差(stop・rush・backHold・back・speed)を使わない`,!bad.length,bad.map(f=>`${f.kind}@${f.at}`).join(' '));
+    let cur=1;const errs=[];
+    for(const f of items.filter(f=>f.kind==='ease')){
+      const from=Number.isFinite(Number(f.from))?Number(f.from):1,to=Number(f.to),ending=f.at>=lastNote;
+      if(Math.abs(from-cur)>1e-9)errs.push(`${f.at}ms 前の速さ${cur}から段差(from ${from})`);
+      if(!ending){
+        if(f.len<bar*.98)errs.push(`${f.at}ms 短すぎる(${f.len}ms・1小節 ${Math.round(bar)}ms)`);
+        if(!(to>=FX_CALM.min&&to<=FX_CALM.max)||!(from>=FX_CALM.min&&from<=FX_CALM.max))errs.push(`${f.at}ms 幅が${FX_CALM.min}〜${FX_CALM.max}倍の外(${from}→${to})`);
+        if(Math.abs(to-from)>Math.min(from,to)*(f.len/beat))errs.push(`${f.at}ms 1拍で倍以上変わる`);
+        if(f.hold)errs.push(`${f.at}ms hold で終わりの速さを書いていない`);
+      }else if(!(to>=FX_CALM.endMin))errs.push(`${f.at}ms 終わりの減速は0ではなく${FX_CALM.endMin}以上`);
+      cur=to;
+    }
+    ok(`⑧ ${id}: ease は最短1小節・${FX_CALM.min}〜${FX_CALM.max}倍・段差なし(最後のノーツの後の減速だけ短くてよい)`,!errs.length,errs.slice(0,4).join(' / '));
+  }
+  ok('⑧ 穏やかな演出の決まりで見る曲がある(Thunderbolt・Almagest から)',calm>=2,`${calm}曲`);
+  ok('⑧ 既存の例外が実在の曲',[...FX_CALM_EXISTING].every(id=>bySong.has(id)),[...FX_CALM_EXISTING].filter(id=>!bySong.has(id)).join(','));
 }
 console.log(failed?`NG ${failed}件`:`OK: 速さの表 ${charts.length}譜面・ノーツ速度1〜12(公開中の既知の早触れ ${known}件・1コマの最大 ${(worstFrame*100).toFixed(1)}%)`);
 process.exit(failed?1:0);
