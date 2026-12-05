@@ -2,6 +2,8 @@
 // モンサク β3 あつの「アシモン強化」の案の試算(r1205-018・2026-12-05 クラフト)。資料 docs/progress/monsuc-atsu-asimon-2026-12-05/README.md
 //   node tools/success/monsuc-atsu-asimon-sim.js                  … 既定 30育成 × 種4つ × 編成2種(物差しは monsuc-aid3-compare-sim.js と同じ)
 //   node tools/success/monsuc-atsu-asimon-sim.js --runs 10 --only A1,B1
+// ★2026-12-05 案C(弟子入り・合わせ3つ)は芯に入った(DISCIPLE・dscOf)。この道具の「now」行は芯のまま(弟子入り込み)なので、
+//   案どうしを比べ直すときは芯の弟子を切る差し口を足すこと(いまは案を決めたときの記録として残す)。
 // ★芯は書き換えない。読み込みの中だけで芯の文字に差し口を足し、globalThis.__AS で案を切り替える。
 //   差し口が効くのは あつ流アレンジの印(ar3 = 1)がある あつの育成だけ。あつ流アレンジ・朝の積み重ね(AX3.atsu)はそのまま残す。
 // 案の形(育成の中だけで強くなる。子の記録・アシスト能力には何も足さない。号令=来ていない子を呼ぶ は無し):
@@ -31,7 +33,7 @@ const PATCHES = [
   // 3. トレーニングのたびに指導・弟子Lv・指導券を進める(伸びの計算の前。この回の伸びは前の★のまま)
   ['        s.hirameki = false;\n        const R = RESULTS[res];', '        s.hirameki = false;\n        const R = RESULTS[res];\n        globalThis.__asTrain(s, card);'],
   // 4. 朝の積み重ねの付き始め
-  ['1 + (atsuT(s) && num(s.trainXp[ck]) > 0 ? AX3.atsu.xp : 0)', '1 + (atsuT(s) && num(s.trainXp[ck]) > num(globalThis.__AS && globalThis.__AS.xp0) ? AX3.atsu.xp : 0)'],
+  ['1 + (atsuT(s) && num(s.trainXp[ck]) > AX3.atsu.from ? AX3.atsu.xp : 0)', '1 + (atsuT(s) && num(s.trainXp[ck]) > (globalThis.__AS ? num(globalThis.__AS.xp0) : AX3.atsu.from) ? AX3.atsu.xp : 0)'],
   // 5. あつ流アレンジの割合
   ['const shares = arr ? ARRANGE.shares :', 'const shares = arr ? ((globalThis.__AS && globalThis.__AS.shares) || ARRANGE.shares) :', 2], // act と preview の2か所
 ];

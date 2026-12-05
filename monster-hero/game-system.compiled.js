@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f069fbfe4c394c71
+// source-sha256: cd8d1fd49decaf2d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -248833,6 +248833,105 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
     }
   };
 }
+const MSX_DSC_TEXT = Object.freeze({
+  name: 'あつの弟子',
+  icon: '🎓',
+  perk: '始めに選んだ1人の弟子が、一緒にトレーニングするたびに育つ(弟子Lv10で相棒・いつでも友情タッグ)',
+  morning: '同じトレーニングを3回目からやると、トレーニングレベルが2倍の速さで上がる',
+  pickHead: '弟子',
+  pickNote: '一緒にトレーニングすると弟子Lvが上がり、弟子がいるトレーニングの上がる量が増える。Lv10で相棒(いつでも友情タッグ)'
+});
+const MSX_DSC_LINES = Object.freeze({
+  pick: 'こいつは俺が見とくわ笑',
+  up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな']),
+  max: 'もう一人前だな。…俺の自慢の弟子だ'
+});
+const msxDscOf = s => typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.dscOf === 'function' ? msxSuc.SUC.dscOf(s) : null;
+const msxDscLine = (lv, max) => max ? MSX_DSC_LINES.max : MSX_DSC_LINES.up[Math.min(MSX_DSC_LINES.up.length - 1, Math.floor((Math.max(1, lv) - 1) / 2))];
+let msxDscCssDone = false;
+function msxDscEnsureCss() {
+  if (msxDscCssDone || typeof document === 'undefined') return;
+  msxDscCssDone = true;
+  const el = document.createElement('style');
+  el.setAttribute('data-msx-dsc-css', '');
+  el.textContent = `
+.v-cm.msx-dsc{position:relative;overflow:visible}
+.msx-dsc-b{position:absolute;right:-3px;top:-7px;z-index:2;display:inline-block;padding:0 5px;border-radius:7px;background:#ff7a1a;color:#fff;font-size:10px;font-weight:800;line-height:15px;vertical-align:1px;white-space:nowrap;border:1px solid #fff9}
+.msx-dsc-b.max{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.v-cm.msx-dsc{box-shadow:0 0 0 2px #ff9a1a,0 0 10px #ff8c1eaa}
+.msx-dsc-up{border-color:#ff9a1a !important}
+.msx-dsc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msx-dsc-row .fc{display:flex;gap:4px;flex-wrap:wrap}
+.msx-dsc-row button.f{width:40px;height:40px;padding:0;border-radius:9px;border:2px solid #475569;background:#1e293b;overflow:hidden;position:relative}
+.msx-dsc-row button.f.on{border-color:#ff9a1a;box-shadow:0 0 0 2px #ff7a1a66}
+.msx-dsc-row button.f img{width:100%;height:100%;object-fit:cover}
+.msx-dsc-row button.f u{position:absolute;right:1px;bottom:0;font-size:10px;text-decoration:none}
+`;
+  document.head.appendChild(el);
+}
+function MsxDscBadge({
+  s,
+  i
+}) {
+  msxDscEnsureCss();
+  const d = msxDscOf(s);
+  if (!d || d.i !== i) return null;
+  return React.createElement("span", {
+    className: `msx-dsc-b${d.tag ? ' max' : ''}`,
+    "data-msx-dsc-badge": d.lv
+  }, d.tag ? '相棒' : `弟子 Lv${d.lv}`);
+}
+function MsxDscUp({
+  s,
+  o
+}) {
+  msxDscEnsureCss();
+  const u = o && o.dsc;
+  if (!u || !s || !Array.isArray(s.team) || !s.team[u.i]) return null;
+  const m = s.team[u.i];
+  const nm = typeof msxMemberName === 'function' ? msxMemberName(m) : m.name || m.species;
+  return React.createElement("div", {
+    className: "v-lvup msx-dsc-up",
+    "data-msx-dsc-up": u.lv
+  }, MSX_DSC_TEXT.icon, " 弟子の", nm, " ", React.createElement("b", null, u.max ? `Lv.${u.lv} 相棒になった!` : `Lv.${u.lv - 1} → Lv.${u.lv}`), React.createElement("small", null, u.max ? 'いつでも友情タッグ・' : '', "弟子がいるトレーニングの上がる量 +", u.add, "% 。あつ「", msxDscLine(u.lv, u.max), "」"));
+}
+function MsxDscPickRow({
+  SUC,
+  members,
+  species,
+  value,
+  onChange
+}) {
+  msxDscEnsureCss();
+  if (!SUC || typeof SUC.dscRank !== 'function' || !Array.isArray(members) || !members.length) return null;
+  const rec = SUC.dscRank(members, species)[0] || 0;
+  const cur = Number.isInteger(value) && value >= 0 && value < members.length ? value : rec;
+  const nm = m => m.name && m.name !== m.species ? m.name : typeof msxMonName === 'function' ? msxMonName(m.species) : m.species;
+  return React.createElement("div", {
+    className: "v-sum msx-dsc-row",
+    "data-msx-dsc-pick": cur
+  }, React.createElement("span", {
+    className: "k"
+  }, MSX_DSC_TEXT.icon, " ", MSX_DSC_TEXT.pickHead), React.createElement("span", {
+    className: "fc"
+  }, members.map((m, i) => React.createElement("button", {
+    type: "button",
+    key: i,
+    className: `f${i === cur ? ' on' : ''}`,
+    "aria-pressed": i === cur,
+    "aria-label": nm(m),
+    "data-msx-dsc-face": i,
+    onClick: () => onChange(i)
+  }, React.createElement("img", {
+    src: typeof msxMonImg === 'function' ? msxMonImg(m.species) : '',
+    alt: ""
+  }), i === rec ? React.createElement("u", null, "⭐") : null))), React.createElement("small", {
+    className: "v-sumsub",
+    style: {
+      flexBasis: '100%'
+    }
+  }, nm(members[cur]), cur === rec ? '(おすすめ)' : '', "。", MSX_DSC_TEXT.pickNote));
+}
 const MSX_TFX_MS = Object.freeze({
   base: 2000,
   tag: 2100,
@@ -261344,6 +261443,7 @@ function MsxStart({
     mon: msxMonName(species)
   };
   const [items, setItems] = useState([]);
+  const [dsc, setDsc] = useState(null);
   const [nick, setNick] = useState('');
   const [colors, setColors] = useState([]);
   const [nameErr, setNameErr] = useState('');
@@ -261360,8 +261460,9 @@ function MsxStart({
   } : sc1;
   const sc = sc2.aid === 'atsu' && (b3Rel || debug === true && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()) ? {
     ...sc2,
-    perk: `${sc2.perk}。同じトレーニングを2回目からやると、トレーニングレベルが2倍の速さで上がる`
+    perk: `${sc2.perk}。${typeof MSX_DSC_TEXT !== 'undefined' ? `${MSX_DSC_TEXT.morning}。${MSX_DSC_TEXT.perk}` : '同じトレーニングを3回目からやると、トレーニングレベルが2倍の速さで上がる'}`
   } : sc2;
+  const atsuB3 = sc !== sc2;
   const next = () => setStep(n => Math.min(5, n + 1));
   const back = () => step === 0 ? typeof MsxScenarioSelect === 'function' ? setScn(null) : onCancel() : setStep(n => n - 1);
   const start = oma => {
@@ -261397,6 +261498,9 @@ function MsxStart({
       items,
       nick: name,
       colors,
+      ...(atsuB3 && Number.isInteger(dsc) ? {
+        disciple: dsc
+      } : {}),
       friendId: friend && friend.friend ? friend.friend.id : null,
       baseFill: autoBases[0] || species,
       omakase
@@ -262399,7 +262503,13 @@ function MsxStart({
       className: "k"
     }, "助手"), React.createElement("span", null, msxAidName(aid)), React.createElement("span", {
       className: "ed"
-    }, "変える")), React.createElement("button", {
+    }, "変える")), atsuB3 && typeof MsxDscPickRow === 'function' ? React.createElement(MsxDscPickRow, {
+      SUC: SUC,
+      members: members,
+      species: species,
+      value: dsc,
+      onChange: setDsc
+    }) : null, React.createElement("button", {
       type: "button",
       className: "v-sum",
       onClick: () => setStep(3)
@@ -264713,7 +264823,10 @@ function MonheroSuccessScreen({
         hpAssist3: true
       } : {}),
       ...(arr3On ? {
-        atsuArrange3: true
+        atsuArrange3: true,
+        ...(Number.isInteger(cfg.disciple) ? {
+          disciple: cfg.disciple
+        } : {})
       } : {}),
       ...(uk3On ? {
         uketsugu3: true
@@ -265868,7 +265981,10 @@ function MsxPlay({
       className: "hd2"
     }, msxTrainIcon(o.card.stat, tlv), " ", msxTrainName(o.card.stat, tlv), "をしている…")) : React.createElement("div", {
       className: "v-log"
-    }, isTrain && o.lvUp ? React.createElement("div", {
+    }, isTrain && o.dsc && typeof MsxDscUp === 'function' ? React.createElement(MsxDscUp, {
+      s: s,
+      o: o
+    }) : null, isTrain && o.lvUp ? React.createElement("div", {
       className: "v-lvup"
     }, "⬆ トレーニングLvアップ! ", MSX_STAT_ICON[o.card.stat], " ", MSX_STAT_NAME[o.card.stat], " ", React.createElement("b", null, "Lv.", o.trainLv - 1, " → Lv.", o.trainLv), React.createElement("small", null, "次から、", MSX_STAT_NAME[o.card.stat], "のトレーニングの基本の伸びが上がる")) : null, isTrain ? React.createElement(React.Fragment, null, React.createElement("span", {
       className: "hd2"
@@ -266571,30 +266687,36 @@ function MsxPlay({
       className: "v-come"
     }, members.map(i => {
       const m = s.team[i];
-      const tag = s.bond[i] >= tagAt;
-      const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s));
-      return React.createElement(MsxCmTap, {
-        key: i,
-        m: m,
-        className: `v-cm${tag ? ' tag' : ''}`,
-        attrs: {
-          'data-msx-cm': i
-        }
-      }, React.createElement(MsxPf, {
-        m: m,
-        bond: s.bond[i],
-        tagAt: 999
-      }), React.createElement("div", {
-        className: "tx"
-      }, React.createElement("div", {
-        className: "r1"
-      }, React.createElement("b", null, msxMemberName(m))), React.createElement("div", {
-        className: "afl"
-      }, React.createElement("small", null, tag ? `🤝 タッグ +${m.tag}%` : `上がる量 +${Math.round(eff)}%`), "親密度", React.createElement("i", null, React.createElement("b", {
-        style: {
-          width: `${s.bond[i]}%`
-        }
-      })), s.bond[i])));
+      const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null;
+      const isD = !!(dsc && dsc.i === i);
+      const tag = s.bond[i] >= tagAt || isD && dsc.tag;
+      const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s)) + (isD ? dsc.add : 0);
+      return (React.createElement(MsxCmTap, {
+          key: i,
+          m: m,
+          className: `v-cm${tag ? ' tag' : ''}${isD ? ' msx-dsc' : ''}`,
+          attrs: {
+            'data-msx-cm': i
+          }
+        }, React.createElement(MsxPf, {
+          m: m,
+          bond: s.bond[i],
+          tagAt: 999
+        }), React.createElement("div", {
+          className: "tx"
+        }, React.createElement("div", {
+          className: "r1"
+        }, React.createElement("b", null, msxMemberName(m)), isD && typeof MsxDscBadge === 'function' ? React.createElement(MsxDscBadge, {
+          s: s,
+          i: i
+        }) : null), React.createElement("div", {
+          className: "afl"
+        }, React.createElement("small", null, tag ? `🤝 タッグ +${m.tag}%` : `上がる量 +${Math.round(eff)}%`), "親密度", React.createElement("i", null, React.createElement("b", {
+          style: {
+            width: `${s.bond[i]}%`
+          }
+        })), s.bond[i])))
+      );
     }), card && card.aid ? React.createElement("div", {
       className: `v-cm${s.aidBond >= tagAt ? ' tag' : ''}`
     }, React.createElement(MsxPf, {
