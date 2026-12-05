@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 41bea5c8fc4b005c
+// generated-sha256: 8ac486ae1a89dfee
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -49340,7 +49340,7 @@ function RhythmSongSelectScreen({
           listScrollTop={rhythmSongListScrollRef?rhythmSongListScrollRef.current:null}
           onListScrollTop={top=>{if(rhythmSongListScrollRef)rhythmSongListScrollRef.current=top;}}
           actionExtra={debugAll?null:song=><button type="button" data-rhythm-demo-ranking data-rhythm-ranking-place="action" onClick={()=>onOpenRanking(song)} aria-label="この曲の全国ランキング" title="全国ランキング"
-            className="mhg-plate thin" style={{minHeight:50,width:50,padding:0}}><span>順位</span></button>}
+            className="mhg-plate thin min-h-[50px]" style={{width:50,padding:0}}><span>順位</span></button>}
           footer={song=><>
             {/* アシストモードとミラー譜面は、アワーノーツと同じく「遊ぶ前にその場で」切り替えられるようにする
                 (2026-09-24)。オプションの「演奏」タブにも同じ設定があり、どちらで変えても同じ値が保存される */}
@@ -49366,7 +49366,7 @@ function RhythmSongSelectScreen({
                   <span className="whitespace-nowrap">{name==='ミラー譜面'?'ミラー':name}</span></button>;
               })}
               {!debugAll&&<button data-rhythm-demo-ranking onClick={()=>onOpenRanking(song)} aria-label="この曲の全国ランキング" title="全国ランキング"
-                className="mhg-plate thin" style={{minHeight:44,padding:0}}><span>順位</span></button>}
+                className="mhg-plate thin min-h-[44px]" style={{padding:0}}><span>順位</span></button>}
             </div>
             {rhythmSettings&&rhythmSettings.assistMode&&<p style={JA_WRAP_STYLE} data-rhythm-assist-note className="mt-1 text-[9px] font-bold leading-snug text-emerald-200">{jaWrap('アシストON：フリックはタップで取れて、コンボをガードが守ります。スコアは8割で、自己ベスト・ランキングには残りません。')}</p>}
           </>}/>

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 53ac9405138a5765
+// source-sha256: 55a5c38493fe1f8b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -81142,9 +81142,8 @@ function RhythmSongSelectScreen({
       onClick: () => onOpenRanking(song),
       "aria-label": "この曲の全国ランキング",
       title: "全国ランキング",
-      className: "mhg-plate thin",
+      className: "mhg-plate thin min-h-[50px]",
       style: {
-        minHeight: 50,
         width: 50,
         padding: 0
       }
@@ -81175,9 +81174,8 @@ function RhythmSongSelectScreen({
       onClick: () => onOpenRanking(song),
       "aria-label": "この曲の全国ランキング",
       title: "全国ランキング",
-      className: "mhg-plate thin",
+      className: "mhg-plate thin min-h-[44px]",
       style: {
-        minHeight: 44,
         padding: 0
       }
     }, React.createElement("span", null, "順位"))), rhythmSettings && rhythmSettings.assistMode && React.createElement("p", {
