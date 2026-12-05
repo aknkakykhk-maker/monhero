@@ -41,6 +41,18 @@ const helpTopicIsNew = (topic, seen, now = Date.now()) => {
   const at = helpTopicAddedMs(topic);
   return at != null && now >= at && now < at + HELP_NEW_DAYS * 86400000 && !(Array.isArray(seen) && seen.includes(topic.id));
 };
+// ヘルプの入口で、遊び(モード)のカテゴリに付ける施設の絵(HOME の看板と同じ絵。束2・r1206-004)。ここに無いカテゴリは目次の行で出る
+const HELP_CATEGORY_ART = Object.freeze({
+  battle: 'images/home/facility-battle.webp',
+  rhythm: 'images/home/facility-beat.webp',
+  card: 'images/home/facility-card.webp',
+  success: 'images/home/facility-success.webp',
+});
+// 札の題を「名前」と「（補足）」に分ける(「モンヒロビート（リズムゲーム）」→ 名前 + 下の小さい行)。字は変えない
+const helpSplitTitle = (title) => {
+  const m = /^(.+?)[（(](.+)[）)]$/.exec(String(title || ''));
+  return m ? [m[1], m[2]] : [String(title || ''), ''];
+};
 const DIFFICULTY_SETTINGS = {
   Beginner:    { label: "Beginner",     power: 0.25, score: 0.25, gold: 0.25, bg: '#0891b2', text: '#67e8f9', color: "bg-cyan-600", shadow: "shadow-cyan-600/50" },
   Easy:        { label: "Easy",         power: 0.5,  score: 0.5,  gold: 0.5,  bg: '#059669', text: '#6ee7b7', color: "bg-emerald-600", shadow: "shadow-emerald-600/50" },

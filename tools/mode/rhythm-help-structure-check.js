@@ -34,9 +34,9 @@ const {HELP_CATEGORIES:categories,HELP_SCREEN_COVERAGE:coverage,helpFindTopic,he
 const rhythm=categories.find(c=>c.id==='rhythm');
 ok('モンビー専用のヘルプカテゴリがある',!!rhythm,rhythm?`${rhythm.title} / ${rhythm.topics.length}項目`:'HELP_CATEGORIES に id:"rhythm" がありません');
 if(!rhythm){console.log('\n1件以上のNGがあります');process.exit(1);}
-// 1画面目はデータ(HELP_GUIDE)をそのまま並べるので、カテゴリがあれば必ず大きなボタンで出る。
+// 1画面目はデータ(HELP_GUIDE)を絵の札(HELP_CATEGORY_ART にあるカテゴリ)と目次の行に分けて全部並べる(束2・r1206-004)。カテゴリがあれば必ず出る。
 // 「本ゲームからもモンビーのヘルプを見れるようにして」への答えがここ
-ok('本ゲームのヘルプの1画面目がカテゴリをデータから並べている',game.includes('{HELP_GUIDE.map(c=>('));
+ok('本ゲームのヘルプの1画面目がカテゴリをデータから並べている',game.includes('const withArt=HELP_GUIDE.filter(')&&game.includes('const rows=HELP_GUIDE.filter('));
 ok('モンビーの説明が basics(基本ルール)に残っていない',
   !(categories.find(c=>c.id==='basics')||{topics:[]}).topics.some(t=>String(t.id||'').startsWith('rhythm-')),
   (categories.find(c=>c.id==='basics')||{topics:[]}).topics.filter(t=>String(t.id||'').startsWith('rhythm-')).map(t=>t.id).join(' / ')||'なし');
