@@ -87,10 +87,10 @@ ok('測った値をその場で設定へ入れる口がある',
       // 入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
       await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
       // 横持ちは端末を回さず、器のほうを回す(RHYTHM_VIEW_ROTATION)。CSSの landscape: は効かない
-      if(mode==='landscape'){await clickText('🔄');await page.waitForTimeout(800);}
+      if(mode==='landscape'){await page.evaluate(()=>document.querySelector('[data-rhythm-orientation-toggle]')?.click());await page.waitForTimeout(800);}
       const rotated=await page.evaluate(()=>!!document.querySelector('[data-rhythm-rotate-frame],[data-rhythm-rotated]')
         ||/rotate\(90deg\)/.test(document.body.innerHTML));
-      await clickText('⚙️');await page.waitForTimeout(600);
+      await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(600);
       const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-calibrator-open]');if(!b)return false;b.click();return true;});
       ok(`[${mode}] オプションから「実際の画面で合わせる」を開ける`,opened);
       if(!opened){await page.close();continue;}
