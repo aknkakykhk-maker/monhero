@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f1c555c6d3103a54
+// source-sha256: 114483fd33d6e36b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -93585,13 +93585,15 @@ const tacticsAimParts = (parts, totalText = '') => {
 };
 const handCardNameFit = (name, boxHeight) => {
   const n = [...String(name || '')].length || 1;
-  const lines = n <= 6 ? 1 : n <= 12 ? 2 : 3;
+  const lines = Math.min(3, n <= 5 ? 1 : Math.ceil(n / 5));
   const perLine = Math.ceil(n / lines);
-  const lh = lines === 3 ? 1.08 : 1.15;
+  const lh = lines === 3 ? 1.0 : 1.12;
   const byHeight = boxHeight ? `, calc(${boxHeight} / ${(lines * lh).toFixed(2)})` : '';
   return {
-    fontSize: `min(${lines === 3 ? 10 : 11}px, calc((100cqw - 6px) / ${perLine})${byHeight})`,
-    lineHeight: String(lh)
+    fontSize: `max(10px, min(11px, calc((100cqw - 2px) / ${perLine})${byHeight}))`,
+    lineHeight: String(lh),
+    wordBreak: 'auto-phrase',
+    letterSpacing: perLine >= 5 ? '-0.08em' : undefined
   };
 };
 const BATTLE_CARD_ART_DEBUG = (() => {
@@ -98720,17 +98722,25 @@ function BattleScreen({
   }, "DEBUG"), !isRaidJackMode(runMode) && React.createElement("span", {
     className: `text-[10px] font-black bg-opacity-10 px-1 py-0.5 rounded border tracking-tight whitespace-nowrap ${difficulty === 'Hard' ? 'text-red-400 bg-red-500 border-red-500' : 'text-indigo-400 bg-indigo-500 border-indigo-500'}`
   }, "WAVE ", wave, "/10"), React.createElement("span", {
-    className: "min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:whitespace-normal max-[389px]:leading-tight [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:leading-tight",
+    className: "min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:px-0.5 max-[389px]:tracking-[-0.04em] max-[389px]:whitespace-normal max-[389px]:leading-tight [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:leading-tight",
     style: {
       color: battleModeInfo(runMode).color,
       borderColor: `${battleModeInfo(runMode).color}66`,
       backgroundColor: 'rgba(0,0,0,.35)'
     }
-  }, extremeRun ? `極限チャレンジ / ${extremeDifficulty}` : isRaidJackMode(runMode) ? React.createElement(React.Fragment, null, React.createElement("span", {
+  }, extremeRun ? React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "whitespace-nowrap"
+  }, "極限チャレンジ"), " / ", React.createElement("span", {
+    className: "whitespace-nowrap"
+  }, extremeDifficulty)) : isRaidJackMode(runMode) ? React.createElement(React.Fragment, null, React.createElement("span", {
     className: "whitespace-nowrap"
   }, battleModeInfo(runMode).short), " / ", React.createElement("span", {
     className: "whitespace-nowrap"
-  }, enemy?.name || '')) : React.createElement(React.Fragment, null, battleModeInfo(runMode).short, " / ", QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label || safeDifficulty))), React.createElement("div", {
+  }, enemy?.name || '')) : React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "whitespace-nowrap"
+  }, battleModeInfo(runMode).short), " / ", React.createElement("span", {
+    className: "whitespace-nowrap"
+  }, QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label || safeDifficulty)))), React.createElement("div", {
     "data-battle-metrics": true,
     className: "shrink-0 flex items-center gap-1 px-1 leading-none"
   }, React.createElement("div", {
@@ -99276,10 +99286,8 @@ function BattleScreen({
       "data-inferno-rush-chip": true,
       className: "pointer-events-none absolute -left-2 -top-2.5 z-[2] whitespace-nowrap rounded-full border border-fuchsia-300 bg-purple-800 px-1.5 py-[1px] text-[10px] font-black leading-tight text-white shadow-[0_0_10px_#c026d3]"
     }, "×", extremeLayerRushHits(infernoShellRule, wave, infernoShellView.broken), "連撃") : null, React.createElement("div", {
-      className: "flex items-center gap-1 text-[8px] font-black uppercase tracking-wider opacity-80 [@media(max-height:640px)]:col-start-1"
-    }, React.createElement(Target, {
-      size: 9
-    }), "次の行動"), React.createElement("div", {
+      className: "text-[10px] font-black leading-tight opacity-80 [@media(max-height:640px)]:col-start-1"
+    }, "次の行動"), React.createElement("div", {
       className: "mt-0.5 text-[11px] font-black leading-tight [@media(max-height:640px)]:col-start-1 [@media(max-height:640px)]:min-w-0 [@media(max-height:640px)]:overflow-hidden [@media(max-height:640px)]:whitespace-nowrap [@media(max-height:640px)]:[container-type:inline-size]"
     }, React.createElement("span", {
       className: "block [@media(max-height:640px)]:[font-size:var(--mh-intent-fit)]",
@@ -99287,10 +99295,10 @@ function BattleScreen({
         '--mh-intent-fit': `min(11px, calc(100cqw / ${[...String(intentTitle || '')].length + 0.3}))`
       }
     }, intentTitle)), aimedName ? React.createElement("div", {
-      className: "mt-0.5 truncate text-[9px] font-bold leading-none opacity-90 [@media(max-height:640px)]:col-start-1"
-    }, "🎯", aimedName) : null, enemyIntent.type === 'CONFUSED' ? React.createElement("div", {
+      className: "mt-0.5 truncate text-[10px] font-bold leading-tight opacity-90 [@media(max-height:640px)]:col-start-1"
+    }, "狙い ", aimedName) : null, enemyIntent.type === 'CONFUSED' ? React.createElement("div", {
       "data-enemy-confused": true,
-      className: "mt-0.5 text-[9px] font-bold leading-tight opacity-90"
+      className: "mt-0.5 text-[10px] font-bold leading-tight opacity-90"
     }, "動けない・会心確定") : null, rawDmg > 0 && showPlannedInBubble && plannedText ? React.createElement("div", {
       className: "mt-1 rounded bg-black/55 px-1 py-1 text-center leading-none [@media(max-height:640px)]:col-start-2 [@media(max-height:640px)]:row-span-3 [@media(max-height:640px)]:row-start-1 [@media(max-height:640px)]:mt-0"
     }, React.createElement("div", {
@@ -99991,7 +99999,7 @@ function BattleScreen({
       "data-battle-buff-toggle": buffDetail ? 'close' : 'open',
       onClick: () => setBuffDetail(v => !v),
       "aria-label": buffDetail ? '強化の詳細を閉じる' : `強化の詳細を見る（${chips.length}件）`,
-      className: "mh-hit-expand relative shrink-0 min-h-[20px] px-1.5 rounded-full border border-white/25 bg-black/60 text-[9px] font-black leading-none text-slate-200 active:scale-90 flex items-center"
+      className: "mh-hit-expand relative shrink-0 min-h-[28px] px-2 rounded-full border border-white/25 bg-black/60 text-[11px] font-black leading-none text-slate-200 active:scale-90 flex items-center"
     }, buffDetail ? '閉じる' : `詳細 ${chips.length}`)), (() => {
       const pendingCardObj = pendingCard != null ? hand[pendingCard] : dragState && dragState.active ? dragState.card : null;
       const pendingIdx = pendingCard != null ? pendingCard : dragState && dragState.active ? dragState.cardIndex : null;
@@ -100200,7 +100208,7 @@ function BattleScreen({
   }), React.createElement("div", {
     className: "flex-1"
   }, React.createElement("div", {
-    className: "flex items-end justify-between text-[9px] font-bold text-pink-400 uppercase tracking-wider"
+    className: "flex items-end justify-between text-[10px] font-bold text-pink-400 uppercase tracking-wider"
   }, React.createElement("span", null, "Ally Life"), React.createElement("span", {
     "data-ally-life": `${hp}/${effectiveMaxHp}`,
     className: "font-mono text-[11px] leading-none text-pink-200"
@@ -100231,7 +100239,7 @@ function BattleScreen({
   }), React.createElement("div", {
     className: "flex-1"
   }, React.createElement("div", {
-    className: "flex items-end justify-between text-[9px] font-bold text-amber-400 uppercase tracking-wider"
+    className: "flex items-end justify-between text-[10px] font-bold text-amber-400 uppercase tracking-wider"
   }, React.createElement("span", null, "Ally Guts"), React.createElement("span", {
     "data-ally-guts": `${Math.floor(guts)}/${effectiveMaxGuts}`,
     className: "font-mono text-[11px] leading-none text-amber-200"
@@ -101246,7 +101254,7 @@ function BattleScreen({
       boxShadow: 'inset 0 1px 0 rgba(255,255,255,.07), 0 -10px 28px rgba(0,0,0,.16)'
     }
   }, React.createElement("div", {
-    className: "text-[8px] font-black text-indigo-400 uppercase tracking-[0.2em] mb-1 flex justify-between px-2 items-center gap-1"
+    className: "text-[10px] font-black text-indigo-400 uppercase tracking-[0.08em] mb-1 flex justify-between px-2 items-center gap-1"
   }, React.createElement("span", {
     className: `flex-1 min-w-0 flex flex-wrap items-center gap-x-1 gap-y-0.5${battleTutorialSpotClass('cardCount')}`
   }, React.createElement("span", {
@@ -101493,7 +101501,7 @@ function BattleScreen({
       }
     }, React.createElement("div", {
       "data-card-name": true,
-      className: "text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0.5",
+      className: "text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0 text-center",
       style: {
         height: tacticsNewLayout ? HAND_CARD_FIT.nameRich : HAND_CARD_FIT.name,
         ...handCardNameFit(c.name, tacticsNewLayout ? HAND_CARD_FIT.nameRich : HAND_CARD_FIT.name)
@@ -101511,7 +101519,7 @@ function BattleScreen({
       return text ? React.createElement("div", {
         "data-card-genre": genre,
         "data-card-scope": scope || undefined,
-        className: "w-full truncate rounded-[5px] bg-black/30 px-0.5 text-[8px] font-black leading-[11px] text-white/85"
+        className: "w-full truncate rounded-[5px] bg-black/30 px-0.5 text-[10px] font-black leading-[12px] text-white/85"
       }, text) : null;
     })(), tacticsNewLayout ? (() => {
       const genre = tacticsCardGenre ? tacticsCardGenre(c) : null;
@@ -101538,7 +101546,7 @@ function BattleScreen({
         },
         className: `flex w-full shrink-0 flex-col items-stretch justify-between gap-px rounded-[7px] border border-white/60 bg-white/[.14] p-[2px] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.25),0_0_6px_rgba(255,255,255,.12)] active:scale-95 active:bg-white/30${battleTutorialNeedCard && tutorialTargeted ? ' is-battle-tutorial-spot' : ''}`
       }, React.createElement("span", {
-        className: "flex items-center justify-center gap-0.5 whitespace-nowrap pt-px text-[9px] font-black leading-none"
+        className: "flex items-center justify-center gap-0.5 whitespace-nowrap pt-px text-[10px] font-black leading-none"
       }, React.createElement("span", {
         "aria-hidden": "true"
       }, "⇄"), React.createElement("span", {
@@ -101566,7 +101574,7 @@ function BattleScreen({
       style: {
         height: HAND_CARD_FIT.band
       },
-      className: "flex shrink-0 items-center justify-center gap-0.5 whitespace-nowrap text-[9px] font-black leading-none text-white"
+      className: "flex shrink-0 items-center justify-center gap-0.5 whitespace-nowrap text-[10px] font-black leading-none text-white"
     }, React.createElement("span", {
       "aria-hidden": "true"
     }, "⇄"), React.createElement("span", {
