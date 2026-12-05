@@ -405,7 +405,8 @@ function MonsucRankStats({ stats }) {
 function MonsucRankRow({ row, onOpen, mine, pinned }) {
   const top = row.place <= 3;
   const cls = pinned ? 'border-pink-400/80 bg-pink-900/40' : mine ? 'border-pink-400/60 bg-slate-800/80' : 'border-slate-600/60 bg-slate-800/70';
-  return <button type="button" onClick={onOpen} className={`w-full text-left rounded-xl border px-3 py-2 ${cls}`}>
+  // 行そのものが押せる札(右下の角の印と下の影。「押すと詳細が開く」の帯はやめた・ui-rules §3-4)。自分の行は角の印も桃
+  return <TapCard onClick={onOpen} markColor={pinned || mine ? '#f472b6' : ''} className={`rounded-xl border px-3 py-2 ${cls}`} style={{ paddingRight: 16 }}>
     <div className="flex items-center gap-2">
       <div className={`w-8 text-center font-black ${top ? 'text-yellow-300 text-lg' : 'text-slate-200 text-base'}`}>{row.place}</div>
       <MonsucRankMonImg species={row.species} dye={row.dye} />
@@ -416,7 +417,7 @@ function MonsucRankRow({ row, onOpen, mine, pinned }) {
       <MonsucRankGrade grade={row.grade} />
       <div className="w-[64px] text-right text-[15px] font-black text-yellow-300">{Math.round(monsucRankNum(row.power)).toLocaleString()}</div>
     </div>
-  </button>;
+  </TapCard>;
 }
 // ---- モンスター詳細(2026-11-17 作業H: 自分側と同じ詳細 MsxMonDetail ベースに作り替え): 一覧の行から開く。登録済みの育成完了データだけから出す ----
 //   技ID・熟練が保存されている登録(v5 以後の登録分)は技グリッドまで完全表示。それ以外は段1表示(基礎/特徴/適性は種族の素の性質+保存済みの数値、
@@ -570,6 +571,7 @@ function MonsucRankScreen({ onBack }) {
   const [failed, setFailed] = React.useState(false); // 直近の読み込みが失敗(前のデータは出し続ける)
   const [retryN, setRetryN] = React.useState(0);
   const [detail, setDetail] = React.useState(null); // { row, pinned } モンスター詳細
+  const [ruleOpen, setRuleOpen] = React.useState(false); // 「?」の窓(細かい決まり。頭の説明は1行だけにした)
   const [pendLeft, setPendLeft] = React.useState(0);
   const [flushed, setFlushed] = React.useState(false);
   const cacheRef = React.useRef({}); // タブ・血統ごとの取得済みデータ(再取得中も出し続ける)
@@ -627,32 +629,43 @@ function MonsucRankScreen({ onBack }) {
   // fixed の根は body の safe-area 余白が効かないので、ここで切り欠きぶんを足す(2026-11-16 社長指摘: 戻るボタンに時計が重なる)
   if (detail) return <MonsucRankDetail row={detail.row} pinned={detail.pinned} onBack={() => setDetail(null)} />;
   return <div className="fixed inset-0 z-[60] flex flex-col text-white" style={{ background: 'linear-gradient(180deg,#1e1b4b 0%,#0f172a 100%)', paddingTop: 'var(--mh-sa-top)', paddingBottom: 'var(--mh-sa-bottom)' }}>
+    {/* 2026-12-05 r1205-045(AIっぽさをなくす手本): 頭を組み直した。題の頭の 🏆 と2行半の説明をやめ、表彰の会場の絵(大会の絵)を置いて
+        説明は絵の下の帯に1行だけ。細かい決まりは「?」の窓へ。β の切り替えは選んだ側がへこむ形・血統は黄の札をやめて ▾ だけ */}
     <div className="flex items-center gap-2 px-3 pt-3">
-      <button type="button" onClick={onBack} data-mh-back className="min-h-[44px] rounded-full bg-slate-700/80 px-4 text-[12px] font-bold active:scale-95">← 戻る</button>
-      <div className="text-[13px] font-black text-pink-300">🌱 モンヒロサクセス</div>
+      <button type="button" onClick={onBack} data-mh-back className="min-h-[44px] shrink-0 rounded-full bg-slate-700/80 px-3 text-[11px] font-black active:scale-95">← 戻る</button>
+      {/* 決まった言葉は切らない: 320 幅では題を1段下げて収める(20 → 16px) */}
+      <div className="min-w-0 flex-1 whitespace-nowrap font-black leading-tight" style={{ fontSize: 'clamp(16px, 5vw, 20px)' }}>総合力ランキング</div>
+      <ChipButton icon={<GameIcon mark="?" size={20} />} onClick={() => setRuleOpen(true)} data-monsuc-rank-rule-open>決まり</ChipButton>
     </div>
     <div className="px-3 pt-2">
-      <div className="text-[18px] font-black">🏆 総合力ランキング</div>
-      <div className="text-[11px] text-slate-300 leading-snug">育て終えたモンスターの、育てたときの総合力。育てたモンスターごとに全部載る(同じ人が何体でも)・助手マスモンとは別</div>
-      <div className="flex gap-2 mt-2" role="group" aria-label="育成ルール">
-        {monsucRankBetaTabs().map(b => <button key={b} type="button" aria-pressed={beta === b}
-          onClick={() => { if (b !== beta) { setData(null); setLoading(true); setBeta(b); } }}
-          className={'flex-1 rounded-full py-2 font-bold ' + (beta === b ? 'bg-yellow-300 text-slate-900' : 'bg-slate-700 text-white')}>β{b}</button>)}
+      <div className="relative overflow-hidden rounded-[14px] border-2" style={{ aspectRatio: '2.6 / 1', maxHeight: '22vh', borderColor: '#fde68a', background: '#3b2a6b', boxShadow: '0 4px 0 #2a1d52' }} data-monsuc-rank-hero>
+        {/* 絵は縦長(1080×1920)。金の印と客席が入る所だけ見せる(上へ 13% ずらす。幅で変わらないよう割合で) */}
+        <img src="images/success/scenes/venue-hero.png" alt="" draggable={false} className="absolute left-0 top-0 w-full h-auto max-w-none" style={{ transform: 'translateY(-13%)' }} />
+        <div className="absolute inset-x-0 bottom-0 truncate px-2 py-1 text-center text-[11px] font-black text-white" style={{ background: '#0b0920cc' }}>育て終えたときの総合力で並びます</div>
+      </div>
+      <div className="mt-3">
+        <SegSwitch aria-label="育成ルール" style={{ display: 'flex', width: '100%' }} items={monsucRankBetaTabs().map(b => ({ id: b, label: `β${b}` }))} value={beta}
+          onChange={(b) => { if (b !== beta) { setData(null); setLoading(true); setBeta(b); } }} />
       </div>
       <button type="button" data-monsuc-rank-lineage-open onClick={() => setLineagePickerOpen(true)}
-        className="w-full rounded-full py-2 px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:scale-[.98]">
-        <span className="shrink-0 text-[11px] font-bold text-slate-400">血統</span>
-        <span className="flex-1 text-center text-[14px] font-black text-white">{tab === 'lineage' ? `${monsucRankLineageName(lineage)}系` : '全て'}</span>
-        <span className="shrink-0 rounded-full bg-yellow-300 text-slate-900 px-2.5 py-0.5 text-[11px] font-black">選ぶ ▾</span>
+        className="w-full min-h-[44px] rounded-xl px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:translate-y-px">
+        <span className="shrink-0 text-[11px] font-black text-slate-400">血統</span>
+        <span className="flex-1 text-center text-[13px] font-black text-white">{tab === 'lineage' ? `${monsucRankLineageName(lineage)}系` : '全て'}</span>
+        <span aria-hidden="true" className="shrink-0 w-5 text-center text-[13px] font-black text-slate-300">▾</span>
       </button>
-      <div className="text-[12px] text-slate-200 mt-1.5">{scopeName} {totalText}{mine ? <> ・ あなたの順位 <span className="text-yellow-300 font-black">{mine.place}位</span></> : null}</div>
-      {pendLeft > 0 && <div className="text-[12px] font-bold text-amber-300 mt-1">⏳ 登録待ち {pendLeft}件</div>}
+      <div className="text-[11px] font-bold text-slate-200 mt-2">{scopeName} {totalText}{mine ? <> ・ あなたの順位 <span className="text-yellow-300 font-black">{mine.place}位</span></> : null}</div>
+      {pendLeft > 0 && <div className="text-[11px] font-black text-amber-300 mt-1">登録待ち {pendLeft}件</div>}
     </div>
     <div ref={listRef} className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
       {!on && <div className="text-center text-slate-300 text-[13px] py-8">{monsucRankReasonText('off')}</div>}
       {on && loading && <div className="text-center text-slate-300 text-[13px] py-8">読みこみ中…</div>}
       {on && !loading && failed && !data && <div className="text-center text-slate-300 text-[13px] py-8"><span className="block">つながりませんでした。</span><span className="block">少し待ってからもう1度開いてね</span><button type="button" onClick={() => setRetryN(n => n + 1)} className="mt-3 rounded-full bg-yellow-300 text-slate-900 px-4 py-2 text-[13px] font-black">もう1度読む</button></div>}
-      {on && !loading && data && rows.length === 0 && <div className="text-center text-slate-300 text-[13px] py-8"><span className="block">まだだれも載っていません。</span><span className="block">育て終えたモンスターが最初に載ります</span></div>}
+      {/* 0件のときも絵を出す(字だけで下が全部空いていた・ui-rules §0b-10) */}
+      {on && !loading && data && rows.length === 0 && <div className="flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center" data-monsuc-rank-empty>
+        {typeof msxMonImg === 'function' ? <img src={msxMonImg('Mocchi')} alt="" draggable={false} className="h-[180px] w-[180px] object-contain" style={{ maxHeight: '26vh' }} /> : null}
+        <span className="block text-[16px] font-black text-white">まだだれも載っていません</span>
+        <span className="block text-[13px] font-bold text-slate-300">育て終えると、ここに載ります</span>
+      </div>}
       {/* 取得済みの一覧は再取得中も出し続け、失敗したらその場で読み直せる(2026-11-16 UI改修) */}
       {on && !loading && failed && data && <div className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-900/30 px-3 py-2 text-[12px] font-bold text-amber-200">新しい順位を読めませんでした<button type="button" onClick={() => setRetryN(n => n + 1)} className="rounded-full bg-yellow-300 text-slate-900 px-3 py-1 text-[12px] font-black">もう1度読む</button></div>}
       {rows.map(r => <MonsucRankRow key={r.run_id} row={r} mine={sent.includes(r.run_id)} onOpen={() => openDetail(r, false)} />)}
@@ -660,10 +673,15 @@ function MonsucRankScreen({ onBack }) {
     {mine && <div className="px-3 pb-1">
       <MonsucRankRow row={mine} pinned onOpen={() => openDetail(mine, true)} />
     </div>}
-    {/* 戻るは左上の1つ(M-7。下にも同じ戻るがあった) */}
-    <div className="px-3 pb-3 pt-1">
-      <div className="rounded-full bg-yellow-300 text-slate-900 py-2 text-[12px] font-black text-center">{tab === 'lineage' ? '血統は 種類のまとまり' : '押すと詳細が開く'}</div>
-    </div>
+    {/* 戻るは左上の1つ(M-7)。下の黄の全幅の帯「押すと詳細が開く」はやめた(主ボタンに見えた)。行そのものが押せる札(右下の角の印) */}
+    {ruleOpen && <ModalSheet title="ランキングの決まり" onClose={() => setRuleOpen(false)}>
+      <ul className="space-y-2 text-[13px] font-bold leading-relaxed text-slate-100" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>
+        <li>育て終えたモンスターが、育てたときの総合力で並びます</li>
+        <li>育てたモンスターごとに全部載ります(同じ人が何体でも)</li>
+        <li>助手マスモンのランキングとは別です</li>
+        <li>血統は、モンスターの種類のまとまりです</li>
+      </ul>
+    </ModalSheet>}
     {lineagePickerOpen && <MonsucRankLineageSheet lineages={lineages} tab={tab} lineage={lineage} q={lineagePickerQ} setQ={setLineagePickerQ} onPick={pickLineage} onClose={closeLineagePicker} />}
   </div>;
 }

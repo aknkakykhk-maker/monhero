@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 13f518c166586e53
+// generated-sha256: b42597b417178ed6
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6688,6 +6688,17 @@ const Audio_ = (() => {
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
+    "audio/se-raid-bell.mp3": "e8fef734cfde",
+    "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
+    "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
+    "audio/se-raid-charge.mp3": "c4e9c04bd61e",
+    "audio/se-raid-dark.mp3": "9af270e5019d",
+    "audio/se-raid-gas.mp3": "62a48f18699f",
+    "audio/se-raid-gong.mp3": "ec0975c76970",
+    "audio/se-raid-ice.mp3": "1e2f2ab3c0ab",
+    "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
+    "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
+    "audio/se-raid-whoosh.mp3": "d741752e2574",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
@@ -55264,7 +55275,125 @@ const TACTICS_ENEMY_FINISH = Object.freeze({
   splatter:     { special:[{t:'blade',a:-58,len:440,w:16,d:240},{t:'col',w:44,h:440,d:320,sky:true},{t:'bits',n:12,shape:'drop',dist:130,d:340},{t:'ring',d:340,r:3.6}],
                   allout:[{t:'col',w:60,h:400,d:260,flame:true},{t:'bits',n:14,shape:'spark',dist:120,d:300},{t:'ring',d:300,r:3.8,flat:.45}] },
 });
-const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = false }) => {
+// ==================== レイドボスの技の絵と音(2026-12-05 社長「新しいSEやエフェクトを活用してレイドボスの技エフェクト一新強化」) ====================
+// 集めた素材(CC0)から作ったコマ送りの絵と効果音で、技ごとに「溜め → 放つ → 当たる」を見せる。作り方: node tools/battle/raid-fx-assets.js
+//   ★見せるだけ。数字・当たり方・待ち時間(tacticsEnemyMotionMs)は変えない。時刻は技の長さ ms に対する割合で書く(戦闘の速さの設定に付いてくる)
+//   ★重くしない: 絵は1コマ 112px 前後の帯。動きは transform(コマ送りの steps)と opacity だけ。同時に出すのは味方の枠の数+数個まで
+//   ★演出の負荷が「軽い」「最小」・動きを減らす設定(prefers-reduced-motion)では絵を出さない。音は効果音の音量設定に従う(Audio_.playSeFile)
+// 絵の帯: n = コマ数(道具の出力と合わせる)・w/h = 1コマの縦横の比
+const RAID_FX_SHEETS = Object.freeze({
+  'aura-dark':    { src: 'images/fx/raid/aura-dark.webp', n: 8, w: 112, h: 112 },
+  'ice-ring':     { src: 'images/fx/raid/ice-ring.webp', n: 16, w: 112, h: 112 },
+  'dark-burst':   { src: 'images/fx/raid/dark-burst.webp', n: 13, w: 112, h: 112 },
+  'blast':        { src: 'images/fx/raid/blast.webp', n: 12, w: 112, h: 112 },
+  'slash-violet': { src: 'images/fx/raid/slash-violet.webp', n: 14, w: 120, h: 144 },
+  'gas':          { src: 'images/fx/raid/gas.webp', n: 16, w: 112, h: 94 },
+  'bolt-violet':  { src: 'images/fx/raid/bolt-violet.webp', n: 11, w: 60, h: 124 },
+});
+const RAID_FX_SE = Object.freeze({
+  punch: 'audio/se-raid-punch.mp3', whoosh: 'audio/se-raid-whoosh.mp3', slash: 'audio/se-raid-slash.mp3', charge: 'audio/se-raid-charge.mp3',
+  dark: 'audio/se-raid-dark.mp3', ice: 'audio/se-raid-ice.mp3', boom: 'audio/se-raid-boom.mp3', boomBig: 'audio/se-raid-boom-big.mp3',
+  bell: 'audio/se-raid-bell.mp3', gong: 'audio/se-raid-gong.mp3', gas: 'audio/se-raid-gas.mp3',
+});
+// 技ごとの組み立て。fx = 絵 / se = 音。at の書き方: 数字(技の長さに対する割合)・'hit'(当たる瞬間)・'release'(放つ瞬間 = 当たる少し前)。
+//   後ろに + の数を付けたいときは [at, ずらす割合]。
+//   on: 'boss'(敵の上・溜め)/ 'slot'(狙われた味方の枠)/ 'all'(味方の全部の枠)。'hits' は連撃の1発ごと
+//   size: boss は敵の丸枠の直径に対する倍率、枠は枠の幅に対する倍率 / dur: 見せる長さ(割合) / loop: コマを回し続ける(溜めのオーラ)
+//   rot: 回す角度 / stagger: 枠ごとにずらす割合
+const RAID_FX_SKILLS = Object.freeze({
+  // 覚醒サンタ(クリスマスのレイドボス): 闇の紫・氷・爆炎・鐘
+  santa: {
+    // 正拳・闇: 拳に闇を溜め、突いた先で氷の輪がはじける
+    normal: { fx: [{ s: 'aura-dark', on: 'boss', at: 0.04, until: 'release', loop: true, size: 1.5 }, { s: 'ice-ring', on: 'slot', at: ['hit', 0.02], dur: 0.6, size: 1.7 }],
+      se: [['whoosh', 'release'], ['punch', 'hit'], ['ice', ['hit', 0.03]]] },
+    // 超宝屁: ぷしゅうっと噴き出し、緑のガスが味方の列を包む
+    sweep: { fx: [{ s: 'gas', on: 'all', at: ['hit', -0.04], dur: 0.5, size: 1.8, stagger: 0.04 }],
+      se: [['gas', ['release', -0.06]]] },
+    // 超飛び蹴り: 跳んで3度蹴り落とし、1発ごとに爆ぜる
+    rush: { fx: [{ s: 'blast', on: 'hits', dur: 0.3, size: 1.2 }],
+      se: [['whoosh', 0.12], ['punch', 'hits'], ['boom', 'hit']] },
+    // 超暗けい: 闇を溜めて掌の気を通す。当たった所で白から紫の光が散る
+    pierce: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 'release', loop: true, size: 1.9 }, { s: 'dark-burst', on: 'slot', at: ['hit', 0.02], dur: 0.6, size: 2.1 }],
+      se: [['dark', 0.04], ['punch', 'hit'], ['boom', ['hit', 0.02]]] },
+    // 瞬黒撃: 大きく溜め、一瞬で踏み込んで紫の斬り跡を2度刻む
+    special: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 'release', loop: true, size: 2.3 },
+      { s: 'slash-violet', on: 'slot', at: 'hit', dur: 0.24, size: 1.9, rot: -25 }, { s: 'slash-violet', on: 'slot', at: ['hit', 0.06], dur: 0.24, size: 1.7, rot: 150 },
+      { s: 'dark-burst', on: 'slot', at: ['hit', 0.05], dur: 0.32, size: 2.1 }],
+      se: [['charge', 0.02], ['whoosh', 'release'], ['slash', 'hit'], ['slash', ['hit', 0.06]], ['boom', ['hit', 0.05]]] },
+    // X’マスプレデター: 鈴を鳴らして駆け、ソリが味方全員へ突っ込んで爆ぜる。凍った輪が残る
+    allout: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 'release', loop: true, size: 2.1 },
+      { s: 'blast', on: 'all', at: 'hit', dur: 0.45, size: 1.7, stagger: 0.03 }, { s: 'ice-ring', on: 'all', at: ['hit', 0.08], dur: 0.4, size: 1.9, stagger: 0.03 }],
+      se: [['bell', 0.04], ['bell', 0.22], ['whoosh', 'release'], ['boomBig', 'hit']] },
+    // 怪しこの夜: 闇を立ちのぼらせ、鐘が響くたびに紫の稲妻が落ちる
+    roar: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 0.92, loop: true, size: 2.6 }, { s: 'bolt-violet', on: 'all', at: 0.3, dur: 0.32, size: 1.7, stagger: 0.09 }],
+      se: [['gong', 0.08], ['dark', 0.32]] },
+    // 必殺技の準備: 闇を溜める
+    charge: { fx: [{ s: 'aura-dark', on: 'boss', at: 0, until: 0.95, loop: true, size: 2.2 }], se: [['charge', 0.02]] },
+  },
+});
+// 演出のある敵へ切り替わったら、絵と音を先に読んでおく(最初の1回だけ絵が遅れて出るのを防ぐ)
+const raidFxPreloaded = new Set();
+const raidFxPreload = (motion) => {
+  if (!motion || !RAID_FX_SKILLS[motion] || raidFxPreloaded.has(motion)) return;
+  raidFxPreloaded.add(motion);
+  const used = new Set(), sounds = new Set();
+  Object.values(RAID_FX_SKILLS[motion]).forEach((spec) => { (spec.fx || []).forEach((p) => used.add(p.s)); (spec.se || []).forEach(([k]) => sounds.add(k)); });
+  used.forEach((k) => { const sh = RAID_FX_SHEETS[k]; if (sh && typeof Image === 'function') { const im = new Image(); im.decoding = 'async'; im.src = sh.src; } });
+  sounds.forEach((k) => { if (RAID_FX_SE[k] && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(RAID_FX_SE[k]); });
+};
+// at の書き方を、技の長さに対する割合へ直す
+const raidFxFrac = (at, hit) => {
+  const [base, add] = Array.isArray(at) ? at : [at, 0];
+  const b = base === 'hit' ? hit : base === 'release' ? Math.max(0, hit - 0.16) : (Number.isFinite(base) ? base : 0);
+  return Math.max(0, b + (Number.isFinite(add) ? add : 0));
+};
+// 1つの絵(コマ送り)。外の枠が見える時間と位置、中の帯が横へコマを送る
+const RaidFxSprite = ({ k, x, y, size, delay, dur, loop, rot }) => {
+  const sh = RAID_FX_SHEETS[k];
+  if (!sh) return null;
+  const w = Math.round(size), h = Math.round(size * sh.h / sh.w);
+  const frameMs = loop ? Math.max(320, sh.n * 60) : dur;
+  return (
+    <i data-rfx={k} data-rfx-loop={loop ? 'true' : undefined} style={{ left: Math.round(x), top: Math.round(y), width: w, height: h, marginLeft: -Math.round(w / 2), marginTop: -Math.round(h / 2),
+      '--rfx-n': sh.n, '--rfx-rot': `${rot || 0}deg`, animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(dur)}ms` }}>
+      <img src={sh.src} alt="" draggable={false} style={{ animationDelay: `${Math.round(delay)}ms`, animationDuration: `${Math.round(frameMs)}ms` }}/>
+    </i>
+  );
+};
+// 見た目(この部品だけが使う。70-bootstrap の共通の CSS には足さない)。
+//   外の枠: 出る時刻まで透明 → 出ている間だけ見える(最後に少し消えていく)。中の帯: steps() で横へコマを送る(transform だけ)
+const RAID_FX_CSS = `
+[data-rfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--rfx-rot,0deg));animation-name:rfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
+[data-rfx-loop]{animation-name:rfxShowLoop}
+[data-rfx]>img{display:block;height:100%;width:calc(100% * var(--rfx-n));max-width:none;will-change:transform;animation-name:rfxStep;animation-timing-function:steps(var(--rfx-n));animation-fill-mode:both}
+[data-rfx-loop]>img{animation-iteration-count:infinite}
+@keyframes rfxStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes rfxShow{0%,92%{opacity:1}100%{opacity:0}}
+@keyframes rfxShowLoop{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){[data-rfx]{display:none}}`;
+// 技の絵をまとめて置く。geo は TacticsEnemyStageFx が測った敵と味方の枠の位置
+const RaidFxLayer = ({ spec, geo, ms, hit, hits }) => {
+  if (!spec || !geo) return null;
+  const out = [<style key="css">{RAID_FX_CSS}</style>];
+  (spec.fx || []).forEach((p, pi) => {
+    const dur = (frac) => Math.max(180, ms * frac);
+    if (p.on === 'boss') {
+      const from = raidFxFrac(p.at, hit), until = raidFxFrac(p.until != null ? p.until : 'release', hit);
+      if (until <= from) return;
+      out.push(<RaidFxSprite key={`b${pi}`} k={p.s} x={geo.sx} y={geo.sy + geo.sr * 0.35} size={geo.sr * 2 * (p.size || 1)} delay={ms * from} dur={ms * (until - from)} loop={!!p.loop} rot={p.rot}/>);
+      return;
+    }
+    const targets = p.on === 'all' ? (geo.all.length ? geo.all : geo.slots) : geo.slots;
+    const times = p.on === 'hits' ? hits : [raidFxFrac(p.at, hit)];
+    targets.forEach((t, ti) => times.forEach((f, hi) => {
+      const size = Math.min(t.w, t.h * 1.6) * (p.size || 1);
+      const delay = ms * (f + (p.stagger || 0) * ti);
+      out.push(<RaidFxSprite key={`${pi}-${ti}-${hi}`} k={p.s} x={t.x} y={t.y} size={size} delay={delay} dur={dur(p.dur || 0.4)} rot={p.rot}/>);
+    }));
+  });
+  return out;
+};
+const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = false, raidFxOff = false }) => {
   const [geo, setGeo] = useState(null);
   React.useLayoutEffect(() => {
     if (!fx || !fx.skill || !motion) { setGeo(null); return; }
@@ -55280,6 +55409,24 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
     setGeo({ sx: r.left + r.width / 2, sy: r.top + r.height * (isMoo ? 0.42 : 0.5), sr: Math.min(r.width, r.height) / (isMoo ? 3 : 2), slots, all,
       vw: window.innerWidth || 390, vh: window.innerHeight || 844 });
   }, [fx, motion, isMoo]);
+  // レイドボスの技の音(RAID_FX_SKILLS)。技の長さに対する割合の時刻に鳴らす。技が替わったら鳴らしていない分は取り消す
+  React.useEffect(() => { raidFxPreload(motion); }, [motion]);
+  React.useEffect(() => {
+    const spec = fx && fx.skill && motion && RAID_FX_SKILLS[motion] ? RAID_FX_SKILLS[motion][fx.skill] : null;
+    if (!spec || !spec.se || fx.afterMovie || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return undefined;
+    const ms = Number.isFinite(fx.ms) && fx.ms > 0 ? fx.ms : tacticsEnemyMotionMs(enemyId, fx.skill, 1000);
+    const hit = tacticsEnemyHitFrac(enemyId, fx.skill);
+    const hits = fx.skill === 'rush' ? [hit - 0.4, hit - 0.2, hit] : [hit];
+    const timers = [];
+    spec.se.forEach(([k, at]) => {
+      const src = RAID_FX_SE[k];
+      if (!src) return;
+      (at === 'hits' ? hits : [raidFxFrac(at, hit)]).forEach((f) => {
+        timers.push(setTimeout(() => { try { Audio_.playSeFile(src); } catch (e) {} }, Math.round(ms * Math.max(0, f))));
+      });
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [fx, motion, enemyId]);
   if (!fx || !fx.skill || !motion || !geo) return null;
   const skill = fx.skill;
   const ms = Number.isFinite(fx.ms) && fx.ms > 0 ? fx.ms : tacticsEnemyMotionMs(enemyId, skill, 1000);
@@ -55298,6 +55445,8 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
   // 覚醒サンタ(id は Jack なのでムーと同じ全画面の演出を通る)だけ、降る物・横切る物・稲妻を雪・ソリ・鐘に替え、
   //   瞬黒撃・X’マスプレデターの締めの飾り(TACTICS_ENEMY_FINISH.santa)も出す。ジャック・ムーは今までどおり
   const santa = motion === 'santa';
+  // レイドボスの技の絵(RAID_FX_SKILLS)。演出の負荷が軽い・最小のとき、ムービーのあとは出さない
+  const raidSpec = !lite && !raidFxOff && !afterMovie && RAID_FX_SKILLS[motion] ? (RAID_FX_SKILLS[motion][skill] || null) : null;
   const at = (frac) => `${Math.round(ms * Math.max(0, frac))}ms`;
   const { sx, sy, sr } = geo;
   return ReactDOM.createPortal(
@@ -55349,7 +55498,9 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
       {isMoo && !lite && !afterMovie && skill === 'special' && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
         <i key={k} data-moo-meteor style={{ left: `${8 + ((k * 29) % 90)}%`, animationDelay: at(0.18 + k * 0.07) }}>{santa ? '❄️' : '☄️'}</i>
       ))}
-      {santa && !lite && skill === 'sweep' && geo.all.map((t, k) => (
+      {raidSpec && <RaidFxLayer spec={raidSpec} geo={geo} ms={ms} hit={hit} hits={hits}/>}
+      {/* 超宝屁のガスの雲(CSS)。コマ送りのガスの絵(raidSpec)を出すときは重ねない */}
+      {santa && !lite && !raidSpec && skill === 'sweep' && geo.all.map((t, k) => (
         <i key={`gas-${k}`} data-santa-gas style={{ left: t.x, top: t.y, '--w': `${Math.round(Math.max(t.w, t.h) * 1.6)}px`, animationDelay: at(0.48 + k * 0.04), animationDuration: at(0.52) }}>
           <b>{k % 2 ? '❄️' : '✨'}</b><b>{k % 2 ? '✨' : '❄️'}</b>
         </i>
@@ -57066,7 +57217,7 @@ function BattleScreen({
             {/* 敵の技の全画面の演出(攻撃が味方の枠まで届く・必殺技で暗くなる・覚醒ムーのカットインなど) */}
             {/* ボスの必殺技ムービー(画面を切り替えて流す)。流すかどうかは 60-app が playBossMovie で決める */}
             <BossMovieLayer shake={battleFx.shake!=='OFF'}/>
-            {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={tacticsEnemyMotionKey(enemy)} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'}/>}
+            {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={tacticsEnemyMotionKey(enemy)} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'} raidFxOff={fxLoad==='LIGHT'||fxLoad==='MINIMAL'}/>}
             {/* ★覚醒ムーのカットインが出ている技は、上の小さな技名の札を出さない(同じ名前が2か所に出る) */}
             {enemySkillName&&!(enemyIsMoo&&emSet&&enemyAttackFx?.skill&&TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill))&&ReactDOM.createPortal(
               <div data-battle-float data-enemy-skill-pill className="fixed left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap" style={{top:'14%',zIndex:65000,animation:liteBattleView?undefined:'skillNamePop 350ms ease-out forwards'}}>
@@ -108927,7 +109078,8 @@ const MSX_BETA_CSS = `
 //   この部品は「置き場所」だけを作る。中身は助手の仕組みを作る会話が MSX_AIDX_UI[助手id] に登録する:
 //     MSX_AIDX_UI.mua = {
 //       gauge(s, v) → null か { kind: 'pips' | 'tickets' | 'bar', n: 今の数, max: 最大, label?: '名前(6字まで)', line?: 0〜1(bar の白い線), ready?: 切り札が使える(true=しるしが灯る・false=しるしが灰色), note?: '右の短い字(12字まで)', mini?: '低い画面で数が0のとき★の代わりに出す字(6字まで)' },
-//       button(s, v, ctx) → null か { label: '✨ 声援', on?: 入っているか, disabled?: 押せないか, onPress() },
+//       button(s, v, ctx) → null か { label: '✨ 声援', on?: 入っているか, disabled?: 押せないか, onPress(), name?: '札の名前', sub?: '札の2行目', mark?: '判子の字(2字)' },
+//         name があると判子の札(StampToggle)で出す(r1205-044)。無いと今までの丸いボタン
 //     };
 //   ctx = { run, setRun, stat, card, doAct }(トレーニングの画面の中のもの)。登録が無い助手は帯もボタンも出さない(名札・色だけ)。
 //   gauge はホーム・トレーニングの上の帯のすぐ下(低い画面は帯の中に小さく)、button はトレーニングの下の列で主なボタンの左に出る。
@@ -108970,7 +109122,7 @@ const msxAidLookCss = (aid) => {
   return `
 .msx.lk{background:${t.bg},linear-gradient(180deg,${t.deep},#0f0c1d)!important;background-size:${t.size},auto!important;box-shadow:inset 0 0 0 3px ${t.main}}
 .msx.lk .v-band{border-color:${t.main}!important;box-shadow:0 0 0 1px ${t.main}66,0 0 14px ${t.glow}!important}
-.msx.lk .v-p.main,.msx.lk .v-ft button.go{background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
+.msx.lk .v-p.main,.msx.lk .v-ft button.go:not(.mhg-plate){background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
 .msx.lk .v-tr.sel .o{box-shadow:0 0 0 3px ${t.main},0 0 14px ${t.glow}!important}
 .msx.lk .v-scene.lk-sc{position:relative}
 .msx.lk .v-scene.lk-sc::after{content:'';position:absolute;inset:0;background:${t.tint};pointer-events:none;z-index:2;border-radius:inherit}
@@ -109057,7 +109209,14 @@ function MsxAidSpBtn({ s, v, ctx }) {
   let b = null;
   try { b = ui.button(s, v, ctx || {}); } catch (_) { b = null; }
   if (!b || typeof b !== 'object' || typeof b.label !== 'string') return null;
-  return <button type="button" className={`lk-sp${b.on ? ' on' : ''}`} disabled={!!b.disabled} data-msx-aidx-btn={aid} onClick={() => { if (typeof b.onPress === 'function') b.onPress(); }}>{b.label}</button>;
+  const press = () => { if (typeof b.onPress === 'function') b.onPress(); };
+  // 判子の札(41-game-buttons.jsx の StampToggle・台帳 r1205-044)。name・sub・mark を返す登録だけ。無ければ今までの丸いボタン
+  if (typeof StampToggle === 'function' && typeof b.name === 'string' && b.name) {
+    const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null;
+    return <StampToggle on={!!b.on} onChange={press} disabled={!!b.disabled} label={b.name} sub={typeof b.sub === 'string' ? b.sub : ''} mark={typeof b.mark === 'string' && b.mark ? b.mark : '済'}
+      icon={face && typeof GameIcon === 'function' ? <GameIcon src={face} size={28} round/> : null} data-msx-aidx-btn={aid}/>;
+  }
+  return <button type="button" className={`lk-sp${b.on ? ' on' : ''}`} disabled={!!b.disabled} data-msx-aidx-btn={aid} onClick={press}>{b.label}</button>;
 }
 
 // デバッグ欄の切替
@@ -109098,39 +109257,40 @@ const msxScenarioOf = (id) => MSX_STORIES.find((x) => x.id === msxScenarioId(id)
 
 const MSX_SCN_CSS = `
 .msx .scn{position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;background:#1e1b4b}
-.msx .scn-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#2a2118;color:#fde68a;font-weight:900;font-size:15px;flex:none}
-.msx .scn-hd small{font-size:14px;color:#fde68a}
+.msx .scn-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#2a2118;color:#fde68a;font-weight:900;font-size:16px;flex:none}
+.msx .scn-hd small{font-size:13px;color:#fde68a}
 .msx .scn-sc{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
 .msx .scn-sc>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .msx .scn-sc .who{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #1a2e05aa)}
 /* モンスターはファーム背景の中央の草地に立てる。足元は手前の柵より奥(下から約1/4)、左右は少し奥で小さめ(遠近) */
-.msx .scn-sc .who.l{left:6%;bottom:28%;height:26%;z-index:2}
-.msx .scn-sc .who.r{right:5%;bottom:27%;height:28%;z-index:2}
-.msx .scn-sc .who.c{left:50%;transform:translateX(-50%);bottom:23%;height:35%;z-index:1;animation:msxScnBob 3.2s ease-in-out infinite}
+.msx .scn-sc .who.l{left:3%;bottom:20%;height:30%;z-index:2}
+.msx .scn-sc .who.r{right:2%;bottom:19%;height:32%;z-index:2}
+/* 2026-12-05 r1205-045(AIっぽさをなくす手本): 下の紫の箱(4行の説明)をやめたぶん、モンスターを大きく手前へ。主役は場面の絵とモンスター */
+.msx .scn-sc .who.c{left:50%;transform:translateX(-50%);bottom:11%;height:46%;z-index:1;animation:msxScnBob 3.2s ease-in-out infinite}
 @keyframes msxScnBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
-.msx .scn-bd{position:absolute;z-index:3;right:4%;top:3%;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fcd34d,#b45309);border:3px solid #fef3c7;box-shadow:0 2px 8px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3b1d02;font-weight:900;font-size:11px;line-height:1.15;text-align:center}
-.msx .scn-tx{position:absolute;z-index:3;left:0;right:0;bottom:3%;display:flex;flex-direction:column;align-items:stretch}
+/* 題は縁取りの字(モンサクの判子の字 .v-stamp と同じ手作りの味)。ぼかした光・グラデーションの字にしない。空の上に置き、モンスターに重ねない。
+   題の下は「めざす物」の1行だけ(濃い帯の上)。長い紹介は「ストーリー詳細」の窓へ */
+.msx .scn-tx{position:absolute;z-index:3;left:0;right:0;top:5%;display:flex;flex-direction:column;align-items:center;gap:10px}
 .msx .scn-ti{text-align:center}
-.msx .scn-ti b{display:block;font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:1px;color:#fde047;background:linear-gradient(180deg,#ffffff 8%,#fef08a 40%,#facc15 68%,#f59e0b 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #c2410c;filter:drop-shadow(0 2px 0 #7c2d12) drop-shadow(0 0 6px #0007)}
-.msx .scn-ti small{display:table;margin:4px auto 0;padding:1px 12px;border-radius:9px;background:#0b092099;font-size:12px;font-weight:900;letter-spacing:5px;color:#fff;text-shadow:0 1px 3px #000}
-.msx .scn-ld{margin:10px 3% 0;text-align:left;padding:9px 12px;border-radius:8px;background:linear-gradient(90deg,#4338ca,#7c3aed);border:2px solid #c4b5fd;color:#fff;font-size:clamp(12px,3.4vw,13.5px);font-weight:800;line-height:1.65;transform:skewX(-3deg);box-shadow:0 3px 10px #0006}
-.msx .scn-ld>div{transform:skewX(3deg)}
-.msx .scn-dt{margin-top:8px;text-align:center;color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000}
-.msx .scn-note{display:inline-block;background:#1e1b3ae6;border:1px solid #f9a8d4aa;border-radius:99px;padding:2px 12px}
+.msx .scn-ti b{position:relative;z-index:0;display:block;font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:1px;line-height:1.1;white-space:nowrap;color:#fde047;transform:rotate(-3deg)}
+/* 縁取りは後ろに同じ字をもう1枚(太い線)。字そのものに線を引くと、細い書体では線が地の色を食って黄が見えなくなる */
+.msx .scn-ti b::before{content:attr(data-t);position:absolute;left:0;right:0;top:0;z-index:-1;color:#9a3412;-webkit-text-stroke:7px #9a3412;text-shadow:0 5px 0 #7c2d12}
+.msx .scn-goal{padding:3px 12px;border-radius:8px;background:#0b0920cc;color:#fff;font-size:13px;font-weight:900;line-height:1.5;white-space:nowrap}
+.msx .scn-goal b{color:#fde047}
+.msx .scn-dt{position:absolute;z-index:3;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:11px;font-weight:700}
+.msx .scn-note{display:inline-block;background:#0b0920cc;border-radius:8px;padding:2px 10px;color:#e2e8f0}
 .msx .scn-dt i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin:0 3px 4px}
 .msx .scn-dt i.off{width:4px;height:4px;opacity:.6}
-.msx .scn-ft{display:flex;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#c9b9a6;flex:none}
-.msx .scn-ft button{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;padding:0;height:48px;border-radius:10px;font-weight:900;font-size:16px;border:3px solid #fff;box-shadow:0 3px 0 #0003}
+/* 下の列: 副(薄い板・左)と主(橙の板・右)。同じ幅・同じ高さ(ui-rules §3)。白いふちの白いボタンが主より目立っていたのをやめた。地は見出しと同じ木の茶 */
+.msx .scn-ft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:10px 12px calc(6px + env(safe-area-inset-bottom));background:#2a2118;flex:none}
+.msx .scn-ft .mhg-plate{min-height:48px;width:100%}
 /* 戻るはほかのモンサクの画面と同じ丸い形にそろえる(金色の四角だった。r1119-049 窓-33) */
 .msx .scn-hd .bk{flex:none;display:inline-flex;align-items:center;min-height:36px;background:#2b3348;color:#fff;border:0;border-radius:99px;font-weight:900;font-size:11px;padding:4px 10px;margin-right:10px}
-.msx .scn-ft .go{flex:1 1 0;background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;padding-left:4px}/* ▶ の字は字幅の中で左寄りに描かれ、見た目の中心が 3px 左へずれる(実測)。左の余白で字そのものの中心と見た目の中心をそろえる(2026-11-16 レイアウト点検) */
-.msx .scn-ft .dt{flex:1 1 0;background:#fff;color:#1f2937;border-color:#e5e7eb}
 .msx .land .scn-tx,.msx.land .scn-tx{right:42%}
 .msx .land .scn-sc>.bg,.msx.land .scn-sc>.bg{object-position:center 68%}
 .msx .land .scn-sc .who.c,.msx.land .scn-sc .who.c{left:auto;right:19%;transform:none;bottom:2%;height:84%;animation:none}
 .msx .land .scn-sc .who.r,.msx.land .scn-sc .who.r{right:1%;bottom:2%;height:64%}
 .msx .land .scn-sc .who.l,.msx.land .scn-sc .who.l{display:none}
-.msx .land .scn-bd,.msx.land .scn-bd{right:2%}
 @media (orientation:landscape) and (max-height:520px){
 .msx .scn-tx{right:42%}
 .msx .scn-sc>.bg{object-position:center 68%}
@@ -109139,12 +109299,15 @@ const MSX_SCN_CSS = `
 .msx .scn-sc .who.l{display:none}
 }
 .msx .scn-win{position:absolute;inset:0;z-index:30;background:#0008;display:flex;align-items:center;justify-content:center;padding:28px 18px}
-.msx .scn-win .in{width:100%;max-height:100%;overflow-y:auto;background:#fffbeb;border:4px solid #c2410c;border-radius:14px;padding:14px 16px;color:#1f2937}
-.msx .scn-win h3{margin:0 0 8px;text-align:center;font-size:18px;font-weight:900;color:#9a3412}
-.msx .scn-win p{margin:0 0 10px;font-size:13.5px;line-height:1.7}
-.msx .scn-win .k{font-size:14px;font-weight:900;color:#c2410c;margin-top:4px}
-.msx .scn-win .v{font-size:13.5px;line-height:1.6;margin-bottom:8px}
-.msx .scn-win .cl{display:block;width:100%;margin:10px 0 0;padding:8px 28px;border-radius:9px;background:#fff;border:2px solid #d6d3d1;font-weight:900;font-size:14px;color:#1f2937}
+/* 窓は「題 → 中身(ここだけ送る)→ 足の閉じる」(ui-rules §14)。閉じるが中身の下にあって、送らないと見えなかった */
+.msx .scn-win .in{display:flex;flex-direction:column;width:100%;max-height:100%;overflow:hidden;background:#fffbeb;border:4px solid #c2410c;border-radius:14px;color:#1f2937}
+.msx .scn-win .in-b{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 16px 4px}
+.msx .scn-win .in-f{flex:none;padding:8px 16px 10px;border-top:1px solid #e7d7b5}
+.msx .scn-win h3{flex:none;margin:0;padding:12px 16px 8px;text-align:center;font-size:20px;font-weight:900;color:#9a3412}
+.msx .scn-win p{margin:0 0 10px;font-size:13px;line-height:1.7}
+.msx .scn-win .k{font-size:13px;font-weight:900;color:#c2410c;margin-top:4px}
+.msx .scn-win .v{font-size:13px;line-height:1.6;margin-bottom:8px}
+
 `;
 
 // ストーリー選択の画面。value: いま選んでいるシナリオの id。onNext(id): 次へ(育てるモンスターを選ぶ段)。ctx: みゅあの説明(tut.scn)に渡す呼び名など
@@ -109158,20 +109321,19 @@ function MsxScenarioSelect({ value, onBack, onNext, ctx }) {
   return (
     <div className="scn" data-msx-scenario={sc.id}>
       <style>{MSX_SCN_CSS}</style>
-      <div className="scn-hd"><button type="button" className="bk" data-mh-back onClick={onBack}>← 戻る</button><span>📖 ストーリー選択</span>{many ? <small>ストーリー {idx + 1}/{n}</small> : null}</div>{/* 1本だけのときは「1/1」も点も出さず、下の「準備中」の1文だけで伝える(再点検 msx-S0: 同じことを3か所で言っていた) */}
+      <div className="scn-hd"><button type="button" className="bk" data-mh-back onClick={onBack}>← 戻る</button><span>ストーリー選択</span>{many ? <small>ストーリー {idx + 1}/{n}</small> : null}</div>{/* 1本だけのときは「1/1」も点も出さず、下の「準備中」の1文だけで伝える(再点検 msx-S0: 同じことを3か所で言っていた) */}
       <div className="scn-sc">
         <img className="bg" src="images/story-bg/monsuc_farm.webp" alt=""/>
         {sc.cast.left ? <img className="who l" src={mon(sc.cast.left)} alt=""/> : null}
         {sc.cast.right ? <img className="who r" src={mon(sc.cast.right)} alt=""/> : null}
         {sc.cast.center ? <img className="who c" src={mon(sc.cast.center)} alt=""/> : null}
-        <div className="scn-bd">{sc.badge}<span style={{ fontSize: 16 }}>👑</span></div>
         <div className="scn-tx">
-          <div className="scn-ti"><b>{sc.name}</b><small>{sc.en}</small></div>
-          <div className="scn-ld"><div style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{sc.lead.map((t, i) => <React.Fragment key={i}>{i ? <br/> : null}{typeof jaWrap === 'function' ? jaWrap(t) : t}</React.Fragment>)}</div></div>{/* 言葉の途中で折らない(API 点検: 「日ま/で」と折れた) */}
-          <div className="scn-dt">
-            {many ? <div>{MSX_STORIES.map((x, i) => <i key={x.id} className={i === idx ? '' : 'off'}/>)}</div> : null}
-            {many ? null : <span className="scn-note">ほかのストーリーは 準備中です</span>}
-          </div>
+          <div className="scn-ti"><b data-t={sc.name}>{sc.name}</b></div>
+          <div className="scn-goal">目指すは <b>{sc.badge}</b></div>
+        </div>
+        <div className="scn-dt">
+          {many ? <div>{MSX_STORIES.map((x, i) => <i key={x.id} className={i === idx ? '' : 'off'}/>)}</div> : null}
+          {many ? null : <span className="scn-note">ほかのストーリーは準備中です</span>}
         </div>
         {many ? <>
           <button type="button" aria-label="前のストーリー" onClick={() => setIdx((i) => (i + n - 1) % n)} style={{ position: 'absolute', left: 4, top: '44%', background: 'none', border: 0, color: '#fff', fontSize: 28, opacity: 0.8 }}>◀</button>
@@ -109179,16 +109341,20 @@ function MsxScenarioSelect({ value, onBack, onNext, ctx }) {
         </> : null}
       </div>
       <div className="scn-ft">
-        <button type="button" className="go" onClick={() => onNext(sc.id)} data-msx-scenario-next>次へ ▶</button>
-        <button type="button" className="dt" onClick={() => setDetail(true)} data-msx-scenario-detail>ストーリー詳細</button>
+        <PlateButton thin onClick={() => setDetail(true)} data-msx-scenario-detail>ストーリー詳細</PlateButton>
+        <PlateButton tone="orange" onClick={() => onNext(sc.id)} data-msx-scenario-next>次へ ▶</PlateButton>
       </div>
       {detail ? (
         <div className="scn-win" onClick={() => setDetail(false)}>
           <div className="in" onClick={(e) => e.stopPropagation()}>
             <h3>{sc.name}</h3>
+            <div className="in-b">
+            {/* 場面の上にあった紹介(3行)はここへ移した。場面には題と「めざす物」の1行だけ */}
+            <p style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{sc.lead.map((t, i) => <React.Fragment key={i}>{i ? <br/> : null}{typeof jaWrap === 'function' ? jaWrap(t) : t}</React.Fragment>)}</p>
             <p>{sc.about}</p>
-            {sc.rows.map(([e, k, v]) => <React.Fragment key={k}><div className="k">{e} {k}</div><div className="v">{v}</div></React.Fragment>)}
-            <button type="button" className="cl" onClick={() => setDetail(false)}>閉じる</button>
+            {sc.rows.map(([, k, v]) => <React.Fragment key={k}><div className="k">{k}</div><div className="v">{v}</div></React.Fragment>)}
+            </div>
+            <div className="in-f"><PlateButton thin wide onClick={() => setDetail(false)}>閉じる</PlateButton></div>
           </div>
         </div>
       ) : null}
@@ -110303,7 +110469,7 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
     button: (s, v, ctx) => {
       if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
       const left = msxArrLeft(msxSuc.SUC, s);
-      return { label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`, on: !!ctx.arrOn, disabled: left <= 0 && !ctx.arrOn, onPress: () => ctx.setArrOpen(true) };
+      return { label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`, name: MSX_ARR_NAME, sub: left > 0 ? `残り${left}回` : '使い切った', mark: '組替', on: !!ctx.arrOn, disabled: left <= 0 && !ctx.arrOn, onPress: () => ctx.setArrOpen(true) };
     },
   };
 }
@@ -110335,7 +110501,7 @@ const MSX_DSC_TEXT = Object.freeze({
 const MSX_DSC_TECH = Object.freeze({
   life: Object.freeze({ n: '打たれ強さ', d: (T, k) => `トレーニングの体力の減り −${Math.round(T.hp * k * 100)}%` }),
   pow: Object.freeze({ n: 'ど根性', d: (T, k) => `失敗しない・上がる量 +${Math.round(T.gain * k * 100)}%` }),
-  wise: Object.freeze({ n: '見て覚える', d: (T, k) => `いちばん低い能力にも ${Math.round(T.spill * k * 100)}%` }),
+  wise: Object.freeze({ n: '見て覚える', d: (T, k) => `1番低い能力にも ${Math.round(T.spill * k * 100)}%` }),
   hit: Object.freeze({ n: '狙いすまし', d: (T, k) => `大成功の率 +${Math.round(T.great * k * 100)}%` }),
   eva: Object.freeze({ n: '身軽', d: (T, k) => `トレーニングLvの経験 +${Math.round(T.xp * k * 10) / 10}` }),
   tough: Object.freeze({ n: '仲間思い', d: (T, k) => `ほかの仲間の上がる量 +${Math.round(T.mate * k * 10) / 10}%` }),
@@ -110351,37 +110517,38 @@ const msxDscBelt = (who, lv) => {
 
 // 仮の台詞(本番の文はバトル部へ。{d} 弟子の名前・{d1} 一番弟子の名前・{mon} 育てる子)
 const MSX_DSC_SAY = Object.freeze({
-  pick: 'こいつは俺が見とくわ笑',
-  up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな']),
+  pick: 'こいつは俺が見とくわ。まかせとけ笑',
+  up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だぞ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな。楽しみだ笑']),
   max1: 'もう一人前だな。…俺の自慢の弟子だ',
   max2: '免許皆伝だ。…お前ら二人とも、俺の自慢だよ',
   // ふつうの弟子イベントの始まり(4場面 × あつ・弟子)
   open: Object.freeze([
-    Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ', 'あつ兄、もっと教えてくれ!']),
-    Object.freeze(['{d}、今日はやけに張り切ってんな笑', '{mon}に負けてらんないからな!']),
-    Object.freeze(['お、{d}が自主練してるぞ', 'あ、見られてた…!']),
-    Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しようぜ!']),
+    Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ。どうすっかな', 'あつ兄、もっと教えてください! このままじゃ終われない!']),
+    Object.freeze(['{d}、今日はやけに張り切ってんな笑 何かあったか?', '{mon}に負けてらんないからな!']),
+    Object.freeze(['お、{d}が自主練してるぞ。見て見ぬふりしといてやるか笑', 'あ、見られてた…! 内緒にしてくださいよ!']),
+    Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しましょうよ! 待ちきれない!']),
   ]),
   // 二番弟子のイベントで一番弟子が口を出す一言
-  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ伸びる', 'お前ならいける。兄弟子が見ててやる']),
+  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな。根性あるぜ笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ、ちゃんと伸びる', 'お前ならいける。兄弟子が見ててやる']),
   // 選んだあとの返事(弟子)
-  reply: Object.freeze({ hard: 'くっ…もう一本お願いします!', praise: 'へへっ、もっと頑張れそうだ!', trust: '任せてくれ! 見てろよ!' }),
+  reply: Object.freeze({ hard: 'ぐっ…もう一本、お願いしますっ!', praise: 'やった! もっと頑張れる気がします!', trust: 'はいっ! 任せてください!' }),
   // 選んだあとの あつの一言
-  after: Object.freeze({ hard: '弱音吐かなかったな。えらいぞ笑', praise: '褒めて伸びるタイプだな笑', trust: '…ほらな。やればできるじゃねぇか' }),
+  after: Object.freeze({ hard: '弱音一つ吐かなかったな。えらいぞ笑', praise: 'いい顔になったな。褒められて伸びるタイプだ笑', trust: '…ほらな。やりゃできんじゃねぇか笑' }),
   // 節目(帯が変わる場面)
-  mile3: Object.freeze(['{d}、帯の色、今日から黄色だ笑', 'あつ兄、見てた!?']),
-  mile6: Object.freeze(['昨日の自分に勝ってる。それで十分だ', 'あつ兄…!']),
-  mile10: Object.freeze(['{d}、黒帯だ。もう俺から教えることは無ぇよ', '…ありがとうございました!']),
+  mile3: Object.freeze(['{d}、今日から黄帯だ。粘り強さ、形になってきたな笑', '見てくれてたんですね! うれしいです!']),
+  mile6: Object.freeze(['{d}、緑帯だ。昨日の自分に勝ち続けてるな、えらいぞ', 'あつ兄…! まだまだ、続けます!']),
+  mile10: Object.freeze(['{d}、今日から黒帯だ。もう俺から教えることは無ぇよ', 'ありがとうございましたっ!']),
   // 一人前の場面(一番弟子 Lv6)と、二番弟子を迎える場面
-  grad: Object.freeze(['……今日からお前は一人前だ。俺が教えることは、もう無ぇよ笑', 'あつ兄……!', 'で、だ。次のやつ、お前も一緒に見てやれ。兄弟子なんだからな']),
-  welcome: Object.freeze(['よろしくお願いします!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
+  grad: Object.freeze(['…一人前だ、{d}。根性だけは最初から一人前だったけどな笑', 'あつ兄……! ありがとうございますっ!', 'で、だ。次のやつも見てやれ。兄弟子だろ笑']),
+  welcome: Object.freeze(['よろしくお願いしますっ!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
   // 技を覚えた・強くなったときの あつの一言
   tech: Object.freeze({ life: '打たれても倒れねぇ。それが一番強ぇんだ', pow: '最後の一歩で踏ん張れるやつは伸びるぞ笑', wise: '見てるだけで覚えちまうタイプだな笑', hit: 'ここぞで決める目、持ってるじゃねぇか', eva: '身軽だな。練習の飲み込みが早ぇ', tough: '仲間のために頑張れるやつは強ぇよ' }),
 });
-// 台本(scn.atsu.dsc.<id>.<弟子の得意>→ scn.atsu.dsc.<id>)→ 仮の文の順。差しこみは台本エンジン + {d}{d1}
+// 台本(scn.atsu.dsc.<id>.<弟子の得意>→ scn.atsu.dsc.<id>)→ 仮の文の順。差しこみは台本エンジン({cheer}=弟子・{cheer2}=一番弟子)+ 予備の文は {d}{d1}
 const msxDscSay = (ctx, id, t0, fill, type) => {
   let l = null;
-  for (const sc of [type ? `scn.atsu.dsc.${id}.${type}` : null, `scn.atsu.dsc.${id}`]) { if (!sc || l) continue; const x = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, sc, { who: '*' }) : null; if (x && x.t) l = x; }
+  const c2 = fill && (fill.d || fill.d1) ? { ...(ctx || {}), cheer: fill.d || (ctx && ctx.cheer), cheer2: fill.d1 || (ctx && ctx.cheer2) } : (ctx || {}); // 台本の {cheer}=その場面の弟子・{cheer2}=一番弟子
+  for (const sc of [type ? `scn.atsu.dsc.${id}.${type}` : null, `scn.atsu.dsc.${id}`]) { if (!sc || l) continue; const x = typeof msxPickLine === 'function' ? msxPickLine(c2, sc, { who: '*' }) : null; if (x && x.t) l = x; }
   let t = l && l.t ? l.t : String(t0 || '');
   Object.entries(fill || {}).forEach(([k, v]) => { t = t.split(`{${k}}`).join(v); });
   return typeof msxFill === 'function' ? msxFill(t, ctx || {}) : t;
@@ -110872,7 +111039,7 @@ const msxAxLine = (ctx, aid, key) => {
   const t = (MSX_AX_LINES[aid] || {})[key] || '';
   return typeof msxFill === 'function' ? msxFill(t, ctx || {}) : t;
 };
-const MSX_AX_NAME = Object.freeze({ mua: Object.freeze({ ico: '✨', name: 'キラキラ声援', short: '声援', col: '#f472b6' }), kiki: Object.freeze({ ico: '🔥', name: '一撃入魂', short: '一撃', col: '#ef4444' }) });
+const MSX_AX_NAME = Object.freeze({ mua: Object.freeze({ ico: '✨', name: 'キラキラ声援', short: '声援', mark: '声援', col: '#f472b6' }), kiki: Object.freeze({ ico: '🔥', name: '一撃入魂', short: '一撃', mark: '入魂', col: '#ef4444' }) });
 const msxAxOn = (s) => !!(s && s.ax3 && typeof s.ax3 === 'object' && MSX_AX_NAME[s.aid]);
 // 助手ごとの見た目(#8714・56-monsuc-aidlook.jsx)が入っているか。入のときは、札と切り替えの代わりに枠のゲージと切り札のボタンを使う(320幅で押す物が3つ並ばない)
 const msxAxLookOn = (s) => { try { return typeof msxAidLookCur !== 'undefined' && !!msxAidLookCur && !!s && msxAidLookCur === s.aid; } catch (_) { return false; } };
@@ -111033,15 +111200,21 @@ function MsxAxChip({ s }) {
   return <span className={`v-chip msx-axchip kiki${can && can.ok ? ' rdy' : ' dim'}`} data-msx-ax-chip="kiki">{N.ico} {N.name}<small className="v-chip-sub">{can && can.ok ? 'いま使える' : `体力${line}から`}</small></span>;
 }
 
+// 判子の札(ゲームらしいボタンの形・41-game-buttons.jsx の StampToggle・台帳 r1205-044)。入れると赤い判子「声援」「入魂」が押される。「ON」の字は書かない
+//   助手ごとの見た目(56-monsuc-aidlook.jsx)が入っている育成でも同じ札を出す(前は枠の「✨ 声援」ボタンで、押すとすぐトレーニングした)
 function MsxAxToggle({ s, pv, on, set }) {
-  if (!msxAxOn(s) || msxAxLookOn(s)) return null;
+  if (!msxAxOn(s)) return null;
   msxAxEnsureCss();
   const N = MSX_AX_NAME[s.aid]; const can = pv && pv.ax ? pv.ax : msxAxCan(s);
   const ok = !!(can && can.ok);
   const sub = s.aid === 'mua'
     ? `エール ${Math.round(Number(s.ax3.e) || 0)}/${can && can.need ? can.need : 5}`
     : ok ? `伸び ×${pv && pv.ax && pv.ax.mul ? pv.ax.mul : 2.4}` : `体力${can && can.line ? can.line : 90}から`;
-  return <button type="button" className={`msx-axtg${s.aid === 'kiki' ? ' kiki' : ''}${on && ok ? ' on' : ''}`} disabled={!ok} aria-pressed={!!(on && ok)} onClick={() => set(!on)} data-msx-ax-toggle={s.aid}>{N.ico} {N.name}<small>{on && ok ? 'ON' : sub}</small></button>;
+  const face = typeof msxFace === 'function' ? msxFace(s.aid, 'normal') : null;
+  const Stamp = typeof StampToggle === 'function' ? StampToggle : null;
+  if (!Stamp) return <button type="button" className="msx-axtg" disabled={!ok} aria-pressed={!!(on && ok)} onClick={() => set(!on)} data-msx-ax-toggle={s.aid}>{N.name}<small>{sub}</small></button>;
+  return <Stamp on={!!(on && ok)} onChange={(v) => set(!!v)} disabled={!ok} label={N.name} sub={sub} mark={N.mark}
+    icon={face && typeof GameIcon === 'function' ? <GameIcon src={face} size={28} round/> : null} data-msx-ax-toggle={s.aid}/>;
 }
 
 // ---- 声援・一撃の音(r1204-008 追記11 社長「今ある絵と音で仕上げる」) ----
@@ -111249,10 +111422,9 @@ const msxAxCareSay = (ctx, s, o) => {
 
 // ---- 助手ごとの見た目の枠(#8714 の MSX_AIDX_UI)への登録(r1204-022 追記1・2) ----
 //   ゲージ: みゅあ=エールの★(5でしるしが灯る・右に「いけるよ!」/「あと2」)・きき=体力の棒と「体力90」の白い線(越えると 🔥 が灯って「いけまつ」・下は「あと30」。「押せる」は使わない)
-//   切り札のボタン: 押すと、いま選んでいるトレーニングを声援・一撃つきでする(切り替えの段は無い)。線の数は芯の ax3Can の値を読む
+//   切り札は枠のボタンでなく、下の列の判子の札 MsxAxToggle(入れてから橙の板で決める・r1205-044)。線の数は芯の ax3Can の値を読む
 //   この部品は 56-monsuc-aidlook.jsx より後ろに並んでいる(parts.json)ので、ここで書き足せる
 if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 'object') {
-  const go = (ctx) => () => { if (ctx && ctx.card && typeof ctx.doAct === 'function') ctx.doAct({ kind: ctx.card.kind, stat: ctx.stat, ax: true }); };
   MSX_AIDX_UI.mua = {
     gauge: (s) => {
       if (!msxAxOn(s) || s.aid !== 'mua') return null;
@@ -111261,7 +111433,6 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
       let small = false; try { small = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { small = false; } // 小さい画面は帯の中に入るので、★5つだと右で切れる → 棒にする
       return { kind: small ? 'bar' : 'pips', n: Math.min(e, need), max: need, label: 'エール', ready: e >= need, note: e >= need ? (e > need ? `いけるよ!(${e})` : 'いけるよ!') : Number(s.stress) >= 60 ? 'いまはたまらない' : `あと${need - e}` };
     },
-    button: (s, v, ctx) => (msxAxOn(s) && s.aid === 'mua' ? { label: '✨ 声援', disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card), onPress: go(ctx) } : null),
   };
   MSX_AIDX_UI.kiki = {
     gauge: (s) => {
@@ -111270,7 +111441,6 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
       const can = msxAxCan(s); const line = can && Number.isFinite(can.line) ? can.line : 90; const hp = Math.round(Number(s.hp) || 0); const mx = Math.max(1, Math.round(Number(s.hpMax) || 100));
       return { kind: 'bar', n: hp, max: mx, label: '入魂', line: Math.min(1, line / mx), ready: hp >= line, note: hp >= line ? 'いけまつ' : `あと${line - hp}` };
     },
-    button: (s, v, ctx) => (msxAxOn(s) && s.aid === 'kiki' ? { label: '🔥 入魂', disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card), onPress: go(ctx) } : null),
   };
 }
 
@@ -115254,6 +115424,13 @@ const MSX_CSS = `
 /* ボタンの初期化は :where で強さを0にする(どのクラスの見た目にも負ける)。2026-11-14 点検: .msx button{padding:0} が .msx-btn{padding:10px} に勝ち、.msx-btn が高さ17〜18pxに潰れていた */
 :where(.msx) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-appearance:none;appearance:none}
 .msx button:active{transform:scale(.97)}
+/* 板のボタン(41-game-buttons.jsx・ui-rules §3)を .msx の中でも同じ形に(2026-12-05 r1205-045)。上の .msx button{padding:0} と :active{scale} が
+   .mhg-plate より強く、左右の詰めが消え、押しても沈まずに縮んでいた。助手ライフの .alu button.mhg-plate と同じ手 */
+.msx button.mhg-plate{padding:0 16px}
+.msx button.mhg-plate.thin{padding:0 12px}
+.msx button.mhg-plate:enabled:active,.msx button.mhg-plate.is-down{transform:translateY(3px)}
+.msx button.mhg-plate.thin:enabled:active,.msx button.mhg-plate.thin.is-down{transform:translateY(2px)}
+@media (max-width:359px){.msx button.mhg-plate,.msx button.mhg-plate.thin{padding:0 8px}}
 .msx button[disabled]{opacity:.45;cursor:default}
 /* 押せない黄色のボタンは灰色にする(くすんだ黄色だと押せるか分からなかった。2026-11-20 r1119-033 育-247) */
 .msx .chip.on:disabled{background:#334155;border-color:#475569;color:#94a3b8;opacity:.8}
@@ -115955,6 +116132,29 @@ const MSX_CSS = `
 .msx-md>.msx-md-ti{line-height:1.15}
 .msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
 .msx-md-st{margin:0}
+}
+/* 2026-12-05 ゲームらしいボタンの形(台帳 r1205-044・ui-rules §3)。トレーニングを選ぶ画面の下の列: 判子の札(StampToggle)+ 橙の厚い板(PlateButton)。
+   下の列の丸い帯のボタンの決まり(.msx .v-ft button / span)が部品の中まで効くので、ここで部品の形に戻す(.msx.msx で強さを上げる) */
+.msx.msx .v-ft>button.mhg-plate{flex:1 1 0;min-width:0;min-height:48px;margin:0 0 4px;padding:0 12px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;line-height:1;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-plate:disabled{background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1}
+.msx.msx .v-ft>button.mhg-plate:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msx.msx .v-ft .mhg-plate>span{flex:0 1 auto;min-width:0;background:none;border-radius:0;padding:0;font-size:inherit;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft>button.mhg-tag{flex:0 1 auto;min-width:0;max-width:58%;min-height:48px;margin:0 0 3px;padding:4px 10px;gap:8px;border:1px solid #55618a;border-radius:12px;background:#232b46;color:#eef2ff;font-size:13px;line-height:1.2;text-align:left;justify-content:flex-start;box-shadow:0 3px 0 #0c1020;opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{border:2px solid #fde047;padding:3px 9px}
+.msx.msx .v-ft>button.mhg-tag:disabled{background:#1d2336;border-color:#3a435c;color:#9aa6bc;box-shadow:0 3px 0 #0c1020}
+.msx.msx .v-ft>button.mhg-tag:enabled:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}
+.msx.msx .v-ft .mhg-tag-text{flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background:none;border-radius:0;padding:0;font-size:inherit;text-align:left}
+.msx.msx .v-ft .mhg-tag-text>b,.msx.msx .v-ft .mhg-tag-text>small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-tag-text>small{color:#8792ab}
+.msx.msx .v-ft .mhg-ico{flex:0 0 auto;width:var(--ico);height:var(--ico);padding:0;background:none;border-radius:0;font-size:calc(var(--ico) * .7)}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-ico{filter:grayscale(1);opacity:.6}
+.msx.msx .v-ft .mhg-stamp-slot{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:999px;background:#0000002e;font-size:inherit}
+.msx.msx .v-ft .mhg-stamp-ink{flex:none;width:34px;height:34px;padding:0;border-radius:999px;background:#fff5f0;color:#ef4444;font-size:11px}
+@media (max-width:359px){
+.msx.msx .v-ft>button.mhg-plate{padding:0 8px;font-size:13px}
+.msx.msx .v-ft>button.mhg-tag{padding:4px 8px;gap:6px}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{padding:3px 7px}
+.msx.msx .v-ft .mhg-tag>.mhg-ico{display:none!important}
 }
 `;
 
@@ -117247,17 +117447,17 @@ const MSX_AID_FEAT = Object.freeze({
     short: (SUC) => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,
     how: (SUC) => { const A = msxAidAx(SUC, 'mua'); return [
       `遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`,
-      `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面で「✨ キラキラ声援」を ON にできる`,
+      `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面の「キラキラ声援」のボタンで、声援の判子を押せる`,
       `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`,
       '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう',
     ]; },
-    pics: [['images/guide/monsuc-b3-mua-btn.jpg', 'トレーニングを選ぶ画面で声援を ON にする'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']],
+    pics: [['images/guide/monsuc-b3-mua-btn2.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']],
   }),
   atsu: Object.freeze({
     short: (SUC) => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
     how: (SUC) => [
       `1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`,
-      'トレーニングの画面で「🔀 あつ流アレンジ」を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる',
+      'トレーニングの画面の「あつ流アレンジ」のボタンを押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる',
       '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる',
       'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる',
       'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる',
@@ -117267,12 +117467,12 @@ const MSX_AID_FEAT = Object.freeze({
   kiki: Object.freeze({
     short: (SUC) => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
     how: (SUC) => { const A = msxAidAx(SUC, 'kiki'); return [
-      `体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面で「🔥 一撃入魂」を ON にできる`,
+      `体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面の「一撃入魂」のボタンで、入魂の判子を押せる`,
       `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`,
       '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く',
       '休んで体力をためてから一気に伸ばす、メリハリのある育て方',
     ]; },
-    pics: [['images/guide/monsuc-b3-kiki-btn.jpg', 'トレーニングを選ぶ画面で一撃入魂を ON にする'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']],
+    pics: [['images/guide/monsuc-b3-kiki-btn2.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']],
   }),
 });
 // 札: 押すと詳細ページ。特別な力が効かない育成(β3 の印が切)では、助手の効きを短く出す
@@ -118132,6 +118332,16 @@ function MsxTeamEffects({ members, onClose }) {
 //   ホームの札から開く。使えるベースモンの一覧 → 押すと、はじめる画面・育成中の「くわしく」と同じ部品 MsxMonDetail
 //   (能力・素質・間合い適性・技の升目)。技の升の選びは、はじめる画面と同じ保存(mh_monsuc_techpick_v1)を読み書きする。
 //   マスモン(育てた子)の詳細はマスモンボックスから開く(同じ部品)
+const MSX_BMF_CSS = `
+.msx .v-body>.bmf{position:relative;flex:1 1 150px;min-height:150px;margin:8px 0 0;border-radius:14px;overflow:hidden;border:2px solid #e7d3a8;box-shadow:0 4px 0 #5b4321;background:#3f6b3a}
+.msx .bmf>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+.msx .bmf .who{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #1a2e05aa)}
+.msx .bmf .who.c{left:50%;transform:translateX(-50%);bottom:6%;height:62%;max-height:260px;z-index:2}
+.msx .bmf .who.l{left:4%;bottom:14%;height:44%;max-height:180px;z-index:1}
+.msx .bmf .who.r{right:4%;bottom:14%;height:44%;max-height:180px;z-index:1}
+.msx .v-body>.msx-scroll.bmf-list{flex:0 1 auto;margin-top:6px}
+.msx .bmf-list .msx-bm-grid{margin-top:4px}
+`;
 function MsxBaseMons({ data, onClose }) {
   const SUC = msxSuc.SUC;
   const unlocked = Array.isArray(data.unlocked) ? data.unlocked : [];
@@ -118149,13 +118359,23 @@ function MsxBaseMons({ data, onClose }) {
     const onTechPick = async (cell, id) => { const next = { ...tpSel, [cell]: id }; try { setTpAll(await msxWriteTechPick('base', sp, next)); } catch (e) { /* 書けなくても画面は動く */ } };
     detail = <MsxMonDetail pick={{ sel: tpSel, locked: () => false, onPick: onTechPick }} species={sp} name={msxMonName(sp)} sub="ベースモン" st={startSt} apt={apt} type={growType} grades={preview.grades} peak={preview.peak} power={preview.power} rank={preview.rank} onClose={() => setSp(null)} SUC={SUC}/>;
   }
+  // 2026-12-05 r1205-045(AIっぽさをなくす手本): 一覧だけだと、使えるベースモンが少ないあいだ下が全部空いていた。
+  // 牧場の絵を上に置き、空いた高さをぜんぶ絵に回す(助手ライフの部屋と同じ手: 絵は flex:1・一覧は中身の高さ)。
+  // 絵に立つのは自分のベースモン(よく育てた順に3体まで)。「押すと…が見られます」の説明はやめ、数だけ出す
+  const mon = (mid) => (typeof msxMonImg === 'function' ? msxMonImg(mid) : '');
+  const stand = unlocked.slice().sort((x, y) => (Number(picked[y]) || 0) - (Number(picked[x]) || 0)).slice(0, 3);
   return (
     <>
-      <MsxHd back="戻る" onBack={onClose} title="🌱 ベースモン"/>
+      <style>{MSX_BMF_CSS}</style>
+      <MsxHd back="戻る" onBack={onClose} title="ベースモン" right={`${unlocked.length}体`}/>
       <div className="v-body">
-        {/* 画面の名前は上の帯の「🌱 ベースモン」だけ。ここは使い方の1行(育-29) */}
-        <div className="msx-note msx-kp" style={{ padding: '6px 4px' }}>押すと、能力・素質・間合い適性・技が見られます</div>
-        <div className="msx-scroll" data-msx-basemon-scroll>
+        <div className="bmf" data-msx-basemon-farm>
+          <img className="bg" src="images/story-bg/monsuc_farm.webp" alt=""/>
+          {stand[1] ? <img className="who l" src={mon(stand[1])} alt=""/> : null}
+          {stand[2] ? <img className="who r" src={mon(stand[2])} alt=""/> : null}
+          {stand[0] ? <img className="who c" src={mon(stand[0])} alt=""/> : null}
+        </div>
+        <div className="msx-scroll bmf-list" data-msx-basemon-scroll>
         <div className="msx-bm-grid" data-msx-basemon-list>
           {unlocked.map((id) => (
             <button type="button" key={id} className="msx-bm" onClick={() => setSp(id)} data-msx-basemon={id}>
@@ -119290,7 +119510,11 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       {arrOpen && card && typeof MsxArrSheet === 'function' ? <MsxArrSheet SUC={SUC} s={s} stat={stat} card={card} ctx={ctx} init={arrUse} onOk={(p) => { setArrPick({ stat, ...p }); setArrOpen(false); }} onClose={() => setArrOpen(false)} onClear={() => { setArrPick(null); setArrOpen(false); }}/> : null}
       {arrCut && typeof MsxArrCutin === 'function' ? <MsxArrCutin s={s} n={arrCut.n} call={arrCut.call} ctx={ctx} onDone={() => { const a = arrCut.a; setArrCut(null); setArrPick(null); doAct(a); }}/> : null}
     </>);
-    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}<button type="button" className="go" disabled={!card || !!arrCut} onClick={() => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function' && typeof MsxAxCutin !== 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else { if (arrUse) setArrPick(null); doAct(a); } }}>{arrUse ? '🔀 ' : ''}{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
+    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}{(() => { const goTrain = () => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function' && typeof MsxAxCutin !== 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else { if (arrUse) setArrPick(null); doAct(a); } };
+      // 決める主ボタンは橙の厚い板(41-game-buttons.jsx の PlateButton・台帳 r1205-044)。絵文字の飾りと「をする」を外して「積み木パズル ▶」
+      return typeof PlateButton === 'function'
+        ? <PlateButton tone="orange" className="go msx-go-plate" disabled={!card || !!arrCut} onClick={goTrain}>{msxTrainName(stat, trainLv)} ▶</PlateButton>
+        : <button type="button" className="go" disabled={!card || !!arrCut} onClick={goTrain}>{msxTrainName(stat, trainLv)} ▶</button>; })()}</div>;
   }
   // ---- 休む・遊ぶ・通院を選ぶ(Issue #6807 UI-2: 入口の1タップで即確定せず、選ぶ前に見込みを出し、共通位置の実行ボタンで確定。トレーニングと同じ形) ----
   else if (sub === 'care') {
@@ -126796,7 +127020,8 @@ function MonsucRankStats({ stats }) {
 function MonsucRankRow({ row, onOpen, mine, pinned }) {
   const top = row.place <= 3;
   const cls = pinned ? 'border-pink-400/80 bg-pink-900/40' : mine ? 'border-pink-400/60 bg-slate-800/80' : 'border-slate-600/60 bg-slate-800/70';
-  return <button type="button" onClick={onOpen} className={`w-full text-left rounded-xl border px-3 py-2 ${cls}`}>
+  // 行そのものが押せる札(右下の角の印と下の影。「押すと詳細が開く」の帯はやめた・ui-rules §3-4)。自分の行は角の印も桃
+  return <TapCard onClick={onOpen} markColor={pinned || mine ? '#f472b6' : ''} className={`rounded-xl border px-3 py-2 ${cls}`} style={{ paddingRight: 16 }}>
     <div className="flex items-center gap-2">
       <div className={`w-8 text-center font-black ${top ? 'text-yellow-300 text-lg' : 'text-slate-200 text-base'}`}>{row.place}</div>
       <MonsucRankMonImg species={row.species} dye={row.dye} />
@@ -126807,7 +127032,7 @@ function MonsucRankRow({ row, onOpen, mine, pinned }) {
       <MonsucRankGrade grade={row.grade} />
       <div className="w-[64px] text-right text-[15px] font-black text-yellow-300">{Math.round(monsucRankNum(row.power)).toLocaleString()}</div>
     </div>
-  </button>;
+  </TapCard>;
 }
 // ---- モンスター詳細(2026-11-17 作業H: 自分側と同じ詳細 MsxMonDetail ベースに作り替え): 一覧の行から開く。登録済みの育成完了データだけから出す ----
 //   技ID・熟練が保存されている登録(v5 以後の登録分)は技グリッドまで完全表示。それ以外は段1表示(基礎/特徴/適性は種族の素の性質+保存済みの数値、
@@ -126961,6 +127186,7 @@ function MonsucRankScreen({ onBack }) {
   const [failed, setFailed] = React.useState(false); // 直近の読み込みが失敗(前のデータは出し続ける)
   const [retryN, setRetryN] = React.useState(0);
   const [detail, setDetail] = React.useState(null); // { row, pinned } モンスター詳細
+  const [ruleOpen, setRuleOpen] = React.useState(false); // 「?」の窓(細かい決まり。頭の説明は1行だけにした)
   const [pendLeft, setPendLeft] = React.useState(0);
   const [flushed, setFlushed] = React.useState(false);
   const cacheRef = React.useRef({}); // タブ・血統ごとの取得済みデータ(再取得中も出し続ける)
@@ -127018,32 +127244,43 @@ function MonsucRankScreen({ onBack }) {
   // fixed の根は body の safe-area 余白が効かないので、ここで切り欠きぶんを足す(2026-11-16 社長指摘: 戻るボタンに時計が重なる)
   if (detail) return <MonsucRankDetail row={detail.row} pinned={detail.pinned} onBack={() => setDetail(null)} />;
   return <div className="fixed inset-0 z-[60] flex flex-col text-white" style={{ background: 'linear-gradient(180deg,#1e1b4b 0%,#0f172a 100%)', paddingTop: 'var(--mh-sa-top)', paddingBottom: 'var(--mh-sa-bottom)' }}>
+    {/* 2026-12-05 r1205-045(AIっぽさをなくす手本): 頭を組み直した。題の頭の 🏆 と2行半の説明をやめ、表彰の会場の絵(大会の絵)を置いて
+        説明は絵の下の帯に1行だけ。細かい決まりは「?」の窓へ。β の切り替えは選んだ側がへこむ形・血統は黄の札をやめて ▾ だけ */}
     <div className="flex items-center gap-2 px-3 pt-3">
-      <button type="button" onClick={onBack} data-mh-back className="min-h-[44px] rounded-full bg-slate-700/80 px-4 text-[12px] font-bold active:scale-95">← 戻る</button>
-      <div className="text-[13px] font-black text-pink-300">🌱 モンヒロサクセス</div>
+      <button type="button" onClick={onBack} data-mh-back className="min-h-[44px] shrink-0 rounded-full bg-slate-700/80 px-3 text-[11px] font-black active:scale-95">← 戻る</button>
+      {/* 決まった言葉は切らない: 320 幅では題を1段下げて収める(20 → 16px) */}
+      <div className="min-w-0 flex-1 whitespace-nowrap font-black leading-tight" style={{ fontSize: 'clamp(16px, 5vw, 20px)' }}>総合力ランキング</div>
+      <ChipButton icon={<GameIcon mark="?" size={20} />} onClick={() => setRuleOpen(true)} data-monsuc-rank-rule-open>決まり</ChipButton>
     </div>
     <div className="px-3 pt-2">
-      <div className="text-[18px] font-black">🏆 総合力ランキング</div>
-      <div className="text-[11px] text-slate-300 leading-snug">育て終えたモンスターの、育てたときの総合力。育てたモンスターごとに全部載る(同じ人が何体でも)・助手マスモンとは別</div>
-      <div className="flex gap-2 mt-2" role="group" aria-label="育成ルール">
-        {monsucRankBetaTabs().map(b => <button key={b} type="button" aria-pressed={beta === b}
-          onClick={() => { if (b !== beta) { setData(null); setLoading(true); setBeta(b); } }}
-          className={'flex-1 rounded-full py-2 font-bold ' + (beta === b ? 'bg-yellow-300 text-slate-900' : 'bg-slate-700 text-white')}>β{b}</button>)}
+      <div className="relative overflow-hidden rounded-[14px] border-2" style={{ aspectRatio: '2.6 / 1', maxHeight: '22vh', borderColor: '#fde68a', background: '#3b2a6b', boxShadow: '0 4px 0 #2a1d52' }} data-monsuc-rank-hero>
+        {/* 絵は縦長(1080×1920)。金の印と客席が入る所だけ見せる(上へ 13% ずらす。幅で変わらないよう割合で) */}
+        <img src="images/success/scenes/venue-hero.png" alt="" draggable={false} className="absolute left-0 top-0 w-full h-auto max-w-none" style={{ transform: 'translateY(-13%)' }} />
+        <div className="absolute inset-x-0 bottom-0 truncate px-2 py-1 text-center text-[11px] font-black text-white" style={{ background: '#0b0920cc' }}>育て終えたときの総合力で並びます</div>
+      </div>
+      <div className="mt-3">
+        <SegSwitch aria-label="育成ルール" style={{ display: 'flex', width: '100%' }} items={monsucRankBetaTabs().map(b => ({ id: b, label: `β${b}` }))} value={beta}
+          onChange={(b) => { if (b !== beta) { setData(null); setLoading(true); setBeta(b); } }} />
       </div>
       <button type="button" data-monsuc-rank-lineage-open onClick={() => setLineagePickerOpen(true)}
-        className="w-full rounded-full py-2 px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:scale-[.98]">
-        <span className="shrink-0 text-[11px] font-bold text-slate-400">血統</span>
-        <span className="flex-1 text-center text-[14px] font-black text-white">{tab === 'lineage' ? `${monsucRankLineageName(lineage)}系` : '全て'}</span>
-        <span className="shrink-0 rounded-full bg-yellow-300 text-slate-900 px-2.5 py-0.5 text-[11px] font-black">選ぶ ▾</span>
+        className="w-full min-h-[44px] rounded-xl px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:translate-y-px">
+        <span className="shrink-0 text-[11px] font-black text-slate-400">血統</span>
+        <span className="flex-1 text-center text-[13px] font-black text-white">{tab === 'lineage' ? `${monsucRankLineageName(lineage)}系` : '全て'}</span>
+        <span aria-hidden="true" className="shrink-0 w-5 text-center text-[13px] font-black text-slate-300">▾</span>
       </button>
-      <div className="text-[12px] text-slate-200 mt-1.5">{scopeName} {totalText}{mine ? <> ・ あなたの順位 <span className="text-yellow-300 font-black">{mine.place}位</span></> : null}</div>
-      {pendLeft > 0 && <div className="text-[12px] font-bold text-amber-300 mt-1">⏳ 登録待ち {pendLeft}件</div>}
+      <div className="text-[11px] font-bold text-slate-200 mt-2">{scopeName} {totalText}{mine ? <> ・ あなたの順位 <span className="text-yellow-300 font-black">{mine.place}位</span></> : null}</div>
+      {pendLeft > 0 && <div className="text-[11px] font-black text-amber-300 mt-1">登録待ち {pendLeft}件</div>}
     </div>
     <div ref={listRef} className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
       {!on && <div className="text-center text-slate-300 text-[13px] py-8">{monsucRankReasonText('off')}</div>}
       {on && loading && <div className="text-center text-slate-300 text-[13px] py-8">読みこみ中…</div>}
       {on && !loading && failed && !data && <div className="text-center text-slate-300 text-[13px] py-8"><span className="block">つながりませんでした。</span><span className="block">少し待ってからもう1度開いてね</span><button type="button" onClick={() => setRetryN(n => n + 1)} className="mt-3 rounded-full bg-yellow-300 text-slate-900 px-4 py-2 text-[13px] font-black">もう1度読む</button></div>}
-      {on && !loading && data && rows.length === 0 && <div className="text-center text-slate-300 text-[13px] py-8"><span className="block">まだだれも載っていません。</span><span className="block">育て終えたモンスターが最初に載ります</span></div>}
+      {/* 0件のときも絵を出す(字だけで下が全部空いていた・ui-rules §0b-10) */}
+      {on && !loading && data && rows.length === 0 && <div className="flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center" data-monsuc-rank-empty>
+        {typeof msxMonImg === 'function' ? <img src={msxMonImg('Mocchi')} alt="" draggable={false} className="h-[180px] w-[180px] object-contain" style={{ maxHeight: '26vh' }} /> : null}
+        <span className="block text-[16px] font-black text-white">まだだれも載っていません</span>
+        <span className="block text-[13px] font-bold text-slate-300">育て終えると、ここに載ります</span>
+      </div>}
       {/* 取得済みの一覧は再取得中も出し続け、失敗したらその場で読み直せる(2026-11-16 UI改修) */}
       {on && !loading && failed && data && <div className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-900/30 px-3 py-2 text-[12px] font-bold text-amber-200">新しい順位を読めませんでした<button type="button" onClick={() => setRetryN(n => n + 1)} className="rounded-full bg-yellow-300 text-slate-900 px-3 py-1 text-[12px] font-black">もう1度読む</button></div>}
       {rows.map(r => <MonsucRankRow key={r.run_id} row={r} mine={sent.includes(r.run_id)} onOpen={() => openDetail(r, false)} />)}
@@ -127051,10 +127288,15 @@ function MonsucRankScreen({ onBack }) {
     {mine && <div className="px-3 pb-1">
       <MonsucRankRow row={mine} pinned onOpen={() => openDetail(mine, true)} />
     </div>}
-    {/* 戻るは左上の1つ(M-7。下にも同じ戻るがあった) */}
-    <div className="px-3 pb-3 pt-1">
-      <div className="rounded-full bg-yellow-300 text-slate-900 py-2 text-[12px] font-black text-center">{tab === 'lineage' ? '血統は 種類のまとまり' : '押すと詳細が開く'}</div>
-    </div>
+    {/* 戻るは左上の1つ(M-7)。下の黄の全幅の帯「押すと詳細が開く」はやめた(主ボタンに見えた)。行そのものが押せる札(右下の角の印) */}
+    {ruleOpen && <ModalSheet title="ランキングの決まり" onClose={() => setRuleOpen(false)}>
+      <ul className="space-y-2 text-[13px] font-bold leading-relaxed text-slate-100" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>
+        <li>育て終えたモンスターが、育てたときの総合力で並びます</li>
+        <li>育てたモンスターごとに全部載ります(同じ人が何体でも)</li>
+        <li>助手マスモンのランキングとは別です</li>
+        <li>血統は、モンスターの種類のまとまりです</li>
+      </ul>
+    </ModalSheet>}
     {lineagePickerOpen && <MonsucRankLineageSheet lineages={lineages} tab={tab} lineage={lineage} q={lineagePickerQ} setQ={setLineagePickerQ} onPick={pickLineage} onClose={closeLineagePicker} />}
   </div>;
 }

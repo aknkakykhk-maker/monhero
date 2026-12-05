@@ -986,6 +986,13 @@ const MSX_CSS = `
 /* ボタンの初期化は :where で強さを0にする(どのクラスの見た目にも負ける)。2026-11-14 点検: .msx button{padding:0} が .msx-btn{padding:10px} に勝ち、.msx-btn が高さ17〜18pxに潰れていた */
 :where(.msx) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-appearance:none;appearance:none}
 .msx button:active{transform:scale(.97)}
+/* 板のボタン(41-game-buttons.jsx・ui-rules §3)を .msx の中でも同じ形に(2026-12-05 r1205-045)。上の .msx button{padding:0} と :active{scale} が
+   .mhg-plate より強く、左右の詰めが消え、押しても沈まずに縮んでいた。助手ライフの .alu button.mhg-plate と同じ手 */
+.msx button.mhg-plate{padding:0 16px}
+.msx button.mhg-plate.thin{padding:0 12px}
+.msx button.mhg-plate:enabled:active,.msx button.mhg-plate.is-down{transform:translateY(3px)}
+.msx button.mhg-plate.thin:enabled:active,.msx button.mhg-plate.thin.is-down{transform:translateY(2px)}
+@media (max-width:359px){.msx button.mhg-plate,.msx button.mhg-plate.thin{padding:0 8px}}
 .msx button[disabled]{opacity:.45;cursor:default}
 /* 押せない黄色のボタンは灰色にする(くすんだ黄色だと押せるか分からなかった。2026-11-20 r1119-033 育-247) */
 .msx .chip.on:disabled{background:#334155;border-color:#475569;color:#94a3b8;opacity:.8}
@@ -1687,6 +1694,29 @@ const MSX_CSS = `
 .msx-md>.msx-md-ti{line-height:1.15}
 .msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
 .msx-md-st{margin:0}
+}
+/* 2026-12-05 ゲームらしいボタンの形(台帳 r1205-044・ui-rules §3)。トレーニングを選ぶ画面の下の列: 判子の札(StampToggle)+ 橙の厚い板(PlateButton)。
+   下の列の丸い帯のボタンの決まり(.msx .v-ft button / span)が部品の中まで効くので、ここで部品の形に戻す(.msx.msx で強さを上げる) */
+.msx.msx .v-ft>button.mhg-plate{flex:1 1 0;min-width:0;min-height:48px;margin:0 0 4px;padding:0 12px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;line-height:1;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-plate:disabled{background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1}
+.msx.msx .v-ft>button.mhg-plate:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msx.msx .v-ft .mhg-plate>span{flex:0 1 auto;min-width:0;background:none;border-radius:0;padding:0;font-size:inherit;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft>button.mhg-tag{flex:0 1 auto;min-width:0;max-width:58%;min-height:48px;margin:0 0 3px;padding:4px 10px;gap:8px;border:1px solid #55618a;border-radius:12px;background:#232b46;color:#eef2ff;font-size:13px;line-height:1.2;text-align:left;justify-content:flex-start;box-shadow:0 3px 0 #0c1020;opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{border:2px solid #fde047;padding:3px 9px}
+.msx.msx .v-ft>button.mhg-tag:disabled{background:#1d2336;border-color:#3a435c;color:#9aa6bc;box-shadow:0 3px 0 #0c1020}
+.msx.msx .v-ft>button.mhg-tag:enabled:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}
+.msx.msx .v-ft .mhg-tag-text{flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background:none;border-radius:0;padding:0;font-size:inherit;text-align:left}
+.msx.msx .v-ft .mhg-tag-text>b,.msx.msx .v-ft .mhg-tag-text>small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-tag-text>small{color:#8792ab}
+.msx.msx .v-ft .mhg-ico{flex:0 0 auto;width:var(--ico);height:var(--ico);padding:0;background:none;border-radius:0;font-size:calc(var(--ico) * .7)}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-ico{filter:grayscale(1);opacity:.6}
+.msx.msx .v-ft .mhg-stamp-slot{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:999px;background:#0000002e;font-size:inherit}
+.msx.msx .v-ft .mhg-stamp-ink{flex:none;width:34px;height:34px;padding:0;border-radius:999px;background:#fff5f0;color:#ef4444;font-size:11px}
+@media (max-width:359px){
+.msx.msx .v-ft>button.mhg-plate{padding:0 8px;font-size:13px}
+.msx.msx .v-ft>button.mhg-tag{padding:4px 8px;gap:6px}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{padding:3px 7px}
+.msx.msx .v-ft .mhg-tag>.mhg-ico{display:none!important}
 }
 `;
 

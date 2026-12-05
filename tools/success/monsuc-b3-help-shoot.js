@@ -2,7 +2,7 @@
 // ヘルプ「助手ごとの特別な力」(success-aid-skills・β3 の印 monsucBeta3 の中)の絵を実ブラウザ(幅390)で撮って、
 // monster-hero/images/guide/monsuc-b3-*.jpg に書く(arr は arr2 へ名前を変えて入れている)。2026-12-04 クラフト(台帳 r1204-024)
 //   aids … 育成の準備の「助手」の段(β3 のデバッグの試しを入にして、みゅあ・あつ・ききの3人が並ぶところ)
-//   mua-btn・mua-cut・kiki-btn・kiki-cut … キラキラ声援/一撃入魂の切り替えボタンと演出(monsuc-ax3-browser-check.js の止め絵から切り出す)
+//   mua-btn2・mua-cut・kiki-btn2・kiki-cut … キラキラ声援/一撃入魂の判子の札(r1205-044 で btn → btn2)と演出(monsuc-ax3-browser-check.js の止め絵から切り出す)
 //   arr … あつ流アレンジの札(monsuc-atsu-arrange-browser-check.js の止め絵から切り出す)
 //   助手の見た目の試し(aidlook)を切った絵を使う。撮り直したら、ヘルプの src のファイル名を変える(キャッシュキーが付かないため)
 //   --preview <フォルダ> … ヘルプのページそのもの(印を一時的に真にして開く)も撮って、そのフォルダへ置く(確かめる用・リポジトリへは入れない)
@@ -136,9 +136,9 @@ async function aidShots() {
     try { execFileSync(process.execPath, [path.join(__dirname, t)], { env, stdio: 'ignore', timeout: 600000 }); } catch (e) { console.log(`NG: ${t} が通らなかった(止め絵が揃わないかもしれない)`); }
   }
   const CUTS = [
-    ['mua-btn', 'ax3-mua-02-select.png', 572, 844],
+    ['mua-btn2', 'ax3-mua-02-select.png', 572, 844],
     ['mua-cut2', 'ax3-mua-03-cutin.png', 180, 660],
-    ['kiki-btn', 'ax3-kiki-02-select.png', 572, 844],
+    ['kiki-btn2', 'ax3-kiki-02-select.png', 572, 844],
     ['kiki-cut2', 'ax3-kiki-03-cutin.png', 180, 660],
     ['arr', 'sheet-390.png', 456, 844],
   ];

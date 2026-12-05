@@ -185,6 +185,9 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
+          # 検査の多く(540本あまり)はブラウザを /opt/pw-browsers/chromium で開く(開発の箱の置き場所)。CI でも同じ場所に結ぶ
+          sudo mkdir -p /opt/pw-browsers
+          sudo ln -sf "$(node -e "console.log(require('playwright').chromium.executablePath())")" /opt/pw-browsers/chromium
           sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei >/dev/null
       - name: Run every check the change selects
         run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --json wide-checks.json

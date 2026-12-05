@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 119a83ef0a0d877c
+// source-sha256: beee6926c5293b02
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8884,6 +8884,17 @@ const Audio_ = (() => {
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
+    "audio/se-raid-bell.mp3": "e8fef734cfde",
+    "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
+    "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
+    "audio/se-raid-charge.mp3": "c4e9c04bd61e",
+    "audio/se-raid-dark.mp3": "9af270e5019d",
+    "audio/se-raid-gas.mp3": "62a48f18699f",
+    "audio/se-raid-gong.mp3": "ec0975c76970",
+    "audio/se-raid-ice.mp3": "1e2f2ab3c0ab",
+    "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
+    "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
+    "audio/se-raid-whoosh.mp3": "d741752e2574",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
@@ -93651,13 +93662,339 @@ const TACTICS_ENEMY_FINISH = Object.freeze({
     }]
   }
 });
+const RAID_FX_SHEETS = Object.freeze({
+  'aura-dark': {
+    src: 'images/fx/raid/aura-dark.webp',
+    n: 8,
+    w: 112,
+    h: 112
+  },
+  'ice-ring': {
+    src: 'images/fx/raid/ice-ring.webp',
+    n: 16,
+    w: 112,
+    h: 112
+  },
+  'dark-burst': {
+    src: 'images/fx/raid/dark-burst.webp',
+    n: 13,
+    w: 112,
+    h: 112
+  },
+  'blast': {
+    src: 'images/fx/raid/blast.webp',
+    n: 12,
+    w: 112,
+    h: 112
+  },
+  'slash-violet': {
+    src: 'images/fx/raid/slash-violet.webp',
+    n: 14,
+    w: 120,
+    h: 144
+  },
+  'gas': {
+    src: 'images/fx/raid/gas.webp',
+    n: 16,
+    w: 112,
+    h: 94
+  },
+  'bolt-violet': {
+    src: 'images/fx/raid/bolt-violet.webp',
+    n: 11,
+    w: 60,
+    h: 124
+  }
+});
+const RAID_FX_SE = Object.freeze({
+  punch: 'audio/se-raid-punch.mp3',
+  whoosh: 'audio/se-raid-whoosh.mp3',
+  slash: 'audio/se-raid-slash.mp3',
+  charge: 'audio/se-raid-charge.mp3',
+  dark: 'audio/se-raid-dark.mp3',
+  ice: 'audio/se-raid-ice.mp3',
+  boom: 'audio/se-raid-boom.mp3',
+  boomBig: 'audio/se-raid-boom-big.mp3',
+  bell: 'audio/se-raid-bell.mp3',
+  gong: 'audio/se-raid-gong.mp3',
+  gas: 'audio/se-raid-gas.mp3'
+});
+const RAID_FX_SKILLS = Object.freeze({
+  santa: {
+    normal: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0.04,
+        until: 'release',
+        loop: true,
+        size: 1.5
+      }, {
+        s: 'ice-ring',
+        on: 'slot',
+        at: ['hit', 0.02],
+        dur: 0.6,
+        size: 1.7
+      }],
+      se: [['whoosh', 'release'], ['punch', 'hit'], ['ice', ['hit', 0.03]]]
+    },
+    sweep: {
+      fx: [{
+        s: 'gas',
+        on: 'all',
+        at: ['hit', -0.04],
+        dur: 0.5,
+        size: 1.8,
+        stagger: 0.04
+      }],
+      se: [['gas', ['release', -0.06]]]
+    },
+    rush: {
+      fx: [{
+        s: 'blast',
+        on: 'hits',
+        dur: 0.3,
+        size: 1.2
+      }],
+      se: [['whoosh', 0.12], ['punch', 'hits'], ['boom', 'hit']]
+    },
+    pierce: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 'release',
+        loop: true,
+        size: 1.9
+      }, {
+        s: 'dark-burst',
+        on: 'slot',
+        at: ['hit', 0.02],
+        dur: 0.6,
+        size: 2.1
+      }],
+      se: [['dark', 0.04], ['punch', 'hit'], ['boom', ['hit', 0.02]]]
+    },
+    special: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 'release',
+        loop: true,
+        size: 2.3
+      }, {
+        s: 'slash-violet',
+        on: 'slot',
+        at: 'hit',
+        dur: 0.24,
+        size: 1.9,
+        rot: -25
+      }, {
+        s: 'slash-violet',
+        on: 'slot',
+        at: ['hit', 0.06],
+        dur: 0.24,
+        size: 1.7,
+        rot: 150
+      }, {
+        s: 'dark-burst',
+        on: 'slot',
+        at: ['hit', 0.05],
+        dur: 0.32,
+        size: 2.1
+      }],
+      se: [['charge', 0.02], ['whoosh', 'release'], ['slash', 'hit'], ['slash', ['hit', 0.06]], ['boom', ['hit', 0.05]]]
+    },
+    allout: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 'release',
+        loop: true,
+        size: 2.1
+      }, {
+        s: 'blast',
+        on: 'all',
+        at: 'hit',
+        dur: 0.45,
+        size: 1.7,
+        stagger: 0.03
+      }, {
+        s: 'ice-ring',
+        on: 'all',
+        at: ['hit', 0.08],
+        dur: 0.4,
+        size: 1.9,
+        stagger: 0.03
+      }],
+      se: [['bell', 0.04], ['bell', 0.22], ['whoosh', 'release'], ['boomBig', 'hit']]
+    },
+    roar: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 0.92,
+        loop: true,
+        size: 2.6
+      }, {
+        s: 'bolt-violet',
+        on: 'all',
+        at: 0.3,
+        dur: 0.32,
+        size: 1.7,
+        stagger: 0.09
+      }],
+      se: [['gong', 0.08], ['dark', 0.32]]
+    },
+    charge: {
+      fx: [{
+        s: 'aura-dark',
+        on: 'boss',
+        at: 0,
+        until: 0.95,
+        loop: true,
+        size: 2.2
+      }],
+      se: [['charge', 0.02]]
+    }
+  }
+});
+const raidFxPreloaded = new Set();
+const raidFxPreload = motion => {
+  if (!motion || !RAID_FX_SKILLS[motion] || raidFxPreloaded.has(motion)) return;
+  raidFxPreloaded.add(motion);
+  const used = new Set(),
+    sounds = new Set();
+  Object.values(RAID_FX_SKILLS[motion]).forEach(spec => {
+    (spec.fx || []).forEach(p => used.add(p.s));
+    (spec.se || []).forEach(([k]) => sounds.add(k));
+  });
+  used.forEach(k => {
+    const sh = RAID_FX_SHEETS[k];
+    if (sh && typeof Image === 'function') {
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = sh.src;
+    }
+  });
+  sounds.forEach(k => {
+    if (RAID_FX_SE[k] && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(RAID_FX_SE[k]);
+  });
+};
+const raidFxFrac = (at, hit) => {
+  const [base, add] = Array.isArray(at) ? at : [at, 0];
+  const b = base === 'hit' ? hit : base === 'release' ? Math.max(0, hit - 0.16) : Number.isFinite(base) ? base : 0;
+  return Math.max(0, b + (Number.isFinite(add) ? add : 0));
+};
+const RaidFxSprite = ({
+  k,
+  x,
+  y,
+  size,
+  delay,
+  dur,
+  loop,
+  rot
+}) => {
+  const sh = RAID_FX_SHEETS[k];
+  if (!sh) return null;
+  const w = Math.round(size),
+    h = Math.round(size * sh.h / sh.w);
+  const frameMs = loop ? Math.max(320, sh.n * 60) : dur;
+  return React.createElement("i", {
+    "data-rfx": k,
+    "data-rfx-loop": loop ? 'true' : undefined,
+    style: {
+      left: Math.round(x),
+      top: Math.round(y),
+      width: w,
+      height: h,
+      marginLeft: -Math.round(w / 2),
+      marginTop: -Math.round(h / 2),
+      '--rfx-n': sh.n,
+      '--rfx-rot': `${rot || 0}deg`,
+      animationDelay: `${Math.round(delay)}ms`,
+      animationDuration: `${Math.round(dur)}ms`
+    }
+  }, React.createElement("img", {
+    src: sh.src,
+    alt: "",
+    draggable: false,
+    style: {
+      animationDelay: `${Math.round(delay)}ms`,
+      animationDuration: `${Math.round(frameMs)}ms`
+    }
+  }));
+};
+const RAID_FX_CSS = `
+[data-rfx]{position:absolute;display:block;overflow:hidden;opacity:0;pointer-events:none;contain:layout paint;transform:rotate(var(--rfx-rot,0deg));animation-name:rfxShow;animation-timing-function:linear;animation-fill-mode:forwards}
+[data-rfx-loop]{animation-name:rfxShowLoop}
+[data-rfx]>img{display:block;height:100%;width:calc(100% * var(--rfx-n));max-width:none;will-change:transform;animation-name:rfxStep;animation-timing-function:steps(var(--rfx-n));animation-fill-mode:both}
+[data-rfx-loop]>img{animation-iteration-count:infinite}
+@keyframes rfxStep{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes rfxShow{0%,92%{opacity:1}100%{opacity:0}}
+@keyframes rfxShowLoop{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){[data-rfx]{display:none}}`;
+const RaidFxLayer = ({
+  spec,
+  geo,
+  ms,
+  hit,
+  hits
+}) => {
+  if (!spec || !geo) return null;
+  const out = [React.createElement("style", {
+    key: "css"
+  }, RAID_FX_CSS)];
+  (spec.fx || []).forEach((p, pi) => {
+    const dur = frac => Math.max(180, ms * frac);
+    if (p.on === 'boss') {
+      const from = raidFxFrac(p.at, hit),
+        until = raidFxFrac(p.until != null ? p.until : 'release', hit);
+      if (until <= from) return;
+      out.push(React.createElement(RaidFxSprite, {
+        key: `b${pi}`,
+        k: p.s,
+        x: geo.sx,
+        y: geo.sy + geo.sr * 0.35,
+        size: geo.sr * 2 * (p.size || 1),
+        delay: ms * from,
+        dur: ms * (until - from),
+        loop: !!p.loop,
+        rot: p.rot
+      }));
+      return;
+    }
+    const targets = p.on === 'all' ? geo.all.length ? geo.all : geo.slots : geo.slots;
+    const times = p.on === 'hits' ? hits : [raidFxFrac(p.at, hit)];
+    targets.forEach((t, ti) => times.forEach((f, hi) => {
+      const size = Math.min(t.w, t.h * 1.6) * (p.size || 1);
+      const delay = ms * (f + (p.stagger || 0) * ti);
+      out.push(React.createElement(RaidFxSprite, {
+        key: `${pi}-${ti}-${hi}`,
+        k: p.s,
+        x: t.x,
+        y: t.y,
+        size: size,
+        delay: delay,
+        dur: dur(p.dur || 0.4),
+        rot: p.rot
+      }));
+    }));
+  });
+  return out;
+};
 const TacticsEnemyStageFx = ({
   fx,
   motion,
   isMoo,
   enemyId,
   skillLabel,
-  lite = false
+  lite = false,
+  raidFxOff = false
 }) => {
   const [geo, setGeo] = useState(null);
   React.useLayoutEffect(() => {
@@ -93698,6 +94035,29 @@ const TacticsEnemyStageFx = ({
       vh: window.innerHeight || 844
     });
   }, [fx, motion, isMoo]);
+  React.useEffect(() => {
+    raidFxPreload(motion);
+  }, [motion]);
+  React.useEffect(() => {
+    const spec = fx && fx.skill && motion && RAID_FX_SKILLS[motion] ? RAID_FX_SKILLS[motion][fx.skill] : null;
+    if (!spec || !spec.se || fx.afterMovie || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return undefined;
+    const ms = Number.isFinite(fx.ms) && fx.ms > 0 ? fx.ms : tacticsEnemyMotionMs(enemyId, fx.skill, 1000);
+    const hit = tacticsEnemyHitFrac(enemyId, fx.skill);
+    const hits = fx.skill === 'rush' ? [hit - 0.4, hit - 0.2, hit] : [hit];
+    const timers = [];
+    spec.se.forEach(([k, at]) => {
+      const src = RAID_FX_SE[k];
+      if (!src) return;
+      (at === 'hits' ? hits : [raidFxFrac(at, hit)]).forEach(f => {
+        timers.push(setTimeout(() => {
+          try {
+            Audio_.playSeFile(src);
+          } catch (e) {}
+        }, Math.round(ms * Math.max(0, f))));
+      });
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [fx, motion, enemyId]);
   if (!fx || !fx.skill || !motion || !geo) return null;
   const skill = fx.skill;
   const ms = Number.isFinite(fx.ms) && fx.ms > 0 ? fx.ms : tacticsEnemyMotionMs(enemyId, skill, 1000);
@@ -93711,6 +94071,7 @@ const TacticsEnemyStageFx = ({
   const shot = spec && spec[3] === 'shoot' ? spec[2] : isMoo && skill === 'sweep' ? '👊' : look.shot || null;
   const big = skill === 'special' || skill === 'allout' || isMoo;
   const santa = motion === 'santa';
+  const raidSpec = !lite && !raidFxOff && !afterMovie && RAID_FX_SKILLS[motion] ? RAID_FX_SKILLS[motion][skill] || null : null;
   const at = frac => `${Math.round(ms * Math.max(0, frac))}ms`;
   const {
     sx,
@@ -93829,7 +94190,13 @@ const TacticsEnemyStageFx = ({
       left: `${8 + k * 29 % 90}%`,
       animationDelay: at(0.18 + k * 0.07)
     }
-  }, santa ? '❄️' : '☄️')), santa && !lite && skill === 'sweep' && geo.all.map((t, k) => React.createElement("i", {
+  }, santa ? '❄️' : '☄️')), raidSpec && React.createElement(RaidFxLayer, {
+    spec: raidSpec,
+    geo: geo,
+    ms: ms,
+    hit: hit,
+    hits: hits
+  }), santa && !lite && !raidSpec && skill === 'sweep' && geo.all.map((t, k) => React.createElement("i", {
     key: `gas-${k}`,
     "data-santa-gas": true,
     style: {
@@ -96904,7 +97271,8 @@ function BattleScreen({
     isMoo: enemyIsMoo,
     enemyId: tacticsEnemyMotionKey(enemy),
     skillLabel: enemySkillName?.label || null,
-    lite: fxLoad === 'LIGHT'
+    lite: fxLoad === 'LIGHT',
+    raidFxOff: fxLoad === 'LIGHT' || fxLoad === 'MINIMAL'
   }), enemySkillName && !(enemyIsMoo && emSet && enemyAttackFx?.skill && TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill)) && ReactDOM.createPortal(React.createElement("div", {
     "data-battle-float": true,
     "data-enemy-skill-pill": true,
@@ -246641,7 +247009,7 @@ const msxAidLookCss = aid => {
   return `
 .msx.lk{background:${t.bg},linear-gradient(180deg,${t.deep},#0f0c1d)!important;background-size:${t.size},auto!important;box-shadow:inset 0 0 0 3px ${t.main}}
 .msx.lk .v-band{border-color:${t.main}!important;box-shadow:0 0 0 1px ${t.main}66,0 0 14px ${t.glow}!important}
-.msx.lk .v-p.main,.msx.lk .v-ft button.go{background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
+.msx.lk .v-p.main,.msx.lk .v-ft button.go:not(.mhg-plate){background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
 .msx.lk .v-tr.sel .o{box-shadow:0 0 0 3px ${t.main},0 0 14px ${t.glow}!important}
 .msx.lk .v-scene.lk-sc{position:relative}
 .msx.lk .v-scene.lk-sc::after{content:'';position:absolute;inset:0;background:${t.tint};pointer-events:none;z-index:2;border-radius:inherit}
@@ -246791,14 +247159,32 @@ function MsxAidSpBtn({
     b = null;
   }
   if (!b || typeof b !== 'object' || typeof b.label !== 'string') return null;
+  const press = () => {
+    if (typeof b.onPress === 'function') b.onPress();
+  };
+  if (typeof StampToggle === 'function' && typeof b.name === 'string' && b.name) {
+    const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null;
+    return React.createElement(StampToggle, {
+      on: !!b.on,
+      onChange: press,
+      disabled: !!b.disabled,
+      label: b.name,
+      sub: typeof b.sub === 'string' ? b.sub : '',
+      mark: typeof b.mark === 'string' && b.mark ? b.mark : '済',
+      icon: face && typeof GameIcon === 'function' ? React.createElement(GameIcon, {
+        src: face,
+        size: 28,
+        round: true
+      }) : null,
+      "data-msx-aidx-btn": aid
+    });
+  }
   return React.createElement("button", {
     type: "button",
     className: `lk-sp${b.on ? ' on' : ''}`,
     disabled: !!b.disabled,
     "data-msx-aidx-btn": aid,
-    onClick: () => {
-      if (typeof b.onPress === 'function') b.onPress();
-    }
+    onClick: press
   }, b.label);
 }
 function MsxDbgAidLookToggle() {
@@ -246831,39 +247217,40 @@ const msxScenarioId = id => MSX_STORIES.some(x => x.id === id) ? id : 'hero';
 const msxScenarioOf = id => MSX_STORIES.find(x => x.id === msxScenarioId(id)) || MSX_STORIES[0];
 const MSX_SCN_CSS = `
 .msx .scn{position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;background:#1e1b4b}
-.msx .scn-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#2a2118;color:#fde68a;font-weight:900;font-size:15px;flex:none}
-.msx .scn-hd small{font-size:14px;color:#fde68a}
+.msx .scn-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#2a2118;color:#fde68a;font-weight:900;font-size:16px;flex:none}
+.msx .scn-hd small{font-size:13px;color:#fde68a}
 .msx .scn-sc{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
 .msx .scn-sc>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .msx .scn-sc .who{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #1a2e05aa)}
 /* モンスターはファーム背景の中央の草地に立てる。足元は手前の柵より奥(下から約1/4)、左右は少し奥で小さめ(遠近) */
-.msx .scn-sc .who.l{left:6%;bottom:28%;height:26%;z-index:2}
-.msx .scn-sc .who.r{right:5%;bottom:27%;height:28%;z-index:2}
-.msx .scn-sc .who.c{left:50%;transform:translateX(-50%);bottom:23%;height:35%;z-index:1;animation:msxScnBob 3.2s ease-in-out infinite}
+.msx .scn-sc .who.l{left:3%;bottom:20%;height:30%;z-index:2}
+.msx .scn-sc .who.r{right:2%;bottom:19%;height:32%;z-index:2}
+/* 2026-12-05 r1205-045(AIっぽさをなくす手本): 下の紫の箱(4行の説明)をやめたぶん、モンスターを大きく手前へ。主役は場面の絵とモンスター */
+.msx .scn-sc .who.c{left:50%;transform:translateX(-50%);bottom:11%;height:46%;z-index:1;animation:msxScnBob 3.2s ease-in-out infinite}
 @keyframes msxScnBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
-.msx .scn-bd{position:absolute;z-index:3;right:4%;top:3%;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fcd34d,#b45309);border:3px solid #fef3c7;box-shadow:0 2px 8px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3b1d02;font-weight:900;font-size:11px;line-height:1.15;text-align:center}
-.msx .scn-tx{position:absolute;z-index:3;left:0;right:0;bottom:3%;display:flex;flex-direction:column;align-items:stretch}
+/* 題は縁取りの字(モンサクの判子の字 .v-stamp と同じ手作りの味)。ぼかした光・グラデーションの字にしない。空の上に置き、モンスターに重ねない。
+   題の下は「めざす物」の1行だけ(濃い帯の上)。長い紹介は「ストーリー詳細」の窓へ */
+.msx .scn-tx{position:absolute;z-index:3;left:0;right:0;top:5%;display:flex;flex-direction:column;align-items:center;gap:10px}
 .msx .scn-ti{text-align:center}
-.msx .scn-ti b{display:block;font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:1px;color:#fde047;background:linear-gradient(180deg,#ffffff 8%,#fef08a 40%,#facc15 68%,#f59e0b 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #c2410c;filter:drop-shadow(0 2px 0 #7c2d12) drop-shadow(0 0 6px #0007)}
-.msx .scn-ti small{display:table;margin:4px auto 0;padding:1px 12px;border-radius:9px;background:#0b092099;font-size:12px;font-weight:900;letter-spacing:5px;color:#fff;text-shadow:0 1px 3px #000}
-.msx .scn-ld{margin:10px 3% 0;text-align:left;padding:9px 12px;border-radius:8px;background:linear-gradient(90deg,#4338ca,#7c3aed);border:2px solid #c4b5fd;color:#fff;font-size:clamp(12px,3.4vw,13.5px);font-weight:800;line-height:1.65;transform:skewX(-3deg);box-shadow:0 3px 10px #0006}
-.msx .scn-ld>div{transform:skewX(3deg)}
-.msx .scn-dt{margin-top:8px;text-align:center;color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000}
-.msx .scn-note{display:inline-block;background:#1e1b3ae6;border:1px solid #f9a8d4aa;border-radius:99px;padding:2px 12px}
+.msx .scn-ti b{position:relative;z-index:0;display:block;font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:1px;line-height:1.1;white-space:nowrap;color:#fde047;transform:rotate(-3deg)}
+/* 縁取りは後ろに同じ字をもう1枚(太い線)。字そのものに線を引くと、細い書体では線が地の色を食って黄が見えなくなる */
+.msx .scn-ti b::before{content:attr(data-t);position:absolute;left:0;right:0;top:0;z-index:-1;color:#9a3412;-webkit-text-stroke:7px #9a3412;text-shadow:0 5px 0 #7c2d12}
+.msx .scn-goal{padding:3px 12px;border-radius:8px;background:#0b0920cc;color:#fff;font-size:13px;font-weight:900;line-height:1.5;white-space:nowrap}
+.msx .scn-goal b{color:#fde047}
+.msx .scn-dt{position:absolute;z-index:3;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:11px;font-weight:700}
+.msx .scn-note{display:inline-block;background:#0b0920cc;border-radius:8px;padding:2px 10px;color:#e2e8f0}
 .msx .scn-dt i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin:0 3px 4px}
 .msx .scn-dt i.off{width:4px;height:4px;opacity:.6}
-.msx .scn-ft{display:flex;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#c9b9a6;flex:none}
-.msx .scn-ft button{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;padding:0;height:48px;border-radius:10px;font-weight:900;font-size:16px;border:3px solid #fff;box-shadow:0 3px 0 #0003}
+/* 下の列: 副(薄い板・左)と主(橙の板・右)。同じ幅・同じ高さ(ui-rules §3)。白いふちの白いボタンが主より目立っていたのをやめた。地は見出しと同じ木の茶 */
+.msx .scn-ft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:10px 12px calc(6px + env(safe-area-inset-bottom));background:#2a2118;flex:none}
+.msx .scn-ft .mhg-plate{min-height:48px;width:100%}
 /* 戻るはほかのモンサクの画面と同じ丸い形にそろえる(金色の四角だった。r1119-049 窓-33) */
 .msx .scn-hd .bk{flex:none;display:inline-flex;align-items:center;min-height:36px;background:#2b3348;color:#fff;border:0;border-radius:99px;font-weight:900;font-size:11px;padding:4px 10px;margin-right:10px}
-.msx .scn-ft .go{flex:1 1 0;background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;padding-left:4px}/* ▶ の字は字幅の中で左寄りに描かれ、見た目の中心が 3px 左へずれる(実測)。左の余白で字そのものの中心と見た目の中心をそろえる(2026-11-16 レイアウト点検) */
-.msx .scn-ft .dt{flex:1 1 0;background:#fff;color:#1f2937;border-color:#e5e7eb}
 .msx .land .scn-tx,.msx.land .scn-tx{right:42%}
 .msx .land .scn-sc>.bg,.msx.land .scn-sc>.bg{object-position:center 68%}
 .msx .land .scn-sc .who.c,.msx.land .scn-sc .who.c{left:auto;right:19%;transform:none;bottom:2%;height:84%;animation:none}
 .msx .land .scn-sc .who.r,.msx.land .scn-sc .who.r{right:1%;bottom:2%;height:64%}
 .msx .land .scn-sc .who.l,.msx.land .scn-sc .who.l{display:none}
-.msx .land .scn-bd,.msx.land .scn-bd{right:2%}
 @media (orientation:landscape) and (max-height:520px){
 .msx .scn-tx{right:42%}
 .msx .scn-sc>.bg{object-position:center 68%}
@@ -246872,12 +247259,15 @@ const MSX_SCN_CSS = `
 .msx .scn-sc .who.l{display:none}
 }
 .msx .scn-win{position:absolute;inset:0;z-index:30;background:#0008;display:flex;align-items:center;justify-content:center;padding:28px 18px}
-.msx .scn-win .in{width:100%;max-height:100%;overflow-y:auto;background:#fffbeb;border:4px solid #c2410c;border-radius:14px;padding:14px 16px;color:#1f2937}
-.msx .scn-win h3{margin:0 0 8px;text-align:center;font-size:18px;font-weight:900;color:#9a3412}
-.msx .scn-win p{margin:0 0 10px;font-size:13.5px;line-height:1.7}
-.msx .scn-win .k{font-size:14px;font-weight:900;color:#c2410c;margin-top:4px}
-.msx .scn-win .v{font-size:13.5px;line-height:1.6;margin-bottom:8px}
-.msx .scn-win .cl{display:block;width:100%;margin:10px 0 0;padding:8px 28px;border-radius:9px;background:#fff;border:2px solid #d6d3d1;font-weight:900;font-size:14px;color:#1f2937}
+/* 窓は「題 → 中身(ここだけ送る)→ 足の閉じる」(ui-rules §14)。閉じるが中身の下にあって、送らないと見えなかった */
+.msx .scn-win .in{display:flex;flex-direction:column;width:100%;max-height:100%;overflow:hidden;background:#fffbeb;border:4px solid #c2410c;border-radius:14px;color:#1f2937}
+.msx .scn-win .in-b{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 16px 4px}
+.msx .scn-win .in-f{flex:none;padding:8px 16px 10px;border-top:1px solid #e7d7b5}
+.msx .scn-win h3{flex:none;margin:0;padding:12px 16px 8px;text-align:center;font-size:20px;font-weight:900;color:#9a3412}
+.msx .scn-win p{margin:0 0 10px;font-size:13px;line-height:1.7}
+.msx .scn-win .k{font-size:13px;font-weight:900;color:#c2410c;margin-top:4px}
+.msx .scn-win .v{font-size:13px;line-height:1.6;margin-bottom:8px}
+
 `;
 function MsxScenarioSelect({
   value,
@@ -246901,7 +247291,7 @@ function MsxScenarioSelect({
     className: "bk",
     "data-mh-back": true,
     onClick: onBack
-  }, "← 戻る"), React.createElement("span", null, "📖 ストーリー選択"), many ? React.createElement("small", null, "ストーリー ", idx + 1, "/", n) : null), React.createElement("div", {
+  }, "← 戻る"), React.createElement("span", null, "ストーリー選択"), many ? React.createElement("small", null, "ストーリー ", idx + 1, "/", n) : null), React.createElement("div", {
     className: "scn-sc"
   }, React.createElement("img", {
     className: "bg",
@@ -246920,29 +247310,21 @@ function MsxScenarioSelect({
     src: mon(sc.cast.center),
     alt: ""
   }) : null, React.createElement("div", {
-    className: "scn-bd"
-  }, sc.badge, React.createElement("span", {
-    style: {
-      fontSize: 16
-    }
-  }, "👑")), React.createElement("div", {
     className: "scn-tx"
   }, React.createElement("div", {
     className: "scn-ti"
-  }, React.createElement("b", null, sc.name), React.createElement("small", null, sc.en)), React.createElement("div", {
-    className: "scn-ld"
-  }, React.createElement("div", {
-    style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
-  }, sc.lead.map((t, i) => React.createElement(React.Fragment, {
-    key: i
-  }, i ? React.createElement("br", null) : null, typeof jaWrap === 'function' ? jaWrap(t) : t)))), React.createElement("div", {
+  }, React.createElement("b", {
+    "data-t": sc.name
+  }, sc.name)), React.createElement("div", {
+    className: "scn-goal"
+  }, "目指すは ", React.createElement("b", null, sc.badge))), React.createElement("div", {
     className: "scn-dt"
   }, many ? React.createElement("div", null, MSX_STORIES.map((x, i) => React.createElement("i", {
     key: x.id,
     className: i === idx ? '' : 'off'
   }))) : null, many ? null : React.createElement("span", {
     className: "scn-note"
-  }, "ほかのストーリーは 準備中です"))), many ? React.createElement(React.Fragment, null, React.createElement("button", {
+  }, "ほかのストーリーは準備中です")), many ? React.createElement(React.Fragment, null, React.createElement("button", {
     type: "button",
     "aria-label": "前のストーリー",
     onClick: () => setIdx(i => (i + n - 1) % n),
@@ -246972,33 +247354,39 @@ function MsxScenarioSelect({
     }
   }, "▶")) : null), React.createElement("div", {
     className: "scn-ft"
-  }, React.createElement("button", {
-    type: "button",
-    className: "go",
-    onClick: () => onNext(sc.id),
-    "data-msx-scenario-next": true
-  }, "次へ ▶"), React.createElement("button", {
-    type: "button",
-    className: "dt",
+  }, React.createElement(PlateButton, {
+    thin: true,
     onClick: () => setDetail(true),
     "data-msx-scenario-detail": true
-  }, "ストーリー詳細")), detail ? React.createElement("div", {
+  }, "ストーリー詳細"), React.createElement(PlateButton, {
+    tone: "orange",
+    onClick: () => onNext(sc.id),
+    "data-msx-scenario-next": true
+  }, "次へ ▶")), detail ? React.createElement("div", {
     className: "scn-win",
     onClick: () => setDetail(false)
   }, React.createElement("div", {
     className: "in",
     onClick: e => e.stopPropagation()
-  }, React.createElement("h3", null, sc.name), React.createElement("p", null, sc.about), sc.rows.map(([e, k, v]) => React.createElement(React.Fragment, {
+  }, React.createElement("h3", null, sc.name), React.createElement("div", {
+    className: "in-b"
+  }, React.createElement("p", {
+    style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
+  }, sc.lead.map((t, i) => React.createElement(React.Fragment, {
+    key: i
+  }, i ? React.createElement("br", null) : null, typeof jaWrap === 'function' ? jaWrap(t) : t))), React.createElement("p", null, sc.about), sc.rows.map(([, k, v]) => React.createElement(React.Fragment, {
     key: k
   }, React.createElement("div", {
     className: "k"
-  }, e, " ", k), React.createElement("div", {
+  }, k), React.createElement("div", {
     className: "v"
-  }, v))), React.createElement("button", {
-    type: "button",
-    className: "cl",
+  }, v)))), React.createElement("div", {
+    className: "in-f"
+  }, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     onClick: () => setDetail(false)
-  }, "閉じる"))) : null, typeof MsxBetaTalk === 'function' ? React.createElement(MsxBetaTalk, {
+  }, "閉じる")))) : null, typeof MsxBetaTalk === 'function' ? React.createElement(MsxBetaTalk, {
     keys: ['scn'],
     ctx: ctx
   }) : null);
@@ -249072,6 +249460,9 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
       const left = msxArrLeft(msxSuc.SUC, s);
       return {
         label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`,
+        name: MSX_ARR_NAME,
+        sub: left > 0 ? `残り${left}回` : '使い切った',
+        mark: '組替',
         on: !!ctx.arrOn,
         disabled: left <= 0 && !ctx.arrOn,
         onPress: () => ctx.setArrOpen(true)
@@ -249098,7 +249489,7 @@ const MSX_DSC_TECH = Object.freeze({
   }),
   wise: Object.freeze({
     n: '見て覚える',
-    d: (T, k) => `いちばん低い能力にも ${Math.round(T.spill * k * 100)}%`
+    d: (T, k) => `1番低い能力にも ${Math.round(T.spill * k * 100)}%`
   }),
   hit: Object.freeze({
     n: '狙いすまし',
@@ -249148,27 +249539,27 @@ const msxDscBelt = (who, lv) => {
   };
 };
 const MSX_DSC_SAY = Object.freeze({
-  pick: 'こいつは俺が見とくわ笑',
-  up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな']),
+  pick: 'こいつは俺が見とくわ。まかせとけ笑',
+  up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だぞ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな。楽しみだ笑']),
   max1: 'もう一人前だな。…俺の自慢の弟子だ',
   max2: '免許皆伝だ。…お前ら二人とも、俺の自慢だよ',
-  open: Object.freeze([Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ', 'あつ兄、もっと教えてくれ!']), Object.freeze(['{d}、今日はやけに張り切ってんな笑', '{mon}に負けてらんないからな!']), Object.freeze(['お、{d}が自主練してるぞ', 'あ、見られてた…!']), Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しようぜ!'])]),
-  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ伸びる', 'お前ならいける。兄弟子が見ててやる']),
+  open: Object.freeze([Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ。どうすっかな', 'あつ兄、もっと教えてください! このままじゃ終われない!']), Object.freeze(['{d}、今日はやけに張り切ってんな笑 何かあったか?', '{mon}に負けてらんないからな!']), Object.freeze(['お、{d}が自主練してるぞ。見て見ぬふりしといてやるか笑', 'あ、見られてた…! 内緒にしてくださいよ!']), Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しましょうよ! 待ちきれない!'])]),
+  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな。根性あるぜ笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ、ちゃんと伸びる', 'お前ならいける。兄弟子が見ててやる']),
   reply: Object.freeze({
-    hard: 'くっ…もう一本お願いします!',
-    praise: 'へへっ、もっと頑張れそうだ!',
-    trust: '任せてくれ! 見てろよ!'
+    hard: 'ぐっ…もう一本、お願いしますっ!',
+    praise: 'やった! もっと頑張れる気がします!',
+    trust: 'はいっ! 任せてください!'
   }),
   after: Object.freeze({
-    hard: '弱音吐かなかったな。えらいぞ笑',
-    praise: '褒めて伸びるタイプだな笑',
-    trust: '…ほらな。やればできるじゃねぇか'
+    hard: '弱音一つ吐かなかったな。えらいぞ笑',
+    praise: 'いい顔になったな。褒められて伸びるタイプだ笑',
+    trust: '…ほらな。やりゃできんじゃねぇか笑'
   }),
-  mile3: Object.freeze(['{d}、帯の色、今日から黄色だ笑', 'あつ兄、見てた!?']),
-  mile6: Object.freeze(['昨日の自分に勝ってる。それで十分だ', 'あつ兄…!']),
-  mile10: Object.freeze(['{d}、黒帯だ。もう俺から教えることは無ぇよ', '…ありがとうございました!']),
-  grad: Object.freeze(['……今日からお前は一人前だ。俺が教えることは、もう無ぇよ笑', 'あつ兄……!', 'で、だ。次のやつ、お前も一緒に見てやれ。兄弟子なんだからな']),
-  welcome: Object.freeze(['よろしくお願いします!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
+  mile3: Object.freeze(['{d}、今日から黄帯だ。粘り強さ、形になってきたな笑', '見てくれてたんですね! うれしいです!']),
+  mile6: Object.freeze(['{d}、緑帯だ。昨日の自分に勝ち続けてるな、えらいぞ', 'あつ兄…! まだまだ、続けます!']),
+  mile10: Object.freeze(['{d}、今日から黒帯だ。もう俺から教えることは無ぇよ', 'ありがとうございましたっ!']),
+  grad: Object.freeze(['…一人前だ、{d}。根性だけは最初から一人前だったけどな笑', 'あつ兄……! ありがとうございますっ!', 'で、だ。次のやつも見てやれ。兄弟子だろ笑']),
+  welcome: Object.freeze(['よろしくお願いしますっ!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
   tech: Object.freeze({
     life: '打たれても倒れねぇ。それが一番強ぇんだ',
     pow: '最後の一歩で踏ん張れるやつは伸びるぞ笑',
@@ -249180,9 +249571,14 @@ const MSX_DSC_SAY = Object.freeze({
 });
 const msxDscSay = (ctx, id, t0, fill, type) => {
   let l = null;
+  const c2 = fill && (fill.d || fill.d1) ? {
+    ...(ctx || {}),
+    cheer: fill.d || ctx && ctx.cheer,
+    cheer2: fill.d1 || ctx && ctx.cheer2
+  } : ctx || {};
   for (const sc of [type ? `scn.atsu.dsc.${id}.${type}` : null, `scn.atsu.dsc.${id}`]) {
     if (!sc || l) continue;
-    const x = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, sc, {
+    const x = typeof msxPickLine === 'function' ? msxPickLine(c2, sc, {
       who: '*'
     }) : null;
     if (x && x.t) l = x;
@@ -250186,12 +250582,14 @@ const MSX_AX_NAME = Object.freeze({
     ico: '✨',
     name: 'キラキラ声援',
     short: '声援',
+    mark: '声援',
     col: '#f472b6'
   }),
   kiki: Object.freeze({
     ico: '🔥',
     name: '一撃入魂',
     short: '一撃',
+    mark: '入魂',
     col: '#ef4444'
   })
 });
@@ -250398,20 +250796,36 @@ function MsxAxToggle({
   on,
   set
 }) {
-  if (!msxAxOn(s) || msxAxLookOn(s)) return null;
+  if (!msxAxOn(s)) return null;
   msxAxEnsureCss();
   const N = MSX_AX_NAME[s.aid];
   const can = pv && pv.ax ? pv.ax : msxAxCan(s);
   const ok = !!(can && can.ok);
   const sub = s.aid === 'mua' ? `エール ${Math.round(Number(s.ax3.e) || 0)}/${can && can.need ? can.need : 5}` : ok ? `伸び ×${pv && pv.ax && pv.ax.mul ? pv.ax.mul : 2.4}` : `体力${can && can.line ? can.line : 90}から`;
-  return React.createElement("button", {
+  const face = typeof msxFace === 'function' ? msxFace(s.aid, 'normal') : null;
+  const Stamp = typeof StampToggle === 'function' ? StampToggle : null;
+  if (!Stamp) return React.createElement("button", {
     type: "button",
-    className: `msx-axtg${s.aid === 'kiki' ? ' kiki' : ''}${on && ok ? ' on' : ''}`,
+    className: "msx-axtg",
     disabled: !ok,
     "aria-pressed": !!(on && ok),
     onClick: () => set(!on),
     "data-msx-ax-toggle": s.aid
-  }, N.ico, " ", N.name, React.createElement("small", null, on && ok ? 'ON' : sub));
+  }, N.name, React.createElement("small", null, sub));
+  return React.createElement(Stamp, {
+    on: !!(on && ok),
+    onChange: v => set(!!v),
+    disabled: !ok,
+    label: N.name,
+    sub: sub,
+    mark: N.mark,
+    icon: face && typeof GameIcon === 'function' ? React.createElement(GameIcon, {
+      src: face,
+      size: 28,
+      round: true
+    }) : null,
+    "data-msx-ax-toggle": s.aid
+  });
 }
 const MSX_AX_FILE = Object.freeze({
   shimmer: Object.freeze({
@@ -250895,13 +251309,6 @@ const msxAxCareSay = (ctx, s, o) => {
   return null;
 };
 if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 'object') {
-  const go = ctx => () => {
-    if (ctx && ctx.card && typeof ctx.doAct === 'function') ctx.doAct({
-      kind: ctx.card.kind,
-      stat: ctx.stat,
-      ax: true
-    });
-  };
   MSX_AIDX_UI.mua = {
     gauge: s => {
       if (!msxAxOn(s) || s.aid !== 'mua') return null;
@@ -250923,12 +251330,7 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
         ready: e >= need,
         note: e >= need ? e > need ? `いけるよ!(${e})` : 'いけるよ!' : Number(s.stress) >= 60 ? 'いまはたまらない' : `あと${need - e}`
       };
-    },
-    button: (s, v, ctx) => msxAxOn(s) && s.aid === 'mua' ? {
-      label: '✨ 声援',
-      disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card),
-      onPress: go(ctx)
-    } : null
+    }
   };
   MSX_AIDX_UI.kiki = {
     gauge: s => {
@@ -250947,12 +251349,7 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
         ready: hp >= line,
         note: hp >= line ? 'いけまつ' : `あと${line - hp}`
       };
-    },
-    button: (s, v, ctx) => msxAxOn(s) && s.aid === 'kiki' ? {
-      label: '🔥 入魂',
-      disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card),
-      onPress: go(ctx)
-    } : null
+    }
   };
 }
 const MSX_IFX_KIND = Object.freeze({
@@ -258348,6 +258745,13 @@ const MSX_CSS = `
 /* ボタンの初期化は :where で強さを0にする(どのクラスの見た目にも負ける)。2026-11-14 点検: .msx button{padding:0} が .msx-btn{padding:10px} に勝ち、.msx-btn が高さ17〜18pxに潰れていた */
 :where(.msx) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-appearance:none;appearance:none}
 .msx button:active{transform:scale(.97)}
+/* 板のボタン(41-game-buttons.jsx・ui-rules §3)を .msx の中でも同じ形に(2026-12-05 r1205-045)。上の .msx button{padding:0} と :active{scale} が
+   .mhg-plate より強く、左右の詰めが消え、押しても沈まずに縮んでいた。助手ライフの .alu button.mhg-plate と同じ手 */
+.msx button.mhg-plate{padding:0 16px}
+.msx button.mhg-plate.thin{padding:0 12px}
+.msx button.mhg-plate:enabled:active,.msx button.mhg-plate.is-down{transform:translateY(3px)}
+.msx button.mhg-plate.thin:enabled:active,.msx button.mhg-plate.thin.is-down{transform:translateY(2px)}
+@media (max-width:359px){.msx button.mhg-plate,.msx button.mhg-plate.thin{padding:0 8px}}
 .msx button[disabled]{opacity:.45;cursor:default}
 /* 押せない黄色のボタンは灰色にする(くすんだ黄色だと押せるか分からなかった。2026-11-20 r1119-033 育-247) */
 .msx .chip.on:disabled{background:#334155;border-color:#475569;color:#94a3b8;opacity:.8}
@@ -259049,6 +259453,29 @@ const MSX_CSS = `
 .msx-md>.msx-md-ti{line-height:1.15}
 .msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
 .msx-md-st{margin:0}
+}
+/* 2026-12-05 ゲームらしいボタンの形(台帳 r1205-044・ui-rules §3)。トレーニングを選ぶ画面の下の列: 判子の札(StampToggle)+ 橙の厚い板(PlateButton)。
+   下の列の丸い帯のボタンの決まり(.msx .v-ft button / span)が部品の中まで効くので、ここで部品の形に戻す(.msx.msx で強さを上げる) */
+.msx.msx .v-ft>button.mhg-plate{flex:1 1 0;min-width:0;min-height:48px;margin:0 0 4px;padding:0 12px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;line-height:1;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-plate:disabled{background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1}
+.msx.msx .v-ft>button.mhg-plate:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msx.msx .v-ft .mhg-plate>span{flex:0 1 auto;min-width:0;background:none;border-radius:0;padding:0;font-size:inherit;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft>button.mhg-tag{flex:0 1 auto;min-width:0;max-width:58%;min-height:48px;margin:0 0 3px;padding:4px 10px;gap:8px;border:1px solid #55618a;border-radius:12px;background:#232b46;color:#eef2ff;font-size:13px;line-height:1.2;text-align:left;justify-content:flex-start;box-shadow:0 3px 0 #0c1020;opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{border:2px solid #fde047;padding:3px 9px}
+.msx.msx .v-ft>button.mhg-tag:disabled{background:#1d2336;border-color:#3a435c;color:#9aa6bc;box-shadow:0 3px 0 #0c1020}
+.msx.msx .v-ft>button.mhg-tag:enabled:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}
+.msx.msx .v-ft .mhg-tag-text{flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background:none;border-radius:0;padding:0;font-size:inherit;text-align:left}
+.msx.msx .v-ft .mhg-tag-text>b,.msx.msx .v-ft .mhg-tag-text>small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-tag-text>small{color:#8792ab}
+.msx.msx .v-ft .mhg-ico{flex:0 0 auto;width:var(--ico);height:var(--ico);padding:0;background:none;border-radius:0;font-size:calc(var(--ico) * .7)}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-ico{filter:grayscale(1);opacity:.6}
+.msx.msx .v-ft .mhg-stamp-slot{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:999px;background:#0000002e;font-size:inherit}
+.msx.msx .v-ft .mhg-stamp-ink{flex:none;width:34px;height:34px;padding:0;border-radius:999px;background:#fff5f0;color:#ef4444;font-size:11px}
+@media (max-width:359px){
+.msx.msx .v-ft>button.mhg-plate{padding:0 8px;font-size:13px}
+.msx.msx .v-ft>button.mhg-tag{padding:4px 8px;gap:6px}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{padding:3px 7px}
+.msx.msx .v-ft .mhg-tag>.mhg-ico{display:none!important}
 }
 `;
 const MSX_KEYS = Object.freeze({
@@ -261966,22 +262393,22 @@ const MSX_AID_FEAT = Object.freeze({
     short: SUC => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,
     how: SUC => {
       const A = msxAidAx(SUC, 'mua');
-      return [`遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`, `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面で「✨ キラキラ声援」を ON にできる`, `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`, '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう'];
+      return [`遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`, `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面の「キラキラ声援」のボタンで、声援の判子を押せる`, `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`, '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう'];
     },
-    pics: [['images/guide/monsuc-b3-mua-btn.jpg', 'トレーニングを選ぶ画面で声援を ON にする'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']]
+    pics: [['images/guide/monsuc-b3-mua-btn2.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']]
   }),
   atsu: Object.freeze({
     short: SUC => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
-    how: SUC => [`1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`, 'トレーニングの画面で「🔀 あつ流アレンジ」を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる', '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる', 'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる', 'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる'],
+    how: SUC => [`1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`, 'トレーニングの画面の「あつ流アレンジ」のボタンを押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる', '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる', 'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる', 'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる'],
     pics: [['images/guide/monsuc-b3-arr2.jpg', '上がる能力を選び直す']]
   }),
   kiki: Object.freeze({
     short: SUC => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
     how: SUC => {
       const A = msxAidAx(SUC, 'kiki');
-      return [`体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面で「🔥 一撃入魂」を ON にできる`, `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`, '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く', '休んで体力をためてから一気に伸ばす、メリハリのある育て方'];
+      return [`体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面の「一撃入魂」のボタンで、入魂の判子を押せる`, `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`, '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く', '休んで体力をためてから一気に伸ばす、メリハリのある育て方'];
     },
-    pics: [['images/guide/monsuc-b3-kiki-btn.jpg', 'トレーニングを選ぶ画面で一撃入魂を ON にする'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']]
+    pics: [['images/guide/monsuc-b3-kiki-btn2.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']]
   })
 });
 function MsxAidFeat({
@@ -264437,6 +264864,16 @@ function MsxTeamEffects({
     onClick: onClose
   }, "閉じる")));
 }
+const MSX_BMF_CSS = `
+.msx .v-body>.bmf{position:relative;flex:1 1 150px;min-height:150px;margin:8px 0 0;border-radius:14px;overflow:hidden;border:2px solid #e7d3a8;box-shadow:0 4px 0 #5b4321;background:#3f6b3a}
+.msx .bmf>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+.msx .bmf .who{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #1a2e05aa)}
+.msx .bmf .who.c{left:50%;transform:translateX(-50%);bottom:6%;height:62%;max-height:260px;z-index:2}
+.msx .bmf .who.l{left:4%;bottom:14%;height:44%;max-height:180px;z-index:1}
+.msx .bmf .who.r{right:4%;bottom:14%;height:44%;max-height:180px;z-index:1}
+.msx .v-body>.msx-scroll.bmf-list{flex:0 1 auto;margin-top:6px}
+.msx .bmf-list .msx-bm-grid{margin-top:4px}
+`;
 function MsxBaseMons({
   data,
   onClose
@@ -264493,19 +264930,36 @@ function MsxBaseMons({
       SUC: SUC
     });
   }
-  return React.createElement(React.Fragment, null, React.createElement(MsxHd, {
+  const mon = mid => typeof msxMonImg === 'function' ? msxMonImg(mid) : '';
+  const stand = unlocked.slice().sort((x, y) => (Number(picked[y]) || 0) - (Number(picked[x]) || 0)).slice(0, 3);
+  return React.createElement(React.Fragment, null, React.createElement("style", null, MSX_BMF_CSS), React.createElement(MsxHd, {
     back: "戻る",
     onBack: onClose,
-    title: "🌱 ベースモン"
+    title: "ベースモン",
+    right: `${unlocked.length}体`
   }), React.createElement("div", {
     className: "v-body"
   }, React.createElement("div", {
-    className: "msx-note msx-kp",
-    style: {
-      padding: '6px 4px'
-    }
-  }, "押すと、能力・素質・間合い適性・技が見られます"), React.createElement("div", {
-    className: "msx-scroll",
+    className: "bmf",
+    "data-msx-basemon-farm": true
+  }, React.createElement("img", {
+    className: "bg",
+    src: "images/story-bg/monsuc_farm.webp",
+    alt: ""
+  }), stand[1] ? React.createElement("img", {
+    className: "who l",
+    src: mon(stand[1]),
+    alt: ""
+  }) : null, stand[2] ? React.createElement("img", {
+    className: "who r",
+    src: mon(stand[2]),
+    alt: ""
+  }) : null, stand[0] ? React.createElement("img", {
+    className: "who c",
+    src: mon(stand[0]),
+    alt: ""
+  }) : null), React.createElement("div", {
+    className: "msx-scroll bmf-list",
     "data-msx-basemon-scroll": true
   }, React.createElement("div", {
     className: "msx-bm-grid",
@@ -267749,11 +268203,8 @@ function MsxPlay({
       pv: pv,
       on: axSel,
       set: setAxSel
-    }) : null, React.createElement("button", {
-      type: "button",
-      className: "go",
-      disabled: !card || !!arrCut,
-      onClick: () => {
+    }) : null, (() => {
+      const goTrain = () => {
         const a = {
           kind: card.kind,
           stat,
@@ -267770,8 +268221,19 @@ function MsxPlay({
           if (arrUse) setArrPick(null);
           doAct(a);
         }
-      }
-    }, arrUse ? '🔀 ' : '', msxTrainIcon(stat, trainLv), " ", msxTrainName(stat, trainLv), "をする"));
+      };
+      return typeof PlateButton === 'function' ? React.createElement(PlateButton, {
+        tone: "orange",
+        className: "go msx-go-plate",
+        disabled: !card || !!arrCut,
+        onClick: goTrain
+      }, msxTrainName(stat, trainLv), " ▶") : React.createElement("button", {
+        type: "button",
+        className: "go",
+        disabled: !card || !!arrCut,
+        onClick: goTrain
+      }, msxTrainName(stat, trainLv), " ▶");
+    })());
   } else if (sub === 'care') {
     const canC = v.can || [];
     const careKinds = [{
@@ -283997,10 +284459,13 @@ function MonsucRankRow({
 }) {
   const top = row.place <= 3;
   const cls = pinned ? 'border-pink-400/80 bg-pink-900/40' : mine ? 'border-pink-400/60 bg-slate-800/80' : 'border-slate-600/60 bg-slate-800/70';
-  return React.createElement("button", {
-    type: "button",
+  return React.createElement(TapCard, {
     onClick: onOpen,
-    className: `w-full text-left rounded-xl border px-3 py-2 ${cls}`
+    markColor: pinned || mine ? '#f472b6' : '',
+    className: `rounded-xl border px-3 py-2 ${cls}`,
+    style: {
+      paddingRight: 16
+    }
   }, React.createElement("div", {
     className: "flex items-center gap-2"
   }, React.createElement("div", {
@@ -284266,6 +284731,7 @@ function MonsucRankScreen({
   const [failed, setFailed] = React.useState(false);
   const [retryN, setRetryN] = React.useState(0);
   const [detail, setDetail] = React.useState(null);
+  const [ruleOpen, setRuleOpen] = React.useState(false);
   const [pendLeft, setPendLeft] = React.useState(0);
   const [flushed, setFlushed] = React.useState(false);
   const cacheRef = React.useRef({});
@@ -284393,49 +284859,83 @@ function MonsucRankScreen({
     type: "button",
     onClick: onBack,
     "data-mh-back": true,
-    className: "min-h-[44px] rounded-full bg-slate-700/80 px-4 text-[12px] font-bold active:scale-95"
+    className: "min-h-[44px] shrink-0 rounded-full bg-slate-700/80 px-3 text-[11px] font-black active:scale-95"
   }, "← 戻る"), React.createElement("div", {
-    className: "text-[13px] font-black text-pink-300"
-  }, "🌱 モンヒロサクセス")), React.createElement("div", {
+    className: "min-w-0 flex-1 whitespace-nowrap font-black leading-tight",
+    style: {
+      fontSize: 'clamp(16px, 5vw, 20px)'
+    }
+  }, "総合力ランキング"), React.createElement(ChipButton, {
+    icon: React.createElement(GameIcon, {
+      mark: "?",
+      size: 20
+    }),
+    onClick: () => setRuleOpen(true),
+    "data-monsuc-rank-rule-open": true
+  }, "決まり")), React.createElement("div", {
     className: "px-3 pt-2"
   }, React.createElement("div", {
-    className: "text-[18px] font-black"
-  }, "🏆 総合力ランキング"), React.createElement("div", {
-    className: "text-[11px] text-slate-300 leading-snug"
-  }, "育て終えたモンスターの、育てたときの総合力。育てたモンスターごとに全部載る(同じ人が何体でも)・助手マスモンとは別"), React.createElement("div", {
-    className: "flex gap-2 mt-2",
-    role: "group",
-    "aria-label": "育成ルール"
-  }, monsucRankBetaTabs().map(b => React.createElement("button", {
-    key: b,
-    type: "button",
-    "aria-pressed": beta === b,
-    onClick: () => {
+    className: "relative overflow-hidden rounded-[14px] border-2",
+    style: {
+      aspectRatio: '2.6 / 1',
+      maxHeight: '22vh',
+      borderColor: '#fde68a',
+      background: '#3b2a6b',
+      boxShadow: '0 4px 0 #2a1d52'
+    },
+    "data-monsuc-rank-hero": true
+  }, React.createElement("img", {
+    src: "images/success/scenes/venue-hero.png",
+    alt: "",
+    draggable: false,
+    className: "absolute left-0 top-0 w-full h-auto max-w-none",
+    style: {
+      transform: 'translateY(-13%)'
+    }
+  }), React.createElement("div", {
+    className: "absolute inset-x-0 bottom-0 truncate px-2 py-1 text-center text-[11px] font-black text-white",
+    style: {
+      background: '#0b0920cc'
+    }
+  }, "育て終えたときの総合力で並びます")), React.createElement("div", {
+    className: "mt-3"
+  }, React.createElement(SegSwitch, {
+    "aria-label": "育成ルール",
+    style: {
+      display: 'flex',
+      width: '100%'
+    },
+    items: monsucRankBetaTabs().map(b => ({
+      id: b,
+      label: `β${b}`
+    })),
+    value: beta,
+    onChange: b => {
       if (b !== beta) {
         setData(null);
         setLoading(true);
         setBeta(b);
       }
-    },
-    className: 'flex-1 rounded-full py-2 font-bold ' + (beta === b ? 'bg-yellow-300 text-slate-900' : 'bg-slate-700 text-white')
-  }, "β", b))), React.createElement("button", {
+    }
+  })), React.createElement("button", {
     type: "button",
     "data-monsuc-rank-lineage-open": true,
     onClick: () => setLineagePickerOpen(true),
-    className: "w-full rounded-full py-2 px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:scale-[.98]"
+    className: "w-full min-h-[44px] rounded-xl px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:translate-y-px"
   }, React.createElement("span", {
-    className: "shrink-0 text-[11px] font-bold text-slate-400"
+    className: "shrink-0 text-[11px] font-black text-slate-400"
   }, "血統"), React.createElement("span", {
-    className: "flex-1 text-center text-[14px] font-black text-white"
+    className: "flex-1 text-center text-[13px] font-black text-white"
   }, tab === 'lineage' ? `${monsucRankLineageName(lineage)}系` : '全て'), React.createElement("span", {
-    className: "shrink-0 rounded-full bg-yellow-300 text-slate-900 px-2.5 py-0.5 text-[11px] font-black"
-  }, "選ぶ ▾")), React.createElement("div", {
-    className: "text-[12px] text-slate-200 mt-1.5"
+    "aria-hidden": "true",
+    className: "shrink-0 w-5 text-center text-[13px] font-black text-slate-300"
+  }, "▾")), React.createElement("div", {
+    className: "text-[11px] font-bold text-slate-200 mt-2"
   }, scopeName, " ", totalText, mine ? React.createElement(React.Fragment, null, " ・ あなたの順位 ", React.createElement("span", {
     className: "text-yellow-300 font-black"
   }, mine.place, "位")) : null), pendLeft > 0 && React.createElement("div", {
-    className: "text-[12px] font-bold text-amber-300 mt-1"
-  }, "⏳ 登録待ち ", pendLeft, "件")), React.createElement("div", {
+    className: "text-[11px] font-black text-amber-300 mt-1"
+  }, "登録待ち ", pendLeft, "件")), React.createElement("div", {
     ref: listRef,
     className: "flex-1 overflow-y-auto px-3 py-2 space-y-1.5"
   }, !on && React.createElement("div", {
@@ -284453,12 +284953,21 @@ function MonsucRankScreen({
     onClick: () => setRetryN(n => n + 1),
     className: "mt-3 rounded-full bg-yellow-300 text-slate-900 px-4 py-2 text-[13px] font-black"
   }, "もう1度読む")), on && !loading && data && rows.length === 0 && React.createElement("div", {
-    className: "text-center text-slate-300 text-[13px] py-8"
-  }, React.createElement("span", {
-    className: "block"
-  }, "まだだれも載っていません。"), React.createElement("span", {
-    className: "block"
-  }, "育て終えたモンスターが最初に載ります")), on && !loading && failed && data && React.createElement("div", {
+    className: "flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center",
+    "data-monsuc-rank-empty": true
+  }, typeof msxMonImg === 'function' ? React.createElement("img", {
+    src: msxMonImg('Mocchi'),
+    alt: "",
+    draggable: false,
+    className: "h-[180px] w-[180px] object-contain",
+    style: {
+      maxHeight: '26vh'
+    }
+  }) : null, React.createElement("span", {
+    className: "block text-[16px] font-black text-white"
+  }, "まだだれも載っていません"), React.createElement("span", {
+    className: "block text-[13px] font-bold text-slate-300"
+  }, "育て終えると、ここに載ります")), on && !loading && failed && data && React.createElement("div", {
     className: "flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-900/30 px-3 py-2 text-[12px] font-bold text-amber-200"
   }, "新しい順位を読めませんでした", React.createElement("button", {
     type: "button",
@@ -284475,11 +284984,13 @@ function MonsucRankScreen({
     row: mine,
     pinned: true,
     onOpen: () => openDetail(mine, true)
-  })), React.createElement("div", {
-    className: "px-3 pb-3 pt-1"
-  }, React.createElement("div", {
-    className: "rounded-full bg-yellow-300 text-slate-900 py-2 text-[12px] font-black text-center"
-  }, tab === 'lineage' ? '血統は 種類のまとまり' : '押すと詳細が開く')), lineagePickerOpen && React.createElement(MonsucRankLineageSheet, {
+  })), ruleOpen && React.createElement(ModalSheet, {
+    title: "ランキングの決まり",
+    onClose: () => setRuleOpen(false)
+  }, React.createElement("ul", {
+    className: "space-y-2 text-[13px] font-bold leading-relaxed text-slate-100",
+    style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
+  }, React.createElement("li", null, "育て終えたモンスターが、育てたときの総合力で並びます"), React.createElement("li", null, "育てたモンスターごとに全部載ります(同じ人が何体でも)"), React.createElement("li", null, "助手マスモンのランキングとは別です"), React.createElement("li", null, "血統は、モンスターの種類のまとまりです"))), lineagePickerOpen && React.createElement(MonsucRankLineageSheet, {
     lineages: lineages,
     tab: tab,
     lineage: lineage,
