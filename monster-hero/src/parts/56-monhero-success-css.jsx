@@ -586,6 +586,17 @@ const MSX_CSS = `
 .msx .v-aidpw .v-aidv small{min-height:2.8em}.msx .v-aidbox .v-kvperk{min-height:6.2em}
 @media (max-width:359px){.msx .v-sc.v-sc-aid{height:214px}.msx .v-sc.v-sc-aid .pic{width:32%}.msx .v-sc.v-sc-aid h4{font-size:14px}.msx .v-sc.v-sc-aid .v-sclead{font-size:11.5px;line-height:1.4}}
 .msx .v-aidv{min-width:0;font-size:12px;font-weight:800}.msx .v-aidv small{display:block;font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4}
+.msx .v-aidfeat{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:7px 10px;border-radius:12px;text-align:left;background:linear-gradient(90deg,#3b1d5aee,#1e1b4bee);border:2px solid #fde047;box-shadow:0 2px 0 #a16207;color:#fff;min-height:52px}
+.msx .v-aidfeat .ic{flex:none;font-size:24px;line-height:1}.msx .v-aidfeat .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.msx .v-aidfeat .tx b{font-size:14px;font-weight:900;color:#fde047;line-height:1.25}.msx .v-aidfeat .tx small{font-size:12px;font-weight:800;color:#f1f5f9;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.msx .v-aidfeat .go{flex:none;display:flex;align-items:center;gap:2px;font-size:11px;font-weight:900;color:#fde047;white-space:nowrap}.msx .v-aidfeat .go i{font-style:normal;font-size:10px}
+.msx .v-aiddt-hd{display:flex;align-items:center;gap:10px}.msx .v-aiddt-hd img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #fde047}
+.msx .v-aiddt-hd small{display:block;font-size:11px;font-weight:900;color:#f9a8d4}.msx .v-aiddt-hd h3{margin:0;display:flex;align-items:center;gap:4px;color:#fde047}.msx .v-aiddt-hd h3 i{font-style:normal}
+.msx .v-aiddt-ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.5;color:#f1f5f9}
+.msx .v-aiddt-pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:6px}.msx .v-aiddt-pics figure{margin:0}
+.msx .v-aiddt-pics img{width:100%;border-radius:8px;border:1px solid #475569;display:block}.msx .v-aiddt-pics figcaption{font-size:10.5px;color:#cbd5e1;text-align:center;margin-top:2px;line-height:1.3}
+.msx .v-aiddt .msx-dt-cap{margin-top:10px}.msx .v-aiddt .msx-dt-body>.msx-dt-cap:first-child{margin-top:2px}
+.msx .v-aiddt-p{font-size:12.5px;line-height:1.5;color:#f1f5f9}.msx .v-aiddt-p.sub{font-size:11.5px;color:#cbd5e1;margin-top:3px}
 .msx .v-aidpwn{display:inline-flex;align-items:center;gap:3px;color:#fde047;font-size:13px}.msx .v-aidpwn i{font-style:normal}
 .msx .v-aidst{display:flex;flex-wrap:wrap;gap:4px}.msx .v-aidst .v-ctag{font-size:11.5px;padding:2px 6px}
 .msx .v-cmp-grid{display:grid;gap:6px 6px;align-items:center;margin-top:8px}

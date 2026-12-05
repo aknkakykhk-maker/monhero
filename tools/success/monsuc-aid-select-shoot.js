@@ -6,6 +6,7 @@
 //   ③ トレーニングの組み合わせの札の絵と字の縦の中心がそろう(1px 以内)・札の幅が列ごとにそろう
 //   ④ 「くらべる」で3人を横に並べた表が開き、顔を押すとその助手になって閉じる
 //   ⑤ 390×844 と 320×568 でページのエラーが出ない
+//   ⑥ 枠の上に特色の札(特別な力の名前と短い言葉)が3人とも出て、押すと詳細ページ(使い方・絵・得意苦手・効き・組み合わせ)が開き、閉じるで戻る(r1205-017)
 // 使い方: node tools/success/monsuc-aid-select-shoot.js(SHOT_DIR=<フォルダ> で撮影)
 'use strict';
 const fs = require('fs');
@@ -100,6 +101,16 @@ const run = async (browser, port, vw, vh) => {
     check(`${tag} ${name}: 替えたら枠の中が先頭(scrollTop 0)`, m && m.scroll === 0, String(m && m.scroll));
     check(`${tag} ${name}: 組み合わせの札の絵と字の縦の中心がそろう(1px 以内)`, m && m.iconGap <= 1, String(m && m.iconGap.toFixed(2)));
     check(`${tag} ${name}: 組み合わせの札が3列にそろう`, m && m.cols.every((n) => n === 1), JSON.stringify(m && m.cols));
+    const feat = await page.evaluate((a) => { const f = document.querySelector(`[data-msx-aid-feat="${a}"]`); if (!f) return null; const r = f.getBoundingClientRect(); return { t: f.innerText.replace(/\s+/g, ' '), vis: r.bottom <= innerHeight, wide: f.scrollWidth <= f.clientWidth + 1 }; }, id);
+    check(`${tag} ${name}: 特色の札が見える位置に出る`, feat && feat.vis && feat.wide && /くわしく/.test(feat.t), feat && feat.t);
+    await click(`[data-msx-aid-feat="${id}"]`); await page.waitForTimeout(400);
+    const dt = await page.evaluate((a) => { const d = document.querySelector(`[data-msx-aid-detail="${a}"]`); if (!d) return null; const sh = d.querySelector('.msx-sheet'); return { t: d.innerText.replace(/\s+/g, ' '), imgs: d.querySelectorAll('.v-aiddt-pics img').length, fit: sh.scrollWidth <= sh.clientWidth + 1 }; }, id);
+    check(`${tag} ${name}: 詳細ページに使い方・絵・得意苦手・効き・組み合わせ`, dt && /特別な力の使い方/.test(dt.t) && dt.imgs >= 1 && /得意/.test(dt.t) && /助手の効き/.test(dt.t) && /組み合わせ/.test(dt.t) && dt.fit, dt && `${dt.imgs}枚`);
+    await shot(page, `aid-${tag}-${id}-detail`);
+    await page.evaluate(() => { const b = document.querySelector('[data-msx-aid-detail] .msx-dt-body'); if (b) b.scrollTop = b.scrollHeight; }); await page.waitForTimeout(500);
+    await shot(page, `aid-${tag}-${id}-detail-bottom`);
+    await click('[data-msx-aid-detail-close]'); await page.waitForTimeout(300);
+    check(`${tag} ${name}: 閉じるで戻る`, !(await page.$('[data-msx-aid-detail]')));
     await shot(page, `aid-${tag}-${id}-top`);
     await page.evaluate(() => { const b = document.querySelector('.v-aidbox'); if (b) b.scrollTop = b.scrollHeight; }); await page.waitForTimeout(200);
     await shot(page, `aid-${tag}-${id}-bottom`);

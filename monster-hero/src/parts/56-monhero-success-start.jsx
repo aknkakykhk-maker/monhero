@@ -459,6 +459,87 @@ function MsxAidCompare({ aids, cur, SUC, on, onPick, onClose }) {
   );
 }
 
+// 助手を選ぶ画面の「特色」の札と詳細ページ(r1205-017・社長「いまいち助手の特色が分かんないからわかりやすく選ぶときに出して。文章多くなるならタップして詳細ページ作って」)。
+//   札は1〜2行の短い言葉だけ。数字は芯(SUC.AX3・SUC.ARRANGE)から読む(中身を直す会話の変更がそのまま出る)。詳しい使い方・条件・性格・組み合わせ・ヘルプの絵は詳細ページへ
+const msxAidAx = (SUC, aid) => (SUC && SUC.AX3 && SUC.AX3[aid] ? SUC.AX3[aid] : {});
+const msxAidNum = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
+const msxArrMax = (SUC) => msxAidNum(SUC && SUC.ARRANGE && SUC.ARRANGE.max, 3);
+const MSX_AID_FEAT = Object.freeze({
+  mua: Object.freeze({
+    short: (SUC) => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,
+    how: (SUC) => { const A = msxAidAx(SUC, 'mua'); return [
+      `遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`,
+      `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面で「✨ キラキラ声援」を ON にできる`,
+      `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`,
+      '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう',
+    ]; },
+    pics: [['images/guide/monsuc-b3-mua-btn.jpg', 'トレーニングを選ぶ画面で声援を ON にする'], ['images/guide/monsuc-b3-mua-cut.jpg', '声援のトレーニング']],
+  }),
+  atsu: Object.freeze({
+    short: (SUC) => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
+    how: (SUC) => [
+      `1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`,
+      'トレーニングの画面で「🔀 あつ流アレンジ」を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる',
+      '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる',
+      'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる',
+      'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる',
+    ],
+    pics: [['images/guide/monsuc-b3-arr.jpg', '上がる能力を選び直す']],
+  }),
+  kiki: Object.freeze({
+    short: (SUC) => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
+    how: (SUC) => { const A = msxAidAx(SUC, 'kiki'); return [
+      `体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面で「🔥 一撃入魂」を ON にできる`,
+      `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`,
+      '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く',
+      '休んで体力をためてから一気に伸ばす、メリハリのある育て方',
+    ]; },
+    pics: [['images/guide/monsuc-b3-kiki-btn.jpg', 'トレーニングを選ぶ画面で一撃入魂を ON にする'], ['images/guide/monsuc-b3-kiki-cut.jpg', '一撃入魂のトレーニング']],
+  }),
+});
+// 札: 押すと詳細ページ。特別な力が効かない育成(β3 の印が切)では、助手の効きを短く出す
+function MsxAidFeat({ aid, SUC, tr, sc, onOpen }) {
+  const F = MSX_AID_FEAT[aid];
+  const pw = tr && tr.power;
+  return (
+    <button type="button" className="v-aidfeat" onClick={onOpen} data-msx-aid-feat={aid} aria-label={`${msxAidName(aid)}の特色をくわしく見る`}>
+      <span className="ic" aria-hidden="true">{pw ? pw.ico : '💡'}</span>
+      <span className="tx"><b>{pw ? pw.name : `${msxAidName(aid)}の特色`}</b><small>{(() => { const t = pw && F ? F.short(SUC) : (sc && sc.perk) || ''; return typeof jaWrap === 'function' ? jaWrap(t) : t; })()}</small></span>
+      <span className="go">くわしく<i aria-hidden="true">▶</i></span>
+    </button>);
+}
+// 詳細ページ: 特別な力の使い方・回数や条件・ヘルプの絵 → 得意苦手 → 助手の効き(甘え度・恐れ度) → 組み合わせ。閉じるで戻る
+function MsxAidDetail({ aid, SUC, tr, sc, combo, onClose }) {
+  const F = MSX_AID_FEAT[aid];
+  const pw = tr && tr.power;
+  return (
+    <div className="msx-ov msx-fade" data-msx-aid-detail={aid} onClick={onClose}>
+      <div className="msx-sheet msx-dt v-aiddt" onClick={(e) => e.stopPropagation()}>
+        <div className="v-aiddt-hd"><img src={msxFace(aid, 'happy')} alt=""/><div><small>{msxAidName(aid)}編</small><h3>{pw ? <><i aria-hidden="true">{pw.ico}</i>{pw.name}</> : `${msxAidName(aid)}の特色`}</h3></div></div>
+        <div className="msx-dt-body">
+          {pw && F ? (<>
+            <div className="msx-dt-cap">特別な力の使い方</div>
+            <ul className="v-aiddt-ul">{F.how(SUC).map((t, i) => <li key={i} style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(t) : t}</li>)}</ul>
+            <div className="v-aiddt-pics">{F.pics.map(([src, cap]) => <figure key={src}><img src={src} alt={cap} loading="lazy"/><figcaption>{cap}</figcaption></figure>)}</div>
+          </>) : null}
+          {tr && (tr.up.length || tr.down.length) ? (<>
+            <div className="msx-dt-cap">得意・苦手</div>
+            <div className="v-aidrow"><span className="v-aidh">得意</span><span className="v-aidv v-aidst">{tr.up.length ? tr.up.map((k) => <MsxStatTag key={k} k={k} mark="↑"/>) : '—'}</span></div>
+            <div className="v-aidrow"><span className="v-aidh">苦手</span><span className="v-aidv v-aidst">{tr.down.length ? tr.down.map((k) => <MsxStatTag key={k} k={k} mark="↓"/>) : '—'}</span></div>
+          </>) : null}
+          <div className="msx-dt-cap">助手の効き・性格</div>
+          <div className="v-aiddt-p" style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{sc && sc.perk ? (typeof jaWrap === 'function' ? jaWrap(sc.perk) : sc.perk) : '—'}</div>
+          <div className="v-aiddt-p sub">甘え度は褒めると、恐れ度は叱ると上がる。甘え度が高いほどトレーニングがよく伸び、恐れ度が高いと失敗が少し減る</div>
+          {combo ? (<>
+            <div className="msx-dt-cap">トレーニングの組み合わせ</div>
+            <div className="v-combo">{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><MsxStatTag k={k} main/><span className="v-combo-a">→</span>{(Array.isArray(combo[k]) ? combo[k] : []).map((c) => <MsxStatTag key={c} k={c} pre="+"/>)}</div>)}</div>
+          </>) : null}
+        </div>
+        <button type="button" className="msx-dt-close" data-msx-aid-detail-close onClick={onClose}>閉じる</button>
+      </div>
+    </div>
+  );
+}
 function MsxGatherTable({ members, SUC, onClose }) {
   const RANK = ['1位', '2位', '3位'];
   return (
@@ -567,6 +648,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   const msxAidOpen = (a) => typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a, debug === true);
   const [lockTalk, setLockTalk] = useState(0);
   const [aidCmp, setAidCmp] = useState(false); // 「くらべる」表(r1205-003 追記1)
+  const [aidDt, setAidDt] = useState(false); // 助手の特色の詳細ページ(r1205-017)
   const aidBoxRef = useRef(null); // 助手を替えたら枠の中を先頭へ戻す(社長の写真で、ききが途中から出ていた・r1205-003)
   useEffect(() => { if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }, [aid, step]);
   const betaCtx = { callName: callNameOf ? callNameOf('mua') : '', bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1), mon: msxMonName(species) };
@@ -744,6 +826,8 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
             <span className="fs">{soon.slice(0, 3).map((a) => <img key={a} src={msxFace(a)} alt=""/>)}</span><b>ほかの助手 {soon.length}人は準備中</b>
           </span>) : null; })()}
       </div>
+      {/* 特色は枠の外の上に置き、送らなくても見える。押すと詳細ページ(r1205-017) */}
+      <MsxAidFeat aid={aid} SUC={SUC} tr={aidTr} sc={sc} onOpen={() => setAidDt(true)}/>
       <div ref={aidBoxRef} className="v-card sel v-aidbox" style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 6, overflowY: 'auto' }} data-msx-aid-box={aid}>
         {/* 3人とも同じ形・同じ順: 絵と見出し(〇〇編・題・説明・難しさ) → 助手ごとの違い → 助手の効き → 組み合わせ → 初めの親密度 → 話 → 台詞(r1205-003) */}
         <div className="v-sc v-sc-aid"><div className="pic"><img src={msxBody(aid, 'happy')} alt=""/></div><div className="tx">
@@ -752,7 +836,6 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
           <div className="v-sclead" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(sc.lead) : sc.lead}</div>
           <div className="v-sctag"><span className="v-sctagh">難しさ</span><span className="chip on">{sc.tag}</span></div></div></div>
         {aidTr ? <div className="v-kv v-kvst v-aidsum" data-msx-aid-traits={aid}><div className="v-aidsum-h"><b>助手ごとの違い</b>{aidList.length > 1 ? <button type="button" className="v-cmp-go" onClick={() => setAidCmp(true)} data-msx-aid-compare-open>くらべる</button> : null}</div>
-          <div className="v-aidrow v-aidpw"><span className="v-aidh">特別な力</span><span className="v-aidv">{aidTr.power ? <><b className="v-aidpwn"><i aria-hidden="true">{aidTr.power.ico}</i>{aidTr.power.name}</b><small>{aidTr.power.line}</small></> : '—'}</span></div>
           <div className="v-aidrow"><span className="v-aidh">得意</span><span className="v-aidv v-aidst">{aidTr.up.length ? aidTr.up.map((k) => <MsxStatTag key={k} k={k} mark="↑"/>) : '—'}</span></div>
           <div className="v-aidrow"><span className="v-aidh">苦手</span><span className="v-aidv v-aidst">{aidTr.down.length ? aidTr.down.map((k) => <MsxStatTag key={k} k={k} mark="↓"/>) : '—'}</span></div>
         </div> : null}
@@ -763,6 +846,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         <div className="row" style={{ marginTop: 'auto' }}><img className="fc" src={msxFace(aid, 'wink')} alt=""/><div className="bub f1">「{sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!')}」</div></div>
       </div>
     </>);
+    if (aidDt) body = (<>{body}<MsxAidDetail aid={aid} SUC={SUC} tr={aidTr} sc={sc} combo={combo} onClose={() => setAidDt(false)}/></>);
     if (aidCmp) body = (<>{body}<MsxAidCompare aids={aidList} cur={aid} SUC={SUC} on={aidB3} onPick={(a) => { setAid(a); setAidCmp(false); }} onClose={() => setAidCmp(false)}/></>);
     go = `${msxAidName(aid)}編にする ▶`; // 「始める」は 6/6 の「育成を始める」だけに使う(押しても育成は始まらないため)
   } else if (step === 3) {
