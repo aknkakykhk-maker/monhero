@@ -137,7 +137,7 @@
   //   弟子Lv 1つにつき、弟子の札の上がる量 +per%。最大で「相棒」= 親密度に関係なく友情タッグ。
   //   あわせて、アシモンが1人もいない札のトレーニングは伸び −solo(「ひとりの練習は張りがない」)。強さは試算で今の3人にそろえた。
   //   保存は育成の記録の ds = { i: 弟子の番号, lv } だけ。ar3 の無い育成(切・古い育成)には項目そのものが無い
-  const DISCIPLE = Object.freeze({ per: 3, max: 10, solo: 0.15 });
+  const DISCIPLE = Object.freeze({ per: 2, max: 10, solo: 0.15 }); // 2026-12-05 r1205-043: per 3 → 2(弟子の札を追い続けると強すぎた・資料 docs/progress/monsuc-atsu-disciple-ideas-2026-12-05)
 
   // ---- 結果(社長 2026-11-12: 大成功 ×1.5 / 成功 ×1 / 失敗 ×0 / サボり ×0.3) ----
   const RESULTS = Object.freeze({

@@ -52,7 +52,7 @@ const MONSUC_SCRIPT_AID_B3 = Object.freeze([
   { id:'turn.aid.mua.nogain.mua2b', who:'mua', e:'troubled', bond:[1,2], t:'今日はエールがたまりませんでした。一度遊んで、気持ちを切りかえませんか？' },
   // 声援の一言(カットインの吹き出し)
   { id:'turn.aid.mua.cheer.mua1', who:'mua', e:'excited', t:'{mon}ーっ！ いけるいける、まぢでいける！！' },
-  { id:'turn.aid.mua.cheer.mua1b', who:'mua', e:'excited', bond:[1,2], t:'{mon}ーっ！ いけます、ぜったいいけます！！' },
+  { id:'turn.aid.mua.cheer.mua1b', who:'mua', e:'excited', bond:[1,2], t:'{mon}、いけますよ！ ぜったいいけます！！' },
   { id:'turn.aid.mua.cheer.mua2', who:'mua', e:'excited', t:'あたしの声、ぜんぶもってけー！ {mon}、ファイトー！✨' },
   { id:'turn.aid.mua.cheer.mua2b', who:'mua', e:'excited', bond:[1,2], t:'あたしの声、ぜんぶ届けます！ {mon}、ファイトです！✨' },
   { id:'turn.aid.mua.cheer.mua3', who:'mua', e:'happy', t:'見てるよ、{mon}！ いちばん近くで見てるからね！' },
