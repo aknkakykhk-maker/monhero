@@ -104,7 +104,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     // ★見つからなければその場で止める(押せるものを押して進めない。設計 11.2)
     // heroStyle … 配置の画面で選ぶ初期スタイル(剣士モッチーのとき)
     const startTacticsPro = async (heroName, heroStyle = null) => {
-      await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+      await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
       const opened = await page.evaluate(() => {
         const cards = [...document.querySelectorAll('[data-battle-mode="tacticsPro"]')];
         const card = cards[Math.floor(cards.length / 2)] || cards[0];

@@ -78,7 +78,7 @@ const serve = () => new Promise((resolve) => {
     await page.locator('[data-debug-battle-mode]').dispatchEvent('click', {}, { timeout: 15000 });
     await page.locator('[data-battle-systems]').first().waitFor({ timeout: 15000 });
     await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     await page.waitForTimeout(600);
     // モードのカードの中の「難易度を選ぶ」から難易度選択へ。カードそのものを押しても進まない
     await page.evaluate(() => {
