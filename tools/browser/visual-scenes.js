@@ -299,6 +299,8 @@ const SCENES = [
   { id: 'home-assistant-menu', area: 'HOME', name: '助手の吹き出しと「?」(HOME)', go: async (s) => { await showHomeComment(s); return true; } },
   { id: 'home-assistant-help', area: 'HOME', name: '助手の説明(HOME)', go: async (s) => { await showHomeComment(s); const q = s.page.locator('[data-bubble-help-q]'); if (await q.count()) { await q.first().click(); await s.wait(600); return true; } return (await tapAny(s, /のメニューを開く$/)) && (await tapAny(s, /詳しく見る/)); } }, // 撮り比べの相手(前の版)はメニューから開く
   { id: 'profile', area: 'HOME', name: 'プロフィール', go: via([/^プロフィールを開く$/]) },
+  // プロフィールの中の頁(2026-12-06 束1 r1206-004): 扉「記録」「助手」「見た目」の先
+  ...[['records', '記録'], ['assistant', '助手'], ['looks', '見た目']].map(([k, t]) => ({ id: `profile-${k}`, area: 'HOME', name: `プロフィール → ${t}`, go: async (s) => { if (!(await via([/^プロフィールを開く$/])(s))) return false; const b = s.page.locator(`[data-profile-door="${k}"]`); if (!(await b.count())) return false; await b.first().click(); await s.wait(900); return true; } })),
   // イベント回想(社長の指摘の較正 president-eye: 回想の見出しの絵文字・お話の締めの「終わり」の中心)
   { id: 'replay-list', area: 'HOME', name: 'プロフィール → イベント回想(まとまりを開いた所)', go: (s) => openReplay(s, false) },
   { id: 'replay-end', area: 'HOME', name: 'イベント回想 → お話の締め(終わり)', go: (s) => openReplay(s, true) },
