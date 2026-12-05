@@ -508,14 +508,19 @@ function MsxAidFeat({ aid, SUC, tr, sc, onOpen }) {
       <span className="go">詳しく<i aria-hidden="true">▶</i></span>
     </button>);
 }
-// 詳細ページ: 特別な力の使い方・回数や条件・ヘルプの絵 → 得意苦手 → 助手の効き(甘え度・恐れ度) → 組み合わせ。閉じるで戻る
+// 詳細ページ: 特別な力の使い方・回数や条件・ヘルプの絵 → 得意苦手 → 助手の効き(甘え度・恐れ度) → 組み合わせ。左上の「← 戻る」で一覧へ
 function MsxAidDetail({ aid, SUC, tr, sc, combo, onClose }) {
   const F = MSX_AID_FEAT[aid];
   const pw = tr && tr.power;
   return (
     <div className="msx-ov msx-fade" data-msx-aid-detail={aid} onClick={onClose}>
       <div className="msx-sheet msx-dt v-aiddt" onClick={(e) => e.stopPropagation()}>
-        <div className="v-aiddt-hd"><img src={msxFace(aid, 'happy')} alt=""/><div><small>{msxAidName(aid)}編</small><h3>{pw ? <><i aria-hidden="true">{pw.ico}</i>{pw.name}</> : `${msxAidName(aid)}の特色`}</h3></div></div>
+        {/* 戻るは見出しの左上(2026-12-05 社長の実機 iPhone「戻るがない」: 窓の下の「閉じる」が画面の下に固定の「〜編にする」に隠れていた)。
+            押すと選んだ助手は変えずに一覧へ戻る。出口はこの1つ */}
+        <div className="v-aiddt-hd">{typeof PlateButton === 'function'
+          ? <PlateButton thin className="v-aiddt-back" data-mh-back data-msx-aid-detail-close onClick={onClose}>← 戻る</PlateButton>
+          : <button type="button" className="v-aiddt-back" data-mh-back data-msx-aid-detail-close onClick={onClose}>← 戻る</button>}
+          <img src={msxFace(aid, 'happy')} alt=""/><div className="v-aiddt-tt"><small>{msxAidName(aid)}編</small><h3>{pw ? <><i aria-hidden="true">{pw.ico}</i>{pw.name}</> : `${msxAidName(aid)}の特色`}</h3></div></div>
         <div className="msx-dt-body">
           {pw && F ? (<>
             <div className="msx-dt-cap">特別な力の使い方</div>
@@ -535,7 +540,6 @@ function MsxAidDetail({ aid, SUC, tr, sc, combo, onClose }) {
             <div className="v-combo">{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><MsxStatTag k={k} main/><span className="v-combo-a">→</span>{(Array.isArray(combo[k]) ? combo[k] : []).map((c) => <MsxStatTag key={c} k={c} pre="+"/>)}</div>)}</div>
           </>) : null}
         </div>
-        <button type="button" className="msx-dt-close" data-msx-aid-detail-close onClick={onClose}>閉じる</button>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c5d640e576cad2e4
+// source-sha256: b6a26b016482938a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -259762,6 +259762,11 @@ const MSX_CSS = `
 .msx .v-aidfeat .ic{flex:none;font-size:24px;line-height:1}.msx .v-aidfeat .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .msx .v-aidfeat .tx b{font-size:14px;font-weight:900;color:#fde047;line-height:1.25}.msx .v-aidfeat .tx small{font-size:12px;font-weight:800;color:#f1f5f9;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .msx .v-aidfeat .go{flex:none;display:flex;align-items:center;gap:2px;font-size:11px;font-weight:900;color:#fde047;white-space:nowrap}.msx .v-aidfeat .go i{font-style:normal;font-size:10px}
+/* 戻るは見出しの左上(r1205-060)。本文の下には画面の下に固定の「〜編にする」の高さ(52px)+ 切り欠きの分の余白を足し、
+   iPhone で固定のボタンが窓の上に重なっても、助手の効き・性格・組み合わせの最後まで送って読めるようにする */
+.msx .v-aiddt-back{flex:none;min-height:44px;padding:0 12px;font-size:13px}
+.msx .v-aiddt-tt{min-width:0}
+.msx .v-aiddt .msx-dt-body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .msx .v-aiddt-hd{display:flex;align-items:center;gap:10px}.msx .v-aiddt-hd img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #fde047}
 .msx .v-aiddt-hd small{display:block;font-size:11px;font-weight:900;color:#f9a8d4}.msx .v-aiddt-hd h3{margin:0;display:flex;align-items:center;gap:4px;color:#fde047}.msx .v-aiddt-hd h3 i{font-style:normal}
 .msx .v-aiddt-ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.5;color:#f1f5f9}
@@ -263876,10 +263881,24 @@ function MsxAidDetail({
     onClick: e => e.stopPropagation()
   }, React.createElement("div", {
     className: "v-aiddt-hd"
-  }, React.createElement("img", {
+  }, typeof PlateButton === 'function' ? React.createElement(PlateButton, {
+    thin: true,
+    className: "v-aiddt-back",
+    "data-mh-back": true,
+    "data-msx-aid-detail-close": true,
+    onClick: onClose
+  }, "← 戻る") : React.createElement("button", {
+    type: "button",
+    className: "v-aiddt-back",
+    "data-mh-back": true,
+    "data-msx-aid-detail-close": true,
+    onClick: onClose
+  }, "← 戻る"), React.createElement("img", {
     src: msxFace(aid, 'happy'),
     alt: ""
-  }), React.createElement("div", null, React.createElement("small", null, msxAidName(aid), "編"), React.createElement("h3", null, pw ? React.createElement(React.Fragment, null, React.createElement("i", {
+  }), React.createElement("div", {
+    className: "v-aiddt-tt"
+  }, React.createElement("small", null, msxAidName(aid), "編"), React.createElement("h3", null, pw ? React.createElement(React.Fragment, null, React.createElement("i", {
     "aria-hidden": "true"
   }, pw.ico), pw.name) : `${msxAidName(aid)}の特色`))), React.createElement("div", {
     className: "msx-dt-body"
@@ -263943,12 +263962,7 @@ function MsxAidDetail({
     key: c,
     k: c,
     pre: "+"
-  })))))) : null), React.createElement("button", {
-    type: "button",
-    className: "msx-dt-close",
-    "data-msx-aid-detail-close": true,
-    onClick: onClose
-  }, "閉じる")));
+  })))))) : null)));
 }
 function MsxGatherTable({
   members,
