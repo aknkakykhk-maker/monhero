@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 422cfd5e8ffde68d
+// source-sha256: 89de57bdf6901ac6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -572,7 +572,7 @@ const BATTLE_FX_SETTING_ITEMS = Object.freeze([{
 }, {
   key: 'countUp',
   title: '数字が増える動き',
-  desc: 'トレーニングの結果・WAVEリザルト・勝敗の画面などで、数字が元の値から新しい値へ増えていく動きです。オフにすると、最初から新しい値を出します。',
+  desc: 'トレーニングの結果・WAVEリザルト・勝敗の画面などで、数字が元の値から新しい値へ増えていく動きです。消すと、最初から新しい値を出します。',
   options: [{
     id: 'ON',
     label: '増える',
@@ -72724,12 +72724,13 @@ const SegSwitch = ({
   className: "mhg-seg",
   style: style,
   role: "group"
-}), (Array.isArray(items) ? items : []).map(it => React.createElement("button", {
+}), (Array.isArray(items) ? items : []).map(it => React.createElement("button", _extends({
   key: it.id,
-  type: "button",
+  type: "button"
+}, it.attrs || {}, {
   "aria-pressed": it.id === value,
   onClick: () => onChange && onChange(it.id)
-}, it.label)));
+}), it.label)));
 const PlaceHero = ({
   src,
   pos = '50% 40%',
@@ -74665,32 +74666,27 @@ const timeOfDayLabelAt = (now = Date.now()) => timeOfDayAt(now).label;
 const TimeOfDaySettingsPanel = () => {
   const st = useTimeOfDay();
   const row = (key, title, desc) => React.createElement("div", {
-    className: "flex items-center gap-3 mt-2"
-  }, React.createElement("div", {
-    className: "min-w-0 flex-1"
-  }, React.createElement("b", {
-    className: "block text-[12px] font-black text-slate-200"
-  }, title), React.createElement("p", {
-    className: "text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_LABEL_STYLE
-  }, jaWrap(desc))), React.createElement("div", {
-    className: "flex shrink-0 gap-1"
-  }, ['on', 'off'].map(v => React.createElement("button", {
-    key: v,
-    type: "button",
-    "data-time-of-day-setting": `${key}-${v}`,
-    "aria-pressed": st.settings[key] === v,
-    onClick: () => timeOfDaySetSettings({
-      [key]: v
+    className: "mt-2"
+  }, React.createElement(LampToggle, {
+    "data-time-of-day-setting": key,
+    on: st.settings[key] === 'on',
+    onChange: on => timeOfDaySetSettings({
+      [key]: on ? 'on' : 'off'
     }),
-    className: `min-h-[36px] min-w-[44px] rounded-xl border px-2 text-[11px] font-black ${st.settings[key] === v ? 'border-amber-300 bg-amber-300 text-slate-950' : 'border-slate-600 bg-slate-800 text-slate-300'}`
-  }, v === 'on' ? '入' : '切'))));
+    label: title,
+    style: {
+      width: '100%'
+    }
+  }), React.createElement("p", {
+    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
+    style: JA_LABEL_STYLE
+  }, jaWrap(desc)));
   return React.createElement("div", {
     "data-time-of-day-settings": true,
     className: `${SCREEN_PANEL_CLASS} w-full text-left`
   }, React.createElement("b", {
     className: "block text-[13px] font-black text-slate-200"
-  }, st.slot.icon, " 時間帯"), row('mood', '時間帯で雰囲気を変える', '日本時間に合わせて、朝・昼・夕・夜で背景の色が変わります。'), row('clock', 'いまの時刻を出す', 'ホームとプロフィールに、いまの時刻(日本時間)を小さく出します。'));
+  }, "時間帯"), row('mood', '時間帯で雰囲気を変える', '日本時間に合わせて、朝・昼・夕・夜で背景の色が変わります。'), row('clock', 'いまの時刻を出す', 'ホームとプロフィールに、いまの時刻(日本時間)を小さく出します。'));
 };
 const GROWTH_FX_KINDS = Object.freeze({
   bond: {
@@ -76472,6 +76468,62 @@ function SettingsMenuLink({
     className: "shrink-0 opacity-60"
   }));
 }
+function SettingsChoice({
+  title,
+  desc = null,
+  items,
+  value,
+  onChange,
+  children = null,
+  ...rest
+}) {
+  const list = Array.isArray(items) ? items : [];
+  const picked = list.find(o => o.id === value);
+  return React.createElement("div", rest, React.createElement("b", {
+    className: "block text-[13px] font-black text-slate-200"
+  }, title), desc && React.createElement("p", {
+    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
+    style: JA_WRAP_STYLE
+  }, desc), children, React.createElement(SegSwitch, {
+    items: list.map(o => ({
+      id: o.id,
+      label: o.label,
+      attrs: o.attrs
+    })),
+    value: value,
+    onChange: onChange,
+    style: {
+      display: 'flex',
+      width: '100%',
+      marginTop: 8
+    }
+  }), React.createElement("p", {
+    "data-settings-choice-note": true,
+    className: "mt-1 h-4 truncate text-[11px] font-bold leading-4 text-slate-300"
+  }, picked ? picked.note : ''));
+}
+function SettingsLamp({
+  label,
+  desc = null,
+  on,
+  onChange,
+  lampAttrs = {},
+  disabled = false,
+  ...rest
+}) {
+  return React.createElement("div", rest, React.createElement(LampToggle, _extends({}, lampAttrs, {
+    on: !!on,
+    onChange: onChange,
+    label: label,
+    disabled: disabled,
+    style: {
+      width: '100%'
+    }
+  })), desc && React.createElement("p", {
+    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
+    style: JA_WRAP_STYLE
+  }, desc));
+}
 function AssetDownloadPage({
   onBack
 }) {
@@ -76571,30 +76623,17 @@ function AssetDownloadPage({
       },
       className: "min-h-[48px] rounded-xl border border-red-500/40 bg-red-950/50 px-2 text-[12px] font-black text-red-200 active:scale-95 disabled:opacity-40"
     }, "端末から消す")));
-  }), React.createElement("section", {
+  }), React.createElement(SettingsLamp, {
     "data-asset-auto": true,
-    className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "自動ダウンロード"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('よく使う画像と、選んだ曲・遊んだ曲を、すきまの時間に少しずつ入れます。演奏中は止まり、モバイル回線では控えめです。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-2 gap-2"
-  }, [{
-    id: true,
-    label: 'する'
-  }, {
-    id: false,
-    label: 'しない'
-  }].map(option => React.createElement("button", {
-    key: String(option.id),
-    type: "button",
-    "data-asset-auto-option": String(option.id),
-    "aria-pressed": asset.auto === option.id,
-    onClick: () => asset.setAuto(option.id),
-    className: `min-h-[48px] rounded-xl px-1 py-1.5 text-[12px] font-black active:scale-95 ${asset.auto === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, option.label)))), React.createElement("p", {
+    className: `${SCREEN_PANEL_CLASS} w-full text-left`,
+    label: "自動ダウンロード",
+    desc: jaWrap('よく使う画像と、選んだ曲・遊んだ曲を、すきまの時間に少しずつ入れます。演奏中は止まり、モバイル回線では控えめです。'),
+    on: asset.auto === true,
+    onChange: on => asset.setAuto(on),
+    lampAttrs: {
+      'data-asset-auto-lamp': asset.auto === true ? 'on' : 'off'
+    }
+  }), React.createElement("p", {
     "data-asset-usage": true,
     className: `${SCREEN_PANEL_CLASS} w-full text-left text-[10px] font-bold leading-relaxed text-slate-400`
   }, Number.isFinite(usage) ? `このゲームがこの端末で使っている容量: 約${formatAssetMB(usage)}。` : '', "しばらく遊ばないと、端末が空きを作るために消すことがあります。消えても、開いたときにネットから読み込むので遊べます。セーブデータはここでは消えません。")));
@@ -76649,74 +76688,66 @@ function SettingsScreen({
     }, React.createElement("section", {
       "data-battle-settings": true,
       className: `${SCREEN_PANEL_CLASS} w-full text-left space-y-3`
-    }, React.createElement("div", {
-      "data-battle-screen-setting": true
-    }, React.createElement("b", {
-      className: "block text-[13px] font-black text-slate-200"
-    }, "タクティクスバトル画面"), React.createElement("p", {
-      className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-      style: JA_WRAP_STYLE
-    }, jaWrap('タクティクスバトルの表示を選びます。通常のクラシックバトルには影響しません。戦闘ルールは旧／新で共通です。')), React.createElement("div", {
-      className: "mt-2 grid grid-cols-2 gap-2"
-    }, BATTLE_SCREEN_STYLE_LABELS.map(option => React.createElement("button", {
-      key: option.id,
-      type: "button",
-      "data-battle-screen-style": option.id,
-      "aria-pressed": battleScreenStyle === option.id,
-      onClick: () => onChangeBattleScreenStyle(option.id),
-      className: `flex min-h-[58px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[10px] font-black leading-tight active:scale-95 ${battleScreenStyle === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-    }, React.createElement("span", {
-      className: "block"
-    }, option.label), React.createElement("small", {
-      className: "mt-0.5 block text-[9px] font-bold opacity-80"
-    }, option.note))))), React.createElement("div", {
+    }, React.createElement(SettingsChoice, {
+      "data-battle-screen-setting": true,
+      title: "タクティクスバトル画面",
+      desc: jaWrap('タクティクスバトルの表示を選びます。通常のクラシックバトルには影響しません。戦闘ルールは旧／新で共通です。'),
+      items: BATTLE_SCREEN_STYLE_LABELS.map(o => ({
+        ...o,
+        attrs: {
+          'data-battle-screen-style': o.id
+        }
+      })),
+      value: battleScreenStyle,
+      onChange: onChangeBattleScreenStyle
+    }), React.createElement(SettingsChoice, {
       "data-battle-card-look-setting": true,
-      className: "border-t border-white/10 pt-3"
-    }, React.createElement("b", {
-      className: "block text-[13px] font-black text-slate-200"
-    }, "行動カードの見た目"), React.createElement("p", {
-      className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-      style: JA_WRAP_STYLE
-    }, jaWrap('タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。')), React.createElement("div", {
-      className: "mt-2 grid grid-cols-2 gap-2"
-    }, BATTLE_CARD_LOOKS.map(option => React.createElement("button", {
-      key: option.id,
-      type: "button",
-      "data-battle-card-look": option.id,
-      "aria-pressed": battleCardLook === option.id,
-      onClick: () => setBattleCardLook(BATTLE_CARD_LOOK.set(option.id)),
-      className: `flex min-h-[58px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[10px] font-black leading-tight active:scale-95 ${battleCardLook === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-    }, React.createElement("span", {
-      className: "block"
-    }, option.label), React.createElement("small", {
-      className: "mt-0.5 block text-[9px] font-bold opacity-80"
-    }, option.note))))), BATTLE_FX_SETTING_ITEMS.map(item => {
+      className: "border-t border-white/10 pt-3",
+      title: "行動カードの見た目",
+      desc: jaWrap('タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。'),
+      items: BATTLE_CARD_LOOKS.map(o => ({
+        ...o,
+        attrs: {
+          'data-battle-card-look': o.id
+        }
+      })),
+      value: battleCardLook,
+      onChange: id => setBattleCardLook(BATTLE_CARD_LOOK.set(id))
+    }), BATTLE_FX_SETTING_ITEMS.map(item => {
       const current = normalizeBattleFxSettings(battleFxSettings)[item.key];
-      return React.createElement("div", {
+      const isLamp = item.options.length === 2 && item.options.every(o => o.id === 'ON' || o.id === 'OFF');
+      if (isLamp) {
+        return React.createElement(SettingsLamp, {
+          key: item.key,
+          "data-battle-fx-setting": item.key,
+          className: "border-t border-white/10 pt-3",
+          label: item.title,
+          desc: helpWrap(item.desc),
+          on: current === 'ON',
+          onChange: on => onChangeBattleFxSetting(item.key, on ? 'ON' : 'OFF'),
+          lampAttrs: {
+            'data-battle-fx-lamp': item.key
+          }
+        });
+      }
+      return React.createElement(SettingsChoice, {
         key: item.key,
         "data-battle-fx-setting": item.key,
-        className: "border-t border-white/10 pt-3"
-      }, React.createElement("b", {
-        className: "block text-[13px] font-black text-slate-200"
-      }, item.title), React.createElement("p", {
-        className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400"
-      }, helpWrap(item.desc)), item.key === 'load' && battleFxAutoLoad && battleFxAutoLoad !== current && React.createElement("p", {
+        className: "border-t border-white/10 pt-3",
+        title: item.title,
+        desc: helpWrap(item.desc),
+        items: item.options.map(o => ({
+          ...o,
+          attrs: {
+            'data-battle-fx-option': o.id
+          }
+        })),
+        value: current,
+        onChange: id => onChangeBattleFxSetting(item.key, id)
+      }, item.key === 'load' && battleFxAutoLoad && battleFxAutoLoad !== current && React.createElement("p", {
         "data-battle-fx-auto-note": true,
         className: "mt-1 rounded-lg border border-amber-400/40 bg-amber-950/30 px-2 py-1 text-[10px] font-bold leading-relaxed text-amber-100"
-      }, "かくつきが続いたので、いまは「", (item.options.find(o => o.id === battleFxAutoLoad) || {}).label, "」で表示しています。アプリを開き直すか、ここで選び直すと元に戻ります。"), React.createElement("div", {
-        className: "mt-2 grid grid-cols-2 gap-2"
-      }, item.options.map(option => React.createElement("button", {
-        key: option.id,
-        type: "button",
-        "data-battle-fx-option": option.id,
-        "aria-pressed": current === option.id,
-        onClick: () => onChangeBattleFxSetting(item.key, option.id),
-        className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${current === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-      }, React.createElement("span", {
-        className: "block"
-      }, option.label), React.createElement("small", {
-        className: "mt-0.5 block text-[10px] font-bold opacity-80"
-      }, option.note)))));
+      }, "かくつきが続いたので、いまは「", (item.options.find(o => o.id === battleFxAutoLoad) || {}).label, "」で表示しています。アプリを開き直すか、ここで選び直すと元に戻ります。"));
     }))));
   }
   return React.createElement("div", {
@@ -76808,107 +76839,54 @@ function SettingsScreen({
   }), React.createElement("div", {
     "data-update-notice-setting": true,
     className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "新しいバージョンのお知らせ"), React.createElement("p", {
+  }, React.createElement(SettingsChoice, {
+    title: "新しいバージョンのお知らせ",
+    desc: jaWrap('新しいバージョンが出たときに画面へ出るお知らせです。「出さない」を選んでも、上の「ゲームを更新」からいつでも更新できます。'),
+    items: UPDATE_NOTICE_STYLE_LABELS.map(o => ({
+      ...o,
+      attrs: {
+        'data-update-notice-style': o.id
+      }
+    })),
+    value: updateNoticeStyle,
+    onChange: onChangeUpdateNoticeStyle
+  }), React.createElement("p", {
     className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('新しいバージョンが出たときに画面へ出るお知らせです。「小さく」にすると端に小さく出ます。「出さない」を選んでも、上の「ゲームを更新」からいつでも更新できます。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-3 gap-2"
-  }, UPDATE_NOTICE_STYLE_LABELS.map(option => React.createElement("button", {
-    key: option.id,
-    type: "button",
-    "data-update-notice-style": option.id,
-    "aria-pressed": updateNoticeStyle === option.id,
-    onClick: () => onChangeUpdateNoticeStyle(option.id),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${updateNoticeStyle === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note)))), React.createElement("p", {
-    className: "mt-2 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('モンヒロビートの演奏中は、どの設定でも出ません（レーンの上に重なってしまうため）。曲が終わってから出ます。'))), React.createElement("div", {
+  }, jaWrap('モンヒロビートの演奏中は、どの設定でも出ません（レーンの上に重なってしまうため）。曲が終わってから出ます。'))), React.createElement(SettingsChoice, {
     "data-assistant-bubble-setting": true,
-    className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "助手のひとこと"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('画面の上に出る助手の吹き出しです。「1日1回」にすると、同じ画面のひとことは1日1回だけ出ます(朝4:00で戻ります)。「出さない」にしても、初めての案内やHOMEの助手、新しい機能のお知らせは出ます。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-3 gap-2"
-  }, ASSISTANT_BUBBLE_MODE_LABELS.map(option => React.createElement("button", {
-    key: option.id,
-    type: "button",
-    "data-assistant-bubble-mode": option.id,
-    "aria-pressed": assistantBubble.mode === option.id,
-    onClick: () => ASSISTANT_BUBBLE_STORE.setMode(option.id),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${assistantBubble.mode === option.id ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note))))), React.createElement("div", {
+    className: `${SCREEN_PANEL_CLASS} w-full text-left`,
+    title: "助手のひとこと",
+    desc: jaWrap('画面の上に出る助手の吹き出しです。「1日1回」にすると、同じ画面のひとことは1日1回だけ出ます(朝4:00で戻ります)。「出さない」にしても、初めての案内やHOMEの助手、新しい機能のお知らせは出ます。'),
+    items: ASSISTANT_BUBBLE_MODE_LABELS.map(o => ({
+      ...o,
+      attrs: {
+        'data-assistant-bubble-mode': o.id
+      }
+    })),
+    value: assistantBubble.mode,
+    onChange: id => ASSISTANT_BUBBLE_STORE.setMode(id)
+  }), React.createElement(SettingsLamp, {
     "data-home-assistant-comment-setting": true,
-    className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "ホームの助手コメント"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('ホーム画面の上に出る助手の吹き出しです。はじめは「切」で、助手の顔だけが出ます(顔を押すと吹き出しが開きます)。「入」にすると、いつも吹き出しが出ます。新しい機能のお知らせは、これまでどおり出ます。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-2 gap-2"
-  }, [{
-    on: false,
-    label: '切',
-    note: '顔だけ(初めの形)'
-  }, {
-    on: true,
-    label: '入',
-    note: '吹き出しを出す'
-  }].map(option => React.createElement("button", {
-    key: option.label,
-    type: "button",
-    "data-home-assistant-comment": option.on ? 'on' : 'off',
-    "aria-pressed": homeComment.on === option.on,
-    onClick: () => HOME_ASSISTANT_COMMENT_STORE.setOn(option.on),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${homeComment.on === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note))))), peerAuto && typeof assistantPeerEnabled === 'function' && assistantPeerEnabled() && React.createElement("div", {
+    className: `${SCREEN_PANEL_CLASS} w-full text-left`,
+    label: "ホームの助手コメント",
+    desc: jaWrap('ホーム画面の上に出る助手の吹き出しです。はじめは消えていて、助手の顔だけが出ます(顔を押すと吹き出しが開きます)。灯すと、いつも吹き出しが出ます。新しい機能のお知らせは、これまでどおり出ます。'),
+    on: homeComment.on,
+    onChange: on => HOME_ASSISTANT_COMMENT_STORE.setOn(on),
+    lampAttrs: {
+      'data-home-assistant-comment': homeComment.on ? 'on' : 'off'
+    }
+  }), peerAuto && typeof assistantPeerEnabled === 'function' && assistantPeerEnabled() && React.createElement(SettingsLamp, {
     "data-assistant-peer-auto-setting": true,
-    className: `${SCREEN_PANEL_CLASS} w-full text-left`
-  }, React.createElement("b", {
-    className: "block text-[13px] font-black text-slate-200"
-  }, "助手どうしの会話を自動で進める"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
-    style: JA_WRAP_STYLE
-  }, jaWrap('助手たちの掛け合いや特別なお話、助手ライフの場面の言葉の進め方です。「切」のときは、タップするまで次へ進みません。')), React.createElement("div", {
-    className: "mt-2 grid grid-cols-2 gap-2"
-  }, [{
-    on: false,
-    label: '切',
-    note: 'タップで次へ'
-  }, {
-    on: true,
-    label: '入',
-    note: '自動で進む'
-  }].map(option => React.createElement("button", {
-    key: option.label,
-    type: "button",
-    "data-assistant-peer-auto": option.on ? 'on' : 'off',
-    "aria-pressed": peerAuto.on === option.on,
-    onClick: () => ASSISTANT_PEER_AUTO_STORE.setOn(option.on),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${peerAuto.on === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note))))), typeof AssistantLifeUiSettingRow === 'function' && React.createElement(AssistantLifeUiSettingRow, null), React.createElement("div", {
+    className: `${SCREEN_PANEL_CLASS} w-full text-left`,
+    label: "助手どうしの会話を自動で進める",
+    desc: jaWrap('助手たちの掛け合いや特別なお話、助手ライフの場面の言葉の進め方です。消えているときは、タップするまで次へ進みません。'),
+    on: peerAuto.on,
+    onChange: on => ASSISTANT_PEER_AUTO_STORE.setOn(on),
+    lampAttrs: {
+      'data-assistant-peer-auto': peerAuto.on ? 'on' : 'off'
+    }
+  }), typeof AssistantLifeUiSettingRow === 'function' && React.createElement(AssistantLifeUiSettingRow, null), React.createElement("div", {
     className: "border-t border-white/10 pt-6 space-y-3"
   }, React.createElement("div", {
     className: "text-center text-[10px] font-mono text-slate-400"
@@ -219224,29 +219202,32 @@ function AssistantLifeUiSettingRow() {
   }, React.createElement("b", {
     className: "block text-[13px] font-black text-slate-200"
   }, "助手ライフの画面"), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400"
-  }, "助手ライフの見た目を選びます。「前の画面」は、新しい機能が入らない前の形です。助手との仲良し度やごほうびは、どちらでも同じです。"), React.createElement("div", {
-    className: "mt-2 grid grid-cols-2 gap-2"
-  }, [{
-    on: true,
-    label: '新しい画面',
-    note: 'タブ4つ・おすすめ'
-  }, {
-    on: false,
-    label: '前の画面',
-    note: '今までの形'
-  }].map(option => React.createElement("button", {
-    key: option.label,
-    type: "button",
-    "data-assistant-life-ui-setting-pick": option.on ? 'new' : 'old',
-    "aria-pressed": v2 === option.on,
-    onClick: () => pick(option.on),
-    className: `flex min-h-[52px] flex-col items-center justify-center rounded-xl px-1 py-1.5 text-[11px] font-black leading-tight active:scale-95 ${v2 === option.on ? 'border border-cyan-400 bg-cyan-600 text-white' : 'border border-white/10 bg-slate-950 text-slate-300'}`
-  }, React.createElement("span", {
-    className: "block"
-  }, option.label), React.createElement("small", {
-    className: "mt-0.5 block text-[10px] font-bold opacity-80"
-  }, option.note)))));
+    className: "mt-1 text-[10px] font-bold leading-relaxed text-slate-400",
+    style: JA_WRAP_STYLE
+  }, jaWrap('助手ライフの見た目を選びます。「前の画面」は、新しい機能が入らない前の形です。助手との仲良し度やごほうびは、どちらでも同じです。')), React.createElement(SegSwitch, {
+    items: [{
+      id: 'new',
+      label: '新しい画面',
+      attrs: {
+        'data-assistant-life-ui-setting-pick': 'new'
+      }
+    }, {
+      id: 'old',
+      label: '前の画面',
+      attrs: {
+        'data-assistant-life-ui-setting-pick': 'old'
+      }
+    }],
+    value: v2 === true ? 'new' : v2 === false ? 'old' : null,
+    onChange: id => pick(id === 'new'),
+    style: {
+      display: 'flex',
+      width: '100%',
+      marginTop: 8
+    }
+  }), React.createElement("p", {
+    className: "mt-1 h-4 truncate text-[11px] font-bold leading-4 text-slate-300"
+  }, v2 === true ? 'タブ4つ・おすすめ' : v2 === false ? '今までの形' : ''));
 }
 const ASSISTANT_LIFE_DAILY_KEY = 'mh_assistant_life_daily_v1';
 const ASSISTANT_LIFE_DAILY_NEED = 7;
@@ -353442,10 +353423,16 @@ function MonsterHeroGame() {
     }
   }, React.createElement("div", {
     className: "mh-dialog-head"
-  }, React.createElement("h3", null, "音量設定")), React.createElement("button", {
-    className: "mh-dialog-choice",
-    onClick: toggleQuickMute
-  }, audioMuted ? '🔇 音がオフです' : '🔊 音はオンです'), React.createElement(VolumeSlider, {
+  }, React.createElement("h3", null, "音量設定")), React.createElement(LampToggle, {
+    "data-audio-mute-lamp": audioMuted ? 'off' : 'on',
+    on: !audioMuted,
+    onChange: () => toggleQuickMute(),
+    label: "音を出す",
+    style: {
+      width: '100%',
+      marginBottom: 8
+    }
+  }), React.createElement(VolumeSlider, {
     label: "SE",
     icon: "🔔",
     value: seVolume,

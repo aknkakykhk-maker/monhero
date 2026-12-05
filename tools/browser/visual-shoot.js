@@ -23,6 +23,7 @@ const path = require('path');
 const http = require('http');
 const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
+// SHOT_SCROLL=mid|bottom … 送れる所を真ん中・下まで送ってから撮る
 // SHOT_REV=<コミット> … ゲームの画面だけその版から配る(社長の指摘の較正。tools/browser/serve-rev.js)
 const serveRev = require('./serve-rev');
 const FROM_REV = serveRev.make(ROOT);
@@ -131,6 +132,9 @@ async function shootSize(size, server) {
       await s.page.evaluate(() => { scrollTo(0, 0); document.querySelectorAll('*').forEach((e) => { if (e.scrollTop) e.scrollTop = 0; if (e.scrollLeft) e.scrollLeft = 0; }); }).catch(() => {});
       // 場面に afterTop があれば、頭へ戻したあとに走らせる(下まで送ってから撮る場面など)
       if (typeof sc.afterTop === 'function') await sc.afterTop(s).catch(() => {});
+      // SHOT_SCROLL=mid|bottom … 送れる所を真ん中・下まで送ってから撮る(長い一覧の下の方を見る。2026-12-06 設定の作り直し)
+      if (/^(mid|bottom)$/.test(process.env.SHOT_SCROLL || '')) await s.page.evaluate((v) => { document.querySelectorAll('*').forEach((e) => {
+        if (e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) e.scrollTop = v === 'bottom' ? e.scrollHeight : (e.scrollHeight - e.clientHeight) / 2; }); }, process.env.SHOT_SCROLL).catch(() => {});
       await s.wait(1200);
       const png = await s.page.screenshot().catch(() => null);
       if (!png) { add(sc, size, '開けなかった', '止め絵が撮れない', ''); continue; }
