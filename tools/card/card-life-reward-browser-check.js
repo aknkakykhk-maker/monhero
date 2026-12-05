@@ -220,7 +220,7 @@ const run = async (browser, mode, errors) => {
     // ⑤ すぐ投了(0)
     await page.evaluate(() => { window.__mhCardScene = null; });
     await closeUp();
-    await page.getByRole('button', { name: 'もう一度' }).click();
+    await page.getByRole('button', { name: 'もう1度' }).click();
     for (let i = 0; i < 40; i++) {
       if (await page.locator('[data-card-quit]').count()) break;
       await pass();
