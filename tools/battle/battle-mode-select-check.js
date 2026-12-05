@@ -188,7 +188,7 @@ const check = (name, ok, detail = '') => {
     await page.waitForTimeout(700);
     check('ドットでプロモードへ移動できる', (await centeredMode()).includes('プロモード'), await centeredMode());
     await page.locator('article').filter({ hasText: 'プロモード' }).first().getByRole('button', { name: '難易度を選ぶ' }).dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 15000 });
     check('難易度選択画面へ進める', await screenTitle('プロモード').count() === 1);
     check('難易度のカードが9枚ある', await page.locator('.snap-mandatory > article').count() === 9,
       `${await page.locator('.snap-mandatory > article').count()}枚`);
@@ -239,7 +239,7 @@ const check = (name, ok, detail = '') => {
 
     // --- ⑦ 上のタブでブリーダーLv・絆Lvへ切り替えられる ---
     await page.getByRole('button', { name: '戻る' }).dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 15000 });
     await page.getByRole('button', { name: '戻る' }).dispatchEvent('click');
     await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
     for (const [label, marker] of [['ブリーダーLv', 'ブリーダーLvランキング'], ['絆Lv', '絆Lvランキング']]) {

@@ -73,7 +73,7 @@ check('カード・ページドット・助手コメントを順番と余白で�
   && source.includes('data-extreme-assistant')
   && source.indexOf('data-extreme-difficulty-card') < source.indexOf('data-extreme-page-dots')
   && source.indexOf('data-extreme-page-dots') < source.indexOf('data-extreme-assistant')
-  && source.includes('data-extreme-page-dots className="flex justify-center gap-1 pt-1.5 pb-1"')
+  && source.includes('data-extreme-page-dots className="flex justify-center items-center gap-1 pt-1.5 pb-1"')
   && source.includes('data-extreme-assistant className="shrink-0 pt-2 pb-1"'));
 
 check('ルール詳細はSafe Areaへ食い込まず、縦スクロールで最後まで読める',
