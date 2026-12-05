@@ -136,6 +136,8 @@ for (const d of loadDepts()) {
   ok(ship.refusalKind('gh: Pull Request is not mergeable (HTTP 405)') === 'retry' && ship.refusalKind('Head branch was modified. Review and try the merge again. (HTTP 409)') === 'retry', '⑨ ship: ぶつかり・main が進んだ断りは取り込み直して続けること');
   ok(ship.refusalKind('gh: Resource not accessible by integration (HTTP 403)') === 'other' && ship.refusalKind('At least 1 approving review is required (HTTP 405)') === 'other', '⑨ ship: 権限・保護の断りは繰り返さず止まること');
   ok(ship.isLedgerFile('docs/rules/PRESIDENT_DECISIONS.md') && ship.isLedgerFile('docs/progress/handoff/dev-2026-12-05.md') && !ship.isLedgerFile('monster-hero/src/parts/10-core.jsx') && !ship.isLedgerFile('tools/team/ship.js'), '⑨ ship --ledger: 自分でコミットするのは台帳・追跡表・錠・引き継ぎメモだけ');
+  const st = ship.statusFiles(' M docs/rules/PRESIDENT_DECISIONS.md\n?? docs/progress/handoff/hq-2026-12-05.md\nR  a/old.md -> tools/team/requests.json\n');
+  ok(st.join('|') === 'docs/rules/PRESIDENT_DECISIONS.md|docs/progress/handoff/hq-2026-12-05.md|tools/team/requests.json' && st.every(ship.isLedgerFile), `⑨ ship --ledger: 1行目が「 M …」でも道の頭を切らないこと(${st[0]})`);
   const p = ship.parse(['題', 'の', '続き', '--done', 'r1205-001,r1205-002', '--wait-deploy', '15', '--ledger']);
   ok(p.title === '題 の 続き' && p.val['--done'] === 'r1205-001,r1205-002' && p.val['--wait-deploy'] === '15' && p.flags.has('--ledger'), '⑨ ship: 引数の読み方');
 
