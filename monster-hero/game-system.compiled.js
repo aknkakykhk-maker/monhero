@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9b877405fa782803
+// source-sha256: 60a89a8d321646d0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -41723,12 +41723,17 @@ const RhythmSongArt = ({
 }) => {
   const hue = rhythmSongArtHue(song && song.songId);
   const src = typeof rhythmSongArtSrc !== 'undefined' ? rhythmSongArtSrc(song) : song && typeof song.artwork === 'string' ? song.artwork : '';
+  const shownSrc = !large && src && typeof rhythmSongArtThumbSrc !== 'undefined' ? rhythmSongArtThumbSrc(song) : src;
   const initial = String(song && song.displayName || '♪').trim().charAt(0) || '♪';
   const zoomable = !!src && typeof onZoom === 'function';
   const inner = React.createElement(React.Fragment, null, src ? React.createElement("img", {
-    src: src,
+    src: shownSrc,
     alt: "",
-    className: "absolute inset-0 h-full w-full object-cover"
+    className: "absolute inset-0 h-full w-full object-cover",
+    onError: shownSrc !== src ? e => {
+      const el = e.currentTarget;
+      if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
+    } : undefined
   }) : React.createElement("b", {
     "aria-hidden": "true",
     className: `absolute inset-0 flex items-center justify-center font-black text-white/90 ${large ? 'text-5xl' : 'text-xl'}`,
