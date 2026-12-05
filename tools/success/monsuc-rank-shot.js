@@ -2,6 +2,7 @@
 // モンヒロサクセスの総合力ランキング画面の止め絵と、safe-area の効きを確かめる(2026-11-16 正式化)。
 //   node tools/success/monsuc-rank-shot.js              … 止め絵3枚(全体・血統別・safe-area模擬)を撮って、測った値を出す
 //   SHOT_DIR=<フォルダ> node tools/success/monsuc-rank-shot.js … 止め絵の置き場所(既定は OS の一時フォルダ)
+//   SHOT_W=320 SHOT_H=568 … 画面の大きさ(既定 390×844)
 // ランキングの読み取り(Supabase)は空で返し、「まだだれも載っていません」の空の状態で見る。
 // safe-area 模擬: --mh-sa-top を 47px に差し替えて、上の「戻る」ボタンが時計帯ぶん下がるかを測る
 //   (fixed inset-0 の画面は body の余白が効かないので、画面の根で var(--mh-sa-top) を足すのが決まり)。
@@ -25,11 +26,13 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
   const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined });
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await browser.newPage({ viewport: { width: Number(process.env.SHOT_W) || 390, height: Number(process.env.SHOT_H) || 844 } }); // SHOT_W=320 SHOT_H=568 で小さい縦も撮れる(2026-12-05)
   page.on('pageerror', (e) => check('ページのエラーが出ない', false, String(e && e.message || e)));
   // ランキングの読み取りは空で返す(空の状態の文の並びを見るため)
-  await page.route('**/rest/v1/monsuc_rank_*', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': '*/0' }, body: '[]' }));
-  await page.route('**/rest/v1/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  // RANK_SHOT_ROWS=1 … 見本の行を5つ返す(行の見た目を見る。名前はボットの名前だけ・本物のランキングは読まない。2026-12-05)
+  const SAMPLE = process.env.RANK_SHOT_ROWS ? ['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Pixie'].map((sp, i) => ({ run_id: `shot-${i}`, place: i + 1, species: sp, dye: null, child_name: i === 1 ? '' : ['もちまる', '', 'いわお', 'らいが', 'ぴくしー'][i], user_name: 'モンヒロくん', grade: ['S1', 'A2', 'A3', 'B1', 'B3'][i], power: 15200 - i * 1100, lineage: '', beta: 3 })) : [];
+  await page.route('**/rest/v1/monsuc_rank_*', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': SAMPLE.length ? `0-${SAMPLE.length - 1}/${SAMPLE.length}` : '*/0' }, body: JSON.stringify(SAMPLE) }));
+  await page.route('**/rest/v1/**', (route) => { const top = SAMPLE.length && /order=place\.asc/.test(route.request().url()); return route.fulfill({ status: 200, contentType: 'application/json', headers: top ? { 'content-range': `0-${SAMPLE.length - 1}/${SAMPLE.length}` } : {}, body: top ? JSON.stringify(SAMPLE) : '[]' }); });
   await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed());
   await page.addInitScript(() => { try { localStorage.setItem('mh_monsuc_beta_v1', JSON.stringify({ v: 1, seen: { open: 1, firstend: 1, prep: 1, scn: 1 } })); } catch (e) {} });
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
@@ -46,7 +49,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await page.waitForFunction(() => document.body.innerText.includes('総合力ランキング'), undefined, { timeout: 15000 });
   await page.waitForTimeout(1200);
   const empty = await page.evaluate(() => document.body.innerText.includes('まだだれも載っていません'));
-  check('空の状態の文が出る', empty);
+  if (!SAMPLE.length) check('空の状態の文が出る', empty);
   await page.screenshot({ path: path.join(OUT, 'rank-all.png') });
   // 血統別タブ
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => (x.innerText || '').trim() === '血統別'); if (b) b.click(); });
