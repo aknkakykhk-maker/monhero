@@ -3,7 +3,7 @@
 //   ゲームのページを開き、戦闘と同じ並び(上に敵の丸枠・下に味方の枠3つ)の上で、本物の TacticsEnemyStageFx を動かす。
 //   時刻は document.getAnimations() を止めて合わせる(実際の時間を待たない)。音は鳴らさない
 //
-//   node tools/battle/raid-fx-shots.js [santa] [--w 390,320]
+//   node tools/battle/raid-fx-shots.js [santa] [--w 390,320] [--tag v2]   (--tag を付けると <敵>-<幅>-<tag>.jpg に書く。前の止め絵を上書きしない)
 //   出力: docs/progress/raid-fx/<敵>-<幅>.jpg。最後の行に OK/NG(実行時エラー・絵が1枚も出ない技があれば NG)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -11,7 +11,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'docs/progress/raid-fx');
 const PORT = 8971;
 const args = process.argv.slice(2);
-const motion = args.find((a) => !a.startsWith('--')) || 'santa';
+const motion = args.find((a, i) => !a.startsWith('--') && !['--w', '--tag'].includes(args[i - 1])) || 'santa';
+const tag = (() => { const i = args.indexOf('--tag'); return i >= 0 && args[i + 1] ? `-${args[i + 1]}` : ''; })();
 const widths = (() => { const i = args.indexOf('--w'); return (i >= 0 ? args[i + 1] : '390,320').split(',').map(Number).filter(Boolean); })();
 const SKILLS = { santa: ['normal', 'sweep', 'rush', 'pierce', 'special', 'allout', 'roar', 'charge'] };
 const ENEMY_ID = { santa: 'Santa', jack: 'Jack', pumpkin: 'Pumpkin' };
@@ -83,7 +84,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await sheet.setViewportSize({ width: Math.round(cw * 4 + 90), height: 400 });
       await sheet.setContent(`<body style="margin:0;background:#0b1020;color:#e2e8f0;font-family:sans-serif">${rows.map((r) => `<div style="display:flex;align-items:center;border-top:1px solid #334155"><div style="width:84px;padding:4px;font-size:13px;font-weight:700">${r.skill}</div>${r.cells.map((c, k) => `<div style="width:${cw}px;text-align:center"><img src="data:image/jpeg;base64,${c.b64}" style="width:${cw - 4}px;display:block;margin:2px auto"><div style="font-size:11px;color:#94a3b8">${['溜め', '放つ', '当たる', '残り'][k]} ${c.t}ms</div></div>`).join('')}</div>`).join('')}</body>`);
       await sheet.waitForTimeout(300);
-      const file = path.join(OUT, `${motion}-${w}.jpg`);
+      const file = path.join(OUT, `${motion}-${w}${tag}.jpg`);
       await sheet.screenshot({ path: file, fullPage: true, type: 'jpeg', quality: 70 });
       console.log(`止め絵: ${path.relative(ROOT, file)}`);
       await ctx.close();
