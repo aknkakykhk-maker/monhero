@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: db5f86bdd0aa6b4a
+// source-sha256: bb6d829f58fc8dfb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -366839,7 +366839,7 @@ function MonsterHeroGame() {
         if (topic) setHelpTopicId(null);else if (cat) setHelpCatId(null);else setShowHelp(false);
       };
       const backLabel = topic || cat ? '戻る' : '閉じる';
-      const headSub = cat ? cat.title : '攻略情報局';
+      const headSub = topic ? cat.title : '攻略情報局';
       const topicIndex = topic ? cat.topics.findIndex(t => t.id === topic.id) : -1;
       const nextTopic = topicIndex >= 0 ? cat.topics[topicIndex + 1] : null;
       if (topic) helpMarkTopicSeen(topic);
@@ -367001,33 +367001,53 @@ function MonsterHeroGame() {
         style: JA_WRAP_STYLE
       }, jaWrap(HELP_GUIDE_INTRO))), cat && !topic && React.createElement("div", {
         className: "space-y-2"
-      }, React.createElement("p", {
-        className: "text-[11px] text-slate-400 leading-relaxed mb-3"
-      }, helpWrap(cat.summary)), cat.topics.map((t, i) => React.createElement(React.Fragment, {
+      }, React.createElement("div", {
+        "data-help-cat-head": true,
+        className: "flex items-center gap-3 pb-1"
+      }, HELP_CATEGORY_ART[cat.id] && React.createElement("img", {
+        src: HELP_CATEGORY_ART[cat.id],
+        alt: "",
+        draggable: false,
+        className: "w-11 h-11 shrink-0 rounded-xl object-cover border border-slate-700"
+      }), React.createElement("div", {
+        className: "min-w-0 flex-1 border-l-4 pl-2.5",
+        style: {
+          borderLeftColor: cat.color
+        }
+      }, React.createElement("h3", {
+        className: "text-[16px] font-black leading-snug text-white",
+        style: JA_LABEL_STYLE
+      }, jaWrap(cat.title)), React.createElement("div", {
+        className: "text-[11px] font-bold leading-snug text-slate-400"
+      }, cat.topics.length, "項目"))), cat.topics.map((t, i) => React.createElement(React.Fragment, {
         key: t.id
       }, t.group && t.group !== (cat.topics[i - 1] || {}).group && React.createElement("div", {
         "data-help-topic-group": true,
-        className: "pt-2 pb-0.5 text-[10px] font-black tracking-[0.18em]",
+        className: "pt-3 pb-0.5 text-[11px] font-black",
         style: {
           color: cat.color
         }
       }, t.group), React.createElement("button", {
+        type: "button",
+        "data-help-topic": t.id,
         onClick: () => {
           setHelpTopicId(t.id);
         },
-        className: "w-full rounded-2xl border px-4 py-3 flex items-center gap-3 text-left active:scale-95",
+        className: "mhg-tap rounded-2xl border border-slate-700 bg-slate-900 min-h-[48px]",
         style: {
-          borderColor: `${cat.color}55`,
-          backgroundColor: 'rgba(15,23,42,0.7)'
+          '--tap-mark': cat.color,
+          display: 'flex',
+          alignItems: 'center'
         }
       }, React.createElement("span", {
-        className: "shrink-0 text-base leading-none"
-      }, t.emoji), React.createElement("span", {
-        className: "flex-1 min-w-0 text-[12px] font-black text-white leading-tight"
-      }, t.title), helpTopicIsNew(t, helpSeen) && helpNewBadge, React.createElement(ChevronRight, {
-        size: 16,
-        className: "shrink-0 text-slate-500"
-      }))))), cat && topic && React.createElement("div", {
+        "aria-hidden": "true",
+        className: "w-9 shrink-0 text-center text-[11px] font-black tabular-nums text-slate-500"
+      }, i + 1), React.createElement("span", {
+        className: "flex-1 min-w-0 py-2 pr-2 text-[13px] font-black leading-snug text-white",
+        style: JA_LABEL_STYLE
+      }, jaWrap(t.title)), helpTopicIsNew(t, helpSeen) && React.createElement("span", {
+        className: "shrink-0 pr-5"
+      }, helpNewBadge))))), cat && topic && React.createElement("div", {
         className: "space-y-3.5 pb-2"
       }, renderHelpBlocks(topic.blocks, cat.color), topic.launch === 'quickGuides' && typeof QUICK_GUIDE_REPLAYS === 'object' && React.createElement("div", {
         "data-quick-guide-replays": true,
