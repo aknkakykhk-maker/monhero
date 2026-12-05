@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6929342dcd630cd1
+// source-sha256: c5d640e576cad2e4
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -190220,6 +190220,64 @@ const xmasNovelInkBody = (t, a, vis, lim) => {
   }, t.slice(vis)));
   return React.createElement(React.Fragment, null, out);
 };
+const xmasNovelTyper = () => {
+  const t = {
+    n: 0,
+    subs: new Set()
+  };
+  t.sub = f => {
+    t.subs.add(f);
+    return () => {
+      t.subs.delete(f);
+    };
+  };
+  t.set = v => {
+    const n = typeof v === 'function' ? v(t.n) : v;
+    if (n === t.n) return;
+    t.n = n;
+    t.subs.forEach(f => f());
+  };
+  return t;
+};
+const XmasNovelTyped = ({
+  typer,
+  children
+}) => {
+  const [, bump] = React.useReducer(x => x + 1, 0);
+  const drawn = useRef(0);
+  drawn.current = typer.n;
+  useEffect(() => {
+    const off = typer.sub(bump);
+    if (typer.n !== drawn.current) bump();
+    return off;
+  }, [typer]);
+  return children(typer.n);
+};
+const XmasNovelTypeClock = ({
+  typer,
+  step
+}) => React.createElement(XmasNovelTyped, {
+  typer: typer
+}, n => React.createElement(XmasNovelTypeTick, {
+  typer: typer,
+  step: step,
+  n: n
+}));
+const XmasNovelTypeTick = ({
+  typer,
+  step,
+  n
+}) => {
+  const text = step ? step.text : '',
+    skip = !!(step && step.skip),
+    slowRow = !!(step && step.slowRow);
+  useEffect(() => {
+    if (!step) return undefined;
+    const id = setTimeout(() => typer.set(v => Math.min(text.length, v + (skip ? 99999 : slowRow ? 1 : 2))), skip ? 0 : slowRow ? 110 : 38);
+    return () => clearTimeout(id);
+  }, [!!step, n, text, skip, slowRow]);
+  return null;
+};
 const XmasNovelWrap = ({
   text,
   shown,
@@ -191234,7 +191292,10 @@ const XmasNovelScreen = ({
   }, [mode]);
   const [st, setSt] = useState(null);
   const [reply, setReply] = useState(null);
-  const [shown, setShown] = useState(0);
+  const typerRef = useRef(null);
+  if (!typerRef.current) typerRef.current = xmasNovelTyper();
+  const typer = typerRef.current;
+  const setShown = typer.set;
   const [fx, setFx] = useState(null);
   const [axNow, setAxNow] = useState(null);
   const [curtain, setCurtain] = useState(null);
@@ -191630,7 +191691,19 @@ const XmasNovelScreen = ({
   }
   const row = reply ? reply.list[reply.i] : st && st.row;
   const text = row ? xmasNovelFill(row.x, playerName) : '';
-  const typing = row && (row.t === 'line' || row.t === 'band') && shown < text.length;
+  const typing = row && (row.t === 'line' || row.t === 'band') && typer.n < text.length;
+  const [, bumpTyping] = React.useReducer(x => x + 1, 0);
+  const typedFullRef = useRef(false);
+  const textLenRef = useRef(0);
+  typedFullRef.current = typer.n >= text.length;
+  textLenRef.current = text.length;
+  useEffect(() => typer.sub(() => {
+    const full = typer.n >= textLenRef.current;
+    if (full !== typedFullRef.current) {
+      typedFullRef.current = full;
+      bumpTyping();
+    }
+  }), [typer]);
   const holding = !!(hold && row && hold.id === row.id && !reply);
   const releaseHold = () => {
     const fn = holdFireRef.current;
@@ -192248,11 +192321,11 @@ const XmasNovelScreen = ({
     });
   };
   const slowRow = !!(row && row.pace === 'slow');
-  useEffect(() => {
-    if (!typing || holding) return undefined;
-    const id = setTimeout(() => setShown(n => Math.min(text.length, n + (skip ? 99999 : slowRow ? 1 : 2))), skip ? 0 : slowRow ? 110 : 38);
-    return () => clearTimeout(id);
-  }, [typing, shown, text, skip, holding, slowRow]);
+  const typeStep = !typing || holding ? null : {
+    text,
+    skip,
+    slowRow
+  };
   useEffect(() => {
     if (!holding) return undefined;
     if (skip) {
@@ -192816,18 +192889,25 @@ const XmasNovelScreen = ({
     "data-xmas-novel-last": true
   }, React.createElement("div", {
     className: "in"
-  }, React.createElement(XmasNovelWrap, {
+  }, React.createElement(XmasNovelTyped, {
+    typer: typer
+  }, shown => React.createElement(XmasNovelWrap, {
     text: text,
     shown: shown,
     ruby: null
-  }))), React.createElement(XmasNovelPaperLayer, {
+  })))), React.createElement(XmasNovelTypeClock, {
+    typer: typer,
+    step: typeStep
+  }), React.createElement(XmasNovelTyped, {
+    typer: typer
+  }, shown => React.createElement(XmasNovelPaperLayer, {
     row: isBand || isLine ? row : null,
     text: text,
     shown: shown,
     fill: x => xmasNovelFill(x, playerName),
     fast: fxFast(unreadRef.current),
     still: skip
-  }), isBand && Array.isArray(row.fx) && row.fx.includes('letter') && React.createElement(XmasNovelPaperArea, {
+  })), isBand && Array.isArray(row.fx) && row.fx.includes('letter') && React.createElement(XmasNovelPaperArea, {
     key: `letter-${row.id}`,
     k: `letter-${row.id}`,
     still: skip
@@ -192919,7 +192999,9 @@ const XmasNovelScreen = ({
     "data-typing": typing ? '' : undefined,
     "data-xmas-novel-hold": holding ? '' : undefined,
     "data-pace": skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined
-  }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(xmasNovelPanelText(row, xmasNovelCastAt(S, st && st.cur), st && st.panelChanged || [])) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
+  }, row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`) : row.t === 'panel' ? xmasNovelWrap(xmasNovelPanelText(row, xmasNovelCastAt(S, st && st.cur), st && st.panelChanged || [])) : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName)) : React.createElement(XmasNovelTyped, {
+    typer: typer
+  }, shown => isBand && xmasNovelIsSeRow(row) ? React.createElement(XmasNovelSeText, {
     text: text,
     shown: shown,
     ruby: rowRuby && rowRuby.text
@@ -192947,7 +193029,7 @@ const XmasNovelScreen = ({
     shown: shown,
     ruby: rowRuby && rowRuby.text,
     ink: !skip
-  })), isLine && row.note && !typing && React.createElement("div", {
+  }))), isLine && row.note && !typing && React.createElement("div", {
     className: "mh-nv-note"
   }, "(", row.note, ")"), !typing && row.t !== 'q' && React.createElement("span", {
     className: "mh-nv-next"
