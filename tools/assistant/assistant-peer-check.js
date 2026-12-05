@@ -147,7 +147,7 @@ const pairKey = (a, b) => [a, b].sort().join('-');
   check('⑤ 日付が変わると数え直す', r.gained === 3 && st.bond['kiki-mua'] === 33);
   check('⑤ 同じ助手どうし・知らない行動は上がらない', gain(st, 'mua', 'mua', 'talk', 'x').gained === 0 && gain(st, 'mua', 'kiki', 'nope', 'x').gained === 0);
   const lv = G('assistantPeerBondLevel');
-  check('⑤ Lv の境目(0/40/120/250/450/700/1000/1400/1900/2500・2026-11-07)', [0, 39, 40, 119, 120, 249, 250, 449, 450, 699, 700, 999, 1000, 1399, 1400, 1899, 1900, 2499, 2500, 99999].map(lv).join(',') === '1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10');
+  check('⑤ Lv の境目(0/40/120/250/450/700/1000/1400/1900/2500・2026-11-07 / 3200/4000/4900/5900/7000・2026-12-06 r1206-002)', [0, 39, 40, 119, 120, 249, 250, 449, 450, 699, 700, 999, 1000, 1399, 1400, 1899, 1900, 2499, 2500, 3199, 3200, 3999, 4000, 4899, 4900, 5899, 5900, 6999, 7000, 99999].map(lv).join(',') === '1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,15,15');
   const r2 = gain({ ...empty(), bond: { 'kiki-mua': 38 } }, 'mua', 'kiki', 'story', 'd');
   check('⑤ 上がったときは Lv の前と後を返す(Lv2 になった)', r2.levelBefore === 1 && r2.levelAfter === 2);
 
@@ -242,7 +242,7 @@ const pairKey = (a, b) => [a, b].sort().join('-');
   const al = store.state.album[pairKey(dt.pair[0], dt.pair[1])] || [];
   check('⑨ アルバムには見た台本が1回だけ入り、API 版で作ったものは入らない', al.length === 1 && al[0] === dt.id);
   const PH = G('ASSISTANT_PEER_PHOTOS');
-  check('⑨ ツーショット写真は Lv3・5・8・10 の4枚', JSON.stringify(PH.map(x => x.lv)) === '[3,5,8,10]' && PH.every(x => x.e.every(e => EXPR.includes(e))));
+  check('⑨ ツーショット写真は Lv3・5・8・10・12・14・15 の7枚(Lv12〜15 は 2026-12-06 r1206-002)', JSON.stringify(PH.map(x => x.lv)) === '[3,5,8,10,12,14,15]' && PH.every(x => x.e.every(e => EXPR.includes(e))));
   const BA = G('ASSISTANT_BOND_ACTIONS');
   check('⑨ プレイヤーの親密度の新しい行動(掛け合いを見る+2/10・返事+5/15・今日のペア+20/20)は公開の印 assistantPeer の後ろ',
     BA.peerTalk.amount === 2 && BA.peerTalk.dailyMax === 10 && BA.peerChoice.amount === 5 && BA.peerChoice.dailyMax === 15 && BA.peerDaily.amount === 20 && BA.peerDaily.dailyMax === 20
@@ -365,6 +365,7 @@ const pairKey = (a, b) => [a, b].sort().join('-');
     check('⑪ 2本目を見たことは別のキー(mh_assistant_peer_special2_seen_v1)に残し、Lv5 の記録は変えない', store2.state.special2.includes('kiki-mua') && mem.mh_assistant_peer_special2_seen_v1.includes('kiki-mua') && store2.state.special.length === 1);
     pp = pick2(store2.state, { scene: 'home', metIds: ['kiki', 'mua'], selectedId: 'mua', now: now0 + 1e6, rand: () => 0.99 });
     check('⑪ 見た2本目は、もう流さない', !pp || !pp.special);
+    check(`⑪ (参考) Lv11・13・15 の掛け合い: ${[11, 13, 15].map(l => TALKS.filter(t => !t.special && t.lv === l).length).join('・')} 本(28・28・28)`, [11, 13, 15].every(l => TALKS.filter(t => !t.special && t.lv === l).length === 28));
     check(`⑪ (参考) コトバの Lv7・Lv9・Lv10 の台本: ${TALKS.filter(t => !t.special && t.lv === 7).length}・${TALKS.filter(t => !t.special && t.lv === 9).length}・${TALKS.filter(t => t.special && t.lv >= 10).length} 本(届いたら 28・28・28)`, true);
   }
   // ⑦ で保存から読み直すので、置き場を読み込む前に戻す
