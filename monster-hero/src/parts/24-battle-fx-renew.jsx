@@ -14,6 +14,8 @@ const BATTLE_FX_RENEW_SHEETS = Object.freeze({
   'slash-cyan':   { src: 'images/fx/battle/slash-cyan.webp', n: 6, w: 120, h: 144 },
   'spark-rise':   { src: 'images/fx/battle/spark-rise.webp', n: 12, w: 112, h: 112 },
   'thunder-ball': { src: 'images/fx/battle/thunder-ball.webp', n: 20, w: 104, h: 120 },
+  'water-splash': { src: 'images/fx/battle/water-splash.webp', n: 16, w: 112, h: 112 },
+  'smoke-dark':   { src: 'images/fx/battle/smoke-dark.webp', n: 19, w: 112, h: 112 },
 });
 const BATTLE_FX_RENEW_SE = Object.freeze({
   jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
@@ -195,5 +197,59 @@ const BattleFxRenewKoBurst = () => {
       <i data-btfx-ko-ring style={{ left: pos.x - pos.w / 2, top: pos.y - pos.w / 2, width: pos.w, height: pos.w }}/>
       <BattleFxRenewSprite k="toon-star" x={pos.x} y={pos.y} size={pos.w * 1.9} delay={0} dur={560} rot={8}/>
     </div>
+  );
+};
+
+// ==== 敵の技の絵文字 → エフェクトの絵(ステップ2・社長「敵の技の絵文字をエフェクトに」・窓口「絵文字を演出の絵に使わない」) ====
+// 公開の印が入っているときだけ、71 の敵の技(TACTICS_ENEMY_MOTION_SETS の絵文字・飛ばす物・当たりの印・覚醒ムーとカワズモーの飾り)を
+// 絵文字のかわりにこの表の絵で出す。表に無い絵文字は星形のはじけ(打撃)にする
+const BATTLE_FX_RENEW_EMOJI_SHEET = Object.freeze({
+  '💥':'toon-star', '🐾':'toon-star', '🎲':'toon-star', '✋':'toon-star', '👊':'toon-star',
+  '🔥':'flame-swirl', '🎃':'flame-swirl', '☄️':'flame-swirl',
+  '⚡':'thunder-ball',
+  '🌊':'water-splash', '💧':'water-splash', '💦':'water-splash',
+  '💨':'slash-cyan', '🌪️':'slash-cyan',
+  '💀':'smoke-dark', '👻':'smoke-dark', '🌀':'smoke-dark', '🩸':'smoke-dark', '💜':'smoke-dark', '👁️':'smoke-dark', '☯️':'smoke-dark',
+  '🌺':'sparkle-pink', '🎤':'sparkle-pink', '💗':'sparkle-pink', '💤':'sparkle-pink', '💋':'sparkle-pink', '🍬':'sparkle-pink',
+  '🌙':'sparkle-pink', '✨':'sparkle-pink', '🪶':'sparkle-pink', '🔧':'sparkle-pink',
+});
+const battleFxRenewEmojiSheet = (emoji) => {
+  if (!emoji) return null;
+  const e = String(emoji).trim();
+  return BATTLE_FX_RENEW_EMOJI_SHEET[e] || BATTLE_FX_RENEW_EMOJI_SHEET[e.replace(/\uFE0F/g, '')] || BATTLE_FX_RENEW_EMOJI_SHEET[`${e.replace(/\uFE0F/g, '')}\uFE0F`] || 'toon-star';
+};
+// 動く飾り(<i> の中の絵文字)の代わりに、同じ大きさでコマを回し続ける絵。外の <i> の動き(落ちる・回る)はそのまま
+const BattleFxRenewGlyph = ({ emoji, scale = 1.8 }) => {
+  const sh = BATTLE_FX_RENEW_SHEETS[battleFxRenewEmojiSheet(emoji)];
+  if (!sh) return null;
+  return (
+    <span data-btfx-glyph="" aria-hidden="true" style={{ display: 'inline-block', position: 'relative', overflow: 'hidden', verticalAlign: 'middle', width: `${scale}em`, height: `${scale * sh.h / sh.w}em`, '--btfx-n': sh.n }}>
+      <style>{'[data-btfx-glyph]>img{display:block;height:100%;width:calc(100% * var(--btfx-n));max-width:none;animation:btfxGlyph 640ms steps(var(--btfx-n)) infinite}@keyframes btfxGlyph{from{transform:translateX(0)}to{transform:translateX(-100%)}}@media (prefers-reduced-motion: reduce){[data-btfx-glyph]>img{animation:none}}'}</style>
+      <img src={sh.src} alt="" draggable={false}/>
+    </span>
+  );
+};
+// 敵の丸枠の上に重ねていた絵文字(--em-e)の代わり。技が出るたびに1回はじける(親の data-em-fx-el の中に置く)
+const BattleFxRenewEmojiBurst = ({ emoji }) => {
+  const sh = BATTLE_FX_RENEW_SHEETS[battleFxRenewEmojiSheet(emoji)];
+  if (!sh) return null;
+  return (
+    <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', width: 0, height: 0 }}>
+      <style>{BATTLE_FX_RENEW_CSS}</style>
+      <BattleFxRenewSprite k={battleFxRenewEmojiSheet(emoji)} x={0} y={0} size={130} delay={160} dur={620}/>
+    </span>
+  );
+};
+// 味方の枠に当たったときの絵(飛ばしていた絵文字・当たりの印の代わり)。geo は TacticsEnemyStageFx が測った枠の位置
+const BattleFxRenewEnemyHit = ({ emoji, slots, ms, hit }) => {
+  const k = battleFxRenewEmojiSheet(emoji);
+  if (!k || !Array.isArray(slots) || !slots.length) return null;
+  return (
+    <>
+      <style>{BATTLE_FX_RENEW_CSS}</style>
+      {slots.map((t, i) => (
+        <BattleFxRenewSprite key={`eh-${i}`} k={k} x={t.x} y={t.y} size={Math.min(t.w, t.h * 1.6) * 1.35} delay={Math.round(ms * hit)} dur={Math.max(300, Math.round(ms * 0.4))}/>
+      ))}
+    </>
   );
 };
