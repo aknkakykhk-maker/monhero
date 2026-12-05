@@ -53,6 +53,24 @@ description: 見た目の決まり — the game-wide look-and-feel rules for モ
 - **助手の家の断面図**(部屋に助手がいるのが見える)・**助手の立ち絵と顔**(8人 × 表情)
 - **助手の吹き出し**(差し色のふち・その子の口調) — 説明は地の文でなく助手に言わせる
 
+### 手本の画面(作り込んだ実物。真似るときはここから)
+
+2026-12-05 社長「ファブルでまず作りこんで手本を作って」(r1205-045)。**§0b を当てはめる画面は、同じ系統の手本を先に開く。**
+前と後の止め絵・どこをどう変えたか・真似る手順(1→2→3…)・確かめ表: [`docs/progress/ui-rules-model-screens-2026-12-05/README.md`](../../../docs/progress/ui-rules-model-screens-2026-12-05/README.md)
+
+| 系統 | 手本 | 何の手本か | 部品 |
+| --- | --- | --- | --- |
+| 共通 | **神殿の入口** | 「›」の行の羅列 → 場所の絵 + 素材の板(大きい板・階段・小さい板の3つの形) | `PlaceHero`・`PlaceTile`・`PlaceRow`・`PlaceSteps`([`PARTS.md`](PARTS.md) §11) |
+| モンサク | **ストーリー選択・ベースモン・総合力ランキングの頭** | 場面の絵の上の字の箱を減らす・題字は縁取りの字・ボタンは板・0件や少ない一覧の下を空けない | `PlateButton tone="orange"`・`TapCard`(手順書の `monsuc.md`・`monsuc-rank.md`) |
+| 助手ライフ | **部屋**(助手部ナカヨシ) | 主役の助手を大きく・絵文字のボタンをやめる | `56-assistant-life-ui.jsx` |
+
+入口の画面(「›」の行が並ぶ)を直すときの形:
+
+- **場所の絵を見出しのすぐ下に大きく**(`PlaceHero`。縦は高さの約 40%・横の低い画面は左の列の残り)
+- **入口は3つの形までに分ける**: いちばん使う1〜2つは大きい板(絵つき)/ 順番に意味がある物は階段 / 残りは小さい板。同じ形を4つ以上並べない
+- **板の色はその場所の絵の中の素材から取る**(神殿 = 石)。紺〜紫の札 + 光る影に戻さない
+- 絵が無い入口には何も付けない(線のアイコン・絵文字で埋めない)。説明は1行・全角7字まで・題の言い直しをしない
+
 ### 作るときの順
 
 1. この画面の**主役は何か**(絵・数字・選ぶ物)を1つ決める
@@ -98,10 +116,11 @@ description: 見た目の決まり — the game-wide look-and-feel rules for モ
 | 主なボタン(これから・§3) | `PlateButton` | `PlateButton tone="orange"` | `PlateButton tone="pink"` |
 | ほかのボタン | `mh-button mh-button-secondary` | `.v-ft button` | `AluBtn` |
 | 窓 | `ModalSheet` + `ModalSheetButton` | `ModalSheet` | `AluSheet` / `AluResult` |
+| 入口(行き先を選ぶ画面) | `PlaceHero` + `PlaceTile`(場所の絵 + 素材の板・§0b) | 場面の絵 + 板 | 家の断面図 |
 | 0件のとき | `ScreenEmpty`(なぜ空か + 次にどうするか) | 同じ考え | 同じ考え |
 | モンスターの札 | — | `MonsucMonCard` / `MonsucCardGrid` | — |
 
-- 部品の置き場所: 共通 `41-screen-ui.jsx` / モンサク `56-monhero-success-css.jsx`・`56-monsuc-moncard.jsx` / 助手ライフ `56-assistant-life-ui.jsx`
+- 部品の置き場所: 共通 `41-screen-ui.jsx`・`41-game-buttons.jsx`(ボタンの形)・`41-place-ui.jsx`(場所の絵と入口の板) / モンサク `56-monhero-success-css.jsx`・`56-monsuc-moncard.jsx` / 助手ライフ `56-assistant-life-ui.jsx`
 - 系統ごとの細かい決まり: 共通 [`UI_RULES.md`](../../../docs/spec/UI_RULES.md) / モンサク [`MONSUC_UI.md`](../../../docs/spec/MONSUC_UI.md) / 助手ライフ [`ASSISTANT_LIFE_UI.md`](../../../docs/spec/ASSISTANT_LIFE_UI.md)。**食い違ったらこのスキルの段(§4・§5)に寄せる**
 - バトル・モンヒロビートの演奏中・お話は専用の見た目(紫の舞台・斜めの字)のままでよい。ただし §3 ボタンの大きさ・§5 字の下限・§9 字を収める・§10 の 320 幅は同じに守る
 
