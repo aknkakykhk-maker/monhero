@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 82dc92e9fc73caa8
+// source-sha256: 6f08a7a429f9530b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79880,7 +79880,7 @@ function MonsterDexScreen({
       dexListScrollMemo.top = 0;
       onBackToManagement();
     },
-    backLabel: "M/B管理へ戻る"
+    backLabel: "M/B管理"
   }), React.createElement("div", {
     className: "shrink-0 w-full max-w-md mx-auto mb-2"
   }, React.createElement(AssistantBubble, {
@@ -81005,9 +81005,8 @@ function RhythmSongSelectScreen({
       onClick: () => onOpenRanking(song),
       "aria-label": "この曲の全国ランキング",
       title: "全国ランキング",
-      className: "mhg-plate thin",
+      className: "mhg-plate thin min-h-[50px]",
       style: {
-        minHeight: 50,
         width: 50,
         padding: 0
       }
@@ -81038,9 +81037,8 @@ function RhythmSongSelectScreen({
       onClick: () => onOpenRanking(song),
       "aria-label": "この曲の全国ランキング",
       title: "全国ランキング",
-      className: "mhg-plate thin",
+      className: "mhg-plate thin min-h-[44px]",
       style: {
-        minHeight: 44,
         padding: 0
       }
     }, React.createElement("span", null, "順位"))), rhythmSettings && rhythmSettings.assistMode && React.createElement("p", {
@@ -82075,12 +82073,11 @@ function MasuMonsScreen({
     "data-mh-screen": true,
     className: SCREEN_SHELL_CLASS
   }, React.createElement(ScreenHead, {
-    title: "マスモン一覧(バトル)",
-    wrapTitle: true,
+    title: "マスモン一覧",
     accent: "text-pink-400",
-    note: "マスモン＝自分で育てたモンスター。絆・状態を見る",
+    note: "バトル",
     onBack: onBack,
-    backLabel: "M/B管理へ戻る"
+    backLabel: "M/B管理"
   }), React.createElement("div", {
     className: "shrink-0 w-full max-w-md mx-auto mb-2"
   }, React.createElement(AssistantBubble, {
@@ -82092,10 +82089,23 @@ function MasuMonsScreen({
     className: SCREEN_LIST_CLASS
   }, (() => {
     const entries = unifiedMonsterEntriesSingleType.filter(e => e.type === 'masu');
-    if (entries.length === 0) return React.createElement(ScreenEmpty, {
-      emoji: "🐾",
-      lines: masuMons.length === 0 ? ['まだマスモンがいません。', '勇者モンでランを終えると登録できます。'] : ['表示設定で対象が全てオフになっています。']
-    });
+    if (entries.length === 0) return (React.createElement("div", {
+        className: "flex min-h-full flex-col justify-center"
+      }, React.createElement(ScreenEmpty, {
+        emoji: React.createElement("img", {
+          src: "images/monster-icons/face/mocchi.png",
+          alt: "",
+          draggable: false,
+          className: "mx-auto block rounded-full border-2 border-white/15 bg-slate-800/60 opacity-70",
+          style: {
+            width: 'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',
+            height: 'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',
+            objectFit: 'cover'
+          }
+        }),
+        lines: masuMons.length === 0 ? ['まだマスモンがいません。', '勇者モンでランを終えると登録できます。'] : ['表示設定で対象が全てオフになっています。']
+      }))
+    );
     return React.createElement("div", {
       className: "grid grid-cols-3 gap-2.5 pb-4"
     }, entries.map(e => {
@@ -115963,7 +115973,7 @@ const rhythmAssistSessionWakeChanceOf = id => {
   } catch (_) {
     lv = 1;
   }
-  const max = typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1;
+  const max = Math.min(30, typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1);
   return rhythmAssistSessionWakeChance({
     nightOwl: bed < 12,
     bondLevel: lv,
@@ -202694,7 +202704,7 @@ function AssistantPeerMap({
   const pairs = [];
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.push([ids[i], ids[j]]);
   const levels = typeof ASSISTANT_PEER_BOND_LEVELS !== 'undefined' ? ASSISTANT_PEER_BOND_LEVELS : [];
-  const lineColor = lv => lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
+  const lineColor = lv => lv >= 11 ? '#f0abfc' : lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
   const rows = pairs.map(([a, b]) => ({
     a,
     b,
@@ -202720,7 +202730,7 @@ function AssistantPeerMap({
     className: "text-[11.5px] font-black text-slate-100"
   }, "線の見方(太さ・色=友情Lv。数字は Lv)"), React.createElement("div", {
     className: "mt-1 flex flex-wrap gap-1"
-  }, [['Lv3', '#93c5fd', 3], ['Lv4', '#c4b5fd', 4], ['Lv5〜6', '#f9a8d4', 5], ['Lv7〜8', '#fcd34d', 7], ['Lv9〜', '#fde68a', 9]].map(([t, c, n]) => React.createElement("span", {
+  }, [['Lv3', '#93c5fd', 3], ['Lv4', '#c4b5fd', 4], ['Lv5〜6', '#f9a8d4', 5], ['Lv7〜8', '#fcd34d', 7], ['Lv9〜10', '#fde68a', 9], ['Lv11〜', '#f0abfc', 11]].map(([t, c, n]) => React.createElement("span", {
     key: t,
     className: "inline-flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-black text-slate-100"
   }, React.createElement("i", {
@@ -202776,7 +202786,7 @@ function AssistantPeerMap({
     x2: pos[x.b].x,
     y2: pos[x.b].y,
     stroke: lineColor(x.lv),
-    strokeWidth: Math.min(10, x.lv * 0.9),
+    strokeWidth: Math.min(12, x.lv * 0.8),
     strokeLinecap: "round",
     opacity: "0.85"
   }))), ids.map(id => {
@@ -213451,7 +213461,7 @@ function AssistantLifeRoomTypedCheki({
     note: `1番新しい日 ${String(days[days.length - 1]).slice(5).replace('-', '/')}`
   }));
 }
-const ASSISTANT_LIFE_FRIEND_LINE = lv => lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
+const ASSISTANT_LIFE_FRIEND_LINE = lv => lv >= 11 ? '#f0abfc' : lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
 const assistantLifeFriendStep = (st, a, b) => {
   const pts = typeof assistantPeerPoints === 'function' ? assistantPeerPoints(st, a, b) : 0;
   const lv = typeof assistantPeerLevelOf === 'function' ? assistantPeerLevelOf(pts) : 1;
@@ -213962,14 +213972,6 @@ function AssistantLifeMasmonTyped({
   const lv = bondLvOf ? Number(bondLvOf(cur)) : NaN;
   const nextLine = !waitNext ? null : Number.isFinite(lv) && waitNext.welcome > lv ? `🔒 あと仲良し度 ${waitNext.welcome - lv}Lv で、${nameOf(cur)}が次のマスモンを迎えます` : `💗 ${nameOf(cur)}が次のマスモンを迎えられます(「見る」から)`;
   const nowText = info && info.today ? `🔥 今日は${info.today.kind || '修行'}${info.today.main ? `(${info.today.main})` : ''}` : info && info.last ? `📒 前の修行: ${info.last.nick}` : '';
-  const nw = x => React.createElement("span", {
-    className: "alu-nw",
-    style: {
-      display: 'block',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis'
-    }
-  }, x);
   const short = typeof window !== 'undefined' && window.innerHeight < 500;
   const cheer = () => {
     const pts = () => {
@@ -213997,7 +213999,6 @@ function AssistantLifeMasmonTyped({
     });
   };
   const canCheer = !!(info && info.canCheer);
-  const goSub = canCheer ? `技の熟練 +1・💗 仲良し度 · 今日あと${info.left}回` : '育ち方・編成・デッキ・好み';
   const cheerWhy = !canCheer && info && info.why ? `📣 応援は、${info.why.replace(/^モンヒロバトルにいるときにできます$/, `${nameOf(cur)}がモンヒロバトルにいるときにできます`)}` : '';
   const resultNode = result ? React.createElement("div", {
     "data-assistant-life-masmon-result": true
@@ -214029,16 +214030,39 @@ function AssistantLifeMasmonTyped({
     onMasmon: () => setProfileId(null),
     onClose: () => setProfileId(null)
   }) : null);
-  return frame(React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "alu-card",
-    "data-assistant-life-masmon-who": true,
+  const owner = typeof assistantById === 'function' ? assistantById(cur) : null;
+  const tall = typeof window !== 'undefined' && window.innerHeight >= 740 && window.innerWidth < ALU_WIDE_MIN;
+  const picBox = short ? 76 : tall ? 'min(58vw, 236px)' : 'min(42vw, 168px)';
+  const bare = x => String(x || '').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+  const barsNode = React.createElement("div", {
+    className: "alu-mm-bars",
+    "data-assistant-life-masmon-bars": true,
+    style: short ? {
+      gridTemplateColumns: '1fr 1fr 1fr',
+      marginTop: 4
+    } : undefined
+  }, bars.map(([k, label, v]) => React.createElement("div", {
+    key: k
+  }, label, React.createElement("i", null, React.createElement("b", {
     style: {
-      flex: 'none',
-      display: 'flex',
-      justifyContent: 'space-between',
-      gap: 4,
-      overflowX: 'auto'
+      width: `${Math.round(v * 100)}%`
     }
+  })))));
+  return frame(React.createElement(React.Fragment, null, React.createElement("style", null, `.alu-mm-who{flex:none;display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.alu-mm-who::-webkit-scrollbar{display:none}
+.alu-mm-who button{flex:none;width:44px;height:44px;border-radius:50%;padding:0;overflow:hidden;background:#312e5a;border:2px solid #475569}
+.alu-mm-who button[aria-pressed="true"]{border-color:#fde047;box-shadow:0 0 0 2px #fde04766}
+.alu-mm-hero{flex:none;display:flex;gap:12px;align-items:flex-start}
+.alu-mm-pic{position:relative;flex:none;border-radius:16px;border:2px solid #4c4580;background:#262250;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible;box-shadow:0 3px 0 #0c1020}
+.alu-mm-pic .own{position:absolute;right:-6px;bottom:-6px;border-radius:50%;box-shadow:0 0 0 2px #1e1a36}
+.alu-mm-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}
+.alu-mm-bars>div{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap}
+.alu-mm-bars i{flex:1;height:6px;border-radius:3px;background:#3b3566;overflow:hidden}
+.alu-mm-bars b{display:block;height:100%;background:#fb923c}
+.alu-mm-more{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.alu-mm-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}`), React.createElement("div", {
+    className: "alu-mm-who",
+    "data-assistant-life-masmon-who": true
   }, list.map(id => React.createElement("button", {
     key: id,
     type: "button",
@@ -214048,21 +214072,10 @@ function AssistantLifeMasmonTyped({
     onClick: () => {
       setSel(id);
       setResult(null);
-    },
-    style: {
-      flex: 'none',
-      width: 40,
-      height: 40,
-      borderRadius: '50%',
-      padding: 0,
-      overflow: 'hidden',
-      background: '#312e5a',
-      border: id === cur ? '2px solid #fde047' : '2px solid #475569',
-      boxShadow: id === cur ? '0 0 0 3px #fde04755' : 'none'
     }
   }, typeof AssistantFace === 'function' && assistantById(id) ? React.createElement(AssistantFace, {
     who: assistantById(id),
-    size: 36
+    size: 40
   }) : null))), React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-masmon-card": t.monster,
@@ -214070,152 +214083,115 @@ function AssistantLifeMasmonTyped({
       flex: 'none'
     }
   }, React.createElement("div", {
-    style: {
-      display: 'flex',
-      gap: 10,
-      alignItems: 'center'
-    }
+    className: "alu-mm-hero",
+    style: tall ? {
+      flexDirection: 'column',
+      alignItems: 'center',
+      textAlign: 'center'
+    } : undefined
   }, React.createElement("button", {
     type: "button",
+    className: "alu-mm-pic",
     "aria-label": `${t.nick}を詳しく見る`,
     onClick: () => onSheet && onSheet(cur),
     style: {
-      flex: 'none',
-      width: short ? 84 : 112,
-      height: short ? 84 : 112,
-      borderRadius: 14,
-      border: 0,
-      padding: 0,
-      background: 'radial-gradient(circle,#3b3566,#1e1b3a)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      overflow: 'hidden'
+      width: picBox,
+      height: picBox
     }
   }, typeof AssistantMasmonPic === 'function' ? React.createElement(AssistantMasmonPic, {
     t: t,
-    size: short ? 76 : 100
-  }) : null), React.createElement("div", {
+    size: short ? 70 : tall ? 212 : 150
+  }) : null, owner && typeof AssistantFace === 'function' ? React.createElement("span", {
+    className: "own",
+    "aria-hidden": "true"
+  }, React.createElement(AssistantFace, {
+    who: owner,
+    size: tall ? 44 : 32,
+    accent: owner.accent
+  })) : null), React.createElement("div", {
     style: {
       flex: 1,
-      minWidth: 0
+      minWidth: 0,
+      width: tall ? '100%' : undefined
     }
   }, React.createElement("div", {
+    className: "alu-n",
+    style: {
+      color: '#f9a8d4',
+      fontWeight: 900
+    }
+  }, nameOf(cur), "のマスモン"), React.createElement("div", {
     className: "alu-h",
     style: {
-      margin: 0,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 6,
-      overflow: 'hidden'
+      margin: '2px 0 0',
+      fontSize: tall ? 22 : 18,
+      lineHeight: 1.2,
+      overflowWrap: 'anywhere'
     }
-  }, React.createElement("span", {
-    className: "alu-nw",
+  }, t.nick), React.createElement("div", {
+    className: "alu-n",
     style: {
-      overflow: 'hidden',
-      textOverflow: 'ellipsis'
+      marginTop: 2,
+      ...JA_WRAP_STYLE
     }
-  }, t.nick), React.createElement("span", {
-    className: "alu-chip"
-  }, nameOf(cur), "のマスモン")), nw(React.createElement("span", {
-    className: "alu-n"
-  }, m ? m.name : '', " · Lv.", t.lv, " · ", t.grow)), nowText ? nw(React.createElement("span", {
-    className: "alu-t"
-  }, nowText)) : null, React.createElement("div", {
+  }, jaWrap(`${m ? m.name : ''} Lv.${t.lv}`), tall || short ? '・' : React.createElement("br", null), jaWrap(String(t.grow || ''))), nowText ? React.createElement("div", {
+    className: "alu-t",
     style: {
-      display: 'grid',
-      gridTemplateColumns: short ? '1fr 1fr 1fr' : '1fr 1fr',
-      gap: '2px 10px',
-      marginTop: 4
+      marginTop: 4,
+      ...JA_WRAP_STYLE
+    }
+  }, jaWrap(bare(nowText))) : null, short ? barsNode : null)), short ? null : barsNode), React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      flex: 'none'
     },
-    "data-assistant-life-masmon-bars": true
-  }, bars.map(([k, label, v]) => React.createElement("div", {
-    key: k,
-    className: "alu-n alu-nw",
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 4
-    }
-  }, label, React.createElement("i", {
-    style: {
-      flex: 1,
-      height: 5,
-      borderRadius: 3,
-      background: '#3b3566',
-      overflow: 'hidden'
-    }
-  }, React.createElement("b", {
-    style: {
-      display: 'block',
-      height: '100%',
-      width: `${Math.round(v * 100)}%`,
-      background: 'linear-gradient(90deg,#fde68a,#fb923c)'
-    }
-  })))))))), React.createElement(AluGo, {
+    "data-alu-go": true,
     "data-assistant-life-masmon-go": true,
-    onClick: canCheer ? cheer : () => onSheet && onSheet(cur)
-  }, React.createElement("span", {
+    onClick: canCheer ? cheer : () => onSheet && onSheet(cur),
+    gain: canCheer ? `あと${info.left}回` : ''
+  }, canCheer ? `${t.nick}を応援する` : `${nameOf(cur)}のマスモンを見る`), cheerWhy ? React.createElement("div", {
+    className: "alu-n",
     style: {
-      display: 'block',
-      minWidth: 0
-    }
-  }, nw(canCheer ? `📣 ${t.nick}を応援する` : `👀 ${nameOf(cur)}のマスモンを見る`), React.createElement("span", {
-    className: "alu-t alu-nw",
-    style: {
-      display: 'block',
-      color: 'inherit'
-    }
-  }, goSub))), cheerWhy ? React.createElement("div", {
-    className: "alu-n alu-nw",
-    style: {
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      marginTop: -4
+      marginTop: -2,
+      ...JA_WRAP_STYLE
     },
     "data-assistant-life-masmon-why": true
-  }, cheerWhy) : null, nextLine ? React.createElement("div", {
-    className: "alu-n alu-nw",
-    style: {
-      overflow: 'hidden',
-      textOverflow: 'ellipsis'
-    },
+  }, jaWrap(bare(cheerWhy))) : null, nextLine ? React.createElement("div", {
+    className: "alu-n",
+    style: JA_WRAP_STYLE,
     "data-assistant-life-masmon-next": true
-  }, nextLine) : null, React.createElement("div", {
-    className: "alu-card"
-  }, typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function' ? React.createElement(AluRow, {
-    pic: "📒",
-    text: "育成ノート",
-    note: nw('予定を組む・疲れとストレス・記録'),
-    action: React.createElement(AluBtn, {
+  }, jaWrap(bare(nextLine))) : null, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    "data-assistant-life-masmon-open": "sheet",
+    onClick: () => onSheet && onSheet(cur),
+    gain: `${team.length}体${waiting.length ? `・まだ${waiting.length}体` : ''}`
+  }, "育ち方・編成・デッキ"), (() => {
+    const more = [typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function' ? React.createElement(PlateButton, {
+      key: "note",
+      thin: true,
       "data-assistant-life-masmon-open": "note",
       onClick: () => assistantMasmonNoteOpen(cur)
-    }, "見る")
-  }) : null, React.createElement(AluRow, {
-    pic: "⚔️",
-    text: "育ち方・編成・デッキ・好み",
-    note: nw(`${nameOf(cur)}のマスモン${team.length}体${waiting.length ? `・まだ${waiting.length}体` : ''}`),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-masmon-open": "sheet",
-      onClick: () => onSheet && onSheet(cur)
-    }, "開く")
-  }), p.v2 && waiting.length && typeof AssistantMasmonAskSheet === 'function' ? React.createElement(AluRow, {
-    pic: "💡",
-    text: "次に迎えてほしいマスモンを伝える",
-    note: nw(`${nameOf(cur)}が迎えるときの参考にします`),
-    action: React.createElement(AluBtn, {
+    }, "育成ノート") : null, p.v2 && waiting.length && typeof AssistantMasmonAskSheet === 'function' ? React.createElement(PlateButton, {
+      key: "ask",
+      thin: true,
       "data-assistant-life-masmon-open": "ask",
       onClick: () => setAsk(true)
-    }, "伝える")
-  }) : null, typeof AssistantLifeProfileSheet === 'function' && giftSt ? React.createElement(AluRow, {
-    pic: "📖",
-    text: `${nameOf(cur)}のこと`,
-    note: nw('助手の紹介・ひとこと'),
-    action: React.createElement(AluBtn, {
+    }, "迎えてほしい") : null, typeof AssistantLifeProfileSheet === 'function' && giftSt ? React.createElement(PlateButton, {
+      key: "profile",
+      thin: true,
       "data-assistant-life-masmon-open": "profile",
       onClick: () => setProfileId(cur)
-    }, "見る")
-  }) : null)), overlay);
+    }, `${nameOf(cur)}のこと`) : null].filter(Boolean);
+    return more.length ? React.createElement("div", {
+      className: "alu-mm-more",
+      style: {
+        '--n': more.length
+      }
+    }, more) : null;
+  })()), overlay);
 }
 const ASSISTANT_LIFE_MAP_ORDER = Object.freeze(['ranch', 'temple', 'market', 'battle', 'home', 'studio', 'cardroom', 'hill', 'library', 'cafe', 'garden', 'plaza']);
 const ASSISTANT_LIFE_MAP_TOWN_ONLY = Object.freeze(['hill', 'library', 'cafe', 'garden', 'plaza']);
@@ -218431,8 +218407,13 @@ function assistantLifePeerNextOpens(a, b, nextLv) {
   const out = [];
   try {
     const key = [a, b].sort().join('-');
-    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : [])].filter(t => t && Array.isArray(t.pair) && t.pair.length === 2 && [...t.pair].sort().join('-') === key);
+    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(() => {
+      const x = typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : null;
+      return x ? [...(x.events || []), ...(x.quarrels || [])] : [];
+    })()].filter(t => t && Array.isArray(t.pair) && t.pair.length === 2 && [...t.pair].sort().join('-') === key);
     if (nextLv === 3) out.push('関係図で線がつながる');
+    if (nextLv === 11) out.push('関係図の線の色が変わる');
+    if ((typeof ASSISTANT_PEER_PHOTOS !== 'undefined' ? ASSISTANT_PEER_PHOTOS : []).some(ph => ph && ph.lv === nextLv)) out.push('ツーショット写真');
     if (all.some(t => t.special && (t.lv || 5) === nextLv)) out.push('✦ 特別なお話');
     if (all.some(t => !t.special && t.kind !== 'quarrel' && t.kind !== 'makeup' && (t.lv || 1) === nextLv)) out.push('新しい掛け合い');
   } catch (_) {
@@ -261359,6 +261340,15 @@ const MSX_CSS = `
 .msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{padding:3px 7px}
 .msx.msx .v-ft .mhg-tag>.mhg-ico{display:none!important}
 }
+/* 2026-12-05 AIっぽさをなくす 広げ D(台帳 r1205-065・ui-rules §3-2): モンサク全体の主ボタン .go を橙の厚い板(PlateButton tone="orange" と同じ形)に。
+   桃→橙の横のグラデーション + 丸い帯 → 2色をくっきり分けた面・上の細い照り・ふち 2px・下の濃いべた影 4px。押すと影のぶんだけ沈む。
+   押せないとき(:disabled・.off)は灰の板(前の「灰色で字が読める」を守る)。押す範囲は 48px 以上。助手の見た目(.msx.lk)の色は別の頼みなので触らない */
+.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){--pl-face:#fdba74;--pl-face2:#f97316;--pl-edge:#ffe3c2;--pl-under:#8a3206;--pl-ink:#3b1503;position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;min-height:48px;margin-bottom:4px;padding:0 10px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;font-weight:900;line-height:1.1;white-space:nowrap;text-shadow:none;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none;transition:transform 60ms ease-out,box-shadow 60ms ease-out;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.msx.msx button.go:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate)::before{content:'';position:absolute;left:10px;right:10px;top:3px;height:2px;border-radius:2px;background:#fff;opacity:.5;pointer-events:none}
+.msx.msx button.go:not(.mhg-plate):enabled:active,button.msx-btn.msx-btn.go:not(.mhg-plate):enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msx.msx button.go:not(.mhg-plate):disabled,.msx.msx button.go.off:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate):disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1;cursor:default}
+.msx.msx button.go:not(.mhg-plate):disabled::before,.msx.msx button.go.off:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate):disabled::before{opacity:.1}
+@media (max-width:359px){.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){padding:0 6px;font-size:13px}}
 `;
 const MSX_KEYS = Object.freeze({
   run: 'mh_monsuc_run_v1',
@@ -308509,17 +308499,19 @@ const CardDeckEditor = ({
     "data-card-deck-problems": true,
     className: "text-[11px] font-bold leading-snug text-rose-300",
     style: JA_WRAP_STYLE
-  }, [...rules, ...own].slice(0, 2).join(' / ')), unusableCount > 0 && React.createElement("button", {
-    type: "button",
+  }, [...rules, ...own].slice(0, 2).join(' / ')), unusableCount > 0 && React.createElement(TapCard, {
     "data-card-deck-dead": unusableCount,
     onClick: () => {
       Audio_.fgSe.tap();
       setView('deck');
       setNotice('');
     },
-    className: "block w-full text-left text-[11px] font-bold leading-snug text-amber-200 underline decoration-dotted",
-    style: JA_WRAP_STYLE
-  }, jaWrap(`3体のどのモンスターも使えないカードが${unusableCount}枚入っています(混血のモンスターは、守りのカードはサブの種族のものだけ使えます。押すと先頭に並べます)`)), dropList.length > 0 && React.createElement("button", {
+    className: "rounded-xl border border-amber-300/50 bg-amber-950/60 px-2 py-1.5 text-[11px] font-bold leading-snug text-amber-200",
+    style: {
+      ...JA_WRAP_STYLE,
+      paddingRight: 18
+    }
+  }, jaWrap(`使えないカードが${unusableCount}枚入っています(混血は、守りはサブの種族のものだけ)`)), dropList.length > 0 && React.createElement("button", {
     type: "button",
     "data-card-deck-drop-dead": dropList.length,
     onClick: () => {
@@ -309641,8 +309633,9 @@ const CardPackOpen = ({
     "data-card-pack-omen": omen,
     className: `mh-pack-omen mh-pack-omen-${omen}`
   }), phase === 'closed' && React.createElement("span", {
-    className: "absolute inset-x-0 -bottom-9 animate-pulse text-center text-[14px] font-black text-white"
-  }, "タップで開ける")) : React.createElement("div", {
+    "aria-hidden": "true",
+    className: "absolute inset-x-0 -bottom-9 animate-bounce text-center text-[20px] leading-none text-white/80"
+  }, "▼")) : React.createElement("div", {
     "data-card-pack-grid": true,
     className: `grid w-full gap-2 ${cols === 4 ? 'grid-cols-4' : 'grid-cols-3'} px-1`,
     style: gridMaxW ? {
@@ -309815,8 +309808,9 @@ const CardPackOpen = ({
   })(), React.createElement("div", {
     className: SCREEN_FOOTER_CLASS
   }, phase !== 'open' ? React.createElement("div", {
-    className: "text-center text-[12px] font-bold text-slate-400"
-  }, kit ? 'キットをタップしてください' : 'パックをタップしてください') : !allOpen ? React.createElement("div", {
+    "aria-hidden": "true",
+    className: "h-[18px]"
+  }) : !allOpen ? React.createElement("div", {
     className: "flex gap-2"
   }, React.createElement("button", {
     type: "button",
@@ -310010,7 +310004,7 @@ const CardPackContents = ({
   }, React.createElement("p", {
     className: "text-[11px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
-  }, jaWrap(`このパックで出るカードです(${mons.length + r.tech.length}種類・まだ持っていないもの ${missing}種類)。押すと詳しく見られます。`)), React.createElement(CardShopHead, null, "モンスター(", pack.mon, "枚の枠・", mons.length, "種類)"), React.createElement(CardShopGrid, {
+  }, jaWrap(`${mons.length + r.tech.length}種類・まだ持っていないもの ${missing}種類`)), React.createElement(CardShopHead, null, "モンスター(", pack.mon, "枚の枠・", mons.length, "種類)"), React.createElement(CardShopGrid, {
     db: db,
     rows: mons,
     collection: collection,
@@ -310134,10 +310128,7 @@ const CardStarterContents = ({
     detail: detail,
     setDetail: setDetail,
     db: db
-  }, React.createElement("p", {
-    className: "text-[11px] font-bold text-slate-300",
-    style: JA_WRAP_STYLE
-  }, jaWrap('このキットに入っているカードです。押すと詳しく見られます。')), React.createElement(CardShopHead, null, "モンスター(3枚)"), React.createElement(CardShopGrid, {
+  }, React.createElement(CardShopHead, null, "モンスター(3枚)"), React.createElement(CardShopGrid, {
     db: db,
     rows: kit.monsters.map(no => ({
       no,
@@ -310349,13 +310340,13 @@ const CardCatalogSheet = ({
     onClick: e => e.stopPropagation(),
     className: "flex max-h-full w-full max-w-[460px] flex-col rounded-3xl border-2 border-sky-300/70 bg-slate-950 text-white shadow-2xl landscape:max-w-[720px]"
   }, React.createElement("div", {
-    className: "shrink-0 rounded-t-[22px] bg-sky-300/15 px-3 py-2 text-center text-[15px] font-black text-sky-100"
-  }, "📖 バトルカードカタログ"), React.createElement("div", {
+    className: "shrink-0 rounded-t-[22px] bg-sky-300/15 px-3 py-2 text-center text-[16px] font-black text-sky-100"
+  }, "バトルカードカタログ"), React.createElement("div", {
     className: "shrink-0 px-3 pt-2"
   }, React.createElement("p", {
     className: "text-[11px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
-  }, jaWrap(`好きなカードを1枚選んで「もらう」を押すと、カタログが1冊なくなります(残り ${catalogs}冊)。長押しで詳しく見られます。`)), done && React.createElement("div", {
+  }, jaWrap(`1枚もらうとカタログを1冊使います(残り ${catalogs}冊)・長押しで詳しく`)), done && React.createElement("div", {
     "data-card-catalog-done": true,
     className: "mt-1 rounded-xl border border-emerald-400/40 bg-emerald-950/40 px-2 py-1 text-[12px] font-black text-emerald-200",
     style: JA_WRAP_STYLE
@@ -354396,9 +354387,8 @@ function MonsterHeroGame() {
       }, React.createElement(ScreenHead, {
         title: "AUTO設定",
         accent: "text-indigo-300",
-        note: "AUTOで戦うときの方針と供モンを決めておく",
         onBack: () => setGameState('MB_MANAGEMENT'),
-        backLabel: "M/B管理へ戻る"
+        backLabel: "M/B管理"
       }), React.createElement("div", {
         className: `${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-3`
       }, React.createElement("section", {
@@ -360882,7 +360872,7 @@ function MonsterHeroGame() {
     }, React.createElement(ScreenHead, {
       title: rosterTab === 'monster' ? 'モンスター編成' : 'アシストカード編成',
       accent: "text-indigo-400",
-      backLabel: "M/B管理へ戻る",
+      backLabel: "M/B管理",
       onBack: () => {
         setManagementTab(rosterTab === 'monster' ? 'monster' : 'assist');
         setGameState('MB_MANAGEMENT');
@@ -361202,9 +361192,8 @@ function MonsterHeroGame() {
     }, React.createElement(ScreenHead, {
       title: "ベースモン一覧",
       accent: "text-cyan-400",
-      note: "ベースモン＝解放した種族そのもの。勇者モンにして遊ぶとマスモンになる",
       onBack: () => setGameState('MB_MANAGEMENT'),
-      backLabel: "M/B管理へ戻る"
+      backLabel: "M/B管理"
     }), React.createElement("div", {
       className: "shrink-0 w-full mb-2"
     }, React.createElement(AssistantBubble, {
@@ -361260,7 +361249,7 @@ function MonsterHeroGame() {
         title: "放牧設定",
         accent: "text-emerald-300",
         onBack: () => setGameState('MB_MANAGEMENT'),
-        backLabel: "M/B管理へ戻る",
+        backLabel: "M/B管理",
         right: React.createElement("span", {
           className: "rounded-full border border-emerald-400/60 px-2 py-1 text-[12px] font-black text-emerald-200"
         }, draftHomePastureIds.length, " / 5")
@@ -361364,7 +361353,7 @@ function MonsterHeroGame() {
       seeds: ownedItemCount(ownedItems, RHYTHM_BUDDY_TRAIT_SEED_ITEM_ID),
       onUseTraitSeed: useBuddyTraitSeed,
       onBack: () => setGameState(masuBeatBack),
-      backLabel: masuBeatBack === 'MB_MANAGEMENT' ? 'M/B管理へ戻る' : 'モード選びへ戻る'
+      backLabel: masuBeatBack === 'MB_MANAGEMENT' ? 'M/B管理' : 'モード選びへ戻る'
     }), gameState === 'MASU_MONS' && React.createElement(MasuMonsScreen, {
       masuMons: masuMons,
       monsterDisplayFlags: monsterDisplayFlags,
