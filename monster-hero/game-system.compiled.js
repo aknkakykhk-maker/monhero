@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4c6e65c1d0c4a1d6
+// source-sha256: d7d6091299d81e49
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7805,13 +7805,10 @@ const rhythmFxRenderOptions = (settings, live = settings) => {
 };
 const rhythmJudgeScaleStyle = settings => {
   const v = rhythmFxPick(settings, 'judgeSize');
-  return v === 'L' ? {
-    scale: '1.3',
+  return {
+    scale: v === 'L' ? '1.1' : v === 'S' ? '.65' : '.8',
     transformOrigin: '50% 100%'
-  } : v === 'S' ? {
-    scale: '.75',
-    transformOrigin: '50% 100%'
-  } : {};
+  };
 };
 const RHYTHM_STAGE_ORDER = Object.freeze(['SIMPLE', 'CALM', 'VIVID', 'LIVE']);
 const rhythmFxStageLevel = (settings, base) => {
@@ -53291,7 +53288,7 @@ const RhythmTapTest = ({
     className: "pointer-events-none absolute left-1/2 z-10 w-[88%] -translate-x-1/2 text-center",
     style: {
       ...rhythmJudgeScaleStyle(settings),
-      bottom: !skyChart && (judgeTextPos === 'raise' || judgeTextPos === 'both') ? 'calc(var(--mh-judgment-line-bottom,12%) + 26%)' : 'calc(var(--mh-judgment-line-bottom,12%) + 38px)',
+      bottom: !skyChart && (judgeTextPos === 'raise' || judgeTextPos === 'both') ? 'calc(var(--mh-judgment-line-bottom,12%) + 26%)' : !skyChart ? 'calc(var(--mh-judgment-line-bottom,12%) + 18%)' : 'calc(var(--mh-judgment-line-bottom,12%) + 38px)',
       ...(!skyChart && (judgeTextPos === 'fade' || judgeTextPos === 'both') ? {
         opacity: .55
       } : null)
