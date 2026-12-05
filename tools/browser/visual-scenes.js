@@ -290,9 +290,17 @@ const SCENES = [
   { id: 'mission', area: 'HOME', name: 'ミッション', go: via([/^ミッション/]) },
   { id: 'gift', area: 'HOME', name: 'ギフト', go: via([/^ギフト/]) },
   { id: 'temple', area: 'HOME', name: '神殿', go: via([/^神殿$/]) },
+  // 神殿の中の画面(2026-12-06 r1206-003)。既定では撮らない(--only で名指し)。板の字は「題 + 1行」なので題の後ろの空白まで合わせる
+  ...[['regen', '再生'], ['fusion', '合体'], ['rebirth', '限界突破'], ['transcend', '超越'], ['soul', '魂格進化'], ['offering', 'お布施'], ['reincarnate', '転生'], ['donation', '寄付']]
+    .map(([id, label]) => ({ id: `temple-${id}`, area: 'HOME', name: `神殿 → ${label}`, group: 'inner', go: via([/^神殿$/, new RegExp(`^${label} `)]) })),
   // ---- マーケット ----
   { id: 'market', area: 'マーケット', name: 'マーケット', go: via([/^マーケット$/]) },
   { id: 'market-diamond', area: 'マーケット', name: 'ダイヤショップ', go: via([/^マーケット$/, /^ダイヤショップ$/]) },
+  // マーケットの中の画面(2026-12-06 r1206-003)。既定では撮らない
+  ...[['assist', 'アシスト'], ['item', 'アイテム'], ['costume', '着替え']]
+    .map(([id, tab]) => ({ id: `market-diamond-${id}`, area: 'マーケット', name: `ダイヤショップ → ${tab}`, group: 'inner', go: via([/^マーケット$/, /^ダイヤショップ$/, new RegExp(`^${tab}$`)]) })),
+  ...[['breeder', 'ブリーダーP交換所'], ['exchange', 'アイテム交換所'], ['event', 'ビートP交換所']]
+    .map(([id, label]) => ({ id: `market-${id}`, area: 'マーケット', name: label, group: 'inner', go: via([/^マーケット$/, new RegExp(`^${label}$`)]) })),
   // ---- カードバトル(モンヒロバトル) ----
   { id: 'battle-menu', area: 'カードバトル', name: 'モンヒロバトル(仕組みを選ぶ)', go: homeBtn('モンヒロバトル') },
   { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: then(homeBtn('モンヒロバトル'), [/^クラシックバトルの詳しいルール$/]) },

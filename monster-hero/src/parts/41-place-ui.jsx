@@ -39,3 +39,26 @@ const PlaceSteps = ({ className = '', children, ...rest }) => {
 const PlacePair = ({ a, b }) => (
   <span className="mhp-pair"><img src={a} alt="" draggable={false} /><img src={b} alt="" draggable={false} /></span>
 );
+
+// ── 場所の中の画面の部品(2026-12-06 台帳 r1206-003・社長「中に入った画面はまだしょぼい表示なんだね」) ──
+// 入口と同じ素材の色で、中の画面(選ぶ一覧)を作る。紺の札 + 小さな丸い絵の羅列をやめ、絵を札いっぱいに大きく出す。
+// 場所の絵の帯: PlaceHero に className="band" を足す(縦の画面で低い帯。横の低い画面は左の列を埋める)。
+// 選ぶ札。tone は入口の板と同じ素材。art = 札の上の絵(全身・下合わせ)、label = 名前、sub = 1行(数字など)
+const PlaceCard = ({ tone = 'stone', art = null, label, sub = null, className = '', ...rest }) => (
+  <button type="button" {...rest} className={`mhp-card ${tone}${className ? ` ${className}` : ''}`}>
+    <span className="mhp-card-art" aria-hidden="true">{art}</span>
+    <b className="mhp-card-name">{label}</b>
+    {sub != null ? <small className="mhp-card-sub">{sub}</small> : null}
+  </button>
+);
+
+// 神殿の中の画面の頭に置く、神殿の絵の帯。plate を渡すと帯の下の端に石の札(所持・必要な物の1行)を敷く。
+// 横の低い画面では PlaceHero と同じく左の列を埋める
+const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
+const TempleBand = ({ plate = null }) => (
+  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 45%" className="band w-full max-w-md mx-auto" data-temple-hero>
+    {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
+  </PlaceHero>
+);
+// 神殿の中の一覧の札のふち(石の色)。中身は共通のモンスターの札(renderMonsterCardBody)のまま。見た目は index.html の .mh-temple-card
+const TEMPLE_CARD_CLASS = 'mh-temple-card';
