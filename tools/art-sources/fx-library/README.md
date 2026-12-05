@@ -15,3 +15,6 @@
 | --- | --- | --- | --- | --- | --- |
 | Painterly Spell Icons part 2 | eleazzaar | CC-BY 3.0 | 99 | 絵 | https://opengameart.org/content/painterly-spell-icons-part-2 |
 | Painterly Spell Icons part 3 | eleazzaar | CC-BY 3.0 | 109 | 絵 | https://opengameart.org/content/painterly-spell-icons-part-3 |
+
+## 2026-12-05 追加(台帳 r1205-054)
+CC0 だけのエフェクトの絵(魔法・光・爆発など)を約40MB追加(`index.json` の `acquired` が 2026-12-05 の物)。

@@ -105,13 +105,15 @@ const one = async (browser, port, aid, look = false, w = 390, h = 844) => {
   await clickText(/トレーニング/); await page.waitForTimeout(400);
   const btns = await page.$$eval('.msx .v-ft button', (a) => a.filter((b) => b.getBoundingClientRect().width > 0).length);
   check(`${tag}: 下の列の押す物は2つまで`, btns <= 2, String(btns));
-  if (look) {
-    check(`${tag}: 切り札のボタンがある`, !!(await page.$(`[data-msx-aidx-btn="${aid}"]`)));
-    check(`${tag}: 切り替えは出さない`, !(await page.$('[data-msx-ax-toggle]')));
-    await shot(page, `ax3-${tag}-02-select`);
-    await click(`[data-msx-aidx-btn="${aid}"]`);
-  } else {
+  // 下の列は判子の札(切り替え)+ 橙の板。見た目の枠が入っていても同じ(r1205-044。前は枠の「✨ 声援」ボタンで、押すとすぐトレーニングした)
+  {
+    if (look) check(`${tag}: 枠の丸いボタンは出さない(判子の札と重ねない)`, !(await page.$(`[data-msx-aidx-btn="${aid}"]`)));
     check(`${tag}: 選ぶ画面に切り替えがある`, !!(await page.$(`[data-msx-ax-toggle="${aid}"]`)));
+    check(`${tag}: 切り替えは判子の札・決めるのは橙の板`, await page.evaluate((a) => { const t = document.querySelector(`[data-msx-ax-toggle="${a}"]`); const g = document.querySelector('.msx .v-ft button.go'); return !!(t && t.classList.contains('mhg-tag') && g && g.classList.contains('mhg-plate') && !/ON/.test(t.innerText)); }, aid));
+    const hs = await page.$$eval('.msx .v-ft button', (a) => a.filter((b) => b.getBoundingClientRect().width > 0).map((b) => Math.round(b.getBoundingClientRect().height)));
+    check(`${tag}: 下の列の押す物は 44px 以上`, hs.length > 0 && hs.every((h) => h >= 44), hs.join(','));
+    const fit = await page.evaluate(() => [...document.querySelectorAll('.msx .v-ft .mhg-tag-text>b, .msx .v-ft .mhg-tag-text>small, .msx .v-ft .mhg-plate>span')].every((el) => el.scrollWidth <= el.clientWidth + 1));
+    check(`${tag}: 下の列の字がはみ出さない`, fit);
     await click(`[data-msx-ax-toggle="${aid}"]`); await page.waitForTimeout(250);
     const on = await page.evaluate((a) => { const b = document.querySelector(`[data-msx-ax-toggle="${a}"]`); return b ? b.getAttribute('aria-pressed') : null; }, aid);
     check(`${tag}: 押すと ON になる`, on === 'true');

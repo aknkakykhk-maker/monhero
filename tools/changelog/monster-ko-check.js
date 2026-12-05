@@ -22,11 +22,18 @@ const KO=/(?<![子])子(?=[がをはにのもとでやへ、。！？!?…」』
 const SAVED_VALUE_LINE=/\{ id: '(stance|bEff)',|if \(v === '|'(stance|bEff)\.[^']*'/;
 const KO_GENERAL_SOURCE='(?:新しい|好きな|強い|弱い|育てた|育ててる|育てる|育てたい|使った|使ってる|使う|使いたい|お気に入りの|推しの|気になる|ほしい|欲しい|強かった|レアな|かわいい|可愛い|小さい|大きい|速い|硬い|固い|はじめての|初めての|仲間の|手持ちの|残りの|ベンチの|控えの|ほかの|他の|別の|同じ|似た|若い|育った|出した|入れた|呼んだ|選んだ)子(?![供ども])';
 const found=[];
+// 【2026-12-05 クラフト】ヘルプの吹き出し(各頁の assistant と、助手ごとの言い直し assistantBy)は、選んでいる助手が話す台詞。
+//   地の文と同じ見方だと、助手が特定の1体を「その子」と言うだけで落ちていた(#8851・#8863 で助手ごとの口調にしたとき)。
+//   ここは下の「助手などの台詞」と同じ見方(複数・一般の「子」を見る)にする
+const HELP_FILE='monster-hero/data/help.js';
+const HELP_BUBBLE_KEYS=new Set(['assistant','assistantBy']);
+const helpBubbles=[];
 for(const f of files){
   const src=fs.readFileSync(path.join(ROOT,f),'utf8');
   const ast=parser.parse(src,{sourceType:'script',plugins:['jsx'],errorRecovery:true});
   const lines=src.split('\n');
   const visit=n=>{if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(visit);return;}
+    if(f===HELP_FILE&&n.type==='ObjectProperty'&&HELP_BUBBLE_KEYS.has(n.key&&(n.key.name||n.key.value))){helpBubbles.push(n.value);return;}
     if((n.type==='StringLiteral'||n.type==='TemplateElement'||n.type==='JSXText')&&!SAVED_VALUE_LINE.test(lines[n.loc.start.line-1]||'')){
       const t=n.type==='TemplateElement'?n.value.cooked||'':n.value;let m;KO.lastIndex=0;
       while((m=KO.exec(t))){if(EXCL.test(t.slice(Math.max(0,m.index-4),m.index+3)))continue;found.push(`${f.replace('monster-hero/','')}:${n.loc.start.line} 「${t.slice(Math.max(0,m.index-8),m.index+3)}」`);}
@@ -64,6 +71,18 @@ for(const f of DIALOG_FILES){
       }}
     for(const k in n){if(k==='loc'||/Comments$/.test(k))continue;const v=n[k];if(v&&typeof v==='object')visit(v);}};
   visit(ast.program);
+}
+{
+  const visit=n=>{if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(visit);return;}
+    if(n.type==='StringLiteral'||n.type==='TemplateElement'){
+      const t=n.type==='TemplateElement'?n.value.cooked||'':n.value;let m;DIALOG_KO.lastIndex=0;
+      while((m=DIALOG_KO.exec(t))){
+        const at=m.index+m[0].indexOf('子');
+        if(EXCL.test(t.slice(Math.max(0,at-4),at+3)))continue;
+        dialogFound.push(`${HELP_FILE.replace('monster-hero/','')}:${n.loc.start.line} 「${t.slice(Math.max(0,at-8),at+4)}」`);
+      }}
+    for(const k in n){if(k==='loc'||/Comments$/.test(k))continue;const v=n[k];if(v&&typeof v==='object')visit(v);}};
+  visit(helpBubbles);
 }
 console.log(`${found.length?'NG':'OK'}: プレイヤー向けの文で、モンスターを「子」と呼んでいない(助手の台詞は除く) — ${found.length?found.slice(0,8).join(' / '):`${files.length}ファイル`}`);
 console.log(`${dialogFound.length?'NG':'OK'}: 助手などの台詞で、複数・一般のモンスターを「子たち」「子ら」「〜子ほど」「どの子」「新しい子」「好きな子」「育てた子」などと呼んでいない(特定の1体の「この子」は通す) — ${dialogFound.length?dialogFound.slice(0,process.env.ALL?999:8).join(' / '):`${DIALOG_FILES.size}ファイル`}${held.length?` (開催中のイベントのため期限まで見送り: ${held.join('・')})`:''}`);

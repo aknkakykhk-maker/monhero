@@ -1,0 +1,40 @@
+演奏: nnrt HELL ノーツ 664 / 描き方 2d / ♪ LIVE START NNRT HELL Lv.78 タップでとばす G →F 0 BEST 0 HELL Lv.78 ♪ NNRT ♥ 1000 Ⅱ 0:
+  長い仕事(50ms超・メインスレッド): 12回 合計725ms / いちばん重い中身ごとの回数: JS:tick×5 / Commit×4 / UpdateLayoutTree×1 / JS:?×1 / v8.callFunction×1
+    75ms: JS:tick 17, Commit 13, UpdateLayoutTree 12, v8.callFunction 11
+    67ms: UpdateLayoutTree 15, JS:tick 12, v8.callFunction 11, Commit 10
+    66ms: Commit 14, JS:tick 13, UpdateLayoutTree 8, v8.callFunction 8
+    64ms: JS:? 15, Commit 11, v8.callFunction 10, UpdateLayoutTree 10
+    63ms: Commit 15, UpdateLayoutTree 10, v8.callFunction 10, JS:tick 5
+    61ms: JS:tick 11, Commit 11, UpdateLayoutTree 10, v8.callFunction 9
+    58ms: JS:tick 13, Commit 12, v8.callFunction 9, UpdateLayoutTree 9
+    58ms: JS:tick 14, Commit 11, UpdateLayoutTree 7, v8.callFunction 6
+    57ms: v8.callFunction 21, UpdateLayoutTree 10, Commit 10, JS:tick 7
+    52ms: JS:tick 12, Commit 10, v8.callFunction 10, UpdateLayoutTree 5
+  ブラウザの記録(28秒・実時間1秒あたりの ms・自分の時間):
+    [CrRendererMain] 合計978ms/秒: Commit 390.4 / FunctionCall 237.5 / UpdateLayoutTree 76.1 / v8.callFunction 74.8 / RunTask 74.4 / Layerize 34.9 / PrePaint 26.7 / Layout 16.3 / Paint 13.9 / EventDispatch 10.4 / FireAnimationFrame 4.3 / TimerFire 3 / UpdateLayer 2.8 / PaintImage 2
+    [VizCompositorThread] 合計206ms/秒: RunTask 206
+    [Compositor] 合計30ms/秒: RunTask 29.9
+    [ThreadPoolForegroundWorker] 合計16ms/秒: RasterTask 12.5 / V8.GC_MC_BACKGROUND_MARKING 2
+    [ThreadPoolForegroundWorker] 合計16ms/秒: RasterTask 13.7 / V8.GC_MC_BACKGROUND_MARKING 2
+  50〜52秒 忙しさ192ms GC0ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    7 querySelectorAll ← syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156
+    4 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254
+    2 setTransform ← hitTransform@rm:98355 < drawOneHit@rm:98477 < drawHits@rm:98678
+    1 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < evaluatePosition@rm:4442
+    1 clearRect ← touch@rm:96774 < drawHits@rm:98678 < tick@compiled:49216
+    1 setTransform ← begin@rm:98753 < tick@compiled:49216
+    1 querySelector ← scan@rm:99068
+    1 closePath ← roundRectPath@rm:96779 < drawHead@rm:97048 < drawNote@rm:98855
+    1 querySelector ← tick@rm:4624
+  描く命令: 2D 385.2回/コマ・WebGL 0.0回/コマ(1338コマ)
+nnrt HELL CPU4倍 390x844 ノーツ664 描き方2d
+  見た目の計算 スタイル74ms/秒・配置16ms/秒 / JS 291ms/秒 / メインスレッドの仕事 970ms/秒
+  1コマ: 1320コマ 平均22.7ms 95%33.4 99%50.1 最長100.0ms 33ms超46 50ms超17
+  密度上位(1秒8ノーツ以上)の33ms超の割合 3.1% / それ以外 3.7%
+  描いたノーツ 平均14.7/コマ 最大24 / 忙しさ 124ms/秒 GC 0.0ms/秒
+  ヒープ 160.9→159.6MB (最小151.8 最大169.2)
+  判定のずれ(絶対値) 平均12.2ms 95%26.4 最大145.4 MISS7 / 時計 止まり0.1% 最大飛び1100.0ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 3.5%
+  重い秒の上位: 33s(33超8・最長67・密度7・描16.9) 35s(33超5・最長67・密度11・描22.3) 42s(33超4・最長100・密度9・描11.1) 32s(33超4・最長67・密度3・描11.8) 34s(33超4・最長50・密度4・描22.6) 49s(33超3・最長83・密度4・描9.4) 37s(33超3・最長67・密度8・描23.1) 41s(33超3・最長67・密度3・描15.3)
+  自分の時間の上位: onTouchStart@game-system.compiled.js:50915 24ms / source.onended@rhythm-mode.js:3199 10ms / rhythmRestartStylesInstall@rhythm-mode.js:94710 9ms / drawHead@rhythm-mode.js:97047 7ms / querySelectorAll@:-1 7ms / getBoundingClientRect@:-1 6ms / requestAnimationFrame@:-1 4ms / rhythmNoteCanvasGeometry@rhythm-mode.js:95385 4ms

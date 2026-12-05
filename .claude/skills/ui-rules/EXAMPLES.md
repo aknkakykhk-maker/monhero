@@ -24,7 +24,7 @@
 
 | §0b の # | 悪い例(AIっぽい) | 良い例(このゲームの味) |
 | --- | --- | --- |
-| 1 同じ形の札の羅列・9 メリハリ | `P/ui-rules-2026-12-05/shots/bad-ai-temple-rows.jpg` 神殿。線のアイコン + 題 + 説明 + 「›」の同じ行が8つ。神殿らしい物が1つも無い | `good-home.jpg` HOME。町の絵の中に、施設ごとの絵の看板。`good-card-starter.jpg` 実物のカードの絵が主役で、字は題と1行だけ |
+| 1 同じ形の札の羅列・9 メリハリ | `P/ui-rules-2026-12-05/shots/bad-ai-temple-rows.jpg` 神殿。線のアイコン + 題 + 説明 + 「›」の同じ行が8つ。神殿らしい物が1つも無い | **手本** `P/ui-rules-model-screens-2026-12-05/temple/after-390x844.png`・`after-320x568.png` 神殿の絵が主役・石の板(大きい板2枚 → 階段3段 → 小さい板3枚)。`good-home.jpg` HOME。町の絵の中に、施設ごとの絵の看板。`good-card-starter.jpg` 実物のカードの絵が主役で、字は題と1行だけ |
 | 2 同じ紺〜紫・10 絵が無い | `bad-ai-monsuc-rank.jpg` モンサクのランキング。紫の地に丸い札だけ。`bad-ai-temple-rows.jpg`・`bad-settings-selected-color.jpg` も同じ色の同じ形 | `good-monsuc-home.jpg` モンサクの入口。題字のロゴ・牧場の絵・助手とモンスターが主役 |
 | 3 グラデーション・4 光 | `bad-life-sheet-buttons.jpg` 青・緑・橙・緑のグラデーションの帯。`bad-monsuc-box-menu.jpg` 黄に光る札 | `P/monsuc-finish-polish-2026-12-05/after/r3-E10.png` 光は主役の後ろだけ・金ふちの札は1つ |
 | 5 意味のない絵文字 | `bad-life-room.jpg` ボタン「💬 あつと話す・💗+」「🎁 贈る 💗+」「🎉 誘う ごほうび」、下のタブの 🏡 🗺 🤝 🏠 🐾。`bad-ai-monsuc-rank.jpg` 題の頭の 🏆 | `good-home.jpg` 通貨・ミッション・ギフト・施設がどれも絵(絵文字でない) |
@@ -33,7 +33,7 @@
 
 ## ボタンの形(§3)の悪い例と良い例
 
-試作の止め絵(`P/ui-rules-buttons-2026-12-05/shots/`。`-390` が 390 幅・`-320` が 320 幅)。1枚の上が「いま」(本体の今の見た目の写し)、下が「これから」(部品)。本体の実物は `monster-hero/images/guide/monsuc-b3-mua-btn.jpg`(モンサクの下の列)。
+試作の止め絵(`P/ui-rules-buttons-2026-12-05/shots/`。`-390` が 390 幅・`-320` が 320 幅)。1枚の上が「いま」(本体の今の見た目の写し)、下が「これから」(部品)。本体の実物は `monster-hero/images/guide/monsuc-b3-mua-btn2.jpg`(モンサクの下の列・r1205-044 で置き換えた後)。
 
 | 決まり | 止め絵 | 悪い例(上) | 良い例(下) |
 | --- | --- | --- | --- |

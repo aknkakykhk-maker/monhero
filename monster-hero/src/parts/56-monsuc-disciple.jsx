@@ -24,7 +24,7 @@ const MSX_DSC_TEXT = Object.freeze({
 const MSX_DSC_TECH = Object.freeze({
   life: Object.freeze({ n: '打たれ強さ', d: (T, k) => `トレーニングの体力の減り −${Math.round(T.hp * k * 100)}%` }),
   pow: Object.freeze({ n: 'ど根性', d: (T, k) => `失敗しない・上がる量 +${Math.round(T.gain * k * 100)}%` }),
-  wise: Object.freeze({ n: '見て覚える', d: (T, k) => `いちばん低い能力にも ${Math.round(T.spill * k * 100)}%` }),
+  wise: Object.freeze({ n: '見て覚える', d: (T, k) => `1番低い能力にも ${Math.round(T.spill * k * 100)}%` }),
   hit: Object.freeze({ n: '狙いすまし', d: (T, k) => `大成功の率 +${Math.round(T.great * k * 100)}%` }),
   eva: Object.freeze({ n: '身軽', d: (T, k) => `トレーニングLvの経験 +${Math.round(T.xp * k * 10) / 10}` }),
   tough: Object.freeze({ n: '仲間思い', d: (T, k) => `ほかの仲間の上がる量 +${Math.round(T.mate * k * 10) / 10}%` }),
@@ -40,37 +40,38 @@ const msxDscBelt = (who, lv) => {
 
 // 仮の台詞(本番の文はバトル部へ。{d} 弟子の名前・{d1} 一番弟子の名前・{mon} 育てる子)
 const MSX_DSC_SAY = Object.freeze({
-  pick: 'こいつは俺が見とくわ笑',
-  up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな']),
+  pick: 'こいつは俺が見とくわ。まかせとけ笑',
+  up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だぞ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな。楽しみだ笑']),
   max1: 'もう一人前だな。…俺の自慢の弟子だ',
   max2: '免許皆伝だ。…お前ら二人とも、俺の自慢だよ',
   // ふつうの弟子イベントの始まり(4場面 × あつ・弟子)
   open: Object.freeze([
-    Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ', 'あつ兄、もっと教えてくれ!']),
-    Object.freeze(['{d}、今日はやけに張り切ってんな笑', '{mon}に負けてらんないからな!']),
-    Object.freeze(['お、{d}が自主練してるぞ', 'あ、見られてた…!']),
-    Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しようぜ!']),
+    Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ。どうすっかな', 'あつ兄、もっと教えてください! このままじゃ終われない!']),
+    Object.freeze(['{d}、今日はやけに張り切ってんな笑 何かあったか?', '{mon}に負けてらんないからな!']),
+    Object.freeze(['お、{d}が自主練してるぞ。見て見ぬふりしといてやるか笑', 'あ、見られてた…! 内緒にしてくださいよ!']),
+    Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しましょうよ! 待ちきれない!']),
   ]),
   // 二番弟子のイベントで一番弟子が口を出す一言
-  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ伸びる', 'お前ならいける。兄弟子が見ててやる']),
+  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな。根性あるぜ笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ、ちゃんと伸びる', 'お前ならいける。兄弟子が見ててやる']),
   // 選んだあとの返事(弟子)
-  reply: Object.freeze({ hard: 'くっ…もう一本お願いします!', praise: 'へへっ、もっと頑張れそうだ!', trust: '任せてくれ! 見てろよ!' }),
+  reply: Object.freeze({ hard: 'ぐっ…もう一本、お願いしますっ!', praise: 'やった! もっと頑張れる気がします!', trust: 'はいっ! 任せてください!' }),
   // 選んだあとの あつの一言
-  after: Object.freeze({ hard: '弱音吐かなかったな。えらいぞ笑', praise: '褒めて伸びるタイプだな笑', trust: '…ほらな。やればできるじゃねぇか' }),
+  after: Object.freeze({ hard: '弱音一つ吐かなかったな。えらいぞ笑', praise: 'いい顔になったな。褒められて伸びるタイプだ笑', trust: '…ほらな。やりゃできんじゃねぇか笑' }),
   // 節目(帯が変わる場面)
-  mile3: Object.freeze(['{d}、帯の色、今日から黄色だ笑', 'あつ兄、見てた!?']),
-  mile6: Object.freeze(['昨日の自分に勝ってる。それで十分だ', 'あつ兄…!']),
-  mile10: Object.freeze(['{d}、黒帯だ。もう俺から教えることは無ぇよ', '…ありがとうございました!']),
+  mile3: Object.freeze(['{d}、今日から黄帯だ。粘り強さ、形になってきたな笑', '見てくれてたんですね! うれしいです!']),
+  mile6: Object.freeze(['{d}、緑帯だ。昨日の自分に勝ち続けてるな、えらいぞ', 'あつ兄…! まだまだ、続けます!']),
+  mile10: Object.freeze(['{d}、今日から黒帯だ。もう俺から教えることは無ぇよ', 'ありがとうございましたっ!']),
   // 一人前の場面(一番弟子 Lv6)と、二番弟子を迎える場面
-  grad: Object.freeze(['……今日からお前は一人前だ。俺が教えることは、もう無ぇよ笑', 'あつ兄……!', 'で、だ。次のやつ、お前も一緒に見てやれ。兄弟子なんだからな']),
-  welcome: Object.freeze(['よろしくお願いします!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
+  grad: Object.freeze(['…一人前だ、{d}。根性だけは最初から一人前だったけどな笑', 'あつ兄……! ありがとうございますっ!', 'で、だ。次のやつも見てやれ。兄弟子だろ笑']),
+  welcome: Object.freeze(['よろしくお願いしますっ!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
   // 技を覚えた・強くなったときの あつの一言
   tech: Object.freeze({ life: '打たれても倒れねぇ。それが一番強ぇんだ', pow: '最後の一歩で踏ん張れるやつは伸びるぞ笑', wise: '見てるだけで覚えちまうタイプだな笑', hit: 'ここぞで決める目、持ってるじゃねぇか', eva: '身軽だな。練習の飲み込みが早ぇ', tough: '仲間のために頑張れるやつは強ぇよ' }),
 });
-// 台本(scn.atsu.dsc.<id>.<弟子の得意>→ scn.atsu.dsc.<id>)→ 仮の文の順。差しこみは台本エンジン + {d}{d1}
+// 台本(scn.atsu.dsc.<id>.<弟子の得意>→ scn.atsu.dsc.<id>)→ 仮の文の順。差しこみは台本エンジン({cheer}=弟子・{cheer2}=一番弟子)+ 予備の文は {d}{d1}
 const msxDscSay = (ctx, id, t0, fill, type) => {
   let l = null;
-  for (const sc of [type ? `scn.atsu.dsc.${id}.${type}` : null, `scn.atsu.dsc.${id}`]) { if (!sc || l) continue; const x = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, sc, { who: '*' }) : null; if (x && x.t) l = x; }
+  const c2 = fill && (fill.d || fill.d1) ? { ...(ctx || {}), cheer: fill.d || (ctx && ctx.cheer), cheer2: fill.d1 || (ctx && ctx.cheer2) } : (ctx || {}); // 台本の {cheer}=その場面の弟子・{cheer2}=一番弟子
+  for (const sc of [type ? `scn.atsu.dsc.${id}.${type}` : null, `scn.atsu.dsc.${id}`]) { if (!sc || l) continue; const x = typeof msxPickLine === 'function' ? msxPickLine(c2, sc, { who: '*' }) : null; if (x && x.t) l = x; }
   let t = l && l.t ? l.t : String(t0 || '');
   Object.entries(fill || {}).forEach(([k, v]) => { t = t.split(`{${k}}`).join(v); });
   return typeof msxFill === 'function' ? msxFill(t, ctx || {}) : t;
