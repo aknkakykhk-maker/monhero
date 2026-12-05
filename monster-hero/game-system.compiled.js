@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2948d7ee41692d41
+// source-sha256: 9955043efdc73353
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24751,18 +24751,18 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
       backgroundColor: 'rgba(0,0,0,0.5)'
     }
   }, b.title && React.createElement("div", {
-    className: "text-[11px] font-black text-white mb-2"
+    className: "text-[13px] font-black text-white mb-2"
   }, b.title), typeof RhythmHellVideo === 'function' && React.createElement(RhythmHellVideo, {
     id: b.video
   }), b.text && React.createElement("div", {
-    className: "text-[12px] text-slate-300 leading-relaxed mt-2"
+    className: "text-[13px] text-slate-300 leading-relaxed mt-2"
   }, helpWrap(b.text)));
   if (b.t === 'image') return React.createElement("figure", {
     key: i,
     "data-help-image": true,
     className: "m-0"
   }, b.title && React.createElement("figcaption", {
-    className: "text-[11px] font-black text-white mb-2"
+    className: "text-[13px] font-black text-white mb-2"
   }, b.title), React.createElement("img", {
     src: b.src,
     alt: b.alt || b.title || '',
@@ -24780,13 +24780,13 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
       backgroundColor: 'rgba(0,0,0,0.5)'
     }
   }, b.title && React.createElement("div", {
-    className: "text-[11px] font-black text-white mb-1"
+    className: "text-[13px] font-black text-white mb-1"
   }, b.title), React.createElement("div", {
-    className: "text-[12px] text-slate-300 leading-relaxed"
+    className: "text-[13px] text-slate-300 leading-relaxed"
   }, helpWrap(b.text)));
   if (b.t === 'list') return React.createElement("ul", {
     key: i,
-    className: "text-[12px] text-slate-300 leading-relaxed space-y-2 list-disc pl-5"
+    className: "text-[13px] text-slate-300 leading-relaxed space-y-2 list-disc pl-5"
   }, b.items.map((x, j) => React.createElement("li", {
     key: j
   }, helpWrap(x))));
@@ -24802,7 +24802,7 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
       backgroundColor: accent
     }
   }, j + 1), React.createElement("span", {
-    className: "text-[12px] text-slate-300 leading-relaxed pt-0.5"
+    className: "text-[13px] text-slate-300 leading-relaxed pt-0.5"
   }, helpWrap(x)))));
   if (b.t === 'kv') return React.createElement("div", {
     key: i,
@@ -24829,7 +24829,7 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
     return React.createElement("div", {
       key: i
     }, React.createElement("div", {
-      className: "text-[10px] font-black mb-1 tracking-wider",
+      className: "text-[11px] font-black mb-1",
       style: {
         color: accent
       }
@@ -24846,7 +24846,7 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
   }
   return React.createElement("p", {
     key: i,
-    className: "text-[12px] text-slate-200 leading-relaxed"
+    className: "text-[13px] text-slate-200 leading-relaxed"
   }, helpWrap(b.text));
 });
 const ASSISTANT_BUBBLE_MODES = ['ALWAYS', 'DAILY', 'OFF'];
@@ -343884,29 +343884,37 @@ function MonsterHeroGame() {
     return state.currentDay;
   })();
   const renderLoginBonusList = todayDay => React.createElement("div", {
-    className: "text-left"
+    className: "text-left",
+    "data-login-bonus-days": true,
+    "aria-label": "7日間のログインボーナス"
   }, React.createElement("div", {
-    className: "text-[10px] font-black text-slate-400 mb-1 tracking-wider"
-  }, "7日間のログインボーナス"), React.createElement("div", {
     className: "max-h-[34vh] overflow-y-auto mh-scroll space-y-1 pr-0.5"
   }, LOGIN_BONUS_REWARDS.map((rewards, idx) => {
     const day = idx + 1;
     const phase = day < todayDay ? 'done' : day === todayDay ? 'today' : 'next';
     return React.createElement("div", {
       key: day,
-      className: `rounded-xl border px-2.5 py-1.5 flex items-start gap-2 ${phase === 'today' ? 'bg-amber-500/15 border-amber-300' : phase === 'done' ? 'bg-black/30 border-white/10 opacity-60' : 'bg-black/25 border-white/10'}`
+      "data-login-bonus-day": day,
+      "data-login-bonus-phase": phase,
+      className: `flex min-h-[44px] items-center gap-2 rounded-xl px-2.5 py-1.5 ${phase === 'today' ? 'border-2 border-[#fde047] bg-amber-500/10' : phase === 'done' ? 'border border-white/5 bg-black/30' : 'border border-white/10 bg-slate-900'}`
     }, React.createElement("div", {
-      className: "shrink-0 w-12 text-center"
-    }, React.createElement("div", {
-      className: `text-[11px] font-black leading-tight ${phase === 'today' ? 'text-amber-200' : 'text-slate-300'}`
-    }, day, "日目"), React.createElement("div", {
-      className: `text-[7px] font-black leading-tight ${phase === 'today' ? 'text-amber-300' : phase === 'done' ? 'text-emerald-400' : 'text-slate-500'}`
-    }, phase === 'today' ? '今日' : phase === 'done' ? '受取済み' : 'これから')), React.createElement("div", {
-      className: "flex-1 min-w-0 text-[10px] font-bold text-cyan-200 leading-tight break-words"
-    }, rewards.map(r => giftRewardText(r)).join('　/　')));
-  })), React.createElement("div", {
-    className: "text-[8px] text-slate-500 font-bold mt-1 leading-relaxed"
-  }, "7日目まで受け取ると1日目に戻ります。報酬はギフトボックスへ届きます。"));
+      className: "w-11 shrink-0 text-center leading-none"
+    }, React.createElement("b", {
+      className: `text-[20px] font-black tabular-nums ${phase === 'today' ? 'text-[#fde047]' : phase === 'done' ? 'text-slate-500' : 'text-white'}`
+    }, day), React.createElement("small", {
+      className: `ml-0.5 text-[10px] font-black ${phase === 'done' ? 'text-slate-500' : 'text-slate-300'}`
+    }, "日目")), React.createElement("div", {
+      className: `min-w-0 flex-1 text-[11px] font-bold leading-snug ${phase === 'done' ? 'text-slate-500' : 'text-slate-100'}`,
+      style: JA_LABEL_STYLE
+    }, rewards.map((r, i) => React.createElement(React.Fragment, {
+      key: i
+    }, i ? '・' : '', jaWrap(giftRewardText(r))))), React.createElement("span", {
+      className: `shrink-0 whitespace-nowrap text-[11px] font-black ${phase === 'today' ? 'text-[#fde047]' : 'text-slate-500'} ${phase === 'next' ? 'max-[359px]:hidden' : ''}`
+    }, phase === 'today' ? '今日' : phase === 'done' ? '受取済み' : 'これから'));
+  })), React.createElement("p", {
+    className: "mt-1.5 text-[11px] font-bold leading-snug text-slate-400",
+    style: JA_LABEL_STYLE
+  }, jaWrap('7日目の次は1日目に戻ります')));
   const openGiftBox = () => {
     setGiftTab('unclaimed');
     setGameState('GIFT_BOX');
@@ -354945,21 +354953,24 @@ function MonsterHeroGame() {
       },
       role: "dialog",
       "aria-modal": "true",
-      "aria-label": "ログインボーナス一覧"
+      "aria-label": "ログインボーナス一覧",
+      onClick: () => setShowLoginBonusList(false)
     }, React.createElement("div", {
-      className: "w-full max-w-sm rounded-3xl border-2 border-amber-300/70 bg-gradient-to-b from-indigo-950 to-slate-950 p-5 shadow-2xl"
+      "data-login-bonus-list": true,
+      className: "w-full max-w-sm rounded-[22px] border-2 border-amber-300/70 bg-slate-950 p-4 shadow-2xl",
+      onClick: e => e.stopPropagation()
     }, React.createElement("div", {
-      className: "flex items-center gap-2 mb-3"
-    }, React.createElement(Sparkles, {
-      size: 20,
-      className: "text-amber-300"
-    }), React.createElement("h2", {
-      className: "text-base font-black text-amber-200"
-    }, "ログインボーナス")), renderLoginBonusList(loginBonusTodayDay), React.createElement("button", {
-      onClick: () => setShowLoginBonusList(false),
-      className: "w-full mt-4 min-h-[48px] rounded-xl bg-slate-700 text-white font-black text-sm active:scale-[.98]"
-    }, "閉じる"))), loginBonusPopup && onboarded && !onboardingPreview && !loginBonusGuideBusy && loginBonusGuideClear && React.createElement("div", {
-      className: "fixed inset-0 flex items-center justify-center p-5",
+      className: "-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3 text-center"
+    }, React.createElement("h2", {
+      className: "text-[16px] font-black text-amber-100"
+    }, "ログインボーナス"), React.createElement("div", {
+      className: "mt-0.5 text-[11px] font-bold text-amber-300/80"
+    }, "毎日1回・ギフトボックスへ届きます")), renderLoginBonusList(loginBonusTodayDay), React.createElement("div", {
+      className: "mt-3"
+    }, React.createElement(ModalCloseButton, {
+      onClick: () => setShowLoginBonusList(false)
+    })))), loginBonusPopup && onboarded && !onboardingPreview && !loginBonusGuideBusy && loginBonusGuideClear && React.createElement("div", {
+      className: "fixed inset-0 flex overflow-y-auto p-4",
       style: {
         zIndex: 60000,
         backgroundColor: 'rgba(2,6,23,.88)'
@@ -354968,33 +354979,45 @@ function MonsterHeroGame() {
       "aria-modal": "true",
       "aria-label": "ログインボーナス"
     }, React.createElement("div", {
-      className: "w-full max-w-sm rounded-3xl border-2 border-amber-300 bg-gradient-to-b from-indigo-950 to-slate-950 p-6 text-center shadow-2xl"
-    }, React.createElement(Sparkles, {
-      size: 46,
-      className: "mx-auto mb-3 text-amber-300"
-    }), React.createElement("h2", {
-      className: "text-2xl font-black text-amber-200"
-    }, "ログインボーナス"), React.createElement("p", {
-      className: "mt-3 text-sm font-black text-white"
-    }, loginBonusPopup.day, "日目のログインボーナスを獲得しました！"), React.createElement("div", {
-      className: "my-3 space-y-1.5"
-    }, loginBonusPopup.rewards.map((reward, i) => React.createElement("div", {
-      key: i,
-      className: "rounded-xl bg-black/35 px-3 py-2 font-black text-cyan-200 break-words"
-    }, giftRewardText(reward)))), renderLoginBonusList(loginBonusPopup.day), React.createElement("p", {
-      className: "text-xs text-slate-300 mt-3"
-    }, "報酬はギフトボックスへ送られました。"), React.createElement("div", {
-      className: "mt-5 grid grid-cols-2 gap-2"
-    }, React.createElement("button", {
+      "data-login-bonus-popup": true,
+      className: "m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"
+    }, React.createElement("div", {
+      className: "-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"
+    }, React.createElement("h2", {
+      className: "text-[16px] font-black text-amber-100"
+    }, "ログインボーナス"), React.createElement("div", {
+      className: "mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]"
+    }, loginBonusPopup.day, React.createElement("small", {
+      className: "ml-0.5 text-[13px] text-amber-200"
+    }, "日目"))), React.createElement("div", {
+      className: "mb-3 space-y-1.5"
+    }, loginBonusPopup.rewards.map((reward, i) => {
+      const text = giftRewardText(reward);
+      const cut = text.lastIndexOf(' ×');
+      const name = cut > 0 ? text.slice(0, cut) : text;
+      const amount = cut > 0 ? text.slice(cut + 1) : '';
+      return React.createElement("div", {
+        key: i,
+        className: "flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5"
+      }, React.createElement("span", {
+        className: "min-w-0 text-left text-[13px] font-black leading-tight text-white",
+        style: JA_LABEL_STYLE
+      }, name), amount && React.createElement("b", {
+        className: "shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]"
+      }, amount));
+    })), renderLoginBonusList(loginBonusPopup.day), React.createElement("div", {
+      className: "mt-3 grid grid-cols-2 gap-2"
+    }, React.createElement(PlateButton, {
+      thin: true,
+      wide: true,
+      onClick: () => setLoginBonusPopup(null)
+    }, "閉じる"), React.createElement(PlateButton, {
+      wide: true,
       onClick: () => {
         setLoginBonusPopup(null);
         openGiftBox();
-      },
-      className: "min-h-[48px] rounded-xl bg-cyan-600 px-2 text-sm font-black text-white"
-    }, "ギフトを確認"), React.createElement("button", {
-      onClick: () => setLoginBonusPopup(null),
-      className: "min-h-[48px] rounded-xl bg-slate-700 px-2 text-sm font-black text-white"
-    }, "閉じる")))), gameState === 'MB_MANAGEMENT' && (() => {
+      }
+    }, "ギフトを確認")))), gameState === 'MB_MANAGEMENT' && (() => {
       const managementLink = (shape, tone, pic, name, label, desc, onClick, rest = {}) => React.createElement(PlaceTile, _extends({
         tone: tone,
         shape: shape,
@@ -367479,48 +367502,56 @@ function MonsterHeroGame() {
         className: "shrink-0 pr-5"
       }, helpNewBadge))))), cat && topic && React.createElement("div", {
         className: "space-y-3.5 pb-2"
-      }, renderHelpBlocks(topic.blocks, cat.color), topic.launch === 'quickGuides' && typeof QUICK_GUIDE_REPLAYS === 'object' && React.createElement("div", {
+      }, React.createElement("h3", {
+        "data-help-topic-head": true,
+        className: "border-l-4 pl-2.5 text-[16px] font-black leading-snug text-white",
+        style: {
+          borderLeftColor: cat.color,
+          ...JA_LABEL_STYLE
+        }
+      }, jaWrap(topic.title)), renderHelpBlocks(topic.blocks, cat.color), topic.launch === 'quickGuides' && typeof QUICK_GUIDE_REPLAYS === 'object' && React.createElement("div", {
         "data-quick-guide-replays": true,
         className: "grid gap-2"
-      }, [['g1', '🎓 クイックの案内をもう1度見る'], ['g2', '🎓 AUTO設定の案内をもう1度見る'], ['g3', '🎓 裏周回の案内をもう1度見る']].map(([id, label]) => React.createElement("button", {
+      }, [['g1', 'クイックの案内をもう1度見る'], ['g2', 'AUTO設定の案内をもう1度見る'], ['g3', '裏周回の案内をもう1度見る']].map(([id, label]) => React.createElement("button", {
         key: id,
         type: "button",
         "data-quick-guide-replay": id,
         onClick: () => setQuickGuideReplay(id),
-        className: "w-full rounded-2xl py-3 text-[12px] font-black text-black active:scale-95",
-        style: {
-          backgroundColor: cat.color
-        }
+        className: "mhg-plate thin wide"
       }, label))), topic.launch === 'battleTutorial' && React.createElement("div", {
         className: "space-y-2",
         "data-battle-tutorial-launch": true
-      }, React.createElement("button", {
+      }, React.createElement("div", null, React.createElement("button", {
         "data-battle-tutorial-launch-first": true,
         onClick: () => startBattleTutorial('HOME', 'first'),
-        className: "w-full rounded-2xl py-3.5 text-[12px] font-black text-black active:scale-95",
-        style: {
-          backgroundColor: cat.color
-        }
-      }, "🎓 初めの1戦(カードを出して勝つまで)"), React.createElement("button", {
+        className: "mhg-plate wide"
+      }, "初めの1戦 ▶"), React.createElement("p", {
+        className: "text-center text-[11px] font-bold text-slate-400"
+      }, "カードを出して勝つまで")), React.createElement("div", null, React.createElement("button", {
         "data-battle-tutorial-launch-more": true,
         onClick: () => startBattleTutorial('HOME', 'more'),
-        className: "w-full rounded-2xl py-3.5 text-[12px] font-black text-black active:scale-95",
-        style: {
-          backgroundColor: cat.color
-        }
-      }, "🎓 つづきのれんしゅう(バトルのいろいろな仕組み)"), React.createElement("button", {
+        className: "mhg-plate thin wide"
+      }, "つづきのれんしゅう"), React.createElement("p", {
+        className: "text-center text-[11px] font-bold text-slate-400"
+      }, "バトルのいろいろな仕組み")), React.createElement("button", {
         "data-battle-tutorial-launch-all": true,
         onClick: () => startBattleTutorial('HOME'),
-        className: "w-full rounded-2xl border border-white/15 bg-slate-900 py-3 text-[12px] font-black text-slate-100 active:scale-95"
-      }, "🎓 れんしゅうを最初から全部通す")), nextTopic && React.createElement("div", {
+        className: "mhg-plate thin wide"
+      }, "最初から全部通す")), nextTopic && React.createElement("div", {
         className: "pt-1 flex"
       }, React.createElement("button", {
+        type: "button",
         onClick: () => setHelpTopicId(nextTopic.id),
-        className: "min-h-[48px] flex-1 rounded-2xl py-3 text-[11px] font-black text-black active:scale-95 truncate px-2",
+        className: "mhg-plate thin wide",
         style: {
-          backgroundColor: cat.color
+          whiteSpace: 'normal',
+          lineHeight: 1.3,
+          paddingTop: 8,
+          paddingBottom: 8
         }
-      }, "次: ", nextTopic.title)))), React.createElement("footer", {
+      }, React.createElement("span", {
+        style: JA_LABEL_STYLE
+      }, "次: ", nextTopic.title, " ▶"))))), React.createElement("footer", {
         className: "shrink-0 px-4 py-1 bg-slate-900 border-t border-white/10 text-center"
       }, React.createElement("button", {
         "aria-label": "",
