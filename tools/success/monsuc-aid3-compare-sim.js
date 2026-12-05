@@ -25,7 +25,7 @@ const RUNS = Math.max(1, Number(opt('--runs', 20)) || 20);
 const SHARES = String(opt('--shares', '')).split(';').filter(Boolean);
 const ONLY = opt('--aid', 'mua,atsu,kiki').split(',');
 
-const SHARES_SRC = 'shares: Object.freeze([1, 0.45, 0.25])';
+const SHARES_SRC = 'shares: Object.freeze([1, 0.35, 0.15])';
 const coreOf = (shares) => {
   let src = fs.readFileSync(CORE, 'utf8');
   if (!src.includes('aidSkill3') || !src.includes('atsuArrange3')) throw new Error('芯に声援・一撃(#8717)と あつ流アレンジ(#8713)の両方が入っていない');

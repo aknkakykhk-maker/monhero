@@ -8653,3 +8653,20 @@ songId `light_player`・`light_player_short`・`tsuki_ga_michiru_mae_ni`・`tsuk
 - **おっくせんまん版の超高難易度化(2026-11-19)**: 当初は自動のまま Lv.7/9/13/19/25・HELL 46 で作ったが、あっくん指示「おっくせんまんを超絶むずかしく。ただしマスター45以上、ヘル65以上ぐらい」で作り直した。`rhythm-chart-tune.js` で5難易度の目標レベル(11/15/22/31/48)を指定して80通り比べ、`chartIntensity:'extreme'`＋`masterDensity:1.2`(registry の `dr_wily_stage_1_okkussenman`)を採用。実測 Lv.10/14/21/34/48、ノーツ 370/453/621/769/935。challengeFactor は書いていない(測り方は変えない)。EXPERT の帯の中1件は、ホールドの位置だけを右へずらして解消(時刻・種類・ノーツ数は不変)
 - **HELL(おっくせんまん版)**: variant 1＋`hellDensity:1.3`(`rhythm-hell-mix.js` の曲の設定。1.5 でも同じ譜面になり飽和していた)。Lv.67・864ノーツ。モンスター4個・見分けにくい0・水平クロス0・帯の中0・横持ちシミュレート押せない0(地上だけのシミュレートでは押せない1件が残る。高密度ゆえで、実プレイ側のシミュレートは0)
 - ワイリー版の譜面・レベル・データには一切触っていない(関係ファイルのハッシュと、ランタイムの譜面ブロックのバイト比較で不変を確認)
+
+## 新曲 Thunderbolt・Almagest(2026-12-05・ボス曲・台帳 r1205-001)
+
+社長「両方ボス曲」「白い方が上位ボス」= Almagest(白いロボのジャケット)を Thunderbolt(金の龍)より上にする(HELL・各難易度とも)。
+2曲とも LAMIA・3y3s・NNRT と同じ流れの速さの演出(`THUNDERBOLT_SCROLL_FX`・`ALMAGEST_SCROLL_FX`)つき。作業の記録: `docs/progress/beat/thunderbolt-almagest-2026-12-05/`
+
+- **テンポ**: thunderbolt 188.004 BPM・4拍子・拍の頭 280ms(頭に無音 +1000ms)。almagest 178.028 BPM・4拍子・拍の頭 18.6ms(無音なし)。
+  どちらも自動の値が ±15ms でいちばん乗った(thunderbolt 79%・半分 51%・3/4 43%／almagest 62%・半分 49%・3/4 51%)。
+  最初は2曲とも2秒の無音を足したが、最初のノーツが3秒を超えた(rhythm-song-challenge-check)ので、Thunderbolt は1秒・Almagest は0秒にした
+- **歯ごたえ(thunderbolt)**: 音の粒が多く、`chartIntensity:'strong'` や EXPERT・MASTER の `mild` で MASTER が 49〜52 に跳び、帯の割合の決まりも外れた。
+  `masterDensity:1.2`(MASTER だけ拾う音を増やす)にとどめ、`handFinish:'smooth'`(MASTER の交差 19→0)
+- **歯ごたえ(almagest)**: 拍の所に音が無い拍が多い曲(beat-weak)で、自動のままだと Lv.8/10/13/25/30 と Thunderbolt より下だった。上位にするため
+  `chartIntensity:'extreme'`・`challengeFactor:1.45`。extreme のままだと EASY・NORMAL の最短が84ms・片手の続き7と初めての人に厳しすぎたので
+  `chartIntensityByDifficulty:{EASY:'strong',NORMAL:'strong'}` でやわらげ、challengeFactor で EASY を Thunderbolt より上(11)に寄せた。`handFinish:'smooth'`(EXPERT の交差 13→0)。
+  MASTER は公開曲の最高(Reason 53)を超えない所まで
+- **HELL**: thunderbolt は variant 0・`hellDensity:0.9`(社長の選択・案B「格下のボスと分かる差」。量そのままだと Lv.69)。almagest は variant 1・`hellDensity:1.2`(1.4・1.5 や両手の小節 `phrases` を足しても同じ譜面で飽和していた)
+- **難易度(2026-12-05 社長「B」)**: Thunderbolt Lv.10/12/18/28/39・HELL 62、Almagest Lv.11/15/22/38/53・HELL 73。Almagest の HELL は量を増やしても 73 で頭打ち

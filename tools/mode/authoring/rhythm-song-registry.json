@@ -2377,6 +2377,49 @@
     "source": "detected"
    },
    "handFinish": "smooth"
+  },
+  "thunderbolt": {
+   "flowPlacement": true,
+   "audio": "monster-hero/audio/bgm-thunderbolt.mp3",
+   "chartRevision": 44,
+   "audioSha256": "83edd9692808bfe3076e9276728c056cf3f504827668ab4c0f887e4aec92c304",
+   "durationMs": 123951,
+   "analyzedTiming": {
+    "bpm": 188.004,
+    "beatZeroMs": 280,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "sustainScale": {
+    "EXPERT": 0.75
+   },
+   "masterDensity": 1.2,
+   "handFinish": "smooth"
+  },
+  "almagest": {
+   "flowPlacement": true,
+   "audio": "monster-hero/audio/bgm-almagest.mp3",
+   "chartRevision": 44,
+   "audioSha256": "38b066f6627f5fdfb3b94493640a25e9c338571fe3c2b68472325c32b27046c6",
+   "durationMs": 99840,
+   "analyzedTiming": {
+    "bpm": 178.028,
+    "beatZeroMs": 18.6,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "chartIntensity": "extreme",
+   "challengeFactor": 1.45,
+   "chartIntensityByDifficulty": {
+    "EASY": "strong",
+    "NORMAL": "strong"
+   },
+   "handFinish": "smooth",
+   "sustainScale": {
+    "EXPERT": 0.85
+   }
   }
  }
 }

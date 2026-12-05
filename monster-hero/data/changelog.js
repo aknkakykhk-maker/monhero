@@ -44,6 +44,15 @@ const CHANGELOG = [
       '見た目だけの変更で、叩くタイミングは変わりません。マルチの観戦でも同じように見えます。',
     ],
   },
+  {
+    date: "2026-12-05 10:32", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3', helpId:'success-aid-skills', title:'あつと育てると、弟子のモンスターも育つようになりました',
+    items:[
+      'あつの育成では、始める前の確かめの画面で、編成から1人を弟子に選べます。選ばなければ、育てるモンスターの得意に合うモンスターが弟子になります',
+      '弟子が来ているトレーニングをするたびに弟子Lvが上がり、弟子がいるトレーニングの上がる量が増えていきます。弟子Lvは名前の横に出ます',
+      '弟子Lv10で相棒になり、いつでも友情タッグになります',
+      'あわせて、あつ流アレンジで一緒に上がる2つの能力の伸びと、「朝の積み重ね」の効き始め(3回目から)を見直しました。編成のモンスターが1人も来ていないトレーニングは、伸びが少し下がります',
+    ],
+  },
   // 助手を選ぶ画面の特色・詳細ページ、あつ流アレンジの残り回数(2026-12-05 社長 r1205-017)
   {
     date: "2026-12-05 10:30", type:'update', group:'success', status:'new', helpId:'success-aid-skills',
@@ -63,6 +72,33 @@ const CHANGELOG = [
       '助手ごとに違うのは、どのトレーニングで何がいっしょに上がるかの並びです。組み合わせは、助手を選ぶ画面で確かめられます。',
       'ききの「🔥 一撃入魂」は、そのトレーニングで上がる能力全ての伸びが1.95倍になりました。いっしょに上がる能力も大きく伸びます。',
     ],
+  },
+  // 新曲「Thunderbolt」「Almagest」(2026-12-05 社長・台帳 r1205-001。どちらもボス曲で Almagest が上位・流れの速さが変わる譜面。ビートP500・HELL あり)
+  {
+    date: "2026-12-05 09:12", type:'content', group:'rhythm', status:'new',
+    title:'新曲「Almagest」を追加しました',
+    image:'images/song-art/almagest.jpg?v=334001de7163',
+    items:[
+      'モンヒロビートに「Almagest」（1分40秒・BPM 178）を追加しました。',
+      '同時に入った「Thunderbolt」よりさらに手ごわい、上位のボス曲です。流れてくるノーツが曲に合わせて止まったり、戻ったり、速さが変わったりします。',
+      'レベルは EASY Lv.11 ／ NORMAL Lv.15 ／ HARD Lv.22 ／ EXPERT Lv.38 ／ MASTER Lv.53 ／ HELL Lv.73 です。',
+      'ノーツ数は 255 ／ 315 ／ 381 ／ 526 ／ 588 ／ 613 です。',
+      'この曲はビートP500で買って遊びます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_almagest_v1', type:'content' },
+  },
+  {
+    date: "2026-12-05 09:12", type:'content', group:'rhythm', status:'new',
+    title:'新曲「Thunderbolt」を追加しました',
+    image:'images/song-art/thunderbolt.jpg?v=4cb2348d659a',
+    items:[
+      'モンヒロビートに「Thunderbolt」（2分4秒・BPM 188）を追加しました。',
+      '流れてくるノーツが曲に合わせて止まったり、速さが変わったりするボス曲の譜面です。',
+      'レベルは EASY Lv.10 ／ NORMAL Lv.12 ／ HARD Lv.18 ／ EXPERT Lv.28 ／ MASTER Lv.39 ／ HELL Lv.62 です。',
+      'ノーツ数は 281 ／ 322 ／ 444 ／ 522 ／ 641 ／ 656 です。',
+      'この曲はビートP500で買って遊びます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_thunderbolt_v1', type:'content' },
   },
   // 画面を切り替えたときの絵の表示(2026-12-05 台帳 r1205-010 案A。裏の先読みが回線を取り合っていた)
   {
@@ -165,11 +201,11 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-04 20:47", seenAliases:['update-btpnd2'], type:'update', group:'rhythm', title:'曲選びのジャンルに「ボス曲」が入りました', status:'new',
+    date: "2026-12-04 20:47", seenAliases:['update-btpnd2','update-cji1z6'], type:'update', group:'rhythm', title:'曲選びのジャンルに「ボス曲」が入りました', status:'new',
     items:[
       'モンヒロビートの曲選びで「ジャンル」を押すと、「ボス曲」を選べるようになりました。',
       'ボス曲は、ノーツが止まる・速さが変わる・戻るなどの仕掛けがある曲や、とくに手ごわい曲です。',
-      'いまのボス曲は Sheriruth ／ Grievous Lady ／ Evans ／ LAMIA ／ 3y3s ／ NNRT ／ ヒューマノイド ／ FREEDOM DiVE↓ ／ ANiMA です。',
+      'いまのボス曲は Sheriruth ／ Grievous Lady ／ Evans ／ LAMIA ／ 3y3s ／ NNRT ／ ヒューマノイド ／ FREEDOM DiVE↓ ／ ANiMA ／ Thunderbolt ／ Almagest です。',
       '「ALL」に戻すと、今までどおり遊べる曲が全部並びます。',
     ],
   },

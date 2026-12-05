@@ -44,7 +44,7 @@ for (let i = 1; i <= 4; i++) {
   if (!x.out.ok) { bad(`${i}回目のトレーニングが通らない`); break; }
   if (i <= 3 && (!x.out.arrange || x.state.arrN !== i)) bad(`${i}回目で入れ替えが効かない・arrN が ${i} でない`);
   if (i === 4 && (x.out.arrange || x.state.arrN !== 3)) bad('4回目の入れ替えが効いてしまう');
-  if (x.state.trainXp['train:pow'] !== 2 * i - 1) bad('トレーニングLvの経験がもとの札(ちから)に入っていない(特色「朝の積み重ね」で 1・3・5・7)');
+  if (x.state.trainXp['train:pow'] !== [0, 1, 2, 4, 6][i]) bad('トレーニングLvの経験がもとの札(ちから)に入っていない(特色「朝の積み重ね」は3回目から +1 で 1・2・4・6)');
   s = x.state;
 }
 // 特色「朝の積み重ね」
@@ -53,11 +53,15 @@ for (let i = 1; i <= 4; i++) {
   if (o.trainXp['train:pow'] !== 2) bad('印の無い育成で、トレーニングLvの経験が1ずつでない');
   if (SUC.atsuT(off) !== null || SUC.atsuT(on) !== SUC.AX3.atsu || SUC.atsuT(mua) !== null) bad('特色の効く育成が「印のある あつ」だけになっていない');
   const g = (st, k) => Object.values(SUC.preview(st, { kind: 'train', stat: k }).gain).reduce((t, v) => t + v, 0); // その札の伸びの合計(1つずつだと丸めで同じに見える)
-  if (!(g(on, 'wise') > g(off, 'wise') && g(on, 'tough') > g(off, 'tough'))) bad('かしこさ・丈夫さのトレーニングが伸びやすくなっていない');
-  if (!(g(on, 'pow') < g(off, 'pow') && g(on, 'eva') < g(off, 'eva'))) bad('ちから・回避のトレーニングが伸びにくくなっていない');
+  // 弟子入りの「ひとりの練習 −15%」が重ならないよう、アシモンのいない札は −15% を戻して比べる
+  const pv = SUC.peek(on); const solo = (k) => (pv.cards[`train:${k}`].members.length === 0 ? (1 - SUC.DISCIPLE.solo) : 1);
+  const gO = (k) => g(on, k); const gF = (k) => g(off, k) * solo(k);
+  const near = (a, b) => Math.abs(a - b) <= Math.max(1, b * 0.03);
+  if (!(gO('wise') > gF('wise') && gO('tough') > gF('tough'))) bad('かしこさ・丈夫さのトレーニングが伸びやすくなっていない');
+  if (!(gO('pow') < gF('pow') && gO('eva') < gF('eva'))) bad('ちから・回避のトレーニングが伸びにくくなっていない');
   // r1205-013 から印のある あつは組み合わせ(いっしょに上がる能力)が切と違うので、主の能力の伸びだけを比べる
   const gm = (st, k) => SUC.preview(st, { kind: 'train', stat: k }).gain[k] || 0;
-  if (!(gm(on, 'life') === gm(off, 'life') && gm(on, 'hit') === gm(off, 'hit'))) bad('ライフ・命中のトレーニングの伸びが変わってしまう');
+  if (!(near(gm(on, 'life'), gm(off, 'life') * solo('life')) && near(gm(on, 'hit'), gm(off, 'hit') * solo('hit')))) bad('ライフ・命中のトレーニングの伸びが変わってしまう');
   const ax = mk({ aidSkill3: true, atsuArrange3: true });
   if ('ax3' in ax || SUC.ax3Can(ax) !== null) bad('あつの育成が声援・一撃の項目(ax3)を持ってしまう');
 }
@@ -71,6 +75,34 @@ if (out !== undefined) {
   if (SUC.preview(withP('bitter', 2), { kind: 'train', stat: 'pow', arr: ARR, call: out }).arrange.call !== null) bad('約束していないのに呼べてしまう');
   const inCard = team6.members[0];
   if (inCard !== undefined && SUC.preview(withP('good', 2), { kind: 'train', stat: 'pow', arr: ARR, call: inCard }).arrange.call !== null) bad('札にいる子を呼べてしまう');
+}
+// 弟子入り(r1205-018 追記1): はじめに1人・一緒にトレーニングで Lv +1・最大で相棒(友情タッグ)・ひとりの練習は −15%・印の無い育成には無い
+{
+  if (!on.ds || !Number.isInteger(on.ds.i) || on.ds.lv !== 0) bad('印のある育成のはじめに弟子(ds)が無い');
+  if ('ds' in off || 'ds' in mua || SUC.dscOf(off) !== null || SUC.dscOf(mua) !== null) bad('印の無い育成・みゅあに弟子が付いてしまう');
+  if (mk({ atsuArrange3: true, disciple: 4 }).ds.i !== 4) bad('選んだ弟子にならない');
+  if (mk({ atsuArrange3: true, disciple: 9 }).ds.i !== on.ds.i) bad('おかしな番号のとき、おすすめの弟子にならない');
+  const v = SUC.peek(on); const di = on.ds.i;
+  const withK = Object.keys(v.cards).find(k => v.cards[k].members.includes(di));
+  const noK = Object.keys(v.cards).find(k => !v.cards[k].members.includes(di) && v.cards[k].members.length > 0);
+  if (withK) {
+    const st = withK.split(':')[1];
+    const x = SUC.act({ ...on, acted: false }, { kind: 'train', stat: st });
+    if (x.state.ds.lv !== 1 || !x.out.dsc || x.out.dsc.lv !== 1) bad('弟子と一緒にトレーニングしても Lv が上がらない');
+    const lv9 = { ...JSON.parse(JSON.stringify(on)), ds: { i: di, lv: 9 } };
+    const y = SUC.act({ ...lv9, acted: false }, { kind: 'train', stat: st });
+    if (y.state.ds.lv !== 10 || !y.out.dsc.max) bad('Lv10 で相棒にならない');
+    const z = SUC.act({ ...y.state, acted: false, turn: lv9.turn }, { kind: 'train', stat: st });
+    if (z.state.ds.lv !== 10) bad('Lv10 より上がってしまう');
+    const c10 = SUC.cardMult({ ...lv9, ds: { i: di, lv: 10 } }, v.cards[withK]); const c0 = SUC.cardMult(on, v.cards[withK]);
+    if (!(c10.add > c0.add) || !c10.tags.includes(di)) bad('相棒の札で上がる量が増えない・友情タッグにならない');
+  }
+  if (noK) { const x = SUC.act({ ...on, acted: false }, { kind: 'train', stat: noK.split(':')[1] }); if (x.state.ds.lv !== 0 || x.out.dsc) bad('弟子がいない札で Lv が上がってしまう'); }
+  const emptyK = Object.keys(v.cards).find(k => v.cards[k].members.length === 0);
+  if (emptyK && !(SUC.cardMult(on, v.cards[emptyK]).add < SUC.cardMult(off, v.cards[emptyK]).add)) bad('アシモンのいない札(ひとりの練習)が −15% になっていない');
+  const r = SUC.restore({ ...JSON.parse(JSON.stringify(on)), ds: { i: 3, lv: 7 } }); if (!r || r.ds.i !== 3 || r.ds.lv !== 7) bad('読み直しで弟子が戻らない');
+  const r2 = SUC.restore({ ...JSON.parse(JSON.stringify(on)), ds: 'x' }); if (!r2 || r2.ds.lv !== 0 || r2.ds.i !== on.ds.i) bad('壊れた弟子の保存が、おすすめの子・Lv 0 にならない');
+  const r3 = SUC.restore({ ...JSON.parse(JSON.stringify(on)), ds: { i: 1, lv: 99 } }); if (!r3 || r3.ds.lv !== 10) bad('弟子の Lv が上限で止まらない');
 }
 // 読み直し
 const saved = JSON.parse(JSON.stringify(s));

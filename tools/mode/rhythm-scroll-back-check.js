@@ -49,6 +49,8 @@ let diffs=0,checked=0;
 for(const tb of tables)for(const travel of Object.values(TRAVEL)){
   old.set(tb.changes,travel);R.rhythmScrollSet(tb.changes,travel);
   if(R.RHYTHM_SCROLL.back)continue; // 戻る表(新しい表)は直す前の計算と比べられないので外す
+  // だんだん変える(LERP・GLIDE)を持つ表も、直す前の計算は読めないので外す(2026-12-05 Thunderbolt: 戻らないが ease・rush(peak) を使う初めての表)
+  if(tb.changes&&tb.changes.some(r=>r[1]==='LERP'||r[1]==='GLIDE'))continue;
   const first=tb.changes&&tb.changes.length?Number(tb.changes[0][0]):0;
   for(let t=first-3000;t<first+6000;t+=7){
     checked++;

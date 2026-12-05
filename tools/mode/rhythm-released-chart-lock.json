@@ -496,6 +496,16 @@
   "nnrt/hard": "18bc198823cfe8cb",
   "nnrt/expert": "5fb8573312472045",
   "nnrt/master": "f033b161755770d6",
+  "thunderbolt/easy": "397d90f9e6b5e712",
+  "thunderbolt/normal": "f594e03b226fa09c",
+  "thunderbolt/hard": "358962210da2ba42",
+  "thunderbolt/expert": "13b68a81c8c766ed",
+  "thunderbolt/master": "c470642acb361eb6",
+  "almagest/easy": "6dc3d4d9d4abaffe",
+  "almagest/normal": "33ba6cd72f35eedb",
+  "almagest/hard": "27e83a25ce95ea29",
+  "almagest/expert": "41a012a089e76dc1",
+  "almagest/master": "58444a626ff0c4b3",
   "zenbu_hissatsuwaza/easy": "07f646677627ba53",
   "zenbu_hissatsuwaza/normal": "1d1fcd2a2e216f28",
   "zenbu_hissatsuwaza/hard": "1a984063bd072fb0",
@@ -610,6 +620,8 @@
   "reason_short/hell": "79458291511f0fe4",
   "three_y_three_s/hell": "86de881618dc56b8",
   "nnrt/hell": "5446bdca1c24e527",
+  "thunderbolt/hell": "54a701515fc12099",
+  "almagest/hell": "0132e625ec91f87f",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
   "megalovania_smash/hell": "2ba3b2a5cd05b394"
@@ -1475,6 +1487,24 @@
     "nnrt/expert",
     "nnrt/master",
     "nnrt/hell"
+   ]
+  },
+  {
+   "at": "2026-12-05 09:13",
+   "reason": "新曲 Thunderbolt・Almagest を公開(台帳 r1205-001 追記1・社長「B」)",
+   "changed": [
+    "thunderbolt/easy",
+    "thunderbolt/normal",
+    "thunderbolt/hard",
+    "thunderbolt/expert",
+    "thunderbolt/master",
+    "almagest/easy",
+    "almagest/normal",
+    "almagest/hard",
+    "almagest/expert",
+    "almagest/master",
+    "thunderbolt/hell",
+    "almagest/hell"
    ]
   }
  ]
