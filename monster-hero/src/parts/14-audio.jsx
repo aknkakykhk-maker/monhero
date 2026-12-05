@@ -232,6 +232,10 @@ const Audio_ = (() => {
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
+    "audio/bgm-nv-forgotten-tombs.mp3": "ad90fb6471d5",
+    "audio/bgm-nv-insistent.mp3": "ebf1849e1325",
+    "audio/bgm-nv-iswear.mp3": "11c16dbee3ba",
+    "audio/bgm-nv-snowfall.mp3": "89c98c7275d8",
     "audio/bgm-only-my-railgun.mp3": "62fb741fe3f1",
     "audio/bgm-pandora-boss-beat.mp3": "b70636c619b2",
     "audio/bgm-pandora-boss-remix.mp3": "0faa4d713fdc",
@@ -279,6 +283,16 @@ const Audio_ = (() => {
     "audio/bgm-wrath-of-the-thorn-king.mp3": "d1ea326a4ee2",
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
+    "audio/nv-amb-blizzard.mp3": "7bfea5f641ff",
+    "audio/nv-amb-boil.mp3": "80ad8b27dbcc",
+    "audio/nv-amb-draft.mp3": "a3b4300f43ad",
+    "audio/nv-amb-drip.mp3": "d8671e933514",
+    "audio/nv-amb-dungeon.mp3": "68c80827c157",
+    "audio/nv-amb-fire.mp3": "ad05c212e8ac",
+    "audio/nv-amb-hollow.mp3": "6b9260c705a8",
+    "audio/nv-amb-wall-wind.mp3": "9b51d236e3b2",
+    "audio/nv-amb-wind-soft.mp3": "9a3dd5b5665d",
+    "audio/nv-amb-wind.mp3": "765781f9e9d8",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-bt-blade-1.mp3": "97cf36993d66",
     "audio/se-bt-blade-2.mp3": "e8e24a090a2a",
@@ -320,6 +334,8 @@ const Audio_ = (() => {
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
     "audio/se-xmas-glass-break.mp3": "0ed694ed6846",
+    "audio/se-xmas-gust.mp3": "35524a0cb585",
+    "audio/se-xmas-heartbeat-slow.mp3": "3c94c9fc8353",
     "audio/se-xmas-knock-heavy-1.mp3": "a1a1915c80f5",
     "audio/se-xmas-knock-heavy-2.mp3": "e03178e21240",
     "audio/se-xmas-knock-wood-1.mp3": "44a832b34110",
@@ -330,8 +346,13 @@ const Audio_ = (() => {
     "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
     "audio/se-xmas-novel-laugh.mp3": "3d471d7fc744",
     "audio/se-xmas-scream-distant.mp3": "bd1155aab31e",
+    "audio/se-xmas-steps-snow.mp3": "cecfda1716f1",
+    "audio/se-xmas-steps-wood-stairs.mp3": "ad14d2ba34a5",
+    "audio/se-xmas-steps-wood.mp3": "7fcd2506a2c5",
     "audio/se-xmas-swell-reverse.mp3": "cbe822989d65",
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
+    "audio/se-xmas-wind-gust-long.mp3": "616de60bc1ab",
+    "audio/se-xmas-wind-whistle.mp3": "9866200bea3e",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
   };
@@ -1498,7 +1519,8 @@ const Audio_ = (() => {
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
       // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
-      const NV_AMB_TRIM_DB = { blizzard: -5, kitchen: -4, room: -4, wind: -3.5, roomNight: -2.5, corridorNight: -2.5 };
+      //   r1205-055 ステップ2: 層を録音へ替え、素材の側で大きさをそろえたので、場所ごとの上げ下げは要らなくなった(合成のときの値は git の履歴)
+      const NV_AMB_TRIM_DB = {};
       const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       // 2026-11-28 r1126-093 追記4: 前の作りは -74〜-89dB と小さく、音の大半がスマホのスピーカーで出ない 300Hz より下だった(社長「無音になってる？」)。
       //   大きさを上げ、帯域を 400〜2000Hz 寄り(スピーカーで聞こえる高さ)へ移した。目安: 効果音の音量が初期値のとき、ボタンの音と同じくらいに聞こえる
@@ -1509,13 +1531,24 @@ const Audio_ = (() => {
       //   gale = 予告編の風(docs/progress/xmas-trailer/make/build9.sh: ピンクの雑音を 80〜500Hz に絞る)を、ゆっくり強まったり弱まったりさせた低い風の胴
       //   avalanche = 遠くの雪崩(45〜110 秒にまれに1回・低く長い地鳴り)/ roof = 屋根のきしみ(低く長い「ギ……」)/ floor = 廊下の床鳴り(短い「ギッ」が1〜2回)
       const NV_AMB_LAYERS = {
-        wind: ['wind', 'gale', 'avalanche-'], blizzard: ['blizzard', 'gale', 'avalanche-'], room: ['room'], fire: ['fire'], clock: ['clock'],
+        // 2026-12-05 台帳 r1205-055 ステップ2(社長「A」= 全場面へ): 合成の雑音でずっと鳴らしていた層を、CC0 の録音を輪にした層(rec:)へ替えた。
+        //   ずっと鳴る層は2つまで(曲・1回の効果音と合わせて同時に3つまでに収める)。ときどき1回鳴るきしみ・床鳴り・雪崩(合成)はそのまま残す。
+        //   素材の作り方は tools/battle/xmas-novel-sound-make.js(録音はどれも -27〜-37 LUFS。効果音の録音より小さい)
+        wind: ['rec:wind', 'avalanche-'], blizzard: ['rec:blizzard', 'rec:hollow-'], room: ['rec:draft'], fire: ['rec:fire'], clock: ['clock'],
         // r1129(社長「ずっと時計のカチカチ音なってるのが気になる。ストーリー上ひつようなとこだけにしたほうがいい」): 館の中の環境音からは時計の層を外し、
         //   時計に意味がある所だけ '…Clock' の物を使う(どこで使うかは 79-screen-xmas-novel.jsx の xmasNovelClockAt)
-        hall: ['fire-'], hallNight: ['storm', 'roof-'], hearth: ['fire'], stormIn: ['storm', 'gale-'],
-        hallClock: ['clock', 'fire-'], hallNightClock: ['clock', 'storm', 'roof-'], hearthClock: ['fire', 'clock-'],
-        roomNight: ['room-', 'storm', 'creak', 'roof-'], attic: ['wind-', 'gale-', 'creak', 'roof'], passage: ['hollow', 'drip'], kitchen: ['room', 'drip-'], snowCalm: ['wind-', 'gale-', 'avalanche-'],
-        corridor: ['room-', 'floor'], corridorNight: ['room-', 'storm', 'floor', 'roof-'],
+        hall: ['rec:fire'], hallNight: ['rec:wallWind', 'roof-'], hearth: ['rec:fire'], stormIn: ['rec:wallWind'],
+        hallClock: ['clock', 'rec:fire-'], hallNightClock: ['clock', 'rec:wallWind'], hearthClock: ['rec:fire', 'clock-'],
+        roomNight: ['rec:wallWind', 'creak'], attic: ['rec:hollow', 'creak'], passage: ['rec:dungeon', 'rec:drip'], kitchen: ['rec:draft-', 'rec:boil'], snowCalm: ['rec:windSoft', 'avalanche-'],
+        corridor: ['rec:draft-', 'floor'], corridorNight: ['rec:wallWind', 'floor'],
+        // ステップ1(3場面の試し)で使った名前。今は hall・snowCalm と同じ中身
+        hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
+      };
+      //  録音の環境音(輪にした mp3)
+      const NV_AMB_REC = {
+        fire: 'audio/nv-amb-fire.mp3', windSoft: 'audio/nv-amb-wind-soft.mp3', wind: 'audio/nv-amb-wind.mp3', blizzard: 'audio/nv-amb-blizzard.mp3',
+        wallWind: 'audio/nv-amb-wall-wind.mp3', draft: 'audio/nv-amb-draft.mp3', hollow: 'audio/nv-amb-hollow.mp3', dungeon: 'audio/nv-amb-dungeon.mp3',
+        drip: 'audio/nv-amb-drip.mp3', boil: 'audio/nv-amb-boil.mp3',
       };
       const layers = NV_AMB_LAYERS[kind] || [];
       // 柱時計のチク・タク(clock の層)だけは「時計の音」の口へ通す(2026-11-29 社長「ここの、ちっちっちっていってる音の音量が変わらない」:
@@ -1526,6 +1559,16 @@ const Audio_ = (() => {
       const every = (fn, lo, hi) => { const go = () => { if (nvAmb !== me) return; if (enabled) { try { fn(); } catch (e) {} } timers.push(setTimeout(go, lo + Math.random() * (hi - lo))); }; timers.push(setTimeout(go, lo * 0.5 + Math.random() * lo)); };
       layers.forEach((nameIn) => {
         const name = nameIn.replace(/-$/, ''); const out = layerOut(nameIn);
+        if (/^rec:/.test(name)) {
+          // 録音の層: 読めたら、輪にして途中のどこかから鳴らす(毎回同じ所から始まらないように)。読めなければ黙る
+          const src = NV_AMB_REC[name.slice(4)];
+          if (src) loadBuffer(src).then((buf) => {
+            if (nvAmb !== me || !buf || !enabled) return;
+            const p = new Tone.Player(buf); p.loop = true; p.connect(out); nodes.push(p);
+            p.start(undefined, Math.random() * Math.max(0, (buf.duration || 0) - 1));
+          }).catch(() => {});
+          return;
+        }
         if (name === 'wind' || name === 'blizzard' || name === 'room') {
           const n = new Tone.Noise(name === 'room' ? 'brown' : 'pink'); n.volume.value = name === 'blizzard' ? 4 : name === 'wind' ? 1 : 2;
           const f = new Tone.Filter({ frequency: name === 'blizzard' ? 900 : name === 'wind' ? 650 : 450, type: 'bandpass', Q: 0.7 });

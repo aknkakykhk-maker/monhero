@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1c95971c9c4f3102
+// generated-sha256: 25f00942e797a51f
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6640,6 +6640,10 @@ const Audio_ = (() => {
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
+    "audio/bgm-nv-forgotten-tombs.mp3": "ad90fb6471d5",
+    "audio/bgm-nv-insistent.mp3": "ebf1849e1325",
+    "audio/bgm-nv-iswear.mp3": "11c16dbee3ba",
+    "audio/bgm-nv-snowfall.mp3": "89c98c7275d8",
     "audio/bgm-only-my-railgun.mp3": "62fb741fe3f1",
     "audio/bgm-pandora-boss-beat.mp3": "b70636c619b2",
     "audio/bgm-pandora-boss-remix.mp3": "0faa4d713fdc",
@@ -6687,6 +6691,16 @@ const Audio_ = (() => {
     "audio/bgm-wrath-of-the-thorn-king.mp3": "d1ea326a4ee2",
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
+    "audio/nv-amb-blizzard.mp3": "7bfea5f641ff",
+    "audio/nv-amb-boil.mp3": "80ad8b27dbcc",
+    "audio/nv-amb-draft.mp3": "a3b4300f43ad",
+    "audio/nv-amb-drip.mp3": "d8671e933514",
+    "audio/nv-amb-dungeon.mp3": "68c80827c157",
+    "audio/nv-amb-fire.mp3": "ad05c212e8ac",
+    "audio/nv-amb-hollow.mp3": "6b9260c705a8",
+    "audio/nv-amb-wall-wind.mp3": "9b51d236e3b2",
+    "audio/nv-amb-wind-soft.mp3": "9a3dd5b5665d",
+    "audio/nv-amb-wind.mp3": "765781f9e9d8",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-bt-blade-1.mp3": "97cf36993d66",
     "audio/se-bt-blade-2.mp3": "e8e24a090a2a",
@@ -6728,6 +6742,8 @@ const Audio_ = (() => {
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
     "audio/se-xmas-glass-break.mp3": "0ed694ed6846",
+    "audio/se-xmas-gust.mp3": "35524a0cb585",
+    "audio/se-xmas-heartbeat-slow.mp3": "3c94c9fc8353",
     "audio/se-xmas-knock-heavy-1.mp3": "a1a1915c80f5",
     "audio/se-xmas-knock-heavy-2.mp3": "e03178e21240",
     "audio/se-xmas-knock-wood-1.mp3": "44a832b34110",
@@ -6738,8 +6754,13 @@ const Audio_ = (() => {
     "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
     "audio/se-xmas-novel-laugh.mp3": "3d471d7fc744",
     "audio/se-xmas-scream-distant.mp3": "bd1155aab31e",
+    "audio/se-xmas-steps-snow.mp3": "cecfda1716f1",
+    "audio/se-xmas-steps-wood-stairs.mp3": "ad14d2ba34a5",
+    "audio/se-xmas-steps-wood.mp3": "7fcd2506a2c5",
     "audio/se-xmas-swell-reverse.mp3": "cbe822989d65",
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
+    "audio/se-xmas-wind-gust-long.mp3": "616de60bc1ab",
+    "audio/se-xmas-wind-whistle.mp3": "9866200bea3e",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
   };
@@ -7906,7 +7927,8 @@ const Audio_ = (() => {
     try {
       const g = new Tone.Gain(0).connect(nvBusOf('amb') || seBus); nodes.push(g);
       // 場所ごとの基準の大きさ(dB)。環境音は背景なので効果音より小さく(-20dB より下)。大きすぎた吹雪・部屋・台所・風などを下げた(2026-11-29 社長「音量が1でもでかすぎる」)
-      const NV_AMB_TRIM_DB = { blizzard: -5, kitchen: -4, room: -4, wind: -3.5, roomNight: -2.5, corridorNight: -2.5 };
+      //   r1205-055 ステップ2: 層を録音へ替え、素材の側で大きさをそろえたので、場所ごとの上げ下げは要らなくなった(合成のときの値は git の履歴)
+      const NV_AMB_TRIM_DB = {};
       const gTop = Math.pow(10, (NV_AMB_TRIM_DB[kind] || 0) / 20);
       // 2026-11-28 r1126-093 追記4: 前の作りは -74〜-89dB と小さく、音の大半がスマホのスピーカーで出ない 300Hz より下だった(社長「無音になってる？」)。
       //   大きさを上げ、帯域を 400〜2000Hz 寄り(スピーカーで聞こえる高さ)へ移した。目安: 効果音の音量が初期値のとき、ボタンの音と同じくらいに聞こえる
@@ -7917,13 +7939,24 @@ const Audio_ = (() => {
       //   gale = 予告編の風(docs/progress/xmas-trailer/make/build9.sh: ピンクの雑音を 80〜500Hz に絞る)を、ゆっくり強まったり弱まったりさせた低い風の胴
       //   avalanche = 遠くの雪崩(45〜110 秒にまれに1回・低く長い地鳴り)/ roof = 屋根のきしみ(低く長い「ギ……」)/ floor = 廊下の床鳴り(短い「ギッ」が1〜2回)
       const NV_AMB_LAYERS = {
-        wind: ['wind', 'gale', 'avalanche-'], blizzard: ['blizzard', 'gale', 'avalanche-'], room: ['room'], fire: ['fire'], clock: ['clock'],
+        // 2026-12-05 台帳 r1205-055 ステップ2(社長「A」= 全場面へ): 合成の雑音でずっと鳴らしていた層を、CC0 の録音を輪にした層(rec:)へ替えた。
+        //   ずっと鳴る層は2つまで(曲・1回の効果音と合わせて同時に3つまでに収める)。ときどき1回鳴るきしみ・床鳴り・雪崩(合成)はそのまま残す。
+        //   素材の作り方は tools/battle/xmas-novel-sound-make.js(録音はどれも -27〜-37 LUFS。効果音の録音より小さい)
+        wind: ['rec:wind', 'avalanche-'], blizzard: ['rec:blizzard', 'rec:hollow-'], room: ['rec:draft'], fire: ['rec:fire'], clock: ['clock'],
         // r1129(社長「ずっと時計のカチカチ音なってるのが気になる。ストーリー上ひつようなとこだけにしたほうがいい」): 館の中の環境音からは時計の層を外し、
         //   時計に意味がある所だけ '…Clock' の物を使う(どこで使うかは 79-screen-xmas-novel.jsx の xmasNovelClockAt)
-        hall: ['fire-'], hallNight: ['storm', 'roof-'], hearth: ['fire'], stormIn: ['storm', 'gale-'],
-        hallClock: ['clock', 'fire-'], hallNightClock: ['clock', 'storm', 'roof-'], hearthClock: ['fire', 'clock-'],
-        roomNight: ['room-', 'storm', 'creak', 'roof-'], attic: ['wind-', 'gale-', 'creak', 'roof'], passage: ['hollow', 'drip'], kitchen: ['room', 'drip-'], snowCalm: ['wind-', 'gale-', 'avalanche-'],
-        corridor: ['room-', 'floor'], corridorNight: ['room-', 'storm', 'floor', 'roof-'],
+        hall: ['rec:fire'], hallNight: ['rec:wallWind', 'roof-'], hearth: ['rec:fire'], stormIn: ['rec:wallWind'],
+        hallClock: ['clock', 'rec:fire-'], hallNightClock: ['clock', 'rec:wallWind'], hearthClock: ['rec:fire', 'clock-'],
+        roomNight: ['rec:wallWind', 'creak'], attic: ['rec:hollow', 'creak'], passage: ['rec:dungeon', 'rec:drip'], kitchen: ['rec:draft-', 'rec:boil'], snowCalm: ['rec:windSoft', 'avalanche-'],
+        corridor: ['rec:draft-', 'floor'], corridorNight: ['rec:wallWind', 'floor'],
+        // ステップ1(3場面の試し)で使った名前。今は hall・snowCalm と同じ中身
+        hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
+      };
+      //  録音の環境音(輪にした mp3)
+      const NV_AMB_REC = {
+        fire: 'audio/nv-amb-fire.mp3', windSoft: 'audio/nv-amb-wind-soft.mp3', wind: 'audio/nv-amb-wind.mp3', blizzard: 'audio/nv-amb-blizzard.mp3',
+        wallWind: 'audio/nv-amb-wall-wind.mp3', draft: 'audio/nv-amb-draft.mp3', hollow: 'audio/nv-amb-hollow.mp3', dungeon: 'audio/nv-amb-dungeon.mp3',
+        drip: 'audio/nv-amb-drip.mp3', boil: 'audio/nv-amb-boil.mp3',
       };
       const layers = NV_AMB_LAYERS[kind] || [];
       // 柱時計のチク・タク(clock の層)だけは「時計の音」の口へ通す(2026-11-29 社長「ここの、ちっちっちっていってる音の音量が変わらない」:
@@ -7934,6 +7967,16 @@ const Audio_ = (() => {
       const every = (fn, lo, hi) => { const go = () => { if (nvAmb !== me) return; if (enabled) { try { fn(); } catch (e) {} } timers.push(setTimeout(go, lo + Math.random() * (hi - lo))); }; timers.push(setTimeout(go, lo * 0.5 + Math.random() * lo)); };
       layers.forEach((nameIn) => {
         const name = nameIn.replace(/-$/, ''); const out = layerOut(nameIn);
+        if (/^rec:/.test(name)) {
+          // 録音の層: 読めたら、輪にして途中のどこかから鳴らす(毎回同じ所から始まらないように)。読めなければ黙る
+          const src = NV_AMB_REC[name.slice(4)];
+          if (src) loadBuffer(src).then((buf) => {
+            if (nvAmb !== me || !buf || !enabled) return;
+            const p = new Tone.Player(buf); p.loop = true; p.connect(out); nodes.push(p);
+            p.start(undefined, Math.random() * Math.max(0, (buf.duration || 0) - 1));
+          }).catch(() => {});
+          return;
+        }
         if (name === 'wind' || name === 'blizzard' || name === 'room') {
           const n = new Tone.Noise(name === 'room' ? 'brown' : 'pink'); n.volume.value = name === 'blizzard' ? 4 : name === 'wind' ? 1 : 2;
           const f = new Tone.Filter({ frequency: name === 'blizzard' ? 900 : name === 'wind' ? 650 : 450, type: 'bandpass', Q: 0.7 });
@@ -81494,18 +81537,18 @@ const XMAS_NOVEL_SE_SEQ = Object.freeze({
   musicbox: { gap: 0, hold: 1800, play: ['L.musicBox'] }, // r1130: 前は fgSe.nvMusicBox(-26.9dB で吹雪の環境音に埋もれた・ミハリの点検 #8426)。節は同じ
   clap: { gap: 0, hold: 1200, play: ['nvRustle', ['nvRustle', undefined, 650]] },
   fire: { gap: 0, hold: 1500, play: ['nvFire'] },
-  wind: { gap: 0, hold: 2500, play: ['nvWind'] },
+  wind: { gap: 0, hold: 2500, play: ['F.wind-gust-long'] }, // r1205-055: 前は合成(nvWind)
   //   r1126-093 追記3: 足音・駆ける・殴られる・倒れる・悲鳴の手前の息・扉・吹きこむ風
-  steps: { gap: 0, hold: 1700, play: [['L.stepWood', 2, 0, { vol: 1.6 }]] },
+  steps: { gap: 0, hold: 1700, play: ['F.steps-wood'] }, // r1205-055: 前は合成(L.stepWood)。CC0 の録音の木の床の足音
   run: { gap: 0, hold: 1300, play: ['nvRun'] },
   hit: { gap: 0, hold: 600, play: [['L.thudHeavy', 0, 0, { hard: true }]] },
   hitFall: { gap: 0, hold: 1400, play: [['L.thudHeavy', 0, 0, { hard: true }], ['F.fall-heavy', 0, 420]] },
   fall: { gap: 0, hold: 1200, play: ['F.fall-heavy'] },
   scream: { gap: 0, hold: 1500, play: ['nvGasp', ['nvDread', undefined, 260]] },
   door: { gap: 0, hold: 1500, play: ['F.door-creak'] },
-  doorGust: { gap: 0, hold: 1500, play: ['F.door-creak', ['nvGust', undefined, 200]] },
+  doorGust: { gap: 0, hold: 1500, play: ['F.door-creak', ['F.gust', 0, 200]] }, // r1205-055: 吹きこむ風を録音へ
   glassBreak: { gap: 0, hold: 1500, play: ['F.glass-break'] },
-  gust: { gap: 0, hold: 1500, play: ['nvGust'] },
+  gust: { gap: 0, hold: 1500, play: ['F.gust'] }, // r1205-055: 前は合成(nvGust)
   glassKnock: { gap: 600, hold: 450, play: [['L.knockGlass', 1]] }, // r1129: 前は小さなガラスの音(nvGlass)
   winding: { gap: 900, hold: 800, play: [['L.clockWind', 0, 0, { count: 5 }]] }, // r1129: 前は時計のチクを2つ。ねじの歯止めが落ちる「ジリ……」
   //   r1130(社長「死ぬまでの描写があっさり」): 人が倒れる音を、倒れた所で替える(xmasNovelFallKind)。木の床は体の合成(膝・胴・腕)の下に前の「ドサッ」の録音を重ねる
@@ -81544,6 +81587,8 @@ const XMAS_NOVEL_SE_ROW = Object.freeze({
   '6-7-4': ['doorGust'], '7-P1-8': ['doorGust'], '9-1-2': ['winding', 2], '9-1-5': ['doorGust'], '6-X-1a': ['doorGust'], '6-X-1s': ['doorGust'],
   '10-3-9': ['fall'], 'M5-2': ['steps'], 'B-13': ['fall'], 'G-3': ['winding', 3], 'N-3': ['winding', 2], '1-O-19': ['winding', 2],
   '12-2-9': ['lock'], '12-3-6': ['knock', 3], '12-5-3': ['glassKnock', 3],
+  // 入れ替えの試し(r1205-055・3場面): CC0 の録音。荷物を2階へ(木の階段の足音)・羽目板のすき間風(細い笛)・裏口が開く・雪を踏みしめる・倒れた影(暗転の間の心臓の音)
+  '1-2-8f': ['F.steps-wood-stairs'], '1-2-8g': ['F.wind-whistle'], '3-1-2b': ['F.door-creak'], '3-1-6': ['F.steps-snow'], '3-1-4': ['F.heartbeat-slow'],
 });
 //  帯の効果音を、文に合わせて選び直す(台本データの印は 物音(tap)・衝撃(impact)・拍手・オルゴールの4つだけで、どれも同じ音だった・r1126-093 追記2)
 //  叩く音を、叩いた物で選び分ける(r1129 社長「ドアだか窓だかを叩く音もしょぼい」)。窓・ガラスを「コン」= 窓ガラスを指で /
@@ -81697,6 +81742,27 @@ const xmasNovelRowSe = (kindIn, times, row) => {
 //  場所の環境音(ずっと小さく鳴る・r1126-093 追記3)。背景の名前で決め、場面・背景が替わったらつなぎ目なく替える(14-audio.jsx の nvAmbient)
 //    外側(助手たちの前)・エンドの札(背景なし)は鳴らさない。下の表は背景と話が合わない所だけ
 //    C1-1 は「雪が、音を全部吸いこんでるみたい」と言う静かな山道なので静かな風。最初の夜(C1-6)・赤い字の手紙(C2-L)は夜のホール
+//  2026-12-05 台帳 r1205-055(社長「事件簿のSEや環境音や場面によっては音楽ももっと雰囲気出るように変えることはできる？」→「案→動画→全部」→ 社長「A」= 全場面へ):
+//    環境音は場所ごとの層(14-audio.jsx の NV_AMB_LAYERS)を CC0 の録音へ替えた。曲は鳴らす場面・行は今のまま、中身だけを下の XMAS_NOVEL_BGM_SWAP で替える。
+//    ここは場面の頭の曲だけを替える所(ペンションの暖かい場面 = Snowfall)。案と動画: docs/progress/xmas-novel-sound-2026-12-05/README.md
+//    ネタバレにしない: 曲を鳴らす所(発見の行・推理を語り出す行)は変えない。先の場面の曲を早く鳴らさない
+const XMAS_NOVEL_SOUND_TRY = Object.freeze({
+  'C1-2': { bgm: 'nv_snowfall' },
+  'C12-1': { bgm: 'nv_snowfall' },
+});
+//  曲の中身の入れ替え(鳴らす所はそのまま): 発見の曲 → Forgotten Tombs / 推理の曲 → Insistent / 推理の -Another- → I swear I saw it
+const XMAS_NOVEL_BGM_SWAP = Object.freeze({
+  melo_dullahan_steel_ghost: 'nv_forgotten_tombs', melo_dullahan_steel_ghost_alt: 'nv_forgotten_tombs',
+  melo_dullahan_clockwork: 'nv_insistent', melo_dullahan_clockwork_alt: 'nv_iswear',
+});
+//  入れ替えで使う曲(CC0)。BGMアレンジなどの一覧(BGM_TRACKS)には出さず、鳴らす口(BGM_TRACK_BY_ID)にだけ足す(試作曲と同じ扱い)
+const XMAS_NOVEL_EXTRA_TRACKS = Object.freeze([
+  { id: 'nv_snowfall', name: 'Snowfall', creator: 'kistol (CC0)', src: 'audio/bgm-nv-snowfall.mp3', gain: 1, loop: true },
+  { id: 'nv_forgotten_tombs', name: 'Forgotten Tombs', creator: 'halafi (CC0)', src: 'audio/bgm-nv-forgotten-tombs.mp3', gain: 1, loop: true },
+  { id: 'nv_insistent', name: 'Insistent', creator: 'yd (CC0)', src: 'audio/bgm-nv-insistent.mp3', gain: 1, loop: true },
+  { id: 'nv_iswear', name: 'I swear I saw it', creator: 'yd (CC0)', src: 'audio/bgm-nv-iswear.mp3', gain: 1, loop: true },
+]);
+if (typeof BGM_TRACK_BY_ID !== 'undefined') XMAS_NOVEL_EXTRA_TRACKS.forEach((t) => { if (!BGM_TRACK_BY_ID[t.id]) BGM_TRACK_BY_ID[t.id] = t; });
 const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({ 'C1-5': 'hearth', 'C1-1': 'snowCalm', 'C2-M': 'wind', 'C12-2': 'wind', 'END-G3': 'wind', 'C2-L': 'hallNight', 'C1-6': 'hallNight' });
 //  2026-11-29 r1126-115 追記11②: 場所と時刻で音を重ねる(ホールは柱時計と暖炉・夜は壁越しの吹雪・屋根裏は梁のきしみ・壁の中は水滴)。
 //    夜 = 背景の名前に「夜・ろうそく・明け方・停電」がある所。12年前の場面も同じ決め方(あの夜も吹雪)
@@ -81744,9 +81810,9 @@ const xmasNovelClockAt = (scene, idx, bgName) => {
   return xmasNovelClockRows(scene).has(Number.isFinite(idx) ? idx : 0);
 };
 //  館の中の環境音 → 時計に意味がある所で使う、時計の層つきの物
-const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock' });
+const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({ hall: 'hallClock', hallNight: 'hallNightClock', hearth: 'hearthClock', hallWarm: 'hallWarmClock' });
 //  選ぶのを待つ間は、待つ間の柱時計とかぶらないよう、柱時計の層を抜いた物にする
-const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth' });
+const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({ clock: 'none', hallClock: 'hall', hallNightClock: 'hallNight', hearthClock: 'hearth', hallWarmClock: 'hallWarm' });
 const xmasNovelSetAmbient = (kind) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvAmbient === 'function') void Audio_.nvAmbient(kind || 'none'); } catch (e) { /* 音が出せなくても読み進める */ } };
 //  事件簿の曲(2026-11-28 社長「音楽で声有りはやめて」「ちゃんとばめんにあったやつに」「音無しとかばめんによって」「全体的に暗く」・台帳 r1126-093)。
 //    歌(声)の入った曲は使わない。声の有無は声の分離器で測った(表と測り方: docs/progress/event-xmas-2026/NOVEL-BGM-R1126-093.md)。
@@ -81844,18 +81910,20 @@ const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
 const xmasNovelBgmAt = (scene, idx) => {
   if (!scene) return '';
   if (!xmasNovelBgmCued(scene)) return 'silence'; // 「ここぞ」でない場面は曲を止める(環境音は鳴る)
-  const fixed = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
-  let key = fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : (scene.bgm || '');
+  const tr = XMAS_NOVEL_SOUND_TRY[scene.id] && XMAS_NOVEL_SOUND_TRY[scene.id].bgm ? XMAS_NOVEL_SOUND_TRY[scene.id] : null; // 入れ替えの試し(r1205-055)が先
+  const fixed = !!tr || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
+  let key = tr ? tr.bgm : fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : (scene.bgm || '');
   const rows = Array.isArray(scene.rows) ? scene.rows : [];
   const at = Number.isFinite(idx) ? idx : 0;
-  const shifts = XMAS_NOVEL_BGM_SHIFT[scene.id] || [];
+  const shifts = (tr && tr.shift) || XMAS_NOVEL_BGM_SHIFT[scene.id] || [];
   for (let i = 0; i <= at && i < rows.length; i += 1) {
     const r = rows[i];
     if (!fixed && r && r.bgm) key = r.bgm;
     shifts.forEach(([rowId, k]) => { if (r && r.id === rowId) key = k; });
     if (r && (r.hush || r.ws)) key = 'silence'; // 〔白い静寂〕も同じ(2026-12-02)。〔無音〕の札(r1126-115 追記26 C1): その行から場面の終わりまで曲を切る(環境音は残る)
   }
-  return XMAS_NOVEL_VOCAL_BGM[key] || key;
+  const k2 = XMAS_NOVEL_VOCAL_BGM[key] || key;
+  return XMAS_NOVEL_BGM_SWAP[k2] || k2; // r1205-055 曲の中身の入れ替え
 };
 const xmasNovelBgm = (keyIn) => {
   let key = keyIn;
@@ -81863,6 +81931,7 @@ const xmasNovelBgm = (keyIn) => {
     if (typeof Audio_ === 'undefined' || !Audio_) return;
     if (!key) return;
     key = XMAS_NOVEL_VOCAL_BGM[key] || key; // 歌の入った曲は鳴らさない(r1126-093)
+    key = XMAS_NOVEL_BGM_SWAP[key] || key; // r1205-055 曲の中身の入れ替え
     if (key === 'silence') { if (typeof Audio_.fadeOutBGM === 'function') Audio_.fadeOutBGM(1200); else Audio_.stopBGM(); return; } // 曲を止めて環境音だけへ: 1.2 秒で小さくしてから
     if (typeof Audio_.fadeToBGM === 'function') Audio_.fadeToBGM(key, 700); else Audio_.playBGM(key);
   } catch (e) { /* 曲が鳴らせなくても読み進める */ }

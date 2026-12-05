@@ -154,5 +154,54 @@
   "lufs": -22.7,
   "tp": -2.9,
   "bytes": 37660
+ },
+ "steps-wood-stairs": {
+  "sec": 3.08,
+  "lufs": -27.0,
+  "tp": -1.5,
+  "bytes": 49781,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
+ },
+ "steps-snow": {
+  "sec": 2.74,
+  "lufs": -25.5,
+  "tp": -1.2,
+  "bytes": 44347,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
+ },
+ "wind-whistle": {
+  "sec": 4.28,
+  "lufs": -25.4,
+  "tp": -13.5,
+  "bytes": 69007,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
+ },
+ "heartbeat-slow": {
+  "sec": 3.34,
+  "lufs": -20.4,
+  "tp": -4.6,
+  "bytes": 53960,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
+ },
+ "steps-wood": {
+  "sec": 2.27,
+  "lufs": -25.4,
+  "tp": -1.4,
+  "bytes": 36824,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
+ },
+ "gust": {
+  "sec": 1.75,
+  "lufs": -22.5,
+  "tp": -12.1,
+  "bytes": 28465,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
+ },
+ "wind-gust-long": {
+  "sec": 6.69,
+  "lufs": -23.5,
+  "tp": -11.7,
+  "bytes": 107459,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
  }
 }
