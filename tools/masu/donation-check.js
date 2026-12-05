@@ -46,7 +46,7 @@ check('複数選択・選択解除・最終確認を備える', /setDonationSele
 // 共通カードが masuPowerOf → formatMonsterPower で組み立てる。
 // 「寄付一覧が共通カードに乗っているか」と「共通カードが共通関数で出すか」を両方見る
 check('寄付一覧の総合力は共通関数を使う',
-  source.includes('style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} bg-slate-900 disabled:opacity-35')
+  source.includes('style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS} disabled:opacity-35')
   && /masu \? masuPowerOf\(masu\) : monsterPowerOf\(base\)/.test(source)
   && /const monsterCardPower = \(power\) =>[\s\S]{0,400}?formatMonsterPower\(power\)/.test(source));
 const powerSortedHigh = sortDonationMasuMons(masuMons, 'power', 'desc').map(m=>m.id);
@@ -69,7 +69,7 @@ check('染色キャッシュは種類・元画像・色をキーにする',
 // 一覧の絵の大きさは共通カード(MONSTER_CARD_ICON_CLASS)が1か所で決めるようになったので、
 // 「寄付一覧が自前の寸法を持たず共通カードに乗っている」ことで見る。演出は寄付専用なので従来どおり96px
 check('寄付一覧と演出の画像サイズを抑えて全身を収める',
-  source.includes('style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} bg-slate-900 disabled:opacity-35')
+  source.includes('style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS} disabled:opacity-35')
     && source.includes("const MONSTER_CARD_ICON_CLASS = 'w-12 h-12 rounded-full overflow-hidden shrink-0';")
     && /\.mh-donation-monster\{position:absolute;width:96px;height:96px/.test(source));
 check('MASU_DONATIONは神殿BGM', /MASU_DONATION:\s*'temple'/.test(source));

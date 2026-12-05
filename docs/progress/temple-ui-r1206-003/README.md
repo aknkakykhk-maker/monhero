@@ -23,3 +23,40 @@
 | 絵は主役のまま | 絵は消さず、上限 40% のまま。縮むのは足りないときだけ |
 
 変えていない物: 板の並び・言葉・押した先・検査の目印(`mh-temple-menu-card`・`mh-transcend-link`・`data-soul-rank-link`)。
+
+## 2. 神殿の中の画面(再生のベースモン選び・合体・限界突破・超越・魂格進化・お布施・転生・寄付)
+
+社長の写真2枚目(再生のベースモン選び): 紺の札に小さな丸い絵と名前・総合力が並ぶだけで、神殿の中だと分かる物が無い。
+ほかの7つも同じで、紺の札 + 色ちがいの帯(紫・黄・桃)+ 2〜3行の説明が上に積まれていた。
+
+止め絵はマスモンを8体入れて撮った(`SHOT_MASU=1`・ボットのまっさらなブラウザだけ)。
+
+| 画面 | 直す前 390×844 | 直した後 390×844 | 直す前 320×568 | 直した後 320×568 |
+| --- | --- | --- | --- | --- |
+| regen | ![](inner/regen-before-390x844.png) | ![](inner/regen-after-390x844.png) | ![](inner/regen-before-320x568.png) | ![](inner/regen-after-320x568.png) |
+| fusion | ![](inner/fusion-before-390x844.png) | ![](inner/fusion-after-390x844.png) | ![](inner/fusion-before-320x568.png) | ![](inner/fusion-after-320x568.png) |
+| rebirth(別の PR・ミハリの確認つき) | ![](inner/rebirth-before-390x844.png) | ![](inner/rebirth-after-390x844.png) | ![](inner/rebirth-before-320x568.png) | ![](inner/rebirth-after-320x568.png) |
+| transcend | ![](inner/transcend-before-390x844.png) | ![](inner/transcend-after-390x844.png) | ![](inner/transcend-before-320x568.png) | ![](inner/transcend-after-320x568.png) |
+| soul | ![](inner/soul-before-390x844.png) | ![](inner/soul-after-390x844.png) | ![](inner/soul-before-320x568.png) | ![](inner/soul-after-320x568.png) |
+| offering | ![](inner/offering-before-390x844.png) | ![](inner/offering-after-390x844.png) | ![](inner/offering-before-320x568.png) | ![](inner/offering-after-320x568.png) |
+| reincarnate | ![](inner/reincarnate-before-390x844.png) | ![](inner/reincarnate-after-390x844.png) | ![](inner/reincarnate-before-320x568.png) | ![](inner/reincarnate-after-320x568.png) |
+| donation | ![](inner/donation-before-390x844.png) | ![](inner/donation-after-390x844.png) | ![](inner/donation-before-320x568.png) | ![](inner/donation-after-320x568.png) |
+
+### 突き合わせ(どの画面にも同じ形で当てた)
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 神殿の中だと分かる物が無い(紺の地と紺の札だけ) | 見出しのすぐ下に**神殿の絵の帯**(`TempleBand`・縦は 84〜120px)。入口の主役の絵と同じ絵 | §0b-2・10 |
+| 色ちがいの帯(桃「虹のプシュケー 所持」・黄「勇者の証 所持」・紫の2行の説明)が画面ごとにばらばら | 帯の下の端に**石の札を1枚**敷き、所持・要る物を1行で(入口の石の板と同じ色)。超越は「要る物 🌈5,000 💎1,000,000 / 所持 🌈N」(足りなければ赤) | §0b-3・6・§6 |
+| 2〜3行の説明(超越・魂格進化・寄付・合体の見出しの補足) | 1行にした。数字は前と同じ定数から | §0b-6 |
+| 「タップすると再生前の性能を確認できます」 | 消した(札を押せば分かる)。見出しの右に数だけ(「8体」) | §0b-8 |
+| 再生: 紺の札に 48px の丸い絵 | **石の札**(`PlaceCard`)に全身の絵を札いっぱい・下合わせ。名前と総合力の2行は前と同じ | §0b-1・10・§8 |
+| マスモンの一覧の札のふちが画面ごとに紫・黄・空色・紫 | 中身(共通のモンスターの札)はそのまま、**ふちを石の色**にそろえた(`.mh-temple-card`)。選んだ札は黄(§6 の選択中) | §6 |
+
+変えていない物: 押した先・並び・並べ替え・数字・値段・保存・検査の目印(`data-transcend-candidate`・`data-soul-rank-candidate`・`data-breakthrough-why` など)。
+選んだ後の画面(固有技選択・超越の儀式・魂格進化の儀・お布施の量を決める画面・合体の副と確認)は、次の PR で同じ形に直す。
+| 寄付の下の列: 紫→橙のグラデーションの「選んだマスモンを寄付する」・「虹のプシュケー ×0」が 320 で折れる | 金の板 `PlateButton`「寄付する ▶」・プシュケーは決まった記号 🌈 にして1行 | §3・§9 |
+| 説明の行(`renderScreenNote`)が 320 で2行に折れる(合体・限界突破・転生・お布施) | 1行に短くした。前の文の中身は「詳しく」の中にそのまま | §0b-6 |
+
+撮り方: `SHOT_MASU=1 node tools/browser/visual-shoot.js --only temple-regen,temple-fusion,temple-rebirth,temple-transcend,temple-soul,temple-offering,temple-reincarnate,temple-donation --sizes tate,tate-s,yoko`
+(場面 `temple-*` は既定では撮らない。`SHOT_MASU=1` はボットのまっさらなブラウザにマスモンを8体入れる)

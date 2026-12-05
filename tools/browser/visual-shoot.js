@@ -110,6 +110,14 @@ async function shootSize(size, server) {
   const done = [];
   try {
     await prepareVeteran(s);
+    // SHOT_MASU=1 … マスモンを8体入れて撮る(神殿の中の画面の一覧が空にならないように・2026-12-06 r1206-003)。ボットのまっさらなブラウザだけ
+    if (process.env.SHOT_MASU === '1') {
+      await s.page.addInitScript(() => { try { if (localStorage.getItem('mh_masu_mons')) return;
+        const ids = [['Mocchi', 'モッチー'], ['Suezo', 'スエゾー'], ['Golem', 'ゴーレム'], ['Tiger', 'ライガー'], ['Ham', 'ハム'], ['Pixie', 'ピクシー'], ['Oboro', 'オボロゲソウ'], ['Zan', 'ザン']];
+        const now = Date.now();
+        localStorage.setItem('mh_masu_mons', JSON.stringify(ids.map(([baseId, name], i) => ({ id: `shot-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 2500, 400][i], createdAt: now - i * 1000 }))));
+      } catch (e) {} });
+    }
     await s.boot();
     for (const sc of scenes) {
       const t0 = Date.now();
