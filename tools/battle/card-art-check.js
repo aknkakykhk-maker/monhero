@@ -122,7 +122,7 @@ check('④ ゲームに入ったら(バトルの前に)絵を読み込む', /if 
   check('⑨ 既定は新しいカードの絵・「前のカード」を選ぶと絵を出さない・新しいキー mh_battle_card_look_v1 に保存', on1 === true && on2 === false && saved === 'classic');
   check('⑨ 保存値が無い・壊れているときは既定(新しいカードの絵)', lookCtx.normalizeBattleCardLook(null) === 'art' && lookCtx.normalizeBattleCardLook('xyz') === 'art' && lookCtx.normalizeBattleCardLook('classic') === 'classic');
   const settings = read('monster-hero/src/parts/51-screen-settings.jsx');
-  check('⑨ 設定 → バトル設定に「行動カードの見た目」の切り替えがある', /data-battle-card-look-setting/.test(settings) && /onClick=\{\(\) => setBattleCardLook\(BATTLE_CARD_LOOK\.set\(option\.id\)\)\}/.test(settings));
+  check('⑨ 設定 → バトル設定に「行動カードの見た目」の切り替えがある', /data-battle-card-look-setting/.test(settings) && /onChange=\{id => setBattleCardLook\(BATTLE_CARD_LOOK\.set\(id\)\)\}/.test(settings) && /'data-battle-card-look': o\.id/.test(settings));
 }
 check('④ 手札は公開の印かデバッグの切り替えのときだけ絵にする(タクティクスの新しい手札)', /const cardArt=tacticsNewLayout&&battleCardArtOn\(\)\?battleCardArtOf\(c\):null;/.test(battle));
 
