@@ -102,7 +102,7 @@ const browser = async () => {
     const notice = await page.locator('[data-card-deck-notice]').innerText().catch(() => '');
     check('③ 外すと枚数がその分減り、外した札の名前が出て、ボタンが消える', count1 === count0 - n && /^外しました: /.test(notice) && (await page.locator('[data-card-deck-drop-dead]').count()) === 0, JSON.stringify({ count0, count1, n, notice: notice.slice(0, 60) }));
     // ④ 保存せずに戻る
-    await page.getByRole('button', { name: 'やめる' }).first().click();
+    await page.locator('header.mh-screen-head').getByRole('button', { name: '戻る' }).click(); // 画面の頭の「← 戻る」(元は「やめる」・2026-11-18 戻る系ボタン統一)
     await page.locator('[data-confirm-sheet]').locator('xpath=..').getByRole('button', { name: '保存せずに戻る' }).click();
     await page.waitForSelector('[data-card-deck-list]', { timeout: 5000 });
     check('④ 外しただけでは保存しない(保存せずに戻ると、デッキはそのまま)', JSON.stringify(await get('mh_card_decks_v1')) === JSON.stringify(saved0));
