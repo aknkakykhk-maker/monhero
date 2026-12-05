@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 117b50ddb36fa5e5
+// generated-sha256: 70b45cc07f09e7e7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44430,6 +44430,17 @@ const TempleStage = ({ mon = null, plate = null, tall = false, ...rest }) => (
 // 神殿の中の一覧の札のふち(石の色)。中身は共通のモンスターの札(renderMonsterCardBody)のまま。見た目は index.html の .mh-temple-card
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
 
+// M/B管理の中の画面(2026-12-06 r1206-006 束3): 頭に牧場の絵の帯(plate = 木の札の1行)・一覧の札は木のふち(.mh-mb-card)。
+// 神殿の TempleBand・TEMPLE_CARD_CLASS と同じ形で、素材だけ木(M/B管理の入口の板と同じ色)
+const MB_SCENE_SRC = 'images/home/management-scene.webp';
+const MbBand = ({ plate = null }) => (
+  <PlaceHero src={MB_SCENE_SRC} pos="50% 14%" className="band w-full max-w-md mx-auto" data-mb-hero>
+    {plate ? <div className="mhp-hero-plate wood">{plate}</div> : null}
+  </PlaceHero>
+);
+// 一覧の札(縮まず沈む・ふちは1px・選んだ札だけ黄の2px)。詳しく見られる札は is-tap(右下の角の印)
+const MB_CARD_CLASS = 'mh-mb-card w-full rounded-2xl border p-2 flex flex-col items-center gap-1 select-none';
+
 // 場所の中の画面の見た目(.mhp-hero.band・.mhp-hero-plate・.mhp-card・.mh-temple-card)。入口の部品の見た目(.mhp-*)は index.html にあるが、
 // index.html を変えると演奏の重さの比べ(1時間)が回るので、中の画面のぶんはここから1回だけ入れる(ModalSheet の ensureModalSheetCss と同じ手)
 const PLACE_ROOM_CSS = `
@@ -44481,6 +44492,15 @@ const PLACE_ROOM_CSS = `
   .mhp-plate-row b { font-size: 13px; font-weight: 900; }
   .mhp-plate-row .is-short { color: #b91c1c; }
   .mhp-plate-row > span { display: inline-flex; align-items: center; gap: 4px; }
+  /* M/B管理の中の一覧の札(2026-12-06 r1206-006): ふちを木の色に・地を温かい暗さに。押すと沈む(縮まない)。選んだ札は黄(決まり §6) */
+  .mh-mb-card { position: relative; border-color: rgba(243, 211, 164, .30); background: #1c1714; box-shadow: 0 3px 0 #0b0806; margin-bottom: 3px;
+    transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden; }
+  .mh-mb-card:enabled:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b0806; }
+  .mh-mb-card.is-tap::after { content: ''; position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: linear-gradient(135deg, transparent 0 50%, #f3d3a4 50% 100%); pointer-events: none; }
+  .mh-mb-card[aria-pressed="true"], .mh-mb-card.is-on { border-width: 2px; padding: 7px; border-color: #fde047; background: #2a2618; }
+  .mh-mb-card.is-masu:not([aria-pressed="true"]) { border-color: rgba(244, 114, 182, .38); }
+  .mh-mb-check { position: absolute; left: 4px; top: 4px; z-index: 10; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 999px; background: #fde047; color: #1c1714; }
+  .mh-mb-slot { box-sizing: border-box; border: 1px solid rgba(243, 211, 164, .30); background: #1c1714; box-shadow: inset 0 2px 0 #00000059; color: rgba(243, 211, 164, .55); }
   .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
   .mh-temple-card.is-on,
   .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
@@ -50551,7 +50571,8 @@ function MasuMonsScreen({
         {/* 320 幅で「マスモン一覧(バトル)」が2行に折れていたので、名前は1行・どちらの一覧かは補足の1語に(r1205-045) */}
         <ScreenHead title="マスモン一覧" accent="text-pink-400" note="バトル" onBack={onBack} backLabel="M/B管理"/>
         <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="masuList" compact/></div>
-        <ScreenLead>勇者モンをラン終了時に登録すると、ここに並びます。編成画面で選ぶと次の周回で使えます(同じ種は1体まで)。</ScreenLead>
+        {/* 見た目(2026-12-06 r1206-006 束3): 2行の説明を、牧場の絵の帯と木の札1行(数と編成の決まり)に。札は木のふち・絵を 64px・押せる印は右下の角 */}
+        <MbBand plate={<><span>マスモン <b>{masuMons.length}</b>体</span><span>編成は同じ種1体まで</span></>}/>
         {renderMonsterSortFilterBar({ singleType: true })}
         <div className={SCREEN_LIST_CLASS}>
           {(()=>{
@@ -50559,18 +50580,20 @@ function MasuMonsScreen({
             if (entries.length===0) return (
               // 0件のとき: 絵文字の 🐾 だけで下が空いていた(r1205-045)。モンスターの丸い顔を残りの高さに合わせて大きく置き、一覧の真ん中へ
               <div className="flex min-h-full flex-col justify-center">
-                <ScreenEmpty emoji={<img src="images/monster-icons/face/mocchi.png" alt="" draggable={false} className="mx-auto block rounded-full border-2 border-white/15 bg-slate-800/60 opacity-70" style={{width:'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',height:'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',objectFit:'cover'}}/>} lines={masuMons.length===0?['まだマスモンがいません。','勇者モンでランを終えると登録できます。']:['表示設定で対象が全てオフになっています。']}/>
+                <ScreenEmpty emoji={<img src="images/monster-icons/face/mocchi.png" alt="" draggable={false} className="mx-auto block rounded-full border-2 border-white/15 bg-slate-800/60 opacity-70" style={{width:'clamp(72px,calc(var(--mh-vh, 100svh) - 540px),300px)',height:'clamp(72px,calc(var(--mh-vh, 100svh) - 540px),300px)',objectFit:'cover'}}/>} lines={masuMons.length===0?['まだマスモンがいません。','勇者モンでランを終えると登録できます。']:['表示設定で対象が全てオフになっています。']}/>
               </div>
             );
+            // 「編成中」の行は、編成中の子が1体でもいるときだけ全部の札に取る(札の高さをそろえる)
+            const anyActive = monsterDisplayFlags.active && entries.some(e=>e.active);
             return (
-              <div className="grid grid-cols-3 gap-2.5 pb-4">
+              <div className="grid grid-cols-3 gap-2 pb-4">
                 {entries.map(e=>{
                   const masu = e.masu, base = e.base;
                   return (
-                    <button key={e.key} onClick={()=>onOpenDetail(masu)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} border-white/10 bg-slate-900`}>
+                    <button key={e.key} type="button" onClick={()=>onOpenDetail(masu)} style={MONSTER_CARD_STYLE} className={`${MB_CARD_CLASS} is-tap is-masu`}>
                       {renderMonsterCardBody({
-                        masu, base, nameBand:true,
-                        status: monsterDisplayFlags.active&&e.active?<span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-pink-500 text-white">編成中</span>:null,
+                        masu, base, nameBand:true, big:true,
+                        status: anyActive?<span className={`text-[11px] font-black leading-none ${e.active?'text-indigo-200':'invisible'}`}>編成中</span>:null,
                       })}
                     </button>
                   );
@@ -154954,7 +154977,7 @@ function MonsterHeroGame() {
   // 320幅でも2行(1行6字)に収める(2026-10-27・部長「切らずに全部出す・2行まで」。11pxだと12字で3行になっていた)
   // 帯の無い形は1行。名前(字)は「…」で切らず、カードの幅に合わせて字を縮めて全部出す(320 の神殿で「オボロゲソ…」と切れていた。
   // 2026-10-27 ジン部長の見回り。編成の枠の名前 #3857 と同じ形)。字でないもの(部品)は今までどおり
-  const monsterCardName = (node, className='text-white', band=false) => { const long=band&&typeof node==='string'&&node.length>=9; const fit=!band&&typeof node==='string'; return <div className={`mh-monster-card-name ${long?'text-[10px]':'text-[11px]'} font-black w-full text-center ${band?`min-h-[28px] ${long?'px-0.5':'px-1'} py-0.5 rounded-lg border border-white/15 bg-slate-950/80 whitespace-normal break-words leading-[13px] flex items-center justify-center`:fit?'h-[16px] overflow-hidden whitespace-nowrap leading-tight [container-type:inline-size]':'h-[16px] truncate leading-tight'} ${className}`} style={band?{textShadow:'0 1px 2px rgba(0,0,0,.95)'}:undefined}>{fit?<span className="block" style={{fontSize:`min(11px, calc(100cqw / ${[...node].length+0.3}))`}}>{node}</span>:node}</div> };
+  const monsterCardName = (node, className='text-white', band=false) => { const long=band&&typeof node==='string'&&node.length>=6; /* 6字から1段小さく(320 で「オボロゲ/ソウ」と折れていた・決まり §9。2026-12-06 r1206-006) */ const fit=!band&&typeof node==='string'; return <div className={`mh-monster-card-name ${long?'text-[10px]':'text-[11px]'} font-black w-full text-center ${band?`min-h-[28px] ${long?'px-0.5':'px-1'} py-0.5 rounded-lg border border-white/15 bg-slate-950/80 whitespace-normal break-words leading-[13px] flex items-center justify-center`:fit?'h-[16px] overflow-hidden whitespace-nowrap leading-tight [container-type:inline-size]':'h-[16px] truncate leading-tight'} ${className}`} style={band?{textShadow:'0 1px 2px rgba(0,0,0,.95)'}:undefined}>{fit?<span className="block" style={{fontSize:`min(11px, calc(100cqw / ${[...node].length+0.3}))`}}>{node}</span>:node}</div> };
   // 絆Lvと強化Pは同じ行に並べる。別々の行にしていたころは、それだけで17px使っていた。
   // ★ただし**入りきらなければ折り返す**(2026-09-18)。字を読める大きさへ上げたら、
   //   「絆 397/400」と「+456P」がカード幅(約96px)を超え、ハートが枠の外へはみ出した。
@@ -154964,7 +154987,7 @@ function MonsterHeroGame() {
     ? <div className="w-full flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 leading-none" style={{minHeight:'16px'}}>{node||null}{sub||null}</div>
     : null;
   // 総合力の行。一覧では「どれが強いか」がいちばん知りたい情報なので、いちばん目立つ位置に置く
-  const monsterCardPower = (power) => power==null ? null : <div className="w-full flex items-baseline justify-center gap-1 leading-none" style={{height:'20px'}}><span className="shrink-0 whitespace-nowrap text-[9px] text-amber-400/70 font-black">総合力</span><span className="text-[14px] font-mono font-black text-amber-200 tabular-nums">{formatMonsterPower(power)}</span></div>;
+  const monsterCardPower = (power) => power==null ? null : <div className="w-full flex items-baseline justify-center gap-1 leading-none" style={{height:'20px'}}><span className="shrink-0 whitespace-nowrap text-[10px] text-amber-400/70 font-black">総合力</span><span className="text-[14px] font-mono font-black text-amber-200 tabular-nums">{formatMonsterPower(power)}</span></div>;
   const monsterCardSub = (node) => node||null;
   const monsterCardStatus = (node) => node ? <div className="w-full flex items-center justify-center" style={{height:'20px'}}>{node}</div> : null;
   // マスモンの絆Lvと上限。細かいXPの進み具合は詳細画面で見るので、一覧ではゲージを出さない
@@ -154986,7 +155009,8 @@ function MonsterHeroGame() {
   // masu を渡すとマスモン扱い(ピンクのふち・染色・★・転生・絆Lv・強化P)になる。
   // mon は総合力の計算に使うモンスター。省略時は masu / base から自動で決める。
   // info / sub は undefined なら既定(絆Lv・強化P)、null を渡すと空欄になる。
-  const renderMonsterCardBody = ({ masu=null, base, mon=undefined, info=undefined, sub=undefined, status=null, extra=null, badge=null, nameBand=false }) => {
+  // big = 絵を 64px に(M/B管理の一覧。絵を札の主役にする・2026-12-06 r1206-006)
+  const renderMonsterCardBody = ({ masu=null, base, mon=undefined, info=undefined, sub=undefined, status=null, extra=null, badge=null, nameBand=false, big=false }) => {
     if (!base) return null;
     const fused = (masu?.fusionHistory || []).length > 0;
     const power = mon !== undefined ? (mon ? monsterPowerOf(mon) : null) : (masu ? masuPowerOf(masu) : monsterPowerOf(base));
@@ -154996,7 +155020,7 @@ function MonsterHeroGame() {
     const unusedTranscendPoints = masu ? normalizeMasuProgression(masu).transcendPoints : 0;
     return (<>
       <div className="relative shrink-0" style={{isolation:'isolate'}}>
-        <div className={`${MONSTER_CARD_ICON_CLASS} border ${masu?(fused?'border-amber-400 ring-1 ring-amber-400':'border-pink-400/40'):'border-white/10'}`}>
+        <div className={`${big?'w-16 h-16 rounded-full overflow-hidden shrink-0':MONSTER_CARD_ICON_CLASS} border ${masu?(fused?'border-amber-400 ring-1 ring-amber-400':'border-pink-400/40'):'border-white/10'}`}>
           {masu
             ? <DyedMonsterImage baseId={masu.baseId} src={getMasuColors(masu).some(Boolean) ? iconSrc : smallIconSrc} alt={masu.name} draggable={false} masuColors={getMasuColors(masu)} style={MONSTER_CARD_NO_SELECT} className="w-full h-full object-cover"/>
             : (iconSrc
@@ -160639,7 +160663,7 @@ function MonsterHeroGame() {
       <div className="mb-2 shrink-0 flex gap-2">
         <button onClick={() => openModal('sort')} className="flex-1 min-w-0 min-h-[44px] flex items-center justify-between gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 active:scale-95">
           {/* 「並べ替え」は小さい見出しにして2段で出す。1行だと 320 幅で「並べ替え: …」と切れ、いまの並べ方が読めなかった(2026-10-26) */}
-          <span data-monster-sort-label className="min-w-0 text-left leading-tight"><small className="block text-[9px] font-black text-slate-400">並べ替え</small><b className="block truncate text-[11px] font-black text-white">{currentSortOpt?.label}{monsterSortKey === currentSortOpt?.key && <span>{monsterSortDir === 'asc' ? '▲' : '▼'}</span>}</b></span>
+          <span data-monster-sort-label className="min-w-0 text-left leading-tight"><small className="block text-[10px] font-black text-slate-400">並べ替え</small><b className="block truncate text-[11px] font-black text-white">{currentSortOpt?.label}{monsterSortKey === currentSortOpt?.key && <span>{monsterSortDir === 'asc' ? '▲' : '▼'}</span>}</b></span>
           <ChevronRight size={14} className="text-slate-400 shrink-0"/>
         </button>
         {/* 種族のしぼりこみ。並べかえと掛け合わせて使えるので、別のボタンとして常に出す。
@@ -175378,28 +175402,29 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
             <ScreenHead title="ベースモン一覧" accent="text-cyan-400" onBack={()=>setGameState('MB_MANAGEMENT')} backLabel="M/B管理"/>
             <div className="shrink-0 w-full mb-2"><AssistantBubble scene="monsterList" compact/></div>
-            <ScreenLead>解放済み{unlockedMonsterIds.length}体・タップで詳細を確認できます</ScreenLead>
+            {/* 見た目(2026-12-06 r1206-006 束3): 頭に牧場の絵の帯と木の札(解放した数)。「タップで詳細を確認できます」の字はやめ、札そのものを押す形(右下の角の印)に。
+                札は木のふち・絵を 64px に・右上の i ボタンは札を押すのと同じなので外した・「マスモン未登録」は静かな字に */}
+            <MbBand plate={<span>解放済み <b>{unlockedMonsterIds.length}</b>体</span>}/>
             {renderMonsterSortFilterBar({ singleType: true })}
             <div className={SCREEN_LIST_CLASS}>
               {unifiedMonsterEntriesSingleType.filter(e=>e.type==='base').length===0&&<ScreenEmpty emoji="🔍" lines={[jaWrap('表示するベースモンがいません。'),<span style={JA_LABEL_STYLE}>{jaWrap('上の「表示」「種族」で絞り込みを見直してください。')}</span>]}/>}
-              <div className="grid grid-cols-3 gap-2.5 pb-4">
-                {unifiedMonsterEntriesSingleType.filter(e=>e.type==='base').map(e=>{
+              {/* 「編成中」の行は、編成中の子が1体でもいるときだけ全部の札に取る(札の高さをそろえる・誰もいないのに空の行を残さない) */}
+              {(()=>{const baseEntries=unifiedMonsterEntriesSingleType.filter(e=>e.type==='base');const baseAnyActive=monsterDisplayFlags.active&&baseEntries.some(e=>e.active);return(
+              <div className="grid grid-cols-3 gap-2 pb-4">
+                {baseEntries.map(e=>{
                   const m = e.base;
                   const masuCount = masuMons.filter(ms=>ms.baseId===m.id).length;
                   return (
-                    <div key={e.key} className="relative">
-                      <button onClick={()=>setRosterDetailMon(m)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} border-slate-800 bg-slate-900`}>
-                        {renderMonsterCardBody({
-                          base: m,
-                          info: <div className="text-[10px] text-pink-400 font-bold text-center leading-none" style={JA_LABEL_STYLE}>{jaWrap(masuCount>0?`マスモン${masuCount}体`:'マスモン未登録')}</div>,
-                          status: monsterDisplayFlags.active&&e.active?<span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-indigo-500 text-white leading-none">編成中</span>:null,
-                        })}
-                      </button>
-                      <button onClick={(ev)=>{ev.stopPropagation(); setRosterDetailMon(m);}} aria-label={`${m.name}の詳細`} className="mh-hit-expand absolute top-1 right-1 z-10 w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center active:scale-90"><Info size={13} className="text-white"/></button>
-                    </div>
+                    <button key={e.key} type="button" onClick={()=>setRosterDetailMon(m)} aria-label={`${m.name}の詳細`} style={MONSTER_CARD_STYLE} className={`${MB_CARD_CLASS} is-tap`}>
+                      {renderMonsterCardBody({
+                        base: m, big: true,
+                        info: <div className={`text-[11px] font-bold text-center leading-none whitespace-nowrap ${masuCount>0?'text-pink-300':'text-slate-500'}`}>{masuCount>0?`マスモン ${masuCount}体`:'マスモン —'}</div>,
+                        status: baseAnyActive?<span className={`text-[11px] font-black leading-none ${e.active?'text-indigo-200':'invisible'}`}>編成中</span>:null,
+                      })}
+                    </button>
                   );
                 })}
-              </div>
+              </div>);})()}
             </div>
           </div>
         )}
