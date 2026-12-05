@@ -87,3 +87,20 @@
 
 変えていない物: 品・値段・並び・買う手順・検査の目印(`data-market-balances`・`data-market-balance`・`data-market-row-card`)。
 撮り方: `node tools/browser/visual-shoot.js --only market-diamond,market-diamond-assist,market-diamond-item,market-diamond-costume,market-breeder,market-exchange,market-event --sizes tate,tate-s,yoko`
+
+## 4. 神殿の選んだ後の画面(再生詳細・お布施の量を決める・合体の副を選ぶ)
+
+| 画面 | 直す前 390×844 | 直した後 390×844 | 直す前 320×568 | 直した後 320×568 |
+| --- | --- | --- | --- | --- |
+| 再生詳細 | ![](detail/regen-detail-before-390x844.png) | ![](detail/regen-detail-after-390x844.png) | ![](detail/regen-detail-before-320x568.png) | ![](detail/regen-detail-after-320x568.png) |
+| お布施の量 | ![](detail/offering-detail-before-390x844.png) | ![](detail/offering-detail-after-390x844.png) | — | — |
+| 合体の副 | ![](detail/fusion-sub-before-390x844.png) | ![](detail/fusion-sub-after-390x844.png) | ![](detail/fusion-sub-before-320x568.png) | ![](detail/fusion-sub-after-320x568.png) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 再生詳細: 見出しの名前と 128px の小さな絵 | 神殿の絵の上にモンスターを全身で大きく立たせ(主役)、名前は絵の下の石の札 | §0b-9・10 |
+| 再生詳細: 黄の枠の費用と、金のふつうのボタン | 費用は石の札1行(足りなければ赤)・決めるボタンは金の板(`PlateButton`) | §3-2・§6 |
+| お布施・合体の副: 紺の札に 64px の丸い顔 / 見出しの下の2行の補足 | 神殿の絵の帯の左にモンスターを立たせ、名前・Lv・何を選ぶかは石の札へ。紫の枠は石のふちに | §0b-2・6 |
+
+お布施の量の 320×568 は、撮る道具がはじめての案内の札の下の子を押せず撮れていない(画面の形は 390 と同じ・低い画面は帯の絵が外れて石の札だけ)。
+残り(固有技選択・超越の儀式・魂格進化の儀・転生の固有技選択・合体の確認)は、条件を満たすマスモンが要るので次の仕事に回す。
