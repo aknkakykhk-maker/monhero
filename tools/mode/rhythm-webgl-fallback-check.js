@@ -66,7 +66,7 @@ ok('取れなかったときは canvas を作り直して 2D へ戻す',
       // 入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
       await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
       // タイミング合わせは、決まった譜面がすぐ流れはじめる(曲えらびを通らなくてよい)
-      await clickText('⚙️');await page.waitForTimeout(600);
+      await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(600);
       const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-calibrator-open]');if(!b)return false;b.click();return true;});
       ok(`[${label}] 演奏画面を開ける`,opened);
       if(!opened){await page.close();continue;}

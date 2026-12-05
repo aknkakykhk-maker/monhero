@@ -23,6 +23,7 @@ node tools/ctx.js ship --gate-ok "<OK の出どころ>"  ミハリ待ちで止�
 node tools/ctx.js ship --ledger                    窓口: 台帳・追跡表・錠・引き継ぎメモを1本で公開
 ```
 
+- 演奏画面のファイル(モンヒロビート)が変わるときは、送る前に main と手元の重さを比べ、NG なら止まる(1時間ほど・この ship は裏で回す。[`RHYTHM_PERF_GATE.md`](RHYTHM_PERF_GATE.md))
 - gate(ミハリの確認)は道具が自分で判定する。「要る(マージの前に必須)」なら PR を作る所までで止まり、「ミハリ待ち」と出す(PR の本文に gate の結果が入る → `patrol` が拾う)。
   「要る(印を切って先にマージ可)」なら止まらずマージし、「ミハリ確認(マージ後)」と出す(r1205-049・[`REVIEW_GATE.md`](REVIEW_GATE.md))
 - main が進んでマージを断られたら、`tools/merge-main.js` で取り込み直して続ける(6回まで)。中身(parts・data・資料)がぶつかったときだけ止まる

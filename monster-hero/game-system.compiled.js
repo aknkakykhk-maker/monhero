@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8d3a18c5312e8c00
+// source-sha256: 0530bb83c9f7b425
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -40485,13 +40485,10 @@ const RhythmOrientationButton = ({
     onClick: toggle,
     disabled: busy,
     "aria-busy": busy ? 'true' : undefined,
-    className: "flex min-h-[44px] min-w-[40px] flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-400/50 bg-emerald-950/40 leading-none text-emerald-100 disabled:opacity-60"
+    className: "flex min-h-[44px] min-w-[40px] flex-col items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-100 disabled:opacity-60"
   }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "text-base leading-none"
-  }, "🔄"), React.createElement("span", {
-    className: "text-[9px] font-black leading-none"
-  }, landscape ? '縦' : '横')), note !== '' && React.createElement("p", {
+    className: "whitespace-nowrap text-[10px] font-black leading-none"
+  }, landscape ? '縦画面' : '横画面')), note !== '' && React.createElement("p", {
     "data-rhythm-orientation-note": true,
     role: "status",
     onClick: () => setNote(''),
@@ -40504,7 +40501,7 @@ const RhythmOrientationButton = ({
     },
     className: "fixed z-[90000] mx-auto max-w-lg rounded-xl border border-amber-300/60 bg-slate-950/95 px-3 py-1.5 text-[10px] font-bold leading-snug text-amber-100 shadow-lg"
   }, note, React.createElement("span", {
-    className: "mt-1 block text-[8px] font-black text-amber-300/80"
+    className: "mt-1 block text-[10px] font-black text-amber-300/80"
   }, "タップで閉じる")));
 };
 const RHYTHM_CALIBRATION_MAX_MS = RHYTHM_TIMING_OFFSET_MAX_MS;
@@ -41253,7 +41250,7 @@ const RhythmOptions = ({
     className: head
   }, "◆ 遊び方"), React.createElement("div", {
     className: wide ? `mt-1 ${grid}` : `mt-3 ${grid}`
-  }, field('アシストモード', toggle('assistMode'), 'リズムゲームが苦手でも気軽に遊べるモードです（バンドリ！アワーノーツのアシストモードを見習いました）。既定はOFFです。ONにすると、フリックはタップするだけで取れ、ホールド・スライドの終わりのフリックも離すだけでよくなります。BAD・MISSでコンボが切れそうなときは「コンボガード」が代わりに受け止めます（最大3回ぶん。コンボをつなぐと少しずつたまり、崩れているときほど早くたまります）。そのかわりスコアは8割になり、FULL COMBO などの称号は付かず、自己ベスト・全国ランキング・ビートPには残りません。曲選びの「🛟 アシスト」でも切り替えられます。'), field('ミラー譜面', toggle('mirrorChart'), '譜面を左右反対にして遊びます（バンドリ！アワーノーツなどにある設定です）。既定はOFFです。同じ曲でも手の動きが変わるので、苦手な配置の練習や気分転換に使えます。判定・スコア・記録はふだんどおりです。曲選びの「↔ ミラー譜面」でも切り替えられます。'), field('ラッキーラッシュ', toggle('luckyRush'), 'うまく叩くと、経過時間の下の🍀ゲージがたまり、満タンで抽選します（バンドリ！アワーノーツの「LUCK撃奏」を見習いました）。当たると「LUCKY RUSH!!」になり、しばらくのあいだ画面のふちが金色に光って、ゲージが2倍の速さでたまり、次の抽選も当たりやすくなります。抽選のたびにラッキーptが入り、曲の終わりにおまけのビートPになります（1曲で最大10P。イベントを開いていない期間は1/5。アシストモードでは入りません）。スコア・判定・ランキングには関わりません。既定はONです。')))), tab === 'display' && React.createElement("div", {
+  }, field('アシストモード', toggle('assistMode'), 'リズムゲームが苦手でも気軽に遊べるモードです（バンドリ！アワーノーツのアシストモードを見習いました）。既定はOFFです。ONにすると、フリックはタップするだけで取れ、ホールド・スライドの終わりのフリックも離すだけでよくなります。BAD・MISSでコンボが切れそうなときは「コンボガード」が代わりに受け止めます（最大3回ぶん。コンボをつなぐと少しずつたまり、崩れているときほど早くたまります）。そのかわりスコアは8割になり、FULL COMBO などの称号は付かず、自己ベスト・全国ランキング・ビートPには残りません。曲選びの「アシスト」でも切り替えられます。'), field('ミラー譜面', toggle('mirrorChart'), '譜面を左右反対にして遊びます（バンドリ！アワーノーツなどにある設定です）。既定はOFFです。同じ曲でも手の動きが変わるので、苦手な配置の練習や気分転換に使えます。判定・スコア・記録はふだんどおりです。曲選びの「ミラー」でも切り替えられます。'), field('ラッキーラッシュ', toggle('luckyRush'), 'うまく叩くと、経過時間の下の🍀ゲージがたまり、満タンで抽選します（バンドリ！アワーノーツの「LUCK撃奏」を見習いました）。当たると「LUCKY RUSH!!」になり、しばらくのあいだ画面のふちが金色に光って、ゲージが2倍の速さでたまり、次の抽選も当たりやすくなります。抽選のたびにラッキーptが入り、曲の終わりにおまけのビートPになります（1曲で最大10P。イベントを開いていない期間は1/5。アシストモードでは入りません）。スコア・判定・ランキングには関わりません。既定はONです。')))), tab === 'display' && React.createElement("div", {
     "data-rhythm-options-panel": "display",
     className: wide ? 'space-y-2' : 'space-y-4'
   }, React.createElement("section", {
@@ -41755,6 +41752,7 @@ const RhythmOptions = ({
 };
 const RHYTHM_DIFFICULTY_TONE = Object.freeze({
   EASY: Object.freeze({
+    solid: 'bg-emerald-600',
     badge: 'from-emerald-500 to-emerald-700',
     dot: 'bg-emerald-400',
     on: 'border-emerald-300 bg-emerald-600 text-white',
@@ -41762,6 +41760,7 @@ const RHYTHM_DIFFICULTY_TONE = Object.freeze({
     text: 'text-emerald-300'
   }),
   NORMAL: Object.freeze({
+    solid: 'bg-sky-600',
     badge: 'from-sky-500 to-sky-700',
     dot: 'bg-sky-400',
     on: 'border-sky-300 bg-sky-600 text-white',
@@ -41769,6 +41768,7 @@ const RHYTHM_DIFFICULTY_TONE = Object.freeze({
     text: 'text-sky-300'
   }),
   HARD: Object.freeze({
+    solid: 'bg-amber-600',
     badge: 'from-amber-500 to-amber-700',
     dot: 'bg-amber-400',
     on: 'border-amber-300 bg-amber-600 text-white',
@@ -41776,6 +41776,7 @@ const RHYTHM_DIFFICULTY_TONE = Object.freeze({
     text: 'text-amber-300'
   }),
   EXPERT: Object.freeze({
+    solid: 'bg-rose-600',
     badge: 'from-rose-500 to-rose-700',
     dot: 'bg-rose-400',
     on: 'border-rose-300 bg-rose-600 text-white',
@@ -41783,6 +41784,7 @@ const RHYTHM_DIFFICULTY_TONE = Object.freeze({
     text: 'text-rose-300'
   }),
   MASTER: Object.freeze({
+    solid: 'bg-fuchsia-700',
     badge: 'from-fuchsia-500 to-fuchsia-700',
     dot: 'bg-fuchsia-400',
     on: 'border-fuchsia-300 bg-fuchsia-700 text-white',
@@ -41790,6 +41792,7 @@ const RHYTHM_DIFFICULTY_TONE = Object.freeze({
     text: 'text-fuchsia-300'
   }),
   HELL: Object.freeze({
+    solid: 'bg-red-900',
     badge: 'from-red-800 to-red-950',
     dot: 'bg-red-400',
     on: 'border-red-300 bg-red-900 text-red-100',
@@ -41798,6 +41801,15 @@ const RHYTHM_DIFFICULTY_TONE = Object.freeze({
   })
 });
 const rhythmDifficultyTone = id => RHYTHM_DIFFICULTY_TONE[id] || RHYTHM_DIFFICULTY_TONE.EASY;
+const rhythmDetailBackdrop = song => {
+  const src = song && typeof rhythmSongArtSrc === 'function' ? rhythmSongArtSrc(song) : '';
+  if (!src) return {};
+  return {
+    backgroundImage: `linear-gradient(rgba(2,6,23,.78),rgba(2,6,23,.92)),url("${String(src).replace(/"/g, '%22')}")`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center 30%'
+  };
+};
 const rhythmDifficultyTextColor = id => RHYTHM_DIFFICULTY_TONE[id]?.text || 'text-slate-300';
 const RHYTHM_COMBO_TIER_TEXT = Object.freeze(['text-slate-200', 'text-sky-100', 'text-cyan-200', 'text-amber-100', 'text-amber-200', 'text-amber-300', 'text-white']);
 const rhythmComboTextColor = combo => RHYTHM_COMBO_TIER_TEXT[Math.min(RHYTHM_COMBO_TIER_TEXT.length - 1, Math.max(0, rhythmComboTier(combo)))];
@@ -42918,7 +42930,7 @@ const RhythmSongSelect = ({
       "aria-pressed": selected,
       "data-rhythm-song-row-versions": row.versions,
       onClick: () => setSongId(selected ? entry.songId : row.pick.songId),
-      className: `flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected ? 'border-sky-200/90 bg-gradient-to-r from-sky-400/40 to-sky-400/5 shadow-[0_0_12px_rgba(56,189,248,.25)]' : eventSong ? 'border-amber-300/50 bg-amber-500/[0.07]' : 'border-transparent border-b-white/10 bg-transparent'}`
+      className: `flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected ? 'border-amber-200 bg-slate-800/90 shadow-[inset_0_0_0_1px_#fde047]' : eventSong ? 'border-amber-300/50 bg-amber-500/[0.07]' : 'border-transparent border-b-white/10 bg-transparent'}`
     }), React.createElement(RhythmSongArt, {
       song: entry,
       marked: main,
@@ -42968,9 +42980,9 @@ const RhythmSongSelect = ({
       className: `flex items-center gap-1${spot('achievement')}`
     }, React.createElement("span", {
       "data-rhythm-song-row-level-tone": rowDifficultyId(entry) || '',
-      className: `mr-1 inline-flex shrink-0 items-baseline gap-0.5 rounded-md bg-gradient-to-b ${(rhythmDifficultyTone(rowDifficultyId(entry)) || rhythmDifficultyTone('EXPERT')).badge || 'from-rose-500 to-rose-700'} px-1.5 py-0.5 leading-none shadow-[0_1px_0_rgba(0,0,0,.4)]`
+      className: `mr-1 inline-flex shrink-0 items-baseline gap-0.5 rounded-md ${(rhythmDifficultyTone(rowDifficultyId(entry)) || rhythmDifficultyTone('EXPERT')).solid || 'bg-rose-600'} px-1.5 py-0.5 leading-none`
     }, React.createElement("small", {
-      className: "text-[8px] font-black text-white/80"
+      className: "text-[10px] font-black text-white/80"
     }, "Lv."), React.createElement("b", _extends({}, main ? {
       'data-rhythm-song-row-level': ''
     } : {}, {
@@ -43006,7 +43018,7 @@ const RhythmSongSelect = ({
         } : {}, {
           "data-rhythm-achieve-tone": tier.id,
           title: tier.label,
-          className: "shrink-0 rounded px-1 py-px text-[8px] font-black italic leading-none [@container(max-width:350px)]:hidden"
+          className: "shrink-0 rounded px-1 py-px text-[10px] font-black italic leading-none [@container(max-width:350px)]:hidden"
         }), tier.id === 'FULL_COMBO' ? 'FC' : tier.id === 'ALL_EXCELLENT' ? 'AE' : 'AM') : null;
       })(), played ? React.createElement(React.Fragment, null, React.createElement("b", {
         className: `text-[12px] font-black leading-none ${RHYTHM_RANK_COLORS[rank] || 'text-slate-300'}`
@@ -43105,20 +43117,18 @@ const RhythmSongSelect = ({
     }),
     title: noticeOpen ? '助手のひとこと: 入(押すと切)' : '助手のひとこと: 切(押すと入)',
     "aria-label": noticeOpen ? '助手のひとことと案内を畳む' : noticeHidden > 0 ? `畳んである案内が${noticeHidden + 1}つあります。出す` : '助手のひとことを出す',
-    className: `relative flex h-[40px] w-[52px] shrink-0 items-center justify-center gap-0.5 rounded-xl border text-[11px] font-black landscape:h-[44px] landscape:w-full ${noticeOpen ? 'border-fuchsia-300/60 bg-fuchsia-900/40 text-fuchsia-100' : 'border-white/15 bg-slate-900/80 text-slate-300'}`
-  }, React.createElement("span", {
-    "aria-hidden": "true"
-  }, "💬"), React.createElement("span", {
-    "aria-hidden": "true",
-    className: "hidden landscape:inline"
-  }, "ひとこと"), React.createElement("b", {
+    className: `relative flex h-[40px] w-[52px] shrink-0 items-center justify-center gap-0.5 rounded-xl border text-[11px] font-black landscape:h-[44px] landscape:w-full ${noticeOpen ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'}`
+  }, React.createElement("b", {
     "data-rhythm-song-notice-state": noticeOpen ? 'on' : 'off',
     "aria-hidden": "true",
-    className: `rounded px-0.5 leading-tight ${noticeOpen ? 'bg-fuchsia-300 text-fuchsia-950' : 'bg-slate-600 text-slate-100'}`
-  }, noticeOpen ? '入' : '切'), React.createElement("span", {
+    className: `block h-3 w-3 shrink-0 rounded-full ${noticeOpen ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`
+  }), React.createElement("span", {
     "aria-hidden": "true",
-    className: "text-[9px]"
-  }, noticeOpen ? '▲' : '▼'), !noticeOpen && noticeHidden > 0 && React.createElement("b", {
+    className: "landscape:hidden"
+  }, "助手"), React.createElement("span", {
+    "aria-hidden": "true",
+    className: "hidden landscape:inline"
+  }, "ひとこと"), !noticeOpen && noticeHidden > 0 && React.createElement("b", {
     "data-rhythm-song-notice-badge": true,
     className: "absolute -right-1 -top-1 min-w-[16px] rounded-full bg-fuchsia-400 px-1 text-[10px] leading-4 text-slate-950"
   }, noticeHidden)), toolbarExtra), React.createElement("div", {
@@ -43135,9 +43145,10 @@ const RhythmSongSelect = ({
     "data-rhythm-song-detail": true,
     ref: detailRef,
     "data-rhythm-song-note-fit": noteFit,
-    className: "shrink-0 border-t border-sky-300/20 bg-gradient-to-b from-blue-950/95 to-slate-950/95 px-3 py-2 landscape:w-[44%] landscape:max-w-[440px] landscape:overflow-y-auto landscape:border-l landscape:border-t-0 landscape:py-2 landscape:[container-type:size]",
+    className: "shrink-0 border-t border-white/15 bg-slate-950 px-3 py-2 landscape:w-[44%] landscape:max-w-[440px] landscape:overflow-y-auto landscape:border-l landscape:border-t-0 landscape:py-2 landscape:[container-type:size]",
     style: {
-      paddingBottom: viewWide && squeezeWide ? 'max(0.5rem, var(--mh-sa-bottom))' : 'calc(0.5rem + var(--mh-sa-bottom))'
+      paddingBottom: viewWide && squeezeWide ? 'max(0.5rem, var(--mh-sa-bottom))' : 'calc(0.5rem + var(--mh-sa-bottom))',
+      ...rhythmDetailBackdrop(song)
     }
   }, !song || !difficulty ? React.createElement("p", {
     className: "text-xs font-bold text-slate-400"
@@ -43231,8 +43242,8 @@ const RhythmSongSelect = ({
   }, React.createElement("div", {
     className: "min-w-0 [container-type:inline-size]"
   }, React.createElement("small", {
-    className: "block whitespace-nowrap text-[10px] font-black tracking-[.15em] text-slate-400 [@container(max-width:110px)]:tracking-normal"
-  }, "HIGH SCORE", best && difficulty && rhythmBestShowsLegacy(song.songId, difficulty.id) && React.createElement("span", {
+    className: "block whitespace-nowrap text-[10px] font-black text-slate-400"
+  }, "ベスト", best && difficulty && rhythmBestShowsLegacy(song.songId, difficulty.id) && React.createElement("span", {
     "data-rhythm-demo-legacy-best": true,
     className: "ml-1 rounded bg-slate-500/30 px-1 tracking-normal text-slate-200"
   }, "旧"), best && best.played && !best.clear && React.createElement("span", {
@@ -43255,8 +43266,8 @@ const RhythmSongSelect = ({
     className: `text-[12px] tabular-nums ${best && best.played ? 'text-white' : 'text-slate-500'}`
   }, best && best.played ? best.maxCombo : '—'))), React.createElement("span", {
     "data-rhythm-demo-rank": true,
-    className: "flex flex-col items-center text-[8px] font-black tracking-[.15em] text-slate-400"
-  }, "RANK", React.createElement("b", {
+    className: "flex flex-col items-center text-[10px] font-black text-slate-400"
+  }, "ランク", React.createElement("b", {
     className: `text-[28px] italic leading-none tracking-normal landscape:text-[24px] ${best && best.played ? RHYTHM_RANK_COLORS[rhythmRankForScore(best.bestScore)] || 'text-white' : 'text-slate-500'}`
   }, best && best.played ? rhythmRankForScore(best.bestScore) : '—'))), React.createElement("div", {
     className: "min-w-0",
@@ -43282,14 +43293,15 @@ const RhythmSongSelect = ({
       onClick: () => {
         if (open) setDifficultyId(item.id);
       },
-      className: `flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center rounded-lg border-2 px-0.5 font-black leading-none [container-type:inline-size] ${noteTight ? 'landscape:h-[44px]' : 'landscape:h-[48px]'} landscape:[@container(max-height:300px)]:h-[44px]${available.length > 5 ? ' gap-px' : ''} ${open ? on ? `${tone.on} shadow-[0_0_10px_rgba(255,255,255,.25)]` : `${tone.off} bg-slate-900/70` : 'border-white/10 bg-slate-900/70 text-slate-500'}`
+      className: `flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center rounded-lg border-2 px-0.5 font-black leading-none [container-type:inline-size] ${noteTight ? 'landscape:h-[44px]' : 'landscape:h-[48px]'} landscape:[@container(max-height:300px)]:h-[44px]${available.length > 5 ? ' gap-px' : ''} ${open ? on ? `${tone.on} !border-amber-200 shadow-[inset_0_0_0_1px_#fde047]` : `${tone.off} bg-slate-900/70` : 'border-white/10 bg-slate-900/70 text-slate-500'}`
     }, item.id === 'HELL' ? React.createElement("b", {
       "data-rhythm-hell-level": true,
       className: `block text-[21px] tabular-nums landscape:text-[19px]${open ? ' text-rose-300 [text-shadow:0_0_8px_rgba(244,63,94,.65)]' : ''}`
     }, song.difficulties[item.id].level) : React.createElement("b", {
       className: "block text-[18px] tabular-nums"
     }, song.difficulties[item.id].level), React.createElement("span", {
-      className: "block text-[8px] tracking-wide [@container(max-width:40px)]:text-[7px] [@container(max-width:40px)]:tracking-normal"
+      "data-rhythm-difficulty-name": true,
+      className: "block whitespace-nowrap text-[10px] tracking-normal [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]"
     }, item.id), (() => {
       const record = open ? rhythmBestRecord(bestRecords, song.songId, item.id) : null;
       const text = open ? record && record.played ? record.bestScore.toLocaleString() : '—' : `${need}で解放`;
@@ -43301,17 +43313,10 @@ const RhythmSongSelect = ({
       }, "🔒"), React.createElement("span", {
         className: "sr-only"
       }, need, "で解放"));
-      if (on) return React.createElement("span", {
-        "data-rhythm-difficulty-best": item.id,
-        "data-rhythm-difficulty-best-on": true,
-        className: "block text-[8px] font-black leading-none opacity-80 [@container(max-width:40px)]:hidden"
-      }, "選択中");
+      if (on) return null;
       return React.createElement("span", {
         "data-rhythm-difficulty-best": item.id,
-        className: "block max-w-full truncate text-[8px] font-black tabular-nums opacity-80 [@container(max-width:40px)]:hidden",
-        style: {
-          fontSize: rhythmTitleFitSize(text, 8, 6, 2)
-        }
+        className: "block max-w-full whitespace-nowrap text-[10px] font-black tabular-nums opacity-80 [@container(max-width:63px)]:hidden"
       }, text);
     })());
   })), lockHint && (viewWide && noteShown ? React.createElement("p", {
@@ -43346,11 +43351,11 @@ const RhythmSongSelect = ({
     "data-rhythm-song-random": true,
     onClick: pickRandom,
     "aria-label": "ランダムに選ぶ",
-    className: "flex min-h-[60px] w-[22%] shrink-0 flex-col landscape:min-h-[52px] landscape:[@container(min-height:540px)]:min-h-[64px] items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 text-[10px] font-black leading-tight text-slate-300"
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "text-base leading-none"
-  }, "🎲"), "ランダム"), lockedSong(song) ? (() => {
+    className: "mhg-plate thin w-[22%] shrink-0 min-h-[60px] landscape:min-h-[52px] landscape:[@container(min-height:540px)]:min-h-[64px]",
+    style: {
+      padding: 0
+    }
+  }, React.createElement("span", null, "ランダム")), lockedSong(song) ? (() => {
     const price = rhythmSongPrice(song.songId),
       balance = Number(songLock && songLock.balance),
       short = Number.isFinite(balance) && balance < price ? price - balance : 0;
@@ -43362,20 +43367,28 @@ const RhythmSongSelect = ({
         setBuyError('');
         setBuyAsk(song);
       },
-      className: `flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl font-black leading-tight landscape:min-h-[52px] landscape:[@container(min-height:540px)]:min-h-[64px] ${short > 0 ? 'border border-amber-300/40 bg-slate-900/80 text-amber-100/80' : 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950'}`
+      className: `mhg-plate${short > 0 ? ' thin' : ''} min-h-[60px] min-w-0 flex-1 flex-col !gap-1 landscape:min-h-[52px] landscape:[@container(min-height:540px)]:min-h-[64px]`,
+      style: {
+        padding: '0 6px'
+      }
     }, React.createElement("span", {
-      className: "whitespace-nowrap text-[15px]"
-    }, "🔒 ", price.toLocaleString(), "ビートPで買う"), short > 0 && React.createElement("span", {
+      className: "whitespace-nowrap text-[16px]"
+    }, price.toLocaleString(), "ビートPで買う"), short > 0 && React.createElement("span", {
       "data-rhythm-song-buy-need": true,
-      className: "whitespace-nowrap text-[10px] text-amber-200/80"
+      className: "whitespace-nowrap text-[11px] text-amber-200"
     }, "あと ", short.toLocaleString(), "ビートP"));
   })() : React.createElement("button", {
     type: "button",
     "data-rhythm-demo-start": difficulty.id,
     disabled: playDisabled,
     onClick: () => onPlay(song, difficulty),
-    className: "min-h-[60px] min-w-0 flex-1 rounded-xl landscape:min-h-[52px] landscape:[@container(min-height:540px)]:min-h-[64px] bg-gradient-to-r from-cyan-500 to-fuchsia-600 text-xl font-black tracking-wider text-white shadow-[0_0_14px_rgba(217,70,239,.35)] disabled:opacity-40"
-  }, playLabel), actionExtra && React.createElement("div", {
+    className: "mhg-plate min-h-[60px] min-w-0 flex-1 landscape:min-h-[52px] landscape:[@container(min-height:540px)]:min-h-[64px]",
+    style: {
+      fontSize: String(playLabel).length > 4 ? 16 : 20,
+      letterSpacing: String(playLabel).length > 4 ? 0 : '.1em',
+      padding: '0 8px'
+    }
+  }, React.createElement("span", null, playLabel)), actionExtra && React.createElement("div", {
     "data-rhythm-song-action-extra": true,
     className: "flex shrink-0 landscape:hidden"
   }, actionExtra(song, difficulty))), footer && React.createElement("div", {
@@ -49662,6 +49675,7 @@ const RhythmTapTest = ({
         attr: 'rhythmRing'
       }]);
     }
+    if (keptCombo > run.combo && (keptCombo === 50 || keptCombo >= RHYTHM_COMBO_MILESTONE_STEP && keptCombo % RHYTHM_COMBO_MILESTONE_STEP === 0) && !settings.lightweightMode && settings.effectAmount !== 'MINIMAL' && canvasNotes) RHYTHM_CANVAS_RENDERER.pushEdgeRun('combo');
     run.combo = keptCombo;
     run.maxCombo = Math.max(run.maxCombo, keptCombo);
     run.counts[judgment]++;
@@ -49682,6 +49696,7 @@ const RhythmTapTest = ({
         bandEl.dataset.mode = bandMode;
         bandEl.hidden = false;
         bandEl.dataset.on = '1';
+        if (canvasNotes && !settings.lightweightMode) RHYTHM_CANVAS_RENDERER.pushEdgeRun(tier);
       }
     }
     const lifeBefore = run.life;
@@ -52479,9 +52494,7 @@ const RhythmTapTest = ({
     }, React.createElement("div", {
       "data-rhythm-result-scroll": true,
       className: "min-h-0 flex-1 overflow-y-auto px-4 pb-3 pt-3"
-    }, React.createElement("h2", {
-      className: "mb-2 text-[11px] font-black tracking-[.3em] text-cyan-200 [@container(min-width:680px)]:hidden"
-    }, "RHYTHM RESULT"), React.createElement("div", {
+    }, React.createElement("div", {
       "data-rhythm-result-summary": true,
       className: "[@container(min-width:680px)]:grid [@container(min-width:680px)]:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] [@container(min-width:680px)]:items-start [@container(min-width:680px)]:gap-2"
     }, React.createElement("div", {
@@ -53034,15 +53047,23 @@ const RhythmTapTest = ({
       className: multi ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : raidPlay ? "grid min-w-0 flex-1 grid-cols-1 gap-2" : "grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2"
     }, !multi && !raidPlay && React.createElement("button", {
       "data-rhythm-result-retry": true,
-      className: "min-h-[48px] rounded-xl border border-white/15 bg-slate-700 text-sm font-black",
+      className: "mhg-plate thin",
+      style: {
+        minHeight: 48,
+        padding: '0 4px'
+      },
       disabled: startLockRef.current,
       onClick: () => beginRun(mergeRhythmBestRecord(runRef.current?.startBest, result))
-    }, "もう1度プレイ"), React.createElement("button", {
+    }, React.createElement("span", null, "もう1度プレイ")), React.createElement("button", {
       "data-rhythm-multi-result-back": multi ? "" : undefined,
       "data-rhythm-raid-result-back": raidPlay ? "" : undefined,
-      className: `min-h-[48px] rounded-xl bg-indigo-700 font-black ${!multi && !raidPlay ? 'text-lg shadow-[0_0_16px_rgba(99,102,241,.6)]' : ''}`,
+      className: "mhg-plate",
+      style: {
+        minHeight: 48,
+        padding: '0 8px'
+      },
       onClick: abort
-    }, multi && 'みんなの結果を見る', !multi && raidPlay && 'レイドの結果を見る', !multi && !raidPlay && React.createElement(React.Fragment, null, debugPlay ? '音ゲーデバッグへ戻る' : '曲選びへ戻る'))))))));
+    }, React.createElement("span", null, multi && 'みんなの結果を見る', !multi && raidPlay && 'レイドの結果を見る', !multi && !raidPlay && React.createElement(React.Fragment, null, debugPlay ? '音ゲーデバッグへ戻る' : '曲選びへ戻る')))))))));
   }
   return React.createElement("main", _extends({
     "data-rhythm-tap-test": true,
@@ -78126,9 +78147,7 @@ function BreederMarketScreen({
     onBack: handleBack,
     icon: marketSection ? React.createElement("span", {
       "aria-hidden": "true"
-    }, sectionMeta[marketSection].emoji) : React.createElement(ShoppingBag, {
-      size: 20
-    })
+    }, sectionMeta[marketSection].emoji) : null
   }), React.createElement("div", {
     className: "shrink-0 w-full max-w-md mx-auto mb-2"
   }, marketSection === 'card' ? React.createElement(AssistantBubble, {
@@ -78148,91 +78167,67 @@ function BreederMarketScreen({
       exchange: 'shopExchange',
       event: 'shopEvent'
     }[marketSection] || (Number.isFinite(CHEAPEST_GOLD_ITEM_COST) && gold < CHEAPEST_GOLD_ITEM_COST ? 'lowGold' : null)
-  })), !marketSection && React.createElement("div", {
-    "data-market-top": true,
-    className: `relative ${SCREEN_LIST_CLASS}`
-  }, React.createElement("div", {
-    "aria-hidden": "true",
-    className: "pointer-events-none absolute inset-x-4 top-1 h-60 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-amber-500/5 to-violet-500/10 blur-2xl"
-  }), React.createElement("div", {
-    "data-market-top-list": true,
-    className: "relative grid min-h-full grid-cols-1 auto-rows-fr gap-2.5 pt-1 pb-2"
-  }, [{
-    key: 'diamond',
-    emoji: '💎',
-    label: 'ダイヤショップ',
-    titleLines: ['ダイヤ', 'ショップ'],
-    value: compactCount(gold),
-    hint: costumeItems.length ? '円盤石・アシスト・アイテム・着替えが買える' : '円盤石・アシスト・アイテムが買える',
-    border: 'border-cyan-400/35',
-    title: 'text-cyan-200',
-    arrow: 'text-cyan-300/80'
-  }, {
-    key: 'breeder',
-    emoji: '🪙',
-    label: 'ブリーダーP交換所',
-    titleLines: ['ブリーダーP', '交換所'],
-    value: compactCount(breederPoints),
-    hint: 'アイコン・フレームが買える(Pはレベルアップで獲得)',
-    border: 'border-amber-400/35',
-    title: 'text-amber-200',
-    arrow: 'text-amber-300/80'
-  }, {
-    key: 'exchange',
-    emoji: '🔄',
-    label: 'アイテム交換所',
-    titleLines: ['アイテム', '交換所'],
-    value: `🌈${ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID).toLocaleString()}`,
-    hint: 'プシュケー・勇者の証と交換',
-    border: 'border-emerald-400/35',
-    title: 'text-emerald-200',
-    arrow: 'text-emerald-300/80'
-  }, {
-    key: 'event',
-    emoji: '🎟️',
-    label: 'ビートP交換所',
-    titleLines: ['ビートP', '交換所'],
-    value: compactCount(safeEventPoints),
-    hint: '円盤石・アシストなどと交換',
-    border: 'border-violet-400/35',
-    title: 'text-violet-200',
-    arrow: 'text-violet-300/80'
-  }, ...(cardShop ? [{
-    key: 'card',
-    emoji: '🃏',
-    label: 'MFバトルカード',
-    titleLines: ['MFバトル', 'カード'],
-    value: `🎟️${compactCount(cardShop.point)}`,
-    hint: 'ビートPでパックなど',
-    border: 'border-orange-400/35',
-    title: 'text-orange-200',
-    arrow: 'text-orange-300/80'
-  }] : [])].map(section => React.createElement("button", {
-    key: section.key,
-    "data-market-section": section.key,
-    "aria-label": section.label,
-    onClick: () => setMarketSection(section.key),
-    className: `relative flex min-h-[76px] items-center gap-3.5 rounded-2xl border ${section.border} bg-slate-950/70 py-3 pl-4 pr-9 text-left active:scale-[.98] [@media(orientation:portrait)]:gap-4`
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "shrink-0 text-[34px] leading-none [@media(orientation:portrait)_and_(min-height:700px)]:text-[46px]"
-  }, section.emoji), React.createElement("span", {
-    className: "flex min-w-0 flex-1 flex-col gap-1"
-  }, React.createElement("span", {
-    className: `whitespace-nowrap text-[15px] font-black leading-tight ${section.title} [@media(orientation:portrait)_and_(min-height:700px)]:text-[17px]`
-  }, section.label), React.createElement("span", {
-    className: "text-[11px] font-bold leading-snug text-slate-400",
-    style: JA_LABEL_STYLE
-  }, jaWrap(section.hint))), React.createElement("span", {
-    className: "flex shrink-0 flex-col items-end"
-  }, React.createElement("span", {
-    className: "text-[10px] font-black text-slate-400"
-  }, "所持"), React.createElement("span", {
-    className: "font-mono text-[22px] font-black leading-tight text-white [@media(orientation:portrait)_and_(min-height:700px)]:text-[28px]"
-  }, section.value !== null ? section.value : ' ')), React.createElement("span", {
-    "aria-hidden": "true",
-    className: `absolute right-3 top-1/2 -translate-y-1/2 text-xl font-black ${section.arrow}`
-  }, "›"))))), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
+  })), !marketSection && React.createElement(PlaceHero, {
+    src: "images/home/market-scene.webp",
+    pos: "50% 42%",
+    className: "short w-full max-w-md mx-auto",
+    "data-market-hero": true
+  }), !marketSection && (() => {
+    const shops = [{
+      key: 'breeder',
+      label: 'ブリーダーP交換所',
+      short: 'ブリーダーP',
+      sub: `所持 ${compactCount(breederPoints)}`
+    }, {
+      key: 'exchange',
+      label: 'アイテム交換所',
+      short: 'アイテム交換',
+      sub: `プシュケー ${compactCount(ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID))}`
+    }, {
+      key: 'event',
+      label: 'ビートP交換所',
+      short: 'ビートP',
+      sub: `所持 ${compactCount(safeEventPoints)}`
+    }, ...(cardShop ? [{
+      key: 'card',
+      label: 'MFバトルカード',
+      short: 'MFバトルカード',
+      sub: `ビートP ${compactCount(cardShop.point)}`
+    }] : [])];
+    const tile = (x, shape, pic = null) => React.createElement(PlaceTile, {
+      key: x.key,
+      tone: "wood",
+      shape: shape,
+      pic: pic,
+      label: x.short,
+      sub: x.sub,
+      "aria-label": x.label,
+      "data-market-section": x.key,
+      onClick: () => setMarketSection(x.key)
+    });
+    return React.createElement("div", {
+      "data-market-top": true,
+      className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`
+    }, React.createElement("div", {
+      "data-market-top-list": true
+    }, React.createElement(PlaceRow, {
+      cols: 1
+    }, tile({
+      key: 'diamond',
+      label: 'ダイヤショップ',
+      short: 'ダイヤショップ',
+      sub: `所持 ${compactCount(gold)}`
+    }, 'big', React.createElement("img", {
+      src: "images/disc-icons/disc-stone-base.PNG",
+      alt: "",
+      draggable: false,
+      style: {
+        transform: 'scale(1.35)'
+      }
+    }))), React.createElement(PlaceRow, {
+      cols: shops.length <= 3 ? shops.length : 2
+    }, shops.map(x => tile(x, 'small')))));
+  })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
     balances: marketSection === 'diamond' ? [{
       currency: 'diamond',
       value: gold
@@ -80906,7 +80901,7 @@ function RhythmSongSelectScreen({
     className: "rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-amber-100"
   }, React.createElement("span", {
     className: "block rounded-full bg-amber-400 px-1 text-[10px] leading-4 text-slate-950"
-  }, "🎟️ ビートP ×", beatPointCampaign.boost), React.createElement("span", {
+  }, "ビートP ×", beatPointCampaign.boost), React.createElement("span", {
     className: "mt-0.5 block"
   }, "キャンペーン中"), Number(beatPointCampaign.loopBoost) > 0 && React.createElement("span", {
     className: "block"
@@ -80919,7 +80914,7 @@ function RhythmSongSelectScreen({
   }, React.createElement("span", {
     style: JA_WRAP_STYLE,
     className: "block"
-  }, jaWrap('🎟️ ビートP獲得期間中')), eventLoopCampaign && React.createElement("span", {
+  }, jaWrap('ビートP獲得期間中')), eventLoopCampaign && React.createElement("span", {
     className: "block text-amber-200"
   }, "周回 ", eventLoopCampaign.loopBoost, "倍"), React.createElement("span", {
     "data-rhythm-beat-point-event-end": true,
@@ -80969,14 +80964,12 @@ function RhythmSongSelectScreen({
       if (!startQuickRunFromRhythm()) setQuickRunStartError(true);
     },
     className: "flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-fuchsia-400/40 px-2 text-[10px] font-black text-fuchsia-200 active:scale-[.98]"
-  }, jaWrap('⚔ 裏でクイックの∞周回を始める')) : React.createElement("details", {
+  }, jaWrap('裏でクイックの∞周回を始める')) : React.createElement("details", {
     "data-quick-run-start-hint": true,
     className: "group px-1 py-0.5 text-[9px] leading-relaxed text-slate-500"
   }, React.createElement("summary", {
     className: "flex min-h-[32px] cursor-pointer list-none items-center gap-1 font-black text-slate-400 [&::-webkit-details-marker]:hidden"
   }, React.createElement("span", {
-    "aria-hidden": "true"
-  }, "⚔"), React.createElement("span", {
     style: JA_WRAP_STYLE,
     className: "min-w-0 flex-1 truncate"
   }, jaWrap('裏でクイックの∞周回を回すには？')), React.createElement("span", {
@@ -81020,23 +81013,19 @@ function RhythmSongSelectScreen({
   }, debugAll ? 'デバッグへ戻る' : 'モード選びへ戻る')), React.createElement("div", {
     className: "min-w-0 flex-1"
   }, React.createElement("small", {
-    className: "flex items-center gap-1.5 text-[8px] font-black leading-none tracking-[0.2em] text-fuchsia-300"
-  }, React.createElement("span", {
-    className: "max-[359px]:hidden"
-  }, "MONBEAT"), (debugAll || !(typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmGrandOpen === true)) && React.createElement("span", {
+    className: "flex items-center gap-1.5 text-[10px] font-black leading-none text-fuchsia-300 empty:hidden"
+  }, (debugAll || !(typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmGrandOpen === true)) && React.createElement("span", {
     "data-rhythm-demo-badge": true,
     "data-rhythm-debug-select-badge": debugAll ? true : undefined,
-    className: "rounded-full border border-amber-300/60 bg-amber-500/15 px-1.5 py-px text-[8px] tracking-normal text-amber-200"
+    className: "rounded-full border border-amber-300/60 bg-amber-500/15 px-1.5 py-px text-[10px] tracking-normal text-amber-200"
   }, debugAll ? '記録しない' : '体験版')), React.createElement("h2", {
-    className: "truncate text-sm font-black leading-tight tracking-widest text-cyan-200 max-[359px]:tracking-normal"
-  }, React.createElement("span", {
-    className: "max-[359px]:hidden"
-  }, "🎵 "), "曲選び"), beatPointReleased && Number.isFinite(beatPointBalance) && React.createElement("small", {
+    className: "truncate text-base font-black leading-tight text-white"
+  }, "曲選び"), beatPointReleased && Number.isFinite(beatPointBalance) && React.createElement("small", {
     "data-rhythm-beat-point-balance": true,
     "aria-label": `所持ビートP ${beatPointBalance.toLocaleString()}`,
-    className: "block truncate text-[9px] font-black leading-tight text-violet-200/90"
-  }, "🎟️ ", beatPointBalance.toLocaleString(), " ", React.createElement("span", {
-    className: "text-violet-300/80"
+    className: "block truncate text-[11px] font-black leading-tight tabular-nums text-violet-100"
+  }, beatPointBalance.toLocaleString(), " ", React.createElement("span", {
+    className: "text-[10px] text-violet-300/80"
   }, "ビートP"))), quickRunProgress && React.createElement("div", {
     "data-quick-run-progress-header": true,
     className: "min-w-0 max-w-[260px] flex-1 rounded-lg border border-fuchsia-400/30 bg-slate-900/70"
@@ -81057,15 +81046,13 @@ function RhythmSongSelectScreen({
       "aria-label": `${name} ${active ? 'ON' : 'OFF'}`,
       title: name,
       onClick: () => onToggleRhythmSetting && onToggleRhythmSetting(key),
-      className: `flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 leading-none ${active ? on : 'border-white/15 bg-slate-900/80 text-slate-300'}`
+      "data-rhythm-play-mode-lamp": active ? 'on' : 'off',
+      className: `flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border px-1.5 leading-none ${active ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'}`
     }, React.createElement("span", {
-      className: "flex items-center gap-0.5 text-[12px] font-black leading-none"
-    }, React.createElement("span", {
-      "aria-hidden": "true"
-    }, icon), React.createElement("span", {
-      className: "text-[8px]"
-    }, active ? 'ON' : 'OFF')), React.createElement("span", {
-      className: "text-[9px] font-black leading-none"
+      "aria-hidden": "true",
+      className: `block h-3 w-3 rounded-full ${active ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`
+    }), React.createElement("span", {
+      className: "text-[11px] font-black leading-none"
     }, name === 'ミラー譜面' ? 'ミラー' : name));
   })), React.createElement(RhythmOrientationButton, null), React.createElement("button", {
     "data-rhythm-demo-options": true,
@@ -81074,10 +81061,7 @@ function RhythmSongSelectScreen({
     onClick: onOpenOptions,
     className: `flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-cyan-400/50 bg-cyan-950/40 px-1 leading-none text-cyan-100${spotClass('options')}`
   }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "text-base leading-none"
-  }, "⚙️"), React.createElement("span", {
-    className: "text-[9px] font-black leading-none"
+    className: "text-[11px] font-black leading-none"
   }, "設定"))), debugAll && (() => {
     const protoCount = rhythmDebugSelectRowCount('proto'),
       allCount = rhythmDebugSelectRowCount('all');
@@ -81270,7 +81254,7 @@ function RhythmSongSelectScreen({
     className: "shrink-0 flex items-center gap-2 whitespace-nowrap border-b border-amber-300/25 bg-amber-500/10 px-3 py-0.5 text-[10px] font-black leading-5 text-amber-100"
   }, React.createElement("span", {
     className: "shrink-0 rounded-full bg-amber-400 px-2 text-[10px] font-black leading-4 text-slate-950"
-  }, "🎟️ ビートP ×", beatPointCampaign.boost), React.createElement("span", {
+  }, "ビートP ×", beatPointCampaign.boost), React.createElement("span", {
     className: "flex min-w-0"
   }, React.createElement("span", {
     className: "min-w-0 truncate"
@@ -81413,13 +81397,12 @@ function RhythmSongSelectScreen({
       onClick: () => onOpenRanking(song),
       "aria-label": "この曲の全国ランキング",
       title: "全国ランキング",
-      className: "flex min-h-[46px] w-[46px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-amber-300/60 bg-amber-500/10 leading-none text-amber-100"
-    }, React.createElement("span", {
-      "aria-hidden": "true",
-      className: "text-base leading-none"
-    }, "🏆"), React.createElement("span", {
-      className: "text-[8px] font-black leading-none"
-    }, "順位")),
+      className: "mhg-plate thin min-h-[50px]",
+      style: {
+        width: 50,
+        padding: 0
+      }
+    }, React.createElement("span", null, "順位")),
     footer: song => React.createElement(React.Fragment, null, React.createElement("div", {
       "data-rhythm-play-modes": true,
       className: `hidden ${debugAll ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 landscape:grid`
@@ -81433,27 +81416,24 @@ function RhythmSongSelectScreen({
         "aria-label": `${name} ${active ? 'ON' : 'OFF'}`,
         title: name,
         onClick: () => onToggleRhythmSetting && onToggleRhythmSetting(key),
-        className: `flex min-h-[44px] min-w-0 flex-col items-center justify-center rounded-xl border px-1 text-[11px] font-black leading-tight [container-type:inline-size] ${active ? on : 'border-white/15 bg-slate-900/80 text-slate-300'}`
+        "data-rhythm-play-mode-lamp": active ? 'on' : 'off',
+        className: `flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border px-1 text-[11px] font-black leading-tight ${active ? 'translate-y-px border-amber-200 bg-slate-800 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'}`
       }, React.createElement("span", {
-        className: "flex items-center gap-1"
-      }, React.createElement("span", {
-        "aria-hidden": "true"
-      }, icon), React.createElement("span", {
-        className: "text-[10px]"
-      }, active ? 'ON' : 'OFF')), React.createElement("span", {
-        className: "max-w-full truncate text-[9px] leading-none opacity-80 [@container(max-width:60px)]:hidden"
+        "aria-hidden": "true",
+        className: `block h-3 w-3 shrink-0 rounded-full ${active ? 'bg-amber-300 shadow-[inset_0_0_0_1px_#a16207,0_0_6px_1px_rgba(253,224,71,.6)]' : 'bg-slate-950 shadow-[inset_0_0_0_2px_#55618a]'}`
+      }), React.createElement("span", {
+        className: "whitespace-nowrap"
       }, name === 'ミラー譜面' ? 'ミラー' : name));
     }), !debugAll && React.createElement("button", {
       "data-rhythm-demo-ranking": true,
       onClick: () => onOpenRanking(song),
       "aria-label": "この曲の全国ランキング",
       title: "全国ランキング",
-      className: "flex min-h-[44px] min-w-0 flex-col items-center justify-center rounded-xl border border-amber-300/60 bg-amber-500/10 px-1 text-[11px] font-black leading-tight text-amber-100"
-    }, React.createElement("span", {
-      "aria-hidden": "true"
-    }, "🏆"), React.createElement("span", {
-      className: "text-[9px] leading-none"
-    }, "順位"))), rhythmSettings && rhythmSettings.assistMode && React.createElement("p", {
+      className: "mhg-plate thin min-h-[44px]",
+      style: {
+        padding: 0
+      }
+    }, React.createElement("span", null, "順位"))), rhythmSettings && rhythmSettings.assistMode && React.createElement("p", {
       style: JA_WRAP_STYLE,
       "data-rhythm-assist-note": true,
       className: "mt-1 text-[9px] font-bold leading-snug text-emerald-200"
@@ -81997,20 +81977,20 @@ function RhythmRankingScreen({
   }), React.createElement("span", {
     className: "whitespace-nowrap text-[11px] font-black"
   }, "戻る")), React.createElement("h2", {
-    className: "text-sm font-black tracking-widest text-amber-200"
-  }, "🏆 全国ランキング"), React.createElement("button", {
+    className: "min-w-0 truncate text-[20px] font-black leading-tight text-white max-[359px]:text-base"
+  }, "全国ランキング"), React.createElement("button", {
     "aria-label": "更新",
     "data-rhythm-ranking-refresh": true,
     onClick: refresh,
-    className: "ml-auto min-h-[44px] px-2 text-[10px] font-black text-amber-200"
-  }, "更新")), rankingTabs.length > 1 && React.createElement("div", {
+    className: "mhg-chip ml-auto shrink-0"
+  }, React.createElement("span", null, "更新"))), rankingTabs.length > 1 && React.createElement("div", {
     "data-rhythm-ranking-tabs": true,
     className: "flex shrink-0 gap-1 overflow-x-auto border-b border-white/10 bg-slate-950/95 px-3 pb-2 pt-1"
   }, rankingTabs.map(tab => React.createElement("button", {
     key: tab.id,
     "data-rhythm-ranking-tab": tab.id,
     onClick: () => openTab(tab.id),
-    className: `min-h-[44px] min-w-fit flex-1 whitespace-nowrap rounded-xl border px-2 text-[11px] font-black ${rhythmRankingTab === tab.id ? 'border-amber-300/60 bg-amber-500/15 text-amber-100' : 'border-white/10 bg-slate-900/60 text-slate-400'}`
+    className: `min-h-[44px] min-w-fit flex-1 whitespace-nowrap rounded-xl border px-2 text-[11px] font-black ${rhythmRankingTab === tab.id ? 'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]' : 'border-white/10 bg-slate-900/60 text-slate-400'}`
   }, tab.label))), rhythmRankingPending && rhythmRankingPending.count > 0 && React.createElement("div", {
     "data-rhythm-ranking-pending": true,
     className: "flex shrink-0 items-center gap-2 border-b border-amber-300/25 bg-amber-500/10 px-3 py-1.5"
@@ -82114,21 +82094,20 @@ function RhythmRankingScreen({
   }, rhythmEventPeriodText(eventDefinition, eventRange))), React.createElement("p", {
     "data-rhythm-event-remaining": true,
     className: "shrink-0 text-[10px] font-black text-fuchsia-200"
-  }, helpWrap(eventRange ? rhythmEventRemainingText(eventRange.endMs - eventNowMs) : '—'))), React.createElement("button", {
-    type: "button",
+  }, helpWrap(eventRange ? rhythmEventRemainingText(eventRange.endMs - eventNowMs) : '—'))), React.createElement(TapCard, {
     "data-rhythm-event-detail-open": true,
     onClick: () => setEventDetailOpen(true),
-    className: "mb-3 flex w-full items-center gap-2 rounded-2xl border border-amber-300/40 bg-amber-500/10 px-3 text-left",
+    className: "rounded-2xl border border-amber-300/40 bg-slate-900/80 px-3 text-left",
     style: {
-      minHeight: '44px'
+      minHeight: '44px',
+      marginBottom: 12,
+      paddingRight: 22,
+      display: 'flex',
+      alignItems: 'center'
     }
   }, React.createElement("span", {
-    className: "shrink-0 text-sm"
-  }, "🎁"), React.createElement("span", {
-    className: "min-w-0 flex-1 truncate text-[10px] font-black text-amber-200"
-  }, eventWeekly ? '週間ランキングの詳細（報酬・数え方）' : 'イベント詳細（報酬・対象曲）'), React.createElement("span", {
-    className: "shrink-0 text-[10px] font-black text-amber-200"
-  }, "›")), eventDivisions.length > 1 && React.createElement("div", {
+    className: "block min-w-0 flex-1 truncate text-[13px] font-black text-amber-100"
+  }, eventWeekly ? '週間ランキングの詳細（報酬・数え方）' : 'イベント詳細（報酬・対象曲）')), eventDivisions.length > 1 && React.createElement("div", {
     "data-rhythm-event-divisions": true,
     className: "mb-3 flex flex-wrap gap-1"
   }, eventDivisions.map(division => React.createElement("button", {
@@ -82160,10 +82139,30 @@ function RhythmRankingScreen({
     className: "space-y-2"
   }, eventBoard.entries.map((entry, index) => React.createElement("li", {
     key: `${entry.identityKey}-${index}`
-  }, eventRow(entry, index + 1, !!eventBoard.self && entry.identityKey === eventBoard.self.identityKey))))))), songTab && song && React.createElement("p", {
-    "data-rhythm-ranking-song": true,
-    className: "mb-2 truncate text-center text-[11px] font-black text-amber-100"
-  }, rhythmSongFullName(song) || song.displayName), songTab && song && (() => {
+  }, eventRow(entry, index + 1, !!eventBoard.self && entry.identityKey === eventBoard.self.identityKey))))))), songTab && song && (() => {
+    const art = typeof rhythmSongArtSrc === 'function' ? rhythmSongArtSrc(song) : '';
+    return React.createElement("div", {
+      "data-rhythm-ranking-song-head": true,
+      className: "relative mb-2 overflow-hidden rounded-2xl border border-white/15 bg-slate-900",
+      style: {
+        aspectRatio: '2.6/1',
+        maxHeight: '22vh',
+        width: '100%'
+      }
+    }, art && React.createElement("img", {
+      src: art,
+      alt: "",
+      draggable: false,
+      decoding: "async",
+      className: "absolute inset-0 h-full w-full object-cover",
+      style: {
+        objectPosition: 'center 35%'
+      }
+    }), React.createElement("p", {
+      "data-rhythm-ranking-song": true,
+      className: "absolute inset-x-0 bottom-0 truncate bg-slate-950/85 px-3 py-1.5 text-center text-[13px] font-black text-white"
+    }, rhythmSongFullName(song) || song.displayName));
+  })(), songTab && song && (() => {
     const chartIds = rhythmDemoDifficulties(song, RHYTHM_PLAY_DIFFICULTIES).map(d => d.id);
     const ids = ['ALL', ...rhythmScoredDifficultyIds().filter(id => chartIds.includes(id))];
     const cur = rhythmRanking.difficultyId || 'ALL';
@@ -82176,10 +82175,12 @@ function RhythmRankingScreen({
       "data-rhythm-ranking-diff": id,
       "aria-pressed": cur === id,
       onClick: () => loadRhythmRanking(song, id),
-      className: `min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[9px] font-black leading-tight tracking-tight ${cur === id ? 'border-amber-300/70 bg-amber-500/20 text-amber-100' : 'border-white/15 bg-slate-900/70 text-slate-300'}`
+      className: `min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur === id ? 'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]' : 'border-white/15 bg-slate-900/70 text-slate-300'}`
     }, id === 'ALL' ? React.createElement("span", {
       className: "break-keep"
-    }, "全", React.createElement("wbr", null), "難易度") : RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name || id)));
+    }, "全", React.createElement("wbr", null), "難易度") : React.createElement("span", {
+      className: `inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`
+    }, RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name || id))));
   })(), songTab && rhythmRanking.status === 'loading' && React.createElement("p", {
     "data-rhythm-ranking-loading": true,
     className: "rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-center text-xs text-slate-300"
@@ -82187,36 +82188,59 @@ function RhythmRankingScreen({
     "data-rhythm-ranking-error": true,
     className: "rounded-2xl border border-rose-400/40 bg-rose-950/30 p-4 text-center text-xs text-rose-200",
     style: JA_WRAP_STYLE
-  }, jaWrap('読み込めませんでした。電波の良い場所で「更新」をお試しください。')), songTab && rhythmRanking.status === 'ready' && rhythmRanking.entries.length === 0 && React.createElement("p", {
-    style: JA_WRAP_STYLE,
+  }, jaWrap('読み込めませんでした。電波の良い場所で「更新」をお試しください。')), songTab && rhythmRanking.status === 'ready' && rhythmRanking.entries.length === 0 && React.createElement("div", {
     "data-rhythm-ranking-empty": true,
-    className: "rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-center text-xs text-slate-300"
-  }, jaWrap('まだ記録がありません。最初の1件になってみましょう。')), songTab && rhythmRanking.status === 'ready' && rhythmRanking.entries.length > 0 && React.createElement("ol", {
+    className: "flex flex-col items-center px-4 pb-6 pt-4 text-center"
+  }, React.createElement("img", {
+    src: "images/monster-icons/face/mocchi.png",
+    alt: "",
+    draggable: false,
+    decoding: "async",
+    className: "h-28 w-28 object-contain"
+  }), React.createElement("p", {
+    className: "mt-2 text-base font-black text-white"
+  }, "まだ記録がありません"), React.createElement("p", {
+    style: JA_WRAP_STYLE,
+    className: "mt-1 text-[13px] font-bold text-slate-400"
+  }, jaWrap('最初の1件になってみましょう'))), songTab && rhythmRanking.status === 'ready' && rhythmRanking.entries.length > 0 && React.createElement("ol", {
     "data-rhythm-ranking-list": true,
     className: "space-y-2"
   }, rhythmRanking.entries.map((entry, index) => React.createElement("li", {
     key: `${entry.userName}-${index}`,
-    "data-rhythm-ranking-row": true,
-    className: "flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2"
-  }, React.createElement("b", {
-    className: "w-6 shrink-0 text-center text-xs font-black text-amber-200"
-  }, index + 1), rankingBreederIcon(entry), React.createElement("div", {
-    className: "min-w-0 flex-1"
-  }, React.createElement("p", {
-    className: "truncate text-xs font-black text-white"
-  }, entry.userName), React.createElement("p", {
-    className: "text-[9px] text-slate-400"
-  }, RHYTHM_DEMO_DIFFICULTY_LABELS[entry.difficultyId]?.name || entry.difficultyId || '-')), React.createElement("div", {
-    className: "shrink-0 text-right"
-  }, React.createElement("p", {
-    className: "font-mono text-sm font-black text-amber-200"
-  }, entry.score.toLocaleString()), React.createElement("p", {
-    className: `text-[10px] font-black ${RHYTHM_RANK_COLORS[rhythmRankForScore(entry.score)]}`
-  }, rhythmRankForScore(entry.score))), entry.detail && React.createElement("button", {
-    "data-rhythm-ranking-detail": true,
-    onClick: () => setRhythmRankingDetail(entry),
-    className: "shrink-0 min-h-[44px] rounded-lg border border-white/20 px-2 text-[9px] font-black text-slate-200"
-  }, "詳細"))))), rhythmRankingDetail && (() => {
+    "data-rhythm-ranking-row": true
+  }, (() => {
+    const inner = React.createElement(React.Fragment, null, React.createElement("b", {
+      className: `w-7 shrink-0 text-center font-black tabular-nums ${index < 3 ? 'text-[16px] text-amber-200' : 'text-[13px] text-slate-300'}`
+    }, index + 1), rankingBreederIcon(entry), React.createElement("div", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("p", {
+      className: "truncate text-[13px] font-black text-white"
+    }, entry.userName), React.createElement("p", {
+      className: `text-[11px] font-black ${rhythmDifficultyTextColor(entry.difficultyId)}`
+    }, RHYTHM_DEMO_DIFFICULTY_LABELS[entry.difficultyId]?.name || entry.difficultyId || '-')), React.createElement("div", {
+      className: "shrink-0 text-right"
+    }, React.createElement("p", {
+      className: "font-mono text-base font-black leading-tight tabular-nums text-amber-200"
+    }, entry.score.toLocaleString()), React.createElement("p", {
+      className: `text-[11px] font-black ${RHYTHM_RANK_COLORS[rhythmRankForScore(entry.score)]}`
+    }, rhythmRankForScore(entry.score))));
+    return entry.detail ? React.createElement(TapCard, {
+      "data-rhythm-ranking-detail": true,
+      "aria-label": `${entry.userName}の判定の内訳`,
+      onClick: () => setRhythmRankingDetail(entry),
+      className: "rounded-2xl border border-white/10 bg-slate-900/80 p-2",
+      style: {
+        paddingRight: 16
+      }
+    }, React.createElement("span", {
+      className: "flex items-center gap-2"
+    }, inner)) : React.createElement("div", {
+      className: "flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2",
+      style: {
+        paddingRight: 16
+      }
+    }, inner);
+  })())))), rhythmRankingDetail && (() => {
     const isTotal = rhythmRankingDetail.totalScore !== undefined && rhythmRankingDetail.totalScore !== null;
     const shownScore = Number(isTotal ? rhythmRankingDetail.totalScore : rhythmRankingDetail.score) || 0;
     const baseScore = rhythmRankingDetail.baseScore === null || rhythmRankingDetail.baseScore === undefined ? null : Number(rhythmRankingDetail.baseScore);
@@ -109021,6 +109045,7 @@ function RhythmMultiLiveBoard({
   const [ended, setEnded] = React.useState(false);
   const layRef = React.useRef(null);
   layRef.current = lay;
+  const passRef = React.useRef(0);
   const paint = React.useCallback(() => {
     const v = RHYTHM_MULTI.liveView();
     if (!v || v.round !== round) return;
@@ -109032,6 +109057,27 @@ function RhythmMultiLiveBoard({
     if (!l) return;
     const order = rhythmMultiLiveOrder(people, v.rows);
     const vis = rhythmMultiLiveVisible(order, selfId, l.max);
+    const selfRank = order.indexOf(selfId) + 1;
+    const prev = passRef.current;
+    if (selfRank > 0 && prev > 0 && selfRank !== prev && typeof rhythmRestartAnimations === 'function') {
+      const flash = [];
+      const rowOf = id => (rowRefs.current[id] || {}).row;
+      const up = selfRank < prev;
+      if (rowOf(selfId)) flash.push({
+        el: rowOf(selfId),
+        attr: 'rhythmMultiPass',
+        value: up ? 'up' : 'down'
+      });
+      (up ? order.slice(selfRank, prev) : order.slice(prev - 1, selfRank - 1)).forEach(id => {
+        if (id !== selfId && rowOf(id)) flash.push({
+          el: rowOf(id),
+          attr: 'rhythmMultiPass',
+          value: up ? 'passed' : 'over'
+        });
+      });
+      if (flash.length) rhythmRestartAnimations(flash);
+    }
+    passRef.current = selfRank;
     const step = l.land ? 22 : 28;
     people.forEach(p => {
       const r = rowRefs.current[p.id];
@@ -109186,7 +109232,7 @@ function RhythmMultiLiveBoard({
     const rank = React.createElement("b", {
       ref: keep('rank'),
       "data-rhythm-multi-live-rank": true,
-      className: "w-[9px] shrink-0 text-center text-[10px] font-black leading-none text-amber-200"
+      className: `shrink-0 text-center font-black leading-none text-amber-200 ${self ? 'w-[11px] text-[13px]' : 'w-[9px] text-[10px]'}`
     }, "1");
     const name = React.createElement("span", {
       className: "min-w-0 flex-1 truncate text-[9px] font-black leading-none text-slate-100"
@@ -109668,25 +109714,28 @@ function BattleScreenHead({
   note = '',
   onBack = null,
   disabled = false,
-  right = null
+  right = null,
+  backLabel = '戻る'
 }) {
   return React.createElement("header", {
-    className: "relative z-10 -mx-4 mb-1.5 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1"
+    className: "relative z-10 -mx-4 mb-1.5 flex h-[52px] shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2"
   }, onBack && React.createElement("button", {
     type: "button",
-    "aria-label": "戻る",
+    "aria-label": backLabel,
     onClick: onBack,
     disabled: disabled,
-    className: "min-h-[44px] min-w-[44px] shrink-0 rounded-xl text-lg font-black text-slate-300 active:scale-90 disabled:opacity-30"
-  }, "←"), React.createElement("div", {
+    className: "flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"
+  }, React.createElement(ArrowLeft, {
+    size: 20
+  }), React.createElement("span", {
+    className: "whitespace-nowrap text-[11px] font-black"
+  }, backLabel)), React.createElement("div", {
     className: "min-w-0 flex-1 leading-none"
-  }, React.createElement("small", {
-    className: "block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300"
-  }, eyebrow), React.createElement("b", {
-    className: `block truncate text-lg font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`,
+  }, React.createElement("b", {
+    className: `block truncate text-xl font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`,
     style: accentStyle || undefined
   }, title), note && React.createElement("small", {
-    className: "block truncate text-[9px] font-black text-slate-300/90"
+    className: "block truncate text-[10px] font-black text-slate-300/90"
   }, note)), right && React.createElement("div", {
     className: "shrink-0"
   }, right));
@@ -112959,8 +113008,8 @@ function RhythmMultiScreenBody({
     }, "←"), React.createElement("div", {
       className: "min-w-0 flex-1 leading-tight"
     }, React.createElement("b", {
-      className: "block truncate text-base font-black text-cyan-100"
-    }, "🎵 ビートランク"), React.createElement("small", {
+      className: "block truncate text-base font-black text-white"
+    }, "ビートランク"), React.createElement("small", {
       className: "block text-[10px] font-bold text-slate-400",
       style: JA_WRAP_STYLE
     }, jaWrap('モンヒロビートを遊ぶほど上がる、あなた自身のランクの順位です')))), React.createElement("div", {
@@ -112982,20 +113031,18 @@ function RhythmMultiScreenBody({
       style: {
         paddingBottom: 'calc(0.5rem + var(--mh-sa-bottom))'
       }
-    }, [['national', '🏆', ['全国', 'ランキング']], ['buddy', '🎶', ['マスモン', 'ランキング']], ['beatRank', '🎵', ['ビートランク']]].map(([id, icon, words]) => React.createElement("button", {
+    }, [['national', ['全国', 'ランキング']], ['buddy', ['マスモン', 'ランキング']], ['beatRank', ['ビート', 'ランク']]].map(([id, words]) => React.createElement("button", {
       key: id,
       type: "button",
       "data-rhythm-mode-ranking-tab": id,
+      "aria-pressed": rankHubTab === id,
+      "aria-label": words.join(''),
       onClick: () => setRankHubTab(id),
-      className: `min-h-[44px] min-w-0 flex-1 rounded-xl border px-1 text-[11px] font-black leading-tight min-[360px]:px-2 min-[360px]:text-[12px] ${rankHubTab === id ? 'border-lime-300 bg-lime-500/25 text-lime-100' : 'border-white/10 bg-slate-800 text-slate-300'}`
-    }, React.createElement("span", {
-      className: "inline-flex flex-wrap items-center justify-center gap-x-1"
-    }, React.createElement("span", {
-      "aria-hidden": "true"
-    }, icon), words.map(w => React.createElement("span", {
+      className: `flex h-[48px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl border px-1 text-[11px] font-black leading-[1.25] min-[360px]:text-[13px] ${rankHubTab === id ? 'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]' : 'border-white/10 bg-slate-800/70 text-slate-300'}`
+    }, words.map(w => React.createElement("span", {
       key: w,
-      className: "whitespace-nowrap"
-    }, w))))))));
+      className: "block max-w-full whitespace-nowrap"
+    }, w)))))));
   }
   if (!view && !searching) return React.createElement("main", {
     "data-rhythm-multi": true,
@@ -115740,8 +115787,8 @@ function RhythmBuddyRankingBoard({
   }, "←"), React.createElement("div", {
     className: "min-w-0 flex-1 leading-tight"
   }, React.createElement("b", {
-    className: "block truncate text-base font-black text-lime-100"
-  }, "🎶 マスモンランキング"), React.createElement("small", {
+    className: "block truncate text-base font-black text-white"
+  }, "マスモンランキング"), React.createElement("small", {
     className: "block text-[10px] font-bold text-slate-400"
   }, "モンヒロビートで育てたマスモンの順位です"))), React.createElement("div", {
     className: "flex gap-1.5 overflow-x-auto"
@@ -208670,7 +208717,9 @@ function AssistantLifeRoom({
     const sayFull = Array.isArray(state.say) ? compact && state.sayMark ? state.sayMark : state.say : null;
     const sayAlt = Array.isArray(state.say) ? (compact && state.sayMark ? state.sayMarkShort : state.sayShort) || sayFull : null;
     const sayBare = sayAlt && sayAlt.length >= 2 ? ['', ...sayAlt.slice(1)] : sayAlt;
-    const say = typed && tagLand && sayFull ? [sayFull, sayAlt, sayBare].find(x => x && oneFit(x) >= fMax) || sayFull : !tagLand || !sayFull || oneFit(sayFull) >= fMax ? sayFull : [sayAlt, sayBare].find(x => x && oneFit(x) >= fMax) || [sayFull, sayAlt, sayBare].filter(Boolean).sort((a, b) => oneFit(b) - oneFit(a))[0];
+    const allFit = x => assistantLifeSayParts(x).every(c => assistantLifeTagFit(assistantLifeSayMeasure(c), avail, fMax, 0) >= fMax - 0.05);
+    const sayFullBare = sayFull && sayFull.length >= 2 ? ['', ...sayFull.slice(1)] : sayFull;
+    const say = typed && !tagLand && sayFull ? [sayFull, sayFullBare].find(x => x && allFit(x)) || sayFullBare : typed && tagLand && sayFull ? [sayFull, sayAlt, sayBare].find(x => x && oneFit(x) >= fMax) || sayFull : !tagLand || !sayFull || oneFit(sayFull) >= fMax ? sayFull : [sayAlt, sayBare].find(x => x && oneFit(x) >= fMax) || [sayFull, sayAlt, sayBare].filter(Boolean).sort((a, b) => oneFit(b) - oneFit(a))[0];
     if (say) {
       const f = typed ? 11 : tagLand ? Math.max(7, oneFit(say)) : assistantLifeSayFont(say, avail);
       return React.createElement("span", {
@@ -212438,74 +212487,18 @@ function AssistantLifeHouse({
   }), typeof AssistantLifeTownPersonCard === 'function' && React.createElement(AssistantLifeTownPersonCard, {
     life: life,
     land: land
-  }), boardOpen && React.createElement("div", {
-    className: "absolute inset-0",
-    style: {
-      zIndex: 25
-    },
-    "data-assistant-life-diary": true
-  }, React.createElement("button", {
-    type: "button",
-    "aria-label": "閉じる",
-    className: "absolute inset-0 bg-black/60",
-    onClick: () => setBoardOpen(false)
-  }), React.createElement("div", {
-    className: "mhl-sheet",
-    style: land ? {
-      left: 'auto',
-      width: '42%',
-      top: 0,
-      maxHeight: '100%',
-      borderRadius: '22px 0 0 22px'
-    } : undefined
-  }, React.createElement("p", {
-    className: "mhl-en"
-  }, "TODAY"), React.createElement("p", {
-    className: "text-[18px] font-black"
-  }, "📌 今日あったこと"), React.createElement("p", {
-    className: "text-[10.5px] font-bold text-slate-400",
-    "data-assistant-life-diary-count": true
-  }, "全部で", (diary.items || []).length, "件・新しい順"), (diary.items || []).length ? [...diary.items].reverse().map((x, i) => x.tid && typeof assistantLifeRelViewOf === 'function' && assistantLifeRelViewOf(x.tid, x.how) ? React.createElement("button", {
-    key: i,
-    type: "button",
-    "data-assistant-life-diary-scene": x.tid,
-    onClick: () => relView(x.tid, x.how),
-    className: "mt-1.5 flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-sky-300/40 bg-sky-500/10 px-2 py-1 text-left text-[12px] font-bold leading-snug text-slate-100 active:scale-[.98]"
-  }, React.createElement("span", {
-    className: "min-w-0 flex-1"
-  }, React.createElement("b", {
-    className: "mr-1.5 text-amber-200"
-  }, x.t), React.createElement(AssistantLifeChunks, {
-    text: x.text
-  })), React.createElement("span", {
-    className: "shrink-0 rounded-full bg-sky-400 px-2 py-0.5 text-[11px] font-black text-slate-950"
-  }, "▶ 見る")) : React.createElement("p", {
-    key: i,
-    className: "mt-1.5 text-[12px] font-bold leading-snug text-slate-100"
-  }, React.createElement("b", {
-    className: "mr-1.5 text-amber-200"
-  }, x.t), React.createElement(AssistantLifeChunks, {
-    text: x.text
-  }))) : React.createElement("div", {
-    className: "mt-2",
-    "data-assistant-life-diary-empty": true
-  }, React.createElement("p", {
-    className: "text-[12px] font-bold leading-snug text-slate-300"
-  }, "まだ何もありません。👀 見守る・💬 声をかける・🎁 贈る をすると、その日のできごとがここに残ります(朝4時に新しい1日)"), uiV2 && unwatched[0] && React.createElement("button", {
-    type: "button",
-    "data-assistant-life-diary-watch": true,
-    onClick: () => {
+  }), boardOpen && React.createElement(AssistantLifeDiarySheet, {
+    items: diary.items || [],
+    land: land,
+    uiV2: uiV2,
+    canWatch: !!(uiV2 && unwatched[0]),
+    onWatch: () => {
       setBoardOpen(false);
       watch(unwatched[0]);
     },
-    className: "mt-2 min-h-[44px] w-full rounded-xl border border-orange-300/60 bg-orange-500/20 text-[13px] font-black text-orange-100 active:scale-[.98]"
-  }, "👀 いまいる組を見守る(🤝💗 アップ)")), React.createElement("button", {
-    type: "button",
-    "data-assistant-life-diary-close": true,
-    "data-mhl-sheet-close": true,
-    onClick: () => setBoardOpen(false),
-    className: "mt-3 min-h-[44px] w-full rounded-xl border border-slate-600 text-[12px] font-black text-slate-300 active:scale-[.98]"
-  }, "閉じる"))), scene && React.createElement(AssistantLifeScene, {
+    onScene: relView,
+    onClose: () => setBoardOpen(false)
+  }), scene && React.createElement(AssistantLifeScene, {
     key: scene.key,
     scene: scene,
     look: look,
@@ -212585,6 +212578,125 @@ function AssistantLifeHouse({
     nameOf: nameOf,
     onGive: doGive
   }));
+}
+const ASSISTANT_LIFE_DIARY_CSS = `.alu-diary-row{display:grid;grid-template-columns:38px auto minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 4px;border-bottom:1px solid #ffffff14;text-align:left;font-size:13px;font-weight:700;line-height:1.4;color:#f1f5f9}
+.alu-diary-row:last-child{border-bottom:0}
+.alu-diary-t{font-size:11px;font-weight:900;color:#fcd34d;font-variant-numeric:tabular-nums}
+.alu-diary-faces{display:flex;min-width:32px}
+.alu-diary-tx{min-width:0;overflow-wrap:anywhere}
+.alu-diary-row.mhg-tap{margin:4px 0;border:2px solid #7dd3fc66;border-radius:12px;background:#0c4a6e55;padding-right:22px}`;
+function AssistantLifeDiaryList({
+  items,
+  onScene,
+  inHouse = false
+}) {
+  const face = ids => {
+    const who = (ids || []).map(pid => typeof assistantById === 'function' ? assistantById(pid) : null).filter(Boolean);
+    return React.createElement("span", {
+      className: "alu-diary-faces",
+      "aria-hidden": "true"
+    }, who.slice(0, 2).map((w, k) => React.createElement("span", {
+      key: w.id,
+      style: {
+        marginLeft: k ? -12 : 0
+      }
+    }, React.createElement(AssistantFace, {
+      who: w,
+      size: 32,
+      accent: w.accent
+    }))));
+  };
+  const body = x => React.createElement(React.Fragment, null, React.createElement("span", {
+    className: "alu-diary-t"
+  }, x.t), face(x.ids), React.createElement("span", {
+    className: "alu-diary-tx"
+  }, React.createElement(AssistantLifeChunks, {
+    text: String(x.text || '').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '')
+  })));
+  return React.createElement("div", {
+    "data-assistant-life-diary-list": true
+  }, React.createElement("style", null, ASSISTANT_LIFE_DIARY_CSS), items.map((x, i) => x.tid && onScene && typeof assistantLifeRelViewOf === 'function' && assistantLifeRelViewOf(x.tid, x.how) ? React.createElement(TapCard, {
+    key: i,
+    className: "alu-diary-row",
+    markColor: "#7dd3fc",
+    "data-assistant-life-diary-scene": inHouse ? undefined : x.tid,
+    "data-assistant-life-house-diary-scene": inHouse ? x.tid : undefined,
+    "aria-label": `${x.t} の場面を見る`,
+    onClick: () => onScene(x.tid, x.how)
+  }, body(x)) : React.createElement("div", {
+    key: i,
+    className: "alu-diary-row"
+  }, body(x))));
+}
+function AssistantLifeDiarySheet({
+  items,
+  land,
+  uiV2,
+  canWatch,
+  onWatch,
+  onScene,
+  onClose
+}) {
+  const list = [...items].reverse();
+  return React.createElement("div", {
+    className: "absolute inset-0",
+    style: {
+      zIndex: 25
+    },
+    "data-assistant-life-diary": true
+  }, React.createElement("button", {
+    type: "button",
+    "aria-label": "閉じる",
+    className: "absolute inset-0 bg-black/60",
+    onClick: onClose
+  }), React.createElement("div", {
+    className: "mhl-sheet",
+    style: land ? {
+      left: 'auto',
+      width: '42%',
+      top: 0,
+      maxHeight: '100%',
+      borderRadius: '22px 0 0 22px'
+    } : undefined
+  }, React.createElement("button", {
+    type: "button",
+    "aria-label": "閉じる",
+    "data-assistant-life-diary-close": true,
+    "data-mhl-sheet-close": true,
+    onClick: onClose,
+    className: "absolute right-2 top-2 z-[5] min-h-[44px] min-w-[44px] rounded-xl border border-white/20 bg-slate-800 text-[18px] font-black leading-none text-white active:scale-95"
+  }, "✕"), React.createElement("div", {
+    className: "flex items-baseline gap-2 pr-12",
+    style: {
+      minHeight: 34
+    }
+  }, React.createElement("p", {
+    className: "text-[16px] font-black text-white"
+  }, "今日あったこと"), React.createElement("p", {
+    className: "text-[11px] font-bold text-slate-400",
+    "data-assistant-life-diary-count": true
+  }, list.length, "件")), list.length ? React.createElement("div", {
+    className: "mt-1"
+  }, React.createElement(AssistantLifeDiaryList, {
+    items: list,
+    onScene: onScene
+  })) : React.createElement("div", {
+    className: "mt-2",
+    "data-assistant-life-diary-empty": true
+  }, React.createElement("p", {
+    className: "text-[13px] font-bold leading-snug text-slate-300",
+    style: JA_WRAP_STYLE
+  }, jaWrap('見守る・声をかける・贈ると、ここに残ります')), React.createElement("p", {
+    className: "mt-0.5 text-[11px] font-bold text-slate-500"
+  }, "朝4時に新しい1日"), canWatch && React.createElement("div", {
+    className: "mt-3"
+  }, React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    gain: "友情・仲良し度+",
+    "data-assistant-life-diary-watch": true,
+    onClick: onWatch
+  }, "いまいる組を見守る")))));
 }
 function AssistantLifeSpentMark({
   size = 20
@@ -213117,10 +213229,10 @@ function AssistantLifeHouseTyped({
   const near = typeof assistantLifeNearestReward === 'function' ? assistantLifeNearestReward(ids) : null;
   const reward = near ? React.createElement(AluNextReward, {
     rest: near.remain,
-    text: `${nameOf(near.id)}の 💗 仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}`
+    text: `${nameOf(near.id)}の仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}`
   }) : React.createElement(AluNextReward, {
     rest: null,
-    text: "見る・話す・贈るで 💗 仲良し度が上がると、ごほうびが届きます"
+    text: "見る・話す・贈るで仲良し度が上がると、ごほうびが届きます"
   });
   const head = profileList ? React.createElement("div", {
     style: {
@@ -213135,36 +213247,19 @@ function AssistantLifeHouseTyped({
       flex: 1,
       minWidth: 0
     }
-  }, reward), React.createElement("button", {
-    type: "button",
-    className: "alu-btn",
+  }, reward), React.createElement(PlateButton, {
+    thin: true,
     "data-assistant-life-house-profile": true,
     "aria-label": "助手の紹介を見る",
     onClick: () => setOpenProfile(true),
     style: {
       flex: 'none',
       width: 64,
-      height: 'auto',
-      minHeight: 44,
-      padding: '4px 0',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 0,
-      lineHeight: 1.2,
-      borderRadius: 14
+      minHeight: 0,
+      alignSelf: 'stretch',
+      padding: 0
     }
-  }, React.createElement("span", {
-    style: {
-      fontSize: 20
-    }
-  }, "📖"), React.createElement("span", {
-    className: "alu-nw",
-    style: {
-      fontSize: 13
-    }
-  }, "紹介"))) : reward;
+  }, "紹介")) : reward;
   const scene = box => {
     const landArt = box.wide && land;
     const width = assistantLifeTypedArtWidth(box, landArt);
@@ -213301,13 +213396,21 @@ function AssistantLifeHouseTyped({
       width: '100%'
     }
   }, "🏡 家に戻る"))) : null;
-  const goBtn = React.createElement(AluGo, {
+  const goBtn = React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      flex: 'none'
+    },
     onClick: () => {
       if (g0 && onWatch) onWatch();
     },
     disabled: !g0,
+    gain: g0 ? '友情+' : '',
+    "data-alu-go": true,
     "data-assistant-life-today-act": "watch"
-  }, g0 ? `👀 見る — ${assistantLifeTypedGroupName(g0, nameOf)}の話` : '👀 見る話は、次の時間に');
+  }, g0 ? `${assistantLifeTypedGroupName(g0, nameOf)}を見る` : '次の時間に見られます');
   const low = typeof window !== 'undefined' && window.innerHeight < 640 && window.innerWidth <= window.innerHeight;
   return React.createElement(AluFrame, {
     title: "家",
@@ -213328,16 +213431,18 @@ function AssistantLifeHouseTyped({
       const f = kindGo[k];
       if (f) f();
     },
-    extra: tier ? `🎉 ${tier.label} 🤝 ×${tier.mult}` : null,
+    extra: tier ? `${tier.label} 友情×${tier.mult}` : null,
     below: dailyCard ? React.createElement("div", {
       style: {
         marginTop: 8
       },
       "data-assistant-life-typed-daily": true
-    }, React.createElement(AluBtn, {
+    }, React.createElement(PlateButton, {
+      thin: true,
+      wide: true,
       onClick: () => setOpenDaily(v => !v),
       "aria-expanded": openDaily
-    }, "🧺 7日のごほうび ", openDaily ? '▲' : '▼'), openDaily ? React.createElement("div", {
+    }, `7日のごほうび ${openDaily ? '▲' : '▼'}`), openDaily ? React.createElement("div", {
       style: {
         marginTop: 8
       }
@@ -213347,15 +213452,11 @@ function AssistantLifeHouseTyped({
     "data-assistant-life-typed-diary": true
   }, React.createElement("div", {
     className: "alu-h"
-  }, "今日あったこと"), items.length ? items.map((x, i) => React.createElement(AluRow, {
-    key: `${x.t}-${i}`,
-    pic: face(x.ids && x.ids[0]),
-    text: x.text,
-    note: x.t,
-    action: x.tid && onRelView ? React.createElement(AluBtn, {
-      onClick: () => onRelView(x.tid, x.how || null)
-    }, "読む") : null
-  })) : React.createElement("div", {
+  }, "今日あったこと"), items.length ? React.createElement(AssistantLifeDiaryList, {
+    inHouse: true,
+    items: items,
+    onScene: onRelView ? (tid, how) => onRelView(tid, how || null) : null
+  }) : React.createElement("div", {
     className: "alu-n",
     style: {
       marginTop: 4
@@ -213364,15 +213465,21 @@ function AssistantLifeHouseTyped({
     style: {
       marginTop: 6
     }
-  }, React.createElement(AluBtn, {
-    onClick: onBoard
-  }, "もっと見る(全部で", total, "件)")) : null), planBand, React.createElement("div", {
+  }, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    onClick: onBoard,
+    gain: `${total}件`
+  }, "全部見る")) : null), planBand, React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-v2-status": true
-  }, React.createElement(AluBtn, {
+  }, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     onClick: () => setOpenNow(v => !v),
-    "aria-expanded": openNow
-  }, "🏡 みんなの今(", ids.length, "人) ", openNow ? '▲' : '▼'), openNow ? ASSISTANT_LIFE_HOUSE_ORDER.filter(id => metSet.has(id)).map(id => {
+    "aria-expanded": openNow,
+    gain: `${ids.length}人`
+  }, `みんなの今 ${openNow ? '▲' : '▼'}`), openNow ? ASSISTANT_LIFE_HOUSE_ORDER.filter(id => metSet.has(id)).map(id => {
     const w = assistantLifeWhereOf(life, id);
     const place = w ? assistantLifePlaceShow(w.place) : '家';
     const doing = w && typeof ASSISTANT_LIFE_DOINGS !== 'undefined' ? (ASSISTANT_LIFE_DOINGS[w.doing] || {}).label : '';
@@ -213380,24 +213487,21 @@ function AssistantLifeHouseTyped({
       key: id,
       pic: face(id),
       text: nameOf(id),
-      note: `${place}${doing ? ` · ${doing}` : ''}`,
-      action: React.createElement(AluBtn, {
+      note: `${place}${doing ? `で${doing}` : ''}`,
+      action: React.createElement(PlateButton, {
+        thin: true,
         onClick: () => onRoom(id),
         "data-assistant-life-v2-status-id": id
       }, "部屋へ")
     });
   }) : null), onGuide ? React.createElement("div", {
-    className: "alu-card",
     "data-assistant-life-typed-guide-row": true
-  }, React.createElement(AluRow, {
-    pic: "❓",
-    text: "助手ライフの見かた",
-    note: "何をすると何が上がるか",
-    action: React.createElement(AluBtn, {
-      onClick: onGuide,
-      "data-assistant-life-guide-open": true
-    }, "開く")
-  })) : null);
+  }, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    onClick: onGuide,
+    "data-assistant-life-guide-open": true
+  }, "助手ライフの見かた")) : null);
 }
 const assistantLifeTypedRoomOn = () => typeof AluFrame === 'function' && !(typeof window !== 'undefined' && window.__mhAssistantLifeUntypedRoom);
 const AssistantLifeRoomTypedRow = ({
@@ -214563,6 +214667,29 @@ const ASSISTANT_LIFE_MAP_ABOUT = Object.freeze({
   plaza: '広場を散歩している助手',
   clinic: '病院で診てもらっている助手。けがや病気が早く治ります'
 });
+const ASSISTANT_LIFE_MAP_PLACE_ART = Object.freeze({
+  home: 'images/home/facility-life.webp',
+  studio: 'images/home/facility-beat.webp',
+  cardroom: 'images/home/facility-card.webp',
+  ranch: 'images/home/facility-management.webp',
+  temple: 'images/home/facility-temple.webp',
+  battle: 'images/home/facility-battle.webp',
+  market: 'images/home/facility-market.webp'
+});
+const assistantLifeMapAboutShort = place => {
+  const t = String(ASSISTANT_LIFE_MAP_ABOUT[place] || '');
+  const k = t.indexOf('。');
+  return k >= 0 ? t.slice(k + 1).replace(/。$/, '') : '';
+};
+const ASSISTANT_LIFE_MAP_SHEET_CSS = `.alu-place-head{display:flex;align-items:center;gap:12px;min-height:72px;padding-right:48px}
+.alu-place-art{width:72px;height:72px;flex:none;border-radius:14px;object-fit:cover;border:2px solid #ffffff2e;box-shadow:0 3px 0 #0c1020}
+.alu-place-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:6px;padding:10px 2px;border-top:1px solid #ffffff14}
+.alu-place-row.is-sel{background:#0ea5e91a;border-radius:12px;box-shadow:inset 0 0 0 2px #7dd3fc}
+.alu-place-row .acts{display:flex;gap:6px;align-items:center}
+.alu-place-row .acts .mhg-plate,.alu-place-row .wide-acts .mhg-plate{font-size:12.5px;padding:0 10px;letter-spacing:0}
+.alu-place-row .wide-acts{grid-column:1 / -1;display:grid;gap:6px}
+.alu-place-perk{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border-radius:12px;background:#451a03cc;border:2px solid #fcd34d}
+.alu-place-perk .mhg-plate{font-size:13px;padding:0 14px}`;
 const ASSISTANT_LIFE_MAP_FAC_NAME = Object.freeze({
   management: 'M/B管理',
   temple: '神殿',
@@ -214771,7 +214898,9 @@ function AssistantLifeMapRow({
   onRoom = null,
   onBeat = null,
   onCard = null,
-  noSuccess = false
+  noSuccess = false,
+  plate = false,
+  hereIds = null
 }) {
   const a = assistantById(id);
   if (!a) return null;
@@ -214841,6 +214970,180 @@ function AssistantLifeMapRow({
     style: JA_LABEL_STYLE
   }, jaWrap(si.sub)));
   const tiLine = ti && (ti.today ? `🥋 今日の修行: ${ti.today.nick} ― ${ti.today.kindText || ti.today.kind}${ti.today.learned ? ` NEW 新しい技「${ti.today.learned}」を覚えた` : ''}${ti.today.main ? ` 技の熟練度 ${ti.today.main} +${ti.today.gain}` : ''}` : '🥋 今日はまだ修行していません');
+  if (plate) {
+    const locked = typeof assistantLifePartnerOk === 'function' && !assistantLifePartnerOk(id);
+    let rinfo = null;
+    if (place === 'ranch') {
+      try {
+        rinfo = typeof assistantMasmonRanchRowInfo === 'function' ? assistantMasmonRanchRowInfo(id) : null;
+      } catch (_) {
+        rinfo = null;
+      }
+    }
+    const P = ({
+      main = false,
+      gain = '',
+      children,
+      style,
+      ...rest
+    }) => React.createElement(PlateButton, _extends({
+      thin: true,
+      gain: gain,
+      style: main ? {
+        '--pl-edge': '#f9a8d4',
+        '--pl-face': '#4a2340',
+        '--pl-face2': '#3b1a33',
+        ...(style || {})
+      } : style
+    }, rest), children);
+    const together = !!(w && w.with && w.with.length && hereIds && w.with.every(x => hereIds.includes(x)));
+    const doingLine = `${town ? `${assistantLifePlaceShow(place)}で ` : ''}${together ? '' : withNames}${d ? d.label : '過ごしている'}${w && w.reason === 'lonely' ? '(さみしそう)' : ''}`;
+    const trainLine = ti && (ti.today ? `今日の修行: ${ti.today.nick} ${ti.today.kindText || ti.today.kind}${ti.today.learned ? `・新しい技「${ti.today.learned}」` : ''}${ti.today.main ? `・${ti.today.main} 熟練 +${ti.today.gain}` : ''}` : '今日はまだ修行していません');
+    return React.createElement("div", {
+      key: id,
+      className: `alu-place-row${selected ? ' is-sel' : ''}`,
+      "data-assistant-life-map-sheet-selected": selected ? '1' : undefined,
+      "data-assistant-life-map-sheet-who": id,
+      "data-assistant-life-map-sheet-at": place
+    }, React.createElement("span", {
+      style: locked ? {
+        filter: 'grayscale(.55) brightness(.85)'
+      } : undefined
+    }, React.createElement(AssistantFace, {
+      who: a,
+      size: 44,
+      accent: a.accent
+    })), React.createElement("div", {
+      className: "min-w-0"
+    }, React.createElement("p", {
+      className: "text-[13px] font-black leading-tight text-white",
+      style: JA_WRAP_STYLE
+    }, a.name, spent && React.createElement("span", {
+      className: "ml-1.5 rounded bg-slate-200 px-1 text-[10px] font-black text-slate-900",
+      "data-assistant-life-map-sheet-spent": true
+    }, "ごほうび済み")), React.createElement("p", {
+      className: "mt-0.5 text-[11px] font-bold leading-snug text-slate-300",
+      style: JA_WRAP_STYLE
+    }, jaWrap(doingLine)), rinfo && React.createElement("p", {
+      className: "text-[11px] font-bold leading-snug text-lime-200",
+      style: JA_WRAP_STYLE,
+      "data-assistant-life-map-ranch-ask": true
+    }, jaWrap(rinfo.used && rinfo.last && rinfo.last.rows[0] ? `${rinfo.last.nick} ${amgrStatName(rinfo.last.rows[0].k)} ${rinfo.last.rows[0].from} → ${rinfo.last.rows[0].to}` : `「${typeof assistantMasmonRanchAskText === 'function' ? assistantMasmonRanchAskText(id, rinfo.ask, rinfo.abs) : `${rinfo.ask.nick}の${rinfo.ask.stat}を鍛えたいな`}」`)), trainLine && React.createElement("p", {
+      className: "text-[11px] font-bold leading-snug text-emerald-200",
+      style: JA_WRAP_STYLE,
+      "data-assistant-life-map-train-line": id
+    }, jaWrap(trainLine)), spent && React.createElement("p", {
+      className: "text-[11px] font-bold leading-snug text-amber-200",
+      style: JA_WRAP_STYLE,
+      "data-assistant-life-map-sheet-next": true
+    }, jaWrap(typeof cardLifeSpentText === 'function' ? cardLifeSpentText(spent) : 'ごほうびアップは次の時間帯から'))), React.createElement("div", {
+      className: "acts"
+    }, locked ? React.createElement(P, {
+      "data-assistant-life-map-act": "town",
+      onClick: () => {
+        close();
+        if (typeof assistantLifeShowTownPerson === 'function') assistantLifeShowTownPerson(id);
+      }
+    }, "町の人") : React.createElement(React.Fragment, null, place === 'studio' && typeof onBeat === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.beatInvite === 'function' && React.createElement(P, {
+      main: true,
+      "data-assistant-life-map-act": "beat",
+      onClick: () => {
+        close();
+        onBeat(id);
+      }
+    }, "遊ぶ"), place === 'cardroom' && !spent && typeof onCard === 'function' && typeof ASSISTANT_LIFE_LINKS !== 'undefined' && typeof ASSISTANT_LIFE_LINKS.cardInvite === 'function' && React.createElement(P, {
+      main: true,
+      "data-assistant-life-map-act": "card",
+      onClick: () => {
+        close();
+        onCard(id);
+      }
+    }, "対戦"), rinfo && typeof assistantMasmonRanchOpen === 'function' && React.createElement(P, {
+      main: !rinfo.used,
+      disabled: rinfo.used,
+      title: `${rinfo.ask.nick}の${rinfo.ask.stat}を鍛えたい`,
+      "data-assistant-life-map-act": "ranch-ticket",
+      onClick: () => {
+        close();
+        try {
+          assistantMasmonRanchOpen(id);
+        } catch (_) {}
+      }
+    }, rinfo.used ? 'チケット済み' : 'チケット'), React.createElement(P, {
+      "data-assistant-life-map-act": "room",
+      onClick: () => {
+        if (typeof onRoom === 'function') onRoom(id);
+      }
+    }, "部屋へ"))), (ti || bi && !locked) && React.createElement("div", {
+      className: "wide-acts",
+      style: {
+        gridTemplateColumns: ti ? bi ? '1fr 1fr 1fr' : '1fr 1fr' : '1fr'
+      },
+      "data-assistant-life-map-train-acts": ti ? id : undefined
+    }, ti && React.createElement(P, {
+      "data-assistant-life-map-act": "train-watch",
+      onClick: () => {
+        try {
+          assistantMasmonTrainWatchOpen(id);
+        } catch (_) {}
+      }
+    }, "修行を見る"), ti && React.createElement(P, {
+      "data-assistant-life-map-act": "cheer",
+      disabled: !ti.canCheer,
+      title: ti.why || '',
+      gain: `${ti.perDay - ti.left}/${ti.perDay}`,
+      onClick: () => {
+        let r = null;
+        try {
+          r = assistantMasmonCheer(id);
+        } catch (_) {
+          r = null;
+        }
+        setCheerMsg(r && r.ok ? {
+          id,
+          text: `${r.nick} ${r.tech} 熟練 +1・仲良し度 +${r.bond}`
+        } : {
+          id,
+          text: r && r.why || ti.why || ''
+        });
+      }
+    }, "応援"), bi && React.createElement(P, {
+      disabled: !!bi.disabled,
+      title: bi.disabled ? bi.why || '' : bi.sub || '',
+      "data-assistant-life-map-act": "masmon-battle",
+      onClick: () => {
+        close();
+        try {
+          assistantMasmonBattleOpen({
+            assistantId: id,
+            from: 'place'
+          });
+        } catch (_) {}
+      }
+    }, String(bi.label || 'マスモンで対戦(β)').replace(/^[^\p{L}\p{N}]+\s*/u, '').replace(/^マスモンで対戦.*$/, '対戦(β)'))), si && React.createElement("div", {
+      className: "wide-acts"
+    }, React.createElement(P, {
+      title: si.sub,
+      "data-assistant-life-map-act": "monhero-success",
+      onClick: () => {
+        close();
+        try {
+          assistantLifeSuccessOpen({
+            assistantId: id,
+            from: 'place'
+          });
+        } catch (_) {}
+      }
+    }, String(si.label).replace(/^[^\p{L}\p{N}]+\s*/u, ''))), ti && !ti.canCheer && ti.why && React.createElement("p", {
+      className: "col-span-3 text-[11px] font-bold text-slate-400",
+      "data-assistant-life-map-cheer-why": id,
+      style: JA_WRAP_STYLE
+    }, jaWrap(ti.why)), cheerMsg && cheerMsg.id === id && cheerMsg.text && React.createElement("p", {
+      className: "col-span-3 rounded-lg bg-emerald-900/70 px-2 py-1 text-[11px] font-black text-emerald-100",
+      "data-assistant-life-map-cheer-msg": id,
+      style: JA_WRAP_STYLE
+    }, jaWrap(cheerMsg.text)));
+  }
   return React.createElement("div", {
     key: id,
     className: `mt-2 flex flex-wrap items-center gap-2 rounded-2xl border bg-slate-900/85 p-2 ${selected ? "border-sky-300 ring-2 ring-sky-300/70" : "border-white/10"}`,
@@ -215477,7 +215780,9 @@ function AssistantLifeTownMap({
       }
     },
     onBeat: onBeat,
-    onCard: onCard
+    onCard: onCard,
+    plate: true,
+    hereIds: town ? null : sheetWho
   });
   return React.createElement("div", {
     ref: typedScrollRef,
@@ -215495,7 +215800,8 @@ function AssistantLifeTownMap({
 .mhl-map-town>span{display:flex;align-items:center;gap:4px;white-space:nowrap;min-height:${home.h >= 700 ? 44 : home.h >= 600 ? 34 : 0}px;padding:4px ${home.h >= 600 ? 11 : 9}px;border:2px solid #ffe6a7a8;border-radius:12px;background:#10211df2;box-shadow:0 3px 10px #0009;font-size:12px;font-weight:900;line-height:1.15;text-shadow:0 2px 4px #000}
 .mhl-map-town[data-assistant-life-map-empty="1"]>span{opacity:.6;border-color:#94a3b8aa;background:#0f172ad9}
 .mhl-map-name{display:block;margin-top:-1px;white-space:nowrap;border-radius:7px;background:#0b1020e6;padding:0 4px;font-size:${typedBox || home.h >= 700 ? 11 : 10}px;font-weight:900;line-height:${small ? 13 : home.h >= 700 ? 15 : 14}px;color:#fff;box-shadow:0 1px 3px #0008}
-[data-assistant-life-map] .mh-home-facility:active>span,.mhl-map-town:active>span{transform:scale(.94)}`), React.createElement("div", {
+[data-assistant-life-map] .mh-home-facility:active>span,.mhl-map-town:active>span{transform:scale(.94)}
+${ASSISTANT_LIFE_MAP_SHEET_CSS}`), React.createElement("div", {
     className: "relative",
     style: typedBox ? undefined : {
       minHeight: '100%'
@@ -215661,21 +215967,32 @@ function AssistantLifeTownMap({
     "data-mhl-sheet-close": true,
     onClick: () => setSheet(null),
     className: "absolute right-2 top-2 z-[5] min-h-[44px] min-w-[44px] shrink-0 rounded-xl border border-white/20 bg-slate-800 text-[18px] font-black leading-none text-white active:scale-95"
-  }, "✕"), React.createElement("p", {
-    className: "mhl-en"
-  }, "WHERE · ", String(sheetPlace).toUpperCase()), React.createElement("p", {
-    className: "text-[18px] font-black",
-    "data-assistant-life-map-sheet-title": true
-  }, assistantLifeMapSpotWord(sheetPlace)), React.createElement("p", {
-    className: "text-[10.5px] font-bold text-slate-300",
+  }, "✕"), React.createElement("div", {
+    className: "alu-place-head",
+    "data-assistant-life-map-sheet-head": true
+  }, ASSISTANT_LIFE_MAP_PLACE_ART[sheetPlace] && React.createElement("img", {
+    className: "alu-place-art",
+    src: ASSISTANT_LIFE_MAP_PLACE_ART[sheetPlace],
+    alt: "",
+    "data-assistant-life-map-sheet-art": true
+  }), React.createElement("div", {
+    className: "min-w-0 flex-1"
+  }, React.createElement("p", {
+    className: "text-[18px] font-black leading-tight text-white",
     style: JA_WRAP_STYLE,
-    "data-assistant-life-map-sheet-home": true
-  }, jaWrap(assistantLifeMapTownOnlyNow().includes(sheetPlace) ? `町の場所。HOME では「🏡 助手ライフ」のボタンの下に顔が出ます` : `HOME の「${ASSISTANT_LIFE_MAP_FAC_NAME[fac]}」のボタン${sheetPlace === 'home' ? '(家と町にいる助手の顔もここ)' : ''}`)), React.createElement("p", {
-    className: "mt-1 text-[11.5px] font-bold leading-snug text-slate-100",
-    style: JA_WRAP_STYLE
-  }, sheetPlace === 'cardroom' && typeof CARD_LIFE_UP_LABEL !== 'undefined' ? React.createElement(React.Fragment, null, jaWrap('MFバトルカードの研究をしている助手。いる助手と対戦すると、'), React.createElement("span", {
-    className: "whitespace-nowrap"
-  }, "ごほうび ", CARD_LIFE_UP_LABEL)) : jaWrap(ASSISTANT_LIFE_MAP_ABOUT[sheetPlace])), !ro && typeof AssistantLifePlacePerk === 'function' && sheetWho.length > 0 && React.createElement(AssistantLifePlacePerk, {
+    "data-assistant-life-map-sheet-title": true
+  }, jaWrap(sheetPlace === 'home' ? 'みんなの家' : assistantLifePlaceShow(sheetPlace))), (() => {
+    const t = sheetPlace === 'cardroom' && typeof CARD_LIFE_UP_LABEL !== 'undefined' ? `いる助手と対戦で、ごほうび ${CARD_LIFE_UP_LABEL}` : assistantLifeMapAboutShort(sheetPlace);
+    return t ? React.createElement("p", {
+      className: "mt-0.5 text-[11px] font-bold leading-snug text-slate-300",
+      style: JA_WRAP_STYLE,
+      "data-assistant-life-map-sheet-about": true
+    }, jaWrap(t)) : null;
+  })(), sheetWho.length > 0 && React.createElement("p", {
+    className: "mt-0.5 text-[11px] font-black text-pink-200",
+    "data-assistant-life-map-sheet-count": true
+  }, sheetWho.length, "人いる"))), !ro && typeof AssistantLifePlacePerk === 'function' && sheetWho.length > 0 && React.createElement(AssistantLifePlacePerk, {
+    plate: true,
     life: life,
     ids: sheetWho,
     place: sheetPlace,
@@ -215685,28 +216002,24 @@ function AssistantLifeTownMap({
       onGo(fn);
     } : null
   }), sheetWho.length ? sheetWho.map(id => row(id, sheetPlace, false)) : React.createElement("p", {
-    className: "mt-2 rounded-xl bg-slate-900/85 px-2 py-2 text-[12px] font-bold text-slate-300",
+    className: "mt-3 border-t border-white/10 pt-3 text-[13px] font-bold text-slate-400",
     "data-assistant-life-map-sheet-none": true,
     style: JA_WRAP_STYLE
-  }, "いまはだれもいません"), !ro && typeof assistantLifePlanOn === 'function' && assistantLifePlanOn() && ASSISTANT_LIFE_PLAN_PLACES.includes(sheetPlace) && assistantLifePlanSlotsLeft().length > 0 && React.createElement("button", {
-    type: "button",
+  }, "いまはだれもいません"), !ro && typeof assistantLifePlanOn === 'function' && assistantLifePlanOn() && ASSISTANT_LIFE_PLAN_PLACES.includes(sheetPlace) && assistantLifePlanSlotsLeft().length > 0 && React.createElement("div", {
+    className: "mt-3"
+  }, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-assistant-life-map-plan": sheetPlace,
+    gain: "助手を選ぶ",
     onClick: () => assistantLifePlanOpen({
       place: sheetPlace
-    }),
-    className: "mt-2 flex min-h-[44px] w-full items-center gap-1.5 rounded-xl border border-dashed border-sky-300/80 bg-slate-900/85 px-2 text-left"
-  }, React.createElement("span", {
-    className: "min-w-0 flex-1 text-[12px] font-black leading-snug text-white",
-    style: JA_WRAP_STYLE
-  }, jaWrap(`📍 次の移動(${assistantLifeSlotOfAbs(assistantLifePlanSlotsLeft()[0]).from}時)で、ここへ来てもらう`), React.createElement("span", {
-    className: "block text-[10.5px] font-bold text-emerald-300"
-  }, jaWrap('助手を選ぶ → たいてい来てくれます'))), React.createElement("span", {
-    className: "shrink-0 rounded-xl bg-amber-400 px-2 py-1 text-[11.5px] font-black text-slate-900"
-  }, "選ぶ")), sheetTown.length > 0 && React.createElement(React.Fragment, null, React.createElement("p", {
+    })
+  }, `${assistantLifeSlotOfAbs(assistantLifePlanSlotsLeft()[0]).from}時に、ここへ呼ぶ`)), sheetTown.length > 0 && React.createElement(React.Fragment, null, React.createElement("p", {
     className: "mt-3 text-[11px] font-black text-amber-200",
     "data-assistant-life-map-sheet-town": true,
     style: JA_WRAP_STYLE
-  }, jaWrap('📍 町にいる助手(HOME ではこのボタンの下に顔が出ます)')), sheetTown.map(([id, p]) => row(id, p, true))))));
+  }, "町にいる助手"), sheetTown.map(([id, p]) => row(id, p, true))))));
 }
 const ASSISTANT_LIFE_TOWN_PERK_KIND = Object.freeze({
   studio: 't',
@@ -218246,7 +218559,8 @@ function AssistantLifePlacePerk({
   ids,
   place,
   onGo = null,
-  land = false
+  land = false,
+  plate = false
 }) {
   let rows = [];
   try {
@@ -218255,6 +218569,22 @@ function AssistantLifePlacePerk({
     rows = [];
   }
   if (!rows.length) return null;
+  if (plate) return React.createElement("div", {
+    "data-assistant-life-place-perk": place
+  }, rows.map(r => React.createElement("div", {
+    key: r.k,
+    className: "alu-place-perk",
+    "data-assistant-life-place-perk-row": r.k
+  }, typeof isImageIconValue === 'function' && isImageIconValue(r.icon) ? React.createElement("span", {
+    "aria-hidden": "true",
+    className: "shrink-0"
+  }, cardIconNode(r.icon, 28)) : null, React.createElement("p", {
+    className: "min-w-0 flex-1 text-[12.5px] font-black leading-snug text-amber-50",
+    style: JA_WRAP_STYLE
+  }, jaWrap(String(r.text || '').replace(/。押すと[^。]*へ$/, '').replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''))), typeof r.go === 'function' && typeof onGo === 'function' && React.createElement(PlateButton, {
+    "data-assistant-life-place-perk-go": r.k,
+    onClick: () => onGo(r.go)
+  }, "行く"))));
   return React.createElement("div", {
     className: `${land ? 'mt-1.5' : 'mt-2'} rounded-2xl border-2 border-amber-300 bg-amber-950/80 px-3 py-2`,
     "data-assistant-life-place-perk": place
@@ -219425,7 +219755,7 @@ const ALU_CSS = `
 .alu-tabs button.on{background:#2a2350;border-top-color:#f472b6;color:#fff}
 .alu-card{background:#1e1a36;border:1px solid #3b3566;border-radius:14px;padding:10px 12px}
 .alu-card:empty{display:none}
-.alu-card.gold{border-color:#fde047;background:linear-gradient(180deg,#3b2f12,#1e1a36)}
+.alu-card.gold{border-color:#fde047;background:#2e2614}
 .alu .alu-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:120px;min-height:52px;padding:8px 14px;border:0;border-radius:999px;
   background:linear-gradient(90deg,#f472b6,#fb923c);box-shadow:0 4px 0 #9d174d66;color:#fff;font-size:16px;font-weight:900;text-align:center;line-height:1.3}
 .alu .alu-go .gain,.alu .alu-btn .gain{font-size:11px;font-weight:900;opacity:.85}
@@ -219442,8 +219772,9 @@ const ALU_CSS = `
 .alu-chip{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;background:#0f172a;border:1px solid #475569;color:#cbd5e1;white-space:nowrap}
 .alu-chip.ok{background:#064e3b;border-color:#34d399;color:#a7f3d0}
 .alu-goal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-.alu-goal span,.alu .alu-goal button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#0f172a;border:1px solid #475569;font-size:11px;font-weight:900;color:#cbd5e1;white-space:nowrap}
-.alu-goal span.on,.alu .alu-goal button.on{background:#064e3b;border-color:#34d399;color:#fff}
+.alu-goal span,.alu .alu-goal button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;margin-bottom:2px;border-radius:10px;background:linear-gradient(180deg,#2a3350 0 54%,#222a44 54% 100%);border:1px solid #55618a;box-shadow:0 2px 0 #0c1020;font-size:13px;font-weight:900;color:#eef2ff;white-space:nowrap}
+.alu .alu-goal button:active{transform:translateY(2px);box-shadow:none}
+.alu-goal span.on,.alu .alu-goal button.on{background:#064e3b;border-color:#34d399;box-shadow:inset 0 2px 0 #022c22;color:#d1fae5}
 .alu-mask{position:absolute;inset:0;z-index:30;background:rgba(8,6,20,.72);display:flex;align-items:flex-end;justify-content:center}
 .alu[data-alu-wide="1"] .alu-mask{align-items:center}
 .alu[data-alu-wide="1"] .alu-sheet .sb{padding-bottom:14px}
@@ -219789,7 +220120,7 @@ const AluNextReward = ({
   "data-alu-next-reward": true
 }, React.createElement("div", {
   className: "alu-t"
-}, "💗 次のごほうび", rest != null ? React.createElement(React.Fragment, null, "まで あと ", React.createElement("b", {
+}, "次のごほうび", rest != null ? React.createElement(React.Fragment, null, "まで あと ", React.createElement("b", {
   className: "alu-num"
 }, rest)) : null), text ? React.createElement("div", {
   className: "alu-n"
@@ -219804,6 +220135,7 @@ const AluGoalCard = ({
   if (!v) return null;
   const labels = typeof ASSISTANT_LIFE_GOAL_LABEL !== 'undefined' ? ASSISTANT_LIFE_GOAL_LABEL : {};
   const kinds = typeof ASSISTANT_LIFE_GOAL_KINDS !== 'undefined' ? ASSISTANT_LIFE_GOAL_KINDS : Object.keys(v.done || {});
+  const word = k => String(labels[k] || k).replace(/^[^\p{L}\p{N}]+\s*/u, '');
   return React.createElement("div", {
     className: "alu-card",
     "data-alu-goal": true
@@ -219819,10 +220151,10 @@ const AluGoalCard = ({
     className: v.done && v.done[k] ? 'on' : '',
     "data-alu-goal-kind": k,
     onClick: () => onKind(k)
-  }, v.done && v.done[k] ? '✓ ' : '', labels[k] || k) : React.createElement("span", {
+  }, v.done && v.done[k] ? '✓ ' : '', word(k)) : React.createElement("span", {
     key: k,
     className: v.done && v.done[k] ? 'on' : ''
-  }, v.done && v.done[k] ? '✓ ' : '', labels[k] || k))), React.createElement("div", {
+  }, v.done && v.done[k] ? '✓ ' : '', word(k)))), React.createElement("div", {
     className: "alu-n",
     style: {
       marginTop: 6
@@ -355569,7 +355901,7 @@ function MonsterHeroGame() {
       }), React.createElement("header", {
         className: "relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/55 px-2 py-1 backdrop-blur-sm"
       }, React.createElement("button", {
-        "aria-label": systemRankTab ? '戻る' : 'HOMEへ戻る',
+        "aria-label": "戻る",
         disabled: !!battleTutorial,
         onClick: () => {
           if (systemRankTab) {
@@ -355889,7 +356221,7 @@ function MonsterHeroGame() {
           disabled: extremeLocked || !!battleTutorial,
           onClick: () => openModeScoreRanking(m.id, EXTREME_SETTING.id, 'BATTLE_MODE_SELECT'),
           className: "mhbt-pb disabled:opacity-40"
-        }, "🏆 ランキング"), isSpecies && !modeSoon && React.createElement("button", {
+        }, "ランキング"), isSpecies && !modeSoon && React.createElement("button", {
           "data-species-record-link": true,
           disabled: speciesLocked || !!battleTutorial,
           onClick: () => openSpeciesChallengeRecords('BATTLE_MODE_SELECT', {
@@ -355901,7 +356233,7 @@ function MonsterHeroGame() {
           disabled: !!battleTutorial,
           onClick: () => openModeScoreRanking(m.id, safeDifficulty, 'BATTLE_MODE_SELECT'),
           className: "mhbt-pb disabled:opacity-40"
-        }, "🏆 ランキング")), React.createElement("button", {
+        }, "ランキング")), React.createElement("button", {
           "data-battle-mode-soon": modeSoon ? '1' : undefined,
           disabled: extremeLocked || speciesLocked || modeSoon || !!battleTutorial && m.id !== battleTutorialMode,
           onClick: () => {
@@ -355986,14 +356318,15 @@ function MonsterHeroGame() {
         title: underworldTab ? '冥界チャレンジ' : '極限チャレンジ',
         accent: underworldTab ? 'text-cyan-200' : 'text-fuchsia-300',
         onBack: () => setGameState('BATTLE_MODE_SELECT'),
-        right: React.createElement("button", {
+        right: React.createElement(ChipButton, {
           "data-extreme-mode-info": true,
           "aria-label": "極限チャレンジの説明を開く",
           onClick: () => setModeInfoId(EXTREME_MODE.id),
-          className: "shrink-0 min-h-[38px] px-3 max-[359px]:px-2.5 rounded-xl bg-slate-800 border border-fuchsia-400/40 text-fuchsia-200 font-black text-[11px] active:scale-95"
-        }, React.createElement("span", {
-          className: "max-[359px]:hidden"
-        }, "このモードの"), "説明")
+          icon: React.createElement(GameIcon, {
+            mark: "?",
+            size: 16
+          })
+        }, "説明")
       }), React.createElement("div", {
         className: "w-full max-w-md [@media(orientation:landscape)_and_(max-height:520px)]:max-w-2xl mx-auto flex-1 min-h-0 flex flex-col pt-1"
       }, React.createElement("div", {
@@ -356027,15 +356360,10 @@ function MonsterHeroGame() {
             requestAnimationFrame(() => centerCarouselChild(modeDifficultyCarouselRef.current, isUw ? 0 : PUBLIC_EXTREME_TAB_DIFFICULTIES.length - 1, 'auto'));
           },
           className: `mhbs-tab text-[12px] active:scale-95 disabled:opacity-40 ${isUw ? 'uw' : ''} ${on ? 'on x' : ''}`
-        }, isUw && React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mr-0.5"
-        }, "🛡"), tabLabel, React.createElement("span", {
+        }, tabLabel, React.createElement("span", {
           className: "ml-1 text-[9px] opacity-75"
         }, locked ? '🔒' : count));
       })), React.createElement("div", {
-        className: "mhbs-hint mt-auto mb-1 shrink-0"
-      }, "左右にスワイプして難易度を選ぶ"), React.createElement("div", {
         className: "relative shrink-0"
       }, React.createElement("button", {
         "aria-label": "前の難易度",
@@ -356060,7 +356388,7 @@ function MonsterHeroGame() {
           });
           if (difficulties[best]?.id !== extremeDifficulty) setExtremeDifficulty(difficulties[best].id);
         },
-        className: "flex items-start gap-2.5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain py-0.5 mh-scroll max-[359px]:!px-[4%]",
+        className: "flex items-start gap-2.5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain py-1 mh-scroll max-[359px]:!px-[4%]",
         style: {
           paddingLeft: '11%',
           paddingRight: '11%',
@@ -356084,12 +356412,7 @@ function MonsterHeroGame() {
           style: {
             '--acc': theme.accent
           }
-        }, React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mhbt-mark"
-        }, setting.label), React.createElement("div", {
-          className: "mhbt-eyebrow"
-        }, "EXTREME DIFFICULTY"), React.createElement("h3", {
+        }, React.createElement("h3", {
           className: "mhbt-name truncate text-[22px]"
         }, setting.label), React.createElement("div", {
           className: "mt-1 h-[42px] shrink-0 rounded-xl bg-black/40 px-2.5 py-1 shadow-[inset_0_0_0_1px_rgba(255,255,255,.12)]"
@@ -356130,7 +356453,7 @@ function MonsterHeroGame() {
           }
         }, React.createElement("b", {
           className: "text-[10px] leading-tight text-amber-300"
-        }, "⚠ ", setting.label, " ", extremeRuleSummaryText(setting.id)))) : React.createElement("div", {
+        }, setting.label, " ", extremeRuleSummaryText(setting.id)))) : React.createElement("div", {
           className: "mt-1.5 rounded-xl border border-white/10 bg-black/25 px-3 py-8 text-center text-lg font-black tracking-[.35em] text-slate-500"
         }, "？？？"), React.createElement("div", {
           "data-extreme-card-actions": true,
@@ -356170,7 +356493,7 @@ function MonsterHeroGame() {
           className: "mhbt-pb w-full flex items-center justify-center gap-1 px-2 disabled:opacity-30"
         }, React.createElement("span", {
           className: "whitespace-nowrap"
-        }, "🏆 ", setting.label, "のランキング"))));
+        }, setting.label, "のランキング"))));
       })), React.createElement("button", {
         "aria-label": "次の難易度",
         disabled: selectedIndex === difficulties.length - 1,
@@ -356180,12 +356503,12 @@ function MonsterHeroGame() {
         size: 18
       }))), React.createElement("div", {
         "data-extreme-page-dots": true,
-        className: "flex justify-center gap-1 pt-1.5 pb-1"
+        className: "flex justify-center items-center gap-1 pt-1.5 pb-1"
       }, difficulties.map((setting, i) => React.createElement("button", {
         key: setting.id,
         "aria-label": `${i + 1}ページ目`,
         onClick: () => selectDifficultyIndex(i),
-        className: `relative mx-1.5 mh-hit-expand-dot w-1.5 h-1.5 rounded-full ${setting.id === extremeDifficulty ? 'bg-fuchsia-300 scale-125' : 'bg-slate-700'}`
+        className: `mhbs-dot relative mx-1 mh-hit-expand-dot ${setting.id === extremeDifficulty ? 'on' : ''}`
       }))), React.createElement("div", {
         "data-extreme-assistant": true,
         className: "shrink-0 pt-2 pb-1"
@@ -356196,8 +356519,9 @@ function MonsterHeroGame() {
         faceSize: 56,
         compact: true
       })), React.createElement("div", {
-        className: "shrink-0 pt-1.5 pb-1 text-center text-[9px] text-slate-500"
-      }, "スコアは極限チャレンジ専用のランキングへ載り、チャレンジの記録は変わりません"))));
+        "data-difficulty-foot": true,
+        className: "mt-auto shrink-0 pt-1.5 pb-1 text-center text-[10px] text-slate-500"
+      }, "スコアは極限専用のランキングへ。チャレンジの記録は別です"))));
     })(), gameState === 'BATTLE_DIFFICULTY_SELECT' && (() => {
       const species = isSpeciesChallengeMode(battleMode),
         quick = isQuickMode(battleMode);
@@ -356250,14 +356574,22 @@ function MonsterHeroGame() {
           color: mode.color
         },
         disabled: !!battleTutorial,
-        onBack: () => setGameState(species ? 'SPECIES_CHALLENGE_SELECT' : battleSystemOf(battleMode).direct ? 'BATTLE_SYSTEM_SELECT' : 'BATTLE_MODE_SELECT')
+        onBack: () => setGameState(species ? 'SPECIES_CHALLENGE_SELECT' : battleSystemOf(battleMode).direct ? 'BATTLE_SYSTEM_SELECT' : 'BATTLE_MODE_SELECT'),
+        right: React.createElement(ChipButton, {
+          "data-difficulty-mode-info": true,
+          disabled: !!battleTutorial,
+          onClick: () => setModeInfoId(battleMode),
+          "aria-label": `${mode.label}の説明を開く`,
+          icon: React.createElement(GameIcon, {
+            mark: "?",
+            size: 16
+          })
+        }, "説明")
       }), React.createElement("div", {
         className: "w-full max-w-md [@media(orientation:landscape)_and_(max-height:520px)]:max-w-2xl mx-auto flex-1 min-h-0 flex flex-col pt-1"
       }, React.createElement("div", {
         className: "flex-1 min-h-0 flex flex-col overflow-y-auto mh-scroll"
       }, React.createElement("div", {
-        className: "mhbs-hint mt-auto mb-1 shrink-0 [@media(orientation:landscape)_and_(max-height:520px)]:hidden"
-      }, "左右にスワイプして難易度を選ぶ"), React.createElement("div", {
         "data-difficulty-top-row": true,
         className: `shrink-0 ${quick && hasExtremeTab ? '[@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] [@media(orientation:landscape)_and_(max-height:520px)]:items-end [@media(orientation:landscape)_and_(max-height:520px)]:gap-2' : ''}`
       }, quick && React.createElement("fieldset", {
@@ -356314,10 +356646,7 @@ function MonsterHeroGame() {
             if (group[0]) chooseDifficulty(group[0][0]);
           },
           className: `mhbs-tab text-[12px] active:scale-95 disabled:opacity-40 ${isUw ? 'uw' : ''} ${on ? toExtreme ? 'on x' : 'on' : ''}`
-        }, isUw && React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mr-0.5"
-        }, "🛡"), tabLabel, React.createElement("span", {
+        }, tabLabel, React.createElement("span", {
           className: "ml-1 text-[9px] opacity-75"
         }, locked ? '🔒' : count));
       }))), challengeExtremeTab && !extremeUnlocked && !debugBattle && React.createElement("p", {
@@ -356376,16 +356705,11 @@ function MonsterHeroGame() {
           "aria-disabled": !quickUnlocked,
           "data-difficulty-card": key,
           "data-difficulty-look": key,
-          className: `mhbt-tile mhbt-d-${key} ${BATTLE_DIFFICULTY_DARK_LOOKS.has(key) ? 'dark' : ''} snap-center shrink-0 w-[82%] max-[359px]:w-[90%] px-4 pt-3.5 pb-4 transition-all flex flex-col [@media(orientation:landscape)_and_(max-height:520px)]:pt-2.5 [@media(orientation:landscape)_and_(max-height:520px)]:pb-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-4 [@media(orientation:landscape)_and_(max-height:520px)]:content-start ${active ? 'on scale-100 opacity-100' : 'scale-[.92] opacity-45'} ${quickUnlocked ? '' : 'dim'}`,
+          className: `mhbt-tile mhbt-d-${key} ${BATTLE_DIFFICULTY_DARK_LOOKS.has(key) ? 'dark' : ''} snap-center shrink-0 w-[82%] max-[359px]:w-[90%] ${challengeExtremeTab ? 'h-[400px] [@media(orientation:landscape)_and_(max-height:520px)]:h-auto ' : ''}px-4 pt-3.5 pb-4 transition-all flex flex-col [@media(orientation:landscape)_and_(max-height:520px)]:pt-2.5 [@media(orientation:landscape)_and_(max-height:520px)]:pb-3 [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-4 [@media(orientation:landscape)_and_(max-height:520px)]:content-start ${active ? 'on scale-100 opacity-100' : 'scale-[.92] opacity-45'} ${quickUnlocked ? '' : 'dim'}`,
           style: {
             '--acc': setting.text
           }
-        }, React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mhbt-mark"
-        }, String(key).toUpperCase()), React.createElement("div", {
-          className: "mhbt-eyebrow"
-        }, key === 'EXTREME' ? '―― 極限難易度 ――' : 'BATTLE DIFFICULTY'), React.createElement("h3", {
+        }, React.createElement("h3", {
           className: `mhbt-name truncate ${setting.label.length >= 10 ? 'text-[19px]' : 'text-[24px]'}`
         }, setting.label, species && speciesCleared(key) && React.createElement("span", {
           role: "img",
@@ -356440,11 +356764,9 @@ function MonsterHeroGame() {
           className: "whitespace-nowrap"
         }, `ブリーダー×${PRO_BREEDER_XP_MULT}`)) : '通常'), React.createElement("b", {
           className: "block text-[10px] text-fuchsia-100"
-        }, React.createElement("span", {
-          "aria-hidden": "true"
-        }, "🌈"), " 虹のプシュケー：", applyQuickPsychePolicy(clearPsycheReward(key), battleMode, quickRewardPolicy), "個", quick && quickRewardPolicy === QUICK_REWARD_POLICY_PSYCHE ? '（×2）' : ''), React.createElement("b", {
+        }, "虹のプシュケー：", applyQuickPsychePolicy(clearPsycheReward(key), battleMode, quickRewardPolicy), "個", quick && quickRewardPolicy === QUICK_REWARD_POLICY_PSYCHE ? '（×2）' : ''), React.createElement("b", {
           className: "block text-[10px] text-amber-200"
-        }, "💎 ダイヤ：", quick ? bonusLabel(setting.gold * (quickRewardPolicy === QUICK_REWARD_POLICY_DIAMOND ? 2 : 1)) : `×${setting.gold}`, quick && quickRewardPolicy === QUICK_REWARD_POLICY_DIAMOND ? '（×2）' : ''), pro && (heroProofReward > 0 ? React.createElement("b", {
+        }, "ダイヤ：", quick ? bonusLabel(setting.gold * (quickRewardPolicy === QUICK_REWARD_POLICY_DIAMOND ? 2 : 1)) : `×${setting.gold}`, quick && quickRewardPolicy === QUICK_REWARD_POLICY_DIAMOND ? '（×2）' : ''), pro && (heroProofReward > 0 ? React.createElement("b", {
           "data-hero-proof-reward": key,
           className: "block text-[10px] text-amber-100"
         }, "🏅勇者の証：", heroProofReward, "個") : React.createElement("span", {
@@ -356464,12 +356786,12 @@ function MonsterHeroGame() {
             setShowWaveDetails(true);
           },
           className: "mhbt-pb disabled:opacity-40"
-        }, "📋 全WAVE詳細"), ranked && React.createElement("button", {
+        }, "全WAVE詳細"), ranked && React.createElement("button", {
           disabled: !!battleTutorial,
           onClick: () => openModeScoreRanking(battleMode, key, 'BATTLE_DIFFICULTY_SELECT'),
           "aria-label": `${setting.label}のランキング`,
           className: "mhbt-pb disabled:opacity-40"
-        }, "🏆 ランキング"), species && React.createElement("button", {
+        }, "ランキング"), species && React.createElement("button", {
           "data-species-difficulty-record-link": true,
           disabled: !!battleTutorial,
           onClick: () => openSpeciesChallengeRecords('BATTLE_DIFFICULTY_SELECT', {
@@ -356479,7 +356801,7 @@ function MonsterHeroGame() {
           }),
           "aria-label": `${lineageById(speciesChallengeSelection.speciesId).name}種のランキング`,
           className: "mhbt-pb disabled:opacity-40"
-        }, "🏆 種族の記録")), React.createElement("button", {
+        }, "種族の記録")), React.createElement("button", {
           disabled: pro && !proReady || !quickUnlocked || !!battleTutorial && key !== 'Beginner',
           onClick: () => {
             if (battleTutorial) {
@@ -356558,22 +356880,25 @@ function MonsterHeroGame() {
       }, React.createElement(ChevronRight, {
         size: 18
       }))), React.createElement("div", {
-        className: "flex justify-center items-center gap-1 py-0.5"
+        className: "flex justify-center items-center gap-1 pt-1.5 pb-1"
       }, difficulties.map(([key], i) => React.createElement("button", {
         key: key,
         "aria-label": `${i + 1}ページ目`,
         onClick: () => selectDifficultyIndex(i),
         className: `mhbs-dot relative mx-1 mh-hit-expand-dot ${key === safeDifficulty ? 'on' : ''}`
       }))), React.createElement("div", {
-        className: `shrink-0 mb-auto ${quick ? 'pt-0.5 pb-0' : 'pt-1.5 pb-1'} [@media(orientation:landscape)_and_(max-height:520px)]:hidden`,
+        className: `shrink-0 ${quick ? 'pt-0.5 pb-0' : 'pt-2 pb-1'} [@media(orientation:landscape)_and_(max-height:520px)]:hidden`,
         "data-difficulty-assistant": true
       }, React.createElement(AssistantBubble, {
         key: battleMode,
         scene: battleModeAssistantScene(battleMode),
         accent: mode.color,
         faceSize: quick ? 48 : 56,
-        compact: quick
-      })))));
+        compact: quick || challengeExtremeTab
+      })), challengeExtremeTab && React.createElement("div", {
+        "data-difficulty-foot": true,
+        className: "mt-auto shrink-0 pt-1.5 pb-1 text-center text-[10px] text-slate-500"
+      }, "スコアはチャレンジのランキングへ載ります"))));
     })(), gameState === 'BATTLE_SCORE_RANKING' && (() => {
       const mode = battleModeInfo(scoreRankingMode);
       const species = isSpeciesChallengeMode(scoreRankingMode);
