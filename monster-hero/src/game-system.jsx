@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: ced156808f910f82
+// generated-sha256: 6cbf3153ed7a57a2
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44422,9 +44422,11 @@ const TempleBand = ({ plate = null, mon = null }) => (
 // 選んだ後の画面の主役(2026-12-06 r1206-003 残り4画面): 神殿の絵の上に、選んだマスモン(mon = 染めた絵)を全身で立たせ、下の端に石の札(plate)。
 // 再生詳細の .stage と同じ大きさ。mon は img でも canvas でもよい(.mhp-stage-mon が下合わせで収める)
 // tall / xl = 高い縦の画面だけ舞台を伸ばす(下の中身が短い画面で、空きを主役の大きさに変える)
-const TempleStage = ({ mon = null, plate = null, tall = false, xl = false, ...rest }) => (
+// pair = 2体を並べる(合体の確認)。<span className="main">…</span><span className="sub">…</span> を渡す
+const TempleStage = ({ mon = null, pair = null, plate = null, tall = false, xl = false, ...rest }) => (
   <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className={`stage${xl ? ' xl' : tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
     {mon ? <span className="mhp-stage-mon" aria-hidden="true">{mon}</span> : null}
+    {pair ? <span className="mhp-stage-mon pair" aria-hidden="true">{pair}</span> : null}
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
   </PlaceHero>
 );
@@ -44483,7 +44485,12 @@ const PLACE_ROOM_CSS = `
   @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.tall { height: clamp(180px, 46vh, 400px); } }
   @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.xl { height: clamp(180px, 58vh, 500px); } }
   @media (orientation: portrait) and (max-height: 699px) { .mhp-hero.stage.xl { height: clamp(180px, 44vh, 300px); } }
-  .mhp-stage-mon > img, .mhp-stage-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
+  .mhp-stage-mon > * { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
+  /* 2体を並べる舞台(合体の確認): 左に主を大きく・右に副を少し小さく。どちらも下合わせ */
+  .mhp-stage-mon.pair { gap: 4px; }
+  .mhp-stage-mon.pair > * { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; object-fit: initial; }
+  .mhp-stage-mon.pair > .sub { height: 74% !important; }
+  .mhp-stage-mon.pair > * > * { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
   .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-hero.band.has-mon .mhp-hero-plate { left: 34%; flex-direction: column; align-items: flex-start; gap: 0; bottom: 50%; transform: translateY(50%); }
@@ -52430,19 +52437,8 @@ function MasuFusionScreen({
             <ScreenHead title="合体の確認" accent="text-violet-400" backLabel="副を選ぶへ戻る"
               onBack={()=>{setFusionSubId(null); setFusionStep('sub');}}/>
             <div className={SCREEN_LIST_CLASS}>
-              <div className="flex items-center justify-center gap-3 mb-3">
-                <div className="flex flex-col items-center gap-1">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-violet-400 shrink-0"><DyedMonsterImage baseId={main.baseId} src={mainBase.iconUrl} alt={main.name} masuColors={getMasuColors(main)} className="w-full h-full object-cover"/></div>
-                  <div className="text-[11px] font-black text-violet-200">{main.name}</div>
-                  <div className="rounded-full border border-amber-400/60 bg-amber-500/15 px-2 py-0.5 text-[10px] font-black text-amber-300">主(残る)</div>
-                </div>
-                <Sparkles size={20} className="text-amber-300"/>
-                <div className="flex flex-col items-center gap-1">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-slate-500 shrink-0"><DyedMonsterImage baseId={sub.baseId} src={subBase.iconUrl} alt={sub.name} masuColors={getMasuColors(sub)} className="w-full h-full object-cover"/></div>
-                  <div className="text-[11px] font-black text-slate-300">{sub.name}</div>
-                  <div className="rounded-full border border-white/10 bg-slate-700/40 px-2 py-0.5 text-[10px] font-black text-slate-300">副{selectedSubs.length}体(全て消える)</div>
-                </div>
-              </div>
+              {/* 2026-12-06 r1206-003: 64px の丸い顔2つ + ✨ を、神殿の舞台に主と副を全身で並べる形へ(主は大きく左・副は右)。役は下の石の札に */}
+              <TempleStage pair={<><span className="main"><DyedMonsterImage baseId={main.baseId} src={mainBase.imgUrl||mainBase.iconUrl} alt={main.name} masuColors={getMasuColors(main)}/></span><span className="sub"><DyedMonsterImage baseId={sub.baseId} src={subBase.imgUrl||subBase.iconUrl} alt={sub.name} masuColors={getMasuColors(sub)}/></span></>} plate={<><span><b>{main.name}</b> 主(残る)</span><span><b>{sub.name}</b>{selectedSubs.length>1?` ほか`:''} 副{selectedSubs.length}体(全て消える)</span></>}/>
               {/* 合体後にどう変わるかの内訳。実行前に結果が分かるようにしている */}
               {soulInheritancePreview.eligible&&<button
                 type="button"
@@ -52450,7 +52446,7 @@ function MasuFusionScreen({
                 onClick={()=>setFusionInheritSoulRank(v=>!v)}
                 role="switch"
                 aria-checked={fusionInheritSoulRank}
-                className={`w-full mb-2 min-h-[44px] rounded-xl border p-3 text-left active:scale-95 ${fusionInheritSoulRank?'border-sky-400/60 bg-sky-950/40':'border-white/10 bg-slate-900/70'}`}>
+                className={`${TEMPLE_CARD_CLASS} w-full mb-2 min-h-[44px] rounded-xl p-3 text-left active:translate-y-px ${fusionInheritSoulRank?'is-on border-2':'border'}`}>
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="text-[12px] font-black text-sky-200">魂格を引き継いで合体</div>
@@ -52465,15 +52461,14 @@ function MasuFusionScreen({
                     </div>
                     <div className="text-[10px] leading-relaxed text-slate-400 mt-1">副の魂格P・最高到達Lv・魂格特性はコピーしません。通常合体も選べます。</div>
                   </div>
-                  <div className={`w-10 h-6 rounded-full shrink-0 relative ${fusionInheritSoulRank?'bg-sky-500':'bg-slate-700'}`}>
-                    <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${fusionInheritSoulRank?'left-5':'left-1'}`}></div>
-                  </div>
+                  {/* 入・切はランプで(iOS 風のつまみをやめた。決まり §3-3) */}
+                  <span aria-hidden="true" className={`w-5 h-5 shrink-0 rounded-full border-2 ${fusionInheritSoulRank?'border-sky-100 bg-sky-300 shadow-[0_0_8px_#7dd3fc]':'border-slate-500 bg-slate-800'}`}></span>
                 </div>
                 {fusionInheritSoulRank&&soulInheritancePreview.heroProofShortage>0&&<div className="mt-1.5 text-[11px] font-black text-red-300">勇者の証 あと {soulInheritancePreview.heroProofShortage}</div>}
                 {fusionInheritSoulRank&&soulInheritancePreview.diamondShortage>0&&<div className="mt-1.5 text-[11px] font-black text-red-300">魂格継承分だけでダイヤ あと {soulInheritancePreview.diamondShortage.toLocaleString()}</div>}
               </button>}
-              <div className="mb-2 rounded-2xl border border-pink-500/60 bg-slate-900/70 p-3">
-                <div className="text-[12px] font-black text-pink-300 tracking-wider mb-2">合体後の「{main.name}」</div>
+              <div className={`${TEMPLE_CARD_CLASS} mb-2 rounded-2xl border p-3`}>
+                <div className="text-[13px] font-black text-slate-100 mb-2">合体後の「{main.name}」</div>
                 <div className="grid grid-cols-3 items-center gap-1 mb-2">
                   <div className="text-center">
                     <div className="text-[10px] text-slate-400 font-bold">いま</div>
@@ -52499,7 +52494,7 @@ function MasuFusionScreen({
                   通常合体では、超過する {wastedXp.toLocaleString()} XP は失われます。
                 </div>}
               </div>
-              {breakthroughPlan.count>0&&<div className="mb-2 rounded-2xl border border-violet-400/60 bg-slate-900/70 p-3 space-y-1">
+              {breakthroughPlan.count>0&&<div className={`${TEMPLE_CARD_CLASS} mb-2 rounded-2xl border p-3 space-y-1`}>
                 <div className="flex justify-between text-[12px] font-black text-violet-200"><span>合体後予定</span><span>Lv.{breakthroughPlan.plannedLevel}</span></div>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">現在のLv上限</span><span>Lv.{mainCap}</span></div>
                 <div className="flex justify-between text-[12px] font-black"><span className="text-slate-300">必要な限界突破</span><span className="text-violet-300">×{breakthroughPlan.count}</span></div>
@@ -52509,7 +52504,7 @@ function MasuFusionScreen({
                 {!breakthroughPlan.canReceiveAll&&<div className="text-[11px] text-red-300 font-black">最大上限Lv.{MAX_MASU_LEVEL_CAP}でも全XPは受け取れません。</div>}
                 <div className="text-[10px] leading-relaxed text-slate-400">限界突破分の固有技ポイントは「あとで決める」として保持されます。</div>
               </div>}
-              <div className={`${SCREEN_PANEL_CLASS} mb-2 space-y-1.5`}>
+              <div className={`${SCREEN_PANEL_CLASS} ${TEMPLE_CARD_CLASS} mb-2 space-y-1.5`}>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">副の数</span><span className="text-violet-300 font-black">{selectedSubs.length}体</span></div>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">合計獲得予定XP</span><span className="text-pink-300 font-black">{subXp.toLocaleString()} XP</span></div>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">実際に入るXP</span><span className="text-emerald-300 font-black">{Math.max(0,afterXp-beforeXp).toLocaleString()} XP</span></div>
@@ -52543,7 +52538,7 @@ function MasuFusionScreen({
                   };
                   const unusedPoints = normalizeMasuProgression(entry.sub).uniqueSkillPoints;
                   const radio = (on) => <span className={`shrink-0 mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center ${on?'border-amber-400':'border-slate-500'}`}>{on&&<span className="w-2.5 h-2.5 rounded-full bg-amber-400"/>}</span>;
-                  return <div key={entry.sub.id} data-fusion-inherit-pick className="rounded-2xl border border-amber-500/50 bg-slate-950/40 p-3 space-y-1.5">
+                  return <div key={entry.sub.id} data-fusion-inherit-pick className={`${TEMPLE_CARD_CLASS} rounded-2xl border p-3 space-y-1.5`}>
                     <div className="text-[12px] font-black text-white">{entry.sub.name} から引き継ぐ技を選ぶ</div>
                     <div className="text-[10px] font-bold text-slate-400">1つだけ選べます(副1体につき1つ・{FUSION_INHERIT_COST.toLocaleString()}ダイヤ)</div>
                     {!entry.eligible && <div className="text-[10px] leading-relaxed text-slate-400 font-bold">絆Lv{FUSION_INHERIT_MIN_SUB_LEVEL}以上と継承可能な固有技が必要です</div>}
@@ -52572,10 +52567,7 @@ function MasuFusionScreen({
                   </div>;
                 })}
               </div>
-              <div className="mb-2 rounded-2xl border border-red-500/60 bg-red-950/40 p-3">
-                <div className="text-[12px] text-red-300 font-black flex items-center gap-1.5 mb-1"><AlertCircle size={13}/>注意</div>
-                <div className="text-[11px] text-red-200/90 leading-relaxed">合体すると{selectedSubs.length===1?`副の「${sub.name}」`:`選択した副${selectedSubs.length}体`}はいなくなります。この操作は取り消せません。</div>
-              </div>
+              <p className="mb-2 text-center text-[11px] font-black leading-relaxed text-red-300">合体すると{selectedSubs.length===1?`副の「${sub.name}」`:`選択した副${selectedSubs.length}体`}はいなくなります。この操作は取り消せません。</p>
             </div>
             <div className={`grid grid-cols-1 gap-2 ${SCREEN_FOOTER_CLASS}`}>
             {breakthroughPlan.count>0&&<button onClick={async()=>{
@@ -52583,7 +52575,7 @@ function MasuFusionScreen({
               const result = await executeMasuFusion(true);
               if (!result) return;
               setFusionResultData(result); setFusionStep('anim'); Audio_.se.fusion();
-            }} disabled={!!diamondShortage||!!soulProofShortage||!breakthroughPlan.canAfford||fusionProcessingRef.current} className="mh-button mh-button-primary w-full min-h-[52px] py-2.5 rounded-xl font-black text-sm shadow-lg flex items-center justify-center gap-2 bg-amber-600 text-white active:scale-95 disabled:bg-slate-800 disabled:text-slate-400 disabled:opacity-50"><Star size={16}/><span>限界突破 ×{breakthroughPlan.count} して合体<span className="block text-[10px] font-bold opacity-80">{totalDiamondCost.toLocaleString()}ダイヤ消費 → 残り{Math.max(0, diamondAfter).toLocaleString()}</span></span></button>}
+            }} disabled={!!diamondShortage||!!soulProofShortage||!breakthroughPlan.canAfford||fusionProcessingRef.current} className="mhg-plate wide w-full min-h-[52px] py-2 leading-tight"><span>限界突破 ×{breakthroughPlan.count} して合体<span className="block text-[10px] font-bold opacity-80">{totalDiamondCost.toLocaleString()}ダイヤ消費 → 残り{Math.max(0, diamondAfter).toLocaleString()}</span></span></button>}
             <button onClick={async()=>{
               if (!canAfford) return;
               const result = await executeMasuFusion(false);
@@ -52591,7 +52583,7 @@ function MasuFusionScreen({
               setFusionResultData(result);
               setFusionStep('anim');
               Audio_.se.fusion();
-            }} disabled={!canAfford||fusionProcessingRef.current} className={`mh-button mh-button-primary w-full min-h-[52px] py-2.5 rounded-xl font-black text-sm shadow-lg flex items-center justify-center gap-2 active:scale-95 ${canAfford?'bg-violet-600 text-white':'bg-slate-800 text-slate-400'}`}><Sparkles size={16}/><span>{breakthroughPlan.count>0?'通常合体':'合体する'}<span className="block text-[10px] font-bold opacity-80">{normalTotalDiamondCost.toLocaleString()}ダイヤ消費{fusionInheritSoulRank&&soulHeroProofCost>0?` + 証${soulHeroProofCost}`:''} → 残り{Math.max(0, normalDiamondAfter).toLocaleString()}</span></span></button>
+            }} disabled={!canAfford||fusionProcessingRef.current} className={`mhg-plate wide${breakthroughPlan.count>0?' thin':''} w-full min-h-[52px] py-2 leading-tight`}><span>{breakthroughPlan.count>0?'通常合体':'合体する'}<span className="block text-[10px] font-bold opacity-80">{normalTotalDiamondCost.toLocaleString()}ダイヤ消費{fusionInheritSoulRank&&soulHeroProofCost>0?` + 証${soulHeroProofCost}`:''} → 残り{Math.max(0, normalDiamondAfter).toLocaleString()}</span></span></button>
             </div>
           </div>
         );
