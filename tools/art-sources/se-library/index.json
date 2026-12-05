@@ -182,5 +182,26 @@
   "tp": -4.6,
   "bytes": 53960,
   "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
+ },
+ "steps-wood": {
+  "sec": 2.27,
+  "lufs": -25.4,
+  "tp": -1.4,
+  "bytes": 36824,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
+ },
+ "gust": {
+  "sec": 1.75,
+  "lufs": -22.5,
+  "tp": -12.1,
+  "bytes": 28465,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
+ },
+ "wind-gust-long": {
+  "sec": 6.69,
+  "lufs": -23.5,
+  "tp": -11.7,
+  "bytes": 107459,
+  "src": "r1205-055 tools/battle/xmas-novel-sound-make.js(CC0)"
  }
 }

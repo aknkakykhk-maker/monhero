@@ -10,7 +10,7 @@
 | つまみ | 音の数 | 通る口 |
 | --- | ---: | --- |
 | 曲 | 1 | 曲の口(bgmGain)× 曲の倍率 |
-| 効果音 | 74 | 効果音の口(seBus・響きの reverb もここへ)× 効果音の倍率 |
+| 効果音 | 76 | 効果音の口(seBus・響きの reverb もここへ)× 効果音の倍率 |
 | 環境音 | 12 | 環境音の口(nvAmbBus)× 環境音の倍率 |
 | 時計 | 7 | 時計の口(nvClockBus)× 時計の倍率 |
 
@@ -39,7 +39,6 @@
 | 合成の効果音(fgSe) | `nvMusicBox` | オルゴールの子守歌(高い音を、小さく、ゆっくり下がる短調の4音) |
 | 合成の効果音(fgSe) | `nvRun` |  |
 | 合成の効果音(fgSe) | `nvGasp` |  |
-| 合成の効果音(fgSe) | `nvGust` |  |
 | 素材庫の合成(L.) | `knock` | ノック「ドン、ドン！」(木の扉を拳で) |
 | 素材庫の合成(L.) | `knockPound` | 扉を荒々しく叩く「ドン！……ドン！」 |
 | 素材庫の合成(L.) | `knockGlass` | 窓ガラスを指で叩く「コン……コン」 |
@@ -84,6 +83,7 @@
 | 音のファイル(F.) | `se-xmas-door-slam-far` |  |
 | 音のファイル(F.) | `se-xmas-fall-heavy` |  |
 | 音のファイル(F.) | `se-xmas-glass-break` |  |
+| 音のファイル(F.) | `se-xmas-gust` |  |
 | 音のファイル(F.) | `se-xmas-heartbeat-slow` |  |
 | 音のファイル(F.) | `se-xmas-knock-heavy-1` |  |
 | 音のファイル(F.) | `se-xmas-knock-heavy-2` |  |
@@ -97,8 +97,10 @@
 | 音のファイル(F.) | `se-xmas-scream-distant` |  |
 | 音のファイル(F.) | `se-xmas-steps-snow` |  |
 | 音のファイル(F.) | `se-xmas-steps-wood-stairs` |  |
+| 音のファイル(F.) | `se-xmas-steps-wood` |  |
 | 音のファイル(F.) | `se-xmas-swell-reverse` |  |
 | 音のファイル(F.) | `se-xmas-wail-ghost` |  |
+| 音のファイル(F.) | `se-xmas-wind-gust-long` |  |
 | 音のファイル(F.) | `se-xmas-wind-whistle` |  |
 | 音のファイル | `se-xmas-novel-laugh.mp3` | 笑い声 |
 

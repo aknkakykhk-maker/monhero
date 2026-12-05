@@ -19,7 +19,7 @@ const piece = (name, endMark) => {
   const j = src.indexOf(endMark, i); return src.slice(i, j + endMark.length);
 };
 vm.runInContext([
-  piece('XMAS_NOVEL_BG_SHIFT', '\n});'), piece('XMAS_NOVEL_SOUND_TRY', '\n});'), piece('XMAS_NOVEL_AMBIENT_SCENE', '\n});'), piece('XMAS_NOVEL_AMBIENT_NO_CLOCK', '\n});'),
+  piece('XMAS_NOVEL_BG_SHIFT', '\n});'), piece('XMAS_NOVEL_SOUND_TRY', '\n});'), piece('XMAS_NOVEL_BGM_SWAP', '\n});'), piece('XMAS_NOVEL_AMBIENT_SCENE', '\n});'), piece('XMAS_NOVEL_AMBIENT_NO_CLOCK', '\n});'),
   piece('XMAS_NOVEL_BGM_SCENE', '\n});'), piece('XMAS_NOVEL_BGM_SHIFT', '\n});'), piece('XMAS_NOVEL_VOCAL_BGM', '\n});'),
   piece('XMAS_NOVEL_BGM_CUE', '\n});'), piece('xmasNovelBgmCued', 'XMAS_NOVEL_BGM_CUE, scene.id));'),
   piece('xmasNovelSceneBgName', '\n};'), piece('xmasNovelAmbientOf', '\n};'), piece('xmasNovelBgmAt', '\n};'),

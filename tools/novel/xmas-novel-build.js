@@ -60,7 +60,7 @@ Object.assign(SOUND_MARKS, {
   扉を叩く録音: 'F.knock-wood-1', 扉を叩く録音2: 'F.knock-wood-2', 扉を叩く録音3: 'F.knock-wood-3', 重い扉を叩く録音: 'F.knock-heavy-1', 重い扉を叩く録音2: 'F.knock-heavy-2',
   振り子の録音: 'F.clock-tick', 振り子の録音2: 'F.clock-tock', 閉まる扉の録音: 'F.door-close', 閉まる扉の録音2: 'F.door-close-2', きしむ扉の録音: 'F.door-creak', 割れるガラスの録音: 'F.glass-break',
   // r1205-055 録音(CC0・tools/battle/xmas-novel-sound-make.js が作る)
-  階段を上がる足音の録音: 'F.steps-wood-stairs', 雪の足音の録音: 'F.steps-snow', すき間風の録音: 'F.wind-whistle', ゆっくりの心臓の録音: 'F.heartbeat-slow',
+  階段を上がる足音の録音: 'F.steps-wood-stairs', 雪の足音の録音: 'F.steps-snow', すき間風の録音: 'F.wind-whistle', ゆっくりの心臓の録音: 'F.heartbeat-slow', 木の床の足音の録音: 'F.steps-wood', 吹きこむ風の録音: 'F.gust', 外の風の録音: 'F.wind-gust-long',
   // 襲われる・死に近づく場面の音(2026-11-29)。鼓動は今ある心臓の音。Q. = 予約の名前: 合成の部品(MH_SE_SYNTH)にその名前ができたら鳴り、まだ無ければ黙って進む
   //   音の中身は効果音の担当が作る(docs/progress/event-xmas-2026/assault-fx/README.md の表)
   鼓動: 'L.heartbeat', 襲撃: 'Q.assault', もみ合い: 'Q.struggle', 耳鳴り: 'Q.ringing', 遠のく: 'Q.fadeAway', 意識が遠のく: 'Q.fadeAway', 最後の息: 'Q.lastBreath',

@@ -71,7 +71,22 @@ const sePlace = (id) => fs.copyFileSync(seOut(id), path.join(OUT, `se-xmas-${id}
   level(wav('heart'), seOut('heartbeat-slow'), -20);
 }
 
-['steps-wood-stairs', 'steps-snow', 'wind-whistle', 'heartbeat-slow'].forEach(sePlace);
+// ステップ2(全場面): 木の床の足音(同じ高さで4歩)・吹きこむ風(短い)・外の風のひと吹き(長い)
+{
+  const steps = [2, 4, 1, 3].map((n) => path.join(SE, `100-cc0-sfx-2/sfx100v2_footstep_wood_0${n}.ogg`));
+  const ins = []; steps.forEach((x) => ins.push('-i', x));
+  const fl = steps.map((_, i) => { const d = Math.round(i * 470 + (i % 2) * 25); return `[${i}:a]aresample=44100,aformat=channel_layouts=stereo,volume=${(i % 2 ? 0.85 : 1).toFixed(2)},adelay=${d}|${d}[s${i}]`; });
+  fl.push(`${steps.map((_, i) => `[s${i}]`).join('')}amix=inputs=${steps.length}:normalize=0,apad=pad_dur=0.5,aecho=0.8:0.5:50:0.15[a]`);
+  ff([...ins, '-filter_complex', fl.join(';'), '-map', '[a]', wav('steps')]);
+  level(wav('steps'), seOut('steps-wood'), -21);
+}
+{
+  ff(['-i', path.join(SE, 'wind/Wind3.ogg'), '-af', 'aresample=44100,highpass=f=150,afade=t=in:d=0.15,afade=t=out:st=1.1:d=0.6', wav('gust')]);
+  level(wav('gust'), seOut('gust'), -22);
+  ff(['-i', path.join(SE, 'wind/Wind.ogg'), '-af', 'aresample=44100,highpass=f=120,afade=t=in:d=0.8,afade=t=out:st=4.6:d=2', wav('gustlong')]);
+  level(wav('gustlong'), seOut('wind-gust-long'), -23);
+}
+['steps-wood-stairs', 'steps-snow', 'wind-whistle', 'heartbeat-slow', 'steps-wood', 'gust', 'wind-gust-long'].forEach(sePlace);
 
 // ---- 環境音(輪にして小さく流し続ける) ----
 const loop = (src, dst, X, target, pre = '') => {
@@ -82,10 +97,20 @@ const loop = (src, dst, X, target, pre = '') => {
 };
 loop(path.join(SE, 'fireplace-sound-loop/fire.ogg'), path.join(OUT, 'nv-amb-fire.mp3'), 2.5, -30);
 loop(path.join(SE, 'wind1/wind1.ogg'), path.join(OUT, 'nv-amb-wind-soft.mp3'), 3, -31, 'highpass=f=120');
+// ステップ2(全場面): 場所ごとの録音の環境音
+loop(path.join(SE, 'wind1/wind3.ogg'), path.join(OUT, 'nv-amb-wind.mp3'), 3, -29, 'highpass=f=100');
+loop(path.join(SE, 'wind1/wind4.ogg'), path.join(OUT, 'nv-amb-blizzard.mp3'), 3, -27, 'asetrate=55125,aresample=44100,highpass=f=150');
+loop(path.join(SE, 'wind1/wind2.ogg'), path.join(OUT, 'nv-amb-wall-wind.mp3'), 3, -31, 'lowpass=f=520');
+loop(path.join(SE, 'wind1/wind5.ogg'), path.join(OUT, 'nv-amb-draft.mp3'), 3, -35, 'bandpass=f=900:width_type=q:w=1.6');
+loop(path.join(SE, 'random-sfx/Hollow_Wind.ogg'), path.join(OUT, 'nv-amb-hollow.mp3'), 2, -32);
+loop(path.join(SE, 'loopable-dungeon-ambience/dungeon_ambient_1_0.ogg'), path.join(OUT, 'nv-amb-dungeon.mp3'), 3, -33);
+loop(path.join(SE, 'dripping-water-loop/atmosbasement.mp3_.ogg'), path.join(OUT, 'nv-amb-drip.mp3'), 2, -35);
+loop(path.join(SE, '30-cc0-sfx-loops/water_boiling.ogg'), path.join(OUT, 'nv-amb-boil.mp3'), 1, -37);
 
 // ---- 曲 ----
 const song = (src, dst) => level(src, dst, -14, -1);
 song(path.join(MU, 'snowfall/Snowfall_(Looped_ver.)_0.ogg'), path.join(OUT, 'bgm-nv-snowfall.mp3'));
 song(path.join(MU, 'forgoten-tomb-ambience/Forgoten_tombs_1.mp3'), path.join(OUT, 'bgm-nv-forgotten-tombs.mp3'));
 song(path.join(MU, 'insistent-background-loop/Insistent.ogg'), path.join(OUT, 'bgm-nv-insistent.mp3'));
+song(path.join(MU, 'i-swear-i-saw-it-background-track/IswearIsawit_0.ogg'), path.join(OUT, 'bgm-nv-iswear.mp3'));
 fs.rmSync(tmp, { recursive: true, force: true });
