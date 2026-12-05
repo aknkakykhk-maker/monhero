@@ -19,6 +19,7 @@
 // ② 10-core.jsx は、ぶつかりが BUILD_DATE の1行だけのときに限ってこちら側を取る(build.js が付け直す)
 // ③ 更新履歴は、こちらが先頭に足した項目だけを、main 側の並びの日時の合う所へ差し込む(main 側の並びは動かさない)。
 //    こちらが先頭以外を書き換えていたら、手で直してもらう
+// ③-2 部の手引き(docs/depts/<部>.md)は main 側を取り、最後に tools/team/dept-guide.js --write で depts.json から作り直す
 // ④ それ以外(parts・data・資料など)のぶつかりは止めて知らせる。直したら --continue
 // ⑤ 最後に、追跡しているファイル全部にぶつかりの印が残っていないか・更新履歴が読めるか・build.js --check が通るかを確かめる
 const fs = require('fs');
@@ -42,6 +43,11 @@ const GENERATED = [
   'monster-hero/asset-manifest.json',
   'monster-hero/data/assistant-chat-digest.json',
 ];
+
+// 部の手引き(docs/depts/<部>.md)は tools/team/depts.json から作る物(tools/team/dept-guide.js --write)。ぶつかったら main 側を取って作り直す
+// (2026-12-05 r1205-046: 手で解いていて、取り込みのたびに止まった。#8853 でも作り直している)
+const DEPT_GUIDE = /^docs\/depts\/(?!README\.md$)[a-z0-9-]+\.md$/;
+const isGenerated = (f) => GENERATED.includes(f) || DEPT_GUIDE.test(f);
 
 const git = (...a) => {
   const r = spawnSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
@@ -149,6 +155,10 @@ function finish() {
   const b = spawnSync(process.execPath, [path.join(__dirname, 'build.js')], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   if (b.status !== 0) stop(`build.js が失敗しました\n${(b.stdout || '').slice(-1500)}${(b.stderr || '').slice(-1500)}`);
   git('add', '-A', '--', 'monster-hero');
+  // 部の手引きも作り直す(depts.json が正本。作れなければ ⑤ のあとの検査 rules-index-check.js が知らせるので、ここでは止めない)
+  const g = spawnSync(process.execPath, [path.join(__dirname, 'team', 'dept-guide.js'), '--write'], { cwd: ROOT, encoding: 'utf8' });
+  if (g.status === 0) git('add', '--', 'docs/depts');
+  else say(`  ※部の手引きを作り直せませんでした(node tools/team/dept-guide.js --write を手で): ${(g.stderr || g.stdout || '').trim().split('\n').pop()}`);
   // ⑤ 追跡しているファイル全部に、ぶつかりの印が残っていないか
   const marks = git('grep', '-n', '-I', '-E', '^(<{7}( |$)|={7}$|>{7}( |$))', '--', '.', ':!tools/node_modules');
   if (marks.out) stop(`ぶつかりの印が残っています(直してから --continue):\n${marks.out.split('\n').slice(0, 20).join('\n')}`);
@@ -169,8 +179,8 @@ function main() {
   const inMerge = git('rev-parse', '-q', '--verify', 'MERGE_HEAD').ok;
   if (opt('--continue')) {
     if (!inMerge) say('(取り込みの途中ではありません。作り直しと確かめだけをします)');
-    const left = conflicted().filter(f => !GENERATED.includes(f));
-    for (const f of conflicted().filter(f => GENERATED.includes(f))) { git('checkout', '--theirs', '--', f); git('add', '--', f); }
+    const left = conflicted().filter(f => !isGenerated(f));
+    for (const f of conflicted().filter(isGenerated)) { git('checkout', '--theirs', '--', f); git('add', '--', f); }
     if (left.length) stop(`まだ解けていないファイルがあります(直して git add してから --continue): ${left.join(' ')}`);
     return finish();
   }
@@ -190,7 +200,7 @@ function main() {
   const list = conflicted();
   const manual = [];
   for (const f of list) {
-    if (GENERATED.includes(f)) { git('checkout', '--theirs', '--', f); git('add', '--', f); say(`  生成物(作り直す): ${f}`); continue; }
+    if (isGenerated(f)) { git('checkout', '--theirs', '--', f); git('add', '--', f); say(`  生成物(作り直す): ${f}`); continue; }
     if (f === STAMPED_HTML) {
       if (resolveStampedHtml()) { git('add', '--', f); say(`  読み込みの数値だけ(作り直す): ${f}`); continue; }
       manual.push(`${f}(読み込みの数値の行以外もぶつかっている。両方の CSS・処理を残す)`); continue;

@@ -18,8 +18,10 @@ const { ROOT, loadDepts, expand, toRegex, findDept, deptsOfFile, git, deptList }
 
 const OUT_DIR = path.join(ROOT, 'docs', 'depts');
 
+// 大きさの数字は書かない(2026-12-05 r1205-046): 「1.0MB → 1.1MB」と数字が変わるたびに手引きが depts.json と「合っていない」になり、
+// 関係のない部の rules-index-check が main で落ち、取り込みのたびに手引きがぶつかっていた(#8853 でも作り直した)。「大きい」かどうかだけ書く。
 const fileSizeNote = (rel) => {
-  try { const s = fs.statSync(path.join(ROOT, rel)).size; return s > 400 * 1024 ? `(${(s / 1024 / 1024).toFixed(1)}MB・開かない)` : ''; } catch (e) { return ''; }
+  try { return fs.statSync(path.join(ROOT, rel)).size > 400 * 1024 ? '(開かない)' : ''; } catch (e) { return ''; }
 };
 
 function render(d) {

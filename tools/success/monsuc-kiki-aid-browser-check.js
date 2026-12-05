@@ -148,7 +148,7 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
       await page.mouse.click(195, 700).catch(() => {});
       await page.evaluate(() => {
         const bs = [...document.querySelectorAll('.msx button:not([disabled])')];
-        const pick = bs.find((b) => /^(?:とばす|次へ|つぎへ|OK|閉じる|決定|休む|この行動にする|はい|育成を始める|進む|続ける|つづける)/.test(b.innerText.trim())) || bs.find((b) => /をする$/.test(b.innerText.trim())) || bs.find((b) => /休養|休む/.test(b.innerText));
+        const pick = bs.find((b) => /^(?:とばす|次へ|つぎへ|OK|閉じる|決定|休む|この行動にする|はい|育成を始める|進む|続ける|つづける)/.test(b.innerText.trim())) || bs.find((b) => /をする$/.test(b.innerText.trim()) || b.closest(".v-ft") && b.classList.contains("go")) || bs.find((b) => /休養|休む/.test(b.innerText));
         if (pick) pick.click();
       });
       await page.waitForTimeout(150);
