@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 62d57d0b79ac89dc
+// generated-sha256: 5dbd9467d07c3330
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -110050,11 +110050,11 @@ function MsxArrBar({ SUC, s, pick, onOpen, onClear }) {
   </div>;
 }
 
-// 育成の画面の札「🔀 アレンジ のこり2回」/「使い切った」(助手ごとの見た目の枠が入なら、枠の帯の★と字に寄せるので出さない・r1205-017)
+// 育成の画面の札「🔀 アレンジ 残り2回」/「使い切った」(助手ごとの見た目の枠が入なら、枠の帯の★と字に寄せるので出さない・r1205-017)
 function MsxArrChip({ s }) {
   if (!msxArrOn(s) || msxArrFrameOn()) return null;
   const left = msxArrLeft(msxSuc.SUC, s);
-  return <span className={`v-chip${left > 0 ? '' : ' dim'}`} data-msx-arr-chip={left}>{MSX_ARR_ICON} アレンジ {left > 0 ? `のこり${left}回` : '使い切った'}</span>;
+  return <span className={`v-chip${left > 0 ? '' : ' dim'}`} data-msx-arr-chip={left}>{MSX_ARR_ICON} アレンジ {left > 0 ? `残り${left}回` : '使い切った'}</span>;
 }
 
 // 入れ替えの札: 能力を押した順に 1・2・3。見込みの数字はその場で芯の preview から出す。やめれば減らない
@@ -110148,7 +110148,7 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
       if (!msxArrOn(s)) return null;
       const left = msxArrLeft(msxSuc.SUC, s);
       // 残りの回数を字でも出す。使い切ったら「使い切った」(r1205-017 社長「あつアレンジの回数制限ってわかりやすく出てる？」)
-      return { kind: 'pips', n: left, max: msxSuc.SUC.ARRANGE ? msxSuc.SUC.ARRANGE.max : 3, label: 'アレンジ', ready: left > 0, note: left > 0 ? `のこり${left}回` : '使い切った', mini: '使い切った' };
+      return { kind: 'pips', n: left, max: msxSuc.SUC.ARRANGE ? msxSuc.SUC.ARRANGE.max : 3, label: 'アレンジ', ready: left > 0, note: left > 0 ? `残り${left}回` : '使い切った', mini: '使い切った' };
     },
     button: (s, v, ctx) => {
       if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
@@ -116785,10 +116785,10 @@ function MsxAidFeat({ aid, SUC, tr, sc, onOpen }) {
   const F = MSX_AID_FEAT[aid];
   const pw = tr && tr.power;
   return (
-    <button type="button" className="v-aidfeat" onClick={onOpen} data-msx-aid-feat={aid} aria-label={`${msxAidName(aid)}の特色をくわしく見る`}>
+    <button type="button" className="v-aidfeat" onClick={onOpen} data-msx-aid-feat={aid} aria-label={`${msxAidName(aid)}の特色を詳しく見る`}>
       <span className="ic" aria-hidden="true">{pw ? pw.ico : '💡'}</span>
       <span className="tx"><b>{pw ? pw.name : `${msxAidName(aid)}の特色`}</b><small>{(() => { const t = pw && F ? F.short(SUC) : (sc && sc.perk) || ''; return typeof jaWrap === 'function' ? jaWrap(t) : t; })()}</small></span>
-      <span className="go">くわしく<i aria-hidden="true">▶</i></span>
+      <span className="go">詳しく<i aria-hidden="true">▶</i></span>
     </button>);
 }
 // 詳細ページ: 特別な力の使い方・回数や条件・ヘルプの絵 → 得意苦手 → 助手の効き(甘え度・恐れ度) → 組み合わせ。閉じるで戻る

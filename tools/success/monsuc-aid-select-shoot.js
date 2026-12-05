@@ -102,7 +102,7 @@ const run = async (browser, port, vw, vh) => {
     check(`${tag} ${name}: 組み合わせの札の絵と字の縦の中心がそろう(1px 以内)`, m && m.iconGap <= 1, String(m && m.iconGap.toFixed(2)));
     check(`${tag} ${name}: 組み合わせの札が3列にそろう`, m && m.cols.every((n) => n === 1), JSON.stringify(m && m.cols));
     const feat = await page.evaluate((a) => { const f = document.querySelector(`[data-msx-aid-feat="${a}"]`); if (!f) return null; const r = f.getBoundingClientRect(); return { t: f.innerText.replace(/\s+/g, ' '), vis: r.bottom <= innerHeight, wide: f.scrollWidth <= f.clientWidth + 1 }; }, id);
-    check(`${tag} ${name}: 特色の札が見える位置に出る`, feat && feat.vis && feat.wide && /くわしく/.test(feat.t), feat && feat.t);
+    check(`${tag} ${name}: 特色の札が見える位置に出る`, feat && feat.vis && feat.wide && /詳しく/.test(feat.t), feat && feat.t);
     await click(`[data-msx-aid-feat="${id}"]`); await page.waitForTimeout(400);
     const dt = await page.evaluate((a) => { const d = document.querySelector(`[data-msx-aid-detail="${a}"]`); if (!d) return null; const sh = d.querySelector('.msx-sheet'); return { t: d.innerText.replace(/\s+/g, ' '), imgs: d.querySelectorAll('.v-aiddt-pics img').length, fit: sh.scrollWidth <= sh.clientWidth + 1 }; }, id);
     check(`${tag} ${name}: 詳細ページに使い方・絵・得意苦手・効き・組み合わせ`, dt && /特別な力の使い方/.test(dt.t) && dt.imgs >= 1 && /得意/.test(dt.t) && /助手の効き/.test(dt.t) && /組み合わせ/.test(dt.t) && dt.fit, dt && `${dt.imgs}枚`);

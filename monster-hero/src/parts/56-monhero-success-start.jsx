@@ -502,10 +502,10 @@ function MsxAidFeat({ aid, SUC, tr, sc, onOpen }) {
   const F = MSX_AID_FEAT[aid];
   const pw = tr && tr.power;
   return (
-    <button type="button" className="v-aidfeat" onClick={onOpen} data-msx-aid-feat={aid} aria-label={`${msxAidName(aid)}の特色をくわしく見る`}>
+    <button type="button" className="v-aidfeat" onClick={onOpen} data-msx-aid-feat={aid} aria-label={`${msxAidName(aid)}の特色を詳しく見る`}>
       <span className="ic" aria-hidden="true">{pw ? pw.ico : '💡'}</span>
       <span className="tx"><b>{pw ? pw.name : `${msxAidName(aid)}の特色`}</b><small>{(() => { const t = pw && F ? F.short(SUC) : (sc && sc.perk) || ''; return typeof jaWrap === 'function' ? jaWrap(t) : t; })()}</small></span>
-      <span className="go">くわしく<i aria-hidden="true">▶</i></span>
+      <span className="go">詳しく<i aria-hidden="true">▶</i></span>
     </button>);
 }
 // 詳細ページ: 特別な力の使い方・回数や条件・ヘルプの絵 → 得意苦手 → 助手の効き(甘え度・恐れ度) → 組み合わせ。閉じるで戻る
