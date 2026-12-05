@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 45b7e47b2f6124c3
+// source-sha256: 454949e8cd48b1a0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -214496,60 +214496,51 @@ function AssistantLifeFriendsTyped({
       borderRadius: 3,
       background: '#3b3566',
       overflow: 'hidden',
-      marginTop: 3
+      marginTop: 4
     }
   }, React.createElement("i", {
     style: {
       display: 'block',
       height: '100%',
       width: `${Math.round(s.rate * 100)}%`,
-      background: 'linear-gradient(90deg,#f9a8d4,#fb923c)'
+      background: '#f9a8d4'
     }
   }));
   const pairRow = s => {
     const g = groupOf[s.pk];
     return React.createElement("div", {
       key: s.pk,
+      className: "alu-fr-row",
       "data-assistant-life-friends-pair": s.pk
-    }, React.createElement(AluRow, {
-      pic: duo(s),
-      text: React.createElement("span", {
-        className: "alu-nw",
-        style: {
-          display: 'block',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis'
-        }
-      }, nameOf(s.a), "と", nameOf(s.b)),
-      note: React.createElement(React.Fragment, null, React.createElement("span", {
-        className: "alu-nw",
-        style: {
-          display: 'block',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis'
-        }
-      }, "あと", s.need, "で Lv", s.nextLv, "「", s.nextName, "」"), bar(s)),
-      action: g ? React.createElement(AluBtn, {
-        onClick: () => onWatch && onWatch(g)
-      }, "見る") : React.createElement(AluBtn, {
-        disabled: !!introNext,
-        onClick: () => introduce(s)
-      }, "会わせる")
-    }));
+    }, duo(s), React.createElement("div", {
+      style: {
+        minWidth: 0
+      }
+    }, React.createElement("div", {
+      className: "alu-t alu-nw",
+      style: {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis'
+      }
+    }, nameOf(s.a), "と", nameOf(s.b)), React.createElement("div", {
+      className: "alu-n",
+      style: JA_WRAP_STYLE
+    }, jaWrap(`あと${s.need}でLv${s.nextLv}「${s.nextName}」`)), bar(s)), g ? React.createElement(PlateButton, {
+      thin: true,
+      style: {
+        '--pl-edge': '#f9a8d4',
+        '--pl-face': '#4a2340',
+        '--pl-face2': '#3b1a33'
+      },
+      onClick: () => onWatch && onWatch(g)
+    }, "見る") : React.createElement(PlateButton, {
+      thin: true,
+      disabled: !!introNext,
+      onClick: () => introduce(s)
+    }, "会わせる"));
   };
-  const goLabel = best ? React.createElement("span", {
-    style: {
-      display: 'block'
-    }
-  }, React.createElement("span", {
-    className: "alu-nw"
-  }, "👀 ", assistantLifeTypedGroupName(groupOf[best.pk], nameOf), "を見る"), React.createElement("span", {
-    className: "alu-t alu-nw",
-    style: {
-      display: 'block',
-      color: 'inherit'
-    }
-  }, nameOf(best.a), "と", nameOf(best.b), " あと", best.need, "で Lv", best.nextLv)) : React.createElement(React.Fragment, null, "いま見られる組はありません");
+  const goLabel = best ? `${assistantLifeTypedGroupName(groupOf[best.pk], nameOf)}を見る` : 'いま見られる組はありません';
+  const goGain = best ? `あと${best.need}でLv${best.nextLv}` : '';
   let resultNode = null;
   if (result) {
     const now = typeof assistantLifeSceneSnap === 'function' ? assistantLifeSceneSnap(result.ids) : {
@@ -214578,22 +214569,22 @@ function AssistantLifeFriendsTyped({
       line: `${(result.ids || []).map(nameOf).join('・')}${gains.length ? '' : ' · 今日はもう上がりきっています'}`,
       gains: gains,
       next: {
-        label: '🤝 友情に戻る',
+        label: '友情に戻る',
         onClick: onResultClose
       },
       onClose: onResultClose
     }));
   }
   const sheetNode = sheet === 'intro' ? React.createElement(AluSheet, {
-    title: "🤝 引き合わせる",
-    gain: "🤝 友情(一緒に過ごしやすくなる)",
+    title: "引き合わせる",
+    gain: "友情(一緒に過ごしやすくなる)",
     onClose: () => setSheet(null)
   }, typeof AssistantLifeIntroduceCard === 'function' ? React.createElement(AssistantLifeIntroduceCard, {
     ids: list,
     life: life
   }) : null) : sheet === 'road' ? React.createElement(AluSheet, {
-    title: "💗 ごほうびの道のり",
-    gain: "💗 仲良し度(あなたと助手)",
+    title: "ごほうびの道のり",
+    gain: "仲良し度(あなたと助手)",
     onClose: () => setSheet(null)
   }, typeof AssistantLifeRewardRoad === 'function' ? React.createElement(AssistantLifeRewardRoad, {
     ids: list,
@@ -214604,8 +214595,8 @@ function AssistantLifeFriendsTyped({
       onRoom && onRoom(id);
     }
   }) : null) : sheet === 'all' ? React.createElement(AluSheet, {
-    title: "🗺 全部のペアと思い出アルバム",
-    gain: "🤝 友情Lv",
+    title: "全部のペアと思い出アルバム",
+    gain: "友情Lv",
     onClose: () => setSheet(null)
   }, typeof AssistantPeerMap === 'function' ? React.createElement(AssistantPeerMap, {
     metIds: metIds,
@@ -214645,9 +214636,20 @@ function AssistantLifeFriendsTyped({
         onGivePair(p);
       } : null
     }) : null)
-  }, React.createElement(AluGo, {
+  }, React.createElement("style", null, `.alu-fr-row{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
+.alu-fr-row .mhg-plate{min-width:76px;padding:0 10px;letter-spacing:0}
+.alu-fr-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.alu-fr-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}`), React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      flex: 'none'
+    },
+    "data-alu-go": true,
     "data-assistant-life-friends-go": true,
     disabled: !best,
+    gain: goGain,
     onClick: () => best && onWatch && onWatch(groupOf[best.pk])
   }, goLabel), note ? React.createElement("div", {
     className: "alu-card alu-n",
@@ -214656,47 +214658,32 @@ function AssistantLifeFriendsTyped({
     className: "alu-card",
     "data-assistant-life-friends-soon": true
   }, React.createElement("div", {
-    className: "alu-h"
+    className: "alu-h",
+    style: {
+      marginBottom: 2
+    }
   }, "もうすぐ Lv が上がるペア"), soon.map(pairRow), React.createElement("div", {
     className: "alu-n alu-nw",
     style: {
       marginTop: 4
     }
-  }, "線の色・太さ = 友情Lv · 線を押すと思い出")) : null, React.createElement("div", {
-    className: "alu-card"
-  }, React.createElement(AluRow, {
-    pic: "🤝",
-    text: "引き合わせる",
-    note: React.createElement("span", {
-      className: "alu-nw"
-    }, "次の時間を2人で過ごしやすく"),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-friends-intro": true,
-      onClick: () => setSheet('intro')
-    }, "選ぶ")
-  }), React.createElement(AluRow, {
-    pic: "💗",
-    text: "ごほうびの道のり",
-    note: React.createElement("span", {
-      className: "alu-nw"
-    }, "あなたと助手の 💗 のごほうび"),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-friends-road": true,
-      onClick: () => setSheet('road')
-    }, "開く")
-  }), React.createElement(AluRow, {
-    pic: "🗺",
-    text: React.createElement("span", {
-      className: "alu-nw"
-    }, "全部のペアと思い出"),
-    note: React.createElement("span", {
-      className: "alu-nw"
-    }, "28組の友情Lv・見返し"),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-friends-all": true,
-      onClick: () => setSheet('all')
-    }, "開く")
-  })));
+  }, "線の色・太さは友情Lv。線を押すと思い出")) : null, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    "data-assistant-life-friends-all": true,
+    onClick: () => setSheet('all'),
+    gain: "28組"
+  }, "全部のペアと思い出"), React.createElement("div", {
+    className: "alu-fr-more"
+  }, React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-friends-intro": true,
+    onClick: () => setSheet('intro')
+  }, "引き合わせる"), React.createElement(PlateButton, {
+    thin: true,
+    "data-assistant-life-friends-road": true,
+    onClick: () => setSheet('road')
+  }, "ごほうびの道のり")));
 }
 function AssistantLifeMasmonTyped({
   ids = [],
