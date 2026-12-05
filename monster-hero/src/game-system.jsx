@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 46dc5e74db78b472
+// generated-sha256: 054b2eedc6f82160
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -115728,6 +115728,11 @@ const MSX_CSS = `
 .msx .v-aidfeat .ic{flex:none;font-size:24px;line-height:1}.msx .v-aidfeat .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .msx .v-aidfeat .tx b{font-size:14px;font-weight:900;color:#fde047;line-height:1.25}.msx .v-aidfeat .tx small{font-size:12px;font-weight:800;color:#f1f5f9;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .msx .v-aidfeat .go{flex:none;display:flex;align-items:center;gap:2px;font-size:11px;font-weight:900;color:#fde047;white-space:nowrap}.msx .v-aidfeat .go i{font-style:normal;font-size:10px}
+/* 戻るは見出しの左上(r1205-060)。本文の下には画面の下に固定の「〜編にする」の高さ(52px)+ 切り欠きの分の余白を足し、
+   iPhone で固定のボタンが窓の上に重なっても、助手の効き・性格・組み合わせの最後まで送って読めるようにする */
+.msx .v-aiddt-back{flex:none;min-height:44px;padding:0 12px;font-size:13px}
+.msx .v-aiddt-tt{min-width:0}
+.msx .v-aiddt .msx-dt-body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .msx .v-aiddt-hd{display:flex;align-items:center;gap:10px}.msx .v-aiddt-hd img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #fde047}
 .msx .v-aiddt-hd small{display:block;font-size:11px;font-weight:900;color:#f9a8d4}.msx .v-aiddt-hd h3{margin:0;display:flex;align-items:center;gap:4px;color:#fde047}.msx .v-aiddt-hd h3 i{font-style:normal}
 .msx .v-aiddt-ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.5;color:#f1f5f9}
@@ -118190,14 +118195,19 @@ function MsxAidFeat({ aid, SUC, tr, sc, onOpen }) {
       <span className="go">詳しく<i aria-hidden="true">▶</i></span>
     </button>);
 }
-// 詳細ページ: 特別な力の使い方・回数や条件・ヘルプの絵 → 得意苦手 → 助手の効き(甘え度・恐れ度) → 組み合わせ。閉じるで戻る
+// 詳細ページ: 特別な力の使い方・回数や条件・ヘルプの絵 → 得意苦手 → 助手の効き(甘え度・恐れ度) → 組み合わせ。左上の「← 戻る」で一覧へ
 function MsxAidDetail({ aid, SUC, tr, sc, combo, onClose }) {
   const F = MSX_AID_FEAT[aid];
   const pw = tr && tr.power;
   return (
     <div className="msx-ov msx-fade" data-msx-aid-detail={aid} onClick={onClose}>
       <div className="msx-sheet msx-dt v-aiddt" onClick={(e) => e.stopPropagation()}>
-        <div className="v-aiddt-hd"><img src={msxFace(aid, 'happy')} alt=""/><div><small>{msxAidName(aid)}編</small><h3>{pw ? <><i aria-hidden="true">{pw.ico}</i>{pw.name}</> : `${msxAidName(aid)}の特色`}</h3></div></div>
+        {/* 戻るは見出しの左上(2026-12-05 社長の実機 iPhone「戻るがない」: 窓の下の「閉じる」が画面の下に固定の「〜編にする」に隠れていた)。
+            押すと選んだ助手は変えずに一覧へ戻る。出口はこの1つ */}
+        <div className="v-aiddt-hd">{typeof PlateButton === 'function'
+          ? <PlateButton thin className="v-aiddt-back" data-mh-back data-msx-aid-detail-close onClick={onClose}>← 戻る</PlateButton>
+          : <button type="button" className="v-aiddt-back" data-mh-back data-msx-aid-detail-close onClick={onClose}>← 戻る</button>}
+          <img src={msxFace(aid, 'happy')} alt=""/><div className="v-aiddt-tt"><small>{msxAidName(aid)}編</small><h3>{pw ? <><i aria-hidden="true">{pw.ico}</i>{pw.name}</> : `${msxAidName(aid)}の特色`}</h3></div></div>
         <div className="msx-dt-body">
           {pw && F ? (<>
             <div className="msx-dt-cap">特別な力の使い方</div>
@@ -118217,7 +118227,6 @@ function MsxAidDetail({ aid, SUC, tr, sc, combo, onClose }) {
             <div className="v-combo">{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><MsxStatTag k={k} main/><span className="v-combo-a">→</span>{(Array.isArray(combo[k]) ? combo[k] : []).map((c) => <MsxStatTag key={c} k={c} pre="+"/>)}</div>)}</div>
           </>) : null}
         </div>
-        <button type="button" className="msx-dt-close" data-msx-aid-detail-close onClick={onClose}>閉じる</button>
       </div>
     </div>
   );
