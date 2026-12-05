@@ -10,6 +10,7 @@
 // ⑥ マルチ観戦のレーン(77-screen-rhythm-multi.jsx の RhythmWatchLane)は、演奏画面と同じ位置で流す(2026-11-11 社長が選択)。
 //    観戦用の位置 rhythmScrollLocal が、演奏画面の rhythmScrollPos と全譜面・全組で一致し、表の無い譜面は null。レーンがそれを使っている
 // ⑤ 変動の口を使った譜面(scrollFx を持つ)は、演出の時刻が読めて種類が正しく、区間が重ならない
+// ⑦ 止まる所だけ 0.15秒で滑らかに・一気に来る所の勢いは今のまま・描くための時計(2026-12-05 r1205-020)
 //   node tools/mode/rhythm-scroll-fx-check.js
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -18,7 +19,7 @@ let failed=0;
 const ok=(name,cond,detail='')=>{if(!cond||process.env.VERBOSE)console.log(`${cond?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};
 const ctx={Object,Number,Math,JSON,Array,String,Date,Infinity,NaN,Set,console};
 vm.runInNewContext(`${fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8')}
-this.out={probe:RHYTHM_SCROLL_FX_PROBE_TRAVEL,songs:RHYTHM_SONGS,hell:RHYTHM_HELL_CHARTS,rhythmScrollSet,rhythmScrollPos,rhythmScrollEarlyTouches,rhythmScrollFxChart,rhythmScrollFxBuild,rhythmScrollLocal,rhythmScrollFxMs,mhChart};`,ctx);
+this.out={probe:RHYTHM_SCROLL_FX_PROBE_TRAVEL,songs:RHYTHM_SONGS,hell:RHYTHM_HELL_CHARTS,rhythmScrollSet,rhythmScrollPos,rhythmScrollEarlyTouches,rhythmScrollFxChart,rhythmScrollFxBuild,rhythmScrollLocal,rhythmScrollFxMs,mhChart,rhythmScrollPosRaw,RHYTHM_VISUAL_CLOCK};`,ctx);
 const R=ctx.out;
 // ノーツ速度1〜12の、道を流れる時間(28-rhythm-shared.jsx の RHYTHM_NOTE_TRAVEL_MS_POINTS と同じ)
 const src=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/28-rhythm-shared.jsx'),'utf8');
@@ -117,6 +118,33 @@ ok('③ 1コマで動く量が道の25%以下',worstFrame<=LIMIT_PER_FRAME,`最�
   const multi=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/77-screen-rhythm-multi.jsx'),'utf8');
   const lane=(/function RhythmWatchLane[\s\S]*?\n}\n/.exec(multi)||[''])[0];
   ok('⑥ 観戦のレーンが観戦用の位置を使う',/rhythmScrollLocal\(chart, RHYTHM_WATCH_LANE_SPAN_MS\)/.test(lane)&&/yOf\(n\.timeMs, n\.scrollGroup\)/.test(lane));
+}
+
+// ⑦ 止まる所を滑らかに(2026-12-05 r1205-020 追記2・社長「その形で入れる」): 止まり始め・止まりからの動き出しだけ 0.15秒でならし、
+//    一気に来る・戻る所の速さ(勢い)は今のまま。ノーツは判定の時刻ちょうどに判定線へ着く(ノーツと「いま」に同じ式)
+{
+  const dt=1000/60,lamia=R.songs.find(s=>s.songId==='lamia'),gl=R.songs.find(s=>s.songId==='grievous_lady'),nnrt=R.songs.find(s=>s.songId==='nnrt');
+  const prof=(c,a,b,fn)=>{R.rhythmScrollSet(c.scrollChanges,2150,c.scrollGroups);let peak=0,step=0,prev=null;for(let t=a;t<=b;t+=dt){const v=(fn(t+dt/2)-fn(t-dt/2))/dt;peak=Math.max(peak,Math.abs(v));if(prev!=null)step=Math.max(step,Math.abs(v-prev));prev=v;}return {peak,step};};
+  if(lamia&&gl&&nnrt){
+    const L=lamia.difficulties.MASTER,G=gl.difficulties.MASTER,N=nnrt.difficulties.MASTER;
+    const ls=prof(L,20400,21800,t=>R.rhythmScrollPos(t)),lr=prof(L,20400,21800,t=>R.rhythmScrollPosRaw(t));
+    ok('⑦ LAMIA 0:20.7 の止まり・動き出しの段差が小さくなる',ls.step<lr.step*.5,`1コマの段差 ${lr.step.toFixed(2)} → ${ls.step.toFixed(2)}`);
+    const keep=[[L,29800,31800],[N,96000,97800],[G,95900,97800]].map(([c,a,b])=>[prof(c,a,b,t=>R.rhythmScrollPos(t)).peak,prof(c,a,b,t=>R.rhythmScrollPosRaw(t)).peak]);
+    ok('⑦ 一気に来る所のいちばん速い所は今のまま(LAMIA 0:31・NNRT 1:37・Grievous Lady 1:36)',keep.every(([a,b])=>Math.abs(a-b)<.05),keep.map(([a,b])=>`${b.toFixed(1)}→${a.toFixed(1)}`).join(' / '));
+    let off=0;for(const c of [L,N,G]){R.rhythmScrollSet(c.scrollChanges,2150,c.scrollGroups);for(const n of c.notes){const p=1-(R.rhythmScrollPos(n.timeMs,n.scrollGroup)-R.rhythmScrollPos(n.timeMs,n.scrollGroup))/2150;if(p!==1)off++;}}
+    ok('⑦ ノーツは判定の時刻ちょうどに判定線へ着く',off===0,`${off}個`);
+    R.rhythmScrollSet(null);
+  }
+  // 描くための時計: 画面の更新の差で進み、曲の時計が10.7msごとにしか進まなくても1コマの進みが一定。40ms 以上離れたら合わせ直し、24ms より先へ行かない
+  const C=R.RHYTHM_VISUAL_CLOCK;C.reset();const q=1024/48000*1000;let worst=0,lead=0,prevT=null;
+  for(let k=0;k<240;k++){const now=1000+k*1000/60,song=Math.floor((now-1000)/q)*q+5000;const t=C.tick(song,now);if(prevT!=null&&k>60)worst=Math.max(worst,Math.abs((t-prevT)-1000/60));lead=Math.max(lead,t-song);prevT=t;}
+  ok('⑦ 描く時計は1コマの進みが一定(曲の時計が段になっていても)',worst<1.5,`ずれの最大 ${worst.toFixed(2)}ms`);
+  ok('⑦ 描く時計は曲の時計より24ms以上先へ行かない',lead<=24+1e-9,`${lead.toFixed(1)}ms`);
+  const jumpT=C.tick(90000,1000+241*1000/60);ok('⑦ 描く時計は大きく飛んだら合わせ直す',jumpT===90000);
+  for(let k=0;k<30;k++)C.tick(90000,1000+(242+k)*1000/60);ok('⑦ 曲の時計が止まっている間(一時停止)は描く時刻も曲の時計に合わせて止まる',C.t===90000,`${C.t}`);
+  C.reset();
+  const play=fs.readFileSync(path.join(ROOT,'monster-hero/src/parts/30-rhythm-play.jsx'),'utf8');
+  ok('⑦ 演奏画面は描く時刻だけを描くための時計で出す(判定は songTimeMs)',/visualTime=RHYTHM_VISUAL_CLOCK\.tick\(songTimeMs,frameNowMs\)/.test(play));
 }
 console.log(failed?`NG ${failed}件`:`OK: 速さの表 ${charts.length}譜面・ノーツ速度1〜12(公開中の既知の早触れ ${known}件・1コマの最大 ${(worstFrame*100).toFixed(1)}%)`);
 process.exit(failed?1:0);
