@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 23cb060516728d50
+// source-sha256: db5f86bdd0aa6b4a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -72418,6 +72418,91 @@ const PlacePair = ({
   alt: "",
   draggable: false
 }));
+const PlaceCard = ({
+  tone = 'stone',
+  art = null,
+  label,
+  sub = null,
+  className = '',
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhp-card ${tone}${className ? ` ${className}` : ''}`
+}), React.createElement("span", {
+  className: "mhp-card-art",
+  "aria-hidden": "true"
+}, art), React.createElement("b", {
+  className: "mhp-card-name"
+}, label), sub != null ? React.createElement("small", {
+  className: "mhp-card-sub"
+}, sub) : null);
+const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
+const TempleBand = ({
+  plate = null
+}) => React.createElement(PlaceHero, {
+  src: TEMPLE_SCENE_SRC,
+  pos: "50% 45%",
+  className: "band w-full max-w-md mx-auto",
+  "data-temple-hero": true
+}, plate ? React.createElement("div", {
+  className: "mhp-hero-plate"
+}, plate) : null);
+const TEMPLE_CARD_CLASS = 'mh-temple-card';
+const PLACE_ROOM_CSS = `
+  /* 場所の中の画面(2026-12-06 r1206-003): 絵の帯と、素材の色の選ぶ札(PlaceCard)。色は .mhp-tile の --pt-* と同じ */
+  .mhp-hero.band { height: clamp(84px, 14vh, 120px); }
+  /* 絵の帯の下の端に敷く石の札(所持・必要な物を1行で。字を絵にじかに置かない) */
+  .mhp-hero-plate { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 4px 12px; flex-wrap: wrap;
+    box-sizing: border-box; min-height: 32px; padding: 4px 10px; border: 2px solid #fbf6e3; border-radius: 12px; background: #e9dfc3; color: #2c2413; box-shadow: 0 3px 0 #75663f;
+    font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mhp-hero-plate b { font-size: 13px; font-weight: 900; }
+  .mhp-hero-plate .is-short { color: #b91c1c; }
+  .mhp-hero-plate > span { display: inline-flex; align-items: center; gap: 4px; }
+  /* 低い縦の画面(320×568 など)では一覧を広く取るため、帯の絵を外して石の札だけを1行で置く(札の無い帯は出さない) */
+  @media (orientation: portrait) and (max-height: 640px) {
+    .mhp-hero.band { height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
+    .mhp-hero.band > img { display: none; }
+    .mhp-hero.band .mhp-hero-plate { position: static; }
+    .mhp-hero.band:not(:has(.mhp-hero-plate)) { display: none; }
+  }
+  /* 横の低い画面: 札のある帯は札だけを並びの順に置く(絵は左の列の下に押し出されるので外す)。札の無い帯(再生)は左の列を絵で埋めたまま */
+  @media (orientation: landscape) and (max-height: 600px) {
+    [data-mh-screen] > .mhp-hero.band:has(.mhp-hero-plate) { grid-row-end: auto !important; align-self: auto !important; height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
+    .mhp-hero.band:has(.mhp-hero-plate) > img { display: none; }
+    .mhp-hero.band .mhp-hero-plate { position: static; }
+  }
+  /* 神殿の中の一覧の札(2026-12-06 r1206-003): ふちを石の色に・地を少し温かい暗さに。選んだ札は黄(決まり §6) */
+  .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
+  .mh-temple-card.is-on,
+  .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
+  .mhp-card {
+    --pt-face: #e9dfc3; --pt-edge: #fbf6e3; --pt-under: #75663f; --pt-ink: #2c2413; --pt-sub: #6b5b36; --pt-pic: #d2c49d;
+    position: relative; display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box; min-width: 0; margin: 0 0 4px; padding: 6px 6px 8px;
+    border: 2px solid var(--pt-edge); border-radius: 12px; background: var(--pt-face); color: var(--pt-ink); text-align: center;
+    box-shadow: inset 0 -3px 0 #0000001a, 0 4px 0 var(--pt-under); transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
+  }
+  .mhp-card.wood { --pt-face: #d9a566; --pt-edge: #f3d3a4; --pt-under: #5d3713; --pt-ink: #2b1605; --pt-sub: #6a4318; --pt-pic: #c28a4a; }
+  .mhp-card:enabled:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 #0000001a, 0 1px 0 var(--pt-under); }
+  .mhp-card:focus-visible { outline: 2px solid var(--mh-gold-light, #f3d494); outline-offset: 2px; }
+  .mhp-card-art { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--pt-pic); box-shadow: inset 0 2px 0 #00000026; overflow: hidden; }
+  .mhp-card-art > img { position: absolute; inset: 6% 6% 0; width: 88%; height: 94%; object-fit: contain; object-position: 50% 100%; pointer-events: none; -webkit-user-drag: none; }
+  .mhp-card-name { display: block; margin-top: 4px; font-size: 13px; font-weight: 900; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #ffffff80; }
+  .mhp-card-sub { display: block; font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pt-sub); font-variant-numeric: tabular-nums; }
+  .mhp-card-sub > b { font-weight: 900; color: var(--pt-ink); }
+  @media (max-width: 340px) { .mhp-card-name { font-size: 11px; } }
+`;
+const ensurePlaceRoomCss = () => {
+  try {
+    if (typeof document === 'undefined' || document.getElementById('mh-place-room-css')) return;
+    const el = document.createElement('style');
+    el.id = 'mh-place-room-css';
+    el.textContent = PLACE_ROOM_CSS;
+    document.head.appendChild(el);
+  } catch (_) {}
+};
+ensurePlaceRoomCss();
 const PickerSheet = ({
   title,
   note = '',
@@ -82500,25 +82585,35 @@ function MasuRegenerationScreen({
   }, React.createElement(ScreenHead, {
     title: "ベースモンを選ぶ",
     accent: "text-violet-300",
-    note: "タップすると再生前の性能を確認できます",
     onBack: onBackToTemple,
-    backLabel: "神殿へ戻る"
-  }), React.createElement("div", {
-    className: SCREEN_LIST_CLASS
+    backLabel: "神殿へ戻る",
+    right: unlocked.length ? React.createElement("span", {
+      className: "text-[11px] font-black text-slate-300"
+    }, unlocked.length, "体") : null
+  }), React.createElement(TempleBand, null), React.createElement("div", {
+    className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS}`
   }, unlocked.length === 0 ? React.createElement(ScreenEmpty, {
     emoji: "🥚",
     lines: ['再生できるベースモンがいません。', 'モンスターを手に入れると選べるようになります。']
   }) : React.createElement("div", {
     className: "grid grid-cols-3 gap-2 pb-3"
-  }, unlocked.map(base => React.createElement("button", {
+  }, unlocked.map(base => React.createElement(PlaceCard, {
     key: base.id,
+    tone: "stone",
     onClick: () => onSelectBase(base.id),
     "aria-label": `${base.name}の再生詳細を見る`,
-    style: MONSTER_CARD_STYLE,
-    className: `${MONSTER_CARD_CLASS} border-violet-500/30 bg-slate-900`
-  }, renderMonsterCardBody({
-    base
-  }))))));
+    "data-regen-base": base.id,
+    art: base.imgUrl || base.iconUrl ? React.createElement("img", {
+      src: base.imgUrl || base.iconUrl,
+      alt: "",
+      draggable: false,
+      decoding: "async"
+    }) : React.createElement("span", {
+      className: "flex h-full items-center justify-center text-3xl"
+    }, base.emoji),
+    label: base.name,
+    sub: React.createElement(React.Fragment, null, "総合力 ", React.createElement("b", null, monsterPowerOf(base).toLocaleString()))
+  })))));
 }
 function MasuRegenerationDetailScreen({
   executeMasuRegeneration,
@@ -82652,9 +82747,12 @@ function MasuDonationScreen({
     scene: "donation",
     compact: true,
     collapseKey: "temple:donation"
-  })), React.createElement("p", {
-    className: "shrink-0 mb-2 rounded-xl border border-violet-500/60 bg-violet-950/40 px-3 py-2 text-[10px] font-bold leading-relaxed text-slate-300"
-  }, "総合力と報酬を見比べて複数選べます。累計絆経験値と同じ数のダイヤを受け取れます"), React.createElement("div", {
+  })), React.createElement(TempleBand, {
+    plate: React.createElement("span", null, "もらえる", React.createElement(Gem, {
+      size: 12,
+      "aria-hidden": "true"
+    }), "ダイヤ = 絆経験値の累計")
+  }), React.createElement("div", {
     className: "shrink-0"
   }, React.createElement("div", {
     className: "flex items-center gap-1.5 mb-2 shrink-0 overflow-x-auto mh-scroll pb-0.5",
@@ -82720,7 +82818,7 @@ function MasuDonationScreen({
         setDonationSelectedIds(ids => selected ? ids.filter(id => String(id) !== String(masu.id)) : [...ids, masu.id]);
       },
       style: MONSTER_CARD_STYLE,
-      className: `${MONSTER_CARD_CLASS} bg-slate-900 disabled:opacity-35 ${selected ? 'border-amber-300 bg-violet-950/80' : 'border-violet-500/30'}`
+      className: `${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS} disabled:opacity-35`
     }, renderMonsterCardBody({
       masu,
       base,
@@ -82742,7 +82840,7 @@ function MasuDonationScreen({
     }));
   }))), React.createElement("div", {
     "data-donation-footer": true,
-    className: "shrink-0 mt-2 flex items-center gap-2 rounded-2xl border border-violet-400/60 bg-slate-950 px-3 py-2 shadow-xl"
+    className: "shrink-0 mt-2 flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-950 px-3 py-2"
   }, React.createElement("div", {
     className: "min-w-0 flex-1 flex flex-col gap-0.5 text-[10px] font-black leading-tight"
   }, React.createElement("span", {
@@ -82754,11 +82852,13 @@ function MasuDonationScreen({
   }, "合計 ", React.createElement(Gem, {
     size: 11,
     className: "inline"
-  }), " ", selectedDiamonds.toLocaleString(), " / 虹のプシュケー ×", selectedPsyche)), React.createElement("button", {
+  }), " ", selectedDiamonds.toLocaleString(), " ・ ", React.createElement("span", {
+    "aria-label": "虹のプシュケー"
+  }, "🌈"), "×", selectedPsyche)), React.createElement(PlateButton, {
     disabled: !donationSelectedIds.length || donationProcessing || !selectedResult?.ok,
     onClick: () => setDonationConfirmOpen(true),
-    className: "shrink-0 min-h-[44px] rounded-xl bg-gradient-to-r from-violet-600 to-amber-600 px-3 text-[12px] font-black text-white active:scale-[.98] disabled:opacity-30"
-  }, "選んだマスモンを寄付する")));
+    className: "shrink-0"
+  }, "寄付する ▶")));
 }
 function MasuDonationConfirm({
   donationProcessing,
@@ -83164,7 +83264,12 @@ function MasuReincarnateScreen({
       scene: "reincarnate",
       compact: true,
       collapseKey: "temple:reincarnate"
-    })), renderScreenNote('reincarnate', `絆Lv.${REINCARNATE_MIN_LEVEL}以上のマスモンは、強化を振り直せます。`, [`レベルが${REINCARNATE_LEVEL_DROP}下がる代わりに、振った強化を全て振り直せます。`, '限界突破の回数や★はそのまま残ります。', '「全て選択」は編成中とお気に入りのモンスターを選びません。', '左上の□で選ぶと、何体かをまとめて転生できます。1体あたりの回数と「最大」も選べます。']), renderMonsterSortFilterBar({
+    })), React.createElement(TempleBand, {
+      plate: React.createElement("span", null, React.createElement(Gem, {
+        size: 12,
+        "aria-hidden": "true"
+      }), "所持ダイヤ ", React.createElement("b", null, gold.toLocaleString()))
+    }), renderScreenNote('reincarnate', `絆Lv.${REINCARNATE_MIN_LEVEL}から、強化を振り直せます`, [`レベルが${REINCARNATE_LEVEL_DROP}下がる代わりに、振った強化を全て振り直せます。`, '限界突破の回数や★はそのまま残ります。', '「全て選択」は編成中とお気に入りのモンスターを選びません。', '左上の□で選ぶと、何体かをまとめて転生できます。1体あたりの回数と「最大」も選べます。']), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -83196,7 +83301,7 @@ function MasuReincarnateScreen({
           setReincarnateError('');
         },
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} w-full ${on ? 'border-violet-200 ring-2 ring-violet-300' : 'border-violet-500/40'} bg-slate-900 disabled:opacity-60`
+        className: `${MONSTER_CARD_CLASS} w-full ${TEMPLE_CARD_CLASS} ${on ? 'is-on ring-2 ring-yellow-300/60' : ''} disabled:opacity-60`
       }, renderMonsterCardBody({
         masu,
         base,
@@ -83552,15 +83657,18 @@ function MasuTranscendenceScreen({
       scene: "transcendence",
       compact: true,
       collapseKey: "temple:transcendence"
-    })), React.createElement(ScreenLead, null, "Lv.", MAX_MASU_LEVEL_CAP, "・虹★", BREAKTHROUGH_STARS_PER_TIER, "（限界突破", FINAL_BREAKTHROUGH_COUNT, "回）まで育てたマスモンだけが超越できます。超越するとLv上限が", TRANSCEND_LEVEL_CAP, "になり、Lv", MAX_MASU_LEVEL_CAP + 1, "以降のレベルアップで超越ポイントを獲得します。1個体につき1回だけです。"), React.createElement("div", {
-      className: "shrink-0 mb-3 flex items-center justify-between gap-2 rounded-xl border border-amber-400/60 bg-amber-950/30 px-3 py-2"
-    }, React.createElement("span", {
-      className: "text-[10px] font-black text-amber-200 flex items-center gap-1"
-    }, React.createElement("span", {
-      "aria-hidden": "true"
-    }, "🌈"), "虹のプシュケー"), React.createElement("span", {
-      className: "text-[11px] font-mono font-black text-white"
-    }, "所持 ", psycheHave.toLocaleString())), React.createElement(ScreenLead, null, "超越には虹のプシュケー", TRANSCEND_PSYCHE_COST.toLocaleString(), "個とダイヤ", TRANSCEND_DIAMOND_COST.toLocaleString(), "が必要です。"), renderMonsterSortFilterBar({
+    })), React.createElement(TempleBand, {
+      plate: React.createElement(React.Fragment, null, React.createElement("span", null, "要る物 ", React.createElement("span", {
+        "aria-hidden": "true"
+      }, "🌈"), React.createElement("b", null, TRANSCEND_PSYCHE_COST.toLocaleString()), " ", React.createElement(Gem, {
+        size: 12,
+        "aria-hidden": "true"
+      }), React.createElement("b", null, TRANSCEND_DIAMOND_COST.toLocaleString())), React.createElement("span", null, "所持 ", React.createElement("span", {
+        "aria-hidden": "true"
+      }, "🌈"), React.createElement("b", {
+        className: psycheHave < TRANSCEND_PSYCHE_COST ? 'is-short' : ''
+      }, psycheHave.toLocaleString())))
+    }), React.createElement(ScreenLead, null, "Lv.", MAX_MASU_LEVEL_CAP, "・虹★", BREAKTHROUGH_STARS_PER_TIER, "のマスモンだけ。上限がLv.", TRANSCEND_LEVEL_CAP, "へ(1体1回)"), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -83586,7 +83694,7 @@ function MasuTranscendenceScreen({
           setTranscendError('');
         },
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-amber-400/40 bg-slate-900 disabled:opacity-60`
+        className: `${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS} disabled:opacity-60`
       }, renderMonsterCardBody({
         masu,
         base,
@@ -83725,15 +83833,11 @@ function MasuSoulRankScreen({
       scene: "soulRank",
       compact: true,
       collapseKey: "temple:soulRank"
-    })), React.createElement(ScreenLead, null, "超越後、現在のLv上限まで育ったマスモンを次の魂格へ進化できます。進化しても現在Lvは上がらず、Lv上限だけが100解放されます。"), React.createElement("div", {
-      className: "shrink-0 mb-3 flex items-center justify-between gap-2 rounded-xl border border-amber-400/60 bg-amber-950/30 px-3 py-2"
-    }, React.createElement("span", {
-      className: "flex items-center gap-1 text-[10px] font-black text-amber-200"
-    }, React.createElement("span", {
-      "aria-hidden": "true"
-    }, "🏅"), "勇者の証"), React.createElement("span", {
-      className: "text-[11px] font-mono font-black text-white"
-    }, "所持 ", heroProofHave.toLocaleString())), renderMonsterSortFilterBar({
+    })), React.createElement(TempleBand, {
+      plate: React.createElement("span", null, React.createElement("span", {
+        "aria-hidden": "true"
+      }, "🏅"), "勇者の証 所持 ", React.createElement("b", null, heroProofHave.toLocaleString()))
+    }), React.createElement(ScreenLead, null, "超越後、上限まで育てたマスモンのLv上限を+100"), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -83761,7 +83865,7 @@ function MasuSoulRankScreen({
           setSoulRankError('');
         },
         style: MONSTER_CARD_STYLE,
-        className: MONSTER_CARD_CLASS + ' border-sky-400/40 bg-slate-900 disabled:opacity-60'
+        className: MONSTER_CARD_CLASS + ' ' + TEMPLE_CARD_CLASS + ' disabled:opacity-60'
       }, renderMonsterCardBody({
         masu,
         base,
@@ -84430,7 +84534,12 @@ function MasuOfferingScreen({
       scene: "offering",
       compact: true,
       collapseKey: "temple:offering"
-    })), introVisible && React.createElement("div", {
+    })), React.createElement(TempleBand, {
+      plate: React.createElement("span", null, React.createElement(Gem, {
+        size: 12,
+        "aria-hidden": "true"
+      }), "所持ダイヤ ", React.createElement("b", null, gold.toLocaleString()))
+    }), introVisible && React.createElement("div", {
       "data-offering-intro": true,
       className: "shrink-0 mb-2 rounded-xl border border-violet-400/40 bg-violet-950/50 p-3 [@media(orientation:landscape)_and_(max-height:520px)]:p-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1.5"
     }, React.createElement("div", {
@@ -84447,7 +84556,7 @@ function MasuOfferingScreen({
       type: "button",
       onClick: onDismissIntro,
       className: "mh-button mh-button-secondary mt-2 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-900 text-xs font-black active:scale-[.98] [@media(orientation:landscape)_and_(max-height:520px)]:hidden"
-    }, "分かった")), renderScreenNote('offering', 'ダイヤを払って、マスモンへ直接絆経験値を与えられます。', ['ダイヤと経験値の割合はトレーニングチケットと同じです（100ダイヤ＝経験値15）。', '上限に届いたら限界突破、Lv.100になったら転生まで続けて行えます。']), renderMonsterSortFilterBar({
+    }, "分かった")), renderScreenNote('offering', 'ダイヤで絆経験値を直接あげられます', ['ダイヤと経験値の割合はトレーニングチケットと同じです（100ダイヤ＝経験値15）。', '上限に届いたら限界突破、Lv.100になったら転生まで続けて行えます。']), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -84465,7 +84574,7 @@ function MasuOfferingScreen({
         key: masu.id,
         onClick: () => pick(masu.id),
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-violet-500/40 bg-slate-900`
+        className: `${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS}`
       }, renderMonsterCardBody({
         masu,
         base,
@@ -86872,7 +86981,7 @@ function MasuFusionScreen({
     "aria-hidden": "true",
     className: "shrink-0 w-3"
   })));
-  const fusionGuide = renderScreenNote('fusion', '主が残り、副は消えます。副の絆経験値はそのまま主へ加わります。', ['上がった絆レベルの数だけ、主が強化ポイントを獲得します。', '主の名前・見た目・間合い適性・ステータス強化はそのまま維持されます（副の強化は引き継がれません）。', '技を引き継がない合体は0ダイヤ、引き継ぐ合体は3000ダイヤです。', '固有技の引き継ぎは、副が絆Lv.30以上のときだけ選べます。条件を満たすと副の固有技が主に記録されます。']);
+  const fusionGuide = renderScreenNote('fusion', '主が残り、副の絆経験値は主へ', ['上がった絆レベルの数だけ、主が強化ポイントを獲得します。', '主の名前・見た目・間合い適性・ステータス強化はそのまま維持されます（副の強化は引き継がれません）。', '技を引き継がない合体は0ダイヤ、引き継ぐ合体は3000ダイヤです。', '固有技の引き継ぎは、副が絆Lv.30以上のときだけ選べます。条件を満たすと副の固有技が主に記録されます。']);
   if (fusionStep === 'main') {
     return React.createElement("div", {
       "data-mh-screen": true,
@@ -86881,14 +86990,13 @@ function MasuFusionScreen({
       title: "合体・主を選ぶ",
       accent: "text-violet-400",
       onBack: closeFusion,
-      backLabel: "神殿へ戻る",
-      note: "絆経験値を受け継いで残る「主」となるマスモンを選んでください"
+      backLabel: "神殿へ戻る"
     }), React.createElement("div", {
       className: "shrink-0 w-full max-w-md mx-auto mb-2"
     }, React.createElement(AssistantBubble, {
       scene: "fusion",
       compact: true
-    })), fusionGuide, fusionSortBar, React.createElement("div", {
+    })), React.createElement(TempleBand, null), fusionGuide, fusionSortBar, React.createElement("div", {
       className: SCREEN_LIST_CLASS
     }, masuMons.length === 0 ? React.createElement(ScreenEmpty, {
       emoji: "🐾",
@@ -86909,7 +87017,7 @@ function MasuFusionScreen({
           setFusionStep('sub');
         },
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-violet-900/50 bg-slate-900`
+        className: `${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS}`
       }, renderMonsterCardBody({
         masu,
         base,
@@ -87027,7 +87135,7 @@ function MasuFusionScreen({
         "data-fusion-sub-locked": locked ? '1' : undefined,
         onClick: () => toggleFusionSub(masu.id),
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} relative ${locked ? 'border-white/10 bg-slate-900/50 opacity-60' : selected ? 'border-violet-300 bg-violet-900/70 ring-2 ring-violet-400/70' : 'border-violet-900/50 bg-slate-900'}`
+        className: `${MONSTER_CARD_CLASS} relative ${TEMPLE_CARD_CLASS} ${locked ? 'opacity-60' : selected ? 'is-on ring-2 ring-yellow-300/60' : ''}`
       }, renderMonsterCardBody({
         masu,
         base,
