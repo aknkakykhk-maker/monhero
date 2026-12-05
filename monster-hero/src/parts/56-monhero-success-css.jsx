@@ -1693,6 +1693,10 @@ const MSX_CSS = `
 .msx-md-tcap small{white-space:nowrap}
 .msx-md-low>.msx-md-bot{margin-top:0}
 .msx-md-low>.msx-md-bot>.msx-md-tw{margin-top:3px}
+/* 2026-12-05 社長「スペース空いてるから覚えかたまで1画面で出して」: 右の技の説明の欄を左の技の表の高さで切らず(中で巻かない)、中身の高さまで伸ばす。
+   欄が表より高いときは行ごと伸び、技の表は上にそろえたまま。窓の下の空きに回る(背の高い画面は下の段の枠の中で送る) */
+.msx-md-tw>.msx-md-td{contain:none;overflow:visible;align-self:start;min-height:100%}
+.msx-md-tw>.msx-md-td .msx-gd-note{white-space:nowrap}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
