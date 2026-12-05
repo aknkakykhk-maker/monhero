@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: bb6d829f58fc8dfb
+// source-sha256: 9a03e2ec139fd352
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24755,18 +24755,18 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
       backgroundColor: 'rgba(0,0,0,0.5)'
     }
   }, b.title && React.createElement("div", {
-    className: "text-[11px] font-black text-white mb-2"
+    className: "text-[13px] font-black text-white mb-2"
   }, b.title), typeof RhythmHellVideo === 'function' && React.createElement(RhythmHellVideo, {
     id: b.video
   }), b.text && React.createElement("div", {
-    className: "text-[12px] text-slate-300 leading-relaxed mt-2"
+    className: "text-[13px] text-slate-300 leading-relaxed mt-2"
   }, helpWrap(b.text)));
   if (b.t === 'image') return React.createElement("figure", {
     key: i,
     "data-help-image": true,
     className: "m-0"
   }, b.title && React.createElement("figcaption", {
-    className: "text-[11px] font-black text-white mb-2"
+    className: "text-[13px] font-black text-white mb-2"
   }, b.title), React.createElement("img", {
     src: b.src,
     alt: b.alt || b.title || '',
@@ -24784,13 +24784,13 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
       backgroundColor: 'rgba(0,0,0,0.5)'
     }
   }, b.title && React.createElement("div", {
-    className: "text-[11px] font-black text-white mb-1"
+    className: "text-[13px] font-black text-white mb-1"
   }, b.title), React.createElement("div", {
-    className: "text-[12px] text-slate-300 leading-relaxed"
+    className: "text-[13px] text-slate-300 leading-relaxed"
   }, helpWrap(b.text)));
   if (b.t === 'list') return React.createElement("ul", {
     key: i,
-    className: "text-[12px] text-slate-300 leading-relaxed space-y-2 list-disc pl-5"
+    className: "text-[13px] text-slate-300 leading-relaxed space-y-2 list-disc pl-5"
   }, b.items.map((x, j) => React.createElement("li", {
     key: j
   }, helpWrap(x))));
@@ -24806,7 +24806,7 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
       backgroundColor: accent
     }
   }, j + 1), React.createElement("span", {
-    className: "text-[12px] text-slate-300 leading-relaxed pt-0.5"
+    className: "text-[13px] text-slate-300 leading-relaxed pt-0.5"
   }, helpWrap(x)))));
   if (b.t === 'kv') return React.createElement("div", {
     key: i,
@@ -24833,7 +24833,7 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
     return React.createElement("div", {
       key: i
     }, React.createElement("div", {
-      className: "text-[10px] font-black mb-1 tracking-wider",
+      className: "text-[11px] font-black mb-1",
       style: {
         color: accent
       }
@@ -24850,7 +24850,7 @@ const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
   }
   return React.createElement("p", {
     key: i,
-    className: "text-[12px] text-slate-200 leading-relaxed"
+    className: "text-[13px] text-slate-200 leading-relaxed"
   }, helpWrap(b.text));
 });
 const ASSISTANT_BUBBLE_MODES = ['ALWAYS', 'DAILY', 'OFF'];
@@ -367049,48 +367049,56 @@ function MonsterHeroGame() {
         className: "shrink-0 pr-5"
       }, helpNewBadge))))), cat && topic && React.createElement("div", {
         className: "space-y-3.5 pb-2"
-      }, renderHelpBlocks(topic.blocks, cat.color), topic.launch === 'quickGuides' && typeof QUICK_GUIDE_REPLAYS === 'object' && React.createElement("div", {
+      }, React.createElement("h3", {
+        "data-help-topic-head": true,
+        className: "border-l-4 pl-2.5 text-[16px] font-black leading-snug text-white",
+        style: {
+          borderLeftColor: cat.color,
+          ...JA_LABEL_STYLE
+        }
+      }, jaWrap(topic.title)), renderHelpBlocks(topic.blocks, cat.color), topic.launch === 'quickGuides' && typeof QUICK_GUIDE_REPLAYS === 'object' && React.createElement("div", {
         "data-quick-guide-replays": true,
         className: "grid gap-2"
-      }, [['g1', '🎓 クイックの案内をもう1度見る'], ['g2', '🎓 AUTO設定の案内をもう1度見る'], ['g3', '🎓 裏周回の案内をもう1度見る']].map(([id, label]) => React.createElement("button", {
+      }, [['g1', 'クイックの案内をもう1度見る'], ['g2', 'AUTO設定の案内をもう1度見る'], ['g3', '裏周回の案内をもう1度見る']].map(([id, label]) => React.createElement("button", {
         key: id,
         type: "button",
         "data-quick-guide-replay": id,
         onClick: () => setQuickGuideReplay(id),
-        className: "w-full rounded-2xl py-3 text-[12px] font-black text-black active:scale-95",
-        style: {
-          backgroundColor: cat.color
-        }
+        className: "mhg-plate thin wide"
       }, label))), topic.launch === 'battleTutorial' && React.createElement("div", {
         className: "space-y-2",
         "data-battle-tutorial-launch": true
-      }, React.createElement("button", {
+      }, React.createElement("div", null, React.createElement("button", {
         "data-battle-tutorial-launch-first": true,
         onClick: () => startBattleTutorial('HOME', 'first'),
-        className: "w-full rounded-2xl py-3.5 text-[12px] font-black text-black active:scale-95",
-        style: {
-          backgroundColor: cat.color
-        }
-      }, "🎓 初めの1戦(カードを出して勝つまで)"), React.createElement("button", {
+        className: "mhg-plate wide"
+      }, "初めの1戦 ▶"), React.createElement("p", {
+        className: "text-center text-[11px] font-bold text-slate-400"
+      }, "カードを出して勝つまで")), React.createElement("div", null, React.createElement("button", {
         "data-battle-tutorial-launch-more": true,
         onClick: () => startBattleTutorial('HOME', 'more'),
-        className: "w-full rounded-2xl py-3.5 text-[12px] font-black text-black active:scale-95",
-        style: {
-          backgroundColor: cat.color
-        }
-      }, "🎓 つづきのれんしゅう(バトルのいろいろな仕組み)"), React.createElement("button", {
+        className: "mhg-plate thin wide"
+      }, "つづきのれんしゅう"), React.createElement("p", {
+        className: "text-center text-[11px] font-bold text-slate-400"
+      }, "バトルのいろいろな仕組み")), React.createElement("button", {
         "data-battle-tutorial-launch-all": true,
         onClick: () => startBattleTutorial('HOME'),
-        className: "w-full rounded-2xl border border-white/15 bg-slate-900 py-3 text-[12px] font-black text-slate-100 active:scale-95"
-      }, "🎓 れんしゅうを最初から全部通す")), nextTopic && React.createElement("div", {
+        className: "mhg-plate thin wide"
+      }, "最初から全部通す")), nextTopic && React.createElement("div", {
         className: "pt-1 flex"
       }, React.createElement("button", {
+        type: "button",
         onClick: () => setHelpTopicId(nextTopic.id),
-        className: "min-h-[48px] flex-1 rounded-2xl py-3 text-[11px] font-black text-black active:scale-95 truncate px-2",
+        className: "mhg-plate thin wide",
         style: {
-          backgroundColor: cat.color
+          whiteSpace: 'normal',
+          lineHeight: 1.3,
+          paddingTop: 8,
+          paddingBottom: 8
         }
-      }, "次: ", nextTopic.title)))), React.createElement("footer", {
+      }, React.createElement("span", {
+        style: JA_LABEL_STYLE
+      }, "次: ", nextTopic.title, " ▶"))))), React.createElement("footer", {
         className: "shrink-0 px-4 py-1 bg-slate-900 border-t border-white/10 text-center"
       }, React.createElement("button", {
         "aria-label": "",

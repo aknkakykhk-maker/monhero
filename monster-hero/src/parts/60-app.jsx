@@ -26685,28 +26685,33 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             )}
             {cat&&topic&&(
               <div className="space-y-3.5 pb-2">
+                {/* 頁の題(束2・r1206-004)。見出しは「ヘルプ / カテゴリ名」なので、ここで項目の題を 16px で1回だけ出す。頭の絵文字は付けない */}
+                <h3 data-help-topic-head className="border-l-4 pl-2.5 text-[16px] font-black leading-snug text-white" style={{borderLeftColor:cat.color,...JA_LABEL_STYLE}}>{jaWrap(topic.title)}</h3>
                 {/* 本文の描き方は助手の詳細と共通(renderHelpBlocks) */}
                 {renderHelpBlocks(topic.blocks, cat.color)}
                 {/* 読むだけでなくその場で始められる項目(いまはバトルのれんしゅう) */}
                 {/* クイック・AUTO設定・裏周回の案内を見返す(56-quick-guide.jsx)。光らせる所は無しで、ページだけ流す。見た印は動かさない */}
                 {topic.launch==='quickGuides'&&typeof QUICK_GUIDE_REPLAYS==='object'&&(
                   <div data-quick-guide-replays className="grid gap-2">
-                    {[['g1','🎓 クイックの案内をもう1度見る'],['g2','🎓 AUTO設定の案内をもう1度見る'],['g3','🎓 裏周回の案内をもう1度見る']].map(([id,label])=>(
-                      <button key={id} type="button" data-quick-guide-replay={id} onClick={()=>setQuickGuideReplay(id)} className="w-full rounded-2xl py-3 text-[12px] font-black text-black active:scale-95" style={{backgroundColor:cat.color}}>{label}</button>
+                    {/* 3つは同じ強さの見返し。色の帯ボタン + 🎓 をやめ、薄い板にする(束2・ui-rules §3) */}
+                    {[['g1','クイックの案内をもう1度見る'],['g2','AUTO設定の案内をもう1度見る'],['g3','裏周回の案内をもう1度見る']].map(([id,label])=>(
+                      <button key={id} type="button" data-quick-guide-replay={id} onClick={()=>setQuickGuideReplay(id)} className="mhg-plate thin wide">{label}</button>
                     ))}
                   </div>
                 )}
                 {topic.launch==='battleTutorial'&&(
                   <div className="space-y-2" data-battle-tutorial-launch>
-                    <button data-battle-tutorial-launch-first onClick={()=>startBattleTutorial('HOME','first')} className="w-full rounded-2xl py-3.5 text-[12px] font-black text-black active:scale-95" style={{backgroundColor:cat.color}}>🎓 初めの1戦(カードを出して勝つまで)</button>
-                    <button data-battle-tutorial-launch-more onClick={()=>startBattleTutorial('HOME','more')} className="w-full rounded-2xl py-3.5 text-[12px] font-black text-black active:scale-95" style={{backgroundColor:cat.color}}>🎓 つづきのれんしゅう(バトルのいろいろな仕組み)</button>
-                    <button data-battle-tutorial-launch-all onClick={()=>startBattleTutorial('HOME')} className="w-full rounded-2xl border border-white/15 bg-slate-900 py-3 text-[12px] font-black text-slate-100 active:scale-95">🎓 れんしゅうを最初から全部通す</button>
+                    {/* 主は「初めの1戦」の板1つ。ほかは薄い板。何をするかはボタンの下の注 11px(ボタンは1行・🎓 は付けない。束2・ui-rules §3) */}
+                    <div><button data-battle-tutorial-launch-first onClick={()=>startBattleTutorial('HOME','first')} className="mhg-plate wide">初めの1戦 ▶</button><p className="text-center text-[11px] font-bold text-slate-400">カードを出して勝つまで</p></div>
+                    <div><button data-battle-tutorial-launch-more onClick={()=>startBattleTutorial('HOME','more')} className="mhg-plate thin wide">つづきのれんしゅう</button><p className="text-center text-[11px] font-bold text-slate-400">バトルのいろいろな仕組み</p></div>
+                    <button data-battle-tutorial-launch-all onClick={()=>startBattleTutorial('HOME')} className="mhg-plate thin wide">最初から全部通す</button>
                   </div>
                 )}
                 {/* 戻るのは上の「← 戻る」1つ。下は次の項目だけ(r1119-033 窓-04・05) */}
                 {nextTopic&&<div className="pt-1 flex">
 
-                  <button onClick={()=>setHelpTopicId(nextTopic.id)} className="min-h-[48px] flex-1 rounded-2xl py-3 text-[11px] font-black text-black active:scale-95 truncate px-2" style={{backgroundColor:cat.color}}>次: {nextTopic.title}</button>
+                  {/* 次の項目は薄い板(色の帯の主ボタンにしない)。題が長いときは2行まで折る(決まった言葉なので切らない) */}
+                  <button type="button" onClick={()=>setHelpTopicId(nextTopic.id)} className="mhg-plate thin wide" style={{whiteSpace:'normal',lineHeight:1.3,paddingTop:8,paddingBottom:8}}><span style={JA_LABEL_STYLE}>次: {nextTopic.title} ▶</span></button>
                 </div>}
               </div>
             )}
