@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 26aca68c9202125e
+// generated-sha256: dc502209b56db929
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -109321,7 +109321,7 @@ function MsxScenarioSelect({ value, onBack, onNext, ctx }) {
         {sc.cast.center ? <img className="who c" src={mon(sc.cast.center)} alt=""/> : null}
         <div className="scn-tx">
           <div className="scn-ti"><b data-t={sc.name}>{sc.name}</b></div>
-          <div className="scn-goal">めざすは <b>{sc.badge}</b></div>
+          <div className="scn-goal">目指すは <b>{sc.badge}</b></div>
         </div>
         <div className="scn-dt">
           {many ? <div>{MSX_STORIES.map((x, i) => <i key={x.id} className={i === idx ? '' : 'off'}/>)}</div> : null}
@@ -110493,7 +110493,7 @@ const MSX_DSC_TEXT = Object.freeze({
 const MSX_DSC_TECH = Object.freeze({
   life: Object.freeze({ n: '打たれ強さ', d: (T, k) => `トレーニングの体力の減り −${Math.round(T.hp * k * 100)}%` }),
   pow: Object.freeze({ n: 'ど根性', d: (T, k) => `失敗しない・上がる量 +${Math.round(T.gain * k * 100)}%` }),
-  wise: Object.freeze({ n: '見て覚える', d: (T, k) => `いちばん低い能力にも ${Math.round(T.spill * k * 100)}%` }),
+  wise: Object.freeze({ n: '見て覚える', d: (T, k) => `1番低い能力にも ${Math.round(T.spill * k * 100)}%` }),
   hit: Object.freeze({ n: '狙いすまし', d: (T, k) => `大成功の率 +${Math.round(T.great * k * 100)}%` }),
   eva: Object.freeze({ n: '身軽', d: (T, k) => `トレーニングLvの経験 +${Math.round(T.xp * k * 10) / 10}` }),
   tough: Object.freeze({ n: '仲間思い', d: (T, k) => `ほかの仲間の上がる量 +${Math.round(T.mate * k * 10) / 10}%` }),
@@ -110525,7 +110525,7 @@ const MSX_DSC_SAY = Object.freeze({
   // 選んだあとの返事(弟子)
   reply: Object.freeze({ hard: 'ぐっ…もう一本、お願いしますっ!', praise: 'やった! もっと頑張れる気がします!', trust: 'はいっ! 任せてください!' }),
   // 選んだあとの あつの一言
-  after: Object.freeze({ hard: '弱音ひとつ吐かなかったな。えらいぞ笑', praise: 'いい顔になったな。褒められて伸びるタイプだ笑', trust: '…ほらな。やりゃできんじゃねぇか笑' }),
+  after: Object.freeze({ hard: '弱音一つ吐かなかったな。えらいぞ笑', praise: 'いい顔になったな。褒められて伸びるタイプだ笑', trust: '…ほらな。やりゃできんじゃねぇか笑' }),
   // 節目(帯が変わる場面)
   mile3: Object.freeze(['{d}、今日から黄帯だ。粘り強さ、形になってきたな笑', '見てくれてたんですね! うれしいです!']),
   mile6: Object.freeze(['{d}、緑帯だ。昨日の自分に勝ち続けてるな、えらいぞ', 'あつ兄…! まだまだ、続けます!']),
@@ -117439,7 +117439,7 @@ const MSX_AID_FEAT = Object.freeze({
     short: (SUC) => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,
     how: (SUC) => { const A = msxAidAx(SUC, 'mua'); return [
       `遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`,
-      `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面の「キラキラ声援」の札で、声援の判子を押せる`,
+      `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面の「キラキラ声援」のボタンで、声援の判子を押せる`,
       `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`,
       '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう',
     ]; },
@@ -117449,7 +117449,7 @@ const MSX_AID_FEAT = Object.freeze({
     short: (SUC) => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
     how: (SUC) => [
       `1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`,
-      'トレーニングの画面の「あつ流アレンジ」の札を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる',
+      'トレーニングの画面の「あつ流アレンジ」のボタンを押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる',
       '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる',
       'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる',
       'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる',
@@ -117459,7 +117459,7 @@ const MSX_AID_FEAT = Object.freeze({
   kiki: Object.freeze({
     short: (SUC) => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
     how: (SUC) => { const A = msxAidAx(SUC, 'kiki'); return [
-      `体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面の「一撃入魂」の札で、入魂の判子を押せる`,
+      `体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面の「一撃入魂」のボタンで、入魂の判子を押せる`,
       `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`,
       '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く',
       '休んで体力をためてから一気に伸ばす、メリハリのある育て方',

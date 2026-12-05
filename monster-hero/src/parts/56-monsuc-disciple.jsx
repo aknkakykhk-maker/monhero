@@ -24,7 +24,7 @@ const MSX_DSC_TEXT = Object.freeze({
 const MSX_DSC_TECH = Object.freeze({
   life: Object.freeze({ n: '打たれ強さ', d: (T, k) => `トレーニングの体力の減り −${Math.round(T.hp * k * 100)}%` }),
   pow: Object.freeze({ n: 'ど根性', d: (T, k) => `失敗しない・上がる量 +${Math.round(T.gain * k * 100)}%` }),
-  wise: Object.freeze({ n: '見て覚える', d: (T, k) => `いちばん低い能力にも ${Math.round(T.spill * k * 100)}%` }),
+  wise: Object.freeze({ n: '見て覚える', d: (T, k) => `1番低い能力にも ${Math.round(T.spill * k * 100)}%` }),
   hit: Object.freeze({ n: '狙いすまし', d: (T, k) => `大成功の率 +${Math.round(T.great * k * 100)}%` }),
   eva: Object.freeze({ n: '身軽', d: (T, k) => `トレーニングLvの経験 +${Math.round(T.xp * k * 10) / 10}` }),
   tough: Object.freeze({ n: '仲間思い', d: (T, k) => `ほかの仲間の上がる量 +${Math.round(T.mate * k * 10) / 10}%` }),
@@ -56,7 +56,7 @@ const MSX_DSC_SAY = Object.freeze({
   // 選んだあとの返事(弟子)
   reply: Object.freeze({ hard: 'ぐっ…もう一本、お願いしますっ!', praise: 'やった! もっと頑張れる気がします!', trust: 'はいっ! 任せてください!' }),
   // 選んだあとの あつの一言
-  after: Object.freeze({ hard: '弱音ひとつ吐かなかったな。えらいぞ笑', praise: 'いい顔になったな。褒められて伸びるタイプだ笑', trust: '…ほらな。やりゃできんじゃねぇか笑' }),
+  after: Object.freeze({ hard: '弱音一つ吐かなかったな。えらいぞ笑', praise: 'いい顔になったな。褒められて伸びるタイプだ笑', trust: '…ほらな。やりゃできんじゃねぇか笑' }),
   // 節目(帯が変わる場面)
   mile3: Object.freeze(['{d}、今日から黄帯だ。粘り強さ、形になってきたな笑', '見てくれてたんですね! うれしいです!']),
   mile6: Object.freeze(['{d}、緑帯だ。昨日の自分に勝ち続けてるな、えらいぞ', 'あつ兄…! まだまだ、続けます!']),
