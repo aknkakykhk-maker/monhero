@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 261ca4dc2e06a24b
+// source-sha256: 4f54722fd4e80fe2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -308502,17 +308502,19 @@ const CardDeckEditor = ({
     "data-card-deck-problems": true,
     className: "text-[11px] font-bold leading-snug text-rose-300",
     style: JA_WRAP_STYLE
-  }, [...rules, ...own].slice(0, 2).join(' / ')), unusableCount > 0 && React.createElement("button", {
-    type: "button",
+  }, [...rules, ...own].slice(0, 2).join(' / ')), unusableCount > 0 && React.createElement(TapCard, {
     "data-card-deck-dead": unusableCount,
     onClick: () => {
       Audio_.fgSe.tap();
       setView('deck');
       setNotice('');
     },
-    className: "block w-full text-left text-[11px] font-bold leading-snug text-amber-200 underline decoration-dotted",
-    style: JA_WRAP_STYLE
-  }, jaWrap(`3体のどのモンスターも使えないカードが${unusableCount}枚入っています(混血のモンスターは、守りのカードはサブの種族のものだけ使えます。押すと先頭に並べます)`)), dropList.length > 0 && React.createElement("button", {
+    className: "rounded-xl border border-amber-300/50 bg-amber-950/60 px-2 py-1.5 text-[11px] font-bold leading-snug text-amber-200",
+    style: {
+      ...JA_WRAP_STYLE,
+      paddingRight: 18
+    }
+  }, jaWrap(`使えないカードが${unusableCount}枚入っています(混血は、守りはサブの種族のものだけ)`)), dropList.length > 0 && React.createElement("button", {
     type: "button",
     "data-card-deck-drop-dead": dropList.length,
     onClick: () => {
@@ -309634,8 +309636,9 @@ const CardPackOpen = ({
     "data-card-pack-omen": omen,
     className: `mh-pack-omen mh-pack-omen-${omen}`
   }), phase === 'closed' && React.createElement("span", {
-    className: "absolute inset-x-0 -bottom-9 animate-pulse text-center text-[14px] font-black text-white"
-  }, "タップで開ける")) : React.createElement("div", {
+    "aria-hidden": "true",
+    className: "absolute inset-x-0 -bottom-9 animate-bounce text-center text-[20px] leading-none text-white/80"
+  }, "▼")) : React.createElement("div", {
     "data-card-pack-grid": true,
     className: `grid w-full gap-2 ${cols === 4 ? 'grid-cols-4' : 'grid-cols-3'} px-1`,
     style: gridMaxW ? {
@@ -309808,8 +309811,9 @@ const CardPackOpen = ({
   })(), React.createElement("div", {
     className: SCREEN_FOOTER_CLASS
   }, phase !== 'open' ? React.createElement("div", {
-    className: "text-center text-[12px] font-bold text-slate-400"
-  }, kit ? 'キットをタップしてください' : 'パックをタップしてください') : !allOpen ? React.createElement("div", {
+    "aria-hidden": "true",
+    className: "h-[18px]"
+  }) : !allOpen ? React.createElement("div", {
     className: "flex gap-2"
   }, React.createElement("button", {
     type: "button",
@@ -310003,7 +310007,7 @@ const CardPackContents = ({
   }, React.createElement("p", {
     className: "text-[11px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
-  }, jaWrap(`このパックで出るカードです(${mons.length + r.tech.length}種類・まだ持っていないもの ${missing}種類)。押すと詳しく見られます。`)), React.createElement(CardShopHead, null, "モンスター(", pack.mon, "枚の枠・", mons.length, "種類)"), React.createElement(CardShopGrid, {
+  }, jaWrap(`${mons.length + r.tech.length}種類・まだ持っていないもの ${missing}種類`)), React.createElement(CardShopHead, null, "モンスター(", pack.mon, "枚の枠・", mons.length, "種類)"), React.createElement(CardShopGrid, {
     db: db,
     rows: mons,
     collection: collection,
@@ -310127,10 +310131,7 @@ const CardStarterContents = ({
     detail: detail,
     setDetail: setDetail,
     db: db
-  }, React.createElement("p", {
-    className: "text-[11px] font-bold text-slate-300",
-    style: JA_WRAP_STYLE
-  }, jaWrap('このキットに入っているカードです。押すと詳しく見られます。')), React.createElement(CardShopHead, null, "モンスター(3枚)"), React.createElement(CardShopGrid, {
+  }, React.createElement(CardShopHead, null, "モンスター(3枚)"), React.createElement(CardShopGrid, {
     db: db,
     rows: kit.monsters.map(no => ({
       no,
@@ -310342,13 +310343,13 @@ const CardCatalogSheet = ({
     onClick: e => e.stopPropagation(),
     className: "flex max-h-full w-full max-w-[460px] flex-col rounded-3xl border-2 border-sky-300/70 bg-slate-950 text-white shadow-2xl landscape:max-w-[720px]"
   }, React.createElement("div", {
-    className: "shrink-0 rounded-t-[22px] bg-sky-300/15 px-3 py-2 text-center text-[15px] font-black text-sky-100"
-  }, "📖 バトルカードカタログ"), React.createElement("div", {
+    className: "shrink-0 rounded-t-[22px] bg-sky-300/15 px-3 py-2 text-center text-[16px] font-black text-sky-100"
+  }, "バトルカードカタログ"), React.createElement("div", {
     className: "shrink-0 px-3 pt-2"
   }, React.createElement("p", {
     className: "text-[11px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
-  }, jaWrap(`好きなカードを1枚選んで「もらう」を押すと、カタログが1冊なくなります(残り ${catalogs}冊)。長押しで詳しく見られます。`)), done && React.createElement("div", {
+  }, jaWrap(`1枚もらうとカタログを1冊使います(残り ${catalogs}冊)・長押しで詳しく`)), done && React.createElement("div", {
     "data-card-catalog-done": true,
     className: "mt-1 rounded-xl border border-emerald-400/40 bg-emerald-950/40 px-2 py-1 text-[12px] font-black text-emerald-200",
     style: JA_WRAP_STYLE
