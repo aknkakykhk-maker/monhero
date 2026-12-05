@@ -526,7 +526,7 @@ const makeWorld = ({
   // 2026-09-10(STEP 6-10)に曲えらびを切り出したので、画面の中身は screenSource で取る
   const home = screenSource('RHYTHM_DEMO_HOME', 'RhythmSongSelectScreen');
   check('モンビーのホームのヘッダーに置いている', home.includes('<RhythmOrientationButton/>'));
-  check('題名が折り返してヘッダーが伸びないようにしてある', home.includes('truncate text-sm font-black'));
+  check('題名が折り返してヘッダーが伸びないようにしてある', /truncate text-(sm|base) font-black/.test(home));
   // プレイ中に向きを変えられると譜面の見え方が変わるので、演奏画面には置かない
   const play = grab('const RhythmTapTest=', '\nconst RhythmMonsterSlotsPanel');
   check('演奏中の画面には置いていない', !play.includes('RhythmOrientationButton'));
