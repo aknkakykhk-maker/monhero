@@ -7,7 +7,7 @@
 //       みゅあ=画面の端から上半身がすべり込んで跳ねる・後ろで光の筋が回る・メガホンから声の波・✨★♥が舞う・大きな吹き出し「いっけぇー!」・紙ふぶきと色の帯
 //       きき  =画面が一瞬暗く止まる →「……」と炎の気(火の粉が昇る)→ 閃光・星形の爆発・衝撃の輪・集中線・画面の揺れと「一撃だけ、でつ」
 //   msxAxMs(o)                       … 長さ: ふつう 1.2秒・その育成ではじめて 2.5秒・設定の軽さ「軽め/最軽量」や端末の「動きを減らす」は 0.4秒(吹き出しと札だけ)
-//   MsxAxResTag({ o })               … 結果の場面の札「✨ 声援 ×1.5」「🔥 一撃 ×2.4」
+//   MsxAxResTag({ o })               … 結果の場面の札「✨ 声援 ×1.5」「🔥 一撃 ×1.95」
 //   MsxAxStory({ s, picked, ep, ctx }) … 助手のお話(1〜4話)の結果に、選び方で変わった効き方の一言
 //   msxAxLine(ctx, aid, key)         … 台本。バトル部の台本(aid-b3.js)の場面 → ax3.<助手>.<場面> → 予備の文 MSX_AX_LINES
 // 絵: 立ち絵(msxBody・育成を始めたときの服)の表情の絵の上半分を切り出し、光・舞い・炎などは CSS と絵文字で重ねる(r1204-008 追記11 社長「今ある絵と音で仕上げる」・新しい絵は描かない)
@@ -271,7 +271,7 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
         <div className="big">🔥 一撃入魂</div>
       </div>
       <span className="dots" aria-hidden="true">……</span>
-      <div className="bub">一撃だけ、でつ{!(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? <small>{kCut}</small> : null}{firstLine ? <small>{firstLine}</small> : null}<small>主の能力の伸び ×{mul}</small></div>
+      <div className="bub">一撃だけ、でつ{!(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? <small>{kCut}</small> : null}{firstLine ? <small>{firstLine}</small> : null}<small>上がる能力すべての伸び ×{mul}</small></div>
     </div>);
   }
   const st = msxAxStage(s);
