@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 615ddc815857a8dd
+// source-sha256: b383f85e14a01192
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -44963,6 +44963,64 @@ const rhythmCreateStageGL = canvas => {
 const rhythmAutoQualityMemory = {
   level: 'HIGH'
 };
+const RHYTHM_HEAT_DPR_CAP = 1.5,
+  RHYTHM_HEAT_BASE_FROM_MS = 5000,
+  RHYTHM_HEAT_BASE_TO_MS = 35000,
+  RHYTHM_HEAT_WINDOW_MS = 15000,
+  RHYTHM_HEAT_RATIO = 1.25,
+  RHYTHM_HEAT_PLUS_MS = 2.5,
+  RHYTHM_HEAT_COOL_MS = 600000;
+const rhythmHeatMemory = {
+  capped: false,
+  until: 0
+};
+const rhythmHeatCappedNow = () => {
+  if (rhythmHeatMemory.capped && rhythmHeatMemory.until > 0 && Date.now() > rhythmHeatMemory.until) {
+    rhythmHeatMemory.capped = false;
+    rhythmHeatMemory.until = 0;
+  }
+  return rhythmHeatMemory.capped;
+};
+const rhythmHeatStep = (h, frameNowMs, gap) => {
+  if (h.done || !(gap > 0 && gap < 250)) return false;
+  if (!h.first) {
+    h.first = frameNowMs;
+    return false;
+  }
+  const t = frameNowMs - h.first;
+  if (t < RHYTHM_HEAT_BASE_FROM_MS) return false;
+  if (t < RHYTHM_HEAT_BASE_TO_MS) {
+    h.bn = (h.bn || 0) + 1;
+    h.bs = (h.bs || 0) + gap;
+    return false;
+  }
+  if (!h.base) {
+    if (!(h.bn >= 60)) {
+      h.done = true;
+      return false;
+    }
+    h.base = h.bs / h.bn;
+    h.ws = frameNowMs;
+    h.wn = 0;
+    h.wsum = 0;
+    h.hot = 0;
+  }
+  h.wn++;
+  h.wsum += gap;
+  if (frameNowMs - h.ws < RHYTHM_HEAT_WINDOW_MS) return false;
+  const avg = h.wn ? h.wsum / h.wn : 0;
+  h.hot = h.wn >= 30 && avg > h.base * RHYTHM_HEAT_RATIO && avg > h.base + RHYTHM_HEAT_PLUS_MS ? h.hot + 1 : 0;
+  h.ws = frameNowMs;
+  h.wn = 0;
+  h.wsum = 0;
+  if (h.hot >= 2) {
+    h.done = true;
+    h.at = t;
+    h.avg = Math.round(avg * 10) / 10;
+    return true;
+  }
+  return false;
+};
 const RHYTHM_FACE_BOX = 42,
   RHYTHM_FACE_ZOOM = 1.28,
   RHYTHM_FACE_PAD = 12;
@@ -47654,6 +47712,7 @@ const RhythmTapTest = ({
         effect: String(settings?.stageEffect || ''),
         fps: String(settings?.frameRateMode || ''),
         light: !!settings?.lightweightMode,
+        heat: heatCappedRef.current ? rhythmHeatCappedAtStartRef.current ? 2 : 1 : 0,
         skyHit: typeof RHYTHM_HELL_SKY_HIT === 'object' ? String(RHYTHM_HELL_SKY_HIT.id || '') : '',
         prep: prepareOn ? 1 : 0,
         prepMs: prepareRef.current ? prepareRef.current.ms : null,
@@ -47776,7 +47835,11 @@ const RhythmTapTest = ({
     rhythmAutoQualityMemory.level = next;
     return next;
   });
-  const noteCanvasMaxDpr = Math.min(settings.effectAmount === 'MINIMAL' ? 2 : RHYTHM_NOTE_CANVAS_MAX_DPR, rhythmRenderQualityCap(renderQualityNow, RHYTHM_NOTE_CANVAS_MAX_DPR));
+  const [heatCapped, setHeatCapped] = useState(() => rhythmHeatCappedNow());
+  const heatCappedRef = useRef(heatCapped);
+  heatCappedRef.current = heatCapped;
+  const rhythmHeatCappedAtStartRef = useRef(heatCapped);
+  const noteCanvasMaxDpr = Math.min(settings.effectAmount === 'MINIMAL' ? 2 : RHYTHM_NOTE_CANVAS_MAX_DPR, rhythmRenderQualityCap(renderQualityNow, RHYTHM_NOTE_CANVAS_MAX_DPR), heatCapped ? RHYTHM_HEAT_DPR_CAP : RHYTHM_NOTE_CANVAS_MAX_DPR);
   const noteCanvasMaxDprRef = useRef(noteCanvasMaxDpr);
   noteCanvasMaxDprRef.current = noteCanvasMaxDpr;
   const noteCanvasRef = useRef(null);
@@ -49769,6 +49832,25 @@ const RhythmTapTest = ({
       if (RHYTHM_TOUCH_BRIDGE.hasPending() && touchSweepRef.current) touchSweepRef.current();
       const run = runRef.current;
       if (!run || run.finished || run.paused) return;
+      if (canvasNotes) {
+        const h = run._heat || (run._heat = {
+          last: 0
+        });
+        const hg = h.last ? frameNowMs - h.last : 0;
+        h.last = frameNowMs;
+        if (heatCappedRef.current) {
+          if (frameNowMs - (h.touch || 0) > 5000) {
+            h.touch = frameNowMs;
+            rhythmHeatMemory.until = Date.now() + RHYTHM_HEAT_COOL_MS;
+          }
+        } else if (noteCanvasMaxDprRef.current > RHYTHM_HEAT_DPR_CAP && rhythmHeatStep(h, frameNowMs, hg)) {
+          rhythmHeatMemory.capped = true;
+          rhythmHeatMemory.until = Date.now() + RHYTHM_HEAT_COOL_MS;
+          RHYTHM_PERF.autoStep('熱', String(RHYTHM_HEAT_DPR_CAP), Math.round(h.avg || 0), Math.round((h.base || 0) * 10) / 10);
+          setHeatCapped(true);
+          if (run._autoQuality) run._autoQuality.settle = 1;
+        }
+      }
       if (settings.renderQuality === 'AUTO') {
         const aq = run._autoQuality || (run._autoQuality = {
           last: 0,
@@ -198210,6 +198292,7 @@ const XMAS_NOVEL_FLOOR_SPOTS = Object.freeze({
   pantry: ['C2-2', 'C2-3', 'C4-3', 'C5-M'],
   backdoor: ['C2-3', 'C2-5', 'C3-4'],
   hall2: ['C1-M', 'C2-1', 'C3-M'],
+  rooms: ['C1-2', 'C1-3', 'C1-4', 'C1-5', 'C1-6', 'C1-M'],
   kuroha: ['C1-M', 'C2-M', 'C2-4'],
   shirase: ['C4-M', 'C5-5'],
   locked: ['C1-4', 'C3-M', 'C4-1'],
@@ -198258,7 +198341,8 @@ const XmasNovelFloorRoom = ({
   id,
   hideIfOff,
   vertical,
-  vx = 0
+  vx = 0,
+  small
 }) => {
   if (!on && hideIfOff) return null;
   const cx = x + w / 2 + (vertical ? vx : 0);
@@ -198284,8 +198368,8 @@ const XmasNovelFloorRoom = ({
   }, ch))) : React.createElement(React.Fragment, null, String(label).split('\n').map((ln, i, a) => React.createElement("text", {
     key: i,
     x: cx,
-    y: (sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * 14,
-    className: "lb",
+    y: (sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * (small ? 13 : 14),
+    className: small ? 'lb nm' : 'lb',
     textAnchor: "middle"
   }, ln)), sub && React.createElement("text", {
     x: cx,
@@ -198633,110 +198717,118 @@ const XmasNovelFloorUpper = ({
   height: "168",
   className: "wall"
 }), React.createElement("rect", {
-  x: "18",
+  x: "74",
   y: "78",
   width: "248",
   height: "30",
-  className: k.hall2 ? 'cor' : 'rm off',
+  className: k.hall2 || k.rooms ? 'cor' : 'rm off',
   "data-xmas-novel-floor-room": "hall2"
-}), k.hall2 ? React.createElement("text", {
-  x: "120",
+}), k.hall2 || k.rooms ? React.createElement("text", {
+  x: "200",
   y: "97",
   className: "lb",
   textAnchor: "middle"
 }, "2階の廊下") : React.createElement("text", {
-  x: "120",
+  x: "200",
   y: "99",
   className: "q",
   textAnchor: "middle"
 }, "？"), React.createElement(XmasNovelFloorRoom, {
-  id: "r-n1",
-  x: 18,
-  y: 14,
-  w: 62,
-  h: 64,
-  on: k.hall2,
-  label: "客室"
-}), React.createElement(XmasNovelFloorRoom, {
   id: "dora",
-  x: 80,
+  x: 74,
   y: 14,
-  w: 62,
+  w: 56,
   h: 64,
-  on: k.hall2,
-  label: k.dora ? 'ドラの\n部屋' : '客室',
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms || k.dora ? 'ドラ' : '客室',
   sub: k.dora && k.passage ? '暖炉' : ''
 }), React.createElement(XmasNovelFloorRoom, {
-  id: "kyuko",
-  x: 142,
-  y: 14,
-  w: 62,
-  h: 64,
-  on: k.hall2,
-  label: k.kyuko ? 'きゅうこの\n部屋' : '客室'
-}), React.createElement(XmasNovelFloorRoom, {
   id: "kuroha",
-  x: 204,
+  x: 130,
   y: 14,
-  w: 62,
+  w: 56,
   h: 64,
-  on: k.hall2,
-  label: k.kuroha ? '黒羽の\n部屋' : '客室'
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.kuroha ? '黒羽' : '客室'
 }), React.createElement(XmasNovelFloorRoom, {
-  id: "r-s1",
-  x: 58,
-  y: 108,
-  w: 62,
-  h: 74,
-  on: k.hall2,
-  label: "客室"
+  id: "atsu",
+  x: 186,
+  y: 14,
+  w: 68,
+  h: 64,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'あつ\nソラシド' : '客室'
 }), React.createElement(XmasNovelFloorRoom, {
-  id: "r-s2",
-  x: 120,
+  id: "myua",
+  x: 254,
+  y: 14,
+  w: 68,
+  h: 64,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'みゅあ\nももすけ' : '客室'
+}), (k.hall2 || k.rooms) && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
+  x: 78,
+  y: 112,
+  w: 26,
+  h: 20,
+  n: 4,
+  horiz: true
+}), React.createElement("text", {
+  x: "91",
+  y: "146",
+  className: "sb",
+  textAnchor: "middle"
+}, "裏の"), React.createElement("text", {
+  x: "91",
+  y: "157",
+  className: "sb",
+  textAnchor: "middle"
+}, "階段")), React.createElement(XmasNovelFloorRoom, {
+  id: "kyuko",
+  x: 108,
   y: 108,
-  w: 58,
+  w: 70,
   h: 74,
-  on: k.hall2,
-  label: "客室"
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'きゅうこ\nえるびん' : '客室'
 }), React.createElement(XmasNovelFloorRoom, {
   id: "shirase",
   x: 178,
   y: 108,
-  w: 50,
+  w: 58,
   h: 74,
-  on: k.hall2,
-  label: k.shirase ? '白瀬の\n部屋' : '客室'
-}), k.hall2 && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
-  x: 22,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.shirase ? '白瀬' : '客室'
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "kiki",
+  x: 236,
+  y: 108,
+  w: 52,
+  h: 74,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'きき' : '客室',
+  sub: k.rooms ? '小さな部屋' : ''
+}), (k.hall2 || k.rooms) && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
+  x: 292,
   y: 112,
-  w: 32,
-  h: 20,
-  n: 5,
-  horiz: true
-}), React.createElement("text", {
-  x: "38",
-  y: "146",
-  className: "sb",
-  textAnchor: "middle"
-}, "裏の階段"), React.createElement("text", {
-  x: "38",
-  y: "158",
-  className: "sb",
-  textAnchor: "middle"
-}, "(台所へ)")), k.hall2 && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
-  x: 232,
-  y: 112,
-  w: 30,
+  w: 26,
   h: 66,
   n: 7
 }), React.createElement("text", {
-  x: "247",
+  x: "322",
   y: "194",
   className: "sb",
-  textAnchor: "middle"
+  textAnchor: "end"
 }, "大きな階段(ホールへ)")), React.createElement(XmasNovelFloorRoom, {
   id: "locked",
-  x: 266,
+  x: 18,
   y: 14,
   w: 56,
   h: 168,
@@ -198744,7 +198836,7 @@ const XmasNovelFloorUpper = ({
   label: "開かずの部屋",
   vertical: true
 }), k.locked && React.createElement("rect", {
-  x: "262",
+  x: "70",
   y: "84",
   width: "8",
   height: "18",
@@ -198755,7 +198847,7 @@ const XmasNovelFloorUpper = ({
   d: "M24 18 L258 18",
   className: "pass"
 }), k.dora && React.createElement(XmasNovelFloorNode, {
-  x: 111,
+  x: 102,
   y: 18
 }), React.createElement("path", {
   d: "M252 18 L252 8",
@@ -198877,10 +198969,20 @@ const XMAS_NOVEL_FLOOR_NOTES = Object.freeze([{
   name: '2階の廊下',
   text: '客室の扉が並ぶ。上がり口は大きな階段と裏の階段'
 }, {
+  on: 'rooms',
+  floor: '2階',
+  name: '部屋割り',
+  text: 'あつとソラシド、みゅあとももすけ、きゅうことえるびんは2人部屋。ききは階段のそばの小さな部屋、ドラは1人部屋'
+}, {
+  on: 'rooms',
+  floor: '館',
+  name: '館の人',
+  text: 'イチーカともちまるは館で働く人。客室の部屋割りには入っていない'
+}, {
   on: 'locked',
   floor: '2階',
   name: '開かずの部屋',
-  text: '2階の奥。イチーカが鍵を持つ'
+  text: '2階の廊下のつきあたり。イチーカが鍵を持つ'
 }, {
   on: 'lockedIn',
   floor: '2階',
@@ -198987,7 +199089,7 @@ const XmasNovelFloor = ({
     "data-xmas-novel-floor-hidden": hidden
   }, "まだ伏せてある所が、あと", hidden, "つ"), React.createElement("p", {
     className: "mh-nvf-foot"
-  }, typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋割りは目安です') : '部屋の広さ・向き・部屋割りは目安です'))));
+  }, typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋の並びは目安です') : '部屋の広さ・向き・部屋の並びは目安です'))));
 };
 const XMAS_NOVEL_FLOOR_CSS = `
 .mh-nvf { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #e2d9c4; animation: mh-nv-fade .2s ease both;
@@ -199013,6 +199115,7 @@ const XMAS_NOVEL_FLOOR_CSS = `
 .mh-nvf-svg .rm.off { fill: rgba(0,0,0,.28); stroke: #5d5140; stroke-dasharray: 3 3; }
 .mh-nvf-svg .cor { fill: rgba(232,214,170,.1); stroke: #9c8a66; stroke-width: 1.1; }
 .mh-nvf-svg .lb { fill: #eee3c8; font-size: 12px; font-weight: 800; }
+.mh-nvf-svg .lb.nm { font-size: 10.5px; }
 .mh-nvf-svg .sb { fill: #b9ab8c; font-size: 9px; }
 .mh-nvf-svg .out { fill: #d7e2ea; font-size: 10.5px; font-weight: 700; }
 .mh-nvf-svg .q { fill: #6d604c; font-size: 16px; font-weight: 900; }

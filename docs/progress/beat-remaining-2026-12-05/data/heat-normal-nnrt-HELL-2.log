@@ -1,0 +1,36 @@
+いちばん密な30秒: 98.0〜128.0秒 215ノーツ
+演奏: nnrt HELL ノーツ 664 / 描き方 2d / ♪ LIVE START NNRT HELL Lv.78 タップでとばす G →F 0 BEST 0 HELL Lv.78 ♪ NNRT ♥ 1000 Ⅱ 0:
+  99〜128秒 忙しさ5735ms GC88ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    202 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < evaluatePosition@rm:4442
+    105 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254
+    100 drawImage ← draw3Slice@rm:96879 < drawHeadGlows@rm:96903 < drawHead@rm:97036
+    88 (garbage collector) ← (なし)
+    82 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < dispatchTapProbe@rm:4908
+    77 fill ← drawHead@rm:97036 < drawNote@rm:98843 < paintCanvasNote@compiled:50080
+    70 drawImage ← (無名)@rm:98505 < drawOneHit@rm:98465 < drawHits@rm:98666
+    51 fill ← fillSkyQuad@rm:97793 < (無名)@rm:97824 < drawSkySlideZ@rm:97770
+    47 drawImage ← drawOneHit@rm:98465 < drawHits@rm:98666 < tick@compiled:49829
+    47 fill ← fillSkyQuad@rm:97793 < (無名)@rm:97801 < drawSkySlideZ@rm:97770
+    46 querySelectorAll ← syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156
+    41 drawImage ← drawPlume@rm:98288 < drawOneHit@rm:98465 < drawHits@rm:98666
+    32 stroke ← drawHead@rm:97036 < drawNote@rm:98843 < paintCanvasNote@compiled:50080
+    29 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4254 < inputAreaRect@compiled:51404
+    25 querySelector ← tick@rm:4624
+    24 createLinearGradient ← fillGradient@rm:97019 < drawHead@rm:97036 < drawNote@rm:98843
+    23 drawImage ← draw3Slice@rm:96879 < drawEndBar@rm:98062 < drawNote@rm:98843
+    23 setTransform ← begin@rm:98741 < tick@compiled:49829
+    21 fill ← drawOneHit@rm:98465 < drawHits@rm:98666 < tick@compiled:49829
+    21 fill ← (無名)@rm:97356 < drawSkyShadowBand@rm:97353 < drawNote@rm:98843
+    20 clearRect ← touch@rm:96762 < drawHits@rm:98666 < tick@compiled:49829
+    15 animate ← tick@compiled:49829
+nnrt HELL CPU4倍 390x844 ノーツ664 描き方2d
+  見た目の計算 スタイル62ms/秒・配置17ms/秒 / JS 171ms/秒 / メインスレッドの仕事 996ms/秒
+  1コマ: 470コマ 平均63.8ms 95%100.1 99%150.1 最長1033.3ms 33ms超383 50ms超257
+  密度上位(1秒9ノーツ以上)の33ms超の割合 85.4% / それ以外 79.6%
+  描いたノーツ 平均12.8/コマ 最大24 / 忙しさ 194ms/秒 GC 3.0ms/秒
+  ヒープ 165.4→156.8MB (最小150.3 最大169.4)
+  判定のずれ(絶対値) 平均17.6ms 95%54.9 最大160.5 MISS10 / 時計 止まり0.1% 最大飛び1018.8ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 81.5%
+  重い秒の上位: 112s(33超19・最長67・密度11・描14) 114s(33超17・最長83・密度8・描17.3) 113s(33超17・最長67・密度6・描13.6) 116s(33超16・最長100・密度6・描10.5) 118s(33超16・最長100・密度4・描12.3) 101s(33超16・最長83・密度9・描14.1) 103s(33超16・最長83・密度10・描12.1) 117s(33超16・最長83・密度5・描10.5)
+  自分の時間の上位: getBoundingClientRect@:-1 417ms / onTouchStart@game-system.compiled.js:51547 394ms / drawImage@:-1 302ms / fill@:-1 236ms / RhythmHudScore@game-system.compiled.js:46460 145ms / drawHead@rhythm-mode.js:97035 125ms / dispatchEvent@:-1 110ms / rhythmSkySlideMixRgb@rhythm-mode.js:1380 102ms

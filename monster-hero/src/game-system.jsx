@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 151fcccfef460a31
+// generated-sha256: a5349017b0099d1e
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -27523,6 +27523,28 @@ const rhythmCreateStageGL=canvas=>{
 };
 // 画質「自動」で下げた段。アプリを開いているあいだだけ覚えておき、次の曲もこの段から始める(保存はしない)
 const rhythmAutoQualityMemory={level:'HIGH'};
+// 熱の手当て(2026-12-05 r1205-066 ①-3)。曲の序盤(5〜35秒)の1コマの平均を物差しにして、そのあと15秒ずつの平均が
+// 2回続けて 1.25倍かつ +2.5ms より重くなったら、ノーツの板の画素の上限を 1.5倍へ一段下げる(設定の画質に関わらず。見た目が少し甘くなるだけで、位置・判定は同じ)。
+// 曲の間は上げ直さない。端末はすぐ冷めないので、アプリを開いているあいだは次の曲もこの段から始め、最後に下げた曲の終わりから10分あいたら元へ戻す(保存はしない)
+const RHYTHM_HEAT_DPR_CAP=1.5,RHYTHM_HEAT_BASE_FROM_MS=5000,RHYTHM_HEAT_BASE_TO_MS=35000,RHYTHM_HEAT_WINDOW_MS=15000,RHYTHM_HEAT_RATIO=1.25,RHYTHM_HEAT_PLUS_MS=2.5,RHYTHM_HEAT_COOL_MS=600000;
+const rhythmHeatMemory={capped:false,until:0};
+const rhythmHeatCappedNow=()=>{if(rhythmHeatMemory.capped&&rhythmHeatMemory.until>0&&Date.now()>rhythmHeatMemory.until){rhythmHeatMemory.capped=false;rhythmHeatMemory.until=0;}return rhythmHeatMemory.capped;};
+// 1コマごとに呼ぶ。h … 曲ごとの数え(run._heat)。gap … rAF の間隔。止まっていた間(250ms以上)は数えない。下げる時が来たら true
+const rhythmHeatStep=(h,frameNowMs,gap)=>{
+  if(h.done||!(gap>0&&gap<250))return false;
+  if(!h.first){h.first=frameNowMs;return false;}
+  const t=frameNowMs-h.first;
+  if(t<RHYTHM_HEAT_BASE_FROM_MS)return false;
+  if(t<RHYTHM_HEAT_BASE_TO_MS){h.bn=(h.bn||0)+1;h.bs=(h.bs||0)+gap;return false;}
+  if(!h.base){if(!(h.bn>=60)){h.done=true;return false;}h.base=h.bs/h.bn;h.ws=frameNowMs;h.wn=0;h.wsum=0;h.hot=0;}
+  h.wn++;h.wsum+=gap;
+  if(frameNowMs-h.ws<RHYTHM_HEAT_WINDOW_MS)return false;
+  const avg=h.wn?h.wsum/h.wn:0;
+  h.hot=h.wn>=30&&avg>h.base*RHYTHM_HEAT_RATIO&&avg>h.base+RHYTHM_HEAT_PLUS_MS?h.hot+1:0;
+  h.ws=frameNowMs;h.wn=0;h.wsum=0;
+  if(h.hot>=2){h.done=true;h.at=t;h.avg=Math.round(avg*10)/10;return true;}
+  return false;
+};
 const RHYTHM_FACE_BOX=42,RHYTHM_FACE_ZOOM=1.28,RHYTHM_FACE_PAD=12;
 const rhythmBakeMonsterFace=async(monster,dpr)=>{
   if(!monster||!monster.imageUrl||typeof document==='undefined')return null;
@@ -28685,6 +28707,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
       dpr:typeof window!=='undefined'?Math.round((window.devicePixelRatio||1)*100)/100:1,w:rect?Math.round(rect.width):0,h:rect?Math.round(rect.height):0,
       cores:typeof navigator!=='undefined'&&Number.isFinite(navigator.hardwareConcurrency)?navigator.hardwareConcurrency:0,
       effect:String(settings?.stageEffect||''),fps:String(settings?.frameRateMode||''),light:!!settings?.lightweightMode,
+      // 熱の手当て(①-3)で板の画素を下げたか。1 … この曲の途中で下げた / 2 … 前の曲から下げたまま
+      heat:heatCappedRef.current?(rhythmHeatCappedAtStartRef.current?2:1):0,
       // 空中を叩いたときの手ごたえ A(デバッグの切り替え・既定は off)。実機で入/切の重さを比べるため(2026-10-12 社長「実機で測ってから決める」)
       skyHit:typeof RHYTHM_HELL_SKY_HIT==='object'?String(RHYTHM_HELL_SKY_HIT.id||''):'',
       // 演奏前の準備(prep: したか・prepMs: かかった時間・prepWaitMs: 幕が閉じたあと READY の前に待った時間)
@@ -28757,7 +28781,11 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const renderQualityStill=rhythmEffectiveRenderQuality(settings.renderQuality,autoQualityAtStart);
   const stepAutoQualityRef=useRef(null);
   stepAutoQualityRef.current=()=>setAutoQuality(level=>{const index=RHYTHM_RENDER_QUALITY_STEPS.indexOf(level);const next=RHYTHM_RENDER_QUALITY_STEPS[Math.min(RHYTHM_RENDER_QUALITY_STEPS.length-1,Math.max(0,index)+1)];rhythmAutoQualityMemory.level=next;return next;});
-  const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR));
+  // 熱の手当て(①-3)で下げた段。曲の途中で切り替えるのはノーツの板だけ(画質「自動」と同じ道を通る)
+  const [heatCapped,setHeatCapped]=useState(()=>rhythmHeatCappedNow());
+  const heatCappedRef=useRef(heatCapped);heatCappedRef.current=heatCapped;
+  const rhythmHeatCappedAtStartRef=useRef(heatCapped);
+  const noteCanvasMaxDpr=Math.min(settings.effectAmount==='MINIMAL'?2:RHYTHM_NOTE_CANVAS_MAX_DPR,rhythmRenderQualityCap(renderQualityNow,RHYTHM_NOTE_CANVAS_MAX_DPR),heatCapped?RHYTHM_HEAT_DPR_CAP:RHYTHM_NOTE_CANVAS_MAX_DPR);
   // 毎フレームの処理は作り直さないので、いまの値はここから読む(「自動」で曲の途中に変わるため)
   const noteCanvasMaxDprRef=useRef(noteCanvasMaxDpr);noteCanvasMaxDprRef.current=noteCanvasMaxDpr;
   const noteCanvasRef=useRef(null);
@@ -29911,6 +29939,10 @@ const tick=(frameNowMs)=>{RHYTHM_PERF.frame(frameNowMs);RHYTHM_GESTURE_RUNTIME.i
    (以前は250ms以上を数えなかったが、1フレームに200〜500msかかるほど遅い端末では、ほとんどのフレームが数えられず判断しなかった)
    3秒で5フレームあれば判断する(RHYTHM_AUTO_QUALITY_MIN_FRAMES。以前は30→10フレーム。10のときも、1秒に3フレームを割る端末では
    3秒の枠に10フレーム入らず、いつまでも判断しなかった。2026-09-27、性能計測の「自動で下げた記録」を足して確かめたら約2fpsで0件だった) */
+/* 熱の手当て(①-3)。数えるだけで、判定・描画には触らない。下げたら画質「自動」と同じく次の枠は数えない */
+if(canvasNotes){const h=run._heat||(run._heat={last:0});const hg=h.last?frameNowMs-h.last:0;h.last=frameNowMs;
+  if(heatCappedRef.current){if(frameNowMs-(h.touch||0)>5000){h.touch=frameNowMs;rhythmHeatMemory.until=Date.now()+RHYTHM_HEAT_COOL_MS;}}
+  else if(noteCanvasMaxDprRef.current>RHYTHM_HEAT_DPR_CAP&&rhythmHeatStep(h,frameNowMs,hg)){rhythmHeatMemory.capped=true;rhythmHeatMemory.until=Date.now()+RHYTHM_HEAT_COOL_MS;RHYTHM_PERF.autoStep('熱',String(RHYTHM_HEAT_DPR_CAP),Math.round(h.avg||0),Math.round((h.base||0)*10)/10);setHeatCapped(true);if(run._autoQuality)run._autoQuality.settle=1;}}
 if(settings.renderQuality==='AUTO'){const aq=run._autoQuality||(run._autoQuality={last:0,start:frameNowMs,frames:0,slow:0,minGap:1e9});const gap=aq.last?frameNowMs-aq.last:0;aq.last=frameNowMs;
   // ★ずっと一様に遅い端末(1秒に20フレームを割る)は「いちばん短い間隔の1.8倍」では拾えないので、50ms 以上のフレームは常に遅いと数える(2026-09-27)
   if(gap>0&&gap<1000){aq.frames++;if(gap>=5&&gap<aq.minGap)aq.minGap=gap;if((gap>Math.max(5,aq.minGap)*1.8&&gap>20)||gap>=50)aq.slow++;}
@@ -86888,6 +86920,13 @@ const XMAS_NOVEL_PROFILE_CSS = `
 //  ネタバレの線: その場所が出てくる場面を1行でも読むまでは「？」で伏せる(読んだ印は save.read の「場面ID:行ID」から数える)。
 //   壁の中の通り道は第6章「音の軽い板」(C6-1)を読むまで描かない。屋根裏は第8章の屋根裏の場面を読むまで「？」。
 //   通り道が2階のどの部屋に抜けるかは描かない(客室の並びの壁の裏、とだけ)。1回目の推理(C7-2)の前に答えが分かる図にしない。
+//  2階の部屋割り(r1205 社長「全員の部屋ないよ」): 台本 1-2-8h「あつとソラシド、みゅあとももすけ、きゅうことえるびんが2人部屋。
+//   ききは、階段のそばの小さな部屋」・1-2-8i ドラは1人部屋 が正本。第1章の到着(C1-2)で語られるので、そこを読めば全部出す(早い段階の事実)。
+//   並びは台本の描写から: ドラの部屋は「廊下のいちばん奥」(10-Q1-20)・えるびんの部屋も「2階の廊下の奥」(10-1-1c3)・
+//   開かずの部屋は「奥の開かずの部屋」(6-1-4)→ 大きな階段で上がった反対側を奥にし、つきあたりに開かずの部屋・その手前にドラ。
+//   ききは大きな階段のそば。あつの部屋はみゅあの部屋の隣(10-Q1-3a)。主役は裏の階段の上から黒羽の扉を見張れる(C2 の分かれ道)ので、黒羽は裏の階段の向かい寄り。
+//   きゅうこ・えるびんの部屋と白瀬の部屋は、通り道を描く北の並びに置かない(通り道がどの部屋に抜けるかを図で教えない線を守る)。
+//   黒羽・白瀬の名前は、これまでどおりその部屋が出てくる場面まで「客室」。イチーカ・もちまるは館の人で、本編に寝る部屋の描写は無いので描かない。
 //  保存は読むだけ(mh_xmas_novel_v1)。新しい保存キーは足さない。
 const XMAS_NOVEL_FLOOR_SPOTS = Object.freeze({
   // 場所 → それが分かる場面(どれか1つの行を読めば開く)
@@ -86898,6 +86937,7 @@ const XMAS_NOVEL_FLOOR_SPOTS = Object.freeze({
   pantry: ['C2-2', 'C2-3', 'C4-3', 'C5-M'],
   backdoor: ['C2-3', 'C2-5', 'C3-4'],
   hall2: ['C1-M', 'C2-1', 'C3-M'],
+  rooms: ['C1-2', 'C1-3', 'C1-4', 'C1-5', 'C1-6', 'C1-M'],
   kuroha: ['C1-M', 'C2-M', 'C2-4'],
   shirase: ['C4-M', 'C5-5'],
   locked: ['C1-4', 'C3-M', 'C4-1'],
@@ -86930,7 +86970,7 @@ const xmasNovelFloorKnown = (save) => {
 const xmasNovelFloorOpen = (save) => { const k = xmasNovelFloorKnown(save); return !!(k.hall || k.road); };
 
 // 部屋の箱。分からない間は点線と「？」
-const XmasNovelFloorRoom = ({ x, y, w, h, on, label, sub, id, hideIfOff, vertical, vx = 0 }) => {
+const XmasNovelFloorRoom = ({ x, y, w, h, on, label, sub, id, hideIfOff, vertical, vx = 0, small }) => {
   if (!on && hideIfOff) return null;
   const cx = x + w / 2 + (vertical ? vx : 0); const cy = y + h / 2;
   return (
@@ -86940,7 +86980,7 @@ const XmasNovelFloorRoom = ({ x, y, w, h, on, label, sub, id, hideIfOff, vertica
         ? (vertical
           ? <text x={cx} y={cy - ((label.length - 1) * 6.5)} className="lb" textAnchor="middle">{label.split('').map((ch, i) => <tspan key={i} x={cx} dy={i ? 13 : 0}>{ch}</tspan>)}</text>
           : <>
-            {String(label).split('\n').map((ln, i, a) => <text key={i} x={cx} y={(sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * 14} className="lb" textAnchor="middle">{ln}</text>)}
+            {String(label).split('\n').map((ln, i, a) => <text key={i} x={cx} y={(sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * (small ? 13 : 14)} className={small ? 'lb nm' : 'lb'} textAnchor="middle">{ln}</text>)}
             {sub && <text x={cx} y={cy + 11 + (String(label).split('\n').length - 1) * 7} className="sb" textAnchor="middle">{sub}</text>}
           </>)
         : <text x={cx} y={cy + 6} className="q" textAnchor="middle">？</text>}
@@ -87024,28 +87064,28 @@ const XmasNovelFloorGround = ({ k }) => (
 const XmasNovelFloorUpper = ({ k }) => (
   <svg viewBox="0 0 340 196" className="mh-nvf-svg" data-xmas-novel-floor-svg="2f" role="img" aria-label="2階の間取り">
     <rect x="18" y="14" width="304" height="168" className="wall" />
-    {/* 廊下 */}
-    <rect x="18" y="78" width="248" height="30" className={k.hall2 ? 'cor' : 'rm off'} data-xmas-novel-floor-room="hall2" />
-    {k.hall2 ? <text x="120" y="97" className="lb" textAnchor="middle">2階の廊下</text> : <text x="120" y="99" className="q" textAnchor="middle">？</text>}
-    {/* 北の並び(壁の裏を通り道が走る) */}
-    <XmasNovelFloorRoom id="r-n1" x={18} y={14} w={62} h={64} on={k.hall2} label="客室" />
-    <XmasNovelFloorRoom id="dora" x={80} y={14} w={62} h={64} on={k.hall2} label={k.dora ? 'ドラの\n部屋' : '客室'} sub={k.dora && k.passage ? '暖炉' : ''} />
-    <XmasNovelFloorRoom id="kyuko" x={142} y={14} w={62} h={64} on={k.hall2} label={k.kyuko ? 'きゅうこの\n部屋' : '客室'} />
-    <XmasNovelFloorRoom id="kuroha" x={204} y={14} w={62} h={64} on={k.hall2} label={k.kuroha ? '黒羽の\n部屋' : '客室'} />
+    {/* 廊下(右の大きな階段から上がって、左が奥) */}
+    <rect x="74" y="78" width="248" height="30" className={k.hall2 || k.rooms ? 'cor' : 'rm off'} data-xmas-novel-floor-room="hall2" />
+    {k.hall2 || k.rooms ? <text x="200" y="97" className="lb" textAnchor="middle">2階の廊下</text> : <text x="200" y="99" className="q" textAnchor="middle">？</text>}
+    {/* 北の並び(壁の裏を通り道が走る)。名前の部屋割りは第1章の到着で語られる */}
+    <XmasNovelFloorRoom id="dora" x={74} y={14} w={56} h={64} on={k.hall2 || k.rooms} small label={k.rooms || k.dora ? 'ドラ' : '客室'} sub={k.dora && k.passage ? '暖炉' : ''} />
+    <XmasNovelFloorRoom id="kuroha" x={130} y={14} w={56} h={64} on={k.hall2 || k.rooms} small label={k.kuroha ? '黒羽' : '客室'} />
+    <XmasNovelFloorRoom id="atsu" x={186} y={14} w={68} h={64} on={k.hall2 || k.rooms} small label={k.rooms ? 'あつ\nソラシド' : '客室'} />
+    <XmasNovelFloorRoom id="myua" x={254} y={14} w={68} h={64} on={k.hall2 || k.rooms} small label={k.rooms ? 'みゅあ\nももすけ' : '客室'} />
     {/* 南の並び */}
-    <XmasNovelFloorRoom id="r-s1" x={58} y={108} w={62} h={74} on={k.hall2} label="客室" />
-    <XmasNovelFloorRoom id="r-s2" x={120} y={108} w={58} h={74} on={k.hall2} label="客室" />
-    <XmasNovelFloorRoom id="shirase" x={178} y={108} w={50} h={74} on={k.hall2} label={k.shirase ? '白瀬の\n部屋' : '客室'} />
-    {k.hall2 && <><XmasNovelFloorStairs x={22} y={112} w={32} h={20} n={5} horiz /><text x="38" y="146" className="sb" textAnchor="middle">裏の階段</text><text x="38" y="158" className="sb" textAnchor="middle">(台所へ)</text></>}
-    {k.hall2 && <><XmasNovelFloorStairs x={232} y={112} w={30} h={66} n={7} /><text x="247" y="194" className="sb" textAnchor="middle">大きな階段(ホールへ)</text></>}
-    {/* つきあたり */}
-    <XmasNovelFloorRoom id="locked" x={266} y={14} w={56} h={168} on={k.locked} label="開かずの部屋" vertical />
-    {k.locked && <rect x="262" y="84" width="8" height="18" className={k.lockedIn ? 'door' : 'door shut'} />}
+    {(k.hall2 || k.rooms) && <><XmasNovelFloorStairs x={78} y={112} w={26} h={20} n={4} horiz /><text x="91" y="146" className="sb" textAnchor="middle">裏の</text><text x="91" y="157" className="sb" textAnchor="middle">階段</text></>}
+    <XmasNovelFloorRoom id="kyuko" x={108} y={108} w={70} h={74} on={k.hall2 || k.rooms} small label={k.rooms ? 'きゅうこ\nえるびん' : '客室'} />
+    <XmasNovelFloorRoom id="shirase" x={178} y={108} w={58} h={74} on={k.hall2 || k.rooms} small label={k.shirase ? '白瀬' : '客室'} />
+    <XmasNovelFloorRoom id="kiki" x={236} y={108} w={52} h={74} on={k.hall2 || k.rooms} small label={k.rooms ? 'きき' : '客室'} sub={k.rooms ? '小さな部屋' : ''} />
+    {(k.hall2 || k.rooms) && <><XmasNovelFloorStairs x={292} y={112} w={26} h={66} n={7} /><text x="322" y="194" className="sb" textAnchor="end">大きな階段(ホールへ)</text></>}
+    {/* つきあたり(奥) */}
+    <XmasNovelFloorRoom id="locked" x={18} y={14} w={56} h={168} on={k.locked} label="開かずの部屋" vertical />
+    {k.locked && <rect x="70" y="84" width="8" height="18" className={k.lockedIn ? 'door' : 'door shut'} />}
     {/* 通り道: 北の並びの壁の裏(どの部屋に抜けるかは描かない) */}
     {k.passage && (
       <g data-xmas-novel-floor-passage="">
         <path d="M24 18 L258 18" className="pass" />
-        {k.dora && <XmasNovelFloorNode x={111} y={18} />}
+        {k.dora && <XmasNovelFloorNode x={102} y={18} />}
         <path d="M252 18 L252 8" className="pass" /><path d="M252 4 l-4 6 h8 z" className="up" />
         <text x="22" y="10" className="ps">客室の並びの壁の裏</text>
         <text x="244" y="10" className="ps" textAnchor="end">はしご(上へ)</text>
@@ -87078,7 +87118,9 @@ const XMAS_NOVEL_FLOOR_NOTES = Object.freeze([
   { on: 'study', floor: '1階', name: '書斎', text: '本と古い楽譜の匂い。窓から薪小屋が見える' },
   { on: 'mirror', floor: '1階', name: '鏡の廊下', text: '人の背丈ほどの鏡が、壁いっぱいに並ぶ細い廊下' },
   { on: 'hall2', floor: '2階', name: '2階の廊下', text: '客室の扉が並ぶ。上がり口は大きな階段と裏の階段' },
-  { on: 'locked', floor: '2階', name: '開かずの部屋', text: '2階の奥。イチーカが鍵を持つ' },
+  { on: 'rooms', floor: '2階', name: '部屋割り', text: 'あつとソラシド、みゅあとももすけ、きゅうことえるびんは2人部屋。ききは階段のそばの小さな部屋、ドラは1人部屋' },
+  { on: 'rooms', floor: '館', name: '館の人', text: 'イチーカともちまるは館で働く人。客室の部屋割りには入っていない' },
+  { on: 'locked', floor: '2階', name: '開かずの部屋', text: '2階の廊下のつきあたり。イチーカが鍵を持つ' },
   { on: 'lockedIn', floor: '2階', name: '開かずの部屋の中', text: '小さなベッドと木の作業机。机の上にオルゴール' },
   { on: 'field', floor: '外', name: '雪原', text: '裏口の外に広がる。足あとがよく残る' },
   { on: 'shed', floor: '外', name: '薪小屋', text: '裏手。もちまるが毎朝、薪を運んでくる' },
@@ -87116,7 +87158,7 @@ const XmasNovelFloor = ({ save, inRead, onBack }) => {
             ))}
           </ul>
           {hidden > 0 && <p className="mh-nvf-foot" data-xmas-novel-floor-hidden={hidden}>まだ伏せてある所が、あと{hidden}つ</p>}
-          <p className="mh-nvf-foot">{typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋割りは目安です') : '部屋の広さ・向き・部屋割りは目安です'}</p>
+          <p className="mh-nvf-foot">{typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋の並びは目安です') : '部屋の広さ・向き・部屋の並びは目安です'}</p>
         </div>
       </div>
     </>
@@ -87146,6 +87188,7 @@ const XMAS_NOVEL_FLOOR_CSS = `
 .mh-nvf-svg .rm.off { fill: rgba(0,0,0,.28); stroke: #5d5140; stroke-dasharray: 3 3; }
 .mh-nvf-svg .cor { fill: rgba(232,214,170,.1); stroke: #9c8a66; stroke-width: 1.1; }
 .mh-nvf-svg .lb { fill: #eee3c8; font-size: 12px; font-weight: 800; }
+.mh-nvf-svg .lb.nm { font-size: 10.5px; }
 .mh-nvf-svg .sb { fill: #b9ab8c; font-size: 9px; }
 .mh-nvf-svg .out { fill: #d7e2ea; font-size: 10.5px; font-weight: 700; }
 .mh-nvf-svg .q { fill: #6d604c; font-size: 16px; font-weight: 900; }

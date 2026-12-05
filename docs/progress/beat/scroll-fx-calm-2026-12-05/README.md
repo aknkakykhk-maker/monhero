@@ -42,9 +42,8 @@
 
 ## 今後の決まり
 
-- `rhythm-song-add` スキル 6-3・`docs/rules/CHART_ENGINE.md`: 新しい曲は `ease` だけ・最短1小節・0.7〜1.5倍・段差なし
-- 検査 `tools/mode/rhythm-scroll-fx-check.js` の ⑧(毎回回す検査に入っている)。前の Thunderbolt・Almagest では NG になることを確かめた
-- 既存の例外(今回は触らない・社長に聞く): **LAMIA・3y3s・NNRT**(口で stop/rush/back/backHold を使う)、**Sheriruth・Grievous Lady・Evans**(手書きの表で止まる・戻る)
+- **2026-12-05 追記2 で引き直した**: 「ease だけ」はやめ、公開中の6曲を見習う範囲にした
+  → [`../scroll-fx-good-bad-2026-12-05/README.md`](../scroll-fx-good-bad-2026-12-05/README.md)(良い例・悪い例の数字)。検査は `rhythm-scroll-fx-check.js` ⑧
 
 ## 動画(縦 390×844・MASTER・鑑賞)
 
