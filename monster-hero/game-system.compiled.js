@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e1f5d3f44e82434d
+// source-sha256: ba61486344631bd6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24962,23 +24962,51 @@ const BubbleFoldButton = ({
   onToggle,
   size = 'md',
   className = '',
+  who = null,
   ...attrs
-}) => React.createElement("button", _extends({
-  type: "button",
-  onClick: ev => {
-    if (ev && ev.stopPropagation) ev.stopPropagation();
-    onToggle();
-  },
-  "aria-pressed": !!open,
-  "aria-label": open ? 'ひとことをたたむ' : 'ひとことを開く',
-  title: open ? '助手のひとことを畳む' : '助手のひとことを出す'
-}, attrs, {
-  className: `mh-bubble-fold relative flex shrink-0 items-center justify-center gap-0.5 rounded-xl border font-black active:scale-95 ${size === 'sm' ? 'h-[36px] w-[44px] text-[10px]' : 'h-[40px] w-[52px] text-[11px]'} ${open ? 'border-fuchsia-300/60 bg-fuchsia-900/40 text-fuchsia-100' : 'border-white/15 bg-slate-900/80 text-slate-300'} ${className}`
-}), React.createElement("span", {
-  "aria-hidden": "true"
-}, "💬"), React.createElement("span", {
-  "aria-hidden": "true"
-}, open ? '▲' : '▼'));
+}) => {
+  const bond = useAssistantBond();
+  const face = who || assistantById(bond.assistantId || null);
+  const faceSrc = face && !face.secret ? assistantFaceSrc(face, null) : null;
+  return React.createElement("button", _extends({
+    type: "button",
+    onClick: ev => {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      onToggle();
+    },
+    "aria-pressed": !!open,
+    "aria-label": open ? 'ひとことをたたむ' : 'ひとことを開く',
+    title: open ? '助手のひとことを畳む' : '助手のひとことを出す'
+  }, attrs, {
+    className: `mh-bubble-fold mhg-chip shrink-0 ${className}`,
+    style: {
+      flexDirection: 'column',
+      justifyContent: 'center',
+      gap: '2px',
+      width: size === 'sm' ? '44px' : '52px',
+      height: '44px',
+      padding: '3px 0 2px',
+      borderRadius: '12px',
+      margin: '0 0 2px'
+    }
+  }), faceSrc && React.createElement("img", {
+    src: faceSrc,
+    alt: "",
+    "aria-hidden": "true",
+    draggable: false,
+    className: "block shrink-0 rounded-full object-cover",
+    style: {
+      width: '20px',
+      height: '20px',
+      border: `1px solid ${face && face.accent || '#55618a'}`
+    }
+  }), React.createElement("span", {
+    style: {
+      fontSize: '11px',
+      lineHeight: 1
+    }
+  }, open ? 'たたむ' : '開く'));
+};
 const bubbleWrap = text => typeof jaWrap === 'function' ? jaWrap(text) : text;
 const bubbleWrapStyle = () => typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined;
 const AssistantBubble = ({
@@ -25098,6 +25126,15 @@ const AssistantBubble = ({
   const directLabel = directItem ? String(directItem.label || '').replace(/^\S+\s+/, '').replace(/する$/, '') : '';
   const helpCategory = directItem && ref ? helpCategoryById(ref.split('/')[0]) : null;
   const Wrapper = hasDetail || useMenu || directItem ? 'button' : 'div';
+  const tappable = Wrapper === 'button';
+  const tapStyle = tappable ? {
+    '--tap-mark': color,
+    display: oneLine ? 'flex' : 'block',
+    width: 'auto',
+    margin: 0,
+    overflow: 'visible',
+    paddingRight: directItem && hasDetail ? '40px' : '20px'
+  } : {};
   const size = faceSize != null ? faceSize : compact ? 48 : 88;
   if (bubbleHidden) return null;
   if (foldKey && collapsed) {
@@ -25108,7 +25145,8 @@ const AssistantBubble = ({
     }, React.createElement(BubbleFoldButton, {
       open: false,
       onToggle: () => setCollapsed(false),
-      size: "sm"
+      size: "sm",
+      who: who
     }));
   }
   return React.createElement(React.Fragment, null, React.createElement("div", {
@@ -25139,10 +25177,12 @@ const AssistantBubble = ({
     onClick: () => setOpen(true),
     'aria-label': `${who.name}の説明を開く`
   } : {}, {
-    className: `relative flex-1 min-w-0 text-left rounded-2xl border-2 ${oneLine ? 'flex items-center gap-1.5 px-2.5 py-1 max-h-[36px]' : compact ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${hasDetail ? 'active:scale-[.99]' : ''} ${directItem && hasDetail ? 'pr-10' : ''}`,
+    "data-bubble-tap": tappable ? '' : undefined,
+    className: `relative flex-1 min-w-0 text-left rounded-2xl border-2 ${tappable ? 'mhg-tap ' : ''}${oneLine ? 'flex items-center gap-1.5 px-2.5 py-1 max-h-[36px]' : compact ? 'px-2.5 py-1.5' : 'px-3 py-2'}`,
     style: {
       borderColor: color,
-      backgroundColor: 'var(--mh-bubble-bg, rgba(15,23,42,0.92))'
+      backgroundColor: 'var(--mh-bubble-bg, rgba(15,23,42,0.92))',
+      ...tapStyle
     }
   }), oneLine ? React.createElement(React.Fragment, null, React.createElement("span", {
     className: "absolute",
@@ -25181,16 +25221,7 @@ const AssistantBubble = ({
       whiteSpace: 'nowrap',
       textWrap: 'nowrap'
     }
-  }, text), hasDetail && React.createElement("span", {
-    "data-bubble-more-text": true,
-    "aria-hidden": "true",
-    className: "shrink-0",
-    style: {
-      color
-    }
-  }, React.createElement(ChevronRight, {
-    size: 12
-  }))) : React.createElement(React.Fragment, null, React.createElement("span", {
+  }, text)) : React.createElement(React.Fragment, null, React.createElement("span", {
     className: "absolute",
     style: {
       left: '-9px',
@@ -25229,28 +25260,14 @@ const AssistantBubble = ({
       WebkitLineClamp: maxLines,
       overflow: 'hidden'
     } : bubbleWrapStyle()
-  }, bubbleWrap(text)), (hasDetail || directItem || footerSpace > 0) && React.createElement("span", {
-    className: "mt-0.5 flex items-center justify-end gap-0.5 text-[10px] font-black",
+  }, bubbleWrap(text)), footerSpace > 0 && React.createElement("span", {
+    "aria-hidden": "true",
+    className: "block",
     style: {
-      color,
-      lineHeight: '13.5px',
-      ...(footerSpace > 0 ? {
-        paddingLeft: `${footerSpace}px`,
-        minHeight: '18px',
-        whiteSpace: 'nowrap'
-      } : {})
+      minHeight: '18px',
+      paddingLeft: `${footerSpace}px`
     }
-  }, directItem ? React.createElement(React.Fragment, null, React.createElement("span", {
-    "data-bubble-more-text": true
-  }, `タップで${directLabel}`), React.createElement(ChevronRight, {
-    size: 11
-  })) : React.createElement(React.Fragment, null, useMenu && !hasDetail && React.createElement("span", {
-    "data-bubble-more-text": true
-  }, "タップでメニュー"), hasDetail && React.createElement(React.Fragment, null, React.createElement("span", {
-    "data-bubble-more-text": true
-  }, useMenu ? 'タップでメニュー' : 'タップで詳しく'), React.createElement(ChevronRight, {
-    size: 11
-  })))))), directItem && hasDetail && React.createElement("button", {
+  }))), directItem && hasDetail && React.createElement("button", {
     type: "button",
     onClick: () => {
       setOpenTopic(null);
@@ -25271,6 +25288,7 @@ const AssistantBubble = ({
     onToggle: () => setCollapsed(true),
     size: "sm",
     className: "self-center",
+    who: who,
     "data-bubble-collapse": ""
   }), useMenu && menuOpen && React.createElement(React.Fragment, null, React.createElement("div", {
     className: "fixed inset-0",
