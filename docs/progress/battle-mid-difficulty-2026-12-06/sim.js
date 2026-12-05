@@ -7,14 +7,15 @@ const D={
  A:      mk({power:475,life:27,first:{d:2.4,9:3.2,10:3.7},rev:{10:1},bossGain:0.25,gain:0.2}),
  B:      mk({power:465,life:21,first:{d:2.1,9:2.9,10:3.4},rev:{10:1},bossGain:0.3,gain:0.2}),
  C:      mk({power:485,life:35,first:{d:2.6,9:3.3,10:3.9},rev:{9:1,10:1},bossGain:0.2,gain:0.2}),
+ ACHERON:mk({power:500,life:50,first:{d:3.0,9:3.8,10:4.4},rev:{9:1,10:2},bossGain:0.2,gain:0.2,lay:{1:2,2:2}}),
  COCYTUS:mk({power:500,life:50,first:{d:3.0,9:3.8,10:4.4},rev:{9:1,10:2},bossGain:0.2,gain:0.2}),
 };
 const level=w=>Math.ceil(w/2);
-function waveHP(d,w){ const M=d.power*d.life*(w===9?1.3:1); const n=LAY[w]; const f=d.first[w]||d.first.d;
+function waveHP(d,w){ const M=d.power*d.life*(w===9?1.3:1); const n=(d.lay&&d.lay[w])||LAY[w]; const f=d.first[w]||d.first.d;
   const boss=BOSS.includes(w); const shield=f*S(n)*M; let body=(boss?1+0.3*n:1)*M; let tot=shield+body;
   let mx=body; for(let i=0;i<(d.rev[w]||0);i++){mx*=1.5;tot+=mx;} return tot; }
 function total(d){let t=0;for(let w=1;w<=10;w++)t+=waveHP(d,w);return t;}
-function bossAtk(d,w){const n=LAY[w];const g=BOSS.includes(w)?d.bossGain:d.gain;return d.power*(1+g*n+0.2*(d.rev[w]||0))*(w===9?1.3:1);}
+function bossAtk(d,w){const n=(d.lay&&d.lay[w])||LAY[w];const g=BOSS.includes(w)?d.bossGain:d.gain;return d.power*(1+g*n+0.2*(d.rev[w]||0))*(w===9?1.3:1);}
 function run(d,Dmg){ let T=0; for(let w=1;w<=10;w++){ let hp=waveHP(d,w); const L=level(w); const rate=L>=5?0.02:0.0175, min=L>=5?0.10:0.15;
   while(hp>0){ T++; hp-=Dmg*Math.max(min,1-rate*T); if(T>1000)return {T:1000}; } }
   return {T, enemyTurn:1+0.0125*T}; }

@@ -34,6 +34,18 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // 2026-12-06 社長の決定(台帳 r1206-001 追記1): EREBUS と COCYTUS のあいだに ACHERON。中身は COCYTUS のまま WAVE1・2 のシールドだけ2枚
+  {
+    date: "2026-12-06 01:09", type:'feature', title:'冥界チャレンジに、EREBUSとCOCYTUSのあいだの難易度 ACHERON を追加しました', status:'new', group:'battle',
+    assistantNotice:{id:'update_notice_acheron_v1',type:'mode'},
+    items:[
+      '冥界チャレンジの EREBUS と COCYTUS のあいだに、新しい難易度「ACHERON（アケロン）」が加わりました。EREBUSを1回以上クリアすると解放されます。',
+      '敵強度×500・スコア×20・経験値×155・ダイヤ×135、10WAVEクリアで虹のプシュケー242個です。勇者の証はクリアで5個、種族チャレンジのはじめてのクリアで超越の実が155個もらえます。',
+      '決まりはCOCYTUSとほとんど同じで、WAVE1・2の敵がまとうシールドだけが2枚になっています。デュラハンとムーが蘇るのもCOCYTUSと同じです。',
+      'これからは EREBUS → ACHERON → COCYTUS の順に解放されます。すでにCOCYTUSを解放している人は、これまでどおり遊べます（種族チャレンジも同じです）。',
+      'ACHERONの自己ベスト・クリア回数・全国ランキングは専用の枠に記録されます。クイックモードにACHERONはありません。',
+    ],
+  },
   // 大会の受付の見た目(2026-12-05 台帳 r1205-045)。出られる条件・賞金・賞品は変えていない
   {
     date: "2026-12-06 00:08", type:'update', group:'success', status:'new',

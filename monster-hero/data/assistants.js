@@ -1978,6 +1978,11 @@ const ASSISTANT_SCENES = {
     help: 'basics/extreme-challenge',
     lines: [],
   },
+  // ACHERON(アケロン・EREBUS と COCYTUS のあいだ・2026-12-06)。セリフは助手ごとの表(acheronDifficulty)
+  acheronDifficulty: {
+    help: 'basics/extreme-challenge',
+    lines: [],
+  },
   cocytusDifficulty: {
     help: 'basics/extreme-challenge',
     lines: [],
@@ -3157,6 +3162,11 @@ addAssistantLinePack({
       { e:'troubled', t:'ボスはシールドを割るたびに攻撃がぐんと上がるの。ムーは1回だけ蘇るから気をつけて〜' },
       { e:'wink', t:'報酬は虹のプシュケー235個！ COCYTUSの前に、ここで力をつけよ〜' },
     ],
+    acheronDifficulty: [
+      { e:'surprise', t:'ACHERONは冥界の嘆きの川…強さはCOCYTUSとほとんど同じなの' },
+      { e:'troubled', t:'WAVE1と2だけシールドが2枚で、そこから先は厚いのが5枚だよ〜' },
+      { e:'wink', t:'報酬は虹のプシュケー242個！ COCYTUSの前の、最後の腕だめしだね〜' },
+    ],
     cocytusDifficulty: [
       { e:'surprise', t:'COCYTUSはINFERNOのさらに下…どの敵も厚いシールドを何枚もまとってるの' },
       { e:'troubled', t:'割っても割っても次の1枚が出てくるよ〜。シールドを削っても距離強化は伸びないの' },
@@ -3964,6 +3974,11 @@ addAssistantLinePack({
       { e:'troubled', t:'どの敵もシールドを何枚もまとってきまつ。ムーは1回蘇りまつ。' },
       { e:'wink', t:'報酬は虹のプシュケー235個。ここで力をつけてから先へ行こ♪' },
     ],
+    acheronDifficulty: [
+      { e:'surprise', t:'ACHERONは、EREBUSとCOCYTUSのあいだの段でつ…！' },
+      { e:'troubled', t:'WAVE1と2はシールド2枚。そこから先はCOCYTUSと同じ厚さでつ。' },
+      { e:'wink', t:'報酬は虹のプシュケー242個。ここを越えたら、いよいよCOCYTUSだよ♪' },
+    ],
     cocytusDifficulty: [
       { e:'surprise', t:'COCYTUSは、どの敵も厚いシールドを何枚もまとってきまつ…！' },
       { e:'troubled', t:'1枚割るごとに敵の攻撃が上がりまつ。デュラハンとムーは連撃になりまつ。' },
@@ -4618,6 +4633,11 @@ addAssistantLinePack({
       { e:'surprise', t:'冥界にもう1段！？ ふつうの敵までシールドがあるんだって' },
       { e:'troubled', t:'ボスは割るたびに強くなるの。ムーは1回蘇るよ。' },
       { e:'excited', t:'報酬は虹のプシュケー235個。……キミなら、行くよね？♡' },
+    ],
+    acheronDifficulty: [
+      { e:'surprise', t:'冥界にまたもう1段！？ ACHERON、中身はほとんどCOCYTUSなんだって' },
+      { e:'troubled', t:'最初の2WAVEだけシールドが2枚。そのあとは割っても割っても終わらないよ。' },
+      { e:'excited', t:'報酬は虹のプシュケー242個。……キミなら、行くよね？♡' },
     ],
     cocytusDifficulty: [
       { e:'surprise', t:'INFERNOの上！？ COCYTUS、ふつうの敵までシールドが何枚もあるんだって！' },
@@ -5459,6 +5479,11 @@ addAssistantLinePack({
       { e:'troubled', t:'どいつもこいつも盾を何枚も重ねてる。ムーは一回起き上がるぞ' },
       { e:'excited', t:'ここで鍛えときゃ、コキュートスも見えてくるわ' },
     ],
+    acheronDifficulty: [
+      { e:'normal', t:'アケロン。冥界の嘆きの川だ。コキュートスはこの先に流れ込んでる' },
+      { e:'troubled', t:'最初の2WAVEだけ盾が2枚だ。そこから先は分厚いのが5枚、コキュートスと同じだぞ' },
+      { e:'excited', t:'ここを抜けたら、コキュートスはもう目の前だ' },
+    ],
     cocytusDifficulty: [
       { e:'normal', t:'コキュートス。地獄のいちばん下ってわけか' },
       { e:'troubled', t:'どいつもこいつも分厚い盾を何枚も重ねてる。削りきる火力が要るぞ' },
@@ -5950,6 +5975,11 @@ addAssistantLinePack({
       { e:'troubled', t:'ボスは割るたびに攻撃が上がる。ムーは一回蘇るで' },
       { e:'happy', t:'コキュートスの前の腕だめしや。焦らんでな' },
     ],
+    acheronDifficulty: [
+      { e:'normal', t:'エレボスとコキュートスのあいだの段や。中身はほとんどコキュートスと同じやで' },
+      { e:'troubled', t:'最初の2WAVEだけ盾が2枚や。そっから先は厚い盾が5枚、長期戦の覚悟しとき' },
+      { e:'happy', t:'ここを越えたらコキュートスや。焦らんでな' },
+    ],
     cocytusDifficulty: [
       { e:'normal', t:'インフェルノのさらに下や。どの敵も厚い盾を何枚も張ってくるで' },
       { e:'troubled', t:'割っても割っても次が出てくる。長期戦の覚悟しとき' },
@@ -6264,6 +6294,11 @@ addAssistantLinePack({
       { e:'troubled', t:'ムーは1回蘇るんだって💦 ガードをしっかりね。' },
       { e:'happy', t:'ここで力をつけたら、コキュートスも見えてくるよ(〃´o｀)ﾌｩ…' },
     ],
+    acheronDifficulty: [
+      { e:'normal', t:'エレボスとコキュートスのあいだの段だよ。強さはほとんどコキュートスと同じなの' },
+      { e:'troubled', t:'最初の2WAVEだけシールドが2枚。そのあとは厚いのが5枚だよ💦' },
+      { e:'happy', t:'ここを越えたら、いよいよコキュートスだね(〃´o｀)ﾌｩ…' },
+    ],
     cocytusDifficulty: [
       { e:'normal', t:'インフェルノのさらに下。どの敵も厚いシールドを何枚もまとってるよ。' },
       { e:'troubled', t:'割っても割っても終わらないの💦 根気よくいこうね。' },
@@ -6401,6 +6436,11 @@ addAssistantLinePack({
       { e:'excited', t:'あいだの段ができたってさ。ふつうの敵までシールド付きなのは変わらないねw' },
       { e:'troubled', t:'ボスは割るたびに強くなるし、ムーは1回蘇るんだって。' },
       { e:'happy', t:'コキュートスの前の練習台だね。とことん付き合うよ♡' },
+    ],
+    acheronDifficulty: [
+      { e:'excited', t:'また間の段できたってさ。アケロン、ほぼコキュートスだけどねw' },
+      { e:'troubled', t:'最初の2WAVEだけシールド2枚。そこから先は分厚いのが5枚なんだって。' },
+      { e:'happy', t:'コキュートスの一歩手前だね。とことん付き合うよ♡' },
     ],
     cocytusDifficulty: [
       { e:'excited', t:'ふつうの敵までシールド何枚も。もう笑うしかないねw' },
@@ -6742,6 +6782,11 @@ addAssistantLinePack({
       { e:'normal', t:'インフェルノとコキュートスのあいだの段でつ。どの敵もシールドをまとってきまつ。' },
       { e:'troubled', t:'ボスは割るたびに強くなりまつ。ムーは1回蘇りまつ。' },
       { e:'happy', t:'ここで力をつけてから、コキュートスへ行けば大丈夫でつよ。' },
+    ],
+    acheronDifficulty: [
+      { e:'normal', t:'エレボスとコキュートスのあいだの段でつ。中身はほとんどコキュートスでつ。' },
+      { e:'troubled', t:'最初の2WAVEだけシールドが2枚でつ。そこから先は厚いのが5枚ありまつ。' },
+      { e:'happy', t:'ここを越えたら、コキュートスはもうすぐでつよ。' },
     ],
     cocytusDifficulty: [
       { e:'normal', t:'インフェルノのさらに下でつ。どの敵も厚いシールドをまとってきまつ。' },
@@ -7242,6 +7287,11 @@ addAssistantLinePack({
       { e:'surprise', t:'エレボス！ インフェルノとコキュートスのあいだとか、まじで燃える！' },
       { e:'troubled', t:'どの敵もシールドが何枚もあって、ボスは割るたびに強くなる。えぐい！' },
       { e:'excited', t:'ここ通ったら、コキュートスまであと一歩だよ！' },
+    ],
+    acheronDifficulty: [
+      { e:'surprise', t:'アケロン！ エレボスとコキュートスのあいだとか、まじで燃える！' },
+      { e:'troubled', t:'最初の2WAVEだけシールド2枚。そのあとはコキュートスと同じ分厚さ。えぐい！' },
+      { e:'excited', t:'ここ通ったら、コキュートスはもう目の前だよ！' },
     ],
     cocytusDifficulty: [
       { e:'surprise', t:'コキュートス！ インフェルノの下とか、まじで燃える！' },
@@ -7994,6 +8044,11 @@ addAssistantLinePack({
       { e:'surprise', t:'エレボスかぁ。インフェルノとコキュートスのあいだとか、ちょっとわくわく' },
       { e:'troubled', t:'どの敵もシールド付き。ムーは1回蘇るから、最後まで気を抜かないでね' },
       { e:'excited', t:'ここ通ったら、{name}はコキュートスに手が届くよ。ふふん' },
+    ],
+    acheronDifficulty: [
+      { e:'surprise', t:'アケロンかぁ。中身はほとんどコキュートスなんだって。ちょっとわくわく' },
+      { e:'troubled', t:'最初の2WAVEだけシールド2枚。そのあとは分厚いのが5枚だから、気を抜かないでね' },
+      { e:'excited', t:'ここ通ったら、{name}はコキュートスの入口だよ。ふふん' },
     ],
     cocytusDifficulty: [
       { e:'surprise', t:'コキュートスかぁ。インフェルノの下とか、ちょっとわくわくするわ' },
@@ -8896,6 +8951,11 @@ addAssistantLinePack({
       { e:'troubled', t:'どの敵も盾が何枚もあります。ボスは割るたびに強くなるので気をつけてください' },
       { e:'excited', t:'ここを通ったら、コキュートスが見えてきますね・・・！' },
     ],
+    acheronDifficulty: [
+      { e:'surprise', t:'アケロン・・・！ エレボスとコキュートスのあいだですね' },
+      { e:'troubled', t:'最初の2WAVEだけ盾が2枚です。そのあとはコキュートスと同じ分厚い盾が5枚あります' },
+      { e:'excited', t:'ここを通ったら、コキュートスはもう目の前ですね・・・！' },
+    ],
     cocytusDifficulty: [
       { e:'surprise', t:'コキュートス・・・！ インフェルノの下ですか。うぉぉぉ・・・' },
       { e:'troubled', t:'どの敵も盾が何枚もあります。割るたびに強くなるので気をつけてください' },
@@ -9747,6 +9807,11 @@ addAssistantLinePack({
       { e:'surprise', t:'エレボス……インフェルノとコキュートスのあいだなんだね' },
       { e:'troubled', t:'どの敵も盾が何枚もあるよ。ボスは割るたびに強くなるから気をつけてね' },
       { e:'excited',  t:'ここを通ったら、コキュートスが見えてくるよ' },
+    ],
+    acheronDifficulty: [
+      { e:'surprise', t:'アケロン……エレボスとコキュートスのあいだなんだね' },
+      { e:'troubled', t:'最初の2WAVEだけ盾が2枚。そのあとはコキュートスと同じ分厚い盾が5枚だよ' },
+      { e:'excited', t:'ここを通ったら、コキュートスはもう目の前だね' },
     ],
     cocytusDifficulty: [
       { e:'surprise', t:'コキュートス……インフェルノの下まで来たんだね' },
