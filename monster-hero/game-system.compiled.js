@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 052218aaee4fa288
+// source-sha256: 478d19fbf806a525
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -352822,7 +352822,7 @@ function MonsterHeroGame() {
       }), templeLink('big', React.createElement(PlacePair, {
         a: "images/monster-icons/face/mocchi.png",
         b: "images/monster-icons/face/tiger.png"
-      }), '合体', '2体をひとつに', () => {
+      }), '合体', '2体を一つに', () => {
         resetFusionFlow();
         setGameState('MASU_FUSION');
       })), React.createElement(PlaceSteps, null, templeLink('step', null, '限界突破', `Lv${MAX_MASU_LEVEL_CAP}まで`, () => {
