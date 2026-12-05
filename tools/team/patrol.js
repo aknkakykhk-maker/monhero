@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// 窓口の見回りを1回の命令で: 止まっている PR・ぶつかり・ミハリ待ち・main の CI・追跡表の★・今日の PR の内訳を、問題の大きい順に小さく出す。
+//
+//   node tools/ctx.js patrol            … 一覧(手を打つ物だけ。何も無ければ「止まりなし」の1行+数)
+//   node tools/ctx.js patrol --json     … 機械向け
+//   node tools/ctx.js patrol --stale 15 … 「止まっている」とみなす分(既定 15 分。開いたまま動きのない PR)
+//
+// 【なぜあるか】(2026-12-05 台帳 r1205-046)
+// 見回りは窓口が会話を1つずつ読んで判断していた。PR が開いたまま(ミハリ OK のあとマージを断られた・main が進んでぶつかった)は
+// 会話の中からは見えにくく、#8834・#8853・#8865 は作成からマージまで 33〜64 分かかった。GitHub の側から機械で拾う。
+// 会話そのもの(動いているか・最後の発言)は道具から見えないので、窓口が list_sessions で見る(見方は docs/rules/PATROL.md)。
+//
+// 出す物(上から順に手を打つ):
+//   A 開いている PR … ぶつかり / ミハリ待ち(題か本文に「ミハリ確認: 要る」)/ 動きなし N 分 / CI が NG / 古い PR(1日超)は1行にまとめる
+//   B main の CI … 直近の main の検査・公開が NG(「元から落ちる」の元。早く直すほど各部の回し直しが減る)
+//   C 追跡表 … 止まっているかも★の数・台帳の取り込み忘れ
+//   D 今日の PR の内訳 … 台帳・追跡表だけの PR の数(多いときは ship --ledger でまとめる)
+'use strict';
+const { spawnSync } = require('child_process');
+const { ROOT, cut } = require('./lib');
+
+const argv = process.argv.slice(2);
+const num = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? Number(argv[i + 1]) || d : d; };
+const STALE_MIN = num('--stale', 15);
+
+function gh(route) {
+  const r = spawnSync('gh', ['api', route], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 30000 });
+  if (r.status !== 0) return null;
+  try { return JSON.parse(r.stdout); } catch (e) { return null; }
+}
+const minutesAgo = (iso, now) => Math.round((now - Date.parse(iso)) / 60000);
+const KEEP = /【保留|【β公開の日にマージ】/;
+const kindOf = (title) => /^台帳/.test(title) ? '台帳' : /^追跡表/.test(title) ? '追跡表' : /^引き継ぎ/.test(title) ? '引き継ぎメモ' : /^資料|^調査/.test(title) ? '資料' : '改修';
+
+// 開いている PR 1本の様子 → 手を打つ理由の並び(無ければ空)。検査から呼べるよう、取ってきた物を渡す形
+function prProblems(pr, checks, now, staleMin = STALE_MIN) {
+  const why = [];
+  if (KEEP.test(pr.title || '')) return why;
+  // 1日を超えた PR は「止まり」ではなく片付け(AGENTS.md: 作った日のうちにマージか閉じるかを決める。古い物はそのままマージしない)
+  const days = Math.floor(minutesAgo(pr.created_at, now) / 1440);
+  if (days >= 1) return [{ w: 1, old: true, t: `古い PR ${days} 日` }];
+  if (pr.mergeable === false || pr.mergeable_state === 'dirty') why.push({ w: 3, t: 'ぶつかり(作った会話へ: node tools/ctx.js ship をもう一度)' });
+  const kensa = /ミハリ確認: 要る|ミハリ待ち/.test(`${pr.title}\n${pr.body || ''}`);
+  const idle = minutesAgo(pr.updated_at, now);
+  if (kensa) why.push({ w: idle >= staleMin ? 3 : 1, t: `ミハリ待ち ${idle} 分(ミハリへ回したか・OK が出たなら作った会話へ ship --gate-ok)` });
+  else if (idle >= staleMin) why.push({ w: 2, t: `動きなし ${idle} 分(作った会話が止まっていないか)` });
+  const ng = (checks || []).filter(c => c.status === 'completed' && !['success', 'skipped', 'neutral', 'cancelled'].includes(c.conclusion));
+  if (ng.length) why.push({ w: 2, t: `CI が NG: ${cut(ng.map(c => c.name).join('・'), 50)}` });
+  return why;
+}
+
+function collect() {
+  const now = Date.now();
+  const slug = (spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' }).stdout.match(/github\.com[:/]([^/]+\/[^/.\s]+)/) || [])[1];
+  const out = { ok: !!slug, prs: [], main: [], todo: '', sync: '', today: null };
+  if (!slug) return out;
+
+  // A 開いている PR
+  const open = gh(`repos/${slug}/pulls?state=open&per_page=50`) || [];
+  for (const p of open.slice(0, 30)) {
+    const full = gh(`repos/${slug}/pulls/${p.number}`) || p; // mergeable は1本ずつでないと出ない
+    const checks = (gh(`repos/${slug}/commits/${p.head.sha}/check-runs?per_page=30`) || {}).check_runs || [];
+    const why = prProblems(full, checks, now);
+    out.prs.push({ n: p.number, title: p.title, branch: p.head.ref, age: minutesAgo(p.created_at, now), why, w: why.reduce((s, x) => Math.max(s, x.w), 0) });
+  }
+  out.prs.sort((a, b) => b.w - a.w || b.age - a.age);
+
+  // B main の CI(直近の版ごとに、終わった物で NG があるか)
+  const runs = ((gh(`repos/${slug}/actions/runs?branch=main&per_page=40`) || {}).workflow_runs) || [];
+  const seen = new Set();
+  for (const r of runs) {
+    // 仕事ごとに、最後まで回ったいちばん新しい物。取り消し(後から来た公開に押し出された)は結果が無いので飛ばす
+    // (飛ばさないと、落ち続けていても「いちばん新しいのは取り消し」で OK に見える。12/5 は main の検査が2時間半落ちたままだった)
+    if (r.status !== 'completed' || ['cancelled', 'skipped'].includes(r.conclusion) || seen.has(r.name)) continue;
+    seen.add(r.name);
+    if (r.conclusion !== 'success') out.main.push({ id: r.id, name: r.name, conclusion: r.conclusion, min: minutesAgo(r.updated_at, now), title: cut(r.display_title || '', 50), url: r.html_url });
+  }
+
+  for (const m of out.main.slice(0, 2)) {
+    const jobs = ((gh(`repos/${slug}/actions/runs/${m.id}/jobs`) || {}).jobs) || [];
+    m.step = jobs.filter(j => j.conclusion === 'failure').map(j => (j.steps || []).filter(s => s.conclusion === 'failure').map(s => s.name).join('・') || j.name).join(' / ');
+  }
+
+  // C 追跡表
+  try { out.todo = require('./requests').summary() || ''; } catch (e) { /* 表が読めなくても続ける */ }
+  const rc = spawnSync(process.execPath, [require('path').join(__dirname, 'requests-check.js')], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+  if (rc.status !== 0) out.sync = cut(((rc.stdout || '') + (rc.stderr || '')).trim().split('\n').filter(l => /NG/.test(l))[0] || 'requests-check が NG', 140);
+
+  // D 今日(JST)の PR の内訳
+  const day = new Date(now + 9 * 3600000).toISOString().slice(0, 10);
+  const from = Date.parse(`${day}T00:00:00+09:00`);
+  const kinds = {}; let total = 0;
+  for (const page of [1, 2]) {
+    const list = gh(`repos/${slug}/pulls?state=all&sort=created&direction=desc&per_page=100&page=${page}`) || [];
+    const todays = list.filter(p => Date.parse(p.created_at) >= from);
+    for (const p of todays) { kinds[kindOf(p.title)] = (kinds[kindOf(p.title)] || 0) + 1; total++; }
+    if (todays.length < list.length || !list.length) break;
+  }
+  out.today = { total, kinds };
+  return out;
+}
+
+function format(o) {
+  if (!o.ok) return '見回り: GitHub に届きません(gh api が使えない)。会話の見回り(list_sessions)だけ行う';
+  const L = [];
+  const old = o.prs.filter(p => p.why.some(x => x.old));
+  const act = o.prs.filter(p => p.w > 0 && !old.includes(p));
+  L.push(`# 見回り  開いている PR ${o.prs.length} 本(手を打つ ${act.length})・main の CI ${o.main.length ? 'NG ' + o.main.length : 'OK'}`);
+  if (act.length) { L.push('## A 開いている PR(上から)'); for (const p of act.slice(0, 8)) L.push(`- #${p.n} ${cut(p.title, 44)} [${p.branch}] 作って ${p.age} 分: ${p.why.map(x => x.t).join(' / ')}`); if (act.length > 8) L.push(`  ほか ${act.length - 8} 本(--json)`); }
+  if (old.length) L.push(`- 古い PR(1日超・${old.length} 本): ${old.slice(0, 10).map(p => '#' + p.n).join(' ')} → 今の main に同じ物があるか確かめ、閉じるか main から作り直す(そのままマージしない)`);
+  if (o.main.length) { L.push('## B main の CI が NG(各部の「元からか」の確かめ直しの元。先に直す)'); for (const m of o.main.slice(0, 4)) L.push(`- ${m.name}=${m.conclusion} ${m.min} 分前「${m.title}」${m.step ? ' 落ちた段: ' + cut(m.step, 70) : ''} ${m.url}`); }
+  if (o.sync) L.push(`## C 追跡表\n- ${o.sync}\n  → node tools/ctx.js ship --ledger(取り込みもまとめてやる)`);
+  if (o.todo) L.push(`${o.sync ? '' : '## C 追跡表\n'}- ${o.todo}`);
+  if (o.today) {
+    const k = o.today.kinds; const paper = (k['台帳'] || 0) + (k['追跡表'] || 0) + (k['引き継ぎメモ'] || 0);
+    L.push(`## D 今日の PR ${o.today.total} 本(改修 ${k['改修'] || 0}・資料 ${k['資料'] || 0}・台帳まわり ${paper})${paper > 15 && paper > o.today.total / 3 ? ' ← 台帳まわりが多い。台帳は溜めて ship --ledger で1本に・完了は部の ship --done に' : ''}`);
+  }
+  if (!act.length && !o.main.length && !o.sync) L.push('止まりなし(PR・main の CI・追跡表の取り込み)。会話の止まりは list_sessions で(docs/rules/PATROL.md)');
+  return L.join('\n');
+}
+
+if (require.main === module) {
+  const o = collect();
+  console.log(argv.includes('--json') ? JSON.stringify(o, null, 1) : format(o));
+}
+module.exports = { prProblems, format, kindOf };
