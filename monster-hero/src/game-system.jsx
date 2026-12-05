@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 70c451ea851b0c8f
+// generated-sha256: d721d92c2cb622b6
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -135192,27 +135192,27 @@ const cardTutorialFinish = (tutorial, outcome, now) => {
 // 正本は docs/spec/card-battle/RULES_SOURCE.md(社長が確かめてきた元のルール)と、
 // モンヒロ版の決め(docs/spec/CARD_BATTLE.md 1-3・台帳)。ここはプレイヤーに見せる文だけを持つ(ルールの計算は 82)
 // ★ルールを変えたら、ここの文と 82 の本体を両方直す。カードの文はルールより優先する(1-3 のいちばん大事な決まり)
-// ★1つの節は短い箇条書き。画面の幅で読みやすいよう、1行は40字くらいまで
+// ★見出しに飾りの絵文字は付けない(ui-rules §0b-5・束5)。1つの節は短い箇条書き。画面の幅で読みやすいよう、1行は40字くらいまで
 const CARD_RULE_PAGES = Object.freeze([
-  { id: 'deck', emoji: '🃏', title: 'デッキ', lines: [
+  { id: 'deck', title: 'デッキ', lines: [
     'モンスター3体と、技などのカード50枚で1つのデッキ',
     '同じモンスターは1体まで(キラ・レアキラも同じモンスター)。同じ種族でも、別の混血モンスターなら入れてよい',
     '同じカードは3枚まで。名前が同じでも、使うモンスターがちがうカードは別に数える',
     'デッキ編成で5つまで作れる。★のデッキで対戦する',
   ] },
-  { id: 'start', emoji: '🎲', title: '始め方', lines: [
+  { id: 'start', title: '始め方', lines: [
     '先攻・後攻はランダム。おたがいに手札を5枚引く',
     '後攻は、始める前に手札から2枚までガッツにできる',
     'そのあと、おたがいのモンスターを表にして、先攻のターンから始める',
   ] },
-  { id: 'turn', emoji: '🔁', title: 'ターンの流れ', lines: [
+  { id: 'turn', title: 'ターンの流れ', lines: [
     '① 引く: 手札が5枚になるまで山札から引く(先攻の1ターン目は引かない)',
     '手札がもう5枚あるときは、山札の1番上が1枚ガッツになる',
     '② 攻撃: 技を使う(使わないモンスターがいてもよい)',
     '③ ガッツ: 手札から好きな枚数をガッツにする',
     '④ 「ターン終了」で相手のターンへ',
   ] },
-  { id: 'attack', emoji: '⚔️', title: '攻撃', lines: [
+  { id: 'attack', title: '攻撃', lines: [
     'それぞれのモンスターは、1ターンに攻撃の技(ちから・かしこさ・特殊)を1枚まで',
     '3体がそれぞれ1枚ずつ使ってよく、順番は自由',
     '技はカードに書いてあるモンスターだけが使える。「全モンスター」のカードは誰でも使える',
@@ -135221,30 +135221,30 @@ const CARD_RULE_PAGES = Object.freeze([
     '混血モンスターは、攻撃・特殊はメインの種族の技、防御・回避はサブの種族の技を使う(メインの種族の防御・回避は使えない)',
     'サブが「？？？」の混血モンスターは、防御・回避もメインの種族の技を使う',
   ] },
-  { id: 'guard', emoji: '🛡️', title: '守り', lines: [
+  { id: 'guard', title: '守り', lines: [
     '攻撃された側は、回避・防御のカードを何枚でも出せる(ガッツが足りる限り)',
     '回避はよけてダメージを0にする。防御はダメージを減らす',
     'そのモンスターの守りのカードは、そのモンスターが狙われたときだけ使える。「全モンスター」の守りは、狙われたモンスターが使う',
     '特殊技は、ふつうの回避・防御では守れない',
     '守っても、次の自分のターンの攻撃はなくならない',
   ] },
-  { id: 'guts', emoji: '💰', title: 'ガッツ', lines: [
+  { id: 'guts', title: 'ガッツ', lines: [
     '技を使うためのもの。カード1枚で1ガッツ',
     'ガッツはプレイヤーが持つもの(モンスターそれぞれではない)。何枚あるかは相手にも見える',
     '使ったガッツは捨て札へ。ガッツにしたカードは技として使い直せない',
     'ガッツをためすぎると山札が減る。山札切れに気をつけよう',
   ] },
-  { id: 'field', emoji: '☁️', title: '空中・地上・水中', lines: [
+  { id: 'field', title: '空中・地上・水中', lines: [
     'モンスターカードの右上の丸がそのモンスターの特徴(空中・地上・水中)',
     '技の文が特徴にふれていれば、そのとおり(「空中にいるモンスターには当たらない」など)',
   ] },
-  { id: 'win', emoji: '🏆', title: '勝ち負け', lines: [
+  { id: 'win', title: '勝ち負け', lines: [
     '相手のモンスター3体を全員KOしたら勝ち',
     '引くときに山札が無かったら、そのプレイヤーの負け(山札切れ。相手が切れたら自分の勝ち)',
     '相手が投了したら勝ち',
     '両方の最後の1体が同時にKOされたときは、攻撃した側の勝ち',
   ] },
-  { id: 'text', emoji: '📜', title: 'カードの文が1番', lines: [
+  { id: 'text', title: 'カードの文が1番', lines: [
     'カードに書いてある文は、ここの決まりより先に効く',
     '「同時に使用できる」「同一ターンに連続して使用できる」などは、その文のとおり',
     'カードを長押しすると、大きな絵と文が見られる',
@@ -141417,15 +141417,15 @@ const CardRules = ({ onBack, onTutorial }) => (
     <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-2`}>
       {CARD_RULE_PAGES.map((pg) => (
         <div key={pg.id} data-card-rule={pg.id} className={SCREEN_PANEL_CLASS}>
-          <div className="text-[14px] font-black text-amber-200">{pg.emoji} {pg.title}</div>
+          <div className="text-[16px] font-black leading-tight text-amber-200">{pg.title}</div>
           <ul className="mt-1 space-y-0.5">
-            {pg.lines.map((t, i) => <li key={i} className="flex gap-1 text-[12px] font-bold leading-snug text-slate-100" style={JA_WRAP_STYLE}><span className="shrink-0 text-amber-300">・</span><span>{cardRuleLine(t)}</span></li>)}
+            {pg.lines.map((t, i) => <li key={i} className="flex gap-1 text-[13px] font-bold leading-normal text-slate-100" style={JA_WRAP_STYLE}><span className="shrink-0 text-amber-300">・</span><span>{cardRuleLine(t)}</span></li>)}
           </ul>
         </div>
       ))}
     </div>
     <div className={SCREEN_FOOTER_CLASS}>
-      <button type="button" data-card-tutorial-again className="mh-button min-h-[52px] w-full rounded-2xl border border-emerald-300/50 bg-emerald-900/60 font-black text-emerald-50 active:scale-[.98]" onClick={() => { Audio_.fgSe.tap(); onTutorial(); }}>練習試合をもう1度<span className="block text-[10px] font-bold text-emerald-200" style={JA_LABEL_STYLE}>{jaWrap('ドラと、みゅあ相手に5つの決まりをおさらい')}</span></button>
+      <PlateButton wide data-card-tutorial-again gain="5つの決まりをおさらい" onClick={() => { Audio_.fgSe.tap(); onTutorial(); }}>練習試合をもう1度</PlateButton>
     </div>
   </div>
 );
@@ -142887,10 +142887,11 @@ const CardBattleStatsFriend = ({ breederId }) => {
 
 // ---- 画面: ランキング(トップの「ランキング」から) ----
 const CARD_RANK_KINDS = Object.freeze([
-  { id: 'wins', label: '勝ち数', emoji: '🏆' }, { id: 'streak', label: '連勝', emoji: '🔥' },
-  { id: 'dex', label: '図鑑', emoji: '📖' }, { id: 'multi', label: 'マルチ', emoji: '🎮' },
+  // タブに絵文字は入れない(ui-rules §0b-5・§15-21。束5)。選んだタブは単色の金(ScreenTabs と同じ)
+  { id: 'wins', label: '勝ち数' }, { id: 'streak', label: '連勝' },
+  { id: 'dex', label: '図鑑' }, { id: 'multi', label: 'マルチ' },
   // カードランク(2026-10-29 社長「ランキングは両方」= ここと全国ランキング)。中身は 43 の PlayerRankBoard(表 card_ranks)
-  { id: 'rank', label: 'ランク', emoji: '🃏' },
+  { id: 'rank', label: 'ランク' },
 ]);
 // 勝ち数・連勝・図鑑とは別の読み方をするタブ(上の「あなたの記録」・一覧はそれぞれの中で出す)
 const cardRankOwnTab = (kind) => kind === 'multi' || kind === 'rank';
@@ -142985,8 +142986,9 @@ const CardRankingBoard = ({ onBack, renderBreederIcon = null, selfName = '', rec
       <div className="mb-2 grid shrink-0 grid-cols-5 gap-1">
         {CARD_RANK_KINDS.map((k) => (
           <button key={k.id} type="button" data-card-ranking-tab={k.id} aria-pressed={kind === k.id} onClick={() => { Audio_.fgSe.tap(); setKind(k.id); }}
-            className={`min-h-[44px] rounded-xl border text-[11px] font-black ${kind === k.id ? 'border-amber-300 bg-amber-500/25 text-amber-100' : 'border-white/10 bg-slate-900/80 text-slate-300'}`}>
-            <span aria-hidden="true" className="block text-base leading-none">{k.emoji}</span>{k.label}
+            className={`min-h-[44px] whitespace-nowrap rounded-xl border text-[13px] font-black active:scale-95 max-[359px]:text-[11px] ${kind === k.id ? 'border-transparent' : 'border-white/10 bg-slate-900/80 text-slate-300'}`}
+            style={kind === k.id ? { background: SCREEN_TAB_ACTIVE_FALLBACK, color: 'var(--mh-on-gold, #211a0c)' } : undefined}>
+            {k.label}
           </button>
         ))}
       </div>
@@ -143016,8 +143018,7 @@ const CardRankingBoard = ({ onBack, renderBreederIcon = null, selfName = '', rec
         {/* 「準備中」はマルチ対戦を開ける(MFバトルカードの公開の印・91 の cardPvpOpen)まで */}
         {kind === 'multi' && !cardPvpOpen() && (
           <div data-card-ranking-multi className="mt-6 rounded-2xl border border-white/10 bg-slate-900/80 p-5 text-center">
-            <div aria-hidden="true" className="text-3xl">🎮</div>
-            <b className="mt-1 block text-[15px] font-black text-white">マルチ対戦の強さ</b>
+            <b className="block text-[15px] font-black text-white">マルチ対戦の強さ</b>
             {!cardPvpOpen() && <span className="mt-1 inline-block rounded border border-slate-500 px-2 py-0.5 text-[11px] font-black text-slate-300">準備中</span>}
             {!cardPvpOpen() && <p className="mt-2 text-[12px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('マルチ対戦ができるようになったら、ここに順位が出ます')}</p>}
           </div>
@@ -143043,7 +143044,7 @@ const CardRankingBoard = ({ onBack, renderBreederIcon = null, selfName = '', rec
             <button type="button" onClick={() => { cardRankCache.delete(cacheKey); setRetry((n) => n + 1); }} className="mt-2 min-h-[44px] rounded-xl bg-slate-800 px-4 text-sm font-black">もう1度読み込む</button>
           </div>
         )}
-        {!cardRankOwnTab(kind) && state.status === 'ready' && shown.length === 0 && <p data-card-ranking-empty className="py-8 text-center text-sm font-bold text-slate-400">まだ記録がありません</p>}
+        {!cardRankOwnTab(kind) && state.status === 'ready' && shown.length === 0 && <div data-card-ranking-empty className="py-10 text-center"><b className="block text-[13px] font-black text-slate-200">まだ記録がありません</b><span className="mt-1 block text-[11px] font-bold text-slate-400">{kind === 'dex' ? 'カードを集めると名前が出ます' : 'フリー対戦で勝つと名前が出ます'}</span></div>}
         {!cardRankOwnTab(kind) && state.status === 'ready' && shown.map((e, i) => {
           const mine = isMine(e);
           const v = cardRankValue(e, q);

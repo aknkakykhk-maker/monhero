@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 422cfd5e8ffde68d
+// source-sha256: 652bb5f12a13ba83
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -298422,47 +298422,38 @@ const cardTutorialFinish = (tutorial, outcome, now) => {
 };
 const CARD_RULE_PAGES = Object.freeze([{
   id: 'deck',
-  emoji: '🃏',
   title: 'デッキ',
   lines: ['モンスター3体と、技などのカード50枚で1つのデッキ', '同じモンスターは1体まで(キラ・レアキラも同じモンスター)。同じ種族でも、別の混血モンスターなら入れてよい', '同じカードは3枚まで。名前が同じでも、使うモンスターがちがうカードは別に数える', 'デッキ編成で5つまで作れる。★のデッキで対戦する']
 }, {
   id: 'start',
-  emoji: '🎲',
   title: '始め方',
   lines: ['先攻・後攻はランダム。おたがいに手札を5枚引く', '後攻は、始める前に手札から2枚までガッツにできる', 'そのあと、おたがいのモンスターを表にして、先攻のターンから始める']
 }, {
   id: 'turn',
-  emoji: '🔁',
   title: 'ターンの流れ',
   lines: ['① 引く: 手札が5枚になるまで山札から引く(先攻の1ターン目は引かない)', '手札がもう5枚あるときは、山札の1番上が1枚ガッツになる', '② 攻撃: 技を使う(使わないモンスターがいてもよい)', '③ ガッツ: 手札から好きな枚数をガッツにする', '④ 「ターン終了」で相手のターンへ']
 }, {
   id: 'attack',
-  emoji: '⚔️',
   title: '攻撃',
   lines: ['それぞれのモンスターは、1ターンに攻撃の技(ちから・かしこさ・特殊)を1枚まで', '3体がそれぞれ1枚ずつ使ってよく、順番は自由', '技はカードに書いてあるモンスターだけが使える。「全モンスター」のカードは誰でも使える', 'ガッツが足りない技は使えない。ガッツ0の技はガッツが無くても使える', 'ブリーダーのカードは、モンスターの攻撃とは別に1ターンに1枚まで', '混血モンスターは、攻撃・特殊はメインの種族の技、防御・回避はサブの種族の技を使う(メインの種族の防御・回避は使えない)', 'サブが「？？？」の混血モンスターは、防御・回避もメインの種族の技を使う']
 }, {
   id: 'guard',
-  emoji: '🛡️',
   title: '守り',
   lines: ['攻撃された側は、回避・防御のカードを何枚でも出せる(ガッツが足りる限り)', '回避はよけてダメージを0にする。防御はダメージを減らす', 'そのモンスターの守りのカードは、そのモンスターが狙われたときだけ使える。「全モンスター」の守りは、狙われたモンスターが使う', '特殊技は、ふつうの回避・防御では守れない', '守っても、次の自分のターンの攻撃はなくならない']
 }, {
   id: 'guts',
-  emoji: '💰',
   title: 'ガッツ',
   lines: ['技を使うためのもの。カード1枚で1ガッツ', 'ガッツはプレイヤーが持つもの(モンスターそれぞれではない)。何枚あるかは相手にも見える', '使ったガッツは捨て札へ。ガッツにしたカードは技として使い直せない', 'ガッツをためすぎると山札が減る。山札切れに気をつけよう']
 }, {
   id: 'field',
-  emoji: '☁️',
   title: '空中・地上・水中',
   lines: ['モンスターカードの右上の丸がそのモンスターの特徴(空中・地上・水中)', '技の文が特徴にふれていれば、そのとおり(「空中にいるモンスターには当たらない」など)']
 }, {
   id: 'win',
-  emoji: '🏆',
   title: '勝ち負け',
   lines: ['相手のモンスター3体を全員KOしたら勝ち', '引くときに山札が無かったら、そのプレイヤーの負け(山札切れ。相手が切れたら自分の勝ち)', '相手が投了したら勝ち', '両方の最後の1体が同時にKOされたときは、攻撃した側の勝ち']
 }, {
   id: 'text',
-  emoji: '📜',
   title: 'カードの文が1番',
   lines: ['カードに書いてある文は、ここの決まりより先に効く', '「同時に使用できる」「同一ターンに連続して使用できる」などは、その文のとおり', 'カードを長押しすると、大きな絵と文が見られる']
 }]);
@@ -309879,29 +309870,26 @@ const CardRules = ({
   "data-card-rule": pg.id,
   className: SCREEN_PANEL_CLASS
 }, React.createElement("div", {
-  className: "text-[14px] font-black text-amber-200"
-}, pg.emoji, " ", pg.title), React.createElement("ul", {
+  className: "text-[16px] font-black leading-tight text-amber-200"
+}, pg.title), React.createElement("ul", {
   className: "mt-1 space-y-0.5"
 }, pg.lines.map((t, i) => React.createElement("li", {
   key: i,
-  className: "flex gap-1 text-[12px] font-bold leading-snug text-slate-100",
+  className: "flex gap-1 text-[13px] font-bold leading-normal text-slate-100",
   style: JA_WRAP_STYLE
 }, React.createElement("span", {
   className: "shrink-0 text-amber-300"
 }, "・"), React.createElement("span", null, cardRuleLine(t)))))))), React.createElement("div", {
   className: SCREEN_FOOTER_CLASS
-}, React.createElement("button", {
-  type: "button",
+}, React.createElement(PlateButton, {
+  wide: true,
   "data-card-tutorial-again": true,
-  className: "mh-button min-h-[52px] w-full rounded-2xl border border-emerald-300/50 bg-emerald-900/60 font-black text-emerald-50 active:scale-[.98]",
+  gain: "5つの決まりをおさらい",
   onClick: () => {
     Audio_.fgSe.tap();
     onTutorial();
   }
-}, "練習試合をもう1度", React.createElement("span", {
-  className: "block text-[10px] font-bold text-emerald-200",
-  style: JA_LABEL_STYLE
-}, jaWrap('ドラと、みゅあ相手に5つの決まりをおさらい')))));
+}, "練習試合をもう1度")));
 const cardPackMonsters = (db, pack, n = 5) => {
   const seen = new Set();
   const list = Object.values(db.monsters).filter(m => cardPackIdOf(db, m.no) === pack.id && !m.variant && m.ready !== false && !!cardMonArt(m) && !seen.has(m.species) && seen.add(m.species));
@@ -312537,24 +312525,19 @@ const CardBattleStatsFriend = ({
 };
 const CARD_RANK_KINDS = Object.freeze([{
   id: 'wins',
-  label: '勝ち数',
-  emoji: '🏆'
+  label: '勝ち数'
 }, {
   id: 'streak',
-  label: '連勝',
-  emoji: '🔥'
+  label: '連勝'
 }, {
   id: 'dex',
-  label: '図鑑',
-  emoji: '📖'
+  label: '図鑑'
 }, {
   id: 'multi',
-  label: 'マルチ',
-  emoji: '🎮'
+  label: 'マルチ'
 }, {
   id: 'rank',
-  label: 'ランク',
-  emoji: '🃏'
+  label: 'ランク'
 }]);
 const cardRankOwnTab = kind => kind === 'multi' || kind === 'rank';
 const CardRewardBand = ({
@@ -312761,11 +312744,12 @@ const CardRankingBoard = ({
       Audio_.fgSe.tap();
       setKind(k.id);
     },
-    className: `min-h-[44px] rounded-xl border text-[11px] font-black ${kind === k.id ? 'border-amber-300 bg-amber-500/25 text-amber-100' : 'border-white/10 bg-slate-900/80 text-slate-300'}`
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "block text-base leading-none"
-  }, k.emoji), k.label))), kind === 'wins' && React.createElement("div", {
+    className: `min-h-[44px] whitespace-nowrap rounded-xl border text-[13px] font-black active:scale-95 max-[359px]:text-[11px] ${kind === k.id ? 'border-transparent' : 'border-white/10 bg-slate-900/80 text-slate-300'}`,
+    style: kind === k.id ? {
+      background: SCREEN_TAB_ACTIVE_FALLBACK,
+      color: 'var(--mh-on-gold, #211a0c)'
+    } : undefined
+  }, k.label))), kind === 'wins' && React.createElement("div", {
     className: "mb-1.5 shrink-0 space-y-1.5"
   }, React.createElement("div", {
     className: "flex gap-1.5"
@@ -312807,11 +312791,8 @@ const CardRankingBoard = ({
   }, kind === 'multi' && !cardPvpOpen() && React.createElement("div", {
     "data-card-ranking-multi": true,
     className: "mt-6 rounded-2xl border border-white/10 bg-slate-900/80 p-5 text-center"
-  }, React.createElement("div", {
-    "aria-hidden": "true",
-    className: "text-3xl"
-  }, "🎮"), React.createElement("b", {
-    className: "mt-1 block text-[15px] font-black text-white"
+  }, React.createElement("b", {
+    className: "block text-[15px] font-black text-white"
   }, "マルチ対戦の強さ"), !cardPvpOpen() && React.createElement("span", {
     className: "mt-1 inline-block rounded border border-slate-500 px-2 py-0.5 text-[11px] font-black text-slate-300"
   }, "準備中"), !cardPvpOpen() && React.createElement("p", {
@@ -312849,10 +312830,14 @@ const CardRankingBoard = ({
       setRetry(n => n + 1);
     },
     className: "mt-2 min-h-[44px] rounded-xl bg-slate-800 px-4 text-sm font-black"
-  }, "もう1度読み込む")), !cardRankOwnTab(kind) && state.status === 'ready' && shown.length === 0 && React.createElement("p", {
+  }, "もう1度読み込む")), !cardRankOwnTab(kind) && state.status === 'ready' && shown.length === 0 && React.createElement("div", {
     "data-card-ranking-empty": true,
-    className: "py-8 text-center text-sm font-bold text-slate-400"
-  }, "まだ記録がありません"), !cardRankOwnTab(kind) && state.status === 'ready' && shown.map((e, i) => {
+    className: "py-10 text-center"
+  }, React.createElement("b", {
+    className: "block text-[13px] font-black text-slate-200"
+  }, "まだ記録がありません"), React.createElement("span", {
+    className: "mt-1 block text-[11px] font-bold text-slate-400"
+  }, kind === 'dex' ? 'カードを集めると名前が出ます' : 'フリー対戦で勝つと名前が出ます')), !cardRankOwnTab(kind) && state.status === 'ready' && shown.map((e, i) => {
     const mine = isMine(e);
     const v = cardRankValue(e, q);
     return React.createElement("article", {
