@@ -68,8 +68,11 @@ const f = (n) => ({ type:'rainbowTranscendFruit', amount:n }), h = (n) => ({ typ
     16:[d(1300*M),p(3000)], 17:[d(1400*M),p(3000)], 18:[d(1500*M),p(3500)], 19:[d(1600*M),p(3500)], 20:[d(4000*M),p(8000),f(50),h(3)],
     21:[d(5000*M),p(5000)], 22:[d(O),p(20000)], 23:[d(5000*M),p(5000),f(50)], 24:[d(5000*M),p(5000),h(3)], 25:[d(2*O),f(300),h(10)],
     26:[d(7000*M),p(10000)], 27:[d(7000*M),p(10000),f(100)], 28:[d(3*O),h(20)], 29:[d(O),p(20000),h(5)], 30:[d(5*O),h(30)],
+    // Lv31〜40(2026-12-06 r1206-002)
+    31:[d(O),p(20000)], 32:[d(3*O),h(10)], 33:[d(O),p(20000),f(100)], 34:[d(O),p(20000),h(5)], 35:[d(6*O),f(500),h(30)],
+    36:[d(1.5*O),p(30000)], 37:[d(1.5*O),p(30000),f(150)], 38:[d(7*O),h(40)], 39:[d(2*O),p(40000),h(10)], 40:[d(10*O),f(500),h(50)],
   };
-  check('Lv2〜30 の全部にごほうびがある', Object.keys(T).join() === Object.keys(want).join(), Object.keys(T).join());
+  check('Lv2〜40 の全部にごほうびがある', Object.keys(T).join() === Object.keys(want).join(), Object.keys(T).join());
   check('中身は決定どおり', JSON.stringify(T) === JSON.stringify(want));
   check('魂格の結晶は入っていない', !JSON.stringify(T).includes('soul_crystal'));
   check('どのLvもギフトとして読める', Object.values(T).every(r => !!A.normalizeGiftRewards({ rewards: r })));
@@ -83,7 +86,7 @@ const f = (n) => ({ type:'rainbowTranscendFruit', amount:n }), h = (n) => ({ typ
   check('助手は8人', ids.join() === 'mua,kiki,momosuke,dra,atsu,kyuko,sorashido,erubin', ids.join());
   // 節目の説明が表とずれていないか(改善部 N4「Lv10・15・20・25 は特に豪華」)
   const ms = [...A.ASSISTANT_BOND_REWARD_MILESTONES];
-  check('節目は Lv5・10・15・20・22・25・28・30', ms.join() === '5,10,15,20,22,25,28,30', ms.join());
+  check('節目は Lv5・10・15・20・22・25・28・30・32・35・38・40', ms.join() === '5,10,15,20,22,25,28,30,32,35,38,40', ms.join());
   const msText = `Lv${ms.join('・')}`;
   const changelog = read('monster-hero/data/changelog.js'), help = read('monster-hero/data/help.js'), profile = read('monster-hero/src/parts/56-screen-profile.jsx');
   check('更新履歴の説明が節目と同じ', changelog.includes(`節目の ${msText} はほかのLvより豪華`) && !changelog.includes('Lv10・15・20・25 は特に豪華'));

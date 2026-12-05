@@ -130,7 +130,7 @@ const OVERLAP_FN = () => {
     await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click', {}, { timeout: 15000 });
     await page.waitForTimeout(600);
     await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     await page.evaluate(() => {
       const cards = [...document.querySelectorAll('[data-battle-mode="tacticsPro"]')];
       const card = cards[Math.floor(cards.length / 2)] || cards[0];

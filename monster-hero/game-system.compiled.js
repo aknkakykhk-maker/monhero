@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8bc659fa0015dd5f
+// source-sha256: 7a9c8e4ed977feac
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -1163,7 +1163,7 @@ const TACTICS_DIFFICULTY_BIG_CSS = `
   [data-tactics-big] [data-difficulty-assistant]{margin-top:auto!important;margin-bottom:0!important}
 }
 `;
-const BATTLE_DIFFICULTY_DARK_LOOKS = new Set(['Expert', 'Master', 'GrandMaster', 'Hell', 'EXTREME', 'NIGHTMARE', 'CHAOS', 'ULTIMATE', 'INFINITY', 'GOD', 'RAGNAROK', 'HELHEIM', 'ETERNAL', 'INFERNO', 'EREBUS', 'COCYTUS']);
+const BATTLE_DIFFICULTY_DARK_LOOKS = new Set(['Expert', 'Master', 'GrandMaster', 'Hell', 'EXTREME', 'NIGHTMARE', 'CHAOS', 'ULTIMATE', 'INFINITY', 'GOD', 'RAGNAROK', 'HELHEIM', 'ETERNAL', 'INFERNO', 'EREBUS', 'ACHERON', 'COCYTUS']);
 const BATTLE_SYSTEMS = Object.freeze([Object.freeze({
   id: BATTLE_SYSTEM_CLASSIC,
   label: 'クラシックバトル',
@@ -3000,6 +3000,7 @@ const HERO_PROOF_CLEAR_REWARDS = Object.freeze({
     ETERNAL: 4,
     INFERNO: 5,
     EREBUS: 5,
+    ACHERON: 5,
     COCYTUS: 6
   }),
   speciesChallenge: Object.freeze({
@@ -3009,6 +3010,7 @@ const HERO_PROOF_CLEAR_REWARDS = Object.freeze({
     ETERNAL: 4,
     INFERNO: 5,
     EREBUS: 5,
+    ACHERON: 5,
     COCYTUS: 6
   }),
   pro: Object.freeze({
@@ -20773,7 +20775,7 @@ const EXTREME_DIFFICULTIES = Object.freeze([{
     })
   })
 }]);
-const SPECIES_CHALLENGE_DIFFICULTY_IDS = Object.freeze([...Object.keys(DIFFICULTY_SETTINGS), ...EXTREME_DIFFICULTIES.map(setting => setting.id), 'GOD', 'RAGNAROK', 'HELHEIM', 'ETERNAL', 'INFERNO', 'EREBUS', 'COCYTUS']);
+const SPECIES_CHALLENGE_DIFFICULTY_IDS = Object.freeze([...Object.keys(DIFFICULTY_SETTINGS), ...EXTREME_DIFFICULTIES.map(setting => setting.id), 'GOD', 'RAGNAROK', 'HELHEIM', 'ETERNAL', 'INFERNO', 'EREBUS', 'ACHERON', 'COCYTUS']);
 const TACTICS_DIFFICULTY_IDS = Object.freeze([...Object.keys(DIFFICULTY_SETTINGS), ...EXTREME_DIFFICULTIES.map(setting => setting.id)]);
 const TACTICS_EXTREME_UNLOCK_DIFFICULTIES = Object.freeze(['Master', 'GrandMaster', 'Hell', 'Legend']);
 const TACTICS_EXTREME_UNLOCK_TEXT = 'タクティクス Master以上クリアで解放';
@@ -21086,6 +21088,7 @@ const SPECIES_CHALLENGE_FIRST_CLEAR_REWARDS = Object.freeze({
   ETERNAL: 120,
   INFERNO: 140,
   EREBUS: 150,
+  ACHERON: 155,
   COCYTUS: 160
 });
 const speciesChallengeFirstClearReward = difficultyId => Object.prototype.hasOwnProperty.call(SPECIES_CHALLENGE_FIRST_CLEAR_REWARDS, difficultyId) ? SPECIES_CHALLENGE_FIRST_CLEAR_REWARDS[difficultyId] : 0;
@@ -21539,6 +21542,80 @@ const EREBUS_SETTING = Object.freeze({
     })
   })
 });
+const ACHERON_SETTING = Object.freeze({
+  id: 'ACHERON',
+  label: 'ACHERON',
+  japanese: 'アケロン',
+  tab: 'underworld',
+  available: true,
+  debugAvailable: true,
+  power: 500,
+  score: 20,
+  xp: 155,
+  gold: 135,
+  psyche: 242,
+  waveCount: 10,
+  unlockRequirement: 'EREBUS',
+  rankingId: 'ExtremeACHERON',
+  recordId: 'ACHERON',
+  description: 'どの敵も厚いシールドをまとって現れる。WAVE1・2はシールドが2枚と少なく、そこから先はコキュートスと同じ。デュラハンとムーは倒しても大きくなって蘇る、エレボスとコキュートスのあいだの難易度。',
+  cardDescription: 'WAVE1・2の敵はシールド2枚、そこから先は4〜5枚の厚いシールド。割るたびに攻撃が上がり、デュラハンは1回・ムーは2回蘇る。そのほかはコキュートスと同じ。',
+  specialRules: Object.freeze({
+    assistCardEffect: 0.30,
+    positiveModifier: 0.30,
+    negativeModifier: 3.0,
+    distanceEnhancement: 0.10,
+    gutsCost: 2.0,
+    enemyTurnRate: 0.0125,
+    allyJoinPenaltyRate: 0.0125,
+    minimumAllyJoinBonus: 0.03,
+    damageTurnRate: 0.0175,
+    minimumDamageDealt: 0.15,
+    awakeningPenaltyRate: 0.01,
+    awakeningZeroTurns: 12,
+    awakeningPenaltyExcludes: Object.freeze(['distance']),
+    distanceBreak: Object.freeze({
+      interval: 12,
+      damageDealtPerLevel: 0.5,
+      safeDistanceCount: 0,
+      persistsForRun: true
+    }),
+    revival: Object.freeze({
+      waves: Object.freeze({
+        9: 1,
+        10: 2
+      }),
+      hpRate: 1,
+      maxHpRatePerRevival: 1.5,
+      atkStepsWithLayers: true,
+      reveal: Object.freeze({
+        9: Object.freeze([Object.freeze({
+          stage: 'durahan',
+          name: '悲嘆の再起',
+          desc: 'ライフ全回復・最大ライフ1.5倍で復活'
+        })]),
+        10: Object.freeze([Object.freeze({
+          stage: 'moo1',
+          name: '悲嘆の再起',
+          desc: 'ライフ全回復・最大ライフ1.5倍で復活'
+        }), Object.freeze({
+          stage: 'moo2',
+          name: '悲嘆の再起',
+          desc: 'ライフ全回復・最大ライフ2.25倍で復活'
+        })])
+      })
+    }),
+    enemyAdjust: Object.freeze({
+      lifeRate: 50,
+      byEnemy: Object.freeze({
+        Durahan: Object.freeze({
+          lifeRate: 1.3,
+          atkRate: 1.3
+        })
+      })
+    })
+  })
+});
 const COCYTUS_SETTING = Object.freeze({
   id: 'COCYTUS',
   label: 'COCYTUS',
@@ -21552,7 +21629,7 @@ const COCYTUS_SETTING = Object.freeze({
   gold: 140,
   psyche: 250,
   waveCount: 10,
-  unlockRequirement: 'EREBUS',
+  unlockRequirement: 'ACHERON',
   rankingId: 'ExtremeCOCYTUS',
   recordId: 'COCYTUS',
   description: 'どの敵も何枚もの厚いシールドをまとって現れる。1枚割るごとに敵は強くなり、デュラハンとムーは倒しても大きくなって蘇る、極限チャレンジの最奥の難易度。',
@@ -21613,7 +21690,7 @@ const COCYTUS_SETTING = Object.freeze({
     })
   })
 });
-const ALL_EXTREME_DIFFICULTIES = Object.freeze([...EXTREME_DIFFICULTIES, GOD_SETTING, RAGNAROK_SETTING, HELHEIM_SETTING, ETERNAL_SETTING, INFERNO_SETTING, EREBUS_SETTING, COCYTUS_SETTING]);
+const ALL_EXTREME_DIFFICULTIES = Object.freeze([...EXTREME_DIFFICULTIES, GOD_SETTING, RAGNAROK_SETTING, HELHEIM_SETTING, ETERNAL_SETTING, INFERNO_SETTING, EREBUS_SETTING, ACHERON_SETTING, COCYTUS_SETTING]);
 const EXTREME_DIFFICULTY_THEMES = Object.freeze({
   EXTREME: Object.freeze({
     accent: '#f0abfc',
@@ -21735,6 +21812,17 @@ const EXTREME_DIFFICULTY_THEMES = Object.freeze({
     titleGlow: 0.97,
     actionGlow: 0.76,
     shadowBlur: 62
+  }),
+  ACHERON: Object.freeze({
+    accent: '#a5b4fc',
+    rgb: '99,102,241',
+    background: 'linear-gradient(180deg,#1e1b4b,#030712)',
+    action: 'linear-gradient(135deg,#4338ca,#e0e7ff)',
+    actionText: '#1e1b4b',
+    glow: 0.77,
+    titleGlow: 0.975,
+    actionGlow: 0.77,
+    shadowBlur: 63
   }),
   COCYTUS: Object.freeze({
     accent: '#a5f3fc',
@@ -21881,7 +21969,7 @@ const COCYTUS_FIRST_LAYER_RATE = Object.freeze({
   10: 4.4
 });
 const COCYTUS_RUSH_AT_BROKEN = INFERNO_RUSH_AT_BROKEN;
-const cocytusStageRules = waveNumber => {
+const cocytusBaseStageRules = waveNumber => {
   const base = eternalStageRules(waveNumber);
   const w = Math.floor(Number(waveNumber) || 0);
   return Object.freeze({
@@ -21893,6 +21981,21 @@ const cocytusStageRules = waveNumber => {
     layerFirstRate: COCYTUS_FIRST_LAYER_RATE[w] || 3.0,
     layerBodyBossOnly: true,
     rushAtBroken: COCYTUS_RUSH_AT_BROKEN[w] || null
+  });
+};
+const COCYTUS_BOOST_FROM_WAVE = 3;
+const COCYTUS_BOOST_FIRST_LAYER_RATE = Object.freeze({
+  9: 4.9,
+  10: 5.7
+});
+const cocytusStageRules = waveNumber => {
+  const base = cocytusBaseStageRules(waveNumber);
+  const w = Math.floor(Number(waveNumber) || 0);
+  if (w < COCYTUS_BOOST_FROM_WAVE) return base;
+  return Object.freeze({
+    ...base,
+    layerAtkGain: 0.25,
+    layerFirstRate: COCYTUS_BOOST_FIRST_LAYER_RATE[w] || 3.9
   });
 };
 const EREBUS_SHIELD_LAYERS = COCYTUS_SHIELD_LAYERS;
@@ -21913,6 +22016,18 @@ const erebusStageRules = waveNumber => {
     layerFirstRate: EREBUS_FIRST_LAYER_RATE[w] || 1.8,
     layerBodyBossOnly: true,
     rushAtBroken: COCYTUS_RUSH_AT_BROKEN[w] || null
+  });
+};
+const ACHERON_SHIELD_LAYERS = Object.freeze({
+  ...COCYTUS_SHIELD_LAYERS,
+  1: 2,
+  2: 2
+});
+const acheronStageRules = waveNumber => {
+  const w = Math.floor(Number(waveNumber) || 0);
+  return Object.freeze({
+    ...cocytusBaseStageRules(waveNumber),
+    shieldLayers: ACHERON_SHIELD_LAYERS[w] || 0
   });
 };
 const EXTREME_WAVE_STAGES = Object.freeze({
@@ -21939,6 +22054,10 @@ const EXTREME_WAVE_STAGES = Object.freeze({
   EREBUS: Object.freeze({
     label: '冥府',
     rules: erebusStageRules
+  }),
+  ACHERON: Object.freeze({
+    label: '冥府',
+    rules: acheronStageRules
   }),
   COCYTUS: Object.freeze({
     label: '冥府',
@@ -22307,7 +22426,7 @@ const extremeRuleDetailGroups = (difficultyId, quick = false) => {
   };
   if (difficultyId === GOD_SETTING.id) push('神威', [['進行', '2WAVEごとにLv上昇（WAVE1-2でLv1 ～ WAVE9-10でLv5）'], ['敵ライフ/攻撃力', '神威Lvごと +15% / +30% / +45% / +60% / +75%'], ['Lv5', '与ダメ低下 -1.5pt/T・最低20%、次のBREAKから安全距離なし']]);
   if (difficultyId === RAGNAROK_SETTING.id) push('黄昏', [['進行', '2WAVEごとにLv上昇（WAVE1-2でLv1 ～ WAVE9-10でLv5）'], ['敵ライフ/攻撃力', '黄昏Lvごと +20% / +40% / +60% / +80% / +100%'], ['Lv2', '距離強化 35%→25%'], ['Lv3', '消費ガッツ 175%→200%'], ['Lv4', '＋補正 35%→25%・−補正 250%→300%'], ['Lv5', '与ダメ低下 -1.75pt/T・最低15%']]);
-  if (difficultyId === HELHEIM_SETTING.id || difficultyId === ETERNAL_SETTING.id || difficultyId === INFERNO_SETTING.id || difficultyId === EREBUS_SETTING.id || difficultyId === COCYTUS_SETTING.id) {
+  if (difficultyId === HELHEIM_SETTING.id || difficultyId === ETERNAL_SETTING.id || difficultyId === INFERNO_SETTING.id || difficultyId === EREBUS_SETTING.id || difficultyId === ACHERON_SETTING.id || difficultyId === COCYTUS_SETTING.id) {
     const adjust = rules.enemyAdjust || {};
     const durahan = adjust.byEnemy?.Durahan;
     push('冥府', [['進行', '2WAVEごとにLv上昇（WAVE1-2でLv1 ～ WAVE9-10でLv5）'], ['敵ライフ/攻撃力', '冥府Lvごと +30% / +60% / +90% / +120% / +150%'], ['味方の最大ライフ', '冥府Lvごと -5%（Lv5で-25%）'], ['Lv3', '消費ガッツ 200%→225%'], ['Lv4', '＋補正 30%→20%・−補正 300%→350%'], ['Lv5', '与ダメ低下 -2.0pt/T・最低10%']]);
@@ -22315,8 +22434,9 @@ const extremeRuleDetailGroups = (difficultyId, quick = false) => {
     push('距離強化', [['WAVEごとに薄れる', 'WAVE1で10%、1WAVEごとに1%ずつ下がり、WAVE10で1%']]);
     if (difficultyId === INFERNO_SETTING.id) push('ボスの層のシールド', [['起き上がり', 'ボスは起き上がらない'], ['層の数', 'W3・W5・W7のボス 3枚 / W9 デュラハン 4枚 / W10 ムー 5枚'], ['シールドの量', '1枚目はエターナルのそのボスのライフと同じ。割れるたびに次の1枚が30%ずつ大きくなる。割りきったあとのボスのライフにも同じ倍率'], ['割れるたび', 'ボスの攻撃力 +60%(最後の1枚も)'], ['連撃', 'デュラハンは4枚目が割れたら必殺技が2連撃、ムーは4枚目で2連撃・5枚目で3連撃(合計の威力は同じ。ガードは1枚で1発ずつ止まり、2枚以上で全部止まる)']]);
     if (difficultyId === EREBUS_SETTING.id) push('層のシールド', [['蘇り', 'ムーだけ1回、本体を倒すとライフ全回復・最大ライフ1.5倍で蘇る。シールドは張り直さない'], ['層の数', 'W1・W2の敵 4枚 / W3〜W8の敵(ボスも) 5枚 / W9 デュラハン 5枚 / W10 ムー 5枚'], ['WAVEの初めのシールド', 'エターナルの50%のシールドは、層のシールドに置き換わる'], ['シールドの量', '1枚目はその敵の最大ライフの1.8倍(デュラハン2.6倍・ムー3倍)。割れるたびに次の1枚が30%ずつ大きくなる。割りきったあとのボスのライフにも同じ倍率(ふつうの敵のライフは元のまま)'], ['割れるたび', 'ふつうの敵の攻撃力 +20%・ボスの攻撃力 +30%(最後の1枚も。ムーは蘇るときにも+30%)'], ['連撃', 'デュラハンは4枚目が割れたら必殺技が2連撃、ムーは4枚目で2連撃・5枚目で3連撃(合計の威力は同じ。ガードは1枚で1発ずつ止まり、2枚以上で全部止まる)']]);
-    if (difficultyId === COCYTUS_SETTING.id) push('層のシールド', [['蘇り', 'デュラハンは1回・ムーは2回、本体を倒すとライフ全回復・最大ライフ1.5倍で蘇る(ムーの2回目は2.25倍)。シールドは張り直さない'], ['層の数', 'W1・W2の敵 4枚 / W3〜W8の敵(ボスも) 5枚 / W9 デュラハン 5枚 / W10 ムー 5枚'], ['WAVEの初めのシールド', 'エターナルの50%のシールドは、層のシールドに置き換わる'], ['シールドの量', '1枚目はその敵の最大ライフの3倍(デュラハン3.8倍・ムー4.4倍)。割れるたびに次の1枚が30%ずつ大きくなる。割りきったあとのボスのライフにも同じ倍率(ふつうの敵のライフはそのまま)'], ['割れるたび', '敵の攻撃力 +20%(最後の1枚も。蘇るたびにも+20%)'], ['連撃', 'デュラハンは4枚目が割れたら必殺技が2連撃、ムーは4枚目で2連撃・5枚目で3連撃(合計の威力は同じ。ガードは1枚で1発ずつ止まり、2枚以上で全部止まる)']]);
-    if (difficultyId === ETERNAL_SETTING.id || difficultyId === INFERNO_SETTING.id || difficultyId === EREBUS_SETTING.id || difficultyId === COCYTUS_SETTING.id) push('シールドと貫き', [['シールド', 'WAVEの始めに、敵が最大ライフ50%ぶんのシールドをまとう。シールドを割るまで敵のライフは減らない'], ['シールドと距離強化', 'シールドに当てたダメージは、距離強化(間合いのボーナス)に数えない'], ['貫き', '敵の攻撃の一部が丈夫さを無視する（冥府Lvごと 30% / 35% / 40% / 45% / 50%）']]);
+    if (difficultyId === ACHERON_SETTING.id) push('層のシールド', [['蘇り', 'デュラハンは1回・ムーは2回、本体を倒すとライフ全回復・最大ライフ1.5倍で蘇る(ムーの2回目は2.25倍)。シールドは張り直さない'], ['層の数', 'W1・W2の敵 2枚 / W3〜W8の敵(ボスも) 5枚 / W9 デュラハン 5枚 / W10 ムー 5枚'], ['WAVEの初めのシールド', 'エターナルの50%のシールドは、層のシールドに置き換わる'], ['シールドの量', '1枚目はその敵の最大ライフの3倍(デュラハン3.8倍・ムー4.4倍)。割れるたびに次の1枚が30%ずつ大きくなる。割りきったあとのボスのライフにも同じ倍率(ふつうの敵のライフはそのまま)'], ['割れるたび', '敵の攻撃力 +20%(最後の1枚も。蘇るたびにも+20%)'], ['連撃', 'デュラハンは4枚目が割れたら必殺技が2連撃、ムーは4枚目で2連撃・5枚目で3連撃(合計の威力は同じ。ガードは1枚で1発ずつ止まり、2枚以上で全部止まる)']]);
+    if (difficultyId === COCYTUS_SETTING.id) push('層のシールド', [['蘇り', 'デュラハンは1回・ムーは2回、本体を倒すとライフ全回復・最大ライフ1.5倍で蘇る(ムーの2回目は2.25倍)。シールドは張り直さない'], ['層の数', 'W1・W2の敵 4枚 / W3〜W8の敵(ボスも) 5枚 / W9 デュラハン 5枚 / W10 ムー 5枚'], ['WAVEの初めのシールド', 'エターナルの50%のシールドは、層のシールドに置き換わる'], ['シールドの量', '1枚目はその敵の最大ライフの3倍。WAVE3からは3.9倍(デュラハン4.9倍・ムー5.7倍)。割れるたびに次の1枚が30%ずつ大きくなる。割りきったあとのボスのライフにも同じ倍率(ふつうの敵のライフはそのまま)'], ['割れるたび', '敵の攻撃力 +20%。WAVE3からは +25%(最後の1枚も。蘇るたびにも同じだけ)'], ['連撃', 'デュラハンは4枚目が割れたら必殺技が2連撃、ムーは4枚目で2連撃・5枚目で3連撃(合計の威力は同じ。ガードは1枚で1発ずつ止まり、2枚以上で全部止まる)']]);
+    if (difficultyId === ETERNAL_SETTING.id || difficultyId === INFERNO_SETTING.id || difficultyId === EREBUS_SETTING.id || difficultyId === ACHERON_SETTING.id || difficultyId === COCYTUS_SETTING.id) push('シールドと貫き', [['シールド', 'WAVEの始めに、敵が最大ライフ50%ぶんのシールドをまとう。シールドを割るまで敵のライフは減らない'], ['シールドと距離強化', 'シールドに当てたダメージは、距離強化(間合いのボーナス)に数えない'], ['貫き', '敵の攻撃の一部が丈夫さを無視する（冥府Lvごと 30% / 35% / 40% / 45% / 50%）']]);
   }
   push('カード', [rules.assistCardEffect != null && ['アシストカード効果', specialRulePercent(rules.assistCardEffect)]]);
   push('補正', [rules.waveEnhancement != null && ['WAVE後強化', specialRulePercent(rules.waveEnhancement)], rules.positiveModifier != null && ['＋補正', specialRulePercent(rules.positiveModifier)], rules.negativeModifier != null && ['－補正', specialRulePercent(rules.negativeModifier)], rules.distanceEnhancement != null && ['距離強化', specialRulePercent(rules.distanceEnhancement)]]);
@@ -22548,7 +22668,8 @@ const isHelheimUnlocked = ragnarokClearCount => (Number(ragnarokClearCount) || 0
 const isEternalUnlocked = helheimClearCount => (Number(helheimClearCount) || 0) > 0;
 const isInfernoUnlocked = eternalClearCount => (Number(eternalClearCount) || 0) > 0;
 const isErebusUnlocked = infernoClearCount => (Number(infernoClearCount) || 0) > 0;
-const isCocytusUnlocked = (erebusClearCount, kept = null, cocytusRecord = 0) => (Number(erebusClearCount) || 0) > 0 || normalizeCocytusOpenKept(kept).extreme === true || (Number(cocytusRecord) || 0) > 0;
+const isAcheronUnlocked = erebusClearCount => (Number(erebusClearCount) || 0) > 0;
+const isCocytusUnlocked = (acheronClearCount, kept = null, cocytusRecord = 0) => (Number(acheronClearCount) || 0) > 0 || normalizeCocytusOpenKept(kept).extreme === true || (Number(cocytusRecord) || 0) > 0;
 const COCYTUS_OPEN_KEPT_KEY = 'mh_cocytus_open_kept_v1';
 const normalizeCocytusOpenKept = value => {
   const v = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -22565,6 +22686,22 @@ const buildCocytusOpenKept = (extremeClearCounts, speciesProgress) => {
   return normalizeCocytusOpenKept({
     extreme,
     species
+  });
+};
+const COCYTUS_OPEN_KEPT_2ND_KEY = 'mh_cocytus_open_kept_2nd_v1';
+const buildCocytusOpenKept2nd = (extremeClearCounts, speciesProgress) => {
+  const extreme = (Number(extremeClearCounts?.[EREBUS_SETTING.id]) || 0) > 0;
+  const species = Object.entries(normalizeSpeciesChallengeProgress(speciesProgress).species).filter(([, entry]) => entry?.cleared?.[EREBUS_SETTING.id] === true).map(([id]) => id);
+  return normalizeCocytusOpenKept({
+    extreme,
+    species
+  });
+};
+const mergeCocytusOpenKept = (...list) => {
+  const all = list.map(normalizeCocytusOpenKept);
+  return normalizeCocytusOpenKept({
+    extreme: all.some(k => k.extreme === true),
+    species: all.flatMap(k => k.species)
   });
 };
 const cocytusKeptOpenIdsFor = (kept, speciesId) => normalizeCocytusOpenKept(kept).species.includes(speciesId) ? [COCYTUS_SETTING.id] : [];
@@ -77825,14 +77962,13 @@ function BreederMarketScreen({
       label: 'ダイヤショップ',
       short: 'ダイヤショップ',
       sub: `所持 ${compactCount(gold)}`
-    }, 'big', React.createElement("img", {
-      src: "images/disc-icons/disc-stone-base.PNG",
-      alt: "",
-      draggable: false,
+    }, 'big', React.createElement("span", {
+      "aria-hidden": "true",
       style: {
-        transform: 'scale(1.35)'
+        fontSize: 'clamp(26px,9vw,34px)',
+        lineHeight: 1
       }
-    }))), React.createElement(PlaceRow, {
+    }, MARKET_CURRENCY_META.diamond.emoji))), React.createElement(PlaceRow, {
       cols: shops.length <= 3 ? shops.length : 2
     }, shops.map(x => tile(x, 'small')))));
   })(), marketSection && React.createElement(React.Fragment, null, marketSection !== 'card' && React.createElement(MarketBalanceBar, {
@@ -96590,6 +96726,14 @@ const SHIELD_BADGE_THEME = Object.freeze({
     sub: '#f9a8d4',
     ring: '#c4b5fd'
   }),
+  ACHERON: Object.freeze({
+    title: '🌊 ACHERON',
+    titleColor: '#e0e7ff',
+    titleGlow: '#6366f1',
+    bg: 'linear-gradient(180deg,#1e1b4b,#030712)',
+    sub: '#c7d2fe',
+    ring: '#a5b4fc'
+  }),
   COCYTUS: Object.freeze({
     title: '❄ COCYTUS',
     titleColor: '#cffafe',
@@ -96652,6 +96796,11 @@ const SHIELD_ENTRY_LOOK = Object.freeze({
     glow: '#db2777',
     light: '#f9a8d4',
     dim: 'rgba(20,2,16,.82)'
+  }),
+  ACHERON: Object.freeze({
+    glow: '#6366f1',
+    light: '#e0e7ff',
+    dim: 'rgba(30,27,75,.8)'
   }),
   COCYTUS: Object.freeze({
     glow: '#22d3ee',
@@ -101264,6 +101413,31 @@ const REVIVE_FX_LOOK = Object.freeze({
     bandGlow: 'rgba(219,39,119,.85)',
     bandTitle: '#fce7f3',
     bandShadow: '#2e1065'
+  }),
+  ACHERON: Object.freeze({
+    icon: '🌊',
+    frost: '165,180,252',
+    block: 'linear-gradient(135deg,rgba(224,231,255,.5),rgba(99,102,241,.3) 45%,rgba(30,27,75,.5))',
+    blockEdge: 'rgba(199,210,254,.9)',
+    blockGlow: '0 0 30px rgba(99,102,241,.9),inset 0 0 30px rgba(224,231,255,.5)',
+    sfx: '……ゴポ…ゴポポ…',
+    sfxColor: '#e0e7ff',
+    sfxStroke: '#312e81',
+    sfxGlow: '#6366f1',
+    flash: t => `radial-gradient(circle at 50% 30%,rgba(255,255,255,.97),rgba(165,180,252,${.6 + t * .1}) ${25 + t * 5}%,rgba(30,27,75,${.35 + t * .15}) 80%)`,
+    rings: ['rgba(129,140,248,.95)', 'rgba(224,231,255,.9)', 'rgba(250,204,21,.85)'],
+    shard: 'linear-gradient(135deg,#ffffff,#a5b4fc 50%,#4338ca)',
+    shardGlow: '#818cf8',
+    word: ['SORROW', 'BREAK!!'],
+    bigWord: ['RIVER OF', 'WOE!!'],
+    wordStroke: '#312e81',
+    wordGlow: '0 0 18px #6366f1,0 0 40px #4338ca',
+    wordColor: '#fff',
+    band: 'linear-gradient(90deg,rgba(30,27,75,.97),rgba(67,56,202,.97) 50%,rgba(30,27,75,.97))',
+    bandEdge: '#a5b4fc',
+    bandGlow: 'rgba(99,102,241,.85)',
+    bandTitle: '#e0e7ff',
+    bandShadow: '#1e1b4b'
   })
 });
 function CocytusReviveFx({
@@ -101296,7 +101470,7 @@ function CocytusReviveFx({
   return React.createElement("div", {
     "data-cocytus-revive-fx": stage,
     "data-cocytus-revive-tier": tier,
-    "data-revive-fx-look": rule === 'EREBUS' ? 'EREBUS' : 'COCYTUS',
+    "data-revive-fx-look": REVIVE_FX_LOOK[rule] ? rule : 'COCYTUS',
     className: "pointer-events-none fixed inset-0 overflow-hidden",
     style: {
       zIndex: 91001
@@ -109062,12 +109236,16 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhbt-mark{position:absolute;right:-10px;top:112px;font-size:58px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.03em;color:rgba(255,255,255,.2);white-space:nowrap;transform:rotate(-6deg);pointer-events:none}
 .mhbt-eyebrow{position:relative;font-size:9px;font-weight:900;letter-spacing:.3em;color:rgba(15,23,42,.58)}
 .mhbt-name{position:relative;margin-top:2px;font-weight:900;font-style:italic;line-height:1.12;letter-spacing:.01em}
-.mhbt-sub{position:relative;margin-top:4px;min-height:28px;font-size:10.5px;font-weight:800;line-height:1.35;color:rgba(15,23,42,.72);word-break:keep-all;overflow-wrap:anywhere}
+.mhbt-sub{position:relative;margin-top:4px;min-height:28px;font-size:11px;font-weight:800;line-height:1.35;color:rgba(15,23,42,.72);word-break:keep-all;overflow-wrap:anywhere}
 .mhbt-score{position:relative;margin-top:8px}
 .mhbt-score b{display:block;font-size:30px;line-height:1;font-style:italic;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mhbt-score small{display:block;margin-top:3px;font-size:9.5px;font-weight:900;color:rgba(15,23,42,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhbt-score small{display:block;margin-top:3px;font-size:10px;font-weight:900;color:rgba(15,23,42,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbt-feats{position:relative;display:grid;gap:4px;margin-top:9px}
-.mhbt-feats li{display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9px;font-size:10.5px;font-weight:900;word-break:keep-all;overflow-wrap:anywhere;background:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.mhbt-feats{gap:0}
+.mhbt-score-hero{margin-top:12px}
+.mhbt-score-hero b{font-size:40px}
+.mhbt-feats li{display:flex;align-items:center;min-height:28px;padding:0 2px;font-size:11px;font-weight:900;word-break:keep-all;overflow-wrap:anywhere;border-top:1px solid rgba(15,23,42,.16)}
+.mhbt-feats li:last-child{border-bottom:1px solid rgba(15,23,42,.16)}
 .mhbt-cells{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
 .mhbt-cells>div{border-radius:9px;padding:3px 0;text-align:center;font-size:8.5px;font-weight:900;color:rgba(15,23,42,.62);background:rgba(255,255,255,.38);white-space:nowrap}
 .mhbt-cells b{display:block;font-size:13px;color:#0f172a}
@@ -109085,7 +109263,8 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhbt-tile.dark .mhbt-eyebrow{color:var(--d-eyebrow,rgba(255,255,255,.7))}
 .mhbt-tile.dark .mhbt-sub,.mhbt-tile.dark .mhbt-score small,.mhbt-tile.dark .mhbt-note{color:rgba(255,255,255,.78)}
 .mhbt-tile.dark .mhbt-name{text-shadow:0 0 14px var(--d-ring,transparent),0 2px 0 rgba(0,0,0,.4)}
-.mhbt-tile.dark .mhbt-cells>div,.mhbt-tile.dark .mhbt-feats li{background:rgba(0,0,0,.32);color:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mhbt-tile.dark .mhbt-cells>div{background:rgba(0,0,0,.32);color:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mhbt-tile.dark .mhbt-feats li{color:rgba(255,255,255,.78);border-color:rgba(255,255,255,.18)}
 .mhbt-tile.dark .mhbt-cells b{color:#fff}
 .mhbt-tile.dark .mhbt-reward{background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 .mhbt-tile.dark .mhbt-pb{color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
@@ -109104,13 +109283,14 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhbt-d-NIGHTMARE{--d-name:#c7d2fe;--d-bg:radial-gradient(90% 55% at 50% 0%,rgba(129,140,248,.45),transparent 62%),linear-gradient(160deg,#1e1b4b,#0b0a24 60%,#020210);--d-mark:rgba(165,180,252,.22);--d-shine:2.4s;--d-ring:#818cf8;--d-ringw:4px;--d-eyebrow:#c7d2fe;--d-go:#c7d2fe}
 .mhbt-d-CHAOS{--d-name:#fbcfe8;--d-bg:radial-gradient(70% 50% at 15% 10%,rgba(236,72,153,.55),transparent 65%),radial-gradient(70% 50% at 90% 95%,rgba(34,211,238,.5),transparent 65%),linear-gradient(160deg,#1a0420,#05010a);--d-mark:rgba(255,255,255,.18);--d-shine:2.1s;--d-ring:#f472b6;--d-ringw:4px;--d-eyebrow:#a5f3fc;--d-go:#fbcfe8}
 .mhbt-d-ULTIMATE{--d-name:#f1f5f9;--d-bg:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.35),transparent 60%),linear-gradient(160deg,#334155,#0f172a 55%,#000);--d-mark:rgba(255,255,255,.22);--d-shine:1.9s;--d-ring:#f8fafc;--d-ringw:4px;--d-eyebrow:#e2e8f0;--d-sheen:rgba(255,255,255,.55);--d-go:#e2e8f0}
-.mhbt-d-INFINITY,.mhbt-d-GOD,.mhbt-d-RAGNAROK,.mhbt-d-HELHEIM,.mhbt-d-ETERNAL,.mhbt-d-INFERNO,.mhbt-d-EREBUS,.mhbt-d-COCYTUS{--d-name:#fef08a;--d-name:#99f6e4;--d-deep:rgba(250,204,21,.25);--d-bg:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 75%,#fff,transparent),radial-gradient(90% 60% at 50% 0%,rgba(250,204,21,.4),transparent 60%),linear-gradient(160deg,#0c1445,#020617 60%,#000);--d-mark:rgba(253,224,71,.24);--d-shine:1.7s;--d-ring:#facc15;--d-ringw:5px;--d-eyebrow:#fde68a;--d-sheen:rgba(253,224,71,.5);--d-go:#fde68a}
+.mhbt-d-INFINITY,.mhbt-d-GOD,.mhbt-d-RAGNAROK,.mhbt-d-HELHEIM,.mhbt-d-ETERNAL,.mhbt-d-INFERNO,.mhbt-d-EREBUS,.mhbt-d-ACHERON,.mhbt-d-COCYTUS{--d-name:#fef08a;--d-name:#99f6e4;--d-deep:rgba(250,204,21,.25);--d-bg:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 75%,#fff,transparent),radial-gradient(90% 60% at 50% 0%,rgba(250,204,21,.4),transparent 60%),linear-gradient(160deg,#0c1445,#020617 60%,#000);--d-mark:rgba(253,224,71,.24);--d-shine:1.7s;--d-ring:#facc15;--d-ringw:5px;--d-eyebrow:#fde68a;--d-sheen:rgba(253,224,71,.5);--d-go:#fde68a}
 .mhbt-d-GOD{--d-name:#fffbeb;--d-bg:radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.55),transparent 55%),radial-gradient(80% 50% at 50% 100%,rgba(250,204,21,.45),transparent 65%),linear-gradient(160deg,#78350f,#1c1003 55%,#000);--d-ring:#fff7d6;--d-ringw:6px;--d-shine:1.5s;--d-sheen:rgba(255,255,255,.7);--d-mark:rgba(255,247,214,.28)}
 .mhbt-d-RAGNAROK{--d-name:#fed7aa;--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(239,68,68,.75),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(250,204,21,.45),transparent 65%),linear-gradient(170deg,#3b0505,#120000 55%,#000);--d-ring:#f59e0b;--d-ringw:6px;--d-shine:1.3s;--d-sheen:rgba(254,215,170,.65);--d-mark:rgba(252,165,165,.28);--d-eyebrow:#fed7aa;--d-go:#fed7aa}
 .mhbt-d-HELHEIM{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(45,212,191,.55),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(167,139,250,.45),transparent 65%),linear-gradient(170deg,#042f2e,#020617 55%,#000);--d-ring:#5eead4;--d-ringw:6px;--d-shine:1.2s;--d-sheen:rgba(204,251,241,.6);--d-mark:rgba(153,246,228,.26);--d-eyebrow:#99f6e4;--d-go:#ccfbf1}
 .mhbt-d-ETERNAL{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(236,72,153,.55),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(249,168,212,.45),transparent 65%),linear-gradient(170deg,#3b0a2a,#12030d 55%,#000);--d-ring:#f9a8d4;--d-ringw:6px;--d-shine:1.1s;--d-sheen:rgba(252,231,243,.6);--d-mark:rgba(249,168,212,.26);--d-eyebrow:#f9a8d4;--d-go:#fce7f3}
 .mhbt-d-INFERNO{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(249,115,22,.6),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(253,186,116,.45),transparent 65%),linear-gradient(170deg,#431407,#120502 55%,#000);--d-ring:#fdba74;--d-ringw:6px;--d-shine:1.0s;--d-sheen:rgba(255,237,213,.6);--d-mark:rgba(253,186,116,.28);--d-eyebrow:#fdba74;--d-go:#ffedd5}
 .mhbt-d-EREBUS{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(219,39,119,.55),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(244,114,182,.45),transparent 65%),linear-gradient(170deg,#500724,#14020a 55%,#000);--d-ring:#f9a8d4;--d-ringw:6px;--d-shine:0.95s;--d-sheen:rgba(252,231,243,.6);--d-mark:rgba(249,168,212,.3);--d-eyebrow:#f9a8d4;--d-go:#fce7f3;--d-name:#fbcfe8}
+.mhbt-d-ACHERON{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(99,102,241,.55),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(165,180,252,.45),transparent 65%),linear-gradient(170deg,#1e1b4b,#030712 55%,#000);--d-ring:#a5b4fc;--d-ringw:6px;--d-shine:0.95s;--d-sheen:rgba(224,231,255,.6);--d-mark:rgba(165,180,252,.3);--d-eyebrow:#a5b4fc;--d-go:#e0e7ff;--d-name:#c7d2fe}
 .mhbt-d-COCYTUS{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(103,232,249,.5),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(224,242,254,.45),transparent 65%),linear-gradient(170deg,#082f49,#020617 55%,#000);--d-ring:#a5f3fc;--d-ringw:6px;--d-shine:0.9s;--d-sheen:rgba(240,249,255,.65);--d-mark:rgba(165,243,252,.3);--d-eyebrow:#a5f3fc;--d-go:#e0f2fe}
 @keyframes mhbtRainbow{from{background-position:0% 0}to{background-position:300% 0}}
 @media (prefers-reduced-motion:reduce){.mhbt-tile::after,.mhbt-d-Legend::before{animation:none!important}}
@@ -115968,7 +116148,7 @@ const rhythmAssistSessionWakeChanceOf = id => {
   } catch (_) {
     lv = 1;
   }
-  const max = typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1;
+  const max = Math.min(30, typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1);
   return rhythmAssistSessionWakeChance({
     nightOwl: bed < 12,
     bondLevel: lv,
@@ -199933,7 +200113,7 @@ const assistantChatMonsterIds = (text, prevUserText) => {
   return out.slice(0, ASSISTANT_CHAT_MONSTER_MAX);
 };
 const ASSISTANT_CHAT_RANKING_TOPIC = /ランキング|ランク(?:イン|上位)|順位|何位|なんい|[0-9０-９一二三四五]+位|トップ|上位|首位|[一1]番(?:上|強い|高い)|いちばん(?:上|強い|高い)/;
-const ASSISTANT_CHAT_RANKING_MAX = 21;
+const ASSISTANT_CHAT_RANKING_MAX = 22;
 const ASSISTANT_CHAT_RANKING_PREV = 2;
 const ASSISTANT_CHAT_RANKING_EXTREME_WORD = /エクストリーム|極限/;
 const ASSISTANT_CHAT_RANKING_UNDERWORLD_WORD = /冥界/;
@@ -202699,7 +202879,7 @@ function AssistantPeerMap({
   const pairs = [];
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.push([ids[i], ids[j]]);
   const levels = typeof ASSISTANT_PEER_BOND_LEVELS !== 'undefined' ? ASSISTANT_PEER_BOND_LEVELS : [];
-  const lineColor = lv => lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
+  const lineColor = lv => lv >= 11 ? '#f0abfc' : lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
   const rows = pairs.map(([a, b]) => ({
     a,
     b,
@@ -202725,7 +202905,7 @@ function AssistantPeerMap({
     className: "text-[11.5px] font-black text-slate-100"
   }, "線の見方(太さ・色=友情Lv。数字は Lv)"), React.createElement("div", {
     className: "mt-1 flex flex-wrap gap-1"
-  }, [['Lv3', '#93c5fd', 3], ['Lv4', '#c4b5fd', 4], ['Lv5〜6', '#f9a8d4', 5], ['Lv7〜8', '#fcd34d', 7], ['Lv9〜', '#fde68a', 9]].map(([t, c, n]) => React.createElement("span", {
+  }, [['Lv3', '#93c5fd', 3], ['Lv4', '#c4b5fd', 4], ['Lv5〜6', '#f9a8d4', 5], ['Lv7〜8', '#fcd34d', 7], ['Lv9〜10', '#fde68a', 9], ['Lv11〜', '#f0abfc', 11]].map(([t, c, n]) => React.createElement("span", {
     key: t,
     className: "inline-flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-black text-slate-100"
   }, React.createElement("i", {
@@ -202781,7 +202961,7 @@ function AssistantPeerMap({
     x2: pos[x.b].x,
     y2: pos[x.b].y,
     stroke: lineColor(x.lv),
-    strokeWidth: Math.min(10, x.lv * 0.9),
+    strokeWidth: Math.min(12, x.lv * 0.8),
     strokeLinecap: "round",
     opacity: "0.85"
   }))), ids.map(id => {
@@ -213456,7 +213636,7 @@ function AssistantLifeRoomTypedCheki({
     note: `1番新しい日 ${String(days[days.length - 1]).slice(5).replace('-', '/')}`
   }));
 }
-const ASSISTANT_LIFE_FRIEND_LINE = lv => lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
+const ASSISTANT_LIFE_FRIEND_LINE = lv => lv >= 11 ? '#f0abfc' : lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
 const assistantLifeFriendStep = (st, a, b) => {
   const pts = typeof assistantPeerPoints === 'function' ? assistantPeerPoints(st, a, b) : 0;
   const lv = typeof assistantPeerLevelOf === 'function' ? assistantPeerLevelOf(pts) : 1;
@@ -213967,14 +214147,6 @@ function AssistantLifeMasmonTyped({
   const lv = bondLvOf ? Number(bondLvOf(cur)) : NaN;
   const nextLine = !waitNext ? null : Number.isFinite(lv) && waitNext.welcome > lv ? `🔒 あと仲良し度 ${waitNext.welcome - lv}Lv で、${nameOf(cur)}が次のマスモンを迎えます` : `💗 ${nameOf(cur)}が次のマスモンを迎えられます(「見る」から)`;
   const nowText = info && info.today ? `🔥 今日は${info.today.kind || '修行'}${info.today.main ? `(${info.today.main})` : ''}` : info && info.last ? `📒 前の修行: ${info.last.nick}` : '';
-  const nw = x => React.createElement("span", {
-    className: "alu-nw",
-    style: {
-      display: 'block',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis'
-    }
-  }, x);
   const short = typeof window !== 'undefined' && window.innerHeight < 500;
   const cheer = () => {
     const pts = () => {
@@ -214002,7 +214174,6 @@ function AssistantLifeMasmonTyped({
     });
   };
   const canCheer = !!(info && info.canCheer);
-  const goSub = canCheer ? `技の熟練 +1・💗 仲良し度 · 今日あと${info.left}回` : '育ち方・編成・デッキ・好み';
   const cheerWhy = !canCheer && info && info.why ? `📣 応援は、${info.why.replace(/^モンヒロバトルにいるときにできます$/, `${nameOf(cur)}がモンヒロバトルにいるときにできます`)}` : '';
   const resultNode = result ? React.createElement("div", {
     "data-assistant-life-masmon-result": true
@@ -214034,16 +214205,39 @@ function AssistantLifeMasmonTyped({
     onMasmon: () => setProfileId(null),
     onClose: () => setProfileId(null)
   }) : null);
-  return frame(React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "alu-card",
-    "data-assistant-life-masmon-who": true,
+  const owner = typeof assistantById === 'function' ? assistantById(cur) : null;
+  const tall = typeof window !== 'undefined' && window.innerHeight >= 740 && window.innerWidth < ALU_WIDE_MIN;
+  const picBox = short ? 76 : tall ? 'min(58vw, 236px)' : 'min(42vw, 168px)';
+  const bare = x => String(x || '').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+  const barsNode = React.createElement("div", {
+    className: "alu-mm-bars",
+    "data-assistant-life-masmon-bars": true,
+    style: short ? {
+      gridTemplateColumns: '1fr 1fr 1fr',
+      marginTop: 4
+    } : undefined
+  }, bars.map(([k, label, v]) => React.createElement("div", {
+    key: k
+  }, label, React.createElement("i", null, React.createElement("b", {
     style: {
-      flex: 'none',
-      display: 'flex',
-      justifyContent: 'space-between',
-      gap: 4,
-      overflowX: 'auto'
+      width: `${Math.round(v * 100)}%`
     }
+  })))));
+  return frame(React.createElement(React.Fragment, null, React.createElement("style", null, `.alu-mm-who{flex:none;display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.alu-mm-who::-webkit-scrollbar{display:none}
+.alu-mm-who button{flex:none;width:44px;height:44px;border-radius:50%;padding:0;overflow:hidden;background:#312e5a;border:2px solid #475569}
+.alu-mm-who button[aria-pressed="true"]{border-color:#fde047;box-shadow:0 0 0 2px #fde04766}
+.alu-mm-hero{flex:none;display:flex;gap:12px;align-items:flex-start}
+.alu-mm-pic{position:relative;flex:none;border-radius:16px;border:2px solid #4c4580;background:#262250;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible;box-shadow:0 3px 0 #0c1020}
+.alu-mm-pic .own{position:absolute;right:-6px;bottom:-6px;border-radius:50%;box-shadow:0 0 0 2px #1e1a36}
+.alu-mm-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}
+.alu-mm-bars>div{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap}
+.alu-mm-bars i{flex:1;height:6px;border-radius:3px;background:#3b3566;overflow:hidden}
+.alu-mm-bars b{display:block;height:100%;background:#fb923c}
+.alu-mm-more{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.alu-mm-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}`), React.createElement("div", {
+    className: "alu-mm-who",
+    "data-assistant-life-masmon-who": true
   }, list.map(id => React.createElement("button", {
     key: id,
     type: "button",
@@ -214053,21 +214247,10 @@ function AssistantLifeMasmonTyped({
     onClick: () => {
       setSel(id);
       setResult(null);
-    },
-    style: {
-      flex: 'none',
-      width: 40,
-      height: 40,
-      borderRadius: '50%',
-      padding: 0,
-      overflow: 'hidden',
-      background: '#312e5a',
-      border: id === cur ? '2px solid #fde047' : '2px solid #475569',
-      boxShadow: id === cur ? '0 0 0 3px #fde04755' : 'none'
     }
   }, typeof AssistantFace === 'function' && assistantById(id) ? React.createElement(AssistantFace, {
     who: assistantById(id),
-    size: 36
+    size: 40
   }) : null))), React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-masmon-card": t.monster,
@@ -214075,152 +214258,115 @@ function AssistantLifeMasmonTyped({
       flex: 'none'
     }
   }, React.createElement("div", {
-    style: {
-      display: 'flex',
-      gap: 10,
-      alignItems: 'center'
-    }
+    className: "alu-mm-hero",
+    style: tall ? {
+      flexDirection: 'column',
+      alignItems: 'center',
+      textAlign: 'center'
+    } : undefined
   }, React.createElement("button", {
     type: "button",
+    className: "alu-mm-pic",
     "aria-label": `${t.nick}を詳しく見る`,
     onClick: () => onSheet && onSheet(cur),
     style: {
-      flex: 'none',
-      width: short ? 84 : 112,
-      height: short ? 84 : 112,
-      borderRadius: 14,
-      border: 0,
-      padding: 0,
-      background: 'radial-gradient(circle,#3b3566,#1e1b3a)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      overflow: 'hidden'
+      width: picBox,
+      height: picBox
     }
   }, typeof AssistantMasmonPic === 'function' ? React.createElement(AssistantMasmonPic, {
     t: t,
-    size: short ? 76 : 100
-  }) : null), React.createElement("div", {
+    size: short ? 70 : tall ? 212 : 150
+  }) : null, owner && typeof AssistantFace === 'function' ? React.createElement("span", {
+    className: "own",
+    "aria-hidden": "true"
+  }, React.createElement(AssistantFace, {
+    who: owner,
+    size: tall ? 44 : 32,
+    accent: owner.accent
+  })) : null), React.createElement("div", {
     style: {
       flex: 1,
-      minWidth: 0
+      minWidth: 0,
+      width: tall ? '100%' : undefined
     }
   }, React.createElement("div", {
+    className: "alu-n",
+    style: {
+      color: '#f9a8d4',
+      fontWeight: 900
+    }
+  }, nameOf(cur), "のマスモン"), React.createElement("div", {
     className: "alu-h",
     style: {
-      margin: 0,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 6,
-      overflow: 'hidden'
+      margin: '2px 0 0',
+      fontSize: tall ? 22 : 18,
+      lineHeight: 1.2,
+      overflowWrap: 'anywhere'
     }
-  }, React.createElement("span", {
-    className: "alu-nw",
+  }, t.nick), React.createElement("div", {
+    className: "alu-n",
     style: {
-      overflow: 'hidden',
-      textOverflow: 'ellipsis'
+      marginTop: 2,
+      ...JA_WRAP_STYLE
     }
-  }, t.nick), React.createElement("span", {
-    className: "alu-chip"
-  }, nameOf(cur), "のマスモン")), nw(React.createElement("span", {
-    className: "alu-n"
-  }, m ? m.name : '', " · Lv.", t.lv, " · ", t.grow)), nowText ? nw(React.createElement("span", {
-    className: "alu-t"
-  }, nowText)) : null, React.createElement("div", {
+  }, jaWrap(`${m ? m.name : ''} Lv.${t.lv}`), tall || short ? '・' : React.createElement("br", null), jaWrap(String(t.grow || ''))), nowText ? React.createElement("div", {
+    className: "alu-t",
     style: {
-      display: 'grid',
-      gridTemplateColumns: short ? '1fr 1fr 1fr' : '1fr 1fr',
-      gap: '2px 10px',
-      marginTop: 4
+      marginTop: 4,
+      ...JA_WRAP_STYLE
+    }
+  }, jaWrap(bare(nowText))) : null, short ? barsNode : null)), short ? null : barsNode), React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      flex: 'none'
     },
-    "data-assistant-life-masmon-bars": true
-  }, bars.map(([k, label, v]) => React.createElement("div", {
-    key: k,
-    className: "alu-n alu-nw",
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 4
-    }
-  }, label, React.createElement("i", {
-    style: {
-      flex: 1,
-      height: 5,
-      borderRadius: 3,
-      background: '#3b3566',
-      overflow: 'hidden'
-    }
-  }, React.createElement("b", {
-    style: {
-      display: 'block',
-      height: '100%',
-      width: `${Math.round(v * 100)}%`,
-      background: 'linear-gradient(90deg,#fde68a,#fb923c)'
-    }
-  })))))))), React.createElement(AluGo, {
+    "data-alu-go": true,
     "data-assistant-life-masmon-go": true,
-    onClick: canCheer ? cheer : () => onSheet && onSheet(cur)
-  }, React.createElement("span", {
+    onClick: canCheer ? cheer : () => onSheet && onSheet(cur),
+    gain: canCheer ? `あと${info.left}回` : ''
+  }, canCheer ? `${t.nick}を応援する` : `${nameOf(cur)}のマスモンを見る`), cheerWhy ? React.createElement("div", {
+    className: "alu-n",
     style: {
-      display: 'block',
-      minWidth: 0
-    }
-  }, nw(canCheer ? `📣 ${t.nick}を応援する` : `👀 ${nameOf(cur)}のマスモンを見る`), React.createElement("span", {
-    className: "alu-t alu-nw",
-    style: {
-      display: 'block',
-      color: 'inherit'
-    }
-  }, goSub))), cheerWhy ? React.createElement("div", {
-    className: "alu-n alu-nw",
-    style: {
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      marginTop: -4
+      marginTop: -2,
+      ...JA_WRAP_STYLE
     },
     "data-assistant-life-masmon-why": true
-  }, cheerWhy) : null, nextLine ? React.createElement("div", {
-    className: "alu-n alu-nw",
-    style: {
-      overflow: 'hidden',
-      textOverflow: 'ellipsis'
-    },
+  }, jaWrap(bare(cheerWhy))) : null, nextLine ? React.createElement("div", {
+    className: "alu-n",
+    style: JA_WRAP_STYLE,
     "data-assistant-life-masmon-next": true
-  }, nextLine) : null, React.createElement("div", {
-    className: "alu-card"
-  }, typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function' ? React.createElement(AluRow, {
-    pic: "📒",
-    text: "育成ノート",
-    note: nw('予定を組む・疲れとストレス・記録'),
-    action: React.createElement(AluBtn, {
+  }, jaWrap(bare(nextLine))) : null, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
+    "data-assistant-life-masmon-open": "sheet",
+    onClick: () => onSheet && onSheet(cur),
+    gain: `${team.length}体${waiting.length ? `・まだ${waiting.length}体` : ''}`
+  }, "育ち方・編成・デッキ"), (() => {
+    const more = [typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function' ? React.createElement(PlateButton, {
+      key: "note",
+      thin: true,
       "data-assistant-life-masmon-open": "note",
       onClick: () => assistantMasmonNoteOpen(cur)
-    }, "見る")
-  }) : null, React.createElement(AluRow, {
-    pic: "⚔️",
-    text: "育ち方・編成・デッキ・好み",
-    note: nw(`${nameOf(cur)}のマスモン${team.length}体${waiting.length ? `・まだ${waiting.length}体` : ''}`),
-    action: React.createElement(AluBtn, {
-      "data-assistant-life-masmon-open": "sheet",
-      onClick: () => onSheet && onSheet(cur)
-    }, "開く")
-  }), p.v2 && waiting.length && typeof AssistantMasmonAskSheet === 'function' ? React.createElement(AluRow, {
-    pic: "💡",
-    text: "次に迎えてほしいマスモンを伝える",
-    note: nw(`${nameOf(cur)}が迎えるときの参考にします`),
-    action: React.createElement(AluBtn, {
+    }, "育成ノート") : null, p.v2 && waiting.length && typeof AssistantMasmonAskSheet === 'function' ? React.createElement(PlateButton, {
+      key: "ask",
+      thin: true,
       "data-assistant-life-masmon-open": "ask",
       onClick: () => setAsk(true)
-    }, "伝える")
-  }) : null, typeof AssistantLifeProfileSheet === 'function' && giftSt ? React.createElement(AluRow, {
-    pic: "📖",
-    text: `${nameOf(cur)}のこと`,
-    note: nw('助手の紹介・ひとこと'),
-    action: React.createElement(AluBtn, {
+    }, "迎えてほしい") : null, typeof AssistantLifeProfileSheet === 'function' && giftSt ? React.createElement(PlateButton, {
+      key: "profile",
+      thin: true,
       "data-assistant-life-masmon-open": "profile",
       onClick: () => setProfileId(cur)
-    }, "見る")
-  }) : null)), overlay);
+    }, `${nameOf(cur)}のこと`) : null].filter(Boolean);
+    return more.length ? React.createElement("div", {
+      className: "alu-mm-more",
+      style: {
+        '--n': more.length
+      }
+    }, more) : null;
+  })()), overlay);
 }
 const ASSISTANT_LIFE_MAP_ORDER = Object.freeze(['ranch', 'temple', 'market', 'battle', 'home', 'studio', 'cardroom', 'hill', 'library', 'cafe', 'garden', 'plaza']);
 const ASSISTANT_LIFE_MAP_TOWN_ONLY = Object.freeze(['hill', 'library', 'cafe', 'garden', 'plaza']);
@@ -218436,8 +218582,13 @@ function assistantLifePeerNextOpens(a, b, nextLv) {
   const out = [];
   try {
     const key = [a, b].sort().join('-');
-    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : [])].filter(t => t && Array.isArray(t.pair) && t.pair.length === 2 && [...t.pair].sort().join('-') === key);
+    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(() => {
+      const x = typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : null;
+      return x ? [...(x.events || []), ...(x.quarrels || [])] : [];
+    })()].filter(t => t && Array.isArray(t.pair) && t.pair.length === 2 && [...t.pair].sort().join('-') === key);
     if (nextLv === 3) out.push('関係図で線がつながる');
+    if (nextLv === 11) out.push('関係図の線の色が変わる');
+    if ((typeof ASSISTANT_PEER_PHOTOS !== 'undefined' ? ASSISTANT_PEER_PHOTOS : []).some(ph => ph && ph.lv === nextLv)) out.push('ツーショット写真');
     if (all.some(t => t.special && (t.lv || 5) === nextLv)) out.push('✦ 特別なお話');
     if (all.some(t => !t.special && t.kind !== 'quarrel' && t.kind !== 'makeup' && (t.lv || 1) === nextLv)) out.push('新しい掛け合い');
   } catch (_) {
@@ -332008,8 +332159,10 @@ function MonsterHeroGame() {
   const infernoClearCount = extremeClearCounts[INFERNO_SETTING.id] || 0;
   const erebusUnlocked = useMemo(() => isErebusUnlocked(infernoClearCount), [infernoClearCount]);
   const erebusClearCount = extremeClearCounts[EREBUS_SETTING.id] || 0;
+  const acheronUnlocked = useMemo(() => isAcheronUnlocked(erebusClearCount), [erebusClearCount]);
+  const acheronClearCount = extremeClearCounts[ACHERON_SETTING.id] || 0;
   const cocytusRecord = (extremeClearCounts[COCYTUS_SETTING.id] || 0) + (extremeBestScores[COCYTUS_SETTING.id] || 0);
-  const cocytusUnlocked = useMemo(() => isCocytusUnlocked(erebusClearCount, cocytusOpenKept, cocytusRecord), [erebusClearCount, cocytusOpenKept, cocytusRecord]);
+  const cocytusUnlocked = useMemo(() => isCocytusUnlocked(acheronClearCount, cocytusOpenKept, cocytusRecord), [acheronClearCount, cocytusOpenKept, cocytusRecord]);
   const underworldUnlocked = useMemo(() => isUnderworldUnlocked(eternalClearCount), [eternalClearCount]);
   const [underworldIntroDone, setUnderworldIntroDone] = useState(false);
   useEffect(() => {
@@ -335895,16 +336048,20 @@ function MonsterHeroGame() {
       setExtremeBestScores(loadedExtremeScores);
       setExtremeClearCounts(loadedExtremeClears);
       const loadedClassicSpeciesProgress = normalizeSpeciesChallengeProgress(await storeGet(SPECIES_CHALLENGE_PROGRESS_KEY, null, false));
-      try {
-        const keptRaw = await storeGet(COCYTUS_OPEN_KEPT_KEY, null, false);
-        if (keptRaw && typeof keptRaw === 'object' && !Array.isArray(keptRaw)) setCocytusOpenKept(normalizeCocytusOpenKept(keptRaw));else {
-          const kept = buildCocytusOpenKept(loadedExtremeClears, loadedClassicSpeciesProgress);
-          setCocytusOpenKept(kept);
-          await storeSet(COCYTUS_OPEN_KEPT_KEY, kept, false);
+      const loadCocytusKept = async (key, build) => {
+        try {
+          const raw = await storeGet(key, null, false);
+          if (raw && typeof raw === 'object' && !Array.isArray(raw)) return normalizeCocytusOpenKept(raw);
+          const kept = build(loadedExtremeClears, loadedClassicSpeciesProgress);
+          await storeSet(key, kept, false);
+          return kept;
+        } catch (e) {
+          return build(loadedExtremeClears, loadedClassicSpeciesProgress);
         }
-      } catch (e) {
-        setCocytusOpenKept(buildCocytusOpenKept(loadedExtremeClears, loadedClassicSpeciesProgress));
-      }
+      };
+      const keptV1 = await loadCocytusKept(COCYTUS_OPEN_KEPT_KEY, buildCocytusOpenKept);
+      const kept2nd = await loadCocytusKept(COCYTUS_OPEN_KEPT_2ND_KEY, buildCocytusOpenKept2nd);
+      setCocytusOpenKept(mergeCocytusOpenKept(keptV1, kept2nd));
       setSpeciesProgressByMode({
         [BATTLE_MODE_SPECIES_CHALLENGE]: loadedClassicSpeciesProgress,
         [BATTLE_MODE_TACTICS_SPECIES]: normalizeSpeciesChallengeProgress(await storeGet(TACTICS_SPECIES_CHALLENGE_PROGRESS_KEY, null, false))
@@ -353277,6 +353434,22 @@ function MonsterHeroGame() {
     emoji: "🏆",
     lines: ['記録はまだありません', 'このモードを遊ぶと、ここに記録が並びます']
   });
+  const levelRankingEmpty = React.createElement("div", {
+    "data-level-rank-empty": true,
+    className: "flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center"
+  }, MOCCHI_IMG ? React.createElement("img", {
+    src: MOCCHI_IMG,
+    alt: "",
+    draggable: false,
+    className: "h-[240px] w-[240px] object-contain",
+    style: {
+      maxHeight: "32vh"
+    }
+  }) : null, React.createElement("span", {
+    className: "block text-[16px] font-black text-white"
+  }, "まだだれも載っていません"), React.createElement("span", {
+    className: "block text-[13px] font-bold text-slate-300"
+  }, "モンヒロバトルを遊ぶと、ここに載ります"));
   const renderScoreRankingBody = (mode = BATTLE_MODE_CHALLENGE) => {
     const isExtreme = mode === EXTREME_MODE.id;
     const keyOf = diff => rankingDifficultyKey(isExtremeDifficultyId(diff) && !isTacticsMode(mode) ? rankingDifficultyForMode(EXTREME_MODE.id, diff) : rankingDifficultyForMode(mode, diff));
@@ -353423,7 +353596,7 @@ function MonsterHeroGame() {
       className: "text-center text-[9px] text-amber-300"
     }, status.error), breederRanking.map(renderBreederRankingEntry), breederRanking.length === 0 && (status.loading ? React.createElement("div", {
       className: "text-center text-slate-400 py-8"
-    }, "Loading...") : status.error && !status.fetched ? rankingRetryButton(() => loadRankings(null, true, true, 'breeder')) : rankingEmptyText));
+    }, "Loading...") : status.error && !status.fetched ? rankingRetryButton(() => loadRankings(null, true, true, 'breeder')) : levelRankingEmpty));
   };
   const renderBondRankingBody = () => React.createElement(React.Fragment, null, React.createElement("div", {
     className: "flex gap-1 overflow-x-auto pb-1.5 shrink-0"
@@ -353445,7 +353618,7 @@ function MonsterHeroGame() {
     className: "text-center text-[9px] text-amber-300"
   }, bondRankingError), bondRanking.map(renderBondRankingEntry), bondRanking.length === 0 && (bondRankingLoading && !bondRankingData ? React.createElement("div", {
     className: "text-center text-slate-400 py-8"
-  }, "Loading...") : bondRankingError && !bondRankingData ? rankingRetryButton(() => loadRankings(null, true, true, 'bond')) : rankingEmptyText)));
+  }, "Loading...") : bondRankingError && !bondRankingData ? rankingRetryButton(() => loadRankings(null, true, true, 'bond')) : levelRankingEmpty)));
   const renderPowerRankingBody = () => React.createElement(React.Fragment, null, React.createElement("div", {
     className: "flex gap-1 overflow-x-auto pb-1.5 shrink-0"
   }, [{
@@ -353466,7 +353639,7 @@ function MonsterHeroGame() {
     className: "text-center text-[9px] text-amber-300"
   }, bondRankingError), powerRanking.map(renderPowerRankingEntry), powerRanking.length === 0 && (bondRankingLoading && !bondRankingData ? React.createElement("div", {
     className: "text-center text-slate-400 py-8"
-  }, "Loading...") : bondRankingError && !bondRankingData ? rankingRetryButton(() => loadRankings(null, true, true, 'bond')) : rankingEmptyText), powerRanking.length > 0 && React.createElement("p", {
+  }, "Loading...") : bondRankingError && !bondRankingData ? rankingRetryButton(() => loadRankings(null, true, true, 'bond')) : levelRankingEmpty), powerRanking.length > 0 && React.createElement("p", {
     className: "rounded-xl border border-white/10 bg-slate-900/60 p-3 text-center text-[9px] leading-relaxed text-slate-400"
   }, "総合力は、その記録を出したときの値をそのまま並べています。育て方が記録に残る前の古い記録は載りません。")));
   if (bootPhase === 'TITLE') return React.createElement(React.Fragment, null, React.createElement("main", {
@@ -355568,11 +355741,8 @@ function MonsterHeroGame() {
         role: "tab",
         "aria-selected": systemRankTab === key,
         onClick: () => openSystemRank(key),
-        className: `mhbs-tab text-[11px] active:scale-95 ${systemRankTab === key ? 'on' : ''}`
-      }, React.createElement("span", {
-        "aria-hidden": "true",
-        className: "mr-0.5"
-      }, "🏆"), label))), React.createElement("div", {
+        className: `mhbs-tab !min-h-[44px] text-[11px] active:scale-95 ${systemRankTab === key ? 'on' : ''}`
+      }, label))), React.createElement("div", {
         className: "shrink-0 w-full mb-2"
       }, React.createElement(AssistantBubble, {
         scene: "ranking",
@@ -355585,7 +355755,7 @@ function MonsterHeroGame() {
         className: "flex-1 min-h-0 flex flex-col"
       }, renderPowerRankingBody()), React.createElement("p", {
         className: "shrink-0 pt-1.5 text-center text-[10px] font-bold text-slate-300/80"
-      }, "モードごとの記録は、それぞれのモードの「ランキング」から見られます")), !systemRankTab && React.createElement("div", {
+      }, "モードごとの記録は、各モードの「ランキング」へ")), !systemRankTab && React.createElement("div", {
         className: `relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto landscape:flex-row landscape:overflow-hidden ${assistShown ? '' : 'portrait:justify-center'}`
       }, assistShown && battleSelectAssist.modeSelectArt ? React.createElement("div", {
         "data-battle-system-art-floor": true,
@@ -355764,16 +355934,18 @@ function MonsterHeroGame() {
           loadRankings(null, true, false, key === 'power' ? 'bond' : key);
         },
         "aria-label": key === 'mode' ? 'モード選択' : `${label}ランキング`,
-        className: `mhbs-tab text-[9px] leading-tight active:scale-95 disabled:opacity-40 ${modeSelectTab === key ? 'on' : ''}`,
+        className: `mhbs-tab text-[11px] leading-tight active:scale-95 disabled:opacity-40 ${modeSelectTab === key ? 'on' : ''}`,
         style: JA_WRAP_STYLE
-      }, key !== 'mode' && React.createElement("span", {
-        "aria-hidden": "true",
-        className: "mr-0.5"
-      }, "🏆"), jaWrap(label)))), modeSelectTab === 'mode' && React.createElement("div", {
+      }, key === 'breeder' ? React.createElement(React.Fragment, null, React.createElement("span", {
+        className: "inline-block"
+      }, "ブリーダー"), React.createElement("span", {
+        className: "inline-block"
+      }, "Lv")) : jaWrap(label)))), modeSelectTab === 'mode' && React.createElement("div", {
         className: "flex-1 min-h-0 flex flex-col overflow-y-auto mh-scroll"
       }, React.createElement("div", {
-        className: "mhbs-hint mt-auto mb-1 shrink-0"
-      }, "左右にスワイプしてモードを選ぶ"), React.createElement("div", {
+        "aria-hidden": "true",
+        className: "mt-auto"
+      }), React.createElement("div", {
         className: `relative shrink-0${battleTutorialSpotClass('modeCards')}`
       }, React.createElement("button", {
         "aria-label": "前のモード",
@@ -355819,34 +355991,24 @@ function MonsterHeroGame() {
           style: {
             '--acc': m.color
           }
-        }, React.createElement("span", {
-          "aria-hidden": "true",
-          className: "mhbt-mark"
-        }, String(m.id).replace(/([A-Z])/g, ' $1').toUpperCase()), React.createElement("div", {
-          className: "mhbt-eyebrow"
-        }, "BATTLE MODE"), React.createElement("h3", {
+        }, React.createElement("h3", {
           className: `mhbt-name truncate ${(m.cardLabel || m.label).length >= 10 ? 'text-[16px]' : (m.cardLabel || m.label).length >= 7 ? 'text-[19px]' : 'text-[23px]'}`
-        }, React.createElement("span", {
-          "aria-hidden": "true",
-          className: "not-italic"
-        }, m.emoji), " ", m.cardLabel || m.label), React.createElement("p", {
+        }, m.cardLabel || m.label), React.createElement("p", {
           className: "mhbt-sub"
         }, m.tagline), modeSoon ? React.createElement("div", {
-          className: "mhbt-score"
+          className: "mhbt-score mhbt-score-hero"
         }, React.createElement("b", {
           "aria-hidden": "true"
         }, "🔒"), React.createElement("small", null, "遊べるようになったらお知らせします")) : React.createElement("div", {
-          className: "mhbt-score"
+          className: "mhbt-score mhbt-score-hero"
         }, React.createElement("b", null, isSpecies ? speciesLocked ? '🔒 未解放' : `${speciesChallengeTotalClearedCount(speciesChallengeProgressOf(m.id))} 組` : isExtreme ? extremeLocked ? '🔒 未解放' : `${modeBestScore.toLocaleString()} pt` : ranked ? `${modeBestScore.toLocaleString()} pt` : `WAVE ${rec.wave}`), React.createElement("small", null, isSpecies ? speciesLocked ? '解放条件' : 'クリアした種族×難易度' : isExtreme ? extremeLocked ? '解放条件' : '最高スコア' : ranked ? '最高スコア' : `${DIFFICULTY_SETTINGS[safeDifficulty]?.label || safeDifficulty}の記録`, " ・ ", isSpecies ? speciesLocked ? SPECIES_CHALLENGE_UNLOCK_TEXT : modeHasRanking(m.id) ? `全${speciesChallengeLineages().length * SPECIES_CHALLENGE_DIFFICULTY_IDS.length}組中` : '🧪 DEBUG・一般公開前' : isExtreme ? extremeLocked ? EXTREME_UNLOCK_TEXT : `クリア ${rec.clears}回` : ranked ? `最高到達 WAVE ${rec.wave}` : `クリア ${rec.clears}回`)), React.createElement("ul", {
-          className: "mhbt-feats [@media(orientation:landscape)_and_(max-height:520px)]:mt-4 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:self-start"
-        }, m.highlights.map(([icon, text]) => React.createElement("li", {
+          className: "mhbt-feats mt-auto [@media(orientation:landscape)_and_(max-height:520px)]:mt-4 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:self-start"
+        }, m.highlights.map(([, text]) => React.createElement("li", {
           key: text
         }, React.createElement("span", {
-          "aria-hidden": "true"
-        }, icon), React.createElement("span", {
           className: "truncate"
         }, text)))), React.createElement("div", {
-          className: "mt-auto grid grid-cols-[minmax(0,1fr)] gap-1.5 pt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-4 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-2 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 [@media(orientation:landscape)_and_(max-height:520px)]:self-end"
+          className: "grid grid-cols-[minmax(0,1fr)] gap-1.5 pt-3 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-4 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-2 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 [@media(orientation:landscape)_and_(max-height:520px)]:self-end"
         }, React.createElement("div", {
           className: "flex min-w-0 gap-1.5"
         }, React.createElement("button", {
@@ -355854,7 +356016,7 @@ function MonsterHeroGame() {
           onClick: () => setModeInfoId(m.id),
           "aria-label": "このモードの説明",
           className: "mhbt-pb disabled:opacity-40"
-        }, "？ 説明"), isExtreme && React.createElement("button", {
+        }, "? 説明"), isExtreme && React.createElement("button", {
           disabled: extremeLocked || !!battleTutorial,
           onClick: () => openModeScoreRanking(m.id, EXTREME_SETTING.id, 'BATTLE_MODE_SELECT'),
           className: "mhbt-pb disabled:opacity-40"
@@ -355865,7 +356027,7 @@ function MonsterHeroGame() {
             mode: m.id
           }),
           className: "mhbt-pb disabled:opacity-40"
-        }, "🏆 記録"), ranked && React.createElement("button", {
+        }, "記録"), ranked && React.createElement("button", {
           "data-mode-ranking-link": m.id,
           disabled: !!battleTutorial,
           onClick: () => openModeScoreRanking(m.id, safeDifficulty, 'BATTLE_MODE_SELECT'),
@@ -356033,7 +356195,7 @@ function MonsterHeroGame() {
         }
       }, difficulties.map(setting => {
         const active = setting.id === extremeDifficulty;
-        const unlocked = debugBattle || (setting.id === 'EXTREME' ? extremeUnlocked : setting.id === 'NIGHTMARE' ? nightmareUnlocked : setting.id === 'CHAOS' ? chaosUnlocked : setting.id === 'ULTIMATE' ? ultimateUnlocked : setting.id === 'INFINITY' ? infinityUnlocked : setting.id === 'GOD' ? godUnlocked : setting.id === 'RAGNAROK' ? ragnarokUnlocked : setting.id === 'HELHEIM' ? helheimUnlocked : setting.id === 'ETERNAL' ? eternalUnlocked : setting.id === 'INFERNO' ? infernoUnlocked : setting.id === 'EREBUS' ? erebusUnlocked : setting.id === 'COCYTUS' ? cocytusUnlocked : false);
+        const unlocked = debugBattle || (setting.id === 'EXTREME' ? extremeUnlocked : setting.id === 'NIGHTMARE' ? nightmareUnlocked : setting.id === 'CHAOS' ? chaosUnlocked : setting.id === 'ULTIMATE' ? ultimateUnlocked : setting.id === 'INFINITY' ? infinityUnlocked : setting.id === 'GOD' ? godUnlocked : setting.id === 'RAGNAROK' ? ragnarokUnlocked : setting.id === 'HELHEIM' ? helheimUnlocked : setting.id === 'ETERNAL' ? eternalUnlocked : setting.id === 'INFERNO' ? infernoUnlocked : setting.id === 'EREBUS' ? erebusUnlocked : setting.id === 'ACHERON' ? acheronUnlocked : setting.id === 'COCYTUS' ? cocytusUnlocked : false);
         const previewable = (setting.available || debugBattle && setting.debugAvailable) && unlocked;
         const theme = extremeDifficultyTheme(setting.id);
         const heroProofReward = heroProofClearReward({
@@ -356059,7 +356221,7 @@ function MonsterHeroGame() {
           className: "block text-right text-base italic leading-tight text-white"
         }, setting.available && unlocked ? `${(extremeBestScores[setting.id] || 0).toLocaleString()} pt` : '？？？'), React.createElement("span", {
           className: "block text-right text-[9px] text-amber-300"
-        }, setting.available && unlocked ? `クリア ${extremeClearCounts[setting.id] || 0}回` : setting.id === 'NIGHTMARE' ? 'EXTREMEクリアで解放' : setting.id === 'CHAOS' ? 'NIGHTMAREクリアで解放' : setting.id === 'ULTIMATE' && !ultimateUnlocked ? 'CHAOSクリアで解放' : setting.id === 'INFINITY' && !infinityUnlocked ? 'ULTIMATEクリアで解放' : setting.id === 'GOD' && !godUnlocked ? 'INFINITYクリアで解放' : setting.id === 'RAGNAROK' && !ragnarokUnlocked ? 'GODクリアで解放' : setting.id === 'HELHEIM' && !helheimUnlocked ? 'RAGNAROKクリアで解放' : setting.id === 'ETERNAL' && !eternalUnlocked ? 'HELHEIMクリアで解放' : setting.id === 'INFERNO' && !infernoUnlocked ? 'ETERNALクリアで解放' : setting.id === 'EREBUS' && !erebusUnlocked ? 'INFERNOクリアで解放' : setting.id === 'COCYTUS' && !cocytusUnlocked ? `${EREBUS_SETTING.label}クリアで解放` : '選択できません')), previewable ? React.createElement(React.Fragment, null, React.createElement("div", {
+        }, setting.available && unlocked ? `クリア ${extremeClearCounts[setting.id] || 0}回` : setting.id === 'NIGHTMARE' ? 'EXTREMEクリアで解放' : setting.id === 'CHAOS' ? 'NIGHTMAREクリアで解放' : setting.id === 'ULTIMATE' && !ultimateUnlocked ? 'CHAOSクリアで解放' : setting.id === 'INFINITY' && !infinityUnlocked ? 'ULTIMATEクリアで解放' : setting.id === 'GOD' && !godUnlocked ? 'INFINITYクリアで解放' : setting.id === 'RAGNAROK' && !ragnarokUnlocked ? 'GODクリアで解放' : setting.id === 'HELHEIM' && !helheimUnlocked ? 'RAGNAROKクリアで解放' : setting.id === 'ETERNAL' && !eternalUnlocked ? 'HELHEIMクリアで解放' : setting.id === 'INFERNO' && !infernoUnlocked ? 'ETERNALクリアで解放' : setting.id === 'EREBUS' && !erebusUnlocked ? 'INFERNOクリアで解放' : setting.id === 'ACHERON' && !acheronUnlocked ? `${EREBUS_SETTING.label}クリアで解放` : setting.id === 'COCYTUS' && !cocytusUnlocked ? `${ACHERON_SETTING.label}クリアで解放` : '選択できません')), previewable ? React.createElement(React.Fragment, null, React.createElement("div", {
           className: "grid grid-cols-3 gap-1 mt-1"
         }, [['敵強度', `×${setting.power}`], ['スコア', setting.score ? `×${setting.score}` : '対象外'], ['ダイヤ', setting.gold ? `×${setting.gold}` : '対象外']].map(([label, value]) => React.createElement("div", {
           key: label,
@@ -370988,14 +371150,16 @@ const createAnimationStyle = () => {
     @keyframes mhUwTabOpen{0%{filter:brightness(.4) grayscale(1);transform:scale(.96)}55%{filter:brightness(.6) grayscale(.6);transform:scale(.96) translateX(-1px)}62%{transform:scale(.96) translateX(2px)}70%{filter:brightness(2.2);transform:scale(1.06)}100%{filter:none;transform:scale(1)}}
     @keyframes mhUwTabGlow{0%,100%{box-shadow:0 0 6px rgba(165,243,252,.35)}50%{box-shadow:0 0 18px rgba(165,243,252,.9),0 0 10px rgba(249,115,22,.6)}}
     @keyframes mhUwNew{0%{opacity:0;transform:scale(2)}100%{opacity:1;transform:scale(1)}}
-    /* カードの枠: INFERNO は燃える橙、EREBUS は冥界の闇の赤紫(2026-11-04 社長「案1」)、COCYTUS は氷の水色。右上に「🛡×3〜5」(data-shield-layers の文字をそのまま出す) */
+    /* カードの枠: INFERNO は燃える橙、EREBUS は冥界の闇の赤紫(2026-11-04 社長「案1」)、ACHERON は冥界の川の藍(2026-12-06)、COCYTUS は氷の水色。右上に「🛡×3〜5」(data-shield-layers の文字をそのまま出す) */
     [data-underworld-card]{position:relative}
     [data-underworld-card="INFERNO"]{box-shadow:0 0 0 2px #fb923c,0 0 22px rgba(249,115,22,.65) !important}
     [data-underworld-card="EREBUS"]{box-shadow:0 0 0 2px #f9a8d4,0 0 22px rgba(219,39,119,.7) !important}
+    [data-underworld-card="ACHERON"]{box-shadow:0 0 0 2px #a5b4fc,0 0 22px rgba(99,102,241,.7) !important}
     [data-underworld-card="COCYTUS"]{box-shadow:0 0 0 2px #a5f3fc,0 0 22px rgba(34,211,238,.6) !important}
     [data-underworld-card][data-shield-layers]::after{content:"🛡×" attr(data-shield-layers);position:absolute;top:30px;right:10px;left:auto;bottom:auto;width:auto;height:auto;white-space:nowrap;z-index:30;font-style:normal;padding:2px 8px;border-radius:999px;font:900 11px/1.3 sans-serif;color:#fff;pointer-events:none}
     [data-underworld-card="INFERNO"][data-shield-layers]::after{background:linear-gradient(90deg,#7f1d1d,#ea580c) !important;box-shadow:0 0 10px rgba(249,115,22,.8) !important;opacity:1 !important;filter:none !important}
     [data-underworld-card="EREBUS"][data-shield-layers]::after{background:linear-gradient(90deg,#500724,#db2777) !important;box-shadow:0 0 10px rgba(219,39,119,.8) !important;opacity:1 !important;filter:none !important}
+    [data-underworld-card="ACHERON"][data-shield-layers]::after{background:linear-gradient(90deg,#1e1b4b,#4f46e5) !important;box-shadow:0 0 10px rgba(99,102,241,.8) !important;opacity:1 !important;filter:none !important}
     [data-underworld-card="COCYTUS"][data-shield-layers]::after{background:linear-gradient(90deg,#164e63,#0891b2) !important;box-shadow:0 0 10px rgba(34,211,238,.8) !important;opacity:1 !important;filter:none !important}
     /* 横向きはカードが2列になり、右の説明の欄の下に隠れるので札は出さない(説明の文にシールドの枚数がある) */
     @media (orientation:landscape) and (max-height:520px){[data-underworld-card][data-shield-layers]::after{display:none}}

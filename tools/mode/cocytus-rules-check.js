@@ -34,31 +34,34 @@ const C=G('COCYTUS_SETTING'),rules=G('cocytusStageRules'),plan=G('extremeShieldL
 const rush=G('extremeLayerRushHits'),view=G('enemyShellView');
 
 check('基本設定',C.id==='COCYTUS'&&C.japanese==='コキュートス'&&C.available&&C.debugAvailable&&C.power===500
-  &&C.score===20&&C.xp===160&&C.gold===140&&C.psyche===250&&C.unlockRequirement==='EREBUS');
+  &&C.score===20&&C.xp===160&&C.gold===140&&C.psyche===250&&C.unlockRequirement==='ACHERON'); // 2026-12-06 ACHERON を足して EREBUS → ACHERON
 check('IDと動的キー',C.recordId==='COCYTUS'&&C.rankingId==='ExtremeCOCYTUS'
   &&G('extremeBestScoreKey')('COCYTUS')==='mh_extreme_hs_COCYTUS'&&G('extremeClearCountKey')('COCYTUS')==='mh_extreme_clears_COCYTUS'
   &&G('rankingDifficultyForMode')('extreme','COCYTUS')==='ExtremeCOCYTUS');
-// 2026-11-04: INFERNO と COCYTUS のあいだに EREBUS を足した。COCYTUS は EREBUS クリアで開く。前から開いていた人(印)・COCYTUS の記録がある人は開いたまま
-check('EREBUSクリアで解放・前から開いていた人は開いたまま',(()=>{const f=G('isCocytusUnlocked');
+// 2026-11-04: INFERNO と COCYTUS のあいだに EREBUS を足した。2026-12-06: EREBUS と COCYTUS のあいだに ACHERON を足し、COCYTUS は ACHERON クリアで開く。
+//   前から開いていた人(印 v1・2nd をまとめた物)・COCYTUS の記録がある人は開いたまま
+check('ACHERONクリアで解放・前から開いていた人は開いたまま',(()=>{const f=G('isCocytusUnlocked');
   return !f(0)&&f(1)&&!f(undefined)&&f(0,{extreme:true})&&!f(0,{extreme:false})&&!f(0,'壊れた値')&&f(0,null,3);})());
 check('印は公開のあとの読み込みで1回だけ作る形(INFERNO のクリアから作る・キーがあれば読むだけ)',(()=>{const b=G('buildCocytusOpenKept');
   const k1=b({INFERNO:2},{version:1,species:{}}),k0=b({INFERNO:0},null);
   return k1.extreme===true&&k0.extreme===false&&G('COCYTUS_OPEN_KEPT_KEY')==='mh_cocytus_open_kept_v1'
-    &&/const keptRaw = await storeGet\(COCYTUS_OPEN_KEPT_KEY, null, false\);/.test(source)
-    &&/if \(keptRaw && typeof keptRaw === 'object' && !Array\.isArray\(keptRaw\)\) setCocytusOpenKept\(normalizeCocytusOpenKept\(keptRaw\)\);/.test(source);})());
+    &&source.includes('const raw = await storeGet(key, null, false);')
+    &&source.includes("if (raw && typeof raw === 'object' && !Array.isArray(raw)) return normalizeCocytusOpenKept(raw);")
+    &&source.includes('loadCocytusKept(COCYTUS_OPEN_KEPT_KEY, buildCocytusOpenKept)')&&source.includes('setCocytusOpenKept(mergeCocytusOpenKept(keptV1, kept2nd));');})());
 check('難易度一覧の最後',G('ALL_EXTREME_DIFFICULTIES').map(x=>x.id).slice(-1)[0]==='COCYTUS');
-check('種族チャレンジの初回クリア報酬は160・EREBUSのあとに開く(INFERNOクリアで開いていた種族は開いたまま)',G('speciesChallengeFirstClearReward')('COCYTUS')===160
-  &&(()=>{const f=G('isSpeciesChallengeDifficultyUnlocked');return !f('COCYTUS',['INFERNO'])&&f('COCYTUS',['EREBUS'])&&f('COCYTUS',['INFERNO'],undefined,['COCYTUS']);})());
+check('種族チャレンジの初回クリア報酬は160・ACHERONのあとに開く(前から開いていた種族は開いたまま)',G('speciesChallengeFirstClearReward')('COCYTUS')===160
+  &&(()=>{const f=G('isSpeciesChallengeDifficultyUnlocked');return !f('COCYTUS',['EREBUS'])&&f('COCYTUS',['ACHERON'])&&f('COCYTUS',['INFERNO'],undefined,['COCYTUS']);})());
 check('クイックにCOCYTUSを入れない',G('QUICK_EXTREME_SETTINGS').COCYTUS===undefined);
 check('デュラハンは1回・ムーは2回蘇る、ほかのWAVEは蘇らない',G('extremeRevivalCount')('COCYTUS',9)===1&&G('extremeRevivalCount')('COCYTUS',10)===2&&[3,5,7].every(w=>G('extremeRevivalCount')('COCYTUS',w)===0));
 check('ETERNALのルール(冥府・貫き)を引き継ぎ、敵のライフは50倍(2026-11-01 社長「さらに5倍」)',[1,3,9,10].every(w=>{const a=rules(w),b=G('eternalStageRules')(w);return a.level===b.level&&a.enemyMultiplier===b.enemyMultiplier&&a.pierceRate===b.pierceRate&&a.minimumDamageDealt===b.minimumDamageDealt;})
   &&G('extremeEnemyStatAdjust')('COCYTUS','Dino').lifeRate===50&&near(G('extremeEnemyStatAdjust')('COCYTUS','Durahan').lifeRate,65));
 check('層の数はW1・2 4枚・W3〜8 5枚・W9 5枚・W10 5枚',[[1,4],[2,4],[3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5]].every(([w,n])=>rules(w).shieldLayers===n));
 check('ボスの印はW3/5/7/9/10だけ',[3,5,7,9,10].every(w=>rules(w).bossWave===true)&&[1,2,4,6,8].every(w=>rules(w).bossWave===false));
-check('1枚目=最大ライフ×3(W9 3.8・W10 4.4)、+30%ずつ、ボスだけ本体に倍率',(()=>{const b=plan('COCYTUS',10,1000,500);const d=plan('COCYTUS',9,1000,500);const n=plan('COCYTUS',4,1000,500);const e=plan('COCYTUS',1,1000,500);
-  return b.layers.join()==='4400,5720,7040,8360,9680'&&near(b.bodyRate,2.5)&&b.boss===true&&near(b.atkGain,0.2)&&d.layers[0]===3800&&d.layers.length===5
-    &&n.layers.join()==='3000,3900,4800,5700,6600'&&n.bodyRate===1&&n.boss===false&&e.layers.length===4&&e.bodyRate===1;})());
-check('強度が変わっても1枚目は最大ライフの3倍(強度に比例して固くなる)',plan('COCYTUS',3,2000,600).layers[0]===6000);
+// 2026-12-06 WAVE3 からの強化(台帳 r1206-001 追記2): 1枚目 W3〜8 3.9倍・W9 4.9倍・W10 5.7倍、攻撃+25%。W1・2 は3倍・+20%のまま
+check('1枚目=最大ライフ×3(W3〜8 3.9・W9 4.9・W10 5.7)、+30%ずつ、ボスだけ本体に倍率',(()=>{const b=plan('COCYTUS',10,1000,500);const d=plan('COCYTUS',9,1000,500);const n=plan('COCYTUS',4,1000,500);const e=plan('COCYTUS',1,1000,500);
+  return b.layers.join()==='5700,7410,9120,10830,12540'&&near(b.bodyRate,2.5)&&b.boss===true&&near(b.atkGain,0.25)&&d.layers[0]===4900&&d.layers.length===5
+    &&n.layers.join()==='3900,5070,6240,7410,8580'&&n.bodyRate===1&&n.boss===false&&e.layers.length===4&&e.layers[0]===3000&&near(e.atkGain,0.2)&&e.bodyRate===1;})());
+check('強度が変わっても1枚目は最大ライフの倍率のまま(強度に比例して固くなる)',plan('COCYTUS',1,2000,600).layers[0]===6000&&plan('COCYTUS',3,2000,600).layers[0]===7800);
 check('INFERNOの層は今のまま(ボスだけ・ETERNALのライフ基準・本体に倍率)',(()=>{const p=plan('INFERNO',10,4000,400);return p.layers.join()==='3000,3900,4800,5700,6600'&&near(p.bodyRate,2.5)&&p.boss===true;})()
   &&plan('INFERNO',4,4000,400)===null&&near(G('infernoStageRules')(9).layerAtkGain,0.6));
 const foe=()=>({hp:1000,maxHp:1000,atk:100,shell:3000,maxShell:3000,shellLayers:[3900,4800,5700],shellLayerMaxes:[3000,3900,4800,5700],shellLayerTotal:4,shellBroken:0,shellBreakSeq:0,layerAtkBase:100,layerAtkGain:0.2,shellBoss:false});
@@ -66,7 +69,7 @@ check('1枚割るごとに攻撃+20%(足し算)',(()=>{const a=afterHit(foe(),30
 check('連撃はINFERNOと同じ(デュラハン4枚目で2・ムー4枚目で2・5枚目で3)、ほかは1',rush('COCYTUS',9,3)===1&&rush('COCYTUS',9,4)===2&&rush('COCYTUS',9,5)===2&&rush('COCYTUS',10,3)===1&&rush('COCYTUS',10,4)===2&&rush('COCYTUS',10,5)===3&&rush('COCYTUS',3,5)===1&&rush('COCYTUS',8,5)===1);
 check('見た目が読む状態にボスの印',view({...foe(),shellBoss:true}).boss===true&&view(foe()).boss===false&&view(foe()).total===4&&view(null).boss===false);
 check('本体: 層の敵にボスの印を付ける・解放の連鎖',source.includes('newEnemy.shellBoss=layerPlan.boss;')&&source.includes("setting.id==='COCYTUS'?cocytusUnlocked:false")&&source.includes("'INFERNOクリアで解放'"));
-check('勇者の証はCOCYTUSで6個',/speciesChallenge:Object\.freeze\(\{ GOD:1, RAGNAROK:2, HELHEIM:3, ETERNAL:4, INFERNO:5, EREBUS:5, COCYTUS:6 \}\)/.test(source));
+check('勇者の証はCOCYTUSで6個',/speciesChallenge:Object\.freeze\(\{ GOD:1, RAGNAROK:2, HELHEIM:3, ETERNAL:4, INFERNO:5, EREBUS:5, ACHERON:5, COCYTUS:6 \}\)/.test(source));
 
 const boss=(over)=>({hp:0,maxHp:1000,atk:200,layerAtkBase:100,layerAtkGain:0.2,shellBroken:5,shellLayerTotal:5,...over});
 check('蘇り: 全回復・最大ライフ1.5倍、攻撃は層1枚ぶん(+20%)を足す・文と段を渡す',(()=>{const r=revive(boss(),'COCYTUS',9,0);

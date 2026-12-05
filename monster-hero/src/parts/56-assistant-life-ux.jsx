@@ -294,14 +294,17 @@ function AssistantLifeGiveWho({ groups, soloIds, pairLeft = 0, soloLeft = 0, can
 }
 
 // 「きずな」の組の行: 次の友情Lv で何が開くか(分かっているものだけ。無ければ空)
-//   Lv3 … 関係図で線がつながる/特別なお話(Lv5・Lv10)/その Lv から流れる掛け合いがその2人にあるとき「新しい掛け合い」
+//   Lv3 … 関係図で線がつながる/Lv11 … 線の色が変わる/写真の段(ASSISTANT_PEER_PHOTOS) … ツーショット写真/特別なお話(Lv5・Lv10)/その Lv から流れる掛け合いがその2人にあるとき「新しい掛け合い」
+// assistantPeerExtraTalks は { events, quarrels, trios } を返す(配列ではない)。前はそのまま広げて毎回 catch に落ち、いつも空だった(2026-12-06 直した)
 function assistantLifePeerNextOpens(a, b, nextLv) {
   const out = [];
   try {
     const key = [a, b].sort().join('-');
-    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : [])]
+    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(() => { const x = typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : null; return x ? [...(x.events || []), ...(x.quarrels || [])] : []; })()]
       .filter(t => t && Array.isArray(t.pair) && t.pair.length === 2 && [...t.pair].sort().join('-') === key);
     if (nextLv === 3) out.push('関係図で線がつながる');
+    if (nextLv === 11) out.push('関係図の線の色が変わる');
+    if ((typeof ASSISTANT_PEER_PHOTOS !== 'undefined' ? ASSISTANT_PEER_PHOTOS : []).some(ph => ph && ph.lv === nextLv)) out.push('ツーショット写真');
     if (all.some(t => t.special && (t.lv || 5) === nextLv)) out.push('✦ 特別なお話');
     if (all.some(t => !t.special && t.kind !== 'quarrel' && t.kind !== 'makeup' && (t.lv || 1) === nextLv)) out.push('新しい掛け合い');
   } catch (_) { return ''; }
