@@ -34,16 +34,13 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
   }, []);
   const near = typeof assistantLifeNearestReward === 'function' ? assistantLifeNearestReward(ids) : null;
   const reward = near
-    ? <AluNextReward rest={near.remain} text={`${nameOf(near.id)}の 💗 仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}`} />
-    : <AluNextReward rest={null} text="見る・話す・贈るで 💗 仲良し度が上がると、ごほうびが届きます" />;
+    ? <AluNextReward rest={near.remain} text={`${nameOf(near.id)}の仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}`} />
+    : <AluNextReward rest={null} text="見る・話す・贈るで仲良し度が上がると、ごほうびが届きます" />;
   // 📖 紹介(r1119-114 社長「家の上に📖ボタン」): 次のごほうびの右に置き、押すと助手全員の紹介の一覧(前の「📖 紹介」のタブと同じ物)を窓で開く
   const head = profileList ? (
     <div style={{ display: 'flex', gap: 8, alignItems: 'stretch', flex: 'none' }} data-assistant-life-house-head>
       <div style={{ flex: 1, minWidth: 0 }}>{reward}</div>
-      <button type="button" className="alu-btn" data-assistant-life-house-profile aria-label="助手の紹介を見る" onClick={() => setOpenProfile(true)}
-        style={{ flex: 'none', width: 64, height: 'auto', minHeight: 44, padding: '4px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0, lineHeight: 1.2, borderRadius: 14 }}>
-        <span style={{ fontSize: 20 }}>📖</span><span className="alu-nw" style={{ fontSize: 13 }}>紹介</span>
-      </button>
+      <PlateButton thin data-assistant-life-house-profile aria-label="助手の紹介を見る" onClick={() => setOpenProfile(true)} style={{ flex: 'none', width: 64, minHeight: 0, alignSelf: 'stretch', padding: 0 }}>紹介</PlateButton>
     </div>) : reward;
   const scene = (box) => {
     const landArt = box.wide && land;
@@ -95,10 +92,11 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
         <AluBtn onClick={() => setOpenProfile(false)} data-assistant-life-house-profile-back style={{ width: '100%' }}>🏡 家に戻る</AluBtn>
       </AluSheet>
     </div>) : null;
+  // 主ボタン: 厚い桃の板(手本の部屋の「話す」と同じ形・r1205-045)。上がる物は言葉で
   const goBtn = (
-    <AluGo onClick={() => { if (g0 && onWatch) onWatch(); }} disabled={!g0} data-assistant-life-today-act="watch">
-      {g0 ? `👀 見る — ${assistantLifeTypedGroupName(g0, nameOf)}の話` : '👀 見る話は、次の時間に'}
-    </AluGo>);
+    <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} onClick={() => { if (g0 && onWatch) onWatch(); }} disabled={!g0} gain={g0 ? '友情+' : ''} data-alu-go data-assistant-life-today-act="watch">
+      {g0 ? `${assistantLifeTypedGroupName(g0, nameOf)}を見る` : '次の時間に見られます'}
+    </PlateButton>);
   // 背の低い縦(320×568 など)は、切り欠き(上47px・下34px)で帯とタブが太り、家の絵の下の主なボタンが最初の画面に入らない。
   //   主なボタンを「次のごほうび」のすぐ下(家の絵の上)へ(家の絵を小さくすると部屋の札が切れる・2026-11-22)
   const low = typeof window !== 'undefined' && window.innerHeight < 640 && window.innerWidth <= window.innerHeight;
@@ -108,35 +106,31 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
       {note ? <div className="alu-card alu-t" data-assistant-life-note>{note}</div> : null}
       {low ? null : goBtn}
       <AluGoalCard view={goal} onKind={(k) => { const f = kindGo[k]; if (f) f(); }}
-        extra={tier ? `🎉 ${tier.label} 🤝 ×${tier.mult}` : null}
+        extra={tier ? `${tier.label} 友情×${tier.mult}` : null}
         below={dailyCard ? (
           <div style={{ marginTop: 8 }} data-assistant-life-typed-daily>
-            <AluBtn onClick={() => setOpenDaily(v => !v)} aria-expanded={openDaily}>🧺 7日のごほうび {openDaily ? '▲' : '▼'}</AluBtn>
+            <PlateButton thin wide onClick={() => setOpenDaily(v => !v)} aria-expanded={openDaily}>{`7日のごほうび ${openDaily ? '▲' : '▼'}`}</PlateButton>
             {openDaily ? <div style={{ marginTop: 8 }}>{dailyCard}</div> : null}
           </div>) : null} />
       <div className="alu-card" data-assistant-life-typed-diary>
         <div className="alu-h">今日あったこと</div>
-        {items.length ? items.map((x, i) => (
-          <AluRow key={`${x.t}-${i}`} pic={face(x.ids && x.ids[0])} text={x.text} note={x.t}
-            action={x.tid && onRelView ? <AluBtn onClick={() => onRelView(x.tid, x.how || null)}>読む</AluBtn> : null} />))
+        {items.length ? <AssistantLifeDiaryList inHouse items={items} onScene={onRelView ? (tid, how) => onRelView(tid, how || null) : null}/>
           : <div className="alu-n" style={{ marginTop: 4 }}>まだありません。見る・話す・贈るをすると、ここに残ります</div>}
-        {total > items.length ? <div style={{ marginTop: 6 }}><AluBtn onClick={onBoard}>もっと見る(全部で{total}件)</AluBtn></div> : null}
+        {total > items.length ? <div style={{ marginTop: 6 }}><PlateButton thin wide onClick={onBoard} gain={`${total}件`}>全部見る</PlateButton></div> : null}
       </div>
       {planBand}
       <div className="alu-card" data-assistant-life-v2-status>
-        <AluBtn onClick={() => setOpenNow(v => !v)} aria-expanded={openNow}>🏡 みんなの今({ids.length}人) {openNow ? '▲' : '▼'}</AluBtn>
+        <PlateButton thin wide onClick={() => setOpenNow(v => !v)} aria-expanded={openNow} gain={`${ids.length}人`}>{`みんなの今 ${openNow ? '▲' : '▼'}`}</PlateButton>
         {openNow ? ASSISTANT_LIFE_HOUSE_ORDER.filter(id => metSet.has(id)).map(id => {
           const w = assistantLifeWhereOf(life, id);
           const place = w ? assistantLifePlaceShow(w.place) : '家';
           const doing = w && typeof ASSISTANT_LIFE_DOINGS !== 'undefined' ? (ASSISTANT_LIFE_DOINGS[w.doing] || {}).label : '';
-          return <AluRow key={id} pic={face(id)} text={nameOf(id)} note={`${place}${doing ? ` · ${doing}` : ''}`}
-            action={<AluBtn onClick={() => onRoom(id)} data-assistant-life-v2-status-id={id}>部屋へ</AluBtn>} />;
+          return <AluRow key={id} pic={face(id)} text={nameOf(id)} note={`${place}${doing ? `で${doing}` : ''}`}
+            action={<PlateButton thin onClick={() => onRoom(id)} data-assistant-life-v2-status-id={id}>部屋へ</PlateButton>} />;
         }) : null}
       </div>
       {onGuide ? (
-        <div className="alu-card" data-assistant-life-typed-guide-row>
-          <AluRow pic="❓" text="助手ライフの見かた" note="何をすると何が上がるか" action={<AluBtn onClick={onGuide} data-assistant-life-guide-open>開く</AluBtn>} />
-        </div>) : null}
+        <div data-assistant-life-typed-guide-row><PlateButton thin wide onClick={onGuide} data-assistant-life-guide-open>助手ライフの見かた</PlateButton></div>) : null}
     </AluFrame>);
 }
 
