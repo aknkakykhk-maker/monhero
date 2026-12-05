@@ -1,0 +1,39 @@
+演奏: nnrt HELL ノーツ 664 / 描き方 2d / ♪ LIVE START NNRT HELL Lv.78 タップでとばす G →F 0 BEST 0 HELL Lv.78 ♪ NNRT ♥ 1000 Ⅱ 0:
+  0〜29秒 忙しさ7442ms GC479ms
+  29〜60秒 忙しさ6763ms GC206ms
+  60〜91秒 忙しさ6150ms GC138ms
+  91〜121秒 忙しさ6339ms GC110ms
+  121〜0秒 忙しさ1838ms GC94ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    1990 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4207 < evaluatePosition@rm:4395
+    1452 getBoundingClientRect ← rectOf@rm:1174 < startOrMove@rm:4919 < document.addEventListener.capture@rm:4979
+    1028 (garbage collector) ← (なし)
+    811 getBoundingClientRect ← rectOf@rm:1174 < dispatchTapProbe@rm:4861 < (無名)@rm:4960
+    608 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4207
+    558 getBoundingClientRect ← rectOf@rm:1174 < startOrMove@rm:4919 < document.addEventListener.capture@rm:4980
+    367 drawImage ← draw3Slice@rm:96745 < drawHeadGlows@rm:96769 < drawHead@rm:96902
+    334 fill ← fillSkyQuad@rm:97659 < (無名)@rm:97690 < drawSkySlideZ@rm:97636
+    264 fill ← drawHead@rm:96902 < drawNote@rm:98709 < paintCanvasNote@compiled:49413
+    248 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4207 < inputAreaRect@compiled:50736
+    232 drawImage ← rhythmBakeJudgmentHalos@compiled:43837
+    198 fill ← fillSkyQuad@rm:97659 < (無名)@rm:97667 < drawSkySlideZ@rm:97636
+    195 querySelectorAll ← syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156
+    174 drawImage ← drawOneHit@rm:98331 < drawHits@rm:98532 < tick@compiled:49181
+    153 drawImage ← draw3Slice@rm:96745 < drawEndBar@rm:97928 < drawNote@rm:98709
+    125 drawImage ← (無名)@rm:98371 < drawOneHit@rm:98331 < drawHits@rm:98532
+    107 animate ← tick@compiled:49181
+    81 closePath ← (無名)@rm:97713 < drawSkySlideZ@rm:97636 < drawSlide@rm:97756
+    79 querySelector ← tick@rm:4577
+    77 stroke ← drawHead@rm:96902 < drawNote@rm:98709 < paintCanvasNote@compiled:49413
+    70 setAttribute ← (無名)@rhythm-lane-svg.js:58 < syncPressed@rhythm-lane-svg.js:56 < MutationObserver.observe.attributes@rhythm-lane-svg.js:156
+    70 drawImage ← drawHoldSpark@rm:97060 < drawNote@rm:98709 < paintCanvasNote@compiled:49413
+nnrt HELL CPU6倍 390x844 ノーツ664 描き方2d
+  見た目の計算 スタイル77ms/秒・配置15ms/秒 / JS 170ms/秒 / メインスレッドの仕事 982ms/秒
+  1コマ: 1511コマ 平均89.9ms 95%166.6 99%216.7 最長1566.6ms 33ms超1186 50ms超1144
+  密度上位(1秒7ノーツ以上)の33ms超の割合 99.3% / それ以外 73.2%
+  描いたノーツ 平均9.0/コマ 最大26 / 忙しさ 212ms/秒 GC 7.6ms/秒
+  ヒープ 179.2→160.5MB (最小150.6 最大182.1)
+  判定のずれ(絶対値) 平均55.3ms 95%131.1 最大184.4 MISS75 / 時計 止まり0.0% 最大飛び1422.2ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 78.5%
+  重い秒の上位: 89s(33超14・最長117・密度5・描13.7) 82s(33超14・最長100・密度3・描10.6) 18s(33超14・最長100・密度1・描2.1) 49s(33超13・最長100・密度4・描9.5) 12s(33超12・最長150・密度2・描6.9) 88s(33超12・最長133・密度4・描10.2) 8s(33超12・最長133・密度1・描8.9) 51s(33超12・最長133・密度7・描11.8)
+  自分の時間の上位: getBoundingClientRect@:-1 5689ms / drawImage@:-1 1183ms / fill@:-1 1183ms / (garbage collector)@:-1 1027ms / dispatchEvent@:-1 584ms / rhythmSkySlideMixRgb@rhythm-mode.js:1380 519ms / tick@game-system.compiled.js:49180 331ms / b@react-dom.production.min.js:49 257ms
