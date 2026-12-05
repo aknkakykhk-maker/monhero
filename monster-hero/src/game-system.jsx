@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d7ea45360cbee23a
+// generated-sha256: cb7078b35c586cbd
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -16659,14 +16659,24 @@ const assistantBubbleFoldKey = (scene) => {
   const hit = ASSISTANT_BUBBLE_FOLD_GROUPS.find(([re]) => re.test(id));
   return `screen:${hit ? hit[1] : id}`;
 };
-// 💬▲(開いている・押すと畳む)/ 💬▼(畳んでいる・押すと開く)。形はモンヒロビートの曲えらびと同じ
-const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', ...attrs }) => (
-  <button type="button" onClick={(ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); onToggle(); }} aria-pressed={!!open}
-    aria-label={open ? 'ひとことをたたむ' : 'ひとことを開く'} title={open ? '助手のひとことを畳む' : '助手のひとことを出す'} {...attrs}
-    className={`mh-bubble-fold relative flex shrink-0 items-center justify-center gap-0.5 rounded-xl border font-black active:scale-95 ${size === 'sm' ? 'h-[36px] w-[44px] text-[10px]' : 'h-[40px] w-[52px] text-[11px]'} ${open ? 'border-fuchsia-300/60 bg-fuchsia-900/40 text-fuchsia-100' : 'border-white/15 bg-slate-900/80 text-slate-300'} ${className}`}>
-    <span aria-hidden="true">💬</span><span aria-hidden="true">{open ? '▲' : '▼'}</span>
-  </button>
-);
+// ひとことを畳む・開く小ボタン。2026-12-05 r1205-045(見た目だけ): 記号だけの「💬▲/▼」をやめ、
+//   小ボタン(.mhg-chip・ui-rules §3-5「絵 + 最小の字」)に助手の顔の絵と「たたむ」「ひらく」を縦に積む。
+//   幅と高さは前と同じ枠(sm 44×44・md 52×44)に収め、吹き出しの横幅を削らない。押した先(畳む・開く・覚える名前)は前のまま
+//   who … 顔を出す助手。渡さなければ、いま選んでいる助手
+const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', who = null, ...attrs }) => {
+  const bond = useAssistantBond();
+  const face = who || assistantById(bond.assistantId || null);
+  const faceSrc = face && !face.secret ? assistantFaceSrc(face, null) : null;
+  return (
+    <button type="button" onClick={(ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); onToggle(); }} aria-pressed={!!open}
+      aria-label={open ? 'ひとことをたたむ' : 'ひとことを開く'} title={open ? '助手のひとことを畳む' : '助手のひとことを出す'} {...attrs}
+      className={`mh-bubble-fold mhg-chip shrink-0 ${className}`}
+      style={{ flexDirection:'column', justifyContent:'center', gap:'2px', width: size === 'sm' ? '44px' : '52px', height:'44px', padding:'3px 0 2px', borderRadius:'12px', margin:'0 0 2px' }}>
+      {faceSrc && <img src={faceSrc} alt="" aria-hidden="true" draggable={false} className="block shrink-0 rounded-full object-cover" style={{ width:'20px', height:'20px', border:`1px solid ${(face && face.accent) || '#55618a'}` }}/>}
+      <span style={{ fontSize:'11px', lineHeight:1 }}>{open ? 'たたむ' : '開く'}</span>
+    </button>
+  );
+};
 // 助手の吹き出し。どの画面でもこれ1つ置けばよい。
 //   scene       … data/assistants.js の ASSISTANT_SCENES のキー(これだけで完結する)
 //   line/detail … sceneを使わず直接セリフと詳細を渡したいとき
@@ -16776,14 +16786,19 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
   const directLabel = directItem ? String(directItem.label || '').replace(/^\S+\s+/, '').replace(/する$/, '') : '';
   const helpCategory = directItem && ref ? helpCategoryById(ref.split('/')[0]) : null;
   const Wrapper = hasDetail || useMenu || directItem ? 'button' : 'div';
+  // 押せる吹き出しは、押せる札(.mhg-tap・ui-rules §3-4)の形で分からせる: 右下の角の印(助手の差し色)+ 下のべた影 + 押すと沈む。
+  //   「タップで詳しく ›」の字は書かない(2026-12-05 r1205-045)。押せない吹き出しには角の印も影も付けない。
+  //   しっぽが外へ出るので overflow は見せたまま・並びは今までどおり(.mhg-tap の block・width・下の余白はここで戻す)
+  const tappable = Wrapper === 'button';
+  const tapStyle = tappable ? { '--tap-mark': color, display: oneLine ? 'flex' : 'block', width: 'auto', margin: 0, overflow: 'visible', paddingRight: directItem && hasDetail ? '40px' : '20px' } : {};
   const size = faceSize != null ? faceSize : (compact ? 48 : 88);
   if (bubbleHidden) return null;
-  // 畳んでいる間は、右に「💬▼」のボタンだけ(押すと開く。モンヒロビートの曲えらびと同じ形・r1119-135)
+  // 畳んでいる間は、右に「ひらく」の小ボタンだけ(押すと開く。モンヒロビートの曲えらびと同じ形・r1119-135)
   if (foldKey && collapsed) {
     if (collapseHidden) return null;
     return (
       <div data-bubble-collapsed className="w-full flex items-center justify-end">
-        <BubbleFoldButton open={false} onToggle={() => setCollapsed(false)} size="sm"/>
+        <BubbleFoldButton open={false} onToggle={() => setCollapsed(false)} size="sm" who={who}/>
       </div>
     );
   }
@@ -16796,16 +16811,16 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
         </button>
         <Wrapper
           {...(directItem ? { ...(directItem.attr||{}), onClick:directItem.onClick, 'aria-label':`${who.name}と${directLabel}する`, 'data-bubble-direct':'' } : useMenu ? { onClick:()=>setMenuOpen(!menuOpen), 'aria-label':`${who.name}のメニューを開く`, 'aria-expanded':menuOpen, 'data-bubble-menu-toggle':'' } : hasDetail ? { onClick:()=>setOpen(true), 'aria-label':`${who.name}の説明を開く` } : {})}
-          className={`relative flex-1 min-w-0 text-left rounded-2xl border-2 ${oneLine?'flex items-center gap-1.5 px-2.5 py-1 max-h-[36px]':compact?'px-2.5 py-1.5':'px-3 py-2'} ${hasDetail?'active:scale-[.99]':''} ${directItem&&hasDetail?'pr-10':''}`}
-          style={{ borderColor:color, backgroundColor:'var(--mh-bubble-bg, rgba(15,23,42,0.92))' }}>
-          {/* oneLine … 名前とセリフを1行に並べ、はみ出す分は … で切る。「タップで詳しく」は右端の小さな「›」(高さ36px以内。
+          data-bubble-tap={tappable?'':undefined}
+          className={`relative flex-1 min-w-0 text-left rounded-2xl border-2 ${tappable?'mhg-tap ':''}${oneLine?'flex items-center gap-1.5 px-2.5 py-1 max-h-[36px]':compact?'px-2.5 py-1.5':'px-3 py-2'}`}
+          style={{ borderColor:color, backgroundColor:'var(--mh-bubble-bg, rgba(15,23,42,0.92))', ...tapStyle }}>
+          {/* oneLine … 名前とセリフを1行に並べ、はみ出す分は … で切る。押せることは右下の角の印で(高さ36px以内。
               2026-11-08 マモリ: 曲えらびの横の欄は空きが40pxほどしかなく、3行の吹き出しが画面の下へはみ出していた) */}
           {oneLine ? <>
             <span className="absolute" style={{ left:'-9px', top:'50%', marginTop:'-7px', width:0, height:0, borderTop:'7px solid transparent', borderBottom:'7px solid transparent', borderRight:`9px solid ${color}` }}/>
             <span className="absolute" style={{ left:'-6px', top:'50%', marginTop:'-7px', width:0, height:0, borderTop:'7px solid transparent', borderBottom:'7px solid transparent', borderRight:'9px solid rgba(15,23,42,0.92)' }}/>
             <span className="shrink-0 text-[11px] font-black tracking-widest" style={{ color }}>{who.name}</span>
             <span data-bubble-text data-bubble-max-lines={1} className="min-w-0 flex-1 truncate text-[10px] leading-snug text-white" style={{ whiteSpace:'nowrap', textWrap:'nowrap' }}>{text}</span>{/* index.html の text-wrap: balance が折らない指定を上書きするので、ここで直に止める */}
-            {hasDetail&&<span data-bubble-more-text aria-hidden="true" className="shrink-0" style={{ color }}><ChevronRight size={12}/></span>}
           </> : <>
           {/* 吹き出しのしっぽ(左向き) */}
           <span className="absolute" style={{ left:'-9px', bottom:'14px', width:0, height:0, borderTop:'7px solid transparent', borderBottom:'7px solid transparent', borderRight:`9px solid ${color}` }}/>
@@ -16813,19 +16828,20 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
           {/* 名前は小さい吹き出しでも 11px(2026-11-22 点検 #7059「みゅあ」が 9px で読めない・r1119-080) */}
           <span className="block font-black tracking-widest text-[11px]" style={{ color, lineHeight: compact ? '13px' : '15px' }}>{who.name}</span>{/* 行の高さは 9px・10px のときと同じ(吹き出しの高さを変えない。HOME の細いバナーに重なった) */}
           {/* maxLines … セリフをこの行数で切る(0なら切らない)。HOMEは吹き出しの下に施設の札があるので2行まで
-              (2026-10-23 社長「MB管理に助手のコメントが被ってくる」)。全文は「タップで詳しく」で開く画面の上に出る */}
+              (2026-10-23 社長「MB管理に助手のコメントが被ってくる」)。全文は吹き出しを押して開く画面の上に出る */}
           {/* 本文は言葉の切れ目で折り、行の長さをそろえる(2026-10-24。「ここからが本番じゃ／ん！」と最後の1字が落ちていた) */}
           <span data-bubble-text data-bubble-max-lines={maxLines>0?maxLines:undefined} className={`block text-white leading-relaxed ${compact?'text-[10px]':'text-[12px]'}`}
             style={maxLines>0?{...bubbleWrapStyle(),display:'-webkit-box',WebkitBoxOrient:'vertical',WebkitLineClamp:maxLines,overflow:'hidden'}:bubbleWrapStyle()}>{bubbleWrap(text)}</span>
-          {(hasDetail||directItem||footerSpace>0)&&<span className="mt-0.5 flex items-center justify-end gap-0.5 text-[10px] font-black" style={{ color, lineHeight:'13.5px', ...(footerSpace>0?{paddingLeft:`${footerSpace}px`,minHeight:'18px',whiteSpace:'nowrap'}:{}) }}>{directItem?<><span data-bubble-more-text>{`タップで${directLabel}`}</span><ChevronRight size={11}/></>:<>{useMenu&&!hasDetail&&<span data-bubble-more-text>タップでメニュー</span>}{hasDetail&&<><span data-bubble-more-text>{useMenu?'タップでメニュー':'タップで詳しく'}</span><ChevronRight size={11}/></>}</>}</span>}
+          {/* 下の行(「タップで詳しく ›」の字)は 2026-12-05 r1205-045 でやめた。押せることは角の印で分かる。footerSpace は HOME の重ねボタン用に空きだけ残す */}
+          {footerSpace>0&&<span aria-hidden="true" className="block" style={{ minHeight:'18px', paddingLeft:`${footerSpace}px` }}/>}
           </>}
         </Wrapper>
         {/* 吹き出しの角の「?」… この画面の遊び方(説明の窓)を開く。吹き出しを押したときはおしゃべり(r1119-155 案A) */}
         {directItem&&hasDetail&&<button type="button" onClick={()=>{ setOpenTopic(null); setOpen(true); }} aria-label={`${who.name}にこの画面の遊び方を聞く`} data-bubble-help-q
           className="mh-hit-expand absolute top-1 flex h-8 w-8 items-center justify-center rounded-full border-2 text-[14px] font-black shadow active:scale-90"
           style={{ right: foldKey&&!collapseHidden ? '56px' : '4px', zIndex:5, borderColor:color, color, backgroundColor:'rgba(15,23,42,0.97)' }}>?</button>}
-        {/* 開いている間は、吹き出しの右に「💬▲」(押すと畳む・画面ごとに覚える。r1119-135) */}
-        {foldKey&&!collapseHidden&&<BubbleFoldButton open onToggle={() => setCollapsed(true)} size="sm" className="self-center" data-bubble-collapse=""/>}
+        {/* 開いている間は、吹き出しの右に「たたむ」の小ボタン(押すと畳む・画面ごとに覚える。r1119-135・形は r1205-045) */}
+        {foldKey&&!collapseHidden&&<BubbleFoldButton open onToggle={() => setCollapsed(true)} size="sm" className="self-center" who={who} data-bubble-collapse=""/>}
         {useMenu&&menuOpen&&<>
           {/* 外を押すとメニューが閉じる(幕は透明。後ろの施設をうっかり押さない) */}
           {/* 横の低い画面は項目を横に並べ、下の入口の札まで届かないようにする(AT-2611E-116) */}
@@ -115958,6 +115974,11 @@ const MSX_CSS = `
 .msx .v-cupmon b{flex:1;text-align:center;font-size:13px;font-weight:900}.msx .v-cupmon b small{margin-left:6px;font-size:10px;border-radius:6px;padding:1px 6px;background:#334155;color:#cbd5e1}.msx .v-cupmon b small.now{background:#f472b6;color:#fff}
 .msx .v-cupmon .ar{width:44px;min-height:30px;border-radius:9px;background:#1e293b;border:1px solid #475569;color:#fde047;font-size:13px;text-align:center}
 .msx .v-cup2{align-items:stretch;padding:6px 8px;min-height:66px;flex:none}
+/* 大会の札は押すと詳細の窓: 右下の角の印で分からせる(「押すと…」を書かない・ui-rules §3-4・r1205-045)。説明の帯は注の1行に */
+.msx .v-cup2{position:relative}
+.msx .v-cup2>.v-tapmk{position:absolute;right:0;bottom:0;width:16px;height:16px;border-bottom-right-radius:inherit;background:linear-gradient(135deg,transparent 0 50%,#fde68a 50% 100%);pointer-events:none}
+.msx .v-cup2.ng>.v-tapmk,.msx .v-cup2.later>.v-tapmk{background:linear-gradient(135deg,transparent 0 50%,#64748b 50% 100%)}
+.msx .v-cupnote{flex:none;margin:2px 4px 0;font-size:11px;font-weight:700;line-height:1.5;color:#cbd5e1;text-align:center}
 .msx .v-cup2 .lg{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#0f172a;border-radius:10px;padding:3px 0}
 .msx .v-cup2 .lg .e{font-size:26px;line-height:1}
 .msx .v-cup2 .fcst{display:block;width:auto;height:auto;font-size:9px;letter-spacing:-.02em;font-weight:900;border-radius:5px;padding:0 4px;white-space:nowrap;text-align:center;line-height:1.5}
@@ -116007,6 +116028,9 @@ const MSX_CSS = `
 .msx-kp{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 .msx .v-cupwin .pz button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #e5e7eb;border-radius:10px;padding:4px 2px;text-align:center}
 .msx .v-cupwin .pz button span{font-size:24px;line-height:1}.msx .v-cupwin .pz button small{font-size:9.5px;font-weight:900;line-height:1.2;color:#1e1b4b}
+/* 賞品の名前は 10px・1行(9.5px と「修行チケッ/ト」の折れをやめた)。320 幅は3列に */
+.msx .v-cupwin .pz button small{font-size:10px;white-space:nowrap}
+@media (max-width:359px){.msx .v-cupwin .pz{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .msx .v-cupwin .pz button.rare{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#f43f5e,#eab308,#22c55e,#3b82f6,#a855f7) border-box}
 .msx .v-cupwin .q{margin-top:8px;text-align:center;font-weight:900;font-size:13px}.msx .v-cupwin .q.ng{color:#dc2626;font-size:12px}
 .msx .v-cupwin .bt{display:flex;gap:8px;margin-top:8px}
@@ -121654,7 +121678,7 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
     <MsxBand s={s} v={v} ev={ev}/>
     <div className="v-scene low" style={{ flex: '0 0 auto', minHeight: 128 }}><img className="bg" src="images/story-bg/monhero_town.jpg" alt=""/><div className="sh"/>
       <img className="rcv-myua" src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', left: '-2%', bottom: '-98%', height: '190%', width: 'auto', maxWidth: 'none' }}/>
-      <div className="v-ev-h cup">🏆 大会の受付</div>
+      <div className="v-ev-h cup">大会の受付</div>
       <div className="v-ibub" style={{ left: '38%', top: 'auto', bottom: 8 }}>{openLine.t}</div>
     </div>
     {/* 2026-11-20 再点検 バ-27: 賞金は右上の札と二重・年月と期は上の箱と二重だった → この帯と場面の年月をやめ、賞金の段は右上の札に添える */}
@@ -121680,10 +121704,12 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
               <div className="gr"><MsxR3PrizeChips SUC={SUC} c={c}/><span className="g">{Number(c.prizeMax) > Number(c.prize) ? <><small>最大</small>{msxFmt(c.prizeMax)}</> : msxFmt(c.prize)}<small>G</small></span></div>
             </div>
             {c.rival ? <span className="rvb">能力ポイント1.5倍</span> : null}
+            <i className="v-tapmk" aria-hidden="true"/>{/* 札そのものを押すと詳細(右下の角の印・ui-rules §3-4) */}
           </button>);
       }) : <div className="msx-note">{P.key === 'final' ? '最後の期は、ヒーローズファイナルだけです' : now ? '今月の大会はありません' : 'この月の大会はありません'}</div>}
     </div>
-    <div className="v-card" style={{ padding: '5px 9px' }}><div className="v-kv" style={{ margin: 0 }}><b>出ると</b><span className="msx-kp" style={{ textAlign: 'left' }}>{msxPh('1戦だけ・｜1ターン使う・｜体力は減りません・｜勝つと賞金と賞品。')}{/* 期末までの残りは上の箱の「残り◯ターン」と同じなので出さない(2026-11-20 API) */}</span></div></div>
+    {/* 説明の帯(札の枠)をやめ、注の1行に(ui-rules §0b-6・7・r1205-045)。文は前のまま */}
+    <div className="v-cupnote msx-kp" data-msx-r3-cupnote>{msxPh('出ると 1戦だけ・｜1ターン使う・｜体力は減りません・｜勝つと賞金と賞品。')}{/* 期末までの残りは上の箱の「残り◯ターン」と同じなので出さない(2026-11-20 API) */}</div>
     {wc ? (
       <div className="v-cupwin" onClick={() => { setWin(null); setPrz(null); }} data-msx-r3-cupwin>
         <div className="in" onClick={(e) => e.stopPropagation()}>
@@ -121695,7 +121721,7 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
           <MsxR3PrizeBox prizes={msxR3Prizes(SUC, wc)} onPick={setPrz}/>
           {wcOk ? <div className="q">この大会に参加しますか?</div> : null}
           <div className="bt">{wcOk ? <><button type="button" onClick={() => setWin(null)}>キャンセル</button><button type="button" className="go" onClick={() => { setPick(wc.id); setWin(null); if (cur && cur.id === wc.id) go(false); else { const r = SUC.act(s, { kind: 'cup', id: wc.id }); if (r.out.ok) onActed({ ...run, s: r.state, out: null, log: [...(run.log || []), { turn: s.turn, t: `${msxR3CupName(wc.sys, wc.name)}に出た` }].slice(-20) }); } }} data-msx-r3-yes>はい</button></> : <button type="button" onClick={() => setWin(null)} data-msx-r3-close>閉じる</button>}</div>
-          {prz ? <div className="det" onClick={() => setPrz(null)}><div className="dbox"><div className="e">{typeof msxItemIco === 'function' ? msxItemIco(prz) : prz.e}</div><b>{msxPh(prz.name)}</b><p className="msx-kp">{msxPh(prz.desc)}</p>{SUC.ITEMS && SUC.ITEMS[prz.id] ? <div className="own" data-msx-r3-prize-own={prz.id}><i>所持数</i><span>{(s.bag && s.bag[prz.id]) || 0}</span></div> : null}<small className="hint">押すと消えます</small></div></div> : null}
+          {prz ? <div className="det" onClick={() => setPrz(null)}><div className="dbox"><div className="e">{typeof msxItemIco === 'function' ? msxItemIco(prz) : prz.e}</div><b>{msxPh(prz.name)}</b><p className="msx-kp">{msxPh(prz.desc)}</p>{SUC.ITEMS && SUC.ITEMS[prz.id] ? <div className="own" data-msx-r3-prize-own={prz.id}><i>所持数</i><span>{(s.bag && s.bag[prz.id]) || 0}</span></div> : null}</div></div> : null}
         </div>
       </div>) : null}
   </>);
@@ -121978,7 +122004,7 @@ function MsxR3PreDesk({ run, v, ev, onBack, onGo, onPause }) {
     <MsxBand s={s} v={v} ev={ev}/>
     <div className="v-scene" style={{ flex: '1 1 0', minHeight: 200 }} data-msx-r3-pre-scene><img className="bg" src="images/story-bg/monhero_town.jpg" alt=""/><div className="sh"/>
       <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', left: '-4%', bottom: 0, height: '96%', maxWidth: '62%', objectFit: 'contain', objectPosition: 'bottom' }}/>
-      <div className="v-ev-h cup">🏆 大会の受付</div>
+      <div className="v-ev-h cup">大会の受付</div>
       <div className="v-ibub msx-kp" style={{ left: '44%', right: 10, top: 'auto', bottom: 12, fontSize: 13 }}>{openLine.t}</div>
     </div>
     {/* 2026-11-20 再点検 バ-27: 賞金は右上の札と二重・年月と期は上の箱と二重だった → この帯と場面の年月をやめ、賞金の段は右上の札に添える */}
@@ -121991,9 +122017,10 @@ function MsxR3PreDesk({ run, v, ev, onBack, onGo, onPause }) {
           <b>{name}</b>
           {gold ? <span className="g">{gold.replace('G', '')}<small>G</small></span> : null}
         </div>
+        <i className="v-tapmk" aria-hidden="true"/>
       </button>
     </div>
-    <div className="v-card" style={{ padding: '5px 9px' }}><div className="v-kv" style={{ margin: 0 }}><b>今日は</b><span className="msx-kp">{msxPh(`${grade}の日。｜トレーニングは｜できない。｜出場すると｜組み合わせ表へ｜進む`)}</span></div></div>
+    <div className="v-cupnote msx-kp" data-msx-r3-cupnote>{msxPh(`今日は ${grade}の日。｜トレーニングは｜できない。｜出場すると｜組み合わせ表へ｜進む`)}</div>
     {win ? (
       <div className="v-cupwin" onClick={() => { setWin(false); setPrz(null); }} data-msx-r3-cupwin>
         <div className="in" onClick={(e) => e.stopPropagation()}>
@@ -122003,7 +122030,7 @@ function MsxR3PreDesk({ run, v, ev, onBack, onGo, onPause }) {
           <MsxR3PrizeBox prizes={prizes} onPick={setPrz}/>
           <div className="q">この大会に参加しますか?</div>
           <div className="bt"><button type="button" onClick={() => setWin(false)} data-msx-r3-pre-cancel>キャンセル</button><button type="button" className="go" onClick={onGo} data-msx-r3-yes>はい</button></div>
-          {prz ? <div className="det" onClick={() => setPrz(null)}><div className="dbox"><div className="e">{typeof msxItemIco === 'function' ? msxItemIco(prz) : prz.e}</div><b>{msxPh(prz.name)}</b><p className="msx-kp">{msxPh(prz.desc)}</p>{SUC.ITEMS && SUC.ITEMS[prz.id] ? <div className="own" data-msx-r3-prize-own={prz.id}><i>所持数</i><span>{(s.bag && s.bag[prz.id]) || 0}</span></div> : null}<small className="hint">押すと消えます</small></div></div> : null}
+          {prz ? <div className="det" onClick={() => setPrz(null)}><div className="dbox"><div className="e">{typeof msxItemIco === 'function' ? msxItemIco(prz) : prz.e}</div><b>{msxPh(prz.name)}</b><p className="msx-kp">{msxPh(prz.desc)}</p>{SUC.ITEMS && SUC.ITEMS[prz.id] ? <div className="own" data-msx-r3-prize-own={prz.id}><i>所持数</i><span>{(s.bag && s.bag[prz.id]) || 0}</span></div> : null}</div></div> : null}
         </div>
       </div>) : null}
   </>);
@@ -172049,22 +172076,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const tutorialNeedsDebugSystems=!!battleTutorial&&battleSystemComingSoon(battleTutorialSystem,{debugBattle:false});
           const systemDebug=debugBattle&&(!battleTutorial||tutorialNeedsDebugSystems);
           const systems=visibleBattleSystems({debugBattle:systemDebug});
-          // 札の色と英字の透かし(モンヒロビートのモードえらびと同じ作り)。仕組みのidで引く
+          // 札の素材の色と1行(2026-12-05 r1205-045 AIっぽさをなくす)。グラデーション・英字の透かし・絵文字をやめ、バトルのカードの板の色の単色の板にした。
+          //   いちばん遊ぶクラシックだけ大きい板、残りは細い板。1行は題の言い直しをしない短い言葉(細かい説明は「？ ルール」の窓)
           const tileLook={
-            [BATTLE_SYSTEM_CLASSIC]:{grad:'from-orange-200 via-orange-400 to-rose-500',mark:'CLASSIC BATTLE'},
-            [BATTLE_SYSTEM_TACTICS]:{grad:'from-sky-200 via-blue-400 to-violet-600',mark:'TACTICS BATTLE'},
-            [BATTLE_SYSTEM_QUICK]:{grad:'from-lime-200 via-emerald-300 to-teal-500',mark:'QUICK MODE'},
+            [BATTLE_SYSTEM_CLASSIC]:{tone:'ember',sub:'育てて10WAVEに挑む'},
+            [BATTLE_SYSTEM_TACTICS]:{tone:'sky',sub:'守りの読み合い'},
+            [BATTLE_SYSTEM_QUICK]:{tone:'leaf',sub:'短い時間で周回'},
           };
           const assistShown=!!battleSelectAssistant&&(battleSelectAssist.modeSelectArt||battleSelectAssist.modeSelectComment);
           return (
           <div data-mh-screen data-battle-system-select className="mhms-stage relative flex-1 flex flex-col h-full min-h-0 overflow-hidden text-white">
             <RhythmModeSelectStage notes={false}/>
+            {/* 見出し: 戻るは「← + 行き先」・名前だけ(英字の飾りと言い直しの1行はやめた。2026-12-05 r1205-045) */}
             <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/55 px-2 py-1 backdrop-blur-sm">
-              <button aria-label="戻る" disabled={!!battleTutorial} onClick={()=>{if(systemRankTab){setSystemRankTab(null);return;}returnToHome();}} className="min-h-[44px] min-w-[44px] shrink-0 rounded-xl text-lg font-black text-slate-300 active:scale-90 disabled:opacity-30">←</button>
+              <button aria-label={systemRankTab?'戻る':'HOMEへ戻る'} disabled={!!battleTutorial} onClick={()=>{if(systemRankTab){setSystemRankTab(null);return;}returnToHome();}} className="flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">{systemRankTab?'戻る':'HOMEへ戻る'}</span></button>
               <div className="min-w-0 flex-1 leading-none">
-                <small className="block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300">MONHERO BATTLE ・ SELECT</small>
-                <b className="mhms-title block truncate text-lg font-black leading-tight tracking-wider">モンヒロバトル</b>
-                <small className="block truncate text-[9px] font-black text-slate-300/90">{systemRankTab?'ランキング(ブリーダーLv・絆Lv・総合力)':'どのバトルで遊ぶかを選びます'}</small>
+                <b className="mhms-title block truncate text-xl font-black leading-tight tracking-wider">{systemRankTab?'ランキング':'モンヒロバトル'}</b>
               </div>
             </header>
             {/* 縦画面: 上に助手の立ち絵(余った高さを使って大きく)、下に札。横画面: 左に立ち絵、右に札 */}
@@ -172084,7 +172111,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>
             )}
             {!systemRankTab&&<div className={`relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto landscape:flex-row landscape:overflow-hidden ${assistShown?'':'portrait:justify-center'}`}>
-              <ModeSelectAssistantPanel assistant={battleSelectAssistant} showArt={battleSelectAssist.modeSelectArt} showComment={battleSelectAssist.modeSelectComment} onToggle={toggleBattleSelectAssist}/>
+              {/* 縦画面は、下に「いまモンヒロバトルにいる助手」が続いても立ち絵が潰れないよう、最初の画面の板より上を立ち絵の枠に取る(主役は絵・2026-12-05 r1205-045)。横画面は包みを消す */}
+              {assistShown&&battleSelectAssist.modeSelectArt?<div data-battle-system-art-floor className="flex shrink-0 flex-col landscape:contents" style={{minHeight:'max(150px, calc(100% - 300px))'}}><ModeSelectAssistantPanel assistant={battleSelectAssistant} showArt={battleSelectAssist.modeSelectArt} showComment={battleSelectAssist.modeSelectComment} onToggle={toggleBattleSelectAssist}/></div>
+              :<ModeSelectAssistantPanel assistant={battleSelectAssistant} showArt={battleSelectAssist.modeSelectArt} showComment={battleSelectAssist.modeSelectComment} onToggle={toggleBattleSelectAssist}/>}
               <div className="shrink-0 space-y-2 p-3 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:shrink landscape:flex-col landscape:justify-center landscape:[justify-content:safe_center] landscape:overflow-y-auto landscape:py-2">
                 {!assistShown&&battleSelectAssistant&&<ModeSelectAssistToggles assistant={battleSelectAssistant} showArt={battleSelectAssist.modeSelectArt} showComment={battleSelectAssist.modeSelectComment} onToggle={toggleBattleSelectAssist} cls="justify-end" withLabel/>}
                 <div data-battle-systems={systems.length} className={`flex flex-col gap-2${battleTutorialSpotClass('systemCards')}`}>
@@ -172101,41 +172130,31 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       :sys.id===BATTLE_SYSTEM_TACTICS?battleTutorialSpotClass('systemTactics')
                       :sys.id===BATTLE_SYSTEM_QUICK?battleTutorialSpotClass('systemQuick'):'';
                     const look=tileLook[sys.id]||tileLook[BATTLE_SYSTEM_CLASSIC];
-                    // ★札は「選ぶ」ボタンと、右の「？(詳しいルール)」ボタンの2つでできている。準備中でも中身は読める
+                    const big=sys.id===BATTLE_SYSTEM_CLASSIC;
+                    // ★札は「選ぶ」板と、右の「？ ルール(詳しいルール)」の小ボタンの2つでできている。準備中でも中身は読める
                     return (
                     <div key={sys.id} data-battle-system-card={sys.id} className={`relative${sysSpot}`}>
-                    {/* 縦が低い端末(高さ600px以下・320×568)では札を70pxに詰め、上の助手の立ち絵の枠へ回す(#3703 の直し残し・2026-10-27 ダメダシ「バトルの入口は肩まで」) */}
-                      <button data-battle-system={sys.id} data-battle-system-soon={soon?'1':undefined}
+                    {/* 縦が低い端末(高さ600px以下・320×568)では板を詰め、上の助手の立ち絵の枠へ回す(#3703 の直し残し・2026-10-27 ダメダシ「バトルの入口は肩まで」) */}
+                      <PlaceTile tone={look.tone} shape={big?'big':'small'} data-battle-system={sys.id} data-battle-system-soon={soon?'1':undefined}
                         disabled={soon||tutorialLocked} onClick={()=>openBattleSystem(sys.id)}
                         aria-label={soon?`${sys.label}（準備中）`:sys.label}
-                        className={`mhms-card mhms-in flex min-h-[84px] w-full min-w-0 items-center gap-3 bg-gradient-to-br ${look.grad} px-3 pr-14 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] portrait:[@media(max-height:600px)]:min-h-[70px] ${soon?'opacity-60 grayscale':''}`} style={{animationDelay:`${.05+idx*.07}s`}}>
-                        <span aria-hidden="true" className="mhms-mark">{look.mark}</span>
-                        <span aria-hidden="true" className="mhms-ico relative shrink-0 text-3xl leading-none">{sys.emoji}</span>
-                        <span className="relative min-w-0 flex-1" style={{containerType:'inline-size'}}>
-                          <span className="flex items-center gap-1.5">
-                            {/* 名前は「…」で切らずに、カードの幅に合わせて字を縮める(320で「タクティクス…」と切れていた。札のぶんは幅から引く) */}
-                            <b data-battle-system-title className="block min-w-0 whitespace-nowrap font-black italic leading-tight" style={{fontSize:`min(18px, calc((100cqw - ${(soon||beta||(sys.id===BATTLE_SYSTEM_TACTICS&&!TACTICS_MODE_PUBLIC_RELEASE))?46:0}px) / ${[...String(sys.label)].length+0.8}))`}}>{sys.label}</b>
-                            {soon&&<span className="shrink-0 rounded border border-slate-700/60 bg-white/40 px-1.5 py-0.5 text-[9px] font-black">準備中</span>}
-                            {beta&&<span data-battle-system-beta className="shrink-0 rounded border border-slate-900/50 bg-slate-950/80 px-1.5 py-0.5 text-[9px] font-black text-amber-200">β版</span>}
-                            {!soon&&!beta&&sys.id===BATTLE_SYSTEM_TACTICS&&!TACTICS_MODE_PUBLIC_RELEASE&&<span className="shrink-0 rounded border border-slate-900/50 bg-slate-950/80 px-1 py-0.5 text-[8px] font-black text-amber-300">DEBUG</span>}
-                          </span>
-                          <small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{jaWrap(sys.tagline)}</small>
-                          {/* β版の札には中の言葉(「ほかのモードは準備中」)を書かない。出せるようになってから書く(2026-10-26 カゲあつくんの見回り) */}
-                          {soon&&<small className="mt-0.5 block text-[9px] font-black leading-tight text-slate-900/70">いま準備しています。遊べるようになったらお知らせします</small>}
-                        </span>
-                      </button>
-                      <button data-battle-system-info={sys.id} disabled={!!battleTutorial} onClick={()=>setModeInfoId(sys.id)}
+                        className={`mhbs-sys-tile w-full ${big?'is-main':'is-sub'}${soon?' is-soon':''}`}
+                        label={<span className="flex min-w-0 items-center gap-1.5"><span data-battle-system-title className="min-w-0 truncate">{sys.label}</span>
+                          {soon&&<span className="shrink-0 rounded-lg border border-black/30 bg-black/15 px-1.5 py-0.5 text-[10px] font-black">準備中</span>}
+                          {beta&&<span data-battle-system-beta className="shrink-0 rounded-lg bg-slate-950/85 px-1.5 py-0.5 text-[10px] font-black text-amber-200">β版</span>}
+                          {!soon&&!beta&&sys.id===BATTLE_SYSTEM_TACTICS&&!TACTICS_MODE_PUBLIC_RELEASE&&<span className="shrink-0 rounded-lg bg-slate-950/85 px-1 py-0.5 text-[10px] font-black text-amber-300">DEBUG</span>}</span>}
+                        sub={look.sub}/>
+                      <ChipButton data-battle-system-info={sys.id} disabled={!!battleTutorial} onClick={()=>setModeInfoId(sys.id)}
                         aria-label={`${sys.label}の詳しいルール`}
-                        className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-slate-950/55 text-[17px] font-black text-white backdrop-blur-sm active:scale-90 disabled:opacity-40">？</button>
+                        icon={<GameIcon mark="?" size={16}/>}
+                        className="mhbs-sys-info" style={{position:'absolute',right:10,top:'calc(50% - 18px)',zIndex:10}}>ルール</ChipButton>
                     </div>);
                   })}
                 </div>
-                {/* 下の小さいボタンの列(モンヒロビートのモードえらびと同じ並び)。ランキングと、ヘルプへの近道 */}
-                <div data-battle-system-shortcuts className="flex gap-2 pt-1">
-                  <button data-battle-system-ranking type="button" disabled={!!battleTutorial} onClick={()=>openSystemRank('breeder')}
-                    className="mhms-glass flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 leading-none text-emerald-100 active:scale-95 disabled:opacity-40"><span aria-hidden="true" className="text-lg">🏆</span><b className="text-[11px] font-black">ランキング</b></button>
-                  <button data-battle-system-help type="button" disabled={!!battleTutorial} onClick={()=>openHelp()}
-                    className="mhms-glass flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 leading-none text-amber-100 active:scale-95 disabled:opacity-40"><span aria-hidden="true" className="text-lg">📖</span><b className="text-[11px] font-black">ヘルプ</b></button>
+                {/* 下の列: ランキングとヘルプは副の薄い板(絵文字はやめた・2026-12-05 r1205-045) */}
+                <div data-battle-system-shortcuts className="grid grid-cols-2 gap-2">
+                  <PlateButton thin data-battle-system-ranking disabled={!!battleTutorial} onClick={()=>openSystemRank('breeder')}>ランキング</PlateButton>
+                  <PlateButton thin data-battle-system-help disabled={!!battleTutorial} onClick={()=>openHelp()}>ヘルプ</PlateButton>
                 </div>
                 {typeof AssistantLifeBattleHall==='function'&&!battleTutorial&&<AssistantLifeBattleHall metIds={assistantsUnlockedFrom(rhythmEventStorySeen).filter(who=>who.id!=='momosuke'||momosukeIntroSeenFlag).map(who=>who.id)}/>}
               </div>

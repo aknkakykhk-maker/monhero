@@ -205,21 +205,22 @@ check('仕組みとモードを同じ入口から引ける',
   has('const battleInfoById = (id) => BATTLE_SYSTEMS.find(s => s.id === id) || battleModeInfo(id);')
     && has('{modeInfoId&&(()=>{const mode=battleInfoById(modeInfoId);return('));
 check('カードから「詳しいルール」を開ける',
-  has('<button data-battle-system-info={sys.id} disabled={!!battleTutorial} onClick={()=>setModeInfoId(sys.id)}')
+  has('<ChipButton data-battle-system-info={sys.id} disabled={!!battleTutorial} onClick={()=>setModeInfoId(sys.id)}')
     && has('aria-label={`${sys.label}の詳しいルール`}'));
 // 準備中でも中身は読めるようにしておく(何が来るのか分かるように)。
 // ★止めてよいのはバトルのれんしゅう中だけ(台本から外れないように)。
 //   準備中(soon)やβ版を理由に読めなくしない
 check('準備中の仕組みでも詳しいルールは読める', (() => {
-  const info = source.slice(source.indexOf('<button data-battle-system-info={sys.id}'),
-    source.indexOf('</button>', source.indexOf('<button data-battle-system-info={sys.id}')));
+  const info = source.slice(source.indexOf('<ChipButton data-battle-system-info={sys.id}'),
+    source.indexOf('</ChipButton>', source.indexOf('<ChipButton data-battle-system-info={sys.id}')));
   return (info.match(/disabled=\{[^}]*\}/g) || []).every(d => d === 'disabled={!!battleTutorial}')
     && !/soon|beta/.test(info);
 })());
-// 2026-10-08: モンヒロビートのモードえらびと同じ作り(舞台+大きな札)に変えた。札には名前とひとこと(tagline)だけを出し、
-// 細かい説明は「？」の詳しいルールへ回す
+// 2026-10-08: モンヒロビートのモードえらびと同じ作り(舞台+大きな札)に変えた。札には名前とひとことだけを出し、
+// 細かい説明は「？」の詳しいルールへ回す。
+// 2026-12-05(r1205-045 AIっぽさをなくす): 札は素材の板(PlaceTile)。クラシックだけ大きい板、ひとことは題の言い直しをしない短い言葉(tileLook の sub)
 check('札に名前とひとことを出している',
-  (has('{sys.tagline}</small>') || has('{jaWrap(sys.tagline)}</small>')) && has('className={`mhms-card mhms-in flex min-h-[84px]'));
+  has('<PlaceTile tone={look.tone} shape={big?\'big\':\'small\'} data-battle-system={sys.id}') && has('sub={look.sub}/>'));
 // ★1画面に収まる高さは tools/battle/battle-system-fit-check.js が実際に測る。
 //   ここでは「収まる作りを崩していないか」の目印だけを見る
 check('1画面に収める作りが残っている',
