@@ -72,6 +72,7 @@ function MasuOfferingScreen({
     return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="お布施" accent="text-violet-300" onBack={onBackToTemple} backLabel="神殿へ戻る"/>
       <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="offering" compact collapseKey="temple:offering"/></div>
+      <TempleBand plate={<span><Gem size={12} aria-hidden="true"/>所持ダイヤ <b>{gold.toLocaleString()}</b></span>}/>
       {/* 横持ちの背の低い画面では、この札が大きくて左の列の並べ替えの札が画面の下へ押し出されていた(2026-10-27 ジン部長の見回り)。
           その画面だけ「わかった」を題名の横へ小さく置き、手順の字と行の間を詰める。縦の画面は変えない */}
       {introVisible&&<div data-offering-intro className="shrink-0 mb-2 rounded-xl border border-violet-400/40 bg-violet-950/50 p-3 [@media(orientation:landscape)_and_(max-height:520px)]:p-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1.5">
@@ -80,11 +81,11 @@ function MasuOfferingScreen({
         <ol className="mt-1 list-decimal space-y-0.5 pl-4 text-[10px] font-bold leading-relaxed text-slate-300 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0.5 [@media(orientation:landscape)_and_(max-height:520px)]:space-y-0 [@media(orientation:landscape)_and_(max-height:520px)]:text-[9px] [@media(orientation:landscape)_and_(max-height:520px)]:leading-snug"><li>お布施をするマスモンを選びます。</li><li>「ダイヤ指定」「レベル指定」「転生」から頼み方を選びます。</li><li>見積もりを見て「お布施する」を押します。</li></ol>
         <button type="button" onClick={onDismissIntro} className="mh-button mh-button-secondary mt-2 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-900 text-xs font-black active:scale-[.98] [@media(orientation:landscape)_and_(max-height:520px)]:hidden">分かった</button>
       </div>}
-      {renderScreenNote('offering','ダイヤを払って、マスモンへ直接絆経験値を与えられます。',['ダイヤと経験値の割合はトレーニングチケットと同じです（100ダイヤ＝経験値15）。','上限に届いたら限界突破、Lv.100になったら転生まで続けて行えます。'])}
+      {renderScreenNote('offering','ダイヤで絆経験値を直接あげられます',['ダイヤと経験値の割合はトレーニングチケットと同じです（100ダイヤ＝経験値15）。','上限に届いたら限界突破、Lv.100になったら転生まで続けて行えます。'])}
       {renderMonsterSortFilterBar({singleType:true})}
       <div className={SCREEN_LIST_CLASS}>{entries.length===0?<ScreenEmpty emoji="🙏" lines={masuMons.length===0?['まだマスモンがいません。','勇者モンでランを終えると登録できます。']:['表示できるマスモンがいません。','並べ替え・絞り込みの設定を見直してください。']}/>:
         <div className="grid grid-cols-3 gap-2 pb-3">{entries.map(({masu})=>{const base=ALL_PLAYER_MONSTERS[masu.baseId];if(!base)return null;
-          return <button key={masu.id} onClick={()=>pick(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} border-violet-500/40 bg-slate-900`}>{renderMonsterCardBody({masu,base,status:<ReincarnateBadge count={masu.reincarnateCount} className="is-inline"/>})}</button>;})}</div>}</div>
+          return <button key={masu.id} onClick={()=>pick(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS}`}>{renderMonsterCardBody({masu,base,status:<ReincarnateBadge count={masu.reincarnateCount} className="is-inline"/>})}</button>;})}</div>}</div>
     </div>;
   }
 
@@ -99,14 +100,9 @@ function MasuOfferingScreen({
   return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
     <ScreenHead title="お布施" accent="text-violet-300" onBack={()=>{setSelectedId(null);resetInputs();}} backLabel="お布施の一覧へ戻る" disabled={busy||!!fx}/>
     <div className={`${SCREEN_LIST_CLASS} space-y-3 pb-2`}>
-      <div className="flex items-center gap-3 mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3">
-        <div className="relative w-16 h-16 shrink-0 rounded-full overflow-hidden"><DyedMonsterImage baseId={selected.baseId} src={base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)} className="w-full h-full object-cover"/><RebirthStars count={selected.rebirthCount} className="mh-rebirth-stars-overlay"/></div>
-        <div className="min-w-0 flex-1">
-          <b className="block truncate">{selected.name}</b>
-          <div className="text-pink-300 text-xs font-black">絆Lv.{lvl.level} / 上限Lv.{normalized.levelCap}</div>
-          <div className="text-[10px] font-bold text-slate-400">限界突破 {normalized.rebirthCount}回 ・ 転生 {normalized.reincarnateCount}回</div>
-        </div>
-      </div>
+      {/* 2026-12-06 r1206-003: 紺の札に 64px の丸い顔だったのを、神殿の絵の帯の左にモンスターを立たせ、名前・Lv・回数は石の札へ */}
+      <TempleBand mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
+        plate={<><span><b>{selected.name}</b></span><span>絆Lv.<b>{lvl.level}</b> / 上限Lv.{normalized.levelCap}</span><span>限界突破 {normalized.rebirthCount}回 ・ 転生 {normalized.reincarnateCount}回</span></>}/>
       <div className="grid grid-cols-2 gap-2">
         <div className={SCREEN_PANEL_FLAT_CLASS}><div className="text-[10px] font-bold text-slate-400">所持ダイヤ</div><div className="flex items-center gap-1 font-mono font-black text-amber-300"><Gem size={13}/>{fmt(gold)}</div></div>
         <div className={SCREEN_PANEL_FLAT_CLASS}><div className="text-[10px] font-bold text-slate-400">虹のプシュケー</div><div className="font-mono font-black text-violet-200">{fmt(psyche)}個</div></div>

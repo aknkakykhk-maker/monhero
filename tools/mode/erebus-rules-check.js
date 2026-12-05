@@ -41,10 +41,10 @@ check('基本設定(強度450・スコア×20・経験値×150・ダイヤ×130�
 check('IDと動的キー(新しいキーで足す)',M.recordId===M.id&&M.rankingId===`Extreme${M.id}`
   &&G('extremeBestScoreKey')(M.id)===`mh_extreme_hs_${M.id}`&&G('extremeClearCountKey')(M.id)===`mh_extreme_clears_${M.id}`
   &&G('rankingDifficultyForMode')('extreme',M.id)===`Extreme${M.id}`);
-check('極限の一覧と種族チャレンジの並びは INFERNO と COCYTUS のあいだ(21段)',(()=>{const ids=G('ALL_EXTREME_DIFFICULTIES').map(x=>x.id);const sp=G('SPECIES_CHALLENGE_DIFFICULTY_IDS');
-  return ids.indexOf(M.id)===ids.indexOf('INFERNO')+1&&ids.indexOf('COCYTUS')===ids.indexOf(M.id)+1&&sp.indexOf(M.id)===sp.indexOf('INFERNO')+1&&sp[sp.length-1]==='COCYTUS';})()
-  // 通常9+極限5+GOD〜COCYTUS 7 = 21段(この検査では通常の表を空にしているので、本体の並びの文で見る)
-  &&/'GOD','RAGNAROK','HELHEIM','ETERNAL','INFERNO','EREBUS','COCYTUS',/.test(source));
+check('極限の一覧と種族チャレンジの並びは INFERNO と ACHERON のあいだ(22段)',(()=>{const ids=G('ALL_EXTREME_DIFFICULTIES').map(x=>x.id);const sp=G('SPECIES_CHALLENGE_DIFFICULTY_IDS');
+  return ids.indexOf(M.id)===ids.indexOf('INFERNO')+1&&ids.indexOf('ACHERON')===ids.indexOf(M.id)+1&&sp.indexOf(M.id)===sp.indexOf('INFERNO')+1&&sp[sp.length-1]==='COCYTUS';})()
+  // 通常9+極限5+GOD〜COCYTUS 8 = 22段(2026-12-06 EREBUS と COCYTUS のあいだに ACHERON。この検査では通常の表を空にしているので、本体の並びの文で見る)
+  &&/'GOD','RAGNAROK','HELHEIM','ETERNAL','INFERNO','EREBUS','ACHERON','COCYTUS',/.test(source));
 check('INFERNOクリアで解放',!G('isErebusUnlocked')(0)&&G('isErebusUnlocked')(1)&&!G('isErebusUnlocked')(undefined));
 check('種族チャレンジ: 初回クリア報酬150・INFERNOのあとに開く',G('speciesChallengeFirstClearReward')(M.id)===150
   &&(()=>{const f=G('isSpeciesChallengeDifficultyUnlocked');return !f(M.id,['ETERNAL'])&&f(M.id,['INFERNO']);})());
@@ -63,13 +63,13 @@ check('蘇りはムーだけ1回(デュラハン・ほかのボスは蘇らな�
 const boss=(over)=>({hp:0,maxHp:1000,atk:200,layerAtkBase:100,layerAtkGain:0.3,shellBroken:5,shellLayerTotal:5,...over});
 check('ムーの蘇り: 全回復・最大ライフ1.5倍、攻撃は層1枚ぶん(+30%)を足す・1回きり',(()=>{const a=revive(boss(),M.id,10,0);
   return a&&a.maxHp===1500&&a.hp===1500&&a.atk===280&&a.revivalNumber===1&&a.remaining===0&&a.reveal&&a.reveal.stage==='moo1'&&revive(boss(),M.id,10,1)===null;})());
-check('勇者の証は5個(極限・種族チャレンジ)',/extreme:Object\.freeze\(\{ GOD:1, RAGNAROK:2, HELHEIM:3, ETERNAL:4, INFERNO:5, EREBUS:5, COCYTUS:6 \}\)/.test(source)
-  &&/speciesChallenge:Object\.freeze\(\{ GOD:1, RAGNAROK:2, HELHEIM:3, ETERNAL:4, INFERNO:5, EREBUS:5, COCYTUS:6 \}\)/.test(source));
+check('勇者の証は5個(極限・種族チャレンジ)',/extreme:Object\.freeze\(\{ GOD:1, RAGNAROK:2, HELHEIM:3, ETERNAL:4, INFERNO:5, EREBUS:5, ACHERON:5, COCYTUS:6 \}\)/.test(source)
+  &&/speciesChallenge:Object\.freeze\(\{ GOD:1, RAGNAROK:2, HELHEIM:3, ETERNAL:4, INFERNO:5, EREBUS:5, ACHERON:5, COCYTUS:6 \}\)/.test(source));
 check('ルール詳細: 先頭は層のシールドの欄',(()=>{const g=G('extremeRuleDetailGroups')(M.id);return g.length>0&&g[0].title==='層のシールド';})());
-check('本体: 解放の連鎖(INFERNO → EREBUS → COCYTUS)',source.includes("setting.id==='EREBUS'?erebusUnlocked:setting.id==='COCYTUS'?cocytusUnlocked:false")
+check('本体: 解放の連鎖(INFERNO → EREBUS → ACHERON)',source.includes("setting.id==='EREBUS'?erebusUnlocked:setting.id==='ACHERON'?acheronUnlocked:")
   &&source.includes("setting.id==='EREBUS'&&!erebusUnlocked?'INFERNOクリアで解放'")&&source.includes('isErebusUnlocked(infernoClearCount)'));
-check('助手のランキングの上限は21(本体とサーバ)',/const ASSISTANT_CHAT_RANKING_MAX = 21;/.test(source)
-  &&/export const RANKING_PLAN_MAX = 21;/.test(fs.readFileSync(path.join(root,'supabase/functions/assistant-chat/ranking.js'),'utf8')));
+check('助手のランキングの上限は22(本体とサーバ・2026-12-06 ACHERON を足した)',/const ASSISTANT_CHAT_RANKING_MAX = 22;/.test(source)
+  &&/export const RANKING_PLAN_MAX = 22;/.test(fs.readFileSync(path.join(root,'supabase/functions/assistant-chat/ranking.js'),'utf8')));
 
 console.log(failed?`\n${failed}件のNGがあります`:'\nすべてOK');
 process.exit(failed?1:0);

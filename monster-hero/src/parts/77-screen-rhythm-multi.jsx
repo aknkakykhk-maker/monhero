@@ -2611,6 +2611,7 @@ function RhythmMultiLiveBoard({ resolveIconUrl = null }) {
   const [ended, setEnded] = React.useState(false);
   const layRef = React.useRef(null);
   layRef.current = lay;
+  const passRef = React.useRef(0); // 前の知らせのときの自分の順位(0 … まだ)
   const paint = React.useCallback(() => {
     const v = RHYTHM_MULTI.liveView();
     if (!v || v.round !== round) return;
@@ -2619,6 +2620,18 @@ function RhythmMultiLiveBoard({ resolveIconUrl = null }) {
     if (!l) return;
     const order = rhythmMultiLiveOrder(people, v.rows);
     const vis = rhythmMultiLiveVisible(order, selfId, l.max);
+    // 抜いた・抜かれた(2026-12-05 r1205-066 ④-4)。3秒に1回の知らせで自分の順位が変わったときだけ、行を光らせる。
+    // 抜いた → 自分の行が金に光り、抜かれた人の行が沈む / 抜かれた → 自分の行が赤く光り、抜いた人の行が光る。観戦(自分がいない)は光らせない
+    const selfRank = order.indexOf(selfId) + 1;
+    const prev = passRef.current;
+    if (selfRank > 0 && prev > 0 && selfRank !== prev && typeof rhythmRestartAnimations === 'function') {
+      const flash = []; const rowOf = (id) => (rowRefs.current[id] || {}).row;
+      const up = selfRank < prev;
+      if (rowOf(selfId)) flash.push({ el: rowOf(selfId), attr: 'rhythmMultiPass', value: up ? 'up' : 'down' });
+      (up ? order.slice(selfRank, prev) : order.slice(prev - 1, selfRank - 1)).forEach((id) => { if (id !== selfId && rowOf(id)) flash.push({ el: rowOf(id), attr: 'rhythmMultiPass', value: up ? 'passed' : 'over' }); });
+      if (flash.length) rhythmRestartAnimations(flash);
+    }
+    passRef.current = selfRank;
     const step = l.land ? 22 : 28;
     people.forEach((p) => {
       const r = rowRefs.current[p.id];
@@ -2690,7 +2703,7 @@ function RhythmMultiLiveBoard({ resolveIconUrl = null }) {
             {src ? <BreederIcon src={src} id={p.icon} alt="" roundedClass="rounded-full" className="h-full w-full" /> : <span className="flex h-full w-full items-center justify-center text-[10px]">🎵</span>}
           </span>
         );
-        const rank = <b ref={keep('rank')} data-rhythm-multi-live-rank className="w-[9px] shrink-0 text-center text-[10px] font-black leading-none text-amber-200">1</b>;
+        const rank = <b ref={keep('rank')} data-rhythm-multi-live-rank className={`shrink-0 text-center font-black leading-none text-amber-200 ${self ? 'w-[11px] text-[13px]' : 'w-[9px] text-[10px]'}`}>1</b>;
         const name = <span className="min-w-0 flex-1 truncate text-[9px] font-black leading-none text-slate-100">{p.name}</span>;
         const score = <b ref={keep('score')} data-rhythm-multi-live-score className={`shrink-0 font-black leading-none tabular-nums text-white ${land ? 'text-[10px]' : 'text-[9.5px]'}`}>0</b>;
         // コンボは 🔥 と数だけ(「コンボ」と字で書くと、縦長の形で名前が1文字しか残らなかった)
@@ -2836,12 +2849,16 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhbt-mark{position:absolute;right:-10px;top:112px;font-size:58px;line-height:1;font-style:italic;font-weight:900;letter-spacing:-.03em;color:rgba(255,255,255,.2);white-space:nowrap;transform:rotate(-6deg);pointer-events:none}
 .mhbt-eyebrow{position:relative;font-size:9px;font-weight:900;letter-spacing:.3em;color:rgba(15,23,42,.58)}
 .mhbt-name{position:relative;margin-top:2px;font-weight:900;font-style:italic;line-height:1.12;letter-spacing:.01em}
-.mhbt-sub{position:relative;margin-top:4px;min-height:28px;font-size:10.5px;font-weight:800;line-height:1.35;color:rgba(15,23,42,.72);word-break:keep-all;overflow-wrap:anywhere}
+.mhbt-sub{position:relative;margin-top:4px;min-height:28px;font-size:11px;font-weight:800;line-height:1.35;color:rgba(15,23,42,.72);word-break:keep-all;overflow-wrap:anywhere}
 .mhbt-score{position:relative;margin-top:8px}
 .mhbt-score b{display:block;font-size:30px;line-height:1;font-style:italic;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mhbt-score small{display:block;margin-top:3px;font-size:9.5px;font-weight:900;color:rgba(15,23,42,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhbt-score small{display:block;margin-top:3px;font-size:10px;font-weight:900;color:rgba(15,23,42,.66);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbt-feats{position:relative;display:grid;gap:4px;margin-top:9px}
-.mhbt-feats li{display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9px;font-size:10.5px;font-weight:900;word-break:keep-all;overflow-wrap:anywhere;background:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.mhbt-feats{gap:0}
+.mhbt-score-hero{margin-top:12px}
+.mhbt-score-hero b{font-size:40px}
+.mhbt-feats li{display:flex;align-items:center;min-height:28px;padding:0 2px;font-size:11px;font-weight:900;word-break:keep-all;overflow-wrap:anywhere;border-top:1px solid rgba(15,23,42,.16)}
+.mhbt-feats li:last-child{border-bottom:1px solid rgba(15,23,42,.16)}
 .mhbt-cells{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
 .mhbt-cells>div{border-radius:9px;padding:3px 0;text-align:center;font-size:8.5px;font-weight:900;color:rgba(15,23,42,.62);background:rgba(255,255,255,.38);white-space:nowrap}
 .mhbt-cells b{display:block;font-size:13px;color:#0f172a}
@@ -2859,7 +2876,8 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhbt-tile.dark .mhbt-eyebrow{color:var(--d-eyebrow,rgba(255,255,255,.7))}
 .mhbt-tile.dark .mhbt-sub,.mhbt-tile.dark .mhbt-score small,.mhbt-tile.dark .mhbt-note{color:rgba(255,255,255,.78)}
 .mhbt-tile.dark .mhbt-name{text-shadow:0 0 14px var(--d-ring,transparent),0 2px 0 rgba(0,0,0,.4)}
-.mhbt-tile.dark .mhbt-cells>div,.mhbt-tile.dark .mhbt-feats li{background:rgba(0,0,0,.32);color:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mhbt-tile.dark .mhbt-cells>div{background:rgba(0,0,0,.32);color:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mhbt-tile.dark .mhbt-feats li{color:rgba(255,255,255,.78);border-color:rgba(255,255,255,.18)}
 .mhbt-tile.dark .mhbt-cells b{color:#fff}
 .mhbt-tile.dark .mhbt-reward{background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 .mhbt-tile.dark .mhbt-pb{color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
@@ -2878,13 +2896,14 @@ const RHYTHM_MODE_SELECT_CSS = `
 .mhbt-d-NIGHTMARE{--d-name:#c7d2fe;--d-bg:radial-gradient(90% 55% at 50% 0%,rgba(129,140,248,.45),transparent 62%),linear-gradient(160deg,#1e1b4b,#0b0a24 60%,#020210);--d-mark:rgba(165,180,252,.22);--d-shine:2.4s;--d-ring:#818cf8;--d-ringw:4px;--d-eyebrow:#c7d2fe;--d-go:#c7d2fe}
 .mhbt-d-CHAOS{--d-name:#fbcfe8;--d-bg:radial-gradient(70% 50% at 15% 10%,rgba(236,72,153,.55),transparent 65%),radial-gradient(70% 50% at 90% 95%,rgba(34,211,238,.5),transparent 65%),linear-gradient(160deg,#1a0420,#05010a);--d-mark:rgba(255,255,255,.18);--d-shine:2.1s;--d-ring:#f472b6;--d-ringw:4px;--d-eyebrow:#a5f3fc;--d-go:#fbcfe8}
 .mhbt-d-ULTIMATE{--d-name:#f1f5f9;--d-bg:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.35),transparent 60%),linear-gradient(160deg,#334155,#0f172a 55%,#000);--d-mark:rgba(255,255,255,.22);--d-shine:1.9s;--d-ring:#f8fafc;--d-ringw:4px;--d-eyebrow:#e2e8f0;--d-sheen:rgba(255,255,255,.55);--d-go:#e2e8f0}
-.mhbt-d-INFINITY,.mhbt-d-GOD,.mhbt-d-RAGNAROK,.mhbt-d-HELHEIM,.mhbt-d-ETERNAL,.mhbt-d-INFERNO,.mhbt-d-EREBUS,.mhbt-d-COCYTUS{--d-name:#fef08a;--d-name:#99f6e4;--d-deep:rgba(250,204,21,.25);--d-bg:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 75%,#fff,transparent),radial-gradient(90% 60% at 50% 0%,rgba(250,204,21,.4),transparent 60%),linear-gradient(160deg,#0c1445,#020617 60%,#000);--d-mark:rgba(253,224,71,.24);--d-shine:1.7s;--d-ring:#facc15;--d-ringw:5px;--d-eyebrow:#fde68a;--d-sheen:rgba(253,224,71,.5);--d-go:#fde68a}
+.mhbt-d-INFINITY,.mhbt-d-GOD,.mhbt-d-RAGNAROK,.mhbt-d-HELHEIM,.mhbt-d-ETERNAL,.mhbt-d-INFERNO,.mhbt-d-EREBUS,.mhbt-d-ACHERON,.mhbt-d-COCYTUS{--d-name:#fef08a;--d-name:#99f6e4;--d-deep:rgba(250,204,21,.25);--d-bg:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 75%,#fff,transparent),radial-gradient(90% 60% at 50% 0%,rgba(250,204,21,.4),transparent 60%),linear-gradient(160deg,#0c1445,#020617 60%,#000);--d-mark:rgba(253,224,71,.24);--d-shine:1.7s;--d-ring:#facc15;--d-ringw:5px;--d-eyebrow:#fde68a;--d-sheen:rgba(253,224,71,.5);--d-go:#fde68a}
 .mhbt-d-GOD{--d-name:#fffbeb;--d-bg:radial-gradient(90% 60% at 50% 0%,rgba(255,255,255,.55),transparent 55%),radial-gradient(80% 50% at 50% 100%,rgba(250,204,21,.45),transparent 65%),linear-gradient(160deg,#78350f,#1c1003 55%,#000);--d-ring:#fff7d6;--d-ringw:6px;--d-shine:1.5s;--d-sheen:rgba(255,255,255,.7);--d-mark:rgba(255,247,214,.28)}
 .mhbt-d-RAGNAROK{--d-name:#fed7aa;--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(239,68,68,.75),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(250,204,21,.45),transparent 65%),linear-gradient(170deg,#3b0505,#120000 55%,#000);--d-ring:#f59e0b;--d-ringw:6px;--d-shine:1.3s;--d-sheen:rgba(254,215,170,.65);--d-mark:rgba(252,165,165,.28);--d-eyebrow:#fed7aa;--d-go:#fed7aa}
 .mhbt-d-HELHEIM{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(45,212,191,.55),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(167,139,250,.45),transparent 65%),linear-gradient(170deg,#042f2e,#020617 55%,#000);--d-ring:#5eead4;--d-ringw:6px;--d-shine:1.2s;--d-sheen:rgba(204,251,241,.6);--d-mark:rgba(153,246,228,.26);--d-eyebrow:#99f6e4;--d-go:#ccfbf1}
 .mhbt-d-ETERNAL{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(236,72,153,.55),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(249,168,212,.45),transparent 65%),linear-gradient(170deg,#3b0a2a,#12030d 55%,#000);--d-ring:#f9a8d4;--d-ringw:6px;--d-shine:1.1s;--d-sheen:rgba(252,231,243,.6);--d-mark:rgba(249,168,212,.26);--d-eyebrow:#f9a8d4;--d-go:#fce7f3}
 .mhbt-d-INFERNO{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(249,115,22,.6),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(253,186,116,.45),transparent 65%),linear-gradient(170deg,#431407,#120502 55%,#000);--d-ring:#fdba74;--d-ringw:6px;--d-shine:1.0s;--d-sheen:rgba(255,237,213,.6);--d-mark:rgba(253,186,116,.28);--d-eyebrow:#fdba74;--d-go:#ffedd5}
 .mhbt-d-EREBUS{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(219,39,119,.55),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(244,114,182,.45),transparent 65%),linear-gradient(170deg,#500724,#14020a 55%,#000);--d-ring:#f9a8d4;--d-ringw:6px;--d-shine:0.95s;--d-sheen:rgba(252,231,243,.6);--d-mark:rgba(249,168,212,.3);--d-eyebrow:#f9a8d4;--d-go:#fce7f3;--d-name:#fbcfe8}
+.mhbt-d-ACHERON{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(99,102,241,.55),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(165,180,252,.45),transparent 65%),linear-gradient(170deg,#1e1b4b,#030712 55%,#000);--d-ring:#a5b4fc;--d-ringw:6px;--d-shine:0.95s;--d-sheen:rgba(224,231,255,.6);--d-mark:rgba(165,180,252,.3);--d-eyebrow:#a5b4fc;--d-go:#e0e7ff;--d-name:#c7d2fe}
 .mhbt-d-COCYTUS{--d-bg:radial-gradient(90% 60% at 50% 100%,rgba(103,232,249,.5),transparent 62%),radial-gradient(70% 45% at 50% 0%,rgba(224,242,254,.45),transparent 65%),linear-gradient(170deg,#082f49,#020617 55%,#000);--d-ring:#a5f3fc;--d-ringw:6px;--d-shine:0.9s;--d-sheen:rgba(240,249,255,.65);--d-mark:rgba(165,243,252,.3);--d-eyebrow:#a5f3fc;--d-go:#e0f2fe}
 @keyframes mhbtRainbow{from{background-position:0% 0}to{background-position:300% 0}}
 @media (prefers-reduced-motion:reduce){.mhbt-tile::after,.mhbt-d-Legend::before{animation:none!important}}
@@ -3003,14 +3022,15 @@ function RhythmModeSelectStage({ notes = true }) {
 }
 // モンヒロバトルの「モード→難易度→ランキング」の画面の見出し。ScreenHead と同じ引数で、英字の小見出し(eyebrow)と
 // 題名を舞台の上へ載せる作りにしたもの(モンヒロビートのモードえらびの見出しと同じ並び)
-function BattleScreenHead({ eyebrow, title, accent = 'text-white', accentStyle = null, note = '', onBack = null, disabled = false, right = null }) {
+function BattleScreenHead({ eyebrow, title, accent = 'text-white', accentStyle = null, note = '', onBack = null, disabled = false, right = null, backLabel = '戻る' }) {
+  // 2026-12-05 r1205-045(AIっぽさをなくす): 題の上の英字の飾り(eyebrow)は出さない(引数は呼ぶ側のために残す)。戻るは「← + 言葉」・名前は 20px の1行。
+  //   高さは right の有無で変わらない(右の小ボタンは 32px で見出しの行に収まる。タブを替えても下の物が動かないように)
   return (
-    <header className="relative z-10 -mx-4 mb-1.5 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1">
-      {onBack && <button type="button" aria-label="戻る" onClick={onBack} disabled={disabled} className="min-h-[44px] min-w-[44px] shrink-0 rounded-xl text-lg font-black text-slate-300 active:scale-90 disabled:opacity-30">←</button>}
+    <header className="relative z-10 -mx-4 mb-1.5 flex h-[52px] shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2">
+      {onBack && <button type="button" aria-label={backLabel} onClick={onBack} disabled={disabled} className="flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">{backLabel}</span></button>}
       <div className="min-w-0 flex-1 leading-none">
-        <small className="block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300">{eyebrow}</small>
-        <b className={`block truncate text-lg font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`} style={accentStyle || undefined}>{title}</b>
-        {note && <small className="block truncate text-[9px] font-black text-slate-300/90">{note}</small>}
+        <b className={`block truncate text-xl font-black leading-tight tracking-wider ${accentStyle ? '' : accent}`} style={accentStyle || undefined}>{title}</b>
+        {note && <small className="block truncate text-[10px] font-black text-slate-300/90">{note}</small>}
       </div>
       {right && <div className="shrink-0">{right}</div>}
     </header>
@@ -4819,7 +4839,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                     <div className="flex shrink-0 items-center gap-2 px-3 pt-2">
                       <button type="button" aria-label="戻る" onClick={() => setRankHubOpen(false)} className="min-h-[44px] min-w-[44px] shrink-0 rounded-xl text-lg font-black text-slate-300">←</button>
                       <div className="min-w-0 flex-1 leading-tight">
-                        <b className="block truncate text-base font-black text-cyan-100">🎵 ビートランク</b>
+                        <b className="block truncate text-base font-black text-white">ビートランク</b>
                         <small className="block text-[10px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートを遊ぶほど上がる、あなた自身のランクの順位です')}</small>
                       </div>
                     </div>
@@ -4834,9 +4854,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             <div data-rhythm-mode-ranking-tabs className="flex shrink-0 gap-2 border-t border-white/10 bg-slate-900 px-3 pt-2" style={{ paddingBottom: 'calc(0.5rem + var(--mh-sa-bottom))' }}>
               {/* 320幅で「マスモンランキ／ング」と言葉の途中で折れていた。細い端末では字を11pxにして1行に収める(2026-10-26)。
                   ビートランクを3つ目に足した(2026-10-29)ので、入らないときは言葉の切れ目(全国／ランキング・マスモン／ランキング)でだけ2行に分ける */}
-              {[['national', '🏆', ['全国', 'ランキング']], ['buddy', '🎶', ['マスモン', 'ランキング']], ['beatRank', '🎵', ['ビートランク']]].map(([id, icon, words]) => (
-                <button key={id} type="button" data-rhythm-mode-ranking-tab={id} onClick={() => setRankHubTab(id)}
-                  className={`min-h-[44px] min-w-0 flex-1 rounded-xl border px-1 text-[11px] font-black leading-tight min-[360px]:px-2 min-[360px]:text-[12px] ${rankHubTab === id ? 'border-lime-300 bg-lime-500/25 text-lime-100' : 'border-white/10 bg-slate-800 text-slate-300'}`}><span className="inline-flex flex-wrap items-center justify-center gap-x-1"><span aria-hidden="true">{icon}</span>{words.map((w) => <span key={w} className="whitespace-nowrap">{w}</span>)}</span></button>
+              {/* 2026-12-05 社長(本番 iPhone):「絵文字も字として折り返されて、2行・1行がばらばら」→ 飾りの絵文字をやめ(この3つに合うゲームの絵が無いので字だけ・見た目の決まり §3-5)、
+                  3つとも「上の段 / 下の段」の決まった2行・同じ高さにそろえる。どの段も折らない(whitespace-nowrap)。選んでいるタブは黄のふち(§6) */}
+              {[['national', ['全国', 'ランキング']], ['buddy', ['マスモン', 'ランキング']], ['beatRank', ['ビート', 'ランク']]].map(([id, words]) => (
+                <button key={id} type="button" data-rhythm-mode-ranking-tab={id} aria-pressed={rankHubTab === id} aria-label={words.join('')} onClick={() => setRankHubTab(id)}
+                  className={`flex h-[48px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl border px-1 text-[11px] font-black leading-[1.25] min-[360px]:text-[13px] ${rankHubTab === id ? 'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]' : 'border-white/10 bg-slate-800/70 text-slate-300'}`}>
+                  {words.map((w) => <span key={w} className="block max-w-full whitespace-nowrap">{w}</span>)}</button>
               ))}
             </div>
           </div>

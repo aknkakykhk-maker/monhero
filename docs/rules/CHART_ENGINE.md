@@ -78,6 +78,7 @@
 - HELL は量の倍率を上げても、**拾える音の数**が天井になって増えない(Toward the Stars: 目標950に対して拾える音566・打点881)。そこで2つの手を足した。
   どちらも**書いた曲の HELL にだけ効く**。書いていない曲(公開中の曲すべて)は1音も変わらない(公開中の譜面は `rhythm-released-chart-lock-check.js` が見張る)
   - 曲の一覧に `hellDensity`(1より大きく2まで)を書くと、その曲の HELL だけ量に掛け、拾う範囲を広げる(弱い裏の音も落とさない・格子からのずれの許容はどの音も 43ms。
+    ⚠️ 2026-12-05 r1205-062 追記3: 1より上げるのは社長に「もっと重く」と頼まれたときだけ。上げても休みと山を残す(検査 ⑨ が見る・スキル 6-4)
     格子へ寄せても最良の判定 ±55ms の中)。Toward the Stars は 467 → 566 ノーツ(指で押せる形に残るのは 563)
   - `rhythm-hell-mix.js` の曲の設定 `phrases` で、タップの空中・地上の回し方(1小節ずつ `L`=左手が空・`R`=右手が空・`ground`=両手とも地上・`both`=両手が空)を選ぶ。
     書かなければ今までの `['L','R','ground','both']`。両手とも地上の小節を減らすほど、切り替えが増えて重くなる(Toward the Stars は `['L','both','R','both']` で Lv.37 → 46)
@@ -319,6 +320,16 @@ node tools/mode/rhythm-chart-chorus-check.js                                    
 止まる・戻る・一気に来る・だんだん速く/遅くは、`monster-hero/data/rhythm-mode.js` の速さの表(`scrollChanges`・`scrollGroups`)で動く
 (判定・スコア・ランキングは曲の時刻のまま。見た目の位置だけ)。公開中の Sheriruth・Grievous Lady・Evans は表を手で書いた。
 **新しい曲は表を手で書かず、変動の口 `rhythmScrollFxChart(譜面, 演出の並び)` を通す。**
+
+> ⚠️ **2026-12-05 r1205-062 追記2: 公開中の6曲(LAMIA・3y3s・NNRT・Sheriruth・Grievous Lady・Evans)を見習う。**
+> 止まる・戻る・一気に来るも使ってよいが、一気に来る演出は止まり始めから **2.5拍以上**・山 **15倍まで**(ノーツ速度6)、
+> 叩くノーツは判定の前0.3秒に15倍より速く動かさない(目で追える)、続ける速さは **0.5〜1.6倍**。演出の数では縛らず1つずつ見る(追記4)。前の Thunderbolt・Almagest(半拍止まって半拍で 16〜25倍で来るのを5回)は止まる。
+> 検査 `rhythm-scroll-fx-check.js` の ⑧ が出来上がった流れの速さを測る(書き方は問わない)。本文は `rhythm-song-add` スキル 6-3、
+> 数字は `docs/progress/beat/scroll-fx-good-bad-2026-12-05/README.md`。下の例は公開中の LAMIA の書き方
+>
+> ⚠️ **HELL は Sheriruth・Grievous Lady に寄せる(r1205-062 追記3)**: 作っている新曲の HELL は、4秒の最多÷平均 1.6以上・1秒以上の休みが1分に3回以上。
+> 演出の数では縛らない(1つずつは上の ⑧)。`hellDensity` を1より上げて量で重くしない。検査は同じ ⑨、本文はスキル 6-4、
+> 数字は `docs/progress/beat/hell-model-2026-12-05/README.md`
 
 ```
 const LAMIA_SCROLL_FX=[{at:'0:41.200',kind:'stop',len:450},{at:'1:02.000',kind:'back',len:800,amount:.15},

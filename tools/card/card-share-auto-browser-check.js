@@ -4,6 +4,7 @@
 // ① 「ほかのブリーダー」→「戦う」のデッキ選びに「🖐 自分で操作/🤖 オート(戦術カード)」があり、オートにすると今日のごほうびの残り(3回)が出る
 // ② オートで始めると、見出しの列にオートの操作(縦は ×1→×2→×4 の1つ・横は ×1/×2/×4、🖐 自分で)が出て、自分の側も手を触らずに最後まで戦う
 // ③ 結果: ビートPは自分で戦うときの半分(勝ち100・負けは自分の番の数で減らした半分)。その日初めての勝ちの +50 は付かない。
+//    イベント期間(82-card-event-bonus.jsx)は、半分にしたあとに倍を掛ける(台帳 r1119-172)
 //    その日の数(daily)は変えず、ごほうびの回数(mh_card_auto_reward_v1)が1つ増え、結果に「あと◯回」が出る
 // ④ 今日の3回を使い切っていると、ごほうびなし(ビートPも回数も変わらない)。結果に「ごほうびなしで遊べます」
 // ⑤ サーバへは何も書かない(「戦った」の知らせ・見返し・カードランクを送らない。登録デッキの一覧を読むだけ)
@@ -104,6 +105,9 @@ const browser = async () => {
     const getS = (k) => page.evaluate(async (key) => storeGet(key === 'point' ? CARD_POINT_STORE_KEY : key, null, false), k);
     const lvBefore = await getS('mh_card_level_v1');
     const before = { point: await getS('point'), daily: JSON.stringify(await getS('mh_card_daily_v1')) };
+    // イベント期間の倍(82-card-event-bonus.jsx・台帳 r1119-172「期間中のMFバトルカード1.5倍」はオートにも掛ける)。半分にしたあとに掛けて四捨五入する
+    const evMult = await page.evaluate(() => (typeof cardEventBonusMult === 'function' ? cardEventBonusMult() : 1));
+    const withEv = (n) => (evMult > 1 && n > 0 ? Math.round(n * evMult) : n);
     const sentBefore = sent.length;
     // ② オートで最後まで
     const playAuto = async () => {
@@ -129,9 +133,9 @@ const browser = async () => {
     const today = await page.evaluate(() => cardTodayJst());
     const lvAfter = await getS('mh_card_level_v1');
     const xpGain = ((lvAfter && lvAfter.xp) || 0) - ((lvBefore && lvBefore.xp) || 0);
-    check('③ カードランクの経験値も半分(勝ち9・負け3)で、その日初めての勝ちの分は付かない', xpGain === (out1 === 'win' ? 9 : 3), `${out1} ${xpGain}`);
-    const halfOk = out1 === 'win' ? gain1 === 100 : gain1 >= 0 && gain1 <= 75;
-    check('③ ビートPは自分で戦うときの半分(勝ち100・負け75まで)で、はじめての勝ちの +50 は付かない', halfOk, `${out1} ${gain1}`);
+    check('③ カードランクの経験値も半分(勝ち9・負け3。イベント期間はその倍)で、その日初めての勝ちの分は付かない', xpGain === withEv(out1 === 'win' ? 9 : 3), `${out1} ${xpGain} ×${evMult}`);
+    const halfOk = out1 === 'win' ? gain1 === withEv(100) : gain1 >= 0 && gain1 <= withEv(75);
+    check('③ ビートPは自分で戦うときの半分(勝ち100・負け75まで。イベント期間はその倍)で、はじめての勝ちの +50 は付かない', halfOk, `${out1} ${gain1} ×${evMult}`);
     check('③ その日の数(daily)は変えず、ごほうびの回数が1つ増え、結果の札に「残り 2」が出る', after.daily === before.daily && after.auto && after.auto.day === today && after.auto.n === 1 && /あと2回/.test(autoNote),
       JSON.stringify({ auto: after.auto, note: autoNote, same: after.daily === before.daily }));
     // ④ 3回を使い切った日(r … 2026-11-07 の一度きりの戻しの印。印が無いと 11/7 だけは0回として読まれるので付けておく。ほかの日は見ない)

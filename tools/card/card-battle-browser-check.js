@@ -639,10 +639,14 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
         const el = document.querySelector('[data-card-top="result"] [data-card-assistant-art]');
         if (!el) return null;
         const im = el.querySelector('img').getBoundingClientRect(); const r = el.getBoundingClientRect();
-        return { h: Number(el.getAttribute('data-card-art-h')), w: Number(el.getAttribute('data-card-art-w')), boxH: el.clientHeight, boxW: el.clientWidth, imgBottom: Math.round(im.bottom - r.bottom) };
+        return { h: Number(el.getAttribute('data-card-art-h')), w: Number(el.getAttribute('data-card-art-w')), boxH: el.clientHeight, boxW: el.clientWidth, imgBottom: Math.round(im.bottom - r.bottom), byFace: el.getAttribute('data-card-art-by-face') === '1' };
       });
       if (SHOT) await shot(page, `17-art-${id}`);
-      if (!m || !(m.h >= m.boxH - 2 || m.w >= m.boxW - 2)) artBad.push(`${id}:${JSON.stringify(m)}`);
+      // 顔の大きさをそろえて置いた絵(2026-11-11 社長「助手の立ち絵も見直して…」・data-card-art-by-face)は、上が少し空く。
+      //   ゲームの決まりどおり、高さが枠の 92% 以上で、絵が枠の下の端まで届いている(足元がそろう)ことを確かめる
+      const filled = m && (m.h >= m.boxH - 2 || m.w >= m.boxW - 2);
+      const faceOk = m && m.byFace && m.h >= m.boxH * 0.92 && m.imgBottom >= -2;
+      if (!filled && !faceOk) artBad.push(`${id}:${JSON.stringify(m)}`);
       await closeRankUp(page); await page.locator('[data-card-top="result"] button').first().click();
       await page.waitForTimeout(250);
     }

@@ -28,7 +28,7 @@ check('保存キーが実装されている',source.includes("storeSet('mh_gifts
 check('7日ぶんの一覧を出す共通描画がある',source.includes('const renderLoginBonusList = (todayDay)')&&source.includes('7日間のログインボーナス'));
 check('受取済み・今日・これからで出し分ける',source.includes("day < todayDay ? 'done' : day === todayDay ? 'today' : 'next'")&&source.includes("phase==='today'?'今日':phase==='done'?'受取済み':'これから'"));
 check('獲得ポップアップにも一覧を出す',source.includes('{renderLoginBonusList(loginBonusPopup.day)}'));
-check('ギフトボックスからいつでも開ける',source.includes('setShowLoginBonusList(true)')&&source.includes('ログインボーナス一覧を見る')&&source.includes('{renderLoginBonusList(loginBonusTodayDay)}'));
+check('ギフトボックスからいつでも開ける',source.includes('setShowLoginBonusList(true)')&&source.includes('onClick={onOpenLoginBonusList}>ログインボーナス</PlateButton>')&&source.includes('{renderLoginBonusList(loginBonusTodayDay)}'));
 check('今日ぶん受取済みなら1日戻して今日を出す',source.includes("if (state.lastGrantedPeriod === loginBonusPeriodKey()) return state.currentDay === 1 ? 7 : state.currentDay - 1;"));
 check('起動時に進み具合を画面へ渡す',source.includes('setLoginBonusState(loginGrant.loginBonus);'));
 

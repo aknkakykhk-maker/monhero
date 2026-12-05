@@ -183,7 +183,7 @@ const serve = () => new Promise((resolve) => {
     //   実際にそれで見逃しかけたので、難易度選択が開けていること自体を先に確かめる
     const difficultyScreenOk = async () => {
       const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-      return !text.includes('画面の表示でエラーが起きました') && /BATTLE DIFFICULTY|難易度を選択/.test(text);
+      return !text.includes('画面の表示でエラーが起きました') && /BATTLE DIFFICULTY|難易度を選択|この難易度で挑戦/.test(text);
     };
     const cardTitles = () => page.evaluate(() =>
       [...document.querySelectorAll('article h3')].map(h => h.textContent.trim()));
@@ -263,8 +263,8 @@ const serve = () => new Promise((resolve) => {
     check('同じ並びに極限の段階も続く',
       ['EXTREME', 'GOD', 'RAGNAROK', 'HELHEIM'].every(label => rankTabs.includes(label)),
       rankTabs.slice(-4).join(','));
-    // 2026-11-01: 通常9＋極限9＋冥界3(INFERNO・EREBUS・COCYTUS は🛡つきで同じ並びに続く)
-    check('タブは21段階', rankTabs.length === 21, `${rankTabs.length}枚`);
+    // 2026-11-01: 通常9＋極限9＋冥界4(INFERNO・EREBUS・ACHERON・COCYTUS は🛡つきで同じ並びに続く)
+    check('タブは22段階', rankTabs.length === 22, `${rankTabs.length}枚`);
     // 極限のタブを押しても画面が落ちない(押した先で引くキーが ExtremeGOD などになる)
     await page.evaluate(() => {
       [...document.querySelectorAll('[data-score-ranking-tabs] button')].find(b => b.textContent.trim() === 'GOD')?.click();

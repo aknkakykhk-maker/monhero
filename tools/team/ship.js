@@ -24,6 +24,7 @@
 //   ・main の取り込みで、中身(parts・data・資料)がぶつかった → 手で直して git add → node tools/merge-main.js --continue → もう一度 ship
 //   ・gate が「要る(マージの前に必須)」で --gate-ok が無い → PR を作る所までで止まり、「ミハリ待ち」と出す(報告に PR の番号を書く)
 //     gate が「要る(印を切って先にマージ可)」のときは止まらずマージし、「ミハリ確認(マージ後)」と出す(r1205-049)
+//   ・演奏画面のファイルが変わり、演奏の重さの比べ(tools/mode/rhythm-perf-gate.js)が NG → 送る前に止まる(1時間ほどかかるので裏で回す)
 //   ・GitHub がぶつかり以外の理由でマージを断った → 出た文をそのまま窓口へ(同じ命令を繰り返さない)
 'use strict';
 const fs = require('fs');
@@ -128,6 +129,25 @@ function mergeMain() {
   if (!r.ok) stop(`main の取り込みで止まりました(中身のぶつかり)。\n${tail(r.out + '\n' + r.err, 14)}\n→ 知らされたファイルを手で直して git add → node tools/merge-main.js --continue → もう一度 ship`);
 }
 
+// 演奏画面のファイル(30-rhythm-play.jsx・rhythm-mode.js・index.html の演奏の見た目など)が変わるときだけ、
+// main の版と手元の版で決まった曲を流して重さを比べ、悪くなっていたら断る(2026-12-05 社長「重さの改善を頼んでるのになんでもっと重くなるの？」)。
+// 1回 1時間ほどかかるので ship は裏で回す(Bash の run_in_background)。同じ差分で OK が出ていれば(取り込み直しのあとなど)繰り返さない。
+function perfGate(branch) {
+  let G; try { G = require('../mode/rhythm-perf-gate'); } catch (e) { stop(`演奏の重さの比べの道具を読めません: ${e.message}`); }
+  const files = G.playChanges('origin/main');
+  if (!files.length) return;
+  const diff = git('diff', 'origin/main', 'HEAD', '--', ...files).out;
+  const key = require('crypto').createHash('sha1').update(diff).digest('hex').slice(0, 16);
+  const mark = path.join(require('os').tmpdir(), `rhythm-perf-gate-ok-${key}`);
+  if (fs.existsSync(mark)) { say(`①' 演奏の重さの比べ: 同じ差分で OK 済み(${files.length} ファイル)`); return; }
+  say(`①' 演奏の重さの比べ(演奏画面のファイル ${files.length} 件が変わる・main と手元で決まった6曲を2回ずつ・1時間ほど)`);
+  const r = node('tools/mode/rhythm-perf-gate.js', [], { timeout: 150 * 60000 });
+  const lines = (r.out + '\n' + r.err).split('\n').filter(l => /^[✓✗]/.test(l));
+  if (!r.ok) stop(`演奏の重さの比べが NG(main より重くなる)。送る前に止めました(コミットは枝 ${branch} に残っています)。\n${lines.slice(-8).join('\n') || tail(r.out + '\n' + r.err, 10)}\n→ 重くなった曲を tools/mode/rhythm-perf-gate.js --songs <曲>:HELL で測り直して直す。ぶれだと思うときも勝手に飛ばさず窓口へ(docs/rules/RHYTHM_PERF_GATE.md)`);
+  fs.writeFileSync(mark, new Date().toISOString());
+  say(`  ${lines[lines.length - 1] || 'OK'}`);
+}
+
 // ---- 本体 ---------------------------------------------------------------
 function main() {
   const o = parse(process.argv.slice(2));
@@ -184,6 +204,7 @@ function main() {
   const mayMerge = !o.flags.has('--no-merge') && (!needKensa || o.val['--gate-ok']);
 
   say('① main を取り込む'); mergeMain();
+  perfGate(branch);
   say(`② 送る(${branch})`); push(branch);
 
   // PR(開いている物があれば使う)

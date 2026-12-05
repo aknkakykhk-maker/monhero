@@ -155,7 +155,7 @@ const LABEL = { portrait: '縦', landscape: '横', rotated: '🔄横' };
         await shot('3-result-added');
         check(`③ ${L}: 表示どおり、券が4枚減り(7→3)、残りの札が0→4、保存の extra が4`, before === 7 && after.tickets === 3 && after.left === '4' && after.store && after.store.extra === 4 && /オートのごほうびが4回ふえました/.test(after.note) && !/戻りました/.test(after.note), JSON.stringify(after));
         // ④ もう一度 → ごほうびあり。⑤ 残りがあるときも押せて、今の残りに足される
-        await page.locator('[data-card-top="result"] button, [data-mh-screen] button').filter({ hasText: /^もう一度/ }).first().click();
+        await page.locator('[data-card-top="result"] button, [data-mh-screen] button').filter({ hasText: /^もう1度/ }).first().click();
         await page.waitForTimeout(1200);
         await page.locator('[data-card-top="result"]').waitFor({ timeout: 60000 });
         await reRot();

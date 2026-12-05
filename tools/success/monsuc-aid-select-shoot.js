@@ -7,6 +7,7 @@
 //   ④ 「くらべる」で3人を横に並べた表が開き、顔を押すとその助手になって閉じる
 //   ⑤ 390×844 と 320×568 でページのエラーが出ない
 //   ⑥ 枠の上に特色の札(特別な力の名前と短い言葉)が3人とも出て、押すと詳細ページ(使い方・絵・得意苦手・効き・組み合わせ)が開き、閉じるで戻る(r1205-017)
+//   ⑦ 詳細ページの左上に「← 戻る」があり隠れていない・本文の最後が下の固定のボタンより上まで送れる・iPhone 13 を真似て指のタップで戻れ、選んだ助手は変わらない(r1205-060)
 // 使い方: node tools/success/monsuc-aid-select-shoot.js(SHOT_DIR=<フォルダ> で撮影)
 'use strict';
 const fs = require('fs');
@@ -45,9 +46,11 @@ const SEED = () => {
 const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `${name}.png`) }); };
 const AIDS = [['mua', 'みゅあ'], ['atsu', 'あつ'], ['kiki', 'きき']];
 
-const run = async (browser, port, vw, vh) => {
-  const tag = `${vw}x${vh}`;
-  const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: SHOT_DIR ? 2 : 1, hasTouch: true });
+const run = async (browser, port, vw, vh, device) => {
+  const tag = device ? device.replace(/\s+/g, '') : `${vw}x${vh}`;
+  const { devices } = require('playwright');
+  const ctx = await browser.newContext(device ? { ...devices[device] } : { viewport: { width: vw, height: vh }, deviceScaleFactor: SHOT_DIR ? 2 : 1, hasTouch: true });
+  if (device) ({ width: vw, height: vh } = devices[device].viewport);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
@@ -103,14 +106,24 @@ const run = async (browser, port, vw, vh) => {
     check(`${tag} ${name}: 組み合わせの札が3列にそろう`, m && m.cols.every((n) => n === 1), JSON.stringify(m && m.cols));
     const feat = await page.evaluate((a) => { const f = document.querySelector(`[data-msx-aid-feat="${a}"]`); if (!f) return null; const r = f.getBoundingClientRect(); return { t: f.innerText.replace(/\s+/g, ' '), vis: r.bottom <= innerHeight, wide: f.scrollWidth <= f.clientWidth + 1 }; }, id);
     check(`${tag} ${name}: 特色の札が見える位置に出る`, feat && feat.vis && feat.wide && /詳しく/.test(feat.t), feat && feat.t);
-    await click(`[data-msx-aid-feat="${id}"]`); await page.waitForTimeout(400);
+    if (device) await page.tap(`[data-msx-aid-feat="${id}"]`); else await click(`[data-msx-aid-feat="${id}"]`);
+    await page.waitForTimeout(400);
+    // 戻るは見出しの左上にあり、何にも隠れていない(r1205-060 社長の実機「戻るがない」)
+    const back = await page.evaluate(() => { const b = document.querySelector('[data-msx-aid-detail] [data-msx-aid-detail-close]'); if (!b) return null; const r = b.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const hd = b.closest('.v-aiddt-hd'); return { t: b.innerText.trim(), h: Math.round(r.height), hit: !!top && b.contains(top), inHead: !!hd, left: r.left < innerWidth / 2 }; });
+    check(`${tag} ${name}: 詳細ページの左上に「← 戻る」(44px 以上・隠れていない)`, back && /戻る/.test(back.t) && back.h >= 44 && back.hit && back.inHead && back.left, JSON.stringify(back));
     const dt = await page.evaluate((a) => { const d = document.querySelector(`[data-msx-aid-detail="${a}"]`); if (!d) return null; const sh = d.querySelector('.msx-sheet'); return { t: d.innerText.replace(/\s+/g, ' '), imgs: d.querySelectorAll('.v-aiddt-pics img').length, fit: sh.scrollWidth <= sh.clientWidth + 1 }; }, id);
     check(`${tag} ${name}: 詳細ページに使い方・絵・得意苦手・効き・組み合わせ`, dt && /特別な力の使い方/.test(dt.t) && dt.imgs >= 1 && /得意/.test(dt.t) && /助手の効き/.test(dt.t) && /組み合わせ/.test(dt.t) && dt.fit, dt && `${dt.imgs}枚`);
     await shot(page, `aid-${tag}-${id}-detail`);
     await page.evaluate(() => { const b = document.querySelector('[data-msx-aid-detail] .msx-dt-body'); if (b) b.scrollTop = b.scrollHeight; }); await page.waitForTimeout(500);
     await shot(page, `aid-${tag}-${id}-detail-bottom`);
-    await click('[data-msx-aid-detail-close]'); await page.waitForTimeout(300);
-    check(`${tag} ${name}: 閉じるで戻る`, !(await page.$('[data-msx-aid-detail]')));
+    // 本文の最後が、画面の下に固定の「〜編にする」の高さ(52px)より上まで送れる(iPhone で固定のボタンが重なっても読める)
+    const tail = await page.evaluate(() => { const b = document.querySelector('[data-msx-aid-detail] .msx-dt-body'); const last = b && [...b.children].pop(); if (!last) return null; const ft = document.querySelector('.msx .v-ft'); const fh = ft ? ft.getBoundingClientRect().height : 52; return { gap: Math.round(b.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom), fh: Math.round(fh) }; });
+    check(`${tag} ${name}: 本文の最後が下の固定のボタンの高さより上まで送れる`, tail && tail.gap >= tail.fh, JSON.stringify(tail));
+    const before = await page.evaluate(() => { const b = document.querySelector('.v-aidbox'); return b && b.getAttribute('data-msx-aid-box'); });
+    if (device) await page.tap('[data-msx-aid-detail-close]'); else await click('[data-msx-aid-detail-close]');
+    await page.waitForTimeout(300);
+    const afterAid = await page.evaluate(() => { const b = document.querySelector('.v-aidbox'); return b && b.getAttribute('data-msx-aid-box'); });
+    check(`${tag} ${name}: 戻るで一覧へ戻り、選んだ助手は変わらない`, !(await page.$('[data-msx-aid-detail]')) && afterAid === before && afterAid === id, `${before} → ${afterAid}`);
     await shot(page, `aid-${tag}-${id}-top`);
     await page.evaluate(() => { const b = document.querySelector('.v-aidbox'); if (b) b.scrollTop = b.scrollHeight; }); await page.waitForTimeout(200);
     await shot(page, `aid-${tag}-${id}-bottom`);
@@ -142,7 +155,7 @@ const run = async (browser, port, vw, vh) => {
 (async () => {
   const server = await serve(); const port = server.address().port;
   let browser; try { browser = await chromium.launch(); } catch (e) { browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); }
-  try { await run(browser, port, 390, 844); await run(browser, port, 320, 568); } finally { await browser.close(); server.close(); }
+  try { await run(browser, port, 390, 844); await run(browser, port, 320, 568); await run(browser, port, 0, 0, 'iPhone 13'); } finally { await browser.close(); server.close(); }
   console.log(failed ? `NG monsuc-aid-select-shoot: ${failed} 件` : 'OK monsuc-aid-select-shoot: すべて');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

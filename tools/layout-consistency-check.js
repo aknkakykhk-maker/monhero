@@ -302,7 +302,8 @@ check('神殿の一覧はスクロールできる(横画面で「限界突破」
     || (/const SCREEN_LIST_CLASS = '[^']*overflow-y-auto[^']*mh-scroll[^']*';/.test(source)
       && (/<div className=\{`w-full max-w-md mx-auto space-y-2 [^`]*\$\{SCREEN_LIST_CLASS\}`\}>\s*\{templeLink\(/.test(source) // 横の2列の指定(r1119-080)が間に入ってもよい
         // 2026-12-05 r1205-045: 入口を石の板(PlaceRow・PlaceSteps)にした。一覧(SCREEN_LIST_CLASS)の中に板の行が入る形
-        || /<div className=\{`w-full max-w-md mx-auto \$\{SCREEN_LIST_CLASS\}`\}>\s*<PlaceRow[^>]*>\s*\{templeLink\(/.test(source))));
+        // 2026-12-06 r1206-003: 1画面に収めるため一覧は中身の高さ(flex-initial)。overflow-y-auto はそのままなので、低い画面では送れる
+        || /<div className=\{`w-full max-w-md mx-auto \$\{SCREEN_LIST_CLASS\}( flex-initial)?`\}>\s*<PlaceRow[^>]*>\s*\{templeLink\(/.test(source))));
 check('HOMEに横画面用の配置がある', has('@media(orientation:landscape) and (max-height:600px){.mh-home-assistant'));
 check('HOMEは小さい端末向けの調整がある', has('@media(max-width:350px)') && has('@media(max-height:620px)'));
 check('難易度タブは背の低い端末で縦スクロールできる',

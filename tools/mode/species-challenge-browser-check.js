@@ -120,7 +120,7 @@ const check = (name, ok, detail = '') => {
     // ★2026-09-20 にモード選択の1つ上へ「どのバトルで遊ぶか」の画面が増えた。
     //   デバッグのバトルモードもそこから始まるので、クラシックを選んで1段降りる
     await page.locator('[data-battle-system="systemClassic"]').click({ timeout: 20000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 20000 });
     check('本番と同じBATTLE MODEカルーセルへ入る', true);
 
     // 種族チャレンジのカードまで送る(デバッグのときだけ末尾に並ぶ)
@@ -145,7 +145,7 @@ const check = (name, ok, detail = '') => {
     check('種族を指定せず開いたら「全種族」の全国ランキングから始まる',
       openedTab === '全種族', openedTab);
     await page.getByRole('button', { name: '戻る' }).first().dispatchEvent('click');
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 20000 });
 
     // --- ② 種族選択 ---
     await speciesCard.getByRole('button', { name: '種族を選ぶ' }).dispatchEvent('click');
@@ -175,7 +175,7 @@ const check = (name, ok, detail = '') => {
     await page.getByRole('button', { name: '難易度選択へ' }).dispatchEvent('click');
 
     // --- 難易度選択 ---
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
     // ★難易度は「通常 / 極限」のタブに分かれた(2026-09-19)。1つの画面には片方しか並ばないので、
     //   両方を数えて18段階そろっているかを見る(2026-10-29 ETERNAL を足して18段階)(種族チャレンジの極限は同じ画面のタブ)
     const difficultyCards = page.locator('.snap-mandatory > article');
@@ -185,7 +185,7 @@ const check = (name, ok, detail = '') => {
     await difficultyTabs.nth(1).click();
     await page.waitForTimeout(400);
     const extremeCount = await difficultyCards.count();
-    check('21難易度が並ぶ', normalCount + extremeCount === 21, `通常 ${normalCount} + 極限 ${extremeCount}`);
+    check('22難易度が並ぶ', normalCount + extremeCount === 22, `通常 ${normalCount} + 極限 ${extremeCount}`);
     await difficultyTabs.nth(0).click();
     await page.waitForTimeout(400);
     check('種族ランキングへの導線がある', await page.locator('[data-species-difficulty-record-link]').count() >= 1);
@@ -209,7 +209,7 @@ const check = (name, ok, detail = '') => {
     const selectedTab = await page.locator('[data-species-rank-tabs] button.bg-cyan-600').textContent();
     check('難易度カードから開くとその種族が選ばれている', /種$/.test(String(selectedTab).trim()), String(selectedTab));
     const rankDiffTabs = page.locator('[data-species-difficulty-tabs] button');
-    check('難易度も他モードと同じくタブで並ぶ', await rankDiffTabs.count() === 21, `${await rankDiffTabs.count()}タブ`);
+    check('難易度も他モードと同じくタブで並ぶ', await rankDiffTabs.count() === 22, `${await rankDiffTabs.count()}タブ`);
     // 公開後は、種族を選ぶとその種族×難易度の全国ランキングへ切り替わる。
     // このサンドボックスは通信できないので、読み込み中・取得できないときの案内が出ればよい
     // (行が出ないまま真っ白・無反応にならないことを見る)
@@ -254,7 +254,7 @@ const check = (name, ok, detail = '') => {
     check('難易度タブを切り替えられる', switchedText !== allText, `${allText.slice(0, 12)} → ${switchedText.slice(0, 12)}`);
     await checkNoSideScroll('種族チャレンジランキング');
     await page.getByRole('button', { name: '戻る' }).first().dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
 
     await beginner.scrollIntoViewIfNeeded();
     await beginner.getByRole('button', { name: 'この難易度で挑戦' }).dispatchEvent('click');

@@ -1,0 +1,42 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G →F 0 BEST 0 HELL Lv.50 ♪ Sheriruth ♥
+  DOM の書き換え(10秒・179コマ): 合計 1629回(9.1回/コマ・書き換えのあったコマ 70%) / React の描き直し 70回(7.0回/秒)
+      558 (3.12/コマ) polygon[svg-press] @opacity
+       79 (0.44/コマ) b[combo,combo-pop] characterData
+       69 (0.39/コマ) i[sublane-feedback] @data-rhythm-touchspan
+       68 (0.38/コマ) i[sublane-feedback] @data-pressed
+       68 (0.38/コマ) i[sublane-feedback] @style
+       60 (0.34/コマ) i<hud @style
+       60 (0.34/コマ) b[score] characterData
+       58 (0.32/コマ) i[sublane-feedback,touchspan] @data-rhythm-touchspan
+       51 (0.28/コマ) i[sublane-feedback,touchspan] @data-pressed
+       51 (0.28/コマ) i[sublane-feedback,touchspan] @style
+       39 (0.22/コマ) b[judgment-text,judgment-pop] @data-rhythm-judgment-pop
+       39 (0.22/コマ) b[combo,combo-pop] @data-rhythm-combo-pop
+       39 (0.22/コマ) i[luck-gauge] @style
+       37 (0.21/コマ) i[sublane-feedback,trace-off] @data-pressed
+       37 (0.21/コマ) i[sublane-feedback,trace-off] @style
+       34 (0.19/コマ) i[sublane-feedback,trace-off] @data-rhythm-touchspan
+       32 (0.18/コマ) b[judgment-text,judgment-pop] @data-judgment
+       32 (0.18/コマ) i[sublane-feedback,trace-off] @data-rhythm-trace-off
+       27 (0.15/コマ) b[judgment-text,judgment-pop] childList
+       26 (0.15/コマ) small<play-area @class
+       26 (0.15/コマ) small<play-area characterData
+       23 (0.13/コマ) b[judgment-text,judgment-pop] @data-judgment-precise
+       21 (0.12/コマ) b[judgment-text,judgment-pop] @data-halo
+       20 (0.11/コマ) i[sublane-feedback] @data-rhythm-trace-off
+       16 (0.09/コマ) i[sublane-feedback,touchspan] @data-rhythm-trace-off
+       14 (0.08/コマ) i<song-clock @style
+       11 (0.06/コマ) div[play-area,judgment-snap] childList
+       10 (0.06/コマ) b[song-time] characterData
+        5 (0.03/コマ) b[judgment-text,judgment-pop] characterData
+        3 (0.02/コマ) b[combo,combo-pop] @data-combo-tier
+        3 (0.02/コマ) b[combo,combo-pop] @style
+        3 (0.02/コマ) div[combo-box] @data-combo-tier
+        3 (0.02/コマ) b[luck-points] characterData
+        2 (0.01/コマ) i[life-bar] @style
+        1 (0.01/コマ) div[life,life-hit] @data-rhythm-life-hit
+        1 (0.01/コマ) b[life-damage,life-damage-show] @data-rhythm-life-damage-show
+        1 (0.01/コマ) b[life-value] characterData
+        1 (0.01/コマ) b[combo] childList
+        1 (0.01/コマ) b[combo] characterData

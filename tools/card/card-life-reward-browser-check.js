@@ -11,6 +11,7 @@
 //   ③ 相手えらび: カード部屋にいる助手の札だけに「🃏UP」。札の左上の角で、名前・「勝」の印に重ならず、札からはみ出さない。強さのボタンの下に説明の帯(いる助手の名前)。強さのボタンが「対戦する」の帯に潜らない(568×320 も)
 //   ④ MASTER で勝つ: もらったビートP 275(ふだん 200)・帯「200 → 275」・保存のビートPも 275 増える(ランクアップのごほうびは別)。
 //      カードランクの経験値が数えられる版なら 25(はじめての勝ちなら +30)。助手ライフの「今日あったこと」に勝ったと入る
+//      イベント期間(82-card-event-bonus.jsx)は、さらにその倍を掛け算で重ねる(台帳 r1119-172)。帯の「200 → 275」は期間中は出ない
 //   ⑤ すぐ投了(もらえる数 0): 帯を出さない
 //   ⑥ カード部屋にだれもいないとき: 相手えらびに印も帯も出ない
 //   ⑦ 実行時エラーが無い
@@ -44,6 +45,18 @@ const MODES = [
   { id: 'se', label: '横(568×320)', view: { width: 568, height: 320 }, skipHome: true },
 ];
 const LIFE = ['sorashido', 'erubin'];
+
+// 助手ライフの部屋(新UI・56-assistant-life-house-typed.jsx)では、「MFバトルカードで対戦する」は「誘う」の窓の中の行になった。
+//   行が見えていなければ「誘う」(data-assistant-life-room-act="play")を押して窓を開く。前の部屋(行が直に並ぶ)ではそのまま
+const openLifePlay = async (page) => {
+  const has = () => page.evaluate(() => !!document.querySelector('[data-assistant-life-room-act="card"],[data-assistant-life-room-act="card-spent"]'));
+  // 初めて家に来たときに自動で開く「助手ライフの見かた」の窓(56 の guideNode)が上に重なるので、先に閉じる
+  await page.evaluate(() => document.querySelector('[data-assistant-life-typed-guide] [data-alu-sheet-close]')?.click());
+  for (let i = 0; i < 40 && !(await has()); i++) {
+    await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-room-act="play"]'); if (b && !b.disabled) b.click(); });
+    await page.waitForTimeout(500);
+  }
+};
 
 const run = async (browser, mode, errors) => {
   const ctx = await browser.newContext({ viewport: mode.view, deviceScaleFactor: 1 });
@@ -130,6 +143,7 @@ const run = async (browser, mode, errors) => {
     await page.evaluate(() => ASSISTANT_LIFE_STORE.set({ open: true, focus: 'sorashido' }));
     await page.locator('[data-assistant-life-room-sheet="sorashido"]').waitFor({ timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(800);
+    await openLifePlay(page);
     await page.evaluate(() => document.querySelector('[data-assistant-life-room-act="card"]')?.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(300);
     const cardBtn = await inView('[data-assistant-life-room-act="card"]');
@@ -181,6 +195,11 @@ const run = async (browser, mode, errors) => {
     // ④ MASTER で勝つ
     const before = await page.evaluate(() => ({ p: Number(JSON.parse(localStorage.getItem('mh_rhythm_event_points_v1') || '0')) || 0, lv: JSON.parse(localStorage.getItem('mh_card_level_v1') || 'null') }));
     await page.evaluate(() => { window.__mhCardScene = (st) => { st.turn = 12; st.players[1].mons.forEach((m) => { m.life = 0; }); st.winner = 0; st.reason = '全員KO'; st.phase = 'over'; st.pending = null; return st; }; });
+    // イベント期間の倍(82-card-event-bonus.jsx・台帳 r1119-172「A 掛け算」): カード部屋の 1.375倍に掛け算で重なる。
+    //   期間中は結果の帯に「200 → 275」を出さない(84 の結果・r.eventMult > 1)ので、帯の数字はふだんの日だけ見る
+    const ev = await page.evaluate(() => (typeof cardEventBonusMult === 'function' ? cardEventBonusMult() : 1)); // eslint-disable-line no-undef
+    const wantGain = ev > 1 ? Math.round(275 * ev) : 275;
+    const wantXp = ev > 1 ? Math.round(18 * 1.375 * ev) : 25;
     await page.locator('[data-card-start]').click();
     for (let i = 0; i < 40; i++) {
       if (await page.locator('[data-card-top="result"]').count()) break;
@@ -196,8 +215,8 @@ const run = async (browser, mode, errors) => {
       return { outcome: top.getAttribute('data-card-outcome'), gain: Number(top.getAttribute('data-card-gain')), band: band ? band.textContent : null, plain: plain ? plain.textContent : null,
         lines: [...top.querySelectorAll('div')].filter((d) => !d.querySelector('div')).map((d) => d.textContent).filter((t) => /の勝ち:|もらったビートP/.test(t)) };
     });
-    check(`④ ${mode.label} MASTER の勝ち: もらったビートP 275(ふだん 200)・帯「ソラシド」「200 → 275」・「MASTERの勝ち: 200」`,
-      res.outcome === 'win' && res.gain === 275 && /ふだん 200/.test(res.plain || '') && /ソラシド/.test(res.band || '') && /200 → 275/.test(res.band || '') && res.lines.some((t) => /MASTERの勝ち: 200$/.test(t)), JSON.stringify(res));
+    check(`④ ${mode.label} MASTER の勝ち: もらったビートP ${wantGain}(ふだん 200)・帯「ソラシド」${ev > 1 ? '' : '「200 → 275」'}・「MASTERの勝ち: 200」`,
+      res.outcome === 'win' && res.gain === wantGain && /ふだん 200/.test(res.plain || '') && /ソラシド/.test(res.band || '') && (ev > 1 || /200 → 275/.test(res.band || '')) && res.lines.some((t) => /MASTERの勝ち: 200$/.test(t)), JSON.stringify({ ev, ...res }));
     await page.evaluate(() => document.querySelector('[data-card-result-life-up]')?.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(300);
     const bandIn = await inView('[data-card-result-life-up]');
@@ -211,16 +230,16 @@ const run = async (browser, mode, errors) => {
     const got0 = (before.lv && Array.isArray(before.lv.got)) ? before.lv.got : [];
     const gotNew = after.lv && Array.isArray(after.lv.got) ? after.lv.got.filter((x) => !got0.includes(x)) : [];
     const rankPoint = await page.evaluate((lvs) => lvs.reduce((a, lv) => a + (cardRankRewardOf(lv).point || 0), 0), gotNew); // eslint-disable-line no-undef
-    check(`④ ${mode.label} 保存のビートPが 275 増える(ランクアップのごほうび ${rankPoint} は別)`, after.p - before.p - rankPoint === 275, `${before.p} → ${after.p}`);
+    check(`④ ${mode.label} 保存のビートPが ${wantGain} 増える(ランクアップのごほうび ${rankPoint} は別)`, after.p - before.p - rankPoint === wantGain, `${before.p} → ${after.p}`);
     const xpAdd = (after.lv && Number(after.lv.xp)) - ((before.lv && Number(before.lv.xp)) || 0);
-    check(`④ ${mode.label} カードランクの経験値: 数える版なら 25(はじめての勝ちなら 55)`, !after.lv || xpAdd === 25 || xpAdd === 55, String(xpAdd));
+    check(`④ ${mode.label} カードランクの経験値: 数える版なら ${wantXp}(はじめての勝ちなら ${wantXp + 30})`, !after.lv || xpAdd === wantXp || xpAdd === wantXp + 30, String(xpAdd));
     await page.waitForTimeout(800);
     const diary = await page.evaluate(() => (ASSISTANT_LIFE_DIARY.state.items || []).map((x) => x.text)); // eslint-disable-line no-undef
     check(`④ ${mode.label} 助手ライフの「今日あったこと」に「ソラシドとMFバトルカードで対戦して勝った」が入る`, diary.some((t) => /ソラシドとMFバトルカードで対戦して勝った/.test(t)), JSON.stringify(diary.slice(-3)));
     // ⑤ すぐ投了(0)
     await page.evaluate(() => { window.__mhCardScene = null; });
     await closeUp();
-    await page.getByRole('button', { name: 'もう一度' }).click();
+    await page.getByRole('button', { name: 'もう1度' }).click();
     for (let i = 0; i < 40; i++) {
       if (await page.locator('[data-card-quit]').count()) break;
       await pass();

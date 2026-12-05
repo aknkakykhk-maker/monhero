@@ -103,7 +103,7 @@ const check = (name, ok, detail = '') => {
     const startButton = page.getByRole('button', { name: 'タクティクスのれんしゅうを見る（公開前・記録は残りません）' });
     check('デバッグ設定にタクティクスの入口がある', await startButton.count() === 1);
     await startButton.dispatchEvent('click');
-    await page.getByText('どのバトルで遊ぶかを選びます').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-system-select]').first().waitFor({ timeout: 15000 });
     check('ふだんの入口(バトルの仕組みえらび)から始まる', true);
 
     const bubbleText = () => page.evaluate(() => {
@@ -148,7 +148,7 @@ const check = (name, ok, detail = '') => {
       await page.locator('[data-battle-system="systemTactics"]').isEnabled());
 
     await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click');
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     check('タクティクスを選ぶとモード選択へ進む', true);
     const saidMode = [];
     for (let i = 0; i < 8; i++) {
@@ -168,7 +168,7 @@ const check = (name, ok, detail = '') => {
     check('タクティクスプロの「難易度を選ぶ」は押せない', await startOf('tacticsPro').isDisabled());
 
     await startOf('tactics').dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 15000 });
     check('難易度選択へ進める', true);
 
     // --- ⑤ ビギナーから始まり、ビギナー以外は押せない ---

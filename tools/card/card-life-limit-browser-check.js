@@ -7,6 +7,7 @@
 // 見ているもの(縦 390×844・横 844×390)
 //   ① ソラシドと MASTER で勝つ: 275(1.375倍。2026-11-11 移動12回で 1.5 → 1.375)。保存 mh_card_life_reward_v1 が { slot: 今の時間帯, used: { sorashido: 1 } }
 //   ② 「もう一度」でまた勝つ: 200(ふだん)・帯なし。保存の数は1のまま(2回目は数えない)
+//   イベント期間(82-card-event-bonus.jsx)は ①② にその倍を掛ける(台帳 r1119-172)
 //   ③ 相手えらび: ソラシドの印は灰色の「🃏済」、えるびんは「🃏UP」。帯は「いまカード部屋にいる助手: えるびん」と
 //      「🃏 ソラシドのごほうびアップは使い切りました…次は◯時から」(◯は次の区切りの始まり。2時間ごと)。字が切れず、札・画面からはみ出さない
 //   ④ えるびんとすぐ投了(もらえる数 0): 数えない(保存にえるびんが無い・印は「🃏UP」のまま)
@@ -44,6 +45,18 @@ const MODES = [
   { id: 'yoko', label: '横', view: { width: 844, height: 390 } },
 ];
 const LIFE = ['sorashido', 'erubin'];
+
+// 助手ライフの部屋(新UI・56-assistant-life-house-typed.jsx)では、「MFバトルカードで対戦する」は「誘う」の窓の中の行になった。
+//   行が見えていなければ「誘う」(data-assistant-life-room-act="play")を押して窓を開く。前の部屋(行が直に並ぶ)ではそのまま
+const openLifePlay = async (page) => {
+  const has = () => page.evaluate(() => !!document.querySelector('[data-assistant-life-room-act="card"],[data-assistant-life-room-act="card-spent"]'));
+  // 初めて家に来たときに自動で開く「助手ライフの見かた」の窓(56 の guideNode)が上に重なるので、先に閉じる
+  await page.evaluate(() => document.querySelector('[data-assistant-life-typed-guide] [data-alu-sheet-close]')?.click());
+  for (let i = 0; i < 40 && !(await has()); i++) {
+    await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-room-act="play"]'); if (b && !b.disabled) b.click(); });
+    await page.waitForTimeout(500);
+  }
+};
 
 const run = async (browser, mode, errors) => {
   const ctx = await browser.newContext({ viewport: mode.view, deviceScaleFactor: 1 });
@@ -175,9 +188,14 @@ const run = async (browser, mode, errors) => {
     await boot();
     await force(); await page.waitForTimeout(1500);
     const slot = (await slotNow()).abs; const nx = await nextHour();
+    // イベント期間の倍(82-card-event-bonus.jsx・台帳 r1119-172「A 掛け算」): カード部屋の 1.375倍にも、ふだんの勝ちにも掛かる
+    const ev = await page.evaluate(() => (typeof cardEventBonusMult === 'function' ? cardEventBonusMult() : 1)); // eslint-disable-line no-undef
+    const withEv = (n) => (ev > 1 && n > 0 ? Math.round(n * ev) : n);
     // ① ソラシドと MASTER で勝つ(部屋のボタンから)
     // 2026-11-27 r1126-073 追記2: HOME の点は押せない印になった。助手ライフはソラシドを選んで開く(前に点が呼んでいたのと同じ口)
     await page.evaluate(() => ASSISTANT_LIFE_STORE.set({ open: true, focus: 'sorashido' }));
+    await page.locator('[data-assistant-life-room-sheet="sorashido"],[data-assistant-life-typed-room="sorashido"]').first().waitFor({ timeout: 20000 }).catch(() => {});
+    await openLifePlay(page);
     await page.locator('[data-assistant-life-room-act="card"]').waitFor({ timeout: 20000 });
     await page.locator('[data-assistant-life-room-act="card"]').dispatchEvent('click');
     await page.locator('[data-card-top="foe"]').waitFor({ timeout: 30000 });
@@ -187,12 +205,12 @@ const run = async (browser, mode, errors) => {
     await page.locator('[data-card-start]').click();
     const r1 = await toResult();
     const s1 = await stored();
-    check(`① ${mode.label} ソラシドと MASTER で勝つ: 275(1.375倍)・保存に今の時間帯で sorashido 1回`, r1.outcome === 'win' && r1.gain === 275 && r1.band && s1 && s1.slot === slot && JSON.stringify(s1.used) === '{"sorashido":1}', `${JSON.stringify(r1)} ${JSON.stringify(s1)}`);
+    check(`① ${mode.label} ソラシドと MASTER で勝つ: ${withEv(275)}(1.375倍${ev > 1 ? `・イベント ${ev}倍` : ''})・保存に今の時間帯で sorashido 1回`, r1.outcome === 'win' && r1.gain === withEv(275) && r1.band && s1 && s1.slot === slot && JSON.stringify(s1.used) === '{"sorashido":1}', `${JSON.stringify(r1)} ${JSON.stringify(s1)}`);
     // ② もう一度
-    await page.getByRole('button', { name: 'もう一度' }).click();
+    await page.getByRole('button', { name: 'もう1度' }).click();
     const r2 = await toResult();
     const s2 = await stored();
-    check(`② ${mode.label} 「もう一度」でまた勝つ: 200(ふだん)・帯なし・保存は1回のまま`, r2.outcome === 'win' && r2.gain === 200 && !r2.band && s2 && JSON.stringify(s2.used) === '{"sorashido":1}', `${JSON.stringify(r2)} ${JSON.stringify(s2)}`);
+    check(`② ${mode.label} 「もう一度」でまた勝つ: ${withEv(200)}(ふだん${ev > 1 ? `・イベント ${ev}倍` : ''})・帯なし・保存は1回のまま`, r2.outcome === 'win' && r2.gain === withEv(200) && !r2.band && s2 && JSON.stringify(s2.used) === '{"sorashido":1}', `${JSON.stringify(r2)} ${JSON.stringify(s2)}`);
     await page.evaluate(() => { window.__mhCardScene = null; });
     // ③ 相手えらび
     await goFoe(); await force(); await page.waitForTimeout(800);
@@ -239,22 +257,27 @@ const run = async (browser, mode, errors) => {
     await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});
     await page.waitForTimeout(600);
     await force(); await page.waitForTimeout(800);
-    await page.locator('[data-assistant-life-room="sorashido"]').click();
+    await page.locator('[data-assistant-life-room="sorashido"]').dispatchEvent('click'); // 家の絵の上の札(手前の飾りが重なって click が待ち続ける)
     await page.locator('[data-assistant-life-room-sheet="sorashido"]').waitFor({ timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(600);
+    await openLifePlay(page);
     await page.evaluate(() => document.querySelector('[data-assistant-life-room-act="card-spent"]')?.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300);
-    const room6 = await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-room-act="card-spent"]'); return b ? { text: b.textContent, disabled: b.disabled, normal: !!document.querySelector('[data-assistant-life-room-act="card"]') } : null; });
+    // 使い切りの文: 新UIはボタンが「誘う」で、理由は行の注(.alu-n)。前の部屋はボタンの字
+    const room6 = await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-room-act="card-spent"]'); const row = b && b.closest('[data-alu-row]'); const note = row && row.querySelector('.alu-n'); return b ? { text: note ? note.textContent : b.textContent, disabled: b.disabled, normal: !!document.querySelector('[data-assistant-life-room-act="card"]') } : null; });
     const in6 = await inView('[data-assistant-life-room-act="card-spent"]');
     const fit6 = await textFits('[data-assistant-life-room-act="card-spent"]');
     check(`⑥ ${mode.label} ソラシドの部屋: 灰色の押せない「🃏 ごほうびアップは使い切りました…次は${nx}時から」・画面に入り、字が切れない`,
       !!room6 && room6.disabled && !room6.normal && room6.text.endsWith(`🃏 ごほうびアップは使い切りました…次は${nx}時から`) && in6 === true && !fit6.length, JSON.stringify({ room6, in6, fit6 }));
     await scene('6-room-sorashido', '[data-assistant-life-room-act="card-spent"]', '部屋の灰色のボタン');
+    await page.evaluate(() => document.querySelector('[data-alu-sheet] [data-alu-sheet-close]')?.click()); await page.waitForTimeout(300); // 「誘う」の窓を閉じてから
     await page.locator('[data-assistant-life-room-close]').click().catch(() => {});
     await page.waitForTimeout(500);
-    await page.locator('[data-assistant-life-room="erubin"]').click();
+    await page.locator('[data-assistant-life-room="erubin"]').dispatchEvent('click'); // 家の絵の上の札(手前の飾りが重なって click が待ち続ける)
     await page.waitForTimeout(800);
+    await openLifePlay(page);
     const room6b = await page.evaluate(() => ({ normal: !!document.querySelector('[data-assistant-life-room-act="card"]'), spent: !!document.querySelector('[data-assistant-life-room-act="card-spent"]') }));
     check(`⑥ ${mode.label} えるびんの部屋はふだんの「🃏 カード部屋で対戦する」`, room6b.normal && !room6b.spent, JSON.stringify(room6b));
+    await page.evaluate(() => document.querySelector('[data-alu-sheet] [data-alu-sheet-close]')?.click()); await page.waitForTimeout(300); // 「誘う」の窓を閉じてから
     await page.locator('[data-assistant-life-room-close]').click().catch(() => {});
     await page.waitForTimeout(400);
     await page.locator('[data-assistant-life-close]').first().click().catch(() => {}); // 助手ライフの家を閉じて HOME へ

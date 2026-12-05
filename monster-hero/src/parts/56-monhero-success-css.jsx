@@ -590,6 +590,11 @@ const MSX_CSS = `
 .msx .v-aidfeat .ic{flex:none;font-size:24px;line-height:1}.msx .v-aidfeat .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .msx .v-aidfeat .tx b{font-size:14px;font-weight:900;color:#fde047;line-height:1.25}.msx .v-aidfeat .tx small{font-size:12px;font-weight:800;color:#f1f5f9;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .msx .v-aidfeat .go{flex:none;display:flex;align-items:center;gap:2px;font-size:11px;font-weight:900;color:#fde047;white-space:nowrap}.msx .v-aidfeat .go i{font-style:normal;font-size:10px}
+/* 戻るは見出しの左上(r1205-060)。本文の下には画面の下に固定の「〜編にする」の高さ(52px)+ 切り欠きの分の余白を足し、
+   iPhone で固定のボタンが窓の上に重なっても、助手の効き・性格・組み合わせの最後まで送って読めるようにする */
+.msx .v-aiddt-back{flex:none;min-height:44px;padding:0 12px;font-size:13px}
+.msx .v-aiddt-tt{min-width:0}
+.msx .v-aiddt .msx-dt-body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .msx .v-aiddt-hd{display:flex;align-items:center;gap:10px}.msx .v-aiddt-hd img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #fde047}
 .msx .v-aiddt-hd small{display:block;font-size:11px;font-weight:900;color:#f9a8d4}.msx .v-aiddt-hd h3{margin:0;display:flex;align-items:center;gap:4px;color:#fde047}.msx .v-aiddt-hd h3 i{font-style:normal}
 .msx .v-aiddt-ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.5;color:#f1f5f9}
@@ -769,6 +774,11 @@ const MSX_CSS = `
 .msx .v-cupmon b{flex:1;text-align:center;font-size:13px;font-weight:900}.msx .v-cupmon b small{margin-left:6px;font-size:10px;border-radius:6px;padding:1px 6px;background:#334155;color:#cbd5e1}.msx .v-cupmon b small.now{background:#f472b6;color:#fff}
 .msx .v-cupmon .ar{width:44px;min-height:30px;border-radius:9px;background:#1e293b;border:1px solid #475569;color:#fde047;font-size:13px;text-align:center}
 .msx .v-cup2{align-items:stretch;padding:6px 8px;min-height:66px;flex:none}
+/* 大会の札は押すと詳細の窓: 右下の角の印で分からせる(「押すと…」を書かない・ui-rules §3-4・r1205-045)。説明の帯は注の1行に */
+.msx .v-cup2{position:relative}
+.msx .v-cup2>.v-tapmk{position:absolute;right:0;bottom:0;width:16px;height:16px;border-bottom-right-radius:inherit;background:linear-gradient(135deg,transparent 0 50%,#fde68a 50% 100%);pointer-events:none}
+.msx .v-cup2.ng>.v-tapmk,.msx .v-cup2.later>.v-tapmk{background:linear-gradient(135deg,transparent 0 50%,#64748b 50% 100%)}
+.msx .v-cupnote{flex:none;margin:2px 4px 0;font-size:11px;font-weight:700;line-height:1.5;color:#cbd5e1;text-align:center}
 .msx .v-cup2 .lg{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#0f172a;border-radius:10px;padding:3px 0}
 .msx .v-cup2 .lg .e{font-size:26px;line-height:1}
 .msx .v-cup2 .fcst{display:block;width:auto;height:auto;font-size:9px;letter-spacing:-.02em;font-weight:900;border-radius:5px;padding:0 4px;white-space:nowrap;text-align:center;line-height:1.5}
@@ -818,6 +828,9 @@ const MSX_CSS = `
 .msx-kp{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 .msx .v-cupwin .pz button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #e5e7eb;border-radius:10px;padding:4px 2px;text-align:center}
 .msx .v-cupwin .pz button span{font-size:24px;line-height:1}.msx .v-cupwin .pz button small{font-size:9.5px;font-weight:900;line-height:1.2;color:#1e1b4b}
+/* 賞品の名前は 10px・1行(9.5px と「修行チケッ/ト」の折れをやめた)。320 幅は3列に */
+.msx .v-cupwin .pz button small{font-size:10px;white-space:nowrap}
+@media (max-width:359px){.msx .v-cupwin .pz{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .msx .v-cupwin .pz button.rare{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#f43f5e,#eab308,#22c55e,#3b82f6,#a855f7) border-box}
 .msx .v-cupwin .q{margin-top:8px;text-align:center;font-weight:900;font-size:13px}.msx .v-cupwin .q.ng{color:#dc2626;font-size:12px}
 .msx .v-cupwin .bt{display:flex;gap:8px;margin-top:8px}
@@ -1688,6 +1701,10 @@ const MSX_CSS = `
 .msx-md-tcap small{white-space:nowrap}
 .msx-md-low>.msx-md-bot{margin-top:0}
 .msx-md-low>.msx-md-bot>.msx-md-tw{margin-top:3px}
+/* 2026-12-05 社長「スペース空いてるから覚えかたまで1画面で出して」: 右の技の説明の欄を左の技の表の高さで切らず(中で巻かない)、中身の高さまで伸ばす。
+   欄が表より高いときは行ごと伸び、技の表は上にそろえたまま。窓の下の空きに回る(背の高い画面は下の段の枠の中で送る) */
+.msx-md-tw>.msx-md-td{contain:none;overflow:visible;align-self:start;min-height:100%}
+.msx-md-tw>.msx-md-td .msx-gd-note{white-space:nowrap}
 @container (max-width: 359px){.msx-md-tcap{min-height:26px}.msx .msx-md-tcap .msx-md-legb{min-height:26px}.msx-md-tw .msx-md-tg{grid-template-columns:repeat(4,41px)}.msx .msx-md-tw .msx-md-tg .tc,.msx-md-tw .msx-md-tg .no{width:41px}}
 @container (min-height: 600px){
 .msx .msx-md .msx-dt-close{margin-top:6px;padding:7px}
@@ -1718,5 +1735,14 @@ const MSX_CSS = `
 .msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{padding:3px 7px}
 .msx.msx .v-ft .mhg-tag>.mhg-ico{display:none!important}
 }
+/* 2026-12-05 AIっぽさをなくす 広げ D(台帳 r1205-065・ui-rules §3-2): モンサク全体の主ボタン .go を橙の厚い板(PlateButton tone="orange" と同じ形)に。
+   桃→橙の横のグラデーション + 丸い帯 → 2色をくっきり分けた面・上の細い照り・ふち 2px・下の濃いべた影 4px。押すと影のぶんだけ沈む。
+   押せないとき(:disabled・.off)は灰の板(前の「灰色で字が読める」を守る)。押す範囲は 48px 以上。助手の見た目(.msx.lk)の色は別の頼みなので触らない */
+.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){--pl-face:#fdba74;--pl-face2:#f97316;--pl-edge:#ffe3c2;--pl-under:#8a3206;--pl-ink:#3b1503;position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;min-height:48px;margin-bottom:4px;padding:0 10px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;font-weight:900;line-height:1.1;white-space:nowrap;text-shadow:none;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none;transition:transform 60ms ease-out,box-shadow 60ms ease-out;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.msx.msx button.go:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate)::before{content:'';position:absolute;left:10px;right:10px;top:3px;height:2px;border-radius:2px;background:#fff;opacity:.5;pointer-events:none}
+.msx.msx button.go:not(.mhg-plate):enabled:active,button.msx-btn.msx-btn.go:not(.mhg-plate):enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msx.msx button.go:not(.mhg-plate):disabled,.msx.msx button.go.off:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate):disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1;cursor:default}
+.msx.msx button.go:not(.mhg-plate):disabled::before,.msx.msx button.go.off:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate):disabled::before{opacity:.1}
+@media (max-width:359px){.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){padding:0 6px;font-size:13px}}
 `;
 

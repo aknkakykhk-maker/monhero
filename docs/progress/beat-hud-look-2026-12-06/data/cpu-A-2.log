@@ -1,0 +1,71 @@
+いちばん密な30秒: 77.4〜107.4秒 175ノーツ
+演奏: sheriruth HELL ノーツ 624 / 描き方 webgl / ♪ LIVE START Sheriruth HELL Lv.50 タップでとばす G →F 0 BEST 0 HELL Lv.50 ♪ Sheriruth ♥
+  DOM の書き換え(10秒・601コマ): 合計 504回(0.8回/コマ・書き換えのあったコマ 18%) / React の描き直し 70回(7.0回/秒)
+       77 (0.13/コマ) b[combo,combo-pop] characterData
+       62 (0.10/コマ) i<hud @style
+       62 (0.10/コマ) b[score] characterData
+       38 (0.06/コマ) b[judgment-text,judgment-pop] @data-rhythm-judgment-pop
+       38 (0.06/コマ) b[combo,combo-pop] @data-rhythm-combo-pop
+       38 (0.06/コマ) i[luck-gauge] @style
+       32 (0.05/コマ) b[judgment-text,judgment-pop] @data-judgment
+       27 (0.04/コマ) b[judgment-text,judgment-pop] childList
+       25 (0.04/コマ) small<play-area @class
+       25 (0.04/コマ) small<play-area characterData
+       21 (0.03/コマ) b[judgment-text,judgment-pop] @data-judgment-precise
+       15 (0.02/コマ) i<song-clock @style
+       10 (0.02/コマ) div[play-area,judgment-snap] childList
+       10 (0.02/コマ) b[song-time] characterData
+        5 (0.01/コマ) b[judgment-text,judgment-pop] characterData
+        3 (0.00/コマ) b[luck-points] characterData
+        2 (0.00/コマ) b[combo,combo-pop] @data-combo-tier
+        2 (0.00/コマ) b[combo,combo-pop] @style
+        2 (0.00/コマ) div[combo-box] @data-combo-tier
+        2 (0.00/コマ) i[life-bar] @style
+        1 (0.00/コマ) div[life,life-hit] @data-rhythm-life-hit
+        1 (0.00/コマ) b[life-damage,life-damage-show] @data-rhythm-life-damage-show
+        1 (0.00/コマ) b[life-value] characterData
+        1 (0.00/コマ) b[combo] childList
+        1 (0.00/コマ) b[combo] characterData
+        1 (0.00/コマ) b[rank] characterData
+        1 (0.00/コマ) div<hud @class
+        1 (0.00/コマ) b[rank-next] characterData
+  長い仕事(50ms超・メインスレッド): 8回 合計458ms / いちばん重い中身ごとの回数: Commit×7 / v8.callFunction×1
+    84ms: v8.callFunction 50, JS:tick 13, Commit 13, UpdateLayoutTree 2
+    56ms: Commit 17, JS:tick 10, v8.callFunction 9, Layout 9
+    56ms: Commit 16, v8.callFunction 9, JS:tick 9, Layout 9
+    54ms: Commit 16, v8.callFunction 9, Layout 8, JS:tick 7
+    54ms: Commit 14, JS:tick 11, JS:? 7, Layout 7
+    52ms: Commit 13, Layout 10, v8.callFunction 8, JS:tick 8
+    51ms: Commit 15, v8.callFunction 11, Layout 8, JS:tick 5
+    51ms: Commit 14, v8.callFunction 10, Layout 8, JS:? 6
+  ブラウザの記録(20秒・実時間1秒あたりの ms・自分の時間):
+    [CrRendererMain] 合計991ms/秒: Commit 546.2 / FunctionCall 218.9 / v8.callFunction 55.8 / RunTask 44.7 / UpdateLayoutTree 29.6 / Layout 25.9 / Layerize 21.9 / PrePaint 18.2 / EventDispatch 6.7 / Paint 6 / FireAnimationFrame 4.1 / UpdateLayer 4.1 / TimerFire 2.2 / HitTest 1.4
+    [VizCompositorThread] 合計231ms/秒: RunTask 231.4
+    [CrGpuMain] 合計119ms/秒: GPUTask 115.6 / RunTask 3.5
+    [Compositor] 合計25ms/秒: RunTask 25
+    [ThreadPoolForegroundWorker] 合計13ms/秒: RasterTask 10 / V8.GC_MC_BACKGROUND_MARKING 2.1
+    [ThreadPoolForegroundWorker] 合計11ms/秒: RasterTask 7.9 / V8.GC_MC_BACKGROUND_MARKING 2.4
+    [Chrome_ChildIOThread] 合計6ms/秒: RunTask 5.9
+  109〜111秒 忙しさ287ms GC2ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    18 getBoundingClientRect ← rectOf@rm:1174 < areaRect@rm:4256 < evaluatePosition@rm:4444
+    10 bufferData ← issue@rm:96263 < flush@rm:96288 < stroke@rm:96456
+    3 animate ← tick@compiled:50239
+    2 bufferData ← issue@rm:96263 < flush@rm:96288 < fill@rm:96450
+    2 (garbage collector) ← (なし)
+    1 bufferData ← issue@rm:96263 < flush@rm:96288 < drawImage@rm:96477
+    1 querySelector ← tick@rm:4626
+    1 querySelector ← bodyForIndex@rhythm-step3-release.js:22 < updateBody@rhythm-step3-release.js:28 < runtime.slideVisualLaneForIndex@rhythm-step3-release.js:49
+    1 querySelectorAll ← bodyForIndex@rhythm-step3-release.js:22 < updateBody@rhythm-step3-release.js:28 < runtime.slideVisualLaneForIndex@rhythm-step3-release.js:49
+    1 bufferData ← _slide@rm:95774 < slide@rm:95765 < drawSlideGpu@rm:97980
+  描く命令: 2D 0.0回/コマ・WebGL 84.9回/コマ(910コマ)
+sheriruth HELL CPU4倍 390x844 ノーツ624 描き方webgl
+  見た目の計算 スタイル39ms/秒・配置12ms/秒 / JS 263ms/秒 / メインスレッドの仕事 989ms/秒
+  1コマ: 1438コマ 平均20.9ms 95%33.4 99%50.0 最長83.3ms 33ms超39 50ms超6
+  密度上位(1秒7ノーツ以上)の33ms超の割合 4.5% / それ以外 1.7%
+  描いたノーツ 平均13.5/コマ 最大23 / 忙しさ 174ms/秒 GC 1.1ms/秒
+  ヒープ 172.7→176.5MB (最小160.8 最大189.2)
+  判定のずれ(絶対値) 平均10.0ms 95%20.4 最大181.5 MISS3 / 時計 止まり0.0% 最大飛び1140.7ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 2.7%
+  重い秒の上位: 87s(33超5・最長83・密度4・描17.3) 96s(33超5・最長50・密度8・描19.2) 105s(33超4・最長50・密度7・描12.7) 95s(33超3・最長50・密度9・描20.9) 97s(33超3・最長50・密度9・描18.5) 88s(33超2・最長67・密度9・描19.3) 101s(33超2・最長50・密度6・描14.7) 89s(33超2・最長50・密度6・描17.1)
+  自分の時間の上位: getBoundingClientRect@:-1 18ms / ensure@rhythm-mode.js:96229 18ms / rhythmSlideSegmentStart@rhythm-mode.js:1431 15ms / unitCircle@rhythm-mode.js:96306 15ms / bufferData@:-1 13ms / point@rhythm-mode.js:96223 9ms / stroke@rhythm-mode.js:96455 6ms / clear@:-1 5ms

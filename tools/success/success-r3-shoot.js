@@ -130,7 +130,7 @@ const makeRun = async (kind) => {
     ['X11', 'box', ['@openbox', '@mmlist', '@boxmon=bx3']], ['X12', 'box', ['@openbox', '@mmlist', '@boxmon=bx5']], // 資料に無い技(オリジナルの子)の影絵の絵
     ['X10', 'box', ['@openbox', '@mmlist', '@boxmon=bx0']], // 同じ間合い・同じランクに技が2つある種族(スネグーラチカ): そのランクの段が2行になる // 詳細の技の升目で、覚えていない技を押した所(右の詳細に覚え方の条件)
     ['A1', 'box', ['@openbox', '#mm-open-assist']], ['A2', 'box', ['@openbox', '#mm-open-assist', '#assist-mon=as1']], ['A3', 'box', ['@openbox', '#mm-open-assist', '#assist-tab-rm', '#assist-mon=as1', '#assist-mon=as3', '#assist-remove']], // メモモン: 押すとマスモンと同じ詳細(アシストのタブから)・外すはタブで選ぶ(r1119-006)
-    ['A4', 'box', ['@openbox', '#mm-open-assist', '#assist-mon=as1', '#detail-btab=info']], ['A5', 'box', ['@openbox', '#mm-open-assist', '#assist-mon=as2']],
+    ['A6', 'box', ['@openbox', '#mm-open-assist', '#assist-why-open']] /* メモリアルモンスターの使い道の窓(r1205-045) */, ['A4', 'box', ['@openbox', '#mm-open-assist', '#assist-mon=as1', '#detail-btab=info']], ['A5', 'box', ['@openbox', '#mm-open-assist', '#assist-mon=as2']],
     ['F1', 'box', ['@openbox', '@mmlist', '@mmbye', '@boxmon=b2', '#mm-bye']], ['F2', 'box', ['@openbox', '@fuse', '~fuse-pick=b1', '~fuse-pick=b2']],
     // 編成(r1115-096・115 で6枠+全画面の選ぶ画面に作り直し): T1 = 枠を押して選ぶ画面のメモリアルのタブ(見出し assist-head)/ T2 = メモリアルの as1・as3 を1・2枠目に入れて決定 → 編成の札に2体が入ったか
     ['T1', 'box', [/新しく育成/, /次へ/, /このモンスターにする/, '#slot=0', '#tp-tab=memo', '^assist-head']],

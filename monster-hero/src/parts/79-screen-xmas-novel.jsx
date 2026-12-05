@@ -130,6 +130,17 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn { flex: 1 1 0; min-width: 44px; padding: 0 2px; }
   .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn .lbl, .mh-nv-top[data-xmas-novel-readbar] .mh-nv-menu-lbl { font-size: 10px; }
 }
+/* 幅 360 未満(320 など)は7つが入りきらず「音量」が右で切れていた。すき間をなくして1本の板につなげる(押せる幅 44px は保ち、隣と重ねない・r1205-063 G) */
+@media (orientation: portrait) and (max-width: 359px) {
+  .mh-nv-top[data-xmas-novel-readbar] { left: 4px; right: 4px; column-gap: 0; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn { border-radius: 0; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn:first-child { border-radius: 10px 0 0 10px; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn:last-child { border-radius: 0 10px 10px 0; }
+}
+/* オート・スキップの入と切は、名前を替えず右上のランプで見せる(オートは ふつう=1つ・はやい=2つ灯る。§3-3・r1205-063 G) */
+.mh-nv-lamps { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; pointer-events: none; }
+.mh-nv-lamps i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(232,196,106,.55); }
+.mh-nv-lamps i.on { background: #fff1b8; box-shadow: 0 0 0 1px rgba(26,18,5,.85), 0 0 5px #ffd36b; }
 /* メニューのボタンは字を添える(ログの「≡」と見分けがつかなかった・総点検 AT-2611E-349・425)。背の低い横は場所が無いので印だけ */
 .mh-nv-menu-lbl { display: inline; }
 @media (orientation: landscape) and (max-height: 560px) { .mh-nv-menu-lbl { display: none; } }
@@ -2637,6 +2648,37 @@ const xmasNovelInkBody = (t, a, vis, lim) => {
   if (vis < t.length) out.push(<span key="h" style={XMAS_NOVEL_HIDE}>{t.slice(vis)}</span>);
   return <>{out}</>;
 };
+// 字送りの字数の置き場(2026-12-05 社長「事件簿の文字の流れもカクつく」)。
+//  字数を画面全体の state に置くと、38ms ごとに背景・立ち絵まで描き直しになるので、ここに置き、
+//  字を出す所(XmasNovelTyped の中)だけが描き直す。画面全体は「字送り中かどうか」が替わったときだけ描き直す
+const xmasNovelTyper = () => {
+  const t = { n: 0, subs: new Set() };
+  t.sub = (f) => { t.subs.add(f); return () => { t.subs.delete(f); }; };
+  t.set = (v) => { const n = typeof v === 'function' ? v(t.n) : v; if (n === t.n) return; t.n = n; t.subs.forEach((f) => f()); };
+  return t;
+};
+// children は (字数) => 中身。字数が進むたびに、この中だけを描き直す
+const XmasNovelTyped = ({ typer, children }) => {
+  const [, bump] = React.useReducer((x) => x + 1, 0);
+  const drawn = useRef(0);
+  drawn.current = typer.n;
+  // 描いてから見張りを付けるまでに進んだ分も拾う
+  useEffect(() => { const off = typer.sub(bump); if (typer.n !== drawn.current) bump(); return off; }, [typer]);
+  return children(typer.n);
+};
+// 字送りの時計: 字数が進むたびに描き直し(何も描かない)、描き終えてから次の一歩を予約する
+const XmasNovelTypeClock = ({ typer, step }) => (
+  <XmasNovelTyped typer={typer}>{(n) => <XmasNovelTypeTick typer={typer} step={step} n={n} />}</XmasNovelTyped>
+);
+const XmasNovelTypeTick = ({ typer, step, n }) => {
+  const text = step ? step.text : '', skip = !!(step && step.skip), slowRow = !!(step && step.slowRow);
+  useEffect(() => {
+    if (!step) return undefined;
+    const id = setTimeout(() => typer.set((v) => Math.min(text.length, v + (skip ? 99999 : slowRow ? 1 : 2))), skip ? 0 : slowRow ? 110 : 38);
+    return () => clearTimeout(id);
+  }, [!!step, n, text, skip, slowRow]);
+  return null;
+};
 const XmasNovelWrap = ({ text, shown, max, ruby, ink }) => {
   const plan = xmasNovelWrapPlan(text, max);
   const lim = typeof shown === 'number' && Number.isFinite(shown) ? shown : Infinity;
@@ -3206,7 +3248,10 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   }, [mode]);
   const [st, setSt] = useState(null); // xmasNovelSettle の結果(いまの行)
   const [reply, setReply] = useState(null); // { list:[行], i, then, q } 問いの返しを読んでいるところ
-  const [shown, setShown] = useState(0); // 文字送りで出した字数
+  const typerRef = useRef(null);
+  if (!typerRef.current) typerRef.current = xmasNovelTyper();
+  const typer = typerRef.current; // 文字送りで出した字数(typer.n)。画面全体の state にしない(上の xmasNovelTyper)
+  const setShown = typer.set;
   const [fx, setFx] = useState(null); // { kind, n }
   const [axNow, setAxNow] = useState(null); // { list, n } 襲われる場面の一瞬の演出(衝撃・影・手)
   const [curtain, setCurtain] = useState(null);
@@ -3478,7 +3523,13 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   // いまの行(返しを読んでいる間は返しの行)
   const row = reply ? reply.list[reply.i] : st && st.row;
   const text = row ? xmasNovelFill(row.x, playerName) : '';
-  const typing = row && (row.t === 'line' || row.t === 'band') && shown < text.length;
+  const typing = row && (row.t === 'line' || row.t === 'band') && typer.n < text.length;
+  // 字送りが終わった・始まった(字数が文の長さに届いた/戻った)ときだけ、画面全体を描き直す
+  const [, bumpTyping] = React.useReducer((x) => x + 1, 0);
+  const typedFullRef = useRef(false);
+  const textLenRef = useRef(0);
+  typedFullRef.current = typer.n >= text.length; textLenRef.current = text.length;
+  useEffect(() => typer.sub(() => { const full = typer.n >= textLenRef.current; if (full !== typedFullRef.current) { typedFullRef.current = full; bumpTyping(); } }), [typer]);
   const holding = !!(hold && row && hold.id === row.id && !reply);
   const releaseHold = () => { const fn = holdFireRef.current; holdFireRef.current = null; setHold(null); if (fn) fn(); };
 
@@ -3774,11 +3825,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   // 文字送り
   //  〔ゆっくり〕の行は一字ずつ遅く(r1126-115 追記26 C1)
   const slowRow = !!(row && row.pace === 'slow');
-  useEffect(() => {
-    if (!typing || holding) return undefined;
-    const id = setTimeout(() => setShown((n) => Math.min(text.length, n + (skip ? 99999 : slowRow ? 1 : 2))), skip ? 0 : slowRow ? 110 : 38);
-    return () => clearTimeout(id);
-  }, [typing, shown, text, skip, holding, slowRow]);
+  //  次の一歩は、前の字を描き終えてから予約する(前と同じ間合い)。字数で描き直すのは XmasNovelTypeClock(何も描かない)だけ
+  const typeStep = (!typing || holding) ? null : { text, skip, slowRow };
   // 〔間〕の一拍(1.5秒まで)。既読スキップを押したら、すぐ抜ける
   useEffect(() => {
     if (!holding) return undefined;
@@ -4041,10 +4089,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         )}
         {axLast && (
           <div key={`last-${row.id}`} className="mh-nv-last mh-nv-serif" data-xmas-novel-last>
-            <div className="in"><XmasNovelWrap text={text} shown={shown} ruby={null} /></div>
+            <div className="in"><XmasNovelTyped typer={typer}>{(shown) => <XmasNovelWrap text={text} shown={shown} ruby={null} />}</XmasNovelTyped></div>
           </div>
         )}
-        <XmasNovelPaperLayer row={(isBand || isLine) ? row : null} text={text} shown={shown} fill={(x) => xmasNovelFill(x, playerName)} fast={fxFast(unreadRef.current)} still={skip} />
+        <XmasNovelTypeClock typer={typer} step={typeStep} />
+        <XmasNovelTyped typer={typer}>{(shown) => <XmasNovelPaperLayer row={(isBand || isLine) ? row : null} text={text} shown={shown} fill={(x) => xmasNovelFill(x, playerName)} fast={fxFast(unreadRef.current)} still={skip} />}</XmasNovelTyped>
         {isBand && Array.isArray(row.fx) && row.fx.includes('letter') && <XmasNovelPaperArea key={`letter-${row.id}`} k={`letter-${row.id}`} still={skip}><div className="mh-nv-letter mh-nv-serif" data-xmas-novel-letter>{String(text).replace(/／/g, '\n')}</div></XmasNovelPaperArea>}
         {inside && <div className="mh-nv-crt" data-xmas-novel-inside />}
         {transit && <div key={transit.n} className="mh-nv-transit" data-dir={transit.dir} data-xmas-novel-transit={transit.dir} onAnimationEnd={(e) => { if (e.target === e.currentTarget) setTransit(null); }}><div className="scr" /><div className="mh-nv-noise" /><div className="mh-nv-scan" /></div>}
@@ -4079,11 +4128,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
               {row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`)
                 : row.t === 'panel' ? xmasNovelWrap(xmasNovelPanelText(row, xmasNovelCastAt(S, st && st.cur), (st && st.panelChanged) || []))
                 : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName))
-                : isBand && xmasNovelIsSeRow(row) ? <XmasNovelSeText text={text} shown={shown} ruby={rowRuby && rowRuby.text} />
+                : <XmasNovelTyped typer={typer}>{(shown) => (isBand && xmasNovelIsSeRow(row) ? <XmasNovelSeText text={text} shown={shown} ruby={rowRuby && rowRuby.text} />
                 : isLine ? <XmasNovelSayText text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />
                 : isBand && Array.isArray(row.fx) && row.fx.includes('letter') ? <span className="mh-nv-paper-cap" data-xmas-novel-paper-cap>{XMAS_NOVEL_PAPER_CAP.fxletter}</span>
                 : isBand && row.paper ? (() => { const bx = xmasNovelPaperBox(row, text, shown); return bx.t ? <XmasNovelWrap text={bx.t} shown={bx.vis} ruby={rowRuby && rowRuby.text} ink={!skip} /> : <span className="mh-nv-paper-cap" data-xmas-novel-paper-cap>{XMAS_NOVEL_PAPER_CAP[row.paper.k] || ''}</span>; })()
-                : <XmasNovelWrap text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />}
+                : <XmasNovelWrap text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />)}</XmasNovelTyped>}
             </div>
             {isLine && row.note && !typing && <div className="mh-nv-note">({row.note})</div>}
             {!typing && row.t !== 'q' && <span className="mh-nv-next" />}
@@ -4092,12 +4141,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       </div>
       <div className="mh-nv-top" data-xmas-novel-readbar>
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-menu onClick={() => setSheet('menu')} aria-label="メニュー"><XmasNovelIcon d={XMAS_NOVEL_ICONS.menu} /><span className="mh-nv-menu-lbl">メニュー</span></button>
-        <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-book onClick={() => setSheet('book')} aria-label={`手がかり帳(${clues.length}件)`}><XmasNovelIcon d={XMAS_NOVEL_ICONS.book} /><span className="lbl">手がかり</span><b className="cnt" aria-hidden="true">{clues.length}</b></button>
+        <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-book onClick={() => setSheet('book')} aria-label={`手がかり帳(${clues.length}件)`}><XmasNovelIcon d={XMAS_NOVEL_ICONS.book} /><span className="lbl">手がかり</span>{clues.length > 0 && <b className="cnt" aria-hidden="true">{clues.length}</b>}</button>
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-log onClick={() => setSheet('log')} aria-label="ログ"><XmasNovelIcon d={XMAS_NOVEL_ICONS.log} /><span className="lbl">ログ</span></button>
-        <button type="button" className="mh-nv-btn tool" data-xmas-novel-auto data-on={autoLevel ? '' : undefined} onClick={() => persist({ ...saveRef.current, auto: (autoLevel + 1) % 3 }, true)} aria-label="オート">
-          <XmasNovelIcon d={XMAS_NOVEL_ICONS.auto} /><span className="lbl">{autoLevel === 2 ? 'はやい' : 'オート'}</span>
+        <button type="button" className="mh-nv-btn tool" data-xmas-novel-auto data-on={autoLevel ? '' : undefined} onClick={() => persist({ ...saveRef.current, auto: (autoLevel + 1) % 3 }, true)} aria-label={autoLevel === 2 ? 'オート(はやい)' : 'オート'}>
+          <XmasNovelIcon d={XMAS_NOVEL_ICONS.auto} /><span className="lbl">オート</span><span className="mh-nv-lamps" aria-hidden="true"><i className={autoLevel >= 1 ? 'on' : ''} /><i className={autoLevel >= 2 ? 'on' : ''} /></span>
         </button>
-        <button type="button" className="mh-nv-btn tool" data-xmas-novel-skip data-on={skip ? '' : undefined} onClick={toggleSkip} aria-label="既読スキップ"><XmasNovelIcon d={XMAS_NOVEL_ICONS.skip} /><span className="lbl">スキップ</span></button>
+        <button type="button" className="mh-nv-btn tool" data-xmas-novel-skip data-on={skip ? '' : undefined} onClick={toggleSkip} aria-label="既読スキップ"><XmasNovelIcon d={XMAS_NOVEL_ICONS.skip} /><span className="lbl">スキップ</span><span className="mh-nv-lamps" aria-hidden="true"><i className={skip ? 'on' : ''} /></span></button>
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-map onClick={() => setSheet('map')} aria-label="地図"><XmasNovelIcon d={XMAS_NOVEL_ICONS.map} /><span className="lbl">地図</span></button>
         {volBtn}
       </div>

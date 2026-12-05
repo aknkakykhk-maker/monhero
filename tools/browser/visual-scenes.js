@@ -262,7 +262,7 @@ const monsucRank = (beta, after = []) => async (s) => {
 // ヘルプの「モンヒロサクセス」のページ(モンヒロバトル → ヘルプ → モンヒロサクセス)
 const monsucHelp = (sub) => async (s) => {
   if (!(await homeBtn('モンヒロバトル')(s))) return false;
-  await s.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /^📖\s*ヘルプ$/.test(x.textContent.trim())); if (b) b.click(); });
+  await s.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /ヘルプ$/.test(x.textContent.trim())); if (b) b.click(); });
   await s.wait(2000);
   const ok = await s.page.evaluate(() => {
     const bs = [...document.querySelectorAll('button')].filter((x) => x.getClientRects().length && /モンヒロサクセス/.test(x.textContent) && !/モンスターを育てる/.test(x.textContent));
@@ -275,6 +275,21 @@ const monsucHelp = (sub) => async (s) => {
   return sub ? tapAny(s, sub) : true;
 };
 
+// ヘルプ(攻略情報局)を開いて、字で項目を順に押す(束2・2026-12-06。項目一覧と本文の止め絵)
+const helpVia = (...subs) => async (s) => {
+  if (!(await homeBtn('モンヒロバトル')(s))) return false;
+  if (!(await tapAny(s, /ヘルプ$/))) return false;
+  await s.wait(1200);
+  for (const sub of subs) { if (!(await tapAny(s, sub))) return false; await s.wait(900); }
+  return true;
+};
+
+// ヘルプの一覧・本文を下まで送ってから撮る(下の段の札と、送った先の見え方)。撮る道具が頭へ戻したあとに走る(afterTop)
+const helpScrollBottom = async (s) => {
+  await s.page.evaluate(() => { const e = document.querySelector('[data-mh-help] .mh-scroll'); if (e) e.scrollTop = e.scrollHeight; });
+  await s.wait(400);
+};
+
 const SCENES = [
   // ---- HOME まわり ----
   { id: 'home', area: 'HOME', name: 'HOME', go: async () => true },
@@ -284,15 +299,33 @@ const SCENES = [
   { id: 'home-assistant-menu', area: 'HOME', name: '助手の吹き出しと「?」(HOME)', go: async (s) => { await showHomeComment(s); return true; } },
   { id: 'home-assistant-help', area: 'HOME', name: '助手の説明(HOME)', go: async (s) => { await showHomeComment(s); const q = s.page.locator('[data-bubble-help-q]'); if (await q.count()) { await q.first().click(); await s.wait(600); return true; } return (await tapAny(s, /のメニューを開く$/)) && (await tapAny(s, /詳しく見る/)); } }, // 撮り比べの相手(前の版)はメニューから開く
   { id: 'profile', area: 'HOME', name: 'プロフィール', go: via([/^プロフィールを開く$/]) },
+  // プロフィールの中の頁(2026-12-06 束1 r1206-004): 扉「記録」「助手」「見た目」の先
+  ...[['records', '記録'], ['assistant', '助手'], ['looks', '見た目']].map(([k, t]) => ({ id: `profile-${k}`, area: 'HOME', name: `プロフィール → ${t}`, go: async (s) => { if (!(await via([/^プロフィールを開く$/])(s))) return false; const b = s.page.locator(`[data-profile-door="${k}"]`); if (!(await b.count())) return false; await b.first().click(); await s.wait(900); return true; } })),
   // イベント回想(社長の指摘の較正 president-eye: 回想の見出しの絵文字・お話の締めの「終わり」の中心)
   { id: 'replay-list', area: 'HOME', name: 'プロフィール → イベント回想(まとまりを開いた所)', go: (s) => openReplay(s, false) },
   { id: 'replay-end', area: 'HOME', name: 'イベント回想 → お話の締め(終わり)', go: (s) => openReplay(s, true) },
   { id: 'mission', area: 'HOME', name: 'ミッション', go: via([/^ミッション/]) },
   { id: 'gift', area: 'HOME', name: 'ギフト', go: via([/^ギフト/]) },
+  // 共通の窓(2026-12-06 束1 r1206-004): 「手に入れたもの」の窓(ギフトを全て受け取った後)・確認窓(ConfirmSheet をその場に出す。押しても何も起きない)
+  { id: 'reward-receipt', area: 'HOME', name: 'ギフト → 全て受け取る → 手に入れたもの', go: async (s) => { if (!(await via([/^ギフト/])(s))) return false; const b = s.page.locator('[data-gift-claim-all]'); if (!(await b.count())) return false; await b.first().click(); await s.wait(900); return (await s.page.locator('[data-reward-receipt]').count()) > 0; } },
+  { id: 'login-bonus-list', area: 'HOME', name: 'ギフト → ログインボーナス(7日の一覧の窓)', go: async (s) => { if (!(await via([/^ギフト/])(s))) return false; const ok = await s.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => (x.innerText || '').trim() === 'ログインボーナス'); if (!b) return false; b.click(); return true; }).catch(() => false); await s.wait(800); return ok; } },
+  { id: 'confirm-sheet', area: 'HOME', name: '確認窓(共通・はい/キャンセル)', go: async (s) => s.page.evaluate(() => { if (typeof ConfirmSheet !== 'function' || typeof ReactDOM === 'undefined') return false; const el = document.createElement('div'); el.id = 'shot-confirm-sheet'; document.body.appendChild(el); ReactDOM.createRoot(el).render(React.createElement(ConfirmSheet, { title: '振った分を確定せずに戻りますか？', message: 'まだ確定していないポイントは元に戻ります。', confirmLabel: '戻る', onConfirm: () => {}, onCancel: () => {} })); return true; }).then(async (ok) => { await s.wait(500); return ok; }).catch(() => false) },
   { id: 'temple', area: 'HOME', name: '神殿', go: via([/^神殿$/]) },
+  // 神殿の中の画面(2026-12-06 r1206-003)。既定では撮らない(--only で名指し)。板の字は「題 + 1行」なので題の後ろの空白まで合わせる
+  ...[['regen', '再生'], ['fusion', '合体'], ['rebirth', '限界突破'], ['transcend', '超越'], ['soul', '魂格進化'], ['offering', 'お布施'], ['reincarnate', '転生'], ['donation', '寄付']]
+    .map(([id, label]) => ({ id: `temple-${id}`, area: 'HOME', name: `神殿 → ${label}`, group: 'inner', go: via([/^神殿$/, new RegExp(`^${label} `)]) })),
+  // 選んだ後の画面(SHOT_MASU=1 で撮る。マスモンの名前は visual-shoot.js の SHOT_MASU と同じ)
+  { id: 'temple-regen-detail', area: 'HOME', name: '神殿 → 再生 → 再生詳細', group: 'inner', go: via([/^神殿$/, /^再生 /, /^モッチーの再生詳細を見る$/]) },
+  { id: 'temple-offering-detail', area: 'HOME', name: '神殿 → お布施 → 量を決める', group: 'inner', go: via([/^神殿$/, /^お布施 /, /ゴーレム/]) },
+  { id: 'temple-fusion-sub', area: 'HOME', name: '神殿 → 合体 → 副を選ぶ', group: 'inner', go: via([/^神殿$/, /^合体 /, /ゴーレム/]) },
   // ---- マーケット ----
   { id: 'market', area: 'マーケット', name: 'マーケット', go: via([/^マーケット$/]) },
   { id: 'market-diamond', area: 'マーケット', name: 'ダイヤショップ', go: via([/^マーケット$/, /^ダイヤショップ$/]) },
+  // マーケットの中の画面(2026-12-06 r1206-003)。既定では撮らない
+  ...[['assist', 'アシスト'], ['item', 'アイテム'], ['costume', '着替え']]
+    .map(([id, tab]) => ({ id: `market-diamond-${id}`, area: 'マーケット', name: `ダイヤショップ → ${tab}`, group: 'inner', go: via([/^マーケット$/, /^ダイヤショップ$/, new RegExp(`^${tab}$`)]) })),
+  ...[['breeder', 'ブリーダーP交換所'], ['exchange', 'アイテム交換所'], ['event', 'ビートP交換所']]
+    .map(([id, label]) => ({ id: `market-${id}`, area: 'マーケット', name: label, group: 'inner', go: via([/^マーケット$/, new RegExp(`^${label}$`)]) })),
   // ---- カードバトル(モンヒロバトル) ----
   { id: 'battle-menu', area: 'カードバトル', name: 'モンヒロバトル(仕組みを選ぶ)', go: homeBtn('モンヒロバトル') },
   { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: then(homeBtn('モンヒロバトル'), [/^クラシックバトルの詳しいルール$/]) },
@@ -379,6 +412,24 @@ const SCENES = [
     await s.page.waitForTimeout(1500);
     return ok;
   } },
+  // モードえらびの「ランキング」から開く画面(下に 全国ランキング / マスモンランキング / ビートランク のタブ)。2026-12-05 社長の指摘で足した
+  ...['national', 'buddy', 'beatRank'].map((tab) => ({ id: `beat-rank-hub-${tab}`, area: 'モンヒロビート', name: `ランキング(下のタブ: ${tab})`, group: 'beat-extra', go: async (s) => {
+    if (!(await homeBtn('モンヒロビート')(s))) return false;
+    await s.dismissOverlays(6);
+    const ok = await s.page.evaluate(() => { const b = document.querySelector('[data-rhythm-mode-ranking]'); if (b) b.click(); return !!b; });
+    if (!ok) return false;
+    await s.page.waitForTimeout(1200);
+    await s.page.evaluate((t) => { const b = document.querySelector(`[data-rhythm-mode-ranking-tab="${t}"]`); if (b) b.click(); }, tab);
+    await s.page.waitForTimeout(1500);
+    return !!(await s.page.$('[data-rhythm-mode-ranking-tabs]'));
+  } })),
+  { id: 'beat-rank-hub-weekly', area: 'モンヒロビート', name: 'ランキング(上のタブ: 週間)', group: 'beat-extra', go: async (s) => {
+    const h = SCENES.find((x) => x.id === 'beat-rank-hub-national');
+    if (!(await h.go(s))) return false;
+    await s.page.evaluate(() => { const b = document.querySelector('[data-rhythm-ranking-tab="weekly"]'); if (b) b.click(); });
+    await s.page.waitForTimeout(2000);
+    return true;
+  } },
   { id: 'beat-result-close', area: 'モンヒロビート', name: '結果(ランクアップを閉じたあと)', group: 'beat-extra', go: async (s) => {
     const r = SCENES.find((x) => x.id === 'beat-result');
     if (!(await r.go(s))) return false;
@@ -409,7 +460,7 @@ const SCENES = [
   { id: 'mb-party', area: '図鑑', name: 'モンスター編成', go: via([/^M\/B管理$/, /^モンスター編成/]) },
   { id: 'mb-ranch', area: '図鑑', name: '放牧設定', go: via([/^M\/B管理$/, /^放牧設定/]) },
   { id: 'mb-auto', area: '図鑑', name: 'AUTO設定', go: via([/^M\/B管理$/, /^AUTO設定/]) },
-  { id: 'mb-assist', area: '図鑑', name: 'アシストカード', go: via([/^M\/B管理$/, /^アシストカード$/]) },
+  { id: 'mb-assist', area: '図鑑', name: 'アシストカード編成', go: via([/^M\/B管理$/, /^アシストカード編成/]) },
   // ---- 設定 ----
   { id: 'settings', area: '設定', name: '設定', go: via([/^設定$/]) },
   { id: 'settings-battle', area: '設定', name: 'バトル設定', go: via([/^設定$/, /^バトル設定/]) },
@@ -420,6 +471,13 @@ const SCENES = [
   { id: 'settings-theme', area: '設定', name: '画面テーマ', go: via([/^設定$/, /^画面テーマ/]) },
   // ---- ヘルプ ----
   { id: 'help', area: 'ヘルプ', name: 'ヘルプ(モンヒロバトルから)', go: then(homeBtn('モンヒロバトル'), [/ヘルプ$/], { keepLast: true }) },
+  { id: 'help-bottom', area: 'ヘルプ', name: 'ヘルプ(下まで送った所)', go: helpVia(), afterTop: helpScrollBottom },
+  { id: 'help-topic-launch-bottom', area: 'ヘルプ', name: 'ヘルプの本文「バトルのれんしゅう」(下まで送った所)', go: helpVia(/バトルのれんしゅう/), afterTop: helpScrollBottom },
+  { id: 'help-cat', area: 'ヘルプ', name: 'ヘルプの項目一覧「基本ルール」', go: helpVia(/基本ルール・ゲーム/) },
+  { id: 'help-cat-beat', area: 'ヘルプ', name: 'ヘルプの項目一覧「モンヒロビート」(小見出しあり)', go: helpVia(/^(?:\S+ )?モンヒロビート[ （]リズム/) },
+  { id: 'help-topic', area: 'ヘルプ', name: 'ヘルプの本文「3分で分かる」(手順・注)', go: helpVia(/基本ルール・ゲーム/, /3分で分かる/) },
+  { id: 'help-topic-table', area: 'ヘルプ', name: 'ヘルプの本文「pt とダイヤ」(表)', go: helpVia(/ホームの機能とお金/, /pt とダイヤ/) },
+  { id: 'help-topic-launch', area: 'ヘルプ', name: 'ヘルプの本文「バトルのれんしゅう」(始めるボタン)', go: helpVia(/バトルのれんしゅう/) },
   // ---- モンサク(既定では撮らない) ----
   { id: 'monsuc-story', area: 'モンサク', group: 'monsuc', name: 'モンサクの入口(β版のお話の1ページ目)', go: (s) => monsucHome(s, { keepStory: true }) },
   { id: 'monsuc-home', area: 'モンサク', group: 'monsuc', name: 'モンサクのホーム(入口)', go: (s) => monsucHome(s) },

@@ -75,7 +75,7 @@ function MasuFusionScreen({
       // (2026-09-07・ユーザー指摘「モンスターの部分がメインなのに
       //  他でスペースを取りすぎて肝心なとこが窮屈で見にくい」)
       const fusionGuide = renderScreenNote('fusion',
-        '主が残り、副は消えます。副の絆経験値はそのまま主へ加わります。',
+        '主が残り、副の絆経験値は主へ',
         ['上がった絆レベルの数だけ、主が強化ポイントを獲得します。',
          '主の名前・見た目・間合い適性・ステータス強化はそのまま維持されます（副の強化は引き継がれません）。',
          '技を引き継がない合体は0ダイヤ、引き継ぐ合体は3000ダイヤです。',
@@ -84,9 +84,10 @@ function MasuFusionScreen({
       if (fusionStep==='main') {
         return (
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-            <ScreenHead title="合体・主を選ぶ" accent="text-violet-400" onBack={closeFusion} backLabel="神殿へ戻る"
-              note="絆経験値を受け継いで残る「主」となるマスモンを選んでください"/>
+            {/* 2026-12-06 r1206-003: 見出しの下の2行の補足は、下の説明(主が残り…)と同じことなので消し、神殿の絵の帯を置いた */}
+            <ScreenHead title="合体・主を選ぶ" accent="text-violet-400" onBack={closeFusion} backLabel="神殿へ戻る"/>
             <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="fusion" compact/></div>
+            <TempleBand/>
             {fusionGuide}
             {fusionSortBar}
             <div className={SCREEN_LIST_CLASS}>
@@ -102,7 +103,7 @@ function MasuFusionScreen({
                       {/* 主を選ぶだけの画面なので、絆Lvだけを出す(総合力・強化Pは渡さない)。
                           カードそのものは一覧と同じ共通実装を通すので、染色・限界突破★・
                           転生オーラ・超越マークは他の画面とそろう */}
-                      <button onClick={()=>{setFusionMainId(masu.id); setFusionSubId(null); setFusionSubIds([]); setFusionStep('sub');}} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} border-violet-900/50 bg-slate-900`}>
+                      <button onClick={()=>{setFusionMainId(masu.id); setFusionSubId(null); setFusionSubIds([]); setFusionStep('sub');}} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS}`}>
                         {renderMonsterCardBody({masu,base,mon:null,sub:null})}
                       </button>
                       {/* 24pxの丸のままでは押しにくいので、当たり判定だけ44pxへ広げる(見た目の丸は同じ位置・同じ大きさ) */}
@@ -138,9 +139,11 @@ function MasuFusionScreen({
         return (
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
             <ScreenHead title="合体・副を選ぶ" accent="text-violet-400" backLabel="主を選ぶへ戻る"
-              onBack={()=>{setFusionMainId(null); setFusionSubId(null); setFusionSubIds([]); setFusionStep('main');}}
-              note={`「${main.name}」に絆経験値を渡す「副」をタップして選択／解除してください`}/>
-            <div className="shrink-0 mb-2 rounded-2xl border border-violet-400/60 bg-violet-950/50 p-3">
+              onBack={()=>{setFusionMainId(null); setFusionSubId(null); setFusionSubIds([]); setFusionStep('main');}}/>
+            {/* 2026-12-06 r1206-003: 見出しの下の2行の補足をやめ、神殿の絵の帯の左に「主」を立たせて、何を選ぶかは石の札に1行。下の紫の枠は石のふちに */}
+            <TempleBand mon={<DyedMonsterImage baseId={main.baseId} src={ALL_PLAYER_MONSTERS[main.baseId]?.imgUrl||ALL_PLAYER_MONSTERS[main.baseId]?.iconUrl} alt={main.name} masuColors={getMasuColors(main)}/>}
+              plate={<span style={{whiteSpace:'normal',display:'inline'}}>「<b>{main.name}</b>」に絆経験値を渡す「副」を選ぶ</span>}/>
+            <div className="shrink-0 mb-2 rounded-2xl border border-[#e9dfc3]/40 bg-slate-950 p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="text-[13px] font-black text-white">副 <span className="text-violet-300">{selectedSubs.length}体</span>選択中</div>
                 {selectedSubs.length>0&&<button onClick={()=>{setFusionSubId(null); setFusionSubIds([]);}} className="shrink-0 min-h-[44px] px-4 rounded-xl border border-white/15 bg-slate-900 text-[11px] font-black text-slate-200 active:scale-95">全て解除</button>}
@@ -166,7 +169,7 @@ function MasuFusionScreen({
                     const selected = !locked && fusionSubIds.includes(masu.id);
                     return (
                       <div key={masu.id} className="relative">
-                        <button aria-pressed={selected} disabled={locked} data-fusion-sub-locked={locked?'1':undefined} onClick={()=>toggleFusionSub(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} relative ${locked?'border-white/10 bg-slate-900/50 opacity-60':selected?'border-violet-300 bg-violet-900/70 ring-2 ring-violet-400/70':'border-violet-900/50 bg-slate-900'}`}>
+                        <button aria-pressed={selected} disabled={locked} data-fusion-sub-locked={locked?'1':undefined} onClick={()=>toggleFusionSub(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} relative ${TEMPLE_CARD_CLASS} ${locked?'opacity-60':selected?'is-on ring-2 ring-yellow-300/60':''}`}>
                           {renderMonsterCardBody({masu,base,mon:null,sub:null,status:locked?<span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-300/50 text-amber-100">🔒 お気に入り</span>:null})}
                           {selected&&<div className="absolute top-1 left-1 z-10 w-6 h-6 rounded-full bg-violet-500 border-2 border-white flex items-center justify-center shadow-lg"><Check size={13} className="text-white" strokeWidth={4}/></div>}
                         </button>

@@ -112,7 +112,7 @@ const UNCLAIMED_DIFFICULTY = 'Easy';
     await page.locator('[data-debug-battle-mode]').dispatchEvent('click');
     // ★2026-09-20 にモード選択の1つ上へ「どのバトルで遊ぶか」の画面が増えた
     await page.locator('[data-battle-system="systemClassic"]').dispatchEvent('click', {}, { timeout: 20000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 20000 });
     const speciesCard = page.locator('article').filter({ hasText: '種族チャレンジ' }).first();
     await speciesCard.scrollIntoViewIfNeeded();
     await speciesCard.getByRole('button', { name: '種族を選ぶ' }).dispatchEvent('click');
@@ -126,7 +126,7 @@ const UNCLAIMED_DIFFICULTY = 'Easy';
     await pixieRow.dispatchEvent('click');
     await page.waitForTimeout(200);
     await page.getByRole('button', { name: '難易度選択へ' }).dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
 
     // --- ① 難易度カードの報酬欄 ---
     const claimedCard = page.locator(`[data-difficulty-card="${CLAIMED_DIFFICULTY}"]`);
