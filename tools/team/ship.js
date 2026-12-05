@@ -7,6 +7,7 @@
 //   node tools/ctx.js ship "<題>" --gate-ok "<ミハリの OK の出どころ>"  … gate が「要る」の PR を、ミハリの OK のあとにマージする
 //   node tools/ctx.js ship "<題>" --no-merge                 … PR を作る所まで(社長の止め絵待ちなど)
 //   node tools/ctx.js ship "<題>" --wait-deploy [分]          … マージのあと、本番の公開(Actions)が終わるまで待って結果を出す(既定20分)
+//   node tools/ctx.js ship --ledger --dry                    … 窓口: 何をコミットするか・題だけ出す(枝・コミット・公開はしない)
 //   node tools/ctx.js ship --ledger ["<題>"]                 … 窓口: 台帳・追跡表・錠・引き継ぎメモの未コミットの変更を、枝を作って1本で公開(題は番号から作る)
 //
 // 【なぜあるか】(2026-12-05 社長「止まってるとか最近多くない？時間たっても全然進まない」・台帳 r1205-046)
@@ -53,6 +54,13 @@ function gh(args) {
   let json = null; try { json = JSON.parse(r.out); } catch (e) { /* 本文なし */ }
   return { ok: r.ok, json, text: (r.out + '\n' + r.err).trim() };
 }
+// git status --porcelain の文 → ファイルの並び。行の頭の2文字が状態・3文字目が空白(「 M 道」「?? 道」「R  古 -> 新」)。
+// 2026-12-05: 出力の前後の空白を落としてから切っていたので、1行目が「 M …」のとき道の頭の1文字まで切れ、
+// 台帳だけの変更なのに「台帳まわり以外の変更があります(ocs/rules/…)」と断っていた(窓口の報告)。落とさずに読む
+function statusFiles(text) {
+  return String(text || '').split('\n').filter(l => l.length > 3).map(l => l.slice(3).replace(/^.* -> /, '').replace(/^"|"$/g, ''));
+}
+const dirtyFiles = (...paths) => statusFiles(spawnSync('git', ['status', '--porcelain', ...(paths.length ? ['--', ...paths] : [])], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout);
 const tail = (s, n = 12) => String(s || '').split('\n').slice(-n).join('\n');
 
 // ---- 引数 -------------------------------------------------------------
@@ -84,9 +92,11 @@ function badAddedLines(diffText) {
 }
 // 台帳まわりの変更から題を作る(増えた行の番号を並べる)
 function ledgerTitle(diffText) {
-  const ids = [];
+  // 番号は台帳の行からだけ拾う(追跡表の id も r1205-051 の形だが別の番号なので、混ぜると題が違う頼みを指す)
+  const ids = []; let file = '';
   for (const l of String(diffText || '').split('\n')) {
-    if (!l.startsWith('+') || l.startsWith('+++')) continue;
+    if (l.startsWith('+++ ')) { file = l.replace(/^\+\+\+ (b\/)?/, ''); continue; }
+    if (!l.startsWith('+') || file !== LEDGER) continue;
     for (const m of l.matchAll(/r\d{4}-\d{3}/g)) if (!ids.includes(m[0])) ids.push(m[0]);
   }
   return `台帳・追跡表: ${ids.length ? ids.slice(0, 4).join('・') + (ids.length > 4 ? ` ほか${ids.length - 4}件` : '') : '更新'}`;
@@ -125,7 +135,7 @@ function main() {
   if (!slug) stop('origin が GitHub ではありません');
   const owner = slug.split('/')[0];
   let branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
-  const dirty = git('status', '--porcelain').out.split('\n').filter(Boolean).map(l => l.slice(3).replace(/^"|"$/g, ''));
+  const dirty = dirtyFiles();
 
   // --ledger: 窓口の書類だけを、枝を作ってコミットする
   if (o.flags.has('--ledger')) {
@@ -134,8 +144,9 @@ function main() {
     // 取り込み忘れを無くす: 台帳の行を追跡表へ
     const s = node('tools/team/requests.js', ['sync']);
     if (!s.ok) stop(`追跡表への取り込み(todo sync)が NG。\n${tail(s.out + '\n' + s.err, 8)}`);
-    const files = git('status', '--porcelain').out.split('\n').filter(Boolean).map(l => l.slice(3).replace(/^"|"$/g, '')).filter(isLedgerFile);
+    const files = dirtyFiles().filter(isLedgerFile);
     if (!files.length && (branch === 'main' || branch === 'HEAD')) stop('台帳まわりに未コミットの変更がありません');
+    if (o.flags.has('--dry')) { say(`試し(--dry): コミットする物 ${files.length} ファイル\n  ${files.join('\n  ')}\n題: ${o.title || ledgerTitle(git('diff', '-U0', '--', ...files).out)}\n(枝・コミット・公開はしていません)`); return; }
     if (files.length) {
       if (branch === 'main' || branch === 'HEAD') {
         const t = new Date(Date.now() + 9 * 3600000).toISOString().replace(/\D/g, '').slice(4, 14);
@@ -197,7 +208,7 @@ function main() {
   if (o.val['--done']) {
     const r = node('tools/team/requests.js', ['set', o.val['--done'], '完了', '--pr', String(n)]);
     if (!r.ok) stop(`追跡表を 完了 にできません(PR #${n} は開いたまま)。\n${tail(r.out + '\n' + r.err, 6)}`);
-    if (git('status', '--porcelain', '--', 'tools/team/requests.json').out) {
+    if (dirtyFiles('tools/team/requests.json').length) {
       git('add', '--', 'tools/team/requests.json');
       git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`);
       push(branch);
@@ -257,4 +268,4 @@ if (require.main === module) {
     throw e;
   }
 }
-module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile };
+module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles };
