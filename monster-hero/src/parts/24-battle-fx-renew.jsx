@@ -21,6 +21,9 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   magicCast: 'audio/se-bt-magic-cast.mp3', magicHit: 'audio/se-bt-magic-hit.mp3',
   blade1: 'audio/se-bt-blade-1.mp3', blade2: 'audio/se-bt-blade-2.mp3', blade3: 'audio/se-bt-blade-3.mp3',
   elecCharge: 'audio/se-bt-elec-charge.mp3', thunder: 'audio/se-bt-thunder.mp3',
+  // 勝ち負け・操作音(battleFxRenewUiSe)
+  ko: 'audio/se-bt-ko.mp3', crit: 'audio/se-bt-crit.mp3', lose: 'audio/se-bt-lose.mp3',
+  cardPick: 'audio/se-bt-card-pick.mp3', cardPlay: 'audio/se-bt-card-play.mp3', guard: 'audio/se-bt-guard.mp3',
 });
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
 //   size = 敵の丸枠(slot なら枠)の幅に対する倍率・x/y = ずれ(倍率と同じ単位)・rot = 回す角度・loop = コマを回し続ける(溜め)
@@ -161,5 +164,36 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
       {out}
     </div>,
     document.body
+  );
+};
+
+// ==== 勝ち負け・操作音(ステップ2・社長「勝ち負けの演出・操作音も新しく」) ====
+// 鳴らしたら true(呼ぶ側は今までの合成音を鳴らさない)。公開の印が切なら何もせず false
+//   ko 敵を倒した / crit 会心 / lose 負け・リタイアの画面 / cardPick カードを選ぶ / cardPlay カードを出す / guard ガード
+const battleFxRenewUiSe = (name) => {
+  if (!battleFxRenewOn() || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
+  const src = BATTLE_FX_RENEW_SE[name];
+  if (!src) return false;
+  try { Audio_.playSeFile(src); } catch (e) {}
+  return true;
+};
+// 敵を倒した瞬間: 画面全体の白い光のかわりに、敵の上で大きな星形のはじけと衝撃の輪(公開の印が入っているときだけ。41 の EnemyDefeatFx が呼ぶ)
+const BattleFxRenewKoBurst = () => {
+  const [pos, setPos] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-attack-target]') : null;
+    if (!el) { setPos(null); return; }
+    const r = el.getBoundingClientRect();
+    setPos({ x: r.left + r.width / 2, y: r.top + r.height / 2, w: Math.max(90, Math.min(r.width, 170)) });
+  }, []);
+  if (!pos) return null;
+  return (
+    <div data-battle-fx-renew="ko" aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 68000 }}>
+      <style>{BATTLE_FX_RENEW_CSS + `[data-btfx-ko-ring]{position:absolute;border-radius:50%;border:4px solid rgba(254,240,138,.95);box-shadow:0 0 14px rgba(251,191,36,.9);opacity:0;animation:btfxKoRing 520ms ease-out 40ms forwards}
+@keyframes btfxKoRing{0%{opacity:0;transform:scale(.3)}20%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+@media (prefers-reduced-motion: reduce){[data-btfx-ko-ring]{display:none}}`}</style>
+      <i data-btfx-ko-ring style={{ left: pos.x - pos.w / 2, top: pos.y - pos.w / 2, width: pos.w, height: pos.w }}/>
+      <BattleFxRenewSprite k="toon-star" x={pos.x} y={pos.y} size={pos.w * 1.9} delay={0} dur={560} rot={8}/>
+    </div>
   );
 };

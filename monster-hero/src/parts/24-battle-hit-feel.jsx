@@ -110,7 +110,10 @@ function BattleHitFeel({ popups, enemyHp, speed = 1, stopOn = true, shakeOn = tr
 
     if (tier === 'crit') {
       // 会心(案B): 白い光・光の筋・金の輪・「会心!!」・舞台が少し寄る。画面全体の揺れは今までどおり 60-app が出す
-      if (richOn) { flash('width:4000px;height:4000px;margin-left:-2000px;margin-top:-2000px;background:#fff;', .42, 150); burst('#fde047', 12, 80); }
+      // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、画面全体の白をやめて敵のまわりの金の光にする
+      const renewOn = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
+      if (richOn) { if (renewOn) flash('width:240px;height:240px;margin-left:-120px;margin-top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(254,240,138,.85) 0%,rgba(251,191,36,.35) 40%,rgba(251,191,36,0) 70%);', .8, 200);
+        else flash('width:4000px;height:4000px;margin-left:-2000px;margin-top:-2000px;background:#fff;', .42, 150); burst('#fde047', 12, 80); }
       ring('#fde047', 80, 2.6);
       stamp('会心!!', '#fde047', 20, -44, -108, 620);
       if (shakeOn) run(stage, [{ scale: '1.07' }, { scale: '1' }], { duration: 240, fill: 'none' });
