@@ -21,3 +21,6 @@
 - 倒れる体 https://opengameart.org/content/falling-body(CC-BY-SA・GPL)
 - 25 の怖い効果音 https://opengameart.org/content/25-spooky-sound-effects(CC-BY・CC-BY-SA・GPL)
 - kenney.nl は、このとき自動の取り出しをサイトが断った(403)ので見ていない
+
+## 2026-12-05 追加(台帳 r1205-054)
+CC0 だけの効果音パックを約100MB追加(`opengameart/index.json` に1音ごとの出どころ・許諾・取った日 `acquired`)。取り方は上の COLLECTION.md と同じ。
