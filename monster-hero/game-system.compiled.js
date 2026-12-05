@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b1b8e976cf5b5ffc
+// source-sha256: 09f043860397ff86
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -248804,7 +248804,8 @@ function msxDscEnsureCss() {
   const el = document.createElement('style');
   el.setAttribute('data-msx-dsc-css', '');
   el.textContent = `
-.msx-dsc-b{display:inline-block;margin-left:4px;padding:0 5px;border-radius:7px;background:#ff7a1a;color:#fff;font-size:10px;font-weight:800;line-height:15px;vertical-align:1px;white-space:nowrap;border:1px solid #fff9}
+.v-cm.msx-dsc{position:relative;overflow:visible}
+.msx-dsc-b{position:absolute;right:-3px;top:-7px;z-index:2;display:inline-block;padding:0 5px;border-radius:7px;background:#ff7a1a;color:#fff;font-size:10px;font-weight:800;line-height:15px;vertical-align:1px;white-space:nowrap;border:1px solid #fff9}
 .msx-dsc-b.max{background:linear-gradient(90deg,#f59e0b,#ef4444)}
 .v-cm.msx-dsc{box-shadow:0 0 0 2px #ff9a1a,0 0 10px #ff8c1eaa}
 .msx-dsc-up{border-color:#ff9a1a !important}

@@ -29,7 +29,8 @@ function msxDscEnsureCss() {
   if (msxDscCssDone || typeof document === 'undefined') return; msxDscCssDone = true;
   const el = document.createElement('style'); el.setAttribute('data-msx-dsc-css', '');
   el.textContent = `
-.msx-dsc-b{display:inline-block;margin-left:4px;padding:0 5px;border-radius:7px;background:#ff7a1a;color:#fff;font-size:10px;font-weight:800;line-height:15px;vertical-align:1px;white-space:nowrap;border:1px solid #fff9}
+.v-cm.msx-dsc{position:relative;overflow:visible}
+.msx-dsc-b{position:absolute;right:-3px;top:-7px;z-index:2;display:inline-block;padding:0 5px;border-radius:7px;background:#ff7a1a;color:#fff;font-size:10px;font-weight:800;line-height:15px;vertical-align:1px;white-space:nowrap;border:1px solid #fff9}
 .msx-dsc-b.max{background:linear-gradient(90deg,#f59e0b,#ef4444)}
 .v-cm.msx-dsc{box-shadow:0 0 0 2px #ff9a1a,0 0 10px #ff8c1eaa}
 .msx-dsc-up{border-color:#ff9a1a !important}
