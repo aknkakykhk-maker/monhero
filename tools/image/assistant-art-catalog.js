@@ -377,7 +377,9 @@ const main = () => {
   if (has('--selftest')) return selftest();
   const cat = loadJson(CATALOG, null);
   if (!cat) { console.error(`${CATALOG} が読めない`); process.exit(1); }
-  const files = walk(IMG).filter(f => !f.endsWith('.gitkeep'));
+  // fullbody-view/ は全身画の「画面に出す版」(原本 fullbody/ から作る縮小版・2026-12-05 r1205-010 案B)。目録の組には数えない。
+  //   原本とそろっているかは python3 tools/assistant/fullbody-view-make.py --check が見る
+  const files = walk(IMG).filter(f => !f.endsWith('.gitkeep') && !f.startsWith(IMG + '/fullbody-view/'));
   const masterFiles = [];
   for (const g of Object.values(cat.groups)) if (Array.isArray(g.master)) for (const p of g.master) masterFiles.push(...expand(p));
   const tracked = [...new Set([...files, ...masterFiles])];
