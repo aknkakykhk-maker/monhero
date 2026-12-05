@@ -305,7 +305,8 @@ const rhythmAssistSessionWakeChanceOf = (id) => {
   const bed = rhythm && Number.isFinite(rhythm.bed) ? rhythm.bed : 22;
   const c = RHYTHM_ASSIST_SESSION_CALL;
   let lv = 1; try { lv = typeof c.levelOf === 'function' ? Number(c.levelOf(id)) || 1 : 1; } catch (_) { lv = 1; }
-  const max = typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1;
+  // 仲良し度の上限を Lv40 へ広げても(2026-12-06 r1206-002)、起きてくれる率は前と同じく Lv30 でいちばん高くなる(Lv30 の人の率を下げない)
+  const max = Math.min(30, typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1);
   return rhythmAssistSessionWakeChance({ nightOwl: bed < 12, bondLevel: lv, bondMax: max, retries: RHYTHM_ASSIST_SESSION_WAKE.refused[rhythmAssistSessionWakeKey(id)] || 0 });
 };
 // 寝ている助手を起こしてみる。戻り値 { came, line }(line は起こされた・断った一言。台詞が無ければ空)

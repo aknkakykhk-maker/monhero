@@ -71,7 +71,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click');
   await page.waitForTimeout(600);
   await page.locator('[data-battle-system="systemClassic"]').dispatchEvent('click');
-  await page.getByText('BATTLE MODE').first().waitFor({ timeout: 20000 });
+  await page.locator('[data-battle-mode]').first().waitFor({ timeout: 20000 });
   await page.locator('article').filter({ hasText: 'チャレンジモード' }).first()
     .getByRole('button', { name: '難易度を選ぶ' }).dispatchEvent('click');
   await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
