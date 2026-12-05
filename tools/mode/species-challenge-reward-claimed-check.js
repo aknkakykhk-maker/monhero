@@ -126,7 +126,7 @@ const UNCLAIMED_DIFFICULTY = 'Easy';
     await pixieRow.dispatchEvent('click');
     await page.waitForTimeout(200);
     await page.getByRole('button', { name: '難易度選択へ' }).dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
 
     // --- ① 難易度カードの報酬欄 ---
     const claimedCard = page.locator(`[data-difficulty-card="${CLAIMED_DIFFICULTY}"]`);
