@@ -27,13 +27,13 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/36-raid-xmas-api.jsx`
 - `monster-hero/src/parts/67-screen-pick.jsx`
 - `monster-hero/src/parts/68-screen-run-result.jsx`
-- `monster-hero/src/parts/71-screen-battle.jsx`(0.4MB・開かない)
+- `monster-hero/src/parts/71-screen-battle.jsx`(開かない)
 - `monster-hero/src/parts/78-screen-raid-jack-debug.jsx`
 - `monster-hero/src/parts/79-screen-raid-jack.jsx`
 - `monster-hero/src/parts/79-screen-xmas-event.jsx`
 - `monster-hero/src/parts/79-screen-xmas-novel.jsx`
 - `monster-hero/src/parts/79-xmas-novel-engine.jsx`
-- `monster-hero/src/parts/79-xmas-novel-script.jsx`(1.4MB・開かない)
+- `monster-hero/src/parts/79-xmas-novel-script.jsx`(開かない)
 - `monster-hero/src/parts/79-xmas-novel-map.jsx`
 - `monster-hero/src/parts/79-xmas-novel-ends.jsx`
 - `monster-hero/src/parts/79-xmas-novel-rank.jsx`
@@ -59,7 +59,7 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/battle から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
 
 ## 関係する決まり
 
