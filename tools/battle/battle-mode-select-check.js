@@ -100,7 +100,7 @@ const check = (name, ok, detail = '') => {
 
     // --- ①-2 「これまでのバトル」を選ぶとモード選択が開く ---
     await page.locator('[data-battle-system="systemClassic"]').dispatchEvent('click', {}, { timeout: 15000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     check('「これまでのバトル」からモード選択が開く', true);
 
     // --- ② 公開中のモードがカードで並ぶ(ぐるぐる回すため同じ並びを3回置いている) ---
@@ -179,7 +179,7 @@ const check = (name, ok, detail = '') => {
     await screenTitle('プロモード').first().waitFor({ timeout: 15000 });
     check('プロモードのランキング画面へ入れる', true);
     await page.getByRole('button', { name: '戻る' }).dispatchEvent('click');
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     check('ランキングから戻るとモード選択へ帰る', true);
 
     // --- ⑤ 難易度選択へ進む ---
@@ -241,16 +241,16 @@ const check = (name, ok, detail = '') => {
     await page.getByRole('button', { name: '戻る' }).dispatchEvent('click');
     await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 15000 });
     await page.getByRole('button', { name: '戻る' }).dispatchEvent('click');
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     for (const [label, marker] of [['ブリーダーLv', 'ブリーダーLvランキング'], ['絆Lv', '絆Lvランキング']]) {
       await page.getByRole('button', { name: marker }).dispatchEvent('click');
       await page.waitForTimeout(400);
       check(`${label}ランキングのタブへ切り替えられる`,
-        await page.getByText('BATTLE MODE').count() === 0);
+        await page.locator('[data-battle-mode]').count() === 0);
     }
     await page.getByRole('button', { name: 'モード選択' }).dispatchEvent('click');
     await page.waitForTimeout(400);
-    check('モード選択のタブへ戻れる', await page.getByText('BATTLE MODE').first().isVisible());
+    check('モード選択のタブへ戻れる', await page.locator('[data-battle-mode]').first().isVisible());
 
     // --- ⑧ 実行時エラー ---
     check('実行時エラーが出ていない', errors.length === 0, errors[0] || '');

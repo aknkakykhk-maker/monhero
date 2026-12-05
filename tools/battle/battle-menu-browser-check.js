@@ -93,7 +93,7 @@ const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.h
     await dismissOverlays();
     await page.getByRole('button', { name:'モンヒロバトル' }).click();
     await page.locator('[data-battle-system="systemClassic"]').click();
-    await page.getByText('BATTLE MODE').first().waitFor();
+    await page.locator('[data-battle-mode]').first().waitFor();
   };
   // モード選択のカルーセルは同じ並びを3組つないでいる。真ん中の組が画面に出ている
   const openDifficultyFromModeSelect = async () => {
@@ -184,7 +184,7 @@ const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.h
 
   // 難易度画面の「戻る」で1段だけ上がる(モード選択へ戻る)
   await page.getByRole('button', { name:'戻る' }).first().click();
-  await page.getByText('BATTLE MODE').first().waitFor();
+  await page.locator('[data-battle-mode]').first().waitFor();
   await openDifficultyFromModeSelect();
   await page.getByRole('button', { name:'この難易度で挑戦' }).first().click();
   await page.getByRole('heading', { name:'勇者モンを選ぶ' }).waitFor();
