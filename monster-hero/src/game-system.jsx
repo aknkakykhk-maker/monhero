@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: c7d8fa91c0771a1d
+// generated-sha256: bce06e72abfc805d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -11272,8 +11272,8 @@ const RHYTHM_MULTI_PUBLIC_RELEASE = true;
 //   false のあいだは今までの演出と合成音のまま(本番は変わらない)。ミハリの確認のあとで true にする
 const BATTLE_FX_RENEW_PUBLIC_RELEASE = false;
 // モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
-//   false のあいだは今までの演出と音のまま(本番は変わらない)。社長が動画で OK を出し、ミハリの確認のあとで true にする
-const MONSUC_FX_RENEW_PUBLIC_RELEASE = false;
+//   2026-12-05 社長が動画(v2)で OK(問い1 A・問い2 B)→ ミハリの確認のあとで true
+const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
 // フレンド機能(フレンドコード・申請・プロフィール閲覧)。docs/spec/FRIENDS.md
 // ★Supabase の friend_codes / friend_links を使うので、docs/sql/friends/FRIENDS_APPLY.sql を
 //   適用するまでは中身が出せない。適用して画面を確かめてから true にする。
