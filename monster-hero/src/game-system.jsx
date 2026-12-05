@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e4f5bbfb1efea500
+// generated-sha256: 74203d6d6ec86883
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -68377,7 +68377,8 @@ const rhythmAssistSessionWakeChanceOf = (id) => {
   const bed = rhythm && Number.isFinite(rhythm.bed) ? rhythm.bed : 22;
   const c = RHYTHM_ASSIST_SESSION_CALL;
   let lv = 1; try { lv = typeof c.levelOf === 'function' ? Number(c.levelOf(id)) || 1 : 1; } catch (_) { lv = 1; }
-  const max = typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1;
+  // 仲良し度の上限を Lv40 へ広げても(2026-12-06 r1206-002)、起きてくれる率は前と同じく Lv30 でいちばん高くなる(Lv30 の人の率を下げない)
+  const max = Math.min(30, typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1);
   return rhythmAssistSessionWakeChance({ nightOwl: bed < 12, bondLevel: lv, bondMax: max, retries: RHYTHM_ASSIST_SESSION_WAKE.refused[rhythmAssistSessionWakeKey(id)] || 0 });
 };
 // 寝ている助手を起こしてみる。戻り値 { came, line }(line は起こされた・断った一言。台詞が無ければ空)
@@ -89486,7 +89487,7 @@ function AssistantPeerMap({ metIds, onReplay, peerItems = null, onUseItem = null
   const pairs = [];
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.push([ids[i], ids[j]]);
   const levels = (typeof ASSISTANT_PEER_BOND_LEVELS !== 'undefined' ? ASSISTANT_PEER_BOND_LEVELS : []);
-  const lineColor = (lv) => (lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd');
+  const lineColor = (lv) => (lv >= 11 ? '#f0abfc' : lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd');
   const rows = pairs.map(([a, b]) => ({ a, b, pts: assistantPeerPoints(st, a, b), lv: assistantPeerLevel(st, a, b) }))
     .sort((x, y) => y.pts - x.pts);
   const daily = st.daily && st.daily.day === assistantPeerDayKey() && st.daily.pair ? st.daily : null;
@@ -89498,7 +89499,7 @@ function AssistantPeerMap({ metIds, onReplay, peerItems = null, onUseItem = null
       {v2 && (<div data-assistant-peer-legend className="mb-2 rounded-xl border border-white/10 bg-slate-900/70 px-2.5 py-2">
         <p className="text-[11.5px] font-black text-slate-100">線の見方(太さ・色=友情Lv。数字は Lv)</p>
         <div className="mt-1 flex flex-wrap gap-1">
-          {[['Lv3', '#93c5fd', 3], ['Lv4', '#c4b5fd', 4], ['Lv5〜6', '#f9a8d4', 5], ['Lv7〜8', '#fcd34d', 7], ['Lv9〜', '#fde68a', 9]].map(([t, c, n]) => (
+          {[['Lv3', '#93c5fd', 3], ['Lv4', '#c4b5fd', 4], ['Lv5〜6', '#f9a8d4', 5], ['Lv7〜8', '#fcd34d', 7], ['Lv9〜10', '#fde68a', 9], ['Lv11〜', '#f0abfc', 11]].map(([t, c, n]) => (
             <span key={t} className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-black text-slate-100"><i className="inline-block w-5 rounded-full" style={{ background: c, height: Math.min(8, n * 0.9) }}/>{t}</span>))}
         </div>
         <p className="mt-1 text-[11.5px] font-bold leading-snug text-slate-200" style={{ wordBreak: 'auto-phrase' }}>Lv1〜2 はまだ線がありません。Lv3 で線が結ばれます。線や下のペアを押すと、そのペアの思い出アルバムが開きます。</p>
@@ -89517,7 +89518,7 @@ function AssistantPeerMap({ metIds, onReplay, peerItems = null, onUseItem = null
         <svg width={size} height={boxH} className="absolute inset-0" style={v2 ? { pointerEvents: 'none' } : undefined} aria-hidden="true">
           {rows.filter(x => x.lv >= 3).map(x => (
             <line key={`${x.a}-${x.b}`} data-assistant-peer-link={assistantPeerPairKey(x.a, x.b)} x1={pos[x.a].x} y1={pos[x.a].y} x2={pos[x.b].x} y2={pos[x.b].y}
-              stroke={lineColor(x.lv)} strokeWidth={Math.min(10, x.lv * 0.9)} strokeLinecap="round" opacity="0.85"/>))}
+              stroke={lineColor(x.lv)} strokeWidth={Math.min(12, x.lv * 0.8)} strokeLinecap="round" opacity="0.85"/>))}
         </svg>
         {ids.map(id => { const who = assistantById(id); return (
           <div key={id} data-assistant-peer-node={id} className="absolute flex flex-col items-center" style={{ left: pos[id].x - 24, top: pos[id].y - 24, width: 48 }}>
@@ -93856,7 +93857,7 @@ function AssistantLifeRoomTypedCheki({ id }) {
 //   → もうすぐ Lv が上がるペア(4組・あと◯の棒・いっしょにいて見ていない組は「見る」、ほかは「会わせる」= 引き合わせる)
 //   → 🤝 引き合わせる(窓)→ 💗 ごほうびの道のり(窓)→ 🗺 全部のペアと思い出アルバム(窓・前の関係図の部品)
 // 「見る」は組ごとに1回(assistantLifeWatch は組の印で覚える)。組の中の2人だけを別に見ると同じ組を2回見られるので、主なボタンは2人がいる組を見る
-const ASSISTANT_LIFE_FRIEND_LINE = (lv) => (lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd');
+const ASSISTANT_LIFE_FRIEND_LINE = (lv) => (lv >= 11 ? '#f0abfc' : lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd');
 // 友情Lv の次の段まで(読むだけ)。{ pts, lv, stage, next, nextLv, nextName, need, rate }
 const assistantLifeFriendStep = (st, a, b) => {
   const pts = typeof assistantPeerPoints === 'function' ? assistantPeerPoints(st, a, b) : 0;
@@ -95666,14 +95667,17 @@ function AssistantLifeGiveWho({ groups, soloIds, pairLeft = 0, soloLeft = 0, can
 }
 
 // 「きずな」の組の行: 次の友情Lv で何が開くか(分かっているものだけ。無ければ空)
-//   Lv3 … 関係図で線がつながる/特別なお話(Lv5・Lv10)/その Lv から流れる掛け合いがその2人にあるとき「新しい掛け合い」
+//   Lv3 … 関係図で線がつながる/Lv11 … 線の色が変わる/写真の段(ASSISTANT_PEER_PHOTOS) … ツーショット写真/特別なお話(Lv5・Lv10)/その Lv から流れる掛け合いがその2人にあるとき「新しい掛け合い」
+// assistantPeerExtraTalks は { events, quarrels, trios } を返す(配列ではない)。前はそのまま広げて毎回 catch に落ち、いつも空だった(2026-12-06 直した)
 function assistantLifePeerNextOpens(a, b, nextLv) {
   const out = [];
   try {
     const key = [a, b].sort().join('-');
-    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : [])]
+    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(() => { const x = typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : null; return x ? [...(x.events || []), ...(x.quarrels || [])] : []; })()]
       .filter(t => t && Array.isArray(t.pair) && t.pair.length === 2 && [...t.pair].sort().join('-') === key);
     if (nextLv === 3) out.push('関係図で線がつながる');
+    if (nextLv === 11) out.push('関係図の線の色が変わる');
+    if ((typeof ASSISTANT_PEER_PHOTOS !== 'undefined' ? ASSISTANT_PEER_PHOTOS : []).some(ph => ph && ph.lv === nextLv)) out.push('ツーショット写真');
     if (all.some(t => t.special && (t.lv || 5) === nextLv)) out.push('✦ 特別なお話');
     if (all.some(t => !t.special && t.kind !== 'quarrel' && t.kind !== 'makeup' && (t.lv || 1) === nextLv)) out.push('新しい掛け合い');
   } catch (_) { return ''; }

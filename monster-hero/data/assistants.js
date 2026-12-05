@@ -958,6 +958,18 @@ const ASSISTANT_BOND_LEVELS = [
   { level:28, need:23800, title:'魂の片割れ',         call:'{name}ちん', tone:'自分の半分のような相手として話す' },
   { level:29, need:25400, title:'ふたりでひとつ',     call:'{name}ちん', tone:'言葉がなくても、ふたりでひとつ' },
   { level:30, need:27050, title:'永遠のその先へ',     call:'{name}ちん', tone:'永遠の相棒のさらに先。冒険はまだ続くと笑い合う' },
+  // Lv31〜40(2026-12-06 社長「助手レベルと助手ライフの助手同士の仲の良さのレベルキャップをもっと解放して」r1206-002)。前回(Lv20→30)と同じ +10 段で、
+  // need は前回と同じく 1段ごとに必要な量が +50 ずつ広がる伸び方を続けた。Lv30→40 は 19,250。毎日しっかり遊んで(1日320ほど)約2か月
+  { level:31, need:28750, title:'次の地図をひらく', call:'{name}ちん', tone:'Lv30の先へ。まだ見ぬ場所の話をする' },
+  { level:32, need:30500, title:'何度でも一緒に', call:'{name}ちん', tone:'くり返す毎日も楽しいと笑う' },
+  { level:33, need:32300, title:'笑いのツボが同じ', call:'{name}ちん', tone:'ふたりで同じ所で笑ってしまう' },
+  { level:34, need:34150, title:'無敵のふたり', call:'{name}ちん', tone:'どんな相手でも負ける気がしない' },
+  { level:35, need:36050, title:'伝説の先の伝説', call:'{name}ちん', tone:'伝説のさらに先、という自信のある話し方' },
+  { level:36, need:38000, title:'明日も会う約束', call:'{name}ちん', tone:'明日の話を当たり前にする' },
+  { level:37, need:40000, title:'思い出の宝箱', call:'{name}ちん', tone:'思い出を数えて笑い合う' },
+  { level:38, need:42050, title:'世界でいちばんの相棒', call:'{name}ちん', tone:'世界でいちばんと言い切れる' },
+  { level:39, need:44150, title:'帰る場所', call:'{name}ちん', tone:'いつでも帰ってこられる場所のように話す' },
+  { level:40, need:46300, title:'ずっと、ふたりの物語', call:'{name}ちん', tone:'ふたりの物語はまだ続くと笑い合う' },
 ];
 const ASSISTANT_BOND_MIN_LEVEL = ASSISTANT_BOND_LEVELS[0].level;
 const ASSISTANT_BOND_MAX_LEVEL = ASSISTANT_BOND_LEVELS[ASSISTANT_BOND_LEVELS.length - 1].level;
@@ -967,7 +979,7 @@ const ASSISTANT_BOND_MAX_LEVEL = ASSISTANT_BOND_LEVELS[ASSISTANT_BOND_LEVELS.len
 // 変わるのは「その段階をなんと呼ぶか」「プレイヤーをどう呼ぶか」「どんな話し方か」。
 //
 // 【助手を増やすとき】
-//   ASSISTANT_BOND_STYLES に1件足す。titles は30段階ぶん(2026-10-21 に20→30)、call は level を受け取って
+//   ASSISTANT_BOND_STYLES に1件足す。titles は40段階ぶん(2026-10-21 に20→30・2026-12-06 に30→40)、call は level を受け取って
 //   呼び方のひな形を返す関数。書かなければ、みゅあと同じ段階がそのまま使われる。
 const ASSISTANT_BOND_STYLES = {
   // きき: Lv1〜3は「さん」付けのまま少し距離があり、Lv4から「ちー」付けで打ち解ける。
@@ -980,6 +992,8 @@ const ASSISTANT_BOND_STYLES = {
       '運命共同体', '生涯のパートナー', 'かけがえのない存在', '唯一の理解者', '永遠の相棒',
       '静かな誓い', '揺るがない絆', '安心できる場所', '全力で守りたい人', '最強の相棒',
       '心の灯火', 'ずっと隣に', 'たったひとりの相棒', '言葉より確かな絆', 'いつまでも、ふたりで',
+      '新しい約束', 'となりの指定席', '静かな情熱', '全力の相棒', '揺るがない最強',
+      'ほっとする時間', '思い出の積み重ね', 'いちばんの味方', 'いつもの帰り道', 'ずっと、となりで',
     ],
     call: (level) => (level <= 3 ? '{name}さん' : '{name}ちー'),
     tones: [
@@ -1013,6 +1027,16 @@ const ASSISTANT_BOND_STYLES = {
       'たったひとりの相棒として大事にする',
       '言葉にしなくても通じ合っている',
       'いつまでもふたりで。おだやかで力強い',
+      'Lv30の先へ。ていねいなまま、未来の約束をする',
+      'となりにいるのが当たり前になって、落ち着いて話す',
+      '物静かなまま、熱い気持ちを少しだけ見せる',
+      '守るためなら全力、と言い切る',
+      '最強の相棒として、静かに自信を見せる',
+      'いっしょにいる時間を大切に、ゆったり話す',
+      'これまでの思い出を、ていねいに振り返る',
+      'どんなときもいちばんの味方として話す',
+      'いつもの帰り道のように、気負わず話す',
+      'これからもずっと、となりにいると約束する',
     ],
   },
   // ももすけ: 最初から距離が近く、いきなり呼び捨てで入ってくる。仲良くなるほど
@@ -1026,6 +1050,8 @@ const ASSISTANT_BOND_STYLES = {
       '運命共同体', 'ずっと隣にいる人', 'かけがえのない存在', 'いちばんの理解者', '永遠の相棒',
       'もも殿堂入り', '手放せない相棒', '素直になれる人', 'ももの一番', 'ふたりで無敵',
       '甘えたい人', 'ずーっと一緒', 'ももの宝物', 'ももがいちばん分かってる', 'もも、一生はなさない',
+      '次もキミ', 'ももの隣の人', '弱さを見せられる人', '全部もらう相棒', '神コンビ',
+      'すねる相手', 'ももの宝箱', 'いちばんのファン', 'ももの毎日', 'もも、ずっと本気',
     ],
     call: (level) => (level <= 2 ? '{name}' : '{name}っち'),
     tones: [
@@ -1059,6 +1085,16 @@ const ASSISTANT_BOND_STYLES = {
       '宝物あつかい。なくしたら泣くと言う',
       'いちばん分かっているのは自分だと胸を張る',
       '一生はなさない、と笑って言い切る',
+      'Lv30を越えても来る相手を、えらいとほめる',
+      '隣はももの指定席だと宣言する',
+      '弱いところも見せていいと思っている',
+      'ステージも冒険も一緒に取りにいく',
+      '伝説を越えたと調子に乗る',
+      '来なかったらすねる、と甘える',
+      '思い出でいっぱいだと笑う',
+      'いちばんのファンで相棒だと言い切る',
+      '来てくれると毎日が始まる、と素直に言う',
+      'ずっと本気。最後は笑ってよろしくと言う',
     ],
   },
   // ドラ: 段階の名前と話し方はみゅあと同じ。呼び方だけ、Lv3で呼び捨てになったら
@@ -1077,6 +1113,8 @@ const ASSISTANT_BOND_STYLES = {
       '運命をともにする仲間', '生涯の戦友', 'かけがえのない仲間', 'いちばんの理解者', '永遠の相棒',
       '終わらない冒険', '背中を預けあう勇者', '心のよりどころ', '最強タッグ', '殿堂入りパーティ',
       '星をつなぐ冒険者', '時を越える戦友', '魂の相棒', 'ふたりでひとつのパーティ', 'ともに世界を救う勇者',
+      '次の地図の冒険者', 'いつもの周回仲間', '笑いのツボが同じ仲間', '無敵のパーティ', '伝説の先のパーティ',
+      '明日も会う仲間', '冒険の記録係', '世界でいちばんの相棒', 'パーティの帰る場所', 'まだまだ続く冒険',
     ],
     call: () => '{name}',
   },
@@ -1090,11 +1128,13 @@ const ASSISTANT_BOND_STYLES = {
       'いちばんの理解者', 'かけがえのない相棒', '心のセッション', '同じリズムの人', '最高のデュオ',
       '鳴りやまない友情', '響きあう仲間', '心のよりどころ', '最強の相方', '殿堂入りの相棒',
       '星をつなぐ旋律', '時を越える相棒', '魂のハーモニー', 'ふたりでひとつの曲', 'ふたりのシンフォニー',
+      '次の曲を探す仲', 'くり返しの名人', '同じツボの人', '無敵のデュオ', '伝説の先の相棒',
+      '明日の編成仲間', '思い出のプレイリスト', '世界でいちばんの相棒', '帰ってくる場所', 'ずっと続くセッション',
     ],
     call: (level) => (level <= 2 ? '{name}さん' : '{name}'),
   },
   // ソラシド(2026-10-27): 段階の名前は「攻略班の仲間」の流れ(攻略の読者 → 検証仲間 → 攻略班の相棒 → 最強の攻略班)。
-  // 2026-11-11 社長「敬語は親密度によって」: 呼び方はずっと「さん」付け(Lv6 からの自由な呼び方はそのまま)。話し方は4段階(Lv1〜3 丁寧語だけ/Lv4〜8 語尾がのびる/Lv9〜15「っす」とタメ口の独り言/Lv16〜30 丁寧語とタメ口が半々)。
+  // 2026-11-11 社長「敬語は親密度によって」: 呼び方はずっと「さん」付け(Lv6 からの自由な呼び方はそのまま)。話し方は4段階(Lv1〜3 丁寧語だけ/Lv4〜8 語尾がのびる/Lv9〜15「っす」とタメ口の独り言/Lv16〜40 丁寧語とタメ口が半々)。
   // tones は仲良し度の一覧に出て、おしゃべりにも「この段階の話し方」として渡る。台詞の束は bond:[下,上] の行で段階を出し分ける(あつと同じ仕組み)
   sorashido: {
     titles: [
@@ -1104,6 +1144,8 @@ const ASSISTANT_BOND_STYLES = {
       'いちばんの理解者', 'かけがえのない相棒', '攻略班の主力', '浜で語る仲', '最高の相方',
       '殿堂入りの検証仲間', '響きあう仲間', '心のよりどころ', '最強の相方', '伝説の攻略班',
       '星をつなぐ相棒', '時を越える相棒', '魂の相棒', 'ふたりでひとつの攻略班', '最強の攻略班',
+      '新しい攻略の始まり', 'いつもの検証仲間', '一致率の高い相棒', '無敵の攻略班', '伝説の先の攻略班',
+      '次の表の相棒', '記録の山の相棒', '世界でいちばんの相棒', '帰ってくる浜', 'ずっと続く攻略班',
     ],
     call: () => '{name}さん',
     tones: [
@@ -1137,6 +1179,16 @@ const ASSISTANT_BOND_STYLES = {
       '丁寧語とタメ口が半々。次の一手まで読めるくらい息が合う',
       '言葉が短くても通じる。丁寧語とタメ口が半々',
       'いちばん自然体。タメ口が混ざっても、お礼だけはきちんと丁寧に言う',
+      'Lv30の先へ。丁寧語とタメ口が半々で、新しい攻略の話をする',
+      'いつもの検証を楽しむ。話しかける文は丁寧語',
+      '「っす」とタメ口の独り言で、一致率の冗談を言う',
+      '丁寧語とタメ口が半々。計算しなくても分かる、と言い切る',
+      'くだけた丁寧語とタメ口。伝説の先の攻略班として話す',
+      '明日の約束は丁寧語で、準備の話はタメ口がこぼれる',
+      '独り言はタメ口。記録の山を見てうれしそうにする',
+      '丁寧語とタメ口が半々。検証なしで言い切る',
+      '沖縄の言葉もときどき。帰ってきた場所のように話す',
+      'いちばん自然体。最後のお礼とお願いは、きちんと丁寧に言う',
     ],
   },  // えるびん(2026-11-05): 段階の名前は「砂の向こうから来た人」の流れ(旅の人 → 見守る人 → いちばんの理解者 → 砂漠の向こうまで一緒に)。
   // 呼び方はずっと「さん」付け(社長「◯◯さん」)
@@ -1148,11 +1200,13 @@ const ASSISTANT_BOND_STYLES = {
       'いちばんの理解者', 'かけがえのない相棒', '砂漠の灯り', '星を数える仲', '最高の相方',
       '殿堂入りの相棒', '響きあう仲間', '心のよりどころ', '最強の相方', '伝説の旅の友',
       '星をつなぐ相棒', '時を越える相棒', '魂の相棒', 'ふたりでひとつの旅', '砂漠の向こうまで一緒に',
+      '新しい旅の仲間', 'いつもの時間の人', '笑い方が似てきた人', '大丈夫と言える相棒', '伝説の先の旅の友',
+      '明日を気づかう人', '砂の数の思い出', '世界でいちばんの相棒', 'オアシスに帰る仲', 'まだ続く旅の相棒',
     ],
     call: () => '{name}さん',
   },
 };
-// その助手の30段階を作る。need はみゅあと共通、タイトル・呼び方・話し方だけ差し替える
+// その助手の40段階を作る。need はみゅあと共通、タイトル・呼び方・話し方だけ差し替える
 const buildAssistantBondLevels = (style) => ASSISTANT_BOND_LEVELS.map((base, i) => ({
   ...base,
   title: (style.titles && style.titles[i]) || base.title,
@@ -1763,7 +1817,7 @@ const ASSISTANT_BOND_ACTIONS = {
 // ASSISTANT_BOND_ACTIONSへ行動を足し引きしても、ここは自動で追随する
 const ASSISTANT_BOND_DAILY_MAX = Object.values(ASSISTANT_BOND_ACTIONS).reduce((sum, a) => sum + (Number(a.dailyMax) || 0), 0);
 
-// 仲良し度のLvごとのごほうび(2026-10-21 社長と窓口で決定。Lv2〜30 の全部・助手ごとに各Lv1回)。
+// 仲良し度のLvごとのごほうび(2026-10-21 社長と窓口で決定。Lv2〜30 の全部・助手ごとに各Lv1回。2026-12-06 に Lv31〜40 を足した)。
 // ギフトで届く。届けたかどうかは mh_assistant_bond_rewards_v2 に残す(17-release の buildAssistantBondRewardGrant)。
 // もう越えている人にも次の起動でまとめて届く。中身は normalizeGiftRewards が読める形(品物は type:'gameItem' と itemId)で書く。
 // プロフィールの「ごほうび一覧」とヘルプの表もここから作る
@@ -1797,10 +1851,21 @@ const ASSISTANT_BOND_LEVEL_REWARDS = Object.freeze({
   28: Object.freeze([{ type:'diamond', amount:300000000 }, { type:'gameItem', itemId:'hero_proof', amount:20 }]),
   29: Object.freeze([{ type:'diamond', amount:100000000 }, { type:'rainbowPsyche', amount:20000 }, { type:'gameItem', itemId:'hero_proof', amount:5 }]),
   30: Object.freeze([{ type:'diamond', amount:500000000 }, { type:'gameItem', itemId:'hero_proof', amount:30 }]),
+  // Lv31〜40(2026-12-06 r1206-002)。Lv21〜30 と同じ並び(ふだんのLvはダイヤ+プシュケーか実か証・節目は大きいダイヤと証)を一回り大きくした
+  31: Object.freeze([{ type:'diamond', amount:100000000 }, { type:'rainbowPsyche', amount:20000 }]),
+  32: Object.freeze([{ type:'diamond', amount:300000000 }, { type:'gameItem', itemId:'hero_proof', amount:10 }]),
+  33: Object.freeze([{ type:'diamond', amount:100000000 }, { type:'rainbowPsyche', amount:20000 }, { type:'rainbowTranscendFruit', amount:100 }]),
+  34: Object.freeze([{ type:'diamond', amount:100000000 }, { type:'rainbowPsyche', amount:20000 }, { type:'gameItem', itemId:'hero_proof', amount:5 }]),
+  35: Object.freeze([{ type:'diamond', amount:600000000 }, { type:'rainbowTranscendFruit', amount:500 }, { type:'gameItem', itemId:'hero_proof', amount:30 }]),
+  36: Object.freeze([{ type:'diamond', amount:150000000 }, { type:'rainbowPsyche', amount:30000 }]),
+  37: Object.freeze([{ type:'diamond', amount:150000000 }, { type:'rainbowPsyche', amount:30000 }, { type:'rainbowTranscendFruit', amount:150 }]),
+  38: Object.freeze([{ type:'diamond', amount:700000000 }, { type:'gameItem', itemId:'hero_proof', amount:40 }]),
+  39: Object.freeze([{ type:'diamond', amount:200000000 }, { type:'rainbowPsyche', amount:40000 }, { type:'gameItem', itemId:'hero_proof', amount:10 }]),
+  40: Object.freeze([{ type:'diamond', amount:1000000000 }, { type:'rainbowTranscendFruit', amount:500 }, { type:'gameItem', itemId:'hero_proof', amount:50 }]),
 });
 // 節目(2026-10-21 社長の決めた表のとおり)。ほかのLvより豪華なLv。ごほうび一覧で「節目」の札を付け、ヘルプ・更新履歴の説明もこれと同じLvで書く
 // (改善部 N4: 説明が「Lv10・15・20・25 は特に豪華」と表とずれていた。tools/assistant-bond-reward-check.js が文との食い違いを見張る)
-const ASSISTANT_BOND_REWARD_MILESTONES = Object.freeze([5, 10, 15, 20, 22, 25, 28, 30]);
+const ASSISTANT_BOND_REWARD_MILESTONES = Object.freeze([5, 10, 15, 20, 22, 25, 28, 30, 32, 35, 38, 40]);
 // 最初に配った量(#3241)。mh_assistant_bond_rewards_v1 に印がある節目は、この量をもう受け取っている。
 // 新しい量との差のぶんだけを追加で届けるために残す(多く渡した品は取り上げない)。★書き換えない
 const ASSISTANT_BOND_LEVEL_REWARDS_V1 = Object.freeze({
@@ -3369,7 +3434,8 @@ addAssistantLinePack({
 });
 
 // ===== 親密度ぶんのセリフ(バトル・ランキング) =====
-// 親密度 Lv21〜30(2026-10-21 社長「助手レベルの上限もそろそろ上げて」)。HOME で、その段階に届いた人だけに出る。
+// 親密度 Lv21〜30(2026-10-21 社長「助手レベルの上限もそろそろ上げて」)と Lv31〜40(2026-12-06 r1206-002)。HOME で、その段階に届いた人だけに出る。
+// 「Lv30おめでとう」の行は Lv30 のあいだだけ(bond:[30,30])。Lv31 から先はその段の行が出る
 // 呼び方の決まり: みゅあ・ドラは「モンビー」、ももすけは「モンビート」、ききは「モンヒロビート」。
 // 人柄: みゅあは明るく顔文字、ききはおとなしいけどパワー型(でつ・まつ)、ももすけは煽りの奥が甘え、ドラは下ネタまじりでもストレートすぎない
 addAssistantLinePack({
@@ -3386,7 +3452,17 @@ addAssistantLinePack({
       { e:'happy',   t:'ずっと先の{name}とも、こうやって話してる気がするんだよね〜', bond:27 },
       { e:'wink',    t:'{name}はあたしの半分みたいなもん。いないと調子出ないんだよね〜', bond:28 },
       { e:'excited', t:'{name}とあたしで、ふたりでひとつ！ これ決定ｗ', bond:29 },
-      { e:'excited', t:'{name}、Lv30おめでと〜！ でもね、あたしたちの冒険はまだまだここからだよ✨', bond:30 },
+      { e:'excited', t:'{name}、Lv30おめでと〜！ でもね、あたしたちの冒険はまだまだここからだよ✨', bond:[30,30] },
+      { e:'excited', t:'{name}、Lv30の先まで来ちゃった！ 新しい地図、いっしょにひらこ✨', bond:31 },
+      { e:'happy',   t:'{name}と同じ毎日をくり返すのも、あたし全然あきないんだよね〜♪', bond:32 },
+      { e:'wink',    t:'{name}とあたし、笑うとこ同じすぎてウケるｗ', bond:33 },
+      { e:'excited', t:'今日のあたしたち、無敵ぢゃない？ {name}、いっくよ〜！', bond:34 },
+      { e:'happy',   t:'{name}とのコンビ、伝説のさらに先まで来ちゃったね🤣ｗ', bond:35 },
+      { e:'normal',  t:'{name}、明日も来るよね？ 来るって知ってるけど聞いちゃう♪', bond:36 },
+      { e:'happy',   t:'{name}との思い出、数えてたら一日終わっちゃいそう(｡ ˘_˘)ｳﾝｳﾝ', bond:37 },
+      { e:'excited', t:'{name}は世界でいちばんの相棒！ これは言い切れるもんね✨', bond:38 },
+      { e:'wink',    t:'{name}が来ると、帰ってきたーって感じするんだよね〜', bond:39 },
+      { e:'excited', t:'{name}、Lv40おめでと〜！ ふたりの物語、まだまだ続くよ✨', bond:40 },
     ],
   },
 });
@@ -3405,7 +3481,17 @@ addAssistantLinePack({
       { e:'normal',  t:'{name}、これからもずっと、となりにいまつからね。', bond:27 },
       { e:'happy',   t:'{name}は、私のたったひとりの相棒でつ。', bond:28 },
       { e:'normal',  t:'{name}とは、言葉にしなくても通じてる気がしまつ (´ω`)', bond:29 },
-      { e:'excited', t:'{name}、Lv30おめでとうございまつ。これからも、ふたりでいきましょ♪♪', bond:30 },
+      { e:'excited', t:'{name}、Lv30おめでとうございまつ。これからも、ふたりでいきましょ♪♪', bond:[30,30] },
+      { e:'happy',   t:'{name}、Lv30の先まで来ましたね。新しい約束、しましょうか♪', bond:31 },
+      { e:'normal',  t:'{name}のとなりは、もう私の指定席でつ (´ー`*)', bond:32 },
+      { e:'normal',  t:'静かにしてまつけど、{name}と遊ぶ日はわくわくしてまつよ', bond:33 },
+      { e:'excited', t:'{name}のためなら、今日も攻撃全振りでいきまつ。', bond:34 },
+      { e:'wink',    t:'{name}と私、最強のさらに上でつ。……言いきっちゃいました。笑', bond:35 },
+      { e:'happy',   t:'{name}とお茶する時間が、いちばんほっとしまつ♪', bond:36 },
+      { e:'normal',  t:'{name}との思い出、ひとつずつ大事にしまってありまつ', bond:37 },
+      { e:'happy',   t:'なにがあっても、私は{name}の味方でつよ ( ˘ω˘)9', bond:38 },
+      { e:'normal',  t:'{name}、おかえりなさい。いつもの帰り道みたいに、ゆっくりしてってくださいね', bond:39 },
+      { e:'excited', t:'{name}、Lv40おめでとうございまつ。これからも、ずっととなりにいまつね♪♪', bond:40 },
     ],
   },
 });
@@ -3424,7 +3510,17 @@ addAssistantLinePack({
       { e:'happy',   t:'{name}、ずーっと一緒って約束、もうしたよね？w', bond:27 },
       { e:'happy',   t:'{name}はももの宝物。なくしたら泣くからね♡', bond:28 },
       { e:'wink',    t:'{name}のこと、ももがいちばん分かってるもん。ぜんぶね♡', bond:29 },
-      { e:'excited', t:'{name}、Lv30！？ ももにここまで付き合うとか、もう一生はなさないよ♡', bond:30 },
+      { e:'excited', t:'{name}、Lv30！？ ももにここまで付き合うとか、もう一生はなさないよ♡', bond:[30,30] },
+      { e:'wink',    t:'{name}、Lv30越えてもまだ来るの？w ……ふーん、えらいじゃん♡', bond:31 },
+      { e:'happy',   t:'{name}の隣はもう、ももの指定席だから。誰にもあげないよ？', bond:32 },
+      { e:'normal',  t:'{name}にだけは、もも、弱いところ見せてもいいかなって思ってる', bond:33 },
+      { e:'excited', t:'{name}とももで、ステージも冒険も全部もらっちゃお！！', bond:34 },
+      { e:'excited', t:'{name}とももは伝説超えて神コンビでしょ！！ w', bond:35 },
+      { e:'happy',   t:'{name}、明日も来てね。来なかったらもも、すねるから♡', bond:36 },
+      { e:'wink',    t:'{name}との思い出、ももの宝箱いっぱいなんだけど？w', bond:37 },
+      { e:'happy',   t:'{name}は世界でいちばんのファン兼相棒！！ 異論は認めない♡', bond:38 },
+      { e:'normal',  t:'{name}が来ると、ももの毎日がちゃんと始まる感じするの', bond:39 },
+      { e:'excited', t:'{name}、Lv40！！ ももにここまで本気とか、最高すぎ♡ これからもよろしくね！', bond:40 },
     ],
   },
 });
@@ -3443,7 +3539,17 @@ addAssistantLinePack({
       { e:'wink',    t:'{name}とは、時間を忘れて遊べるんだよな。何をとは言わんけど。えへへ', bond:27 },
       { e:'normal',  t:'{name}はおでの片割れみたいなもんだよ。ちゃんと見てるからな', bond:28 },
       { e:'wink',    t:'{name}とおで、もうふたりでひとつだな。……くっつきすぎか？ えへへ', bond:29 },
-      { e:'excited', t:'{name}、Lv30おめでとう。ワイ、ちょっと泣きそうだわ。……膝じゃなくて目からな', bond:30 },
+      { e:'excited', t:'{name}、Lv30おめでとう。ワイ、ちょっと泣きそうだわ。……膝じゃなくて目からな', bond:[30,30] },
+      { e:'happy',   t:'{name}、Lv30の先か。おでもまだまだ付き合うからな。えへへ', bond:31 },
+      { e:'normal',  t:'{name}と遊ぶ毎日、おでは全然あきないんだよな', bond:32 },
+      { e:'wink',    t:'{name}とは笑うとこが同じなんだよな。おでのギャグでも笑ってくれるし。えへへ', bond:33 },
+      { e:'excited', t:'{name}とおでなら無敵だな。今日はとことん遊ぶぞ', bond:34 },
+      { e:'happy',   t:'ここまで来たら、{name}とおでは伝説の先だな', bond:35 },
+      { e:'normal',  t:'{name}、明日も来いよ。おで、ちゃんと待ってるからな', bond:36 },
+      { e:'wink',    t:'{name}との思い出、指じゃ数えきれないんだよな。膝を足してもな。えへへ', bond:37 },
+      { e:'happy',   t:'{name}は世界でいちばんの相棒だよ。おでが言うんだから間違いないからな', bond:38 },
+      { e:'normal',  t:'{name}が来ると、帰ってきたって感じがするんだよな', bond:39 },
+      { e:'excited', t:'{name}、Lv40おめでとう。……ワイ、今度こそ泣くぞ。目からな。えへへ', bond:40 },
     ],
   },
 });
@@ -7037,7 +7143,17 @@ addAssistantLinePack({
       { e:'normal',   t:'{name}がいれば、どんなダンジョンでも帰ってこれる気がする！', bond:27 },
       { e:'wink',     t:'{name}の次の一手、だいたい読めるようになってきた笑', bond:28 },
       { e:'happy',    t:'{name}と俺、もうふたりでひとつのパーティだね！', bond:29 },
-      { e:'excited',  t:'{name}、Lv30おめでとう。……まじでありがと。これからも頼むね！', bond:30 },
+      { e:'excited',  t:'{name}、Lv30おめでとう。……まじでありがと。これからも頼むね！', bond:[30,30] },
+      { e:'happy',    t:'{name}、Lv30の先まで来たか。次の地図、一緒にひらこ！', bond:31 },
+      { e:'normal',   t:'{name}とのいつもの周回、なんだかんだ一番楽しいんだよね笑', bond:32 },
+      { e:'wink',     t:'{name}と笑うとこ、だいたい同じなの気づいてた？笑', bond:33 },
+      { e:'excited',  t:'{name}と俺なら、どんな強敵でも無敵！ とりあえず行こ！', bond:34 },
+      { e:'happy',    t:'ここまで来たら、{name}は伝説のさらに先のパーティだね！', bond:35 },
+      { e:'normal',   t:'{name}、明日もログインしてね。待ってるから！', bond:36 },
+      { e:'wink',     t:'{name}との冒険の記録、もう本が書けるくらいあるよね笑', bond:37 },
+      { e:'excited',  t:'{name}は世界でいちばんの相棒！ これはまじで！', bond:38 },
+      { e:'happy',    t:'{name}がいるところが、パーティの帰る場所だね！', bond:39 },
+      { e:'excited',  t:'{name}、Lv40おめでとう！ 冒険はまだまだ続くよ。これからも頼むね！', bond:40 },
     ],
     dailyMasuAdvice: [
       { e:'normal',   t:'慣れてきたね。マスモンを早く増やす近道、教えとく！' },
@@ -7789,7 +7905,17 @@ addAssistantLinePack({
       { e:'normal',   t:'{name}がいれば、どんな難易度でもなんとかなる気がするわ', bond:27 },
       { e:'wink',     t:'{name}の次の一手、だいたい読めるようになってきたw', bond:28 },
       { e:'happy',    t:'{name}と俺、もうふたりでひとつの曲みたいなもんだねぇ🫂', bond:29 },
-      { e:'excited',  t:'{name}、Lv30おめでとう。……ほんとにありがとうございます笑', bond:30 },
+      { e:'excited',  t:'{name}、Lv30おめでとう。……ほんとにありがとうございます笑', bond:[30,30] },
+      { e:'happy',    t:'{name}、Lv30の先まで来たかぁ。次の曲、一緒に探そ', bond:31 },
+      { e:'normal',   t:'{name}と同じ周回くり返すの、ぜんぜん飽きないんだよねぇ', bond:32 },
+      { e:'wink',     t:'{name}と笑うとこ同じなの、ちょっとおもしろいよねw', bond:33 },
+      { e:'excited',  t:'{name}と俺なら、どの譜面でもいけるっしょ笑', bond:34 },
+      { e:'happy',    t:'ここまで来たら、{name}は伝説の先の相棒だねぇ', bond:35 },
+      { e:'normal',   t:'{name}、明日も来てね。新しい編成、試したいからさ', bond:36 },
+      { e:'wink',     t:'{name}との思い出、プレイリストにしたら何時間あるんだろw', bond:37 },
+      { e:'excited',  t:'{name}は世界でいちばんの相棒だよ。ほんとに笑', bond:38 },
+      { e:'happy',    t:'{name}が来ると、帰ってきた〜って感じするねぇ🫂', bond:39 },
+      { e:'excited',  t:'{name}、Lv40おめでとう。……ほんとにありがとん笑 これからもよろしく！', bond:40 },
     ],
     dailyMasuAdvice: [
       { e:'normal',   t:'慣れてきたねぇ。マスモンを早く増やす近道、教えとくね' },
@@ -8537,7 +8663,17 @@ addAssistantLinePack({
       { e:'normal',   t:'{name}がいれば、どんな難易度でもなんとかなる気がするや笑', bond:27 },
       { e:'wink',     t:'{name}の次の一手、もう予測できちゃいますねー👀', bond:28 },
       { e:'happy',    t:'{name}と俺、もうふたりでひとつの攻略班だ笑', bond:29 },
-      { e:'excited',  t:'{name}、Lv30おめでとうございます！ ・・・ほんとに、ありがとうございます笑', bond:30 },
+      { e:'excited',  t:'{name}、Lv30おめでとうございます！ ・・・ほんとに、ありがとうございます笑', bond:[30,30] },
+      { e:'happy',    t:'{name}、Lv30の先まで来ましたね。新しい攻略、ここから始まるや笑', bond:31 },
+      { e:'normal',   t:'{name}といつもの検証、何回やっても楽しいんですよね笑', bond:32 },
+      { e:'wink',     t:'{name}と笑うところ、データ取ったら一致率高そうっす笑', bond:33 },
+      { e:'excited',  t:'{name}と俺なら無敵です。計算しなくても分かる笑', bond:34 },
+      { e:'happy',    t:'ここまで来たら、{name}は伝説の先の攻略班ですねー！', bond:35 },
+      { e:'normal',   t:'{name}、明日も来てくださいね。次の表、もう作ってあるんで笑', bond:36 },
+      { e:'wink',     t:'{name}との記録、もう表が何枚あるか分からないや👀', bond:37 },
+      { e:'excited',  t:'{name}は世界でいちばんの相棒です！ これは検証なしで言い切れる笑', bond:38 },
+      { e:'happy',    t:'{name}が来ると、帰ってきたなーって思うんですよね。なんくるないさ〜笑', bond:39 },
+      { e:'excited',  t:'{name}、Lv40おめでとうございます！ ・・・これからも、ずっとよろしくお願いします笑', bond:40 },
       { e:'normal', t:'なるほど了解です！ 今日の予定、いっしょに整理してみますか？笑', bond:[1,3] },
       { e:'happy', t:'{name}、今日も来てくれたんですねー！ うれしいです笑', bond:[4,8] },
       { e:'wink', t:'了解っす！ 今日の分、さくっと片づけちゃいましょう笑', bond:[9,15] },
@@ -9431,7 +9567,17 @@ addAssistantLinePack({
       { e:'normal',   t:'{name}がいれば、どんな難易度でもなんとかなる気がするよ', bond:27 },
       { e:'wink',     t:'{name}の次の一手、もう読める気がするなぁw', bond:28 },
       { e:'happy',    t:'{name}と俺、もういいコンビだよね', bond:29 },
-      { e:'excited',  t:'{name}、Lv30おめでとう。ここまで一緒に来てくれて、ありがとうございます☺️', bond:30 },
+      { e:'excited',  t:'{name}、Lv30おめでとう。ここまで一緒に来てくれて、ありがとうございます☺️', bond:[30,30] },
+      { e:'happy',    t:'{name}、Lv30の先まで来たね。新しい旅、一緒にいこうか', bond:31 },
+      { e:'normal',   t:'{name}といつもの時間を過ごすの、落ち着くんだよね', bond:32 },
+      { e:'wink',     t:'{name}と笑うところ、似てきた気がするなぁw', bond:33 },
+      { e:'excited',  t:'{name}と俺なら、どんな相手でも大丈夫だよ', bond:34 },
+      { e:'happy',    t:'ここまで来たら、{name}は伝説の先の相棒だね☺️', bond:35 },
+      { e:'normal',   t:'{name}、明日も来てくれるかな？ 無理はしないでね', bond:36 },
+      { e:'wink',     t:'{name}との思い出、砂の数くらいあるかもね', bond:37 },
+      { e:'excited',  t:'{name}は世界でいちばんの相棒だよ。ほんとにそう思ってる', bond:38 },
+      { e:'happy',    t:'{name}が来ると、オアシスに帰ってきた気がするよ☺️', bond:39 },
+      { e:'excited',  t:'{name}、Lv40おめでとう。ここまで一緒に来てくれて、本当にありがとう☺️', bond:40 },
     ],
     onboarding: [
       { e:'happy',    t:'俺はえるびん。こっちに来たばかりだけど、よろしくね' },
@@ -14759,6 +14905,13 @@ const ASSISTANT_PEER_BOND_LEVELS = Object.freeze([
   { level:8, min:1400, name:'大親友' },
   { level:9, min:1900, name:'最強コンビ' },
   { level:10, min:2500, name:'伝説のふたり' },
+  // Lv11〜15(2026-12-06 社長「助手同士の仲の良さのレベルキャップをもっと解放して」r1206-002)。前回(Lv5→10)と同じ +5 段。
+  // 1段ごとの幅は前回の伸び方(+300→+400→+500→+600)を +100 ずつ続けた(Lv10→15 は 4,500)。Lv11・13・15 で新しい掛け合い、Lv12・14・15 でツーショット写真
+  { level:11, min:3200, name:'かけがえのない友' },
+  { level:12, min:4000, name:'心の友' },
+  { level:13, min:4900, name:'無敵のふたり' },
+  { level:14, min:5900, name:'一生の親友' },
+  { level:15, min:7000, name:'永遠のふたり' },
 ]);
 // 上がり方。amount … 1回ぶん / dailyMax … その行動で1日にペアごとに上がる上限。ペアごとの1日の合計は ASSISTANT_PEER_BOND_DAILY_MAX まで
 const ASSISTANT_PEER_BOND_ACTIONS = Object.freeze({
@@ -14794,6 +14947,9 @@ const ASSISTANT_PEER_PHOTOS = Object.freeze([
   { lv:5,  title:'名コンビの1枚',   e:['wink', 'excited'] },
   { lv:8,  title:'大親友の1枚',     e:['excited', 'happy'] },
   { lv:10, title:'伝説のふたりの1枚', e:['happy', 'wink'] },
+  { lv:12, title:'心の友の1枚', e:['happy', 'excited'] },
+  { lv:14, title:'一生の親友の1枚', e:['wink', 'happy'] },
+  { lv:15, title:'永遠のふたりの1枚', e:['excited', 'excited'] },
 ]);
 // その日の出来事(台本の when)。判定は 56-assistant-peer.jsx の assistantPeerWhenOk
 const ASSISTANT_PEER_WHEN = Object.freeze({
@@ -16748,6 +16904,426 @@ const ASSISTANT_PEER_TALKS = Object.freeze([
     { who:'erubin', e:'troubled', t:'俺に？ センスに自信はないけど、大丈夫かな笑' },
     { who:'momosuke', e:'excited', t:'大丈夫！！ {c}がえらんでくれたら、それだけで最強だもん！！' },
     { who:'erubin', e:'happy', t:'おけ！ これからも、{c}がいちばん輝けるように手伝うね' },
+  ] },
+  { id:'kiki-mua-11', pair:['kiki', 'mua'], lv:11, scene:'any', lines:[
+    { who:'kiki', e:'normal', t:'{c}、今日はちょっと元気ないでつか？' },
+    { who:'mua', e:'surprise', t:'え、なんで分かったの！？' },
+    { who:'kiki', e:'happy', t:'{c}のことなら、顔を見ればわかりまつよ♪ お茶いれましょ' },
+  ] },
+  { id:'kiki-mua-13', pair:['kiki', 'mua'], lv:13, scene:'any', lines:[
+    { who:'mua', e:'excited', t:'{c}、今日のバトル、二人で全部勝っちゃお！' },
+    { who:'kiki', e:'happy', t:'はい。前は私、盛り上げは{c}。いつもの形でつ' },
+    { who:'mua', e:'wink', t:'無敵のふたり、出撃〜♪' },
+  ] },
+  { id:'kiki-mua-15', pair:['kiki', 'mua'], lv:15, scene:'any', lines:[
+    { who:'mua', e:'happy', t:'{c}、ずっと先も、こうやっておやつ半分こしてそう' },
+    { who:'kiki', e:'happy', t:'してまつよ、きっと。チョコといちごで♪' },
+    { who:'mua', e:'excited', t:'やった！ じゃあ約束ね、{c}！' },
+  ] },
+  { id:'momosuke-mua-11', pair:['momosuke', 'mua'], lv:11, scene:'any', lines:[
+    { who:'momosuke', e:'troubled', t:'{c}、今日の練習、うまくいかなかったの…' },
+    { who:'mua', e:'happy', t:'だいじょぶ！ {c}ががんばってたの、あたし見てたよ♪' },
+    { who:'momosuke', e:'happy', t:'…{c}に言われると、ちょっと元気出た！！ ありがと♡' },
+  ] },
+  { id:'momosuke-mua-13', pair:['momosuke', 'mua'], lv:13, scene:'any', lines:[
+    { who:'momosuke', e:'excited', t:'{c}！ 今日のステージ、もも史上最高にしよ！！' },
+    { who:'mua', e:'excited', t:'のった！ 盛り上げはあたしにまかせて！' },
+    { who:'momosuke', e:'wink', t:'二人そろったら無敵だもんね♡' },
+  ] },
+  { id:'momosuke-mua-15', pair:['momosuke', 'mua'], lv:15, scene:'any', lines:[
+    { who:'mua', e:'happy', t:'{c}、おばあちゃんになっても一緒に踊ってそうぢゃない？ｗ' },
+    { who:'momosuke', e:'wink', t:'ももはずっとアイドルだから！ {c}もずっと隣ね♡' },
+    { who:'mua', e:'excited', t:'もちろん！ 一生ファン兼相棒だよ♪' },
+  ] },
+  { id:'dra-mua-11', pair:['dra', 'mua'], lv:11, scene:'any', lines:[
+    { who:'dra', e:'troubled', t:'{c}、おで、さっきの説明また長かったか？' },
+    { who:'mua', e:'happy', t:'長かったけど、おかげで勝てたぢゃん♪' },
+    { who:'dra', e:'happy', t:'えへへ。{c}がそう言うなら、また長く話すからな' },
+  ] },
+  { id:'dra-mua-13', pair:['dra', 'mua'], lv:13, scene:'any', lines:[
+    { who:'mua', e:'excited', t:'{c}、作戦よろしく！ あたしが突っこむから！' },
+    { who:'dra', e:'happy', t:'おでが考えて、{c}が決める。無敵のやつだな' },
+    { who:'mua', e:'wink', t:'ギャグは一回までね？ｗ' },
+  ] },
+  { id:'dra-mua-15', pair:['dra', 'mua'], lv:15, scene:'any', lines:[
+    { who:'dra', e:'normal', t:'{c}、何年たっても、おではこうやって説明してそうだな' },
+    { who:'mua', e:'happy', t:'で、あたしがツッコんでるの。ずっとそれでいこ♪' },
+    { who:'dra', e:'happy', t:'えへへ。約束だからな、{c}' },
+  ] },
+  { id:'atsu-mua-11', pair:['atsu', 'mua'], lv:11, scene:'any', lines:[
+    { who:'atsu', e:'normal', t:'{c}、さっき元気なかったでしょ笑' },
+    { who:'mua', e:'surprise', t:'ばれてた！？ ちょっとだけね…' },
+    { who:'atsu', e:'happy', t:'とりあえずおやつ行こ！ 元気出るまで一緒にいるから！' },
+  ] },
+  { id:'atsu-mua-13', pair:['atsu', 'mua'], lv:13, scene:'any', lines:[
+    { who:'mua', e:'excited', t:'{c}、HELLいこ！ 今日は二人でノーミスね！' },
+    { who:'atsu', e:'excited', t:'まじで？ 乗った！ 無敵のパーティで行こ笑' },
+    { who:'mua', e:'wink', t:'{c}がいれば怖いものなしぢゃん♪' },
+  ] },
+  { id:'atsu-mua-15', pair:['atsu', 'mua'], lv:15, scene:'any', lines:[
+    { who:'atsu', e:'happy', t:'{c}、この先もずっと、一緒に冒険してそうだよね笑' },
+    { who:'mua', e:'happy', t:'してるしてる！ 世界救うのも二人でやろ♪' },
+    { who:'atsu', e:'excited', t:'それね！ これからも頼むよ、{c}！' },
+  ] },
+  { id:'kyuko-mua-11', pair:['kyuko', 'mua'], lv:11, scene:'any', lines:[
+    { who:'kyuko', e:'troubled', t:'{c}、今日の育成、ちょっと失敗したぁ…' },
+    { who:'mua', e:'happy', t:'ドンマイ！ {c}ならすぐ取り返せるって♪' },
+    { who:'kyuko', e:'happy', t:'ありがとん笑 {c}に言われると、ほんとにそんな気がするわ' },
+  ] },
+  { id:'kyuko-mua-13', pair:['kyuko', 'mua'], lv:13, scene:'any', lines:[
+    { who:'kyuko', e:'normal', t:'{c}、作戦できた。あとは勢いだけだよ' },
+    { who:'mua', e:'excited', t:'勢いならまかせて！ 今日は無敵ぢゃん！' },
+    { who:'kyuko', e:'happy', t:'ほい！ 頭と元気がそろえば負けないねぇw' },
+  ] },
+  { id:'kyuko-mua-15', pair:['kyuko', 'mua'], lv:15, scene:'any', lines:[
+    { who:'mua', e:'happy', t:'{c}、ずっと先も、こうやって話が飛びまくってそう' },
+    { who:'kyuko', e:'happy', t:'それで俺がずっと追いかけてるんだろうねぇ笑' },
+    { who:'mua', e:'excited', t:'最高ぢゃん！ ずっとついてきてね、{c}♪' },
+  ] },
+  { id:'mua-sorashido-11', pair:['mua', 'sorashido'], lv:11, scene:'any', lines:[
+    { who:'sorashido', e:'troubled', t:'{c}、今日の検証、全部はずれちゃいました…' },
+    { who:'mua', e:'happy', t:'はずれも記録でしょ？ {c}、いつもそう言ってるぢゃん♪' },
+    { who:'sorashido', e:'happy', t:'・・・ですね！ 元気出ました、ありがとうございます笑' },
+  ] },
+  { id:'mua-sorashido-13', pair:['mua', 'sorashido'], lv:13, scene:'any', lines:[
+    { who:'mua', e:'excited', t:'{c}、今日のイベント、全部回ろ！' },
+    { who:'sorashido', e:'excited', t:'もう計算してあります！ 二人なら無敵の順番で笑' },
+    { who:'mua', e:'wink', t:'さっすが！ あたしは応援全開でいく♪' },
+  ] },
+  { id:'mua-sorashido-15', pair:['mua', 'sorashido'], lv:15, scene:'any', lines:[
+    { who:'sorashido', e:'normal', t:'{c}、この先の記録、ずっと二人分つけていきますね' },
+    { who:'mua', e:'happy', t:'え、うれしい！ 何年分になるかな？' },
+    { who:'sorashido', e:'happy', t:'表が何枚になっても、ちばりよーです笑' },
+  ] },
+  { id:'erubin-mua-11', pair:['erubin', 'mua'], lv:11, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、今日はちょっと疲れてる？' },
+    { who:'mua', e:'troubled', t:'えへへ、ちょっとだけ…' },
+    { who:'erubin', e:'happy', t:'じゃあ、お茶にしようか。ゆっくりでいいからね' },
+  ] },
+  { id:'erubin-mua-13', pair:['erubin', 'mua'], lv:13, scene:'any', lines:[
+    { who:'mua', e:'excited', t:'{c}、今日のカードバトル、二人で全勝しよ！' },
+    { who:'erubin', e:'happy', t:'いいね。{c}の勢いと俺のデッキなら、無敵かな' },
+    { who:'mua', e:'wink', t:'決まり！ いっくよ〜♪' },
+  ] },
+  { id:'erubin-mua-15', pair:['erubin', 'mua'], lv:15, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、ずっと先も、こうやってお茶してそうだよね' },
+    { who:'mua', e:'happy', t:'してるしてる！ ずっとだよ、{c}♪' },
+    { who:'erubin', e:'happy', t:'うん。これからもよろしくね' },
+  ] },
+  { id:'kiki-momosuke-11', pair:['kiki', 'momosuke'], lv:11, scene:'any', lines:[
+    { who:'momosuke', e:'troubled', t:'{c}、ももね、ちょっと自信なくなっちゃった…' },
+    { who:'kiki', e:'normal', t:'{c}はいつも全力でつ。私はちゃんと見てまつよ' },
+    { who:'momosuke', e:'happy', t:'…{c}、やさしすぎ！！ ありがと♡' },
+  ] },
+  { id:'kiki-momosuke-13', pair:['kiki', 'momosuke'], lv:13, scene:'any', lines:[
+    { who:'kiki', e:'excited', t:'{c}、今日は私が前で全部たおしまつ' },
+    { who:'momosuke', e:'excited', t:'じゃあももは後ろで歌うね！！ 無敵のコンビじゃん♡' },
+    { who:'kiki', e:'happy', t:'歌いながら勝ちましょ♪' },
+  ] },
+  { id:'kiki-momosuke-15', pair:['kiki', 'momosuke'], lv:15, scene:'any', lines:[
+    { who:'momosuke', e:'happy', t:'{c}、ずっと先も、ももの歌聞いててくれる？' },
+    { who:'kiki', e:'happy', t:'もちろんでつ。いちばん前の席で聞きまつよ♪' },
+    { who:'momosuke', e:'excited', t:'やった！！ 約束だよ、{c}♡' },
+  ] },
+  { id:'dra-kiki-11', pair:['dra', 'kiki'], lv:11, scene:'any', lines:[
+    { who:'dra', e:'troubled', t:'{c}、おで、今日ちょっとへこんでるんだよ' },
+    { who:'kiki', e:'normal', t:'そういう日もありまつ。となりに座っててもいいでつか？' },
+    { who:'dra', e:'happy', t:'えへへ。{c}がいると落ち着くんだよな' },
+  ] },
+  { id:'dra-kiki-13', pair:['dra', 'kiki'], lv:13, scene:'any', lines:[
+    { who:'dra', e:'normal', t:'{c}、作戦は、おでが説明するからな' },
+    { who:'kiki', e:'excited', t:'では私は、説明が終わる前に全部たおしまつ' },
+    { who:'dra', e:'happy', t:'それ、説明いらなくないか？ えへへ、無敵だな' },
+  ] },
+  { id:'dra-kiki-15', pair:['dra', 'kiki'], lv:15, scene:'any', lines:[
+    { who:'kiki', e:'happy', t:'{c}、これからも、ゆっくりお茶しましょうね' },
+    { who:'dra', e:'happy', t:'おう。何年たっても一緒にいるからな、{c}' },
+    { who:'kiki', e:'happy', t:'はい♪ 約束でつ' },
+  ] },
+  { id:'atsu-kiki-11', pair:['atsu', 'kiki'], lv:11, scene:'any', lines:[
+    { who:'atsu', e:'normal', t:'{c}、今日ちょっと静かじゃない？笑' },
+    { who:'kiki', e:'normal', t:'少しだけ疲れてまつ。でも{c}に気づかれるとは…' },
+    { who:'atsu', e:'happy', t:'見てれば分かるって！ 今日は俺が前に出るから休んでて！' },
+  ] },
+  { id:'atsu-kiki-13', pair:['atsu', 'kiki'], lv:13, scene:'any', lines:[
+    { who:'kiki', e:'excited', t:'{c}、今日は二人で前に出ましょう' },
+    { who:'atsu', e:'excited', t:'攻撃全振りコンビ？ それ最強じゃん笑' },
+    { who:'kiki', e:'happy', t:'無敵でつ ( ˘ω˘)9' },
+  ] },
+  { id:'atsu-kiki-15', pair:['atsu', 'kiki'], lv:15, scene:'any', lines:[
+    { who:'atsu', e:'happy', t:'{c}、この先もずっと、同じパーティでいようね！' },
+    { who:'kiki', e:'happy', t:'はい。どこまででも、ついていきまつよ♪' },
+    { who:'atsu', e:'excited', t:'頼もしい！ これからも頼むね笑' },
+  ] },
+  { id:'kiki-kyuko-11', pair:['kiki', 'kyuko'], lv:11, scene:'any', lines:[
+    { who:'kyuko', e:'troubled', t:'{c}、編成が決まらなくてさぁ…' },
+    { who:'kiki', e:'normal', t:'一緒に考えましょうか。時間はたっぷりありまつ' },
+    { who:'kyuko', e:'happy', t:'ありがとん笑 {c}と話すと頭が整理されるわ' },
+  ] },
+  { id:'kiki-kyuko-13', pair:['kiki', 'kyuko'], lv:13, scene:'any', lines:[
+    { who:'kyuko', e:'normal', t:'{c}、作戦はできた。あとは火力だけだねぇ' },
+    { who:'kiki', e:'excited', t:'火力ならまかせてください。全部ふっとばしまつ' },
+    { who:'kyuko', e:'happy', t:'頭と火力。無敵の組み合わせだねぇw' },
+  ] },
+  { id:'kiki-kyuko-15', pair:['kiki', 'kyuko'], lv:15, scene:'any', lines:[
+    { who:'kiki', e:'happy', t:'{c}、これからも、いっぱい作戦立てましょうね' },
+    { who:'kyuko', e:'happy', t:'うん。何年たっても、{c}の火力をあてにするよ笑' },
+    { who:'kiki', e:'happy', t:'ふふ、ずっと全力でいきまつ♪' },
+  ] },
+  { id:'kiki-sorashido-11', pair:['kiki', 'sorashido'], lv:11, scene:'any', lines:[
+    { who:'sorashido', e:'troubled', t:'{c}、今日の記録、ちょっと伸びなかったっす…' },
+    { who:'kiki', e:'normal', t:'伸びない日も大事でつ。続けてるのがすごいんでつよ' },
+    { who:'sorashido', e:'happy', t:'・・・ありがとうございます。元気出ました笑' },
+  ] },
+  { id:'kiki-sorashido-13', pair:['kiki', 'sorashido'], lv:13, scene:'any', lines:[
+    { who:'sorashido', e:'excited', t:'{c}、計算どおりなら、火力で押しきれます！' },
+    { who:'kiki', e:'excited', t:'では全力でいきまつ。攻撃全振りでつ' },
+    { who:'sorashido', e:'happy', t:'うぉぉぉ！ 無敵のコンビっすね笑' },
+  ] },
+  { id:'kiki-sorashido-15', pair:['kiki', 'sorashido'], lv:15, scene:'any', lines:[
+    { who:'sorashido', e:'normal', t:'{c}、この先の記録も、ずっと一緒につけましょうね' },
+    { who:'kiki', e:'happy', t:'はい。何年分でも、となりで見てまつよ♪' },
+    { who:'sorashido', e:'happy', t:'でーじうれしいです笑 よろしくお願いします！' },
+  ] },
+  { id:'erubin-kiki-11', pair:['erubin', 'kiki'], lv:11, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、今日はちょっと元気ないかな？' },
+    { who:'kiki', e:'normal', t:'少しだけ…。でも{c}が気づいてくれて、うれしいでつ' },
+    { who:'erubin', e:'happy', t:'お茶、いれようか。ゆっくりしていこうね' },
+  ] },
+  { id:'erubin-kiki-13', pair:['erubin', 'kiki'], lv:13, scene:'any', lines:[
+    { who:'erubin', e:'happy', t:'{c}、今日のカードバトル、組んでみない？' },
+    { who:'kiki', e:'excited', t:'私が攻撃で、{c}がデッキの作戦でつね。無敵でつ' },
+    { who:'erubin', e:'happy', t:'うん、負ける気しないね' },
+  ] },
+  { id:'erubin-kiki-15', pair:['erubin', 'kiki'], lv:15, scene:'any', lines:[
+    { who:'kiki', e:'happy', t:'{c}、これからも、静かなお茶の時間を続けましょうね' },
+    { who:'erubin', e:'happy', t:'うん。ずっと先まで、この時間は大事にしたいな' },
+    { who:'kiki', e:'happy', t:'はい♪ 約束でつ' },
+  ] },
+  { id:'dra-momosuke-11', pair:['dra', 'momosuke'], lv:11, scene:'any', lines:[
+    { who:'dra', e:'troubled', t:'{c}、おで、今日ちょっと元気ないんだよ' },
+    { who:'momosuke', e:'wink', t:'えー、{c}が？w しかたないなぁ、ももが一曲歌ってあげる♡' },
+    { who:'dra', e:'happy', t:'えへへ。{c}の歌で元気出たからな' },
+  ] },
+  { id:'dra-momosuke-13', pair:['dra', 'momosuke'], lv:13, scene:'any', lines:[
+    { who:'momosuke', e:'excited', t:'{c}！ 今日のステージ、照明係やって！！' },
+    { who:'dra', e:'happy', t:'おでにまかせとけ。光らせるのは得意だからな' },
+    { who:'momosuke', e:'wink', t:'歌うももと光る{c}、無敵じゃん♡' },
+  ] },
+  { id:'dra-momosuke-15', pair:['dra', 'momosuke'], lv:15, scene:'any', lines:[
+    { who:'dra', e:'normal', t:'{c}、何年たっても、おでは客席で応援してるからな' },
+    { who:'momosuke', e:'happy', t:'客席じゃなくて、ステージの横にいてよ！！' },
+    { who:'dra', e:'happy', t:'えへへ。{c}がそう言うなら、ずっと横にいるからな' },
+  ] },
+  { id:'atsu-momosuke-11', pair:['atsu', 'momosuke'], lv:11, scene:'any', lines:[
+    { who:'momosuke', e:'troubled', t:'{c}、ももね、今日ミスばっかりだった…' },
+    { who:'atsu', e:'happy', t:'ミスってからが本番でしょ笑 次いこ次！' },
+    { who:'momosuke', e:'happy', t:'…{c}って、たまにかっこいいよね！！ ありがと♡' },
+  ] },
+  { id:'atsu-momosuke-13', pair:['atsu', 'momosuke'], lv:13, scene:'any', lines:[
+    { who:'atsu', e:'excited', t:'{c}、今日はHELLで二人フルコンね！' },
+    { who:'momosuke', e:'excited', t:'のった！！ ももと{c}で無敵じゃん♡' },
+    { who:'atsu', e:'happy', t:'それね！ とりあえず全部とろ笑' },
+  ] },
+  { id:'atsu-momosuke-15', pair:['atsu', 'momosuke'], lv:15, scene:'any', lines:[
+    { who:'momosuke', e:'happy', t:'{c}、ずっと先も、ももと一緒に遊んでくれる？' },
+    { who:'atsu', e:'happy', t:'もちろん！ 世界救うときも呼ぶから笑' },
+    { who:'momosuke', e:'excited', t:'やった！！ 約束ね、{c}♡' },
+  ] },
+  { id:'kyuko-momosuke-11', pair:['kyuko', 'momosuke'], lv:11, scene:'any', lines:[
+    { who:'kyuko', e:'troubled', t:'{c}、今日はちょっと疲れたぁ' },
+    { who:'momosuke', e:'wink', t:'ふーん、じゃあももの歌で回復させてあげる♡' },
+    { who:'kyuko', e:'happy', t:'ありがとん笑 {c}の歌、ほんとに効くんだよねぇ' },
+  ] },
+  { id:'kyuko-momosuke-13', pair:['kyuko', 'momosuke'], lv:13, scene:'any', lines:[
+    { who:'kyuko', e:'normal', t:'{c}、新しい曲の譜面、読んできたよ' },
+    { who:'momosuke', e:'excited', t:'さすが！！ 読むのは{c}、歌うのはもも。無敵だね♡' },
+    { who:'kyuko', e:'happy', t:'おけ〜。二人ならどの曲もいけるねぇw' },
+  ] },
+  { id:'kyuko-momosuke-15', pair:['kyuko', 'momosuke'], lv:15, scene:'any', lines:[
+    { who:'momosuke', e:'happy', t:'{c}、ずっと先も、ももの曲聞いててね！！' },
+    { who:'kyuko', e:'happy', t:'うん。何年たってもプレイリストの一番上だよ笑' },
+    { who:'momosuke', e:'excited', t:'それ、最高のほめ言葉なんだけど♡' },
+  ] },
+  { id:'momosuke-sorashido-11', pair:['momosuke', 'sorashido'], lv:11, scene:'any', lines:[
+    { who:'sorashido', e:'troubled', t:'{c}、今日の検証、うまくいかなかったっす…' },
+    { who:'momosuke', e:'wink', t:'えー、{c}でもそんな日あるんだw でも、いつもがんばってるの知ってるよ♡' },
+    { who:'sorashido', e:'happy', t:'・・・ありがとうございます！ 元気出ました笑' },
+  ] },
+  { id:'momosuke-sorashido-13', pair:['momosuke', 'sorashido'], lv:13, scene:'any', lines:[
+    { who:'sorashido', e:'excited', t:'{c}、今日のイベントの順番、計算してきました！' },
+    { who:'momosuke', e:'excited', t:'さすが！！ 計算は{c}、盛り上げはもも。無敵じゃん♡' },
+    { who:'sorashido', e:'happy', t:'うぉぉぉ！ その組み合わせ、強すぎます笑' },
+  ] },
+  { id:'momosuke-sorashido-15', pair:['momosuke', 'sorashido'], lv:15, scene:'any', lines:[
+    { who:'momosuke', e:'happy', t:'{c}、ずっと先も、ももの記録つけててくれる？' },
+    { who:'sorashido', e:'happy', t:'もちろんです！ 何年分でも表にしますね笑' },
+    { who:'momosuke', e:'excited', t:'やった！！ 約束だよ、{c}♡' },
+  ] },
+  { id:'erubin-momosuke-11', pair:['erubin', 'momosuke'], lv:11, scene:'any', lines:[
+    { who:'momosuke', e:'troubled', t:'{c}、ももね、ちょっと落ちこんでるの…' },
+    { who:'erubin', e:'normal', t:'そっか。話したくなったら、いつでも聞くからね' },
+    { who:'momosuke', e:'happy', t:'…{c}、やさしすぎ！！ ありがと♡' },
+  ] },
+  { id:'erubin-momosuke-13', pair:['erubin', 'momosuke'], lv:13, scene:'any', lines:[
+    { who:'momosuke', e:'excited', t:'{c}！ カードバトル、ももと組も！！' },
+    { who:'erubin', e:'happy', t:'いいね。{c}の勢いと俺のデッキなら、無敵かな' },
+    { who:'momosuke', e:'wink', t:'決まり！！ 全勝しちゃお♡' },
+  ] },
+  { id:'erubin-momosuke-15', pair:['erubin', 'momosuke'], lv:15, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、ずっと先も、こうやって一緒に遊べたらいいね' },
+    { who:'momosuke', e:'happy', t:'遊べたら、じゃなくて遊ぶの！！ ずっとね♡' },
+    { who:'erubin', e:'happy', t:'うん、そうだね。約束だよ' },
+  ] },
+  { id:'atsu-dra-11', pair:['atsu', 'dra'], lv:11, scene:'any', lines:[
+    { who:'atsu', e:'normal', t:'{c}、今日元気ないじゃん笑' },
+    { who:'dra', e:'troubled', t:'ばれたか。おで、ちょっとへこんでるんだよ' },
+    { who:'atsu', e:'happy', t:'とりあえず周回行こ！ 動けば元気出るって！' },
+  ] },
+  { id:'atsu-dra-13', pair:['atsu', 'dra'], lv:13, scene:'any', lines:[
+    { who:'dra', e:'normal', t:'{c}、作戦はおでが説明するからな' },
+    { who:'atsu', e:'excited', t:'説明は{c}、突撃は俺。無敵のパーティじゃん笑' },
+    { who:'dra', e:'happy', t:'えへへ。今日はギャグ控えめにしとくからな' },
+  ] },
+  { id:'atsu-dra-15', pair:['atsu', 'dra'], lv:15, scene:'any', lines:[
+    { who:'atsu', e:'happy', t:'{c}、この先もずっと、同じパーティでいような笑' },
+    { who:'dra', e:'happy', t:'おう。何年たっても一緒にいるからな、{c}' },
+    { who:'atsu', e:'excited', t:'頼もしい！ これからも頼むね！' },
+  ] },
+  { id:'dra-kyuko-11', pair:['dra', 'kyuko'], lv:11, scene:'any', lines:[
+    { who:'kyuko', e:'troubled', t:'{c}、育成がうまくいかなくてさぁ…' },
+    { who:'dra', e:'normal', t:'おでが一緒に見てやるよ。ゆっくりでいいからな' },
+    { who:'kyuko', e:'happy', t:'ありがとん笑 {c}、こういうとき頼りになるわ' },
+  ] },
+  { id:'dra-kyuko-13', pair:['dra', 'kyuko'], lv:13, scene:'any', lines:[
+    { who:'kyuko', e:'normal', t:'{c}、作戦の理由、説明しといてくれる？' },
+    { who:'dra', e:'happy', t:'まかせとけ。おでの説明と{c}の作戦で無敵だな' },
+    { who:'kyuko', e:'happy', t:'説明が長くならなければねぇw' },
+  ] },
+  { id:'dra-kyuko-15', pair:['dra', 'kyuko'], lv:15, scene:'any', lines:[
+    { who:'dra', e:'normal', t:'{c}、何年たっても、おでたちこうやって育成の話してそうだな' },
+    { who:'kyuko', e:'happy', t:'してるだろうねぇ笑 それがいちばん楽しいし' },
+    { who:'dra', e:'happy', t:'えへへ。ずっとよろしくな、{c}' },
+  ] },
+  { id:'dra-sorashido-11', pair:['dra', 'sorashido'], lv:11, scene:'any', lines:[
+    { who:'sorashido', e:'troubled', t:'{c}、今日の検証、全部はずれちゃいました…' },
+    { who:'dra', e:'normal', t:'はずれも大事なんだろ？ {c}がいつもそう言ってるの、おで覚えてるからな' },
+    { who:'sorashido', e:'happy', t:'・・・ですね！ ありがとうございます笑' },
+  ] },
+  { id:'dra-sorashido-13', pair:['dra', 'sorashido'], lv:13, scene:'any', lines:[
+    { who:'sorashido', e:'excited', t:'{c}、新しいデータ、一緒に見てください！' },
+    { who:'dra', e:'happy', t:'おでが説明して、{c}が計算する。無敵だな' },
+    { who:'sorashido', e:'happy', t:'うぉぉぉ！ 最強の攻略班っす笑' },
+  ] },
+  { id:'dra-sorashido-15', pair:['dra', 'sorashido'], lv:15, scene:'any', lines:[
+    { who:'dra', e:'normal', t:'{c}、何年たっても、おでたち表を見て笑ってそうだな' },
+    { who:'sorashido', e:'happy', t:'笑ってますね、きっと。なんくるないさ〜笑' },
+    { who:'dra', e:'happy', t:'えへへ。ずっとよろしくな、{c}' },
+  ] },
+  { id:'dra-erubin-11', pair:['dra', 'erubin'], lv:11, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、今日はちょっと元気ないかな？' },
+    { who:'dra', e:'troubled', t:'ばれたか。おで、ちょっとへこんでるんだよ' },
+    { who:'erubin', e:'happy', t:'じゃあ、お茶にしようか。話ならいくらでも聞くよ' },
+  ] },
+  { id:'dra-erubin-13', pair:['dra', 'erubin'], lv:13, scene:'any', lines:[
+    { who:'erubin', e:'happy', t:'{c}、カードバトル、組んでみない？' },
+    { who:'dra', e:'happy', t:'いいな。おでの作戦と{c}のデッキで無敵だな' },
+    { who:'erubin', e:'happy', t:'うん、負ける気しないね' },
+  ] },
+  { id:'dra-erubin-15', pair:['dra', 'erubin'], lv:15, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、ずっと先も、こうやってのんびりしてそうだね' },
+    { who:'dra', e:'happy', t:'おう。何年たっても一緒にいるからな、{c}' },
+    { who:'erubin', e:'happy', t:'ありがとう。これからもよろしくね' },
+  ] },
+  { id:'atsu-kyuko-11', pair:['atsu', 'kyuko'], lv:11, scene:'any', lines:[
+    { who:'kyuko', e:'troubled', t:'{c}、今日のランキング、ちょっと届かなかったぁ…' },
+    { who:'atsu', e:'happy', t:'惜しかったじゃん！ 次は二人で取りにいこ笑' },
+    { who:'kyuko', e:'happy', t:'ありがとん笑 {c}にそう言われると、またがんばれるわ' },
+  ] },
+  { id:'atsu-kyuko-13', pair:['atsu', 'kyuko'], lv:13, scene:'any', lines:[
+    { who:'kyuko', e:'normal', t:'{c}、作戦できた。理由もちゃんとあるよ' },
+    { who:'atsu', e:'excited', t:'さすが！ 作戦は{c}、突撃は俺。無敵じゃん笑' },
+    { who:'kyuko', e:'happy', t:'ほい！ 二人ならどこでもいけるねぇw' },
+  ] },
+  { id:'atsu-kyuko-15', pair:['atsu', 'kyuko'], lv:15, scene:'any', lines:[
+    { who:'atsu', e:'happy', t:'{c}、この先もずっと、一緒に周回してそうだよね笑' },
+    { who:'kyuko', e:'happy', t:'してるねぇ。何年たっても、ずっとね笑' },
+    { who:'atsu', e:'excited', t:'それね！ これからも頼むよ、{c}！' },
+  ] },
+  { id:'atsu-sorashido-11', pair:['atsu', 'sorashido'], lv:11, scene:'any', lines:[
+    { who:'sorashido', e:'troubled', t:'{c}、今日の記録、伸びなかったっす…' },
+    { who:'atsu', e:'happy', t:'伸びない日もあるって笑 続けてるのがすごいんだから！' },
+    { who:'sorashido', e:'happy', t:'・・・ありがとうございます！ 元気出ました笑' },
+  ] },
+  { id:'atsu-sorashido-13', pair:['atsu', 'sorashido'], lv:13, scene:'any', lines:[
+    { who:'sorashido', e:'excited', t:'{c}、ボスの行動、全部表にしてきました！' },
+    { who:'atsu', e:'excited', t:'まじで？ 表は{c}、突撃は俺。無敵のパーティだね笑' },
+    { who:'sorashido', e:'happy', t:'うぉぉぉ！ 行きましょう！' },
+  ] },
+  { id:'atsu-sorashido-15', pair:['atsu', 'sorashido'], lv:15, scene:'any', lines:[
+    { who:'atsu', e:'happy', t:'{c}、この先もずっと、一緒に攻略していこうね！' },
+    { who:'sorashido', e:'happy', t:'もちろんです！ 何年分でも記録つけますね笑' },
+    { who:'atsu', e:'excited', t:'頼もしい！ これからも頼むね笑' },
+  ] },
+  { id:'atsu-erubin-11', pair:['atsu', 'erubin'], lv:11, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、今日はちょっと疲れてるかな？' },
+    { who:'atsu', e:'troubled', t:'ばれた？ 周回しすぎたかも笑' },
+    { who:'erubin', e:'happy', t:'じゃあ、お茶にしよう。休むのも冒険のうちだよ' },
+  ] },
+  { id:'atsu-erubin-13', pair:['atsu', 'erubin'], lv:13, scene:'any', lines:[
+    { who:'erubin', e:'happy', t:'{c}、カードバトル、組んでみない？' },
+    { who:'atsu', e:'excited', t:'いいね！ {c}のデッキと俺の勢いで無敵じゃん笑' },
+    { who:'erubin', e:'happy', t:'うん、負ける気しないね' },
+  ] },
+  { id:'atsu-erubin-15', pair:['atsu', 'erubin'], lv:15, scene:'any', lines:[
+    { who:'atsu', e:'happy', t:'{c}、この先もずっと、同じパーティでいようね！' },
+    { who:'erubin', e:'happy', t:'うん。ずっと先まで、一緒に旅しようか' },
+    { who:'atsu', e:'excited', t:'決まり！ これからも頼むね笑' },
+  ] },
+  { id:'kyuko-sorashido-11', pair:['kyuko', 'sorashido'], lv:11, scene:'any', lines:[
+    { who:'sorashido', e:'troubled', t:'{c}、今日の検証、うまくいかなかったっす…' },
+    { who:'kyuko', e:'normal', t:'そういう日もあるよぉ。理由、一緒に探そっか' },
+    { who:'sorashido', e:'happy', t:'・・・ありがとうございます！ 心強いです笑' },
+  ] },
+  { id:'kyuko-sorashido-13', pair:['kyuko', 'sorashido'], lv:13, scene:'any', lines:[
+    { who:'kyuko', e:'normal', t:'{c}、新しい譜面の配置、表にできる？' },
+    { who:'sorashido', e:'excited', t:'もちろんです！ 読みは{c}、表は俺。無敵っすね笑' },
+    { who:'kyuko', e:'happy', t:'ほい！ 二人なら最強の攻略班だねぇw' },
+  ] },
+  { id:'kyuko-sorashido-15', pair:['kyuko', 'sorashido'], lv:15, scene:'any', lines:[
+    { who:'sorashido', e:'normal', t:'{c}、この先の記録も、ずっと一緒につけましょうね' },
+    { who:'kyuko', e:'happy', t:'うん。何年分でも、一緒に見返そうねぇ笑' },
+    { who:'sorashido', e:'happy', t:'でーじうれしいです！ よろしくお願いします笑' },
+  ] },
+  { id:'erubin-kyuko-11', pair:['erubin', 'kyuko'], lv:11, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、今日はちょっと元気ないかな？' },
+    { who:'kyuko', e:'troubled', t:'ちょっとだけねぇ… 育成がうまくいかなくてさ' },
+    { who:'erubin', e:'happy', t:'そっか。お茶でも飲みながら、ゆっくり考えよう' },
+  ] },
+  { id:'erubin-kyuko-13', pair:['erubin', 'kyuko'], lv:13, scene:'any', lines:[
+    { who:'erubin', e:'happy', t:'{c}、カードバトル、組んでみない？' },
+    { who:'kyuko', e:'happy', t:'おけ〜。作戦は俺、デッキは{c}。無敵だねぇ' },
+    { who:'erubin', e:'happy', t:'うん、負ける気しないね' },
+  ] },
+  { id:'erubin-kyuko-15', pair:['erubin', 'kyuko'], lv:15, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、ずっと先も、こうやって作戦の話してそうだね' },
+    { who:'kyuko', e:'happy', t:'してるねぇ笑 何年たっても楽しいと思うわ' },
+    { who:'erubin', e:'happy', t:'うん。これからもよろしくね' },
+  ] },
+  { id:'erubin-sorashido-11', pair:['erubin', 'sorashido'], lv:11, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、今日はちょっと疲れてる？' },
+    { who:'sorashido', e:'troubled', t:'ばれました？ 検証しすぎたかもっす笑' },
+    { who:'erubin', e:'happy', t:'じゃあ、休憩しよう。お茶、いれるからね' },
+  ] },
+  { id:'erubin-sorashido-13', pair:['erubin', 'sorashido'], lv:13, scene:'any', lines:[
+    { who:'erubin', e:'happy', t:'{c}、カードバトル、組んでみない？' },
+    { who:'sorashido', e:'excited', t:'ぜひ！ {c}のデッキと俺の計算で無敵です笑' },
+    { who:'erubin', e:'happy', t:'うん、負ける気しないね' },
+  ] },
+  { id:'erubin-sorashido-15', pair:['erubin', 'sorashido'], lv:15, scene:'any', lines:[
+    { who:'erubin', e:'normal', t:'{c}、ずっと先も、こうやって一緒にいられたらいいね' },
+    { who:'sorashido', e:'happy', t:'いますよ、きっと。なんくるないさ〜笑' },
+    { who:'erubin', e:'happy', t:'ありがとう。これからもよろしくね' },
   ] },
 ]);
 

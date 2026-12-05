@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 2fcf70be5dfad7d7
+// source-sha256: 251341baecc9e435
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -115909,7 +115909,7 @@ const rhythmAssistSessionWakeChanceOf = id => {
   } catch (_) {
     lv = 1;
   }
-  const max = typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1;
+  const max = Math.min(30, typeof ASSISTANT_BOND_LEVELS !== 'undefined' && Array.isArray(ASSISTANT_BOND_LEVELS) ? ASSISTANT_BOND_LEVELS.length : 1);
   return rhythmAssistSessionWakeChance({
     nightOwl: bed < 12,
     bondLevel: lv,
@@ -202640,7 +202640,7 @@ function AssistantPeerMap({
   const pairs = [];
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.push([ids[i], ids[j]]);
   const levels = typeof ASSISTANT_PEER_BOND_LEVELS !== 'undefined' ? ASSISTANT_PEER_BOND_LEVELS : [];
-  const lineColor = lv => lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
+  const lineColor = lv => lv >= 11 ? '#f0abfc' : lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
   const rows = pairs.map(([a, b]) => ({
     a,
     b,
@@ -202666,7 +202666,7 @@ function AssistantPeerMap({
     className: "text-[11.5px] font-black text-slate-100"
   }, "線の見方(太さ・色=友情Lv。数字は Lv)"), React.createElement("div", {
     className: "mt-1 flex flex-wrap gap-1"
-  }, [['Lv3', '#93c5fd', 3], ['Lv4', '#c4b5fd', 4], ['Lv5〜6', '#f9a8d4', 5], ['Lv7〜8', '#fcd34d', 7], ['Lv9〜', '#fde68a', 9]].map(([t, c, n]) => React.createElement("span", {
+  }, [['Lv3', '#93c5fd', 3], ['Lv4', '#c4b5fd', 4], ['Lv5〜6', '#f9a8d4', 5], ['Lv7〜8', '#fcd34d', 7], ['Lv9〜10', '#fde68a', 9], ['Lv11〜', '#f0abfc', 11]].map(([t, c, n]) => React.createElement("span", {
     key: t,
     className: "inline-flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-black text-slate-100"
   }, React.createElement("i", {
@@ -202722,7 +202722,7 @@ function AssistantPeerMap({
     x2: pos[x.b].x,
     y2: pos[x.b].y,
     stroke: lineColor(x.lv),
-    strokeWidth: Math.min(10, x.lv * 0.9),
+    strokeWidth: Math.min(12, x.lv * 0.8),
     strokeLinecap: "round",
     opacity: "0.85"
   }))), ids.map(id => {
@@ -213340,7 +213340,7 @@ function AssistantLifeRoomTypedCheki({
     note: `1番新しい日 ${String(days[days.length - 1]).slice(5).replace('-', '/')}`
   }));
 }
-const ASSISTANT_LIFE_FRIEND_LINE = lv => lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
+const ASSISTANT_LIFE_FRIEND_LINE = lv => lv >= 11 ? '#f0abfc' : lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd';
 const assistantLifeFriendStep = (st, a, b) => {
   const pts = typeof assistantPeerPoints === 'function' ? assistantPeerPoints(st, a, b) : 0;
   const lv = typeof assistantPeerLevelOf === 'function' ? assistantPeerLevelOf(pts) : 1;
@@ -218094,8 +218094,13 @@ function assistantLifePeerNextOpens(a, b, nextLv) {
   const out = [];
   try {
     const key = [a, b].sort().join('-');
-    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : [])].filter(t => t && Array.isArray(t.pair) && t.pair.length === 2 && [...t.pair].sort().join('-') === key);
+    const all = [...(typeof assistantPeerTalkList === 'function' ? assistantPeerTalkList() : []), ...(() => {
+      const x = typeof assistantPeerExtraTalks === 'function' ? assistantPeerExtraTalks() : null;
+      return x ? [...(x.events || []), ...(x.quarrels || [])] : [];
+    })()].filter(t => t && Array.isArray(t.pair) && t.pair.length === 2 && [...t.pair].sort().join('-') === key);
     if (nextLv === 3) out.push('関係図で線がつながる');
+    if (nextLv === 11) out.push('関係図の線の色が変わる');
+    if ((typeof ASSISTANT_PEER_PHOTOS !== 'undefined' ? ASSISTANT_PEER_PHOTOS : []).some(ph => ph && ph.lv === nextLv)) out.push('ツーショット写真');
     if (all.some(t => t.special && (t.lv || 5) === nextLv)) out.push('✦ 特別なお話');
     if (all.some(t => !t.special && t.kind !== 'quarrel' && t.kind !== 'makeup' && (t.lv || 1) === nextLv)) out.push('新しい掛け合い');
   } catch (_) {
