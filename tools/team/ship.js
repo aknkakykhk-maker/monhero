@@ -7,6 +7,7 @@
 //   node tools/ctx.js ship "<題>" --gate-ok "<ミハリの OK の出どころ>"  … gate が「要る」の PR を、ミハリの OK のあとにマージする
 //   node tools/ctx.js ship "<題>" --no-merge                 … PR を作る所まで(社長の止め絵待ちなど)
 //   node tools/ctx.js ship "<題>" --wait-deploy [分]          … マージのあと、本番の公開(Actions)が終わるまで待って結果を出す(既定20分)
+//   node tools/ctx.js ship --ledger --dry                    … 窓口: 何をコミットするか・題だけ出す(枝・コミット・公開はしない)
 //   node tools/ctx.js ship --ledger ["<題>"]                 … 窓口: 台帳・追跡表・錠・引き継ぎメモの未コミットの変更を、枝を作って1本で公開(題は番号から作る)
 //
 // 【なぜあるか】(2026-12-05 社長「止まってるとか最近多くない？時間たっても全然進まない」・台帳 r1205-046)
@@ -21,7 +22,8 @@
 //   ・作業ツリーに未コミットの変更がある(--ledger のときは台帳まわり以外の変更がある)
 //   ・ぶつかりの印(<<<<<<< など)が増えた行にある・台帳に表の形(| で始まる行)を足している
 //   ・main の取り込みで、中身(parts・data・資料)がぶつかった → 手で直して git add → node tools/merge-main.js --continue → もう一度 ship
-//   ・gate が「要る」で --gate-ok が無い → PR を作る所までで止まり、「ミハリ待ち」と出す(報告に PR の番号を書く)
+//   ・gate が「要る(マージの前に必須)」で --gate-ok が無い → PR を作る所までで止まり、「ミハリ待ち」と出す(報告に PR の番号を書く)
+//     gate が「要る(印を切って先にマージ可)」のときは止まらずマージし、「ミハリ確認(マージ後)」と出す(r1205-049)
 //   ・GitHub がぶつかり以外の理由でマージを断った → 出た文をそのまま窓口へ(同じ命令を繰り返さない)
 'use strict';
 const fs = require('fs');
@@ -52,6 +54,13 @@ function gh(args) {
   let json = null; try { json = JSON.parse(r.out); } catch (e) { /* 本文なし */ }
   return { ok: r.ok, json, text: (r.out + '\n' + r.err).trim() };
 }
+// git status --porcelain の文 → ファイルの並び。行の頭の2文字が状態・3文字目が空白(「 M 道」「?? 道」「R  古 -> 新」)。
+// 2026-12-05: 出力の前後の空白を落としてから切っていたので、1行目が「 M …」のとき道の頭の1文字まで切れ、
+// 台帳だけの変更なのに「台帳まわり以外の変更があります(ocs/rules/…)」と断っていた(窓口の報告)。落とさずに読む
+function statusFiles(text) {
+  return String(text || '').split('\n').filter(l => l.length > 3).map(l => l.slice(3).replace(/^.* -> /, '').replace(/^"|"$/g, ''));
+}
+const dirtyFiles = (...paths) => statusFiles(spawnSync('git', ['status', '--porcelain', ...(paths.length ? ['--', ...paths] : [])], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout);
 const tail = (s, n = 12) => String(s || '').split('\n').slice(-n).join('\n');
 
 // ---- 引数 -------------------------------------------------------------
@@ -83,9 +92,11 @@ function badAddedLines(diffText) {
 }
 // 台帳まわりの変更から題を作る(増えた行の番号を並べる)
 function ledgerTitle(diffText) {
-  const ids = [];
+  // 番号は台帳の行からだけ拾う(追跡表の id も r1205-051 の形だが別の番号なので、混ぜると題が違う頼みを指す)
+  const ids = []; let file = '';
   for (const l of String(diffText || '').split('\n')) {
-    if (!l.startsWith('+') || l.startsWith('+++')) continue;
+    if (l.startsWith('+++ ')) { file = l.replace(/^\+\+\+ (b\/)?/, ''); continue; }
+    if (!l.startsWith('+') || file !== LEDGER) continue;
     for (const m of l.matchAll(/r\d{4}-\d{3}/g)) if (!ids.includes(m[0])) ids.push(m[0]);
   }
   return `台帳・追跡表: ${ids.length ? ids.slice(0, 4).join('・') + (ids.length > 4 ? ` ほか${ids.length - 4}件` : '') : '更新'}`;
@@ -124,7 +135,7 @@ function main() {
   if (!slug) stop('origin が GitHub ではありません');
   const owner = slug.split('/')[0];
   let branch = git('rev-parse', '--abbrev-ref', 'HEAD').out;
-  const dirty = git('status', '--porcelain').out.split('\n').filter(Boolean).map(l => l.slice(3).replace(/^"|"$/g, ''));
+  const dirty = dirtyFiles();
 
   // --ledger: 窓口の書類だけを、枝を作ってコミットする
   if (o.flags.has('--ledger')) {
@@ -133,8 +144,9 @@ function main() {
     // 取り込み忘れを無くす: 台帳の行を追跡表へ
     const s = node('tools/team/requests.js', ['sync']);
     if (!s.ok) stop(`追跡表への取り込み(todo sync)が NG。\n${tail(s.out + '\n' + s.err, 8)}`);
-    const files = git('status', '--porcelain').out.split('\n').filter(Boolean).map(l => l.slice(3).replace(/^"|"$/g, '')).filter(isLedgerFile);
+    const files = dirtyFiles().filter(isLedgerFile);
     if (!files.length && (branch === 'main' || branch === 'HEAD')) stop('台帳まわりに未コミットの変更がありません');
+    if (o.flags.has('--dry')) { say(`試し(--dry): コミットする物 ${files.length} ファイル\n  ${files.join('\n  ')}\n題: ${o.title || ledgerTitle(git('diff', '-U0', '--', ...files).out)}\n(枝・コミット・公開はしていません)`); return; }
     if (files.length) {
       if (branch === 'main' || branch === 'HEAD') {
         const t = new Date(Date.now() + 9 * 3600000).toISOString().replace(/\D/g, '').slice(4, 14);
@@ -166,8 +178,9 @@ function main() {
   if (bad.length) stop(`公開できません:\n${bad.slice(0, 6).map(b => `  ${b.file}: ${b.why} 「${b.line}」`).join('\n')}`);
 
   // gate(ミハリの確認が要るか)
-  let needKensa = false, gateText = '';
-  try { const G = require('./review-gate'); const g = G.judge({}); needKensa = !!g.mergeNeed; gateText = G.format(g); } catch (e) { needKensa = true; gateText = 'ミハリ確認: 判定できませんでした(「要る」として扱う)'; }
+  // 「要る」は2つ(r1205-049): マージの前に必須(needKensa)/印を切って先にマージ可(postKensa。マージしてから窓口へ知らせる)
+  let needKensa = false, postKensa = false, gateText = '';
+  try { const G = require('./review-gate'); const g = G.judge({}); needKensa = !!g.mergeNeed; postKensa = !!g.postNeed; gateText = G.format(g); } catch (e) { needKensa = true; gateText = 'ミハリ確認: 判定できませんでした(「要る」として扱う)'; }
   const mayMerge = !o.flags.has('--no-merge') && (!needKensa || o.val['--gate-ok']);
 
   say('① main を取り込む'); mergeMain();
@@ -177,7 +190,7 @@ function main() {
   let pr = (gh([`repos/${slug}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`]).json || [])[0];
   if (!pr) {
     let body = o.val['--body-file'] ? fs.readFileSync(path.resolve(ROOT, o.val['--body-file']), 'utf8') : git('log', '--reverse', '--format=- %s', 'origin/main..HEAD').out.split('\n').filter(l => !/^- origin\/main を取り込む/.test(l)).slice(0, 20).join('\n');
-    if (needKensa) body += `\n\n${gateText}`;
+    if (needKensa || postKensa) body += `\n\n${gateText}`;
     const c = gh([`repos/${slug}/pulls`, '-f', `title=${o.title}`, '-f', `head=${branch}`, '-f', 'base=main', '-f', `body=${body}`]);
     if (!c.ok || !c.json || !c.json.number) stop(`PR を作れません。\n${tail(c.text, 6)}`);
     pr = c.json;
@@ -195,7 +208,7 @@ function main() {
   if (o.val['--done']) {
     const r = node('tools/team/requests.js', ['set', o.val['--done'], '完了', '--pr', String(n)]);
     if (!r.ok) stop(`追跡表を 完了 にできません(PR #${n} は開いたまま)。\n${tail(r.out + '\n' + r.err, 6)}`);
-    if (git('status', '--porcelain', '--', 'tools/team/requests.json').out) {
+    if (dirtyFiles('tools/team/requests.json').length) {
       git('add', '--', 'tools/team/requests.json');
       git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`);
       push(branch);
@@ -228,6 +241,7 @@ function main() {
   say('⑤ 手元を main にそろえました');
 
   if (o.flags.has('--wait-deploy')) waitDeploy(slug, merged.sha, Number(o.val['--wait-deploy']) || 20);
+  if (postKensa) say(`\n${gateText}\n\nミハリ確認(マージ後): PR #${n} は公開の印を切ったまま main に入りました。報告の1行目に「【報告】ミハリ確認(マージ後) PR #${n}」と書く(窓口がミハリへ回す。OK のあと、印を入れる小さな PR を作る)`);
   say(`\n公開: PR #${n}「${cut(o.title, 60)}」${o.val['--done'] ? `・追跡表 ${o.val['--done']} 完了` : ''}\n本番: https://aknkakykhk-maker.github.io/monhero/ (反映まで数分)`);
 }
 
@@ -254,4 +268,4 @@ if (require.main === module) {
     throw e;
   }
 }
-module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile };
+module.exports = { parse, badAddedLines, ledgerTitle, refusalKind, isLedgerFile, statusFiles };
