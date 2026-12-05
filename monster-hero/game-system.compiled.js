@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3c6fe3a3186ad778
+// source-sha256: edc20324f6a54076
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -72867,6 +72867,7 @@ const TempleBand = ({
 }, plate) : null);
 const TempleStage = ({
   mon = null,
+  pair = null,
   plate = null,
   tall = false,
   xl = false,
@@ -72879,7 +72880,10 @@ const TempleStage = ({
 }, rest), mon ? React.createElement("span", {
   className: "mhp-stage-mon",
   "aria-hidden": "true"
-}, mon) : null, plate ? React.createElement("div", {
+}, mon) : null, pair ? React.createElement("span", {
+  className: "mhp-stage-mon pair",
+  "aria-hidden": "true"
+}, pair) : null, plate ? React.createElement("div", {
   className: "mhp-hero-plate"
 }, plate) : null);
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
@@ -72934,7 +72938,12 @@ const PLACE_ROOM_CSS = `
   @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.tall { height: clamp(180px, 46vh, 400px); } }
   @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.xl { height: clamp(180px, 58vh, 500px); } }
   @media (orientation: portrait) and (max-height: 699px) { .mhp-hero.stage.xl { height: clamp(180px, 44vh, 300px); } }
-  .mhp-stage-mon > img, .mhp-stage-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
+  .mhp-stage-mon > * { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
+  /* 2体を並べる舞台(合体の確認): 左に主を大きく・右に副を少し小さく。どちらも下合わせ */
+  .mhp-stage-mon.pair { gap: 4px; }
+  .mhp-stage-mon.pair > * { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; object-fit: initial; }
+  .mhp-stage-mon.pair > .sub { height: 74% !important; }
+  .mhp-stage-mon.pair > * > * { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
   .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-hero.band.has-mon .mhp-hero-plate { left: 34%; flex-direction: column; align-items: flex-start; gap: 0; bottom: 50%; transform: translateY(50%); }
@@ -87672,46 +87681,30 @@ function MasuFusionScreen({
       }
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
-    }, React.createElement("div", {
-      className: "flex items-center justify-center gap-3 mb-3"
-    }, React.createElement("div", {
-      className: "flex flex-col items-center gap-1"
-    }, React.createElement("div", {
-      className: "w-16 h-16 rounded-full overflow-hidden border-2 border-violet-400 shrink-0"
-    }, React.createElement(DyedMonsterImage, {
-      baseId: main.baseId,
-      src: mainBase.iconUrl,
-      alt: main.name,
-      masuColors: getMasuColors(main),
-      className: "w-full h-full object-cover"
-    })), React.createElement("div", {
-      className: "text-[11px] font-black text-violet-200"
-    }, main.name), React.createElement("div", {
-      className: "rounded-full border border-amber-400/60 bg-amber-500/15 px-2 py-0.5 text-[10px] font-black text-amber-300"
-    }, "主(残る)")), React.createElement(Sparkles, {
-      size: 20,
-      className: "text-amber-300"
-    }), React.createElement("div", {
-      className: "flex flex-col items-center gap-1"
-    }, React.createElement("div", {
-      className: "w-16 h-16 rounded-full overflow-hidden border-2 border-slate-500 shrink-0"
-    }, React.createElement(DyedMonsterImage, {
-      baseId: sub.baseId,
-      src: subBase.iconUrl,
-      alt: sub.name,
-      masuColors: getMasuColors(sub),
-      className: "w-full h-full object-cover"
-    })), React.createElement("div", {
-      className: "text-[11px] font-black text-slate-300"
-    }, sub.name), React.createElement("div", {
-      className: "rounded-full border border-white/10 bg-slate-700/40 px-2 py-0.5 text-[10px] font-black text-slate-300"
-    }, "副", selectedSubs.length, "体(全て消える)"))), soulInheritancePreview.eligible && React.createElement("button", {
+    }, React.createElement(TempleStage, {
+      pair: React.createElement(React.Fragment, null, React.createElement("span", {
+        className: "main"
+      }, React.createElement(DyedMonsterImage, {
+        baseId: main.baseId,
+        src: mainBase.imgUrl || mainBase.iconUrl,
+        alt: main.name,
+        masuColors: getMasuColors(main)
+      })), React.createElement("span", {
+        className: "sub"
+      }, React.createElement(DyedMonsterImage, {
+        baseId: sub.baseId,
+        src: subBase.imgUrl || subBase.iconUrl,
+        alt: sub.name,
+        masuColors: getMasuColors(sub)
+      }))),
+      plate: React.createElement(React.Fragment, null, React.createElement("span", null, React.createElement("b", null, main.name), " 主(残る)"), React.createElement("span", null, React.createElement("b", null, sub.name), selectedSubs.length > 1 ? ` ほか` : '', " 副", selectedSubs.length, "体(全て消える)"))
+    }), soulInheritancePreview.eligible && React.createElement("button", {
       type: "button",
       "data-soul-rank-inherit-fusion": true,
       onClick: () => setFusionInheritSoulRank(v => !v),
       role: "switch",
       "aria-checked": fusionInheritSoulRank,
-      className: `w-full mb-2 min-h-[44px] rounded-xl border p-3 text-left active:scale-95 ${fusionInheritSoulRank ? 'border-sky-400/60 bg-sky-950/40' : 'border-white/10 bg-slate-900/70'}`
+      className: `${TEMPLE_CARD_CLASS} w-full mb-2 min-h-[44px] rounded-xl p-3 text-left active:translate-y-px ${fusionInheritSoulRank ? 'is-on border-2' : 'border'}`
     }, React.createElement("div", {
       className: "flex items-center justify-between gap-3"
     }, React.createElement("div", {
@@ -87724,18 +87717,17 @@ function MasuFusionScreen({
       className: "text-[11px] font-black mt-1 text-amber-200"
     }, "追加 ", soulInheritancePreview.diamondCost.toLocaleString(), "ダイヤ + 勇者の証", soulInheritancePreview.heroProofCost), React.createElement("div", {
       className: "text-[10px] leading-relaxed text-slate-400 mt-1"
-    }, "副の魂格P・最高到達Lv・魂格特性はコピーしません。通常合体も選べます。")), React.createElement("div", {
-      className: `w-10 h-6 rounded-full shrink-0 relative ${fusionInheritSoulRank ? 'bg-sky-500' : 'bg-slate-700'}`
-    }, React.createElement("div", {
-      className: `absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${fusionInheritSoulRank ? 'left-5' : 'left-1'}`
-    }))), fusionInheritSoulRank && soulInheritancePreview.heroProofShortage > 0 && React.createElement("div", {
+    }, "副の魂格P・最高到達Lv・魂格特性はコピーしません。通常合体も選べます。")), React.createElement("span", {
+      "aria-hidden": "true",
+      className: `w-5 h-5 shrink-0 rounded-full border-2 ${fusionInheritSoulRank ? 'border-sky-100 bg-sky-300 shadow-[0_0_8px_#7dd3fc]' : 'border-slate-500 bg-slate-800'}`
+    })), fusionInheritSoulRank && soulInheritancePreview.heroProofShortage > 0 && React.createElement("div", {
       className: "mt-1.5 text-[11px] font-black text-red-300"
     }, "勇者の証 あと ", soulInheritancePreview.heroProofShortage), fusionInheritSoulRank && soulInheritancePreview.diamondShortage > 0 && React.createElement("div", {
       className: "mt-1.5 text-[11px] font-black text-red-300"
     }, "魂格継承分だけでダイヤ あと ", soulInheritancePreview.diamondShortage.toLocaleString())), React.createElement("div", {
-      className: "mb-2 rounded-2xl border border-pink-500/60 bg-slate-900/70 p-3"
+      className: `${TEMPLE_CARD_CLASS} mb-2 rounded-2xl border p-3`
     }, React.createElement("div", {
-      className: "text-[12px] font-black text-pink-300 tracking-wider mb-2"
+      className: "text-[13px] font-black text-slate-100 mb-2"
     }, "合体後の「", main.name, "」"), React.createElement("div", {
       className: "grid grid-cols-3 items-center gap-1 mb-2"
     }, React.createElement("div", {
@@ -87789,7 +87781,7 @@ function MasuFusionScreen({
     }, React.createElement("b", {
       className: "text-amber-300"
     }, "この合体ではLv上限を超える経験値を獲得します"), React.createElement("br", null), "通常合体では、超過する ", wastedXp.toLocaleString(), " XP は失われます。")), breakthroughPlan.count > 0 && React.createElement("div", {
-      className: "mb-2 rounded-2xl border border-violet-400/60 bg-slate-900/70 p-3 space-y-1"
+      className: `${TEMPLE_CARD_CLASS} mb-2 rounded-2xl border p-3 space-y-1`
     }, React.createElement("div", {
       className: "flex justify-between text-[12px] font-black text-violet-200"
     }, React.createElement("span", null, "合体後予定"), React.createElement("span", null, "Lv.", breakthroughPlan.plannedLevel)), React.createElement("div", {
@@ -87813,7 +87805,7 @@ function MasuFusionScreen({
     }, "最大上限Lv.", MAX_MASU_LEVEL_CAP, "でも全XPは受け取れません。"), React.createElement("div", {
       className: "text-[10px] leading-relaxed text-slate-400"
     }, "限界突破分の固有技ポイントは「あとで決める」として保持されます。")), React.createElement("div", {
-      className: `${SCREEN_PANEL_CLASS} mb-2 space-y-1.5`
+      className: `${SCREEN_PANEL_CLASS} ${TEMPLE_CARD_CLASS} mb-2 space-y-1.5`
     }, React.createElement("div", {
       className: "flex justify-between text-[11px] font-bold"
     }, React.createElement("span", {
@@ -87934,7 +87926,7 @@ function MasuFusionScreen({
       return React.createElement("div", {
         key: entry.sub.id,
         "data-fusion-inherit-pick": true,
-        className: "rounded-2xl border border-amber-500/50 bg-slate-950/40 p-3 space-y-1.5"
+        className: `${TEMPLE_CARD_CLASS} rounded-2xl border p-3 space-y-1.5`
       }, React.createElement("div", {
         className: "text-[12px] font-black text-white"
       }, entry.sub.name, " から引き継ぐ技を選ぶ"), React.createElement("div", {
@@ -87984,15 +87976,9 @@ function MasuFusionScreen({
       }, "選んだ技は同じ系統の固有技が主または先の副から継承されるため、引き継ぎません(費用もかかりません)")), unusedPoints > 0 && React.createElement("div", {
         className: "rounded-lg bg-rose-950/40 px-2 py-1.5 text-[11px] font-black text-rose-300"
       }, "副の未使用固有技P ", unusedPoints.toLocaleString(), " は消えます"));
-    })), React.createElement("div", {
-      className: "mb-2 rounded-2xl border border-red-500/60 bg-red-950/40 p-3"
-    }, React.createElement("div", {
-      className: "text-[12px] text-red-300 font-black flex items-center gap-1.5 mb-1"
-    }, React.createElement(AlertCircle, {
-      size: 13
-    }), "注意"), React.createElement("div", {
-      className: "text-[11px] text-red-200/90 leading-relaxed"
-    }, "合体すると", selectedSubs.length === 1 ? `副の「${sub.name}」` : `選択した副${selectedSubs.length}体`, "はいなくなります。この操作は取り消せません。"))), React.createElement("div", {
+    })), React.createElement("p", {
+      className: "mb-2 text-center text-[11px] font-black leading-relaxed text-red-300"
+    }, "合体すると", selectedSubs.length === 1 ? `副の「${sub.name}」` : `選択した副${selectedSubs.length}体`, "はいなくなります。この操作は取り消せません。")), React.createElement("div", {
       className: `grid grid-cols-1 gap-2 ${SCREEN_FOOTER_CLASS}`
     }, breakthroughPlan.count > 0 && React.createElement("button", {
       onClick: async () => {
@@ -88004,10 +87990,8 @@ function MasuFusionScreen({
         Audio_.se.fusion();
       },
       disabled: !!diamondShortage || !!soulProofShortage || !breakthroughPlan.canAfford || fusionProcessingRef.current,
-      className: "mh-button mh-button-primary w-full min-h-[52px] py-2.5 rounded-xl font-black text-sm shadow-lg flex items-center justify-center gap-2 bg-amber-600 text-white active:scale-95 disabled:bg-slate-800 disabled:text-slate-400 disabled:opacity-50"
-    }, React.createElement(Star, {
-      size: 16
-    }), React.createElement("span", null, "限界突破 ×", breakthroughPlan.count, " して合体", React.createElement("span", {
+      className: "mhg-plate wide w-full min-h-[52px] py-2 leading-tight"
+    }, React.createElement("span", null, "限界突破 ×", breakthroughPlan.count, " して合体", React.createElement("span", {
       className: "block text-[10px] font-bold opacity-80"
     }, totalDiamondCost.toLocaleString(), "ダイヤ消費 → 残り", Math.max(0, diamondAfter).toLocaleString()))), React.createElement("button", {
       onClick: async () => {
@@ -88019,10 +88003,8 @@ function MasuFusionScreen({
         Audio_.se.fusion();
       },
       disabled: !canAfford || fusionProcessingRef.current,
-      className: `mh-button mh-button-primary w-full min-h-[52px] py-2.5 rounded-xl font-black text-sm shadow-lg flex items-center justify-center gap-2 active:scale-95 ${canAfford ? 'bg-violet-600 text-white' : 'bg-slate-800 text-slate-400'}`
-    }, React.createElement(Sparkles, {
-      size: 16
-    }), React.createElement("span", null, breakthroughPlan.count > 0 ? '通常合体' : '合体する', React.createElement("span", {
+      className: `mhg-plate wide${breakthroughPlan.count > 0 ? ' thin' : ''} w-full min-h-[52px] py-2 leading-tight`
+    }, React.createElement("span", null, breakthroughPlan.count > 0 ? '通常合体' : '合体する', React.createElement("span", {
       className: "block text-[10px] font-bold opacity-80"
     }, normalTotalDiamondCost.toLocaleString(), "ダイヤ消費", fusionInheritSoulRank && soulHeroProofCost > 0 ? ` + 証${soulHeroProofCost}` : '', " → 残り", Math.max(0, normalDiamondAfter).toLocaleString())))));
   }
@@ -240441,7 +240423,7 @@ function MonsucBracket({
     "data-msc-quick": true,
     disabled: !canSkip,
     onClick: () => canSkip && onResultOnly()
-  }, "⏩ 結果だけ見る", canSkip ? React.createElement("small", {
+  }, "結果だけ見る", canSkip ? React.createElement("small", {
     className: "msc-qsub"
   }, "1度優勝したので使えます") : React.createElement("small", {
     className: "msc-qsub",
@@ -240450,7 +240432,7 @@ function MonsucBracket({
     className: "msc-btn",
     "data-msc-go": true,
     onClick: onFight
-  }, "⚔ 試合へ ▶")));
+  }, "試合へ ▶")));
 }
 function MonsucBattleCard({
   suc,
@@ -240703,14 +240685,14 @@ function MonsucBattleCard({
     "data-msc-quick": true,
     disabled: !canSkip,
     onClick: () => canSkip && onResultOnly()
-  }, "⏩ 結果だけ見る", canSkip ? null : React.createElement("small", {
+  }, "結果だけ見る", canSkip ? null : React.createElement("small", {
     className: "msc-qsub",
     "data-msc-quick-why": true
   }, "1度優勝すると使えます")), React.createElement("button", {
     className: "msc-btn",
     "data-msc-ready": true,
     onClick: onReady
-  }, "⚔ 試合へ ▶")));
+  }, "試合へ ▶")));
 }
 function MonsucCutin({
   s,
@@ -246382,7 +246364,7 @@ function MonsucFuseSheet({
     }
   }, React.createElement("p", {
     className: "text-[16px] font-black"
-  }, "🧬 合体する"), show ? React.createElement(MonsucFuseShow, {
+  }, "合体する"), show ? React.createElement(MonsucFuseShow, {
     a: show.a,
     b: show.b,
     child: show.child,
@@ -246589,19 +246571,20 @@ function MonsucFuseSheet({
       gridTemplateColumns: '1fr 2fr'
     },
     "data-monsuc-fuse-foot": true
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    thin: true,
     onClick: onClose,
     "data-mhl-sheet-close": true,
-    className: "min-h-[48px] w-full text-center rounded-xl bg-slate-700 text-[13px] font-black"
-  }, "キャンセル"), React.createElement("button", {
-    type: "button",
+    style: {
+      minHeight: 48
+    }
+  }, "キャンセル"), React.createElement(PlateButton, {
+    tone: sure ? 'danger' : 'orange',
     onClick: go,
     disabled: !ready || busy,
     "data-monsuc-fuse-go": sure,
-    "data-monsuc-fuse-ready": ready ? 1 : 0,
-    className: `disabled:opacity-50 min-h-[56px] w-full text-center rounded-xl text-[16px] font-black ${sure ? 'bg-rose-500 text-white' : 'bg-fuchsia-500 text-white'}`
-  }, busy ? '合体しています…' : sure ? '本当に合体する' : '🧬 合体する')) : !done && React.createElement("button", {
+    "data-monsuc-fuse-ready": ready ? 1 : 0
+  }, busy ? '合体しています…' : sure ? '本当に合体する' : '合体する')) : !done && React.createElement("button", {
     type: "button",
     onClick: onClose,
     "data-mhl-sheet-close": true,
@@ -263022,6 +263005,20 @@ const MSX_CSS = `
 .msx.msx button.go:not(.mhg-plate):disabled,.msx.msx button.go.off:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate):disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1;cursor:default}
 .msx.msx button.go:not(.mhg-plate):disabled::before,.msx.msx button.go.off:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate):disabled::before{opacity:.1}
 @media (max-width:359px){.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){padding:0 6px;font-size:13px}}
+/* 束8(r1206-011・ui-rules §3-2): 大会の「結果だけ見る / 試合へ」(桃→橙の丸い帯・黄の丸)と、負けたときの「砂時計でやり直す」(横のぼかしの札)を板に。
+   主(試合へ・時渡りの砂時計)は .go と同じ橙の厚い板、副(結果だけ見る・虹の砂時計・あきらめる)は薄い板。押すと沈む。字・押した先は変えない */
+.msc-btn.msc-btn.msc-btn{--pl-face:#fdba74;--pl-face2:#f97316;--pl-edge:#ffe3c2;--pl-under:#8a3206;--pl-ink:#3b1503;position:relative;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);margin-bottom:4px;min-height:48px}
+.msc-btn.msc-btn.msc-btn.y,.msc-btn.msc-btn.msc-btn.g{--pl-face:#2a3350;--pl-face2:#222a44;--pl-edge:#55618a;--pl-under:#0c1020;--pl-ink:#eef2ff;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);border-width:1px;box-shadow:0 2px 0 var(--pl-under);margin-bottom:2px}
+.msc-btn.msc-btn.msc-btn.y .msc-qsub{color:#cbd5e1}
+.msc-btn.msc-btn.msc-btn:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msc-btn.msc-btn.msc-btn.y:enabled:active,.msc-btn.msc-btn.msc-btn.g:enabled:active{transform:translateY(2px);box-shadow:0 0 0 var(--pl-under)}
+.msc-btn.msc-btn.msc-btn:disabled,.msc-btn.msc-btn.msc-btn.y:disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);opacity:1;box-shadow:0 2px 0 var(--pl-under)}
+.msc-pick.msc-pick.msc-pick{position:relative;border:1px solid #55618a;background:linear-gradient(180deg,#2a3350 0 54%,#222a44 54% 100%);box-shadow:0 2px 0 #0c1020;margin-bottom:2px}
+.msc-pick.msc-pick.msc-pick.sand{border:2px solid #ffe3c2;background:linear-gradient(180deg,#fdba74 0 54%,#f97316 54% 100%);color:#3b1503;box-shadow:0 4px 0 #8a3206;margin-bottom:4px}
+.msc-pick.msc-pick.msc-pick.sand .n{background:rgba(59,21,3,.18)}
+.msc-pick.msc-pick.msc-pick:enabled:active{transform:translateY(2px);box-shadow:0 0 0 #0c1020}
+.msc-pick.msc-pick.msc-pick.sand:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3206}
+.msc-pick.msc-pick.msc-pick:disabled{border:1px solid #4c5670;background:linear-gradient(180deg,#333b50 0 54%,#2b3245 54% 100%);color:#cbd5e1;box-shadow:0 2px 0 #141927}
 `;
 const MSX_KEYS = Object.freeze({
   run: 'mh_monsuc_run_v1',
