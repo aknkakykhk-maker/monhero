@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: e130a5a3e6976d37
+// generated-sha256: 5eb8d722066026c0
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -164455,25 +164455,25 @@ function MonsterHeroGame() {
     if (state.lastGrantedPeriod === loginBonusPeriodKey()) return state.currentDay === 1 ? 7 : state.currentDay - 1;
     return state.currentDay;
   })();
+  // 2026-12-06 束1(r1206-004): 7日を1行ずつ。今日は金のふち(見せ場)・済みは暗く・日の数を主役に。字は 11px 以上・品の色分けをやめる
   const renderLoginBonusList = (todayDay) => (
-    <div className="text-left">
-      <div className="text-[10px] font-black text-slate-400 mb-1 tracking-wider">7日間のログインボーナス</div>
+    <div className="text-left" data-login-bonus-days aria-label="7日間のログインボーナス">
       <div className="max-h-[34vh] overflow-y-auto mh-scroll space-y-1 pr-0.5">
         {LOGIN_BONUS_REWARDS.map((rewards, idx) => {
           const day = idx + 1;
           const phase = day < todayDay ? 'done' : day === todayDay ? 'today' : 'next';
           return (
-            <div key={day} className={`rounded-xl border px-2.5 py-1.5 flex items-start gap-2 ${phase==='today'?'bg-amber-500/15 border-amber-300':phase==='done'?'bg-black/30 border-white/10 opacity-60':'bg-black/25 border-white/10'}`}>
-              <div className="shrink-0 w-12 text-center">
-                <div className={`text-[11px] font-black leading-tight ${phase==='today'?'text-amber-200':'text-slate-300'}`}>{day}日目</div>
-                <div className={`text-[7px] font-black leading-tight ${phase==='today'?'text-amber-300':phase==='done'?'text-emerald-400':'text-slate-500'}`}>{phase==='today'?'今日':phase==='done'?'受取済み':'これから'}</div>
+            <div key={day} data-login-bonus-day={day} data-login-bonus-phase={phase} className={`flex min-h-[44px] items-center gap-2 rounded-xl px-2.5 py-1.5 ${phase==='today'?'border-2 border-[#fde047] bg-amber-500/10':phase==='done'?'border border-white/5 bg-black/30':'border border-white/10 bg-slate-900'}`}>
+              <div className="w-11 shrink-0 text-center leading-none">
+                <b className={`text-[20px] font-black tabular-nums ${phase==='today'?'text-[#fde047]':phase==='done'?'text-slate-500':'text-white'}`}>{day}</b><small className={`ml-0.5 text-[10px] font-black ${phase==='done'?'text-slate-500':'text-slate-300'}`}>日目</small>
               </div>
-              <div className="flex-1 min-w-0 text-[10px] font-bold text-cyan-200 leading-tight break-words">{rewards.map(r=>giftRewardText(r)).join('　/　')}</div>
+              <div className={`min-w-0 flex-1 text-[11px] font-bold leading-snug ${phase==='done'?'text-slate-500':'text-slate-100'}`} style={JA_LABEL_STYLE}>{rewards.map((r,i)=><React.Fragment key={i}>{i?'・':''}{jaWrap(giftRewardText(r))}</React.Fragment>)}</div>
+              <span className={`shrink-0 whitespace-nowrap text-[11px] font-black ${phase==='today'?'text-[#fde047]':'text-slate-500'} ${phase==='next'?'max-[359px]:hidden':''}`}>{phase==='today'?'今日':phase==='done'?'受取済み':'これから'}</span>
             </div>
           );
         })}
       </div>
-      <div className="text-[8px] text-slate-500 font-bold mt-1 leading-relaxed">7日目まで受け取ると1日目に戻ります。報酬はギフトボックスへ届きます。</div>
+      <p className="mt-1.5 text-[11px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('7日目の次は1日目に戻ります')}</p>
     </div>
   );
   const openGiftBox = () => { setGiftTab('unclaimed'); setGameState('GIFT_BOX'); };
@@ -172050,12 +172050,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           />
         )}
         {/* ギフトボックスから開く、7日ぶんのログインボーナス一覧 */}
-        {showLoginBonusList&&<div className="fixed inset-0 flex items-center justify-center p-5" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.9)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス一覧"><div className="w-full max-w-sm rounded-3xl border-2 border-amber-300/70 bg-gradient-to-b from-indigo-950 to-slate-950 p-5 shadow-2xl"><div className="flex items-center gap-2 mb-3"><Sparkles size={20} className="text-amber-300"/><h2 className="text-base font-black text-amber-200">ログインボーナス</h2></div>{renderLoginBonusList(loginBonusTodayDay)}<button onClick={()=>setShowLoginBonusList(false)} className="w-full mt-4 min-h-[48px] rounded-xl bg-slate-700 text-white font-black text-sm active:scale-[.98]">閉じる</button></div></div>}
+        {showLoginBonusList&&<div className="fixed inset-0 flex items-center justify-center p-5" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.9)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス一覧" onClick={()=>setShowLoginBonusList(false)}><div data-login-bonus-list className="w-full max-w-sm rounded-[22px] border-2 border-amber-300/70 bg-slate-950 p-4 shadow-2xl" onClick={e=>e.stopPropagation()}><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3 text-center"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[11px] font-bold text-amber-300/80">毎日1回・ギフトボックスへ届きます</div></div>{renderLoginBonusList(loginBonusTodayDay)}<div className="mt-3"><ModalCloseButton onClick={()=>setShowLoginBonusList(false)}/></div></div></div>}
         {/* はじめての設定(名前とアイコン)が終わるまでは出さない。「ギフトを確認」が
             ギフトボックスへ移動するボタンなので、設定の途中で押せるとそこから抜けられてしまう。
             報酬はすでにギフトボックスへ配ってあるので、出すのを遅らせても何も失われない
             (設定を終えてHOMEへ着いた時点でそのまま出る。2026-09-12・ユーザー指摘) */}
-        {loginBonusPopup&&onboarded&&!onboardingPreview&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex items-center justify-center p-5" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス"><div className="w-full max-w-sm rounded-3xl border-2 border-amber-300 bg-gradient-to-b from-indigo-950 to-slate-950 p-6 text-center shadow-2xl"><Sparkles size={46} className="mx-auto mb-3 text-amber-300"/><h2 className="text-2xl font-black text-amber-200">ログインボーナス</h2><p className="mt-3 text-sm font-black text-white">{loginBonusPopup.day}日目のログインボーナスを獲得しました！</p><div className="my-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=><div key={i} className="rounded-xl bg-black/35 px-3 py-2 font-black text-cyan-200 break-words">{giftRewardText(reward)}</div>)}</div>{renderLoginBonusList(loginBonusPopup.day)}<p className="text-xs text-slate-300 mt-3">報酬はギフトボックスへ送られました。</p><div className="mt-5 grid grid-cols-2 gap-2"><button onClick={()=>{setLoginBonusPopup(null);openGiftBox();}} className="min-h-[48px] rounded-xl bg-cyan-600 px-2 text-sm font-black text-white">ギフトを確認</button><button onClick={()=>setLoginBonusPopup(null)} className="min-h-[48px] rounded-xl bg-slate-700 px-2 text-sm font-black text-white">閉じる</button></div></div></div>}
+        {loginBonusPopup&&onboarded&&!onboardingPreview&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex overflow-y-auto p-4" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス"><div data-login-bonus-popup className="m-auto w-full max-w-sm rounded-[22px] border-2 border-amber-300 bg-slate-950 p-4 text-center shadow-2xl"><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[20px] font-black tabular-nums text-[#fde047]">{loginBonusPopup.day}<small className="ml-0.5 text-[13px] text-amber-200">日目</small></div></div><div className="mb-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={i} className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5"><span className="min-w-0 text-left text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047]">{amount}</b>}</div>;})}</div>{renderLoginBonusList(loginBonusPopup.day)}<div className="mt-3 grid grid-cols-2 gap-2"><PlateButton thin wide onClick={()=>setLoginBonusPopup(null)}>閉じる</PlateButton><PlateButton wide onClick={()=>{setLoginBonusPopup(null);openGiftBox();}}>ギフトを確認</PlateButton></div></div></div>}
 
         {gameState==='MB_MANAGEMENT'&&(()=>{
           /* M/B管理の入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は「線のアイコン + 題 + 説明 + ›」の同じ行が8つと、
