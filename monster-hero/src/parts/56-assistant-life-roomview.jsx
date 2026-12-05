@@ -62,12 +62,14 @@ const assistantLifeRoomPlace = (x, F, topY, cx) => {
 };
 // 部屋の大きさから、並ぶ人の置き場所を決める(px)。顔の長さ F を全員同じに(人数で決める高さと、受け持ちの幅を超えない長さの小さいほう)。
 //   頭のてっぺんの線は、切る下端(てっぺんから顔1.8個)が前の家具の天板より少し下に来る高さ。寝ているとき(ベッド)は顎がベッドの上。左右は受け持ちの幅の真ん中(重ならない)
-const assistantLifeRoomStandLayout = (items, W, usable, deskTop, land, bed = false) => {
+//   hero … 助手を主役として大きく置く(型に載せた部屋・見た目の決まり §0b-9: 主役は画面の高さの 1/3 以上・2026-12-05 r1205-028)
+const assistantLifeRoomStandLayout = (items, W, usable, deskTop, land, bed = false, hero = false) => {
   const n = items.length;
   if (!n || items.some(x => !x.box)) return null;
   const D = ASSISTANT_LIFE_ROOM_STAND_DEF;
   const span = W * (land ? 0.8 : 0.86), sw = span / n, x0 = (W - span) / 2;
-  let F = Math.min(usable * ({ 1: 0.07, 2: 0.07, 3: 0.062, 4: 0.055 }[Math.min(4, n)]), W * 0.085); // 1人でも2人でも顔の大きさがなるべく同じ(縦は幅で上限)
+  let F = hero ? Math.min(usable * ({ 1: 0.105, 2: 0.105, 3: 0.092, 4: 0.082 }[Math.min(4, n)]), W * 0.115)
+    : Math.min(usable * ({ 1: 0.07, 2: 0.07, 3: 0.062, 4: 0.055 }[Math.min(4, n)]), W * 0.085); // 1人でも2人でも顔の大きさがなるべく同じ(縦は幅で上限)
   const visW = (x, f) => assistantLifeRoomVisH(x.face, f) * (x.box.r - x.box.l) * x.box.ar / (x.box.b - x.box.t);
   for (const x of items) { const w1 = visW(x, 1); if (w1 > 0) F = Math.min(F, (sw * 0.98) / w1); }
   const U = F * D.len;
@@ -431,7 +433,7 @@ function AssistantLifeRoomMini({ who, src, g, calm, delay = 0, onPress = null, n
 
 // 大きな部屋の絵。people … 部屋にいる助手(1〜4人)/away … 留守のときの札 { title, sub }/team … マスモン { monster, nick, colors }
 //   onPerson(id)・onMasmon(index)・onFurn(f) … 押したとき(無ければ押せない)。dock … 下に重ねる札の段(呼ぶ側の部品)
-function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], sleepIds = [], away = null, team = [], furn = [], bubble = '', title = '', sub = '', onBack = null, onPerson = null, onMasmon = null, dock = null, backLabel = '← 家へ', padLeft = 0, layoutWho = null, layoutEdit = null, layoutItems = null }) {
+function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], sleepIds = [], away = null, team = [], furn = [], bubble = '', title = '', sub = '', onBack = null, onPerson = null, onMasmon = null, dock = null, backLabel = '← 家へ', padLeft = 0, layoutWho = null, layoutEdit = null, layoutItems = null, hero = false }) {
   const ref = React.useRef(null);
   const [size, setSize] = React.useState({ w: 390, h: 640 });
   React.useLayoutEffect(() => {
@@ -446,10 +448,11 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
   const roomLook = ASSISTANT_LIFE_ROOM_LOOK[id] || ASSISTANT_LIFE_ROOM_LOOK.mua;
   const { w: W, h: H } = size;
   const dockH = dock ? (land ? 96 : 104) : 0;
-  const topH = land ? 46 : 64;
+  // hero(型に載せた部屋)は題を上の帯に出すので、絵の上の題の段を取らない
+  const topH = hero ? 12 : land ? 46 : 64;
   // 床の線: 部屋の高さ(帯と札の段を除く)の 55% あたり
   const usable = Math.max(200, H - dockH - topH);
-  const floorY = topH + Math.round(usable * (land ? 0.58 : 0.56));
+  const floorY = topH + Math.round(usable * (hero ? 0.6 : land ? 0.58 : 0.56)); // hero は主役が大きいぶん、床の線を少し下げて頭の上に空きを取る
   const night = look === 'night', evening = look === 'evening';
   const n = Math.max(1, Math.min(4, people.length));
   const deskTop = floorY - Math.round(usable * 0.05);
@@ -458,7 +461,7 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
   const [boxes, setBoxes] = React.useState({});
   const srcKey = standItems.map(x => x.src).join('|');
   React.useEffect(() => { let alive = true; Promise.all(standItems.map(x => (typeof assistantLifeStandBox === 'function' ? assistantLifeStandBox(x.src) : Promise.resolve(null)))).then(bs => { if (!alive) return; const o = {}; standItems.forEach((x, i) => { o[x.src] = bs[i] || { t: 0, b: 1, l: 0, r: 1, ar: 0.7 }; }); setBoxes(o); }); return () => { alive = false; }; }, [srcKey]);
-  const lay = assistantLifeRoomStandLayout(standItems.map(x => ({ ...x, box: boxes[x.src] })), W, usable, deskTop, land, people.length > 0 && people.every(x => sleepIds.includes(x)));
+  const lay = assistantLifeRoomStandLayout(standItems.map(x => ({ ...x, box: boxes[x.src] })), W, usable, deskTop, land, people.length > 0 && people.every(x => sleepIds.includes(x)), hero);
   const asleep = people.length > 0 && people.every(x => sleepIds.includes(x));
   const frontKind = asleep ? 'bed' : (ASSISTANT_LIFE_ROOM_FRONT[id] || 'desk');
   const frontW = Math.min(W - 24, lay ? Math.round(Math.max(...lay.map(p => p.cx + p.w / 2)) - Math.min(...lay.map(p => p.cx - p.w / 2)) + 60) : Math.round(W * 0.6));
@@ -474,7 +477,9 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
     const s = row === 0 && rows === 2 ? Math.round(mBig * 0.8) : mBig;
     const span = W - 24, x = 12 + (span / cnt) * (k + 0.5) - s / 2 + (row === 1 && rows === 2 ? span / cnt / 4 : 0);
     const yTop = asleep ? floorY + 70 : floorY + 18; // ベッドは床の手前まで出るので、マスモンはその下
-    const y = Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4))); // 部屋の下にはみ出さない
+    // hero(主役を大きく置く部屋)は前の家具も大きいので、床の列をいちばん手前(部屋の下の端)へ寄せる(机やソファの上に乗って見えない)
+    const y = hero && !asleep ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0)
+      : Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4))); // 部屋の下にはみ出さない
     const d = Math.round(((j % 2) ? -1 : 1) * Math.min(28, span / cnt / 3));
     return { s, y, d, left: Math.max(4, Math.min(W - s - 4, x)) };
   };
@@ -532,7 +537,19 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
       {people.length > 0 && !asleep && <AssistantLifeRoomFront kind={frontKind} cx={W / 2} top={lay && !asleep ? Math.max(...lay.map(p => Math.min(p.frameBottom, p.top + p.height) - 6)) /* 絵の下の端が机に隠れる高さ(胸から上だけの絵が宙に浮いて見えない) */ : deskTop} w={frontW} items={ASSISTANT_LIFE_ROOM_DESK_ITEMS[id] || []}/>}
       {/* 助手より前に出した家具(机の前) */}
       {layoutOn && <AssistantLifeRoomLayoutLayer who={layoutWho} items={layoutEdit ? layoutEdit.items : layoutItems} geom={layoutGeom} front={true} onTip={layoutEdit ? null : setTip}/>}
-      {away && (
+      {away && hero && (() => {
+        // 型に載せた部屋(hero): 留守でも主役はその助手。顔(88px)と行き先を、濃い札に載せて部屋の真ん中へ(絵文字の飾りは外す・見た目の決まり §0b-5・§9・2026-12-05 r1205-028)
+        const aw = assistantById(id), plain = (t) => String(t || '').replace(/^[^\p{L}\p{N}]+/u, '');
+        return (
+          <div className="absolute flex items-center gap-3 rounded-2xl border border-[#3b3566] bg-[#151130] p-3 text-left" style={{ left: '50%', top: Math.round((topH + floorY) / 2 + usable * 0.08), transform: 'translate(-50%,-50%)', width: 'max-content', maxWidth: 'calc(100% - 24px)' }} data-assistant-life-roomview-away data-assistant-life-roomview-away-hero>
+            {aw && typeof AssistantFace === 'function' ? <AssistantFace who={aw} size={W < 340 ? 64 : 88} accent={aw.accent || '#f472b6'}/> : null}
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold leading-tight text-slate-300">お出かけ中</p>
+              <p className="whitespace-nowrap text-[16px] font-black leading-snug text-white">{plain(away.title)}</p>
+              {away.sub && <p className="text-[11px] font-bold leading-snug text-slate-300" style={{ wordBreak: 'auto-phrase' }}>{away.sub}</p>}
+            </div>
+          </div>); })()}
+      {away && !hero && (
         // 留守の札は窓(右の壁)にかからない左上へ(前は真ん中で窓に重なっていた・2026-11-22 r1119-098)
         <div className="absolute rounded-2xl border-2 border-pink-300 bg-slate-950/90 px-3 py-2 text-left" style={{ top: topH + 10, left: 10, maxWidth: 'calc(100% - 20px)' }} data-assistant-life-roomview-away>
           <p className="whitespace-nowrap text-[16px] font-black text-white">{away.title}</p>

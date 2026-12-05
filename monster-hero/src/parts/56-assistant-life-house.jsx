@@ -805,7 +805,7 @@ function AssistantLifeRoomSheet({ id, life, peerSt, bondLevelOf, diary, onClose,
       : giveGroup ? { k: 'give', on: () => onGive(w.group) }
       : { k: soloOn ? 'give-solo' : 'give', disabled: true, why: soloOn || (w && w.group) ? '今日はもう贈れません' : '一緒にいる2人に贈れます(いまはひとり)' };
     const distant = !!(w && w.reason === 'distance');
-    const talk = { label: asleep ? '💤 そっと話しかける' : `💬 ${who.name}と話す`, on: () => onInvite(id), disabled: distant, why: distant ? 'いまは遠くにいて声が届きません' : '' };
+    const talk = { label: asleep ? 'そっと話しかける' : `${who.name}と話す`, on: () => onInvite(id), disabled: distant, why: distant ? 'いまは遠くにいて声が届きません' : '' };
     const beatOn = typeof ASSISTANT_LIFE_LINKS.beatInvite === 'function';
     let battleInfo = null; try { battleInfo = typeof assistantMasmonBattleRowInfo === 'function' && typeof assistantMasmonBattleOpen === 'function' ? assistantMasmonBattleRowInfo(id) : null; } catch (_) { battleInfo = null; }
     let succInfo = null; try { succInfo = typeof assistantLifeSuccessRowInfo === 'function' ? assistantLifeSuccessRowInfo(id) : null; } catch (_) { succInfo = null; }
@@ -842,7 +842,7 @@ function AssistantLifeRoomSheet({ id, life, peerSt, bondLevelOf, diary, onClose,
       <div className="alu-card" data-assistant-life-room-follow={follow.kind}>
         <div className="alu-t">{who.name}「{follow.text}」</div>
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-          <AluBtn onClick={() => onChat(id, follow)} data-assistant-life-room-follow-chat>💬 おしゃべりする</AluBtn>
+          <AluBtn onClick={() => onChat(id, follow)} data-assistant-life-room-follow-chat>おしゃべりする</AluBtn>
           <AluBtn onClick={() => onFollowDone && onFollowDone()} data-assistant-life-room-follow-bye>またね</AluBtn>
         </div>
       </div>) : null;
@@ -852,18 +852,18 @@ function AssistantLifeRoomSheet({ id, life, peerSt, bondLevelOf, diary, onClose,
     const details = (
       <div data-assistant-life-room-details style={{ marginTop: 8 }}>
         <div className="alu-n">詳しく</div>
-        <AluRow pic="🤝" text={`友情Lv ${friends.map(f => `${assistantLifeName(f.id)} Lv${f.lv}`).join('・')}`} note="1番仲のいい3人" />
-        {sess ? <AluRow pic="🎵" text={`セッションLv${sess.level}`} note={`一緒に ${sess.lives}回`} /> : null}
-        {rhythm ? <AluRow pic="🕰" text={rhythm.replace(/^🕰 /, '')} note="" /> : null}
+        <AluRow text={`友情Lv ${friends.map(f => `${assistantLifeName(f.id)} Lv${f.lv}`).join('・')}`} note="1番仲のいい3人" />
+        {sess ? <AluRow text={`セッションLv${sess.level}`} note={`一緒に ${sess.lives}回`} /> : null}
+        {rhythm ? <AluRow text={rhythm.replace(/^🕰 /, '')} note="" /> : null}
         {typeof AssistantLifeRoomTypedLikes === 'function' && <AssistantLifeRoomTypedLikes id={id}/>}
-        {typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function' && <AluRow pic="📒" text="育成ノート" note="予定を組む・疲れとストレスを見る" action={<AluBtn onClick={() => assistantMasmonNoteOpen(id)} data-amgp-room-link>開く</AluBtn>} />}
+        {typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function' && <AluRow text="育成ノート" note="予定を組む・疲れとストレスを見る" action={<AluBtn onClick={() => assistantMasmonNoteOpen(id)} data-amgp-room-link>開く</AluBtn>} />}
         {soloOn && typeof AssistantLifeRoomTypedCheki === 'function' && <AssistantLifeRoomTypedCheki id={id}/>}
         <div className="alu-n" style={{ marginTop: 6 }}>今日あったこと</div>
-        {items.length ? items.map((x, i) => <AluRow key={i} pic="📝" text={x.text} note={x.t} />) : <div className="alu-n">まだありません</div>}
+        {items.length ? items.map((x, i) => <AluRow key={i} text={x.text} note={x.t} />) : <div className="alu-n">まだありません</div>}
       </div>);
     const typedScene = typeof AssistantLifeRoomScene === 'function' ? (
       <AssistantLifeRoomScene id={id} look={typeof assistantLifeTimeLook === 'function' ? assistantLifeTimeLook() : 'noon'} land={land} people={people} sleepIds={sleepIds} away={away} team={rvTeam} furn={rvFurn}
-        bubble={follow && follow.text ? follow.text : ''} title="" sub="" onPerson={null} onMasmon={onMasmon ? () => onMasmon(id) : null} dock={null} layoutWho={layoutOn ? id : null}/>) : null;
+        bubble={follow && follow.text ? follow.text : ''} title="" sub="" onPerson={null} onMasmon={onMasmon ? () => onMasmon(id) : null} dock={null} layoutWho={layoutOn ? id : null} hero/>) : null;
     const canGiveAny = !give.disabled;
     return (
       <div className="absolute inset-0" style={{ zIndex: 25 }} data-assistant-life-room-sheet={id}>
@@ -871,7 +871,7 @@ function AssistantLifeRoomSheet({ id, life, peerSt, bondLevelOf, diary, onClose,
           statusLine={statusLine} talk={talk} give={give} play={play} hot={hot} follow={followNode}
           rel={typeof AssistantLifeRelSheetRow === 'function' ? <AssistantLifeRelSheetRow id={id} state={roomState} peerSt={peerSt} onMediate={onMediate} onView={onRelView}/> : null}
           more={more} details={details} moreOpen={moreOpen} onMore={() => { ASSISTANT_LIFE_ROOM_MORE.open = !moreOpen; setMoreOpen(!moreOpen); }}
-          result={typed.result} onResultClose={typed.onResultClose} nextAfter={canGiveAny ? { label: '🎁 贈る', on: give.on } : null}/>
+          result={typed.result} onResultClose={typed.onResultClose} nextAfter={canGiveAny ? { label: '贈る', on: give.on } : null}/>
         {furnOpen && typeof AssistantLifeFurnSheet === 'function' && <AssistantLifeFurnSheet id={id} furnItems={furnItems || {}} onGiveFurn={onGiveFurn} land={land}
           onClose={() => setFurnOpen(false)} onTalk={(talk2, text) => { setFurnOpen(false); if (onFurnTalk) onFurnTalk(talk2, text); }} onLayout={layoutOn ? () => { setFurnOpen(false); setLayoutOpen(true); } : null}/>}
         {layoutOpen && layoutOn && typeof AssistantLifeRoomEditor === 'function' && <AssistantLifeRoomEditor id={id} land={land} onClose={() => setLayoutOpen(false)}
