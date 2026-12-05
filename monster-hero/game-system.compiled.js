@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e0aa59a68e5161d4
+// source-sha256: 397cbf998dc9ff9c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -186436,6 +186436,17 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn { flex: 1 1 0; min-width: 44px; padding: 0 2px; }
   .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn .lbl, .mh-nv-top[data-xmas-novel-readbar] .mh-nv-menu-lbl { font-size: 10px; }
 }
+/* 幅 360 未満(320 など)は7つが入りきらず「音量」が右で切れていた。すき間をなくして1本の板につなげる(押せる幅 44px は保ち、隣と重ねない・r1205-063 G) */
+@media (orientation: portrait) and (max-width: 359px) {
+  .mh-nv-top[data-xmas-novel-readbar] { left: 4px; right: 4px; column-gap: 0; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn { border-radius: 0; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn:first-child { border-radius: 10px 0 0 10px; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn:last-child { border-radius: 0 10px 10px 0; }
+}
+/* オート・スキップの入と切は、名前を替えず右上のランプで見せる(オートは ふつう=1つ・はやい=2つ灯る。§3-3・r1205-063 G) */
+.mh-nv-lamps { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; pointer-events: none; }
+.mh-nv-lamps i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(232,196,106,.55); }
+.mh-nv-lamps i.on { background: #fff1b8; box-shadow: 0 0 0 1px rgba(26,18,5,.85), 0 0 5px #ffd36b; }
 /* メニューのボタンは字を添える(ログの「≡」と見分けがつかなかった・総点検 AT-2611E-349・425)。背の低い横は場所が無いので印だけ */
 .mh-nv-menu-lbl { display: inline; }
 @media (orientation: landscape) and (max-height: 560px) { .mh-nv-menu-lbl { display: none; } }
@@ -193401,7 +193412,7 @@ const XmasNovelScreen = ({
     d: XMAS_NOVEL_ICONS.book
   }), React.createElement("span", {
     className: "lbl"
-  }, "手がかり"), React.createElement("b", {
+  }, "手がかり"), clues.length > 0 && React.createElement("b", {
     className: "cnt",
     "aria-hidden": "true"
   }, clues.length)), React.createElement("button", {
@@ -193423,12 +193434,19 @@ const XmasNovelScreen = ({
       ...saveRef.current,
       auto: (autoLevel + 1) % 3
     }, true),
-    "aria-label": "オート"
+    "aria-label": autoLevel === 2 ? 'オート(はやい)' : 'オート'
   }, React.createElement(XmasNovelIcon, {
     d: XMAS_NOVEL_ICONS.auto
   }), React.createElement("span", {
     className: "lbl"
-  }, autoLevel === 2 ? 'はやい' : 'オート')), React.createElement("button", {
+  }, "オート"), React.createElement("span", {
+    className: "mh-nv-lamps",
+    "aria-hidden": "true"
+  }, React.createElement("i", {
+    className: autoLevel >= 1 ? 'on' : ''
+  }), React.createElement("i", {
+    className: autoLevel >= 2 ? 'on' : ''
+  }))), React.createElement("button", {
     type: "button",
     className: "mh-nv-btn tool",
     "data-xmas-novel-skip": true,
@@ -193439,7 +193457,12 @@ const XmasNovelScreen = ({
     d: XMAS_NOVEL_ICONS.skip
   }), React.createElement("span", {
     className: "lbl"
-  }, "スキップ")), React.createElement("button", {
+  }, "スキップ"), React.createElement("span", {
+    className: "mh-nv-lamps",
+    "aria-hidden": "true"
+  }, React.createElement("i", {
+    className: skip ? 'on' : ''
+  }))), React.createElement("button", {
     type: "button",
     className: "mh-nv-btn tool",
     "data-xmas-novel-open-map": true,
@@ -354876,7 +354899,16 @@ function MonsterHeroGame() {
         title: "神殿",
         accent: "text-violet-300",
         onBack: returnToHome,
-        backLabel: "HOMEへ戻る"
+        backLabel: "HOMEへ戻る",
+        right: React.createElement("span", {
+          className: "mh-temple-quick-slot block pointer-events-none",
+          style: {
+            width: 96,
+            height: 40
+          },
+          "data-quick-anywhere-slot": true,
+          "aria-hidden": "true"
+        })
       }), React.createElement("div", {
         className: "shrink-0 w-full max-w-md mx-auto mb-2"
       }, React.createElement(AssistantBubble, {
@@ -354885,10 +354917,10 @@ function MonsterHeroGame() {
       })), React.createElement(PlaceHero, {
         src: "images/home/temple-scene.webp",
         pos: "50% 55%",
-        className: "w-full max-w-md mx-auto",
+        className: "short w-full max-w-md mx-auto",
         "data-temple-hero": true
       }), React.createElement("div", {
-        className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS}`
+        className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`
       }, React.createElement(PlaceRow, {
         cols: 2
       }, templeLink('big', React.createElement("img", {

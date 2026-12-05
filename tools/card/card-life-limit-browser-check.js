@@ -189,7 +189,7 @@ const run = async (browser, mode, errors) => {
     const s1 = await stored();
     check(`① ${mode.label} ソラシドと MASTER で勝つ: 275(1.375倍)・保存に今の時間帯で sorashido 1回`, r1.outcome === 'win' && r1.gain === 275 && r1.band && s1 && s1.slot === slot && JSON.stringify(s1.used) === '{"sorashido":1}', `${JSON.stringify(r1)} ${JSON.stringify(s1)}`);
     // ② もう一度
-    await page.getByRole('button', { name: 'もう一度' }).click();
+    await page.getByRole('button', { name: 'もう1度' }).click();
     const r2 = await toResult();
     const s2 = await stored();
     check(`② ${mode.label} 「もう一度」でまた勝つ: 200(ふだん)・帯なし・保存は1回のまま`, r2.outcome === 'win' && r2.gain === 200 && !r2.band && s2 && JSON.stringify(s2.used) === '{"sorashido":1}', `${JSON.stringify(r2)} ${JSON.stringify(s2)}`);
