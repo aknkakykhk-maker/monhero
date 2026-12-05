@@ -8,7 +8,8 @@
 //   この部品は「置き場所」だけを作る。中身は助手の仕組みを作る会話が MSX_AIDX_UI[助手id] に登録する:
 //     MSX_AIDX_UI.mua = {
 //       gauge(s, v) → null か { kind: 'pips' | 'tickets' | 'bar', n: 今の数, max: 最大, label?: '名前(6字まで)', line?: 0〜1(bar の白い線), ready?: 切り札が使える(true=しるしが灯る・false=しるしが灰色), note?: '右の短い字(12字まで)', mini?: '低い画面で数が0のとき★の代わりに出す字(6字まで)' },
-//       button(s, v, ctx) → null か { label: '✨ 声援', on?: 入っているか, disabled?: 押せないか, onPress() },
+//       button(s, v, ctx) → null か { label: '✨ 声援', on?: 入っているか, disabled?: 押せないか, onPress(), name?: '札の名前', sub?: '札の2行目', mark?: '判子の字(2字)' },
+//         name があると判子の札(StampToggle)で出す(r1205-044)。無いと今までの丸いボタン
 //     };
 //   ctx = { run, setRun, stat, card, doAct }(トレーニングの画面の中のもの)。登録が無い助手は帯もボタンも出さない(名札・色だけ)。
 //   gauge はホーム・トレーニングの上の帯のすぐ下(低い画面は帯の中に小さく)、button はトレーニングの下の列で主なボタンの左に出る。
@@ -51,7 +52,7 @@ const msxAidLookCss = (aid) => {
   return `
 .msx.lk{background:${t.bg},linear-gradient(180deg,${t.deep},#0f0c1d)!important;background-size:${t.size},auto!important;box-shadow:inset 0 0 0 3px ${t.main}}
 .msx.lk .v-band{border-color:${t.main}!important;box-shadow:0 0 0 1px ${t.main}66,0 0 14px ${t.glow}!important}
-.msx.lk .v-p.main,.msx.lk .v-ft button.go{background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
+.msx.lk .v-p.main,.msx.lk .v-ft button.go:not(.mhg-plate){background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
 .msx.lk .v-tr.sel .o{box-shadow:0 0 0 3px ${t.main},0 0 14px ${t.glow}!important}
 .msx.lk .v-scene.lk-sc{position:relative}
 .msx.lk .v-scene.lk-sc::after{content:'';position:absolute;inset:0;background:${t.tint};pointer-events:none;z-index:2;border-radius:inherit}
@@ -138,7 +139,14 @@ function MsxAidSpBtn({ s, v, ctx }) {
   let b = null;
   try { b = ui.button(s, v, ctx || {}); } catch (_) { b = null; }
   if (!b || typeof b !== 'object' || typeof b.label !== 'string') return null;
-  return <button type="button" className={`lk-sp${b.on ? ' on' : ''}`} disabled={!!b.disabled} data-msx-aidx-btn={aid} onClick={() => { if (typeof b.onPress === 'function') b.onPress(); }}>{b.label}</button>;
+  const press = () => { if (typeof b.onPress === 'function') b.onPress(); };
+  // 判子の札(41-game-buttons.jsx の StampToggle・台帳 r1205-044)。name・sub・mark を返す登録だけ。無ければ今までの丸いボタン
+  if (typeof StampToggle === 'function' && typeof b.name === 'string' && b.name) {
+    const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null;
+    return <StampToggle on={!!b.on} onChange={press} disabled={!!b.disabled} label={b.name} sub={typeof b.sub === 'string' ? b.sub : ''} mark={typeof b.mark === 'string' && b.mark ? b.mark : '済'}
+      icon={face && typeof GameIcon === 'function' ? <GameIcon src={face} size={28} round/> : null} data-msx-aidx-btn={aid}/>;
+  }
+  return <button type="button" className={`lk-sp${b.on ? ' on' : ''}`} disabled={!!b.disabled} data-msx-aidx-btn={aid} onClick={press}>{b.label}</button>;
 }
 
 // デバッグ欄の切替

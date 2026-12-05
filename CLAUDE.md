@@ -98,7 +98,7 @@ parts を触ったら、コミット前に必ず次を通す(何を防ぐ検査�
 
 ```
 node tools/build.js                      # 配信用JSと見た目のCSSを作り直す(忘れると変更が反映されない)
-node tools/run-checks.js --changed       # 変更から要る検査を選んで回す(下の4つを含む)
+node tools/run-checks.js --changed       # 近い検査を手元で(下の4つを含む)・広い物はCI
 ```
 
 必ず入る4つ: `check-syntax.js`(構文) / `undefined-reference-check.js`(見えない変数) /
@@ -179,8 +179,8 @@ node tools/run-checks.js --changed       # 変更から要る検査を選んで�
 | 新しい会話を作る(窓口) | `newsession <部> "<仕事>"`(モデルと依頼文が出る) | [`MODEL_ROUTING.md`](docs/rules/MODEL_ROUTING.md) |
 | Edge Function の配り直し(窓口) | `redeploy assistant-chat` | [`EDGE_REDEPLOY.md`](docs/rules/EDGE_REDEPLOY.md) |
 
-- **ミハリ(検査部)の確認は、新機能・保存データ・ランキングに関わる変更だけ。** `gate` が「要る」と出したらマージの前に窓口へ。
-  「要らない」なら部の検査が通りしだい公開
+- **ミハリ(検査部)の確認は、新機能・保存データ・ランキングに関わる変更だけ。** `gate` が「要る」なら窓口へ
+  (印を切った新機能は先にマージ)。「要らない」なら検査後に公開
 - モデルは仕事の種類で決まる(表は `MODEL_ROUTING.md`。窓口が `newsession` で引く)。安いモデルは品質が落ちないと分かっている仕事だけ。種類が分からない仕事は sonnet から始め、条件で上げる。何度も回す点検は道具にし、道具の出力は小さく
   (要約・問題の大きい順の上位だけ)。判断や設計が要る・結果がおかしい・2回直して直らないときは、
   自分で続けず窓口へ知らせる
