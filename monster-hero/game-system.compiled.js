@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6f6ba11eefb6a5a6
+// source-sha256: abd56e9aa6a2ea7a
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8903,7 +8903,6 @@ const Audio_ = (() => {
     "audio/se-bt-blade-3.mp3": "391510f19a72",
     "audio/se-bt-card-pick.mp3": "0430ecc6a8e0",
     "audio/se-bt-card-play.mp3": "048c7759e14c",
-    "audio/se-bt-crit.mp3": "34ff242e5f7a",
     "audio/se-bt-elec-charge.mp3": "6fa9e08ca759",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
@@ -34885,7 +34884,6 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   elecCharge: 'audio/se-bt-elec-charge.mp3',
   thunder: 'audio/se-bt-thunder.mp3',
   ko: 'audio/se-bt-ko.mp3',
-  crit: 'audio/se-bt-crit.mp3',
   lose: 'audio/se-bt-lose.mp3',
   cardPick: 'audio/se-bt-card-pick.mp3',
   cardPlay: 'audio/se-bt-card-play.mp3',
@@ -328252,7 +328250,7 @@ function MonsterHeroGame() {
     return boost > 1 ? Math.max(0, Math.round(base / boost)) : base;
   }, []);
   const specialMoveImpact = useCallback(() => {
-    battleFxRenewUiSe('crit') || Audio_.se.crit();
+    Audio_.se.crit();
     setTimeout(() => triggerShake(true), battleMs(240));
   }, [battleMs, triggerShake]);
   const battleWait = useCallback(baseMs => {
@@ -344848,7 +344846,7 @@ function MonsterHeroGame() {
           const big = fxSkill !== 'rush';
           setTimeout(() => {
             triggerShake(big);
-            if (big) battleFxRenewUiSe('crit') || Audio_.se.crit();
+            if (big) Audio_.se.crit();
           }, hitAt);
         }
         await battleWait(fxMs);
@@ -345648,20 +345646,20 @@ function MonsterHeroGame() {
       monName: mon && (mon.masuName || mon.name) || 'ハム'
     });
     if (tier === 'cross') {
-      battleFxRenewUiSe('crit') || Audio_.se.crit();
+      Audio_.se.crit();
       triggerShake(false);
     } else if (tier === 'full') {
       Audio_.se.special();
       triggerShake(true);
-      setTimeout(() => battleFxRenewUiSe('crit') || Audio_.se.crit(), Math.round(ms * 0.22));
+      setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.22));
     } else {
       Audio_.se.special();
       triggerShake(true);
       setTimeout(() => {
-        battleFxRenewUiSe('crit') || Audio_.se.crit();
+        Audio_.se.crit();
         triggerShake(true);
       }, Math.round(ms * 0.28));
-      setTimeout(() => battleFxRenewUiSe('crit') || Audio_.se.crit(), Math.round(ms * 0.36));
+      setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.36));
     }
     hamCounterFxDoneRef.current = resolve;
     hamCounterFxTimerRef.current = setTimeout(skipHamCounterFx, ms);
@@ -347030,8 +347028,8 @@ function MonsterHeroGame() {
                     charge: false
                   } : {})
                 }, slots[animSlot]?.id), battleMs)) {
-                  if (hit.isCrit) battleFxRenewUiSe('crit') || Audio_.se.crit();
-                } else if (hit.isCrit) battleFxRenewUiSe('crit') || Audio_.se.crit();else Audio_.se.attack();
+                  if (hit.isCrit) Audio_.se.crit();
+                } else if (hit.isCrit) Audio_.se.crit();else Audio_.se.attack();
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion === 'pandoraDualThunder' ? 900 : motion === 'arkHolyRain' ? ARK_HOLY_RAIN_MOTION_MS : motion === 'miaSongNotes' ? MIA_SONG_NOTES_MOTION_MS : motion === 'floatStab' ? 650 : motion === 'waterBurst' ? WATER_BURST_MOTION_MS : 450));
               }
             }

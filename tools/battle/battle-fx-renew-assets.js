@@ -53,7 +53,6 @@ const SOUNDS = [
   { id: 'elec-charge', note: '電気を溜める', src: 'opengameart/electricity-game-sound-pack/chargestart.ogg', dur: 0.75, fadeIn: 0.04, fadeOut: 0.25 },
   // 勝ち負け・操作音(ステップ2・社長「勝ち負けの演出・操作音も新しく」)
   { id: 'ko', note: '敵を倒した瞬間に砕ける', src: 'opengameart/75-cc0-breaking-falling-hit-sfx/bfh1_breaking_01.ogg', dur: 1.0, fadeOut: 0.4 },
-  { id: 'crit', note: '会心の決めの音', src: 'opengameart/85-short-music-jingles/jingles_HIT00.ogg', peak: -6 },
   { id: 'lose', note: '負け・リタイアの下がる音', src: 'opengameart/85-short-music-jingles/jingles_SAX02.ogg', lufs: -20 },
   { id: 'card-pick', note: 'カードを選ぶ', src: 'opengameart/card-game-sounds/draw.wav', peak: -9 },
   { id: 'card-play', note: 'カードを出す', src: 'opengameart/card-game-sounds/playcard.wav', peak: -7 },

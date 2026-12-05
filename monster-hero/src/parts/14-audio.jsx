@@ -299,7 +299,6 @@ const Audio_ = (() => {
     "audio/se-bt-blade-3.mp3": "391510f19a72",
     "audio/se-bt-card-pick.mp3": "0430ecc6a8e0",
     "audio/se-bt-card-play.mp3": "048c7759e14c",
-    "audio/se-bt-crit.mp3": "34ff242e5f7a",
     "audio/se-bt-elec-charge.mp3": "6fa9e08ca759",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 43da1577d347b9f4
+// generated-sha256: be0f9d54f861cdc7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -6707,7 +6707,6 @@ const Audio_ = (() => {
     "audio/se-bt-blade-3.mp3": "391510f19a72",
     "audio/se-bt-card-pick.mp3": "0430ecc6a8e0",
     "audio/se-bt-card-play.mp3": "048c7759e14c",
-    "audio/se-bt-crit.mp3": "34ff242e5f7a",
     "audio/se-bt-elec-charge.mp3": "6fa9e08ca759",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
@@ -20575,7 +20574,7 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   blade1: 'audio/se-bt-blade-1.mp3', blade2: 'audio/se-bt-blade-2.mp3', blade3: 'audio/se-bt-blade-3.mp3',
   elecCharge: 'audio/se-bt-elec-charge.mp3', thunder: 'audio/se-bt-thunder.mp3',
   // 勝ち負け・操作音(battleFxRenewUiSe)
-  ko: 'audio/se-bt-ko.mp3', crit: 'audio/se-bt-crit.mp3', lose: 'audio/se-bt-lose.mp3',
+  ko: 'audio/se-bt-ko.mp3', lose: 'audio/se-bt-lose.mp3',
   cardPick: 'audio/se-bt-card-pick.mp3', cardPlay: 'audio/se-bt-card-play.mp3', guard: 'audio/se-bt-guard.mp3',
 });
 // 技ごとの組み立て。fx: s = 絵・on = 'enemy'(敵の丸枠の中心)/ 'slot'(使う子の枠)・at = 出す時刻・dur = 見せる長さ(ms)・
@@ -20722,7 +20721,7 @@ const BattleFxRenewLayer = ({ anim, attackerId, skillName = null, speed = 1, off
 
 // ==== 勝ち負け・操作音(ステップ2・社長「勝ち負けの演出・操作音も新しく」) ====
 // 鳴らしたら true(呼ぶ側は今までの合成音を鳴らさない)。公開の印が切なら何もせず false
-//   ko 敵を倒した / crit 会心 / lose 負け・リタイアの画面 / cardPick カードを選ぶ / cardPlay カードを出す / guard ガード
+//   ko 敵を倒した / lose 負け・リタイアの画面 / cardPick カードを選ぶ / cardPlay カードを出す / guard ガード
 const battleFxRenewUiSe = (name) => {
   if (!battleFxRenewOn() || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
   const src = BATTLE_FX_RENEW_SE[name];
@@ -151622,7 +151621,7 @@ function MonsterHeroGame() {
   // 効果音と、少し遅れて(動きが敵に届くころ)画面を大きく揺らす。見た目だけで待ち時間は足さない。
   // 閃光・衝撃の輪・暗転・技名の帯は 24-battle-fx.jsx の SpecialMoveFx が出す
   const specialMoveImpact = useCallback(() => {
-    (battleFxRenewUiSe('crit')||Audio_.se.crit());
+    Audio_.se.crit();
     setTimeout(() => triggerShake(true), battleMs(240));
   }, [battleMs, triggerShake]);
   // ★待ちは「そのランのもの」。片付けられたあとに目を覚ました待ちは、そこで止まる。
@@ -165751,7 +165750,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         if(fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
           const hitAt = battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill)));
           const big = fxSkill!=='rush';
-          setTimeout(()=>{ triggerShake(big); if(big) (battleFxRenewUiSe('crit')||Audio_.se.crit()); }, hitAt);
+          setTimeout(()=>{ triggerShake(big); if(big) Audio_.se.crit(); }, hitAt);
         }
         await battleWait(fxMs);
         setEnemyAttackAnim(false);
@@ -166461,9 +166460,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     if (hamCounterFxDoneRef.current) skipHamCounterFx();
     setHamCounterFx({ key: Date.now(), tier, name: fx.name, mult: fx.mult, counter: fx.counter, slotIndex: slotIdx, ms,
       monId: mon && mon.id, imgUrl: mon && mon.imgUrl, colors: mon && mon.colors, monName: (mon && (mon.masuName || mon.name)) || 'ハム' });
-    if (tier === 'cross') { (battleFxRenewUiSe('crit')||Audio_.se.crit()); triggerShake(false); }
-    else if (tier === 'full') { Audio_.se.special(); triggerShake(true); setTimeout(() => (battleFxRenewUiSe('crit')||Audio_.se.crit()), Math.round(ms * 0.22)); }
-    else { Audio_.se.special(); triggerShake(true); setTimeout(() => { (battleFxRenewUiSe('crit')||Audio_.se.crit()); triggerShake(true); }, Math.round(ms * 0.28)); setTimeout(() => (battleFxRenewUiSe('crit')||Audio_.se.crit()), Math.round(ms * 0.36)); }
+    if (tier === 'cross') { Audio_.se.crit(); triggerShake(false); }
+    else if (tier === 'full') { Audio_.se.special(); triggerShake(true); setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.22)); }
+    else { Audio_.se.special(); triggerShake(true); setTimeout(() => { Audio_.se.crit(); triggerShake(true); }, Math.round(ms * 0.28)); setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.36)); }
     hamCounterFxDoneRef.current = resolve;
     hamCounterFxTimerRef.current = setTimeout(skipHamCounterFx, ms);
     // クロスは見せるだけで待たない(文字と揺れは時間で消える)
@@ -167419,8 +167418,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               }else{
                 // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす(会心はその上に今までの会心の音も重ねる)。ほかは今までどおり
                 if(hit.isSpecial) Audio_.se.special();
-                else if(battleFxRenewPlaySe(battleFxRenewKindOf({motion, skillName: themeHit.skillName, ...(themeHit.isUnique?{charge:false}:{})}, slots[animSlot]?.id), battleMs)) { if(hit.isCrit) (battleFxRenewUiSe('crit')||Audio_.se.crit()); }
-                else if(hit.isCrit) (battleFxRenewUiSe('crit')||Audio_.se.crit()); else Audio_.se.attack();
+                else if(battleFxRenewPlaySe(battleFxRenewKindOf({motion, skillName: themeHit.skillName, ...(themeHit.isUnique?{charge:false}:{})}, slots[animSlot]?.id), battleMs)) { if(hit.isCrit) Audio_.se.crit(); }
+                else if(hit.isCrit) Audio_.se.crit(); else Audio_.se.attack();
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion==='pandoraDualThunder'?900:(motion==='arkHolyRain'?ARK_HOLY_RAIN_MOTION_MS:(motion==='miaSongNotes'?MIA_SONG_NOTES_MOTION_MS:(motion==='floatStab'?650:(motion==='waterBurst'?WATER_BURST_MOTION_MS:450))))));
               }
             }

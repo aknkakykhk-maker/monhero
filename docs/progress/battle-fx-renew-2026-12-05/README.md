@@ -102,7 +102,7 @@
 | --- | --- | --- |
 | 全部の必殺技の白い閃光を、敵のまわりの技の色の光に弱める | #8921 | **出ている**(更新履歴・ヘルプ済み) |
 | よく見る技5つの絵と音 | #8921 | 公開の印 `BATTLE_FX_RENEW_PUBLIC_RELEASE`(切)の中 |
-| 勝ち負けの演出(撃破のはじけと砕ける音・会心の金の光と決めの音・負けとリタイアの音)・操作音(カードを選ぶ・出す・ガード) | #8929 | 同じ印の中 |
+| 勝ち負けの演出(撃破のはじけと砕ける音・会心の金の光(会心の音は今のまま。揺れの守りの検査が見ている)・負けとリタイアの音)・操作音(カードを選ぶ・出す・ガード) | #8929 | 同じ印の中 |
 | 敵の技の絵文字 → エフェクト(水しぶき `water-splash` ← `animated-particle-effects-2/teleporter_hit.png`・闇の煙 `smoke-dark` ← `2d-spell-effects/smoke_black_1_19_*.png` を足した) | この PR | 同じ印の中 |
 
 - 印を入れる(`monster-hero/src/parts/17-release-changelog-login-missions.jsx` の `BATTLE_FX_RENEW_PUBLIC_RELEASE = true`)前に、ミハリが main で確かめる(gate「印を切って先にマージ可」)。入れる PR で更新履歴とヘルプを書く
