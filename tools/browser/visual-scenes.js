@@ -290,6 +290,12 @@ const helpScrollBottom = async (s) => {
   await s.wait(400);
 };
 
+// イベント・レイドの画面を下まで送る(束8 r1206-011 で足した。送る所は SCREEN_LIST_CLASS の .mh-scroll の中の、いちばん背の高い送れる箱)
+const scrollListBottom = async (s) => {
+  await s.page.evaluate(() => { const els = [...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)); els.forEach((e) => { e.scrollTop = e.scrollHeight; }); });
+  await s.wait(400);
+};
+
 const SCENES = [
   // ---- HOME まわり ----
   { id: 'home', area: 'HOME', name: 'HOME', go: async () => true },
@@ -318,6 +324,12 @@ const SCENES = [
   { id: 'temple-regen-detail', area: 'HOME', name: '神殿 → 再生 → 再生詳細', group: 'inner', go: via([/^神殿$/, /^再生 /, /^モッチーの再生詳細を見る$/]) },
   { id: 'temple-offering-detail', area: 'HOME', name: '神殿 → お布施 → 量を決める', group: 'inner', go: via([/^神殿$/, /^お布施 /, /ゴーレム/]) },
   { id: 'temple-fusion-sub', area: 'HOME', name: '神殿 → 合体 → 副を選ぶ', group: 'inner', go: via([/^神殿$/, /^合体 /, /ゴーレム/]) },
+  // SHOT_MASU=2 で撮る(転生・超越・魂格進化に届いた子と、虹のプシュケー・勇者の証を足した種)
+  { id: 'temple-rebirth-skill', area: 'HOME', name: '神殿 → 限界突破 → 固有技選択', group: 'inner', go: via([/^神殿$/, /^限界突破 /, /モッチー/]) },
+  { id: 'temple-reincarnate-skill', area: 'HOME', name: '神殿 → 転生 → 固有技選択', group: 'inner', go: via([/^神殿$/, /^転生 /, /テンセイ/]) },
+  { id: 'temple-transcend-ritual', area: 'HOME', name: '神殿 → 超越 → 超越の儀式', group: 'inner', go: via([/^神殿$/, /^超越 /, /チョウエツ/]) },
+  { id: 'temple-soul-ritual', area: 'HOME', name: '神殿 → 魂格進化 → 魂格進化の儀', group: 'inner', go: via([/^神殿$/, /^魂格進化 /, /シンカ/]) },
+  { id: 'temple-fusion-confirm', area: 'HOME', name: '神殿 → 合体 → 合体の確認', group: 'inner', go: via([/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/]) },
   // ---- マーケット ----
   { id: 'market', area: 'マーケット', name: 'マーケット', go: via([/^マーケット$/]) },
   { id: 'market-diamond', area: 'マーケット', name: 'ダイヤショップ', go: via([/^マーケット$/, /^ダイヤショップ$/]) },
@@ -328,7 +340,13 @@ const SCENES = [
     .map(([id, label]) => ({ id: `market-${id}`, area: 'マーケット', name: label, group: 'inner', go: via([/^マーケット$/, new RegExp(`^${label}$`)]) })),
   // ---- カードバトル(モンヒロバトル) ----
   { id: 'battle-menu', area: 'カードバトル', name: 'モンヒロバトル(仕組みを選ぶ)', go: homeBtn('モンヒロバトル') },
-  { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: then(homeBtn('モンヒロバトル'), [/^クラシックバトルの詳しいルール$/]) },
+  { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: async (s) => {
+    // 入口の「? ルール」は小ボタン(aria-label が「…の詳しいルール」)。字で探すと3つとも「ルール」なので目印で押す(2026-12-06 束4)
+    if (!(await homeBtn('モンヒロバトル')(s))) return false;
+    const ok = await s.page.evaluate(() => { const b = document.querySelector('[data-battle-system-info="systemClassic"]'); if (b && !b.disabled) b.click(); return !!b && !b.disabled; });
+    await s.wait(900);
+    return ok;
+  } },
   { id: 'battle-classic', area: 'カードバトル', name: 'クラシック(モード選択)', go: battleSystem('systemClassic') },
   { id: 'battle-quick', area: 'カードバトル', name: 'クイックモード(難易度)', go: battleSystem('systemQuick') },
   { id: 'battle-ranking', area: 'カードバトル', name: 'ランキング', go: then(homeBtn('モンヒロバトル'), [/ランキング$/]) },
@@ -496,10 +514,12 @@ const SCENES = [
   { id: 'monsuc-box', area: 'モンサク', group: 'monsuc', name: 'マスモンボックス(M/B管理から)', go: via([/^M\/B管理$/, /^マスモンボックス\(モンサク\)/]) },
   // 全点検 r1205-019 で足した(期間イベント・レイド。group: 'audit' は名指し --only のときだけ撮る。ランキングの送信までは進めない)
   { id: 'xmas-event', area: 'イベント', group: 'audit', name: '聖夜の名探偵(イベントの入口)', go: openXmas([]) },
+  { id: 'xmas-event-bottom', area: 'イベント', group: 'audit', name: '聖夜の名探偵(物語タブを下まで送った所)', go: openXmas([]), afterTop: scrollListBottom },
   { id: 'xmas-case', area: 'イベント', group: 'audit', name: '事件簿(章の一覧)', go: openXmas([/^事件簿を開く$/], { keepLast: true }) },
   { id: 'xmas-cast', area: 'イベント', group: 'audit', name: '登場人物', go: openXmas([/^登場人物$/], { keepLast: true }) },
   { id: 'raid-top', area: 'レイド', group: 'audit', name: 'レイド画面(HOME の黒いサンタから)', go: via([/タップでレイド画面を開く$/]) },
   { id: 'raid-reward', area: 'レイド', group: 'audit', name: 'レイドの報酬一覧', go: via([/タップでレイド画面を開く$/, /^報酬一覧$/], { keepLast: true }) },
+  { id: 'raid-top-bottom', area: 'レイド', group: 'audit', name: 'レイド画面(下まで送った所)', go: via([/タップでレイド画面を開く$/]), afterTop: scrollListBottom },
   { id: 'raid-gs', area: 'レイド', group: 'audit', name: 'グランドスラム(レイド画面のタブ)', go: via([/タップでレイド画面を開く$/, /^グランドスラム$/], { keepLast: true }) },
   { id: 'life-masmon', area: '助手ライフ', group: 'audit', name: '助手ライフ → 下のタブ「マスモン」', go: lifeTab('マスモン') },
   { id: 'life-masmon-row', area: '助手ライフ', group: 'audit', name: '助手ライフ → マスモン → 1行目を押した所', go: async (s) => { if (!(await lifeTab('マスモン')(s))) return false; return s.page.evaluate(() => { const b = [...document.querySelectorAll('[data-assistant-masmon-row]')].find((x) => x.getClientRects().length); if (!b) return false; b.click(); return true; }).then(async (ok) => { await s.wait(900); return ok; }).catch(() => false); } },
