@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b9b0742f83a184d9
+// source-sha256: 09aad7d84aa1c90b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79859,7 +79859,7 @@ function MonsterDexScreen({
       dexListScrollMemo.top = 0;
       onBackToManagement();
     },
-    backLabel: "M/B管理へ戻る"
+    backLabel: "M/B管理"
   }), React.createElement("div", {
     className: "shrink-0 w-full max-w-md mx-auto mb-2"
   }, React.createElement(AssistantBubble, {
@@ -82023,12 +82023,11 @@ function MasuMonsScreen({
     "data-mh-screen": true,
     className: SCREEN_SHELL_CLASS
   }, React.createElement(ScreenHead, {
-    title: "マスモン一覧(バトル)",
-    wrapTitle: true,
+    title: "マスモン一覧",
     accent: "text-pink-400",
-    note: "マスモン＝自分で育てたモンスター。絆・状態を見る",
+    note: "バトル",
     onBack: onBack,
-    backLabel: "M/B管理へ戻る"
+    backLabel: "M/B管理"
   }), React.createElement("div", {
     className: "shrink-0 w-full max-w-md mx-auto mb-2"
   }, React.createElement(AssistantBubble, {
@@ -82040,10 +82039,23 @@ function MasuMonsScreen({
     className: SCREEN_LIST_CLASS
   }, (() => {
     const entries = unifiedMonsterEntriesSingleType.filter(e => e.type === 'masu');
-    if (entries.length === 0) return React.createElement(ScreenEmpty, {
-      emoji: "🐾",
-      lines: masuMons.length === 0 ? ['まだマスモンがいません。', '勇者モンでランを終えると登録できます。'] : ['表示設定で対象が全てオフになっています。']
-    });
+    if (entries.length === 0) return (React.createElement("div", {
+        className: "flex min-h-full flex-col justify-center"
+      }, React.createElement(ScreenEmpty, {
+        emoji: React.createElement("img", {
+          src: "images/monster-icons/face/mocchi.png",
+          alt: "",
+          draggable: false,
+          className: "mx-auto block rounded-full border-2 border-white/15 bg-slate-800/60 opacity-70",
+          style: {
+            width: 'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',
+            height: 'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',
+            objectFit: 'cover'
+          }
+        }),
+        lines: masuMons.length === 0 ? ['まだマスモンがいません。', '勇者モンでランを終えると登録できます。'] : ['表示設定で対象が全てオフになっています。']
+      }))
+    );
     return React.createElement("div", {
       className: "grid grid-cols-3 gap-2.5 pb-4"
     }, entries.map(e => {
@@ -354031,9 +354043,8 @@ function MonsterHeroGame() {
       }, React.createElement(ScreenHead, {
         title: "AUTO設定",
         accent: "text-indigo-300",
-        note: "AUTOで戦うときの方針と供モンを決めておく",
         onBack: () => setGameState('MB_MANAGEMENT'),
-        backLabel: "M/B管理へ戻る"
+        backLabel: "M/B管理"
       }), React.createElement("div", {
         className: `${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-3`
       }, React.createElement("section", {
@@ -360532,7 +360543,7 @@ function MonsterHeroGame() {
     }, React.createElement(ScreenHead, {
       title: rosterTab === 'monster' ? 'モンスター編成' : 'アシストカード編成',
       accent: "text-indigo-400",
-      backLabel: "M/B管理へ戻る",
+      backLabel: "M/B管理",
       onBack: () => {
         setManagementTab(rosterTab === 'monster' ? 'monster' : 'assist');
         setGameState('MB_MANAGEMENT');
@@ -360852,9 +360863,8 @@ function MonsterHeroGame() {
     }, React.createElement(ScreenHead, {
       title: "ベースモン一覧",
       accent: "text-cyan-400",
-      note: "ベースモン＝解放した種族そのもの。勇者モンにして遊ぶとマスモンになる",
       onBack: () => setGameState('MB_MANAGEMENT'),
-      backLabel: "M/B管理へ戻る"
+      backLabel: "M/B管理"
     }), React.createElement("div", {
       className: "shrink-0 w-full mb-2"
     }, React.createElement(AssistantBubble, {
@@ -360910,7 +360920,7 @@ function MonsterHeroGame() {
         title: "放牧設定",
         accent: "text-emerald-300",
         onBack: () => setGameState('MB_MANAGEMENT'),
-        backLabel: "M/B管理へ戻る",
+        backLabel: "M/B管理",
         right: React.createElement("span", {
           className: "rounded-full border border-emerald-400/60 px-2 py-1 text-[12px] font-black text-emerald-200"
         }, draftHomePastureIds.length, " / 5")
@@ -361014,7 +361024,7 @@ function MonsterHeroGame() {
       seeds: ownedItemCount(ownedItems, RHYTHM_BUDDY_TRAIT_SEED_ITEM_ID),
       onUseTraitSeed: useBuddyTraitSeed,
       onBack: () => setGameState(masuBeatBack),
-      backLabel: masuBeatBack === 'MB_MANAGEMENT' ? 'M/B管理へ戻る' : 'モード選びへ戻る'
+      backLabel: masuBeatBack === 'MB_MANAGEMENT' ? 'M/B管理' : 'モード選びへ戻る'
     }), gameState === 'MASU_MONS' && React.createElement(MasuMonsScreen, {
       masuMons: masuMons,
       monsterDisplayFlags: monsterDisplayFlags,
