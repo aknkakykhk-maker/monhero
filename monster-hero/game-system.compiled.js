@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: ad3ecb4af0f4c12d
+// source-sha256: 80369668c60cb83e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -24918,6 +24918,7 @@ const AssistantBubble = ({
   scene = null,
   assistantId = null,
   line = null,
+  lineBy = null,
   detail = null,
   helpRef = null,
   condition = null,
@@ -24955,7 +24956,9 @@ const AssistantBubble = ({
   }, [scene, bubbleSetting.loaded, bubbleSetting.mode, bubbleHidden, bubbleExempt]);
   const sceneDef = assistantSceneById(scene);
   const bond = useAssistantBond();
-  const activeId = assistantId || sceneDef?.assistantId || bond.assistantId || null;
+  const wantedId = assistantId || sceneDef?.assistantId || bond.assistantId || null;
+  const lineByOwn = lineBy && line && wantedId && typeof lineBy[wantedId] === 'string' ? lineBy[wantedId] : null;
+  const activeId = lineBy && line && !lineByOwn ? 'mua' : wantedId;
   const who = assistantById(activeId);
   const color = accent || who.accent || ASSISTANT_FALLBACK.accent;
   const pickedRef = useRef(null);
@@ -25016,7 +25019,7 @@ const AssistantBubble = ({
   const spamLine = spam ? spam.recovering ? spamRecover : spamLines[spam.step] : null;
   const shown = spamLine || tapped || pickedRef.current.value;
   const picked = pickedRef.current.value;
-  const text = assistantSpeakText(line || shown?.t || who.greeting || '', bond.name, bond.level, bond.callStyle, who.id);
+  const text = assistantSpeakText(lineByOwn || line || shown?.t || who.greeting || '', bond.name, bond.level, bond.callStyle, who.id);
   const face = expression || shown?.e || null;
   const paragraphs = detail || sceneDef?.detail || null;
   const ref = helpRef || sceneDef?.help || null;
@@ -363132,6 +363135,7 @@ function MonsterHeroGame() {
       const topic = cat && helpTopicId ? helpTopicById(cat.id, helpTopicId) : null;
       const accent = cat ? cat.color : '#34d399';
       const assistantLine = topic ? topic.assistant : cat ? cat.assistant : null;
+      const assistantLineBy = topic ? topic.assistantBy || {} : cat ? cat.assistantBy || {} : null;
       const assistantScene = !cat && !topic ? 'helpTop' : null;
       const assistantExpression = topic && topic.expression || cat && cat.expression || null;
       const assistantHelpRef = topic ? `${cat.id}/${topic.id}` : null;
@@ -363199,6 +363203,7 @@ function MonsterHeroGame() {
         key: `${helpCatId || ''}/${helpTopicId || ''}`,
         scene: assistantScene,
         line: assistantLine,
+        lineBy: assistantLineBy,
         detail: assistantDetail,
         helpRef: assistantHelpRef,
         expression: assistantExpression,

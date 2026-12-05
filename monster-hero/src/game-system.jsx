@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4280ecace9d1d358
+// generated-sha256: 9bc82d87ae2c19fc
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -16606,7 +16606,7 @@ const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', ...attr
 const bubbleWrap = (text) => (typeof jaWrap === 'function' ? jaWrap(text) : text);
 // (どちらも後ろの部品で宣言されるので、読み込み時ではなく描くときに引く)
 const bubbleWrapStyle = () => (typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined);
-const AssistantBubble = ({ scene=null, assistantId=null, line=null, detail=null, helpRef=null, condition=null, expression=null, accent=null, faceSize=null, compact=false, defaultOpen=false, footerSpace=0, maxLines=0, collapseKey=undefined, collapseHidden=false, oneLine=false, menu=null }) => {
+const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null, detail=null, helpRef=null, condition=null, expression=null, accent=null, faceSize=null, compact=false, defaultOpen=false, footerSpace=0, maxLines=0, collapseKey=undefined, collapseHidden=false, oneLine=false, menu=null }) => {
   const [open, setOpen] = useState(defaultOpen);
   // menu … [{ key, label, onClick }]。渡すと、吹き出しを押したときに小さなメニュー(渡した項目+「📖 詳しく見る」)を出す。
   //   HOME は吹き出しの中に「💬 おしゃべり」と「タップで詳しく」の2つの押し所があり、違いが分からなかった(r1119-050 窓-36)。押し所を吹き出し1つにまとめ、機能は減らさない
@@ -16634,7 +16634,11 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, detail=null,
   // 親密度。呼び方と、候補に入るセリフがこれで変わる
   const bond = useAssistantBond();
   // だれが話すか。画面から指定が無ければ、いま選んでいる助手がそのまま話す
-  const activeId = assistantId || sceneDef?.assistantId || bond.assistantId || null;
+  // lineBy … { 助手id: その子の口調の文 }。line はみゅあの口調なので、lineBy を渡す画面(ヘルプ)では、
+  //   選んでいる助手の文があればそれで、無ければ「みゅあの顔と名前」でみゅあの文を出す(あつの顔でみゅあの文を言わせない・r1205-035)
+  const wantedId = assistantId || sceneDef?.assistantId || bond.assistantId || null;
+  const lineByOwn = (lineBy && line && wantedId && typeof lineBy[wantedId] === 'string') ? lineBy[wantedId] : null;
+  const activeId = (lineBy && line && !lineByOwn) ? 'mua' : wantedId;
   const who = assistantById(activeId);
   const color = accent || who.accent || ASSISTANT_FALLBACK.accent;
   // 場面ごとに用意した複数のセリフから1つ選ぶ。同じ画面でも毎回ちがうことを話す。
@@ -16685,7 +16689,7 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, detail=null,
   const shown = spamLine || tapped || pickedRef.current.value;
   const picked = pickedRef.current.value;
   // セリフの中の {name} は、そのときの呼び方(さん付け・呼び捨て・ちん付けなど)になる
-  const text = assistantSpeakText(line || shown?.t || who.greeting || '', bond.name, bond.level, bond.callStyle, who.id);
+  const text = assistantSpeakText(lineByOwn || line || shown?.t || who.greeting || '', bond.name, bond.level, bond.callStyle, who.id);
   const face = expression || shown?.e || null;
   const paragraphs = detail || sceneDef?.detail || null;
   const ref = helpRef || sceneDef?.help || null;
@@ -175687,6 +175691,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 項目を開いているときはその本文を、カテゴリのときは中身の案内を、
         // 一覧のときは data/assistants.js の helpTop を出す
         const assistantLine = topic ? topic.assistant : cat ? cat.assistant : null;
+        // 助手ごとの言い直し(help.js の assistantBy)。無い助手はみゅあの顔でみゅあの文を出す
+        const assistantLineBy = topic ? (topic.assistantBy||{}) : cat ? (cat.assistantBy||{}) : null;
         const assistantScene = (!cat && !topic) ? 'helpTop' : null;
         // 表情は項目 → カテゴリの順に見て、どちらにも書かれていなければ既定(normal)
         const assistantExpression = (topic && topic.expression) || (cat && cat.expression) || null;
@@ -175718,7 +175724,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {helpAssistantOpen&&(
             <div className="shrink-0 px-3 py-3 [@media(orientation:landscape)_and_(max-height:520px)]:py-1 border-b border-white/5" style={{backgroundColor:'rgba(15,23,42,0.75)',paddingLeft:'max(.75rem, calc((100% - 48rem) / 2))',paddingRight:'max(.75rem, calc((100% - 48rem) / 2))'}}>
               {/* 横向きの背の低い画面では、吹き出しを小さい形にして一覧を広く見せる(開いた時点の画面の形で決める) */}
-              <AssistantBubble key={`${helpCatId||''}/${helpTopicId||''}`} scene={assistantScene} line={assistantLine} detail={assistantDetail} helpRef={assistantHelpRef} expression={assistantExpression} accent={accent} compact={typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight} collapseKey={null} maxLines={topic?(typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight?1:2):(typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight?2:0)}/>
+              <AssistantBubble key={`${helpCatId||''}/${helpTopicId||''}`} scene={assistantScene} line={assistantLine} lineBy={assistantLineBy} detail={assistantDetail} helpRef={assistantHelpRef} expression={assistantExpression} accent={accent} compact={typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight} collapseKey={null} maxLines={topic?(typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight?1:2):(typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight?2:0)}/>
             </div>
           )}
           {/* PC など広い画面では札と吹き出しが横いっぱいに伸び、題名と「›」が離れていた(API 総点検③)。中身の幅を48remで止める */}
