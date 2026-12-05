@@ -207,7 +207,11 @@
   "reason_short/MASTER": 0,
   "reason_short/HELL": 0,
   "nnrt/MASTER": 0,
-  "nnrt/HELL": 0
+  "nnrt/HELL": 0,
+  "thunderbolt/MASTER": 0,
+  "thunderbolt/HELL": 0,
+  "almagest/MASTER": 0,
+  "almagest/HELL": 0
  },
  "history": [
   {
@@ -274,6 +278,11 @@
    "at": "2026-12-04T10:51",
    "reason": "新曲 NNRT の行を足す",
    "changed": 2
+  },
+  {
+   "at": "2026-12-04T18:45",
+   "reason": "新曲 Thunderbolt・Almagest を足す(r1205-001)",
+   "changed": 4
   }
  ]
 }

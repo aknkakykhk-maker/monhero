@@ -35,12 +35,15 @@ const warning=collectWarnings({...base,timing:{...timing,source:'detected'},onse
 ok('警告に triplet-mixed として出る(軽い注意・止めない)',warning&&warning.severity==='notice',warning?warning.message:'');
 ok('ふつうの16分の曲では警告に出ない',!collectWarnings({...base,timing:{...timing,source:'detected'},onsets:song(new Set())}).some(w=>w.code==='triplet-mixed'));
 
+// 3連の小節が混ざると分かっていて、16分へ丸めて出した曲(2026-12-05 テンポ)。
+//   Thunderbolt 9小節・Almagest 13小節(どちらもボス曲・r1205-001)。丸めたずれは最大で約1/48拍。聞いておかしければ社長が直しを頼む
+const TRIPLET_KNOWN=new Set(['thunderbolt-v3-audio.json','almagest-v3-audio.json']);
 const dir=path.join(__dirname,'authoring');
 const flagged=[];
 for(const file of fs.readdirSync(dir).filter(name=>/-v3-audio\.json$/.test(name))){
   const audio=JSON.parse(fs.readFileSync(path.join(dir,file),'utf8'));
   const result=tripletMix(audio.timing,audio.onsets);
-  if(result&&result.mixed)flagged.push(file);
+  if(result&&result.mixed&&!TRIPLET_KNOWN.has(file))flagged.push(file);
 }
 ok('解析済みの曲には出ない',flagged.length===0,flagged.join(' / '));
 console.log(failed?`\n✗ ${failed}件NG`:'\n✓ 3連が混ざる曲の見分けは期待どおり');

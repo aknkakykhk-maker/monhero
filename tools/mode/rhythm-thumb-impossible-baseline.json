@@ -414,7 +414,15 @@
   "nnrt/MASTER/landscape": 0,
   "nnrt/MASTER/portrait": 0,
   "nnrt/HELL/landscape": 0,
-  "nnrt/HELL/portrait": 0
+  "nnrt/HELL/portrait": 0,
+  "thunderbolt/MASTER/landscape": 0,
+  "thunderbolt/MASTER/portrait": 0,
+  "thunderbolt/HELL/landscape": 0,
+  "thunderbolt/HELL/portrait": 0,
+  "almagest/MASTER/landscape": 0,
+  "almagest/MASTER/portrait": 0,
+  "almagest/HELL/landscape": 0,
+  "almagest/HELL/portrait": 0
  },
  "history": [
   {
@@ -481,6 +489,11 @@
    "at": "2026-12-04T10:51",
    "reason": "新曲 NNRT の行を足す",
    "changed": 4
+  },
+  {
+   "at": "2026-12-04T18:45",
+   "reason": "新曲 Thunderbolt・Almagest を足す(r1205-001)",
+   "changed": 8
   }
  ]
 }
