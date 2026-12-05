@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 1d2d163b460ffb5d
+// source-sha256: 68b4041744eb77f2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -368078,77 +368078,44 @@ function MonsterHeroGame() {
       }, "次へ")));
     })(), modeInfoId && (() => {
       const mode = battleInfoById(modeInfoId);
-      return React.createElement("div", {
-        className: "fixed inset-0 flex items-center justify-center p-4",
-        style: {
-          position: 'fixed',
-          inset: 0,
-          backgroundColor: 'rgba(2,6,23,0.94)',
-          zIndex: 60000
+      return React.createElement(ModalSheet, {
+        label: `${mode.label}の説明`,
+        rim: mode.color,
+        onClose: () => setModeInfoId(null),
+        dataProps: {
+          'data-battle-rule-sheet': modeInfoId
         },
-        role: "dialog",
-        "aria-modal": "true",
-        "aria-label": `${mode.label}の説明`
-      }, React.createElement("div", {
-        className: "w-full max-w-sm rounded-3xl border-2 bg-slate-950 flex flex-col",
-        style: {
-          borderColor: mode.color,
-          maxHeight: '86vh'
-        }
-      }, React.createElement("div", {
-        className: "shrink-0 flex items-center gap-2 p-4 border-b border-white/10"
-      }, React.createElement("span", {
-        className: "text-2xl"
-      }, mode.emoji), React.createElement("div", {
-        className: "flex-1 min-w-0"
-      }, React.createElement("h3", {
-        className: "text-base font-black leading-tight",
-        style: {
-          color: mode.color,
-          ...JA_LABEL_STYLE
-        }
-      }, jaWrap(`${mode.label}とは？`)), React.createElement("p", {
-        className: "text-[10px] text-slate-400",
+        title: React.createElement("span", {
+          style: {
+            color: mode.color,
+            ...JA_LABEL_STYLE
+          }
+        }, jaWrap(`${mode.label}とは？`))
+      }, mode.tagline && React.createElement("p", {
+        className: "text-[11px] font-bold leading-relaxed text-slate-400 text-center",
         style: JA_LABEL_STYLE
-      }, jaWrap(mode.tagline))), React.createElement("button", {
-        onClick: () => setModeInfoId(null),
-        className: "mh-hit-expand relative shrink-0 px-3 py-2 bg-white/10 rounded-full text-[11px] font-black text-slate-200 active:scale-90"
-      }, "閉じる")), React.createElement("div", {
-        className: "flex-1 min-h-0 overflow-y-auto mh-scroll p-4 space-y-2.5"
-      }, mode.points.map(([icon, title, text]) => React.createElement("div", {
+      }, jaWrap(mode.tagline)), React.createElement("ol", {
+        className: "mt-2"
+      }, mode.points.map(([, title, text]) => React.createElement("li", {
         key: title,
-        className: "rounded-2xl bg-black/50 border px-3 py-2 flex items-start gap-2.5",
-        style: {
-          borderColor: `${mode.color}44`
-        }
-      }, React.createElement("span", {
-        className: "shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-base",
-        style: {
-          backgroundColor: `${mode.color}22`
-        }
-      }, icon), React.createElement("div", {
-        className: "min-w-0 flex-1"
+        "data-battle-rule-point": true,
+        className: "border-t border-white/10 py-3 first:border-t-0"
       }, React.createElement("div", {
-        className: "text-[11px] font-black",
+        className: "flex items-center gap-2 text-[13px] font-black leading-snug",
         style: {
           color: mode.color,
           ...JA_LABEL_STYLE
         }
-      }, jaWrap(title)), React.createElement("div", {
-        className: "text-[11px] text-slate-300 leading-relaxed mt-0.5",
-        style: JA_WRAP_STYLE
-      }, jaWrap(text)))))), React.createElement("div", {
-        className: "shrink-0 p-4 pt-2",
-        style: {
-          paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))'
-        }
-      }, React.createElement("button", {
-        onClick: () => setModeInfoId(null),
-        className: "w-full min-h-[48px] rounded-2xl font-black text-sm text-black active:scale-[.98]",
+      }, React.createElement("span", {
+        "aria-hidden": "true",
+        className: "h-4 w-1 shrink-0 rounded-full",
         style: {
           backgroundColor: mode.color
         }
-      }, "閉じる"))));
+      }), jaWrap(title)), React.createElement("p", {
+        className: "mt-1 text-[13px] font-bold leading-relaxed text-slate-200",
+        style: JA_WRAP_STYLE
+      }, jaWrap(text))))));
     })(), gameState === 'UPGRADE_SKILL' && React.createElement(UpgradeSkillScreen, {
       canRecoverGutsWithPoint: canRecoverGutsWithPoint,
       continueAfterUniqueUpgrade: continueAfterUniqueUpgrade,
