@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 60a89a8d321646d0
+// source-sha256: 686b09b29b426db6
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -249144,27 +249144,27 @@ const msxDscBelt = (who, lv) => {
   };
 };
 const MSX_DSC_SAY = Object.freeze({
-  pick: 'こいつは俺が見とくわ笑',
-  up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな']),
+  pick: 'こいつは俺が見とくわ。まかせとけ笑',
+  up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だぞ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな。楽しみだ笑']),
   max1: 'もう一人前だな。…俺の自慢の弟子だ',
   max2: '免許皆伝だ。…お前ら二人とも、俺の自慢だよ',
-  open: Object.freeze([Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ', 'あつ兄、もっと教えてくれ!']), Object.freeze(['{d}、今日はやけに張り切ってんな笑', '{mon}に負けてらんないからな!']), Object.freeze(['お、{d}が自主練してるぞ', 'あ、見られてた…!']), Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しようぜ!'])]),
-  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ伸びる', 'お前ならいける。兄弟子が見ててやる']),
+  open: Object.freeze([Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ。どうすっかな', 'あつ兄、もっと教えてください! このままじゃ終われない!']), Object.freeze(['{d}、今日はやけに張り切ってんな笑 何かあったか?', '{mon}に負けてらんないからな!']), Object.freeze(['お、{d}が自主練してるぞ。見て見ぬふりしといてやるか笑', 'あ、見られてた…! 内緒にしてくださいよ!']), Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しましょうよ! 待ちきれない!'])]),
+  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな。根性あるぜ笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ、ちゃんと伸びる', 'お前ならいける。兄弟子が見ててやる']),
   reply: Object.freeze({
-    hard: 'くっ…もう一本お願いします!',
-    praise: 'へへっ、もっと頑張れそうだ!',
-    trust: '任せてくれ! 見てろよ!'
+    hard: 'ぐっ…もう一本、お願いしますっ!',
+    praise: 'やった! もっと頑張れる気がします!',
+    trust: 'はいっ! 任せてください!'
   }),
   after: Object.freeze({
-    hard: '弱音吐かなかったな。えらいぞ笑',
-    praise: '褒めて伸びるタイプだな笑',
-    trust: '…ほらな。やればできるじゃねぇか'
+    hard: '弱音ひとつ吐かなかったな。えらいぞ笑',
+    praise: 'いい顔になったな。褒められて伸びるタイプだ笑',
+    trust: '…ほらな。やりゃできんじゃねぇか笑'
   }),
-  mile3: Object.freeze(['{d}、帯の色、今日から黄色だ笑', 'あつ兄、見てた!?']),
-  mile6: Object.freeze(['昨日の自分に勝ってる。それで十分だ', 'あつ兄…!']),
-  mile10: Object.freeze(['{d}、黒帯だ。もう俺から教えることは無ぇよ', '…ありがとうございました!']),
-  grad: Object.freeze(['……今日からお前は一人前だ。俺が教えることは、もう無ぇよ笑', 'あつ兄……!', 'で、だ。次のやつ、お前も一緒に見てやれ。兄弟子なんだからな']),
-  welcome: Object.freeze(['よろしくお願いします!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
+  mile3: Object.freeze(['{d}、今日から黄帯だ。粘り強さ、形になってきたな笑', '見てくれてたんですね! うれしいです!']),
+  mile6: Object.freeze(['{d}、緑帯だ。昨日の自分に勝ち続けてるな、えらいぞ', 'あつ兄…! まだまだ、続けます!']),
+  mile10: Object.freeze(['{d}、今日から黒帯だ。もう俺から教えることは無ぇよ', 'ありがとうございましたっ!']),
+  grad: Object.freeze(['…一人前だ、{d}。根性だけは最初から一人前だったけどな笑', 'あつ兄……! ありがとうございますっ!', 'で、だ。次のやつも見てやれ。兄弟子だろ笑']),
+  welcome: Object.freeze(['よろしくお願いしますっ!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
   tech: Object.freeze({
     life: '打たれても倒れねぇ。それが一番強ぇんだ',
     pow: '最後の一歩で踏ん張れるやつは伸びるぞ笑',
@@ -249176,9 +249176,14 @@ const MSX_DSC_SAY = Object.freeze({
 });
 const msxDscSay = (ctx, id, t0, fill, type) => {
   let l = null;
+  const c2 = fill && (fill.d || fill.d1) ? {
+    ...(ctx || {}),
+    cheer: fill.d || ctx && ctx.cheer,
+    cheer2: fill.d1 || ctx && ctx.cheer2
+  } : ctx || {};
   for (const sc of [type ? `scn.atsu.dsc.${id}.${type}` : null, `scn.atsu.dsc.${id}`]) {
     if (!sc || l) continue;
-    const x = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, sc, {
+    const x = typeof msxPickLine === 'function' ? msxPickLine(c2, sc, {
       who: '*'
     }) : null;
     if (x && x.t) l = x;
