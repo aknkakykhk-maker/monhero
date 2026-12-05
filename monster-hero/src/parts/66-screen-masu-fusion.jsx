@@ -142,7 +142,7 @@ function MasuFusionScreen({
               onBack={()=>{setFusionMainId(null); setFusionSubId(null); setFusionSubIds([]); setFusionStep('main');}}/>
             {/* 2026-12-06 r1206-003: 見出しの下の2行の補足をやめ、神殿の絵の帯の左に「主」を立たせて、何を選ぶかは石の札に1行。下の紫の枠は石のふちに */}
             <TempleBand mon={<DyedMonsterImage baseId={main.baseId} src={ALL_PLAYER_MONSTERS[main.baseId]?.imgUrl||ALL_PLAYER_MONSTERS[main.baseId]?.iconUrl} alt={main.name} masuColors={getMasuColors(main)}/>}
-              plate={<><span>主 <b>{main.name}</b></span><span>絆経験値を渡す「副」を選ぶ</span></>}/>
+              plate={<span style={{whiteSpace:'normal',display:'inline'}}>「<b>{main.name}</b>」に絆経験値を渡す「副」を選ぶ</span>}/>
             <div className="shrink-0 mb-2 rounded-2xl border border-[#e9dfc3]/40 bg-slate-950 p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="text-[13px] font-black text-white">副 <span className="text-violet-300">{selectedSubs.length}体</span>選択中</div>
