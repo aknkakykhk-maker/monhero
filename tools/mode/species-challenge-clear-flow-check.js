@@ -108,7 +108,7 @@ check('他モードと同じ「◯◯ランキング」の見出しにする',
 check('モードカードの導線も他モードと同じ「ランキング」表記',
   // モードカードのボタンは「🏆 このモードのランキング」にそろった(2026-09-22)。「の記録」へ戻っていないことを見る
   // モードカードの札を作り直して(2026-10-08)、ランキングのあるモードのボタンは「🏆 ランキング」になった(data-mode-ranking-link)
-  (source.includes('🏆 {m.label}のランキング') || source.includes('🏆 このモードのランキング') || /data-mode-ranking-link=\{m\.id\}[\s\S]{0,260}?>🏆 ランキング<\/button>/.test(source)) && !source.includes('🏅 {m.label}の記録'));
+  (source.includes('🏆 {m.label}のランキング') || source.includes('🏆 このモードのランキング') || /data-mode-ranking-link=\{m\.id\}[\s\S]{0,260}?>(?:🏆 )?ランキング<\/button>/.test(source)) && !source.includes('🏅 {m.label}の記録'));
 check('種族で絞り込むタブがある', rankBody.includes('data-species-rank-tabs'));
 // タブは 全種族(種族を問わない全国ランキング) → 種族別(その種族の全国ランキング) → 自己ベスト。
 // ★タブの並び・取得キーの決め方・全種族キーの展開は

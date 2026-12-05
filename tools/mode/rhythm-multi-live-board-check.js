@@ -197,6 +197,9 @@ const ICONS = ['Mocchi', 'Suezo', 'Pixie', 'Tiger', 'Hare'];
     // 逆転: あ が1位になる。行は作り直さず、場所だけ入れ替わる
     await setScore(A, 455000, 260);
     await A.waitForFunction(() => { const r = document.querySelector('[data-rhythm-multi-live-row][data-self="1"] [data-rhythm-multi-live-rank]'); return r && r.textContent === '1'; }, null, { timeout: 9000 }).catch(() => {});
+    // 行の入れ替わりは 0.32秒かけて滑る(2026-12-05 r1205-066 ④-4)。動き終わってから位置を読む。止め絵を撮るときは、抜いた瞬間の光も撮る
+    if (SHOT_DIR) { await A.waitForTimeout(120); await A.screenshot({ path: path.join(SHOT_DIR, 'pass-up-a.png') }); await A.waitForTimeout(250); await A.screenshot({ path: path.join(SHOT_DIR, 'pass-up-b.png') }); }
+    await A.waitForTimeout(450);
     const b2 = await board(A);
     check('逆転すると、自分の行が1位・いちばん上へ動く', !!b2 && b2.rows[0] && b2.rows[0].self && b2.rows[0].rank === '1' && b2.rows[0].score === (455000).toLocaleString() && b2.rows[0].combo === '260', b2 ? b2.rows.map((r) => `${r.rank}位 ${r.score}`).join(' / ') : '');
     const kept = await A.evaluate(() => ({ rows: [...document.querySelectorAll('[data-rhythm-multi-live-row]')].every((r) => r.__keep === true), emit: window.__emit }));

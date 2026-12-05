@@ -128,7 +128,7 @@ const driveOnce = async (page, log) => {
   }
   const state = await page.evaluate(() => ({
     sys: !!document.querySelector('[data-battle-system="systemClassic"]'),
-    diff: /BATTLE DIFFICULTY/.test(document.body.innerText),
+    diff: !!document.querySelector('[data-difficulty-card]'),
     mode: !!document.querySelector('[data-battle-mode="challenge"]'),
     hero: /勇者モンを選ぶ/.test(document.body.innerText),
     battle: !!document.querySelector('[data-battle-action]'),

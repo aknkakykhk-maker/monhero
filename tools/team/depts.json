@@ -37,8 +37,8 @@
       "語": ["ビート", "モンビー", "譜面", "新曲", "判定", "ノーツ", "HELL", "テンポ", "相棒", "セッション", "曲"],
       "files": ["P/13-bgm-and-rhythm-settings.jsx", "P/14-audio.jsx", "P/14-success-sound.jsx", "P/28-rhythm-*", "P/29-rhythm-*", "P/30-rhythm-*", "P/33-rhythm-*", "P/39-*", "P/45-quick-anywhere-float.jsx", "P/58-screen-rhythm.jsx", "P/73-screen-rhythm-history.jsx", "P/77-screen-rhythm-multi.jsx", "P/80-screen-rhythm-*", "D/rhythm-*", "monster-hero/audio/*", "tools/mode/*", "tools/audio/*", "supabase/functions/rhythm-anomaly-report/*"],
       "入口": ["RhythmSongSelectScreen", "RhythmMultiScreen", "RhythmRankingScreen", "RhythmInfoScreen"],
-      "検査": ["node tools/run-checks.js --changed(tools/mode・tools/audio から選ばれる)", "新曲: rhythm-song-add スキルの検査の並び"],
-      "資料": ["tools/mode/CLAUDE.md", "monster-hero/data/CLAUDE.md", "monster-hero/audio/CLAUDE.md", "docs/rules/RHYTHM_SONG.md", "docs/rules/RHYTHM_EVENT.md", "docs/rules/CHART_ENGINE.md", "docs/spec/RHYTHM_EVENT_PLAYBOOK.md", "docs/spec/RHYTHM_MULTI.md", "docs/spec/RHYTHM_RANKING.md"],
+      "検査": ["node tools/run-checks.js --changed(tools/mode・tools/audio から選ばれる)", "新曲: rhythm-song-add スキルの検査の並び", "演奏画面(P/28・29・30・33-rhythm-*・D/rhythm-mode.js・index.html)を変えたら ship が main と手元の重さを比べて NG なら断る(tools/mode/rhythm-perf-gate.js・1時間ほど・ship は裏で回す)"],
+      "資料": ["tools/mode/CLAUDE.md", "monster-hero/data/CLAUDE.md", "monster-hero/audio/CLAUDE.md", "docs/rules/RHYTHM_SONG.md", "docs/rules/RHYTHM_EVENT.md", "docs/rules/CHART_ENGINE.md", "docs/spec/RHYTHM_EVENT_PLAYBOOK.md", "docs/spec/RHYTHM_MULTI.md", "docs/spec/RHYTHM_RANKING.md", "docs/rules/RHYTHM_PERF_GATE.md"],
       "決まり": [
         "配信中の曲の譜面を作り直さない・既存の解析を作り直さない(CLAUDE.md ⑩-2)。イベント対象曲の譜面は開催中に触らない",
         "新曲は rhythm-song-add スキルを最後まで通す。聞き返すのは難易度だけ",
