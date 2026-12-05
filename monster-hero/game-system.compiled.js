@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4af9f23736a5f069
+// source-sha256: 83d3b800a2433345
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -278207,6 +278207,7 @@ function MsxR3Box({
   const [menu, setMenu] = useState(null);
   const [bq, setBq] = useState('');
   const [brev, setBrev] = useState(false);
+  const [whyOpen, setWhyOpen] = useState(false);
   const [aq, setAq] = useState('');
   const [arev, setArev] = useState(false);
   const [asort, setAsort] = useState('new');
@@ -278480,13 +278481,22 @@ function MsxR3Box({
       onClick: () => setBubOff(true),
       role: "button",
       "data-msx-mm-bub": true
-    }, box.mons.length ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンはいないみたい。育成を最後まで終えると、ここに来るよ!', React.createElement("small", {
-      className: "mm-bub-x"
-    }, "タップで閉じる")) : null), React.createElement("div", {
+    }, box.mons.length ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンはいないみたい。育成を最後まで終えると、ここに来るよ!') : null), React.createElement("div", {
       className: "mm-cards"
-    }, React.createElement("button", {
-      type: "button",
+    }, React.createElement(PlaceTile, {
+      tone: "stone",
+      shape: "big",
       className: "mm-card",
+      label: "マスモンボックス",
+      sub: `${box.mons.length} / ${box.cap}体`,
+      pic: box.mons.length ? React.createElement("span", {
+        className: "mm-pics"
+      }, box.mons.slice(-3).reverse().map(m => React.createElement(MsxMmArt, {
+        key: m.id,
+        m: m,
+        size: 44,
+        thumb: true
+      }))) : null,
       onClick: () => {
         setPage('list');
         setTab('list');
@@ -278494,37 +278504,31 @@ function MsxR3Box({
       },
       "data-msx-mm-open-list": true,
       "data-msx-r3-mmlist": true
-    }, React.createElement("span", {
-      className: "e",
-      "aria-hidden": "true"
-    }, "🐾"), React.createElement("span", {
-      className: "tx"
-    }, React.createElement("b", null, "マスモンボックス"), React.createElement("small", null, box.mons.length, " / ", box.cap, "体"))), typeof MonsucFuseSheet === 'function' ? React.createElement("button", {
-      type: "button",
+    }), React.createElement(PlaceRow, {
+      cols: typeof MonsucFuseSheet === 'function' ? 2 : 1,
+      className: "mm-cards2"
+    }, typeof MonsucFuseSheet === 'function' ? React.createElement(PlaceTile, {
+      tone: "stone",
+      shape: "small",
       className: "mm-card",
+      label: "合体",
+      sub: box.mons.length < 2 ? '2体からできる' : '2体から1体へ',
       onClick: () => setPage('fuse'),
       disabled: box.mons.length < 2,
       "data-msx-r3-fuse": true
-    }, React.createElement("span", {
-      className: "e",
-      "aria-hidden": "true"
-    }, "🧬"), React.createElement("span", {
-      className: "tx"
-    }, React.createElement("b", null, "合体"), React.createElement("small", null, box.mons.length < 2 ? '2体からできる' : '2体から新しいマスモン'))) : null, React.createElement("button", {
-      type: "button",
+    }) : null, React.createElement(PlaceTile, {
+      tone: "stone",
+      shape: "small",
       className: "mm-card mm-asb",
+      label: "メモリアルモンスター",
+      sub: `${assist ? assist.mons.length : 0} / ${MSX_ASSIST_CAP}体`,
       onClick: () => {
         setPage('assist');
         setApick([]);
         setMsg('');
       },
       "data-msx-mm-open-assist": true
-    }, React.createElement("span", {
-      className: "e",
-      "aria-hidden": "true"
-    }, "💠"), React.createElement("span", {
-      className: "tx"
-    }, React.createElement("b", null, "メモリアルモンスター"), React.createElement("small", null, assist ? assist.mons.length : 0, " / ", MSX_ASSIST_CAP, "体")))), box.memory.length ? React.createElement("div", {
+    }))), box.memory.length ? React.createElement("div", {
       className: "mm-memo"
     }, "思い出: ", box.memory.slice(-5).map(m => `${m.nick || msxMonName(m.species)}(${m.rank || '—'})`).join('・')) : null);
     foot = null;
@@ -278537,9 +278541,11 @@ function MsxR3Box({
     const acur = asel ? stock.find(m => m.id === asel) : null;
     const aName = ids => ids.length === 1 && stock.find(x => x.id === ids[0]) ? msxMmName(stock.find(x => x.id === ids[0])) : `${ids.length}体`;
     body = React.createElement(React.Fragment, null, React.createElement("div", {
-      className: "mm-tabs"
+      className: "mhg-seg mm-seg",
+      role: "group"
     }, React.createElement("button", {
       type: "button",
+      "aria-pressed": atab === 'list',
       className: atab === 'list' ? 'on' : '',
       onClick: () => {
         setAtab('list');
@@ -278548,6 +278554,7 @@ function MsxR3Box({
       "data-msx-assist-tab-list": true
     }, "一覧"), React.createElement("button", {
       type: "button",
+      "aria-pressed": atab === 'rm',
       className: atab === 'rm' ? 'on' : '',
       onClick: () => {
         setAtab('rm');
@@ -278556,9 +278563,18 @@ function MsxR3Box({
       },
       "data-msx-assist-tab-rm": true
     }, "外すモンスターを選ぶ")), React.createElement("div", {
-      className: "mm-hint msx-kp",
+      className: "mm-why",
       "data-msx-assist-why": atab === 'rm' ? undefined : ''
-    }, atab === 'rm' ? '外すモンスターを選んでね。外したモンスターは元に戻せません' : React.createElement(React.Fragment, null, "合体の親・お別れしたモンスターです。", '​', "育成・合体・貸し出しには使えず、", '​', "育成を始めるときの編成に入れると", '​', "アシスト効果と得意な能力が効きます。", '​', "押すと詳細")), msg ? React.createElement("div", {
+    }, React.createElement("span", {
+      className: "mm-hint msx-kp"
+    }, atab === 'rm' ? '外したモンスターは元に戻せません' : '育成には使えず編成にだけ入ります'), atab === 'rm' ? null : React.createElement(ChipButton, {
+      icon: React.createElement(GameIcon, {
+        mark: "?",
+        size: 20
+      }),
+      onClick: () => setWhyOpen(true),
+      "data-msx-assist-why-open": true
+    }, "使い道")), msg ? React.createElement("div", {
       className: "mm-hint ok"
     }, msg) : null, React.createElement("div", {
       className: "mm-ops"
@@ -278664,7 +278680,26 @@ function MsxR3Box({
         setAAsk(false);
         if (atab !== 'rm') setApick([]);
       }
-    }, "やめる"))) : null);
+    }, "やめる"))) : null, whyOpen ? React.createElement("div", {
+      className: "msx-ov msx-fade",
+      onClick: () => setWhyOpen(false)
+    }, React.createElement("div", {
+      className: "msx-sheet",
+      onClick: e => e.stopPropagation(),
+      "data-msx-assist-why-sheet": true
+    }, React.createElement("div", {
+      className: "msx-kp",
+      style: {
+        fontSize: 16,
+        fontWeight: 900
+      }
+    }, "メモリアルモンスターの使い道"), React.createElement("ul", {
+      className: "mm-whyl msx-kp"
+    }, React.createElement("li", null, "合体の親・お別れしたモンスターが残ります"), React.createElement("li", null, "育成・合体・貸し出しには使えません"), React.createElement("li", null, "育成を始めるときの編成に入れると、", '\u200b', "アシスト効果と得意な能力が効きます"), React.createElement("li", null, "外したモンスターは元に戻せません")), React.createElement("button", {
+      type: "button",
+      className: "msx-btn sub",
+      onClick: () => setWhyOpen(false)
+    }, "閉じる"))) : null);
     foot = atab === 'rm' ? React.createElement("div", {
       className: "v-ft"
     }, React.createElement("button", {
@@ -278681,9 +278716,11 @@ function MsxR3Box({
     const sortName = (MSX_MM_SORTS.find(([k]) => k === view.sort) || [])[1];
     const labelName = (MSX_MM_LABELS.find(([k]) => k === view.label) || [])[1];
     body = React.createElement(React.Fragment, null, React.createElement("div", {
-      className: "mm-tabs"
+      className: "mhg-seg mm-seg",
+      role: "group"
     }, React.createElement("button", {
       type: "button",
+      "aria-pressed": tab === 'list',
       className: tab === 'list' ? 'on' : '',
       onClick: () => {
         setTab('list');
@@ -278691,6 +278728,7 @@ function MsxR3Box({
       }
     }, "一覧"), React.createElement("button", {
       type: "button",
+      "aria-pressed": tab === 'bye',
       className: tab === 'bye' ? 'on' : '',
       onClick: () => {
         setTab('bye');
@@ -278713,18 +278751,18 @@ function MsxR3Box({
       count: list.length,
       total: box.mons.length,
       hideFull: true
-    }) : null, React.createElement("button", {
-      type: "button",
+    }) : null, React.createElement(PlateButton, {
+      thin: true,
       className: "mm-sel",
       onClick: () => setMenu('sort'),
       "data-msx-mm-sort": true
-    }, "並べ替え: ", sortName, "▼"), React.createElement("button", {
-      type: "button",
+    }, "並べ替え ", sortName, " ▾"), React.createElement(PlateButton, {
+      thin: true,
       className: "mm-sel",
       onClick: () => setMenu('label'),
       "data-msx-mm-label": true,
       "data-msx-r3-mmlabel": true
-    }, "表示: ", labelName, "▼")), React.createElement("div", {
+    }, "表示 ", labelName, " ▾")), React.createElement("div", {
       className: "mm-gridw"
     }, list.length ? React.createElement(MsxMmGrid, {
       mons: list,
@@ -279036,31 +279074,32 @@ function MsxR3Box({
 const MSX_MM_CSS = `
 .msx .mm{gap:0}
 .msx .mm-gate{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:12px;padding-top:8px}
-.msx .mm-desk{position:relative;flex:1 1 0;min-height:200px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 70% 40%,#4c3a8a 0,#1e1a36 70%);border:1px solid #3b3566}
+.msx .mm-desk{position:relative;flex:1 1 0;min-height:200px;border-radius:16px;overflow:hidden;background:#2b3a2c;border:2px solid #e9dfc3;box-shadow:0 4px 0 #4f4630}
 /* 参考 mm-02 の組み立て: 右に助手の上半身、左に吹き出し。場面の高さに上限を付けて、助手が下に寄って上が大きく空かないようにする */
-.msx .mm-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;opacity:.85}
+.msx .mm-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .msx .mm-aid{position:absolute;right:-4%;bottom:0;height:92%;width:60%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 4px 8px #0008)}
-.msx .mm-bub small.mm-bub-x{display:block;margin-top:4px;font-size:10px;font-weight:800;color:#6b7280}
 .msx .mm-bub{cursor:pointer;position:absolute;z-index:1;left:10px;top:30%;max-width:62%;background:#fff;color:#1e1b4b;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:900;line-height:1.5;box-shadow:0 4px 0 #0005}
-.msx .mm-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
-.msx .mm-card{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px;background:linear-gradient(180deg,#43307a,#2a2052);border:2px solid #fde047;border-bottom-width:5px;padding:8px 6px;text-align:center}
-.msx .mm-card .e{font-size:30px;line-height:1.1}
-.msx .mm-card b{font-size:15px;font-weight:900}
-.msx .mm-asb{grid-column:1/-1;min-height:46px;margin-top:6px;width:100%;flex-direction:column}
+.msx .mm-cards{display:flex;flex-direction:column;gap:4px;flex:none}
 .msx .mm-keep{margin-top:4px;font-size:11px;font-weight:800;color:#c7d2fe;line-height:1.5}
-.msx .mm-card small{font-size:10.5px;font-weight:800;color:#fde68a}
-/* 入口(育-159): 絵は上に収め、3つのボタンを同じ大きさで縦に(絵文字は左・名前と数は右) */
-.msx .mm-gate .mm-desk{flex:1 1 0;min-height:150px;max-height:52%}
-.msx .mm-gate .mm-cards{grid-template-columns:1fr;gap:8px}
-.msx .mm-gate .mm-card{min-height:76px;flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 16px;text-align:left}
-.msx .mm-gate .mm-card .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
-.msx .mm-gate .mm-card small{font-size:12px}
-.msx .mm-gate .mm-asb{margin-top:0}
+/* 入口の板(41-place-ui.jsx の PlaceTile)を .msx の中でも同じ形に。.msx button{padding:0} と :active{scale} に負けないように(.msx button.mhg-plate と同じ手) */
+.msx .mm-gate .mm-desk{flex:1 1 0;min-height:150px}
+.msx .mm-gate button.mhp-tile{padding:6px 10px}
+.msx .mm-gate button.mhp-tile.big{padding:8px 12px}
+.msx .mm-gate button.mhp-tile.small{padding:6px 4px;min-height:56px}
+.msx .mm-gate button.mhp-tile:enabled:active{transform:translateY(3px)}
+.msx .mm-gate button.mhp-tile:disabled{filter:grayscale(1);opacity:.55;cursor:default}
+.msx .mm-gate .mhp-row{margin-bottom:4px}
+.msx .mm-gate .mhp-tile.big .mhp-tile-pic{width:auto;min-width:56px;padding:0 6px}
+.msx .mm-pics{display:flex;align-items:flex-end;gap:2px}
+@media (max-width:359px){.msx .mm-gate .mhp-tile.small .mhp-tile-text>b{font-size:11px}.msx .mm-pics .mm-art{width:34px!important;height:34px!important}.msx .mm-gate .mhp-tile.big .mhp-tile-pic{min-width:44px;padding:0 4px}}
 .msx .mm-memo{font-size:10.5px;color:#cbd5e1;font-weight:700;line-height:1.5}
 .msx .mm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:6px}
 .msx .mm-tabs button{min-height:44px;border-radius:12px;background:#1e1a36;border:1.5px solid #4a4380;font-size:13px;font-weight:900;text-align:center}
 .msx .mm-tabs button.on{background:linear-gradient(90deg,#f472b6,#fb923c);border-color:#fde047}
+.msx .mm-seg{display:flex;width:100%;margin-top:6px}.msx .mm-seg>button{font-size:13px;font-weight:900;text-align:center}.msx .mm-seg>button[aria-pressed="true"]:active{transform:translateY(3px)}
 .msx .mm-tabs.sm{margin-top:0}.msx .mm-tabs.sm button{font-size:12px;border-radius:10px}
+.msx .mm-why{display:flex;align-items:center;gap:8px;margin-top:6px}.msx .mm-why>.mm-hint{flex:1 1 auto;min-width:0;margin-top:0;font-size:13px;color:#e2e8f0}.msx .mm-why>.mhg-chip{flex:none}@media (max-width:359px){.msx .mm-why>.mm-hint{font-size:11px}}
+.msx .mm-whyl{margin:8px 0;padding-left:18px;list-style:disc;font-size:13px;font-weight:700;line-height:1.6;color:#e2e8f0}
 .msx .mm-hint{font-size:11px;font-weight:800;color:#f9a8d4;margin-top:6px;line-height:1.4}.msx .mm-hint.ok{color:#86efac}
 .msx .mm-art{display:block;position:relative}
 .msx .mm-gridw{flex:1 1 0;min-height:0;overflow-y:auto;background:#0f0c24;border:1px solid #3b3566;border-radius:14px;padding:8px 6px;margin-top:6px}
@@ -279072,7 +279111,9 @@ const MSX_MM_CSS = `
 .msx .mm-ops>.msx-pt{flex-basis:100%}.msx .mm-ops .msx-pt-r{font-size:11.5px;border-radius:12px}
 .msx .mm-bar{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}
 .msx .mm-bar .cnt{flex:1;font-size:11px;font-weight:900;color:#e2e8f0;white-space:nowrap}.msx .mm-bar .cnt b{font-size:14px;color:#fde047}
-.msx .mm-sel{min-height:44px;border-radius:12px;background:#1e1a36;border:1.5px solid #fde047;padding:4px 10px;font-size:11.5px;font-weight:900;white-space:nowrap}
+/* 並べ替え・表示は薄い板(黄のふちは選択中の色なのでやめた・ui-rules §8) */
+.msx button.mm-sel.mhg-plate{min-height:44px;font-size:13px}
+@media (max-width:359px){.msx button.mm-sel.mhg-plate{font-size:11px}}
 .msx .mm-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .msx .mm-opts button{min-height:44px;border-radius:12px;background:#1e1a36;border:1.5px solid #4a4380;font-size:13px;font-weight:900;text-align:center}
 .msx .mm-opts button.on{border-color:#fde047;background:#3b2f0b}
