@@ -161,6 +161,18 @@ for (const d of loadDepts()) {
   ok((pat.prProblems(pr({ created_at: '2026-12-01T00:00:00Z' }), [], now, 15)[0] || {}).old === true, '⑨ patrol: 1日を超えた PR は「古い PR」にまとめること');
   ok(pat.kindOf('台帳: x') === '台帳' && pat.kindOf('追跡表: y') === '追跡表' && pat.kindOf('モンサク: z') === '改修', '⑨ patrol: 今日の PR の内訳の分け方');
 
+  // gate の「要る」は2つ(r1205-049): 印を切って先にマージ可 / マージの前に必須
+  const G = require('./review-gate');
+  const g0 = { files: 3, need: true, save: [], rank: [], feature: [], edge: [], model: 'claude-opus-5-5', final: true };
+  const post = G.format({ ...g0, mergeNeed: false, postNeed: true, flagOff: ['新しい部品を足している: x.jsx'] });
+  const pre = G.format({ ...g0, mergeNeed: true, postNeed: false, save: ['新しい保存キー mh_x'], feature: ['新しい部品を足している: x.jsx'], flagOff: [] });
+  ok(/印を切って先にマージ可/.test(post) && !/マージの前に必須/.test(post.split('\n')[0]), '⑨ gate: 新しい部品だけなら「印を切って先にマージ可」と出すこと');
+  ok(/マージの前に必須/.test(pre.split('\n')[0]) && !/先にマージ可/.test(pre), '⑨ gate: 保存データに触れたら「マージの前に必須」と出すこと');
+  const gsrc = fs.readFileSync(path.join(ROOT, 'tools', 'team', 'review-gate.js'), 'utf8');
+  ok(/const mergeNeed = save\.length \+ rank\.length \+ feature\.length > 0;/.test(gsrc) && /const postNeed = !mergeNeed && flagOff\.length > 0;/.test(gsrc), '⑨ gate: 保存データ・ランキング・値段・公開の印はマージの前に必須のままであること');
+  const ken = build(loadDepts().find(d => d.id === 'kensa'), '新機能の確認', {}).prompt;
+  ok(ken.includes('main で印を入れた状態にして確かめる'), '⑨ 依頼文(ミハリ): 先にマージ済みの新機能は main で確かめること');
+
   const idle = require('../hooks/no-idle-wait.js');
   ok(idle.idleWait('PR #8834 を作りました。CI の結果を待ちます。') && idle.idleWait('検査(run-checks)が終わるのを待って、次へ進みます') && idle.idleWait('公開の反映待ちです'), '⑨ フック: 「CI・検査・公開を待つ」で終える返事を止めること');
   ok(!idle.idleWait('検査を裏で回しました。\n裏で回し中: node tools/run-checks.js --changed\n検査の結果を待ちます') && !idle.idleWait('【報告】ミハリ待ち PR #8865\nミハリの OK を待ちます。CI は通過'), '⑨ フック: 裏で回し中・【報告】つきは止めないこと');

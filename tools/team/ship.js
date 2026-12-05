@@ -21,7 +21,8 @@
 //   ・作業ツリーに未コミットの変更がある(--ledger のときは台帳まわり以外の変更がある)
 //   ・ぶつかりの印(<<<<<<< など)が増えた行にある・台帳に表の形(| で始まる行)を足している
 //   ・main の取り込みで、中身(parts・data・資料)がぶつかった → 手で直して git add → node tools/merge-main.js --continue → もう一度 ship
-//   ・gate が「要る」で --gate-ok が無い → PR を作る所までで止まり、「ミハリ待ち」と出す(報告に PR の番号を書く)
+//   ・gate が「要る(マージの前に必須)」で --gate-ok が無い → PR を作る所までで止まり、「ミハリ待ち」と出す(報告に PR の番号を書く)
+//     gate が「要る(印を切って先にマージ可)」のときは止まらずマージし、「ミハリ確認(マージ後)」と出す(r1205-049)
 //   ・GitHub がぶつかり以外の理由でマージを断った → 出た文をそのまま窓口へ(同じ命令を繰り返さない)
 'use strict';
 const fs = require('fs');
@@ -166,8 +167,9 @@ function main() {
   if (bad.length) stop(`公開できません:\n${bad.slice(0, 6).map(b => `  ${b.file}: ${b.why} 「${b.line}」`).join('\n')}`);
 
   // gate(ミハリの確認が要るか)
-  let needKensa = false, gateText = '';
-  try { const G = require('./review-gate'); const g = G.judge({}); needKensa = !!g.mergeNeed; gateText = G.format(g); } catch (e) { needKensa = true; gateText = 'ミハリ確認: 判定できませんでした(「要る」として扱う)'; }
+  // 「要る」は2つ(r1205-049): マージの前に必須(needKensa)/印を切って先にマージ可(postKensa。マージしてから窓口へ知らせる)
+  let needKensa = false, postKensa = false, gateText = '';
+  try { const G = require('./review-gate'); const g = G.judge({}); needKensa = !!g.mergeNeed; postKensa = !!g.postNeed; gateText = G.format(g); } catch (e) { needKensa = true; gateText = 'ミハリ確認: 判定できませんでした(「要る」として扱う)'; }
   const mayMerge = !o.flags.has('--no-merge') && (!needKensa || o.val['--gate-ok']);
 
   say('① main を取り込む'); mergeMain();
@@ -177,7 +179,7 @@ function main() {
   let pr = (gh([`repos/${slug}/pulls?state=open&head=${owner}:${encodeURIComponent(branch)}`]).json || [])[0];
   if (!pr) {
     let body = o.val['--body-file'] ? fs.readFileSync(path.resolve(ROOT, o.val['--body-file']), 'utf8') : git('log', '--reverse', '--format=- %s', 'origin/main..HEAD').out.split('\n').filter(l => !/^- origin\/main を取り込む/.test(l)).slice(0, 20).join('\n');
-    if (needKensa) body += `\n\n${gateText}`;
+    if (needKensa || postKensa) body += `\n\n${gateText}`;
     const c = gh([`repos/${slug}/pulls`, '-f', `title=${o.title}`, '-f', `head=${branch}`, '-f', 'base=main', '-f', `body=${body}`]);
     if (!c.ok || !c.json || !c.json.number) stop(`PR を作れません。\n${tail(c.text, 6)}`);
     pr = c.json;
@@ -228,6 +230,7 @@ function main() {
   say('⑤ 手元を main にそろえました');
 
   if (o.flags.has('--wait-deploy')) waitDeploy(slug, merged.sha, Number(o.val['--wait-deploy']) || 20);
+  if (postKensa) say(`\n${gateText}\n\nミハリ確認(マージ後): PR #${n} は公開の印を切ったまま main に入りました。報告の1行目に「【報告】ミハリ確認(マージ後) PR #${n}」と書く(窓口がミハリへ回す。OK のあと、印を入れる小さな PR を作る)`);
   say(`\n公開: PR #${n}「${cut(o.title, 60)}」${o.val['--done'] ? `・追跡表 ${o.val['--done']} 完了` : ''}\n本番: https://aknkakykhk-maker.github.io/monhero/ (反映まで数分)`);
 }
 

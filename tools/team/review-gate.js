@@ -8,6 +8,8 @@
 //
 // 【決まり】(2026-11-11 社長「トークンを無駄に使わない仕組み」案D。本文は docs/rules/REVIEW_GATE.md)
 // ミハリの確認が要るのは、①保存データ ②ランキング・Supabase ③新機能 に関わる変更だけ。
+// 「要る」は2つ(2026-12-05 r1205-049): マージの前に必須(保存データ・ランキング・値段・公開の印を真にする)/
+//   印を切って先にマージ可(新しい部品を足しただけ。ミハリは main で確かめ、OK で印を入れる小さな PR)。
 // それ以外(表示のずれ・文言・絵の差し替え・検査や資料だけ)は、部の run-checks.js --changed が通れば公開してよい。
 // ・Edge Function(supabase/functions/)だけの変更は、マージしても本番が変わらない(本番は配ったときの固定の版を読む)ので、
 //   確かめるのは配り直しのとき。マージは止めない。
@@ -44,14 +46,14 @@ function judge({ base } = {}) {
   }
   for (const f of git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) names.set(f, 'A');
   const files = [...names.keys()].filter(f => !GENERATED.test(f));
-  const save = [], rank = [], feature = [], edge = [];
+  const save = [], rank = [], feature = [], edge = [], flagOff = [];
   let final = false;
 
   for (const f of files) {
     if (SAVE_FILES.includes(f)) save.push(`保存の土台を変えている: ${f}`);
     if (/^supabase\/migrations\//.test(f) || /^docs\/sql\//.test(f)) rank.push(`SQL(表・関数)を足している/変えている: ${f}`);
     else if (/^supabase\/functions\//.test(f)) edge.push(f);
-    if (f.startsWith(PARTS) && f.endsWith('.jsx') && names.get(f) === 'A') { feature.push(`新しい部品を足している: ${f}`); final = true; }
+    if (f.startsWith(PARTS) && f.endsWith('.jsx') && names.get(f) === 'A') { flagOff.push(`新しい部品を足している: ${f}`); final = true; }
   }
 
   // 差分の行(本体とデータだけ。増えた行・消えた行)
@@ -95,20 +97,31 @@ function judge({ base } = {}) {
   if (fl.length) { feature.push(`公開の印を真にしている: ${cut(fl[0][1].trim(), 60)}`); final = true; }
 
   // Edge Function は、マージしても本番は変わらない(本番は配ったときの固定の版を読む)。確かめるのは配り直しのとき
+  // 2026-12-05 r1205-049(社長の選択 A): 新機能は「公開の印を切ったまま」なら先にマージしてよい(本番の見た目・遊びは変わらない)。
+  //   ミハリは main で確かめ、OK で印を入れる小さな PR を出す。前は新しい部品を足しただけの大きい PR がミハリ待ちで開いたまま、
+  //   その間に main が進んで取り込み直しを繰り返した(#8865 は64分)。
+  //   マージの前に必須(mergeNeed): 保存データ・ランキング・値段・公開の印を真にする(=本番に出す)変更
+  //   先にマージ可(postNeed): 新しい部品を足しただけ(印は切ったまま)。印を真にする行が同じ PR にあれば、上のマージの前に必須になる
   const mergeNeed = save.length + rank.length + feature.length > 0;
-  const need = mergeNeed || edge.length > 0;
+  const postNeed = !mergeNeed && flagOff.length > 0;
+  const need = mergeNeed || postNeed || edge.length > 0;
   // 確認のモデル(docs/rules/MODEL_ROUTING.md): 新しい画面・公開の印 → 要所のモデルで最終確認 / 保存・ランキング → 設計のモデル / ほか → 検査のモデル
   const model = !need ? '' : final ? 'claude-opus-5-5' : (save.length || rank.length || edge.length) ? 'claude-opus-5-5' : 'claude-sonnet-5-5';
-  return { need, mergeNeed, save, rank, feature, edge, final, model, files: files.length, base: ref };
+  if (mergeNeed) { feature.push(...flagOff); flagOff.length = 0; } // マージの前に見るなら、足した部品も一緒に見る
+  return { need, mergeNeed, postNeed, save, rank, feature, flagOff, edge, final, model, files: files.length, base: ref };
 }
 
 function format(r) {
   if (!r.files) return 'ミハリ確認: 変更がありません';
   if (!r.need) return `ミハリ確認: 要らない(保存データ・ランキング・新機能に触れていない ${r.files} ファイル)。run-checks.js --changed が通れば公開してよい`;
-  const L = [r.mergeNeed ? 'ミハリ確認: 要る(マージの前に窓口へ知らせる。docs/rules/REVIEW_GATE.md)' : 'ミハリ確認: 要る(配り直しのとき。マージは進めてよい。docs/rules/REVIEW_GATE.md)'];
+  const head = r.mergeNeed ? 'ミハリ確認: 要る(マージの前に必須: 保存データ・ランキング・値段・公開の印。窓口へ知らせる。docs/rules/REVIEW_GATE.md)'
+    : r.postNeed ? 'ミハリ確認: 要る(印を切って先にマージ可: 公開の印を切ったまま=本番の見た目・遊びが変わらないならマージしてよい。マージ後に窓口へ知らせ、ミハリが main で確かめ、OK で印を入れる小さな PR を出す。docs/rules/REVIEW_GATE.md)'
+      : 'ミハリ確認: 要る(配り直しのとき。マージは進めてよい。docs/rules/REVIEW_GATE.md)';
+  const L = [head];
   for (const x of r.save) L.push(`  ・保存データ: ${x}`);
   for (const x of r.rank) L.push(`  ・ランキング/Supabase: ${x}`);
   for (const x of r.feature) L.push(`  ・新機能: ${x}`);
+  for (const x of r.flagOff || []) L.push(`  ・新機能(印を切ったまま): ${x}`);
   if (r.edge.length) L.push(`  ・Edge Function: ${r.edge.map(f => f.replace('supabase/functions/', '')).join('・')}(マージでは本番は変わらない。main に入ったら窓口へ配り直しを頼み、配ったあとに本番で確かめる)`);
   L.push(`  確認のモデル: ${r.model}${r.final ? '(新機能の公開前の最終確認・1回)' : ''}`);
   return L.join('\n');
