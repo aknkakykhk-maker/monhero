@@ -21500,7 +21500,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <RhythmModeSelectStage notes={false}/>
             {/* 見出し: 戻るは「← + 行き先」・名前だけ(英字の飾りと言い直しの1行はやめた。2026-12-05 r1205-045) */}
             <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/55 px-2 py-1 backdrop-blur-sm">
-              <button aria-label={systemRankTab?'戻る':'HOMEへ戻る'} disabled={!!battleTutorial} onClick={()=>{if(systemRankTab){setSystemRankTab(null);return;}returnToHome();}} className="flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">{systemRankTab?'戻る':'HOMEへ戻る'}</span></button>
+              <button aria-label="戻る" disabled={!!battleTutorial} onClick={()=>{if(systemRankTab){setSystemRankTab(null);return;}returnToHome();}} className="flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">{systemRankTab?'戻る':'HOMEへ戻る'}</span></button>
               <div className="min-w-0 flex-1 leading-none">
                 <b className="mhms-title block truncate text-xl font-black leading-tight tracking-wider">{systemRankTab?'ランキング':'モンヒロバトル'}</b>
               </div>
