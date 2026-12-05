@@ -65,22 +65,40 @@ const assistantLifeFindOnSlot = async (life, slot, now = Date.now(), rand = Math
     return found;
   } catch (_) { return null; }
 };
+// 札を置く枠(AluFrame)の登録。型に載せた画面(AluFrame)では、札を画面に重ねて固定せず、下のタブのすぐ上に場所を取って置く。
+//   重ねて固定すると、部屋の「話す・贈る・誘う」など下の段のボタンを覆って押せなかった(2026-12-05 タップの点検・社長「なんかボタンのタップ関係けっこうおかしくなってない？」)。
+//   いちばん新しく開いた枠だけが札を出す。枠が1つも無い画面(前の作り)は、今までどおり重ねて出す(56-assistant-life-house.jsx)
+const ASSISTANT_LIFE_FIND_FRAMES = { stack: [], subs: new Set(), seq: 0 };
+const assistantLifeFindFramesTell = () => ASSISTANT_LIFE_FIND_FRAMES.subs.forEach((f) => { try { f(); } catch (_) {} });
+const useAssistantLifeFindFrame = () => {
+  const [id] = React.useState(() => { ASSISTANT_LIFE_FIND_FRAMES.seq += 1; return ASSISTANT_LIFE_FIND_FRAMES.seq; });
+  React.useEffect(() => {
+    ASSISTANT_LIFE_FIND_FRAMES.stack.push(id); assistantLifeFindFramesTell();
+    return () => { ASSISTANT_LIFE_FIND_FRAMES.stack = ASSISTANT_LIFE_FIND_FRAMES.stack.filter((x) => x !== id); assistantLifeFindFramesTell(); };
+  }, [id]);
+  return id;
+};
 // 助手ライフの上に出す小さな札(もらった物を知らせる)。印が偽のあいだは何も出さない
-function AssistantLifeFindCard() {
+//   frameId … AluFrame の中に置くとき、その枠の番号(いちばん新しい枠のときだけ出す)。無いとき = 重ねて出す版(枠が1つも無いときだけ出す)
+function AssistantLifeFindCard({ frameId = 0 }) {
+  const [, setFrames] = React.useState(0);
+  React.useEffect(() => { const f = () => setFrames((n) => n + 1); ASSISTANT_LIFE_FIND_FRAMES.subs.add(f); return () => { ASSISTANT_LIFE_FIND_FRAMES.subs.delete(f); }; }, []);
+  const stack = ASSISTANT_LIFE_FIND_FRAMES.stack;
+  const mine = frameId ? stack[stack.length - 1] === frameId : stack.length === 0;
   const [st, setSt] = React.useState(null);
   const read = React.useCallback(async () => {
     try { if (typeof msxReleased !== 'function' || !msxReleased()) { setSt(null); return; } setSt(assistantLifeFindNorm(await storeGet(ASSISTANT_LIFE_FIND_KEY, null))); } catch (_) {}
   }, []);
   React.useEffect(() => { void read(); window.addEventListener('mh-life-find', read); return () => window.removeEventListener('mh-life-find', read); }, [read]);
   const p = st && st.pending[0];
-  if (!p) return null;
+  if (!p || !mine) return null;
   const item = typeof MSX_ITEM_BY_ID !== 'undefined' ? MSX_ITEM_BY_ID[p.item] : null;
   const who = typeof assistantById === 'function' && p.who ? assistantById(p.who) : null;
   const own = who && ASSISTANT_LIFE_FIND_LINES_BY[who.id] && ASSISTANT_LIFE_FIND_LINES_BY[who.id][p.kind];
   const lines = own && own.length ? own : (ASSISTANT_LIFE_FIND_LINES[p.kind] || ASSISTANT_LIFE_FIND_LINES.trip);
   const close = async () => { try { const n = assistantLifeFindNorm(await storeGet(ASSISTANT_LIFE_FIND_KEY, null)); n.pending = n.pending.slice(1); await storeSet(ASSISTANT_LIFE_FIND_KEY, n); setSt(n); } catch (_) {} };
   return (
-    <div data-assistant-life-find className="mx-2 mb-1 flex items-center gap-2 rounded-xl border border-amber-300/70 bg-slate-950/90 px-2.5 py-1.5">
+    <div data-assistant-life-find className={`mx-2 mb-1 ${frameId ? 'mt-1' : ''} flex items-center gap-2 rounded-xl border border-amber-300/70 bg-slate-950/90 px-2.5 py-1.5`}>
       <span className="text-[24px]" aria-hidden="true">{item ? item.e : '🎁'}</span>
       <div className="min-w-0 flex-1">
         <p className="text-[12px] font-black text-amber-100">🎁 {item ? item.name : '持ちこみアイテム'}をもらった</p>
