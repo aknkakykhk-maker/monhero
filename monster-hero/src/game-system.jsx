@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 8d8a18d09363f593
+// generated-sha256: 189a765310c4de32
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -171465,8 +171465,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
              モンスター / アシストカードのタブだった。牧場の絵(HOME の看板の原本)を主役に置き、入口は木の板にして形を分けた:
              いちばん使う2つ(大きい板・絵つき)→ 見る物(小さい板2つずつ)→ 決めておく物(紺の小さい板3つ)。
              押した先は前と同じ。板の字は短くし、読み上げと検査が使う正式な名前は aria-label に渡す。部品は 41-place-ui.jsx */
+          // 正式な名前は aria-label と、見えない字(sr-only)の両方に入れる(字で板を探す検査・道具が多い。見た目は板の短い字だけ)
           const managementLink = (shape, tone, pic, name, label, desc, onClick, rest = {}) => (
-            <PlaceTile tone={tone} shape={shape} pic={pic} label={label} sub={desc} onClick={onClick} aria-label={name} {...rest}/>
+            <PlaceTile tone={tone} shape={shape} pic={pic} label={<><span className="sr-only">{name}</span>{label}</>} sub={desc} onClick={onClick} aria-label={name} {...rest}/>
           );
           const faceImg = (id) => <img src={`images/monster-icons/face/${id}.png`} alt="" draggable={false}/>;
           const showBeat = RELEASE_FLAGS.rhythmMulti===true;
