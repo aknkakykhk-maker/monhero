@@ -55,6 +55,15 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-06 00:37", type:'update', group:'rhythm', title:'コンボの節目とフルコンボの最後の1打が光るようになりました', status:'new',
+    items:[
+      'モンヒロビートでコンボが50・100・200…に届いた瞬間、道の左右のふちを金色の光が奥へ駆け上がるようになりました。',
+      'FULL COMBO・ALL EXCELLENT・ALL MARVELOUS になる最後の1打では、ノーツを叩く線が幅いっぱいに光り、大きな光がふちを駆け上がります。',
+      '軽量モードや演出量「最小」では、これまでどおり出ません。',
+    ],
+    helpId:'rhythm-options',
+  },
+  {
     date: "2026-12-06 00:22", type:'update', group:'rhythm', title:'ノーツを取ったときの光が、取り方で形を変えるようになりました', status:'new',
     items:[
       'モンヒロビートでノーツを取ったとき、MARVELOUS は床に二重の光の輪、EXCELLENT は細い光の輪が広がるようになりました。',

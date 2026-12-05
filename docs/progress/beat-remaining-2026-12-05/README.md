@@ -42,3 +42,14 @@
 - 止め絵: `shots/shape-after-walkure-master-rings.png`(ワルキューレ MASTER 40.0〜40.25秒を 50ms ごと・判定線のまわりだけ)
 - 動画: `shape-after-walkure-master-tate.mp4`(前は `judge-after-walkure-master-tate.mp4` と同じ場面)
 - 重さ(NNRT HELL・密な30秒・CPU4倍): 1コマ平均 58.7ms(②-1 の後)→ **60.3ms**。ぶれの範囲
+
+## ①-4 始まりの止まり(作らない)
+
+- 測った: NNRT HELL の曲の頭6秒(CPU4倍)をメインスレッドの記録つきで(`data/start-nnrt-HELL.*`)。0秒目に 867ms のコマが1回あるのに、**メインスレッドに 100ms を超える仕事は1回も無い**。JS・見た目の計算で止めているのではなく、この環境で最初の絵を CPU で描くところの止まり
+- 実機の記録(調べ §6)では始まりの最大は 36〜74ms(平均 48ms)で、ふだんの1コマの2〜4倍ほど。幕の裏へ移せる JS の仕事が見つからないので、作らない
+
+## ③-2 コンボの節目とフルコンボの締め
+
+- `rhythm-mode.js` の `pushEdgeRun` / `drawEdgeRun`: コンボが **50・100・200…** に届いた瞬間、道の左右のふち(`rhythmProjectBoundary`)を判定線から奥へ金の光の筋が駆け上がる(0.8秒)。**最後の1打で FULL COMBO・ALL EXCELLENT・ALL MARVELOUS** になったときは、判定線が幅いっぱいに光り、大きな光の筋(色は金・桃紫・白)が駆け上がる(1.1秒)
+- 作り: 焼いた光の玉(③-1 の `hitOrbSprite`)を左右に9つずつ重ねて筋に見せる。その瞬間だけ1コマ最大 19回の drawImage、ふだんは 0。同時に2つまで。軽量モード・演出量「最小」(叩いた光が出ない設定)では出ない
+- 止め絵: `shots/combo-after-edge-run-fc.png`(締めの光を 0.08・0.35・0.65秒で)/ 動画: `combo-after-walkure-master-tate.mp4`(ワルキューレ MASTER 100コンボ前後)
