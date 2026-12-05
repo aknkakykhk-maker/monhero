@@ -6,8 +6,8 @@
 // この試作は、そのうち数のいちばん多い「地上の押した光」(サブレーン12本の <i data-rhythm-sublane-feedback>)を、
 // ノーツと同じ板へ、ノーツより先に描く。印が入のあいだ、12本の部品には1度も書かない(見た目の計算・層の作り直し・塗り直しが起きない)。
 //
-// ・公開の印: localStorage の mh_rhythm_stage_canvas_v1 が 'on' のときだけ(既定は切)。デバッグ画面の
-//   「動く物を1枚の板へ描く(試作)」で切り替える。試作のあいだは Sheriruth の HELL だけに効く(RHYTHM_STAGE_CANVAS_PROTO)
+// ・公開の印: localStorage の mh_rhythm_stage_canvas_v1。既定(未設定)は入・全曲(2026-12-06 から)。デバッグ画面の
+//   「動く物を1枚の板へ描く」で「切」を選ぶと 'off' が入り、前の描き方に戻る
 // ・戻し方: 印を切にする(次の演奏から前の描き方)。板の用意に失敗したときも、その演奏は自動で前の描き方に戻る
 // ・変えない物: 入力・判定・音・譜面・流れの速さ・保存・ランキング。光の形・色・濃さ・消え方は CSS の決まりを写した(下の表)
 //
@@ -19,15 +19,17 @@
 //   押せている帯の道(data-rhythm-trace-off) … opacity:0・animation:none(付いたらすぐ 0。外れたら光り始めからやり直し)
 //   軽量モード … transition・animation なし(付いたら濃さそのまま・消えたらすぐ 0)
 const RHYTHM_STAGE_CANVAS_KEY='mh_rhythm_stage_canvas_v1';
-const rhythmStageCanvasPreference=()=>{try{if(typeof localStorage==='undefined')return '';const v=localStorage.getItem(RHYTHM_STAGE_CANVAS_KEY);return v==='on'?v:'';}catch{return '';}};
+// 2026-12-06 社長「デバッグじゃなくて実装して みんなの声聞きたい」(台帳 r1205-070 追記2): 全員・全曲で既定を入にした。
+// 保存値は '' (未設定=既定=入)/ 'on'(入)/ 'off'(切)。キーの名前と 'on' の意味は前と同じ。前の版の「既定(切)」はキーを消していたので、
+// その人も未設定として入になる。'off' は今回足した値(デバッグ画面で「切」を選んだ人だけ)
+const rhythmStageCanvasPreference=()=>{try{if(typeof localStorage==='undefined')return '';const v=localStorage.getItem(RHYTHM_STAGE_CANVAS_KEY);return v==='on'||v==='off'?v:'';}catch{return '';}};
 const rhythmStageCanvasSetPreference=value=>{
-  const next=value==='on'?'on':'';
+  const next=value==='on'||value==='off'?value:'';
   try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_STAGE_CANVAS_KEY,next);else localStorage.removeItem(RHYTHM_STAGE_CANVAS_KEY);}}catch{}
   return next;
 };
-// 試作のあいだ効かせる曲と難易度(社長の実機で前と比べる1曲)。全曲へ広げるときはこの絞りを外す
-const RHYTHM_STAGE_CANVAS_PROTO=Object.freeze({songId:'sheriruth',difficultyId:'HELL'});
-const rhythmStageCanvasWanted=(songId,difficultyId)=>rhythmStageCanvasPreference()==='on'&&String(songId||'')===RHYTHM_STAGE_CANVAS_PROTO.songId&&String(difficultyId||'')===RHYTHM_STAGE_CANVAS_PROTO.difficultyId;
+// 試作のあいだは Sheriruth HELL だけに絞っていた。2026-12-06 に絞りを外し、全曲・全難易度で使う(切は 'off' のときだけ)
+const rhythmStageCanvasWanted=()=>rhythmStageCanvasPreference()!=='off';
 // CSS の ease-out(cubic-bezier(0,0,.58,1))は、30-rhythm-play.jsx の rhythmStageEaseOut(時間の割合 → 進み)を使う
 // 光の色の定義(RHYTHM_LANE_PRESS_GRADIENT。上から下への linear-gradient)から、色と位置(0〜1)の並びを作る。
 // 位置は「N%」か「calc(100% - var(--名前,既定) ± N%)」。変数の値は vars(名前 → 文字)から引く。読めない形が1つでもあれば null(→ 前の描き方に戻る)。

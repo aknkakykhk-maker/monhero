@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 92f4aac8751f2774
+// source-sha256: e054f2499aebdec0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -44530,13 +44530,13 @@ const rhythmStageCanvasPreference = () => {
   try {
     if (typeof localStorage === 'undefined') return '';
     const v = localStorage.getItem(RHYTHM_STAGE_CANVAS_KEY);
-    return v === 'on' ? v : '';
+    return v === 'on' || v === 'off' ? v : '';
   } catch {
     return '';
   }
 };
 const rhythmStageCanvasSetPreference = value => {
-  const next = value === 'on' ? 'on' : '';
+  const next = value === 'on' || value === 'off' ? value : '';
   try {
     if (typeof localStorage !== 'undefined') {
       if (next) localStorage.setItem(RHYTHM_STAGE_CANVAS_KEY, next);else localStorage.removeItem(RHYTHM_STAGE_CANVAS_KEY);
@@ -44544,11 +44544,7 @@ const rhythmStageCanvasSetPreference = value => {
   } catch {}
   return next;
 };
-const RHYTHM_STAGE_CANVAS_PROTO = Object.freeze({
-  songId: 'sheriruth',
-  difficultyId: 'HELL'
-});
-const rhythmStageCanvasWanted = (songId, difficultyId) => rhythmStageCanvasPreference() === 'on' && String(songId || '') === RHYTHM_STAGE_CANVAS_PROTO.songId && String(difficultyId || '') === RHYTHM_STAGE_CANVAS_PROTO.difficultyId;
+const rhythmStageCanvasWanted = () => rhythmStageCanvasPreference() !== 'off';
 const rhythmStageParseGradient = (text, vars = {}) => {
   const m = /^linear-gradient\(\s*to bottom\s*,(.*)\)\s*$/.exec(String(text || ''));
   if (!m) return null;
@@ -48240,7 +48236,7 @@ const RhythmTapTest = ({
   monstersRef.current = monsters;
   const monsterSignature = monsters.map(m => m ? `${m.baseId}|${m.imageUrl}|${JSON.stringify(m.colors || null)}` : '-').join(',');
   const canvasNotes = useState(() => rhythmCanvasNotesActive(RELEASE_FLAGS.rhythmCanvasNotes))[0];
-  const stageCanvas = useState(() => canvasNotes && !debugPlay && !tutorial && !calibrating && rhythmStageCanvasWanted(song?.songId, difficulty?.id))[0];
+  const stageCanvas = useState(() => canvasNotes && !debugPlay && !tutorial && !calibrating && rhythmStageCanvasWanted())[0];
   const stageIdleRef = useRef(null);
   useEffect(() => {
     RHYTHM_STAGE_CANVAS.start(stageCanvas, () => {
@@ -359559,11 +359555,11 @@ function MonsterHeroGame() {
       className: "mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"
     }, React.createElement("h3", {
       className: "text-xs font-black text-cyan-200"
-    }, "動く物を1枚の板へ描く（試作）"), React.createElement("p", {
+    }, "動く物を1枚の板へ描く"), React.createElement("p", {
       className: "mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80"
-    }, "「入」は、指で押した道の光を、画面の部品ではなくノーツと同じ板へ描きます（見た目は同じ）。試作のあいだは Sheriruth の HELL だけに効きます。既定は切です。次の演奏から効きます。"), React.createElement("div", {
+    }, "「入」は、指で押した道の光を、画面の部品ではなくノーツと同じ板へ描きます（見た目は同じ）。全曲に効きます。既定は入です（2026-12-06 から）。「切」で前の描き方に戻ります。次の演奏から効きます。"), React.createElement("div", {
       className: "mt-2 flex gap-2"
-    }, [['', '既定（切）'], ['on', '入']].map(([value, label]) => React.createElement("button", {
+    }, [['', '既定（入）'], ['on', '入'], ['off', '切']].map(([value, label]) => React.createElement("button", {
       key: value || 'default',
       type: "button",
       "data-rhythm-stage-canvas-pref": value || 'default',
