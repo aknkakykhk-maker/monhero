@@ -97,7 +97,7 @@ function MsxScenarioSelect({ value, onBack, onNext, ctx }) {
         {sc.cast.center ? <img className="who c" src={mon(sc.cast.center)} alt=""/> : null}
         <div className="scn-tx">
           <div className="scn-ti"><b data-t={sc.name}>{sc.name}</b></div>
-          <div className="scn-goal">めざすは <b>{sc.badge}</b></div>
+          <div className="scn-goal">目指すは <b>{sc.badge}</b></div>
         </div>
         <div className="scn-dt">
           {many ? <div>{MSX_STORIES.map((x, i) => <i key={x.id} className={i === idx ? '' : 'off'}/>)}</div> : null}

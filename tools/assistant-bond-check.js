@@ -294,7 +294,8 @@ check('親密度はContextで配る',
 check('吹き出しは渡されたLvと助手でセリフを選ぶ',
   has('pickAssistantLine(scene, condition, bond.level, who.id)'));
 check('セリフの{name}を呼び方へ置き換えて出す',
-  has('const text = assistantSpeakText(line || shown?.t || who.greeting || \'\', bond.name, bond.level, bond.callStyle, who.id);'));
+  // ヘルプの吹き出しを助手ごとの口調にしたとき(#8851)、先頭に「選んでいる助手の言い直し lineByOwn」が入った。置き換えは同じ
+  has('const text = assistantSpeakText(lineByOwn || line || shown?.t || who.greeting || \'\', bond.name, bond.level, bond.callStyle, who.id);'));
 check('画面側はこれまでどおり scene を渡すだけ',
   !/<AssistantBubble[^>]*bondLevel=/.test(source));
 for (const [key, wired] of Object.entries({
@@ -465,7 +466,9 @@ check('助手を切り替えても、もう片方の仲良し度に触れない'
   has('const chooseAssistant = useCallback((id) => {')
     && !/chooseAssistant[\s\S]{0,400}setAssistantBonds\(\{\}\)/.test(source));
 check('吹き出しへ、いま選んでいる助手を配る',
-  has('assistantId: selectedAssistantId,') && has('const activeId = assistantId || sceneDef?.assistantId || bond.assistantId || null;'));
+  // #8851 から、選んでいる助手(wantedId)の文が無いヘルプの頁だけ、みゅあの文をみゅあの顔で出す。それ以外は選んでいる助手が話す
+  has('assistantId: selectedAssistantId,') && has('const wantedId = assistantId || sceneDef?.assistantId || bond.assistantId || null;')
+    && has("const activeId = (lineBy && line && !lineByOwn) ? 'mua' : wantedId;"));
 check('プロフィールから助手を変更できる',
   has('const [showAssistantPicker, setShowAssistantPicker] = useState(false);')
     && has('いっしょに遊ぶ助手'));
