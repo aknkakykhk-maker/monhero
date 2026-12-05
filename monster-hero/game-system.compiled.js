@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b6a26b016482938a
+// source-sha256: 6be5f7f357749a48
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -198210,6 +198210,7 @@ const XMAS_NOVEL_FLOOR_SPOTS = Object.freeze({
   pantry: ['C2-2', 'C2-3', 'C4-3', 'C5-M'],
   backdoor: ['C2-3', 'C2-5', 'C3-4'],
   hall2: ['C1-M', 'C2-1', 'C3-M'],
+  rooms: ['C1-2', 'C1-3', 'C1-4', 'C1-5', 'C1-6', 'C1-M'],
   kuroha: ['C1-M', 'C2-M', 'C2-4'],
   shirase: ['C4-M', 'C5-5'],
   locked: ['C1-4', 'C3-M', 'C4-1'],
@@ -198258,7 +198259,8 @@ const XmasNovelFloorRoom = ({
   id,
   hideIfOff,
   vertical,
-  vx = 0
+  vx = 0,
+  small
 }) => {
   if (!on && hideIfOff) return null;
   const cx = x + w / 2 + (vertical ? vx : 0);
@@ -198284,8 +198286,8 @@ const XmasNovelFloorRoom = ({
   }, ch))) : React.createElement(React.Fragment, null, String(label).split('\n').map((ln, i, a) => React.createElement("text", {
     key: i,
     x: cx,
-    y: (sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * 14,
-    className: "lb",
+    y: (sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * (small ? 13 : 14),
+    className: small ? 'lb nm' : 'lb',
     textAnchor: "middle"
   }, ln)), sub && React.createElement("text", {
     x: cx,
@@ -198633,110 +198635,118 @@ const XmasNovelFloorUpper = ({
   height: "168",
   className: "wall"
 }), React.createElement("rect", {
-  x: "18",
+  x: "74",
   y: "78",
   width: "248",
   height: "30",
-  className: k.hall2 ? 'cor' : 'rm off',
+  className: k.hall2 || k.rooms ? 'cor' : 'rm off',
   "data-xmas-novel-floor-room": "hall2"
-}), k.hall2 ? React.createElement("text", {
-  x: "120",
+}), k.hall2 || k.rooms ? React.createElement("text", {
+  x: "200",
   y: "97",
   className: "lb",
   textAnchor: "middle"
 }, "2階の廊下") : React.createElement("text", {
-  x: "120",
+  x: "200",
   y: "99",
   className: "q",
   textAnchor: "middle"
 }, "？"), React.createElement(XmasNovelFloorRoom, {
-  id: "r-n1",
-  x: 18,
-  y: 14,
-  w: 62,
-  h: 64,
-  on: k.hall2,
-  label: "客室"
-}), React.createElement(XmasNovelFloorRoom, {
   id: "dora",
-  x: 80,
+  x: 74,
   y: 14,
-  w: 62,
+  w: 56,
   h: 64,
-  on: k.hall2,
-  label: k.dora ? 'ドラの\n部屋' : '客室',
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms || k.dora ? 'ドラ' : '客室',
   sub: k.dora && k.passage ? '暖炉' : ''
 }), React.createElement(XmasNovelFloorRoom, {
-  id: "kyuko",
-  x: 142,
-  y: 14,
-  w: 62,
-  h: 64,
-  on: k.hall2,
-  label: k.kyuko ? 'きゅうこの\n部屋' : '客室'
-}), React.createElement(XmasNovelFloorRoom, {
   id: "kuroha",
-  x: 204,
+  x: 130,
   y: 14,
-  w: 62,
+  w: 56,
   h: 64,
-  on: k.hall2,
-  label: k.kuroha ? '黒羽の\n部屋' : '客室'
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.kuroha ? '黒羽' : '客室'
 }), React.createElement(XmasNovelFloorRoom, {
-  id: "r-s1",
-  x: 58,
-  y: 108,
-  w: 62,
-  h: 74,
-  on: k.hall2,
-  label: "客室"
+  id: "atsu",
+  x: 186,
+  y: 14,
+  w: 68,
+  h: 64,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'あつ\nソラシド' : '客室'
 }), React.createElement(XmasNovelFloorRoom, {
-  id: "r-s2",
-  x: 120,
+  id: "myua",
+  x: 254,
+  y: 14,
+  w: 68,
+  h: 64,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'みゅあ\nももすけ' : '客室'
+}), (k.hall2 || k.rooms) && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
+  x: 78,
+  y: 112,
+  w: 26,
+  h: 20,
+  n: 4,
+  horiz: true
+}), React.createElement("text", {
+  x: "91",
+  y: "146",
+  className: "sb",
+  textAnchor: "middle"
+}, "裏の"), React.createElement("text", {
+  x: "91",
+  y: "157",
+  className: "sb",
+  textAnchor: "middle"
+}, "階段")), React.createElement(XmasNovelFloorRoom, {
+  id: "kyuko",
+  x: 108,
   y: 108,
-  w: 58,
+  w: 70,
   h: 74,
-  on: k.hall2,
-  label: "客室"
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'きゅうこ\nえるびん' : '客室'
 }), React.createElement(XmasNovelFloorRoom, {
   id: "shirase",
   x: 178,
   y: 108,
-  w: 50,
+  w: 58,
   h: 74,
-  on: k.hall2,
-  label: k.shirase ? '白瀬の\n部屋' : '客室'
-}), k.hall2 && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
-  x: 22,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.shirase ? '白瀬' : '客室'
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "kiki",
+  x: 236,
+  y: 108,
+  w: 52,
+  h: 74,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'きき' : '客室',
+  sub: k.rooms ? '小さな部屋' : ''
+}), (k.hall2 || k.rooms) && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
+  x: 292,
   y: 112,
-  w: 32,
-  h: 20,
-  n: 5,
-  horiz: true
-}), React.createElement("text", {
-  x: "38",
-  y: "146",
-  className: "sb",
-  textAnchor: "middle"
-}, "裏の階段"), React.createElement("text", {
-  x: "38",
-  y: "158",
-  className: "sb",
-  textAnchor: "middle"
-}, "(台所へ)")), k.hall2 && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
-  x: 232,
-  y: 112,
-  w: 30,
+  w: 26,
   h: 66,
   n: 7
 }), React.createElement("text", {
-  x: "247",
+  x: "322",
   y: "194",
   className: "sb",
-  textAnchor: "middle"
+  textAnchor: "end"
 }, "大きな階段(ホールへ)")), React.createElement(XmasNovelFloorRoom, {
   id: "locked",
-  x: 266,
+  x: 18,
   y: 14,
   w: 56,
   h: 168,
@@ -198744,7 +198754,7 @@ const XmasNovelFloorUpper = ({
   label: "開かずの部屋",
   vertical: true
 }), k.locked && React.createElement("rect", {
-  x: "262",
+  x: "70",
   y: "84",
   width: "8",
   height: "18",
@@ -198755,7 +198765,7 @@ const XmasNovelFloorUpper = ({
   d: "M24 18 L258 18",
   className: "pass"
 }), k.dora && React.createElement(XmasNovelFloorNode, {
-  x: 111,
+  x: 102,
   y: 18
 }), React.createElement("path", {
   d: "M252 18 L252 8",
@@ -198877,10 +198887,20 @@ const XMAS_NOVEL_FLOOR_NOTES = Object.freeze([{
   name: '2階の廊下',
   text: '客室の扉が並ぶ。上がり口は大きな階段と裏の階段'
 }, {
+  on: 'rooms',
+  floor: '2階',
+  name: '部屋割り',
+  text: 'あつとソラシド、みゅあとももすけ、きゅうことえるびんは2人部屋。ききは階段のそばの小さな部屋、ドラは1人部屋'
+}, {
+  on: 'rooms',
+  floor: '館',
+  name: '館の人',
+  text: 'イチーカともちまるは館で働く人。客室の部屋割りには入っていない'
+}, {
   on: 'locked',
   floor: '2階',
   name: '開かずの部屋',
-  text: '2階の奥。イチーカが鍵を持つ'
+  text: '2階の廊下のつきあたり。イチーカが鍵を持つ'
 }, {
   on: 'lockedIn',
   floor: '2階',
@@ -198987,7 +199007,7 @@ const XmasNovelFloor = ({
     "data-xmas-novel-floor-hidden": hidden
   }, "まだ伏せてある所が、あと", hidden, "つ"), React.createElement("p", {
     className: "mh-nvf-foot"
-  }, typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋割りは目安です') : '部屋の広さ・向き・部屋割りは目安です'))));
+  }, typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋の並びは目安です') : '部屋の広さ・向き・部屋の並びは目安です'))));
 };
 const XMAS_NOVEL_FLOOR_CSS = `
 .mh-nvf { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #e2d9c4; animation: mh-nv-fade .2s ease both;
@@ -199013,6 +199033,7 @@ const XMAS_NOVEL_FLOOR_CSS = `
 .mh-nvf-svg .rm.off { fill: rgba(0,0,0,.28); stroke: #5d5140; stroke-dasharray: 3 3; }
 .mh-nvf-svg .cor { fill: rgba(232,214,170,.1); stroke: #9c8a66; stroke-width: 1.1; }
 .mh-nvf-svg .lb { fill: #eee3c8; font-size: 12px; font-weight: 800; }
+.mh-nvf-svg .lb.nm { font-size: 10.5px; }
 .mh-nvf-svg .sb { fill: #b9ab8c; font-size: 9px; }
 .mh-nvf-svg .out { fill: #d7e2ea; font-size: 10.5px; font-weight: 700; }
 .mh-nvf-svg .q { fill: #6d604c; font-size: 16px; font-weight: 900; }
