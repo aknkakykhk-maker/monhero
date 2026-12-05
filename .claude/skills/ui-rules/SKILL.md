@@ -1,6 +1,6 @@
 ---
 name: ui-rules
-description: 見た目の決まり — the game-wide look-and-feel rules for モンスターヒーロー. Use this BEFORE building or fixing ANY screen, window, card list, button row, result/celebration scene or assistant-specific UI in monster-hero/src/parts/*.jsx — i.e. whenever the work touches 画面 / 見た目 / レイアウト / ボタン / 札 / 一覧 / 窓(モーダル) / 余白 / 字の大きさ / 色 / 立ち絵・顔・寝姿 / 育成完了などのお祝い / 助手ごとの見た目, or when the president says 統一感がない / 手抜き / はみ出し / 見づらい / バランスが悪い. Gives the screen skeleton, the button kinds and sizes, the card/border/radius/shadow set, the spacing and font-size ladder, color roles, icon+text alignment, art sizes, "every card shows the same fields", fit-in-frame text rules, 320px-wide rules, the celebration scene recipe, how assistants may differ, and a final check table to run before showing a screen.
+description: 見た目の決まり — the game-wide look-and-feel rules for モンスターヒーロー. Use this BEFORE building or fixing ANY screen, window, card list, button row, result/celebration scene or assistant-specific UI in monster-hero/src/parts/*.jsx — i.e. whenever the work touches 画面 / 見た目 / レイアウト / ボタン / 札 / 一覧 / 窓(モーダル) / 余白 / 字の大きさ / 色 / 立ち絵・顔・寝姿 / 育成完了などのお祝い / 助手ごとの見た目, or when the president says 統一感がない / 手抜き / はみ出し / 見づらい / バランスが悪い / AIっぽい. Includes the 'no AI-made look' pillar (art as the hero, fewer words and decorations, contrast in size; no rows of identical cards, no decorative emoji, no gradients/glow everywhere). Gives the screen skeleton, the button kinds and sizes, the card/border/radius/shadow set, the spacing and font-size ladder, color roles, icon+text alignment, art sizes, "every card shows the same fields", fit-in-frame text rules, 320px-wide rules, the celebration scene recipe, how assistants may differ, and a final check table to run before showing a screen.
 ---
 
 # 見た目の決まり(ゲーム全体)
@@ -14,11 +14,52 @@ description: 見た目の決まり — the game-wide look-and-feel rules for モ
 
 新しい値・新しい部品は作らない。**下の表にある段と部品から選ぶ。** 表に無い物が要るときは、先に窓口へ知らせてこの表に足す。
 
-## 0. 考え方(3つだけ)
+## 0. 考え方(4つ)
 
 1. **同じ役の物は、同じ形・同じ場所・同じ大きさ。** 「戻る」「決める」「札」「窓」は画面ごとに作らない
 2. **中身で形を変えない。** 名前を付けた子だけ1行増える・固有の力がある助手だけ欄が増える、を作らない(欄は全員に出し、無いときは「—」「なし」)
 3. **いちばん小さい画面(320×568)で先に組む。** 字は枠の中に必ず収め、収まらない言葉は短く言い換える
+4. **AI が作ったような見た目にしない。** 絵を主役にし、字と飾りを減らし、メリハリを付ける(§0b)
+
+## 0b. AIっぽさをなくす(柱)
+
+2026-12-05 社長「見た目のスキル作るのにいま作られてる見た目もAIっぽさをなくすようにしてほしい」(r1205-021 追記1)。
+**そろえるだけでは足りない。** 段と部品をそろえた上で、下の「AIっぽい所」を作らない・見つけたら置きかえる。
+
+### いまの画面にある「AIっぽい所」と、置きかえ方
+
+数は 2026-12-05 の `src/parts/*.jsx` を数えた物。止め絵は [`EXAMPLES.md`](EXAMPLES.md)。
+
+| # | AIっぽい所 | いまの実物 | 置きかえる決まり |
+| --- | --- | --- | --- |
+| 1 | **同じ形の札の羅列**(線のアイコン + 題 + 説明 + 「›」の行が縦に並ぶだけ) | 神殿(8行)・設定・M/B管理・マーケットの入口。どれも業務アプリの設定画面に見える | 入口は**その場所の絵**を札の主役にする(HOME の看板 `images/home/facility-*.webp` と同じ考え)。いちばん使う1〜2つを大きく、残りを小さく。行のままでよいのは、設定のような本当の一覧だけ |
+| 2 | **どの画面も同じ紺〜紫の地 + 薄いふち** | 紺・紫の地の指定が約 1,300 か所。神殿・マーケット・ランキング・助手ライフ・モンサクが同じ色に見える | 場所ごとに**その場所の絵と色**を持たせる。上に場面の絵を敷く(モンサクの `.v-scene`・助手の家の断面図)。色は絵とキャラから取る(助手の差し色・HOME の雪と金)。地の紺はそのままでよいが、画面のどこか1か所に「その場所だけの物」を置く |
+| 3 | **グラデーションの多用** | 約 1,270 か所。札の地・帯・タブ・印まで。桃→橙の丸いボタンが 38 か所 | グラデーションは**主ボタンと見せ場だけ**。札の地・帯・タブ・印は単色。ボタンは光らせず「板」にする(ふち + 下の濃いべた影 3〜4px)。このゲームの味は、バトルのカードの金の板(`--mh-plate`)・モンサクの判子の字(`.v-stamp` の縁取り)・題字のロゴ |
+| 4 | **どこも光る影(glow)** | 約 740 か所 | §4 のとおり、選択中と見せ場だけ |
+| 5 | **意味のない絵文字**(アイコン代わり・見出しの飾り) | 💗 149・✨ 132・🏆 113・💬 91 か所。見出しの頭の ✨ 🏆、ボタンの 👀 💬 🎁 🎵、タブの 🏡 🗺 🤝 | **ゲームに絵がある物は絵を使う**(通貨・アイテム `images/items`・モンスターの顔 `monster-icons`・助手の顔・施設の絵)。絵文字は「決まった記号」だけ(能力の ❤️🏋️📖🎯👣🛡️ など、どの画面でも同じ意味の物)。見出しの頭に飾りの絵文字を付けない。1行に1つまで・字の途中や後ろに置かない |
+| 6 | **説明文が長い・題の言い直し** | モンサクのランキングの頭(2行半の説明)・神殿の「合体 / 2体のマスモンを合体して新しい個体へつなぐ」・町の場所の窓の3行 | 画面に出す説明は**1行(全角 20 字くらい)まで**。題で分かることは書かない。残りは「?」の窓かヘルプへ。助手に言わせられることは吹き出し1つに |
+| 7 | **中身の無い飾り**(英字の小さなラベル・情報の無い帯・区切りの記号) | 英字の飾り 45 か所(`WHERE · CAFE`・`TODAY`・`BATTLE MODE`・`RHYTHM RESULT`)。見出しの「✦」 | 情報を持たない帯・ラベル・記号は置かない。英字の題字はバトル・モンヒロビートの入口の題だけ(§5) |
+| 8 | **操作の説明を字で書く** | 「押すと詳細が開く」(黄の全幅の帯)・「タップで詳しく ›」・「左右にスワイプして…」 | 形で分からせる(ボタンの形・「›」・はみ出して見える次の札)。字で書くなら注(11px)で1か所だけ。主ボタンの見た目にしない |
+| 9 | **メリハリが無い**(全部が同じ大きさ・同じ強さ) | 設定・神殿・助手ライフの部屋の下半分。数字も題も同じ太さ | 1画面に**主役を1つ**決める(絵か数字)。主役は画面の高さの 1/3 以上、ほかは小さく静かに。大きい物の隣は余白を取る |
+| 10 | **絵が小さい・無い** | 助手の部屋(主役が場面の 1/3)・0件の画面(絵文字 🐾 📭 だけ) | キャラとモンスターの絵を大きく使う。0件のときも助手の顔と一言(`ScreenEmpty` の上に吹き出し) |
+
+### このゲームの「手作りの味」(ここから取る)
+
+新しい飾りを考える前に、すでにある物を使う。
+
+- **HOME の町の絵と絵の看板**(施設ごとの絵が入口) — 入口の手本
+- **モンサクの題字のロゴ・場面の絵・大きな判子の字**(「大成功」)・**育成完了の濃い帯と金ふちの札**
+- **バトルのカードの板**(金・赤・青・緑・紫の板と名前の飾り線)・**MFバトルカードの実物のカード**
+- **助手の家の断面図**(部屋に助手がいるのが見える)・**助手の立ち絵と顔**(8人 × 表情)
+- **助手の吹き出し**(差し色のふち・その子の口調) — 説明は地の文でなく助手に言わせる
+
+### 作るときの順
+
+1. この画面の**主役は何か**(絵・数字・選ぶ物)を1つ決める
+2. 主役を大きく置き、まわりに余白を取る
+3. 字を削る(題・値・ボタンだけ残るまで。説明は1行)
+4. 飾り(絵文字・グラデーション・光・帯・英字)を全部外してから、要る物だけ戻す
+5. 最後に §1〜§14 の段と部品に乗っているか見る
 
 ## 1. 画面の系統と部品(ここから選ぶ)
 
@@ -243,6 +284,9 @@ description: 見た目の決まり — the game-wide look-and-feel rules for モ
 | 13 | 助手・タブを替えても、同じ物が同じ位置。先頭から出る | ききだけ途中から出る |
 | 14 | 言葉の途中で折れていない | 「気合いを入/れる」 |
 | 15 | 見せ場(お祝い)は §11 の形 | 小さな1行に評価が埋もれる |
+| 16 | 主役(絵か数字)が1つあり、大きい。同じ形の行が並ぶだけになっていない | 線のアイコン + 題 + 説明 + › が8行 |
+| 17 | 飾りの絵文字・グラデーション・英字のラベル・情報の無い帯が無い。絵がある物は絵 | 見出しの頭の ✨・`WHERE · CAFE` |
+| 18 | 説明は1行まで。操作の説明を字で書いていない | 「押すと詳細が開く」の帯・2行半の説明 |
 
 撮る道具(止め絵は `SHOT_DIR=<フォルダ>` などで出す。使い方は各道具の先頭):
 
