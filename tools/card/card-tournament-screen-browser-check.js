@@ -2,7 +2,7 @@
 // MFバトルカード大会の画面(99-card-tournament.jsx)を、偽物の表の答えで実際のブラウザに描いて確かめる(2026-10-30 ルールくん・大会 PR3)
 //
 //   node tools/card/card-tournament-screen-browser-check.js
-//   SHOT_DIR=<フォルダ> を付けると、画面ごとの写真を残す
+//   SHOT_DIR=<フォルダ> を付けると、画面ごとの写真を残す(SHOT_W・SHOT_H で大きさ。既定 390×844)
 //
 //   ゲームを開いたあと、大会の画面(CardTournament)だけを、ゲームの上に重ねて描く(本物の Supabase には行かない)
 //   ① 受付中: 日程・登録したデッキ・「このデッキでエントリーする」→ エントリーの関数に鍵つきで頼む → 「エントリーしています」と取り消し
@@ -60,7 +60,7 @@ const doneEntries = [ent(0, { id: 'me', name: '検査ブリーダー', mine: tru
   let browser;
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const page = await browser.newPage({ viewport: { width: Number(process.env.SHOT_W) || 390, height: Number(process.env.SHOT_H) || 844 } });
     page.on('pageerror', (e) => errors.push(String(e)));
     let tours = [tourEntry];
     let entered = false;
