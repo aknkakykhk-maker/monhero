@@ -1,0 +1,63 @@
+いちばん密な30秒: 98.0〜128.0秒 215ノーツ
+演奏: nnrt HELL ノーツ 664 / 描き方 2d / ♪ LIVE START NNRT HELL Lv.78 タップでとばす G →F 0 BEST 0 HELL Lv.78 ♪ NNRT ♥ 1000 Ⅱ 0:
+  長い仕事(40ms超・メインスレッド): 123回 合計6666ms / いちばん重い中身ごとの回数: v8.callFunction×52 / Layout×37 / JS:tick×17 / Commit×13 / JS:?×3 / V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS×1
+    145ms: Layout 50, v8.callFunction 26, JS:? 17, Commit 14
+    113ms: Layout 43, v8.callFunction 15, JS:? 13, JS:tick 11
+    101ms: JS:? 28, v8.callFunction 24, JS:tick 13, Layout 10
+    100ms: v8.callFunction 48, UpdateLayoutTree 12, Layout 11, Commit 8
+    96ms: Layout 20, v8.callFunction 18, Commit 13, JS:? 11
+    84ms: Layout 22, v8.callFunction 17, JS:? 15, Commit 8
+    84ms: Layout 17, v8.callFunction 16, JS:? 9, JS:tick 9
+    84ms: v8.callFunction 23, Layout 15, JS:tick 12, Commit 10
+    78ms: Layout 21, JS:tick 13, v8.callFunction 12, Commit 10
+    75ms: v8.callFunction 20, Commit 13, Layout 11, JS:tick 7
+  配置の計算: 318回 合計2114ms(1回 6.6ms) / うち JS が途中で読んで起こした回 34 / やり直した部品 1回平均 17個(全体 425個)
+    読んで起こした所: 15回 179ms rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < evaluatePosition@rhythm-mode.js:4510
+    読んで起こした所: 12回 37ms rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < pointOf@:32
+    読んで起こした所: 2回 31ms rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < evaluatePosition@rhythm-mode.js:4530
+    読んで起こした所: 1回 20ms rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < dispatchTapProbe@rhythm-mode.js:4911
+    読んで起こした所: 1回 15ms rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < inputAreaRect@game-system.compiled.js:50737
+    読んで起こした所: 3回 12ms onTouchStart@game-system.compiled.js:50885 < eval@:29 < go@:29
+  配置の起点(深さ・大きさ): depth1 390x844 ×318 2114ms
+  配置をやり直させた書き換えの上位:
+    323 B class='block text-[26px] font-black leading-none tracking-wide text-white' | Style changed | 
+    228 #text | Text changed | Fc@react-dom.production.min.js:220 < Fi@react-dom.production.min.js:173
+    217 #text | Text changed | rhythmHudSetText@game-system.compiled.js:46093 < (無名)@game-system.compiled.js:45984
+    215 I class='absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-300' | Style changed | 
+    90 #text | Style changed | 
+    70 B class='block text-[26px] font-black leading-none tracking-wide text-white' | Added to layout | 
+    65 #text | Text changed | rhythmHudSetText@game-system.compiled.js:46093 < (無名)@game-system.compiled.js:46161
+    54 B class='block text-[26px] font-black leading-none tracking-wide text-white' | Removed from layout | 
+    41 B class='block font-black leading-none tabular-nums text-white' | Style changed | 
+    34 #text | Added to layout | 
+    28 #text | Text changed | rhythmSetText@game-system.compiled.js:46233 < tick@game-system.compiled.js:49797
+    22 #text | Text changed | rhythmHudSetText@game-system.compiled.js:46093 < (無名)@game-system.compiled.js:46153
+    20 #text | Removed from layout | Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:171
+    16 B | Removed from layout | Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:171
+    16 DIV | Removed from layout | Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:171
+    16 B class='block text-[26px] font-black leading-none tracking-wide text-white' | Removed from layout | rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266
+  ブラウザの記録(28秒・実時間1秒あたりの ms・自分の時間):
+    [CrRendererMain] 合計970ms/秒: Commit 286.2 / FunctionCall 244.7 / v8.callFunction 122.8 / Layout 75.5 / RunTask 68.8 / UpdateLayoutTree 59.9 / Layerize 38.7 / PrePaint 23.1 / EventDispatch 16.6 / Paint 16 / FireAnimationFrame 3.6 / TimerFire 2.9 / UpdateLayer 2.8 / PaintImage 2.1
+    [VizCompositorThread] 合計331ms/秒: RunTask 330.5
+    [ThreadPoolForegroundWorker] 合計38ms/秒: RasterTask 32.8 / V8.GC_MC_BACKGROUND_MARKING 4.5
+    [Compositor] 合計37ms/秒: RunTask 36.9
+    [ThreadPoolForegroundWorker] 合計36ms/秒: RasterTask 29.9 / V8.GC_MC_BACKGROUND_MARKING 4.4
+    [ThreadPoolForegroundWorker] 合計6ms/秒: V8.GC_MC_BACKGROUND_MARKING 3.6 / V8.GC_MC_BACKGROUND_SWEEPING 1.2
+  0〜0秒 忙しさ97ms GC0ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    4 querySelector ← load@rm:99034
+    3 set textContent ← draw@compiled:49052 < step@compiled:49111
+    2 querySelector ← scan@rhythm-geometry-calibration.js:221 < MutationObserver.observe.childList@rhythm-geometry-calibration.js:237
+    1 querySelector ← load@rhythm-geometry-calibration.js:305
+    1 querySelector ← scan@rm:98974
+  描く命令: 2D 297.0回/コマ・WebGL 0.0回/コマ(1257コマ)
+nnrt HELL CPU4倍 390x844 ノーツ664 描き方2d
+  見た目の計算 スタイル116ms/秒・配置23ms/秒 / JS 336ms/秒 / メインスレッドの仕事 957ms/秒
+  1コマ: 1152コマ 平均26.0ms 95%50.1 99%83.3 最長183.3ms 33ms超137 50ms超67
+  密度上位(1秒9ノーツ以上)の33ms超の割合 12.0% / それ以外 11.9%
+  描いたノーツ 平均12.9/コマ 最大24 / 忙しさ 65ms/秒 GC 0.0ms/秒
+  ヒープ 227.5→153.2MB (最小153.2 最大246.6)
+  判定のずれ(絶対値) 平均11.6ms 95%24.5 最大178.8 MISS5 / 時計 止まり0.1% 最大飛び171.2ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 11.9%
+  重い秒の上位: 124s(33超10・最長117・密度7・描7.6) 123s(33超9・最長83・密度9・描12.5) 116s(33超8・最長183・密度6・描10.8) 112s(33超8・最長67・密度11・描13.7) 100s(33超7・最長100・密度5・描14.5) 114s(33超7・最長67・密度8・描17.2) 115s(33超6・最長83・密度9・描12.6) 111s(33超6・最長67・密度10・描18.8)
+  自分の時間の上位: draw@game-system.compiled.js:49051 18ms / tone@rhythm-mode.js:3614 8ms / querySelector@:-1 7ms / (無名)@rhythm-mode.js:93960 5ms / fetch@:-1 4ms / (無名)@rhythm-mode.js:31 4ms / (無名)@game-system.compiled.js:64827 3ms / set textContent@:-1 3ms
