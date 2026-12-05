@@ -313,7 +313,7 @@ const SHORT = 'audio/se-awakened-moo-apocalypse.mp3'; // 7秒ほどの音(検査
       const later = await bgmNow();
       check('⑦ 投了したら並びは止まり、そのあと並びの曲へ戻らない', !['__pl_a', '__pl_b'].includes(afterQuit.bgm) && !['__pl_a', '__pl_b'].includes(later.bgm), JSON.stringify({ afterQuit, later }));
       // もう一度: 並びをまた始める
-      await page.getByRole('button', { name: 'もう一度' }).click(); await page.click('[data-card-deck-pick-go]'); // 対戦の前のデッキ選び
+      await page.getByRole('button', { name: 'もう1度' }).click(); await page.click('[data-card-deck-pick-go]'); // 対戦の前のデッキ選び
       await page.waitForSelector('[data-card-vs], [data-card-battle]', { timeout: 20000 });
       const again = await waitBgm((k) => k === '__pl_a' || k === '__pl_b', 8000);
       check('⑦ 「もう一度」で並びをまた始める', !!again, String(again));
