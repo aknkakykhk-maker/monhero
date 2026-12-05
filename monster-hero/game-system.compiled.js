@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3270a75dad5ea69d
+// source-sha256: 0c7fdbcbe04c3626
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8901,10 +8901,16 @@ const Audio_ = (() => {
     "audio/se-bt-blade-1.mp3": "97cf36993d66",
     "audio/se-bt-blade-2.mp3": "e8e24a090a2a",
     "audio/se-bt-blade-3.mp3": "391510f19a72",
+    "audio/se-bt-card-pick.mp3": "0430ecc6a8e0",
+    "audio/se-bt-card-play.mp3": "048c7759e14c",
+    "audio/se-bt-crit.mp3": "34ff242e5f7a",
     "audio/se-bt-elec-charge.mp3": "6fa9e08ca759",
     "audio/se-bt-fire-cast.mp3": "cd93a7217155",
     "audio/se-bt-fire-hit.mp3": "6d3207260486",
+    "audio/se-bt-guard.mp3": "4974ffcaffb4",
     "audio/se-bt-jab.mp3": "9fcad22b6e85",
+    "audio/se-bt-ko.mp3": "6ced2b52421f",
+    "audio/se-bt-lose.mp3": "6dc96144e777",
     "audio/se-bt-magic-cast.mp3": "0d6f9290459c",
     "audio/se-bt-magic-hit.mp3": "723033baf76a",
     "audio/se-bt-punch.mp3": "1665e058142a",
@@ -34865,7 +34871,13 @@ const BATTLE_FX_RENEW_SE = Object.freeze({
   blade2: 'audio/se-bt-blade-2.mp3',
   blade3: 'audio/se-bt-blade-3.mp3',
   elecCharge: 'audio/se-bt-elec-charge.mp3',
-  thunder: 'audio/se-bt-thunder.mp3'
+  thunder: 'audio/se-bt-thunder.mp3',
+  ko: 'audio/se-bt-ko.mp3',
+  crit: 'audio/se-bt-crit.mp3',
+  lose: 'audio/se-bt-lose.mp3',
+  cardPick: 'audio/se-bt-card-pick.mp3',
+  cardPlay: 'audio/se-bt-card-play.mp3',
+  guard: 'audio/se-bt-guard.mp3'
 });
 const BATTLE_FX_RENEW = Object.freeze({
   punch: {
@@ -35149,6 +35161,58 @@ const BattleFxRenewLayer = ({
     }
   }, React.createElement("style", null, BATTLE_FX_RENEW_CSS + (spec.hide ? `${spec.hide}{display:none !important}` : '')), out), document.body);
 };
+const battleFxRenewUiSe = name => {
+  if (!battleFxRenewOn() || typeof Audio_ === 'undefined' || !Audio_.playSeFile) return false;
+  const src = BATTLE_FX_RENEW_SE[name];
+  if (!src) return false;
+  try {
+    Audio_.playSeFile(src);
+  } catch (e) {}
+  return true;
+};
+const BattleFxRenewKoBurst = () => {
+  const [pos, setPos] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const el = typeof document !== 'undefined' ? document.querySelector('[data-attack-target]') : null;
+    if (!el) {
+      setPos(null);
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    setPos({
+      x: r.left + r.width / 2,
+      y: r.top + r.height / 2,
+      w: Math.max(90, Math.min(r.width, 170))
+    });
+  }, []);
+  if (!pos) return null;
+  return React.createElement("div", {
+    "data-battle-fx-renew": "ko",
+    "aria-hidden": "true",
+    className: "fixed inset-0 pointer-events-none overflow-hidden",
+    style: {
+      zIndex: 68000
+    }
+  }, React.createElement("style", null, BATTLE_FX_RENEW_CSS + `[data-btfx-ko-ring]{position:absolute;border-radius:50%;border:4px solid rgba(254,240,138,.95);box-shadow:0 0 14px rgba(251,191,36,.9);opacity:0;animation:btfxKoRing 520ms ease-out 40ms forwards}
+@keyframes btfxKoRing{0%{opacity:0;transform:scale(.3)}20%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+@media (prefers-reduced-motion: reduce){[data-btfx-ko-ring]{display:none}}`), React.createElement("i", {
+    "data-btfx-ko-ring": true,
+    style: {
+      left: pos.x - pos.w / 2,
+      top: pos.y - pos.w / 2,
+      width: pos.w,
+      height: pos.w
+    }
+  }), React.createElement(BattleFxRenewSprite, {
+    k: "toon-star",
+    x: pos.x,
+    y: pos.y,
+    size: pos.w * 1.9,
+    delay: 0,
+    dur: 560,
+    rot: 8
+  }));
+};
 const BATTLE_FEEL_STOP_MS = Object.freeze({
   normal: 50,
   crit: 110,
@@ -35324,8 +35388,9 @@ function BattleHitFeel({
       });
     };
     if (tier === 'crit') {
+      const renewOn = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
       if (richOn) {
-        flash('width:4000px;height:4000px;margin-left:-2000px;margin-top:-2000px;background:#fff;', .42, 150);
+        if (renewOn) flash('width:240px;height:240px;margin-left:-120px;margin-top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(254,240,138,.85) 0%,rgba(251,191,36,.35) 40%,rgba(251,191,36,0) 70%);', .8, 200);else flash('width:4000px;height:4000px;margin-left:-2000px;margin-top:-2000px;background:#fff;', .42, 150);
         burst('#fde047', 12, 80);
       }
       ring('#fde047', 80, 2.6);
@@ -71640,7 +71705,7 @@ const EnemyDefeatFx = ({
     key: fx.key,
     "data-enemy-defeat-fx": true,
     "aria-hidden": "true"
-  }, React.createElement("div", {
+  }, typeof battleFxRenewOn === 'function' && battleFxRenewOn() ? React.createElement(BattleFxRenewKoBurst, null) : React.createElement("div", {
     className: "mh-defeat-flash"
   }), React.createElement("div", {
     className: `mh-waveintro mh-defeat${fx.boss ? ' mh-defeat-boss' : ''}`
@@ -89884,6 +89949,9 @@ function GameOverScreen({
   runResultActionOnce,
   score
 }) {
+  React.useEffect(() => {
+    if (typeof battleFxRenewUiSe === 'function') battleFxRenewUiSe('lose');
+  }, []);
   return React.createElement("div", {
     className: "mh-game-over-screen fixed inset-0 flex flex-col items-center text-center",
     style: {
@@ -89950,6 +90018,9 @@ function GaveUpScreen({
   runResultActionOnce,
   score
 }) {
+  React.useEffect(() => {
+    if (typeof battleFxRenewUiSe === 'function') battleFxRenewUiSe('lose');
+  }, []);
   return React.createElement("div", {
     className: "mh-game-over-screen fixed inset-0 flex flex-col items-center text-center",
     style: {
@@ -328015,7 +328086,7 @@ function MonsterHeroGame() {
     return boost > 1 ? Math.max(0, Math.round(base / boost)) : base;
   }, []);
   const specialMoveImpact = useCallback(() => {
-    Audio_.se.crit();
+    battleFxRenewUiSe('crit') || Audio_.se.crit();
     setTimeout(() => triggerShake(true), battleMs(240));
   }, [battleMs, triggerShake]);
   const battleWait = useCallback(baseMs => {
@@ -343821,7 +343892,7 @@ function MonsterHeroGame() {
       const remainingGuts = guts - selectedCards.reduce((acc, idx) => acc + selectedCardGuts(idx), 0);
       const isSelectable = (tacticsMode ? usable.length > 0 : remainingGuts >= curGuts) && actionUsed < cardLimit;
       if (isSelectable) {
-        Audio_.se.card();
+        if (!battleFxRenewUiSe('cardPick')) Audio_.se.card();
         setSelectedCards(p => [...p, i]);
         focus(c);
         if (tacticsMode && usable.length === 1) {
@@ -343849,7 +343920,7 @@ function MonsterHeroGame() {
       setFocusedCard(null);
       return;
     }
-    Audio_.se.card();
+    if (!battleFxRenewUiSe('cardPlay')) Audio_.se.card();
     if (wasSelected) {
       setSelectedCards(p => p.filter(x => x !== cardIndex));
       setCardAssignments(p => {
@@ -343907,7 +343978,7 @@ function MonsterHeroGame() {
             return;
           }
         }
-        Audio_.se.card();
+        if (!battleFxRenewUiSe('cardPlay')) Audio_.se.card();
         setSelectedCards(p => [...p, cardIndex]);
         setCardAssignments(p => ({
           ...p,
@@ -343928,7 +343999,7 @@ function MonsterHeroGame() {
             return;
           }
         }
-        Audio_.se.card();
+        if (!battleFxRenewUiSe('cardPlay')) Audio_.se.card();
         setCardAssignments(p => ({
           ...p,
           [cardIndex]: slotIdx
@@ -344281,6 +344352,7 @@ function MonsterHeroGame() {
       boss: wave >= 10,
       key: Date.now()
     });
+    battleFxRenewUiSe('ko');
     if ((!autoBattleRef.current || bgmArrangement.autoVictoryJingle === 'on') && !(runBackgroundAllowedRef.current && (isXmasQuietScreen(gameStateNowRef.current) || isCardRunScreen(gameStateNowRef.current)))) Audio_.playJingle('victory');
     const totalWaveDamage = waveDamageAtDefeat(currentWaveDamageRef.current, currentWaveDamage, damage);
     const waveMult = 1.0 + wave * 0.1;
@@ -344608,7 +344680,7 @@ function MonsterHeroGame() {
           const big = fxSkill !== 'rush';
           setTimeout(() => {
             triggerShake(big);
-            if (big) Audio_.se.crit();
+            if (big) battleFxRenewUiSe('crit') || Audio_.se.crit();
           }, hitAt);
         }
         await battleWait(fxMs);
@@ -344856,7 +344928,7 @@ function MonsterHeroGame() {
               });
               showGuardImpact(impact);
               setGuardFx(true);
-              Audio_.se.guard();
+              if (!battleFxRenewUiSe('guard')) Audio_.se.guard();
               triggerShake();
               await battleWait(450);
               setGuardFx(false);
@@ -344897,7 +344969,7 @@ function MonsterHeroGame() {
           const diff = rushGuard ? rushGuard.taken > 0 ? -rushGuard.taken : rushGuard.saved : guardValue - incomingBeforeTurnReduction;
           showGuardImpact(Object.fromEntries(slots.map((s, i) => [i, s]).filter(([, s]) => s).map(([i]) => [i, diff < 0 ? 'break' : 'block'])));
           setGuardFx(true);
-          Audio_.se.guard();
+          if (!battleFxRenewUiSe('guard')) Audio_.se.guard();
           triggerShake();
           await battleWait(550);
           setGuardFx(false);
@@ -345408,20 +345480,20 @@ function MonsterHeroGame() {
       monName: mon && (mon.masuName || mon.name) || 'ハム'
     });
     if (tier === 'cross') {
-      Audio_.se.crit();
+      battleFxRenewUiSe('crit') || Audio_.se.crit();
       triggerShake(false);
     } else if (tier === 'full') {
       Audio_.se.special();
       triggerShake(true);
-      setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.22));
+      setTimeout(() => battleFxRenewUiSe('crit') || Audio_.se.crit(), Math.round(ms * 0.22));
     } else {
       Audio_.se.special();
       triggerShake(true);
       setTimeout(() => {
-        Audio_.se.crit();
+        battleFxRenewUiSe('crit') || Audio_.se.crit();
         triggerShake(true);
       }, Math.round(ms * 0.28));
-      setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.36));
+      setTimeout(() => battleFxRenewUiSe('crit') || Audio_.se.crit(), Math.round(ms * 0.36));
     }
     hamCounterFxDoneRef.current = resolve;
     hamCounterFxTimerRef.current = setTimeout(skipHamCounterFx, ms);
@@ -345959,7 +346031,7 @@ function MonsterHeroGame() {
         }
       }
       if (card.type === 'guard') {
-        Audio_.se.guard();
+        if (!battleFxRenewUiSe('guard')) Audio_.se.guard();
         guardTypeInTurn = 'guard';
         currentTurnGuardFlat += GUARD_EVOLUTION[guardLevel].flat * effMul;
         currentTurnGuardMult += GUARD_EVOLUTION[guardLevel].mult * effMul;
@@ -346790,8 +346862,8 @@ function MonsterHeroGame() {
                     charge: false
                   } : {})
                 }, slots[animSlot]?.id), battleMs)) {
-                  if (hit.isCrit) Audio_.se.crit();
-                } else if (hit.isCrit) Audio_.se.crit();else Audio_.se.attack();
+                  if (hit.isCrit) battleFxRenewUiSe('crit') || Audio_.se.crit();
+                } else if (hit.isCrit) battleFxRenewUiSe('crit') || Audio_.se.crit();else Audio_.se.attack();
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion === 'pandoraDualThunder' ? 900 : motion === 'arkHolyRain' ? ARK_HOLY_RAIN_MOTION_MS : motion === 'miaSongNotes' ? MIA_SONG_NOTES_MOTION_MS : motion === 'floatStab' ? 650 : motion === 'waterBurst' ? WATER_BURST_MOTION_MS : 450));
               }
             }

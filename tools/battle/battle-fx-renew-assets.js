@@ -35,7 +35,7 @@ const SHEETS = [
   { id: 'thunder-ball', note: '金の雷がはじける(雷撃の当たり・ライガー)', seq: { pattern: 'opengameart/2d-spell-effects/lighteningball_1_20_%d.png', from: 1, to: 20, step: 1 }, cell: 104, h: 120, tint: { r: 255, g: 236, b: 120 }, alpha: 1.15 },
 ];
 
-// ---- 音 ---- src: 素材(se-library 内)・at/dur: 切り出し(秒)・fadeIn/fadeOut(秒)・lufs: 目標(既定 -18)・pitch: 半音
+// ---- 音 ---- src: 素材(se-library 内)・at/dur: 切り出し(秒)・fadeIn/fadeOut(秒)・lufs: 目標(既定 -18)・peak: ピークの上限(既定 -1 dB。操作音は小さめ)・pitch: 半音
 const SOUNDS = [
   { id: 'jab', note: '軽い拳(1発目)', src: 'opengameart/thwack-sounds/thwack-03.wav' },
   { id: 'punch', note: '重い拳(2発目)', src: 'opengameart/thwack-sounds/thwack-06.wav' },
@@ -48,6 +48,13 @@ const SOUNDS = [
   { id: 'blade-2', note: '刃で斬る(2)', src: 'opengameart/80-cc0-rpg-sfx/blade_02.ogg' },
   { id: 'blade-3', note: '刃で斬る(3)', src: 'opengameart/80-cc0-rpg-sfx/blade_03.ogg' },
   { id: 'elec-charge', note: '電気を溜める', src: 'opengameart/electricity-game-sound-pack/chargestart.ogg', dur: 0.75, fadeIn: 0.04, fadeOut: 0.25 },
+  // 勝ち負け・操作音(ステップ2・社長「勝ち負けの演出・操作音も新しく」)
+  { id: 'ko', note: '敵を倒した瞬間に砕ける', src: 'opengameart/75-cc0-breaking-falling-hit-sfx/bfh1_breaking_01.ogg', dur: 1.0, fadeOut: 0.4 },
+  { id: 'crit', note: '会心の決めの音', src: 'opengameart/85-short-music-jingles/jingles_HIT00.ogg', peak: -6 },
+  { id: 'lose', note: '負け・リタイアの下がる音', src: 'opengameart/85-short-music-jingles/jingles_SAX02.ogg', lufs: -20 },
+  { id: 'card-pick', note: 'カードを選ぶ', src: 'opengameart/card-game-sounds/draw.wav', peak: -9 },
+  { id: 'card-play', note: 'カードを出す', src: 'opengameart/card-game-sounds/playcard.wav', peak: -7 },
+  { id: 'guard', note: '盾で受ける', src: 'opengameart/10-impactshield-blocks/impact.2.ogg', dur: 0.45, fadeOut: 0.15 },
   { id: 'thunder', note: '雷が落ちる', src: 'opengameart/electricity-game-sound-pack/hit.ogg', dur: 0.95, fadeOut: 0.4 },
 ];
 
@@ -147,7 +154,7 @@ const buildSound = (spec) => {
   ffmpeg([...cut, '-i', src, '-vn', '-map_metadata', '-1', '-ac', '2', '-ar', '44100', ...(filters.length ? ['-af', filters.join(',')] : []), '-c:a', 'pcm_s16le', tmp]);
   const m = measure(tmp);
   const target = Number.isFinite(spec.lufs) ? spec.lufs : -18;
-  const byPeak = -1 - (Number.isFinite(m.tp) ? m.tp : -1);
+  const byPeak = (Number.isFinite(spec.peak) ? spec.peak : -1) - (Number.isFinite(m.tp) ? m.tp : -1);
   const gain = m.dur >= 0.4 && Number.isFinite(m.i) ? Math.min(target - m.i, byPeak) : byPeak;
   ffmpeg(['-i', tmp, '-map_metadata', '-1', '-af', `volume=${gain.toFixed(2)}dB`, '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '192k', '-id3v2_version', '0', '-write_xing', '1', seOut(spec.id)]);
   fs.unlinkSync(tmp);
