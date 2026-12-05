@@ -1164,7 +1164,7 @@ function MonsterHeroGame() {
   // 効果音と、少し遅れて(動きが敵に届くころ)画面を大きく揺らす。見た目だけで待ち時間は足さない。
   // 閃光・衝撃の輪・暗転・技名の帯は 24-battle-fx.jsx の SpecialMoveFx が出す
   const specialMoveImpact = useCallback(() => {
-    Audio_.se.crit();
+    (battleFxRenewUiSe('crit')||Audio_.se.crit());
     setTimeout(() => triggerShake(true), battleMs(240));
   }, [battleMs, triggerShake]);
   // ★待ちは「そのランのもの」。片付けられたあとに目を覚ました待ちは、そこで止まる。
@@ -14525,7 +14525,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       // ★併用できないEXを使った子は tacticsUsableSlots が外すので、ここで別に見なくてよい
       const isSelectable=(tacticsMode?usable.length>0:remainingGuts>=curGuts) && actionUsed<cardLimit;
       if(isSelectable){
-        Audio_.se.card();
+        if(!battleFxRenewUiSe('cardPick')) Audio_.se.card();
         setSelectedCards(p=>[...p,i]);
         focus(c);
         // 使える子が1体しかいないときは選ぶ手間を省く(WAVE1は勇者モンだけなので毎回これになる)
@@ -14542,7 +14542,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const c=hand[cardIndex]; if(!c||discardCards.includes(cardIndex)) { setFocusedCard(null); return; }
     const wasSelected=selectedCards.includes(cardIndex);
     if(actionUsed-(wasSelected?1:0)>=cardLimit){ setFocusedCard(null); return; }
-    Audio_.se.card();
+    if(!battleFxRenewUiSe('cardPlay')) Audio_.se.card();
     if(wasSelected){
       setSelectedCards(p=>p.filter(x=>x!==cardIndex));
       setCardAssignments(p=>{const n={...p}; delete n[cardIndex]; return n;});
@@ -14582,7 +14582,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(remainingGuts<curGuts){ setFocusedCard(null); return; }
           if(assignedCount>=maxUses){ setFocusedCard(null); return; }
         }
-        Audio_.se.card();
+        if(!battleFxRenewUiSe('cardPlay')) Audio_.se.card();
         setSelectedCards(p=>[...p,cardIndex]);
         setCardAssignments(p=>({...p,[cardIndex]:slotIdx}));
         setPendingCard(null);
@@ -14595,7 +14595,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const otherGuts=selectedCards.filter(idx=>idx!==cardIndex).reduce((sum,idx)=>sum+selectedCardGuts(idx),0);
           if(otherGuts+getCardGuts(c,slotIdx)>guts){ setFocusedCard(null); return; }
         }
-        Audio_.se.card();
+        if(!battleFxRenewUiSe('cardPlay')) Audio_.se.card();
         setCardAssignments(p=>({...p,[cardIndex]:slotIdx}));
         if(pendingCard===cardIndex) setPendingCard(null);
         setFocusedCard(null);
@@ -14944,6 +14944,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // 倒した瞬間に閃光と敵が消える動き(data-enemy-down)。「VICTORY!」は敵が消えたあとに出す(70-bootstrap の .mh-defeat の delay)。
     // 待ち時間は、消える0.6秒＋VICTORY!の1秒に合わせる
     if(defeatFxOn) setDefeatFx({name:enemy?.name||'敵',boss:wave>=10,key:Date.now()});
+    battleFxRenewUiSe('ko'); // 一新の演出(公開の印が入っているときだけ鳴る)
     // 裏クイックがクリスマスのイベントページ・事件簿で回っているあいだは鳴らさない(ジングルは曲を止めるので、事件簿の曲が途切れる・r1126-072)
     //   MFバトルカードの画面で裏の周回が回っているあいだも鳴らさない(ジングルがカードの曲を止める・台帳 r1126-101 追記2)
     if ((!autoBattleRef.current || bgmArrangement.autoVictoryJingle === 'on') && !(runBackgroundAllowedRef.current && (isXmasQuietScreen(gameStateNowRef.current) || isCardRunScreen(gameStateNowRef.current)))) Audio_.playJingle('victory');
@@ -15279,7 +15280,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         if(fxKind==='moo') {
           // 動きを持つムーは、技が当たる瞬間に揺らす(はじめに揺らすと、溜めのあいだに揺れが終わってしまう)
           if (movieShown) setTimeout(()=>triggerShake(true), battleMs(Math.round(fxMs*0.12)));
-          else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) setTimeout(()=>triggerShake(true), battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill))));
+          else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) {
+            // 黒いサンタは技の強さで揺れを分ける(瞬黒撃・X’マスプレデターは大きく・ほかは小さく・超宝屁と準備は揺らさない。2026-12-05 社長「最後のひび割れが全部同じだね」)
+            const sk = tacticsEnemyHitShake(motionEnemyId, fxSkill);
+            if (sk !== 'none') setTimeout(()=>triggerShake(sk !== 'small'), battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill))));
+          }
           else triggerShake(true);
         }
         // ★ムー以外の敵の大技(連撃・貫通・必殺技・全体攻撃)も、当たる瞬間に画面を揺らして音を重ねる
@@ -15288,7 +15293,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         if(fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
           const hitAt = battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill)));
           const big = fxSkill!=='rush';
-          setTimeout(()=>{ triggerShake(big); if(big) Audio_.se.crit(); }, hitAt);
+          setTimeout(()=>{ triggerShake(big); if(big) (battleFxRenewUiSe('crit')||Audio_.se.crit()); }, hitAt);
         }
         await battleWait(fxMs);
         setEnemyAttackAnim(false);
@@ -15541,7 +15546,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               const impact={};
               Object.entries(slotFx).forEach(([key,fx])=>{ if(fx?.guard) impact[key]=(Number(fx.dmg)||0)>0?'break':'block'; });
               showGuardImpact(impact);
-              setGuardFx(true); Audio_.se.guard(); triggerShake(); await battleWait(450); setGuardFx(false);
+              setGuardFx(true); if(!battleFxRenewUiSe('guard')) Audio_.se.guard(); triggerShake(); await battleWait(450); setGuardFx(false);
             }
             currentHp=commitTacticsUnits(units);
             // ★減ったぶん・受け止めたぶん・戻ったぶんは、**枠ごとに出している**ので
@@ -15579,7 +15584,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const diff=rushGuard?(rushGuard.taken>0?-rushGuard.taken:rushGuard.saved):guardValue-incomingBeforeTurnReduction;
           // キーンと弾くガード演出。既存5モードのガードはパーティ全体なので、全員の枠のバリアに結果を出す
           showGuardImpact(Object.fromEntries(slots.map((s, i) => [i, s]).filter(([, s]) => s).map(([i]) => [i, diff<0?'break':'block'])));
-          setGuardFx(true); Audio_.se.guard(); triggerShake();
+          setGuardFx(true); if(!battleFxRenewUiSe('guard')) Audio_.se.guard(); triggerShake();
           await battleWait(550); setGuardFx(false);
           if (diff<0) { const fd=applyImmediateTakenReduction(Math.abs(diff)); const remainingHp=calculateRemainingHp(currentHp,fd); currentHp=remainingHp; addPopup(`貫通! -${fd}`,'hero','text-pink-600 text-3xl font-black drop-shadow-lg'); setHp(remainingHp); await battleWait(1000); }
           else { const gGain=Math.floor(diff*0.1); currentHp=Math.min(liveEffectiveMaxHp(),currentHp+diff); setHp(currentHp);
@@ -15998,9 +16003,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     if (hamCounterFxDoneRef.current) skipHamCounterFx();
     setHamCounterFx({ key: Date.now(), tier, name: fx.name, mult: fx.mult, counter: fx.counter, slotIndex: slotIdx, ms,
       monId: mon && mon.id, imgUrl: mon && mon.imgUrl, colors: mon && mon.colors, monName: (mon && (mon.masuName || mon.name)) || 'ハム' });
-    if (tier === 'cross') { Audio_.se.crit(); triggerShake(false); }
-    else if (tier === 'full') { Audio_.se.special(); triggerShake(true); setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.22)); }
-    else { Audio_.se.special(); triggerShake(true); setTimeout(() => { Audio_.se.crit(); triggerShake(true); }, Math.round(ms * 0.28)); setTimeout(() => Audio_.se.crit(), Math.round(ms * 0.36)); }
+    if (tier === 'cross') { (battleFxRenewUiSe('crit')||Audio_.se.crit()); triggerShake(false); }
+    else if (tier === 'full') { Audio_.se.special(); triggerShake(true); setTimeout(() => (battleFxRenewUiSe('crit')||Audio_.se.crit()), Math.round(ms * 0.22)); }
+    else { Audio_.se.special(); triggerShake(true); setTimeout(() => { (battleFxRenewUiSe('crit')||Audio_.se.crit()); triggerShake(true); }, Math.round(ms * 0.28)); setTimeout(() => (battleFxRenewUiSe('crit')||Audio_.se.crit()), Math.round(ms * 0.36)); }
     hamCounterFxDoneRef.current = resolve;
     hamCounterFxTimerRef.current = setTimeout(skipHamCounterFx, ms);
     // クロスは見せるだけで待たない(文字と揺れは時間で消える)
@@ -16409,7 +16414,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           }
         }
       }
-      if (card.type==='guard') { Audio_.se.guard(); guardTypeInTurn='guard'; currentTurnGuardFlat+=GUARD_EVOLUTION[guardLevel].flat*effMul; currentTurnGuardMult+=GUARD_EVOLUTION[guardLevel].mult*effMul; addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*effMul,GUARD_EVOLUTION[guardLevel].mult*effMul,guardCardWeight(card)); }
+      if (card.type==='guard') { if(!battleFxRenewUiSe('guard')) Audio_.se.guard(); guardTypeInTurn='guard'; currentTurnGuardFlat+=GUARD_EVOLUTION[guardLevel].flat*effMul; currentTurnGuardMult+=GUARD_EVOLUTION[guardLevel].mult*effMul; addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*effMul,GUARD_EVOLUTION[guardLevel].mult*effMul,guardCardWeight(card)); }
       else if (card.type==='weak_guard') { if(guardTypeInTurn!=='guard') guardTypeInTurn='weak_guard'; currentTurnGuardFlat+=(GUARD_EVOLUTION[guardLevel].flat*0.5*effMul); currentTurnGuardMult+=(GUARD_EVOLUTION[guardLevel].mult*0.5*effMul); addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*0.5*effMul,GUARD_EVOLUTION[guardLevel].mult*0.5*effMul,guardCardWeight(card)); }
       // 払うのは「使う子」。新モード以外は今までどおりパーティのガッツから引く
       const cardCost=getCardGuts(card,slotIdx);
@@ -16884,7 +16889,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 triggerShake();
                 await battleWait(130);
               }else{
-                Audio_.se.zanSlash(); // ザン/エイキの既存SEと尺は変えない
+                // ザンは一新した刃の音3つ(24-battle-fx-renew.jsx)。エイキは今までの音。尺は変えない
+                if(!battleFxRenewPlaySe(battleFxRenewKindOf({zanCombo:true, sakura: hitMotion==='eikiSakuraCombo'}, slots[animSlot]?.id), battleMs)) Audio_.se.zanSlash();
                 await battleWait(hitMotion==='eikiSakuraCombo'?500:320);
               }
               }
@@ -16928,11 +16934,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if(hit.isUnique){
               // 固有技: タメ(下に沈む)は全モンスター共通→その後は専用モーションがあればそちらへ、なければ敵に向かって突進
               setAttackAnim({slotIndex: animSlot, charge:true});
-              Audio_.se.special();
+              // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす。ほかは今までどおり
+              if(!battleFxRenewPlaySe(battleFxRenewKindOf({charge:true}, slots[animSlot]?.id, hit.skillName), battleMs)) Audio_.se.special();
               await battleWait(650);
               const isKenshiTwin=motion==='kenshiTwinBlade';
               setAttackAnim({slotIndex: animSlot, charge:false, motion, twinBlade:isKenshiTwin, sakura: motion==='eikiSakuraCombo', skillName: hit.skillName});
-              specialMoveImpact();
+              // 一新した技は録音の音(爪・雷)で鳴らし、揺れだけ今までどおり入れる
+              if(battleFxRenewPlaySe(battleFxRenewKindOf({charge:false, motion, skillName: hit.skillName}, slots[animSlot]?.id), battleMs)) setTimeout(()=>triggerShake(true), battleMs(240));
+              else specialMoveImpact();
               if(isKenshiTwin){
                 await battleWait(135); Audio_.se.zanSlash();
                 await battleWait(180); Audio_.se.zanSlash();
@@ -16950,7 +16959,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 await battleWait(115); triggerShake();
                 await battleWait(130);
               }else{
-                if(hit.isSpecial) Audio_.se.special(); else if(hit.isCrit) Audio_.se.crit(); else Audio_.se.attack();
+                // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす(会心はその上に今までの会心の音も重ねる)。ほかは今までどおり
+                if(hit.isSpecial) Audio_.se.special();
+                else if(battleFxRenewPlaySe(battleFxRenewKindOf({motion, skillName: themeHit.skillName, ...(themeHit.isUnique?{charge:false}:{})}, slots[animSlot]?.id), battleMs)) { if(hit.isCrit) (battleFxRenewUiSe('crit')||Audio_.se.crit()); }
+                else if(hit.isCrit) (battleFxRenewUiSe('crit')||Audio_.se.crit()); else Audio_.se.attack();
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion==='pandoraDualThunder'?900:(motion==='arkHolyRain'?ARK_HOLY_RAIN_MOTION_MS:(motion==='miaSongNotes'?MIA_SONG_NOTES_MOTION_MS:(motion==='floatStab'?650:(motion==='waterBurst'?WATER_BURST_MOTION_MS:450))))));
               }
             }

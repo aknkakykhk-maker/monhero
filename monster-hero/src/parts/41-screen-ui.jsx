@@ -1231,7 +1231,8 @@ const EnemyDefeatFx = ({ fx }) => {
   if (!fx) return null;
   return (
     <div key={fx.key} data-enemy-defeat-fx aria-hidden="true">
-      <div className="mh-defeat-flash"/>
+      {/* 一新の演出(24-battle-fx-renew.jsx)が入っているときは、画面全体の白い光のかわりに敵の上ではじける */}
+      {typeof battleFxRenewOn === 'function' && battleFxRenewOn() ? <BattleFxRenewKoBurst/> : <div className="mh-defeat-flash"/>}
       <div className={`mh-waveintro mh-defeat${fx.boss ? ' mh-defeat-boss' : ''}`}>
         <div className="mh-waveintro-line"/>
         <div className="mh-waveintro-body">

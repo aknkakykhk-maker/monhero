@@ -852,32 +852,34 @@ const RaidFxLayer = ({ spec, geo, ms, hit, hits }) => {
 };
 // ==================== 覚醒サンタの技のエフェクト(2026-12-05 社長「超飛び蹴りの足の絵文字ださすぎる」→「エフェクトをうまくつかう」) ====================
 //   絵文字(足・そり・鐘・雪)を飛ばす代わりに、光の軌跡・衝撃波・速度線・光の帯・粒で技を感じさせる。
-//   超飛び蹴り … 踏み込みの光の帯 → 弧を描く蹴りの軌跡(左・右・上からの3発)→ 衝撃波の輪(当たった瞬間に一瞬止まる)・速度線・粒
-//   X’マスプレデター … 味方へ伸びる突進の光の帯と残像・画面を横切る光の帯 → 当たりで衝撃波と粒が弾ける
-//   瞬黒撃 … 斜めに落ちる光の筋 / 怪しこの夜 … 鐘の響きの輪が広がる / 溜め(必殺の準備・超暗けい・瞬黒撃) … 光が脈打つ
+//   ★当たりは技ごとに作り分ける(2026-12-05 18時50分 社長「最後のひび割れが全部同じだね」)。共通のひび割れ(data-moo-crack)・当たりの印(data-impact)は
+//     黒いサンタでは出さず、全画面の光も弱く短くする(TacticsEnemyStageFx)。揺れの強さは tacticsEnemyHitShake(60-app が使う)
+//   正拳・闇 … 紫の衝撃が一点で弾け、闇が渦を巻いて消える
+//   超宝屁 … 緑のガスが広がって晴れる
+//   超飛び蹴り … 踏み込みの光の帯 → 弧を描く蹴りの軌跡(左・右・上の3発)→ 1発ごとに小さな衝撃波の輪・最後だけ大きく
+//   超暗けい … 光の柱が刺さり、刺さった所から紫の粒が噴き上がる
+//   瞬黒撃 … 斜めに落ちる光の筋 → 斬り跡が2本光って裂ける
+//   X’マスプレデター … 突進の通り道に光の帯が残り、味方の列で粒が弾ける
+//   怪しこの夜 … 鐘の響きの輪 → 稲妻が落ちた所に電気が走る
+//   溜め(必殺の準備・超暗けい・瞬黒撃) … 光が脈打つ(必殺の準備は当たり無し)
+//   ★ヒットストップ(当たった形が一瞬止まる長さ)は技の強さで変える: 瞬黒撃・X’マスプレデター > 超暗けい > 飛び蹴りの最後 > 正拳 > 飛び蹴りの1・2発目
 //   ★数字・当たり方・時刻は変えない(時刻は技の長さ ms に対する割合)。動きは transform と opacity だけ。
-//   ★画面の軽さ「軽め」では出さない(呼び出し側)。「最軽量」・ムービーのあと(rich=false)は速度線・粒・残像を出さない。動きを減らす設定では出さない
+//   ★画面の軽さ「軽め」では出さない(呼び出し側)。「最軽量」・ムービーのあと(rich=false)は速度線・粒・残像を減らす。動きを減らす設定では出さない
 const SANTA_FX_CSS = `
 [data-sfx]{position:absolute;display:block;pointer-events:none;opacity:0;animation-fill-mode:both;will-change:transform,opacity}
 [data-sfx="dash"]{height:var(--h,18px);margin-top:calc(var(--h,18px) / -2);transform-origin:0 50%;transform:rotate(var(--ang)) scaleX(0);border-radius:999px;
   background:linear-gradient(90deg,rgba(126,34,206,0),rgba(168,85,247,.55) 45%,rgba(233,213,255,.95) 85%,#fff);animation-name:sfxDash;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
 @keyframes sfxDash{0%{opacity:0;transform:rotate(var(--ang)) scaleX(0)}20%{opacity:var(--o,1)}55%{opacity:var(--o,1);transform:rotate(var(--ang)) scaleX(1)}100%{opacity:0;transform:rotate(var(--ang)) scaleX(1)}}
+[data-sfx="dash"][data-stay]{animation-name:sfxDashStay}
+@keyframes sfxDashStay{0%{opacity:0;transform:rotate(var(--ang)) scaleX(0)}12%{opacity:var(--o,1)}25%{opacity:var(--o,1);transform:rotate(var(--ang)) scaleX(1) scaleY(1)}70%{opacity:calc(var(--o,1) * .75);transform:rotate(var(--ang)) scaleX(1) scaleY(.45)}100%{opacity:0;transform:rotate(var(--ang)) scaleX(1) scaleY(.15)}}
 [data-sfx="arc"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:calc(var(--s) * .07) solid transparent;border-top-color:rgba(192,132,252,.9);
   animation-name:sfxArc;animation-timing-function:cubic-bezier(.15,.8,.3,1)}
 [data-sfx="arc"]::after{content:'';position:absolute;inset:calc(var(--s) * .02);border-radius:50%;border:calc(var(--s) * .025) solid transparent;border-top-color:#fff}
 @keyframes sfxArc{0%{opacity:0;transform:scaleX(var(--fx,1)) rotate(var(--a0)) scale(.8)}15%{opacity:1}70%{opacity:1;transform:scaleX(var(--fx,1)) rotate(var(--a1)) scale(1)}100%{opacity:0;transform:scaleX(var(--fx,1)) rotate(calc(var(--a1) + 12deg)) scale(1.05)}}
-[data-sfx="shock"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:3px solid #fff;
-  box-shadow:0 0 0 calc(var(--s) * .05) rgba(168,85,247,.55);transform:scale(.2);animation-name:sfxShock;animation-timing-function:ease-out}
-[data-sfx="shock"][data-flat]{transform:scaleY(.42) scale(.2);animation-name:sfxShockFlat}
-@keyframes sfxShock{0%{opacity:1;transform:scale(.2)}16%,30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
-@keyframes sfxShockFlat{0%{opacity:1;transform:scaleY(.42) scale(.2)}16%,30%{opacity:1;transform:scaleY(.42) scale(1)}100%{opacity:0;transform:scaleY(.42) scale(1.9)}}
-[data-sfx="flash"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
-  background:radial-gradient(circle,#fff 0 18%,rgba(233,213,255,.85) 32%,rgba(168,85,247,0) 68%);animation-name:sfxFlash;animation-timing-function:ease-out}
-@keyframes sfxFlash{0%{opacity:0;transform:scale(.3)}12%,28%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
 [data-sfx="lines"]{width:0;height:0;transform:rotate(var(--ang));opacity:1}
 [data-sfx="lines"]>b{position:absolute;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);opacity:0;animation:sfxLine var(--d) linear both;animation-delay:inherit}
 @keyframes sfxLine{0%{opacity:0;transform:translateX(-90px)}30%{opacity:.95}100%{opacity:0;transform:translateX(30px)}}
-[data-sfx="spark"]{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(192,132,252,.9);animation-name:sfxSpark;animation-timing-function:cubic-bezier(.1,.8,.3,1)}
+[data-sfx="spark"]{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--c,rgba(192,132,252,.9));animation-name:sfxSpark;animation-timing-function:cubic-bezier(.1,.8,.3,1)}
 @keyframes sfxSpark{0%{opacity:1;transform:translate(0,0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.3)}}
 [data-sfx="sweep"]{left:0;width:100%;height:var(--h,44px);margin-top:calc(var(--h,44px) / -2);
   background:linear-gradient(90deg,rgba(126,34,206,0),rgba(168,85,247,.5) 60%,rgba(243,232,255,.95) 92%,rgba(255,255,255,0));animation-name:sfxSweep;animation-timing-function:cubic-bezier(.5,0,.5,1)}
@@ -890,7 +892,65 @@ const SANTA_FX_CSS = `
 [data-sfx="toll"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:2px solid rgba(233,213,255,.95);
   box-shadow:0 0 0 6px rgba(126,34,206,.35);animation-name:sfxToll;animation-timing-function:cubic-bezier(.2,.6,.4,1)}
 @keyframes sfxToll{0%{opacity:0;transform:scale(.4)}10%{opacity:1}100%{opacity:0;transform:scale(3.2)}}
+[data-sfx="pop"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(circle,#fff 0 10%,rgba(216,180,254,.95) 20%,rgba(147,51,234,.7) 38%,rgba(88,28,135,0) 62%);animation-name:sfxPop;animation-timing-function:ease-out}
+@keyframes sfxPop{0%{opacity:0;transform:scale(.15)}10%,24%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+[data-sfx="swirl"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:repeating-conic-gradient(rgba(59,7,100,.95) 0 26deg,rgba(168,85,247,.7) 34deg,transparent 46deg 90deg);
+  -webkit-mask:radial-gradient(circle,transparent 18%,#000 24% 64%,transparent 70%);mask:radial-gradient(circle,transparent 18%,#000 24% 64%,transparent 70%);
+  animation-name:sfxSwirl;animation-timing-function:cubic-bezier(.4,0,.7,1)}
+@keyframes sfxSwirl{0%{opacity:0;transform:rotate(0) scale(1.15)}18%{opacity:.95}100%{opacity:0;transform:rotate(-320deg) scale(.1)}}
+[data-sfx="haze"]{width:var(--s);height:calc(var(--s) * .7);margin:calc(var(--s) * -.35) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(187,247,208,.55),rgba(74,222,128,.42) 45%,rgba(22,163,74,0));animation-name:sfxHaze;animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+@keyframes sfxHaze{0%{opacity:0;transform:scale(.35)}22%{opacity:1;transform:scale(1)}60%{opacity:.6;transform:scale(1.35)}100%{opacity:0;transform:scale(1.7)}}
+[data-sfx="wisp"]{width:var(--s);height:calc(var(--s) * .55);margin:calc(var(--s) * -.27) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(220,252,231,.7),rgba(134,239,172,0));animation-name:sfxWisp;animation-timing-function:ease-out}
+@keyframes sfxWisp{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:.85}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.4)}}
+[data-sfx="ring"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:var(--bw,2px) solid #fff;
+  box-shadow:0 0 0 calc(var(--bw,2px) * 1.5) rgba(168,85,247,.55);transform:scale(.2)}
+[data-sfx="ring"][data-hs="s"]{animation-name:sfxRingS;animation-timing-function:ease-out}
+[data-sfx="ring"][data-hs="l"]{animation-name:sfxRingL;animation-timing-function:ease-out}
+@keyframes sfxRingS{0%{opacity:1;transform:scale(.2)}10%,16%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes sfxRingL{0%{opacity:1;transform:scale(.2)}14%,34%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+[data-sfx="pillar"]{width:var(--s);height:var(--h);margin-left:calc(var(--s) / -2);transform-origin:50% 100%;border-radius:var(--s) var(--s) 4px 4px;
+  background:linear-gradient(180deg,rgba(168,85,247,0),rgba(216,180,254,.75) 35%,#fff 88%,rgba(255,255,255,.9));animation-name:sfxPillar;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+@keyframes sfxPillar{0%{opacity:0;transform:scaleY(0) scaleX(1.4)}10%{opacity:1;transform:scaleY(1) scaleX(1)}38%{opacity:1;transform:scaleY(1) scaleX(.9)}100%{opacity:0;transform:scaleY(1) scaleX(.15)}}
+[data-sfx="rise"]{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#f5f3ff;box-shadow:0 0 6px 2px rgba(168,85,247,.95);animation-name:sfxRise;animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+@keyframes sfxRise{0%{opacity:0;transform:translate(0,0) scale(1.2)}12%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.4)}}
+[data-sfx="cut"]{width:var(--len);height:0;margin-left:calc(var(--len) / -2);transform:rotate(var(--ang));opacity:1}
+[data-sfx="cut"]>b{position:absolute;left:0;width:100%;height:4px;margin-top:-2px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 20% 80%,rgba(255,255,255,0));
+  box-shadow:0 0 8px 2px rgba(192,132,252,.95);opacity:0;animation:sfxCut var(--d) cubic-bezier(.3,.7,.4,1) both;animation-delay:var(--dl)}
+[data-sfx="cut"]>b+b{--dir:1}
+[data-sfx="cut"]>b:first-child{--dir:-1}
+@keyframes sfxCut{0%{opacity:0;transform:scaleX(0)}12%{opacity:1;transform:scaleX(1)}46%{opacity:1;transform:scaleX(1) translateY(0)}100%{opacity:0;transform:scaleX(1.05) translateY(calc(var(--dir) * 11px)) scaleY(.4)}}
+[data-sfx="gap"]{width:var(--len);height:14px;margin:-7px 0 0 calc(var(--len) / -2);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(59,7,100,.95),rgba(126,34,206,.6) 55%,rgba(126,34,206,0));transform:rotate(var(--ang)) scaleY(0);animation-name:sfxGap;animation-timing-function:ease-out}
+@keyframes sfxGap{0%,40%{opacity:0;transform:rotate(var(--ang)) scaleY(0)}55%{opacity:1;transform:rotate(var(--ang)) scaleY(1)}100%{opacity:0;transform:rotate(var(--ang)) scaleY(1.8)}}
+[data-sfx="glow"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.85) 0 12%,rgba(233,213,255,.55) 30%,rgba(168,85,247,0) 64%);animation-name:sfxGlow;animation-timing-function:ease-out}
+@keyframes sfxGlow{0%{opacity:0;transform:scale(.4)}14%,30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+[data-sfx="bolt"],[data-sfx="zap"]{overflow:visible;animation-name:sfxFlicker;animation-timing-function:steps(1,end)}
+[data-sfx="bolt"] polyline,[data-sfx="zap"] polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+[data-sfx="bolt"] polyline{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 5px rgba(192,132,252,1))}
+[data-sfx="zap"] polyline{stroke:#ede9fe;stroke-width:2;filter:drop-shadow(0 0 3px rgba(167,139,250,1))}
+@keyframes sfxFlicker{0%{opacity:1}14%{opacity:.15}24%{opacity:1}42%{opacity:.25}54%{opacity:.95}72%{opacity:.1}84%{opacity:.6}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-sfx]{display:none}}`;
+// 技の強さに合わせた画面の揺れ('big' 大きく / 'small' 小さく / 'none' 揺らさない)。黒いサンタ以外は null(今までどおり)。60-app の敵の技の揺れが使う
+const TACTICS_SANTA_HIT_SHAKE = Object.freeze({ normal: 'small', sweep: 'none', rush: 'small', pierce: 'small', special: 'big', allout: 'big', roar: 'small', charge: 'none', pierceCharge: 'none', regen: 'none' });
+const tacticsEnemyHitShake = (enemyId, skill) => {
+  const motion = enemyId ? TACTICS_ENEMY_MOTIONS[enemyId] : null;
+  return motion === 'santa' ? (TACTICS_SANTA_HIT_SHAKE[skill] || 'none') : null;
+};
+// 怪しこの夜の稲妻(上から当たった所まで)と、当たった所を走る電気。点はでこぼこの折れ線(毎回同じ形)
+const santaZig = (x0, y0, x1, y1, n, amp, seed) => {
+  const pts = [];
+  for (let k = 0; k <= n; k++) {
+    const f = k / n, j = (k === 0 || k === n) ? 0 : ((((k + seed) * 47) % 19) / 19 - 0.5) * 2 * amp;
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
+    pts.push(`${Math.round(x0 + dx * f - (dy / L) * j)},${Math.round(y0 + dy * f + (dx / L) * j)}`);
+  }
+  return pts.join(' ');
+};
 const SantaFxLayer = ({ skill, geo, ms, hit, hits, rich, afterMovie }) => {
   if (!geo) return null;
   const { sx, sy, sr } = geo;
@@ -899,37 +959,49 @@ const SantaFxLayer = ({ skill, geo, ms, hit, hits, rich, afterMovie }) => {
   const d = (f, min) => `${Math.max(min || 160, Math.round(ms * f))}ms`;
   const size = (t) => Math.min(t.w, t.h * 1.6);
   const toward = (t) => { const dx = t.x - sx, dy = t.y - sy; return { len: Math.hypot(dx, dy), ang: Math.atan2(dy, dx) * 180 / Math.PI }; };
-  // 当たった所: 衝撃波の輪(白と紫の2重)と光。big で大きく
-  const impact = (key, t, f, big, flat) => {
-    const s = size(t) * (big ? 1.25 : 0.95);
-    out.push(<i key={`${key}f`} data-sfx="flash" style={{ left: t.x, top: t.y, '--s': `${Math.round(s * 0.9)}px`, animationDelay: t0(f), animationDuration: d(0.18, 200) }}/>);
-    out.push(<i key={`${key}s`} data-sfx="shock" data-flat={flat ? 'true' : undefined} style={{ left: t.x, top: t.y, '--s': `${Math.round(s)}px`, animationDelay: t0(f), animationDuration: d(0.26, 280) }}/>);
-    if (rich) {
-      for (let k = 0; k < (big ? 8 : 5); k++) {
-        const a = (k / (big ? 8 : 5)) * Math.PI * 2 + (f * 7);
-        const r = s * (0.55 + (k % 3) * 0.12);
-        out.push(<i key={`${key}p${k}`} data-sfx="spark" style={{ left: t.x, top: t.y, '--tx': `${Math.round(Math.cos(a) * r)}px`, '--ty': `${Math.round(Math.sin(a) * r)}px`, animationDelay: t0(f), animationDuration: d(0.22, 240) }}/>);
-      }
+  // 当たった所から放射に飛ぶ粒。c は光の色
+  const sparks = (key, t, f, n, r0, c, dur) => {
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + (f * 7), r = r0 * (0.7 + (k % 3) * 0.18);
+      out.push(<i key={`${key}p${k}`} data-sfx="spark" style={{ left: t.x, top: t.y, '--c': c, '--tx': `${Math.round(Math.cos(a) * r)}px`, '--ty': `${Math.round(Math.sin(a) * r)}px`, animationDelay: t0(f), animationDuration: dur }}/>);
     }
   };
-  // 敵から味方へ伸びる光の帯(踏み込み・突進)。rich のときは少しずれた残像を2本
-  const dash = (key, t, f, h) => {
-    if (afterMovie) return;
+  // 敵から味方へ伸びる光の帯(踏み込み・突進)。rich のときは少しずれた残像を2本。stay のときは通り道に残る
+  const dash = (key, t, f, h, stay) => {
+    if (afterMovie && !stay) return;
     const { len, ang } = toward(t);
     const bands = rich ? [[0, 0, 1], [0.025, -h * 0.6, 0.45], [0.05, h * 0.6, 0.3]] : [[0, 0, 1]];
     bands.forEach(([lag, off, o], bi) => {
-      out.push(<i key={`${key}d${bi}`} data-sfx="dash" style={{ left: sx, top: sy + off, width: Math.round(len), '--ang': `${ang}deg`, '--h': `${Math.round(bi ? h * 0.55 : h)}px`, '--o': o,
-        animationDelay: t0(f + lag), animationDuration: d(0.15, 180) }}/>);
+      out.push(<i key={`${key}d${bi}`} data-sfx="dash" data-stay={stay ? 'true' : undefined} style={{ left: sx, top: sy + off, width: Math.round(len), '--ang': `${ang}deg`, '--h': `${Math.round(bi ? h * 0.55 : h)}px`, '--o': o,
+        animationDelay: t0(f + lag), animationDuration: stay ? d(0.55, 520) : d(0.15, 180) }}/>);
     });
   };
   const slots = geo.slots;
-  if (skill === 'rush') {
-    // 3発の飛び蹴り: 左から・右から・真上から大きく
+  if (skill === 'normal') {
+    // 正拳・闇: 一点で紫の衝撃が弾け(短く止まる)、闇が渦を巻いて縮んで消える
+    slots.forEach((t, ti) => {
+      const s = size(t);
+      out.push(<i key={`n${ti}p`} data-sfx="pop" style={{ left: t.x, top: t.y, '--s': `${Math.round(s * 0.75)}px`, animationDelay: t0(hit), animationDuration: d(0.22, 220) }}/>);
+      out.push(<i key={`n${ti}w`} data-sfx="swirl" style={{ left: t.x, top: t.y, '--s': `${Math.round(s * 1.15)}px`, animationDelay: t0(hit + 0.04), animationDuration: d(0.42, 360) }}/>);
+      if (rich) sparks(`n${ti}`, t, hit, 4, s * 0.38, 'rgba(147,51,234,.95)', d(0.16, 180));
+    });
+  } else if (skill === 'sweep') {
+    // 超宝屁: ガスの雲(下の data-santa-gas)のあと、緑のもやが広がって薄れ、切れ端が流れて晴れる
+    const all = geo.all.length ? geo.all : slots;
+    all.forEach((t, ti) => {
+      const s = Math.max(t.w, t.h) * 1.7, f = hit + 0.1 + ti * 0.04;
+      out.push(<i key={`g${ti}h`} data-sfx="haze" style={{ left: t.x, top: t.y, '--s': `${Math.round(s)}px`, animationDelay: t0(f), animationDuration: d(0.45, 400) }}/>);
+      if (rich) [[-1, -1], [1, -1.2], [0.2, -1.6]].forEach(([ux, uy], k) => out.push(
+        <i key={`g${ti}w${k}`} data-sfx="wisp" style={{ left: t.x + ux * s * 0.18, top: t.y, '--s': `${Math.round(s * 0.45)}px`, '--tx': `${Math.round(ux * s * 0.35)}px`, '--ty': `${Math.round(uy * s * 0.3)}px`,
+          animationDelay: t0(f + 0.12 + k * 0.03), animationDuration: d(0.32, 320) }}/>));
+    });
+  } else if (skill === 'rush') {
+    // 超飛び蹴り: 3発の蹴りの軌跡(左から・右から・真上から大きく)。1・2発目は小さな輪(止まりは短い)、最後だけ大きな輪を2重にして長く止める
     const arcs = [{ a0: -170, a1: -20, fx: 1, k: 1.25 }, { a0: -170, a1: -20, fx: -1, k: 1.25 }, { a0: -135, a1: 25, fx: 1, k: 1.6 }];
     slots.forEach((t, ti) => hits.forEach((h, k) => {
-      const key = `r${ti}-${k}`, arc = arcs[k] || arcs[0];
+      const key = `r${ti}-${k}`, arc = arcs[k] || arcs[0], last = k === hits.length - 1, s = size(t);
       dash(key, t, h - 0.12, 16);
-      out.push(<i key={`${key}a`} data-sfx="arc" style={{ left: t.x, top: t.y - size(t) * 0.1, '--s': `${Math.round(size(t) * arc.k)}px`, '--a0': `${arc.a0}deg`, '--a1': `${arc.a1}deg`, '--fx': arc.fx,
+      out.push(<i key={`${key}a`} data-sfx="arc" style={{ left: t.x, top: t.y - s * 0.1, '--s': `${Math.round(s * arc.k)}px`, '--a0': `${arc.a0}deg`, '--a1': `${arc.a1}deg`, '--fx': arc.fx,
         animationDelay: t0(h - 0.06), animationDuration: d(0.14, 170) }}/>);
       if (rich) {
         const { ang } = toward(t);
@@ -937,27 +1009,70 @@ const SantaFxLayer = ({ skill, geo, ms, hit, hits, rich, afterMovie }) => {
           {[-30, -14, 0, 15, 28].map((y, j) => <b key={j} style={{ top: y, width: 50 + ((j * 23) % 40) }}/>)}
         </i>);
       }
-      impact(key, t, h, k === hits.length - 1);
+      if (!last) {
+        out.push(<i key={`${key}r`} data-sfx="ring" data-hs="s" style={{ left: t.x + (k ? 10 : -10), top: t.y + 6, '--s': `${Math.round(s * 0.55)}px`, '--bw': '2px', animationDelay: t0(h), animationDuration: d(0.16, 180) }}/>);
+      } else {
+        out.push(<i key={`${key}g`} data-sfx="glow" style={{ left: t.x, top: t.y, '--s': `${Math.round(s * 1.1)}px`, animationDelay: t0(h), animationDuration: d(0.26, 260) }}/>);
+        out.push(<i key={`${key}r`} data-sfx="ring" data-hs="l" style={{ left: t.x, top: t.y, '--s': `${Math.round(s * 1.3)}px`, '--bw': '4px', animationDelay: t0(h), animationDuration: d(0.32, 320) }}/>);
+        out.push(<i key={`${key}r2`} data-sfx="ring" data-hs="l" style={{ left: t.x, top: t.y, '--s': `${Math.round(s * 0.9)}px`, '--bw': '2px', animationDelay: t0(h + 0.05), animationDuration: d(0.3, 300) }}/>);
+        if (rich) sparks(key, t, h, 8, s * 0.7, 'rgba(192,132,252,.9)', d(0.24, 240));
+      }
+    }));
+  } else if (skill === 'pierce') {
+    // 超暗けい: 光の柱が上から刺さって少し止まり、細くなって消える。刺さった所から紫の粒が噴き上がる
+    slots.forEach((t, ti) => {
+      const s = size(t), top = Math.max(0, t.y - geo.vh * 0.45);
+      out.push(<i key={`p${ti}c`} data-sfx="pillar" style={{ left: t.x, top, '--s': `${Math.round(s * 0.42)}px`, '--h': `${Math.round(t.y + s * 0.2 - top)}px`, animationDelay: t0(hit - 0.02), animationDuration: d(0.3, 300) }}/>);
+      out.push(<i key={`p${ti}g`} data-sfx="glow" style={{ left: t.x, top: t.y + s * 0.15, '--s': `${Math.round(s * 0.8)}px`, animationDelay: t0(hit), animationDuration: d(0.24, 240) }}/>);
+      const n = rich ? 10 : 5;
+      for (let k = 0; k < n; k++) {
+        const ux = (((k * 37) % 21) / 21 - 0.5) * s * 0.9;
+        out.push(<i key={`p${ti}u${k}`} data-sfx="rise" style={{ left: t.x + ux * 0.3, top: t.y + s * 0.15, '--tx': `${Math.round(ux)}px`, '--ty': `${-Math.round(s * (0.6 + ((k * 13) % 7) / 10))}px`,
+          animationDelay: t0(hit + 0.02 + (k % 4) * 0.025), animationDuration: d(0.3, 320) }}/>);
+      }
+    });
+  } else if (skill === 'special') {
+    // 瞬黒撃: 光の筋が降ったあと、斬り跡が2本(十字に近い2方向)光り、少し止まってから上下に裂けて闇がのぞく
+    if (!afterMovie) [0, 1, 2, 3, 4, 5, 6].forEach((k) => out.push(<i key={`st${k}`} data-sfx="streak" style={{ left: `${10 + ((k * 31) % 84)}%`, animationDelay: t0(0.2 + k * 0.06), animationDuration: d(0.3, 320) }}/>));
+    slots.forEach((t, ti) => [[-28, 0], [32, 0.06]].forEach(([ang, lag], k) => {
+      const len = Math.round(size(t) * 1.5), dur = d(0.3, 360);
+      out.push(<i key={`sp${ti}gap${k}`} data-sfx="gap" style={{ left: t.x, top: t.y, '--len': `${len}px`, '--ang': `${ang}deg`, animationDelay: t0(hit + lag), animationDuration: dur }}/>);
+      out.push(<i key={`sp${ti}c${k}`} data-sfx="cut" style={{ left: t.x, top: t.y, '--len': `${len}px`, '--ang': `${ang}deg`, '--d': dur, '--dl': t0(hit + lag) }}><b/><b/></i>);
     }));
   } else if (skill === 'allout') {
+    // X’マスプレデター: 突進の通り道に光の帯が残って細くなり、味方の列で粒が弾ける(輪は出さない)
     const all = geo.all.length ? geo.all : slots;
     all.forEach((t, ti) => {
-      const f = hit + 0.03 * ti;
-      dash(`x${ti}`, t, hit - 0.14 + 0.03 * ti, 34);
-      impact(`x${ti}`, t, f, true, true);
+      const s = size(t), f = hit + 0.03 * ti;
+      dash(`x${ti}`, t, hit - 0.14 + 0.03 * ti, 30, true);
+      out.push(<i key={`x${ti}g`} data-sfx="glow" style={{ left: t.x, top: t.y, '--s': `${Math.round(s * 0.9)}px`, animationDelay: t0(f), animationDuration: d(0.26, 280) }}/>);
+      sparks(`x${ti}a`, t, f, rich ? 10 : 5, s * 0.85, 'rgba(244,114,182,.9)', d(0.3, 300));
+      if (rich) sparks(`x${ti}b`, t, f + 0.04, 6, s * 0.5, 'rgba(192,132,252,.9)', d(0.24, 260));
     });
     if (all.length) {
       const y = all.reduce((a, t) => a + t.y, 0) / all.length;
       const lanes = rich ? [[0, 1, 56], [0.035, 0.5, 34], [0.07, 0.28, 22]] : [[0, 1, 56]];
       lanes.forEach(([lag, o, h], li) => out.push(<i key={`xs${li}`} data-sfx="sweep" style={{ top: y + (li ? (li % 2 ? -20 : 20) : 0), '--h': `${h}px`, '--o': o, animationDelay: t0(hit - 0.08 + lag), animationDuration: d(0.22, 240) }}/>));
     }
-  } else if (skill === 'special') {
-    if (!afterMovie) [0, 1, 2, 3, 4, 5, 6].forEach((k) => out.push(<i key={`st${k}`} data-sfx="streak" style={{ left: `${10 + ((k * 31) % 84)}%`, animationDelay: t0(0.2 + k * 0.06), animationDuration: d(0.3, 320) }}/>));
-    slots.forEach((t, ti) => impact(`sp${ti}`, t, hit, true));
   } else if (skill === 'roar') {
+    // 怪しこの夜: 鐘の響きの輪が広がり、稲妻が落ちた所(コマ送りの稲妻の絵と同じ時刻)に電気が走ってちらつく
     [0.08, 0.3, 0.52].forEach((f, k) => out.push(<i key={`tl${k}`} data-sfx="toll" style={{ left: sx, top: sy, '--s': `${Math.round(sr * 1.6)}px`, animationDelay: t0(f), animationDuration: d(0.4, 420) }}/>));
-  } else if (skill === 'normal' || skill === 'pierce' || skill === 'sweep') {
-    slots.forEach((t, ti) => impact(`n${ti}`, t, hit, skill === 'pierce', skill === 'sweep'));
+    const all = geo.all.length ? geo.all : slots;
+    all.forEach((t, ti) => {
+      const s = size(t), f = 0.3 + 0.09 * ti, W = Math.round(s * 1.6), H = Math.round(s * 1.2);
+      // コマ送りの稲妻の絵を出さないとき(最軽量・ムービーのあと)は、線で稲妻を落とす
+      if (!rich) {
+        const top = Math.max(0, t.y - geo.vh * 0.4), h = Math.round(t.y - top);
+        out.push(<svg key={`rb${ti}`} data-sfx="bolt" width={60} height={h} viewBox={`0 0 60 ${h}`} style={{ left: t.x - 30, top, animationDelay: t0(f), animationDuration: d(0.22, 220) }}>
+          <polyline points={santaZig(30, 0, 30, h, 7, 14, ti)}/></svg>);
+      }
+      out.push(<svg key={`rz${ti}`} data-sfx="zap" width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ left: t.x - W / 2, top: t.y - H / 2, animationDelay: t0(f + 0.02), animationDuration: d(0.34, 340) }}>
+        {[[0.5, 0.5, 0.05, 0.3], [0.5, 0.5, 0.95, 0.4], [0.5, 0.5, 0.2, 0.95], [0.5, 0.5, 0.85, 0.9]].slice(0, rich ? 4 : 2).map(([ax, ay, bx, by], k) => (
+          <polyline key={k} points={santaZig(ax * W, ay * H, bx * W, by * H, 5, 7, ti * 3 + k)}/>
+        ))}
+      </svg>);
+      out.push(<i key={`rg${ti}`} data-sfx="glow" style={{ left: t.x, top: t.y, '--s': `${Math.round(s * 0.7)}px`, animationDelay: t0(f), animationDuration: d(0.18, 200) }}/>);
+    });
   }
   // 溜め: 敵の上で光が脈打つ(必殺の準備・超暗けい・瞬黒撃)
   if (!afterMovie && (skill === 'charge' || skill === 'pierce' || skill === 'special')) {
@@ -1037,8 +1152,8 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
           <React.Fragment key={`${t.i}-${k}`}>
             {!lite && !(santa && (skill === 'rush' || skill === 'allout')) && <i data-strike={trail} data-big={big ? 'true' : undefined} style={{ left: sx, top: sy, '--dx': `${dx}px`, '--dy': `${dy}px`, '--len': `${len}px`, '--ang': `${ang}deg`,
               animationDelay: at(from), animationDuration: at(h - from + 0.08) }}>{trail === 'orb' && shot ? shot : null}</i>}
-            <i data-impact={look.impact || 'burst'} data-big={big ? 'true' : undefined} style={{ left: t.x, top: t.y, '--w': `${Math.round(Math.min(t.w, t.h * 1.6))}px`,
-              animationDelay: at(h), animationDuration: `${Math.max(280, Math.round(ms * 0.36))}ms` }}>{look.mark || null}</i>
+            {!(santa && !lite) && <i data-impact={look.impact || 'burst'} data-big={big ? 'true' : undefined} style={{ left: t.x, top: t.y, '--w': `${Math.round(Math.min(t.w, t.h * 1.6))}px`,
+              animationDelay: at(h), animationDuration: `${Math.max(280, Math.round(ms * 0.36))}ms` }}>{look.mark || null}</i>}
           </React.Fragment>
         );
       }))}
@@ -1062,10 +1177,10 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
       {isMoo && !afterMovie && TACTICS_MOO_CUTIN_SKILLS.includes(skill) && skillLabel && (
         <div data-moo-cutin><div data-moo-cutin-band><span>{skillLabel}</span></div></div>
       )}
-      {isMoo && !lite && skill === 'normal' && [0, 1, 2].map((k) => (
+      {isMoo && !santa && !lite && skill === 'normal' && [0, 1, 2].map((k) => (
         <i key={k} data-moo-claw style={{ top: `${46 + k * 7}%`, animationDelay: at(0.5 + k * 0.04) }}/>
       ))}
-      {isMoo && !lite && skill === 'rush' && geo.all.concat(geo.all).map((t, k) => (
+      {isMoo && !santa && !lite && skill === 'rush' && geo.all.concat(geo.all).map((t, k) => (
         <i key={k} data-impact="nova" data-big="true" style={{ left: t.x + ((k * 37) % 60) - 30, top: t.y + ((k * 23) % 40) - 20, '--w': `${Math.round(t.w * 0.8)}px`,
           animationDelay: at(0.25 + k * 0.07), animationDuration: '380ms' }}/>
       ))}
@@ -1096,9 +1211,10 @@ const TacticsEnemyStageFx = ({ fx, motion, isMoo, enemyId, skillLabel, lite = fa
         <i key={k} data-moo-reticle style={{ left: t.x, top: t.y, animationDelay: at(0.1 + k * 0.08) }}/>
       ))}
       {isMoo && ['normal', 'rush', 'pierce', 'special', 'allout', 'roar'].includes(skill) && (
-        <div data-moo-flash style={{ animationDelay: at(skill === 'special' && !afterMovie ? 0.78 : hit) }}/>
+        <div data-moo-flash data-soft={santa ? 'true' : undefined} style={{ animationDelay: at(skill === 'special' && !afterMovie ? 0.78 : hit) }}/>
       )}
-      {isMoo && !lite && TACTICS_MOO_CRACK_SKILLS.includes(skill) && (() => {
+      {/* 共通のひび割れ。黒いサンタは技ごとの当たり(SantaFxLayer)で見せるので出さない(2026-12-05 社長「最後のひび割れが全部同じだね」) */}
+      {isMoo && !santa && !lite && TACTICS_MOO_CRACK_SKILLS.includes(skill) && (() => {
         const t = geo.slots[0] || geo.all[0] || { x: geo.vw / 2, y: geo.vh * 0.6 };
         return (
           <svg data-moo-crack width={geo.vw} height={geo.vh} viewBox={`0 0 ${geo.vw} ${geo.vh}`} style={{ animationDelay: at(skill === 'special' && !afterMovie ? 0.78 : hit) }}>
@@ -2934,6 +3050,8 @@ function BattleScreen({
               {enemy?.imgUrl?(isMooBoss(enemy?.id)?<div style={{width:'clamp(92px,16dvh,142px)',height:'clamp(86px,15dvh,132px)'}}/>:<span className={extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?'mh-nightmare-enemy-aura-shell':'mh-extreme-enemy-aura-shell'):''} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',width:'clamp(92px,16dvh,142px)',height:'clamp(86px,15dvh,132px)'}}>{enemyMotion&&<i aria-hidden="true" data-enemy-glow/>}<img src={enemy.imgUrl} alt={enemy?.name} className={`relative z-[1] w-full h-full object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}/>{enemyFlashNode}</span>):(<span className={extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?'mh-nightmare-enemy-aura-shell':'mh-extreme-enemy-aura-shell'):''}><div style={{fontSize:'clamp(58px,10.5dvh,96px)',lineHeight:1}} className={`relative z-[1] drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}>{enemy?.emoji}</div></span>)}
               {/* 味方の攻撃が敵に当たった瞬間の着弾(体当たり・突進・ザン/エイキの斬撃)。攻撃中だけ出る */}
               {!ecoBattleView&&attackAnim&&<AttackTargetFx anim={attackAnim} attackerId={slots[attackAnim.slotIndex]?.id}/>}
+              {/* 一新した技の絵(24-battle-fx-renew.jsx)。画面の軽さが「軽め」「最軽量」のときは出さない(今までの演出のまま) */}
+              {attackAnim&&<BattleFxRenewLayer anim={attackAnim} attackerId={slots[attackAnim.slotIndex]?.id} skillName={slotSkill&&slotSkill.slotIndex===attackAnim.slotIndex?slotSkill.name:null} speed={battleSpeed} off={!!(ecoBattleView||liteBattleView||fxLoad==='LIGHT'||fxLoad==='MINIMAL')}/>}
               <TacticsExCutin cutin={tacticsExCutin}/>
               {/* ハムのカウンター(クロス・フル・リベンジ)。フル・リベンジは画面を覆い、タップで飛ばせる */}
               <HamCounterFx fx={hamCounterFx} onSkip={skipHamCounterFx}/>
