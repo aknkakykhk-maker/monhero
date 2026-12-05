@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 54835405bd97e38c
+// generated-sha256: f11c8308ef5a0de7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -44175,6 +44175,63 @@ const TempleBand = ({ plate = null }) => (
 );
 // 神殿の中の一覧の札のふち(石の色)。中身は共通のモンスターの札(renderMonsterCardBody)のまま。見た目は index.html の .mh-temple-card
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
+
+// 場所の中の画面の見た目(.mhp-hero.band・.mhp-hero-plate・.mhp-card・.mh-temple-card)。入口の部品の見た目(.mhp-*)は index.html にあるが、
+// index.html を変えると演奏の重さの比べ(1時間)が回るので、中の画面のぶんはここから1回だけ入れる(ModalSheet の ensureModalSheetCss と同じ手)
+const PLACE_ROOM_CSS = `
+  /* 場所の中の画面(2026-12-06 r1206-003): 絵の帯と、素材の色の選ぶ札(PlaceCard)。色は .mhp-tile の --pt-* と同じ */
+  .mhp-hero.band { height: clamp(84px, 14vh, 120px); }
+  /* 絵の帯の下の端に敷く石の札(所持・必要な物を1行で。字を絵にじかに置かない) */
+  .mhp-hero-plate { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 4px 12px; flex-wrap: wrap;
+    box-sizing: border-box; min-height: 32px; padding: 4px 10px; border: 2px solid #fbf6e3; border-radius: 12px; background: #e9dfc3; color: #2c2413; box-shadow: 0 3px 0 #75663f;
+    font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mhp-hero-plate b { font-size: 13px; font-weight: 900; }
+  .mhp-hero-plate .is-short { color: #b91c1c; }
+  .mhp-hero-plate > span { display: inline-flex; align-items: center; gap: 4px; }
+  /* 低い縦の画面(320×568 など)では一覧を広く取るため、帯の絵を外して石の札だけを1行で置く(札の無い帯は出さない) */
+  @media (orientation: portrait) and (max-height: 640px) {
+    .mhp-hero.band { height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
+    .mhp-hero.band > img { display: none; }
+    .mhp-hero.band .mhp-hero-plate { position: static; }
+    .mhp-hero.band:not(:has(.mhp-hero-plate)) { display: none; }
+  }
+  /* 横の低い画面: 札のある帯は札だけを並びの順に置く(絵は左の列の下に押し出されるので外す)。札の無い帯(再生)は左の列を絵で埋めたまま */
+  @media (orientation: landscape) and (max-height: 600px) {
+    [data-mh-screen] > .mhp-hero.band:has(.mhp-hero-plate) { grid-row-end: auto !important; align-self: auto !important; height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
+    .mhp-hero.band:has(.mhp-hero-plate) > img { display: none; }
+    .mhp-hero.band .mhp-hero-plate { position: static; }
+  }
+  /* 神殿の中の一覧の札(2026-12-06 r1206-003): ふちを石の色に・地を少し温かい暗さに。選んだ札は黄(決まり §6) */
+  .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
+  .mh-temple-card.is-on,
+  .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
+  .mhp-card {
+    --pt-face: #e9dfc3; --pt-edge: #fbf6e3; --pt-under: #75663f; --pt-ink: #2c2413; --pt-sub: #6b5b36; --pt-pic: #d2c49d;
+    position: relative; display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box; min-width: 0; margin: 0 0 4px; padding: 6px 6px 8px;
+    border: 2px solid var(--pt-edge); border-radius: 12px; background: var(--pt-face); color: var(--pt-ink); text-align: center;
+    box-shadow: inset 0 -3px 0 #0000001a, 0 4px 0 var(--pt-under); transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
+  }
+  .mhp-card.wood { --pt-face: #d9a566; --pt-edge: #f3d3a4; --pt-under: #5d3713; --pt-ink: #2b1605; --pt-sub: #6a4318; --pt-pic: #c28a4a; }
+  .mhp-card:enabled:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 #0000001a, 0 1px 0 var(--pt-under); }
+  .mhp-card:focus-visible { outline: 2px solid var(--mh-gold-light, #f3d494); outline-offset: 2px; }
+  .mhp-card-art { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--pt-pic); box-shadow: inset 0 2px 0 #00000026; overflow: hidden; }
+  .mhp-card-art > img { position: absolute; inset: 6% 6% 0; width: 88%; height: 94%; object-fit: contain; object-position: 50% 100%; pointer-events: none; -webkit-user-drag: none; }
+  .mhp-card-name { display: block; margin-top: 4px; font-size: 13px; font-weight: 900; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #ffffff80; }
+  .mhp-card-sub { display: block; font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pt-sub); font-variant-numeric: tabular-nums; }
+  .mhp-card-sub > b { font-weight: 900; color: var(--pt-ink); }
+  @media (max-width: 340px) { .mhp-card-name { font-size: 11px; } }
+`;
+const ensurePlaceRoomCss = () => {
+  try {
+    if (typeof document === 'undefined' || document.getElementById('mh-place-room-css')) return;
+    const el = document.createElement('style');
+    el.id = 'mh-place-room-css';
+    el.textContent = PLACE_ROOM_CSS;
+    document.head.appendChild(el);
+  } catch (_) { /* 入れられなくても中身は読める */ }
+};
+ensurePlaceRoomCss();
 
 // ---- part: 42-picker-sheet.jsx ----
 // ==== 共通部品: 一覧から選ぶ窓(PickerSheet) ====
