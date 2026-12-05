@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 5658eaa2b12d3ac5
+// source-sha256: 94bbb645009009a1
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -108655,6 +108655,7 @@ function RhythmMultiLiveBoard({
   const [ended, setEnded] = React.useState(false);
   const layRef = React.useRef(null);
   layRef.current = lay;
+  const passRef = React.useRef(0);
   const paint = React.useCallback(() => {
     const v = RHYTHM_MULTI.liveView();
     if (!v || v.round !== round) return;
@@ -108666,6 +108667,27 @@ function RhythmMultiLiveBoard({
     if (!l) return;
     const order = rhythmMultiLiveOrder(people, v.rows);
     const vis = rhythmMultiLiveVisible(order, selfId, l.max);
+    const selfRank = order.indexOf(selfId) + 1;
+    const prev = passRef.current;
+    if (selfRank > 0 && prev > 0 && selfRank !== prev && typeof rhythmRestartAnimations === 'function') {
+      const flash = [];
+      const rowOf = id => (rowRefs.current[id] || {}).row;
+      const up = selfRank < prev;
+      if (rowOf(selfId)) flash.push({
+        el: rowOf(selfId),
+        attr: 'rhythmMultiPass',
+        value: up ? 'up' : 'down'
+      });
+      (up ? order.slice(selfRank, prev) : order.slice(prev - 1, selfRank - 1)).forEach(id => {
+        if (id !== selfId && rowOf(id)) flash.push({
+          el: rowOf(id),
+          attr: 'rhythmMultiPass',
+          value: up ? 'passed' : 'over'
+        });
+      });
+      if (flash.length) rhythmRestartAnimations(flash);
+    }
+    passRef.current = selfRank;
     const step = l.land ? 22 : 28;
     people.forEach(p => {
       const r = rowRefs.current[p.id];
@@ -108820,7 +108842,7 @@ function RhythmMultiLiveBoard({
     const rank = React.createElement("b", {
       ref: keep('rank'),
       "data-rhythm-multi-live-rank": true,
-      className: "w-[9px] shrink-0 text-center text-[10px] font-black leading-none text-amber-200"
+      className: `shrink-0 text-center font-black leading-none text-amber-200 ${self ? 'w-[11px] text-[13px]' : 'w-[9px] text-[10px]'}`
     }, "1");
     const name = React.createElement("span", {
       className: "min-w-0 flex-1 truncate text-[9px] font-black leading-none text-slate-100"
