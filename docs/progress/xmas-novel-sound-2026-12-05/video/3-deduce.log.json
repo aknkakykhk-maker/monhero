@@ -1,0 +1,114 @@
+[
+ {
+  "row": "7-1-2",
+  "amb": "hallWarm",
+  "bgm": null,
+  "dbAmb": null,
+  "dbSe": null,
+  "dbClock": null
+ },
+ {
+  "row": "7-1-2b",
+  "amb": "hallWarm",
+  "bgm": null,
+  "dbAmb": -35,
+  "dbSe": null,
+  "dbClock": null
+ },
+ {
+  "row": "7-1-2c",
+  "amb": "hallWarm",
+  "bgm": null,
+  "dbAmb": -28,
+  "dbSe": -31,
+  "dbClock": null
+ },
+ {
+  "row": "7-1-2d",
+  "amb": "hallWarm",
+  "bgm": null,
+  "dbAmb": -33,
+  "dbSe": -122,
+  "dbClock": null
+ },
+ {
+  "row": "7-1-2e",
+  "amb": "hallWarmClock",
+  "bgm": null,
+  "dbAmb": -39,
+  "dbSe": -122,
+  "dbClock": -68
+ },
+ {
+  "row": "7-1-2f",
+  "amb": "hallWarmClock",
+  "bgm": null,
+  "dbAmb": -39,
+  "dbSe": -57,
+  "dbClock": -59
+ },
+ {
+  "row": "7-1-2g",
+  "amb": "hallWarmClock",
+  "bgm": null,
+  "dbAmb": -35,
+  "dbSe": -49,
+  "dbClock": -21
+ },
+ {
+  "row": "7-1-3a",
+  "amb": "hallWarmClock",
+  "bgm": null,
+  "dbAmb": -37,
+  "dbSe": -58,
+  "dbClock": -28
+ },
+ {
+  "row": "7-1-4a",
+  "amb": "hallWarmClock",
+  "bgm": null,
+  "dbAmb": -35,
+  "dbSe": -57,
+  "dbClock": -33
+ },
+ {
+  "row": "7-1-5a",
+  "amb": "hallWarm",
+  "bgm": "nv_insistent",
+  "dbAmb": -32,
+  "dbSe": -58,
+  "dbClock": null
+ },
+ {
+  "row": "7-1-6a",
+  "amb": "hallWarm",
+  "bgm": "nv_insistent",
+  "dbAmb": -31,
+  "dbSe": null,
+  "dbClock": null
+ },
+ {
+  "row": "7-1-7a",
+  "amb": "hallWarm",
+  "bgm": "nv_insistent",
+  "dbAmb": -28,
+  "dbSe": null,
+  "dbClock": null
+ },
+ {
+  "row": "7-1-8a",
+  "amb": "hallWarm",
+  "bgm": "nv_insistent",
+  "dbAmb": -34,
+  "dbSe": -58,
+  "dbClock": null
+ },
+ {
+  "row": "7-1-9a",
+  "amb": "hallWarm",
+  "bgm": "nv_insistent",
+  "dbAmb": -32,
+  "dbSe": null,
+  "dbClock": null
+ }
+]

@@ -1,0 +1,114 @@
+[
+ {
+  "row": "1-2-4c",
+  "amb": "hallWarmClock",
+  "bgm": "nv_snowfall",
+  "dbAmb": null,
+  "dbSe": null,
+  "dbClock": null
+ },
+ {
+  "row": "1-2-4e",
+  "amb": "hallWarmClock",
+  "bgm": "nv_snowfall",
+  "dbAmb": -33,
+  "dbSe": -50,
+  "dbClock": -60
+ },
+ {
+  "row": "1-2-4d",
+  "amb": "hallWarmClock",
+  "bgm": "nv_snowfall",
+  "dbAmb": -39,
+  "dbSe": null,
+  "dbClock": -91
+ },
+ {
+  "row": "1-2-5",
+  "amb": "hallWarmClock",
+  "bgm": "nv_snowfall",
+  "dbAmb": -39,
+  "dbSe": -57,
+  "dbClock": -62
+ },
+ {
+  "row": "1-2-6",
+  "amb": "hallWarmClock",
+  "bgm": "nv_snowfall",
+  "dbAmb": -40,
+  "dbSe": -59,
+  "dbClock": -46
+ },
+ {
+  "row": "1-2-7",
+  "amb": "hallWarmClock",
+  "bgm": "nv_snowfall",
+  "dbAmb": -38,
+  "dbSe": -49,
+  "dbClock": -33
+ },
+ {
+  "row": "1-2-8",
+  "amb": "hallWarmClock",
+  "bgm": "nv_snowfall",
+  "dbAmb": -36,
+  "dbSe": -45,
+  "dbClock": -62
+ },
+ {
+  "row": "1-2-8b",
+  "amb": "hallWarm",
+  "bgm": "nv_snowfall",
+  "dbAmb": -31,
+  "dbSe": -118,
+  "dbClock": null
+ },
+ {
+  "row": "1-2-8c",
+  "amb": "hallWarm",
+  "bgm": "nv_snowfall",
+  "dbAmb": -31,
+  "dbSe": -58,
+  "dbClock": null
+ },
+ {
+  "row": "1-2-8d",
+  "amb": "hallWarm",
+  "bgm": "nv_snowfall",
+  "dbAmb": -33,
+  "dbSe": -58,
+  "dbClock": null
+ },
+ {
+  "row": "1-2-8e",
+  "amb": "hallWarm",
+  "bgm": "nv_snowfall",
+  "dbAmb": -27,
+  "dbSe": -57,
+  "dbClock": null
+ },
+ {
+  "row": "1-2-8f",
+  "amb": "hallWarm",
+  "bgm": "nv_snowfall",
+  "dbAmb": -34,
+  "dbSe": -41,
+  "dbClock": null
+ },
+ {
+  "row": "1-2-8g",
+  "amb": "hallWarm",
+  "bgm": "nv_snowfall",
+  "dbAmb": -34,
+  "dbSe": -54,
+  "dbClock": null
+ },
+ {
+  "row": "1-2-8h",
+  "amb": "hallWarm",
+  "bgm": "nv_snowfall",
+  "dbAmb": -33,
+  "dbSe": -55,
+  "dbClock": null
+ }
+]
