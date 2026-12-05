@@ -29,6 +29,9 @@
 //   node tools/ctx.js asked <語>             … 社長に聞く前に、その語の決めごとを台帳から引く（もう決まっていれば聞かない）
 //   node tools/ctx.js todo [部]              … 社長の頼みの追跡表（完了でない頼み。sync / add / set / show / find）
 //   node tools/ctx.js stale-branches         … 見回り: 本体を変えたのに main に入っていない枝（直近7日・上位10件）
+//   node tools/ctx.js ship "<PRの題>"         … 公開を1回で最後まで（取り込み → 送る → PR → マージ → 断られたら取り込み直し → 手元を main へ。--done <id> で追跡表も）
+//   node tools/ctx.js patrol                 … 窓口の見回り: 止まっている PR・ぶつかり・ミハリ待ち・main の CI・今日の PR の内訳
+//   node tools/ctx.js record "<部(…): 本文>"  … 窓口: 台帳へ1行足す（番号・形をそろえる。送るのは ship --ledger でまとめて）
 //   node tools/ctx.js model "<仕事の文>"      … その仕事に合うモデルを表から引く
 //   node tools/ctx.js newsession <部> "<仕事>" … 新しい会話のモデルと依頼文（窓口が create_session に渡す）
 //   node tools/ctx.js redeploy assistant-chat … Edge Function の配り直しで窓口が渡すもの（数行）
@@ -634,6 +637,9 @@ function main() {
     case 'todo': return cmdTeam('team/requests.js', rest);
     case 'asked': return cmdTeam('team/requests.js', ['asked', ...rest]);
     case 'still': return cmdTeam('team/still-check.js', rest);
+    case 'ship': return cmdTeam('team/ship.js', rest);
+    case 'patrol': return cmdTeam('team/patrol.js', rest);
+    case 'record': return cmdTeam('team/record.js', rest);
     case 'model': return cmdTeam('team/model-pick.js', rest);
     case 'newsession': return cmdTeam('team/newsession.js', rest);
     case 'gate': return cmdTeam('team/review-gate.js', rest);

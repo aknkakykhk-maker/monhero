@@ -108,8 +108,25 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('元から落ちる印: 控えと同じ行(数は違ってよい)なら付き、新しい行や一覧に無い検査には付かない', !!same && !extra && !other);
   const list = rc.readKnownFail();
   const missing = Object.keys(list).filter(c => !fs.existsSync(path.join(TOOLS, c.split(' ')[0])));
-  const noLines = Object.keys(list).filter(c => !Array.isArray(list[c].lines) || !list[c].lines.length);
+  const noLines = Object.keys(list).filter(c => !list[c].timeout && (!Array.isArray(list[c].lines) || !list[c].lines.length));
   ck('元から落ちる一覧(run-checks-known-fail.json)の検査が在り、控えの行がある', !missing.length && !noLines.length, `無い: ${missing.join(', ')} / 行が無い: ${noLines.join(', ')}`);
+}
+
+// ⑦ 手元と CI に分ける(2026-12-05 r1205-033)。検査を減らさず、回す場所だけを分ける
+{
+  const f = 'monster-hero/data/changelog.js';
+  const plan = rc.planForChanges([f, 'monster-hero/src/parts/69-screen-home.jsx'], areas, false, 60, idx);
+  const sp = rc.splitLocal(plan, { parallel: 4 });
+  const both = new Set([...sp.local, ...sp.ci]);
+  ck('分けた手元と CI を合わせると、選んだ検査がちょうど全部(減らしていない・重ならない)', both.size === plan.picked.length && plan.picked.every(c => both.has(c)) && sp.local.length + sp.ci.length === plan.picked.length);
+  const mustLocal = plan.picked.filter(c => ['required', 'always', 'self', 'force'].includes(plan.kind.get(c)) || rc.PROTECT_RE.test(c));
+  ck('必須・いつも回す・FORCE・保存/ランキング/譜面の錠は必ず手元', mustLocal.every(c => sp.local.includes(c)), mustLocal.filter(c => !sp.local.includes(c)).join(', '));
+  ck('必須の4本(構文・見えない変数・字の{}・真っ白)は手元', ['check-syntax.js', 'undefined-reference-check.js', 'jsx-text-brace-check.js', 'render-error-check.js'].every(c => sp.local.includes(c)));
+  ck('錠の検査の名前を見分ける(保存キー・公開中の譜面・ランキング)', ['boot/saved-value-lock-check.js', 'mode/rhythm-released-chart-lock-check.js', 'ranking/pending-resend-check.js'].every(c => rc.PROTECT_RE.test(c)));
+  const full = rc.splitLocal(plan, { parallel: 4, localMin: 99999, localLimit: 99999 });
+  ck('時間と本数の枠を外せば全部手元になる', full.ci.length === 0);
+  const lines = rc.failLinesOf('OK: よい\n\x1b[31mNG: 悪い 3 件\x1b[0m\nNG: 悪い 3 件\n');
+  ck('落ち方の控えの行を取り出す(色を外し、同じ行は1つ)', lines.length === 1 && lines[0] === 'NG: 悪い 3 件', JSON.stringify(lines));
 }
 
 console.log(failed ? `\nNG ${failed}件` : '\nすべて OK');

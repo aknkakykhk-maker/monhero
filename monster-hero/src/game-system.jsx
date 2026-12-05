@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: dfa6f68112319df1
+// generated-sha256: af0872d9c8c0efd5
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -25553,11 +25553,14 @@ const RhythmFitLabel=({text,maxPx,minPx,lines=2,className=''})=>{
 const RhythmSongArt=({song,large=false,marked=true,onZoom=null,listenMark=false,newMark=false})=>{
   const hue=rhythmSongArtHue(song&&song.songId);
   const src=typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(song):(song&&typeof song.artwork==='string'?song.artwork:'');
+  // 小さい札(48px)は小さい版を出す(2026-12-05 r1205-039)。元の絵は 512〜1254 四方で、一覧に並ぶぶんだけ展開するとメモリを使い端末が熱くなる。
+  // 大きい札・拡大は元の絵のまま。小さい版が読めなかったときは元の絵に戻す
+  const shownSrc=!large&&src&&typeof rhythmSongArtThumbSrc!=='undefined'?rhythmSongArtThumbSrc(song):src;
   const initial=String((song&&song.displayName)||'♪').trim().charAt(0)||'♪';
   const zoomable=!!src&&typeof onZoom==='function';
   const inner=<>
     {src
-      ?<img src={src} alt="" className="absolute inset-0 h-full w-full object-cover"/>
+      ?<img src={shownSrc} alt="" className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
     {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
