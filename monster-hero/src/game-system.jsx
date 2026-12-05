@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 157a23e8a6160900
+// generated-sha256: b7a7d8e0e5e3c07a
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48738,7 +48738,7 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
       const chipClass=(on)=>`shrink-0 snap-start min-h-[44px] px-3 rounded-xl border text-[11px] font-black whitespace-nowrap active:scale-95 ${on?'bg-amber-600 border-amber-300 text-white':'bg-slate-900 border-white/10 text-amber-200/80'}`;
       return (
       <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-        <ScreenHead title="モンスター図鑑" accent="text-amber-300" onBack={()=>{ dexListScrollMemo.top=0; onBackToManagement(); }} backLabel="M/B管理へ戻る"/>
+        <ScreenHead title="モンスター図鑑" accent="text-amber-300" onBack={()=>{ dexListScrollMemo.top=0; onBackToManagement(); }} backLabel="M/B管理"/>
         <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="monsterDex" compact/></div>
         <div data-dex-count className="shrink-0 w-full max-w-md mx-auto mb-2 rounded-2xl border border-amber-500/60 bg-gradient-to-r from-amber-950/70 to-orange-950/50 px-3 py-2 flex items-center justify-between gap-2">
           <span className="text-[10px] font-black text-amber-300 shrink-0">図鑑登録数</span>
@@ -50315,7 +50315,8 @@ function MasuMonsScreen({
 }) {
   return (
       <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-        <ScreenHead title="マスモン一覧(バトル)" wrapTitle accent="text-pink-400" note="マスモン＝自分で育てたモンスター。絆・状態を見る" onBack={onBack} backLabel="M/B管理へ戻る"/>
+        {/* 320 幅で「マスモン一覧(バトル)」が2行に折れていたので、名前は1行・どちらの一覧かは補足の1語に(r1205-045) */}
+        <ScreenHead title="マスモン一覧" accent="text-pink-400" note="バトル" onBack={onBack} backLabel="M/B管理"/>
         <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="masuList" compact/></div>
         <ScreenLead>勇者モンをラン終了時に登録すると、ここに並びます。編成画面で選ぶと次の周回で使えます(同じ種は1体まで)。</ScreenLead>
         {renderMonsterSortFilterBar({ singleType: true })}
@@ -50323,7 +50324,10 @@ function MasuMonsScreen({
           {(()=>{
             const entries = unifiedMonsterEntriesSingleType.filter(e=>e.type==='masu');
             if (entries.length===0) return (
-              <ScreenEmpty emoji="🐾" lines={masuMons.length===0?['まだマスモンがいません。','勇者モンでランを終えると登録できます。']:['表示設定で対象が全てオフになっています。']}/>
+              // 0件のとき: 絵文字の 🐾 だけで下が空いていた(r1205-045)。モンスターの丸い顔を残りの高さに合わせて大きく置き、一覧の真ん中へ
+              <div className="flex min-h-full flex-col justify-center">
+                <ScreenEmpty emoji={<img src="images/monster-icons/face/mocchi.png" alt="" draggable={false} className="mx-auto block rounded-full border-2 border-white/15 bg-slate-800/60 opacity-70" style={{width:'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',height:'clamp(72px,calc(var(--mh-vh, 100svh) - 440px),320px)',objectFit:'cover'}}/>} lines={masuMons.length===0?['まだマスモンがいません。','勇者モンでランを終えると登録できます。']:['表示設定で対象が全てオフになっています。']}/>
+              </div>
             );
             return (
               <div className="grid grid-cols-3 gap-2.5 pb-4">
@@ -94290,7 +94294,6 @@ function AssistantLifeMasmonTyped({ ids = [], tabs, tab = 'masmon', onTab, onBac
     ? `🔒 あと仲良し度 ${waitNext.welcome - lv}Lv で、${nameOf(cur)}が次のマスモンを迎えます`
     : `💗 ${nameOf(cur)}が次のマスモンを迎えられます(「見る」から)`;
   const nowText = info && info.today ? `🔥 今日は${info.today.kind || '修行'}${info.today.main ? `(${info.today.main})` : ''}` : info && info.last ? `📒 前の修行: ${info.last.nick}` : '';
-  const nw = (x) => <span className="alu-nw" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x}</span>;
   // 高さの低い画面(スマホの横)は、主なボタンが最初の画面に入るよう絵を小さく・棒を3列に
   const short = typeof window !== 'undefined' && window.innerHeight < 500;
   const cheer = () => {
@@ -94304,7 +94307,6 @@ function AssistantLifeMasmonTyped({ ids = [], tabs, tab = 'masmon', onTab, onBac
     else setResult({ line: (r && r.why && r.why !== 'off') ? r.why : 'いまは応援できません', bond: 0, left: null });
   };
   const canCheer = !!(info && info.canCheer);
-  const goSub = canCheer ? `技の熟練 +1・💗 仲良し度 · 今日あと${info.left}回` : '育ち方・編成・デッキ・好み';
   const cheerWhy = !canCheer && info && info.why ? `📣 応援は、${info.why.replace(/^モンヒロバトルにいるときにできます$/, `${nameOf(cur)}がモンヒロバトルにいるときにできます`)}` : '';
   const resultNode = result ? (
     <div data-assistant-life-masmon-result>
@@ -94319,43 +94321,67 @@ function AssistantLifeMasmonTyped({ ids = [], tabs, tab = 'masmon', onTab, onBac
     {typeof AssistantMasmonNoteHost === 'function' ? <AssistantMasmonNoteHost /> : null}
     {profileId && typeof AssistantLifeProfileSheet === 'function' ? <AssistantLifeProfileSheet id={profileId} bondLevelOf={bondLvOf} giftSt={giftSt} onMasmon={() => setProfileId(null)} onClose={() => setProfileId(null)} /> : null}
   </>);
+  // r1205-045(手本の部屋にならう): マスモンの絵を主役に大きく・持ち主は名前の札でなく顔の印・説明の行は板のボタンに。押した先・目印は前のまま
+  const owner = typeof assistantById === 'function' ? assistantById(cur) : null;
+  const tall = typeof window !== 'undefined' && window.innerHeight >= 740 && window.innerWidth < ALU_WIDE_MIN; // 背の高い縦は絵を真ん中に大きく(下を空けない)
+  const picBox = short ? 76 : tall ? 'min(58vw, 236px)' : 'min(42vw, 168px)';
+  const bare = (x) => String(x || '').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+  // 能力の棒: 背の低い横の画面は名前の右に3列(主ボタンを最初の画面に入れる・前と同じ)、ほかは札の下に2列
+  const barsNode = (
+    <div className="alu-mm-bars" data-assistant-life-masmon-bars style={short ? { gridTemplateColumns: '1fr 1fr 1fr', marginTop: 4 } : undefined}>
+      {bars.map(([k, label, v]) => (
+        <div key={k}>{label}<i><b style={{ width: `${Math.round(v * 100)}%` }} /></i></div>))}
+    </div>);
   return frame(<>
-    <div className="alu-card" data-assistant-life-masmon-who style={{ flex: 'none', display: 'flex', justifyContent: 'space-between', gap: 4, overflowX: 'auto' }}>
+    <style>{`.alu-mm-who{flex:none;display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.alu-mm-who::-webkit-scrollbar{display:none}
+.alu-mm-who button{flex:none;width:44px;height:44px;border-radius:50%;padding:0;overflow:hidden;background:#312e5a;border:2px solid #475569}
+.alu-mm-who button[aria-pressed="true"]{border-color:#fde047;box-shadow:0 0 0 2px #fde04766}
+.alu-mm-hero{flex:none;display:flex;gap:12px;align-items:flex-start}
+.alu-mm-pic{position:relative;flex:none;border-radius:16px;border:2px solid #4c4580;background:#262250;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible;box-shadow:0 3px 0 #0c1020}
+.alu-mm-pic .own{position:absolute;right:-6px;bottom:-6px;border-radius:50%;box-shadow:0 0 0 2px #1e1a36}
+.alu-mm-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}
+.alu-mm-bars>div{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap}
+.alu-mm-bars i{flex:1;height:6px;border-radius:3px;background:#3b3566;overflow:hidden}
+.alu-mm-bars b{display:block;height:100%;background:#fb923c}
+.alu-mm-more{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.alu-mm-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}`}</style>
+    <div className="alu-mm-who" data-assistant-life-masmon-who>
       {list.map(id => (
-        <button key={id} type="button" aria-label={`${nameOf(id)}のマスモン`} aria-pressed={id === cur} data-assistant-life-masmon-pick={id} onClick={() => { setSel(id); setResult(null); }}
-          style={{ flex: 'none', width: 40, height: 40, borderRadius: '50%', padding: 0, overflow: 'hidden', background: '#312e5a', border: id === cur ? '2px solid #fde047' : '2px solid #475569', boxShadow: id === cur ? '0 0 0 3px #fde04755' : 'none' }}>
-          {typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={36} /> : null}
+        <button key={id} type="button" aria-label={`${nameOf(id)}のマスモン`} aria-pressed={id === cur} data-assistant-life-masmon-pick={id} onClick={() => { setSel(id); setResult(null); }}>
+          {typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={40} /> : null}
         </button>))}
     </div>
     <div className="alu-card" data-assistant-life-masmon-card={t.monster} style={{ flex: 'none' }}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-        <button type="button" aria-label={`${t.nick}を詳しく見る`} onClick={() => onSheet && onSheet(cur)} style={{ flex: 'none', width: short ? 84 : 112, height: short ? 84 : 112, borderRadius: 14, border: 0, padding: 0, background: 'radial-gradient(circle,#3b3566,#1e1b3a)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-          {typeof AssistantMasmonPic === 'function' ? <AssistantMasmonPic t={t} size={short ? 76 : 100} /> : null}
+      <div className="alu-mm-hero" style={tall ? { flexDirection: 'column', alignItems: 'center', textAlign: 'center' } : undefined}>
+        <button type="button" className="alu-mm-pic" aria-label={`${t.nick}を詳しく見る`} onClick={() => onSheet && onSheet(cur)} style={{ width: picBox, height: picBox }}>
+          {typeof AssistantMasmonPic === 'function' ? <AssistantMasmonPic t={t} size={short ? 70 : tall ? 212 : 150} /> : null}
+          {owner && typeof AssistantFace === 'function' ? <span className="own" aria-hidden="true"><AssistantFace who={owner} size={tall ? 44 : 32} accent={owner.accent} /></span> : null}
         </button>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="alu-h" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, overflow: 'hidden' }}><span className="alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.nick}</span><span className="alu-chip">{nameOf(cur)}のマスモン</span></div>
-          {nw(<span className="alu-n">{m ? m.name : ''} · Lv.{t.lv} · {t.grow}</span>)}
-          {nowText ? nw(<span className="alu-t">{nowText}</span>) : null}
-          <div style={{ display: 'grid', gridTemplateColumns: short ? '1fr 1fr 1fr' : '1fr 1fr', gap: '2px 10px', marginTop: 4 }} data-assistant-life-masmon-bars>
-            {bars.map(([k, label, v]) => (
-              <div key={k} className="alu-n alu-nw" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>{label}<i style={{ flex: 1, height: 5, borderRadius: 3, background: '#3b3566', overflow: 'hidden' }}><b style={{ display: 'block', height: '100%', width: `${Math.round(v * 100)}%`, background: 'linear-gradient(90deg,#fde68a,#fb923c)' }} /></i></div>))}
-          </div>
+        <div style={{ flex: 1, minWidth: 0, width: tall ? '100%' : undefined }}>
+          <div className="alu-n" style={{ color: '#f9a8d4', fontWeight: 900 }}>{nameOf(cur)}のマスモン</div>
+          <div className="alu-h" style={{ margin: '2px 0 0', fontSize: tall ? 22 : 18, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{t.nick}</div>
+          <div className="alu-n" style={{ marginTop: 2, ...JA_WRAP_STYLE }}>{jaWrap(`${m ? m.name : ''} Lv.${t.lv}`)}{tall || short ? '・' : <br/>}{jaWrap(String(t.grow || ''))}</div>
+          {nowText ? <div className="alu-t" style={{ marginTop: 4, ...JA_WRAP_STYLE }}>{jaWrap(bare(nowText))}</div> : null}
+          {short ? barsNode : null}
         </div>
       </div>
+      {short ? null : barsNode}
     </div>
-    <AluGo data-assistant-life-masmon-go onClick={canCheer ? cheer : () => onSheet && onSheet(cur)}>
-      <span style={{ display: 'block', minWidth: 0 }}>{nw(canCheer ? `📣 ${t.nick}を応援する` : `👀 ${nameOf(cur)}のマスモンを見る`)}<span className="alu-t alu-nw" style={{ display: 'block', color: 'inherit' }}>{goSub}</span></span>
-    </AluGo>
-    {cheerWhy ? <div className="alu-n alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis', marginTop: -4 }} data-assistant-life-masmon-why>{cheerWhy}</div> : null}
-    {nextLine ? <div className="alu-n alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }} data-assistant-life-masmon-next>{nextLine}</div> : null}
-    <div className="alu-card">
-      {typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function'
-        ? <AluRow pic="📒" text="育成ノート" note={nw('予定を組む・疲れとストレス・記録')} action={<AluBtn data-assistant-life-masmon-open="note" onClick={() => assistantMasmonNoteOpen(cur)}>見る</AluBtn>} /> : null}
-      <AluRow pic="⚔️" text="育ち方・編成・デッキ・好み" note={nw(`${nameOf(cur)}のマスモン${team.length}体${waiting.length ? `・まだ${waiting.length}体` : ''}`)} action={<AluBtn data-assistant-life-masmon-open="sheet" onClick={() => onSheet && onSheet(cur)}>開く</AluBtn>} />
-      {p.v2 && waiting.length && typeof AssistantMasmonAskSheet === 'function'
-        ? <AluRow pic="💡" text="次に迎えてほしいマスモンを伝える" note={nw(`${nameOf(cur)}が迎えるときの参考にします`)} action={<AluBtn data-assistant-life-masmon-open="ask" onClick={() => setAsk(true)}>伝える</AluBtn>} /> : null}
-      {typeof AssistantLifeProfileSheet === 'function' && giftSt ? <AluRow pic="📖" text={`${nameOf(cur)}のこと`} note={nw('助手の紹介・ひとこと')} action={<AluBtn data-assistant-life-masmon-open="profile" onClick={() => setProfileId(cur)}>見る</AluBtn>} /> : null}
-    </div>
+    <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go data-assistant-life-masmon-go onClick={canCheer ? cheer : () => onSheet && onSheet(cur)} gain={canCheer ? `あと${info.left}回` : ''}>
+      {canCheer ? `${t.nick}を応援する` : `${nameOf(cur)}のマスモンを見る`}
+    </PlateButton>
+    {cheerWhy ? <div className="alu-n" style={{ marginTop: -2, ...JA_WRAP_STYLE }} data-assistant-life-masmon-why>{jaWrap(bare(cheerWhy))}</div> : null}
+    {nextLine ? <div className="alu-n" style={JA_WRAP_STYLE} data-assistant-life-masmon-next>{jaWrap(bare(nextLine))}</div> : null}
+    <PlateButton thin wide data-assistant-life-masmon-open="sheet" onClick={() => onSheet && onSheet(cur)} gain={`${team.length}体${waiting.length ? `・まだ${waiting.length}体` : ''}`}>育ち方・編成・デッキ</PlateButton>
+    {(() => {
+      const more = [
+        typeof amgpOn === 'function' && amgpOn() && typeof assistantMasmonNoteOpen === 'function' ? <PlateButton key="note" thin data-assistant-life-masmon-open="note" onClick={() => assistantMasmonNoteOpen(cur)}>育成ノート</PlateButton> : null,
+        p.v2 && waiting.length && typeof AssistantMasmonAskSheet === 'function' ? <PlateButton key="ask" thin data-assistant-life-masmon-open="ask" onClick={() => setAsk(true)}>迎えてほしい</PlateButton> : null,
+        typeof AssistantLifeProfileSheet === 'function' && giftSt ? <PlateButton key="profile" thin data-assistant-life-masmon-open="profile" onClick={() => setProfileId(cur)}>{`${nameOf(cur)}のこと`}</PlateButton> : null,
+      ].filter(Boolean);
+      return more.length ? <div className="alu-mm-more" style={{ '--n': more.length }}>{more}</div> : null;
+    })()}
   </>, overlay);
 }
 
@@ -117262,6 +117288,15 @@ const MSX_CSS = `
 .msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{padding:3px 7px}
 .msx.msx .v-ft .mhg-tag>.mhg-ico{display:none!important}
 }
+/* 2026-12-05 AIっぽさをなくす 広げ D(台帳 r1205-065・ui-rules §3-2): モンサク全体の主ボタン .go を橙の厚い板(PlateButton tone="orange" と同じ形)に。
+   桃→橙の横のグラデーション + 丸い帯 → 2色をくっきり分けた面・上の細い照り・ふち 2px・下の濃いべた影 4px。押すと影のぶんだけ沈む。
+   押せないとき(:disabled・.off)は灰の板(前の「灰色で字が読める」を守る)。押す範囲は 48px 以上。助手の見た目(.msx.lk)の色は別の頼みなので触らない */
+.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){--pl-face:#fdba74;--pl-face2:#f97316;--pl-edge:#ffe3c2;--pl-under:#8a3206;--pl-ink:#3b1503;position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;min-height:48px;margin-bottom:4px;padding:0 10px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;font-weight:900;line-height:1.1;white-space:nowrap;text-shadow:none;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none;transition:transform 60ms ease-out,box-shadow 60ms ease-out;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.msx.msx button.go:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate)::before{content:'';position:absolute;left:10px;right:10px;top:3px;height:2px;border-radius:2px;background:#fff;opacity:.5;pointer-events:none}
+.msx.msx button.go:not(.mhg-plate):enabled:active,button.msx-btn.msx-btn.go:not(.mhg-plate):enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msx.msx button.go:not(.mhg-plate):disabled,.msx.msx button.go.off:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate):disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1;cursor:default}
+.msx.msx button.go:not(.mhg-plate):disabled::before,.msx.msx button.go.off:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate):disabled::before{opacity:.1}
+@media (max-width:359px){.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){padding:0 6px;font-size:13px}}
 `;
 
 // ---- part: 56-monhero-success-store.jsx ----
@@ -140847,7 +140882,7 @@ const CardDeckEditor = ({ db, collection, deck: deck0, onSave, onCancel, advisor
             </div>
             </div>
             {!ready && <div data-card-deck-problems className="text-[11px] font-bold leading-snug text-rose-300" style={JA_WRAP_STYLE}>{[...rules, ...own].slice(0, 2).join(' / ')}</div>}
-            {unusableCount > 0 && <button type="button" data-card-deck-dead={unusableCount} onClick={() => { Audio_.fgSe.tap(); setView('deck'); setNotice(''); }} className="block w-full text-left text-[11px] font-bold leading-snug text-amber-200 underline decoration-dotted" style={JA_WRAP_STYLE}>{jaWrap(`3体のどのモンスターも使えないカードが${unusableCount}枚入っています(混血のモンスターは、守りのカードはサブの種族のものだけ使えます。押すと先頭に並べます)`)}</button>}
+            {unusableCount > 0 && <TapCard data-card-deck-dead={unusableCount} onClick={() => { Audio_.fgSe.tap(); setView('deck'); setNotice(''); }} className="rounded-xl border border-amber-300/50 bg-amber-950/60 px-2 py-1.5 text-[11px] font-bold leading-snug text-amber-200" style={{ ...JA_WRAP_STYLE, paddingRight: 18 }}>{jaWrap(`使えないカードが${unusableCount}枚入っています(混血は、守りはサブの種族のものだけ)`)}</TapCard>}
             {dropList.length > 0 && <button type="button" data-card-deck-drop-dead={dropList.length} onClick={() => { Audio_.fgSe.tap(); setDropAsk(dropList); }}
               className="mh-button min-h-[36px] w-full rounded-xl border border-amber-300/70 bg-amber-900/40 px-2 text-[12px] font-black text-amber-100 active:scale-[.98]" style={JA_LABEL_STYLE}>{jaWrap(`使えないカードを外す(${dropList.length}枚)`)}</button>}
             {notice && <div data-card-deck-notice className="text-[12px] font-black text-amber-200" style={JA_LABEL_STYLE}>{jaWrap(notice)}</div>}
@@ -141391,7 +141426,7 @@ const CardPackOpen = ({ db, result, onDone }) => {
             {phase === 'tearing' && <div aria-hidden="true" className="mh-pack-pillar"/>}
             {phase === 'tearing' && <div aria-hidden="true" className="mh-pack-burst"/>}
             {phase === 'tearing' && omen && <div aria-hidden="true" data-card-pack-omen={omen} className={`mh-pack-omen mh-pack-omen-${omen}`}/>}
-            {phase === 'closed' && <span className="absolute inset-x-0 -bottom-9 animate-pulse text-center text-[14px] font-black text-white">タップで開ける</span>}
+            {phase === 'closed' && <span aria-hidden="true" className="absolute inset-x-0 -bottom-9 animate-bounce text-center text-[20px] leading-none text-white/80">▼</span>}
           </button>
         ) : (
           <div data-card-pack-grid className={`grid w-full gap-2 ${cols === 4 ? 'grid-cols-4' : 'grid-cols-3'} px-1`} style={gridMaxW ? { maxWidth: gridMaxW } : undefined}>
@@ -141474,7 +141509,7 @@ const CardPackOpen = ({ db, result, onDone }) => {
         );
       })()}
       <div className={SCREEN_FOOTER_CLASS}>
-        {phase !== 'open' ? <div className="text-center text-[12px] font-bold text-slate-400">{kit ? 'キットをタップしてください' : 'パックをタップしてください'}</div>
+        {phase !== 'open' ? <div aria-hidden="true" className="h-[18px]"/>
           : !allOpen ? <div className="flex gap-2"><button type="button" data-card-pack-flip-all className="mh-button mh-button-primary min-h-[52px] w-full flex-1 rounded-2xl font-black active:scale-[.98]" onClick={flipAll}>全部めくる</button>{fx && <button type="button" data-card-pack-skip className="mh-button min-h-[52px] shrink-0 rounded-2xl border border-slate-500 bg-slate-800 px-4 font-black text-slate-100 active:scale-[.98]" onClick={skipAll}>とばす</button>}</div>
           : !last ? <button type="button" data-card-pack-next className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black active:scale-[.98]" onClick={next}>{kit ? '次へ' : '次のパック'}</button>
           : kit && !showList ? <button type="button" data-card-pack-list-open className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl font-black active:scale-[.98]" onClick={() => { Audio_.fgSe.tap(); setShowList(true); }}>入っていたカードの一覧へ</button>
@@ -141561,7 +141596,7 @@ const CardPackContents = ({ db, pack, collection, onClose }) => {
   const missing = [...mons, ...r.tech].filter((x) => !((collection || {})[x.no] > 0)).length;
   return (
     <CardShopSheet tag="contents" title={`${pack.name}の中身`} onClose={onClose} detail={detail} setDetail={setDetail} db={db}>
-      <p className="text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(`このパックで出るカードです(${mons.length + r.tech.length}種類・まだ持っていないもの ${missing}種類)。押すと詳しく見られます。`)}</p>
+      <p className="text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(`${mons.length + r.tech.length}種類・まだ持っていないもの ${missing}種類`)}</p>
       <CardShopHead>モンスター({pack.mon}枚の枠・{mons.length}種類)</CardShopHead>
       <CardShopGrid db={db} rows={mons} collection={collection} onTap={setDetail}/>
       {r.tech.length > 0 && <><CardShopHead>技など({pack.tech}枚の枠・{r.tech.length}種類)</CardShopHead><CardShopGrid db={db} rows={techs} collection={collection} onTap={setDetail}/></>}
@@ -141625,7 +141660,6 @@ const CardStarterContents = ({ db, kit, collection, onClose }) => {
   const cards = Object.keys(counts).map((no) => ({ no, count: counts[no] }));
   return (
     <CardShopSheet tag="starter" title={`${kit.name}の中身`} onClose={onClose} detail={detail} setDetail={setDetail} db={db}>
-      <p className="text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('このキットに入っているカードです。押すと詳しく見られます。')}</p>
       <CardShopHead>モンスター(3枚)</CardShopHead>
       <CardShopGrid db={db} rows={kit.monsters.map((no) => ({ no, rarity: cardMonRarity(cardMonsterOf(db, no)) }))} collection={collection} onTap={setDetail}/>
       <CardShopHead>カード({kit.cards.length}枚・{cards.length}種類)</CardShopHead>
@@ -141723,9 +141757,9 @@ const CardCatalogSheet = ({ db, catalogs, collection, busy, onUse, onClose }) =>
     <>
       <div data-card-catalog role="dialog" aria-modal="true" aria-label="バトルカードカタログ" onClick={onClose} className="fixed inset-0 flex items-center justify-center p-3" style={{ ...cardSafePad('.75rem'), zIndex: MODAL_Z.dialog, backgroundColor: 'rgba(2,6,23,0.88)' }}>
         <div onClick={(e) => e.stopPropagation()} className="flex max-h-full w-full max-w-[460px] flex-col rounded-3xl border-2 border-sky-300/70 bg-slate-950 text-white shadow-2xl landscape:max-w-[720px]">
-          <div className="shrink-0 rounded-t-[22px] bg-sky-300/15 px-3 py-2 text-center text-[15px] font-black text-sky-100">📖 バトルカードカタログ</div>
+          <div className="shrink-0 rounded-t-[22px] bg-sky-300/15 px-3 py-2 text-center text-[16px] font-black text-sky-100">バトルカードカタログ</div>
           <div className="shrink-0 px-3 pt-2">
-            <p className="text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(`好きなカードを1枚選んで「もらう」を押すと、カタログが1冊なくなります(残り ${catalogs}冊)。長押しで詳しく見られます。`)}</p>
+            <p className="text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(`1枚もらうとカタログを1冊使います(残り ${catalogs}冊)・長押しで詳しく`)}</p>
             {done && <div data-card-catalog-done className="mt-1 rounded-xl border border-emerald-400/40 bg-emerald-950/40 px-2 py-1 text-[12px] font-black text-emerald-200" style={JA_WRAP_STYLE}>{jaWrap(done)}</div>}
             <div className="mt-1.5 flex gap-1 overflow-x-auto pb-1" role="tablist">
               {CARD_PACKS.map((p) => <button key={p.id} type="button" role="tab" aria-selected={p.id === packId} data-card-catalog-pack={p.id} onClick={() => { setPackId(p.id); setPick(null); }} className={`shrink-0 rounded-lg px-2 py-1 text-[11px] font-black ${p.id === packId ? 'bg-amber-300 text-stone-900' : 'bg-slate-800 text-slate-300'}`}>第{p.no}弾</button>)}
@@ -171912,7 +171946,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const reserveGold = draftAutoSettings.breakthroughReserve?.gold || 0;
           const reservePsyche = draftAutoSettings.breakthroughReserve?.psyche || 0;
           return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-            <ScreenHead title="AUTO設定" accent="text-indigo-300" note="AUTOで戦うときの方針と供モンを決めておく" onBack={()=>setGameState('MB_MANAGEMENT')} backLabel="M/B管理へ戻る"/>
+            <ScreenHead title="AUTO設定" accent="text-indigo-300" onBack={()=>setGameState('MB_MANAGEMENT')} backLabel="M/B管理"/>
             <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-3`}>
               <section data-auto-settings-section="policy" className={SCREEN_PANEL_CLASS}><h3 className="text-[13px] font-black text-indigo-200 mb-2">1. AUTO方針</h3><div className="grid grid-cols-2 gap-2">{strategies.map(([key,label,description])=><button key={key} aria-pressed={draftAutoSettings.strategy===key} onClick={()=>setDraftAutoSettings(current=>({...current,strategy:key}))} className={`min-h-[68px] min-w-0 rounded-xl border p-2 text-left active:scale-[.98] ${draftAutoSettings.strategy===key?'border-cyan-300 bg-indigo-600 ring-2 ring-cyan-300/50':'border-white/10 bg-slate-950/60'}`}><span className="block text-[12px] font-black">{label}</span><span className="block mt-1 text-[10px] leading-snug text-slate-300">{description}</span></button>)}</div></section>
               <section data-auto-settings-section="ally" className="space-y-3"><div><h3 className="text-[13px] font-black text-indigo-200">2. 供モン事前設定</h3><p className="text-[11px] leading-relaxed text-slate-400 mt-1" style={JA_LABEL_STYLE}>{jaWrap('WAVE2・4・6の順に対応します。設定した供モンが候補にいない場合はAUTO時にランダムで補完されます。')}</p></div>{draftAutoSettings.allies.map((ally,index)=><div key={index} className={`${SCREEN_PANEL_CLASS} space-y-2`}><label className="block text-[12px] font-black text-white" htmlFor={`auto-ally-${index}`}>供モン{['①','②','③'][index]}</label><select id={`auto-ally-${index}`} value={ally.rosterEntry||''} onChange={event=>updateDraftAutoAlly(index,{rosterEntry:event.target.value||null})} className="w-full min-h-[48px] min-w-0 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm font-bold text-white"><option value="">おまかせ（AUTOがランダムに選ぶ）</option>{monsterRosterIds.filter(entry=>!!resolveRosterEntryToMon(entry)).map(entry=><option key={entry} value={entry} disabled={selectedEntries.includes(entry)&&ally.rosterEntry!==entry}>{autoRosterLabel(entry)}</option>)}</select>{renderAutoAllySummary(ally.rosterEntry)}<div><div className="text-[11px] font-black text-slate-300 mb-1.5">配置距離</div><div className="grid grid-cols-5 gap-1">{ranges.map(([slot,label])=><button key={label} onClick={()=>updateDraftAutoAlly(index,{slot})} aria-pressed={ally.slot===slot} className={`min-h-[44px] min-w-0 rounded-xl border text-[12px] font-black active:scale-95 ${slot===null?'bg-slate-700 border-slate-500 text-white':`mh-range-label text-white ${RANGE_STYLES[slot].labelBg} ${RANGE_STYLES[slot].border}`} ${ally.slot===slot?'ring-2 ring-white border-white':'opacity-70'}`}>{ally.slot===slot&&'✓'}{label}</button>)}</div></div></div>)}</section>
@@ -174481,7 +174515,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='ROSTER'&&(
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
             {/* 戻るの導線(押したタブへ戻る)は tools/boot/mission-gift-badge-check.js が見張っている */}
-            <ScreenHead title={rosterTab==='monster'?'モンスター編成':'アシストカード編成'} accent="text-indigo-400" backLabel="M/B管理へ戻る"
+            <ScreenHead title={rosterTab==='monster'?'モンスター編成':'アシストカード編成'} accent="text-indigo-400" backLabel="M/B管理"
               onBack={()=>{setManagementTab(rosterTab==='monster'?'monster':'assist');setGameState('MB_MANAGEMENT');}}/>
             {/* 助手のひとことは「たたむ」で小さくできる(2026-10-27・札が1.5段しか見えなかった。神殿と同じ形) */}
             <div className="shrink-0 w-full mb-2"><AssistantBubble scene="roster" compact collapseKey={`roster:${rosterTab}`}/></div>
@@ -174668,7 +174702,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {/* モンスター一覧(解放済みの種を一覧表示・タップで詳細) */}
         {gameState==='OWNED_MONSTERS'&&(
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-            <ScreenHead title="ベースモン一覧" accent="text-cyan-400" note="ベースモン＝解放した種族そのもの。勇者モンにして遊ぶとマスモンになる" onBack={()=>setGameState('MB_MANAGEMENT')} backLabel="M/B管理へ戻る"/>
+            <ScreenHead title="ベースモン一覧" accent="text-cyan-400" onBack={()=>setGameState('MB_MANAGEMENT')} backLabel="M/B管理"/>
             <div className="shrink-0 w-full mb-2"><AssistantBubble scene="monsterList" compact/></div>
             <ScreenLead>解放済み{unlockedMonsterIds.length}体・タップで詳細を確認できます</ScreenLead>
             {renderMonsterSortFilterBar({ singleType: true })}
@@ -174701,7 +174735,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const pastureEntries = sortMonsterEntries(buildUnifiedMonsterEntries([],masuMons,monsterRosterIds)).filter(e=>e.type==='masu'&&monsterEntryMatchesDisplayFlags(e,monsterDisplayFlags)&&monsterEntryMatchesLineage(e));
           return (
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-            <ScreenHead title="放牧設定" accent="text-emerald-300" onBack={()=>setGameState('MB_MANAGEMENT')} backLabel="M/B管理へ戻る"
+            <ScreenHead title="放牧設定" accent="text-emerald-300" onBack={()=>setGameState('MB_MANAGEMENT')} backLabel="M/B管理"
               right={<span className="rounded-full border border-emerald-400/60 px-2 py-1 text-[12px] font-black text-emerald-200">{draftHomePastureIds.length} / 5</span>}/>
             <div className="shrink-0 w-full mb-2"><AssistantBubble scene="pasture" compact/></div>
             {/* 言葉の切れ目で折る(320 で「0体で/も保存」、375・390 で「見直/して」と折れていた。2026-10-27 育成の見回り) */}<ScreenLead><span style={JA_WRAP_STYLE}>{jaWrap('HOMEに表示するマスモンをタップで選んでください。0体でも保存できます。')}</span></ScreenLead>
@@ -174738,7 +174772,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='RHYTHM_MASU_BEAT'&&(
           <MasuBeatScreen masuMons={masuMons} songs={rhythmDemoSongs(RHYTHM_SONGS)} tickets={ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID)} breederName={breederName}
             seeds={ownedItemCount(ownedItems, RHYTHM_BUDDY_TRAIT_SEED_ITEM_ID)} onUseTraitSeed={useBuddyTraitSeed}
-            onBack={()=>setGameState(masuBeatBack)} backLabel={masuBeatBack==='MB_MANAGEMENT'?'M/B管理へ戻る':'モード選びへ戻る'}/>
+            onBack={()=>setGameState(masuBeatBack)} backLabel={masuBeatBack==='MB_MANAGEMENT'?'M/B管理':'モード選びへ戻る'}/>
         )}
         {gameState==='MASU_MONS'&&(
           <MasuMonsScreen
