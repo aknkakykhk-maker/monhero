@@ -1,0 +1,2557 @@
+{
+ "summary": {
+  "song": "nnrt",
+  "diff": "HELL",
+  "cpu": 4,
+  "size": "390x844",
+  "notes": 664,
+  "backend": "2d",
+  "frames": 1152,
+  "avgMs": 26.040625000000077,
+  "p95": 50.1,
+  "p99": 83.3,
+  "maxMs": 183.3,
+  "o33": 137,
+  "o50": 67,
+  "denseRate33": 0.11956521739130435,
+  "sparseRate33": 0.11862244897959184,
+  "denseQ75": 9,
+  "drawAvg": 12.871354166666665,
+  "drawMax": 24,
+  "busyMsPerSec": 65.16951877196924,
+  "gcMsPerSec": 0,
+  "heapMB": {
+   "min": 153.22688484191895,
+   "max": 246.62733554840088,
+   "first": 227.4513692855835,
+   "last": 153.22688484191895
+  },
+  "judge": {
+   "n": 659,
+   "miss": 5,
+   "avg": 11.557090210896073,
+   "p95": 24.49773242631636,
+   "max": 178.795918367352
+  },
+  "clock": {
+   "stallRate": 0.001127554615926709,
+   "stepMax": 171.24716553288454,
+   "judgeMsAvg": 1.5188253012013129,
+   "judgeMsMax": 19.399999999906868
+  },
+  "decode": {
+   "count": 0,
+   "nearFrames": 0,
+   "near33": 0,
+   "other33": 0.1189236111111111,
+   "nearMax": 0
+  },
+  "look": {
+   "styleMsPerSec": 115.60746371175175,
+   "layoutMsPerSec": 23.392478425471886,
+   "scriptMsPerSec": 336.02987634060497,
+   "taskMsPerSec": 957.3652762187642
+  },
+  "worst": [
+   {
+    "s": 124,
+    "frames": 24,
+    "o33": 10,
+    "o50": 6,
+    "max": 116.8,
+    "draw": 7.6,
+    "tick": 8.3,
+    "dens": 7
+   },
+   {
+    "s": 123,
+    "frames": 24,
+    "o33": 9,
+    "o50": 6,
+    "max": 83.4,
+    "draw": 12.5,
+    "tick": 7.8,
+    "dens": 9
+   },
+   {
+    "s": 116,
+    "frames": 30,
+    "o33": 8,
+    "o50": 3,
+    "max": 183.3,
+    "draw": 10.8,
+    "tick": 3.4,
+    "dens": 6
+   },
+   {
+    "s": 112,
+    "frames": 32,
+    "o33": 8,
+    "o50": 4,
+    "max": 66.7,
+    "draw": 13.7,
+    "tick": 2.9,
+    "dens": 11
+   },
+   {
+    "s": 100,
+    "frames": 32,
+    "o33": 7,
+    "o50": 3,
+    "max": 100,
+    "draw": 14.5,
+    "tick": 4.5,
+    "dens": 5
+   },
+   {
+    "s": 114,
+    "frames": 38,
+    "o33": 7,
+    "o50": 2,
+    "max": 66.7,
+    "draw": 17.2,
+    "tick": 3.5,
+    "dens": 8
+   },
+   {
+    "s": 115,
+    "frames": 28,
+    "o33": 6,
+    "o50": 4,
+    "max": 83.3,
+    "draw": 12.6,
+    "tick": 3.7,
+    "dens": 9
+   },
+   {
+    "s": 111,
+    "frames": 40,
+    "o33": 6,
+    "o50": 2,
+    "max": 66.8,
+    "draw": 18.8,
+    "tick": 2.5,
+    "dens": 10
+   },
+   {
+    "s": 104,
+    "frames": 32,
+    "o33": 6,
+    "o50": 3,
+    "max": 66.7,
+    "draw": 13.1,
+    "tick": 5.9,
+    "dens": 5
+   },
+   {
+    "s": 121,
+    "frames": 37,
+    "o33": 5,
+    "o50": 2,
+    "max": 100,
+    "draw": 15.2,
+    "tick": 2.5,
+    "dens": 8
+   },
+   {
+    "s": 99,
+    "frames": 39,
+    "o33": 5,
+    "o50": 4,
+    "max": 83.4,
+    "draw": 10.7,
+    "tick": 4.9,
+    "dens": 3
+   },
+   {
+    "s": 98,
+    "frames": 34,
+    "o33": 5,
+    "o50": 1,
+    "max": 83.3,
+    "draw": 8.6,
+    "tick": 5.6,
+    "dens": 8
+   }
+  ]
+ },
+ "drawCalls": {
+  "d2": 373391,
+  "gl": 0,
+  "frames": 1257,
+  "area": 126643621.90115234
+ },
+ "trace": {
+  "ms": 28000,
+  "threads": [
+   {
+    "thread": "CrRendererMain",
+    "totalMsPerSec": 970,
+    "top": [
+     [
+      "Commit",
+      286.2
+     ],
+     [
+      "FunctionCall",
+      244.7
+     ],
+     [
+      "v8.callFunction",
+      122.8
+     ],
+     [
+      "Layout",
+      75.5
+     ],
+     [
+      "RunTask",
+      68.8
+     ],
+     [
+      "UpdateLayoutTree",
+      59.9
+     ],
+     [
+      "Layerize",
+      38.7
+     ],
+     [
+      "PrePaint",
+      23.1
+     ],
+     [
+      "EventDispatch",
+      16.6
+     ],
+     [
+      "Paint",
+      16
+     ],
+     [
+      "FireAnimationFrame",
+      3.6
+     ],
+     [
+      "TimerFire",
+      2.9
+     ],
+     [
+      "UpdateLayer",
+      2.8
+     ],
+     [
+      "PaintImage",
+      2.1
+     ]
+    ]
+   },
+   {
+    "thread": "VizCompositorThread",
+    "totalMsPerSec": 331,
+    "top": [
+     [
+      "RunTask",
+      330.5
+     ]
+    ]
+   },
+   {
+    "thread": "ThreadPoolForegroundWorker",
+    "totalMsPerSec": 38,
+    "top": [
+     [
+      "RasterTask",
+      32.8
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_MARKING",
+      4.5
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_SWEEPING",
+      0.6
+     ],
+     [
+      "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+      0.1
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      0.1
+     ],
+     [
+      "ImageDecodeTask",
+      0.1
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_EVACUATE_COPY",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      0
+     ],
+     [
+      "Decode Image",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_STRING_TABLE",
+      0
+     ]
+    ]
+   },
+   {
+    "thread": "Compositor",
+    "totalMsPerSec": 37,
+    "top": [
+     [
+      "RunTask",
+      36.9
+     ]
+    ]
+   },
+   {
+    "thread": "ThreadPoolForegroundWorker",
+    "totalMsPerSec": 36,
+    "top": [
+     [
+      "RasterTask",
+      29.9
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_MARKING",
+      4.4
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_SWEEPING",
+      0.9
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      0.1
+     ],
+     [
+      "V8.GC_MC_CLEAR_STRING_TABLE",
+      0.1
+     ],
+     [
+      "ImageDecodeTask",
+      0.1
+     ],
+     [
+      "Decode Image",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_EVACUATE_COPY",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_GLOBAL_HANDLES",
+      0
+     ],
+     [
+      "ConcurrentMarking::RunMajor Preempted",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_LISTS",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_SWEEP_JS_DISPATCH_TABLE",
+      0
+     ]
+    ]
+   },
+   {
+    "thread": "ThreadPoolForegroundWorker",
+    "totalMsPerSec": 6,
+    "top": [
+     [
+      "V8.GC_MC_BACKGROUND_MARKING",
+      3.6
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_SWEEPING",
+      1.2
+     ],
+     [
+      "RasterTask",
+      0.7
+     ],
+     [
+      "Sweeper::ConcurrentMajorSweeper Preempted",
+      0.1
+     ],
+     [
+      "ImageDecodeTask",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_STRING_TABLE",
+      0
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_EVACUATE_COPY",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_REFERENCES_TRIVIAL",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_SWEEP_EXTERNAL_POINTER_TABLE",
+      0
+     ],
+     [
+      "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      0
+     ],
+     [
+      "V8.GC_MC_BACKGROUND_EVACUATE_UPDATE_POINTERS",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_EXTERNAL_STRING_TABLE",
+      0
+     ],
+     [
+      "V8.GC_MC_CLEAR_WEAK_LISTS",
+      0
+     ]
+    ]
+   }
+  ],
+  "longTasks": {
+   "overMs": 40,
+   "count": 123,
+   "totalMs": 6666,
+   "top": [
+    {
+     "ms": 145,
+     "top": "Layout 50, v8.callFunction 26, JS:? 17, Commit 14"
+    },
+    {
+     "ms": 113,
+     "top": "Layout 43, v8.callFunction 15, JS:? 13, JS:tick 11"
+    },
+    {
+     "ms": 101,
+     "top": "JS:? 28, v8.callFunction 24, JS:tick 13, Layout 10"
+    },
+    {
+     "ms": 100,
+     "top": "v8.callFunction 48, UpdateLayoutTree 12, Layout 11, Commit 8"
+    },
+    {
+     "ms": 96,
+     "top": "Layout 20, v8.callFunction 18, Commit 13, JS:? 11"
+    },
+    {
+     "ms": 84,
+     "top": "Layout 22, v8.callFunction 17, JS:? 15, Commit 8"
+    },
+    {
+     "ms": 84,
+     "top": "Layout 17, v8.callFunction 16, JS:? 9, JS:tick 9"
+    },
+    {
+     "ms": 84,
+     "top": "v8.callFunction 23, Layout 15, JS:tick 12, Commit 10"
+    },
+    {
+     "ms": 78,
+     "top": "Layout 21, JS:tick 13, v8.callFunction 12, Commit 10"
+    },
+    {
+     "ms": 75,
+     "top": "v8.callFunction 20, Commit 13, Layout 11, JS:tick 7"
+    },
+    {
+     "ms": 75,
+     "top": "v8.callFunction 16, Layout 14, Commit 11, JS:? 7"
+    },
+    {
+     "ms": 73,
+     "top": "Layout 21, v8.callFunction 11, JS:? 11, Commit 10"
+    },
+    {
+     "ms": 72,
+     "top": "v8.callFunction 23, Commit 11, Layout 9, JS:? 9"
+    },
+    {
+     "ms": 70,
+     "top": "Layout 20, JS:? 15, v8.callFunction 11, Commit 8"
+    },
+    {
+     "ms": 69,
+     "top": "Layout 23, JS:? 12, v8.callFunction 10, Commit 8"
+    },
+    {
+     "ms": 66,
+     "top": "v8.callFunction 14, JS:tick 13, Commit 9, Layout 8"
+    },
+    {
+     "ms": 65,
+     "top": "Layout 22, v8.callFunction 15, Commit 8, JS:tick 5"
+    },
+    {
+     "ms": 64,
+     "top": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS 14, V8.GC_HEAP_EPILOGUE_SAFEPOINT 8, Commit 8, JS:tick 7"
+    },
+    {
+     "ms": 64,
+     "top": "v8.callFunction 14, JS:tick 13, Commit 9, Layout 9"
+    },
+    {
+     "ms": 64,
+     "top": "v8.callFunction 15, JS:tick 12, Layout 10, JS:? 5"
+    },
+    {
+     "ms": 63,
+     "top": "Layout 21, Commit 10, v8.callFunction 8, JS:? 8"
+    },
+    {
+     "ms": 63,
+     "top": "JS:tick 13, Commit 11, Layout 10, v8.callFunction 9"
+    },
+    {
+     "ms": 62,
+     "top": "Layout 24, Commit 10, Layerize 10, v8.callFunction 7"
+    },
+    {
+     "ms": 62,
+     "top": "JS:tick 20, v8.callFunction 12, Commit 9, Layout 8"
+    },
+    {
+     "ms": 61,
+     "top": "Layout 18, v8.callFunction 12, Commit 10, JS:? 7"
+    }
+   ]
+  },
+  "layout": {
+   "count": 318,
+   "ms": 2114,
+   "forced": 34,
+   "dirtyAvg": 17,
+   "totalAvg": 425,
+   "forcedBy": [
+    [
+     "rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < evaluatePosition@rhythm-mode.js:4510",
+     [
+      15,
+      179.344
+     ]
+    ],
+    [
+     "rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < pointOf@:32",
+     [
+      12,
+      37.464
+     ]
+    ],
+    [
+     "rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < evaluatePosition@rhythm-mode.js:4530",
+     [
+      2,
+      31.381
+     ]
+    ],
+    [
+     "rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < dispatchTapProbe@rhythm-mode.js:4911",
+     [
+      1,
+      20.084
+     ]
+    ],
+    [
+     "rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < inputAreaRect@game-system.compiled.js:50737",
+     [
+      1,
+      15.476
+     ]
+    ],
+    [
+     "onTouchStart@game-system.compiled.js:50885 < eval@:29 < go@:29",
+     [
+      3,
+      11.551
+     ]
+    ]
+   ],
+   "invalidatedBy": [
+    [
+     "B class='block text-[26px] font-black leading-none tracking-wide text-white' | Style changed | ",
+     323
+    ],
+    [
+     "#text | Text changed | Fc@react-dom.production.min.js:220 < Fi@react-dom.production.min.js:173",
+     228
+    ],
+    [
+     "#text | Text changed | rhythmHudSetText@game-system.compiled.js:46093 < (無名)@game-system.compiled.js:45984",
+     217
+    ],
+    [
+     "I class='absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-300' | Style changed | ",
+     215
+    ],
+    [
+     "#text | Style changed | ",
+     90
+    ],
+    [
+     "B class='block text-[26px] font-black leading-none tracking-wide text-white' | Added to layout | ",
+     70
+    ],
+    [
+     "#text | Text changed | rhythmHudSetText@game-system.compiled.js:46093 < (無名)@game-system.compiled.js:46161",
+     65
+    ],
+    [
+     "B class='block text-[26px] font-black leading-none tracking-wide text-white' | Removed from layout | ",
+     54
+    ],
+    [
+     "B class='block font-black leading-none tabular-nums text-white' | Style changed | ",
+     41
+    ],
+    [
+     "#text | Added to layout | ",
+     34
+    ],
+    [
+     "#text | Text changed | rhythmSetText@game-system.compiled.js:46233 < tick@game-system.compiled.js:49797",
+     28
+    ],
+    [
+     "#text | Text changed | rhythmHudSetText@game-system.compiled.js:46093 < (無名)@game-system.compiled.js:46153",
+     22
+    ],
+    [
+     "#text | Removed from layout | Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:171",
+     20
+    ],
+    [
+     "B | Removed from layout | Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:171",
+     16
+    ],
+    [
+     "DIV | Removed from layout | Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:171",
+     16
+    ],
+    [
+     "B class='block text-[26px] font-black leading-none tracking-wide text-white' | Removed from layout | rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266",
+     16
+    ],
+    [
+     "#text | Text changed | rhythmSetText@game-system.compiled.js:46233 < (無名)@game-system.compiled.js:48612",
+     15
+    ],
+    [
+     "DIV | Added to layout | ",
+     15
+    ],
+    [
+     "B | Added to layout | ",
+     15
+    ],
+    [
+     "B class='block font-black leading-none tabular-nums text-white' | Style changed | rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266",
+     15
+    ]
+   ]
+  }
+ },
+ "callers": [
+  [
+   "querySelector ← load@rm:99034",
+   4
+  ],
+  [
+   "set textContent ← draw@compiled:49052 < step@compiled:49111",
+   3
+  ],
+  [
+   "querySelector ← scan@rhythm-geometry-calibration.js:221 < MutationObserver.observe.childList@rhythm-geometry-calibration.js:237",
+   2
+  ],
+  [
+   "querySelector ← load@rhythm-geometry-calibration.js:305",
+   1
+  ],
+  [
+   "querySelector ← scan@rm:98974",
+   1
+  ]
+ ],
+ "rows": [
+  {
+   "s": 2,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 3,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 4,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 2
+  },
+  {
+   "s": 5,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 6,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 7,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 8,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 9,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 10,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 11,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 12,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 2
+  },
+  {
+   "s": 13,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 14,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 15,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 16,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 17,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 18,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 19,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 1
+  },
+  {
+   "s": 20,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 2
+  },
+  {
+   "s": 21,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 22,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 7
+  },
+  {
+   "s": 23,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 24,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 25,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 9
+  },
+  {
+   "s": 26,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 27,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 6
+  },
+  {
+   "s": 28,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 29,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 8
+  },
+  {
+   "s": 30,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 7
+  },
+  {
+   "s": 31,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 32,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 33,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 7
+  },
+  {
+   "s": 34,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 35,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 11
+  },
+  {
+   "s": 36,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 10
+  },
+  {
+   "s": 37,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 8
+  },
+  {
+   "s": 38,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 10
+  },
+  {
+   "s": 39,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 10
+  },
+  {
+   "s": 40,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 6
+  },
+  {
+   "s": 41,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 42,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 9
+  },
+  {
+   "s": 43,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 44,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 2
+  },
+  {
+   "s": 45,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 8
+  },
+  {
+   "s": 46,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 9
+  },
+  {
+   "s": 47,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 8
+  },
+  {
+   "s": 48,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 49,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 50,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 51,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 7
+  },
+  {
+   "s": 52,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 6
+  },
+  {
+   "s": 53,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 54,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 55,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 2
+  },
+  {
+   "s": 56,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 57,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 58,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 59,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 60,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 10
+  },
+  {
+   "s": 62,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 63,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 6
+  },
+  {
+   "s": 64,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 2
+  },
+  {
+   "s": 65,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 66,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 67,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 68,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 69,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 70,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 71,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 72,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 73,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 74,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 75,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 9
+  },
+  {
+   "s": 76,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 77,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 6
+  },
+  {
+   "s": 78,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 79,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 80,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 81,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 6
+  },
+  {
+   "s": 82,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 83,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 84,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 6
+  },
+  {
+   "s": 86,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 8
+  },
+  {
+   "s": 87,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 88,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 89,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 90,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 91,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 7
+  },
+  {
+   "s": 92,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 93,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 3
+  },
+  {
+   "s": 94,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 4
+  },
+  {
+   "s": 95,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 5
+  },
+  {
+   "s": 96,
+   "frames": 0,
+   "o33": 0,
+   "o50": 0,
+   "max": 0,
+   "draw": 0,
+   "tick": 0,
+   "dens": 6
+  },
+  {
+   "s": 97,
+   "frames": 2,
+   "o33": 0,
+   "o50": 0,
+   "max": 16.7,
+   "draw": 10.5,
+   "tick": 1.7,
+   "dens": 4
+  },
+  {
+   "s": 98,
+   "frames": 34,
+   "o33": 5,
+   "o50": 1,
+   "max": 83.3,
+   "draw": 8.6,
+   "tick": 5.6,
+   "dens": 8
+  },
+  {
+   "s": 99,
+   "frames": 39,
+   "o33": 5,
+   "o50": 4,
+   "max": 83.4,
+   "draw": 10.7,
+   "tick": 4.9,
+   "dens": 3
+  },
+  {
+   "s": 100,
+   "frames": 32,
+   "o33": 7,
+   "o50": 3,
+   "max": 100,
+   "draw": 14.5,
+   "tick": 4.5,
+   "dens": 5
+  },
+  {
+   "s": 101,
+   "frames": 39,
+   "o33": 3,
+   "o50": 2,
+   "max": 133.2,
+   "draw": 14,
+   "tick": 2.7,
+   "dens": 9
+  },
+  {
+   "s": 102,
+   "frames": 39,
+   "o33": 4,
+   "o50": 1,
+   "max": 50.1,
+   "draw": 14.1,
+   "tick": 6.7,
+   "dens": 5
+  },
+  {
+   "s": 103,
+   "frames": 35,
+   "o33": 3,
+   "o50": 2,
+   "max": 66.7,
+   "draw": 12.1,
+   "tick": 6.6,
+   "dens": 10
+  },
+  {
+   "s": 104,
+   "frames": 32,
+   "o33": 6,
+   "o50": 3,
+   "max": 66.7,
+   "draw": 13.1,
+   "tick": 5.9,
+   "dens": 5
+  },
+  {
+   "s": 105,
+   "frames": 47,
+   "o33": 3,
+   "o50": 1,
+   "max": 66.7,
+   "draw": 14.7,
+   "tick": 2.2,
+   "dens": 7
+  },
+  {
+   "s": 106,
+   "frames": 40,
+   "o33": 3,
+   "o50": 1,
+   "max": 50.1,
+   "draw": 12.7,
+   "tick": 4.5,
+   "dens": 8
+  },
+  {
+   "s": 107,
+   "frames": 41,
+   "o33": 5,
+   "o50": 1,
+   "max": 66.8,
+   "draw": 6.8,
+   "tick": 5.5,
+   "dens": 7
+  },
+  {
+   "s": 108,
+   "frames": 40,
+   "o33": 3,
+   "o50": 2,
+   "max": 50.1,
+   "draw": 10.9,
+   "tick": 5.8,
+   "dens": 2
+  },
+  {
+   "s": 109,
+   "frames": 36,
+   "o33": 5,
+   "o50": 3,
+   "max": 66.7,
+   "draw": 18.2,
+   "tick": 3.9,
+   "dens": 5
+  },
+  {
+   "s": 110,
+   "frames": 41,
+   "o33": 4,
+   "o50": 2,
+   "max": 66.6,
+   "draw": 19.2,
+   "tick": 2.2,
+   "dens": 10
+  },
+  {
+   "s": 111,
+   "frames": 40,
+   "o33": 6,
+   "o50": 2,
+   "max": 66.8,
+   "draw": 18.8,
+   "tick": 2.5,
+   "dens": 10
+  },
+  {
+   "s": 112,
+   "frames": 32,
+   "o33": 8,
+   "o50": 4,
+   "max": 66.7,
+   "draw": 13.7,
+   "tick": 2.9,
+   "dens": 11
+  },
+  {
+   "s": 113,
+   "frames": 46,
+   "o33": 2,
+   "o50": 0,
+   "max": 50,
+   "draw": 13.7,
+   "tick": 2.3,
+   "dens": 6
+  },
+  {
+   "s": 114,
+   "frames": 38,
+   "o33": 7,
+   "o50": 2,
+   "max": 66.7,
+   "draw": 17.2,
+   "tick": 3.5,
+   "dens": 8
+  },
+  {
+   "s": 115,
+   "frames": 28,
+   "o33": 6,
+   "o50": 4,
+   "max": 83.3,
+   "draw": 12.6,
+   "tick": 3.7,
+   "dens": 9
+  },
+  {
+   "s": 116,
+   "frames": 30,
+   "o33": 8,
+   "o50": 3,
+   "max": 183.3,
+   "draw": 10.8,
+   "tick": 3.4,
+   "dens": 6
+  },
+  {
+   "s": 117,
+   "frames": 50,
+   "o33": 3,
+   "o50": 2,
+   "max": 50.1,
+   "draw": 10.5,
+   "tick": 2.6,
+   "dens": 5
+  },
+  {
+   "s": 118,
+   "frames": 49,
+   "o33": 2,
+   "o50": 0,
+   "max": 50,
+   "draw": 12.6,
+   "tick": 2.5,
+   "dens": 4
+  },
+  {
+   "s": 119,
+   "frames": 40,
+   "o33": 2,
+   "o50": 2,
+   "max": 83.4,
+   "draw": 13.6,
+   "tick": 2.2,
+   "dens": 10
+  },
+  {
+   "s": 120,
+   "frames": 44,
+   "o33": 3,
+   "o50": 2,
+   "max": 83.3,
+   "draw": 13,
+   "tick": 1.9,
+   "dens": 8
+  },
+  {
+   "s": 121,
+   "frames": 37,
+   "o33": 5,
+   "o50": 2,
+   "max": 100,
+   "draw": 15.2,
+   "tick": 2.5,
+   "dens": 8
+  },
+  {
+   "s": 122,
+   "frames": 39,
+   "o33": 2,
+   "o50": 0,
+   "max": 50,
+   "draw": 15,
+   "tick": 2.1,
+   "dens": 11
+  },
+  {
+   "s": 123,
+   "frames": 24,
+   "o33": 9,
+   "o50": 6,
+   "max": 83.4,
+   "draw": 12.5,
+   "tick": 7.8,
+   "dens": 9
+  },
+  {
+   "s": 124,
+   "frames": 24,
+   "o33": 10,
+   "o50": 6,
+   "max": 116.8,
+   "draw": 7.6,
+   "tick": 8.3,
+   "dens": 7
+  },
+  {
+   "s": 125,
+   "frames": 33,
+   "o33": 5,
+   "o50": 5,
+   "max": 66.7,
+   "draw": 9.3,
+   "tick": 4.4,
+   "dens": 3
+  },
+  {
+   "s": 126,
+   "frames": 51,
+   "o33": 2,
+   "o50": 1,
+   "max": 50.1,
+   "draw": 12.3,
+   "tick": 2.8,
+   "dens": 6
+  },
+  {
+   "s": 127,
+   "frames": 50,
+   "o33": 1,
+   "o50": 0,
+   "max": 50,
+   "draw": 7.3,
+   "tick": 2.2,
+   "dens": 9
+  }
+ ],
+ "segs": [
+  {
+   "from": -1,
+   "to": -1,
+   "wallMs": 1486.738,
+   "busyMs": 96.89,
+   "gcMs": 0,
+   "top": [
+    [
+     "draw@game-system.compiled.js:49051",
+     18
+    ],
+    [
+     "tone@rhythm-mode.js:3614",
+     8
+    ],
+    [
+     "querySelector@:-1",
+     7
+    ],
+    [
+     "(無名)@rhythm-mode.js:93960",
+     5
+    ],
+    [
+     "fetch@:-1",
+     4
+    ],
+    [
+     "(無名)@rhythm-mode.js:31",
+     4
+    ],
+    [
+     "(無名)@game-system.compiled.js:64827",
+     3
+    ],
+    [
+     "set textContent@:-1",
+     3
+    ]
+   ],
+   "incl": {
+    "tick": 0,
+    "paintCanvasNote": 0,
+    "drawNote": 0,
+    "drawSlide": 0,
+    "applyJudgment": 0,
+    "getBoundingClientRect": 0,
+    "performWorkUntilDeadline": 0,
+    "commitRoot": 0,
+    "renderWithHooks": 0
+   }
+  }
+ ],
+ "heap": [
+  [
+   0,
+   238500047
+  ],
+  [
+   0,
+   238514131
+  ],
+  [
+   0,
+   238528107
+  ],
+  [
+   0,
+   238939185
+  ],
+  [
+   0,
+   239466490
+  ],
+  [
+   0,
+   239644946
+  ],
+  [
+   517,
+   242311185
+  ],
+  [
+   1518,
+   247422438
+  ],
+  [
+   2519,
+   258607505
+  ],
+  [
+   3518,
+   191068587
+  ],
+  [
+   4519,
+   188674838
+  ],
+  [
+   5518,
+   171209388
+  ],
+  [
+   6519,
+   175894717
+  ],
+  [
+   7517,
+   179528110
+  ],
+  [
+   8519,
+   183430509
+  ],
+  [
+   9517,
+   186897442
+  ],
+  [
+   10519,
+   190659481
+  ],
+  [
+   11517,
+   194290269
+  ],
+  [
+   12518,
+   173284920
+  ],
+  [
+   13517,
+   176540247
+  ],
+  [
+   14498,
+   176544118
+  ],
+  [
+   15508,
+   173944799
+  ],
+  [
+   16498,
+   191095024
+  ],
+  [
+   17499,
+   173819344
+  ],
+  [
+   18498,
+   163616671
+  ],
+  [
+   19499,
+   179750404
+  ],
+  [
+   20509,
+   167270866
+  ],
+  [
+   21499,
+   172412692
+  ],
+  [
+   22497,
+   183872879
+  ],
+  [
+   23499,
+   166476855
+  ],
+  [
+   24497,
+   176301528
+  ],
+  [
+   25498,
+   181127274
+  ],
+  [
+   26497,
+   166002273
+  ],
+  [
+   27498,
+   179720254
+  ],
+  [
+   28497,
+   163918784
+  ],
+  [
+   29498,
+   174766589
+  ],
+  [
+   30508,
+   164184720
+  ],
+  [
+   31498,
+   162799440
+  ],
+  [
+   32499,
+   182862666
+  ],
+  [
+   33498,
+   188414931
+  ],
+  [
+   34499,
+   184824787
+  ],
+  [
+   35497,
+   163081032
+  ],
+  [
+   36499,
+   168108943
+  ],
+  [
+   37497,
+   163290172
+  ],
+  [
+   38499,
+   169115276
+  ],
+  [
+   39497,
+   174049527
+  ],
+  [
+   40498,
+   178626628
+  ],
+  [
+   41497,
+   172745631
+  ],
+  [
+   42507,
+   177876619
+  ],
+  [
+   43497,
+   184619087
+  ],
+  [
+   44507,
+   173380660
+  ],
+  [
+   45497,
+   178584285
+  ],
+  [
+   46498,
+   182870976
+  ],
+  [
+   47499,
+   161663331
+  ],
+  [
+   48498,
+   167684148
+  ],
+  [
+   49499,
+   173187177
+  ],
+  [
+   50498,
+   176838670
+  ],
+  [
+   51499,
+   180594725
+  ],
+  [
+   52497,
+   187636034
+  ],
+  [
+   53499,
+   171736364
+  ],
+  [
+   54497,
+   184582931
+  ],
+  [
+   55499,
+   173756423
+  ],
+  [
+   56497,
+   163672953
+  ],
+  [
+   57498,
+   161294182
+  ],
+  [
+   58497,
+   185239625
+  ],
+  [
+   59498,
+   186096865
+  ],
+  [
+   60497,
+   173235725
+  ],
+  [
+   61498,
+   161154075
+  ],
+  [
+   62499,
+   170643588
+  ],
+  [
+   63498,
+   178665147
+  ],
+  [
+   64499,
+   182404136
+  ],
+  [
+   65498,
+   186021605
+  ],
+  [
+   66499,
+   164038719
+  ],
+  [
+   67497,
+   162283968
+  ],
+  [
+   68499,
+   168636806
+  ],
+  [
+   69497,
+   164957135
+  ],
+  [
+   70499,
+   186071837
+  ],
+  [
+   71497,
+   178872716
+  ],
+  [
+   72498,
+   187158098
+  ],
+  [
+   73497,
+   173443524
+  ],
+  [
+   74498,
+   177233807
+  ],
+  [
+   75497,
+   181942865
+  ],
+  [
+   76498,
+   185925195
+  ],
+  [
+   77497,
+   164543103
+  ],
+  [
+   78498,
+   172105796
+  ],
+  [
+   79499,
+   176280182
+  ],
+  [
+   80509,
+   180553051
+  ],
+  [
+   81499,
+   185024570
+  ],
+  [
+   82498,
+   162461126
+  ],
+  [
+   83499,
+   163310378
+  ],
+  [
+   84497,
+   164762301
+  ],
+  [
+   85499,
+   166554164
+  ],
+  [
+   86497,
+   179922540
+  ],
+  [
+   87499,
+   162368515
+  ],
+  [
+   88497,
+   171137858
+  ],
+  [
+   89498,
+   165391550
+  ],
+  [
+   90497,
+   173729885
+  ],
+  [
+   91498,
+   179132062
+  ],
+  [
+   92497,
+   177181182
+  ],
+  [
+   93498,
+   167238410
+  ],
+  [
+   94499,
+   180687406
+  ],
+  [
+   95498,
+   178790766
+  ],
+  [
+   96499,
+   182052549
+  ],
+  [
+   97498,
+   162642093
+  ],
+  [
+   98528,
+   187224823
+  ],
+  [
+   99509,
+   178058890
+  ],
+  [
+   100537,
+   161252910
+  ],
+  [
+   101538,
+   164643839
+  ],
+  [
+   102507,
+   180736239
+  ],
+  [
+   103538,
+   184005259
+  ],
+  [
+   104588,
+   175833919
+  ],
+  [
+   105517,
+   182977397
+  ],
+  [
+   106527,
+   162629266
+  ],
+  [
+   107569,
+   186126694
+  ],
+  [
+   108547,
+   185025701
+  ],
+  [
+   109528,
+   162841444
+  ],
+  [
+   110518,
+   166223534
+  ],
+  [
+   111517,
+   169762914
+  ],
+  [
+   112518,
+   172997969
+  ],
+  [
+   113548,
+   176626860
+  ],
+  [
+   114538,
+   161309804
+  ],
+  [
+   115577,
+   165514278
+  ],
+  [
+   116518,
+   167583793
+  ],
+  [
+   117519,
+   171755057
+  ],
+  [
+   118509,
+   175315652
+  ],
+  [
+   119507,
+   178759181
+  ],
+  [
+   120509,
+   181624421
+  ],
+  [
+   121527,
+   184133014
+  ],
+  [
+   122537,
+   187202214
+  ],
+  [
+   123577,
+   172638849
+  ],
+  [
+   124578,
+   191681580
+  ],
+  [
+   125507,
+   170934891
+  ],
+  [
+   126528,
+   175547224
+  ],
+  [
+   127518,
+   178307320
+  ],
+  [
+   128517,
+   160670034
+  ]
+ ]
+}

@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 68764e2f23c2ed46
+// source-sha256: c7f82c323bdcb5b7
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -52363,6 +52363,7 @@ const RhythmTapTest = ({
     "data-rhythm-judgment-snap": judgmentSnap ? '1' : undefined,
     "data-rhythm-judgment-fx": settings.judgmentFx === true && !settings.lightweightMode && settings.effectAmount !== 'MINIMAL' ? '1' : undefined,
     "data-rhythm-counting": countdownStep !== null ? '1' : undefined,
+    "data-rhythm-celebrating": view.status === 'celebrate' ? '1' : undefined,
     "data-rhythm-strip": RHYTHM_STRIP.value || undefined,
     "data-rhythm-lightweight": settings.lightweightMode ? 'true' : 'false',
     "data-rhythm-effect": settings.effectAmount,
@@ -71335,6 +71336,152 @@ function ScrollMoreList({
     className: "mt-1.5 text-center text-[10px] font-black text-amber-200"
   }, moreText));
 }
+const GameIcon = ({
+  src,
+  mark,
+  size = 20,
+  round = false
+}) => React.createElement("span", {
+  "aria-hidden": "true",
+  className: `mhg-ico${round ? ' round' : ''}`,
+  style: {
+    '--ico': `${size}px`
+  }
+}, src ? React.createElement("img", {
+  src: src,
+  alt: "",
+  draggable: false
+}) : mark);
+const PlateButton = ({
+  tone = 'gold',
+  thin = false,
+  wide = false,
+  icon = null,
+  gain = '',
+  className = '',
+  children,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhg-plate${thin ? ' thin' : tone !== 'gold' ? ` ${tone}` : ''}${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`
+}), icon, React.createElement("span", null, children), gain ? React.createElement("small", {
+  className: "mhg-gain"
+}, gain) : null);
+const StampToggle = ({
+  on,
+  onChange,
+  label,
+  sub = '',
+  mark = '済',
+  icon = null,
+  disabled = false,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: "mhg-tag stamp",
+  "aria-pressed": !!on,
+  disabled: disabled,
+  onClick: () => onChange && onChange(!on)
+}), icon, React.createElement("span", {
+  className: "mhg-tag-text"
+}, React.createElement("b", null, label), sub ? React.createElement("small", null, sub) : null), React.createElement("span", {
+  className: "mhg-stamp-slot",
+  "aria-hidden": "true"
+}, React.createElement("span", {
+  className: "mhg-stamp-ink"
+}, mark)));
+const LampToggle = ({
+  on,
+  onChange,
+  label,
+  sub = '',
+  icon = null,
+  disabled = false,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: "mhg-tag lamp",
+  "aria-pressed": !!on,
+  disabled: disabled,
+  onClick: () => onChange && onChange(!on)
+}), React.createElement("span", {
+  className: "mhg-lamp-dot",
+  "aria-hidden": "true"
+}), icon, React.createElement("span", {
+  className: "mhg-tag-text"
+}, React.createElement("b", null, label), sub ? React.createElement("small", null, sub) : null));
+const FlipTag = ({
+  on,
+  onChange,
+  back,
+  front,
+  tone = 'orange',
+  disabled = false,
+  style,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhg-flip ${tone}`,
+  style: style,
+  "aria-pressed": !!on,
+  disabled: disabled,
+  onClick: () => onChange && onChange(!on)
+}), React.createElement("span", {
+  className: "mhg-flip-in"
+}, React.createElement("span", {
+  className: "mhg-flip-face back",
+  "aria-hidden": !!on
+}, back), React.createElement("span", {
+  className: "mhg-flip-face front",
+  "aria-hidden": !on
+}, front)));
+const TapCard = ({
+  className = '',
+  markColor = '',
+  style,
+  children,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhg-tap${className ? ` ${className}` : ''}`,
+  style: {
+    ...(markColor ? {
+      '--tap-mark': markColor
+    } : {}),
+    ...(style || {})
+  }
+}), children);
+const ChipButton = ({
+  icon = null,
+  className = '',
+  children,
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhg-chip${className ? ` ${className}` : ''}`
+}), icon, React.createElement("span", null, children));
+const SegSwitch = ({
+  items,
+  value,
+  onChange,
+  style,
+  ...rest
+}) => React.createElement("div", _extends({}, rest, {
+  className: "mhg-seg",
+  style: style,
+  role: "group"
+}), (Array.isArray(items) ? items : []).map(it => React.createElement("button", {
+  key: it.id,
+  type: "button",
+  "aria-pressed": it.id === value,
+  onClick: () => onChange && onChange(it.id)
+}, it.label)));
 const PickerSheet = ({
   title,
   note = '',

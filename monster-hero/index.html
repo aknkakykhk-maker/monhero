@@ -40,7 +40,7 @@ window.addEventListener('unhandledrejection', function(ev){ window.__mhErr('[pro
 // ここでは各ファイルの実サイズを重みにして、実際に受け取ったバイト数で動かす。
 window.__mhBoot = (function () {
   // 起動時に読み込むファイルの実サイズ(バイト)。tools/build.js が実ファイルから書き込む
-  var SIZES = {"vendor/react.production.min.js":10751,"vendor/react-dom.production.min.js":131835,"data/images/images-ally.js":92225,"data/images/images-enemy.js":4003,"data/ally-monsters.js":60894,"data/lineages.js":26476,"data/breeder.js":161089,"data/enemy-monsters.js":7879,"data/skills.js":4375,"data/rhythm-mode.js":7879028,"data/rhythm-lane-svg.js":13321,"data/rhythm-geometry-calibration.js":15552,"data/rhythm-result-replay-remount.js":5743,"data/rhythm-event.js":110426,"data/changelog.js":2172277,"data/help.js":1042175,"data/rhythm-step3-release.js":8517,"data/assistants.js":2309888,"data/card-battle-cards.js":124624,"data/assistant-masmon-techs.js":113841,"data/assistant-life-rel-talks.js":225977,"data/success-sounds.js":19367,"tailwind.css":325425,"game-system.compiled.js":15812816,"data/images/title-screen-halloween.jpg":368790,"audio/bgm-title-theme.mp3":270378}; /* BOOT_SIZES */
+  var SIZES = {"vendor/react.production.min.js":10751,"vendor/react-dom.production.min.js":131835,"data/images/images-ally.js":92225,"data/images/images-enemy.js":4003,"data/ally-monsters.js":60894,"data/lineages.js":26476,"data/breeder.js":161089,"data/enemy-monsters.js":7879,"data/skills.js":4375,"data/rhythm-mode.js":7879794,"data/rhythm-lane-svg.js":13321,"data/rhythm-geometry-calibration.js":15552,"data/rhythm-result-replay-remount.js":5743,"data/rhythm-event.js":110426,"data/changelog.js":2172764,"data/help.js":1101190,"data/rhythm-step3-release.js":8517,"data/assistants.js":2309888,"data/card-battle-cards.js":124624,"data/assistant-masmon-techs.js":113841,"data/assistant-life-rel-talks.js":225977,"data/success-sounds.js":19367,"tailwind.css":325425,"game-system.compiled.js":15816456,"data/images/title-screen-halloween.jpg":368790,"audio/bgm-title-theme.mp3":270378}; /* BOOT_SIZES */
   var total = 0, k;
   for (k in SIZES) total += SIZES[k];
   var got = {};   // ファイルごとに「いま何バイト受け取ったか」
@@ -98,11 +98,11 @@ window.__mhBoot = (function () {
 })();
 // 本体JSのキャッシュキー。ここで一度だけ宣言し、下の読み込み処理でも同じ値を使う。
 // 先読みと <script> のURLがずれると、同じ2.7MBを2回取りに行くことになる
-var GAME_BUILD = '0255b18b1795';
+var GAME_BUILD = 'ccd65f313d4e';
 window.__mhGameBuild = GAME_BUILD;
 // 画面に出す版の日時(BUILD_DATE)。本体の中に書くと、ビルドのたびに本体の中身(と GAME_BUILD)が変わり、
 // 事前ダウンロードにためた本体が使えなくなるので、ここから渡す。tools/stamp-version.js が version.json と同じ値を打つ
-window.__mhBuildDate = '2026-12-05 16:01';
+window.__mhBuildDate = '2026-12-05 16:06';
 // 起動でいちばん大きいのは本体JS(約2.7MB)。いちばん後ろで読むため、そこへ来ると
 // ゲージが止まって見えていた。先に取りはじめて、受け取ったバイト数をそのまま出す。
 // ここで取ったものはブラウザのキャッシュに載るので、下の <script> は取り直さない
@@ -138,7 +138,7 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      作るのは tools/build-tailwind.js(node tools/build.js が中身の変化を見て必要なときだけ呼ぶ)。
      landscape: の差し替え(自前で画面を回したときにも効かせる)もそちらの設定へ移してある。
      ?v= は中身のハッシュ。tools/stamp-version.js が data/*.js と同じ仕組みで打つ。 -->
-<link rel="stylesheet" href="tailwind.css?v=d2ad953239b9" onload="__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
+<link rel="stylesheet" href="tailwind.css?v=efb9803e5852" onload="__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
 <style>
   html, body { margin:0; padding:0; background:#000; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; height:100%; }
   /* ページそのものの拡大(2本指のピンチ・連続タップの拡大)を止める(2026-11-11 社長「たまにタップズレが起きる。モンビー中や、起動直後の更新情報を見るとき」)。
@@ -203,6 +203,101 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
     outline: 2px solid var(--mh-gold-light); outline-offset: 2px;
   }
   .mh-button:enabled:active { filter: brightness(.92); }
+  /* ── ゲームらしいボタンの形(2026-12-05 r1205-038・ui-rules スキル §3)。部品は src/parts/41-game-buttons.jsx。
+     色は系統ごと(共通 金・モンサク 橙・助手ライフ 桃)、形は1つ。光らせず「厚みのある板」にする:
+     2色をくっきり分けた面 + 上の細い照り + 下の濃いべた影。押すと影のぶんだけ沈む */
+  .mhg-plate {
+    --pl-face: var(--mh-gold-light, #f3d494); --pl-face2: var(--mh-gold, #e8bc62); --pl-edge: #fff3c9; --pl-under: #6b4a12; --pl-ink: var(--mh-on-gold, #211a0c);
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
+    min-height: 48px; min-width: 0; margin: 0 0 4px; padding: 0 16px; border: 2px solid var(--pl-edge); border-radius: 12px;
+    background: linear-gradient(180deg, var(--pl-face) 0 54%, var(--pl-face2) 54% 100%); color: var(--pl-ink);
+    font-size: 16px; font-weight: 900; line-height: 1; white-space: nowrap; text-shadow: none;
+    box-shadow: 0 4px 0 var(--pl-under); transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
+  }
+  .mhg-plate::before { content: ''; position: absolute; left: 10px; right: 10px; top: 3px; height: 2px; border-radius: 2px; background: #fff; opacity: .5; pointer-events: none; }
+  .mhg-plate:enabled:active, .mhg-plate.is-down { transform: translateY(3px); box-shadow: 0 1px 0 var(--pl-under); }
+  .mhg-plate:focus-visible, .mhg-tag:focus-visible, .mhg-tap:focus-visible, .mhg-chip:focus-visible, .mhg-seg > button:focus-visible { outline: 2px solid var(--mh-gold-light, #f3d494); outline-offset: 2px; }
+  .mhg-plate.orange { --pl-face: #fdba74; --pl-face2: #f97316; --pl-edge: #ffe3c2; --pl-under: #8a3206; --pl-ink: #3b1503; }
+  .mhg-plate.pink { --pl-face: #f9a8d4; --pl-face2: #ec4899; --pl-edge: #ffe0ef; --pl-under: #831843; --pl-ink: #3d0a22; }
+  .mhg-plate.danger { --pl-face: #fca5a5; --pl-face2: #dc2626; --pl-edge: #ffd9d9; --pl-under: #6b1010; --pl-ink: #2b0606; }
+  /* 副: 薄い板(暗い面・影 2px・高さ 44px・字 13px)。主と並べても同じ形で、強さだけが違う */
+  .mhg-plate.thin { --pl-face: #2a3350; --pl-face2: #222a44; --pl-edge: #55618a; --pl-under: #0c1020; --pl-ink: #eef2ff;
+    min-height: 44px; margin-bottom: 2px; padding: 0 12px; border-width: 1px; font-size: 13px; box-shadow: 0 2px 0 var(--pl-under); }
+  .mhg-plate.thin::before { opacity: .16; }
+  .mhg-plate.thin:enabled:active, .mhg-plate.thin.is-down { transform: translateY(2px); box-shadow: 0 0 0 var(--pl-under); }
+  .mhg-plate:disabled { --pl-face: #333b50; --pl-face2: #2b3245; --pl-edge: #4c5670; --pl-under: #141927; --pl-ink: #9aa6bc; cursor: not-allowed; }
+  .mhg-plate:disabled::before { opacity: .1; }
+  .mhg-plate.wide { display: flex; width: 100%; }
+  /* ボタンの中の「上がる物」(字の後ろ・注の大きさ)。助手ライフの .gain と同じ役 */
+  .mhg-gain { font-size: 11px; font-weight: 900; opacity: .78; }
+  /* 絵のアイコンの箱(幅を決める・字と縦の中心がそろう)。絵が無い物だけ「決まった記号」を同じ箱に */
+  .mhg-ico { --ico: 20px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: var(--ico); height: var(--ico); font-size: calc(var(--ico) * .7); font-weight: 900; line-height: 1; }
+  .mhg-ico > img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  .mhg-ico.round > img { object-fit: cover; border-radius: 999px; }
+  /* 切り替えの札(判子・ランプ・表返る)。「ON/OFF」の字を書かず、状態を形で見せる */
+  .mhg-tag {
+    position: relative; display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 48px; min-width: 0; margin: 0 0 3px; padding: 4px 10px;
+    border: 1px solid #55618a; border-radius: 12px; background: #232b46; color: #eef2ff; text-align: left;
+    box-shadow: 0 3px 0 #0c1020; transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
+  }
+  .mhg-tag:enabled:active { transform: translateY(2px); box-shadow: 0 1px 0 #0c1020; }
+  .mhg-tag:disabled { color: #9aa6bc; background: #1d2336; border-color: #3a435c; cursor: not-allowed; }
+  .mhg-tag-text { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
+  .mhg-tag-text > b { font-size: 13px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+  .mhg-tag-text > small { font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #b9c3dc; }
+  /* 判子: 切のときは押す場所(うすい丸の跡)だけ。入れると赤い判子が上から押される */
+  .mhg-stamp-slot { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; box-shadow: inset 0 0 0 2px #ffffff24; background: #0000002e; }
+  .mhg-stamp-ink { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px; border: 2px solid #ef4444; box-shadow: inset 0 0 0 2px #232b46, inset 0 0 0 3px #ef4444;
+    color: #ef4444; background: #fff5f0; font-size: 11px; font-weight: 900; line-height: 1; letter-spacing: 0; white-space: nowrap; transform: rotate(-10deg) scale(0); opacity: 0; }
+  .mhg-tag[aria-pressed="true"] .mhg-stamp-ink { transform: rotate(-10deg) scale(1); opacity: 1; animation: mhgStampIn 220ms cubic-bezier(.2,1.4,.4,1); }
+  .mhg-tag.stamp[aria-pressed="true"] { border-color: #fde047; border-width: 2px; padding: 3px 9px; }
+  @keyframes mhgStampIn { 0% { transform: rotate(-10deg) scale(1.9); opacity: 0; } 60% { transform: rotate(-10deg) scale(.92); opacity: 1; } 100% { transform: rotate(-10deg) scale(1); opacity: 1; } }
+  /* ランプ: 切は暗い玉・入れると灯り、札が押し込まれたままになる(戻らないスイッチ) */
+  .mhg-lamp-dot { flex: 0 0 auto; width: 14px; height: 14px; border-radius: 999px; background: #10162a; box-shadow: inset 0 0 0 2px #55618a; }
+  .mhg-tag.lamp[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 1px 0 #0c1020; background: #1b2238; border-color: #fde047; }
+  .mhg-tag.lamp[aria-pressed="true"] .mhg-lamp-dot { background: radial-gradient(circle at 35% 30%, #fff 0 18%, #fde047 19% 100%); box-shadow: inset 0 0 0 1px #a16207, 0 0 6px 1px #fde04799; }
+  /* 表返る札: 裏(暗い面・模様)と表(色の面)。入れると札がくるりと返る */
+  .mhg-flip { position: relative; display: inline-block; box-sizing: border-box; min-height: 48px; min-width: 96px; margin: 0 0 3px; padding: 0; border: 0; background: none; perspective: 400px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; }
+  .mhg-flip-in { position: relative; display: block; width: 100%; height: 100%; min-height: 48px; transform-style: preserve-3d; transition: transform 240ms cubic-bezier(.3,1.3,.5,1); }
+  .mhg-flip[aria-pressed="true"] .mhg-flip-in { transform: rotateX(180deg); }
+  .mhg-flip-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border-radius: 12px; border: 1px solid #55618a; box-shadow: 0 3px 0 #0c1020;
+    font-size: 13px; font-weight: 900; line-height: 1.2; white-space: nowrap; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .mhg-flip-face.back { color: #b9c3dc; background: #232b46 repeating-linear-gradient(45deg, #ffffff0a 0 6px, transparent 6px 12px); }
+  .mhg-flip-face.front { transform: rotateX(180deg); color: #3b1503; background: #fdba74; border: 2px solid #ffe3c2; box-shadow: 0 -3px 0 #8a3206; }
+  .mhg-flip.pink .mhg-flip-face.front { color: #3d0a22; background: #f9a8d4; border-color: #ffe0ef; box-shadow: 0 -3px 0 #831843; }
+  .mhg-flip.gold .mhg-flip-face.front { color: var(--mh-on-gold, #211a0c); background: var(--mh-gold-light, #f3d494); border-color: #fff3c9; box-shadow: 0 -3px 0 #6b4a12; }
+  /* 押せる札・吹き出し: 「タップで詳しく」の字の代わりに、右下の角の印(めくれ)と下の影。押すと沈む */
+  .mhg-tap { --tap-mark: var(--mh-gold-light, #f3d494); position: relative; display: block; box-sizing: border-box; width: 100%; margin: 0 0 3px; text-align: left; color: inherit;
+    box-shadow: 0 3px 0 #0c1020; transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; overflow: hidden; }
+  .mhg-tap::after { content: ''; position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; background: linear-gradient(135deg, transparent 0 50%, var(--tap-mark) 50% 100%); border-bottom-right-radius: inherit; pointer-events: none; }
+  .mhg-tap:active { transform: translateY(2px); box-shadow: 0 1px 0 #0c1020; }
+  /* 小ボタン: 記号だけにしない。絵(か決まった記号)+ 最小の字。見た目 32px・押せる範囲は上下に広げて 44px */
+  .mhg-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; height: 32px; margin: 0 0 2px; padding: 0 10px 0 6px; border: 1px solid #55618a; border-radius: 999px;
+    background: #232b46; color: #eef2ff; font-size: 11px; font-weight: 900; line-height: 1; white-space: nowrap; box-shadow: 0 2px 0 #0c1020;
+    transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; }
+  .mhg-chip::before { content: ''; position: absolute; inset: -6px 0; }
+  .mhg-chip:enabled:active { transform: translateY(2px); box-shadow: 0 0 0 #0c1020; }
+  .mhg-chip:disabled { color: #9aa6bc; border-color: #3a435c; cursor: not-allowed; }
+  /* 2〜3択の切り替え: 選んだ側が「押し込まれた」形(へこむ)。色だけで分けない */
+  .mhg-seg { display: inline-flex; box-sizing: border-box; min-width: 0; gap: 0; padding: 0 0 3px; }
+  .mhg-seg > button { position: relative; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #55618a; margin-left: -1px; background: #2a3350; color: #b9c3dc;
+    font-size: 13px; font-weight: 900; line-height: 1; white-space: nowrap; box-shadow: 0 3px 0 #0c1020; transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  .mhg-seg > button:first-child { margin-left: 0; border-radius: 12px 0 0 12px; }
+  .mhg-seg > button:last-child { border-radius: 0 12px 12px 0; }
+  .mhg-seg > button[aria-pressed="true"] { z-index: 1; transform: translateY(3px); box-shadow: inset 0 2px 0 #0008; background: #151b30; color: #fde047; border-color: #fde047; }
+  /* 320 幅: 板と札の左右を詰め、札の絵を外す(名前と判子・ランプが残る)。fit を付けた板は字を1段下げる(16→13) */
+  @media (max-width: 359px) {
+    .mhg-plate { padding: 0 8px; }
+    .mhg-plate.fit { font-size: 13px; }
+    .mhg-tag { gap: 6px; padding: 4px 8px; }
+    .mhg-tag.stamp[aria-pressed="true"] { padding: 3px 7px; }
+    .mhg-tag > .mhg-ico { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mhg-plate, .mhg-tag, .mhg-tap, .mhg-chip, .mhg-seg > button, .mhg-flip-in { transition: none; }
+    .mhg-tag[aria-pressed="true"] .mhg-stamp-ink { animation: none; }
+  }
   /* 見た目は小さいままで、押せる範囲だけを広げる(2026-10-05)。「詳細」の札(20px)や
      カード右上の i(28px)は、指では押しそこねる大きさだった。広げるのは上下左右 8px まで
      (隣の購入ボタンなどへ食い込むと、押したつもりのない方が反応するため) */
@@ -2168,7 +2263,9 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
      演出量「最小」・軽量モードではこの重ね自体を出さない(finish)。動きを減らす設定では、称号だけを止めて出す */
   [data-rhythm-celebrate]{position:absolute;inset:0;z-index:40;overflow:hidden;cursor:pointer;container-type:size;-webkit-tap-highlight-color:transparent}
   [data-rhythm-celebrate] i{position:absolute;display:block;pointer-events:none}
-  [data-rhythm-play-area]:has([data-rhythm-celebrate]) [data-rhythm-fullcombo-band]{opacity:0}
+  /* :has() は使わない(2026-12-05 r1205-039)。演奏エリアに :has() の決まりがあると、演奏中に中の部品や字が出入りするたびに
+     演奏エリアの中の全部(約370個)の見た目を計算し直していた(1回 約5ms・1秒に約2回)。祝いの重ねを出すときに、演奏エリアへ印を付ける */
+  [data-rhythm-play-area][data-rhythm-celebrating] [data-rhythm-fullcombo-band]{opacity:0}
   [data-rhythm-celebrate-dim]{inset:0;background:radial-gradient(120% 70% at 50% 100%,rgba(30,27,75,.55),rgba(2,6,23,.62) 70%);animation:mhRhythmCelebrateFadeIn .3s ease-out both}
   [data-rhythm-celebrate-line]{left:0;right:0;bottom:var(--mh-judgment-line-bottom,12%);height:6px;margin-bottom:-2px;background:linear-gradient(90deg,transparent,#fff 20%,#fde68a 50%,#fff 80%,transparent);box-shadow:0 0 18px #fde68a;animation:mhRhythmCelebrateLine .35s ease-out both}
   [data-tier="ae"] [data-rhythm-celebrate-line]{background:linear-gradient(90deg,transparent,#fff 20%,#67e8f9 50%,#fff 80%,transparent);box-shadow:0 0 18px #67e8f9}
@@ -2676,13 +2773,13 @@ window.__mhBoot.prefetch('game-system.compiled.js', 'game-system.compiled.js?v='
 <script src="data/breeder.js?v=a89f2825a74a" onload="__mhBoot.done('data/breeder.js','ブリーダーデータを読み込み中')" onerror="__mhBoot.fail('data/breeder.js')"></script>
 <script src="data/enemy-monsters.js?v=6811f59c3732" onload="__mhBoot.done('data/enemy-monsters.js','敵データを読み込み中')" onerror="__mhBoot.fail('data/enemy-monsters.js')"></script>
 <script src="data/skills.js?v=06be9af9b367" onload="__mhBoot.done('data/skills.js','技データを読み込み中')" onerror="__mhBoot.fail('data/skills.js')"></script>
-<script src="data/rhythm-mode.js?v=8321ca4e957e" onload="__mhBoot.done('data/rhythm-mode.js','音ゲーデータを読み込み中')" onerror="__mhBoot.fail('data/rhythm-mode.js')"></script>
+<script src="data/rhythm-mode.js?v=8af794810309" onload="__mhBoot.done('data/rhythm-mode.js','音ゲーデータを読み込み中')" onerror="__mhBoot.fail('data/rhythm-mode.js')"></script>
 <script src="data/rhythm-lane-svg.js?v=2c49090a007d" onload="__mhBoot.done('data/rhythm-lane-svg.js','音ゲーレーンを読み込み中')" onerror="__mhBoot.fail('data/rhythm-lane-svg.js')"></script>
 <script src="data/rhythm-geometry-calibration.js?v=02534cca12f6" onload="__mhBoot.done('data/rhythm-geometry-calibration.js','音ゲー座標校正を読み込み中')" onerror="__mhBoot.fail('data/rhythm-geometry-calibration.js')"></script>
 <script src="data/rhythm-result-replay-remount.js?v=381554180360" onload="__mhBoot.done('data/rhythm-result-replay-remount.js','音ゲー再プレイ処理を読み込み中')" onerror="__mhBoot.fail('data/rhythm-result-replay-remount.js')"></script>
 <script src="data/rhythm-event.js?v=cab7dc3975c8" onload="__mhBoot.done('data/rhythm-event.js','週間ランキングを読み込み中')" onerror="__mhBoot.fail('data/rhythm-event.js')"></script>
-<script src="data/changelog.js?v=3328c989fde4" onload="__mhBoot.done('data/changelog.js','更新情報を読み込み中')" onerror="__mhBoot.fail('data/changelog.js')"></script>
-<script src="data/help.js?v=7fa4d6e23a7b" onload="__mhBoot.done('data/help.js','ヘルプを読み込み中')" onerror="__mhBoot.fail('data/help.js')"></script>
+<script src="data/changelog.js?v=b54331726a9d" onload="__mhBoot.done('data/changelog.js','更新情報を読み込み中')" onerror="__mhBoot.fail('data/changelog.js')"></script>
+<script src="data/help.js?v=b66ee0e87a11" onload="__mhBoot.done('data/help.js','ヘルプを読み込み中')" onerror="__mhBoot.fail('data/help.js')"></script>
 <script data-mhsave-backup src="data/mhsave-backup.js?v=7845a4fd261f" onload="__mhBoot.done('data/mhsave-backup.js','バックアップ機能を読み込み中')" onerror="__mhBoot.fail('data/mhsave-backup.js')"></script>
 <script src="data/rhythm-step3-release.js?v=ae1d7f73f23a" onload="__mhBoot.done('data/rhythm-step3-release.js','音ゲー更新情報を読み込み中')" onerror="__mhBoot.fail('data/rhythm-step3-release.js')"></script>
 <!-- 助手はbreeder.jsの顔アイコンを画像に使うため、必ずその後に読み込む -->
