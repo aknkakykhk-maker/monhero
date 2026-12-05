@@ -86,7 +86,7 @@ async function openBattle(page, clears) {
       b && b.click();
     });
     await page.waitForTimeout(1200);
-    if (await page.evaluate(() => document.body.innerText.includes('BATTLE MODE'))) break;
+    if (await page.evaluate(() => !!document.querySelector('[data-battle-mode]'))) break;
   }
 }
 

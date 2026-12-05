@@ -120,7 +120,7 @@ const check = (name, ok, detail = '') => {
     // ★2026-09-20 にモード選択の1つ上へ「どのバトルで遊ぶか」の画面が増えた。
     //   デバッグのバトルモードもそこから始まるので、クラシックを選んで1段降りる
     await page.locator('[data-battle-system="systemClassic"]').click({ timeout: 20000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 20000 });
     check('本番と同じBATTLE MODEカルーセルへ入る', true);
 
     // 種族チャレンジのカードまで送る(デバッグのときだけ末尾に並ぶ)
@@ -145,7 +145,7 @@ const check = (name, ok, detail = '') => {
     check('種族を指定せず開いたら「全種族」の全国ランキングから始まる',
       openedTab === '全種族', openedTab);
     await page.getByRole('button', { name: '戻る' }).first().dispatchEvent('click');
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 20000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 20000 });
 
     // --- ② 種族選択 ---
     await speciesCard.getByRole('button', { name: '種族を選ぶ' }).dispatchEvent('click');
