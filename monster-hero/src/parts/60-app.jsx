@@ -16873,7 +16873,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 triggerShake();
                 await battleWait(130);
               }else{
-                Audio_.se.zanSlash(); // ザン/エイキの既存SEと尺は変えない
+                // ザンは一新した刃の音3つ(24-battle-fx-renew.jsx)。エイキは今までの音。尺は変えない
+                if(!battleFxRenewPlaySe(battleFxRenewKindOf({zanCombo:true, sakura: hitMotion==='eikiSakuraCombo'}, slots[animSlot]?.id), battleMs)) Audio_.se.zanSlash();
                 await battleWait(hitMotion==='eikiSakuraCombo'?500:320);
               }
               }
@@ -16917,11 +16918,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if(hit.isUnique){
               // 固有技: タメ(下に沈む)は全モンスター共通→その後は専用モーションがあればそちらへ、なければ敵に向かって突進
               setAttackAnim({slotIndex: animSlot, charge:true});
-              Audio_.se.special();
+              // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす。ほかは今までどおり
+              if(!battleFxRenewPlaySe(battleFxRenewKindOf({charge:true}, slots[animSlot]?.id, hit.skillName), battleMs)) Audio_.se.special();
               await battleWait(650);
               const isKenshiTwin=motion==='kenshiTwinBlade';
               setAttackAnim({slotIndex: animSlot, charge:false, motion, twinBlade:isKenshiTwin, sakura: motion==='eikiSakuraCombo', skillName: hit.skillName});
-              specialMoveImpact();
+              // 一新した技は録音の音(爪・雷)で鳴らし、揺れだけ今までどおり入れる
+              if(battleFxRenewPlaySe(battleFxRenewKindOf({charge:false, motion, skillName: hit.skillName}, slots[animSlot]?.id), battleMs)) setTimeout(()=>triggerShake(true), battleMs(240));
+              else specialMoveImpact();
               if(isKenshiTwin){
                 await battleWait(135); Audio_.se.zanSlash();
                 await battleWait(180); Audio_.se.zanSlash();
@@ -16939,7 +16943,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 await battleWait(115); triggerShake();
                 await battleWait(130);
               }else{
-                if(hit.isSpecial) Audio_.se.special(); else if(hit.isCrit) Audio_.se.crit(); else Audio_.se.attack();
+                // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす(会心はその上に今までの会心の音も重ねる)。ほかは今までどおり
+                if(hit.isSpecial) Audio_.se.special();
+                else if(battleFxRenewPlaySe(battleFxRenewKindOf({motion, skillName: themeHit.skillName, ...(themeHit.isUnique?{charge:false}:{})}, slots[animSlot]?.id), battleMs)) { if(hit.isCrit) Audio_.se.crit(); }
+                else if(hit.isCrit) Audio_.se.crit(); else Audio_.se.attack();
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion==='pandoraDualThunder'?900:(motion==='arkHolyRain'?ARK_HOLY_RAIN_MOTION_MS:(motion==='miaSongNotes'?MIA_SONG_NOTES_MOTION_MS:(motion==='floatStab'?650:(motion==='waterBurst'?WATER_BURST_MOTION_MS:450))))));
               }
             }
