@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: adf4db2475db00ef
+// source-sha256: faa27828bb093636
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -7805,13 +7805,10 @@ const rhythmFxRenderOptions = (settings, live = settings) => {
 };
 const rhythmJudgeScaleStyle = settings => {
   const v = rhythmFxPick(settings, 'judgeSize');
-  return v === 'L' ? {
-    scale: '1.3',
+  return {
+    scale: v === 'L' ? '1.1' : v === 'S' ? '.65' : '.8',
     transformOrigin: '50% 100%'
-  } : v === 'S' ? {
-    scale: '.75',
-    transformOrigin: '50% 100%'
-  } : {};
+  };
 };
 const RHYTHM_STAGE_ORDER = Object.freeze(['SIMPLE', 'CALM', 'VIVID', 'LIVE']);
 const rhythmFxStageLevel = (settings, base) => {
@@ -44963,6 +44960,64 @@ const rhythmCreateStageGL = canvas => {
 const rhythmAutoQualityMemory = {
   level: 'HIGH'
 };
+const RHYTHM_HEAT_DPR_CAP = 1.5,
+  RHYTHM_HEAT_BASE_FROM_MS = 5000,
+  RHYTHM_HEAT_BASE_TO_MS = 35000,
+  RHYTHM_HEAT_WINDOW_MS = 15000,
+  RHYTHM_HEAT_RATIO = 1.25,
+  RHYTHM_HEAT_PLUS_MS = 2.5,
+  RHYTHM_HEAT_COOL_MS = 600000;
+const rhythmHeatMemory = {
+  capped: false,
+  until: 0
+};
+const rhythmHeatCappedNow = () => {
+  if (rhythmHeatMemory.capped && rhythmHeatMemory.until > 0 && Date.now() > rhythmHeatMemory.until) {
+    rhythmHeatMemory.capped = false;
+    rhythmHeatMemory.until = 0;
+  }
+  return rhythmHeatMemory.capped;
+};
+const rhythmHeatStep = (h, frameNowMs, gap) => {
+  if (h.done || !(gap > 0 && gap < 250)) return false;
+  if (!h.first) {
+    h.first = frameNowMs;
+    return false;
+  }
+  const t = frameNowMs - h.first;
+  if (t < RHYTHM_HEAT_BASE_FROM_MS) return false;
+  if (t < RHYTHM_HEAT_BASE_TO_MS) {
+    h.bn = (h.bn || 0) + 1;
+    h.bs = (h.bs || 0) + gap;
+    return false;
+  }
+  if (!h.base) {
+    if (!(h.bn >= 60)) {
+      h.done = true;
+      return false;
+    }
+    h.base = h.bs / h.bn;
+    h.ws = frameNowMs;
+    h.wn = 0;
+    h.wsum = 0;
+    h.hot = 0;
+  }
+  h.wn++;
+  h.wsum += gap;
+  if (frameNowMs - h.ws < RHYTHM_HEAT_WINDOW_MS) return false;
+  const avg = h.wn ? h.wsum / h.wn : 0;
+  h.hot = h.wn >= 30 && avg > h.base * RHYTHM_HEAT_RATIO && avg > h.base + RHYTHM_HEAT_PLUS_MS ? h.hot + 1 : 0;
+  h.ws = frameNowMs;
+  h.wn = 0;
+  h.wsum = 0;
+  if (h.hot >= 2) {
+    h.done = true;
+    h.at = t;
+    h.avg = Math.round(avg * 10) / 10;
+    return true;
+  }
+  return false;
+};
 const RHYTHM_FACE_BOX = 42,
   RHYTHM_FACE_ZOOM = 1.28,
   RHYTHM_FACE_PAD = 12;
@@ -47654,6 +47709,7 @@ const RhythmTapTest = ({
         effect: String(settings?.stageEffect || ''),
         fps: String(settings?.frameRateMode || ''),
         light: !!settings?.lightweightMode,
+        heat: heatCappedRef.current ? rhythmHeatCappedAtStartRef.current ? 2 : 1 : 0,
         skyHit: typeof RHYTHM_HELL_SKY_HIT === 'object' ? String(RHYTHM_HELL_SKY_HIT.id || '') : '',
         prep: prepareOn ? 1 : 0,
         prepMs: prepareRef.current ? prepareRef.current.ms : null,
@@ -47776,7 +47832,11 @@ const RhythmTapTest = ({
     rhythmAutoQualityMemory.level = next;
     return next;
   });
-  const noteCanvasMaxDpr = Math.min(settings.effectAmount === 'MINIMAL' ? 2 : RHYTHM_NOTE_CANVAS_MAX_DPR, rhythmRenderQualityCap(renderQualityNow, RHYTHM_NOTE_CANVAS_MAX_DPR));
+  const [heatCapped, setHeatCapped] = useState(() => rhythmHeatCappedNow());
+  const heatCappedRef = useRef(heatCapped);
+  heatCappedRef.current = heatCapped;
+  const rhythmHeatCappedAtStartRef = useRef(heatCapped);
+  const noteCanvasMaxDpr = Math.min(settings.effectAmount === 'MINIMAL' ? 2 : RHYTHM_NOTE_CANVAS_MAX_DPR, rhythmRenderQualityCap(renderQualityNow, RHYTHM_NOTE_CANVAS_MAX_DPR), heatCapped ? RHYTHM_HEAT_DPR_CAP : RHYTHM_NOTE_CANVAS_MAX_DPR);
   const noteCanvasMaxDprRef = useRef(noteCanvasMaxDpr);
   noteCanvasMaxDprRef.current = noteCanvasMaxDpr;
   const noteCanvasRef = useRef(null);
@@ -49769,6 +49829,25 @@ const RhythmTapTest = ({
       if (RHYTHM_TOUCH_BRIDGE.hasPending() && touchSweepRef.current) touchSweepRef.current();
       const run = runRef.current;
       if (!run || run.finished || run.paused) return;
+      if (canvasNotes) {
+        const h = run._heat || (run._heat = {
+          last: 0
+        });
+        const hg = h.last ? frameNowMs - h.last : 0;
+        h.last = frameNowMs;
+        if (heatCappedRef.current) {
+          if (frameNowMs - (h.touch || 0) > 5000) {
+            h.touch = frameNowMs;
+            rhythmHeatMemory.until = Date.now() + RHYTHM_HEAT_COOL_MS;
+          }
+        } else if (noteCanvasMaxDprRef.current > RHYTHM_HEAT_DPR_CAP && rhythmHeatStep(h, frameNowMs, hg)) {
+          rhythmHeatMemory.capped = true;
+          rhythmHeatMemory.until = Date.now() + RHYTHM_HEAT_COOL_MS;
+          RHYTHM_PERF.autoStep('熱', String(RHYTHM_HEAT_DPR_CAP), Math.round(h.avg || 0), Math.round((h.base || 0) * 10) / 10);
+          setHeatCapped(true);
+          if (run._autoQuality) run._autoQuality.settle = 1;
+        }
+      }
       if (settings.renderQuality === 'AUTO') {
         const aq = run._autoQuality || (run._autoQuality = {
           last: 0,
@@ -53209,7 +53288,7 @@ const RhythmTapTest = ({
     className: "pointer-events-none absolute left-1/2 z-10 w-[88%] -translate-x-1/2 text-center",
     style: {
       ...rhythmJudgeScaleStyle(settings),
-      bottom: !skyChart && (judgeTextPos === 'raise' || judgeTextPos === 'both') ? 'calc(var(--mh-judgment-line-bottom,12%) + 26%)' : 'calc(var(--mh-judgment-line-bottom,12%) + 38px)',
+      bottom: !skyChart && (judgeTextPos === 'raise' || judgeTextPos === 'both') ? 'calc(var(--mh-judgment-line-bottom,12%) + 26%)' : !skyChart ? 'calc(var(--mh-judgment-line-bottom,12%) + 18%)' : 'calc(var(--mh-judgment-line-bottom,12%) + 38px)',
       ...(!skyChart && (judgeTextPos === 'fade' || judgeTextPos === 'both') ? {
         opacity: .55
       } : null)
@@ -198210,6 +198289,7 @@ const XMAS_NOVEL_FLOOR_SPOTS = Object.freeze({
   pantry: ['C2-2', 'C2-3', 'C4-3', 'C5-M'],
   backdoor: ['C2-3', 'C2-5', 'C3-4'],
   hall2: ['C1-M', 'C2-1', 'C3-M'],
+  rooms: ['C1-2', 'C1-3', 'C1-4', 'C1-5', 'C1-6', 'C1-M'],
   kuroha: ['C1-M', 'C2-M', 'C2-4'],
   shirase: ['C4-M', 'C5-5'],
   locked: ['C1-4', 'C3-M', 'C4-1'],
@@ -198258,7 +198338,8 @@ const XmasNovelFloorRoom = ({
   id,
   hideIfOff,
   vertical,
-  vx = 0
+  vx = 0,
+  small
 }) => {
   if (!on && hideIfOff) return null;
   const cx = x + w / 2 + (vertical ? vx : 0);
@@ -198284,8 +198365,8 @@ const XmasNovelFloorRoom = ({
   }, ch))) : React.createElement(React.Fragment, null, String(label).split('\n').map((ln, i, a) => React.createElement("text", {
     key: i,
     x: cx,
-    y: (sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * 14,
-    className: "lb",
+    y: (sub ? cy - 2 : cy + 4) + (i - (a.length - 1) / 2) * (small ? 13 : 14),
+    className: small ? 'lb nm' : 'lb',
     textAnchor: "middle"
   }, ln)), sub && React.createElement("text", {
     x: cx,
@@ -198633,110 +198714,118 @@ const XmasNovelFloorUpper = ({
   height: "168",
   className: "wall"
 }), React.createElement("rect", {
-  x: "18",
+  x: "74",
   y: "78",
   width: "248",
   height: "30",
-  className: k.hall2 ? 'cor' : 'rm off',
+  className: k.hall2 || k.rooms ? 'cor' : 'rm off',
   "data-xmas-novel-floor-room": "hall2"
-}), k.hall2 ? React.createElement("text", {
-  x: "120",
+}), k.hall2 || k.rooms ? React.createElement("text", {
+  x: "200",
   y: "97",
   className: "lb",
   textAnchor: "middle"
 }, "2階の廊下") : React.createElement("text", {
-  x: "120",
+  x: "200",
   y: "99",
   className: "q",
   textAnchor: "middle"
 }, "？"), React.createElement(XmasNovelFloorRoom, {
-  id: "r-n1",
-  x: 18,
-  y: 14,
-  w: 62,
-  h: 64,
-  on: k.hall2,
-  label: "客室"
-}), React.createElement(XmasNovelFloorRoom, {
   id: "dora",
-  x: 80,
+  x: 74,
   y: 14,
-  w: 62,
+  w: 56,
   h: 64,
-  on: k.hall2,
-  label: k.dora ? 'ドラの\n部屋' : '客室',
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms || k.dora ? 'ドラ' : '客室',
   sub: k.dora && k.passage ? '暖炉' : ''
 }), React.createElement(XmasNovelFloorRoom, {
-  id: "kyuko",
-  x: 142,
-  y: 14,
-  w: 62,
-  h: 64,
-  on: k.hall2,
-  label: k.kyuko ? 'きゅうこの\n部屋' : '客室'
-}), React.createElement(XmasNovelFloorRoom, {
   id: "kuroha",
-  x: 204,
+  x: 130,
   y: 14,
-  w: 62,
+  w: 56,
   h: 64,
-  on: k.hall2,
-  label: k.kuroha ? '黒羽の\n部屋' : '客室'
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.kuroha ? '黒羽' : '客室'
 }), React.createElement(XmasNovelFloorRoom, {
-  id: "r-s1",
-  x: 58,
-  y: 108,
-  w: 62,
-  h: 74,
-  on: k.hall2,
-  label: "客室"
+  id: "atsu",
+  x: 186,
+  y: 14,
+  w: 68,
+  h: 64,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'あつ\nソラシド' : '客室'
 }), React.createElement(XmasNovelFloorRoom, {
-  id: "r-s2",
-  x: 120,
+  id: "myua",
+  x: 254,
+  y: 14,
+  w: 68,
+  h: 64,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'みゅあ\nももすけ' : '客室'
+}), (k.hall2 || k.rooms) && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
+  x: 78,
+  y: 112,
+  w: 26,
+  h: 20,
+  n: 4,
+  horiz: true
+}), React.createElement("text", {
+  x: "91",
+  y: "146",
+  className: "sb",
+  textAnchor: "middle"
+}, "裏の"), React.createElement("text", {
+  x: "91",
+  y: "157",
+  className: "sb",
+  textAnchor: "middle"
+}, "階段")), React.createElement(XmasNovelFloorRoom, {
+  id: "kyuko",
+  x: 108,
   y: 108,
-  w: 58,
+  w: 70,
   h: 74,
-  on: k.hall2,
-  label: "客室"
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'きゅうこ\nえるびん' : '客室'
 }), React.createElement(XmasNovelFloorRoom, {
   id: "shirase",
   x: 178,
   y: 108,
-  w: 50,
+  w: 58,
   h: 74,
-  on: k.hall2,
-  label: k.shirase ? '白瀬の\n部屋' : '客室'
-}), k.hall2 && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
-  x: 22,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.shirase ? '白瀬' : '客室'
+}), React.createElement(XmasNovelFloorRoom, {
+  id: "kiki",
+  x: 236,
+  y: 108,
+  w: 52,
+  h: 74,
+  on: k.hall2 || k.rooms,
+  small: true,
+  label: k.rooms ? 'きき' : '客室',
+  sub: k.rooms ? '小さな部屋' : ''
+}), (k.hall2 || k.rooms) && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
+  x: 292,
   y: 112,
-  w: 32,
-  h: 20,
-  n: 5,
-  horiz: true
-}), React.createElement("text", {
-  x: "38",
-  y: "146",
-  className: "sb",
-  textAnchor: "middle"
-}, "裏の階段"), React.createElement("text", {
-  x: "38",
-  y: "158",
-  className: "sb",
-  textAnchor: "middle"
-}, "(台所へ)")), k.hall2 && React.createElement(React.Fragment, null, React.createElement(XmasNovelFloorStairs, {
-  x: 232,
-  y: 112,
-  w: 30,
+  w: 26,
   h: 66,
   n: 7
 }), React.createElement("text", {
-  x: "247",
+  x: "322",
   y: "194",
   className: "sb",
-  textAnchor: "middle"
+  textAnchor: "end"
 }, "大きな階段(ホールへ)")), React.createElement(XmasNovelFloorRoom, {
   id: "locked",
-  x: 266,
+  x: 18,
   y: 14,
   w: 56,
   h: 168,
@@ -198744,7 +198833,7 @@ const XmasNovelFloorUpper = ({
   label: "開かずの部屋",
   vertical: true
 }), k.locked && React.createElement("rect", {
-  x: "262",
+  x: "70",
   y: "84",
   width: "8",
   height: "18",
@@ -198755,7 +198844,7 @@ const XmasNovelFloorUpper = ({
   d: "M24 18 L258 18",
   className: "pass"
 }), k.dora && React.createElement(XmasNovelFloorNode, {
-  x: 111,
+  x: 102,
   y: 18
 }), React.createElement("path", {
   d: "M252 18 L252 8",
@@ -198877,10 +198966,20 @@ const XMAS_NOVEL_FLOOR_NOTES = Object.freeze([{
   name: '2階の廊下',
   text: '客室の扉が並ぶ。上がり口は大きな階段と裏の階段'
 }, {
+  on: 'rooms',
+  floor: '2階',
+  name: '部屋割り',
+  text: 'あつとソラシド、みゅあとももすけ、きゅうことえるびんは2人部屋。ききは階段のそばの小さな部屋、ドラは1人部屋'
+}, {
+  on: 'rooms',
+  floor: '館',
+  name: '館の人',
+  text: 'イチーカともちまるは館で働く人。客室の部屋割りには入っていない'
+}, {
   on: 'locked',
   floor: '2階',
   name: '開かずの部屋',
-  text: '2階の奥。イチーカが鍵を持つ'
+  text: '2階の廊下のつきあたり。イチーカが鍵を持つ'
 }, {
   on: 'lockedIn',
   floor: '2階',
@@ -198987,7 +199086,7 @@ const XmasNovelFloor = ({
     "data-xmas-novel-floor-hidden": hidden
   }, "まだ伏せてある所が、あと", hidden, "つ"), React.createElement("p", {
     className: "mh-nvf-foot"
-  }, typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋割りは目安です') : '部屋の広さ・向き・部屋割りは目安です'))));
+  }, typeof xmasNovelWrap === 'function' ? xmasNovelWrap('部屋の広さ・向き・部屋の並びは目安です') : '部屋の広さ・向き・部屋の並びは目安です'))));
 };
 const XMAS_NOVEL_FLOOR_CSS = `
 .mh-nvf { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #e2d9c4; animation: mh-nv-fade .2s ease both;
@@ -199013,6 +199112,7 @@ const XMAS_NOVEL_FLOOR_CSS = `
 .mh-nvf-svg .rm.off { fill: rgba(0,0,0,.28); stroke: #5d5140; stroke-dasharray: 3 3; }
 .mh-nvf-svg .cor { fill: rgba(232,214,170,.1); stroke: #9c8a66; stroke-width: 1.1; }
 .mh-nvf-svg .lb { fill: #eee3c8; font-size: 12px; font-weight: 800; }
+.mh-nvf-svg .lb.nm { font-size: 10.5px; }
 .mh-nvf-svg .sb { fill: #b9ab8c; font-size: 9px; }
 .mh-nvf-svg .out { fill: #d7e2ea; font-size: 10.5px; font-weight: 700; }
 .mh-nvf-svg .q { fill: #6d604c; font-size: 16px; font-weight: 900; }
@@ -247328,39 +247428,47 @@ const MSX_EV_TITLE = Object.freeze({
 });
 const MSX_DEX_TABS = Object.freeze([{
   key: 'story',
+  tab: 'メイン',
   name: 'メインストーリー',
   short: ['メイン', 'ストーリー']
 }, {
   key: 'daily',
+  tab: 'ふだん',
   name: 'ふだん',
   short: ['ふだん'],
   kinds: ['daily', 'small']
 }, {
   key: 'team',
+  tab: '編成',
   name: '編成のモンスター',
   short: ['編成の', 'モンスター'],
   kinds: ['team']
 }, {
   key: 'self',
+  tab: '育成',
   name: '育成モンスター',
   short: ['育成', 'モンスター'],
   kinds: ['self', 'body', 'goal']
 }, {
   key: 'season',
+  tab: '季節',
   name: '季節の行事',
   short: ['季節の', '行事'],
   kinds: ['season']
 }, {
   key: 'cup',
+  tab: '大会',
   name: '大会まわり',
   short: ['大会', 'まわり'],
   kinds: ['cup']
 }, {
   key: 'issa',
+  tab: '博士',
   name: 'イッサ博士',
   short: ['イッサ', '博士']
 }, {
   key: 'awake',
+  tab: '覚醒',
   name: '覚醒・超覚醒',
   short: ['覚醒・', '超覚醒']
 }]);
@@ -247495,16 +247603,6 @@ function MsxDex({
     if (e && typeof msxSuc.SUC.periodOf === 'function') return `${msxSuc.SUC.periodOf(e.turn).name}・${e.turn}ターン目`;
     return x.aid && /\.uq\./.test(x.id) ? '助手の日々' : '';
   };
-  const TAB_ICON = {
-    story: '📕',
-    daily: '☀️',
-    team: '🤝',
-    self: '🌱',
-    season: '🎐',
-    cup: '🏆',
-    issa: '🧪',
-    awake: '✨'
-  };
   const aids = [...new Set(list.story.map(x => x.aid))];
   return (React.createElement(ModalSheet, {
       title: React.createElement("span", {
@@ -247518,7 +247616,7 @@ function MsxDex({
           if (chosen) setChosen(null);else setOpen(null);
         },
         "data-msx-dex-back": true
-      }, "← 戻る") : null, "📖 イベント図鑑", React.createElement("b", null, got, React.createElement("small", null, " / ", all.length))),
+      }, "← 戻る") : null, "イベント図鑑", React.createElement("b", null, got, React.createElement("small", null, " / ", all.length))),
       label: "イベント図鑑",
       onClose: onClose,
       dataProps: {
@@ -247550,16 +247648,12 @@ function MsxDex({
         },
         "data-msx-dex-tab": tb.key
       }, React.createElement("span", {
-        className: "i"
-      }, TAB_ICON[tb.key] || '📄'), React.createElement("span", {
         className: "n"
-      }, (tb.short || [tb.name]).map((w, i) => React.createElement(React.Fragment, {
-        key: i
-      }, i ? React.createElement("br", null) : null, w))), React.createElement("small", null, n, "/", L.length));
+      }, tb.tab || tb.name), React.createElement("small", null, n, "/", L.length));
     })), tab === 'story' && !open ? React.createElement("div", {
       className: "mdx-aids",
       style: {
-        gridTemplateColumns: `repeat(${Math.max(1, aids.length)},minmax(0,1fr))`
+        gridTemplateColumns: `repeat(${Math.max(1, Math.min(5, aids.length))},minmax(0,1fr))`
       }
     }, aids.map(a => {
       const L = list.story.filter(x => x.aid === a);
@@ -247617,15 +247711,13 @@ function MsxDex({
       const known = Boolean(seen.ch[`${open.id}.${c}`]);
       return React.createElement("div", _extends({
         key: c,
-        className: `ch${known && ev0 && ev0.choices && open.id !== 'issa' ? ' tap' : ''}`
+        className: `ch${known && ev0 && ev0.choices && open.id !== 'issa' ? ' tap mhg-tap' : ''}`
       }, known && ev0 && ev0.choices && open.id !== 'issa' ? {
         role: 'button',
         tabIndex: 0,
         onClick: () => setChosen(c),
         'data-msx-dex-ch': c
-      } : {}), React.createElement("b", null, known ? t : '？？？', known && ev0 && ev0.choices && open.id !== 'issa' ? React.createElement("small", {
-        className: "msx-dex-go"
-      }, " 続きを読む ▶") : null), React.createElement("span", null, known ? open.id === 'issa' ? (() => {
+      } : {}), React.createElement("b", null, known ? t : '？？？'), React.createElement("span", null, known ? open.id === 'issa' ? (() => {
         const k = MSX_ISSA_KEYS.find(x => x.key === c) || {};
         return `⭕ ${k.ok} / ❌ ${k.ng}`;
       })() : open.ep != null ? 'お話の続きが変わる' : msxChoiceLines(msxEvChoice(open.id, c)).join(' / ') : 'まだ選んだことがない'));
@@ -247644,18 +247736,18 @@ function MsxDex({
       return React.createElement("button", {
         type: "button",
         key: x.id,
-        className: `mdx-row ${st}`,
+        className: `mdx-row ${st}${st === 'got' ? ' mhg-tap' : ''}`,
         disabled: !known,
         onClick: () => setOpen(x),
         "data-msx-dex-row": x.id
-      }, React.createElement("span", {
+      }, x.aid && typeof msxFace === 'function' ? React.createElement("span", {
         className: "ic"
-      }, st === 'got' ? x.aid && typeof msxFace === 'function' ? React.createElement("img", {
+      }, st === 'got' ? React.createElement("img", {
         src: msxFace(x.aid, 'happy'),
         alt: ""
-      }) : TAB_ICON[tab] || '📄' : st === 'lock' ? '🔒' : '？'), React.createElement("span", {
+      }) : st === 'lock' ? '🔒' : '？') : null, React.createElement("span", {
         className: "tx"
-      }, React.createElement("b", null, known ? x.title : x.ep ? x.title : '？？？'), sub ? React.createElement("small", null, sub) : null), React.createElement("em", null, st === 'got' ? '読む ›' : st === 'lock' ? '近日追加' : '未発見'));
+      }, React.createElement("b", null, known ? x.title : x.ep ? x.title : '？？？'), sub ? React.createElement("small", null, sub) : null), st === 'got' ? null : React.createElement("em", null, st === 'lock' ? '近日追加' : '未発見'));
     }) : React.createElement("div", {
       className: "mdx-none"
     }, "まだありません")))
@@ -247667,20 +247759,22 @@ const MSX_DEX_CSS = `
 .mdx-ttl b{margin-left:auto;font-size:17px;color:#fde047}.mdx-ttl b small{font-size:12px;color:#cbd5e1}
 .mdx{display:flex;flex-direction:column;gap:8px;color:#f1f5f9}
 .mdx-bar{height:7px;border-radius:9px;background:#1e293b;overflow:hidden;flex:none}
-.mdx-bar i{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#fde047)}
+.mdx-bar i{display:block;height:100%;background:#fde047}
 .mdx-tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;border-bottom:2px solid #334155;flex:none;margin:0 -2px}
 .mdx-tabs::-webkit-scrollbar{display:none}
 .msx-dex .mdx-tabs,.mdx .mdx-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;touch-action:auto}
 .mdx .mdx-tabs button{min-width:0;padding:5px 2px 4px}
-.mdx .mdx-tabs button .n{font-size:12px;line-height:1.15;white-space:nowrap;text-align:center;min-height:2.3em;display:flex;align-items:center}
+.mdx .mdx-tabs button .n{font-size:13px;line-height:1.3;white-space:nowrap;text-align:center}
 .mdx .mdx-tabs{row-gap:5px;column-gap:4px;border-bottom:0;margin:0}
 /* 選んでいない札にも枠を付け、押して切り替える物と分かるようにする。数は明るく */
-.mdx .mdx-tabs button{border:1.5px solid #334155;border-radius:10px;margin:0;background:#1e1a36;padding:3px 2px}
-.mdx .mdx-tabs button.on{border-color:#fb923c;background:linear-gradient(180deg,#fb923c33,#1e1a36)}
+/* 分類の札は薄い板・選んだ札は押し込まれて黄(ui-rules §3-3。絵文字と橙のぼかしはやめた・r1205-045) */
+.mdx .mdx-tabs button{min-height:48px;justify-content:center;border:1px solid #55618a;border-radius:12px;margin:0 0 3px;background:#2a3350;color:#e2e8f0;padding:3px 2px;box-shadow:0 3px 0 #0c1020}
+.mdx .mdx-tabs button.on{border:2px solid #fde047;background:#151b30;color:#fde047;transform:translateY(3px);box-shadow:inset 0 2px 0 #0008}.mdx .mdx-tabs button.on small{color:#fde047}
 .mdx .mdx-tabs button .i{font-size:15px}.mdx .mdx-tabs button small{font-size:11px;color:#cbd5e1}
 /* キャラは顔を小さくして1行に全員(一覧に高さを回す) */
 .mdx .mdx-aids{gap:2px}
 .mdx .mdx-aids .f{width:min(38px,100%);height:auto;aspect-ratio:1}
+/* 助手は5人ずつの段に(9人を1段に詰めて名前が切れていた・ui-rules §9) */
 .mdx .mdx-aids b{font-size:11px;overflow:hidden;text-overflow:clip}.mdx .mdx-aids small{font-size:10.5px;color:#cbd5e1;white-space:nowrap}
 .mdx-row .tx small{color:#cbd5e1}
 .mdx-tabs button{flex:0 0 auto;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 8px 5px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;color:#94a3b8;font-weight:900}
@@ -247704,9 +247798,10 @@ const MSX_DEX_CSS = `
 .mdx-row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .mdx-row .tx b{font-size:13px;font-weight:900;line-height:1.3}.mdx-row .tx small{font-size:10.5px;color:#94a3b8;font-weight:800}
 .mdx-row em{flex:none;font-style:normal;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px}
-.mdx-row.got{border-color:#a78bfa;background:linear-gradient(90deg,#2e1065,#1e1a36)}.mdx-row.got em{background:none;padding:0;color:#c4b5fd;font-size:12px}
-.mdx-row.no{opacity:.85}.mdx-row.no .ic{color:#64748b;border:1.5px dashed #475569}.mdx-row.no .tx b{color:#94a3b8}.mdx-row.no em{background:none;padding:0;color:#94a3b8}
-.mdx-row.lock{opacity:.6}.mdx-row.lock em{background:none;padding:0;color:#94a3b8}
+/* 読める行は押せる札(右下の角の印 + 下の影 + 押すと沈む)。「読む ›」の字と紫のぼかしはやめた。まだの行は平らで暗い */
+.mdx-row.got{border:1px solid #55618a;background:#232b46;box-shadow:0 3px 0 #0c1020;padding-right:22px}.mdx-row.got:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}
+.mdx-row.no{opacity:.85;background:#14182a;border:1px solid #2a3148}.mdx-row.no .ic{color:#64748b;border:1px solid #475569}.mdx-row.no .tx b{color:#94a3b8}.mdx-row.no em{background:none;padding:0;color:#94a3b8}
+.mdx-row.lock{opacity:.6;background:#14182a;border:1px solid #2a3148}.mdx-row.lock em{background:none;padding:0;color:#94a3b8}
 .mdx-none{font-size:12px;color:#94a3b8;text-align:center;padding:12px}
 .mdx-read .h{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px}
 .mdx-read .h .chip{flex:none;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:900;border:1.5px solid #475569;background:#1e1a36;color:#fff}
@@ -247715,7 +247810,7 @@ const MSX_DEX_CSS = `
 .mdx-read .chs{display:grid;gap:4px;margin-top:4px}
 .mdx-read .ch{padding:6px 10px;border-radius:10px;background:#0f172a;border:1px solid #334155;font-size:11.5px;line-height:1.45}
 .mdx-read .ch b{display:block;color:#fde047}.mdx-read .ch span{color:#cbd5e1;font-weight:700}
-.mdx-read .ch.tap{border-color:#7dd3fc;cursor:pointer}.mdx-read .ch .msx-dex-go{color:#7dd3fc;font-size:10px;font-weight:800}
+.mdx-read .ch.tap{border-color:#55618a;background:#232b46;box-shadow:0 3px 0 #0c1020;padding-right:22px;cursor:pointer}.mdx-read .ch.tap:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}.mdx-read .ch .msx-dex-go{color:#7dd3fc;font-size:10px;font-weight:800}
 .mdx-read .msx-dex-picked{color:#fde047;font-weight:900}
 .mdx .msx-note{font-size:11px;color:#94a3b8}
 .mh-msheet-bd.mdx{height:min(72vh,640px);min-height:0}
@@ -278207,6 +278302,7 @@ function MsxR3Box({
   const [menu, setMenu] = useState(null);
   const [bq, setBq] = useState('');
   const [brev, setBrev] = useState(false);
+  const [whyOpen, setWhyOpen] = useState(false);
   const [aq, setAq] = useState('');
   const [arev, setArev] = useState(false);
   const [asort, setAsort] = useState('new');
@@ -278480,13 +278576,22 @@ function MsxR3Box({
       onClick: () => setBubOff(true),
       role: "button",
       "data-msx-mm-bub": true
-    }, box.mons.length ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンはいないみたい。育成を最後まで終えると、ここに来るよ!', React.createElement("small", {
-      className: "mm-bub-x"
-    }, "タップで閉じる")) : null), React.createElement("div", {
+    }, box.mons.length ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンはいないみたい。育成を最後まで終えると、ここに来るよ!') : null), React.createElement("div", {
       className: "mm-cards"
-    }, React.createElement("button", {
-      type: "button",
+    }, React.createElement(PlaceTile, {
+      tone: "stone",
+      shape: "big",
       className: "mm-card",
+      label: "マスモンボックス",
+      sub: `${box.mons.length} / ${box.cap}体`,
+      pic: box.mons.length ? React.createElement("span", {
+        className: "mm-pics"
+      }, box.mons.slice(-3).reverse().map(m => React.createElement(MsxMmArt, {
+        key: m.id,
+        m: m,
+        size: 44,
+        thumb: true
+      }))) : null,
       onClick: () => {
         setPage('list');
         setTab('list');
@@ -278494,37 +278599,31 @@ function MsxR3Box({
       },
       "data-msx-mm-open-list": true,
       "data-msx-r3-mmlist": true
-    }, React.createElement("span", {
-      className: "e",
-      "aria-hidden": "true"
-    }, "🐾"), React.createElement("span", {
-      className: "tx"
-    }, React.createElement("b", null, "マスモンボックス"), React.createElement("small", null, box.mons.length, " / ", box.cap, "体"))), typeof MonsucFuseSheet === 'function' ? React.createElement("button", {
-      type: "button",
+    }), React.createElement(PlaceRow, {
+      cols: typeof MonsucFuseSheet === 'function' ? 2 : 1,
+      className: "mm-cards2"
+    }, typeof MonsucFuseSheet === 'function' ? React.createElement(PlaceTile, {
+      tone: "stone",
+      shape: "small",
       className: "mm-card",
+      label: "合体",
+      sub: box.mons.length < 2 ? '2体からできる' : '2体から1体へ',
       onClick: () => setPage('fuse'),
       disabled: box.mons.length < 2,
       "data-msx-r3-fuse": true
-    }, React.createElement("span", {
-      className: "e",
-      "aria-hidden": "true"
-    }, "🧬"), React.createElement("span", {
-      className: "tx"
-    }, React.createElement("b", null, "合体"), React.createElement("small", null, box.mons.length < 2 ? '2体からできる' : '2体から新しいマスモン'))) : null, React.createElement("button", {
-      type: "button",
+    }) : null, React.createElement(PlaceTile, {
+      tone: "stone",
+      shape: "small",
       className: "mm-card mm-asb",
+      label: "メモリアルモンスター",
+      sub: `${assist ? assist.mons.length : 0} / ${MSX_ASSIST_CAP}体`,
       onClick: () => {
         setPage('assist');
         setApick([]);
         setMsg('');
       },
       "data-msx-mm-open-assist": true
-    }, React.createElement("span", {
-      className: "e",
-      "aria-hidden": "true"
-    }, "💠"), React.createElement("span", {
-      className: "tx"
-    }, React.createElement("b", null, "メモリアルモンスター"), React.createElement("small", null, assist ? assist.mons.length : 0, " / ", MSX_ASSIST_CAP, "体")))), box.memory.length ? React.createElement("div", {
+    }))), box.memory.length ? React.createElement("div", {
       className: "mm-memo"
     }, "思い出: ", box.memory.slice(-5).map(m => `${m.nick || msxMonName(m.species)}(${m.rank || '—'})`).join('・')) : null);
     foot = null;
@@ -278537,9 +278636,11 @@ function MsxR3Box({
     const acur = asel ? stock.find(m => m.id === asel) : null;
     const aName = ids => ids.length === 1 && stock.find(x => x.id === ids[0]) ? msxMmName(stock.find(x => x.id === ids[0])) : `${ids.length}体`;
     body = React.createElement(React.Fragment, null, React.createElement("div", {
-      className: "mm-tabs"
+      className: "mhg-seg mm-seg",
+      role: "group"
     }, React.createElement("button", {
       type: "button",
+      "aria-pressed": atab === 'list',
       className: atab === 'list' ? 'on' : '',
       onClick: () => {
         setAtab('list');
@@ -278548,6 +278649,7 @@ function MsxR3Box({
       "data-msx-assist-tab-list": true
     }, "一覧"), React.createElement("button", {
       type: "button",
+      "aria-pressed": atab === 'rm',
       className: atab === 'rm' ? 'on' : '',
       onClick: () => {
         setAtab('rm');
@@ -278556,9 +278658,18 @@ function MsxR3Box({
       },
       "data-msx-assist-tab-rm": true
     }, "外すモンスターを選ぶ")), React.createElement("div", {
-      className: "mm-hint msx-kp",
+      className: "mm-why",
       "data-msx-assist-why": atab === 'rm' ? undefined : ''
-    }, atab === 'rm' ? '外すモンスターを選んでね。外したモンスターは元に戻せません' : React.createElement(React.Fragment, null, "合体の親・お別れしたモンスターです。", '​', "育成・合体・貸し出しには使えず、", '​', "育成を始めるときの編成に入れると", '​', "アシスト効果と得意な能力が効きます。", '​', "押すと詳細")), msg ? React.createElement("div", {
+    }, React.createElement("span", {
+      className: "mm-hint msx-kp"
+    }, atab === 'rm' ? '外したモンスターは元に戻せません' : '育成には使えず編成にだけ入ります'), atab === 'rm' ? null : React.createElement(ChipButton, {
+      icon: React.createElement(GameIcon, {
+        mark: "?",
+        size: 20
+      }),
+      onClick: () => setWhyOpen(true),
+      "data-msx-assist-why-open": true
+    }, "使い道")), msg ? React.createElement("div", {
       className: "mm-hint ok"
     }, msg) : null, React.createElement("div", {
       className: "mm-ops"
@@ -278664,7 +278775,26 @@ function MsxR3Box({
         setAAsk(false);
         if (atab !== 'rm') setApick([]);
       }
-    }, "やめる"))) : null);
+    }, "やめる"))) : null, whyOpen ? React.createElement("div", {
+      className: "msx-ov msx-fade",
+      onClick: () => setWhyOpen(false)
+    }, React.createElement("div", {
+      className: "msx-sheet",
+      onClick: e => e.stopPropagation(),
+      "data-msx-assist-why-sheet": true
+    }, React.createElement("div", {
+      className: "msx-kp",
+      style: {
+        fontSize: 16,
+        fontWeight: 900
+      }
+    }, "メモリアルモンスターの使い道"), React.createElement("ul", {
+      className: "mm-whyl msx-kp"
+    }, React.createElement("li", null, "合体の親・お別れしたモンスターが残ります"), React.createElement("li", null, "育成・合体・貸し出しには使えません"), React.createElement("li", null, "育成を始めるときの編成に入れると、", '\u200b', "アシスト効果と得意な能力が効きます"), React.createElement("li", null, "外したモンスターは元に戻せません")), React.createElement("button", {
+      type: "button",
+      className: "msx-btn sub",
+      onClick: () => setWhyOpen(false)
+    }, "閉じる"))) : null);
     foot = atab === 'rm' ? React.createElement("div", {
       className: "v-ft"
     }, React.createElement("button", {
@@ -278681,9 +278811,11 @@ function MsxR3Box({
     const sortName = (MSX_MM_SORTS.find(([k]) => k === view.sort) || [])[1];
     const labelName = (MSX_MM_LABELS.find(([k]) => k === view.label) || [])[1];
     body = React.createElement(React.Fragment, null, React.createElement("div", {
-      className: "mm-tabs"
+      className: "mhg-seg mm-seg",
+      role: "group"
     }, React.createElement("button", {
       type: "button",
+      "aria-pressed": tab === 'list',
       className: tab === 'list' ? 'on' : '',
       onClick: () => {
         setTab('list');
@@ -278691,6 +278823,7 @@ function MsxR3Box({
       }
     }, "一覧"), React.createElement("button", {
       type: "button",
+      "aria-pressed": tab === 'bye',
       className: tab === 'bye' ? 'on' : '',
       onClick: () => {
         setTab('bye');
@@ -278713,18 +278846,18 @@ function MsxR3Box({
       count: list.length,
       total: box.mons.length,
       hideFull: true
-    }) : null, React.createElement("button", {
-      type: "button",
+    }) : null, React.createElement(PlateButton, {
+      thin: true,
       className: "mm-sel",
       onClick: () => setMenu('sort'),
       "data-msx-mm-sort": true
-    }, "並べ替え: ", sortName, "▼"), React.createElement("button", {
-      type: "button",
+    }, "並べ替え ", sortName, " ▾"), React.createElement(PlateButton, {
+      thin: true,
       className: "mm-sel",
       onClick: () => setMenu('label'),
       "data-msx-mm-label": true,
       "data-msx-r3-mmlabel": true
-    }, "表示: ", labelName, "▼")), React.createElement("div", {
+    }, "表示 ", labelName, " ▾")), React.createElement("div", {
       className: "mm-gridw"
     }, list.length ? React.createElement(MsxMmGrid, {
       mons: list,
@@ -279036,31 +279169,32 @@ function MsxR3Box({
 const MSX_MM_CSS = `
 .msx .mm{gap:0}
 .msx .mm-gate{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:12px;padding-top:8px}
-.msx .mm-desk{position:relative;flex:1 1 0;min-height:200px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 70% 40%,#4c3a8a 0,#1e1a36 70%);border:1px solid #3b3566}
+.msx .mm-desk{position:relative;flex:1 1 0;min-height:200px;border-radius:16px;overflow:hidden;background:#2b3a2c;border:2px solid #e9dfc3;box-shadow:0 4px 0 #4f4630}
 /* 参考 mm-02 の組み立て: 右に助手の上半身、左に吹き出し。場面の高さに上限を付けて、助手が下に寄って上が大きく空かないようにする */
-.msx .mm-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;opacity:.85}
+.msx .mm-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .msx .mm-aid{position:absolute;right:-4%;bottom:0;height:92%;width:60%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 4px 8px #0008)}
-.msx .mm-bub small.mm-bub-x{display:block;margin-top:4px;font-size:10px;font-weight:800;color:#6b7280}
 .msx .mm-bub{cursor:pointer;position:absolute;z-index:1;left:10px;top:30%;max-width:62%;background:#fff;color:#1e1b4b;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:900;line-height:1.5;box-shadow:0 4px 0 #0005}
-.msx .mm-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
-.msx .mm-card{min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px;background:linear-gradient(180deg,#43307a,#2a2052);border:2px solid #fde047;border-bottom-width:5px;padding:8px 6px;text-align:center}
-.msx .mm-card .e{font-size:30px;line-height:1.1}
-.msx .mm-card b{font-size:15px;font-weight:900}
-.msx .mm-asb{grid-column:1/-1;min-height:46px;margin-top:6px;width:100%;flex-direction:column}
+.msx .mm-cards{display:flex;flex-direction:column;gap:4px;flex:none}
 .msx .mm-keep{margin-top:4px;font-size:11px;font-weight:800;color:#c7d2fe;line-height:1.5}
-.msx .mm-card small{font-size:10.5px;font-weight:800;color:#fde68a}
-/* 入口(育-159): 絵は上に収め、3つのボタンを同じ大きさで縦に(絵文字は左・名前と数は右) */
-.msx .mm-gate .mm-desk{flex:1 1 0;min-height:150px;max-height:52%}
-.msx .mm-gate .mm-cards{grid-template-columns:1fr;gap:8px}
-.msx .mm-gate .mm-card{min-height:76px;flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 16px;text-align:left}
-.msx .mm-gate .mm-card .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
-.msx .mm-gate .mm-card small{font-size:12px}
-.msx .mm-gate .mm-asb{margin-top:0}
+/* 入口の板(41-place-ui.jsx の PlaceTile)を .msx の中でも同じ形に。.msx button{padding:0} と :active{scale} に負けないように(.msx button.mhg-plate と同じ手) */
+.msx .mm-gate .mm-desk{flex:1 1 0;min-height:150px}
+.msx .mm-gate button.mhp-tile{padding:6px 10px}
+.msx .mm-gate button.mhp-tile.big{padding:8px 12px}
+.msx .mm-gate button.mhp-tile.small{padding:6px 4px;min-height:56px}
+.msx .mm-gate button.mhp-tile:enabled:active{transform:translateY(3px)}
+.msx .mm-gate button.mhp-tile:disabled{filter:grayscale(1);opacity:.55;cursor:default}
+.msx .mm-gate .mhp-row{margin-bottom:4px}
+.msx .mm-gate .mhp-tile.big .mhp-tile-pic{width:auto;min-width:56px;padding:0 6px}
+.msx .mm-pics{display:flex;align-items:flex-end;gap:2px}
+@media (max-width:359px){.msx .mm-gate .mhp-tile.small .mhp-tile-text>b{font-size:11px}.msx .mm-pics .mm-art{width:34px!important;height:34px!important}.msx .mm-gate .mhp-tile.big .mhp-tile-pic{min-width:44px;padding:0 4px}}
 .msx .mm-memo{font-size:10.5px;color:#cbd5e1;font-weight:700;line-height:1.5}
 .msx .mm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:6px}
 .msx .mm-tabs button{min-height:44px;border-radius:12px;background:#1e1a36;border:1.5px solid #4a4380;font-size:13px;font-weight:900;text-align:center}
 .msx .mm-tabs button.on{background:linear-gradient(90deg,#f472b6,#fb923c);border-color:#fde047}
+.msx .mm-seg{display:flex;width:100%;margin-top:6px}.msx .mm-seg>button{font-size:13px;font-weight:900;text-align:center}.msx .mm-seg>button[aria-pressed="true"]:active{transform:translateY(3px)}
 .msx .mm-tabs.sm{margin-top:0}.msx .mm-tabs.sm button{font-size:12px;border-radius:10px}
+.msx .mm-why{display:flex;align-items:center;gap:8px;margin-top:6px}.msx .mm-why>.mm-hint{flex:1 1 auto;min-width:0;margin-top:0;font-size:13px;color:#e2e8f0}.msx .mm-why>.mhg-chip{flex:none}@media (max-width:359px){.msx .mm-why>.mm-hint{font-size:11px}}
+.msx .mm-whyl{margin:8px 0;padding-left:18px;list-style:disc;font-size:13px;font-weight:700;line-height:1.6;color:#e2e8f0}
 .msx .mm-hint{font-size:11px;font-weight:800;color:#f9a8d4;margin-top:6px;line-height:1.4}.msx .mm-hint.ok{color:#86efac}
 .msx .mm-art{display:block;position:relative}
 .msx .mm-gridw{flex:1 1 0;min-height:0;overflow-y:auto;background:#0f0c24;border:1px solid #3b3566;border-radius:14px;padding:8px 6px;margin-top:6px}
@@ -279072,7 +279206,9 @@ const MSX_MM_CSS = `
 .msx .mm-ops>.msx-pt{flex-basis:100%}.msx .mm-ops .msx-pt-r{font-size:11.5px;border-radius:12px}
 .msx .mm-bar{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}
 .msx .mm-bar .cnt{flex:1;font-size:11px;font-weight:900;color:#e2e8f0;white-space:nowrap}.msx .mm-bar .cnt b{font-size:14px;color:#fde047}
-.msx .mm-sel{min-height:44px;border-radius:12px;background:#1e1a36;border:1.5px solid #fde047;padding:4px 10px;font-size:11.5px;font-weight:900;white-space:nowrap}
+/* 並べ替え・表示は薄い板(黄のふちは選択中の色なのでやめた・ui-rules §8) */
+.msx button.mm-sel.mhg-plate{min-height:44px;font-size:13px}
+@media (max-width:359px){.msx button.mm-sel.mhg-plate{font-size:11px}}
 .msx .mm-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .msx .mm-opts button{min-height:44px;border-radius:12px;background:#1e1a36;border:1.5px solid #4a4380;font-size:13px;font-weight:900;text-align:center}
 .msx .mm-opts button.on{border-color:#fde047;background:#3b2f0b}
@@ -324300,9 +324436,9 @@ const CardTourEntry = ({
     className: "mt-1 text-[13px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
   }, jaWrap('「デッキ登録」で登録したデッキで出ます。まだ登録していません')), React.createElement("p", {
-    className: "mt-2 text-[12px] font-bold leading-relaxed text-slate-300",
+    className: "mt-2 text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('・受付が終わるまでは、デッキ登録でデッキと戦術カードを何度でも変えられます'), React.createElement("br", null), jaWrap('・受付が終わると、そのときのデッキと戦術カードで最後まで戦います(あとで変えても大会には影響しません)')), Number.isInteger(t.players) && React.createElement("p", {
+  }, jaWrap('受付が終わったときのデッキで最後まで戦います')), Number.isInteger(t.players) && React.createElement("p", {
     className: "mt-1 text-[12px] font-black text-amber-100"
   }, `いまのエントリー: ${t.players}人`)), view && view.me && React.createElement("p", {
     "data-card-tour-entered": true,
@@ -324311,32 +324447,31 @@ const CardTourEntry = ({
     "data-card-tour-msg": true,
     className: "rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100",
     style: JA_WRAP_STYLE
-  }, jaWrap(msg)), open && mine && !(view && view.me) && React.createElement("button", {
-    type: "button",
+  }, jaWrap(msg)), open && mine && !(view && view.me) && React.createElement(PlateButton, {
+    wide: true,
     "data-card-tour-enter": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_tournament_enter');
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-3 text-[16px] font-black text-slate-950 disabled:opacity-50"
-  }, "このデッキでエントリーする"), open && view && view.me && React.createElement("button", {
-    type: "button",
+    }
+  }, "このデッキでエントリーする"), open && view && view.me && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-tour-withdraw": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_tournament_withdraw');
-    },
-    className: "w-full rounded-2xl border-2 border-slate-500 bg-slate-800 py-2.5 text-[14px] font-black text-slate-100 disabled:opacity-50"
-  }, "エントリーを取り消す"), onOpenRegister && React.createElement("button", {
-    type: "button",
+    }
+  }, "エントリーを取り消す"), onOpenRegister && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-tour-register": true,
     onClick: () => {
       Audio_.fgSe.tap();
       onOpenRegister();
-    },
-    className: "w-full rounded-2xl border-2 border-amber-500/70 bg-amber-100 py-2.5 text-[14px] font-black text-amber-900"
+    }
   }, mine ? 'デッキと戦術カードを変える' : 'デッキを登録する'));
 };
 const CARD_TOUR_REVEAL_CSS = `
@@ -324452,15 +324587,19 @@ const CardTourGrid = ({
       key: j,
       className: "h-9 w-9 min-w-[34px] rounded-md border border-slate-600 bg-slate-900 p-0 text-center align-middle"
     }, cell(i, j))));
-  })))), done && !playing && shown.length > 0 && React.createElement("button", {
-    type: "button",
+  })))), done && !playing && shown.length > 0 && React.createElement("div", {
+    className: "flex justify-end"
+  }, React.createElement(ChipButton, {
     "data-card-tour-reveal-replay": true,
     onClick: () => {
       Audio_.fgSe.tap();
       setStep(0);
     },
-    className: "ml-auto block rounded-xl border-2 border-amber-500/70 bg-amber-100 px-3 py-1 text-[12px] font-black text-amber-900"
-  }, "演出リプレイ"), !playing && React.createElement("div", {
+    icon: React.createElement(GameIcon, {
+      mark: "▶",
+      size: 16
+    })
+  }, "演出リプレイ")), !playing && React.createElement("div", {
     className: "rounded-2xl bg-slate-950/70 p-2.5 text-[12px] font-bold text-slate-200",
     style: JA_WRAP_STYLE
   }, React.createElement("b", {
@@ -324627,14 +324766,16 @@ const CardTourResult = ({
     style: JA_WRAP_STYLE
   }, jaWrap(`${me.place ? `${me.place}位` : '参加賞'}・${me.wins || 0}勝: ${cardTourRewardText(myReward) || 'なし'}`)), got ? React.createElement("p", {
     className: "mt-2 text-[13px] font-black text-emerald-700"
-  }, "受け取りました") : React.createElement("button", {
-    type: "button",
+  }, "受け取りました") : React.createElement(PlateButton, {
+    wide: true,
     "data-card-tour-claim": true,
     onClick: () => {
       Audio_.fgSe.tap();
       void onClaim();
     },
-    className: "mt-2 w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950"
+    style: {
+      marginTop: 8
+    }
   }, "ごほうびを受け取る")));
 };
 const CardTournament = ({
@@ -324756,15 +324897,14 @@ const CardTournament = ({
       emoji: "🏆",
       lines: ['いま開いている大会はありません', '次の大会はお知らせで案内します']
     }));
-    return shell(list.map(t => React.createElement("button", {
+    return shell(list.map(t => React.createElement(TapCard, {
       key: t.id,
-      type: "button",
       "data-card-tour-pick": t.id,
       onClick: () => {
         Audio_.fgSe.tap();
         setTourId(t.id);
       },
-      className: "block w-full text-left"
+      className: "rounded-2xl"
     }, React.createElement(CardTourHeadCard, {
       t: t,
       now: now
@@ -324813,6 +324953,7 @@ const CardTournament = ({
     t: t,
     now: now
   }), React.createElement("div", {
+    role: "tablist",
     className: "grid gap-1.5",
     style: {
       gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))`
@@ -324820,12 +324961,14 @@ const CardTournament = ({
   }, tabs.map(([k, label]) => React.createElement("button", {
     key: k,
     type: "button",
+    role: "tab",
+    "aria-selected": shownTab === k,
     "data-card-tour-tab": k,
     onClick: () => {
       Audio_.fgSe.tap();
       setTab(k);
     },
-    className: `rounded-xl py-2 text-[14px] font-black ${shownTab === k ? 'bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950' : 'border-2 border-amber-500/60 bg-amber-100 text-amber-900'}`
+    className: `min-h-[44px] whitespace-nowrap rounded-xl text-[13px] font-black ${shownTab === k ? 'bg-amber-400 text-slate-950' : 'border border-white/10 bg-slate-900 text-slate-400'}`
   }, label))), shownTab === 'grid' && stages.length > 1 && React.createElement("div", {
     className: "flex flex-wrap gap-1"
   }, stages.map(s => React.createElement("button", {
@@ -324833,7 +324976,7 @@ const CardTournament = ({
     type: "button",
     "data-card-tour-stage": s.key,
     onClick: () => setStageKey(s.key),
-    className: `rounded-full px-3 py-1 text-[12px] font-black ${s.key === st.key ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`
+    className: `min-h-[44px] rounded-xl px-3 text-[13px] font-black ${s.key === st.key ? 'border-2 border-yellow-300 bg-slate-900 text-yellow-200' : 'border border-white/10 bg-slate-900 text-slate-300'}`
   }, s.label))), shownTab === 'grid' && React.createElement(CardTourGrid, {
     key: `${t.id}|${st.key}`,
     view: view,
@@ -324916,26 +325059,24 @@ const CardTourHistoryList = ({
     "data-card-tour-history-me": true,
     className: `shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black ${t.myPlace && t.myPlace <= 3 ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-100'}`
   }, "あなた ", me)), React.createElement("div", {
-    className: "mt-1 text-[11.5px] font-bold text-slate-300",
+    className: "mt-1 text-[11px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
   }, jaWrap([t.openOn && t.doneDay ? `${cardTourDayLabel(t.openOn)}〜${cardTourDayLabel(t.doneDay)}` : '', winner ? `優勝 ${winner}` : '', first > 0 ? `1位 ビートP ${first.toLocaleString()}` : ''].filter(Boolean).join(' ・ '))), React.createElement("div", {
     className: "mt-2 grid grid-cols-2 gap-1.5"
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    thin: true,
     "data-card-tour-history-open": "result",
     onClick: () => {
       Audio_.fgSe.tap();
       onOpen(t.id, 'result');
-    },
-    className: "rounded-xl bg-amber-500 py-2 text-[12px] font-black text-slate-950 active:scale-[.98]"
-  }, "結果を見る"), React.createElement("button", {
-    type: "button",
+    }
+  }, "結果を見る"), React.createElement(PlateButton, {
+    thin: true,
     "data-card-tour-history-open": "grid",
     onClick: () => {
       Audio_.fgSe.tap();
       onOpen(t.id, 'grid');
-    },
-    className: "rounded-xl bg-indigo-800 py-2 text-[12px] font-black text-indigo-50 active:scale-[.98]"
+    }
   }, "対戦表・見返し")));
 }))));
 const CardTourHistoryButton = ({
@@ -325108,14 +325249,16 @@ const CardCupRow = ({
   c,
   now,
   onOpen
-}) => React.createElement("button", {
-  type: "button",
+}) => React.createElement(TapCard, {
   "data-card-cup-row": c.id,
   onClick: () => {
     Audio_.fgSe.tap();
     onOpen(c.id);
   },
-  className: "block w-full rounded-2xl border-2 border-amber-600/60 bg-indigo-950/60 p-2.5 text-left"
+  className: "rounded-2xl border border-amber-600/60 bg-indigo-950 p-3",
+  style: {
+    paddingRight: 18
+  }
 }, React.createElement("span", {
   className: "flex items-center gap-2"
 }, React.createElement("b", {
@@ -325146,14 +325289,13 @@ const CardCupJoinPanel = ({
     }, "参加にはデッキ登録が必要です"), React.createElement("p", {
       className: "text-[12px] font-bold leading-relaxed text-slate-200",
       style: JA_WRAP_STYLE
-    }, jaWrap('来られないときは、登録したデッキが代わりに自動で戦います。デッキ登録をしてから参加してください')), onOpenRegister && React.createElement("button", {
-      type: "button",
+    }, jaWrap('来られないときは、登録したデッキが代わりに自動で戦います。デッキ登録をしてから参加してください')), onOpenRegister && React.createElement(PlateButton, {
+      wide: true,
       "data-card-cup-register": true,
       onClick: () => {
         Audio_.fgSe.tap();
         onOpenRegister();
-      },
-      className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950"
+      }
     }, "デッキを登録する"));
   }
   const smart = typeof cardShareSmartText === 'function' ? cardShareSmartText(mine.tactics) : '';
@@ -325175,15 +325317,14 @@ const CardCupJoinPanel = ({
   }, `賢さ ${smart}`))), React.createElement("p", {
     className: "text-[11px] font-bold text-slate-400",
     style: JA_WRAP_STYLE
-  }, jaWrap('来られないときは、このデッキが代わりに自動で戦います')), onJoin && React.createElement("button", {
-    type: "button",
+  }, jaWrap('来られないときは、このデッキが代わりに自動で戦います')), onJoin && React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-join-go": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       onJoin();
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950 disabled:opacity-50"
+    }
   }, label));
 };
 const CARD_CUP_BRACKET_GAP = 30;
@@ -325319,15 +325460,19 @@ const CardCupBracket = ({
   }, "🏆"), React.createElement("small", {
     "data-card-cup-champ": true,
     className: "block truncate text-[10px] font-black text-amber-200"
-  }, champ !== null && bySeat(champ) ? bySeat(champ).mine ? 'あなた' : bySeat(champ).name : '優勝'))), done && lit >= total && React.createElement("button", {
-    type: "button",
+  }, champ !== null && bySeat(champ) ? bySeat(champ).mine ? 'あなた' : bySeat(champ).name : '優勝'))), done && lit >= total && React.createElement("div", {
+    className: "flex justify-end"
+  }, React.createElement(ChipButton, {
     "data-card-cup-bracket-replay": true,
     onClick: () => {
       Audio_.fgSe.tap();
       setLit(0);
     },
-    className: "ml-auto block rounded-xl border-2 border-amber-500/70 bg-amber-100 px-3 py-1 text-[12px] font-black text-amber-900"
-  }, "演出リプレイ"));
+    icon: React.createElement(GameIcon, {
+      mark: "▶",
+      size: 16
+    })
+  }, "演出リプレイ")));
 };
 const cardCupAsTourView = v => ({
   tour: {
@@ -325384,16 +325529,18 @@ const CardCupCreate = ({
   const maxOpts = format === 'rr' ? [4, 6, 8] : [4, 8, 16];
   const maxNow = maxOpts.includes(max) ? max : maxOpts[maxOpts.length - 1];
   const seg = (list, cur, set, key) => React.createElement("div", {
-    className: "grid gap-1.5",
+    className: "mhg-seg",
+    role: "group",
     style: {
-      gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))`
+      display: 'flex',
+      width: '100%'
     }
   }, list.map(([v, label]) => React.createElement("button", {
     key: String(v),
     type: "button",
     "data-card-cup-opt": `${key}-${v}`,
-    onClick: () => set(v),
-    className: `rounded-xl py-2 text-[13px] font-black ${cur === v ? 'bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950' : 'border-2 border-amber-500/60 bg-amber-100 text-amber-900'}`
+    "aria-pressed": cur === v,
+    onClick: () => set(v)
   }, label)));
   const create = async () => {
     if (busy) return;
@@ -325461,10 +325608,10 @@ const CardCupCreate = ({
     className: "w-full rounded-xl border-2 border-slate-600 bg-slate-950 px-3 py-2 text-[15px] font-bold text-white"
   }), React.createElement("b", {
     className: "block text-[13px] font-black text-amber-200"
-  }, "遊び方"), seg([['auto', '⏰ オート'], ['live', '⚡ リアルタイム']], mode, setMode, 'mode'), React.createElement("p", {
+  }, "遊び方"), seg([['auto', 'オート'], ['live', 'リアルタイム']], mode, setMode, 'mode'), React.createElement("p", {
     className: "text-[11px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
-  }, jaWrap(mode === 'auto' ? 'オート: 登録したデッキで出て、決めた時刻に結果がいっせいに出ます' : 'リアルタイム: 決めた時刻に集まって、1試合ずつ自分で戦います。来られない人は登録したデッキが代わりに自動で戦います')), React.createElement("b", {
+  }, jaWrap(mode === 'auto' ? '登録したデッキで出て、決めた時刻に結果が出ます' : '決めた時刻に集まって、1試合ずつ自分で戦います')), React.createElement("b", {
     className: "block text-[13px] font-black text-amber-200"
   }, "形式"), seg([['ko', 'トーナメント'], ['rr', '総当たり']], format, setFormat, 'format'), React.createElement("b", {
     className: "block text-[13px] font-black text-amber-200"
@@ -325490,22 +325637,21 @@ const CardCupCreate = ({
     value: t
   }, cardTourTimeLabel(t)))), React.createElement("b", {
     className: "block text-[13px] font-black text-amber-200"
-  }, "募り方"), seg([[true, '公開の一覧にも出す'], [false, '合言葉だけ']], listed, setListed, 'listed')), React.createElement(CardCupJoinPanel, {
+  }, "募り方"), seg([[true, '公開の一覧に出す'], [false, '合言葉だけ']], listed, setListed, 'listed')), React.createElement(CardCupJoinPanel, {
     mine: mine,
     onOpenRegister: onOpenRegister
   }), msg && React.createElement("p", {
     "data-card-cup-msg": true,
     className: "rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100",
     style: JA_WRAP_STYLE
-  }, jaWrap(msg)), mine && React.createElement("button", {
-    type: "button",
+  }, jaWrap(msg)), mine && React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-create-go": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void create();
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-3 text-[16px] font-black text-slate-950 disabled:opacity-50"
+    }
   }, "この内容で開く"));
 };
 const cardCupRoundLabel = (c, r, rounds) => {
@@ -325543,15 +325689,18 @@ const CardCupMatches = ({
       className: m.winner === 0 ? 'text-orange-300' : 'text-slate-300'
     }, nm(a)), " 対 ", React.createElement("b", {
       className: m.winner === 1 ? 'text-orange-300' : 'text-slate-300'
-    }, nm(b))), React.createElement("button", {
-      type: "button",
+    }, nm(b))), React.createElement(ChipButton, {
       "data-card-cup-replay": m.id,
       disabled: !onOpenReplay || m.winner === null,
       onClick: () => {
         Audio_.fgSe.tap();
         void onOpenReplay(m.id, c.name, selfId);
       },
-      className: "shrink-0 rounded-lg border-2 border-amber-500/70 bg-amber-100 px-2 py-0.5 text-[12px] font-black text-amber-900 disabled:opacity-40"
+      className: "shrink-0",
+      icon: React.createElement(GameIcon, {
+        mark: "▶",
+        size: 16
+      })
     }, "見返す"));
   }));
 };
@@ -325729,24 +325878,27 @@ const CardCupDetail = ({
       p_name: profile && profile.name || 'ブリーダー',
       p_icon: profile && profile.icon || null
     })
-  }), open && v.me && !host && React.createElement("button", {
-    type: "button",
+  }), open && v.me && !host && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-cup-leave": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_cup_leave');
-    },
-    className: "w-full rounded-2xl border-2 border-slate-500 bg-slate-800 py-2.5 text-[14px] font-black text-slate-100 disabled:opacity-50"
-  }, "参加を取り消す"), c.status === 'entry' && host && React.createElement("button", {
-    type: "button",
+    }
+  }, "参加を取り消す"), c.status === 'entry' && host && React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     "data-card-cup-cancel": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_cup_cancel');
     },
-    className: "w-full rounded-2xl border-2 border-rose-500/70 bg-slate-800 py-2.5 text-[14px] font-black text-rose-100 disabled:opacity-50"
+    style: {
+      color: '#fecdd3'
+    }
   }, "この個人杯を取り消す"), msg && React.createElement("p", {
     "data-card-cup-msg": true,
     className: "rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100",
@@ -325864,17 +326016,20 @@ const CardCup = ({
   };
   const tabs = [['list', '公開の一覧'], ['mine', '自分の杯'], ['code', '合言葉'], ['create', '開く']];
   return shell(React.createElement(React.Fragment, null, React.createElement("div", {
-    className: "grid grid-cols-4 gap-1"
+    role: "tablist",
+    className: "grid grid-cols-4 gap-1.5"
   }, tabs.map(([k, label]) => React.createElement("button", {
     key: k,
     type: "button",
+    role: "tab",
+    "aria-selected": tab === k,
     "data-card-cup-tab": k,
     onClick: () => {
       Audio_.fgSe.tap();
       setTab(k);
       setMsg('');
     },
-    className: `rounded-xl py-2 text-[12px] font-black ${tab === k ? 'bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950' : 'border-2 border-amber-500/60 bg-amber-100 text-amber-900'}`
+    className: `min-h-[44px] whitespace-nowrap rounded-xl px-1 text-[11px] font-black ${tab === k ? 'bg-amber-400 text-slate-950' : 'border border-white/10 bg-slate-900 text-slate-400'}`
   }, label))), tab === 'list' && (list.length ? list.map(c => React.createElement(CardCupRow, {
     key: c.id,
     c: c,
@@ -325888,7 +326043,7 @@ const CardCup = ({
     className: "space-y-2"
   }, React.createElement("b", {
     className: "block px-1 pt-1 text-[13px] font-black text-amber-200"
-  }, "終わった杯(終わって30日まで・だれでも結果と見返しが見られます)"), done.map(c => React.createElement(CardCupRow, {
+  }, "終わった杯(30日まで結果と見返しが見られます)"), done.map(c => React.createElement(CardCupRow, {
     key: c.id,
     c: c,
     now: now,
@@ -325918,14 +326073,13 @@ const CardCup = ({
     value: code,
     onChange: e => setCode(String(e.target.value).replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '').slice(0, 6)),
     className: "w-full rounded-xl border-2 border-slate-600 bg-slate-950 px-3 py-2 text-center text-[24px] font-black tracking-[0.3em] text-white"
-  }), React.createElement("button", {
-    type: "button",
+  }), React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-find-go": true,
     onClick: () => {
       Audio_.fgSe.tap();
       void find();
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950"
+    }
   }, "探す")), tab === 'create' && React.createElement(CardCupCreate, {
     now: now,
     mine: mine,
@@ -326109,27 +326263,25 @@ const CardCupLivePanel = ({
     "data-card-cup-live-here": true,
     className: "text-[12px] font-bold text-slate-200",
     style: JA_WRAP_STYLE
-  }, jaWrap(`集合 ${here}/${v.entries.length}人。始まる10分前から集合できます。来られない人の試合は、その人の登録デッキが代わりに自動で戦います`)), v.me && meE && meE.checkin && React.createElement("div", {
+  }, jaWrap(`集合 ${here}/${v.entries.length}人・来られない人は登録デッキが代わりに自動で戦います`)), v.me && meE && meE.checkin && React.createElement("div", {
     "data-card-cup-live-checked": true,
     className: "rounded-xl bg-emerald-900/50 p-2 text-[13px] font-black text-emerald-200"
-  }, "集合しました。始まるまでこの画面で待っていてください"), v.me && meE && !meE.checkin && React.createElement("button", {
-    type: "button",
+  }, "集合しました。始まるまでこの画面で待っていてください"), v.me && meE && !meE.checkin && React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-live-checkin": true,
     disabled: busy || !canCheckin,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_cup_live_checkin', 'checkin');
-    },
-    className: `w-full rounded-2xl py-3 text-[15px] font-black ${canCheckin ? 'bg-gradient-to-b from-sky-300 to-sky-600 text-slate-950' : 'bg-slate-800 text-slate-400'}`
-  }, canCheckin ? '集合する' : `集合は ${cardTourTimeLabel(c.startAt - CARD_CUP_LIVE_CHECKIN_MS)} から`), host && now < c.startAt && allHere && now >= c.startAt - CARD_CUP_LIVE_CHECKIN_MS && React.createElement("button", {
-    type: "button",
+    }
+  }, canCheckin ? '集合する' : `集合は ${cardTourTimeLabel(c.startAt - CARD_CUP_LIVE_CHECKIN_MS)} から`), host && now < c.startAt && allHere && now >= c.startAt - CARD_CUP_LIVE_CHECKIN_MS && React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-live-start": true,
     disabled: busy,
     onClick: () => {
       Audio_.fgSe.tap();
       void act('card_cup_live_start', 'start');
-    },
-    className: "w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-3 text-[15px] font-black text-slate-950"
+    }
   }, "全員そろったので始める")), c.status === 'running' && next && React.createElement("div", {
     "data-card-cup-live-next": true,
     className: "space-y-1.5"
@@ -326151,16 +326303,15 @@ const CardCupLivePanel = ({
   }, foe && foe.checkin ? '来ています' : '来ていません')), React.createElement("div", {
     className: "text-[12px] font-bold text-slate-300",
     style: JA_WRAP_STYLE
-  }, jaWrap(foe && foe.checkin ? 'マルチ対戦の部屋で、相手と2人で戦います(相手が2分たっても部屋に来なければ、相手の登録デッキと戦います)' : '相手が来ていないので、相手の登録デッキと戦います')), React.createElement("button", {
-    type: "button",
+  }, jaWrap(foe && foe.checkin ? '相手と2人で戦います(2分来なければ相手の登録デッキと)' : '相手が来ていないので、相手の登録デッキと戦います')), React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-live-play": next.match.id,
     disabled: !next.match.ready || !onPlay,
     onClick: () => {
       Audio_.fgSe.tap();
       if (onPlay) onPlay(next.match);
-    },
-    className: `w-full rounded-2xl py-3 text-[15px] font-black ${next.match.ready && onPlay ? 'bg-gradient-to-b from-sky-300 to-sky-600 text-slate-950' : 'bg-slate-800 text-slate-400'}`
-  }, !next.match.ready ? '前の回戦が終わるのを待っています' : !onPlay ? '試合の画面は準備中です' : foe && foe.checkin ? '試合へ(相手と2人で戦う)' : '試合へ'))), c.status === 'running' && c.format === 'ko' && typeof CardCupBracket === 'function' && React.createElement(CardCupBracket, {
+    }
+  }, !next.match.ready ? '前の回戦を待っています' : !onPlay ? '試合の画面は準備中です' : '試合へ ▶'))), c.status === 'running' && c.format === 'ko' && typeof CardCupBracket === 'function' && React.createElement(CardCupBracket, {
     rounds: c.bracket,
     matches: v.matches,
     entries: v.entries,
@@ -327066,8 +327217,8 @@ const CardCupPrizePanel = ({
     className: "text-[13px] font-black text-amber-100"
   }, `あなたのごほうび: ${myPay.map(p => cardCupItemText(p.item, p.amount)).join('・')}`), canClaim && (prize.me.claimed ? React.createElement("p", {
     className: "text-[12px] font-bold text-slate-400"
-  }, "受け取り済みです") : React.createElement("button", {
-    type: "button",
+  }, "受け取り済みです") : React.createElement(PlateButton, {
+    wide: true,
     "data-card-cup-claim": true,
     disabled: busy,
     onClick: () => run(async () => {
@@ -327083,8 +327234,8 @@ const CardCupPrizePanel = ({
         pending: 'pending'
       }[r.status] || 'off';
     }),
-    className: "w-full rounded-xl bg-gradient-to-b from-amber-300 to-orange-500 py-2 text-[14px] font-black text-slate-950"
-  }, c.status === 'closed' ? '預けた物を戻す(ギフトボックスへ)' : 'ごほうびを受け取る(ギフトボックスへ)')), claimed && React.createElement("p", {
+    gain: "ギフトボックスへ"
+  }, c.status === 'closed' ? '預けた物を戻す' : 'ごほうびを受け取る')), claimed && React.createElement("p", {
     "data-card-cup-claimed": true,
     className: "text-[12px] font-black text-emerald-200",
     style: JA_WRAP_STYLE
