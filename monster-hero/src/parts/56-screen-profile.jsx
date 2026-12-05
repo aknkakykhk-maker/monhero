@@ -150,46 +150,67 @@ function ProfileHighlights({ highScores, rhythmAchRows, assistantBonds, assistan
     const lv = assistantBondLevelOf(normalizeAssistantBond((assistantBonds || {})[who.id]).points);
     if (!top || lv > top.lv) top = { who, lv };
   });
-  const cell = (key, label, value, tone) => (
-    <div key={key} data-profile-highlight={key} className={`flex min-h-[58px] min-w-0 flex-col items-center justify-center rounded-xl border px-1 py-1.5 text-center ${tone}`}>
-      <small className="block text-[10px] font-black leading-tight" style={JA_LABEL_STYLE}>{jaWrap(label)}</small>
-      <b className="block max-w-full text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{value}</b>
+  // 2026-12-06 束1(r1206-004): 色違いの札3枚をやめ、1枚の札を3つに区切る(数字が主役・見出しは注の大きさ)
+  const cell = (key, label, value) => (
+    <div key={key} data-profile-highlight={key} className="flex min-h-[58px] min-w-0 flex-col items-center justify-center px-1 py-1.5 text-center">
+      <small className="block text-[11px] font-bold leading-tight text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(label)}</small>
+      <b className="mt-0.5 block max-w-full text-[16px] font-black leading-tight text-white max-[359px]:text-[13px]" style={JA_LABEL_STYLE}>{value}</b>
     </div>
   );
   return (
-    <div className="mb-3 grid grid-cols-3 gap-2" data-profile-highlights>
-      {cell('challenge', 'チャレンジ最高', best > 0 ? <span className="font-mono">{best.toLocaleString()}</span> : '記録なし', 'border-amber-400/40 bg-amber-950/40 text-amber-300')}
-      {cell('beat', 'フルコンボ', fc > 0 ? `${fc}譜面` : '記録なし', 'border-violet-400/40 bg-violet-950/40 text-violet-300')}
-      {cell('bond', '1番の仲良し', top ? <><span className="inline-block">{top.who.name}</span> <span className="inline-block whitespace-nowrap">Lv.{top.lv}</span></> : '―', 'border-pink-400/40 bg-pink-950/40 text-pink-300')}
+    <div className="mb-3 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900" data-profile-highlights>
+      {cell('challenge', 'チャレンジ最高', best > 0 ? <span className="tabular-nums">{best.toLocaleString()}</span> : '記録なし')}
+      {cell('beat', 'フルコンボ', fc > 0 ? `${fc}譜面` : '記録なし')}
+      {cell('bond', '1番の仲良し', top ? <><span className="inline-block">{top.who.name}</span> <span className="inline-block whitespace-nowrap">Lv.{top.lv}</span></> : '―')}
     </div>
   );
 }
 // 扉(案B)。記録・助手・見た目はプロフィールの中のページ、思い出はイベント回想の窓、フレンド・アイテムは今までの画面を開く
-function ProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked }) {
+function ProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant = null }) {
   const replays = typeof eventReplayList === 'function' ? eventReplayList() : [];
   const seen = replays.filter(isEventReplayUnlocked).length;
   const requests = Number(friendRequestCount) || 0;
   const items = Object.values(ownedItems || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
-  const doors = [
-    { id: 'records', emoji: '🏆', label: '記録', note: '遊びごとの記録', color: '#fbbf24', onClick: () => setPage('records') },
-    { id: 'assistant', emoji: '💬', label: '助手', note: '仲良し度・関係図', color: '#f472b6', onClick: () => setPage('assistant') },
-    replays.length > 0 && { id: 'memories', emoji: '📖', label: '思い出', note: `イベント回想 ${seen}/${replays.length}`, color: '#e879f9', onClick: onOpenEventReplayList },
-    { id: 'looks', emoji: '🎨', label: '見た目', note: 'アイコン・フレーム・着替え', color: '#818cf8', onClick: () => setPage('looks') },
-    friendsEnabled && { id: 'friends', emoji: '👥', label: 'フレンド', note: requests > 0 ? `申請が${requests}件` : '申請・一覧', color: '#f9a8d4', onClick: onOpenFriends, badge: requests },
-    { id: 'items', emoji: '📦', label: 'アイテム', note: `${items}個`, color: '#2dd4bf', onClick: onOpenItems },
+  // 2026-12-06 束1(r1206-004): 同じ形・色違い・頭に絵文字の扉6枚をやめた。
+  //   よく開く「記録」「助手」は大きい札(助手は顔の絵つき)、残りは小さい薄い板で2列。説明は大きい札だけ1行
+  const faceSrc = activeAssistant && typeof assistantFaceSrc === 'function' ? assistantFaceSrc(activeAssistant, 'happy') : null;
+  const big = [
+    { id: 'records', label: '記録', note: '遊びごとの記録', onClick: () => setPage('records') },
+    { id: 'assistant', label: '助手', note: '仲良し度・関係図', onClick: () => setPage('assistant'), face: faceSrc },
+  ];
+  const small = [
+    replays.length > 0 && { id: 'memories', label: '思い出', note: `${seen}/${replays.length}`, onClick: onOpenEventReplayList },
+    { id: 'looks', label: '見た目', note: '', onClick: () => setPage('looks') },
+    friendsEnabled && { id: 'friends', label: 'フレンド', note: requests > 0 ? `申請${requests}` : '', onClick: onOpenFriends, badge: requests },
+    { id: 'items', label: 'アイテム', note: `${items}個`, onClick: onOpenItems },
   ].filter(Boolean);
+  const friendAttrs = (d) => (d.id === 'friends' ? { 'data-profile-friends': true, 'data-friend-requests': requests } : {});
+  const badge = (d) => (d.badge > 0 ? <span data-friend-badge aria-hidden="true" className="absolute -right-1 -top-2 flex h-6 min-w-[24px] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-black text-white">{Math.min(99, d.badge)}</span> : null);
   return (
-    <div className="mb-3 grid grid-cols-3 gap-2" data-profile-doors>
-      {doors.map((d) => (
-        <button key={d.id} type="button" data-profile-door={d.id} onClick={d.onClick}
-          {...(d.id === 'friends' ? { 'data-profile-friends': true, 'data-friend-requests': requests } : {})}
-          className="relative flex min-h-[76px] min-w-0 flex-col items-start justify-between gap-1 rounded-2xl border-[1.5px] px-2 py-2 text-left active:scale-[.97]"
-          style={{ borderColor: `${d.color}88`, backgroundColor: `${d.color}1a` }}>
-          <b className="flex items-center gap-1 text-[14px] font-black leading-tight text-white max-[359px]:text-[13px]"><span aria-hidden="true">{d.emoji}</span><span className="whitespace-nowrap">{d.label}</span></b>
-          <small {...(d.id === 'friends' ? { 'data-profile-friends-note': true } : {})} className={`block w-full text-[10px] font-bold leading-tight ${d.badge ? 'text-rose-200' : 'text-slate-300'}`} style={JA_LABEL_STYLE}>{jaWrap(d.note)}</small>
-          {d.badge > 0 && <span data-friend-badge aria-hidden="true" className="absolute -right-1 -top-2 flex h-6 min-w-[24px] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[12px] font-black text-white shadow-lg">{Math.min(99, d.badge)}</span>}
-        </button>
-      ))}
+    <div className="mb-3" data-profile-doors>
+      <div className="mb-2 grid grid-cols-2 gap-2">
+        {big.map((d) => (
+          <TapCard key={d.id} data-profile-door={d.id} onClick={d.onClick} className="min-w-0 rounded-2xl border border-white/10 bg-slate-900 px-3 py-2">
+            {/* .mhg-tap は display:block なので、横に並べるのは中の箱でする */}
+            <span className="flex min-h-[48px] items-center gap-2">
+            {d.face ? <GameIcon src={d.face} size={44} round /> : null}
+            <span className="min-w-0"><b className="block whitespace-nowrap text-[16px] font-black leading-tight text-white">{d.label}</b>
+              <small className="mt-0.5 block text-[11px] font-bold leading-tight text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(d.note)}</small></span>
+            </span>
+          </TapCard>
+        ))}
+      </div>
+      <div className={`grid gap-2 ${small.length >= 4 ? 'grid-cols-4 max-[359px]:grid-cols-2' : 'grid-cols-3'}`}>
+        {small.map((d) => (
+          <span key={d.id} className="relative block min-w-0">
+            <PlateButton thin wide data-profile-door={d.id} {...friendAttrs(d)} onClick={d.onClick} style={{ minHeight: 48, flexDirection: 'column', gap: 0, lineHeight: 1.2, padding: '4px 2px' }}>
+              <b className="block whitespace-nowrap text-[13px] font-black max-[359px]:text-[11px]">{d.label}</b>
+              {d.note ? <small {...(d.id === 'friends' ? { 'data-profile-friends-note': true } : {})} className={`block whitespace-nowrap text-[10px] font-bold ${d.badge ? 'text-rose-200' : 'text-slate-400'}`}>{d.note}</small> : null}
+            </PlateButton>
+            {badge(d)}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -331,22 +352,22 @@ function ProfileScreen({
           </section>);
         })()}
         {onboarded&&!onboardingPreview&&<ProfileDoors setPage={setPage} friendsEnabled={friendsEnabled} friendRequestCount={friendRequestCount}
-          onOpenFriends={onOpenFriends} onOpenItems={onOpenItems} ownedItems={ownedItems} onOpenEventReplayList={onOpenEventReplayList} isEventReplayUnlocked={isEventReplayUnlocked}/>}
+          onOpenFriends={onOpenFriends} onOpenItems={onOpenItems} ownedItems={ownedItems} onOpenEventReplayList={onOpenEventReplayList} isEventReplayUnlocked={isEventReplayUnlocked} activeAssistant={activeAssistant}/>}
         {/* ③ 持ちもの。ダイヤ・ブリーダーP・プレイ時間を1行に。プレイ時間は下の「くわしい記録」を開くと、今日・遊んだ日・いちばん長かった日・数え始めた日が出る
             (これまで数えていなかったので、既存のプレイヤーは0から始まる。いつからの記録かが分からないと短すぎると誤解される) */}
-        <div className="mb-3 grid grid-cols-3 gap-2" data-profile-stats>
-          <div className="flex min-h-[56px] flex-col items-center justify-center rounded-xl border border-amber-500/30 bg-amber-950/40 px-1 py-1.5 text-center">
-            <span className="flex items-center gap-1 text-[9px] font-bold text-amber-400"><Gem size={11}/>ダイヤ</span>
-            <CompactCount value={gold} className="text-[13px] font-black text-amber-300 font-mono"/>
+        <div className="mb-3 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900" data-profile-stats>
+          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Gem size={11}/>ダイヤ</span>
+            <CompactCount value={gold} className="text-[13px] font-black text-white tabular-nums"/>
           </div>
-          <div className="flex min-h-[56px] flex-col items-center justify-center rounded-xl border border-amber-500/30 bg-amber-950/40 px-1 py-1.5 text-center">
-            <span className="flex items-center gap-1 text-[9px] font-bold text-amber-400"><Coins size={11}/>ブリーダーP</span>
-            <CompactCount value={breederPoints} className="text-[13px] font-black text-amber-200 font-mono"/>
+          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Coins size={11}/>ブリーダーP</span>
+            <CompactCount value={breederPoints} className="text-[13px] font-black text-white tabular-nums"/>
           </div>
-          <div className="flex min-h-[56px] flex-col items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-950/40 px-1 py-1.5 text-center">
-            <span className="flex items-center gap-1 text-[9px] font-bold text-indigo-300"><Timer size={11}/>プレイ時間</span>
+          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Timer size={11}/>プレイ時間</span>
             {/* ほかの端末でも遊んでいれば、その合計を出す(2026-10-06。この端末のぶんだけだと、端末を替えたときに減って見えた) */}
-            <span className="text-[13px] font-black text-white font-mono">{formatPlaytime(Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0))}</span>
+            <span className="text-[13px] font-black text-white tabular-nums">{formatPlaytime(Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0))}</span>
           </div>
         </div>
         </div></div>}

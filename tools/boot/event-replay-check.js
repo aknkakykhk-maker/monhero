@@ -149,8 +149,8 @@ check('本編を待たずに見られるイベントを作れる',
 // ★見出しの字の大きさまで固定すると、見た目を整えるたびにここだけが落ちる
 //   (text-[11px] → text-[13px] にしたときに落ちた)。ここで見るのは「入口があるか」だけ
 check('プロフィールに「イベント回想」の入口がある',
-  // 2026-11-23 案B: プロフィールの扉「思い出」(イベント回想 見た数/全部)から開く
-  has("id: 'memories', emoji: '📖', label: '思い出', note: `イベント回想 ${seen}/${replays.length}`")
+  // 2026-11-23 案B: プロフィールの扉「思い出」(イベント回想 見た数/全部)から開く。2026-12-06 束1 で絵文字を外し小さい扉へ
+  has("id: 'memories', label: '思い出', note: `${seen}/${replays.length}`")
     && has('onClick: onOpenEventReplayList')
     && has('onOpenEventReplayList={()=>{setEventReplayGroupId(null);setEventReplayGenreId(null);setShowEventReplayList(true);}}'));
 
