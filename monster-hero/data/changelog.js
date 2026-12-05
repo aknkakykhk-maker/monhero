@@ -34,6 +34,13 @@
 //   ・作っている途中の調整・内部の作り直し・見たこともない不具合の修正 → dev:true も付ける
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
+  // ヘルプの吹き出しを助手ごとの口調に(2026-12-05 社長 r1205-035。help.js の assistantBy)
+  {
+    date: "2026-12-05 14:05", type:'update', status:'new', title:'ヘルプの吹き出しで、選んでいる助手がその子らしい言葉で話すようになりました',
+    items:[
+      'ヘルプの吹き出しが、選んでいる助手の口調になりました(あつ・ききから。ほかの助手は、順に増やしていきます)',
+    ],
+  },
   {
     date: "2026-12-05 10:32", type:'update', group:'success', status:'new', releaseFlag:'monsucBeta3', helpId:'success-aid-skills', title:'あつと育てると、弟子のモンスターも育つようになりました',
     items:[
