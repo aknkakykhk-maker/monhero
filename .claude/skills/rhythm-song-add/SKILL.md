@@ -373,7 +373,7 @@ node tools/mode/rhythm-chart-review.js --track <track_id> --picture docs/progres
    `rhythm-chart-hand-rules-check.js` が超えたら止める。曲が `RHYTHM_HELL_CHARTS` に無いと直さないので、手順2を先に済ませる
 6. **HELL をもっと重くしてほしいと言われたら**(2026-10-18・Toward the Stars): 曲の一覧に `hellDensity`(例 1.3)を書いて拾う音を増やし、
    `SONGS` の `phrases`(例 `['L','both','R','both']`)で両手とも地上の小節を減らす。どちらも書いた曲の HELL にだけ効く。本文は `docs/rules/CHART_ENGINE.md`「HELL を重くする」。
-   MASTER だけ重くするのは `chartIntensityByDifficulty`(例 `{"MASTER":"extreme","HELL":"extreme"}`)。EASY〜EXPERT は変わらない
+   上げても山と休みは残す(6-4・検査 ⑨)。MASTER だけ重くするのは `chartIntensityByDifficulty`(例 `{"MASTER":"extreme","HELL":"extreme"}`)。EASY〜EXPERT は変わらない
 
 ### 6-3. 流れの速さの演出(ボス曲など・2026-12-05 r1205-062 追記2)
 
@@ -391,6 +391,19 @@ node tools/mode/rhythm-chart-review.js --track <track_id> --picture docs/progres
 - 最後のノーツのあとの減速は `to:0.1`(0 にはしない)
 - `node tools/mode/rhythm-scroll-fx-check.js` の ⑧ が出来上がった流れの速さを測って止める(書き方は問わない。名前を挙げた例外は無い)。
   良い例と悪い例の数字: `docs/progress/beat/scroll-fx-good-bad-2026-12-05/README.md`
+
+### 6-4. HELL は Sheriruth・Grievous Lady に寄せる(2026-12-05 r1205-062 追記3)
+
+社長「Sheriruth・Grievous Lady この2つは完璧のヘル演出だね。新しくなるにつれていまいちになってってる」。
+原因は、自動生成に任せて山と休みが消えた・`hellDensity` を上げて量で重くした・流れの演出を足して最中にも叩かせた、の3つ
+(数字: `docs/progress/beat/hell-model-2026-12-05/README.md`)。新しい HELL は道具で作った後に次を守る。
+
+- **山と休み**: 4秒のノーツ数の最多が平均の **1.6倍以上**、1秒以上の休みが **1分に3回以上**(手本 1.72・2.10倍 / 3.2・7.9回)
+- **重さは量でなく山で**: `hellDensity` を1より上げない。重くしたいときは山の区間だけ厚くして、休みは残す
+- **演出は少なく**: 流れの演出は **3か所まで**、演出の最中に叩くノーツは **2個まで**(`quiet:true` で外す。Grievous Lady のやり方)
+- **見せ場は人が選ぶ**: 曲の聴きどころ2〜3か所を選び、そこにだけ交差・空中スライドの見せ場を置く(`rhythm-hell-mix.js` の `showcase`・`crosses` を時刻で書く。Sheriruth のやり方)。
+  `rhythm-chart-review.js` の止め絵で山と休みを目で確かめる
+- 検査 `rhythm-scroll-fx-check.js` の ⑨ が、まだ控えに無い HELL(作っている新曲)を止める
 
 ---
 
