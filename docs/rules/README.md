@@ -71,6 +71,7 @@ node tools/ctx.js rules 音量       その語に触れている節だけ
 - `.claude/skills/changelog-help-update/SKILL.md` … 更新履歴・ヘルプ・告知の書き方
 - `.claude/skills/rhythm-song-add/SKILL.md` … 新曲を足す一連の手順
 - `.claude/skills/monster-add/SKILL.md` … 味方モンスターを足す一連の手順
+- `.claude/skills/ui-rules/SKILL.md` … 見た目の決まり(画面を作る・直す前に開く。最後に確かめ表)
 
 `node tools/rules-index-check.js` が、CLAUDE.md とこのフォルダの対応・リンク・
 要のことばの消失を、移した先(上の表)も含めて見張っている。

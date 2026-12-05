@@ -1,6 +1,6 @@
 # 助手部ココロ(助手の AI・おしゃべり)の手引き
 
-<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->
+<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->
 
 部長: ココロ / 受け持ち: 助手の人柄と台詞の土台・おしゃべり・ミッションのひとこと・Edge Function assistant-chat(中継役)
 
@@ -34,10 +34,11 @@ node tools/ctx.js brief               いまの状態
 - node tools/assistant/assistant-chat-check.js --unit(中継役を触ったとき)
 - node tools/assistant/edge-serve-check.js(serve.js を触ったとき)
 - node tools/run-checks.js --changed
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
 
 ## 関係する決まり
 
+- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 - 助手の一人称と性格のくせは消さない(台帳「中身の決めごと」)
 - 会話の本文はログに書かない。API キーは Secrets だけ(チャット・リポジトリに貼らない)
 - 中継役(core.js・serve.js)を変えて main に入れたら、窓口へ「assistant-chat の配り直し」を頼む

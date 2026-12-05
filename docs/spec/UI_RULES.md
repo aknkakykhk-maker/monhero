@@ -1,5 +1,7 @@
 # UIルール設計書
 
+> **ゲーム全体の見た目の決まりは `ui-rules` スキル([`.claude/skills/ui-rules/SKILL.md`](../../.claude/skills/ui-rules/SKILL.md)・2026-12-05 r1205-021)。** 画面を作る・直す前に先にそちらを読む。段(字の大きさ・角・余白・色の役)が食い違ったらスキルに寄せる。
+
 ## 1. 対象環境
 
 本作はスマートフォン縦画面・タッチ操作を主対象とする。PWA manifest は `portrait`、配信HTMLは `maximum-scale=1.0`、`user-scalable=no`、`viewport-fit=cover` を指定する。ルート直下は幅100%、高さ100%、最大幅600pxで中央寄せし、外側のスクロールを隠す。safe-area の上下余白を body に適用する。
