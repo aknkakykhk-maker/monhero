@@ -42,3 +42,22 @@
 - 止め絵: `shots/shape-after-walkure-master-rings.png`(ワルキューレ MASTER 40.0〜40.25秒を 50ms ごと・判定線のまわりだけ)
 - 動画: `shape-after-walkure-master-tate.mp4`(前は `judge-after-walkure-master-tate.mp4` と同じ場面)
 - 重さ(NNRT HELL・密な30秒・CPU4倍): 1コマ平均 58.7ms(②-1 の後)→ **60.3ms**。ぶれの範囲
+
+## ①-4 始まりの止まり(作らない)
+
+- 測った: NNRT HELL の曲の頭6秒(CPU4倍)をメインスレッドの記録つきで(`data/start-nnrt-HELL.*`)。0秒目に 867ms のコマが1回あるのに、**メインスレッドに 100ms を超える仕事は1回も無い**。JS・見た目の計算で止めているのではなく、この環境で最初の絵を CPU で描くところの止まり
+- 実機の記録(調べ §6)では始まりの最大は 36〜74ms(平均 48ms)で、ふだんの1コマの2〜4倍ほど。幕の裏へ移せる JS の仕事が見つからないので、作らない
+
+## ③-2 コンボの節目とフルコンボの締め
+
+- `rhythm-mode.js` の `pushEdgeRun` / `drawEdgeRun`: コンボが **50・100・200…** に届いた瞬間、道の左右のふち(`rhythmProjectBoundary`)を判定線から奥へ金の光の筋が駆け上がる(0.8秒)。**最後の1打で FULL COMBO・ALL EXCELLENT・ALL MARVELOUS** になったときは、判定線が幅いっぱいに光り、大きな光の筋(色は金・桃紫・白)が駆け上がる(1.1秒)
+- 作り: 焼いた光の玉(③-1 の `hitOrbSprite`)を左右に9つずつ重ねて筋に見せる。その瞬間だけ1コマ最大 19回の drawImage、ふだんは 0。同時に2つまで。軽量モード・演出量「最小」(叩いた光が出ない設定)では出ない
+- 止め絵: `shots/combo-after-edge-run-fc.png`(締めの光を 0.08・0.35・0.65秒で)/ 動画: `combo-after-walkure-master-tate.mp4`(ワルキューレ MASTER 100コンボ前後)
+
+## ④-4 マルチの演奏中に「抜いた・抜かれた」
+
+- `77-screen-rhythm-multi.jsx` の `RhythmMultiLiveBoard`(この関数だけ。曲えらび・結果は広げ H の受け持ちなので触っていない): 3秒に1回のスコアの知らせで**自分の順位が変わったときだけ**、行に光を1回重ねる。抜いた → 自分の行が金に光り順位の数字が弾む・抜かれた人の行が沈む / 抜かれた → 自分の行が赤み・抜いた人の行が赤く光る。観戦(自分がいない)は光らせない
+- 行の入れ替わりは位置(transform)を 0.32秒で滑らせる。自分の順位の数字は一回り大きく(10→13px)。光は行の上の層の濃さだけを動かす(`index.html` の `[data-rhythm-multi-live-row]::after`)。動きを減らす設定の端末では出さない
+- 通信の中身・演奏のループには触っていない(知らせを受けた時の描き直しの中だけ)
+- 検査 `rhythm-multi-live-board-check.js` は、行の位置を読む前に滑り終わるのを待つ(0.45秒)ようにした。`MH_SHOT_DIR` を付けると抜いた瞬間の止め絵(`pass-up-a/b.png`)も撮る
+- 止め絵: `shots/multi-pass-up-yoko.png`(左: 抜いた 0.12秒後・右: 0.37秒後)

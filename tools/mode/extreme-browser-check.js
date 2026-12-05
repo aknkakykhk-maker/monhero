@@ -286,7 +286,7 @@ const extremeTabInfo = () => {
     });
     await page.waitForTimeout(1500);
     const normal = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-    check('通常の難易度画面が開く(極限の影響なし)', opened && normal.includes('BATTLE DIFFICULTY') && !normal.includes('EXTREME'), normal.slice(0, 90));
+    check('通常の難易度画面が開く(極限の影響なし)', opened && normal.includes('この難易度で挑戦') && !normal.includes('EXTREME'), normal.slice(0, 90));
     await page.close();
   }
 
