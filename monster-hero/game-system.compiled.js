@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: c90129752031e886
+// source-sha256: f940787139174c24
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -72963,6 +72963,12 @@ const PLACE_ROOM_CSS = `
   .mh-mb-card[aria-pressed="true"], .mh-mb-card.is-on { border-width: 2px; padding: 7px; border-color: #fde047; background: #2a2618; }
   .mh-mb-card.is-masu:not([aria-pressed="true"]) { border-color: rgba(244, 114, 182, .38); }
   .mh-mb-check { position: absolute; left: 4px; top: 4px; z-index: 10; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 999px; background: #fde047; color: #1c1714; }
+  .mh-mb-box { border-color: rgba(243, 211, 164, .30); background: #1c1714; }
+  .mh-mb-info { background: #2a2118; border: 1px solid rgba(243, 211, 164, .45); color: #f3d3a4; box-shadow: 0 2px 0 #0b0806; }
+  .mh-mb-info:active { transform: translateY(2px); box-shadow: none; }
+  .mh-mb-plate-ink, .mh-mb-plate-ink b, .mh-mb-plate-ink span { color: #2b1605 !important; }
+  /* 低い縦の画面(320×568 など)は札を背低くして、一覧が2段見えるように(絵は 48px に戻す) */
+  @media (orientation: portrait) and (max-height: 640px) { .mh-mb-art { width: 48px !important; height: 48px !important; } .mh-mb-art-l { width: 64px !important; height: 64px !important; } .mh-mb-art-l > img, .mh-mb-art-l > span { width: 100% !important; height: 100% !important; } }
   .mh-mb-slot { box-sizing: border-box; border: 1px solid rgba(243, 211, 164, .30); background: #1c1714; box-shadow: inset 0 2px 0 #00000059; color: rgba(243, 211, 164, .55); }
   .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
   .mh-temple-card.is-on,
@@ -117954,6 +117960,33 @@ const RaidJackTierRewards = ({
     className: "mt-1 text-[10px] text-slate-400"
   }, "倒した直後にギフトで届きます。順位の報酬は、全難易度の累計ダメージで決まります(報酬一覧)。"));
 };
+const RaidModeSwitch = ({
+  value,
+  onChange
+}) => React.createElement("div", {
+  role: "tablist",
+  "data-raid-mode-switch": true,
+  className: "mhg-seg mb-2 shrink-0",
+  style: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)',
+    width: '100%'
+  }
+}, [{
+  id: 'a',
+  label: 'レイドバトル'
+}, {
+  id: 'b',
+  label: 'グランドスラム'
+}].map(it => React.createElement("button", {
+  key: it.id,
+  type: "button",
+  role: "tab",
+  "aria-selected": value === it.id,
+  "aria-pressed": value === it.id,
+  onClick: () => onChange(it.id)
+}, it.label)));
+const raidPickClass = on => `min-h-[44px] min-w-[44px] rounded-xl border px-2.5 ${on ? 'translate-y-[2px] border-[#fde047] bg-[#151b30] text-[#fde047] shadow-[inset_0_2px_0_#0008]' : 'border-[#55618a] bg-[#2a3350] text-[#b9c3dc] shadow-[0_2px_0_#0c1020] active:translate-y-[2px]'}`;
 const RaidJackRewardList = ({
   onClose,
   claimed,
@@ -117976,21 +118009,14 @@ const RaidJackRewardList = ({
   }, React.createElement("div", {
     className: "mb-2 flex shrink-0 items-center justify-between"
   }, React.createElement("div", {
-    className: "text-[14px] font-black text-orange-200"
-  }, cardIconNode(ev.icon, 16), " ", ev.bossWord, "の報酬一覧"), React.createElement("button", {
+    className: "text-[16px] font-black text-orange-200"
+  }, ev.bossWord, "の報酬一覧"), React.createElement("button", {
     type: "button",
     "data-raid-jack-reward-close": true,
     onClick: onClose,
     "aria-label": "報酬一覧を閉じる",
     className: "min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
-  }, "閉じる")), React.createElement(ScreenTabs, {
-    items: [{
-      id: 'a',
-      label: 'レイドバトル'
-    }, {
-      id: 'b',
-      label: 'グランドスラム'
-    }],
+  }, "閉じる")), React.createElement(RaidModeSwitch, {
     value: tab,
     onChange: setTab
   }), React.createElement("div", {
@@ -117998,8 +118024,10 @@ const RaidJackRewardList = ({
   }, React.createElement("div", {
     className: "rounded-2xl border border-white/10 bg-black/30 p-3"
   }, React.createElement("div", {
-    className: "mb-1 text-[11px] font-black text-orange-200"
-  }, "参加賞(1回でも挑戦した全員・", tab === 'a' ? 'レイドバトル' : 'グランドスラム', "で1回)"), React.createElement(RaidJackRewardRow, {
+    className: "mb-1 text-[13px] font-black text-orange-200"
+  }, "参加賞", React.createElement("span", {
+    className: "ml-1 text-[11px] font-bold text-slate-300"
+  }, "1回でも挑戦した全員")), React.createElement(RaidJackRewardRow, {
     dataKey: "participation",
     label: "参加賞",
     reward: ev.rewards.participation,
@@ -118009,8 +118037,20 @@ const RaidJackRewardList = ({
     "data-raid-jack-reward-tier": t.id,
     className: "rounded-2xl border border-white/10 bg-black/30 p-3"
   }, React.createElement("div", {
-    className: "mb-1 text-[12px] font-black text-white"
-  }, i + 1, ". ", raidTierNameOf(ev, tab, i, lockedOf)), React.createElement(RaidJackTierRewards, {
+    className: "mb-1 flex items-center gap-2"
+  }, React.createElement("img", {
+    src: ev.bossImg(),
+    alt: "",
+    className: "h-10 w-11 shrink-0 object-contain",
+    style: typeof lockedOf === 'function' && lockedOf(tab, i) ? {
+      filter: 'brightness(0)',
+      opacity: 0.5
+    } : ev.aura ? {
+      filter: raidJackAuraGlowFilter(i + 1, 0.4)
+    } : undefined
+  }), React.createElement("span", {
+    className: "min-w-0 truncate text-[13px] font-black text-white"
+  }, i + 1, ". ", raidTierNameOf(ev, tab, i, lockedOf))), React.createElement(RaidJackTierRewards, {
     kind: tab,
     index: i,
     claimed: have,
@@ -118064,11 +118104,11 @@ const RaidJackRankingRows = ({
     }, i + 1), typeof renderIcon === 'function' && renderIcon(entry), React.createElement("span", {
       className: "min-w-0 flex-1 truncate text-[11px] font-black text-white"
     }, entry.userName || '名無しのブリーダー', mineRow && React.createElement("span", {
-      className: "ml-1 text-[8px] text-orange-200"
+      className: "ml-1 text-[10px] text-orange-200"
     }, "(あなた)")), React.createElement("b", {
       className: "shrink-0 whitespace-nowrap text-[11px] font-black text-orange-200"
     }, r.total.toLocaleString(), React.createElement("small", {
-      className: "ml-0.5 text-[8px] text-slate-400"
+      className: "ml-0.5 text-[10px] text-slate-400"
     }, "ダメージ")));
   }));
 };
@@ -118114,6 +118154,7 @@ const RaidJackRankingList = ({
   const [ahead, setAhead] = useState(null);
   const [myMax, setMyMax] = useState(null);
   const [maxTier, setMaxTier] = useState(0);
+  const [showRule, setShowRule] = useState(false);
   const [src, setSrc] = useState('all');
   const useSrc = tab === 'a' && src !== 'all';
   const srcName = (ev.sources.find(([id]) => id === src) || [src, 'バトル'])[1];
@@ -118179,21 +118220,14 @@ const RaidJackRankingList = ({
   }, React.createElement("div", {
     className: "mb-2 flex shrink-0 items-center justify-between"
   }, React.createElement("div", {
-    className: "text-[14px] font-black text-orange-200"
-  }, "🏆 ", ev.bossWord, "のランキング"), React.createElement("button", {
+    className: "text-[16px] font-black text-orange-200"
+  }, ev.bossWord, "のランキング"), React.createElement("button", {
     type: "button",
     "data-raid-jack-ranking-close": true,
     onClick: onClose,
     "aria-label": "ランキングを閉じる",
     className: "min-h-[44px] rounded-xl border border-white/20 bg-white/10 px-4 text-[11px] font-black text-white active:scale-95"
-  }, "閉じる")), React.createElement(ScreenTabs, {
-    items: [{
-      id: 'a',
-      label: 'レイドバトル'
-    }, {
-      id: 'b',
-      label: 'グランドスラム'
-    }],
+  }, "閉じる")), React.createElement(RaidModeSwitch, {
     value: tab,
     onChange: next => {
       setTab(next);
@@ -118209,12 +118243,12 @@ const RaidJackRankingList = ({
     type: "button",
     "data-raid-jack-ranking-kind": "total",
     onClick: () => setMaxHit(false),
-    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${!maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: raidPickClass(!maxHit)
   }, tab === 'a' ? '貢献・累計' : '累計ダメージ'), React.createElement("button", {
     type: "button",
     "data-raid-jack-ranking-kind": "max",
     onClick: () => setMaxHit(true),
-    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${maxHit ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: raidPickClass(maxHit)
   }, "1戦の最大ダメージ")), tab === 'a' && React.createElement("div", {
     "data-raid-jack-ranking-sources": true,
     className: "flex shrink-0 gap-1.5 border-l border-white/15 pl-1.5"
@@ -118223,7 +118257,7 @@ const RaidJackRankingList = ({
     key: id,
     "data-raid-jack-ranking-source": id,
     onClick: () => setSrc(id),
-    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${src === id ? 'border-fuchsia-300 bg-fuchsia-900 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: raidPickClass(src === id)
   }, label)))), maxHit && React.createElement("div", {
     "data-raid-jack-ranking-max-tiers": true,
     className: "mb-2 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0"
@@ -118240,7 +118274,7 @@ const RaidJackRankingList = ({
     key: t.id,
     "data-raid-jack-ranking-max-tier": t.n,
     onClick: () => setMaxTier(t.n),
-    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${maxTier === t.n ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: raidPickClass(maxTier === t.n)
   }, t.name))), tab === 'a' && !maxHit && React.createElement("div", {
     "data-raid-jack-ranking-tiers": true,
     className: "mb-2 flex shrink-0 gap-1.5 overflow-x-auto mh-scroll whitespace-nowrap text-[10px] font-black [&>*]:shrink-0"
@@ -118253,10 +118287,10 @@ const RaidJackRankingList = ({
       setTierIdx(i);
       setAllMode(false);
     },
-    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${!useAll && tierIdx === i ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: raidPickClass(!useAll && tierIdx === i)
   }, raidTierShortOf(ev, 'a', i, lockedOf), nowIdx === i && React.createElement("span", {
     "data-raid-jack-ranking-now": true,
-    className: "ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[8px] leading-none text-white"
+    className: "ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] leading-none text-white"
   }, "いま"))), React.createElement("button", {
     type: "button",
     "data-raid-jack-ranking-all": true,
@@ -118264,9 +118298,9 @@ const RaidJackRankingList = ({
       touchedTier.current = true;
       setAllMode(true);
     },
-    className: `min-h-[44px] rounded-xl border px-2.5 active:scale-95 ${useAll ? 'border-orange-300 bg-orange-800 text-white' : 'border-white/10 bg-slate-900 text-slate-300'}`
+    className: raidPickClass(useAll)
   }, "累計ダメージ")), React.createElement("div", {
-    className: "min-h-0 flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3"
+    className: "flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-3"
   }, React.createElement("div", {
     className: "mb-1 flex items-baseline justify-between gap-2 text-[11px]"
   }, React.createElement("span", {
@@ -118275,22 +118309,41 @@ const RaidJackRankingList = ({
     "data-raid-jack-ranking-mine": true,
     className: "shrink-0 text-[10px] text-slate-200"
   }, "あなた ", myTotal.toLocaleString(), ahead !== null ? `(${ahead + 1}位)` : '')), React.createElement("div", {
-    className: "mb-2 text-[11px] leading-snug text-slate-300"
+    className: "mb-2 flex items-center justify-between gap-2"
+  }, React.createElement("span", {
+    className: "min-w-0 truncate text-[11px] font-bold text-slate-300"
+  }, useSrc || maxHit || useAll ? '順位の報酬はありません' : '1〜5位に報酬があります'), React.createElement(ChipButton, {
+    "data-raid-jack-ranking-rule": true,
+    onClick: () => setShowRule(v => !v),
+    "aria-expanded": showRule,
+    icon: React.createElement(GameIcon, {
+      mark: "?",
+      size: 16
+    })
+  }, "決まり")), showRule && React.createElement("div", {
+    "data-raid-jack-ranking-rule-text": true,
+    className: "mb-2 rounded-xl border border-white/10 bg-slate-900/70 p-2 text-[11px] leading-snug text-slate-300"
   }, useSrc && maxHit ? `${src === 'rhythm' ? '1曲' : '1回の戦い'}で出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。` : useSrc ? `${srcName}だけで与えたダメージで競います。順位報酬はありません(報酬は全体の貢献ランキングで決まります)。` : maxHit ? '1回の戦いで出した、1番大きいダメージで競います。難易度ごとにも見られます。順位報酬はありません。' : useAll ? '全段階へ与えたダメージの合計です。この順位に報酬はありません(報酬は段階ごとの貢献で決まります)。' : tab === 'a' ? `貢献は、その段階のボスへ与えたダメージの合計です。1〜5位に報酬があります。${ev.rankNote}(報酬一覧)。` : '1〜5位に報酬があります。期間の終わりに順位が決まります(報酬一覧)。'), rows === undefined && React.createElement("div", {
     className: "py-3 text-center text-[10px] text-slate-400"
   }, "読み込み中…"), rows === null && React.createElement("div", {
     className: "py-3 text-center text-[10px] text-slate-400"
   }, "ランキングは準備中です"), Array.isArray(rows) && rows.length === 0 && React.createElement("div", {
     "data-raid-ranking-empty": true,
-    className: "flex min-h-[260px] flex-col items-center justify-center gap-2 px-2 text-center [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[120px]"
-  }, React.createElement("span", {
-    className: "text-[36px] leading-none opacity-70",
-    "aria-hidden": "true"
-  }, "🏆"), React.createElement("p", {
+    className: "flex min-h-[260px] flex-1 flex-col items-center justify-center gap-2 px-2 text-center [@media(orientation:landscape)_and_(max-height:520px)]:min-h-[120px]"
+  }, React.createElement("img", {
+    src: ev.bossImg(),
+    alt: "",
+    className: "h-40 w-40 object-contain opacity-90 [@media(orientation:landscape)_and_(max-height:520px)]:h-16 [@media(orientation:landscape)_and_(max-height:520px)]:w-16",
+    style: ev.aura ? {
+      filter: raidJackAuraGlowFilter(1, 0.4)
+    } : undefined
+  }), React.createElement("p", {
     className: "text-[13px] font-black text-slate-200"
   }, "まだ記録がありません"), React.createElement("p", {
-    className: "text-[11px] font-bold leading-relaxed text-slate-300"
-  }, "挑戦してダメージを与えると、ここに名前が載ります。", React.createElement("br", null), "1番乗りを目指そう！")), React.createElement(RaidJackRankingRows, {
+    className: "text-[11px] font-bold text-slate-300"
+  }, "挑戦すると、ここに名前が載ります"), React.createElement("p", {
+    className: "-mt-1 text-[11px] font-bold text-slate-300"
+  }, "1番乗りを目指そう！")), React.createElement(RaidJackRankingRows, {
     rows: rows,
     myId: myId,
     renderPlace: renderPlace,
@@ -118473,29 +118526,10 @@ const RaidJackScreen = ({
     "data-raid-jack-guide-close": true,
     onClick: onDismissGuide,
     className: "mt-1 w-full min-h-[44px] rounded-xl border border-orange-300/50 bg-orange-950/40 text-[12px] font-black text-orange-100 active:scale-95"
-  }, "分かった")), React.createElement("div", {
-    role: "tablist",
-    "data-raid-mode-switch": true,
-    className: "mhg-seg mb-2 shrink-0",
-    style: {
-      display: 'grid',
-      gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)',
-      width: '100%'
-    }
-  }, [{
-    id: 'a',
-    label: 'レイドバトル'
-  }, {
-    id: 'b',
-    label: 'グランドスラム'
-  }].map(it => React.createElement("button", {
-    key: it.id,
-    type: "button",
-    role: "tab",
-    "aria-selected": tab === it.id,
-    "aria-pressed": tab === it.id,
-    onClick: () => setTab(it.id)
-  }, it.label))), compact ? React.createElement("div", {
+  }, "分かった")), React.createElement(RaidModeSwitch, {
+    value: tab,
+    onChange: setTab
+  }), compact ? React.createElement("div", {
     "data-raid-compact-bar": true,
     className: "mb-1.5 flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-black/30 py-1 pl-2.5 pr-1 text-[10px] text-slate-100"
   }, React.createElement("div", {
@@ -240387,7 +240421,7 @@ function MonsucBracket({
     "data-msc-quick": true,
     disabled: !canSkip,
     onClick: () => canSkip && onResultOnly()
-  }, "⏩ 結果だけ見る", canSkip ? React.createElement("small", {
+  }, "結果だけ見る", canSkip ? React.createElement("small", {
     className: "msc-qsub"
   }, "1度優勝したので使えます") : React.createElement("small", {
     className: "msc-qsub",
@@ -240396,7 +240430,7 @@ function MonsucBracket({
     className: "msc-btn",
     "data-msc-go": true,
     onClick: onFight
-  }, "⚔ 試合へ ▶")));
+  }, "試合へ ▶")));
 }
 function MonsucBattleCard({
   suc,
@@ -240649,14 +240683,14 @@ function MonsucBattleCard({
     "data-msc-quick": true,
     disabled: !canSkip,
     onClick: () => canSkip && onResultOnly()
-  }, "⏩ 結果だけ見る", canSkip ? null : React.createElement("small", {
+  }, "結果だけ見る", canSkip ? null : React.createElement("small", {
     className: "msc-qsub",
     "data-msc-quick-why": true
   }, "1度優勝すると使えます")), React.createElement("button", {
     className: "msc-btn",
     "data-msc-ready": true,
     onClick: onReady
-  }, "⚔ 試合へ ▶")));
+  }, "試合へ ▶")));
 }
 function MonsucCutin({
   s,
@@ -246328,7 +246362,7 @@ function MonsucFuseSheet({
     }
   }, React.createElement("p", {
     className: "text-[16px] font-black"
-  }, "🧬 合体する"), show ? React.createElement(MonsucFuseShow, {
+  }, "合体する"), show ? React.createElement(MonsucFuseShow, {
     a: show.a,
     b: show.b,
     child: show.child,
@@ -246535,19 +246569,20 @@ function MonsucFuseSheet({
       gridTemplateColumns: '1fr 2fr'
     },
     "data-monsuc-fuse-foot": true
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    thin: true,
     onClick: onClose,
     "data-mhl-sheet-close": true,
-    className: "min-h-[48px] w-full text-center rounded-xl bg-slate-700 text-[13px] font-black"
-  }, "キャンセル"), React.createElement("button", {
-    type: "button",
+    style: {
+      minHeight: 48
+    }
+  }, "キャンセル"), React.createElement(PlateButton, {
+    tone: sure ? 'danger' : 'orange',
     onClick: go,
     disabled: !ready || busy,
     "data-monsuc-fuse-go": sure,
-    "data-monsuc-fuse-ready": ready ? 1 : 0,
-    className: `disabled:opacity-50 min-h-[56px] w-full text-center rounded-xl text-[16px] font-black ${sure ? 'bg-rose-500 text-white' : 'bg-fuchsia-500 text-white'}`
-  }, busy ? '合体しています…' : sure ? '本当に合体する' : '🧬 合体する')) : !done && React.createElement("button", {
+    "data-monsuc-fuse-ready": ready ? 1 : 0
+  }, busy ? '合体しています…' : sure ? '本当に合体する' : '合体する')) : !done && React.createElement("button", {
     type: "button",
     onClick: onClose,
     "data-mhl-sheet-close": true,
@@ -262968,6 +263003,20 @@ const MSX_CSS = `
 .msx.msx button.go:not(.mhg-plate):disabled,.msx.msx button.go.off:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate):disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1;cursor:default}
 .msx.msx button.go:not(.mhg-plate):disabled::before,.msx.msx button.go.off:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate):disabled::before{opacity:.1}
 @media (max-width:359px){.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){padding:0 6px;font-size:13px}}
+/* 束8(r1206-011・ui-rules §3-2): 大会の「結果だけ見る / 試合へ」(桃→橙の丸い帯・黄の丸)と、負けたときの「砂時計でやり直す」(横のぼかしの札)を板に。
+   主(試合へ・時渡りの砂時計)は .go と同じ橙の厚い板、副(結果だけ見る・虹の砂時計・あきらめる)は薄い板。押すと沈む。字・押した先は変えない */
+.msc-btn.msc-btn.msc-btn{--pl-face:#fdba74;--pl-face2:#f97316;--pl-edge:#ffe3c2;--pl-under:#8a3206;--pl-ink:#3b1503;position:relative;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);margin-bottom:4px;min-height:48px}
+.msc-btn.msc-btn.msc-btn.y,.msc-btn.msc-btn.msc-btn.g{--pl-face:#2a3350;--pl-face2:#222a44;--pl-edge:#55618a;--pl-under:#0c1020;--pl-ink:#eef2ff;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);border-width:1px;box-shadow:0 2px 0 var(--pl-under);margin-bottom:2px}
+.msc-btn.msc-btn.msc-btn.y .msc-qsub{color:#cbd5e1}
+.msc-btn.msc-btn.msc-btn:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msc-btn.msc-btn.msc-btn.y:enabled:active,.msc-btn.msc-btn.msc-btn.g:enabled:active{transform:translateY(2px);box-shadow:0 0 0 var(--pl-under)}
+.msc-btn.msc-btn.msc-btn:disabled,.msc-btn.msc-btn.msc-btn.y:disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);opacity:1;box-shadow:0 2px 0 var(--pl-under)}
+.msc-pick.msc-pick.msc-pick{position:relative;border:1px solid #55618a;background:linear-gradient(180deg,#2a3350 0 54%,#222a44 54% 100%);box-shadow:0 2px 0 #0c1020;margin-bottom:2px}
+.msc-pick.msc-pick.msc-pick.sand{border:2px solid #ffe3c2;background:linear-gradient(180deg,#fdba74 0 54%,#f97316 54% 100%);color:#3b1503;box-shadow:0 4px 0 #8a3206;margin-bottom:4px}
+.msc-pick.msc-pick.msc-pick.sand .n{background:rgba(59,21,3,.18)}
+.msc-pick.msc-pick.msc-pick:enabled:active{transform:translateY(2px);box-shadow:0 0 0 #0c1020}
+.msc-pick.msc-pick.msc-pick.sand:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3206}
+.msc-pick.msc-pick.msc-pick:disabled{border:1px solid #4c5670;background:linear-gradient(180deg,#333b50 0 54%,#2b3245 54% 100%);color:#cbd5e1;box-shadow:0 2px 0 #141927}
 `;
 const MSX_KEYS = Object.freeze({
   run: 'mh_monsuc_run_v1',
@@ -332991,7 +333040,7 @@ function MonsterHeroGame() {
         isolation: 'isolate'
       }
     }, React.createElement("div", {
-      className: `${big ? 'w-16 h-16 rounded-full overflow-hidden shrink-0' : MONSTER_CARD_ICON_CLASS} border ${masu ? fused ? 'border-amber-400 ring-1 ring-amber-400' : 'border-pink-400/40' : 'border-white/10'}`
+      className: `${big ? 'mh-mb-art w-16 h-16 rounded-full overflow-hidden shrink-0' : MONSTER_CARD_ICON_CLASS} border ${masu ? fused ? 'border-amber-400 ring-1 ring-amber-400' : 'border-pink-400/40' : 'border-white/10'}`
     }, masu ? React.createElement(DyedMonsterImage, {
       baseId: masu.baseId,
       src: getMasuColors(masu).some(Boolean) ? iconSrc : smallIconSrc,
@@ -356059,7 +356108,7 @@ function MonsterHeroGame() {
       onSelectTab: setDexTab,
       onStopPreview: stopDexAttackPreview
     }), gameState === 'AUTO_SETTINGS' && (() => {
-      const strategies = [['random', 'ランダム', 'AUTOが候補からランダムに選ぶ'], ['offense', '火力重視', '攻撃・ちから系を優先'], ['defense', '耐久重視', 'ライフ・丈夫さ系を優先'], ['guts', 'ガッツ重視', 'ガッツ系を優先']];
+      const strategies = [['random', 'ランダム', '候補からランダムに選ぶ'], ['offense', '火力重視', '攻撃・ちから系を優先'], ['defense', '耐久重視', 'ライフ・丈夫さ系を優先'], ['guts', 'ガッツ重視', 'ガッツ系を優先']];
       const ranges = [[null, '自動'], [0, '零'], [1, '近'], [2, '中'], [3, '遠']];
       const selectedEntries = draftAutoSettings.allies.map(ally => ally.rosterEntry).filter(Boolean);
       const autoBreakthroughBulkLevels = autoRepeatBreakthroughLevelOptions(breederLevel.level);
@@ -356074,6 +356123,8 @@ function MonsterHeroGame() {
         accent: "text-indigo-300",
         onBack: () => setGameState('MB_MANAGEMENT'),
         backLabel: "M/B管理"
+      }), React.createElement(MbBand, {
+        plate: React.createElement("span", null, "いまの方針 ", React.createElement("b", null, (strategies.find(([key]) => key === draftAutoSettings.strategy) || strategies[0])[1]))
       }), React.createElement("div", {
         className: `${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-3`
       }, React.createElement("section", {
@@ -356090,11 +356141,11 @@ function MonsterHeroGame() {
           ...current,
           strategy: key
         })),
-        className: `min-h-[68px] min-w-0 rounded-xl border p-2 text-left active:scale-[.98] ${draftAutoSettings.strategy === key ? 'border-cyan-300 bg-indigo-600 ring-2 ring-cyan-300/50' : 'border-white/10 bg-slate-950/60'}`
+        className: `min-h-[68px] min-w-0 rounded-xl p-2 text-left active:translate-y-0.5 ${draftAutoSettings.strategy === key ? 'border-2 border-[#fde047] bg-[#2a2618]' : 'border border-white/10 bg-slate-950/60'}`
       }, React.createElement("span", {
-        className: "block text-[12px] font-black"
+        className: "block text-[13px] font-black"
       }, label), React.createElement("span", {
-        className: "block mt-1 text-[10px] leading-snug text-slate-300"
+        className: "block mt-1 text-[11px] leading-snug text-slate-300"
       }, description))))), React.createElement("section", {
         "data-auto-settings-section": "ally",
         className: "space-y-3"
@@ -356103,7 +356154,7 @@ function MonsterHeroGame() {
       }, "2. 供モン事前設定"), React.createElement("p", {
         className: "text-[11px] leading-relaxed text-slate-400 mt-1",
         style: JA_LABEL_STYLE
-      }, jaWrap('WAVE2・4・6の順に対応します。設定した供モンが候補にいない場合はAUTO時にランダムで補完されます。'))), draftAutoSettings.allies.map((ally, index) => React.createElement("div", {
+      }, jaWrap('WAVE2・4・6の順。いないときはおまかせ'))), draftAutoSettings.allies.map((ally, index) => React.createElement("div", {
         key: index,
         className: `${SCREEN_PANEL_CLASS} space-y-2`
       }, React.createElement("label", {
@@ -356132,15 +356183,16 @@ function MonsterHeroGame() {
           slot
         }),
         "aria-pressed": ally.slot === slot,
-        className: `min-h-[44px] min-w-0 rounded-xl border text-[12px] font-black active:scale-95 ${slot === null ? 'bg-slate-700 border-slate-500 text-white' : `mh-range-label text-white ${RANGE_STYLES[slot].labelBg} ${RANGE_STYLES[slot].border}`} ${ally.slot === slot ? 'ring-2 ring-white border-white' : 'opacity-70'}`
+        className: `min-h-[44px] min-w-0 rounded-xl border text-[12px] font-black active:scale-95 ${slot === null ? 'bg-slate-700 border-slate-500 text-white' : `mh-range-label text-white ${RANGE_STYLES[slot].labelBg} ${RANGE_STYLES[slot].border}`} ${ally.slot === slot ? '!border-2 !border-[#fde047]' : 'opacity-50'}`
       }, ally.slot === slot && '✓', label))))))), React.createElement("section", {
         "data-auto-settings-section": "quickRun",
         className: "space-y-3"
       }, React.createElement("div", null, React.createElement("h3", {
         className: "text-[13px] font-black text-indigo-200"
       }, "3. モンヒロビート中に回すクイック周回"), React.createElement("p", {
-        className: "text-[11px] leading-relaxed text-slate-400 mt-1"
-      }, "モンヒロビートから∞周回を始めるときの編成です。勇者モン・配置距離・難易度の3つを決めると使えます。決めていないあいだは、いつもどおりバトル画面で1周目を組んでから∞にしてください。難易度は「クイックでクリア済み」のものだけ選べます（演奏したぶんが周回クリアとして入るのも同じ条件のため）。")), React.createElement("div", {
+        className: "text-[11px] leading-relaxed text-slate-400 mt-1",
+        style: JA_LABEL_STYLE
+      }, jaWrap('3つ決めると使えます(難易度はクイックでクリア済みのもの)'))), React.createElement("div", {
         className: `${SCREEN_PANEL_CLASS} space-y-2`
       }, React.createElement("label", {
         className: "block text-[12px] font-black text-white",
@@ -356167,7 +356219,7 @@ function MonsterHeroGame() {
           distance: slot
         }),
         "aria-pressed": draftAutoSettings.quickRun?.distance === slot,
-        className: `min-h-[44px] min-w-0 rounded-xl border text-[10px] font-black active:scale-95 ${RANGE_STYLES[slot].labelBg} ${RANGE_STYLES[slot].border} ${draftAutoSettings.quickRun?.distance === slot ? 'ring-2 ring-white border-white' : 'opacity-50'}`
+        className: `min-h-[44px] min-w-0 rounded-xl border text-[10px] font-black active:scale-95 ${RANGE_STYLES[slot].labelBg} ${RANGE_STYLES[slot].border} ${draftAutoSettings.quickRun?.distance === slot ? '!border-2 !border-[#fde047]' : 'opacity-50'}`
       }, draftAutoSettings.quickRun?.distance === slot && '✓', label)))), React.createElement("div", null, React.createElement("label", {
         className: "block text-[11px] font-black text-slate-300 mb-1.5",
         htmlFor: "auto-quick-difficulty"
@@ -356203,8 +356255,9 @@ function MonsterHeroGame() {
       }, draftAutoSettings.quickRun?.autoStart === true ? 'ON（開いたらすぐ回しはじめる）' : 'OFF（自分で「始める」を押す）'), React.createElement("span", {
         className: `shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${draftAutoSettings.quickRun?.autoStart === true ? 'bg-fuchsia-500 text-white' : 'bg-slate-700 text-slate-300'}`
       }, draftAutoSettings.quickRun?.autoStart === true ? 'ON' : 'OFF')), React.createElement("p", {
-        className: "mt-1 text-[10px] leading-relaxed text-slate-400"
-      }, "ONにすると、HOMEなどからモンヒロビートや助手ライフを開いたときに、この編成でクイックの∞周回が裏で始まります。すでに周回しているとき・ほかのモードのバトルが続いているときは何もしません。曲選びの上の帯や、助手ライフの周回のボタンから、いつでも止められます。")), React.createElement("div", {
+        className: "mt-1 text-[11px] leading-relaxed text-slate-400",
+        style: JA_LABEL_STYLE
+      }, jaWrap('曲選びの上の帯から、いつでも止められます'))), React.createElement("div", {
         className: "pt-1"
       }, React.createElement(AssistantBubble, {
         scene: "autoQuickRunSettings",
@@ -356218,8 +356271,9 @@ function MonsterHeroGame() {
       }, React.createElement("div", null, React.createElement("h3", {
         className: "text-[13px] font-black text-cyan-200"
       }, "4. AUTO∞ 自動限界突破"), React.createElement("p", {
-        className: "mt-1 text-[11px] font-bold leading-relaxed text-slate-400"
-      }, "現在所有しているマスモンをまとめて設定し、限界突破で使い切らないようダイヤと虹のプシュケーを残せます。")), React.createElement("div", {
+        className: "mt-1 text-[11px] font-bold leading-relaxed text-slate-400",
+        style: JA_LABEL_STYLE
+      }, jaWrap('まとめて設定し、使い切らない数を残せます'))), React.createElement("div", {
         className: "rounded-xl border border-white/10 bg-slate-950/60 p-3 space-y-2"
       }, React.createElement("div", {
         className: "text-[11px] font-black text-cyan-200"
@@ -356241,7 +356295,7 @@ function MonsterHeroGame() {
         type: "button",
         disabled: masuMons.length <= 0,
         onClick: applyAutoBreakthroughBulk,
-        className: "w-full min-h-[48px] rounded-xl border border-cyan-300/60 bg-cyan-700 text-[12px] font-black text-white active:scale-[.98] disabled:opacity-40"
+        className: "mhg-plate thin wide w-full"
       }, "この内容を全マスモンに一括適用"), React.createElement("p", {
         className: "text-[10px] font-bold leading-relaxed text-amber-200/90"
       }, "※確認後すぐ保存します。個別設定は上書きされます。今後新しく入手するマスモンは自動ではONになりません。")), React.createElement("div", {
@@ -356327,8 +356381,9 @@ function MonsterHeroGame() {
       }, "残高保護は下の「決定」を押したときにAUTO設定へ保存されます。")))), React.createElement("div", {
         className: SCREEN_FOOTER_CLASS
       }, React.createElement("button", {
+        type: "button",
         onClick: saveAutoSettings,
-        className: "mh-button mh-button-primary w-full max-w-md mx-auto block min-h-[52px] rounded-2xl bg-indigo-600 text-white font-black text-sm shadow-lg active:scale-[.98]"
+        className: "mhg-plate wide w-full max-w-md mx-auto"
       }, "決定")), autoAllyDetail && renderMonsterDetailModal({
         mon: autoAllyDetail.mon,
         masu: autoAllyDetail.masu,
@@ -362591,7 +362646,7 @@ function MonsterHeroGame() {
       compact: true,
       collapseKey: `roster:${rosterTab}`
     })), rosterTab === 'monster' ? React.createElement(React.Fragment, null, React.createElement("div", {
-      className: "shrink-0 mb-2 rounded-2xl border border-indigo-500/40 bg-slate-900/90 p-2"
+      className: "shrink-0 mb-2 rounded-2xl border p-2 mh-mb-box"
     }, React.createElement("div", {
       className: "flex items-center gap-2"
     }, React.createElement("div", {
@@ -362607,7 +362662,7 @@ function MonsterHeroGame() {
         "aria-label": `${index + 1}. ${name}`,
         title: `${index + 1}. ${name}`,
         onClick: () => switchMonsterPartySet(index),
-        className: `flex min-h-[44px] items-center justify-center gap-0.5 rounded-xl border active:scale-95 ${editing ? 'min-w-0 flex-1 px-1.5 border-indigo-300 bg-indigo-600/40' : 'w-[30px] shrink-0 border-slate-700 bg-slate-800'}`
+        className: `flex min-h-[44px] items-center justify-center gap-0.5 rounded-xl border active:scale-95 ${editing ? 'min-w-0 flex-1 px-1.5 border-[#fde047] bg-[#2a2618]' : 'w-[30px] shrink-0 border-white/10 bg-[#1c1714]'}`
       }, React.createElement("span", {
         className: "min-w-0 truncate text-[11px] font-black"
       }, editing ? `${index + 1}. ${name}` : index + 1), monsterPartySets.activeIndex === index && React.createElement("span", {
@@ -362658,10 +362713,12 @@ function MonsterHeroGame() {
       onClick: () => copyMonsterPartySet(partySetCopyTarget),
       className: "flex-1 min-h-[44px] rounded-xl bg-amber-500 text-slate-950 text-[11px] font-black active:scale-95"
     }, "このセットへ上書き"))), React.createElement("div", {
-      className: "mt-1 flex items-center gap-2 border-t border-indigo-500/20 pt-1.5"
+      className: "mt-1 flex items-center gap-2 border-t border-white/10 pt-1.5"
     }, React.createElement("span", {
-      className: "text-[10px] font-black text-indigo-300 shrink-0 leading-tight"
-    }, "編成中", React.createElement("br", null), draftMonsterRoster.length, "/", STARTER_MONSTER_IDS.length), React.createElement("div", {
+      className: "text-[11px] font-black text-amber-100/80 shrink-0 leading-tight"
+    }, "編成中", React.createElement("br", null), React.createElement("span", {
+      className: "tabular-nums"
+    }, draftMonsterRoster.length, "/", STARTER_MONSTER_IDS.length)), React.createElement("div", {
       className: "grid flex-1 grid-cols-4 gap-1.5 justify-items-center min-h-[36px] items-center [@media(orientation:portrait)_and_(max-height:700px)]:grid-cols-8 [@media(orientation:portrait)_and_(max-height:700px)]:gap-0.5 [@media(orientation:portrait)_and_(max-height:700px)]:min-h-[26px]"
     }, draftMonsterRoster.length === 0 ? React.createElement("span", {
       className: "text-[10px] text-slate-400 font-bold"
@@ -362675,7 +362732,7 @@ function MonsterHeroGame() {
         type: "button",
         "aria-label": `${isMasu ? masu.name : base.name}を編成から外す`,
         onClick: () => toggleDraftMonster(entryId),
-        className: "shrink-0 w-9 h-9 [@media(orientation:portrait)_and_(max-height:700px)]:w-[26px] [@media(orientation:portrait)_and_(max-height:700px)]:h-[26px] [@media(orientation:portrait)_and_(max-height:700px)_and_(min-width:360px)]:w-8 [@media(orientation:portrait)_and_(max-height:700px)_and_(min-width:360px)]:h-8 rounded-full overflow-hidden border-2 border-indigo-400 active:scale-90 relative"
+        className: "shrink-0 w-9 h-9 [@media(orientation:portrait)_and_(max-height:700px)]:w-[26px] [@media(orientation:portrait)_and_(max-height:700px)]:h-[26px] [@media(orientation:portrait)_and_(max-height:700px)_and_(min-width:360px)]:w-8 [@media(orientation:portrait)_and_(max-height:700px)_and_(min-width:360px)]:h-8 rounded-full overflow-hidden border border-amber-100/40 active:scale-90 relative"
       }, isMasu ? React.createElement(React.Fragment, null, React.createElement(DyedMonsterImage, {
         baseId: masu.baseId,
         src: base.iconUrl,
@@ -362701,7 +362758,7 @@ function MonsterHeroGame() {
         style: JA_LABEL_STYLE
       }, jaWrap('上の「表示」「種族」で絞り込みを見直してください。'))]
     }), React.createElement("div", {
-      className: "grid grid-cols-3 gap-2.5 pb-4"
+      className: "grid grid-cols-3 gap-2 pb-4"
     }, unifiedMonsterEntriesDraft.map(e => {
       if (e.type === 'base') {
         const m = e.base;
@@ -362710,30 +362767,33 @@ function MonsterHeroGame() {
           key: e.key,
           className: "relative"
         }, React.createElement("button", {
+          type: "button",
           "aria-pressed": selected,
           onClick: () => toggleDraftMonster(e.entryId),
           style: MONSTER_CARD_STYLE,
-          className: `${MONSTER_CARD_CLASS} relative ${selected ? 'bg-indigo-900/40 border-indigo-400 ring-2 ring-indigo-400' : 'bg-slate-900 border-slate-800'}`
+          className: MB_CARD_CLASS
         }, renderMonsterCardBody({
           base: m,
+          big: true,
           info: React.createElement("div", {
-            className: "text-[10px] text-slate-400 font-bold text-center leading-none"
+            className: "text-[11px] text-slate-400 font-bold text-center leading-none"
           }, "ベースモン")
-        }), selected && React.createElement("div", {
-          className: "absolute top-1 left-1 z-10 w-6 h-6 rounded-full bg-indigo-500 border-2 border-white flex items-center justify-center shadow-lg"
+        }), selected && React.createElement("span", {
+          className: "mh-mb-check",
+          "aria-hidden": "true"
         }, React.createElement(Check, {
-          size: 13,
-          className: "text-white",
+          size: 12,
           strokeWidth: 4
         }))), React.createElement("button", {
+          type: "button",
           onClick: ev => {
             ev.stopPropagation();
             setRosterDetailMon(m);
           },
-          className: "mh-hit-expand absolute top-1 right-1 z-10 w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center active:scale-90"
+          "aria-label": `${m.name}の詳細`,
+          className: "mh-hit-expand mh-mb-info absolute top-1 right-1 z-10 w-7 h-7 rounded-full flex items-center justify-center"
         }, React.createElement(Info, {
-          size: 13,
-          className: "text-white"
+          size: 13
         })));
       }
       const masu = e.masu,
@@ -362743,43 +362803,45 @@ function MonsterHeroGame() {
         key: e.key,
         className: "relative"
       }, React.createElement("button", {
+        type: "button",
         "aria-pressed": selected,
         onClick: () => toggleDraftMonster(e.entryId),
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} relative ${selected ? 'bg-pink-900/40 border-pink-400 ring-2 ring-pink-400' : 'bg-slate-900 border-pink-900/50'}`
+        className: `${MB_CARD_CLASS} is-masu`
       }, renderMonsterCardBody({
         masu,
         base,
-        badge: React.createElement("div", {
-          className: "absolute -top-1 -right-1 bg-pink-500 rounded-full px-1 text-[10px] font-black text-white leading-none"
-        }, "マスモン")
-      }), selected && React.createElement("div", {
-        className: "absolute top-1 left-1 z-10 w-6 h-6 rounded-full bg-pink-500 border-2 border-white flex items-center justify-center shadow-lg"
+        big: true
+      }), selected && React.createElement("span", {
+        className: "mh-mb-check",
+        "aria-hidden": "true"
       }, React.createElement(Check, {
-        size: 13,
-        className: "text-white",
+        size: 12,
         strokeWidth: 4
       }))), React.createElement("button", {
+        type: "button",
         onClick: ev => {
           ev.stopPropagation();
           setMasuMonDetail(masu);
         },
-        className: "mh-hit-expand absolute top-1 right-1 z-10 w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center active:scale-90"
+        "aria-label": `${masu.name}の詳細`,
+        className: "mh-hit-expand mh-mb-info absolute top-1 right-1 z-10 w-7 h-7 rounded-full flex items-center justify-center"
       }, React.createElement(Info, {
-        size: 13,
-        className: "text-white"
+        size: 13
       })));
     }))), React.createElement("div", {
       className: SCREEN_FOOTER_CLASS
     }, React.createElement("button", {
       onClick: confirmMonsterRoster,
       disabled: draftMonsterRoster.length !== STARTER_MONSTER_IDS.length,
-      className: "mh-button mh-button-primary block w-full max-w-md mx-auto min-h-[52px] rounded-2xl bg-indigo-500 text-white font-black text-sm shadow-lg active:scale-[.98] disabled:opacity-40"
+      className: "mhg-plate wide w-full max-w-md mx-auto"
     }, draftMonsterRoster.length < STARTER_MONSTER_IDS.length ? `あと${STARTER_MONSTER_IDS.length - draftMonsterRoster.length}体選ぶ` : '決定')))) : React.createElement(React.Fragment, null, React.createElement("div", {
-      className: "flex items-center gap-2 mb-2 shrink-0 bg-purple-950/30 border border-purple-500/30 rounded-2xl px-2 py-2"
+      className: "flex items-center gap-2 mb-2 shrink-0 border rounded-2xl px-2 py-2 mh-mb-box"
     }, React.createElement("span", {
-      className: "text-[10px] font-black text-purple-300 shrink-0 leading-tight"
-    }, "編成中", React.createElement("br", null), draftTeachingRoster.length, "/", TEACHING_ROSTER_SIZE), React.createElement("div", {
+      className: "text-[11px] font-black text-amber-100/80 shrink-0 leading-tight"
+    }, "編成中", React.createElement("br", null), React.createElement("span", {
+      className: "tabular-nums"
+    }, draftTeachingRoster.length, "/", TEACHING_ROSTER_SIZE)), React.createElement("div", {
       className: "flex-1 flex gap-1.5 overflow-x-auto min-h-[36px] items-center",
       style: {
         scrollbarWidth: 'none'
@@ -362792,11 +362854,10 @@ function MonsterHeroGame() {
       return React.createElement("button", {
         key: id,
         onClick: () => toggleDraftTeaching(id),
-        className: "shrink-0 w-9 h-9 rounded-full overflow-hidden border-2 border-purple-400 active:scale-90 flex items-center justify-center bg-black/30"
+        "aria-label": `${t.baseName}を編成から外す`,
+        className: "shrink-0 w-9 h-9 rounded-full overflow-hidden border border-amber-100/40 active:scale-90 flex items-center justify-center bg-black/30"
       }, cardIconNode(t.icon, 32, t.id));
-    }))), React.createElement("div", {
-      className: "text-[10px] text-slate-400 font-bold leading-relaxed mb-2 px-1 shrink-0"
-    }, "解放済み", unlockedTeachingIds.length, "枚・ちょうど", TEACHING_ROSTER_SIZE, "枚選ぶと「決定」できます・アイコンタップで編成/解除、iボタンで詳細"), React.createElement("div", {
+    }))), React.createElement(ScreenLead, null, "解放済み ", unlockedTeachingIds.length, "枚から", TEACHING_ROSTER_SIZE, "枚選ぶ"), React.createElement("div", {
       className: SCREEN_LIST_PANE_CLASS
     }, React.createElement("div", {
       className: "flex-1 min-h-0 overflow-y-auto mh-scroll"
@@ -362804,42 +362865,44 @@ function MonsterHeroGame() {
       emoji: "🃏",
       lines: ['まだアシストカードを持っていません。', 'ブリーダーの教えを進めると使えるカードが増えます。']
     }), React.createElement("div", {
-      className: "grid grid-cols-3 gap-2.5 pb-4"
+      className: "grid grid-cols-2 gap-2 pb-4"
     }, unlockedTeachingIds.map(id => TEACHING_CARDS.find(t => t.id === id)).filter(Boolean).map(t => {
       const selected = draftTeachingRoster.includes(t.id);
       return React.createElement("div", {
         key: t.id,
         className: "relative"
       }, React.createElement("button", {
+        type: "button",
         "aria-pressed": selected,
         onClick: () => toggleDraftTeaching(t.id),
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} relative ${selected ? 'bg-purple-900/40 border-purple-400 ring-2 ring-purple-400' : 'bg-slate-900 border-slate-800'}`
+        className: MB_CARD_CLASS
       }, React.createElement("div", {
-        className: `${MONSTER_CARD_ICON_CLASS} border border-white/10 flex items-center justify-center bg-black/30`
-      }, cardIconNode(t.icon, 48, t.id)), monsterCardName(t.baseName), selected && React.createElement("div", {
-        className: "absolute top-1 left-1 z-10 w-6 h-6 rounded-full bg-purple-500 border-2 border-white flex items-center justify-center shadow-lg"
+        className: "mh-mb-art-l w-24 h-24 rounded-full overflow-hidden shrink-0 border border-white/10 flex items-center justify-center bg-black/30"
+      }, cardIconNode(t.icon, 96, t.id)), monsterCardName(t.baseName), selected && React.createElement("span", {
+        className: "mh-mb-check",
+        "aria-hidden": "true"
       }, React.createElement(Check, {
-        size: 13,
-        className: "text-white",
+        size: 12,
         strokeWidth: 4
       }))), React.createElement("button", {
+        type: "button",
         onClick: e => {
           e.stopPropagation();
           setRosterDetailTeaching(t);
         },
-        className: "mh-hit-expand absolute top-1 right-1 z-10 w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center active:scale-90"
+        "aria-label": `${t.baseName}の詳細`,
+        className: "mh-hit-expand mh-mb-info absolute top-1 right-1 z-10 w-7 h-7 rounded-full flex items-center justify-center"
       }, React.createElement(Info, {
-        size: 13,
-        className: "text-white"
+        size: 13
       })));
     }))), React.createElement("div", {
       className: SCREEN_FOOTER_CLASS
     }, React.createElement("button", {
       onClick: confirmTeachingRoster,
       disabled: draftTeachingRoster.length !== TEACHING_ROSTER_SIZE,
-      className: "mh-button mh-button-primary block w-full max-w-md mx-auto min-h-[52px] rounded-2xl bg-purple-500 text-white font-black text-sm shadow-lg active:scale-[.98] disabled:opacity-40"
-    }, "決定 (", draftTeachingRoster.length, "/", TEACHING_ROSTER_SIZE, ")"))))), rosterDetailMon && renderMonsterDetailModal({
+      className: "mhg-plate wide w-full max-w-md mx-auto"
+    }, draftTeachingRoster.length < TEACHING_ROSTER_SIZE ? `あと${TEACHING_ROSTER_SIZE - draftTeachingRoster.length}枚選ぶ` : '決定'))))), rosterDetailMon && renderMonsterDetailModal({
       mon: rosterDetailMon,
       masu: rosterDetailMon.masuId ? getMasuMon(rosterDetailMon.masuId) : null,
       onClose: () => setRosterDetailMon(null),
@@ -362952,18 +363015,17 @@ function MonsterHeroGame() {
         title: "放牧設定",
         accent: "text-emerald-300",
         onBack: () => setGameState('MB_MANAGEMENT'),
-        backLabel: "M/B管理",
-        right: React.createElement("span", {
-          className: "rounded-full border border-emerald-400/60 px-2 py-1 text-[12px] font-black text-emerald-200"
-        }, draftHomePastureIds.length, " / 5")
+        backLabel: "M/B管理"
       }), React.createElement("div", {
         className: "shrink-0 w-full mb-2"
       }, React.createElement(AssistantBubble, {
         scene: "pasture",
         compact: true
-      })), React.createElement(ScreenLead, null, React.createElement("span", {
-        style: JA_WRAP_STYLE
-      }, jaWrap('HOMEに表示するマスモンをタップで選んでください。0体でも保存できます。'))), React.createElement("div", {
+      })), React.createElement(MbBand, {
+        plate: React.createElement(React.Fragment, null, React.createElement("span", null, "HOMEに出す ", React.createElement("b", {
+          className: "tabular-nums"
+        }, draftHomePastureIds.length), " / 5体"), React.createElement("span", null, "0体でも保存できます"))
+      }), React.createElement("div", {
         className: "grid grid-cols-5 gap-2 mb-2 shrink-0",
         "aria-label": "選択中の放牧マスモン"
       }, Array.from({
@@ -362976,7 +363038,7 @@ function MonsterHeroGame() {
           key: id,
           onClick: () => toggleDraftPasture(id),
           "aria-label": `${masu.name}を放牧から外す`,
-          className: "relative min-w-0 aspect-square rounded-full border-2 border-emerald-300 bg-emerald-950 active:scale-90 overflow-hidden"
+          className: "relative min-w-0 aspect-square rounded-full border-2 border-[#fde047] bg-[#2a2618] active:translate-y-0.5 overflow-hidden"
         }, React.createElement(DyedMonsterImage, {
           baseId: masu.baseId,
           src: base.iconUrl,
@@ -362988,20 +363050,25 @@ function MonsterHeroGame() {
           className: "mh-rebirth-stars-overlay"
         })) : React.createElement("div", {
           key: `empty-${index}`,
-          className: "aspect-square rounded-full border-2 border-dashed border-slate-700 bg-slate-900/50",
+          className: "mh-mb-slot aspect-square rounded-full flex items-center justify-center text-[20px] font-black",
           "aria-hidden": "true"
-        });
+        }, "+");
       })), renderMonsterSortFilterBar({
         singleType: true
       }), React.createElement("div", {
         className: SCREEN_LIST_CLASS
       }, pastureEntries.length === 0 && React.createElement(ScreenEmpty, {
-        emoji: "🌱",
+        emoji: React.createElement("img", {
+          src: "images/monster-icons/face/mocchi.png",
+          alt: "",
+          draggable: false,
+          className: "mx-auto block h-24 w-24 rounded-full border border-white/15 bg-slate-800/60 object-cover opacity-70"
+        }),
         lines: [jaWrap('放牧できるマスモンがいません。'), React.createElement("span", {
           style: JA_LABEL_STYLE
         }, jaWrap('バトルでマスモンを登録するか、上の「表示」「種族」を見直してください。'))]
       }), React.createElement("div", {
-        className: "grid grid-cols-3 gap-2.5 pb-4"
+        className: "grid grid-cols-3 gap-2 pb-4"
       }, pastureEntries.map(({
         masu,
         base
@@ -363013,40 +363080,43 @@ function MonsterHeroGame() {
           key: id,
           className: "relative"
         }, React.createElement("button", {
+          type: "button",
           disabled: disabled,
           onClick: () => toggleDraftPasture(id),
           "aria-pressed": selected,
           style: MONSTER_CARD_STYLE,
-          className: `${MONSTER_CARD_CLASS} relative ${selected ? 'border-emerald-300 bg-emerald-950/80 ring-2 ring-emerald-400/30' : 'border-slate-800 bg-slate-900'} disabled:opacity-40`
-        }, selected && React.createElement("div", {
-          className: "absolute top-1 left-1 z-10 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center shadow-lg"
+          className: `${MB_CARD_CLASS} is-masu disabled:opacity-40`
+        }, selected && React.createElement("span", {
+          className: "mh-mb-check",
+          "aria-hidden": "true"
         }, React.createElement(Check, {
-          size: 13,
-          className: "text-white",
+          size: 12,
           strokeWidth: 4
         })), renderMonsterCardBody({
           masu,
           base,
           nameBand: true,
-          status: selected ? React.createElement("span", {
-            className: "text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500 text-white leading-none"
-          }, "放牧中") : null
+          big: true,
+          status: React.createElement("span", {
+            className: `text-[11px] font-black leading-none ${selected ? 'text-emerald-200' : 'invisible'}`
+          }, "放牧中")
         })), React.createElement("button", {
+          type: "button",
           onClick: ev => {
             ev.stopPropagation();
             setMasuMonDetail(masu);
           },
           "aria-label": `${masu.name}の詳細`,
-          className: "mh-hit-expand absolute top-1 right-1 z-10 w-7 h-7 rounded-full bg-black/70 border border-white/20 flex items-center justify-center active:scale-90"
+          className: "mh-hit-expand mh-mb-info absolute top-1 right-1 z-10 w-7 h-7 rounded-full flex items-center justify-center"
         }, React.createElement(Info, {
-          size: 13,
-          className: "text-white"
+          size: 13
         })));
       }))), React.createElement("div", {
         className: SCREEN_FOOTER_CLASS
       }, React.createElement("button", {
+        type: "button",
         onClick: savePastureSettings,
-        className: "mh-button mh-button-primary block w-full max-w-md mx-auto min-h-[52px] rounded-2xl bg-emerald-600 text-white font-black text-sm shadow-lg active:scale-[.98]"
+        className: "mhg-plate wide w-full max-w-md mx-auto"
       }, "決定")));
     })(), gameState === 'RHYTHM_MASU_BEAT' && React.createElement(MasuBeatScreen, {
       masuMons: masuMons,

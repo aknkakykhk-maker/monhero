@@ -96,3 +96,70 @@ node tools/browser/visual-shoot.js --with-monsuc --only xmas-event,xmas-event-bo
 | 16 主役 | ✓ 選んだボスの絵が大きい | ✓ |
 | 17 絵文字 | ✓ 🏆🎁 をやめた | ✓ |
 | 20 切り替えは形 | ✓ へこむ切り替え | ✓ |
+
+## 3. レイドの報酬一覧・ランキング(一覧の 79・80)
+
+| | 390×844 | 320×568 |
+| --- | --- | --- |
+| 報酬一覧 前 | ![](shots/reward-before-390.webp) | ![](shots/reward-before-320.webp) |
+| 報酬一覧 後 | ![](shots/reward-after-390.webp) | ![](shots/reward-after-320.webp) |
+| ランキング 前 | ![](shots/rank-before-390.webp) | ![](shots/rank-before-320.webp) |
+| ランキング 後 | ![](shots/rank-after-390.webp) | ![](shots/rank-after-320.webp) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 報酬一覧が字だけの長い表 | 段階の札の名前の横にボスの絵(まだ開いていない段階は影。名前は前と同じく「？？？」) | §0b-10 |
+| 題の頭の 🎅・🏆 | 外した | §0b-5 |
+| 参加賞の見出しが1行に長い説明 | 「参加賞」+ 注「1回でも挑戦した全員」 | §0b-6 |
+| 金の地のタブ(上のレイドのタブと同じ形の2段目) | 押し込む切り替え(レイド画面と同じ部品 `RaidModeSwitch`) | §3-3 |
+| 絞り込みの札が種類ごとに橙・紫で塗り分け | 選んだ札はへこむ + 黄(選択中の色)。ほかは薄い板 | §6・§3-3 |
+| 説明が3行(一覧を押し下げる)・320 幅で言葉の途中で折れる | 1行「1〜5位に報酬があります」/「順位の報酬はありません」+ 小ボタン「? 決まり」で前の文を開く | §0b-6 |
+| 0件が 🏆 の絵文字だけで、下の 70% が空き | ボスの絵を大きく、空きの真ん中に。文は2行に短く | §0b-10・§2 |
+| 「いま」8px・行の「ダメージ」8px | 10px | §5 |
+
+- 変えていない物: 報酬・段階・ランキングの読み込みと中身・押した先(`data-raid-jack-ranking-kind`・`-source`・`-tier`・`-max-tier`・`-all`・`data-raid-jack-reward-close`・`data-raid-jack-ranking-close`)・決まりの文(「? 決まり」の中に前のまま)
+- 「同じ文が二重」の機械の指摘は、段階ごとに同じ量の報酬がある所(前から同じ)
+
+### 確かめ表(§15)
+
+| # | 報酬一覧 | ランキング |
+| --- | --- | --- |
+| 1 はみ出し・切れ | ✓ | ✓ 320 幅の0件の文が折れない |
+| 5 字 10px 以上 | ✓ | ✓ |
+| 9 選択中は黄 | ✓ | ✓ 絞り込みも黄 |
+| 10 下の空き | — | ✓ 0件はボスの絵が空きの真ん中 |
+| 17 絵文字 | ✓ | ✓ |
+| 18 説明1行 | ✓ | ✓ |
+
+## 4. モンサクの大会・負け・合体(一覧の 74)
+
+撮り方: `SHOT_DIR=<フォルダ> ONLY=B1,C2,C4,F2 SHOT_SIZES=base,s320 node tools/success/success-r3-shoot.js`
+
+| | 390×844 | 320×568 |
+| --- | --- | --- |
+| 組み合わせ表 前 | ![](shots/cup-bracket-before-390.webp) | ![](shots/cup-bracket-before-320.webp) |
+| 組み合わせ表 後 | ![](shots/cup-bracket-after-390.webp) | ![](shots/cup-bracket-after-320.webp) |
+| 試合の前 前 | ![](shots/cup-ready-before-390.webp) | ![](shots/cup-ready-before-320.webp) |
+| 試合の前 後 | ![](shots/cup-ready-after-390.webp) | ![](shots/cup-ready-after-320.webp) |
+| 負けた 前 | ![](shots/cup-lose-before-390.webp) | ![](shots/cup-lose-before-320.webp) |
+| 負けた 後 | ![](shots/cup-lose-after-390.webp) | ![](shots/cup-lose-after-320.webp) |
+| 合体 前 | ![](shots/fuse-before-390.webp) | ![](shots/fuse-before-320.webp) |
+| 合体 後 | ![](shots/fuse-after-390.webp) | ![](shots/fuse-after-320.webp) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 「⚔ 試合へ ▶」が桃→橙の丸い帯、「⏩ 結果だけ見る」が黄の丸(色で競う2つ) | 「試合へ ▶」は橙の厚い板(モンサクの主・`.go` と同じ)、「結果だけ見る」は薄い板。絵文字をやめた | §3-1・§3-2・§0b-5 |
+| 負けたときの砂時計の札が橙のぼかし・桃→紫→青の虹のぼかし | 時渡りの砂時計は橙の厚い板、虹の砂時計・あきらめるは薄い板(砂時計の絵と持っている数はそのまま) | §0b-3・§3-1 |
+| 合体の「🧬 合体する」が桃の塗り・2度目は赤の塗り、キャンセルは灰の四角 | 橙の板「合体する」/ 2度目は赤の板(戻せない操作)/ キャンセルは薄い板 | §3-2・§6 |
+
+- 変えていない物: 字(絵文字のほか)・押した先(`data-msc-quick`・`data-msc-go`・`data-msc-ready`・`data-msc-rematch`・`data-msc-giveup`・`data-monsuc-fuse-go`)・2度押しの守り・大会の結果・保存
+- 決まりは `56-monhero-success-css.jsx` の末尾にまとめた(大会の画面の CSS より強い書き方 `.msc-btn.msc-btn.msc-btn`)
+
+### 確かめ表(§15)
+
+| # | 大会 | 負けた | 合体 |
+| --- | --- | --- | --- |
+| 2 同じ高さ | ✓ | ✓ | ✓ |
+| 3 主ボタン1つ | ✓ 試合へ | ✓ 時渡りの砂時計 | ✓ 合体する |
+| 17 飾りの絵文字・グラデーション | ✓ ⚔⏩ をやめた | ✓ 虹のぼかしをやめた | ✓ 🧬 をやめた |
+| 19 板・押すと沈む | ✓ | ✓ | ✓ |
