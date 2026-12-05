@@ -1,0 +1,94 @@
+いちばん密な30秒: 98.0〜128.0秒 215ノーツ
+演奏: nnrt HELL ノーツ 664 / 描き方 2d / ♪ LIVE START NNRT HELL Lv.78 タップでとばす G →F 0 BEST 0 HELL Lv.78 ♪ NNRT ♥ 1000 Ⅱ 0:
+  長い仕事(50ms超・メインスレッド): 33回 合計1952ms / いちばん重い中身ごとの回数: v8.callFunction×11 / Commit×10 / JS:tick×6 / Layout×4 / V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS×1 / JS:?×1
+    86ms: v8.callFunction 19, JS:tick 18, Layout 15, Commit 10
+    74ms: Layout 15, JS:? 13, v8.callFunction 12, Commit 11
+    74ms: Layout 18, JS:? 13, v8.callFunction 13, Commit 10
+    73ms: V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS 16, Commit 10, JS:tick 9, UpdateLayoutTree 5
+    73ms: v8.callFunction 18, Layout 14, Commit 13, JS:tick 7
+    72ms: JS:tick 30, Commit 13, UpdateLayoutTree 7, v8.callFunction 5
+    70ms: v8.callFunction 15, Layout 13, Commit 12, JS:tick 6
+    68ms: v8.callFunction 13, JS:tick 12, Commit 11, Layout 8
+    67ms: v8.callFunction 15, Commit 12, Layout 11, UpdateLayoutTree 6
+    61ms: Commit 13, v8.callFunction 11, JS:? 11, Layout 10
+  配置の計算: 296回 合計1383ms(1回 4.7ms) / うち JS が途中で読んで起こした回 27 / やり直した部品 1回平均 17個(全体 426個)
+    読んで起こした所: 16回 32ms rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < evaluatePosition@rhythm-mode.js:4510
+    読んで起こした所: 4回 12ms onTouchStart@game-system.compiled.js:50893 < eval@:29 < go@:29
+    読んで起こした所: 2回 5ms rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < inputAreaRect@game-system.compiled.js:50745
+    読んで起こした所: 2回 5ms rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < evaluatePosition@rhythm-mode.js:4530
+    読んで起こした所: 3回 5ms rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266 < pointOf@:32
+  配置の起点(深さ・大きさ): depth1 390x844 ×296 1383ms
+  見た目の計算: 1367回 合計1772ms / 計算し直した部品 1回平均 4個・多い順 10,10,9,9,9,9 / 中央 5
+  全体をやり直した見た目の計算(200個以上): 0回 合計0ms / その直前にあった書き換え(回数の多い順):
+  演奏エリア・main・body への書き換え:
+    18 StyleRecalcInv BODY | Affected by :has() attr= class= pseudo=  | Nf@react-dom.prod:167<Ha@react-dom.prod:178<Fi@react-dom.prod:172<Aa@react-dom.prod:171
+    16 StyleRecalcInv BODY | Affected by :has() attr= class= pseudo=  | Di@react-dom.prod:168<Aa@react-dom.prod:171<Fi@react-dom.prod:172<Aa@react-dom.prod:171
+    11 StyleRecalcInv BODY | Affected by :has() attr= class= pseudo=  | rhythmHudSetText@game-system.co:46097<(無名)@game-system.co:46161<(無名)@game-system.co:45809<set@game-system.co:45809
+    1 StyleRecalcInv BODY | Affected by :has() attr= class= pseudo=  | Di@react-dom.prod:168<Aa@react-dom.prod:171<Fi@react-dom.prod:171<Aa@react-dom.prod:171
+  見た目を計算し直させた書き換えの上位:
+    1812 recalc DIV | Animation   | 
+    590 recalc I class='absolute inset-0 opacity-0' | Related style rule   | setP:3868<rhythmLaneGlowApply:3873
+    535 recalc I class='absolute inset-0 opacity-0' | Animation   | 
+    404 recalc I class='absolute inset-0 opacity-0' | Related style rule   | setP:3868<rhythmLaneGlowApply:3874
+    328 sched I class='absolute inset-0 opacity-0' |  data-rhythm-touchspan  | setT:3869<rhythmLaneGlowApply:3880
+    328 recalc I class='absolute inset-0 opacity-0' | Related style rule   | setT:3869<rhythmLaneGlowApply:3880
+    295 sched I class='absolute inset-0 opacity-0' |  data-pressed  | setP:3868<rhythmLaneGlowApply:3873
+    295 recalc I class='absolute inset-0 opacity-0' | Inline CSS style declaration was mutated   | setP:3868<rhythmLaneGlowApply:3873
+    295 sched I class='absolute inset-0 opacity-0' |  style  | setP:3868<rhythmLaneGlowApply:3873
+    223 recalc I class='absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from- | Inline CSS style declaration was mutated   | sg:30<Fi:173
+    223 sched I class='absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from- |  style  | sg:30<Fi:173
+    223 recalc I class='absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from- | Related style rule   | sg:30<Fi:173
+    212 recalc B class='block font-black leading-none tabular-nums text-white' | Animation   | 
+    202 sched I class='absolute inset-0 opacity-0' |  data-rhythm-touchspan  | setT:3869<rhythmLaneGlowApply:3874
+    202 recalc I class='absolute inset-0 opacity-0' | Related style rule   | setT:3869<rhythmLaneGlowApply:3874
+    202 sched I class='absolute inset-0 opacity-0' |  data-pressed  | setP:3868<rhythmLaneGlowApply:3874
+    202 recalc I class='absolute inset-0 opacity-0' | Inline CSS style declaration was mutated   | setP:3868<rhythmLaneGlowApply:3874
+    202 sched I class='absolute inset-0 opacity-0' |  style  | setP:3868<rhythmLaneGlowApply:3874
+    197 sched B class='block text-[26px] font-black leading-none tracking-wide text- |  data-rhythm-judgment-pop  | rhythmRestartAnimations:94762<(無名):48529
+    197 recalc B class='block text-[26px] font-black leading-none tracking-wide text- | Related style rule   | rhythmRestartAnimations:94762<(無名):48529
+    196 sched B class='block font-black leading-none tabular-nums text-white' |  data-rhythm-combo-pop  | rhythmRestartAnimations:94762<(無名):48529
+    196 recalc B class='block font-black leading-none tabular-nums text-white' | Related style rule   | rhythmRestartAnimations:94762<(無名):48529
+  配置をやり直させた書き換えの上位:
+    283 B class='block text-[26px] font-black leading-none tracking-wide text-white' | Style changed | 
+    225 #text | Text changed | Fc@react-dom.production.min.js:220 < Fi@react-dom.production.min.js:173
+    214 #text | Text changed | rhythmHudSetText@game-system.compiled.js:46101 < (無名)@game-system.compiled.js:45992
+    213 I class='absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-300' | Style changed | 
+    68 B class='block text-[26px] font-black leading-none tracking-wide text-white' | Added to layout | 
+    63 #text | Style changed | 
+    52 B class='block text-[26px] font-black leading-none tracking-wide text-white' | Removed from layout | 
+    38 #text | Text changed | rhythmHudSetText@game-system.compiled.js:46101 < (無名)@game-system.compiled.js:46169
+    32 #text | Added to layout | 
+    28 #text | Text changed | rhythmSetText@game-system.compiled.js:46241 < tick@game-system.compiled.js:49805
+    18 #text | Removed from layout | Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:171
+    18 #text | Text changed | rhythmHudSetText@game-system.compiled.js:46101 < (無名)@game-system.compiled.js:46161
+    18 B class='block font-black leading-none tabular-nums text-white' | Style changed | 
+    16 B class='block text-[26px] font-black leading-none tracking-wide text-white' | Removed from layout | rectOf@rhythm-mode.js:1176 < areaRect@rhythm-mode.js:4266
+    15 B | Removed from layout | Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:171
+    15 DIV | Removed from layout | Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:171
+  ブラウザの記録(28秒・実時間1秒あたりの ms・自分の時間):
+    [CrRendererMain] 合計972ms/秒: Commit 344.6 / FunctionCall 227.2 / v8.callFunction 109.9 / RunTask 77.6 / UpdateLayoutTree 63.2 / Layout 49.4 / Layerize 30.5 / PrePaint 23.4 / EventDispatch 14.1 / Paint 14.1 / FireAnimationFrame 4.2 / TimerFire 2.9 / UpdateLayer 2.6 / PaintImage 2.1
+    [VizCompositorThread] 合計324ms/秒: RunTask 324.1
+    [Compositor] 合計35ms/秒: RunTask 35.5
+    [ThreadPoolForegroundWorker] 合計22ms/秒: RasterTask 16.5 / V8.GC_MC_BACKGROUND_MARKING 3 / V8.GC_MC_BACKGROUND_SWEEPING 1.8
+    [ThreadPoolForegroundWorker] 合計18ms/秒: RasterTask 14.2 / V8.GC_MC_BACKGROUND_MARKING 2.7 / V8.GC_MC_BACKGROUND_SWEEPING 1
+  129〜0秒 忙しさ198ms GC0ms
+  組み込みの呼び出し元の上位(全区間の合計 ms):
+    6 set textContent ← draw@compiled:49060 < step@compiled:49119
+    4 setAttribute ← $d@react-dom.production.min.js:15 < xk@react-dom.production.min.js:146 < Qi@react-dom.production.min.js:195
+    3 removeChild ← Di@react-dom.production.min.js:168 < Aa@react-dom.production.min.js:170 < Fi@react-dom.production.min.js:171
+    2 getBoundingClientRect ← rhythmFrameDiagOf@compiled:47066 < (無名)@compiled:48854 < tick@compiled:49189
+    1 appendChild ← ensurePlayerRankXpBarCss@compiled:72023 < PlayerRankXpBar@compiled:72041 < mf@react-dom.production.min.js:105
+    1 setTransform ← begin@rm:98753 < tick@compiled:49189
+    1 querySelectorAll ← (無名)@compiled:49036 < Id@react-dom.production.min.js:165 < Ji@react-dom.production.min.js:179
+    1 querySelector ← scan@rhythm-geometry-calibration.js:221 < MutationObserver.observe.childList@rhythm-geometry-calibration.js:237
+  描く命令: 2D 304.1回/コマ・WebGL 0.0回/コマ(1277コマ)
+nnrt HELL CPU4倍 390x844 ノーツ664 描き方2d
+  見た目の計算 スタイル88ms/秒・配置21ms/秒 / JS 311ms/秒 / メインスレッドの仕事 955ms/秒
+  1コマ: 1208コマ 平均24.8ms 95%50.0 99%66.7 最長116.8ms 33ms超106 50ms超36
+  密度上位(1秒9ノーツ以上)の33ms超の割合 7.8% / それ以外 9.2%
+  描いたノーツ 平均12.9/コマ 最大24 / 忙しさ 132ms/秒 GC 0.0ms/秒
+  ヒープ 161.7→169.7MB (最小154.0 最大182.4)
+  判定のずれ(絶対値) 平均11.0ms 95%21.9 最大178.8 MISS4 / 時計 止まり0.0% 最大飛び304.8ms
+  音を広げた回数(演奏中) 0 / その直後1秒の33ms超 0.0%(0コマ・最長0ms) / それ以外 8.8%
+  重い秒の上位: 103s(33超9・最長83・密度10・描12.2) 104s(33超8・最長67・密度5・描13.1) 117s(33超7・最長83・密度5・描10.4) 120s(33超7・最長83・密度8・描13.1) 106s(33超7・最長67・密度8・描13.1) 113s(33超7・最長50・密度6・描13.8) 125s(33超6・最長83・密度3・描9.3) 119s(33超6・最長67・密度10・描13.5)
+  自分の時間の上位: fetch@:-1 13ms / normalizeRhythmBestRecord@game-system.compiled.js:7927 10ms / (無名)@game-system.compiled.js:51589 8ms / xk@react-dom.production.min.js:145 7ms / set textContent@:-1 6ms / loop@:6 6ms / RhythmTapTest@game-system.compiled.js:46878 5ms / PlayerRankXpBar@game-system.compiled.js:72040 4ms
