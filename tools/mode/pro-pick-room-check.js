@@ -50,7 +50,7 @@ const SIZES = [[390, 844, 3], [390, 740, 2.5], [390, 667, 2], [320, 568, 2]];
       await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click', {}, { timeout: 15000 });
       await page.waitForTimeout(600);
       await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
-      await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+      await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
       await page.evaluate(() => { const cards = [...document.querySelectorAll('[data-battle-mode="tacticsPro"]')]; const card = cards[Math.floor(cards.length / 2)] || cards[0];
         const b = card && [...card.querySelectorAll('button')].find((x) => x.textContent.includes('難易度を選ぶ')); if (b && !b.disabled) b.click(); });
       await page.waitForTimeout(1200);

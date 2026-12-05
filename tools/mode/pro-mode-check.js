@@ -89,7 +89,7 @@ const check = (name, ok, detail = '') => {
     await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click', {}, { timeout: 15000 });
     await page.waitForTimeout(600);
     await page.locator('[data-battle-system="systemClassic"]').dispatchEvent('click', {}, { timeout: 15000 });
-    await page.getByText('BATTLE MODE').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     await page.getByRole('button', { name: '3ページ目' }).dispatchEvent('click');
     await page.waitForTimeout(700);
     await page.locator('article').filter({ hasText: 'プロモード' }).first().getByRole('button', { name: '難易度を選ぶ' }).dispatchEvent('click');
