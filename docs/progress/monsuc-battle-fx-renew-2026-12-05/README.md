@@ -24,6 +24,37 @@
   勝ちのジングル(曲)は一新でも変えないので、どちらの動画にも入れていない
 - 撮り直し: `node tools/battle/monsuc-fx-renew-video.js`(いまの版は `--before`)
 
+## v2: 音の作り直し(社長 2026-12-05 20時50分ごろ「音がしょぼい」・問い2 A・問い3 A)
+
+- 社長の答え: 問い1「音がしょぼい」(方向の OK はまだ)/ 問い2 **A**(受け手のまわりの技の色の光だけ)/ 問い3 **A**(カットインの絵文字を全部エフェクトに)。
+  問い2・3 の A は初めの案のとおりなので、絵はそのまま。**音を1音から「重ねた音」に作り直した**
+
+| 見るもの | v2(重ねた音) |
+| --- | --- |
+| 5つ続けて | [video/all-v2.mp4](video/all-v2.mp4) |
+| ① ちから技(打撃) | [video/1-pow-strike-v2.mp4](video/1-pow-strike-v2.mp4) |
+| ② かしこさ技(雷) | [video/2-wise-thunder-v2.mp4](video/2-wise-thunder-v2.mp4) |
+| ③ ランク5の大技 | [video/3-rank5-cutin-v2.mp4](video/3-rank5-cutin-v2.mp4) |
+| ④ 声援・一撃入魂のカットイン | [video/4-aid-cutin-v2.mp4](video/4-aid-cutin-v2.mp4) |
+| ⑤ とどめ → KO → 勝ち(勝ちのジングル入り) | [video/5-finish-ko-v2.mp4](video/5-finish-ko-v2.mp4) |
+
+| 場面 | 重ね方(素材はすべて CC0・`tools/art-sources/se-library/`) |
+| --- | --- |
+| 打撃 | 低い衝撃(爆発を下げた音 `explosion-8`)+ 高い破裂(`thwack-03/06`)+ 叩きつけ(`100-cc0-sfx/slam_02/07`)。強い技は地鳴りの余韻(`muffled-distant-explosion`)を足し長く |
+| 斬撃 | 刃(`blade_01〜03`)+ 風切り + 金属の高い音。強い技は2本の刃 + 低い衝撃 + 余韻 |
+| 炎 | 燃え上がる(`spell_fire_01`)+ 低い爆ぜ(`explosion-0`)+ 吹く音の尾 |
+| 雷 | **放電の溜め**(`electricity/charge`・当たる 0.22 秒前から)→ **炸裂**(`electricity/hit` + 低い衝撃)→ **ビリビリの尾**(`electricity/snaploop`) |
+| 魔法・かわいい・光 | はじける(`spell_01`)+ 高いきらめき(`teleport_01`)。強い技は低い芯(`explosion_02`)+ 鈴の尾(`magical_4`) |
+| 闇・水 | 闇=低い魔法 + 低い爆ぜ + 地鳴り / 水=しぶき(`splash_01`)+ 泡 + 低い芯 |
+| 大技(ランク4・5) | カットインで**シュイーン**(`teleport_02` + 風切り + きらめき)→ 構えで**溜めの上昇音**(`electricity/powerup` + 風切り)→ 当たりで**爆発 + 破裂 + 地鳴り**(`explosion-0` + `cannon_01` + 地鳴り 2.2 秒) |
+| キラキラ声援 | シュイーン + きらめき(`magical_1`)+ 鈴(`magical_4`) |
+| 一撃入魂 | 気を溜める上昇音(`electricity/charge` + 炎)→ 打つ瞬間に爆発 + 炎(`fireball-1`)+ 破裂 + 地鳴り |
+| とどめ → KO → 勝ち | とどめの当たり → KO の行で**一瞬(0.16 秒)の無音** → **重い一撃**(低い衝撃 + 砕ける `bfh1_breaking_01` + 叩きつけ + 地鳴り)→ 勝ちの判で**勝ちのファンファーレ**(大会で実際に鳴る勝ちのジングル `bgm-monsuc-win.mp3`。曲は今のまま) |
+
+- 技の強さで差をつけた: 弱い技(ランク1・2)は2〜3音で短く(0.6 秒前後・-19 LUFS)/ 強い技(ランク3から)は4音で長く(0.9〜1.2 秒・-17 LUFS)/ ランク5・強いとどめは爆発と地鳴りを重ねる(2.3 秒・-16.5 LUFS)
+- 全体の音量の決め(-18 LUFS を軸・ピーク -1 dB)は保った(5場面続けた1本で -17.1 LUFS。前の版は -18.3)。雷と水は一瞬の尖りで音量が上がらなかったので、その2本だけ尖りを抑えてからそろえた
+- 作り方: `node tools/battle/monsuc-fx-renew-assets.js`(音は17本・`audio/se-ms-*.mp3`。前の版の1音の6本は消した)/ 撮り直し: `node tools/battle/monsuc-fx-renew-video.js --v2`
+
 ## いまの姿(調べた結果)
 
 | 場面 | いまの絵 | いまの音 | 気になる点 |

@@ -32,27 +32,29 @@ const MSB_SHEETS = Object.freeze({
   'water-splash': { src: 'images/fx/battle/water-splash.webp', n: 16, w: 112, h: 112 },
   'smoke-dark':   { src: 'images/fx/battle/smoke-dark.webp', n: 19, w: 112, h: 112 },
 });
-// 効果音(モンヒロバトルの一新の音 se-bt-* と、足した音 se-ms-*)。音量は -18 LUFS にそろえてある
+// 効果音(v2・社長「音がしょぼい」→ 1音でなく重ねた音 se-ms-*。作り方 tools/battle/monsuc-fx-renew-assets.js)。
+//   音量は -18 LUFS を軸に、弱い技 -19・強い技 -17 で厚みと長さに差をつけた。lead … 当たる瞬間より前から鳴り始める長さ(ms。雷の放電の溜め)
 const MSB_SE = Object.freeze({
-  jab: 'audio/se-bt-jab.mp3', punch: 'audio/se-bt-punch.mp3', swing: 'audio/se-bt-swing.mp3',
-  fireCast: 'audio/se-bt-fire-cast.mp3', fireHit: 'audio/se-bt-fire-hit.mp3',
-  magicCast: 'audio/se-bt-magic-cast.mp3', magicHit: 'audio/se-bt-magic-hit.mp3',
-  blade1: 'audio/se-bt-blade-1.mp3', blade2: 'audio/se-bt-blade-2.mp3', blade3: 'audio/se-bt-blade-3.mp3',
-  elecCharge: 'audio/se-bt-elec-charge.mp3', thunder: 'audio/se-bt-thunder.mp3', ko: 'audio/se-bt-ko.mp3', guard: 'audio/se-bt-guard.mp3',
-  boom: 'audio/se-ms-boom.mp3', ignite: 'audio/se-ms-ignite.mp3', cheer: 'audio/se-ms-cheer.mp3', swosh: 'audio/se-ms-swosh.mp3',
-  dark: 'audio/se-ms-dark.mp3', splash: 'audio/se-ms-splash.mp3',
+  strikeS: { src: 'audio/se-ms-strike-s.mp3' }, strikeL: { src: 'audio/se-ms-strike-l.mp3' },
+  slashS: { src: 'audio/se-ms-slash-s.mp3' }, slashL: { src: 'audio/se-ms-slash-l.mp3' },
+  fire: { src: 'audio/se-ms-fire.mp3' }, thunder: { src: 'audio/se-ms-thunder.mp3', lead: 220 },
+  magicS: { src: 'audio/se-ms-magic-s.mp3' }, magicL: { src: 'audio/se-ms-magic-l.mp3' },
+  dark: { src: 'audio/se-ms-dark.mp3' }, water: { src: 'audio/se-ms-water.mp3' },
+  bigRise: { src: 'audio/se-ms-big-rise.mp3' }, bigBoom: { src: 'audio/se-ms-big-boom.mp3' }, cutRise: { src: 'audio/se-ms-cut-rise.mp3' },
+  cheer: { src: 'audio/se-ms-cheer.mp3' }, kikiCharge: { src: 'audio/se-ms-kiki-charge.mp3' }, kikiHit: { src: 'audio/se-ms-kiki-hit.mp3' },
+  ko: { src: 'audio/se-ms-ko.mp3' }, guard: { src: 'audio/se-bt-guard.mp3' },
 });
-// 当たりの種類。s: コマ送りの絵・col: 光と輪の色・cast: 構えの音・hit: 当たりの音(ランクが上がるほど後ろの音)・p: 粒の飛び方(burst 外へ / rise 上へ / fall 下へ)
+// 当たりの種類。s: コマ送りの絵・col: 光と輪の色・hit: 当たりの音 [弱い技(ランク1・2), 強い技(ランク3から)]・p: 粒の飛び方(burst 外へ / rise 上へ / fall 下へ)
 const MSB_KIND = Object.freeze({
-  strike:  { s: 'toon-star', col: '#fb923c', c2: '#fde047', cast: 'swing', hit: ['jab', 'punch'], p: 'burst' },
-  slash:   { s: 'slash-cyan', col: '#67e8f9', c2: '#e0f2fe', cast: 'swing', hit: ['blade1', 'blade2', 'blade3'], p: 'burst' },
-  fire:    { s: 'flame-swirl', col: '#f97316', c2: '#fde047', cast: 'fireCast', hit: ['fireHit'], p: 'rise' },
-  thunder: { s: 'thunder-ball', col: '#fde047', c2: '#fff7cc', cast: 'elecCharge', hit: ['thunder'], p: 'burst' },
-  magic:   { s: 'sparkle-cyan', col: '#67e8f9', c2: '#c4b5fd', cast: 'magicCast', hit: ['magicHit'], p: 'burst' },
-  pink:    { s: 'sparkle-pink', col: '#f472b6', c2: '#fbcfe8', cast: 'magicCast', hit: ['magicHit'], p: 'rise' },
-  dark:    { s: 'smoke-dark', col: '#a855f7', c2: '#e9d5ff', cast: 'swosh', hit: ['dark'], p: 'burst' },
-  water:   { s: 'water-splash', col: '#38bdf8', c2: '#e0f2fe', cast: 'swosh', hit: ['splash'], p: 'fall' },
-  holy:    { s: 'spark-rise', col: '#fde68a', c2: '#fffbeb', cast: 'magicCast', hit: ['magicHit', 'thunder'], p: 'rise' },
+  strike:  { s: 'toon-star', col: '#fb923c', c2: '#fde047', hit: ['strikeS', 'strikeL'], p: 'burst' },
+  slash:   { s: 'slash-cyan', col: '#67e8f9', c2: '#e0f2fe', hit: ['slashS', 'slashL'], p: 'burst' },
+  fire:    { s: 'flame-swirl', col: '#f97316', c2: '#fde047', hit: ['fire', 'fire'], p: 'rise' },
+  thunder: { s: 'thunder-ball', col: '#fde047', c2: '#fff7cc', hit: ['thunder', 'thunder'], p: 'burst' },
+  magic:   { s: 'sparkle-cyan', col: '#67e8f9', c2: '#c4b5fd', hit: ['magicS', 'magicL'], p: 'burst' },
+  pink:    { s: 'sparkle-pink', col: '#f472b6', c2: '#fbcfe8', hit: ['magicS', 'magicL'], p: 'rise' },
+  dark:    { s: 'smoke-dark', col: '#a855f7', c2: '#e9d5ff', hit: ['dark', 'dark'], p: 'burst' },
+  water:   { s: 'water-splash', col: '#38bdf8', c2: '#e0f2fe', hit: ['water', 'water'], p: 'fall' },
+  holy:    { s: 'spark-rise', col: '#fde68a', c2: '#fffbeb', hit: ['magicL', 'magicL'], p: 'rise' },
 });
 const msbHash = (s) => { let h = 2166136261; const t = String(s || ''); for (let i = 0; i < t.length; i += 1) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 // 色(#rrggbb)の色相 0〜360。読めなければ -1
@@ -96,9 +98,9 @@ const msbKindOf = (motionKind, kind, name = '') => {
 // ---- 音 ----
 // 鳴らす(表の画面の音。効果音の音量・消音の設定がそのまま効く)。timers に積むと、呼ぶ側が片付けで止められる
 const msbSe = (name, ms = 0, timers = null) => {
-  const src = MSB_SE[name]; if (!src) return;
+  const se = MSB_SE[name]; if (!se) return; const src = se.src;
   const play = () => { try { if (typeof SuccessSound !== 'undefined' && SuccessSound && typeof SuccessSound.seFile === 'function') SuccessSound.seFile(src); } catch (_) { /* 鳴らせなくても演出は続ける */ } };
-  const w = Math.max(0, Math.round(Number(ms) || 0));
+  const w = Math.max(0, Math.round((Number(ms) || 0) - (Number(se.lead) || 0)));
   if (w <= 0) { play(); return; }
   const id = setTimeout(play, w); if (Array.isArray(timers)) timers.push(id);
 };
@@ -113,18 +115,17 @@ const msbPreload = () => {
 //   info: { e, fx, hitMs, motionKind }。技は「カットインの帯 → 構え → 当たり」、KO は砕ける音、ガードは盾で受ける音
 const msbRowSe = (info, timers) => {
   const e = info && info.e; if (!e) return false;
-  if (e.ev === 'ko') { msbSe('ko', 0, timers); return true; }
+  if (e.ev === 'ko') { msbSe('ko', 160, timers); return true; } // 一瞬の無音 → 重い一撃
   if (e.ev === 'guard') { msbSe('guard', 0, timers); return true; }
   if (e.ev !== 'tech') return false;
   const fx = info.fx || {}; const k = MSB_KIND[msbKindOf(info.motionKind, e.kind, e.name)] || MSB_KIND.strike; const rank = Math.max(1, Number(fx.rank) || 1);
-  if (fx.cut > 0) msbSe('swosh', 0, timers);
-  if (rank >= 3 || fx.big) msbSe(k.cast, fx.cut || 0, timers);
   const at = Math.max(0, Number(info.hitMs) || 0);
+  if (fx.cut > 0) msbSe('cutRise', 0, timers); // カットイン: シュイーン
+  if (rank >= 4 && at - (fx.cut || 0) > 300) msbSe('bigRise', fx.cut || 0, timers); // 大技の構え: 溜めの上昇音
   if (!e.hit) return false; // はずれは今までの音(よけた)
   if (e.guarded) { msbSe('guard', at, timers); return true; }
-  const hs = k.hit; msbSe(hs[Math.min(hs.length - 1, Math.floor((rank - 1) / Math.max(1, Math.ceil(5 / hs.length))))], at, timers);
-  if (k === MSB_KIND.slash && rank >= 3) msbSe(hs[(rank + 1) % hs.length], at + 70, timers); // 2本目の刃
-  if (rank >= 5 || (fx.fin && rank >= 3)) msbSe('boom', at + 20, timers);
+  msbSe(k.hit[rank >= 3 ? 1 : 0], at, timers);
+  if (rank >= 5 || (fx.fin && rank >= 3)) msbSe('bigBoom', at + 10, timers); // 大技・強いとどめ: 爆発と地鳴り
   return true;
 };
 
@@ -298,7 +299,7 @@ const msbAxFx = (aid, { short, sm, kdMs, first } = {}) => {
         <i className="ring" style={{ width: 90, height: 90, marginLeft: -45, marginTop: -45, '--c': '#fb923c', '--bw': '5px', '--s': '3', '--at': `${kd + 30}ms`, '--d': '560ms' }}/>
       </div>
     );
-    return { cls: ` msb-on${noshk}`, layer, sounds: [['ignite', 0], ['boom', kd]] };
+    return { cls: ` msb-on${noshk}`, layer, sounds: [['kikiCharge', 0], ['kikiHit', kd]] };
   }
   const n = sm ? 12 : 18; const cols = ['#f472b6', '#fde047', '#67e8f9', '#a78bfa'];
   const dots = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + (i % 2) * 0.2; const r = (sm ? 80 : 110) + (i % 3) * 36; return <i key={`d${i}`} className="dot" style={{ left: '68%', top: '52%', '--c': cols[i % cols.length], '--dx': `${Math.round(Math.cos(a) * r)}px`, '--dy': `${Math.round(Math.sin(a) * r * 0.8)}px`, '--at': `${0.3 + (i % 5) * 0.07}s`, '--d': `${0.8 + (i % 4) * 0.12}s` }}/>; });
@@ -310,7 +311,7 @@ const msbAxFx = (aid, { short, sm, kdMs, first } = {}) => {
     </div>
     {dots}
   </React.Fragment>);
-  return { cls: ` msb-on${noshk}`, layer, sounds: first ? [['cheer', 0], ['magicHit', 380], ['cheer', 1400]] : [['cheer', 0], ['magicHit', 380]] };
+  return { cls: ` msb-on${noshk}`, layer, sounds: first ? [['cheer', 0], ['magicS', 1400]] : [['cheer', 0]] };
 };
 // カットインの音(msbAxFx の sounds)。消えたら、まだ鳴っていない音を捨てる
 function useMsbAxSound(list) {

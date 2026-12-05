@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3baf68cb0c1155e9
+// source-sha256: d2d5eb438c53b2a8
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8915,12 +8915,23 @@ const Audio_ = (() => {
     "audio/se-bt-punch.mp3": "1665e058142a",
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
-    "audio/se-ms-boom.mp3": "b362a108d763",
-    "audio/se-ms-cheer.mp3": "ccb06e3a947d",
-    "audio/se-ms-dark.mp3": "4d882dd46fdb",
-    "audio/se-ms-ignite.mp3": "4f0323df421f",
-    "audio/se-ms-splash.mp3": "93b257be1c8d",
-    "audio/se-ms-swosh.mp3": "d741752e2574",
+    "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
+    "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
+    "audio/se-ms-cheer.mp3": "674795f6861d",
+    "audio/se-ms-cut-rise.mp3": "3c1b180bb900",
+    "audio/se-ms-dark.mp3": "9c1bd2496818",
+    "audio/se-ms-fire.mp3": "aa27d8c3a136",
+    "audio/se-ms-kiki-charge.mp3": "efbad691f5f6",
+    "audio/se-ms-kiki-hit.mp3": "e7d872622471",
+    "audio/se-ms-ko.mp3": "e55d203c0d7e",
+    "audio/se-ms-magic-l.mp3": "30681b04401a",
+    "audio/se-ms-magic-s.mp3": "4a377f945170",
+    "audio/se-ms-slash-l.mp3": "6f7ea094393b",
+    "audio/se-ms-slash-s.mp3": "187b66145cc3",
+    "audio/se-ms-strike-l.mp3": "2b35673e98e5",
+    "audio/se-ms-strike-s.mp3": "5323808ea091",
+    "audio/se-ms-thunder.mp3": "89d64f5e9f81",
+    "audio/se-ms-water.mp3": "4370afbb690f",
     "audio/se-raid-bell.mp3": "e8fef734cfde",
     "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
     "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
@@ -251921,98 +251932,124 @@ const MSB_SHEETS = Object.freeze({
   }
 });
 const MSB_SE = Object.freeze({
-  jab: 'audio/se-bt-jab.mp3',
-  punch: 'audio/se-bt-punch.mp3',
-  swing: 'audio/se-bt-swing.mp3',
-  fireCast: 'audio/se-bt-fire-cast.mp3',
-  fireHit: 'audio/se-bt-fire-hit.mp3',
-  magicCast: 'audio/se-bt-magic-cast.mp3',
-  magicHit: 'audio/se-bt-magic-hit.mp3',
-  blade1: 'audio/se-bt-blade-1.mp3',
-  blade2: 'audio/se-bt-blade-2.mp3',
-  blade3: 'audio/se-bt-blade-3.mp3',
-  elecCharge: 'audio/se-bt-elec-charge.mp3',
-  thunder: 'audio/se-bt-thunder.mp3',
-  ko: 'audio/se-bt-ko.mp3',
-  guard: 'audio/se-bt-guard.mp3',
-  boom: 'audio/se-ms-boom.mp3',
-  ignite: 'audio/se-ms-ignite.mp3',
-  cheer: 'audio/se-ms-cheer.mp3',
-  swosh: 'audio/se-ms-swosh.mp3',
-  dark: 'audio/se-ms-dark.mp3',
-  splash: 'audio/se-ms-splash.mp3'
+  strikeS: {
+    src: 'audio/se-ms-strike-s.mp3'
+  },
+  strikeL: {
+    src: 'audio/se-ms-strike-l.mp3'
+  },
+  slashS: {
+    src: 'audio/se-ms-slash-s.mp3'
+  },
+  slashL: {
+    src: 'audio/se-ms-slash-l.mp3'
+  },
+  fire: {
+    src: 'audio/se-ms-fire.mp3'
+  },
+  thunder: {
+    src: 'audio/se-ms-thunder.mp3',
+    lead: 220
+  },
+  magicS: {
+    src: 'audio/se-ms-magic-s.mp3'
+  },
+  magicL: {
+    src: 'audio/se-ms-magic-l.mp3'
+  },
+  dark: {
+    src: 'audio/se-ms-dark.mp3'
+  },
+  water: {
+    src: 'audio/se-ms-water.mp3'
+  },
+  bigRise: {
+    src: 'audio/se-ms-big-rise.mp3'
+  },
+  bigBoom: {
+    src: 'audio/se-ms-big-boom.mp3'
+  },
+  cutRise: {
+    src: 'audio/se-ms-cut-rise.mp3'
+  },
+  cheer: {
+    src: 'audio/se-ms-cheer.mp3'
+  },
+  kikiCharge: {
+    src: 'audio/se-ms-kiki-charge.mp3'
+  },
+  kikiHit: {
+    src: 'audio/se-ms-kiki-hit.mp3'
+  },
+  ko: {
+    src: 'audio/se-ms-ko.mp3'
+  },
+  guard: {
+    src: 'audio/se-bt-guard.mp3'
+  }
 });
 const MSB_KIND = Object.freeze({
   strike: {
     s: 'toon-star',
     col: '#fb923c',
     c2: '#fde047',
-    cast: 'swing',
-    hit: ['jab', 'punch'],
+    hit: ['strikeS', 'strikeL'],
     p: 'burst'
   },
   slash: {
     s: 'slash-cyan',
     col: '#67e8f9',
     c2: '#e0f2fe',
-    cast: 'swing',
-    hit: ['blade1', 'blade2', 'blade3'],
+    hit: ['slashS', 'slashL'],
     p: 'burst'
   },
   fire: {
     s: 'flame-swirl',
     col: '#f97316',
     c2: '#fde047',
-    cast: 'fireCast',
-    hit: ['fireHit'],
+    hit: ['fire', 'fire'],
     p: 'rise'
   },
   thunder: {
     s: 'thunder-ball',
     col: '#fde047',
     c2: '#fff7cc',
-    cast: 'elecCharge',
-    hit: ['thunder'],
+    hit: ['thunder', 'thunder'],
     p: 'burst'
   },
   magic: {
     s: 'sparkle-cyan',
     col: '#67e8f9',
     c2: '#c4b5fd',
-    cast: 'magicCast',
-    hit: ['magicHit'],
+    hit: ['magicS', 'magicL'],
     p: 'burst'
   },
   pink: {
     s: 'sparkle-pink',
     col: '#f472b6',
     c2: '#fbcfe8',
-    cast: 'magicCast',
-    hit: ['magicHit'],
+    hit: ['magicS', 'magicL'],
     p: 'rise'
   },
   dark: {
     s: 'smoke-dark',
     col: '#a855f7',
     c2: '#e9d5ff',
-    cast: 'swosh',
-    hit: ['dark'],
+    hit: ['dark', 'dark'],
     p: 'burst'
   },
   water: {
     s: 'water-splash',
     col: '#38bdf8',
     c2: '#e0f2fe',
-    cast: 'swosh',
-    hit: ['splash'],
+    hit: ['water', 'water'],
     p: 'fall'
   },
   holy: {
     s: 'spark-rise',
     col: '#fde68a',
     c2: '#fffbeb',
-    cast: 'magicCast',
-    hit: ['magicHit', 'thunder'],
+    hit: ['magicL', 'magicL'],
     p: 'rise'
   }
 });
@@ -252063,14 +252100,15 @@ const msbKindOf = (motionKind, kind, name = '') => {
   return hue >= 15 && hue < 40 && /cast|gather/.test(body) ? 'fire' : 'strike';
 };
 const msbSe = (name, ms = 0, timers = null) => {
-  const src = MSB_SE[name];
-  if (!src) return;
+  const se = MSB_SE[name];
+  if (!se) return;
+  const src = se.src;
   const play = () => {
     try {
       if (typeof SuccessSound !== 'undefined' && SuccessSound && typeof SuccessSound.seFile === 'function') SuccessSound.seFile(src);
     } catch (_) {}
   };
-  const w = Math.max(0, Math.round(Number(ms) || 0));
+  const w = Math.max(0, Math.round((Number(ms) || 0) - (Number(se.lead) || 0)));
   if (w <= 0) {
     play();
     return;
@@ -252094,7 +252132,7 @@ const msbRowSe = (info, timers) => {
   const e = info && info.e;
   if (!e) return false;
   if (e.ev === 'ko') {
-    msbSe('ko', 0, timers);
+    msbSe('ko', 160, timers);
     return true;
   }
   if (e.ev === 'guard') {
@@ -252105,18 +252143,16 @@ const msbRowSe = (info, timers) => {
   const fx = info.fx || {};
   const k = MSB_KIND[msbKindOf(info.motionKind, e.kind, e.name)] || MSB_KIND.strike;
   const rank = Math.max(1, Number(fx.rank) || 1);
-  if (fx.cut > 0) msbSe('swosh', 0, timers);
-  if (rank >= 3 || fx.big) msbSe(k.cast, fx.cut || 0, timers);
   const at = Math.max(0, Number(info.hitMs) || 0);
+  if (fx.cut > 0) msbSe('cutRise', 0, timers);
+  if (rank >= 4 && at - (fx.cut || 0) > 300) msbSe('bigRise', fx.cut || 0, timers);
   if (!e.hit) return false;
   if (e.guarded) {
     msbSe('guard', at, timers);
     return true;
   }
-  const hs = k.hit;
-  msbSe(hs[Math.min(hs.length - 1, Math.floor((rank - 1) / Math.max(1, Math.ceil(5 / hs.length))))], at, timers);
-  if (k === MSB_KIND.slash && rank >= 3) msbSe(hs[(rank + 1) % hs.length], at + 70, timers);
-  if (rank >= 5 || fx.fin && rank >= 3) msbSe('boom', at + 20, timers);
+  msbSe(k.hit[rank >= 3 ? 1 : 0], at, timers);
+  if (rank >= 5 || fx.fin && rank >= 3) msbSe('bigBoom', at + 10, timers);
   return true;
 };
 function useMsbShake(key, lv, delay) {
@@ -252590,7 +252626,7 @@ const msbAxFx = (aid, {
     return {
       cls: ` msb-on${noshk}`,
       layer,
-      sounds: [['ignite', 0], ['boom', kd]]
+      sounds: [['kikiCharge', 0], ['kikiHit', kd]]
     };
   }
   const n = sm ? 12 : 18;
@@ -252647,7 +252683,7 @@ const msbAxFx = (aid, {
   return {
     cls: ` msb-on${noshk}`,
     layer,
-    sounds: first ? [['cheer', 0], ['magicHit', 380], ['cheer', 1400]] : [['cheer', 0], ['magicHit', 380]]
+    sounds: first ? [['cheer', 0], ['magicS', 1400]] : [['cheer', 0]]
   };
 };
 function useMsbAxSound(list) {

@@ -7,6 +7,7 @@
 //   動画の時刻とページの時計は、撮り始めに左上の白い四角を一瞬出して合わせる(モンヒロバトルの一新の道具と同じ)。
 //
 //   node tools/battle/monsuc-fx-renew-video.js           … 一新した版(音入り)
+//   node tools/battle/monsuc-fx-renew-video.js --v2      … 出力の名前に -v2 を付ける(社長「音がしょぼい」のあとの作り直し)
 //   node tools/battle/monsuc-fx-renew-video.js --before  … いまの版。合成音(Tone)は録れないので、録音のファイルの音(カットインの一部)だけ入る
 //   出力: docs/progress/monsuc-battle-fx-renew-2026-12-05/video/<場面>.mp4 と all.mp4(続けた1本・冒頭に字幕)。--before は before-*.mp4
 //   ゲームのコード・数字・保存データには触れない(見るだけ。localStorage も読むだけ)
@@ -18,6 +19,7 @@ const OUT = path.join(ROOT, 'docs/progress/monsuc-battle-fx-renew-2026-12-05/vid
 const PORT = 8974;
 const BEFORE = process.argv.includes('--before');
 const PREFIX = BEFORE ? 'before-' : '';
+const SUF = process.argv.includes('--v2') ? '-v2' : ''; // v2(社長「音がしょぼい」→ 重ねた音)は <場面>-v2.mp4・all-v2.mp4
 // 撮る場面。type: row(試合の1行)/ fin(とどめ → KO → 勝ち)/ cut(助手のカットイン)。
 //   a: 自分の子(種族・技)・b: 相手・want: 撮る行の技 id(fin は何でもよい)・far: 間合いが中より遠い行を選ぶ(弾の筋が出る)
 const SCENES = [
@@ -159,8 +161,10 @@ const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error
         if (sc.type === 'fin') {
           const ms1 = await page.evaluate(([id, p]) => window.__msStepMs(id, p), [sc.id, p0 + 1]);
           await page.evaluate(([s, p]) => window.__msShow(s, { pos: p }), [sc, p0 + 1]); await page.waitForTimeout(ms1 + 900);
-          await page.evaluate(([s, p]) => window.__msShow(s, { pos: p, ended: true }), [sc, p0 + 1]); await page.waitForTimeout(2200);
-          total += ms1 + 900 + 2200;
+          // 勝ちの判と同時に、大会で実際に鳴る勝ちのジングル(曲 monsuc_win・BGM の音量に合わせて -4 dB)
+          await page.evaluate(([s, p]) => { window.__msShow(s, { pos: p, ended: true }); window.__msLog.push({ src: 'audio/bgm-monsuc-win.mp3', db: -4, at: performance.timeOrigin + performance.now() }); }, [sc, p0 + 1]);
+          await page.waitForTimeout(3400);
+          total += ms1 + 900 + 3400;
         }
         if (!BEFORE) {
           const n = await page.evaluate(() => document.querySelectorAll('[data-msb-hit],[data-msb-ko]').length);
@@ -194,7 +198,7 @@ const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error
     const start = ev.at / 1000 + offset - PRE;
     const dur = ev.total / 1000 + PRE + POST;
     const sounds = ev.se.map((s) => ({ file: path.join(ROOT, 'monster-hero', s.src), db: s.db || 0, t: Math.max(0, s.at / 1000 + offset - start) })).filter((s) => fs.existsSync(s.file) && s.t < dur);
-    const file = path.join(OUT, `${PREFIX}${ev.id}.mp4`);
+    const file = path.join(OUT, `${PREFIX}${ev.id}${SUF}.mp4`);
     const inputs = ['-ss', start.toFixed(3), '-t', dur.toFixed(3), '-i', webm];
     sounds.forEach((s) => inputs.push('-i', s.file));
     const fl = [`[0:v]fps=30,drawbox=x=0:y=0:w=28:h=28:color=0x221a44:t=fill,format=yuv420p[v]`];
@@ -216,7 +220,7 @@ const ff = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '128k', title]);
     parts.push(title, c.file, c.file);
   });
-  const all = path.join(OUT, `${PREFIX}all.mp4`);
+  const all = path.join(OUT, `${PREFIX}all${SUF}.mp4`);
   const cin = []; parts.forEach((p) => cin.push('-i', p));
   const cf = parts.map((_, i) => `[${i}:v][${i}:a]`).join('') + `concat=n=${parts.length}:v=1:a=1[v][a]`;
   ff([...cin, '-filter_complex', cf, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', all]);
