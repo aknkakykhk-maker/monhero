@@ -71,3 +71,28 @@
 
 - 変えていない物: 読める出来事・数・タブの中身・押した先(`data-msx-dex-tab`・`data-msx-dex-row`・`data-msx-dex-ch`・`data-msx-dex-back`)・保存(`mh_monsuc_event_seen_v1`)
 - 確かめ表: §0b-1 ✓(本当の一覧。読める/まだ を形で分けた)・3 ✓・4 ✓・5 ✓・6 ✓・7 ✓・8 ✓・§14 ✓(窓は前のまま・足の閉じる1つ)・§15-1 ✓(折れが無くなった。前は scanTextWrap が NG)・4 ✓ 札 48px・5 ✓ 13/11
+
+## 3. 大会の受付(`56-monhero-success-r3-cup.jsx`・見た目は `56-monhero-success-css.jsx`)
+
+撮り方: `SHOT_DIR=<フォルダ> ONLY=C1,C1w,K1 SHOT_SIZES=base,s320 node tools/success/success-r3-shoot.js`
+
+| | 390×844 | 320×568 |
+| --- | --- | --- |
+| 今月の受付 前 | ![](C/cup-before-390x844.png) | ![](C/cup-before-320x568.png) |
+| 今月の受付 後 | ![](C/cup-after-390x844.png) | ![](C/cup-after-320x568.png) |
+| 大会の詳細 前 | ![](C/cup-detail-before-390x844.png) | ![](C/cup-detail-before-320x568.png) |
+| 大会の詳細 後 | ![](C/cup-detail-after-390x844.png) | ![](C/cup-detail-after-320x568.png) |
+| 期末の大会 前 | ![](C/cup-final-before-390x844.png) | ![](C/cup-final-before-320x568.png) |
+| 期末の大会 後 | ![](C/cup-final-after-390x844.png) | ![](C/cup-final-after-320x568.png) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 場面の名札「🏆 大会の受付」 | 「大会の受付」 | §0b-5 |
+| 下の説明の帯(札の枠 + 桃の見出し「出ると」「今日は」+ 2行) | 枠をやめた注の1行(11px・文は前のまま) | §0b-6・7 |
+| 大会の札は押すと詳細が開くのに、形で分からない | 右下の角の印(出られない札・先の月の札は灰の印) | §3-4 |
+| 賞品の小窓の「押すと消えます」 | 消した(押すと消えるのは前のまま) | §0b-8 |
+| 賞品の名前が 9.5px・320 幅で「修行チケッ/ト」と折れる | 10px・1行。320 幅は3列 | §5・§9 |
+
+- 変えていない物: 押した先(札 → 詳細・参加の確認、「はい」「キャンセル」「閉じる」「出場 ▶」)・出られる条件・賞金・賞品・検査の目印(`data-msx-r3-cup`・`data-msx-r3-pre-card`・`data-msx-r3-yes`・`data-msx-r3-close`)
+- 確かめ表: §0b-5 ✓・6 ✓・7 ✓・8 ✓・§3-4 ✓・§15-1 ✓(前は scanTextWrap が NG)・5 ✓(9.5px をやめた)。大会の札の絵(🏆🛡️🔭)は大会の種類の印として残した(大会ごとの絵が無い)
+- 320×568 の期末の大会: 注の1行は本文を送ると見える(前の札も同じ位置で、最初は見えていなかった)
