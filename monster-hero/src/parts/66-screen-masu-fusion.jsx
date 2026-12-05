@@ -139,9 +139,11 @@ function MasuFusionScreen({
         return (
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
             <ScreenHead title="合体・副を選ぶ" accent="text-violet-400" backLabel="主を選ぶへ戻る"
-              onBack={()=>{setFusionMainId(null); setFusionSubId(null); setFusionSubIds([]); setFusionStep('main');}}
-              note={`「${main.name}」に絆経験値を渡す「副」をタップして選択／解除してください`}/>
-            <div className="shrink-0 mb-2 rounded-2xl border border-violet-400/60 bg-violet-950/50 p-3">
+              onBack={()=>{setFusionMainId(null); setFusionSubId(null); setFusionSubIds([]); setFusionStep('main');}}/>
+            {/* 2026-12-06 r1206-003: 見出しの下の2行の補足をやめ、神殿の絵の帯の左に「主」を立たせて、何を選ぶかは石の札に1行。下の紫の枠は石のふちに */}
+            <TempleBand mon={<DyedMonsterImage baseId={main.baseId} src={ALL_PLAYER_MONSTERS[main.baseId]?.imgUrl||ALL_PLAYER_MONSTERS[main.baseId]?.iconUrl} alt={main.name} masuColors={getMasuColors(main)}/>}
+              plate={<span style={{whiteSpace:'normal',display:'inline'}}>「<b>{main.name}</b>」に絆経験値を渡す「副」を選ぶ</span>}/>
+            <div className="shrink-0 mb-2 rounded-2xl border border-[#e9dfc3]/40 bg-slate-950 p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="text-[13px] font-black text-white">副 <span className="text-violet-300">{selectedSubs.length}体</span>選択中</div>
                 {selectedSubs.length>0&&<button onClick={()=>{setFusionSubId(null); setFusionSubIds([]);}} className="shrink-0 min-h-[44px] px-4 rounded-xl border border-white/15 bg-slate-900 text-[11px] font-black text-slate-200 active:scale-95">全て解除</button>}

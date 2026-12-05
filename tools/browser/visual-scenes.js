@@ -314,6 +314,10 @@ const SCENES = [
   // 神殿の中の画面(2026-12-06 r1206-003)。既定では撮らない(--only で名指し)。板の字は「題 + 1行」なので題の後ろの空白まで合わせる
   ...[['regen', '再生'], ['fusion', '合体'], ['rebirth', '限界突破'], ['transcend', '超越'], ['soul', '魂格進化'], ['offering', 'お布施'], ['reincarnate', '転生'], ['donation', '寄付']]
     .map(([id, label]) => ({ id: `temple-${id}`, area: 'HOME', name: `神殿 → ${label}`, group: 'inner', go: via([/^神殿$/, new RegExp(`^${label} `)]) })),
+  // 選んだ後の画面(SHOT_MASU=1 で撮る。マスモンの名前は visual-shoot.js の SHOT_MASU と同じ)
+  { id: 'temple-regen-detail', area: 'HOME', name: '神殿 → 再生 → 再生詳細', group: 'inner', go: via([/^神殿$/, /^再生 /, /^モッチーの再生詳細を見る$/]) },
+  { id: 'temple-offering-detail', area: 'HOME', name: '神殿 → お布施 → 量を決める', group: 'inner', go: via([/^神殿$/, /^お布施 /, /ゴーレム/]) },
+  { id: 'temple-fusion-sub', area: 'HOME', name: '神殿 → 合体 → 副を選ぶ', group: 'inner', go: via([/^神殿$/, /^合体 /, /ゴーレム/]) },
   // ---- マーケット ----
   { id: 'market', area: 'マーケット', name: 'マーケット', go: via([/^マーケット$/]) },
   { id: 'market-diamond', area: 'マーケット', name: 'ダイヤショップ', go: via([/^マーケット$/, /^ダイヤショップ$/]) },

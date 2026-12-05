@@ -32,7 +32,24 @@ function MasuRegenerationDetailScreen({
   executeMasuRegeneration, gold, onBackToBaseSelect, regenerationProcessing, regenerationSelectedId,
   regenerationUsed, renderDetailSectionLabel, renderMonsterDetailInfo,
 }) {
-const cost=regenerationUsed?REGENERATION_COST:0;const selectedBase=regenerationSelectedId?ALL_PLAYER_MONSTERS[regenerationSelectedId]:null;if(!selectedBase)return null;return <div data-mh-screen className={SCREEN_SHELL_CLASS}><ScreenHead title="再生詳細" accent="text-violet-300" onBack={onBackToBaseSelect} backLabel="ベースモン選択へ戻る" disabled={regenerationProcessing}/><div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}><h2 className="text-center text-xl font-black text-white">{selectedBase.name}</h2><img src={selectedBase.iconUrl} alt={selectedBase.name} className="w-32 h-32 max-w-full mx-auto object-contain"/><section className="space-y-2" aria-label={`${selectedBase.name}の基礎性能`}>{renderDetailSectionLabel('ベースモンの性能', '再生前の正式な基礎値です')}{renderMonsterDetailInfo(selectedBase)}</section></div><div className={`${SCREEN_FOOTER_CLASS} w-full max-w-md mx-auto space-y-2`}><section className="rounded-xl border border-amber-400/60 bg-amber-950/30 px-3 py-2" aria-label="再生に必要な情報"><div className="flex items-baseline justify-between gap-2 whitespace-nowrap"><span className="text-[12px] text-slate-300">必要ダイヤ <b className={gold>=cost?"text-amber-300":"text-red-400"}>{cost===0?'初回無料':cost.toLocaleString()}</b></span><span className="min-w-0 truncate text-[10px] text-slate-400">所持ダイヤ {gold.toLocaleString()}</span></div></section><button disabled={gold<cost||regenerationProcessing} onClick={executeMasuRegeneration} className="mh-button mh-button-primary w-full min-h-[52px] rounded-2xl text-sm font-black active:scale-[.98] disabled:opacity-30">{regenerationProcessing?'再生中…':gold<cost?'ダイヤが不足しています':`${selectedBase.name}を再生する`}</button></div></div>;
+// 2026-12-06 r1206-003 社長「中に入った画面はまだしょぼい表示なんだね」: 128px の小さな絵と見出しの名前だけだったのを、
+// 神殿の絵の上にモンスターを全身で大きく立たせ(主役)、名前は絵の下の石の札に。費用は石の札1行・決めるボタンは金の板。
+// 押した先(executeMasuRegeneration)・費用の値・性能の表(renderMonsterDetailInfo)は前と同じ
+const cost=regenerationUsed?REGENERATION_COST:0;const selectedBase=regenerationSelectedId?ALL_PLAYER_MONSTERS[regenerationSelectedId]:null;if(!selectedBase)return null;
+return <div data-mh-screen className={SCREEN_SHELL_CLASS}>
+  <ScreenHead title="再生詳細" accent="text-violet-300" onBack={onBackToBaseSelect} backLabel="ベースモン選択へ戻る" disabled={regenerationProcessing}/>
+  <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
+    <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className="stage w-full max-w-md mx-auto" data-temple-hero>
+      <img className="mhp-hero-mon" src={selectedBase.imgUrl||selectedBase.iconUrl} alt={selectedBase.name} draggable={false}/>
+      <div className="mhp-hero-plate"><b>{selectedBase.name}</b></div>
+    </PlaceHero>
+    <section className="space-y-2" aria-label={`${selectedBase.name}の基礎性能`}>{renderDetailSectionLabel('ベースモンの性能', '再生前の正式な基礎値です')}{renderMonsterDetailInfo(selectedBase)}</section>
+  </div>
+  <div className={`${SCREEN_FOOTER_CLASS} w-full max-w-md mx-auto space-y-2`}>
+    <section className="mhp-plate-row" aria-label="再生に必要な情報"><span>必要ダイヤ <b className={gold>=cost?'':'is-short'}>{cost===0?'初回無料':cost.toLocaleString()}</b></span><span>所持 <Gem size={12} aria-hidden="true"/><b>{gold.toLocaleString()}</b></span></section>
+    <PlateButton wide disabled={gold<cost||regenerationProcessing} onClick={executeMasuRegeneration} className="w-full">{regenerationProcessing?'再生中…':gold<cost?'ダイヤが不足しています':`${selectedBase.name}を再生する`}</PlateButton>
+  </div>
+</div>;
 }
 
 function MasuDonationScreen({

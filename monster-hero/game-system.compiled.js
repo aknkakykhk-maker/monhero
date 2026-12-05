@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 47460b1f91508238
+// source-sha256: 422cfd5e8ffde68d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -72823,13 +72823,17 @@ const PlaceCard = ({
 }, sub) : null);
 const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
 const TempleBand = ({
-  plate = null
+  plate = null,
+  mon = null
 }) => React.createElement(PlaceHero, {
   src: TEMPLE_SCENE_SRC,
   pos: "50% 45%",
-  className: "band w-full max-w-md mx-auto",
+  className: `band${mon ? ' has-mon' : ''} w-full max-w-md mx-auto`,
   "data-temple-hero": true
-}, plate ? React.createElement("div", {
+}, mon ? React.createElement("span", {
+  className: "mhp-band-mon",
+  "aria-hidden": "true"
+}, mon) : null, plate ? React.createElement("div", {
   className: "mhp-hero-plate"
 }, plate) : null);
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
@@ -72863,6 +72867,20 @@ const PLACE_ROOM_CSS = `
   .mh-market-buybtn { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #92400e; transition: transform 60ms ease-out, box-shadow 60ms ease-out; }
   .mh-market-buybtn.psyche { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #701a75; }
   .mh-market-buybtn:enabled:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 #0000001f, 0 1px 0 #92400e; }
+  /* 選んだ後の画面の主役: 場所の絵の上にモンスターを全身で立たせる(.stage・帯の左 .mhp-band-mon)・費用の石の札(.mhp-plate-row) */
+  .mhp-hero.stage { height: clamp(180px, 34vh, 300px); }
+  .mhp-hero > img.mhp-hero-mon { position: absolute; left: 50%; bottom: 44px; width: auto; max-width: 80%; height: calc(100% - 56px); transform: translateX(-50%); object-fit: contain; object-position: 50% 100%; }
+  .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+  .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
+  .mhp-hero.band.has-mon .mhp-hero-plate { left: 34%; flex-direction: column; align-items: flex-start; gap: 0; bottom: 50%; transform: translateY(50%); }
+  @media (orientation: portrait) and (max-height: 640px) { .mhp-hero.band .mhp-band-mon { display: none; } .mhp-hero.band.has-mon .mhp-hero-plate { flex-direction: row; gap: 4px 12px; transform: none; } }
+  @media (orientation: landscape) and (max-height: 600px) { .mhp-hero.band:has(.mhp-hero-plate) .mhp-band-mon { display: none; } .mhp-hero.band.has-mon .mhp-hero-plate { flex-direction: row; gap: 4px 12px; transform: none; } }
+  .mhp-plate-row { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; box-sizing: border-box; min-height: 36px; padding: 4px 12px;
+    border: 2px solid #fbf6e3; border-radius: 12px; background: #e9dfc3; color: #2c2413; box-shadow: 0 3px 0 #75663f;
+    font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mhp-plate-row b { font-size: 13px; font-weight: 900; }
+  .mhp-plate-row .is-short { color: #b91c1c; }
+  .mhp-plate-row > span { display: inline-flex; align-items: center; gap: 4px; }
   .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
   .mh-temple-card.is-on,
   .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
@@ -83056,32 +83074,36 @@ function MasuRegenerationDetailScreen({
     disabled: regenerationProcessing
   }), React.createElement("div", {
     className: `${SCREEN_LIST_CLASS} space-y-2 pb-3`
-  }, React.createElement("h2", {
-    className: "text-center text-xl font-black text-white"
-  }, selectedBase.name), React.createElement("img", {
-    src: selectedBase.iconUrl,
+  }, React.createElement(PlaceHero, {
+    src: TEMPLE_SCENE_SRC,
+    pos: "50% 70%",
+    className: "stage w-full max-w-md mx-auto",
+    "data-temple-hero": true
+  }, React.createElement("img", {
+    className: "mhp-hero-mon",
+    src: selectedBase.imgUrl || selectedBase.iconUrl,
     alt: selectedBase.name,
-    className: "w-32 h-32 max-w-full mx-auto object-contain"
-  }), React.createElement("section", {
+    draggable: false
+  }), React.createElement("div", {
+    className: "mhp-hero-plate"
+  }, React.createElement("b", null, selectedBase.name))), React.createElement("section", {
     className: "space-y-2",
     "aria-label": `${selectedBase.name}の基礎性能`
   }, renderDetailSectionLabel('ベースモンの性能', '再生前の正式な基礎値です'), renderMonsterDetailInfo(selectedBase))), React.createElement("div", {
     className: `${SCREEN_FOOTER_CLASS} w-full max-w-md mx-auto space-y-2`
   }, React.createElement("section", {
-    className: "rounded-xl border border-amber-400/60 bg-amber-950/30 px-3 py-2",
+    className: "mhp-plate-row",
     "aria-label": "再生に必要な情報"
-  }, React.createElement("div", {
-    className: "flex items-baseline justify-between gap-2 whitespace-nowrap"
-  }, React.createElement("span", {
-    className: "text-[12px] text-slate-300"
-  }, "必要ダイヤ ", React.createElement("b", {
-    className: gold >= cost ? "text-amber-300" : "text-red-400"
-  }, cost === 0 ? '初回無料' : cost.toLocaleString())), React.createElement("span", {
-    className: "min-w-0 truncate text-[10px] text-slate-400"
-  }, "所持ダイヤ ", gold.toLocaleString()))), React.createElement("button", {
+  }, React.createElement("span", null, "必要ダイヤ ", React.createElement("b", {
+    className: gold >= cost ? '' : 'is-short'
+  }, cost === 0 ? '初回無料' : cost.toLocaleString())), React.createElement("span", null, "所持 ", React.createElement(Gem, {
+    size: 12,
+    "aria-hidden": "true"
+  }), React.createElement("b", null, gold.toLocaleString()))), React.createElement(PlateButton, {
+    wide: true,
     disabled: gold < cost || regenerationProcessing,
     onClick: executeMasuRegeneration,
-    className: "mh-button mh-button-primary w-full min-h-[52px] rounded-2xl text-sm font-black active:scale-[.98] disabled:opacity-30"
+    className: "w-full"
   }, regenerationProcessing ? '再生中…' : gold < cost ? 'ダイヤが不足しています' : `${selectedBase.name}を再生する`)));
 }
 function MasuDonationScreen({
@@ -85025,28 +85047,15 @@ function MasuOfferingScreen({
     disabled: busy || !!fx
   }), React.createElement("div", {
     className: `${SCREEN_LIST_CLASS} space-y-3 pb-2`
-  }, React.createElement("div", {
-    className: "flex items-center gap-3 mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3"
-  }, React.createElement("div", {
-    className: "relative w-16 h-16 shrink-0 rounded-full overflow-hidden"
-  }, React.createElement(DyedMonsterImage, {
-    baseId: selected.baseId,
-    src: base?.iconUrl,
-    alt: selected.name,
-    masuColors: getMasuColors(selected),
-    className: "w-full h-full object-cover"
-  }), React.createElement(RebirthStars, {
-    count: selected.rebirthCount,
-    className: "mh-rebirth-stars-overlay"
-  })), React.createElement("div", {
-    className: "min-w-0 flex-1"
-  }, React.createElement("b", {
-    className: "block truncate"
-  }, selected.name), React.createElement("div", {
-    className: "text-pink-300 text-xs font-black"
-  }, "絆Lv.", lvl.level, " / 上限Lv.", normalized.levelCap), React.createElement("div", {
-    className: "text-[10px] font-bold text-slate-400"
-  }, "限界突破 ", normalized.rebirthCount, "回 ・ 転生 ", normalized.reincarnateCount, "回"))), React.createElement("div", {
+  }, React.createElement(TempleBand, {
+    mon: React.createElement(DyedMonsterImage, {
+      baseId: selected.baseId,
+      src: base?.imgUrl || base?.iconUrl,
+      alt: selected.name,
+      masuColors: getMasuColors(selected)
+    }),
+    plate: React.createElement(React.Fragment, null, React.createElement("span", null, React.createElement("b", null, selected.name)), React.createElement("span", null, "絆Lv.", React.createElement("b", null, lvl.level), " / 上限Lv.", normalized.levelCap), React.createElement("span", null, "限界突破 ", normalized.rebirthCount, "回 ・ 転生 ", normalized.reincarnateCount, "回"))
+  }), React.createElement("div", {
     className: "grid grid-cols-2 gap-2"
   }, React.createElement("div", {
     className: SCREEN_PANEL_FLAT_CLASS
@@ -87486,10 +87495,22 @@ function MasuFusionScreen({
         setFusionSubId(null);
         setFusionSubIds([]);
         setFusionStep('main');
-      },
-      note: `「${main.name}」に絆経験値を渡す「副」をタップして選択／解除してください`
+      }
+    }), React.createElement(TempleBand, {
+      mon: React.createElement(DyedMonsterImage, {
+        baseId: main.baseId,
+        src: ALL_PLAYER_MONSTERS[main.baseId]?.imgUrl || ALL_PLAYER_MONSTERS[main.baseId]?.iconUrl,
+        alt: main.name,
+        masuColors: getMasuColors(main)
+      }),
+      plate: React.createElement("span", {
+        style: {
+          whiteSpace: 'normal',
+          display: 'inline'
+        }
+      }, "「", React.createElement("b", null, main.name), "」に絆経験値を渡す「副」を選ぶ")
     }), React.createElement("div", {
-      className: "shrink-0 mb-2 rounded-2xl border border-violet-400/60 bg-violet-950/50 p-3"
+      className: "shrink-0 mb-2 rounded-2xl border border-[#e9dfc3]/40 bg-slate-950 p-3"
     }, React.createElement("div", {
       className: "flex items-center justify-between gap-2"
     }, React.createElement("div", {
