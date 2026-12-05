@@ -1,0 +1,98 @@
+[
+ {
+  "row": "3-1-2",
+  "amb": "snowMorning",
+  "bgm": null,
+  "dbAmb": null,
+  "dbSe": null,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-2b",
+  "amb": "snowMorning",
+  "bgm": null,
+  "dbAmb": -31,
+  "dbSe": -65,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-2c",
+  "amb": "snowMorning",
+  "bgm": null,
+  "dbAmb": -32,
+  "dbSe": -49,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-2d",
+  "amb": "snowMorning",
+  "bgm": null,
+  "dbAmb": -29,
+  "dbSe": -113,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-3",
+  "amb": "snowMorning",
+  "bgm": null,
+  "dbAmb": -36,
+  "dbSe": -35,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-4",
+  "amb": "none",
+  "bgm": "nv_forgotten_tombs",
+  "dbAmb": -34,
+  "dbSe": null,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-4",
+  "amb": "none",
+  "bgm": "nv_forgotten_tombs",
+  "dbAmb": null,
+  "dbSe": null,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-4b",
+  "amb": "snowMorning",
+  "bgm": "nv_forgotten_tombs",
+  "dbAmb": -34,
+  "dbSe": -58,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-5",
+  "amb": "snowMorning",
+  "bgm": "nv_forgotten_tombs",
+  "dbAmb": -36,
+  "dbSe": -55,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-6",
+  "amb": "snowMorning",
+  "bgm": "nv_forgotten_tombs",
+  "dbAmb": -32,
+  "dbSe": null,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-7",
+  "amb": "snowMorning",
+  "bgm": "nv_forgotten_tombs",
+  "dbAmb": -35,
+  "dbSe": -59,
+  "dbClock": null
+ },
+ {
+  "row": "3-1-7b",
+  "amb": "snowMorning",
+  "bgm": "nv_forgotten_tombs",
+  "dbAmb": -33,
+  "dbSe": -46,
+  "dbClock": null
+ }
+]
