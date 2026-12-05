@@ -328,7 +328,13 @@ const SCENES = [
     .map(([id, label]) => ({ id: `market-${id}`, area: 'マーケット', name: label, group: 'inner', go: via([/^マーケット$/, new RegExp(`^${label}$`)]) })),
   // ---- カードバトル(モンヒロバトル) ----
   { id: 'battle-menu', area: 'カードバトル', name: 'モンヒロバトル(仕組みを選ぶ)', go: homeBtn('モンヒロバトル') },
-  { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: then(homeBtn('モンヒロバトル'), [/^クラシックバトルの詳しいルール$/]) },
+  { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: async (s) => {
+    // 入口の「? ルール」は小ボタン(aria-label が「…の詳しいルール」)。字で探すと3つとも「ルール」なので目印で押す(2026-12-06 束4)
+    if (!(await homeBtn('モンヒロバトル')(s))) return false;
+    const ok = await s.page.evaluate(() => { const b = document.querySelector('[data-battle-system-info="systemClassic"]'); if (b && !b.disabled) b.click(); return !!b && !b.disabled; });
+    await s.wait(900);
+    return ok;
+  } },
   { id: 'battle-classic', area: 'カードバトル', name: 'クラシック(モード選択)', go: battleSystem('systemClassic') },
   { id: 'battle-quick', area: 'カードバトル', name: 'クイックモード(難易度)', go: battleSystem('systemQuick') },
   { id: 'battle-ranking', area: 'カードバトル', name: 'ランキング', go: then(homeBtn('モンヒロバトル'), [/ランキング$/]) },

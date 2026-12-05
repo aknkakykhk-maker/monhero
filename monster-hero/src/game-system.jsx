@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 70c451ea851b0c8f
+// generated-sha256: 23f21a3248b4c5f1
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -177685,31 +177685,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       })()}
 
       {/* モードの説明(タブ横の「？」) */}
+      {/* 詳しいルールの窓(仕組み・モード共通)。共通の窓 ModalSheet に載せた(2026-12-06 束4 r1206-007):
+          見出しの絵文字・項目ごとの絵文字の丸と札・上と下の2つの「閉じる」をやめ、見出し(モードの色の線)+ 本文を細い線で区切る */}
       {modeInfoId&&(()=>{const mode=battleInfoById(modeInfoId);return(
-        <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex:60000}} role="dialog" aria-modal="true" aria-label={`${mode.label}の説明`}>
-          <div className="w-full max-w-sm rounded-3xl border-2 bg-slate-950 flex flex-col" style={{borderColor:mode.color,maxHeight:'86vh'}}>
-            <div className="shrink-0 flex items-center gap-2 p-4 border-b border-white/10">
-              <span className="text-2xl">{mode.emoji}</span>
-              {/* 見出し・説明は「…」で切らず、言葉の切れ目で折る(320で「クラシックバトルと…」「モン/スター」になっていた。ダメダシ見回り 10/26 #6) */}
-              <div className="flex-1 min-w-0"><h3 className="text-base font-black leading-tight" style={{color:mode.color,...JA_LABEL_STYLE}}>{jaWrap(`${mode.label}とは？`)}</h3><p className="text-[10px] text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(mode.tagline)}</p></div>
-              <button onClick={()=>setModeInfoId(null)} className="mh-hit-expand relative shrink-0 px-3 py-2 bg-white/10 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button>
-            </div>
-            <div className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 space-y-2.5">
-              {mode.points.map(([icon,title,text])=>(
-                <div key={title} className="rounded-2xl bg-black/50 border px-3 py-2 flex items-start gap-2.5" style={{borderColor:`${mode.color}44`}}>
-                  <span className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-base" style={{backgroundColor:`${mode.color}22`}}>{icon}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-black" style={{color:mode.color,...JA_LABEL_STYLE}}>{jaWrap(title)}</div>
-                    <div className="text-[11px] text-slate-300 leading-relaxed mt-0.5" style={JA_WRAP_STYLE}>{jaWrap(text)}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="shrink-0 p-4 pt-2" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-              <button onClick={()=>setModeInfoId(null)} className="w-full min-h-[48px] rounded-2xl font-black text-sm text-black active:scale-[.98]" style={{backgroundColor:mode.color}}>閉じる</button>
-            </div>
-          </div>
-        </div>);})()}
+        <ModalSheet label={`${mode.label}の説明`} rim={mode.color} onClose={()=>setModeInfoId(null)} dataProps={{'data-battle-rule-sheet':modeInfoId}}
+          title={<span style={{color:mode.color,...JA_LABEL_STYLE}}>{jaWrap(`${mode.label}とは？`)}</span>}>
+          {mode.tagline&&<p className="text-[11px] font-bold leading-relaxed text-slate-400 text-center" style={JA_LABEL_STYLE}>{jaWrap(mode.tagline)}</p>}
+          <ol className="mt-2">
+            {mode.points.map(([,title,text])=>(
+              <li key={title} data-battle-rule-point className="border-t border-white/10 py-3 first:border-t-0">
+                <div className="flex items-center gap-2 text-[13px] font-black leading-snug" style={{color:mode.color,...JA_LABEL_STYLE}}>
+                  <span aria-hidden="true" className="h-4 w-1 shrink-0 rounded-full" style={{backgroundColor:mode.color}}/>{jaWrap(title)}</div>
+                <p className="mt-1 text-[13px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{jaWrap(text)}</p>
+              </li>
+            ))}
+          </ol>
+        </ModalSheet>);})()}
       {gameState==='UPGRADE_SKILL'&&(
         <UpgradeSkillScreen
           canRecoverGutsWithPoint={canRecoverGutsWithPoint} continueAfterUniqueUpgrade={continueAfterUniqueUpgrade}
