@@ -271,7 +271,7 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
         <div className="big">🔥 一撃入魂</div>
       </div>
       <span className="dots" aria-hidden="true">……</span>
-      <div className="bub">一撃だけ、でつ{!(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? <small>{kCut}</small> : null}{firstLine ? <small>{firstLine}</small> : null}<small>上がる能力すべての伸び ×{mul}</small></div>
+      <div className="bub">一撃だけ、でつ{!(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? <small>{kCut}</small> : null}{firstLine ? <small>{firstLine}</small> : null}<small>上がる能力全ての伸び ×{mul}</small></div>
     </div>);
   }
   const st = msxAxStage(s);

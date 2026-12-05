@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 895ba298ed568e3a
+// source-sha256: db354192b01e86e0
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -249727,7 +249727,7 @@ function MsxAxCutin({
       "aria-hidden": "true"
     }, "……"), React.createElement("div", {
       className: "bub"
-    }, "一撃だけ、でつ", !(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? React.createElement("small", null, kCut) : null, firstLine ? React.createElement("small", null, firstLine) : null, React.createElement("small", null, "上がる能力すべての伸び ×", mul)));
+    }, "一撃だけ、でつ", !(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? React.createElement("small", null, kCut) : null, firstLine ? React.createElement("small", null, firstLine) : null, React.createElement("small", null, "上がる能力全ての伸び ×", mul)));
   }
   const st = msxAxStage(s);
   const cnt = s.ax3 && Number.isFinite(Number(s.ax3.n)) ? Number(s.ax3.n) : 1;
