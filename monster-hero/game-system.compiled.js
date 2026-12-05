@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b697af5f6d5d8a44
+// source-sha256: 4ae9a65454496a56
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -79008,15 +79008,15 @@ function RhythmAchievementPanel({
     "data-rhythm-achievements": who,
     className: `${SCREEN_PANEL_FLAT_CLASS} mb-3`
   }, React.createElement("b", {
-    className: "block text-[12px] font-black text-amber-100"
+    className: "block text-[13px] font-black text-amber-100"
   }, "モンヒロビートの実績"), React.createElement("small", {
-    className: "mb-2 block text-[9px] font-bold text-slate-400"
-  }, "難易度ごとに、曲をいくつ達成したか（分母は、その難易度がある曲の数）"), React.createElement("div", {
+    className: "mb-2 block text-[10px] font-bold text-slate-400"
+  }, "難易度ごとの達成した曲の数"), React.createElement("div", {
     className: "grid grid-cols-[auto_repeat(4,minmax(0,1fr))] items-center gap-x-1 gap-y-1 text-center"
   }, React.createElement("span", null), heads.map(([t, c]) => React.createElement("span", {
     key: t.join(''),
     "data-rhythm-achievement-head": true,
-    className: `text-[9px] font-black leading-tight ${c}`
+    className: `text-[10px] font-black leading-tight ${c}`
   }, t.map(line => React.createElement("span", {
     key: line,
     className: "block whitespace-nowrap"
@@ -79024,12 +79024,12 @@ function RhythmAchievementPanel({
     key: r.d
   }, React.createElement("b", {
     "data-rhythm-achievement-row": r.d,
-    className: "pr-1 text-left text-[10px] font-black text-white"
+    className: "pr-1 text-left text-[11px] font-black text-white"
   }, r.d), [r.clear, r.fc, r.ae, r.am].map((n, i) => React.createElement("span", {
     key: i,
     className: `rounded-lg bg-black/30 py-1 text-[11px] font-black tabular-nums ${n >= r.total ? 'text-amber-200' : n > 0 ? 'text-white' : 'text-slate-500'}`
   }, n, React.createElement("span", {
-    className: "text-[8px] font-bold text-slate-400"
+    className: "text-[10px] font-bold text-slate-400"
   }, "/", r.total)))))));
 }
 const assistantBondRewardRows = assistantId => {
@@ -79652,15 +79652,41 @@ function ProfileScreen({
   }, formatPlaytime(Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0))))))), page === 'looks' && React.createElement("div", {
     className: `${SCREEN_PANEL_CLASS} mb-3`,
     "data-profile-looks": true
-  }, onSelectBreederGender && !onboardingPreview && React.createElement("div", {
-    className: "mb-2 rounded-xl border border-white/10 bg-black/25 px-2.5 py-1.5",
+  }, React.createElement("div", {
+    "data-profile-looks-stage": true,
+    className: "mb-3 flex items-center justify-center rounded-xl bg-black/25",
+    style: {
+      height: 'clamp(120px, calc(var(--mh-vh) - 480px), 340px)'
+    }
+  }, React.createElement("button", {
+    type: "button",
+    "data-profile-looks-hero": true,
+    onClick: onOpenIconPicker,
+    "aria-label": "ブリーダーアイコンを変える",
+    className: `block rounded-full bg-slate-800 active:translate-y-0.5 ${hasProfileFrame(profileFrameId) ? '' : 'border-2 border-indigo-400/50'}`,
+    style: {
+      height: 'min(220px, calc(100% - 16px))',
+      aspectRatio: '1 / 1'
+    }
+  }, React.createElement(ProfileAvatar, {
+    src: resolveIconUrl(breederIcon),
+    id: breederIcon,
+    frameId: profileFrameId,
+    alt: "icon",
+    className: "w-full h-full",
+    fallback: React.createElement(User, {
+      size: 44,
+      className: "text-indigo-400"
+    })
+  }))), onSelectBreederGender && !onboardingPreview && React.createElement("div", {
+    className: "mb-3",
     "data-profile-gender": true
   }, React.createElement("div", {
     className: "flex items-center gap-2"
   }, React.createElement("small", {
-    className: "shrink-0 text-[11px] font-black leading-tight text-sky-300"
+    className: "w-9 shrink-0 text-[11px] font-black leading-tight text-slate-300"
   }, "性別"), React.createElement("div", {
-    className: "grid flex-1 grid-cols-3 gap-1.5",
+    className: "mhg-seg flex-1",
     role: "radiogroup",
     "aria-label": "性別"
   }, [['male', '男の子'], ['female', '女の子'], ['none', '答えない']].map(([id, label]) => React.createElement("button", {
@@ -79668,76 +79694,86 @@ function ProfileScreen({
     type: "button",
     role: "radio",
     "aria-checked": breederGender === id,
+    "aria-pressed": breederGender === id,
     "data-gender": id,
     onClick: () => onSelectBreederGender(id),
-    className: `min-h-[36px] rounded-lg border text-[11px] font-black active:scale-95 ${breederGender === id ? 'border-sky-300 bg-sky-500/30 text-white' : 'border-white/10 bg-slate-800/80 text-slate-300'}`
+    className: "whitespace-nowrap text-[11px] font-black max-[359px]:px-1"
   }, label)))), React.createElement("p", {
-    className: "mt-1 text-[10px] font-bold leading-tight text-slate-400"
+    className: "mt-1 pl-11 text-[10px] font-bold leading-tight text-slate-400"
   }, "ほかの人には見せません")), (() => {
     const frameName = (profileFrameById(normalizeProfileFrameId(profileFrameId)) || {}).name || 'フレームなし';
-    const tile = 'flex min-h-[56px] items-center gap-2 rounded-xl border border-white/10 bg-slate-800/80 px-2.5 py-2 text-left active:scale-95 max-[359px]:gap-1.5 max-[359px]:px-2';
+    const tile = 'min-h-[68px] min-w-0 rounded-2xl border border-white/10 bg-slate-900 px-2.5 py-2 text-left max-[359px]:px-2';
+    const art = 'flex h-11 w-11 shrink-0 items-center justify-center max-[359px]:h-8 max-[359px]:w-8';
+    const body = (head, value) => React.createElement("span", {
+      className: "min-w-0 flex-1"
+    }, React.createElement("small", {
+      className: "block text-[11px] font-black text-slate-400"
+    }, head), React.createElement("b", {
+      className: "block break-words text-[13px] max-[359px]:text-[11px] font-black leading-tight text-white",
+      style: JA_LABEL_STYLE
+    }, value));
     return React.createElement("div", {
-      className: "mt-3 grid grid-cols-2 gap-2",
+      className: "grid grid-cols-2 gap-2",
       "data-profile-settings": true
-    }, React.createElement("button", {
-      type: "button",
+    }, React.createElement(TapCard, {
       "data-profile-tile": "icon",
       onClick: onOpenIconPicker,
       className: tile
     }, React.createElement("span", {
-      className: "flex h-8 w-8 shrink-0 items-center justify-center text-xl max-[359px]:h-6 max-[359px]:w-6 max-[359px]:text-base",
-      "aria-hidden": "true"
-    }, "🖼️"), React.createElement("span", {
-      className: "min-w-0 flex-1"
-    }, React.createElement("small", {
-      className: "block text-[10px] font-black text-indigo-300"
-    }, "アイコン"), React.createElement("b", {
-      className: "block text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white",
-      style: JA_LABEL_STYLE
-    }, "選び", React.createElement("wbr", null), "なおす"))), React.createElement("button", {
-      type: "button",
+      className: "flex items-center gap-2 max-[359px]:gap-1.5"
+    }, React.createElement("span", {
+      className: art
+    }, React.createElement(ProfileAvatar, {
+      src: resolveIconUrl(breederIcon),
+      id: breederIcon,
+      alt: "",
+      fit: true,
+      small: true,
+      className: "h-full w-full",
+      fallback: React.createElement(User, {
+        size: 24,
+        className: "text-indigo-400"
+      })
+    })), body('アイコン', React.createElement(React.Fragment, null, "選び", React.createElement("wbr", null), "なおす")))), React.createElement(TapCard, {
       "data-profile-tile": "frame",
       onClick: onOpenFramePicker,
       className: tile
-    }, React.createElement(Sparkles, {
-      size: 18,
-      className: "mx-1.5 shrink-0 text-amber-300 max-[359px]:mx-0.5"
-    }), React.createElement("span", {
-      className: "min-w-0 flex-1"
-    }, React.createElement("small", {
-      className: "block text-[10px] font-black text-amber-300"
-    }, "フレーム"), React.createElement("b", {
-      className: "block break-words text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white"
-    }, frameName))), onboarded && !onboardingPreview && onOpenDex && React.createElement("button", {
-      type: "button",
+    }, React.createElement("span", {
+      className: "flex items-center gap-2 max-[359px]:gap-1.5"
+    }, React.createElement("span", {
+      className: art
+    }, React.createElement(ProfileAvatar, {
+      src: resolveIconUrl(breederIcon),
+      id: breederIcon,
+      frameId: profileFrameId,
+      alt: "",
+      fit: true,
+      small: true,
+      className: "h-full w-full",
+      fallback: React.createElement(User, {
+        size: 24,
+        className: "text-indigo-400"
+      })
+    })), body('フレーム', jaWrap(frameName)))), onboarded && !onboardingPreview && onOpenDex && React.createElement(TapCard, {
       "data-profile-tile": "dex",
       onClick: onOpenDex,
       className: tile
     }, React.createElement("span", {
-      className: "flex h-8 w-8 shrink-0 items-center justify-center text-xl max-[359px]:h-6 max-[359px]:w-6 max-[359px]:text-base",
-      "aria-hidden": "true"
-    }, "📖"), React.createElement("span", {
-      className: "min-w-0 flex-1"
-    }, React.createElement("small", {
-      className: "block text-[10px] font-black text-emerald-300"
-    }, "図鑑"), React.createElement("b", {
-      className: "block text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white",
-      style: JA_LABEL_STYLE
-    }, "アイコン・", React.createElement("wbr", null), "フレーム"))), costumeEnabled && onOpenCostumePicker && React.createElement("button", {
-      type: "button",
+      className: "flex items-center gap-2"
+    }, body('図鑑', React.createElement(React.Fragment, null, "アイコン・", React.createElement("wbr", null), "フレーム")))), costumeEnabled && onOpenCostumePicker && React.createElement(TapCard, {
       "data-profile-tile": "costume",
       onClick: onOpenCostumePicker,
       className: tile
     }, React.createElement("span", {
-      className: "flex h-8 w-8 shrink-0 items-center justify-center text-xl max-[359px]:h-6 max-[359px]:w-6 max-[359px]:text-base",
-      "aria-hidden": "true"
-    }, "👗"), React.createElement("span", {
-      className: "min-w-0 flex-1"
-    }, React.createElement("small", {
-      className: "block text-[10px] font-black text-pink-300"
-    }, "着替え"), React.createElement("b", {
-      className: "block break-words text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white"
-    }, wornCostume ? wornCostume.name : typeof assistantDefaultOutfitName === 'function' ? assistantDefaultOutfitName(selectedAssistantId) : '元の服'))));
+      className: "flex items-center gap-2"
+    }, activeAssistant && React.createElement("span", {
+      className: art
+    }, React.createElement(AssistantFace, {
+      who: activeAssistant,
+      size: 40,
+      accent: activeAssistant.accent,
+      expression: "happy"
+    })), body('着替え', wornCostume ? wornCostume.name : typeof assistantDefaultOutfitName === 'function' ? assistantDefaultOutfitName(selectedAssistantId) : '元の服'))));
   })()), page === 'records' && React.createElement("details", {
     "data-profile-playtime": true,
     className: "mb-3 rounded-xl border border-indigo-500/20 bg-indigo-950/30 px-3 py-2"
@@ -79826,21 +79862,17 @@ function ProfileScreen({
       className: "block h-full rounded-full",
       style: {
         width: `${width}%`,
-        background: `linear-gradient(90deg,${accent},#fbbf24)`
+        backgroundColor: accent
       }
     })), React.createElement("div", {
       className: "text-[10px] text-slate-400 font-bold mt-1 text-right"
-    }, next ? `次のLv.${next.level}まで あと${next.remain}` : '1番仲良し！'), React.createElement("button", {
-      type: "button",
+    }, next ? `次のLv.${next.level}まで あと${next.remain}` : '1番仲良し！'), React.createElement(PlateButton, {
+      thin: true,
+      wide: true,
       "data-assistant-bond-reward-open": true,
       onClick: () => setBondRewardListOpen(true),
-      className: "mt-2 flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-pink-400/50 bg-pink-950/40 px-3 text-[12px] font-black text-pink-100 active:scale-[.98]"
-    }, React.createElement(Package, {
-      size: 15
-    }), "ごほうび一覧", React.createElement(ChevronRight, {
-      size: 15,
-      className: "text-pink-300"
-    })), bondRewardListOpen && React.createElement(AssistantBondRewardList, {
+      className: "mt-2"
+    }, "ごほうび一覧"), bondRewardListOpen && React.createElement(AssistantBondRewardList, {
       who: activeAssistant,
       level: assistantBondLevelNow,
       breederIcon: breederIcon,
@@ -79850,11 +79882,12 @@ function ProfileScreen({
       const nextFrame = typeof nextProfileFrameForAssistant === 'function' ? nextProfileFrameForAssistant(selectedAssistantId, assistantBondLevelNow, ownedProfileFrames) : null;
       if (!nextFrame) return null;
       const unlock = profileFrameUnlock(nextFrame);
-      return React.createElement("button", {
-        type: "button",
+      return React.createElement(TapCard, {
         "data-assistant-next-frame": nextFrame.id,
         onClick: onOpenFramePicker,
-        className: "mt-2 flex w-full min-h-[44px] items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-950/40 px-3 py-2 active:scale-[.98]"
+        className: "mt-2 w-full min-h-[56px] rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-left"
+      }, React.createElement("span", {
+        className: "flex items-center gap-3"
       }, React.createElement(ProfileAvatar, {
         src: resolveIconUrl(breederIcon),
         id: breederIcon,
@@ -79862,18 +79895,15 @@ function ProfileScreen({
         alt: nextFrame.name,
         fit: true,
         small: true,
-        className: "w-8 h-8 shrink-0",
+        className: "w-11 h-11 shrink-0",
         fallback: null
       }), React.createElement("span", {
-        className: "flex-1 min-w-0 text-left"
+        className: "flex-1 min-w-0"
       }, React.createElement("span", {
-        className: "block text-[10px] font-black text-amber-400 leading-tight"
+        className: "block text-[11px] font-black text-slate-400 leading-tight"
       }, "Lv.", unlock.bondLevel, "でもらえる飾り枠"), React.createElement("span", {
-        className: "block text-[12px] font-black text-white leading-tight truncate"
-      }, nextFrame.name)), React.createElement(ChevronRight, {
-        size: 16,
-        className: "shrink-0 text-amber-400"
-      }));
+        className: "block text-[13px] font-black text-white leading-tight truncate"
+      }, nextFrame.name))));
     })(), assistantChoices.length > 1 && React.createElement("div", {
       className: "mt-2.5 pt-2.5 border-t border-white/10"
     }, React.createElement("div", {
@@ -79893,7 +79923,7 @@ function ProfileScreen({
         "aria-pressed": active,
         className: `min-h-[52px] rounded-xl px-2 py-1.5 flex items-center gap-1.5 text-left active:scale-95 ${active ? '' : 'opacity-60'}`,
         style: {
-          border: `2px solid ${active ? who.accent : 'rgba(255,255,255,.1)'}`,
+          border: active ? '2px solid #fde047' : '1px solid rgba(255,255,255,.1)',
           backgroundColor: active ? `${who.accent}22` : 'rgba(15,23,42,.6)'
         }
       }, React.createElement(AssistantFace, {
@@ -79905,7 +79935,7 @@ function ProfileScreen({
         className: "min-w-0 flex-1"
       }, React.createElement("b", {
         className: "block text-[12px] font-black leading-tight text-white break-words [text-wrap:balance]"
-      }, who.name, active && '（選択中）'), React.createElement("small", {
+      }, who.name), React.createElement("small", {
         className: "flex flex-wrap gap-x-1 text-[10px] leading-snug text-slate-400"
       }, React.createElement("span", {
         className: "whitespace-nowrap"
@@ -79913,15 +79943,16 @@ function ProfileScreen({
         className: "whitespace-nowrap"
       }, t.title) : null)));
     })), React.createElement("div", {
-      className: "mt-1 text-[10px] text-slate-400"
-    }, "仲良し度は助手ごとに別々に貯まります。切り替えても消えません。"), typeof AssistantPeerMap === 'function' && assistantPeerEnabled() && React.createElement("div", {
+      className: "mt-1 text-[11px] font-bold text-slate-400"
+    }, "仲良し度は助手ごとに貯まります"), typeof AssistantPeerMap === 'function' && assistantPeerEnabled() && React.createElement("div", {
       className: "mt-3"
-    }, typeof assistantLifeEnabled === 'function' && assistantLifeEnabled() && React.createElement("button", {
-      type: "button",
+    }, typeof assistantLifeEnabled === 'function' && assistantLifeEnabled() && React.createElement(PlateButton, {
+      thin: true,
+      wide: true,
       "data-assistant-life-open-profile": true,
       onClick: assistantLifeOpenScreen,
-      className: "mb-2 min-h-[44px] w-full rounded-xl border border-pink-300/50 bg-pink-400/10 px-3 text-left text-[12px] font-black text-pink-100 active:scale-[.98]"
-    }, "🏡 助手ライフを開く ▸"), React.createElement(AssistantPeerMap, {
+      className: "mb-2"
+    }, "助手ライフを開く ▶"), React.createElement(AssistantPeerMap, {
       metIds: assistantChoices.map(w => w.id),
       onReplay: onReplayPeerTalk,
       peerItems: peerItems,
@@ -79954,37 +79985,36 @@ function ProfileScreen({
     return React.createElement(React.Fragment, null, React.createElement("section", {
       className: "mb-4",
       "data-profile-battle-records": true
-    }, React.createElement(ScreenSectionLabel, null, "バトル記録"), React.createElement(ScreenLead, null, "モードをタップすると詳しい記録を確認できます"), !selected ? React.createElement("div", {
+    }, React.createElement(ScreenSectionLabel, null, "バトル記録"), !selected ? React.createElement("div", {
       className: "flex flex-col gap-1.5"
     }, modes.map(mode => {
       const species = isSpeciesChallengeMode(mode.id);
-      return React.createElement("button", {
+      return React.createElement(TapCard, {
         key: mode.id,
-        type: "button",
         "data-profile-mode": mode.id,
         onClick: () => species ? onOpenSpeciesRecords(mode.id) : onSelectBattleMode(mode.id),
-        className: "w-full min-h-[52px] rounded-xl border bg-slate-900/70 px-2.5 py-2 text-left active:scale-[.98]",
+        className: "w-full min-h-[52px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-left"
+      }, React.createElement("span", {
+        className: "flex items-center gap-2"
+      }, React.createElement("i", {
+        "aria-hidden": "true",
+        className: "block w-1 self-stretch shrink-0 rounded-full",
         style: {
-          borderColor: `${mode.color}66`
+          backgroundColor: mode.color
         }
-      }, React.createElement("span", {
-        className: "flex items-center gap-1.5"
-      }, React.createElement("span", {
-        className: "text-xl",
-        "aria-hidden": "true"
-      }, mode.emoji), React.createElement("span", {
+      }), React.createElement("span", {
         className: "min-w-0 flex-1"
       }, React.createElement("b", {
-        className: "block whitespace-nowrap text-[12px] text-white"
+        className: "block whitespace-nowrap text-[13px] font-black text-white"
       }, mode.label), React.createElement("small", {
         className: "block text-[11px] font-black",
         style: {
           color: mode.color
         }
       }, representativeFor(mode)), species && React.createElement(React.Fragment, null, React.createElement("small", {
-        className: "block truncate text-[10px] font-black text-cyan-100"
+        className: "block truncate text-[11px] font-black text-slate-300"
       }, "最高記録: ", speciesSummary.bestScore > 0 ? `${speciesChallengeSpeciesName(speciesSummary.bestSpeciesId)} / ${speciesDifficultyLabel(speciesSummary.bestDifficultyId)}` : '記録なし'), React.createElement("small", {
-        className: "block text-[10px] font-black text-emerald-300"
+        className: "block text-[11px] font-black text-slate-300"
       }, "クリア: ", speciesSummary.clearedCount, " / ", speciesSummary.totalCount)))));
     })) : React.createElement("div", {
       className: SCREEN_PANEL_CLASS,
@@ -80076,24 +80106,24 @@ function ProfileScreen({
       tourId,
       tab
     })
-  }), page === 'records' && onboarded && !onboardingPreview && Number(rhythmHistoryCount) > 0 && React.createElement("button", {
-    type: "button",
+  }), page === 'records' && onboarded && !onboardingPreview && Number(rhythmHistoryCount) > 0 && React.createElement(TapCard, {
     "data-profile-rhythm-history": true,
     onClick: onOpenRhythmHistory,
-    className: "mb-4 flex w-full min-h-[64px] items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-950/40 px-3 py-2.5 active:scale-[.98]"
-  }, React.createElement(Trophy, {
-    size: 16,
-    className: "text-amber-300 shrink-0"
-  }), React.createElement("span", {
-    className: "flex-1 min-w-0 text-left"
+    className: "mb-4 w-full min-h-[64px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-left"
+  }, React.createElement("span", {
+    className: "flex items-center gap-2"
+  }, React.createElement("span", {
+    className: "min-w-0 flex-1"
   }, React.createElement("b", {
-    className: "block text-[13px] font-black text-amber-100"
+    className: "block text-[13px] font-black text-white"
   }, "モンヒロビート これまでの記録"), React.createElement("small", {
-    className: "block text-[10px] text-amber-300"
-  }, "終わった週間ランキング・イベントの順位を見られます（", rhythmHistoryCount, "件）")), React.createElement(ChevronRight, {
-    size: 16,
-    className: "shrink-0 text-amber-400"
-  })), page === 'records' && onboarded && !onboardingPreview && typeof RhythmAssistSessionProfileBadges === 'function' && React.createElement(RhythmAssistSessionProfileBadges, null)));
+    className: "block text-[11px] font-bold text-slate-400",
+    style: JA_LABEL_STYLE
+  }, jaWrap('終わった週間ランキングとイベントの順位'))), React.createElement("b", {
+    className: "shrink-0 text-[16px] font-black tabular-nums text-amber-200"
+  }, rhythmHistoryCount, React.createElement("small", {
+    className: "ml-0.5 text-[11px] text-slate-400"
+  }, "件")))), page === 'records' && onboarded && !onboardingPreview && typeof RhythmAssistSessionProfileBadges === 'function' && React.createElement(RhythmAssistSessionProfileBadges, null)));
 }
 const DEX_IDLE_MOTION_KEY = 'mh_dex_idle_motion_v1';
 const useDexIdleMotion = () => {
@@ -203448,7 +203478,7 @@ function AssistantPeerMap({
   }, React.createElement("p", {
     className: v2 ? 'text-[14px] font-black text-pink-200' : 'text-[12px] font-black text-pink-200'
   }, v2 ? '🤝 助手どうしの友情Lv' : '助手どうしの関係図'), React.createElement("p", {
-    className: v2 ? 'mb-2 text-[11.5px] font-bold leading-snug text-slate-200' : 'mb-2 text-[9px] leading-tight text-slate-400',
+    className: v2 ? 'mb-2 text-[11.5px] font-bold leading-snug text-slate-200' : 'mb-2 text-[10px] leading-tight text-slate-400',
     style: v2 ? {
       wordBreak: 'auto-phrase'
     } : undefined

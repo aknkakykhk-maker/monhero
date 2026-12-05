@@ -22,16 +22,16 @@ function RhythmAchievementPanel({ rows, who = 'self' }) {
   const heads = [[['クリア'], 'text-emerald-300'], [['フル', 'コンボ'], 'text-sky-300'], [['オール', 'エクセレント'], 'text-amber-300'], [['オール', 'マーベラス'], 'text-pink-300']];
   return (
     <section data-rhythm-achievements={who} className={`${SCREEN_PANEL_FLAT_CLASS} mb-3`}>
-      <b className="block text-[12px] font-black text-amber-100">モンヒロビートの実績</b>
-      <small className="mb-2 block text-[9px] font-bold text-slate-400">難易度ごとに、曲をいくつ達成したか（分母は、その難易度がある曲の数）</small>
+      <b className="block text-[13px] font-black text-amber-100">モンヒロビートの実績</b>
+      <small className="mb-2 block text-[10px] font-bold text-slate-400">難易度ごとの達成した曲の数</small>
       <div className="grid grid-cols-[auto_repeat(4,minmax(0,1fr))] items-center gap-x-1 gap-y-1 text-center">
         <span></span>
-        {heads.map(([t, c]) => <span key={t.join('')} data-rhythm-achievement-head className={`text-[9px] font-black leading-tight ${c}`}>{t.map((line) => <span key={line} className="block whitespace-nowrap">{line}</span>)}</span>)}
+        {heads.map(([t, c]) => <span key={t.join('')} data-rhythm-achievement-head className={`text-[10px] font-black leading-tight ${c}`}>{t.map((line) => <span key={line} className="block whitespace-nowrap">{line}</span>)}</span>)}
         {list.map((r) => (
           <React.Fragment key={r.d}>
-            <b data-rhythm-achievement-row={r.d} className="pr-1 text-left text-[10px] font-black text-white">{r.d}</b>
+            <b data-rhythm-achievement-row={r.d} className="pr-1 text-left text-[11px] font-black text-white">{r.d}</b>
             {[r.clear, r.fc, r.ae, r.am].map((n, i) => (
-              <span key={i} className={`rounded-lg bg-black/30 py-1 text-[11px] font-black tabular-nums ${n >= r.total ? 'text-amber-200' : n > 0 ? 'text-white' : 'text-slate-500'}`}>{n}<span className="text-[8px] font-bold text-slate-400">/{r.total}</span></span>
+              <span key={i} className={`rounded-lg bg-black/30 py-1 text-[11px] font-black tabular-nums ${n >= r.total ? 'text-amber-200' : n > 0 ? 'text-white' : 'text-slate-500'}`}>{n}<span className="text-[10px] font-bold text-slate-400">/{r.total}</span></span>
             ))}
           </React.Fragment>
         ))}
@@ -374,51 +374,53 @@ function ProfileScreen({
         {/* 見た目(案B の扉): 性別・アイコン・フレーム・図鑑・着替え */}
         {page==='looks'&&(
           <div className={`${SCREEN_PANEL_CLASS} mb-3`} data-profile-looks>
+          {/* 主役: いまの見た目(アイコン + フレーム)を大きく。押すとアイコンを選び直す(2026-12-06 束1 r1206-004) */}
+          <div data-profile-looks-stage className="mb-3 flex items-center justify-center rounded-xl bg-black/25" style={{height:'clamp(120px, calc(var(--mh-vh) - 480px), 340px)'}}>
+            <button type="button" data-profile-looks-hero onClick={onOpenIconPicker} aria-label="ブリーダーアイコンを変える"
+              className={`block rounded-full bg-slate-800 active:translate-y-0.5 ${hasProfileFrame(profileFrameId)?'':'border-2 border-indigo-400/50'}`} style={{height:'min(220px, calc(100% - 16px))',aspectRatio:'1 / 1'}}>
+              <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="icon" className="w-full h-full" fallback={<User size={44} className="text-indigo-400"/>}/>
+            </button>
+          </div>
           {onSelectBreederGender&&!onboardingPreview&&(
-            <div className="mb-2 rounded-xl border border-white/10 bg-black/25 px-2.5 py-1.5" data-profile-gender>
+            <div className="mb-3" data-profile-gender>
               <div className="flex items-center gap-2">
-                <small className="shrink-0 text-[11px] font-black leading-tight text-sky-300">性別</small>
-                <div className="grid flex-1 grid-cols-3 gap-1.5" role="radiogroup" aria-label="性別">
+                <small className="w-9 shrink-0 text-[11px] font-black leading-tight text-slate-300">性別</small>
+                <div className="mhg-seg flex-1" role="radiogroup" aria-label="性別">
                   {[['male','男の子'],['female','女の子'],['none','答えない']].map(([id,label])=>(
-                    <button key={id} type="button" role="radio" aria-checked={breederGender===id} data-gender={id} onClick={()=>onSelectBreederGender(id)}
-                      className={`min-h-[36px] rounded-lg border text-[11px] font-black active:scale-95 ${breederGender===id?'border-sky-300 bg-sky-500/30 text-white':'border-white/10 bg-slate-800/80 text-slate-300'}`}>{label}</button>
+                    <button key={id} type="button" role="radio" aria-checked={breederGender===id} aria-pressed={breederGender===id} data-gender={id} onClick={()=>onSelectBreederGender(id)}
+                      className="whitespace-nowrap text-[11px] font-black max-[359px]:px-1">{label}</button>
                   ))}
                 </div>
               </div>
               {/* 左の「非公開」が「答えない」と同じ意味に読めた(2026-11-22 点検 #7059・r1119-080)。ほかの人に見せないことは下に1行で書く */}
-              <p className="mt-1 text-[10px] font-bold leading-tight text-slate-400">ほかの人には見せません</p>
+              <p className="mt-1 pl-11 text-[10px] font-bold leading-tight text-slate-400">ほかの人には見せません</p>
             </div>
           )}
-          {/* ② 着せかえのタイル(アイコン・フレーム・図鑑・着替え)。ひとことと好きなモンスターは、下の「見せる札」へ移した(2026-10-29 案B)。
+          {/* ② 着せかえの札(アイコン・フレーム・図鑑・着替え)。絵がある物は絵を見せ、見出しの色分け・絵文字はやめた(束1)。
               増えても、ここへ同じ形で足していく */}
           {(()=>{
             const frameName=(profileFrameById(normalizeProfileFrameId(profileFrameId))||{}).name||'フレームなし';
-            // 幅360未満は、余白と絵を詰めて値の字を1段小さくし、「書いていません」「えらびなおす」が言葉の途中で折れずに入るようにする(2026-10-21)
-            const tile='flex min-h-[56px] items-center gap-2 rounded-xl border border-white/10 bg-slate-800/80 px-2.5 py-2 text-left active:scale-95 max-[359px]:gap-1.5 max-[359px]:px-2';
+            const tile='min-h-[68px] min-w-0 rounded-2xl border border-white/10 bg-slate-900 px-2.5 py-2 text-left max-[359px]:px-2';
+            const art='flex h-11 w-11 shrink-0 items-center justify-center max-[359px]:h-8 max-[359px]:w-8';
+            const body=(head,value)=>(<span className="min-w-0 flex-1"><small className="block text-[11px] font-black text-slate-400">{head}</small><b className="block break-words text-[13px] max-[359px]:text-[11px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{value}</b></span>);
             return (
-            <div className="mt-3 grid grid-cols-2 gap-2" data-profile-settings>
-              {/* 札の折り目は手で決める(<wbr/>)。言葉の切れ目の道具は「書い|て|い|ませ|ん」と細かく切るので、jaWrap だと「まだ書い／ていません」と折れた。
-                  「えらびなおす」は truncate だと幅320で「えらびな…」と切れて読めなかったので、2行にする(2026-10-21 窓口) */}
-              <button type="button" data-profile-tile="icon" onClick={onOpenIconPicker} className={tile}>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center text-xl max-[359px]:h-6 max-[359px]:w-6 max-[359px]:text-base" aria-hidden="true">🖼️</span>
-                <span className="min-w-0 flex-1"><small className="block text-[10px] font-black text-indigo-300">アイコン</small><b className="block text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>選び<wbr/>なおす</b></span>
-              </button>
-              <button type="button" data-profile-tile="frame" onClick={onOpenFramePicker} className={tile}>
-                <Sparkles size={18} className="mx-1.5 shrink-0 text-amber-300 max-[359px]:mx-0.5"/>
-                <span className="min-w-0 flex-1"><small className="block text-[10px] font-black text-amber-300">フレーム</small><b className="block break-words text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white">{frameName}</b></span>
-              </button>
+            <div className="grid grid-cols-2 gap-2" data-profile-settings>
+              <TapCard data-profile-tile="icon" onClick={onOpenIconPicker} className={tile}>
+                <span className="flex items-center gap-2 max-[359px]:gap-1.5"><span className={art}><ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} alt="" fit small className="h-full w-full" fallback={<User size={24} className="text-indigo-400"/>}/></span>{body('アイコン',<>選び<wbr/>なおす</>)}</span>
+              </TapCard>
+              <TapCard data-profile-tile="frame" onClick={onOpenFramePicker} className={tile}>
+                <span className="flex items-center gap-2 max-[359px]:gap-1.5"><span className={art}><ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="" fit small className="h-full w-full" fallback={<User size={24} className="text-indigo-400"/>}/></span>{body('フレーム',jaWrap(frameName))}</span>
+              </TapCard>
               {/* アイコン・フレーム図鑑(2026-10-25)。集めたもの・まだのものを一覧で見る */}
               {onboarded&&!onboardingPreview&&onOpenDex&&(
-                <button type="button" data-profile-tile="dex" onClick={onOpenDex} className={tile}>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center text-xl max-[359px]:h-6 max-[359px]:w-6 max-[359px]:text-base" aria-hidden="true">📖</span>
-                  <span className="min-w-0 flex-1"><small className="block text-[10px] font-black text-emerald-300">図鑑</small><b className="block text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>アイコン・<wbr/>フレーム</b></span>
-                </button>
+                <TapCard data-profile-tile="dex" onClick={onOpenDex} className={tile}>
+                  <span className="flex items-center gap-2">{body('図鑑',<>アイコン・<wbr/>フレーム</>)}</span>
+                </TapCard>
               )}
               {costumeEnabled&&onOpenCostumePicker&&(
-                <button type="button" data-profile-tile="costume" onClick={onOpenCostumePicker} className={tile}>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center text-xl max-[359px]:h-6 max-[359px]:w-6 max-[359px]:text-base" aria-hidden="true">👗</span>
-                  <span className="min-w-0 flex-1"><small className="block text-[10px] font-black text-pink-300">着替え</small><b className="block break-words text-[11px] max-[359px]:text-[10px] font-black leading-tight text-white">{wornCostume?wornCostume.name:(typeof assistantDefaultOutfitName==='function'?assistantDefaultOutfitName(selectedAssistantId):'元の服')}</b></span>
-                </button>
+                <TapCard data-profile-tile="costume" onClick={onOpenCostumePicker} className={tile}>
+                  <span className="flex items-center gap-2">{activeAssistant&&<span className={art}><AssistantFace who={activeAssistant} size={40} accent={activeAssistant.accent} expression="happy"/></span>}{body('着替え',wornCostume?wornCostume.name:(typeof assistantDefaultOutfitName==='function'?assistantDefaultOutfitName(selectedAssistantId):'元の服'))}</span>
+                </TapCard>
               )}
             </div>);
           })()}
@@ -466,13 +468,10 @@ function ProfileScreen({
                   <div className="min-w-0 max-w-[45%] px-2 text-right"><div className="text-[10px] text-slate-400">呼び方</div><div className="text-[12px] font-black leading-tight" style={{color:accent,...JA_LABEL_STYLE}}>{jaWrap(assistantSpeakText('{name}',breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId))}</div></div>
                 )}
               </div>
-              <div className="mt-2 h-2 rounded-full border border-white/5 bg-black/40 overflow-hidden"><i className="block h-full rounded-full" style={{width:`${width}%`,background:`linear-gradient(90deg,${accent},#fbbf24)`}}/></div>
+              <div className="mt-2 h-2 rounded-full border border-white/5 bg-black/40 overflow-hidden"><i className="block h-full rounded-full" style={{width:`${width}%`,backgroundColor:accent}}/></div>
               <div className="text-[10px] text-slate-400 font-bold mt-1 text-right">{next?`次のLv.${next.level}まで あと${next.remain}`:'1番仲良し！'}</div>
               {/* ごほうび一覧(2026-10-21)。Lvごとにもらえるもの(ギフト・飾り枠・呼び方)を見る */}
-              <button type="button" data-assistant-bond-reward-open onClick={()=>setBondRewardListOpen(true)}
-                className="mt-2 flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-pink-400/50 bg-pink-950/40 px-3 text-[12px] font-black text-pink-100 active:scale-[.98]">
-                <Package size={15}/>ごほうび一覧<ChevronRight size={15} className="text-pink-300"/>
-              </button>
+              <PlateButton thin wide data-assistant-bond-reward-open onClick={()=>setBondRewardListOpen(true)} className="mt-2">ごほうび一覧</PlateButton>
               {bondRewardListOpen&&<AssistantBondRewardList who={activeAssistant} level={assistantBondLevelNow} breederIcon={breederIcon} resolveIconUrl={resolveIconUrl} onClose={()=>setBondRewardListOpen(false)}/>}
               {/* 次にもらえる飾り枠(2026-09-16)。貯める理由がその場で見えるように、
                   仲良し度の下へ1行だけ出す。全部もらっていれば出さない */}
@@ -482,15 +481,16 @@ function ProfileScreen({
                 if(!nextFrame) return null;
                 const unlock=profileFrameUnlock(nextFrame);
                 return (
-                  <button type="button" data-assistant-next-frame={nextFrame.id} onClick={onOpenFramePicker}
-                    className="mt-2 flex w-full min-h-[44px] items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-950/40 px-3 py-2 active:scale-[.98]">
-                    <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={nextFrame.id} alt={nextFrame.name} fit small className="w-8 h-8 shrink-0" fallback={null}/>
-                    <span className="flex-1 min-w-0 text-left">
-                      <span className="block text-[10px] font-black text-amber-400 leading-tight">Lv.{unlock.bondLevel}でもらえる飾り枠</span>
-                      <span className="block text-[12px] font-black text-white leading-tight truncate">{nextFrame.name}</span>
+                  <TapCard data-assistant-next-frame={nextFrame.id} onClick={onOpenFramePicker}
+                    className="mt-2 w-full min-h-[56px] rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-left">
+                    <span className="flex items-center gap-3">
+                      <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={nextFrame.id} alt={nextFrame.name} fit small className="w-11 h-11 shrink-0" fallback={null}/>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-[11px] font-black text-slate-400 leading-tight">Lv.{unlock.bondLevel}でもらえる飾り枠</span>
+                        <span className="block text-[13px] font-black text-white leading-tight truncate">{nextFrame.name}</span>
+                      </span>
                     </span>
-                    <ChevronRight size={16} className="shrink-0 text-amber-400"/>
-                  </button>
+                  </TapCard>
                 );
               })()}
               {/* 助手の切り替え。もう片方の仲良し度Lvもここで確認できる */}
@@ -505,10 +505,10 @@ function ProfileScreen({
                       return(
                         <button key={who.id} type="button" onClick={()=>{ if(!active) onOpenAssistantPicker(); }} aria-pressed={active}
                           className={`min-h-[52px] rounded-xl px-2 py-1.5 flex items-center gap-1.5 text-left active:scale-95 ${active?'':'opacity-60'}`}
-                          style={{border:`2px solid ${active?who.accent:'rgba(255,255,255,.1)'}`,backgroundColor:active?`${who.accent}22`:'rgba(15,23,42,.6)'}}>
+                          style={{border:active?'2px solid #fde047':'1px solid rgba(255,255,255,.1)',backgroundColor:active?`${who.accent}22`:'rgba(15,23,42,.6)'}}>
                           <AssistantFace who={who} size={30} accent={who.accent} expression={active?'happy':'normal'}/>
                           <span className="min-w-0 flex-1">
-                            <b className="block text-[12px] font-black leading-tight text-white break-words [text-wrap:balance]">{who.name}{active&&'（選択中）'}</b>
+                            <b className="block text-[12px] font-black leading-tight text-white break-words [text-wrap:balance]">{who.name}</b>
                             {/* 幅320で「Lv.1 はじめま…」と切れていた(2026-10-27 ダメダシくんの指摘 e02)。切らずに出す。
                                 「はじめまし/て」と言葉の途中で折れないよう、Lv と名前をそれぞれ折れない塊にし、折れるのはそのあいだだけ */}
                             <small className="flex flex-wrap gap-x-1 text-[10px] leading-snug text-slate-400"><span className="whitespace-nowrap">Lv.{lv}</span>{t&&t.title?<span className="whitespace-nowrap">{t.title}</span>:null}</small>
@@ -517,14 +517,13 @@ function ProfileScreen({
                       );
                     })}
                   </div>
-                  <div className="mt-1 text-[10px] text-slate-400">仲良し度は助手ごとに別々に貯まります。切り替えても消えません。</div>
+                  <div className="mt-1 text-[11px] font-bold text-slate-400">仲良し度は助手ごとに貯まります</div>
                   {/* 助手どうしの関係図(2026-11-07)。公開の印 assistantPeer の後ろ。特別なお話の見返しは 60-app が流す */}
                   {typeof AssistantPeerMap==='function'&&assistantPeerEnabled()&&(
                     <div className="mt-3">
                       {/* 助手たちの今(公開の印 assistantLife)の入口 */}
                       {typeof assistantLifeEnabled==='function'&&assistantLifeEnabled()&&(
-                        <button type="button" data-assistant-life-open-profile onClick={assistantLifeOpenScreen}
-                          className="mb-2 min-h-[44px] w-full rounded-xl border border-pink-300/50 bg-pink-400/10 px-3 text-left text-[12px] font-black text-pink-100 active:scale-[.98]">🏡 助手ライフを開く ▸</button>)}
+                        <PlateButton thin wide data-assistant-life-open-profile onClick={assistantLifeOpenScreen} className="mb-2">助手ライフを開く ▶</PlateButton>)}
                       <AssistantPeerMap metIds={assistantChoices.map(w=>w.id)} onReplay={onReplayPeerTalk} peerItems={peerItems} onUseItem={onUsePeerItem}/>
                     </div>
                   )}
@@ -567,13 +566,12 @@ function ProfileScreen({
           };
           return <><section className="mb-4" data-profile-battle-records>
             <ScreenSectionLabel>バトル記録</ScreenSectionLabel>
-            <ScreenLead>モードをタップすると詳しい記録を確認できます</ScreenLead>
             {!selected?(
               <div className="flex flex-col gap-1.5">
                 {/* 1モード1行(2026-10-29 案B)。押すと今までどおり詳しい記録が開く */}
-                {modes.map(mode=>{const species=isSpeciesChallengeMode(mode.id);return <button key={mode.id} type="button" data-profile-mode={mode.id} onClick={()=>species?onOpenSpeciesRecords(mode.id):onSelectBattleMode(mode.id)} className="w-full min-h-[52px] rounded-xl border bg-slate-900/70 px-2.5 py-2 text-left active:scale-[.98]" style={{borderColor:`${mode.color}66`}}>
-                  <span className="flex items-center gap-1.5"><span className="text-xl" aria-hidden="true">{mode.emoji}</span><span className="min-w-0 flex-1"><b className="block whitespace-nowrap text-[12px] text-white">{mode.label}</b><small className="block text-[11px] font-black" style={{color:mode.color}}>{representativeFor(mode)}</small>{species&&<><small className="block truncate text-[10px] font-black text-cyan-100">最高記録: {speciesSummary.bestScore>0?`${speciesChallengeSpeciesName(speciesSummary.bestSpeciesId)} / ${speciesDifficultyLabel(speciesSummary.bestDifficultyId)}`:'記録なし'}</small><small className="block text-[10px] font-black text-emerald-300">クリア: {speciesSummary.clearedCount} / {speciesSummary.totalCount}</small></>}</span></span>
-                </button>})}
+                {modes.map(mode=>{const species=isSpeciesChallengeMode(mode.id);return <TapCard key={mode.id} data-profile-mode={mode.id} onClick={()=>species?onOpenSpeciesRecords(mode.id):onSelectBattleMode(mode.id)} className="w-full min-h-[52px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-left">
+                  <span className="flex items-center gap-2"><i aria-hidden="true" className="block w-1 self-stretch shrink-0 rounded-full" style={{backgroundColor:mode.color}}/><span className="min-w-0 flex-1"><b className="block whitespace-nowrap text-[13px] font-black text-white">{mode.label}</b><small className="block text-[11px] font-black" style={{color:mode.color}}>{representativeFor(mode)}</small>{species&&<><small className="block truncate text-[11px] font-black text-slate-300">最高記録: {speciesSummary.bestScore>0?`${speciesChallengeSpeciesName(speciesSummary.bestSpeciesId)} / ${speciesDifficultyLabel(speciesSummary.bestDifficultyId)}`:'記録なし'}</small><small className="block text-[11px] font-black text-slate-300">クリア: {speciesSummary.clearedCount} / {speciesSummary.totalCount}</small></>}</span></span>
+                </TapCard>})}
               </div>
             ):(
               <div className={SCREEN_PANEL_CLASS} style={{borderColor:`${selected.color}66`}}>
@@ -602,14 +600,15 @@ function ProfileScreen({
             ★見るだけ。報酬の受け取りには一切関わらない。
             ★まだ終わった回が1つも無いあいだは出さない(押しても空の一覧しか出ないため) */}
         {page==='records'&&onboarded&&!onboardingPreview&&Number(rhythmHistoryCount)>0&&(
-          <button type="button" data-profile-rhythm-history onClick={onOpenRhythmHistory} className="mb-4 flex w-full min-h-[64px] items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-950/40 px-3 py-2.5 active:scale-[.98]">
-            <Trophy size={16} className="text-amber-300 shrink-0"/>
-            <span className="flex-1 min-w-0 text-left">
-              <b className="block text-[13px] font-black text-amber-100">モンヒロビート これまでの記録</b>
-              <small className="block text-[10px] text-amber-300">終わった週間ランキング・イベントの順位を見られます（{rhythmHistoryCount}件）</small>
+          <TapCard data-profile-rhythm-history onClick={onOpenRhythmHistory} className="mb-4 w-full min-h-[64px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-left">
+            <span className="flex items-center gap-2">
+              <span className="min-w-0 flex-1">
+                <b className="block text-[13px] font-black text-white">モンヒロビート これまでの記録</b>
+                <small className="block text-[11px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('終わった週間ランキングとイベントの順位')}</small>
+              </span>
+              <b className="shrink-0 text-[16px] font-black tabular-nums text-amber-200">{rhythmHistoryCount}<small className="ml-0.5 text-[11px] text-slate-400">件</small></b>
             </span>
-            <ChevronRight size={16} className="shrink-0 text-amber-400"/>
-          </button>
+          </TapCard>
         )}
         {/* 助手とのセッション(2026-11-07 ビート部マモリ): セッションLv.50 の札・Lv.100 の称号「セッションマスター」。公開の印が偽・まだだれも Lv.50 でないあいだは出さない */}
         {page==='records'&&onboarded&&!onboardingPreview&&typeof RhythmAssistSessionProfileBadges==='function'&&<RhythmAssistSessionProfileBadges/>}
