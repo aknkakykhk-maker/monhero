@@ -204,7 +204,7 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
     button: (s, v, ctx) => {
       if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
       const left = msxArrLeft(msxSuc.SUC, s);
-      return { label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`, on: !!ctx.arrOn, disabled: left <= 0 && !ctx.arrOn, onPress: () => ctx.setArrOpen(true) };
+      return { label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`, name: MSX_ARR_NAME, sub: left > 0 ? `残り${left}回` : '使い切った', mark: '組替', on: !!ctx.arrOn, disabled: left <= 0 && !ctx.arrOn, onPress: () => ctx.setArrOpen(true) };
     },
   };
 }

@@ -97,7 +97,7 @@ function buildManifest() {
   ].filter(f => IMAGE_RE.test(f));
   for (const full of [...audio, ...images].sort()) {
     const r = rel(full);
-    const isBeat = beat.set.has(r) || r.startsWith('images/song-art/') || r.startsWith('images/rhythm-look/');
+    const isBeat = beat.set.has(r) || r.startsWith('images/song-art/') || r.startsWith('images/song-art-thumbs/') || r.startsWith('images/rhythm-look/');
     const isCard = r.startsWith('images/card-battle/');
     files[r] = { v: hashOf(full), size: fs.statSync(full).size, pack: isCard ? 'card' : isBeat ? 'beat' : 'battle' };
   }

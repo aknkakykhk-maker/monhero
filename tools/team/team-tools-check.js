@@ -136,6 +136,8 @@ for (const d of loadDepts()) {
   ok(ship.refusalKind('gh: Pull Request is not mergeable (HTTP 405)') === 'retry' && ship.refusalKind('Head branch was modified. Review and try the merge again. (HTTP 409)') === 'retry', '⑨ ship: ぶつかり・main が進んだ断りは取り込み直して続けること');
   ok(ship.refusalKind('gh: Resource not accessible by integration (HTTP 403)') === 'other' && ship.refusalKind('At least 1 approving review is required (HTTP 405)') === 'other', '⑨ ship: 権限・保護の断りは繰り返さず止まること');
   ok(ship.isLedgerFile('docs/rules/PRESIDENT_DECISIONS.md') && ship.isLedgerFile('docs/progress/handoff/dev-2026-12-05.md') && !ship.isLedgerFile('monster-hero/src/parts/10-core.jsx') && !ship.isLedgerFile('tools/team/ship.js'), '⑨ ship --ledger: 自分でコミットするのは台帳・追跡表・錠・引き継ぎメモだけ');
+  const st = ship.statusFiles(' M docs/rules/PRESIDENT_DECISIONS.md\n?? docs/progress/handoff/hq-2026-12-05.md\nR  a/old.md -> tools/team/requests.json\n');
+  ok(st.join('|') === 'docs/rules/PRESIDENT_DECISIONS.md|docs/progress/handoff/hq-2026-12-05.md|tools/team/requests.json' && st.every(ship.isLedgerFile), `⑨ ship --ledger: 1行目が「 M …」でも道の頭を切らないこと(${st[0]})`);
   const p = ship.parse(['題', 'の', '続き', '--done', 'r1205-001,r1205-002', '--wait-deploy', '15', '--ledger']);
   ok(p.title === '題 の 続き' && p.val['--done'] === 'r1205-001,r1205-002' && p.val['--wait-deploy'] === '15' && p.flags.has('--ledger'), '⑨ ship: 引数の読み方');
 
@@ -160,6 +162,18 @@ for (const d of loadDepts()) {
   ok(pat.prProblems(pr({ title: 'サクセス杯【保留・マージしない】', updated_at: '2026-11-01T00:00:00Z' }), [], now, 15).length === 0, '⑨ patrol: わざと置いてある PR(【保留)は出さないこと');
   ok((pat.prProblems(pr({ created_at: '2026-12-01T00:00:00Z' }), [], now, 15)[0] || {}).old === true, '⑨ patrol: 1日を超えた PR は「古い PR」にまとめること');
   ok(pat.kindOf('台帳: x') === '台帳' && pat.kindOf('追跡表: y') === '追跡表' && pat.kindOf('モンサク: z') === '改修', '⑨ patrol: 今日の PR の内訳の分け方');
+
+  // gate の「要る」は2つ(r1205-049): 印を切って先にマージ可 / マージの前に必須
+  const G = require('./review-gate');
+  const g0 = { files: 3, need: true, save: [], rank: [], feature: [], edge: [], model: 'claude-opus-5-5', final: true };
+  const post = G.format({ ...g0, mergeNeed: false, postNeed: true, flagOff: ['新しい部品を足している: x.jsx'] });
+  const pre = G.format({ ...g0, mergeNeed: true, postNeed: false, save: ['新しい保存キー mh_x'], feature: ['新しい部品を足している: x.jsx'], flagOff: [] });
+  ok(/印を切って先にマージ可/.test(post) && !/マージの前に必須/.test(post.split('\n')[0]), '⑨ gate: 新しい部品だけなら「印を切って先にマージ可」と出すこと');
+  ok(/マージの前に必須/.test(pre.split('\n')[0]) && !/先にマージ可/.test(pre), '⑨ gate: 保存データに触れたら「マージの前に必須」と出すこと');
+  const gsrc = fs.readFileSync(path.join(ROOT, 'tools', 'team', 'review-gate.js'), 'utf8');
+  ok(/const mergeNeed = save\.length \+ rank\.length \+ feature\.length > 0;/.test(gsrc) && /const postNeed = !mergeNeed && flagOff\.length > 0;/.test(gsrc), '⑨ gate: 保存データ・ランキング・値段・公開の印はマージの前に必須のままであること');
+  const ken = build(loadDepts().find(d => d.id === 'kensa'), '新機能の確認', {}).prompt;
+  ok(ken.includes('main で印を入れた状態にして確かめる'), '⑨ 依頼文(ミハリ): 先にマージ済みの新機能は main で確かめること');
 
   const idle = require('../hooks/no-idle-wait.js');
   ok(idle.idleWait('PR #8834 を作りました。CI の結果を待ちます。') && idle.idleWait('検査(run-checks)が終わるのを待って、次へ進みます') && idle.idleWait('公開の反映待ちです'), '⑨ フック: 「CI・検査・公開を待つ」で終える返事を止めること');
