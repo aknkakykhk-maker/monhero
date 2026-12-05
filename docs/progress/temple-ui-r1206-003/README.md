@@ -60,3 +60,30 @@
 
 撮り方: `SHOT_MASU=1 node tools/browser/visual-shoot.js --only temple-regen,temple-fusion,temple-rebirth,temple-transcend,temple-soul,temple-offering,temple-reincarnate,temple-donation --sizes tate,tate-s,yoko`
 (場面 `temple-*` は既定では撮らない。`SHOT_MASU=1` はボットのまっさらなブラウザにマスモンを8体入れる)
+
+## 3. マーケットの中の画面(ダイヤショップの4つのタブ・ブリーダーP交換所・アイテム交換所・ビートP交換所)
+
+社長の写真3枚目(ダイヤショップ): 水色の帯に所持ダイヤ・水色の帯に「品を押すと詳しく見られます…」・紺の札の羅列。
+マーケットの入口(M/B管理とマーケットの入口)は別の会話が直しているので触っていない。
+
+| 画面 | 直す前 390×844 | 直した後 390×844 | 直す前 320×568 | 直した後 320×568 |
+| --- | --- | --- | --- | --- |
+| diamond | ![](market/diamond-before-390x844.png) | ![](market/diamond-after-390x844.png) | ![](market/diamond-before-320x568.png) | ![](market/diamond-after-320x568.png) |
+| diamond-assist | ![](market/diamond-assist-before-390x844.png) | ![](market/diamond-assist-after-390x844.png) | ![](market/diamond-assist-before-320x568.png) | ![](market/diamond-assist-after-320x568.png) |
+| diamond-item | ![](market/diamond-item-before-390x844.png) | ![](market/diamond-item-after-390x844.png) | ![](market/diamond-item-before-320x568.png) | ![](market/diamond-item-after-320x568.png) |
+| diamond-costume | ![](market/diamond-costume-before-390x844.png) | ![](market/diamond-costume-after-390x844.png) | ![](market/diamond-costume-before-320x568.png) | ![](market/diamond-costume-after-320x568.png) |
+| breeder | ![](market/breeder-before-390x844.png) | ![](market/breeder-after-390x844.png) | ![](market/breeder-before-320x568.png) | ![](market/breeder-after-320x568.png) |
+| exchange | ![](market/exchange-before-390x844.png) | ![](market/exchange-after-390x844.png) | ![](market/exchange-before-320x568.png) | ![](market/exchange-after-320x568.png) |
+| event | ![](market/event-before-390x844.png) | ![](market/event-after-390x844.png) | ![](market/event-before-320x568.png) | ![](market/event-after-320x568.png) |
+
+| 前(AIっぽい所) | 後 | 決まり |
+| --- | --- | --- |
+| 売り場に入ると市場らしい物が無い | 所持の帯(`MarketBalanceBar`)を、入口と同じ**市場の絵の帯**にした(縦 84〜120px。320×568 と横の低い画面は絵を外す) | §0b-2・10 |
+| 通貨ごとの色の帯(水色・黄・紫)に所持を並べる | 絵の下の端に**木の札1枚**(入口の屋台の板と同じ色)で1行。3つの通貨(アイテム交換所)も同じ札に並べる | §0b-3・§6 |
+| 「品を押すと詳しく見られます。ダイヤが足りない品は値段が赤」の帯 | 消した(札を押すと沈む・値段が赤いことで分かる) | §0b-8 |
+| 札が紺の地 | ふちを屋台の木の色・地を温かい暗さに(`.mh-market-card-face`)。持っている品(緑)・近日(灰)の色はそのまま | §6 |
+| 値段のボタンが平らな橙の四角で、押すと縮む | 下に濃いべた影を付け、押すと沈む板にした | §3-2 |
+| 320×568 のダイヤショップで値段のボタンが札の右からはみ出す(「150,000」が切れる) | 320 幅だけ札を1列にした | §9・§10 |
+
+変えていない物: 品・値段・並び・買う手順・検査の目印(`data-market-balances`・`data-market-balance`・`data-market-row-card`)。
+撮り方: `node tools/browser/visual-shoot.js --only market-diamond,market-diamond-assist,market-diamond-item,market-diamond-costume,market-breeder,market-exchange,market-event --sizes tate,tate-s,yoko`

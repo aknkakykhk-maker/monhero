@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f229a87391574423
+// source-sha256: 4ae9a65454496a56
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -23368,7 +23368,7 @@ const MarketProductCard = ({
           onCard();
         }
       } : undefined,
-      className: `relative flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left ${onCard ? 'cursor-pointer active:scale-[.98]' : ''} ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'bg-slate-900 border-white/10'}`
+      className: `relative flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left ${onCard ? 'cursor-pointer active:scale-[.98]' : ''} ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'mh-market-card-face'}`
     }), ribbon && React.createElement("span", {
       "data-market-ribbon": true,
       className: "pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow"
@@ -23411,7 +23411,7 @@ const MarketProductCard = ({
         color: '#f87171',
         opacity: 1
       } : undefined,
-      className: `mh-button flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black ${lacking ? 'bg-slate-800' : disabled || !canBuy ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-black active:scale-95'}`
+      className: `mh-button flex min-h-[44px] max-w-full items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black max-[359px]:px-1.5 max-[359px]:text-[11px] ${lacking ? 'bg-slate-800' : disabled || !canBuy ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-black mh-market-buybtn'}`
     }, usesCardPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
       "aria-hidden": "true"
     }, "🃏"), React.createElement("span", null, item.cost.toLocaleString())) : usesBeatPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
@@ -23437,7 +23437,7 @@ const MarketProductCard = ({
   return React.createElement("div", _extends({
     "data-market-card": true
   }, dataAttrs || {}, {
-    className: `relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'bg-slate-900 border-white/10'}`
+    className: `relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'mh-market-card-face'}`
   }), ribbon && React.createElement("span", {
     "data-market-ribbon": true,
     className: "pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow"
@@ -23492,7 +23492,7 @@ const MarketProductCard = ({
     onClick: onBuy,
     disabled: disabled || !canBuy,
     "aria-label": `${item.name}${disabled ? '（デバッグのため購入不可）' : `を${priceLabel}で${usesHeroProof || usesHeroProofShard || usesBeatPoint || usesCardPoint ? '交換' : '購入'}`}`,
-    className: `mh-button mh-button-primary text-[11px] font-black px-2 min-h-[44px] w-full max-w-full rounded-xl flex items-center justify-center gap-1 whitespace-nowrap ${disabled || !canBuy ? 'bg-slate-800 text-slate-500' : usesCardPoint ? 'bg-orange-500 text-white active:scale-95' : usesBeatPoint ? 'bg-violet-500 text-white active:scale-95' : usesPsyche ? 'bg-fuchsia-600 text-white active:scale-95' : 'bg-amber-500 text-black active:scale-95'}`
+    className: `mh-button mh-button-primary text-[11px] font-black px-2 min-h-[44px] w-full max-w-full rounded-xl flex items-center justify-center gap-1 whitespace-nowrap ${disabled || !canBuy ? 'bg-slate-800 text-slate-500' : usesCardPoint ? 'bg-orange-500 text-white active:scale-95' : usesBeatPoint ? 'bg-violet-500 text-white active:scale-95' : usesPsyche ? 'bg-fuchsia-600 text-white mh-market-buybtn psyche' : 'bg-amber-500 text-black mh-market-buybtn'}`
   }, usesCardPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
     "aria-hidden": "true"
   }, "🃏"), React.createElement("span", null, item.cost.toLocaleString())) : usesBeatPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
@@ -23669,30 +23669,26 @@ const assistantMarketPerkToday = () => {
 };
 const MarketBalanceBar = ({
   balances
-}) => React.createElement("div", {
+}) => React.createElement(PlaceHero, {
+  src: "images/home/market-scene.webp",
+  pos: "50% 64%",
+  className: "band w-full max-w-md mx-auto",
+  "data-market-band": true
+}, React.createElement("div", {
   "data-market-balances": true,
-  className: `mb-2 shrink-0 grid gap-2 ${balances.length >= 3 ? 'grid-cols-3' : balances.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`
+  className: "mhp-hero-plate wood"
 }, balances.map(({
   currency,
   value
 }) => {
   const meta = MARKET_CURRENCY_META[currency];
-  const one = balances.length === 1;
-  return React.createElement("div", {
+  return React.createElement("span", {
     key: currency,
-    "data-market-balance": currency,
-    className: `flex items-center justify-center rounded-2xl border ${one ? 'flex-row-reverse gap-2 py-1.5' : 'flex-col py-2'} ${meta.bar}`
-  }, React.createElement("div", {
-    className: "flex items-baseline gap-1"
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "text-[11px]"
-  }, meta.emoji), React.createElement("span", {
-    className: "font-mono text-base font-black"
-  }, Math.max(0, Math.floor(Number(value) || 0)).toLocaleString())), React.createElement("span", {
-    className: "text-[10px] font-bold leading-tight text-slate-400"
-  }, meta.have));
-}));
+    "data-market-balance": currency
+  }, React.createElement("span", null, balances.length === 1 ? meta.have : meta.label.replace(/^虹の/, '')), React.createElement("span", {
+    "aria-hidden": "true"
+  }, meta.emoji), React.createElement("b", null, Math.max(0, Math.floor(Number(value) || 0)).toLocaleString()));
+})));
 const MarketNotice = ({
   tone = 'error',
   children,
@@ -44525,6 +44521,371 @@ const RhythmHellGuide = ({
     }
   }, last ? '閉じる' : '次へ'))));
 };
+const RHYTHM_STAGE_CANVAS_KEY = 'mh_rhythm_stage_canvas_v1';
+const rhythmStageCanvasPreference = () => {
+  try {
+    if (typeof localStorage === 'undefined') return '';
+    const v = localStorage.getItem(RHYTHM_STAGE_CANVAS_KEY);
+    return v === 'on' || v === 'off' ? v : '';
+  } catch {
+    return '';
+  }
+};
+const rhythmStageCanvasSetPreference = value => {
+  const next = value === 'on' || value === 'off' ? value : '';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (next) localStorage.setItem(RHYTHM_STAGE_CANVAS_KEY, next);else localStorage.removeItem(RHYTHM_STAGE_CANVAS_KEY);
+    }
+  } catch {}
+  return next;
+};
+const rhythmStageCanvasWanted = () => rhythmStageCanvasPreference() !== 'off';
+const rhythmStageParseGradient = (text, vars = {}) => {
+  const m = /^linear-gradient\(\s*to bottom\s*,(.*)\)\s*$/.exec(String(text || ''));
+  if (!m) return null;
+  const parts = [];
+  let depth = 0,
+    cur = '';
+  for (const ch of m[1]) {
+    if (ch === '(') depth++;else if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  parts.push(cur);
+  const stops = [];
+  for (const raw of parts) {
+    const c = /^\s*rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)\s*(.+?)\s*$/.exec(raw);
+    if (!c) return null;
+    let pos = c[5].replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)/g, (_, name, fallback) => {
+      const v = String(vars[name] || '').trim();
+      return v || String(fallback || '').trim();
+    });
+    const inner = /^calc\((.*)\)$/.exec(pos);
+    if (inner) pos = inner[1];
+    let sum = 0,
+      rest = pos.replace(/\s+/g, '');
+    if (!/^[+-]?[\d.]+%([+-][\d.]+%)*$/.test(rest)) return null;
+    rest.replace(/([+-]?)([\d.]+)%/g, (_, sign, num) => {
+      sum += (sign === '-' ? -1 : 1) * Number(num);
+      return '';
+    });
+    stops.push({
+      t: sum / 100,
+      r: Number(c[1]),
+      g: Number(c[2]),
+      b: Number(c[3]),
+      a: Number(c[4])
+    });
+  }
+  if (stops.length < 2 || stops.some(s => ![s.t, s.r, s.g, s.b, s.a].every(Number.isFinite))) return null;
+  for (let i = 0; i < stops.length; i++) stops[i].t = Math.max(i ? stops[i - 1].t : 0, Math.min(1, stops[i].t));
+  if (stops[0].t > 0) stops.unshift({
+    ...stops[0],
+    t: 0
+  });
+  if (stops[stops.length - 1].t < 1) stops.push({
+    ...stops[stops.length - 1],
+    t: 1
+  });
+  const mixCss = (p, q, k) => {
+    const a = p.a + (q.a - p.a) * k,
+      f = c => a > 0 ? (p[c] * p.a * (1 - k) + q[c] * q.a * k) / a : p[c] + (q[c] - p[c]) * k;
+    return {
+      t: p.t + (q.t - p.t) * k,
+      r: f('r'),
+      g: f('g'),
+      b: f('b'),
+      a
+    };
+  };
+  const out = [stops[0]];
+  for (let i = 1; i < stops.length; i++) {
+    const p = stops[i - 1],
+      q = stops[i],
+      mid = mixCss(p, q, .5);
+    const err = Math.max(Math.abs(mid.r - (p.r + q.r) / 2), Math.abs(mid.g - (p.g + q.g) / 2), Math.abs(mid.b - (p.b + q.b) / 2)) * mid.a;
+    const parts = q.t > p.t ? Math.max(1, Math.min(4, Math.ceil(Math.sqrt(err / 2)))) : 1;
+    for (let k = 1; k < parts; k++) out.push(mixCss(p, q, k / parts));
+    out.push(q);
+  }
+  return out;
+};
+const RHYTHM_STAGE_CANVAS = (() => {
+  const TAP_MS = 460,
+    TAP_HOLD = .3,
+    TAP_LOW = .3,
+    FADE_MS = 0,
+    TRACE_MS = 0,
+    GL_STOPS = 6;
+  const nowMs = () => typeof performance !== 'undefined' && performance.now ? performance.now() : 0;
+  let on = false,
+    failed = false,
+    subs = [],
+    traceMask = 0,
+    light = false,
+    stops = null,
+    chunks = null,
+    geoKey = '',
+    geo = null,
+    idle = null,
+    idleQueued = false,
+    drawn = 0,
+    gradientText = '';
+  const blank = () => ({
+    lit: false,
+    off: false,
+    litAt: 0,
+    fadeFrom: 0,
+    fadeAt: 0,
+    fadeMs: 0,
+    fadeLinear: false
+  });
+  const count = () => typeof RHYTHM_SUB_LANE_COUNT === 'number' ? RHYTHM_SUB_LANE_COUNT : 12;
+  const reset = () => {
+    subs = Array.from({
+      length: count()
+    }, blank);
+    traceMask = 0;
+    stops = null;
+    chunks = null;
+    geoKey = '';
+    geo = null;
+    idleQueued = false;
+    drawn = 0;
+    failed = false;
+  };
+  const tapLevel = e => {
+    if (e <= TAP_MS * TAP_HOLD) return 1;
+    if (e >= TAP_MS) return TAP_LOW;
+    return 1 - (1 - TAP_LOW) * rhythmStageEaseOut((e - TAP_MS * TAP_HOLD) / (TAP_MS * (1 - TAP_HOLD)));
+  };
+  const fadeLevel = (from, e, ms, linear) => {
+    if (!(from > 0) || !(ms > 0)) return 0;
+    const k = e / ms;
+    if (k >= 1) return 0;
+    if (!(k > 0)) return from;
+    return from * (1 - (linear ? k : rhythmStageEaseOut(k)));
+  };
+  const levelOf = (s, t) => {
+    if (s.lit && !s.off) return light ? 1 : tapLevel(Math.max(0, t - s.litAt));
+    return light ? 0 : fadeLevel(s.fadeFrom, t - s.fadeAt, s.fadeMs, s.fadeLinear);
+  };
+  const fade = (s, t, ms, linear) => {
+    s.fadeFrom = levelOf(s, t);
+    s.fadeAt = t;
+    s.fadeMs = ms;
+    s.fadeLinear = linear;
+  };
+  const queueIdle = () => {
+    if (idleQueued || !idle || typeof requestAnimationFrame !== 'function') return;
+    idleQueued = true;
+    requestAnimationFrame(() => {
+      idleQueued = false;
+      if (on && idle) try {
+        idle();
+      } catch (e) {}
+    });
+  };
+  const setLit = (index, want) => {
+    const s = subs[index];
+    if (!s || s.lit === want) return;
+    const t = nowMs();
+    if (want) {
+      s.lit = true;
+      s.litAt = t;
+    } else {
+      if (!s.off) fade(s, t, FADE_MS, false);
+      s.lit = false;
+    }
+    queueIdle();
+  };
+  const setTrace = mask => {
+    const next = Number(mask) || 0;
+    if (next === traceMask) return;
+    const t = nowMs();
+    for (let i = 0; i < subs.length; i++) {
+      const off = !!(next >> i & 1),
+        s = subs[i];
+      if (off === s.off) continue;
+      if (off) {
+        if (s.lit) fade(s, t, TRACE_MS, true);
+        s.off = true;
+      } else {
+        s.off = false;
+        if (s.lit) s.litAt = t;
+      }
+    }
+    traceMask = next;
+  };
+  const geometry = (w, h) => {
+    const steps = typeof RHYTHM_PROJECTION_EDGE_STEPS === 'number' ? RHYTHM_PROJECTION_EDGE_STEPS : 16,
+      n = count();
+    const key = `${w}x${h}|${n}|${rhythmProjectBoundary(0, 1)}|${rhythmProjectBoundary(n / 2, 0)}|${rhythmProjectBoundary(n / 2, 1)}`;
+    if (geo && geoKey === key) return geo;
+    const edges = [];
+    for (let b = 0; b <= n; b++) {
+      const xs = new Float32Array(steps + 1);
+      for (let i = 0; i <= steps; i++) xs[i] = rhythmProjectBoundary(b / 2, i / steps);
+      edges.push(xs);
+    }
+    geoKey = key;
+    geo = {
+      steps,
+      edges
+    };
+    return geo;
+  };
+  const edgeX = (xs, steps, y) => {
+    const f = Math.max(0, Math.min(steps, y * steps)),
+      i = Math.min(steps - 1, Math.floor(f)),
+      k = f - i;
+    return xs[i] + (xs[i + 1] - xs[i]) * k;
+  };
+  const chunksOf = (list, limit) => {
+    const out = [];
+    for (let i = 0; i < list.length - 1; i += limit - 1) out.push(list.slice(i, Math.min(list.length, i + limit)));
+    return out.filter(c => c.length >= 2 && c[c.length - 1].t > c[0].t);
+  };
+  const css = s => `rgba(${Math.round(s.r * 100) / 100},${Math.round(s.g * 100) / 100},${Math.round(s.b * 100) / 100},${Math.round(s.a * 10000) / 10000})`;
+  const ready = ctx => {
+    if (stops) return true;
+    try {
+      const el = typeof document !== 'undefined' ? document.querySelector('[data-rhythm-sublane-feedback]') : null;
+      if (!el || !gradientText) return false;
+      const name = '--mh-judgment-line-bottom',
+        parsed = rhythmStageParseGradient(gradientText, {
+          [name]: getComputedStyle(el).getPropertyValue(name)
+        });
+      if (!parsed) return false;
+      const C2D = typeof window !== 'undefined' ? window.CanvasRenderingContext2D : null,
+        gl = !(C2D && ctx instanceof C2D);
+      const list = chunksOf(parsed, gl ? GL_STOPS : parsed.length + 1);
+      if (!list.length) return false;
+      stops = parsed;
+      chunks = list;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+  return {
+    get on() {
+      return on;
+    },
+    get drawn() {
+      return drawn;
+    },
+    tapLevel,
+    fadeLevel,
+    start(active, idlePaint, gradient) {
+      reset();
+      gradientText = String(gradient || '');
+      on = !!active && !!gradientText;
+      idle = on && typeof idlePaint === 'function' ? idlePaint : null;
+    },
+    stop() {
+      on = false;
+      idle = null;
+      gradientText = '';
+      reset();
+    },
+    glow(el) {
+      if (!el) return;
+      let index = el._mhStageIndex;
+      if (index === undefined) {
+        index = Number(el.getAttribute('data-rhythm-sublane-feedback'));
+        el._mhStageIndex = Number.isFinite(index) ? index : -1;
+        index = el._mhStageIndex;
+      }
+      if (index < 0) return;
+      setLit(index, el._mhGlowWantPressed === true || el._mhGlowWantTouch === true);
+    },
+    draw(frameNowMs, options = {}) {
+      if (!on || failed) return false;
+      const glow = Number(options.glow);
+      if (!(glow > 0)) {
+        setTrace(options.traceMask);
+        return false;
+      }
+      light = options.lightweight === true;
+      setTrace(options.traceMask);
+      const t = Math.max(Number(frameNowMs) || 0, 0);
+      let any = false,
+        moving = false;
+      for (let i = 0; i < subs.length; i++) {
+        const s = subs[i],
+          v = levelOf(s, t);
+        s._v = v;
+        if (v > .002) {
+          any = true;
+          if (!(s.lit && !s.off) || !light && t - s.litAt < TAP_MS) moving = true;
+        }
+      }
+      if (!any) return false;
+      const renderer = typeof RHYTHM_CANVAS_RENDERER !== 'undefined' ? RHYTHM_CANVAS_RENDERER : null;
+      const stage = renderer && typeof renderer.stageCtx === 'function' ? renderer.stageCtx() : null;
+      if (!stage || !stage.ctx || !(stage.w > 0) || !(stage.h > 0)) return false;
+      const ctx = stage.ctx,
+        w = stage.w,
+        h = stage.h;
+      if (!ready(ctx)) {
+        failed = true;
+        on = false;
+        try {
+          document.querySelectorAll('[data-rhythm-sublane-feedback]').forEach(el => rhythmLaneGlowApply(el));
+        } catch (e) {}
+        return false;
+      }
+      const g = geometry(w, h),
+        steps = g.steps;
+      ctx.save();
+      ctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0);
+      for (let i = 0; i < subs.length; i++) {
+        const v = subs[i]._v;
+        if (!(v > .002)) continue;
+        let j = i;
+        while (j + 1 < subs.length && Math.abs(subs[j + 1]._v - v) < .004) j++;
+        const left = g.edges[i],
+          right = g.edges[j + 1];
+        ctx.globalAlpha = Math.min(1, v * glow);
+        for (const chunk of chunks) {
+          const y0 = chunk[0].t,
+            y1 = chunk[chunk.length - 1].t;
+          let grad = chunk._grad;
+          if (!grad || chunk._ctx !== ctx || chunk._h !== h) {
+            grad = ctx.createLinearGradient(0, y0 * h, 0, y1 * h);
+            for (const s of chunk) grad.addColorStop((s.t - y0) / (y1 - y0), css(s));
+            chunk._grad = grad;
+            chunk._ctx = ctx;
+            chunk._h = h;
+          }
+          const ys = [y0];
+          for (let k = Math.floor(y0 * steps + 1e-9) + 1; k / steps < y1 - 1e-9; k++) ys.push(k / steps);
+          ys.push(y1);
+          ctx.beginPath();
+          for (let k = 0; k < ys.length; k++) {
+            const x = edgeX(left, steps, ys[k]) * w,
+              y = ys[k] * h;
+            if (k === 0) ctx.moveTo(x, y);else ctx.lineTo(x, y);
+          }
+          for (let k = ys.length - 1; k >= 0; k--) ctx.lineTo(edgeX(right, steps, ys[k]) * w, ys[k] * h);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+        drawn += j - i + 1;
+        i = j;
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      if (moving && options.idle === true) queueIdle();
+      return moving;
+    }
+  };
+})();
 const RHYTHM_HAPTICS = (() => {
   let holder = null,
     built = false,
@@ -47871,6 +48232,14 @@ const RhythmTapTest = ({
   monstersRef.current = monsters;
   const monsterSignature = monsters.map(m => m ? `${m.baseId}|${m.imageUrl}|${JSON.stringify(m.colors || null)}` : '-').join(',');
   const canvasNotes = useState(() => rhythmCanvasNotesActive(RELEASE_FLAGS.rhythmCanvasNotes))[0];
+  const stageCanvas = useState(() => canvasNotes && !debugPlay && !tutorial && !calibrating && rhythmStageCanvasWanted())[0];
+  const stageIdleRef = useRef(null);
+  useEffect(() => {
+    RHYTHM_STAGE_CANVAS.start(stageCanvas, () => {
+      if (stageIdleRef.current) stageIdleRef.current();
+    }, RHYTHM_LANE_PRESS_GRADIENT);
+    return () => RHYTHM_STAGE_CANVAS.stop();
+  }, []);
   const prepareOn = useState(() => rhythmPrepareActive())[0];
   const prepareRef = useRef(null);
   const rhythmFrameDiagOf = () => {
@@ -47889,6 +48258,9 @@ const RhythmTapTest = ({
         light: !!settings?.lightweightMode,
         heat: heatCappedRef.current ? rhythmHeatCappedAtStartRef.current ? 2 : 1 : 0,
         skyHit: typeof RHYTHM_HELL_SKY_HIT === 'object' ? String(RHYTHM_HELL_SKY_HIT.id || '') : '',
+        ...(stageCanvas ? {
+          stage: 'on'
+        } : null),
         prep: prepareOn ? 1 : 0,
         prepMs: prepareRef.current ? prepareRef.current.ms : null,
         prepWaitMs: prepareRef.current ? prepareRef.current.waitMs : null,
@@ -50147,6 +50519,11 @@ const RhythmTapTest = ({
         motion: settingsLiveRef.current.noteMotionFx === true,
         ...rhythmFxRenderOptions(settings, settingsLiveRef.current)
       });
+      if (canvasReady && RHYTHM_STAGE_CANVAS.on) RHYTHM_STAGE_CANVAS.draw(frameNowMs, {
+        glow: settings.laneGlow === 'NONE' ? 0 : settings.laneGlow === 'LOW' ? .35 : 1,
+        lightweight: settings.lightweightMode === true,
+        traceMask: holdTraceRef.current.g
+      });
       const skyCover = canvasReady ? skyCoverRef.current : null,
         skyDefer = skyDeferRef.current;
       skyDefer.length = 0;
@@ -50564,7 +50941,7 @@ const RhythmTapTest = ({
           g: traceGround,
           s: traceSky
         };
-        if (groundChanged) {
+        if (groundChanged && !RHYTHM_STAGE_CANVAS.on) {
           const area = playAreaRef.current;
           let nodes = glowNodesRef.current;
           if (area && (!nodes || !nodes.length || !nodes[0].isConnected)) nodes = glowNodesRef.current = Array.from(area.querySelectorAll('[data-rhythm-sublane-feedback]'));
@@ -51634,9 +52011,16 @@ const RhythmTapTest = ({
       sizeScale: settings.noteSize / 100,
       ...rhythmFxRenderOptions(settings)
     })) return;
+    if (RHYTHM_STAGE_CANVAS.on) RHYTHM_STAGE_CANVAS.draw(typeof performance !== 'undefined' ? performance.now() : 0, {
+      glow: settings.laneGlow === 'NONE' ? 0 : settings.laneGlow === 'LOW' ? .35 : 1,
+      lightweight: settings.lightweightMode === true,
+      traceMask: 0,
+      idle: true
+    });
     RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);
     RHYTHM_CANVAS_RENDERER.end();
   };
+  stageIdleRef.current = paintIdleSkyPress;
   useEffect(() => {
     if (typeof document === 'undefined' || view.status === 'result' || view.status === 'celebrate') return undefined;
     const playing = () => {
@@ -72473,6 +72857,12 @@ const PLACE_ROOM_CSS = `
     .mhp-hero.band .mhp-hero-plate { position: static; }
   }
   /* 神殿の中の一覧の札(2026-12-06 r1206-003): ふちを石の色に・地を少し温かい暗さに。選んだ札は黄(決まり §6) */
+  /* マーケットの中の札(2026-12-06 r1206-003): 所持の札は屋台の木の色・札のふちを木の色に・地を少し温かい暗さに。買うボタンは板(下のべた影・押すと沈む) */
+  .mhp-hero-plate.wood { border-color: #f3d3a4; background: #d9a566; color: #2b1605; box-shadow: 0 3px 0 #5d3713; }
+  .mh-market-card-face { border-color: rgba(243, 211, 164, .32); background: #1c1714; }
+  .mh-market-buybtn { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #92400e; transition: transform 60ms ease-out, box-shadow 60ms ease-out; }
+  .mh-market-buybtn.psyche { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #701a75; }
+  .mh-market-buybtn:enabled:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 #0000001f, 0 1px 0 #92400e; }
   .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
   .mh-temple-card.is-on,
   .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
@@ -78109,11 +78499,8 @@ function BreederMarketScreen({
     emoji: "🛒",
     lines: ['まだ商品がありません']
   }) : React.createElement(React.Fragment, null, React.createElement("div", {
-    "data-market-row-hint": true,
-    className: "mb-2 rounded-xl border border-cyan-400/30 bg-cyan-950/40 px-3 py-1.5 text-[11px] font-black text-slate-200"
-  }, "品を押すと詳しく見られます。ダイヤが足りない品は値段が赤"), React.createElement("div", {
     "data-market-row-grid": true,
-    className: "grid grid-cols-2 gap-2 pb-4 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1"
+    className: "grid grid-cols-2 gap-2 pb-4 max-[359px]:grid-cols-1 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1"
   }, diamondItems.map(item => renderMarketItem(item, {
     row: true
   })))))), marketSection === 'breeder' && React.createElement(React.Fragment, null, renderSectionTabs('breeder'), React.createElement("div", {
@@ -328379,6 +328766,7 @@ function MonsterHeroGame() {
   const [rhythmFloor3dPref, setRhythmFloor3dPref] = useState(() => rhythmFloor3dPreference());
   const [rhythmPreparePref, setRhythmPreparePref] = useState(() => rhythmPreparePreference());
   const [rhythmCanvasHitsPref, setRhythmCanvasHitsPref] = useState(() => rhythmCanvasHitsPreference());
+  const [rhythmStageCanvasPref, setRhythmStageCanvasPref] = useState(() => rhythmStageCanvasPreference());
   const [rhythmHitSparkPref, setRhythmHitSparkPref] = useState(() => rhythmHitSparkPreference());
   const [rhythmJudgmentSnapPref, setRhythmJudgmentSnapPref] = useState(() => rhythmJudgmentSnapPreference());
   const [debugEntryKnown, setDebugEntryKnown] = useState(() => {
@@ -359192,6 +359580,22 @@ function MonsterHeroGame() {
       onClick: () => setRhythmCanvasHitsPref(rhythmCanvasHitsSetPreference(value)),
       className: `min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmCanvasHitsPref === value ? 'bg-cyan-400 text-slate-900' : 'border border-white/20 bg-slate-900 text-slate-200'}`
     }, label)))), React.createElement("section", {
+      "data-rhythm-stage-canvas-panel": true,
+      className: "mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"
+    }, React.createElement("h3", {
+      className: "text-xs font-black text-cyan-200"
+    }, "動く物を1枚の板へ描く"), React.createElement("p", {
+      className: "mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80"
+    }, "「入」は、指で押した道の光を、画面の部品ではなくノーツと同じ板へ描きます（見た目は同じ）。全曲に効きます。既定は入です（2026-12-06 から）。「切」で前の描き方に戻ります。次の演奏から効きます。"), React.createElement("div", {
+      className: "mt-2 flex gap-2"
+    }, [['', '既定（入）'], ['on', '入'], ['off', '切']].map(([value, label]) => React.createElement("button", {
+      key: value || 'default',
+      type: "button",
+      "data-rhythm-stage-canvas-pref": value || 'default',
+      "aria-pressed": rhythmStageCanvasPref === value,
+      onClick: () => setRhythmStageCanvasPref(rhythmStageCanvasSetPreference(value)),
+      className: `min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmStageCanvasPref === value ? 'bg-cyan-400 text-slate-900' : 'border border-white/20 bg-slate-900 text-slate-200'}`
+    }, label)))), React.createElement("section", {
       "data-rhythm-prepare-panel": true,
       className: "mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"
     }, React.createElement("h3", {
@@ -366869,7 +367273,7 @@ function MonsterHeroGame() {
         if (topic) setHelpTopicId(null);else if (cat) setHelpCatId(null);else setShowHelp(false);
       };
       const backLabel = topic || cat ? '戻る' : '閉じる';
-      const headSub = cat ? cat.title : '攻略情報局';
+      const headSub = topic ? cat.title : '攻略情報局';
       const topicIndex = topic ? cat.topics.findIndex(t => t.id === topic.id) : -1;
       const nextTopic = topicIndex >= 0 ? cat.topics[topicIndex + 1] : null;
       if (topic) helpMarkTopicSeen(topic);
@@ -367031,33 +367435,53 @@ function MonsterHeroGame() {
         style: JA_WRAP_STYLE
       }, jaWrap(HELP_GUIDE_INTRO))), cat && !topic && React.createElement("div", {
         className: "space-y-2"
-      }, React.createElement("p", {
-        className: "text-[11px] text-slate-400 leading-relaxed mb-3"
-      }, helpWrap(cat.summary)), cat.topics.map((t, i) => React.createElement(React.Fragment, {
+      }, React.createElement("div", {
+        "data-help-cat-head": true,
+        className: "flex items-center gap-3 pb-1"
+      }, HELP_CATEGORY_ART[cat.id] && React.createElement("img", {
+        src: HELP_CATEGORY_ART[cat.id],
+        alt: "",
+        draggable: false,
+        className: "w-11 h-11 shrink-0 rounded-xl object-cover border border-slate-700"
+      }), React.createElement("div", {
+        className: "min-w-0 flex-1 border-l-4 pl-2.5",
+        style: {
+          borderLeftColor: cat.color
+        }
+      }, React.createElement("h3", {
+        className: "text-[16px] font-black leading-snug text-white",
+        style: JA_LABEL_STYLE
+      }, jaWrap(cat.title)), React.createElement("div", {
+        className: "text-[11px] font-bold leading-snug text-slate-400"
+      }, cat.topics.length, "項目"))), cat.topics.map((t, i) => React.createElement(React.Fragment, {
         key: t.id
       }, t.group && t.group !== (cat.topics[i - 1] || {}).group && React.createElement("div", {
         "data-help-topic-group": true,
-        className: "pt-2 pb-0.5 text-[10px] font-black tracking-[0.18em]",
+        className: "pt-3 pb-0.5 text-[11px] font-black",
         style: {
           color: cat.color
         }
       }, t.group), React.createElement("button", {
+        type: "button",
+        "data-help-topic": t.id,
         onClick: () => {
           setHelpTopicId(t.id);
         },
-        className: "w-full rounded-2xl border px-4 py-3 flex items-center gap-3 text-left active:scale-95",
+        className: "mhg-tap rounded-2xl border border-slate-700 bg-slate-900 min-h-[48px]",
         style: {
-          borderColor: `${cat.color}55`,
-          backgroundColor: 'rgba(15,23,42,0.7)'
+          '--tap-mark': cat.color,
+          display: 'flex',
+          alignItems: 'center'
         }
       }, React.createElement("span", {
-        className: "shrink-0 text-base leading-none"
-      }, t.emoji), React.createElement("span", {
-        className: "flex-1 min-w-0 text-[12px] font-black text-white leading-tight"
-      }, t.title), helpTopicIsNew(t, helpSeen) && helpNewBadge, React.createElement(ChevronRight, {
-        size: 16,
-        className: "shrink-0 text-slate-500"
-      }))))), cat && topic && React.createElement("div", {
+        "aria-hidden": "true",
+        className: "w-9 shrink-0 text-center text-[11px] font-black tabular-nums text-slate-500"
+      }, i + 1), React.createElement("span", {
+        className: "flex-1 min-w-0 py-2 pr-2 text-[13px] font-black leading-snug text-white",
+        style: JA_LABEL_STYLE
+      }, jaWrap(t.title)), helpTopicIsNew(t, helpSeen) && React.createElement("span", {
+        className: "shrink-0 pr-5"
+      }, helpNewBadge))))), cat && topic && React.createElement("div", {
         className: "space-y-3.5 pb-2"
       }, renderHelpBlocks(topic.blocks, cat.color), topic.launch === 'quickGuides' && typeof QUICK_GUIDE_REPLAYS === 'object' && React.createElement("div", {
         "data-quick-guide-replays": true,
