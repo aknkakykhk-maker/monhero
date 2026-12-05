@@ -4,7 +4,7 @@
 //   node tools/browser/visual-shoot.js                       全場面(モンサク以外) × 4つの大きさ(縦・横・小さい横・PC)
 //   node tools/browser/visual-shoot.js --list                場面の一覧だけ出す
 //   node tools/browser/visual-shoot.js --only home,market    場面を絞る(id。--list で見る)
-//   node tools/browser/visual-shoot.js --sizes tate,pc       大きさを絞る(tate / yoko / yoko-s / pc)
+//   node tools/browser/visual-shoot.js --sizes tate,pc       大きさを絞る(tate / yoko / yoko-s / pc / tate-s=320×568 は名指しのときだけ)
 //   node tools/browser/visual-shoot.js --with-monsuc         モンサクの入口の場面も撮る(直しの公開のあと)
 //   node tools/browser/visual-shoot.js --monsuc-deep         モンサクの奥の画面を既存の撮影の道具で撮る(約200場面。時間がかかる)
 //   node tools/browser/visual-shoot.js --prev <前の結果のフォルダ>  前の版の止め絵と比べる(既定は tools/out/visual/ の1つ前)
@@ -52,7 +52,7 @@ if (has('--list')) {
 const only = opt('--only').split(',').filter(Boolean);
 const sizeTags = opt('--sizes').split(',').filter(Boolean);
 const scenes = SCENES.filter((sc) => (only.length ? only.includes(sc.id) : (!sc.group || (sc.group === 'monsuc' && has('--with-monsuc')))));
-const sizes = SIZES.filter((z) => !sizeTags.length || sizeTags.includes(z.tag));
+const sizes = SIZES.filter((z) => (sizeTags.length ? sizeTags.includes(z.tag) : !z.optIn));
 
 const OUT_BASE = path.join(ROOT, 'tools', 'out', 'visual');
 const stamp = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace(/[-:T]/g, '').replace(/^(\d{8})/, '$1-');
