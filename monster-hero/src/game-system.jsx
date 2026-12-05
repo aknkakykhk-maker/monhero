@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 91cc3aed97a43ed1
+// generated-sha256: 3357380574e463f9
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -50558,7 +50558,7 @@ function MasuTranscendenceScreen({
           <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="transcendence" compact collapseKey="temple:transcendence"/></div>
           {/* 2026-12-06 r1206-003: 3行の説明 + 黄の帯 + 1行の説明を、神殿の絵の帯の石の札(要る物と所持)と1行の説明にまとめた。数は前と同じ定数から */}
           <TempleBand plate={<><span>要る物 <span aria-hidden="true">🌈</span><b>{TRANSCEND_PSYCHE_COST.toLocaleString()}</b> <Gem size={12} aria-hidden="true"/><b>{TRANSCEND_DIAMOND_COST.toLocaleString()}</b></span><span>所持 <span aria-hidden="true">🌈</span><b className={psycheHave<TRANSCEND_PSYCHE_COST?'is-short':''}>{psycheHave.toLocaleString()}</b></span></>}/>
-          <ScreenLead>Lv.{MAX_MASU_LEVEL_CAP}・虹★{BREAKTHROUGH_STARS_PER_TIER}の子だけ。上限がLv.{TRANSCEND_LEVEL_CAP}へ(1体1回)</ScreenLead>
+          <ScreenLead>Lv.{MAX_MASU_LEVEL_CAP}・虹★{BREAKTHROUGH_STARS_PER_TIER}のマスモンだけ。上限がLv.{TRANSCEND_LEVEL_CAP}へ(1体1回)</ScreenLead>
           {renderMonsterSortFilterBar({singleType:true})}
           <div className={SCREEN_LIST_CLASS}>{entries.length===0?<ScreenEmpty emoji="✨" lines={masuMons.length===0?['まだマスモンがいません。','勇者モンでランを終えると登録できます。']:['表示できるマスモンがいません。','並べ替え・絞り込みの設定を見直してください。']}/>:<div className="grid grid-cols-3 gap-2 pb-3">{entries.map(({masu})=>{
             const base=ALL_PLAYER_MONSTERS[masu.baseId]; if(!base) return null;
@@ -50624,7 +50624,7 @@ function MasuSoulRankScreen({
           <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="soulRank" compact collapseKey="temple:soulRank"/></div>
           {/* 2026-12-06 r1206-003: 2行の説明と黄の帯を、神殿の絵の帯の石の札(所持)と1行の説明にまとめた */}
           <TempleBand plate={<span><span aria-hidden="true">🏅</span>勇者の証 所持 <b>{heroProofHave.toLocaleString()}</b></span>}/>
-          <ScreenLead>超越後、上限まで育った子のLv上限を+100(Lvはそのまま)</ScreenLead>
+          <ScreenLead>超越後、上限まで育てたマスモンのLv上限を+100</ScreenLead>
           {renderMonsterSortFilterBar({singleType:true})}
           <div className={SCREEN_LIST_CLASS}>{entries.length===0?<ScreenEmpty emoji="🏅" lines={masuMons.length===0?['まだマスモンがいません。','勇者モンでランを終えると登録できます。']:['表示できるマスモンがいません。','並べ替え・絞り込みの設定を見直してください。']}/>:<div className="grid grid-cols-3 gap-2 pb-3">{entries.map(({masu})=>{
             const base=ALL_PLAYER_MONSTERS[masu.baseId];if(!base)return null;
