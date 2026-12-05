@@ -8668,5 +8668,5 @@ songId `light_player`・`light_player_short`・`tsuki_ga_michiru_mae_ni`・`tsuk
   `chartIntensity:'extreme'`・`challengeFactor:1.45`。extreme のままだと EASY・NORMAL の最短が84ms・片手の続き7と初めての人に厳しすぎたので
   `chartIntensityByDifficulty:{EASY:'strong',NORMAL:'strong'}` でやわらげ、challengeFactor で EASY を Thunderbolt より上(11)に寄せた。`handFinish:'smooth'`(EXPERT の交差 13→0)。
   MASTER は公開曲の最高(Reason 53)を超えない所まで
-- **HELL**: thunderbolt は variant 0・量そのまま。almagest は variant 1・`hellDensity:1.2`(1.4・1.5 や両手の小節 `phrases` を足しても同じ譜面で飽和していた)
-- 難易度は社長の選択待ち(この節の数字は選んだ案で書き直す)
+- **HELL**: thunderbolt は variant 0・`hellDensity:0.9`(社長の選択・案B「格下のボスと分かる差」。量そのままだと Lv.69)。almagest は variant 1・`hellDensity:1.2`(1.4・1.5 や両手の小節 `phrases` を足しても同じ譜面で飽和していた)
+- **難易度(2026-12-05 社長「B」)**: Thunderbolt Lv.10/12/18/28/39・HELL 62、Almagest Lv.11/15/22/38/53・HELL 73。Almagest の HELL は量を増やしても 73 で頭打ち

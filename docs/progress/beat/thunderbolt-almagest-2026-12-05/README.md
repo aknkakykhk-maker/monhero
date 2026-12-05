@@ -1,7 +1,7 @@
 # 新曲 Thunderbolt・Almagest(ボス曲)— r1205-001 テンポくん 2026-12-05
 
 社長(02:30)「両方ボス曲」「白い方が上位ボス」。Thunderbolt(金の龍)・Almagest(白いロボ)。songId `thunderbolt`・`almagest`。
-**難易度は社長の選択待ち**(下の案。いまの譜面は推奨の案A)。
+難易度は社長の選択「B」(Thunderbolt の HELL を軽くして格下のボスと分かる差に)。
 
 ## 音源・ジャケット・解析
 
@@ -38,22 +38,22 @@ Almagest(上位なので「戻る」も入れた): 0:12.8 の抜けで止まる 
 道 500ms も 0。いちばん遅い 7000ms で Thunderbolt の 1:51.5 だけ 0.1秒。最初の版の「行って戻る」(Almagest 1:14)と「戻ってから止まる」(Thunderbolt 1:26)が
 入れ替わり 1.3秒・0.5秒を出したので、止まりかけて動き出す/止まって奥から来るに替えた。
 
-## 譜面(いまの版 = 案A)
+## 譜面(社長の選択 = 案B)
 
 | | EASY | NORMAL | HARD | EXPERT | MASTER | HELL |
 | --- | --- | --- | --- | --- | --- | --- |
-| Thunderbolt Lv. | 10 | 12 | 18 | 28 | 39 | 69 |
-| Thunderbolt ノーツ | 281 | 322 | 444 | 522 | 641 | 716 |
+| Thunderbolt Lv. | 10 | 12 | 18 | 28 | 39 | 62 |
+| Thunderbolt ノーツ | 281 | 322 | 444 | 522 | 641 | 656 |
 | **Almagest Lv.** | **11** | **15** | **22** | **38** | **53** | **73** |
 | Almagest ノーツ | 255 | 315 | 381 | 526 | 588 | 613 |
 
 - 2曲とも `flowPlacement`・`handFinish:'smooth'`。押せない0・帯の中0・交差0(MASTER)・モンスター4個(全難易度)
-- Thunderbolt: `masterDensity:1.2`・EXPERT の長押し `sustainScale 0.75`(MASTER・HELL の帯の割合を EXPERT 以上にするため)。HELL variant 0
+- Thunderbolt: `masterDensity:1.2`・EXPERT の長押し `sustainScale 0.75`(MASTER・HELL の帯の割合を EXPERT 以上にするため)。HELL variant 0・`hellDensity 0.9`(案B。量そのままなら 69)
 - Almagest: 拍の所に音が少ない曲で、自動だと Lv.8〜30 と Thunderbolt より下。`chartIntensity:'extreme'`・`challengeFactor:1.45`、EASY・NORMAL だけ `strong` に
   やわらげた(extreme のままだと EASY の最短 84ms・片手の続き7)。EXPERT の長押し 0.85。HELL variant 1・`hellDensity 1.2`(1.4・1.5・両手の小節でも同じ譜面で頭打ち)
 - HELL の「見分けにくい所」1か所ずつは、地上のタップの位置だけ横へ(34.19秒・14.17秒)
 - HELL のタップが9割を超えた(91.3%・94.5%)ので、MASTER の手の仕上げと同じ「拍の頭の単打を音の強い順にフリックへ」を HELL にもする道具
-  `tools/mode/rhythm-hell-tap-share-fix.js` を足して通した(14個・31個 → どちらも 89.4%)
+  `tools/mode/rhythm-hell-tap-share-fix.js` を足して通した(Thunderbolt 4個 → 89.5%・Almagest 31個 → 89.4%)
 - 止め絵: `review/`(地上5難易度)
 
 ## 決めごとの突き合わせ

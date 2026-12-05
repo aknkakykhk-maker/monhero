@@ -36,7 +36,7 @@
 const CHANGELOG = [
   // 新曲「Thunderbolt」「Almagest」(2026-12-05 社長・台帳 r1205-001。どちらもボス曲で Almagest が上位・流れの速さが変わる譜面。ビートP500・HELL あり)
   {
-    date: "2026-12-05 03:52", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-05 09:12", type:'content', group:'rhythm', status:'new',
     title:'新曲「Almagest」を追加しました',
     image:'images/song-art/almagest.jpg?v=334001de7163',
     items:[
@@ -49,14 +49,14 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_almagest_v1', type:'content' },
   },
   {
-    date: "2026-12-05 03:52", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-05 09:12", type:'content', group:'rhythm', status:'new',
     title:'新曲「Thunderbolt」を追加しました',
     image:'images/song-art/thunderbolt.jpg?v=4cb2348d659a',
     items:[
       'モンヒロビートに「Thunderbolt」（2分4秒・BPM 188）を追加しました。',
       '流れてくるノーツが曲に合わせて止まったり、速さが変わったりするボス曲の譜面です。',
-      'レベルは EASY Lv.10 ／ NORMAL Lv.12 ／ HARD Lv.18 ／ EXPERT Lv.28 ／ MASTER Lv.39 ／ HELL Lv.69 です。',
-      'ノーツ数は 281 ／ 322 ／ 444 ／ 522 ／ 641 ／ 716 です。',
+      'レベルは EASY Lv.10 ／ NORMAL Lv.12 ／ HARD Lv.18 ／ EXPERT Lv.28 ／ MASTER Lv.39 ／ HELL Lv.62 です。',
+      'ノーツ数は 281 ／ 322 ／ 444 ／ 522 ／ 641 ／ 656 です。',
       'この曲はビートP500で買って遊びます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
     ],
     assistantNotice:{ id:'update_notice_thunderbolt_v1', type:'content' },
