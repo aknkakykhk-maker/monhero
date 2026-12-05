@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 6882100f8498dbbe
+// generated-sha256: 1293fd3a76753e89
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -16606,7 +16606,7 @@ const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', ...attr
 const bubbleWrap = (text) => (typeof jaWrap === 'function' ? jaWrap(text) : text);
 // (どちらも後ろの部品で宣言されるので、読み込み時ではなく描くときに引く)
 const bubbleWrapStyle = () => (typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined);
-const AssistantBubble = ({ scene=null, assistantId=null, line=null, detail=null, helpRef=null, condition=null, expression=null, accent=null, faceSize=null, compact=false, defaultOpen=false, footerSpace=0, maxLines=0, collapseKey=undefined, collapseHidden=false, oneLine=false, menu=null }) => {
+const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null, detail=null, helpRef=null, condition=null, expression=null, accent=null, faceSize=null, compact=false, defaultOpen=false, footerSpace=0, maxLines=0, collapseKey=undefined, collapseHidden=false, oneLine=false, menu=null }) => {
   const [open, setOpen] = useState(defaultOpen);
   // menu … [{ key, label, onClick }]。渡すと、吹き出しを押したときに小さなメニュー(渡した項目+「📖 詳しく見る」)を出す。
   //   HOME は吹き出しの中に「💬 おしゃべり」と「タップで詳しく」の2つの押し所があり、違いが分からなかった(r1119-050 窓-36)。押し所を吹き出し1つにまとめ、機能は減らさない
@@ -16634,7 +16634,11 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, detail=null,
   // 親密度。呼び方と、候補に入るセリフがこれで変わる
   const bond = useAssistantBond();
   // だれが話すか。画面から指定が無ければ、いま選んでいる助手がそのまま話す
-  const activeId = assistantId || sceneDef?.assistantId || bond.assistantId || null;
+  // lineBy … { 助手id: その子の口調の文 }。line はみゅあの口調なので、lineBy を渡す画面(ヘルプ)では、
+  //   選んでいる助手の文があればそれで、無ければ「みゅあの顔と名前」でみゅあの文を出す(あつの顔でみゅあの文を言わせない・r1205-035)
+  const wantedId = assistantId || sceneDef?.assistantId || bond.assistantId || null;
+  const lineByOwn = (lineBy && line && wantedId && typeof lineBy[wantedId] === 'string') ? lineBy[wantedId] : null;
+  const activeId = (lineBy && line && !lineByOwn) ? 'mua' : wantedId;
   const who = assistantById(activeId);
   const color = accent || who.accent || ASSISTANT_FALLBACK.accent;
   // 場面ごとに用意した複数のセリフから1つ選ぶ。同じ画面でも毎回ちがうことを話す。
@@ -16685,7 +16689,7 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, detail=null,
   const shown = spamLine || tapped || pickedRef.current.value;
   const picked = pickedRef.current.value;
   // セリフの中の {name} は、そのときの呼び方(さん付け・呼び捨て・ちん付けなど)になる
-  const text = assistantSpeakText(line || shown?.t || who.greeting || '', bond.name, bond.level, bond.callStyle, who.id);
+  const text = assistantSpeakText(lineByOwn || line || shown?.t || who.greeting || '', bond.name, bond.level, bond.callStyle, who.id);
   const face = expression || shown?.e || null;
   const paragraphs = detail || sceneDef?.detail || null;
   const ref = helpRef || sceneDef?.help || null;
@@ -29590,7 +29594,7 @@ if(settingsLiveRef.current.autoEffectDown!==false&&stepEffectCapRef.current){con
     //   この枠でタッチが RHYTHM_TOUCH_FIX_LATE_BURST 回以上 50ms 以上遅れて届いていたら、同じ道で演出を一段下げる
     const lateNow=RHYTHM_TOUCH_BRIDGE.lateCount(),lateBurst=rhythmTouchFixOn('lateInputEffectDown')&&lateNow-(ae.late||0)>=RHYTHM_TOUCH_FIX_LATE_BURST;ae.late=lateNow;
     if(ae.settle>0)ae.settle--;else if(!qualityFirst&&((ae.frames>=RHYTHM_AUTO_QUALITY_MIN_FRAMES&&ae.slow/ae.frames>RHYTHM_AUTO_QUALITY_SLOW_RATIO)||lateBurst)&&stepEffectCapRef.current()){ae.settle=1;RHYTHM_PERF.autoStep(lateBurst?'演出(タッチの遅れ)':'演出',RHYTHM_AUTO_EFFECT_STEP_LABELS[rhythmAutoEffectMemory.level-1]||'',ae.slow,ae.frames);}ae.start=frameNowMs;ae.frames=0;ae.slow=0;}}
-if(powerSave){const gap=prevFrameMs?frameNowMs-prevFrameMs:0;prevFrameMs=frameNowMs;if(gap>0&&gap<50)avgFrameMs=avgFrameMs*.9+gap*.1;if(avgFrameMs<10&&lastDrawnMs&&frameNowMs-lastDrawnMs<12.5){frameRef.current=requestAnimationFrame(tick);return;}lastDrawnMs=frameNowMs;}const perfTickStart=typeof performance!=='undefined'&&performance.now?performance.now():0;const songTimeMs=run.audio.songTimeMs();RHYTHM_PERF.songTime(songTimeMs);RHYTHM_TIMING_DIAG.frame(songTimeMs,typeof run.audio.rawSongTimeMs==='function'?run.audio.rawSongTimeMs():null);rhythmSmoothClockLiveCheck();/* 取りこぼしの回収の長さ。直し方 inputAgeCap を入れた端末では、遅れて届く入力を待つぶん長い(入れていなければ、これまでと同じ値の定数) */const RHYTHM_MISS_RECLAIM_MS=rhythmMissReclaimMs();const travel=measureTravel(),visualTime=songTimeMs-settings.judgmentTimingOffsetMs,travelMs=rhythmTravelMsForSpeed(settings.noteSpeed);let perfScanned=0,perfDrawn=0,traceGround=0,traceSky=0;updateJudgmentBand(travel,travelMs);
+if(powerSave){const gap=prevFrameMs?frameNowMs-prevFrameMs:0;prevFrameMs=frameNowMs;if(gap>0&&gap<50)avgFrameMs=avgFrameMs*.9+gap*.1;if(avgFrameMs<10&&lastDrawnMs&&frameNowMs-lastDrawnMs<12.5){frameRef.current=requestAnimationFrame(tick);return;}lastDrawnMs=frameNowMs;}const perfTickStart=typeof performance!=='undefined'&&performance.now?performance.now():0;const songTimeMs=run.audio.songTimeMs();RHYTHM_PERF.songTime(songTimeMs);RHYTHM_TIMING_DIAG.frame(songTimeMs,typeof run.audio.rawSongTimeMs==='function'?run.audio.rawSongTimeMs():null);rhythmSmoothClockLiveCheck();/* 取りこぼしの回収の長さ。直し方 inputAgeCap を入れた端末では、遅れて届く入力を待つぶん長い(入れていなければ、これまでと同じ値の定数) */const RHYTHM_MISS_RECLAIM_MS=rhythmMissReclaimMs();const travel=measureTravel(),visualTime=RHYTHM_VISUAL_CLOCK.tick(songTimeMs,frameNowMs)-settings.judgmentTimingOffsetMs/* 描く時刻は画面の更新に合わせてならす(r1205-020)。判定は songTimeMs のまま */,travelMs=rhythmTravelMsForSpeed(settings.noteSpeed);let perfScanned=0,perfDrawn=0,traceGround=0,traceSky=0;updateJudgmentBand(travel,travelMs);
 /* ライブ背景の光。ノーツが判定ラインへ来る時刻(=曲のリズム)ごとに背景を光らせる。
    取れたかどうかでは変えない(下手でも曲に合わせて光る)。同時押しとモンスターノーツは強く光る。
    間隔が110ms未満の連打では光らせ直さない(光りっぱなしで何も分からなくなるため)。
@@ -29984,7 +29988,7 @@ const introStart=rhythmSongIntroNow();
 const introMinMs=introShown||multi?introMs:0;
 songIntroRef.current={generation,holds,visible:introShown,skippable:!multi,skipped:false,closingAt:null,minMs:introMinMs,shownAt:null,
   minEnd:introStart+introMinMs,maxEnd:introStart+(multi?introMinMs:Math.max(introMinMs,RHYTHM_SONG_INTRO_MAX_MS))};
-setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));}catch{rhythmTouchFixAutoSet({});}const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:RHYTHM_LIFE_MAX,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
+setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false});if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:RHYTHM_LIFE_MAX,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
 /* 使い回すヒットエフェクトを先に作っておく。曲の途中で10個まとめて作ると、そこで一瞬引っかかる */
 rhythmEnsureHitEffects(playAreaRef.current);
 /* 光のスプライトも先に焼いておく。曲の中で「その種類のノーツが初めて出た瞬間」に作ると
@@ -30712,7 +30716,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 
 {/* 0になったその瞬間だけ、大きく1度だけ出す(1.4秒で消える) */}
 {lifeDownSlam&&<div data-rhythm-life-down-slam aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[32%] z-40 text-center"><b className="block text-5xl font-black leading-none">LIFE 0</b><small className="mt-1 block text-xs font-black tracking-[0.34em]">DOWN</small></div>}
-<div ref={playAreaRef} data-rhythm-play-area data-rhythm-mon-layers={monLayersOn?'1':undefined} data-rhythm-judgment-snap={judgmentSnap?'1':undefined} data-rhythm-judgment-fx={settings.judgmentFx===true&&!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'?'1':undefined} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-strip={RHYTHM_STRIP.value||undefined} data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-effect={settings.effectAmount} data-rhythm-tap-light={rhythmTapLightOnly(settings)&&rhythmFxPick(settings,'burst')==='AUTO'?'1':undefined} {...rhythmFxAttrs(settings)} data-fx-lane-line={['DARK','LIGHT'].includes(rhythmFxPick(settings,'laneLine'))?rhythmFxPick(settings,'laneLine'):undefined} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} className="relative mx-2 mb-2 flex-1 min-h-0 overflow-hidden border-x border-cyan-400/50" style={{/* position と overflow はここにも直接書く。ノーツも判定ラインもこの箱を基準に
+<div ref={playAreaRef} data-rhythm-play-area data-rhythm-mon-layers={monLayersOn?'1':undefined} data-rhythm-judgment-snap={judgmentSnap?'1':undefined} data-rhythm-judgment-fx={settings.judgmentFx===true&&!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'?'1':undefined} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-celebrating={view.status==='celebrate'?'1':undefined} data-rhythm-strip={RHYTHM_STRIP.value||undefined} data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-effect={settings.effectAmount} data-rhythm-tap-light={rhythmTapLightOnly(settings)&&rhythmFxPick(settings,'burst')==='AUTO'?'1':undefined} {...rhythmFxAttrs(settings)} data-fx-lane-line={['DARK','LIGHT'].includes(rhythmFxPick(settings,'laneLine'))?rhythmFxPick(settings,'laneLine'):undefined} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} className="relative mx-2 mb-2 flex-1 min-h-0 overflow-hidden border-x border-cyan-400/50" style={{/* position と overflow はここにも直接書く。ノーツも判定ラインもこの箱を基準に
     置いているので、Tailwindの relative が効く前だと基準が別の要素へ移り、
     判定ラインが画面の変なところへ出る(2026-09-05)。中身の置き場所に関わるものは
     外部CSSに任せない */position:'relative',overflow:'hidden',touchAction:'none',WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none','--rhythm-note-size-scale':settings.noteSize/100,
@@ -43577,6 +43581,85 @@ function ScrollMoreList({ className = '', moreText, children, ...rest }) {
     </>
   );
 }
+
+// ---- part: 41-game-buttons.jsx ----
+// ── ゲームらしいボタンの形(2026-12-05 台帳 r1205-038・社長「タップボタンとかの仕組みがいかにもAIって感じ」) ──
+// 決まりは .claude/skills/ui-rules/SKILL.md §3、書き方は PARTS.md §10。見た目は index.html の .mhg-*。
+// 角丸の四角 + グラデーション + 絵文字のボタン、「ON/OFF」の字の切り替え、「タップで詳しく ›」、記号だけの小ボタンを
+// 置き換えるための部品。系統(共通・モンサク・助手ライフ)で替えるのは色(tone)だけで、形は同じ。
+// ★ まだどの画面にも使っていない(本体の画面を置き換えるのは社長が手本を見てから)。
+
+// 絵のアイコン。ゲームに絵がある物は src(images/success/items・monster-icons・助手の顔・施設の絵)を渡す。
+// 絵が無い物だけ mark(どの画面でも同じ意味の「決まった記号」1つ)。大きさは 16 / 20 / 28 / 44 の4段
+const GameIcon = ({ src, mark, size = 20, round = false }) => (
+  <span aria-hidden="true" className={`mhg-ico${round ? ' round' : ''}`} style={{ '--ico': `${size}px` }}>
+    {src ? <img src={src} alt="" draggable={false} /> : mark}
+  </span>
+);
+
+// 板のボタン。tone: 'gold'(共通の主)/ 'orange'(モンサクの主)/ 'pink'(助手ライフの主)/ 'danger'(消す・戻せない)。
+// thin を付けると副(薄い板)。gain は「上がる物」(字の後ろに注の大きさで添える。例「仲良し度+」)
+const PlateButton = ({ tone = 'gold', thin = false, wide = false, icon = null, gain = '', className = '', children, ...rest }) => (
+  <button type="button" {...rest} className={`mhg-plate${thin ? ' thin' : tone !== 'gold' ? ` ${tone}` : ''}${wide ? ' wide' : ''}${className ? ` ${className}` : ''}`}>
+    {icon}
+    <span>{children}</span>
+    {gain ? <small className="mhg-gain">{gain}</small> : null}
+  </button>
+);
+
+// 判子の切り替え。切 = 押す場所の丸い跡だけ / 入 = 赤い判子(mark。2字まで)が押される。「ON」の字は書かない。
+// sub は札の2行目(条件・残り回数など。注の大きさ・1行)
+const StampToggle = ({ on, onChange, label, sub = '', mark = '済', icon = null, disabled = false, ...rest }) => (
+  <button type="button" {...rest} className="mhg-tag stamp" aria-pressed={!!on} disabled={disabled} onClick={() => onChange && onChange(!on)}>
+    {icon}
+    <span className="mhg-tag-text"><b>{label}</b>{sub ? <small>{sub}</small> : null}</span>
+    <span className="mhg-stamp-slot" aria-hidden="true"><span className="mhg-stamp-ink">{mark}</span></span>
+  </button>
+);
+
+// ランプの切り替え。切 = 暗い玉 / 入 = 玉が灯り、札が押し込まれたままになる。設定のような「入れっぱなし」の物に
+const LampToggle = ({ on, onChange, label, sub = '', icon = null, disabled = false, ...rest }) => (
+  <button type="button" {...rest} className="mhg-tag lamp" aria-pressed={!!on} disabled={disabled} onClick={() => onChange && onChange(!on)}>
+    <span className="mhg-lamp-dot" aria-hidden="true" />
+    {icon}
+    <span className="mhg-tag-text"><b>{label}</b>{sub ? <small>{sub}</small> : null}</span>
+  </button>
+);
+
+// 表返る札。切 = 裏(暗い面)/ 入 = 表(色の面)。back・front はそれぞれの面の中身(字は短く1行)
+const FlipTag = ({ on, onChange, back, front, tone = 'orange', disabled = false, style, ...rest }) => (
+  <button type="button" {...rest} className={`mhg-flip ${tone}`} style={style} aria-pressed={!!on} disabled={disabled} onClick={() => onChange && onChange(!on)}>
+    <span className="mhg-flip-in">
+      <span className="mhg-flip-face back" aria-hidden={!!on}>{back}</span>
+      <span className="mhg-flip-face front" aria-hidden={!on}>{front}</span>
+    </span>
+  </button>
+);
+
+// 押せる札・吹き出し。札そのものがボタン。「タップで詳しく」「押すと詳細」の字を書かず、右下の角の印と下の影で分からせる。
+// className に札の見た目(系統の札のクラス)を渡す。markColor は角の印の色(助手の吹き出しは差し色)
+const TapCard = ({ className = '', markColor = '', style, children, ...rest }) => (
+  <button type="button" {...rest} className={`mhg-tap${className ? ` ${className}` : ''}`} style={{ ...(markColor ? { '--tap-mark': markColor } : {}), ...(style || {}) }}>
+    {children}
+  </button>
+);
+
+// 小ボタン。記号だけにしない: 絵(か決まった記号)+ 何のボタンか分かる最小の字(2〜4字)
+const ChipButton = ({ icon = null, className = '', children, ...rest }) => (
+  <button type="button" {...rest} className={`mhg-chip${className ? ` ${className}` : ''}`}>
+    {icon}
+    <span>{children}</span>
+  </button>
+);
+
+// 2〜3択の切り替え。選んだ側が押し込まれた形。items: [{ id, label }]
+const SegSwitch = ({ items, value, onChange, style, ...rest }) => (
+  <div {...rest} className="mhg-seg" style={style} role="group">
+    {(Array.isArray(items) ? items : []).map(it => (
+      <button key={it.id} type="button" aria-pressed={it.id === value} onClick={() => onChange && onChange(it.id)}>{it.label}</button>
+    ))}
+  </div>
+);
 
 // ---- part: 42-picker-sheet.jsx ----
 // ==== 共通部品: 一覧から選ぶ窓(PickerSheet) ====
@@ -110208,7 +110291,7 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
 // ===== モンサクの「あつの弟子」(β3・r1205-018 追記1。資料: docs/progress/monsuc-atsu-asimon-2026-12-05/ の案C) =====
 // 社長「少しアシモン育成要素を作って欲しい。ただめんどすぎないやつ」。あつの育成だけ。計算は芯(data/monhero-success.js の DISCIPLE・dscOf)。
 //   育成の始めに編成から1人を弟子に選ぶ(選ばなければ、育てる子の得意にいちばん合う子)。あとは弟子が来ている札でトレーニングすると自動で Lv +1。
-//   弟子Lv 1つにつき、弟子の札の上がる量 +3%。Lv10 で「相棒」= いつでも友情タッグ。新しい操作は増やさない(選ぶのは始めの1回だけ)。
+//   弟子Lv 1つにつき、弟子の札の上がる量 +2%(r1205-043 で 3 → 2)。Lv10 で「相棒」= いつでも友情タッグ。新しい操作は増やさない(選ぶのは始めの1回だけ)。
 // 保存は芯の育成の記録(ds)だけ。この部品は何も保存しない。印 ar3 の無い育成には何も出ない。
 // 画面に出す文は下の MSX_DSC_TEXT にまとめた(助手を選ぶ画面の説明・始める画面・ヘルプが同じ言葉を読む)。
 
@@ -110796,13 +110879,11 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   msxAxUseSound(short ? '' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
   // 小さい画面(幅360未満か高さ640未満)は字を小さく・吹き出しの行を減らす(320×568 で場面からはみ出していた)
   let sm = false; try { sm = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { sm = false; }
-  const firstLine = first && !short ? msxAxLine(ctx, aid, 'first') : '';
   const mul = o && o.ax && o.ax.mul ? o.ax.mul : aid === 'mua' ? 1.5 : 2.4;
   // 絵: 育成を始めたときの服(msxBody → msxWearDraw・#8682)の表情。みゅあ=はしゃぐ顔・きき=気合いの入った顔(怒り顔を「本気」に使う)
   const body = typeof msxBody === 'function' ? msxBody(aid, aid === 'kiki' ? 'angry' : 'excited') : '';
   const n = (c) => Array.from({ length: c }, (_, i) => i);
   if (aid === 'kiki') {
-    const kCut = msxAxLine(ctx, aid, 'cut'); // 画面の大きな文字と同じ文(「……一撃だけ、でつ」)なら小さい行は出さない
     const kStyle = first && !short ? { '--kd': '.9s' } : undefined;
     return (<div className={`msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="kiki" style={kStyle}>
       <span className="bg"/>
@@ -110815,12 +110896,10 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
         <div className="big">🔥 一撃入魂</div>
       </div>
       <span className="dots" aria-hidden="true">……</span>
-      <div className="bub">一撃だけ、でつ{!(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? <small>{kCut}</small> : null}{firstLine ? <small>{firstLine}</small> : null}<small>上がる能力全ての伸び ×{mul}</small></div>
+      <div className="bub">一撃だけ、でつ<small>上がる能力全ての伸び ×{mul}</small></div>
     </div>);
   }
   const st = msxAxStage(s);
-  const cnt = s.ax3 && Number.isFinite(Number(s.ax3.n)) ? Number(s.ax3.n) : 1;
-  const say = msxAxLine(ctx, aid, st === 'ep3a' ? 'cut3a' : st === 'ep3b' ? 'cut3b' : cnt % 2 === 0 ? 'voice' : 'cut'); // 3話の前は「声だけ」と声援の一言を交互に
   const cols = ['#f472b6', '#fde047', '#67e8f9', '#a78bfa', '#fb7185', '#34d399'];
   // ✨★♥ の舞い: みゅあの胸のあたり(右寄り)から外へ広がる。数は小さい画面で減らす
   const tw = ['✨', '★', '✦', '♥', '✨', '★'];
@@ -110833,10 +110912,24 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
     {short ? null : n(twN).map((i) => { const a = (i / twN) * Math.PI * 2; const r = 90 + (i % 3) * 40; return <i key={`t${i}`} className="tw" aria-hidden="true" style={{ left: '68%', top: '52%', fontSize: `${14 + (i % 4) * 5}px`, color: i % 6 === 3 ? '#fb7185' : undefined, '--tx': `${Math.round(Math.cos(a) * r)}px`, '--ty': `${Math.round(Math.sin(a) * r * 0.8)}px`, '--tl': `${0.3 + (i % 5) * 0.12}s`, '--td': `${0.8 + (i % 4) * 0.15}s` }}>{tw[i % tw.length]}</i>; })}
     <span className={`prop${st === 'ep3b' ? ' glow' : ''}`} aria-hidden="true">{st === 'ep3b' ? '🧿' : '📣'}</span>
     {short || st === 'ep3b' ? null : n(3).map((i) => <span key={`w${i}`} className="wave" aria-hidden="true" style={{ '--wd': `${0.4 + i * 0.22}s` }}/>)}
-    <div className="bub">いっけぇー!{!(sm && firstLine) ? <small>{say}</small> : null}{firstLine ? <small>{firstLine}</small> : null}<small>伸び ×{mul}・ストレスが増えない・失敗しにくい</small></div>
+    <div className="bub">いっけぇー!<small>伸び ×{mul}・ストレスが増えない・失敗しにくい</small></div>
     {short ? null : n(sm ? 12 : 18).map((i) => <i key={i} className="cf" style={{ left: `${(i * 37) % 100}%`, background: cols[i % cols.length], animationDelay: `${(i % 7) * 0.08}s`, animationDuration: `${0.9 + (i % 5) * 0.15}s` }}/>)}
   </div>);
 }
+
+// カットインのあと、結果の場面で助手の吹き出しに出す一言(その場の一言+初回の一言)。{ t, e } か null(r1205-037)
+const msxAxAfterSay = (ctx, s, o) => {
+  if (!msxAxOn(s) || !o || !o.ax) return null;
+  const aid = s.aid;
+  const st = msxAxStage(s);
+  const first = !!o.ax.first;
+  let main = '';
+  if (aid === 'kiki') main = msxAxLine(ctx, aid, 'cut');
+  else main = msxAxLine(ctx, aid, st === 'ep3a' ? 'cut3a' : st === 'ep3b' ? 'cut3b' : (s.ax3 && Number.isFinite(Number(s.ax3.n)) ? Number(s.ax3.n) : 1) % 2 === 0 ? 'voice' : 'cut');
+  const fl = first ? msxAxLine(ctx, aid, 'first') : '';
+  const t = [main, fl].filter(Boolean).join(' ');
+  return t ? { t, e: aid === 'kiki' ? 'angry' : 'excited' } : null;
+};
 
 function MsxAxResTag({ o }) {
   if (!o || !o.ax || !MSX_AX_NAME[o.ax.kind === 'yell' ? 'mua' : 'kiki']) return null;
@@ -116880,7 +116973,7 @@ const MSX_AID_FEAT = Object.freeze({
       `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`,
       '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう',
     ]; },
-    pics: [['images/guide/monsuc-b3-mua-btn.jpg', 'トレーニングを選ぶ画面で声援を ON にする'], ['images/guide/monsuc-b3-mua-cut.jpg', '声援のトレーニング']],
+    pics: [['images/guide/monsuc-b3-mua-btn.jpg', 'トレーニングを選ぶ画面で声援を ON にする'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']],
   }),
   atsu: Object.freeze({
     short: (SUC) => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
@@ -116891,7 +116984,7 @@ const MSX_AID_FEAT = Object.freeze({
       'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる',
       'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる',
     ],
-    pics: [['images/guide/monsuc-b3-arr.jpg', '上がる能力を選び直す']],
+    pics: [['images/guide/monsuc-b3-arr2.jpg', '上がる能力を選び直す']],
   }),
   kiki: Object.freeze({
     short: (SUC) => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
@@ -116901,7 +116994,7 @@ const MSX_AID_FEAT = Object.freeze({
       '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く',
       '休んで体力をためてから一気に伸ばす、メリハリのある育て方',
     ]; },
-    pics: [['images/guide/monsuc-b3-kiki-btn.jpg', 'トレーニングを選ぶ画面で一撃入魂を ON にする'], ['images/guide/monsuc-b3-kiki-cut.jpg', '一撃入魂のトレーニング']],
+    pics: [['images/guide/monsuc-b3-kiki-btn.jpg', 'トレーニングを選ぶ画面で一撃入魂を ON にする'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']],
   }),
 });
 // 札: 押すと詳細ページ。特別な力が効かない育成(β3 の印が切)では、助手の効きを短く出す
@@ -118683,7 +118776,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const members = o.card && Array.isArray(o.card.members) ? o.card.members.map((i) => s.team[i]).filter(Boolean) : [];
     const restName = o.rest && SUC.REST ? (SUC.REST.find((x) => x.key === o.rest) || {}).name : null;
     const axCare = !isTrain && typeof msxAxCareSay === 'function' ? msxAxCareSay(ctx, s, o) : null; // β3 のエール・ききの休む(56-monsuc-aidx.jsx)
-    const say = axCare && axCare.say && axCare.say.t ? axCare.say : isTrain ? line(o.result === 'sab' ? 'turn.result.slack' : `turn.result.${o.result}`, '') : o.kind === 'rest' ? line(`turn.rest.${o.rest === 'poor' ? 'little' : o.rest === 'great' ? 'deep' : 'normal'}`, '') : o.kind === 'play' ? line('turn.play', '') : o.kind === 'clinic' ? line((o.cured || []).length ? 'turn.clinic.cured' : 'turn.clinic.again', '') : { t: '' };
+    const axAfter = isTrain && typeof msxAxAfterSay === 'function' ? msxAxAfterSay(ctx, s, o) : null; // 声援・一撃の一言は、カットインのあとの結果の場面で助手の吹き出しに出す(r1205-037)
+    const say = axCare && axCare.say && axCare.say.t ? axCare.say : axAfter ? axAfter : isTrain ? line(o.result === 'sab' ? 'turn.result.slack' : `turn.result.${o.result}`, '') : o.kind === 'rest' ? line(`turn.rest.${o.rest === 'poor' ? 'little' : o.rest === 'great' ? 'deep' : 'normal'}`, '') : o.kind === 'play' ? line('turn.play', '') : o.kind === 'clinic' ? line((o.cured || []).length ? 'turn.clinic.cured' : 'turn.clinic.again', '') : { t: '' };
     const evMember = o.event && Number.isInteger(o.event.who) ? s.team[o.event.who] : null;
     const evLine = o.event ? (o.event.story ? ((typeof msxCheerType === 'function' && msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.${msxCheerType(evMember)}.ep${o.event.story}`, { who: 'narr' })) || msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.base.ep${o.event.story}`, { who: 'narr' })) : msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.lot.${MSX_LOT[o.event.lottery] || 'friend'}`, { who: '*' })) : null;
     const bandS = acting && actFrom ? actFrom : null; // 演出のあいだは押す前の値
@@ -175710,6 +175804,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 項目を開いているときはその本文を、カテゴリのときは中身の案内を、
         // 一覧のときは data/assistants.js の helpTop を出す
         const assistantLine = topic ? topic.assistant : cat ? cat.assistant : null;
+        // 助手ごとの言い直し(help.js の assistantBy)。無い助手はみゅあの顔でみゅあの文を出す
+        const assistantLineBy = topic ? (topic.assistantBy||{}) : cat ? (cat.assistantBy||{}) : null;
         const assistantScene = (!cat && !topic) ? 'helpTop' : null;
         // 表情は項目 → カテゴリの順に見て、どちらにも書かれていなければ既定(normal)
         const assistantExpression = (topic && topic.expression) || (cat && cat.expression) || null;
@@ -175741,7 +175837,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {helpAssistantOpen&&(
             <div className="shrink-0 px-3 py-3 [@media(orientation:landscape)_and_(max-height:520px)]:py-1 border-b border-white/5" style={{backgroundColor:'rgba(15,23,42,0.75)',paddingLeft:'max(.75rem, calc((100% - 48rem) / 2))',paddingRight:'max(.75rem, calc((100% - 48rem) / 2))'}}>
               {/* 横向きの背の低い画面では、吹き出しを小さい形にして一覧を広く見せる(開いた時点の画面の形で決める) */}
-              <AssistantBubble key={`${helpCatId||''}/${helpTopicId||''}`} scene={assistantScene} line={assistantLine} detail={assistantDetail} helpRef={assistantHelpRef} expression={assistantExpression} accent={accent} compact={typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight} collapseKey={null} maxLines={topic?(typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight?1:2):(typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight?2:0)}/>
+              <AssistantBubble key={`${helpCatId||''}/${helpTopicId||''}`} scene={assistantScene} line={assistantLine} lineBy={assistantLineBy} detail={assistantDetail} helpRef={assistantHelpRef} expression={assistantExpression} accent={accent} compact={typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight} collapseKey={null} maxLines={topic?(typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight?1:2):(typeof window!=='undefined'&&window.innerHeight<=520&&window.innerWidth>window.innerHeight?2:0)}/>
             </div>
           )}
           {/* PC など広い画面では札と吹き出しが横いっぱいに伸び、題名と「›」が離れていた(API 総点検③)。中身の幅を48remで止める */}

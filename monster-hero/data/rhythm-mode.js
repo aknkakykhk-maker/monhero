@@ -1637,13 +1637,52 @@ const rhythmScrollTable=g=>(g!=null&&RHYTHM_SCROLL.groups&&RHYTHM_SCROLL.groups[
 // 速さの表(本体と全部の組)が前へ進むだけか。描く側が「時刻の順=画面の上の順」として先を打ち切ってよいかに使う
 // (rhythmScrollSet が、どれかの表に戻る(マイナスの速さ)があると RHYTHM_SCROLL.back を立てる)
 const rhythmScrollForward=()=>!RHYTHM_SCROLL.back;
+// ── 描くための時計(2026-12-05 台帳 r1205-020 追記2)──
+// 曲の時計(ctx.currentTime)は音の処理の区切りごとにしか進まず、そのまま描くと1コマごとの進みがばらつく(ノーツが小さく行き過ぎ・戻る)。
+// ノーツを描く時刻だけを、画面の更新の時刻(requestAnimationFrame の時刻)の差で進め、曲の時計へ少しずつ寄せる。
+// 40ms 以上離れたら合わせ直す(曲の頭・一時停止の明け・飛んだとき)。曲の時計より 24ms 以上は先へ行かない(一時停止の間に先へ流れない)。
+// 押した判定・取りこぼしの判定は今までどおり曲の時計(songTimeMs)で決める。調べ: docs/progress/beat-smooth-2026-12-05/(追記1)
+// 曲の時計が 40ms 以上同じ値のまま(一時停止・止めて撮る)のときは、描く時刻も曲の時計に合わせて止める(画面だけ先へ流れない)。
+const RHYTHM_VISUAL_CLOCK={t:null,at:0,song:null,songAt:0,
+  reset(){this.t=null;this.at=0;this.song=null;this.songAt=0;},
+  tick(song,now){
+    if(!Number.isFinite(song)||!Number.isFinite(now))return song;
+    if(this.t!=null&&now===this.at)return this.t;
+    if(song!==this.song){this.song=song;this.songAt=now;}
+    if(this.t==null||now<this.at||now-this.at>100||now-this.songAt>40){this.t=song;this.at=now;return song;}
+    let next=this.t+(now-this.at);const d=song-next;
+    if(Math.abs(d)>40)this.t=song;else this.t=Math.min(song+24,Math.max(this.t,next+d*.08));
+    this.at=now;return this.t;}};
 // 時刻 t まで積み上げた位置 S(t)。g … ノーツの組(note.scrollGroup。書かなければ本体の表)
-const rhythmScrollPos=(t,g)=>{
+// ならす前の位置(表の区切りどおり)
+const rhythmScrollPosRaw=(t,g)=>{
   const points=rhythmScrollTable(g).points,x=Number(t);
   if(!points||!(x>points[0].t))return x;
   let lo=0,hi=points.length-1;
   while(lo<hi){const mid=(lo+hi+1)>>1;if(points[mid].t<=x)lo=mid;else hi=mid-1;}
   return rhythmScrollSegAt(points,lo,x-points[lo].t);
+};
+// ── 止まる所を滑らかに(2026-12-05 台帳 r1205-020 追記2・社長「その形で入れる」)──
+// 速さが1コマで「動いている→止まる」「止まっている→ふつうの速さ」に切り替わる所だけ、位置 S(t) を 0.15秒の山形の窓でならす
+// (止まる前に0.15秒かけて減速し、動き出しも0.15秒かけて加速する)。一気に来る(駆け込み)・戻る所・だんだん変わる所は今のまま(勢いを削らない)。
+// ノーツ側と「いま」側の両方に同じ式を通すので、ノーツが判定線に着く時刻は変わらない(譜面・判定は今のまま)。表の無い曲は今までと同じ。
+// 試作と比べた止め絵・数字: docs/progress/beat-smooth-2026-12-05/(追記1)。観戦のレーン(rhythmScrollLocal)も同じ式を通す
+const RHYTHM_SCROLL_SMOOTH_MS=150;
+const RHYTHM_SCROLL_SMOOTH_TAPS=(()=>{const ms=RHYTHM_SCROLL_SMOOTH_MS,K=12,taps=[];for(let k=0;k<=K;k++){const u=-ms/2+ms*k/K;taps.push([u,.5+.5*Math.cos(Math.PI*u/(ms/2))]);}
+  const sum=taps.reduce((a,b)=>a+b[1],0);return Object.freeze(taps.map(([u,w])=>Object.freeze([u,w/sum])));})();
+// 丸める区切りの時刻: 前の速さ(最初の区切りの前は1)からこの区切りの速さへ、止まる・止まりからふつうの速さ(2倍まで)へ戻る段差のある所だけ
+const rhythmScrollSmoothZones=points=>{const out=[];if(!Array.isArray(points))return out;
+  for(let i=0;i<points.length;i++){const a=i?points[i-1].m1:1,b=points[i].m;if(!(Math.abs(a-b)>=.05))continue;
+    const stopStart=a>.12&&b<.12,stopEnd=a<.12&&b>.12&&b<=2&&points[i].m1<=2;if(stopStart||stopEnd)out.push(points[i].t);}
+  return out;};
+// raw(x) … ならす前の位置。zones の近く(窓の半分以内)だけ窓でならし、それ以外は raw のまま
+const rhythmScrollSmoothAt=(raw,zones,x)=>{const half=RHYTHM_SCROLL_SMOOTH_MS/2;
+  if(!zones||!zones.length||!zones.some(z=>Math.abs(x-z)<half))return raw(x);
+  let v=0;for(const [u,w] of RHYTHM_SCROLL_SMOOTH_TAPS)v+=w*raw(x+u);return v;};
+const rhythmScrollPos=(t,g)=>{
+  const tbl=rhythmScrollTable(g),x=Number(t);if(!tbl.points||!(x>tbl.points[0].t-RHYTHM_SCROLL_SMOOTH_MS))return rhythmScrollPosRaw(x,g);
+  if(tbl._smoothOf!==tbl.points){tbl._smoothZones=rhythmScrollSmoothZones(tbl.points);tbl._smoothOf=tbl.points;}
+  return rhythmScrollSmoothAt(y=>rhythmScrollPosRaw(y,g),tbl._smoothZones,x);
 };
 // S(t)=s になるいちばん早い時刻(拍の線を探し始める所に使う。拍の線は本体の表)。止まったまま届かないときは Infinity
 const rhythmScrollTimeAt=s=>{
@@ -1705,12 +1744,13 @@ const rhythmScrollEarlyTouches=(changes,notes,travelMs,groups)=>{
   const keep={points:RHYTHM_SCROLL.points,back:RHYTHM_SCROLL.back,sufMin:RHYTHM_SCROLL.sufMin,groups:RHYTHM_SCROLL.groups,lerp:RHYTHM_SCROLL.lerp};
   rhythmScrollSet(changes,travelMs,groups);
   const out=[];
-  const maxUpTo=(x,g)=>{let m=rhythmScrollPos(x,g);const pts=rhythmScrollTable(g).points||[];for(let i=0;i<pts.length;i++){const p=pts[i];if(p.t>x)break;if(p.s>m)m=p.s;
+  // 表どおりの位置(ならす前)で数える。止まる所のならし(r1205-020)では組の付き方を変えない
+  const maxUpTo=(x,g)=>{let m=rhythmScrollPosRaw(x,g);const pts=rhythmScrollTable(g).points||[];for(let i=0;i<pts.length;i++){const p=pts[i];if(p.t>x)break;if(p.s>m)m=p.s;
     if(i+1<pts.length&&p.m>0&&p.m1<0){const span=pts[i+1].t-p.t,tau=span*p.m/(p.m-p.m1);if(p.t+tau<=x)m=Math.max(m,rhythmScrollSegAt(pts,i,tau));}}return m;};
   for(const note of Array.isArray(notes)?notes:[]){
     const t=Number(note&&note.timeMs);if(!Number.isFinite(t))continue;
     const g=note.scrollGroup;
-    if(maxUpTo(t-50,g)>=rhythmScrollPos(t,g)-1e-6)out.push(note);
+    if(maxUpTo(t-50,g)>=rhythmScrollPosRaw(t,g)-1e-6)out.push(note);
   }
   RHYTHM_SCROLL.points=keep.points;RHYTHM_SCROLL.back=keep.back;RHYTHM_SCROLL.sufMin=keep.sufMin;RHYTHM_SCROLL.groups=keep.groups;RHYTHM_SCROLL.lerp=keep.lerp;
   return out;
@@ -1778,12 +1818,19 @@ const rhythmScrollLocal=(chart,travelMs)=>{
   if(!chart||!Array.isArray(chart.scrollChanges)||!chart.scrollChanges.length)return null;
   const main=rhythmScrollBuild(chart.scrollChanges,travelMs).points,groups={};
   if(chart.scrollGroups&&typeof chart.scrollGroups==='object')for(const [k,v] of Object.entries(chart.scrollGroups))groups[k]=rhythmScrollBuild(v,travelMs).points;
-  return (t,g)=>{
-    const points=(g!=null&&groups[g])||main,x=Number(t);
+  const zonesOf=new Map();
+  const raw=(points,x)=>{
     if(!points||!(x>points[0].t))return x;
     let lo=0,hi=points.length-1;
     while(lo<hi){const mid=(lo+hi+1)>>1;if(points[mid].t<=x)lo=mid;else hi=mid-1;}
     return rhythmScrollSegAt(points,lo,x-points[lo].t);
+  };
+  // 演奏画面(rhythmScrollPos)と同じく、止まる所だけ 0.15秒でならす(r1205-020)
+  return (t,g)=>{
+    const points=(g!=null&&groups[g])||main,x=Number(t);
+    if(!points)return x;
+    if(!zonesOf.has(points))zonesOf.set(points,rhythmScrollSmoothZones(points));
+    return rhythmScrollSmoothAt(y=>raw(points,y),zonesOf.get(points),x);
   };
 };
 // 譜面に演出を付ける。fx が空なら譜面をそのまま返す
@@ -4860,7 +4907,8 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
   };
   const dispatchTapProbe=(area,touch,subLane,sourceKey,originStamp)=>{
     if(!area?.dispatchEvent)return false;
-    const rect=RHYTHM_VIEW_ROTATION.rectOf(area);
+    // 位置は1フレームに1回だけ測った物を使う(下の startOrMove と同じ理由・2026-12-05 r1205-039)
+    const rect=RHYTHM_GESTURE_RUNTIME.areaRect(area)||RHYTHM_VIEW_ROTATION.rectOf(area);
     if(!(rect&&rect.width>0&&rect.height>0))return false;
     // 出す先はDOMなので、撃つ座標だけは「回したあと」へ戻す。
     // (受け取る側がまた回す前へ直すので、行って帰って元の場所になる)
@@ -4918,10 +4966,14 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
   };
   const startOrMove=(event,isStart)=>{
     if(typeof document==='undefined')return;
-    const eventArea=event.target?.closest?.('[data-rhythm-play-area]'),fallbackArea=document.querySelector('[data-rhythm-play-area]'),area=eventArea||fallbackArea;
+    // 演奏エリアの外で始まった指の続きのときだけ、エリアを探し直す(毎回 querySelector を打たない)
+    const eventArea=event.target?.closest?.('[data-rhythm-play-area]'),area=eventArea||document.querySelector('[data-rhythm-play-area]');
     if(!area)return;
     if(isStart&&!eventArea)return;
-    const rect=RHYTHM_VIEW_ROTATION.rectOf(area);
+    // 指が触れる・動くたびに getBoundingClientRect() を呼ぶと、そのたびに配置の計算(強制レイアウト)が走る。
+    // 密な所で 40ms を超える引っかかりの約3割がこれだった(docs/progress/beat-fable-review-2026-12-05 §3-3)。
+    // ほかの入力と同じ「1フレームに1回だけ測る」覚え(areaRect)を使う。捨て方(フレームごと・画面が動いたとき)は今までどおり
+    const rect=RHYTHM_GESTURE_RUNTIME.areaRect(area)||RHYTHM_VIEW_ROTATION.rectOf(area);
     if(!(rect&&rect.width>0&&rect.height>0))return;
     const actions=[];
     // 自前で回しているときは、指のほうも「回す前」にそろえてから配る。

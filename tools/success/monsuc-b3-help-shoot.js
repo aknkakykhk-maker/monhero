@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ヘルプ「助手ごとの特別な力」(success-aid-skills・β3 の印 monsucBeta3 の中)の絵を実ブラウザ(幅390)で撮って、
-// monster-hero/images/guide/monsuc-b3-*.jpg に書く。2026-12-04 クラフト(台帳 r1204-024)
+// monster-hero/images/guide/monsuc-b3-*.jpg に書く(arr は arr2 へ名前を変えて入れている)。2026-12-04 クラフト(台帳 r1204-024)
 //   aids … 育成の準備の「助手」の段(β3 のデバッグの試しを入にして、みゅあ・あつ・ききの3人が並ぶところ)
 //   mua-btn・mua-cut・kiki-btn・kiki-cut … キラキラ声援/一撃入魂の切り替えボタンと演出(monsuc-ax3-browser-check.js の止め絵から切り出す)
 //   arr … あつ流アレンジの札(monsuc-atsu-arrange-browser-check.js の止め絵から切り出す)
@@ -137,9 +137,9 @@ async function aidShots() {
   }
   const CUTS = [
     ['mua-btn', 'ax3-mua-02-select.png', 572, 844],
-    ['mua-cut', 'ax3-mua-03-cutin.png', 180, 660],
+    ['mua-cut2', 'ax3-mua-03-cutin.png', 180, 660],
     ['kiki-btn', 'ax3-kiki-02-select.png', 572, 844],
-    ['kiki-cut', 'ax3-kiki-03-cutin.png', 180, 660],
+    ['kiki-cut2', 'ax3-kiki-03-cutin.png', 180, 660],
     ['arr', 'sheet-390.png', 456, 844],
   ];
   for (const [name, file, y0, y1] of CUTS) {
