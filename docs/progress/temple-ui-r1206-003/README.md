@@ -35,7 +35,7 @@
 | --- | --- | --- | --- | --- |
 | regen | ![](inner/regen-before-390x844.png) | ![](inner/regen-after-390x844.png) | ![](inner/regen-before-320x568.png) | ![](inner/regen-after-320x568.png) |
 | fusion | ![](inner/fusion-before-390x844.png) | ![](inner/fusion-after-390x844.png) | ![](inner/fusion-before-320x568.png) | ![](inner/fusion-after-320x568.png) |
-| rebirth(別の PR・ミハリの確認つき) | ![](inner/rebirth-before-390x844.png) | ![](inner/rebirth-after-390x844.png) | ![](inner/rebirth-before-320x568.png) | ![](inner/rebirth-after-320x568.png) |
+| rebirth(別の PR・ミハリの確認つき。gate が表示用の `normalizeMasuProgression` の行を保存データの疑いとして拾ったため) | ![](inner/rebirth-before-390x844.png) | ![](inner/rebirth-after-390x844.png) | ![](inner/rebirth-before-320x568.png) | ![](inner/rebirth-after-320x568.png) |
 | transcend | ![](inner/transcend-before-390x844.png) | ![](inner/transcend-after-390x844.png) | ![](inner/transcend-before-320x568.png) | ![](inner/transcend-after-320x568.png) |
 | soul | ![](inner/soul-before-390x844.png) | ![](inner/soul-after-390x844.png) | ![](inner/soul-before-320x568.png) | ![](inner/soul-after-320x568.png) |
 | offering | ![](inner/offering-before-390x844.png) | ![](inner/offering-after-390x844.png) | ![](inner/offering-before-320x568.png) | ![](inner/offering-after-320x568.png) |

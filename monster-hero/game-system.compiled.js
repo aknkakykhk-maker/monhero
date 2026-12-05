@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: b697af5f6d5d8a44
+// source-sha256: d26bd9ef0bde517d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -83405,15 +83405,11 @@ function MasuRebirthScreen({
       scene: "rebirth",
       compact: true,
       collapseKey: "temple:rebirth"
-    })), renderScreenNote('rebirth', 'レベル上限に届いたマスモンを、虹のプシュケーで上へ伸ばせます。', [`30凸までは上限+${BREAKTHROUGH_LEVEL_CAP_GAIN}。31〜35凸はLv.200・230・270・330・400へ上がり、金★が虹★へ1個ずつ置き換わります。`, '虹★4で解放されるLv270→330は強化P×2、虹★5で解放されるLv330→400は×3です。', `必要な虹のプシュケーは1回目${BREAKTHROUGH_ITEM_BASE}個、以降1回ごとに+${BREAKTHROUGH_ITEM_STEP}個。チャレンジ／クイックをクリアするともらえます。`]), React.createElement("div", {
-      className: "shrink-0 mb-3 flex items-center justify-between gap-2 rounded-xl border border-fuchsia-500/60 bg-fuchsia-950/30 px-3 py-2"
-    }, React.createElement("span", {
-      className: "text-[10px] font-black text-fuchsia-200 flex items-center gap-1"
-    }, React.createElement("span", {
-      "aria-hidden": "true"
-    }, "🌈"), "虹のプシュケー"), React.createElement("span", {
-      className: "text-[11px] font-mono font-black text-white"
-    }, "所持 ", ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID).toLocaleString())), renderMonsterSortFilterBar({
+    })), React.createElement(TempleBand, {
+      plate: React.createElement("span", null, React.createElement("span", {
+        "aria-hidden": "true"
+      }, "🌈"), "虹のプシュケー 所持 ", React.createElement("b", null, ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID).toLocaleString()))
+    }), renderScreenNote('rebirth', '虹のプシュケーで上限を伸ばす', [`30凸までは上限+${BREAKTHROUGH_LEVEL_CAP_GAIN}。31〜35凸はLv.200・230・270・330・400へ上がり、金★が虹★へ1個ずつ置き換わります。`, '虹★4で解放されるLv270→330は強化P×2、虹★5で解放されるLv330→400は×3です。', `必要な虹のプシュケーは1回目${BREAKTHROUGH_ITEM_BASE}個、以降1回ごとに+${BREAKTHROUGH_ITEM_STEP}個。チャレンジ／クイックをクリアするともらえます。`]), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -83442,7 +83438,7 @@ function MasuRebirthScreen({
           setRebirthSkillKey(null);
         },
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-violet-500/40 bg-slate-900 disabled:opacity-60`
+        className: `${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS} disabled:opacity-60`
       }, renderMonsterCardBody({
         masu,
         base,
