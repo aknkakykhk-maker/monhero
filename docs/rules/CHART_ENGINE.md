@@ -320,10 +320,11 @@ node tools/mode/rhythm-chart-chorus-check.js                                    
 (判定・スコア・ランキングは曲の時刻のまま。見た目の位置だけ)。公開中の Sheriruth・Grievous Lady・Evans は表を手で書いた。
 **新しい曲は表を手で書かず、変動の口 `rhythmScrollFxChart(譜面, 演出の並び)` を通す。**
 
-> ⚠️ **2026-12-05 r1205-062 から、新しい曲は `ease` だけ**(最短1小節・0.7〜1.5倍・段差なし。最後のノーツの後の減速だけ短くてよい)。
-> `stop`・`rush`・`backHold`・`back`・`speed` は使わない(社長「急に通り過ぎる」「こんなふざけた譜面つくるな」)。手本は Sheriruth・Grievous Lady
-> (曲の96〜99%が等速)。下の例は公開中の LAMIA の書き方で、既存の例外(LAMIA・3y3s・NNRT・Sheriruth・Grievous Lady・Evans)にだけ残る。
-> 検査 `rhythm-scroll-fx-check.js` の ⑧ が止める。本文は `rhythm-song-add` スキル 6-3
+> ⚠️ **2026-12-05 r1205-062 追記2: 公開中の6曲(LAMIA・3y3s・NNRT・Sheriruth・Grievous Lady・Evans)を見習う。**
+> 止まる・戻る・一気に来るも使ってよいが、一気に来る演出は止まり始めから **2.5拍以上**・山 **15倍まで**(ノーツ速度6)・**1曲3回まで・15秒以上あける**、
+> 続ける速さは **0.5〜1.6倍**。前の Thunderbolt・Almagest(半拍止まって半拍で 16〜25倍で来るのを5回)は止まる。
+> 検査 `rhythm-scroll-fx-check.js` の ⑧ が出来上がった流れの速さを測る(書き方は問わない)。本文は `rhythm-song-add` スキル 6-3、
+> 数字は `docs/progress/beat/scroll-fx-good-bad-2026-12-05/README.md`。下の例は公開中の LAMIA の書き方
 
 ```
 const LAMIA_SCROLL_FX=[{at:'0:41.200',kind:'stop',len:450},{at:'1:02.000',kind:'back',len:800,amount:.15},
