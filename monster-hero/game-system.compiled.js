@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 9b877405fa782803
+// source-sha256: 0fdfcfac06f77a95
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -246822,39 +246822,40 @@ const msxScenarioId = id => MSX_STORIES.some(x => x.id === id) ? id : 'hero';
 const msxScenarioOf = id => MSX_STORIES.find(x => x.id === msxScenarioId(id)) || MSX_STORIES[0];
 const MSX_SCN_CSS = `
 .msx .scn{position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;background:#1e1b4b}
-.msx .scn-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#2a2118;color:#fde68a;font-weight:900;font-size:15px;flex:none}
-.msx .scn-hd small{font-size:14px;color:#fde68a}
+.msx .scn-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#2a2118;color:#fde68a;font-weight:900;font-size:16px;flex:none}
+.msx .scn-hd small{font-size:13px;color:#fde68a}
 .msx .scn-sc{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
 .msx .scn-sc>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .msx .scn-sc .who{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #1a2e05aa)}
 /* モンスターはファーム背景の中央の草地に立てる。足元は手前の柵より奥(下から約1/4)、左右は少し奥で小さめ(遠近) */
-.msx .scn-sc .who.l{left:6%;bottom:28%;height:26%;z-index:2}
-.msx .scn-sc .who.r{right:5%;bottom:27%;height:28%;z-index:2}
-.msx .scn-sc .who.c{left:50%;transform:translateX(-50%);bottom:23%;height:35%;z-index:1;animation:msxScnBob 3.2s ease-in-out infinite}
+.msx .scn-sc .who.l{left:3%;bottom:20%;height:30%;z-index:2}
+.msx .scn-sc .who.r{right:2%;bottom:19%;height:32%;z-index:2}
+/* 2026-12-05 r1205-045(AIっぽさをなくす手本): 下の紫の箱(4行の説明)をやめたぶん、モンスターを大きく手前へ。主役は場面の絵とモンスター */
+.msx .scn-sc .who.c{left:50%;transform:translateX(-50%);bottom:11%;height:46%;z-index:1;animation:msxScnBob 3.2s ease-in-out infinite}
 @keyframes msxScnBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
-.msx .scn-bd{position:absolute;z-index:3;right:4%;top:3%;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fcd34d,#b45309);border:3px solid #fef3c7;box-shadow:0 2px 8px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3b1d02;font-weight:900;font-size:11px;line-height:1.15;text-align:center}
-.msx .scn-tx{position:absolute;z-index:3;left:0;right:0;bottom:3%;display:flex;flex-direction:column;align-items:stretch}
+/* 題は縁取りの字(モンサクの判子の字 .v-stamp と同じ手作りの味)。ぼかした光・グラデーションの字にしない。空の上に置き、モンスターに重ねない。
+   題の下は「めざす物」の1行だけ(濃い帯の上)。長い紹介は「ストーリー詳細」の窓へ */
+.msx .scn-tx{position:absolute;z-index:3;left:0;right:0;top:5%;display:flex;flex-direction:column;align-items:center;gap:10px}
 .msx .scn-ti{text-align:center}
-.msx .scn-ti b{display:block;font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:1px;color:#fde047;background:linear-gradient(180deg,#ffffff 8%,#fef08a 40%,#facc15 68%,#f59e0b 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #c2410c;filter:drop-shadow(0 2px 0 #7c2d12) drop-shadow(0 0 6px #0007)}
-.msx .scn-ti small{display:table;margin:4px auto 0;padding:1px 12px;border-radius:9px;background:#0b092099;font-size:12px;font-weight:900;letter-spacing:5px;color:#fff;text-shadow:0 1px 3px #000}
-.msx .scn-ld{margin:10px 3% 0;text-align:left;padding:9px 12px;border-radius:8px;background:linear-gradient(90deg,#4338ca,#7c3aed);border:2px solid #c4b5fd;color:#fff;font-size:clamp(12px,3.4vw,13.5px);font-weight:800;line-height:1.65;transform:skewX(-3deg);box-shadow:0 3px 10px #0006}
-.msx .scn-ld>div{transform:skewX(3deg)}
-.msx .scn-dt{margin-top:8px;text-align:center;color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000}
-.msx .scn-note{display:inline-block;background:#1e1b3ae6;border:1px solid #f9a8d4aa;border-radius:99px;padding:2px 12px}
+.msx .scn-ti b{position:relative;z-index:0;display:block;font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:1px;line-height:1.1;white-space:nowrap;color:#fde047;transform:rotate(-3deg)}
+/* 縁取りは後ろに同じ字をもう1枚(太い線)。字そのものに線を引くと、細い書体では線が地の色を食って黄が見えなくなる */
+.msx .scn-ti b::before{content:attr(data-t);position:absolute;left:0;right:0;top:0;z-index:-1;color:#9a3412;-webkit-text-stroke:7px #9a3412;text-shadow:0 5px 0 #7c2d12}
+.msx .scn-goal{padding:3px 12px;border-radius:8px;background:#0b0920cc;color:#fff;font-size:13px;font-weight:900;line-height:1.5;white-space:nowrap}
+.msx .scn-goal b{color:#fde047}
+.msx .scn-dt{position:absolute;z-index:3;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:11px;font-weight:700}
+.msx .scn-note{display:inline-block;background:#0b0920cc;border-radius:8px;padding:2px 10px;color:#e2e8f0}
 .msx .scn-dt i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin:0 3px 4px}
 .msx .scn-dt i.off{width:4px;height:4px;opacity:.6}
-.msx .scn-ft{display:flex;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#c9b9a6;flex:none}
-.msx .scn-ft button{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;padding:0;height:48px;border-radius:10px;font-weight:900;font-size:16px;border:3px solid #fff;box-shadow:0 3px 0 #0003}
+/* 下の列: 副(薄い板・左)と主(橙の板・右)。同じ幅・同じ高さ(ui-rules §3)。白いふちの白いボタンが主より目立っていたのをやめた。地は見出しと同じ木の茶 */
+.msx .scn-ft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:10px 12px calc(6px + env(safe-area-inset-bottom));background:#2a2118;flex:none}
+.msx .scn-ft .mhg-plate{min-height:48px;width:100%}
 /* 戻るはほかのモンサクの画面と同じ丸い形にそろえる(金色の四角だった。r1119-049 窓-33) */
 .msx .scn-hd .bk{flex:none;display:inline-flex;align-items:center;min-height:36px;background:#2b3348;color:#fff;border:0;border-radius:99px;font-weight:900;font-size:11px;padding:4px 10px;margin-right:10px}
-.msx .scn-ft .go{flex:1 1 0;background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;padding-left:4px}/* ▶ の字は字幅の中で左寄りに描かれ、見た目の中心が 3px 左へずれる(実測)。左の余白で字そのものの中心と見た目の中心をそろえる(2026-11-16 レイアウト点検) */
-.msx .scn-ft .dt{flex:1 1 0;background:#fff;color:#1f2937;border-color:#e5e7eb}
 .msx .land .scn-tx,.msx.land .scn-tx{right:42%}
 .msx .land .scn-sc>.bg,.msx.land .scn-sc>.bg{object-position:center 68%}
 .msx .land .scn-sc .who.c,.msx.land .scn-sc .who.c{left:auto;right:19%;transform:none;bottom:2%;height:84%;animation:none}
 .msx .land .scn-sc .who.r,.msx.land .scn-sc .who.r{right:1%;bottom:2%;height:64%}
 .msx .land .scn-sc .who.l,.msx.land .scn-sc .who.l{display:none}
-.msx .land .scn-bd,.msx.land .scn-bd{right:2%}
 @media (orientation:landscape) and (max-height:520px){
 .msx .scn-tx{right:42%}
 .msx .scn-sc>.bg{object-position:center 68%}
@@ -246863,12 +246864,15 @@ const MSX_SCN_CSS = `
 .msx .scn-sc .who.l{display:none}
 }
 .msx .scn-win{position:absolute;inset:0;z-index:30;background:#0008;display:flex;align-items:center;justify-content:center;padding:28px 18px}
-.msx .scn-win .in{width:100%;max-height:100%;overflow-y:auto;background:#fffbeb;border:4px solid #c2410c;border-radius:14px;padding:14px 16px;color:#1f2937}
-.msx .scn-win h3{margin:0 0 8px;text-align:center;font-size:18px;font-weight:900;color:#9a3412}
-.msx .scn-win p{margin:0 0 10px;font-size:13.5px;line-height:1.7}
-.msx .scn-win .k{font-size:14px;font-weight:900;color:#c2410c;margin-top:4px}
-.msx .scn-win .v{font-size:13.5px;line-height:1.6;margin-bottom:8px}
-.msx .scn-win .cl{display:block;width:100%;margin:10px 0 0;padding:8px 28px;border-radius:9px;background:#fff;border:2px solid #d6d3d1;font-weight:900;font-size:14px;color:#1f2937}
+/* 窓は「題 → 中身(ここだけ送る)→ 足の閉じる」(ui-rules §14)。閉じるが中身の下にあって、送らないと見えなかった */
+.msx .scn-win .in{display:flex;flex-direction:column;width:100%;max-height:100%;overflow:hidden;background:#fffbeb;border:4px solid #c2410c;border-radius:14px;color:#1f2937}
+.msx .scn-win .in-b{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 16px 4px}
+.msx .scn-win .in-f{flex:none;padding:8px 16px 10px;border-top:1px solid #e7d7b5}
+.msx .scn-win h3{flex:none;margin:0;padding:12px 16px 8px;text-align:center;font-size:20px;font-weight:900;color:#9a3412}
+.msx .scn-win p{margin:0 0 10px;font-size:13px;line-height:1.7}
+.msx .scn-win .k{font-size:13px;font-weight:900;color:#c2410c;margin-top:4px}
+.msx .scn-win .v{font-size:13px;line-height:1.6;margin-bottom:8px}
+
 `;
 function MsxScenarioSelect({
   value,
@@ -246892,7 +246896,7 @@ function MsxScenarioSelect({
     className: "bk",
     "data-mh-back": true,
     onClick: onBack
-  }, "← 戻る"), React.createElement("span", null, "📖 ストーリー選択"), many ? React.createElement("small", null, "ストーリー ", idx + 1, "/", n) : null), React.createElement("div", {
+  }, "← 戻る"), React.createElement("span", null, "ストーリー選択"), many ? React.createElement("small", null, "ストーリー ", idx + 1, "/", n) : null), React.createElement("div", {
     className: "scn-sc"
   }, React.createElement("img", {
     className: "bg",
@@ -246911,29 +246915,21 @@ function MsxScenarioSelect({
     src: mon(sc.cast.center),
     alt: ""
   }) : null, React.createElement("div", {
-    className: "scn-bd"
-  }, sc.badge, React.createElement("span", {
-    style: {
-      fontSize: 16
-    }
-  }, "👑")), React.createElement("div", {
     className: "scn-tx"
   }, React.createElement("div", {
     className: "scn-ti"
-  }, React.createElement("b", null, sc.name), React.createElement("small", null, sc.en)), React.createElement("div", {
-    className: "scn-ld"
-  }, React.createElement("div", {
-    style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
-  }, sc.lead.map((t, i) => React.createElement(React.Fragment, {
-    key: i
-  }, i ? React.createElement("br", null) : null, typeof jaWrap === 'function' ? jaWrap(t) : t)))), React.createElement("div", {
+  }, React.createElement("b", {
+    "data-t": sc.name
+  }, sc.name)), React.createElement("div", {
+    className: "scn-goal"
+  }, "めざすは ", React.createElement("b", null, sc.badge))), React.createElement("div", {
     className: "scn-dt"
   }, many ? React.createElement("div", null, MSX_STORIES.map((x, i) => React.createElement("i", {
     key: x.id,
     className: i === idx ? '' : 'off'
   }))) : null, many ? null : React.createElement("span", {
     className: "scn-note"
-  }, "ほかのストーリーは 準備中です"))), many ? React.createElement(React.Fragment, null, React.createElement("button", {
+  }, "ほかのストーリーは準備中です")), many ? React.createElement(React.Fragment, null, React.createElement("button", {
     type: "button",
     "aria-label": "前のストーリー",
     onClick: () => setIdx(i => (i + n - 1) % n),
@@ -246963,33 +246959,39 @@ function MsxScenarioSelect({
     }
   }, "▶")) : null), React.createElement("div", {
     className: "scn-ft"
-  }, React.createElement("button", {
-    type: "button",
-    className: "go",
-    onClick: () => onNext(sc.id),
-    "data-msx-scenario-next": true
-  }, "次へ ▶"), React.createElement("button", {
-    type: "button",
-    className: "dt",
+  }, React.createElement(PlateButton, {
+    thin: true,
     onClick: () => setDetail(true),
     "data-msx-scenario-detail": true
-  }, "ストーリー詳細")), detail ? React.createElement("div", {
+  }, "ストーリー詳細"), React.createElement(PlateButton, {
+    tone: "orange",
+    onClick: () => onNext(sc.id),
+    "data-msx-scenario-next": true
+  }, "次へ ▶")), detail ? React.createElement("div", {
     className: "scn-win",
     onClick: () => setDetail(false)
   }, React.createElement("div", {
     className: "in",
     onClick: e => e.stopPropagation()
-  }, React.createElement("h3", null, sc.name), React.createElement("p", null, sc.about), sc.rows.map(([e, k, v]) => React.createElement(React.Fragment, {
+  }, React.createElement("h3", null, sc.name), React.createElement("div", {
+    className: "in-b"
+  }, React.createElement("p", {
+    style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
+  }, sc.lead.map((t, i) => React.createElement(React.Fragment, {
+    key: i
+  }, i ? React.createElement("br", null) : null, typeof jaWrap === 'function' ? jaWrap(t) : t))), React.createElement("p", null, sc.about), sc.rows.map(([, k, v]) => React.createElement(React.Fragment, {
     key: k
   }, React.createElement("div", {
     className: "k"
-  }, e, " ", k), React.createElement("div", {
+  }, k), React.createElement("div", {
     className: "v"
-  }, v))), React.createElement("button", {
-    type: "button",
-    className: "cl",
+  }, v)))), React.createElement("div", {
+    className: "in-f"
+  }, React.createElement(PlateButton, {
+    thin: true,
+    wide: true,
     onClick: () => setDetail(false)
-  }, "閉じる"))) : null, typeof MsxBetaTalk === 'function' ? React.createElement(MsxBetaTalk, {
+  }, "閉じる")))) : null, typeof MsxBetaTalk === 'function' ? React.createElement(MsxBetaTalk, {
     keys: ['scn'],
     ctx: ctx
   }) : null);
@@ -258339,6 +258341,13 @@ const MSX_CSS = `
 /* ボタンの初期化は :where で強さを0にする(どのクラスの見た目にも負ける)。2026-11-14 点検: .msx button{padding:0} が .msx-btn{padding:10px} に勝ち、.msx-btn が高さ17〜18pxに潰れていた */
 :where(.msx) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-appearance:none;appearance:none}
 .msx button:active{transform:scale(.97)}
+/* 板のボタン(41-game-buttons.jsx・ui-rules §3)を .msx の中でも同じ形に(2026-12-05 r1205-045)。上の .msx button{padding:0} と :active{scale} が
+   .mhg-plate より強く、左右の詰めが消え、押しても沈まずに縮んでいた。助手ライフの .alu button.mhg-plate と同じ手 */
+.msx button.mhg-plate{padding:0 16px}
+.msx button.mhg-plate.thin{padding:0 12px}
+.msx button.mhg-plate:enabled:active,.msx button.mhg-plate.is-down{transform:translateY(3px)}
+.msx button.mhg-plate.thin:enabled:active,.msx button.mhg-plate.thin.is-down{transform:translateY(2px)}
+@media (max-width:359px){.msx button.mhg-plate,.msx button.mhg-plate.thin{padding:0 8px}}
 .msx button[disabled]{opacity:.45;cursor:default}
 /* 押せない黄色のボタンは灰色にする(くすんだ黄色だと押せるか分からなかった。2026-11-20 r1119-033 育-247) */
 .msx .chip.on:disabled{background:#334155;border-color:#475569;color:#94a3b8;opacity:.8}
@@ -264428,6 +264437,16 @@ function MsxTeamEffects({
     onClick: onClose
   }, "閉じる")));
 }
+const MSX_BMF_CSS = `
+.msx .v-body>.bmf{position:relative;flex:1 1 150px;min-height:150px;margin:8px 0 0;border-radius:14px;overflow:hidden;border:2px solid #e7d3a8;box-shadow:0 4px 0 #5b4321;background:#3f6b3a}
+.msx .bmf>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+.msx .bmf .who{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #1a2e05aa)}
+.msx .bmf .who.c{left:50%;transform:translateX(-50%);bottom:6%;height:62%;max-height:260px;z-index:2}
+.msx .bmf .who.l{left:4%;bottom:14%;height:44%;max-height:180px;z-index:1}
+.msx .bmf .who.r{right:4%;bottom:14%;height:44%;max-height:180px;z-index:1}
+.msx .v-body>.msx-scroll.bmf-list{flex:0 1 auto;margin-top:6px}
+.msx .bmf-list .msx-bm-grid{margin-top:4px}
+`;
 function MsxBaseMons({
   data,
   onClose
@@ -264484,19 +264503,36 @@ function MsxBaseMons({
       SUC: SUC
     });
   }
-  return React.createElement(React.Fragment, null, React.createElement(MsxHd, {
+  const mon = mid => typeof msxMonImg === 'function' ? msxMonImg(mid) : '';
+  const stand = unlocked.slice().sort((x, y) => (Number(picked[y]) || 0) - (Number(picked[x]) || 0)).slice(0, 3);
+  return React.createElement(React.Fragment, null, React.createElement("style", null, MSX_BMF_CSS), React.createElement(MsxHd, {
     back: "戻る",
     onBack: onClose,
-    title: "🌱 ベースモン"
+    title: "ベースモン",
+    right: `${unlocked.length}体`
   }), React.createElement("div", {
     className: "v-body"
   }, React.createElement("div", {
-    className: "msx-note msx-kp",
-    style: {
-      padding: '6px 4px'
-    }
-  }, "押すと、能力・素質・間合い適性・技が見られます"), React.createElement("div", {
-    className: "msx-scroll",
+    className: "bmf",
+    "data-msx-basemon-farm": true
+  }, React.createElement("img", {
+    className: "bg",
+    src: "images/story-bg/monsuc_farm.webp",
+    alt: ""
+  }), stand[1] ? React.createElement("img", {
+    className: "who l",
+    src: mon(stand[1]),
+    alt: ""
+  }) : null, stand[2] ? React.createElement("img", {
+    className: "who r",
+    src: mon(stand[2]),
+    alt: ""
+  }) : null, stand[0] ? React.createElement("img", {
+    className: "who c",
+    src: mon(stand[0]),
+    alt: ""
+  }) : null), React.createElement("div", {
+    className: "msx-scroll bmf-list",
     "data-msx-basemon-scroll": true
   }, React.createElement("div", {
     className: "msx-bm-grid",
@@ -283988,10 +284024,13 @@ function MonsucRankRow({
 }) {
   const top = row.place <= 3;
   const cls = pinned ? 'border-pink-400/80 bg-pink-900/40' : mine ? 'border-pink-400/60 bg-slate-800/80' : 'border-slate-600/60 bg-slate-800/70';
-  return React.createElement("button", {
-    type: "button",
+  return React.createElement(TapCard, {
     onClick: onOpen,
-    className: `w-full text-left rounded-xl border px-3 py-2 ${cls}`
+    markColor: pinned || mine ? '#f472b6' : '',
+    className: `rounded-xl border px-3 py-2 ${cls}`,
+    style: {
+      paddingRight: 16
+    }
   }, React.createElement("div", {
     className: "flex items-center gap-2"
   }, React.createElement("div", {
@@ -284257,6 +284296,7 @@ function MonsucRankScreen({
   const [failed, setFailed] = React.useState(false);
   const [retryN, setRetryN] = React.useState(0);
   const [detail, setDetail] = React.useState(null);
+  const [ruleOpen, setRuleOpen] = React.useState(false);
   const [pendLeft, setPendLeft] = React.useState(0);
   const [flushed, setFlushed] = React.useState(false);
   const cacheRef = React.useRef({});
@@ -284384,49 +284424,83 @@ function MonsucRankScreen({
     type: "button",
     onClick: onBack,
     "data-mh-back": true,
-    className: "min-h-[44px] rounded-full bg-slate-700/80 px-4 text-[12px] font-bold active:scale-95"
+    className: "min-h-[44px] shrink-0 rounded-full bg-slate-700/80 px-3 text-[11px] font-black active:scale-95"
   }, "← 戻る"), React.createElement("div", {
-    className: "text-[13px] font-black text-pink-300"
-  }, "🌱 モンヒロサクセス")), React.createElement("div", {
+    className: "min-w-0 flex-1 whitespace-nowrap font-black leading-tight",
+    style: {
+      fontSize: 'clamp(16px, 5vw, 20px)'
+    }
+  }, "総合力ランキング"), React.createElement(ChipButton, {
+    icon: React.createElement(GameIcon, {
+      mark: "?",
+      size: 20
+    }),
+    onClick: () => setRuleOpen(true),
+    "data-monsuc-rank-rule-open": true
+  }, "決まり")), React.createElement("div", {
     className: "px-3 pt-2"
   }, React.createElement("div", {
-    className: "text-[18px] font-black"
-  }, "🏆 総合力ランキング"), React.createElement("div", {
-    className: "text-[11px] text-slate-300 leading-snug"
-  }, "育て終えたモンスターの、育てたときの総合力。育てたモンスターごとに全部載る(同じ人が何体でも)・助手マスモンとは別"), React.createElement("div", {
-    className: "flex gap-2 mt-2",
-    role: "group",
-    "aria-label": "育成ルール"
-  }, monsucRankBetaTabs().map(b => React.createElement("button", {
-    key: b,
-    type: "button",
-    "aria-pressed": beta === b,
-    onClick: () => {
+    className: "relative overflow-hidden rounded-[14px] border-2",
+    style: {
+      aspectRatio: '2.6 / 1',
+      maxHeight: '22vh',
+      borderColor: '#fde68a',
+      background: '#3b2a6b',
+      boxShadow: '0 4px 0 #2a1d52'
+    },
+    "data-monsuc-rank-hero": true
+  }, React.createElement("img", {
+    src: "images/success/scenes/venue-hero.png",
+    alt: "",
+    draggable: false,
+    className: "absolute left-0 top-0 w-full h-auto max-w-none",
+    style: {
+      transform: 'translateY(-13%)'
+    }
+  }), React.createElement("div", {
+    className: "absolute inset-x-0 bottom-0 truncate px-2 py-1 text-center text-[11px] font-black text-white",
+    style: {
+      background: '#0b0920cc'
+    }
+  }, "育て終えたときの総合力で並びます")), React.createElement("div", {
+    className: "mt-3"
+  }, React.createElement(SegSwitch, {
+    "aria-label": "育成ルール",
+    style: {
+      display: 'flex',
+      width: '100%'
+    },
+    items: monsucRankBetaTabs().map(b => ({
+      id: b,
+      label: `β${b}`
+    })),
+    value: beta,
+    onChange: b => {
       if (b !== beta) {
         setData(null);
         setLoading(true);
         setBeta(b);
       }
-    },
-    className: 'flex-1 rounded-full py-2 font-bold ' + (beta === b ? 'bg-yellow-300 text-slate-900' : 'bg-slate-700 text-white')
-  }, "β", b))), React.createElement("button", {
+    }
+  })), React.createElement("button", {
     type: "button",
     "data-monsuc-rank-lineage-open": true,
     onClick: () => setLineagePickerOpen(true),
-    className: "w-full rounded-full py-2 px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:scale-[.98]"
+    className: "w-full min-h-[44px] rounded-xl px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:translate-y-px"
   }, React.createElement("span", {
-    className: "shrink-0 text-[11px] font-bold text-slate-400"
+    className: "shrink-0 text-[11px] font-black text-slate-400"
   }, "血統"), React.createElement("span", {
-    className: "flex-1 text-center text-[14px] font-black text-white"
+    className: "flex-1 text-center text-[13px] font-black text-white"
   }, tab === 'lineage' ? `${monsucRankLineageName(lineage)}系` : '全て'), React.createElement("span", {
-    className: "shrink-0 rounded-full bg-yellow-300 text-slate-900 px-2.5 py-0.5 text-[11px] font-black"
-  }, "選ぶ ▾")), React.createElement("div", {
-    className: "text-[12px] text-slate-200 mt-1.5"
+    "aria-hidden": "true",
+    className: "shrink-0 w-5 text-center text-[13px] font-black text-slate-300"
+  }, "▾")), React.createElement("div", {
+    className: "text-[11px] font-bold text-slate-200 mt-2"
   }, scopeName, " ", totalText, mine ? React.createElement(React.Fragment, null, " ・ あなたの順位 ", React.createElement("span", {
     className: "text-yellow-300 font-black"
   }, mine.place, "位")) : null), pendLeft > 0 && React.createElement("div", {
-    className: "text-[12px] font-bold text-amber-300 mt-1"
-  }, "⏳ 登録待ち ", pendLeft, "件")), React.createElement("div", {
+    className: "text-[11px] font-black text-amber-300 mt-1"
+  }, "登録待ち ", pendLeft, "件")), React.createElement("div", {
     ref: listRef,
     className: "flex-1 overflow-y-auto px-3 py-2 space-y-1.5"
   }, !on && React.createElement("div", {
@@ -284444,12 +284518,21 @@ function MonsucRankScreen({
     onClick: () => setRetryN(n => n + 1),
     className: "mt-3 rounded-full bg-yellow-300 text-slate-900 px-4 py-2 text-[13px] font-black"
   }, "もう1度読む")), on && !loading && data && rows.length === 0 && React.createElement("div", {
-    className: "text-center text-slate-300 text-[13px] py-8"
-  }, React.createElement("span", {
-    className: "block"
-  }, "まだだれも載っていません。"), React.createElement("span", {
-    className: "block"
-  }, "育て終えたモンスターが最初に載ります")), on && !loading && failed && data && React.createElement("div", {
+    className: "flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center",
+    "data-monsuc-rank-empty": true
+  }, typeof msxMonImg === 'function' ? React.createElement("img", {
+    src: msxMonImg('Mocchi'),
+    alt: "",
+    draggable: false,
+    className: "h-[180px] w-[180px] object-contain",
+    style: {
+      maxHeight: '26vh'
+    }
+  }) : null, React.createElement("span", {
+    className: "block text-[16px] font-black text-white"
+  }, "まだだれも載っていません"), React.createElement("span", {
+    className: "block text-[13px] font-bold text-slate-300"
+  }, "育て終えると、ここに載ります")), on && !loading && failed && data && React.createElement("div", {
     className: "flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-900/30 px-3 py-2 text-[12px] font-bold text-amber-200"
   }, "新しい順位を読めませんでした", React.createElement("button", {
     type: "button",
@@ -284466,11 +284549,13 @@ function MonsucRankScreen({
     row: mine,
     pinned: true,
     onOpen: () => openDetail(mine, true)
-  })), React.createElement("div", {
-    className: "px-3 pb-3 pt-1"
-  }, React.createElement("div", {
-    className: "rounded-full bg-yellow-300 text-slate-900 py-2 text-[12px] font-black text-center"
-  }, tab === 'lineage' ? '血統は 種類のまとまり' : '押すと詳細が開く')), lineagePickerOpen && React.createElement(MonsucRankLineageSheet, {
+  })), ruleOpen && React.createElement(ModalSheet, {
+    title: "ランキングの決まり",
+    onClose: () => setRuleOpen(false)
+  }, React.createElement("ul", {
+    className: "space-y-2 text-[13px] font-bold leading-relaxed text-slate-100",
+    style: typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined
+  }, React.createElement("li", null, "育て終えたモンスターが、育てたときの総合力で並びます"), React.createElement("li", null, "育てたモンスターごとに全部載ります(同じ人が何体でも)"), React.createElement("li", null, "助手マスモンのランキングとは別です"), React.createElement("li", null, "血統は、モンスターの種類のまとまりです"))), lineagePickerOpen && React.createElement(MonsucRankLineageSheet, {
     lineages: lineages,
     tab: tab,
     lineage: lineage,

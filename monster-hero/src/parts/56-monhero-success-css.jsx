@@ -986,6 +986,13 @@ const MSX_CSS = `
 /* ボタンの初期化は :where で強さを0にする(どのクラスの見た目にも負ける)。2026-11-14 点検: .msx button{padding:0} が .msx-btn{padding:10px} に勝ち、.msx-btn が高さ17〜18pxに潰れていた */
 :where(.msx) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-appearance:none;appearance:none}
 .msx button:active{transform:scale(.97)}
+/* 板のボタン(41-game-buttons.jsx・ui-rules §3)を .msx の中でも同じ形に(2026-12-05 r1205-045)。上の .msx button{padding:0} と :active{scale} が
+   .mhg-plate より強く、左右の詰めが消え、押しても沈まずに縮んでいた。助手ライフの .alu button.mhg-plate と同じ手 */
+.msx button.mhg-plate{padding:0 16px}
+.msx button.mhg-plate.thin{padding:0 12px}
+.msx button.mhg-plate:enabled:active,.msx button.mhg-plate.is-down{transform:translateY(3px)}
+.msx button.mhg-plate.thin:enabled:active,.msx button.mhg-plate.thin.is-down{transform:translateY(2px)}
+@media (max-width:359px){.msx button.mhg-plate,.msx button.mhg-plate.thin{padding:0 8px}}
 .msx button[disabled]{opacity:.45;cursor:default}
 /* 押せない黄色のボタンは灰色にする(くすんだ黄色だと押せるか分からなかった。2026-11-20 r1119-033 育-247) */
 .msx .chip.on:disabled{background:#334155;border-color:#475569;color:#94a3b8;opacity:.8}

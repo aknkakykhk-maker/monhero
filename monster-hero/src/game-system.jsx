@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 3668817c47ea8506
+// generated-sha256: ec5f1044fb2878a8
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -109087,39 +109087,40 @@ const msxScenarioOf = (id) => MSX_STORIES.find((x) => x.id === msxScenarioId(id)
 
 const MSX_SCN_CSS = `
 .msx .scn{position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;background:#1e1b4b}
-.msx .scn-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#2a2118;color:#fde68a;font-weight:900;font-size:15px;flex:none}
-.msx .scn-hd small{font-size:14px;color:#fde68a}
+.msx .scn-hd{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#2a2118;color:#fde68a;font-weight:900;font-size:16px;flex:none}
+.msx .scn-hd small{font-size:13px;color:#fde68a}
 .msx .scn-sc{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
 .msx .scn-sc>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .msx .scn-sc .who{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #1a2e05aa)}
 /* モンスターはファーム背景の中央の草地に立てる。足元は手前の柵より奥(下から約1/4)、左右は少し奥で小さめ(遠近) */
-.msx .scn-sc .who.l{left:6%;bottom:28%;height:26%;z-index:2}
-.msx .scn-sc .who.r{right:5%;bottom:27%;height:28%;z-index:2}
-.msx .scn-sc .who.c{left:50%;transform:translateX(-50%);bottom:23%;height:35%;z-index:1;animation:msxScnBob 3.2s ease-in-out infinite}
+.msx .scn-sc .who.l{left:3%;bottom:20%;height:30%;z-index:2}
+.msx .scn-sc .who.r{right:2%;bottom:19%;height:32%;z-index:2}
+/* 2026-12-05 r1205-045(AIっぽさをなくす手本): 下の紫の箱(4行の説明)をやめたぶん、モンスターを大きく手前へ。主役は場面の絵とモンスター */
+.msx .scn-sc .who.c{left:50%;transform:translateX(-50%);bottom:11%;height:46%;z-index:1;animation:msxScnBob 3.2s ease-in-out infinite}
 @keyframes msxScnBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
-.msx .scn-bd{position:absolute;z-index:3;right:4%;top:3%;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fcd34d,#b45309);border:3px solid #fef3c7;box-shadow:0 2px 8px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3b1d02;font-weight:900;font-size:11px;line-height:1.15;text-align:center}
-.msx .scn-tx{position:absolute;z-index:3;left:0;right:0;bottom:3%;display:flex;flex-direction:column;align-items:stretch}
+/* 題は縁取りの字(モンサクの判子の字 .v-stamp と同じ手作りの味)。ぼかした光・グラデーションの字にしない。空の上に置き、モンスターに重ねない。
+   題の下は「めざす物」の1行だけ(濃い帯の上)。長い紹介は「ストーリー詳細」の窓へ */
+.msx .scn-tx{position:absolute;z-index:3;left:0;right:0;top:5%;display:flex;flex-direction:column;align-items:center;gap:10px}
 .msx .scn-ti{text-align:center}
-.msx .scn-ti b{display:block;font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:1px;color:#fde047;background:linear-gradient(180deg,#ffffff 8%,#fef08a 40%,#facc15 68%,#f59e0b 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #c2410c;filter:drop-shadow(0 2px 0 #7c2d12) drop-shadow(0 0 6px #0007)}
-.msx .scn-ti small{display:table;margin:4px auto 0;padding:1px 12px;border-radius:9px;background:#0b092099;font-size:12px;font-weight:900;letter-spacing:5px;color:#fff;text-shadow:0 1px 3px #000}
-.msx .scn-ld{margin:10px 3% 0;text-align:left;padding:9px 12px;border-radius:8px;background:linear-gradient(90deg,#4338ca,#7c3aed);border:2px solid #c4b5fd;color:#fff;font-size:clamp(12px,3.4vw,13.5px);font-weight:800;line-height:1.65;transform:skewX(-3deg);box-shadow:0 3px 10px #0006}
-.msx .scn-ld>div{transform:skewX(3deg)}
-.msx .scn-dt{margin-top:8px;text-align:center;color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000}
-.msx .scn-note{display:inline-block;background:#1e1b3ae6;border:1px solid #f9a8d4aa;border-radius:99px;padding:2px 12px}
+.msx .scn-ti b{position:relative;z-index:0;display:block;font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:1px;line-height:1.1;white-space:nowrap;color:#fde047;transform:rotate(-3deg)}
+/* 縁取りは後ろに同じ字をもう1枚(太い線)。字そのものに線を引くと、細い書体では線が地の色を食って黄が見えなくなる */
+.msx .scn-ti b::before{content:attr(data-t);position:absolute;left:0;right:0;top:0;z-index:-1;color:#9a3412;-webkit-text-stroke:7px #9a3412;text-shadow:0 5px 0 #7c2d12}
+.msx .scn-goal{padding:3px 12px;border-radius:8px;background:#0b0920cc;color:#fff;font-size:13px;font-weight:900;line-height:1.5;white-space:nowrap}
+.msx .scn-goal b{color:#fde047}
+.msx .scn-dt{position:absolute;z-index:3;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:11px;font-weight:700}
+.msx .scn-note{display:inline-block;background:#0b0920cc;border-radius:8px;padding:2px 10px;color:#e2e8f0}
 .msx .scn-dt i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin:0 3px 4px}
 .msx .scn-dt i.off{width:4px;height:4px;opacity:.6}
-.msx .scn-ft{display:flex;gap:10px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#c9b9a6;flex:none}
-.msx .scn-ft button{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;padding:0;height:48px;border-radius:10px;font-weight:900;font-size:16px;border:3px solid #fff;box-shadow:0 3px 0 #0003}
+/* 下の列: 副(薄い板・左)と主(橙の板・右)。同じ幅・同じ高さ(ui-rules §3)。白いふちの白いボタンが主より目立っていたのをやめた。地は見出しと同じ木の茶 */
+.msx .scn-ft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:10px 12px calc(6px + env(safe-area-inset-bottom));background:#2a2118;flex:none}
+.msx .scn-ft .mhg-plate{min-height:48px;width:100%}
 /* 戻るはほかのモンサクの画面と同じ丸い形にそろえる(金色の四角だった。r1119-049 窓-33) */
 .msx .scn-hd .bk{flex:none;display:inline-flex;align-items:center;min-height:36px;background:#2b3348;color:#fff;border:0;border-radius:99px;font-weight:900;font-size:11px;padding:4px 10px;margin-right:10px}
-.msx .scn-ft .go{flex:1 1 0;background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;padding-left:4px}/* ▶ の字は字幅の中で左寄りに描かれ、見た目の中心が 3px 左へずれる(実測)。左の余白で字そのものの中心と見た目の中心をそろえる(2026-11-16 レイアウト点検) */
-.msx .scn-ft .dt{flex:1 1 0;background:#fff;color:#1f2937;border-color:#e5e7eb}
 .msx .land .scn-tx,.msx.land .scn-tx{right:42%}
 .msx .land .scn-sc>.bg,.msx.land .scn-sc>.bg{object-position:center 68%}
 .msx .land .scn-sc .who.c,.msx.land .scn-sc .who.c{left:auto;right:19%;transform:none;bottom:2%;height:84%;animation:none}
 .msx .land .scn-sc .who.r,.msx.land .scn-sc .who.r{right:1%;bottom:2%;height:64%}
 .msx .land .scn-sc .who.l,.msx.land .scn-sc .who.l{display:none}
-.msx .land .scn-bd,.msx.land .scn-bd{right:2%}
 @media (orientation:landscape) and (max-height:520px){
 .msx .scn-tx{right:42%}
 .msx .scn-sc>.bg{object-position:center 68%}
@@ -109128,12 +109129,15 @@ const MSX_SCN_CSS = `
 .msx .scn-sc .who.l{display:none}
 }
 .msx .scn-win{position:absolute;inset:0;z-index:30;background:#0008;display:flex;align-items:center;justify-content:center;padding:28px 18px}
-.msx .scn-win .in{width:100%;max-height:100%;overflow-y:auto;background:#fffbeb;border:4px solid #c2410c;border-radius:14px;padding:14px 16px;color:#1f2937}
-.msx .scn-win h3{margin:0 0 8px;text-align:center;font-size:18px;font-weight:900;color:#9a3412}
-.msx .scn-win p{margin:0 0 10px;font-size:13.5px;line-height:1.7}
-.msx .scn-win .k{font-size:14px;font-weight:900;color:#c2410c;margin-top:4px}
-.msx .scn-win .v{font-size:13.5px;line-height:1.6;margin-bottom:8px}
-.msx .scn-win .cl{display:block;width:100%;margin:10px 0 0;padding:8px 28px;border-radius:9px;background:#fff;border:2px solid #d6d3d1;font-weight:900;font-size:14px;color:#1f2937}
+/* 窓は「題 → 中身(ここだけ送る)→ 足の閉じる」(ui-rules §14)。閉じるが中身の下にあって、送らないと見えなかった */
+.msx .scn-win .in{display:flex;flex-direction:column;width:100%;max-height:100%;overflow:hidden;background:#fffbeb;border:4px solid #c2410c;border-radius:14px;color:#1f2937}
+.msx .scn-win .in-b{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 16px 4px}
+.msx .scn-win .in-f{flex:none;padding:8px 16px 10px;border-top:1px solid #e7d7b5}
+.msx .scn-win h3{flex:none;margin:0;padding:12px 16px 8px;text-align:center;font-size:20px;font-weight:900;color:#9a3412}
+.msx .scn-win p{margin:0 0 10px;font-size:13px;line-height:1.7}
+.msx .scn-win .k{font-size:13px;font-weight:900;color:#c2410c;margin-top:4px}
+.msx .scn-win .v{font-size:13px;line-height:1.6;margin-bottom:8px}
+
 `;
 
 // ストーリー選択の画面。value: いま選んでいるシナリオの id。onNext(id): 次へ(育てるモンスターを選ぶ段)。ctx: みゅあの説明(tut.scn)に渡す呼び名など
@@ -109147,20 +109151,19 @@ function MsxScenarioSelect({ value, onBack, onNext, ctx }) {
   return (
     <div className="scn" data-msx-scenario={sc.id}>
       <style>{MSX_SCN_CSS}</style>
-      <div className="scn-hd"><button type="button" className="bk" data-mh-back onClick={onBack}>← 戻る</button><span>📖 ストーリー選択</span>{many ? <small>ストーリー {idx + 1}/{n}</small> : null}</div>{/* 1本だけのときは「1/1」も点も出さず、下の「準備中」の1文だけで伝える(再点検 msx-S0: 同じことを3か所で言っていた) */}
+      <div className="scn-hd"><button type="button" className="bk" data-mh-back onClick={onBack}>← 戻る</button><span>ストーリー選択</span>{many ? <small>ストーリー {idx + 1}/{n}</small> : null}</div>{/* 1本だけのときは「1/1」も点も出さず、下の「準備中」の1文だけで伝える(再点検 msx-S0: 同じことを3か所で言っていた) */}
       <div className="scn-sc">
         <img className="bg" src="images/story-bg/monsuc_farm.webp" alt=""/>
         {sc.cast.left ? <img className="who l" src={mon(sc.cast.left)} alt=""/> : null}
         {sc.cast.right ? <img className="who r" src={mon(sc.cast.right)} alt=""/> : null}
         {sc.cast.center ? <img className="who c" src={mon(sc.cast.center)} alt=""/> : null}
-        <div className="scn-bd">{sc.badge}<span style={{ fontSize: 16 }}>👑</span></div>
         <div className="scn-tx">
-          <div className="scn-ti"><b>{sc.name}</b><small>{sc.en}</small></div>
-          <div className="scn-ld"><div style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{sc.lead.map((t, i) => <React.Fragment key={i}>{i ? <br/> : null}{typeof jaWrap === 'function' ? jaWrap(t) : t}</React.Fragment>)}</div></div>{/* 言葉の途中で折らない(API 点検: 「日ま/で」と折れた) */}
-          <div className="scn-dt">
-            {many ? <div>{MSX_STORIES.map((x, i) => <i key={x.id} className={i === idx ? '' : 'off'}/>)}</div> : null}
-            {many ? null : <span className="scn-note">ほかのストーリーは 準備中です</span>}
-          </div>
+          <div className="scn-ti"><b data-t={sc.name}>{sc.name}</b></div>
+          <div className="scn-goal">めざすは <b>{sc.badge}</b></div>
+        </div>
+        <div className="scn-dt">
+          {many ? <div>{MSX_STORIES.map((x, i) => <i key={x.id} className={i === idx ? '' : 'off'}/>)}</div> : null}
+          {many ? null : <span className="scn-note">ほかのストーリーは準備中です</span>}
         </div>
         {many ? <>
           <button type="button" aria-label="前のストーリー" onClick={() => setIdx((i) => (i + n - 1) % n)} style={{ position: 'absolute', left: 4, top: '44%', background: 'none', border: 0, color: '#fff', fontSize: 28, opacity: 0.8 }}>◀</button>
@@ -109168,16 +109171,20 @@ function MsxScenarioSelect({ value, onBack, onNext, ctx }) {
         </> : null}
       </div>
       <div className="scn-ft">
-        <button type="button" className="go" onClick={() => onNext(sc.id)} data-msx-scenario-next>次へ ▶</button>
-        <button type="button" className="dt" onClick={() => setDetail(true)} data-msx-scenario-detail>ストーリー詳細</button>
+        <PlateButton thin onClick={() => setDetail(true)} data-msx-scenario-detail>ストーリー詳細</PlateButton>
+        <PlateButton tone="orange" onClick={() => onNext(sc.id)} data-msx-scenario-next>次へ ▶</PlateButton>
       </div>
       {detail ? (
         <div className="scn-win" onClick={() => setDetail(false)}>
           <div className="in" onClick={(e) => e.stopPropagation()}>
             <h3>{sc.name}</h3>
+            <div className="in-b">
+            {/* 場面の上にあった紹介(3行)はここへ移した。場面には題と「めざす物」の1行だけ */}
+            <p style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{sc.lead.map((t, i) => <React.Fragment key={i}>{i ? <br/> : null}{typeof jaWrap === 'function' ? jaWrap(t) : t}</React.Fragment>)}</p>
             <p>{sc.about}</p>
-            {sc.rows.map(([e, k, v]) => <React.Fragment key={k}><div className="k">{e} {k}</div><div className="v">{v}</div></React.Fragment>)}
-            <button type="button" className="cl" onClick={() => setDetail(false)}>閉じる</button>
+            {sc.rows.map(([, k, v]) => <React.Fragment key={k}><div className="k">{k}</div><div className="v">{v}</div></React.Fragment>)}
+            </div>
+            <div className="in-f"><PlateButton thin wide onClick={() => setDetail(false)}>閉じる</PlateButton></div>
           </div>
         </div>
       ) : null}
@@ -115243,6 +115250,13 @@ const MSX_CSS = `
 /* ボタンの初期化は :where で強さを0にする(どのクラスの見た目にも負ける)。2026-11-14 点検: .msx button{padding:0} が .msx-btn{padding:10px} に勝ち、.msx-btn が高さ17〜18pxに潰れていた */
 :where(.msx) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;-webkit-appearance:none;appearance:none}
 .msx button:active{transform:scale(.97)}
+/* 板のボタン(41-game-buttons.jsx・ui-rules §3)を .msx の中でも同じ形に(2026-12-05 r1205-045)。上の .msx button{padding:0} と :active{scale} が
+   .mhg-plate より強く、左右の詰めが消え、押しても沈まずに縮んでいた。助手ライフの .alu button.mhg-plate と同じ手 */
+.msx button.mhg-plate{padding:0 16px}
+.msx button.mhg-plate.thin{padding:0 12px}
+.msx button.mhg-plate:enabled:active,.msx button.mhg-plate.is-down{transform:translateY(3px)}
+.msx button.mhg-plate.thin:enabled:active,.msx button.mhg-plate.thin.is-down{transform:translateY(2px)}
+@media (max-width:359px){.msx button.mhg-plate,.msx button.mhg-plate.thin{padding:0 8px}}
 .msx button[disabled]{opacity:.45;cursor:default}
 /* 押せない黄色のボタンは灰色にする(くすんだ黄色だと押せるか分からなかった。2026-11-20 r1119-033 育-247) */
 .msx .chip.on:disabled{background:#334155;border-color:#475569;color:#94a3b8;opacity:.8}
@@ -118121,6 +118135,16 @@ function MsxTeamEffects({ members, onClose }) {
 //   ホームの札から開く。使えるベースモンの一覧 → 押すと、はじめる画面・育成中の「くわしく」と同じ部品 MsxMonDetail
 //   (能力・素質・間合い適性・技の升目)。技の升の選びは、はじめる画面と同じ保存(mh_monsuc_techpick_v1)を読み書きする。
 //   マスモン(育てた子)の詳細はマスモンボックスから開く(同じ部品)
+const MSX_BMF_CSS = `
+.msx .v-body>.bmf{position:relative;flex:1 1 150px;min-height:150px;margin:8px 0 0;border-radius:14px;overflow:hidden;border:2px solid #e7d3a8;box-shadow:0 4px 0 #5b4321;background:#3f6b3a}
+.msx .bmf>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+.msx .bmf .who{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #1a2e05aa)}
+.msx .bmf .who.c{left:50%;transform:translateX(-50%);bottom:6%;height:62%;max-height:260px;z-index:2}
+.msx .bmf .who.l{left:4%;bottom:14%;height:44%;max-height:180px;z-index:1}
+.msx .bmf .who.r{right:4%;bottom:14%;height:44%;max-height:180px;z-index:1}
+.msx .v-body>.msx-scroll.bmf-list{flex:0 1 auto;margin-top:6px}
+.msx .bmf-list .msx-bm-grid{margin-top:4px}
+`;
 function MsxBaseMons({ data, onClose }) {
   const SUC = msxSuc.SUC;
   const unlocked = Array.isArray(data.unlocked) ? data.unlocked : [];
@@ -118138,13 +118162,23 @@ function MsxBaseMons({ data, onClose }) {
     const onTechPick = async (cell, id) => { const next = { ...tpSel, [cell]: id }; try { setTpAll(await msxWriteTechPick('base', sp, next)); } catch (e) { /* 書けなくても画面は動く */ } };
     detail = <MsxMonDetail pick={{ sel: tpSel, locked: () => false, onPick: onTechPick }} species={sp} name={msxMonName(sp)} sub="ベースモン" st={startSt} apt={apt} type={growType} grades={preview.grades} peak={preview.peak} power={preview.power} rank={preview.rank} onClose={() => setSp(null)} SUC={SUC}/>;
   }
+  // 2026-12-05 r1205-045(AIっぽさをなくす手本): 一覧だけだと、使えるベースモンが少ないあいだ下が全部空いていた。
+  // 牧場の絵を上に置き、空いた高さをぜんぶ絵に回す(助手ライフの部屋と同じ手: 絵は flex:1・一覧は中身の高さ)。
+  // 絵に立つのは自分のベースモン(よく育てた順に3体まで)。「押すと…が見られます」の説明はやめ、数だけ出す
+  const mon = (mid) => (typeof msxMonImg === 'function' ? msxMonImg(mid) : '');
+  const stand = unlocked.slice().sort((x, y) => (Number(picked[y]) || 0) - (Number(picked[x]) || 0)).slice(0, 3);
   return (
     <>
-      <MsxHd back="戻る" onBack={onClose} title="🌱 ベースモン"/>
+      <style>{MSX_BMF_CSS}</style>
+      <MsxHd back="戻る" onBack={onClose} title="ベースモン" right={`${unlocked.length}体`}/>
       <div className="v-body">
-        {/* 画面の名前は上の帯の「🌱 ベースモン」だけ。ここは使い方の1行(育-29) */}
-        <div className="msx-note msx-kp" style={{ padding: '6px 4px' }}>押すと、能力・素質・間合い適性・技が見られます</div>
-        <div className="msx-scroll" data-msx-basemon-scroll>
+        <div className="bmf" data-msx-basemon-farm>
+          <img className="bg" src="images/story-bg/monsuc_farm.webp" alt=""/>
+          {stand[1] ? <img className="who l" src={mon(stand[1])} alt=""/> : null}
+          {stand[2] ? <img className="who r" src={mon(stand[2])} alt=""/> : null}
+          {stand[0] ? <img className="who c" src={mon(stand[0])} alt=""/> : null}
+        </div>
+        <div className="msx-scroll bmf-list" data-msx-basemon-scroll>
         <div className="msx-bm-grid" data-msx-basemon-list>
           {unlocked.map((id) => (
             <button type="button" key={id} className="msx-bm" onClick={() => setSp(id)} data-msx-basemon={id}>
@@ -126785,7 +126819,8 @@ function MonsucRankStats({ stats }) {
 function MonsucRankRow({ row, onOpen, mine, pinned }) {
   const top = row.place <= 3;
   const cls = pinned ? 'border-pink-400/80 bg-pink-900/40' : mine ? 'border-pink-400/60 bg-slate-800/80' : 'border-slate-600/60 bg-slate-800/70';
-  return <button type="button" onClick={onOpen} className={`w-full text-left rounded-xl border px-3 py-2 ${cls}`}>
+  // 行そのものが押せる札(右下の角の印と下の影。「押すと詳細が開く」の帯はやめた・ui-rules §3-4)。自分の行は角の印も桃
+  return <TapCard onClick={onOpen} markColor={pinned || mine ? '#f472b6' : ''} className={`rounded-xl border px-3 py-2 ${cls}`} style={{ paddingRight: 16 }}>
     <div className="flex items-center gap-2">
       <div className={`w-8 text-center font-black ${top ? 'text-yellow-300 text-lg' : 'text-slate-200 text-base'}`}>{row.place}</div>
       <MonsucRankMonImg species={row.species} dye={row.dye} />
@@ -126796,7 +126831,7 @@ function MonsucRankRow({ row, onOpen, mine, pinned }) {
       <MonsucRankGrade grade={row.grade} />
       <div className="w-[64px] text-right text-[15px] font-black text-yellow-300">{Math.round(monsucRankNum(row.power)).toLocaleString()}</div>
     </div>
-  </button>;
+  </TapCard>;
 }
 // ---- モンスター詳細(2026-11-17 作業H: 自分側と同じ詳細 MsxMonDetail ベースに作り替え): 一覧の行から開く。登録済みの育成完了データだけから出す ----
 //   技ID・熟練が保存されている登録(v5 以後の登録分)は技グリッドまで完全表示。それ以外は段1表示(基礎/特徴/適性は種族の素の性質+保存済みの数値、
@@ -126950,6 +126985,7 @@ function MonsucRankScreen({ onBack }) {
   const [failed, setFailed] = React.useState(false); // 直近の読み込みが失敗(前のデータは出し続ける)
   const [retryN, setRetryN] = React.useState(0);
   const [detail, setDetail] = React.useState(null); // { row, pinned } モンスター詳細
+  const [ruleOpen, setRuleOpen] = React.useState(false); // 「?」の窓(細かい決まり。頭の説明は1行だけにした)
   const [pendLeft, setPendLeft] = React.useState(0);
   const [flushed, setFlushed] = React.useState(false);
   const cacheRef = React.useRef({}); // タブ・血統ごとの取得済みデータ(再取得中も出し続ける)
@@ -127007,32 +127043,43 @@ function MonsucRankScreen({ onBack }) {
   // fixed の根は body の safe-area 余白が効かないので、ここで切り欠きぶんを足す(2026-11-16 社長指摘: 戻るボタンに時計が重なる)
   if (detail) return <MonsucRankDetail row={detail.row} pinned={detail.pinned} onBack={() => setDetail(null)} />;
   return <div className="fixed inset-0 z-[60] flex flex-col text-white" style={{ background: 'linear-gradient(180deg,#1e1b4b 0%,#0f172a 100%)', paddingTop: 'var(--mh-sa-top)', paddingBottom: 'var(--mh-sa-bottom)' }}>
+    {/* 2026-12-05 r1205-045(AIっぽさをなくす手本): 頭を組み直した。題の頭の 🏆 と2行半の説明をやめ、表彰の会場の絵(大会の絵)を置いて
+        説明は絵の下の帯に1行だけ。細かい決まりは「?」の窓へ。β の切り替えは選んだ側がへこむ形・血統は黄の札をやめて ▾ だけ */}
     <div className="flex items-center gap-2 px-3 pt-3">
-      <button type="button" onClick={onBack} data-mh-back className="min-h-[44px] rounded-full bg-slate-700/80 px-4 text-[12px] font-bold active:scale-95">← 戻る</button>
-      <div className="text-[13px] font-black text-pink-300">🌱 モンヒロサクセス</div>
+      <button type="button" onClick={onBack} data-mh-back className="min-h-[44px] shrink-0 rounded-full bg-slate-700/80 px-3 text-[11px] font-black active:scale-95">← 戻る</button>
+      {/* 決まった言葉は切らない: 320 幅では題を1段下げて収める(20 → 16px) */}
+      <div className="min-w-0 flex-1 whitespace-nowrap font-black leading-tight" style={{ fontSize: 'clamp(16px, 5vw, 20px)' }}>総合力ランキング</div>
+      <ChipButton icon={<GameIcon mark="?" size={20} />} onClick={() => setRuleOpen(true)} data-monsuc-rank-rule-open>決まり</ChipButton>
     </div>
     <div className="px-3 pt-2">
-      <div className="text-[18px] font-black">🏆 総合力ランキング</div>
-      <div className="text-[11px] text-slate-300 leading-snug">育て終えたモンスターの、育てたときの総合力。育てたモンスターごとに全部載る(同じ人が何体でも)・助手マスモンとは別</div>
-      <div className="flex gap-2 mt-2" role="group" aria-label="育成ルール">
-        {monsucRankBetaTabs().map(b => <button key={b} type="button" aria-pressed={beta === b}
-          onClick={() => { if (b !== beta) { setData(null); setLoading(true); setBeta(b); } }}
-          className={'flex-1 rounded-full py-2 font-bold ' + (beta === b ? 'bg-yellow-300 text-slate-900' : 'bg-slate-700 text-white')}>β{b}</button>)}
+      <div className="relative overflow-hidden rounded-[14px] border-2" style={{ aspectRatio: '2.6 / 1', maxHeight: '22vh', borderColor: '#fde68a', background: '#3b2a6b', boxShadow: '0 4px 0 #2a1d52' }} data-monsuc-rank-hero>
+        {/* 絵は縦長(1080×1920)。金の印と客席が入る所だけ見せる(上へ 13% ずらす。幅で変わらないよう割合で) */}
+        <img src="images/success/scenes/venue-hero.png" alt="" draggable={false} className="absolute left-0 top-0 w-full h-auto max-w-none" style={{ transform: 'translateY(-13%)' }} />
+        <div className="absolute inset-x-0 bottom-0 truncate px-2 py-1 text-center text-[11px] font-black text-white" style={{ background: '#0b0920cc' }}>育て終えたときの総合力で並びます</div>
+      </div>
+      <div className="mt-3">
+        <SegSwitch aria-label="育成ルール" style={{ display: 'flex', width: '100%' }} items={monsucRankBetaTabs().map(b => ({ id: b, label: `β${b}` }))} value={beta}
+          onChange={(b) => { if (b !== beta) { setData(null); setLoading(true); setBeta(b); } }} />
       </div>
       <button type="button" data-monsuc-rank-lineage-open onClick={() => setLineagePickerOpen(true)}
-        className="w-full rounded-full py-2 px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:scale-[.98]">
-        <span className="shrink-0 text-[11px] font-bold text-slate-400">血統</span>
-        <span className="flex-1 text-center text-[14px] font-black text-white">{tab === 'lineage' ? `${monsucRankLineageName(lineage)}系` : '全て'}</span>
-        <span className="shrink-0 rounded-full bg-yellow-300 text-slate-900 px-2.5 py-0.5 text-[11px] font-black">選ぶ ▾</span>
+        className="w-full min-h-[44px] rounded-xl px-3 mt-2 flex items-center gap-2 border bg-slate-800/70 border-slate-600 active:translate-y-px">
+        <span className="shrink-0 text-[11px] font-black text-slate-400">血統</span>
+        <span className="flex-1 text-center text-[13px] font-black text-white">{tab === 'lineage' ? `${monsucRankLineageName(lineage)}系` : '全て'}</span>
+        <span aria-hidden="true" className="shrink-0 w-5 text-center text-[13px] font-black text-slate-300">▾</span>
       </button>
-      <div className="text-[12px] text-slate-200 mt-1.5">{scopeName} {totalText}{mine ? <> ・ あなたの順位 <span className="text-yellow-300 font-black">{mine.place}位</span></> : null}</div>
-      {pendLeft > 0 && <div className="text-[12px] font-bold text-amber-300 mt-1">⏳ 登録待ち {pendLeft}件</div>}
+      <div className="text-[11px] font-bold text-slate-200 mt-2">{scopeName} {totalText}{mine ? <> ・ あなたの順位 <span className="text-yellow-300 font-black">{mine.place}位</span></> : null}</div>
+      {pendLeft > 0 && <div className="text-[11px] font-black text-amber-300 mt-1">登録待ち {pendLeft}件</div>}
     </div>
     <div ref={listRef} className="flex-1 overflow-y-auto px-3 py-2 space-y-1.5">
       {!on && <div className="text-center text-slate-300 text-[13px] py-8">{monsucRankReasonText('off')}</div>}
       {on && loading && <div className="text-center text-slate-300 text-[13px] py-8">読みこみ中…</div>}
       {on && !loading && failed && !data && <div className="text-center text-slate-300 text-[13px] py-8"><span className="block">つながりませんでした。</span><span className="block">少し待ってからもう1度開いてね</span><button type="button" onClick={() => setRetryN(n => n + 1)} className="mt-3 rounded-full bg-yellow-300 text-slate-900 px-4 py-2 text-[13px] font-black">もう1度読む</button></div>}
-      {on && !loading && data && rows.length === 0 && <div className="text-center text-slate-300 text-[13px] py-8"><span className="block">まだだれも載っていません。</span><span className="block">育て終えたモンスターが最初に載ります</span></div>}
+      {/* 0件のときも絵を出す(字だけで下が全部空いていた・ui-rules §0b-10) */}
+      {on && !loading && data && rows.length === 0 && <div className="flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center" data-monsuc-rank-empty>
+        {typeof msxMonImg === 'function' ? <img src={msxMonImg('Mocchi')} alt="" draggable={false} className="h-[180px] w-[180px] object-contain" style={{ maxHeight: '26vh' }} /> : null}
+        <span className="block text-[16px] font-black text-white">まだだれも載っていません</span>
+        <span className="block text-[13px] font-bold text-slate-300">育て終えると、ここに載ります</span>
+      </div>}
       {/* 取得済みの一覧は再取得中も出し続け、失敗したらその場で読み直せる(2026-11-16 UI改修) */}
       {on && !loading && failed && data && <div className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-900/30 px-3 py-2 text-[12px] font-bold text-amber-200">新しい順位を読めませんでした<button type="button" onClick={() => setRetryN(n => n + 1)} className="rounded-full bg-yellow-300 text-slate-900 px-3 py-1 text-[12px] font-black">もう1度読む</button></div>}
       {rows.map(r => <MonsucRankRow key={r.run_id} row={r} mine={sent.includes(r.run_id)} onOpen={() => openDetail(r, false)} />)}
@@ -127040,10 +127087,15 @@ function MonsucRankScreen({ onBack }) {
     {mine && <div className="px-3 pb-1">
       <MonsucRankRow row={mine} pinned onOpen={() => openDetail(mine, true)} />
     </div>}
-    {/* 戻るは左上の1つ(M-7。下にも同じ戻るがあった) */}
-    <div className="px-3 pb-3 pt-1">
-      <div className="rounded-full bg-yellow-300 text-slate-900 py-2 text-[12px] font-black text-center">{tab === 'lineage' ? '血統は 種類のまとまり' : '押すと詳細が開く'}</div>
-    </div>
+    {/* 戻るは左上の1つ(M-7)。下の黄の全幅の帯「押すと詳細が開く」はやめた(主ボタンに見えた)。行そのものが押せる札(右下の角の印) */}
+    {ruleOpen && <ModalSheet title="ランキングの決まり" onClose={() => setRuleOpen(false)}>
+      <ul className="space-y-2 text-[13px] font-bold leading-relaxed text-slate-100" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>
+        <li>育て終えたモンスターが、育てたときの総合力で並びます</li>
+        <li>育てたモンスターごとに全部載ります(同じ人が何体でも)</li>
+        <li>助手マスモンのランキングとは別です</li>
+        <li>血統は、モンスターの種類のまとまりです</li>
+      </ul>
+    </ModalSheet>}
     {lineagePickerOpen && <MonsucRankLineageSheet lineages={lineages} tab={tab} lineage={lineage} q={lineagePickerQ} setQ={setLineagePickerQ} onPick={pickLineage} onClose={closeLineagePicker} />}
   </div>;
 }
