@@ -97,8 +97,15 @@ function MsxArrBar({ SUC, s, pick, onOpen, onClear }) {
       <button type="button" className="x" data-msx-arr-edit onClick={onOpen}>変える</button><button type="button" className="x" data-msx-arr-clear onClick={onClear}>✕</button></div>;
   }
   return <div className="msx-arr-bar" data-msx-arr-bar={left > 0 ? 'ready' : 'empty'}>
-    <button type="button" className="go" disabled={left <= 0} data-msx-arr-open onClick={onOpen}>{MSX_ARR_ICON} {MSX_ARR_NAME}(残り{left})</button>
+    <button type="button" className="go" disabled={left <= 0} data-msx-arr-open onClick={onOpen}>{MSX_ARR_ICON} {MSX_ARR_NAME}{left > 0 ? `(残り${left}回)` : '(使い切った)'}</button>
   </div>;
+}
+
+// 育成の画面の札「🔀 アレンジ 残り2回」/「使い切った」(助手ごとの見た目の枠が入なら、枠の帯の★と字に寄せるので出さない・r1205-017)
+function MsxArrChip({ s }) {
+  if (!msxArrOn(s) || msxArrFrameOn()) return null;
+  const left = msxArrLeft(msxSuc.SUC, s);
+  return <span className={`v-chip${left > 0 ? '' : ' dim'}`} data-msx-arr-chip={left}>{MSX_ARR_ICON} アレンジ {left > 0 ? `残り${left}回` : '使い切った'}</span>;
 }
 
 // 入れ替えの札: 能力を押した順に 1・2・3。見込みの数字はその場で芯の preview から出す。やめれば減らない
@@ -191,12 +198,13 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
     gauge: (s) => {
       if (!msxArrOn(s)) return null;
       const left = msxArrLeft(msxSuc.SUC, s);
-      return { kind: 'pips', n: left, max: msxSuc.SUC.ARRANGE ? msxSuc.SUC.ARRANGE.max : 3, label: 'アレンジ', ready: left > 0 };
+      // 残りの回数を字でも出す。使い切ったら「使い切った」(r1205-017 社長「あつアレンジの回数制限ってわかりやすく出てる？」)
+      return { kind: 'pips', n: left, max: msxSuc.SUC.ARRANGE ? msxSuc.SUC.ARRANGE.max : 3, label: 'アレンジ', ready: left > 0, note: left > 0 ? `残り${left}回` : '使い切った', mini: '使い切った' };
     },
     button: (s, v, ctx) => {
       if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
       const left = msxArrLeft(msxSuc.SUC, s);
-      return { label: `${MSX_ARR_ICON} アレンジ`, on: !!ctx.arrOn, disabled: left <= 0 && !ctx.arrOn, onPress: () => ctx.setArrOpen(true) };
+      return { label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`, on: !!ctx.arrOn, disabled: left <= 0 && !ctx.arrOn, onPress: () => ctx.setArrOpen(true) };
     },
   };
 }

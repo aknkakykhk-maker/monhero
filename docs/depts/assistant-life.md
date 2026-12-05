@@ -1,6 +1,6 @@
 # 助手部ナカヨシ(助手ライフ・地図・助手どうし)の手引き
 
-<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->
+<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->
 
 部長: ナカヨシ / 受け持ち: 助手ライフ本体(家・部屋・時間帯・仲良し度・けんかと仲直り)・地図・助手どうしの掛け合い
 
@@ -44,7 +44,7 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/assistant から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
 
 ## 通しの点検(見やすさ・やる意味。安いモデルで回せる)
 
@@ -64,6 +64,7 @@ node tools/assistant/life-walkthrough.js --save-baseline    直して点が下�
 
 ## 関係する決まり
 
+- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 - 台詞は取り込みの道具(tools/assistant/*-import.js)で入れる。助手ごとの口調の見張りを通す
 - 贈り物・フレンドの家・マスモンは別の担当(gift・friend・masmon)。同じファイルを触るときは先に窓口へ
 - 表示の直しは縦・横・🔄横で崩れないこと(検査が見る)

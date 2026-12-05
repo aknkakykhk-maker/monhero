@@ -1,6 +1,6 @@
 # 開発部(HOME・マーケット・育成・設定・ヘルプ・土台)の手引き
 
-<!-- このファイルは tools/team/depts.json から作っている。直すのは depts.json。作り直し: node tools/team/dept-guide.js --write -->
+<!-- tools/team/depts.json から作っている。作り直し: node tools/team/dept-guide.js --write -->
 
 部長: クラフトくん / 受け持ち: HOME・マーケット・マスモンの育成・ミッション・プロフィール・設定・ヘルプと更新履歴の仕組み・保存と通信の土台・デバッグ・検査の道具・速さ
 
@@ -75,10 +75,11 @@ node tools/ctx.js brief               いまの状態
 
 - node tools/run-checks.js --changed
 - HOME の配置を触ったら node tools/home-layout-check.js
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るかを機械が判定。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
 
 ## 関係する決まり
 
+- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
 - P/60-app.jsx(2MB超)・P/70-bootstrap.jsx は全部の部が通る場所。開かずに node tools/ctx.js read <名前> で切り出す。ほかの部の場所を触るときは先に窓口へ
 - P/25-storage.jsx・P/26-supabase.jsx は保存データとランキングの土台。変えたら ミハリ確認が要る
 - はじめての人だけに書く印(!wasOnboarded の分岐・finishOnboarding)を足したら、復元で片づける一覧 MH_FIRST_TIMER_MARK_KEYS(data/mhsave-backup.js)にも足す。見張り: node tools/boot/restore-first-timer-marks-check.js
