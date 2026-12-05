@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: d3d0cd41f281beb2
+// generated-sha256: b4e764bc09b877c8
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -172071,7 +172071,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   })}
                 </div>
                 {/* 下の列: ランキングとヘルプは副の薄い板(絵文字はやめた・2026-12-05 r1205-045) */}
-                <div data-battle-system-shortcuts className="grid grid-cols-2 gap-2 pt-1">
+                <div data-battle-system-shortcuts className="grid grid-cols-2 gap-2">
                   <PlateButton thin data-battle-system-ranking disabled={!!battleTutorial} onClick={()=>openSystemRank('breeder')}>ランキング</PlateButton>
                   <PlateButton thin data-battle-system-help disabled={!!battleTutorial} onClick={()=>openHelp()}>ヘルプ</PlateButton>
                 </div>

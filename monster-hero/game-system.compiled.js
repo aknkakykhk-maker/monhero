@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 44317f69f1e7558f
+// source-sha256: adf4db2475db00ef
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -355151,7 +355151,7 @@ function MonsterHeroGame() {
         }, "ルール"));
       })), React.createElement("div", {
         "data-battle-system-shortcuts": true,
-        className: "grid grid-cols-2 gap-2 pt-1"
+        className: "grid grid-cols-2 gap-2"
       }, React.createElement(PlateButton, {
         thin: true,
         "data-battle-system-ranking": true,
