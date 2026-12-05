@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 21b18752df9f1900
+// source-sha256: a64bd22ee165c74f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -94063,22 +94063,16 @@ const SANTA_FX_CSS = `
 [data-sfx="dash"]{height:var(--h,18px);margin-top:calc(var(--h,18px) / -2);transform-origin:0 50%;transform:rotate(var(--ang)) scaleX(0);border-radius:999px;
   background:linear-gradient(90deg,rgba(126,34,206,0),rgba(168,85,247,.55) 45%,rgba(233,213,255,.95) 85%,#fff);animation-name:sfxDash;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
 @keyframes sfxDash{0%{opacity:0;transform:rotate(var(--ang)) scaleX(0)}20%{opacity:var(--o,1)}55%{opacity:var(--o,1);transform:rotate(var(--ang)) scaleX(1)}100%{opacity:0;transform:rotate(var(--ang)) scaleX(1)}}
+[data-sfx="dash"][data-stay]{animation-name:sfxDashStay}
+@keyframes sfxDashStay{0%{opacity:0;transform:rotate(var(--ang)) scaleX(0)}12%{opacity:var(--o,1)}25%{opacity:var(--o,1);transform:rotate(var(--ang)) scaleX(1) scaleY(1)}70%{opacity:calc(var(--o,1) * .75);transform:rotate(var(--ang)) scaleX(1) scaleY(.45)}100%{opacity:0;transform:rotate(var(--ang)) scaleX(1) scaleY(.15)}}
 [data-sfx="arc"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:calc(var(--s) * .07) solid transparent;border-top-color:rgba(192,132,252,.9);
   animation-name:sfxArc;animation-timing-function:cubic-bezier(.15,.8,.3,1)}
 [data-sfx="arc"]::after{content:'';position:absolute;inset:calc(var(--s) * .02);border-radius:50%;border:calc(var(--s) * .025) solid transparent;border-top-color:#fff}
 @keyframes sfxArc{0%{opacity:0;transform:scaleX(var(--fx,1)) rotate(var(--a0)) scale(.8)}15%{opacity:1}70%{opacity:1;transform:scaleX(var(--fx,1)) rotate(var(--a1)) scale(1)}100%{opacity:0;transform:scaleX(var(--fx,1)) rotate(calc(var(--a1) + 12deg)) scale(1.05)}}
-[data-sfx="shock"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:3px solid #fff;
-  box-shadow:0 0 0 calc(var(--s) * .05) rgba(168,85,247,.55);transform:scale(.2);animation-name:sfxShock;animation-timing-function:ease-out}
-[data-sfx="shock"][data-flat]{transform:scaleY(.42) scale(.2);animation-name:sfxShockFlat}
-@keyframes sfxShock{0%{opacity:1;transform:scale(.2)}16%,30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
-@keyframes sfxShockFlat{0%{opacity:1;transform:scaleY(.42) scale(.2)}16%,30%{opacity:1;transform:scaleY(.42) scale(1)}100%{opacity:0;transform:scaleY(.42) scale(1.9)}}
-[data-sfx="flash"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
-  background:radial-gradient(circle,#fff 0 18%,rgba(233,213,255,.85) 32%,rgba(168,85,247,0) 68%);animation-name:sfxFlash;animation-timing-function:ease-out}
-@keyframes sfxFlash{0%{opacity:0;transform:scale(.3)}12%,28%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
 [data-sfx="lines"]{width:0;height:0;transform:rotate(var(--ang));opacity:1}
 [data-sfx="lines"]>b{position:absolute;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);opacity:0;animation:sfxLine var(--d) linear both;animation-delay:inherit}
 @keyframes sfxLine{0%{opacity:0;transform:translateX(-90px)}30%{opacity:.95}100%{opacity:0;transform:translateX(30px)}}
-[data-sfx="spark"]{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(192,132,252,.9);animation-name:sfxSpark;animation-timing-function:cubic-bezier(.1,.8,.3,1)}
+[data-sfx="spark"]{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px var(--c,rgba(192,132,252,.9));animation-name:sfxSpark;animation-timing-function:cubic-bezier(.1,.8,.3,1)}
 @keyframes sfxSpark{0%{opacity:1;transform:translate(0,0) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.3)}}
 [data-sfx="sweep"]{left:0;width:100%;height:var(--h,44px);margin-top:calc(var(--h,44px) / -2);
   background:linear-gradient(90deg,rgba(126,34,206,0),rgba(168,85,247,.5) 60%,rgba(243,232,255,.95) 92%,rgba(255,255,255,0));animation-name:sfxSweep;animation-timing-function:cubic-bezier(.5,0,.5,1)}
@@ -94091,7 +94085,77 @@ const SANTA_FX_CSS = `
 [data-sfx="toll"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:2px solid rgba(233,213,255,.95);
   box-shadow:0 0 0 6px rgba(126,34,206,.35);animation-name:sfxToll;animation-timing-function:cubic-bezier(.2,.6,.4,1)}
 @keyframes sfxToll{0%{opacity:0;transform:scale(.4)}10%{opacity:1}100%{opacity:0;transform:scale(3.2)}}
+[data-sfx="pop"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(circle,#fff 0 10%,rgba(216,180,254,.95) 20%,rgba(147,51,234,.7) 38%,rgba(88,28,135,0) 62%);animation-name:sfxPop;animation-timing-function:ease-out}
+@keyframes sfxPop{0%{opacity:0;transform:scale(.15)}10%,24%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+[data-sfx="swirl"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:repeating-conic-gradient(rgba(59,7,100,.95) 0 26deg,rgba(168,85,247,.7) 34deg,transparent 46deg 90deg);
+  -webkit-mask:radial-gradient(circle,transparent 18%,#000 24% 64%,transparent 70%);mask:radial-gradient(circle,transparent 18%,#000 24% 64%,transparent 70%);
+  animation-name:sfxSwirl;animation-timing-function:cubic-bezier(.4,0,.7,1)}
+@keyframes sfxSwirl{0%{opacity:0;transform:rotate(0) scale(1.15)}18%{opacity:.95}100%{opacity:0;transform:rotate(-320deg) scale(.1)}}
+[data-sfx="haze"]{width:var(--s);height:calc(var(--s) * .7);margin:calc(var(--s) * -.35) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(187,247,208,.55),rgba(74,222,128,.42) 45%,rgba(22,163,74,0));animation-name:sfxHaze;animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+@keyframes sfxHaze{0%{opacity:0;transform:scale(.35)}22%{opacity:1;transform:scale(1)}60%{opacity:.6;transform:scale(1.35)}100%{opacity:0;transform:scale(1.7)}}
+[data-sfx="wisp"]{width:var(--s);height:calc(var(--s) * .55);margin:calc(var(--s) * -.27) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(220,252,231,.7),rgba(134,239,172,0));animation-name:sfxWisp;animation-timing-function:ease-out}
+@keyframes sfxWisp{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:.85}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1.4)}}
+[data-sfx="ring"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;border:var(--bw,2px) solid #fff;
+  box-shadow:0 0 0 calc(var(--bw,2px) * 1.5) rgba(168,85,247,.55);transform:scale(.2)}
+[data-sfx="ring"][data-hs="s"]{animation-name:sfxRingS;animation-timing-function:ease-out}
+[data-sfx="ring"][data-hs="l"]{animation-name:sfxRingL;animation-timing-function:ease-out}
+@keyframes sfxRingS{0%{opacity:1;transform:scale(.2)}10%,16%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes sfxRingL{0%{opacity:1;transform:scale(.2)}14%,34%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+[data-sfx="pillar"]{width:var(--s);height:var(--h);margin-left:calc(var(--s) / -2);transform-origin:50% 100%;border-radius:var(--s) var(--s) 4px 4px;
+  background:linear-gradient(180deg,rgba(168,85,247,0),rgba(216,180,254,.75) 35%,#fff 88%,rgba(255,255,255,.9));animation-name:sfxPillar;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+@keyframes sfxPillar{0%{opacity:0;transform:scaleY(0) scaleX(1.4)}10%{opacity:1;transform:scaleY(1) scaleX(1)}38%{opacity:1;transform:scaleY(1) scaleX(.9)}100%{opacity:0;transform:scaleY(1) scaleX(.15)}}
+[data-sfx="rise"]{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#f5f3ff;box-shadow:0 0 6px 2px rgba(168,85,247,.95);animation-name:sfxRise;animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+@keyframes sfxRise{0%{opacity:0;transform:translate(0,0) scale(1.2)}12%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.4)}}
+[data-sfx="cut"]{width:var(--len);height:0;margin-left:calc(var(--len) / -2);transform:rotate(var(--ang));opacity:1}
+[data-sfx="cut"]>b{position:absolute;left:0;width:100%;height:4px;margin-top:-2px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 20% 80%,rgba(255,255,255,0));
+  box-shadow:0 0 8px 2px rgba(192,132,252,.95);opacity:0;animation:sfxCut var(--d) cubic-bezier(.3,.7,.4,1) both;animation-delay:var(--dl)}
+[data-sfx="cut"]>b+b{--dir:1}
+[data-sfx="cut"]>b:first-child{--dir:-1}
+@keyframes sfxCut{0%{opacity:0;transform:scaleX(0)}12%{opacity:1;transform:scaleX(1)}46%{opacity:1;transform:scaleX(1) translateY(0)}100%{opacity:0;transform:scaleX(1.05) translateY(calc(var(--dir) * 11px)) scaleY(.4)}}
+[data-sfx="gap"]{width:var(--len);height:14px;margin:-7px 0 0 calc(var(--len) / -2);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(59,7,100,.95),rgba(126,34,206,.6) 55%,rgba(126,34,206,0));transform:rotate(var(--ang)) scaleY(0);animation-name:sfxGap;animation-timing-function:ease-out}
+@keyframes sfxGap{0%,40%{opacity:0;transform:rotate(var(--ang)) scaleY(0)}55%{opacity:1;transform:rotate(var(--ang)) scaleY(1)}100%{opacity:0;transform:rotate(var(--ang)) scaleY(1.8)}}
+[data-sfx="glow"]{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.85) 0 12%,rgba(233,213,255,.55) 30%,rgba(168,85,247,0) 64%);animation-name:sfxGlow;animation-timing-function:ease-out}
+@keyframes sfxGlow{0%{opacity:0;transform:scale(.4)}14%,30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+[data-sfx="bolt"],[data-sfx="zap"]{overflow:visible;animation-name:sfxFlicker;animation-timing-function:steps(1,end)}
+[data-sfx="bolt"] polyline,[data-sfx="zap"] polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+[data-sfx="bolt"] polyline{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 5px rgba(192,132,252,1))}
+[data-sfx="zap"] polyline{stroke:#ede9fe;stroke-width:2;filter:drop-shadow(0 0 3px rgba(167,139,250,1))}
+@keyframes sfxFlicker{0%{opacity:1}14%{opacity:.15}24%{opacity:1}42%{opacity:.25}54%{opacity:.95}72%{opacity:.1}84%{opacity:.6}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){[data-sfx]{display:none}}`;
+const TACTICS_SANTA_HIT_SHAKE = Object.freeze({
+  normal: 'small',
+  sweep: 'none',
+  rush: 'small',
+  pierce: 'small',
+  special: 'big',
+  allout: 'big',
+  roar: 'small',
+  charge: 'none',
+  pierceCharge: 'none',
+  regen: 'none'
+});
+const tacticsEnemyHitShake = (enemyId, skill) => {
+  const motion = enemyId ? TACTICS_ENEMY_MOTIONS[enemyId] : null;
+  return motion === 'santa' ? TACTICS_SANTA_HIT_SHAKE[skill] || 'none' : null;
+};
+const santaZig = (x0, y0, x1, y1, n, amp, seed) => {
+  const pts = [];
+  for (let k = 0; k <= n; k++) {
+    const f = k / n,
+      j = k === 0 || k === n ? 0 : ((k + seed) * 47 % 19 / 19 - 0.5) * 2 * amp;
+    const dx = x1 - x0,
+      dy = y1 - y0,
+      L = Math.hypot(dx, dy) || 1;
+    pts.push(`${Math.round(x0 + dx * f - dy / L * j)},${Math.round(y0 + dy * f + dx / L * j)}`);
+  }
+  return pts.join(' ');
+};
 const SantaFxLayer = ({
   skill,
   geo,
@@ -94121,52 +94185,27 @@ const SantaFxLayer = ({
       ang: Math.atan2(dy, dx) * 180 / Math.PI
     };
   };
-  const impact = (key, t, f, big, flat) => {
-    const s = size(t) * (big ? 1.25 : 0.95);
-    out.push(React.createElement("i", {
-      key: `${key}f`,
-      "data-sfx": "flash",
-      style: {
-        left: t.x,
-        top: t.y,
-        '--s': `${Math.round(s * 0.9)}px`,
-        animationDelay: t0(f),
-        animationDuration: d(0.18, 200)
-      }
-    }));
-    out.push(React.createElement("i", {
-      key: `${key}s`,
-      "data-sfx": "shock",
-      "data-flat": flat ? 'true' : undefined,
-      style: {
-        left: t.x,
-        top: t.y,
-        '--s': `${Math.round(s)}px`,
-        animationDelay: t0(f),
-        animationDuration: d(0.26, 280)
-      }
-    }));
-    if (rich) {
-      for (let k = 0; k < (big ? 8 : 5); k++) {
-        const a = k / (big ? 8 : 5) * Math.PI * 2 + f * 7;
-        const r = s * (0.55 + k % 3 * 0.12);
-        out.push(React.createElement("i", {
-          key: `${key}p${k}`,
-          "data-sfx": "spark",
-          style: {
-            left: t.x,
-            top: t.y,
-            '--tx': `${Math.round(Math.cos(a) * r)}px`,
-            '--ty': `${Math.round(Math.sin(a) * r)}px`,
-            animationDelay: t0(f),
-            animationDuration: d(0.22, 240)
-          }
-        }));
-      }
+  const sparks = (key, t, f, n, r0, c, dur) => {
+    for (let k = 0; k < n; k++) {
+      const a = k / n * Math.PI * 2 + f * 7,
+        r = r0 * (0.7 + k % 3 * 0.18);
+      out.push(React.createElement("i", {
+        key: `${key}p${k}`,
+        "data-sfx": "spark",
+        style: {
+          left: t.x,
+          top: t.y,
+          '--c': c,
+          '--tx': `${Math.round(Math.cos(a) * r)}px`,
+          '--ty': `${Math.round(Math.sin(a) * r)}px`,
+          animationDelay: t0(f),
+          animationDuration: dur
+        }
+      }));
     }
   };
-  const dash = (key, t, f, h) => {
-    if (afterMovie) return;
+  const dash = (key, t, f, h, stay) => {
+    if (afterMovie && !stay) return;
     const {
       len,
       ang
@@ -94176,6 +94215,7 @@ const SantaFxLayer = ({
       out.push(React.createElement("i", {
         key: `${key}d${bi}`,
         "data-sfx": "dash",
+        "data-stay": stay ? 'true' : undefined,
         style: {
           left: sx,
           top: sy + off,
@@ -94184,13 +94224,70 @@ const SantaFxLayer = ({
           '--h': `${Math.round(bi ? h * 0.55 : h)}px`,
           '--o': o,
           animationDelay: t0(f + lag),
-          animationDuration: d(0.15, 180)
+          animationDuration: stay ? d(0.55, 520) : d(0.15, 180)
         }
       }));
     });
   };
   const slots = geo.slots;
-  if (skill === 'rush') {
+  if (skill === 'normal') {
+    slots.forEach((t, ti) => {
+      const s = size(t);
+      out.push(React.createElement("i", {
+        key: `n${ti}p`,
+        "data-sfx": "pop",
+        style: {
+          left: t.x,
+          top: t.y,
+          '--s': `${Math.round(s * 0.75)}px`,
+          animationDelay: t0(hit),
+          animationDuration: d(0.22, 220)
+        }
+      }));
+      out.push(React.createElement("i", {
+        key: `n${ti}w`,
+        "data-sfx": "swirl",
+        style: {
+          left: t.x,
+          top: t.y,
+          '--s': `${Math.round(s * 1.15)}px`,
+          animationDelay: t0(hit + 0.04),
+          animationDuration: d(0.42, 360)
+        }
+      }));
+      if (rich) sparks(`n${ti}`, t, hit, 4, s * 0.38, 'rgba(147,51,234,.95)', d(0.16, 180));
+    });
+  } else if (skill === 'sweep') {
+    const all = geo.all.length ? geo.all : slots;
+    all.forEach((t, ti) => {
+      const s = Math.max(t.w, t.h) * 1.7,
+        f = hit + 0.1 + ti * 0.04;
+      out.push(React.createElement("i", {
+        key: `g${ti}h`,
+        "data-sfx": "haze",
+        style: {
+          left: t.x,
+          top: t.y,
+          '--s': `${Math.round(s)}px`,
+          animationDelay: t0(f),
+          animationDuration: d(0.45, 400)
+        }
+      }));
+      if (rich) [[-1, -1], [1, -1.2], [0.2, -1.6]].forEach(([ux, uy], k) => out.push(React.createElement("i", {
+        key: `g${ti}w${k}`,
+        "data-sfx": "wisp",
+        style: {
+          left: t.x + ux * s * 0.18,
+          top: t.y,
+          '--s': `${Math.round(s * 0.45)}px`,
+          '--tx': `${Math.round(ux * s * 0.35)}px`,
+          '--ty': `${Math.round(uy * s * 0.3)}px`,
+          animationDelay: t0(f + 0.12 + k * 0.03),
+          animationDuration: d(0.32, 320)
+        }
+      })));
+    });
+  } else if (skill === 'rush') {
     const arcs = [{
       a0: -170,
       a1: -20,
@@ -94209,15 +94306,17 @@ const SantaFxLayer = ({
     }];
     slots.forEach((t, ti) => hits.forEach((h, k) => {
       const key = `r${ti}-${k}`,
-        arc = arcs[k] || arcs[0];
+        arc = arcs[k] || arcs[0],
+        last = k === hits.length - 1,
+        s = size(t);
       dash(key, t, h - 0.12, 16);
       out.push(React.createElement("i", {
         key: `${key}a`,
         "data-sfx": "arc",
         style: {
           left: t.x,
-          top: t.y - size(t) * 0.1,
-          '--s': `${Math.round(size(t) * arc.k)}px`,
+          top: t.y - s * 0.1,
+          '--s': `${Math.round(s * arc.k)}px`,
           '--a0': `${arc.a0}deg`,
           '--a1': `${arc.a1}deg`,
           '--fx': arc.fx,
@@ -94247,14 +94346,162 @@ const SantaFxLayer = ({
           }
         }))));
       }
-      impact(key, t, h, k === hits.length - 1);
+      if (!last) {
+        out.push(React.createElement("i", {
+          key: `${key}r`,
+          "data-sfx": "ring",
+          "data-hs": "s",
+          style: {
+            left: t.x + (k ? 10 : -10),
+            top: t.y + 6,
+            '--s': `${Math.round(s * 0.55)}px`,
+            '--bw': '2px',
+            animationDelay: t0(h),
+            animationDuration: d(0.16, 180)
+          }
+        }));
+      } else {
+        out.push(React.createElement("i", {
+          key: `${key}g`,
+          "data-sfx": "glow",
+          style: {
+            left: t.x,
+            top: t.y,
+            '--s': `${Math.round(s * 1.1)}px`,
+            animationDelay: t0(h),
+            animationDuration: d(0.26, 260)
+          }
+        }));
+        out.push(React.createElement("i", {
+          key: `${key}r`,
+          "data-sfx": "ring",
+          "data-hs": "l",
+          style: {
+            left: t.x,
+            top: t.y,
+            '--s': `${Math.round(s * 1.3)}px`,
+            '--bw': '4px',
+            animationDelay: t0(h),
+            animationDuration: d(0.32, 320)
+          }
+        }));
+        out.push(React.createElement("i", {
+          key: `${key}r2`,
+          "data-sfx": "ring",
+          "data-hs": "l",
+          style: {
+            left: t.x,
+            top: t.y,
+            '--s': `${Math.round(s * 0.9)}px`,
+            '--bw': '2px',
+            animationDelay: t0(h + 0.05),
+            animationDuration: d(0.3, 300)
+          }
+        }));
+        if (rich) sparks(key, t, h, 8, s * 0.7, 'rgba(192,132,252,.9)', d(0.24, 240));
+      }
+    }));
+  } else if (skill === 'pierce') {
+    slots.forEach((t, ti) => {
+      const s = size(t),
+        top = Math.max(0, t.y - geo.vh * 0.45);
+      out.push(React.createElement("i", {
+        key: `p${ti}c`,
+        "data-sfx": "pillar",
+        style: {
+          left: t.x,
+          top,
+          '--s': `${Math.round(s * 0.42)}px`,
+          '--h': `${Math.round(t.y + s * 0.2 - top)}px`,
+          animationDelay: t0(hit - 0.02),
+          animationDuration: d(0.3, 300)
+        }
+      }));
+      out.push(React.createElement("i", {
+        key: `p${ti}g`,
+        "data-sfx": "glow",
+        style: {
+          left: t.x,
+          top: t.y + s * 0.15,
+          '--s': `${Math.round(s * 0.8)}px`,
+          animationDelay: t0(hit),
+          animationDuration: d(0.24, 240)
+        }
+      }));
+      const n = rich ? 10 : 5;
+      for (let k = 0; k < n; k++) {
+        const ux = (k * 37 % 21 / 21 - 0.5) * s * 0.9;
+        out.push(React.createElement("i", {
+          key: `p${ti}u${k}`,
+          "data-sfx": "rise",
+          style: {
+            left: t.x + ux * 0.3,
+            top: t.y + s * 0.15,
+            '--tx': `${Math.round(ux)}px`,
+            '--ty': `${-Math.round(s * (0.6 + k * 13 % 7 / 10))}px`,
+            animationDelay: t0(hit + 0.02 + k % 4 * 0.025),
+            animationDuration: d(0.3, 320)
+          }
+        }));
+      }
+    });
+  } else if (skill === 'special') {
+    if (!afterMovie) [0, 1, 2, 3, 4, 5, 6].forEach(k => out.push(React.createElement("i", {
+      key: `st${k}`,
+      "data-sfx": "streak",
+      style: {
+        left: `${10 + k * 31 % 84}%`,
+        animationDelay: t0(0.2 + k * 0.06),
+        animationDuration: d(0.3, 320)
+      }
+    })));
+    slots.forEach((t, ti) => [[-28, 0], [32, 0.06]].forEach(([ang, lag], k) => {
+      const len = Math.round(size(t) * 1.5),
+        dur = d(0.3, 360);
+      out.push(React.createElement("i", {
+        key: `sp${ti}gap${k}`,
+        "data-sfx": "gap",
+        style: {
+          left: t.x,
+          top: t.y,
+          '--len': `${len}px`,
+          '--ang': `${ang}deg`,
+          animationDelay: t0(hit + lag),
+          animationDuration: dur
+        }
+      }));
+      out.push(React.createElement("i", {
+        key: `sp${ti}c${k}`,
+        "data-sfx": "cut",
+        style: {
+          left: t.x,
+          top: t.y,
+          '--len': `${len}px`,
+          '--ang': `${ang}deg`,
+          '--d': dur,
+          '--dl': t0(hit + lag)
+        }
+      }, React.createElement("b", null), React.createElement("b", null)));
     }));
   } else if (skill === 'allout') {
     const all = geo.all.length ? geo.all : slots;
     all.forEach((t, ti) => {
-      const f = hit + 0.03 * ti;
-      dash(`x${ti}`, t, hit - 0.14 + 0.03 * ti, 34);
-      impact(`x${ti}`, t, f, true, true);
+      const s = size(t),
+        f = hit + 0.03 * ti;
+      dash(`x${ti}`, t, hit - 0.14 + 0.03 * ti, 30, true);
+      out.push(React.createElement("i", {
+        key: `x${ti}g`,
+        "data-sfx": "glow",
+        style: {
+          left: t.x,
+          top: t.y,
+          '--s': `${Math.round(s * 0.9)}px`,
+          animationDelay: t0(f),
+          animationDuration: d(0.26, 280)
+        }
+      }));
+      sparks(`x${ti}a`, t, f, rich ? 10 : 5, s * 0.85, 'rgba(244,114,182,.9)', d(0.3, 300));
+      if (rich) sparks(`x${ti}b`, t, f + 0.04, 6, s * 0.5, 'rgba(192,132,252,.9)', d(0.24, 260));
     });
     if (all.length) {
       const y = all.reduce((a, t) => a + t.y, 0) / all.length;
@@ -94271,17 +94518,6 @@ const SantaFxLayer = ({
         }
       })));
     }
-  } else if (skill === 'special') {
-    if (!afterMovie) [0, 1, 2, 3, 4, 5, 6].forEach(k => out.push(React.createElement("i", {
-      key: `st${k}`,
-      "data-sfx": "streak",
-      style: {
-        left: `${10 + k * 31 % 84}%`,
-        animationDelay: t0(0.2 + k * 0.06),
-        animationDuration: d(0.3, 320)
-      }
-    })));
-    slots.forEach((t, ti) => impact(`sp${ti}`, t, hit, true));
   } else if (skill === 'roar') {
     [0.08, 0.3, 0.52].forEach((f, k) => out.push(React.createElement("i", {
       key: `tl${k}`,
@@ -94294,8 +94530,59 @@ const SantaFxLayer = ({
         animationDuration: d(0.4, 420)
       }
     })));
-  } else if (skill === 'normal' || skill === 'pierce' || skill === 'sweep') {
-    slots.forEach((t, ti) => impact(`n${ti}`, t, hit, skill === 'pierce', skill === 'sweep'));
+    const all = geo.all.length ? geo.all : slots;
+    all.forEach((t, ti) => {
+      const s = size(t),
+        f = 0.3 + 0.09 * ti,
+        W = Math.round(s * 1.6),
+        H = Math.round(s * 1.2);
+      if (!rich) {
+        const top = Math.max(0, t.y - geo.vh * 0.4),
+          h = Math.round(t.y - top);
+        out.push(React.createElement("svg", {
+          key: `rb${ti}`,
+          "data-sfx": "bolt",
+          width: 60,
+          height: h,
+          viewBox: `0 0 60 ${h}`,
+          style: {
+            left: t.x - 30,
+            top,
+            animationDelay: t0(f),
+            animationDuration: d(0.22, 220)
+          }
+        }, React.createElement("polyline", {
+          points: santaZig(30, 0, 30, h, 7, 14, ti)
+        })));
+      }
+      out.push(React.createElement("svg", {
+        key: `rz${ti}`,
+        "data-sfx": "zap",
+        width: W,
+        height: H,
+        viewBox: `0 0 ${W} ${H}`,
+        style: {
+          left: t.x - W / 2,
+          top: t.y - H / 2,
+          animationDelay: t0(f + 0.02),
+          animationDuration: d(0.34, 340)
+        }
+      }, [[0.5, 0.5, 0.05, 0.3], [0.5, 0.5, 0.95, 0.4], [0.5, 0.5, 0.2, 0.95], [0.5, 0.5, 0.85, 0.9]].slice(0, rich ? 4 : 2).map(([ax, ay, bx, by], k) => React.createElement("polyline", {
+        key: k,
+        points: santaZig(ax * W, ay * H, bx * W, by * H, 5, 7, ti * 3 + k)
+      }))));
+      out.push(React.createElement("i", {
+        key: `rg${ti}`,
+        "data-sfx": "glow",
+        style: {
+          left: t.x,
+          top: t.y,
+          '--s': `${Math.round(s * 0.7)}px`,
+          animationDelay: t0(f),
+          animationDuration: d(0.18, 200)
+        }
+      }));
+    });
   }
   if (!afterMovie && (skill === 'charge' || skill === 'pierce' || skill === 'special')) {
     const until = skill === 'charge' ? 0.9 : Math.max(0.1, hit - 0.16);
@@ -94443,7 +94730,7 @@ const TacticsEnemyStageFx = ({
         animationDelay: at(from),
         animationDuration: at(h - from + 0.08)
       }
-    }, trail === 'orb' && shot ? shot : null), React.createElement("i", {
+    }, trail === 'orb' && shot ? shot : null), !(santa && !lite) && React.createElement("i", {
       "data-impact": look.impact || 'burst',
       "data-big": big ? 'true' : undefined,
       style: {
@@ -94492,14 +94779,14 @@ const TacticsEnemyStageFx = ({
     "data-moo-cutin": true
   }, React.createElement("div", {
     "data-moo-cutin-band": true
-  }, React.createElement("span", null, skillLabel))), isMoo && !lite && skill === 'normal' && [0, 1, 2].map(k => React.createElement("i", {
+  }, React.createElement("span", null, skillLabel))), isMoo && !santa && !lite && skill === 'normal' && [0, 1, 2].map(k => React.createElement("i", {
     key: k,
     "data-moo-claw": true,
     style: {
       top: `${46 + k * 7}%`,
       animationDelay: at(0.5 + k * 0.04)
     }
-  })), isMoo && !lite && skill === 'rush' && geo.all.concat(geo.all).map((t, k) => React.createElement("i", {
+  })), isMoo && !santa && !lite && skill === 'rush' && geo.all.concat(geo.all).map((t, k) => React.createElement("i", {
     key: k,
     "data-impact": "nova",
     "data-big": "true",
@@ -94583,10 +94870,11 @@ const TacticsEnemyStageFx = ({
     }
   })), isMoo && ['normal', 'rush', 'pierce', 'special', 'allout', 'roar'].includes(skill) && React.createElement("div", {
     "data-moo-flash": true,
+    "data-soft": santa ? 'true' : undefined,
     style: {
       animationDelay: at(skill === 'special' && !afterMovie ? 0.78 : hit)
     }
-  }), isMoo && !lite && TACTICS_MOO_CRACK_SKILLS.includes(skill) && (() => {
+  }), isMoo && !santa && !lite && TACTICS_MOO_CRACK_SKILLS.includes(skill) && (() => {
     const t = geo.slots[0] || geo.all[0] || {
       x: geo.vw / 2,
       y: geo.vh * 0.6
@@ -343862,7 +344150,10 @@ function MonsterHeroGame() {
         if (intent.type === 'SPECIAL' && !movieShown) Audio_.se.enemySpecial();else Audio_.se.enemyAttack();
         setEnemyAttackAnim(true);
         if (fxKind === 'moo') {
-          if (movieShown) setTimeout(() => triggerShake(true), battleMs(Math.round(fxMs * 0.12)));else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) setTimeout(() => triggerShake(true), battleMs(Math.round(fxMs * tacticsEnemyHitFrac(motionEnemyId, fxSkill))));else triggerShake(true);
+          if (movieShown) setTimeout(() => triggerShake(true), battleMs(Math.round(fxMs * 0.12)));else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) {
+            const sk = tacticsEnemyHitShake(motionEnemyId, fxSkill);
+            if (sk !== 'none') setTimeout(() => triggerShake(sk !== 'small'), battleMs(Math.round(fxMs * tacticsEnemyHitFrac(motionEnemyId, fxSkill))));
+          } else triggerShake(true);
         }
         if (fxKind !== 'moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush', 'pierce', 'special', 'allout'].includes(fxSkill)) {
           const hitAt = battleMs(Math.round(fxMs * tacticsEnemyHitFrac(motionEnemyId, fxSkill)));
@@ -370683,6 +370974,9 @@ const createAnimationStyle = () => {
     @keyframes mooCutinStreak { to { transform: translateX(-88px); } }
     [data-moo-flash] { inset: 0; opacity: 0; background: radial-gradient(circle at 50% 55%, #fff, rgba(255,240,200,.9) 40%, rgba(250,204,21,.4) 75%); animation: mooFlash 420ms ease-out both; }
     @keyframes mooFlash { 0% { opacity: 0; } 10% { opacity: .7; } 100% { opacity: 0; } }
+    /* 黒いサンタは全画面の光を弱く短くして、技ごとの当たり(SantaFxLayer)を見せる(2026-12-05 社長「最後のひび割れが全部同じだね」) */
+    [data-moo-flash][data-soft] { background: radial-gradient(circle at 50% 55%, rgba(255,255,255,.8), rgba(233,213,255,.35) 45%, rgba(168,85,247,0) 80%); animation: mooFlashSoft 200ms ease-out both; }
+    @keyframes mooFlashSoft { 0% { opacity: 0; } 15% { opacity: .28; } 100% { opacity: 0; } }
     [data-moo-crack] { left: 0; top: 0; opacity: 0; overflow: visible; animation: mooCrack 900ms ease-out both; }
     [data-moo-crack] path { fill: none; stroke: #fff; stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 4px #facc15) drop-shadow(0 0 10px rgba(220,38,38,.9)); }
     @keyframes mooCrack { 0% { opacity: 0; } 8%, 70% { opacity: 1; } 100% { opacity: 0; } }

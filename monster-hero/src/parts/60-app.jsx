@@ -15268,7 +15268,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         if(fxKind==='moo') {
           // 動きを持つムーは、技が当たる瞬間に揺らす(はじめに揺らすと、溜めのあいだに揺れが終わってしまう)
           if (movieShown) setTimeout(()=>triggerShake(true), battleMs(Math.round(fxMs*0.12)));
-          else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) setTimeout(()=>triggerShake(true), battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill))));
+          else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) {
+            // 黒いサンタは技の強さで揺れを分ける(瞬黒撃・X’マスプレデターは大きく・ほかは小さく・超宝屁と準備は揺らさない。2026-12-05 社長「最後のひび割れが全部同じだね」)
+            const sk = tacticsEnemyHitShake(motionEnemyId, fxSkill);
+            if (sk !== 'none') setTimeout(()=>triggerShake(sk !== 'small'), battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill))));
+          }
           else triggerShake(true);
         }
         // ★ムー以外の敵の大技(連撃・貫通・必殺技・全体攻撃)も、当たる瞬間に画面を揺らして音を重ねる

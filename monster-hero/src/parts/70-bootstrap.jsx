@@ -3996,6 +3996,9 @@ const createAnimationStyle = () => {
     @keyframes mooCutinStreak { to { transform: translateX(-88px); } }
     [data-moo-flash] { inset: 0; opacity: 0; background: radial-gradient(circle at 50% 55%, #fff, rgba(255,240,200,.9) 40%, rgba(250,204,21,.4) 75%); animation: mooFlash 420ms ease-out both; }
     @keyframes mooFlash { 0% { opacity: 0; } 10% { opacity: .7; } 100% { opacity: 0; } }
+    /* 黒いサンタは全画面の光を弱く短くして、技ごとの当たり(SantaFxLayer)を見せる(2026-12-05 社長「最後のひび割れが全部同じだね」) */
+    [data-moo-flash][data-soft] { background: radial-gradient(circle at 50% 55%, rgba(255,255,255,.8), rgba(233,213,255,.35) 45%, rgba(168,85,247,0) 80%); animation: mooFlashSoft 200ms ease-out both; }
+    @keyframes mooFlashSoft { 0% { opacity: 0; } 15% { opacity: .28; } 100% { opacity: 0; } }
     [data-moo-crack] { left: 0; top: 0; opacity: 0; overflow: visible; animation: mooCrack 900ms ease-out both; }
     [data-moo-crack] path { fill: none; stroke: #fff; stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 4px #facc15) drop-shadow(0 0 10px rgba(220,38,38,.9)); }
     @keyframes mooCrack { 0% { opacity: 0; } 8%, 70% { opacity: 1; } 100% { opacity: 0; } }

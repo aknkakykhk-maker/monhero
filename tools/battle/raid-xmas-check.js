@@ -251,6 +251,12 @@ const totalsBody = (a1) => JSON.stringify([{ kind: 'a', tier: 1, total_damage: a
       && /santa && !lite &&[^\n]*skill === 'sweep' && geo\.all\.map\(/.test(scr) && css.includes('@keyframes santaGas'));
     check('技の見せ方: 黒いサンタの技は絵文字を飛ばさない・浮かべない(光の軌跡・衝撃波などは SantaFxLayer)',
       !/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(santa) && scr.includes('const SantaFxLayer = (') && scr.includes('<SantaFxLayer '));
+    // 当たりは技ごとに作り分ける(2026-12-05 社長「最後のひび割れが全部同じだね」)。共通のひび割れ・当たりの印は出さず、全画面の光は弱く短く
+    check('技の見せ方: 黒いサンタは共通のひび割れ・当たりの印を出さず、技ごとの当たりを描く(全画面の光は弱く・揺れは技の強さで)',
+      scr.includes("isMoo && !santa && !lite && TACTICS_MOO_CRACK_SKILLS.includes(skill)") && scr.includes("{!(santa && !lite) && <i data-impact=")
+      && scr.includes("data-moo-flash data-soft={santa ? 'true' : undefined}") && css.includes('@keyframes mooFlashSoft')
+      && ['pop', 'swirl', 'haze', 'ring', 'pillar', 'rise', 'cut', 'gap', 'zap'].every((k) => scr.includes(`[data-sfx="${k}"]`))
+      && scr.includes('const tacticsEnemyHitShake = ('));
     check('技の見せ方: 技の長さは全員共通の表のまま(サンタ専用の長さを作らない=待ち時間・進行はジャックと同じ)',
       scr.includes("const ms = !motion ? null : motion === 'awakenedMoo' ? TACTICS_MOO_SKILL_MS[skill] : TACTICS_ENEMY_SKILL_MS_DEFAULT[skill];"));
   }
