@@ -28,8 +28,8 @@ const RHYTHM_MULTI_PUBLIC_RELEASE = true;
 //   false のあいだは今までの演出と合成音のまま(本番は変わらない)。ミハリの確認のあとで true にする
 const BATTLE_FX_RENEW_PUBLIC_RELEASE = false;
 // モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
-//   false のあいだは今までの演出と音のまま(本番は変わらない)。社長が動画で OK を出し、ミハリの確認のあとで true にする
-const MONSUC_FX_RENEW_PUBLIC_RELEASE = false;
+//   2026-12-05 社長が動画(v2)で OK(問い1 A・問い2 B)→ ミハリの確認のあとで true
+const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
 // フレンド機能(フレンドコード・申請・プロフィール閲覧)。docs/spec/FRIENDS.md
 // ★Supabase の friend_codes / friend_links を使うので、docs/sql/friends/FRIENDS_APPLY.sql を
 //   適用するまでは中身が出せない。適用して画面を確かめてから true にする。
