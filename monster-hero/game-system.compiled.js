@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3463a436ee32fa73
+// source-sha256: afd5f1907fc930a9
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -20572,6 +20572,16 @@ const helpTopicAddedMs = topic => {
 const helpTopicIsNew = (topic, seen, now = Date.now()) => {
   const at = helpTopicAddedMs(topic);
   return at != null && now >= at && now < at + HELP_NEW_DAYS * 86400000 && !(Array.isArray(seen) && seen.includes(topic.id));
+};
+const HELP_CATEGORY_ART = Object.freeze({
+  battle: 'images/home/facility-battle.webp',
+  rhythm: 'images/home/facility-beat.webp',
+  card: 'images/home/facility-card.webp',
+  success: 'images/home/facility-success.webp'
+});
+const helpSplitTitle = title => {
+  const m = /^(.+?)[（(](.+)[）)]$/.exec(String(title || ''));
+  return m ? [m[1], m[2]] : [String(title || ''), ''];
 };
 const DIFFICULTY_SETTINGS = {
   Beginner: {
@@ -71029,12 +71039,15 @@ const ModalCloseButton = ({
   onClick,
   label = '閉じる',
   disabled = false
-}) => React.createElement("button", {
-  type: "button",
+}) => React.createElement(PlateButton, {
+  thin: true,
+  wide: true,
   disabled: disabled,
   onClick: onClick,
   "data-mh-back": true,
-  className: "mh-button mh-button-secondary w-full min-h-[48px] rounded-2xl border border-white/20 bg-slate-900 font-black active:scale-[.98] disabled:opacity-40"
+  style: {
+    minHeight: 48
+  }
 }, label);
 const MODAL_SHEET_CSS = `
 .mh-msheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(2,6,23,.84);overscroll-behavior:contain}
@@ -71745,19 +71758,33 @@ const ConfirmSheet = ({
   zIndex: MODAL_Z.confirm
 }, React.createElement("h3", {
   "data-confirm-sheet": true,
-  className: `text-center text-base font-black leading-snug ${danger ? 'text-red-200' : 'text-amber-200'}`
-}, title), message && React.createElement("p", {
-  className: "mt-3 whitespace-pre-line text-[12px] font-bold leading-relaxed text-slate-200"
-}, message), React.createElement("div", {
+  className: `text-center text-base font-black leading-snug ${danger ? 'text-red-200' : 'text-amber-200'}`,
+  style: JA_LABEL_STYLE
+}, typeof title === 'string' ? jaWrap(title) : title), message && React.createElement("p", {
+  className: "mt-3 whitespace-pre-line text-[13px] font-bold leading-relaxed text-slate-200",
+  style: JA_WRAP_STYLE
+}, typeof message === 'string' ? jaWrap(message) : message), String(confirmLabel).length > 6 ? React.createElement("div", {
   className: "mt-4 grid grid-cols-1 gap-2"
-}, React.createElement("button", {
-  type: "button",
-  onClick: onConfirm,
-  className: `mh-button ${danger ? 'mh-button-danger' : 'mh-button-primary'} min-h-[52px] rounded-2xl font-black active:scale-[.98]`
+}, React.createElement(PlateButton, {
+  wide: true,
+  tone: danger ? 'danger' : 'gold',
+  onClick: onConfirm
 }, confirmLabel), React.createElement(ModalCloseButton, {
   onClick: onCancel,
   label: "キャンセル"
-})));
+})) : React.createElement("div", {
+  className: "mt-4 grid gap-2",
+  style: {
+    gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.3fr)'
+  }
+}, React.createElement(ModalCloseButton, {
+  onClick: onCancel,
+  label: "キャンセル"
+}), React.createElement(PlateButton, {
+  wide: true,
+  tone: danger ? 'danger' : 'gold',
+  onClick: onConfirm
+}, confirmLabel)));
 const PHASE_STEP_LABELS = Object.freeze({
   training: 'トレーニング',
   growth: '自動成長',
@@ -72783,6 +72810,91 @@ const PlacePair = ({
   alt: "",
   draggable: false
 }));
+const PlaceCard = ({
+  tone = 'stone',
+  art = null,
+  label,
+  sub = null,
+  className = '',
+  ...rest
+}) => React.createElement("button", _extends({
+  type: "button"
+}, rest, {
+  className: `mhp-card ${tone}${className ? ` ${className}` : ''}`
+}), React.createElement("span", {
+  className: "mhp-card-art",
+  "aria-hidden": "true"
+}, art), React.createElement("b", {
+  className: "mhp-card-name"
+}, label), sub != null ? React.createElement("small", {
+  className: "mhp-card-sub"
+}, sub) : null);
+const TEMPLE_SCENE_SRC = 'images/home/temple-scene.webp';
+const TempleBand = ({
+  plate = null
+}) => React.createElement(PlaceHero, {
+  src: TEMPLE_SCENE_SRC,
+  pos: "50% 45%",
+  className: "band w-full max-w-md mx-auto",
+  "data-temple-hero": true
+}, plate ? React.createElement("div", {
+  className: "mhp-hero-plate"
+}, plate) : null);
+const TEMPLE_CARD_CLASS = 'mh-temple-card';
+const PLACE_ROOM_CSS = `
+  /* 場所の中の画面(2026-12-06 r1206-003): 絵の帯と、素材の色の選ぶ札(PlaceCard)。色は .mhp-tile の --pt-* と同じ */
+  .mhp-hero.band { height: clamp(84px, 14vh, 120px); }
+  /* 絵の帯の下の端に敷く石の札(所持・必要な物を1行で。字を絵にじかに置かない) */
+  .mhp-hero-plate { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 4px 12px; flex-wrap: wrap;
+    box-sizing: border-box; min-height: 32px; padding: 4px 10px; border: 2px solid #fbf6e3; border-radius: 12px; background: #e9dfc3; color: #2c2413; box-shadow: 0 3px 0 #75663f;
+    font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mhp-hero-plate b { font-size: 13px; font-weight: 900; }
+  .mhp-hero-plate .is-short { color: #b91c1c; }
+  .mhp-hero-plate > span { display: inline-flex; align-items: center; gap: 4px; }
+  /* 低い縦の画面(320×568 など)では一覧を広く取るため、帯の絵を外して石の札だけを1行で置く(札の無い帯は出さない) */
+  @media (orientation: portrait) and (max-height: 640px) {
+    .mhp-hero.band { height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
+    .mhp-hero.band > img { display: none; }
+    .mhp-hero.band .mhp-hero-plate { position: static; }
+    .mhp-hero.band:not(:has(.mhp-hero-plate)) { display: none; }
+  }
+  /* 横の低い画面: 札のある帯は札だけを並びの順に置く(絵は左の列の下に押し出されるので外す)。札の無い帯(再生)は左の列を絵で埋めたまま */
+  @media (orientation: landscape) and (max-height: 600px) {
+    [data-mh-screen] > .mhp-hero.band:has(.mhp-hero-plate) { grid-row-end: auto !important; align-self: auto !important; height: auto; overflow: visible; border: 0; background: none; box-shadow: none; margin-bottom: 8px; }
+    .mhp-hero.band:has(.mhp-hero-plate) > img { display: none; }
+    .mhp-hero.band .mhp-hero-plate { position: static; }
+  }
+  /* 神殿の中の一覧の札(2026-12-06 r1206-003): ふちを石の色に・地を少し温かい暗さに。選んだ札は黄(決まり §6) */
+  .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
+  .mh-temple-card.is-on,
+  .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
+  .mhp-card {
+    --pt-face: #e9dfc3; --pt-edge: #fbf6e3; --pt-under: #75663f; --pt-ink: #2c2413; --pt-sub: #6b5b36; --pt-pic: #d2c49d;
+    position: relative; display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box; min-width: 0; margin: 0 0 4px; padding: 6px 6px 8px;
+    border: 2px solid var(--pt-edge); border-radius: 12px; background: var(--pt-face); color: var(--pt-ink); text-align: center;
+    box-shadow: inset 0 -3px 0 #0000001a, 0 4px 0 var(--pt-under); transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
+  }
+  .mhp-card.wood { --pt-face: #d9a566; --pt-edge: #f3d3a4; --pt-under: #5d3713; --pt-ink: #2b1605; --pt-sub: #6a4318; --pt-pic: #c28a4a; }
+  .mhp-card:enabled:active { transform: translateY(3px); box-shadow: inset 0 -3px 0 #0000001a, 0 1px 0 var(--pt-under); }
+  .mhp-card:focus-visible { outline: 2px solid var(--mh-gold-light, #f3d494); outline-offset: 2px; }
+  .mhp-card-art { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--pt-pic); box-shadow: inset 0 2px 0 #00000026; overflow: hidden; }
+  .mhp-card-art > img { position: absolute; inset: 6% 6% 0; width: 88%; height: 94%; object-fit: contain; object-position: 50% 100%; pointer-events: none; -webkit-user-drag: none; }
+  .mhp-card-name { display: block; margin-top: 4px; font-size: 13px; font-weight: 900; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #ffffff80; }
+  .mhp-card-sub { display: block; font-size: 11px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pt-sub); font-variant-numeric: tabular-nums; }
+  .mhp-card-sub > b { font-weight: 900; color: var(--pt-ink); }
+  @media (max-width: 340px) { .mhp-card-name { font-size: 11px; } }
+`;
+const ensurePlaceRoomCss = () => {
+  try {
+    if (typeof document === 'undefined' || document.getElementById('mh-place-room-css')) return;
+    const el = document.createElement('style');
+    el.id = 'mh-place-room-css';
+    el.textContent = PLACE_ROOM_CSS;
+    document.head.appendChild(el);
+  } catch (_) {}
+};
+ensurePlaceRoomCss();
 const PickerSheet = ({
   title,
   note = '',
@@ -82865,25 +82977,35 @@ function MasuRegenerationScreen({
   }, React.createElement(ScreenHead, {
     title: "ベースモンを選ぶ",
     accent: "text-violet-300",
-    note: "タップすると再生前の性能を確認できます",
     onBack: onBackToTemple,
-    backLabel: "神殿へ戻る"
-  }), React.createElement("div", {
-    className: SCREEN_LIST_CLASS
+    backLabel: "神殿へ戻る",
+    right: unlocked.length ? React.createElement("span", {
+      className: "text-[11px] font-black text-slate-300"
+    }, unlocked.length, "体") : null
+  }), React.createElement(TempleBand, null), React.createElement("div", {
+    className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS}`
   }, unlocked.length === 0 ? React.createElement(ScreenEmpty, {
     emoji: "🥚",
     lines: ['再生できるベースモンがいません。', 'モンスターを手に入れると選べるようになります。']
   }) : React.createElement("div", {
     className: "grid grid-cols-3 gap-2 pb-3"
-  }, unlocked.map(base => React.createElement("button", {
+  }, unlocked.map(base => React.createElement(PlaceCard, {
     key: base.id,
+    tone: "stone",
     onClick: () => onSelectBase(base.id),
     "aria-label": `${base.name}の再生詳細を見る`,
-    style: MONSTER_CARD_STYLE,
-    className: `${MONSTER_CARD_CLASS} border-violet-500/30 bg-slate-900`
-  }, renderMonsterCardBody({
-    base
-  }))))));
+    "data-regen-base": base.id,
+    art: base.imgUrl || base.iconUrl ? React.createElement("img", {
+      src: base.imgUrl || base.iconUrl,
+      alt: "",
+      draggable: false,
+      decoding: "async"
+    }) : React.createElement("span", {
+      className: "flex h-full items-center justify-center text-3xl"
+    }, base.emoji),
+    label: base.name,
+    sub: React.createElement(React.Fragment, null, "総合力 ", React.createElement("b", null, monsterPowerOf(base).toLocaleString()))
+  })))));
 }
 function MasuRegenerationDetailScreen({
   executeMasuRegeneration,
@@ -83017,9 +83139,12 @@ function MasuDonationScreen({
     scene: "donation",
     compact: true,
     collapseKey: "temple:donation"
-  })), React.createElement("p", {
-    className: "shrink-0 mb-2 rounded-xl border border-violet-500/60 bg-violet-950/40 px-3 py-2 text-[10px] font-bold leading-relaxed text-slate-300"
-  }, "総合力と報酬を見比べて複数選べます。累計絆経験値と同じ数のダイヤを受け取れます"), React.createElement("div", {
+  })), React.createElement(TempleBand, {
+    plate: React.createElement("span", null, "もらえる", React.createElement(Gem, {
+      size: 12,
+      "aria-hidden": "true"
+    }), "ダイヤ = 絆経験値の累計")
+  }), React.createElement("div", {
     className: "shrink-0"
   }, React.createElement("div", {
     className: "flex items-center gap-1.5 mb-2 shrink-0 overflow-x-auto mh-scroll pb-0.5",
@@ -83085,7 +83210,7 @@ function MasuDonationScreen({
         setDonationSelectedIds(ids => selected ? ids.filter(id => String(id) !== String(masu.id)) : [...ids, masu.id]);
       },
       style: MONSTER_CARD_STYLE,
-      className: `${MONSTER_CARD_CLASS} bg-slate-900 disabled:opacity-35 ${selected ? 'border-amber-300 bg-violet-950/80' : 'border-violet-500/30'}`
+      className: `${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS} disabled:opacity-35`
     }, renderMonsterCardBody({
       masu,
       base,
@@ -83107,7 +83232,7 @@ function MasuDonationScreen({
     }));
   }))), React.createElement("div", {
     "data-donation-footer": true,
-    className: "shrink-0 mt-2 flex items-center gap-2 rounded-2xl border border-violet-400/60 bg-slate-950 px-3 py-2 shadow-xl"
+    className: "shrink-0 mt-2 flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-950 px-3 py-2"
   }, React.createElement("div", {
     className: "min-w-0 flex-1 flex flex-col gap-0.5 text-[10px] font-black leading-tight"
   }, React.createElement("span", {
@@ -83119,11 +83244,13 @@ function MasuDonationScreen({
   }, "合計 ", React.createElement(Gem, {
     size: 11,
     className: "inline"
-  }), " ", selectedDiamonds.toLocaleString(), " / 虹のプシュケー ×", selectedPsyche)), React.createElement("button", {
+  }), " ", selectedDiamonds.toLocaleString(), " ・ ", React.createElement("span", {
+    "aria-label": "虹のプシュケー"
+  }, "🌈"), "×", selectedPsyche)), React.createElement(PlateButton, {
     disabled: !donationSelectedIds.length || donationProcessing || !selectedResult?.ok,
     onClick: () => setDonationConfirmOpen(true),
-    className: "shrink-0 min-h-[44px] rounded-xl bg-gradient-to-r from-violet-600 to-amber-600 px-3 text-[12px] font-black text-white active:scale-[.98] disabled:opacity-30"
-  }, "選んだマスモンを寄付する")));
+    className: "shrink-0"
+  }, "寄付する ▶")));
 }
 function MasuDonationConfirm({
   donationProcessing,
@@ -83529,7 +83656,12 @@ function MasuReincarnateScreen({
       scene: "reincarnate",
       compact: true,
       collapseKey: "temple:reincarnate"
-    })), renderScreenNote('reincarnate', `絆Lv.${REINCARNATE_MIN_LEVEL}以上のマスモンは、強化を振り直せます。`, [`レベルが${REINCARNATE_LEVEL_DROP}下がる代わりに、振った強化を全て振り直せます。`, '限界突破の回数や★はそのまま残ります。', '「全て選択」は編成中とお気に入りのモンスターを選びません。', '左上の□で選ぶと、何体かをまとめて転生できます。1体あたりの回数と「最大」も選べます。']), renderMonsterSortFilterBar({
+    })), React.createElement(TempleBand, {
+      plate: React.createElement("span", null, React.createElement(Gem, {
+        size: 12,
+        "aria-hidden": "true"
+      }), "所持ダイヤ ", React.createElement("b", null, gold.toLocaleString()))
+    }), renderScreenNote('reincarnate', `絆Lv.${REINCARNATE_MIN_LEVEL}から、強化を振り直せます`, [`レベルが${REINCARNATE_LEVEL_DROP}下がる代わりに、振った強化を全て振り直せます。`, '限界突破の回数や★はそのまま残ります。', '「全て選択」は編成中とお気に入りのモンスターを選びません。', '左上の□で選ぶと、何体かをまとめて転生できます。1体あたりの回数と「最大」も選べます。']), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -83561,7 +83693,7 @@ function MasuReincarnateScreen({
           setReincarnateError('');
         },
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} w-full ${on ? 'border-violet-200 ring-2 ring-violet-300' : 'border-violet-500/40'} bg-slate-900 disabled:opacity-60`
+        className: `${MONSTER_CARD_CLASS} w-full ${TEMPLE_CARD_CLASS} ${on ? 'is-on ring-2 ring-yellow-300/60' : ''} disabled:opacity-60`
       }, renderMonsterCardBody({
         masu,
         base,
@@ -83917,15 +84049,18 @@ function MasuTranscendenceScreen({
       scene: "transcendence",
       compact: true,
       collapseKey: "temple:transcendence"
-    })), React.createElement(ScreenLead, null, "Lv.", MAX_MASU_LEVEL_CAP, "・虹★", BREAKTHROUGH_STARS_PER_TIER, "（限界突破", FINAL_BREAKTHROUGH_COUNT, "回）まで育てたマスモンだけが超越できます。超越するとLv上限が", TRANSCEND_LEVEL_CAP, "になり、Lv", MAX_MASU_LEVEL_CAP + 1, "以降のレベルアップで超越ポイントを獲得します。1個体につき1回だけです。"), React.createElement("div", {
-      className: "shrink-0 mb-3 flex items-center justify-between gap-2 rounded-xl border border-amber-400/60 bg-amber-950/30 px-3 py-2"
-    }, React.createElement("span", {
-      className: "text-[10px] font-black text-amber-200 flex items-center gap-1"
-    }, React.createElement("span", {
-      "aria-hidden": "true"
-    }, "🌈"), "虹のプシュケー"), React.createElement("span", {
-      className: "text-[11px] font-mono font-black text-white"
-    }, "所持 ", psycheHave.toLocaleString())), React.createElement(ScreenLead, null, "超越には虹のプシュケー", TRANSCEND_PSYCHE_COST.toLocaleString(), "個とダイヤ", TRANSCEND_DIAMOND_COST.toLocaleString(), "が必要です。"), renderMonsterSortFilterBar({
+    })), React.createElement(TempleBand, {
+      plate: React.createElement(React.Fragment, null, React.createElement("span", null, "要る物 ", React.createElement("span", {
+        "aria-hidden": "true"
+      }, "🌈"), React.createElement("b", null, TRANSCEND_PSYCHE_COST.toLocaleString()), " ", React.createElement(Gem, {
+        size: 12,
+        "aria-hidden": "true"
+      }), React.createElement("b", null, TRANSCEND_DIAMOND_COST.toLocaleString())), React.createElement("span", null, "所持 ", React.createElement("span", {
+        "aria-hidden": "true"
+      }, "🌈"), React.createElement("b", {
+        className: psycheHave < TRANSCEND_PSYCHE_COST ? 'is-short' : ''
+      }, psycheHave.toLocaleString())))
+    }), React.createElement(ScreenLead, null, "Lv.", MAX_MASU_LEVEL_CAP, "・虹★", BREAKTHROUGH_STARS_PER_TIER, "のマスモンだけ。上限がLv.", TRANSCEND_LEVEL_CAP, "へ(1体1回)"), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -83951,7 +84086,7 @@ function MasuTranscendenceScreen({
           setTranscendError('');
         },
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-amber-400/40 bg-slate-900 disabled:opacity-60`
+        className: `${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS} disabled:opacity-60`
       }, renderMonsterCardBody({
         masu,
         base,
@@ -84090,15 +84225,11 @@ function MasuSoulRankScreen({
       scene: "soulRank",
       compact: true,
       collapseKey: "temple:soulRank"
-    })), React.createElement(ScreenLead, null, "超越後、現在のLv上限まで育ったマスモンを次の魂格へ進化できます。進化しても現在Lvは上がらず、Lv上限だけが100解放されます。"), React.createElement("div", {
-      className: "shrink-0 mb-3 flex items-center justify-between gap-2 rounded-xl border border-amber-400/60 bg-amber-950/30 px-3 py-2"
-    }, React.createElement("span", {
-      className: "flex items-center gap-1 text-[10px] font-black text-amber-200"
-    }, React.createElement("span", {
-      "aria-hidden": "true"
-    }, "🏅"), "勇者の証"), React.createElement("span", {
-      className: "text-[11px] font-mono font-black text-white"
-    }, "所持 ", heroProofHave.toLocaleString())), renderMonsterSortFilterBar({
+    })), React.createElement(TempleBand, {
+      plate: React.createElement("span", null, React.createElement("span", {
+        "aria-hidden": "true"
+      }, "🏅"), "勇者の証 所持 ", React.createElement("b", null, heroProofHave.toLocaleString()))
+    }), React.createElement(ScreenLead, null, "超越後、上限まで育てたマスモンのLv上限を+100"), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -84126,7 +84257,7 @@ function MasuSoulRankScreen({
           setSoulRankError('');
         },
         style: MONSTER_CARD_STYLE,
-        className: MONSTER_CARD_CLASS + ' border-sky-400/40 bg-slate-900 disabled:opacity-60'
+        className: MONSTER_CARD_CLASS + ' ' + TEMPLE_CARD_CLASS + ' disabled:opacity-60'
       }, renderMonsterCardBody({
         masu,
         base,
@@ -84795,7 +84926,12 @@ function MasuOfferingScreen({
       scene: "offering",
       compact: true,
       collapseKey: "temple:offering"
-    })), introVisible && React.createElement("div", {
+    })), React.createElement(TempleBand, {
+      plate: React.createElement("span", null, React.createElement(Gem, {
+        size: 12,
+        "aria-hidden": "true"
+      }), "所持ダイヤ ", React.createElement("b", null, gold.toLocaleString()))
+    }), introVisible && React.createElement("div", {
       "data-offering-intro": true,
       className: "shrink-0 mb-2 rounded-xl border border-violet-400/40 bg-violet-950/50 p-3 [@media(orientation:landscape)_and_(max-height:520px)]:p-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-1.5"
     }, React.createElement("div", {
@@ -84812,7 +84948,7 @@ function MasuOfferingScreen({
       type: "button",
       onClick: onDismissIntro,
       className: "mh-button mh-button-secondary mt-2 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-900 text-xs font-black active:scale-[.98] [@media(orientation:landscape)_and_(max-height:520px)]:hidden"
-    }, "分かった")), renderScreenNote('offering', 'ダイヤを払って、マスモンへ直接絆経験値を与えられます。', ['ダイヤと経験値の割合はトレーニングチケットと同じです（100ダイヤ＝経験値15）。', '上限に届いたら限界突破、Lv.100になったら転生まで続けて行えます。']), renderMonsterSortFilterBar({
+    }, "分かった")), renderScreenNote('offering', 'ダイヤで絆経験値を直接あげられます', ['ダイヤと経験値の割合はトレーニングチケットと同じです（100ダイヤ＝経験値15）。', '上限に届いたら限界突破、Lv.100になったら転生まで続けて行えます。']), renderMonsterSortFilterBar({
       singleType: true
     }), React.createElement("div", {
       className: SCREEN_LIST_CLASS
@@ -84830,7 +84966,7 @@ function MasuOfferingScreen({
         key: masu.id,
         onClick: () => pick(masu.id),
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-violet-500/40 bg-slate-900`
+        className: `${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS}`
       }, renderMonsterCardBody({
         masu,
         base,
@@ -87237,7 +87373,7 @@ function MasuFusionScreen({
     "aria-hidden": "true",
     className: "shrink-0 w-3"
   })));
-  const fusionGuide = renderScreenNote('fusion', '主が残り、副は消えます。副の絆経験値はそのまま主へ加わります。', ['上がった絆レベルの数だけ、主が強化ポイントを獲得します。', '主の名前・見た目・間合い適性・ステータス強化はそのまま維持されます（副の強化は引き継がれません）。', '技を引き継がない合体は0ダイヤ、引き継ぐ合体は3000ダイヤです。', '固有技の引き継ぎは、副が絆Lv.30以上のときだけ選べます。条件を満たすと副の固有技が主に記録されます。']);
+  const fusionGuide = renderScreenNote('fusion', '主が残り、副の絆経験値は主へ', ['上がった絆レベルの数だけ、主が強化ポイントを獲得します。', '主の名前・見た目・間合い適性・ステータス強化はそのまま維持されます（副の強化は引き継がれません）。', '技を引き継がない合体は0ダイヤ、引き継ぐ合体は3000ダイヤです。', '固有技の引き継ぎは、副が絆Lv.30以上のときだけ選べます。条件を満たすと副の固有技が主に記録されます。']);
   if (fusionStep === 'main') {
     return React.createElement("div", {
       "data-mh-screen": true,
@@ -87246,14 +87382,13 @@ function MasuFusionScreen({
       title: "合体・主を選ぶ",
       accent: "text-violet-400",
       onBack: closeFusion,
-      backLabel: "神殿へ戻る",
-      note: "絆経験値を受け継いで残る「主」となるマスモンを選んでください"
+      backLabel: "神殿へ戻る"
     }), React.createElement("div", {
       className: "shrink-0 w-full max-w-md mx-auto mb-2"
     }, React.createElement(AssistantBubble, {
       scene: "fusion",
       compact: true
-    })), fusionGuide, fusionSortBar, React.createElement("div", {
+    })), React.createElement(TempleBand, null), fusionGuide, fusionSortBar, React.createElement("div", {
       className: SCREEN_LIST_CLASS
     }, masuMons.length === 0 ? React.createElement(ScreenEmpty, {
       emoji: "🐾",
@@ -87274,7 +87409,7 @@ function MasuFusionScreen({
           setFusionStep('sub');
         },
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} border-violet-900/50 bg-slate-900`
+        className: `${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS}`
       }, renderMonsterCardBody({
         masu,
         base,
@@ -87392,7 +87527,7 @@ function MasuFusionScreen({
         "data-fusion-sub-locked": locked ? '1' : undefined,
         onClick: () => toggleFusionSub(masu.id),
         style: MONSTER_CARD_STYLE,
-        className: `${MONSTER_CARD_CLASS} relative ${locked ? 'border-white/10 bg-slate-900/50 opacity-60' : selected ? 'border-violet-300 bg-violet-900/70 ring-2 ring-violet-400/70' : 'border-violet-900/50 bg-slate-900'}`
+        className: `${MONSTER_CARD_CLASS} relative ${TEMPLE_CARD_CLASS} ${locked ? 'opacity-60' : selected ? 'is-on ring-2 ring-yellow-300/60' : ''}`
       }, renderMonsterCardBody({
         masu,
         base,
@@ -352666,7 +352801,7 @@ function MonsterHeroGame() {
     "aria-label": "更新履歴"
   }, React.createElement("div", {
     className: "mh-dialog-head"
-  }, React.createElement("h3", null, "✦ 更新履歴")), React.createElement("div", {
+  }, React.createElement("h3", null, "更新履歴")), React.createElement("div", {
     className: "mh-changelog-tabs"
   }, [{
     key: 'update',
@@ -352930,10 +353065,7 @@ function MonsterHeroGame() {
         "data-changelog-toggle": true,
         "aria-expanded": open,
         onClick: () => setChangelogOpenId(open ? null : row.key)
-      }, React.createElement("span", {
-        className: "mh-changelog-group-emoji",
-        "aria-hidden": "true"
-      }, row.emoji), React.createElement("b", null, row.label), React.createElement("span", {
+      }, React.createElement("b", null, row.label), React.createElement("span", {
         className: "mh-changelog-count"
       }, row.entries.length, "件", unreadCount > 0 && React.createElement("em", null, "NEW")), React.createElement("small", null, open ? 'たたむ ▲' : '詳細 ▼')), React.createElement("span", {
         className: "mh-changelog-kinds"
@@ -364895,23 +365027,34 @@ function MonsterHeroGame() {
       zIndex: MODAL_Z.confirm
     }, React.createElement("div", {
       "data-reward-receipt": true,
-      className: "text-center"
-    }, React.createElement("div", {
-      className: "text-[11px] font-black text-amber-300"
-    }, rewardReceipt.title), React.createElement("h3", {
-      className: "mt-0.5 text-lg font-black text-white"
-    }, "手に入れたもの")), React.createElement(ScrollMoreList, {
+      className: "-mx-4 -mt-4 rounded-t-[22px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3 text-center"
+    }, React.createElement("h3", {
+      className: "text-[20px] font-black leading-tight text-amber-100"
+    }, "手に入れたもの"), rewardReceipt.title && React.createElement("div", {
+      className: "mt-0.5 text-[11px] font-bold text-amber-300/80"
+    }, rewardReceipt.title)), React.createElement(ScrollMoreList, {
       "data-reward-receipt-list": true,
       moreText: `全${rewardReceipt.rewards.length}件・窓の中を下へ送ると続きが見られます`,
       className: "mt-3 max-h-[46vh] grid grid-cols-1 gap-1.5 overflow-y-auto landscape:grid-cols-2"
-    }, rewardReceipt.rewards.map((reward, idx) => React.createElement("div", {
-      key: idx,
-      "data-reward-receipt-row": true,
-      className: "rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-center text-[14px] font-black text-white landscape:px-2 landscape:py-1.5 landscape:text-[11px] landscape:leading-tight"
-    }, giftRewardText(reward)))), storyOneAtATime && rewardReceipt.rewards.some(r => r && r.type === 'diamond') && React.createElement("div", {
+    }, rewardReceipt.rewards.map((reward, idx) => {
+      const text = giftRewardText(reward);
+      const cut = text.lastIndexOf(' ×');
+      const name = cut > 0 ? text.slice(0, cut) : text;
+      const amount = cut > 0 ? text.slice(cut + 1) : '';
+      return React.createElement("div", {
+        key: idx,
+        "data-reward-receipt-row": true,
+        className: "flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 landscape:min-h-[36px] landscape:px-2 landscape:py-1"
+      }, React.createElement("span", {
+        className: "min-w-0 text-left text-[13px] font-black leading-tight text-white landscape:text-[11px]",
+        style: JA_LABEL_STYLE
+      }, name), amount && React.createElement("b", {
+        className: "shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047] landscape:text-[13px]"
+      }, amount));
+    })), storyOneAtATime && rewardReceipt.rewards.some(r => r && r.type === 'diamond') && React.createElement("div", {
       "data-reward-receipt-hint": true,
-      className: "mt-2 rounded-lg bg-cyan-900/40 px-2 py-1.5 text-center text-[11px] font-bold leading-snug text-cyan-100"
-    }, "💎 ダイヤは、HOMEの「マーケット」のダイヤショップで使えます"), rewardReceipt.count > 1 && React.createElement("div", {
+      className: "mt-2 text-center text-[11px] font-bold leading-snug text-slate-300"
+    }, "ダイヤは、HOMEの「マーケット」のダイヤショップで使えます"), rewardReceipt.count > 1 && React.createElement("div", {
       className: "mt-2 text-center text-[10px] font-bold text-slate-400"
     }, rewardReceipt.count, "件をまとめて受け取りました"), React.createElement("div", {
       className: "mt-3"
@@ -367105,17 +367248,25 @@ function MonsterHeroGame() {
         if (topic) setHelpTopicId(null);else if (cat) setHelpCatId(null);else setShowHelp(false);
       };
       const backLabel = topic || cat ? '戻る' : '閉じる';
-      const headEmoji = topic ? topic.emoji : cat ? cat.emoji : '📚';
-      const headTitle = topic ? topic.title : cat ? cat.title : 'ヘルプ（攻略情報局）';
+      const headSub = cat ? cat.title : '攻略情報局';
       const topicIndex = topic ? cat.topics.findIndex(t => t.id === topic.id) : -1;
       const nextTopic = topicIndex >= 0 ? cat.topics[topicIndex + 1] : null;
       if (topic) helpMarkTopicSeen(topic);
       const helpSeen = helpNewSeenIds();
+      const tc = helpCategoryById('battle');
+      const tt = tc && helpTopicById('battle', 'tutorial');
+      const withArt = HELP_GUIDE.filter(c => HELP_CATEGORY_ART[c.id]);
+      const rows = HELP_GUIDE.filter(c => !HELP_CATEGORY_ART[c.id]);
+      const hasNew = c => (c.topics || []).some(t => helpTopicIsNew(t, helpSeen));
+      const open = c => {
+        setHelpCatId(c.id);
+        setHelpTopicId(null);
+      };
       const helpNewBadge = React.createElement("span", {
         "data-help-new": true,
         "aria-label": "新しい項目",
-        className: "shrink-0 text-[17px] leading-none"
-      }, "🆕");
+        className: "shrink-0 inline-block rounded-lg bg-red-600 px-1.5 py-0.5 text-[10px] font-black leading-none text-white"
+      }, "NEW");
       return React.createElement("div", {
         "data-mh-help": true,
         className: "fixed inset-0 flex flex-col",
@@ -367135,21 +367286,22 @@ function MonsterHeroGame() {
         onClick: goBack,
         "data-mh-help-back": true,
         "data-mh-back": true,
-        className: "shrink-0 max-w-[40%] min-h-[44px] -ml-1 px-1 flex items-center gap-0.5 text-[12px] font-black text-sky-300 active:scale-95"
+        className: "shrink-0 max-w-[40%] min-h-[44px] -ml-1 px-1 flex items-center gap-0.5 text-[13px] font-black text-sky-300 active:translate-y-px"
       }, React.createElement(ArrowLeft, {
         size: 16
       }), React.createElement("span", {
         className: "truncate"
       }, backLabel)), React.createElement("div", {
-        className: "flex-1 min-w-0 flex items-center justify-center gap-1.5"
-      }, React.createElement("span", {
-        className: "text-base shrink-0"
-      }, headEmoji), React.createElement("h2", {
-        className: "text-[13px] font-black truncate",
+        className: "flex-1 min-w-0 flex flex-col items-center justify-center"
+      }, React.createElement("h2", {
+        className: "text-[20px] font-black leading-none text-white"
+      }, "ヘルプ"), React.createElement("span", {
+        "data-help-head-sub": true,
+        className: "mt-1 max-w-full truncate text-[10px] font-bold leading-none",
         style: {
           color: accent
         }
-      }, headTitle)), React.createElement(BubbleFoldButton, {
+      }, headSub)), React.createElement(BubbleFoldButton, {
         open: helpAssistantOpen,
         onToggle: () => helpShort ? setHelpBubbleOpenShort(!helpAssistantOpen) : setHelpBubbleFolded(helpAssistantOpen),
         "data-help-bubble-toggle": ""
@@ -367176,72 +367328,87 @@ function MonsterHeroGame() {
         className: "flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black",
         style: {
           backgroundColor: '#000000',
-          paddingLeft: 'max(1rem, calc((100% - 48rem) / 2))',
-          paddingRight: 'max(1rem, calc((100% - 48rem) / 2))'
+          paddingLeft: 'max(1rem, calc(env(safe-area-inset-left) + 0.5rem), calc((100% - 48rem) / 2))',
+          paddingRight: 'max(1rem, calc(env(safe-area-inset-right) + 0.5rem), calc((100% - 48rem) / 2))'
         }
       }, !cat && React.createElement("div", {
-        className: "space-y-2.5"
-      }, (() => {
-        const c = helpCategoryById('battle');
-        const t = c && helpTopicById('battle', 'tutorial');
-        if (!t) return null;
-        return React.createElement("button", {
-          onClick: () => {
-            setHelpCatId('battle');
-            setHelpTopicId('tutorial');
-          },
-          className: "w-full rounded-2xl border-2 px-4 py-3.5 flex items-center gap-3 text-left active:scale-95 mb-1",
-          style: {
-            borderColor: c.color,
-            backgroundColor: 'rgba(56,189,248,0.12)'
-          }
-        }, React.createElement("span", {
-          className: "shrink-0 text-lg leading-none"
-        }, t.emoji), React.createElement("span", {
-          className: "flex-1 min-w-0"
-        }, React.createElement("span", {
-          className: "block text-[13px] font-black leading-tight",
-          style: {
-            color: c.color
-          }
-        }, t.title), React.createElement("span", {
-          className: "block text-[10px] text-slate-300 leading-tight mt-0.5",
-          style: JA_LABEL_STYLE
-        }, jaWrap('みゅあと一緒に、実際に動かして遊び方を覚えられます'))), React.createElement(ChevronRight, {
-          size: 16,
-          className: "shrink-0 text-slate-400"
-        }));
-      })(), React.createElement("p", {
-        className: "text-[11px] text-slate-400 leading-relaxed mb-3",
-        style: JA_WRAP_STYLE
-      }, jaWrap(HELP_GUIDE_INTRO)), HELP_GUIDE.length === 0 && React.createElement("div", {
-        className: "text-center text-[11px] text-slate-500 font-bold py-10 leading-relaxed"
-      }, "ヘルプの内容を読み込めませんでした。", React.createElement("br", null), "通信環境を確認して、ページを再読み込みしてください。"), HELP_GUIDE.map(c => React.createElement("button", {
-        key: c.id,
+        className: "space-y-3"
+      }, tt && React.createElement("div", null, React.createElement("button", {
+        type: "button",
+        "data-help-tutorial": true,
         onClick: () => {
-          setHelpCatId(c.id);
-          setHelpTopicId(null);
+          setHelpCatId('battle');
+          setHelpTopicId('tutorial');
         },
-        className: "w-full rounded-2xl border-2 px-4 py-3.5 flex items-center gap-3 text-left active:scale-95",
+        className: "mhg-plate wide"
+      }, tt.title, " ▶"), React.createElement("p", {
+        className: "mt-1 text-center text-[11px] font-bold text-slate-400 leading-snug"
+      }, "みゅあと一緒に、実際に動かして遊び方を覚えられます")), HELP_GUIDE.length === 0 && React.createElement("div", {
+        className: "text-center text-[11px] text-slate-500 font-bold py-10 leading-relaxed"
+      }, "ヘルプの内容を読み込めませんでした。", React.createElement("br", null), "通信環境を確認して、ページを再読み込みしてください。"), withArt.length > 0 && React.createElement("div", {
+        className: "grid grid-cols-2 sm:grid-cols-4 gap-2"
+      }, withArt.map(c => {
+        const [name, sub] = helpSplitTitle(c.title);
+        return React.createElement("button", {
+          key: c.id,
+          type: "button",
+          "data-help-cat": c.id,
+          onClick: () => open(c),
+          className: "mhg-tap rounded-2xl border border-slate-700 bg-slate-900",
+          style: {
+            '--tap-mark': c.color
+          }
+        }, React.createElement("span", {
+          className: "relative block aspect-[16/10] bg-slate-800 overflow-hidden"
+        }, React.createElement("img", {
+          src: HELP_CATEGORY_ART[c.id],
+          alt: "",
+          loading: "lazy",
+          draggable: false,
+          className: "absolute inset-0 w-full h-full object-cover",
+          style: {
+            objectPosition: '50% 30%'
+          }
+        }), hasNew(c) && React.createElement("span", {
+          className: "absolute right-1.5 top-1.5"
+        }, helpNewBadge)), React.createElement("span", {
+          className: "block border-t-4 px-2.5 pt-1.5 pb-2",
+          style: {
+            borderTopColor: c.color
+          }
+        }, React.createElement("span", {
+          className: "block truncate text-[13px] font-black leading-tight text-white"
+        }, name), React.createElement("span", {
+          className: "block h-[14px] truncate text-[10px] font-bold leading-[14px] text-slate-400"
+        }, sub || '\u00a0')));
+      })), rows.length > 0 && React.createElement("div", {
+        className: "space-y-2"
+      }, rows.map(c => React.createElement("button", {
+        key: c.id,
+        type: "button",
+        "data-help-cat": c.id,
+        onClick: () => open(c),
+        className: "mhg-tap rounded-2xl border border-slate-700 bg-slate-900 min-h-[48px]",
         style: {
-          borderColor: c.color,
-          backgroundColor: 'rgba(15,23,42,0.85)'
+          '--tap-mark': c.color,
+          display: 'flex',
+          alignItems: 'stretch'
         }
       }, React.createElement("span", {
-        className: "shrink-0 text-base leading-none"
-      }, c.emoji, c.subEmoji), React.createElement("span", {
-        className: "flex-1 min-w-0"
-      }, React.createElement("span", {
-        className: "block text-[13px] font-black leading-tight",
+        "aria-hidden": "true",
+        className: "w-2 shrink-0",
         style: {
-          color: c.color
+          backgroundColor: c.color
         }
-      }, c.title), React.createElement("span", {
-        className: "block text-[10px] text-slate-400 leading-tight mt-0.5"
-      }, helpWrap(c.summary))), (c.topics || []).some(t => helpTopicIsNew(t, helpSeen)) && helpNewBadge, React.createElement(ChevronRight, {
-        size: 16,
-        className: "shrink-0 text-slate-500"
-      })))), cat && !topic && React.createElement("div", {
+      }), React.createElement("span", {
+        className: "flex-1 min-w-0 flex items-center px-3 py-2 text-[13px] font-black leading-tight text-white",
+        style: JA_LABEL_STYLE
+      }, jaWrap(c.title)), hasNew(c) && React.createElement("span", {
+        className: "shrink-0 flex items-center pr-5"
+      }, helpNewBadge)))), HELP_GUIDE_INTRO && React.createElement("p", {
+        className: "pt-1 text-[11px] text-slate-500 leading-relaxed",
+        style: JA_WRAP_STYLE
+      }, jaWrap(HELP_GUIDE_INTRO))), cat && !topic && React.createElement("div", {
         className: "space-y-2"
       }, React.createElement("p", {
         className: "text-[11px] text-slate-400 leading-relaxed mb-3"
@@ -374352,7 +374519,7 @@ const createAnimationStyle = () => {
     /* 起動の画面(.mh-boot-screen)の見た目は index.html の .mhb-*(静的な画面と同じ形を使う・2026-12-05) */
     .mh-title-gate,.mh-entering{position:fixed;inset:0;overflow:hidden;color:#fff;background:#05020e;isolation:isolate}.mh-title-gate{animation:titleReveal .65s ease-out both}.mh-title-visual,.mh-entering>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
     .mh-title-header{position:absolute;z-index:22;top:0;left:0;right:0;padding:calc(11px + env(safe-area-inset-top)) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 5px #000;pointer-events:none}.mh-title-build{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));display:grid;padding:6px 8px;text-align:left;font-family:monospace;line-height:1.15;border:1px solid #ffffff30;border-radius:10px;background:#160d2588;backdrop-filter:blur(3px)}.mh-title-build b{font-size:7px;letter-spacing:.18em;color:#eadcff}.mh-title-build span{font-size:8px;margin-bottom:5px;color:#fff;max-width:130px;overflow:hidden;text-overflow:ellipsis}.mh-title-actions{display:flex;gap:7px;margin-left:auto;pointer-events:auto}.mh-title-actions button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:50px;height:50px;border-radius:50%;background:#26152ecc;border:1px solid #ffd87a;color:#fff;font-size:8px;font-weight:800;box-shadow:0 2px 8px #000}.mh-title-actions em{position:absolute;right:-7px;top:-9px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:24px;height:24px;padding:0 6px;background:#e33;border:2px solid #fff;border-radius:999px;color:#fff;font-size:14px;font-weight:900;line-height:1;white-space:nowrap;font-style:normal;box-shadow:0 1px 4px #0008}.mh-title-start{position:absolute;z-index:21;inset:0;width:100%;height:100%;border:0;background:transparent;touch-action:manipulation}.mh-title-start:disabled{pointer-events:none}
-    .mh-title-modal{position:fixed;z-index:100;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));background:#03020eef}.mh-title-dialog{display:flex;flex-direction:column;gap:12px;width:min(100%,380px);max-height:86vh;padding:18px;border:1px solid #a78bfa77;border-radius:22px;background:#0f172a;color:#fff;overflow:auto}.mh-dialog-head{display:flex;align-items:center;justify-content:space-between}.mh-dialog-head h3{font-weight:900}.mh-dialog-head button{padding:13px;margin:-6px -8px -6px 0}.mh-dialog-choice{display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff0c;font-weight:800}/* 窓の閉じる(2026-11-19 r1119-013 ⑥ B-1・B-2)。メニューの行(.mh-dialog-choice)の形だと項目の1つに見えたので、参考の窓と同じ「下の中央の丸いボタン」にし、窓の中を送っても下に貼り付けて画面の外へ出さない */.mh-dialog-close{position:sticky;bottom:0;z-index:2;flex:none;align-self:center;min-width:168px;min-height:46px;margin-top:auto;padding:0 28px;border:1px solid #ffffff38;border-radius:999px;background:#334155;color:#f1f5f9;font-weight:900;box-shadow:0 3px 0 #0009,0 -14px 14px 2px #0f172a}.mh-dialog-close:active{transform:translateY(1px) scale(.98)}.mh-dialog-head:has(>h3:only-child){justify-content:center}/* 更新履歴の窓(2026-11-19 r1119-010・U-14)。参考の窓(見出しの帯/中身/下の中央のとじる)にそろえ、窓の中で送るのは一覧だけにする。送った札は日付の見出しと上のふちの下へもぐり、切れた枠に見えない。字は 10px より小さくしない */.mh-title-dialog--changelog{width:min(100%,440px);height:min(calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px);max-height:none;padding:0;gap:0;overflow:hidden;border:2px solid #a78bfa88}.mh-title-dialog--changelog>.mh-dialog-head{flex:none;justify-content:center;min-height:44px;padding:8px 16px;background:linear-gradient(180deg,#2b3150,#1b2036);border-bottom:1px solid #ffffff1f}.mh-title-dialog--changelog>.mh-dialog-head h3{font-size:15px;letter-spacing:.04em}.mh-title-dialog--changelog>.mh-changelog-tabs{flex:none;margin:10px 12px 0;padding:3px;gap:3px;border-radius:12px;background:#0b1222;border:1px solid #ffffff14}.mh-title-dialog--changelog>.mh-changelog-tabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 4px;white-space:nowrap;border-radius:9px;background:transparent;color:#94a3b8;font-size:12px;font-weight:900}.mh-title-dialog--changelog>.mh-changelog-tabs button.active{background:linear-gradient(180deg,#d97706,#b45309);color:#fff;box-shadow:0 2px 0 #0006}.mh-title-dialog--changelog .mh-changelog-tabs .mh-unread-badge{position:static;width:16px;height:16px;border-width:1.5px;font-size:10px;box-shadow:none}.mh-title-dialog--changelog>.mh-changelog-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;padding:0 12px 12px;border-top:1px solid #ffffff1a;box-shadow:inset 0 8px 8px -8px #000c}.mh-title-dialog--changelog .mh-changelog-day{margin:0 -12px 8px;padding:6px 12px;background:#0f172af2;border-bottom:1px solid #ffffff12;box-shadow:0 6px 8px -6px #000c;font-size:11px;color:#c7d2fe}.mh-title-dialog--changelog .mh-changelog-day:first-child{margin-top:0}.mh-title-dialog--changelog .mh-changelog-list>details:first-child{margin-top:10px!important}.mh-title-dialog--changelog .mh-changelog-list article{padding:10px 12px;margin-bottom:8px;border-radius:14px;background:#111a2e}.mh-title-dialog--changelog .mh-changelog-list article.unread{border-color:#f59e0bb0;box-shadow:inset 3px 0 0 #f59e0b}.mh-title-dialog--changelog .mh-changelog-head{min-height:40px}.mh-title-dialog--changelog .mh-changelog-head b{font-size:13px;line-height:1.4}.mh-title-dialog--changelog .mh-changelog-head small{font-size:10px}.mh-title-dialog--changelog .mh-changelog-count{font-size:10px}.mh-title-dialog--changelog .mh-changelog-count em,.mh-title-dialog--changelog .mh-changelog-item time em{font-size:9px}.mh-title-dialog--changelog .mh-changelog-kind{font-size:10px}.mh-title-dialog--changelog .mh-changelog-peek{font-size:11px;color:#a8b3c7}.mh-title-dialog--changelog .mh-changelog-list p{font-size:12px;line-height:1.65}.mh-title-dialog--changelog .mh-changelog-item time{font-size:10px}.mh-title-dialog--changelog .mh-changelog-item b{font-size:12.5px}.mh-title-dialog--changelog>.mh-dialog-close{position:static;margin:10px auto 12px;box-shadow:0 3px 0 #0009}@media(orientation:landscape) and (max-height:500px){.mh-title-dialog--changelog{display:grid;grid-template-columns:minmax(150px,24%) 1fr;grid-template-rows:auto auto 1fr auto;width:min(100%,860px);height:calc(var(--mh-vh) - 16px);padding:0}.mh-title-dialog--changelog>.mh-dialog-head{grid-column:1;grid-row:1;border-right:1px solid #ffffff14}.mh-title-dialog--changelog>.mh-changelog-tabs{grid-column:1;grid-row:2;grid-template-columns:1fr;margin:10px}.mh-title-dialog--changelog>.mh-dialog-close{grid-column:1;grid-row:4;align-self:end;justify-self:center;min-width:0;width:calc(100% - 20px);margin:0 10px 10px}.mh-title-dialog--changelog>.mh-changelog-list{grid-column:2;grid-row:1/-1;margin:0;padding-top:0;border-top:0;border-left:1px solid #ffffff1a;box-shadow:none}}/* 2026-11-27 r1126-074 小4: タブレットでは窓を広げる。縦は幅680まで・高さは画面に合わせる。横は小さい横と同じ左右の組(左に見出し・タブ・閉じる、右に一覧) */@media(min-width:700px) and (orientation:portrait){.mh-title-dialog--changelog{width:min(100%,680px);height:min(calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),1100px)}}@media(orientation:landscape) and (min-height:501px){.mh-title-dialog--changelog{display:grid;grid-template-columns:minmax(190px,24%) 1fr;grid-template-rows:auto auto 1fr auto;width:min(100%,1040px);height:min(calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),860px);padding:0}.mh-title-dialog--changelog>.mh-dialog-head{grid-column:1;grid-row:1;border-right:1px solid #ffffff14}.mh-title-dialog--changelog>.mh-changelog-tabs{grid-column:1;grid-row:2;grid-template-columns:1fr;margin:10px}.mh-title-dialog--changelog>.mh-dialog-close{grid-column:1;grid-row:4;align-self:end;justify-self:center;min-width:0;width:calc(100% - 20px);margin:0 10px 10px}.mh-title-dialog--changelog>.mh-changelog-list{grid-column:2;grid-row:1/-1;margin:0;padding-top:0;border-top:0;border-left:1px solid #ffffff1a;box-shadow:none}}@media(orientation:landscape) and (max-height:500px){.mh-title-dialog--menu{display:grid;grid-template-columns:1fr 1fr;align-content:start}.mh-title-dialog--menu>.mh-dialog-head,.mh-title-dialog--menu>.mh-dialog-close{grid-column:1/-1;justify-self:center}.mh-title-dialog--menu>.mh-dialog-choice{padding:10px 12px}}.mh-changelog-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mh-changelog-tabs button{position:relative;padding:9px;border-radius:10px;background:#1e293b;font-size:11px;font-weight:800}.mh-changelog-tabs button.active{background:#b45309}.mh-unread-badge{position:absolute;right:-5px;top:-6px;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border:2px solid #fff;border-radius:50%;background:#dc2626;color:#fff;font:900 11px/1 sans-serif;font-style:normal;box-shadow:0 2px 5px #0008;pointer-events:none}.mh-changelog-list{overflow:auto}.mh-changelog-list article{padding:11px;margin-bottom:8px;border:1px solid #ffffff18;border-radius:13px;background:#0005}.mh-changelog-list time,.mh-changelog-list b{display:block}.mh-changelog-list time{font:9px monospace;color:#94a3b8}.mh-changelog-list b{font-size:12px;margin:4px 0}.mh-changelog-kind{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:999px;border:1px solid currentColor;font:900 9px/1.5 sans-serif}.mh-changelog-kind[data-kind="fix"]{color:#fca5a5;background:#7f1d1d55}.mh-changelog-kind[data-kind="feature"]{color:#86efac;background:#14532d55}.mh-changelog-kind[data-kind="update"]{color:#93c5fd;background:#1e3a8a55}.mh-changelog-kind[data-kind="market"]{color:#fcd34d;background:#78350f55}.mh-changelog-kind[data-kind="issue"]{color:#d8b4fe;background:#4c1d9555}.mh-changelog-kind[data-kind="mode"]{color:#67e8f9;background:#164e6355}.mh-changelog-kind[data-kind="content"]{color:#f9a8d4;background:#83184355}.mh-changelog-kind[data-kind="event"]{color:#fdba74;background:#7c2d1255}.mh-changelog-list p{font-size:10px;color:#cbd5e1}.mh-changelog-head{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0;border:0;background:transparent;color:inherit;text-align:left}.mh-changelog-head b{flex:1;min-width:0;margin:4px 0}.mh-changelog-head small{flex:none;font-size:8px;font-weight:900;color:#94a3b8;white-space:nowrap}.mh-changelog-detail{margin-top:2px;padding-top:6px;border-top:1px solid #ffffff14}.mh-changelog-empty{padding:18px 12px;text-align:center;line-height:1.7;color:#fbbf24}.mh-changelog-day{position:sticky;top:0;z-index:1;margin:10px 0 6px;padding:3px 0;background:#0f172a;color:#a5b4fc;font:900 10px/1.4 monospace;letter-spacing:.04em}.mh-changelog-day:first-child{margin-top:0}.mh-changelog-group-emoji{flex:none;font-size:13px;line-height:1}.mh-changelog-count{flex:none;position:relative;padding:2px 7px;border-radius:999px;background:#ffffff14;color:#cbd5e1;font:900 9px/1.5 sans-serif;white-space:nowrap}.mh-changelog-count em{margin-left:5px;padding:1px 4px;border-radius:5px;background:#dc2626;color:#fff;font:900 7px sans-serif;font-style:normal}.mh-changelog-peek{margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:9px;line-height:1.5;color:#94a3b8}.mh-changelog-kinds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.mh-changelog-kinds .mh-changelog-kind{margin-top:0}.mh-changelog-kind i{margin-left:3px;font-style:normal;opacity:.85}.mh-changelog-item{padding:9px 0;border-top:1px solid #ffffff14}.mh-changelog-item:first-child{padding-top:2px;border-top:0}.mh-changelog-item time{display:inline-block;margin-right:6px;font:9px monospace;color:#94a3b8}.mh-changelog-item time em{margin-left:4px;padding:1px 4px;border-radius:5px;background:#dc2626;color:#fff;font:900 7px sans-serif;font-style:normal}.mh-changelog-item b{display:block;margin:4px 0;font-size:11px;line-height:1.5}.mh-changelog-item .mh-changelog-kind{margin-top:0}[data-changelog-link]{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:8px 13px;border:1px solid #7dd3fc55;border-radius:11px;background:#0ea5e922;color:#7dd3fc;font:900 10px/1.4 sans-serif;text-decoration:none}.mh-title-dialog textarea{min-height:90px;padding:8px;border-radius:10px;background:#0008;font:9px monospace}
+    .mh-title-modal{position:fixed;z-index:100;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));background:#03020eef}.mh-title-dialog{display:flex;flex-direction:column;gap:12px;width:min(100%,380px);max-height:86vh;padding:18px;border:1px solid #a78bfa77;border-radius:22px;background:#0f172a;color:#fff;overflow:auto}.mh-dialog-head{display:flex;align-items:center;justify-content:space-between}.mh-dialog-head h3{font-weight:900}.mh-dialog-head button{padding:13px;margin:-6px -8px -6px 0}.mh-dialog-choice{display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff0c;font-weight:800}/* 窓の閉じる(2026-11-19 r1119-013 ⑥ B-1・B-2)。メニューの行(.mh-dialog-choice)の形だと項目の1つに見えたので、参考の窓と同じ「下の中央の丸いボタン」にし、窓の中を送っても下に貼り付けて画面の外へ出さない */.mh-dialog-close{position:sticky;bottom:0;z-index:2;flex:none;align-self:center;min-width:168px;min-height:46px;margin-top:auto;padding:0 28px;border:1px solid #ffffff38;border-radius:999px;background:#334155;color:#f1f5f9;font-weight:900;box-shadow:0 3px 0 #0009,0 -14px 14px 2px #0f172a}.mh-dialog-close:active{transform:translateY(1px) scale(.98)}.mh-dialog-head:has(>h3:only-child){justify-content:center}/* 更新履歴の窓(2026-11-19 r1119-010・U-14)。参考の窓(見出しの帯/中身/下の中央のとじる)にそろえ、窓の中で送るのは一覧だけにする。送った札は日付の見出しと上のふちの下へもぐり、切れた枠に見えない。字は 10px より小さくしない */.mh-title-dialog--changelog{width:min(100%,440px);height:min(calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px);max-height:none;padding:0;gap:0;overflow:hidden;border:2px solid #a78bfa88}.mh-title-dialog--changelog>.mh-dialog-head{flex:none;justify-content:center;min-height:44px;padding:8px 16px;background:#1b2036;border-bottom:1px solid #ffffff1f}.mh-title-dialog--changelog>.mh-dialog-head h3{font-size:16px;letter-spacing:.04em}.mh-title-dialog--changelog>.mh-changelog-tabs{flex:none;margin:10px 12px 0;padding:3px;gap:3px;border-radius:12px;background:#0b1222;border:1px solid #ffffff14}.mh-title-dialog--changelog>.mh-changelog-tabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 4px;white-space:nowrap;border-radius:8px;background:transparent;color:#94a3b8;font-size:13px;font-weight:900}.mh-title-dialog--changelog>.mh-changelog-tabs button.active{background:#b45309;color:#fff;box-shadow:inset 0 2px 0 #0005}.mh-title-dialog--changelog .mh-changelog-tabs .mh-unread-badge{position:static;width:16px;height:16px;border-width:1.5px;font-size:10px;box-shadow:none}.mh-title-dialog--changelog>.mh-changelog-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:10px;padding:0 12px 12px;border-top:1px solid #ffffff1a;box-shadow:inset 0 8px 8px -8px #000c}.mh-title-dialog--changelog .mh-changelog-day{margin:0 -12px 8px;padding:6px 12px;background:#0f172af2;border-bottom:1px solid #ffffff12;box-shadow:0 6px 8px -6px #000c;font-size:11px;color:#c7d2fe}.mh-title-dialog--changelog .mh-changelog-day:first-child{margin-top:0}.mh-title-dialog--changelog .mh-changelog-list>details:first-child{margin-top:10px!important}.mh-title-dialog--changelog .mh-changelog-list article{padding:10px 12px;margin-bottom:8px;border-radius:14px;background:#111a2e}.mh-title-dialog--changelog .mh-changelog-list article.unread{border-color:#f59e0bb0;box-shadow:inset 3px 0 0 #f59e0b}.mh-title-dialog--changelog .mh-changelog-head{min-height:40px}.mh-title-dialog--changelog .mh-changelog-head b{font-size:13px;line-height:1.4}.mh-title-dialog--changelog .mh-changelog-head small{font-size:11px}.mh-title-dialog--changelog .mh-changelog-count{font-size:11px}.mh-title-dialog--changelog .mh-changelog-count em,.mh-title-dialog--changelog .mh-changelog-item time em{font-size:10px}.mh-title-dialog--changelog .mh-changelog-kind{font-size:10px}.mh-title-dialog--changelog .mh-changelog-peek{font-size:11px;color:#a8b3c7;word-break:auto-phrase}.mh-title-dialog--changelog .mh-changelog-list p{font-size:13px;line-height:1.65;word-break:auto-phrase}.mh-title-dialog--changelog .mh-changelog-item time{font-size:10px}.mh-title-dialog--changelog .mh-changelog-item b{font-size:13px}.mh-title-dialog--changelog>.mh-dialog-close{position:static;margin:10px auto 12px;min-width:200px;border-radius:12px;border:1px solid #ffffff2e;background:linear-gradient(180deg,#2a3150 0 50%,#1f2540 50%);box-shadow:0 2px 0 #0b0f1c}.mh-title-dialog--changelog>.mh-dialog-close:active{transform:translateY(2px);box-shadow:none}@media(orientation:landscape) and (max-height:500px){.mh-title-dialog--changelog{display:grid;grid-template-columns:minmax(150px,24%) 1fr;grid-template-rows:auto auto 1fr auto;width:min(100%,860px);height:calc(var(--mh-vh) - 16px);padding:0}.mh-title-dialog--changelog>.mh-dialog-head{grid-column:1;grid-row:1;border-right:1px solid #ffffff14}.mh-title-dialog--changelog>.mh-changelog-tabs{grid-column:1;grid-row:2;grid-template-columns:1fr;margin:10px}.mh-title-dialog--changelog>.mh-dialog-close{grid-column:1;grid-row:4;align-self:end;justify-self:center;min-width:0;width:calc(100% - 20px);margin:0 10px 10px}.mh-title-dialog--changelog>.mh-changelog-list{grid-column:2;grid-row:1/-1;margin:0;padding-top:0;border-top:0;border-left:1px solid #ffffff1a;box-shadow:none}}/* 2026-11-27 r1126-074 小4: タブレットでは窓を広げる。縦は幅680まで・高さは画面に合わせる。横は小さい横と同じ左右の組(左に見出し・タブ・閉じる、右に一覧) */@media(min-width:700px) and (orientation:portrait){.mh-title-dialog--changelog{width:min(100%,680px);height:min(calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),1100px)}}@media(orientation:landscape) and (min-height:501px){.mh-title-dialog--changelog{display:grid;grid-template-columns:minmax(190px,24%) 1fr;grid-template-rows:auto auto 1fr auto;width:min(100%,1040px);height:min(calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),860px);padding:0}.mh-title-dialog--changelog>.mh-dialog-head{grid-column:1;grid-row:1;border-right:1px solid #ffffff14}.mh-title-dialog--changelog>.mh-changelog-tabs{grid-column:1;grid-row:2;grid-template-columns:1fr;margin:10px}.mh-title-dialog--changelog>.mh-dialog-close{grid-column:1;grid-row:4;align-self:end;justify-self:center;min-width:0;width:calc(100% - 20px);margin:0 10px 10px}.mh-title-dialog--changelog>.mh-changelog-list{grid-column:2;grid-row:1/-1;margin:0;padding-top:0;border-top:0;border-left:1px solid #ffffff1a;box-shadow:none}}@media(orientation:landscape) and (max-height:500px){.mh-title-dialog--menu{display:grid;grid-template-columns:1fr 1fr;align-content:start}.mh-title-dialog--menu>.mh-dialog-head,.mh-title-dialog--menu>.mh-dialog-close{grid-column:1/-1;justify-self:center}.mh-title-dialog--menu>.mh-dialog-choice{padding:10px 12px}}.mh-changelog-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mh-changelog-tabs button{position:relative;padding:9px;border-radius:10px;background:#1e293b;font-size:11px;font-weight:800}.mh-changelog-tabs button.active{background:#b45309}.mh-unread-badge{position:absolute;right:-5px;top:-6px;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border:2px solid #fff;border-radius:50%;background:#dc2626;color:#fff;font:900 11px/1 sans-serif;font-style:normal;box-shadow:0 2px 5px #0008;pointer-events:none}.mh-changelog-list{overflow:auto}.mh-changelog-list article{padding:11px;margin-bottom:8px;border:1px solid #ffffff18;border-radius:13px;background:#0005}.mh-changelog-list time,.mh-changelog-list b{display:block}.mh-changelog-list time{font:9px monospace;color:#94a3b8}.mh-changelog-list b{font-size:12px;margin:4px 0}.mh-changelog-kind{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:999px;border:1px solid currentColor;font:900 9px/1.5 sans-serif}.mh-changelog-kind[data-kind="fix"]{color:#fca5a5;background:#7f1d1d55}.mh-changelog-kind[data-kind="feature"]{color:#86efac;background:#14532d55}.mh-changelog-kind[data-kind="update"]{color:#93c5fd;background:#1e3a8a55}.mh-changelog-kind[data-kind="market"]{color:#fcd34d;background:#78350f55}.mh-changelog-kind[data-kind="issue"]{color:#d8b4fe;background:#4c1d9555}.mh-changelog-kind[data-kind="mode"]{color:#67e8f9;background:#164e6355}.mh-changelog-kind[data-kind="content"]{color:#f9a8d4;background:#83184355}.mh-changelog-kind[data-kind="event"]{color:#fdba74;background:#7c2d1255}.mh-changelog-list p{font-size:10px;color:#cbd5e1}.mh-changelog-head{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0;border:0;background:transparent;color:inherit;text-align:left}.mh-changelog-head b{flex:1;min-width:0;margin:4px 0}.mh-changelog-head small{flex:none;font-size:8px;font-weight:900;color:#94a3b8;white-space:nowrap}.mh-changelog-detail{margin-top:2px;padding-top:6px;border-top:1px solid #ffffff14}.mh-changelog-empty{padding:18px 12px;text-align:center;line-height:1.7;color:#fbbf24}.mh-changelog-day{position:sticky;top:0;z-index:1;margin:10px 0 6px;padding:3px 0;background:#0f172a;color:#a5b4fc;font:900 10px/1.4 monospace;letter-spacing:.04em}.mh-changelog-day:first-child{margin-top:0}.mh-changelog-group-emoji{flex:none;font-size:13px;line-height:1}.mh-changelog-count{flex:none;position:relative;padding:2px 7px;border-radius:999px;background:#ffffff14;color:#cbd5e1;font:900 9px/1.5 sans-serif;white-space:nowrap}.mh-changelog-count em{margin-left:5px;padding:1px 4px;border-radius:5px;background:#dc2626;color:#fff;font:900 7px sans-serif;font-style:normal}.mh-changelog-peek{margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:9px;line-height:1.5;color:#94a3b8}.mh-changelog-kinds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.mh-changelog-kinds .mh-changelog-kind{margin-top:0}.mh-changelog-kind i{margin-left:3px;font-style:normal;opacity:.85}.mh-changelog-item{padding:9px 0;border-top:1px solid #ffffff14}.mh-changelog-item:first-child{padding-top:2px;border-top:0}.mh-changelog-item time{display:inline-block;margin-right:6px;font:9px monospace;color:#94a3b8}.mh-changelog-item time em{margin-left:4px;padding:1px 4px;border-radius:5px;background:#dc2626;color:#fff;font:900 7px sans-serif;font-style:normal}.mh-changelog-item b{display:block;margin:4px 0;font-size:11px;line-height:1.5}.mh-changelog-item .mh-changelog-kind{margin-top:0}[data-changelog-link]{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:8px 13px;border:1px solid #7dd3fc55;border-radius:11px;background:#0ea5e922;color:#7dd3fc;font:900 10px/1.4 sans-serif;text-decoration:none}.mh-title-dialog textarea{min-height:90px;padding:8px;border-radius:10px;background:#0008;font:9px monospace}
     .mh-tile-viewport{touch-action:none;overscroll-behavior:contain;cursor:grab}.mh-tile-viewport:active{cursor:grabbing}.mh-tile-viewport.overview{overflow:auto}.mh-tile-viewport.overview .mh-tile-board{transform:none}.mh-training-tile{transform:scale(var(--map-scale,1))}.mh-training-tile.current{transform:scale(calc(var(--map-scale,1)*1.08))}.mh-tile-board>i.route{height:17px;border-color:#fef08a;background:#facc15;box-shadow:0 0 14px #fde047;animation:trainingRoutePulse .7s infinite alternate}.mh-training-tile.route-preview{border-color:#fde047;box-shadow:0 0 16px #fde047,0 5px 0 #713f12}.mh-training-tile.stop-preview{z-index:7;border-color:#fff;box-shadow:0 0 0 5px #f97316,0 0 25px #fb923c}.mh-board-buttons{display:flex;align-items:center;gap:4px}.mh-board-buttons button{min-height:34px;padding:0 8px;border-radius:9px;background:#164e63;font-size:8px;font-weight:900}.mh-board-buttons span{padding:3px 5px;border-radius:7px;background:#020617;color:#bae6fd;font:8px monospace}.mh-changelog-list article.unread{border-color:#f59e0b88}.mh-changelog-list time em{float:right;padding:2px 5px;border-radius:6px;background:#dc2626;color:#fff;font:900 7px sans-serif;font-style:normal}.mh-training-effect{position:fixed;z-index:45000;left:50%;top:43%;width:min(78vw,300px);min-height:150px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:3px solid #fff;border-radius:28px;background:radial-gradient(circle,#0ea5e9dd,#020617ee 72%);box-shadow:0 0 55px #38bdf8;pointer-events:none;animation:trainingEffectPop 1.25s ease-out both}.mh-training-effect>span{font-size:58px;filter:drop-shadow(0 0 15px #fff)}.mh-training-effect>b{z-index:2;max-width:90%;text-align:center;color:#fff;font-size:16px;text-shadow:0 2px 5px #000}.mh-training-effect.xp,.mh-training-effect.effect,.mh-training-effect.turn{background:radial-gradient(circle,#22c55edd,#052e16ee 72%);box-shadow:0 0 55px #4ade80}.mh-training-effect.diamond{background:radial-gradient(circle,#38bdf8ee,#172554ee 72%)}.mh-training-effect.item,.mh-training-effect.tool,.mh-training-effect.goal{background:radial-gradient(circle,#fbbf24ee,#581c87ee 72%);box-shadow:0 0 70px #fde047}.mh-training-effect.move,.mh-training-effect.happening{background:radial-gradient(circle,#ef4444dd,#450a0aee 72%);box-shadow:0 0 55px #fb7185}.mh-training-effect i{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff;animation:trainingParticle 1s ease-out both}.mh-training-effect i:nth-of-type(1){--a:0deg}.mh-training-effect i:nth-of-type(2){--a:60deg}.mh-training-effect i:nth-of-type(3){--a:120deg}.mh-training-effect i:nth-of-type(4){--a:180deg}.mh-training-effect i:nth-of-type(5){--a:240deg}.mh-training-effect i:nth-of-type(6){--a:300deg}@keyframes trainingEffectPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}}@keyframes trainingParticle{from{transform:rotate(var(--a)) translateX(18px);opacity:1}to{transform:rotate(var(--a)) translateX(115px) scale(.2);opacity:0}}@keyframes trainingRoutePulse{to{filter:brightness(1.6)}}
     .mh-entering>img{animation:mhGateZoom 1.15s ease-in both}.mh-gate-core{position:absolute;z-index:3;left:50%;top:44%;width:12vmin;height:12vmin;border-radius:50%;background:#fff;box-shadow:0 0 25px 12px #d8b4fe,0 0 90px 40px #7e22ce;transform:translate(-50%,-50%);animation:mhCoreGrow 1.15s ease-in both}.mh-gate-particles{position:absolute;z-index:2;inset:-30%;background:repeating-conic-gradient(from 0deg,transparent 0 8deg,#fbbf2444 9deg,#a855f766 10deg,transparent 11deg 19deg);animation:mhParticles 1.1s ease-in both}.mh-gate-flash{position:absolute;z-index:4;inset:0;background:#f5f0ff;animation:mhGateFlash 1.15s ease-in both}.mh-entering p{position:absolute;z-index:6;left:0;right:0;bottom:calc(9% + env(safe-area-inset-bottom));text-align:center;font-size:11px;font-weight:800;text-shadow:0 2px 6px #000}
     @keyframes titleReveal{from{opacity:0;filter:brightness(2)}to{opacity:1;filter:none}}@keyframes mhGateZoom{to{transform:scale(1.16);filter:blur(2px) brightness(1.5)}}@keyframes mhCoreGrow{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(18)}}@keyframes mhParticles{to{transform:rotate(35deg) scale(.2);opacity:0}}@keyframes mhGateFlash{0%,68%{opacity:0}85%{opacity:.95}100%{opacity:1}}
