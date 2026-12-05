@@ -324,6 +324,12 @@ const SCENES = [
   { id: 'temple-regen-detail', area: 'HOME', name: '神殿 → 再生 → 再生詳細', group: 'inner', go: via([/^神殿$/, /^再生 /, /^モッチーの再生詳細を見る$/]) },
   { id: 'temple-offering-detail', area: 'HOME', name: '神殿 → お布施 → 量を決める', group: 'inner', go: via([/^神殿$/, /^お布施 /, /ゴーレム/]) },
   { id: 'temple-fusion-sub', area: 'HOME', name: '神殿 → 合体 → 副を選ぶ', group: 'inner', go: via([/^神殿$/, /^合体 /, /ゴーレム/]) },
+  // SHOT_MASU=2 で撮る(転生・超越・魂格進化に届いた子と、虹のプシュケー・勇者の証を足した種)
+  { id: 'temple-rebirth-skill', area: 'HOME', name: '神殿 → 限界突破 → 固有技選択', group: 'inner', go: via([/^神殿$/, /^限界突破 /, /モッチー/]) },
+  { id: 'temple-reincarnate-skill', area: 'HOME', name: '神殿 → 転生 → 固有技選択', group: 'inner', go: via([/^神殿$/, /^転生 /, /テンセイ/]) },
+  { id: 'temple-transcend-ritual', area: 'HOME', name: '神殿 → 超越 → 超越の儀式', group: 'inner', go: via([/^神殿$/, /^超越 /, /チョウエツ/]) },
+  { id: 'temple-soul-ritual', area: 'HOME', name: '神殿 → 魂格進化 → 魂格進化の儀', group: 'inner', go: via([/^神殿$/, /^魂格進化 /, /シンカ/]) },
+  { id: 'temple-fusion-confirm', area: 'HOME', name: '神殿 → 合体 → 合体の確認', group: 'inner', go: via([/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/]) },
   // ---- マーケット ----
   { id: 'market', area: 'マーケット', name: 'マーケット', go: via([/^マーケット$/]) },
   { id: 'market-diamond', area: 'マーケット', name: 'ダイヤショップ', go: via([/^マーケット$/, /^ダイヤショップ$/]) },
@@ -334,7 +340,13 @@ const SCENES = [
     .map(([id, label]) => ({ id: `market-${id}`, area: 'マーケット', name: label, group: 'inner', go: via([/^マーケット$/, new RegExp(`^${label}$`)]) })),
   // ---- カードバトル(モンヒロバトル) ----
   { id: 'battle-menu', area: 'カードバトル', name: 'モンヒロバトル(仕組みを選ぶ)', go: homeBtn('モンヒロバトル') },
-  { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: then(homeBtn('モンヒロバトル'), [/^クラシックバトルの詳しいルール$/]) },
+  { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: async (s) => {
+    // 入口の「? ルール」は小ボタン(aria-label が「…の詳しいルール」)。字で探すと3つとも「ルール」なので目印で押す(2026-12-06 束4)
+    if (!(await homeBtn('モンヒロバトル')(s))) return false;
+    const ok = await s.page.evaluate(() => { const b = document.querySelector('[data-battle-system-info="systemClassic"]'); if (b && !b.disabled) b.click(); return !!b && !b.disabled; });
+    await s.wait(900);
+    return ok;
+  } },
   { id: 'battle-classic', area: 'カードバトル', name: 'クラシック(モード選択)', go: battleSystem('systemClassic') },
   { id: 'battle-quick', area: 'カードバトル', name: 'クイックモード(難易度)', go: battleSystem('systemQuick') },
   { id: 'battle-ranking', area: 'カードバトル', name: 'ランキング', go: then(homeBtn('モンヒロバトル'), [/ランキング$/]) },
