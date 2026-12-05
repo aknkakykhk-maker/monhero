@@ -142,7 +142,7 @@ const SuccessSound = (() => {
   };
 
   // 録音の効果音ファイルを表の画面の音で鳴らす(モンサクのバトルの一新 56-monsuc-btfx.jsx・r1205-056)。音量・消音は Audio_ 側がそのまま効く
-  const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { /* 鳴らせなくても続ける */ } };
+  const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { return; } }; // 鳴らせなくても続ける
   return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, isActive: () => active };
 })();
 

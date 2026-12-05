@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 086a49c6f34507bb
+// generated-sha256: ddd1d9756b743b8d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -8302,7 +8302,7 @@ const SuccessSound = (() => {
   };
 
   // 録音の効果音ファイルを表の画面の音で鳴らす(モンサクのバトルの一新 56-monsuc-btfx.jsx・r1205-056)。音量・消音は Audio_ 側がそのまま効く
-  const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { /* 鳴らせなくても続ける */ } };
+  const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { return; } }; // 鳴らせなくても続ける
   return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, isActive: () => active };
 })();
 
