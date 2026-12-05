@@ -4907,7 +4907,8 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
   };
   const dispatchTapProbe=(area,touch,subLane,sourceKey,originStamp)=>{
     if(!area?.dispatchEvent)return false;
-    const rect=RHYTHM_VIEW_ROTATION.rectOf(area);
+    // 位置は1フレームに1回だけ測った物を使う(下の startOrMove と同じ理由・2026-12-05 r1205-039)
+    const rect=RHYTHM_GESTURE_RUNTIME.areaRect(area)||RHYTHM_VIEW_ROTATION.rectOf(area);
     if(!(rect&&rect.width>0&&rect.height>0))return false;
     // 出す先はDOMなので、撃つ座標だけは「回したあと」へ戻す。
     // (受け取る側がまた回す前へ直すので、行って帰って元の場所になる)
@@ -4965,10 +4966,14 @@ const RHYTHM_TOUCH_SPAN_RUNTIME=(()=>{
   };
   const startOrMove=(event,isStart)=>{
     if(typeof document==='undefined')return;
-    const eventArea=event.target?.closest?.('[data-rhythm-play-area]'),fallbackArea=document.querySelector('[data-rhythm-play-area]'),area=eventArea||fallbackArea;
+    // 演奏エリアの外で始まった指の続きのときだけ、エリアを探し直す(毎回 querySelector を打たない)
+    const eventArea=event.target?.closest?.('[data-rhythm-play-area]'),area=eventArea||document.querySelector('[data-rhythm-play-area]');
     if(!area)return;
     if(isStart&&!eventArea)return;
-    const rect=RHYTHM_VIEW_ROTATION.rectOf(area);
+    // 指が触れる・動くたびに getBoundingClientRect() を呼ぶと、そのたびに配置の計算(強制レイアウト)が走る。
+    // 密な所で 40ms を超える引っかかりの約3割がこれだった(docs/progress/beat-fable-review-2026-12-05 §3-3)。
+    // ほかの入力と同じ「1フレームに1回だけ測る」覚え(areaRect)を使う。捨て方(フレームごと・画面が動いたとき)は今までどおり
+    const rect=RHYTHM_GESTURE_RUNTIME.areaRect(area)||RHYTHM_VIEW_ROTATION.rectOf(area);
     if(!(rect&&rect.width>0&&rect.height>0))return;
     const actions=[];
     // 自前で回しているときは、指のほうも「回す前」にそろえてから配る。
