@@ -1578,6 +1578,11 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // ref も付け直すため、タップのたびに一瞬止まって見える(2026-09-04の実機報告)。
   // ノーツを canvas 1枚へ描くか(発熱対策・2026-09-07)。公開フラグとデバッグ画面の上書きで決まり、演奏の途中では変えない
   const canvasNotes=useState(()=>rhythmCanvasNotesActive(RELEASE_FLAGS.rhythmCanvasNotes))[0];
+  // 試作「動く物を1枚の板へ描く」(30-rhythm-stage-canvas.jsx・既定は切・デバッグの切り替え・Sheriruth HELL だけ)。画面を開いたときに一度だけ決める。
+  // 入のあいだ、地上の押した光は部品(DOM)に書かず、ノーツと同じ板へ描く。stageIdleRef … 曲の前(tick が動いていない間)に1コマ描く関数
+  const stageCanvas=useState(()=>canvasNotes&&!debugPlay&&!tutorial&&!calibrating&&rhythmStageCanvasWanted(song?.songId,difficulty?.id))[0];
+  const stageIdleRef=useRef(null);
+  useEffect(()=>{RHYTHM_STAGE_CANVAS.start(stageCanvas,()=>{if(stageIdleRef.current)stageIdleRef.current();},RHYTHM_LANE_PRESS_GRADIENT);return()=>RHYTHM_STAGE_CANVAS.stop();},[]);
   // 演奏前の準備(rhythmPrepareActive・デバッグの切り替え)。画面を開いたときに一度だけ決める。
   // prepareRef … この回の準備 {generation,promise,done,ms(準備にかかった時間),waitMs(READY の前に待った時間)}
   const prepareOn=useState(()=>rhythmPrepareActive())[0];
@@ -1592,6 +1597,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
       heat:heatCappedRef.current?(rhythmHeatCappedAtStartRef.current?2:1):0,
       // 空中を叩いたときの手ごたえ A(デバッグの切り替え・既定は off)。実機で入/切の重さを比べるため(2026-10-12 社長「実機で測ってから決める」)
       skyHit:typeof RHYTHM_HELL_SKY_HIT==='object'?String(RHYTHM_HELL_SKY_HIT.id||''):'',
+      // 試作「動く物を1枚の板へ描く」の入/切(実機の記録で、同じ曲の入と切を比べるため・2026-12-05)
+      ...(stageCanvas?{stage:'on'}:null),
       // 演奏前の準備(prep: したか・prepMs: かかった時間・prepWaitMs: 幕が閉じたあと READY の前に待った時間)
       prep:prepareOn?1:0,prepMs:prepareRef.current?prepareRef.current.ms:null,prepWaitMs:prepareRef.current?prepareRef.current.waitMs:null,
       // どちらの描き方で遊んだか(2026-10-11・GPU を既定にした前後を本番の記録で比べる): 描画方式の設定・GPU の帯の切り替え(default/gpu/off)・
@@ -2858,6 +2865,8 @@ if(stagePulseOn){const pulseEl=stagePulseRef.current,notes=run.notes;let index=r
 const placeable=!!travel&&travel.ready!==false;
 // canvas で描くフレームの準備(全面を消し、大きさが変わっていれば作り直す)。DOM 版では何もしない
 const canvasReady=canvasNotes&&placeable&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{nowMs:frameNowMs,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,bloom:settingsLiveRef.current.noteBloom===true,motion:settingsLiveRef.current.noteMotionFx===true,...rhythmFxRenderOptions(settings,settingsLiveRef.current)});
+// 試作「動く物を1枚の板へ描く」: 地上の押した光を、ノーツより先に同じ板へ描く(既定は切)
+if(canvasReady&&RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(frameNowMs,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:holdTraceRef.current.g});
 // 空中のある譜面では、空中のノーツをこのフレームの最後(地上のノーツと、その上に重ね直す空中の面と線のあと)に回す(r1119-165)
 const skyCover=canvasReady?skyCoverRef.current:null,skyDefer=skyDeferRef.current;skyDefer.length=0;
 // 叩いたときの光(WebGL のときだけ canvas で描く)。光の層はノーツの下なので、ノーツより先に描く
@@ -3051,7 +3060,7 @@ if(settings.holdTrace===false){traceGround=0;traceSky=0;}
 if(traceGround!==holdTraceRef.current.g||traceSky!==holdTraceRef.current.s){
   const groundChanged=traceGround!==holdTraceRef.current.g;holdTraceRef.current={g:traceGround,s:traceSky};
   // 地上: 押せている帯のサブレーンの道の光に印を付けて消す(指の位置の光・接触幅の光のどちらも CSS でまとめて止める)
-  if(groundChanged){const area=playAreaRef.current;let nodes=glowNodesRef.current;if(area&&(!nodes||!nodes.length||!nodes[0].isConnected))nodes=glowNodesRef.current=Array.from(area.querySelectorAll('[data-rhythm-sublane-feedback]'));
+  if(groundChanged&&!RHYTHM_STAGE_CANVAS.on){const area=playAreaRef.current;let nodes=glowNodesRef.current;if(area&&(!nodes||!nodes.length||!nodes[0].isConnected))nodes=glowNodesRef.current=Array.from(area.querySelectorAll('[data-rhythm-sublane-feedback]'));
     (nodes||[]).forEach((el,index)=>{const off=!!(traceGround>>index&1);if(off===(el.dataset.rhythmTraceOff==='true'))return;if(off)el.dataset.rhythmTraceOff='true';else delete el.dataset.rhythmTraceOff;});}
   // 空中: canvas に描く押した光から、押せている帯のサブレーンを外す
   setPressedLanes(pressedLanesNow());
@@ -3490,8 +3499,10 @@ const inputEnds=inputs=>{const run=runRef.current;if(!run||run.finished||run.pau
     const run=runRef.current;if(run&&(run.paused||run.finished))return;
     const travel=measureTravel();if(!travel||!travel.ready)return;
     if(!RHYTHM_CANVAS_RENDERER.begin(travel.rect,{nowMs:typeof performance!=='undefined'?performance.now():0,effect:settings.effectAmount,lightweight:settings.lightweightMode,maxDpr:noteCanvasMaxDprRef.current,sizeScale:settings.noteSize/100,...rhythmFxRenderOptions(settings)}))return;
+    if(RHYTHM_STAGE_CANVAS.on)RHYTHM_STAGE_CANVAS.draw(typeof performance!=='undefined'?performance.now():0,{glow:settings.laneGlow==='NONE'?0:settings.laneGlow==='LOW'?.35:1,lightweight:settings.lightweightMode===true,traceMask:0,idle:true});
     RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);RHYTHM_CANVAS_RENDERER.end();
   };
+  stageIdleRef.current=paintIdleSkyPress;
   // 演奏中は、演奏エリアの外に触れた指でもブラウザの既定の動き(ピンチ・ダブルタップ拡大)を止める
   // (2026-09-29・ユーザー報告「iPhoneだけだと思うんだけど両手操作で連続押しとかしてるときにたまにタップがきかなくなる」)。
   // 演奏エリアは自分で touch を preventDefault しているが、横持ちのiPhoneではノッチとホームバーの余白

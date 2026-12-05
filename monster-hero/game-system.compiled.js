@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 3405999a4d88f653
+// source-sha256: 9e63918dba88abe5
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -44378,6 +44378,375 @@ const RhythmHellGuide = ({
     }
   }, last ? '閉じる' : '次へ'))));
 };
+const RHYTHM_STAGE_CANVAS_KEY = 'mh_rhythm_stage_canvas_v1';
+const rhythmStageCanvasPreference = () => {
+  try {
+    if (typeof localStorage === 'undefined') return '';
+    const v = localStorage.getItem(RHYTHM_STAGE_CANVAS_KEY);
+    return v === 'on' ? v : '';
+  } catch {
+    return '';
+  }
+};
+const rhythmStageCanvasSetPreference = value => {
+  const next = value === 'on' ? 'on' : '';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (next) localStorage.setItem(RHYTHM_STAGE_CANVAS_KEY, next);else localStorage.removeItem(RHYTHM_STAGE_CANVAS_KEY);
+    }
+  } catch {}
+  return next;
+};
+const RHYTHM_STAGE_CANVAS_PROTO = Object.freeze({
+  songId: 'sheriruth',
+  difficultyId: 'HELL'
+});
+const rhythmStageCanvasWanted = (songId, difficultyId) => rhythmStageCanvasPreference() === 'on' && String(songId || '') === RHYTHM_STAGE_CANVAS_PROTO.songId && String(difficultyId || '') === RHYTHM_STAGE_CANVAS_PROTO.difficultyId;
+const rhythmStageParseGradient = (text, vars = {}) => {
+  const m = /^linear-gradient\(\s*to bottom\s*,(.*)\)\s*$/.exec(String(text || ''));
+  if (!m) return null;
+  const parts = [];
+  let depth = 0,
+    cur = '';
+  for (const ch of m[1]) {
+    if (ch === '(') depth++;else if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  parts.push(cur);
+  const stops = [];
+  for (const raw of parts) {
+    const c = /^\s*rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)\s*(.+?)\s*$/.exec(raw);
+    if (!c) return null;
+    let pos = c[5].replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)/g, (_, name, fallback) => {
+      const v = String(vars[name] || '').trim();
+      return v || String(fallback || '').trim();
+    });
+    const inner = /^calc\((.*)\)$/.exec(pos);
+    if (inner) pos = inner[1];
+    let sum = 0,
+      rest = pos.replace(/\s+/g, '');
+    if (!/^[+-]?[\d.]+%([+-][\d.]+%)*$/.test(rest)) return null;
+    rest.replace(/([+-]?)([\d.]+)%/g, (_, sign, num) => {
+      sum += (sign === '-' ? -1 : 1) * Number(num);
+      return '';
+    });
+    stops.push({
+      t: sum / 100,
+      r: Number(c[1]),
+      g: Number(c[2]),
+      b: Number(c[3]),
+      a: Number(c[4])
+    });
+  }
+  if (stops.length < 2 || stops.some(s => ![s.t, s.r, s.g, s.b, s.a].every(Number.isFinite))) return null;
+  for (let i = 0; i < stops.length; i++) stops[i].t = Math.max(i ? stops[i - 1].t : 0, Math.min(1, stops[i].t));
+  if (stops[0].t > 0) stops.unshift({
+    ...stops[0],
+    t: 0
+  });
+  if (stops[stops.length - 1].t < 1) stops.push({
+    ...stops[stops.length - 1],
+    t: 1
+  });
+  const mixCss = (p, q, k) => {
+    const a = p.a + (q.a - p.a) * k,
+      f = c => a > 0 ? (p[c] * p.a * (1 - k) + q[c] * q.a * k) / a : p[c] + (q[c] - p[c]) * k;
+    return {
+      t: p.t + (q.t - p.t) * k,
+      r: f('r'),
+      g: f('g'),
+      b: f('b'),
+      a
+    };
+  };
+  const out = [stops[0]];
+  for (let i = 1; i < stops.length; i++) {
+    const p = stops[i - 1],
+      q = stops[i],
+      mid = mixCss(p, q, .5);
+    const err = Math.max(Math.abs(mid.r - (p.r + q.r) / 2), Math.abs(mid.g - (p.g + q.g) / 2), Math.abs(mid.b - (p.b + q.b) / 2)) * mid.a;
+    const parts = q.t > p.t ? Math.max(1, Math.min(4, Math.ceil(Math.sqrt(err / 2)))) : 1;
+    for (let k = 1; k < parts; k++) out.push(mixCss(p, q, k / parts));
+    out.push(q);
+  }
+  return out;
+};
+const RHYTHM_STAGE_CANVAS = (() => {
+  const TAP_MS = 460,
+    TAP_HOLD = .3,
+    TAP_LOW = .3,
+    FADE_MS = 0,
+    TRACE_MS = 0,
+    GL_STOPS = 6;
+  const nowMs = () => typeof performance !== 'undefined' && performance.now ? performance.now() : 0;
+  let on = false,
+    failed = false,
+    subs = [],
+    traceMask = 0,
+    light = false,
+    stops = null,
+    chunks = null,
+    geoKey = '',
+    geo = null,
+    idle = null,
+    idleQueued = false,
+    drawn = 0,
+    gradientText = '';
+  const blank = () => ({
+    lit: false,
+    off: false,
+    litAt: 0,
+    fadeFrom: 0,
+    fadeAt: 0,
+    fadeMs: 0,
+    fadeLinear: false
+  });
+  const count = () => typeof RHYTHM_SUB_LANE_COUNT === 'number' ? RHYTHM_SUB_LANE_COUNT : 12;
+  const reset = () => {
+    subs = Array.from({
+      length: count()
+    }, blank);
+    traceMask = 0;
+    stops = null;
+    chunks = null;
+    geoKey = '';
+    geo = null;
+    idleQueued = false;
+    drawn = 0;
+    failed = false;
+  };
+  const tapLevel = e => {
+    if (e <= TAP_MS * TAP_HOLD) return 1;
+    if (e >= TAP_MS) return TAP_LOW;
+    return 1 - (1 - TAP_LOW) * rhythmStageEaseOut((e - TAP_MS * TAP_HOLD) / (TAP_MS * (1 - TAP_HOLD)));
+  };
+  const fadeLevel = (from, e, ms, linear) => {
+    if (!(from > 0) || !(ms > 0)) return 0;
+    const k = e / ms;
+    if (k >= 1) return 0;
+    if (!(k > 0)) return from;
+    return from * (1 - (linear ? k : rhythmStageEaseOut(k)));
+  };
+  const levelOf = (s, t) => {
+    if (s.lit && !s.off) return light ? 1 : tapLevel(Math.max(0, t - s.litAt));
+    return light ? 0 : fadeLevel(s.fadeFrom, t - s.fadeAt, s.fadeMs, s.fadeLinear);
+  };
+  const fade = (s, t, ms, linear) => {
+    s.fadeFrom = levelOf(s, t);
+    s.fadeAt = t;
+    s.fadeMs = ms;
+    s.fadeLinear = linear;
+  };
+  const queueIdle = () => {
+    if (idleQueued || !idle || typeof requestAnimationFrame !== 'function') return;
+    idleQueued = true;
+    requestAnimationFrame(() => {
+      idleQueued = false;
+      if (on && idle) try {
+        idle();
+      } catch (e) {}
+    });
+  };
+  const setLit = (index, want) => {
+    const s = subs[index];
+    if (!s || s.lit === want) return;
+    const t = nowMs();
+    if (want) {
+      s.lit = true;
+      s.litAt = t;
+    } else {
+      if (!s.off) fade(s, t, FADE_MS, false);
+      s.lit = false;
+    }
+    queueIdle();
+  };
+  const setTrace = mask => {
+    const next = Number(mask) || 0;
+    if (next === traceMask) return;
+    const t = nowMs();
+    for (let i = 0; i < subs.length; i++) {
+      const off = !!(next >> i & 1),
+        s = subs[i];
+      if (off === s.off) continue;
+      if (off) {
+        if (s.lit) fade(s, t, TRACE_MS, true);
+        s.off = true;
+      } else {
+        s.off = false;
+        if (s.lit) s.litAt = t;
+      }
+    }
+    traceMask = next;
+  };
+  const geometry = (w, h) => {
+    const steps = typeof RHYTHM_PROJECTION_EDGE_STEPS === 'number' ? RHYTHM_PROJECTION_EDGE_STEPS : 16,
+      n = count();
+    const key = `${w}x${h}|${n}|${rhythmProjectBoundary(0, 1)}|${rhythmProjectBoundary(n / 2, 0)}|${rhythmProjectBoundary(n / 2, 1)}`;
+    if (geo && geoKey === key) return geo;
+    const edges = [];
+    for (let b = 0; b <= n; b++) {
+      const xs = new Float32Array(steps + 1);
+      for (let i = 0; i <= steps; i++) xs[i] = rhythmProjectBoundary(b / 2, i / steps);
+      edges.push(xs);
+    }
+    geoKey = key;
+    geo = {
+      steps,
+      edges
+    };
+    return geo;
+  };
+  const edgeX = (xs, steps, y) => {
+    const f = Math.max(0, Math.min(steps, y * steps)),
+      i = Math.min(steps - 1, Math.floor(f)),
+      k = f - i;
+    return xs[i] + (xs[i + 1] - xs[i]) * k;
+  };
+  const chunksOf = (list, limit) => {
+    const out = [];
+    for (let i = 0; i < list.length - 1; i += limit - 1) out.push(list.slice(i, Math.min(list.length, i + limit)));
+    return out.filter(c => c.length >= 2 && c[c.length - 1].t > c[0].t);
+  };
+  const css = s => `rgba(${Math.round(s.r * 100) / 100},${Math.round(s.g * 100) / 100},${Math.round(s.b * 100) / 100},${Math.round(s.a * 10000) / 10000})`;
+  const ready = ctx => {
+    if (stops) return true;
+    try {
+      const el = typeof document !== 'undefined' ? document.querySelector('[data-rhythm-sublane-feedback]') : null;
+      if (!el || !gradientText) return false;
+      const name = '--mh-judgment-line-bottom',
+        parsed = rhythmStageParseGradient(gradientText, {
+          [name]: getComputedStyle(el).getPropertyValue(name)
+        });
+      if (!parsed) return false;
+      const C2D = typeof window !== 'undefined' ? window.CanvasRenderingContext2D : null,
+        gl = !(C2D && ctx instanceof C2D);
+      const list = chunksOf(parsed, gl ? GL_STOPS : parsed.length + 1);
+      if (!list.length) return false;
+      stops = parsed;
+      chunks = list;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+  return {
+    get on() {
+      return on;
+    },
+    get drawn() {
+      return drawn;
+    },
+    tapLevel,
+    fadeLevel,
+    start(active, idlePaint, gradient) {
+      reset();
+      gradientText = String(gradient || '');
+      on = !!active && !!gradientText;
+      idle = on && typeof idlePaint === 'function' ? idlePaint : null;
+    },
+    stop() {
+      on = false;
+      idle = null;
+      gradientText = '';
+      reset();
+    },
+    glow(el) {
+      if (!el) return;
+      let index = el._mhStageIndex;
+      if (index === undefined) {
+        index = Number(el.getAttribute('data-rhythm-sublane-feedback'));
+        el._mhStageIndex = Number.isFinite(index) ? index : -1;
+        index = el._mhStageIndex;
+      }
+      if (index < 0) return;
+      setLit(index, el._mhGlowWantPressed === true || el._mhGlowWantTouch === true);
+    },
+    draw(frameNowMs, options = {}) {
+      if (!on || failed) return false;
+      const glow = Number(options.glow);
+      if (!(glow > 0)) {
+        setTrace(options.traceMask);
+        return false;
+      }
+      light = options.lightweight === true;
+      setTrace(options.traceMask);
+      const t = Math.max(Number(frameNowMs) || 0, 0);
+      let any = false,
+        moving = false;
+      for (let i = 0; i < subs.length; i++) {
+        const s = subs[i],
+          v = levelOf(s, t);
+        s._v = v;
+        if (v > .002) {
+          any = true;
+          if (!(s.lit && !s.off) || !light && t - s.litAt < TAP_MS) moving = true;
+        }
+      }
+      if (!any) return false;
+      const renderer = typeof RHYTHM_CANVAS_RENDERER !== 'undefined' ? RHYTHM_CANVAS_RENDERER : null;
+      const stage = renderer && typeof renderer.stageCtx === 'function' ? renderer.stageCtx() : null;
+      if (!stage || !stage.ctx || !(stage.w > 0) || !(stage.h > 0)) return false;
+      const ctx = stage.ctx,
+        w = stage.w,
+        h = stage.h;
+      if (!ready(ctx)) {
+        failed = true;
+        on = false;
+        try {
+          document.querySelectorAll('[data-rhythm-sublane-feedback]').forEach(el => rhythmLaneGlowApply(el));
+        } catch (e) {}
+        return false;
+      }
+      const g = geometry(w, h),
+        steps = g.steps;
+      ctx.save();
+      ctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0);
+      for (let i = 0; i < subs.length; i++) {
+        const v = subs[i]._v;
+        if (!(v > .002)) continue;
+        let j = i;
+        while (j + 1 < subs.length && Math.abs(subs[j + 1]._v - v) < .004) j++;
+        const left = g.edges[i],
+          right = g.edges[j + 1];
+        ctx.globalAlpha = Math.min(1, v * glow);
+        for (const chunk of chunks) {
+          const y0 = chunk[0].t,
+            y1 = chunk[chunk.length - 1].t;
+          let grad = chunk._grad;
+          if (!grad || chunk._ctx !== ctx || chunk._h !== h) {
+            grad = ctx.createLinearGradient(0, y0 * h, 0, y1 * h);
+            for (const s of chunk) grad.addColorStop((s.t - y0) / (y1 - y0), css(s));
+            chunk._grad = grad;
+            chunk._ctx = ctx;
+            chunk._h = h;
+          }
+          const ys = [y0];
+          for (let k = Math.floor(y0 * steps + 1e-9) + 1; k / steps < y1 - 1e-9; k++) ys.push(k / steps);
+          ys.push(y1);
+          ctx.beginPath();
+          for (let k = 0; k < ys.length; k++) {
+            const x = edgeX(left, steps, ys[k]) * w,
+              y = ys[k] * h;
+            if (k === 0) ctx.moveTo(x, y);else ctx.lineTo(x, y);
+          }
+          for (let k = ys.length - 1; k >= 0; k--) ctx.lineTo(edgeX(right, steps, ys[k]) * w, ys[k] * h);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+        drawn += j - i + 1;
+        i = j;
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      if (moving && options.idle === true) queueIdle();
+      return moving;
+    }
+  };
+})();
 const RHYTHM_HAPTICS = (() => {
   let holder = null,
     built = false,
@@ -47724,6 +48093,14 @@ const RhythmTapTest = ({
   monstersRef.current = monsters;
   const monsterSignature = monsters.map(m => m ? `${m.baseId}|${m.imageUrl}|${JSON.stringify(m.colors || null)}` : '-').join(',');
   const canvasNotes = useState(() => rhythmCanvasNotesActive(RELEASE_FLAGS.rhythmCanvasNotes))[0];
+  const stageCanvas = useState(() => canvasNotes && !debugPlay && !tutorial && !calibrating && rhythmStageCanvasWanted(song?.songId, difficulty?.id))[0];
+  const stageIdleRef = useRef(null);
+  useEffect(() => {
+    RHYTHM_STAGE_CANVAS.start(stageCanvas, () => {
+      if (stageIdleRef.current) stageIdleRef.current();
+    }, RHYTHM_LANE_PRESS_GRADIENT);
+    return () => RHYTHM_STAGE_CANVAS.stop();
+  }, []);
   const prepareOn = useState(() => rhythmPrepareActive())[0];
   const prepareRef = useRef(null);
   const rhythmFrameDiagOf = () => {
@@ -47742,6 +48119,9 @@ const RhythmTapTest = ({
         light: !!settings?.lightweightMode,
         heat: heatCappedRef.current ? rhythmHeatCappedAtStartRef.current ? 2 : 1 : 0,
         skyHit: typeof RHYTHM_HELL_SKY_HIT === 'object' ? String(RHYTHM_HELL_SKY_HIT.id || '') : '',
+        ...(stageCanvas ? {
+          stage: 'on'
+        } : null),
         prep: prepareOn ? 1 : 0,
         prepMs: prepareRef.current ? prepareRef.current.ms : null,
         prepWaitMs: prepareRef.current ? prepareRef.current.waitMs : null,
@@ -50000,6 +50380,11 @@ const RhythmTapTest = ({
         motion: settingsLiveRef.current.noteMotionFx === true,
         ...rhythmFxRenderOptions(settings, settingsLiveRef.current)
       });
+      if (canvasReady && RHYTHM_STAGE_CANVAS.on) RHYTHM_STAGE_CANVAS.draw(frameNowMs, {
+        glow: settings.laneGlow === 'NONE' ? 0 : settings.laneGlow === 'LOW' ? .35 : 1,
+        lightweight: settings.lightweightMode === true,
+        traceMask: holdTraceRef.current.g
+      });
       const skyCover = canvasReady ? skyCoverRef.current : null,
         skyDefer = skyDeferRef.current;
       skyDefer.length = 0;
@@ -50417,7 +50802,7 @@ const RhythmTapTest = ({
           g: traceGround,
           s: traceSky
         };
-        if (groundChanged) {
+        if (groundChanged && !RHYTHM_STAGE_CANVAS.on) {
           const area = playAreaRef.current;
           let nodes = glowNodesRef.current;
           if (area && (!nodes || !nodes.length || !nodes[0].isConnected)) nodes = glowNodesRef.current = Array.from(area.querySelectorAll('[data-rhythm-sublane-feedback]'));
@@ -51487,9 +51872,16 @@ const RhythmTapTest = ({
       sizeScale: settings.noteSize / 100,
       ...rhythmFxRenderOptions(settings)
     })) return;
+    if (RHYTHM_STAGE_CANVAS.on) RHYTHM_STAGE_CANVAS.draw(typeof performance !== 'undefined' ? performance.now() : 0, {
+      glow: settings.laneGlow === 'NONE' ? 0 : settings.laneGlow === 'LOW' ? .35 : 1,
+      lightweight: settings.lightweightMode === true,
+      traceMask: 0,
+      idle: true
+    });
     RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);
     RHYTHM_CANVAS_RENDERER.end();
   };
+  stageIdleRef.current = paintIdleSkyPress;
   useEffect(() => {
     if (typeof document === 'undefined' || view.status === 'result' || view.status === 'celebrate') return undefined;
     const playing = () => {
@@ -327997,6 +328389,7 @@ function MonsterHeroGame() {
   const [rhythmFloor3dPref, setRhythmFloor3dPref] = useState(() => rhythmFloor3dPreference());
   const [rhythmPreparePref, setRhythmPreparePref] = useState(() => rhythmPreparePreference());
   const [rhythmCanvasHitsPref, setRhythmCanvasHitsPref] = useState(() => rhythmCanvasHitsPreference());
+  const [rhythmStageCanvasPref, setRhythmStageCanvasPref] = useState(() => rhythmStageCanvasPreference());
   const [rhythmHitSparkPref, setRhythmHitSparkPref] = useState(() => rhythmHitSparkPreference());
   const [rhythmJudgmentSnapPref, setRhythmJudgmentSnapPref] = useState(() => rhythmJudgmentSnapPreference());
   const [debugEntryKnown, setDebugEntryKnown] = useState(() => {
@@ -358808,6 +359201,22 @@ function MonsterHeroGame() {
       "aria-pressed": rhythmCanvasHitsPref === value,
       onClick: () => setRhythmCanvasHitsPref(rhythmCanvasHitsSetPreference(value)),
       className: `min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmCanvasHitsPref === value ? 'bg-cyan-400 text-slate-900' : 'border border-white/20 bg-slate-900 text-slate-200'}`
+    }, label)))), React.createElement("section", {
+      "data-rhythm-stage-canvas-panel": true,
+      className: "mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"
+    }, React.createElement("h3", {
+      className: "text-xs font-black text-cyan-200"
+    }, "動く物を1枚の板へ描く（試作）"), React.createElement("p", {
+      className: "mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80"
+    }, "「入」は、指で押した道の光を、画面の部品ではなくノーツと同じ板へ描きます（見た目は同じ）。試作のあいだは Sheriruth の HELL だけに効きます。既定は切です。次の演奏から効きます。"), React.createElement("div", {
+      className: "mt-2 flex gap-2"
+    }, [['', '既定（切）'], ['on', '入']].map(([value, label]) => React.createElement("button", {
+      key: value || 'default',
+      type: "button",
+      "data-rhythm-stage-canvas-pref": value || 'default',
+      "aria-pressed": rhythmStageCanvasPref === value,
+      onClick: () => setRhythmStageCanvasPref(rhythmStageCanvasSetPreference(value)),
+      className: `min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmStageCanvasPref === value ? 'bg-cyan-400 text-slate-900' : 'border border-white/20 bg-slate-900 text-slate-200'}`
     }, label)))), React.createElement("section", {
       "data-rhythm-prepare-panel": true,
       className: "mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"
