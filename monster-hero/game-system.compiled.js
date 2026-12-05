@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 686b09b29b426db6
+// source-sha256: c847578ebf2a75f2
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -246637,7 +246637,7 @@ const msxAidLookCss = aid => {
   return `
 .msx.lk{background:${t.bg},linear-gradient(180deg,${t.deep},#0f0c1d)!important;background-size:${t.size},auto!important;box-shadow:inset 0 0 0 3px ${t.main}}
 .msx.lk .v-band{border-color:${t.main}!important;box-shadow:0 0 0 1px ${t.main}66,0 0 14px ${t.glow}!important}
-.msx.lk .v-p.main,.msx.lk .v-ft button.go{background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
+.msx.lk .v-p.main,.msx.lk .v-ft button.go:not(.mhg-plate){background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
 .msx.lk .v-tr.sel .o{box-shadow:0 0 0 3px ${t.main},0 0 14px ${t.glow}!important}
 .msx.lk .v-scene.lk-sc{position:relative}
 .msx.lk .v-scene.lk-sc::after{content:'';position:absolute;inset:0;background:${t.tint};pointer-events:none;z-index:2;border-radius:inherit}
@@ -246787,14 +246787,32 @@ function MsxAidSpBtn({
     b = null;
   }
   if (!b || typeof b !== 'object' || typeof b.label !== 'string') return null;
+  const press = () => {
+    if (typeof b.onPress === 'function') b.onPress();
+  };
+  if (typeof StampToggle === 'function' && typeof b.name === 'string' && b.name) {
+    const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null;
+    return React.createElement(StampToggle, {
+      on: !!b.on,
+      onChange: press,
+      disabled: !!b.disabled,
+      label: b.name,
+      sub: typeof b.sub === 'string' ? b.sub : '',
+      mark: typeof b.mark === 'string' && b.mark ? b.mark : '済',
+      icon: face && typeof GameIcon === 'function' ? React.createElement(GameIcon, {
+        src: face,
+        size: 28,
+        round: true
+      }) : null,
+      "data-msx-aidx-btn": aid
+    });
+  }
   return React.createElement("button", {
     type: "button",
     className: `lk-sp${b.on ? ' on' : ''}`,
     disabled: !!b.disabled,
     "data-msx-aidx-btn": aid,
-    onClick: () => {
-      if (typeof b.onPress === 'function') b.onPress();
-    }
+    onClick: press
   }, b.label);
 }
 function MsxDbgAidLookToggle() {
@@ -249068,6 +249086,9 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
       const left = msxArrLeft(msxSuc.SUC, s);
       return {
         label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`,
+        name: MSX_ARR_NAME,
+        sub: left > 0 ? `残り${left}回` : '使い切った',
+        mark: '組替',
         on: !!ctx.arrOn,
         disabled: left <= 0 && !ctx.arrOn,
         onPress: () => ctx.setArrOpen(true)
@@ -250187,12 +250208,14 @@ const MSX_AX_NAME = Object.freeze({
     ico: '✨',
     name: 'キラキラ声援',
     short: '声援',
+    mark: '声援',
     col: '#f472b6'
   }),
   kiki: Object.freeze({
     ico: '🔥',
     name: '一撃入魂',
     short: '一撃',
+    mark: '入魂',
     col: '#ef4444'
   })
 });
@@ -250399,20 +250422,36 @@ function MsxAxToggle({
   on,
   set
 }) {
-  if (!msxAxOn(s) || msxAxLookOn(s)) return null;
+  if (!msxAxOn(s)) return null;
   msxAxEnsureCss();
   const N = MSX_AX_NAME[s.aid];
   const can = pv && pv.ax ? pv.ax : msxAxCan(s);
   const ok = !!(can && can.ok);
   const sub = s.aid === 'mua' ? `エール ${Math.round(Number(s.ax3.e) || 0)}/${can && can.need ? can.need : 5}` : ok ? `伸び ×${pv && pv.ax && pv.ax.mul ? pv.ax.mul : 2.4}` : `体力${can && can.line ? can.line : 90}から`;
-  return React.createElement("button", {
+  const face = typeof msxFace === 'function' ? msxFace(s.aid, 'normal') : null;
+  const Stamp = typeof StampToggle === 'function' ? StampToggle : null;
+  if (!Stamp) return React.createElement("button", {
     type: "button",
-    className: `msx-axtg${s.aid === 'kiki' ? ' kiki' : ''}${on && ok ? ' on' : ''}`,
+    className: "msx-axtg",
     disabled: !ok,
     "aria-pressed": !!(on && ok),
     onClick: () => set(!on),
     "data-msx-ax-toggle": s.aid
-  }, N.ico, " ", N.name, React.createElement("small", null, on && ok ? 'ON' : sub));
+  }, N.name, React.createElement("small", null, sub));
+  return React.createElement(Stamp, {
+    on: !!(on && ok),
+    onChange: v => set(!!v),
+    disabled: !ok,
+    label: N.name,
+    sub: sub,
+    mark: N.mark,
+    icon: face && typeof GameIcon === 'function' ? React.createElement(GameIcon, {
+      src: face,
+      size: 28,
+      round: true
+    }) : null,
+    "data-msx-ax-toggle": s.aid
+  });
 }
 const MSX_AX_FILE = Object.freeze({
   shimmer: Object.freeze({
@@ -250896,13 +250935,6 @@ const msxAxCareSay = (ctx, s, o) => {
   return null;
 };
 if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 'object') {
-  const go = ctx => () => {
-    if (ctx && ctx.card && typeof ctx.doAct === 'function') ctx.doAct({
-      kind: ctx.card.kind,
-      stat: ctx.stat,
-      ax: true
-    });
-  };
   MSX_AIDX_UI.mua = {
     gauge: s => {
       if (!msxAxOn(s) || s.aid !== 'mua') return null;
@@ -250924,12 +250956,7 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
         ready: e >= need,
         note: e >= need ? e > need ? `いけるよ!(${e})` : 'いけるよ!' : Number(s.stress) >= 60 ? 'いまはたまらない' : `あと${need - e}`
       };
-    },
-    button: (s, v, ctx) => msxAxOn(s) && s.aid === 'mua' ? {
-      label: '✨ 声援',
-      disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card),
-      onPress: go(ctx)
-    } : null
+    }
   };
   MSX_AIDX_UI.kiki = {
     gauge: s => {
@@ -250948,12 +250975,7 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
         ready: hp >= line,
         note: hp >= line ? 'いけまつ' : `あと${line - hp}`
       };
-    },
-    button: (s, v, ctx) => msxAxOn(s) && s.aid === 'kiki' ? {
-      label: '🔥 入魂',
-      disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card),
-      onPress: go(ctx)
-    } : null
+    }
   };
 }
 const MSX_IFX_KIND = Object.freeze({
@@ -259051,6 +259073,29 @@ const MSX_CSS = `
 .msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
 .msx-md-st{margin:0}
 }
+/* 2026-12-05 ゲームらしいボタンの形(台帳 r1205-044・ui-rules §3)。トレーニングを選ぶ画面の下の列: 判子の札(StampToggle)+ 橙の厚い板(PlateButton)。
+   下の列の丸い帯のボタンの決まり(.msx .v-ft button / span)が部品の中まで効くので、ここで部品の形に戻す(.msx.msx で強さを上げる) */
+.msx.msx .v-ft>button.mhg-plate{flex:1 1 0;min-width:0;min-height:48px;margin:0 0 4px;padding:0 12px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;line-height:1;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-plate:disabled{background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1}
+.msx.msx .v-ft>button.mhg-plate:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msx.msx .v-ft .mhg-plate>span{flex:0 1 auto;min-width:0;background:none;border-radius:0;padding:0;font-size:inherit;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft>button.mhg-tag{flex:0 1 auto;min-width:0;max-width:58%;min-height:48px;margin:0 0 3px;padding:4px 10px;gap:8px;border:1px solid #55618a;border-radius:12px;background:#232b46;color:#eef2ff;font-size:13px;line-height:1.2;text-align:left;justify-content:flex-start;box-shadow:0 3px 0 #0c1020;opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{border:2px solid #fde047;padding:3px 9px}
+.msx.msx .v-ft>button.mhg-tag:disabled{background:#1d2336;border-color:#3a435c;color:#9aa6bc;box-shadow:0 3px 0 #0c1020}
+.msx.msx .v-ft>button.mhg-tag:enabled:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}
+.msx.msx .v-ft .mhg-tag-text{flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background:none;border-radius:0;padding:0;font-size:inherit;text-align:left}
+.msx.msx .v-ft .mhg-tag-text>b,.msx.msx .v-ft .mhg-tag-text>small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-tag-text>small{color:#8792ab}
+.msx.msx .v-ft .mhg-ico{flex:0 0 auto;width:var(--ico);height:var(--ico);padding:0;background:none;border-radius:0;font-size:calc(var(--ico) * .7)}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-ico{filter:grayscale(1);opacity:.6}
+.msx.msx .v-ft .mhg-stamp-slot{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:999px;background:#0000002e;font-size:inherit}
+.msx.msx .v-ft .mhg-stamp-ink{flex:none;width:34px;height:34px;padding:0;border-radius:999px;background:#fff5f0;color:#ef4444;font-size:11px}
+@media (max-width:359px){
+.msx.msx .v-ft>button.mhg-plate{padding:0 8px;font-size:13px}
+.msx.msx .v-ft>button.mhg-tag{padding:4px 8px;gap:6px}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{padding:3px 7px}
+.msx.msx .v-ft .mhg-tag>.mhg-ico{display:none!important}
+}
 `;
 const MSX_KEYS = Object.freeze({
   run: 'mh_monsuc_run_v1',
@@ -261967,22 +262012,22 @@ const MSX_AID_FEAT = Object.freeze({
     short: SUC => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,
     how: SUC => {
       const A = msxAidAx(SUC, 'mua');
-      return [`遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`, `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面で「✨ キラキラ声援」を ON にできる`, `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`, '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう'];
+      return [`遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`, `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面の「キラキラ声援」の札で、声援の判子を押せる`, `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`, '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう'];
     },
-    pics: [['images/guide/monsuc-b3-mua-btn.jpg', 'トレーニングを選ぶ画面で声援を ON にする'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']]
+    pics: [['images/guide/monsuc-b3-mua-btn2.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']]
   }),
   atsu: Object.freeze({
     short: SUC => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
-    how: SUC => [`1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`, 'トレーニングの画面で「🔀 あつ流アレンジ」を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる', '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる', 'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる', 'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる'],
+    how: SUC => [`1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`, 'トレーニングの画面の「あつ流アレンジ」の札を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる', '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる', 'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる', 'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる'],
     pics: [['images/guide/monsuc-b3-arr2.jpg', '上がる能力を選び直す']]
   }),
   kiki: Object.freeze({
     short: SUC => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
     how: SUC => {
       const A = msxAidAx(SUC, 'kiki');
-      return [`体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面で「🔥 一撃入魂」を ON にできる`, `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`, '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く', '休んで体力をためてから一気に伸ばす、メリハリのある育て方'];
+      return [`体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面の「一撃入魂」の札で、入魂の判子を押せる`, `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`, '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く', '休んで体力をためてから一気に伸ばす、メリハリのある育て方'];
     },
-    pics: [['images/guide/monsuc-b3-kiki-btn.jpg', 'トレーニングを選ぶ画面で一撃入魂を ON にする'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']]
+    pics: [['images/guide/monsuc-b3-kiki-btn2.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']]
   })
 });
 function MsxAidFeat({
@@ -267750,11 +267795,8 @@ function MsxPlay({
       pv: pv,
       on: axSel,
       set: setAxSel
-    }) : null, React.createElement("button", {
-      type: "button",
-      className: "go",
-      disabled: !card || !!arrCut,
-      onClick: () => {
+    }) : null, (() => {
+      const goTrain = () => {
         const a = {
           kind: card.kind,
           stat,
@@ -267771,8 +267813,19 @@ function MsxPlay({
           if (arrUse) setArrPick(null);
           doAct(a);
         }
-      }
-    }, arrUse ? '🔀 ' : '', msxTrainIcon(stat, trainLv), " ", msxTrainName(stat, trainLv), "をする"));
+      };
+      return typeof PlateButton === 'function' ? React.createElement(PlateButton, {
+        tone: "orange",
+        className: "go msx-go-plate",
+        disabled: !card || !!arrCut,
+        onClick: goTrain
+      }, msxTrainName(stat, trainLv), " ▶") : React.createElement("button", {
+        type: "button",
+        className: "go",
+        disabled: !card || !!arrCut,
+        onClick: goTrain
+      }, msxTrainName(stat, trainLv), " ▶");
+    })());
   } else if (sub === 'care') {
     const canC = v.can || [];
     const careKinds = [{

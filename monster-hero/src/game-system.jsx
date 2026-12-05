@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: af0872d9c8c0efd5
+// generated-sha256: 5bc48a21310108a7
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -108919,7 +108919,8 @@ const MSX_BETA_CSS = `
 //   この部品は「置き場所」だけを作る。中身は助手の仕組みを作る会話が MSX_AIDX_UI[助手id] に登録する:
 //     MSX_AIDX_UI.mua = {
 //       gauge(s, v) → null か { kind: 'pips' | 'tickets' | 'bar', n: 今の数, max: 最大, label?: '名前(6字まで)', line?: 0〜1(bar の白い線), ready?: 切り札が使える(true=しるしが灯る・false=しるしが灰色), note?: '右の短い字(12字まで)', mini?: '低い画面で数が0のとき★の代わりに出す字(6字まで)' },
-//       button(s, v, ctx) → null か { label: '✨ 声援', on?: 入っているか, disabled?: 押せないか, onPress() },
+//       button(s, v, ctx) → null か { label: '✨ 声援', on?: 入っているか, disabled?: 押せないか, onPress(), name?: '札の名前', sub?: '札の2行目', mark?: '判子の字(2字)' },
+//         name があると判子の札(StampToggle)で出す(r1205-044)。無いと今までの丸いボタン
 //     };
 //   ctx = { run, setRun, stat, card, doAct }(トレーニングの画面の中のもの)。登録が無い助手は帯もボタンも出さない(名札・色だけ)。
 //   gauge はホーム・トレーニングの上の帯のすぐ下(低い画面は帯の中に小さく)、button はトレーニングの下の列で主なボタンの左に出る。
@@ -108962,7 +108963,7 @@ const msxAidLookCss = (aid) => {
   return `
 .msx.lk{background:${t.bg},linear-gradient(180deg,${t.deep},#0f0c1d)!important;background-size:${t.size},auto!important;box-shadow:inset 0 0 0 3px ${t.main}}
 .msx.lk .v-band{border-color:${t.main}!important;box-shadow:0 0 0 1px ${t.main}66,0 0 14px ${t.glow}!important}
-.msx.lk .v-p.main,.msx.lk .v-ft button.go{background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
+.msx.lk .v-p.main,.msx.lk .v-ft button.go:not(.mhg-plate){background:linear-gradient(135deg,${t.main},${t.sub})!important;box-shadow:0 0 12px ${t.glow}!important}
 .msx.lk .v-tr.sel .o{box-shadow:0 0 0 3px ${t.main},0 0 14px ${t.glow}!important}
 .msx.lk .v-scene.lk-sc{position:relative}
 .msx.lk .v-scene.lk-sc::after{content:'';position:absolute;inset:0;background:${t.tint};pointer-events:none;z-index:2;border-radius:inherit}
@@ -109049,7 +109050,14 @@ function MsxAidSpBtn({ s, v, ctx }) {
   let b = null;
   try { b = ui.button(s, v, ctx || {}); } catch (_) { b = null; }
   if (!b || typeof b !== 'object' || typeof b.label !== 'string') return null;
-  return <button type="button" className={`lk-sp${b.on ? ' on' : ''}`} disabled={!!b.disabled} data-msx-aidx-btn={aid} onClick={() => { if (typeof b.onPress === 'function') b.onPress(); }}>{b.label}</button>;
+  const press = () => { if (typeof b.onPress === 'function') b.onPress(); };
+  // 判子の札(41-game-buttons.jsx の StampToggle・台帳 r1205-044)。name・sub・mark を返す登録だけ。無ければ今までの丸いボタン
+  if (typeof StampToggle === 'function' && typeof b.name === 'string' && b.name) {
+    const face = typeof msxFace === 'function' ? msxFace(aid, 'normal') : null;
+    return <StampToggle on={!!b.on} onChange={press} disabled={!!b.disabled} label={b.name} sub={typeof b.sub === 'string' ? b.sub : ''} mark={typeof b.mark === 'string' && b.mark ? b.mark : '済'}
+      icon={face && typeof GameIcon === 'function' ? <GameIcon src={face} size={28} round/> : null} data-msx-aidx-btn={aid}/>;
+  }
+  return <button type="button" className={`lk-sp${b.on ? ' on' : ''}`} disabled={!!b.disabled} data-msx-aidx-btn={aid} onClick={press}>{b.label}</button>;
 }
 
 // デバッグ欄の切替
@@ -110295,7 +110303,7 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
     button: (s, v, ctx) => {
       if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
       const left = msxArrLeft(msxSuc.SUC, s);
-      return { label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`, on: !!ctx.arrOn, disabled: left <= 0 && !ctx.arrOn, onPress: () => ctx.setArrOpen(true) };
+      return { label: left <= 0 && !ctx.arrOn ? `${MSX_ARR_ICON} 使い切った` : `${MSX_ARR_ICON} アレンジ(${left})`, name: MSX_ARR_NAME, sub: left > 0 ? `残り${left}回` : '使い切った', mark: '組替', on: !!ctx.arrOn, disabled: left <= 0 && !ctx.arrOn, onPress: () => ctx.setArrOpen(true) };
     },
   };
 }
@@ -110865,7 +110873,7 @@ const msxAxLine = (ctx, aid, key) => {
   const t = (MSX_AX_LINES[aid] || {})[key] || '';
   return typeof msxFill === 'function' ? msxFill(t, ctx || {}) : t;
 };
-const MSX_AX_NAME = Object.freeze({ mua: Object.freeze({ ico: '✨', name: 'キラキラ声援', short: '声援', col: '#f472b6' }), kiki: Object.freeze({ ico: '🔥', name: '一撃入魂', short: '一撃', col: '#ef4444' }) });
+const MSX_AX_NAME = Object.freeze({ mua: Object.freeze({ ico: '✨', name: 'キラキラ声援', short: '声援', mark: '声援', col: '#f472b6' }), kiki: Object.freeze({ ico: '🔥', name: '一撃入魂', short: '一撃', mark: '入魂', col: '#ef4444' }) });
 const msxAxOn = (s) => !!(s && s.ax3 && typeof s.ax3 === 'object' && MSX_AX_NAME[s.aid]);
 // 助手ごとの見た目(#8714・56-monsuc-aidlook.jsx)が入っているか。入のときは、札と切り替えの代わりに枠のゲージと切り札のボタンを使う(320幅で押す物が3つ並ばない)
 const msxAxLookOn = (s) => { try { return typeof msxAidLookCur !== 'undefined' && !!msxAidLookCur && !!s && msxAidLookCur === s.aid; } catch (_) { return false; } };
@@ -111026,15 +111034,21 @@ function MsxAxChip({ s }) {
   return <span className={`v-chip msx-axchip kiki${can && can.ok ? ' rdy' : ' dim'}`} data-msx-ax-chip="kiki">{N.ico} {N.name}<small className="v-chip-sub">{can && can.ok ? 'いま使える' : `体力${line}から`}</small></span>;
 }
 
+// 判子の札(ゲームらしいボタンの形・41-game-buttons.jsx の StampToggle・台帳 r1205-044)。入れると赤い判子「声援」「入魂」が押される。「ON」の字は書かない
+//   助手ごとの見た目(56-monsuc-aidlook.jsx)が入っている育成でも同じ札を出す(前は枠の「✨ 声援」ボタンで、押すとすぐトレーニングした)
 function MsxAxToggle({ s, pv, on, set }) {
-  if (!msxAxOn(s) || msxAxLookOn(s)) return null;
+  if (!msxAxOn(s)) return null;
   msxAxEnsureCss();
   const N = MSX_AX_NAME[s.aid]; const can = pv && pv.ax ? pv.ax : msxAxCan(s);
   const ok = !!(can && can.ok);
   const sub = s.aid === 'mua'
     ? `エール ${Math.round(Number(s.ax3.e) || 0)}/${can && can.need ? can.need : 5}`
     : ok ? `伸び ×${pv && pv.ax && pv.ax.mul ? pv.ax.mul : 2.4}` : `体力${can && can.line ? can.line : 90}から`;
-  return <button type="button" className={`msx-axtg${s.aid === 'kiki' ? ' kiki' : ''}${on && ok ? ' on' : ''}`} disabled={!ok} aria-pressed={!!(on && ok)} onClick={() => set(!on)} data-msx-ax-toggle={s.aid}>{N.ico} {N.name}<small>{on && ok ? 'ON' : sub}</small></button>;
+  const face = typeof msxFace === 'function' ? msxFace(s.aid, 'normal') : null;
+  const Stamp = typeof StampToggle === 'function' ? StampToggle : null;
+  if (!Stamp) return <button type="button" className="msx-axtg" disabled={!ok} aria-pressed={!!(on && ok)} onClick={() => set(!on)} data-msx-ax-toggle={s.aid}>{N.name}<small>{sub}</small></button>;
+  return <Stamp on={!!(on && ok)} onChange={(v) => set(!!v)} disabled={!ok} label={N.name} sub={sub} mark={N.mark}
+    icon={face && typeof GameIcon === 'function' ? <GameIcon src={face} size={28} round/> : null} data-msx-ax-toggle={s.aid}/>;
 }
 
 // ---- 声援・一撃の音(r1204-008 追記11 社長「今ある絵と音で仕上げる」) ----
@@ -111242,10 +111256,9 @@ const msxAxCareSay = (ctx, s, o) => {
 
 // ---- 助手ごとの見た目の枠(#8714 の MSX_AIDX_UI)への登録(r1204-022 追記1・2) ----
 //   ゲージ: みゅあ=エールの★(5でしるしが灯る・右に「いけるよ!」/「あと2」)・きき=体力の棒と「体力90」の白い線(越えると 🔥 が灯って「いけまつ」・下は「あと30」。「押せる」は使わない)
-//   切り札のボタン: 押すと、いま選んでいるトレーニングを声援・一撃つきでする(切り替えの段は無い)。線の数は芯の ax3Can の値を読む
+//   切り札は枠のボタンでなく、下の列の判子の札 MsxAxToggle(入れてから橙の板で決める・r1205-044)。線の数は芯の ax3Can の値を読む
 //   この部品は 56-monsuc-aidlook.jsx より後ろに並んでいる(parts.json)ので、ここで書き足せる
 if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 'object') {
-  const go = (ctx) => () => { if (ctx && ctx.card && typeof ctx.doAct === 'function') ctx.doAct({ kind: ctx.card.kind, stat: ctx.stat, ax: true }); };
   MSX_AIDX_UI.mua = {
     gauge: (s) => {
       if (!msxAxOn(s) || s.aid !== 'mua') return null;
@@ -111254,7 +111267,6 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
       let small = false; try { small = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { small = false; } // 小さい画面は帯の中に入るので、★5つだと右で切れる → 棒にする
       return { kind: small ? 'bar' : 'pips', n: Math.min(e, need), max: need, label: 'エール', ready: e >= need, note: e >= need ? (e > need ? `いけるよ!(${e})` : 'いけるよ!') : Number(s.stress) >= 60 ? 'いまはたまらない' : `あと${need - e}` };
     },
-    button: (s, v, ctx) => (msxAxOn(s) && s.aid === 'mua' ? { label: '✨ 声援', disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card), onPress: go(ctx) } : null),
   };
   MSX_AIDX_UI.kiki = {
     gauge: (s) => {
@@ -111263,7 +111275,6 @@ if (typeof MSX_AIDX_UI !== 'undefined' && MSX_AIDX_UI && typeof MSX_AIDX_UI === 
       const can = msxAxCan(s); const line = can && Number.isFinite(can.line) ? can.line : 90; const hp = Math.round(Number(s.hp) || 0); const mx = Math.max(1, Math.round(Number(s.hpMax) || 100));
       return { kind: 'bar', n: hp, max: mx, label: '入魂', line: Math.min(1, line / mx), ready: hp >= line, note: hp >= line ? 'いけまつ' : `あと${line - hp}` };
     },
-    button: (s, v, ctx) => (msxAxOn(s) && s.aid === 'kiki' ? { label: '🔥 入魂', disabled: !(msxAxCan(s) || {}).ok || !(ctx && ctx.card), onPress: go(ctx) } : null),
   };
 }
 
@@ -115949,6 +115960,29 @@ const MSX_CSS = `
 .msx .msx-sheet h3.msx-md-ti{margin:0 0 2px}
 .msx-md-st{margin:0}
 }
+/* 2026-12-05 ゲームらしいボタンの形(台帳 r1205-044・ui-rules §3)。トレーニングを選ぶ画面の下の列: 判子の札(StampToggle)+ 橙の厚い板(PlateButton)。
+   下の列の丸い帯のボタンの決まり(.msx .v-ft button / span)が部品の中まで効くので、ここで部品の形に戻す(.msx.msx で強さを上げる) */
+.msx.msx .v-ft>button.mhg-plate{flex:1 1 0;min-width:0;min-height:48px;margin:0 0 4px;padding:0 12px;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);font-size:16px;line-height:1;box-shadow:0 4px 0 var(--pl-under);opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-plate:disabled{background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1}
+.msx.msx .v-ft>button.mhg-plate:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msx.msx .v-ft .mhg-plate>span{flex:0 1 auto;min-width:0;background:none;border-radius:0;padding:0;font-size:inherit;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft>button.mhg-tag{flex:0 1 auto;min-width:0;max-width:58%;min-height:48px;margin:0 0 3px;padding:4px 10px;gap:8px;border:1px solid #55618a;border-radius:12px;background:#232b46;color:#eef2ff;font-size:13px;line-height:1.2;text-align:left;justify-content:flex-start;box-shadow:0 3px 0 #0c1020;opacity:1;filter:none}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{border:2px solid #fde047;padding:3px 9px}
+.msx.msx .v-ft>button.mhg-tag:disabled{background:#1d2336;border-color:#3a435c;color:#9aa6bc;box-shadow:0 3px 0 #0c1020}
+.msx.msx .v-ft>button.mhg-tag:enabled:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}
+.msx.msx .v-ft .mhg-tag-text{flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background:none;border-radius:0;padding:0;font-size:inherit;text-align:left}
+.msx.msx .v-ft .mhg-tag-text>b,.msx.msx .v-ft .mhg-tag-text>small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-tag-text>small{color:#8792ab}
+.msx.msx .v-ft .mhg-ico{flex:0 0 auto;width:var(--ico);height:var(--ico);padding:0;background:none;border-radius:0;font-size:calc(var(--ico) * .7)}
+.msx.msx .v-ft .mhg-tag:disabled .mhg-ico{filter:grayscale(1);opacity:.6}
+.msx.msx .v-ft .mhg-stamp-slot{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:999px;background:#0000002e;font-size:inherit}
+.msx.msx .v-ft .mhg-stamp-ink{flex:none;width:34px;height:34px;padding:0;border-radius:999px;background:#fff5f0;color:#ef4444;font-size:11px}
+@media (max-width:359px){
+.msx.msx .v-ft>button.mhg-plate{padding:0 8px;font-size:13px}
+.msx.msx .v-ft>button.mhg-tag{padding:4px 8px;gap:6px}
+.msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{padding:3px 7px}
+.msx.msx .v-ft .mhg-tag>.mhg-ico{display:none!important}
+}
 `;
 
 // ---- part: 56-monhero-success-store.jsx ----
@@ -117240,17 +117274,17 @@ const MSX_AID_FEAT = Object.freeze({
     short: (SUC) => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,
     how: (SUC) => { const A = msxAidAx(SUC, 'mua'); return [
       `遊ぶ・休む・褒めると「エール」がたまる(遊ぶが1番たまる)。ストレスが${msxAidNum(A.stressStop, 60)}以上のときはたまらない`,
-      `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面で「✨ キラキラ声援」を ON にできる`,
+      `エールが${msxAidNum(A.need, 5)}あると、トレーニングを選ぶ画面の「キラキラ声援」の札で、声援の判子を押せる`,
       `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`,
       '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう',
     ]; },
-    pics: [['images/guide/monsuc-b3-mua-btn.jpg', 'トレーニングを選ぶ画面で声援を ON にする'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']],
+    pics: [['images/guide/monsuc-b3-mua-btn2.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-b3-mua-cut2.jpg', '声援のトレーニング']],
   }),
   atsu: Object.freeze({
     short: (SUC) => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
     how: (SUC) => [
       `1回の育成で${msxArrMax(SUC)}回まで。はじめから使えて、育成中いつ使ってもよい(ためなくてよい)`,
-      'トレーニングの画面で「🔀 あつ流アレンジ」を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる',
+      'トレーニングの画面の「あつ流アレンジ」の札を押し、伸ばしたい能力を順に3つ押す。1つ目が1番伸びる',
       '「やめる」を押せば回数は減らない。残りの回数は育成の画面の上の★でいつでも見られる',
       'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる',
       'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる',
@@ -117260,12 +117294,12 @@ const MSX_AID_FEAT = Object.freeze({
   kiki: Object.freeze({
     short: (SUC) => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
     how: (SUC) => { const A = msxAidAx(SUC, 'kiki'); return [
-      `体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面で「🔥 一撃入魂」を ON にできる`,
+      `体力が${msxAidNum(A.hpNeed, 90)}以上残っているとき、トレーニングを選ぶ画面の「一撃入魂」の札で、入魂の判子を押せる`,
       `そのトレーニングの伸びが${msxAidNum(A.gain, 2.4)}倍になるかわりに、体力を多く使う(ふだんの減りに${msxAidNum(A.hpAdd, 50)}足した分)`,
       '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く',
       '休んで体力をためてから一気に伸ばす、メリハリのある育て方',
     ]; },
-    pics: [['images/guide/monsuc-b3-kiki-btn.jpg', 'トレーニングを選ぶ画面で一撃入魂を ON にする'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']],
+    pics: [['images/guide/monsuc-b3-kiki-btn2.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-b3-kiki-cut2.jpg', '一撃入魂のトレーニング']],
   }),
 });
 // 札: 押すと詳細ページ。特別な力が効かない育成(β3 の印が切)では、助手の効きを短く出す
@@ -119283,7 +119317,11 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       {arrOpen && card && typeof MsxArrSheet === 'function' ? <MsxArrSheet SUC={SUC} s={s} stat={stat} card={card} ctx={ctx} init={arrUse} onOk={(p) => { setArrPick({ stat, ...p }); setArrOpen(false); }} onClose={() => setArrOpen(false)} onClear={() => { setArrPick(null); setArrOpen(false); }}/> : null}
       {arrCut && typeof MsxArrCutin === 'function' ? <MsxArrCutin s={s} n={arrCut.n} call={arrCut.call} ctx={ctx} onDone={() => { const a = arrCut.a; setArrCut(null); setArrPick(null); doAct(a); }}/> : null}
     </>);
-    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}<button type="button" className="go" disabled={!card || !!arrCut} onClick={() => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function' && typeof MsxAxCutin !== 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else { if (arrUse) setArrPick(null); doAct(a); } }}>{arrUse ? '🔀 ' : ''}{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
+    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}{(() => { const goTrain = () => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function' && typeof MsxAxCutin !== 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else { if (arrUse) setArrPick(null); doAct(a); } };
+      // 決める主ボタンは橙の厚い板(41-game-buttons.jsx の PlateButton・台帳 r1205-044)。絵文字の飾りと「をする」を外して「積み木パズル ▶」
+      return typeof PlateButton === 'function'
+        ? <PlateButton tone="orange" className="go msx-go-plate" disabled={!card || !!arrCut} onClick={goTrain}>{msxTrainName(stat, trainLv)} ▶</PlateButton>
+        : <button type="button" className="go" disabled={!card || !!arrCut} onClick={goTrain}>{msxTrainName(stat, trainLv)} ▶</button>; })()}</div>;
   }
   // ---- 休む・遊ぶ・通院を選ぶ(Issue #6807 UI-2: 入口の1タップで即確定せず、選ぶ前に見込みを出し、共通位置の実行ボタンで確定。トレーニングと同じ形) ----
   else if (sub === 'care') {
