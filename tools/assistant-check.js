@@ -473,7 +473,8 @@ check('場面キーだけでも、直接指定でも呼べる',
   has('const sceneDef = assistantSceneById(scene);') && has("const text = assistantSpeakText(line || shown?.t || who.greeting || '', bond.name, bond.level, bond.callStyle, who.id);") && has('const paragraphs = detail || sceneDef?.detail || null;'));
 check('詳細はヘルプ本文をそのまま出せる', has('const ref = helpRef || sceneDef?.help || null;') && has('renderHelpBlocks(topic.blocks, color)'));
 check('吹き出し風の見た目(しっぽ付き)', has('{/* 吹き出しのしっぽ(左向き) */}') && has("borderRight:`9px solid ${color}`"));
-check('タップで詳細が開く', has('onClick:()=>setOpen(true)') && has('タップで詳しく'));
+// 押せることは字でなく押せる札の形(角の印・下の影・沈む)で分からせる(r1205-045。「タップで詳しく」の字はやめた)
+check('タップで詳細が開く(押せる札の形)', has('onClick:()=>setOpen(true)') && has("${tappable?'mhg-tap ':''}") && has("'--tap-mark': color") && !has('>タップで詳しく<'));
 // 押せるのは詳細かメニュー、または項目1つのメニュー(HOME のおしゃべり。押すとすぐその項目・r1119-155)があるときだけ
 check('詳細もメニューも無いときはボタンにしない', has("const Wrapper = hasDetail || useMenu || directItem ? 'button' : 'div';"));
 check('項目が1つのメニューは、吹き出しを押すとすぐその項目へ・説明は角の「?」から(r1119-155)', has("const directItem = menuItems.length === 1 ? menuItems[0] : null;") && has('data-bubble-help-q') && has('data-assistant-help-topic'));

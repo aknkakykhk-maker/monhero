@@ -183,7 +183,7 @@ const serve = () => new Promise((resolve) => {
     //   実際にそれで見逃しかけたので、難易度選択が開けていること自体を先に確かめる
     const difficultyScreenOk = async () => {
       const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-      return !text.includes('画面の表示でエラーが起きました') && /BATTLE DIFFICULTY|難易度を選択/.test(text);
+      return !text.includes('画面の表示でエラーが起きました') && /BATTLE DIFFICULTY|難易度を選択|この難易度で挑戦/.test(text);
     };
     const cardTitles = () => page.evaluate(() =>
       [...document.querySelectorAll('article h3')].map(h => h.textContent.trim()));

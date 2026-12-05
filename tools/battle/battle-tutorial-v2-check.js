@@ -119,7 +119,7 @@ const check = (name, ok, detail = '') => {
     await startButton.dispatchEvent('click');
     // ★2026-09-21: ふだん HOME の「モンヒロバトル」を押すと最初に出るのは
     //   バトルの仕組みえらび。練習もここから始める
-    await page.getByText('どのバトルで遊ぶかを選びます').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-battle-system-select]').first().waitFor({ timeout: 15000 });
     check('ふだんの入口(バトルの仕組みえらび)から始まる', true);
 
     // 吹き出しの見出しを読みながら「次へ」で進める
@@ -208,7 +208,7 @@ const check = (name, ok, detail = '') => {
     check('プロの「難易度を選ぶ」は押せない', await startOf('プロモード').isDisabled());
 
     await startOf('チャレンジモード').dispatchEvent('click');
-    await page.getByText('BATTLE DIFFICULTY').first().waitFor({ timeout: 15000 });
+    await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 15000 });
     check('難易度選択へ進める', true);
 
     // --- ⑤ ビギナーから始まり、ビギナー以外は押せない ---

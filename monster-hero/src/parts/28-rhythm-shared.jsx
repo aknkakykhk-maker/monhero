@@ -438,16 +438,16 @@ const RhythmOrientationButton=({className=''})=>{
   return <div className={`relative shrink-0 ${className}`}>
     <button data-rhythm-orientation-toggle data-orientation={landscape?'landscape':'portrait'}
       aria-label={label} title={label} onClick={toggle} disabled={busy} aria-busy={busy?'true':undefined}
-      className="flex min-h-[44px] min-w-[40px] flex-col items-center justify-center gap-0.5 rounded-xl border border-emerald-400/50 bg-emerald-950/40 leading-none text-emerald-100 disabled:opacity-60">
-      <span aria-hidden="true" className="text-base leading-none">🔄</span>
-      <span className="text-[9px] font-black leading-none">{landscape?'縦':'横'}</span>
+      className="flex min-h-[44px] min-w-[40px] flex-col items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-100 disabled:opacity-60">
+      {/* 飾りの絵文字(🔄)をやめ、字だけの板に(2026-12-05 r1205-045 見た目の決まり §0b-5) */}
+      <span className="whitespace-nowrap text-[10px] font-black leading-none">{landscape?'縦画面':'横画面'}</span>
     </button>
     {/* 案内はボタンの下に箱で出していたが、フリーマッチ・ランキングのボタンや部屋のメンバーの枠、ルームコードに重なった(2026-11-22 r1119-094・点検 N59・N62)。
         上の端の帯にしたら、今度は見出し(画面名・ビートP・戻る)を隠した(2026-11-29 API総点検 AT-2611E-009 ぶり返し)。
         画面の上下のまん中に出す(押すと閉じる。時間では消さない)。回しているときは回した画面のまん中になる */}
     {note!==''&&<p data-rhythm-orientation-note role="status" onClick={()=>setNote('')}
       style={{whiteSpace:'pre-line',top:'50%',transform:'translateY(-50%)',left:'calc(var(--mh-sa-left, 0px) + 16px)',right:'calc(var(--mh-sa-right, 0px) + 16px)'}}
-      className="fixed z-[90000] mx-auto max-w-lg rounded-xl border border-amber-300/60 bg-slate-950/95 px-3 py-1.5 text-[10px] font-bold leading-snug text-amber-100 shadow-lg">{note}<span className="mt-1 block text-[8px] font-black text-amber-300/80">タップで閉じる</span></p>}
+      className="fixed z-[90000] mx-auto max-w-lg rounded-xl border border-amber-300/60 bg-slate-950/95 px-3 py-1.5 text-[10px] font-bold leading-snug text-amber-100 shadow-lg">{note}<span className="mt-1 block text-[10px] font-black text-amber-300/80">タップで閉じる</span></p>}
   </div>;
 };
 // ============================================================================

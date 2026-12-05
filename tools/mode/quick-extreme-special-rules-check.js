@@ -84,7 +84,8 @@ assert(source.includes("specialRuleDifficultyForRun('challenge','Normal',true,'U
 // 2026-10-08(c3409b62a)に難易度の札を入口と同じカラータイルへ作り直し、クイックだけの高さ固定(h-[384px])をやめた。
 // いまは全部の札が同じタイル(縦に並べる形)。クイック専用の高さ固定が戻っていないことと、共通のタイルであることを見る
 // 2026-10-21 から、横幅360未満だけカードを90%に広げる(max-[359px]:w-[90%]・改善部 M4)。共通のタイルであることは同じ
-assert(source.includes('snap-center shrink-0 w-[82%] max-[359px]:w-[90%] px-4 pt-3.5 pb-4 transition-all flex flex-col') && !source.includes("quick?'h-[384px]"), 'difficulty cards must stay the shared color tile without a quick-only fixed height');
+// 2026-12-06: タブで極限の画面と行き来するチャレンジだけ、札の高さを極限と同じ 400px にそろえる(社長「タブ変えたら全体的な位置が変わる」)。クイック専用の高さ固定ではない
+assert(source.includes("snap-center shrink-0 w-[82%] max-[359px]:w-[90%] ${challengeExtremeTab?'h-[400px] [@media(orientation:landscape)_and_(max-height:520px)]:h-auto ':''}px-4 pt-3.5 pb-4 transition-all flex flex-col") && !source.includes("quick?'h-[384px]"), 'difficulty cards must stay the shared color tile without a quick-only fixed height');
 assert(source.includes('if (isQuickMode(runMode)) {') && source.includes('return;'), 'quick ranking exclusion path must remain present');
 const changelog=fs.readFileSync('monster-hero/data/changelog.js','utf8');
 const assistants=fs.readFileSync('monster-hero/data/assistants.js','utf8');
