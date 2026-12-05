@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: a4aeb52738ddbfe7
+// source-sha256: b383f85e14a01192
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -247431,39 +247431,47 @@ const MSX_EV_TITLE = Object.freeze({
 });
 const MSX_DEX_TABS = Object.freeze([{
   key: 'story',
+  tab: 'メイン',
   name: 'メインストーリー',
   short: ['メイン', 'ストーリー']
 }, {
   key: 'daily',
+  tab: 'ふだん',
   name: 'ふだん',
   short: ['ふだん'],
   kinds: ['daily', 'small']
 }, {
   key: 'team',
+  tab: '編成',
   name: '編成のモンスター',
   short: ['編成の', 'モンスター'],
   kinds: ['team']
 }, {
   key: 'self',
+  tab: '育成',
   name: '育成モンスター',
   short: ['育成', 'モンスター'],
   kinds: ['self', 'body', 'goal']
 }, {
   key: 'season',
+  tab: '季節',
   name: '季節の行事',
   short: ['季節の', '行事'],
   kinds: ['season']
 }, {
   key: 'cup',
+  tab: '大会',
   name: '大会まわり',
   short: ['大会', 'まわり'],
   kinds: ['cup']
 }, {
   key: 'issa',
+  tab: '博士',
   name: 'イッサ博士',
   short: ['イッサ', '博士']
 }, {
   key: 'awake',
+  tab: '覚醒',
   name: '覚醒・超覚醒',
   short: ['覚醒・', '超覚醒']
 }]);
@@ -247598,16 +247606,6 @@ function MsxDex({
     if (e && typeof msxSuc.SUC.periodOf === 'function') return `${msxSuc.SUC.periodOf(e.turn).name}・${e.turn}ターン目`;
     return x.aid && /\.uq\./.test(x.id) ? '助手の日々' : '';
   };
-  const TAB_ICON = {
-    story: '📕',
-    daily: '☀️',
-    team: '🤝',
-    self: '🌱',
-    season: '🎐',
-    cup: '🏆',
-    issa: '🧪',
-    awake: '✨'
-  };
   const aids = [...new Set(list.story.map(x => x.aid))];
   return (React.createElement(ModalSheet, {
       title: React.createElement("span", {
@@ -247621,7 +247619,7 @@ function MsxDex({
           if (chosen) setChosen(null);else setOpen(null);
         },
         "data-msx-dex-back": true
-      }, "← 戻る") : null, "📖 イベント図鑑", React.createElement("b", null, got, React.createElement("small", null, " / ", all.length))),
+      }, "← 戻る") : null, "イベント図鑑", React.createElement("b", null, got, React.createElement("small", null, " / ", all.length))),
       label: "イベント図鑑",
       onClose: onClose,
       dataProps: {
@@ -247653,16 +247651,12 @@ function MsxDex({
         },
         "data-msx-dex-tab": tb.key
       }, React.createElement("span", {
-        className: "i"
-      }, TAB_ICON[tb.key] || '📄'), React.createElement("span", {
         className: "n"
-      }, (tb.short || [tb.name]).map((w, i) => React.createElement(React.Fragment, {
-        key: i
-      }, i ? React.createElement("br", null) : null, w))), React.createElement("small", null, n, "/", L.length));
+      }, tb.tab || tb.name), React.createElement("small", null, n, "/", L.length));
     })), tab === 'story' && !open ? React.createElement("div", {
       className: "mdx-aids",
       style: {
-        gridTemplateColumns: `repeat(${Math.max(1, aids.length)},minmax(0,1fr))`
+        gridTemplateColumns: `repeat(${Math.max(1, Math.min(5, aids.length))},minmax(0,1fr))`
       }
     }, aids.map(a => {
       const L = list.story.filter(x => x.aid === a);
@@ -247720,15 +247714,13 @@ function MsxDex({
       const known = Boolean(seen.ch[`${open.id}.${c}`]);
       return React.createElement("div", _extends({
         key: c,
-        className: `ch${known && ev0 && ev0.choices && open.id !== 'issa' ? ' tap' : ''}`
+        className: `ch${known && ev0 && ev0.choices && open.id !== 'issa' ? ' tap mhg-tap' : ''}`
       }, known && ev0 && ev0.choices && open.id !== 'issa' ? {
         role: 'button',
         tabIndex: 0,
         onClick: () => setChosen(c),
         'data-msx-dex-ch': c
-      } : {}), React.createElement("b", null, known ? t : '？？？', known && ev0 && ev0.choices && open.id !== 'issa' ? React.createElement("small", {
-        className: "msx-dex-go"
-      }, " 続きを読む ▶") : null), React.createElement("span", null, known ? open.id === 'issa' ? (() => {
+      } : {}), React.createElement("b", null, known ? t : '？？？'), React.createElement("span", null, known ? open.id === 'issa' ? (() => {
         const k = MSX_ISSA_KEYS.find(x => x.key === c) || {};
         return `⭕ ${k.ok} / ❌ ${k.ng}`;
       })() : open.ep != null ? 'お話の続きが変わる' : msxChoiceLines(msxEvChoice(open.id, c)).join(' / ') : 'まだ選んだことがない'));
@@ -247747,18 +247739,18 @@ function MsxDex({
       return React.createElement("button", {
         type: "button",
         key: x.id,
-        className: `mdx-row ${st}`,
+        className: `mdx-row ${st}${st === 'got' ? ' mhg-tap' : ''}`,
         disabled: !known,
         onClick: () => setOpen(x),
         "data-msx-dex-row": x.id
-      }, React.createElement("span", {
+      }, x.aid && typeof msxFace === 'function' ? React.createElement("span", {
         className: "ic"
-      }, st === 'got' ? x.aid && typeof msxFace === 'function' ? React.createElement("img", {
+      }, st === 'got' ? React.createElement("img", {
         src: msxFace(x.aid, 'happy'),
         alt: ""
-      }) : TAB_ICON[tab] || '📄' : st === 'lock' ? '🔒' : '？'), React.createElement("span", {
+      }) : st === 'lock' ? '🔒' : '？') : null, React.createElement("span", {
         className: "tx"
-      }, React.createElement("b", null, known ? x.title : x.ep ? x.title : '？？？'), sub ? React.createElement("small", null, sub) : null), React.createElement("em", null, st === 'got' ? '読む ›' : st === 'lock' ? '近日追加' : '未発見'));
+      }, React.createElement("b", null, known ? x.title : x.ep ? x.title : '？？？'), sub ? React.createElement("small", null, sub) : null), st === 'got' ? null : React.createElement("em", null, st === 'lock' ? '近日追加' : '未発見'));
     }) : React.createElement("div", {
       className: "mdx-none"
     }, "まだありません")))
@@ -247770,20 +247762,22 @@ const MSX_DEX_CSS = `
 .mdx-ttl b{margin-left:auto;font-size:17px;color:#fde047}.mdx-ttl b small{font-size:12px;color:#cbd5e1}
 .mdx{display:flex;flex-direction:column;gap:8px;color:#f1f5f9}
 .mdx-bar{height:7px;border-radius:9px;background:#1e293b;overflow:hidden;flex:none}
-.mdx-bar i{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#fde047)}
+.mdx-bar i{display:block;height:100%;background:#fde047}
 .mdx-tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;border-bottom:2px solid #334155;flex:none;margin:0 -2px}
 .mdx-tabs::-webkit-scrollbar{display:none}
 .msx-dex .mdx-tabs,.mdx .mdx-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;touch-action:auto}
 .mdx .mdx-tabs button{min-width:0;padding:5px 2px 4px}
-.mdx .mdx-tabs button .n{font-size:12px;line-height:1.15;white-space:nowrap;text-align:center;min-height:2.3em;display:flex;align-items:center}
+.mdx .mdx-tabs button .n{font-size:13px;line-height:1.3;white-space:nowrap;text-align:center}
 .mdx .mdx-tabs{row-gap:5px;column-gap:4px;border-bottom:0;margin:0}
 /* 選んでいない札にも枠を付け、押して切り替える物と分かるようにする。数は明るく */
-.mdx .mdx-tabs button{border:1.5px solid #334155;border-radius:10px;margin:0;background:#1e1a36;padding:3px 2px}
-.mdx .mdx-tabs button.on{border-color:#fb923c;background:linear-gradient(180deg,#fb923c33,#1e1a36)}
+/* 分類の札は薄い板・選んだ札は押し込まれて黄(ui-rules §3-3。絵文字と橙のぼかしはやめた・r1205-045) */
+.mdx .mdx-tabs button{min-height:48px;justify-content:center;border:1px solid #55618a;border-radius:12px;margin:0 0 3px;background:#2a3350;color:#e2e8f0;padding:3px 2px;box-shadow:0 3px 0 #0c1020}
+.mdx .mdx-tabs button.on{border:2px solid #fde047;background:#151b30;color:#fde047;transform:translateY(3px);box-shadow:inset 0 2px 0 #0008}.mdx .mdx-tabs button.on small{color:#fde047}
 .mdx .mdx-tabs button .i{font-size:15px}.mdx .mdx-tabs button small{font-size:11px;color:#cbd5e1}
 /* キャラは顔を小さくして1行に全員(一覧に高さを回す) */
 .mdx .mdx-aids{gap:2px}
 .mdx .mdx-aids .f{width:min(38px,100%);height:auto;aspect-ratio:1}
+/* 助手は5人ずつの段に(9人を1段に詰めて名前が切れていた・ui-rules §9) */
 .mdx .mdx-aids b{font-size:11px;overflow:hidden;text-overflow:clip}.mdx .mdx-aids small{font-size:10.5px;color:#cbd5e1;white-space:nowrap}
 .mdx-row .tx small{color:#cbd5e1}
 .mdx-tabs button{flex:0 0 auto;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 8px 5px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;color:#94a3b8;font-weight:900}
@@ -247807,9 +247801,10 @@ const MSX_DEX_CSS = `
 .mdx-row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .mdx-row .tx b{font-size:13px;font-weight:900;line-height:1.3}.mdx-row .tx small{font-size:10.5px;color:#94a3b8;font-weight:800}
 .mdx-row em{flex:none;font-style:normal;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px}
-.mdx-row.got{border-color:#a78bfa;background:linear-gradient(90deg,#2e1065,#1e1a36)}.mdx-row.got em{background:none;padding:0;color:#c4b5fd;font-size:12px}
-.mdx-row.no{opacity:.85}.mdx-row.no .ic{color:#64748b;border:1.5px dashed #475569}.mdx-row.no .tx b{color:#94a3b8}.mdx-row.no em{background:none;padding:0;color:#94a3b8}
-.mdx-row.lock{opacity:.6}.mdx-row.lock em{background:none;padding:0;color:#94a3b8}
+/* 読める行は押せる札(右下の角の印 + 下の影 + 押すと沈む)。「読む ›」の字と紫のぼかしはやめた。まだの行は平らで暗い */
+.mdx-row.got{border:1px solid #55618a;background:#232b46;box-shadow:0 3px 0 #0c1020;padding-right:22px}.mdx-row.got:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}
+.mdx-row.no{opacity:.85;background:#14182a;border:1px solid #2a3148}.mdx-row.no .ic{color:#64748b;border:1px solid #475569}.mdx-row.no .tx b{color:#94a3b8}.mdx-row.no em{background:none;padding:0;color:#94a3b8}
+.mdx-row.lock{opacity:.6;background:#14182a;border:1px solid #2a3148}.mdx-row.lock em{background:none;padding:0;color:#94a3b8}
 .mdx-none{font-size:12px;color:#94a3b8;text-align:center;padding:12px}
 .mdx-read .h{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px}
 .mdx-read .h .chip{flex:none;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:900;border:1.5px solid #475569;background:#1e1a36;color:#fff}
@@ -247818,7 +247813,7 @@ const MSX_DEX_CSS = `
 .mdx-read .chs{display:grid;gap:4px;margin-top:4px}
 .mdx-read .ch{padding:6px 10px;border-radius:10px;background:#0f172a;border:1px solid #334155;font-size:11.5px;line-height:1.45}
 .mdx-read .ch b{display:block;color:#fde047}.mdx-read .ch span{color:#cbd5e1;font-weight:700}
-.mdx-read .ch.tap{border-color:#7dd3fc;cursor:pointer}.mdx-read .ch .msx-dex-go{color:#7dd3fc;font-size:10px;font-weight:800}
+.mdx-read .ch.tap{border-color:#55618a;background:#232b46;box-shadow:0 3px 0 #0c1020;padding-right:22px;cursor:pointer}.mdx-read .ch.tap:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1020}.mdx-read .ch .msx-dex-go{color:#7dd3fc;font-size:10px;font-weight:800}
 .mdx-read .msx-dex-picked{color:#fde047;font-weight:900}
 .mdx .msx-note{font-size:11px;color:#94a3b8}
 .mh-msheet-bd.mdx{height:min(72vh,640px);min-height:0}
