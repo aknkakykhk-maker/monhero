@@ -98275,7 +98275,8 @@ const rhythmBuildCanvasRenderer=()=>{
     for(let i=0;i<ROWS;i++){const u=(i+.5)/ROWS,wf=.6+.4*u,x0=(1-wf)/2*PW,x1=PW-x0;
       const hg=mc.createLinearGradient(x0,0,x1,0);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(.3,'#fff');hg.addColorStop(.7,'#fff');hg.addColorStop(1,'rgba(255,255,255,0)');
       mc.fillStyle=hg;mc.fillRect(x0,i,x1-x0,1);}
-    c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.drawImage(m.canvas,0,0);c.restore();
+    // 焼いたあとこの板へは描かないので、描き方を戻さなくてよい
+    c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.drawImage(m.canvas,0,0);
     sprites.set(id,s);return s;
   };
   // 白い十字の光。形も色も固定なので1枚だけ焼く。CSS の背景は先に書いたものが上なので、縦の帯→横の帯→中心の丸の順に重ねる
