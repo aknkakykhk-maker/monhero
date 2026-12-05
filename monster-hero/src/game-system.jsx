@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: bcd2d4303cb6d797
+// generated-sha256: c7d8fa91c0771a1d
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -48922,7 +48922,7 @@ function MonsterTypeBadge({ monId, size = 'sm', compact = false }) {
     const d = MONSTER_TYPES[key];
     const iconOnly = isSub && compact;
     return (<span key={`${isSub ? 'sub' : 'main'}-${key}`} data-monster-type={key} data-monster-type-sub={isSub ? 'true' : undefined} title={`${isSub ? 'サブ' : 'メイン'}タイプ：${d.label}(${d.note})`}
-      className={`inline-flex items-center gap-0.5 rounded-full border ${compact ? 'px-1' : 'px-1.5'} py-px font-black leading-none whitespace-nowrap ${size === 'md' ? 'text-[11px]' : 'text-[9px]'} ${isSub ? 'border-white/15 bg-white/5 text-slate-300' : 'border-amber-300/50 bg-amber-500/15 text-amber-100'}`}>
+      className={`inline-flex items-center gap-0.5 rounded-full border ${compact ? 'px-1' : 'px-1.5'} py-px font-black leading-none whitespace-nowrap ${size === 'md' ? 'text-[11px]' : 'text-[10px]'} ${isSub ? 'border-white/15 bg-white/5 text-slate-300' : 'border-amber-300/50 bg-amber-500/15 text-amber-100'}`}>
       <span aria-hidden="true">{cardIconNode(d.icon, 10)}</span>{iconOnly ? <span className="sr-only">{d.label}</span> : d.label}</span>);
   };
   return <span data-monster-type-badge={monId} className={`inline-flex max-w-full flex-wrap items-center justify-center ${compact ? 'gap-0.5' : 'gap-1'}`}>{chip(t.main, false)}{t.sub && chip(t.sub, true)}</span>;
@@ -48938,7 +48938,7 @@ const DEX_STATUS_STYLE = {
 const DexStatusTag = ({ status, size = 'sm', announced = false }) => {
   const found = DEX_ENTRY_STATUSES.find(s => s.id === status) || DEX_ENTRY_STATUSES[0];
   const def = announced && found.id === 'draft' ? { ...found, label:'近日実装' } : found;
-  return <span data-dex-status-tag={def.id} className={`inline-flex items-center rounded-full border px-1.5 py-px font-black leading-none whitespace-nowrap ${size === 'md' ? 'text-[11px]' : 'text-[9px]'} ${DEX_STATUS_STYLE[def.id]}`}>{def.label}</span>;
+  return <span data-dex-status-tag={def.id} className={`inline-flex items-center rounded-full border px-1.5 py-px font-black leading-none whitespace-nowrap ${size === 'md' ? 'text-[11px]' : 'text-[10px]'} ${DEX_STATUS_STYLE[def.id]}`}>{def.label}</span>;
 };
 
 // 図鑑の一覧のスクロールの位置(2026-10-29 社長「モンスターを開いて戻ると、一覧のいちばん上まで戻される」)。
@@ -48958,16 +48958,9 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
       <div data-mh-screen className={SCREEN_SHELL_CLASS}>
         <ScreenHead title="モンスター図鑑" accent="text-amber-300" onBack={()=>{ dexListScrollMemo.top=0; onBackToManagement(); }} backLabel="M/B管理"/>
         <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="monsterDex" compact/></div>
-        <div data-dex-count className="shrink-0 w-full max-w-md mx-auto mb-2 rounded-2xl border border-amber-500/60 bg-gradient-to-r from-amber-950/70 to-orange-950/50 px-3 py-2 flex items-center justify-between gap-2">
-          <span className="text-[10px] font-black text-amber-300 shrink-0">図鑑登録数</span>
-          {/* 分母は図鑑に並ぶ全員(入手済み・未入手・未実装)。下の見出し「入手済み 8 / 84」とそろえる(2026-10-27 社長)。
-              以前は仲間にできる子だけ(28)を分母にしていて、見出しの数と食い違っていた。分子(入手した数)は変えない */}
-          <span className="text-[15px] font-mono font-black text-amber-100 tabular-nums">{unlockedCount}<span className="text-slate-400 text-[10px]"> / {entries.length}</span></span>
-        </div>
-        {/* 分母の内訳(AT-2611E-123): 見出しは下へ送らないと3つ目(未実装)が見えず、入手済み+未入手が分母に足りないように見えた */}
-        <div data-dex-count-breakdown className="shrink-0 w-full max-w-md mx-auto -mt-1 mb-2 flex flex-wrap justify-end gap-x-2 px-1 text-[10px] font-bold text-slate-400">
-          {DEX_ENTRY_STATUSES.map(st=>{ const n=entries.filter(mon=>dexEntryStatusOf(mon,unlockedMonsterIds)===st.id).length; return n>0?<span key={st.id} className="whitespace-nowrap">{st.label} {n}</span>:null; })}
-        </div>
+        {/* 見た目(2026-12-06 r1206-006 束3): 金のグラデの帯と、その下の内訳の行を、牧場の絵の帯と木の札1行に。
+            分母は図鑑に並ぶ全員(入手済み・未入手・未実装)。内訳も同じ札に並べる(AT-2611E-123) */}
+        <MbBand plate={<><span data-dex-count>図鑑登録数 <b className="tabular-nums">{unlockedCount}</b> / {entries.length}</span><span data-dex-count-breakdown className="text-[11px]">{DEX_ENTRY_STATUSES.map(st=>{ const n=entries.filter(mon=>dexEntryStatusOf(mon,unlockedMonsterIds)===st.id).length; return n>0?`${st.label} ${n}`:null; }).filter(Boolean).join('・')}</span></>}/>
         {/* 選んだ札まで送ったとき、左はしに札の切れはし(「・」だけ)が残らないよう、札の頭で止める(2026-10-27 見回り) */}
         {/* 右端を薄くして、横に送れば続きがあると分かるようにする(AT-2611E-124: 右端の札が切れて読めず、流せることも分からなかった) */}
         <div className="shrink-0 w-full max-w-md mx-auto mb-2 flex gap-1.5 overflow-x-auto snap-x snap-mandatory pb-1" role="group" aria-label="主血統で絞り込む" data-dex-lineage-chips style={{WebkitMaskImage:'linear-gradient(to right,#000 82%,transparent)',maskImage:'linear-gradient(to right,#000 82%,transparent)'}}>
@@ -48988,10 +48981,10 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
               {/* 区切りの見出し。数は「この区切りの数 / いま並んでいる全員」 */}
               <div className="flex items-center gap-2 mb-1.5">
                 <DexStatusTag status={section.id} size="md"/>
-                <span data-dex-section-count className="text-[11px] font-mono font-black text-amber-100 tabular-nums">{section.list.length}<span className="text-slate-400 text-[10px]"> / {shown.length}</span></span>
+                <span data-dex-section-count className="text-[11px] font-mono font-black text-amber-100 tabular-nums">{section.list.length}<span className="text-slate-400 text-[10px]">体</span></span>
                 <span className="flex-1 h-px bg-amber-500/25" aria-hidden="true"/>
               </div>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 {section.list.map(mon=>{
                   const unlocked=section.id==='owned';
                   const iconSrc=mon.iconUrl||mon.imgUrl||'';
@@ -49000,7 +48993,7 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
                     <button key={mon.id} type="button" data-dex-entry data-dex-entry-status={section.id} aria-label={`${mon.name}の図鑑を見る`}
                       onClick={e=>{ const list=e.currentTarget.closest('[data-dex-list]');
                         dexListScrollMemo.filter=dexLineageFilter; dexListScrollMemo.top=list?list.scrollTop:0; onOpenDetail(mon.id); }}
-                      className={`w-full min-h-[124px] rounded-2xl border ${section.id==='draft'?'border-dashed border-fuchsia-300/30':'border-white/10'} bg-gradient-to-b from-amber-950/40 to-slate-900 p-2 flex flex-col items-center gap-1 active:scale-95 select-none`}>
+                      className={`${MB_CARD_CLASS} is-tap min-h-[124px] ${section.id==='owned'?'':'opacity-80'}`}>
                       {/* 血統チップと同じ理由。丸く切り抜くと円の外側へかかる部分が切れるので、
                           少し縮めて中央へ置き、全身が円の中へ収まるようにする */}
                       <DexMonsterIcon src={iconSrc}/>
@@ -68009,11 +68002,12 @@ function RhythmBuddyListBar({ settings, onOpen, onChange }) {
   const sortOpt = RHYTHM_BUDDY_SORTS.find((x) => x.key === settings.sort) || RHYTHM_BUDDY_SORTS[0];
   const filterCount = (settings.played !== 'all' ? 1 : 0) + settings.traits.length + settings.moods.length;
   const lineage = settings.lineage !== 'all' && typeof lineageById === 'function' ? lineageById(settings.lineage) : null;
-  const btn = 'min-h-[44px] flex items-center gap-1.5 rounded-xl border px-3 py-2 active:scale-95';
+  // 320 幅で4つめ(表示の切り替え)が2行目へ落ちていた(2026-12-06 r1206-006)。縦の画面は1行に収め、並べ替えはバトルの一覧と同じ2段の字にする
+  const btn = 'min-h-[44px] flex items-center gap-1.5 rounded-xl border px-2.5 py-1 active:scale-95';
   return (
-    <div data-rhythm-buddy-list-bar className="flex flex-wrap gap-2">
-      <button type="button" onClick={() => onOpen('sort')} className={`${btn} min-w-[9rem] flex-1 justify-between border-white/10 bg-slate-900 landscape:basis-full`}>
-        <span className="truncate text-[11px] font-black text-white">並べ替え: {sortOpt.label}{settings.dir === 'asc' ? '▲' : '▼'}</span>
+    <div data-rhythm-buddy-list-bar className="flex flex-wrap gap-1.5 portrait:flex-nowrap">
+      <button type="button" onClick={() => onOpen('sort')} aria-label={`並べ替え: ${sortOpt.label}${settings.dir === 'asc' ? '▲' : '▼'}`} className={`${btn} min-w-0 flex-1 justify-between border-white/10 bg-slate-900 landscape:basis-full`}>
+        <span className="min-w-0 text-left leading-tight"><small className="block text-[10px] font-black text-slate-400">並べ替え</small><b className="block truncate text-[11px] font-black text-white">{sortOpt.label}{settings.dir === 'asc' ? '▲' : '▼'}</b></span>
         <span aria-hidden="true" className="shrink-0 text-slate-400">›</span>
       </button>
       <button type="button" onClick={() => onOpen('lineage')} className={`${btn} shrink-0 ${lineage ? 'border-indigo-400 bg-indigo-900' : 'border-white/10 bg-slate-900'}`}>
@@ -68116,7 +68110,8 @@ const useRhythmBuddyListControls = () => {
 // マスモンの一覧(1行ずつ)。onPick を渡すと「呼ぶ」ボタンが付く
 function RhythmBuddyList({ masuMons, state, dayKey, onOpen, onPick = null, busy = false, canPay = true, calledIds = [], settings = null }) {
   const list = rhythmBuddyListRows(masuMons, state, dayKey, settings);
-  if (list.length === 0) return <p className="py-6 text-center text-[12px] font-bold text-slate-400">{helpWrap((masuMons || []).length ? '絞り込みに当てはまるマスモンがいません' : 'マスモンがまだいません。モンヒロバトルのランを終えて、勇者モンをマスモンに登録すると、ここに並びます')}</p>;
+  // 0件: 字だけで下が空いていた。バトルの一覧と同じくモンスターの顔を置く(2026-12-06 r1206-006)
+  if (list.length === 0) return <ScreenEmpty emoji={<img src="images/monster-icons/face/mocchi.png" alt="" draggable={false} className="mx-auto block h-24 w-24 rounded-full border border-white/15 bg-slate-800/60 object-cover opacity-70" />} lines={(masuMons || []).length ? ['絞り込みに当てはまるマスモンがいません。'] : ['まだマスモンがいません。', '勇者モンでランを終えると登録できます。']} />;
   if (settings && settings.view === 'card') {
     // バトル側と同じ3列のカード。絵・名前・ビートLv・調子の顔。呼ぶボタンは下に付ける(「マスモンを呼ぶ」のとき)
     return (
@@ -68128,7 +68123,7 @@ function RhythmBuddyList({ masuMons, state, dayKey, onOpen, onPick = null, busy 
           return (
             <div key={masu.id} data-rhythm-buddy-card className="flex flex-col gap-1">
               <button type="button" onClick={() => onOpen(masu.id)} style={{ minHeight: '112px' }}
-                className="relative flex w-full select-none flex-col items-center gap-1 rounded-2xl border-2 border-white/10 bg-slate-900 p-2 active:scale-95">
+                className="mh-mb-card is-tap relative flex w-full select-none flex-col items-center gap-1 rounded-2xl border p-2">
                 <span className="absolute right-1.5 top-1.5" aria-label={`今日の調子 ${mood.label}`}><RhythmBuddyMoodFace moodId={mood.id} size={18} /></span>
                 <RhythmBuddyFace masu={masu} sizeClass="h-12 w-12" />
                 <b className="w-full truncate text-center text-[11px] font-black">{rhythmBuddyMasuName(masu)}</b>
@@ -68151,17 +68146,17 @@ function RhythmBuddyList({ masuMons, state, dayKey, onOpen, onPick = null, busy 
         const trait = mon ? rhythmBuddyTraitOf(mon.trait) : null;
         const level = mon ? rhythmBuddyLevelInfo(mon.exp).level : 1;
         return (
-          <li key={masu.id} data-rhythm-buddy-row className="flex items-center gap-2 rounded-xl bg-slate-950/60 p-1.5">
+          <li key={masu.id} data-rhythm-buddy-row className="mh-mb-card is-tap flex items-center gap-2 rounded-xl border p-1.5">
             <button type="button" onClick={() => onOpen(masu.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
               <RhythmBuddyFace masu={masu} sizeClass="h-11 w-11" />
               <span className="min-w-0 flex-1">
                 <b className="block truncate text-[13px] font-black">{rhythmBuddyMasuName(masu)}</b>
-                <small className="block truncate text-[10px] font-bold text-slate-400">
+                <small className="block truncate text-[11px] font-bold text-slate-400">
                   {mon ? `ビートLv.${level}` : 'まだ一緒に遊んでいない'}{trait ? ` ・ ${trait.label}` : ''}
                 </small>
-                <small className="block truncate text-[9px] font-bold text-cyan-200/80">譜面Lv.{rhythmBuddyComfortLevelOf(mon)}まで</small>
+                <small className="block truncate text-[10px] font-bold text-cyan-200/80">譜面Lv.{rhythmBuddyComfortLevelOf(mon)}まで</small>
               </span>
-              <span aria-label={`今日の調子 ${mood.label}`} className="shrink-0 text-center"><span className="flex justify-center"><RhythmBuddyMoodFace moodId={mood.id} size={24} /></span><small className="block text-[8px] font-black text-slate-400">{mood.label}</small></span>
+              <span aria-label={`今日の調子 ${mood.label}`} className="shrink-0 text-center"><span className="flex justify-center"><RhythmBuddyMoodFace moodId={mood.id} size={24} /></span><small className="block text-[10px] font-black text-slate-400">{mood.label}</small></span>
             </button>
             {onPick && (calledIds.includes(masu.id)
               ? <span data-rhythm-buddy-called className="min-h-[44px] shrink-0 rounded-xl border border-lime-300/50 px-2 py-3 text-[10px] font-black text-lime-200">呼んでいる</span>
@@ -68368,13 +68363,11 @@ function MasuBeatScreen({ masuMons = [], songs = [], tickets = 0, onBack, backLa
       {/* 横画面は、根の直下の子を「左の列(見出し・説明・並べ替え)」と「右の列(スクロールする一覧)」へ振り分ける
           (index.html の [data-mh-screen]:has(> .mh-scroll))。一覧だけを右の列へ入れ、広く使う。
           以前は説明も並べ替えも一覧と同じ入れ物に入れて max-w-md にしたため、左の列が空いて右が狭く、文字や札が切れた */}
-      <ScreenHead title="マスモン一覧(モンヒロビート)" accent="text-lime-300" note="マスモン＝自分で育てたモンスター。マルチに呼ぶと一緒に演奏する" wrapTitle onBack={detail ? () => setDetailId('') : onBack} backLabel={detail ? '一覧へ戻る' : backLabel} />
-      <section className="mb-2 shrink-0 rounded-2xl border border-lime-300/30 bg-slate-900/80 p-2.5">
-        <RhythmBuddyAllowance freeLeft={freeLeft} tickets={tickets} className="text-slate-200" />
-        <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>
-          {jaWrap('モンヒロビートのマルチで、部屋の「マスモンを呼ぶ」から呼んだマスモンが、一緒に遊ぶほどビートLvが上がって上手になります。バトルの絆や能力とは別に育ちます。')}
-        </p>
-      </section>
+      {/* 見た目(2026-12-06 r1206-006 束3): 320 幅で2行に折れていた名前を「マスモン一覧」+ 補足の1語に(バトルの一覧と同じ)。
+          2行の補足と3行の説明の札を、牧場の絵の帯と木の札(今日の無料・セッション券)+ 1行の説明に */}
+      <ScreenHead title="マスモン一覧" accent="text-lime-300" note="モンヒロビート" onBack={detail ? () => setDetailId('') : onBack} backLabel={detail ? '一覧へ戻る' : backLabel} />
+      {!detail && <MbBand plate={<span className="mh-mb-plate-ink"><RhythmBuddyAllowance freeLeft={freeLeft} tickets={tickets} /></span>} />}
+      {!detail && <ScreenLead>マルチに呼ぶと一緒に演奏し、ビートLvが育ちます</ScreenLead>}
       {!detail && <div className="mb-2 shrink-0">{listControls.bar}</div>}
       <div className={`w-full ${SCREEN_LIST_CLASS}`}>
         {detail
