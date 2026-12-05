@@ -233,7 +233,7 @@ const run = async (browser, mode, scene, errors) => {
     if (scene.wish) {
       check(`⑨ ${label}: 提案のデッキで初めて戦う VS は、提案の台詞`, !!vs && vs.line === '考えてくれた『ゴーレムのまったり作戦』でお相手しまつ( ˘ω˘)', JSON.stringify(vs && vs.line));
       await page.evaluate(() => { cardAiDeckNextMemo.kiki = 'oshi'; }); // eslint-disable-line no-undef
-      await page.getByRole('button', { name: /^もう一度/ }).first().click();
+      await page.getByRole('button', { name: /^もう1度/ }).first().click();
       let vs2 = null;
       for (let i = 0; i < 30 && !vs2; i++) {
         vs2 = await page.evaluate(() => { const m = document.querySelector('[data-card-vs-mark]'); const l = document.querySelector('[data-card-vs-line]'); return m && l ? l.textContent : null; });

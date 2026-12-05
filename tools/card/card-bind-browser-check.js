@@ -11,7 +11,7 @@
 // 見ているもの(助手と対戦の始まりを、検査のときだけの口 window.__mhCardScene で決めた場面にする)
 //   自分: 先頭の子の文の無いちから技・影縛り・ガッツ9 / 相手: 緊急回避(0ガッツの回避)だけを持ち、ガッツ3
 //   ① 技を選んで相手を狙うと、名指しの窓が開く(守りの札の名前が並ぶ。狙った子が使える守りが先)
-//   ② 「やめる」で閉じる。技は出ていない(記録が変わらない・攻撃の番のまま)
+//   ② 「キャンセル」で閉じる。技は出ていない(記録が変わらない・攻撃の番のまま)
 //   ③ もう一度開いて「緊急回避」を選ぶと技が出る。相手は緊急回避で回避できず、ダメージが入る
 //   ④ 実行時エラーが無い
 const http = require('http');
@@ -132,13 +132,13 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     const log0 = await page.locator('[data-card-log]').textContent().catch(() => '');
     const lifeOf = async () => { const t = await page.locator('[data-card-mon="1-0"]').innerText().catch(() => ''); const m = t.match(/(\d+)\s*\/\s*(\d+)/); return m ? Number(m[1]) : null; };
     const life0 = await lifeOf();
-    await page.locator('[data-card-bind-pick]').getByRole('button', { name: 'やめる' }).click();
+    await page.locator('[data-card-bind-pick]').getByRole('button', { name: 'キャンセル' }).click();
     await page.waitForTimeout(300);
     const log1 = await page.locator('[data-card-log]').textContent().catch(() => '');
     const mode1 = await page.locator('[data-card-battle]').getAttribute('data-card-mode');
-    check('② 「やめる」で閉じる。技は出ていない', (await page.locator('[data-card-bind-pick]').count()) === 0 && log1 === log0 && mode1 === 'attack', `窓 ${await page.locator('[data-card-bind-pick]').count()}・段 ${mode1}`);
+    check('② 「キャンセル」で閉じる。技は出ていない', (await page.locator('[data-card-bind-pick]').count()) === 0 && log1 === log0 && mode1 === 'attack', `窓 ${await page.locator('[data-card-bind-pick]').count()}・段 ${mode1}`);
     // もう一度開いて「緊急回避」を名指し
-    // 「やめる」で選んでいた手札も外れている(そのまま選び直す)
+    // 「キャンセル」で選んでいた手札も外れている(そのまま選び直す)
     await openBind();
     const reopened = (await page.locator('[data-card-bind-pick]').count()) === 1;
     if (reopened) await page.locator('[data-card-bind-name="緊急回避"]').click();
