@@ -252,13 +252,11 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   msxAxUseSound(short ? '' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
   // 小さい画面(幅360未満か高さ640未満)は字を小さく・吹き出しの行を減らす(320×568 で場面からはみ出していた)
   let sm = false; try { sm = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { sm = false; }
-  const firstLine = first && !short ? msxAxLine(ctx, aid, 'first') : '';
   const mul = o && o.ax && o.ax.mul ? o.ax.mul : aid === 'mua' ? 1.5 : 2.4;
   // 絵: 育成を始めたときの服(msxBody → msxWearDraw・#8682)の表情。みゅあ=はしゃぐ顔・きき=気合いの入った顔(怒り顔を「本気」に使う)
   const body = typeof msxBody === 'function' ? msxBody(aid, aid === 'kiki' ? 'angry' : 'excited') : '';
   const n = (c) => Array.from({ length: c }, (_, i) => i);
   if (aid === 'kiki') {
-    const kCut = msxAxLine(ctx, aid, 'cut'); // 画面の大きな文字と同じ文(「……一撃だけ、でつ」)なら小さい行は出さない
     const kStyle = first && !short ? { '--kd': '.9s' } : undefined;
     return (<div className={`msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="kiki" style={kStyle}>
       <span className="bg"/>
@@ -271,12 +269,10 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
         <div className="big">🔥 一撃入魂</div>
       </div>
       <span className="dots" aria-hidden="true">……</span>
-      <div className="bub">一撃だけ、でつ{!(sm && firstLine) && kCut && kCut.replace(/[…。、!！\s]/g, '') !== '一撃だけでつ' ? <small>{kCut}</small> : null}{firstLine ? <small>{firstLine}</small> : null}<small>上がる能力全ての伸び ×{mul}</small></div>
+      <div className="bub">一撃だけ、でつ<small>上がる能力全ての伸び ×{mul}</small></div>
     </div>);
   }
   const st = msxAxStage(s);
-  const cnt = s.ax3 && Number.isFinite(Number(s.ax3.n)) ? Number(s.ax3.n) : 1;
-  const say = msxAxLine(ctx, aid, st === 'ep3a' ? 'cut3a' : st === 'ep3b' ? 'cut3b' : cnt % 2 === 0 ? 'voice' : 'cut'); // 3話の前は「声だけ」と声援の一言を交互に
   const cols = ['#f472b6', '#fde047', '#67e8f9', '#a78bfa', '#fb7185', '#34d399'];
   // ✨★♥ の舞い: みゅあの胸のあたり(右寄り)から外へ広がる。数は小さい画面で減らす
   const tw = ['✨', '★', '✦', '♥', '✨', '★'];
@@ -289,10 +285,24 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
     {short ? null : n(twN).map((i) => { const a = (i / twN) * Math.PI * 2; const r = 90 + (i % 3) * 40; return <i key={`t${i}`} className="tw" aria-hidden="true" style={{ left: '68%', top: '52%', fontSize: `${14 + (i % 4) * 5}px`, color: i % 6 === 3 ? '#fb7185' : undefined, '--tx': `${Math.round(Math.cos(a) * r)}px`, '--ty': `${Math.round(Math.sin(a) * r * 0.8)}px`, '--tl': `${0.3 + (i % 5) * 0.12}s`, '--td': `${0.8 + (i % 4) * 0.15}s` }}>{tw[i % tw.length]}</i>; })}
     <span className={`prop${st === 'ep3b' ? ' glow' : ''}`} aria-hidden="true">{st === 'ep3b' ? '🧿' : '📣'}</span>
     {short || st === 'ep3b' ? null : n(3).map((i) => <span key={`w${i}`} className="wave" aria-hidden="true" style={{ '--wd': `${0.4 + i * 0.22}s` }}/>)}
-    <div className="bub">いっけぇー!{!(sm && firstLine) ? <small>{say}</small> : null}{firstLine ? <small>{firstLine}</small> : null}<small>伸び ×{mul}・ストレスが増えない・失敗しにくい</small></div>
+    <div className="bub">いっけぇー!<small>伸び ×{mul}・ストレスが増えない・失敗しにくい</small></div>
     {short ? null : n(sm ? 12 : 18).map((i) => <i key={i} className="cf" style={{ left: `${(i * 37) % 100}%`, background: cols[i % cols.length], animationDelay: `${(i % 7) * 0.08}s`, animationDuration: `${0.9 + (i % 5) * 0.15}s` }}/>)}
   </div>);
 }
+
+// カットインのあと、結果の場面で助手の吹き出しに出す一言(その場の一言+初回の一言)。{ t, e } か null(r1205-037)
+const msxAxAfterSay = (ctx, s, o) => {
+  if (!msxAxOn(s) || !o || !o.ax) return null;
+  const aid = s.aid;
+  const st = msxAxStage(s);
+  const first = !!o.ax.first;
+  let main = '';
+  if (aid === 'kiki') main = msxAxLine(ctx, aid, 'cut');
+  else main = msxAxLine(ctx, aid, st === 'ep3a' ? 'cut3a' : st === 'ep3b' ? 'cut3b' : (s.ax3 && Number.isFinite(Number(s.ax3.n)) ? Number(s.ax3.n) : 1) % 2 === 0 ? 'voice' : 'cut');
+  const fl = first ? msxAxLine(ctx, aid, 'first') : '';
+  const t = [main, fl].filter(Boolean).join(' ');
+  return t ? { t, e: aid === 'kiki' ? 'angry' : 'excited' } : null;
+};
 
 function MsxAxResTag({ o }) {
   if (!o || !o.ax || !MSX_AX_NAME[o.ax.kind === 'yell' ? 'mua' : 'kiki']) return null;
