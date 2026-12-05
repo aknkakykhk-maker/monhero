@@ -62,8 +62,27 @@ const TempleBand = ({ plate = null, mon = null }) => (
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
   </PlaceHero>
 );
+// 選んだ後の画面の主役(2026-12-06 r1206-003 残り4画面): 神殿の絵の上に、選んだマスモン(mon = 染めた絵)を全身で立たせ、下の端に石の札(plate)。
+// 再生詳細の .stage と同じ大きさ。mon は img でも canvas でもよい(.mhp-stage-mon が下合わせで収める)
+const TempleStage = ({ mon = null, plate = null, tall = false, ...rest }) => (
+  <PlaceHero src={TEMPLE_SCENE_SRC} pos="50% 70%" className={`stage${tall ? ' tall' : ''} w-full max-w-md mx-auto`} data-temple-hero {...rest}>
+    {mon ? <span className="mhp-stage-mon" aria-hidden="true">{mon}</span> : null}
+    {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
+  </PlaceHero>
+);
 // 神殿の中の一覧の札のふち(石の色)。中身は共通のモンスターの札(renderMonsterCardBody)のまま。見た目は index.html の .mh-temple-card
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
+
+// M/B管理の中の画面(2026-12-06 r1206-006 束3): 頭に牧場の絵の帯(plate = 木の札の1行)・一覧の札は木のふち(.mh-mb-card)。
+// 神殿の TempleBand・TEMPLE_CARD_CLASS と同じ形で、素材だけ木(M/B管理の入口の板と同じ色)
+const MB_SCENE_SRC = 'images/home/management-scene.webp';
+const MbBand = ({ plate = null }) => (
+  <PlaceHero src={MB_SCENE_SRC} pos="50% 14%" className="band w-full max-w-md mx-auto" data-mb-hero>
+    {plate ? <div className="mhp-hero-plate wood">{plate}</div> : null}
+  </PlaceHero>
+);
+// 一覧の札(縮まず沈む・ふちは1px・選んだ札だけ黄の2px)。詳しく見られる札は is-tap(右下の角の印)
+const MB_CARD_CLASS = 'mh-mb-card w-full rounded-2xl border p-2 flex flex-col items-center gap-1 select-none';
 
 // 場所の中の画面の見た目(.mhp-hero.band・.mhp-hero-plate・.mhp-card・.mh-temple-card)。入口の部品の見た目(.mhp-*)は index.html にあるが、
 // index.html を変えると演奏の重さの比べ(1時間)が回るので、中の画面のぶんはここから1回だけ入れる(ModalSheet の ensureModalSheetCss と同じ手)
@@ -100,6 +119,11 @@ const PLACE_ROOM_CSS = `
   /* 選んだ後の画面の主役: 場所の絵の上にモンスターを全身で立たせる(.stage・帯の左 .mhp-band-mon)・費用の石の札(.mhp-plate-row) */
   .mhp-hero.stage { height: clamp(180px, 34vh, 300px); }
   .mhp-hero > img.mhp-hero-mon { position: absolute; left: 50%; bottom: 44px; width: auto; max-width: 80%; height: calc(100% - 56px); transform: translateX(-50%); object-fit: contain; object-position: 50% 100%; }
+  .mhp-stage-mon { position: absolute; left: 50%; bottom: 60px; width: 80%; height: calc(100% - 68px); transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+  /* 札が2〜3行に折れる狭い画面は、モンスターを札の上へ上げる。下の一覧が短い画面(tall)は、高い縦の画面だけ舞台を伸ばして空きを吸う */
+  @media (max-width: 360px) { .mhp-stage-mon { bottom: 78px; height: calc(100% - 86px); } }
+  @media (orientation: portrait) and (min-height: 700px) { .mhp-hero.stage.tall { height: clamp(180px, 46vh, 400px); } }
+  .mhp-stage-mon > img, .mhp-stage-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-band-mon { position: absolute; left: 8px; bottom: 0; width: 30%; height: 100%; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
   .mhp-band-mon > img, .mhp-band-mon > canvas { width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%; }
   .mhp-hero.band.has-mon .mhp-hero-plate { left: 34%; flex-direction: column; align-items: flex-start; gap: 0; bottom: 50%; transform: translateY(50%); }
@@ -111,6 +135,15 @@ const PLACE_ROOM_CSS = `
   .mhp-plate-row b { font-size: 13px; font-weight: 900; }
   .mhp-plate-row .is-short { color: #b91c1c; }
   .mhp-plate-row > span { display: inline-flex; align-items: center; gap: 4px; }
+  /* M/B管理の中の一覧の札(2026-12-06 r1206-006): ふちを木の色に・地を温かい暗さに。押すと沈む(縮まない)。選んだ札は黄(決まり §6) */
+  .mh-mb-card { position: relative; border-color: rgba(243, 211, 164, .30); background: #1c1714; box-shadow: 0 3px 0 #0b0806; margin-bottom: 3px;
+    transition: transform 60ms ease-out, box-shadow 60ms ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden; }
+  .mh-mb-card:enabled:active { transform: translateY(2px); box-shadow: 0 1px 0 #0b0806; }
+  .mh-mb-card.is-tap::after { content: ''; position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: linear-gradient(135deg, transparent 0 50%, #f3d3a4 50% 100%); pointer-events: none; }
+  .mh-mb-card[aria-pressed="true"], .mh-mb-card.is-on { border-width: 2px; padding: 7px; border-color: #fde047; background: #2a2618; }
+  .mh-mb-card.is-masu:not([aria-pressed="true"]) { border-color: rgba(244, 114, 182, .38); }
+  .mh-mb-check { position: absolute; left: 4px; top: 4px; z-index: 10; display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 999px; background: #fde047; color: #1c1714; }
+  .mh-mb-slot { box-sizing: border-box; border: 1px solid rgba(243, 211, 164, .30); background: #1c1714; box-shadow: inset 0 2px 0 #00000059; color: rgba(243, 211, 164, .55); }
   .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
   .mh-temple-card.is-on,
   .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
