@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 16d625da42a009e9
+// source-sha256: be54fbd8713c316f
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -119153,11 +119153,11 @@ const XMAS_EVENT_TABS = Object.freeze([{
 }, {
   id: 'raid',
   label: 'レイド',
-  color: '#15803d'
+  color: '#b4232c'
 }, {
   id: 'bonus',
   label: 'ボーナス',
-  color: '#a16207'
+  color: '#b4232c'
 }]);
 const XMAS_EVENT_WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 const xmasEventDateLabel = (iso, withYear = false) => {
@@ -119167,7 +119167,7 @@ const xmasEventDateLabel = (iso, withYear = false) => {
   const y = withYear ? `${d.getUTCFullYear()}/` : '';
   return `${y}${d.getUTCMonth() + 1}/${d.getUTCDate()}(${XMAS_EVENT_WEEK[d.getUTCDay()]}) ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 };
-const xmasEventPeriodText = () => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, true)} 〜 ${String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}`;
+const xmasEventPeriodText = (withYear = true) => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, withYear)} 〜 ${String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}`;
 const XMAS_EVENT_ICON_PATHS = {
   music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   shirt: '<path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.2a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.4-2.2z"/>',
@@ -119247,7 +119247,7 @@ const XMAS_EVENT_CSS = `
 @keyframes mh-xmas-snow { from { background-position: 0 0; } to { background-position: 40px 260px; } }
 .mh-xmas-title { background: linear-gradient(180deg, #fff6d6 0%, #f3cf72 55%, #c8923a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; letter-spacing: .04em; }
 .mh-xmas-frame { border: 2px solid #e6c068; box-shadow: 0 0 0 2px #5c1414, 0 0 0 3px #e6c06866, 0 6px 16px #0008; }
-.mh-xmas-ribbon { position: relative; background: linear-gradient(180deg, #b3202a 0%, #7d1018 100%); border-top: 1.5px solid #f0c96c; border-bottom: 1.5px solid #f0c96c;
+.mh-xmas-ribbon { position: relative; background: #9b1c24; border-top: 1.5px solid #f0c96c; border-bottom: 1.5px solid #f0c96c;
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%); }
 .mh-xmas-card { background: linear-gradient(180deg, #13213f 0%, #0c162d 100%); border: 1px solid #e6c06855; }
 .mh-xmas-card[data-status="locked"], .mh-xmas-card[data-status="waiting"] { background: #0a1124; border-color: #ffffff12; }
@@ -119277,15 +119277,15 @@ const XMAS_EVENT_CSS = `
 .mh-xmas-case-series { color: #e2d9c4; text-shadow: 0 0 1px rgba(163,22,31,.85), 0 2px 6px rgba(109,11,18,.8); }
 .mh-xmas-case-rule { height: 1px; margin: 6px 0; background: linear-gradient(90deg, #a3161f, transparent); }
 .mh-xmas-case-seal { position: absolute; right: 12px; top: 10px; width: 46px; height: 46px; border: 2.5px solid #9b1c28; border-radius: 50%; display: grid; place-items: center; color: #c0242f; font-size: 12px; font-weight: 900; letter-spacing: .1em; transform: rotate(-12deg); opacity: .85; }
-.mh-xmas-case-go { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 900; color: #fff1e6;
-  background: linear-gradient(180deg, #a3161f, #5e0a10); box-shadow: 0 0 0 1px #e2d9c455, 0 0 14px rgba(200,30,40,.55); animation: mh-xmas-case-go 2.4s ease-in-out infinite; }
-@keyframes mh-xmas-case-go { 0%, 100% { box-shadow: 0 0 0 1px #e2d9c455, 0 0 8px rgba(200,30,40,.35); } 50% { box-shadow: 0 0 0 1px #e2d9c488, 0 0 20px rgba(220,40,50,.8); } }
-.mh-xmas-case:disabled .mh-xmas-case-go { animation: none; background: #2a2226; color: #8b8378; box-shadow: none; }
+.mh-xmas-case-go { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 16px; border-radius: 12px; font-weight: 900; color: #fff1e6;
+  background: linear-gradient(180deg, #b3202a 0 50%, #8f1520 50% 100%); border: 2px solid #e2d9c4aa; box-shadow: inset 0 1px 0 #ffffff40, 0 4px 0 #3a0508; }
+.mh-xmas-case:active .mh-xmas-case-go { transform: translateY(3px); box-shadow: inset 0 1px 0 #ffffff40, 0 1px 0 #3a0508; }
+.mh-xmas-case:disabled .mh-xmas-case-go { background: #2a2226; color: #8b8378; border-color: #ffffff22; box-shadow: 0 2px 0 #000; }
 .mh-xmas-paper { background: linear-gradient(180deg, rgba(20,15,13,.94), rgba(10,8,9,.96)); box-shadow: 0 0 0 1px rgba(109,11,18,.55), inset 0 0 30px rgba(0,0,0,.5); color: #e2d9c4; }
 .mh-xmas-mincho { font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
 .mh-xmas-pip { display: grid; place-items: center; height: 22px; border-radius: 3px; font-size: 11px; font-weight: 900; color: #5b5048; background: #17110f; box-shadow: inset 0 0 0 1px rgba(226,217,196,.12); }
 .mh-xmas-pip[data-on] { color: #fff1e6; background: linear-gradient(180deg, #8f1520, #4a070d); box-shadow: inset 0 0 0 1px rgba(240,180,160,.35), 0 0 6px rgba(200,30,40,.45); }
-@media (prefers-reduced-motion: reduce) { .mh-xmas-case-glow, .mh-xmas-case-go { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mh-xmas-case-glow { animation: none !important; } }
 `;
 const useXmasEventCss = () => {
   useEffect(() => {
@@ -119348,14 +119348,9 @@ const XmasSectionTitle = ({
   right = null
 }) => React.createElement("div", {
   className: "mb-1.5 flex items-center gap-1.5 px-0.5"
-}, React.createElement(XmasHolly, {
-  size: 18
-}), React.createElement("span", {
-  className: "mh-xmas-title text-[13px] font-black"
-}, children), React.createElement("span", {
-  className: "h-px flex-1 bg-gradient-to-r from-amber-300/50 to-transparent",
-  "aria-hidden": "true"
-}), right);
+}, React.createElement("span", {
+  className: "mh-xmas-title min-w-0 flex-1 text-[13px] font-black"
+}, children), right);
 const XmasCastPanel = ({
   no,
   animate = false,
@@ -119618,10 +119613,7 @@ const XmasStoryTab = ({
     className: "space-y-3"
   }, !preMain && React.createElement("section", {
     "data-xmas-novel-entry": true
-  }, React.createElement("div", {
-    className: "mh-xmas-case-tab mh-xmas-mincho",
-    "aria-hidden": "true"
-  }, "このイベントの物語"), React.createElement("button", {
+  }, React.createElement("button", {
     type: "button",
     "data-xmas-novel-open": true,
     disabled: !novelOpen,
@@ -119665,16 +119657,7 @@ const XmasStoryTab = ({
     style: JA_LABEL_STYLE
   }, jaWrap(XMAS_STORY_SYNOPSIS))), !preMain && React.createElement("section", {
     "data-xmas-story-shadows": true,
-    className: "mh-xmas-paper overflow-hidden rounded-xl pt-2"
-  }, React.createElement("div", {
-    className: "mb-1 flex items-center gap-2 px-3"
-  }, React.createElement("span", {
-    className: "mh-xmas-mincho text-[13px] font-black tracking-[0.2em]"
-  }, "その夜、ペンションにいた人たち")), React.createElement("div", {
-    className: "relative",
-    style: {
-      background: 'radial-gradient(70% 90% at 50% 100%, rgba(155,28,40,.35), transparent 70%), linear-gradient(180deg, transparent, rgba(30,44,80,.35))'
-    }
+    className: "mh-xmas-paper relative overflow-hidden rounded-xl"
   }, React.createElement("img", {
     src: XMAS_STORY_SHADOWS_IMG,
     alt: "登場人物の影",
@@ -119683,10 +119666,14 @@ const XmasStoryTab = ({
     style: {
       filter: 'drop-shadow(0 0 1px rgba(226,217,196,.35))'
     }
-  })), React.createElement("p", {
-    className: "px-3 pb-2 pt-1 text-[12px] font-bold text-[#cfc5ae]",
-    style: JA_LABEL_STYLE
-  }, jaWrap('名前と顔は、事件簿の「人物調書」で明かされていきます'))), !preMain && novelSave && React.createElement(XmasStoryRecord, {
+  }), React.createElement("span", {
+    className: "mh-xmas-mincho absolute left-3 top-2 text-[13px] font-black tracking-[0.12em]",
+    style: {
+      textShadow: '0 1px 3px #000, 0 0 6px #000'
+    }
+  }, "その夜、ペンションにいた人たち"), React.createElement("p", {
+    className: "truncate px-3 pb-2 pt-1 text-[11px] font-bold text-[#cfc5ae]"
+  }, "名前と顔は「人物調書」で明かされます")), !preMain && novelSave && React.createElement(XmasStoryRecord, {
     save: novelSave
   }), React.createElement(XmasCastPanel, {
     no: reached,
@@ -119710,8 +119697,14 @@ const XmasStoryTab = ({
       "data-status": st,
       disabled: !can,
       onClick: () => select(c),
-      className: "mh-xmas-card flex w-full min-h-[56px] items-center gap-2.5 rounded-xl px-2.5 py-2 text-left active:scale-[0.99] disabled:active:scale-100"
-    }, React.createElement("span", {
+      className: `mh-xmas-card relative flex w-full min-h-[56px] items-center gap-2.5 overflow-hidden rounded-xl px-2.5 py-2 text-left ${can ? 'shadow-[0_3px_0_#0c1020] active:translate-y-[2px] active:shadow-[0_1px_0_#0c1020]' : ''}`
+    }, can && React.createElement("span", {
+      "aria-hidden": "true",
+      className: "pointer-events-none absolute bottom-0 right-0 h-[18px] w-[18px]",
+      style: {
+        background: 'linear-gradient(135deg, transparent 0 50%, #f3d494 50% 100%)'
+      }
+    }), React.createElement("span", {
       className: "mh-xmas-medal flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-full leading-none",
       "data-dim": can ? undefined : ''
     }, c.prologue ? React.createElement("b", {
@@ -119748,10 +119741,7 @@ const XmasStoryTab = ({
       size: 16
     }), c.type === 'fight' ? 'クリア' : '読んだ') : st === 'new' ? React.createElement("span", {
       className: "mh-xmas-new rounded px-1.5 py-0.5 text-white"
-    }, "NEW") : can ? React.createElement(ChevronRight, {
-      size: 18,
-      className: "text-amber-200/80"
-    }) : null)));
+    }, "NEW") : null)));
   }))), chapter && React.createElement("div", {
     "data-xmas-story-sheet": chapter.id,
     className: "fixed inset-0 z-[80] flex items-end justify-center bg-black/65 p-3 sm:items-center",
@@ -119950,12 +119940,8 @@ const XmasEventScreen = ({
     className: "mx-auto w-full shrink-0"
   }, React.createElement(ScreenHead, {
     title: React.createElement("span", {
-      className: "flex items-center gap-1"
-    }, React.createElement(XmasHolly, {
-      size: 24
-    }), React.createElement("span", {
       className: "mh-xmas-title whitespace-nowrap"
-    }, "聖夜の名探偵")),
+    }, "聖夜の名探偵"),
     onBack: onBack,
     compact: true,
     note: forced ? '(デバッグ表示・開始前でも見えます)' : ''
@@ -119982,9 +119968,9 @@ const XmasEventScreen = ({
       background: 'radial-gradient(80% 70% at 50% 55%, #0b1733cc 0%, #0b173388 55%, transparent 100%)'
     }
   }, React.createElement("span", {
-    className: "text-[8px] font-black text-amber-100",
+    className: "text-[10px] font-black text-amber-100",
     style: {
-      letterSpacing: '.2em',
+      letterSpacing: '.12em',
       textShadow: '0 1px 3px #000'
     }
   }, "クリスマスイベント"), React.createElement("b", {
@@ -119994,7 +119980,7 @@ const XmasEventScreen = ({
       filter: 'drop-shadow(0 2px 2px #000) drop-shadow(0 0 6px #000a)'
     }
   }, "聖夜の名探偵"), React.createElement("span", {
-    className: "text-[7px] font-bold text-amber-50",
+    className: "whitespace-nowrap text-[10px] font-bold text-amber-50",
     style: {
       textShadow: '0 1px 3px #000'
     }
@@ -120004,8 +119990,12 @@ const XmasEventScreen = ({
     className: "block h-auto w-auto max-w-full max-h-[13vh]"
   })), React.createElement("div", {
     "data-xmas-event-period": true,
-    className: "mh-xmas-ribbon mx-auto mb-1.5 max-w-md px-5 py-0.5 text-center text-[11px] font-black text-amber-50"
-  }, "開催期間 ", xmasEventPeriodText()), React.createElement(ScreenTabs, {
+    className: "mh-xmas-ribbon mx-auto mb-1.5 max-w-md whitespace-nowrap px-5 py-0.5 text-center text-[11px] font-black text-amber-50"
+  }, React.createElement("span", {
+    className: "max-[359px]:hidden"
+  }, "開催期間 ", xmasEventPeriodText()), React.createElement("span", {
+    className: "hidden max-[359px]:inline"
+  }, xmasEventPeriodText(false))), React.createElement(ScreenTabs, {
     items: XMAS_EVENT_TABS,
     value: tab,
     onChange: id => onTab && onTab(id)
