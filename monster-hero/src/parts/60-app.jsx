@@ -26616,7 +26616,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           )}
           {/* PC など広い画面では札と吹き出しが横いっぱいに伸び、題名と「›」が離れていた(API 総点検③)。中身の幅を48remで止める */}
-          <div className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black" style={{backgroundColor:'#000000',paddingLeft:'max(1rem, calc((100% - 48rem) / 2))',paddingRight:'max(1rem, calc((100% - 48rem) / 2))'}}>
+          <div className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black" style={{backgroundColor:'#000000',paddingLeft:'max(1rem, calc(env(safe-area-inset-left) + 0.5rem), calc((100% - 48rem) / 2))',paddingRight:'max(1rem, calc(env(safe-area-inset-right) + 0.5rem), calc((100% - 48rem) / 2))'}}>
             {!cat&&(
               <div className="space-y-3">
                 {tt&&(
@@ -26627,7 +26627,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 )}
                 {HELP_GUIDE.length===0&&<div className="text-center text-[11px] text-slate-500 font-bold py-10 leading-relaxed">ヘルプの内容を読み込めませんでした。<br/>通信環境を確認して、ページを再読み込みしてください。</div>}
                 {withArt.length>0&&(
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {withArt.map(c=>{const [name,sub]=helpSplitTitle(c.title);return(
                       <button key={c.id} type="button" data-help-cat={c.id} onClick={()=>open(c)} className="mhg-tap rounded-2xl border border-slate-700 bg-slate-900" style={{'--tap-mark':c.color}}>
                         <span className="relative block aspect-[16/10] bg-slate-800 overflow-hidden"><img src={HELP_CATEGORY_ART[c.id]} alt="" loading="lazy" draggable={false} className="absolute inset-0 w-full h-full object-cover" style={{objectPosition:'50% 30%'}}/>{hasNew(c)&&<span className="absolute right-1.5 top-1.5">{helpNewBadge}</span>}</span>

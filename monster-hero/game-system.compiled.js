@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 022773ea468de3e6
+// source-sha256: d5e3a20e1f174ecf
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -366836,8 +366836,8 @@ function MonsterHeroGame() {
         className: "flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black",
         style: {
           backgroundColor: '#000000',
-          paddingLeft: 'max(1rem, calc((100% - 48rem) / 2))',
-          paddingRight: 'max(1rem, calc((100% - 48rem) / 2))'
+          paddingLeft: 'max(1rem, calc(env(safe-area-inset-left) + 0.5rem), calc((100% - 48rem) / 2))',
+          paddingRight: 'max(1rem, calc(env(safe-area-inset-right) + 0.5rem), calc((100% - 48rem) / 2))'
         }
       }, !cat && React.createElement("div", {
         className: "space-y-3"
@@ -366854,7 +366854,7 @@ function MonsterHeroGame() {
       }, "みゅあと一緒に、実際に動かして遊び方を覚えられます")), HELP_GUIDE.length === 0 && React.createElement("div", {
         className: "text-center text-[11px] text-slate-500 font-bold py-10 leading-relaxed"
       }, "ヘルプの内容を読み込めませんでした。", React.createElement("br", null), "通信環境を確認して、ページを再読み込みしてください。"), withArt.length > 0 && React.createElement("div", {
-        className: "grid grid-cols-2 gap-2"
+        className: "grid grid-cols-2 sm:grid-cols-4 gap-2"
       }, withArt.map(c => {
         const [name, sub] = helpSplitTitle(c.title);
         return React.createElement("button", {
