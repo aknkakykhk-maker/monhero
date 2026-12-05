@@ -34,6 +34,7 @@ node tools/ctx.js rules 音量       その語に触れている節だけ
 | [`EDGE_REDEPLOY.md`](EDGE_REDEPLOY.md) | ⑪ | Edge Function(assistant-chat)を配り直すとき(送るのは数行。窓口が打つもの) |
 | [`DECISION_LOCKS.md`](DECISION_LOCKS.md) | 台帳 | 台帳の「進め方」に決めごとを足すとき・道具やフックの文を変えるとき(決めごとの錠。検査は `node tools/team/decision-lock-check.js`) |
 | [`REQUEST_TRACKING.md`](REQUEST_TRACKING.md) | 台帳 | 社長の頼みを受けた・部へ頼んだ・報告が来たとき(追跡表 `node tools/ctx.js todo`)。部から止め絵が届いたとき(窓口の止め絵の点検 `node tools/ctx.js still`) |
+| [`PATROL.md`](PATROL.md) | ②③・⑪ | 公開するとき(`node tools/ctx.js ship`)・窓口が見回るとき(`patrol`)・台帳に足すとき(`record` → `ship --ledger`)・会話が「待ち」で止まるのを防ぐ決まり(【報告】の印) |
 
 ## 部署別の手引き(2026-11-11)
 

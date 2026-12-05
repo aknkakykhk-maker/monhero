@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+// モンヒロビートの1曲を「頭から終わりまで」ボットに演奏させ、どこでかくつくかを数で出す(2026-11-28・台帳 r1126-100 ワルキューレのかくつき調べ)。
+// rhythm-frame-perf.js(決めた区間の関数ごとの時間を見る道具)と同じ開き方・同じボット。違いは、曲を通しで測り、
+//   ・1秒ごと: コマの数・33ms超・50ms超・最長、ノーツの密度(その1秒に判定時刻があるノーツ数)、1コマで描いたノーツ数の平均
+//   ・30秒ごと: JS の忙しさ・GC(ガベージコレクション)の時間・上位の関数(CDP プロファイラを30秒ずつ区切る)
+//   ・ヒープ(JS のメモリ)の増え方: 1秒ごとの使用量 → 最小・最大・最後
+//   ・判定のずれ(ボットは時刻ぴったりに押す。ずれは「押してから判定されるまでの遅れ」): 平均・95%・最大、MISS の数
+//   ・曲の時計の進み方(RHYTHM_PERF): 進まなかったコマの割合・1コマで飛んだ最大
+// を出すこと。本物の Supabase へは1件も送らない(偽の Supabase)。保存も新しいセーブの中だけ。
+//
+// 使い方(先に node tools/build.js):
+//   node tools/playbot/rhythm-song-jank-scan.js --song walkure --diff MASTER --cpu 4
+//   --out <file.json>   結果を JSON で書く(前後の表を作るとき)
+//   --root <フォルダ>   別の作業場所(git worktree)のゲームを測る(直す前の版を測るとき)
+//   --landscape 1       横(844x390)で測る。既定は縦(390x844・社長の iPhone の持ち方)
+//   --to <ms>           途中で止める(試し用)
+//   --alloc 1           どこでメモリを作っているか(CDP のヒープのサンプリング)の上位も出す。少し重くなるので前後の比べには使わない
+//   --lines <関数名>    その関数の中で時間を食っている行(compiled の行番号)を出す
+//   --dense <ms>        いちばんノーツの密な区間(その長さ)だけ測る(from・to を自動で決める)
+//   --from <ms>         その時刻から測る(曲の頭からボットが叩き、測るのは from〜to だけ)
+//   --ls '{"k":"v"}'    測る前に localStorage へ入れる(値は文字のまま)
+//   見た目の計算(スタイル・配置)の時間も出す(CDP Performance.getMetrics の RecalcStyleDuration・LayoutDuration)
+//   --draw webgl        ノーツを WebGL で描く(iPhone は GPU があるので自動でこちら。手元は GPU が無いので既定は 2D)
+const path = require('path'), fs = require('fs');
+const ROOT_DEFAULT = path.resolve(__dirname, '../../..');
+const arg = (name, fallback = null) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : fallback; };
+const ROOT = path.resolve(arg('root', ROOT_DEFAULT));
+const SONG = arg('song', 'walkure'), DIFF = arg('diff', 'MASTER'), CPU = Number(arg('cpu', 4));
+const LINES = arg('lines', ''), DRAW = arg('draw', ''), ALLOC = arg('alloc', '0') === '1';
+const LAND = arg('landscape', '0') === '1', OUT = arg('out', ''), DENSE = Number(arg('dense', 0)) || 0;
+let TO = Number(arg('to', 0)) || 0, FROM = Number(arg('from', 0)) || 0;
+// --ls '{"キー":"値"}' … 測る前に localStorage へ入れる(設定の前後を比べる・2026-11-28 r1128-071)
+// --set '{"judgmentTextDisplay":false}' … 演奏の設定(mh_rhythm_settings_v1)の一部だけ変える(比べるとき用)
+// --bot 0 … ボットに押させない(全部ミス。押したときだけ走る処理を外して比べる)
+const BOT = arg('bot', '1') !== '0';
+// --inval 1 … 測る区間の頭の5秒だけ、スタイルを計算し直させた書き換え(要素・属性)をブラウザの記録(トレース)から数えて上位を出す
+const INVAL = arg('inval', '0') === '1';
+const SET = (() => { try { const v = JSON.parse(arg('set', '{}')); return v && typeof v === 'object' ? v : {}; } catch { return {}; } })();
+const LS = (() => { try { const v = JSON.parse(arg('ls', '{}')); return v && typeof v === 'object' ? v : {}; } catch { return {}; } })();
+const W = LAND ? 844 : 390, H = LAND ? 390 : 844;
+const req = (m) => { try { return require(path.join(ROOT_DEFAULT, 'tools/node_modules', m)); } catch { return require(m); } };
+const { chromium } = req('playwright');
+const { createFakeSupabase } = require(path.join(ROOT_DEFAULT, 'tools/playbot/lib/fake-supabase.js'));
+const { installPlayer } = require(path.join(ROOT_DEFAULT, 'tools/playbot/scenarios/rhythm.js'));
+const { touchInputSource } = require(path.join(ROOT_DEFAULT, 'tools/playbot/lib/touch-input.js'));
+
+const seed = (songId) => `(() => {
+  const put = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v)); };
+  put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true);
+  put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
+  put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
+  put('mh_rhythm_hell_story_seen_v1', true);
+  put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
+  put('mh_rhythm_owned_songs_v1', [${JSON.stringify(songId)}]);
+  localStorage.setItem('mh_rhythm_perf_v1', '1');
+  ${Object.keys(SET).length ? `try { const k = 'mh_rhythm_settings_v1'; const cur = JSON.parse(localStorage.getItem(k) || '{}') || {}; localStorage.setItem(k, JSON.stringify({ ...cur, ...${JSON.stringify(SET)} })); } catch (e) {}` : ''}
+  ${Object.entries(LS).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(String(v))});`).join(' ')}
+  ${DRAW ? `localStorage.setItem('mh_rhythm_canvas_v1', ${JSON.stringify(DRAW)});` : ''}
+  put('mh_rhythm_best_v1', { ${JSON.stringify(songId)}: Object.fromEntries(['EASY','NORMAL','HARD','EXPERT','MASTER'].map(d => [d, { bestScore: 900000, maxCombo: 10, played: true, clear: true }])) });
+})()`;
+const mime = f => ({ '.js': 'application/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' })[path.extname(f)] || 'application/octet-stream';
+const pct = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : 0;
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info', '--js-flags=--expose-gc', ...(arg('gpu', '0') === '1' ? ['--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=vulkan', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--disable-gpu-driver-bug-workarounds'] : [])] });
+  const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(arg('dsf', 2)), hasTouch: true, isMobile: true });
+  const sb = createFakeSupabase();
+  await context.route('**/*', async (route) => {
+    const r = route.request(), u = r.url();
+    const m = u.match(/^https:\/\/sky\.test\/(.*)$/);
+    if (m) {
+      const f = path.join(ROOT, decodeURIComponent(m[1].split('?')[0]));
+      if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });
+      return route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': mime(f), 'access-control-allow-origin': '*' } });
+    }
+    if (/supabase\.co/.test(u)) {
+      if (r.method() === 'POST' && /\/rest\/v1\/(rhythm_play_logs|rhythm_touch_diagnostics)/.test(u)) return route.fulfill({ status: 400, headers: { 'content-type': 'application/json' }, body: '{"code":"23514"}' });
+      return sb.handle(route);
+    }
+    return route.abort();
+  });
+  await context.addInitScript(() => { window.__mhSupabaseStubbed = true; });
+  // 音を広げた(decodeAudioData)時刻を控える。長い曲(8分超)は演奏中も約20秒ごとに次の区切りを広げるので、その前後のコマを別に数える
+  await context.addInitScript(() => {
+    window.__dec = []; const P = (window.BaseAudioContext || window.AudioContext).prototype, orig = P.decodeAudioData;
+    P.decodeAudioData = function (buf, ok, ng) { const t0 = performance.now(), bytes = buf ? buf.byteLength : 0; const p = orig.call(this, buf, ok, ng);
+      const mark = () => { const s = window.__mhTestHooks?.rhythmSongMs?.(); window.__dec.push({ t0, t1: performance.now(), song: s == null ? null : Math.round(s), bytes }); };
+      if (p && p.then) p.then(mark, mark); return p; };
+  });
+  // --noraster 1 … 絵を描く命令(2D の板・WebGL)を空にする。GPU が描く端末(iPhone)での「CPU 側だけの重さ」を見るため
+  // --count 1 … 1コマあたりの描く命令の数を数える(GPU の仕事の目安)
+  const NORASTER = arg('noraster', '0') === '1', COUNT = arg('count', '0') === '1';
+  if (NORASTER || COUNT) await context.addInitScript(`(() => {
+    const NR = ${NORASTER}, C = window.__dc = { d2: 0, gl: 0, frames: 0, area: 0 };
+    const p2 = CanvasRenderingContext2D.prototype;
+    ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'fillText', 'strokeText'].forEach(k => { const o = p2[k]; p2[k] = function () { C.d2++; if (k === 'drawImage' && arguments.length >= 5) { const n = arguments.length; C.area += Math.abs(arguments[n - 2] * arguments[n - 1]); } if (NR && this.canvas && this.canvas.isConnected) return; return o.apply(this, arguments); }; });
+    [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(G => { if (!G) return; ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'].forEach(k => { const o = G.prototype[k]; if (!o) return; G.prototype[k] = function () { C.gl++; if (NR) return; return o.apply(this, arguments); }; }); });
+    const loop = () => { C.frames++; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  })()`);
+  await context.addInitScript(seed(SONG));
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+  await page.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 120000 });
+  const clickText = (re) => page.evaluate((p) => { const b = [...document.querySelectorAll('button,summary')].find(x => new RegExp(p).test(x.textContent)); if (b) b.click(); return !!b; }, re);
+  const pointerDown = (sel) => page.evaluate((s) => { const b = s.aria ? document.querySelector(`button[aria-label="${s.aria}"]`) : [...document.querySelectorAll('button')].find(x => x.textContent.includes(s.text)); if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return !!b; }, sel);
+  const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
+  await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 120000 }).catch(() => {});
+  await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
+  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 60000 });
+  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+  await closeDialogs(12);
+  await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2500); await closeDialogs(6);
+  await clickText('ソロライブ'); await page.waitForTimeout(2500); await closeDialogs(3);
+
+  await page.waitForTimeout(2500);
+  // 一覧を上から下まで送って、行の絵を全部読ませる
+  await page.evaluate(async () => { const sc = [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 200 && e.querySelector('[data-rhythm-song-row]'))[0]; if (!sc) return; for (let y = 0; y <= sc.scrollHeight; y += 300) { sc.scrollTop = y; await new Promise(r => setTimeout(r, 120)); } sc.scrollTop = 0; });
+  await page.waitForTimeout(2500);
+  const r = await page.evaluate(() => { const rows = [...document.querySelectorAll('[data-rhythm-song-row] img')]; const seen = new Map(); rows.forEach(i => seen.set(i.currentSrc || i.src, [i.naturalWidth, i.naturalHeight, Math.round(i.getBoundingClientRect().width)])); let px = 0; seen.forEach(([w, h]) => { px += w * h; }); const all = [...document.images]; const allSeen = new Map(); all.forEach(i => allSeen.set(i.currentSrc || i.src, i.naturalWidth * i.naturalHeight)); let allPx = 0; allSeen.forEach(v => { allPx += v; }); return { rows: document.querySelectorAll('[data-rhythm-song-row]').length, rowImgs: rows.length, uniq: seen.size, decodedMB: Math.round(px * 4 / 1048576 * 10) / 10, sample: [...seen.values()].slice(0, 3), failed: rows.filter(i => !i.naturalWidth).length, thumbs: [...seen.keys()].filter(k => /song-art-thumbs/.test(k)).length, names: [...seen.keys()].map(k => k.split('?')[0].split('/').pop()), allImagesMB: Math.round(allPx * 4 / 1048576 * 10) / 10 }; });
+  console.log(JSON.stringify(r));
+  if (arg('shot', '')) await page.screenshot({ path: arg('shot', '') });
+  await browser.close();
+})();
