@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: e054f2499aebdec0
+// source-sha256: b697af5f6d5d8a44
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -23368,7 +23368,7 @@ const MarketProductCard = ({
           onCard();
         }
       } : undefined,
-      className: `relative flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left ${onCard ? 'cursor-pointer active:scale-[.98]' : ''} ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'bg-slate-900 border-white/10'}`
+      className: `relative flex min-w-0 items-center gap-2.5 rounded-2xl border p-2 text-left ${onCard ? 'cursor-pointer active:scale-[.98]' : ''} ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'mh-market-card-face'}`
     }), ribbon && React.createElement("span", {
       "data-market-ribbon": true,
       className: "pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow"
@@ -23411,7 +23411,7 @@ const MarketProductCard = ({
         color: '#f87171',
         opacity: 1
       } : undefined,
-      className: `mh-button flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black ${lacking ? 'bg-slate-800' : disabled || !canBuy ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-black active:scale-95'}`
+      className: `mh-button flex min-h-[44px] max-w-full items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black max-[359px]:px-1.5 max-[359px]:text-[11px] ${lacking ? 'bg-slate-800' : disabled || !canBuy ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-black mh-market-buybtn'}`
     }, usesCardPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
       "aria-hidden": "true"
     }, "🃏"), React.createElement("span", null, item.cost.toLocaleString())) : usesBeatPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
@@ -23437,7 +23437,7 @@ const MarketProductCard = ({
   return React.createElement("div", _extends({
     "data-market-card": true
   }, dataAttrs || {}, {
-    className: `relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'bg-slate-900 border-white/10'}`
+    className: `relative rounded-2xl border p-2 flex flex-col items-center gap-1 ${owned ? 'bg-emerald-900/30 border-emerald-500/60' : comingSoon ? 'bg-slate-900/60 border-white/10' : 'mh-market-card-face'}`
   }), ribbon && React.createElement("span", {
     "data-market-ribbon": true,
     className: "pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-amber-400 px-1.5 py-[1px] text-[9px] font-black leading-tight text-slate-900 shadow"
@@ -23492,7 +23492,7 @@ const MarketProductCard = ({
     onClick: onBuy,
     disabled: disabled || !canBuy,
     "aria-label": `${item.name}${disabled ? '（デバッグのため購入不可）' : `を${priceLabel}で${usesHeroProof || usesHeroProofShard || usesBeatPoint || usesCardPoint ? '交換' : '購入'}`}`,
-    className: `mh-button mh-button-primary text-[11px] font-black px-2 min-h-[44px] w-full max-w-full rounded-xl flex items-center justify-center gap-1 whitespace-nowrap ${disabled || !canBuy ? 'bg-slate-800 text-slate-500' : usesCardPoint ? 'bg-orange-500 text-white active:scale-95' : usesBeatPoint ? 'bg-violet-500 text-white active:scale-95' : usesPsyche ? 'bg-fuchsia-600 text-white active:scale-95' : 'bg-amber-500 text-black active:scale-95'}`
+    className: `mh-button mh-button-primary text-[11px] font-black px-2 min-h-[44px] w-full max-w-full rounded-xl flex items-center justify-center gap-1 whitespace-nowrap ${disabled || !canBuy ? 'bg-slate-800 text-slate-500' : usesCardPoint ? 'bg-orange-500 text-white active:scale-95' : usesBeatPoint ? 'bg-violet-500 text-white active:scale-95' : usesPsyche ? 'bg-fuchsia-600 text-white mh-market-buybtn psyche' : 'bg-amber-500 text-black mh-market-buybtn'}`
   }, usesCardPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
     "aria-hidden": "true"
   }, "🃏"), React.createElement("span", null, item.cost.toLocaleString())) : usesBeatPoint ? React.createElement(React.Fragment, null, React.createElement("span", {
@@ -23669,30 +23669,26 @@ const assistantMarketPerkToday = () => {
 };
 const MarketBalanceBar = ({
   balances
-}) => React.createElement("div", {
+}) => React.createElement(PlaceHero, {
+  src: "images/home/market-scene.webp",
+  pos: "50% 64%",
+  className: "band w-full max-w-md mx-auto",
+  "data-market-band": true
+}, React.createElement("div", {
   "data-market-balances": true,
-  className: `mb-2 shrink-0 grid gap-2 ${balances.length >= 3 ? 'grid-cols-3' : balances.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`
+  className: "mhp-hero-plate wood"
 }, balances.map(({
   currency,
   value
 }) => {
   const meta = MARKET_CURRENCY_META[currency];
-  const one = balances.length === 1;
-  return React.createElement("div", {
+  return React.createElement("span", {
     key: currency,
-    "data-market-balance": currency,
-    className: `flex items-center justify-center rounded-2xl border ${one ? 'flex-row-reverse gap-2 py-1.5' : 'flex-col py-2'} ${meta.bar}`
-  }, React.createElement("div", {
-    className: "flex items-baseline gap-1"
-  }, React.createElement("span", {
-    "aria-hidden": "true",
-    className: "text-[11px]"
-  }, meta.emoji), React.createElement("span", {
-    className: "font-mono text-base font-black"
-  }, Math.max(0, Math.floor(Number(value) || 0)).toLocaleString())), React.createElement("span", {
-    className: "text-[10px] font-bold leading-tight text-slate-400"
-  }, meta.have));
-}));
+    "data-market-balance": currency
+  }, React.createElement("span", null, balances.length === 1 ? meta.have : meta.label.replace(/^虹の/, '')), React.createElement("span", {
+    "aria-hidden": "true"
+  }, meta.emoji), React.createElement("b", null, Math.max(0, Math.floor(Number(value) || 0)).toLocaleString()));
+})));
 const MarketNotice = ({
   tone = 'error',
   children,
@@ -72861,6 +72857,12 @@ const PLACE_ROOM_CSS = `
     .mhp-hero.band .mhp-hero-plate { position: static; }
   }
   /* 神殿の中の一覧の札(2026-12-06 r1206-003): ふちを石の色に・地を少し温かい暗さに。選んだ札は黄(決まり §6) */
+  /* マーケットの中の札(2026-12-06 r1206-003): 所持の札は屋台の木の色・札のふちを木の色に・地を少し温かい暗さに。買うボタンは板(下のべた影・押すと沈む) */
+  .mhp-hero-plate.wood { border-color: #f3d3a4; background: #d9a566; color: #2b1605; box-shadow: 0 3px 0 #5d3713; }
+  .mh-market-card-face { border-color: rgba(243, 211, 164, .32); background: #1c1714; }
+  .mh-market-buybtn { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #92400e; transition: transform 60ms ease-out, box-shadow 60ms ease-out; }
+  .mh-market-buybtn.psyche { box-shadow: inset 0 -2px 0 #0000001f, 0 3px 0 #701a75; }
+  .mh-market-buybtn:enabled:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 #0000001f, 0 1px 0 #92400e; }
   .mh-temple-card { border-color: rgba(233, 223, 195, .38); background: #19171f; }
   .mh-temple-card.is-on,
   .mh-temple-card[aria-pressed="true"] { border-color: #fde047; background: #2a2618; }
@@ -78497,11 +78499,8 @@ function BreederMarketScreen({
     emoji: "🛒",
     lines: ['まだ商品がありません']
   }) : React.createElement(React.Fragment, null, React.createElement("div", {
-    "data-market-row-hint": true,
-    className: "mb-2 rounded-xl border border-cyan-400/30 bg-cyan-950/40 px-3 py-1.5 text-[11px] font-black text-slate-200"
-  }, "品を押すと詳しく見られます。ダイヤが足りない品は値段が赤"), React.createElement("div", {
     "data-market-row-grid": true,
-    className: "grid grid-cols-2 gap-2 pb-4 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1"
+    className: "grid grid-cols-2 gap-2 pb-4 max-[359px]:grid-cols-1 min-[900px]:grid-cols-3 [@media(orientation:landscape)_and_(max-width:760px)]:grid-cols-1"
   }, diamondItems.map(item => renderMarketItem(item, {
     row: true
   })))))), marketSection === 'breeder' && React.createElement(React.Fragment, null, renderSectionTabs('breeder'), React.createElement("div", {
