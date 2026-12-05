@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: f197a3e7ee393a05
+// source-sha256: e5f9e6392053445e
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -240439,7 +240439,7 @@ function MonsucBracket({
     "data-msc-quick": true,
     disabled: !canSkip,
     onClick: () => canSkip && onResultOnly()
-  }, "⏩ 結果だけ見る", canSkip ? React.createElement("small", {
+  }, "結果だけ見る", canSkip ? React.createElement("small", {
     className: "msc-qsub"
   }, "1度優勝したので使えます") : React.createElement("small", {
     className: "msc-qsub",
@@ -240448,7 +240448,7 @@ function MonsucBracket({
     className: "msc-btn",
     "data-msc-go": true,
     onClick: onFight
-  }, "⚔ 試合へ ▶")));
+  }, "試合へ ▶")));
 }
 function MonsucBattleCard({
   suc,
@@ -240701,14 +240701,14 @@ function MonsucBattleCard({
     "data-msc-quick": true,
     disabled: !canSkip,
     onClick: () => canSkip && onResultOnly()
-  }, "⏩ 結果だけ見る", canSkip ? null : React.createElement("small", {
+  }, "結果だけ見る", canSkip ? null : React.createElement("small", {
     className: "msc-qsub",
     "data-msc-quick-why": true
   }, "1度優勝すると使えます")), React.createElement("button", {
     className: "msc-btn",
     "data-msc-ready": true,
     onClick: onReady
-  }, "⚔ 試合へ ▶")));
+  }, "試合へ ▶")));
 }
 function MonsucCutin({
   s,
@@ -246380,7 +246380,7 @@ function MonsucFuseSheet({
     }
   }, React.createElement("p", {
     className: "text-[16px] font-black"
-  }, "🧬 合体する"), show ? React.createElement(MonsucFuseShow, {
+  }, "合体する"), show ? React.createElement(MonsucFuseShow, {
     a: show.a,
     b: show.b,
     child: show.child,
@@ -246587,19 +246587,20 @@ function MonsucFuseSheet({
       gridTemplateColumns: '1fr 2fr'
     },
     "data-monsuc-fuse-foot": true
-  }, React.createElement("button", {
-    type: "button",
+  }, React.createElement(PlateButton, {
+    thin: true,
     onClick: onClose,
     "data-mhl-sheet-close": true,
-    className: "min-h-[48px] w-full text-center rounded-xl bg-slate-700 text-[13px] font-black"
-  }, "キャンセル"), React.createElement("button", {
-    type: "button",
+    style: {
+      minHeight: 48
+    }
+  }, "キャンセル"), React.createElement(PlateButton, {
+    tone: sure ? 'danger' : 'orange',
     onClick: go,
     disabled: !ready || busy,
     "data-monsuc-fuse-go": sure,
-    "data-monsuc-fuse-ready": ready ? 1 : 0,
-    className: `disabled:opacity-50 min-h-[56px] w-full text-center rounded-xl text-[16px] font-black ${sure ? 'bg-rose-500 text-white' : 'bg-fuchsia-500 text-white'}`
-  }, busy ? '合体しています…' : sure ? '本当に合体する' : '🧬 合体する')) : !done && React.createElement("button", {
+    "data-monsuc-fuse-ready": ready ? 1 : 0
+  }, busy ? '合体しています…' : sure ? '本当に合体する' : '合体する')) : !done && React.createElement("button", {
     type: "button",
     onClick: onClose,
     "data-mhl-sheet-close": true,
@@ -263020,6 +263021,20 @@ const MSX_CSS = `
 .msx.msx button.go:not(.mhg-plate):disabled,.msx.msx button.go.off:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate):disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);opacity:1;cursor:default}
 .msx.msx button.go:not(.mhg-plate):disabled::before,.msx.msx button.go.off:not(.mhg-plate)::before,button.msx-btn.msx-btn.go:not(.mhg-plate):disabled::before{opacity:.1}
 @media (max-width:359px){.msx.msx button.go:not(.mhg-plate),button.msx-btn.msx-btn.go:not(.mhg-plate){padding:0 6px;font-size:13px}}
+/* 束8(r1206-011・ui-rules §3-2): 大会の「結果だけ見る / 試合へ」(桃→橙の丸い帯・黄の丸)と、負けたときの「砂時計でやり直す」(横のぼかしの札)を板に。
+   主(試合へ・時渡りの砂時計)は .go と同じ橙の厚い板、副(結果だけ見る・虹の砂時計・あきらめる)は薄い板。押すと沈む。字・押した先は変えない */
+.msc-btn.msc-btn.msc-btn{--pl-face:#fdba74;--pl-face2:#f97316;--pl-edge:#ffe3c2;--pl-under:#8a3206;--pl-ink:#3b1503;position:relative;border:2px solid var(--pl-edge);border-radius:12px;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);box-shadow:0 4px 0 var(--pl-under);margin-bottom:4px;min-height:48px}
+.msc-btn.msc-btn.msc-btn.y,.msc-btn.msc-btn.msc-btn.g{--pl-face:#2a3350;--pl-face2:#222a44;--pl-edge:#55618a;--pl-under:#0c1020;--pl-ink:#eef2ff;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);border-width:1px;box-shadow:0 2px 0 var(--pl-under);margin-bottom:2px}
+.msc-btn.msc-btn.msc-btn.y .msc-qsub{color:#cbd5e1}
+.msc-btn.msc-btn.msc-btn:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl-under)}
+.msc-btn.msc-btn.msc-btn.y:enabled:active,.msc-btn.msc-btn.msc-btn.g:enabled:active{transform:translateY(2px);box-shadow:0 0 0 var(--pl-under)}
+.msc-btn.msc-btn.msc-btn:disabled,.msc-btn.msc-btn.msc-btn.y:disabled{--pl-face:#333b50;--pl-face2:#2b3245;--pl-edge:#4c5670;--pl-under:#141927;--pl-ink:#cbd5e1;background:linear-gradient(180deg,var(--pl-face) 0 54%,var(--pl-face2) 54% 100%);color:var(--pl-ink);opacity:1;box-shadow:0 2px 0 var(--pl-under)}
+.msc-pick.msc-pick.msc-pick{position:relative;border:1px solid #55618a;background:linear-gradient(180deg,#2a3350 0 54%,#222a44 54% 100%);box-shadow:0 2px 0 #0c1020;margin-bottom:2px}
+.msc-pick.msc-pick.msc-pick.sand{border:2px solid #ffe3c2;background:linear-gradient(180deg,#fdba74 0 54%,#f97316 54% 100%);color:#3b1503;box-shadow:0 4px 0 #8a3206;margin-bottom:4px}
+.msc-pick.msc-pick.msc-pick.sand .n{background:rgba(59,21,3,.18)}
+.msc-pick.msc-pick.msc-pick:enabled:active{transform:translateY(2px);box-shadow:0 0 0 #0c1020}
+.msc-pick.msc-pick.msc-pick.sand:enabled:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3206}
+.msc-pick.msc-pick.msc-pick:disabled{border:1px solid #4c5670;background:linear-gradient(180deg,#333b50 0 54%,#2b3245 54% 100%);color:#cbd5e1;box-shadow:0 2px 0 #141927}
 `;
 const MSX_KEYS = Object.freeze({
   run: 'mh_monsuc_run_v1',
