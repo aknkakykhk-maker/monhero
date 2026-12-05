@@ -53,6 +53,9 @@ const screen = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-screen
 const seqPart = (() => { const a = screen.indexOf('const XMAS_NOVEL_SE_ROTATE'); const b = screen.indexOf('\n});', screen.indexOf('const XMAS_NOVEL_SE_SEQ')); return a >= 0 && b > a ? screen.slice(a, b) : ''; })();
 const seqFiles = [...new Set([...seqPart.matchAll(/'F\.([a-z0-9-]+)'/g)].map((m) => m[1]))];
 seqFiles.forEach((id) => need.add(id));
+// 文に合わせて1回鳴らす表(XMAS_NOVEL_SE_ROW)が名指しする録音も使っている物に数える(r1205-055 の入れ替え)
+const rowPart = (() => { const a = screen.indexOf('const XMAS_NOVEL_SE_ROW ='); const b = screen.indexOf('\n});', a); return a >= 0 && b > a ? screen.slice(a, b) : ''; })();
+[...rowPart.matchAll(/'F\.([a-z0-9-]+)'/g)].forEach((m) => need.add(m[1]));
 // 振り子の録音(79-xmas-novel-se.jsx の XMAS_NOVEL_CLOCK_FILES)も使っている物に数える
 const seSrc = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/79-xmas-novel-se.jsx'), 'utf8');
 const clockPart = (seSrc.match(/const XMAS_NOVEL_CLOCK_FILES = [^\n]*/) || [''])[0];

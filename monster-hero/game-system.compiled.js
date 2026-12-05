@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 6d4d6df5f64e509c
+// source-sha256: 13d11c1c76aac695
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -8836,6 +8836,9 @@ const Audio_ = (() => {
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": "633ed0ee2501",
     "audio/bgm-nnrt.mp3": "994de1aad060",
     "audio/bgm-nothing-without-you.mp3": "4cb261cf1cd9",
+    "audio/bgm-nv-forgotten-tombs.mp3": "ad90fb6471d5",
+    "audio/bgm-nv-insistent.mp3": "ebf1849e1325",
+    "audio/bgm-nv-snowfall.mp3": "89c98c7275d8",
     "audio/bgm-only-my-railgun.mp3": "62fb741fe3f1",
     "audio/bgm-pandora-boss-beat.mp3": "b70636c619b2",
     "audio/bgm-pandora-boss-remix.mp3": "0faa4d713fdc",
@@ -8883,6 +8886,8 @@ const Audio_ = (() => {
     "audio/bgm-wrath-of-the-thorn-king.mp3": "d1ea326a4ee2",
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
     "audio/jingle-victory.mp3": "689c9715a824",
+    "audio/nv-amb-fire.mp3": "ad05c212e8ac",
+    "audio/nv-amb-wind-soft.mp3": "9a3dd5b5665d",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-raid-bell.mp3": "e8fef734cfde",
     "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
@@ -8906,6 +8911,7 @@ const Audio_ = (() => {
     "audio/se-xmas-door-slam-far.mp3": "8fa2274b94ed",
     "audio/se-xmas-fall-heavy.mp3": "12b9e9b365ad",
     "audio/se-xmas-glass-break.mp3": "0ed694ed6846",
+    "audio/se-xmas-heartbeat-slow.mp3": "3c94c9fc8353",
     "audio/se-xmas-knock-heavy-1.mp3": "a1a1915c80f5",
     "audio/se-xmas-knock-heavy-2.mp3": "e03178e21240",
     "audio/se-xmas-knock-wood-1.mp3": "44a832b34110",
@@ -8916,8 +8922,11 @@ const Audio_ = (() => {
     "audio/se-xmas-memory-in.mp3": "cafd52ea05fc",
     "audio/se-xmas-novel-laugh.mp3": "3d471d7fc744",
     "audio/se-xmas-scream-distant.mp3": "bd1155aab31e",
+    "audio/se-xmas-steps-snow.mp3": "cecfda1716f1",
+    "audio/se-xmas-steps-wood-stairs.mp3": "ad14d2ba34a5",
     "audio/se-xmas-swell-reverse.mp3": "cbe822989d65",
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
+    "audio/se-xmas-wind-whistle.mp3": "9866200bea3e",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1"
   };
   const audioUrlWithKey = url => {
@@ -12389,7 +12398,14 @@ const Audio_ = (() => {
         kitchen: ['room', 'drip-'],
         snowCalm: ['wind-', 'gale-', 'avalanche-'],
         corridor: ['room-', 'floor'],
-        corridorNight: ['room-', 'storm', 'floor', 'roof-']
+        corridorNight: ['room-', 'storm', 'floor', 'roof-'],
+        hallWarm: ['rec:fire'],
+        hallWarmClock: ['clock', 'rec:fire-'],
+        snowMorning: ['rec:windSoft']
+      };
+      const NV_AMB_REC = {
+        fire: 'audio/nv-amb-fire.mp3',
+        windSoft: 'audio/nv-amb-wind-soft.mp3'
       };
       const layers = NV_AMB_LAYERS[kind] || [];
       let gc = null;
@@ -12420,6 +12436,18 @@ const Audio_ = (() => {
       layers.forEach(nameIn => {
         const name = nameIn.replace(/-$/, '');
         const out = layerOut(nameIn);
+        if (/^rec:/.test(name)) {
+          const src = NV_AMB_REC[name.slice(4)];
+          if (src) loadBuffer(src).then(buf => {
+            if (nvAmb !== me || !buf || !enabled) return;
+            const p = new Tone.Player(buf);
+            p.loop = true;
+            p.connect(out);
+            nodes.push(p);
+            p.start(undefined, Math.random() * Math.max(0, (buf.duration || 0) - 1));
+          }).catch(() => {});
+          return;
+        }
         if (name === 'wind' || name === 'blizzard' || name === 'room') {
           const n = new Tone.Noise(name === 'room' ? 'brown' : 'pink');
           n.volume.value = name === 'blizzard' ? 4 : name === 'wind' ? 1 : 2;
@@ -188204,7 +188232,12 @@ const XMAS_NOVEL_SE_ROW = Object.freeze({
   '1-O-19': ['winding', 2],
   '12-2-9': ['lock'],
   '12-3-6': ['knock', 3],
-  '12-5-3': ['glassKnock', 3]
+  '12-5-3': ['glassKnock', 3],
+  '1-2-8f': ['F.steps-wood-stairs'],
+  '1-2-8g': ['F.wind-whistle'],
+  '3-1-2b': ['F.door-creak'],
+  '3-1-6': ['F.steps-snow'],
+  '3-1-4': ['F.heartbeat-slow']
 });
 const xmasNovelKnockKind = text => {
   const x = String(text || '');
@@ -188442,6 +188475,47 @@ const xmasNovelRowSe = (kindIn, times, row) => {
     if (at <= 0) xmasNovelSeHit(kind);else xmasNovelSeTimers.push(setTimeout(() => xmasNovelSeHit(kind), at));
   }
 };
+const XMAS_NOVEL_SOUND_TRY = Object.freeze({
+  'C1-2': {
+    amb: 'hallWarm',
+    bgm: 'nv_snowfall'
+  },
+  'C3-1': {
+    amb: 'snowMorning',
+    bgm: 'silence',
+    shift: [['3-1-4', 'nv_forgotten_tombs']]
+  },
+  'C7-1': {
+    amb: 'hallWarm',
+    bgm: 'silence',
+    shift: [['7-1-5a', 'nv_insistent'], ['7-1-13a', 'silence']]
+  }
+});
+const XMAS_NOVEL_EXTRA_TRACKS = Object.freeze([{
+  id: 'nv_snowfall',
+  name: 'Snowfall',
+  creator: 'kistol (CC0)',
+  src: 'audio/bgm-nv-snowfall.mp3',
+  gain: 1,
+  loop: true
+}, {
+  id: 'nv_forgotten_tombs',
+  name: 'Forgotten Tombs',
+  creator: 'halafi (CC0)',
+  src: 'audio/bgm-nv-forgotten-tombs.mp3',
+  gain: 1,
+  loop: true
+}, {
+  id: 'nv_insistent',
+  name: 'Insistent',
+  creator: 'yd (CC0)',
+  src: 'audio/bgm-nv-insistent.mp3',
+  gain: 1,
+  loop: true
+}]);
+if (typeof BGM_TRACK_BY_ID !== 'undefined') XMAS_NOVEL_EXTRA_TRACKS.forEach(t => {
+  if (!BGM_TRACK_BY_ID[t.id]) BGM_TRACK_BY_ID[t.id] = t;
+});
 const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({
   'C1-5': 'hearth',
   'C1-1': 'snowCalm',
@@ -188453,6 +188527,7 @@ const XMAS_NOVEL_AMBIENT_SCENE = Object.freeze({
 });
 const xmasNovelAmbientOf = (scene, bgName) => {
   if (!scene || scene.outside) return 'none';
+  if (XMAS_NOVEL_SOUND_TRY[scene.id] && XMAS_NOVEL_SOUND_TRY[scene.id].amb) return XMAS_NOVEL_SOUND_TRY[scene.id].amb;
   if (Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_SCENE, scene.id)) return XMAS_NOVEL_AMBIENT_SCENE[scene.id];
   const bg = String(bgName || scene.bg || '');
   if (!bg || /助手たち|monhero_/.test(bg)) return 'none';
@@ -188492,13 +188567,15 @@ const xmasNovelClockAt = (scene, idx, bgName) => {
 const XMAS_NOVEL_AMBIENT_WITH_CLOCK = Object.freeze({
   hall: 'hallClock',
   hallNight: 'hallNightClock',
-  hearth: 'hearthClock'
+  hearth: 'hearthClock',
+  hallWarm: 'hallWarmClock'
 });
 const XMAS_NOVEL_AMBIENT_NO_CLOCK = Object.freeze({
   clock: 'none',
   hallClock: 'hall',
   hallNightClock: 'hallNight',
-  hearthClock: 'hearth'
+  hearthClock: 'hearth',
+  hallWarmClock: 'hallWarm'
 });
 const xmasNovelSetAmbient = kind => {
   try {
@@ -188717,11 +188794,12 @@ const XMAS_NOVEL_VOCAL_BGM = Object.freeze({
 const xmasNovelBgmAt = (scene, idx) => {
   if (!scene) return '';
   if (!xmasNovelBgmCued(scene)) return 'silence';
-  const fixed = Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
-  let key = fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : scene.bgm || '';
+  const tr = XMAS_NOVEL_SOUND_TRY[scene.id] && XMAS_NOVEL_SOUND_TRY[scene.id].bgm ? XMAS_NOVEL_SOUND_TRY[scene.id] : null;
+  const fixed = !!tr || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_BGM_SCENE, scene.id);
+  let key = tr ? tr.bgm : fixed ? XMAS_NOVEL_BGM_SCENE[scene.id] : scene.bgm || '';
   const rows = Array.isArray(scene.rows) ? scene.rows : [];
   const at = Number.isFinite(idx) ? idx : 0;
-  const shifts = XMAS_NOVEL_BGM_SHIFT[scene.id] || [];
+  const shifts = tr && tr.shift || XMAS_NOVEL_BGM_SHIFT[scene.id] || [];
   for (let i = 0; i <= at && i < rows.length; i += 1) {
     const r = rows[i];
     if (!fixed && r && r.bgm) key = r.bgm;

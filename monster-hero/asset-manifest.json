@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "1b2476a17f0b",
-  "packs": {"beat":{"bytes":369306559,"count":269},"battle":{"bytes":411624650,"count":2168},"card":{"bytes":38085297,"count":1046},"all":{"bytes":819016506,"count":3483},"core":{"bytes":30791956,"count":25}},
+  "id": "1b1208f5760c",
+  "packs": {"beat":{"bytes":369306559,"count":269},"battle":{"bytes":419465120,"count":2177},"card":{"bytes":38085297,"count":1046},"all":{"bytes":826856976,"count":3492},"core":{"bytes":30794577,"count":25}},
   "files": {
     "audio/bgm-4u-hitasura.mp3": {"v":"f4fb42472438","size":1446380,"pack":"beat"},
     "audio/bgm-against-my-own-shadow.mp3": {"v":"b43d691d4773","size":2833344,"pack":"beat"},
@@ -95,6 +95,9 @@
     "audio/bgm-mou-hitotsu-no-sekai-e.mp3": {"v":"633ed0ee2501","size":2723760,"pack":"beat"},
     "audio/bgm-nnrt.mp3": {"v":"994de1aad060","size":5175379,"pack":"beat"},
     "audio/bgm-nothing-without-you.mp3": {"v":"4cb261cf1cd9","size":2274048,"pack":"beat"},
+    "audio/bgm-nv-forgotten-tombs.mp3": {"v":"ad90fb6471d5","size":3428145,"pack":"battle"},
+    "audio/bgm-nv-insistent.mp3": {"v":"ebf1849e1325","size":2060164,"pack":"battle"},
+    "audio/bgm-nv-snowfall.mp3": {"v":"89c98c7275d8","size":792912,"pack":"battle"},
     "audio/bgm-only-my-railgun.mp3": {"v":"62fb741fe3f1","size":1080000,"pack":"beat"},
     "audio/bgm-pandora-boss-beat.mp3": {"v":"b70636c619b2","size":2052864,"pack":"battle"},
     "audio/bgm-pandora-boss-remix.mp3": {"v":"0faa4d713fdc","size":2394188,"pack":"beat"},
@@ -142,6 +145,8 @@
     "audio/bgm-wrath-of-the-thorn-king.mp3": {"v":"d1ea326a4ee2","size":1157328,"pack":"beat"},
     "audio/bgm-zenbu-hissatsuwaza.mp3": {"v":"5b91503c1743","size":2832768,"pack":"beat"},
     "audio/jingle-victory.mp3": {"v":"689c9715a824","size":78273,"pack":"battle"},
+    "audio/nv-amb-fire.mp3": {"v":"ad05c212e8ac","size":429288,"pack":"battle"},
+    "audio/nv-amb-wind-soft.mp3": {"v":"9a3dd5b5665d","size":912866,"pack":"battle"},
     "audio/se-awakened-moo-apocalypse.mp3": {"v":"3ed18e30e8e7","size":82124,"pack":"battle"},
     "audio/se-raid-bell.mp3": {"v":"e8fef734cfde","size":14418,"pack":"battle"},
     "audio/se-raid-boom-big.mp3": {"v":"d5a65b75c30e","size":54542,"pack":"battle"},
@@ -165,6 +170,7 @@
     "audio/se-xmas-door-slam-far.mp3": {"v":"8fa2274b94ed","size":67126,"pack":"battle"},
     "audio/se-xmas-fall-heavy.mp3": {"v":"12b9e9b365ad","size":44556,"pack":"battle"},
     "audio/se-xmas-glass-break.mp3": {"v":"0ed694ed6846","size":47064,"pack":"battle"},
+    "audio/se-xmas-heartbeat-slow.mp3": {"v":"3c94c9fc8353","size":53960,"pack":"battle"},
     "audio/se-xmas-knock-heavy-1.mp3": {"v":"a1a1915c80f5","size":56468,"pack":"battle"},
     "audio/se-xmas-knock-heavy-2.mp3": {"v":"e03178e21240","size":56468,"pack":"battle"},
     "audio/se-xmas-knock-wood-1.mp3": {"v":"44a832b34110","size":35779,"pack":"battle"},
@@ -175,8 +181,11 @@
     "audio/se-xmas-memory-in.mp3": {"v":"cafd52ea05fc","size":181229,"pack":"battle"},
     "audio/se-xmas-novel-laugh.mp3": {"v":"3d471d7fc744","size":55632,"pack":"battle"},
     "audio/se-xmas-scream-distant.mp3": {"v":"bd1155aab31e","size":144240,"pack":"battle"},
+    "audio/se-xmas-steps-snow.mp3": {"v":"cecfda1716f1","size":44347,"pack":"battle"},
+    "audio/se-xmas-steps-wood-stairs.mp3": {"v":"ad14d2ba34a5","size":49781,"pack":"battle"},
     "audio/se-xmas-swell-reverse.mp3": {"v":"cbe822989d65","size":82173,"pack":"battle"},
     "audio/se-xmas-wail-ghost.mp3": {"v":"a4ea5ff89e91","size":233892,"pack":"battle"},
+    "audio/se-xmas-wind-whistle.mp3": {"v":"9866200bea3e","size":69007,"pack":"battle"},
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": {"v":"099d201c53b1","size":6083756,"pack":"beat"},
     "data/images/home-background-halloween-wide.jpg": {"v":"393c6aedc743","size":493619,"pack":"battle"},
     "data/images/home-background-halloween.jpg": {"v":"79c502aaaa1f","size":386465,"pack":"battle"},
@@ -3488,7 +3497,7 @@
     "images/ui/breakthrough-rainbow-star.PNG": {"v":"c0e9259703a7","size":199081,"pack":"battle"},
     "vendor/react.production.min.js": {"v":"18","size":10751,"pack":"core"},
     "vendor/react-dom.production.min.js": {"v":"18","size":131835,"pack":"core"},
-    "tailwind.css": {"v":"e2eea00ea46d","size":324983,"pack":"core"},
+    "tailwind.css": {"v":"d57b0c9e83e6","size":324983,"pack":"core"},
     "data/images/images-ally.js": {"v":"7fcc9331d4b6","size":92225,"pack":"core"},
     "data/images/images-enemy.js": {"v":"fc6148828d29","size":4003,"pack":"core"},
     "data/ally-monsters.js": {"v":"6737b7dced48","size":60894,"pack":"core"},
@@ -3510,6 +3519,6 @@
     "data/assistant-masmon-techs.js": {"v":"353cf73676a6","size":113841,"pack":"core"},
     "data/assistant-life-rel-talks.js": {"v":"cde51ded5428","size":225977,"pack":"core"},
     "data/success-sounds.js": {"v":"9692dd51493a","size":19367,"pack":"core"},
-    "game-system.compiled.js": {"v":"bef2e23a82a0","size":15838655,"pack":"core"}
+    "game-system.compiled.js": {"v":"42e01c87d055","size":15841276,"pack":"core"}
   }
 }
