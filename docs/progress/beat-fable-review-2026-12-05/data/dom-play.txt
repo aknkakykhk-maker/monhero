@@ -1,0 +1,149 @@
+DOM の部品 430個
+main[tap-test,lightweight,effect] 390x844 
+  div[song-intro] 390x844 anim:mhSongIntroIn/1
+    div[song-intro-art] 265x265 anim:mhSongIntroArt/1 | shadow
+      img 265x265 
+      i[song-intro-shine] 0x0 anim:mhSongIntroShine/1
+    div[song-intro-text] 115x114 anim:mhSongIntroText/1
+      small 115x17 
+      b[song-intro-title] 131x33 
+      div 115x26 
+        span[song-intro-difficulty] 61x26 shadow
+      small 115x15 
+  header[hud] 390x97 
+    div[hud-left] 110x91 
+      div 110x59 
+          div 32x32 shadow
+            i[rank-ring] 34x34 shadow
+            b[rank-pop] 12x4 shadow
+          span 34x13 shadow
+      div[hud-songline] 110x28 
+        img[hud-art] 28x28 shadow
+    div[hud-right] 129x76 
+      div 126x66 
+        div[life] 126x18 will-change:opacity, transform
+          span[life-heart] 18x18 will-change:transform
+        button[pause] 44x44 shadow
+      b[ability-badge] 0x0 
+  div[song-clock] 131x25 
+    div 131x11 
+      div 48x5 
+      b[song-time] 24x11 
+    div[luck] 75x10 
+      span 12x10 
+      div 40x4 
+      b[luck-points] 15x9 
+    b[pace] 0x0 
+  div[play-area,judgment-snap,lightweight] 390x844 shadow
+    svg[lane-svg] 390x844 
+      defs 0x0 
+      polygon 390x844 
+      polygon 186x844 
+      polygon[svg-press] 186x844 
+      polygon 125x844 
+      polygon[svg-press] 125x844 
+      polygon 65x844 
+      polygon[svg-press] 65x844 
+      polygon 65x844 
+      polygon[svg-press] 65x844 
+      polygon 125x844 
+      polygon[svg-press] 125x844 
+      polygon 186x844 
+      polygon[svg-press] 186x844 
+      polyline 181x844 
+      polyline 181x844 
+      polyline 121x844 
+      polyline 60x844 
+      polyline 0x844 
+      polyline 60x844 
+      polyline 121x844 
+      polyline 181x844 
+      polyline 181x844 
+      g[lane-intro] 390x844 
+      g[calibration-guide] 0x0 
+    div 390x844 
+      div[lane] 390x844 
+      div[lane] 390x844 
+      div[lane] 390x844 
+      div[lane] 390x844 
+      div[lane] 390x844 
+      div[lane] 390x844 
+    div 390x844 
+      i[sublane-boundary] 390x844 
+      i[sublane-boundary] 390x844 
+      i[sublane-boundary] 390x844 
+      i[sublane-boundary] 390x844 
+      i[sublane-boundary] 390x844 
+      i[sublane-boundary] 390x844 
+    div[lane-press-layer] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+      i[sublane-feedback] 390x844 
+    div[side-monsters] 390x844 
+    div[cutin] 390x844 
+    div[screen-flash] 390x844 
+    div[judgment-band] 390x256 
+      i[judgment-core] 390x86 
+      i[judgment-edge] 390x1 
+      i[judgment-edge] 390x1 
+    div[judgment-line] 317x4 shadow
+    svg[sky-stage] 390x844 
+      style 0x0 
+      defs 0x0 
+      polygon 317x648 
+      g[sky-lane-look] 317x518 
+      line 317x0 
+      line 317x0 
+    div[fullcombo-band] 0x0 
+      i[fullcombo-sweep] 0x0 anim:mhFcSweep/1
+      b[fullcombo-title] 0x0 filter:drop-shadow(rgba(253, 224, 71, 0.85) 0px | anim:mhFcSlam, mhFcRainbow/1, infinite
+      span[fullcombo-confetti] 0x0 
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+        i 0x0 anim:mhFcConfetti/1
+    div[judgment-display] 343x20 
+      b[judgment-text] 343x0 
+      small 343x16 
+    div[sky-judgment-display] 343x20 
+      b[judgment-text] 343x0 
+      small 343x16 
+    canvas[note-canvas,note-backend] 390x844 canvas 780x1688
+    div[hit-layer] 390x844 
+      span[hit-effect] 47x0 
+      span[hit-effect] 47x0 
+      span[hit-effect] 47x0 
+      span[hit-effect] 47x0 
+      span[hit-effect] 47x0 
+      span[hit-effect] 47x0 
+      span[hit-effect] 47x0 
+      span[hit-effect] 47x0 
+      span[hit-effect] 47x0 
+      span[hit-effect] 47x0 
