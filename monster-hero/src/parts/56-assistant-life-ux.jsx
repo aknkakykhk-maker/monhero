@@ -151,10 +151,20 @@ const assistantLifePerkRows = (life, ids, nameOf) => {
 // 場所の窓・施設にいる助手の部屋に出す「いま行くと得」の箱(2026-11-11 社長「場所ごとの効果もその場面でわかるように」・ミヤスサ点検 ①)
 //   文は家の帯と同じ assistantLifePerkRows の行の text をそのまま使う(二重に作らない)。行が無ければ何も出さない
 //   ids … その場所の窓ならその場所にいる全員、部屋ならその助手1人。onGo … 押すと行き先へ(助手ライフを閉じてから fn を呼ぶ)
-function AssistantLifePlacePerk({ life, ids, place, onGo = null, land = false }) {
+function AssistantLifePlacePerk({ life, ids, place, onGo = null, land = false, plate = false }) {
   let rows = [];
   try { rows = (typeof assistantLifePerkRows === 'function' ? assistantLifePerkRows(life, ids, (id) => (typeof assistantLifeName === 'function' ? assistantLifeName(id) : id)) : []).filter(r => r && r.place === place); } catch (_) { rows = []; }
   if (!rows.length) return null;
+  // 町の場所の窓(plate・r1205-045): 「✨」の見出しをやめ、得の1行 + 板の「行く」
+  if (plate) return (
+    <div data-assistant-life-place-perk={place}>
+      {rows.map(r => (
+        <div key={r.k} className="alu-place-perk" data-assistant-life-place-perk-row={r.k}>
+          {typeof isImageIconValue === 'function' && isImageIconValue(r.icon) ? <span aria-hidden="true" className="shrink-0">{cardIconNode(r.icon, 28)}</span> : null}
+          <p className="min-w-0 flex-1 text-[12.5px] font-black leading-snug text-amber-50" style={JA_WRAP_STYLE}>{jaWrap(String(r.text || '').replace(/。押すと[^。]*へ$/, '').replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ''))}</p>
+          {typeof r.go === 'function' && typeof onGo === 'function' && <PlateButton data-assistant-life-place-perk-go={r.k} onClick={() => onGo(r.go)}>行く</PlateButton>}
+        </div>))}
+    </div>);
   return (
     <div className={`${land ? 'mt-1.5' : 'mt-2'} rounded-2xl border-2 border-amber-300 bg-amber-950/80 px-3 py-2`} data-assistant-life-place-perk={place}>
       <p className="text-[11px] font-black text-amber-300">✨ いま行くと得</p>
