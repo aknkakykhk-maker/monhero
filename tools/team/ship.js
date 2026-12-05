@@ -92,9 +92,11 @@ function badAddedLines(diffText) {
 }
 // 台帳まわりの変更から題を作る(増えた行の番号を並べる)
 function ledgerTitle(diffText) {
-  const ids = [];
+  // 番号は台帳の行からだけ拾う(追跡表の id も r1205-051 の形だが別の番号なので、混ぜると題が違う頼みを指す)
+  const ids = []; let file = '';
   for (const l of String(diffText || '').split('\n')) {
-    if (!l.startsWith('+') || l.startsWith('+++')) continue;
+    if (l.startsWith('+++ ')) { file = l.replace(/^\+\+\+ (b\/)?/, ''); continue; }
+    if (!l.startsWith('+') || file !== LEDGER) continue;
     for (const m of l.matchAll(/r\d{4}-\d{3}/g)) if (!ids.includes(m[0])) ids.push(m[0]);
   }
   return `台帳・追跡表: ${ids.length ? ids.slice(0, 4).join('・') + (ids.length > 4 ? ` ほか${ids.length - 4}件` : '') : '更新'}`;
