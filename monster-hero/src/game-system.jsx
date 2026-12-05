@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 4b8d3d23d417a88b
+// generated-sha256: 7d7db3f1cefdd729
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -79860,6 +79860,17 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
   .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn { flex: 1 1 0; min-width: 44px; padding: 0 2px; }
   .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn .lbl, .mh-nv-top[data-xmas-novel-readbar] .mh-nv-menu-lbl { font-size: 10px; }
 }
+/* 幅 360 未満(320 など)は7つが入りきらず「音量」が右で切れていた。すき間をなくして1本の板につなげる(押せる幅 44px は保ち、隣と重ねない・r1205-063 G) */
+@media (orientation: portrait) and (max-width: 359px) {
+  .mh-nv-top[data-xmas-novel-readbar] { left: 4px; right: 4px; column-gap: 0; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn { border-radius: 0; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn:first-child { border-radius: 10px 0 0 10px; }
+  .mh-nv-top[data-xmas-novel-readbar] > .mh-nv-btn:last-child { border-radius: 0 10px 10px 0; }
+}
+/* オート・スキップの入と切は、名前を替えず右上のランプで見せる(オートは ふつう=1つ・はやい=2つ灯る。§3-3・r1205-063 G) */
+.mh-nv-lamps { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; pointer-events: none; }
+.mh-nv-lamps i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(232,196,106,.55); }
+.mh-nv-lamps i.on { background: #fff1b8; box-shadow: 0 0 0 1px rgba(26,18,5,.85), 0 0 5px #ffd36b; }
 /* メニューのボタンは字を添える(ログの「≡」と見分けがつかなかった・総点検 AT-2611E-349・425)。背の低い横は場所が無いので印だけ */
 .mh-nv-menu-lbl { display: inline; }
 @media (orientation: landscape) and (max-height: 560px) { .mh-nv-menu-lbl { display: none; } }
@@ -83860,12 +83871,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       </div>
       <div className="mh-nv-top" data-xmas-novel-readbar>
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-menu onClick={() => setSheet('menu')} aria-label="メニュー"><XmasNovelIcon d={XMAS_NOVEL_ICONS.menu} /><span className="mh-nv-menu-lbl">メニュー</span></button>
-        <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-book onClick={() => setSheet('book')} aria-label={`手がかり帳(${clues.length}件)`}><XmasNovelIcon d={XMAS_NOVEL_ICONS.book} /><span className="lbl">手がかり</span><b className="cnt" aria-hidden="true">{clues.length}</b></button>
+        <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-book onClick={() => setSheet('book')} aria-label={`手がかり帳(${clues.length}件)`}><XmasNovelIcon d={XMAS_NOVEL_ICONS.book} /><span className="lbl">手がかり</span>{clues.length > 0 && <b className="cnt" aria-hidden="true">{clues.length}</b>}</button>
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-log onClick={() => setSheet('log')} aria-label="ログ"><XmasNovelIcon d={XMAS_NOVEL_ICONS.log} /><span className="lbl">ログ</span></button>
-        <button type="button" className="mh-nv-btn tool" data-xmas-novel-auto data-on={autoLevel ? '' : undefined} onClick={() => persist({ ...saveRef.current, auto: (autoLevel + 1) % 3 }, true)} aria-label="オート">
-          <XmasNovelIcon d={XMAS_NOVEL_ICONS.auto} /><span className="lbl">{autoLevel === 2 ? 'はやい' : 'オート'}</span>
+        <button type="button" className="mh-nv-btn tool" data-xmas-novel-auto data-on={autoLevel ? '' : undefined} onClick={() => persist({ ...saveRef.current, auto: (autoLevel + 1) % 3 }, true)} aria-label={autoLevel === 2 ? 'オート(はやい)' : 'オート'}>
+          <XmasNovelIcon d={XMAS_NOVEL_ICONS.auto} /><span className="lbl">オート</span><span className="mh-nv-lamps" aria-hidden="true"><i className={autoLevel >= 1 ? 'on' : ''} /><i className={autoLevel >= 2 ? 'on' : ''} /></span>
         </button>
-        <button type="button" className="mh-nv-btn tool" data-xmas-novel-skip data-on={skip ? '' : undefined} onClick={toggleSkip} aria-label="既読スキップ"><XmasNovelIcon d={XMAS_NOVEL_ICONS.skip} /><span className="lbl">スキップ</span></button>
+        <button type="button" className="mh-nv-btn tool" data-xmas-novel-skip data-on={skip ? '' : undefined} onClick={toggleSkip} aria-label="既読スキップ"><XmasNovelIcon d={XMAS_NOVEL_ICONS.skip} /><span className="lbl">スキップ</span><span className="mh-nv-lamps" aria-hidden="true"><i className={skip ? 'on' : ''} /></span></button>
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-map onClick={() => setSheet('map')} aria-label="地図"><XmasNovelIcon d={XMAS_NOVEL_ICONS.map} /><span className="lbl">地図</span></button>
         {volBtn}
       </div>
