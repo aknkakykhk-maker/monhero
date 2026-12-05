@@ -80,8 +80,8 @@ check('ヘルプを開くと必ずカテゴリ一覧から始まる',
   has('const openHelp = () => { setHelpCatId(null); setHelpTopicId(null); setShowHelp(true); };')
     && !/onClick=\{\(\)=>setShowHelp\(true\)\}/.test(source));
 check('戻るは1階層ずつ戻る', has('const goBack = () => { if(topic) setHelpTopicId(null); else if(cat) setHelpCatId(null); else setShowHelp(false); };'));
-check('カテゴリの色をそのまま使う(Tailwindの動的クラスに頼らない)', has('style={{borderColor:c.color,backgroundColor:\'rgba(15,23,42,0.85)\'}}'));
-check('画面はデータから作る(本文をJSXに直書きしていない)', has('{HELP_GUIDE.map(c=>(') && has('{cat.topics.map((t,i)=>(') && has('(blocks || []).map((b, i) => {'));
+check('カテゴリの色をそのまま使う(Tailwindの動的クラスに頼らない)', has("style={{'--tap-mark':c.color"));
+check('画面はデータから作る(本文をJSXに直書きしていない)', has('const withArt=HELP_GUIDE.filter(') && has('const rows=HELP_GUIDE.filter(') && has('{cat.topics.map((t,i)=>(') && has('(blocks || []).map((b, i) => {'));
 check('ブロックの種類ごとに描き分ける', ['b.t===\'note\'', 'b.t===\'list\'', 'b.t===\'steps\'', 'b.t===\'kv\'', 'b.t===\'data\'', 'b.t===\'video\''].every(has));
 {
   const rm = fs.readFileSync(path.join(__dirname, '..', 'monster-hero', 'data', 'rhythm-mode.js'), 'utf8');

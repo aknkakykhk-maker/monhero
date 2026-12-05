@@ -20199,7 +20199,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* 更新履歴の窓(2026-11-19 r1119-010 社長「戻るボタンの配置が変わったり、見た目が悪かったりするので、直すついでに改善して」)。
           見た目は .mh-title-dialog--changelog(70-bootstrap.jsx)。見出しの帯・タブ・一覧(ここだけ送る)・閉じるの4段で、閉じるはいつも同じ所。
           横・小さい横は、左の列に見出し・タブ・閉じる、右の列に一覧。お知らせの中身と既読の印は変えていない */}
-      <div className="mh-title-dialog mh-title-dialog--changelog" role="dialog" aria-modal="true" aria-label="更新履歴"><div className="mh-dialog-head"><h3>✦ 更新履歴</h3></div>
+      <div className="mh-title-dialog mh-title-dialog--changelog" role="dialog" aria-modal="true" aria-label="更新履歴"><div className="mh-dialog-head"><h3>更新履歴</h3></div>
         <div className="mh-changelog-tabs">{[{key:'update',label:'更新情報'},{key:'event',label:'イベント'},{key:'issue',label:'不具合情報'}].map(t=><button key={t.key} type="button" aria-pressed={changelogTab===t.key} onClick={()=>selectChangelogTab(t.key)} className={changelogTab===t.key?'active':''}>{t.label}{changelogUnread[t.key]&&(t.key==='event'
           // イベントタブの印は、まだ開いていない札の数(札の「NEW」と同じ数。2026-11-27 r1126-068)
           ?<em className="mh-unread-badge" data-changelog-event-unread={changelogUnreadIds.event.length} aria-label={`まだ開いていないイベント${changelogUnreadIds.event.length}件`}>{changelogUnreadIds.event.length}</em>
@@ -20292,7 +20292,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {dayHead&&<h4 className="mh-changelog-day" data-changelog-day={dayHead}>{dayHead}</h4>}
                 <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={unreadCount>0?'unread':''}>
                   <button type="button" className="mh-changelog-head" data-changelog-toggle aria-expanded={open} onClick={()=>setChangelogOpenId(open?null:row.key)}>
-                    <span className="mh-changelog-group-emoji" aria-hidden="true">{row.emoji}</span>
                     <b>{row.label}</b>
                     <span className="mh-changelog-count">{row.entries.length}件{unreadCount>0&&<em>NEW</em>}</span>
                     {/* 窓の「閉じる」と同じ言葉にしない(2026-11-27 r1126-074 小7) */}
@@ -20902,39 +20901,43 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {loginBonusPopup&&onboarded&&!onboardingPreview&&!loginBonusGuideBusy&&loginBonusGuideClear&&<div className="fixed inset-0 flex items-center justify-center p-5" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.88)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス"><div className="w-full max-w-sm rounded-3xl border-2 border-amber-300 bg-gradient-to-b from-indigo-950 to-slate-950 p-6 text-center shadow-2xl"><Sparkles size={46} className="mx-auto mb-3 text-amber-300"/><h2 className="text-2xl font-black text-amber-200">ログインボーナス</h2><p className="mt-3 text-sm font-black text-white">{loginBonusPopup.day}日目のログインボーナスを獲得しました！</p><div className="my-3 space-y-1.5">{loginBonusPopup.rewards.map((reward,i)=><div key={i} className="rounded-xl bg-black/35 px-3 py-2 font-black text-cyan-200 break-words">{giftRewardText(reward)}</div>)}</div>{renderLoginBonusList(loginBonusPopup.day)}<p className="text-xs text-slate-300 mt-3">報酬はギフトボックスへ送られました。</p><div className="mt-5 grid grid-cols-2 gap-2"><button onClick={()=>{setLoginBonusPopup(null);openGiftBox();}} className="min-h-[48px] rounded-xl bg-cyan-600 px-2 text-sm font-black text-white">ギフトを確認</button><button onClick={()=>setLoginBonusPopup(null)} className="min-h-[48px] rounded-xl bg-slate-700 px-2 text-sm font-black text-white">閉じる</button></div></div></div>}
 
         {gameState==='MB_MANAGEMENT'&&(()=>{
-          /* 行き先が名前だけでは分からなかったので、デバッグ画面の DebugMenuRow と同じ
-             「絵＋名前＋一言」の形へそろえる。行き先とすることは変えない(2026-09-18) */
-          const managementLink = (icon, label, desc, onClick, rest = {}) => (
-            <button type="button" onClick={onClick} {...rest}
-              className="w-full min-h-[64px] rounded-xl border border-indigo-400/60 bg-indigo-950/60 px-3 py-2 text-left text-white shadow-lg active:scale-95">
-              <span className="flex items-center gap-2">
-                <span className="shrink-0 text-indigo-200">{icon}</span>
-                <span className="min-w-0 flex-1 text-[13px] font-black leading-tight">{label}</span>
-                <ChevronRight size={16} className="shrink-0 text-indigo-300"/>
-              </span>
-              <small className="mt-0.5 block text-[10px] font-bold leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(desc)}</small>
-            </button>
+          /* M/B管理の入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は「線のアイコン + 題 + 説明 + ›」の同じ行が8つと、
+             モンスター / アシストカードのタブだった。牧場の絵(HOME の看板の原本)を主役に置き、入口は木の板にして形を分けた:
+             いちばん使う2つ(大きい板・絵つき)→ 見る物(小さい板2つずつ)→ 決めておく物(紺の小さい板3つ)。
+             押した先は前と同じ。板の字は短くし、読み上げと検査が使う正式な名前は aria-label に渡す。部品は 41-place-ui.jsx */
+          // 正式な名前は aria-label と、見えない字(sr-only)の両方に入れる(字で板を探す検査・道具が多い。見た目は板の短い字だけ)
+          const managementLink = (shape, tone, pic, name, label, desc, onClick, rest = {}) => (
+            <PlaceTile tone={tone} shape={shape} pic={pic} label={<><span className="sr-only">{name}</span>{label}</>} sub={desc} onClick={onClick} aria-label={name} {...rest}/>
           );
+          const faceImg = (id) => <img src={`images/monster-icons/face/${id}.png`} alt="" draggable={false}/>;
+          const showBeat = RELEASE_FLAGS.rhythmMulti===true;
+          const showMonsucBox = typeof msxOpenBox==='function'&&typeof msxReleased==='function'&&msxReleased();
           return (
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-            <ScreenHead title="M/B管理" accent="text-indigo-300" note="M/B＝モンスターとブリーダー。仲間の一覧・編成・図鑑・アシストカードはここ" onBack={returnToHome} backLabel="HOMEへ戻る"/>
+            <ScreenHead title="M/B管理" accent="text-indigo-300" onBack={returnToHome} backLabel="HOMEへ戻る"/>
             <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="mbManagement" compact/></div>
             {typeof AssistantMasmonRanchBand==='function'&&<div className="shrink-0"><AssistantMasmonRanchBand/></div>}
-            <ScreenTabs className="w-full max-w-md mx-auto" value={managementTab} onChange={setManagementTab}
-              items={[{id:'monster',label:'モンスター',color:'#4f46e5'},{id:'assist',label:'アシストカード',color:'#9333ea'}]}/>
-            <div className={`w-full max-w-md mx-auto space-y-2 ${SCREEN_LIST_CLASS}`}>
-              {managementTab==='monster'?<>
-                {managementLink(<List size={18}/>,'ベースモン一覧','ベースモン＝解放した種族そのもの。勇者モンにして遊ぶとマスモンになる',()=>setGameState('OWNED_MONSTERS'))}
-                {managementLink(<Star size={18}/>,'マスモン一覧(バトル)','マスモン＝自分で育てたモンスター。絆・状態を見る',()=>setGameState('MASU_MONS'))}
-                {/* モンヒロビートのマルチに呼んだマスモンの育ち具合(ビートLv)。バトルの育ちとは別(docs/spec/RHYTHM_BUDDY.md) */}
-                {RELEASE_FLAGS.rhythmMulti===true&&managementLink(<Activity size={18}/>,'マスモン一覧(モンヒロビート)','マルチに呼んだマスモンのビートLv・調子・得意な曲を見る',()=>openMasuBeat('MB_MANAGEMENT'),{'data-mb-masu-beat':true})}
-                {/* モンサク(モンヒロサクセス)で育てたマスモン。公開の印 monheroSuccess が偽のあいだは出さない(2026-11-14 社長) */}
-                {typeof msxOpenBox==='function'&&typeof msxReleased==='function'&&msxReleased()&&managementLink(<Star size={18}/>,'マスモンボックス(モンサク)','モンサクで育てたマスモン。詳細・ハート・お別れ',()=>msxOpenBox(),{'data-mb-monsuc-box':true})}
-                {managementLink(<BookOpen size={18}/>,'モンスター図鑑','出会ったモンスターと血統をふり返る',()=>{setDexLineageFilter('all');setGameState('MONSTER_DEX');})}
-                {managementLink(<Users size={18}/>,'モンスター編成','バトルへ連れていくモンスターを決める',()=>{setDraftMonsterRoster(monsterRosterIds);setDraftTeachingRoster(normalizeTeachingRoster(teachingRosterIds,unlockedTeachingIds));setRosterTab('monster');setGameState('ROSTER');})}
-                {managementLink(<Flag size={18}/>,'放牧設定','HOMEに出しておくマスモンを選ぶ',openPastureSettings)}
-              </>:managementLink(<Layers size={18}/>,'アシストカード編成','バトルで使うアシストカードを選ぶ',()=>{setDraftMonsterRoster(monsterRosterIds);setDraftTeachingRoster(normalizeTeachingRoster(teachingRosterIds,unlockedTeachingIds));setRosterTab('teaching');setGameState('ROSTER');})}
-              {managementLink(<Settings size={18}/>,'AUTO設定','AUTOで戦うときの方針と供モンを決めておく',openAutoSettings)}
+            <PlaceHero src="images/home/management-scene.webp" pos="50% 30%" className="short w-full max-w-md mx-auto" data-mb-hero/>
+            <div className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`}>
+              <PlaceRow cols={2}>
+                {managementLink('big','wood',faceImg('mocchi'),'マスモン一覧(バトル)','マスモン','バトルの一覧',()=>setGameState('MASU_MONS'))}
+                {managementLink('big','wood',<PlacePair a="images/monster-icons/face/dragon.png" b="images/monster-icons/face/ham.png"/>,'モンスター編成','編成','バトルの仲間',()=>{setDraftMonsterRoster(monsterRosterIds);setDraftTeachingRoster(normalizeTeachingRoster(teachingRosterIds,unlockedTeachingIds));setRosterTab('monster');setGameState('ROSTER');})}
+              </PlaceRow>
+              <PlaceRow cols={2}>
+                {managementLink('small','wood',null,'ベースモン一覧','ベースモン一覧','解放した種族',()=>setGameState('OWNED_MONSTERS'))}
+                {managementLink('small','wood',null,'モンスター図鑑','モンスター図鑑','血統をふり返る',()=>{setDexLineageFilter('all');setGameState('MONSTER_DEX');})}
+              </PlaceRow>
+              {/* モンヒロビートのマルチに呼んだマスモンの育ち具合(ビートLv。docs/spec/RHYTHM_BUDDY.md)と、
+                  モンサクで育てたマスモン(公開の印 monheroSuccess が偽のあいだは出さない・2026-11-14 社長) */}
+              {(showBeat||showMonsucBox)&&<PlaceRow cols={showBeat&&showMonsucBox?2:1}>
+                {showBeat&&managementLink('small','wood',null,'マスモン一覧(モンヒロビート)','ビートLv','マスモンの調子',()=>openMasuBeat('MB_MANAGEMENT'),{'data-mb-masu-beat':true})}
+                {showMonsucBox&&managementLink('small','wood',null,'マスモンボックス(モンサク)','マスモンボックス','モンサク',()=>msxOpenBox(),{'data-mb-monsuc-box':true})}
+              </PlaceRow>}
+              <PlaceRow cols={3}>
+                {managementLink('small','navy',null,'アシストカード編成','アシスト編成','カードを選ぶ',()=>{setDraftMonsterRoster(monsterRosterIds);setDraftTeachingRoster(normalizeTeachingRoster(teachingRosterIds,unlockedTeachingIds));setRosterTab('teaching');setGameState('ROSTER');})}
+                {managementLink('small','navy',null,'放牧設定','放牧設定','HOMEに出す',openPastureSettings)}
+                {managementLink('small','navy',null,'AUTO設定','AUTO設定','方針と供モン',openAutoSettings)}
+              </PlaceRow>
             </div>
           </div>);
         })()}
@@ -25389,16 +25392,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       )}
       {rewardReceipt&&(
         <ModalFrame label="手に入れたもの" border="border-amber-400/70" onClose={()=>setRewardReceipt(null)} zIndex={MODAL_Z.confirm}>
-          <div data-reward-receipt className="text-center">
-            <div className="text-[11px] font-black text-amber-300">{rewardReceipt.title}</div>
-            <h3 className="mt-0.5 text-lg font-black text-white">手に入れたもの</h3>
+          {/* 2026-12-06 束1(r1206-004): 題は濃い帯の上・品は「名前 … 数」の行(数を大きく)・ヒントの絵文字の帯をやめる */}
+          <div data-reward-receipt className="-mx-4 -mt-4 rounded-t-[22px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3 text-center">
+            <h3 className="text-[20px] font-black leading-tight text-amber-100">手に入れたもの</h3>
+            {rewardReceipt.title&&<div className="mt-0.5 text-[11px] font-bold text-amber-300/80">{rewardReceipt.title}</div>}
           </div>
           {/* 横持ち(高さ 390 など)では1件の行が高く、5件目が窓の外に隠れて「送れること」も分からなかった
               (2026-10-27 ダメダシくんの指摘 f02)。横持ちは2列・低めの行にして、それでもあふれるときだけ続きがあると書く(ScrollMoreList) */}
           <ScrollMoreList data-reward-receipt-list moreText={`全${rewardReceipt.rewards.length}件・窓の中を下へ送ると続きが見られます`} className="mt-3 max-h-[46vh] grid grid-cols-1 gap-1.5 overflow-y-auto landscape:grid-cols-2">
-            {rewardReceipt.rewards.map((reward,idx)=><div key={idx} data-reward-receipt-row className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-center text-[14px] font-black text-white landscape:px-2 landscape:py-1.5 landscape:text-[11px] landscape:leading-tight">{giftRewardText(reward)}</div>)}
+            {rewardReceipt.rewards.map((reward,idx)=>{const text=giftRewardText(reward);const cut=text.lastIndexOf(' ×');const name=cut>0?text.slice(0,cut):text;const amount=cut>0?text.slice(cut+1):'';return <div key={idx} data-reward-receipt-row className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-1.5 landscape:min-h-[36px] landscape:px-2 landscape:py-1"><span className="min-w-0 text-left text-[13px] font-black leading-tight text-white landscape:text-[11px]" style={JA_LABEL_STYLE}>{name}</span>{amount&&<b className="shrink-0 whitespace-nowrap text-[16px] font-black tabular-nums text-[#fde047] landscape:text-[13px]">{amount}</b>}</div>;})}
           </ScrollMoreList>
-          {storyOneAtATime&&rewardReceipt.rewards.some(r=>r&&r.type==='diamond')&&<div data-reward-receipt-hint className="mt-2 rounded-lg bg-cyan-900/40 px-2 py-1.5 text-center text-[11px] font-bold leading-snug text-cyan-100">💎 ダイヤは、HOMEの「マーケット」のダイヤショップで使えます</div>}
+          {storyOneAtATime&&rewardReceipt.rewards.some(r=>r&&r.type==='diamond')&&<div data-reward-receipt-hint className="mt-2 text-center text-[11px] font-bold leading-snug text-slate-300">ダイヤは、HOMEの「マーケット」のダイヤショップで使えます</div>}
           {rewardReceipt.count>1&&<div className="mt-2 text-center text-[10px] font-bold text-slate-400">{rewardReceipt.count}件をまとめて受け取りました</div>}
           <div className="mt-3"><ModalCloseButton onClick={()=>setRewardReceipt(null)}/></div>
         </ModalFrame>
@@ -26579,19 +26583,28 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 出口は上の戻る1つ(2026-11-19 r1119-025 社長: 下の「分かった！冒険に戻る」は外す)。行き先が分かる言葉にする(B-3「行き先+へ戻る」)
         // どの階層でも上の戻るは「← 戻る」にそろえ、今いる所は見出しで分かるようにする(r1119-033 窓-19。下の「項目一覧へ」は外した)
         const backLabel = (topic || cat) ? '戻る' : '閉じる';
-        const headEmoji = topic ? topic.emoji : cat ? cat.emoji : '📚';
-        const headTitle = topic ? topic.title : cat ? cat.title : 'ヘルプ（攻略情報局）';
+        // 見出しは「ヘルプ」の名前 + 今いる場所の補足(10px)にそろえる。題の頭の飾りの絵文字は置かない(束2・r1206-004・ui-rules §0b-5)
+        // 項目一覧はカテゴリ名を本文の頭に大きく出すので、補足に重ねて書かない。本文の頁では補足がカテゴリ名(どの章か)
+        const headSub = topic ? cat.title : '攻略情報局';
         const topicIndex = topic ? cat.topics.findIndex(t=>t.id===topic.id) : -1;
         const nextTopic = topicIndex>=0 ? cat.topics[topicIndex+1] : null;
         // 🆕(載せてから HELP_NEW_DAYS 日・まだ開いていない項目)。開いた項目はここで「見た」にする(保存は新しいキーだけ)
         if (topic) helpMarkTopicSeen(topic);
         const helpSeen = helpNewSeenIds();
-        const helpNewBadge = <span data-help-new aria-label="新しい項目" className="shrink-0 text-[17px] leading-none">🆕</span>;
+        // 入口(束2・r1206-004・ui-rules §0b-1): 「線のアイコン+題+説明+›」の色違いの行を10個並べていたのをやめ、
+        // ① いちばん押してほしい「バトルのれんしゅう」を主の板1つ ② 遊び(モード)のカテゴリは HOME の看板と同じ施設の絵の札
+        // ③ 残りは目次の行(左の付箋にカテゴリの色・押せる札の角の印) にする。札・行の部品は 41-game-buttons の .mhg-plate / .mhg-tap
+        const tc=helpCategoryById('battle');const tt=tc&&helpTopicById('battle','tutorial');
+        const withArt=HELP_GUIDE.filter(c=>HELP_CATEGORY_ART[c.id]);
+        const rows=HELP_GUIDE.filter(c=>!HELP_CATEGORY_ART[c.id]);
+        const hasNew=(c)=>(c.topics||[]).some(t=>helpTopicIsNew(t,helpSeen));
+        const open=(c)=>{setHelpCatId(c.id);setHelpTopicId(null);};
+        const helpNewBadge = <span data-help-new aria-label="新しい項目" className="shrink-0 inline-block rounded-lg bg-red-600 px-1.5 py-0.5 text-[10px] font-black leading-none text-white">NEW</span>;
         return (
         <div data-mh-help className="fixed inset-0 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#000000',zIndex:99999}}>
           <header className="shrink-0 px-3 py-3 [@media(orientation:landscape)_and_(max-height:520px)]:py-1 border-b border-white/10 flex items-center gap-2 bg-slate-900 shadow-xl" style={{backgroundColor:'#0f172a',paddingTop:'calc(0.75rem + env(safe-area-inset-top))'}}>
-            <button onClick={goBack} data-mh-help-back data-mh-back className="shrink-0 max-w-[40%] min-h-[44px] -ml-1 px-1 flex items-center gap-0.5 text-[12px] font-black text-sky-300 active:scale-95"><ArrowLeft size={16}/><span className="truncate">{backLabel}</span></button>
-            <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5"><span className="text-base shrink-0">{headEmoji}</span><h2 className="text-[13px] font-black truncate" style={{color:accent}}>{headTitle}</h2></div>
+            <button onClick={goBack} data-mh-help-back data-mh-back className="shrink-0 max-w-[40%] min-h-[44px] -ml-1 px-1 flex items-center gap-0.5 text-[13px] font-black text-sky-300 active:translate-y-px"><ArrowLeft size={16}/><span className="truncate">{backLabel}</span></button>
+            <div className="flex-1 min-w-0 flex flex-col items-center justify-center"><h2 className="text-[20px] font-black leading-none text-white">ヘルプ</h2><span data-help-head-sub className="mt-1 max-w-full truncate text-[10px] font-bold leading-none" style={{color:accent}}>{headSub}</span></div>
             {/* 右上は顔を出さない(下の吹き出しの顔と二重だった)。押すと何が起きるか分かるよう、言葉のボタンでひとことを開く・たたむ(r1119-033 窓-06・20)。2026-11-23 から全画面と同じ「💬▲▼」の形(r1119-135) */}
             <BubbleFoldButton open={helpAssistantOpen} onToggle={()=>helpShort?setHelpBubbleOpenShort(!helpAssistantOpen):setHelpBubbleFolded(helpAssistantOpen)} data-help-bubble-toggle=""/>
           </header>
@@ -26602,40 +26615,56 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           )}
           {/* PC など広い画面では札と吹き出しが横いっぱいに伸び、題名と「›」が離れていた(API 総点検③)。中身の幅を48remで止める */}
-          <div className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black" style={{backgroundColor:'#000000',paddingLeft:'max(1rem, calc((100% - 48rem) / 2))',paddingRight:'max(1rem, calc((100% - 48rem) / 2))'}}>
+          <div className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black" style={{backgroundColor:'#000000',paddingLeft:'max(1rem, calc(env(safe-area-inset-left) + 0.5rem), calc((100% - 48rem) / 2))',paddingRight:'max(1rem, calc(env(safe-area-inset-right) + 0.5rem), calc((100% - 48rem) / 2))'}}>
             {!cat&&(
-              <div className="space-y-2.5">
-                {/* ヘルプを開いてすぐ目に入る場所に、バトルのれんしゅうへの導線を置く。
-                    押すと説明の項目が開き、そこの「始める」から何度でも遊べる */}
-                {(()=>{const c=helpCategoryById('battle');const t=c&&helpTopicById('battle','tutorial');if(!t)return null;return(
-                  <button onClick={()=>{setHelpCatId('battle');setHelpTopicId('tutorial');}} className="w-full rounded-2xl border-2 px-4 py-3.5 flex items-center gap-3 text-left active:scale-95 mb-1" style={{borderColor:c.color,backgroundColor:'rgba(56,189,248,0.12)'}}>
-                    <span className="shrink-0 text-lg leading-none">{t.emoji}</span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[13px] font-black leading-tight" style={{color:c.color}}>{t.title}</span>
-                      <span className="block text-[10px] text-slate-300 leading-tight mt-0.5" style={JA_LABEL_STYLE}>{jaWrap('みゅあと一緒に、実際に動かして遊び方を覚えられます')}</span>
-                    </span>
-                    <ChevronRight size={16} className="shrink-0 text-slate-400"/>
-                  </button>
-                );})()}
-                {/* 導入文は文節で折る(API 総点検③: 「全てまとめてあ/ります」と言葉の途中で折れていた) */}
-                <p className="text-[11px] text-slate-400 leading-relaxed mb-3" style={JA_WRAP_STYLE}>{jaWrap(HELP_GUIDE_INTRO)}</p>
+              <div className="space-y-3">
+                {tt&&(
+                  <div>
+                    <button type="button" data-help-tutorial onClick={()=>{setHelpCatId('battle');setHelpTopicId('tutorial');}} className="mhg-plate wide">{tt.title} ▶</button>
+                    <p className="mt-1 text-center text-[11px] font-bold text-slate-400 leading-snug">みゅあと一緒に、実際に動かして遊び方を覚えられます</p>
+                  </div>
+                )}
                 {HELP_GUIDE.length===0&&<div className="text-center text-[11px] text-slate-500 font-bold py-10 leading-relaxed">ヘルプの内容を読み込めませんでした。<br/>通信環境を確認して、ページを再読み込みしてください。</div>}
-                {HELP_GUIDE.map(c=>(
-                  <button key={c.id} onClick={()=>{setHelpCatId(c.id);setHelpTopicId(null);}} className="w-full rounded-2xl border-2 px-4 py-3.5 flex items-center gap-3 text-left active:scale-95" style={{borderColor:c.color,backgroundColor:'rgba(15,23,42,0.85)'}}>
-                    <span className="shrink-0 text-base leading-none">{c.emoji}{c.subEmoji}</span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[13px] font-black leading-tight" style={{color:c.color}}>{c.title}</span>
-                      <span className="block text-[10px] text-slate-400 leading-tight mt-0.5">{helpWrap(c.summary)}</span>
-                    </span>
-                    {(c.topics||[]).some(t=>helpTopicIsNew(t,helpSeen))&&helpNewBadge}
-                    <ChevronRight size={16} className="shrink-0 text-slate-500"/>
-                  </button>
-                ))}
+                {withArt.length>0&&(
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {withArt.map(c=>{const [name,sub]=helpSplitTitle(c.title);return(
+                      <button key={c.id} type="button" data-help-cat={c.id} onClick={()=>open(c)} className="mhg-tap rounded-2xl border border-slate-700 bg-slate-900" style={{'--tap-mark':c.color}}>
+                        <span className="relative block aspect-[16/10] bg-slate-800 overflow-hidden"><img src={HELP_CATEGORY_ART[c.id]} alt="" loading="lazy" draggable={false} className="absolute inset-0 w-full h-full object-cover" style={{objectPosition:'50% 30%'}}/>{hasNew(c)&&<span className="absolute right-1.5 top-1.5">{helpNewBadge}</span>}</span>
+                        <span className="block border-t-4 px-2.5 pt-1.5 pb-2" style={{borderTopColor:c.color}}>
+                          <span className="block truncate text-[13px] font-black leading-tight text-white">{name}</span>
+                          <span className="block h-[14px] truncate text-[10px] font-bold leading-[14px] text-slate-400">{sub||'\u00a0'}</span>
+                        </span>
+                      </button>
+                    );})}
+                  </div>
+                )}
+                {rows.length>0&&(
+                  <div className="space-y-2">
+                    {rows.map(c=>(
+                      <button key={c.id} type="button" data-help-cat={c.id} onClick={()=>open(c)} className="mhg-tap rounded-2xl border border-slate-700 bg-slate-900 min-h-[48px]" style={{'--tap-mark':c.color,display:'flex',alignItems:'stretch'}}>
+                        <span aria-hidden="true" className="w-2 shrink-0" style={{backgroundColor:c.color}}/>
+                        <span className="flex-1 min-w-0 flex items-center px-3 py-2 text-[13px] font-black leading-tight text-white" style={JA_LABEL_STYLE}>{jaWrap(c.title)}</span>
+                        {hasNew(c)&&<span className="shrink-0 flex items-center pr-5">{helpNewBadge}</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {/* 導入文(help.js の HELP_INTRO)は一覧の下に注で。上に置くと3行ぶん一覧が下がっていた */}
+                {HELP_GUIDE_INTRO&&<p className="pt-1 text-[11px] text-slate-500 leading-relaxed" style={JA_WRAP_STYLE}>{jaWrap(HELP_GUIDE_INTRO)}</p>}
               </div>
             )}
             {cat&&!topic&&(
               <div className="space-y-2">
-                <p className="text-[11px] text-slate-400 leading-relaxed mb-3">{helpWrap(cat.summary)}</p>
+                {/* 束2(r1206-004): 頭はカテゴリの題 16px(絵のあるカテゴリは入口と同じ施設の絵を添える)+ 項目の数。
+                    中身の言い直しだった summary の行(下の一覧と同じ並び)は出さない。行は入口の目次と同じ押せる札で、
+                    絵文字・「›」・色のふちはやめ、左に番号(目次の頁の番号の代わり)を置く */}
+                <div data-help-cat-head className="flex items-center gap-3 pb-1">
+                  {HELP_CATEGORY_ART[cat.id]&&<img src={HELP_CATEGORY_ART[cat.id]} alt="" draggable={false} className="w-11 h-11 shrink-0 rounded-xl object-cover border border-slate-700"/>}
+                  <div className="min-w-0 flex-1 border-l-4 pl-2.5" style={{borderLeftColor:cat.color}}>
+                    <h3 className="text-[16px] font-black leading-snug text-white" style={JA_LABEL_STYLE}>{jaWrap(cat.title)}</h3>
+                    <div className="text-[11px] font-bold leading-snug text-slate-400">{cat.topics.length}項目</div>
+                  </div>
+                </div>
                 {/* 項目に group が書いてあるカテゴリは、切り替わり目に小見出しを挟む。
                     モンヒロビートのように項目が20を超えるカテゴリで、どこに何があるかを
                     一覧のまま見渡せるようにするため(2026-09-06)。group の無いカテゴリは
@@ -26643,13 +26672,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {cat.topics.map((t,i)=>(
                   <React.Fragment key={t.id}>
                     {t.group&&t.group!==(cat.topics[i-1]||{}).group&&(
-                      <div data-help-topic-group className="pt-2 pb-0.5 text-[10px] font-black tracking-[0.18em]" style={{color:cat.color}}>{t.group}</div>
+                      <div data-help-topic-group className="pt-3 pb-0.5 text-[11px] font-black" style={{color:cat.color}}>{t.group}</div>
                     )}
-                    <button onClick={()=>{setHelpTopicId(t.id);}} className="w-full rounded-2xl border px-4 py-3 flex items-center gap-3 text-left active:scale-95" style={{borderColor:`${cat.color}55`,backgroundColor:'rgba(15,23,42,0.7)'}}>
-                      <span className="shrink-0 text-base leading-none">{t.emoji}</span>
-                      <span className="flex-1 min-w-0 text-[12px] font-black text-white leading-tight">{t.title}</span>
-                      {helpTopicIsNew(t,helpSeen)&&helpNewBadge}
-                      <ChevronRight size={16} className="shrink-0 text-slate-500"/>
+                    <button type="button" data-help-topic={t.id} onClick={()=>{setHelpTopicId(t.id);}} className="mhg-tap rounded-2xl border border-slate-700 bg-slate-900 min-h-[48px]" style={{'--tap-mark':cat.color,display:'flex',alignItems:'center'}}>
+                      <span aria-hidden="true" className="w-9 shrink-0 text-center text-[11px] font-black tabular-nums text-slate-500">{i+1}</span>
+                      <span className="flex-1 min-w-0 py-2 pr-2 text-[13px] font-black leading-snug text-white" style={JA_LABEL_STYLE}>{jaWrap(t.title)}</span>
+                      {helpTopicIsNew(t,helpSeen)&&<span className="shrink-0 pr-5">{helpNewBadge}</span>}
                     </button>
                   </React.Fragment>
                 ))}

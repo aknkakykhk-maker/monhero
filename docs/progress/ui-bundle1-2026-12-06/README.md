@@ -58,3 +58,34 @@
 | 9px の日付・説明 | 10〜11px |
 | 2行の紫の丸いボタン「▶ 第2話を見る / 副題」 | 金の板1行「第2話を見る ▶」。副題はボタンの下に注で |
 | 「閉じる」の灰色の帯 | 薄い板 |
+
+## 更新履歴(お知らせ)の窓(`60-app.jsx` の窓・見た目は `70-bootstrap.jsx` の `.mh-title-dialog--changelog`)
+
+| 前 390 | 後 390 | 前 320 | 後 320 |
+| --- | --- | --- | --- |
+| ![](shots/home-changelog-390-before.webp) | ![](shots/home-changelog-390-after.webp) | ![](shots/home-changelog-320-before.webp) | ![](shots/home-changelog-320-after.webp) |
+
+| AIっぽかった所 | 直し方 |
+| --- | --- |
+| 題の頭の「✦」・見出しの帯のグラデ | 外した・単色の帯。題 16px |
+| 話題の頭の絵文字(🏆🖥️⚔️🎀) | 外した(見出しの字で分かる) |
+| 選んだタブの橙グラデ+影 | 単色の橙がへこむ形 |
+| 9px の NEW・10px の数・12px の本文 | 10px・11px・13px(字の段)。本文と閉じた行は言葉の切れ目で折る |
+| 丸い灰色の「閉じる」 | 薄い板 |
+
+## 共通の窓: 確認窓(`ConfirmSheet`)・閉じる(`ModalCloseButton`)・手に入れたもの(`60-app.jsx`)
+
+| | 前 390 | 後 390 | 前 320 | 後 320 |
+| --- | --- | --- | --- | --- |
+| 確認窓 | ![](shots/confirm-sheet-390-before.webp) | ![](shots/confirm-sheet-390-after.webp) | ![](shots/confirm-sheet-320-before.webp) | ![](shots/confirm-sheet-320-after.webp) |
+| 手に入れたもの | ![](shots/reward-receipt-390-before.webp) | ![](shots/reward-receipt-390-after.webp) | ![](shots/reward-receipt-320-before.webp) | ![](shots/reward-receipt-320-after.webp) |
+
+| AIっぽかった所 | 直し方 |
+| --- | --- |
+| 確認窓: 決めるが上・キャンセルが下の全幅2本 | 足は「キャンセル(左・薄い板)/ 決める(右・金の板・消す操作は赤の板)」。決める字が7字以上なら縦2段 |
+| 確認窓: 題・本文が言葉の途中で折れる | 言葉の切れ目で折る(`jaWrap`) |
+| 全部の窓の「閉じる」が角丸の暗いボタン | 薄い板 `PlateButton thin`(`ModalCloseButton` を直したので全部の窓に効く) |
+| 手に入れたもの: 小さい題・品の名前と数が1つの字の中央そろえ | 題は濃い帯の上に 20px・品は「名前 … 数」の行で数を黄の 16px に |
+| 手に入れたもの: 💎 の水色の帯のヒント | 注の1行 |
+
+撮る場面を足した: `visual-shoot.js --only reward-receipt,confirm-sheet`(`tools/browser/visual-scenes.js`)。

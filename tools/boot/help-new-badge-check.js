@@ -57,7 +57,8 @@ const openHome = async (page) => {
   // 告知からよその画面(ギフトボックスなど)へ飛んでいることがあるので、HOMEへ戻るまで「戻る」を押す
   for (let i = 0; i < 6; i++) {
     if (await page.evaluate(() => !!document.querySelector('button[aria-label="モンヒロバトル"]'))) break;
-    await page.evaluate(() => { document.querySelector('button[aria-label="戻る"]')?.click(); });
+    // 戻るの言葉は画面ごとに「← ホームへ戻る」などになった(束1・#9024)。共通の印 data-mh-back も探す
+    await page.evaluate(() => { (document.querySelector('button[aria-label="戻る"]') || [...document.querySelectorAll('[data-mh-back], button')].find((b) => b.getClientRects().length && (b.hasAttribute('data-mh-back') || /^(ホームへ)?戻る$/.test((b.innerText || '').trim()))))?.click(); });
     await page.waitForTimeout(800);
   }
 };
