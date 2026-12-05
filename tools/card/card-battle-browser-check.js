@@ -822,6 +822,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const colBefore = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('mh_card_collection_v1') || '{}')).reduce((a, n) => a + n, 0));
     await page.locator('[data-card-market-open]').click();
     await page.locator('[data-card-shop]').waitFor({ timeout: 10000 });
+    if (SHOT) { await page.waitForTimeout(400); await shot(page, '24z-shop-packs'); }
     // 中身を見る(2026-10-25 社長「中身が分かるように」): 出るカードの絵が並び、持っていないものに「未取得」、押すと詳しい画面
     await page.locator('[data-card-shop-contents="p1"]').click();
     await page.locator('[data-card-shop-sheet="contents"]').waitFor({ timeout: 5000 });

@@ -141,12 +141,13 @@ const check = (name, ok, detail = '') => {
     check('入口のカードから詳しいルールを開ける',
       ruleText.includes('とは？') && ruleText.includes('ステータスの持ち方'), ruleText.slice(0, 60));
     await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find(x => (x.getAttribute('aria-label') || '') === '説明を閉じる');
+      const b = document.querySelector('[data-battle-rule-sheet] .mh-msheet-ft button') || [...document.querySelectorAll('button')].find(x => (x.getAttribute('aria-label') || '') === '説明を閉じる');
       if (b) b.click();
     });
     await page.waitForTimeout(600);
     check('詳しいルールを閉じると入口へ戻る',
-      await page.locator('[data-battle-system="systemTactics"]').count() > 0);
+      await page.locator('[data-battle-system="systemTactics"]').count() > 0
+        && await page.locator('[data-battle-rule-sheet]').count() === 0);
     await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
     await page.locator('[data-battle-mode]').first().waitFor({ timeout: 15000 });
     const cardCount = await page.evaluate((label) =>
