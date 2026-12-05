@@ -430,7 +430,7 @@ const SCENES = [
   { id: 'mb-party', area: '図鑑', name: 'モンスター編成', go: via([/^M\/B管理$/, /^モンスター編成/]) },
   { id: 'mb-ranch', area: '図鑑', name: '放牧設定', go: via([/^M\/B管理$/, /^放牧設定/]) },
   { id: 'mb-auto', area: '図鑑', name: 'AUTO設定', go: via([/^M\/B管理$/, /^AUTO設定/]) },
-  { id: 'mb-assist', area: '図鑑', name: 'アシストカード', go: via([/^M\/B管理$/, /^アシストカード$/]) },
+  { id: 'mb-assist', area: '図鑑', name: 'アシストカード編成', go: via([/^M\/B管理$/, /^アシストカード編成/]) },
   // ---- 設定 ----
   { id: 'settings', area: '設定', name: '設定', go: via([/^設定$/]) },
   { id: 'settings-battle', area: '設定', name: 'バトル設定', go: via([/^設定$/, /^バトル設定/]) },

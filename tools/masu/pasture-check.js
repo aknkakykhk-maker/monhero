@@ -31,10 +31,10 @@ check('HOMEだけで歩行コンポーネントを生成する', (() => {
 check('画面離脱と非表示でタイマーを破棄する', /return \(\) => \{ mountedRef\.current = false; clearMotionTimer\(\); document\.removeEventListener\('visibilitychange'/.test(source));
 check('保存キーと選択上限を実装する', source.includes("storeSet('mh_home_pasture_ids',next,false)") && /prev\.length>=5 \? prev/.test(source));
 check('個体の下位置をz-indexへ反映する', source.includes('zIndex:Math.round(motion.y)'));
-// ★M/B管理の並びは managementLink(アイコン, 名前, 説明, 押したとき) へまとめられた。
-//   ボタンのJSXを直接書いていた頃の文字列では見つからない
+// ★M/B管理の並びは managementLink(形, 素材, 絵, 正式な名前, 板の字, 一言, 押したとき) の木の板(2026-12-05 r1205-045)。
+//   ボタンのJSXを直接書いていた頃の文字列では見つからないので、M/B管理の画面の頭から AUTO設定 までを見る
 const managementList = (() => {
-  const at = source.indexOf("managementLink(<List size={18}/>,'ベースモン一覧'");
+  const at = source.indexOf("{gameState==='MB_MANAGEMENT'&&");
   const end = source.indexOf("'AUTO設定'", at);
   return at >= 0 && end > at ? source.slice(at, end) : '';
 })();

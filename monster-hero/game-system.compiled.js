@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 242bb64533ee79be
+// source-sha256: ec6331e6abb0a5fb
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -354463,31 +354463,30 @@ function MonsterHeroGame() {
       onClick: () => setLoginBonusPopup(null),
       className: "min-h-[48px] rounded-xl bg-slate-700 px-2 text-sm font-black text-white"
     }, "閉じる")))), gameState === 'MB_MANAGEMENT' && (() => {
-      const managementLink = (icon, label, desc, onClick, rest = {}) => React.createElement("button", _extends({
-        type: "button",
-        onClick: onClick
-      }, rest, {
-        className: "w-full min-h-[64px] rounded-xl border border-indigo-400/60 bg-indigo-950/60 px-3 py-2 text-left text-white shadow-lg active:scale-95"
-      }), React.createElement("span", {
-        className: "flex items-center gap-2"
-      }, React.createElement("span", {
-        className: "shrink-0 text-indigo-200"
-      }, icon), React.createElement("span", {
-        className: "min-w-0 flex-1 text-[13px] font-black leading-tight"
-      }, label), React.createElement(ChevronRight, {
-        size: 16,
-        className: "shrink-0 text-indigo-300"
-      })), React.createElement("small", {
-        className: "mt-0.5 block text-[10px] font-bold leading-relaxed text-slate-400",
-        style: JA_LABEL_STYLE
-      }, jaWrap(desc)));
+      const managementLink = (shape, tone, pic, name, label, desc, onClick, rest = {}) => React.createElement(PlaceTile, _extends({
+        tone: tone,
+        shape: shape,
+        pic: pic,
+        label: React.createElement(React.Fragment, null, React.createElement("span", {
+          className: "sr-only"
+        }, name), label),
+        sub: desc,
+        onClick: onClick,
+        "aria-label": name
+      }, rest));
+      const faceImg = id => React.createElement("img", {
+        src: `images/monster-icons/face/${id}.png`,
+        alt: "",
+        draggable: false
+      });
+      const showBeat = RELEASE_FLAGS.rhythmMulti === true;
+      const showMonsucBox = typeof msxOpenBox === 'function' && typeof msxReleased === 'function' && msxReleased();
       return React.createElement("div", {
         "data-mh-screen": true,
         className: SCREEN_SHELL_CLASS
       }, React.createElement(ScreenHead, {
         title: "M/B管理",
         accent: "text-indigo-300",
-        note: "M/B＝モンスターとブリーダー。仲間の一覧・編成・図鑑・アシストカードはここ",
         onBack: returnToHome,
         backLabel: "HOMEへ戻る"
       }), React.createElement("div", {
@@ -354497,57 +354496,42 @@ function MonsterHeroGame() {
         compact: true
       })), typeof AssistantMasmonRanchBand === 'function' && React.createElement("div", {
         className: "shrink-0"
-      }, React.createElement(AssistantMasmonRanchBand, null)), React.createElement(ScreenTabs, {
-        className: "w-full max-w-md mx-auto",
-        value: managementTab,
-        onChange: setManagementTab,
-        items: [{
-          id: 'monster',
-          label: 'モンスター',
-          color: '#4f46e5'
-        }, {
-          id: 'assist',
-          label: 'アシストカード',
-          color: '#9333ea'
-        }]
+      }, React.createElement(AssistantMasmonRanchBand, null)), React.createElement(PlaceHero, {
+        src: "images/home/management-scene.webp",
+        pos: "50% 30%",
+        className: "short w-full max-w-md mx-auto",
+        "data-mb-hero": true
       }), React.createElement("div", {
-        className: `w-full max-w-md mx-auto space-y-2 ${SCREEN_LIST_CLASS}`
-      }, managementTab === 'monster' ? React.createElement(React.Fragment, null, managementLink(React.createElement(List, {
-        size: 18
-      }), 'ベースモン一覧', 'ベースモン＝解放した種族そのもの。勇者モンにして遊ぶとマスモンになる', () => setGameState('OWNED_MONSTERS')), managementLink(React.createElement(Star, {
-        size: 18
-      }), 'マスモン一覧(バトル)', 'マスモン＝自分で育てたモンスター。絆・状態を見る', () => setGameState('MASU_MONS')), RELEASE_FLAGS.rhythmMulti === true && managementLink(React.createElement(Activity, {
-        size: 18
-      }), 'マスモン一覧(モンヒロビート)', 'マルチに呼んだマスモンのビートLv・調子・得意な曲を見る', () => openMasuBeat('MB_MANAGEMENT'), {
-        'data-mb-masu-beat': true
-      }), typeof msxOpenBox === 'function' && typeof msxReleased === 'function' && msxReleased() && managementLink(React.createElement(Star, {
-        size: 18
-      }), 'マスモンボックス(モンサク)', 'モンサクで育てたマスモン。詳細・ハート・お別れ', () => msxOpenBox(), {
-        'data-mb-monsuc-box': true
-      }), managementLink(React.createElement(BookOpen, {
-        size: 18
-      }), 'モンスター図鑑', '出会ったモンスターと血統をふり返る', () => {
-        setDexLineageFilter('all');
-        setGameState('MONSTER_DEX');
-      }), managementLink(React.createElement(Users, {
-        size: 18
-      }), 'モンスター編成', 'バトルへ連れていくモンスターを決める', () => {
+        className: `w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`
+      }, React.createElement(PlaceRow, {
+        cols: 2
+      }, managementLink('big', 'wood', faceImg('mocchi'), 'マスモン一覧(バトル)', 'マスモン', 'バトルの一覧', () => setGameState('MASU_MONS')), managementLink('big', 'wood', React.createElement(PlacePair, {
+        a: "images/monster-icons/face/dragon.png",
+        b: "images/monster-icons/face/ham.png"
+      }), 'モンスター編成', '編成', 'バトルの仲間', () => {
         setDraftMonsterRoster(monsterRosterIds);
         setDraftTeachingRoster(normalizeTeachingRoster(teachingRosterIds, unlockedTeachingIds));
         setRosterTab('monster');
         setGameState('ROSTER');
-      }), managementLink(React.createElement(Flag, {
-        size: 18
-      }), '放牧設定', 'HOMEに出しておくマスモンを選ぶ', openPastureSettings)) : managementLink(React.createElement(Layers, {
-        size: 18
-      }), 'アシストカード編成', 'バトルで使うアシストカードを選ぶ', () => {
+      })), React.createElement(PlaceRow, {
+        cols: 2
+      }, managementLink('small', 'wood', null, 'ベースモン一覧', 'ベースモン一覧', '解放した種族', () => setGameState('OWNED_MONSTERS')), managementLink('small', 'wood', null, 'モンスター図鑑', 'モンスター図鑑', '血統をふり返る', () => {
+        setDexLineageFilter('all');
+        setGameState('MONSTER_DEX');
+      })), (showBeat || showMonsucBox) && React.createElement(PlaceRow, {
+        cols: showBeat && showMonsucBox ? 2 : 1
+      }, showBeat && managementLink('small', 'wood', null, 'マスモン一覧(モンヒロビート)', 'ビートLv', 'マスモンの調子', () => openMasuBeat('MB_MANAGEMENT'), {
+        'data-mb-masu-beat': true
+      }), showMonsucBox && managementLink('small', 'wood', null, 'マスモンボックス(モンサク)', 'マスモンボックス', 'モンサク', () => msxOpenBox(), {
+        'data-mb-monsuc-box': true
+      })), React.createElement(PlaceRow, {
+        cols: 3
+      }, managementLink('small', 'navy', null, 'アシストカード編成', 'アシスト編成', 'カードを選ぶ', () => {
         setDraftMonsterRoster(monsterRosterIds);
         setDraftTeachingRoster(normalizeTeachingRoster(teachingRosterIds, unlockedTeachingIds));
         setRosterTab('teaching');
         setGameState('ROSTER');
-      }), managementLink(React.createElement(Settings, {
-        size: 18
-      }), 'AUTO設定', 'AUTOで戦うときの方針と供モンを決めておく', openAutoSettings)));
+      }), managementLink('small', 'navy', null, '放牧設定', '放牧設定', 'HOMEに出す', openPastureSettings), managementLink('small', 'navy', null, 'AUTO設定', 'AUTO設定', '方針と供モン', openAutoSettings))));
     })(), gameState === 'MONSTER_ATTACK_PREVIEW' && React.createElement(MonsterAttackPreviewScreen, {
       dexMonsterId: dexMonsterId,
       dexAttackPreview: dexAttackPreview,
