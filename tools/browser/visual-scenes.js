@@ -304,10 +304,21 @@ const SCENES = [
   { id: 'replay-end', area: 'HOME', name: 'イベント回想 → お話の締め(終わり)', go: (s) => openReplay(s, true) },
   { id: 'mission', area: 'HOME', name: 'ミッション', go: via([/^ミッション/]) },
   { id: 'gift', area: 'HOME', name: 'ギフト', go: via([/^ギフト/]) },
+  // 共通の窓(2026-12-06 束1 r1206-004): 「手に入れたもの」の窓(ギフトを全て受け取った後)・確認窓(ConfirmSheet をその場に出す。押しても何も起きない)
+  { id: 'reward-receipt', area: 'HOME', name: 'ギフト → 全て受け取る → 手に入れたもの', go: async (s) => { if (!(await via([/^ギフト/])(s))) return false; const b = s.page.locator('[data-gift-claim-all]'); if (!(await b.count())) return false; await b.first().click(); await s.wait(900); return (await s.page.locator('[data-reward-receipt]').count()) > 0; } },
+  { id: 'confirm-sheet', area: 'HOME', name: '確認窓(共通・はい/キャンセル)', go: async (s) => s.page.evaluate(() => { if (typeof ConfirmSheet !== 'function' || typeof ReactDOM === 'undefined') return false; const el = document.createElement('div'); el.id = 'shot-confirm-sheet'; document.body.appendChild(el); ReactDOM.createRoot(el).render(React.createElement(ConfirmSheet, { title: '振った分を確定せずに戻りますか？', message: 'まだ確定していないポイントは元に戻ります。', confirmLabel: '戻る', onConfirm: () => {}, onCancel: () => {} })); return true; }).then(async (ok) => { await s.wait(500); return ok; }).catch(() => false) },
   { id: 'temple', area: 'HOME', name: '神殿', go: via([/^神殿$/]) },
+  // 神殿の中の画面(2026-12-06 r1206-003)。既定では撮らない(--only で名指し)。板の字は「題 + 1行」なので題の後ろの空白まで合わせる
+  ...[['regen', '再生'], ['fusion', '合体'], ['rebirth', '限界突破'], ['transcend', '超越'], ['soul', '魂格進化'], ['offering', 'お布施'], ['reincarnate', '転生'], ['donation', '寄付']]
+    .map(([id, label]) => ({ id: `temple-${id}`, area: 'HOME', name: `神殿 → ${label}`, group: 'inner', go: via([/^神殿$/, new RegExp(`^${label} `)]) })),
   // ---- マーケット ----
   { id: 'market', area: 'マーケット', name: 'マーケット', go: via([/^マーケット$/]) },
   { id: 'market-diamond', area: 'マーケット', name: 'ダイヤショップ', go: via([/^マーケット$/, /^ダイヤショップ$/]) },
+  // マーケットの中の画面(2026-12-06 r1206-003)。既定では撮らない
+  ...[['assist', 'アシスト'], ['item', 'アイテム'], ['costume', '着替え']]
+    .map(([id, tab]) => ({ id: `market-diamond-${id}`, area: 'マーケット', name: `ダイヤショップ → ${tab}`, group: 'inner', go: via([/^マーケット$/, /^ダイヤショップ$/, new RegExp(`^${tab}$`)]) })),
+  ...[['breeder', 'ブリーダーP交換所'], ['exchange', 'アイテム交換所'], ['event', 'ビートP交換所']]
+    .map(([id, label]) => ({ id: `market-${id}`, area: 'マーケット', name: label, group: 'inner', go: via([/^マーケット$/, new RegExp(`^${label}$`)]) })),
   // ---- カードバトル(モンヒロバトル) ----
   { id: 'battle-menu', area: 'カードバトル', name: 'モンヒロバトル(仕組みを選ぶ)', go: homeBtn('モンヒロバトル') },
   { id: 'battle-rule', area: 'カードバトル', name: 'クラシックバトルの詳しいルール', go: then(homeBtn('モンヒロバトル'), [/^クラシックバトルの詳しいルール$/]) },
