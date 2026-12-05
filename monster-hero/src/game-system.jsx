@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: a01a5ee163686076
+// generated-sha256: 1a614c196e1b9a07
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -177439,7 +177439,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // どの階層でも上の戻るは「← 戻る」にそろえ、今いる所は見出しで分かるようにする(r1119-033 窓-19。下の「項目一覧へ」は外した)
         const backLabel = (topic || cat) ? '戻る' : '閉じる';
         // 見出しは「ヘルプ」の名前 + 今いる場所の補足(10px)にそろえる。題の頭の飾りの絵文字は置かない(束2・r1206-004・ui-rules §0b-5)
-        const headSub = cat ? cat.title : '攻略情報局';
+        // 項目一覧はカテゴリ名を本文の頭に大きく出すので、補足に重ねて書かない。本文の頁では補足がカテゴリ名(どの章か)
+        const headSub = topic ? cat.title : '攻略情報局';
         const topicIndex = topic ? cat.topics.findIndex(t=>t.id===topic.id) : -1;
         const nextTopic = topicIndex>=0 ? cat.topics[topicIndex+1] : null;
         // 🆕(載せてから HELP_NEW_DAYS 日・まだ開いていない項目)。開いた項目はここで「見た」にする(保存は新しいキーだけ)
@@ -177509,7 +177510,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             )}
             {cat&&!topic&&(
               <div className="space-y-2">
-                <p className="text-[11px] text-slate-400 leading-relaxed mb-3">{helpWrap(cat.summary)}</p>
+                {/* 束2(r1206-004): 頭はカテゴリの題 16px(絵のあるカテゴリは入口と同じ施設の絵を添える)+ 項目の数。
+                    中身の言い直しだった summary の行(下の一覧と同じ並び)は出さない。行は入口の目次と同じ押せる札で、
+                    絵文字・「›」・色のふちはやめ、左に番号(目次の頁の番号の代わり)を置く */}
+                <div data-help-cat-head className="flex items-center gap-3 pb-1">
+                  {HELP_CATEGORY_ART[cat.id]&&<img src={HELP_CATEGORY_ART[cat.id]} alt="" draggable={false} className="w-11 h-11 shrink-0 rounded-xl object-cover border border-slate-700"/>}
+                  <div className="min-w-0 flex-1 border-l-4 pl-2.5" style={{borderLeftColor:cat.color}}>
+                    <h3 className="text-[16px] font-black leading-snug text-white" style={JA_LABEL_STYLE}>{jaWrap(cat.title)}</h3>
+                    <div className="text-[11px] font-bold leading-snug text-slate-400">{cat.topics.length}項目</div>
+                  </div>
+                </div>
                 {/* 項目に group が書いてあるカテゴリは、切り替わり目に小見出しを挟む。
                     モンヒロビートのように項目が20を超えるカテゴリで、どこに何があるかを
                     一覧のまま見渡せるようにするため(2026-09-06)。group の無いカテゴリは
@@ -177517,13 +177527,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {cat.topics.map((t,i)=>(
                   <React.Fragment key={t.id}>
                     {t.group&&t.group!==(cat.topics[i-1]||{}).group&&(
-                      <div data-help-topic-group className="pt-2 pb-0.5 text-[10px] font-black tracking-[0.18em]" style={{color:cat.color}}>{t.group}</div>
+                      <div data-help-topic-group className="pt-3 pb-0.5 text-[11px] font-black" style={{color:cat.color}}>{t.group}</div>
                     )}
-                    <button onClick={()=>{setHelpTopicId(t.id);}} className="w-full rounded-2xl border px-4 py-3 flex items-center gap-3 text-left active:scale-95" style={{borderColor:`${cat.color}55`,backgroundColor:'rgba(15,23,42,0.7)'}}>
-                      <span className="shrink-0 text-base leading-none">{t.emoji}</span>
-                      <span className="flex-1 min-w-0 text-[12px] font-black text-white leading-tight">{t.title}</span>
-                      {helpTopicIsNew(t,helpSeen)&&helpNewBadge}
-                      <ChevronRight size={16} className="shrink-0 text-slate-500"/>
+                    <button type="button" data-help-topic={t.id} onClick={()=>{setHelpTopicId(t.id);}} className="mhg-tap rounded-2xl border border-slate-700 bg-slate-900 min-h-[48px]" style={{'--tap-mark':cat.color,display:'flex',alignItems:'center'}}>
+                      <span aria-hidden="true" className="w-9 shrink-0 text-center text-[11px] font-black tabular-nums text-slate-500">{i+1}</span>
+                      <span className="flex-1 min-w-0 py-2 pr-2 text-[13px] font-black leading-snug text-white" style={JA_LABEL_STYLE}>{jaWrap(t.title)}</span>
+                      {helpTopicIsNew(t,helpSeen)&&<span className="shrink-0 pr-5">{helpNewBadge}</span>}
                     </button>
                   </React.Fragment>
                 ))}

@@ -456,7 +456,7 @@ const SCENES = [
   { id: 'help-bottom', area: 'ヘルプ', name: 'ヘルプ(下まで送った所)', go: helpVia(), afterTop: helpScrollBottom },
   { id: 'help-topic-launch-bottom', area: 'ヘルプ', name: 'ヘルプの本文「バトルのれんしゅう」(下まで送った所)', go: helpVia(/バトルのれんしゅう/), afterTop: helpScrollBottom },
   { id: 'help-cat', area: 'ヘルプ', name: 'ヘルプの項目一覧「基本ルール」', go: helpVia(/基本ルール・ゲーム/) },
-  { id: 'help-cat-beat', area: 'ヘルプ', name: 'ヘルプの項目一覧「モンヒロビート」(小見出しあり)', go: helpVia(/モンヒロビート（リズム/) },
+  { id: 'help-cat-beat', area: 'ヘルプ', name: 'ヘルプの項目一覧「モンヒロビート」(小見出しあり)', go: helpVia(/^(?:\S+ )?モンヒロビート[ （]リズム/) },
   { id: 'help-topic', area: 'ヘルプ', name: 'ヘルプの本文「3分で分かる」(手順・注)', go: helpVia(/基本ルール・ゲーム/, /3分で分かる/) },
   { id: 'help-topic-table', area: 'ヘルプ', name: 'ヘルプの本文「pt とダイヤ」(表)', go: helpVia(/ホームの機能とお金/, /pt とダイヤ/) },
   { id: 'help-topic-launch', area: 'ヘルプ', name: 'ヘルプの本文「バトルのれんしゅう」(始めるボタン)', go: helpVia(/バトルのれんしゅう/) },
