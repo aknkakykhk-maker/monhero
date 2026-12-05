@@ -200,17 +200,14 @@ const CardTourEntry = ({ t, view, now, mine, selfId, onChanged, onOpenRegister }
             </span>
           </div>
         ) : <p className="mt-1 text-[13px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('「デッキ登録」で登録したデッキで出ます。まだ登録していません')}</p>}
-        <p className="mt-2 text-[12px] font-bold leading-relaxed text-slate-300" style={JA_WRAP_STYLE}>
-          {jaWrap('・受付が終わるまでは、デッキ登録でデッキと戦術カードを何度でも変えられます')}<br/>
-          {jaWrap('・受付が終わると、そのときのデッキと戦術カードで最後まで戦います(あとで変えても大会には影響しません)')}
-        </p>
+        <p className="mt-2 text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('受付が終わったときのデッキで最後まで戦います')}</p>
         {Number.isInteger(t.players) && <p className="mt-1 text-[12px] font-black text-amber-100">{`いまのエントリー: ${t.players}人`}</p>}
       </div>
       {view && view.me && <p data-card-tour-entered className="rounded-xl bg-emerald-900/70 p-2 text-center text-[13px] font-black text-emerald-100">エントリーしています</p>}
       {msg && <p data-card-tour-msg className="rounded-xl bg-slate-900 p-2 text-[13px] font-bold text-amber-100" style={JA_WRAP_STYLE}>{jaWrap(msg)}</p>}
-      {open && mine && !(view && view.me) && <button type="button" data-card-tour-enter disabled={busy} onClick={() => { Audio_.fgSe.tap(); void act('card_tournament_enter'); }} className="w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-3 text-[16px] font-black text-slate-950 disabled:opacity-50">このデッキでエントリーする</button>}
-      {open && view && view.me && <button type="button" data-card-tour-withdraw disabled={busy} onClick={() => { Audio_.fgSe.tap(); void act('card_tournament_withdraw'); }} className="w-full rounded-2xl border-2 border-slate-500 bg-slate-800 py-2.5 text-[14px] font-black text-slate-100 disabled:opacity-50">エントリーを取り消す</button>}
-      {onOpenRegister && <button type="button" data-card-tour-register onClick={() => { Audio_.fgSe.tap(); onOpenRegister(); }} className="w-full rounded-2xl border-2 border-amber-500/70 bg-amber-100 py-2.5 text-[14px] font-black text-amber-900">{mine ? 'デッキと戦術カードを変える' : 'デッキを登録する'}</button>}
+      {open && mine && !(view && view.me) && <PlateButton wide data-card-tour-enter disabled={busy} onClick={() => { Audio_.fgSe.tap(); void act('card_tournament_enter'); }}>このデッキでエントリーする</PlateButton>}
+      {open && view && view.me && <PlateButton thin wide data-card-tour-withdraw disabled={busy} onClick={() => { Audio_.fgSe.tap(); void act('card_tournament_withdraw'); }}>エントリーを取り消す</PlateButton>}
+      {onOpenRegister && <PlateButton thin wide data-card-tour-register onClick={() => { Audio_.fgSe.tap(); onOpenRegister(); }}>{mine ? 'デッキと戦術カードを変える' : 'デッキを登録する'}</PlateButton>}
     </div>
   );
 };
@@ -293,7 +290,7 @@ const CardTourGrid = ({ view, stage, grp, known, now }) => {
         </table>
       </div>
       {done && !playing && shown.length > 0 && (
-        <button type="button" data-card-tour-reveal-replay onClick={() => { Audio_.fgSe.tap(); setStep(0); }} className="ml-auto block rounded-xl border-2 border-amber-500/70 bg-amber-100 px-3 py-1 text-[12px] font-black text-amber-900">演出リプレイ</button>
+        <div className="flex justify-end"><ChipButton data-card-tour-reveal-replay onClick={() => { Audio_.fgSe.tap(); setStep(0); }} icon={<GameIcon mark="▶" size={16}/>}>演出リプレイ</ChipButton></div>
       )}
       {!playing && (
         <div className="rounded-2xl bg-slate-950/70 p-2.5 text-[12px] font-bold text-slate-200" style={JA_WRAP_STYLE}>
@@ -404,7 +401,7 @@ const CardTourResult = ({ view, known, claimed, onClaim }) => {
           <b className="block text-[15px] font-black">あなたのごほうび</b>
           <p className="mt-1 text-[13px] font-bold" style={JA_WRAP_STYLE}>{jaWrap(`${me.place ? `${me.place}位` : '参加賞'}・${me.wins || 0}勝: ${cardTourRewardText(myReward) || 'なし'}`)}</p>
           {got ? <p className="mt-2 text-[13px] font-black text-emerald-700">受け取りました</p>
-            : <button type="button" data-card-tour-claim onClick={() => { Audio_.fgSe.tap(); void onClaim(); }} className="mt-2 w-full rounded-2xl bg-gradient-to-b from-amber-300 to-orange-500 py-2.5 text-[15px] font-black text-slate-950">ごほうびを受け取る</button>}
+            : <PlateButton wide data-card-tour-claim onClick={() => { Audio_.fgSe.tap(); void onClaim(); }} style={{ marginTop: 8 }}>ごほうびを受け取る</PlateButton>}
         </div>
       )}
     </div>
@@ -485,7 +482,7 @@ const CardTournament = ({ onBack, onOpenRegister = null, onOpenReplay = null, on
   if (!tourId) {
     if (!list.length) return shell(<ScreenEmpty emoji="🏆" lines={['いま開いている大会はありません', '次の大会はお知らせで案内します']}/>);
     return shell(list.map((t) => (
-      <button key={t.id} type="button" data-card-tour-pick={t.id} onClick={() => { Audio_.fgSe.tap(); setTourId(t.id); }} className="block w-full text-left"><CardTourHeadCard t={t} now={now}/></button>
+      <TapCard key={t.id} data-card-tour-pick={t.id} onClick={() => { Audio_.fgSe.tap(); setTourId(t.id); }} className="rounded-2xl"><CardTourHeadCard t={t} now={now}/></TapCard>
     )));
   }
   const backFromTour = list.length > 1 && !initialTour ? () => setTourId(null) : onBack;
@@ -501,11 +498,11 @@ const CardTournament = ({ onBack, onOpenRegister = null, onOpenReplay = null, on
   const shownTab = tab === 'result' && t.status !== 'done' ? 'grid' : tab;
   return shell(<>
     <CardTourHeadCard t={t} now={now}/>
-    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
-      {tabs.map(([k, label]) => <button key={k} type="button" data-card-tour-tab={k} onClick={() => { Audio_.fgSe.tap(); setTab(k); }} className={`rounded-xl py-2 text-[14px] font-black ${shownTab === k ? 'bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950' : 'border-2 border-amber-500/60 bg-amber-100 text-amber-900'}`}>{label}</button>)}
+    <div role="tablist" className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+      {tabs.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={shownTab === k} data-card-tour-tab={k} onClick={() => { Audio_.fgSe.tap(); setTab(k); }} className={`min-h-[44px] whitespace-nowrap rounded-xl text-[13px] font-black ${shownTab === k ? 'bg-amber-400 text-slate-950' : 'border border-white/10 bg-slate-900 text-slate-400'}`}>{label}</button>)}
     </div>
     {shownTab === 'grid' && stages.length > 1 && (
-      <div className="flex flex-wrap gap-1">{stages.map((s) => <button key={s.key} type="button" data-card-tour-stage={s.key} onClick={() => setStageKey(s.key)} className={`rounded-full px-3 py-1 text-[12px] font-black ${s.key === st.key ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`}>{s.label}</button>)}</div>
+      <div className="flex flex-wrap gap-1">{stages.map((s) => <button key={s.key} type="button" data-card-tour-stage={s.key} onClick={() => setStageKey(s.key)} className={`min-h-[44px] rounded-xl px-3 text-[13px] font-black ${s.key === st.key ? 'border-2 border-yellow-300 bg-slate-900 text-yellow-200' : 'border border-white/10 bg-slate-900 text-slate-300'}`}>{s.label}</button>)}</div>
     )}
     {shownTab === 'grid' && <CardTourGrid key={`${t.id}|${st.key}`} view={view} stage={st.stage} grp={st.grp} known={known} now={now}/>}
     {shownTab === 'today' && <CardTourToday view={view} known={known} now={now} onOpenReplay={onOpenReplay}/>}
@@ -544,12 +541,12 @@ const CardTourHistoryList = ({ list, known, onOpen, onClose }) => (
                 <b className="min-w-0 flex-1 break-words text-[15px] font-black leading-tight text-amber-100">{t.name}</b>
                 <span data-card-tour-history-me className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black ${t.myPlace && t.myPlace <= 3 ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-100'}`}>あなた {me}</span>
               </div>
-              <div className="mt-1 text-[11.5px] font-bold text-slate-300" style={JA_WRAP_STYLE}>
+              <div className="mt-1 text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>
                 {jaWrap([t.openOn && t.doneDay ? `${cardTourDayLabel(t.openOn)}〜${cardTourDayLabel(t.doneDay)}` : '', winner ? `優勝 ${winner}` : '', first > 0 ? `1位 ビートP ${first.toLocaleString()}` : ''].filter(Boolean).join(' ・ '))}
               </div>
               <div className="mt-2 grid grid-cols-2 gap-1.5">
-                <button type="button" data-card-tour-history-open="result" onClick={() => { Audio_.fgSe.tap(); onOpen(t.id, 'result'); }} className="rounded-xl bg-amber-500 py-2 text-[12px] font-black text-slate-950 active:scale-[.98]">結果を見る</button>
-                <button type="button" data-card-tour-history-open="grid" onClick={() => { Audio_.fgSe.tap(); onOpen(t.id, 'grid'); }} className="rounded-xl bg-indigo-800 py-2 text-[12px] font-black text-indigo-50 active:scale-[.98]">対戦表・見返し</button>
+                <PlateButton thin data-card-tour-history-open="result" onClick={() => { Audio_.fgSe.tap(); onOpen(t.id, 'result'); }}>結果を見る</PlateButton>
+                <PlateButton thin data-card-tour-history-open="grid" onClick={() => { Audio_.fgSe.tap(); onOpen(t.id, 'grid'); }}>対戦表・見返し</PlateButton>
               </div>
             </div>
           );
