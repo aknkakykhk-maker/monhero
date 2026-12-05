@@ -250,6 +250,10 @@
       "role": "共通部品: ゲームらしいボタンの形(板のボタン・判子/ランプ/表返る切り替え・押せる札・絵のアイコン・小ボタン)。見た目は index.html の .mhg-*。決まりは ui-rules スキル §3"
     },
     {
+      "file": "41-place-ui.jsx",
+      "role": "共通部品: 場所の絵を主役にする入口(場所の絵 PlaceHero・入口の板 PlaceTile・行 PlaceRow・階段 PlaceSteps・2つの顔 PlacePair)。見た目は index.html の .mhp-*。決まりは ui-rules スキル §0b。手本は神殿"
+    },
+    {
       "file": "42-picker-sheet.jsx",
       "role": "共通部品: 一覧から選ぶ窓(PickerSheet)。アイコン・フレーム・好きなモンスターなど、増えていく一覧から選ぶ窓の共通の形(いまの選択を固定・検索・絞り込み・一覧だけスクロール)"
     },

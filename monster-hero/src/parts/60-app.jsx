@@ -21008,33 +21008,32 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         })()}
 
         {gameState==='TEMPLE'&&(()=>{
-          // 下の7つのアイコンは1つずつ別の絵にする(同じ絵が3つ・2つ重なっていて、絵で探せなかった。2026-10-05)
-          const templeLink = (icon, label, desc, onClick, rest = {}) => (
-            <button type="button" onClick={onClick} {...rest}
-              className={`mh-temple-menu-card w-full min-h-[64px] rounded-xl px-3 py-2 text-left text-white active:scale-95 ${rest.className||''}`}>
-              <span className="flex items-center gap-2">
-                <span className="mh-temple-menu-icon shrink-0 text-violet-200">{icon}</span>
-                <span className="min-w-0 flex-1 text-[13px] font-black leading-tight">{label}</span>
-                <ChevronRight size={16} className="shrink-0 text-violet-300/80"/>
-              </span>
-              {/* 説明は文節で折る(API 総点検③: 「振り/直す」の途中で折れていた) */}
-              <small className="mt-0.5 block text-[10px] font-bold leading-relaxed text-violet-100/60" style={JA_LABEL_STYLE}>{typeof desc==='string'?jaWrap(desc):desc}</small>
-            </button>
+          // 神殿の入口(2026-12-05 r1205-045・AIっぽさをなくす手本)。前は「線のアイコン + 題 + 説明 + ›」の同じ行が8つ並ぶだけで、
+          // 神殿らしい物が1つも無かった。神殿の絵を主役に置き、入口は石の板にして、形を3つに分けた:
+          // 生む(大きい板2枚・絵つき)→ 強さの階段(Lv上限が上がる順に3段)→ そのほか(小さい板3枚)。部品は 41-place-ui.jsx
+          const templeLink = (shape, pic, label, desc, onClick, rest = {}) => (
+            <PlaceTile tone="stone" shape={shape} pic={pic} label={label} sub={desc} onClick={onClick} {...rest} className={`mh-temple-menu-card ${rest.className||''}`}/>
           );
           return (
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
             <ScreenHead title="神殿" accent="text-violet-300" onBack={returnToHome} backLabel="HOMEへ戻る"/>
             <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="temple" compact/></div>
-            {/* 横の低い画面は2列(2026-11-22 点検 #7059: 1列で5つ目から先が切れていた・r1119-080)。行は中身の高さ(auto-rows-max: 縮められて説明が下の札に重なっていた・API 総点検③) */}
-            <div className={`w-full max-w-md mx-auto space-y-2 [@media(orientation:landscape)_and_(max-height:500px)]:grid [@media(orientation:landscape)_and_(max-height:500px)]:grid-cols-2 [@media(orientation:landscape)_and_(max-height:500px)]:gap-2 [@media(orientation:landscape)_and_(max-height:500px)]:space-y-0 [@media(orientation:landscape)_and_(max-height:500px)]:content-start [@media(orientation:landscape)_and_(max-height:500px)]:auto-rows-max ${SCREEN_LIST_CLASS}`}>
-              {templeLink(<PlusCircle size={18}/>,'再生','ベースモンから新しいマスモンを再生する',()=>{setRegenerationSelectedId(null);setRegenerationResult(null);setGameState('MASU_REGENERATION');})}
-              {templeLink(<Layers size={18}/>,'合体','2体のマスモンを合体して新しい個体へつなぐ',()=>{resetFusionFlow();setGameState('MASU_FUSION');})}
-              {templeLink(<Gem size={18}/>,'寄付','マスモンを寄付して報酬を受け取る',()=>{resetDonationFlow();setGameState('MASU_DONATION');})}
-              {templeLink(<Coins size={18}/>,'お布施','ダイヤを払ってマスモンへ直接経験値を与える',()=>{setGameState('MASU_OFFERING');})}
-              {templeLink(<ArrowUpCircle size={18}/>,'限界突破','マスモンのレベル上限を引き上げる',()=>{setRebirthSelectedId(null);setRebirthSkillKey(null);setRebirthError('');setGameState('MASU_REBIRTH');})}
-              {templeLink(<RotateCcw size={18}/>,'転生',jaWrapParts('Lvを99下げて',<span style={{whiteSpace:'nowrap'}}>強化Pを</span>,'獲得し、育成を振り直す'),()=>{setReincarnateSelectedId(null);setReincarnateSkillKey(null);setReincarnateTimes(1);setReincarnateError('');setGameState('MASU_REINCARNATE');})}
-              {templeLink(<Sparkles size={18}/>,'超越','さらなる成長へ進むための限界を超える',()=>{setTranscendSelectedId(null);setTranscendError('');setGameState('MASU_TRANSCENDENCE');},{className:'mh-transcend-link'})}
-              {templeLink(<Crown size={18}/>,'魂格進化','魂格を進めてLv上限をさらに解放する',()=>{setSoulRankSelectedId(null);setSoulRankError('');setGameState('MASU_SOUL_RANK');},{'data-soul-rank-link':true})}
+            <PlaceHero src="images/home/temple-scene.webp" pos="50% 55%" className="w-full max-w-md mx-auto" data-temple-hero/>
+            <div className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS}`}>
+              <PlaceRow cols={2}>
+                {templeLink('big',<img src="images/disc-icons/disc-stone-base.PNG" alt="" draggable={false} style={{transform:'scale(1.35)'}}/>,'再生','命を生み出す',()=>{setRegenerationSelectedId(null);setRegenerationResult(null);setGameState('MASU_REGENERATION');})}
+                {templeLink('big',<PlacePair a="images/monster-icons/face/mocchi.png" b="images/monster-icons/face/tiger.png"/>,'合体','2体をひとつに',()=>{resetFusionFlow();setGameState('MASU_FUSION');})}
+              </PlaceRow>
+              <PlaceSteps>
+                {templeLink('step',null,'限界突破',`Lv${MAX_MASU_LEVEL_CAP}まで`,()=>{setRebirthSelectedId(null);setRebirthSkillKey(null);setRebirthError('');setGameState('MASU_REBIRTH');})}
+                {templeLink('step',null,'超越',`Lv${TRANSCEND_LEVEL_CAP}まで`,()=>{setTranscendSelectedId(null);setTranscendError('');setGameState('MASU_TRANSCENDENCE');},{className:'mh-transcend-link'})}
+                {templeLink('step',null,'魂格進化',`Lv${SOUL_RANK_LEVEL_CAP}まで`,()=>{setSoulRankSelectedId(null);setSoulRankError('');setGameState('MASU_SOUL_RANK');},{'data-soul-rank-link':true})}
+              </PlaceSteps>
+              <PlaceRow cols={3}>
+                {templeLink('small',null,'お布施','ダイヤで経験値',()=>{setGameState('MASU_OFFERING');})}
+                {templeLink('small',null,'転生','強化Pを得る',()=>{setReincarnateSelectedId(null);setReincarnateSkillKey(null);setReincarnateTimes(1);setReincarnateError('');setGameState('MASU_REINCARNATE');})}
+                {templeLink('small',null,'寄付','手放してお礼',()=>{resetDonationFlow();setGameState('MASU_DONATION');})}
+              </PlaceRow>
             </div>
           </div>);
         })()}
