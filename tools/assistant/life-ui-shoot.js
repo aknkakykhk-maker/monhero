@@ -4,7 +4,7 @@
 //   置き場の既定: docs/progress/assistant-life/ui-type/(<大きさ>-<見本>.png と measure.json)
 // 測る決まり(docs/spec/ASSISTANT_LIFE_UI.md):
 //   ① 字は 11・13・16・20px の4段だけ(10px 未満なし)
-//   ② 主なボタン(.alu-go)はいちばん上に見えている物が1つだけ(選ぶだけの窓は1つまで)・120×44px 以上・字13px 以上
+//   ② 主なボタン(.alu-go か、板の主ボタン .mhg-plate[data-alu-go])はいちばん上に見えている物が1つだけ(選ぶだけの窓は1つまで)・120×44px 以上・字13px 以上
 //   ③ 上の帯は高さ48px・下のタブは5つで画面のいちばん下(どの大きさでも同じ位置)
 //   ④ 横にはみ出さない(.alu の中の物が器の右端を越えない)
 //   ⑤ 下の空き: 中身のいちばん下と下のタブのあいだが画面の20%まで(窓・結果の1枚を出しているときは窓の中)
@@ -55,7 +55,7 @@ const measure = (o = {}) => {
   if (bad.length) ng.push(`① 4段のほかの字の大きさ: ${bad.join('・')}px(${badAt.join(' ')})`);
   if (tiny) ng.push(`① 10px 未満の字が ${tiny}か所`);
   // ② 主なボタン
-  const gos = [...frame.querySelectorAll('.alu-go')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.bottom > F.top && r.top < F.bottom && onTop(e); });
+  const gos = [...frame.querySelectorAll('.alu-go,.mhg-plate[data-alu-go]')] /* 板の主ボタン(PlateButton・見た目の決まり §3)も主なボタンとして数える(部屋・2026-12-05) */.filter(e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.bottom > F.top && r.top < F.bottom && onTop(e); });
   // 窓(選ぶだけの窓)は主なボタンが無くてよい(1つまで)。画面と結果の1枚はちょうど1つ
   if (o.skipMain ? gos.length > 1 : sheet && !sheet.querySelector('[data-alu-result-gains]') ? gos.length > 1 : gos.length !== 1) ng.push(`② 上に見えている主なボタンが ${gos.length}つ(${sheet ? '窓は1つまで' : '1つだけ'})`);
   const main = gos[0] ? (() => { const r = gos[0].getBoundingClientRect(); return { label: gos[0].textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), font: parseFloat(getComputedStyle(gos[0]).fontSize) }; })() : null;

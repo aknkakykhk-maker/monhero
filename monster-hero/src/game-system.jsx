@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: 1293fd3a76753e89
+// generated-sha256: bb4d6b16e77ce516
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -92873,7 +92873,7 @@ function AssistantLifeRoomTyped({ id, who, land = false, tabs, tab = 'house', on
   const next = Number.isFinite(pts) && typeof assistantBondNext === 'function' ? assistantBondNext(pts) : null;
   const hour = typeof timeOfDayJstParts === 'function' ? timeOfDayJstParts(Date.now()).h : new Date().getHours();
   const head = (
-    <div className="alu-card" style={{ flex: 'none', padding: '8px 12px' }} data-assistant-life-room-head data-assistant-life-bond-road={lv != null ? lv : undefined}>
+    <div className="alu-card" style={{ flex: 'none', padding: '6px 12px' }} data-assistant-life-room-head data-assistant-life-bond-road={lv != null ? lv : undefined}>
       <div className="alu-t" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 8px' }}>
         {lv != null ? <span className="alu-nw">仲良し度 <b className="alu-h">Lv{lv}</b></span> : null}
         {lv != null ? <span className="alu-n alu-nw" data-assistant-life-bond-road-remain={next ? next.remain : undefined}>{next ? `あと ${next.remain} で Lv${next.level}` : '1番上まで来ました'}</span> : null}
@@ -92881,9 +92881,14 @@ function AssistantLifeRoomTyped({ id, who, land = false, tabs, tab = 'house', on
       </div>
       {/* 塊の途中では折らない(「気分: ご機 / 嫌」と折れていた・2026-11-22 r1119-098)。区切りは記号でなく間(行の頭や終わりに「·」だけ残っていた・全点検 2026-12-05) */}
       {/* 状態の行はいつも2行ぶんの高さを取る(1行の助手と2行の助手で、下の絵の位置がずれない・見た目の決まり §13) */}
-      {statusLine ? <div className="alu-n" style={{ marginTop: 2, minHeight: 32, display: 'flex', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: '0 12px' }} data-assistant-life-room-where>{String(statusLine).split(' · ').map(x => x.replace(/^[^\p{L}\p{N}(]+/u, '')).filter(Boolean).map((x, i) => <span key={i} className="alu-nw">{x}</span>)}</div> : null}
+      {statusLine ? <div className="alu-n" style={{ marginTop: 0, minHeight: 30, display: 'flex', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', gap: '0 12px' }} data-assistant-life-room-where>{String(statusLine).split(' · ').map(x => x.replace(/^[^\p{L}\p{N}(]+/u, '')).filter(Boolean).map((x, i) => <span key={i} className="alu-nw">{x}</span>)}</div> : null}
     </div>);
   const playable = play.filter(p => !p.disabled && typeof p.on === 'function');
+  // 板のボタンの部品(41-game-buttons.jsx)が無い版では、前の丸いボタンで出す
+  const plate = typeof PlateButton === 'function';
+  const Sub = ({ gain = '', children, ...rest }) => plate
+    ? <PlateButton thin wide gain={gain} {...rest}>{children}</PlateButton>
+    : <AluBtn className="alu-btn quiet" style={{ width: '100%' }} {...rest}>{children}{gain ? <span className="gain">{gain}</span> : null}</AluBtn>;
   let resultNode = null;
   if (result) {
     const now = typeof assistantLifeSceneSnap === 'function' ? assistantLifeSceneSnap(result.ids) : { peer: 0, me: null };
@@ -92909,16 +92914,18 @@ function AssistantLifeRoomTyped({ id, who, land = false, tabs, tab = 'house', on
       tab={tab} onTab={onTab} tabs={tabs} head={head} scene={sceneFn} sceneFill={0.44} overlay={resultNode || playSheet || overlay} data-assistant-life-typed-room={id}>
       {rel}
       {follow}
-      <AluGo onClick={talk.on} disabled={!!talk.disabled} data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}{talk.disabled ? null : <span className="gain">仲良し度+</span>}</AluGo>
+      {/* ボタンは「板」(見た目の決まり §3・r1205-038): 主は厚い桃の板1つ、ほかは薄い板。絵文字は付けず、上がる物は字の後ろに小さく */}
+      {plate ? <PlateButton tone="pink" wide className="alu-go-plate" style={{ minHeight: 50, flex: 'none' }} gain={talk.disabled ? '' : '仲良し度+'} onClick={talk.on} disabled={!!talk.disabled} data-alu-go data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}</PlateButton>
+        : <AluGo onClick={talk.on} disabled={!!talk.disabled} data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}{talk.disabled ? null : <span className="gain">仲良し度+</span>}</AluGo>}
       {talk.disabled && talk.why ? <div className="alu-n" style={{ marginTop: -4 }}>{talk.why}</div> : null}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }} data-assistant-life-room-acts>
-        <AluBtn onClick={give.on} disabled={!!give.disabled} data-assistant-life-room-act={give.k} data-assistant-life-room-do={give.k} style={{ width: '100%' }}>贈る{give.disabled ? null : <span className="gain">仲良し度+</span>}</AluBtn>
-        <AluBtn onClick={() => setPlayOpen(true)} disabled={!playable.length} data-assistant-life-room-act="play" data-assistant-life-room-do="play" style={{ width: '100%' }}>誘う{playable.length ? <span className="gain">ごほうび</span> : null}</AluBtn>
+        <Sub onClick={give.on} disabled={!!give.disabled} data-assistant-life-room-act={give.k} data-assistant-life-room-do={give.k} gain={give.disabled ? '' : '仲良し度+'}>贈る</Sub>
+        <Sub onClick={() => setPlayOpen(true)} disabled={!playable.length} data-assistant-life-room-act="play" data-assistant-life-room-do="play" gain={playable.length ? 'ごほうび' : ''}>誘う</Sub>
       </div>
       {give.disabled && give.why ? <div className="alu-n" style={{ marginTop: -4 }}>贈る: {give.why}</div> : null}
       {hot ? <div className="alu-card" data-assistant-life-room-hot>{hot}</div> : null}
       {/* 丸いボタンには短い言葉だけ(中身の一覧を詰めて両端が切れていた・§9)。開いたときだけ札で囲む */}
-      <AluBtn className="alu-btn quiet" onClick={toggleMore} aria-expanded={open} data-assistant-life-room-more style={{ width: '100%', flex: 'none' }}>{open ? '閉じる ▲' : 'もっと見る ▼'}</AluBtn>
+      <div style={{ flex: 'none' }}><Sub onClick={toggleMore} aria-expanded={open} data-assistant-life-room-more>{open ? '閉じる ▲' : 'もっと見る ▼'}</Sub></div>
       {open ? <div className="alu-card" data-assistant-life-room-do-list><div data-assistant-life-room-more-list>{more.map(m => <AssistantLifeRoomTypedRow key={m.k} {...m} />)}{details}</div></div> : null}
     </AluFrame>);
 }
@@ -95255,6 +95262,9 @@ const ALU_CSS = `
 .alu .alu-go:active,.alu .alu-btn:active{transform:translateY(2px)}
 .alu .alu-go:disabled{filter:grayscale(.8);opacity:.6}
 .alu .alu-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:64px;padding:6px 12px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e1b4b !important;font-size:13px;font-weight:900;white-space:nowrap}
+/* 板のボタン(41-game-buttons.jsx の PlateButton・見た目の決まり §3)を .alu の中で使うとき、上の「.alu button{font:inherit;color:inherit}」に字の大きさと色を消されないようにする */
+.alu button.mhg-plate{font-size:16px;font-weight:900;line-height:1;color:var(--pl-ink)}
+.alu button.mhg-plate.thin{font-size:13px}
 .alu .alu-btn.quiet{background:#2b3348;border-color:#475569;color:#fff !important}
 .alu-row{display:flex;align-items:center;gap:10px;min-height:56px}
 .alu-row .pic{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#312e5a;display:grid;place-items:center;font-size:20px}

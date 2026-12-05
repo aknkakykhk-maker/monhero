@@ -38,6 +38,9 @@ const ALU_CSS = `
 .alu .alu-go:active,.alu .alu-btn:active{transform:translateY(2px)}
 .alu .alu-go:disabled{filter:grayscale(.8);opacity:.6}
 .alu .alu-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:64px;padding:6px 12px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e1b4b !important;font-size:13px;font-weight:900;white-space:nowrap}
+/* 板のボタン(41-game-buttons.jsx の PlateButton・見た目の決まり §3)を .alu の中で使うとき、上の「.alu button{font:inherit;color:inherit}」に字の大きさと色を消されないようにする */
+.alu button.mhg-plate{font-size:16px;font-weight:900;line-height:1;color:var(--pl-ink)}
+.alu button.mhg-plate.thin{font-size:13px}
 .alu .alu-btn.quiet{background:#2b3348;border-color:#475569;color:#fff !important}
 .alu-row{display:flex;align-items:center;gap:10px;min-height:56px}
 .alu-row .pic{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#312e5a;display:grid;place-items:center;font-size:20px}

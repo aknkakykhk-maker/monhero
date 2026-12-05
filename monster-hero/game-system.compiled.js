@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 8a19b3a63d54ecff
+// source-sha256: aa4616ca12a3267b
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -211226,7 +211226,7 @@ function AssistantLifeRoomTyped({
     className: "alu-card",
     style: {
       flex: 'none',
-      padding: '8px 12px'
+      padding: '6px 12px'
     },
     "data-assistant-life-room-head": true,
     "data-assistant-life-bond-road": lv != null ? lv : undefined
@@ -211252,8 +211252,8 @@ function AssistantLifeRoomTyped({
   })), statusLine ? React.createElement("div", {
     className: "alu-n",
     style: {
-      marginTop: 2,
-      minHeight: 32,
+      marginTop: 0,
+      minHeight: 30,
       display: 'flex',
       flexWrap: 'wrap',
       alignItems: 'center',
@@ -211266,6 +211266,23 @@ function AssistantLifeRoomTyped({
     className: "alu-nw"
   }, x))) : null);
   const playable = play.filter(p => !p.disabled && typeof p.on === 'function');
+  const plate = typeof PlateButton === 'function';
+  const Sub = ({
+    gain = '',
+    children,
+    ...rest
+  }) => plate ? React.createElement(PlateButton, _extends({
+    thin: true,
+    wide: true,
+    gain: gain
+  }, rest), children) : React.createElement(AluBtn, _extends({
+    className: "alu-btn quiet",
+    style: {
+      width: '100%'
+    }
+  }, rest), children, gain ? React.createElement("span", {
+    className: "gain"
+  }, gain) : null);
   let resultNode = null;
   if (result) {
     const now = typeof assistantLifeSceneSnap === 'function' ? assistantLifeSceneSnap(result.ids) : {
@@ -211345,7 +211362,21 @@ function AssistantLifeRoomTyped({
     sceneFill: 0.44,
     overlay: resultNode || playSheet || overlay,
     "data-assistant-life-typed-room": id
-  }, rel, follow, React.createElement(AluGo, {
+  }, rel, follow, plate ? React.createElement(PlateButton, {
+    tone: "pink",
+    wide: true,
+    className: "alu-go-plate",
+    style: {
+      minHeight: 50,
+      flex: 'none'
+    },
+    gain: talk.disabled ? '' : '仲良し度+',
+    onClick: talk.on,
+    disabled: !!talk.disabled,
+    "data-alu-go": true,
+    "data-assistant-life-room-act": "invite",
+    "data-assistant-life-room-do": "invite"
+  }, talk.label) : React.createElement(AluGo, {
     onClick: talk.on,
     disabled: !!talk.disabled,
     "data-assistant-life-room-act": "invite",
@@ -211364,27 +211395,19 @@ function AssistantLifeRoomTyped({
       gap: 8
     },
     "data-assistant-life-room-acts": true
-  }, React.createElement(AluBtn, {
+  }, React.createElement(Sub, {
     onClick: give.on,
     disabled: !!give.disabled,
     "data-assistant-life-room-act": give.k,
     "data-assistant-life-room-do": give.k,
-    style: {
-      width: '100%'
-    }
-  }, "贈る", give.disabled ? null : React.createElement("span", {
-    className: "gain"
-  }, "仲良し度+")), React.createElement(AluBtn, {
+    gain: give.disabled ? '' : '仲良し度+'
+  }, "贈る"), React.createElement(Sub, {
     onClick: () => setPlayOpen(true),
     disabled: !playable.length,
     "data-assistant-life-room-act": "play",
     "data-assistant-life-room-do": "play",
-    style: {
-      width: '100%'
-    }
-  }, "誘う", playable.length ? React.createElement("span", {
-    className: "gain"
-  }, "ごほうび") : null)), give.disabled && give.why ? React.createElement("div", {
+    gain: playable.length ? 'ごほうび' : ''
+  }, "誘う")), give.disabled && give.why ? React.createElement("div", {
     className: "alu-n",
     style: {
       marginTop: -4
@@ -211392,16 +211415,15 @@ function AssistantLifeRoomTyped({
   }, "贈る: ", give.why) : null, hot ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-room-hot": true
-  }, hot) : null, React.createElement(AluBtn, {
-    className: "alu-btn quiet",
-    onClick: toggleMore,
-    "aria-expanded": open,
-    "data-assistant-life-room-more": true,
+  }, hot) : null, React.createElement("div", {
     style: {
-      width: '100%',
       flex: 'none'
     }
-  }, open ? '閉じる ▲' : 'もっと見る ▼'), open ? React.createElement("div", {
+  }, React.createElement(Sub, {
+    onClick: toggleMore,
+    "aria-expanded": open,
+    "data-assistant-life-room-more": true
+  }, open ? '閉じる ▲' : 'もっと見る ▼')), open ? React.createElement("div", {
     className: "alu-card",
     "data-assistant-life-room-do-list": true
   }, React.createElement("div", {
@@ -217126,6 +217148,9 @@ const ALU_CSS = `
 .alu .alu-go:active,.alu .alu-btn:active{transform:translateY(2px)}
 .alu .alu-go:disabled{filter:grayscale(.8);opacity:.6}
 .alu .alu-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:64px;padding:6px 12px;border-radius:999px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e1b4b !important;font-size:13px;font-weight:900;white-space:nowrap}
+/* 板のボタン(41-game-buttons.jsx の PlateButton・見た目の決まり §3)を .alu の中で使うとき、上の「.alu button{font:inherit;color:inherit}」に字の大きさと色を消されないようにする */
+.alu button.mhg-plate{font-size:16px;font-weight:900;line-height:1;color:var(--pl-ink)}
+.alu button.mhg-plate.thin{font-size:13px}
 .alu .alu-btn.quiet{background:#2b3348;border-color:#475569;color:#fff !important}
 .alu-row{display:flex;align-items:center;gap:10px;min-height:56px}
 .alu-row .pic{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#312e5a;display:grid;place-items:center;font-size:20px}
