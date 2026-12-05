@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 94bbb645009009a1
+// source-sha256: a250e0ea312b2634
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -44991,6 +44991,60 @@ const rhythmCreateStageGL = canvas => {
 const rhythmAutoQualityMemory = {
   level: 'HIGH'
 };
+const rhythmSongStageCache = new Map();
+const rhythmSongStageColors = data => {
+  const px = [];
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i],
+      g = data[i + 1],
+      b = data[i + 2],
+      mx = Math.max(r, g, b),
+      mn = Math.min(r, g, b);
+    if (data[i + 3] < 128 || mx < 40) continue;
+    const sat = mx ? (mx - mn) / mx : 0;
+    let h = 0;
+    if (mx > mn) {
+      h = mx === r ? (g - b) / (mx - mn) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4;
+      h = (h * 60 + 360) % 360;
+    }
+    px.push({
+      r,
+      g,
+      b,
+      h,
+      w: sat * mx
+    });
+  }
+  if (px.length < 8) return null;
+  px.sort((a, b) => b.w - a.w);
+  const top = px.slice(0, Math.max(4, Math.floor(px.length / 4)));
+  const avg = list => {
+    const t = list.reduce((o, p) => {
+      o.r += p.r;
+      o.g += p.g;
+      o.b += p.b;
+      return o;
+    }, {
+      r: 0,
+      g: 0,
+      b: 0
+    });
+    return [t.r / list.length, t.g / list.length, t.b / list.length];
+  };
+  const c1 = avg(top),
+    h1 = top[0].h;
+  const far = px.filter(p => p.w > 20 && Math.min(Math.abs(p.h - h1), 360 - Math.abs(p.h - h1)) >= 60);
+  const c2 = far.length >= 4 ? avg(far.slice(0, Math.max(4, Math.floor(far.length / 3)))) : [c1[2], c1[0], c1[1]];
+  const lift = c => {
+    const m = Math.max(1, ...c),
+      k = m < 200 ? 200 / m : 1;
+    return c.map(v => Math.round(Math.min(255, v * k))).join(',');
+  };
+  return {
+    c1: lift(c1),
+    c2: lift(c2)
+  };
+};
 const RHYTHM_HEAT_DPR_CAP = 1.5,
   RHYTHM_HEAT_BASE_FROM_MS = 5000,
   RHYTHM_HEAT_BASE_TO_MS = 35000,
@@ -48233,6 +48287,65 @@ const RhythmTapTest = ({
     return grid ? Math.round(Math.min(1400, Math.max(500, grid.beatMs * 2))) : 900;
   })();
   const stageArtSrc = stageLevel !== 'SIMPLE' && typeof rhythmSongArtSrc === 'function' ? rhythmSongArtSrc(song) : '';
+  const songStageOn = stageLevel === 'SIMPLE' && !listenMv && !settings.lightweightMode;
+  const songStageBoss = songStageOn && rhythmSongGenreTags(song).includes('boss');
+  const [songStage, setSongStage] = useState(() => songStageOn ? rhythmSongStageCache.get(song.songId) || null : null);
+  const songSilhouetteRef = useRef(null);
+  useEffect(() => {
+    if (!songStageOn) return undefined;
+    const src = typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '';
+    if (!src || typeof Image === 'undefined') return undefined;
+    let cancelled = false;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      if (cancelled) return;
+      try {
+        const N = 24,
+          c = document.createElement('canvas');
+        c.width = N;
+        c.height = N;
+        const g = c.getContext('2d', {
+          willReadFrequently: true
+        });
+        if (!g) return;
+        g.drawImage(img, 0, 0, N, N);
+        let st = rhythmSongStageCache.get(song.songId);
+        if (!st) {
+          st = rhythmSongStageColors(g.getImageData(0, 0, N, N).data);
+          if (st) rhythmSongStageCache.set(song.songId, st);
+        }
+        if (st) setSongStage(st);
+        const sil = songSilhouetteRef.current;
+        if (songStageBoss && sil) {
+          const sg = sil.getContext('2d');
+          if (sg) {
+            const W = sil.width;
+            sg.clearRect(0, 0, W, W);
+            sg.drawImage(img, 0, 0, W, W);
+            sg.globalCompositeOperation = 'source-atop';
+            sg.fillStyle = 'rgba(2,6,23,.25)';
+            sg.fillRect(0, 0, W, W);
+            sg.globalCompositeOperation = 'destination-in';
+            const rg = sg.createRadialGradient(W / 2, W * .4, 0, W / 2, W * .4, W / 2);
+            rg.addColorStop(0, '#000');
+            rg.addColorStop(.35, '#000');
+            rg.addColorStop(.62, 'rgba(0,0,0,.5)');
+            rg.addColorStop(1, 'rgba(0,0,0,0)');
+            sg.fillStyle = rg;
+            sg.fillRect(0, 0, W, W);
+            sg.globalCompositeOperation = 'source-over';
+            sil.dataset.ready = '1';
+          }
+        }
+      } catch (e) {}
+    };
+    img.src = src;
+    return () => {
+      cancelled = true;
+      img.onload = null;
+    };
+  }, [song.songId, songStageOn, songStageBoss]);
   const stageArtSize = rhythmFxArtSize(settings);
   const hudArtSrc = typeof rhythmSongArtSrc === 'function' ? rhythmSongArtSrc(song) : '';
   useEffect(() => {
@@ -53065,6 +53178,7 @@ const RhythmTapTest = ({
     "data-rhythm-counting": countdownStep !== null ? '1' : undefined,
     "data-rhythm-celebrating": view.status === 'celebrate' ? '1' : undefined,
     "data-rhythm-strip": RHYTHM_STRIP.value || undefined,
+    "data-rhythm-song-stage": songStageOn && songStage ? songStageBoss ? 'boss' : '1' : undefined,
     "data-rhythm-lightweight": settings.lightweightMode ? 'true' : 'false',
     "data-rhythm-effect": settings.effectAmount,
     "data-rhythm-tap-light": rhythmTapLightOnly(settings) && rhythmFxPick(settings, 'burst') === 'AUTO' ? '1' : undefined
@@ -53083,10 +53197,20 @@ const RhythmTapTest = ({
       WebkitUserSelect: 'none',
       userSelect: 'none',
       '--rhythm-note-size-scale': settings.noteSize / 100,
+      ...(songStageOn && songStage ? {
+        '--song-c1': songStage.c1,
+        '--song-c2': songStage.c2
+      } : null),
       '--mh-judgment-line-bottom': `${rhythmFiniteStep(settings.judgmentLineHeight, RHYTHM_JUDGMENT_LINE_HEIGHT_MIN, RHYTHM_JUDGMENT_LINE_HEIGHT_MAX, RHYTHM_JUDGMENT_LINE_HEIGHT_STEP, DEFAULT_RHYTHM_SETTINGS.judgmentLineHeight)}%`,
       filter: settings.effectAmount === 'MINIMAL' ? 'saturate(.78)' : settings.effectAmount === 'LOW' ? 'saturate(.92)' : 'none'
     }
-  }), laneElements, stageLevel !== 'SIMPLE' && React.createElement("div", {
+  }), laneElements, songStageBoss && React.createElement("canvas", {
+    ref: songSilhouetteRef,
+    "data-rhythm-song-silhouette": true,
+    "aria-hidden": "true",
+    width: 32,
+    height: 32
+  }), stageLevel !== 'SIMPLE' && React.createElement("div", {
     ref: stageHostRef,
     "data-rhythm-stage": stageLevel,
     "data-stage-tier": String(stageTierNow),

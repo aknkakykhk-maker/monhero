@@ -61,3 +61,14 @@
 - 通信の中身・演奏のループには触っていない(知らせを受けた時の描き直しの中だけ)
 - 検査 `rhythm-multi-live-board-check.js` は、行の位置を読む前に滑り終わるのを待つ(0.45秒)ようにした。`MH_SHOT_DIR` を付けると抜いた瞬間の止め絵(`pass-up-a/b.png`)も撮る
 - 止め絵: `shots/multi-pass-up-yoko.png`(左: 抜いた 0.12秒後・右: 0.37秒後)
+
+## ②-3 曲ごとの舞台(社長に見せる・OK まで公開しない)
+
+- 既定のライブ背景は「なし」(`stageEffect:'SIMPLE'`)で、どの曲も同じ紺の道だった。ここ(と軽量モード・鑑賞の動画以外)で、**道の外の光をその曲のジャケットの2色**にする
+  - 色は小さいジャケット(128px)を 24×24 に縮め、彩りと明るさの高い画素の平均(1色目)と、色合いが60度以上離れた画素の平均(2色目)。暗い色は持ち上げる。曲ごとに覚える(保存しない)
+  - `index.html` の `[data-rhythm-play-area][data-rhythm-song-stage]`: 左右の上の大きな光だまり・奥・手前の光を `--song-c1`・`--song-c2` で塗る。背景を1回塗るだけ
+- **ボス曲**(ジャンルの 'boss' の11曲): 奥にジャケットを大きくぼかした影絵。32×32 の板に焼き(丸く消す型と暗さも板の中で)、CSS で引きのばす(のばすときに自然にぼける)。CSS の mask・filter は使わない
+- ライブ背景「CALM・VIVID・LIVE」はもとからジャケットを敷くので、そちらは変えていない
+- 止め絵(前・後): `shots/stage-compare-tate.png`(左から ワルキューレ 前・後 / NNRT 前・後)・`shots/stage-compare-yoko.png`(Almagest 横 上が前・下が後)。1枚ずつは `shots/stage-before-*`・`shots/stage-after-*`
+- 動画(縦390・8秒): `stage-before-nnrt-hell-tate.mp4` / `stage-after-nnrt-hell-tate.mp4`
+- 重さ(NNRT HELL・密な30秒・CPU4倍): この時間帯は機械全体が遅く、同じ時間帯の main が 91.5ms・後が 73.7 / 77.4 / 77.7ms(3回)。増えていない(ぶれが大きい時間帯なので、比べは同じ時間帯どうしで)

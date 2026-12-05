@@ -404,6 +404,23 @@ const rhythmCreateStageGL=canvas=>{
 };
 // 画質「自動」で下げた段。アプリを開いているあいだだけ覚えておき、次の曲もこの段から始める(保存はしない)
 const rhythmAutoQualityMemory={level:'HIGH'};
+// 曲ごとの舞台(2026-12-05 r1205-066 ②-3)。ライブ背景が「なし」(既定)のときも、道の外の光をその曲のジャケットの色にする。
+// 小さいジャケット(128px)を 24×24 に縮めて、色の濃い画素から2色を取る。結果は曲ごとに覚える(アプリを開いているあいだ・保存しない)
+const rhythmSongStageCache=new Map();
+const rhythmSongStageColors=data=>{
+  // data … RGBA の並び。彩りと明るさの高い画素の平均を1色目、1色目と色合いが60度以上離れた画素の平均を2色目にする
+  const px=[];for(let i=0;i<data.length;i+=4){const r=data[i],g=data[i+1],b=data[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(data[i+3]<128||mx<40)continue;
+    const sat=mx?(mx-mn)/mx:0;let h=0;if(mx>mn){h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h=(h*60+360)%360;}px.push({r,g,b,h,w:sat*mx});}
+  if(px.length<8)return null;
+  px.sort((a,b)=>b.w-a.w);const top=px.slice(0,Math.max(4,Math.floor(px.length/4)));
+  const avg=list=>{const t=list.reduce((o,p)=>{o.r+=p.r;o.g+=p.g;o.b+=p.b;return o;},{r:0,g:0,b:0});return [t.r/list.length,t.g/list.length,t.b/list.length];};
+  const c1=avg(top),h1=top[0].h;
+  const far=px.filter(p=>p.w>20&&Math.min(Math.abs(p.h-h1),360-Math.abs(p.h-h1))>=60);
+  const c2=far.length>=4?avg(far.slice(0,Math.max(4,Math.floor(far.length/3)))):[c1[2],c1[0],c1[1]];
+  // 暗い色は持ち上げる(道の外の光に使うので、最も明るい成分を 200 以上へ)
+  const lift=c=>{const m=Math.max(1,...c),k=m<200?200/m:1;return c.map(v=>Math.round(Math.min(255,v*k))).join(',');};
+  return {c1:lift(c1),c2:lift(c2)};
+};
 // 熱の手当て(2026-12-05 r1205-066 ①-3)。曲の序盤(5〜35秒)の1コマの平均を物差しにして、そのあと15秒ずつの平均が
 // 2回続けて 1.25倍かつ +2.5ms より重くなったら、ノーツの板の画素の上限を 1.5倍へ一段下げる(設定の画質に関わらず。見た目が少し甘くなるだけで、位置・判定は同じ)。
 // 曲の間は上げ直さない。端末はすぐ冷めないので、アプリを開いているあいだは次の曲もこの段から始め、最後に下げた曲の終わりから10分あいたら元へ戻す(保存はしない)
@@ -1840,6 +1857,32 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 光の筋が流れる速さは、曲の2拍で1周(拍の表が無い曲は 900ms)
   const climaxCycleMs=(()=>{const grid=climaxFxOn?rhythmSongBeatGrid(song.songId):null;return grid?Math.round(Math.min(1400,Math.max(500,grid.beatMs*2))):900;})();
   const stageArtSrc=stageLevel!=='SIMPLE'&&typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';
+  // 曲ごとの舞台(②-3)。ライブ背景が「なし」のときだけ(ほかの段はジャケットを敷く演出がある)。軽量モード・鑑賞の動画では出さない。
+  // 道の外の光を曲の2色に(CSS の変数を1回書くだけで、毎コマは描かない)。ボス曲は、奥にジャケットを大きくぼかした影絵を1枚敷く
+  const songStageOn=stageLevel==='SIMPLE'&&!listenMv&&!settings.lightweightMode;
+  const songStageBoss=songStageOn&&rhythmSongGenreTags(song).includes('boss');
+  const [songStage,setSongStage]=useState(()=>songStageOn?rhythmSongStageCache.get(song.songId)||null:null);
+  const songSilhouetteRef=useRef(null);
+  useEffect(()=>{
+    if(!songStageOn)return undefined;
+    const src=typeof rhythmSongArtThumbSrc==='function'?rhythmSongArtThumbSrc(song):'';
+    if(!src||typeof Image==='undefined')return undefined;
+    let cancelled=false;const img=new Image();img.decoding='async';
+    img.onload=()=>{if(cancelled)return;try{
+      const N=24,c=document.createElement('canvas');c.width=N;c.height=N;const g=c.getContext('2d',{willReadFrequently:true});if(!g)return;g.drawImage(img,0,0,N,N);
+      let st=rhythmSongStageCache.get(song.songId);if(!st){st=rhythmSongStageColors(g.getImageData(0,0,N,N).data);if(st)rhythmSongStageCache.set(song.songId,st);}
+      if(st)setSongStage(st);
+      // 影絵は 32×32 の小さい板に描き、CSS で大きく引きのばす(のばすときに自然にぼける。その場でぼかしを作らない)
+      const sil=songSilhouetteRef.current;
+      // 丸く消す型と暗さも板の中で焼く(CSS の mask・filter を使うと、大きな層を毎コマ作り直すことがある)
+      if(songStageBoss&&sil){const sg=sil.getContext('2d');if(sg){const W=sil.width;sg.clearRect(0,0,W,W);sg.drawImage(img,0,0,W,W);
+        sg.globalCompositeOperation='source-atop';sg.fillStyle='rgba(2,6,23,.25)';sg.fillRect(0,0,W,W);
+        sg.globalCompositeOperation='destination-in';const rg=sg.createRadialGradient(W/2,W*.4,0,W/2,W*.4,W/2);rg.addColorStop(0,'#000');rg.addColorStop(.35,'#000');rg.addColorStop(.62,'rgba(0,0,0,.5)');rg.addColorStop(1,'rgba(0,0,0,0)');
+        sg.fillStyle=rg;sg.fillRect(0,0,W,W);sg.globalCompositeOperation='source-over';sil.dataset.ready='1';}}
+    }catch(e){}};
+    img.src=src;
+    return()=>{cancelled=true;img.onload=null;};
+  },[song.songId,songStageOn,songStageBoss]);
   const stageArtSize=rhythmFxArtSize(settings);
   // 曲名のとなりに出す小さなジャケット(ライブ背景の設定とは関係なく、絵がある曲なら出す)
   const hudArtSrc=typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';
@@ -3970,15 +4013,16 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 
 {/* 0になったその瞬間だけ、大きく1度だけ出す(1.4秒で消える) */}
 {lifeDownSlam&&<div data-rhythm-life-down-slam aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[32%] z-40 text-center"><b className="block text-5xl font-black leading-none">LIFE 0</b><small className="mt-1 block text-xs font-black tracking-[0.34em]">DOWN</small></div>}
-<div ref={playAreaRef} data-rhythm-play-area data-rhythm-mon-layers={monLayersOn?'1':undefined} data-rhythm-judgment-snap={judgmentSnap?'1':undefined} data-rhythm-judgment-fx={settings.judgmentFx===true&&!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'?'1':undefined} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-celebrating={view.status==='celebrate'?'1':undefined} data-rhythm-strip={RHYTHM_STRIP.value||undefined} data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-effect={settings.effectAmount} data-rhythm-tap-light={rhythmTapLightOnly(settings)&&rhythmFxPick(settings,'burst')==='AUTO'?'1':undefined} {...rhythmFxAttrs(settings)} data-fx-lane-line={['DARK','LIGHT'].includes(rhythmFxPick(settings,'laneLine'))?rhythmFxPick(settings,'laneLine'):undefined} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} className="relative mx-2 mb-2 flex-1 min-h-0 overflow-hidden border-x border-cyan-400/50" style={{/* position と overflow はここにも直接書く。ノーツも判定ラインもこの箱を基準に
+<div ref={playAreaRef} data-rhythm-play-area data-rhythm-mon-layers={monLayersOn?'1':undefined} data-rhythm-judgment-snap={judgmentSnap?'1':undefined} data-rhythm-judgment-fx={settings.judgmentFx===true&&!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'?'1':undefined} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-celebrating={view.status==='celebrate'?'1':undefined} data-rhythm-strip={RHYTHM_STRIP.value||undefined} data-rhythm-song-stage={songStageOn&&songStage?(songStageBoss?'boss':'1'):undefined} data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-effect={settings.effectAmount} data-rhythm-tap-light={rhythmTapLightOnly(settings)&&rhythmFxPick(settings,'burst')==='AUTO'?'1':undefined} {...rhythmFxAttrs(settings)} data-fx-lane-line={['DARK','LIGHT'].includes(rhythmFxPick(settings,'laneLine'))?rhythmFxPick(settings,'laneLine'):undefined} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} className="relative mx-2 mb-2 flex-1 min-h-0 overflow-hidden border-x border-cyan-400/50" style={{/* position と overflow はここにも直接書く。ノーツも判定ラインもこの箱を基準に
     置いているので、Tailwindの relative が効く前だと基準が別の要素へ移り、
     判定ラインが画面の変なところへ出る(2026-09-05)。中身の置き場所に関わるものは
-    外部CSSに任せない */position:'relative',overflow:'hidden',touchAction:'none',WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none','--rhythm-note-size-scale':settings.noteSize/100,
+    外部CSSに任せない */position:'relative',overflow:'hidden',touchAction:'none',WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none','--rhythm-note-size-scale':settings.noteSize/100,...(songStageOn&&songStage?{'--song-c1':songStage.c1,'--song-c2':songStage.c2}:null),
     /* 判定ラインの高さ(下から何%)。ライン本体・弾ける光・判定文字がこれを見る
        (2026-09-13・ユーザー依頼「下過ぎて使いづらいという声があり」)。
        ★ノーツが流れ着く先は measureTravel が**ラインを実測**して決めるので、
          ここを動かすだけで譜面も判定もそのままついてくる */
     '--mh-judgment-line-bottom':`${rhythmFiniteStep(settings.judgmentLineHeight,RHYTHM_JUDGMENT_LINE_HEIGHT_MIN,RHYTHM_JUDGMENT_LINE_HEIGHT_MAX,RHYTHM_JUDGMENT_LINE_HEIGHT_STEP,DEFAULT_RHYTHM_SETTINGS.judgmentLineHeight)}%`,filter:settings.effectAmount==='MINIMAL'?'saturate(.78)':settings.effectAmount==='LOW'?'saturate(.92)':'none'}}>{laneElements}{/* ライブ背景。いちばん奥(z-index:-1)。見た目は index.html の [data-rhythm-stage] が持つ */}
+{songStageBoss&&<canvas ref={songSilhouetteRef} data-rhythm-song-silhouette aria-hidden="true" width={32} height={32}/>}
 {stageLevel!=='SIMPLE'&&<div ref={stageHostRef} data-rhythm-stage={stageLevel} data-stage-tier={String(stageTierNow)} data-stage-gl={stageGl?'1':undefined} aria-hidden="true" style={rhythmFxStageStyle(settings)}>
   {/* WebGL 版は、ジャケット・暗幕・サーチライト・光の粒をこの canvas 1枚に描く(暗幕の ::after は CSS 側で消す)。
       描き込み先を作り直すときは canvas も作り直す(1度片付けた canvas からは描き込み先を取り出せない) */}
