@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 60a89a8d321646d0
+// source-sha256: 119a83ef0a0d877c
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -214769,8 +214769,6 @@ function AssistantLifeRoomBed({
       y0 = -0.22 * U - ex;
     const cx = pillow.left + ch0 / 2 + 2 + i * 14 - ex / 2,
       cy = pillow.top + pillow.h * 0.6 - cw0 / 2 - i * 6;
-    const fadeAt = `${((0.82 * ch0 + ex) / ch * 100).toFixed(1)}%`;
-    const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent)`;
     const imgLeft = r.left + cw / 2;
     const k = 1;
     const eyeOrigin = `${((box.l + box.r) / 2 * 100).toFixed(1)}% ${((box.t + (x.face.eye || 0.33) * (box.b - box.t)) * 100).toFixed(1)}%`;
@@ -214784,6 +214782,11 @@ function AssistantLifeRoomBed({
     const chinF = Number.isFinite(x.face.chin) ? x.face.chin : Math.min(1, eyeF + (eyeF - (x.face.top || 0)) * 0.9);
     const yAt = f => imgTop + (box.t + eyeF * (box.b - box.t)) * r.height + (f - eyeF) * vis * k - ch / 2;
     const S = Math.sin(78 * Math.PI / 180);
+    const chinPct = Math.max(30, Math.min(100, (yAt(chinF) + ch / 2) / ch * 100));
+    const fadeEnd = Math.min(100, chinPct + 2),
+      fadeStart = Math.min((0.82 * ch0 + ex) / ch * 100, fadeEnd - 7);
+    const fadeAt = `${fadeStart.toFixed(1)}%`;
+    const feather = `linear-gradient(to right,transparent,#000 22%,#000 78%,transparent),linear-gradient(to bottom,transparent,#000 20%,#000 ${fadeAt},transparent ${fadeEnd.toFixed(1)}%)`;
     return {
       x,
       i,
@@ -215058,9 +215061,9 @@ function AssistantLifeRoomBed({
       key: i,
       d: `M${X(x1)},${Y(y1)} Q${X((x1 + x2) / 2 + 0.02)},${Y((y1 + y2) / 2)} ${X(x2)},${Y(y2)}`,
       fill: "none",
-      stroke: "#000",
-      strokeOpacity: ".16",
-      strokeWidth: "3",
+      stroke: quilt[1],
+      strokeOpacity: ".22",
+      strokeWidth: "2",
       strokeLinecap: "round"
     })), React.createElement("path", {
       d: `M${X(0.18)},${Y(0.07)} C${X(0.26)},${Y(0.02)} ${X(0.36)},${Y(0.03)} ${X(0.42)},${Y(0.1)}`,
@@ -215290,7 +215293,8 @@ function AssistantLifeRoomScene({
     mN = team.length + miniN,
     rows = mN > 4 ? 2 : 1,
     perRow = Math.ceil(mN / rows);
-  const mBig = Math.round(Math.min(78, (W - 24) / Math.max(4, perRow) * 0.9, (H - dockH - floorY - 40) / (rows === 2 ? 1.9 : 1.15)));
+  const bedLow = floorY + 66;
+  const mBig = Math.round(Math.min(78, (W - 24) / Math.max(4, perRow) * 0.9, (H - dockH - floorY - 40) / (rows === 2 ? 1.9 : 1.15), asleep ? Math.max(24, (H - dockH - bedLow - 6) / (rows === 2 ? 1.62 : 1)) : 999));
   const calm = assistantLifeRoomCalm();
   const rvSlot = j => {
     const row = rows === 2 && j < perRow ? 0 : 1,
@@ -215300,7 +215304,7 @@ function AssistantLifeRoomScene({
     const span = W - 24,
       x = 12 + span / cnt * (k + 0.5) - s / 2 + (row === 1 && rows === 2 ? span / cnt / 4 : 0);
     const yTop = asleep ? floorY + 70 : floorY + 18;
-    const y = hero && !asleep ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0) : Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4)));
+    const y = hero && !asleep ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0) : asleep ? rows === 2 && row === 0 ? Math.max(bedLow, H - dockH - 6 - mBig - Math.round(s * 0.78)) : Math.max(bedLow, H - dockH - 6 - s - (rows === 2 ? 0 : Math.max(0, Math.round((H - dockH - bedLow - s - 6) * 0.35)))) : Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4)));
     const d = Math.round((j % 2 ? -1 : 1) * Math.min(28, span / cnt / 3));
     return {
       s,
