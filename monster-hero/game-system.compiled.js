@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が game-system.jsx から自動生成したものです。
 // 直接編集しないでください。変更は game-system.jsx に対して行い、
 // リポジトリのルートで `cd tools && node build.js` を実行して作り直します。
-// source-sha256: 4221d2aca612c4b9
+// source-sha256: 182ce93e2601da6d
 // ============================================================
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
@@ -49240,8 +49240,9 @@ const RhythmTapTest = ({
       rhythmSmoothClockLiveCheck();
       const RHYTHM_MISS_RECLAIM_MS = rhythmMissReclaimMs();
       const travel = measureTravel(),
-        visualTime = songTimeMs - settings.judgmentTimingOffsetMs,
+        visualTime = RHYTHM_VISUAL_CLOCK.tick(songTimeMs, frameNowMs) - settings.judgmentTimingOffsetMs,
         travelMs = rhythmTravelMsForSpeed(settings.noteSpeed);
+      if (typeof window !== 'undefined' && window.__mhVisLog) window.__mhVisLog.push([frameNowMs, visualTime]);
       let perfScanned = 0,
         perfDrawn = 0,
         traceGround = 0,

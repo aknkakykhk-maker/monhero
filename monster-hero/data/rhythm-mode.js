@@ -1637,8 +1637,25 @@ const rhythmScrollTable=g=>(g!=null&&RHYTHM_SCROLL.groups&&RHYTHM_SCROLL.groups[
 // 速さの表(本体と全部の組)が前へ進むだけか。描く側が「時刻の順=画面の上の順」として先を打ち切ってよいかに使う
 // (rhythmScrollSet が、どれかの表に戻る(マイナスの速さ)があると RHYTHM_SCROLL.back を立てる)
 const rhythmScrollForward=()=>!RHYTHM_SCROLL.back;
+// 【試作・r1205-020・本体へはマージしない】描くためだけの時計(案C)。localStorage 'mh_rhythm_visual_clock_proto' = "1" で入る。
+// 画面の更新の時刻(requestAnimationFrame の時刻)の差で進め、曲の時計へ少しずつ寄せる(40ms 以上離れたら合わせ直す)。判定は今の時計のまま
+const RHYTHM_VISUAL_CLOCK={on:(()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem('mh_rhythm_visual_clock_proto')==='1';}catch(e){return false;}})(),t:null,at:0,
+  tick(song,now){if(!this.on||!Number.isFinite(now))return song;if(this.t!=null&&now===this.at)return this.t;if(this.t==null||now<this.at||now-this.at>100){this.t=song;this.at=now;return song;}
+    let next=this.t+(now-this.at);const d=song-next;if(Math.abs(d)>40)next=song;else next+=d*.08;this.t=Math.max(this.t,next);this.at=now;return this.t;}};
 // 時刻 t まで積み上げた位置 S(t)。g … ノーツの組(note.scrollGroup。書かなければ本体の表)
+// 【試作・r1205-020・本体へはマージしない】速さの角を丸める(案A)。localStorage 'mh_rhythm_scroll_smooth_proto' = "150"(全部を0.15秒でならす)/"80"/"150s"(止まる・止まりから動き出す段差だけ丸め、一気に来る所は丸めない)。無ければ今と同じ
+const RHYTHM_SCROLL_SMOOTH=(()=>{try{const v=String((typeof localStorage!=='undefined'&&localStorage.getItem('mh_rhythm_scroll_smooth_proto'))||'');const m=/^(\d+)(s?)$/.exec(v);if(!m)return {ms:0};const ms=Math.max(0,Math.min(400,Number(m[1])));
+  const K=12,taps=[];for(let k=0;k<=K;k++){const u=-ms/2+ms*k/K;taps.push([u,.5+.5*Math.cos(Math.PI*u/(ms/2))]);}const sum=taps.reduce((a,b)=>a+b[1],0);return {ms,stopOnly:m[2]==='s',taps:taps.map(([u,w])=>[u,w/sum])};}catch(e){return {ms:0};}})();
+// 止まる段差のある区切りの時刻(stopOnly のときだけ使う)
+const rhythmScrollSmoothZones=points=>{if(!points)return [];const out=[];for(let i=0;i<points.length;i++){const a=i?points[i-1].m1:1,b=points[i].m;if(Math.abs(a-b)<.05)continue;
+  const stopStart=a>.12&&b<.12,stopEnd=a<.12&&b>.12&&b<=2&&points[i].m1<=2;if(stopStart||stopEnd)out.push(points[i].t);}return out;};
 const rhythmScrollPos=(t,g)=>{
+  const sm=RHYTHM_SCROLL_SMOOTH;if(!sm.ms)return rhythmScrollPosRaw(t,g);
+  const tbl=rhythmScrollTable(g),x=Number(t);if(!tbl.points)return x;
+  if(sm.stopOnly){if(tbl._zonesOf!==tbl.points){tbl._zones=rhythmScrollSmoothZones(tbl.points);tbl._zonesOf=tbl.points;}if(!tbl._zones.some(z=>Math.abs(x-z)<sm.ms/2))return rhythmScrollPosRaw(x,g);}
+  let v=0;for(const [u,w] of sm.taps)v+=w*rhythmScrollPosRaw(x+u,g);return v;
+};
+const rhythmScrollPosRaw=(t,g)=>{
   const points=rhythmScrollTable(g).points,x=Number(t);
   if(!points||!(x>points[0].t))return x;
   let lo=0,hi=points.length-1;
