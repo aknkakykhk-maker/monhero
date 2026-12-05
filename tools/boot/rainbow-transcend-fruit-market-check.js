@@ -38,7 +38,8 @@ assert(source.includes('MAX（{safeMax.toLocaleString()}{unit}）') && source.in
 // 「🌈 プシュケー」「×1,000」の2行表示は、カード内で折り返されて窮屈だったため1行表示へ改めた。
 // ダイヤ購入(amber)と紛れないよう、プシュケー購入だけボタン色を変えて区別する。
 assert(!source.includes('🌈 プシュケー</span>'), 'プシュケー価格をカード内で2行に折り返していない(窮屈になるため)');
-assert(source.includes("usesPsyche?'bg-fuchsia-600 text-white active:scale-95':'bg-amber-500 text-black active:scale-95'"), 'プシュケー価格のボタンをダイヤ購入と別の色で区別する');
+// 2026-12-06 r1206-003: 買うボタンを板(下のべた影・押すと沈む mh-market-buybtn)にした。色の区別はそのまま
+assert(source.includes("usesPsyche?'bg-fuchsia-600 text-white mh-market-buybtn psyche':'bg-amber-500 text-black mh-market-buybtn'"), 'プシュケー価格のボタンをダイヤ購入と別の色で区別する');
 
 (async () => {
   const storage = { mh_gold:55, mh_owned_items:before };
