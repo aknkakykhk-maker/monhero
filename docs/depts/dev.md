@@ -54,7 +54,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/76-*`
 - `monster-hero/src/parts/81-*`
 - `monster-hero/data/breeder.js`
-- `monster-hero/data/help.js`(1.0MB・開かない)
+- `monster-hero/data/help.js`(1.1MB・開かない)
 - `monster-hero/data/changelog.js`(2.1MB・開かない)
 - `monster-hero/data/mhsave-backup.js`
 - `tools/boot/*`
@@ -75,7 +75,7 @@ node tools/ctx.js brief               いまの状態
 
 - node tools/run-checks.js --changed
 - HOME の配置を触ったら node tools/home-layout-check.js
-- 公開の前: `node tools/ctx.js gate`(ミハリ確認が要るか。`run-checks.js --changed` の最後にも出る)
+- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
 
 ## 関係する決まり
 

@@ -161,6 +161,42 @@ jobs:
         with:
           path: _site
 
+  # 広い検査(2026-12-05 r1205-033 社長「待ち時間長くない？」「仕組みとしてどうなの？」)。
+  # 部の会話の手元の `run-checks.js --changed` は、必須・いつも回す・直した検査・保存/ランキング/譜面の錠と
+  # 「変えた所に近い検査」を15分ほどで回し、残り(更新履歴・ヘルプ・譜面のデータなど広く読まれるファイルを読むだけで
+  # 選ばれる数百本)はここで回す。--full は手元で分けずに、選んだ検査を全部回す(検査は減らしていない・回す場所を分けただけ)。
+  # 元から落ちる検査(tools/run-checks-known-fail.json)は手元と同じく、控えと同じ落ち方なら数えない。
+  # 公開(build・deploy)とは別のジョブで、PR のときだけ回す(main への push では回さない)。
+  wide-checks:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - name: Install tool dependencies with the browser
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-ipafont-gothic fonts-wqy-zenhei >/dev/null
+      - name: Run every check the change selects
+        run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --json wide-checks.json
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wide-checks
+          path: wide-checks.json
+          if-no-files-found: ignore
+          retention-days: 14
+
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
