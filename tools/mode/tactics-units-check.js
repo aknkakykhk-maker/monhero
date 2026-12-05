@@ -804,7 +804,8 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
   const battleScreen = fs.readFileSync(path.join(root, 'monster-hero/src/parts/71-screen-battle.jsx'), 'utf8');
   const inScreen = (needle) => battleScreen.includes(needle);
   // ★丸1本の帯から右の札へ変えたので(2026-09-22)、狙いも1行として出すようになった
-  check('予告の札に狙いを出す', inScreen('>🎯{aimedName}</div>'));
+  // 2026-12-06 束4: 🎯 の絵文字をやめ「狙い」の字に(10px)
+check('予告の札に狙いを出す', inScreen('>狙い {aimedName}</div>'));
   // ★数え方は本番と同じ関数を通す。別に書くと、距離撃でずらしたときに予告と実際がずれる
   check('狙いの数え方は本番と同じ関数を通す',
     inScreen('tacticsIntentTargets(enemyIntent, tacticsUnits, enemyDist)'));
