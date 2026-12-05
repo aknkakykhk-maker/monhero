@@ -390,10 +390,11 @@ const CardBattleStatsFriend = ({ breederId }) => {
 
 // ---- 画面: ランキング(トップの「ランキング」から) ----
 const CARD_RANK_KINDS = Object.freeze([
-  { id: 'wins', label: '勝ち数', emoji: '🏆' }, { id: 'streak', label: '連勝', emoji: '🔥' },
-  { id: 'dex', label: '図鑑', emoji: '📖' }, { id: 'multi', label: 'マルチ', emoji: '🎮' },
+  // タブに絵文字は入れない(ui-rules §0b-5・§15-21。束5)。選んだタブは単色の金(ScreenTabs と同じ)
+  { id: 'wins', label: '勝ち数' }, { id: 'streak', label: '連勝' },
+  { id: 'dex', label: '図鑑' }, { id: 'multi', label: 'マルチ' },
   // カードランク(2026-10-29 社長「ランキングは両方」= ここと全国ランキング)。中身は 43 の PlayerRankBoard(表 card_ranks)
-  { id: 'rank', label: 'ランク', emoji: '🃏' },
+  { id: 'rank', label: 'ランク' },
 ]);
 // 勝ち数・連勝・図鑑とは別の読み方をするタブ(上の「あなたの記録」・一覧はそれぞれの中で出す)
 const cardRankOwnTab = (kind) => kind === 'multi' || kind === 'rank';
@@ -488,8 +489,9 @@ const CardRankingBoard = ({ onBack, renderBreederIcon = null, selfName = '', rec
       <div className="mb-2 grid shrink-0 grid-cols-5 gap-1">
         {CARD_RANK_KINDS.map((k) => (
           <button key={k.id} type="button" data-card-ranking-tab={k.id} aria-pressed={kind === k.id} onClick={() => { Audio_.fgSe.tap(); setKind(k.id); }}
-            className={`min-h-[44px] rounded-xl border text-[11px] font-black ${kind === k.id ? 'border-amber-300 bg-amber-500/25 text-amber-100' : 'border-white/10 bg-slate-900/80 text-slate-300'}`}>
-            <span aria-hidden="true" className="block text-base leading-none">{k.emoji}</span>{k.label}
+            className={`min-h-[44px] whitespace-nowrap rounded-xl border text-[13px] font-black active:scale-95 max-[359px]:text-[11px] ${kind === k.id ? 'border-transparent' : 'border-white/10 bg-slate-900/80 text-slate-300'}`}
+            style={kind === k.id ? { background: SCREEN_TAB_ACTIVE_FALLBACK, color: 'var(--mh-on-gold, #211a0c)' } : undefined}>
+            {k.label}
           </button>
         ))}
       </div>
@@ -519,8 +521,7 @@ const CardRankingBoard = ({ onBack, renderBreederIcon = null, selfName = '', rec
         {/* 「準備中」はマルチ対戦を開ける(MFバトルカードの公開の印・91 の cardPvpOpen)まで */}
         {kind === 'multi' && !cardPvpOpen() && (
           <div data-card-ranking-multi className="mt-6 rounded-2xl border border-white/10 bg-slate-900/80 p-5 text-center">
-            <div aria-hidden="true" className="text-3xl">🎮</div>
-            <b className="mt-1 block text-[15px] font-black text-white">マルチ対戦の強さ</b>
+            <b className="block text-[15px] font-black text-white">マルチ対戦の強さ</b>
             {!cardPvpOpen() && <span className="mt-1 inline-block rounded border border-slate-500 px-2 py-0.5 text-[11px] font-black text-slate-300">準備中</span>}
             {!cardPvpOpen() && <p className="mt-2 text-[12px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('マルチ対戦ができるようになったら、ここに順位が出ます')}</p>}
           </div>
@@ -546,7 +547,7 @@ const CardRankingBoard = ({ onBack, renderBreederIcon = null, selfName = '', rec
             <button type="button" onClick={() => { cardRankCache.delete(cacheKey); setRetry((n) => n + 1); }} className="mt-2 min-h-[44px] rounded-xl bg-slate-800 px-4 text-sm font-black">もう1度読み込む</button>
           </div>
         )}
-        {!cardRankOwnTab(kind) && state.status === 'ready' && shown.length === 0 && <p data-card-ranking-empty className="py-8 text-center text-sm font-bold text-slate-400">まだ記録がありません</p>}
+        {!cardRankOwnTab(kind) && state.status === 'ready' && shown.length === 0 && <div data-card-ranking-empty className="py-10 text-center"><b className="block text-[13px] font-black text-slate-200">まだ記録がありません</b><span className="mt-1 block text-[11px] font-bold text-slate-400">{kind === 'dex' ? 'カードを集めると名前が出ます' : 'フリー対戦で勝つと名前が出ます'}</span></div>}
         {!cardRankOwnTab(kind) && state.status === 'ready' && shown.map((e, i) => {
           const mine = isMine(e);
           const v = cardRankValue(e, q);

@@ -71,7 +71,9 @@ for (const [rel, src] of sources) {
   // 「選択中／未選択」の帯はやめ、角のチェックで表す(枠の色と二重になっていて1行ぶん無駄だった)
   check(`${rel}: 選択状態は角のチェックで出す`,
     !compact.includes("{selected?'選択中':'未選択'}")
-    && (compact.match(/absolutetop-1left-1z-10w-6h-6rounded-fullbg-(indigo|pink|violet|purple)-500/g) || []).length >= 4);
+    // M/B管理の中の札は黄の丸のチェック(.mh-mb-check・2026-12-06 r1206-006 束3。選択中は黄 §6)も数える
+    && ((compact.match(/absolutetop-1left-1z-10w-6h-6rounded-fullbg-(indigo|pink|violet|purple)-500/g) || []).length
+      + (compact.match(/className[=:]"mh-mb-check"/g) || []).length) >= 4);
 
   // ---- 画面の説明をたためる ----
   check(`${rel}: たためる説明の部品がある`,
