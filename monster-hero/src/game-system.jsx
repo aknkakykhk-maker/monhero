@@ -2,7 +2,7 @@
 // このファイルは tools/build.js が monster-hero/src/parts/*.jsx を parts.json の順に連結して生成したものです。
 // 編集は parts/ 側で行い、`node tools/build.js` で作り直します。
 // (このファイルを直接編集した場合も、parts 側が未変更なら build.js が parts へ書き戻します)
-// generated-sha256: f841167bce0c52d4
+// generated-sha256: bc464dd02d3d69a2
 // ============================================================
 // ---- part: 10-core.jsx ----
 
@@ -110265,31 +110265,89 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
 }
 
 // ---- part: 56-monsuc-disciple.jsx ----
-// ===== モンサクの「あつの弟子」(β3・r1205-018 追記1。資料: docs/progress/monsuc-atsu-asimon-2026-12-05/ の案C) =====
-// 社長「少しアシモン育成要素を作って欲しい。ただめんどすぎないやつ」。あつの育成だけ。計算は芯(data/monhero-success.js の DISCIPLE・dscOf)。
-//   育成の始めに編成から1人を弟子に選ぶ(選ばなければ、育てる子の得意にいちばん合う子)。あとは弟子が来ている札でトレーニングすると自動で Lv +1。
-//   弟子Lv 1つにつき、弟子の札の上がる量 +2%(r1205-043 で 3 → 2)。Lv10 で「相棒」= いつでも友情タッグ。新しい操作は増やさない(選ぶのは始めの1回だけ)。
-// 保存は芯の育成の記録(ds)だけ。この部品は何も保存しない。印 ar3 の無い育成には何も出ない。
+// ===== モンサクの「あつの弟子」(β3・r1205-018 追記1 → r1205-043 で A+D+E+F。資料: docs/progress/monsuc-atsu-disciple-ideas-2026-12-05/) =====
+// 社長「少しアシモン育成要素を作って欲しい。ただめんどすぎないやつ」→ 選択「A」= 技・帯と称号・二番弟子・弟子イベント。あつの育成だけ。計算は芯(data/monhero-success.js の DISCIPLE・dscOf・dscChoose)。
+//   育成の始めに編成から1人を弟子に選ぶ(選ばなければ、育てる子の得意にいちばん合う子)。弟子が来ている札でトレーニングすると自動で Lv +1・1Lv につき上がる量 +1%。
+//   一番弟子は Lv6 で一人前(いつでも友情タッグ)→ 二番弟子を迎える(Lv10 で免許皆伝)。Lv が上がったあと、ときどき弟子イベント(節目 Lv3・6・10 は必ず)。
+//   技は弟子の得意1位の能力で決まる6通り。節目の弟子イベントで「任せてみる」を選ぶと覚える・強くなる(段1〜3)。
+// 保存は芯の育成の記録(ds・ds2・dsEv)だけ。この部品は何も保存しない。印 ar3 の無い育成には何も出ない。
 // 画面に出す文は下の MSX_DSC_TEXT にまとめた(助手を選ぶ画面の説明・始める画面・ヘルプが同じ言葉を読む)。
+// 台詞は仮の文(MSX_DSC_SAY)。バトル部の台本に scn.atsu.dsc.<場面> があればそちらが先に出る(一覧 docs/progress/monsuc-atsu-disciple-script-2026-12-05.md)。
+//   MsxDscBadge({ s, i })      … トレーニングの札の顔の右上: 帯の色と称号「弟子 Lv4」「一番弟子」「★免許皆伝」
+//   MsxDscUp({ s, o })         … トレーニングの結果: 弟子Lvが上がった知らせ
+//   MsxDscEvent({ run, ... })  … 弟子イベントの場面(選ぶ → 一番弟子が一人前なら二番弟子を選ぶ → 結果)
+//   MsxDscPickRow(...)         … 始める画面の弟子を選ぶ行(技の名前つき)
 
 const MSX_DSC_TEXT = Object.freeze({
   name: 'あつの弟子',
   icon: '🎓',
   // 助手を選ぶ画面の特色の一文(56-monhero-success-start.jsx が読む)
-  perk: '始めに選んだ1人の弟子が、一緒にトレーニングするたびに育つ(弟子Lv10で相棒・いつでも友情タッグ)',
+  perk: '始めに選んだ弟子が一緒に育つ。弟子Lv6で一人前(いつでも友情タッグ)、そのあと二番弟子を迎える',
   morning: '同じトレーニングを3回目からやると、トレーニングレベルが2倍の速さで上がる',
   pickHead: '弟子',
-  pickNote: '一緒にトレーニングすると弟子Lvが上がり、弟子がいるトレーニングの上がる量が増える。Lv10で相棒(いつでも友情タッグ)',
+  pickNote: '一緒にトレーニングすると弟子Lvが上がる。Lv6で一人前、二番弟子を迎える',
 });
-// あつの一言(Lvが上がったとき。Lv で選ぶ・最後は相棒)
-const MSX_DSC_LINES = Object.freeze({
+// 弟子の技(芯の DSC_TECH と同じ6つ。数は芯の値 × 段で出す)
+const MSX_DSC_TECH = Object.freeze({
+  life: Object.freeze({ n: '打たれ強さ', d: (T, k) => `トレーニングの体力の減り −${Math.round(T.hp * k * 100)}%` }),
+  pow: Object.freeze({ n: 'ど根性', d: (T, k) => `失敗しない・上がる量 +${Math.round(T.gain * k * 100)}%` }),
+  wise: Object.freeze({ n: '見て覚える', d: (T, k) => `いちばん低い能力にも ${Math.round(T.spill * k * 100)}%` }),
+  hit: Object.freeze({ n: '狙いすまし', d: (T, k) => `大成功の率 +${Math.round(T.great * k * 100)}%` }),
+  eva: Object.freeze({ n: '身軽', d: (T, k) => `トレーニングLvの経験 +${Math.round(T.xp * k * 10) / 10}` }),
+  tough: Object.freeze({ n: '仲間思い', d: (T, k) => `ほかの仲間の上がる量 +${Math.round(T.mate * k * 10) / 10}%` }),
+});
+// 帯と称号(Lv で決まる。二番弟子は帯の頭に★・Lv10 は黒「免許皆伝」)
+const MSX_DSC_BELT = Object.freeze({ w: Object.freeze({ n: '白', c: '#f8fafc', t: '#0f172a' }), y: Object.freeze({ n: '黄', c: '#facc15', t: '#422006' }), g: Object.freeze({ n: '緑', c: '#16a34a', t: '#fff' }), k: Object.freeze({ n: '黒', c: '#0b0b12', t: '#fde047' }) });
+const msxDscBelt = (who, lv) => {
+  const max = who === 2 ? 10 : 6;
+  const b = lv >= 10 && who === 2 ? 'k' : lv >= 6 ? 'g' : lv >= 3 ? 'y' : 'w';
+  const t = b === 'k' ? '免許皆伝' : b === 'g' ? (who === 2 ? '二番弟子' : '一番弟子') : b === 'y' ? '弟子' : '見習い';
+  return { key: b, ...MSX_DSC_BELT[b], title: t, star: who === 2, top: lv >= max };
+};
+
+// 仮の台詞(本番の文はバトル部へ。{d} 弟子の名前・{d1} 一番弟子の名前・{mon} 育てる子)
+const MSX_DSC_SAY = Object.freeze({
   pick: 'こいつは俺が見とくわ笑',
   up: Object.freeze(['お、いい動きになってきたな笑', '昨日より一歩前。その調子だ', 'コツ、つかんできたな笑', '毎日の積み重ねだ。続けようぜ', 'もう少しで一人前だな']),
-  max: 'もう一人前だな。…俺の自慢の弟子だ',
+  max1: 'もう一人前だな。…俺の自慢の弟子だ',
+  max2: '免許皆伝だ。…お前ら二人とも、俺の自慢だよ',
+  // ふつうの弟子イベントの始まり(4場面 × あつ・弟子)
+  open: Object.freeze([
+    Object.freeze(['{d}のやつ、最近ちょっと伸び悩んでてさ', 'あつ兄、もっと教えてくれ!']),
+    Object.freeze(['{d}、今日はやけに張り切ってんな笑', '{mon}に負けてらんないからな!']),
+    Object.freeze(['お、{d}が自主練してるぞ', 'あ、見られてた…!']),
+    Object.freeze(['{d}が「次は何やるんだ」ってうるさくてさ笑', '早く次の練習しようぜ!']),
+  ]),
+  // 二番弟子のイベントで一番弟子が口を出す一言
+  senpai: Object.freeze(['こいつ、俺の若い頃にそっくりだな笑', 'あつ兄の練習、きついだろ? 俺もそうだった', '焦んなよ。毎日やってりゃ伸びる', 'お前ならいける。兄弟子が見ててやる']),
+  // 選んだあとの返事(弟子)
+  reply: Object.freeze({ hard: 'くっ…もう一本お願いします!', praise: 'へへっ、もっと頑張れそうだ!', trust: '任せてくれ! 見てろよ!' }),
+  // 選んだあとの あつの一言
+  after: Object.freeze({ hard: '弱音吐かなかったな。えらいぞ笑', praise: '褒めて伸びるタイプだな笑', trust: '…ほらな。やればできるじゃねぇか' }),
+  // 節目(帯が変わる場面)
+  mile3: Object.freeze(['{d}、帯の色、今日から黄色だ笑', 'あつ兄、見てた!?']),
+  mile6: Object.freeze(['昨日の自分に勝ってる。それで十分だ', 'あつ兄…!']),
+  mile10: Object.freeze(['{d}、黒帯だ。もう俺から教えることは無ぇよ', '…ありがとうございました!']),
+  // 一人前の場面(一番弟子 Lv6)と、二番弟子を迎える場面
+  grad: Object.freeze(['……今日からお前は一人前だ。俺が教えることは、もう無ぇよ笑', 'あつ兄……!', 'で、だ。次のやつ、お前も一緒に見てやれ。兄弟子なんだからな']),
+  welcome: Object.freeze(['よろしくお願いします!', 'おう、よろしくな後輩! あつ兄の練習、きついぞ笑']),
+  // 技を覚えた・強くなったときの あつの一言
+  tech: Object.freeze({ life: '打たれても倒れねぇ。それが一番強ぇんだ', pow: '最後の一歩で踏ん張れるやつは伸びるぞ笑', wise: '見てるだけで覚えちまうタイプだな笑', hit: 'ここぞで決める目、持ってるじゃねぇか', eva: '身軽だな。練習の飲み込みが早ぇ', tough: '仲間のために頑張れるやつは強ぇよ' }),
 });
+// 台本(scn.atsu.dsc.<id>.<弟子の得意>→ scn.atsu.dsc.<id>)→ 仮の文の順。差しこみは台本エンジン + {d}{d1}
+const msxDscSay = (ctx, id, t0, fill, type) => {
+  let l = null;
+  for (const sc of [type ? `scn.atsu.dsc.${id}.${type}` : null, `scn.atsu.dsc.${id}`]) { if (!sc || l) continue; const x = typeof msxPickLine === 'function' ? msxPickLine(ctx || {}, sc, { who: '*' }) : null; if (x && x.t) l = x; }
+  let t = l && l.t ? l.t : String(t0 || '');
+  Object.entries(fill || {}).forEach(([k, v]) => { t = t.split(`{${k}}`).join(v); });
+  return typeof msxFill === 'function' ? msxFill(t, ctx || {}) : t;
+};
 
 const msxDscOf = (s) => (typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.dscOf === 'function' ? msxSuc.SUC.dscOf(s) : null);
-const msxDscLine = (lv, max) => (max ? MSX_DSC_LINES.max : MSX_DSC_LINES.up[Math.min(MSX_DSC_LINES.up.length - 1, Math.floor((Math.max(1, lv) - 1) / 2))]);
+const msxDscLine = (lv, max, who) => { const j = Math.min(MSX_DSC_SAY.up.length - 1, Math.floor((Math.max(1, lv) - 1) / 2)); return max ? msxDscSay({}, who === 2 ? 'max2' : 'max1', who === 2 ? MSX_DSC_SAY.max2 : MSX_DSC_SAY.max1) : msxDscSay({}, `up${j + 1}`, MSX_DSC_SAY.up[j]); };
+const msxDscName = (m) => (!m ? '' : typeof msxMemberName === 'function' ? msxMemberName(m) : (m.name || m.species));
+const msxDscTechKey = (s, i) => (s && s.team && s.team[i] && Array.isArray(s.team[i].top) ? s.team[i].top[0] : null);
+const msxDscTechDesc = (key, k) => { const T = msxSuc && msxSuc.SUC && msxSuc.SUC.DSC_TECH ? msxSuc.SUC.DSC_TECH[key] : null; const x = MSX_DSC_TECH[key]; return T && x ? x.d(T, Math.max(1, k)) : ''; };
 
 let msxDscCssDone = false;
 function msxDscEnsureCss() {
@@ -110297,34 +110355,138 @@ function msxDscEnsureCss() {
   const el = document.createElement('style'); el.setAttribute('data-msx-dsc-css', '');
   el.textContent = `
 .v-cm.msx-dsc{position:relative;overflow:visible}
-.msx-dsc-b{position:absolute;right:-3px;top:-7px;z-index:2;display:inline-block;padding:0 5px;border-radius:7px;background:#ff7a1a;color:#fff;font-size:10px;font-weight:800;line-height:15px;vertical-align:1px;white-space:nowrap;border:1px solid #fff9}
-.msx-dsc-b.max{background:linear-gradient(90deg,#f59e0b,#ef4444)}
-.v-cm.msx-dsc{box-shadow:0 0 0 2px #ff9a1a,0 0 10px #ff8c1eaa}
+.msx-dsc-b{position:absolute;right:-3px;top:-8px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:0 5px 0 3px;border-radius:8px;background:#1e1a36;color:#fff;font-size:10px;font-weight:800;line-height:15px;white-space:nowrap;border:1px solid #fff9}
+.msx-dsc-b i{display:inline-block;width:12px;height:6px;border-radius:2px;background:var(--bc);border:1px solid #0006;font-style:normal}
+.msx-dsc-b.k{background:#0b0b12;border-color:#fde047;color:#fde047}
+.v-cm.msx-dsc{box-shadow:0 0 0 2px #ff9a1a}
 .msx-dsc-up{border-color:#ff9a1a !important}
 .msx-dsc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.msx-dsc-row .fc{display:flex;gap:4px;flex-wrap:wrap}
-.msx-dsc-row button.f{width:40px;height:40px;padding:0;border-radius:9px;border:2px solid #475569;background:#1e293b;overflow:hidden;position:relative}
-.msx-dsc-row button.f.on{border-color:#ff9a1a;box-shadow:0 0 0 2px #ff7a1a66}
+.msx-dsc-row .dfc{display:flex;gap:4px;flex-wrap:wrap}
+.msx-dsc-row button.f{width:44px;height:44px;padding:0;border-radius:12px;border:2px solid #475569;background:#1e293b;overflow:hidden;position:relative}
+.msx-dsc-row button.f.on{border-color:#fde047}
+.msx-dsc-row button.f:disabled{opacity:.35}
 .msx-dsc-row button.f img{width:100%;height:100%;object-fit:cover}
 .msx-dsc-row button.f u{position:absolute;right:1px;bottom:0;font-size:10px;text-decoration:none}
+.msx .v-talk .msx-dsc-who{color:#c2410c;margin-right:4px;font-weight:900}
+.msx .msx-dsc-ev .v-talk{font-size:13px}
+.msx .msx-dsc-belt{position:absolute;left:8px;top:44px;z-index:3;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:12px;background:#1e1a36ee;border:1px solid #3b3566;color:#fff;font-size:13px;font-weight:900}
+.msx .msx-dsc-belt i{display:inline-block;width:28px;height:10px;border-radius:3px;background:var(--bc);border:1px solid #0008;font-style:normal}
+.msx .msx-dsc-belt small{font-size:11px;font-weight:700;color:#cbd5e1}
+.msx .msx-dsc-belt.pop{animation:msxDscPop .45s cubic-bezier(.2,1.6,.4,1) both}
+.msx .msx-dsc-pick{margin:6px 0 0;padding:8px;border-radius:14px;background:#1e1a36;border:1px solid #3b3566}
+.msx .msx-dsc-pick .k{font-size:13px;font-weight:900;color:#fde68a}
+.msx .msx-dsc-pick small{display:block;font-size:11px;color:#cbd5e1;font-weight:700;margin-top:4px}
+@keyframes msxDscPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.msx .msx-dsc-belt.pop{animation:none}}
 `;
   document.head.appendChild(el);
 }
 
-// トレーニング画面の札の名前の横: 「弟子 Lv6」/「相棒」
+// 帯の小さな印(色の線 + 称号)
+function MsxDscBeltTag({ who, lv, className = '', attrs }) {
+  const b = msxDscBelt(who, lv);
+  return <span className={`msx-dsc-b ${b.key}${className ? ` ${className}` : ''}`} style={{ '--bc': b.c }} {...(attrs || {})}><i aria-hidden="true"/>{b.star ? '★' : ''}{b.title}{b.top ? '' : ` Lv${lv}`}</span>;
+}
+
+// トレーニング画面の札の名前の横: 帯と称号(一番弟子・二番弟子)
 function MsxDscBadge({ s, i }) {
   msxDscEnsureCss();
-  const d = msxDscOf(s); if (!d || d.i !== i) return null;
-  return <span className={`msx-dsc-b${d.tag ? ' max' : ''}`} data-msx-dsc-badge={d.lv}>{d.tag ? '相棒' : `弟子 Lv${d.lv}`}</span>;
+  const d = msxDscOf(s); if (!d) return null;
+  if (d.i === i) return <MsxDscBeltTag who={1} lv={d.lv} attrs={{ 'data-msx-dsc-badge': d.lv }}/>;
+  if (d.d2 && d.d2.i === i) return <MsxDscBeltTag who={2} lv={d.d2.lv} attrs={{ 'data-msx-dsc-badge': d.d2.lv, 'data-msx-dsc2-badge': d.d2.lv }}/>;
+  return null;
 }
+// 一番弟子・二番弟子のどちらか(札の印に使う)
+const msxDscIs = (s, i) => { const d = msxDscOf(s); return !!(d && (d.i === i || (d.d2 && d.d2.i === i))); };
 
 // トレーニングの結果: 弟子Lvが上がったときの短い知らせ + あつの一言
 function MsxDscUp({ s, o }) {
   msxDscEnsureCss();
-  const u = o && o.dsc; if (!u || !s || !Array.isArray(s.team) || !s.team[u.i]) return null;
-  const m = s.team[u.i]; const nm = typeof msxMemberName === 'function' ? msxMemberName(m) : (m.name || m.species);
-  return <div className="v-lvup msx-dsc-up" data-msx-dsc-up={u.lv}>{MSX_DSC_TEXT.icon} 弟子の{nm} <b>{u.max ? `Lv.${u.lv} 相棒になった!` : `Lv.${u.lv - 1} → Lv.${u.lv}`}</b>
-    <small>{u.max ? 'いつでも友情タッグ・' : ''}弟子がいるトレーニングの上がる量 +{u.add}% 。あつ「{msxDscLine(u.lv, u.max)}」</small></div>;
+  if (!o || !s || !Array.isArray(s.team)) return null;
+  const list = [o.dsc, o.dsc2].filter((u) => u && s.team[u.i]);
+  if (!list.length) return null;
+  return <>{list.map((u) => { const who = u.who === 2 ? 2 : 1; const nm = msxDscName(s.team[u.i]); const b = msxDscBelt(who, u.lv);
+    return <div key={who} className="v-lvup msx-dsc-up" data-msx-dsc-up={u.lv} data-msx-dsc-who={who}>{MSX_DSC_TEXT.icon} {who === 2 ? '二番弟子' : '弟子'}の{nm} <b>{u.max ? (who === 2 ? `Lv.${u.lv} 免許皆伝!` : `Lv.${u.lv} 一人前になった!`) : `Lv.${u.lv - 1} → Lv.${u.lv}`}</b>
+      <small>{u.max && who === 1 ? 'いつでも友情タッグ・' : ''}{b.n}帯「{b.title}」・上がる量 +{u.add}%。あつ「{msxDscLine(u.lv, u.max, who)}」</small></div>; })}</>;
+}
+
+// ---- 弟子イベントの場面(今ある出来事の選択の窓と同じ形) ----
+// run.out.dsPick … 選んだあとの結果(芯の dscChoose の out + 選ぶ前の体力・ストレス)
+function MsxDscEvent({ run, setRun, v, ev, ctx, onDone }) {
+  msxDscEnsureCss();
+  const { SUC } = msxSuc; const s = run.s; const o = run.out || {}; const res = o.dsPick || null;
+  const [hold, setHold] = useState(null); // 一番弟子が一人前になる答え(二番弟子を選ぶ段)
+  const [nx, setNx] = useState(null);
+  const d = msxDscOf(s); const e = s.dsEv;
+  if (!d || (!e && !res)) return <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => onDone(run)} data-msx-dsc-next>次へ ▶</button></div>;
+  const DS = SUC.DISCIPLE || { max: 6, max2: 10, hardHp: 5, praiseBond: 5, praiseStress: 5 };
+  const who = res ? res.who : e.who;
+  const mile = res ? res.mile : e.mile;
+  const tgtI = res ? res.i : (who === 2 && d.d2 ? d.d2.i : d.i);
+  const tgt = s.team[tgtI]; const nm = msxDscName(tgt); const d1nm = msxDscName(s.team[d.i]);
+  const lvNow = who === 2 && d.d2 ? d.d2.lv : d.lv; const maxW = who === 2 ? DS.max2 : DS.max;
+  const tkNow = who === 2 && d.d2 ? d.d2.tk : d.tk; const tkey = msxDscTechKey(s, tgtI); const tech = MSX_DSC_TECH[tkey];
+  const fill = { d: nm, d1: d1nm };
+  const say = (id, t, type = tkey) => msxDscSay(ctx, id, t, fill, type); // 弟子の得意ごとの文があればそちら
+  const nAt = Math.max(0, Number(s.ds && s.ds.ev) || 0);
+  // 台詞(だれが・何を)
+  const L = (w, id, t) => ({ w, t: say(id, t) });
+  const wA = 'あつ'; const wD = nm; const wD1 = d1nm;
+  let lines;
+  if (hold) lines = MSX_DSC_SAY.grad.map((t, j) => L(j === 1 ? wD1 : wA, `grad.${j + 1}`, t));
+  else if (res) {
+    lines = [L(wD, `reply.${res.pick}`, MSX_DSC_SAY.reply[res.pick]), res.pick === 'trust' && res.tech && MSX_DSC_SAY.tech[res.tech] ? { w: wA, t: say(`tech.${res.tech}`, MSX_DSC_SAY.tech[res.tech], String(res.tk || 1)) } : L(wA, `after.${res.pick}`, MSX_DSC_SAY.after[res.pick])];
+    if (Number.isInteger(res.ds2) && s.team[res.ds2]) { const n2 = msxDscName(s.team[res.ds2]); const t2 = msxDscTechKey(s, res.ds2); lines = [{ w: n2, t: say('welcome.1', MSX_DSC_SAY.welcome[0], t2) }, { w: wD1, t: say('welcome.2', MSX_DSC_SAY.welcome[1], t2) }]; }
+  } else if (mile) { const m = MSX_DSC_SAY[`mile${mile}`] || MSX_DSC_SAY.mile3; lines = [L(wA, `mile${mile}.1`, m[0]), L(wD, `mile${mile}.2`, m[1])]; }
+  else { const op = MSX_DSC_SAY.open[nAt % MSX_DSC_SAY.open.length]; lines = [L(wA, `open${(nAt % 4) + 1}.1`, op[0]), L(wD, `open${(nAt % 4) + 1}.2`, op[1])]; if (who === 2) lines.push(L(wD1, `senpai${(nAt % 4) + 1}`, MSX_DSC_SAY.senpai[nAt % MSX_DSC_SAY.senpai.length])); }
+  const choices = res || hold ? [] : (typeof SUC.dscChoices === 'function' ? SUC.dscChoices(s) : []);
+  const label = { hard: '厳しく鍛える', praise: '褒めて伸ばす', trust: who === 2 ? '兄弟子に任せる' : '任せてみる' };
+  const fx = (p) => (p === 'hard' ? `${lvNow < maxW ? '弟子Lv +1・' : ''}体力 −${DS.hardHp}` : p === 'praise' ? `親密度 +${DS.praiseBond}・ストレス −${DS.praiseStress}` : tech ? `技「${tech.n}」${tkNow > 0 ? 'が強くなる' : 'を覚える'}` : '技を覚える');
+  const willGrad = (p) => who === 1 && !d.d2 && (d.lv >= DS.max || (p === 'hard' && d.lv + 1 >= DS.max));
+  const apply = (p, next) => {
+    const r = SUC.dscChoose(s, p, next); if (!r.out || !r.out.ok) { onDone(run); return; }
+    setHold(null); setRun({ ...run, s: r.state, out: { ...o, dsPick: { ...r.out, hp0: s.hp, st0: s.stress } } });
+  };
+  const choose = (p) => (willGrad(p) ? setHold(p) : apply(p));
+  const rec = hold ? (SUC.dscRank(s.team, s.species).filter((x) => x !== d.i)[0]) : null;
+  const cur = hold ? (Number.isInteger(nx) && nx !== d.i ? nx : rec) : null;
+  const belt = msxDscBelt(who, lvNow); // 選んだあとは選んだあとの Lv(芯の値)
+  const showBelt = !!mile || (res && res.pick === 'hard');
+  const monImg = (m, style) => (!m ? null : Array.isArray(m.colors) && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
+    ? <DyedMonsterImage baseId={m.species} src={msxMonImg(m.species)} masuColors={m.colors} alt="" draggable={false} className="mon" style={style}/> : <img className="mon" src={msxMonImg(m.species)} alt="" style={style}/>);
+  const sideI = who === 2 && d.i !== tgtI ? d.i : null;
+  return (<div className="msx-dsc-ev" data-msx-dsc-ev={res ? `done-${res.pick}` : hold ? 'grad' : mile ? `mile${mile}` : 'open'} style={{ display: 'contents' }}>
+    {res && Number.isFinite(res.hp0) ? <MsxBand s={s} v={v} ev={ev} hpFrom={res.hp0} stFrom={res.st0}/> : <MsxBand s={s} v={v} ev={ev}/>}
+    <div className="v-scene" style={{ flex: '1 1 0' }}>
+      <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
+      <img src={msxBody('atsu', res ? 'happy' : mile ? 'happy' : 'normal')} alt="" style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '52%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
+      {sideI != null ? monImg(s.team[sideI], { left: '14%', bottom: '34%', height: '24%' }) : null}
+      <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
+      {monImg(hold && Number.isInteger(cur) ? s.team[cur] : res && Number.isInteger(res.ds2) ? s.team[res.ds2] : tgt, { left: '30%', bottom: '30%', height: '34%' })}
+      <MsxEvHead kind="team" label={MSX_DSC_TEXT.name} title={hold ? '一人前' : res && Number.isInteger(res.ds2) ? '二番弟子' : `${who === 2 ? '二番弟子' : '弟子'} ${nm}`}/>
+      {showBelt && !hold ? <div className={`msx-dsc-belt${res ? ' pop' : ''}`} style={{ '--bc': belt.c }} data-msx-dsc-belt={belt.key}><i aria-hidden="true"/>{belt.star ? '★' : ''}{belt.title}<small>{belt.n}帯</small></div> : null}
+      <div className="v-talk">{lines.map((l, j) => <div key={j}><b className="msx-dsc-who">{l.w}</b>「{l.t}」</div>)}</div>
+    </div>
+    {hold ? (<>
+      <div className="msx-dsc-pick msx-dsc-row" data-msx-dsc-next-pick={cur}>
+        <span className="k">{MSX_DSC_TEXT.icon} 二番弟子を迎える</span>
+        <span className="dfc">{s.team.map((m, i) => <button type="button" key={i} className={`f${i === cur ? ' on' : ''}`} disabled={i === d.i} aria-pressed={i === cur} aria-label={msxDscName(m)} data-msx-dsc2-face={i} onClick={() => setNx(i)}>
+          <img src={msxMonImg(m.species)} alt=""/>{i === rec ? <u>⭐</u> : null}</button>)}</span>
+        <small style={{ flexBasis: '100%' }}>{msxDscName(s.team[cur])}{cur === rec ? '(おすすめ)' : ''}{MSX_DSC_TECH[msxDscTechKey(s, cur)] ? `・技「${MSX_DSC_TECH[msxDscTechKey(s, cur)].n}」` : ''}</small>
+      </div>
+      <div className="v-ft" style={{ marginTop: 6 }}><button type="button" onClick={() => setHold(null)}>戻る</button><button type="button" className="go" onClick={() => apply(hold, cur)} data-msx-dsc2-ok>二番弟子にする ▶</button></div>
+    </>) : res ? (<>
+      <div className="v-log" data-msx-dsc-res={res.pick}>
+        {res.pick === 'hard' ? <>{MSX_DSC_TEXT.icon} {nm} <b className="gu">弟子Lv {res.lv}</b>・体力 −{DS.hardHp}</> : null}
+        {res.pick === 'praise' ? <>{MSX_DSC_TEXT.icon} {nm} 親密度 <b className="gu">+{DS.praiseBond}</b>・ストレス <b className="gu">−{DS.praiseStress}</b></> : null}
+        {res.pick === 'trust' && MSX_DSC_TECH[res.tech] ? <>🥋 技「<b className="ga">{MSX_DSC_TECH[res.tech].n}</b>」{res.tk > 1 ? `が段${res.tk}に!` : 'を覚えた!'}<br/><small>{msxDscTechDesc(res.tech, res.tk)}(育成中ずっと)</small></> : null}
+        {Number.isInteger(res.ds2) && s.team[res.ds2] ? <><br/>{MSX_DSC_TEXT.icon} 二番弟子に <b className="ga">{msxDscName(s.team[res.ds2])}</b> を迎えた</> : null}
+      </div>
+      <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => onDone({ ...run, out: { ...o, dsPick: undefined } })} data-msx-dsc-next>次へ ▶</button></div>
+    </>) : (
+      <div className="v-opts">{choices.map((p) => <button key={p} type="button" className="v-opt" onClick={() => choose(p)} data-msx-dsc-pick={p}><span style={JA_LABEL_STYLE}>{jaWrap(label[p])}</span><small style={JA_LABEL_STYLE}>{jaWrap(fx(p))}</small></button>)}</div>
+    )}
+  </div>);
 }
 
 // 始める画面の確かめの段: 弟子を選ぶ行(押さなければ、おすすめの子のまま)
@@ -110334,11 +110496,12 @@ function MsxDscPickRow({ SUC, members, species, value, onChange }) {
   const rec = SUC.dscRank(members, species)[0] || 0;
   const cur = Number.isInteger(value) && value >= 0 && value < members.length ? value : rec;
   const nm = (m) => (m.name && m.name !== m.species ? m.name : (typeof msxMonName === 'function' ? msxMonName(m.species) : m.species));
+  const tk = members[cur] && Array.isArray(members[cur].top) ? MSX_DSC_TECH[members[cur].top[0]] : null;
   return <div className="v-sum msx-dsc-row" data-msx-dsc-pick={cur}>
     <span className="k">{MSX_DSC_TEXT.icon} {MSX_DSC_TEXT.pickHead}</span>
-    <span className="fc">{members.map((m, i) => <button type="button" key={i} className={`f${i === cur ? ' on' : ''}`} aria-pressed={i === cur} aria-label={nm(m)} data-msx-dsc-face={i} onClick={() => onChange(i)}>
+    <span className="dfc">{members.map((m, i) => <button type="button" key={i} className={`f${i === cur ? ' on' : ''}`} aria-pressed={i === cur} aria-label={nm(m)} data-msx-dsc-face={i} onClick={() => onChange(i)}>
       <img src={typeof msxMonImg === 'function' ? msxMonImg(m.species) : ''} alt=""/>{i === rec ? <u>⭐</u> : null}</button>)}</span>
-    <small className="v-sumsub" style={{ flexBasis: '100%' }}>{nm(members[cur])}{cur === rec ? '(おすすめ)' : ''}。{MSX_DSC_TEXT.pickNote}</small>
+    <small className="v-sumsub" style={{ flexBasis: '100%' }}>{nm(members[cur])}{cur === rec ? '(おすすめ)' : ''}{tk ? `・技「${tk.n}」` : ''}。{MSX_DSC_TEXT.pickNote}</small>
   </div>;
 }
 
@@ -110642,10 +110805,17 @@ const MSX_AX_LINES = Object.freeze({
     ep3: 'もう、ためらいまつん。押し切りまつ',
     end4: 'あの岩の続き…ちゃんと、割れまつた',
   }),
+  // あつ流アレンジの見せ場(演1・r1205-043)。吹き出しは決め台詞だけ(r1205-037)。その場の一言は結果の場面で(56-monsuc-atsuarr.jsx の cut.s/m/l/call)
+  atsu: Object.freeze({
+    cut: '型ってのは、崩してナンボだろ笑',
+    cutFirst: '見とけよ。型ってのは、崩してナンボだ笑',
+    cutCall: '約束の1枚だ。全員で行くぞ!',
+  }),
 });
 // バトル部の台本(#8710・docs/progress/player-raise/script/aid-b3.js)の場面。ここに無い物は ax3.<助手>.<場面> → 仮の文の順
 const MSX_AX_SCN = Object.freeze({
   mua: Object.freeze({ cut: 'turn.aid.mua.cheer', voice: 'turn.aid.mua.fx.voice', cut3a: 'turn.aid.mua.fx.breath', cut3b: 'turn.aid.mua.fx.omamori', first: 'turn.aid.mua.first', ready: 'turn.aid.mua.gain', stop: 'turn.aid.mua.nogain', intro: 'turn.aid.mua.intro' }),
+  atsu: Object.freeze({ cut: 'scn.atsu.arr.kime', cutFirst: 'scn.atsu.arr.kime.first', cutCall: 'scn.atsu.arr.kime.call' }),
   kiki: Object.freeze({ cut: 'turn.aid.kiki.cut', first: 'turn.aid.kiki.pick', ready: 'turn.aid.kiki.pick', short: 'turn.aid.kiki.lowhp', rest: 'turn.aid.kiki.rest', intro: 'turn.aid.kiki.intro' }),
 });
 const msxAxLine = (ctx, aid, key) => {
@@ -110721,6 +110891,49 @@ const MSX_AX_CSS = `
 .msx .msx-axres{position:absolute;right:6px;top:44px;z-index:6;padding:3px 10px;border-radius:999px;font-weight:900;font-size:14px;color:#422006;background:linear-gradient(135deg,#fde047,#f59e0b);border:2px solid #fff;box-shadow:0 0 10px #fde047}
 .msx .v-log b.gu.ax{color:#c2410c;background:linear-gradient(transparent 55%,#fde68a 55%);padding:0 2px}
 .msx .v-log .msx-axmul{margin-left:6px;padding:0 6px;border-radius:6px;background:#f59e0b;color:#fff;font-size:11px;font-weight:900}
+.msx .msx-ax.atsu .bg{background-color:#1c1410;background-image:linear-gradient(#fb923c33 1px,#0000 1px),linear-gradient(90deg,#fb923c33 1px,#0000 1px);background-size:22px 22px;animation:msxAxIn .2s ease-out both,msxAxGrid .8s linear infinite}
+.msx .msx-ax.atsu .run{position:absolute;inset:0;background:repeating-linear-gradient(100deg,#0000 0 46px,#fdba7455 46px 49px,#0000 49px 120px);animation:msxAxRun .5s linear infinite;opacity:.8}
+.msx .msx-ax.atsu .band{background:repeating-linear-gradient(90deg,#c2410c 0 22px,#1c1410 22px 26px);box-shadow:0 0 0 3px #fde68a,0 6px 0 3px #7c2d1255}
+.msx .msx-ax.atsu .band b{-webkit-text-stroke:5px #7c2d12;text-shadow:0 3px 0 #7c2d12}
+.msx .msx-ax.atsu .who img{filter:drop-shadow(0 6px 8px #0008) drop-shadow(0 0 10px #fb923c)}
+.msx .msx-ax.atsu .bub{top:32%;max-width:58%;color:#7c2d12;border-color:#7c2d12;box-shadow:0 4px 0 #7c2d12;font-size:20px}
+.msx .msx-ax.atsu .bub small{color:#9a3412}
+.msx .msx-ax.atsu .cards{position:absolute;left:4%;right:30%;bottom:5%;display:flex;gap:6px;align-items:flex-end;z-index:3}
+.msx .msx-ax.atsu .cd{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;border-radius:12px;background:#fffbeb;border:2px solid #7c2d12;box-shadow:0 4px 0 #7c2d12;color:#7c2d12;font-weight:900;line-height:1.15;opacity:0;animation:msxAxStamp .32s var(--cd,.45s) cubic-bezier(.2,1.6,.4,1) both}
+.msx .msx-ax.atsu .cd .ic{font-size:20px}
+.msx .msx-ax.atsu .cd b{font-size:13px;white-space:nowrap}
+.msx .msx-ax.atsu .cd small{font-size:11px;font-weight:800;color:#c2410c}
+.msx .msx-ax.atsu .cd i{position:absolute;margin:-14px 0 0 -30px;width:20px;height:20px;border-radius:50%;background:#c2410c;color:#fff;font-style:normal;font-size:11px;line-height:20px;text-align:center}
+.msx .msx-ax.atsu .cd{position:relative}
+.msx .msx-ax.atsu .side{position:absolute;left:4%;bottom:calc(5% + 78px);display:flex;gap:6px;z-index:3;opacity:0;animation:msxAxIn .25s var(--cd3,.85s) ease-out both}
+.msx .msx-ax.atsu .side span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;border-radius:999px;background:#1c1410ee;border:1px solid #fdba74;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+.msx .msx-ax.atsu .side img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#fff2}
+.msx .msx-ax.atsu .side i{display:inline-block;width:14px;height:6px;border-radius:2px;background:var(--bc);border:1px solid #0008}
+.msx .msx-ax.atsu .call{position:absolute;right:36%;bottom:24%;width:76px;height:76px;z-index:4;opacity:0;animation:msxAxJump .4s var(--cd3,.85s) cubic-bezier(.2,1.6,.4,1) both}
+.msx .msx-ax.atsu .call img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px #0008)}
+.msx .msx-ax.atsu .pips{position:absolute;right:4%;top:4%;z-index:4;display:flex;gap:2px;font-size:18px;color:#fde047;text-shadow:0 2px 0 #7c2d12}
+.msx .msx-ax.atsu .pips .gone{animation:msxAxGone .4s var(--cd3,.85s) ease-in both}
+.msx .msx-ax.atsu .pips .off{color:#57534e}
+.msx .msx-ax.atsu.sm .band{top:3%;height:17%}
+.msx .msx-ax.atsu.sm .band b{font-size:22px;-webkit-text-stroke:4px #7c2d12}
+.msx .msx-ax.atsu.sm .bub{font-size:13px;top:25%;max-width:56%;padding:4px 8px}
+.msx .msx-ax.atsu.sm .cards{left:3%;right:3%;bottom:4%;gap:4px}
+.msx .msx-ax.atsu.sm .cd{flex-direction:row;justify-content:center;gap:3px;padding:4px 2px;border-radius:8px}
+.msx .msx-ax.atsu.sm .cd .ic{font-size:13px}
+.msx .msx-ax.atsu.sm .cd b{font-size:11px}
+.msx .msx-ax.atsu.sm .cd small{font-size:10px}
+.msx .msx-ax.atsu.sm .cd i{display:none}
+.msx .msx-ax.atsu.sm .side{display:none}
+.msx .msx-ax.atsu.sm .pips{font-size:14px}
+.msx .msx-ax.atsu.short .run,.msx .msx-ax.atsu.short .side,.msx .msx-ax.atsu.short .call{display:none}
+.msx .msx-ax.atsu.short .cd,.msx .msx-ax.atsu.short .pips .gone{animation:none;opacity:1}
+.msx .msx-ax.atsu.short .cards{right:4%}
+@keyframes msxAxGrid{to{background-position:0 22px,22px 0}}
+@keyframes msxAxRun{from{background-position:0 0}to{background-position:-120px 0}}
+@keyframes msxAxStamp{0%{opacity:0;transform:scale(1.8) rotate(-8deg)}100%{opacity:1;transform:none}}
+@keyframes msxAxJump{0%{opacity:0;transform:translate(60px,40px) scale(.4)}100%{opacity:1;transform:none}}
+@keyframes msxAxGone{0%{opacity:1;transform:none}100%{opacity:.25;transform:scale(.6)}}
+@media (prefers-reduced-motion: reduce){.msx .msx-ax.atsu .bg,.msx .msx-ax.atsu .run{animation:none}}
 @media (max-width:359px){.msx .msx-axchip .v-chip-sub{display:none}.msx .msx-axtg{min-width:72px;font-size:12px}}
 @keyframes msxAxPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes msxAxIn{from{opacity:0}to{opacity:1}}
@@ -110798,6 +111011,8 @@ const MSX_AX_SND = Object.freeze({
   mua: Object.freeze([['file', 'shimmer', 0], ['se', 'actTagSpark', 380]]),
   muaFirst: Object.freeze([['file', 'shimmer', 0], ['se', 'actTagSpark', 380], ['se', 'actTagSpark', 1500]]),
   kiki: Object.freeze([['swell', '', 0], ['file', 'heavy', 'kd'], ['se', 'actGreatBoom', 'kd']]),
+  // あつ: 札を押す音 ×3(kd = 1枚目の札。2・3枚目は少しずつ後)
+  atsu: Object.freeze([['se', 'actTagSpark', 'kd'], ['se', 'actTagSpark', 'kd2'], ['se', 'actGreatBoom', 'kd3']]),
 });
 let msxAxPreloaded = false;
 const msxAxPreload = () => {
@@ -110824,7 +111039,7 @@ const msxAxUseSound = (key, kdMs) => {
     const list = MSX_AX_SND[key];
     if (!list || typeof SuccessSound === 'undefined' || !SuccessSound.isActive()) return undefined;
     let gone = false; const timers = []; const stops = [];
-    const at = (w) => (w === 'kd' ? kdMs : Number(w) || 0);
+    const at = (w) => (w === 'kd' ? kdMs : w === 'kd2' ? kdMs * 1.4 : w === 'kd3' ? kdMs * 1.8 : Number(w) || 0);
     list.forEach(([kind, id, w]) => {
       const fire = () => {
         if (gone) return;
@@ -110847,19 +111062,21 @@ const msxAxUseSound = (key, kdMs) => {
 
 function MsxAxCutin({ run, o, ctx, onDone }) {
   msxAxEnsureCss();
-  const s = run.s; const aid = s.aid; const ms = msxAxMs(o); const short = ms <= 400;
+  const s = run.s; const aid = s.aid; const arrOnly = aid === 'atsu' && o && o.arrange && !o.ax; // あつ流アレンジの見せ場(演1)
+  const ms = arrOnly ? (msxAxShort() ? 400 : Number(s.arrN) === 1 ? 2500 : 1200) : msxAxMs(o); const short = ms <= 400;
   const done = React.useRef(false);
   const finish = () => { if (done.current) return; done.current = true; onDone(); };
   React.useEffect(() => { const id = setTimeout(finish, ms); return () => clearTimeout(id); }, []);
-  const first = !!(o && o.ax && o.ax.first);
-  const kdMs = first && !short ? 900 : 450; // ききの溜めの長さ(CSS の --kd と同じ)
-  msxAxUseSound(short ? '' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
+  const first = arrOnly ? Number(s.arrN) === 1 : !!(o && o.ax && o.ax.first);
+  const kdMs = arrOnly ? (first && !short ? 600 : 300) : first && !short ? 900 : 450; // ききの溜めの長さ(CSS の --kd と同じ)・あつは1枚目の札を押す時
+  msxAxUseSound(short ? '' : arrOnly ? 'atsu' : aid === 'kiki' ? 'kiki' : first ? 'muaFirst' : 'mua', kdMs);
   // 小さい画面(幅360未満か高さ640未満)は字を小さく・吹き出しの行を減らす(320×568 で場面からはみ出していた)
   let sm = false; try { sm = typeof window !== 'undefined' && (window.innerWidth < 360 || window.innerHeight < 640); } catch (_) { sm = false; }
   const mul = o && o.ax && o.ax.mul ? o.ax.mul : aid === 'mua' ? 1.5 : 2.4;
   // 絵: 育成を始めたときの服(msxBody → msxWearDraw・#8682)の表情。みゅあ=はしゃぐ顔・きき=気合いの入った顔(怒り顔を「本気」に使う)
   const body = typeof msxBody === 'function' ? msxBody(aid, aid === 'kiki' ? 'angry' : 'excited') : '';
   const n = (c) => Array.from({ length: c }, (_, i) => i);
+  if (arrOnly) return <MsxAxAtsuCut s={s} o={o} ctx={ctx} first={first} short={short} sm={sm} kdMs={kdMs} finish={finish}/>;
   if (aid === 'kiki') {
     const kStyle = first && !short ? { '--kd': '.9s' } : undefined;
     return (<div className={`msx-ax kiki${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="kiki" style={kStyle}>
@@ -110894,8 +111111,48 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
   </div>);
 }
 
+// あつ流アレンジの見せ場(演1・r1205-043)。MsxAxCutin の骨組み(長さ・とばす・軽め設定・音)のまま、あつの場面だけ描く
+//   ① あつの方眼の地に線が走る ② 立ち絵の上半分(みゅあ・ききと同じ大きさ)+ 吹き出し(決め台詞+効き目だけ)
+//   ③ 選んだ3つの能力の札が 1→2→3 の順に押される(割合つき) ④ 残りの★がひとつ消える。弟子 Lv3 以上なら弟子の顔と帯、技があれば技の札。約束の1枚は呼んだ仲間が飛び込む
+function MsxAxAtsuCut({ s, o, ctx, first, short, sm, kdMs, finish }) {
+  const SUC = msxSuc && msxSuc.SUC; const A = SUC && SUC.ARRANGE ? SUC.ARRANGE : { max: 3, shares: [1, 0.35, 0.15] };
+  const st = o.arrange && Array.isArray(o.arrange.stats) ? o.arrange.stats : [];
+  const call = o.arrange && Number.isInteger(o.arrange.call) && s.team[o.arrange.call] ? s.team[o.arrange.call] : null;
+  const left = SUC && typeof SUC.arrLeft === 'function' ? SUC.arrLeft(s) : 0; // 使ったあとの残り
+  const body = typeof msxBody === 'function' ? msxBody('atsu', 'happy') : '';
+  const kime = msxAxLine(ctx, 'atsu', call ? 'cutCall' : first ? 'cutFirst' : 'cut');
+  const nm = (k) => (typeof MSX_STAT_NAME !== 'undefined' ? MSX_STAT_NAME[k] : k);
+  const ic = (k) => (typeof MSX_STAT_ICON !== 'undefined' ? MSX_STAT_ICON[k] : '');
+  const step = kdMs / 1000; const cd = (j) => `${(step * (1 + j * 0.4)).toFixed(2)}s`; // 札を押す時(音の kd・kd2・kd3 と同じ)
+  const d = SUC && typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null;
+  const side = []; // 弟子の顔と帯(Lv3 以上)・技の札
+  if (d && typeof msxDscBelt === 'function') {
+    [[1, d.i, d.lv, d.tk], ...(d.d2 ? [[2, d.d2.i, d.d2.lv, d.d2.tk]] : [])].forEach(([w, i, lv, tk]) => {
+      if (lv < 3 || !s.team[i]) return; const b = msxDscBelt(w, lv);
+      side.push(<span key={`d${w}`} data-msx-ax-dsc={w}><img src={msxMonImg(s.team[i].species)} alt=""/><i style={{ '--bc': b.c }} aria-hidden="true"/>{b.star ? '★' : ''}{b.title}</span>);
+      const key = Array.isArray(s.team[i].top) ? s.team[i].top[0] : null;
+      if (tk > 0 && typeof MSX_DSC_TECH !== 'undefined' && MSX_DSC_TECH[key]) side.push(<span key={`t${w}`} data-msx-ax-tech={key}>🥋 {MSX_DSC_TECH[key].n}</span>);
+    });
+  }
+  return (<div className={`msx-ax atsu${short ? ' short' : ''}${sm ? ' sm' : ''}`} onClick={finish} data-msx-ax-cut="atsu" data-msx-arr-cut style={{ '--cd3': cd(2) }}>
+    <span className="bg"/><span className="run" aria-hidden="true"/>
+    <div className="band"><b>🔀 あつ流アレンジ!</b></div>
+    {body ? <div className="who"><img src={body} alt=""/></div> : null}
+    <div className="bub">{kime}<small>上がる能力を組み替え</small></div>
+    <div className="pips" aria-label={`残り${left}回`}>{Array.from({ length: A.max }, (_, j) => <span key={j} className={j < left ? '' : j === left ? 'gone' : 'off'}>★</span>)}</div>
+    {side.length ? <div className="side">{side}</div> : null}
+    {call ? <div className="call" data-msx-ax-call><img src={msxMonImg(call.species)} alt=""/></div> : null}
+    <div className="cards">{st.map((k, j) => <div key={k} className="cd" style={{ '--cd': cd(j) }} data-msx-ax-card={k}><i>{j + 1}</i><span className="ic" aria-hidden="true">{ic(k)}</span><b>{nm(k)}</b><small>×{A.shares[j]}</small></div>)}</div>
+  </div>);
+}
+
 // カットインのあと、結果の場面で助手の吹き出しに出す一言(その場の一言+初回の一言)。{ t, e } か null(r1205-037)
 const msxAxAfterSay = (ctx, s, o) => {
+  // あつ流アレンジ: 札の人数で変わる その場の一言(56-monsuc-atsuarr.jsx の台本)
+  if (s && s.aid === 'atsu' && o && o.arrange && !o.ax && typeof msxArrLine === 'function' && typeof msxArrCutId === 'function') {
+    const l = msxArrLine(ctx, msxArrCutId((o.card && Array.isArray(o.card.members) ? o.card.members.length : 0), Number.isInteger(o.arrange.call)));
+    return l && l.t ? { t: l.t, e: 'happy' } : null;
+  }
   if (!msxAxOn(s) || !o || !o.ax) return null;
   const aid = s.aid;
   const st = msxAxStage(s);
@@ -118684,6 +118941,8 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     setRun({ ...r, phase: 'react' });
   };
   const afterAct = (r0) => {
+    // あつの弟子のイベント(r1205-043・56-monsuc-disciple.jsx)。選ぶまでここに来る。選ばずに進めたときは芯の endTurn が おまかせで決める
+    if (r0.s && r0.s.dsEv && typeof MsxDscEvent === 'function' && typeof SUC.dscChoose === 'function') { setRun({ ...r0, phase: 'dsev' }); return; }
     if (SUC.events && r0.s.last && r0.s.last.kind === 'train') {
       const o = SUC.events.open(r0.s, 'after');
       if (o.out && o.out.ev) { setRun({ ...r0, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'after' } }); return; }
@@ -118717,7 +118976,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const text = r.out.result ? `${MSX_STAT_NAME[a.stat] || ''}のトレーニング: ${MSX_RES[r.out.result].word}` : a.kind === 'rest' ? '休んだ' : a.kind === 'play' ? '遊んだ' : a.kind === 'clinic' ? '通院した' : '休み';
     next = pushLog(next, text);
     if (r.out.result && typeof MsxTrainAct === 'function') { setActAt(r.state.turn); setActFrom(s); }
-    if (r.out.ax && typeof MsxAxCutin === 'function') { setAxCut(r.state.turn); if (!(r.out.result && typeof MsxTrainAct === 'function')) setActFrom(s); } // 声援・一撃のカットイン(トレーニングの場面の直前に1回)
+    if ((r.out.ax || r.out.arrange) && typeof MsxAxCutin === 'function') { setAxCut(r.state.turn); if (!(r.out.result && typeof MsxTrainAct === 'function')) setActFrom(s); } // 声援・一撃のカットイン(トレーニングの場面の直前に1回)
     setRun({ ...next, phase: 'result' });
   };
 
@@ -118745,7 +119004,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
   if (phase === 'result' && run.out) {
     const o = run.out; const isTrain = !!o.result;
     const R = isTrain ? MSX_RES[o.result] : null;
-    const axCutOn = isTrain && !!o.ax && axCut === s.turn && typeof MsxAxCutin === 'function'; // 声援・一撃のカットイン(56-monsuc-aidx.jsx)
+    const axCutOn = isTrain && !!(o.ax || o.arrange) && axCut === s.turn && typeof MsxAxCutin === 'function'; // 声援・一撃のカットイン(56-monsuc-aidx.jsx)
     const acting = (isTrain && actAt === s.turn && typeof MsxTrainAct === 'function') || axCutOn;
     const hpLost = isTrain && Number.isFinite(o.hpFrom) && Number.isFinite(s.hp) ? Math.max(0, Math.round(o.hpFrom - s.hp)) : 0;
     const tlv = isTrain && Number.isFinite(o.trainLv) ? o.trainLv - (o.lvUp ? 1 : 0) : 1;
@@ -118817,6 +119076,10 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const showRun = later.length ? { ...run, s: { ...s, stats: Object.fromEntries(Object.entries(s.stats).map(([k, x]) => [k, x - later.reduce((a, r) => a + ((r.ups && r.ups[k]) || 0), 0)])) } } : run;
     body = <MsxAwakeShow key={`${s.turn}-${f.kind}`} run={showRun} fire={f} v={v} ev={ev} line={line}/>;
     foot = <div className="v-ft"><button type="button" className="go" onClick={done} data-msx-awake-next>次へ ▶</button></div>;
+  }
+  // ---- あつの弟子のイベント(56-monsuc-disciple.jsx)。窓の中に「次へ」まで持つ ----
+  else if (phase === 'dsev' && typeof MsxDscEvent === 'function') {
+    body = <MsxDscEvent key={`dsev-${s.turn}`} run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} onDone={(r) => afterAct({ ...r, phase: 'main' })}/>;
   }
   // ---- 出来事(ランダムイベント・助手の連続イベント) ----
   else if ((phase === 'event' && run.out && run.out.ev) || (phase === 'story' && run.out && run.out.ep != null)) {
@@ -118958,7 +119221,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         {/* トレーニングの名前は下の丸と「◯◯をする」ボタンにあるので、場面の札は出さない(2026-11-20 r1119-033 観点8: 名前が3か所に出ていた) */}
         <div className="v-chips" style={{ right: 'auto', left: 7, alignItems: 'flex-start' }}>{typeof MsxBuffChips === 'function' ? <MsxBuffChips s={s}/> : null}</div>
         <div className="v-come">
-          {members.map((i) => { const m = s.team[i]; const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null; const isD = !!(dsc && dsc.i === i); const tag = s.bond[i] >= tagAt || (isD && dsc.tag); const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s)) + (isD ? dsc.add : 0); return ( // あつの弟子: 上がる量に弟子Lvの分・相棒はタッグ(r1205-018)
+          {members.map((i) => { const m = s.team[i]; const dsc = typeof SUC.dscOf === 'function' ? SUC.dscOf(s) : null; const isD = !!(dsc && (dsc.i === i || (dsc.d2 && dsc.d2.i === i))); const tag = s.bond[i] >= tagAt || (dsc && dsc.i === i && dsc.tag); const eff = SUC.memberEffect(m, stat, SUC.loyalOf(s)) + (isD ? dsc.add : 0); return ( // あつの弟子: 上がる量に弟子Lvの分・相棒はタッグ(r1205-018)
             <MsxCmTap key={i} m={m} className={`v-cm${tag ? ' tag' : ''}${isD ? ' msx-dsc' : ''}`} attrs={{ 'data-msx-cm': i }}><MsxPf m={m} bond={s.bond[i]} tagAt={999}/>
               <div className="tx"><div className="r1"><b>{msxMemberName(m)}</b>{isD && typeof MsxDscBadge === 'function' ? <MsxDscBadge s={s} i={i}/> : null}</div><div className="afl"><small>{tag ? `🤝 タッグ +${m.tag}%` : `上がる量 +${Math.round(eff)}%`}</small>親密度<i><b style={{ width: `${s.bond[i]}%` }}/></i>{s.bond[i]}</div></div></MsxCmTap>); })}
           {card && card.aid ? <div className={`v-cm${s.aidBond >= tagAt ? ' tag' : ''}`}><MsxPf aid={s.aid} bond={s.aidBond} tagAt={999}/><div className="tx"><div className="r1"><b>{msxAidName(s.aid)}</b></div><div className="afl"><small>{s.aidBond >= tagAt ? '🤝 タッグ' : '助手'}</small>親密度<i><b style={{ width: `${s.aidBond}%` }}/></i>{s.aidBond}</div></div></div> : null}
@@ -118983,7 +119246,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
       {arrOpen && card && typeof MsxArrSheet === 'function' ? <MsxArrSheet SUC={SUC} s={s} stat={stat} card={card} ctx={ctx} init={arrUse} onOk={(p) => { setArrPick({ stat, ...p }); setArrOpen(false); }} onClose={() => setArrOpen(false)} onClear={() => { setArrPick(null); setArrOpen(false); }}/> : null}
       {arrCut && typeof MsxArrCutin === 'function' ? <MsxArrCutin s={s} n={arrCut.n} call={arrCut.call} ctx={ctx} onDone={() => { const a = arrCut.a; setArrCut(null); setArrPick(null); doAct(a); }}/> : null}
     </>);
-    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}<button type="button" className="go" disabled={!card || !!arrCut} onClick={() => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else doAct(a); }}>{arrUse ? '🔀 ' : ''}{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
+    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}<button type="button" className="go" disabled={!card || !!arrCut} onClick={() => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function' && typeof MsxAxCutin !== 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else { if (arrUse) setArrPick(null); doAct(a); } }}>{arrUse ? '🔀 ' : ''}{msxTrainIcon(stat, trainLv)} {msxTrainName(stat, trainLv)}をする</button></div>;
   }
   // ---- 休む・遊ぶ・通院を選ぶ(Issue #6807 UI-2: 入口の1タップで即確定せず、選ぶ前に見込みを出し、共通位置の実行ボタンで確定。トレーニングと同じ形) ----
   else if (sub === 'care') {
