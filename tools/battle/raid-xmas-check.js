@@ -242,12 +242,15 @@ const totalsBody = (a1) => JSON.stringify([{ kind: 'a', tier: 1, total_damage: a
     check('技の見せ方: ジャックの組み合わせは元のまま', setOf('jack').includes("normal:['swing','arc','🎃','shoot'], sweep:['lunge',null,'👻','shoot'], rush:['flurry','burst','🎃','shoot'], pierce:['spin','slash']")
       && setOf('jack').includes("special:['leap','ring','🍬','rain'], allout:['dash','widebeam','👻','shoot'], roar:['rise','aura','🌙','rise']"));
     check('技の見せ方: santa の当たりの形・締めの飾り・色・枠の大きさがある',
-      scr.includes("santa: { impact:'stamp', mark:'❄️' },") && /\n  santa: +\{ special:\[/.test(scr)
+      scr.includes("santa: { impact:'stamp' },") && /\n  santa: +\{ special:\[/.test(scr)
       && css.includes('[data-enemy-motion="santa"] { --em-c:') && css.includes('[data-moo-stage="true"][data-enemy-motion="santa"]')
       && css.includes('.fin-shape--snow {') && css.includes('.fin-shape--gift {'));
-    check('技の見せ方: 超宝屁はおならの見せ方(後ろを向いて膨らむ toot・💨・ガスの雲。プレゼントは出さない・r1126-075 追記1)',
-      santa.includes("sweep:['toot','sparkle','💨','shoot']") && css.includes('@keyframes emToot') && css.includes('[data-em-body="toot"]')
-      && scr.includes("santa && !lite && skill === 'sweep' && geo.all.map(") && css.includes('@keyframes santaGas'));
+    // 絵文字(💨❄️🛷🔔など)は出さない(2026-12-05 社長「超飛び蹴りの足の絵文字ださすぎる」→ エフェクトに替えた・SantaFxLayer)
+    check('技の見せ方: 超宝屁はおならの見せ方(後ろを向いて膨らむ toot・ガスの雲。プレゼントは出さない・r1126-075 追記1)',
+      santa.includes("sweep:['toot','sparkle',null,'shoot']") && css.includes('@keyframes emToot') && css.includes('[data-em-body="toot"]')
+      && /santa && !lite &&[^\n]*skill === 'sweep' && geo\.all\.map\(/.test(scr) && css.includes('@keyframes santaGas'));
+    check('技の見せ方: 黒いサンタの技は絵文字を飛ばさない・浮かべない(光の軌跡・衝撃波などは SantaFxLayer)',
+      !/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(santa) && scr.includes('const SantaFxLayer = (') && scr.includes('<SantaFxLayer '));
     check('技の見せ方: 技の長さは全員共通の表のまま(サンタ専用の長さを作らない=待ち時間・進行はジャックと同じ)',
       scr.includes("const ms = !motion ? null : motion === 'awakenedMoo' ? TACTICS_MOO_SKILL_MS[skill] : TACTICS_ENEMY_SKILL_MS_DEFAULT[skill];"));
   }
