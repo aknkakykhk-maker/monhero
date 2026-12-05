@@ -183,3 +183,57 @@
 
 - 欄の高さを決めておく(中身の長さで下の欄の位置が動かない)。長い説明は「くわしく」の窓へ
 - 助手を切り替えたら一覧の送り位置を先頭へ(`ref.current.scrollTop = 0`)
+
+## 10. ゲームらしいボタンの形(§3)
+
+部品は `monster-hero/src/parts/41-game-buttons.jsx`、見た目は `index.html` の `.mhg-*`。**どの系統(共通・`.msx`・`.alu`)でも同じ部品**を使い、色だけ `tone` で替える。
+Tailwind のクラスで形を上書きしない(幅と並びだけ `style` / `className` で渡す)。試作の頁: `docs/progress/ui-rules-buttons-2026-12-05/proto/index.html`(押して確かめられる)。
+
+| 部品 | CSS | 役 |
+| --- | --- | --- |
+| `PlateButton` | `.mhg-plate`(`.orange` `.pink` `.danger` `.thin` `.wide` `.fit` `.is-down`) | 主(厚い板)・副(薄い板) |
+| `StampToggle` | `.mhg-tag.stamp` + `.mhg-stamp-slot` `.mhg-stamp-ink` | 判子の切り替え |
+| `LampToggle` | `.mhg-tag.lamp` + `.mhg-lamp-dot` | ランプの切り替え |
+| `FlipTag` | `.mhg-flip`(`.orange` `.pink` `.gold`) | 表返る札 |
+| `SegSwitch` | `.mhg-seg` | 2〜3択(選んだ側がへこむ) |
+| `TapCard` | `.mhg-tap`(角の印の色 `--tap-mark`) | 押せる札・吹き出し |
+| `ChipButton` | `.mhg-chip` | 小ボタン(絵 + 最小の字) |
+| `GameIcon` | `.mhg-ico`(`.round`) | 絵のアイコンの箱(16 / 20 / 28 / 44) |
+
+```jsx
+{/* 主: 厚い板。共通は金(tone なし)・モンサク orange・助手ライフ pink。wide = 全幅 */}
+<PlateButton wide onClick={take}>受け取る</PlateButton>
+<PlateButton tone="orange" wide onClick={next}>つぎへ ▶</PlateButton>
+<PlateButton tone="pink" wide gain="仲良し度+" onClick={talk}>話す</PlateButton>
+
+{/* 副: 薄い板。下の列に主と並べるときは高さを主に合わせる(minHeight 48) */}
+<div style={{ display:'grid', gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)', gap:8 }}>
+  <PlateButton thin style={{ minHeight:48 }} onClick={openBox}>マスモンボックス</PlateButton>
+  <PlateButton tone="orange" className="fit" onClick={toRoom}>ルームへ ▶</PlateButton>
+</div>
+
+{/* 絵のアイコンつき。絵は字の前に1つ。gain は「上がる物・残り」を1つまで */}
+<PlateButton tone="orange" wide icon={<GameIcon src="images/success/items/training-ticket.png" size={28} />} gain={`残り ${left}`}>おまかせ育成</PlateButton>
+
+{/* 切り替え: on と onChange を渡す。「ON」の字は書かない */}
+<StampToggle on={cheer} onChange={setCheer} label="キラキラ声援" sub={`エール ${need}`} mark="声援" disabled={!ok}
+  icon={<GameIcon src={faceSrc} size={28} round />} />
+<LampToggle on={se} onChange={setSe} label="効果音" />
+<FlipTag on={auto} onChange={setAuto} back="おまかせ" front="おまかせ中" />
+<SegSwitch items={[{ id:'list', label:'一覧' }, { id:'rm', label:'お別れ' }]} value={tab} onChange={setTab} />
+
+{/* 押せる札・吹き出し: 札の見た目のクラスをそのまま渡す。「タップで詳しく」は書かない */}
+<TapCard className={SCREEN_PANEL_CLASS} onClick={() => open(item)}>…札の中身…</TapCard>
+<TapCard className="alu-card" markColor={who.accent} onClick={openTalk}>…吹き出しの中身…</TapCard>
+
+{/* 小ボタン: 絵(か決まった記号)+ 最小の字 */}
+<ChipButton icon={<GameIcon src={faceSrc} size={20} round />} onClick={fold}>たたむ</ChipButton>
+<ChipButton icon={<GameIcon mark="?" size={20} />} onClick={help}>遊び方</ChipButton>
+```
+
+- **320 幅**: `.mhg-plate` は左右の詰めが自動で狭くなる。切り替えの札の横に置く板は `className="fit"`(字が 16→13px)。札の絵は 320 幅で自動で外れる(名前と判子が残る)
+- 板・札は下に影のぶんの余白(主 4px・副 2px・札 3px)を自分で持つ。並べるときに `mb-*` を足さない
+- 押している見た目を止め絵に出すときだけ `className="is-down"`
+- `TapCard` の右下 18px は角の印が乗る。右端の値は `paddingRight: 10px` 取る
+- いまの `mh-button`・`.go`・`AluGo`・`AluBtn` は、その画面を置き換えるときに上の部品へ替える(置き換える順: `docs/progress/ui-rules-buttons-2026-12-05/README.md`)。新しい画面は最初から上の部品で作る
+- 撮り直す: `node tools/ui/game-buttons-shoot.js`(はみ出し・44px より低いボタンも測る)
