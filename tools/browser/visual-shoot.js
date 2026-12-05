@@ -111,11 +111,25 @@ async function shootSize(size, server) {
   try {
     await prepareVeteran(s);
     // SHOT_MASU=1 … マスモンを8体入れて撮る(神殿の中の画面の一覧が空にならないように・2026-12-06 r1206-003)。ボットのまっさらなブラウザだけ
-    if (process.env.SHOT_MASU === '1') {
+    // SHOT_MASU=2 … 上の8体に、転生・超越・魂格進化に届いた3体と、虹のプシュケー・勇者の証を足す(選んだ後の画面を撮るため)
+    if (process.env.SHOT_MASU === '2') {
+      await s.page.addInitScript(() => { try { if (localStorage.getItem('mh_masu_mons')) return;
+        const now = Date.now();
+        localStorage.setItem('mh_shot_masu_extra', JSON.stringify([
+          { id: 'shot-r', baseId: 'Tiger', name: 'テンセイ', bondXp: 1e13, rebirthCount: 30, levelCap: 180, createdAt: now - 9000 },
+          { id: 'shot-t', baseId: 'Pixie', name: 'チョウエツ', bondXp: 1e13, rebirthCount: 35, levelCap: 400, createdAt: now - 9100 },
+          { id: 'shot-s', baseId: 'Suezo', name: 'シンカ', bondXp: 1e13, rebirthCount: 35, levelCap: 500, transcended: true, soulRankStage: 0, createdAt: now - 9200 },
+        ]));
+        const items = (() => { try { return JSON.parse(localStorage.getItem('mh_owned_items') || '{}') || {}; } catch (e) { return {}; } })();
+        localStorage.setItem('mh_owned_items', JSON.stringify({ ...items, rainbow_psyche: 6000, hero_proof: 30 }));
+      } catch (e) {} });
+    }
+    if (process.env.SHOT_MASU === '1' || process.env.SHOT_MASU === '2') {
       await s.page.addInitScript(() => { try { if (localStorage.getItem('mh_masu_mons')) return;
         const ids = [['Mocchi', 'モッチー'], ['Suezo', 'スエゾー'], ['Golem', 'ゴーレム'], ['Tiger', 'ライガー'], ['Ham', 'ハム'], ['Pixie', 'ピクシー'], ['Oboro', 'オボロゲソウ'], ['Zan', 'ザン']];
         const now = Date.now();
-        localStorage.setItem('mh_masu_mons', JSON.stringify(ids.map(([baseId, name], i) => ({ id: `shot-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 2500, 400][i], createdAt: now - i * 1000 }))));
+        const extra = (() => { try { const v = JSON.parse(localStorage.getItem('mh_shot_masu_extra') || '[]'); localStorage.removeItem('mh_shot_masu_extra'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
+        localStorage.setItem('mh_masu_mons', JSON.stringify([...ids.map(([baseId, name], i) => ({ id: `shot-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 2500, 400][i], createdAt: now - i * 1000 })), ...extra]));
       } catch (e) {} });
     }
     await s.boot();
